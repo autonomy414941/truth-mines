@@ -5,6 +5,7 @@ import Mathlib.Analysis.ODE.PicardLindelof
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -24,7 +25,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
 open Set Filter Topology Bundle
-open scoped Manifold ContDiff BigOperators NNReal
+open scoped Manifold ContDiff BigOperators NNReal InnerProductSpace
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.CompactPastVacuumCauchyHorizon
@@ -306,19 +307,19 @@ private theorem exists_smooth_boundedSupport_solution
       exact hYat n ⟨by linarith [ht.1],by linarith [ht.2]⟩
     · intro _ _; trivial
     · rw [hY0,hY0]
-  let y : ℝ→V := fun t=>Y (Nat.ceil |t|+1) t
+  let y : ℝ→V := fun t=>Y (Nat.ceil |t| +1) t
   have hy_eq {n : ℕ} {t : ℝ} (ht : t∈Icc (-((n+1:ℕ):ℝ)) ((n+1:ℕ):ℝ)) :
       y t=Y n t := by
     dsimp [y]
-    set m := Nat.ceil |t|+1
+    set m := Nat.ceil |t| +1
     rcases le_total m n with hm | hm
-    · have ht' : |t|≤((m+1:ℕ):ℝ) := by
+    · have ht' : |t| ≤((m+1:ℕ):ℝ) := by
         have hc := Nat.le_ceil |t|
         dsimp [m]; push_cast; linarith
       exact hYe hm (abs_le.mp ht')
     · exact (hYe hm ht).symm
   have hd (t : ℝ) : HasDerivAt y (F t (y t)) t := by
-    let n := Nat.ceil |t|+1
+    let n := Nat.ceil |t| +1
     have ht : |t|<((n+1:ℕ):ℝ) := by
       have hc := Nat.le_ceil |t|
       dsimp [n]; push_cast; linarith
@@ -533,7 +534,7 @@ private theorem step_sound {j n : ℕ} {B : Box3} {M : Rates} (hn : 0<n) (hvalid
       dsimp only [V]
       exact ⟨by linarith [le_max_left (-(atCoord F i).lo:ℝ) ((atCoord F i).hi:ℝ),hF.1],
         hF.2.trans (le_max_right _ _)⟩
-    have hdist : |y c i-y a i|≤V i*(c-a) := by
+    have hdist : |y c i-y a i| ≤V i*(c-a) := by
       simpa only [Real.norm_eq_abs] using norm_image_sub_le_of_norm_deriv_le_segment'
         (fun t _=>(hcd t i).hasDerivWithinAt) hbound c ⟨hc.1.le,le_rfl⟩
     have hlt : |y c i-y a i| < (n:ℝ)/2000*maxRate M i := by
@@ -851,7 +852,8 @@ private theorem rawSafeRad_eq (t : ℝ) (Y : Vec3)
     rawSafeRad t Y=feedbackRad (prescribedP t) (prescribedPD t) (Y 0) (Y 1) (Y 2) := by
   unfold rawSafeRad safeD feedbackRad
   rw [show safeP Y=Y 1 from regularize_eq (by norm_num) (by linarith),
-    show safeZ Y=Y 2 from regularize_eq (by norm_num) (by linarith)] <;> ring
+    show safeZ Y=Y 2 from regularize_eq (by norm_num) (by linarith)]
+  ring
 
 private theorem clampedFeedback_eq_of_safe (t : ℝ) (Y : Vec3)
     (hP : (1:ℝ)≤Y 1) (hz : (2/5:ℝ)≤Y 2)
@@ -1146,7 +1148,7 @@ private theorem scalar_linear_solution {a b : ℝ} (hab : a≤b)
 
 
 private theorem scalar_exp_forced_bound {f : ℝ→ℝ} {a b C : ℝ}
-    (ha : 0<a) (hab : a<b) (hC : 0≤C)
+    (_ha : 0<a) (hab : a<b) (hC : 0≤C)
     (hd : ∀ t≥0,∃ d, HasDerivAt f d t ∧ d+a*f t≤C*Real.exp (-b*t)) {t : ℝ} (ht : 0≤t) :
     f t≤(f 0+C/(b-a))*Real.exp (-a*t) := by
   let G : ℝ→ℝ := fun s=>f s*Real.exp (a*s)+C/(b-a)*Real.exp (-(b-a)*s)
@@ -1161,21 +1163,25 @@ private theorem scalar_exp_forced_bound {f : ℝ→ℝ} {a b C : ℝ}
       rw [←Real.exp_add]; congr 1; ring
     refine ⟨(d+a*f s)*Real.exp (a*s)-C*Real.exp (-(b-a)*s),?_,?_⟩
     · convert h using 1
-      field_simp [hba.ne']
-      ring
+      · rfl
+      · simp only [id_eq,mul_one]
+        field_simp [hba.ne']
+        ring
     · have hm := mul_le_mul_of_nonneg_right hd₂ (Real.exp_pos (a*s)).le
       rw [mul_assoc,mul_comm (Real.exp (-b*s)),hE] at hm
       linarith
   have hmono : AntitoneOn G (Icc (0:ℝ) t) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) _
+    refine antitoneOn_of_deriv_nonpos (convex_Icc _ _) ?_ ?_ ?_
     · intro s hs
       obtain ⟨d,hd,hd'⟩ := hG s hs.1
       exact hd.continuousAt.continuousWithinAt
     · intro s hs
-      obtain ⟨d,hd,_⟩ := hG s (interior_subset hs).1
+      have hs' : s∈Icc (0:ℝ) t := interior_subset hs
+      obtain ⟨d,hd,_⟩ := hG s hs'.1
       exact hd.differentiableAt.differentiableWithinAt
     · intro s hs
-      obtain ⟨d,hd,hd'⟩ := hG s (interior_subset hs).1
+      have hs' : s∈Icc (0:ℝ) t := interior_subset hs
+      obtain ⟨d,hd,hd'⟩ := hG s hs'.1
       rw [hd.deriv]
       exact hd'
   have h := hmono (left_mem_Icc.2 ht) (right_mem_Icc.2 ht) ht
@@ -1185,7 +1191,8 @@ private theorem scalar_exp_forced_bound {f : ℝ→ℝ} {a b C : ℝ}
     simp only [mul_zero,Real.exp_zero,mul_one] at h
     linarith
   have hExp : (f 0+C/(b-a))*Real.exp (-a*t)=(f 0+C/(b-a))/Real.exp (a*t) := by
-    rw [show -a*t=-(a*t) by ring,Real.exp_neg,div_eq_mul_inv]
+    rw [show -a*t=-(a*t) by ring,Real.exp_neg]
+    exact (div_eq_mul_inv _ _).symm
   rw [hExp]
   exact (le_div_iff₀ (Real.exp_pos _)).2 H
 
@@ -1517,7 +1524,7 @@ private theorem A_bounds {u : ℝ} (hu : u∈Icc 0 uMax) : (6/31:ℝ)≤A u ∧ 
   unfold uMax at h
   exact ⟨by linarith,by linarith [hu.1]⟩
 
-private theorem B_bounds {u : ℝ} (hu : u∈Icc 0 uMax) : |B u|≤3/4 := by
+private theorem B_bounds {u : ℝ} (hu : u∈Icc 0 uMax) : |B u| ≤3/4 := by
   rw [abs_le]
   unfold B
   have h:=hu.2
@@ -1551,7 +1558,6 @@ private theorem wall_spec {u : ℝ} (hu : u∈Icc 0 uMax) :
     apply mul_left_cancel₀ (show 4*A u≠0 by positivity)
     dsimp [D] at hsq
     unfold baseRad
-    dsimp at h
     nlinarith only [h,hsq]
   have htest : minRad<baseRad u (3/10) := by
     have hu' := hu.2
@@ -1616,39 +1622,40 @@ private theorem baseSpeed_upper {u : ℝ} (hu : u∈Icc 0 uMax) :
   nlinarith [hs.1]
 
 private theorem rad_perturb_of_bound {u h p x ε : ℝ} (hu : u∈Icc 0 uMax)
-    (hε : ε≤δ) (hP : |p-1|≤ε) (hH : |h|≤ε) (hx : x∈Icc (wall u) (1/2)) :
-    |rad u h p x-baseRad u x|≤2*ε := by
+    (hε : ε≤δ) (hP : |p-1| ≤ε) (hH : |h| ≤ε) (hx : x∈Icc (wall u) (1/2)) :
+    |rad u h p x-baseRad u x| ≤2*ε := by
   have hδ : 0≤ε := (abs_nonneg (p-1)).trans hP
   have hδ' : ε<1/2 := hε.trans_lt (by norm_num [δ])
   have hP' := abs_le.mp hP
   have hp : 1/2<p := by linarith
-  have him : |1/p-1|≤2*ε := by
-    rw [show 1/p-1=-(p-1)/p by field_simp [hp.ne']; ring,abs_div,abs_neg,abs_of_pos hp]
-    exact (div_le_iff₀ hp).2 (le_trans hP (by nlinarith [mul_nonneg hδ (show 0≤2*p-1 by linarith)]))
+  have hp0 : 0<p := by linarith
+  have him : |1/p-1| ≤2*ε := by
+    rw [show 1/p-1=-(p-1)/p by field_simp [hp0.ne']; ring,abs_div,abs_neg,abs_of_pos hp0]
+    exact (div_le_iff₀ hp0).2 (le_trans hP (by nlinarith [mul_nonneg hδ (show 0≤2*p-1 by linarith)]))
   have hx0 : 0≤x := (wall_spec hu).1.le.trans hx.1
   have hB := B_bounds hu
-  have h₁ : |B u*x*(1/p-1)|≤(3/4)*(1/2)*(2*ε) := by
+  have h₁ : |B u*x*(1/p-1)| ≤(3/4)*(1/2)*(2*ε) := by
     rw [abs_mul,abs_mul,abs_of_nonneg hx0]
     exact mul_le_mul
       (mul_le_mul hB hx.2 hx0 (by norm_num))
       him (abs_nonneg _) (by positivity)
-  have h₂ : |h/(4*p)|≤ε/2 := by
+  have h₂ : |h/(4*p)| ≤ε/2 := by
     rw [abs_div,abs_of_pos (show 0<4*p by positivity)]
     apply (div_le_iff₀ (show 0<4*p by positivity)).2
     nlinarith [hH,mul_nonneg hδ (show 0≤2*p-1 by linarith)]
   have he : rad u h p x-baseRad u x=B u*x*(1/p-1)+h/(4*p) := by
     unfold rad baseRad
-    field_simp [hp.ne']
+    field_simp [hp0.ne']
     ring
   rw [he]
   exact (abs_add_le ..).trans (by linarith)
 
 private theorem rad_perturb {u h p x : ℝ} (hu : u∈Icc 0 uMax)
-    (hP : |p-1|≤δ) (hH : |h|≤δ) (hx : x∈Icc (wall u) (1/2)) :
-    |rad u h p x-baseRad u x|≤2*δ := rad_perturb_of_bound hu le_rfl hP hH hx
+    (hP : |p-1| ≤δ) (hH : |h| ≤δ) (hx : x∈Icc (wall u) (1/2)) :
+    |rad u h p x-baseRad u x| ≤2*δ := rad_perturb_of_bound hu le_rfl hP hH hx
 
 private theorem rad_pos_in_region {u h p x : ℝ} (hu : u∈Icc 0 uMax)
-    (hP : |p-1|≤δ) (hH : |h|≤δ) (hx : x∈Icc (wall u) (1/2)) :
+    (hP : |p-1| ≤δ) (hH : |h| ≤δ) (hx : x∈Icc (wall u) (1/2)) :
     minRad/2≤rad u h p x := by
   have h := (abs_le.mp (rad_perturb hu hP hH hx)).1
   have hr := baseRad_lower hu hx.1
@@ -1658,8 +1665,8 @@ private theorem rad_pos_in_region {u h p x : ℝ} (hu : u∈Icc 0 uMax)
 
 
 private theorem sqrt_perturb_of_bound {u h p x ε : ℝ} (hu : u∈Icc 0 uMax)
-    (hε : ε≤δ) (hP : |p-1|≤ε) (hH : |h|≤ε) (hx : x∈Icc (wall u) (1/2)) :
-    |Real.sqrt (rad u h p x)-Real.sqrt (baseRad u x)|≤2000*ε := by
+    (hε : ε≤δ) (hP : |p-1| ≤ε) (hH : |h| ≤ε) (hx : x∈Icc (wall u) (1/2)) :
+    |Real.sqrt (rad u h p x)-Real.sqrt (baseRad u x)| ≤2000*ε := by
   let a := Real.sqrt (rad u h p x)
   let b := Real.sqrt (baseRad u x)
   have ha : 0≤a := Real.sqrt_nonneg _
@@ -1673,81 +1680,84 @@ private theorem sqrt_perturb_of_bound {u h p x ε : ℝ} (hu : u∈Icc 0 uMax)
     ((show (0:ℝ)<minRad/2 by norm_num [minRad]).le.trans (rad_pos_in_region hu (hP.trans hε) (hH.trans hε) hx))
   have hbsq : b^2=baseRad u x := Real.sq_sqrt
     ((show (0:ℝ)<minRad by norm_num [minRad]).le.trans (baseRad_lower hu hx.1))
-  have hm : |a-b|*(a+b)≤2*ε := by
+  have hm : |a-b| *(a+b)≤2*ε := by
     rw [←abs_of_nonneg (show 0≤a+b by linarith),←abs_mul,show (a-b)*(a+b)=a^2-b^2 by ring,hasq,hbsq]
     exact rad_perturb_of_bound hu hε hP hH hx
-  change |a-b|≤2000*ε
+  change |a-b| ≤2000*ε
   have hf := mul_le_mul_of_nonneg_left (show (1/1000:ℝ)≤a+b by linarith) (abs_nonneg (a-b))
   linarith
 
 private theorem speed_perturb_of_bound {u h p x ε : ℝ} (hu : u∈Icc 0 uMax)
-    (hε : ε≤δ) (hP : |p-1|≤ε) (hH : |h|≤ε) (hx : x∈Icc (wall u) (1/2)) :
-    |speed u h p x-baseSpeed u x|≤10000*ε := by
+    (hε : ε≤δ) (hP : |p-1| ≤ε) (hH : |h| ≤ε) (hx : x∈Icc (wall u) (1/2)) :
+    |speed u h p x-baseSpeed u x| ≤10000*ε := by
   have hδ : 0≤ε := (abs_nonneg (p-1)).trans hP
   have hδ' : ε<1/2 := hε.trans_lt (by norm_num [δ])
   have hp : 1/2<p := by linarith [(abs_le.mp hP).1]
-  have hInv : |1/p-1|≤2*ε := by
-    rw [show 1/p-1=-(p-1)/p by field_simp [hp.ne']; ring,abs_div,abs_neg,abs_of_pos hp]
-    exact (div_le_iff₀ hp).2 (le_trans hP (by nlinarith [mul_nonneg hδ (show 0≤2*p-1 by linarith)]))
+  have hp0 : 0<p := by linarith
+  have hInv : |1/p-1| ≤2*ε := by
+    rw [show 1/p-1=-(p-1)/p by field_simp [hp0.ne']; ring,abs_div,abs_neg,abs_of_pos hp0]
+    exact (div_le_iff₀ hp0).2 (le_trans hP (by nlinarith [mul_nonneg hδ (show 0≤2*p-1 by linarith)]))
   have hU := hu.2
   unfold uMax at hU
   have hx0 : 0≤x := (wall_spec hu).1.le.trans hx.1
-  have huu : |u|≤2 := by rw [abs_of_nonneg hu.1]; linarith
-  have hxx : |x|≤1/2 := by rwa [abs_of_nonneg hx0]
-  have hxx3 : |x^3|≤1/8 := by
+  have huu : |u| ≤2 := by rw [abs_of_nonneg hu.1]; linarith
+  have hxx : |x| ≤1/2 := by rw [abs_of_nonneg hx0]; exact hx.2
+  have hxx3 : |x^3| ≤1/8 := by
     rw [abs_pow,show (1/8:ℝ)=(1/2)^3 by norm_num]
     exact pow_le_pow_left₀ (abs_nonneg x) hxx 3
   have hB := B_bounds hu
-  have h4 : |3-2*u|≤3 := by
+  have h4 : |3-2*u| ≤3 := by
     have h := hB
     unfold B at h
     rw [abs_div,abs_of_pos (by norm_num : (0:ℝ)<4)] at h
     linarith
-  have H₁ : |(p-1)*u*x^3|≤ε/4 := by
+  have H₁ : |(p-1)*u*x^3| ≤ε/4 := by
     rw [abs_mul,abs_mul]
     nlinarith only [mul_le_mul (mul_le_mul hP huu (abs_nonneg u) hδ)
       hxx3 (abs_nonneg _) (by positivity : 0≤ε*2)]
-  have H₂ : |x*(3-2*u)/2*(1/p-1)|≤(3/2)*ε := by
+  have H₂ : |x*(3-2*u)/2*(1/p-1)| ≤(3/2)*ε := by
     rw [abs_mul,abs_div,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
-    have hh : |x|*|3-2*u|/2≤3/4 := by
+    have hh : |x| * |3-2*u| /2≤3/4 := by
       have h := mul_le_mul hxx h4 (abs_nonneg _) (by norm_num : (0:ℝ)≤1/2)
       linarith
     nlinarith only [mul_le_mul hh hInv (abs_nonneg _) (by norm_num : (0:ℝ)≤3/4)]
-  have H₃ : |3*(p-1)*x/2|≤(3/4)*ε := by
+  have H₃ : |3*(p-1)*x/2| ≤(3/4)*ε := by
     rw [abs_div,abs_mul,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2),abs_of_pos (by norm_num : (0:ℝ)<3)]
     nlinarith only [mul_le_mul (mul_le_mul_of_nonneg_left hP (by norm_num : (0:ℝ)≤3))
       hxx (abs_nonneg x) (by positivity : 0≤3*ε)]
-  have H₄ : |h/(2*p)|≤ε := by
+  have H₄ : |h/(2*p)| ≤ε := by
     rw [abs_div,abs_of_pos (show 0<2*p by positivity)]
     exact (div_le_iff₀ (show 0<2*p by positivity)).2 (hH.trans (by nlinarith [mul_nonneg hδ (show 0≤2*p-1 by linarith)]))
-  have H₅ : |h*x/2|≤ε/4 := by
+  have H₅ : |h*x/2| ≤ε/4 := by
     rw [abs_div,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
     nlinarith only [mul_le_mul hH hxx (abs_nonneg _) hδ]
-  have H₆ : |4*(Real.sqrt (rad u h p x)-Real.sqrt (baseRad u x))|≤8000*ε := by
+  have H₆ : |4*(Real.sqrt (rad u h p x)-Real.sqrt (baseRad u x))| ≤8000*ε := by
     rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤4)]
     nlinarith only [mul_le_mul_of_nonneg_left (sqrt_perturb_of_bound hu hε hP hH hx) (by norm_num : (0:ℝ)≤4)]
   have he : speed u h p x-baseSpeed u x=(p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)
       -3*(p-1)*x/2+h/(2*p)-h*x/2-4*(Real.sqrt (rad u h p x)-Real.sqrt (baseRad u x)) := by
     unfold speed baseSpeed
-    field_simp [hp.ne']
+    field_simp [hp0.ne']
     ring
   rw [he]
-  have H := abs_sub_le ((p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)
+  have absSub (a b : ℝ) : |a-b| ≤|a| +|b| := by
+    simpa using abs_sub_le a 0 b
+  have H := absSub ((p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)
       -3*(p-1)*x/2+h/(2*p)-h*x/2) (4*(Real.sqrt (rad u h p x)-Real.sqrt (baseRad u x)))
-  have H' := abs_sub_le ((p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)
+  have H' := absSub ((p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)
       -3*(p-1)*x/2+h/(2*p)) (h*x/2)
   have H'' := abs_add_le ((p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)
       -3*(p-1)*x/2) (h/(2*p))
-  have H''' := abs_sub_le ((p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)) (3*(p-1)*x/2)
+  have H''' := absSub ((p-1)*u*x^3+x*(3-2*u)/2*(1/p-1)) (3*(p-1)*x/2)
   have H'''' := abs_add_le ((p-1)*u*x^3) (x*(3-2*u)/2*(1/p-1))
   linarith only [H,H',H'',H''',H'''',H₁,H₂,H₃,H₄,H₅,H₆,hδ]
 
 private theorem speed_perturb {u h p x : ℝ} (hu : u∈Icc 0 uMax)
-    (hP : |p-1|≤δ) (hH : |h|≤δ) (hx : x∈Icc (wall u) (1/2)) :
-    |speed u h p x-baseSpeed u x|≤10000*δ := speed_perturb_of_bound hu le_rfl hP hH hx
+    (hP : |p-1| ≤δ) (hH : |h| ≤δ) (hx : x∈Icc (wall u) (1/2)) :
+    |speed u h p x-baseSpeed u x| ≤10000*δ := speed_perturb_of_bound hu le_rfl hP hH hx
 
 private theorem coefQ_neg {u h p x : ℝ} (hu : u∈Icc 0 uMax)
-    (hP : |p-1|≤δ) (hH : |h|≤δ) (hx : x∈Icc (wall u) (1/2)) :
+    (hP : |p-1| ≤δ) (hH : |h| ≤δ) (hx : x∈Icc (wall u) (1/2)) :
     coefQ u h p x≤ -2/5 := by
   have hP' := (abs_le.mp hP).1
   have hH' := (abs_le.mp hH).1
@@ -1783,7 +1793,6 @@ private theorem wall_identity {u : ℝ} (hu : A u>0) :
   constructor
   · apply mul_left_cancel₀ (show 4*A u≠0 by positivity)
     unfold baseRad
-    dsimp at h
     nlinarith only [h,hs]
   · exact he
 
@@ -1804,6 +1813,7 @@ private theorem wall_derivative {u : ℝ} (hu : u∈Icc 0 uMax) :
     exact (wall_identity hv).1
   have hZ := (hX.congr_of_eventuallyEq hEq.symm).deriv
   rw [deriv_const] at hZ
+  norm_num [Pi.pow_apply] at hZ
   have hp := (wall_spec hu).2.2.2
   have hdst : deriv wall u=(wall u^2+wall u)/(2*(2*A u*wall u+B u)) := by
     apply (eq_div_iff (show 2*(2*A u*wall u+B u)≠0 by positivity)).2
@@ -1812,13 +1822,15 @@ private theorem wall_derivative {u : ℝ} (hu : u∈Icc 0 uMax) :
   exact hW
 
 private theorem wall_derivative_bounded {u : ℝ} (hu : u∈Icc 0 uMax) :
-    |deriv wall u|≤1000 := by
+    |deriv wall u| ≤1000 := by
   obtain ⟨hL0,hL1,_,hL⟩ := wall_spec hu
   rw [(wall_derivative hu).deriv]
   have hp : 0<2*(2*A u*wall u+B u) := by positivity
+  have hA0 : 0<A u := lt_of_lt_of_le (by norm_num : (0:ℝ)<6/31) (A_bounds hu).1
+  have hd0 : 0<minRad := by norm_num [minRad]
+  have hD0 : 0≤B u^2+4*A u*minRad := by positivity
   have hL2 : (2*A u*wall u+B u)^2=B u^2+4*A u*minRad := by
-    rw [(wall_identity (lt_of_lt_of_le (by norm_num : (0:ℝ)<6/31) (A_bounds hu).1)).2,
-      Real.sq_sqrt (by have hδ : 0<minRad := by norm_num [minRad]; have hA := (A_bounds hu).1; positivity)]
+    rw [(wall_identity hA0).2,Real.sq_sqrt hD0]
   have hd : (1/2000:ℝ)≤2*A u*wall u+B u := by
     by_contra! h
     have hp' := mul_pos (sub_pos.mpr h) (show 0<1/2000+(2*A u*wall u+B u) by linarith)
@@ -1831,7 +1843,7 @@ private theorem wall_derivative_bounded {u : ℝ} (hu : u∈Icc 0 uMax) :
   nlinarith
 
 private theorem speedP_walls {u h p x Q : ℝ} (hu : u∈Icc 0 uMax)
-    (hP : |p-1|≤δ) (hH : |h|≤δ) (hx : x∈Icc (wall u) (1/2)) (hQ : |Q|≤δ) :
+    (hP : |p-1| ≤δ) (hH : |h| ≤δ) (hx : x∈Icc (wall u) (1/2)) (hQ : |Q| ≤δ) :
     (p=1-δ→0<speedP u h p x Q) ∧ (p=1+δ→speedP u h p x Q<0) := by
   have hδ : 0<δ := by norm_num [δ]
   have hδ' : δ<1/100 := by norm_num [δ]
@@ -1848,7 +1860,7 @@ private theorem speedP_walls {u h p x Q : ℝ} (hu : u∈Icc 0 uMax)
       nlinarith
     have hb := (abs_le.mp (rad_perturb hu hP hH hx)).2
     linarith
-  have hCoeff : |x^2-rad u h p x-u*x^2|≤2 := by
+  have hCoeff : |x^2-rad u h p x-u*x^2| ≤2 := by
     rw [abs_le]
     have hux := mul_le_mul_of_nonneg_right hu' (sq_nonneg x)
     have huu := mul_nonneg hu.1 (sq_nonneg x)
@@ -1856,12 +1868,12 @@ private theorem speedP_walls {u h p x Q : ℝ} (hu : u∈Icc 0 uMax)
   have hQ2 : Q^2≤δ^2 := by
     rw [←sq_abs Q]
     exact pow_le_pow_left₀ (abs_nonneg Q) hQ 2
-  have hf : |Q^2/2*(x^2-rad u h p x-u*x^2)|≤δ^2 := by
+  have hf : |Q^2/2*(x^2-rad u h p x-u*x^2)| ≤δ^2 := by
     rw [abs_mul,abs_of_nonneg (by positivity)]
     nlinarith only [mul_le_mul (show Q^2/2≤δ^2/2 by linarith) hCoeff (abs_nonneg _) (by positivity : 0≤δ^2/2)]
   have hF := abs_le.mp hf
   unfold speedP
-  constructor <;> intro he <;> rw [he] <;>
+  constructor <;> intro he <;> rw [he] at hF ⊢ <;>
     nlinarith [hF.1,hF.2,mul_pos hδ (show 0<1-3*δ/2 by linarith)]
 
 
@@ -1947,14 +1959,13 @@ private theorem smooth_clampedField {u h : ℝ→ℝ}
       -3*p z*x z/2+H z/2*(1/P z)-H z*x z/2-4*Real.sqrt (R z)+1/2) := by
       funext z
       field_simp [(hP0 z).ne']
-      ring
     rw [he]
     fun_prop
   have h3 : ContDiff ℝ ∞ (fun z=>Q z*coefQ (U z) (H z) (p z) (x z)) := by unfold coefQ; fun_prop
   exact (BounceInterval.cut_smooth.comp contDiff_snd).smul (contDiff_mkVec3 h1 h2 h3)
 
 private def closedRegion (u : ℝ) (Y : Vec3) : Prop :=
-  |Y 0-1|≤δ ∧ Y 1∈Icc (safeWall u) (1/2) ∧ Y 2∈Icc 0 δ
+  |Y 0-1| ≤δ ∧ Y 1∈Icc (safeWall u) (1/2) ∧ Y 2∈Icc 0 δ
 private def region (u : ℝ) (Y : Vec3) : Prop :=
   Y 0∈Ioo (1-δ) (1+δ) ∧ Y 1∈Ioo (safeWall u) (1/2) ∧ Y 2∈Ioo 0 δ
 
@@ -1963,7 +1974,7 @@ private theorem region_closed {u : ℝ} {Y : Vec3} (h : region u Y) : closedRegi
     Ioo_subset_Icc_self h.2.1,Ioo_subset_Icc_self h.2.2⟩
 
 private theorem clampedField_eq {u h : ℝ→ℝ} {t : ℝ} {Y : Vec3}
-    (hu : u t∈Icc 0 uMax) (hh : |h t|≤δ) (hY : closedRegion (u t) Y) :
+    (hu : u t∈Icc 0 uMax) (hh : |h t| ≤δ) (hY : closedRegion (u t) Y) :
     clampedField u h t Y=coreField (u t) (h t) (Y 0) (Y 1) (Y 2) := by
   have he := safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (A_bounds hu).1)
   have hx : Y 1∈Icc (wall (u t)) (1/2) := by simpa only [he] using hY.2.1
@@ -1988,15 +1999,95 @@ private theorem clampedField_eq {u h : ℝ→ℝ} {t : ℝ} {Y : Vec3}
   unfold clampedField coreField speedP speed
   rw [BounceInterval.cut_eq_one hnorm,one_smul,hpEq,hrEq]
 
-private theorem exists_stable_solution {u h : ℝ→ℝ} (huS : ContDiff ℝ ∞ u) (hhS : ContDiff ℝ ∞ h)
-    (hu : ∀ t≥0,u t∈Icc 0 uMax) (hh : ∀ t≥0,|h t|≤δ)
-    (hud : ∀ t≥0,HasDerivAt u (u t*h t) t) (Y₀ : Vec3) (h₀ : region (u 0) Y₀) :
-    ∃ Y : ℝ→Vec3, Y 0=Y₀ ∧ ContDiff ℝ ∞ Y ∧
-      (∀ t≥0,region (u t) (Y t)) ∧
-      (∀ t≥0,HasDerivAt Y (coreField (u t) (h t) (Y t 0) (Y t 1) (Y t 2)) t) := by
-  obtain ⟨Y,hY0,hYs,hYd⟩ := exists_smooth_boundedSupport_solution
-    (clampedField u h) (smooth_clampedField huS hhS)
-    4 (by norm_num) (fun t y hy=>by simp [clampedField,BounceInterval.cut_eq_zero hy]) Y₀
+
+private theorem clampedField_eq_safe {u h : ℝ→ℝ} {t : ℝ} {Y : Vec3}
+    (hp : (1/2:ℝ)≤Y 0)
+    (hr : minRad/2≤rad (u t) (h t) (Y 0) (Y 1))
+    (hn : ‖Y‖^2≤15) :
+    clampedField u h t Y=coreField (u t) (h t) (Y 0) (Y 1) (Y 2) := by
+  have hpEq : regP (Y 0)=Y 0 := regularize_eq (by norm_num) (by linarith)
+  have hrEq : regRad (u t) (h t) (Y 0) (Y 1)=rad (u t) (h t) (Y 0) (Y 1) := by
+    unfold regRad
+    rw [hpEq]
+    exact regularize_eq (by norm_num [minRad]) (by linarith)
+  unfold clampedField coreField speedP speed
+  rw [BounceInterval.cut_eq_one hn,one_smul,hpEq,hrEq]
+
+private def clampedWith (z : ℝ×ℝ×Vec3) : Vec3 :=
+  clampedField (fun _=>z.1) (fun _=>z.2.1) 0 z.2.2
+
+private theorem continuous_clampedWith : Continuous clampedWith := by
+  let u : ℝ×ℝ×Vec3→ℝ := Prod.fst
+  let h : ℝ×ℝ×Vec3→ℝ := Prod.fst ∘ Prod.snd
+  let p : ℝ×ℝ×Vec3→ℝ := fun z=>z.2.2 0
+  let x : ℝ×ℝ×Vec3→ℝ := fun z=>z.2.2 1
+  let Q : ℝ×ℝ×Vec3→ℝ := fun z=>z.2.2 2
+  let P := fun z=>regP (p z)
+  let R := fun z=>regRad (u z) (h z) (p z) (x z)
+  have hu : Continuous u := continuous_fst
+  have hh : Continuous h := continuous_fst.comp continuous_snd
+  have hp : Continuous p := (coord3 0).continuous.comp (continuous_snd.comp continuous_snd)
+  have hx : Continuous x := (coord3 1).continuous.comp (continuous_snd.comp continuous_snd)
+  have hQ : Continuous Q := (coord3 2).continuous.comp (continuous_snd.comp continuous_snd)
+  have hP : Continuous P := (regularize_smooth _).continuous.comp hp
+  have hP0 (z : ℝ×ℝ×Vec3) : 0<P z :=
+    lt_of_lt_of_le (by norm_num) (regularize_ge (by norm_num) _)
+  have hA : Continuous (fun z=>A (u z)) := by unfold A; fun_prop
+  have hB : Continuous (fun z=>B (u z)) := by unfold B; fun_prop
+  have hrad : Continuous (fun z=>rad (u z) (h z) (P z) (x z)) := by
+    unfold rad
+    exact ((hA.mul (hx.pow 2)).add ((hB.mul hx).div hP (fun z=>(hP0 z).ne'))).add
+      (hh.div (continuous_const.mul hP) (fun z=>mul_ne_zero (by norm_num) (hP0 z).ne'))
+  have hR : Continuous R := (regularize_smooth _).continuous.comp hrad
+  have hsR : Continuous (fun z=>Real.sqrt (R z)) := Real.continuous_sqrt.comp hR
+  have hi : Continuous (fun z=>1/P z) := continuous_const.div hP (fun z=>(hP0 z).ne')
+  have h1 : Continuous (fun z=>(1-p z^2)/2+Q z^2/2*(x z^2-R z-u z*x z^2)) := by fun_prop
+  have h2 : Continuous (fun z=>p z*u z*x z^3+3*x z^2/2+x z*(3-2*u z)/(2*P z)-3*p z*x z/2+
+      h z/(2*P z)-h z*x z/2-4*Real.sqrt (R z)+1/2) := by
+    have he : (fun z=>p z*u z*x z^3+3*x z^2/2+x z*(3-2*u z)/(2*P z)-3*p z*x z/2+
+      h z/(2*P z)-h z*x z/2-4*Real.sqrt (R z)+1/2)=
+      (fun z=>p z*u z*x z^3+3*x z^2/2+(x z*(3-2*u z)/2)*(1/P z)-3*p z*x z/2+
+      (h z/2)*(1/P z)-h z*x z/2-4*Real.sqrt (R z)+1/2) := by
+      funext z
+      field_simp [(hP0 z).ne']
+    rw [he]
+    fun_prop
+  have h3 : Continuous (fun z=>Q z*coefQ (u z) (h z) (p z) (x z)) := by unfold coefQ; fun_prop
+  have hc : Continuous (fun z:ℝ×ℝ×Vec3=>BounceInterval.cut z.2.2) :=
+    BounceInterval.cut_smooth.continuous.comp (continuous_snd.comp continuous_snd)
+  have hv : Continuous (fun z=>mkVec3 ((1-p z^2)/2+Q z^2/2*(x z^2-R z-u z*x z^2))
+    (p z*u z*x z^3+3*x z^2/2+x z*(3-2*u z)/(2*P z)-3*p z*x z/2+
+      h z/(2*P z)-h z*x z/2-4*Real.sqrt (R z)+1/2)
+    (Q z*coefQ (u z) (h z) (p z) (x z))) := by
+    unfold mkVec3
+    exact ((h1.smul continuous_const).add (h2.smul continuous_const)).add (h3.smul continuous_const)
+  exact hc.smul hv
+
+/-- The cutoff field has a single value bound for all short stop
+controls, regardless of how quickly their derivatives change. -/
+private theorem uniform_clamped_bound :
+    ∃ M>0,∀ {u h : ℝ},u∈Icc 0 1→h∈Icc (-4:ℝ) 0→∀ Y:Vec3,‖clampedWith (u,h,Y)‖≤M := by
+  let K : Set (ℝ×ℝ×Vec3) := Icc (0:ℝ) 1 ×ˢ (Icc (-4:ℝ) 0 ×ˢ Metric.closedBall (0:Vec3) 4)
+  have hK : IsCompact K := isCompact_Icc.prod (isCompact_Icc.prod (isCompact_closedBall _ _))
+  obtain ⟨C,hC⟩ := hK.exists_bound_of_continuousOn continuous_clampedWith.continuousOn
+  let M := max C 1
+  have hM : 0<M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
+  refine ⟨M,hM,?_⟩
+  intro u h hu hh Y
+  by_cases hY : ‖Y‖≤4
+  · exact (hC (u,h,Y) ⟨hu,hh,by simpa [Metric.mem_closedBall,dist_zero_right] using hY⟩).trans (le_max_left _ _)
+  · have hZ : clampedWith (u,h,Y)=0 := by
+      unfold clampedWith
+      simp [clampedField,BounceInterval.cut_eq_zero (le_of_not_ge hY)]
+    rw [hZ,norm_zero]
+    exact hM.le
+
+private theorem stable_solution_region {u h : ℝ→ℝ} (huS : ContDiff ℝ ∞ u) (hhS : ContDiff ℝ ∞ h)
+    (hu : ∀ t≥0,u t∈Icc 0 uMax) (hh : ∀ t≥0,|h t| ≤δ)
+    (hud : ∀ t≥0,HasDerivAt u (u t*h t) t) (Y₀ : Vec3) (h₀ : region (u 0) Y₀)
+    (Y : ℝ→Vec3) (hY0 : Y 0=Y₀) (hYs : ContDiff ℝ ∞ Y)
+    (hYd : ∀ t,HasDerivAt Y (clampedField u h t (Y t)) t) :
+    ∀ t≥0,region (u t) (Y t) := by
   have hcont (i : Fin 3) : Continuous (fun t=>Y t i) := (coord3 i).continuous.comp hYs.continuous
   have hcL : Continuous (fun t=>safeWall (u t)) := safeWall_smooth.continuous.comp huS.continuous
   have hopen : IsOpen {t:ℝ | region (u t) (Y t)} :=
@@ -2026,7 +2117,7 @@ private theorem exists_stable_solution {u h : ℝ→ℝ} (huS : ContDiff ℝ ∞
     have hhx := hh c hc.1.le
     have hL := safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (A_bounds hux).1)
     have hx : Y c 1∈Icc (wall (u c)) (1/2) := by simpa only [hL] using hC.2.1
-    have hQ : |Y c 2|≤δ := by rw [abs_of_nonneg hC.2.2.1]; exact hC.2.2.2
+    have hQ : |Y c 2| ≤δ := by rw [abs_of_nonneg hC.2.2.1]; exact hC.2.2.2
     have hd0 : HasDerivAt (fun s=>Y s 0) (speedP (u c) (h c) (Y c 0) (Y c 1) (Y c 2)) c := by
       simpa [coreField] using hcoord 0 c hc.1.le hC
     have hd1 : HasDerivAt (fun s=>Y s 1) (speed (u c) (h c) (Y c 0) (Y c 1)) c := by
@@ -2051,14 +2142,20 @@ private theorem exists_stable_solution {u h : ℝ→ℝ} (huS : ContDiff ℝ ∞
       exact (not_le_of_gt (Hp.2 he)) (derivative_nonneg_at_upper_wall hc.1 hd0 he
         (fun t ht=>(hprev t ht).1.2.le))
     have hx0 : safeWall (u c)<Y c 1 := by
-      by_contra! h
-      have he : Y c 1=safeWall (u c) := le_antisymm h hC.2.1.1
+      by_contra! hbad
+      have he : Y c 1=safeWall (u c) := le_antisymm hbad hC.2.1.1
       let dL := (wall (u c)^2+wall (u c))/(2*(2*A (u c)*wall (u c)+B (u c)))
       have hLd : HasDerivAt (fun t=>safeWall (u t)) (u c*h c*dL) c := by
-        convert (safeWall_derivative hux).comp c (hud c hc.1.le) using 1 <;> first | rfl | ring
-      have hbound : |u c*h c*dL|≤2000*δ := by
-        have hu2 : |u c|≤2 := by rw [abs_of_nonneg hux.1]; have h:=hux.2; unfold uMax at h; linarith
-        have hdL : |dL|≤1000 := by rw [←(wall_derivative hux).deriv]; exact wall_derivative_bounded hux
+        convert (safeWall_derivative hux).comp c (hud c hc.1.le) using 1
+        · rfl
+        · dsimp [dL]
+          ring
+      have hbound : |u c*h c*dL| ≤2000*δ := by
+        have hu2 : |u c| ≤2 := by rw [abs_of_nonneg hux.1]; have h:=hux.2; unfold uMax at h; linarith
+        have hdL : |dL| ≤1000 := by
+          change |(wall (u c)^2+wall (u c))/(2*(2*A (u c)*wall (u c)+B (u c)))| ≤1000
+          rw [←(wall_derivative hux).deriv]
+          exact wall_derivative_bounded hux
         rw [abs_mul,abs_mul]
         nlinarith only [mul_le_mul (mul_le_mul hu2 hhx (abs_nonneg _) (by norm_num : (0:ℝ)≤2))
           hdL (abs_nonneg _) (by unfold δ; positivity : 0≤2*δ)]
@@ -2088,46 +2185,24 @@ private theorem exists_stable_solution {u h : ℝ→ℝ} (huS : ContDiff ℝ ∞
       exact (not_le_of_gt (mul_neg_of_neg_of_pos H hq0))
         (derivative_nonneg_at_upper_wall hc.1 (hd2 c hc') he (fun t ht=>(hprev t ht).2.2.2.le))
     exact ⟨⟨hP0,hP1⟩,⟨hx0,hx1⟩,⟨hq0,hq1⟩⟩
+  exact hregion
+
+private theorem exists_stable_solution {u h : ℝ→ℝ} (huS : ContDiff ℝ ∞ u) (hhS : ContDiff ℝ ∞ h)
+    (hu : ∀ t≥0,u t∈Icc 0 uMax) (hh : ∀ t≥0,|h t| ≤δ)
+    (hud : ∀ t≥0,HasDerivAt u (u t*h t) t) (Y₀ : Vec3) (h₀ : region (u 0) Y₀) :
+    ∃ Y : ℝ→Vec3, Y 0=Y₀ ∧ ContDiff ℝ ∞ Y ∧
+      (∀ t≥0,region (u t) (Y t)) ∧
+      (∀ t≥0,HasDerivAt Y (coreField (u t) (h t) (Y t 0) (Y t 1) (Y t 2)) t) := by
+  obtain ⟨Y,hY0,hYs,hYd⟩ := exists_smooth_boundedSupport_solution
+    (clampedField u h) (smooth_clampedField huS hhS)
+    4 (by norm_num) (fun t y hy=>by simp [clampedField,BounceInterval.cut_eq_zero hy]) Y₀
+  have hregion := stable_solution_region huS hhS hu hh hud Y₀ h₀ Y hY0 hYs hYd
   refine ⟨Y,hY0,hYs,hregion,?_⟩
   intro t ht
   rw [←clampedField_eq (hu t ht) (hh t ht) (region_closed (hregion t ht))]
   exact hYd t
 
-
-private theorem polynomial_rates {r p x u Q h : ℝ}
-    (hr : 0<r) (hp : 0<p) (hu : 0<u) (hR : 0≤rad u h p x) :
-    let v := Q*u/r
-    let P := 1/u
-    let T := -x
-    let rho := Real.sqrt (rad u h p x)
-    speedP u h p x Q=velocityRate r p v P T rho ∧
-    v*(coefQ u h p x+h-p)=amplitudeRate p v T rho ∧
-    -h/u=piRate p P T rho ∧
-    -speed u h p x=torsionRate p T rho := by
-  dsimp only
-  have hSq := Real.sq_sqrt hR
-  refine ⟨?_,?_,?_,?_⟩
-  · unfold speedP velocityRate
-    rw [hSq]
-    field_simp [hr.ne',hu.ne']
-    ring
-  · unfold amplitudeRate coefQ
-    rw [hSq]
-    unfold rad A B
-    field_simp [hr.ne',hu.ne',hp.ne']
-    ring
-  · unfold piRate
-    rw [hSq]
-    unfold rad A B
-    field_simp [hu.ne',hp.ne']
-    ring
-  · unfold speed torsionRate
-    rw [hSq]
-    unfold rad A B
-    field_simp [hp.ne']
-    ring
-
-private theorem scalar_zero_rates {u x Q : ℝ} (hu : 0≤u) (hu' : u≤1) (hx : 0≤x) :
+private theorem scalar_zero_rates {u x Q : ℝ} (_hu : 0≤u) (_hu' : u≤1) (hx : 0≤x) :
     let h := -3*x+2*x*(1-x)*u
     rad u h 1 x=x^2*(1-u) ∧
     speedP u h 1 x Q=0 ∧
@@ -2171,7 +2246,10 @@ private theorem baseSpeed_derivative {u x : ℝ} (hu : u∈Icc 0 uMax)
   have hDbase : HasDerivAt (baseRad u) (2*A u*x+B u) x := by
     unfold baseRad
     convert (((hasDerivAt_id x).pow 2).const_mul (A u)).add
-      ((hasDerivAt_id x).const_mul (B u)) using 1 <;> first | rfl | ring
+      ((hasDerivAt_id x).const_mul (B u)) using 1
+    · rfl
+    · simp only [id_eq]
+      ring
   have hX : HasDerivAt (baseSpeed u)
       (3*u*x^2+3*x-u-4*((2*A u*x+B u)/(2*Real.sqrt (baseRad u x)))) x := by
     unfold baseSpeed
@@ -2179,7 +2257,12 @@ private theorem baseSpeed_derivative {u x : ℝ} (hu : u∈Icc 0 uMax)
     have h₂ := ((hasDerivAt_id x).pow 2).const_mul (3/2:ℝ)
     have h₃ := (hasDerivAt_id x).const_mul u
     have h₄ := (hDbase.sqrt hR.ne').const_mul 4
-    convert (((h₁.add h₂).sub h₃).sub h₄).add_const (1/2) using 1 <;> first | rfl | ring
+    convert (((h₁.add h₂).sub h₃).sub h₄).add_const (1/2) using 1
+    · funext z
+      simp only [Pi.add_apply,Pi.sub_apply,Pi.pow_apply,id_eq]
+      ring
+    · simp only [id_eq]
+      ring
   have hx0 := (wall_spec hu).1.le.trans hx.1
   have hx2 : x^2≤1/4 := by nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (show 0≤x+1/2 by linarith)]
   exact ⟨hX,by nlinarith [mul_nonneg hu.1 (show 0≤1-3*x^2 by linarith),hRatio,hsA]⟩
@@ -2190,7 +2273,8 @@ private theorem baseSpeed_dissipative {u x y : ℝ} (hu : u∈Icc 0 uMax)
   let G : ℝ→ℝ := fun s=>baseSpeed u s+s/4
   have hG (s : ℝ) (hs : s∈Icc (wall u) (1/2)) :
       HasDerivAt G (3*u*s^2+3*s-u-4*((2*A u*s+B u)/(2*Real.sqrt (baseRad u s)))+1/4) s := by
-    convert (baseSpeed_derivative hu hs).1.add ((hasDerivAt_id s).div_const 4) using 1 <;> first | rfl | ring
+    convert (baseSpeed_derivative hu hs).1.add ((hasDerivAt_id s).div_const 4) using 1
+    rfl
   have hanti : AntitoneOn G (Icc (wall u) (1/2)) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc _ _) (fun s hs=>(hG s hs).continuousAt.continuousWithinAt)
     · intro s hs
@@ -2230,8 +2314,8 @@ private theorem targetEquilibrium (α : Icc (0:ℝ) 1) :
   have hden := equilibriumDen_pos hρ (Ioo_subset_Icc_self hx)
   have hu := targetU_mem α
   have huEq : u=equilibriumDen ρ x/(2*x^2+2*x) := by
-    unfold u targetU targetPi
-    field_simp [hden.ne',show 2*x^2+2*x≠0 by positivity]
+    change 1/((2*x^2+2*x)/equilibriumDen ρ x)=equilibriumDen ρ x/(2*x^2+2*x)
+    rw [one_div_div]
   have hR : baseRad u x=ρ^2 := by
     unfold baseRad A B
     rw [huEq]
@@ -2273,8 +2357,8 @@ private theorem targetEquilibrium (α : Icc (0:ℝ) 1) :
 
 
 private theorem force_coefficient_bound {u h p x : ℝ} (hu : u∈Icc 0 uMax)
-    (hp : |p-1|≤δ) (hh : |h|≤δ) (hx : x∈Icc (wall u) (1/2)) :
-    |x^2-rad u h p x-u*x^2|≤2 := by
+    (hp : |p-1| ≤δ) (hh : |h| ≤δ) (hx : x∈Icc (wall u) (1/2)) :
+    |x^2-rad u h p x-u*x^2| ≤2 := by
   have hx0 := (wall_spec hu).1.le.trans hx.1
   have hx2 : x^2≤1/4 := by nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (show 0≤x+1/2 by linarith)]
   have hu' : u≤2 := by have h:=hu.2; unfold uMax at h; linarith
@@ -2296,14 +2380,15 @@ private theorem force_coefficient_bound {u h p x : ℝ} (hu : u∈Icc 0 uMax)
 
 private theorem square_to_abs {x A a t : ℝ} (hA : 0≤A)
     (h : x^2≤A*Real.exp (-a*t)) :
-    |x|≤Real.sqrt A*Real.exp (-a*t/2) := by
+    |x| ≤Real.sqrt A*Real.exp (-a*t/2) := by
   have hR : (Real.sqrt A*Real.exp (-a*t/2))^2=A*Real.exp (-a*t) := by
     rw [mul_pow,Real.sq_sqrt hA,←Real.exp_nat_mul]
     congr 2
-    norm_num <;> ring
+    norm_num
+    ring
   have h0 : 0≤Real.sqrt A*Real.exp (-a*t/2) := by positivity
   by_contra! h'
-  have hm := mul_pos (sub_pos.mpr h') (show 0<|x|+Real.sqrt A*Real.exp (-a*t/2) by linarith [abs_nonneg x])
+  have hm := mul_pos (sub_pos.mpr h') (show 0 < |x| +Real.sqrt A*Real.exp (-a*t/2) by linarith [abs_nonneg x])
   nlinarith [sq_abs x]
 
 private theorem zeroControl_coord {Y : ℝ→Vec3} {u : ℝ}
@@ -2318,18 +2403,19 @@ private theorem tail_exponential_convergence (α : Icc (0:ℝ) 1) {Y : ℝ→Vec
     (hd : ∀ t≥0,HasDerivAt Y (coreField (targetU α) 0 (Y t 0) (Y t 1) (Y t 2)) t) :
     ∃ Cp Cx : ℝ, 0<Cp ∧ 0<Cx ∧
       ∀ t≥0, 0<Y t 2 ∧ Y t 2≤Y 0 2*Real.exp (-(2/5:ℝ)*t) ∧
-        |Y t 0-1|≤Cp*Real.exp (-t/2) ∧
-        |Y t 1-targetX α|≤Cx*Real.exp (-t/8) := by
+        |Y t 0-1| ≤Cp*Real.exp (-t/2) ∧
+        |Y t 1-targetX α| ≤Cx*Real.exp (-t/8) := by
   let u := targetU α
   let x₀ := targetX α
   have hu : u∈Icc 0 uMax := targetU_mem α
   have hx₀ := (targetEquilibrium α).1
   have hxe := (targetEquilibrium α).2.2
   have hL := safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (A_bounds hu).1)
-  have hzD : |(0:ℝ)|≤δ := by norm_num [δ]
+  have hzD : |(0:ℝ)| ≤δ := by norm_num [δ]
   have hR (t : ℝ) (ht : 0≤t) :
-      |Y t 0-1|≤δ ∧ Y t 1∈Icc (wall u) (1/2) ∧ Y t 2∈Icc 0 δ := by
+      |Y t 0-1| ≤δ ∧ Y t 1∈Icc (wall u) (1/2) ∧ Y t 2∈Icc 0 δ := by
     have h := region_closed (hr t ht)
+    change |Y t 0-1| ≤δ ∧ Y t 1∈Icc (safeWall u) (1/2) ∧ Y t 2∈Icc 0 δ at h
     simpa only [hL] using h
   have hcont (i : Fin 3) : Continuous (fun t=>Y t i) := (coord3 i).continuous.comp hs.continuous
   let k (t : ℝ) := coefQ u 0 (Y t 0) (Y t 1)
@@ -2338,12 +2424,15 @@ private theorem tail_exponential_convergence (α : Icc (0:ℝ) 1) {Y : ℝ→Vec
     exact ScalarZeroPhase.scalar_linear_upper (f:=fun t=>Y t 2) (k:=k) (b:=-(2/5:ℝ)) ht
       (hr 0 le_rfl).2.2.1.le hk
       (fun s hst=>by simpa [coreField,k,mul_comm] using zeroControl_coord hd 2 s hst.1)
-      (fun s hst=>coefQ_neg hu (hR s hst.1).1 hzD (hR s hst.1).2.1)
+      (fun s hst=>by
+        change coefQ u 0 (Y s 0) (Y s 1)≤ -(2/5:ℝ)
+        linarith [coefQ_neg hu (hR s hst.1).1 hzD (hR s hst.1).2.1])
   have hQ4 (t : ℝ) (ht : 0≤t) :
       (Y t 2)^4≤(Y 0 2)^4*Real.exp (-(8/5:ℝ)*t) := by
     have h := pow_le_pow_left₀ (hr t ht).2.2.1.le (hQ t ht) 4
     rw [mul_pow,←Real.exp_nat_mul] at h
-    convert h using 3 <;> ring
+    convert h using 3
+    ring
   let P : ℝ→ℝ := fun t=>(Y t 0-1)^2
   have hPf (t : ℝ) (ht : 0≤t) :
       ∃ d,HasDerivAt P d t ∧ d+P t≤(2*(Y 0 2)^4)*Real.exp (-(8/5:ℝ)*t) := by
@@ -2361,18 +2450,19 @@ private theorem tail_exponential_convergence (α : Icc (0:ℝ) 1) {Y : ℝ→Vec
     have he : 2*(p-1)*speedP u 0 p x q=-(p+1)*(p-1)^2+(p-1)*q^2*F := by
       unfold speedP F
       ring
-    have hprod : (p-1)*q^2*F≤2*|p-1|*q^2 := by
+    have hprod : (p-1)*q^2*F≤2* |p-1| *q^2 := by
       calc
-        _≤|(p-1)*q^2*F| := le_abs_self _
-        _=|p-1|*q^2*|F| := by rw [abs_mul,abs_mul,abs_of_nonneg (sq_nonneg q)]
+        _≤ |(p-1)*q^2*F| := le_abs_self _
+        _= |p-1| *q^2* |F| := by rw [abs_mul,abs_mul,abs_of_nonneg (sq_nonneg q)]
         _≤_ := by
           nlinarith only [mul_le_mul_of_nonneg_left hB (mul_nonneg (abs_nonneg (p-1)) (sq_nonneg q))]
-    have hYoung : 2*|p-1|*q^2≤(p-1)^2/2+2*q^4 := by
-      nlinarith [sq_nonneg (|p-1|-2*q^2),sq_abs (p-1)]
+    have hYoung : 2* |p-1| *q^2≤(p-1)^2/2+2*q^4 := by
+      nlinarith [sq_nonneg (|p-1| -2*q^2),sq_abs (p-1)]
     have hpneg : (p+1)*(p-1)^2≥(3/2)*(p-1)^2 :=
       mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
     refine ⟨2*(p-1)*speedP u 0 p x q,?_,?_⟩
-    · convert (hD.sub_const 1).pow 2 using 1 <;> first | rfl | ring
+    · convert (hD.sub_const 1).pow 2 using 1
+      ring
     · change 2*(p-1)*speedP u 0 p x q+(p-1)^2≤_
       rw [he]
       nlinarith only [hprod,hYoung,hpneg,hQ4 t ht]
@@ -2383,8 +2473,9 @@ private theorem tail_exponential_convergence (α : Icc (0:ℝ) 1) {Y : ℝ→Vec
     positivity
   have hP2 (t : ℝ) (ht : 0≤t) : (Y t 0-1)^2≤A*Real.exp (-1*t) := by
     have H := scalar_exp_forced_bound (f:=P) (a:=1) (b:=8/5) (C:=2*(Y 0 2)^4)
-      (by norm_num) (by norm_num) (by positivity) hPf ht
-    convert H using 2 <;> norm_num [A,P]
+      (by norm_num) (by norm_num) (by positivity) (by simpa only [one_mul] using hPf) ht
+    convert H using 2
+    norm_num [A,P]
   let E : ℝ→ℝ := fun t=>(Y t 1-x₀)^2
   have hEf (t : ℝ) (ht : 0≤t) :
       ∃ d,HasDerivAt E d t ∧ d+(1/4)*E t≤(400000000*A)*Real.exp (-1*t) := by
@@ -2394,18 +2485,19 @@ private theorem tail_exponential_convergence (α : Icc (0:ℝ) 1) {Y : ℝ→Vec
       simpa [coreField,p,x] using zeroControl_coord hd 1 t ht
     have hdis := baseSpeed_dissipative hu (hR t ht).2.1 (Ioo_subset_Icc_self hx₀)
     rw [hxe,sub_zero] at hdis
-    have hpert := speed_perturb_of_bound hu (hR t ht).1
-      (show |p-1|≤|p-1| from le_rfl) (by simp) (hR t ht).2.1
-    have he : 2*(x-x₀)*(speed u 0 p x-baseSpeed u x)≤20000*|x-x₀|*|p-1| := by
-      have h := mul_le_mul_of_nonneg_left hpert (show 0≤2*|x-x₀| by positivity)
+    have hpert := speed_perturb_of_bound (u:=u) (h:=0) (p:=p) (x:=x) (ε:=|p-1|) hu (hR t ht).1
+      le_rfl (by simpa only [abs_zero] using abs_nonneg (p-1)) (hR t ht).2.1
+    have he : 2*(x-x₀)*(speed u 0 p x-baseSpeed u x)≤20000* |x-x₀| * |p-1| := by
+      have h := mul_le_mul_of_nonneg_left hpert (show 0≤2* |x-x₀| by positivity)
       calc
-        _≤|2*(x-x₀)*(speed u 0 p x-baseSpeed u x)| := le_abs_self _
-        _=2*|x-x₀|*|speed u 0 p x-baseSpeed u x| := by rw [abs_mul,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
+        _≤ |2*(x-x₀)*(speed u 0 p x-baseSpeed u x)| := le_abs_self _
+        _=2* |x-x₀| * |speed u 0 p x-baseSpeed u x| := by rw [abs_mul,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
         _≤_ := by nlinarith only [h]
-    have hy : 20000*|x-x₀|*|p-1|≤(x-x₀)^2/4+400000000*(p-1)^2 := by
-      nlinarith [sq_nonneg (|x-x₀|/2-20000*|p-1|),sq_abs (x-x₀),sq_abs (p-1)]
+    have hy : 20000* |x-x₀| * |p-1| ≤(x-x₀)^2/4+400000000*(p-1)^2 := by
+      nlinarith [sq_nonneg (|x-x₀| /2-20000* |p-1|),sq_abs (x-x₀),sq_abs (p-1)]
     refine ⟨2*(x-x₀)*speed u 0 p x,?_,?_⟩
-    · convert (hdx.sub_const x₀).pow 2 using 1 <;> first | rfl | ring
+    · convert (hdx.sub_const x₀).pow 2 using 1
+      ring
     · change 2*(x-x₀)*speed u 0 p x+(1/4)*(x-x₀)^2≤_
       nlinarith only [hdis,he,hy,hP2 t ht]
   let B := E 0+(400000000*A)/(3/4)
@@ -2413,14 +2505,17 @@ private theorem tail_exponential_convergence (α : Icc (0:ℝ) 1) {Y : ℝ→Vec
   have hE2 (t : ℝ) (ht : 0≤t) : (Y t 1-x₀)^2≤B*Real.exp (-(1/4:ℝ)*t) := by
     have H := scalar_exp_forced_bound (f:=E) (a:=1/4) (b:=1) (C:=400000000*A)
       (by norm_num) (by norm_num) (by positivity) hEf ht
-    convert H using 2 <;> norm_num [B,E]
+    convert H using 2
+    norm_num [B,E]
   refine ⟨Real.sqrt A,Real.sqrt B,Real.sqrt_pos.2 hA,Real.sqrt_pos.2 hB,?_⟩
   intro t ht
   refine ⟨(hr t ht).2.2.1,hQ t ht,?_,?_⟩
   · have H := square_to_abs hA.le (hP2 t ht)
-    convert H using 3 <;> ring
+    convert H using 3
+    ring
   · have H := square_to_abs hB.le (hE2 t ht)
-    convert H using 3 <;> ring
+    convert H using 3
+    ring
 
 
 private theorem transition_deriv_outside {t : ℝ} (ht : t<0 ∨ 1<t) :
@@ -2438,16 +2533,16 @@ private theorem transition_deriv_outside {t : ℝ} (ht : t<0 ∨ 1<t) :
 private theorem exists_log_sweep {a b ε : ℝ} (ha : 0<a) (hb : 0<b) (hε : 0<ε) :
     ∃ T>0, ∃ u h : ℝ→ℝ,
       ContDiff ℝ ∞ u ∧ ContDiff ℝ ∞ h ∧ (∀ t,HasDerivAt u (u t*h t) t) ∧
-      (∀ t,min a b≤u t ∧ u t≤max a b ∧ |h t|≤ε) ∧
-      (∀ t≤0,u t=a) ∧ (∀ t<0,h t=0) ∧ (∀ t≥T,u t=b) ∧ (∀ t>T,h t=0) := by
+      (∀ t,min a b≤u t ∧ u t≤max a b ∧ |h t| ≤ε) ∧
+      (∀ t≤0,u t=a) ∧ (∀ t≤0,h t=0) ∧ (∀ t≥T,u t=b) ∧ (∀ t≥T,h t=0) := by
   have hD : ContDiff ℝ ∞ (deriv Real.smoothTransition) :=
     (contDiff_infty_iff_deriv.mp Real.smoothTransition.contDiff).2
   obtain ⟨C,hC⟩ := (isCompact_Icc (a:=(0:ℝ)) (b:=1)).exists_bound_of_continuousOn hD.continuous.continuousOn
   let M := max C 1
   have hM : 0<M := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
-  have hDb (t : ℝ) : |deriv Real.smoothTransition t|≤M := by
+  have hDb (t : ℝ) : |deriv Real.smoothTransition t| ≤M := by
     by_cases ht : t∈Icc (0:ℝ) 1
-    · have hc' : |deriv Real.smoothTransition t|≤C := by simpa only [Real.norm_eq_abs] using hC t ht
+    · have hc' : |deriv Real.smoothTransition t| ≤C := by simpa only [Real.norm_eq_abs] using hC t ht
       exact hc'.trans (le_max_left _ _)
     · have h' : t<0 ∨ 1<t := by
         rcases lt_or_ge t 0 with h|h
@@ -2457,7 +2552,7 @@ private theorem exists_log_sweep {a b ε : ℝ} (ha : 0<a) (hb : 0<b) (hε : 0<�
           · exact False.elim (ht ⟨h,h'⟩)
       rw [transition_deriv_outside h',abs_zero]
       exact hM.le
-  let T := |Real.log b-Real.log a|*M/ε+1
+  let T := |Real.log b-Real.log a| *M/ε+1
   have hT : 0<T := by dsimp [T]; positivity
   let U : ℝ→ℝ := fun t=>Real.log a+(Real.log b-Real.log a)*Real.smoothTransition (t/T)
   let u : ℝ→ℝ := fun t=>Real.exp (U t)
@@ -2470,11 +2565,11 @@ private theorem exists_log_sweep {a b ε : ℝ} (ha : 0<a) (hb : 0<b) (hε : 0<�
     contDiff_const.mul (hD.comp (contDiff_id.div_const T))
   refine ⟨T,hT,u,h,hu,hh,?_,?_,?_,?_,?_,?_⟩
   · intro t
-    have hθ := (Real.smoothTransition.contDiff.differentiable (by simp) (t/T)).hasDerivAt.comp t
+    have hθ := ((show ContDiff ℝ ∞ Real.smoothTransition from Real.smoothTransition.contDiff).differentiable (by simp) (t/T)).hasDerivAt.comp t
       ((hasDerivAt_id t).div_const T)
     have hUd : HasDerivAt U (h t) t := by
-      convert (hθ.const_mul (Real.log b-Real.log a)).const_add (Real.log a) using 1 <;> first | rfl | (unfold h; field_simp [hT.ne']; ring)
-    convert hUd.exp using 1 <;> first | rfl | ring
+      convert (hθ.const_mul (Real.log b-Real.log a)).const_add (Real.log a) using 1 <;> first | rfl | (unfold h; field_simp [hT.ne'])
+    exact hUd.exp
   · intro t
     have hmin : min (Real.log a) (Real.log b)≤U t ∧ U t≤max (Real.log a) (Real.log b) := by
       have hs₀ := Real.smoothTransition.nonneg (t/T)
@@ -2498,7 +2593,7 @@ private theorem exists_log_sweep {a b ε : ℝ} (ha : 0<a) (hb : 0<b) (hε : 0<�
     unfold h
     rw [abs_mul,abs_div,abs_of_pos hT]
     calc
-      _≤|Real.log b-Real.log a|/T*M :=
+      _≤ |Real.log b-Real.log a| /T*M :=
         mul_le_mul_of_nonneg_left (hDb (t/T)) (by positivity)
       _≤ε := by
         rw [div_mul_eq_mul_div]
@@ -2510,15 +2605,31 @@ private theorem exists_log_sweep {a b ε : ℝ} (ha : 0<a) (hb : 0<b) (hε : 0<�
     unfold u U
     rw [Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ht hT.le),mul_zero,add_zero,Real.exp_log ha]
   · intro t ht
-    unfold h
-    rw [transition_deriv_outside (Or.inl (div_neg_of_neg_of_pos ht hT)),mul_zero]
+    have hclosed : IsClosed {t:ℝ|h t=0} := isClosed_eq hh.continuous continuous_const
+    have hleft : Iio (0:ℝ)⊆{t:ℝ|h t=0} := by
+      intro s hs
+      change h s=0
+      unfold h
+      rw [transition_deriv_outside (Or.inl (div_neg_of_neg_of_pos hs hT)),mul_zero]
+    have hsub : Iic (0:ℝ)⊆{t:ℝ|h t=0} := by
+      rw [←closure_Iio]
+      exact closure_minimal hleft hclosed
+    exact hsub ht
   · intro t ht
     unfold u U
     rw [Real.smoothTransition.one_of_one_le ((one_le_div hT).2 ht),mul_one]
     rw [show Real.log a+(Real.log b-Real.log a)=Real.log b by ring,Real.exp_log hb]
   · intro t ht
-    unfold h
-    rw [transition_deriv_outside (Or.inr ((lt_div_iff₀ hT).2 (by simpa using ht))),mul_zero]
+    have hclosed : IsClosed {t:ℝ|h t=0} := isClosed_eq hh.continuous continuous_const
+    have hright : Ioi T⊆{t:ℝ|h t=0} := by
+      intro s hs
+      change h s=0
+      unfold h
+      rw [transition_deriv_outside (Or.inr ((lt_div_iff₀ hT).2 (by simpa using hs))),mul_zero]
+    have hsub : Ici T⊆{t:ℝ|h t=0} := by
+      rw [←closure_Ioi]
+      exact closure_minimal hright hclosed
+    exact hsub ht
 
 end StableSweep
 
@@ -2555,7 +2666,6 @@ private theorem trace_eq {l : Vec3→ℝ} (H : Sym2Field3) {X : Vec3} (hl : l X�
   simp_rw [metric_inv_apply hl,Matrix.smul_apply,smul_eq_mul]
   simp [Fin.sum_univ_three,delta]
   field_simp [hl]
-  ring
 
 private theorem norm_sq_eq {l : Vec3→ℝ} (H : Sym2Field3) {X : Vec3} (hl : l X≠0) :
     covNormSq3 (metric l) (second l H) X=∑ i : Fin 3,∑ j : Fin 3,(H X i j)^2 := by
@@ -2563,7 +2673,6 @@ private theorem norm_sq_eq {l : Vec3→ℝ} (H : Sym2Field3) {X : Vec3} (hl : l 
   simp_rw [metric_inv_apply hl,Matrix.smul_apply,smul_eq_mul]
   simp [Fin.sum_univ_three,delta]
   field_simp [hl]
-  ring
 
 private def christoffelExpr (q : Fin 3→ℝ) (k i j : Fin 3) : ℝ :=
   delta k i*q j+delta k j*q i-delta i j*q k
@@ -2583,7 +2692,7 @@ private theorem christoffel_eq {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0)
   unfold christoffel3 christoffelExpr
   simp_rw [metric_inv_apply hl,hdm]
   fin_cases k <;> fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_three,delta] <;> field_simp [hl] <;> ring
+    simp [delta] <;> field_simp [hl]
 
 private theorem scalar_eq {l : Vec3→ℝ} {X : Vec3} (hl : l X≠0)
     (q : Fin 3→ℝ) (dq : Fin 3→Fin 3→ℝ)
@@ -2849,13 +2958,16 @@ private theorem normal_jet (a i : Fin 3) {X : Vec3} (hX : X≠0) :
       simp [delta,eq_comm]⟩
   have h := hc.div (radius_jet a hX) (radius_pos hX).ne'
   convert h using 1
-  unfold Dn normal
-  field_simp [(radius_pos hX).ne']
-  ring
+  · rfl
+  · unfold Dn normal
+    field_simp [(radius_pos hX).ne']
 
 private theorem polar_jet (a : Fin 3) {X : Vec3} (hX : X≠0) :
     Jet X a polar (angular X a) := by
-  simpa [Dn,angular,polar,mul_comm] using normal_jet a 2 hX
+  change Jet X a (fun Y=>normal Y 2) (angular X a)
+  convert normal_jet a 2 hX using 1
+  unfold angular polar Dn
+  simp [delta,mul_comm]
 
 private theorem angular_jet (a i : Fin 3) {X : Vec3} (hX : X≠0) :
     Jet X a (fun Y=>angular Y i) (Db (normal X) (angular X) (polar X) a i) := by
@@ -2998,7 +3110,7 @@ private theorem lfun_partial (F : Profile) {X : Vec3} (hX : X≠0) (a : Fin 3) :
   apply mul_left_cancel₀ (radius_pos hX).ne'
   rw [h]
   unfold qfun
-  field_simp [(radius_pos hX).ne'] <;> ring
+  field_simp [(radius_pos hX).ne']
 
 private theorem qfun_jet (F : Profile) {X : Vec3} (hX : X≠0) (a i : Fin 3) :
     Jet X a (fun Y=>qfun F Y i)
@@ -3153,7 +3265,10 @@ private theorem hamiltonian_exact (F : Profile) {X : Vec3} (hX : X≠0)
   have hn:=normal_unit hX
   have hb:=angular_norm_sq hX
   have hnb:=angular_orthogonal hX
-  rw [scalar_exact F hX,trace_eq (Hfield F) (lfun_pos F hX).ne',
+  rw [scalar_exact F hX]
+  rw [show F.gCoord=metric (lfun F) from rfl,
+    show F.kCoord=second (lfun F) (Hfield F) from rfl]
+  rw [trace_eq (Hfield F) (lfun_pos F hX).ne',
     norm_sq_eq (Hfield F) (lfun_pos F hX).ne']
   simp_rw [Hfield]
   rw [Hmat_trace hn hnb hb,Hmat_norm_sq hn hnb hb]
@@ -3248,6 +3363,8 @@ private theorem momentum_exact (F : Profile) {X : Vec3} (hX : X≠0)
     have hS2 := ((S2_smooth F).differentiable (by simp) t).hasDerivAt
     have hleft := ((hE0.add (hE2.mul_const (θ^2))).const_mul 2).sub (hS2.mul_const (1-θ^2))
     have hright := (hvd.mul (hPd.sub_const 1)).add (hvd.mul_const (θ^2))
+    change HasDerivAt (fun z=>2*(E0 F z+E2 F z*θ^2)-S2 F z*(1-θ^2)) _ t at hleft
+    change HasDerivAt (fun z=>F.v z*(F.P z-1)+F.v z*θ^2) _ t at hright
     rw [he] at hleft
     exact hleft.unique hright
   have hrad0 := momentum_radial₀ p (F.v t) (F.P t) (F.T t) (F.rho t)
@@ -3287,6 +3404,7 @@ private theorem vacuum_constraints_at (F : Profile) {X : Vec3} (hX : X≠0)
     hamiltonian_exact F hX hsol,momentum_exact F hX hsol⟩
   ext i j
   change (lfun F X)^2*Hfield F X j i=(lfun F X)^2*Hfield F X i j
+  unfold Hfield
   rw [Hmat_symm]
 
 
@@ -3322,7 +3440,7 @@ private def matrixBilin (A : Matrix (Fin 3) (Fin 3) ℝ) : Vec3→L[ℝ] Vec3→
 private theorem matrixBilin_apply (A : Matrix (Fin 3) (Fin 3) ℝ) (v w : Vec3) :
     matrixBilin A v w=∑ i:Fin 3, ∑ j:Fin 3, A i j*v i*w j := by
   unfold matrixBilin
-  simp only [ContinuousLinearMap.sum_apply,_root_.sum_apply,_root_.smul_apply,
+  simp only [sum_apply,_root_.smul_apply,
     ContinuousLinearMap.smulRight_apply,smul_eq_mul]
   refine Finset.sum_congr rfl (fun i _=>Finset.sum_congr rfl (fun j _=>?_))
   change A i j*(v i*w j)=_
@@ -3338,7 +3456,7 @@ private theorem matrixBilin_symm (A : Matrix (Fin 3) (Fin 3) ℝ)
 private theorem matrixBilin_basis (A : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3) :
     matrixBilin A (basisVec3 i) (basisVec3 j)=A i j := by
   rw [matrixBilin_apply]
-  fin_cases i <;> fin_cases j <;> simp [basisVec3_apply,Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [basisVec3_apply]
 
 private def gBilin (F : Profile) (X : Vec3) : Vec3→L[ℝ] Vec3→L[ℝ] ℝ :=
   (lfun F X)^2 • euclidBilin3
@@ -3354,7 +3472,7 @@ private theorem gBilin_basis (F : Profile) (X : Vec3) (i j : Fin 3) :
   change (lfun F X)^2*⟪basisVec3 i,basisVec3 j⟫_ℝ=_
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp only [dotProduct,star_trivial,basisVec3_apply,delta]
-  fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 private theorem kBilin_basis (F : Profile) (X : Vec3) (i j : Fin 3) :
     kBilin F X (basisVec3 i) (basisVec3 j)=F.kCoord X i j :=
@@ -3406,7 +3524,17 @@ private theorem lfun_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) :
 
 private theorem gBilin_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) :
     ContDiffAt ℝ ∞ (gBilin F) X :=
-  ((lfun_smoothAt F hX).pow 2).smul contDiffAt_const
+  by
+  have hs : IsOpen ({0}ᶜ : Set Vec3) := isOpen_compl_singleton
+  have h : ContDiffOn ℝ ∞ (gBilin F) ({0}ᶜ : Set Vec3) := by
+    apply contDiffOn_clm_apply.mpr
+    intro v
+    apply contDiffOn_clm_apply.mpr
+    intro w Y hY
+    have hY' : Y≠0 := hY
+    change ContDiffWithinAt ℝ ∞ (fun Z=>(lfun F Z)^2*euclidBilin3 v w) _ Y
+    exact (((lfun_smoothAt F hY').pow 2).mul contDiffAt_const).contDiffWithinAt
+  exact h.contDiffAt (hs.mem_nhds hX)
 
 private theorem kCoord_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) (i j : Fin 3) :
     ContDiffAt ℝ ∞ (fun Y=>F.kCoord Y i j) X := by
@@ -3422,7 +3550,7 @@ private theorem kCoord_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) (i j : Fin
   have hj := normal_smoothAt hX j
   have hbi := angular_smoothAt hX i
   have hbj := angular_smoothAt hX j
-  have hλ := lfun_smoothAt F hX
+  have hlam := lfun_smoothAt F hX
   have hk : ContDiffAt ℝ ∞ (K0 F) X := hA0.add (hA2.mul (hz.pow 2))
   have hh : ContDiffAt ℝ ∞ (H0 F) X := hE0.add (hE2.mul (hz.pow 2))
   simp only [Profile.kCoord,ConformalCoordinates.second,Matrix.smul_apply,smul_eq_mul,Hfield,Hmat]
@@ -3430,12 +3558,17 @@ private theorem kCoord_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) (i j : Fin
 
 private theorem kBilin_smoothAt (F : Profile) {X : Vec3} (hX : X≠0) :
     ContDiffAt ℝ ∞ (kBilin F) X := by
-  unfold kBilin matrixBilin
-  apply ContDiffAt.sum
-  intro i _
-  apply ContDiffAt.sum
-  intro j _
-  exact (kCoord_smoothAt F hX i j).smul contDiffAt_const
+  have hs : IsOpen ({0}ᶜ : Set Vec3) := isOpen_compl_singleton
+  have h : ContDiffOn ℝ ∞ (kBilin F) ({0}ᶜ : Set Vec3) := by
+    apply contDiffOn_clm_apply.mpr
+    intro v
+    apply contDiffOn_clm_apply.mpr
+    intro w Y hY
+    have hY' : Y≠0 := hY
+    simp only [kBilin,matrixBilin_apply]
+    exact (ContDiffAt.sum (fun i _=>ContDiffAt.sum (fun j _=>
+      ((kCoord_smoothAt F hY' i j).mul contDiffAt_const).mul contDiffAt_const))).contDiffWithinAt
+  exact h.contDiffAt (hs.mem_nhds hX)
 
 private theorem gBilin_kasner (F : Profile) {X : Vec3} (hX : X≠0)
     (hr : F.r (tau X)=6*Real.exp (-tau X)) : gBilin F X=euclidBilin3 := by
@@ -3453,7 +3586,8 @@ private theorem kBilin_kasner (F : Profile) {X : Vec3} (hX : X≠0)
   rw [matrixBilin_apply,flatKasnerBilin3_apply]
   simp only [Profile.kCoord,ConformalCoordinates.second,lfun_kasner F hX hr,one_pow,one_smul]
   simp_rw [Hfield_kasner F hv hP hT hR]
-  simp [Fin.sum_univ_three,delta] <;> ring
+  simp [Fin.sum_univ_three,delta]
+  ring
 
 end ProfileGeometry
 
@@ -3565,10 +3699,12 @@ private theorem bounceProfile_solvesAt (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y
     change safeRho t (y t)=_
     unfold safeRho safeD feedbackRad
     rw [show safeP (y t)=P from hPc,hZc]
-    simp only [pow_two]
     congr 1
     apply regularize_eq (by norm_num)
+    change (1/5:ℝ)≤feedbackRad p pd x P z at hrad
+    unfold feedbackRad at hrad
     simp only [pow_two] at hrad
+    change 2*(1/10:ℝ)≤x*x*(1-1/P)-(2*pd+p*p-1)/(576*z)
     linarith
   have hv : F.v t=24*Real.sqrt z/(P*r) := by
     change 24*Real.sqrt (safeZ (y t))/(safeP (y t)*r)=_
@@ -3578,18 +3714,26 @@ private theorem bounceProfile_solvesAt (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y
     field_simp [hr0.ne',hP0.ne']
     nlinarith [Real.sq_sqrt hz0.le]
   have hdx : HasDerivAt (fun s=>y s 0) (feedbackX p pd x P z) t := by
-    simpa [trueFeedback,p,pd,x,P,z] using (coord3 0).hasFDerivAt.comp_hasDerivAt t hd
+    convert (coord3 0).hasFDerivAt.comp_hasDerivAt t hd using 1
+    · rfl
+    · simp [trueFeedback,p,pd,x,P,z]
   have hdP : HasDerivAt (fun s=>y s 1) (feedbackP p pd x P z) t := by
-    simpa [trueFeedback,p,pd,x,P,z] using (coord3 1).hasFDerivAt.comp_hasDerivAt t hd
+    convert (coord3 1).hasFDerivAt.comp_hasDerivAt t hd using 1
+    · rfl
+    · simp [trueFeedback,p,pd,x,P,z]
   have hdz : HasDerivAt (fun s=>y s 2) (feedbackZ p pd x P z) t := by
-    simpa [trueFeedback,p,pd,x,P,z] using (coord3 2).hasFDerivAt.comp_hasDerivAt t hd
+    convert (coord3 2).hasFDerivAt.comp_hasDerivAt t hd using 1
+    · rfl
+    · simp [trueFeedback,p,pd,x,P,z]
   have hPa : (fun u=>safeP (y u))=ᶠ[𝓝 t] (fun u=>y u 1) := by
     have hc := (coord3 1).continuous.comp hy.continuous
     filter_upwards [hc.continuousAt.eventually (Ioi_mem_nhds (show (1:ℝ)<y t 1 by linarith))] with u hu
+    change (1:ℝ)<y u 1 at hu
     exact regularize_eq (by norm_num) (by linarith)
   have hZa : (fun u=>safeZ (y u))=ᶠ[𝓝 t] (fun u=>y u 2) := by
     have hc := (coord3 2).continuous.comp hy.continuous
     filter_upwards [hc.continuousAt.eventually (Ioi_mem_nhds (show (2/5:ℝ)<y t 2 by linarith))] with u hu
+    change (2/5:ℝ)<y u 2 at hu
     exact regularize_eq (by norm_num) (by linarith)
   have hPd : HasDerivAt F.P (feedbackP p pd x P z) t :=
     hdP.congr_of_eventuallyEq hPa
@@ -3601,10 +3745,13 @@ private theorem bounceProfile_solvesAt (y : ℝ→Vec3) (hy : ContDiff ℝ ∞ y
     have hnum := (hZd.sqrt (safeZ_pos (y t)).ne').const_mul 24
     have hV := hnum.div hden (mul_ne_zero (by rw [hPc]; exact hP0.ne') hr0.ne')
     convert hV using 1
-    rw [hv,hPc,hZc]
-    change _=_
-    field_simp [hP0.ne',hr0.ne',hz0.ne',hs0.ne']
-    nlinarith [Real.sq_sqrt hz0.le]
+    · rfl
+    · change _=(24*(feedbackZ p pd x P z/(2*Real.sqrt (safeZ (y t))))*(F.P t*F.r t)-24*Real.sqrt (safeZ (y t))*(feedbackP p pd x P z*F.r t+F.P t*(F.r t*F.p t)))/(F.P t*F.r t)^2
+      rw [hv,hPc,hZc,show F.p t=p from rfl]
+      change _= (24*(feedbackZ p pd x P z/(2*Real.sqrt z))*(P*r)-24*Real.sqrt z*(feedbackP p pd x P z*r+P*(r*p)))/(P*r)^2
+      field_simp [hP0.ne',hr0.ne',hz0.ne',hs0.ne']
+      rw [Real.sq_sqrt hz0.le]
+      ring
   have halg := feedback_polynomial r p pd x P z (F.v t) hP0 hz0 hv2 (by linarith [hrad])
   dsimp only at halg
   refine ⟨?_,?_,?_,?_⟩
@@ -3631,19 +3778,19 @@ open ProfileGeometry
 
 section SmoothSplice
 
-variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V]
+variable {V : Type}
 
 private def splice (a : ℝ) (f g : ℝ→V) (t : ℝ) := if t≤a then f t else g t
 
 private theorem splice_eventually_left {a t : ℝ} {f g : ℝ→V}
     (ht : t<a) : splice a f g=ᶠ[𝓝 t] f := by
   filter_upwards [Iio_mem_nhds ht] with s hs
-  exact if_pos hs.le
+  exact ite_eq_left hs.le
 
 private theorem splice_eventually_right {a t : ℝ} {f g : ℝ→V}
     (ht : a<t) : splice a f g=ᶠ[𝓝 t] g := by
   filter_upwards [Ioi_mem_nhds ht] with s hs
-  exact if_neg (not_le_of_gt hs)
+  exact ite_eq_right (not_le_of_gt hs)
 
 private theorem splice_eventually_at {a e : ℝ} {f g : ℝ→V}
     (he : 0<e) (h : EqOn f g (Ioo (a-e) (a+e))) :
@@ -3657,6 +3804,8 @@ private theorem splice_eventually_at {a e : ℝ} {f g : ℝ→V}
     · rfl
     · exact ht.symm
   exact ⟨h₁,h₁.trans heq⟩
+
+variable [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 private theorem splice_smooth {a e : ℝ} {f g : ℝ→V}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g)
@@ -3731,7 +3880,10 @@ private theorem Control.profile_solves (F : Control) (t : ℝ) (h : F.SolvesAt t
   have hr := F.radius_pos t
   have hu := F.uPos t
   have hrd : HasDerivAt F.radius (r*p) t := by
-    convert ((primitive_deriv F.pS.continuous t).exp).const_mul 6 using 1 <;> first | rfl | ring
+    convert ((primitive_deriv F.pS.continuous t).exp).const_mul 6 using 1
+    · rfl
+    · dsimp [r,p,Control.radius]
+      ring
   obtain ⟨hp,hx,huD,hQ⟩ := h
   have hv := (hQ.mul huD).div hrd hr.ne'
   have hPi := (hasDerivAt_const t (1:ℝ)).div huD hu.ne'
@@ -3739,6 +3891,7 @@ private theorem Control.profile_solves (F : Control) (t : ℝ) (h : F.SolvesAt t
   · change HasDerivAt F.p (velocityRate r p (Q*u/r) (1/u) (-x) rho) t
     convert hp using 1
     unfold pRate velocityRate
+    dsimp [r,p,x,u,Q,rho]
     field_simp [hr.ne',hu.ne']
     ring
   constructor
@@ -3752,6 +3905,7 @@ private theorem Control.profile_solves (F : Control) (t : ℝ) (h : F.SolvesAt t
   · change HasDerivAt (fun t=>1/F.u t) (piRate p (1/u) (-x) rho) t
     convert hPi using 1
     unfold piRate uRate
+    dsimp [p,x,u,rho]
     field_simp [hu.ne']
     ring
   · change HasDerivAt (fun t=>-F.x t) (torsionRate p (-x) rho) t
@@ -3786,7 +3940,7 @@ private theorem Control.splice_solves_left (F G : Control) {a e t : ℝ} (he : 0
     · exact (splice_eventually_at he hfg).1
   obtain ⟨hp,hx,hu,hQ⟩ := hF
   change _∧_∧_∧_
-  simp only [Control.spliceAt,splice,if_pos ht]
+  simp only [Control.spliceAt,splice,ite_eq_left ht]
   exact ⟨hp.congr_of_eventuallyEq (H (fun s hs=>(h s hs).1)),
     hx.congr_of_eventuallyEq (H (fun s hs=>(h s hs).2.1)),
     hu.congr_of_eventuallyEq (H (fun s hs=>(h s hs).2.2.1)),
@@ -3797,7 +3951,7 @@ private theorem Control.splice_solves_right (F G : Control) {a e t : ℝ} (he : 
     (F.spliceAt G a e he h).SolvesAt t := by
   obtain ⟨hp,hx,hu,hQ⟩ := hG
   change _∧_∧_∧_
-  simp only [Control.spliceAt,splice,if_neg (not_le_of_gt ht)]
+  simp only [Control.spliceAt,splice,ite_eq_right (not_le_of_gt ht)]
   exact ⟨hp.congr_of_eventuallyEq (splice_eventually_right ht),
     hx.congr_of_eventuallyEq (splice_eventually_right ht),
     hu.congr_of_eventuallyEq (splice_eventually_right ht),
@@ -3850,15 +4004,19 @@ private theorem ofProfile_solves (F : Profile) (hP : ∀ t,0<F.P t) {t : ℝ}
     unfold pRate velocityRate
     field_simp [hr.ne',hpos.ne']
     ring
-  · convert hT.neg using 1
-    unfold ofProfile xRate torsionRate
+  · change HasDerivAt (fun s=>-F.T s) (xRate (F.p t) (-F.T t) (F.rho t)) t
+    convert hT.neg using 1
+    unfold xRate torsionRate
     ring
-  · convert (hasDerivAt_const t (1:ℝ)).div hPi hpos.ne' using 1
-    unfold ofProfile uRate piRate
+  · change HasDerivAt (fun s=>1/F.P s) (uRate (F.p t) (-F.T t) (1/F.P t) (F.rho t)) t
+    convert (hasDerivAt_const t (1:ℝ)).div hPi hpos.ne' using 1
+    unfold uRate piRate
     field_simp [hpos.ne']
     ring
-  · convert ((F.r_deriv t).mul hv).mul hPi using 1
-    unfold ofProfile QRate amplitudeRate piRate
+  · change HasDerivAt (fun s=>F.r s*F.v s*F.P s) (QRate (F.p t) (-F.T t) (1/F.P t) (F.r t*F.v t*F.P t) (F.rho t)) t
+    convert ((F.r_deriv t).mul hv).mul hPi using 1
+    unfold QRate amplitudeRate piRate
+    simp only [Pi.mul_apply]
     field_simp [hpos.ne']
     ring
 
@@ -3959,7 +4117,7 @@ private theorem stableControl_solves_of_safe {u h : ℝ→ℝ} {Y : ℝ→Vec3}
 private theorem stableControl_solves {u h : ℝ→ℝ} {Y : ℝ→Vec3}
     (huS : ContDiff ℝ ∞ u) (hhS : ContDiff ℝ ∞ h)
     (hup : ∀ t,0<u t) (hY : ContDiff ℝ ∞ Y) {t : ℝ}
-    (hu : u t∈Icc 0 StableSweep.uMax) (hh : |h t|≤StableSweep.δ)
+    (hu : u t∈Icc 0 StableSweep.uMax) (hh : |h t| ≤StableSweep.δ)
     (hr : StableSweep.region (u t) (Y t))
     (hd : HasDerivAt Y (StableSweep.coreField (u t) (h t) (Y t 0) (Y t 1) (Y t 2)) t)
     (hud : HasDerivAt u (u t*h t) t) :
@@ -3987,7 +4145,7 @@ private def zeroControl (Y : ℝ→Vec3) (hY : ContDiff ℝ ∞ Y)
   rhoS := by
     have hx := (coord3 0).contDiff.comp hY
     have hu := (regularize_smooth a).comp ((coord3 1).contDiff.comp hY)
-    have hR := (regularize_smooth (1/5)).comp (contDiff_const.sub hu)
+    have hR := (regularize_smooth (1/5)).comp ((contDiff_const (c:=(1:ℝ))).sub hu)
     exact hx.mul (hR.sqrt (fun t=>(lt_of_lt_of_le (by norm_num : (0:ℝ)<1/5)
       (regularize_ge (by norm_num) _)).ne'))
   uPos := fun t=>lt_of_lt_of_le ha (regularize_ge ha _)
@@ -4046,9 +4204,11 @@ private theorem zeroControl_solves {Y : ℝ→Vec3} (hY : ContDiff ℝ ∞ Y)
     ring
   · change HasDerivAt F.Q (QRate 1 x (F.u t) (F.Q t) (F.rho t)) t
     convert hQ' using 1
-    unfold QRate zeroZ
+    unfold QRate
     rw [hU,hQ,hρsq]
     have hs := Real.sqrt_pos.2 hz0
+    change 24*Real.sqrt z*(1*(2*x^2-2*(x^2*(1-u))-1/2)-2*u*(x^2*1+x))=24*(zeroZ x u z/(2*Real.sqrt z))
+    unfold zeroZ
     field_simp [hs.ne']
     nlinarith [Real.sq_sqrt hz0.le]
 
@@ -4059,7 +4219,8 @@ private theorem exists_positive_floor {f : ℝ→ℝ} (hf : Continuous f) {L : �
     ⟨0,left_mem_Icc.2 hL⟩ hf.continuousOn
   refine ⟨f t/4,by linarith [hp t ht],?_⟩
   intro s hs
-  linarith [hp t ht,hmin hs]
+  have hle : f t≤f s := hmin hs
+  linarith [hp t ht,hle]
 
 end ControlConstruction
 namespace EntranceReconstruction
@@ -4117,8 +4278,9 @@ private theorem kasnerState_ode {t : ℝ} (ht : t≤0)
   rw [kasnerState_eq_field ht hz hnorm]
   convert mkVec3_derivative (hasDerivAt_const t (1:ℝ)) (hasDerivAt_const t (4/3:ℝ))
     (((hasDerivAt_id t).const_mul (-2)).exp) using 1
-  congr 1
-  ring
+  all_goals simp only [id_eq, mul_one]
+  all_goals congr 1
+  all_goals ring
 
 private theorem kasner_overlap {y : ℝ→Vec3} (hy0 : y 0=mkVec3 1 (4/3) 1)
     (hyd : ∀ t,HasDerivAt y (clampedFeedback t (y t)) t) :
@@ -4128,7 +4290,8 @@ private theorem kasner_overlap {y : ℝ→Vec3} (hy0 : y 0=mkVec3 1 (4/3) 1)
       (isOpen_lt (kasnerState_smooth.continuous.norm.pow 2) continuous_const)).mem_nhds
     constructor
     · norm_num
-    · rw [EuclideanSpace.norm_sq_eq]
+    · change ‖kasnerState 0‖^2<15
+      rw [EuclideanSpace.norm_sq_eq]
       simp [kasnerState,Fin.sum_univ_three,Real.norm_eq_abs,sq_abs]
       norm_num
   obtain ⟨δ,hδ,hsub⟩ := Metric.mem_nhds_iff.mp hnear
@@ -4217,12 +4380,12 @@ private theorem endpoint_bounds {y : ℝ→Vec3} (h : contains checkpoint65 (y (
   change (((checkpoint65).x.lo:ℝ)≤y (501/2000) 0 ∧ y (501/2000) 0≤((checkpoint65).x.hi:ℝ)) at hx
   change (((checkpoint65).P.lo:ℝ)≤y (501/2000) 1 ∧ y (501/2000) 1≤((checkpoint65).P.hi:ℝ)) at hp
   change (((checkpoint65).z.lo:ℝ)≤y (501/2000) 2 ∧ y (501/2000) 2≤((checkpoint65).z.hi:ℝ)) at hz
-  have hxl : (4/5:ℝ)<((checkpoint65).x.lo:ℝ) := by simpa using rat_lt_real (show (4/5:ℚ)<(checkpoint65).x.lo by decide)
-  have hxh : ((checkpoint65).x.hi:ℝ)<11/10 := by simpa using rat_lt_real (show (checkpoint65).x.hi<(11/10:ℚ) by decide)
-  have hpl : (19/10:ℝ)<((checkpoint65).P.lo:ℝ) := by simpa using rat_lt_real (show (19/10:ℚ)<(checkpoint65).P.lo by decide)
-  have hph : ((checkpoint65).P.hi:ℝ)<21/10 := by simpa using rat_lt_real (show (checkpoint65).P.hi<(21/10:ℚ) by decide)
-  have hzl : (9/20:ℝ)<((checkpoint65).z.lo:ℝ) := by simpa using rat_lt_real (show (9/20:ℚ)<(checkpoint65).z.lo by decide)
-  have hzh : ((checkpoint65).z.hi:ℝ)<1 := by simpa using rat_lt_real (show (checkpoint65).z.hi<(1:ℚ) by decide)
+  have hxl : (4/5:ℝ)<((checkpoint65).x.lo:ℝ) := by simpa using rat_lt_real (show (4/5:ℚ)<(checkpoint65).x.lo by norm_num [checkpoint65,gridBox,gridInterval,Ivl.lo,Ivl.hi,D])
+  have hxh : ((checkpoint65).x.hi:ℝ)<11/10 := by simpa using rat_lt_real (show (checkpoint65).x.hi<(11/10:ℚ) by norm_num [checkpoint65,gridBox,gridInterval,Ivl.lo,Ivl.hi,D])
+  have hpl : (19/10:ℝ)<((checkpoint65).P.lo:ℝ) := by simpa using rat_lt_real (show (19/10:ℚ)<(checkpoint65).P.lo by norm_num [checkpoint65,gridBox,gridInterval,Ivl.lo,Ivl.hi,D])
+  have hph : ((checkpoint65).P.hi:ℝ)<21/10 := by simpa using rat_lt_real (show (checkpoint65).P.hi<(21/10:ℚ) by norm_num [checkpoint65,gridBox,gridInterval,Ivl.lo,Ivl.hi,D])
+  have hzl : (9/20:ℝ)<((checkpoint65).z.lo:ℝ) := by simpa using rat_lt_real (show (9/20:ℚ)<(checkpoint65).z.lo by norm_num [checkpoint65,gridBox,gridInterval,Ivl.lo,Ivl.hi,D])
+  have hzh : ((checkpoint65).z.hi:ℝ)<1 := by simpa using rat_lt_real (show (checkpoint65).z.hi<(1:ℚ) by norm_num [checkpoint65,gridBox,gridInterval,Ivl.lo,Ivl.hi,D])
   exact ⟨⟨hxl.trans_le hx.1,hx.2.trans_lt hxh⟩,⟨hpl.trans_le hp.1,hp.2.trans_lt hph⟩,
     ⟨hzl.trans_le hz.1,hz.2.trans_lt hzh⟩⟩
 
@@ -4288,13 +4451,13 @@ private theorem exists_extended_bounce :
       · by_cases h1 : t≤b
         · have H := hInside t ⟨by linarith,h1⟩
           exact ⟨H.1,by linarith [H.2.1],by linarith [H.2.2.1],by linarith [H.2.2.2]⟩
-        · exact hTrue (hExtB t ⟨by linarith,by linarith [ht.2]⟩)
+        · exact hTrue (hExtB t ⟨by linarith,by dsimp [b]; linarith [ht.2]⟩)
     exact bounceProfile_solvesAt y hy HH.1 HH.2.1 HH.2.2.1 HH.2.2.2
   · intro t ht
     have h := hK t ⟨by linarith [ht.1],ht.2⟩
     exact ⟨h.2.1,h.1,h.2.2.1,h.2.2.2.1,h.2.2.2.2.1,h.2.2.2.2.2⟩
   · intro t ht
-    have H := hTrue (hExtB t ⟨by linarith [ht.1],by linarith [ht.2]⟩)
+    have H := hTrue (hExtB t ⟨by dsimp [b]; linarith [ht.1],by dsimp [b]; linarith [ht.2]⟩)
     have hP := regularize_eq (c:=(1/2:ℝ)) (by norm_num) (by linarith [H.2.1] : 2*(1/2:ℝ)≤y t 1)
     have hz := regularize_eq (c:=(1/5:ℝ)) (by norm_num) (by linarith [H.2.2.1] : 2*(1/5:ℝ)≤y t 2)
     have hr : safeRho t (y t)=Real.sqrt (feedbackRad (prescribedP t) (prescribedPD t) (y t 0) (y t 1) (y t 2)) := by
@@ -4396,7 +4559,7 @@ private theorem scalar_zero_overlap {F : Profile} {y : ℝ→Vec3} (hy : ContDif
     let P:=y (b+t) 1
     let z:=y (b+t) 2
     let u:=1/P
-    have hP0 : 0<P := by rw [←hPe]; exact hPpos _
+    have hP0 : 0<P := by dsimp [P]; rw [←hPe]; exact hPpos _
     have hVr := hVreg t ht
     have hVr' : ScalarZeroPhase.region (mkVec3 x u z) := by
       change ScalarZeroPhase.region (mkVec3 (y (b+t) 0) (1/y (b+t) 1) (y (b+t) 2))
@@ -4408,7 +4571,7 @@ private theorem scalar_zero_overlap {F : Profile} {y : ℝ→Vec3} (hy : ContDif
     have hz0 := hVr'.2.2.2.2.1
     have hr : feedbackRad 1 0 x P z=x^2*(1-u) := by
       unfold feedbackRad
-      simp [u] <;> ring
+      simp [u,pow_two]
     have hsqrt : Real.sqrt (feedbackRad 1 0 x P z)=x*Real.sqrt (1-u) := by
       rw [hr,Real.sqrt_mul (sq_nonneg x),Real.sqrt_sq hx0.le]
     have hxD : HasDerivAt (fun s=>y s 0) (feedbackX 1 0 x P z) (b+t) := by
@@ -4433,10 +4596,11 @@ private theorem scalar_zero_overlap {F : Profile} {y : ℝ→Vec3} (hy : ContDif
       ring
     have hUi : HasDerivAt (fun s=>1/F.P s) (zeroU x u) (b+t) := by
       convert (hasDerivAt_const (b+t) (1:ℝ)).div hPd (hPpos _).ne' using 1
+      rw [hpres,hp,hPe,hTe,hre,hp,hpd']
+      change zeroU x u= (0*P-1*piRate 1 P (-x) (Real.sqrt (feedbackRad 1 0 x P z)))/P^2
       unfold piRate zeroU
-      rw [hpres,hp,hPe,hTe,hre,hp,hpd',hsqrt]
+      rw [hsqrt,mul_pow,Real.sq_sqrt hu0]
       unfold u
-      rw [mul_pow,Real.sq_sqrt hu0]
       field_simp [hP0.ne']
       ring
     have hshift := (hasDerivAt_id t).const_add b
@@ -4451,7 +4615,8 @@ private theorem scalar_zero_overlap {F : Profile} {y : ℝ→Vec3} (hy : ContDif
     rw [ScalarZeroPhase.clamped_eq (ScalarZeroPhase.region_closed (hVreg t ht))]
     change HasDerivAt V (ScalarZeroPhase.field (mkVec3 x (1/F.P (b+t)) z)) t
     rw [hPe]
-    simpa [ScalarZeroPhase.field,V] using mkVec3_derivative hxT huT hzT
+    convert mkVec3_derivative hxT huT hzT using 1
+    simp [ScalarZeroPhase.field,u,P]
   have hYc (t : ℝ) (ht : t∈Icc (0:ℝ) a) : HasDerivAt Y (ScalarZeroPhase.clamped (Y t)) t := by
     rw [ScalarZeroPhase.clamped_eq (ScalarZeroPhase.region_closed (hYr t ht.1))]
     exact hYd t ht.1
@@ -4525,7 +4690,13 @@ private theorem exists_entrance_prefix : Nonempty EntrancePrefix := by
   have hAB : ∀ s∈Ioo (spliceT-spliceE) (spliceT+spliceE),A.EqAt B s := by
     intro s hs
     let t:=s-b
-    have ht : t∈Icc (0:ℝ) a := by dsimp [t,spliceT,spliceE] at hs ⊢; constructor <;> linarith [hs.1,hs.2]
+    have ht : t∈Icc (0:ℝ) a := by
+      change b+a/2-a/4<s ∧ s<b+a/2+a/4 at hs
+      change 0≤s-b ∧ s-b≤a
+      have ha' : 0<a := ha
+      have hs₁ : b+a/2-a/4<s := hs.1
+      have hs₂ : s<b+a/2+a/4 := hs.2
+      constructor <;> linarith only [hs₁,hs₂,ha']
     have ht' : t∈Icc (0:ℝ) (t₀+1) := ⟨ht.1,by linarith [ht.2,ht₀']⟩
     have hs' : s∈Icc b (b+e) := by dsimp [t] at ht; exact ⟨by linarith [ht.1],by linarith [ht.2,hae]⟩
     have hbt : b+t=s := by dsimp [t]; ring
@@ -4547,11 +4718,10 @@ private theorem exists_entrance_prefix : Nonempty EntrancePrefix := by
     have hQr : F.r s*F.v s*F.P s=24*Real.sqrt (y s 2) := by
       rw [hv,hP]
       field_simp [(F.r_pos s).ne',hP0.ne']
-      ring
     have hρr : F.rho s=y s 0*Real.sqrt (1-1/F.P s) := by
       rw [hρ,hp,hpd,←hP]
       have hr : feedbackRad 1 0 (y s 0) (F.P s) (y s 2)=(y s 0)^2*(1-1/F.P s) := by
-        simp [feedbackRad] <;> ring
+        simp [feedbackRad,pow_two]
       rw [hr,Real.sqrt_mul (sq_nonneg (y s 0)),Real.sqrt_sq hX0.le]
     change F.p s=G.p t ∧ -F.T s=G.x t ∧ 1/F.P s=G.u t ∧
       F.r s*F.v s*F.P s=G.Q t ∧ F.rho s=G.rho t
@@ -4575,7 +4745,7 @@ private theorem exists_entrance_prefix : Nonempty EntrancePrefix := by
     change splice spliceT A.p B.p t= -1∧splice spliceT A.x B.x t=1∧
       splice spliceT A.u B.u t=3/4∧splice spliceT A.Q B.Q t=24*Real.exp (-t)∧
       splice spliceT A.rho B.rho t=1/2
-    simp only [splice,if_pos h,A,ofProfile,hp,hT,hPi,hr,hv,hρ]
+    simp only [splice,ite_eq_left h,A,ofProfile,hp,hT,hPi,hr,hv,hρ]
     norm_num <;> ring
   · intro s hs
     have ht : s∈Icc (0:ℝ) (t₀+1) := ⟨by linarith [hs.1,ht₀'],by linarith [hs.2]⟩
@@ -4584,10 +4754,1645 @@ private theorem exists_entrance_prefix : Nonempty EntrancePrefix := by
     change splice spliceT A.p B.p (b+s)=1∧splice spliceT A.x B.x (b+s)=Y s 0∧
       splice spliceT A.u B.u (b+s)=Y s 1∧splice spliceT A.Q B.Q (b+s)=24*Real.sqrt (Y s 2)∧
       splice spliceT A.rho B.rho (b+s)=Y s 0*Real.sqrt (1-Y s 1)
-    simp only [splice,if_neg (not_le_of_gt h),B,Control.shift,heq]
+    simp only [splice,ite_eq_right (not_le_of_gt h),B,Control.shift,heq]
     exact hGE s ht
 
+
+private def stopTime (e : ℝ) : ℝ→ℝ :=
+  primitive (fun t=>1-Real.smoothTransition (t/e))
+
+private theorem stopTime_smooth (e : ℝ) : ContDiff ℝ ∞ (stopTime e) :=
+  primitive_smooth (contDiff_const.sub (Real.smoothTransition.contDiff.comp (contDiff_id.div_const e)))
+
+private theorem stopTime_deriv (e t : ℝ) : HasDerivAt (stopTime e)
+    (1-Real.smoothTransition (t/e)) t :=
+  primitive_deriv (continuous_const.sub (Real.smoothTransition.continuous.comp (continuous_id.div_const e))) t
+
+private theorem stopTime_left {e t : ℝ} (he : 0<e) (ht : t≤0) : stopTime e t=t := by
+  unfold stopTime primitive
+  have H : (∫ u in (0:ℝ)..t, (1-Real.smoothTransition (u/e)))=∫ u in (0:ℝ)..t,(1:ℝ) := by
+    apply intervalIntegral.integral_congr
+    rw [uIcc_of_ge ht]
+    intro u hu
+    change 1-Real.smoothTransition (u/e)=1
+    rw [Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg hu.2 he.le),sub_zero]
+  rw [H,intervalIntegral.integral_const]
+  simp
+
+private theorem stopTime_right {e t : ℝ} (he : 0<e) (ht : e≤t) : stopTime e t=stopTime e e := by
+  let f : ℝ→ℝ := fun t=>1-Real.smoothTransition (t/e)
+  have hf : Continuous f := continuous_const.sub (Real.smoothTransition.continuous.comp (continuous_id.div_const e))
+  have heq : (∫ s in e..t,f s)=0 := by
+    calc
+      _=(∫ s in e..t,(0:ℝ)) := by
+        apply intervalIntegral.integral_congr
+        rw [uIcc_of_le ht]
+        intro s hs
+        unfold f
+        rw [Real.smoothTransition.one_of_one_le ((one_le_div he).2 hs.1),sub_self]
+      _=0 := by simp
+  have H := intervalIntegral.integral_add_adjacent_intervals (μ:=MeasureTheory.volume)
+    (hf.intervalIntegrable 0 e) (hf.intervalIntegrable e t)
+  rw [heq,add_zero] at H
+  exact H.symm
+
+private theorem stopTime_between {e t : ℝ} (he : 0<e) (ht : 0≤t) :
+    0≤stopTime e t∧stopTime e t≤e := by
+  have hmono : Monotone (stopTime e) := monotone_of_deriv_nonneg
+    (fun t=>(stopTime_deriv e t).differentiableAt)
+    (fun t=>by rw [(stopTime_deriv e t).deriv]; exact sub_nonneg.mpr (Real.smoothTransition.le_one _))
+  have hun : Monotone (fun t=>t-stopTime e t) := monotone_of_deriv_nonneg
+    (fun t=>((hasDerivAt_id t).sub (stopTime_deriv e t)).differentiableAt)
+    (fun t=>by
+      change 0≤deriv (fun s=> s-stopTime e s) t
+      have hd : HasDerivAt (fun s=>s-stopTime e s) _ t := (hasDerivAt_id t).sub (stopTime_deriv e t)
+      rw [hd.deriv]
+      linarith [Real.smoothTransition.nonneg (t/e)])
+  have h0 : stopTime e 0=0 := stopTime_left he le_rfl
+  have h1 := hmono ht
+  rw [h0] at h1
+  have he' := hun he.le
+  simp only [h0,sub_self] at he'
+  have h2 : stopTime e e≤e := by linarith
+  refine ⟨h1,?_⟩
+  rcases le_total t e with ht'|ht'
+  · exact (hmono ht').trans h2
+  · rw [stopTime_right he ht']; exact h2
+
+private theorem stopTime_abs {e t : ℝ} (he : 0<e) (ht : |t| ≤e) :
+    |stopTime e t| ≤e := by
+  rcases le_total t 0 with h|h
+  · rw [stopTime_left he h]; exact ht
+  · obtain ⟨h0,h1⟩ := stopTime_between he h
+    rw [abs_of_nonneg h0]; exact h1
+
+private def oldCoef (Y : Vec3) : ℝ := -3*Y 0+2*Y 0*(1-Y 0)*Y 1
+
+private theorem oldCoef_bounds {Y : Vec3} (hr : ScalarZeroPhase.region Y) :
+    oldCoef Y∈Icc (-4:ℝ) 0 := by
+  obtain ⟨hxl,hxh,hul,huh,_,_⟩ := ScalarZeroPhase.region_closed hr
+  have hx0 : 0≤Y 0 := by linarith
+  have h1 : -(53/1000:ℝ)≤(1-Y 0)*Y 1 := by
+    have he := mul_le_mul_of_nonneg_right (show -(1/10:ℝ)≤1-Y 0 by linarith) hul
+    have hf := mul_le_mul_of_nonpos_left huh (show -(1/10:ℝ)≤0 by norm_num)
+    linarith
+  have h2 := mul_le_mul_of_nonneg_left h1 (show 0≤2*Y 0 by positivity)
+  exact ⟨by unfold oldCoef; nlinarith [h2,hxh], (zeroU_coeff ⟨hxl,hxh⟩ ⟨hul,huh⟩).trans (by norm_num)⟩
+
+private def stopU (E : EntrancePrefix) (a e : ℝ) : ℝ→ℝ :=
+  fun t=>regularize a (E.Y (E.t₀+stopTime e t) 1)
+private theorem stopU_pos (E : EntrancePrefix) {a e : ℝ} (ha : 0<a) (t : ℝ) :
+    0<stopU E a e t := lt_of_lt_of_le ha (regularize_ge ha _)
+private theorem stopU_smooth (E : EntrancePrefix) (a e : ℝ) : ContDiff ℝ ∞ (stopU E a e) :=
+  (regularize_smooth _).comp ((coord3 1).contDiff.comp
+    (E.yS.comp (contDiff_const.add (stopTime_smooth e))))
+
+private def stopH (E : EntrancePrefix) (a e : ℝ) : ℝ→ℝ :=
+  fun t=>deriv (stopU E a e) t/stopU E a e t
+private theorem stopH_smooth (E : EntrancePrefix) {a e : ℝ} (ha : 0<a) :
+    ContDiff ℝ ∞ (stopH E a e) :=
+  (contDiff_infty_iff_deriv.mp (stopU_smooth E a e)).2.div
+    (stopU_smooth E a e) (fun t=>(stopU_pos E ha t).ne')
+private theorem stopU_ode (E : EntrancePrefix) {a e : ℝ} (ha : 0<a) (t : ℝ) :
+    HasDerivAt (stopU E a e) (stopU E a e t*stopH E a e t) t := by
+  have hd := ((stopU_smooth E a e).differentiable (by simp) t).hasDerivAt
+  convert hd using 1
+  unfold stopH
+  field_simp [(stopU_pos E ha t).ne']
+
+private theorem stopU_at (E : EntrancePrefix) {a e t : ℝ} (ha : 0<a)
+    (hT : 0≤E.t₀+stopTime e t) (ha' : 2*a<E.Y (E.t₀+stopTime e t) 1) :
+    stopU E a e t=E.Y (E.t₀+stopTime e t) 1∧
+    stopH E a e t=(1-Real.smoothTransition (t/e))*oldCoef (E.Y (E.t₀+stopTime e t)) := by
+  let s:=E.t₀+stopTime e t
+  have hY : HasDerivAt (fun v=>E.Y v 1) (zeroU (E.Y s 0) (E.Y s 1)) s := by
+    simpa [ScalarZeroPhase.field,s] using ScalarZeroPhase.coordinate_solution E.yDeriv 1 s hT
+  have hT' := (stopTime_deriv e t).const_add E.t₀
+  have hcomp := hY.comp t hT'
+  have hc : Continuous (fun v=>E.Y (E.t₀+stopTime e v) 1) :=
+    (coord3 1).continuous.comp (E.yS.continuous.comp (continuous_const.add (stopTime_smooth e).continuous))
+  have hEq : stopU E a e=ᶠ[𝓝 t] (fun v=>E.Y (E.t₀+stopTime e v) 1) := by
+    filter_upwards [hc.continuousAt.eventually (Ioi_mem_nhds ha')] with v hv
+    exact regularize_eq ha hv.le
+  have hd := hcomp.congr_of_eventuallyEq hEq
+  have hu : stopU E a e t=E.Y s 1 := regularize_eq ha ha'.le
+  refine ⟨hu,?_⟩
+  unfold stopH
+  rw [hd.deriv,hu]
+  unfold zeroU oldCoef
+  have hpos := (E.yRegion s hT).2.2.1
+  field_simp [hpos.ne']
+  ring
+
+
+private def entryState (E : EntrancePrefix) : Vec3 :=
+  mkVec3 1 (E.Y E.t₀ 0) (24*Real.sqrt (E.Y E.t₀ 2))
+
+private def scalarState (E : EntrancePrefix) (t : ℝ) : Vec3 :=
+  mkVec3 1 (E.Y t 0) (24*Real.sqrt (E.Y t 2))
+
+private theorem scalarState_continuous (E : EntrancePrefix) : Continuous (scalarState E) := by
+  unfold scalarState mkVec3
+  have h0 : Continuous (fun _ : ℝ=>(1:ℝ) • basisVec3' 0) := continuous_const
+  have hx : Continuous (fun t=>E.Y t 0) := (coord3 0).continuous.comp E.yS.continuous
+  have hz : Continuous (fun t=>24*Real.sqrt (E.Y t 2)) := continuous_const.mul
+    (Real.continuous_sqrt.comp ((coord3 2).continuous.comp E.yS.continuous))
+  exact (h0.add (hx.smul continuous_const)).add (hz.smul continuous_const)
+
+private theorem small_u_wall {u : ℝ} (hu : u∈Icc (0:ℝ) (1/10)) :
+    StableSweep.wall u<1/20 := by
+  have hU : u∈Icc 0 StableSweep.uMax := ⟨hu.1,hu.2.trans (by norm_num [StableSweep.uMax])⟩
+  have ⟨hL0,hL1,hR,hD⟩ := StableSweep.wall_spec hU
+  have hA : 0<StableSweep.A u := by linarith [(StableSweep.A_bounds hU).1]
+  have hB : 0<StableSweep.B u := by unfold StableSweep.B; linarith [hu.2]
+  have hr : minRad<StableSweep.baseRad u (1/20) := by
+    unfold minRad StableSweep.baseRad StableSweep.A StableSweep.B
+    nlinarith [hu.2]
+  by_contra! H
+  have hp : 0≤(StableSweep.wall u-1/20)*
+      (StableSweep.A u*(StableSweep.wall u+1/20)+StableSweep.B u) :=
+    mul_nonneg (sub_nonneg.mpr H) (by positivity)
+  unfold StableSweep.baseRad at hR hr
+  nlinarith only [hp,hR,hr]
+
+private theorem entryState_region (E : EntrancePrefix) :
+    StableSweep.region (E.Y E.t₀ 1) (entryState E) := by
+  have hR := E.yRegion E.t₀ (by linarith [E.t₀Large])
+  have hu : E.Y E.t₀ 1∈Icc (0:ℝ) (1/10) := ⟨hR.2.2.1.le,E.entryU.le⟩
+  have hU : E.Y E.t₀ 1∈Icc 0 StableSweep.uMax := ⟨hu.1,hu.2.trans (by norm_num [StableSweep.uMax])⟩
+  have hL := small_u_wall hu
+  have he := StableSweep.safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (StableSweep.A_bounds hU).1)
+  unfold StableSweep.region entryState
+  simp only [mkVec3_zero,mkVec3_one,mkVec3_two,he]
+  exact ⟨⟨by norm_num [StableSweep.δ],by norm_num [StableSweep.δ]⟩,
+    ⟨hL.trans hR.1,E.entryX.trans (by norm_num)⟩,
+    ⟨by have hz:=hR.2.2.2.2.1; positivity,E.entryQ.trans_le (by norm_num [StableSweep.δ])⟩⟩
+
+private def safeStopRegion (E : EntrancePrefix) (z : ℝ×Vec3) : Prop :=
+  StableSweep.region (E.Y z.1 1) z.2 ∧
+  minRad/2<StableSweep.rad (E.Y z.1 1) (oldCoef (E.Y z.1))
+    (StableSweep.regP (z.2 0)) (z.2 1) ∧ ‖z.2‖^2<15
+
+private theorem safeStopRegion_open (E : EntrancePrefix) : IsOpen {z:ℝ×Vec3|safeStopRegion E z} := by
+  let u : ℝ×Vec3→ℝ := fun z=>E.Y z.1 1
+  let p : ℝ×Vec3→ℝ := fun z=>z.2 0
+  let x : ℝ×Vec3→ℝ := fun z=>z.2 1
+  let Q : ℝ×Vec3→ℝ := fun z=>z.2 2
+  let k : ℝ×Vec3→ℝ := fun z=>oldCoef (E.Y z.1)
+  let P : ℝ×Vec3→ℝ := fun z=>StableSweep.regP (p z)
+  have hu : Continuous u := (coord3 1).continuous.comp (E.yS.continuous.comp continuous_fst)
+  have hp : Continuous p := (coord3 0).continuous.comp continuous_snd
+  have hx : Continuous x := (coord3 1).continuous.comp continuous_snd
+  have hQ : Continuous Q := (coord3 2).continuous.comp continuous_snd
+  have hXold : Continuous (fun z:ℝ×Vec3=>E.Y z.1 0) := (coord3 0).continuous.comp (E.yS.continuous.comp continuous_fst)
+  have hk : Continuous k := by
+    change Continuous (fun z=> -3*(E.Y z.1 0)+2*(E.Y z.1 0)*(1-(E.Y z.1 0))*(u z))
+    have h3 : Continuous (fun _ : ℝ×Vec3=>(-3:ℝ)) := continuous_const
+    have h2 : Continuous (fun _ : ℝ×Vec3=>(2:ℝ)) := continuous_const
+    have h1 : Continuous (fun _ : ℝ×Vec3=>(1:ℝ)) := continuous_const
+    exact (h3.mul hXold).add (((h2.mul hXold).mul (h1.sub hXold)).mul hu)
+  have hP : Continuous P := (regularize_smooth _).continuous.comp hp
+  have hP0 (z : ℝ×Vec3) : 0<P z :=
+    lt_of_lt_of_le (by norm_num) (regularize_ge (by norm_num) _)
+  have hA : Continuous (fun z=>StableSweep.A (u z)) :=
+    continuous_const.sub (hu.div_const 2)
+  have hB : Continuous (fun z=>StableSweep.B (u z)) :=
+    (continuous_const.sub (continuous_const.mul hu)).div_const 4
+  have hR : Continuous (fun z=>StableSweep.rad (u z) (k z) (P z) (x z)) := by
+    change Continuous (fun z=>StableSweep.A (u z)*(x z)^2+StableSweep.B (u z)*x z/P z+k z/(4*P z))
+    exact ((hA.mul (hx.pow 2)).add ((hB.mul hx).div hP (fun z=>(hP0 z).ne'))).add
+      (hk.div ((continuous_const (y:=(4:ℝ))).mul hP) (fun z=>mul_ne_zero (by norm_num) (hP0 z).ne'))
+  have hW := StableSweep.safeWall_smooth.continuous.comp hu
+  have hN : Continuous (fun z:ℝ×Vec3=>‖z.2‖^2) := continuous_snd.norm.pow 2
+  exact (((isOpen_lt continuous_const hp).inter (isOpen_lt hp continuous_const)).inter
+      (((isOpen_lt hW hx).inter (isOpen_lt hx continuous_const)).inter
+        ((isOpen_lt continuous_const hQ).inter (isOpen_lt hQ continuous_const)))).inter
+      ((isOpen_lt continuous_const hR).inter (isOpen_lt hN continuous_const))
+
+private theorem entryState_safe (E : EntrancePrefix) :
+    safeStopRegion E (E.t₀,entryState E) := by
+  have hR := E.yRegion E.t₀ (by linarith [E.t₀Large])
+  have hp0 : StableSweep.regP (entryState E 0)=1 := by
+    unfold entryState StableSweep.regP
+    rw [mkVec3_zero,regularize_eq (by norm_num) (by norm_num)]
+  have hR' := (StableSweep.scalar_zero_rates (u:=E.Y E.t₀ 1) (x:=E.Y E.t₀ 0) (Q:=entryState E 2) hR.2.2.1.le
+      (by linarith [hR.2.2.2.1]) (by linarith [hR.1])).1
+  have hx : (1/20:ℝ)<E.Y E.t₀ 0 := hR.1
+  have hu : E.Y E.t₀ 1<1/10 := E.entryU
+  have hq : 24*Real.sqrt (E.Y E.t₀ 2)<StableSweep.δ/4 := E.entryQ
+  refine ⟨entryState_region E,?_,?_⟩
+  · change minRad/2<StableSweep.rad (E.Y E.t₀ 1) (oldCoef (E.Y E.t₀))
+      (StableSweep.regP (entryState E 0)) (entryState E 1)
+    rw [hp0,show entryState E 1=E.Y E.t₀ 0 from mkVec3_one _ _ _]
+    rw [show oldCoef (E.Y E.t₀)=-3*E.Y E.t₀ 0+2*E.Y E.t₀ 0*(1-E.Y E.t₀ 0)*E.Y E.t₀ 1 from rfl,hR']
+    have hx2 : (1/400:ℝ)≤(E.Y E.t₀ 0)^2 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hx.le) (show 0≤E.Y E.t₀ 0+1/20 by linarith)]
+    have hu' : (9/10:ℝ)≤1-E.Y E.t₀ 1 := by linarith
+    unfold minRad
+    nlinarith [mul_le_mul hx2 hu' (by norm_num : (0:ℝ)≤9/10) (sq_nonneg (E.Y E.t₀ 0))]
+  · unfold entryState
+    rw [EuclideanSpace.norm_sq_eq]
+    simp only [Fin.sum_univ_three,mkVec3_zero,mkVec3_one,mkVec3_two,Real.norm_eq_abs,sq_abs]
+    have hx' := E.entryX
+    have hq0 : 0≤24*Real.sqrt (E.Y E.t₀ 2) := by positivity
+    have hq1 : 24*Real.sqrt (E.Y E.t₀ 2)≤1 := by unfold StableSweep.δ at hq; linarith
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx'.le) (show 0≤E.Y E.t₀ 0+1/5 by linarith),
+      mul_nonneg (sub_nonneg.mpr hq1) (show 0≤24*Real.sqrt (E.Y E.t₀ 2)+1 by linarith)]
+
+private theorem exists_stop_neighborhood (E : EntrancePrefix) :
+    ∃ ε>0, ∀ s Z, |s-E.t₀|<ε→‖Z-entryState E‖<ε→safeStopRegion E (s,Z) := by
+  obtain ⟨ε,hε,hsub⟩ := Metric.mem_nhds_iff.mp
+    ((safeStopRegion_open E).mem_nhds (entryState_safe E))
+  refine ⟨ε,hε,?_⟩
+  intro s Z hs hZ
+  apply hsub
+  rw [Metric.mem_ball,Prod.dist_eq,max_lt_iff,Real.dist_eq,dist_eq_norm]
+  exact ⟨hs,hZ⟩
+
+
+private theorem unique_clamped_left {u h : ℝ→ℝ} (hu : ContDiff ℝ ∞ u) (hh : ContDiff ℝ ∞ h)
+    {f g : ℝ→Vec3} {e : ℝ} (he : 0<e)
+    (hf : ContinuousOn f (Icc (-e) 0)) (hg : ContinuousOn g (Icc (-e) 0))
+    (hfd : ∀ t∈Icc (-e) 0,HasDerivAt f (StableSweep.clampedField u h t (f t)) t)
+    (hgd : ∀ t∈Icc (-e) 0,HasDerivAt g (StableSweep.clampedField u h t (g t)) t)
+    (h0 : f 0=g 0) : EqOn f g (Icc (-e) 0) := by
+  obtain ⟨N,hN⟩ := exists_nat_gt e
+  obtain ⟨_,K,_,hK⟩ := finite_slab_bounds (StableSweep.clampedField u h)
+    (StableSweep.smooth_clampedField hu hh) 4 (by norm_num)
+    (fun t y hy=>by simp [StableSweep.clampedField,BounceInterval.cut_eq_zero hy]) N
+  apply ODE_solution_unique_of_mem_Icc_left
+    (v:=StableSweep.clampedField u h) (s:=fun _=>univ) (K:=K)
+  · intro t ht
+    exact (hK t ⟨by linarith [ht.1],by linarith [ht.2,Nat.cast_nonneg (α:=ℝ) N]⟩).lipschitzOnWith
+  · exact hf
+  · exact fun t ht=>(hfd t ⟨ht.1.le,ht.2⟩).hasDerivWithinAt
+  · intro t ht; trivial
+  · exact hg
+  · exact fun t ht=>(hgd t ⟨ht.1.le,ht.2⟩).hasDerivWithinAt
+  · intro t ht; trivial
+  · exact h0
+
+private theorem scalarState_derivative (E : EntrancePrefix) {s : ℝ} (hs : 0≤s) :
+    HasDerivAt (scalarState E)
+      (StableSweep.coreField (E.Y s 1) (oldCoef (E.Y s)) 1 (E.Y s 0)
+        (24*Real.sqrt (E.Y s 2))) s := by
+  let x:=E.Y s 0
+  let u:=E.Y s 1
+  let z:=E.Y s 2
+  let Q:=24*Real.sqrt z
+  have hR := E.yRegion s hs
+  have hz : 0<z := hR.2.2.2.2.1
+  have hx : 0≤x := by linarith [hR.1]
+  have hu : 0≤u := hR.2.2.1.le
+  have hu' : u≤1 := by linarith [hR.2.2.2.1]
+  have hX : HasDerivAt (fun t=>E.Y t 0) (zeroX x u) s := by
+    simpa [ScalarZeroPhase.field,x,u] using ScalarZeroPhase.coordinate_solution E.yDeriv 0 s hs
+  have hZ : HasDerivAt (fun t=>E.Y t 2) (zeroZ x u z) s := by
+    simpa [ScalarZeroPhase.field,x,u,z] using ScalarZeroPhase.coordinate_solution E.yDeriv 2 s hs
+  have hQ : HasDerivAt (fun t=>24*Real.sqrt (E.Y t 2)) (Q*(-(1/2+2*x*u))) s := by
+    convert (hZ.sqrt hz.ne').const_mul 24 using 1
+    change Q*(-(1/2+2*x*u))=24*(zeroZ x u z/(2*Real.sqrt z))
+    unfold Q zeroZ
+    have hq := Real.sqrt_pos.2 hz
+    field_simp [hq.ne']
+    rw [Real.sq_sqrt hz.le]
+    ring
+  have h := StableSweep.scalar_zero_rates (Q:=Q) hu hu' hx
+  unfold StableSweep.coreField
+  rw [show oldCoef (E.Y s)=-3*x+2*x*(1-x)*u from rfl,h.2.1,h.2.2.1,h.2.2.2]
+  exact mkVec3_derivative (hasDerivAt_const s (1:ℝ)) hX hQ
+
+private theorem stop_control_constant (E : EntrancePrefix) {a e : ℝ} (_ha : 0<a) (he : 0<e)
+    (h₀ : stopH E a e e=0) :
+    ∀ t≥e,stopU E a e t=stopU E a e e∧stopH E a e t=0 := by
+  intro t ht
+  have hU (s : ℝ) (hs : e≤s) : stopU E a e s=stopU E a e e := by
+    unfold stopU
+    rw [stopTime_right he hs]
+  refine ⟨hU t ht,?_⟩
+  rcases eq_or_lt_of_le ht with rfl|ht'
+  · exact h₀
+  · have hEq : stopU E a e=ᶠ[𝓝 t] (fun _=>stopU E a e e) :=
+      eventually_of_mem (Ioi_mem_nhds ht') (fun s hs=>hU s hs.le)
+    have hd := ((hasDerivAt_const t (stopU E a e e)).congr_of_eventuallyEq hEq).deriv
+    unfold stopH
+    rw [hd,zero_div]
+
+
+private structure StablePiece where
+  F : Control
+  e : ℝ
+  ePos : 0<e
+  eSmall : e≤1/100
+  solve : ∀ t≥ -e,F.SolvesAt t
+  kasner : ∀ t∈Icc (-e) 0,F.p t= -1∧F.x t=1∧F.u t=3/4∧F.Q t=24*Real.exp (-t)∧F.rho t=1/2
+  start : ℝ
+  startPos : 0<start
+  u₀ : ℝ
+  uPos : 0<u₀
+  uMax : u₀≤StableSweep.uMax
+  Y : ℝ→Vec3
+  yS : ContDiff ℝ ∞ Y
+  yRegion : ∀ t≥0,StableSweep.region u₀ (Y t)
+  yDeriv : ∀ t≥0,HasDerivAt Y (StableSweep.coreField u₀ 0 (Y t 0) (Y t 1) (Y t 2)) t
+  tail : ∀ t≥0,F.p (start+t)=Y t 0∧F.x (start+t)=Y t 1∧F.u (start+t)=u₀∧
+    F.Q (start+t)=Y t 2∧F.rho (start+t)=Real.sqrt (StableSweep.rad u₀ 0 (Y t 0) (Y t 1))
+
+private theorem exists_stopped_tail (E : EntrancePrefix) : Nonempty StablePiece := by
+  obtain ⟨M,hM,hMbound⟩ := StableSweep.uniform_clamped_bound
+  obtain ⟨ε,hε,hN⟩ := exists_stop_neighborhood E
+  have hnearOld : {s:ℝ|‖scalarState E s-entryState E‖<ε}∈𝓝 E.t₀ := by
+    have hc : Continuous (fun s=>‖scalarState E s-entryState E‖) :=
+      ((scalarState_continuous E).sub continuous_const).norm
+    have he : ‖scalarState E E.t₀-entryState E‖=0 := by simp [scalarState,entryState]
+    exact hc.continuousAt.eventually (Iio_mem_nhds (by change ‖scalarState E E.t₀-entryState E‖<ε; rw [he]; exact hε))
+  obtain ⟨η,hη,hηsub⟩ := Metric.mem_nhds_iff.mp hnearOld
+  let d := min (1/4) (min (η/2) (ε/(2*(M+1))))
+  have hd : 0<d := lt_min (by norm_num) (lt_min (by linarith) (by positivity))
+  have hd₁ : d≤1/4 := min_le_left _ _
+  have hdη : d<η := ((min_le_right _ _).trans (min_le_left _ _)).trans_lt (by linarith)
+  have hdM : d≤ε/(2*(M+1)) := (min_le_right _ _).trans (min_le_right _ _)
+  have hdε : d<ε := by
+    have H := (le_div_iff₀ (show 0<2*(M+1) by positivity)).1 hdM
+    nlinarith [mul_pos hM hd]
+  have hMd : M*d<ε := by
+    have H := (le_div_iff₀ (show 0<2*(M+1) by positivity)).1 hdM
+    nlinarith [mul_pos hM hd]
+  obtain ⟨a,ha,hfloor⟩ := exists_positive_floor ((coord3 1).continuous.comp E.yS.continuous)
+    (show 0≤E.t₀+1 by linarith [E.t₀Large]) (fun t ht=>(E.yRegion t ht.1).2.2.1)
+  let u := stopU E a d
+  let h := stopH E a d
+  have huS := stopU_smooth E a d
+  have hhS := stopH_smooth E (e:=d) ha
+  have hup (t : ℝ) : 0<u t := stopU_pos E ha t
+  have hud (t : ℝ) : HasDerivAt u (u t*h t) t := stopU_ode E ha t
+  have hParam (t : ℝ) (ht : |t| ≤d) :
+      let s:=E.t₀+stopTime d t
+      s∈Icc 0 (E.t₀+1) ∧ |s-E.t₀|<ε ∧ |s-E.t₀|<η ∧
+      u t=E.Y s 1 ∧ h t=(1-Real.smoothTransition (t/d))*oldCoef (E.Y s) ∧
+      u t∈Icc (0:ℝ) 1∧h t∈Icc (-4:ℝ) 0 := by
+    dsimp only
+    let s:=E.t₀+stopTime d t
+    have hAbs := stopTime_abs hd ht
+    have hb := abs_le.mp hAbs
+    have hs : s∈Icc 0 (E.t₀+1) := by dsimp [s]; constructor <;> linarith [E.t₀Large,hd₁]
+    have hSe : |s-E.t₀| ≤d := by dsimp [s]; rw [add_sub_cancel_left]; exact hAbs
+    have H := stopU_at E ha hs.1 (hfloor s hs)
+    have hR := E.yRegion s hs.1
+    have hk := oldCoef_bounds hR
+    have hθ : 1-Real.smoothTransition (t/d)∈Icc (0:ℝ) 1 :=
+      ⟨sub_nonneg.mpr (Real.smoothTransition.le_one _),by linarith [Real.smoothTransition.nonneg (t/d)]⟩
+    refine ⟨hs,hSe.trans_lt hdε,hSe.trans_lt hdη,H.1,H.2,?_,?_⟩
+    · change stopU E a d t∈Icc 0 1
+      rw [H.1]
+      exact ⟨hR.2.2.1.le,by linarith [hR.2.2.2.1]⟩
+    · change stopH E a d t∈Icc (-4) 0
+      rw [H.2]
+      exact ⟨by
+        have he := mul_le_mul_of_nonpos_right hθ.2 hk.2
+        nlinarith [hk.1,he],mul_nonpos_of_nonneg_of_nonpos hθ.1 hk.2⟩
+  obtain ⟨Z,hZ0,hZS,hZd⟩ := exists_smooth_boundedSupport_solution
+    (StableSweep.clampedField u h) (StableSweep.smooth_clampedField huS hhS)
+    4 (by norm_num) (fun t y hy=>by simp [StableSweep.clampedField,BounceInterval.cut_eq_zero hy]) (entryState E)
+  let dZ := fun t=>StableSweep.clampedField u h t (Z t)
+  have hBound (t : ℝ) (ht : |t| ≤d) : ‖dZ t‖≤M :=
+    hMbound (hParam t ht).2.2.2.2.2.1 (hParam t ht).2.2.2.2.2.2 (Z t)
+  have hNear (t : ℝ) (ht : |t| ≤d) : ‖Z t-entryState E‖<ε := by
+    have hD := abs_le.mp ht
+    have H : ‖Z t-Z 0‖≤M* |t| := by
+      rcases le_total 0 t with ht0|ht0
+      · rw [abs_of_nonneg ht0]
+        have H := norm_image_sub_le_of_norm_deriv_le_segment'
+          (f:=Z) (f':=dZ) (a:=0) (b:=t) (fun s hs=>(hZd s).hasDerivWithinAt)
+          (fun s hs=>hBound s (abs_le.mpr ⟨by linarith [hs.1],hs.2.le.trans hD.2⟩))
+          t ⟨ht0,le_rfl⟩
+        simpa using H
+      · rw [abs_of_nonpos ht0,norm_sub_rev]
+        have H := norm_image_sub_le_of_norm_deriv_le_segment'
+          (f:=Z) (f':=dZ) (a:=t) (b:=0) (fun s hs=>(hZd s).hasDerivWithinAt)
+          (fun s hs=>hBound s (abs_le.mpr ⟨hD.1.trans hs.1,by linarith [hs.2]⟩))
+          0 ⟨ht0,le_rfl⟩
+        simpa using H
+    rw [←hZ0]
+    exact (H.trans (mul_le_mul_of_nonneg_left ht hM.le)).trans_lt hMd
+  have hSafe (t : ℝ) (V : Vec3) (ht : |t| ≤d) (hv : ‖V-entryState E‖<ε) :
+      StableSweep.region (u t) V ∧ (1/2:ℝ)≤V 0 ∧
+      minRad/2≤StableSweep.rad (u t) (h t) (V 0) (V 1) ∧ ‖V‖^2≤15 := by
+    let s:=E.t₀+stopTime d t
+    obtain ⟨hs,hSe,hSη,hu',hh',huR,hhR⟩ := hParam t ht
+    have hOld := hN s V hSe hv
+    have hreg : StableSweep.region (u t) V := by rw [hu']; exact hOld.1
+    have hp : (1/2:ℝ)≤V 0 := by have h:=hreg.1.1; unfold StableSweep.δ at h; linarith
+    have hRe : StableSweep.regP (V 0)=V 0 := regularize_eq (by norm_num) (by linarith)
+    have hrad := hOld.2.1
+    change minRad/2<StableSweep.rad (E.Y s 1) (oldCoef (E.Y s)) (StableSweep.regP (V 0)) (V 1) at hrad
+    rw [hRe,←hu'] at hrad
+    have hθ := Real.smoothTransition.nonneg (t/d)
+    have hk := (oldCoef_bounds (E.yRegion s hs.1)).2
+    have hhK : oldCoef (E.Y s)≤h t := by
+      rw [hh']
+      nlinarith [mul_nonpos_of_nonneg_of_nonpos hθ hk]
+    have hRle : StableSweep.rad (u t) (oldCoef (E.Y s)) (V 0) (V 1)≤
+        StableSweep.rad (u t) (h t) (V 0) (V 1) := by
+      have hh := div_le_div_of_nonneg_right hhK (show 0≤4*V 0 by linarith)
+      unfold StableSweep.rad
+      linarith
+    exact ⟨hreg,hp,hrad.le.trans hRle,hOld.2.2.le⟩
+  have hZcore (t : ℝ) (ht : |t| ≤d) :
+      HasDerivAt Z (StableSweep.coreField (u t) (h t) (Z t 0) (Z t 1) (Z t 2)) t := by
+    have H := hSafe t (Z t) ht (hNear t ht)
+    rw [←StableSweep.clampedField_eq_safe H.2.1 H.2.2.1 H.2.2.2]
+    exact hZd t
+  have hHend : h d=0 := by
+    have H := (hParam d (by rw [abs_of_pos hd])).2.2.2.2.1
+    rw [H,div_self hd.ne',Real.smoothTransition.one,sub_self,zero_mul]
+  have hConst := stop_control_constant E ha hd hHend
+  let U := u d
+  have hU0 : 0<U := hup d
+  have hUMax : U≤StableSweep.uMax := (hParam d (by rw [abs_of_pos hd])).2.2.2.2.2.1.2.trans
+    (by norm_num [StableSweep.uMax])
+  let Y := fun t=>Z (d+t)
+  let us := fun t=>u (d+t)
+  let hs := fun t=>h (d+t)
+  have hY0 : Y 0=Z d := by dsimp [Y]; rw [add_zero]
+  have hYs : ContDiff ℝ ∞ Y := hZS.comp (contDiff_const.add contDiff_id)
+  have hus : ContDiff ℝ ∞ us := huS.comp (contDiff_const.add contDiff_id)
+  have hhs : ContDiff ℝ ∞ hs := hhS.comp (contDiff_const.add contDiff_id)
+  have hShiftU (t : ℝ) (ht : 0≤t) : us t=U := (hConst (d+t) (by linarith)).1
+  have hShiftH (t : ℝ) (ht : 0≤t) : hs t=0 := (hConst (d+t) (by linarith)).2
+  have hYd (t : ℝ) : HasDerivAt Y (StableSweep.clampedField us hs t (Y t)) t := by
+    have hshift : HasDerivAt (fun s=>d+s) 1 t := (hasDerivAt_id t).const_add d
+    have H := (hZd (d+t)).scomp t hshift
+    convert H using 1 <;> first | rfl | ring
+  have huSd (t : ℝ) (ht : 0≤t) : HasDerivAt us (us t*hs t) t := by
+    have hshift : HasDerivAt (fun s=>d+s) 1 t := (hasDerivAt_id t).const_add d
+    convert (hud (d+t)).comp t hshift using 1 <;> first | rfl | ring
+  have huSreg (t : ℝ) (ht : 0≤t) : us t∈Icc 0 StableSweep.uMax := by rw [hShiftU t ht]; exact ⟨hU0.le,hUMax⟩
+  have hhSreg (t : ℝ) (ht : 0≤t) : |hs t| ≤StableSweep.δ := by rw [hShiftH t ht,abs_zero]; norm_num [StableSweep.δ]
+  have hInit : StableSweep.region (us 0) (Z d) := by
+    have H := hSafe d (Z d) (by rw [abs_of_pos hd]) (hNear d (by rw [abs_of_pos hd]))
+    rw [hShiftU 0 le_rfl]
+    exact H.1
+  have hYreg0 := StableSweep.stable_solution_region hus hhs huSreg hhSreg huSd (Z d) hInit Y hY0 hYs hYd
+  have hYreg (t : ℝ) (ht : 0≤t) : StableSweep.region U (Y t) := by
+    have H := hYreg0 t ht
+    rwa [hShiftU t ht] at H
+  have hYcore (t : ℝ) (ht : 0≤t) :
+      HasDerivAt Y (StableSweep.coreField U 0 (Y t 0) (Y t 1) (Y t 2)) t := by
+    have H := hYd t
+    rw [StableSweep.clampedField_eq (huSreg t ht) (hhSreg t ht) (StableSweep.region_closed (hYreg0 t ht)),
+      hShiftU t ht,hShiftH t ht] at H
+    exact H
+  have hZreg (t : ℝ) (ht : d≤t) : StableSweep.region (u t) (Z t) := by
+    have H := hYreg (t-d) (sub_nonneg.mpr ht)
+    have eq : d+(t-d)=t := by ring
+    change StableSweep.region U (Z (d+(t-d))) at H
+    rw [eq] at H
+    change StableSweep.region (stopU E a d t) (Z t)
+    rw [(hConst t ht).1]
+    exact H
+  have hZtail (t : ℝ) (ht : d≤t) :
+      HasDerivAt Z (StableSweep.coreField (u t) (h t) (Z t 0) (Z t 1) (Z t 2)) t := by
+    have huT : u t∈Icc 0 StableSweep.uMax := by change stopU E a d t∈_; rw [(hConst t ht).1]; exact ⟨hU0.le,hUMax⟩
+    have hhT : |h t| ≤StableSweep.δ := by change |stopH E a d t| ≤_; rw [(hConst t ht).2,abs_zero]; norm_num [StableSweep.δ]
+    rw [←StableSweep.clampedField_eq huT hhT (StableSweep.region_closed (hZreg t ht))]
+    exact hZd t
+  let C := stableControl u h Z huS hhS hup hZS
+  have hCS (t : ℝ) (ht : -d≤t) : C.SolvesAt t := by
+    by_cases htd : t≤d
+    · have habs : |t| ≤d := abs_le.mpr ⟨ht,htd⟩
+      have H := hSafe t (Z t) habs (hNear t habs)
+      exact stableControl_solves_of_safe huS hhS hup hZS H.2.1 H.2.2.1 (hZcore t habs) (hud t)
+    · have htd' := le_of_not_ge htd
+      exact stableControl_solves huS hhS hup hZS
+        (by change stopU E a d t∈_; rw [(hConst t htd').1]; exact ⟨hU0.le,hUMax⟩)
+        (by change |stopH E a d t| ≤_; rw [(hConst t htd').2,abs_zero]; norm_num [StableSweep.δ])
+        (hZreg t htd') (hZtail t htd') (hud t)
+  let O := fun t=>scalarState E (E.t₀+t)
+  have hOd (t : ℝ) (ht : t∈Icc (-d) 0) :
+      HasDerivAt O (StableSweep.clampedField u h t (O t)) t := by
+    have hAbs : |t| ≤d := abs_le.mpr ⟨ht.1,by linarith [ht.2,hd]⟩
+    have hLeft := stopTime_left hd ht.2
+    have HP := hParam t hAbs
+    rw [hLeft] at HP
+    obtain ⟨hs,hSe,hSη,hu',hh',_,_⟩ := HP
+    have hh'' : h t=oldCoef (E.Y (E.t₀+t)) := by
+      rw [hh',Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ht.2 hd.le),sub_zero,one_mul]
+    have hOldNear : ‖O t-entryState E‖<ε := hηsub (by
+      rw [Metric.mem_ball,Real.dist_eq]
+      exact hSη)
+    have HS := hSafe t (O t) hAbs hOldNear
+    rw [StableSweep.clampedField_eq_safe HS.2.1 HS.2.2.1 HS.2.2.2,hu',hh'']
+    have hshift : HasDerivAt (fun s=>E.t₀+s) 1 t := (hasDerivAt_id t).const_add E.t₀
+    have H := (scalarState_derivative E hs.1).scomp t hshift
+    convert H using 1
+    · rfl
+    · simp [O,scalarState,mkVec3_zero,mkVec3_one,mkVec3_two]
+  have hZO : EqOn Z O (Icc (-d) 0) :=
+    unique_clamped_left huS hhS hd hZS.continuous.continuousOn
+      ((scalarState_continuous E).comp (continuous_const.add continuous_id)).continuousOn
+      (fun t _=>hZd t) hOd (by rw [hZ0]; simp [O,scalarState,entryState])
+  let L : ℝ := 501/2000+E.t₀
+  let B := C.shift L
+  let T := L-d/2
+  let η' := d/4
+  have hη' : 0<η' := by dsimp [η']; positivity
+  have hAB : ∀ t∈Ioo (T-η') (T+η'),E.F.EqAt B t := by
+    intro t ht
+    let s:=t-L
+    have hs : s∈Icc (-d) 0 := by dsimp [T,η',s] at ht ⊢; constructor <;> linarith [ht.1,ht.2]
+    have hsAbs : |s| ≤d := abs_le.mpr ⟨hs.1,by linarith [hs.2,hd]⟩
+    have hCOL := E.scalarCollar (E.t₀+s) ⟨by linarith [hs.1,hd₁],by linarith [hs.2]⟩
+    have heqT : 501/2000+(E.t₀+s)=t := by dsimp [s,L]; ring
+    rw [heqT] at hCOL
+    have HP := hParam s hsAbs
+    rw [stopTime_left hd hs.2] at HP
+    obtain ⟨_,_,_,hu',hh',_,_⟩ := HP
+    have hh'' : h s=oldCoef (E.Y (E.t₀+s)) := by
+      rw [hh',Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg hs.2 hd.le),sub_zero,one_mul]
+    have hZ := hZO hs
+    have H := hSafe s (Z s) hsAbs (hNear s hsAbs)
+    have hRE : StableSweep.regRad (u s) (h s) (Z s 0) (Z s 1)=StableSweep.rad (u s) (h s) (Z s 0) (Z s 1) := by
+      unfold StableSweep.regRad StableSweep.regP
+      rw [regularize_eq (by norm_num : (0:ℝ)<1/4) (by linarith [H.2.1])]
+      exact regularize_eq (by norm_num [minRad]) (by linarith [H.2.2.1])
+    have hROld := E.yRegion (E.t₀+s) (by linarith [E.t₀Large,hs.1,hd₁])
+    have hρ : C.rho s=E.Y (E.t₀+s) 0*Real.sqrt (1-E.Y (E.t₀+s) 1) := by
+      change Real.sqrt (StableSweep.regRad (u s) (h s) (Z s 0) (Z s 1))=_
+      rw [hRE,hZ,hu',hh'']
+      simp only [O,scalarState,mkVec3_zero,mkVec3_one]
+      have H := (StableSweep.scalar_zero_rates (u:=E.Y (E.t₀+s) 1) (x:=E.Y (E.t₀+s) 0) (Q:=(Z s 2)) hROld.2.2.1.le
+        (by linarith [hROld.2.2.2.1]) (by linarith [hROld.1])).1
+      rw [show oldCoef (E.Y (E.t₀+s))=-3*E.Y (E.t₀+s) 0+2*E.Y (E.t₀+s) 0*(1-E.Y (E.t₀+s) 0)*E.Y (E.t₀+s) 1 from rfl,H,
+        Real.sqrt_mul (sq_nonneg _),Real.sqrt_sq (by linarith [hROld.1] : 0≤E.Y (E.t₀+s) 0)]
+    change E.F.p t=C.p s∧E.F.x t=C.x s∧E.F.u t=C.u s∧E.F.Q t=C.Q s∧E.F.rho t=C.rho s
+    rw [hρ,hCOL.1,hCOL.2.1,hCOL.2.2.1,hCOL.2.2.2.1,hCOL.2.2.2.2]
+    change 1=Z s 0∧E.Y (E.t₀+s) 0=Z s 1∧E.Y (E.t₀+s) 1=u s∧
+      24*Real.sqrt (E.Y (E.t₀+s) 2)=Z s 2∧_
+    rw [hZ,hu']
+    simp [O,scalarState]
+  let F := E.F.spliceAt B T η' hη' hAB
+  let start:=L+d
+  have hStart : 0<start := by dsimp [start,L]; linarith [E.t₀Large,hd]
+  refine ⟨⟨F,E.e,E.ePos,E.eSmall,?_,?_,start,hStart,U,hU0,hUMax,Y,hYs,hYreg,hYcore,?_⟩⟩
+  · intro t ht
+    by_cases h' : t≤T
+    · exact E.F.splice_solves_left B hη' hAB h'
+        (E.solve t ⟨ht,by dsimp [T,L] at h'; linarith [hd]⟩)
+    · have ht' : -d≤t-L := by dsimp [T] at h'; linarith [hd]
+      exact E.F.splice_solves_right B hη' hAB (lt_of_not_ge h') (C.shift_solves L t (hCS (t-L) ht'))
+  · intro t ht
+    have h' : t≤T := by dsimp [T,L]; linarith [ht.2,E.t₀Large,hd₁]
+    change splice T E.F.p B.p t= -1∧splice T E.F.x B.x t=1∧splice T E.F.u B.u t=3/4∧
+      splice T E.F.Q B.Q t=24*Real.exp (-t)∧splice T E.F.rho B.rho t=1/2
+    simpa only [splice,ite_eq_left h'] using E.kasner t ht
+  · intro t ht
+    have h' : T<start+t := by dsimp [T,start]; linarith
+    have eq : start+t-L=d+t := by dsimp [start]; ring
+    have hD : d≤d+t := by linarith
+    obtain ⟨huc,hhc⟩ := hConst (d+t) hD
+    have hR := hYreg t ht
+    have HC := StableSweep.region_closed hR
+    have hL := StableSweep.safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans
+      (StableSweep.A_bounds ⟨hU0.le,hUMax⟩).1)
+    have hX : Y t 1∈Icc (StableSweep.wall U) (1/2) := by simpa only [hL] using HC.2.1
+    have hp : (1/2:ℝ)≤Y t 0 := by have H:=hR.1.1; unfold StableSweep.δ at H; linarith
+    have hr := StableSweep.rad_pos_in_region (h:=0) ⟨hU0.le,hUMax⟩ HC.1 (by norm_num [StableSweep.δ]) hX
+    have hRE : StableSweep.regRad U 0 (Y t 0) (Y t 1)=StableSweep.rad U 0 (Y t 0) (Y t 1) := by
+      unfold StableSweep.regRad StableSweep.regP
+      rw [regularize_eq (by norm_num : (0:ℝ)<1/4) (by linarith)]
+      exact regularize_eq (by norm_num [minRad]) (by linarith)
+    change splice T E.F.p B.p (start+t)=Y t 0∧splice T E.F.x B.x (start+t)=Y t 1∧
+      splice T E.F.u B.u (start+t)=U∧splice T E.F.Q B.Q (start+t)=Y t 2∧
+      splice T E.F.rho B.rho (start+t)=_
+    simp only [splice,ite_eq_right (not_le_of_gt h'),B,Control.shift,eq,C,stableControl]
+    change Z (d+t) 0=Y t 0 ∧ Z (d+t) 1=Y t 1 ∧ u (d+t)=U ∧ Z (d+t) 2=Y t 2 ∧ _
+    exact ⟨rfl,rfl,huc,rfl,by change Real.sqrt (StableSweep.regRad (u (d+t)) (h (d+t)) (Y t 0) (Y t 1))=_; rw [huc,hhc,hRE]⟩
+
+
+/-- A stable tail may be changed to any other allowed positive control
+arbitrarily far out, with exact agreement on the prescribed entire
+earlier time interval. -/
+private theorem sweep_tail (P : StablePiece) (b L : ℝ)
+    (hb : 0<b) (hbMax : b≤StableSweep.uMax) :
+    ∃ Q : StablePiece, Q.u₀=b ∧ Q.e=P.e ∧ L<Q.start ∧
+      (∀ t≤L,P.F.EqAt Q.F t) ∧ (∀ t≥P.start,(1/2:ℝ)<Q.F.p t) := by
+  let T := max (P.start+1) (L+1)
+  let k := T-P.start
+  have hk : 1≤k := by dsimp [k,T]; linarith [le_max_left (P.start+1) (L+1)]
+  have hLT : L+1≤T := le_max_right _ _
+  have hT0 : 0<T := by linarith [hk,P.startPos]
+  have hδ : 0<StableSweep.δ := by norm_num [StableSweep.δ]
+  obtain ⟨S,hS,u,h,huS,hhS,hud,hRange,hUL,hHL,hUR,hHR⟩ :=
+    StableSweep.exists_log_sweep P.uPos hb hδ
+  have hup (t : ℝ) : 0<u t := (lt_min P.uPos hb).trans_le (hRange t).1
+  have huR (t : ℝ) (_ht : 0≤t) : u t∈Icc 0 StableSweep.uMax :=
+    ⟨(hup t).le,(hRange t).2.1.trans (max_le P.uMax hbMax)⟩
+  have hhR (t : ℝ) (_ht : 0≤t) : |h t| ≤StableSweep.δ := (hRange t).2.2
+  have hInit : StableSweep.region (u 0) (P.Y k) := by
+    rw [hUL 0 le_rfl]
+    exact P.yRegion k (by linarith)
+  obtain ⟨Z,hZ0,hZS,hZd⟩ := exists_smooth_boundedSupport_solution (StableSweep.clampedField u h)
+    (StableSweep.smooth_clampedField huS hhS) 4 (by norm_num)
+    (fun t y hy=>by simp [StableSweep.clampedField,BounceInterval.cut_eq_zero hy]) (P.Y k)
+  have hZreg := StableSweep.stable_solution_region huS hhS huR hhR (fun t _=>hud t)
+    (P.Y k) hInit Z hZ0 hZS hZd
+  have hZcore (t : ℝ) (ht : 0≤t) :
+      HasDerivAt Z (StableSweep.coreField (u t) (h t) (Z t 0) (Z t 1) (Z t 2)) t := by
+    rw [←StableSweep.clampedField_eq (huR t ht) (hhR t ht) (StableSweep.region_closed (hZreg t ht))]
+    exact hZd t
+  let A := fun t=>P.Y (k+t)
+  have hAd (t : ℝ) (ht : t∈Icc (-(1/2):ℝ) 0) :
+      HasDerivAt A (StableSweep.clampedField u h t (A t)) t := by
+    have ht' : 0≤k+t := by linarith [ht.1,hk]
+    have hshift : HasDerivAt (fun s=>k+s) 1 t := (hasDerivAt_id t).const_add k
+    have H := (P.yDeriv (k+t) ht').scomp t hshift
+    have hreg : StableSweep.region (u t) (A t) := by rw [hUL t ht.2]; exact P.yRegion _ ht'
+    have hU : u t∈Icc 0 StableSweep.uMax := by rw [hUL t ht.2]; exact ⟨P.uPos.le,P.uMax⟩
+    rw [StableSweep.clampedField_eq hU (hRange t).2.2 (StableSweep.region_closed hreg),
+      hUL t ht.2,hHL t ht.2]
+    convert H using 1 <;> first | rfl | ring
+  have hZA : EqOn Z A (Icc (-(1/2):ℝ) 0) :=
+    unique_clamped_left huS hhS (by norm_num) hZS.continuous.continuousOn
+      (P.yS.continuous.comp (continuous_const.add continuous_id)).continuousOn
+      (fun t _=>hZd t) hAd (by rw [hZ0]; simp [A])
+  have hZregExt (t : ℝ) (ht : -(1/2:ℝ)≤t) : StableSweep.region (u t) (Z t) := by
+    by_cases h' : 0≤t
+    · exact hZreg t h'
+    · rw [hUL t (le_of_not_ge h'),hZA ⟨ht,le_of_not_ge h'⟩]
+      exact P.yRegion _ (by linarith)
+  have hZcoreExt (t : ℝ) (ht : -(1/2:ℝ)≤t) :
+      HasDerivAt Z (StableSweep.coreField (u t) (h t) (Z t 0) (Z t 1) (Z t 2)) t := by
+    have hU : u t∈Icc 0 StableSweep.uMax :=
+      ⟨(hup t).le,(hRange t).2.1.trans (max_le P.uMax hbMax)⟩
+    rw [←StableSweep.clampedField_eq hU (hRange t).2.2 (StableSweep.region_closed (hZregExt t ht))]
+    exact hZd t
+  let C := stableControl u h Z huS hhS hup hZS
+  have hCS (t : ℝ) (ht : -(1/2:ℝ)≤t) : C.SolvesAt t :=
+    stableControl_solves huS hhS hup hZS
+      ⟨(hup t).le,(hRange t).2.1.trans (max_le P.uMax hbMax)⟩
+      (hRange t).2.2 (hZregExt t ht) (hZcoreExt t ht) (hud t)
+  let B := C.shift T
+  let a:=T-1/4
+  let e : ℝ:=1/8
+  have hEq : ∀ t∈Ioo (a-e) (a+e),P.F.EqAt B t := by
+    intro t ht
+    let s:=t-T
+    have hs : s∈Icc (-(1/2):ℝ) 0 := by dsimp [a,e,s] at ht ⊢; constructor <;> linarith [ht.1,ht.2]
+    have hs' : 0≤k+s := by linarith [hk,hs.1]
+    have hPt := P.tail (k+s) hs'
+    have hEqT : P.start+(k+s)=t := by dsimp [k,s]; ring
+    rw [hEqT] at hPt
+    have hZu := hUL s hs.2
+    have hZh := hHL s hs.2
+    have hZeq := hZA hs
+    have hR := StableSweep.region_closed (hZregExt s hs.1)
+    have hU : u s∈Icc 0 StableSweep.uMax := ⟨(hup s).le,(hRange s).2.1.trans (max_le P.uMax hbMax)⟩
+    have hL' := StableSweep.safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (StableSweep.A_bounds hU).1)
+    have hx : Z s 1∈Icc (StableSweep.wall (u s)) (1/2) := by simpa only [hL'] using hR.2.1
+    have hp : (1/2:ℝ)≤Z s 0 := by have h:=(hZregExt s hs.1).1.1; unfold StableSweep.δ at h; linarith
+    have hr := StableSweep.rad_pos_in_region hU hR.1 (hRange s).2.2 hx
+    have hRE : StableSweep.regRad (u s) (h s) (Z s 0) (Z s 1)=StableSweep.rad (u s) (h s) (Z s 0) (Z s 1) := by
+      unfold StableSweep.regRad StableSweep.regP
+      rw [regularize_eq (by norm_num : (0:ℝ)<1/4) (by linarith)]
+      exact regularize_eq (by norm_num [minRad]) (by linarith)
+    change P.F.p t=Z s 0∧P.F.x t=Z s 1∧P.F.u t=u s∧P.F.Q t=Z s 2∧
+      P.F.rho t=Real.sqrt (StableSweep.regRad (u s) (h s) (Z s 0) (Z s 1))
+    rw [hRE,hZu,hZh,hZeq]
+    exact hPt
+  have he : 0<e := by dsimp [e]; norm_num
+  let F := P.F.spliceAt B a e he hEq
+  let Y:=fun t=>Z (S+t)
+  have hYs : ContDiff ℝ ∞ Y := hZS.comp (contDiff_const.add contDiff_id)
+  have hYr (t : ℝ) (ht : 0≤t) : StableSweep.region b (Y t) := by
+    have H := hZreg (S+t) (by linarith)
+    rwa [hUR (S+t) (by linarith)] at H
+  have hYd (t : ℝ) (ht : 0≤t) :
+      HasDerivAt Y (StableSweep.coreField b 0 (Y t 0) (Y t 1) (Y t 2)) t := by
+    have hshift : HasDerivAt (fun s=>S+s) 1 t := (hasDerivAt_id t).const_add S
+    have H := (hZcore (S+t) (by linarith)).scomp t hshift
+    rw [hUR (S+t) (by linarith),hHR (S+t) (by linarith)] at H
+    convert H using 1 <;> first | rfl | ring
+  let start := T+S
+  have hstart : 0<start := by dsimp [start]; linarith
+  have hApos : 0<a := by dsimp [a]; linarith [hk,P.startPos]
+  let Q : StablePiece := {
+    F:=F,e:=P.e,ePos:=P.ePos,eSmall:=P.eSmall,
+    solve:=by
+      intro t ht
+      by_cases h : t≤a
+      · exact P.F.splice_solves_left B he hEq h (P.solve t ht)
+      · exact P.F.splice_solves_right B he hEq (lt_of_not_ge h)
+          (C.shift_solves T t (hCS (t-T) (by dsimp [a] at h; linarith)))
+    kasner:=by
+      intro t ht
+      have h : t≤a := ht.2.trans hApos.le
+      change splice a P.F.p B.p t= -1∧splice a P.F.x B.x t=1∧splice a P.F.u B.u t=3/4∧
+        splice a P.F.Q B.Q t=24*Real.exp (-t)∧splice a P.F.rho B.rho t=1/2
+      simpa only [splice,ite_eq_left h] using P.kasner t ht
+    start:=start,startPos:=hstart,u₀:=b,uPos:=hb,uMax:=hbMax,
+    Y:=Y,yS:=hYs,yRegion:=hYr,yDeriv:=hYd,
+    tail:=by
+      intro t ht
+      have hh : a<start+t := by dsimp [a,start]; linarith
+      have heT : start+t-T=S+t := by dsimp [start]; ring
+      have heS : S≤S+t := by linarith
+      have hR := StableSweep.region_closed (hYr t ht)
+      have hU : b∈Icc 0 StableSweep.uMax := ⟨hb.le,hbMax⟩
+      have hL' := StableSweep.safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (StableSweep.A_bounds hU).1)
+      have hx : Y t 1∈Icc (StableSweep.wall b) (1/2) := by simpa only [hL'] using hR.2.1
+      have hp : (1/2:ℝ)≤Y t 0 := by have H:=(hYr t ht).1.1; unfold StableSweep.δ at H; linarith
+      have hr := StableSweep.rad_pos_in_region (h:=0) hU hR.1 (by norm_num [StableSweep.δ]) hx
+      have hre : StableSweep.regRad b 0 (Y t 0) (Y t 1)=StableSweep.rad b 0 (Y t 0) (Y t 1) := by
+        unfold StableSweep.regRad StableSweep.regP
+        rw [regularize_eq (by norm_num : (0:ℝ)<1/4) (by linarith)]
+        exact regularize_eq (by norm_num [minRad]) (by linarith)
+      change splice a P.F.p B.p (start+t)=Y t 0∧splice a P.F.x B.x (start+t)=Y t 1∧
+        splice a P.F.u B.u (start+t)=b∧splice a P.F.Q B.Q (start+t)=Y t 2∧
+        splice a P.F.rho B.rho (start+t)=_
+      simp only [splice,ite_eq_right (not_le_of_gt hh),B,Control.shift,heT,C,stableControl]
+      exact ⟨rfl,rfl,hUR (S+t) heS,rfl,by change Real.sqrt (StableSweep.regRad (u (S+t)) (h (S+t)) (Y t 0) (Y t 1))=_; rw [hUR (S+t) heS,hHR (S+t) heS,hre]⟩ }
+  refine ⟨Q,rfl,rfl,by dsimp [Q,start]; linarith,?_,?_⟩
+  · intro t ht
+    have h : t≤a := by dsimp [a]; linarith
+    change P.F.p t=splice a P.F.p B.p t∧P.F.x t=splice a P.F.x B.x t∧
+      P.F.u t=splice a P.F.u B.u t∧P.F.Q t=splice a P.F.Q B.Q t∧P.F.rho t=splice a P.F.rho B.rho t
+    simp [splice,h]
+  · intro t ht
+    change (1/2:ℝ)<splice a P.F.p B.p t
+    by_cases h : t≤a
+    · rw [splice,ite_eq_left h]
+      have H := (P.tail (t-P.start) (sub_nonneg.mpr ht)).1
+      rw [show P.start+(t-P.start)=t by ring] at H
+      rw [H]
+      have hp := (P.yRegion (t-P.start) (sub_nonneg.mpr ht)).1.1
+      unfold StableSweep.δ at hp
+      linarith
+    · rw [splice,ite_eq_right h]
+      have hs : -(1/2:ℝ)≤t-T := by dsimp [a] at h; linarith
+      have hp := (hZregExt (t-T) hs).1.1
+      change (1/2:ℝ)<Z (t-T) 0
+      unfold StableSweep.δ at hp
+      linarith
+
+
+private theorem exponential_integral_bound {f : ℝ→ℝ} (hf : Continuous f) {a C : ℝ}
+    (ha : 0<a) (hC : 0≤C) (h : ∀ t≥0,|f t| ≤C*Real.exp (-a*t))
+    {t : ℝ} (ht : 0≤t) : |∫ s in (0:ℝ)..t,f s| ≤C/a := by
+  have hGcont : Continuous (fun s=>C*Real.exp (-a*s)) :=
+    continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))
+  have hI := intervalIntegral.integral_mono_on (μ:=MeasureTheory.volume) ht
+    (hf.abs.intervalIntegrable 0 t) (hGcont.intervalIntegrable 0 t)
+    (fun s hs=>h s hs.1)
+  let G : ℝ→ℝ := fun s=> -(C/a)*Real.exp (-a*s)
+  have hG (s : ℝ) : HasDerivAt G (C*Real.exp (-a*s)) s := by
+    convert (((hasDerivAt_id s).const_mul (-a)).exp).const_mul (-(C/a)) using 1
+    · rfl
+    · change C*Real.exp (-a*s)=-(C/a)*(Real.exp (-a*s)*(-a*1))
+      field_simp [ha.ne']
+      ring
+  have hGI := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht
+    (fun s _=>(hG s).continuousAt.continuousWithinAt) (fun s _=>hG s)
+    (hGcont.intervalIntegrable 0 t)
+  have he : G t-G 0≤C/a := by
+    dsimp [G]
+    simp only [mul_zero,Real.exp_zero,mul_one]
+    have hpos : 0≤C/a*Real.exp (-a*t) := by positivity
+    linarith
+  have hGbound : (∫ s in (0:ℝ)..t,C*Real.exp (-a*s))≤C/a := by rw [hGI]; exact he
+  exact (intervalIntegral.abs_integral_le_integral_abs (μ:=MeasureTheory.volume) ht).trans
+    (hI.trans hGbound)
+
+private theorem integral_exp_linear {f : ℝ→ℝ} (hf : Continuous f) (k C a : ℝ)
+    (ha : 0<a) (hC : 0≤C) (h : ∀ t≥0,|f t-k| ≤C*Real.exp (-a*t))
+    {t : ℝ} (ht : 0≤t) :
+    Real.exp (-(C/a))*Real.exp (k*t)≤Real.exp (∫ s in (0:ℝ)..t,f s) ∧
+    Real.exp (∫ s in (0:ℝ)..t,f s)≤Real.exp (C/a)*Real.exp (k*t) := by
+  have hI := exponential_integral_bound (f:=fun s=>f s-k) (hf.sub continuous_const) ha hC h ht
+  change |∫ s in (0:ℝ)..t,(f s-k)| ≤C/a at hI
+  rw [intervalIntegral.integral_sub (hf.intervalIntegrable 0 t) (intervalIntegrable_const (μ:=MeasureTheory.volume)),
+    intervalIntegral.integral_const,sub_zero,smul_eq_mul] at hI
+  have hb := abs_le.mp hI
+  constructor
+  · rw [←Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith [hb.1])
+  · rw [←Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith [hb.2])
+
+private theorem coefficient_equilibrium (α : Icc (0:ℝ) 1) :
+    StableSweep.coefQ (StableSweep.targetU α) 0 1 (targetX α)= -(targetSigma α-1) := by
+  let x:=targetX α
+  let rho:=targetRho α
+  let u:=StableSweep.targetU α
+  have hR := (StableSweep.targetEquilibrium α).2.1
+  change StableSweep.baseRad u x=rho^2 at hR
+  unfold StableSweep.baseRad StableSweep.A StableSweep.B at hR
+  change StableSweep.coefQ u 0 1 x= -(3/2+2*x^2-2*rho^2+3*x-1)
+  unfold StableSweep.coefQ
+  nlinarith only [hR]
+
+private theorem coefQ_continuity_bound {u p x x₀ : ℝ} (hu : u∈Icc 0 StableSweep.uMax)
+    (hp : |p-1| ≤StableSweep.δ) (hx : x∈Icc (0:ℝ) (1/2)) (hx₀ : x₀∈Icc (0:ℝ) (1/2)) :
+    |StableSweep.coefQ u 0 p x-StableSweep.coefQ u 0 1 x₀| ≤
+      10*(|p-1| +|x-x₀|) := by
+  have hu2 : u≤2 := by have h:=hu.2; unfold StableSweep.uMax at h; linarith
+  have hU : |u| ≤2 := by rw [abs_of_nonneg hu.1]; exact hu2
+  have hx2 : x^2≤1/4 := by nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (by linarith [hx.1] : 0≤x+1/2)]
+  have hB : |u*x^2+1/2| ≤1 := by
+    have hp0 : 0≤u*x^2+1/2 := by linarith [mul_nonneg hu.1 (sq_nonneg x)]
+    rw [abs_of_nonneg hp0]
+    have he := mul_le_mul hu2 hx2 (sq_nonneg x) (by norm_num : (0:ℝ)≤2)
+    nlinarith
+  have hA : |3/2+u| ≤7/2 := by rw [abs_of_nonneg (by linarith [hu.1])]; linarith
+  have hs : |x+x₀| ≤1 := by rw [abs_of_nonneg (by linarith [hx.1,hx₀.1])]; linarith [hx.2,hx₀.2]
+  have hSquare : |x^2-x₀^2| ≤ |x-x₀| := by
+    rw [show x^2-x₀^2=(x-x₀)*(x+x₀) by ring,abs_mul]
+    exact (mul_le_mul_of_nonneg_left hs (abs_nonneg _)).trans_eq (mul_one _)
+  have he : StableSweep.coefQ u 0 p x-StableSweep.coefQ u 0 1 x₀=
+      -(3/2+u)*(x-x₀)-(p-1)*(u*x^2+1/2)-u*(x^2-x₀^2) := by
+    unfold StableSweep.coefQ
+    ring
+  have H₁ : |(-(3/2+u))*(x-x₀)| ≤(7/2)* |x-x₀| := by
+    rw [abs_mul,abs_neg]
+    exact mul_le_mul_of_nonneg_right hA (abs_nonneg _)
+  have H₂ : |(p-1)*(u*x^2+1/2)| ≤ |p-1| := by
+    rw [abs_mul]
+    exact (mul_le_mul_of_nonneg_left hB (abs_nonneg _)).trans_eq (mul_one _)
+  have H₃ : |u*(x^2-x₀^2)| ≤2* |x-x₀| := by
+    rw [abs_mul]
+    exact mul_le_mul hU hSquare (abs_nonneg _) (by norm_num)
+  rw [he]
+  calc
+    _ ≤ |(-(3/2+u))*(x-x₀)-(p-1)*(u*x^2+1/2)| + |u*(x^2-x₀^2)| := abs_sub_le _ _
+    _ ≤ |(-(3/2+u))*(x-x₀)| + |(p-1)*(u*x^2+1/2)| + |u*(x^2-x₀^2)| := add_le_add_right (abs_sub_le _ _) _
+    _ ≤ _ := by linarith only [H₁,H₂,H₃,abs_nonneg (p-1),abs_nonneg (x-x₀)]
+
+private theorem radius_tail_solution (P : StablePiece) {t : ℝ} (ht : 0≤t) :
+    P.F.radius (P.start+t)=P.F.radius P.start*
+      Real.exp (∫ s in (0:ℝ)..t,P.Y s 0) := by
+  let f : ℝ→ℝ := fun t=>P.F.radius (P.start+t)
+  let k : ℝ→ℝ := fun t=>P.Y t 0
+  have hk : Continuous k := (coord3 0).continuous.comp P.yS.continuous
+  have hd (s : ℝ) (hs : s∈Icc (0:ℝ) t) : HasDerivAt f (k s*f s) s := by
+    have H := ((P.F.toProfile.r_deriv (P.start+s))).comp s ((hasDerivAt_id s).const_add P.start)
+    change HasDerivAt (fun s=>P.F.radius (P.start+s)) (P.F.radius (P.start+s)*P.F.p (P.start+s)*1) s at H
+    rw [(P.tail s hs.1).1,mul_comm (P.F.radius (P.start+s)) (P.Y s 0),mul_one] at H
+    exact H
+  have H := scalar_linear_solution ht f k hk hd
+  simpa [f,k] using H
+
+private structure TailRates (P : StablePiece) (α : Icc (0:ℝ) 1) where
+  rLo : ℝ
+  rHi : ℝ
+  qLo : ℝ
+  qHi : ℝ
+  rLoPos : 0<rLo
+  rHiPos : 0<rHi
+  qLoPos : 0<qLo
+  qHiPos : 0<qHi
+  Cp : ℝ
+  Cx : ℝ
+  CpPos : 0<Cp
+  CxPos : 0<Cx
+  radial : ∀ t≥0,rLo*Real.exp t≤P.F.radius (P.start+t) ∧
+    P.F.radius (P.start+t)≤rHi*Real.exp t
+  amplitude : ∀ t≥0,qLo*Real.exp (-(targetSigma α-1)*t)≤P.Y t 2∧
+    P.Y t 2≤qHi*Real.exp (-(targetSigma α-1)*t)
+  convergence : ∀ t≥0,|P.Y t 0-1| ≤Cp*Real.exp (-t/2) ∧
+    |P.Y t 1-targetX α| ≤Cx*Real.exp (-t/8)
+
+private theorem tail_rates (P : StablePiece) (α : Icc (0:ℝ) 1)
+    (hU : P.u₀=StableSweep.targetU α) : Nonempty (TailRates P α) := by
+  have hu : P.u₀∈Icc 0 StableSweep.uMax := ⟨P.uPos.le,P.uMax⟩
+  have hreg (t : ℝ) (ht : 0≤t) : StableSweep.region (StableSweep.targetU α) (P.Y t) := by
+    rw [←hU]; exact P.yRegion t ht
+  have hD (t : ℝ) (ht : 0≤t) :
+      HasDerivAt P.Y (StableSweep.coreField (StableSweep.targetU α) 0 (P.Y t 0) (P.Y t 1) (P.Y t 2)) t := by
+    rw [←hU]; exact P.yDeriv t ht
+  obtain ⟨Cp,Cx,hCp,hCx,hDecay⟩ := StableSweep.tail_exponential_convergence α P.yS hreg hD
+  let D := 10*(Cp+Cx)
+  have hD0 : 0<D := by dsimp [D]; positivity
+  let k : ℝ→ℝ := fun t=>StableSweep.coefQ P.u₀ 0 (P.Y t 0) (P.Y t 1)
+  have hpC : Continuous (fun t=>P.Y t 0) := (coord3 0).continuous.comp P.yS.continuous
+  have hxC : Continuous (fun t=>P.Y t 1) := (coord3 1).continuous.comp P.yS.continuous
+  have hk : Continuous k := by
+    have H : Continuous (fun t=> -(3/2+P.u₀)*P.Y t 1-P.Y t 0*(P.u₀*(P.Y t 1)^2+1/2)) :=
+      (continuous_const.mul hxC).sub (hpC.mul ((continuous_const.mul (hxC.pow 2)).add continuous_const))
+    simpa [k,StableSweep.coefQ] using H
+  have hkErr (t : ℝ) (ht : 0≤t) :
+      |k t-(-(targetSigma α-1))| ≤D*Real.exp (-(1/8:ℝ)*t) := by
+    have hc := StableSweep.region_closed (P.yRegion t ht)
+    have hL := StableSweep.safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (StableSweep.A_bounds hu).1)
+    have hx : P.Y t 1∈Icc (0:ℝ) (1/2) := by
+      have h := hc.2.1.1
+      rw [hL] at h
+      exact ⟨(StableSweep.wall_spec hu).1.le.trans h,hc.2.1.2⟩
+    have hx₀ : targetX α∈Icc (0:ℝ) (1/2) := by
+      have H := (targetX_spec α).1
+      exact ⟨by linarith [H.1],by linarith [H.2]⟩
+    have H := coefQ_continuity_bound hu hc.1 hx hx₀
+    rw [hU,coefficient_equilibrium] at H
+    have HP := (hDecay t ht).2.2.1
+    have HX := (hDecay t ht).2.2.2
+    have hExp : Real.exp (-t/2)≤Real.exp (-(1/8:ℝ)*t) := Real.exp_le_exp.mpr (by linarith)
+    have hp' := HP.trans (mul_le_mul_of_nonneg_left hExp hCp.le)
+    change |k t-(-(targetSigma α-1))| ≤_
+    have He : |k t-(-(targetSigma α-1))| ≤10*(|P.Y t 0-1| +|P.Y t 1-targetX α|) := by
+      simpa [k,hU] using H
+    dsimp [D]
+    have HX' : |P.Y t 1-targetX α| ≤Cx*Real.exp (-(1/8:ℝ)*t) := by convert HX using 3 <;> ring
+    nlinarith only [He,hp',HX']
+  have hQsol (t : ℝ) (ht : 0≤t) : P.Y t 2=P.Y 0 2*Real.exp (∫ s in (0:ℝ)..t,k s) := by
+    exact scalar_linear_solution ht (fun t=>P.Y t 2) k hk
+      (fun s hs=>by simpa [StableSweep.coreField,k,mul_comm,hU] using StableSweep.zeroControl_coord hD 2 s hs.1)
+  let R₀ := P.F.radius P.start
+  let Q₀ := P.Y 0 2
+  have hR₀ : 0<R₀ := P.F.radius_pos _
+  have hQ₀ : 0<Q₀ := (P.yRegion 0 le_rfl).2.2.1
+  let rLo:=R₀*Real.exp (-(Cp/(1/2)))
+  let rHi:=R₀*Real.exp (Cp/(1/2))
+  let qLo:=Q₀*Real.exp (-(D/(1/8)))
+  let qHi:=Q₀*Real.exp (D/(1/8))
+  refine ⟨⟨rLo,rHi,qLo,qHi,by dsimp [rLo]; positivity,by dsimp [rHi]; positivity,
+    by dsimp [qLo]; positivity,by dsimp [qHi]; positivity,Cp,Cx,hCp,hCx,?_,?_,?_⟩⟩
+  · intro t ht
+    have hpBound (s : ℝ) (hs : 0≤s) : |P.Y s 0-1| ≤Cp*Real.exp (-(1/2:ℝ)*s) := by
+      convert (hDecay s hs).2.2.1 using 3 <;> ring
+    have H := integral_exp_linear hpC 1 Cp (1/2) (by norm_num) hCp.le hpBound ht
+    rw [radius_tail_solution P ht]
+    constructor
+    · dsimp [rLo,R₀]; rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (by simpa using H.1) hR₀.le
+    · dsimp [rHi,R₀]; rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (by simpa using H.2) hR₀.le
+  · intro t ht
+    have H := integral_exp_linear hk (-(targetSigma α-1)) D (1/8)
+      (by norm_num) hD0.le hkErr ht
+    rw [hQsol t ht]
+    constructor
+    · dsimp [qLo]; rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left H.1 hQ₀.le
+    · dsimp [qHi]; rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left H.2 hQ₀.le
+  · intro t ht
+    exact (hDecay t ht).2.2
+
+
+private theorem tail_w_bound {P : StablePiece} {α : Icc (0:ℝ) 1}
+    (R : TailRates P α) :
+    ∃ C>0,∀ t≥0,
+      |(P.Y t 0)^2-1| *P.F.radius (P.start+t)≤C := by
+  let p : ℝ→ℝ := fun t=>P.Y t 0
+  let x : ℝ→ℝ := fun t=>P.Y t 1
+  let q : ℝ→ℝ := fun t=>P.Y t 2
+  let r : ℝ→ℝ := fun t=>P.F.radius (P.start+t)
+  let w : ℝ→ℝ := fun t=>(p t)^2-1
+  let G : ℝ→ℝ := fun t=>r t*w t
+  let f : ℝ→ℝ := fun t=>(x t)^2-StableSweep.regRad P.u₀ 0 (p t) (x t)-P.u₀*(x t)^2
+  let J : ℝ→ℝ := fun t=>r t*p t*(q t)^2*f t
+  have hpC : ContDiff ℝ ∞ p := (coord3 0).contDiff.comp P.yS
+  have hxC : ContDiff ℝ ∞ x := (coord3 1).contDiff.comp P.yS
+  have hqC : ContDiff ℝ ∞ q := (coord3 2).contDiff.comp P.yS
+  have hrC : ContDiff ℝ ∞ r := P.F.radius_smooth.comp (contDiff_const.add contDiff_id)
+  have hP : Continuous (fun t=>StableSweep.regP (p t)) :=
+    (regularize_smooth _).continuous.comp hpC.continuous
+  have hP0 (t : ℝ) : 0<StableSweep.regP (p t) :=
+    lt_of_lt_of_le (by norm_num) (regularize_ge (by norm_num) _)
+  have hrr : Continuous (fun t=>StableSweep.rad P.u₀ 0 (StableSweep.regP (p t)) (x t)) := by
+    unfold StableSweep.rad
+    exact (((continuous_const.mul (hxC.continuous.pow 2)).add
+      ((continuous_const.mul hxC.continuous).div hP (fun t=>(hP0 t).ne'))).add
+      (continuous_const.div (continuous_const.mul hP) (fun t=>mul_ne_zero (by norm_num) (hP0 t).ne')))
+  have hRegR : Continuous (fun t=>StableSweep.regRad P.u₀ 0 (p t) (x t)) :=
+    (regularize_smooth _).continuous.comp hrr
+  have hfC : Continuous f := ((hxC.continuous.pow 2).sub hRegR).sub (continuous_const.mul (hxC.continuous.pow 2))
+  have hJC : Continuous J := ((hrC.continuous.mul hpC.continuous).mul (hqC.continuous.pow 2)).mul hfC
+  have hu : P.u₀∈Icc 0 StableSweep.uMax := ⟨P.uPos.le,P.uMax⟩
+  have hL := StableSweep.safeWall_eq ((by norm_num : (1/10:ℝ)≤6/31).trans (StableSweep.A_bounds hu).1)
+  have hδ : |(0:ℝ)| ≤StableSweep.δ := by norm_num [StableSweep.δ]
+  have hF (t : ℝ) (ht : 0≤t) :
+      f t=(x t)^2-StableSweep.rad P.u₀ 0 (p t) (x t)-P.u₀*(x t)^2∧|f t| ≤2 := by
+    have hc := StableSweep.region_closed (P.yRegion t ht)
+    have hx : x t∈Icc (StableSweep.wall P.u₀) (1/2) := by simpa [x,hL] using hc.2.1
+    have hp : (1/2:ℝ)≤p t := by have h:=(P.yRegion t ht).1.1; dsimp [p]; unfold StableSweep.δ at h; linarith
+    have hr := StableSweep.rad_pos_in_region hu hc.1 hδ hx
+    have he : StableSweep.regRad P.u₀ 0 (p t) (x t)=StableSweep.rad P.u₀ 0 (p t) (x t) := by
+      unfold StableSweep.regRad StableSweep.regP
+      rw [regularize_eq (by norm_num : (0:ℝ)<1/4) (by linarith)]
+      exact regularize_eq (by norm_num [minRad]) (by linarith)
+    unfold f
+    rw [he]
+    exact ⟨rfl,StableSweep.force_coefficient_bound hu hc.1 hδ hx⟩
+  have hG (t : ℝ) (ht : 0≤t) : HasDerivAt G (J t) t := by
+    have hpd : HasDerivAt p (StableSweep.speedP P.u₀ 0 (p t) (x t) (q t)) t := by
+      simpa [p,x,q,StableSweep.coreField] using StableSweep.zeroControl_coord P.yDeriv 0 t ht
+    have hrd : HasDerivAt r (r t*p t) t := by
+      have H := (P.F.toProfile.r_deriv (P.start+t)).comp t ((hasDerivAt_id t).const_add P.start)
+      convert H using 1
+      · rfl
+      · change r t*p t=r t*P.F.p (P.start+t)*1
+        rw [(P.tail t ht).1,mul_one]
+        rfl
+    convert hrd.mul ((hpd.pow 2).sub_const 1) using 1
+    unfold StableSweep.speedP J
+    simp only [Pi.pow_apply]
+    rw [(hF t ht).1]
+    ring
+  let a:=2*(targetSigma α-1)-1
+  have ha : 0<a := by dsimp [a]; linarith [targetSigma_gt_two α]
+  let D:=4*R.rHi*R.qHi^2
+  have hD : 0<D := by dsimp [D]; exact mul_pos (mul_pos (by norm_num) R.rHiPos) (sq_pos_of_pos R.qHiPos)
+  have hJb (t : ℝ) (ht : 0≤t) : |J t| ≤D*Real.exp (-a*t) := by
+    have hr0 : 0≤r t := (P.F.radius_pos _).le
+    have hp : |p t| ≤2 := by
+      have hc := (P.yRegion t ht).1
+      have hp0 : 0≤p t := by dsimp [p]; unfold StableSweep.δ at hc; linarith [hc.1]
+      rw [abs_of_nonneg hp0]
+      dsimp [p]
+      unfold StableSweep.δ at hc
+      linarith [hc.2]
+    have hq0 : 0≤q t := (P.yRegion t ht).2.2.1.le
+    have hq2 := pow_le_pow_left₀ hq0 (R.amplitude t ht).2 2
+    rw [mul_pow,←Real.exp_nat_mul] at hq2
+    have hq2' : (q t)^2≤R.qHi^2*Real.exp (-(2*(targetSigma α-1))*t) := by
+      convert hq2 using 3 <;> ring
+    unfold J
+    rw [abs_mul,abs_mul,abs_mul,abs_of_nonneg hr0]
+    rw [show |(q t)^2|=(q t)^2 from abs_of_nonneg (sq_nonneg _)]
+    calc
+      _≤(R.rHi*Real.exp t)*2*(R.qHi^2*Real.exp (-(2*(targetSigma α-1))*t))*2 := by
+        exact mul_le_mul
+          (mul_le_mul (mul_le_mul (R.radial t ht).2 hp (abs_nonneg _) (by positivity)) hq2'
+            (sq_nonneg _) (by positivity)) (hF t ht).2 (abs_nonneg _) (by positivity)
+      _=D*Real.exp (-a*t) := by
+        have he : Real.exp t*Real.exp (-(2*(targetSigma α-1))*t)=Real.exp (-a*t) := by
+          rw [←Real.exp_add]; congr 1; dsimp [a]; ring
+        unfold D
+        calc
+          _=4*R.rHi*R.qHi^2*(Real.exp t*Real.exp (-(2*(targetSigma α-1))*t)) := by ring
+          _=_ := by rw [he]
+  let C:= |G 0| +D/a
+  have hC : 0<C := by dsimp [C]; positivity
+  refine ⟨C,hC,?_⟩
+  intro t ht
+  have hI := exponential_integral_bound hJC ha hD.le hJb ht
+  have he := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht
+    (fun s hs=>(hG s hs.1).continuousAt.continuousWithinAt)
+    (fun s hs=>hG s hs.1.le) (hJC.intervalIntegrable 0 t)
+  rw [he] at hI
+  have H : |G t| ≤C := by
+    have heq : G t=G t-G 0+G 0 := by ring
+    nth_rw 1 [heq]
+    exact (abs_add_le ..).trans (by dsimp [C]; linarith)
+  unfold G w at H
+  rw [abs_mul,abs_of_nonneg (show 0≤r t from (P.F.radius_pos _).le)] at H
+  change |(p t)^2-1| *r t≤C
+  simpa [mul_comm] using H
+
+
+private structure MonotoneRadius where
+  F : Control
+  start : ℝ
+  positive : ∀ t≥start,(1/2:ℝ)<F.p t
+
+private def StablePiece.monotoneRadius (P : StablePiece) : MonotoneRadius where
+  F:=P.F
+  start:=P.start
+  positive:=by
+    intro t ht
+    have H := (P.tail (t-P.start) (sub_nonneg.mpr ht)).1
+    rw [show P.start+(t-P.start)=t by ring] at H
+    rw [H]
+    have hp := (P.yRegion (t-P.start) (sub_nonneg.mpr ht)).1.1
+    unfold StableSweep.δ at hp
+    linarith
+
+private def logRadius (P : MonotoneRadius) (t : ℝ) : ℝ :=
+  Real.log (P.F.radius (P.start+t))
+
+private theorem logRadius_smooth (P : MonotoneRadius) : ContDiff ℝ ∞ (logRadius P) :=
+  (P.F.radius_smooth.comp (contDiff_const.add contDiff_id)).log (fun t=>(P.F.radius_pos _).ne')
+
+private theorem logRadius_derivative (P : MonotoneRadius) {t : ℝ} (ht : 0≤t) :
+    HasDerivAt (logRadius P) (P.F.p (P.start+t)) t := by
+  have H := ((P.F.toProfile.r_deriv (P.start+t)).comp t ((hasDerivAt_id t).const_add P.start)).log
+    (P.F.radius_pos _).ne'
+  convert H using 1
+  · rfl
+  · change P.F.p (P.start+t)=P.F.radius (P.start+t)*P.F.p (P.start+t)*1/P.F.radius (P.start+t)
+    field_simp [(P.F.radius_pos _).ne']
+
+private theorem logRadius_positive (P : MonotoneRadius) {t : ℝ} (ht : 0≤t) : (1/2:ℝ)<P.F.p (P.start+t) := by
+  exact P.positive (P.start+t) (by linarith)
+
+private theorem logRadius_strictMono (P : MonotoneRadius) : StrictMonoOn (logRadius P) (Ici 0) := by
+  apply strictMonoOn_of_deriv_pos (convex_Ici _) (logRadius_smooth P).continuous.continuousOn
+  intro t ht
+  have ht' : 0≤t := interior_subset ht
+  rw [(logRadius_derivative P ht').deriv]
+  linarith [logRadius_positive P ht']
+
+private theorem logRadius_lower (P : MonotoneRadius) {t : ℝ} (ht : 0≤t) :
+    logRadius P 0+t/2≤logRadius P t := by
+  rcases eq_or_lt_of_le ht with rfl|ht'
+  · simp
+  · obtain ⟨s,hs,he⟩ := exists_hasDerivAt_eq_slope (logRadius P) (fun t=>P.F.p (P.start+t)) ht'
+      (logRadius_smooth P).continuous.continuousOn (fun s hs=>logRadius_derivative P hs.1.le)
+    have H := logRadius_positive P hs.1.le
+    have he' := (eq_div_iff ht'.ne').1 (by simpa using he)
+    nlinarith [mul_pos (sub_pos.mpr H) ht']
+
+private theorem exists_log_radius (P : MonotoneRadius) {z : ℝ} (hz : logRadius P 0<z) :
+    ∃ t>0,logRadius P t=z := by
+  let T:=2*(z-logRadius P 0)+1
+  have hT : 0<T := by dsimp [T]; linarith
+  have hB : z<logRadius P T := by have h:=logRadius_lower P hT.le; dsimp [T] at *; linarith
+  obtain ⟨t,ht,he⟩ := intermediate_value_Icc hT.le (logRadius_smooth P).continuous.continuousOn
+    (show z∈Icc (logRadius P 0) (logRadius P T) from ⟨hz.le,hB.le⟩)
+  have ht' : 0<t := by
+    by_contra! h
+    have h0 : t=0 := le_antisymm h ht.1
+    rw [h0] at he
+    linarith
+  exact ⟨t,ht',he⟩
+
+private def invLogRadius (P : MonotoneRadius) (z : ℝ) : ℝ := by
+  classical
+  exact if h : logRadius P 0<z then Classical.choose (exists_log_radius P h) else 0
+
+private theorem invLogRadius_spec (P : MonotoneRadius) {z : ℝ} (hz : logRadius P 0<z) :
+    0 < invLogRadius P z ∧ logRadius P (invLogRadius P z)=z := by
+  classical
+  unfold invLogRadius
+  rw [dite_eq_left hz]
+  exact Classical.choose_spec (exists_log_radius P hz)
+
+private theorem invLogRadius_left (P : MonotoneRadius) {t : ℝ} (ht : 0<t) :
+    invLogRadius P (logRadius P t)=t := by
+  have hz := logRadius_strictMono P (show (0:ℝ)∈Ici 0 from le_rfl) ht.le ht
+  obtain ⟨hs,he⟩ := invLogRadius_spec P hz
+  exact (logRadius_strictMono P).injOn hs.le ht.le he
+
+private theorem invLogRadius_smoothAt (P : MonotoneRadius) {z : ℝ} (hz : logRadius P 0<z) :
+    ContDiffAt ℝ ∞ (invLogRadius P) z := by
+  let t:=invLogRadius P z
+  obtain ⟨ht,he⟩ := invLogRadius_spec P hz
+  have hp : 0<P.F.p (P.start+t) := by linarith [logRadius_positive P ht.le]
+  let L : ℝ≃L[ℝ] ℝ := (LinearEquiv.smulOfNeZero ℝ ℝ (P.F.p (P.start+t)) hp.ne').toContinuousLinearEquiv
+  have hL : HasFDerivAt (logRadius P) (L:ℝ→L[ℝ]ℝ) t := by
+    convert (logRadius_derivative P ht.le).hasFDerivAt using 1
+    apply ContinuousLinearMap.ext
+    intro v
+    change P.F.p (P.start+t)*v=v*P.F.p (P.start+t)
+    ring
+  have hF := (logRadius_smooth P).contDiffAt (x:=t)
+  let e := hF.toOpenPartialHomeomorph (logRadius P) hL (by simp : (∞:ℕ∞ω)≠0)
+  have hzT : z∈e.target := by rw [←he]; exact hF.image_mem_toOpenPartialHomeomorph_target hL (by simp)
+  have hsource : t∈e.source := hF.mem_toOpenPartialHomeomorph_source hL (by simp)
+  have h0 : e.symm z=t := by
+    rw [←he]
+    exact e.left_inv hsource
+  have hpos : {v:ℝ | 0<e.symm v}∈𝓝 z :=
+    (e.continuousOn_symm.continuousAt (e.open_target.mem_nhds hzT)).eventually
+      (Ioi_mem_nhds (by rw [h0]; exact ht))
+  have hEq : invLogRadius P=ᶠ[𝓝 z] e.symm := by
+    filter_upwards [Ioi_mem_nhds hz,e.open_target.mem_nhds hzT,hpos] with v hv hT hp'
+    obtain ⟨hi,hei⟩ := invLogRadius_spec P hv
+    have hright : logRadius P (e.symm v)=v := e.right_inv hT
+    exact (logRadius_strictMono P).injOn hi.le hp'.le (hei.trans hright.symm)
+  have hsm : ContDiffAt ℝ ∞ e.symm z := by
+    rw [←he]
+    exact hF.to_localInverse hL (by simp)
+  exact hsm.congr_of_eventuallyEq hEq
+
+private theorem invLogRadius_derivative (P : MonotoneRadius) {z : ℝ} (hz : logRadius P 0<z) :
+    HasDerivAt (invLogRadius P) (1/P.F.p (P.start+invLogRadius P z)) z := by
+  have hspec := invLogRadius_spec P hz
+  have hp : 0<P.F.p (P.start+invLogRadius P z) := by linarith [logRadius_positive P hspec.1.le]
+  have hD := ((invLogRadius_smoothAt P hz).differentiableAt (by simp)).hasDerivAt
+  have hC := (logRadius_derivative P hspec.1.le).comp z hD
+  have hEq : logRadius P∘invLogRadius P=ᶠ[𝓝 z] (fun v=>v) :=
+    eventually_of_mem (Ioi_mem_nhds hz) (fun v hv=>(invLogRadius_spec P hv).2)
+  have he := (hC.congr_of_eventuallyEq hEq.symm).deriv
+  change deriv id z=_ at he
+  rw [deriv_id] at he
+  have hh : deriv (invLogRadius P) z=1/P.F.p (P.start+invLogRadius P z) := by
+    apply (eq_div_iff hp.ne').2
+    nlinarith [he]
+  rwa [←hh]
+
+
+private def punctureRadius (P : MonotoneRadius) : ℝ := 6*Real.exp (-P.start)
+private def outerRadius (P : MonotoneRadius) : ℝ := P.F.radius P.start
+private theorem punctureRadius_pos (P : MonotoneRadius) : 0<punctureRadius P := by unfold punctureRadius; positivity
+private theorem outerRadius_pos (P : MonotoneRadius) : 0<outerRadius P := P.F.radius_pos _
+
+private def radialSource (P : MonotoneRadius) : Set Vec3 := {X | 0<‖X‖∧‖X‖<punctureRadius P}
+private def radialTarget (P : MonotoneRadius) : Set Vec3 := {Y | outerRadius P<‖Y‖}
+
+private def radialForward (P : MonotoneRadius) (X : Vec3) : Vec3 :=
+  (P.F.radius (RadialJets.tau X)/‖X‖) • X
+private def radialBackward (P : MonotoneRadius) (Y : Vec3) : Vec3 :=
+  (6*Real.exp (-(P.start+invLogRadius P (Real.log ‖Y‖)))/‖Y‖) • Y
+
+private theorem tau_at_norm {X : Vec3} {t : ℝ} (h : ‖X‖=6*Real.exp (-t)) :
+    RadialJets.tau X=t := by
+  unfold RadialJets.tau RadialJets.radius
+  rw [h,Real.log_mul (by norm_num) (Real.exp_pos _).ne',Real.log_exp]
+  ring
+
+private theorem tau_gt_start (P : MonotoneRadius) {X : Vec3} (hX : X∈radialSource P) :
+    P.start<RadialJets.tau X := by
+  have hlog := Real.log_lt_log hX.1 hX.2
+  unfold punctureRadius at hlog
+  rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne',Real.log_exp] at hlog
+  unfold RadialJets.tau RadialJets.radius
+  linarith
+
+private theorem radialForward_norm (P : MonotoneRadius) {X : Vec3} (hX : 0<‖X‖) :
+    ‖radialForward P X‖=P.F.radius (RadialJets.tau X) := by
+  unfold radialForward
+  rw [norm_smul,Real.norm_eq_abs,abs_of_pos (div_pos (P.F.radius_pos _) hX)]
+  field_simp [hX.ne']
+
+private theorem radialBackward_norm (P : MonotoneRadius) {Y : Vec3} (hY : 0<‖Y‖) :
+    ‖radialBackward P Y‖=6*Real.exp (-(P.start+invLogRadius P (Real.log ‖Y‖))) := by
+  unfold radialBackward
+  rw [norm_smul,Real.norm_eq_abs,abs_of_pos (by positivity)]
+  field_simp [hY.ne']
+
+private theorem radialForward_mem (P : MonotoneRadius) {X : Vec3} (hX : X∈radialSource P) :
+    radialForward P X∈radialTarget P := by
+  have ht := tau_gt_start P hX
+  let t:=RadialJets.tau X-P.start
+  have ht0 : 0<t := by dsimp [t]; linarith
+  have H := logRadius_strictMono P (show (0:ℝ)∈Ici 0 from le_rfl) ht0.le ht0
+  unfold logRadius at H
+  rw [add_zero,show P.start+t=RadialJets.tau X by dsimp [t]; ring] at H
+  change outerRadius P<‖radialForward P X‖
+  rw [radialForward_norm P hX.1]
+  exact (Real.log_lt_log_iff (outerRadius_pos P) (P.F.radius_pos _)).1 H
+
+private theorem radialBackward_mem (P : MonotoneRadius) {Y : Vec3} (hY : Y∈radialTarget P) :
+    radialBackward P Y∈radialSource P := by
+  have hy : 0<‖Y‖ := (outerRadius_pos P).trans hY
+  have hz : logRadius P 0<Real.log ‖Y‖ := by
+    unfold logRadius
+    rw [add_zero]
+    exact Real.log_lt_log (outerRadius_pos P) hY
+  have ht := (invLogRadius_spec P hz).1
+  change 0<‖radialBackward P Y‖∧‖radialBackward P Y‖<punctureRadius P
+  rw [radialBackward_norm P hy]
+  exact ⟨by positivity,mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (by linarith)) (by norm_num)⟩
+
+private theorem radial_left (P : MonotoneRadius) {X : Vec3} (hX : X∈radialSource P) :
+    radialBackward P (radialForward P X)=X := by
+  let t:=RadialJets.tau X-P.start
+  have ht : 0<t := sub_pos.mpr (tau_gt_start P hX)
+  have he : P.start+t=RadialJets.tau X := by dsimp [t]; ring
+  have hz : Real.log ‖radialForward P X‖=logRadius P t := by
+    rw [radialForward_norm P hX.1]
+    unfold logRadius
+    rw [he]
+  have hXnorm : 6*Real.exp (-RadialJets.tau X)=‖X‖ := by
+    unfold RadialJets.tau RadialJets.radius
+    rw [show -(Real.log 6-Real.log ‖X‖)=Real.log ‖X‖-Real.log 6 by ring,
+      Real.exp_sub,Real.exp_log hX.1,Real.exp_log (by norm_num : (0:ℝ)<6)]
+    ring
+  unfold radialBackward
+  rw [hz,invLogRadius_left P ht,he,hXnorm,radialForward_norm P hX.1]
+  unfold radialForward
+  rw [smul_smul,show ‖X‖/P.F.radius (RadialJets.tau X)*(P.F.radius (RadialJets.tau X)/‖X‖)=1 by
+    field_simp [hX.1.ne',(P.F.radius_pos _).ne'],one_smul]
+
+private theorem radial_right (P : MonotoneRadius) {Y : Vec3} (hY : Y∈radialTarget P) :
+    radialForward P (radialBackward P Y)=Y := by
+  let t:=invLogRadius P (Real.log ‖Y‖)
+  have hy : 0<‖Y‖ := (outerRadius_pos P).trans hY
+  have hz : logRadius P 0<Real.log ‖Y‖ := by
+    unfold logRadius
+    rw [add_zero]
+    exact Real.log_lt_log (outerRadius_pos P) hY
+  have ht := (invLogRadius_spec P hz).1
+  have he : RadialJets.tau (radialBackward P Y)=P.start+t :=
+    tau_at_norm (radialBackward_norm P hy)
+  have hR : P.F.radius (P.start+t)=‖Y‖ := by
+    have H := (invLogRadius_spec P hz).2
+    change Real.log (P.F.radius (P.start+t))=Real.log ‖Y‖ at H
+    exact Real.log_injOn_pos (P.F.radius_pos _) hy H
+  unfold radialForward radialBackward
+  rw [show RadialJets.tau ((6*Real.exp (-(P.start+t))/‖Y‖) • Y)=P.start+t from he]
+  rw [hR]
+  have hn : ‖(6*Real.exp (-(P.start+t))/‖Y‖) • Y‖=6*Real.exp (-(P.start+t)) :=
+    radialBackward_norm P hy
+  rw [hn,smul_smul,show ‖Y‖/(6*Real.exp (-(P.start+t)))*(6*Real.exp (-(P.start+t))/‖Y‖)=1 by
+    field_simp [hy.ne',(show 6*Real.exp (-(P.start+t))≠0 by positivity)],one_smul]
+
+private theorem radialForward_smoothAt (P : MonotoneRadius) {X : Vec3} (hX : X∈radialSource P) :
+    ContDiffAt ℝ ∞ (radialForward P) X := by
+  have hx : X≠0 := norm_pos_iff.mp hX.1
+  unfold radialForward
+  exact ((P.F.radius_smooth.contDiffAt.comp X (ProfileGeometry.tau_smoothAt hx)).div
+    (contDiffAt_norm ℝ hx) hX.1.ne').smul contDiffAt_id
+
+private theorem radialBackward_smoothAt (P : MonotoneRadius) {Y : Vec3} (hY : Y∈radialTarget P) :
+    ContDiffAt ℝ ∞ (radialBackward P) Y := by
+  have hy : 0<‖Y‖ := (outerRadius_pos P).trans hY
+  have hyn : Y≠0 := norm_pos_iff.mp hy
+  have hz : logRadius P 0<Real.log ‖Y‖ := by
+    unfold logRadius; rw [add_zero]
+    exact Real.log_lt_log (outerRadius_pos P) hY
+  have hlog : ContDiffAt ℝ ∞ (fun Y : Vec3=>Real.log ‖Y‖) Y := (contDiffAt_norm ℝ hyn).log hy.ne'
+  have hinv := (invLogRadius_smoothAt P hz).comp Y hlog
+  unfold radialBackward
+  exact ((contDiffAt_const.mul ((contDiffAt_const.add hinv).neg.exp)).div
+    (contDiffAt_norm ℝ hyn) hy.ne').smul contDiffAt_id
+
+private def radialChart (P : MonotoneRadius) : OpenPartialHomeomorph Vec3 Vec3 where
+  toFun := radialForward P
+  invFun := radialBackward P
+  source := radialSource P
+  target := radialTarget P
+  map_source' _ h := radialForward_mem P h
+  map_target' _ h := radialBackward_mem P h
+  left_inv' _ h := radial_left P h
+  right_inv' _ h := radial_right P h
+  open_source := (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
+  open_target := isOpen_lt continuous_const continuous_norm
+  continuousOn_toFun := fun X h=>(radialForward_smoothAt P h).continuousAt.continuousWithinAt
+  continuousOn_invFun := fun Y h=>(radialBackward_smoothAt P h).continuousAt.continuousWithinAt
+
 end EntranceReconstruction
+
+namespace NativeExteriorPatch
+
+open TruthMines.VacuumTrappedSurfaces
+open TruthMines.Core.Geometry.Lorentzian
+open scoped Matrix Manifold ContDiff Topology
+
+local notation "I₃" => 𝓘(ℝ,Vec3)
+local notation "Bilin" => (Vec3→L[ℝ] Vec3→L[ℝ] ℝ)
+variable {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+
+private def chartPull (c : OpenPartialHomeomorph S Vec3) (B : Vec3→Bilin) (s : S) :
+    TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ :=
+  (B (c s)).bilinearComp (mfderiv I₃ I₃ c s) (mfderiv I₃ I₃ c s)
+
+private theorem chart_md {c : OpenPartialHomeomorph S Vec3}
+    (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) : c.MDifferentiable I₃ I₃ :=
+  ⟨fun s hs=>((contMDiffAt_of_mem_maximalAtlas hc hs).mdifferentiableAt (by simp)).mdifferentiableWithinAt,
+    fun y hy=>((contMDiffAt_symm_of_mem_maximalAtlas hc hy).mdifferentiableAt (by simp)).mdifferentiableWithinAt⟩
+
+private theorem chartPull_bilin_eq {c : OpenPartialHomeomorph S Vec3}
+    (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) (B : Vec3→Bilin) {X : Vec3}
+    (hX : X∈c.target) : chartBilin3 c (chartPull c B) X=B X := by
+  ext v w
+  unfold chartBilin3 chartPull
+  simp only [ContinuousLinearMap.bilinearComp_apply,c.right_inv hX]
+  have h := (chart_md hc).comp_symm_deriv hX
+  have hv : mfderiv I₃ I₃ c (c.symm X) (mfderiv I₃ I₃ c.symm X v)=v := by
+    exact DFunLike.congr_fun h v
+  have hw : mfderiv I₃ I₃ c (c.symm X) (mfderiv I₃ I₃ c.symm X w)=w := by
+    exact DFunLike.congr_fun h w
+  change B X ((mfderiv I₃ I₃ c (c.symm X)) ((mfderiv I₃ I₃ c.symm X) v)) ((mfderiv I₃ I₃ c (c.symm X)) ((mfderiv I₃ I₃ c.symm X) w))= B X v w
+  rw [hv,hw]
+
+private theorem chartPull_pair_smooth {c d : OpenPartialHomeomorph S Vec3}
+    (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) (hd : d∈IsManifold.maximalAtlas I₃ ∞ S)
+    {s : S} (hs : s∈c.source) (hsd : s∈d.source)
+    (B : Vec3→Bilin) (hB : ContDiffAt ℝ ∞ B (c s)) (u v : Vec3) :
+    ContMDiffAt I₃ 𝓘(ℝ,ℝ) ∞
+      (fun q=>chartPull c B q (AtlasChart.field d u q) (AtlasChart.field d v q)) s := by
+  have hbc := hB.contMDiffAt.comp s (contMDiffAt_of_mem_maximalAtlas hc hs)
+  have push (w : Vec3) : ContMDiffAt I₃ I₃ ∞
+      (fun q=>mfderiv I₃ I₃ c q (AtlasChart.field d w q)) s := by
+    let X : TangentBundle I₃ S := ⟨s,AtlasChart.field d w s⟩
+    have ht : ContMDiffAt (I₃).tangent (I₃).tangent ∞ (tangentMap I₃ I₃ c) X :=
+      (contMDiffAt_of_mem_maximalAtlas hc hs).contMDiffAt_tangentMap (by simp)
+    have hmid := ht.comp s (AtlasChart.field_smooth d hd w hsd)
+    have ho := (contMDiff_snd_tangentBundle_modelSpace (n:=∞) Vec3 I₃).contMDiffAt
+      (x:=tangentMap I₃ I₃ c X)
+    exact ho.comp s hmid
+  exact (hbc.clm_apply (push u)).clm_apply (push v)
+
+private theorem old_pair_smooth
+    (B : ∀ s : S,TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ)
+    (hb : ContMDiff I₃ (ModelWithCorners.prod I₃ 𝓘(ℝ,Bilin)) ∞ (fun s=>TotalSpace.mk' Bilin s (B s)))
+    {c : OpenPartialHomeomorph S Vec3} (hc : c∈IsManifold.maximalAtlas I₃ ∞ S)
+    {s : S} (hs : s∈c.source) (u v : Vec3) :
+    ContMDiffAt I₃ 𝓘(ℝ,ℝ) ∞
+      (fun q=>B q (AtlasChart.field c u q) (AtlasChart.field c v q)) s := by
+  have hp := (hb.contMDiffAt (x:=s)).clm_bundle_apply₂ (F₃:=ℝ) (E₃:=Bundle.Trivial S ℝ)
+    (AtlasChart.field_smooth c hc u hs) (AtlasChart.field_smooth c hc v hs)
+  have hcoord := (Bundle.contMDiffAt_totalSpace.mp hp).2
+  simpa only [Trivial.fiberBundle_trivializationAt',Trivial.trivialization_apply] using hcoord
+
+private def patchForm (c : OpenPartialHomeomorph S Vec3) (B : Vec3→Bilin)
+    (old : ∀ s : S,TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ) (s : S) :
+    TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ :=
+  by
+    classical
+    exact if h : s∈c.source then chartPull c B s else old s
+
+private theorem patchForm_on_U {c : OpenPartialHomeomorph S Vec3} {B : Vec3→Bilin}
+    {old : ∀ s : S,TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ} {U : Set S}
+    (he : ∀ s∈U∩c.source,chartPull c B s=old s) {s : S} (hs : s∈U) :
+    patchForm c B old s=old s := by
+  unfold patchForm
+  split_ifs with h
+  · exact he s ⟨hs,h⟩
+  · rfl
+
+private theorem patchForm_smooth {c : OpenPartialHomeomorph S Vec3}
+    (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) {U : Set S} (ho : IsOpen U)
+    (hcover : ∀ s:S,s∈U∨s∈c.source) (B : Vec3→Bilin)
+    (hB : ∀ X∈c.target,ContDiffAt ℝ ∞ B X)
+    (old : ∀ s : S,TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ)
+    (hOld : ContMDiff I₃ (I₃.prod 𝓘(ℝ,Bilin)) ∞ (fun s=>TotalSpace.mk' Bilin s (old s)))
+    (hEq : ∀ s∈U∩c.source,chartPull c B s=old s) :
+    ContMDiff I₃ (I₃.prod 𝓘(ℝ,Bilin)) ∞ (fun s=>TotalSpace.mk' Bilin s (patchForm c B old s)) := by
+  apply AtlasChart.bilinearSection_smooth_of_fields
+  intro d hd s hs u v
+  rcases hcover s with hU|hV
+  · have h := old_pair_smooth old hOld hd hs u v
+    refine h.congr_of_eventuallyEq ?_
+    filter_upwards [ho.mem_nhds hU] with q hq
+    rw [patchForm_on_U hEq hq]
+  · have h := chartPull_pair_smooth hc hd hV hs B (hB (c s) (c.map_source hV)) u v
+    refine h.congr_of_eventuallyEq ?_
+    filter_upwards [c.open_source.mem_nhds hV] with q hq
+    simp [patchForm,hq]
+
+private theorem formCoordinates_eq_chartBilin (c : OpenPartialHomeomorph S Vec3)
+    (hc : c∈IsManifold.maximalAtlas I₃ ∞ S)
+    (B : ∀ s:S,TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ)
+    {X : Vec3} (hX : X∈c.target) (i j : Fin 3) :
+    formCoordinates c B X i j=chartBilin3 c B X (basisVec3 i) (basisVec3 j) := by
+  unfold formCoordinates chartBilin3
+  change B (c.symm X) (AtlasChart.field c (basisVec3 i) (c.symm X))
+    (AtlasChart.field c (basisVec3 j) (c.symm X))=_
+  rw [AtlasChart.field_eq_inverse_derivative c hc hX,AtlasChart.field_eq_inverse_derivative c hc hX]
+  rfl
+
+private def coordMat (B : Vec3→Bilin) : Sym2Field3 :=
+  fun X i j=>B X (basisVec3 i) (basisVec3 j)
+
+private theorem patchForm_coords_on_source {c : OpenPartialHomeomorph S Vec3}
+    (hc : c∈IsManifold.maximalAtlas I₃ ∞ S) (B : Vec3→Bilin)
+    (old : ∀ s:S,TangentSpace I₃ s→L[ℝ] TangentSpace I₃ s→L[ℝ] ℝ) :
+    EqOn (formCoordinates c (patchForm c B old)) (coordMat B) c.target := by
+  intro X hX
+  ext i j
+  rw [formCoordinates_eq_chartBilin c hc _ hX]
+  have he : chartBilin3 c (patchForm c B old) X=chartBilin3 c (chartPull c B) X := by
+    unfold chartBilin3 patchForm
+    rw [dite_eq_left (c.map_target hX)]
+  rw [he,chartPull_bilin_eq hc B hX]
+  rfl
+
+private theorem local_constraints_congr {g₁ k₁ g₂ k₂ : Sym2Field3} {U : Set Vec3}
+    (hU : IsOpen U) (hg : EqOn g₁ g₂ U) (hk : EqOn k₁ k₂ U)
+    (h1 : SatisfiesVacuumConstraints3 g₁ k₁ U) :
+    SatisfiesVacuumConstraints3 g₂ k₂ U where
+  riemannian x hx := hg hx ▸ h1.riemannian x hx
+  symExtrinsic x hx := hk hx ▸ h1.symExtrinsic x hx
+  hamiltonian x hx := by
+    have hchris : ∀ z ∈ U, ∀ c a b : Fin 3,
+        christoffel3 g₁ z c a b=christoffel3 g₂ z c a b :=
+      fun z hz c a b=>christoffel3_eq_of_eqOn_open hU hg hz c a b
+    have hric : ∀ i j : Fin 3,ricci3 g₁ x i j=ricci3 g₂ x i j := by
+      intro i j
+      unfold ricci3
+      congr 1
+      · refine Finset.sum_congr rfl fun m _=>?_
+        have he₁ : (fun y=>christoffel3 g₁ y m i j)=ᶠ[𝓝 x](fun y=>christoffel3 g₂ y m i j) :=
+          eventuallyEq_of_mem (hU.mem_nhds hx) fun z hz=>hchris z hz m i j
+        have he₂ : (fun y=>christoffel3 g₁ y m i m)=ᶠ[𝓝 x](fun y=>christoffel3 g₂ y m i m) :=
+          eventuallyEq_of_mem (hU.mem_nhds hx) fun z hz=>hchris z hz m i m
+        rw [pderiv3_eq_of_eventuallyEq he₁ m,pderiv3_eq_of_eventuallyEq he₂ j]
+      · refine Finset.sum_congr rfl fun m _=>Finset.sum_congr rfl fun l _=>?_
+        rw [hchris x hx m m l,hchris x hx l i j,hchris x hx m j l,hchris x hx l i m]
+    have hscal : scalarCurvature3 g₁ x=scalarCurvature3 g₂ x := by
+      unfold scalarCurvature3
+      rw [hg hx]
+      exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by rw [hric i j]
+    have htr : covTrace3 g₁ k₁ x=covTrace3 g₂ k₂ x := by unfold covTrace3; rw [hg hx,hk hx]
+    have hnorm : covNormSq3 g₁ k₁ x=covNormSq3 g₂ k₂ x := by unfold covNormSq3; rw [hg hx,hk hx]
+    rw [←hscal,←htr,←hnorm]
+    exact h1.hamiltonian x hx
+  momentum x hx idx := by
+    have hchris : ∀ c a b:Fin 3,christoffel3 g₁ x c a b=christoffel3 g₂ x c a b :=
+      fun c a b=>christoffel3_eq_of_eqOn_open hU hg hx c a b
+    have hdiv : covDiv3 g₁ k₁ x idx=covDiv3 g₂ k₂ x idx := by
+      unfold covDiv3
+      rw [hg hx,hk hx]
+      refine Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>?_
+      have hev : (fun y=>k₁ y b idx)=ᶠ[𝓝 x](fun y=>k₂ y b idx) :=
+        eventuallyEq_of_mem (hU.mem_nhds hx) fun z hz=>by rw [hk hz]
+      have hs₁ : (∑ c:Fin 3,christoffel3 g₁ x c a b*k₂ x c idx)=
+          ∑ c:Fin 3,christoffel3 g₂ x c a b*k₂ x c idx :=
+        Finset.sum_congr rfl fun c _=>by rw [hchris c a b]
+      have hs₂ : (∑ c:Fin 3,christoffel3 g₁ x c a idx*k₂ x b c)=
+          ∑ c:Fin 3,christoffel3 g₂ x c a idx*k₂ x b c :=
+        Finset.sum_congr rfl fun c _=>by rw [hchris c a idx]
+      rw [pderiv3_eq_of_eventuallyEq hev a,hs₁,hs₂]
+    have hev_tr : covTrace3 g₁ k₁=ᶠ[𝓝 x]covTrace3 g₂ k₂ :=
+      eventuallyEq_of_mem (hU.mem_nhds hx) fun z hz=>by unfold covTrace3; rw [hg hz,hk hz]
+    rw [←hdiv,←pderiv3_eq_of_eventuallyEq hev_tr idx]
+    exact h1.momentum x hx idx
+
+private structure LocalPatch (D : VacuumInitialData Vec3 S) where
+  U : Set S
+  openU : IsOpen U
+  c : OpenPartialHomeomorph S Vec3
+  cAtlas : c∈IsManifold.maximalAtlas I₃ ∞ S
+  cover : ∀ s:S,s∈U∨s∈c.source
+  g : Vec3→Bilin
+  K : Vec3→Bilin
+  gS : ∀ X∈c.target,ContDiffAt ℝ ∞ g X
+  kS : ∀ X∈c.target,ContDiffAt ℝ ∞ K X
+  gPos : ∀ X∈c.target,∀ v:Vec3,v≠0→0<g X v v
+  gSym : ∀ X∈c.target,∀ v w:Vec3,g X v w=g X w v
+  kSym : ∀ X∈c.target,∀ v w:Vec3,K X v w=K X w v
+  constraints : SatisfiesVacuumConstraints3 (coordMat g) (coordMat K) c.target
+  gOverlap : ∀ s∈U∩c.source,chartPull c g s=D.metric.form s
+  kOverlap : ∀ s∈U∩c.source,chartPull c K s=D.second s
+
+private def LocalPatch.newMetric {D : VacuumInitialData Vec3 S} (P : LocalPatch D) :
+    PseudoRiemannianMetric I₃ S where
+  form := patchForm P.c P.g D.metric.form
+  smooth_form := patchForm_smooth P.cAtlas P.openU P.cover P.g P.gS D.metric.form D.metric.smooth_form P.gOverlap
+  symmetric s v w := by
+    by_cases hs : s∈P.c.source
+    · simp only [patchForm,dite_eq_left hs,chartPull,ContinuousLinearMap.bilinearComp_apply]
+      exact P.gSym (P.c s) (P.c.map_source hs) _ _
+    · simp only [patchForm,dite_eq_right hs]
+      exact D.metric.symmetric s v w
+  nondegenerate s := by
+    intro v w he
+    by_contra h
+    have hz : patchForm P.c P.g D.metric.form s (v-w) (v-w)=0 := by
+      rw [map_sub,he,sub_self,zero_apply]
+    by_cases hs : s∈P.c.source
+    · have hv := (AtlasChart.deriv_invertible P.c P.cAtlas hs).injective
+      have hn : mfderiv I₃ I₃ P.c s (v-w)≠0 := fun he=>sub_ne_zero.mpr h (hv (by simpa using he))
+      have H := P.gPos (P.c s) (P.c.map_source hs) _ hn
+      simp only [patchForm,dite_eq_left hs,chartPull,ContinuousLinearMap.bilinearComp_apply] at hz
+      linarith
+    · simp only [patchForm,dite_eq_right hs] at hz
+      exact (ne_of_gt (D.positive s (v-w) (sub_ne_zero.mpr h))) hz
+
+private theorem LocalPatch.local_constraints {D : VacuumInitialData Vec3 S} (P : LocalPatch D) (s : S) :
+    ∃ c : OpenPartialHomeomorph S Vec3,c∈IsManifold.maximalAtlas I₃ ∞ S∧s∈c.source∧
+      let g := formCoordinates c P.newMetric.form
+      let k := formCoordinates c (patchForm P.c P.K D.second)
+      (g (c s)).PosDef∧scalarCurvature3 g (c s)+(covTrace3 g k (c s))^2-covNormSq3 g k (c s)=0∧
+      ∀ i:Fin 3,covDiv3 g k (c s) i-pderiv3 i (covTrace3 g k) (c s)=0 := by
+  rcases P.cover s with hU|hV
+  · let c := chartAt Vec3 s
+    have hc : c∈IsManifold.maximalAtlas I₃ ∞ S := IsManifold.chart_mem_maximalAtlas _
+    have hs : s∈c.source := mem_chart_source _ _
+    let W := c.target∩c.symm ⁻¹' P.U
+    have hw : IsOpen W := c.continuousOn_symm.isOpen_inter_preimage c.open_target P.openU
+    have hX : c s∈W := ⟨c.map_source hs,by rw [mem_preimage,c.left_inv hs]; exact hU⟩
+    have hOld := (InitialDataChart.chart_constraints D c hc).mono (show W⊆c.target from fun _ h=>h.1)
+    have hg : EqOn (formCoordinates c D.metric.form) (formCoordinates c P.newMetric.form) W := by
+      intro X hX'
+      ext i j
+      rw [formCoordinates_eq_chartBilin c hc _ hX'.1,formCoordinates_eq_chartBilin c hc _ hX'.1]
+      unfold chartBilin3
+      rw [show P.newMetric.form (c.symm X)=D.metric.form (c.symm X) from patchForm_on_U P.gOverlap hX'.2]
+    have hk : EqOn (formCoordinates c D.second) (formCoordinates c (patchForm P.c P.K D.second)) W := by
+      intro X hX'
+      ext i j
+      rw [formCoordinates_eq_chartBilin c hc _ hX'.1,formCoordinates_eq_chartBilin c hc _ hX'.1]
+      unfold chartBilin3
+      rw [patchForm_on_U P.kOverlap hX'.2]
+    have H := local_constraints_congr hw hg hk hOld
+    exact ⟨c,hc,hs,H.riemannian _ hX,H.hamiltonian _ hX,H.momentum _ hX⟩
+  · have hg := patchForm_coords_on_source P.cAtlas P.g D.metric.form
+    have hk := patchForm_coords_on_source P.cAtlas P.K D.second
+    have H := local_constraints_congr P.c.open_target hg.symm hk.symm P.constraints
+    have hX := P.c.map_source hV
+    exact ⟨P.c,P.cAtlas,hV,H.riemannian _ hX,H.hamiltonian _ hX,H.momentum _ hX⟩
+
+private def LocalPatch.data {D : VacuumInitialData Vec3 S} (P : LocalPatch D) :
+    VacuumInitialData Vec3 S :=
+  vacuumInitialData3_of_local_charts P.newMetric (patchForm P.c P.K D.second)
+    (patchForm_smooth P.cAtlas P.openU P.cover P.K P.kS D.second D.second_smooth P.kOverlap)
+    (fun s v w=>by
+      by_cases hs : s∈P.c.source
+      · simp only [patchForm,dite_eq_left hs,chartPull,ContinuousLinearMap.bilinearComp_apply]
+        exact P.kSym (P.c s) (P.c.map_source hs) _ _
+      · simp only [patchForm,dite_eq_right hs]
+        exact D.second_symmetric s v w)
+    P.local_constraints
+
+private theorem LocalPatch.preserve {D : VacuumInitialData Vec3 S} (P : LocalPatch D) {s : S} (hs : s∈P.U) :
+    P.data.metric.form s=D.metric.form s∧P.data.second s=D.second s :=
+  ⟨patchForm_on_U P.gOverlap hs,patchForm_on_U P.kOverlap hs⟩
+
+end NativeExteriorPatch
 end ExteriorODE
 
 end TruthMines.Results.CompactPastVacuumCauchyHorizon
