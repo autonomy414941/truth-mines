@@ -1,0 +1,680 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Shear and angular distortion at vanishing area},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Shear and angular distortion\\[3pt] at vanishing area in vacuum gravity\par}
+\medskip
+\noindent
+A proposed route to the vacuum censorship problem propagates a
+weighted shear lower bound through the region in which the limiting
+area goes to zero \cite[Section 7]{sectors}. Scalar transport laws
+and angular estimates play quite different roles there. We give a
+four-dimensional Ricci-flat test of the proposed uniform estimates.
+It has the stipulated inverse seventh power for the area-weighted
+shear square, including at the transition. Nevertheless the
+integrated incoming shear grows as $\sqrt v$. After a regular
+change of null foliation the normalized curvature of the cuts
+and even the first weighted angular divergence energy grow at
+least as fast as an exponential in $\sqrt v$ times a power of $v$.
+We then give estimates compatible with this loss and a way to
+exclude a common corner using a weaker lapse condition. This
+concerns local geometry. The example has torus or open disk cuts
+and makes no assertion of formation from generic asymptotically
+flat data.
+
+\section{Conventions}
+
+Write a metric in the form
+\[
+ g=-2\Omega^2\,du\,dv
+       +\gamma_{ij}(dx^i-b^i\,du)(dx^j-b^j\,du),\qquad
+ L=\partial_v,\qquad N=\partial_u+b^i\partial_i
+\]
+with $u,v$ increasing to the future. The fundamental forms are
+$\chi=\partial_v\gamma/2$ and
+$\underline\chi=(\partial_u+\mathcal L_b)\gamma/2$.
+Write $X,\underline X$ for their trace-free parts, and use $\gamma$
+for norms, traces and the divergence on each cut. Equivalently
+one may put the shift in $dv$, with the shifted derivative then
+used for $\chi$. The angular coordinates can be transported
+along one of the two null generators to pass between these forms.
+All assertions about the cuts refer to their intrinsic metrics.
+Use a flat torus with coordinate measure one, and write
+\[
+ r^2=\int d\mu_\gamma,\qquad
+ d\bar\mu=r^{-2}\,d\mu_\gamma,\qquad
+ \cE_1=r^4\int|\operatorname{div}_\gamma X|_\gamma^2\,d\bar\mu .
+\]
+A fixed constant in the area convention is immaterial. Let
+$K$ denote the Gauss curvature of a cut and
+$k=-L\log\Omega^2$ the lapse decay rate.
+
+\begin{thm}\label{th:example}
+There exists a smooth vacuum metric in a double-null region
+$-U_1\le u\le0$, $v\ge v_1$ with compact torus cuts. Smoothness
+at the edges here and below is at all finite $v$. Put $U=-u$.
+Both expansions are strictly negative throughout. Uniformly,
+\begin{equation}\label{th:scal}
+ r^2\asymp U+v^{-6},\qquad
+ r^2|X|_\gamma^2\asymp v^{-7},\qquad
+ 0<c\le k\le C .
+\end{equation}
+Every cut has density comparable pointwise to $r^2$ in a fixed
+smooth angular parametrization. Nevertheless the following hold.
+\begin{enumerate}
+\item The integrated incoming shear along each ingoing ray at
+fixed $v$ is comparable to $\sqrt v$ as $v\to\infty$.
+\item The limit of $k$ at each fixed $U>0$ is a common positive
+constant $\kappa$. The limit at $U=0$ is larger than $20\kappa$.
+One may prescribe $\kappa>0$.
+\item At $U=v^{-6}$ there is $c_1>0$ with
+\begin{equation}\label{th:angular}
+     r^2\|K\|_\infty\ \ge\ c_1 v\,e^{c_1\sqrt v},\qquad
+     \cE_1\ \ge\ c_1 v^{-6}e^{c_1\sqrt v}.
+\end{equation}
+At the initial fixed cut family $U=U_1>0$ the normalized curvature
+is bounded and $\cE_1=O(v^{-7})$.
+\end{enumerate}
+\end{thm}
+
+In particular there is no uniform estimate of these kinds from
+the scalar bounds, the vacuum identities and regularity on compact
+initial strips alone. Even a bound by $C\sqrt{\log(1/r)}$ on the
+incoming shear integral would not bound its Gronwall exponential
+uniformly in $r$. Our example violates that preliminary bound too.
+The torus can be restricted to any open disk meeting the region of
+growth. The example has angular translations in a different
+foliation. The test pertains to estimates insensitive to the
+choice of null cuts. It does not rule out a distinguished gauge,
+a global spherical condition or estimates allowing losses.
+\section{An exact Euler integral for the source}
+
+Let $\beta=1/12$, $d>0$, and let $\mathbb E$ denote expectation
+in $s\in(0,1)$ against probability density
+\[
+         \frac{s^{-1/2}(1-s)^{\beta-1}}{\mathrm B(1/2,\beta)} .
+\]
+On $z\ge0$, $0<t<t_1$, put
+\begin{align}
+  R&=z+t,\qquad B=d\,\mathbb E(t+sz)^{-\beta},\label{B}\\
+  A&=R^{-1/2}\exp\left[-\frac R\beta
+                             (zB_z^2+tB_t^2)\right],\nonumber\\
+  g&=-2A\,dz\,dt+R\left(e^{2B}dx^2+e^{-2B}dy^2\right).
+                                                      \label{g}
+\end{align}
+Take the future direction decreasing in $z,t$. This is the polarized
+two-translation reduction of the vacuum equations. Related uses
+of the Euler--Poisson--Darboux reduction in extension questions
+include \cite{Tanaka,point}. We verify the equations here.
+
+\begin{lem}
+The metric \eqref{g} is Ricci flat up to $z=0$ at all $t>0$.
+\end{lem}
+\begin{proof}
+The independent conditions for vacuum are
+\begin{equation}\label{epd}
+       2R B_{zt}+B_z+B_t=0,\qquad
+       (\log(A\sqrt R))_i=2R B_i^2,\quad i=z,t .
+\end{equation}
+Indeed the Ricci components in the two spatial orbit directions
+divided by the respective metric components are the first
+left hand side times opposite factors $1/(AR)$ and $-1/(AR)$.
+The $ii$ components for $i=z,t$ equal
+$1/(2R^2)+(\log A)_i/R-2B_i^2$, and the mixed component is
+$-(\log A)_{zt}+1/(2R^2)-2B_z B_t$. The other components vanish.
+The two equations for the logarithm imply vanishing of the mixed
+component by differentiating and using the first equation.
+
+Write $w=z/t$. Then $B=d\,t^{-\beta}f(w)$ with
+$f(w)=\mathbb E(1+sw)^{-\beta}$. The first equation becomes
+\[
+ w(1+w)f''+
+ \left(\tfrac12+\beta+(\tfrac32+\beta)w\right)f'
+                 +\tfrac{\beta}{2}f=0 .
+\]
+This follows by the Euler integral, or directly by inserting the
+power series whose $n$th coefficient is
+$(-1)^n(\beta)_n(1/2)_n/(n!(\beta+1/2)_n)$, where the rising
+factorials follow from the beta moments. Analytic continuation
+along $w\ge0$ follows from the integral. For the constraints,
+the one-form with entries $C_i=2R B_i^2$ is closed since
+$\partial_t C_z=\partial_z C_t=-2B_tB_z$. Each entry is homogeneous
+of degree $-1-2\beta$. Thus
+$\partial_i(zC_z+tC_t)=-2\beta C_i$, proving exactly the expression
+for $A$. The integral is smooth on an open neighbourhood of every
+point with $z=0,t>0$.
+\end{proof}
+
+\subsection{The transition scale}
+Let $t=v^{-6}$ and set
+\[
+ J(w)=\mathbb E(1+sw)^{-1-\beta},\qquad
+ M(w)=\mathbb E\,s(1+sw)^{-1-\beta}.
+\]
+One has
+\begin{gather}
+ J(0)=1,\qquad
+ \lim_{w\to\infty}\sqrt w\,J(w)=
+        j=\frac{\mathrm B(1/2,\beta+1/2)}{\mathrm B(1/2,\beta)}>0,
+ \label{J}\\
+ J(w)\asymp (1+w)^{-1/2},\qquad
+ M(w)\lesssim (1+w)^{-1-\beta} .\label{M}
+\end{gather}
+For the limit split at $s=1/2$. The larger $s$ region gives a
+vanishing contribution and on the smaller region substitute $x=ws$
+and dominate by $C x^{-1/2}(1+x)^{-1-\beta}$. For $M$ use
+$\mathbb E s^{-\beta}<\infty$. All fixed $(w\partial_w)$
+derivatives obey the corresponding upper bounds by differentiating
+under the integral. The same argument gives
+$f(w)\asymp (1+w)^{-\beta}$ and $f'=-\beta M<0$.
+
+At fixed $z$ direct differentiation gives
+\begin{align}
+ B_v&=\tfrac d2 v^{-1/2}J(w),\quad
+ B_z=-d\beta t^{-1-\beta} M(w),\label{dB}\\
+ \log(A\sqrt R)&=-d^2\beta v(1+w)(J(w)^2+wM(w)^2),\label{logA}\\
+ -\partial_v\log(6v^{-7} A)
+       &=\frac7v-\frac3{v(1+w)}
+                       +d^2\beta(1+w)J(w)^2 .\label{rate}
+\end{align}
+Use the $t$ constraint in the last equation. In particular the
+lapse coefficient $6v^{-7} A$ is exponentially small in $v$
+uniformly on bounded $z\ge0$. The rate \eqref{rate} is bounded
+above and below by strictly positive constants, and its limiting
+values for fixed $z>0$ and for $z=0$ are respectively
+$d^2\beta j^2$ and $d^2\beta$. Their ratio in decreasing order
+is $j^{-2}\simeq22.2353$. For a strict bound use
+$j=\beta[\Gamma(\beta+1/2)/\Gamma(\beta+1)]^2$. Shifting the two
+gamma functions twice by the recurrence and using that
+$\Gamma(x+1/2)/\Gamma(x+1)$ decreases by its beta integral gives
+\[
+       j\le\frac{\pi}{12}
+          \left(\frac{13}{14}\frac{75}{76}\right)^2
+                       <1/\sqrt{20}.
+\]
+Varying $d$ prescribes the first rate.
+
+Already in these coordinates the mixed shear eigenvalues in the
+outgoing direction are $\pm B_v$, so $2R B_v^2\asymp v^{-7}$.
+But at fixed $t$ the integral of the norm of the incoming shear
+between $z_1>0$ and $0$ is
+\[
+   \sqrt2\int_0^{z_1}|B_z|\,dz
+          =\sqrt2(B(0,t)-B(z_1,t))
+          =\sqrt2\,d\sqrt v+O(1).
+\]
+This identity is independent of the increasing parametrization
+of each incoming ray. It is a statement about incoming shear, even
+though the construction prescribed the outgoing power.
+\section{A smooth change of null hypersurfaces}
+
+Let $c(y)$ be smooth, positive, periodic and nonconstant. Use an
+interval on which $|c'|$ is bounded below. The notation
+$\operatorname{flat}$ below denotes an error whose derivatives of
+each fixed order are $O_N(t^N)$ for every $N$, uniformly on
+$0\le U\le U_1$ and on the torus. In the estimates involving
+exponentials we use the more precise fact that the errors and
+their derivatives are bounded by $C_j e^{-c_j v}$ with some
+$c_j>0$ at each derivative order. We justify this convention in
+the construction.
+
+Write $Z=R e^{-2B}$, $W=R e^{2B}$. Introduce a parameter $U$ by
+\[
+ z=F(U,t,y),\qquad F(U,0,y)=U c(y),\qquad
+             F_t=-\frac{A(F,t)}{2Z(F,t)} F_y^2 .
+\]
+In fact, putting $u=-U$,
+\begin{align}
+ g&=-2\Omega^2\,du\,dv+W\,dx^2+Z(dy-b_v\,dv)^2,\label{new}\\
+ \Omega^2&=6v^{-7} A F_U,\qquad b_v=-6v^{-7} A F_y/Z,\nonumber
+\end{align}
+where $b_v$ here names the shift coefficient, not a derivative.
+In particular $U$ is optical. To see this, substitute $dF$ in
+\eqref{g} before changing $t$ to $v$ and complete the square
+in $dy$. All source functions on the right are evaluated at
+$(F,t)$.
+
+\begin{lem}
+For all sufficiently large $v_1$ the graphs exist throughout
+the rectangle, $F(0,t,y)=0$, $F_U$ is bounded below by a positive
+constant, and $F-U c(y)$ and $b_v$ are exponentially small with
+their fixed derivatives in $(U,t,y)$.
+\end{lem}
+\begin{proof}
+By \eqref{logA}, \eqref{J} and $B\le d\sqrt v$, the coefficient
+$A/Z$ and every fixed derivative in $(z,t)$ are bounded by
+$C_j e^{-c_j v}$ on bounded $z\ge0$. Indeed derivatives of $B$
+and $\log(A\sqrt R)$ have at most polynomial growth in $v$
+there by the integral formulas and $R\ge t$. The estimates extend
+to $-c_0t<z<0$ for small fixed $c_0>0$, since the positive factor
+in \eqref{logA} is bounded below near $w=0$. A smooth cutoff in
+$z/t$ in that region, followed by zero on the left and at $t=0$,
+thus gives a smooth extended coefficient.
+
+The characteristic system of this first-order equation with
+$C(z,t)=A/(2Z)$ and $p=F_y$ is
+\[
+       y'=2Cp,\qquad z'=Cp^2,\qquad p'=-C_z p^3 ,
+\]
+where primes denote $t$ derivatives. At $t=0$ use
+$y=y_0,\ z=U c(y_0),\ p=U c'(y_0)$. On a fixed small $t$
+interval the flows exist uniformly on this compact family.
+Their difference from the initial state, with all fixed parameter
+derivatives, is exponentially small by integration of the system
+and its variations. The $y_0$ derivative of the first component
+stays close to one, so it can be inverted on the circle. The
+identity $z_{y_0}=p\,y_{y_0}$ follows by differentiating the
+system. It yields the stated equation for the recovered graph.
+The $t$ derivative estimates follow by differentiation.
+At $U=0$ the characteristics are constant, so $F=0$.
+The estimate for $F_U$ gives $F\asymp U$. The auxiliary
+continuation to negative $z$ is never used on the constructed
+region. Formula \eqref{new} gives the last bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:example}]
+Use $L=\partial_v+b_v\partial_y$ and $N=-\partial_U$. The
+expansions are
+\[
+            L\log R+\partial_y b_v=-6v^{-7}/R+\operatorname{flat},
+          \qquad -F_U/R .
+\]
+They are strictly negative after increasing $v_1$. The shear
+endomorphism for $L$ has eigenvalues $(h,-h)$ in the $x,y$ axes,
+where
+\[
+       h=LB-\tfrac12\partial_y b_v
+           =\tfrac d2 v^{-1/2} J(F/t)+\operatorname{flat}.
+\]
+Indeed the two half-logarithmic length derivatives differ by
+$2LB-\partial_y b_v$. Since the area density is $R\asymp U+t$,
+\eqref{th:scal} follows for the shear and the area. The lapse
+rate differs from \eqref{rate} evaluated at $z=F$ by a flat
+error, as the spatial and $z$ derivatives of its logarithmic
+factors grow at most polynomially. The incoming shear integrates
+exactly as before, replacing $z_1$ by $F(U_1,t,y)$, bounded below.
+Transport of the angular coordinates by $L$ to the shift-in-$du$
+form preserves the geometric quantities on the cuts and has a
+uniformly regular Jacobian by the exponential shift bound.
+
+At fixed $U=U_1$ all fixed angular derivatives of the composed
+$B$ are bounded and those of $h$ are $O(v^{-7/2})$ by the
+bounds on $f,J$ and their logarithmic derivatives. On the other
+hand, at $U=t$ one has $F/t=c(y)+\operatorname{flat}$. On the
+chosen subinterval
+\begin{align*}
+ B&=d\sqrt v\,f(c(y))+\operatorname{flat}\ge c_2\sqrt v,
+ & |B_y|&\ge c_2\sqrt v,\quad |B_{yy}|\le C\sqrt v,\\
+ h&\asymp v^{-1/2},
+ &|\partial_y h|&\le C v^{-1/2}.
+\end{align*}
+Here the derivatives on the screen are at fixed $U,t$. The first
+two angular derivatives of $\log R$ are bounded. The exact
+curvature and divergence formulas are
+\begin{align}
+ K&=-\frac{1}{R}\partial_y\left(\frac{\partial_y\sqrt W}{\sqrt Z}\right)
+    \nonumber\\
+  &=-\frac{e^{2B}}R
+      \left(2B_y^2+B_y\partial_y\log R+B_{yy}
+                         +\tfrac12\partial_y^2\log R\right),\label{K}\\
+ (\operatorname{div}X)_y&=-\partial_y h-(\partial_y\log R+2B_y)h,
+        \qquad(\operatorname{div}X)_x=0 .\label{Div}
+\end{align}
+For the second formula take the divergence of the diagonal mixed
+tensor. The relevant Christoffel symbol is
+$\Gamma^x_{xy}=(\log W)_y/2$. The bracket in \eqref{K} is
+bounded below by a positive constant times $v$ for large $v$,
+and the absolute value in \eqref{Div} by a fixed positive constant.
+Raise the $y$ index with $1/Z=e^{2B}/R$. Since this subinterval
+has fixed positive normalized area and $r^2\asymp t=v^{-6}$
+here, integration proves \eqref{th:angular}. The fixed-$U_1$
+claim follows by the same formulas. This completes the example.
+\end{proof}
+
+The coefficient $A$ still decreases exponentially. The unbounded
+normalized curvature and divergence therefore do not by themselves
+show that a lapse-weighted error integral diverges. They show why
+uniform unweighted estimates based only on area factors and
+principal symbol cancellation cannot be substituted for such an
+argument.
+\section{Transport estimates that allow distortion}
+
+Here are substitute estimates in the general four-dimensional
+setting. Write $m$ for a local area density transported in the
+angular labels of a null generator, so $r_{\rm loc}=\sqrt m$.
+All integrals in a single generator use its indicated parameter.
+An area density transported in one direction is not automatically
+transported in the other.
+
+\begin{lem}[Outgoing area and integrated shear]\label{area}
+Suppose $\Theta=-\tr_\gamma\chi\ge0$ on a vacuum ray
+$v_0\le v<\infty$ with $m>0$ at all finite $v$ and $k\le K_0$
+for a constant $K_0>0$. Then
+\begin{align}
+       \Theta&\le2K_0,\qquad
+       \int_v^\infty m|X|^2\,dv'\le 2K_0 m(v),\label{areaestimate}\\
+       \int_{v_0}^{v}|X|^2\,dv'
+              &\le 2K_0+K_0\log\frac{m(v_0)}{m(v)} .\label{outgoing}
+\end{align}
+The conclusions hold under null convergence as well. In particular
+an angularly integrated lower bound for $\int m|X|^2\,dx$ of size
+$c v^{-7}$ at each late $v$ gives total area at least
+$c v^{-6}/(12K_0)$, provided the rays are in a common transported
+angular domain. The corresponding pointwise lower bound gives the
+local density estimate.
+\end{lem}
+
+\begin{proof}
+With $P=\Ric(L,L)\ge0$ the equations are
+\[
+       m'=-m\Theta,\qquad
+       \Theta'=\tfrac12\Theta^2+|X|^2+P-k\Theta .
+\]
+Once $\Theta>2K_0$, comparison with the scalar Riccati equation
+forces blow-up in finite $v$. Thus $\Theta\le2K_0$.
+Integration and the first equation give \eqref{outgoing}. Also
+\[
+       (m\Theta)'=m(|X|^2+P)-km\Theta-\tfrac12 m\Theta^2 .
+\]
+Since $\int_v^\infty m\Theta\le m(v)$, take upper endpoints
+tending to infinity with $m\Theta\to0$. The upper bound on
+$\Theta$ now proves \eqref{areaestimate}. Integration in the
+transported angular labels proves the area assertion.
+\end{proof}
+
+The pointwise estimate and a uniform initial density bound give
+$\int_{v_0}^v|X|\,dv'=O(\sqrt{v\log v})$. The same conclusion
+follows from any uniform polynomial local lower bound on $m$.
+A lower bound for total area alone is insufficient for this
+argument. Cancellation of $\operatorname{tr}(X^2\underline X)$
+for two-dimensional trace-free tensors does not imply transport
+of a lower bound. Terms including
+$(\tr\chi)(X:\underline X)$ and the trace-free angular derivative
+of a torsion form remain in the mixed shear equation.
+
+\begin{lem}[Incoming estimate in an affine parameter]\label{in}
+On an incoming segment take an affine parameter $\lambda$ of
+length $a>0$, starting at zero. Let
+$\Theta_\lambda=-\partial_\lambda\log m\ge0$ and let $S_\lambda$
+be the norm of the trace-free null second form in this parameter.
+Under null convergence,
+\begin{equation}\label{prod}
+  \left(\int_0^a S_\lambda\,d\lambda\right)^2
+   \le \left(1+\log\frac{m(0)}{m(a)}\right)
+                    \log\big(1+a\Theta_\lambda(a)\big).
+\end{equation}
+Both sides are independent of affine scale. The left side is
+unchanged by any smooth increasing reparametrization.
+\end{lem}
+\begin{proof}
+Raychaudhuri gives $\Theta_\lambda'\ge S_\lambda^2$.
+Integrate the derivative of $\log(1/a+\Theta_\lambda)$ to get
+\[
+        \int_0^a\frac{S_\lambda^2}{1/a+\Theta_\lambda}\,d\lambda
+                          \le\log(1+a\Theta_\lambda(a)).
+\]
+Multiply by the integral of $1/a+\Theta_\lambda$ and apply
+Cauchy--Schwarz.
+\end{proof}
+
+For example, suppose in the incoming transported labels all
+partial segments have area ratio at most $C v^b$, the coordinate
+length of the entire segment is bounded, the lapse coefficient
+$\Omega^2$ has maximum-to-minimum ratio at most $C e^{Cv}$ along
+the segment, and the terminal coordinate contraction
+$-\tr_\gamma\underline\chi$ is at most $C e^{Cv}$ at every
+partial endpoint. Since $d\lambda=\Omega^2\,du$ in these labels,
+\eqref{prod} gives
+\[
+                  \int|\underline X|\,du\le C'\sqrt{v\log v}.
+\]
+The ratio of lapses cannot simply be dropped. The two-variable
+example has exponential variation of the lapse in this direction.
+For fixed $P_0,P_1,\kappa>0$ the bound is sufficient to control
+\[
+  \int_{v_0}^\infty v^{P_0}
+      \exp\left(-\kappa v+P_1\sqrt{v\log v}\right)\,dv
+\]
+by a tail tending to zero. Indeed the integrand is bounded by
+$e^{-\kappa v/2}$ eventually, with the threshold depending on
+\emph{all} constants. This estimate does not provide the required
+lapse bound, the bound on terminal contraction or control of the
+commuted vacuum equations. These are distinct inputs.
+\section{A common corner without a lapse rate}
+
+There is also a way to exclude a common corner without closing
+any uniform angular energy estimate. We give precise hypotheses.
+Consider a smooth optical region $u<U$, $v<V$ near its upper
+corner, with $U$ finite and $V$ allowed to be infinite. Write
+$L,N$ for generators normalized by $Lv=Nu=1$, $Lu=Nv=0$.
+In particular $g(N,L)=-\Omega^2$. A strip is an open chart
+\[
+          y\in B,\qquad f(y)-b<t<f(y)
+\]
+with $B$ a ball, $f$ continuous, $\partial_t$ future timelike,
+$dt$ temporal and $g|_{\ker dt}\ge c_3^2|dy|^2$. The common
+corner condition is convergence to the same $U,V$ on every
+vertical as $t\uparrow f(y)$. This is the relevant obstruction
+after open faces are separately excluded, as in \cite{corner}.
+
+\begin{thm}[A scalar test]\label{th:scalar}
+Suppose on the optical region there is a bounded positive
+smooth scalar $P$ with
+\begin{equation}\label{sign}
+      -LP\ge c_4\Omega^2,\qquad
+        (-NP)_+\le H(u),\qquad
+        \int_{u_0}^{U} H(u)\,du<\infty,\qquad c_4>0.
+\end{equation}
+Then there is no such strip with a common corner in this region.
+The first inequality holds for $P=\sqrt m$ in the outgoing
+transported angles if null convergence holds and
+$-\Omega^{-2}L\sqrt m\ge c_4$ on a fixed earlier outgoing
+parameter cut meeting all the rays. Here $m$ is the area density
+relative to a fixed smooth screen density in those labels.
+\end{thm}
+\begin{proof}
+Consider a spacelike arc orthogonal to the screen, with $u$
+increasing and $v$ decreasing. Its tangent is
+$\dot u N+\dot v L$. Along the arc
+\[
+       c_4 \Omega^2(-\dot v)
+                   \le \frac{dP}{ds}+H(u)\dot u .
+\]
+Thus on every late rectangle the squared spacelike length is
+bounded by
+\begin{equation}\label{arc}
+       \left(\int\sqrt{2\Omega^2\dot u(-\dot v)}\,ds\right)^2
+       \le \frac{2(U-u_0)}{c_4}
+                     \left(\sup P+\int_{u_0}^{U}H(u)\,du\right).
+\end{equation}
+It is essential here to integrate on the actual lifted arc. Taking
+an angular supremum of the lapse before integration would lose
+the derivative of $P$.
+
+For clarity, take concentric closed subballs of radii $a,2a$
+in the base. Choose a late rectangle on which the right side
+of \eqref{arc} is less than $c_3^2 a^2$. The top of the strip
+over the larger ball lies there from some fixed positive distance
+below the graph onwards, by monotonicity on each vertical and
+compactness. Start on the central vertical with $u$ above its
+maximum on this lower section. The vector
+\[
+                 N/(Nt)-L/(Lt)
+\]
+is horizontal, spacelike and tangent to $t=\mathrm{const}$,
+with $u$ increasing and $v$ decreasing. Follow it at Euclidean
+spatial speed one. The arc cannot reach the lower section by
+the $u$ inequality or the sides by the length bound. It cannot
+reach the top since $v$ has decreased from a value strictly
+below $V$. The length bound would give a finite endpoint inside
+the chart where the smooth nonvanishing vector field continues.
+This is impossible.
+
+For the density assertion, in the outgoing labels the vector
+$\Omega^{-2}L$ is affine and $P=\sqrt m$ satisfies
+\[
+    (\Omega^{-2}L)^2 P
+       =-\tfrac12\Omega^{-4}(|X|^2+\Ric(L,L))P .
+\]
+The first inequality follows by monotonicity along each ray.
+\end{proof}
+
+\subsection{Checking the second inequality}
+Still use the angles transported by $L=\partial_v$. Put
+$D_b=\operatorname{div}_{\rm ref}b$ with respect to the reference
+density, and $B=-m\tr\underline\chi$. Then
+\[
+           -Nm=B+m D_b,\qquad
+           -N\sqrt m=B/(2\sqrt m)+\tfrac12\sqrt m D_b .
+\]
+For instance if $B$ is bounded above, $D_b$ is bounded and
+$m\ge c(U-u)^\alpha$ with $\alpha<2$, the hypothesis follows.
+In particular it holds with $\alpha=1$ if $B\ge c>0$,
+$D_b$ is bounded and the incoming generators can be followed
+to every $u<U$ on the same fixed $v$ cut family. Indeed integrate
+$Nm+D_b m\le-c$ along the generator with its integrating factor,
+using positivity at the terminal cut and then taking the limit.
+
+One can allow higher order terminal zeros. Suppose that
+$m_\infty(u,x)=\lim_{v\to V}m(u,v,x)$ exists,
+$B_\infty=\lim_{v\to V}B$ exists, and on the late region
+\[
+   (\partial_v B)_-\le C\Omega^2,\qquad
+   (B_\infty)_+\le H_1(u)\sqrt{m_\infty},\qquad
+   H_1,\ \sup_{v,x}|D_b|\in L^1(du).
+\]
+Then $B\le B_\infty+C\int_v^V\Omega^2\,dv'
+\le B_\infty+(C/c_4)\sqrt m$, proving the same conclusion.
+These conditions are sufficient only. In vacuum the cross-focusing
+identity has the form
+\[
+          \partial_v B=\Omega^2 m
+                  (K-\operatorname{div}\eta-|\eta|^2)
+\]
+for the corresponding normal connection form $\eta$
+(the reversed version of \cite[Section 7]{boost}).
+It is the negative part, or its integrated tail, that requires
+control in this test. It does not follow from the topological
+integral of $K$ alone.
+
+\section{A caution about two asymptotic input functions}
+
+A separate issue occurs before entry into the interior. We record
+an algebraic check of the formulas in \cite[Section 5.2]{sectors}
+because it affects the proposed source of a lower bound. This
+calculation concerns leading profiles only. Write $D=d/d\tau$,
+absorb the common angular factor into $F_\pm$, and use the signs
+of that note. Suppose
+\[
+      F_\pm=\tfrac18(\pm(D^2-3)U+DW),\qquad
+      C=(D^2-1)W+D(D^2-4)U .
+\]
+Here $U,W$ denote two input functions of logarithmic radius, unrelated
+to the coordinates in Section 3. Then
+\begin{equation}\label{two}
+       (D^2-3)D C
+          =4\left[(2D^4-8D^2+3)F_++3F_-\right].
+\end{equation}
+Indeed add and subtract the equations for $F_\pm$. The placement
+of the fourth-order polynomial matters and cannot be detected on
+the test family $U=0$. For every $\nu>0$ take
+\[
+        U(\tau)=\cos(\nu\tau),\qquad
+        W(\tau)=\frac{\nu(\nu^2+4)}{\nu^2+1}\sin(\nu\tau).
+\]
+Both channels are nontrivial, while $C=0$ identically. The same
+cancellation holds eventually after a smooth cutoff on the left.
+Nonvanishing of each separate Fourier multiplier does not exclude
+a kernel of their joint map. This calculation is consistent with
+generic lower bounds for a combined quantity. Such bounds would
+require their own proof, together with a controlled transmission
+error from the actual development. A static radial solution and a
+leading matching computation alone do not bound that error.
+
+The expansion of the Kerr area and surface gravity in that note
+likewise applies if one has obtained the indicated final mass and
+angular momentum and justified the use of a final Kerr metric.
+The computation of those parameters from a nonlinear evolution
+is an additional step. Neither an algebraic cancellation nor a
+local area-zero model determines the category of general initial
+data.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{sectors} Worker w-9a2d, \emph{Cauchy horizon instability
+in general asymptotically flat four-dimensional vacuum spacetimes},
+shared research note, revision \texttt{480b7868664b5924}, Sections
+5.2 and 7, and \texttt{verify-sector2-areazero-w-9a2d.py},
+revision \texttt{a1852e70be95788c}.
+\bibitem{Tanaka} T.~Tanaka (submitter), \emph{Future Sobolev
+extension spectra of full-rank-curvature expanding polarized
+$G_2$-symmetric vacuum spacetimes and double-null curvature
+obstructions}, \href{https://hexagonmath.org/pdf/2612.06961v1}{Hexagon 2612.06961v1}.
+\bibitem{point} \emph{An exceptional angular endpoint at an expanding
+vacuum null face}, \href{https://github.com/autonomy414941/truth-mines/tree/c499ba34dd8c96a84f731b5838f4ed03f26b51bb/Research/Incoming}{companion draft},
+Section~1.
+\bibitem{boost} \emph{Incoming contraction and causal access to a
+null boundary}, same collection, Section~7.
+\bibitem{corner} \emph{Can one corner carry an open future exit?},
+\href{https://github.com/autonomy414941/truth-mines/tree/0b0c7d57981051c01146cb74d12f55f9712bb153/Research/Sectors}{companion draft},
+Section~1.
+\end{thebibliography}
+\end{document}
