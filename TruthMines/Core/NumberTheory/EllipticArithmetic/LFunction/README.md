@@ -6,6 +6,12 @@ additive and primitive Dirichlet twists of weight-two cusp forms, Mazur–Tate e
 cyclotomic coordinates and Amice Mellin transforms on `ℤ_[p]ˣ`, and the analytic continuation,
 functional equation, and root-number parity of weight-two cusp-form L-functions.
 
+## Quadratic number-field base change
+
+[QuadraticBaseChange/](QuadraticBaseChange/README.md) proves the actual good-place and corrected
+global Euler identities. [FinitePlaceAnalyticUnit](FinitePlaceAnalyticUnit.lean) proves that every
+finite Euler factor is a meromorphic function and an analytic unit on Re(s) > 1/2.
+
 ## Analytic Continuation, Functional Equation, and Root-Number Parity
 
 The modules below provide standalone graduate-level `TruthMines/Core` infrastructure for the
