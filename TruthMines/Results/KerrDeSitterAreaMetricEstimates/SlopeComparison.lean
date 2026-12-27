@@ -32,7 +32,7 @@ theorem endpoint_slope_from_hessian {a r : ℝ} (ha : 0≤a) (hr : 0≤r) (hsmal
     {y z b : ℝ→ℝ} (hc : Continuous y)
     (dy : ∀s∈Icc 0 r, HasDerivAt y (z s) s) (dz : ∀s∈Icc 0 r, HasDerivAt z (b s) s)
     (hy : ∀s∈Icc 0 r, 0≤y s) (h : ∀s∈Icc 0 r, 0≤b s+a*y s)
-    (yz : y 0=0) (zz : z 0=0) :
+    (yz : y 0=0) :
     (1-a*r^2/2)*y r ≤ r*z r := by
   let P:=fun s:ℝ=>∫t in 0..s, y t
   let H:=fun s:ℝ=>z s+a*P s
@@ -113,5 +113,37 @@ theorem gap_ratio_of_gradient {Λ G σ m : ℝ} (hΛ : 0<Λ)
     _ ≤ Real.sqrt Λ*(Real.sqrt Λ*Real.sqrt 3*G) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hg (mul_pos sΛ s3).le) sΛ.le
     _ ≤ Real.sqrt Λ*(Λ+3/4*G^2) := mul_le_mul_of_nonneg_left bound sΛ.le
+
+/-- The endpoint comparison and the Bakry--Émery radius give the stated
+rational gap threshold, uniformly including θ = 0. -/
+theorem numerical_gap_from_slope {θ Λ G σ : ℝ} (hθ : 0≤θ) (ht : θ≤1/100) (hΛ : 0<Λ)
+    (hgrad : (1-123/20*Real.pi^2*θ/(1-2*θ))*σ ≤
+      (Real.pi*Real.sqrt 3/(Real.sqrt Λ*Real.sqrt (1-2*θ)))*G) :
+    Λ*σ/(Λ+3/4*G^2)<8.34 ∧ 4*θ*(1+Λ*σ/(Λ+3/4*G^2))<2/5 := by
+  let x:=123/20*Real.pi^2*θ/(1-2*θ)
+  let R:=Real.pi*Real.sqrt 3/(Real.sqrt Λ*Real.sqrt (1-2*θ))
+  have d : 0<1-2*θ := by linarith
+  have hpi := Real.pi_pos
+  have sp := Real.sqrt_pos.mpr hΛ
+  have st := Real.sqrt_pos.mpr d
+  have s3 := Real.sqrt_pos.mpr (by norm_num : (0:ℝ)<3)
+  have rr : 0<R := div_pos (mul_pos hpi s3) (mul_pos sp st)
+  have hx : 0<1-x := by
+    have sq : Real.pi^2 ≤ (3.1416:ℝ)^2 := pow_le_pow_left₀ hpi.le Real.pi_lt_d4.le _
+    have z:=mul_le_mul_of_nonneg_right sq hθ
+    have z':=mul_le_mul_of_nonneg_left ht (sq_nonneg (3.1416:ℝ))
+    dsimp [x]; apply sub_pos.mpr; apply (div_lt_iff₀ d).2
+    linarith only [z,z',ht]
+  have grad : ((1-x)/R)*σ≤G := by
+    rw [div_mul_eq_mul_div]; exact (div_le_iff₀ rr).2 (by linarith only [hgrad])
+  have bound:=gap_ratio_of_gradient hΛ (div_pos hx rr) grad
+  have alg : Real.sqrt Λ/(Real.sqrt 3*((1-x)/R)) = Real.pi/((1-x)*Real.sqrt (1-2*θ)) := by
+    dsimp [R]; field_simp [hx.ne',sp.ne',st.ne',s3.ne',hpi.ne']
+  rw [alg] at bound
+  have final_lt := bound.trans_lt (gap_constant_bound hθ ht)
+  refine ⟨final_lt,?_⟩
+  have k:=mul_le_mul_of_nonneg_left (show 1+Λ*σ/(Λ+3/4*G^2)≤1+8.34 by linarith only [final_lt])
+    (show 0≤4*θ by positivity)
+  linarith only [k,ht]
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates
