@@ -31,10 +31,11 @@ Propositions 18.1–18.3, & Theorem 18.1) and **Rodnianski & Shlapentokh-Rothman
 **198**(1) (2023), 231–391, `arXiv:1912.08478`, Theorem 1.1, Definition 3.1, Remark 3.2 eq. `(3.2)`,
 & Lemmas 4.8–4.10) on the below-threshold gravitational collapse of twisted `κ`-self-similar
 four-dimensional pure Einstein vacuum (`Ric(g) = 0`, `Λ = 0`) `C^{1,s}` naked-singularity collars
-across the Hölder regularity regime `0 ≤ α < (2κ - m ν_eq) / (1 - 2κ)` (recovering the full
-threshold `2κ / (1 - 2κ)` at angular order `m = 0` and as the polar cutoff scale `γ_SR → 0`, where
-`c_drift γ_SR² κ ≤ ν_eq ≤ 16 γ_SR² κ` is Shlapentokh-Rothman's metric-bound equatorial meridional
-drift rate from `arXiv:2204.09891`, Lemma 18.3 eqs. `(644)–(645)`).
+across the `div_{S²}((-u) b) = +ν_eq`-corrected Hölder regularity regime
+`0 ≤ α < (2κ - (m + 1/2) ν_eq) / (1 - 2κ)` (converging to the full threshold `2κ / (1 - 2κ)` as the
+polar cutoff scale `γ_SR → 0`, where `c_drift γ_SR² κ ≤ ν_eq ≤ 16 γ_SR² κ` is Shlapentokh-Rothman's
+metric-bound equatorial meridional drift rate from `arXiv:2204.09891`, Lemma 18.3 eqs. `(644)–(645)`
+and `arXiv:1912.08478`, Lemma 3.2 eqs. `(3.6)` & `(3.9)–(3.10)`).
 
 ## Specification Contract, Source-Correspondence Table, and Scope
 
@@ -46,13 +47,13 @@ drift rate from `arXiv:2204.09891`, Lemma 18.3 eqs. `(644)–(645)`).
    horizon `H = {v̂ = 0}`, `h_horizon_null` sets `I_u = 0` and `I_ang = 0`, so
    `b_shift(u, 0, X, Y) = -(g_ang(u, 0, X, Y))⁻¹ g_{0, A}(u, 0, X, Y)` is algebraically determined
    by `bg.metric` alone. Both the azimuthal twist lower bound `(c_twist / 2) ε ≤ ‖(-u) b_shift‖₂`
-   on `r² ∈ [9/8, 3/2]` and the chart-invariant radial-shift meridional drift law
-   `(-u)(X b_0 + Y b_1) = -ν_eq r²(1 - r²)/(1 + r²) + O(ε^{5/2} + (|v̂|/(-u))^{s_bg})` on
-   `r² ∈ [4 γ_SR², 4 - 4 γ_SR²]` (where `X(-Y) + Y(X) ≡ 0` cancels `b^φ` identically, converting
-   into `dy/ds = ν_eq (y - y³) + O(ε^{5/2})` in `y = (1 - r²)/(1 + r²)` with global derivative
-   maximum `ν_eq (1 - 3y²) ≤ ν_eq`) are strictly bound to `bg.metric`. In particular, Part 4(a)
-   proves as a formal regression guarantee that replacing `ν_eq` by `0` violates the metric-binding
-   law on `bg.metric` at `r² = 1/2`.
+   on `r² ∈ [2/3, 8/9]` and the chart-invariant radial-shift meridional drift law
+   `(-u)(X b_0 + Y b_1) = -(ν_eq / 4)(1 - r⁴) + O(ε^{5/2} + (|v̂|/(-u))^{s_bg})` for `4 γ_SR² ≤ r² < 4`
+   (where `X(-Y) + Y(X) ≡ 0` cancels `b^φ` identically, converting into `dy/ds = ν_eq y + O(ε^{5/2})`
+   in `y = ±(1 - r²)/(1 + r²)` and contributing `div_{S²}((-u) b) = +ν_eq` to the horizon incoming
+   expansion `(-u)(-θ_{3,bg}(u, 0)) = 2 - ν_eq + O(ε^{5/2})` on `r² ∈ [1/13, 2]`) are strictly bound
+   to `bg.metric`. In particular, for **every** active twisted collar `bg` (`bg.ε ≤ ε₀`), no `bg0`
+   with `bg0.ν_eq = 0` can share `bg.metric`.
    - `hκ_bounds`, `hs_bounds` ↔ `arXiv:1912.08478` Lemma 4.8 eq. `(4.28)` & Remark 3.2 eq. `(3.2)`,
      `arXiv:2204.09891` Theorem 1.3 (`0 < s_bg < 2κ/(1 - 2κ)` across `v̂ = 0`);
    - `h_off_horizon_reg`, `h_c1_across_horizon`, `h_c1s_collar` ↔ `arXiv:2204.09891` Lemma 18.6 eq.
@@ -69,10 +70,12 @@ drift rate from `arXiv:2204.09891`, Lemma 18.3 eqs. `(644)–(645)`).
      and exterior (`v̂ ∈ [δ, 2δ] ⊂ {v̂ > 0}`) pulses, perturbing only the unconstrained unimodular
      conformal screen metric `unimodularScreen2` (`det γ_f = det bg.g_ang`) inside
      `[v_in + δ/4, v_out - δ/4]`, agreeing identically with `bg.metric` outside that sub-interval
-     and on both polar caps `{r² ≤ 4 γ_SR²}`, carrying non-zero gauge-invariant intrinsic outgoing
-     shear perturbation `outgoingTraceFreeShear2 g_free - outgoingTraceFreeShear2 bg.metric` with
-     zero transverse mean (suppressing the normalized `O(ε⁻¹)` background-shear cross-term), and
-     achieving `< η` smallness in `C^{1,α}_{v̂} C^m_{S²}` for all `0 ≤ α < (2κ - m ν_eq)/(1 - 2κ)`.
+     and on both polar caps `{r² ≤ 4 γ_SR²}`, bounding `C²_{S²}` screen perturbations by `1/128` even
+     at `m = 0`, carrying non-zero gauge-invariant intrinsic outgoing shear perturbation
+     `outgoingTraceFreeShear2 g_free - outgoingTraceFreeShear2 bg.metric` (whose `O(ε⁻¹)` background
+     cross-term is suppressed via Cauchy–Schwarz without requiring impossible covariant zero mean on
+     expanding backgrounds), and achieving `< η` smallness in `C^{1,α}_{v̂} C^m_{S²}` for all
+     `0 ≤ α < (2κ - (m + 1/2) ν_eq)/(1 - 2κ)`.
    - **Part 2** closes the exact 10-component 4D pure-vacuum equations (`chartRicci4 (g b) = 0`, at
      finite `C^{N_bg - 4}` double-null regularity) and the causal-past / initial-conformal-cone
      identity (`g = bg.metric` for `v̂ ≤ C_1.V_in` across `u ∈ [-1, u_top)` and
@@ -772,10 +775,12 @@ indexed by outer SR parameters `(N_bg, γ_SR, C_hor, c_twist, c_drift)` quantifi
 - Along `H = {v̂ = 0}`, `I_u = 0` and `I_ang = 0`, so `b_shift(u, 0, X, Y)` is algebraically fixed
   by `bg.metric(u, 0, X, Y)` alone;
 - Both the mid-latitude azimuthal twist lower bound `(c_twist / 2) ε ≤ ‖(-u) b_shift‖₂` on
-  `r² ∈ [9/8, 3/2]` and the chart-invariant radial-shift meridional drift law
-  `(-u)(X b_0 + Y b_1) = -ν_eq r²(1 - r²)/(1 + r²) + O(ε^{5/2} + (|v̂|/(-u))^{s_bg})` on
-  `r² ∈ [4 γ_SR², 4 - 4 γ_SR²]` (together with cosine-colatitude horizon drift `η_merid` on
-  `[-6/7, 6/7]` satisfying `deriv η_merid ≤ ν_eq`) bind `ν_eq` and `c_twist` directly to `bg.metric`;
+  `r² ∈ [2/3, 8/9]` and the chart-invariant radial-shift meridional drift law
+  `(-u)(X b_0 + Y b_1) = -(ν_eq / 4)(1 - r⁴) + O(ε^{5/2} + (|v̂|/(-u))^{s_bg})` for `4 γ_SR² ≤ r² < 4`
+  (together with cosine-colatitude horizon drift `η_merid(y) = ν_eq y + O(ε^{5/2})` on
+  `[-6/7, 6/7]` satisfying `deriv η_merid ≤ ν_eq` and `div_{S²}((-u) b) = +ν_eq`-consistent horizon
+  incoming expansion `(-u)(-θ_{3,0}) = 2 - ν_eq + O(ε^{5/2})` on `r² ∈ [1/13, 2]`) bind `ν_eq` and
+  `c_twist` directly to `bg.metric`;
 - Scale-invariant self-similar horizon-shear bounds
   `|θ_4(u, v̂) - θ_4(u, 0)| ≤ C_hor (1 + ε⁻¹) (-u)⁻¹ (|v̂|/(-u))^{s_bg}` and
   `|χ̂_bg(u, v̂)|_γ ≤ C_hor (1 + ε⁻¹) (-u)⁻¹` reflect SR's `O(ε⁻¹)` singular horizon shear across
@@ -859,11 +864,11 @@ structure TwistedSRGluedCollar4
         |B_azim b r2| ≤ C_hor) ∧
       (∀ r2 : ℝ, 1 / 4 < r2 → r2 < 4 →
         B_azim true (1 / r2) = B_azim false r2) ∧
-      (∀ r2 ∈ Set.Icc (9 / 8 : ℝ) (3 / 2 : ℝ),
+      (∀ r2 ∈ Set.Icc (2 / 3 : ℝ) (8 / 9 : ℝ),
         c_twist ≤ |B_azim false r2|) ∧
       ContDiffOn ℝ (⊤ : ℕ∞) η_merid (Set.Icc (-6 / 7 : ℝ) (6 / 7)) ∧
       (∀ y ∈ Set.Icc (-6 / 7 : ℝ) (6 / 7),
-        |η_merid y - ν_eq * (y - y ^ 3)| ≤ C_hor * ε ^ ((5 : ℝ) / 2) ∧
+        |η_merid y - ν_eq * y| ≤ C_hor * ε ^ ((5 : ℝ) / 2) ∧
         deriv η_merid y ≤ ν_eq) ∧
       (∀ (j : ℕ), j ≤ N_bg → ∀ y ∈ Set.Icc (-6 / 7 : ℝ) (6 / 7),
         |iteratedDeriv j η_merid y| ≤ C_hor) ∧
@@ -879,12 +884,18 @@ structure TwistedSRGluedCollar4
         let y_colat := (if b then (-1 : ℝ) else 1) * (1 - r2) / (1 + r2)
         let θ4_x := outgoingExpansionScalar4 g_bg b x
         let θ4_0 := outgoingExpansionScalar4 g_bg b x0
+        let b_eff_bg : Vec4 → Fin 2 → ℝ :=
+          fun z => srEffectiveShift2 (g_ang b z) (b_shift b z) (I_ang b z)
+        let I_u_eff_bg : Vec4 → ℝ :=
+          fun z => srEffectiveLapse (g_ang b z) (b_shift b z) (I_ang b z) (I_u b z)
+        let θ3_0 := srIncomingExpansionScalar4 (g_ang b) b_eff_bg I_u_eff_bg x0
         let dir_lapse := srEffectiveLapse (g_ang b x) (b_shift b x) (I_ang b x) (I_u b x)
         (inClosedUnitDisk2 X Y →
           (∀ A B : Fin 2,
             |((-u) ^ 2)⁻¹ * g_ang b x A B - roundS2Metric2 X Y A B| ≤
               C_hor * (ε + (|v| / (-u)) ^ s_bg)) ∧
           |θ4_0 - 2 / (-u)| ≤ C_hor * ε / (-u) ∧
+          |(-u) * (-θ3_0) - 2| ≤ C_hor * ε ^ 2 ∧
           |θ4_x - θ4_0| ≤ (C_hor * (1 + ε⁻¹) / (-u)) * (|v| / (-u)) ^ s_bg ∧
           Real.sqrt (outgoingShearNormSq4 g_bg b x) ≤ C_hor * (1 + ε⁻¹) / (-u) ∧
           |dir_lapse - (κ / (-u)) * v| ≤
@@ -896,14 +907,15 @@ structure TwistedSRGluedCollar4
               |(-u) * b_shift b x A -
                   ε * B_azim b r2 * stereoAzimuthVec2 b X Y A| ≤
                 C_hor * (ε ^ 2 + (|v| / (-u)) ^ s_bg))) ∧
-        (r2 ∈ Set.Icc (9 / 8 : ℝ) (3 / 2 : ℝ) →
+        (r2 ∈ Set.Icc (2 / 3 : ℝ) (8 / 9 : ℝ) →
           (c_twist / 2) * ε ≤
             Real.sqrt (((-u) * b_shift false x0 0) ^ 2 + ((-u) * b_shift false x0 1) ^ 2)) ∧
-        (4 * γ_SR ^ 2 ≤ r2 → r2 ≤ 4 - 4 * γ_SR ^ 2 →
+        (4 * γ_SR ^ 2 ≤ r2 →
           |(-u) * (X * b_shift b x 0 + Y * b_shift b x 1) +
-              ν_eq * (r2 * (1 - r2) / (1 + r2))| ≤
+              (ν_eq / 4) * (1 - r2 ^ 2)| ≤
             C_hor * (ε ^ ((5 : ℝ) / 2) + (|v| / (-u)) ^ s_bg)) ∧
         (r2 ∈ Set.Icc (1 / 13 : ℝ) 2 →
+          |(-u) * (-θ3_0) - (2 - ν_eq)| ≤ C_hor * ε ^ ((5 : ℝ) / 2) ∧
           (-u) * ((if b then (4 : ℝ) else -4) / (1 + r2) ^ 2) *
               (X * b_shift b x0 0 + Y * b_shift b x0 1) =
             η_merid y_colat)
@@ -949,15 +961,27 @@ def TwistedSRGluedCollar4.thresholdExponent {N_bg : ℕ} {γ_SR C_hor c_twist c_
     (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) : ℝ :=
   2 * bg.κ / (1 - 2 * bg.κ)
 
-/-- Angular-order-`m` meridional-drift pre-compensated threshold exponent
-`γ_m(κ, ν_eq) = (2κ - m ν_eq) / (1 - 2κ)` (`= bg.thresholdExponent` at `m = 0` and converging to
-`bg.thresholdExponent` as `γ_SR → 0`). -/
+/-- Angular-order-`m` `div_{S²}((-u) b) = +ν_eq`-corrected meridional-drift pre-compensated
+threshold exponent `γ_m(κ, ν_eq) = (2κ - (m + 1/2) ν_eq) / (1 - 2κ)` (converging to
+`bg.thresholdExponent = 2κ / (1 - 2κ)` as `γ_SR → 0`). -/
 def TwistedSRGluedCollar4.meridionalThresholdExponent {N_bg : ℕ}
     {γ_SR C_hor c_twist c_drift : ℝ}
     (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift) (m : ℕ) : ℝ :=
-  (2 * bg.κ - (m : ℝ) * bg.ν_eq) / (1 - 2 * bg.κ)
+  (2 * bg.κ - ((m : ℝ) + 1 / 2) * bg.ν_eq) / (1 - 2 * bg.κ)
 
 /-! ### 5. Constructive Pre-Compensated Cone Data, Type-Closed 4D Pure-Vacuum Strip Collapse, and Global Penrose Incompleteness -/
+
+/-- Replace only the `2 × 2` angular screen block `{2, 3} × {2, 3}` of a `4 × 4` double-null matrix
+`G` by `γ_f`, keeping all non-angular components `(0, 0), (0, 1), (0, A), (1, 1), (1, A)` unchanged. -/
+def replaceScreenBlock4 (G : Matrix (Fin 4) (Fin 4) ℝ) (γ_f : Matrix (Fin 2) (Fin 2) ℝ) :
+    Matrix (Fin 4) (Fin 4) ℝ :=
+  fun i j =>
+    match i, j with
+    | 2, 2 => γ_f 0 0
+    | 2, 3 => γ_f 0 1
+    | 3, 2 => γ_f 1 0
+    | 3, 3 => γ_f 1 1
+    | _, _ => G i j
 
 /-- Meridional-drift pre-compensated free characteristic outgoing-cone data `g_free` on `{u = -1}`
 over a `TwistedSRGluedCollar4`, parameterized uniformly for interior (`isInterior = true`,
@@ -967,15 +991,16 @@ over a `TwistedSRGluedCollar4`, parameterized uniformly for interior (`isInterio
   `[v_in + δ/4, v_out - δ/4] ⊂ (v_in, v_out)` along `{u = -1}` (in particular on the entire
   pre-pulse inner segment `v̂ ≤ v_in`) and on both polar caps `{X² + Y² ≤ 4 γ_SR²}`;
 - perturbs only the unimodular conformal `2 × 2` screen block (`det g_free_ang = det bg.g_ang`),
-  with smooth `C^∞` perturbation `g_free - bg.metric` along `{u = -1}`, non-zero gauge-invariant
-  intrinsic outgoing shear perturbation `outgoingTraceFreeShear2 g_free - outgoingTraceFreeShear2 bg.metric`,
-  and zero transverse mean across `[v_in, v_out]`;
+  with smooth `C^∞` perturbation `g_free - bg.metric` along `{u = -1}`, angular `C²_{S²}` screen
+  bound `≤ 1/128` (even at `m = 0`), and non-zero gauge-invariant intrinsic outgoing shear
+  perturbation `outgoingTraceFreeShear2 g_free - outgoingTraceFreeShear2 bg.metric`;
 - satisfies `< η` smallness in `C^{1,α}_{v̂} C^m_{S²}` (and corner-product `C^{1, min α bg.s_bg}_{v̂} C^m_{S²}`
   globally when `isInterior = true`);
 - along backward orbits of the horizon cosine-colatitude flow `dy/ds = η_merid(y)` from
   `s_* = -log(-u_star)` to `0` covering `|y_end| ≤ 4/5` (`sin²θ = 1 - y_end² ≥ 9/25`, with a
   `± 1/64` lateral buffer around `γ_y(0)` absorbing off-horizon 3D ray drift), delivers
-  blueshift-scaled shear perturbation energy `≥ 20 (1 - y_end²)² = 20 sin⁴θ`. -/
+  `div_{S²}((-u) b) = +ν_eq`-compensated blueshift-scaled shear perturbation energy
+  `(-u_star)^{-(1 + 2κ - ν_eq)} E_diff_pulse ≥ 20 (1 - y_end²)² = 20 sin⁴θ`. -/
 def IsPrecompensatedShortPulseConeData4
     {N_bg : ℕ} {γ_SR C_hor c_twist c_drift : ℝ}
     (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift)
@@ -997,25 +1022,26 @@ def IsPrecompensatedShortPulseConeData4
     let x := coord4 (-1) v X Y
     let γ_f := outgoingSphereMetric2 g_free b x
     let γ_0 := bg.g_ang b x
-    g_free b x = srGluedMatrix4 γ_f (bg.b_shift b x) (bg.I_ang b x) (bg.I_u b x) ∧
+    g_free b x = replaceScreenBlock4 (bg.metric b x) γ_f ∧
     γ_f 0 0 * γ_f 1 1 - (γ_f 0 1) ^ 2 = γ_0 0 0 * γ_0 1 1 - (γ_0 0 1) ^ 2) ∧
   (∀ (b : Bool) (μ ν : Fin 4),
-    ContDiffOn ℝ (⊤ : ℕ∞)
+    ContDiffOn ℝ ((N_bg - 2 : ℕ) : ℕ∞)
       (fun x => g_free b x μ ν - bg.metric b x μ ν)
-      {x : Vec4 | bg.c_axis < x 1 ∧ inStereoDisk2 (x 2) (x 3)}) ∧
+      {x : Vec4 | x ∈ chartDomain4 bg.domainUV ∧ x 1 ≠ 0}) ∧
   (∀ (b : Bool), ∀ v > bg.c_axis, (v ≤ v_in + δ / 4 ∨ v_out - δ / 4 ≤ v) →
     ∀ (X Y : ℝ), inStereoDisk2 X Y →
       g_free b (coord4 (-1) v X Y) = bg.metric b (coord4 (-1) v X Y)) ∧
   (∀ (b : Bool), ∀ v > bg.c_axis, ∀ (X Y : ℝ),
     X ^ 2 + Y ^ 2 ≤ 4 * γ_SR ^ 2 →
       g_free b (coord4 (-1) v X Y) = bg.metric b (coord4 (-1) v X Y)) ∧
+  (∀ (b : Bool), ∀ v ∈ Set.Icc v_in v_out, ∀ (X Y : ℝ), inStereoDisk2 X Y →
+    ∀ (jX jY : ℕ), jX + jY ≤ 2 → ∀ A B : Fin 2,
+      |iteratedAngularPartial4 jX jY
+          (fun z => outgoingSphereMetric2 g_free b z A B - bg.g_ang b z A B)
+          (coord4 (-1) v X Y)| ≤ 1 / 128) ∧
   (∀ (b : Bool) (v X Y : ℝ), v ∈ Set.Icc v_in v_out → inStereoDisk2 X Y →
     outgoingShearDiffNormSq4 g_free bg.metric b (coord4 (-1) v X Y) ≤
-      (256 / δ) * (-u_star) ^ (1 + 2 * bg.κ)) ∧
-  (∀ (b : Bool) (X Y : ℝ) (A B : Fin 2), inStereoDisk2 X Y →
-    ∫ v in v_in..v_out,
-      (outgoingTraceFreeShear2 g_free b (coord4 (-1) v X Y) A B -
-        outgoingTraceFreeShear2 bg.metric b (coord4 (-1) v X Y) A B) = 0) ∧
+      (256 / δ) * (-u_star) ^ (1 + 2 * bg.κ - bg.ν_eq)) ∧
   (∃ (b : Bool), ∃ v ∈ Set.Ioo v_in v_out, ∃ (X Y : ℝ),
     inClosedUnitDisk2 X Y ∧
     outgoingTraceFreeShear2 g_free b (coord4 (-1) v X Y) ≠
@@ -1037,7 +1063,7 @@ def IsPrecompensatedShortPulseConeData4
   (∀ η_merid : ℝ → ℝ,
     ContDiffOn ℝ (⊤ : ℕ∞) η_merid (Set.Icc (-6 / 7 : ℝ) (6 / 7)) →
     (∀ y ∈ Set.Icc (-6 / 7 : ℝ) (6 / 7),
-      |η_merid y - bg.ν_eq * (y - y ^ 3)| ≤ C_hor * bg.ε ^ ((5 : ℝ) / 2) ∧
+      |η_merid y - bg.ν_eq * y| ≤ C_hor * bg.ε ^ ((5 : ℝ) / 2) ∧
       deriv η_merid y ≤ bg.ν_eq) →
     ∀ y_end ∈ Set.Icc (-4 / 5 : ℝ) (4 / 5),
       ∃ γ_y : ℝ → ℝ,
@@ -1052,7 +1078,7 @@ def IsPrecompensatedShortPulseConeData4
           let E_diff_pulse :=
             ∫ v in v_in..v_out,
               outgoingShearDiffNormSq4 g_free bg.metric b (coord4 (-1) v X₀ Y₀)
-          20 * (1 - y_end ^ 2) ^ 2 ≤ (-u_star) ^ (-(1 + 2 * bg.κ)) * E_diff_pulse)
+          20 * (1 - y_end ^ 2) ^ 2 ≤ (-u_star) ^ (-(1 + 2 * bg.κ - bg.ν_eq)) * E_diff_pulse)
 
 /-- **Type-Closed 4D Pure-Vacuum Short-Pulse Characteristic-Strip Development**
 connecting a metric-bound background `bg : TwistedSRGluedCollar4` and initial outgoing-cone
@@ -1144,9 +1170,10 @@ structure ShortPulseVacuumStripDevelopment4
     let I_u_eff_bg : Vec4 → ℝ := bg.lapseEff b
     let θ3_s := srIncomingExpansionScalar4 (g_ang_s b) b_eff_s I_u_eff_s x
     let θ3_bg := srIncomingExpansionScalar4 (bg.g_ang b) b_eff_bg I_u_eff_bg x
+    let θ3_bg_0 := srIncomingExpansionScalar4 (bg.g_ang b) b_eff_bg I_u_eff_bg x0
     let T_tors_s := srTorsionSourceTensor2 (g_ang_s b) b_eff_s x
     let T_tors_bg := srTorsionSourceTensor2 (bg.g_ang b) b_eff_bg x
-    let A_init : ℝ := Real.sqrt ((256 / δ) * (-u_star) ^ (1 + 2 * bg.κ))
+    let A_init : ℝ := Real.sqrt ((256 / δ) * (-u_star) ^ (1 + 2 * bg.κ - bg.ν_eq))
     -- (i) Screen metric ellipticity, angular C² proximity to round S², and deformed-cut C² cone bounds:
     (∀ (jX jY : ℕ), jX + jY ≤ 2 → ∀ A B : Fin 2,
       |iteratedAngularPartial4 jX jY
@@ -1173,8 +1200,8 @@ structure ShortPulseVacuumStripDevelopment4
           (C_2.V_in b) x0| ≤ 1 / 64 ∧
       (-u)⁻¹ *
         |iteratedAngularPartial4 1 1 (C_2.V_in b) x0| ≤ 1 / 64) ∧
-    -- (ii) Incoming optical expansion, incoming shear, and directional lapse blueshift rate:
-    |(-u) * (-θ3_s) - 2| ≤ C_hor * (|v| / (-u)) ^ bg.s_bg ∧
+    -- (ii) Incoming optical expansion (relative to div-b-consistent horizon θ3_bg_0), incoming shear, and lapse rate:
+    |(-u) * (-θ3_s) - (-u) * (-θ3_bg_0)| ≤ C_hor * (|v| / (-u)) ^ bg.s_bg ∧
     (-u) * Real.sqrt (srIncomingShearNormSq4 (g_ang_s b) b_eff_s I_u_eff_s x) ≤ 1 / 16 ∧
     |I_u_eff_s x - (bg.κ / (-u)) * v| ≤
       C_hor * (-u)⁻¹ * |v| * (|v| / (-u)) ^ ((1 : ℝ) / 2) ∧
@@ -1223,14 +1250,15 @@ def ShortPulseVacuumStripDevelopment4.metric
 
 /-- **Main Claim — Metric-Bound Meridional-Drift Pre-Compensated Below-Threshold Short-Pulse
 Collapse, Global Penrose Future Null Geodesic Incompleteness, and Three-Tier Non-Vacuity**:
-1. (*Constructive Pre-Compensated Outgoing-Cone Characteristic Data Across
-   `0 ≤ α < (2κ - m ν_eq) / (1 - 2κ)`*):
+1. (*Universal `ν_eq := 0` Regression Refutation & Constructive Pre-Compensated Outgoing-Cone
+   Characteristic Data Across `0 ≤ α < (2κ - (m + 1/2) ν_eq) / (1 - 2κ)`*):
    For every differentiability order `N_bg ≥ 12` and outer SR geometry parameters
    `0 < γ_SR ≤ 1/8`, `1 ≤ C_hor`, `0 < c_twist ≤ C_hor`, and `0 < c_drift ≤ 16`, there exists a
-   twist threshold `ε₀ > 0` (`C_hor * ε₀ ≤ c_twist / 4`) such that for every metric-bound twisted
-   collar `bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift` with `bg.ε ≤ ε₀`, every side
+   twist threshold `ε₀ > 0` (`C_hor * ε₀ ≤ c_twist / 4`) such that for **every** active metric-bound
+   twisted collar `bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift` (`bg.IsActivelyTwisted`,
+   `bg.ε ≤ ε₀`), no `bg0` with `bg0.ν_eq = 0` can share `bg.metric`, and for every side
    `isInterior : Bool` (`true` = interior `{v̂ < 0}` prior to `H = {v̂ = 0}`, `false` = exterior
-   `{v̂ > 0}`), every angular order `m : ℕ` with `m + 6 ≤ N_bg` and `(m : ℝ) * bg.ν_eq < 2 * bg.κ`,
+   `{v̂ > 0}`), every angular order `m : ℕ` with `m + 6 ≤ N_bg` and `(m + 1/2) * bg.ν_eq < 2 * bg.κ`,
    every below-threshold Hölder exponent `α ∈ [0, bg.meridionalThresholdExponent m)`, and every
    `η > 0`, there exist `δ > 0`, `u_star ∈ (-1/2, 0)`, and explicit `< η`-small free characteristic
    cone data `g_free` satisfying `IsPrecompensatedShortPulseConeData4 bg isInterior m α η δ u_star g_free`.
@@ -1285,12 +1313,14 @@ def Claim.twisted_vacuum_c1s_below_threshold_collapse : Prop :=
       0 < c_twist → c_twist ≤ C_hor →
       0 < c_drift → c_drift ≤ 16 →
       ∃ ε₀ : ℝ, 0 < ε₀ ∧ C_hor * ε₀ ≤ c_twist / 4 ∧
-        -- Part 1 + Part 2: Constructive pre-compensated cone data & type-closed 4D vacuum strip collapse
+        -- Part 1 + Part 2 + Universal ν_eq := 0 Regression Refutation across ALL active collars:
         (∀ (bg : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist c_drift),
           bg.IsActivelyTwisted →
           bg.ε ≤ ε₀ →
+          (¬ ∃ bg0 : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist 0,
+              bg0.ν_eq = 0 ∧ bg0.metric = bg.metric) ∧
           ∀ (isInterior : Bool) (m : ℕ),
-            m + 6 ≤ N_bg → (m : ℝ) * bg.ν_eq < 2 * bg.κ →
+            m + 6 ≤ N_bg → ((m : ℝ) + 1 / 2) * bg.ν_eq < 2 * bg.κ →
             ∀ (α : ℝ), 0 ≤ α → α < bg.meridionalThresholdExponent m →
             ∀ (η : ℝ), 0 < η →
               ∃ (δ u_star : ℝ) (g_free : TwoChartSym2Field4),
@@ -1310,7 +1340,7 @@ def Claim.twisted_vacuum_c1s_below_threshold_collapse : Prop :=
               0 < bg.ν_eq ∧
               (¬ ∃ bg0 : TwistedSRGluedCollar4 N_bg γ_SR C_hor c_twist 0,
                   bg0.ν_eq = 0 ∧ bg0.metric = bg.metric) ∧
-              -- Part 4(b)(ii): Active twisted short-pulse Raychaudhuri focusing strip witness
+              -- Part 4(b)(ii): Smooth active twisted short-pulse Raychaudhuri focusing strip witness
               ∀ (isInterior : Bool),
                 ∃ (δ u_star : ℝ) (g_free g_act : TwoChartSym2Field4)
                   (U_act : Set (ℝ × ℝ)) (T_act : Bool → Vec4 → Fin 4 → ℝ)
@@ -1319,8 +1349,13 @@ def Claim.twisted_vacuum_c1s_below_threshold_collapse : Prop :=
                   IsPrecompensatedShortPulseConeData4 bg isInterior 2 0 1 δ u_star g_free ∧
                   IsOpen U_act ∧ IsConnected U_act ∧
                   IsTwoChartS2MetricOn4 U_act g_act ∧
+                  (∀ (b : Bool) (μ ν : Fin 4),
+                    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g_act b x μ ν) (chartDomain4 U_act)) ∧
                   IsCalibratedTimeOrientationOn4 U_act g_act T_act ∧
                   C1_act.u_min = -1 ∧ C2_act.u_min = -1 ∧ C1_act.u_max = C2_act.u_max ∧
+                  (∀ (b : Bool) (X Y : ℝ), inStereoDisk2 X Y →
+                    C1_act.V_in b (coord4 (-1) 0 X Y) = (if isInterior then -2 * δ else δ) ∧
+                    C2_act.V_in b (coord4 (-1) 0 X Y) = (if isInterior then -δ else 2 * δ)) ∧
                   (∀ (b : Bool), ∀ x ∈ chartDomain4 U_act,
                     x 0 ∈ Set.Ico (-1 : ℝ) C1_act.u_max →
                     x 1 ≤ C1_act.V_in b (coord4 (x 0) 0 (x 2) (x 3)) →

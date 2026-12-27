@@ -537,4 +537,182 @@ theorem meridionalPrecompensated_shortPulse_hierarchy
     congr 1
     ring
 
+/-! ## 7. Exact `2×2` Incoming-Shear Cancellation & `div b = ν_eq`-Corrected Threshold Hierarchy -/
+
+/-- Exact `2×2` trace-free algebraic cancellation of incoming shear `χ̲̂`: for any invertible
+symmetric `2×2` screen metric `G = [[g11, g12], [g12, g22]]`, any symmetric `2×2` incoming second
+fundamental form `Chibar = [[cb11, cb12], [cb12, cb22]]`, and any symmetric `G`-trace-free `2×2`
+tensor `K = [[k11, k12], [k12, k22]]` (`g22 * k11 - 2 * g12 * k12 + g11 * k22 = 0`), contracting
+`Chibar` against `K ⊗ K` via `G⁻¹` depends **solely** on the trace `θ_3 = tr(G⁻¹ Chibar)` and equals
+`(1/2) * θ_3 * |K|²_G` identically (zero incoming-shear `χ̲̂` cross-term). -/
+theorem traceFree2_incomingShear_contraction_eq
+    (g11 g12 g22 cb11 cb12 cb22 k11 k12 k22 : ℝ)
+    (hdet : g11 * g22 - g12 ^ 2 ≠ 0)
+    (htf : g22 * k11 - 2 * g12 * k12 + g11 * k22 = 0) :
+    let detG := g11 * g22 - g12 ^ 2
+    let Ginv : Fin 2 → Fin 2 → ℝ
+      | 0, 0 => g22 / detG
+      | 0, 1 => -g12 / detG
+      | 1, 0 => -g12 / detG
+      | 1, 1 => g11 / detG
+    let Cb : Fin 2 → Fin 2 → ℝ
+      | 0, 0 => cb11
+      | 0, 1 => cb12
+      | 1, 0 => cb12
+      | 1, 1 => cb22
+    let K : Fin 2 → Fin 2 → ℝ
+      | 0, 0 => k11
+      | 0, 1 => k12
+      | 1, 0 => k12
+      | 1, 1 => k22
+    let θ3 := ∑ A : Fin 2, ∑ B : Fin 2, Ginv A B * Cb B A
+    let KnormSq := ∑ A : Fin 2, ∑ B : Fin 2, ∑ C : Fin 2, ∑ D : Fin 2,
+      Ginv A C * Ginv B D * K A B * K C D
+    (∑ A : Fin 2, ∑ B : Fin 2, ∑ C : Fin 2, ∑ D : Fin 2, ∑ E : Fin 2, ∑ F : Fin 2,
+      Ginv A E * Cb E F * Ginv F C * Ginv B D * K A B * K C D) =
+      ((1 : ℝ) / 2) * θ3 * KnormSq := by
+  dsimp only
+  simp only [Fin.sum_univ_two, Fin.isValue]
+  have hpoly :
+      2 * ((g22 * cb11 - g12 * cb12) * g22 + (g22 * cb12 - g12 * cb22) * (-g12)) *
+          (g22 * k11 * k11 + (-g12) * k11 * k12 + (-g12) * k12 * k11 + g11 * k12 * k12) +
+      2 * ((g22 * cb11 - g12 * cb12) * (-g12) + (g22 * cb12 - g12 * cb22) * g11) *
+          (g22 * k11 * k12 + (-g12) * k11 * k22 + (-g12) * k12 * k12 + g11 * k12 * k22) +
+      2 * (((-g12) * cb11 + g11 * cb12) * g22 + ((-g12) * cb12 + g11 * cb22) * (-g12)) *
+          (g22 * k12 * k11 + (-g12) * k12 * k12 + (-g12) * k22 * k11 + g11 * k22 * k12) +
+      2 * (((-g12) * cb11 + g11 * cb12) * (-g12) + ((-g12) * cb12 + g11 * cb22) * g11) *
+          (g22 * k12 * k12 + (-g12) * k12 * k22 + (-g12) * k22 * k12 + g11 * k22 * k22) =
+      (g22 * cb11 - 2 * g12 * cb12 + g11 * cb22) *
+        (g22 ^ 2 * k11 ^ 2 - 4 * g22 * g12 * k11 * k12 + 2 * g12 ^ 2 * k11 * k22 +
+          2 * (g11 * g22 + g12 ^ 2) * k12 ^ 2 - 4 * g11 * g12 * k12 * k22 + g11 ^ 2 * k22 ^ 2) := by
+    linear_combination
+      (-cb11 * g11 * g22 * k22 + 2 * cb11 * g12 ^ 2 * k22 - 2 * cb11 * g12 * g22 * k12 +
+       cb11 * g22 ^ 2 * k11 - 2 * cb12 * g11 * g12 * k22 + 4 * cb12 * g11 * g22 * k12 -
+       2 * cb12 * g12 * g22 * k11 + cb22 * g11 ^ 2 * k22 - 2 * cb22 * g11 * g12 * k12 -
+       cb22 * g11 * g22 * k11 + 2 * cb22 * g12 ^ 2 * k11) * htf
+  generalize hD : g11 * g22 - g12 ^ 2 = detG at hdet ⊢
+  field_simp [hdet]
+  linarith [hpoly]
+
+/-- Exact `div_{S²}((-u) b) = +ν_eq`-corrected threshold hierarchy and zero-mean-free Cauchy–Schwarz
+`O(ε⁻¹)` horizon-shear suppression (`arXiv:1912.08478` Lemma 3.2 eqs. `(3.6)` & `(3.9)–(3.10)`,
+`arXiv:2204.09891` Lemma 18.3 eqs. `(644)–(645)`):
+1. Incorporating `(-u)(-θ_3) = 2 - ν_eq` on the active belt `[2γ_SR, π - 2γ_SR]` shifts the
+   integrated pulse energy invariant to `δ * A_*^2 * u_*^(-(1 + 2κ - ν_eq)) = M_eq` and yields
+   `C^{1,α}_{v̂} C^m_{S²}` decay `A_* * δ^(-α) * u_*^(-m * ν_eq) = (M0 * C_trap^(-m * ν_eq)) * δ^(γ_m - α)`
+   across `0 ≤ α < γ_m := (2κ - (m + 1/2) ν_eq) / (1 - 2κ)`;
+2. At `m = 0`, the initial `C²_{S²}` screen perturbation `δ * A_* * u_*^(-2 * ν_eq)` scales with
+   positive exponent `(1 - (5/2) * ν_eq) / (1 - 2κ) > 0` and tends to `0` as `δ → 0+`;
+3. Without any covariant zero-mean condition on outgoing shear, the Cauchy–Schwarz cross-term bound
+   `ε⁻¹ * √(δ / u_*^(1 - 2κ)) * √(δ * A_*^2 * u_*^(-(1 + 2κ - ν_eq)))` equals
+   `(√M_eq / ε) * C_trap^(-(1 - 2κ) / 2)`, strictly independent of both `δ` and `ν_eq`. -/
+theorem meridionalPrecompensated_divCorrected_hierarchy
+    (κ ν_eq α ε M_eq C_trap δ : ℝ) (m : ℕ)
+    (_hκ_pos : 0 < κ) (hκ_ub : κ < 1 / 6)
+    (_hν_nn : 0 ≤ ν_eq) (hν_c2 : (5 / 2 : ℝ) * ν_eq < 1)
+    (hmν : ((m : ℝ) + 1 / 2) * ν_eq < 2 * κ)
+    (hα : α < (2 * κ - ((m : ℝ) + 1 / 2) * ν_eq) / (1 - 2 * κ))
+    (_hε : 0 < ε) (hMeq : 0 < M_eq) (hC : 1 < C_trap) (hδ : 0 < δ) :
+    let γ_m := (2 * κ - ((m : ℝ) + 1 / 2) * ν_eq) / (1 - 2 * κ)
+    let γ_0 := (2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ)
+    let M0 := Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2)
+    let u_star := C_trap * δ ^ (1 / (1 - 2 * κ))
+    let A_star := M0 * δ ^ γ_0
+    (0 < γ_m ∧ 0 < γ_m - α ∧
+      δ * A_star ^ 2 * u_star ^ (-(1 + 2 * κ - ν_eq)) = M_eq ∧
+      A_star * δ ^ (-α) * u_star ^ (-((m : ℝ) * ν_eq)) =
+        (M0 * C_trap ^ (-((m : ℝ) * ν_eq))) * δ ^ (γ_m - α)) ∧
+    (0 < (1 - (5 / 2 : ℝ) * ν_eq) / (1 - 2 * κ) ∧
+      δ * A_star * u_star ^ (-2 * ν_eq) =
+        (M0 * C_trap ^ (-2 * ν_eq)) * δ ^ ((1 - (5 / 2 : ℝ) * ν_eq) / (1 - 2 * κ))) ∧
+    (ε⁻¹ * Real.sqrt (δ / u_star ^ (1 - 2 * κ)) *
+        Real.sqrt (δ * A_star ^ 2 * u_star ^ (-(1 + 2 * κ - ν_eq))) =
+      (Real.sqrt M_eq / ε) * C_trap ^ (-((1 - 2 * κ) / 2))) := by
+  have hC_pos : 0 < C_trap := lt_trans zero_lt_one hC
+  have h1m2k : 0 < 1 - 2 * κ := by linarith
+  have h1m2k_ne : 1 - 2 * κ ≠ 0 := ne_of_gt h1m2k
+  have hγm_pos : 0 < (2 * κ - ((m : ℝ) + 1 / 2) * ν_eq) / (1 - 2 * κ) :=
+    div_pos (by linarith) h1m2k
+  have hratio_eq :
+      δ / (C_trap * δ ^ (1 / (1 - 2 * κ))) ^ (1 - 2 * κ) = C_trap ^ (-(1 - 2 * κ)) := by
+    rw [Real.mul_rpow (le_of_lt hC_pos) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ)]
+    have hexp1 : 1 / (1 - 2 * κ) * (1 - 2 * κ) = 1 := one_div_mul_cancel h1m2k_ne
+    rw [hexp1, Real.rpow_one, Real.rpow_neg (le_of_lt hC_pos)]
+    have hCp_ne : C_trap ^ (1 - 2 * κ) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hC_pos _)
+    field_simp [ne_of_gt hδ, hCp_ne]
+  have hfocus_eq :
+      δ * (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2) *
+            δ ^ ((2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ))) ^ 2 *
+          (C_trap * δ ^ (1 / (1 - 2 * κ))) ^ (-(1 + 2 * κ - ν_eq)) = M_eq := by
+    have hM0_sq :
+        (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2)) ^ 2 =
+          M_eq * C_trap ^ (1 + 2 * κ - ν_eq) := by
+      rw [mul_pow, Real.sq_sqrt (le_of_lt hMeq), ← Real.rpow_natCast,
+        ← Real.rpow_mul (le_of_lt hC_pos)]
+      congr 2
+      norm_num
+    rw [mul_pow, hM0_sq, Real.mul_rpow (le_of_lt hC_pos) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ), ← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hδ)]
+    have hC_cancel : C_trap ^ (1 + 2 * κ - ν_eq) * C_trap ^ (-(1 + 2 * κ - ν_eq)) = 1 := by
+      rw [← Real.rpow_add hC_pos]
+      simp
+    calc δ * (M_eq * C_trap ^ (1 + 2 * κ - ν_eq) *
+            δ ^ ((2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ) * ((2 : ℕ) : ℝ))) *
+          (C_trap ^ (-(1 + 2 * κ - ν_eq)) * δ ^ (1 / (1 - 2 * κ) * -(1 + 2 * κ - ν_eq)))
+        = M_eq * (C_trap ^ (1 + 2 * κ - ν_eq) * C_trap ^ (-(1 + 2 * κ - ν_eq))) *
+          (δ ^ (1 : ℝ) * δ ^ ((2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ) * ((2 : ℕ) : ℝ)) *
+            δ ^ (1 / (1 - 2 * κ) * -(1 + 2 * κ - ν_eq))) := by
+              rw [Real.rpow_one]
+              ring
+      _ = M_eq := by
+          rw [hC_cancel, mul_one, ← Real.rpow_add hδ, ← Real.rpow_add hδ]
+          have hexp0 :
+              (1 : ℝ) + (2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ) * ((2 : ℕ) : ℝ) +
+                1 / (1 - 2 * κ) * -(1 + 2 * κ - ν_eq) = 0 := by
+            push_cast
+            field_simp [h1m2k_ne]
+            ring
+          rw [hexp0, Real.rpow_zero, mul_one]
+  refine ⟨⟨hγm_pos, by linarith, hfocus_eq, ?_⟩, ⟨div_pos (by linarith) h1m2k, ?_⟩, ?_⟩
+  · rw [Real.mul_rpow (le_of_lt hC_pos) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ)]
+    calc Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2) *
+          δ ^ ((2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ)) * δ ^ (-α) *
+          (C_trap ^ (-((m : ℝ) * ν_eq)) * δ ^ (1 / (1 - 2 * κ) * -((m : ℝ) * ν_eq)))
+        = (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2) * C_trap ^ (-((m : ℝ) * ν_eq))) *
+          (δ ^ ((2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ)) * δ ^ (-α) *
+            δ ^ (1 / (1 - 2 * κ) * -((m : ℝ) * ν_eq))) := by
+              ring
+      _ = (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2) * C_trap ^ (-((m : ℝ) * ν_eq))) *
+          δ ^ ((2 * κ - ((m : ℝ) + 1 / 2) * ν_eq) / (1 - 2 * κ) - α) := by
+            rw [← Real.rpow_add hδ, ← Real.rpow_add hδ]
+            congr 2
+            field_simp [h1m2k_ne]
+            ring
+  · rw [Real.mul_rpow (le_of_lt hC_pos) (Real.rpow_nonneg (le_of_lt hδ) _),
+      ← Real.rpow_mul (le_of_lt hδ)]
+    calc δ * (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2) *
+            δ ^ ((2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ))) *
+          (C_trap ^ (-2 * ν_eq) * δ ^ (1 / (1 - 2 * κ) * (-2 * ν_eq)))
+        = (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2) * C_trap ^ (-2 * ν_eq)) *
+          (δ ^ (1 : ℝ) * δ ^ ((2 * κ - (1 / 2 : ℝ) * ν_eq) / (1 - 2 * κ)) *
+            δ ^ (1 / (1 - 2 * κ) * (-2 * ν_eq))) := by
+              rw [Real.rpow_one]
+              ring
+      _ = (Real.sqrt M_eq * C_trap ^ ((1 + 2 * κ - ν_eq) / 2) * C_trap ^ (-2 * ν_eq)) *
+          δ ^ ((1 - (5 / 2 : ℝ) * ν_eq) / (1 - 2 * κ)) := by
+            rw [← Real.rpow_add hδ, ← Real.rpow_add hδ]
+            congr 2
+            field_simp [h1m2k_ne]
+            ring
+  · rw [hratio_eq, hfocus_eq]
+    have hsqrt_C :
+        Real.sqrt (C_trap ^ (-(1 - 2 * κ))) = C_trap ^ (-((1 - 2 * κ) / 2)) := by
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (le_of_lt hC_pos)]
+      congr 1
+      ring
+    rw [hsqrt_C, div_eq_mul_inv]
+    ring
+
 end TruthMines.Results.TwistedVacuumC1sCollapse
