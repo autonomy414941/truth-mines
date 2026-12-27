@@ -363,7 +363,7 @@ theorem vmf_eq_surface_density (hn : 2 ≤ n) (V : E) (hV : ‖V‖ = 1)
     (Real.continuous_exp.comp hF).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   have hσ : σ ≠ 0 := fun h => hc (by simp [c,h])
-  haveI : NeZero σ := ⟨hσ⟩
+  have : NeZero σ := ⟨hσ⟩
   have hZ : 0 < Z := integral_exp_pos hi
   have hnrm : (∫ x : S, Real.exp (f x) ∂uniformSphere E) = c.toReal⁻¹ * Z := by
     rw [uniformSphere, integral_smul_measure, smul_eq_mul, ENNReal.toReal_inv]
@@ -373,10 +373,9 @@ theorem vmf_eq_surface_density (hn : 2 ≤ n) (V : E) (hV : ‖V‖ = 1)
       modifiedBesselIReal ((n : ℝ)/2-1) t := by
     simp_rw [Z,hf]
     exact surface_partition_eq_modifiedBesselI n hn V hV ht
-  have hI : modifiedBesselIReal ((n : ℝ)/2-1) t ≠ 0 := by
-    intro h
-    rw [h, mul_zero] at hZform
-    linarith
+  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hI : modifiedBesselIReal ((n : ℝ)/2-1) t ≠ 0 :=
+    (modifiedBesselIReal_pos (by linarith) ht).ne'
   have hp : (2*Real.pi)^((n : ℝ)/2) ≠ 0 := (Real.rpow_pos_of_pos (by positivity) _).ne'
   have ht' : t^((n : ℝ)/2-1) ≠ 0 := (Real.rpow_pos_of_pos ht _).ne'
   have hC : Z⁻¹ = t^((n : ℝ)/2-1) /

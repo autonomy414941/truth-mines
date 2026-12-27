@@ -458,15 +458,6 @@ private theorem su2SphereCoordinate_fromSphere
   simp only [su2RadialProj, hne, ↓reduceDIte, hnorm, inv_one, one_smul]
   fin_cases i <;> simp [quatOfMat, quatMat]
 
-private theorem su2FromSphere_coordinate (g : SUN 2) :
-    su2FromSphere (su2SphereCoordinate g) = g := by
-  have hn := norm_quatVecOfSU2 g
-  have hg : quatVecOfSU2 g ≠ 0 := by intro h; simp [h] at hn
-  apply Subtype.ext
-  change (su2RadialProj (quatVecOfSU2 g)).1 = g.1
-  simp only [su2RadialProj, hg, ↓reduceDIte, hn, inv_one, one_smul]
-  exact quatMat_quatOfMat_su2 g
-
 /-- Native SU(2) Haar is the actual Euclidean uniform sphere probability in
 quaternion coordinates. The existing left-isometry and radial projection
 identities transport the full normalized measure, not just a trace marginal. -/

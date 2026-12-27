@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.RadialLaw
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import TruthMines.Core.MeasureTheory.SphereMeasure
 
 /-!
 # The independent, uniform angular sample in Creutz's heat bath

@@ -66,21 +66,18 @@ No infinite-volume or continuum mass-gap conclusion is drawn.
 
 ## Directional-statistics specialization
 
-[Covariance](Covariance.lean) applies the general dimension-four
-[von Mises–Fisher probability theorem](../../../Probability/README.md)
-to the actual SU(2) singleton heat-bath probability. The quaternion
-coordinate pushforward of normalized Haar is precisely the uniform
-sphere probability. The physical update's quaternion-coordinate
-pushforward is exactly the tilted distribution; the arbitrary
-quaternionic matrix observable Re Tr(gA)/2 is its concrete Euclidean
-linear statistic, with squared parameter norm Re det A.
+[DirectionalLaw](DirectionalLaw.lean) connects the genuine singleton
+Wilson update to the general [von Mises–Fisher
+theorem](../../../Probability/README.md). The quaternion coordinate
+pushforward of normalized Haar is precisely normalized Euclidean surface
+measure, and `su2_singleton_blockHeatBath_sphere` identifies the full
+configuration-valued update's quaternion law with the spherical tilt.
+The parameter is the real coupling times the genuine exterior staple
+norm, with inverse normalized staple as its direction. This exact
+measure equality holds even at zero concentration.
 
-For the physical positive-coupling, nonzero-staple case
-`su2_singleton_blockHeatBath_mean_covariance` gives the closed Bessel
-mean and full pairwise covariance directly under the actual
-`blockHeatBathMeasure`. The parameter is the product of the coupling
-and the genuine exterior staple norm. The zero-concentration case
-(in particular a zero staple) is covered by
-`su2_singleton_blockHeatBath_mean_covariance_zero`, with centered
-isotropic covariance. The two statements are actual finite-link
-probability laws, not a claim about an infinite-volume or continuum mass gap.
+The general `vmf_eq_surface_density` and `vmf_vector_mean_covariance`
+give the closed density, mean and covariance in these coordinates at
+positive concentration, with `vmf_vector_mean_covariance_zero` at zero.
+No separate special-purpose variance bounds or duplicate specialized
+moment API are introduced.

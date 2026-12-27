@@ -2,8 +2,11 @@
 
 The canonical probability law in every ambient dimension p ≥ 2 uses
 the normalized Euclidean surface measure on S^(p−1), tilted by exp(t⟨V,x⟩)
-for ‖V‖=1. See Mardia–Jupp, *Directional Statistics*, §§9.3, 9.6,
-as well as [Kitagawa–Rowley, Proposition 2.1, Eqs. (7)–(10)](https://arxiv.org/pdf/2202.05192#page=6).
+for ‖V‖=1. See Mardia–Jupp, *Directional Statistics*, [Chapter 9, pp. 159–192,
+§9.3.2 (von Mises–Fisher family), §9.6 (moments and limiting
+distributions)](https://doi.org/10.1002/9780470316979.ch9), and the exact
+equation-level account in [Kitagawa–Rowley, Proposition 2.1,
+Eqs. (4), (7)–(10)](https://arxiv.org/pdf/2202.05192#page=6).
 The exponential-family differentiation is the classical theorem in
 [Wainwright–Jordan, Proposition 3.1](https://people.eecs.berkeley.edu/~jordan/papers/wainwright-jordan-fnt.pdf).
 The real-order modified Bessel function uses the power series
