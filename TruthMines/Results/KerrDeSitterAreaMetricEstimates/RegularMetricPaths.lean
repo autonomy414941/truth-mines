@@ -154,7 +154,7 @@ theorem isometry_two_normal_rays (hμ:0<μ) {F:Fields} {D O:Set Plane}
     exact mul_ne_zero (positive _ hpO).ne' (Real.exp_pos _).ne'
   have ct:=regular_isometry_continuousAt hμ hD hK hF hI image isom ht qp
   have near:=N.exact_normal_distance_near hμ hD hK hF hO hpO OD positive same
-  obtain ⟨W,wW,hW,wp⟩:=mem_nhds_iff.1 near
+  obtain ⟨W,wW,hW,wp⟩:=_root_.mem_nhds_iff.1 near
   have Wp(z:Plane)(hz:z∈W):z∈O ∧ z∈N.exp.target ∧
       finiteAreaDistance μ F D p z=radialNorm μ a p (N.exp.symm z) := by
     have H:=wW hz
@@ -197,8 +197,8 @@ theorem isometry_two_normal_rays (hμ:0<μ) {F:Fields} {D O:Set Plane}
       change conformalAreaPair μ a p (s0⁻¹•N.exp.symm (β s0)) (s0⁻¹•N.exp.symm (β s0))=1
       simp only [map_smul,smul_apply,smul_eq_mul]
       rw [←R2]
-      field_simp [(half_pos d0).ne']
-      ring
+      have nz:s0≠0:=(half_pos d0).ne'
+      field_simp [nz]
     exact ⟨u,un,fun s hs=>by simpa only [sub_zero] using r s hs⟩
   obtain ⟨u,hu,ru⟩:=rays 1 (by norm_num)
   obtain ⟨v,hv,rv⟩:=rays (-1) (by norm_num)

@@ -52,7 +52,7 @@ private theorem d_const_mul (c : ℝ) {f : OrbitPlane→ℝ} {q : OrbitPlane}
   change 0*f q+c*orbitD i f q=_
   ring
 
-private theorem frame_component_differentiable (μ : ℝ) {k θ : OrbitPlane→ℝ} {q:OrbitPlane}
+theorem frame_component_differentiable (μ : ℝ) {k θ : OrbitPlane→ℝ} {q:OrbitPlane}
     (hk : DifferentiableAt ℝ k q) (hθ : DifferentiableAt ℝ θ q) (i:OrbitSlot) :
     DifferentiableAt ℝ (fun y=>tangentFrame μ k θ y i) q ∧
     DifferentiableAt ℝ (fun y=>normalFrame μ k θ y i) q := by

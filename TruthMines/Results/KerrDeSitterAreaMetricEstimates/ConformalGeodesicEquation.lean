@@ -30,7 +30,7 @@ private theorem model_chart_maximal : chart∈IsManifold.maximalAtlas I₂ ∞ P
 private theorem model_field (v:Plane) (q:Plane):AtlasChart.field chart v q=v := by
   unfold AtlasChart.field
   change ((mfderiv I₂ I₂ (id:Plane→Plane) q).inverse) v=v
-  rw [mfderiv_eq_fderiv,fderiv_id]
+  rw [mfderiv_id,ContinuousLinearMap.inverse_id]
   rfl
 
 private theorem metric_chart_eq {μ:ℝ} (hm:μ≠0) (a:Plane→ℝ) (ha:ContDiff ℝ ∞ a):
@@ -39,7 +39,7 @@ private theorem metric_chart_eq {μ:ℝ} (hm:μ≠0) (a:Plane→ℝ) (ha:ContDif
   unfold AtlasChart.metricInChart
   change (conformalAreaPair μ a q).bilinearComp ((mfderiv I₂ I₂ (id:Plane→Plane) q).inverse)
     ((mfderiv I₂ I₂ (id:Plane→Plane) q).inverse)=conformalAreaPair μ a q
-  rw [mfderiv_eq_fderiv,fderiv_id]
+  rw [mfderiv_id,ContinuousLinearMap.inverse_id]
   apply ContinuousLinearMap.ext;intro v
   apply ContinuousLinearMap.ext;intro w
   rfl
@@ -73,8 +73,8 @@ theorem native_conformal_connection_diagonal {μ:ℝ} (hm:μ≠0) (a:Plane→ℝ
   let G:=conformalRiemannianMetric hm a ha
   let B:=conformalAreaPair μ a q
   let W:Plane:=D (fun _=>v) q v
-  have ht:q∈chart.target:=by simp
-  have hs:q∈chart.source:=by simp
+  have ht:q∈(chart).target:=by simp
+  have hs:q∈(chart).source:=by simp
   have K(w:Plane):B W w=2*directional v a q*B v w-directional w a q*B v v := by
     have H:=AtlasChart.koszul chart model_chart_maximal G D hmet htor hs v v w
     have A(u v w:Plane):G.metricRate (AtlasChart.field chart u) (AtlasChart.field chart v) (AtlasChart.field chart w) q=
@@ -82,10 +82,10 @@ theorem native_conformal_connection_diagonal {μ:ℝ} (hm:μ≠0) (a:Plane→ℝ
       have T:=AtlasChart.metricRate_chart G chart model_chart_maximal ht u v w
       change G.metricRate (AtlasChart.field chart u) (AtlasChart.field chart v) (AtlasChart.field chart w) q=_ at T
       rw [metric_chart_eq hm a ha] at T
-      exact T.trans (pair_rate μ (ha.differentiableAt (by simp)) u v w)
+      exact T.trans (pair_rate μ (ha.differentiable (by simp) q) u v w)
     rw [A,A,A] at H
     have field(v:Plane):AtlasChart.field chart v=(fun _=>v) := funext (model_field v)
-    rw [field,field] at H
+    simp only [field] at H
     change 2*B W w=_ at H
     have sym:B w v=B v w:=by simp only [B,pair_eval];ring
     rw [sym] at H
@@ -95,21 +95,28 @@ theorem native_conformal_connection_diagonal {μ:ℝ} (hm:μ≠0) (a:Plane→ℝ
   have e:Real.exp (2*a q)≠0:=(Real.exp_pos _).ne'
   change W=_
   apply Prod.ext
-  · simp only [B,pair_eval,planarBasis] at K0
+  · simp only [B,pair_eval,show (planarBasis 0).1=1 from rfl,show (planarBasis 0).2=0 from rfl,
+      one_mul,mul_one,zero_mul,mul_zero,add_zero,zero_add,show directional (planarBasis 0) a q=orbitD 0 a q from rfl] at K0
     simp only [Prod.fst_sub,Prod.smul_fst,smul_eq_mul]
     field_simp [hm,e] at K0 ⊢
     linear_combination K0
-  · simp only [B,pair_eval,planarBasis] at K1
+  · simp only [B,pair_eval,show (planarBasis 1).1=0 from rfl,show (planarBasis 1).2=1 from rfl,
+      one_mul,mul_one,zero_mul,mul_zero,add_zero,zero_add,show directional (planarBasis 1) a q=orbitD 1 a q from rfl] at K1
     simp only [Prod.snd_sub,Prod.smul_snd,smul_eq_mul]
     field_simp [e] at K1
     linear_combination K1
+
+private theorem model_vderiv (q:Plane) (v:Plane):
+    mvfderiv I₂ (id:Plane→Plane) q v=v := by
+  rw [mvfderiv_eq_fderiv,fderiv_id]
+  rfl
 
 private theorem chart_velocity_model (γ:ℝ→Plane) :
     chartVelocity chart γ=deriv γ := by
   funext t
   unfold chartVelocity curveVelocity
-  change mvfderiv I₂ (id:Plane→Plane) (γ t) (mfderiv 𝓘(ℝ,ℝ) I₂ γ t 1)=deriv γ t
-  rw [mvfderiv_eq_fderiv,fderiv_id,mfderiv_eq_fderiv]
+  change mvfderiv I₂ (id:Plane→Plane) (γ t) (mfderiv 𝓘(ℝ,ℝ) I₂ γ t (1:ℝ))=deriv γ t
+  rw [model_vderiv,mfderiv_eq_fderiv]
   rw [deriv]
   rfl
 
@@ -129,8 +136,14 @@ theorem native_conformal_geodesic_acceleration {μ:ℝ} (hm:μ≠0) (a:Plane→�
   rw [field] at E
   change HasDerivAt (deriv γ)
     (-mvfderiv I₂ (id:Plane→Plane) (γ t) (D (fun _=>deriv γ t) (γ t) (deriv γ t))) t at E
-  rw [mvfderiv_eq_fderiv,fderiv_id,ContinuousLinearMap.id_apply,
-    native_conformal_connection_diagonal hm a ha D hmet htor,neg_sub] at E
-  convert E using 1 <;> module
+  rw [model_vderiv] at E
+  have A:=native_conformal_connection_diagonal hm a ha D hmet htor (γ t) (deriv γ t)
+  have G:-(D (fun _=>deriv γ t) (γ t) (deriv γ t):Plane)=
+      -(2*directional (deriv γ t) a (γ t))•deriv γ t+
+        (μ^2*(deriv γ t).1^2+(deriv γ t).2^2)•(μ⁻¹^2*orbitD 0 a (γ t),orbitD 1 a (γ t)) := by
+    rw [A,neg_sub]
+    module
+  convert E using 1
+  exact G.symm
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

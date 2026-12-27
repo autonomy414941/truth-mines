@@ -64,7 +64,7 @@ theorem straight_chord_distance {μ:ℝ} {F:Fields} {D:Set Plane}
   have B:=L.trans (ENNReal.ofReal_le_ofReal A)
   have K:=ENNReal.toReal_mono ENNReal.ofReal_ne_top B
   have C0:0≤C:=(abs_nonneg _).trans (bound 0 (left_mem_Icc.2 zero_le_one))
-  rwa [ENNReal.toReal_ofReal (mul_nonneg C0 (Real.sqrt_nonneg _))] at K
+  rwa [ENNReal.toReal_ofReal (show 0≤C*flatNorm μ (y-x) from mul_nonneg C0 (Real.sqrt_nonneg _))] at K
 
 namespace ConformalNormalChart
 variable {μ : ℝ} {a : Plane→ℝ} {p : Plane} {hm : μ≠0} {ha : ContDiff ℝ ∞ a}
@@ -82,8 +82,9 @@ theorem isometry_two_rays_antipodal {F:Fields} {D:Set Plane}
   let c:=Real.exp (a p)
   have cp:0<c:=Real.exp_pos _
   have cE:|completionDensity F p|=c := by
+    unfold completionDensity
     rw [abs_of_nonneg (mul_nonneg pos.le (Real.exp_nonneg _))]
-    dsimp [completionDensity,c]
+    dsimp [c]
     rw [same]
     change F.axial p*Real.exp (F.conformal p)=Real.exp (F.conformal p+Real.log (F.axial p))
     rw [Real.exp_add,Real.exp_log pos];ring
@@ -93,7 +94,8 @@ theorem isometry_two_rays_antipodal {F:Fields} {D:Set Plane}
     have h' : HasFDerivAt N.exp (ContinuousLinearMap.id ℝ Plane) (0:Plane) := by
       rw [←N.derivative];exact h
     have hw:HasDerivAt (fun s:ℝ=>s•w) w 0:=by simpa using (hasDerivAt_id (0:ℝ)).smul_const w
-    have T:=h'.comp_hasDerivAt 0 (show HasDerivAt (fun s:ℝ=>s•w) w 0 from hw)
+    have h'' : HasFDerivAt N.exp (ContinuousLinearMap.id ℝ Plane) ((0:ℝ)•w) := by simpa only [zero_smul] using h'
+    have T:=h''.comp_hasDerivAt 0 hw
     simpa only [ContinuousLinearMap.id_apply,Function.comp_def] using T
   have raylim(w:Plane):
       Tendsto (fun s:ℝ=>s⁻¹•(N.exp (s•w)-p)) (𝓝[>] (0:ℝ)) (𝓝 w) := by
@@ -119,7 +121,8 @@ theorem isometry_two_rays_antipodal {F:Fields} {D:Set Plane}
       have B:ContinuousAt (fun s:ℝ=>t-s) 0:=continuous_const.sub continuous_id |>.continuousAt
       have D1:=A.preimage_mem_nhds (show I∈𝓝 (t+0) by simpa using hI.mem_nhds ht)
       have D2:=B.preimage_mem_nhds (show I∈𝓝 (t-0) by simpa using hI.mem_nhds ht)
-      exact (inter_mem D1 D2).filter_mono nhdsWithin_le_nhds
+      have H:∀ᶠ s in 𝓝 (0:ℝ),t+s∈I ∧ t-s∈I:=inter_mem D1 D2
+      exact H.filter_mono nhdsWithin_le_nhds
     have small : ∀ᶠ s in 𝓝[>] (0:ℝ),s∈Ioo 0 δ :=
       inter_mem self_mem_nhdsWithin ((eventually_lt_nhds d0).filter_mono nhdsWithin_le_nhds)
     have bd : ∀ᶠ s in 𝓝[>] (0:ℝ),2≤(c+ε)*flatNorm μ (z s) := by
@@ -127,8 +130,10 @@ theorem isometry_two_rays_antipodal {F:Fields} {D:Set Plane}
       let x:=N.exp (s•v)
       let y:=N.exp (s•u)
       have E:=rays s hs
-      have hx:x∈D:=by rw [←E.2];exact image hi.2
-      have hy:y∈D:=by rw [←E.1];exact image hi.1
+      have ex:γ (t-s)=x:=E.2
+      have ey:γ (t+s)=y:=E.1
+      have hx:x∈D:=by rw [←ex];exact image hi.2
+      have hy:y∈D:=by rw [←ey];exact image hi.1
       have chord(r':ℝ)(hr':r'∈Icc (0:ℝ) 1):x+r'•(y-x)∈U∩D := by
         have A:x+r'•(y-x)=(1-r')•x+r'•y:=by module
         have HB: (1-r')•x+r'•y∈ball p r :=
@@ -137,7 +142,7 @@ theorem isometry_two_rays_antipodal {F:Fields} {D:Set Plane}
         exact ⟨br (A.symm ▸ HB),A.symm ▸ HD⟩
       have Q:=straight_chord_distance (μ:=μ) hD hF hx hy (C:=c+ε) (fun r' hr'=> (HU (chord r' hr')).le)
       have M:finiteAreaDistance μ F D x y=2*s := by
-        rw [←E.2,←E.1,isom _ hi.2 _ hi.1,abs_of_nonpos (by linarith only [hs.1])]
+        rw [←ex,←ey,isom _ hi.2 _ hi.1,abs_of_nonpos (by linarith only [hs.1])]
         ring
       have S: y-x=s•z s := by dsimp [z,x,y];rw [smul_smul,mul_inv_cancel₀ hs.1.ne',one_smul]
       rw [M,S,flatNorm_smul μ s (z s) hs.1.le] at Q
@@ -147,8 +152,9 @@ theorem isometry_two_rays_antipodal {F:Fields} {D:Set Plane}
     have H:ContinuousAt (fun ε:ℝ=>(c+ε)*flatNorm μ (u-v)) 0:=
       ((continuous_const.add continuous_id).mul continuous_const).continuousAt
     simpa only [add_zero] using H.tendsto.mono_left nhdsWithin_le_nhds
+  have positiveE:∀ᶠ ε:ℝ in 𝓝[>] (0:ℝ),0<ε:=self_mem_nhdsWithin
   have hd:2≤c*flatNorm μ (u-v) :=
-    le_of_tendsto_of_tendsto tendsto_const_nhds limE (self_mem_nhdsWithin.mono fun ε hε=>all ε hε)
+    le_of_tendsto_of_tendsto tendsto_const_nhds limE (positiveE.mono fun ε hε=>all ε hε)
   have sq : 4≤conformalAreaPair μ a p (u-v) (u-v) := by
     have E:conformalAreaPair μ a p (u-v) (u-v)=(c*flatNorm μ (u-v))^2 := by
       unfold flatNorm c

@@ -43,16 +43,8 @@ private theorem Tlog_square (μ:ℝ) {k θ ρ:OrbitPlane→ℝ} {q:OrbitPlane}
   let l:=fun q=>Real.log (ρ q)
   have L:ContDiffAt ℝ 2 l q:=hρ.log hp.ne'
   have dρ:=hρ.differentiableAt (by norm_num)
-  have ld:=L.differentiableAt (by norm_num)
-  have dT(i:OrbitSlot):DifferentiableAt ℝ (fun x=>T x i) q := by
-    fin_cases i
-    · have hE:DifferentiableAt ℝ (fun x=>Real.exp (-k x)) q:=by exact hk.neg.exp
-      have B:DifferentiableAt ℝ (fun x=>Real.exp (-k x)*Real.cos (θ x)) q:=hE.mul hθ.cos
-      have H:=B.const_mul μ⁻¹
-      convert H using 1
-      funext x
-      simp [T,tangentFrame];ring
-    · simpa [T,tangentFrame,Pi.neg_apply] using hk.neg.exp.mul hθ.sin
+  have dT(i:OrbitSlot):DifferentiableAt ℝ (fun x=>T x i) q :=
+    (frame_component_differentiable μ hk hθ i).1
   have dL(i:OrbitSlot):DifferentiableAt ℝ (orbitD i l) q :=
     (directional_contDiffAt (n:=1) (planarBasis i) L).differentiableAt (by norm_num)
   have dTL:DifferentiableAt ℝ (frameD T l) q:=((dT 0).mul (dL 0)).add ((dT 1).mul (dL 1))
@@ -64,11 +56,15 @@ private theorem Tlog_square (μ:ℝ) {k θ ρ:OrbitPlane→ℝ} {q:OrbitPlane}
       orbitD i ρ q*frameD T l q+ρ q*orbitD i (frameD T l) q := by
     exact (directional_congr (planarBasis i) E).trans (directional_mul_real _ dρ dTL)
   have S:frameD T l q=frameD T ρ q/ρ q := frameD_log T dρ hp
-  change frameD T (frameD T ρ) q/ρ q=_
-  unfold frameD at S ⊢
-  rw [P,P]
+  have derivEq : frameD T (frameD T ρ) q=frameD T ρ q*frameD T l q+ρ q*frameD T (frameD T l) q := by
+    change T q 0*orbitD 0 (frameD T ρ) q+T q 1*orbitD 1 (frameD T ρ) q=_
+    rw [P,P]
+    unfold frameD
+    ring
+  change frameD T (frameD T ρ) q/ρ q=frameD T (frameD T l) q+(frameD T l q)^2
+  rw [derivEq,add_div,show frameD T ρ q*frameD T l q/ρ q=(frameD T ρ q/ρ q)*frameD T l q by ring,←S]
   field_simp [hp.ne']
-  linear_combination -(frameD T l q)*ρ q*S
+  ring
 
 theorem optical_tensor_in_moving_frame {μ:ℝ} (hm:μ≠0) {F:Fields} {θ:OrbitPlane→ℝ}
     {q:OrbitPlane} (hk:ContDiffAt ℝ 2 F.k q) (hθ:DifferentiableAt ℝ θ q)
@@ -90,14 +86,14 @@ theorem optical_tensor_in_moving_frame {μ:ℝ} (hm:μ≠0) {F:Fields} {θ:Orbit
   have L:=frameD_log N (hρ.differentiableAt (by norm_num)) ρ0
   dsimp only at H S
   have unit:(∑ i,∑ j,T q i*T q j*conformalBase μ F.k q j i)=1 := by
-    simp only [Fin.sum_univ_two,conformalBase_entry]
     have e:Real.exp (2*F.k q)*Real.exp (-F.k q)^2=1 := by
       rw [←Real.exp_nat_mul,←Real.exp_add]
-      rw [show 2*F.k q+(2:ℕ)*(-F.k q)=0 by norm_num;ring,Real.exp_zero]
-    simp [T,flatBaseEntry,tangentFrame,Fin.isValue]
-    field_simp [hm]
-    nlinarith only [e, congrArg (fun x:ℝ=>μ^2*x) (Real.sin_sq_add_cos_sq (θ q)),
-      congrArg (fun x:ℝ=>Real.exp (2*F.k q)*Real.exp (-F.k q)^2*μ^2*x) (Real.sin_sq_add_cos_sq (θ q))]
+      rw [show 2*F.k q+(2:ℕ)*(-F.k q)=0 by norm_num,Real.exp_zero]
+    calc _ = Real.exp (2*F.k q)*Real.exp (-F.k q)^2*(Real.sin (θ q)^2+Real.cos (θ q)^2) := by
+          simp [Fin.sum_univ_two,conformalBase_entry,T,flatBaseEntry,tangentFrame,Fin.isValue]
+          field_simp [hm]
+          nlinarith only [Real.sin_sq_add_cos_sq (θ q)]
+         _ = _ := by rw [Real.sin_sq_add_cos_sq,mul_one,e]
   have expand:(∑ i,∑ j,T q i*T q j*opticalTensor μ F q i j)=
       gaussianCurvature μ F q*(∑ i,∑ j,T q i*T q j*conformalBase μ F.k q j i)+
       (∑ i,∑ j,T q i*T q j*orbitHess (conformalBase μ F.k) (orbitRadius F) i j q)/orbitRadius F q := by
