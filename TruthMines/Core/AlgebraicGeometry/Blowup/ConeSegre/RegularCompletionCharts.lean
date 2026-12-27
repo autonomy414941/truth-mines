@@ -6,6 +6,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.RegularCompleti
 Both directions of the scheme comparison are genuine morphisms induced by
 graded algebra maps. It is an isomorphism over the original centre with its
 scheme structure, including all nilpotents. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.Geometry.EtaleMotives TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

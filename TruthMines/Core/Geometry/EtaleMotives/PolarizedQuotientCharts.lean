@@ -14,6 +14,7 @@ The homogeneous maps, not independent choices of trivializations, give
 the comparison at each affine chart. Its compatibility with the universal
 epimorphism is the criterion used to descend to the whole scheme.
 -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.ChangeBase

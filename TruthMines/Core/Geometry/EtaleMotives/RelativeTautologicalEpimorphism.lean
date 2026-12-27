@@ -9,6 +9,7 @@ The proof is local on the actual projectivization, not the false assertion
 that arbitrary global sections lift. On a standard open where the chosen
 degree-one vector is nonvanishing it generates the twisting line. -/
 
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra TopologicalSpace
 open TruthMines.Core.Algebra.SymmetricGrading

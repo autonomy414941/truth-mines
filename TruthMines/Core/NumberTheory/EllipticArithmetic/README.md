@@ -1378,3 +1378,45 @@ Ch. V Exercise 5.4, and Ch. V §2:
 This module does not cover characteristic `2`, arbitrary-degree Vélu isogenies,
 local Euler invariance at bad or dyadic places, or global `2`-isogeny Selmer
 groups.
+
+## Formal-group Banach divisibility and local completion Kummer/Sha fidelity
+
+[LocalReduction/FormalGroupBanachDivisibility.lean](LocalReduction/FormalGroupBanachDivisibility.lean)
+proves uniform `[m]`-divisibility on a formal neighborhood of the identity
+for every short Weierstrass curve `y² = x³ + A x + B` over any complete
+normed field `K` of characteristic `0` (archimedean or non-archimedean,
+without assuming integral coefficients or good reduction; Silverman,
+*The Arithmetic of Elliptic Curves*, Ch. IV §2–§6). Working in the
+invariant formal parameter `z = -x/y`, it proves a quantitative Lipschitz
+bound for the formal-group addition law and `[m]`-multiplication series and
+applies Banach's contraction principle to obtain
+`exists_formalNsmul_neighborhood` (together with `exists_banach_sqrt_near`
+for Hensel/Newton square roots near nonzero elements).
+
+[Selmer/CompletionFidelity.lean](Selmer/CompletionFidelity.lean) applies
+this openness of `m • W(L)` in `W(L)` together with the finiteness of
+geometric torsion ([Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean))
+and positive-degree profinite cohomology torsion
+([Cohomology/StrictCohomologicalDimension.lean](Cohomology/StrictCohomologicalDimension.lean))
+to prove the completion-closure comparison (Silverman, Ch. X §4; extending
+[Milne, *Arithmetic Duality Theorems*, Remark I.3.10](https://www.jmilne.org/math/Books/ADTnot.pdf#page=55),
+which treats excellent Henselian DVRs with finite residue field, to elliptic
+curves over any characteristic-zero field `K` and any complete nontrivially
+normed extension `L / K` with dense `K`-image, including archimedean completions):
+
+- `localKummerQuotientCompletionEquiv`:
+  `(W(K̄)^{G_L} ⧸ m • W(K̄)^{G_L}) ≃+ (W(L) ⧸ m • W(L))` for `m > 0`;
+- `localCohomologyCompletionEquiv`:
+  `H¹_cont(G_L, W(K̄)) ≃+ H¹_cont(G_L, W(AlgebraicClosure L))`;
+- `ellipticSelmer_eq_classicalCompletionSelmer` and
+  `ellipticTateShafarevich_eq_classicalCompletionTateShafarevich`: exact
+  equality of the global-closure `m`-Selmer group and Mathlib's
+  `ContinuousCohomology.tateShafarevich` with the classical
+  completion-closure `Sel_m` and `Ш` across any family of dense complete
+  normed completions, instantiated both for all places `v : Place K` of any
+  number field (`numberField_*`) and for `ℚ` across `ℝ` and all `ℚ_[p]`
+  (`rat_*`).
+
+This work covers elliptic curves in characteristic `0` and degree-one
+continuous cohomology; positive-characteristic fields, general abelian
+varieties, and higher-degree `H^i` (`i ≥ 2`) are not formalized here.

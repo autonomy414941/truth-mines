@@ -10,6 +10,7 @@ of the frame, to a morphism from the given sheaf to the direct image of the
 structure sheaf of its total space. -/
 
 open CategoryTheory Opposite AlgebraicGeometry
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule chartGraded chart_generator res)
 namespace TruthMines.Core.Geometry.EtaleMotives
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
@@ -96,7 +97,7 @@ theorem affineChartRead_fromSpec {X : Scheme.{u}} (U : X.Opens) (h : IsAffineOpe
   simp
 
 namespace VectorTotalSpace.Universal
-open Projectivization Projectivization.Relative
+open Projectivization
 variable {X : Scheme.{u}} (E : X.Modules) (d : ℕ) (he : HasLocalFrames E d)
 abbrev chartIn (U : FramedAffine E d) := (VectorTotalSpace.gluing E d he).cover.f U
 abbrev chartDomain (U : FramedAffine E d) := VectorTotalSpace.projection E d he ⁻¹ᵁ U.val.val
@@ -127,7 +128,7 @@ end TruthMines.Core.Geometry.EtaleMotives
 
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
 open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace SymmetricAlgebra
-open Projectivization Projectivization.Relative
+open Projectivization
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

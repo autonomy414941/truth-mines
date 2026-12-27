@@ -9,6 +9,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.RelativeTautologicalSections
 The locally computed divisor is an equality of the quasi-coherent ideals,
 not just an equality of closed sets. Every linear quotient with a kernel
 line is covered, not only projections away from a chosen trivial summand. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading
