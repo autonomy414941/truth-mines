@@ -3833,4 +3833,114 @@ theorem calR5_covGradNormSq5_expansion
   linarith
 
 
+/-- Colling-calibrated contravariant horizon torus twist components
+`b̃_cal^i(y) = Γ_Col(y) · b^{i+1}(y)` (`i ∈ Fin 2`) along the open belt `y ∈ (-1, 1)`. -/
+def collingCalibratedTorusTwist5 (S : CompactT2HorizonShell3) (g : Sym2Field5)
+    (y : ℝ) (i : Fin 2) : ℝ :=
+  collingBeltFactor5 S g y * horizonTwistUpper3 S g (mkVec3 y 0 0) i.succ
+
+/-- **5D Colling-Calibrated Torus Twist Conservation Law (`d/dy (Γ_Col(y) b^{i+1}(y)) = 0`)**:
+For every smooth 5D pure-vacuum (`Ric(g) = 0`) mean-degenerate (`⟨κ⟩ = 0`) horizon collar
+`FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂`, both Colling-calibrated contravariant torus twist
+components `collingCalibratedTorusTwist5 S g y 0` and `collingCalibratedTorusTwist5 S g y 1` are
+exact global constants across the entire meridian `y ∈ (-1, 1)`. -/
+theorem collingCalibratedTorusTwist5_const
+    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
+    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) (i : Fin 2) :
+    ∀ y ∈ Ioo (-1 : ℝ) 1,
+      collingCalibratedTorusTwist5 S g y i = collingCalibratedTorusTwist5 S g 0 i := by
+  obtain ⟨_, _, _, _, _, hbtor_sm, _, hH_sym, hHinv_sym, _, hode⟩ :=
+    belt_1d_smooth_and_ode D
+  have hdH_sym : ∀ y ∈ Ioo (-1 : ℝ) 1, beltdH5 S g y 1 0 = beltdH5 S g y 0 1 := by
+    intro y hy
+    unfold beltdH5
+    have hev : (fun s => beltMetric0_5 S g s 2 1) =ᶠ[𝓝 y]
+        fun s => beltMetric0_5 S g s 1 2 := by
+      filter_upwards [isOpen_Ioo.mem_nhds hy] with s hs using hH_sym s hs
+    exact hev.deriv_eq
+  let B_fn : ℝ → ℝ := fun u =>
+    collingBeltFactor5 S g u * ∑ j : Fin 2, (beltH5 S g u)⁻¹ i j * beltBtor5 S g u j
+  have hB_eq : ∀ u ∈ Ioo (-1 : ℝ) 1, collingCalibratedTorusTwist5 S g u i = B_fn u := by
+    intro u hu
+    have hinv_mat : (beltH5 S g u)⁻¹ = Matrix.of fun p q => (beltMetric0_5 S g u)⁻¹ p.succ q.succ := by
+      refine Matrix.inv_eq_right_inv (Matrix.ext fun p q => ?_)
+      have hm := congr_fun (congr_fun (Matrix.mul_nonsing_inv (beltMetric0_5 S g u)
+        (isUnit_iff_ne_zero.mpr
+          (sectionChartMetric3_det_ne_zero D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)))) p.succ) q.succ
+      rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
+      obtain ⟨_, _, _, h10, h20⟩ :=
+        sectionChartMetric3_symm_and_block_orth D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)
+      have hp0 : beltMetric0_5 S g u p.succ 0 = 0 := by fin_cases p <;> assumption
+      rw [hp0, zero_mul, zero_add] at hm
+      rw [Matrix.mul_apply, Fin.sum_univ_two]
+      fin_cases p <;> fin_cases q <;> simpa [beltH5, Matrix.of_apply, Matrix.one_apply] using hm
+    obtain ⟨_, _, _, _, _, hinv_u⟩ :=
+      sectionChartMetric3_block_pos_and_inv D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)
+    have h0_off : (S.sectionChartMetric3 g (mkVec3 u 0 0))⁻¹ i.succ 0 = 0 := by
+      rw [hinv_u]; fin_cases i <;> simp [blockInv02Mat3]
+    unfold collingCalibratedTorusTwist5 horizonTwistUpper3
+    dsimp only [B_fn, beltBtor5]
+    rw [Fin.sum_univ_three, h0_off, zero_mul, zero_add, Fin.sum_univ_two, hinv_mat]
+    simp only [Matrix.of_apply, beltMetric0_5, Fin.isValue]
+    rfl
+  have hB_deriv : ∀ y ∈ Ioo (-1 : ℝ) 1, HasDerivAt B_fn 0 y := by
+    intro y hy
+    obtain ⟨hd_Hinv, _, hE0j, _, _, _⟩ := hode y hy
+    have hd_Γ : HasDerivAt (collingBeltFactor5 S g)
+        (beltB0_5 S g y * collingBeltFactor5 S g y) y :=
+      hasDerivAt_collingBeltFactor5 D hy
+    have hbt_d : ∀ j : Fin 2,
+        HasDerivAt (fun u => beltBtor5 S g u j)
+          (2 * (beltK5 S g y 0 j * beltBtor5 S g y 0 + beltK5 S g y 1 j * beltBtor5 S g y 1) -
+            beltB0_5 S g y * beltBtor5 S g y j) y := fun j => by
+      have hd := (((hbtor_sm j).contDiffAt (isOpen_Ioo.mem_nhds hy)).differentiableAt
+        (by simp)).hasDerivAt
+      rwa [hE0j j] at hd
+    have hd_sum : HasDerivAt (fun u => ∑ j : Fin 2, (beltH5 S g u)⁻¹ i j * beltBtor5 S g u j)
+        (∑ j : Fin 2,
+          ((-2 * ∑ m : Fin 2, beltK5 S g y i m * (beltH5 S g y)⁻¹ m j) * beltBtor5 S g y j +
+            (beltH5 S g y)⁻¹ i j *
+              (2 * (beltK5 S g y 0 j * beltBtor5 S g y 0 + beltK5 S g y 1 j * beltBtor5 S g y 1) -
+                beltB0_5 S g y * beltBtor5 S g y j))) y :=
+      HasDerivAt.fun_sum fun j _ => (hd_Hinv i j).fun_mul (hbt_d j)
+    have hprod := hd_Γ.fun_mul hd_sum
+    change HasDerivAt B_fn _ y at hprod
+    refine hprod.congr_deriv ?_
+    have hKH_sym : ∀ p m : Fin 2,
+        (∑ j : Fin 2, (beltH5 S g y)⁻¹ p j * beltK5 S g y m j) =
+          ∑ j : Fin 2, beltK5 S g y p j * (beltH5 S g y)⁻¹ j m := by
+      intro p m
+      dsimp only [beltK5]
+      fin_cases p <;> fin_cases m <;>
+        (simp only [Fin.zero_eta, Fin.mk_one, Fin.sum_univ_two, Matrix.smul_apply,
+          Matrix.mul_apply, smul_eq_mul, Fin.isValue, hHinv_sym y hy, hdH_sym y hy];
+         ring)
+    have hk0 := hKH_sym i 0
+    have hk1 := hKH_sym i 1
+    simp only [Fin.sum_univ_two, Fin.isValue] at hk0 hk1 ⊢
+    linear_combination
+      2 * collingBeltFactor5 S g y * beltBtor5 S g y 0 * hk0 +
+      2 * collingBeltFactor5 S g y * beltBtor5 S g y 1 * hk1
+  have h0_mem : (0 : ℝ) ∈ Ioo (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  intro y hy
+  rw [hB_eq y hy, hB_eq 0 h0_mem]
+  rcases lt_trichotomy 0 y with hlt | rfl | hgt
+  · have hsub : Icc 0 y ⊆ Ioo (-1 : ℝ) 1 :=
+      fun u hu => ⟨by linarith [hu.1], lt_of_le_of_lt hu.2 hy.2⟩
+    obtain ⟨_, _, hslope⟩ := exists_hasDerivAt_eq_slope B_fn (fun _ => 0) hlt
+      (fun u hu => (hB_deriv u (hsub hu)).continuousAt.continuousWithinAt)
+      (fun u hu => hB_deriv u (hsub ⟨hu.1.le, hu.2.le⟩))
+    have h0 : B_fn y - B_fn 0 = 0 :=
+      (div_eq_zero_iff.mp hslope.symm).resolve_right (sub_ne_zero.mpr hlt.ne')
+    linarith
+  · rfl
+  · have hsub : Icc y 0 ⊆ Ioo (-1 : ℝ) 1 :=
+      fun u hu => ⟨lt_of_lt_of_le hy.1 hu.1, by linarith [hu.2]⟩
+    obtain ⟨_, _, hslope⟩ := exists_hasDerivAt_eq_slope B_fn (fun _ => 0) hgt
+      (fun u hu => (hB_deriv u (hsub hu)).continuousAt.continuousWithinAt)
+      (fun u hu => hB_deriv u (hsub ⟨hu.1.le, hu.2.le⟩))
+    have h0 : B_fn 0 - B_fn y = 0 :=
+      (div_eq_zero_iff.mp hslope.symm).resolve_right (sub_ne_zero.mpr hgt.ne')
+    linarith
+
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
