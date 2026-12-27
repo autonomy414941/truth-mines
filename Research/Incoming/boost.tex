@@ -68,8 +68,9 @@ A bounded strip of a vacuum plane wave can enter a continuous
 Sobolev extension as a cusp. Its null rays acquire endpoints, while
 a smooth timelike curve cannot cross the tip. We give a local condition
 which prevents this escape mechanism in four dimensions. Uniform
-negative expansion in the other null direction suffices under bounded
-tangential geometry. The target metric need only be continuous,
+negative expansion of the limiting face suffices under bounded
+tangential geometry. The expansion need only exist as a bounded
+weak derivative along the face. The target metric can be continuous,
 nondegenerate and locally $W^{1,2}$. It need not obey any field
 equation or preserve any symmetry.
 
@@ -82,6 +83,8 @@ of constant target time. The large trace-free part of the outgoing
 deformation cancels identically. The two arguments give nearby
 smooth timelike crossings. We also give a direct short-segment
 transport test on an embedded box.
+Section~\ref{sec:weak} proves the trace version of the ray estimate
+under a single $L^2$ connection bound on the source.
 
 \section{Setting and statements}
 Use coordinates $(u,v,x^1,x^2)$ on a bounded open product
@@ -111,12 +114,26 @@ Our basic regularity assumptions on the source are
        \label{reg}
 \end{align}
 We work locally near interior labels of the face. There is no bound
-on $\partial_v a$ or $\partial_v\gamma$ in \eqref{reg}. Assume
+on $\partial_v a$ or $\partial_v\gamma$ in \eqref{reg}.
+A subscript $0$ denotes restriction of a continuous coefficient
+to the face. Define the bounded measurable tensor and its trace
+on the label space by weak tangential differentiation,
+\[
+    K_0=\tfrac12(\partial_u+\mathcal L_{b_0})\gamma_0,\qquad
+    \kappa_0=\tr_{\gamma_0}K_0
+       =\frac{\partial_u\sigma_0+\partial_i(b_0^i\sigma_0)}{\sigma_0}.
+\]
+The boundedness in \eqref{reg} and uniform convergence of coefficients
+imply $K(v)\rightharpoonup^*K_0$ locally in $L^\infty$ and similarly
+for the traces. Indeed each first derivative converges distributionally
+and all multiplying coefficients converge uniformly. Assume
 \begin{equation}\label{contract}
-             \Ric(L,L)\ge0,\qquad \kappa\le-c_0<0.
+         \Ric(L,L)\ge0,\qquad \kappa_0\le-c_0<0\quad\text{a.e.}
 \end{equation}
-One may replace the first assumption by $\theta\le C$ and local
-finiteness up to the face of $\int |v||H|^2\du\dv\dx$.
+The second condition follows in particular from a uniform negative
+upper bound on $\kappa$ on the open collar. The first condition may
+be replaced by $\theta\le C$ and local finiteness up to the face
+of $\int |v||H|^2\du\dv\dx$.
 
 \begin{thm}[Causal access]\label{th:causal}
 Suppose \eqref{base}--\eqref{contract} hold. Let $Y$ be a smooth
@@ -140,14 +157,17 @@ at the label ensures the terminal point is also outside the larger
 image.
 
 \begin{thm}[Bounds on the rays]\label{th:ray}
+For this assertion drop the sign condition on $\kappa_0$.
 In a relatively compact chart with uniformly temporal coordinate $t$,
-on almost every ray which stays in a fixed compact part of the chart
-for all sufficiently late $v$, one has
+consider the rays which stay in a fixed compact part of the chart
+for all sufficiently late $v$. On almost every such ray with
+$K_0(u,x)\ne0$,
 \[
       \sup_{v_0<v<0} \big( |dY|+|(dY)^{-1}|\big)<\infty
 \]
 for a suitable $v_0$. Almost every refers to Lebesgue measure of
-$(u,x)$. This also applies if all the rays in a box stay in the chart.
+$(u,x)$. In particular \eqref{contract} gives this conclusion on
+almost every retained ray.
 \end{thm}
 
 \begin{cor}[Application to weak null singularities]\label{cor:energy}
@@ -284,54 +304,53 @@ Tail Cauchy--Schwarz in \eqref{vrates} implies
 
 Set $r=\sqrt{|v|}$, take a smooth cutoff $0\le\psi\le1$ on $\R^3$
 equal to one near zero and supported in the unit ball, and let
-$\psi_r=\psi((R,Z_1,Z_2)/r)$. At fixed $v$ consider the angular
-divergence
+$\psi_r=\psi((R,Z_1,Z_2)/r)$. At fixed $v$ consider the individual angular derivatives
 \[
-             \partial_i(\xi\,\psi_r\,\gamma^{ij} Z_j).
+                   \partial_i(\xi\,\psi_r Z_j).
 \]
-Its integral against any fixed smooth nonnegative label test
-$\phi$ of compact support is $O(r)$, by parts. On differentiating
-$\xi$ its contribution is
-$\xi'\psi_r\,\ell\,|Z|_\gamma^2\le0$. This sign is useful when
-only some rays stay in the chart. The main term is
-$\xi\psi_r\,\kappa$. Differentiating the other factors costs at most
+Their integrals against fixed smooth label tests of compact support
+are $O(r)$ by parts. The main term is $\xi\psi_r K_{ij}$.
+All other terms are bounded in absolute value by
 \[
-    C\big(r(1+G)+r^2 |H|\big)
+   C\big(r(1+G)+r^2 |H|+r^2\ell\big)
        + C\xi\,\mathbf 1_{\{\delta r\le |(R,Z)|_{\rm Euc}\le r\}},
 \]
 where $\delta>0$ is fixed. Indeed, on the support $q\le Cr$.
 A derivative of $\psi_r$ costs $1/r$ and multiplies $Z=O(r)$, so
 \eqref{igr}--\eqref{igz} give the bound, including $K$ on the
-transition annulus. Use zero for target errors off the active chart.
-The first term tends to zero in slice $L^1$ along a sequence $v\uparrow0$,
-since its square is integrable in $\du\dx\,\dv/|v|$. The last
-term tends to zero a.e.\ by \eqref{sqrt} on $A$, by positivity of
-the limiting $R$ on the other retained rays, and by vanishing of
-$\xi$ in the remaining case. Dominated convergence applies to that
-term and to $\xi\psi_r$. Thus
+transition annulus. The time cutoff contributes
+$\xi'\psi_r\ell Z_i Z_j=O(r^2\ell)$. Use zero for $\ell,G$ off
+the active chart. The key additional fact is
 \[
-           0\le -c_0\int_A\phi\lim_{v\uparrow0}\xi(t)\du\dx.
+                  \int\ell\du\dv\dx<\infty ,
 \]
-It follows that $A$ has measure zero. The sign here comes from
-discarding a nonpositive term in an upper bound for the divergence.
+by $\partial_v t=a\ell$ and the bounded range of time on each
+stopped ray. Thus $r^2\ell$ is integrable in $\du\dx\,\dv/|v|$.
+The terms $r(1+G)$ and $r^2|H|$ are square integrable in this
+measure. Since $\dv/|v|$ has infinite mass, all three errors tend
+to zero in slice $L^1$ on a common sequence $v\uparrow0$.
+The annulus term tends to zero a.e.\ by \eqref{sqrt} on $A$,
+positivity of the limiting $R$ on the other rays with positive
+limiting $\xi$, and vanishing of $\xi$ in the remaining case.
+Dominated convergence applies to that term and to $\xi\psi_r$.
+By the weak-star convergence of $K(v)$ it follows that
+\[
+           \mathbf 1_A(\lim_{v\uparrow0}\xi(t)) K_0=0
+                                \quad\text{a.e.}
+\]
+This argument neither takes a derivative of $K_0$ nor interchanges
+a moving pointwise limit with weak convergence. The factor
+$\xi\psi_r$ converges strongly in label $L^1$.
 
-On almost every ray retained below $t_2$, $R$ is now bounded above
-and away from zero on a late segment. Equations \eqref{vars} and
-\eqref{vrates} bound $k,\ell$ and therefore the images of $L,N,e_i$.
-The metric identity bounds the inverse as well. This proves the
-stopped version of Theorem~\ref{th:ray}. Every ray staying eventually
-in a compact temporal chart has a limit by the causal speed bound.
-It is covered by one of countably many choices of subchart, rational
-initial slice and label box, with a suitable time margin. This proves
-the theorem.
-
-\paragraph{If the entire box is in the chart.}
-Without stopping, take $\xi=1$. The same test can then be made on
-individual components $\partial_i(\psi_r Z_j)$. If $K$ extends
-continuously, it gives $\mathbf 1_A K(0)=0$ a.e. Hence even a
-nonzero limiting shear with zero trace suffices for the ray conclusion
-on such a box. The signed version will be used in the case of a single
-causal endpoint.
+On almost every ray retained below $t_2$ with $K_0\ne0$, $R$ is
+now bounded above and away from zero on a late segment.
+Equations \eqref{vars} and \eqref{vrates} bound $k,\ell$ and
+therefore the images of $L,N,e_i$. The metric identity bounds the
+inverse as well. Every ray staying eventually in a compact temporal
+chart has a limit by the causal speed bound. It is covered by one
+of countably many choices of subchart, rational initial slice and
+label box, with a suitable time margin. This proves
+Theorem~\ref{th:ray}.
 
 \section{A single ray forces many retained rays}\label{sec:hit}
 Suppose one outgoing ray has an endpoint in a chart. Start the
@@ -380,11 +399,23 @@ derivative. We used $\partial_i\gamma^{ij}+\gamma^{hl}C^j_{hl}
 $2\zeta_i+\partial_i\log a=\gamma_{ij}\partial_v b^j/a$.
 In particular no $v$ derivative of $a$ was estimated, and the
 remaining large trace occurs with a nonnegative multiplier.
-By \eqref{contract} and the one-sided bound on $\theta$,
+A density version of this identity will allow us to use the sign
+on the face itself. Put $\sigma_s=\sigma(u,-s,x)$,
+$b_s=b(u,-s,x)$, $A=a\gamma^{-1}$ at the hit. At fixed $t$,
 \begin{equation}\label{ellineq}
-     \diver_x(A\nabla_x s)\le -c_0+C(W+|Z|+RG),
-                     \qquad A=a\gamma^{-1}.
+ \diver_x(\sigma_s A\nabla_x s)
+   =\partial_u\sigma_s+\diver_x(\sigma_s b_s)
+       +\sigma_s\big(m R^2\theta+R\,\gamma^{ij}T(E_i,E_j)\big).
 \end{equation}
+Indeed, differentiating the density in the angular flux produces
+the correction $-\,\sigma_s\theta |Z|^2$ in addition to the term
+cancelling the fixed-$v$ derivative of $\log\sigma$.
+In $\partial_u\sigma_s+\diver_x(\sigma_s b_s)$ the correction
+relative to $\sigma_s\kappa$ is
+$-\sigma_s(W\theta+\partial_v b^i Z_i/a)$. The remaining
+coefficient is $2W-|Z|^2=mR^2$. We use the upper bound
+$C(R^2+RG)$ for the last term of \eqref{ellineq}.
+This avoids requiring convergence of $\kappa$ along a graph.
 
 \subsection{Quadratic contact and the dimension of the screen}
 Let the central label have longitudinal coordinate $u_0$. Translate
@@ -471,27 +502,54 @@ test $\phi$ with compact support in the interior of $Q_r$,
 \end{align*}
 The inequality uses \eqref{control} and the limit uses
 $\lambda_\epsilon(s)\to1$ a.e. The differentiated cutoff is supported
-away from the zero set. Testing \eqref{ellineq} with
-$\phi\lambda_\epsilon(s)$ now proves it in distributions throughout
-the cylinder. The nonpositive part of $W\theta$ had already been
-discarded, so its integrability across the zero set is unnecessary.
+away from the zero set. In fact the same calculation shows
+$\int\phi\lambda_\epsilon' W\to0$. The translated form of
+\eqref{ellineq} uses $B_s$ instead of $b_s$. Test it with
+$\phi\lambda_\epsilon(s)$ after bounding its last term from above.
+Both the flux term and the derivative along
+$\partial_u+B_s\cdot\nabla_y$ cost at most a constant times
+$\int\phi\lambda_\epsilon' W$ when they hit the cutoff. Thus
+throughout the cylinder in distributions,
+\begin{equation}\label{densineq}
+  \diver_y(\sigma_s A\nabla_y s)\le
+       \partial_u\sigma_s+\diver_y(\sigma_s B_s)+C(R^2+RG).
+\end{equation}
+No claim of integrability of the negative part of the last term
+in \eqref{ellineq} across the zero set is needed.
 
 \subsection{Contradiction at the origin}
 Rescale only the screen, setting $s_r(t,u,z)=r^{-2}s(t,u,rz)$ for
 $|z|<1$. By \eqref{quad} and \eqref{mass} these functions are bounded
 in $L^2_{t,u}H^1_z$, with $0\le s_r\le C_J |z|^2$. Take a weak limit
 $S$ on a subsequence. The pointwise bounds pass by weak closedness.
-On the rescaled domain the coefficients of the angular operator
-converge uniformly to $A_0(u)=(a\gamma^{-1})(u,0,x_0(u))$.
-The positive error in \eqref{ellineq} tends to zero in $L^1$ by
-\eqref{mass}--\eqref{small} after division by $r^2$. Therefore
+On the rescaled domain the matrix on the left of \eqref{densineq}
+converges uniformly to
+$\sigma_*(u)A_*(u)=(\sigma a\gamma^{-1})(u,0,x_0(u))$.
+The positive error on the right tends to zero in $L^1$ by
+\eqref{mass}--\eqref{small} after division by $r^2$.
+
+It remains to evaluate the first two terms on the right against
+a fixed nonnegative test in $(t,u,z)$. Compare the rescaled expression
 \[
-         -\diver_z(A_0(u)\nabla_z S)\ge c_0
-                       \qquad\text{in distributions}.
+    \partial_u\sigma_s(t,u,rz)+
+        \diver_z\left(\sigma_s(t,u,rz)\frac{B_s(t,u,rz)}r\right)
+\]
+to that with $s$ replaced by zero. Their difference tends to zero
+in distributions. Indeed $\sigma_s-\sigma_0=o(1)$ uniformly with
+the same translated arguments, $|B_s|\le C_J r$ and
+$|B_s-B_0|\le C_J r^2$ by \eqref{quad} and \eqref{reg}. The
+expression with $s=0$ is exactly
+$(\sigma_0\kappa_0)(u,x_0(u)+rz)$, bounded above by
+$-c_0\sigma_0(u,x_0(u)+rz)$ by \eqref{contract}.
+This uses an a.e.\ inequality on label space, preserved by each
+nonsingular rescaling. We have obtained
+\[
+    -\diver_z(\sigma_*(u)A_*(u)\nabla_z S)
+                \ge c_0\sigma_*(u)\qquad\text{in distributions}.
 \]
 This holds on the unit disk at a.e.\ fixed $(t,u)$, by testing
 products and using a countable dense family of nonnegative angular
-tests. Compare with $w=\delta(1-|z|^2)$ with $2\delta\tr A_0\le c_0$,
+tests. Compare with $w=\delta(1-|z|^2)$ with $2\delta\tr A_*\le c_0$,
 $\delta>0$ uniform. Testing the difference with
 $(w-S)_+\in H^1_0$ gives $S\ge w$. This contradicts $S\le C_J|z|^2$
 near zero. The retained set consequently has positive measure.
@@ -553,6 +611,30 @@ interior label. Otherwise it would have an interior limit where
 the inverse continues. This proves the desired smooth crossing in
 the case of an initial outgoing ray. For a product contained in a
 larger spacetime, the conclusion here is local to the optical product.
+
+\begin{cor}[Necessary geometry of collapse]\label{cor:collapse}
+Under \eqref{base}--\eqref{reg} and $\Ric(L,L)\ge0$, on any label
+region without a smooth timelike crossing from the face, the set of
+rays having target endpoints is supported, modulo null sets, on
+$\{K_0=0\}$. If all rays there have endpoints, the limiting screen
+metric is preserved by the incoming flow.
+\end{cor}
+\begin{proof}
+The endpoint rays are covered by countably many retained sets in
+the stopped charts of Section~\ref{sec:stop}, by second countability.
+A positive measure family with $K_0\ne0$ would give a straight
+exit by the preceding argument. For the last assertion use
+$K_0=0$ a.e.\ and the flow $\Phi_0$ of $b_0$. Its angular maps are
+bi-Lipschitz. The identity
+$\partial_u(\Phi_0^*\gamma_0)=2\Phi_0^*K_0$ holds for a.e.\ initial
+label in the absolutely continuous sense in $u$. Indeed the angular
+derivative of the flow solves the variational equation with
+coefficient $D b_0$ along a.e.\ flow line, by differentiating
+the integral equation in weak angular derivatives. The chain
+rule applies since the flow on $(u,x)$ is bi-Lipschitz and the
+limiting coefficients are Lipschitz. Thus the pulled-back metric
+is constant along the flow in this a.e.\ sense.
+\end{proof}
 
 \section{From a causal approach to a retained outgoing ray}\label{sec:deform}
 We supply the reduction for a general causal curve. This step uses
@@ -972,8 +1054,9 @@ criterion in the Opus note \cite{opus}. It is independent of the mixed
 vacuum calculation. In particular a uniform $L^q$ bound on the
 transition with $q>2$ is unnecessary.
 
-Suppose a late product lies in a compact temporal chart and the
-conclusion of Theorem~\ref{th:ray} holds. Take a smooth frame
+Suppose a late product lies in a compact temporal chart and
+the full transition is bounded along almost every ray, as supplied
+by Theorem~\ref{th:ray} when $K_0\ne0$ a.e. Take a smooth frame
 $\mathsf e$ parallel in $v$ and uniformly bounded with bounded inverse
 in source coordinates. These last bounds follow for a parallel null
 frame under \eqref{base}--\eqref{reg}. For example take $L$ as one
@@ -1066,14 +1149,13 @@ endpoints gives no smooth timelike crossing there, in agreement
 with the accessibility distinctions in \cite{cs,li}. The parameter
 $d$ in this example is unrelated to the length of a box.
 
-A strict sign in \eqref{contract} is used twice, on the stopped
-angular cutoff and on the fixed-time surfaces. The proof works in
-any open neighbourhood where that sign is uniform, however small
-the lower bound. Mere negativity for $v<0$ with a vanishing limit
-has not been substituted for this hypothesis. Also a component
-derivative of $\gamma$ at fixed coordinates need not be the incoming
-deformation in the presence of shift. The relevant quantity is $K$.
-
+The sign in \eqref{contract} is used to locate a positive measure
+of retained rays from just one endpoint and to guarantee $K_0\ne0$
+there. The bound on the individual rays uses no sign. In particular
+mere negativity for $v<0$ with a vanishing limit has not been
+substituted for \eqref{contract}. A component derivative of $\gamma$
+at fixed coordinates need not be the incoming deformation in the
+presence of shift. The relevant tensor is $K_0$.
 
 \subsection{A strict interior sign alone is insufficient}
 We first exhibit the effect in closed form on the same vacuum
@@ -1131,7 +1213,122 @@ integration off a shrinking square and passage to the limit.
 Direct substitution gives the original metric. This example changes
 the foliation and retains the local isometries of the wave.
 
-\clearpage
+An example with no local Killing fields, $K=V\mathbf 1+o(|V|)$,
+and the same logarithmic profile is given in the companion note
+\emph{A nonsymmetric vacuum corner with contracting cuts}.
+
+\section{A version using one square-integrable connection form}
+\label{sec:weak}
+The boost estimate itself needs much less source regularity than
+the argument producing nearby timelike crossings. Here is a separate
+form useful for a collapsing family. Write
+\[
+       \nu_i=\zeta_i+\partial_i\log a
+          =\frac{\partial_i a+\gamma_{ij}\partial_v b^j}{2a}.
+\]
+
+\begin{thm}\label{th:weak}
+Assume only \eqref{base}, $\Ric(L,L),\Ric(N,N)\ge0$, and
+$\nu\in L^2_{\rm loc}$ up to the face. There is a locally bounded
+measurable $\kappa_0$ such that
+\[
+      \partial_u\sigma_0+\partial_i(\sigma_0 b_0^i)
+                          =\sigma_0\kappa_0
+                  \quad\text{in distributions}.
+\]
+In the target setting of Theorem~\ref{th:ray} the full boost is
+bounded along almost every retained ray where $\kappa_0\ne0$.
+The assertion does not require first derivatives of the angular
+metric to be bounded or square integrable up to the face.
+\end{thm}
+
+\begin{proof}
+The normalized incoming field $N/a$ is affine. Its Raychaudhuri
+equation gives
+\[
+         N(\kappa/a)=-\frac{|K|^2+\Ric(N,N)}{a}
+                              \le-\tfrac12 a(\kappa/a)^2 .
+\]
+On a smaller label box we can follow the $N$ flow a fixed $u$
+distance in both directions, by boundedness of $b$ and smoothness
+at fixed $v<0$. This bounds $|\kappa|$ uniformly. Indeed a large
+positive value forces blow-up to the past and a large negative one
+to the future by the reciprocal inequality. Thus
+$\partial_u\sigma+\partial_i(\sigma b^i)=\sigma\kappa$ converges
+weak-star in $L^\infty$ to the stated density. Also
+\begin{equation}\label{incoming}
+           \sup_{v_0<v<0}\int |K|^2\du\dx<\infty
+\end{equation}
+on smaller boxes. One can integrate the displayed Raychaudhuri
+equation against $\sigma$ times a fixed label cutoff, integrating
+$N$ by parts using this same density relation.
+
+The slice estimate \eqref{kslice} is unchanged. In \eqref{vrates}
+the right side can be replaced by $C(|\nu|+G)$, by \eqref{r}--\eqref{z}.
+Thus \eqref{sqrt} holds on $A$. For the angular test set
+$\bar Z=Z/a$, $\bar R=R/a$, $d_*=(|\bar Z|_\gamma^2+\bar R^2)^{1/2}$.
+Equations \eqref{ri}--\eqref{zi} give
+\[
+ |D\bar Z-K/a|+|D\bar R|
+        \le C\big(|H|d_*^2+(|\nu|+G)d_*\big).
+\]
+In fact differentiating the factor $a^{-1}$ combines the two
+connection terms into $\nu$. In particular no derivative in $v$
+of that factor has been used.
+
+Take a smooth nonnegative radial cutoff $\psi$, one on $[0,1]$
+and zero on $[2,\infty)$, and test
+\[
+          \partial_i\big(\sigma\xi(t)\psi(d_*/r)\bar Z^i\big),
+                           \qquad r=\sqrt{|v|}.
+\]
+The uncut angular divergence is $\sigma D_i\bar Z^i$, and
+$|D d_*|\le |D\bar Z|+|D\bar R|$ by metric compatibility. Thus
+the main term is $\xi\psi\,\sigma\kappa/a$. The errors are bounded
+by a constant times
+\[
+        r(|\nu|+G)+r^2(|H|+\ell)
+                  +\xi |K|\,\mathbf 1_{\{r\le d_*\le2r\}} .
+\]
+The annulus term vanishes in slice $L^1$ by \eqref{incoming} and
+dominated convergence for its cutoff. For the others use the sequence
+argument of Section~\ref{sec:stop}. The limit of the principal term
+is $\mathbf 1_A(\lim\xi)\sigma_0\kappa_0/a_0$ in distributions.
+The tested divergence tends to zero, proving the claim.
+\end{proof}
+
+\begin{cor}[Collapse on a whole box]\label{cor:whole}
+Suppose a whole late box stays in a compact temporal chart.
+Let $t_0(u,x)$ be its limiting target time. Under
+Theorem~\ref{th:weak}, if $t_0$ is constant along the limiting
+incoming direction in the weak sense
+\begin{equation}\label{weakconst}
+  \int t_0\sigma_0
+    \left((\partial_u+b_0^i\partial_i)\phi+\kappa_0\phi\right)\du\dx=0
+    \quad\text{for all smooth compactly supported label tests }\phi,
+\end{equation}
+then $\kappa_0=0$ a.e. Under \eqref{base}--\eqref{reg} and
+$\Ric(L,L)\ge0$ the same hypothesis forces $K_0=0$ a.e.
+\end{cor}
+\begin{proof}
+At fixed $v$ integrate $\phi\sigma k$ by parts along $N$.
+As $v\uparrow0$ the result tends to the negative of the integral
+in \eqref{weakconst}, since $t\to t_0$ boundedly on the box and
+$\sigma\kappa$ converges weak-star. For nonnegative tests Fatou
+implies $\liminf k=0$ a.e.\ along a fixed sequence. But the ray
+bound and $2k\ell\ge m$ bound $k$ away from zero on almost every
+ray with $\kappa_0\ne0$, or with $K_0\ne0$ for
+Theorem~\ref{th:ray}.
+\end{proof}
+
+In the Lipschitz setting, collapse of each incoming interval to a
+point implies \eqref{weakconst} by changing variables along the
+incoming flow and differentiating its volume density. In particular
+when $b_0=0$, a time limit depending only on $x$ suffices.
+Only a.e.\ bounds along rays have been proved. These arguments do
+not assert a single bound independent of the label, or an
+$L^q$ bound for any $q>2$.
+
 \subsection{What this implies for the main question}
 The formulation of four-dimensional vacuum strong cosmic censorship
 in \cite{statement} requires a smooth timelike exit. On a known open

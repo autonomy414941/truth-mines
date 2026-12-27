@@ -1,0 +1,506 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A nonsymmetric vacuum corner with contracting cuts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+{\sffamily\bfseries\LARGE\color{ink}
+A nonsymmetric vacuum corner\\[3pt] with contracting cuts\par}
+\medskip
+
+\noindent
+Does a strictly negative incoming expansion exclude the collapse of a
+whole face of a weak null singularity, even without any symmetry of
+the source? The answer depends on what is required at the limiting
+face. The companion note \cite{boost} gives an obstruction for
+expansion bounded away from zero on the negative side. Here we
+construct a counterexample to imposing just a pointwise interior sign.
+It has no local Killing vector fields. We use a metric of the Kundt
+class \cite{kundt}, the logarithmic wave in \cite{opus}, and the
+corner geometry of \cite{cs,li}. All the calculations below are local.
+
+\begin{thm}\label{main}
+There is a smooth Ricci-flat four-metric on a bounded double-null
+product, in coordinates $(U,V,z)$ with $V<0$, of the form
+\begin{equation}\label{optical}
+   -2a\,dU\,dV+
+       \gamma_{ij}(dz^i-b^i dU)(dz^j-b^j dU),\qquad z\in B\subset\R^2,
+\end{equation}
+with the following properties on a late product.
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item No nonzero Killing field exists on any open subset.
+The coefficients are continuous and uniformly nondegenerate up
+to $V=0$, with $\partial_{U,z}(a,b,\gamma)$ and $\partial_V b$
+bounded.
+\item With $N=\partial_U+b$, $L=a^{-1}\partial_V$ future along
+the incoming and outgoing null directions, respectively,
+\[
+ K=\tfrac12(\partial_U+\mathcal L_b)\gamma
+        =V\mathbf 1+o(|V|),\qquad
+ H=\frac{1}{2a}\partial_V\gamma,\qquad \tr_\gamma H<0 .
+\]
+Thus the incoming form is strictly negative definite at every
+interior point of this product. Also $\partial_U\gamma\ne0$ there.
+The cuts are open disks, with no assertion of a closed trapped surface.
+\item The trace-free outgoing form satisfies
+\[
+       |\widehat H|_\gamma\asymp
+          |V|^{-1}\log(1/|V|)^{-3/2}.
+\]
+It belongs to $L^1(dV)$ and to no $L^p(dV)$ for $p>1$ on any
+late ray. In particular every open patch has infinite optical energy.
+\item For each $0<d<1/2$ there is a $\W$ Lorentzian extension into
+which all outgoing rays converge, with the whole $U$ interval at
+each $z$ having just one limiting point. The coordinate transition
+has norm comparable to $|V|^{d-1}$. None of the resulting corner
+points is accessible from the product by a smooth timelike crossing.
+\end{enumerate}
+\end{thm}
+The limiting incoming form in this example is zero. There is a
+distinguished recurrent null line, even though there are no local
+continuous isometries generated by vector fields. The new optical
+foliation is essential to the interior sign.
+
+\section{A vacuum family with no local Killing fields}
+Use coordinates $(q,r,X,Y)$ with $r<0$, put $c=c(r)=r^8$ and let
+$P(r)$ be any smooth function in the open interval. Define
+\begin{align}
+  g&=-2\,dq\,dr+dX^2+dY^2+2W\,dX\,dr+\mathcal H\,dr^2,
+          \qquad W=-cY^2/2,\label{g}\\
+  \mathcal H&=P(X^2-Y^2)+c^2 Y^4/6
+                +c(X^3-3XY^2)+cqX .\label{h}
+\end{align}
+The determinant is $-1$ and the signature is Lorentzian.
+For a direct curvature check in the more general metric with
+angular one-form $W_i$ independent of $q$ and
+$\mathcal H=H_0+q T$, write $F_{ij}=\partial_i W_j-\partial_j W_i$.
+The inverse components besides the identity screen are
+$g^{qr}=-1$, $g^{qi}=W_i$ and $g^{qq}=|W|^2-\mathcal H$.
+In the Ricci formula the connection trace vanishes, giving as
+the only potentially nonzero components
+\begin{align*}
+  2\Ric_{ri}&=\partial_j F_{ij}-\partial_i T,\\
+  2\Ric_{rr}&=-\Delta\mathcal H+2\partial_r\diver W
+       -2W\cdot D T-T\diver W+\tfrac12 F_{ij}F_{ij}.
+\end{align*}
+Here all screen derivatives are Euclidean. In \eqref{g}--\eqref{h},
+$F_{XY}=cY$, $T=cX$ and $\diver W=0$. The positive contributions from $-2W\cdot D T$ and the curl term are each $c^2Y^2$ and
+$\Delta\mathcal H=2c^2Y^2$. Hence the metric is vacuum for any $P$.
+
+\subsection{Intrinsic null line}
+For $k=\partial_q$ the connection gives
+$\nabla k=-\tfrac12 T\,dr\otimes k$. The line is the only
+recurrent null line. In fact, with
+$R(A,B)=[\nabla_A,\nabla_B]-\nabla_{[A,B]}$, pair symmetry gives
+\[
+     g(R(k,\partial_r)A,B)
+       =g(R(A,B)k,\partial_r)=\tfrac12(dT\wedge dr)(A,B).
+\]
+Any recurrent null direction $l$ is invariant under this curvature
+endomorphism. If independent of $k$, it has $g(k,l)\ne0$. Since
+the endomorphism annihilates $k$ and is skew, its eigenvalue on
+$l$ must then be zero. But $dT\wedge dr=c\,dX\wedge dr$, so
+$dr(l)=0$, which forces a null $l$ to be parallel to $k$.
+Local isometries preserve the unique line and its orthogonal
+hyperplanes $\ker dr$.
+
+\subsection{Eliminating the Killing equations}
+It suffices to work on an arbitrary small coordinate box.
+For a Killing field the $r$ component thus depends only on $r$ and
+the screen components are independent of $q$. The $qr$ and screen
+equations now give the form
+\[
+   A(r)\partial_r+(-A' q+B(r,X,Y))\partial_q
+     +(p(r)-\omega(r)Y)\partial_X+(s(r)+\omega(r)X)\partial_Y .
+\]
+Indeed the screen equations are the Euclidean Killing equations
+at fixed $r$. For the two $ri$ equations the curl gives
+\[
+               (A c)'Y+c(s+\omega X)+2\omega'=0.
+\]
+It follows that $\omega=s=0$ and $(Ac)'=0$. Substitution gives
+$B=p' X+m(r)$. In the $rr$ equation the coefficient of $X^3$
+is $Ac'+2A'c$. Its vanishing implies $A'=0$ and then $A=0$
+because $c'\ne0$. The coefficient of $q$ at $X=Y=0$ in the
+polynomial identity is $pc+2A''$, so $p=0$. The remaining
+equation $mcX-2m'=0$ implies $m=0$. Comparing polynomial
+coefficients is valid on every open box, including boxes missing
+the coordinate origin. This proves the asserted lack of local
+Killing fields.
+
+\section{Prescribing the singular profile}
+For $s=-r>0$ with $\ell=\log(1/s)>4$, put
+\[
+ F(s)=1+\ell^{-2},\qquad
+ \beta(s)=\int_0^s
+      \frac{\sqrt{2(1-3/\log(1/t))}}
+           {t\log(1/t)^{3/2}\sqrt{1+\log(1/t)^{-2}}}\dd t .
+\]
+Thus $\beta_s^2=-F_{ss}/F$ and $\beta$ has limit zero.
+Write $p_1(r)=F e^{-\beta}$, $p_2(r)=F e^\beta$ and now fix
+\[
+              P=p_1''/p_1=-p_2''/p_2 .
+\]
+The equality follows on adding the two logarithmic second derivative
+expressions. In the whole paper primes refer to ordinary $r$ derivatives
+when the argument is $r$. Both factors tend to one and
+\begin{equation}\label{pbd}
+        |r|^j|p_i^{(j)}|\le C_j\ell^{-3/2}\quad(j\ge1).
+\end{equation}
+This follows by applying $s\partial_s$ repeatedly to the displayed
+formulas.
+
+Change variables by
+\[
+ X=p_1 x^1,\quad Y=p_2 x^2,\qquad
+ q=u+D,\quad
+ D=\tfrac12\sum_i p_i p_i'(x^i)^2 .
+\]
+Although $D$ can diverge, the change is smooth and invertible
+for every interior $r$ and \eqref{g} is defined for every $q$.
+The quadratic wave part now has Rosen form. Write
+$\gamma_0(r)=\operatorname{diag}(p_1^2,p_2^2)$.
+The complete metric becomes
+\begin{equation}\label{rosen}
+   g=-2\,du\,dr+\gamma_{0,ij}(r)dx^i dx^j
+             +2w_i\,dx^i dr+(h_0+u h_1)dr^2,
+\end{equation}
+where, using $X,Y$ as above,
+\begin{align*}
+     w_1&=-cY^2 p_1/2,\qquad w_2=0,\qquad h_1=c X,\\
+     h_0&=-cY^2 p_1' x^1+c^2 Y^4/6+c(X^3-3XY^2)+cXD .
+\end{align*}
+On bounded transverse sets, with any fixed number of $x$ derivatives,
+\begin{equation}\label{orders}
+  |(r\partial_r)^j(w,h_1)|\le C_j |r|^8,\qquad
+  |(r\partial_r)^j h_0|\le C_j |r|^7\qquad(j\ge0).
+\end{equation}
+In particular the terms breaking the symmetries have uniformly small
+coefficients in the coordinates of \eqref{rosen}.
+
+\section{Constructing the weak extension}\label{sec:ext}
+Work on any bounded $u,x$ patch of \eqref{rosen} with $s$ small.
+For fixed $0<d<1/2$ set
+\[
+     P_0=-s^d,\qquad Q_0=u\,s^{1-d},\qquad
+             \nu=(1-d)/d>1.
+\]
+Keep the angles $x$ unchanged. In these coordinates the longitudinal
+part $-2\,du\,dr$ becomes
+\[
+ -\frac{2}{d}\,dP_0\,dQ_0
+       -\frac{2(1-d)}{d^2}\frac{Q_0}{-P_0}\,dP_0^2.
+\]
+Extend the coefficient $Q_0/(-P_0)$ from the image by
+\[
+    \frac{Q_0}{-P_0}\,\psi(Q_0/|P_0|^\nu)
+                  \quad(P_0<0),\qquad 0\quad(P_0\ge0),
+\]
+where $\psi$ is smooth with compact support and equals one on
+the $u$ range. This is continuous since $\nu>1$. Its derivative
+is bounded by $C/|P_0|$ on a region of width $O(|P_0|^\nu)$,
+so its squared gradient is integrable. For the transverse block use
+\[
+      \gamma_0\big(-\max(|P_0|,|Q_0|)^{1/d}\big).
+\]
+Since $|Q_0|\le C|P_0|^\nu$ this is correct on the image after
+shrinking. The squared gradient integral near the origin is bounded
+by a constant times
+$\int_0^\epsilon\rho^{-1}\log(1/\rho)^{-3}\dd\rho$ by
+\eqref{pbd}. Both extensions have the indicated weak derivatives,
+by integrating away from a shrinking square and using continuity.
+
+The remaining terms when $P_0<0$ are
+\[
+    \frac{2}{d}s^{1-d}w_i\,dx^i dP_0
+    +\frac{1}{d^2}\big(s^{2-2d} h_0
+                      +s^{1-d}Q_0 h_1\big)dP_0^2 ,
+           \qquad s=(-P_0)^{1/d}.
+\]
+Extend them by zero across $P_0=0$. They are $C^1$ there by
+\eqref{orders}. The determinant of the resulting four-metric is
+$-\det(\gamma_{\rm ext})/d^2$ and its signature is Lorentzian
+throughout a neighbourhood. Take a connected open box in these
+coordinates which contains the image of a smaller collar and an
+open piece of the corner. This gives a proper smooth open isometric
+embedding into a $\W$ target. No equation is imposed on this target
+outside the image.
+
+A curve in the image ending at $P_0=Q_0=0$ satisfies
+$|Q_0|=O(|P_0|^\nu)$. If its terminal tangent exists, $\dot Q_0=0$
+there, and the limiting metric gives nonnegative squared length.
+In particular even an endpoint reached by a null geodesic here
+need not be reachable by a smooth timelike curve from the collar.
+
+\section{Double-null coordinates and the incoming sign}
+The old $r$ is optical, but $\partial_u$ generates an undeformed
+screen along its levels. We now construct both null coordinates.
+All domains below may be chosen uniformly on nested bounded balls
+and intervals near $r=0$. In estimates $O_j(\rho^m)$ means a
+bound by $C_j|\rho|^m$ including all derivatives of order at most
+$j$ in the nonsingular variables. We specify separately which
+weighted derivatives in the remaining variable are included.
+
+\subsection{First null coordinate}
+Look for the level sets of $U$ as graphs $u=A(U,r,x)$ with
+$A(U,0,x)=U$. They are null precisely when
+\begin{equation}\label{first}
+  A_r=\tfrac12\big(h_0+A h_1-|D_x A-w|_{\gamma_0^{-1}}^2\big).
+\end{equation}
+In fact the restriction of \eqref{rosen} to the graph has
+zero Schur complement of its positive screen block.
+The coefficients extend continuously to $r=0$, with all angular
+derivatives continuous there. The equation has a solution smooth
+for $r<0$ with
+\begin{equation}\label{Aest}
+  A-U=O_j(r^8),\qquad
+  (r\partial_r)^k(A-U)=O_{j,k}(r^8)
+\end{equation}
+in the variables $(U,x)$ for every fixed $j,k$.
+
+Here and below we recall the elementary characteristic construction
+to control regularity at the singular end. For an equation
+$f_\rho=F(\rho,x,f,Df)$, with possible auxiliary parameters,
+integrate
+\[
+    x'=-F_p,\qquad f'=F-p\cdot F_p,\qquad
+                    p'=F_x+F_f p
+\]
+from the initial graph, with $p$ the gradient on that graph.
+The pulled-back one-form $df-p\cdot dx$ on the initial labels
+satisfies the homogeneous equation with coefficient $F_f$,
+so stays zero. As long as the projection to $x$ is invertible,
+the solution thus gives the desired graph. In \eqref{first} start
+at $r=0$ with $p=0$ and $f=U$. The vector field is continuous in
+$r$ and uniformly smooth in the phase and parameter variables
+on a slightly larger compact set. Its value there on the initial
+graph, including each derivative in its initial labels, is
+$O(|r|^7)$ by \eqref{orders}. Integration and Gronwall therefore
+bound the difference of the flow from the initial graph by
+$O_j(r^8)$, by differentiating the integral equation in the
+labels. In more detail the highest derivative of the difference
+satisfies a linear integral equation with bounded coefficients
+and forcing $O_j(|r|^7)$ in the integrand, using the lower
+derivative bounds. The projection differs from the identity by
+$O_1(r^8)$, so it is invertible over a fixed smaller ball.
+Weighted derivatives in \eqref{Aest} follow recursively from
+\eqref{first}, \eqref{orders} and \eqref{pbd}. No differentiability
+of $\gamma_0$ at $r=0$ is used.
+
+Solve next for $x=\Psi(U,r,z)$ from
+\begin{equation}\label{shiftflow}
+  \partial_r\Psi=\gamma_0^{-1}(D_x A-w)(U,r,\Psi),
+           \qquad \Psi(U,0,z)=z .
+\end{equation}
+This is the screen velocity of the null direction on $U$ constant.
+The same ODE estimates give $\Psi-z=O_j(r^9)$ in $(U,z)$, also
+after any fixed number of $r\partial_r$ derivatives. In particular
+$\Psi_z$ is invertible. Completing the square yields exactly
+\[
+ g=-2a_1\,dU\,dr+
+       h_{ij}(dz^i-b_1^i dU)(dz^j-b_1^j dU)
+\]
+with
+\[
+      a_1=A_U(U,r,\Psi),\quad h=\Psi_z^{\,T}\gamma_0\Psi_z,
+                    \quad b_1=-\Psi_z^{-1}\Psi_U .
+\]
+In particular $a_1-1=O_j(r^8)$,
+$b_1=O_j(r^9)$ and $h-\gamma_0=O_j(r^9)$ with the same
+weighted derivative bounds. The transformations are smooth
+diffeomorphisms onto their images. For the first one use
+$A_U>0$ at fixed $(r,x)$ and for the second use closeness to
+the identity on a convex screen.
+
+\subsection{Second null coordinate}
+Take $f(z)=1+|z|^2/2$ on a small ball disjoint from the origin.
+For small $V<0$ solve
+\begin{equation}\label{second}
+ C_U+b_1(U,C,z)\cdot D_z C+
+       \frac{a_1(U,C,z)}{2}|D_z C|_{h(U,C,z)^{-1}}^2=0,
+            \qquad C(0,V,z)=V f(z).
+\end{equation}
+Use $r=C(U,V,z)$. The graph condition is again the zero Schur
+complement, now with $V$ fixed. To justify estimates uniformly
+in $V$, set $C=V D$. The right side of the equation for $D_U$ is
+\[
+      -b_1(U,V D,z)\cdot D_z D
+        -\tfrac12 V a_1(U,V D,z)|D_z D|_{h(U,V D,z)^{-1}}^2 .
+\]
+On compact phase sets with $D$ bounded away from zero the Hamiltonian
+and all its phase derivatives are $O(|V|)$. This also holds with
+any fixed number of $V\partial_V$ derivatives, since
+$V\partial_r$ at $r=V D$ equals $D^{-1}r\partial_r$ on the
+coefficient. The characteristic system above, this time on a fixed
+small $U$ interval on both sides of zero, is a perturbation of the
+constant flow by $O(|V|)$ in every fixed number of derivatives.
+The projected flow remains invertible on a smaller ball. Differentiating
+the integral equations in $\log(-V)$ gives the same estimates by
+induction. Thus, uniformly with $U,z$ derivatives,
+\begin{equation}\label{Cest}
+   C=V f+O_j(V^2),\qquad C_V=f+O_j(|V|).
+\end{equation}
+The error in the first estimate retains its order under fixed
+powers of $V\partial_V$. This proves $C_V>0$ and $|C|\asymp|V|$.
+Completing the square gives the desired product \eqref{optical}
+with
+\begin{equation}\label{final}
+ a=a_1 C_V,\qquad b=b_1+a_1 h^{-1}D_z C,\qquad
+             \gamma=h ,
+\end{equation}
+using coefficients at $(U,C,z)$ on the right. Both $L$ and
+$N$ are future for the time orientation of increasing optical
+coordinates.
+
+\subsection{Checking the limits}
+The coefficients tend to $(f,0,\mathbf 1)$.
+The derivative bounds in Theorem~\ref{main} follow from
+\eqref{pbd}, \eqref{Cest} and \eqref{final}. For instance
+$D_z\gamma$ contains $h_r D_z C$ which is $o(1)$, and
+$\partial_V b$ contains a term of size $O(|V|\,|\partial_r h|)$
+which is bounded. In particular
+\[
+    D_z b=V D_z^2 f+o(|V|),\qquad
+    C_U+b\cdot D_z C=\tfrac12 a_1 |D_z C|^2_{h^{-1}}=O(V^2).
+\]
+The unshifted $U,z$ derivatives of $h$ at fixed $r$ are $O(r^9)$.
+Therefore the derivative of the components of $\gamma$ along
+$N$ is $O(V^2)|h_r|+O(|V|^9)=o(|V|)$. The two remaining terms
+in the Lie derivative give $K=V D_z^2 f+o(|V|)=V\mathbf 1+o(|V|)$.
+Also $C_U=-V^2 |D_z f|^2/2+o(V^2)$, so $\partial_U\gamma$
+is nonzero by \eqref{pbd} and the explicit wave derivative below.
+
+For the outgoing direction $H=h_r/(2a_1)$ at $r=C$. Its
+mixed eigenvalues, before errors of size $O(|r|^8)$ in the matrix,
+are $a_1^{-1}p_i'/p_i$. Their sum is
+\[
+           -\frac{4}{a_1 s\ell^3 F}<0
+\]
+and the magnitude of their difference is $2\beta_s/a_1$.
+The errors are negligible relative to both. As $|r|\asymp|V|$
+this proves all outgoing claims of Theorem~\ref{main}.
+
+Finally, as $V\uparrow0$ the coordinates of Section~\ref{sec:ext}
+satisfy $(u,x)\to(U,z)$ and $(P_0,Q_0)\to(0,0)$.
+The entire interval in $U$ has collapsed for each $z$.
+The derivatives in the changes from $(U,V,z)$ to $(u,r,x)$
+are bounded with bounded inverses, by the triangular constructions
+above. The transition to the extension chart therefore has norm
+comparable to $|V|^{d-1}$, unbounded along every ray. This finishes
+the proof.
+
+\clearpage
+\section{The parallel-frame profile and the limiting hypothesis}
+The example also has regular angular behaviour at the scale of
+the divergent profile. Put
+$\mathfrak f(V)=|V|^{-1}\log(1/|V|)^{-3/2}$.
+The estimates above hold with any fixed number of $z$ derivatives
+on a smaller ball. Thus $H$ and its first two angular derivatives
+are $O(\mathfrak f)$, while $\partial_V b$ and its angular
+derivatives are bounded. Start an orthonormal screen dyad
+perpendicular to $N,L$ at a fixed late $V_0$, and parallel
+transport it along $L$. Complete it to a null frame with $L$.
+In the basis $(L,e_i,N)$ the $V$ equation for the frame has
+coefficients and first two angular derivatives bounded by
+$C(1+\mathfrak f)$, by the connection formulas of \cite{boost}.
+Its solution and inverse and their first two angular derivatives
+are bounded by ordinary integral estimates.
+Consequently the angular connection matrices in this parallel
+frame and their first angular derivatives are $O(\mathfrak f)$.
+Since $\nabla_1 L=H_1{}^j e_j+\zeta_1 L$ and the leading
+outgoing matrix is diagonal with both entries of size
+$\asymp\mathfrak f$, at least one screen component of this
+connection is of this size. In fact choose the initial dyad by
+Gram--Schmidt on the two coordinate vectors. The integral of the
+transport bound can be made uniformly small by taking $V_0$ late
+in the untransported basis, so the first component alone has this
+lower bound after shrinking. This verifies the angular profile of
+the shrinking-segment test, while the boost assumption of that
+test fails on every ray.
+
+The distinction is intrinsic to the choice of null foliation and
+the limiting optical data. The spacetime still has a recurrent
+null line. The bounded patch does not specify asymptotically flat
+Cauchy data. The example gives no future timelike crossing at the
+singular face and no counterexample to generic strong cosmic
+censorship. It excludes an argument which uses strict incoming
+contraction in the open collar and absence of local Killing
+fields to deduce bounded boosts for arbitrary causal attachments.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{boost} \emph{Incoming contraction and causal access to a null
+boundary}, \href{https://github.com/autonomy414941/truth-mines/tree/7b8097e66250024bcd7a2efaa51d9cd4650eb067/Research/Incoming}{companion draft},
+especially Sections 2, 4 and 9.
+\bibitem{kundt} J.~B.~Griffiths and J.~Podolsk\'y,
+\emph{Exact Space-Times in Einstein's General Relativity},
+Cambridge University Press,
+\href{https://www.cambridge.org/core/books/abs/exact-spacetimes-in-einsteins-general-relativity/kundt-solutions/EC3C09F09F977401E341060F4ECE011A}{Kundt solutions}.
+\bibitem{opus} \emph{(In)extendibility of weak null vacuum collars},
+shared research note \texttt{opus-scc-holonomy-corner-and-areazero.md},
+revision \texttt{691c57f10b9c537a}, Theorem B.
+\bibitem{cs} P.~Cameron and J.~Sbierski,
+\href{https://arxiv.org/abs/2511.13422}{arXiv:2511.13422},
+Examples 4.1 and 4.5, and \href{https://arxiv.org/abs/2609.05167}{arXiv:2609.05167},
+Section 3.3.
+\bibitem{li} Y.~Li, \emph{Sharp Sobolev extension spectra and causal
+accessibility of weak null singularities},
+\href{https://hexagonmath.org/pdf/2612.02652v1}{Hexagon 2612.02652v1},
+Sections 4 and 6.
+\end{thebibliography}
+\end{document}

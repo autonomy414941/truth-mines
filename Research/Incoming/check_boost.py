@@ -224,6 +224,10 @@ def check(seed, scale=1):
             eq(Bl[i][j]-k*H[i][j]-bil(Fi[i],Fi[j])-ell*K[i][j]
                +lam[i]*(Kw[j]+ξ[j]*k)+lam[j]*(Kw[i]+ξ[i]*k)
                -lam[i]*lam[j]*k*N(a)/a,'second screen')
+    # Fixed-time density divergence after subtracting transported area.
+    div_s = flux + dot(z,dl) - θ*z2
+    area_s = ct - θ*k*R - dot(z,B)/a
+    eq(div_s-area_s-m*R*R*θ-error,"density transport cancellation")
     return tuple(abs(f.v) for f in (flux,error,ct,k*R*θ,dot(z,Hz),Ric[V][V]))
 
 
