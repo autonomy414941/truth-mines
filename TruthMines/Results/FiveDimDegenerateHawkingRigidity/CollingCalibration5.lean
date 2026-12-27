@@ -2859,5 +2859,978 @@ lemma calR5_stationaryFlow5 (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁
   unfold calR5 calR4 collingFactor4
   rw [hpr, S.rot_invariant_r _ _ (proj4 x) hX, S.rot_invariant_y _ _ (proj4 x) hX]
 
+/-- On `S.U_shell`, `S.gradR4 X` equals `S.gradR4` at its horizon retract `X - r_fn(X) • gradR4(X)`. -/
+lemma gradR4_retract_eq (S : CompactT2HorizonShell3) {X : Vec4} (hX : X ∈ S.U_shell) :
+    S.gradR4 X = S.gradR4 (X - (S.r_fn X) • S.gradR4 X) := by
+  conv_lhs => rw [← S.retract_ray_eq X hX]
+  exact S.gradR4_ray_eq (S.retract_mem X hX).1 (S.retract_mem X hX).2 (abs_lt.mp (S.r_bounds X hX))
+
+/-- Directional derivative `L₀(F)(x) = ∑_μ radialDir5(x)_μ ∂_μ F(x)` on `ℝ⁵`. -/
+def radialDeriv5 (S : CompactT2HorizonShell3) (F : Vec5 → ℝ) (x : Vec5) : ℝ :=
+  ∑ μ : Fin 5, S.radialDir5 x μ * pderiv5 μ F x
+
+/-- Normal-ray interpolation `(x, s) ↦ (x₀, X + (s - 1) r_fn(X) • ∇r_fn(X))` connecting the
+horizon retract at `s = 0` to `x` at `s = 1`. -/
+def rayInterp5 (S : CompactT2HorizonShell3) (x : Vec5) (s : ℝ) : Vec5 :=
+  let X := proj4 x
+  embed4_5 (x 0) (X + ((s - 1) * S.r_fn X) • S.gradR4 X)
+
+/-- Smooth radial Hadamard quotient `∫_0^1 L₀(F)(rayInterp5 S x s) ds` across `S.horizonSet5`. -/
+def hadamardQuotRadial5 (S : CompactT2HorizonShell3) (F : Vec5 → ℝ) (x : Vec5) : ℝ :=
+  ∫ s in (0 : ℝ)..1, radialDeriv5 S F (rayInterp5 S x s)
+
+lemma contDiffOn_radialDir5_coord (S : CompactT2HorizonShell3) (μ : Fin 5) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => S.radialDir5 x μ) S.collarDomain5 := by
+  unfold CompactT2HorizonShell3.radialDir5
+  exact (proj5CLM μ).contDiff.comp_contDiffOn
+    (contDiff_embed4_5.comp_contDiffOn
+      (contDiffOn_const.prodMk
+        (S.contDiffOn_gradR4.comp contDiff_proj4.contDiffOn fun _ hx => hx)))
+
+lemma contDiffOn_radialDeriv5 (S : CompactT2HorizonShell3) {F : Vec5 → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (radialDeriv5 S F) S.collarDomain5 :=
+  ContDiffOn.sum fun μ _ =>
+    (contDiffOn_radialDir5_coord S μ).mul
+      (contDiffOn_pderiv5_of_isOpen S.isOpen_collarDomain5 hF μ)
+
+lemma contDiffOn_iterate_radialDeriv5 (S : CompactT2HorizonShell3) {F : Vec5 → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5) :
+    ∀ k : ℕ, ContDiffOn ℝ (⊤ : ℕ∞) ((radialDeriv5 S)^[k] F) S.collarDomain5
+  | 0 => hF
+  | k + 1 => by
+      rw [Function.iterate_succ_apply']
+      exact contDiffOn_radialDeriv5 S (contDiffOn_iterate_radialDeriv5 S hF k)
+
+lemma rayInterp5_retract_form (S : CompactT2HorizonShell3) {x : Vec5}
+    (hx : x ∈ S.collarDomain5) (s : ℝ) :
+    let X := proj4 x
+    let q := X - (S.r_fn X) • S.gradR4 X
+    rayInterp5 S x s = embed4_5 (x 0) (q + (s * S.r_fn X) • S.gradR4 q) := by
+  have hX : proj4 x ∈ S.U_shell := hx
+  have hν := (gradR4_retract_eq S hX).symm
+  dsimp only [rayInterp5]
+  congr 1
+  rw [hν]
+  ext i
+  simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+  ring
+
+lemma rayInterp5_mem_and_radialDir (S : CompactT2HorizonShell3) {x : Vec5}
+    (hx : x ∈ S.collarDomain5) {s : ℝ} (hs : |s * S.r_fn (proj4 x)| < S.r₀) :
+    rayInterp5 S x s ∈ S.collarDomain5 ∧
+    S.r_fn (proj4 (rayInterp5 S x s)) = s * S.r_fn (proj4 x) ∧
+    S.radialDir5 (rayInterp5 S x s) = S.radialDir5 x := by
+  let X := proj4 x
+  have hX : X ∈ S.U_shell := hx
+  let q := X - (S.r_fn X) • S.gradR4 X
+  have hq := S.retract_mem X hX
+  have hr_s : s * S.r_fn X ∈ Ioo (-S.r₀) S.r₀ := abs_lt.mp hs
+  have hf := rayInterp5_retract_form S hx s
+  dsimp only at hf
+  refine ⟨?_, ?_, ?_⟩
+  · change proj4 (rayInterp5 S x s) ∈ S.U_shell
+    rw [hf, proj4_embed4_5]
+    exact S.ray_mem q hq.1 hq.2 (s * S.r_fn X) hr_s
+  · rw [hf, proj4_embed4_5]
+    exact S.ray_r_fn q hq.1 hq.2 (s * S.r_fn X) hr_s
+  · unfold CompactT2HorizonShell3.radialDir5
+    have hray_eq := S.gradR4_ray_eq (q := q) hq.1 hq.2 hr_s
+    dsimp only [q, X] at hray_eq
+    rw [hf, proj4_embed4_5, hray_eq, ← gradR4_retract_eq S hX]
+
+theorem contDiffOn_hadamardQuotRadial5 (S : CompactT2HorizonShell3) {F : Vec5 → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (hadamardQuotRadial5 S F) S.collarDomain5 := by
+  have hDF : ContDiffOn ℝ (⊤ : ℕ∞) (radialDeriv5 S F) S.collarDomain5 :=
+    contDiffOn_radialDeriv5 S hF
+  have hr5_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : Vec5 => S.r_fn (proj4 x)) S.collarDomain5 :=
+    S.smooth_r.comp contDiff_proj4.contDiffOn fun _ hx => hx
+  intro x₀ hx₀
+  let r₀_val : ℝ := |S.r_fn (proj4 x₀)|
+  have hr₀_lt : r₀_val < S.r₀ := S.r_bounds (proj4 x₀) hx₀
+  let r₁ : ℝ := (r₀_val + S.r₀) / 2
+  have hr₀_lt_r1 : r₀_val < r₁ := by dsimp [r₁]; linarith
+  have hr1_lt_r0 : r₁ < S.r₀ := by dsimp [r₁]; linarith
+  have hr1_pos : 0 < r₁ := lt_of_le_of_lt (abs_nonneg _) hr₀_lt_r1
+  let ε_s : ℝ := (S.r₀ - r₁) / (2 * S.r₀)
+  have hε_pos : 0 < ε_s := div_pos (by linarith) (by linarith [S.hr₀])
+  let U₁ : Set Vec5 := {x ∈ S.collarDomain5 | |S.r_fn (proj4 x)| < r₁}
+  have hOpen_U1 : IsOpen U₁ :=
+    (continuous_abs.comp_continuousOn hr5_sm.continuousOn).isOpen_inter_preimage
+      S.isOpen_collarDomain5 isOpen_Iio
+  have hx₀_U1 : x₀ ∈ U₁ := ⟨hx₀, hr₀_lt_r1⟩
+  have hU1_sub : U₁ ⊆ S.collarDomain5 := fun _ h => h.1
+  let W₁ : Set (Vec5 × ℝ) := U₁ ×ˢ Ioo (0 - ε_s) (1 + ε_s)
+  have hray_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : Vec5 × ℝ => rayInterp5 S p.1 p.2) W₁ := by
+    have hX_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : Vec5 × ℝ => proj4 p.1) W₁ :=
+      contDiff_proj4.contDiffOn.comp contDiff_fst.contDiffOn (mapsTo_univ _ _)
+    have hX_maps : MapsTo (fun p : Vec5 × ℝ => proj4 p.1) W₁ S.U_shell :=
+      fun p hp => hp.1.1
+    have hr_p : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : Vec5 × ℝ => S.r_fn (proj4 p.1)) W₁ :=
+      S.smooth_r.comp hX_sm hX_maps
+    have hν_p : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : Vec5 × ℝ => S.gradR4 (proj4 p.1)) W₁ :=
+      S.contDiffOn_gradR4.comp hX_sm hX_maps
+    have hsp : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun p : Vec5 × ℝ => proj4 p.1 + ((p.2 - 1) * S.r_fn (proj4 p.1)) • S.gradR4 (proj4 p.1)) W₁ :=
+      hX_sm.add (((contDiff_snd.contDiffOn.sub contDiffOn_const).mul hr_p).smul hν_p)
+    exact contDiff_embed4_5.comp_contDiffOn
+      (((proj5CLM 0).contDiff.comp contDiff_fst).contDiffOn.prodMk hsp)
+  have hray_maps : MapsTo (fun p : Vec5 × ℝ => rayInterp5 S p.1 p.2) W₁ S.collarDomain5 := by
+    intro p ⟨⟨hp_dom, hp_r⟩, hp_s⟩
+    refine (rayInterp5_mem_and_radialDir S hp_dom ?_).1
+    have hs_abs : |p.2| < 1 + ε_s := abs_lt.mpr ⟨by linarith [hp_s.1], hp_s.2⟩
+    rw [abs_mul]
+    calc
+      |p.2| * |S.r_fn (proj4 p.1)| ≤ (1 + ε_s) * r₁ :=
+        mul_le_mul hs_abs.le hp_r.le (abs_nonneg _) (by positivity)
+      _ = r₁ + ((S.r₀ - r₁) / 2) * (r₁ / S.r₀) := by
+        dsimp [ε_s]; field_simp [S.hr₀.ne']
+      _ < r₁ + ((S.r₀ - r₁) / 2) * 1 := by
+        have hlt1 : r₁ / S.r₀ < 1 := (div_lt_one S.hr₀).mpr hr1_lt_r0
+        have hpos_c : 0 < (S.r₀ - r₁) / 2 := by linarith
+        linarith [mul_lt_mul_of_pos_left hlt1 hpos_c]
+      _ < S.r₀ := by linarith
+  have hQ_U1 : ContDiffOn ℝ (⊤ : ℕ∞) (hadamardQuotRadial5 S F) U₁ :=
+    contDiffOn_intervalIntegral_finiteDim hOpen_U1 zero_le_one hε_pos
+      (hDF.comp hray_sm hray_maps)
+  have hcw := hQ_U1 x₀ hx₀_U1
+  have hset : U₁ = S.collarDomain5 ∩ U₁ := (Set.inter_eq_right.mpr hU1_sub).symm
+  rw [hset] at hcw
+  exact (contDiffWithinAt_inter (hOpen_U1.mem_nhds hx₀_U1)).mp hcw
+
+theorem eq_r_mul_hadamardQuotRadial5 (S : CompactT2HorizonShell3) {F : Vec5 → ℝ}
+    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5)
+    (hF_hor : ∀ x ∈ S.horizonSet5, F x = 0)
+    {x : Vec5} (hx : x ∈ S.collarDomain5) :
+    F x = S.r_fn (proj4 x) * hadamardQuotRadial5 S F x := by
+  let r := S.r_fn (proj4 x)
+  have hr_lt : |r| < S.r₀ := S.r_bounds (proj4 x) hx
+  have hs_lt : ∀ s ∈ Icc (0 : ℝ) 1, |s * r| < S.r₀ := fun s hs => by
+    rw [abs_mul, abs_of_nonneg hs.1]
+    calc
+      s * |r| ≤ 1 * |r| := mul_le_mul_of_nonneg_right hs.2 (abs_nonneg r)
+      _ < S.r₀ := by simpa
+  have hd_s : ∀ s ∈ Set.uIcc (0 : ℝ) 1,
+      HasDerivAt (fun τ => F (rayInterp5 S x τ))
+        (r * radialDeriv5 S F (rayInterp5 S x s)) s := by
+    rw [Set.uIcc_of_le zero_le_one]
+    intro s hs
+    obtain ⟨hmem_s, _, hν_s⟩ := rayInterp5_mem_and_radialDir S hx (hs_lt s hs)
+    have hdF : DifferentiableAt ℝ F (rayInterp5 S x s) :=
+      (hF.contDiffAt (S.isOpen_collarDomain5.mem_nhds hmem_s)).differentiableAt (by simp)
+    have hγ : HasDerivAt (rayInterp5 S x) (r • S.radialDir5 x) s := by
+      refine hasDerivAt_vec5_of_coords fun σ => ?_
+      have hfn : (fun τ : ℝ => rayInterp5 S x τ σ) =
+          fun τ => x σ + ((τ - 1) * r) * S.radialDir5 x σ := by
+        ext τ
+        dsimp only [rayInterp5, CompactT2HorizonShell3.radialDir5, r]
+        fin_cases σ <;>
+          simp [embed4_5, mkVec5, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] <;>
+          rfl
+      rw [hfn]
+      have h1 := (((hasDerivAt_id s).sub_const 1).mul_const r).mul_const (S.radialDir5 x σ)
+      simpa [PiLp.smul_apply, smul_eq_mul] using (h1.const_add (x σ)).congr_deriv (by ring)
+    have hc := hasDerivAt_comp_vec5 hdF hγ
+    refine hc.congr_deriv ?_
+    rw [← hν_s]
+    unfold radialDeriv5
+    simp only [PiLp.smul_apply, smul_eq_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun μ _ => by ring
+  have hcont_s : ContinuousOn (fun s => r * radialDeriv5 S F (rayInterp5 S x s))
+      (Set.uIcc (0 : ℝ) 1) := by
+    rw [Set.uIcc_of_le zero_le_one]
+    have hray_c : Continuous (rayInterp5 S x) :=
+      contDiff_embed4_5.continuous.comp
+        (continuous_const.prodMk
+          (continuous_const.add
+            (((continuous_id.sub continuous_const).mul continuous_const).smul continuous_const)))
+    exact continuousOn_const.mul
+      ((contDiffOn_radialDeriv5 S hF).continuousOn.comp hray_c.continuousOn
+        fun s hs => (rayInterp5_mem_and_radialDir S hx (hs_lt s hs)).1)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hd_s hcont_s.intervalIntegrable
+  have h1 : rayInterp5 S x 1 = x := by
+    simp [rayInterp5, embed4_5_proj4]
+  have h0_mem : rayInterp5 S x 0 ∈ S.horizonSet5 := by
+    have hm := rayInterp5_mem_and_radialDir S hx (hs_lt 0 ⟨le_rfl, zero_le_one⟩)
+    exact ⟨hm.1, by simpa using hm.2.1⟩
+  rw [h1, hF_hor _ h0_mem, sub_zero, intervalIntegral.integral_const_mul] at hftc
+  exact hftc.symm
+
+lemma radialDeriv5_r_fn (S : CompactT2HorizonShell3) {x : Vec5} (hx : x ∈ S.collarDomain5) :
+    radialDeriv5 S (fun z => S.r_fn (proj4 z)) x = 1 := by
+  have hX : proj4 x ∈ S.U_shell := hx
+  have hp : ∀ i : Fin 4,
+      pderiv5 i.succ (fun z => S.r_fn (proj4 z)) x = pderiv4 i S.r_fn (proj4 x) := by
+    intro i
+    have hd : DifferentiableAt ℝ S.r_fn (proj4 x) :=
+      (S.smooth_r.contDiffAt (S.isOpen_shell.mem_nhds hX)).differentiableAt (by simp)
+    have hγ : HasDerivAt (fun t : ℝ => proj4 (x + t • basisVec5 i.succ)) (basisVec4 i) 0 := by
+      refine hasDerivAt_vec4_of_coords fun j => ?_
+      have hfn : (fun t : ℝ => proj4 (x + t • basisVec5 i.succ) j) =
+          fun t => proj4 x j + t * basisVec4 i j := by
+        ext t; fin_cases i <;> fin_cases j <;>
+          simp [proj4, mkVec4, basisVec5, basisVec4, EuclideanSpace.single]
+      rw [hfn]
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (basisVec4 i j)).const_add (proj4 x j)
+    have hd0 : HasFDerivAt S.r_fn (fderiv ℝ S.r_fn (proj4 x))
+        (proj4 (x + (0 : ℝ) • basisVec5 i.succ)) := by
+      simpa using hd.hasFDerivAt
+    have hc1 := hd0.comp_hasDerivAt (0 : ℝ) hγ
+    have hr5_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec5 => S.r_fn (proj4 z)) S.collarDomain5 :=
+      S.smooth_r.comp contDiff_proj4.contDiffOn fun _ h => h
+    have hc2 := hasDerivAt_along_basis5 S.isOpen_collarDomain5 hr5_sm hx i.succ
+    exact hc2.unique hc1
+  unfold radialDeriv5 CompactT2HorizonShell3.radialDir5
+  rw [Fin.sum_univ_five]
+  have h0 : embed4_5 0 (S.gradR4 (proj4 x)) 0 = 0 := rfl
+  rw [h0, zero_mul, zero_add]
+  have hp1 := hp 0; have hp2 := hp 1; have hp3 := hp 2; have hp4 := hp 3
+  dsimp only [Fin.succ_zero_eq_one, Fin.succ_one_eq_two] at hp1 hp2 hp3 hp4
+  change embed4_5 0 (S.gradR4 (proj4 x)) 1 * pderiv5 (0 : Fin 4).succ (fun z => S.r_fn (proj4 z)) x +
+      embed4_5 0 (S.gradR4 (proj4 x)) 2 * pderiv5 (1 : Fin 4).succ (fun z => S.r_fn (proj4 z)) x +
+      embed4_5 0 (S.gradR4 (proj4 x)) 3 * pderiv5 (2 : Fin 4).succ (fun z => S.r_fn (proj4 z)) x +
+      embed4_5 0 (S.gradR4 (proj4 x)) 4 * pderiv5 (3 : Fin 4).succ (fun z => S.r_fn (proj4 z)) x = 1
+  rw [hp 0, hp 1, hp 2, hp 3]
+  have heq :
+      embed4_5 0 (S.gradR4 (proj4 x)) 1 * pderiv4 0 S.r_fn (proj4 x) +
+      embed4_5 0 (S.gradR4 (proj4 x)) 2 * pderiv4 1 S.r_fn (proj4 x) +
+      embed4_5 0 (S.gradR4 (proj4 x)) 3 * pderiv4 2 S.r_fn (proj4 x) +
+      embed4_5 0 (S.gradR4 (proj4 x)) 4 * pderiv4 3 S.r_fn (proj4 x) =
+      ∑ i : Fin 4, (pderiv4 i S.r_fn (proj4 x)) ^ 2 := by
+    rw [Fin.sum_univ_four]
+    simp only [embed4_5, mkVec5, CompactT2HorizonShell3.gradR4]
+    change pderiv4 0 S.r_fn (proj4 x) * pderiv4 0 S.r_fn (proj4 x) +
+      pderiv4 1 S.r_fn (proj4 x) * pderiv4 1 S.r_fn (proj4 x) +
+      pderiv4 2 S.r_fn (proj4 x) * pderiv4 2 S.r_fn (proj4 x) +
+      pderiv4 3 S.r_fn (proj4 x) * pderiv4 3 S.r_fn (proj4 x) = _
+    ring
+  rw [heq]
+  exact S.eikonal_unit_grad (proj4 x) hX
+
+lemma radialDeriv5_congr_nhds (S : CompactT2HorizonShell3) {A B : Vec5 → ℝ} {z : Vec5}
+    (h : A =ᶠ[𝓝 z] B) :
+    radialDeriv5 S A z = radialDeriv5 S B z := by
+  unfold radialDeriv5
+  exact Finset.sum_congr rfl fun μ _ => by rw [pderiv5_congr_nhds h μ]
+
+lemma iterate_radialDeriv5_r_mul (S : CompactT2HorizonShell3) {G : Vec5 → ℝ}
+    (hG : ContDiffOn ℝ (⊤ : ℕ∞) G S.collarDomain5) :
+    ∀ (j : ℕ) {x : Vec5}, x ∈ S.collarDomain5 →
+      ((radialDeriv5 S)^[j + 1] (fun z => S.r_fn (proj4 z) * G z)) x =
+        ((j + 1 : ℕ) : ℝ) * ((radialDeriv5 S)^[j] G) x +
+          S.r_fn (proj4 x) * ((radialDeriv5 S)^[j + 1] G) x := by
+  have hr_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec5 => S.r_fn (proj4 z)) S.collarDomain5 :=
+    S.smooth_r.comp contDiff_proj4.contDiffOn fun _ h => h
+  have hOpen : IsOpen S.collarDomain5 := S.isOpen_collarDomain5
+  have hlin_add : ∀ {A B : Vec5 → ℝ},
+      ContDiffOn ℝ (⊤ : ℕ∞) A S.collarDomain5 →
+      ContDiffOn ℝ (⊤ : ℕ∞) B S.collarDomain5 →
+      ∀ {x : Vec5}, x ∈ S.collarDomain5 →
+        radialDeriv5 S (fun z => A z + B z) x = radialDeriv5 S A x + radialDeriv5 S B x := by
+    intro A B hA hB x hx
+    unfold radialDeriv5
+    have hdA := (hA.contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+    have hdB := (hB.contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+    simp_rw [pderiv5_add hdA hdB, mul_add]
+    exact Finset.sum_add_distrib
+  have hlin_cmul : ∀ (c : ℝ) {A : Vec5 → ℝ},
+      ContDiffOn ℝ (⊤ : ℕ∞) A S.collarDomain5 →
+      ∀ {x : Vec5}, x ∈ S.collarDomain5 →
+        radialDeriv5 S (fun z => c * A z) x = c * radialDeriv5 S A x := by
+    intro c A hA x hx
+    unfold radialDeriv5
+    have hdA := (hA.contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+    simp_rw [pderiv5_const_mul c hdA]
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => by ring
+  have hbase : ∀ {A : Vec5 → ℝ},
+      ContDiffOn ℝ (⊤ : ℕ∞) A S.collarDomain5 →
+      ∀ {x : Vec5}, x ∈ S.collarDomain5 →
+        radialDeriv5 S (fun z => S.r_fn (proj4 z) * A z) x =
+          A x + S.r_fn (proj4 x) * radialDeriv5 S A x := by
+    intro A hA x hx
+    have hdr := (hr_sm.contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+    have hdA := (hA.contDiffAt (hOpen.mem_nhds hx)).differentiableAt (by simp)
+    have hsplit : radialDeriv5 S (fun z => S.r_fn (proj4 z) * A z) x =
+        (radialDeriv5 S (fun z => S.r_fn (proj4 z)) x) * A x +
+          S.r_fn (proj4 x) * radialDeriv5 S A x := by
+      unfold radialDeriv5
+      simp_rw [pderiv5_mul hdr hdA]
+      rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun μ _ => by ring
+    rw [hsplit, radialDeriv5_r_fn S hx, one_mul]
+  intro j
+  induction j with
+  | zero =>
+      intro x hx
+      simpa using hbase hG hx
+  | succ k ih =>
+      intro x hx
+      rw [Function.iterate_succ_apply' (radialDeriv5 S) (k + 1)]
+      have hev : ((radialDeriv5 S)^[k + 1] (fun z => S.r_fn (proj4 z) * G z)) =ᶠ[𝓝 x]
+          fun z => ((k + 1 : ℕ) : ℝ) * ((radialDeriv5 S)^[k] G) z +
+            S.r_fn (proj4 z) * ((radialDeriv5 S)^[k + 1] G) z := by
+        filter_upwards [hOpen.mem_nhds hx] with z hz using ih hz
+      rw [radialDeriv5_congr_nhds S hev]
+      have hsm_k := contDiffOn_iterate_radialDeriv5 S hG k
+      have hsm_k1 := contDiffOn_iterate_radialDeriv5 S hG (k + 1)
+      rw [hlin_add (contDiffOn_const.mul hsm_k) (hr_sm.mul hsm_k1) hx,
+          hlin_cmul ((k + 1 : ℕ) : ℝ) hsm_k hx,
+          hbase hsm_k1 hx]
+      simp only [Function.iterate_succ_apply' (radialDeriv5 S)]
+      push_cast
+      ring
+
+/-- **All-Order Global `C^∞` Calibrated Radial Hadamard Quotient Theorem**:
+if `F` is `C^∞` on `S.collarDomain5` and `(radialDeriv5 S)^[k] F = 0` on `S.horizonSet5` for all
+`k < m`, then `F(x) = (calR5 S g x)^m * Q(x)` for a globally `C^∞` function `Q` on
+`S.collarDomain5`. -/
+theorem exists_smooth_calR5_pow_quotient
+    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
+    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (m : ℕ) :
+    ∀ {F : Vec5 → ℝ},
+      ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5 →
+      (∀ k < m, ∀ x ∈ S.horizonSet5, ((radialDeriv5 S)^[k] F) x = 0) →
+      ∃ Q : Vec5 → ℝ,
+        ContDiffOn ℝ (⊤ : ℕ∞) Q S.collarDomain5 ∧
+        ∀ x ∈ S.collarDomain5, F x = (calR5 S g x) ^ m * Q x := by
+  induction m with
+  | zero =>
+      intro F hF _
+      exact ⟨F, hF, fun x _ => by simp⟩
+  | succ m ih =>
+      intro F hF hflat
+      let Q₁ : Vec5 → ℝ := hadamardQuotRadial5 S F
+      have hQ₁_sm : ContDiffOn ℝ (⊤ : ℕ∞) Q₁ S.collarDomain5 :=
+        contDiffOn_hadamardQuotRadial5 S hF
+      have hF_eq : ∀ x ∈ S.collarDomain5, F x = S.r_fn (proj4 x) * Q₁ x :=
+        fun x hx => eq_r_mul_hadamardQuotRadial5 S hF (hflat 0 (Nat.zero_lt_succ m)) hx
+      have hQ₁_flat : ∀ j < m, ∀ x ∈ S.horizonSet5, ((radialDeriv5 S)^[j] Q₁) x = 0 := by
+        intro j hj x hx_hor
+        have hx_dom : x ∈ S.collarDomain5 := hx_hor.1
+        have hev : F =ᶠ[𝓝 x] fun z => S.r_fn (proj4 z) * Q₁ z := by
+          filter_upwards [S.isOpen_collarDomain5.mem_nhds hx_dom] with z hz using hF_eq z hz
+        have hiter_congr : ∀ (l : ℕ) {A B : Vec5 → ℝ} {z : Vec5},
+            A =ᶠ[𝓝 z] B → ((radialDeriv5 S)^[l] A) z = ((radialDeriv5 S)^[l] B) z := by
+          intro l
+          induction l with
+          | zero => intro A B z h; exact h.self_of_nhds
+          | succ l ihl =>
+              intro A B z h
+              rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+              rcases _root_.eventually_nhds_iff.mp h with ⟨V, hV_eq, hV_open, hzV⟩
+              have hev_l : ((radialDeriv5 S)^[l] A) =ᶠ[𝓝 z] ((radialDeriv5 S)^[l] B) := by
+                filter_upwards [hV_open.mem_nhds hzV] with w hw
+                exact ihl (_root_.eventually_nhds_iff.mpr ⟨V, hV_eq, hV_open, hw⟩)
+              exact radialDeriv5_congr_nhds S hev_l
+        have h0 := hflat (j + 1) (Nat.succ_lt_succ hj) x hx_hor
+        rw [hiter_congr (j + 1) hev,
+            iterate_radialDeriv5_r_mul S hQ₁_sm j hx_dom,
+            hx_hor.2, zero_mul, add_zero] at h0
+        have hj1_ne : ((j + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero j)
+        exact (mul_eq_zero.mp h0).resolve_left hj1_ne
+      obtain ⟨Q_m, hQm_sm, hQm_eq⟩ := ih hQ₁_sm hQ₁_flat
+      refine ⟨fun x => collingFactor5 S g x * Q_m x,
+        (contDiffOn_collingFactor5 D).mul hQm_sm, fun x hx => ?_⟩
+      rw [hF_eq x hx, hQm_eq x hx]
+      have hr_eq : S.r_fn (proj4 x) = calR5 S g x * collingFactor5 S g x := by
+        unfold calR5 calR4 collingFactor5
+        exact (div_mul_cancel₀ _ (collingFactor4_pos S g (proj4 x)).ne').symm
+      rw [hr_eq]
+      ring
+
+/-- Lorentzian covariant gradient norm `|∇f|_g²(x) = ∑_{μ, ν} g^{μν}(x) ∂_μ f(x) ∂_ν f(x)`. -/
+def covGradNormSq5 (g : Sym2Field5) (f : Vec5 → ℝ) (x : Vec5) : ℝ :=
+  ∑ μ : Fin 5, ∑ ν : Fin 5, (g x)⁻¹ μ ν * pderiv5 μ f x * pderiv5 ν f x
+
+lemma pderiv5_comp_collarBeltChart5 (S : CompactT2HorizonShell3) {H : Vec5 → ℝ}
+    (hH : ContDiffOn ℝ (⊤ : ℕ∞) H S.collarDomain5)
+    {w : Vec5} (hw : w ∈ collarBeltBox5 S) (α : Fin 5) :
+    pderiv5 α (fun u => H (collarBeltChart5 S u)) w =
+      ∑ μ : Fin 5, colJ5 (collarBeltChart5 S) w α μ * pderiv5 μ H (collarBeltChart5 S w) := by
+  have hcomp_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun u => H (collarBeltChart5 S u)) (collarBeltBox5 S) :=
+    hH.comp (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)
+  have hd_lhs := hasDerivAt_along_basis5 (isOpen_collarBeltBox5 S) hcomp_sm hw α
+  have hdH : DifferentiableAt ℝ H (collarBeltChart5 S (w + (0 : ℝ) • basisVec5 α)) := by
+    simpa using (hH.contDiffAt (S.isOpen_collarDomain5.mem_nhds
+      (mapsTo_collarBeltChart5 S hw))).differentiableAt (by simp)
+  have hγ : HasDerivAt (fun t : ℝ => collarBeltChart5 S (w + t • basisVec5 α))
+      (colJ5 (collarBeltChart5 S) w α) 0 := by
+    refine hasDerivAt_vec5_of_coords fun σ => ?_
+    have hσ_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun u => proj5CLM σ (collarBeltChart5 S u)) (collarBeltBox5 S) :=
+      (proj5CLM σ).contDiff.comp_contDiffOn (contDiffOn_collarBeltChart5 S)
+    exact hasDerivAt_along_basis5 (isOpen_collarBeltBox5 S) hσ_sm hw α
+  have hd_rhs := hasDerivAt_comp_vec5 hdH hγ
+  have hu := hd_lhs.unique hd_rhs
+  simpa [zero_smul, add_zero] using hu
+
+lemma pderiv5_one_comp_collarBeltChart5 (S : CompactT2HorizonShell3) {H : Vec5 → ℝ}
+    (hH : ContDiffOn ℝ (⊤ : ℕ∞) H S.collarDomain5)
+    {w : Vec5} (hw : w ∈ collarBeltBox5 S) :
+    pderiv5 1 (fun u => H (collarBeltChart5 S u)) w =
+      radialDeriv5 S H (collarBeltChart5 S w) := by
+  rw [pderiv5_comp_collarBeltChart5 S hH hw 1, colJ5_collarBeltChart5_one S hw]
+  rfl
+
+lemma covGradNormSq5_collarBeltChart5_eq (S : CompactT2HorizonShell3) {g : Sym2Field5}
+    {f : Vec5 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f S.collarDomain5)
+    {w : Vec5} (hw : w ∈ collarBeltRegSet5 S g) :
+    covGradNormSq5 g f (collarBeltChart5 S w) =
+      covGradNormSq5 (collarBeltMetric5 S g) (fun u => f (collarBeltChart5 S u)) w := by
+  let J := jacobianMat5 (collarBeltChart5 S) w
+  let M := g (collarBeltChart5 S w)
+  let G_w := collarBeltMetric5 S g w
+  have hG_eq : G_w = J.transpose * M * J := rfl
+  have hG_det_ne : G_w.det ≠ 0 := hw.2
+  have hdet_prod : G_w.det = J.det * M.det * J.det := by
+    rw [hG_eq, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
+  have hJM_ne : J.det * M.det ≠ 0 := left_ne_zero_of_mul (hdet_prod ▸ hG_det_ne)
+  have hJ_ne : J.det ≠ 0 := left_ne_zero_of_mul hJM_ne
+  have hM_ne : M.det ≠ 0 := right_ne_zero_of_mul hJM_ne
+  have hJt_ne : J.transpose.det ≠ 0 := by rwa [Matrix.det_transpose]
+  have hG_inv : G_w⁻¹ = J⁻¹ * M⁻¹ * (J.transpose)⁻¹ := by
+    refine Matrix.inv_eq_left_inv ?_
+    calc
+      (J⁻¹ * M⁻¹ * (J.transpose)⁻¹) * G_w
+          = J⁻¹ * M⁻¹ * ((J.transpose)⁻¹ * J.transpose) * M * J := by
+            rw [hG_eq]; simp only [Matrix.mul_assoc]
+      _ = J⁻¹ * (M⁻¹ * M) * J := by
+            rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hJt_ne), Matrix.mul_one]
+            simp only [Matrix.mul_assoc]
+      _ = 1 := by
+            rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hM_ne), Matrix.mul_one,
+                Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hJ_ne)]
+  let df : Fin 5 → ℝ := fun μ => pderiv5 μ f (collarBeltChart5 S w)
+  let df_b : Fin 5 → ℝ := fun α => pderiv5 α (fun u => f (collarBeltChart5 S u)) w
+  have hdf_b : df_b = J.transpose.mulVec df := by
+    ext α
+    dsimp [df_b, df, J]
+    rw [pderiv5_comp_collarBeltChart5 S hf hw.1 α, Matrix.mulVec, dotProduct]
+    exact Finset.sum_congr rfl fun μ _ => by simp [colJ5, Matrix.transpose_apply]
+  have hquad_dot : ∀ (A : Matrix (Fin 5) (Fin 5) ℝ) (v : Fin 5 → ℝ),
+      (∑ p : Fin 5, ∑ q : Fin 5, A p q * v p * v q) = dotProduct v (A.mulVec v) := by
+    intro A v
+    simp only [dotProduct, Matrix.mulVec]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun q _ => by ring
+  change (∑ μ : Fin 5, ∑ ν : Fin 5, M⁻¹ μ ν * df μ * df ν) =
+    (∑ α : Fin 5, ∑ β : Fin 5, G_w⁻¹ α β * df_b α * df_b β)
+  have hrhs_vec : G_w⁻¹.mulVec df_b = (J⁻¹ * M⁻¹).mulVec df := by
+    rw [hdf_b, hG_inv, Matrix.mulVec_mulVec,
+        Matrix.mul_assoc (J⁻¹ * M⁻¹) (J.transpose)⁻¹ J.transpose,
+        Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hJt_ne), Matrix.mul_one]
+  rw [hquad_dot M⁻¹ df, hquad_dot G_w⁻¹ df_b, hrhs_vec, hdf_b,
+      dotProduct_comm (J.transpose.mulVec df),
+      Matrix.dotProduct_mulVec ((J⁻¹ * M⁻¹).mulVec df) J.transpose df,
+      Matrix.vecMul_transpose, Matrix.mulVec_mulVec,
+      ← Matrix.mul_assoc J J⁻¹ M⁻¹,
+      Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hJ_ne), Matrix.one_mul,
+      dotProduct_comm]
+
+/-- **Global Pole-Free `O(|calR5|³)` Calibrated Radial Gradient Expansion**:
+across the entire 5D collar `S.collarDomain5` (covering both `S³` and `S¹ × S²` and including
+both axis poles `y = ±1`),
+`collingFactor5(x) * |∇(calR5)|_g²(x) = c₀ * (calR5(x))² + (calR5(x))³ * Q_cal(x)`
+with `c₀ = collingPosConst5 S g > 0` and `Q_cal` globally `C^∞` on `S.collarDomain5`. -/
+theorem calR5_covGradNormSq5_expansion
+    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
+    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    ∃ Q_cal : Vec5 → ℝ,
+      ContDiffOn ℝ (⊤ : ℕ∞) Q_cal S.collarDomain5 ∧
+      ∀ x ∈ S.collarDomain5,
+        collingFactor5 S g x * covGradNormSq5 g (calR5 S g) x =
+          collingPosConst5 S g * (calR5 S g x) ^ 2 + (calR5 S g x) ^ 3 * Q_cal x := by
+  have hOpenDom : IsOpen S.collarDomain5 := S.isOpen_collarDomain5
+  have hOpenReg : IsOpen (collarBeltRegSet5 S g) := isOpen_collarBeltRegSet5 S D.vacuum.smooth
+  have hginv_sm : ∀ μ ν : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (g x)⁻¹ μ ν) S.collarDomain5 :=
+    fun μ ν => Coordinate.smooth_inv D.vacuum.smooth
+      (fun x hx => (D.vacuum.lorentzian x hx).det_neg.ne) μ ν
+  have hcal_sm : ContDiffOn ℝ (⊤ : ℕ∞) (calR5 S g) S.collarDomain5 := contDiffOn_calR5 D
+  have hgrad_sm : ContDiffOn ℝ (⊤ : ℕ∞) (covGradNormSq5 g (calR5 S g)) S.collarDomain5 :=
+    ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
+      ((hginv_sm μ ν).mul (contDiffOn_pderiv5_of_isOpen hOpenDom hcal_sm μ)).mul
+        (contDiffOn_pderiv5_of_isOpen hOpenDom hcal_sm ν)
+  let F_cal : Vec5 → ℝ := fun x =>
+    collingFactor5 S g x * covGradNormSq5 g (calR5 S g) x -
+      collingPosConst5 S g * (calR5 S g x) ^ 2
+  have hF_sm : ContDiffOn ℝ (⊤ : ℕ∞) F_cal S.collarDomain5 :=
+    ((contDiffOn_collingFactor5 D).mul hgrad_sm).sub
+      (contDiffOn_const.mul (hcal_sm.pow 2))
+  -- 1. Explicit formula for `F_cal (collarBeltChart5 S w)` on `collarBeltRegSet5 S g`:
+  have hcal_belt : ∀ w ∈ collarBeltBox5 S,
+      calR5 S g (collarBeltChart5 S w) = w 1 / collingBeltFactor5 S g (w 2) := by
+    intro w hw
+    let q := S.chart (w 2) (w 3) (w 4)
+    have hsec := S.chart_mem_section (w 2) ⟨hw.2.1.le, hw.2.2.le⟩ (w 3) (w 4)
+    have hy_q := S.chart_y_fn (w 2) ⟨hw.2.1.le, hw.2.2.le⟩ (w 3) (w 4)
+    have hr_ray : S.r_fn (q + (w 1) • S.gradR4 q) = w 1 :=
+      S.ray_r_fn q hsec.1 hsec.2 (w 1) hw.1
+    have hy_ray : S.y_fn (q + (w 1) • S.gradR4 q) = S.y_fn q :=
+      S.ray_y_fn q hsec.1 hsec.2 (w 1) hw.1
+    unfold calR5 calR4 collingFactor4 collarBeltChart5
+    rw [proj4_embed4_5, hr_ray, hy_ray, hy_q]
+  have hp_cal_belt : ∀ w ∈ collarBeltBox5 S,
+      pderiv5 0 (fun u => calR5 S g (collarBeltChart5 S u)) w = 0 ∧
+      pderiv5 1 (fun u => calR5 S g (collarBeltChart5 S u)) w =
+        1 / collingBeltFactor5 S g (w 2) ∧
+      pderiv5 2 (fun u => calR5 S g (collarBeltChart5 S u)) w =
+        -(w 1 * horizonTwist3 S g (mkVec3 (w 2) 0 0) 0) / collingBeltFactor5 S g (w 2) ∧
+      pderiv5 3 (fun u => calR5 S g (collarBeltChart5 S u)) w = 0 ∧
+      pderiv5 4 (fun u => calR5 S g (collarBeltChart5 S u)) w = 0 := by
+    intro w hw
+    have hcb_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun u => calR5 S g (collarBeltChart5 S u)) (collarBeltBox5 S) :=
+      hcal_sm.comp (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)
+    have heval : ∀ (α : Fin 5) (d : ℝ),
+        HasDerivAt (fun t : ℝ => (w + t • basisVec5 α) 1 /
+          collingBeltFactor5 S g ((w + t • basisVec5 α) 2)) d 0 →
+        pderiv5 α (fun u => calR5 S g (collarBeltChart5 S u)) w = d := by
+      intro α d hd
+      have h1 := hasDerivAt_along_basis5 (isOpen_collarBeltBox5 S) hcb_sm hw α
+      have hev : (fun t : ℝ => calR5 S g (collarBeltChart5 S (w + t • basisVec5 α))) =ᶠ[𝓝 (0 : ℝ)]
+          fun t => (w + t • basisVec5 α) 1 / collingBeltFactor5 S g ((w + t • basisVec5 α) 2) := by
+        have hc : Continuous (fun t : ℝ => w + t • basisVec5 α) :=
+          continuous_const.add (continuous_id.smul continuous_const)
+        filter_upwards [hc.continuousAt.preimage_mem_nhds
+          (by simpa using (isOpen_collarBeltBox5 S).mem_nhds hw)] with t ht
+        exact hcal_belt _ ht
+      exact (h1.congr_of_eventuallyEq hev.symm).unique hd
+    have hΓ_pos : 0 < collingBeltFactor5 S g (w 2) := collingBeltFactor5_pos S g (w 2)
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · refine heval 0 0 ?_
+      have hfn : (fun t : ℝ => (w + t • basisVec5 0) 1 /
+          collingBeltFactor5 S g ((w + t • basisVec5 0) 2)) =
+          fun _ => w 1 / collingBeltFactor5 S g (w 2) := by
+        ext t; simp [basisVec5, EuclideanSpace.single]
+      rw [hfn]; exact hasDerivAt_const 0 _
+    · refine heval 1 (1 / collingBeltFactor5 S g (w 2)) ?_
+      have hfn : (fun t : ℝ => (w + t • basisVec5 1) 1 /
+          collingBeltFactor5 S g ((w + t • basisVec5 1) 2)) =
+          fun t => (w 1 + t) / collingBeltFactor5 S g (w 2) := by
+        ext t; simp [basisVec5, EuclideanSpace.single]
+      rw [hfn]
+      exact (((hasDerivAt_id (0 : ℝ)).const_add (w 1)).div_const _).congr_deriv (by ring)
+    · refine heval 2 (-(w 1 * horizonTwist3 S g (mkVec3 (w 2) 0 0) 0) /
+          collingBeltFactor5 S g (w 2)) ?_
+      have hfn : (fun t : ℝ => (w + t • basisVec5 2) 1 /
+          collingBeltFactor5 S g ((w + t • basisVec5 2) 2)) =
+          fun t => w 1 / collingBeltFactor5 S g (w 2 + t) := by
+        ext t; simp [basisVec5, EuclideanSpace.single]
+      rw [hfn]
+      have hdΓ : HasDerivAt (fun t : ℝ => collingBeltFactor5 S g (w 2 + t))
+          (horizonTwist3 S g (mkVec3 (w 2) 0 0) 0 * collingBeltFactor5 S g (w 2)) 0 := by
+        have h0 : HasDerivAt (collingBeltFactor5 S g)
+            (horizonTwist3 S g (mkVec3 (w 2) 0 0) 0 * collingBeltFactor5 S g (w 2)) (w 2 + 0) := by
+          simpa using hasDerivAt_collingBeltFactor5 D hw.2
+        exact (h0.scomp (0 : ℝ) ((hasDerivAt_id (0 : ℝ)).const_add (w 2))).congr_deriv (by ring)
+      refine ((hasDerivAt_const (0 : ℝ) (w 1)).fun_div hdΓ (by simpa using hΓ_pos.ne')).congr_deriv ?_
+      simp only [add_zero]
+      field_simp [hΓ_pos.ne']
+      ring
+    · refine heval 3 0 ?_
+      have hfn : (fun t : ℝ => (w + t • basisVec5 3) 1 /
+          collingBeltFactor5 S g ((w + t • basisVec5 3) 2)) =
+          fun _ => w 1 / collingBeltFactor5 S g (w 2) := by
+        ext t; simp [basisVec5, EuclideanSpace.single]
+      rw [hfn]; exact hasDerivAt_const 0 _
+    · refine heval 4 0 ?_
+      have hfn : (fun t : ℝ => (w + t • basisVec5 4) 1 /
+          collingBeltFactor5 S g ((w + t • basisVec5 4) 2)) =
+          fun _ => w 1 / collingBeltFactor5 S g (w 2) := by
+        ext t; simp [basisVec5, EuclideanSpace.single]
+      rw [hfn]; exact hasDerivAt_const 0 _
+  let G : Vec5 → Matrix (Fin 5) (Fin 5) ℝ := collarBeltMetric5 S g
+  have hF_belt_eq : ∀ w ∈ collarBeltRegSet5 S g,
+      F_cal (collarBeltChart5 S w) =
+        (1 / collingBeltFactor5 S g (w 2)) *
+          ((G w)⁻¹ 1 1 -
+            2 * horizonTwist3 S g (mkVec3 (w 2) 0 0) 0 * w 1 * (G w)⁻¹ 1 2 +
+            (horizonTwist3 S g (mkVec3 (w 2) 0 0) 0) ^ 2 * (w 1) ^ 2 * (G w)⁻¹ 2 2 -
+            (collingPosConst5 S g / collingBeltFactor5 S g (w 2)) * (w 1) ^ 2) := by
+    intro w hw
+    have hΓ_eq : collingFactor5 S g (collarBeltChart5 S w) = collingBeltFactor5 S g (w 2) := by
+      let q := S.chart (w 2) (w 3) (w 4)
+      have hsec := S.chart_mem_section (w 2) ⟨hw.1.2.1.le, hw.1.2.2.le⟩ (w 3) (w 4)
+      have hy_q := S.chart_y_fn (w 2) ⟨hw.1.2.1.le, hw.1.2.2.le⟩ (w 3) (w 4)
+      have hy_ray : S.y_fn (q + (w 1) • S.gradR4 q) = S.y_fn q :=
+        S.ray_y_fn q hsec.1 hsec.2 (w 1) hw.1.1
+      unfold collingFactor5 collingFactor4 collarBeltChart5
+      rw [proj4_embed4_5, hy_ray, hy_q]
+    have hΓ_ne : collingBeltFactor5 S g (w 2) ≠ 0 := (collingBeltFactor5_pos S g (w 2)).ne'
+    have h21 : (G w)⁻¹ 2 1 = (G w)⁻¹ 1 2 := by
+      have hs := (collarBeltMetric5_isSymm S
+        (fun x hx => (D.vacuum.lorentzian x hx).isSymm) hw.1).inv
+      simpa [Matrix.transpose_apply, G] using congr_fun (congr_fun hs 1) 2
+    obtain ⟨hp0, hp1, hp2, hp3, hp4⟩ := hp_cal_belt w hw.1
+    dsimp only [F_cal]
+    rw [hΓ_eq, hcal_belt w hw.1, covGradNormSq5_collarBeltChart5_eq S hcal_sm hw]
+    unfold covGradNormSq5
+    simp only [Fin.sum_univ_five, Fin.isValue, hp0, hp1, hp2, hp3, hp4]
+    change collingBeltFactor5 S g (w 2) * _ - _ = _
+    rw [h21]
+    field_simp [hΓ_ne]
+    ring
+  -- 2. Vanishing of `F_cal`, `L₀ F_cal`, and `L₀² F_cal` on belt horizon points `{z 1 = 0}`:
+  have hF_belt_jets : ∀ z ∈ collarBeltRegSet5 S g, z 1 = 0 →
+      F_cal (collarBeltChart5 S z) = 0 ∧
+      radialDeriv5 S F_cal (collarBeltChart5 S z) = 0 ∧
+      radialDeriv5 S (radialDeriv5 S F_cal) (collarBeltChart5 S z) = 0 := by
+    intro z hz hz1
+    let γ : ℝ → Vec5 := fun t => z + t • basisVec5 1
+    have hz0_reg : γ 0 ∈ collarBeltRegSet5 S g := by simpa [γ] using hz
+    have hγ_c : Continuous γ := continuous_const.add (continuous_id.smul continuous_const)
+    have hγ_nhds : {t : ℝ | γ t ∈ collarBeltRegSet5 S g} ∈ 𝓝 (0 : ℝ) :=
+      hγ_c.continuousAt.preimage_mem_nhds (by simpa [γ] using hOpenReg.mem_nhds hz)
+    have h1d_d : ∀ {Ψ : Vec5 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) Ψ (collarBeltRegSet5 S g) →
+        ∀ {t : ℝ}, γ t ∈ collarBeltRegSet5 S g →
+          HasDerivAt (fun s => Ψ (γ s)) (pderiv5 1 Ψ (γ t)) t := by
+      intro Ψ hΨ t ht
+      have h1 := hasDerivAt_along_basis5 hOpenReg hΨ ht 1
+      have hsh : (fun u : ℝ => Ψ (γ t + u • basisVec5 1)) =
+          fun u => Ψ (γ (t + u)) := by
+        ext u; congr 1; ext σ; dsimp [γ]; simp [add_mul]; ring
+      rw [hsh] at h1
+      have h1' : HasDerivAt (fun u => Ψ (γ (t + u))) (pderiv5 1 Ψ (γ t)) (id t + -t) := by
+        simpa using h1
+      have hc := h1'.scomp t ((hasDerivAt_id t).add_const (-t))
+      refine (hc.congr_of_eventuallyEq ?_).congr_deriv (by ring)
+      filter_upwards with s
+      dsimp only [Function.comp_apply, id]
+      congr 1; congr 1; ring
+    have hG_sm : ∀ μ ν : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => G w μ ν) (collarBeltRegSet5 S g) :=
+      fun μ ν => (contDiffOn_collarBeltMetric5 S D.vacuum.smooth μ ν).mono fun _ h => h.1
+    have hinv_sm : ∀ μ ν : Fin 5,
+        ContDiffOn ℝ (⊤ : ℕ∞) (fun w => (G w)⁻¹ μ ν) (collarBeltRegSet5 S g) :=
+      fun μ ν => Coordinate.smooth_inv hG_sm (fun _ hw => hw.2) μ ν
+    let y := z 2
+    have hy : y ∈ Ioo (-1 : ℝ) 1 := hz.1.2
+    let Γ_y := collingBeltFactor5 S g y
+    let b0_y := horizonTwist3 S g (mkVec3 y 0 0) 0
+    have hΓy_ne : Γ_y ≠ 0 := (collingBeltFactor5_pos S g y).ne'
+    let f1d : ℝ → ℝ := fun t => F_cal (collarBeltChart5 S (γ t))
+    let g1d : ℝ → ℝ := fun t =>
+      (1 / Γ_y) *
+        ((G (γ t))⁻¹ 1 1 -
+          2 * b0_y * t * (G (γ t))⁻¹ 1 2 +
+          b0_y ^ 2 * t ^ 2 * (G (γ t))⁻¹ 2 2 -
+          (collingPosConst5 S g / Γ_y) * t ^ 2)
+    have hfg_ev : f1d =ᶠ[𝓝 (0 : ℝ)] g1d := by
+      filter_upwards [hγ_nhds] with t ht
+      have ht1 : (γ t) 1 = t := by simp [γ, hz1, basisVec5, EuclideanSpace.single]
+      have ht2 : (γ t) 2 = y := by simp [γ, y, basisVec5, EuclideanSpace.single]
+      dsimp [f1d, g1d]
+      rw [hF_belt_eq (γ t) ht, ht1, ht2]
+    have hFΦ_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun w => F_cal (collarBeltChart5 S w)) (collarBeltRegSet5 S g) :=
+      (hF_sm.comp (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)).mono fun _ h => h.1
+    have hDFΦ_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun w => radialDeriv5 S F_cal (collarBeltChart5 S w)) (collarBeltRegSet5 S g) :=
+      ((contDiffOn_radialDeriv5 S hF_sm).comp
+        (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)).mono fun _ h => h.1
+    have hf0_eq : F_cal (collarBeltChart5 S z) = g1d 0 := by
+      have h0 := hfg_ev.self_of_nhds
+      simpa [f1d, γ] using h0
+    have hf1_eq : radialDeriv5 S F_cal (collarBeltChart5 S z) = deriv g1d 0 := by
+      have hd1 : HasDerivAt f1d (pderiv5 1 (fun w => F_cal (collarBeltChart5 S w)) (γ 0)) 0 :=
+        h1d_d hFΦ_sm hz0_reg
+      rw [← hfg_ev.deriv_eq, hd1.deriv]
+      have hγ0 : γ 0 = z := by simp [γ]
+      rw [hγ0, pderiv5_one_comp_collarBeltChart5 S hF_sm hz.1]
+    have hf2_eq : radialDeriv5 S (radialDeriv5 S F_cal) (collarBeltChart5 S z) =
+        deriv (deriv g1d) 0 := by
+      have hdf_ev : deriv f1d =ᶠ[𝓝 (0 : ℝ)]
+          fun t => radialDeriv5 S F_cal (collarBeltChart5 S (γ t)) := by
+        filter_upwards [hγ_nhds] with t ht
+        rw [(h1d_d hFΦ_sm ht).deriv, pderiv5_one_comp_collarBeltChart5 S hF_sm ht.1]
+      have hfg1_ev : deriv g1d =ᶠ[𝓝 (0 : ℝ)] deriv f1d := by
+        rcases _root_.eventually_nhds_iff.mp hfg_ev with ⟨U, hU_eq, hU_open, h0U⟩
+        filter_upwards [hU_open.mem_nhds h0U] with t ht
+        have hev_t : g1d =ᶠ[𝓝 t] f1d :=
+          _root_.eventually_nhds_iff.mpr ⟨U, fun s hs => (hU_eq s hs).symm, hU_open, ht⟩
+        exact hev_t.deriv_eq
+      rw [(hfg1_ev.trans hdf_ev).deriv_eq]
+      have hd2 := h1d_d hDFΦ_sm hz0_reg
+      rw [hd2.deriv]
+      have hγ0 : γ 0 = z := by simp [γ]
+      rw [hγ0, pderiv5_one_comp_collarBeltChart5 S (contDiffOn_radialDeriv5 S hF_sm) hz.1]
+    -- Evaluate `g1d 0`, `deriv g1d 0`, and `deriv (deriv g1d) 0`:
+    obtain ⟨_, hi11_0, hi1c_0, hic1_0, _⟩ := collarBeltMetric5_inv_horizon_entries D hz hz1
+    obtain ⟨hd_i11_0, hd_i1e_0, hd_ie1_0⟩ := pderiv5_one_inv_one_row_col_horizon D hz hz1
+    have hγ0 : γ 0 = z := by simp [γ]
+    have hg0 : g1d 0 = 0 := by
+      dsimp [g1d]; rw [hγ0, hi11_0]; ring
+    -- First and second derivatives of `t ↦ (G (γ t))⁻¹ 1 1` at `t = 0`:
+    have hi11_ev : (fun t : ℝ => (G (γ t))⁻¹ 1 1) =ᶠ[𝓝 (0 : ℝ)]
+        fun t => - G (γ t) 0 0 -
+          ∑ c : Fin 3, G (γ t) 0 (spatialIdx5 c) * (G (γ t))⁻¹ (spatialIdx5 c) 1 := by
+      filter_upwards [hγ_nhds] with t ht
+      rw [collarBeltMetric5_inv_eq D ht]
+      simp only [Fin.sum_univ_three, gncBlockInvMat5, spatialIdx5, Fin.isValue]
+      ring
+    have hd1_i11 : ∀ {t : ℝ}, γ t ∈ collarBeltRegSet5 S g →
+        HasDerivAt (fun s => (G (γ s))⁻¹ 1 1) (pderiv5 1 (fun w => (G w)⁻¹ 1 1) (γ t)) t :=
+      fun ht => h1d_d (hinv_sm 1 1) ht
+    have hd2_i11_0 : deriv (deriv (fun s => (G (γ s))⁻¹ 1 1)) 0 =
+        - divVec3 (S.sectionChartMetric3 g) (horizonTwistUpper3 S g) (projBelt5_3 z) +
+          ∑ c : Fin 3, horizonTwist3 S g (projBelt5_3 z) c *
+            horizonTwistUpper3 S g (projBelt5_3 z) c := by
+      have hd_rhs1 : (deriv fun s => (G (γ s))⁻¹ 1 1) =ᶠ[𝓝 (0 : ℝ)] fun t =>
+            - pderiv5 1 (fun w => G w 0 0) (γ t) -
+              ∑ c : Fin 3,
+                (pderiv5 1 (fun w => G w 0 (spatialIdx5 c)) (γ t) * (G (γ t))⁻¹ (spatialIdx5 c) 1 +
+                  G (γ t) 0 (spatialIdx5 c) * pderiv5 1 (fun w => (G w)⁻¹ (spatialIdx5 c) 1) (γ t)) := by
+        rcases _root_.eventually_nhds_iff.mp (hi11_ev.and hγ_nhds) with ⟨U, hU, hU_open, h0U⟩
+        filter_upwards [hU_open.mem_nhds h0U] with t htU
+        have ht_reg : γ t ∈ collarBeltRegSet5 S g := (hU t htU).2
+        have hev_t : (fun s => (G (γ s))⁻¹ 1 1) =ᶠ[𝓝 t]
+            fun s => - G (γ s) 0 0 -
+              ∑ c : Fin 3, G (γ s) 0 (spatialIdx5 c) * (G (γ s))⁻¹ (spatialIdx5 c) 1 :=
+          _root_.eventually_nhds_iff.mpr ⟨U, fun s hs => (hU s hs).1, hU_open, htU⟩
+        rw [hev_t.deriv_eq]
+        have hd_00 := (h1d_d (hG_sm 0 0) ht_reg).neg
+        have hd_sum := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin 3))) fun c _ =>
+          (h1d_d (hG_sm 0 (spatialIdx5 c)) ht_reg).fun_mul
+            (h1d_d (hinv_sm (spatialIdx5 c) 1) ht_reg)
+        exact (hd_00.fun_sub hd_sum).deriv
+      rw [hd_rhs1.deriv_eq]
+      have hd_p00 := (h1d_d (contDiffOn_pderiv5_of_isOpen hOpenReg (hG_sm 0 0) 1)
+        hz0_reg).fun_neg
+      have hd_psum := HasDerivAt.fun_sum (u := (Finset.univ : Finset (Fin 3))) fun c _ =>
+        ((h1d_d (contDiffOn_pderiv5_of_isOpen hOpenReg (hG_sm 0 (spatialIdx5 c)) 1)
+          hz0_reg).fun_mul
+          (h1d_d (hinv_sm (spatialIdx5 c) 1) hz0_reg)).fun_add
+        ((h1d_d (hG_sm 0 (spatialIdx5 c)) hz0_reg).fun_mul
+          (h1d_d (contDiffOn_pderiv5_of_isOpen hOpenReg (hinv_sm (spatialIdx5 c) 1) 1)
+            hz0_reg))
+      rw [(hd_p00.fun_sub hd_psum).deriv, hγ0,
+          pderiv5_one_sq_collarBeltMetric5_zero_zero_horizon D hz hz1]
+      have hterm_c : ∀ c : Fin 3,
+          (pderiv5 1 (pderiv5 1 (fun w => G w 0 (spatialIdx5 c))) z * (G z)⁻¹ (spatialIdx5 c) 1 +
+            pderiv5 1 (fun w => G w 0 (spatialIdx5 c)) z *
+              pderiv5 1 (fun w => (G w)⁻¹ (spatialIdx5 c) 1) z) +
+          (pderiv5 1 (fun w => G w 0 (spatialIdx5 c)) z *
+              pderiv5 1 (fun w => (G w)⁻¹ (spatialIdx5 c) 1) z +
+            G z 0 (spatialIdx5 c) *
+              pderiv5 1 (pderiv5 1 (fun w => (G w)⁻¹ (spatialIdx5 c) 1)) z) =
+          -2 * (horizonTwist3 S g (projBelt5_3 z) c *
+            horizonTwistUpper3 S g (projBelt5_3 z) c) := by
+        intro c
+        have hg0c : G z 0 (spatialIdx5 c) = 0 :=
+          (collarBeltMetric5_horizon_zero_entries D hz.1 hz1).2.1 c
+        have hpg0c : pderiv5 1 (fun w => G w 0 (spatialIdx5 c)) z =
+            - horizonTwist3 S g (projBelt5_3 z) c := by
+          dsimp only [G]
+          rw [pderiv5_one_collarBeltMetric5_zero_spatial_eq_y D hz.1 hz1 c]
+          simp [horizonTwist3, projBelt5_3, mkVec3]
+        rw [hic1_0 c, hg0c, hpg0c, hd_ie1_0 c]
+        ring
+      simp_rw [hterm_c]
+      rw [← Finset.mul_sum]
+      ring
+    -- Derivative `g1d'` on a neighborhood of `0`, then value at `0` and derivative at `0`:
+    have hg1d_deriv_ev : ∀ᶠ t in 𝓝 (0 : ℝ),
+        HasDerivAt g1d
+          ((1 / Γ_y) *
+            (pderiv5 1 (fun w => (G w)⁻¹ 1 1) (γ t) -
+              (2 * b0_y * (G (γ t))⁻¹ 1 2 +
+                2 * b0_y * t * pderiv5 1 (fun w => (G w)⁻¹ 1 2) (γ t)) +
+              (2 * b0_y ^ 2 * t * (G (γ t))⁻¹ 2 2 +
+                b0_y ^ 2 * t ^ 2 * pderiv5 1 (fun w => (G w)⁻¹ 2 2) (γ t)) -
+              2 * (collingPosConst5 S g / Γ_y) * t)) t := by
+      filter_upwards [hγ_nhds] with t ht
+      have ht_id : HasDerivAt (fun s : ℝ => s) 1 t := hasDerivAt_id t
+      have ht_sq : HasDerivAt (fun s : ℝ => s ^ 2) (2 * t) t := by
+        simpa [pow_one] using ht_id.fun_pow 2
+      have h1 := h1d_d (hinv_sm 1 1) ht
+      have h2 : HasDerivAt (fun s => 2 * b0_y * s * (G (γ s))⁻¹ 1 2)
+          (2 * b0_y * (G (γ t))⁻¹ 1 2 +
+            2 * b0_y * t * pderiv5 1 (fun w => (G w)⁻¹ 1 2) (γ t)) t :=
+        ((ht_id.const_mul (2 * b0_y)).fun_mul (h1d_d (hinv_sm 1 2) ht)).congr_deriv (by ring)
+      have h3 : HasDerivAt (fun s => b0_y ^ 2 * s ^ 2 * (G (γ s))⁻¹ 2 2)
+          (2 * b0_y ^ 2 * t * (G (γ t))⁻¹ 2 2 +
+            b0_y ^ 2 * t ^ 2 * pderiv5 1 (fun w => (G w)⁻¹ 2 2) (γ t)) t :=
+        ((ht_sq.const_mul (b0_y ^ 2)).fun_mul (h1d_d (hinv_sm 2 2) ht)).congr_deriv (by ring)
+      have h4 : HasDerivAt (fun s => (collingPosConst5 S g / Γ_y) * s ^ 2)
+          (2 * (collingPosConst5 S g / Γ_y) * t) t :=
+        (ht_sq.const_mul (collingPosConst5 S g / Γ_y)).congr_deriv (by ring)
+      exact (((h1.fun_sub h2).fun_add h3).fun_sub h4).const_mul (1 / Γ_y)
+    have hi12 : (G z)⁻¹ 1 2 = 0 := hi1c_0 0
+    have hdg0 : deriv g1d 0 = 0 := by
+      rw [(hg1d_deriv_ev.self_of_nhds).deriv, hγ0, hd_i11_0, hi12]; ring
+    have hddg0 : deriv (deriv g1d) 0 = 0 := by
+      have hgev' : deriv g1d =ᶠ[𝓝 (0 : ℝ)] fun t =>
+          (1 / Γ_y) *
+            (deriv (fun s => (G (γ s))⁻¹ 1 1) t -
+              (2 * b0_y * (G (γ t))⁻¹ 1 2 +
+                2 * b0_y * t * pderiv5 1 (fun w => (G w)⁻¹ 1 2) (γ t)) +
+              (2 * b0_y ^ 2 * t * (G (γ t))⁻¹ 2 2 +
+                b0_y ^ 2 * t ^ 2 * pderiv5 1 (fun w => (G w)⁻¹ 2 2) (γ t)) -
+              2 * (collingPosConst5 S g / Γ_y) * t) := by
+        filter_upwards [hg1d_deriv_ev, hγ_nhds] with t hdt ht
+        rw [hdt.deriv, (hd1_i11 ht).deriv]
+      rw [hgev'.deriv_eq]
+      have hz_reg : γ 0 ∈ collarBeltRegSet5 S g := hz0_reg
+      have h_i11_d2 : HasDerivAt (deriv (fun s => (G (γ s))⁻¹ 1 1))
+          (deriv (deriv (fun s => (G (γ s))⁻¹ 1 1)) 0) 0 := by
+        have hev_d1 : deriv (fun s => (G (γ s))⁻¹ 1 1) =ᶠ[𝓝 (0 : ℝ)]
+            fun t => pderiv5 1 (fun w => (G w)⁻¹ 1 1) (γ t) := by
+          filter_upwards [hγ_nhds] with t ht using (hd1_i11 ht).deriv
+        have hd_p := h1d_d (contDiffOn_pderiv5_of_isOpen hOpenReg (hinv_sm 1 1) 1) hz_reg
+        exact (hd_p.congr_of_eventuallyEq hev_d1).congr_deriv (hev_d1.deriv_eq.trans hd_p.deriv).symm
+      have ht0_id : HasDerivAt (fun s : ℝ => s) 1 0 := hasDerivAt_id 0
+      have ht0_sq : HasDerivAt (fun s : ℝ => s ^ 2) 0 0 := by
+        simpa using (ht0_id.fun_pow 2).congr_deriv (by ring)
+      have h_t2a := (h1d_d (hinv_sm 1 2) hz_reg).const_mul (2 * b0_y)
+      have h_t2b := (ht0_id.const_mul (2 * b0_y)).fun_mul
+        (h1d_d (contDiffOn_pderiv5_of_isOpen hOpenReg (hinv_sm 1 2) 1) hz_reg)
+      have h_t3a := (ht0_id.const_mul (2 * b0_y ^ 2)).fun_mul (h1d_d (hinv_sm 2 2) hz_reg)
+      have h_t3b := (ht0_sq.const_mul (b0_y ^ 2)).fun_mul
+        (h1d_d (contDiffOn_pderiv5_of_isOpen hOpenReg (hinv_sm 2 2) 1) hz_reg)
+      have h_t4 := ht0_id.const_mul (2 * (collingPosConst5 S g / Γ_y))
+      have htot := (((h_i11_d2.fun_sub (h_t2a.fun_add h_t2b)).fun_add
+        (h_t3a.fun_add h_t3b)).fun_sub h_t4).const_mul (1 / Γ_y)
+      rw [htot.deriv, hd2_i11_0, hγ0]
+      have hd12 : pderiv5 1 (fun w => (G w)⁻¹ 1 2) z =
+          horizonTwistUpper3 S g (projBelt5_3 z) 0 := hd_i1e_0 0
+      have hi22 : (G z)⁻¹ 2 2 = (S.sectionChartMetric3 g (projBelt5_3 z))⁻¹ 0 0 :=
+        collarBeltMetric5_horizon_inv_spatial_eq D hz hz1 0 0
+      rw [hd12, hi22]
+      -- Express everything at `(mkVec3 y 0 0)` since `divVec3`, `horizonTwist3`, `horizonTwistUpper3`
+      -- and `(sectionChartMetric3)⁻¹` depend only on `(projBelt5_3 z) 0 = y`:
+      have hpr0 : (projBelt5_3 z) 0 = y := rfl
+      have hzb : projBelt5_3 z ∈ beltDomain3 := hy
+      have hyb : mkVec3 y 0 0 ∈ beltDomain3 := hy
+      have htw_y : ∀ a : Fin 3,
+          horizonTwist3 S g (projBelt5_3 z) a = horizonTwist3 S g (mkVec3 y 0 0) a := fun a => by
+        have hmk0 : (mkVec3 y 0 0) 0 = y := by simp [mkVec3]
+        simp only [horizonTwist3, hpr0, hmk0]
+      have hγ_inv_y : (S.sectionChartMetric3 g (projBelt5_3 z))⁻¹ =
+          (S.sectionChartMetric3 g (mkVec3 y 0 0))⁻¹ := by
+        congr 1; ext a b; exact sectionChartMetric3_eq_y D hzb a b
+      have hup_y : ∀ c : Fin 3,
+          horizonTwistUpper3 S g (projBelt5_3 z) c =
+            horizonTwistUpper3 S g (mkVec3 y 0 0) c := fun c => by
+        unfold horizonTwistUpper3
+        rw [hγ_inv_y]
+        exact Finset.sum_congr rfl fun d _ => by rw [htw_y d]
+      have hdiv_y : divVec3 (S.sectionChartMetric3 g) (horizonTwistUpper3 S g) (projBelt5_3 z) =
+          divVec3 (S.sectionChartMetric3 g) (horizonTwistUpper3 S g) (mkVec3 y 0 0) := by
+        have hchr_y : ∀ c a b : Fin 3,
+            christoffel3 (S.sectionChartMetric3 g) (projBelt5_3 z) c a b =
+              christoffel3 (S.sectionChartMetric3 g) (mkVec3 y 0 0) c a b := fun c a b => by
+          rw [christoffel3_sectionChartMetric3_eq_chrBlock02 D hzb c a b,
+              christoffel3_sectionChartMetric3_eq_chrBlock02 D hyb c a b, hpr0, mkVec3_apply_zero]
+        have htwUp_sm : ∀ c : Fin 3,
+            ContDiffOn ℝ (⊤ : ℕ∞) (fun u => horizonTwistUpper3 S g u c) beltDomain3 := fun c =>
+          ContDiffOn.sum fun d _ =>
+            (Coordinate.smooth_inv (fun p q => contDiffOn_sectionChartMetric3 D p q)
+              (fun _ hu => sectionChartMetric3_det_ne_zero D hu) c d).mul
+              (contDiffOn_horizonTwist3 D d)
+        have hup_sm0 := contDiffOn_Ioo_mkVec3 (htwUp_sm 0)
+        have hup_sm1 := contDiffOn_Ioo_mkVec3 (htwUp_sm 1)
+        have hup_sm2 := contDiffOn_Ioo_mkVec3 (htwUp_sm 2)
+        have hp_up : ∀ c : Fin 3, ∀ w ∈ beltDomain3,
+            pderiv3 c (fun u => horizonTwistUpper3 S g u c) w =
+              if c = 0 then deriv (fun s => horizonTwistUpper3 S g (mkVec3 s 0 0) 0) (w 0)
+              else 0 := by
+          intro c w hw
+          fin_cases c
+          · exact (pderiv3_of_fn_y (hup_sm0.differentiableOn (by simp))
+              (fun u hu => by
+                unfold horizonTwistUpper3
+                have hi : (S.sectionChartMetric3 g u)⁻¹ = (S.sectionChartMetric3 g (mkVec3 (u 0) 0 0))⁻¹ := by
+                  congr 1; ext a b; exact sectionChartMetric3_eq_y D hu a b
+                rw [hi]; exact Finset.sum_congr rfl fun d _ => by simp [horizonTwist3, mkVec3]) hw).1
+          · exact (pderiv3_of_fn_y (hup_sm1.differentiableOn (by simp))
+              (fun u hu => by
+                unfold horizonTwistUpper3
+                have hi : (S.sectionChartMetric3 g u)⁻¹ = (S.sectionChartMetric3 g (mkVec3 (u 0) 0 0))⁻¹ := by
+                  congr 1; ext a b; exact sectionChartMetric3_eq_y D hu a b
+                rw [hi]; exact Finset.sum_congr rfl fun d _ => by simp [horizonTwist3, mkVec3]) hw).2.1
+          · exact (pderiv3_of_fn_y (hup_sm2.differentiableOn (by simp))
+              (fun u hu => by
+                unfold horizonTwistUpper3
+                have hi : (S.sectionChartMetric3 g u)⁻¹ = (S.sectionChartMetric3 g (mkVec3 (u 0) 0 0))⁻¹ := by
+                  congr 1; ext a b; exact sectionChartMetric3_eq_y D hu a b
+                rw [hi]; exact Finset.sum_congr rfl fun d _ => by simp [horizonTwist3, mkVec3]) hw).2.2
+        unfold divVec3
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [hp_up c (projBelt5_3 z) hzb, hp_up c (mkVec3 y 0 0) hyb]
+        simp only [hpr0, mkVec3_apply_zero]
+        congr 1
+        refine Finset.sum_congr rfl fun e _ => ?_
+        rw [hchr_y c c e, hup_y e]
+      have hb0_up0 : 2 * b0_y ^ 2 * 1 * (S.sectionChartMetric3 g (mkVec3 y 0 0))⁻¹ 0 0 =
+          2 * b0_y * horizonTwistUpper3 S g (mkVec3 y 0 0) 0 := by
+        obtain ⟨_, _, _, _, _, hinv_y⟩ := sectionChartMetric3_block_pos_and_inv D hyb
+        unfold horizonTwistUpper3
+        rw [Fin.sum_univ_three, hinv_y]
+        dsimp [blockInv02Mat3, b0_y]
+        ring
+      have hcol_y : collingPosConst5 S g = - collingInvariant5 S g y := by
+        unfold collingPosConst5
+        linarith [collingInvariant5_const D y hy]
+      rw [hdiv_y, hγ_inv_y, Fin.sum_univ_three]
+      simp only [htw_y, hup_y]
+      rw [hb0_up0, hcol_y]
+      dsimp only [collingInvariant5, Γ_y, b0_y]
+      have hΓ_ne' : collingBeltFactor5 S g y ≠ 0 := (collingBeltFactor5_pos S g y).ne'
+      field_simp [hΓ_ne']
+      ring
+    exact ⟨hf0_eq.trans hg0, hf1_eq.trans hdg0, hf2_eq.trans hddg0⟩
+  -- 3. Extend vanishing of `(radialDeriv5 S)^[k] F_cal` (`k < 3`) from belt horizon to all `S.horizonSet5`:
+  have hhor_dense_zero : ∀ {Ψ : Vec5 → ℝ},
+      ContinuousOn Ψ S.collarDomain5 →
+      (∀ z ∈ collarBeltRegSet5 S g, z 1 = 0 → Ψ (collarBeltChart5 S z) = 0) →
+      ∀ x ∈ S.horizonSet5, Ψ x = 0 := by
+    intro Ψ hΨ_cont hΨ_belt x ⟨hx_shell, hxr0⟩
+    obtain ⟨y, hy_Icc, θ₁, _, θ₂, _, hch_q⟩ := S.chart_surj_section (proj4 x) hx_shell hxr0
+    let γ_t : ℝ → Vec5 := fun t => embed4_5 (x 0) (S.chart ((1 - t) * y) θ₁ θ₂)
+    have hγ0 : γ_t 0 = x := by dsimp [γ_t]; rw [sub_zero, one_mul, hch_q, embed4_5_proj4]
+    have hγ_cont : Continuous γ_t :=
+      contDiff_embed4_5.continuous.comp
+        (continuous_const.prodMk
+          (S.cont_chart.comp
+            (((continuous_const.sub continuous_id).mul continuous_const).prodMk
+              (continuous_const.prodMk continuous_const))))
+    have hlim : Tendsto (Ψ ∘ γ_t) (𝓝[>] (0 : ℝ)) (𝓝 (Ψ x)) := by
+      have hcAt : ContinuousAt Ψ (γ_t 0) := by
+        rw [hγ0]; exact hΨ_cont.continuousAt (hOpenDom.mem_nhds hx_shell)
+      simpa [hγ0] using (hcAt.comp hγ_cont.continuousAt).tendsto.mono_left nhdsWithin_le_nhds
+    have hr0_b : (0 : ℝ) ∈ Ioo (-S.r₀) S.r₀ := ⟨neg_lt_zero.mpr S.hr₀, S.hr₀⟩
+    have hev0 : (Ψ ∘ γ_t) =ᶠ[𝓝[>] (0 : ℝ)] fun _ => (0 : ℝ) := by
+      filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1)] with t ht
+      have hy_t : (1 - t) * y ∈ Ioo (-1 : ℝ) 1 := by
+        have habs : |y| ≤ 1 := abs_le.mpr hy_Icc
+        refine abs_lt.mp ?_
+        rw [abs_mul, abs_of_pos (by linarith [ht.2] : 0 < 1 - t)]
+        calc
+          (1 - t) * |y| ≤ (1 - t) * 1 := mul_le_mul_of_nonneg_left habs (by linarith [ht.2])
+          _ < 1 := by linarith [ht.1]
+      let z_t := mkVec5 (x 0) 0 ((1 - t) * y) θ₁ θ₂
+      have hz_box : z_t ∈ collarBeltBox5 S := ⟨by simpa [z_t] using hr0_b, hy_t⟩
+      have hz_reg : z_t ∈ collarBeltRegSet5 S g :=
+        horizon_mem_collarBeltRegSet5 D hz_box (by simp [z_t])
+      have hΦ_t : collarBeltChart5 S z_t = γ_t t := by simp [collarBeltChart5, z_t, γ_t]
+      rw [Function.comp_apply, ← hΦ_t]
+      exact hΨ_belt z_t hz_reg (by simp [z_t])
+    exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' hev0.symm)
+  obtain ⟨Q_cal, hQ_sm, hQ_eq⟩ := exists_smooth_calR5_pow_quotient D 3 hF_sm fun k hk => by
+    interval_cases k
+    · exact hhor_dense_zero hF_sm.continuousOn fun z hz hz1 => (hF_belt_jets z hz hz1).1
+    · exact hhor_dense_zero (contDiffOn_radialDeriv5 S hF_sm).continuousOn
+        fun z hz hz1 => (hF_belt_jets z hz hz1).2.1
+    · exact hhor_dense_zero
+        (contDiffOn_radialDeriv5 S (contDiffOn_radialDeriv5 S hF_sm)).continuousOn
+        fun z hz hz1 => (hF_belt_jets z hz hz1).2.2
+  refine ⟨Q_cal, hQ_sm, fun x hx => ?_⟩
+  have h := hQ_eq x hx
+  dsimp only [F_cal] at h
+  linarith
+
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
