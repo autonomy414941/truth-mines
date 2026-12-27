@@ -149,20 +149,21 @@ theorem exists_adele_height_rowScaleRight_inv_bound (n : ℕ) (K : Type*) [Field
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hcol_le hz_nn) hC_nn
     _ = C ^ n * adelicGLHeight g * ∏ i : Fin n, (z i).height := by ring
 
-/-- Uniform Schwartz–Bruhat rapid-decay bound across all `g : AdelicGL n K`:
-for every `Φ ∈ SchwartzBruhat (Fin n) K` and `k : ℕ`, there exists `C ≥ 0` such that
-`(∏ j, (y j).height ^ k) * ‖Φ (rowScaleRight 1 g y)‖ ≤ C * (adelicGLHeight g) ^ (n * k)`
-for all `g : AdelicGL n K` and `y : Fin n → Adele K`. -/
-theorem schwartzBruhat_rowScaleRight_uniform_height_bound
+/-- Uniform row-action height estimate for any family with a uniform
+polynomial height bound. The constant is shared by the full family,
+not selected anew for each test. -/
+theorem family_rowScaleRight_uniform_height_bound
     {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (k : ℕ) :
-    ∃ C ≥ 0, ∀ (g : AdelicGL n K) (y : Fin n → Adele K),
+    (P : Set ((Fin n → Adele K) → ℂ)) (k : ℕ)
+    (hP : ∃ C ≥ 0, ∀ Φ∈P,∀ z : Fin n→Adele K,
+      (∏ i,(z i).height^(n*k))*‖Φ z‖≤C) :
+    ∃ C ≥ 0, ∀ Φ∈P,∀ (g : AdelicGL n K) (y : Fin n → Adele K),
       (∏ j : Fin n, (y j).height ^ k) * ‖Φ (rowScaleRight 1 g y)‖ ≤
         C * (adelicGLHeight g) ^ (n * k) := by
   obtain ⟨A, hA1, hinv_bd⟩ := exists_adele_height_rowScaleRight_inv_bound n K
-  obtain ⟨C₀, hC₀_nn, hΦ_bd⟩ := schwartzBruhat_heightBound (n * k) hΦ
+  obtain ⟨C₀, hC₀_nn, hΦ_bd⟩ := hP
   have hA_nn : 0 ≤ A := le_trans zero_le_one hA1
-  refine ⟨C₀ * A ^ (n * k), mul_nonneg hC₀_nn (pow_nonneg hA_nn _), fun g y => ?_⟩
+  refine ⟨C₀ * A ^ (n * k), mul_nonneg hC₀_nn (pow_nonneg hA_nn _), fun Φ hΦ g y => ?_⟩
   let z : Fin n → Adele K := rowScaleRight 1 g y
   have hprod_y :
       (∏ j : Fin n, (y j).height) ≤
@@ -198,8 +199,26 @@ theorem schwartzBruhat_rowScaleRight_uniform_height_bound
     _ = (A ^ (n * k) * (adelicGLHeight g) ^ (n * k)) *
           ((∏ i : Fin n, (z i).height ^ (n * k)) * ‖Φ z‖) := by ring
     _ ≤ (A ^ (n * k) * (adelicGLHeight g) ^ (n * k)) * C₀ :=
-        mul_le_mul_of_nonneg_left (hΦ_bd z)
+        mul_le_mul_of_nonneg_left (hΦ_bd Φ hΦ z)
           (mul_nonneg (pow_nonneg hA_nn _) (pow_nonneg (adelicGLHeight_pos g).le _))
     _ = (C₀ * A ^ (n * k)) * (adelicGLHeight g) ^ (n * k) := by ring
+
+/-- Uniform Schwartz–Bruhat rapid-decay bound across all adelic matrix
+translations, for a single genuine Schwartz--Bruhat test. -/
+theorem schwartzBruhat_rowScaleRight_uniform_height_bound
+    {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (k : ℕ) :
+    ∃ C ≥ 0, ∀ (g : AdelicGL n K) (y : Fin n → Adele K),
+      (∏ j : Fin n, (y j).height ^ k) * ‖Φ (rowScaleRight 1 g y)‖ ≤
+        C * (adelicGLHeight g) ^ (n * k) := by
+  obtain ⟨C₀,hC₀,hΦbd⟩ := schwartzBruhat_heightBound (n*k) hΦ
+  have hP : ∃ C≥0,∀ Ψ∈({Φ}:Set _),∀ z : Fin n→Adele K,
+      (∏ i,(z i).height^(n*k))*‖Ψ z‖≤C := by
+    refine ⟨C₀,hC₀,?_⟩
+    rintro Ψ hΨ z
+    rcases Set.mem_singleton_iff.mp hΨ with rfl
+    exact hΦbd z
+  obtain ⟨C,hC,h⟩ := family_rowScaleRight_uniform_height_bound {Φ} k hP
+  exact ⟨C,hC,h Φ (mem_singleton _)⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

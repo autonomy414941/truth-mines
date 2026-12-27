@@ -230,12 +230,11 @@ instance (p : Pattern n) :
     (radicalNormOneLattice_domain (K:=K) p)]
   exact ENNReal.one_ne_top
 
-/-- General parametric continuity of the genuine normalized radical period.
-This also gives the existing full period and column-slice continuity
-as special cases after their defining equalities. -/
-theorem continuous_columnWhittakerPeriod (r : ℕ)
-    {φ : AdelicGL n K→ℂ} (hφ : Continuous φ) :
-    Continuous (columnWhittakerPeriod r φ) := by
+/-- Joint continuity of the genuine normalized radical period with its input varying continuously in an arbitrary parameter. -/
+theorem continuous_columnWhittakerPeriod_family {X : Type*} [TopologicalSpace X]
+    (r : ℕ) {φ : X→AdelicGL n K→ℂ}
+    (hφ : Continuous (Function.uncurry φ)) :
+    Continuous (fun p : X×AdelicGL n K=>columnWhittakerPeriod r (φ p.1) p.2) := by
   let p:=afterColumns n r
   obtain ⟨C,hC,hDC⟩:=PatternUnipotent.fundamentalDomain_subset_compact (K:=K) p
   have hD:=PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p
@@ -245,8 +244,22 @@ theorem continuous_columnWhittakerPeriod (r : ℕ)
   exact continuous_setIntegral_of_compact_superset
     (PatternUnipotent.measurableSet_fundamentalDomain p K)
     (hD.trans_lt ENNReal.one_lt_top) hDreal hC hDC
-    ((hφ.comp ((continuous_subtype_val.comp continuous_fst).mul continuous_snd)).mul
+    ((hφ.comp ((continuous_fst.comp continuous_snd).prodMk
+      ((continuous_subtype_val.comp continuous_fst).mul (continuous_snd.comp continuous_snd)))).mul
       ((Units.continuous_val.comp (continuous_radicalGenericCharacter p _).inv).comp continuous_fst))
+
+/-- General parametric continuity of the genuine normalized radical period.
+This also gives the existing full period and column-slice continuity
+as special cases after their defining equalities. -/
+theorem continuous_columnWhittakerPeriod (r : ℕ)
+    {φ : AdelicGL n K→ℂ} (hφ : Continuous φ) :
+    Continuous (columnWhittakerPeriod r φ) := by
+  have hconst : Continuous (Function.uncurry (fun _ : Unit=>φ)) :=
+    hφ.comp continuous_snd
+  let j : AdelicGL n K→Unit×AdelicGL n K := fun g=>((),g)
+  have hj : Continuous j := continuous_const.prodMk continuous_id
+  have h := (continuous_columnWhittakerPeriod_family (n:=n) (K:=K) r hconst).comp hj
+  simpa only [Function.comp_def,j] using h
 
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

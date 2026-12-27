@@ -39,7 +39,8 @@ variable (hS : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) S)
 local notation "B" => boundedConstituent χ μ S
 local notation "π" => cuspidalSummandAction μ χ S hS
 
-private theorem boundedConstituent_centralLaw (ω : Idele K→*Circle)
+/-- The genuine central character acts pointwise on the bounded cuspidal representative. -/
+theorem boundedConstituent_centralLaw (ω : Idele K→*Circle)
     (hω : HasCentralAction (E:=S) π (scalarAdelicGL (n+1)) ω) (f : B) :
     ∀ t g,f.val.val (scalarAdelicGL (n+1) t*g)=(ω t:ℂ)*f.val.val g := by
   let F := boundedConstituentToActual χ μ S f
