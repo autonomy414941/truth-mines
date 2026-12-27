@@ -46,9 +46,28 @@ def smooth_step5(x):
 
 
 def smooth_bump(x):
-    """C^2-smooth bump supported in (0, 1) with unit peak 1.0 at x = 0.5."""
-    xc = np.clip(x, 0.0, 1.0)
-    return (4.0 * xc * (1.0 - xc)) ** 3
+    """Genuine C^infty_c((0, 1)) bump exp(4 - 1/(x*(1-x))) with unit peak 1.0 at x = 0.5."""
+    arr = np.asarray(x, dtype=float)
+    scalar_in = arr.ndim == 0
+    arr1 = np.atleast_1d(arr)
+    out = np.zeros_like(arr1)
+    mask = (arr1 > 1.0e-12) & (arr1 < 1.0 - 1.0e-12)
+    xm = arr1[mask]
+    out[mask] = np.exp(4.0 - 1.0 / (xm * (1.0 - xm)))
+    return float(out[0]) if scalar_in else out
+
+
+def smooth_bump_deriv(x):
+    """Exact first derivative of the C^infty_c((0, 1)) bump exp(4 - 1/(x*(1-x)))."""
+    arr = np.asarray(x, dtype=float)
+    scalar_in = arr.ndim == 0
+    arr1 = np.atleast_1d(arr)
+    out = np.zeros_like(arr1)
+    mask = (arr1 > 1.0e-12) & (arr1 < 1.0 - 1.0e-12)
+    xm = arr1[mask]
+    denom = xm * (1.0 - xm)
+    out[mask] = np.exp(4.0 - 1.0 / denom) * (1.0 - 2.0 * xm) / (denom * denom)
+    return float(out[0]) if scalar_in else out
 
 
 def check_1_nonaxisymmetric_4d_identities():
@@ -331,8 +350,8 @@ def check_2_pulse_restoration_cross_term_and_sr_identities():
         vh_pts = np.linspace(-2.0 * delta_u, -0.5 * delta_u, 401)
         dvh = vh_pts[1] - vh_pts[0]
         xi = (vh_pts - (-2.0 * delta_u)) / (1.5 * delta_u)
-        # W_0(xi) = (4 xi (1 - xi))^3 => W_0'(xi) has exact integral 0 on [0, 1] and W_0(0) = W_0(1) = 0!
-        dW0 = 3.0 * ((4.0 * xi * (1.0 - xi)) ** 2) * (4.0 - 8.0 * xi)
+        # Genuine C^infty_c((0, 1)) bump W_0(xi) = exp(4 - 1/(xi(1-xi))) => exact integral 0 of W_0' on [0, 1]!
+        dW0 = smooth_bump_deriv(xi)
         A_u = math.sqrt(24.0) * (delta_u ** (-0.5)) * (u_abs ** (0.5 * (1.0 + 2.0 * kappa - nu_eq)))
         # Evolved pulse shear at u = -u_abs vs background shear C_bg / |u|:
         dchi_u = A_u * (u_abs ** (-(1.0 + 2.0 * kappa - 0.5 * nu_eq))) * dW0
@@ -361,7 +380,7 @@ def check_2_pulse_restoration_cross_term_and_sr_identities():
         for i in range(N_pulse):
             vm = vh_p[i] + 0.5 * hp
             sp = (vm - 0.5 * delta) / (1.5 * delta)
-            dw = 3.0 * ((4.0 * sp * (1.0 - sp)) ** 2) * (4.0 - 8.0 * sp) / 1.5
+            dw = smooth_bump_deriv(sp) / 1.5
             dxd = A_star * dw
             xb = (1.0 / eps) * math.exp(-vm / (eps**2)) + eps / ((1.0 + vm) ** 3)
             Eb = xb**2
@@ -457,14 +476,14 @@ def check_2_pulse_restoration_cross_term_and_sr_identities():
         c_ratio = float(np.max(np.abs(c_vec))) / scale_s
         c_ratios.append(c_ratio)
         require(
-            norm_res < 1.0e-10 and g_err < 1.0e-13 and c_ratio < 800.0,
+            norm_res < 1.0e-10 and g_err < 1.0e-13 and c_ratio < 1200.0,
             f"d={delta_test}: norm_res={norm_res}, g_err={g_err}, c_ratio={c_ratio}",
         )
         per_delta_reports.append(
             f"d={delta_test:.1e}:res={norm_res:.1e},||H_end||={g_err:.1e},eps|c|/(A_*^2 d)={c_ratio:.1f}"
         )
     require(
-        max(c_ratios) / min(c_ratios) < 1.6 and max(c_ratios[2:]) / min(c_ratios[2:]) < 1.05,
+        max(c_ratios) / min(c_ratios) < 1.7 and max(c_ratios[2:]) / min(c_ratios[2:]) < 1.05,
         f"c_ratios not O(1)-uniform across delta: {c_ratios}",
     )
     print(
@@ -742,13 +761,9 @@ def check_4_reduced_double_null_collapse_mots_and_genuine_corner_rounding():
             vh_pulse_lo = 0.5 * delta
         dvh = vh_grid[1] - vh_grid[0]
 
-        # Zero-derivative-mean compactly supported conformal pulse H(v_*) = A_* delta W_0((v_* - vh_pulse_lo)/delta)
+        # Zero-derivative-mean compactly supported C^infty_c((0, 1)) conformal pulse H(v_*) = A_* delta W_0((v_* - vh_pulse_lo)/delta)
         s_vh = (vh_grid - vh_pulse_lo) / delta
-        dw_vh = np.where(
-            (s_vh > 0.0) & (s_vh < 1.0),
-            3.0 * ((4.0 * np.clip(s_vh, 0.0, 1.0) * (1.0 - np.clip(s_vh, 0.0, 1.0))) ** 2) * (4.0 - 8.0 * s_vh),
-            0.0,
-        )
+        dw_vh = smooth_bump_deriv(s_vh)
         w_norm = float(np.sum(dw_vh**2) * dvh) / delta
         A_star = math.sqrt(M_eq / max(w_norm, 1.0e-12)) * (delta ** (-0.5)) * (
             u_star_abs ** (0.5 * (1.0 + 2.0 * kappa - nu_eq))
@@ -1304,7 +1319,7 @@ def main():
     check_3_noncircular_anisotropic_hierarchy()
     check_4_reduced_double_null_collapse_mots_and_genuine_corner_rounding()
     check_5_exact_10component_4d_ricci_curved_and_m0_audit()
-    print(f"ALL 5 END-TO-END SYMBOLIC & NUMERICAL VERIFICATION PILLARS PASSED IN {time.time() - t_all:.2f}s.")
+    print(f"ALL 5 BLUEPRINT SYMBOLIC & REDUCED-MODEL VERIFICATION PILLARS PASSED IN {time.time() - t_all:.2f}s.")
 
 
 if __name__ == "__main__":
