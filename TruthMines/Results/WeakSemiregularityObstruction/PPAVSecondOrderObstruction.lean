@@ -4089,7 +4089,7 @@ private theorem d5Oscillator_derivative (a : ℝ) (f : ℝ→ℂ) (hf : Continuo
   have hI : HasDerivAt (fun u=>∫ y in (0:ℝ)..u,h y) (h x) x :=
     intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _) hc.stronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
   have hq : HasDerivAt (fun y:ℝ=>-a*y^2) (-2*a*x) x := by
-    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1 <;> (simp [id,Pi.pow_apply]; ring)
+    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1 <;> simp [id,Pi.pow_apply,mul_comm,mul_left_comm]
   have he := hq.exp
   have hh := he.smul hI
   have hh' : HasDerivAt (d5OscillatorPrimitive a f)
@@ -4444,7 +4444,7 @@ private def d5Gaussian (a : ℝ) (x : ℝ) : ℂ := (Real.exp (-a*x^2):ℂ)
 private theorem d5Gaussian_deriv (a x : ℝ) :
     HasDerivAt (d5Gaussian a) (-(2*a*x) • d5Gaussian a x) x := by
   have hq : HasDerivAt (fun y:ℝ=>-a*y^2) (-2*a*x) x := by
-    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1 <;> (simp [id,Pi.pow_apply]; ring)
+    convert ((hasDerivAt_id x).pow 2).const_mul (-a) using 1 <;> simp [id,Pi.pow_apply,mul_comm,mul_left_comm]
   have h := hq.exp.ofReal_comp
   have h' : HasDerivAt (d5Gaussian a) ((Real.exp (-a*x^2)*(-2*a*x):ℝ):ℂ) x := h
   convert h' using 1
@@ -4458,7 +4458,7 @@ private theorem d5Oscillator_kernel (a : ℝ) (f : ℝ→ℂ) (hf : Differentiab
   let F (x : ℝ) := Real.exp (a*x^2) • f x
   have hd (x:ℝ) : HasDerivAt F 0 x := by
     have hq : HasDerivAt (fun y:ℝ=>a*y^2) (2*a*x) x := by
-      convert ((hasDerivAt_id x).pow 2).const_mul a using 1 <;> (simp [id,Pi.pow_apply]; ring)
+      convert ((hasDerivAt_id x).pow 2).const_mul a using 1 <;> simp [id,Pi.pow_apply,mul_comm,mul_left_comm]
     have h := hq.exp.smul (hf x).hasDerivAt
     convert h using 1
     change 0=Real.exp (a*x^2) • deriv f x+(Real.exp (a*x^2)*(2*a*x)) • f x
@@ -5748,12 +5748,18 @@ private theorem d5AxisCoeff_shift_int {d : ℤ} {f : ℝ×ℝ→ℂ}
     congr 1
     ring
   | pred k ih =>
-    have h := ih (n-d) y
-    have h' := d5AxisCoeff_shift ha (n-d) (y+((-(k:ℤ)-1:ℤ):ℝ))
-    rw [show y+((-(k:ℤ)-1:ℤ):ℝ)+1=y+((-(k:ℤ)):ℝ) by push_cast; ring,h,
-      show n-d+d=n by ring] at h'
-    rw [show n-d+(-(k:ℤ))*d=n+(-(k:ℤ)-1)*d by ring] at h'
-    exact h'.symm
+    have h : d5AxisCoeff f (n-d) (y-(k:ℝ))=d5AxisCoeff f (n-d+(-(k:ℤ))*d) y := by
+      simpa only [Int.cast_neg,Int.cast_natCast,sub_eq_add_neg] using ih (n-d) y
+    have h' := d5AxisCoeff_shift ha (n-d) (y-(k:ℝ)-1)
+    rw [sub_add_cancel,h,show n-d+d=n by ring] at h'
+    have hindex : n-d+(-(k:ℤ))*d=n+(-(k:ℤ)-1)*d := by ring
+    calc
+      _ = d5AxisCoeff f n (y-(k:ℝ)-1) := by
+        congr 1
+        simp only [Int.cast_sub,Int.cast_neg,Int.cast_natCast,Int.cast_one]
+        ring
+      _ = d5AxisCoeff f (n-d+(-(k:ℤ))*d) y := h'.symm
+      _ = _ := by rw [hindex]
 
 private theorem d5AxisCoeff_compact_bound {f : ℝ×ℝ→ℂ} (hf : Continuous f) :
     ∃ C:ℝ,0≤C ∧ ∀ n:ℤ,∀ y∈Set.Icc (0:ℝ) 1,‖d5AxisCoeff f n y‖≤C := by
@@ -5913,11 +5919,16 @@ private theorem d5SeriesTerm_bound (d r : ℤ) (g : SchwartzMap ℝ ℂ) (a b : 
     rw [h]
     have ht := abs_add_le (r:ℝ) ((k:ℝ)*(d:ℝ))
     rw [abs_mul] at ht
+    have hr0 := abs_nonneg (r:ℝ)
+    have hd0 := abs_nonneg (d:ℝ)
+    have hk0 := abs_nonneg (k:ℝ)
+    have hb : |(r:ℝ)|+|(k:ℝ)| * |(d:ℝ)| ≤
+        (1+|(r:ℝ)|+|(d:ℝ)|)*(1+|(k:ℝ)|) := by
+      nlinarith [mul_nonneg hr0 hk0]
     calc
       _ ≤ 2*Real.pi*(|(r:ℝ)|+|(k:ℝ)| * |(d:ℝ)|) := mul_le_mul_of_nonneg_left ht (by positivity)
       _ ≤ 2*Real.pi*((1+|(r:ℝ)|+|(d:ℝ)|)*(1+|(k:ℝ)|)) :=
-        mul_le_mul_of_nonneg_left (by nlinarith [mul_nonneg (abs_nonneg (r:ℝ)) (abs_nonneg (k:ℝ)),
-          abs_nonneg (d:ℝ),abs_nonneg (r:ℝ),abs_nonneg (k:ℝ)]) (by positivity)
+        mul_le_mul_of_nonneg_left hb (by positivity)
       _ = _ := by dsimp [K]; ring
   have htranslate : 1+|(k:ℝ)|≤(1+R)*(1+|p.2+(k:ℝ)|) := by
     have h := abs_add_le (p.2+(k:ℝ)) (-p.2)
@@ -5936,7 +5947,7 @@ private theorem d5SeriesTerm_bound (d r : ℤ) (g : SchwartzMap ℝ ℂ) (a b : 
     _ ≤ K^a*(((1+R)*(1+|p.2+(k:ℝ)|))^(a+2)*‖d5SchwartzDN g b (p.2+(k:ℝ))‖) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ht (norm_nonneg _)) (by positivity)
     _ = K^a*(1+R)^(a+2)*((1+|p.2+(k:ℝ)|)^(a+2)*‖d5SchwartzDN g b (p.2+(k:ℝ))‖) := by
-      rw [mul_pow]; ac_rfl
+      simp only [mul_pow]; ac_rfl
     _ ≤ _ := mul_le_mul_of_nonneg_left (hg _) (by positivity)
 
 private theorem d5Series_summable (d r : ℤ) (g : SchwartzMap ℝ ℂ)
@@ -6599,12 +6610,13 @@ private theorem d5Rect_residue_sum {I:Type*} [Fintype I] (a b c d:ℝ)
     by_cases hm:z∈Set.range p
     · obtain ⟨i,rfl⟩:=hm
       exact (hHAtPole i).differentiableAt.differentiableWithinAt
-    · have hd' := (hDiff z hz hm).sub (DifferentiableAt.sum fun i _=>
+    · have hd' := (hDiff z hz hm).sub (DifferentiableAt.sum (u:=Finset.univ) fun i _=>
         (hP i z (fun he=>hm ⟨i,he.symm⟩)).differentiableAt)
       apply (hd'.congr_of_eventuallyEq ?_).differentiableWithinAt
       filter_upwards [hRangeClosed.isOpen_compl.mem_nhds hm] with w hw
       dsimp only [H]
-      rw [dif_neg hw]
+      rw [dite_eq_right hw]
+      simp only [Pi.sub_apply,Finset.sum_apply]
   have hZero : d5RectIntegral a b c d H=0 := by
     have hh : DifferentiableOn ℂ H (uIcc a b×ℂ uIcc c d) := by
       rwa [uIcc_of_le hab.le,uIcc_of_le hcd.le]
@@ -6926,6 +6938,600 @@ private theorem d5JetCohomReduction_exact (f0 f1 f2:A→ₗ[R]B) (g0 g1 g2:B→�
     rfl
 
 end NativeJetReduction
+
+section HolomorphicParameterSmoothSections
+
+-- The coefficient variable is genuinely complex. The moving-torus
+-- variable is only smooth after Gauss--Manin trivialization.
+variable {P V : Type*} [NormedAddCommGroup P] [NormedSpace ℂ P]
+  [NormedSpace ℝ P]
+  [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+private def d5CRSmooth (S : Set (P×V)) (f : P×V→ℂ) : Prop :=
+  ContDiffOn ℝ ∞ f S ∧ ∀ x∈S,∀ v:P,
+    fderiv ℝ f x (Complex.I • v,0)=Complex.I*fderiv ℝ f x (v,0)
+
+private theorem d5CR_mono {S T:Set (P×V)} {f:P×V→ℂ}
+    (hf:d5CRSmooth T f) (h:S⊆T) : d5CRSmooth S f :=
+  ⟨hf.1.mono h,fun x hx=>hf.2 x (h hx)⟩
+
+private theorem d5CR_const (S:Set (P×V)) (c:ℂ) :
+    d5CRSmooth S (fun _=>c) := by
+  exact ⟨contDiffOn_const,by simp⟩
+
+private theorem d5CR_congr {S:Set (P×V)} (hS:IsOpen S) {f g:P×V→ℂ}
+    (hf:d5CRSmooth S f) (hfg:Set.EqOn f g S) : d5CRSmooth S g := by
+  refine ⟨hf.1.congr (fun x hx=>(hfg hx).symm),fun x hx v=>?_⟩
+  have h : f=ᶠ[𝓝 x] g := Filter.mem_of_superset (hS.mem_nhds hx) hfg
+  rw [←h.fderiv_eq]
+  exact hf.2 x hx v
+
+private theorem d5CR_add {S:Set (P×V)} (hS:IsOpen S) {f g:P×V→ℂ}
+    (hf:d5CRSmooth S f) (hg:d5CRSmooth S g) : d5CRSmooth S (fun x=>f x+g x) := by
+  refine ⟨hf.1.add hg.1,fun x hx v=>?_⟩
+  have hd := (hf.1.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)
+  have he := (hg.1.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)
+  rw [fderiv_fun_add hd he]
+  simp only [_root_.add_apply,hf.2 x hx v,hg.2 x hx v]
+  ring
+
+private theorem d5CR_neg {S:Set (P×V)} (_hS:IsOpen S) {f:P×V→ℂ}
+    (hf:d5CRSmooth S f) : d5CRSmooth S (fun x=>-f x) := by
+  refine ⟨hf.1.neg,fun x hx v=>?_⟩
+  rw [fderiv_fun_neg]
+  simp only [_root_.neg_apply,hf.2 x hx v]
+  ring
+
+private theorem d5CR_mul {S:Set (P×V)} (hS:IsOpen S) {f g:P×V→ℂ}
+    (hf:d5CRSmooth S f) (hg:d5CRSmooth S g) : d5CRSmooth S (fun x=>f x*g x) := by
+  refine ⟨hf.1.mul hg.1,fun x hx v=>?_⟩
+  have hd := (hf.1.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)
+  have he := (hg.1.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)
+  rw [fderiv_fun_mul hd he]
+  simp only [_root_.add_apply,_root_.smul_apply,smul_eq_mul,hf.2 x hx v,hg.2 x hx v]
+  ring
+
+omit [NormedSpace ℂ P] in
+/-- Derivative in any actual fixed direction, on the open domain. -/
+private theorem d5CR_dir_smooth {S:Set (P×V)} (hS:IsOpen S) {f:P×V→ℂ}
+    (hf:ContDiffOn ℝ ∞ f S) (u:P×V) :
+    ContDiffOn ℝ ∞ (fun x=>fderiv ℝ f x u) S := by
+  have hd : ContDiffOn ℝ ∞ (fderiv ℝ f) S := hf.fderiv_of_isOpen hS (by simp)
+  exact (ContinuousLinearMap.apply ℝ ℂ u).contDiff.comp_contDiffOn hd
+
+omit [NormedSpace ℂ P] in
+private theorem d5CR_dir_derivative {S:Set (P×V)} (hS:IsOpen S) {f:P×V→ℂ}
+    (hf:ContDiffOn ℝ ∞ f S) {x:P×V} (hx:x∈S) (u v:P×V) :
+    fderiv ℝ (fun z=>fderiv ℝ f z u) x v=(fderiv ℝ (fderiv ℝ f) x v) u := by
+  have hd : ContDiffOn ℝ ∞ (fderiv ℝ f) S := hf.fderiv_of_isOpen hS (by simp)
+  have he := (hd.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)
+  have h := (ContinuousLinearMap.apply ℝ ℂ u).hasFDerivAt.comp x he.hasFDerivAt
+  exact congrArg (fun L:(P×V)→L[ℝ]ℂ=>L v) h.fderiv
+
+/-- The CR equations survive real vertical differentiation. This uses
+the actual symmetric Hessian, and the identity on an open neighbourhood,
+so no parameter derivative is silently assumed smooth. -/
+private theorem d5CR_vertical {S:Set (P×V)} (hS:IsOpen S) {f:P×V→ℂ}
+    (hf:d5CRSmooth S f) (u:V) :
+    d5CRSmooth S (fun x=>fderiv ℝ f x (0,u)) := by
+  refine ⟨d5CR_dir_smooth hS hf.1 (0,u),fun x hx v=>?_⟩
+  have hs := (hf.1.contDiffAt (hS.mem_nhds hx)).isSymmSndFDerivAt (by simp)
+  rw [d5CR_dir_derivative hS hf.1 hx,d5CR_dir_derivative hS hf.1 hx,
+    hs (Complex.I • v,0) (0,u),hs (v,0) (0,u)]
+  have he : (fun z:P×V=>fderiv ℝ f z (Complex.I • v,0)) =ᶠ[𝓝 x]
+      (fun z=>Complex.I*fderiv ℝ f z (v,0)) :=
+    Filter.mem_of_superset (hS.mem_nhds hx) (fun z hz=>hf.2 z hz v)
+  have hd : DifferentiableAt ℝ (fun z:P×V=>fderiv ℝ f z (v,0)) x :=
+    ((d5CR_dir_smooth hS hf.1 (v,0)).contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)
+  have h := congrArg (fun L:(P×V)→L[ℝ]ℂ=>L (0,u)) he.fderiv_eq
+  rw [d5CR_dir_derivative hS hf.1 hx] at h
+  change (fderiv ℝ (fderiv ℝ f) x (0,u)) (Complex.I • v,0)=
+    fderiv ℝ (fun z:P×V=>Complex.I • fderiv ℝ f z (v,0)) x (0,u) at h
+  rw [fderiv_fun_const_smul hd,_root_.smul_apply,smul_eq_mul,
+    d5CR_dir_derivative hS hf.1 hx] at h
+  exact h
+
+variable [IsScalarTower ℝ ℂ P]
+
+/-- On a fixed fiber coordinate the CR equations really give a
+complex Fréchet derivative in every dual parameter direction. -/
+private theorem d5CR_parameter_differentiable {S:Set (P×V)} (hS:IsOpen S) {f:P×V→ℂ}
+    (hf:d5CRSmooth S f) {p:P} {w:V} (hx:(p,w)∈S) :
+    DifferentiableAt ℂ (fun z:P=>f (z,w)) p := by
+  have hd := (hf.1.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)
+  let L : P→L[ℝ]ℂ := (fderiv ℝ f (p,w)).comp
+    (ContinuousLinearMap.inl ℝ P V)
+  have hL : HasFDerivAt (fun z:P=>f (z,w)) L p := by
+    exact hd.hasFDerivAt.comp p (hasFDerivAt_prodMk_left p w)
+  have hLI (v:P) : L (Complex.I • v)=Complex.I • L v := hf.2 _ hx v
+  let M : P→L[ℂ]ℂ := {
+    toFun := L
+    map_add' := map_add L
+    map_smul' := fun c v=>by
+      change L (c • v)=c • L v
+      rw [DerivativeTypes.complex_smul_components c v,map_add,map_smul,map_smul,hLI,
+        Complex.real_smul,Complex.real_smul,smul_eq_mul,smul_eq_mul]
+      have heq:=Complex.re_add_im c
+      calc
+        _ = ((c.re:ℂ)+(c.im:ℂ)*Complex.I)*L v := by ring
+        _ = _ := by rw [heq]
+    cont := L.continuous }
+  exact (hasFDerivAt_of_restrictScalars ℝ hL (f':=M) rfl).differentiableAt
+
+end HolomorphicParameterSmoothSections
+
+section NativeHolomorphicParameterGerms
+
+open Filter
+variable {P V:Type*} [NormedAddCommGroup P] [NormedSpace ℂ P]
+  [NormedSpace ℝ P] [IsScalarTower ℝ ℂ P]
+  [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- Actual complex-differentiable smooth coefficient functions on an
+open subset of the dual parameter space. -/
+private def d5CoeffSmooth (U:Set P) (a:P→ℂ) : Prop :=
+  ContDiffOn ℝ ∞ a U ∧ DifferentiableOn ℂ a U
+
+/-- The coefficient ring consists of actual germs of local holomorphic
+functions. Values away from the parameter neighbourhood are irrelevant. -/
+private def d5CoeffGermRing (p:P) : Subring (Germ (𝓝 p) ℂ) where
+  carrier := {g | ∃ a:P→ℂ,(a:Germ (𝓝 p) ℂ)=g ∧
+    ∃ U:Set P,IsOpen U ∧ p∈U ∧ d5CoeffSmooth U a}
+  zero_mem' := ⟨0,rfl,Set.univ,isOpen_univ,Set.mem_univ _,contDiffOn_const,differentiableOn_const 0⟩
+  one_mem' := ⟨1,rfl,Set.univ,isOpen_univ,Set.mem_univ _,contDiffOn_const,differentiableOn_const 1⟩
+  add_mem' := by
+    rintro _ _ ⟨a,rfl,U,hU,hp,ha,ha'⟩ ⟨b,rfl,T,hT,hq,hb,hb'⟩
+    refine ⟨a+b,rfl,U∩T,hU.inter hT,⟨hp,hq⟩,?_,?_⟩
+    · exact (ha.mono Set.inter_subset_left).add (hb.mono Set.inter_subset_right)
+    · exact (ha'.mono Set.inter_subset_left).add (hb'.mono Set.inter_subset_right)
+  neg_mem' := by
+    rintro _ ⟨a,rfl,U,hU,hp,ha,ha'⟩
+    exact ⟨-a,rfl,U,hU,hp,ha.neg,ha'.neg⟩
+  mul_mem' := by
+    rintro _ _ ⟨a,rfl,U,hU,hp,ha,ha'⟩ ⟨b,rfl,T,hT,hq,hb,hb'⟩
+    refine ⟨a*b,rfl,U∩T,hU.inter hT,⟨hp,hq⟩,?_,?_⟩
+    · exact (ha.mono Set.inter_subset_left).mul (hb.mono Set.inter_subset_right)
+    · exact (ha'.mono Set.inter_subset_left).mul (hb'.mono Set.inter_subset_right)
+
+private abbrev d5CoeffGerm (p:P) := ↥(d5CoeffGermRing p)
+
+private theorem d5CR_parameter_scalar {U:Set P} (hU:IsOpen U) {a:P→ℂ}
+    (ha:d5CoeffSmooth U a) :
+    d5CRSmooth (U×ˢ(Set.univ:Set V)) (fun x:P×V=>a x.1) := by
+  refine ⟨ha.1.comp contDiff_fst.contDiffOn (fun x hx=>hx.1),fun x hx v=>?_⟩
+  have h := ((ha.2 x.1 hx.1).differentiableAt (hU.mem_nhds hx.1)).hasFDerivAt
+  have hD : HasFDerivAt (fun z:P×V=>a z.1)
+      (((fderiv ℂ a x.1).restrictScalars ℝ).comp (ContinuousLinearMap.fst ℝ P V)) x :=
+    (h.restrictScalars ℝ).comp x hasFDerivAt_fst
+  rw [hD.fderiv]
+  change fderiv ℂ a x.1 (Complex.I • v)=Complex.I*fderiv ℂ a x.1 v
+  rw [map_smul,smul_eq_mul]
+
+private theorem d5CR_scalar_vertical {U:Set P} (hU:IsOpen U) {a:P→ℂ}
+    (ha:d5CoeffSmooth U a) {p:P} (hp:p∈U) (w u:V) :
+    fderiv ℝ (fun x:P×V=>a x.1) (p,w) (0,u)=0 := by
+  have h := ((ha.2 p hp).differentiableAt (hU.mem_nhds hp)).hasFDerivAt
+  have hD : HasFDerivAt (fun z:P×V=>a z.1)
+      (((fderiv ℂ a p).restrictScalars ℝ).comp (ContinuousLinearMap.fst ℝ P V)) (p,w) :=
+    (h.restrictScalars ℝ).comp (p,w) hasFDerivAt_fst
+  rw [hD.fderiv]
+  change fderiv ℂ a p 0=0
+  rw [map_zero]
+
+omit [IsScalarTower ℝ ℂ P] in
+private theorem d5CoeffGerm_isUnit (p:P) {a:P→ℂ} {U:Set P} (hU:IsOpen U) (hp:p∈U)
+    (ha:d5CoeffSmooth U a) (hn:a p≠0) :
+    IsUnit (⟨(a:Germ (𝓝 p) ℂ),⟨a,rfl,U,hU,hp,ha⟩⟩:d5CoeffGerm p) := by
+  have hc : ContinuousAt a p := ((ha.2 p hp).differentiableAt (hU.mem_nhds hp)).continuousAt
+  have hnon : {q:P|a q≠0}∈𝓝 p :=
+    hc (isOpen_compl_singleton.mem_nhds hn)
+  obtain ⟨T,hTsub,hT,hpT⟩ := mem_nhds_iff.mp hnon
+  let b:P→ℂ:=fun q=>(a q)⁻¹
+  have hb : d5CoeffSmooth (U∩T) b := by
+    exact ⟨(ha.1.mono Set.inter_subset_left).inv (fun q hq=>hTsub hq.2),
+      (ha.2.mono Set.inter_subset_left).inv (fun q hq=>hTsub hq.2)⟩
+  let x:d5CoeffGerm p:=⟨(a:Germ (𝓝 p) ℂ),⟨a,rfl,U,hU,hp,ha⟩⟩
+  let y:d5CoeffGerm p:=⟨(b:Germ (𝓝 p) ℂ),⟨b,rfl,U∩T,hU.inter hT,⟨hp,hpT⟩,hb⟩⟩
+  have hxy : x*y=1 := by
+    apply Subtype.ext
+    change ((a*b:Germ (𝓝 p) ℂ))=1
+    apply Germ.coe_eq.mpr
+    filter_upwards [hT.mem_nhds hpT] with q hq
+    exact mul_inv_cancel₀ (hTsub hq)
+  exact ⟨⟨x,y,hxy,mul_comm x y ▸ hxy⟩,rfl⟩
+
+/-- Restriction of the native germ module, by the literal inclusion of
+the holomorphic coefficient ring. -/
+private local instance d5CoeffGermAction (p:P) : Module (d5CoeffGerm p) (Germ (𝓝 p) (V→ℂ)) :=
+  Module.compHom _ (d5CoeffGermRing p).subtype
+
+/-- Germ in the dual parameter of actual smooth functions on the whole
+vertical covering vector space. Smoothness and the CR equation are
+required jointly on one parameter neighbourhood times the entire space. -/
+private def d5ParameterSections (p:P) : Submodule (d5CoeffGerm p) (Germ (𝓝 p) (V→ℂ)) where
+  carrier := {g | ∃ f:P→V→ℂ,(f:Germ (𝓝 p) (V→ℂ))=g ∧
+    ∃ U:Set P,IsOpen U ∧ p∈U ∧ d5CRSmooth (U×ˢ(Set.univ:Set V)) (fun x=>f x.1 x.2)}
+  zero_mem' := ⟨0,rfl,Set.univ,isOpen_univ,Set.mem_univ _,d5CR_const _ 0⟩
+  add_mem' := by
+    rintro _ _ ⟨f,rfl,U,hU,hp,hf⟩ ⟨g,rfl,T,hT,hq,hg⟩
+    let S := (U∩T)×ˢ(Set.univ:Set V)
+    have hS : IsOpen S := (hU.inter hT).prod isOpen_univ
+    refine ⟨f+g,rfl,U∩T,hU.inter hT,⟨hp,hq⟩,?_⟩
+    exact d5CR_add hS (d5CR_mono hf (fun x hx=>⟨hx.1.1,hx.2⟩))
+      (d5CR_mono hg (fun x hx=>⟨hx.1.2,hx.2⟩))
+  smul_mem' := by
+    rintro a _ ⟨f,rfl,U,hU,hp,hf⟩
+    obtain ⟨b,hb,T,hT,hq,hb'⟩ := a.property
+    let S := (T∩U)×ˢ(Set.univ:Set V)
+    have hS : IsOpen S := (hT.inter hU).prod isOpen_univ
+    refine ⟨fun q w=>b q*f q w,?_,T∩U,hT.inter hU,⟨hq,hp⟩,?_⟩
+    · change ((fun q w=>b q*f q w):Germ (𝓝 p) (V→ℂ))=a.val • (f:Germ (𝓝 p) (V→ℂ))
+      rw [←hb]
+      rfl
+    · exact d5CR_mul hS (d5CR_mono (d5CR_parameter_scalar hT hb') (fun x hx=>⟨hx.1.1,hx.2⟩))
+        (d5CR_mono hf (fun x hx=>⟨hx.1.2,hx.2⟩))
+
+private def d5GermVerticalFun (u:V) (f:P→V→ℂ) (q:P) (w:V) : ℂ :=
+  fderiv ℝ (fun x:P×V=>f x.1 x.2) (q,w) (0,u)
+
+omit [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] in
+/-- The vertical derivative respects genuine eventual equality on the
+parameter neighbourhood, with equality of the entire vertical function. -/
+private theorem d5GermVertical_congr (p:P) (u:V) {f g:P→V→ℂ}
+    (h:f=ᶠ[𝓝 p] g) : d5GermVerticalFun u f=ᶠ[𝓝 p] d5GermVerticalFun u g := by
+  obtain ⟨U,hUsub,hU,hp⟩ := mem_nhds_iff.mp h
+  filter_upwards [hU.mem_nhds hp] with q hq
+  funext w
+  have he : (fun x:P×V=>f x.1 x.2)=ᶠ[𝓝 (q,w)] (fun x:P×V=>g x.1 x.2) :=
+    Filter.mem_of_superset ((hU.prod isOpen_univ).mem_nhds (show (q,w)∈U×ˢ(Set.univ:Set V) from ⟨hq,Set.mem_univ _⟩))
+      (fun x hx=>congrFun (hUsub hx.1) x.2)
+  exact congrArg (fun L:(P×V)→L[ℝ]ℂ=>L (0,u)) he.fderiv_eq
+
+private def d5GermVertical (p:P) (u:V) :
+    Germ (𝓝 p) (V→ℂ)→Germ (𝓝 p) (V→ℂ) :=
+  Germ.map' (d5GermVerticalFun u) (fun _ _ h=>d5GermVertical_congr p u h)
+
+/-- The actual derivative is linear over the genuine holomorphic local
+coefficient ring, not merely pointwise over the complex numbers. -/
+private def d5GermVerticalLinear (p:P) (u:V) :
+    ↥(d5ParameterSections (V:=V) p) →ₗ[d5CoeffGerm p] ↥(d5ParameterSections (V:=V) p) where
+  toFun g := ⟨d5GermVertical p u g.val,by
+    obtain ⟨f,hf,U,hU,hp,hsm⟩ := g.property
+    refine ⟨d5GermVerticalFun u f,?_,U,hU,hp,?_⟩
+    · rw [←hf]; rfl
+    · exact d5CR_vertical (hU.prod isOpen_univ) hsm u⟩
+  map_add' := by
+    rintro ⟨g,hg⟩ ⟨h,hh⟩
+    obtain ⟨f,rfl,U,hU,hp,hf⟩ := hg
+    obtain ⟨v,rfl,T,hT,hq,hv⟩ := hh
+    apply Subtype.ext
+    change ((d5GermVerticalFun u (f+v)):Germ (𝓝 p) (V→ℂ))=
+      ((d5GermVerticalFun u f+d5GermVerticalFun u v):Germ (𝓝 p) (V→ℂ))
+    apply Germ.coe_eq.mpr
+    filter_upwards [hU.mem_nhds hp,hT.mem_nhds hq] with q hu ht
+    funext w
+    have hf' := (hf.1.contDiffAt ((hU.prod isOpen_univ).mem_nhds
+      (show (q,w)∈U×ˢ(Set.univ:Set V) from ⟨hu,Set.mem_univ _⟩))).differentiableAt (by simp)
+    have hv' := (hv.1.contDiffAt ((hT.prod isOpen_univ).mem_nhds
+      (show (q,w)∈T×ˢ(Set.univ:Set V) from ⟨ht,Set.mem_univ _⟩))).differentiableAt (by simp)
+    change fderiv ℝ (fun x:P×V=>f x.1 x.2+v x.1 x.2) (q,w) (0,u)=
+      fderiv ℝ (fun x:P×V=>f x.1 x.2) (q,w) (0,u)+fderiv ℝ (fun x:P×V=>v x.1 x.2) (q,w) (0,u)
+    rw [fderiv_fun_add hf' hv',_root_.add_apply]
+  map_smul' := by
+    rintro ⟨a,ha⟩ ⟨g,hg⟩
+    obtain ⟨b,rfl,T,hT,hq,hb⟩ := ha
+    obtain ⟨f,rfl,U,hU,hp,hf⟩ := hg
+    apply Subtype.ext
+    change ((d5GermVerticalFun u (fun q w=>b q*f q w)):Germ (𝓝 p) (V→ℂ))=
+      ((fun q w=>b q*d5GermVerticalFun u f q w):Germ (𝓝 p) (V→ℂ))
+    apply Germ.coe_eq.mpr
+    filter_upwards [hU.mem_nhds hp,hT.mem_nhds hq] with q hu ht
+    funext w
+    have hB:=d5CR_parameter_scalar (V:=V) hT hb
+    have hf' := (hf.1.contDiffAt ((hU.prod isOpen_univ).mem_nhds
+      (show (q,w)∈U×ˢ(Set.univ:Set V) from ⟨hu,Set.mem_univ _⟩))).differentiableAt (by simp)
+    have hb' := (hB.1.contDiffAt ((hT.prod isOpen_univ).mem_nhds
+      (show (q,w)∈T×ˢ(Set.univ:Set V) from ⟨ht,Set.mem_univ _⟩))).differentiableAt (by simp)
+    change fderiv ℝ (fun x:P×V=>b x.1*f x.1 x.2) (q,w) (0,u)=
+      b q*fderiv ℝ (fun x:P×V=>f x.1 x.2) (q,w) (0,u)
+    rw [fderiv_fun_mul hb' hf']
+    simp [d5CR_scalar_vertical hT hb ht w u,smul_eq_mul]
+
+end NativeHolomorphicParameterGerms
+
+section CompactParameterIntegrals
+
+open MeasureTheory
+universe u
+variable {E F:Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+
+private def d5PartialIntegralDeriv (f:E×ℝ→F) (z:E×ℝ) : E→L[ℝ]F :=
+  (fderiv ℝ f z).comp (ContinuousLinearMap.inl ℝ E ℝ)
+
+omit [FiniteDimensional ℝ E] [CompleteSpace F] in
+private theorem d5PartialIntegralDeriv_smooth {S:Set E} {A:Set ℝ}
+    (hS:IsOpen S) (hA:IsOpen A) {f:E×ℝ→F} (hf:ContDiffOn ℝ ∞ f (S×ˢ A)) :
+    ContDiffOn ℝ ∞ (d5PartialIntegralDeriv f) (S×ˢ A) := by
+  let L : ((E×ℝ)→L[ℝ]F)→L[ℝ](E→L[ℝ]F) :=
+    (ContinuousLinearMap.compL ℝ E (E×ℝ) F).flip (ContinuousLinearMap.inl ℝ E ℝ)
+  exact L.contDiff.comp_contDiffOn (hf.fderiv_of_isOpen (hS.prod hA) (by simp))
+
+omit [CompleteSpace F] in
+/-- Differentiation of a compact integral of the actual smooth
+parameter-dependent functions. The domination comes from a compact
+closed ball times the integration interval. -/
+private theorem d5CompactParameter_hasFDerivAt {S:Set E} {A:Set ℝ} {a b:ℝ}
+    (hab:a≤b) (hS:IsOpen S) (hA:IsOpen A) (hAB:Set.Icc a b⊆A)
+    {f:E×ℝ→F} (hf:ContDiffOn ℝ ∞ f (S×ˢ A)) {x:E} (hx:x∈S) :
+    HasFDerivAt (fun z:E=>∫ t in a..b,f (z,t))
+      (∫ t in a..b,d5PartialIntegralDeriv f (x,t)) x := by
+  let D := d5PartialIntegralDeriv f
+  have hD : ContDiffOn ℝ ∞ D (S×ˢ A) := d5PartialIntegralDeriv_smooth hS hA hf
+  obtain ⟨ε,hε,hball⟩:=Metric.mem_nhds_iff.mp (hS.mem_nhds hx)
+  have hε' : 0<ε/2 := by positivity
+  have hcball : Metric.closedBall x (ε/2)⊆S := by
+    intro y hy
+    apply hball
+    exact Metric.mem_ball.mpr (lt_of_le_of_lt (Metric.mem_closedBall.mp hy) (by linarith))
+  have hcK : IsCompact (Metric.closedBall x (ε/2)×ˢSet.Icc a b) :=
+    (isCompact_closedBall _ _).prod isCompact_Icc
+  have hKsub : Metric.closedBall x (ε/2)×ˢSet.Icc a b⊆S×ˢA :=
+    fun z hz=>⟨hcball hz.1,hAB hz.2⟩
+  obtain ⟨C,hC⟩ := (hcK.image_of_continuousOn (hD.continuousOn.mono hKsub)).isBounded.exists_norm_le
+  let μ := (volume : Measure ℝ).restrict (Set.Ioc a b)
+  let _ : IsFiniteMeasure μ := ⟨by simp [μ,Real.volume_Ioc]⟩
+  have hfC (z:E) (hz:z∈S) : ContinuousOn (fun t:ℝ=>f (z,t)) (Set.Icc a b) :=
+    hf.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun t ht=>⟨hz,hAB ht⟩)
+  have hdC (z:E) (hz:z∈S) : ContinuousOn (fun t:ℝ=>D (z,t)) (Set.Icc a b) :=
+    hD.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun t ht=>⟨hz,hAB ht⟩)
+  have hFint : Integrable (fun t:ℝ=>f (x,t)) μ :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp ((hfC x hx).intervalIntegrable_of_Icc hab)
+  have hDmeas : AEStronglyMeasurable (fun t:ℝ=>D (x,t)) μ :=
+    ((hdC x hx).mono Set.Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+  have hFmeas : ∀ᶠ z in 𝓝 x,AEStronglyMeasurable (fun t:ℝ=>f (z,t)) μ := by
+    filter_upwards [hS.mem_nhds hx] with z hz
+    exact ((hfC z hz).mono Set.Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
+  have hBound : ∀ᵐ t ∂μ,∀ z∈Metric.closedBall x (ε/2),‖D (z,t)‖≤C := by
+    filter_upwards [ae_restrict_mem (μ:=volume) measurableSet_Ioc] with t ht
+    intro z hz
+    exact hC _ ⟨(z,t),⟨hz,⟨ht.1.le,ht.2⟩⟩,rfl⟩
+  have hDiff : ∀ᵐ t ∂μ,∀ z∈Metric.closedBall x (ε/2),
+      HasFDerivAt (fun w:E=>f (w,t)) (D (z,t)) z := by
+    filter_upwards [ae_restrict_mem (μ:=volume) measurableSet_Ioc] with t ht
+    intro z hz
+    have he := (hf.contDiffAt ((hS.prod hA).mem_nhds
+      (show (z,t)∈S×ˢA from ⟨hcball hz,hAB ⟨ht.1.le,ht.2⟩⟩))).differentiableAt (by simp)
+    exact he.hasFDerivAt.comp z (hasFDerivAt_prodMk_left z t)
+  have h := hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (μ:=μ) (F:=fun z t=>f (z,t)) (F':=fun z t=>D (z,t))
+      (Metric.closedBall_mem_nhds x hε') hFmeas hFint hDmeas hBound
+      (integrable_const C) hDiff
+  simpa only [intervalIntegral.integral_of_le hab,μ,D] using h
+
+private theorem d5CompactParameter_contDiff_nat {S:Set E} {A:Set ℝ} {a b:ℝ}
+    (hab:a≤b) (hS:IsOpen S) (hA:IsOpen A) (hAB:Set.Icc a b⊆A) (n:ℕ) :
+    ∀ {G:Type u} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
+      {f:E×ℝ→G},ContDiffOn ℝ ∞ f (S×ˢA)→
+      ContDiffOn ℝ n (fun z:E=>∫ t in a..b,f (z,t)) S := by
+  induction n with
+  | zero =>
+    intro G _ _ _ f hf
+    rw [Nat.cast_zero,contDiffOn_zero]
+    exact DifferentiableOn.continuousOn (fun x hx=>
+      (d5CompactParameter_hasFDerivAt hab hS hA hAB hf hx).differentiableAt.differentiableWithinAt)
+  | succ n ih =>
+    intro G _ _ _ f hf
+    rw [Nat.cast_succ,contDiffOn_succ_iff_fderiv_of_isOpen hS]
+    refine ⟨fun x hx=>(d5CompactParameter_hasFDerivAt hab hS hA hAB hf hx).differentiableAt.differentiableWithinAt,
+      by simp,?_⟩
+    have h := ih (G:=E→L[ℝ]G) (d5PartialIntegralDeriv_smooth hS hA hf)
+    apply h.congr
+    intro x hx
+    exact (d5CompactParameter_hasFDerivAt hab hS hA hAB hf hx).fderiv
+
+private theorem d5CompactParameter_smooth {S:Set E} {A:Set ℝ} {a b:ℝ}
+    (hab:a≤b) (hS:IsOpen S) (hA:IsOpen A) (hAB:Set.Icc a b⊆A)
+    {f:E×ℝ→F} (hf:ContDiffOn ℝ ∞ f (S×ˢ A)) :
+    ContDiffOn ℝ ∞ (fun z:E=>∫ t in a..b,f (z,t)) S :=
+  contDiffOn_infty.mpr (fun n=>d5CompactParameter_contDiff_nat hab hS hA hAB n hf)
+
+end CompactParameterIntegrals
+
+section ParameterCoordinateDivision
+
+open MeasureTheory
+universe v
+variable {P:Type v} [NormedAddCommGroup P] [NormedSpace ℂ P] [NormedSpace ℝ P]
+  [IsScalarTower ℝ ℂ P]
+
+/-- CR converts the actual real derivative into a complex derivative on
+the full complex vector space. -/
+private def d5ComplexOfReal (L:P→L[ℝ]ℂ) (hL:∀ v:P,L (Complex.I • v)=Complex.I*L v) :
+    P→L[ℂ]ℂ where
+  toFun := L
+  map_add' := map_add L
+  map_smul' := fun c v=>by
+    change L (c • v)=c*L v
+    rw [DerivativeTypes.complex_smul_components c v,map_add,map_smul,map_smul,hL,
+      Complex.real_smul,Complex.real_smul]
+    calc
+      _ = ((c.re:ℂ)+(c.im:ℂ)*Complex.I)*L v := by ring
+      _ = _ := by rw [Complex.re_add_im]
+  cont := L.continuous
+
+private theorem d5ComplexOfReal_diff {f:P→ℂ} {x:P} (h:DifferentiableAt ℝ f x)
+    (hCR:∀ v:P,fderiv ℝ f x (Complex.I • v)=Complex.I*fderiv ℝ f x v) :
+    DifferentiableAt ℂ f x :=
+  (hasFDerivAt_of_restrictScalars ℝ h.hasFDerivAt (f':=d5ComplexOfReal _ hCR) rfl).differentiableAt
+
+private theorem d5CoeffCR {U:Set P} (hU:IsOpen U) {f:P→ℂ} (hf:d5CoeffSmooth U f)
+    {x:P} (hx:x∈U) (v:P) :
+    fderiv ℝ f x (Complex.I • v)=Complex.I*fderiv ℝ f x v := by
+  rw [((hf.2 x hx).differentiableAt (hU.mem_nhds hx)).fderiv_restrictScalars ℝ]
+  change fderiv ℂ f x (Complex.I • v)=Complex.I*fderiv ℂ f x v
+  rw [map_smul,smul_eq_mul]
+
+private theorem d5Coeff_dir_smooth {U:Set P} (hU:IsOpen U) {f:P→ℂ} (hf:d5CoeffSmooth U f) (u:P) :
+    d5CoeffSmooth U (fun x=>fderiv ℝ f x u) := by
+  have hC (v:P) : ContDiffOn ℝ ∞ (fun z:P=>fderiv ℝ f z v) U := by
+    exact (ContinuousLinearMap.apply ℝ ℂ v).contDiff.comp_contDiffOn
+      (hf.1.fderiv_of_isOpen hU (by simp))
+  refine ⟨hC u,fun x hx=>?_⟩
+  apply DifferentiableAt.differentiableWithinAt
+  apply d5ComplexOfReal_diff (((hC u).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
+  intro v
+  have hH := (hf.1.contDiffAt (hU.mem_nhds hx)).isSymmSndFDerivAt (by simp)
+  have hDer (y z:P) : fderiv ℝ (fun q:P=>fderiv ℝ f q y) x z=
+      (fderiv ℝ (fderiv ℝ f) x z) y := by
+    have hfd := hf.1.fderiv_of_isOpen hU (m:=∞) (by simp)
+    have hh := (hfd.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
+    have h := (ContinuousLinearMap.apply ℝ ℂ y).hasFDerivAt.comp x hh.hasFDerivAt
+    exact congrArg (fun L:P→L[ℝ]ℂ=>L z) h.fderiv
+  rw [hDer,hDer,hH (Complex.I • v) u,hH v u]
+  have he : (fun q:P=>fderiv ℝ f q (Complex.I • v))=ᶠ[𝓝 x](fun q=>Complex.I*fderiv ℝ f q v) :=
+    Filter.mem_of_superset (hU.mem_nhds hx) (fun q hq=>d5CoeffCR hU hf hq v)
+  have h := congrArg (fun L:P→L[ℝ]ℂ=>L u) he.fderiv_eq
+  rw [hDer] at h
+  change (fderiv ℝ (fderiv ℝ f) x u) (Complex.I • v)=
+    fderiv ℝ (fun q:P=>Complex.I • fderiv ℝ f q v) x u at h
+  rw [fderiv_fun_const_smul (((hC v).contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)),
+    _root_.smul_apply,smul_eq_mul,hDer] at h
+  exact h
+
+/-- Compact integration preserves full holomorphicity in the parameter
+when the given joint real-smooth function is holomorphic in the
+parameter. The complex linearity of the derivative is passed through the
+actual Bochner integral. -/
+private theorem d5CompactParameter_holomorphic [FiniteDimensional ℝ P] {S:Set P}
+    {A:Set ℝ} {a b:ℝ} (hab:a≤b) (hS:IsOpen S) (hA:IsOpen A) (hAB:Set.Icc a b⊆A)
+    {f:P×ℝ→ℂ} (hf:d5CRSmooth (S×ˢA) f) :
+    d5CoeffSmooth S (fun z:P=>∫ t in a..b,f (z,t)) := by
+  have hsm := d5CompactParameter_smooth hab hS hA hAB hf.1
+  refine ⟨hsm,fun x hx=>?_⟩
+  apply DifferentiableAt.differentiableWithinAt
+  apply d5ComplexOfReal_diff ((hsm.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp))
+  intro v
+  let D := d5PartialIntegralDeriv f
+  have hD := d5PartialIntegralDeriv_smooth hS hA hf.1
+  have hDc : ContinuousOn (fun t:ℝ=>D (x,t)) (Set.Icc a b) :=
+    hD.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+      (fun t ht=>⟨hx,hAB ht⟩)
+  have hi := hDc.intervalIntegrable_of_Icc hab (μ:=volume)
+  have hder := (d5CompactParameter_hasFDerivAt hab hS hA hAB hf.1 hx).fderiv
+  rw [hder]
+  change (∫ t in a..b,D (x,t)) (Complex.I • v)=Complex.I*(∫ t in a..b,D (x,t)) v
+  have hl := ((ContinuousLinearMap.apply ℝ ℂ (Complex.I • v)).intervalIntegral_comp_comm hi).symm
+  have hr := ((ContinuousLinearMap.apply ℝ ℂ v).intervalIntegral_comp_comm hi).symm
+  change (∫ t in a..b,D (x,t)) (Complex.I • v)=∫ t in a..b,D (x,t) (Complex.I • v) at hl
+  change (∫ t in a..b,D (x,t)) v=∫ t in a..b,D (x,t) v at hr
+  rw [hl,hr,←intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro t ht
+  exact hf.2 (x,t) ⟨hx,hAB (by simpa [uIcc_of_le hab] using ht)⟩ v
+
+/-- An actual line segment in the complex coordinate. The second
+coordinate is untouched, so all other parameter directions remain
+holomorphic. -/
+private def d5CoordinateSegment (a:ℂ) (p:ℂ×P) (t:ℝ) : ℂ×P :=
+  (a+(t:ℂ)*(p.1-a),p.2)
+
+private theorem d5CoordinateSegment_mem {a:ℂ} {W:Set P} {r:ℝ}
+    (p:ℂ×P) (hp:p∈Metric.ball a (r/2)×ˢW)
+    {t:ℝ} (ht:t∈Set.Ioo (-1:ℝ) 2) :
+    d5CoordinateSegment a p t∈Metric.ball a r×ˢW := by
+  refine ⟨?_,hp.2⟩
+  have hdist : ‖p.1-a‖<r/2 := by simpa [dist_eq_norm] using hp.1
+  have habs : |t|<2 := abs_lt.mpr ⟨by linarith [ht.1],ht.2⟩
+  have hr : 0<r := by linarith [norm_nonneg (p.1-a)]
+  change dist (a+(t:ℂ)*(p.1-a)) a<r
+  rw [dist_eq_norm,show a+(t:ℂ)*(p.1-a)-a=(t:ℂ)*(p.1-a) by ring,norm_mul,
+    Complex.norm_real,Real.norm_eq_abs]
+  calc
+    _ ≤ |t|*(r/2) := mul_le_mul_of_nonneg_left hdist.le (abs_nonneg t)
+    _ < 2*(r/2) := mul_lt_mul_of_pos_right habs (by positivity)
+    _ = _ := by ring
+
+private theorem d5CoordinateSegment_smooth (a:ℂ) :
+    ContDiff ℝ ∞ (fun x:(ℂ×P)×ℝ=>d5CoordinateSegment a x.1 x.2) := by
+  unfold d5CoordinateSegment
+  fun_prop
+
+private theorem d5CoordinateSegment_holomorphic (a:ℂ) (t:ℝ) :
+    Differentiable ℂ (fun p:ℂ×P=>d5CoordinateSegment a p t) := by
+  unfold d5CoordinateSegment
+  fun_prop
+
+private def d5CoordinateDivision (f:ℂ×P→ℂ) (a:ℂ) (p:ℂ×P) : ℂ :=
+  ∫ t in (0:ℝ)..1,fderiv ℝ f (d5CoordinateSegment a p t) (1,0)
+
+/-- Actual holomorphic division by the first local complex coordinate,
+when the numerator vanishes on the coordinate hyperplane. The quotient
+is defined by a compact integral even on the divisor. -/
+private theorem d5CoordinateDivision_spec [FiniteDimensional ℝ P]
+    {a:ℂ} {W:Set P} {r:ℝ} (hW:IsOpen W) (hr:0<r) {f:ℂ×P→ℂ}
+    (hf:d5CoeffSmooth (Metric.ball a r×ˢ W) f) :
+    d5CoeffSmooth (Metric.ball a (r/2)×ˢW) (d5CoordinateDivision f a) ∧
+    ∀ p∈Metric.ball a (r/2)×ˢW,f p-f (a,p.2)=(p.1-a)*d5CoordinateDivision f a p := by
+  let U := Metric.ball a r×ˢW
+  let S := Metric.ball a (r/2)×ˢW
+  let A := Set.Ioo (-1:ℝ) 2
+  have hU:IsOpen U := Metric.isOpen_ball.prod hW
+  have hS:IsOpen S := Metric.isOpen_ball.prod hW
+  have hA:IsOpen A := isOpen_Ioo
+  have hAB:Set.Icc (0:ℝ) 1⊆A := fun t ht=>⟨by linarith [ht.1],by linarith [ht.2]⟩
+  let g := fun q:ℂ×P=>fderiv ℝ f q (1,0)
+  have hg : d5CoeffSmooth U g := d5Coeff_dir_smooth hU hf (1,0)
+  have hMap : Set.MapsTo (fun x:(ℂ×P)×ℝ=>d5CoordinateSegment a x.1 x.2) (S×ˢ A) U :=
+    fun x hx=>d5CoordinateSegment_mem x.1 hx.1 hx.2
+  have hG : d5CRSmooth (S×ˢ A) (fun x:(ℂ×P)×ℝ=>g (d5CoordinateSegment a x.1 x.2)) := by
+    refine ⟨hg.1.comp (d5CoordinateSegment_smooth a).contDiffOn hMap,fun x hx v=>?_⟩
+    have hc := ((hg.2 _ (hMap hx)).differentiableAt (hU.mem_nhds (hMap hx))).comp x.1
+      (d5CoordinateSegment_holomorphic a x.2 x.1)
+    have hd : DifferentiableAt ℝ (fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2)) x :=
+      ((hg.1.comp (d5CoordinateSegment_smooth a).contDiffOn hMap).contDiffAt
+        ((hS.prod hA).mem_nhds hx)).differentiableAt (by simp)
+    have hD := hd.hasFDerivAt.comp x.1 (hasFDerivAt_prodMk_left x.1 x.2)
+    have hEq := hD.fderiv.symm.trans (hc.fderiv_restrictScalars ℝ)
+    have hl := congrArg (fun L:(ℂ×P)→L[ℝ]ℂ=>L (Complex.I • v)) hEq
+    have hv := congrArg (fun L:(ℂ×P)→L[ℝ]ℂ=>L v) hEq
+    change fderiv ℝ (fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2)) x (Complex.I • v,0)=
+      fderiv ℂ (fun p:ℂ×P=>g (d5CoordinateSegment a p x.2)) x.1 (Complex.I • v) at hl
+    change fderiv ℝ (fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2)) x (v,0)=
+      fderiv ℂ (fun p:ℂ×P=>g (d5CoordinateSegment a p x.2)) x.1 v at hv
+    rw [hl,hv,map_smul,smul_eq_mul]
+  refine ⟨d5CompactParameter_holomorphic (by norm_num) hS hA hAB hG,fun p hp=>?_⟩
+  have hDer (t:ℝ) (ht:t∈uIcc 0 1) :
+      HasDerivAt (fun s:ℝ=>f (d5CoordinateSegment a p s))
+        ((p.1-a)*g (d5CoordinateSegment a p t)) t := by
+    have ht' : t∈A := hAB (by simpa [uIcc_of_le (by norm_num:(0:ℝ)≤1)] using ht)
+    have hmem := hMap (show (p,t)∈S×ˢA from ⟨hp,ht'⟩)
+    have hF := ((hf.2 _ hmem).differentiableAt (hU.mem_nhds hmem)).hasFDerivAt
+    have hC : HasDerivAt (fun s:ℝ=>d5CoordinateSegment a p s) (p.1-a,0) t := by
+      have h1 : HasDerivAt (fun s:ℝ=>a+(s:ℂ)*(p.1-a)) (p.1-a) t := by
+        simpa using (Complex.ofRealCLM.hasFDerivAt.hasDerivAt.mul_const (p.1-a)).const_add a
+      exact h1.prod (hasDerivAt_const t p.2)
+    have h := (hF.restrictScalars ℝ).comp_hasDerivAt t hC
+    convert h using 1
+    have hg' : g (d5CoordinateSegment a p t)=fderiv ℂ f (d5CoordinateSegment a p t) (1,0) := by
+      rw [g,((hf.2 _ hmem).differentiableAt (hU.mem_nhds hmem)).fderiv_restrictScalars ℝ]
+      rfl
+    rw [hg']
+    change (p.1-a)*fderiv ℂ f _ (1,0)=fderiv ℂ f _ (p.1-a,0)
+    rw [←smul_eq_mul,←map_smul]
+    congr 1
+    simp
+  have hC : ContinuousOn (fun t:ℝ=>(p.1-a)*g (d5CoordinateSegment a p t)) (uIcc 0 1) :=
+    continuousOn_const.mul (hg.1.continuousOn.comp
+      ((d5CoordinateSegment_smooth a).continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
+      (fun t ht=>hMap (show (p,t)∈S×ˢA from ⟨hp,hAB (by simpa [uIcc_of_le (by norm_num:(0:ℝ)≤1)] using ht)⟩)))
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt hDer hC.intervalIntegrable
+  rw [intervalIntegral.integral_const_mul] at h
+  simpa [d5CoordinateDivision,d5CoordinateSegment,g] using h.symm
+
+end ParameterCoordinateDivision
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
