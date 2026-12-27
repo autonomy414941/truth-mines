@@ -1,0 +1,25 @@
+module
+
+public import TruthMines.Results.SuperellipticAndMordellBounds.Statement
+import TruthMines.Results.SuperellipticAndMordellBounds.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions for `TruthMines.Results.SuperellipticAndMordellBounds`
+
+Public theorem proofs discharging `TruthMines.Results.SuperellipticAndMordellBounds.Claim`.
+-/
+
+namespace TruthMines.Results.SuperellipticAndMordellBounds
+
+public theorem hyperellipticCurveFieldUniformSubexponential : Claim.hyperellipticCurveFieldUniformSubexponential :=
+  TruthMines.SuperellipticAndMordellBounds.hyperellipticCurveFieldUniformSubexponential_proved
+
+public theorem superellipticCurveFieldUniformSubexponential : Claim.superellipticCurveFieldUniformSubexponential :=
+  TruthMines.SuperellipticAndMordellBounds.superellipticCurveFieldUniformSubexponential_proved
+
+public theorem mordellEquationCurveFieldUniformSubexponential : Claim.mordellEquationCurveFieldUniformSubexponential :=
+  TruthMines.SuperellipticAndMordellBounds.mordellEquationCurveFieldUniformSubexponential_proved
+
+end TruthMines.Results.SuperellipticAndMordellBounds

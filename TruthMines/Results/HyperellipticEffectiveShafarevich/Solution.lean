@@ -1,0 +1,22 @@
+module
+
+public import TruthMines.Results.HyperellipticEffectiveShafarevich.Statement
+import TruthMines.Results.HyperellipticEffectiveShafarevich.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions for `TruthMines.Results.HyperellipticEffectiveShafarevich`
+
+Public theorem proofs discharging `TruthMines.Results.HyperellipticEffectiveShafarevich.Claim`.
+-/
+
+namespace TruthMines.Results.HyperellipticEffectiveShafarevich
+
+public theorem monicSeparableSUnitDiscriminantTranslationBound : Claim.monicSeparableSUnitDiscriminantTranslationBound :=
+  TruthMines.HyperellipticEffectiveShafarevich.monicSeparableSUnitDiscriminantTranslationBound_proved
+
+public theorem oddWeierstrassHyperellipticEffectiveShafarevich : Claim.oddWeierstrassHyperellipticEffectiveShafarevich :=
+  TruthMines.HyperellipticEffectiveShafarevich.oddWeierstrassHyperellipticEffectiveShafarevich_proved
+
+end TruthMines.Results.HyperellipticEffectiveShafarevich

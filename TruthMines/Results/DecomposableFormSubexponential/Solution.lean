@@ -1,0 +1,28 @@
+module
+
+public import TruthMines.Results.DecomposableFormSubexponential.Statement
+import TruthMines.Results.DecomposableFormSubexponential.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions for `TruthMines.Results.DecomposableFormSubexponential`
+
+Public theorem proofs discharging `TruthMines.Results.DecomposableFormSubexponential.Claim`.
+-/
+
+namespace TruthMines.Results.DecomposableFormSubexponential
+
+public theorem gyoryConnectedDecomposableFormAffineSubexponential : Claim.gyoryConnectedDecomposableFormAffineSubexponential :=
+  TruthMines.DecomposableFormSubexponential.gyoryConnectedDecomposableFormAffineSubexponential_proved
+
+public theorem gyoryConnectedDecomposableFormProjectiveSUnitSubexponential : Claim.gyoryConnectedDecomposableFormProjectiveSUnitSubexponential :=
+  TruthMines.DecomposableFormSubexponential.gyoryConnectedDecomposableFormProjectiveSUnitSubexponential_proved
+
+public theorem multiComponentTowerNormFormSubexponential : Claim.multiComponentTowerNormFormSubexponential :=
+  TruthMines.DecomposableFormSubexponential.multiComponentTowerNormFormSubexponential_proved
+
+public theorem monogenicSOrderDiscriminantProjectiveSubexponential : Claim.monogenicSOrderDiscriminantProjectiveSubexponential :=
+  TruthMines.DecomposableFormSubexponential.monogenicSOrderDiscriminantProjectiveSubexponential_proved
+
+end TruthMines.Results.DecomposableFormSubexponential
