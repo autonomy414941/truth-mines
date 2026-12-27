@@ -491,6 +491,575 @@ theorem abnLayerUnitary_shorFrameCnotLayer_mulVec {L lv r : ℕ} (hlv : lv + 1 +
       rcases hm with ⟨kp', _, rfl⟩
       exact hact bp'.1 bp'.2 kp'.2 heq
 
+/-! ## 3. Frame Product Expansion, `MAJ_3` Frame Reduction, and `6`/`16`-Step Level Transitions -/
+
+/-- Expand `prodQubitVec (mkFrame9ProdVec hlv F w)` into a computational-basis sum over active
+`9`-frame bit assignments `B : (Fin (3^L) × Fin (9^lv)) → Qubits (Fin 9)`. -/
+theorem prodQubitVec_mkFrame9ProdVec_eq_sum {L lv r : ℕ} (hlv : lv + 1 + r = L)
+    (F : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 9 → (Fin 2 → ℂ))
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    prodQubitVec (mkFrame9ProdVec hlv F w) =
+      ∑ B : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9),
+        (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), ∏ k : Fin 9, F bp k (B bp k)) •
+          abnBasisKet (mkFrame9Bits hlv B w) := by
+  funext x
+  rw [Finset.sum_apply]
+  by_cases hout : ∀ u : Fin (ftConcatM L),
+      (∀ (br : Fin (3 ^ L)) (p : Fin (9 ^ lv)) (k : Fin 9),
+        u ≠ localConcatDataIdx L (shorActiveCodeIdx hlv br p k)) →
+      x u = mkFrame9Bits hlv (fun _ _ => 0) w u
+  · let B₀ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9) := fun bp k =>
+      x (localConcatDataIdx L (shorActiveCodeIdx hlv bp.1 bp.2 k))
+    have hx_eq : mkFrame9Bits hlv B₀ w = x := by
+      funext u
+      by_cases hact : ∃ (br : Fin (3 ^ L)) (p : Fin (9 ^ lv)) (k : Fin 9),
+          u = localConcatDataIdx L (shorActiveCodeIdx hlv br p k)
+      · rcases hact with ⟨br, p, k, rfl⟩
+        rw [mkFrame9Bits_active]
+      · push Not at hact
+        rw [mkFrame9Bits_outside hlv B₀ (fun _ _ => 0) w hact, hout u hact]
+    rw [Finset.sum_eq_single B₀]
+    · simp only [Pi.smul_apply, smul_eq_mul, abnBasisKet, hx_eq, ↓reduceIte, mul_one]
+      unfold prodQubitVec
+      let actFn : ((Fin (3 ^ L) × Fin (9 ^ lv)) × Fin 9) → Fin (ftConcatM L) :=
+        fun q => localConcatDataIdx L (shorActiveCodeIdx hlv q.1.1 q.1.2 q.2)
+      have hact_inj : ∀ q₁ ∈ (Finset.univ : Finset ((Fin (3 ^ L) × Fin (9 ^ lv)) × Fin 9)),
+          ∀ q₂ ∈ (Finset.univ : Finset ((Fin (3 ^ L) × Fin (9 ^ lv)) × Fin 9)),
+          actFn q₁ = actFn q₂ → q₁ = q₂ := by
+        intro q₁ _ q₂ _ h
+        have hidx := injective_localConcatDataIdx L h
+        have hi := @injective_shorActiveCodeIdx L lv r hlv
+          (q₁.1.1, q₁.1.2, q₁.2) (q₂.1.1, q₂.1.2, q₂.2) hidx
+        rcases q₁ with ⟨⟨b₁, p₁⟩, k₁⟩
+        rcases q₂ with ⟨⟨b₂, p₂⟩, k₂⟩
+        dsimp only at hi
+        exact Prod.ext (Prod.ext (Prod.mk.inj hi).1 (Prod.mk.inj (Prod.mk.inj hi).2).1)
+          (Prod.mk.inj (Prod.mk.inj hi).2).2
+      have hsub : (Finset.univ.image actFn) ⊆ (Finset.univ : Finset (Fin (ftConcatM L))) :=
+        Finset.subset_univ _
+      rw [← Finset.prod_subset hsub]
+      · rw [Finset.prod_image hact_inj, Fintype.prod_prod_type]
+        refine Finset.prod_congr rfl fun bp _ => Finset.prod_congr rfl fun k _ => ?_
+        dsimp [actFn, B₀]
+        rw [mkFrame9ProdVec_active]
+      · intro u _ hnot
+        have hact : ∀ (br : Fin (3 ^ L)) (p : Fin (9 ^ lv)) (k : Fin 9),
+            u ≠ localConcatDataIdx L (shorActiveCodeIdx hlv br p k) := by
+          intro br p k heq
+          apply hnot
+          exact Finset.mem_image.2 ⟨((br, p), k), Finset.mem_univ _, heq.symm⟩
+        rw [hout u hact, mkFrame9ProdVec_outside hlv F (fun _ _ => qubitKet 0) w hact]
+        have hq : mkFrame9ProdVec hlv (fun _ _ => qubitKet 0) w u =
+            qubitKet (mkFrame9Bits hlv (fun _ _ => 0) w u) := by
+          unfold mkFrame9ProdVec mkFrame9Bits mkStrideDataWitBits
+          split_ifs <;> rfl
+        rw [hq]
+        simp [qubitKet]
+    · intro B _ hne
+      have hx_ne : x ≠ mkFrame9Bits hlv B w := by
+        intro heq
+        apply hne
+        funext bp k
+        have h1 := congrFun heq (localConcatDataIdx L (shorActiveCodeIdx hlv bp.1 bp.2 k))
+        rw [mkFrame9Bits_active] at h1
+        exact h1.symm
+      simp [Pi.smul_apply, abnBasisKet, hx_ne]
+    · intro h; exact absurd (Finset.mem_univ B₀) h
+  · push Not at hout
+    rcases hout with ⟨u₀, hu₀_not, hu₀_ne⟩
+    have hlhs : prodQubitVec (mkFrame9ProdVec hlv F w) x = 0 := by
+      unfold prodQubitVec
+      refine Finset.prod_eq_zero (Finset.mem_univ u₀) ?_
+      rw [mkFrame9ProdVec_outside hlv F (fun _ _ => qubitKet 0) w hu₀_not]
+      have hq : mkFrame9ProdVec hlv (fun _ _ => qubitKet 0) w u₀ =
+          qubitKet (mkFrame9Bits hlv (fun _ _ => 0) w u₀) := by
+        unfold mkFrame9ProdVec mkFrame9Bits mkStrideDataWitBits
+        split_ifs <;> rfl
+      rw [hq]
+      simp [qubitKet, hu₀_ne]
+    rw [hlhs]
+    symm
+    refine Finset.sum_eq_zero fun B _ => ?_
+    have hx_ne : x ≠ mkFrame9Bits hlv B w := by
+      intro heq
+      apply hu₀_ne
+      rw [heq, mkFrame9Bits_outside hlv B (fun _ _ => 0) w hu₀_not]
+    simp [Pi.smul_apply, abnBasisKet, hx_ne]
+
+/-- Specialization of `prodQubitVec_mkFrame9ProdVec_eq_sum` when only wire `0` of each frame is in
+superposition and wires `1..8` are in `qubitKet 0`. -/
+theorem prodQubitVec_mkFrame9ProdVec_wire0_eq_sum {L lv r : ℕ} (hlv : lv + 1 + r = L)
+    (G : (Fin (3 ^ L) × Fin (9 ^ lv)) → (Fin 2 → ℂ))
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    prodQubitVec (mkFrame9ProdVec hlv
+        (fun bp k => if k = 0 then G bp else qubitKet 0) w) =
+      ∑ γ : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2,
+        (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), G bp (γ bp)) •
+          abnBasisKet (mkFrame9Bits hlv (fun bp k => if k = 0 then γ bp else 0) w) := by
+  rw [prodQubitVec_mkFrame9ProdVec_eq_sum]
+  let emb : ((Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2) →
+      ((Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9)) :=
+    fun γ bp k => if k = 0 then γ bp else 0
+  have hinj : ∀ γ₁ ∈ (Finset.univ : Finset ((Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2)),
+      ∀ γ₂ ∈ (Finset.univ : Finset ((Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 2)),
+      emb γ₁ = emb γ₂ → γ₁ = γ₂ := by
+    intro γ₁ _ γ₂ _ h
+    funext bp
+    have h0 := congrFun (congrFun h bp) 0
+    simpa [emb] using h0
+  rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image emb))]
+  · rw [Finset.sum_image hinj]
+    refine Finset.sum_congr rfl fun γ _ => ?_
+    congr 1
+    refine Finset.prod_congr rfl fun bp _ => ?_
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ (0 : Fin 9))]
+    dsimp [emb]
+    have hrest : ∏ x ∈ Finset.univ.erase (0 : Fin 9),
+        (if x = 0 then G bp else qubitKet 0) (if x = 0 then γ bp else 0) = 1 := by
+      refine Finset.prod_eq_one fun x hx => ?_
+      have hne : x ≠ 0 := Finset.ne_of_mem_erase hx
+      simp [hne, qubitKet]
+    rw [hrest, mul_one]
+  · intro B _ hnot
+    have hex : ∃ (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (k : Fin 9), k ≠ 0 ∧ B bp k ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      apply hnot
+      refine Finset.mem_image.2 ⟨fun bp => B bp 0, Finset.mem_univ _, ?_⟩
+      funext bp k
+      dsimp [emb]
+      by_cases hk : k = 0
+      · subst hk; simp
+      · simp [hk, hall bp k hk]
+    rcases hex with ⟨bp₀, k₀, hk₀, hBne⟩
+    have hzero : (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), ∏ k : Fin 9,
+        (if k = 0 then G bp else qubitKet 0) (B bp k)) = 0 := by
+      refine Finset.prod_eq_zero (Finset.mem_univ bp₀) ?_
+      refine Finset.prod_eq_zero (Finset.mem_univ k₀) ?_
+      simp [hk₀, qubitKet, hBne]
+    rw [hzero, zero_smul]
+
+/-- Specialization of `prodQubitVec_mkFrame9ProdVec_eq_sum` when wires `0, 3, 6` of each frame are
+in superposition and the remaining `6` frame wires are in `qubitKet 0`. -/
+theorem prodQubitVec_mkFrame9ProdVec_wires036_eq_sum {L lv r : ℕ} (hlv : lv + 1 + r = L)
+    (H : (Fin (3 ^ L) × Fin (9 ^ lv)) → Fin 3 → (Fin 2 → ℂ))
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    prodQubitVec (mkFrame9ProdVec hlv
+        (fun bp k =>
+          if k = 0 then H bp 0
+          else if k = 3 then H bp 1
+          else if k = 6 then H bp 2
+          else qubitKet 0) w) =
+      ∑ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+        (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+          H bp 0 (S bp 0) * H bp 1 (S bp 1) * H bp 2 (S bp 2)) •
+          abnBasisKet (mkFrame9Bits hlv
+            (fun bp k =>
+              if k = 0 then S bp 0
+              else if k = 3 then S bp 1
+              else if k = 6 then S bp 2
+              else 0) w) := by
+  rw [prodQubitVec_mkFrame9ProdVec_eq_sum]
+  let emb : ((Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3)) →
+      ((Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9)) :=
+    fun S bp k =>
+      if k = 0 then S bp 0 else if k = 3 then S bp 1 else if k = 6 then S bp 2 else 0
+  have hinj : ∀ S₁ ∈ (Finset.univ : Finset ((Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3))),
+      ∀ S₂ ∈ (Finset.univ : Finset ((Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3))),
+      emb S₁ = emb S₂ → S₁ = S₂ := by
+    intro S₁ _ S₂ _ h
+    funext bp a
+    rcases a with ⟨av, ha⟩
+    interval_cases av
+    · simpa [emb] using congrFun (congrFun h bp) 0
+    · simpa [emb] using congrFun (congrFun h bp) 3
+    · simpa [emb] using congrFun (congrFun h bp) 6
+  rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image emb))]
+  · rw [Finset.sum_image hinj]
+    refine Finset.sum_congr rfl fun S _ => ?_
+    congr 1
+    refine Finset.prod_congr rfl fun bp _ => ?_
+    dsimp [emb]
+    have hprod9 : ∀ (f : Fin 9 → ℂ),
+        (∏ k : Fin 9, f k) =
+          f 0 * f 1 * f 2 * f 3 * f 4 * f 5 * f 6 * f 7 * f 8 := by
+      intro f
+      simp [Fin.prod_univ_succ]
+      ring
+    rw [hprod9]
+    have hq0 : qubitKet 0 0 = 1 := rfl
+    have ne10 : (1 : Fin 9) ≠ 0 := by decide
+    have ne20 : (2 : Fin 9) ≠ 0 := by decide
+    have ne30 : (3 : Fin 9) ≠ 0 := by decide
+    have ne40 : (4 : Fin 9) ≠ 0 := by decide
+    have ne50 : (5 : Fin 9) ≠ 0 := by decide
+    have ne60 : (6 : Fin 9) ≠ 0 := by decide
+    have ne70 : (7 : Fin 9) ≠ 0 := by decide
+    have ne80 : (8 : Fin 9) ≠ 0 := by decide
+    have ne13 : (1 : Fin 9) ≠ 3 := by decide
+    have ne23 : (2 : Fin 9) ≠ 3 := by decide
+    have ne43 : (4 : Fin 9) ≠ 3 := by decide
+    have ne53 : (5 : Fin 9) ≠ 3 := by decide
+    have ne63 : (6 : Fin 9) ≠ 3 := by decide
+    have ne73 : (7 : Fin 9) ≠ 3 := by decide
+    have ne83 : (8 : Fin 9) ≠ 3 := by decide
+    have ne16 : (1 : Fin 9) ≠ 6 := by decide
+    have ne26 : (2 : Fin 9) ≠ 6 := by decide
+    have ne46 : (4 : Fin 9) ≠ 6 := by decide
+    have ne56 : (5 : Fin 9) ≠ 6 := by decide
+    have ne76 : (7 : Fin 9) ≠ 6 := by decide
+    have ne86 : (8 : Fin 9) ≠ 6 := by decide
+    simp only [↓reduceIte, ne10, ne20, ne30, ne40, ne50, ne60, ne70, ne80,
+      ne13, ne23, ne43, ne53, ne63, ne73, ne83, ne16, ne26, ne46, ne56, ne76, ne86, hq0]
+    ring
+  · intro B _ hnot
+    have hex : ∃ (bp : Fin (3 ^ L) × Fin (9 ^ lv)) (k : Fin 9),
+        k ≠ 0 ∧ k ≠ 3 ∧ k ≠ 6 ∧ B bp k ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      apply hnot
+      refine Finset.mem_image.2 ⟨fun bp a =>
+        if a = 0 then B bp 0 else if a = 1 then B bp 3 else B bp 6, Finset.mem_univ _, ?_⟩
+      funext bp k
+      dsimp [emb]
+      by_cases hk0 : k = 0
+      · subst hk0; simp
+      · by_cases hk3 : k = 3
+        · subst hk3; simp
+        · by_cases hk6 : k = 6
+          · subst hk6; simp
+          · simp [hk0, hk3, hk6, hall bp k hk0 hk3 hk6]
+    rcases hex with ⟨bp₀, k₀, hk0, hk3, hk6, hBne⟩
+    have hzero : (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), ∏ k : Fin 9,
+        (if k = 0 then H bp 0 else if k = 3 then H bp 1 else if k = 6 then H bp 2 else qubitKet 0)
+          (B bp k)) = 0 := by
+      refine Finset.prod_eq_zero (Finset.mem_univ bp₀) ?_
+      refine Finset.prod_eq_zero (Finset.mem_univ k₀) ?_
+      simp [hk0, hk3, hk6, qubitKet, hBne]
+    rw [hzero, zero_smul]
+
+/-- Frame-parallel `applyMaj3Triples` reduction from `shorFrameTriples hlv raw` on `ftConcatM L`
+to `applyMaj3Triples raw` on `Fin 9`. -/
+theorem applyMaj3Triples_shorFrameTriples {L lv r : ℕ} (hlv : lv + 1 + r = L)
+    {raw : List (Fin 9 × Fin 9 × Fin 9)} (hraw : DisjointWireTriples raw)
+    (B : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9))
+    (w : Qubits (Fin (ftConcatCodeLen L))) :
+    applyMaj3Triples (shorFrameTriples hlv raw) (mkFrame9Bits hlv B w) =
+      mkFrame9Bits hlv (fun bp => applyMaj3Triples raw (B bp)) w := by
+  have hdisj := disjointWireTriples_shorFrameTriples hlv hraw
+  funext u
+  by_cases hact : ∃ (br : Fin (3 ^ L)) (p : Fin (9 ^ lv)) (k : Fin 9),
+      u = localConcatDataIdx L (shorActiveCodeIdx hlv br p k)
+  · rcases hact with ⟨br, p, k, rfl⟩
+    rw [mkFrame9Bits_active]
+    by_cases hmem : ∃ t ∈ raw, k = t.1 ∨ k = t.2.1 ∨ k = t.2.2
+    · rcases hmem with ⟨t, ht, hk_cases⟩
+      let liftT : Fin (ftConcatM L) × Fin (ftConcatM L) × Fin (ftConcatM L) :=
+        (localConcatDataIdx L (shorActiveCodeIdx hlv br p t.1),
+         localConcatDataIdx L (shorActiveCodeIdx hlv br p t.2.1),
+         localConcatDataIdx L (shorActiveCodeIdx hlv br p t.2.2))
+      have hlift_mem : liftT ∈ shorFrameTriples hlv raw := by
+        unfold shorFrameTriples
+        exact List.mem_flatMap.2 ⟨(br, p), mem_shorFrameList L lv (br, p),
+          List.mem_map.2 ⟨t, ht, rfl⟩⟩
+      rcases applyMaj3Triples_mem _ hdisj (mkFrame9Bits hlv B w) liftT hlift_mem with
+        ⟨hm0, hm1, hm2⟩
+      rcases applyMaj3Triples_mem raw hraw (B (br, p)) t ht with ⟨hr0, hr1, hr2⟩
+      dsimp [liftT] at hm0 hm1 hm2
+      rw [mkFrame9Bits_active, mkFrame9Bits_active, mkFrame9Bits_active] at hm0
+      rw [mkFrame9Bits_active, mkFrame9Bits_active] at hm1 hm2
+      rcases hk_cases with rfl | rfl | rfl
+      · exact hm0.trans hr0.symm
+      · exact hm1.trans hr1.symm
+      · exact hm2.trans hr2.symm
+    · push Not at hmem
+      rw [applyMaj3Triples_outside, applyMaj3Triples_outside, mkFrame9Bits_active]
+      · exact hmem
+      · intro qt hqt
+        unfold shorFrameTriples at hqt
+        rw [List.mem_flatMap] at hqt
+        rcases hqt with ⟨bp', _, hm⟩
+        rw [List.mem_map] at hm
+        rcases hm with ⟨t', ht', rfl⟩
+        dsimp only
+        refine ⟨?_, ?_, ?_⟩ <;> intro heq <;>
+          have hidx := injective_localConcatDataIdx L heq
+        · have hi := @injective_shorActiveCodeIdx L lv r hlv (br, p, k) (bp'.1, bp'.2, t'.1) hidx
+          exact (hmem t' ht').1 (Prod.mk.inj (Prod.mk.inj hi).2).2
+        · have hi := @injective_shorActiveCodeIdx L lv r hlv (br, p, k) (bp'.1, bp'.2, t'.2.1) hidx
+          exact (hmem t' ht').2.1 (Prod.mk.inj (Prod.mk.inj hi).2).2
+        · have hi := @injective_shorActiveCodeIdx L lv r hlv (br, p, k) (bp'.1, bp'.2, t'.2.2) hidx
+          exact (hmem t' ht').2.2 (Prod.mk.inj (Prod.mk.inj hi).2).2
+  · push Not at hact
+    rw [applyMaj3Triples_outside, mkFrame9Bits_outside hlv B _ w hact]
+    intro qt hqt
+    unfold shorFrameTriples at hqt
+    rw [List.mem_flatMap] at hqt
+    rcases hqt with ⟨bp', _, hm⟩
+    rw [List.mem_map] at hm
+    rcases hm with ⟨t', _, rfl⟩
+    exact ⟨hact bp'.1 bp'.2 t'.1, hact bp'.1 bp'.2 t'.2.1, hact bp'.1 bp'.2 t'.2.2⟩
+
+/-- Orthogonality/involution of `pmQubit`: `∑ x, pmQubit γ x * pmQubit x y = δ_{y, γ}`. -/
+theorem sum_pmQubit_mul_pmQubit (γ y : Fin 2) :
+    (∑ x : Fin 2, pmQubit γ x * pmQubit x y) = if y = γ then 1 else 0 := by
+  have hsq : ((Real.sqrt 2 : ℂ))⁻¹ * ((Real.sqrt 2 : ℂ))⁻¹ * 2 = 1 := by
+    have hr : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ * 2 = (1 : ℝ) := by
+      have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+      have hne : Real.sqrt 2 ≠ 0 := by positivity
+      field_simp [hne]; linarith
+    simpa using congrArg (fun r : ℝ => (r : ℂ)) hr
+  rw [Fin.sum_univ_two, pmQubit_apply, pmQubit_apply, pmQubit_apply, pmQubit_apply]
+  rcases fin2_eq_zero_or_one γ with rfl | rfl <;>
+    rcases fin2_eq_zero_or_one y with rfl | rfl <;>
+    simp
+  · linear_combination hsq
+  · linear_combination hsq
+
+theorem pmQubit_symm (a b : Fin 2) : pmQubit a b = pmQubit b a := by
+  rw [pmQubit_apply, pmQubit_apply]
+  rcases fin2_eq_zero_or_one a with rfl | rfl <;>
+    rcases fin2_eq_zero_or_one b with rfl | rfl <;> simp
+
+theorem bitSign_mul_pmQubit (z s c : Fin 2) :
+    (if z * s = 0 then (1 : ℂ) else -1) * pmQubit s c = pmQubit s (c + z) := by
+  rw [pmQubit_apply, pmQubit_apply]
+  rcases fin2_eq_zero_or_one z with rfl | rfl <;>
+    rcases fin2_eq_zero_or_one s with rfl | rfl <;>
+    rcases fin2_eq_zero_or_one c with rfl | rfl <;>
+    simp
+
+/-- Exact dual `3`-bit Hadamard Fourier identity (covering both noiseless `z = 0` and any `Z`-error
+pattern `z : Qubits (Fin 3)`):
+`∑_{s₀+s₁+s₂ = b} (1/2) (-1)^{z·s} ∏_{a=0}^2 ⟨c_a | H | s_a⟩ = ∑_γ pmQubit b γ · 1_{[c = z + (γ,γ,γ)]}`. -/
+theorem dual_pmQubit_three_sum (b : Fin 2) (z c : Qubits (Fin 3)) :
+    (∑ s : Qubits (Fin 3),
+      (if s 0 + s 1 + s 2 = b then (2 : ℂ)⁻¹ else 0) *
+        ((if mod2Dot z s = 0 then (1 : ℂ) else -1) *
+          (pmQubit (s 0) (c 0) * pmQubit (s 1) (c 1) * pmQubit (s 2) (c 2)))) =
+    ∑ γ : Fin 2, pmQubit b γ * (if ∀ a : Fin 3, c a + z a = γ then 1 else 0) := by
+  have hdot : ∀ s : Qubits (Fin 3),
+      (if mod2Dot z s = 0 then (1 : ℂ) else -1) *
+        (pmQubit (s 0) (c 0) * pmQubit (s 1) (c 1) * pmQubit (s 2) (c 2)) =
+      pmQubit (s 0) (c 0 + z 0) * pmQubit (s 1) (c 1 + z 1) * pmQubit (s 2) (c 2 + z 2) := by
+    intro s
+    unfold mod2Dot
+    have hbs := bitSign_sum_fin2 (fun a : Fin 3 => z a * s a)
+    rw [← hbs, Fin.prod_univ_three]
+    calc
+      ((if z 0 * s 0 = 0 then (1 : ℂ) else -1) *
+        (if z 1 * s 1 = 0 then 1 else -1) *
+        (if z 2 * s 2 = 0 then 1 else -1)) *
+        (pmQubit (s 0) (c 0) * pmQubit (s 1) (c 1) * pmQubit (s 2) (c 2))
+        = ((if z 0 * s 0 = 0 then (1 : ℂ) else -1) * pmQubit (s 0) (c 0)) *
+          ((if z 1 * s 1 = 0 then 1 else -1) * pmQubit (s 1) (c 1)) *
+          ((if z 2 * s 2 = 0 then 1 else -1) * pmQubit (s 2) (c 2)) := by ring
+      _ = _ := by rw [bitSign_mul_pmQubit, bitSign_mul_pmQubit, bitSign_mul_pmQubit]
+  simp_rw [hdot, ← pmQubit_three_sum b]
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun γ _ => ?_
+  have hpb : ∀ x : Qubits (Fin 3),
+      (((Real.sqrt 2 : ℂ))⁻¹ * (if b = 0 then 1 else if γ = 0 then 1 else -1)) *
+        (pmQubit γ (x 0) * pmQubit γ (x 1) * pmQubit γ (x 2)) *
+        (pmQubit (x 0) (c 0 + z 0) * pmQubit (x 1) (c 1 + z 1) * pmQubit (x 2) (c 2 + z 2)) =
+      pmQubit b γ *
+        ((pmQubit γ (x 0) * pmQubit γ (x 1) * pmQubit γ (x 2)) *
+          (pmQubit (x 0) (c 0 + z 0) * pmQubit (x 1) (c 1 + z 1) * pmQubit (x 2) (c 2 + z 2))) := by
+    intro x
+    rw [← pmQubit_apply b γ, mul_assoc]
+  simp_rw [hpb, ← Finset.mul_sum]
+  congr 1
+  let g : Fin 3 → Fin 2 → ℂ := fun a x => pmQubit γ x * pmQubit x (c a + z a)
+  have hg : ∀ s : Qubits (Fin 3),
+      (pmQubit γ (s 0) * pmQubit γ (s 1) * pmQubit γ (s 2)) *
+        (pmQubit (s 0) (c 0 + z 0) * pmQubit (s 1) (c 1 + z 1) * pmQubit (s 2) (c 2 + z 2)) =
+      ∏ a : Fin 3, g a (s a) := by
+    intro s
+    rw [Fin.prod_univ_three]
+    dsimp [g]
+    ring
+  simp_rw [hg, ← Fintype.prod_sum g, Fin.prod_univ_three]
+  dsimp [g]
+  rw [sum_pmQubit_mul_pmQubit, sum_pmQubit_mul_pmQubit, sum_pmQubit_mul_pmQubit]
+  by_cases h : ∀ a : Fin 3, c a + z a = γ
+  · have h0 : c 0 + z 0 = γ := h 0
+    have h1 : c 1 + z 1 = γ := h 1
+    have h2 : c 2 + z 2 = γ := h 2
+    split_ifs; simp_all
+  · simp only [h, ↓reduceIte]
+    have hex : ¬ (c 0 + z 0 = γ ∧ c 1 + z 1 = γ ∧ c 2 + z 2 = γ) := by
+      rintro ⟨h0, h1, h2⟩
+      apply h
+      intro a; rcases a with ⟨av, ha⟩; interval_cases av
+      · exact h0
+      · exact h1
+      · exact h2
+    by_cases h0 : c 0 + z 0 = γ <;> by_cases h1 : c 1 + z 1 = γ <;>
+      by_cases h2 : c 2 + z 2 = γ
+    · exact absurd ⟨h0, h1, h2⟩ hex
+    all_goals simp [h0, h1, h2]
+
+/-! ## 4. `localStridePhaseState`, `6`-Step `shorEncLevel`, and `16`-Step `shorDecLevel` -/
+
+/-- Intra-block state at level `(lv, r)` (`lv + r = L`) with logical sign `z : Fin 2` across all
+`3^L` branches on stride-`9^r` data wires, witness basis bits `w` on `localConcatWitIdx L`, and
+`|0⟩` on all remaining intra-block wires. -/
+def localStridePhaseState {L lv r : ℕ} (h : lv + r = L) (z : Fin 2)
+    (w : Qubits (Fin (ftConcatCodeLen L))) : ABNOut (ftConcatM L) → ℂ :=
+  ∑ α : Fin (3 ^ L) → Qubits (Fin (9 ^ lv)),
+    (∏ br : Fin (3 ^ L), cssLogicalPhase (concatShorCode lv) z (α br)) •
+      abnBasisKet (mkStrideDataWitBits h α w)
+
+/-- Frame-parallel `[[9, 1, 3]]` Shor encoded superposition on active `9`-wire frames for fixed
+frame logical bits `α : Fin (3^L) → Qubits (Fin (9^lv))` and witness bits `w`. -/
+def localFrameEncodedVec {L lv r : ℕ} (hlv : lv + 1 + r = L)
+    (α : Fin (3 ^ L) → Qubits (Fin (9 ^ lv)))
+    (w : Qubits (Fin (ftConcatCodeLen L))) : ABNOut (ftConcatM L) → ℂ :=
+  ∑ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+    (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+      if S bp 0 + S bp 1 + S bp 2 = α bp.1 bp.2 then (2 : ℂ)⁻¹ else 0) •
+      abnBasisKet (mkFrame9Bits hlv (fun bp => shor9InnerRep (S bp)) w)
+
+/-- Exact bottom-up decomposition of `localStridePhaseState hlv z w` into `localFrameEncodedVec`. -/
+theorem localStridePhaseState_succ_eq_sum_frames {L lv r : ℕ} (hlv : lv + 1 + r = L)
+    (z : Fin 2) (w : Qubits (Fin (ftConcatCodeLen L))) :
+    localStridePhaseState hlv z w =
+      ∑ α : Fin (3 ^ L) → Qubits (Fin (9 ^ lv)),
+        (∏ br : Fin (3 ^ L), cssLogicalPhase (concatShorCode lv) z (α br)) •
+          localFrameEncodedVec hlv α w := by
+  unfold localStridePhaseState localFrameEncodedVec
+  let eFrame : ((Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9)) ≃
+      (Fin (3 ^ L) → Qubits (Fin (9 ^ (lv + 1)))) :=
+    { toFun := fun B br => assembleBottom fun p => B (br, p)
+      invFun := fun β bp => bottomShorSlice (β bp.1) bp.2
+      left_inv := fun B => by funext bp; simp
+      right_inv := fun β => by funext br; simp }
+  rw [← Equiv.sum_comp eFrame]
+  have hterm : ∀ B : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9),
+      (∏ br : Fin (3 ^ L), cssLogicalPhase (concatShorCode (lv + 1)) z (eFrame B br)) =
+        ∑ α : Fin (3 ^ L) → Qubits (Fin (9 ^ lv)),
+          (∏ br : Fin (3 ^ L), cssLogicalPhase (concatShorCode lv) z (α br)) *
+            ∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), shor9CodeKet (α bp.1 bp.2) (B bp) := by
+    intro B
+    have hpt : ∀ br : Fin (3 ^ L),
+        cssLogicalPhase (concatShorCode (lv + 1)) z (eFrame B br) =
+          ∑ α_br : Qubits (Fin (9 ^ lv)),
+            cssLogicalPhase (concatShorCode lv) z α_br *
+              ∏ p : Fin (9 ^ lv), shor9CodeKet (α_br p) (B (br, p)) := by
+      intro br
+      dsimp [eFrame]
+      rw [cssLogicalPhase_concatShorCode_succ_bottom]
+      refine Finset.sum_congr rfl fun α_br _ => ?_
+      congr 1
+      refine Finset.prod_congr rfl fun p _ => ?_
+      rw [bottomShorSlice_assembleBottom]
+    simp_rw [hpt]
+    rw [Fintype.prod_sum]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    rw [Finset.prod_mul_distrib, Fintype.prod_prod_type]
+  simp_rw [hterm, Finset.sum_smul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun α _ => ?_
+  simp_rw [mul_smul, ← Finset.smul_sum]
+  congr 1
+  have hshor_prod : ∀ B : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9),
+      (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv), shor9CodeKet (α bp.1 bp.2) (B bp)) =
+        ∑ S : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 3),
+          (∏ bp : Fin (3 ^ L) × Fin (9 ^ lv),
+            if S bp 0 + S bp 1 + S bp 2 = α bp.1 bp.2 then (2 : ℂ)⁻¹ else 0) *
+            (if B = fun bp => shor9InnerRep (S bp) then 1 else 0) := by
+    intro B
+    simp_rw [shor9CodeKet_eq_sum_innerRep]
+    rw [Fintype.prod_sum]
+    refine Finset.sum_congr rfl fun S _ => ?_
+    rw [Finset.prod_mul_distrib]
+    congr 1
+    by_cases heq : B = fun bp => shor9InnerRep (S bp)
+    · subst heq
+      simp [abnBasisKet]
+    · simp only [heq, ↓reduceIte]
+      have hex : ∃ bp₀, B bp₀ ≠ shor9InnerRep (S bp₀) := by
+        by_contra hall; push Not at hall; exact heq (funext hall)
+      rcases hex with ⟨bp₀, hne⟩
+      exact Finset.prod_eq_zero (Finset.mem_univ bp₀) (by simp [abnBasisKet, hne])
+  simp_rw [hshor_prod, Finset.sum_smul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [Finset.sum_eq_single (fun bp => shor9InnerRep (S bp))]
+  · simp [eFrame, mkFrame9Bits]
+  · intro B _ hne
+    simp [hne]
+  · intro h; exact absurd (Finset.mem_univ _) h
+
+private theorem enc_cnot_step1 (γ : Fin 2) (k : Fin 9) :
+    (match ([(0, 3)] : List (Fin 9 × Fin 9)).find? (fun kp => decide (k = kp.2)) with
+     | some kp => (if kp.1 = 0 then γ else 0) + (if k = 0 then γ else 0)
+     | none => if k = 0 then γ else 0) =
+    (if k = 0 ∨ k = 3 then γ else 0) := by
+  fin_cases γ <;> fin_cases k <;> decide
+
+private theorem enc_cnot_step2 (γ : Fin 2) (k : Fin 9) :
+    (match ([(0, 6)] : List (Fin 9 × Fin 9)).find? (fun kp => decide (k = kp.2)) with
+     | some kp => (if kp.1 = 0 ∨ kp.1 = 3 then γ else 0) + (if k = 0 ∨ k = 3 then γ else 0)
+     | none => if k = 0 ∨ k = 3 then γ else 0) =
+    (if k = 0 ∨ k = 3 ∨ k = 6 then γ else 0) := by
+  fin_cases γ <;> fin_cases k <;> decide
+
+private theorem enc_cnot_step4 (s : Qubits (Fin 3)) (k : Fin 9) :
+    (match ([(0, 1), (3, 4), (6, 7)] : List (Fin 9 × Fin 9)).find?
+        (fun kp => decide (k = kp.2)) with
+     | some kp =>
+         (if kp.1 = 0 then s 0 else if kp.1 = 3 then s 1 else if kp.1 = 6 then s 2 else 0) +
+         (if k = 0 then s 0 else if k = 3 then s 1 else if k = 6 then s 2 else 0)
+     | none =>
+         if k = 0 then s 0 else if k = 3 then s 1 else if k = 6 then s 2 else 0) =
+    (if k = 0 ∨ k = 1 then s 0
+     else if k = 3 ∨ k = 4 then s 1
+     else if k = 6 ∨ k = 7 then s 2
+     else 0) := by
+  rcases fin2_eq_zero_or_one (s 0) with h0 | h0 <;>
+    rcases fin2_eq_zero_or_one (s 1) with h1 | h1 <;>
+    rcases fin2_eq_zero_or_one (s 2) with h2 | h2 <;>
+    fin_cases k <;> simp [h0, h1, h2]
+
+private theorem enc_cnot_step5 (s : Qubits (Fin 3)) (k : Fin 9) :
+    (match ([(0, 2), (3, 5), (6, 8)] : List (Fin 9 × Fin 9)).find?
+        (fun kp => decide (k = kp.2)) with
+     | some kp =>
+         (if kp.1 = 0 ∨ kp.1 = 1 then s 0
+          else if kp.1 = 3 ∨ kp.1 = 4 then s 1
+          else if kp.1 = 6 ∨ kp.1 = 7 then s 2 else 0) +
+         (if k = 0 ∨ k = 1 then s 0
+          else if k = 3 ∨ k = 4 then s 1
+          else if k = 6 ∨ k = 7 then s 2 else 0)
+     | none =>
+         if k = 0 ∨ k = 1 then s 0
+         else if k = 3 ∨ k = 4 then s 1
+         else if k = 6 ∨ k = 7 then s 2 else 0) =
+    shor9InnerRep s k := by
+  rcases fin2_eq_zero_or_one (s 0) with h0 | h0 <;>
+    rcases fin2_eq_zero_or_one (s 1) with h1 | h1 <;>
+    rcases fin2_eq_zero_or_one (s 2) with h2 | h2 <;>
+    fin_cases k <;> simp [shor9InnerRep, h0, h1, h2]
+
+private theorem dec_maj3_inner_noiseless (s : Qubits (Fin 3)) :
+    applyMaj3Triples ([(0, 1, 2), (3, 4, 5), (6, 7, 8)] : List (Fin 9 × Fin 9 × Fin 9))
+      (shor9InnerRep s) =
+    (fun k : Fin 9 => if k = 0 then s 0 else if k = 3 then s 1 else if k = 6 then s 2 else 0) := by
+  funext k
+  rcases fin2_eq_zero_or_one (s 0) with h0 | h0 <;>
+    rcases fin2_eq_zero_or_one (s 1) with h1 | h1 <;>
+    rcases fin2_eq_zero_or_one (s 2) with h2 | h2 <;>
+    fin_cases k <;> simp [applyMaj3Triples, shor9InnerRep, maj3, h0, h1, h2]
+
+private theorem dec_maj3_outer_noiseless (γ : Fin 2) :
+    applyMaj3Triples ([(0, 3, 6)] : List (Fin 9 × Fin 9 × Fin 9))
+      (fun k : Fin 9 => if k = 0 then γ else if k = 3 then γ else if k = 6 then γ else 0) =
+    (fun k : Fin 9 => if k = 0 then γ else 0) := by
+  funext k
+  fin_cases γ <;> fin_cases k <;> simp [applyMaj3Triples, maj3]
+
 end
 
 end TruthMines.Results.FaultTolerantVerifierBarrier
