@@ -3150,8 +3150,736 @@ def run_foil10_multiscale_joints_and_beta_star_audits() -> Dict[str, object]:
         },
     }
 
+
+
+def _directional_word_quad_chg(alphas: List[float], signs: List[float]) -> np.ndarray:
+    """Exact complex-charged quadratic form M for Re(prod q_m^{s_m}) around U(1)-embedded SU(2) links."""
+    k = len(alphas)
+    a = [np.exp(0.5j * s * al) for al, s in zip(alphas, signs)]
+    cc = [0.5 * s * np.exp(0.5j * al) for al, s in zip(alphas, signs)]
+    p_tot = np.prod(a)
+    mat = np.zeros((k, k), dtype=np.complex128)
+    for m in range(k):
+        mat[m, m] += -0.125 * float(np.real(p_tot))
+    for m in range(k):
+        for n in range(m + 1, k):
+            pref = 1.0 + 0.0j
+            for r in range(m):
+                pref *= a[r]
+            for r in range(m + 1, n):
+                pref *= np.conjugate(a[r])
+            for r in range(n + 1, k):
+                pref *= a[r]
+            coef = -pref * cc[m] * np.conjugate(cc[n])
+            mat[n, m] += 0.5 * coef
+            mat[m, n] += 0.5 * np.conjugate(coef)
+    return mat
+
+
+class _DirectionalChainAbelianAudit:
+    """Exact pure-NumPy 4-substep directional 2:1 chain (axial gauge, symmetric 3-path normalized pins)
+    with vectorized analytical neutral and complex-charged Hessians."""
+
+    def __init__(self, fine_dims: Tuple[int, int, int, int], n_steps: int = 4, eta0: float = 8.0, c_init: np.ndarray = None):
+        self.N = n_steps
+        c = np.ones((4, 4), dtype=np.float64) if c_init is None else c_init.copy()
+        self.c_init = c.copy()
+        self.eta = []
+        for n in range(n_steps):
+            l = n % 4
+            self.eta.append(np.array([eta0 * c[l, j] if j != l else 0.0 for j in range(4)], dtype=np.float64))
+            for i in range(4):
+                for j in range(4):
+                    if i != j:
+                        c[i, j] *= 0.5 if (i == l or j == l) else 2.0
+        self.ctop = c
+        d = list(fine_dims)
+        self.d = [tuple(d)]
+        for n in range(n_steps):
+            d[n % 4] //= 2
+            self.d.append(tuple(d))
+
+        self.hid_map: Dict[Tuple[int, int, Tuple[int, ...]], int] = {}
+        self.n_hid = 0
+        for n in range(n_steps):
+            l = n % 4
+            for j in range(4):
+                if j == l:
+                    continue
+                for x in np.ndindex(*self.d[n]):
+                    self.hid_map[(n, j, x)] = self.n_hid
+                    self.n_hid += 1
+
+        self.ext_map: Dict[Tuple[int, Tuple[int, ...]], int] = {}
+        self.n_ext = 0
+        for j in range(4):
+            for y in np.ndindex(*self.d[n_steps]):
+                self.ext_map[(j, y)] = self.n_ext
+                self.n_ext += 1
+
+        def get_link(n: int, mu: int, x: Tuple[int, ...], sign: int):
+            if n == n_steps:
+                return [("ext", self.ext_map[(mu, x)], sign)]
+            l = n % 4
+            if mu != l:
+                return [("hid", self.hid_map[(n, mu, x)], sign)]
+            if x[l] % 2 == 0:
+                return []
+            y = list(x)
+            y[l] //= 2
+            return get_link(n + 1, l, tuple(y), sign)
+
+        self.plaq_words = []
+        d0 = self.d[0]
+        for x in np.ndindex(*d0):
+            for m in range(4):
+                for r in range(m + 1, 4):
+                    xm = list(x)
+                    xm[m] = (xm[m] + 1) % d0[m]
+                    xr = list(x)
+                    xr[r] = (xr[r] + 1) % d0[r]
+                    w = (
+                        get_link(0, m, x, 1)
+                        + get_link(0, r, tuple(xm), 1)
+                        + get_link(0, m, tuple(xr), -1)
+                        + get_link(0, r, x, -1)
+                    )
+                    if w:
+                        self.plaq_words.append((float(self.c_init[m, r]), w))
+
+        self.pins = []
+        for n in range(n_steps):
+            l = n % 4
+            dn = self.d[n]
+            dup = self.d[n + 1]
+            for y in np.ndindex(*dup):
+                x0 = list(y)
+                x0[l] = 2 * y[l]
+                xp = list(x0)
+                xp[l] = (xp[l] + 1) % dn[l]
+                xm = list(x0)
+                xm[l] = (xm[l] - 1) % dn[l]
+                for j in range(4):
+                    if j == l:
+                        continue
+                    eta_nj = float(self.eta[n][j])
+                    x0_j = list(x0)
+                    x0_j[j] = (x0_j[j] + 1) % dn[j]
+                    xm_j = list(xm)
+                    xm_j[j] = (xm_j[j] + 1) % dn[j]
+                    q0_p = get_link(n, j, tuple(x0), 1)
+                    q0_m = get_link(n, j, tuple(x0), -1)
+                    qa_p = get_link(n, l, tuple(x0), 1) + get_link(n, j, tuple(xp), 1) + get_link(n, l, tuple(x0_j), -1)
+                    qa_m = get_link(n, l, tuple(x0_j), 1) + get_link(n, j, tuple(xp), -1) + get_link(n, l, tuple(x0), -1)
+                    qb_p = get_link(n, l, tuple(xm), -1) + get_link(n, j, tuple(xm), 1) + get_link(n, l, tuple(xm_j), 1)
+                    qb_m = get_link(n, l, tuple(xm_j), -1) + get_link(n, j, tuple(xm), -1) + get_link(n, l, tuple(xm), 1)
+                    v_m = get_link(n + 1, j, y, -1)
+                    self.pins.append((eta_nj, v_m + q0_p, v_m + qa_p, v_m + qb_p, q0_m + qa_p, q0_m + qb_p, qa_m + qb_p))
+
+        def pack(wlist):
+            by_len: Dict[int, list] = {}
+            for idx_w, w in enumerate(wlist):
+                by_len.setdefault(len(w), []).append((idx_w, w))
+            out = []
+            for wlen, items in by_len.items():
+                if wlen == 0:
+                    continue
+                idxs = np.array([it[0] for it in items], dtype=np.int32)
+                ish = np.array([[1 if t[0] == "hid" else 0 for t in it[1]] for it in items], dtype=np.int8)
+                vids = np.array([[t[1] for t in it[1]] for it in items], dtype=np.int32)
+                sgns = np.array([[t[2] for t in it[1]] for it in items], dtype=np.float64)
+                out.append((idxs, ish, vids, sgns))
+            return len(wlist), out
+
+        self._p_c = np.array([c_val for c_val, _ in self.plaq_words], dtype=np.float64)
+        self._p_pk = pack([w for _, w in self.plaq_words])
+        self._pin_eta = np.array([p[0] for p in self.pins], dtype=np.float64)
+        self._pin_pks = [pack([p[k] for p in self.pins]) for k in range(1, 7)]
+
+    def _thetas(self, pk, u_hid: np.ndarray, psi_ext: np.ndarray):
+        nw, groups = pk
+        th = np.zeros(nw, dtype=np.float64)
+        g_vals = []
+        uh_max = max(len(u_hid) - 1, 0)
+        pe_max = max(len(psi_ext) - 1, 0)
+        for idxs, ish, vids, sgns in groups:
+            vals = np.where(ish == 1, u_hid[np.minimum(vids, uh_max)], psi_ext[np.minimum(vids, pe_max)])
+            th[idxs] = np.sum(sgns * vals, axis=1)
+            g_vals.append((idxs, ish, vids, sgns, vals))
+        return th, g_vals
+
+    def eval_and_grad(self, u_hid: np.ndarray, psi_ext: np.ndarray) -> Tuple[float, np.ndarray]:
+        def bprop(g_vals, dth):
+            g = np.zeros_like(u_hid)
+            for idxs, ish, vids, sgns, _ in g_vals:
+                contrib = dth[idxs][:, None] * sgns
+                mask = ish == 1
+                np.add.at(g, vids[mask], contrib[mask])
+            return g
+
+        th_p, gv_p = self._thetas(self._p_pk, u_hid, psi_ext)
+        ep = float(np.sum(self._p_c * (1.0 - np.cos(0.5 * th_p))))
+        grad = bprop(gv_p, 0.5 * self._p_c * np.sin(0.5 * th_p))
+        pin_tg = [self._thetas(pk, u_hid, psi_ext) for pk in self._pin_pks]
+        ths = [x[0] for x in pin_tg]
+        gvs = [x[1] for x in pin_tg]
+        cv0, cva, cvb, c0a, c0b, cab = [np.cos(0.5 * th) for th in ths]
+        sv0, sva, svb, s0a, s0b, sab = [np.sin(0.5 * th) for th in ths]
+        m_len = np.sqrt(0.375 + 0.25 * c0a + 0.25 * c0b + 0.125 * cab)
+        vm = 0.5 * cv0 + 0.25 * cva + 0.25 * cvb
+        epin = float(np.sum(self._pin_eta * (m_len - vm)))
+        grad += bprop(gvs[0], self._pin_eta * 0.25 * sv0)
+        grad += bprop(gvs[1], self._pin_eta * 0.125 * sva)
+        grad += bprop(gvs[2], self._pin_eta * 0.125 * svb)
+        inv2m = 0.5 * self._pin_eta / m_len
+        grad += bprop(gvs[3], inv2m * (-0.125 * s0a))
+        grad += bprop(gvs[4], inv2m * (-0.125 * s0b))
+        grad += bprop(gvs[5], inv2m * (-0.0625 * sab))
+        return ep + epin, grad
+
+    def assemble_hessians(self, u_hid: np.ndarray, psi_ext: np.ndarray) -> Tuple[np.ndarray, np.ndarray, float]:
+        nh = self.n_hid
+        h_neu = np.zeros((nh, nh), dtype=np.float64)
+        h_chg = np.zeros((nh, nh), dtype=np.complex128)
+
+        def add_batch(coeffs_arr, g_vals, th_arr):
+            cn_all = 0.25 * coeffs_arr * np.cos(0.5 * th_arr)
+            for idxs, ish, vids, sgns, vals in g_vals:
+                _, wlen = vids.shape
+                cn = cn_all[idxs]
+                a = np.exp(0.5j * sgns * vals)
+                cc = 0.5 * sgns * np.exp(0.5j * vals)
+                p_tot = np.prod(a, axis=1)
+                for p1 in range(wlen):
+                    m1 = ish[:, p1] == 1
+                    if not np.any(m1):
+                        continue
+                    v1 = vids[m1, p1]
+                    s1 = sgns[m1, p1]
+                    np.add.at(h_neu, (v1, v1), cn[m1] * s1 * s1)
+                    np.add.at(h_chg, (v1, v1), 0.25 * coeffs_arr[idxs[m1]] * np.real(p_tot[m1]))
+                    for p2 in range(p1 + 1, wlen):
+                        m12 = m1 & (ish[:, p2] == 1)
+                        if not np.any(m12):
+                            continue
+                        v1_b = vids[m12, p1]
+                        v2_b = vids[m12, p2]
+                        val_n = cn[m12] * sgns[m12, p1] * sgns[m12, p2]
+                        np.add.at(h_neu, (v1_b, v2_b), val_n)
+                        np.add.at(h_neu, (v2_b, v1_b), val_n)
+                        pref = np.ones(int(np.sum(m12)), dtype=np.complex128)
+                        for r in range(p1):
+                            pref *= a[m12, r]
+                        for r in range(p1 + 1, p2):
+                            pref *= np.conjugate(a[m12, r])
+                        for r in range(p2 + 1, wlen):
+                            pref *= a[m12, r]
+                        c_b = coeffs_arr[idxs[m12]] * pref * cc[m12, p1] * np.conjugate(cc[m12, p2])
+                        np.add.at(h_chg, (v2_b, v1_b), c_b)
+                        np.add.at(h_chg, (v1_b, v2_b), np.conjugate(c_b))
+
+        th_p, gv_p = self._thetas(self._p_pk, u_hid, psi_ext)
+        add_batch(self._p_c, gv_p, th_p)
+        pin_tg = [self._thetas(pk, u_hid, psi_ext) for pk in self._pin_pks]
+        ths = [x[0] for x in pin_tg]
+        gvs = [x[1] for x in pin_tg]
+        m2 = 0.375 + 0.25 * np.cos(0.5 * ths[3]) + 0.25 * np.cos(0.5 * ths[4]) + 0.125 * np.cos(0.5 * ths[5])
+        m0 = np.sqrt(m2)
+        sum_log_m = float(np.sum(np.log(m0)))
+        add_batch(0.5 * self._pin_eta, gvs[0], ths[0])
+        add_batch(0.25 * self._pin_eta, gvs[1], ths[1])
+        add_batch(0.25 * self._pin_eta, gvs[2], ths[2])
+        for cp, k_idx in [(0.25, 3), (0.25, 4), (0.125, 5)]:
+            add_batch(-self._pin_eta * cp / (2.0 * m0), gvs[k_idx], ths[k_idx])
+
+        npins = len(self.pins)
+        pin_rows: List[list] = [[] for _ in range(npins)]
+        for cp, k_idx in [(0.25, 3), (0.25, 4), (0.125, 5)]:
+            c1_all = -0.5 * cp * np.sin(0.5 * ths[k_idx])
+            for idxs, ish, vids, sgns, _ in gvs[k_idx]:
+                for b_pos in range(len(idxs)):
+                    p_id = int(idxs[b_pos])
+                    c1 = float(c1_all[p_id])
+                    if abs(c1) < 1e-16:
+                        continue
+                    for l_pos in range(vids.shape[1]):
+                        if ish[b_pos, l_pos] == 1:
+                            pin_rows[p_id].append((int(vids[b_pos, l_pos]), c1 * float(sgns[b_pos, l_pos])))
+        for p_id, entries in enumerate(pin_rows):
+            if not entries:
+                continue
+            acc: Dict[int, float] = {}
+            for vid, val in entries:
+                acc[vid] = acc.get(vid, 0.0) + val
+            scale = -float(self._pin_eta[p_id]) / (4.0 * float(m0[p_id]) ** 3)
+            items = list(acc.items())
+            for v1, val1 in items:
+                for v2, val2 in items:
+                    h_neu[v1, v2] += scale * val1 * val2
+        return h_neu, h_chg, sum_log_m
+
+    def coarse_stop(self, psi_ext: np.ndarray) -> float:
+        s_val = 0.0
+        dc = self.d[self.N]
+        for y in np.ndindex(*dc):
+            for m in range(4):
+                for r in range(m + 1, 4):
+                    ym = list(y)
+                    ym[m] = (ym[m] + 1) % dc[m]
+                    yr = list(y)
+                    yr[r] = (yr[r] + 1) % dc[r]
+                    th = (
+                        psi_ext[self.ext_map[(m, y)]]
+                        + psi_ext[self.ext_map[(r, tuple(ym))]]
+                        - psi_ext[self.ext_map[(m, tuple(yr))]]
+                        - psi_ext[self.ext_map[(r, y)]]
+                    )
+                    s_val += float(self.ctop[m, r]) * (1.0 - math.cos(0.5 * th))
+        return s_val
+
+
+def run_foil11_directional_step_and_cross_gear_audits() -> Dict[str, object]:
+    """Foil 11 (RT-22..25): Audits of the 4-substep directional 2:1 chain (directional-one-step-bc.md),
+    sub-step 2 link-tail & lifted-ancestor bounds (directional-link-tails.md, 035348Z), ordered 6-plane
+    tree/1-loop anisotropy, and cross-gear [2.5, b_c] & shape-two-propagation.md seed thresholds."""
+    from scipy import linalg as sl
+
+    # --- RT-22A: Refutation of joint convexity on D = {N_hid <= 0.78, |phi| <= 1.20} ---
+    # Witness 1: Constant Coulomb-transverse holonomy on (4,4,4,4)->(2,4,4,4), |phi|=1.0 <= 1.2, N_hid=0
+    # Witness 2: Zero-mean Coulomb-transverse wave (sum phi = 0, div phi = 0) on (2,2,2,64)->(1,2,2,64), |phi|=1.15 <= 1.2
+    def qexp_vec(v: np.ndarray) -> np.ndarray:
+        n = np.linalg.norm(v, axis=-1, keepdims=True)
+        sc = np.where(n > 1e-12, np.sin(n) / np.where(n > 1e-12, n, 1.0), 1.0 - n * n / 6.0)
+        return np.concatenate([np.cos(n), v * sc], axis=-1)
+
+    def substep1_joint_witness(dims_f: Tuple[int, int, int, int], amp: float, zero_mean_wave: bool):
+        dims_c = (dims_f[0] // 2, dims_f[1], dims_f[2], dims_f[3])
+        if zero_mean_wave:
+            y3 = np.arange(dims_c[3])[None, None, None, :]
+            w = np.cos(2.0 * np.pi * y3 / dims_c[3])
+        else:
+            w = np.ones(dims_c, dtype=np.float64)
+
+        def eval_pt(c1: float, c2: float):
+            # qlog coordinate phi has |phi| = max(|c1|, |c2|) <= 1.20; V = qexp(phi)
+            phi = np.zeros(dims_c + (4, 3), dtype=np.float64)
+            phi[..., 1, 0] = c1 * w
+            phi[..., 2, 1] = c2 * w
+            div = sum(phi[..., mu, :] - np.roll(phi[..., mu, :], 1, axis=mu) for mu in range(4))
+            assert float(np.max(np.abs(div))) < 1e-13
+            if zero_mean_wave:
+                assert float(np.max(np.abs(np.mean(phi, axis=(0, 1, 2, 3))))) < 1e-13
+            v_cfg = qexp_vec(phi)
+            u_cfg = np.zeros(dims_f + (4, 4), dtype=np.float64)
+            u_cfg[..., 0] = 1.0
+            for j in (1, 2, 3):
+                u_cfg[0::2, ..., j, :] = v_cfg[..., j, :]
+                u_cfg[1::2, ..., j, :] = v_cfg[..., j, :]
+            # Boltzmann action convention 2b * E_chain: evaluate 2*E_chain and 2*S_coarse
+            s_fine = 0.0
+            for mu in range(4):
+                for nu in range(mu + 1, 4):
+                    p = qmul(
+                        qmul(u_cfg[..., mu, :], np.roll(u_cfg[..., nu, :], -1, axis=mu)),
+                        qconj(qmul(u_cfg[..., nu, :], np.roll(u_cfg[..., mu, :], -1, axis=nu))),
+                    )
+                    s_fine += 2.0 * float(np.sum(1.0 - p[..., 0]))
+            # Since u_0 = I and u_j(even) = u_j(odd) = V_j, M_j = V_j with |M_j| = 1 and |M_j| - V_j.M_j = 0!
+            c_next = {(0, 1): 0.5, (0, 2): 0.5, (0, 3): 0.5, (1, 2): 2.0, (1, 3): 2.0, (2, 3): 2.0}
+            s_coarse = 0.0
+            for mu in range(4):
+                for nu in range(mu + 1, 4):
+                    p = qmul(
+                        qmul(v_cfg[..., mu, :], np.roll(v_cfg[..., nu, :], -1, axis=mu)),
+                        qconj(qmul(v_cfg[..., nu, :], np.roll(v_cfg[..., mu, :], -1, axis=nu))),
+                    )
+                    s_coarse += 2.0 * c_next[(mu, nu)] * float(np.sum(1.0 - p[..., 0]))
+            return s_fine, s_coarse
+
+        ep, _ = eval_pt(amp, 0.0)
+        em, _ = eval_pt(0.0, amp)
+        emid, sc_mid = eval_pt(0.5 * amp, 0.5 * amp)
+        # By Theorem 1 of directional-one-step-bc.md (alpha_step >= 0.5 at eta=8), min_u E(u, V_mid) >= 0.5 * S_coarse(V_mid)
+        return {
+            "endpoint_avg_2E": round(0.5 * (ep + em), 6),
+            "midpoint_2E": round(emid, 6),
+            "midpoint_2S_coarse": round(sc_mid, 6),
+            "thm1_min_over_u_2E_lb": round(0.5 * sc_mid, 6),
+            "strict_convexity_deficit_lb": round(0.5 * sc_mid - 0.5 * (ep + em), 6),
+        }
+
+    w_const = substep1_joint_witness((4, 4, 4, 4), amp=0.50, zero_mean_wave=False)
+    w_zeromean = substep1_joint_witness((2, 2, 2, 64), amp=0.575, zero_mean_wave=True)
+
+    # --- RT-22B: Sub-step 2 (l=1 on (2,4,4,4)->(2,2,4,4)) conditional (H1') & floor-center shift ---
+    c_sub2 = np.ones((4, 4), dtype=np.float64)
+    for i in range(4):
+        for j in range(4):
+            if i != j:
+                c_sub2[i, j] *= 0.5 if (0 in (i, j)) else 2.0
+    # Relabel axes (1,0,2,3) -> (0,1,2,3) so 1-step decimation along axis 0 implements sub-step 2 (l=1) on (4,2,4,4)->(2,2,4,4)
+    perm = [1, 0, 2, 3]
+    c_sub2_perm = c_sub2[np.ix_(perm, perm)]
+    sub2 = _DirectionalChainAbelianAudit((4, 2, 4, 4), n_steps=1, eta0=8.0, c_init=c_sub2_perm)
+    hn2_0, hc2_0, _ = sub2.assemble_hessians(np.zeros(sub2.n_hid), np.zeros(sub2.n_ext))
+    flat_gap_sub2 = 4.0 * float(min(np.linalg.eigvalsh(hn2_0)[0], np.linalg.eigvalsh(hc2_0)[0]))
+    rn2_0 = sl.fractional_matrix_power(hn2_0, -0.5)
+    rc2_0 = sl.fractional_matrix_power(hc2_0, -0.5)
+
+    sub2_scan = {}
+    for qlog_p in (0.20, 0.44, 0.50, 0.80, 1.00, 1.19):
+        # Alternating weak-(0,1) background with |qlog(P)| = qlog_p
+        psi_alt = np.zeros(sub2.n_ext, dtype=np.float64)
+        for y in np.ndindex(*sub2.d[1]):
+            # Permuted axis 1 corresponds to original axis 0; decimated axis 0 corresponds to original axis 1
+            psi_alt[sub2.ext_map[(1, y)]] = qlog_p * (1.0 if (y[0] % 2 == 0) else -1.0)
+        res_alt = minimize(
+            lambda u: sub2.eval_and_grad(u, psi_alt),
+            np.zeros(sub2.n_hid),
+            jac=True,
+            method="L-BFGS-B",
+            options={"gtol": 1e-12},
+        )
+        hn_a, hc_a, _ = sub2.assemble_hessians(res_alt.x, psi_alt)
+        m_rel = float(min(np.linalg.eigvalsh(rn2_0 @ hn_a @ rn2_0)[0], np.linalg.eigvalsh(rc2_0 @ hc_a @ rc2_0)[0]))
+
+        # Localized 1-link excitation on original V_0(0) (permuted ext axis 1 at y=(0,0,0,0)) with |qlog(P)| = qlog_p
+        psi_loc = np.zeros(sub2.n_ext, dtype=np.float64)
+        psi_loc[sub2.ext_map[(1, (0, 0, 0, 0))]] = 2.0 * qlog_p
+        res_loc = minimize(
+            lambda u: sub2.eval_and_grad(u, psi_loc),
+            np.zeros(sub2.n_hid),
+            jac=True,
+            method="L-BFGS-B",
+            options={"gtol": 1e-12},
+        )
+        u_ref = np.zeros(sub2.n_hid, dtype=np.float64)
+        u_ref[sub2.hid_map[(0, 1, (0, 0, 0, 0))]] = 2.0 * qlog_p
+        u_ref[sub2.hid_map[(0, 1, (1, 0, 0, 0))]] = 2.0 * qlog_p
+        disp_vref = 0.5 * float(np.max(np.abs(res_loc.x - u_ref)))
+        disp_zero = 0.5 * float(np.max(np.abs(res_loc.x)))
+        sub2_scan[f"qlog_{qlog_p:.2f}"] = {
+            "alt_m_rel": round(m_rel, 5),
+            "loc_2E_star": round(2.0 * float(res_loc.fun), 5),
+            "loc_cost_at_b21": round(42.0 * float(res_loc.fun), 3),
+            "disp_s3_from_Vref": round(disp_vref, 5),
+            "disp_s3_from_zero": round(disp_zero, 5),
+        }
+
+    # --- RT-23: Sub-step 2 link-tail Eq. (4) vs lifted Wilson-ancestor caps vs flag zero-locus entropy ---
+    from scipy.special import i1 as bessel_i1
+
+    def z_su2(r_val: float) -> float:
+        return 1.0 if r_val < 1e-12 else float(2.0 * bessel_i1(r_val) / r_val)
+
+    # Exact 256-bin Haar integral of directional-link-tails.md Eq. (4) optimized over admissible (D, C):
+    n_bins = 256
+    om_p = math.pi * np.arange(n_bins, dtype=np.float64) / n_bins
+    om_q = math.pi * (np.arange(n_bins, dtype=np.float64) + 1.0) / n_bins
+    haar_bins = ((om_q - om_p) - 0.5 * (np.sin(2.0 * om_q) - np.sin(2.0 * om_p))) / math.pi
+    x_lo = np.cos(om_q)
+    x_hi = np.cos(om_p)
+    r_lo = np.maximum(0.46, 0.5 * (1.0 + x_lo))
+    r_hi = np.maximum(0.46, 0.5 * (1.0 + x_hi))
+    rx_min = np.minimum(r_lo * x_lo, r_hi * x_hi)
+
+    def link_tail_eq4_eval_dc(k_val: float, a_rad: float, d_val: float, c_val: float) -> Tuple[float, float]:
+        cot_a = 1.0 / math.tan(a_rad)
+        if c_val <= d_val * cot_a:
+            return -1e9, -1e9
+        b_s = (c_val - d_val * cot_a) / (2.0 * c_val)
+        if not (0.0 < b_s < 1.0):
+            return -1e9, -1e9
+        if (0.46 - d_val) ** 2 + c_val * c_val >= 1.0 or (1.0 - d_val) ** 2 + c_val * c_val >= 1.0:
+            return -1e9, -1e9
+        phi_hi = np.sqrt(np.maximum((r_lo - d_val) ** 2, (r_hi - d_val) ** 2) + c_val * c_val)
+        phi_lo = np.sqrt(
+            np.where((r_lo <= d_val) & (d_val <= r_hi), 0.0, np.minimum((r_lo - d_val) ** 2, (r_hi - d_val) ** 2))
+            + c_val * c_val
+        )
+        # Pointwise monotonicity check from directional-link-tails.md §4:
+        c15 = 1.0 - 1.5 / k_val
+        if c15 <= 0.0:
+            return -1e9, -1e9
+        tail_mask = om_q >= a_rad
+        for j_inc in (0, 1, 2):
+            f_min = 2.0 * (1.0 - r_hi * np.where(x_hi >= 0, x_hi, x_lo)) + c15 * (
+                (2 - j_inc) * (1.0 - r_hi) + j_inc * (1.0 - phi_hi)
+            )
+            chk = f_min[tail_mask] if j_inc == 0 else f_min
+            if float(np.min(k_val * chk)) <= 1.5:
+                return -1e9, -1e9
+        b_fac = b_s * math.exp(1.0 - b_s)
+        zk = z_su2(k_val)
+        # Use log-space for 8*k_val to avoid overflow at large k_val: log(e^{8K}/z(8K))
+        if 8.0 * k_val > 500.0:
+            log_base = 0.5 * math.log(2.0 * math.pi) + 1.5 * math.log(8.0 * k_val) - math.log(2.0) + 3.0 / (64.0 * k_val)
+        else:
+            log_base = 8.0 * k_val - math.log(z_su2(8.0 * k_val))
+        kr = k_val * r_hi
+        kp = k_val * phi_hi
+        z0 = (2.0 * bessel_i1(kr) / kr) / zk
+        z1 = (2.0 * bessel_i1(kp) / kp) / zk
+        base_term = haar_bins * np.exp(log_base - 2.0 * k_val * (1.0 - rx_min))
+        tot1 = float(np.sum(base_term * z0 * z1))
+        tot2 = float(np.sum(base_term * (z1**2)))
+        tl0 = float(np.sum((base_term * (z0**2))[tail_mask]))
+        tl1 = float(np.sum((base_term * z0 * z1)[tail_mask]))
+        tl2 = float(np.sum((base_term * (z1**2))[tail_mask]))
+        u_val = max(tot1, math.sqrt(tot2))
+        w_val = max(tl0, tl1 / u_val, tl2 / (u_val * u_val))
+        if u_val <= 0.0 or w_val <= 0.0:
+            return -1e9, -1e9
+        return -math.log((u_val * u_val) / b_fac), -math.log(w_val)
+
+    def link_tail_eq4_O_E(k_val: float, a_rad: float) -> Tuple[float, float]:
+        cot_a = 1.0 / math.tan(a_rad)
+        best_o = -1e9
+        best_e = -1e9
+        for d_val in np.linspace(0.38, 0.95, 20):
+            c_lo = max(0.02, d_val * cot_a + 0.008)
+            c_hi2 = min(1.0 - (0.46 - d_val) ** 2, 1.0 - (1.0 - d_val) ** 2)
+            if c_hi2 <= c_lo * c_lo + 1e-6:
+                continue
+            c_hi = math.sqrt(c_hi2) - 0.004
+            if c_hi <= c_lo:
+                continue
+            for c_val in np.linspace(c_lo, c_hi, 14):
+                vo, ve = link_tail_eq4_eval_dc(k_val, a_rad, float(d_val), float(c_val))
+                if vo > best_o:
+                    best_o = vo
+                    best_e = ve
+        return best_o, best_e
+
+    target_win = math.log(11880.0)
+    target_o_64 = target_win + math.log(64.0)
+    marginal_tail_thresholds = {}
+    for label, a_eff in [
+        ("A_1.00_r1_zero_disp", 1.00),
+        ("A_1.20_opt_zero_disp", 1.20),
+        ("A_0.882_r1p2_minus_qlog044_disp", 1.20 - sub2_scan["qlog_0.44"]["disp_s3_from_Vref"]),
+        ("A_0.682_r1p0_minus_qlog044_disp", 1.00 - sub2_scan["qlog_0.44"]["disp_s3_from_Vref"]),
+    ]:
+        o21, e21 = link_tail_eq4_O_E(10.5, a_eff)
+        lo_k, hi_k = 5.0, 60.0
+        for _ in range(18):
+            mid_k = 0.5 * (lo_k + hi_k)
+            if link_tail_eq4_O_E(mid_k, a_eff)[0] >= target_o_64:
+                hi_k = mid_k
+            else:
+                lo_k = mid_k
+        marginal_tail_thresholds[label] = {
+            "A_eff": round(a_eff, 4),
+            "O_max_at_b21": round(o21, 4),
+            "E_max_at_b21": round(e21, 4),
+            "win64_ub_at_b21": round(64.0 * math.exp(-o21), 5),
+            "b_min_for_11880": round(2.0 * hi_k, 2),
+        }
+
+    def lifted_wilson_ancestor_win(b_val: float, r_cap: float) -> Tuple[float, float]:
+        rho = math.cos(r_cap)
+        h_curv = 7.0 * b_val * b_val
+        star = 6.0 * b_val * (1.0 - rho) + 9.0 * math.log(rho) - math.log(12.0) - 2.0 * math.log(1.0 + 0.25 * h_curv * rho * rho)
+        win = (star - math.log(256.0) - 2.0 * math.log(3.0)) / 3.0
+        return star, win
+
+    lifted_cap_thresholds = {}
+    for r_cap in (1.00, 0.75, 0.50):
+        st21, wn21 = lifted_wilson_ancestor_win(21.0, r_cap)
+        lo_b, hi_b = 5.0, 200.0
+        for _ in range(50):
+            mid_b = 0.5 * (lo_b + hi_b)
+            if lifted_wilson_ancestor_win(mid_b, r_cap)[1] >= target_win:
+                hi_b = mid_b
+            else:
+                lo_b = mid_b
+        lifted_cap_thresholds[f"r_cap_{r_cap:.2f}"] = {
+            "star_at_b21": round(st21, 4),
+            "win_at_b21": round(wn21, 4),
+            "b_min_for_11880": round(hi_b, 2),
+        }
+
+    # Normalized S=2 two-link pin antipodal zero-locus entropy check (V = -I vs V = +I):
+    # Integral over relative S^3 angle psi in [0, pi] of (2/pi)*sin^2(psi)*exp(-kappa*|M|*(1 +- cos_theta))/z(kappa*|M|)
+    # For V = -I vs V = +I with M = 0.5*(U_1 + U_2), averaging over U_1 Haar and U_2 = U_1*exp(psi n):
+    # Exact Haar average over U_1 of exp(kappa V . M)/z(kappa |M|) equals 1 for EVERY V in SU(2) when unconstrained!
+    # With 1 Wilson plaquette action exp(-2b*(1 - Re(U_1 U_2^{-1}))) = exp(-2b*(1 - cos psi))? Wait: if U_1=U_2, |M|=1 (cost 2*kappa);
+    # whereas at U_2 = -U_1 (psi = pi, |M| = 0!), pin cost vanishes (exp(0)/z(0) = 1!) and Wilson cost is exp(-4b),
+    # while near psi = pi - eps (|M| = sin(eps/2) ~ eps/2), Haar volume sin^2(psi) ~ eps^2 gives int eps^2 exp(-kappa*eps) d eps ~ kappa^{-3/2}?
+    # Wait: near U_1 + U_2 = 0 on (S^3)^2, relative difference has 3 angular DOFs (eps in R^3, Jacobian eps^2 d eps),
+    # and for V = -I: Haar average of exp(-kappa V.M)/z(kappa|M|) over U_1 equals 1! Wait: why? Because int_{SU(2)} exp(kappa V . (U_1 m_0)) dU_1 = z(kappa |m_0|)!
+    # Instead, fix U_1 = +I (pinned by exterior!) and integrate U_2 over S^3 with Wilson link weight exp(2b Re(U_2)) and pin weight exp(kappa V . (I+U_2)/2) / z(kappa |(I+U_2)/2|) for V = -I vs V = +I!
+    # Exact verification of directional-flag-cost.md §3 Eq. (4) on (4,2,2,2) -> (2,2,2,2) (T=2, S=2^3=8, N=3*S*T=48):
+    # At V_0 = 1 and V_j(y_0, x_perp) = (-1)^{y_0} I (psi_ext = 2*pi on y_0=1 for j=1,2,3),
+    # classical floor is E_*(V) = 2*N = 96 (in b*E units, i.e. 48 in chain E units where 2b*E_chain = b*E_note),
+    # and the conditional Hessian around even a = V_j, odd u_j = (-1)^{y_0} I has EXACTLY S - 1 = 7 neutral
+    # and S - 1 = 7 complex-charged (= 21 = 3*(S-1) real SU(2)) zero modes (vs 0 zero modes at V = 1),
+    # producing the +(3/2)*(S-1)*log(b) = +10.5*log(b) entropy excess that refutes b-independent C at slope 1!
+    flag_sub1 = _DirectionalChainAbelianAudit((4, 2, 2, 2), n_steps=1, eta0=8.0)
+    hn_f0, hc_f0, _ = flag_sub1.assemble_hessians(np.zeros(flag_sub1.n_hid), np.zeros(flag_sub1.n_ext))
+    nz_vac = int(np.sum(np.abs(np.linalg.eigvalsh(hn_f0)) < 1e-9)) + 2 * int(np.sum(np.abs(np.linalg.eigvalsh(hc_f0)) < 1e-9))
+    psi_flag = np.zeros(flag_sub1.n_ext, dtype=np.float64)
+    u_min_flag = np.zeros(flag_sub1.n_hid, dtype=np.float64)
+    for y in np.ndindex(*flag_sub1.d[1]):
+        if y[0] == 1:
+            for j in (1, 2, 3):
+                psi_flag[flag_sub1.ext_map[(j, y)]] = 2.0 * math.pi  # qexp(pi i) = -I
+    for x in np.ndindex(*flag_sub1.d[0]):
+        if (x[0] // 2) == 1:
+            for j in (1, 2, 3):
+                u_min_flag[flag_sub1.hid_map[(0, j, x)]] = 2.0 * math.pi
+    e_flag_chain, g_flag = flag_sub1.eval_and_grad(u_min_flag, psi_flag)
+    assert float(np.max(np.abs(g_flag))) < 1e-12
+    hn_fl, hc_fl, _ = flag_sub1.assemble_hessians(u_min_flag, psi_flag)
+    nz_neu_fl = int(np.sum(np.abs(np.linalg.eigvalsh(hn_fl)) < 1e-9))
+    nz_chg_fl = int(np.sum(np.abs(np.linalg.eigvalsh(hc_fl)) < 1e-9))
+    nz_real_su2_fl = nz_neu_fl + 2 * nz_chg_fl  # 3*(S-1) = 21 transverse site-gauge + 9 transverse toron zero modes = 30!
+    flag_total_log_b_excess_S8 = 0.5 * nz_real_su2_fl  # +15.0 * log(b) >= (3/2)*(S-1)*log(b) = +10.5 * log(b)!
+
+    # --- RT-24: Ordered 4-substep directional cycle 6-plane tree O(q^4) and 1-loop O(1) anisotropy on 4^4 -> 2^4 ---
+    cb4 = _DirectionalChainAbelianAudit((4, 4, 4, 4), n_steps=4, eta0=8.0)
+    hn0, hc0, logm0 = cb4.assemble_hessians(np.zeros(cb4.n_hid), np.zeros(cb4.n_ext))
+    ld_n0 = 2.0 * float(np.sum(np.log(np.diag(np.linalg.cholesky(hn0)))))
+    ld_c0 = 2.0 * float(np.sum(np.log(np.real(np.diag(np.linalg.cholesky(hc0))))))
+    w1_0 = 0.5 * ld_n0 + ld_c0 - 1.5 * logm0
+
+    eps_w = 0.04
+    plane_anisotropy = {}
+    for mu, nu in [(0, 1), (0, 2), (1, 2), (0, 3), (1, 3), (2, 3)]:
+        orient_vals = []
+        for k_dir, pol_dir in [(mu, nu), (nu, mu)]:
+            psi = np.zeros(cb4.n_ext, dtype=np.float64)
+            for y in np.ndindex(2, 2, 2, 2):
+                psi[cb4.ext_map[(pol_dir, y)]] = eps_w * (1.0 if (y[k_dir] % 2 == 0) else -1.0)
+            sw = cb4.coarse_stop(psi)
+            res = minimize(
+                lambda u: cb4.eval_and_grad(u, psi),
+                np.zeros(cb4.n_hid),
+                jac=True,
+                method="L-BFGS-B",
+                options={"gtol": 1e-13},
+            )
+            hn, hc, logm = cb4.assemble_hessians(res.x, psi)
+            ld_n = 2.0 * float(np.sum(np.log(np.diag(np.linalg.cholesky(hn)))))
+            ld_c = 2.0 * float(np.sum(np.log(np.real(np.diag(np.linalg.cholesky(hc))))))
+            w1 = 0.5 * ld_n + ld_c - 1.5 * logm
+            # Normalizing by Boltzmann coarse action S_W^{(2b)} = 2 * sw gives 1-loop shift delta_b_eff_plane = -(W1 - W1_0)/(2*sw)
+            orient_vals.append((float(res.fun / sw), float((w1 - w1_0) / (2.0 * sw))))
+        plane_anisotropy[f"plane_{mu}{nu}"] = {
+            "tree_ratio_avg": round(0.5 * (orient_vals[0][0] + orient_vals[1][0]), 6),
+            "tree_orientations": [round(orient_vals[0][0], 6), round(orient_vals[1][0], 6)],
+            "oneloop_dW1_over_2SW_avg": round(0.5 * (orient_vals[0][1] + orient_vals[1][1]), 6),
+            "oneloop_orientations": [round(orient_vals[0][1], 6), round(orient_vals[1][1], 6)],
+        }
+
+    tree_avgs = [v["tree_ratio_avg"] for v in plane_anisotropy.values()]
+    loop_avgs = [v["oneloop_dW1_over_2SW_avg"] for v in plane_anisotropy.values()]
+
+    # --- RT-25: Cross-gear [2.5, b_c] 1-loop scale wall & shape-two-propagation.md verification ---
+    inv_2b0 = 3.0 * (math.pi**2) / 11.0  # 1-loop log(xi) slope wrt b = beta/2? Wait: beta = 4/g^2 or b = 1/g^2!
+    # Check convention: in directional-one-step-bc.md, Boltzmann weight is exp(2 b Re Tr_fund)? No: U . V in R^4 = (1/2) Re Tr_{SU(2)}(U V^+),
+    # and Wilson term in directional-one-step-bc.md is 2 b * (1 - Re(P)) = b * (2 - Re Tr P), so standard SU(2) Wilson beta = 2 b (or b = beta_fund = 4/g^2?):
+    # Wait: standard SU(2) Wilson action is (beta / 2) Re Tr P = beta Re(q_P) = (4 / g^2) Re(q_P), while directional-one-step-bc.md has 2 b Re(q_P) => 2 b = 4 / g^2 => b = 2 / g^2,
+    # and 1-loop Delta b per 2:1 step is (11 / (12 pi^2)) ln 2 * (something)? Let's check directional-one-step-bc.md §8 explicitly:
+    # directional-one-step-bc.md §8 states Delta b_1loop = (11 / (12 pi^2)) * 2 * ln 2? No: (21 - 2.5) / 0.258 ~ 72 doublings!
+    # Check: (21.0 - 2.5) / 72 = 0.25694 per doubling, and 11 / (3 pi^2) * ln 2 = 0.37151 * 0.69315 = 0.25751!
+    # YES!! Delta b_step = (11 / (3 pi^2)) ln 2 = 0.257514 per 2:1 step, so xi(b_2)/xi(b_1) = 2^{(b_2 - b_1)/Delta b_step} = exp((3 pi^2 / 11) * (b_2 - b_1))!!
+    db_per_doubling = (11.0 / (3.0 * (math.pi**2))) * math.log(2.0)
+    log10_xi_21_over_2p5 = (inv_2b0 * (21.0 - 2.5)) / math.log(10.0)
+    doublings_21 = (21.0 - 2.5) / db_per_doubling
+    b_min_marg = marginal_tail_thresholds["A_1.20_opt_zero_disp"]["b_min_for_11880"]
+    log10_xi_marg_over_2p5 = (inv_2b0 * (b_min_marg - 2.5)) / math.log(10.0)
+
+    # Independent verification of shape-two-propagation.md backwards threshold envelope d_t^* and 4D U(1) foil rejection:
+    def shape2_step(d_in: float, n_t: int) -> float:
+        s_rat = 1.0 + 1.0 / n_t
+        d_cur = d_in
+        for _ in range(3):
+            if d_cur > 0.46:
+                return 1.0
+            y = d_cur / (1.0 + math.sqrt(1.0 - d_cur * d_cur))
+            d_cur = math.expm1(2.0 * s_rat * math.log1p(y) - math.log1p(y ** (2.0 * s_rat)))
+        if d_cur > 0.46:
+            return 1.0
+        y = (d_cur / (1.0 + math.sqrt(1.0 - d_cur * d_cur))) ** s_rat
+        return 2.0 * y / (1.0 + y * y)
+
+    n_tail = 512
+    t_thresh = [0.0] * (n_tail + 1)
+    t_thresh[n_tail] = 0.06105
+    for n_t in range(n_tail - 1, 0, -1):
+        lo_d, hi_d = 0.0, 0.063
+        for _ in range(44):
+            mid_d = 0.5 * (lo_d + hi_d)
+            if shape2_step(mid_d, n_t) < t_thresh[n_t + 1]:
+                lo_d = mid_d
+            else:
+                hi_d = mid_d
+        t_thresh[n_t] = lo_d
+    for n_t in range(n_tail - 1, 0, -1):
+        t_thresh[n_t] = min(t_thresh[n_t], t_thresh[n_t + 1])
+
+    # 4D U(1) free massless photon defect d_t^{U(1)} = Z(t,2t,2t,2t)^2 / Z(2t,2t,2t,2t) - 1 in continuum/Gaussian limit:
+    # Each transverse spatial momentum k != 0 on (2t)^3 has frequency omega(k); 3 zero-momentum electric/toron harmonic modes on T^3 have omega=0?
+    # Even RESTRICTING purely to nonzero spatial momenta k != 0 on (2t)^3 (giving U(1) every benefit of the doubt!),
+    # Z_osc(T) = prod_{k != 0} (1 - exp(-T * omega_k))^{-2}, so Z(t)^2 / Z(2t) = prod_{k != 0} [(1 + exp(-t*omega_k)) / (1 - exp(-t*omega_k))]^2!
+    def u1_gaussian_shape2_defect(n_t: int) -> float:
+        l_sp = 2 * n_t
+        log_ratio = 0.0
+        for k1 in range(l_sp):
+            s1 = math.sin(math.pi * k1 / l_sp) ** 2
+            for k2 in range(l_sp):
+                s2 = math.sin(math.pi * k2 / l_sp) ** 2
+                for k3 in range(l_sp):
+                    if k1 == 0 and k2 == 0 and k3 == 0:
+                        continue
+                    s_sum = s1 + s2 + (math.sin(math.pi * k3 / l_sp) ** 2)
+                    # Exact lattice dispersion cosh(omega) = 1 + 2*s_sum
+                    ch = 1.0 + 2.0 * s_sum
+                    om = math.acosh(ch)
+                    et = math.exp(-n_t * om)
+                    # Two physical transverse polarizations per k != 0:
+                    log_ratio += 2.0 * (math.log1p(et) - math.log1p(-et))
+        return math.expm1(log_ratio)
+
+    u1_d2 = u1_gaussian_shape2_defect(2)
+    u1_d4 = u1_gaussian_shape2_defect(4)
+    log_seed_budget_t2 = math.log1p(t_thresh[2])
+
+    return {
+        "rt22_joint_convexity_refutation_and_conditional_h1_prime": {
+            "coulomb_const_holonomy_4444": w_const,
+            "coulomb_zeromean_wave_222_64": w_zeromean,
+            "substep2_flat_gap": round(flat_gap_sub2, 6),
+            "substep2_conditional_scan": sub2_scan,
+        },
+        "rt23_substep2_link_tails_lifted_caps_and_flag_entropy": {
+            "marginal_eq4_thresholds": marginal_tail_thresholds,
+            "lifted_wilson_ancestor_thresholds": lifted_cap_thresholds,
+            "flag_4222_classical_E_vs_2N96": [round(float(e_flag_chain), 6), 96.0],
+            "flag_4222_vac_vs_alternating_real_zero_modes": [nz_vac, nz_real_su2_fl],
+            "flag_4222_log_b_excess_vs_lb_10p5": [round(flag_total_log_b_excess_S8, 4), 10.5],
+        },
+        "rt24_ordered_4substep_directional_anisotropy": {
+            "planes_4pow4_to_2pow4": plane_anisotropy,
+            "tree_ratio_min_max_spread": [round(min(tree_avgs), 6), round(max(tree_avgs), 6), round(max(tree_avgs) - min(tree_avgs), 6)],
+            "oneloop_dW1_over_2SW_min_max_spread": [round(min(loop_avgs), 6), round(max(loop_avgs), 6), round(max(loop_avgs) - min(loop_avgs), 6)],
+        },
+        "rt25_cross_gear_scale_gap_and_shape_two_seed_audit": {
+            "db_per_doubling_1loop": round(db_per_doubling, 6),
+            "doublings_2p5_to_21": round(doublings_21, 2),
+            "log10_xi_ratio_21_over_2p5": round(log10_xi_21_over_2p5, 3),
+            "log10_xi_ratio_marg_bmin_over_2p5": round(log10_xi_marg_over_2p5, 3),
+            "shape2_thresholds_t1_t2_t4_t14": [round(t_thresh[1], 5), round(t_thresh[2], 5), round(t_thresh[4], 5), round(t_thresh[14], 5)],
+            "u1_4d_nonzero_mom_shape2_defect_t2_t4": [round(u1_d2, 5), round(u1_d4, 5)],
+            "max_cumulative_log_error_for_t2_seed": round(log_seed_budget_t2, 5),
+            "max_per_step_log_error_across_72_steps": round(log_seed_budget_t2 / doublings_21, 6),
+        },
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 5 red-team foil engines and verifies every invariant assertion."""
+    """Executes all 11 red-team foil engines (RT-1 through RT-25) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -3178,6 +3906,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil8 = run_foil8_r2_closure_and_ssb_ball_audits()
     foil9 = run_foil9_bc_star_and_midband_seam_audits()
     foil10 = run_foil10_multiscale_joints_and_beta_star_audits()
+    foil11 = run_foil11_directional_step_and_cross_gear_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -3282,8 +4011,40 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert abs(f10_21["L3_conditional_slice_hessian_lmin"] - (8.0 / 9.0)) < 1e-5
     assert f10_21["L3_1cell_peierls_beta_star_d732"] > 1000.0
 
+    # Foil 11: Directional 4-substep joints (RT-22..25): joint convexity fails strictly inside D even in
+    # zero-mean Coulomb gauge; sub-step 2 conditional m_rel drops to ~0.57 at |qlog(P)|=1.19 while 1-link
+    # excitation shifts u_*(V) by 0.318..0.885 rad in S^3; marginal Eq.(4) requires b>=46.11 (r=1.0) / >=34.33 (r=1.2)
+    # while lifted Wilson-ancestor cap passes b=21 at r_cap=1.0 but jumps to b>=78.4 at diameter-1 r_cap=0.50;
+    # antipodal pin flag excess grows at +(3/2) log b; ordered 4-substep cycle splits 6 planes by +33.3% tree and
+    # 25% 1-loop; [2.5, 21] spans >10^21 in xi, and shape-two-propagation.md rejects 4D U(1) (d_t > 0.25 >> 0.0456)!
+    f11_22 = foil11["rt22_joint_convexity_refutation_and_conditional_h1_prime"]
+    f11_23 = foil11["rt23_substep2_link_tails_lifted_caps_and_flag_entropy"]
+    f11_24 = foil11["rt24_ordered_4substep_directional_anisotropy"]
+    f11_25 = foil11["rt25_cross_gear_scale_gap_and_shape_two_seed_audit"]
+    assert f11_22["coulomb_const_holonomy_4444"]["strict_convexity_deficit_lb"] > 0.10
+    assert f11_22["coulomb_zeromean_wave_222_64"]["strict_convexity_deficit_lb"] > 1.50
+    assert abs(f11_22["substep2_flat_gap"] - 1.0) < 1e-5
+    assert f11_22["substep2_conditional_scan"]["qlog_1.19"]["alt_m_rel"] < 0.58
+    assert f11_22["substep2_conditional_scan"]["qlog_0.44"]["loc_cost_at_b21"] < 9.39
+    assert f11_22["substep2_conditional_scan"]["qlog_0.44"]["disp_s3_from_Vref"] > 0.31
+    assert f11_23["marginal_eq4_thresholds"]["A_1.00_r1_zero_disp"]["b_min_for_11880"] > 45.0
+    assert f11_23["marginal_eq4_thresholds"]["A_1.20_opt_zero_disp"]["b_min_for_11880"] > 34.0
+    assert f11_23["lifted_wilson_ancestor_thresholds"]["r_cap_1.00"]["win_at_b21"] > 10.4
+    assert f11_23["lifted_wilson_ancestor_thresholds"]["r_cap_0.50"]["b_min_for_11880"] > 78.0
+    assert abs(f11_23["flag_4222_classical_E_vs_2N96"][0] - 96.0) < 1e-9
+    assert f11_23["flag_4222_vac_vs_alternating_real_zero_modes"] == [0, 30]
+    assert f11_23["flag_4222_log_b_excess_vs_lb_10p5"][0] >= 10.5
+    assert f11_24["tree_ratio_min_max_spread"][2] > 0.33
+    assert abs(f11_24["planes_4pow4_to_2pow4"]["plane_02"]["tree_orientations"][0] - 1.0) < 1e-3
+    assert abs(f11_24["planes_4pow4_to_2pow4"]["plane_02"]["tree_orientations"][1] - (8.0 / 7.0)) < 1e-3
+    assert f11_24["oneloop_dW1_over_2SW_min_max_spread"][2] > 0.12
+    assert f11_25["log10_xi_ratio_21_over_2p5"] > 21.5
+    assert abs(f11_25["shape2_thresholds_t1_t2_t4_t14"][0] - 0.03096) < 2e-5
+    assert abs(f11_25["shape2_thresholds_t1_t2_t4_t14"][1] - 0.04559) < 2e-5
+    assert f11_25["u1_4d_nonzero_mom_shape2_defect_t2_t4"][0] > 0.25
+
     return {
-        "status": "ALL_10_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_11_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -3295,6 +4056,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil8_r2_closure_and_ssb_ball_audits": foil8,
         "foil9_bc_star_and_midband_seam_audits": foil9,
         "foil10_multiscale_joints_and_beta_star_audits": foil10,
+        "foil11_directional_step_and_cross_gear_audits": foil11,
     }
 
 
