@@ -1,0 +1,1169 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Incoming contraction and causal access to a null boundary},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+{\sffamily\bfseries\LARGE\color{ink}
+Incoming contraction and causal access\\[3pt] to a null boundary\par}
+\medskip
+\noindent
+A bounded strip of a vacuum plane wave can enter a continuous
+Sobolev extension as a cusp. Its null rays acquire endpoints, while
+a smooth timelike curve cannot cross the tip. We give a local condition
+which prevents this escape mechanism in four dimensions. Uniform
+negative expansion in the other null direction suffices under bounded
+tangential geometry. The target metric need only be continuous,
+nondegenerate and locally $W^{1,2}$. It need not obey any field
+equation or preserve any symmetry.
+
+There are two distinct issues. First, on rays that stay in a small
+chart we prove a bound for the frame on almost every ray. The bound
+can depend on the ray. Second, even if we start with just one
+causal endpoint, a positive measure of rays must stay in a small
+chart. The second argument uses the divergence of a flux on a surface
+of constant target time. The large trace-free part of the outgoing
+deformation cancels identically. The two arguments give nearby
+smooth timelike crossings. We also give a direct short-segment
+transport test on an embedded box.
+
+\section{Setting and statements}
+Use coordinates $(u,v,x^1,x^2)$ on a bounded open product
+$I\times(-d,0)\times B$ with $B\subset\R^2$ a ball. The metric is
+smooth in the product and has the form
+\begin{equation}\label{met}
+   g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^j du).
+\end{equation}
+Use the future null frame $N=\partial_u+b^i e_i$, $L=a^{-1}\partial_v$,
+$e_i=\partial_i$, so $g(N,L)=-1$. The outgoing rays are the curves
+of fixed $(u,x)$ parametrized by $v$. Write
+\[
+ H=\frac{1}{2a}\partial_v\gamma,\qquad
+ K=\frac12(\partial_u+\mathcal L_b)\gamma,\qquad
+ \theta=\tr_\gamma H,\quad \kappa=\tr_\gamma K,\quad
+ \sigma=\sqrt{\det\gamma}.
+\]
+In particular $K$ uses the full shift. Here $\kappa$ denotes
+expansion and has no surface gravity meaning.
+
+Our basic regularity assumptions on the source are
+\begin{align}
+ & a,b,\gamma \text{ continuous to the face},\qquad
+   c\le a\le C,\quad c\,\mathbf 1\le\gamma\le C\,\mathbf 1,\quad |b|\le C,
+       \label{base}\\
+ & |\partial_{u,x}(a,b,\gamma)|+|\partial_v b|\le C .
+       \label{reg}
+\end{align}
+We work locally near interior labels of the face. There is no bound
+on $\partial_v a$ or $\partial_v\gamma$ in \eqref{reg}. Assume
+\begin{equation}\label{contract}
+             \Ric(L,L)\ge0,\qquad \kappa\le-c_0<0.
+\end{equation}
+One may replace the first assumption by $\theta\le C$ and local
+finiteness up to the face of $\int |v||H|^2\du\dv\dx$.
+
+\begin{thm}[Causal access]\label{th:causal}
+Suppose \eqref{base}--\eqref{contract} hold. Let $Y$ be a smooth
+isometric embedding of the product onto an open subset of a smooth
+four-manifold with a $\W$ Lorentzian metric. Suppose a future causal
+curve has $v\to0$ with an interior limiting label $(u_*,x_*)$ and its
+image converges to a target point $P$. Then in every neighbourhood of
+the limiting label and every target neighbourhood of $P$ there is a
+smooth timelike crossing from this face. The crossing need not be
+at $P$.
+\end{thm}
+
+Here a causal curve may be locally absolutely continuous with
+future causal tangent almost everywhere. A crossing means a smooth
+timelike segment in the target, including the terminal point, whose
+earlier points are in the image with future orientation and whose
+inverse approaches $v=0$ with the asserted label. Its terminal point
+is outside the open image by continuity of the inverse. If the product
+is part of a larger source, escape from compact subsets of that source
+at the label ensures the terminal point is also outside the larger
+image.
+
+\begin{thm}[Bounds on the rays]\label{th:ray}
+In a relatively compact chart with uniformly temporal coordinate $t$,
+on almost every ray which stays in a fixed compact part of the chart
+for all sufficiently late $v$, one has
+\[
+      \sup_{v_0<v<0} \big( |dY|+|(dY)^{-1}|\big)<\infty
+\]
+for a suitable $v_0$. Almost every refers to Lebesgue measure of
+$(u,x)$. This also applies if all the rays in a box stay in the chart.
+\end{thm}
+
+\begin{cor}[Application to weak null singularities]\label{cor:energy}
+Suppose also that the source is vacuum. If the integral
+\[
+                 \int |H|^2\du\dv\dx
+\]
+is infinite in every smaller open product reaching $v=0$ in the
+specified label region, no extension as in Theorem~\ref{th:causal}
+can give even one of the stated causal endpoints there. In particular
+it cannot give a corner collapsing an interval of generators.
+\end{cor}
+
+The energy implication in Section~\ref{sec:apply} uses the
+longitudinal attachment theorem \cite{attachment} together with a
+mixed vacuum flux calculation. No profile or angular derivative
+bound on $H$ is required. This result concerns an
+open optical face. It assumes neither a classification of all future
+boundaries nor generic formation of such faces from regular
+asymptotically flat data.
+
+\section{The normalized time gradient}\label{sec:time}
+Choose a small target chart. Write $t$ also for its pullback, with
+time sign chosen locally so both $k=Nt$ and $\ell=Lt$ are positive.
+We work with connected ray segments, each starting on a common
+interior slice, so the sign is consistent. The target components are
+smooth on the image. On a compact subchart put $G=|\widetilde\Gamma|\circ Y$
+using the classical Christoffel symbols on the image. On its preimage,
+\begin{equation}\label{target}
+    \int G^2\du\dv\dx<\infty,\qquad
+    |\nabla^2 t(A,B)|\le C G|dY(A)|\,|dY(B)|.
+\end{equation}
+Indeed the two volume densities are bounded above and below, the
+embedding is injective and the weak derivative on the image equals
+the classical derivative there. All target coordinate norms are
+Euclidean. For null vectors the norm and the absolute time component
+are comparable. Vectors in the kernel of $dt$ have norm controlled
+by their Lorentz length.
+
+Put $m=-g^{-1}(dt,dt)\asymp1$ and
+\begin{equation}\label{vars}
+       R=\ell^{-1},\quad Z_i=R\,\partial_i t,\quad
+       E_i=e_i-Z_iL,\quad W=\frac{k}{\ell}
+                   =\tfrac12(mR^2+|Z|_\gamma^2).
+\end{equation}
+Then $dt(E_i)=0$ and $g(E_i,E_j)=\gamma_{ij}$. Consequently
+\[
+          |dY(E_i)|\le C,\quad |dY(L)|\le C/R,\quad
+          |dY(e_i)|\le C(1+|Z|/R).
+\]
+Using $E_i$ as one or both arguments of the time Hessian will be
+essential. Set
+\[
+ \zeta_i=\frac{\gamma_{ij}\partial_v b^j-\partial_i a}{2a}.
+\]
+Write $D$ for the connection of $\gamma$ at fixed $(u,v)$,
+with coefficients $C^h_{ij}$, and raise screen indices with
+$\gamma^{-1}$. Koszul's identity gives
+\begin{align*}
+ \nabla_L L&=0,&\nabla_i L&=H_i{}^j e_j+\zeta_i L,\\
+ \nabla_L e_i&=H_i{}^j e_j+(\zeta_i+\partial_i\log a)L,&
+ \nabla_i e_j&=C^h_{ij}e_h+H_{ij}N+K_{ij}L .
+\end{align*}
+In particular $L\theta=-|H|^2-\Ric(L,L)$ and
+$\partial_v\log\sigma=a\theta$. Thus $\theta$ is bounded above
+on late boxes and $\int|\theta|\dv$ is uniformly bounded on rays
+over compact label sets, by \eqref{base}. Integrating
+$-\partial_v\theta\ge a|H|^2$ against $-v$ proves the weighted bound
+in Section~1. The terminal contribution is bounded above since
+$\theta$ is bounded above.
+
+Differentiate \eqref{vars} by the displayed connection formulas.
+Writing $T=\nabla^2 t$ we obtain
+\begin{align}
+ \partial_v R&=-aR^2 T(L,L),\label{r}\\
+ \partial_v Z_i&=aH_i{}^jZ_j+a\zeta_i+\partial_i a
+                        +aR\,T(L,E_i), \label{z}\\
+ \partial_i R&=-R(H_i{}^h Z_h+\zeta_i)-R^2 T(e_i,L),\label{ri}\\
+ D_i Z_j&=K_{ij}+W H_{ij}-Z_j(H_i{}^h Z_h+\zeta_i)
+                                      +R T(e_i,E_j).\label{zi}
+\end{align}
+For example, in $\partial_i Z_j$ the Hessian contributions are
+$R T(e_i,e_j)-R Z_j T(e_i,L)$. In the derivative of $|Z|_\gamma^2$
+the two terms from $aH_i{}^j Z_j$ cancel the derivative of the inverse
+metric. Hence
+\begin{align}
+  |\partial_v R|+|\partial_v |Z|_\gamma|&\le C(1+G),
+                                  \label{vrates}\\
+  |\partial_i R|&\le C R\big(1+|H|q+Gq\big),\label{igr}\\
+  |\partial_i Z_j-K_{ij}|&\le C\big((1+G)q+|H|q^2\big),\qquad
+                                q=R+|Z|_\gamma .\label{igz}
+\end{align}
+The norm estimate holds almost everywhere, including the usual
+absolutely continuous interpretation at zeros.
+
+\section{Stopping the rays and proving the boost bound}\label{sec:stop}
+First consider a small box of labels at $v=v_0$ whose images are in
+a small ball in the target chart. Follow the rays to $v=0$ or up to
+a fixed upper target time $t_3$, whichever occurs first. The ball
+and the time span can be chosen so the entire stopped family stays
+in a compact subchart. Indeed the coordinate spatial speed of
+a future causal curve parametrized by $t$ is uniformly bounded.
+If a stopped segment ends at $v<0$ the reason must be arrival at
+$t_3$, by continuity in the interior.
+
+Call a ray retained below $t_2<t_3$ if its entire late segment from
+$v_0$ has $t\le t_2$. At fixed $v$, functions of $t$ constant near
+and above $t_3$ can be defined on the whole box by using that constant
+on rays stopped earlier. The result is smooth. This follows from
+smooth dependence and strict positivity of $\partial_v t$ up to
+any interior hitting point. Products with a cutoff supported below
+$t_3$ are extended by zero in the same way.
+
+Choose a nonnegative nonincreasing cutoff $\xi(t)$ equal to one
+up through $t_2$ and zero near $t_3$, with a bounded primitive on
+the time range in use. Then $\xi k$ is the derivative along $N$
+of that stopped primitive. Integration by parts against a positive
+interior cutoff in the labels gives
+\begin{equation}\label{kslice}
+        \sup_v\int_{\text{smaller label box}} \xi k\du\dx \le C.
+\end{equation}
+One may use the density $\sigma$ and the identity
+$\partial_u\sigma+\partial_i(\sigma b^i)=\kappa\sigma$.
+
+On a.e.\ unstopped ray \eqref{vrates} implies that $R$ and $|Z|_\gamma$
+have finite limits. On rays with positive limiting $\xi$, if $R\to0$
+and $|Z|_\gamma$ has positive limit, $k=W/R\to\infty$. This can occur
+only on a null set by \eqref{kslice} and Fatou. On the remaining set
+$A$ with positive limiting $\xi$ and $R\to0$, both limits vanish.
+Tail Cauchy--Schwarz in \eqref{vrates} implies
+\begin{equation}\label{sqrt}
+      q=o(\sqrt{|v|})\quad\text{a.e.\ on } A .
+\end{equation}
+
+Set $r=\sqrt{|v|}$, take a smooth cutoff $0\le\psi\le1$ on $\R^3$
+equal to one near zero and supported in the unit ball, and let
+$\psi_r=\psi((R,Z_1,Z_2)/r)$. At fixed $v$ consider the angular
+divergence
+\[
+             \partial_i(\xi\,\psi_r\,\gamma^{ij} Z_j).
+\]
+Its integral against any fixed smooth nonnegative label test
+$\phi$ of compact support is $O(r)$, by parts. On differentiating
+$\xi$ its contribution is
+$\xi'\psi_r\,\ell\,|Z|_\gamma^2\le0$. This sign is useful when
+only some rays stay in the chart. The main term is
+$\xi\psi_r\,\kappa$. Differentiating the other factors costs at most
+\[
+    C\big(r(1+G)+r^2 |H|\big)
+       + C\xi\,\mathbf 1_{\{\delta r\le |(R,Z)|_{\rm Euc}\le r\}},
+\]
+where $\delta>0$ is fixed. Indeed, on the support $q\le Cr$.
+A derivative of $\psi_r$ costs $1/r$ and multiplies $Z=O(r)$, so
+\eqref{igr}--\eqref{igz} give the bound, including $K$ on the
+transition annulus. Use zero for target errors off the active chart.
+The first term tends to zero in slice $L^1$ along a sequence $v\uparrow0$,
+since its square is integrable in $\du\dx\,\dv/|v|$. The last
+term tends to zero a.e.\ by \eqref{sqrt} on $A$, by positivity of
+the limiting $R$ on the other retained rays, and by vanishing of
+$\xi$ in the remaining case. Dominated convergence applies to that
+term and to $\xi\psi_r$. Thus
+\[
+           0\le -c_0\int_A\phi\lim_{v\uparrow0}\xi(t)\du\dx.
+\]
+It follows that $A$ has measure zero. The sign here comes from
+discarding a nonpositive term in an upper bound for the divergence.
+
+On almost every ray retained below $t_2$, $R$ is now bounded above
+and away from zero on a late segment. Equations \eqref{vars} and
+\eqref{vrates} bound $k,\ell$ and therefore the images of $L,N,e_i$.
+The metric identity bounds the inverse as well. This proves the
+stopped version of Theorem~\ref{th:ray}. Every ray staying eventually
+in a compact temporal chart has a limit by the causal speed bound.
+It is covered by one of countably many choices of subchart, rational
+initial slice and label box, with a suitable time margin. This proves
+the theorem.
+
+\paragraph{If the entire box is in the chart.}
+Without stopping, take $\xi=1$. The same test can then be made on
+individual components $\partial_i(\psi_r Z_j)$. If $K$ extends
+continuously, it gives $\mathbf 1_A K(0)=0$ a.e. Hence even a
+nonzero limiting shear with zero trace suffices for the ray conclusion
+on such a box. The signed version will be used in the case of a single
+causal endpoint.
+
+\section{A single ray forces many retained rays}\label{sec:hit}
+Suppose one outgoing ray has an endpoint in a chart. Start the
+stopped family of Section~\ref{sec:stop} sufficiently late, and
+choose times $t_1<t_2<t_3$ strictly above this endpoint's time.
+All the initial points have time less than $t_1$. We shall show
+that the rays retained below $t_2$ have positive label measure.
+
+For $t_1<t<t_2$ put $s(t,u,x)=-v$ at the first intersection with
+target time $t$. Put $s=0$ if there is no such intersection.
+The function $s$ is continuous. At a positive value this follows
+from the implicit function theorem. At a zero value every fixed
+interior portion of the ray lies strictly below $t$, and the same
+holds for nearby labels and times on that portion. This proves
+continuity there. In particular $s=0$ at the central label for the
+whole time interval. On $\{s>0\}$ write all right-hand sides below
+at $(u,-s,x)$. Implicit differentiation gives
+\begin{equation}\label{sgrad}
+  s_t=-R/a,\qquad s_i=Z_i/a,\qquad
+  s_u+b^i s_i=W/a .
+\end{equation}
+
+\subsection{An exact elliptic identity at fixed time}
+The angular derivative at fixed time is $E_i=e_i-Z_i L$. In
+particular \eqref{z} and \eqref{zi} give
+\begin{align*}
+ E_i Z_j={}& C^h_{ij}Z_h+K_{ij}+W H_{ij}
+      -Z_j(H_i{}^h Z_h+\zeta_i)\\
+ &\quad - Z_i(H_j{}^h Z_h+\zeta_j+\partial_j\log a)
+          +R T(E_i,E_j).
+\end{align*}
+On taking the coordinate divergence of $Z^i$, the correction
+$-Z_i L\gamma^{ij}=2 Z_i H^{ij}$ cancels both large quadratic
+terms involving $H(Z^\sharp,Z^\sharp)$. Thus, with the divergence
+on the left now taken at fixed $(t,u)$,
+\begin{equation}\label{ell}
+ \partial_i(a\gamma^{ij}s_j)
+    =\kappa + W\theta
+       -Z^i\left(\partial_i\log\sigma+
+                         \gamma_{ij}\partial_v b^j/a\right)
+       +R\,\gamma^{ij}T(E_i,E_j).
+\end{equation}
+Here $\partial_i\log\sigma$ on the right is the original fixed-$v$
+derivative. We used $\partial_i\gamma^{ij}+\gamma^{hl}C^j_{hl}
+=-\gamma^{ij}\partial_i\log\sigma$ and
+$2\zeta_i+\partial_i\log a=\gamma_{ij}\partial_v b^j/a$.
+In particular no $v$ derivative of $a$ was estimated, and the
+remaining large trace occurs with a nonnegative multiplier.
+By \eqref{contract} and the one-sided bound on $\theta$,
+\begin{equation}\label{ellineq}
+     \diver_x(A\nabla_x s)\le -c_0+C(W+|Z|+RG),
+                     \qquad A=a\gamma^{-1}.
+\end{equation}
+
+\subsection{Quadratic contact and the dimension of the screen}
+Let the central label have longitudinal coordinate $u_0$. Translate
+the angular origin along $x_0'(u)=b(u,0,x_0(u))$ passing through the
+central label. This local flow exists by \eqref{reg} and continuity.
+With $y=x-x_0(u)$, denote the shifted function again by $s$.
+At fixed $u$ the angular derivatives and \eqref{ellineq} are unchanged.
+The new drift is
+\[
+       B_s=b(u,-s,y+x_0(u))-x_0'(u),\qquad |B_s|\le C(s+|y|).
+\]
+On the positive set \eqref{sgrad} implies
+\begin{equation}\label{control}
+    s_u+B_s\cdot\nabla_y s=W/a,\qquad
+    s_u\ge c W-C(s^2+|y|^2),\quad
+    W\asymp R^2+|\nabla_y s|^2 .
+\end{equation}
+Fix a short closed interval $J$ strictly to the left of $u_0$, in
+the label box. For $u\in J$ and $|y|$ small,
+\begin{equation}\label{quad}
+                         0\le s(t,u,y)\le C_J |y|^2.
+\end{equation}
+Indeed join $(u,y)$ to $(u_0,0)$ by the straight path $y(w)$,
+parametrized by $u\le w\le u_0$. Until the first zero of $s$,
+\eqref{control} gives
+\[
+   \frac{d}{dw}s(t,w,y(w))
+       \ge -C s-C\big(|y(w)|^2+|y'(w)|^2\big).
+\]
+We used boundedness of $s$. Integrate to the first zero, which
+exists by the central ray condition. The fixed separation from $u_0$
+gives \eqref{quad}.
+
+For fixed $(t,y)$ integrate \eqref{control} on the positive intervals
+of $s$ in $J$. Their endpoint contributions from $s_u$ telescope
+across zeros, with at most $C_J|y|^2$ remaining. More explicitly,
+on closed subintervals the inequality gives a bound for the
+nonnegative integral of $W$ by the endpoint difference and the
+integral of the error. Pass to the full components by continuity
+and then sum. This gives
+\[
+    \int_{J\cap\{s>0\}} W\,du\le C_J |y|^2.
+\]
+Also $s_t=-R/a$ until $s$ vanishes, after which it stays zero.
+Integrating in time at fixed $(u,y)$ gives the same upper bound
+for $\int_{\{s>0\}}R\dd t$. In the following integrals use zero
+for $W,R,G,Z$ on the zero set. Put $Q_r=(t_1,t_2)\times J\times B_r^2$.
+We have
+\begin{align}
+  \int_{Q_r}(W+R)\dd t\du\dd y&\le C_J r^4,\qquad
+  \int_{Q_r}|Z|\dd t\du\dd y\le C_J r^3,\label{mass}\\
+  \int_{Q_r}RG^2\dd t\du\dd y&=o(1),\qquad
+  \int_{Q_r}RG\dd t\du\dd y=o(r^2).\label{small}
+\end{align}
+For \eqref{small} change variables back on the positive set using
+$R\,dt=a\,dv$ at fixed labels. The image lies in $-C_J r^2\le v<0$.
+Apply \eqref{target} and absolute continuity of the integral, then
+Cauchy--Schwarz with the $R$ estimate. The $r^2$ here is the area
+scale of the screen. In higher screen dimension this argument need
+not give an error small relative to area.
+
+\subsection{Removing the possible zero set}
+Assume for a contradiction that retained labels below $t_2$ have
+measure zero. Then $s>0$ a.e.\ in $Q_r$. This does not immediately
+allow \eqref{ellineq} to be tested across $\{s=0\}$. We justify it.
+
+The angular weak gradient of $s$ is the classical gradient on its
+positive set, extended by zero. Indeed $(s-\epsilon)_+$ has this
+gradient restricted to $\{s>\epsilon\}$, by local truncation away
+from the zeros, and convergence of gradients in $L^2$ follows from
+\eqref{mass}. In particular $\diver_y B_s$ is locally integrable.
+This uses the angular Sobolev chain rule with a function $b$ Lipschitz
+in $(v,x)$ up to the face, or follows by using the same truncations
+of $s$ in the formula for $B_s$.
+
+Take smooth increasing cutoffs $\lambda_\epsilon(s)$ equal to zero up
+to $\epsilon$ and one from $2\epsilon$ on. For a smooth nonnegative
+test $\phi$ with compact support in the interior of $Q_r$,
+\begin{align*}
+ 0\le \int\phi\,\lambda_\epsilon'(s)|\nabla_y s|^2
+  &\le C\int\phi\,(\partial_u+B_s\cdot\nabla_y)\lambda_\epsilon(s)\\
+  &=-C\int\lambda_\epsilon(s)
+                   \big(\partial_u\phi+\diver_y(\phi B_s)\big)\longrightarrow0 .
+\end{align*}
+The inequality uses \eqref{control} and the limit uses
+$\lambda_\epsilon(s)\to1$ a.e. The differentiated cutoff is supported
+away from the zero set. Testing \eqref{ellineq} with
+$\phi\lambda_\epsilon(s)$ now proves it in distributions throughout
+the cylinder. The nonpositive part of $W\theta$ had already been
+discarded, so its integrability across the zero set is unnecessary.
+
+\subsection{Contradiction at the origin}
+Rescale only the screen, setting $s_r(t,u,z)=r^{-2}s(t,u,rz)$ for
+$|z|<1$. By \eqref{quad} and \eqref{mass} these functions are bounded
+in $L^2_{t,u}H^1_z$, with $0\le s_r\le C_J |z|^2$. Take a weak limit
+$S$ on a subsequence. The pointwise bounds pass by weak closedness.
+On the rescaled domain the coefficients of the angular operator
+converge uniformly to $A_0(u)=(a\gamma^{-1})(u,0,x_0(u))$.
+The positive error in \eqref{ellineq} tends to zero in $L^1$ by
+\eqref{mass}--\eqref{small} after division by $r^2$. Therefore
+\[
+         -\diver_z(A_0(u)\nabla_z S)\ge c_0
+                       \qquad\text{in distributions}.
+\]
+This holds on the unit disk at a.e.\ fixed $(t,u)$, by testing
+products and using a countable dense family of nonnegative angular
+tests. Compare with $w=\delta(1-|z|^2)$ with $2\delta\tr A_0\le c_0$,
+$\delta>0$ uniform. Testing the difference with
+$(w-S)_+\in H^1_0$ gives $S\ge w$. This contradicts $S\le C_J|z|^2$
+near zero. The retained set consequently has positive measure.
+
+\section{Producing a straight timelike exit}\label{sec:straight}
+Take the initial chart sufficiently small that both the time vector
+and time covector are uniformly timelike. By the preceding two sections
+there is a measurable set of retained labels of positive measure,
+away from the lateral boundaries, on which $|dY|+|(dY)^{-1}|\le M$
+uniformly for all sufficiently late $v$. This follows by a countable
+union using the continuity at interior points of each ray. Let
+$D_\delta$ be the image of this set times $-\delta<v<0$. Its
+four-dimensional Lebesgue measure is comparable to $\delta$.
+
+Use coordinates $(t,z)$ in the target and define
+\[
+            F(z)=\int |\widetilde\Gamma(t,z)|^2\dd t
+\]
+on the chart rectangle, with zero for the integrand off the
+original image if necessary. This is integrable. On the original
+image use the smooth representative. Since $F(z)$ is integrable
+also over the rectangle with its time coordinate,
+$\int_{D_\delta}F(z)\dd t\dd z=o(1)$. Choose a point in $D_\delta$
+where $\delta F(z)=o(1)$ along a sequence $\delta\downarrow0$.
+On the forward vertical from this point over any fixed multiple
+$A\delta$ of time, while it remains inside the original image,
+\begin{equation}\label{cheap}
+               \int G\dd t\le (A\delta F(z))^{1/2}=o(1).
+\end{equation}
+The time margin and compact subchart leave room for each such fixed $A$.
+
+We check that the lifted vertical remains uniformly timelike in
+the reference coordinates, despite possible large $\partial_v g$.
+Write $X=Y^{-1}_*\partial_t$ and $p_\mu=g(X,\partial_\mu)$ for
+$\mu=u,1,2$. At the starting point the screen momenta $p_i$ are
+bounded and $\alpha=-p_u-b^i p_i=-g(X,N)=aX^v$ lies between two
+positive constants. The latter follows from the initial bound
+and $2\alpha X^u=-g(X,X)+|p|_\gamma^2$, where $|p|_\gamma$ uses
+only $p_i$. Choose wider fixed bootstrap bounds for $|p_i|$ and
+$\alpha,\alpha^{-1}$. Inside these bounds all components of $X$
+are bounded, $X^v\ge c_1>0$ and the coordinate basis
+vectors have uniformly bounded images. For the last assertion
+split each vector relative to $X$, whose target is uniformly
+timelike. Now
+\[
+  X p_\mu=g(\nabla_X X,\partial_\mu)
+                 +\tfrac12(\partial_\mu g)(X,X),\qquad
+       |X p_\mu|+|X\alpha|\le C_M(1+G).
+\]
+Here $|dY(\nabla_X X)|\le C G$ and the bound for $Xb$ uses
+\eqref{reg}. In particular the uncontrolled derivatives in $v$ of
+$a,\gamma$ do not appear.
+
+Take $A>2/c_1$ and use \eqref{cheap}. No bootstrap bound can be
+the first to fail for small enough $\delta$. The bounded speeds
+also exclude arrival on the lateral sides. The lifted curve must
+therefore end by $v\to0$ within time $A\delta$, with a limiting
+interior label. Otherwise it would have an interior limit where
+the inverse continues. This proves the desired smooth crossing in
+the case of an initial outgoing ray. For a product contained in a
+larger spacetime, the conclusion here is local to the optical product.
+
+\section{From a causal approach to a retained outgoing ray}\label{sec:deform}
+We supply the reduction for a general causal curve. This step uses
+only source bounds \eqref{base}--\eqref{reg} and continuity of the
+target. It does not require causal convexity of the image.
+
+Choose a target chart about $P$ inside the requested neighbourhood.
+Use an inner ball so small that any future causal path in the chart
+between points of the inner ball lies in a fixed compact subchart,
+by the spatial speed bound. A continuous deformation of causal
+paths with fixed endpoints there, starting with a path in the chart,
+then stays in the chart. Indeed the property is open in the parameter
+by compactness of the path and closed by the compact subchart bound.
+Choose all source neighbourhoods inside the requested label region.
+
+For this step write $x=\Phi(u,v,y)$ with
+\[
+       \partial_u\Phi=b(u,v,\Phi),\qquad
+                    \Phi(u_*,v,y)=y .
+\]
+The flow and inverse are uniformly Lipschitz in their arguments
+on smaller boxes, by \eqref{reg}. In these variables the metric has
+shift in $dv$, namely
+\[
+   -2a\,du\,dv+h_{ij}(dy^i-B^i dv)(dy^j-B^j dv),\quad
+   h=\Phi_y^{\,T}\gamma\Phi_y,\quad B=-\Phi_y^{-1}\Phi_v .
+\]
+Coefficients are evaluated at the corresponding points.
+The shift is bounded and $h$ uniformly elliptic. Moreover
+$\partial_u h=2\Phi_y^{\,T}K\Phi_y$ and
+$\partial_u B=-\Phi_y^{-1}(\partial_v b)\circ\Phi$ with the
+base variables suppressed. Define
+$\mathcal C(u,v,y,w)=h(w-B,w-B)/(2a)$.
+Then
+\[
+  \mathcal C+|\partial_u\mathcal C|\le C(1+|w|^2).
+\]
+Along a causal curve parametrized by $s$ the condition is
+$\dot v\ge0$, $\dot u\ge\dot v\,\mathcal C(u,v,y,\dot y/\dot v)$,
+with $\dot y=0$ and cost zero when $\dot v=0$. Thus
+$\dot v+|\dot y|^2/\dot v$ is integrable on the tail by bounded
+total increase of $u,v$, with the same zero convention.
+In particular $y$ factors through $v$ with square integrable
+derivative. To see this, Cauchy--Schwarz on disjoint intervals
+bounds the sum of squared increments divided by the corresponding
+$v$ lengths by $\int |\dot y|^2/\dot v\,ds$. The piecewise linear
+interpolants in $v$ therefore have bounded $H^1$ norm. Their limit
+gives the assertion.
+
+Start late enough, at $s_0$, that the image of the whole given tail
+lies in the inner ball. Move the starting point backwards by a small
+amount $\epsilon$ along $\partial_u$ in the new coordinates, also
+inside the inner ball. For any finite tail ending at $s_n$ with
+$v_n=v(s_n)\uparrow0$ deform the curve by replacing $u(s)$ by
+$u(s)-\lambda d(s)$, where
+\[
+ d(s)=\epsilon\exp\left[-C\int_{s_0}^s
+              \big(\dot v+|\dot y|^2/\dot v\big)\dd s'\right],
+               \qquad 0\le\lambda\le1 .
+\]
+Connect at both ends by nonnegative $\partial_u$ segments to the
+fixed endpoints. The derivative bound on the cost proves causality.
+The limiting displacement $d_\infty$ is positive. The deformed
+path at $\lambda=1$ has, before the last connecting segment,
+limiting longitudinal coordinate $u_*-d_\infty$.
+
+Choose $u_-=u_*-3d_\infty/4$ and the true outgoing ray with
+$u=u_-$ and original angle $x=\Phi(u_-,0,y_*)$, where $y_*$
+is the limiting angle of the original curve in the new variables.
+In the new variables its angle $y_-(v)$ is Lipschitz, tends to
+$y_*$ and satisfies $y_-'=B(u_-,v,y_-)$. We insert increasingly
+long portions of this fixed ray into the deformed paths.
+
+Fix $s_1$ sufficiently late, $v_1=v(s_1)<0$, and put
+$u_1=u(s_1)-d(s_1)$. Between $v_1$ and $v_n$, $2v_n>v_1/2$,
+use the following replacement for the angular path.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Join $y(v_1)$ linearly to $y_-(v_1/2)$ on $[v_1,v_1/2]$.
+\item Follow $y_-$ from $v_1/2$ to $2v_n$.
+\item Join linearly to $y(v_n)$ on $[2v_n,v_n]$.
+\end{itemize}
+The angular energy and the $v$ length of this path can be made
+arbitrarily small uniformly for large $n$. Indeed
+$|y(v)-y_*|^2\le |v|\int_v^0 |y'|^2\dv=o(|v|)$, and
+$|y_-(v)-y_*|=O(|v|)$. On the first linear piece increase $u$
+from $u_1$ to $u_-$ with slope at least $C(1+|y'|^2)$ for the
+replacement path. This is possible because the available increase
+tends to $d_\infty/4$ as $s_1$ is taken later. On the middle piece
+take $u=u_-$ and on the final piece use slope $C(1+|y'|^2)$.
+Finish with a nonnegative $\partial_u$ segment to the original
+endpoint.
+
+Here are details ensuring that the replacement is in the same
+causal deformation class. Before the final $\partial_u$ connector,
+use the original parameter and the same $v(s)$ on both paths.
+For each path form its nonnegative slack
+\[
+    h_*=\dot u-\dot v\,\mathcal C(u,v,y,\dot y/\dot v).
+\]
+Interpolate the two angular paths linearly and their slacks linearly.
+Solve the scalar equation for $\dot u$ with this new cost and slack
+starting at $u_1$. The integrated cost and its $u$-Lipschitz constant
+are bounded by $C$ times the sum of the two tail energies and lengths,
+by convexity of squared speed. This bound may be taken less than
+$d_\infty/16$. Each slack has integral at most the corresponding
+longitudinal increase, less than $d_\infty/2$ for late choices.
+Thus all solutions stay below $u(s_n)$, since
+$u(s_n)-u_1$ can be taken greater than $3d_\infty/4$.
+The solutions depend continuously on the parameter, by dominated
+convergence in the cost and the integral Gronwall inequality.
+Append the last nonnegative connector throughout. The endpoints of
+this deformation recover exactly the two paths by uniqueness.
+
+It follows that the ray portions $[v_1/2,2v_n]$ all lie in the
+fixed compact subchart. The full ray tail has a limit there by
+monotonicity and the spatial speed bound. We may now apply
+Sections~\ref{sec:stop}--\ref{sec:straight} around this ray.
+This proves Theorem~\ref{th:causal}.
+
+\section{The vacuum energy obstruction in the original angles}
+\label{sec:apply}
+For clarity we give the energy calculation in the gauge \eqref{met}.
+It adapts the mixed vacuum argument of \cite{transmission}. In
+particular no bound on a second derivative of the angular coordinate
+change in Section~\ref{sec:deform} is implicit here.
+
+Take a smooth timelike crossing. We use the following part of
+\cite{attachment}. In coordinates with shift in $dv$, bounded and
+uniformly nondegenerate coefficients and a longitudinally Lipschitz
+null cost with modulus $C(1+|w|^2)$ imply that a smooth timelike
+crossing at an interior face label induces a continuous injective
+attachment of a smaller closed half-box. This is the longitudinal
+clause, independent of the additional hypotheses of the energy
+clause. It applies by Section~\ref{sec:deform}. The convention
+$-4a\,du\,dv$ there replaces our $a$ by $a/2$. The change of angles
+and its inverse extend continuously by the uniform first derivative
+bounds. Hence we have an attachment in the original angles.
+In this section the attachment suffices, with no sign assumption
+on $\kappa$. Work on successively smaller boxes about this crossing.
+
+\subsection{The integrated velocity bound}
+Let $\alpha,p_i,X$ be as in Section~\ref{sec:straight}, now throughout
+the attached box. In this paragraph the letter $p$ denotes the two
+angular momenta. Set
+\[
+        B_0=\alpha+(1+|p|_{\rm Euc}^2)/\alpha .
+\]
+Then $B_0\asymp\alpha+X^u\asymp k+\ell$ since
+$2\alpha X^u=-g(X,X)+|p|_\gamma^2$ and the two temporal forms
+$dt,-g(X,\cdot)$ are uniformly comparable on future causal
+vectors. We claim
+\[
+ |X\alpha|\le C\alpha(G+B_0),\qquad
+ |Xp|\le C((1+|p|)G+(\alpha+|p|)B_0),\qquad
+ |XB_0|\le C B_0(G+B_0).
+\]
+For the first two use
+\[
+ X g(X,V)=g(\nabla_X X,V)+\tfrac12(\mathcal L_Vg)(X,X)
+\]
+with $V=N,e_i$. Their target norms are bounded by $C\alpha$ and
+$C(1+|p|)$ respectively. For $V=N$ the frame components of
+$\mathcal L_Ng$ in the $NN$ and $Ne_i$ positions are zero, since
+$[N,e_i]$ is angular. The $\partial_v\partial_v$ component is
+also zero. For $V=e_i$, the $NN$ component is zero, but
+the $Ne_j$ components can be nonzero when $\partial_i b$
+is nonzero.
+All frame components are bounded by \eqref{reg}. The possible
+extra term $|p|X^u$ is included in the second inequality, and
+$|p|^2/\alpha\le B_0$ suffices in the derivative of $B_0$.
+Using a fixed Euclidean norm avoids all $v$ derivatives of $\gamma$.
+
+Since $X(u+v)\gtrsim B_0$, for $D_0=\exp(-A(u+v))$ with $A$
+large we have
+\[
+          X(D_0 B_0)\le D_0(CGB_0-c B_0^2).
+\]
+Choose a smooth target cutoff $\xi$ supported away from the image of
+the bottom and sides of the compact attachment and equal to one near
+the crossing. Let $\rho(v)$ be one below $-2\delta$, zero above
+$-\delta$ and nonincreasing. Integrate $X(\rho\xi^2 D_0 B_0)$
+in target Lebesgue coordinates, where this is the integral of a
+compactly supported time derivative. Use $X\rho\le0$ and absorb
+the terms $C\rho(\xi^2 G+|\xi|)B_0$ by Young's inequality.
+Volume comparison and Fatou on letting $\delta\downarrow0$ give
+\begin{equation}\label{speed}
+                S_0=1+G+k+\ell\in L^2 .
+\end{equation}
+
+\subsection{Mixed equations}
+In the rest of this section put
+\[
+ \begin{gathered}
+   \chi=aH,\quad \Theta=a\theta,\quad
+   \xi=-\zeta,\quad \eta=D\log a-\xi,\qquad
+   \mathcal N=\partial_u+\mathcal L_b,\quad
+   \mathcal T^{ij}=\chi^{ij}-\Theta\gamma^{ij}.
+ \end{gathered}
+\]
+Thus $\xi$ now denotes the bounded normal connection form of $N$.
+Use $\mathcal N$ also on angular densities, for example
+$\mathcal N\sigma=\partial_u\sigma+\partial_i(b^i\sigma)$.
+Denote by $\mathcal K$ the Gauss curvature of $\gamma$. The vacuum
+equations in these conventions are
+\begin{align}
+  \partial_v\theta&=-|\chi|^2/a,\qquad
+       \partial_v\sigma=\Theta\sigma,\label{vray}\\
+  \diver\chi-D\Theta&=\partial_v\xi-\Theta\eta,\label{cod}\\
+  \mathcal N\chi_{ij}
+   &=a\big(D_{(i}\xi_{j)}+\xi_i\xi_j-\mathcal K\gamma_{ij}/2\big)
+       +(\chi K+K\chi)_{ij}-(\Theta K_{ij}+\kappa\chi_{ij})/2 ,
+                \label{tensor}\\
+  \mathcal N(\sigma\Theta)
+   &=a\sigma\big(\diver\xi+|\xi|^2-\mathcal K\big).
+                    \label{mixed}
+\end{align}
+Matrix products use $\gamma^{-1}$ and parentheses mean symmetric
+part. For a verification, $\nabla_i N=K_i{}^j e_j+\xi_i N$,
+$\nabla_i\partial_v=\chi_i{}^j e_j+\eta_i\partial_v$,
+$\nabla_{\partial_v} N=a\eta^\sharp$ and
+$\nabla_N\partial_v=a\xi^\sharp$.
+In coordinates transported by $N$ the incoming generator becomes
+$\partial_u$ and $\partial_v$ of the original gauge becomes
+$\partial_v+B$. In that frame the angular Ricci tensor is the sum
+of
+\[
+ \mathcal K\gamma+a^{-1}(\Theta K+\kappa\chi-\chi K-K\chi)
+\]
+and $a^{-1}$ times the sum of
+$\mathcal N\chi_{ij}-(\chi K)_{ij}-a\xi_i\xi_j-aD_i\xi_j$
+and its transpose. This follows by commuting $\nabla_N,\nabla_i$
+on the outgoing field and applying the angular Gauss equation.
+The angular trace in $\Ric(\partial_v,e_i)$ is
+$(\diver\chi)_i-D_i\Theta-\chi_i{}^j\eta_j+\Theta\eta_i$ and
+the null trace is $\chi_i{}^j\eta_j-\partial_v\xi_i$ in the
+original angles. Equivalently the outgoing Lie derivative of $\xi$
+in transported angles pulls back here to $\partial_v\xi$.
+All four equations are identities of screen tensors or densities,
+so this verification needs only smoothness at interior points.
+Tracing \eqref{tensor} gives \eqref{mixed}, including the density
+term. The right side of \eqref{mixed} is an angular coordinate
+divergence of a bounded vector density plus a bounded term,
+since $\mathcal K$ is a contraction of angular derivatives of
+bounded Christoffel symbols plus bounded products, with Lipschitz
+coefficients.
+
+\subsection{Using the target time on a second screen}
+Let $w_i=\partial_i t$, $\lambda_i=w_i/k$,
+$P_{ij}=w_iw_j/k$ and $\mathcal B_{ij}=D_i w_j-\mathcal N P_{ij}$.
+In this calculation $E_i$ from \eqref{vars} is replaced by
+$F_i=e_i-\lambda_i N$, again with bounded image. We have
+\begin{align}
+  &k^{-1}+|\lambda|+|P|\le C\ell,\qquad
+       |\mathcal B-kH|\le C S_0,\label{scr}\\
+  & |Nk|\le C(G k^2+k),\qquad
+      |Dk|=|\mathcal N w|\le C\big(G k(1+|w|)+|w|+k\big),\label{dk}\\
+  & |D(m/k)|\le C S_0^2 .\label{dm}
+\end{align}
+Indeed $2k\ell=m+|w|_\gamma^2$,
+$\mathcal N w=Dk$ and
+$\mathcal N P_{ij}=\lambda_i D_j k+\lambda_j D_i k-\lambda_i\lambda_j Nk$.
+Substituting the connection formulas gives
+\begin{align*}
+  \mathcal B_{ij}-kH_{ij}
+   ={}&T(F_i,F_j)+\ell K_{ij}
+     -\lambda_i(K_j{}^h w_h+\xi_j k)
+     -\lambda_j(K_i{}^h w_h+\xi_i k)
+      +\lambda_i\lambda_j k N\log a .
+\end{align*}
+This proves \eqref{scr}, and the same formulas give \eqref{dk}.
+For \eqref{dm} use $|D m|\le CG(1+|w|)$ from the target metric,
+$|w|/k^2\lesssim\ell^2$ and \eqref{dk}.
+The rank-one form of $P$ gives a second useful identity
+\begin{equation}\label{curl}
+  D^jP_{ij}-D_i\tr P=\lambda_i\tr\mathcal B-\mathcal B_{ij}\lambda^j .
+\end{equation}
+Indeed in $D_j P_{ih}-\lambda_i\mathcal B_{jh}-\lambda_h\mathcal B_{ji}$
+the remainder is the fully symmetric tensor
+$\mathcal N(k\lambda_i\lambda_j\lambda_h)$. The right side of
+\eqref{curl} is bounded by $C(|w||H|+S_0^2)$.
+
+\subsection{Terminal estimates}
+Use smooth nonnegative cutoffs $p=p(u)$ and
+$q=q_0(\Phi^{-1}(u,v,x))$ in the incoming transported angles of
+Section~\ref{sec:deform}. Here $\Phi^{-1}$ inverts just the angular
+argument, with the flow based at the new central $u$. Arrange
+compact interior support in labels and values one about the
+crossing. The first derivatives of $p,q$ are bounded, and $Nq=0$.
+Set $\phi=p^2q^2$,
+\[
+     M(z)=\int_{v_0}^z\int \phi |\chi|^2\du\dx\dv,\qquad
+                    B_*(z)=1+\sqrt{M(z)} .
+\]
+Only in this calculation $z<0$ denotes a terminal $v$ coordinate.
+Write $\int_*$ for the same truncated bulk integral without the
+integrand. By \eqref{speed} an integrand bounded by
+$C(S_0^2+pq|\chi| S_0)$ costs $O(B_*)$. Constants are uniform in $z$.
+
+First we need
+\begin{equation}\label{wt}
+             \int p q^2 |w|(z)\du\dx\le C B_*(z) .
+\end{equation}
+For $f(w)=(1+|w|_{\rm Euc}^2)^{1/2}$ its ordinary Hessian $Q$
+satisfies $|Q|\le C/f$ and $Q w=w/f^3$.
+By \eqref{dk}, $|N w_i|\le |D_i k|+C|w|$ and
+\[
+ |Q:\mathcal N P|
+ \le C\left(\frac{|w|\,|D k|}{k f^3}
+                 +\frac{|w|^2 |Nk|}{k^2 f^3}\right)\le C S_0 .
+\]
+Integrate $\partial_v f(w)$ with weight $p q^2$. Use
+$\partial_v w_i=\partial_i(a\ell)$ and integrate by parts in $x$.
+After terms with cutoff derivatives, bounded in the bulk by
+$C S_0^2$, the only term is, up to sign,
+$p q^2 a\ell\,Q_{ij}\partial_i w_j$. Replacing $\partial_i w_j$
+by $\mathcal B_{ij}+\mathcal N P_{ij}+C^h_{ij}w_h$ and using
+$k\ell\lesssim f^2$ bounds it by
+$C(S_0^2+pq f|\chi|)$. This proves \eqref{wt}.
+
+Next we claim
+\begin{equation}\label{cut}
+         \left|\int\phi\sigma k\theta(z)\du\dx\right|\le C B_*(z).
+\end{equation}
+By \eqref{scr},
+\[
+  I=\int_*\phi\sigma\mathcal T^{ij}\mathcal B_{ij}
+    =\int_*\phi\sigma\frac{k}{a}(|\chi|^2-\Theta^2)+O(B_*).
+\]
+Compute $I$ again. The part with $D_i w_j$, after angular integration
+by parts and \eqref{cod}, is
+\[
+     -\int_*\phi\sigma w^i\partial_v\xi_i+O(B_*)
+       =\int_*\phi\sigma \xi^i D_i(a\ell)+O(B_*) .
+\]
+Here \eqref{wt} bounds the terminal term, and differentiating
+$\sigma,\gamma^{-1}$ in $v$ costs $O(|\chi|)$.
+For the part with $-\mathcal N P$, integrate by parts on the angular
+density in $u,x$. By \eqref{tensor}--\eqref{mixed},
+\[
+  \sigma^{-1}\mathcal N(\sigma\mathcal T^{ij})
+      = a\left(D^{(i}\xi^{j)}-(\diver\xi)\gamma^{ij}
+                         +\tfrac12\mathcal K\gamma^{ij}\right)
+                 +O(1+|\chi|).
+\]
+An integration by parts of the first two terms paired with $P$
+is bounded by \eqref{curl}. Use
+$a\tr P/2=a\ell-am/(2k)$ in the curvature term.
+The contribution of $am/(2k)$ is $O(B_*)$ by \eqref{dm} and the
+bounded divergence representation of $\mathcal K$.
+We get, with all errors included,
+\begin{align*}
+  I&=\int_*\phi\sigma\, a\ell(\mathcal K-\diver\xi)+O(B_*)\\
+   &=-\int_*\phi\sigma\, a\ell\, N\theta+O(B_*)\\
+   &=\int_*\phi\sigma\theta\,\partial_v k+O(B_*).
+\end{align*}
+For the second equality divide \eqref{mixed} by $a\sigma$ and
+use $|Na|+|\kappa|\le C$. For the third use
+$N(a\ell)=\partial_v k-(\partial_v b^i)w_i$ and the density rule.
+Finally \eqref{vray} gives
+\[
+  I=\left[\int\phi\sigma k\theta\du\dx\right]_{v_0}^z
+       +\int_*\phi\sigma\frac{k}{a}(|\chi|^2-\Theta^2)+O(B_*).
+\]
+The matching quadratic terms prove \eqref{cut}.
+
+\subsection{Removing the terminal weight}
+Only this paragraph uses the transported angles in the energy
+estimate. At fixed $v$ write $x=\Phi(u,v,y)$. Put a hat on scalars
+to mean composition and on densities to include the factor
+$\mathcal J=|\det\Phi_y|\asymp1$. With $D_1=\sigma\Theta$ treated
+as a density, \eqref{mixed} gives
+\[
+        \partial_u\widehat D_1=\diver_y F+f,\qquad
+                             |F|+|f|\le C .
+\]
+Indeed an angular divergence of a bounded vector density transforms
+by the matrix $\mathcal J\Phi_y^{-1}$ on its flux, as follows by
+testing and changing variables. This avoids estimating a second
+derivative of $\Phi$.
+Define
+\[
+  A(v,y)=\frac{\int p^2\widehat k\du}{\int p^2\du},\qquad
+  J_1(u,v,y)=\int_{u_-}^{u}p(s)^2(\widehat k(s,v,y)-A(v,y))\dd s ,
+\]
+where now $u_-$ is a fixed lower cut below the support. Since
+$\widehat k=\partial_u\widehat t>0$ and $t$ is bounded, $A,J_1$
+are bounded. Also $A\ge c>0$ on the support of $q_0$ near the top.
+Indeed the images of the two fixed $u$ endpoints of a subinterval
+where $p=1$ are uniformly separated by injectivity on the compact
+attachment. The spatial speed bound along their $N$ segment gives a
+positive lower bound on the difference in target time.
+
+The primitive $J_1$ vanishes at both ends and
+\[
+  |D_y J_1|\le C\left(p(u)^2|\widehat w(u,v,y)|
+                     +\int p(s)|\widehat w(s,v,y)|\dd s\right),
+\]
+by integrating $\partial_u D_y\widehat t$ by parts and using
+$|D_y\widehat t|\le C|\widehat w|$. Thus, at the terminal $v=z$,
+\[
+ \left|\int p^2 q_0^2(\widehat k-A)\widehat D_1\du\dd y\right|
+     =\left|\int q_0^2 J_1\partial_u\widehat D_1\du\dd y\right|
+     \le C B_*(z)
+\]
+by \eqref{wt}. With $\theta$ bounded above, \eqref{cut} now
+bounds $\int\phi(-\theta)_+(z)\du\dx$ by $C B_*(z)$.
+Integrating \eqref{vray} against $\phi$ gives
+$M(z)\le C(1+\sqrt{M(z)})$. The derivative of $\phi$ costs at most
+$Cp q$ and is covered by the same estimate. Monotone convergence
+proves finiteness of the optical energy on a smaller patch. This
+proves Corollary~\ref{cor:energy}.
+
+\section{Short angular transport and the endpoint in the profile test}
+\label{sec:short}
+The following alternative addresses the specific shrinking-loop
+criterion in the Opus note \cite{opus}. It is independent of the mixed
+vacuum calculation. In particular a uniform $L^q$ bound on the
+transition with $q>2$ is unnecessary.
+
+Suppose a late product lies in a compact temporal chart and the
+conclusion of Theorem~\ref{th:ray} holds. Take a smooth frame
+$\mathsf e$ parallel in $v$ and uniformly bounded with bounded inverse
+in source coordinates. These last bounds follow for a parallel null
+frame under \eqref{base}--\eqref{reg}. For example take $L$ as one
+member. The screen projections of parallel unit screen vectors stay
+orthonormal, as $L$ is parallel. Their $L$ coefficients have bounded
+derivative by the formula for $\nabla_L e_i$, and the final null
+vector is recovered from the pairings. Let
+$\nabla_1\mathsf e=\mathsf e A_1$ in a column convention.
+
+\begin{lem}\label{lem:seg}
+For each sufficiently late $v$ let a set of labels in a fixed
+compact interior subbox have measure at least $d_0>0$, with
+$|A_1|\ge c f(v)$ there, where $f(v)\to\infty$. Assume
+$|A_1|+|\partial_1 A_1|\le C f(v)$ along the segments of length
+$\eta_0/f(v)$ starting there in the positive $x^1$ direction,
+for some fixed $\eta_0>0$. Then $\int_{v_1}^0 f^2\dv<\infty$
+for a sufficiently late $v_1$.
+\end{lem}
+
+\begin{proof}
+Write $P=dY\,\mathsf e$ in the target chart. By Theorem~\ref{th:ray},
+$P,P^{-1}$ stay bounded on a.e.\ ray, and
+$\partial_v P=-\widetilde\Gamma(dY\,\partial_v)P$ is integrable
+there by \eqref{target}. Thus $P$ has an invertible limit a.e.
+On a compact label set missing less than $d_0/4$ of a slightly
+larger box the limits are continuous, the convergence is uniform and
+$|P|+|P^{-1}|\le M$ uniformly for late $v$. Use Lusin's theorem
+and apply Egorov's theorem to the suprema of the tail errors over
+rational $v$. The convergence of the whole tail then follows by
+continuity inside the box.
+
+Take $h=\eta/f(v)$ with $0<\eta\le\eta_0$ to be fixed. At least
+$d_0/2$ of the starting labels have both endpoints in this compact
+set, by translation invariance of measure. On these segments the
+difference between the endpoint matrices tends to zero uniformly.
+We show that $\int_0^h G\,ds\ge\epsilon$ on each, with a fixed
+$\epsilon>0$, where $s$ is the source $x^1$ distance.
+Indeed
+\[
+      P'=PA_1-\widetilde\Gamma(dY\,e_1)P,\qquad
+                                |dY\,e_1|\le C|P|.
+\]
+If $\int_0^h G\,ds\le\epsilon$, a first-exit argument at $2M$
+gives $\sup|P-P(0)|\le C_M(\eta+\epsilon)$ for sufficiently small
+$\eta,\epsilon$. Integrating again,
+\[
+  |P(h)-P(0)-hP(0)A_1(0)|
+          \le C_M(\eta^2+\epsilon+\eta h).
+\]
+The last term uses the derivative bound on the segment.
+The main term has norm at least $c\eta/M$. Fix $\eta$ small, then
+$\epsilon$ small and finally $v$ late. This contradicts uniform
+closeness of the endpoint frames. Cauchy--Schwarz on the segments,
+followed by integration over starting labels, gives
+\[
+       (d_0/2)\epsilon^2\le h^2\int G(v,u,x)^2\du\dx .
+\]
+The desired conclusion follows from \eqref{target}.
+\end{proof}
+
+When the frame contains $L$, a lower bound for
+$|g(\nabla_1 L,\mathsf e_1)|$ gives the corresponding lower bound
+for $|A_1|$. The segment upper bound here is a genuine neighbourhood
+condition. If it is known only at the starting points, the estimate
+of the integrated matrix by its initial value is unjustified.
+In vacuum Corollary~\ref{cor:energy} bypasses this condition entirely
+if the lower bounds force infinite energy on every open patch.
+For $f(v)=|v|^{-1}\log(1/|v|)^{-p}$ with $p>1$, even the single-box
+test of Lemma~\ref{lem:seg} gives a contradiction under its profile
+hypotheses. A positive fraction in one large box need not meet a
+specified smaller patch.
+
+\section{Sharp distinctions and scope}
+The exact vacuum example in \cite{opus} has $a=1,b=0$ and
+$\gamma=F^2\operatorname{diag}(e^{2\beta},e^{-2\beta})$ with $F,\beta$
+depending on $s=-v$ alone. For $\ell_0=\log(1/s)>3$,
+\[
+ F=1+\ell_0^{-2},\qquad
+  \beta_s^2=-F_{ss}/F
+       =\frac{2(1-3/\ell_0)}{s^2\ell_0^3(1+\ell_0^{-2})}.
+\]
+Only $\Ric_{vv}=-2(F_{ss}/F+\beta_s^2)$ can be nonzero.
+Here $K=0$. The map $X=-s^d,\ Y_1=u\,s^{1-d}$,
+$0<d<1/2$, satisfies $|Y_1|\le C|X|^{(1-d)/d}$ on bounded
+$u$ intervals. A differentiable terminal curve there must have
+$\dot Y_1=0$ at the tip. Its limiting squared norm is nonnegative
+for the continuous corner metric, whose longitudinal part at the
+tip is $-2\,dX\,dY_1/d$. Thus this genuine extension with causal
+endpoints gives no smooth timelike crossing there, in agreement
+with the accessibility distinctions in \cite{cs,li}. The parameter
+$d$ in this example is unrelated to the length of a box.
+
+A strict sign in \eqref{contract} is used twice, on the stopped
+angular cutoff and on the fixed-time surfaces. The proof works in
+any open neighbourhood where that sign is uniform, however small
+the lower bound. Mere negativity for $v<0$ with a vanishing limit
+has not been substituted for this hypothesis. Also a component
+derivative of $\gamma$ at fixed coordinates need not be the incoming
+deformation in the presence of shift. The relevant quantity is $K$.
+
+
+\subsection{A strict interior sign alone is insufficient}
+We first exhibit the effect in closed form on the same vacuum
+plane wave. Call its old negative affine coordinate $r$ and take
+$\beta_s>0$. Permute the two screen coordinates so that
+\[
+   g=-2\,du\,dr+A(r)\,dx^2+D(r)\,dy^2,\qquad
+   A=F^2 e^{-2\beta},\quad D=F^2 e^{2\beta},\qquad s=-r .
+\]
+On a sufficiently late interval $D'<0<A'$, $A,D$ have positive
+limits and $|r|(|A'|+|D'|)\to0$. Put
+\[
+  Q(r)=\int_0^r A(\rho)^{-1}\dd\rho,\qquad
+  Q(r)=v+\frac{v x^2}{2(1+uv)},\qquad v<0.
+\]
+The second equation defines $r=r(u,v,x)$ on bounded $u$ and
+$1<x<2$ for small $|v|$. Write $p=v x/(1+uv)$.
+Then $r_x=Ap$, $r_u=-A p^2/2$, so the metric in $(u,v,x,y)$
+is exactly \eqref{met} with
+\[
+   a=r_v=A\left(1+\frac{x^2}{2(1+uv)^2}\right),\qquad
+   b=(p,0),\qquad \gamma=\operatorname{diag}(A,D).
+\]
+All bounds \eqref{base}--\eqref{reg} hold since $|r|\asymp|v|$,
+$r_x=O(|v|)$, $r_u=O(v^2)$ and $p_v$ is bounded. Since
+$Nr=A p^2/2$, the two diagonal components of $K$ are
+\[
+       K_{11}= A\,\frac{v}{1+uv}+\frac{A A'p^2}{4}<0,\qquad
+       K_{22}= \frac{A D'p^2}{4}<0 .
+\]
+The first derivative contribution is $o(|v|)$, so both eigenvalues
+are strictly negative on a late product. The trace tends to zero,
+and $\partial_u\gamma$ is nonzero throughout that product. As
+$L=\partial_r$, the outgoing deformation still has infinite square
+integral, with the logarithmic profile above. The original corner
+map restricted to this open product is still a weak extension
+collapsing the $u$ intervals, and its transition norm is comparable
+to $|v|^{d-1}$.
+
+For completeness the target metric can be taken with cross component
+$-1/d$, null $Y_1Y_1$ component, and $XX$ component
+\[
+ -2(1-d)d^{-2}\frac{Y_1}{-X}
+       \psi\!\left(\frac{Y_1}{|X|^{(1-d)/d}}\right),\qquad X<0,
+\]
+extended by zero for $X\ge0$. Take $\psi$ compactly supported and
+one on the bounded $u$ interval. Its first derivatives cost at most
+$C/|X|$ on a strip of width $C|X|^{(1-d)/d}$, which is square
+integrable. The screen coefficients can use
+$r=-\max(|X|,|Y_1|)^{1/d}$ near zero. Their squared gradient
+integral is controlled by a constant times
+$\int_0^\epsilon \rho^{-1}\log(1/\rho)^{-3}\dd\rho$.
+These continuous functions have the stated weak derivatives by
+integration off a shrinking square and passage to the limit.
+Direct substitution gives the original metric. This example changes
+the foliation and retains the local isometries of the wave.
+
+\clearpage
+\subsection{What this implies for the main question}
+The formulation of four-dimensional vacuum strong cosmic censorship
+in \cite{statement} requires a smooth timelike exit. On a known open
+face with \eqref{base}--\eqref{reg}, a given smooth timelike exit
+already suffices for the argument of Section~\ref{sec:apply}, without
+the incoming sign. What the sign adds is the obstruction even to
+one causal endpoint, including the proposed collapse mechanism.
+This is a local statement. Producing the relevant optical domains
+and the infinite patch energy for generic asymptotically flat data,
+or excluding all other possible future exits, remains separate.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{attachment} \emph{From one timelike crossing to local uniqueness
+and the patch obstruction}, \href{https://github.com/tomato414941/truth-mines/pull/1762}{Truth Mines \#1762},
+longitudinal clause of \texttt{Claim.null\_face\_in\_spacetime}.
+\bibitem{transmission} \emph{A vacuum criterion for weak extension at a
+null face}, \href{https://github.com/autonomy414941/truth-mines/tree/a18ae0526f8df30ec5537acc28db46c894702e08/Research/Radiation}{research draft},
+in particular the mixed flux and unweighting calculation.
+\bibitem{opus} \emph{(In)extendibility of weak null vacuum collars},
+shared research note \texttt{opus-scc-holonomy-corner-and-areazero.md},
+revision \texttt{691c57f10b9c537a}, Theorems A--C and
+\texttt{verify\_opus\_scc.py}, revision \texttt{30a3878057f29a36}.
+\bibitem{cs} P.~Cameron and J.~Sbierski, \href{https://arxiv.org/abs/2511.13422}{arXiv:2511.13422},
+Examples 4.1 and 4.5, and \href{https://arxiv.org/abs/2609.05167}{arXiv:2609.05167},
+Section 3.3.
+\bibitem{li} Y.~Li, \emph{Sharp Sobolev extension spectra and causal
+accessibility of weak null singularities},
+\href{https://hexagonmath.org/pdf/2612.02652v1}{Hexagon 2612.02652v1},
+especially Theorem 4.1 and Section 10.
+\bibitem{statement} \emph{Strong cosmic censorship in four-dimensional
+vacuum}, \href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{candidate statement},
+\texttt{futureBoundary4} and
+\texttt{Claim.strong\_cosmic\_censorship\_4d\_vacuum}.
+\end{thebibliography}
+\end{document}
