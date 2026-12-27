@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.Statement
+import TruthMines.Results.KerrDeSitterUniqueness.AllSpinCompactnessAndThroatRigidity
 import TruthMines.Results.KerrDeSitterUniqueness.AreaMetricAndSlowRotation
 import TruthMines.Results.KerrDeSitterUniqueness.DualVariationalAndWitness
 import TruthMines.Results.KerrDeSitterUniqueness.EinsteinFrameDefectBridge
@@ -11,12 +12,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Proofs of Cosmological (`Λ > 0`) Stationary Axisymmetric Mazur Comparison, Dual Routhian Variational Principle, `E = 0`-Free Frame-Defect & Four-Current Petrov Type-D Rigidity, and Area-Metric Curvature Theory
 
-Proves the four claims of `TruthMines.Results.KerrDeSitterUniqueness.Statement`
+Proves the five claims of `TruthMines.Results.KerrDeSitterUniqueness.Statement`
 in exact 1-to-1 correspondence with `Claim.*`:
 - `mazurComparisonAndDualRouthianVariationalPrinciple`
 - `frameDefectAndFourCurrentPetrovTypeDRigidity`
 - `areaMetricCurvatureAndConditionalSlowRotationRigidity`
 - `chiralDiracAndMagicSquarePetrovTypeDCriteria`
+- `allSpinCompactnessConservationAndSolitonCoreExclusion`
 -/
 
 namespace TruthMines.Results.KerrDeSitterUniqueness
@@ -210,5 +212,29 @@ public theorem chiralDiracAndMagicSquarePetrovTypeDCriteria :
   · intro a₂ b₂ k₀ β Q K₂ hab hk₀ hQ_c hQ_d hQ'_d hK_d hODE hQa hQb hQpos hSlopes
     exact cmetric_acceleration_eq_zero_of_equal_axis_slopes hab hk₀ hQ_c hQ_d hQ'_d hK_d hODE
       hQa hQb hQpos hSlopes
+
+/-- Proof of `Claim.allSpinCompactnessConservationAndSolitonCoreExclusion`. -/
+public theorem allSpinCompactnessConservationAndSolitonCoreExclusion :
+    Claim.allSpinCompactnessConservationAndSolitonCoreExclusion := by
+  refine ⟨⟨?_, ?_⟩, ⟨neck_ultracold_spin_ceiling_and_throat_area_excess,
+    hyperbolic_throat_geodesic_convexity_and_exp_defect⟩, ⟨?_, ?_⟩, ?_⟩
+  · intro μ Λ U V a Y p hU2 hV2 ha2 hUne hVne heqV heqU heqA
+    exact pointwise_area_modulus_and_surface_gravity_divergences
+      hU2 hV2 ha2 hUne hVne heqV heqU heqA
+  · intro μ Λ U V a Y lam hS
+    exact ⟨smoothTwoHorizon_global_area_modulus_spin_conservation hS,
+      smoothTwoHorizon_principal_eigenvalue_conformal_floor hS,
+      smoothTwoHorizon_strutFree_s2_balance_identity hS⟩
+  · intro μ Λ S q k u Y S₀ k₀ p hO hp hq2 hk2 hS₀2 hk₀2 hk₀_x hS₀_y hELk hC
+    exact universal_throat_virasoro_slice_decomposition
+      hO hp hq2 hk2 hS₀2 hk₀2 hk₀_x hS₀_y hELk hC
+  · intro μ Λ a₂ b₂ Ωstrip U₁ V₁ a₁f Y₁ dk du₀ dY₀ ha₂ hO hSub
+      hJ0 hJ1 hU₁ hV₁ hY₁ hdk hdu₀ hdY₀ hUV heqV heqU heqY hC1 hAxis hEnd
+    exact doubly_extremal_soliton_strip_flux_vanishing ha₂ hO hSub
+      hJ0 hJ1 hU₁ hV₁ hY₁ hdk hdu₀ hdY₀ hUV heqV heqU heqY hC1 hAxis hEnd
+  · intro μ a₁ b₁ a₂ b₂ a E A C f dT₁ dT₂ dMp dMm hμ h₁ h₂
+      hfCont hf2_re hf2_im hA1 hB3 hdMp hdMm hdT₁ hdT₂ hL3 hDir
+    exact linearized_typeD_antisymmetric_mode_harmonic_and_vanishing hμ h₁ h₂
+      hfCont hf2_re hf2_im hA1 hB3 hdMp hdMm hdT₁ hdT₂ hL3 hDir
 
 end TruthMines.Results.KerrDeSitterUniqueness
