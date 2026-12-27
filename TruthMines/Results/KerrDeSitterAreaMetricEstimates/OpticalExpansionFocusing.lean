@@ -43,7 +43,7 @@ theorem optical_pair_comparison {μ:ℝ}{F:Fields}{p:Plane}
     2*F.k p+(-2)*Real.log (orbitRadius F p) by ring,Real.exp_add,
     show (-2:ℝ)*Real.log (orbitRadius F p)= -(Real.log (orbitRadius F p)+Real.log (orbitRadius F p)) by ring,
     Real.exp_neg,Real.exp_add,Real.exp_log ρ0]
-  field_simp [ρ0.ne'];ring
+  field_simp [ρ0.ne']
 
 private theorem deriv_orbit_regular {f:Plane→ℝ}{p:Plane}
     (hf:ContDiffAt ℝ 2 f p)(i:OrbitSlot):DifferentiableAt ℝ (orbitD i f) p:=by
@@ -97,7 +97,7 @@ theorem actual_expansion_focusing {g:PseudoRiemannianMetric I₀ X}
   let ρ:=orbitRadius F
   let l:=fun x=>Real.log (ρ x)
   let E:=squaredMeridianSpeed μ F φ
-  have qo:q∈Ω:=point ▸ P.interior
+  have qo:q∈Ω:=by dsimp [q];rw [point];exact P.interior
   have ⟨u,v⟩:=S.positive _ qo
   have k:ContDiffAt ℝ 2 F.k q:=
     (S.Areg.contDiffAt (P.regular.isOpen.mem_nhds qo)).add
@@ -130,7 +130,7 @@ theorem actual_expansion_focusing {g:PseudoRiemannianMetric I₀ X}
     have Q:areaMetric μ F (φ w) (planeD 0 φ w) (framePlane (N (φ w)))=0:=by
       rw [metric_pair_comparison]
       exact (mul_eq_zero.mp B).resolve_left rp.ne'
-    have d:=optical_area_speed_jet hm.ne' (θ:=θ) (ρ:=ρ) hw
+    have d:=optical_area_speed_jet hm.ne' (θ:=θ) (ρ:=ρ) (hw.of_le (by norm_num))
       (kw.differentiableAt (by norm_num)) (rW.differentiableAt (by norm_num))
       (θw.differentiableAt (by norm_num)) velw Q
     change orbitD 1 E w=2*ρ (φ w)*κ (φ w)*E w at d
@@ -141,29 +141,35 @@ theorem actual_expansion_focusing {g:PseudoRiemannianMetric I₀ X}
     field_simp [rp.ne',Ep.ne']
   have kd:DifferentiableAt ℝ κ q:=kappa_differentiable k θs
   have rd:=r.differentiableAt (by norm_num)
-  have fd:DifferentiableAt ℝ (fun x=>κ x/ρ x) q:=kd.div rd r0.ne'
+  have ri:DifferentiableAt ℝ (fun x=> (ρ x)⁻¹) q:=
+    (hasDerivAt_inv (show ρ q≠0 from r0.ne')).differentiableAt.comp q rd
+  have fd:DifferentiableAt ℝ (fun x=>κ x/ρ x) q:=by
+    simp only [div_eq_mul_inv]
+    exact kd.mul ri
   have C:=fd.comp z (reg.differentiableAt (by norm_num))
   refine ⟨C.congr_of_eventuallyEq expEq,?_⟩
   change directional (planarBasis 1) (meridianOpticalExpansion μ F φ) z≤0
   rw [directional_congr _ expEq]
   change orbitD 1 (fun w=>κ (φ w)/ρ (φ w)) z≤0
   rw [comp_time_direction fd (reg.differentiableAt (by norm_num)),vel.self_of_nhds]
-  unfold directional
-  rw [map_smul,smul_eq_mul]
-  rw [(kd.hasFDerivAt.div rd.hasFDerivAt r0.ne').fderiv]
-  simp only [ContinuousLinearMap.smul_apply,ContinuousLinearMap.sub_apply,
-    ContinuousLinearMap.div_apply,smul_eq_mul]
+  change directional (ρ q•framePlane (N q)) (fun x=>κ x/ρ x) q≤0
+  have scl:directional (ρ q•framePlane (N q)) (fun x=>κ x/ρ x) q=
+      ρ q*directional (framePlane (N q)) (fun x=>κ x/ρ x) q:=by
+    unfold directional;rw [map_smul];rfl
+  rw [scl,show (fun x=>κ x/ρ x)=(fun x=>κ x*(ρ x)⁻¹) by funext x;rw [div_eq_mul_inv],
+    directional_mul_real _ kd ri,dir_chain rd (hasDerivAt_inv (show ρ q≠0 from r0.ne'))]
   have Foc:frameD N κ q-κ q*frameD N l q≤0:=by
-    rw [point] at θs turn ⊢
-    exact focusing_sign hm P S shiftEq θs turn
+    change frameD N κ (φ z)-κ (φ z)*frameD N l (φ z)≤0
+    have Q:ContDiffAt ℝ 2 θ (proj (c p)):=by simpa only [←point] using θs
+    have B:=focusing_sign hm P S shiftEq Q (by simpa only [←point] using turn)
+    simpa only [←point] using B
   have Log:frameD N l q=frameD N ρ q/ρ q:=by
     rw [frameD_directional,frameD_directional]
-    exact dir_chain (v:=framePlane (N q)) rd (Real.hasDerivAt_log r0.ne') |>.trans (by ring)
+    change directional (framePlane (N q)) (fun x=>Real.log (ρ x)) q=_
+    rw [dir_chain (v:=framePlane (N q)) rd (Real.hasDerivAt_log (show ρ q≠0 from r0.ne'))]
+    ring
   rw [Log,frameD_directional,frameD_directional] at Foc
-  unfold directional at Foc
-  change ρ q*((ρ q*(fderiv ℝ κ q) (framePlane (N q))-
-    κ q*(fderiv ℝ ρ q) (framePlane (N q)))/(ρ q)^2)≤0
   convert Foc using 1
-  field_simp [r0.ne'];ring
+  field_simp [show ρ q≠0 from r0.ne'];ring
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical

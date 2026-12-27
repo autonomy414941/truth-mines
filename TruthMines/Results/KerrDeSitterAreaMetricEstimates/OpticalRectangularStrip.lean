@@ -21,8 +21,8 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 local notation "Plane" => (ℝ × ℝ)
-local notation "Dπ" => (Icc (0:ℝ) Real.pi×ˢIcc 0 Real.pi)
-local notation "Ωπ" => (Ioo (0:ℝ) Real.pi×ˢIoo 0 Real.pi)
+local notation "Dπ" => (Set.prod (Icc (0:ℝ) Real.pi) (Icc 0 Real.pi))
+local notation "Ωπ" => (Set.prod (Ioo (0:ℝ) Real.pi) (Ioo 0 Real.pi))
 
 private theorem compact_time_strip {l r:ℝ}{W:Set Plane}(Wo:IsOpen W)
     (inc:Icc l r×ˢ({0}:Set ℝ)⊆W):
@@ -97,7 +97,8 @@ theorem shrink_optical_rectangular_strip {μ σ ε:ℝ}(ε0:0<ε){b:Plane→ℝ}
     have zs:z.1∈J:=sub hz.1
     have zE:z=(z.1,0):=Prod.ext rfl z0
     refine ⟨⟨⟨zs,z0 ▸ t0⟩,?_⟩,?_⟩
-    · rw [zE,(init z.1 zs).1]
+    · change φ z∈O
+      rw [zE,(init z.1 zs).1]
       exact Oim hz.1
     · change planeD 0 φ z≠0
       rw [zE,(init z.1 zs).2.1]
@@ -168,7 +169,7 @@ theorem shrink_optical_rectangular_strip {μ σ ε:ℝ}(ε0:0<ε){b:Plane→ℝ}
     rw [(D u (Ioo_subset_Icc_self hu)).deriv,show f 0=0 from (edge t ht).1,sub_zero,sub_zero] at E
     have P:0<(planeD 0 φ (u,t)).2:=(Lside u t ⟨hu.1.le,hu.2.le.trans sd⟩ ht).2.1
     rw [E] at P
-    exact pos_of_div_pos P hs.1.le
+    exact (div_pos_iff_of_pos_right hs.1).mp P
   have rightY(s t:ℝ)(hs:s∈Ioo 0 1)(sd:1-d≤s)(ht:t∈Ioo (-δ) δ):(φ (s,t)).2<Real.pi:=by
     let f:=fun u:ℝ=>(φ (u,t)).2
     have D(u:ℝ)(hu:u∈Icc s 1):HasDerivAt f (planeD 0 φ (u,t)).2 u:=
@@ -178,7 +179,7 @@ theorem shrink_optical_rectangular_strip {μ σ ε:ℝ}(ε0:0<ε){b:Plane→ℝ}
     rw [(D u (Ioo_subset_Icc_self hu)).deriv,show f 1=Real.pi from (edge t ht).2] at E
     have P:0<(planeD 0 φ (u,t)).2:=(Rside u t ⟨sd.trans hu.1.le,hu.2.le⟩ ht).2.1
     rw [E] at P
-    exact sub_pos.mp (pos_of_div_pos P (sub_nonneg.mpr hs.2.le))
+    exact sub_pos.mp ((div_pos_iff_of_pos_right (sub_pos.mpr hs.2)).mp P)
   have Yin(s t:ℝ)(hs:s∈Ioo 0 1)(ht:t∈Ioo (-δ) δ):(φ (s,t)).2∈Ioo 0 Real.pi:=by
     by_cases l:s≤d
     · exact ⟨leftY s t hs l ht,(Lside s t ⟨hs.1.le,l⟩ ht).2.2⟩
