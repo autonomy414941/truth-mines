@@ -1,0 +1,779 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A vacuum criterion for weak extension at a null face},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 27 DEC 2026}
+\par\vspace{1.0em}
+{\sffamily\bfseries\LARGE\color{ink} A vacuum criterion for weak extension\\[3pt] at a null face\par}
+\medskip
+\noindent
+Consider a smooth vacuum metric on one side of a null face in a
+double-null chart. Assume uniform nondegeneracy, bounded coefficients
+and bounded first derivatives in the directions tangent to the
+face. The question is whether {\em some} regular coordinate system can
+give a continuous Lorentzian extension with square integrable first
+derivatives. We derive a criterion on just one transverse null
+hypersurface. The spatially integrated expansion detects exactly the
+local square integrability of its null second fundamental form. In
+particular angular concentration counts even when each individual ray
+has finite energy. No pointwise comparison of shears on different
+hypersurfaces, integrable majorant for their spatial suprema, or
+equation beyond the face is used.
+
+The necessity argument pairs the angular Hessian of a target time
+function with a divergence of the null geometry. The vacuum equations
+cancel the bulk quadratic terms while retaining the expansion on the
+last cut. For sufficiency a small elliptic change of variables removes
+the uncontrolled transverse derivatives of the lapse and shift.
+The conclusion is local. Nothing here shows that general asymptotically
+flat developments admit such a chart at an arbitrary exit or that
+infinite optical energy is generic.
+
+\section{Precise statement}
+
+On $\mybox=(-d,0)_v\times(-d,d)_u\times B_d(0)_x$, $x\in\R^2$, write
+\begin{equation}\label{metric}
+  g=-2a\,du\,dv+
+       \gamma_{ij}(dx^i-b^i dv)(dx^j-b^j dv),\qquad
+  U=\partial_u,\quad L=\partial_v+b^i\partial_i .
+\end{equation}
+Here $g(U,L)=-a$ and $U,L$ are future null. The coefficients are smooth
+in the interior, $a>0$, $\gamma$ is positive definite, and
+$\Ric(g)=0$. Assume, locally up to $v=0$,
+\begin{equation}\label{tan}
+ |a|+a^{-1}+|b|+|\gamma|+|\gamma^{-1}|+
+ |\partial_{u,x}(a,b,\gamma)|\le C .
+\end{equation}
+All quantities may be restricted to smaller boxes. Set
+\[
+ \chi=\tfrac12(\partial_v+\calL_b)\gamma,\quad
+ \theta=\tr_\gamma\chi,\quad P=\theta/a,\quad
+ \cchi=\tfrac12\partial_u\gamma,\quad
+ \cth=\tr_\gamma\cchi,\qquad
+ \sigma=\sqrt{\det\gamma}.
+\]
+The Lie derivative here is on the angular plane. All angular contractions
+use $\gamma$ unless explicitly marked Euclidean.
+
+An attached chart means a diffeomorphism $Y$ on a smaller interior
+half-box onto an open subset of $\R^4$ with a continuous injective
+extension to the closed half-box. In a weak attachment the metric in
+this chart is the restriction of a $\W$ nondegenerate Lorentzian metric
+on a neighborhood of the image of the central top point. This
+definition does not impose any symmetry on the change of coordinates.
+
+\enlargethispage{2\baselineskip}
+\begin{thm}\label{main}
+Under \eqref{tan} the following local statements are equivalent.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item There is a weak attachment at the central top point.
+\item For some $r>0$ one has
+\begin{equation}\label{central}
+   \int_{-r}^0\int_{B_r}|\chi(v,0,x)|^2\dx\dv <\infty .
+\end{equation}
+\item For some $r>0$ the integral in \eqref{central} with $0$ in the
+$u$ slot replaced by $u$ is bounded uniformly for $|u|<r$.
+\item For some $r>0$, $\sup_{-r<v<0}\int_{B_r}(-P(v,0,x))_+\,dx<\infty$.
+\end{enumerate}
+In the positive case a locally bi-Lipschitz attachment suffices.
+\end{thm}
+
+Here is how the attachment hypothesis is used for an exit of a
+development. If a smooth timelike crossing in a continuous extension
+approaches the central label of an optical patch, the local attachment
+theorem \cite{attachment} supplies a homeomorphic attachment on a
+smaller box. Its longitudinal condition follows by differentiating the
+cost $\gamma(w-b,w-b)/(2a)$ in $u$ and using \eqref{tan}. Alternatively,
+one can impose the attachment directly. For the reverse implication in
+an ambient spacetime, assume the patch escapes compact subsets as its
+top is approached at every nearby label, including noncausal
+approaches. The final gluing argument uses this extra condition.
+
+\section{Three vacuum identities}
+
+Use $D$ for the connection of $\gamma$, $K$ for its Gauss curvature,
+$\mathcal D=\partial_v+\calL_b$, and set
+\[
+ \eta_i=\frac{\partial_i a-\gamma_{ij}\partial_u b^j}{2a},
+ \qquad
+ \zeta_i=\frac{\partial_i a+\gamma_{ij}\partial_u b^j}{2a}.
+\]
+Thus $\eta+\zeta=D\log a$. Both one-forms are bounded.
+Our curvature convention is
+$R(X,Y)Z=[\nabla_X,\nabla_Y]Z-\nabla_{[X,Y]}Z$.
+Writing $e_i=\partial_i$, the Koszul formula gives
+\begin{align*}
+ \nabla_i L&=\chi_i{}^j e_j+\eta_i L, &
+ \nabla_i U&=\cchi_i{}^j e_j+\zeta_i U,\\
+ \nabla_L U&=a\eta^\sharp, &
+ \nabla_U L&=a\zeta^\sharp,\\
+ \nabla_L L&=(L\log a)L,& \nabla_U U&=(U\log a)U,\\
+ \nabla_i e_j&=D_i e_j+a^{-1}(\chi_{ij}U+\cchi_{ij}L).
+\end{align*}
+In particular $\partial_u\sigma=\cth\sigma$ and
+$\partial_v\sigma+\partial_i(b^i\sigma)=\theta\sigma$. The three
+identities we use are
+\begin{align}
+  LP &=-|\chi|^2/a,\label{ray}\\
+  \diver\chi-D\theta&=\mathcal D\zeta-\theta\eta,\label{cod}\\
+  \partial_u\chi_{ij}
+  &=a\big(D_{(i}\zeta_{j)}+\zeta_i\zeta_j-\tfrac12 K\gamma_{ij}\big)
+    +(\chi\cchi+\cchi\chi)_{ij}
+    -\tfrac12(\theta\cchi_{ij}+\cth\chi_{ij}).
+   \label{cross}
+\end{align}
+Parentheses symmetrize with weight one half and matrix products contract
+using $\gamma^{-1}$. To check the signs,
+$\Ric(L,L)=(L\log a)\theta-L\theta-|\chi|^2$.
+For $\Ric(L,e_i)$ the angular trace gives
+$(\diver\chi)_i-D_i\theta-\chi_i{}^j\eta_j+\theta\eta_i$,
+and the remaining trace gives $\chi_i{}^j\eta_j-(\mathcal D\zeta)_i$.
+For the angular Ricci tensor the angular trace contributes
+\[
+  K\gamma+a^{-1}(\theta\cchi+\cth\chi-\chi\cchi-\cchi\chi).
+\]
+Add $a^{-1}g(R(U,e_i)L,e_j)$ and its transpose, where
+\[
+ g(R(U,e_i)L,e_j)=
+ \partial_u\chi_{ij}-\chi_i{}^k\cchi_{kj}
+             -a\zeta_i\zeta_j-aD_i\zeta_j .
+\]
+This gives \eqref{cross}. Tracing it and differentiating the inverse
+metric gives the essential density form
+\begin{equation}\label{mix}
+  \partial_u(\sigma\theta)
+      =a\sigma(\diver\zeta+|\zeta|^2-K).
+\end{equation}
+The right side is the angular divergence of a bounded vector density
+plus a bounded function. Indeed the coordinate formula for
+$2K=\gamma^{ij}\Ric(\gamma)_{ij}$ contains first derivatives of
+bounded Christoffel symbols and bounded products. Derivatives of the
+coefficients in front of those symbols are bounded by \eqref{tan}.
+No second tangential derivative estimate is involved.
+
+\subsection{Propagation of the unweighted energy test}
+
+Fix an interior $v_0<0$ near zero. On smaller boxes $P\le C_0$ by
+\eqref{ray}, following $L$ back to $v_0$ inside a larger box. The
+boundedness of $b$ gives the required room. Write $N=C_0-P\ge0$.
+The flow of $b$ on the angular plane has its area Jacobian and inverse
+uniformly bounded since $D_x b$ is bounded. Along that flow,
+\[
+    N(t)=N(v_0)+\int_{v_0}^t |\chi|^2/a\dv .
+\]
+Integrating over transported discs and using the speed bound for $b$
+proves the equivalence of (2) and (4) with a possible decrease of
+the radii. For example a disc at $t$ stays in a larger disc used in
+(2) throughout $[v_0,t]$. In the converse direction every point of
+a small disc on an intermediate slice stays in the larger disc of (4)
+when transported forward to $t$. The Jacobian bounds are uniform in
+$u$ and $t$.
+
+For any nonnegative smooth angular cutoff $\psi$ supported in the
+larger disc, \eqref{mix} gives
+\begin{equation}\label{slice}
+ \left|\partial_u\int \psi(x)\sigma\theta\dx\right|
+ \le C\int (|\psi|+|D_x\psi|)\dx .
+\end{equation}
+Since $P$ is bounded above and $a,\sigma$ are bounded above and below,
+(4) propagates to nearby $u$ after shrinking. The transported-disc
+argument now proves (3). The same conclusion follows from finite bulk
+energy on a box by first choosing a good $u$ by Fubini. The hard
+direction is to obtain that bulk bound in an arbitrary weak attachment.
+
+\section{What the target chart controls}
+
+Assume (1) and shrink the box. Denote the target metric by $\tilde g$,
+and its coordinate time, pulled back to the source, by $\tau$. Use a
+linear normalization at the central point so that both the time
+covector and the coordinate time vector are uniformly timelike. Choose
+the sign so that $k=U\tau$ and $\ell=L\tau$ are positive. Put
+\[
+  w_i=\partial_i\tau,\qquad m=-g^{-1}(d\tau,d\tau)
+       =2k\ell/a-|w|^2,\qquad
+  \lambda_i=w_i/k,\qquad R_{ij}=w_i w_j/k .
+\]
+From now on $R_{ij}$ denotes this rank-one tensor. We have $m\asymp 1$.
+Write $J=dY$. The absolute volume Jacobian of $Y$ is bounded above and
+away from zero by the metric determinants. In the image of the
+interior the metric is smooth. The weak derivative agrees there with
+the classical derivative. Consequently
+\[
+ G=1+|\partial\tilde g|\circ Y \in L^2,\quad
+ |\nabla^2\tau(A,B)|\le C G|JA|\,|JB|,\qquad
+ |dm(A)|\le C G|JA|.
+\]
+Norms of target vectors here are Euclidean. These estimates use
+only first derivatives of the target metric.
+
+\subsection{A velocity estimate without an envelope for the shear}
+
+Let $X=J^{-1}\partial_{\tau}$, where $\partial_{\tau}$ means the
+coordinate time vector in the target. Define
+\[
+  \alpha=-g(X,U)=a X^v,\quad \beta=X^u,\quad
+  p_i=g(X,e_i),\quad
+  Z=\alpha+\frac{1+|p|_{\rm E}^2}{\alpha}.
+\]
+The subscript E indicates the fixed Euclidean norm of the two
+components. The two time coefficients are positive and
+$2\alpha\beta=-g(X,X)+|p|^2$. In particular
+\begin{equation}\label{sp}
+ Z\asymp\alpha+\beta\asymp k+\ell,\quad
+ \alpha\beta\gtrsim1,\quad |p|\lesssim\sqrt{\alpha\beta}.
+\end{equation}
+Indeed both positive linear forms $d\tau$ and $-g(X,\cdot)$ on
+future null vectors are uniformly comparable to the Euclidean length
+of their images. Also $|Je_i|\le C(1+|p|)$ by splitting relative to
+the uniformly timelike target time vector.
+
+For $W=U,e_i$ we have
+\[
+ X(g(X,W))=g(\nabla_X X,W)+\tfrac12(\calL_W g)(X,X).
+\]
+The last term is bounded by
+$C(\alpha\beta+\alpha |p|+|p|^2)\le C\alpha Z$ by \eqref{tan}.
+This follows by differentiating \eqref{metric} with the vector
+components fixed. Moreover $|J\nabla_X X|\le C G$. Thus
+\begin{align*}
+ |X\alpha| &\le C\alpha(G+Z),\\
+ |Xp| &\le C\big((1+|p|)G+\alpha Z\big),\\
+ |XZ| &\le C Z(G+Z).
+\end{align*}
+The last line follows by the product rule, using $|p|\lesssim Z$.
+In particular there is no differentiation of the physical angular
+norm in $Z$. Such a differentiation would introduce $\chi$.
+
+Choose $D_0=\exp(-A(u+v))$ with $A$ a sufficiently large constant.
+Since $X(u+v)\gtrsim Z$, we have
+$X(D_0 Z)\le D_0(C G Z-c Z^2)$ for $c>0$.
+Choose a smooth target cutoff $\xi$ equal to one near the central
+point with support missing the images of the lower and lateral
+sides. Such a choice follows from the injective continuous
+attachment on a compact closed box. Use a smooth mask $\rho(v)$
+equal to one below $-2\delta$ and zero above $-\delta$, with
+$\rho'\le0$. Integrate the time derivative of
+$\rho(\xi\circ Y)^2 D_0 Z$ in target Lebesgue coordinates. This is
+a compactly supported interior integral and $X\rho\le0$.
+The term containing $X(\xi\circ Y)$ is bounded by
+$C\rho|\xi\circ Y| Z$. Absorbing by Young's inequality yields a
+bound independent of $\delta$. Volume comparison and Fatou give,
+on a smaller box,
+\begin{equation}\label{speed}
+ S=1+k+\ell+G\in L^2 .
+\end{equation}
+
+\subsection{The angular Hessian on target time slices}
+
+Use $Z_i=e_i-\lambda_i U$. Then $d\tau(Z_i)=0$ and
+$g(Z_i,Z_j)=\gamma_{ij}$ imply $|JZ_i|\le C$. Also
+\begin{equation}\label{aux}
+ k^{-1}+|\lambda|+|R|\le C\ell,\quad
+ |Je_i|\le C(1+|w|),\qquad |JU|\le Ck .
+\end{equation}
+The middle bound follows by adding $\lambda_i U$ to $Z_i$. Define
+\[
+ B_{ij}=D_i w_j-\partial_u R_{ij}.
+\]
+The equality $k(\partial_i-\lambda_i\partial_u)\lambda_j
+=\partial_i w_j-\partial_u R_{ij}$ and the connection formulas give
+\begin{align}
+  B_{ij}&=\frac{k}{a}\chi_{ij}+E_{ij},\qquad |E|\le C S .
+  \label{rest}
+\end{align}
+Indeed $E$ consists of $\nabla^2\tau(Z_i,Z_j)$, the term
+$\ell\cchi_{ij}/a$, the two terms
+$-\lambda_i(\cchi_j{}^l w_l+\zeta_j k)$ and their symmetric partners,
+and $\lambda_i\lambda_j (U\log a)k$. They obey the bound by
+\eqref{tan} and \eqref{aux}. Likewise
+\begin{align}
+ |Uk|&\le C(G k^2+k),&
+ |Uw|=|Dk|&\le C\big(Gk(1+|w|)+|w|+k\big),\label{uk}\\
+ |U(m/k)|&\le C S,& |D(m/k)|&\le C S^2 . \label{mk}
+\end{align}
+For the last inequality use $|D m|\le CG(1+|w|)$,
+$|w|/k^2\le C\ell^2$ and $k^{-1}\le C\ell$.
+
+The angular combination needed later satisfies the exact identity
+\begin{equation}\label{curl}
+ D^j R_{ij}-D_i\tr R=\lambda_i\tr B-B_{ij}\lambda^j .
+\end{equation}
+In fact
+$D_j R_{il}=\lambda_i B_{jl}+\lambda_l B_{ji}
+ +\partial_u(k\lambda_i\lambda_j\lambda_l)$.
+The cubic term drops out under the difference of contractions.
+In particular \eqref{curl} is bounded by $C(|w||\chi|+S^2)$.
+
+\section{Bounds at a moving terminal cut}
+
+Fix smooth nonnegative cutoffs $p=p(u)$, $q=q(x)$ bounded by one,
+equal to one near zero, with support compactly inside the smaller
+longitudinal and angular domains. The symbol $p$ now denotes the cutoff.
+Put $\phi=p^2q^2$ and for $v_0<t<0$ let
+\[
+ M(t)=\int_{v_0}^t\int \phi\,|\chi|^2\dx\du\dv,\qquad
+ B_*(t)=1+\sqrt{M(t)}.
+\]
+All integrations by parts below are on smooth truncated regions.
+Constants may depend on the cutoffs and the box but are independent
+of $t$. In particular any bulk integral with integrand bounded by
+$C(S^2+pq|\chi| S)$ is $O(B_*(t))$ by \eqref{speed}.
+
+\subsection{The price of an angular time derivative on the last cut}
+
+We first prove
+\begin{equation}\label{wt}
+  \int p q^2 |w|(t)\dx\du \le C B_*(t).
+\end{equation}
+Set $F(w)=(1+|w|_{\rm E}^2)^{1/2}$, using fixed coordinates. Its
+ordinary Hessian $H$ satisfies
+$\|H\|\le 1/F$, $Hw=w/F^3$ and $|F'|\le1$. Thus
+\begin{align}
+ |H:\partial_u R|
+ &\le \frac{2|w|_{\rm E}|Uw|_{\rm E}}{k F^3}
+        +\frac{|w|_{\rm E}^2|Uk|}{k^2 F^3}
+ \le C S ,\label{rank}
+\end{align}
+by \eqref{uk}. The contraction in \eqref{rank} is Euclidean.
+Now
+$Lw_i=\partial_i\ell-\partial_i b^j w_j$.
+Integrate $L(F(w))$ against $p q^2$ in the flat coordinate volume.
+Terms differentiating the cutoff or $b$ are bounded in the bulk by
+$C S^2$. After angular integration by parts, the sole remaining bulk
+term up to sign is
+\[
+     p q^2 \ell\, H_{ij}\partial_i w_j .
+\]
+Its absolute value is bounded by $C(S^2+pq F|\chi|)$.
+Indeed replace $\partial_i w_j$ by $B_{ij}+\partial_u R_{ij}
++\Gamma^l_{ij}(\gamma)w_l$, apply \eqref{rest} and \eqref{rank},
+and use $k\ell\le C F^2$ and $F\le C S$.
+This proves \eqref{wt}. The radial decay of the Hessian of $F$ removes any need for a bound on $\int\sup|\chi|\,dv$.
+
+\subsection{The cancellation using the vacuum equations}
+
+We claim that
+\begin{equation}\label{terminal}
+    \left|\int \phi\,\sigma k P(t)\dx\du\right|\le C B_*(t).
+\end{equation}
+Write $\int_{\!t}$ for the bulk integral in $dx\,du\,dv$ from $v_0$
+to $t$, and $[A]$ for the difference of the values at $t$ and $v_0$.
+Let $T^{ij}=\chi^{ij}-\theta\gamma^{ij}$. By \eqref{rest},
+\begin{align}
+ I:=\int_{\!t}\phi\sigma T^{ij} B_{ij}
+    &=\int_{\!t}\phi\sigma\frac{k}{a}(|\chi|^2-\theta^2)
+       +O(B_*(t)).\label{mainexp}
+\end{align}
+For a second evaluation integrate first the part containing $D_i w_j$
+by parts in $x$. By \eqref{cod} it is
+\[
+ -\int_{\!t}\phi\sigma\, w^i(\mathcal D\zeta)_i+O(B_*(t))
+ =
+ -\left[\int\phi\sigma\, w^i\zeta_i\dx\du\right]
+ +\int_{\!t}\phi\sigma\,\zeta^i D_i\ell +O(B_*(t)).
+\]
+In this transport integration use $\mathcal D w=D\ell$,
+$\mathcal D\gamma^{-1}=-2\chi^\sharp$ with both indices raised,
+and the density identity for $\sigma$. The last-cut term is bounded by
+\eqref{wt}. All differentiated cutoffs have size at most $C p q$.
+
+For the part containing $-\partial_u R_{ij}$ integrate by parts in $u$.
+By \eqref{cross} and \eqref{mix},
+\[
+ \sigma^{-1}\partial_u(\sigma T^{ij})
+ =a\left(D^{(i}\zeta^{j)}-(\diver\zeta)\gamma^{ij}
+            +\tfrac12 K\gamma^{ij}\right)+O(1+|\chi|).
+\]
+The dropped terms, paired with $R$, have the claimed integral bound
+because $|R|\le C\ell$. The two differentiated torsion terms give
+$O(B_*(t))$ after angular integration by parts, precisely by
+\eqref{curl}. Since $a\tr R/2=\ell-am/(2k)$, this leaves
+$\int_{\!t}\phi\sigma\ell K+O(B_*(t))$. Here the integral involving
+$K a m/k$ is bounded by writing $K$ as a bounded term plus a divergence
+and using \eqref{mk} and \eqref{speed}.
+
+Combining the two parts, integrating $\zeta^i D_i\ell$ by parts
+and using \eqref{mix} now gives
+\begin{align*}
+ I&=\int_{\!t}\phi\sigma\ell(K-\diver\zeta)+O(B_*(t))\\
+  &=-\int_{\!t}\phi\sigma\ell\,\partial_u P+O(B_*(t))\\
+  &=\int_{\!t}\phi\sigma P Lk+O(B_*(t)).
+\end{align*}
+For the last step use $U\ell=Lk+(\partial_u b^i)w_i$.
+Finally \eqref{ray} gives
+\begin{align*}
+ I&=\left[\int \phi\sigma kP\dx\du\right]
+       -\int_{\!t}\phi\sigma k(LP+\theta P)+O(B_*(t))\\
+  &=\left[\int \phi\sigma kP\dx\du\right]
+       +\int_{\!t}\phi\sigma\frac{k}{a}(|\chi|^2-\theta^2)
+       +O(B_*(t)).
+\end{align*}
+The bulk expression is the same as in \eqref{mainexp}, proving
+\eqref{terminal}. In particular the $\theta^2$ terms cancel exactly.
+The density mattered here. There was no integration by parts through
+an uncontrolled $v$ derivative of the lapse.
+
+\subsection{Removing the boost weight}
+
+A small value of $k$ could in principle hide an arbitrarily large
+expansion. We remove this weight on each cut by \eqref{mix}.
+Write $H_0=\sigma\theta$. Let
+\[
+ A(v,x)=\frac{\int p^2 k\du}{\int p^2\du},
+ \qquad J_0(v,u,x)=\int_{u_-}^u p(s)^2(k(v,s,x)-A(v,x))\dd s ,
+\]
+where $u_-$ lies below the support. The upper bound on $\tau$ in
+absolute value gives $A\le C$, $|J_0|\le C$. Also $A\ge c>0$ locally
+uniformly up to the top. Indeed for $u_1<u_2$ in the interval where
+$p=1$ one has
+\[
+   |Y(v,u_2,x)-Y(v,u_1,x)|\le C\int_{u_1}^{u_2} k\du .
+\]
+Injectivity and continuity on the compact attachment bound the
+left side away from zero for $x$ in the cutoff support.
+Because $D_x k=Uw$, integration in $u$ gives
+\[
+ |D_x J_0(v,u,x)|\le
+ C\left(p(u)^2 |w(v,u,x)|+\int p(s)|w(v,s,x)|\dd s\right).
+\]
+The primitive vanishes on both sides of the support. Use this bound,
+\eqref{wt} and the divergence form in \eqref{mix} to obtain
+\[
+ \left|\int \phi(k-A)H_0(t)\dx\du\right|
+ =\left|\int q^2 J_0\,\partial_u H_0(t)\dx\du\right|
+ \le C B_*(t).
+\]
+Since $P\le C_0$ and $\int\phi k$ is bounded, \eqref{terminal}
+bounds $\int\phi k(-P)_+$ by $C B_*(t)$. The comparison
+$H_0=\sigma aP$ and the preceding identity bound
+$\int\phi A(-H_0)_+$, and so
+$\int\phi N(t)\dx\du\le C B_*(t)$.
+
+Return to the flat coordinate density. Integrate
+$LN=|\chi|^2/a$ against $\phi$. The error involving
+$\partial_i(\phi b^i)N$ is $O(B_*(t))$ because $|N|\le C(1+|\chi|)$
+and $|\partial_i(\phi b^i)|\le Cpq$. Thus
+\[
+    M(t)\le C(1+\sqrt{M(t)}).
+\]
+The bulk energy is finite by monotone convergence. Section 2 now
+gives the asserted single-slice and uniform bounds. This proves
+necessity.
+
+\section{Building a weak chart from finite optical energy}
+
+Assume (3). The angular metric has all first derivatives in $L^2$
+on a smaller half-box, since
+$\partial_v\gamma=2\chi-\calL_b\gamma$.
+It extends continuously to the top. In fact the fundamental theorem
+of calculus and Cauchy--Schwarz make its slices uniformly Cauchy in
+$L^2(du\,dx)$ as $v\uparrow0$. Their uniform tangential Lipschitz
+bound implies uniform convergence on smaller boxes by integrating on
+a small ball about any point of fixed discrepancy.
+
+The lapse and shift may have no limit at all. Use the coframe
+\[
+    \omega=(a\,dv,\ du,\ dx^i-b^i dv)^T=A\,dX,\qquad X=(v,u,x).
+\]
+Its matrix $A$ and inverse have bounded tangential derivatives.
+First replace the coordinates by the integrals of the coframe with
+$a,b$ frozen at $(v,0,0)$. Explicitly,
+\[
+ v'=\int_0^v a(s,0,0)\dd s,\qquad u'=u,\qquad
+ x'=x-\int_0^v b(s,0,0)\dd s .
+\]
+This map is smooth inside and bi-Lipschitz through the top.
+In the new variables $\omega$ has the same form with
+$a'=a/a(v,0,0)$ and $b'=(b-b(v,0,0))/a(v,0,0)$, composed with the
+inverse map. Hence on a sufficiently small half-box $A$ is as close to
+the identity as desired. Rescale to unit size by dilating source
+coordinates and the coframe by the same constant. Equivalently use a
+constant rescaling of the metric, harmless for the claim. The
+tangential derivative bounds on $A$ are now small as well. Suppress
+the primes.
+
+\begin{lem}\label{coframe}
+Suppose $A\,dX=(a\,dv,du,dx^i-b^i dv)^T$ as above. If the essential
+bounds on $A-I$ and $\partial_{u,x}A$ are sufficiently small, there is
+a coordinate map $Y$ on a smaller half-box, smooth in the interior,
+arbitrarily close to the identity in Lipschitz seminorm, with
+\[
+          dY=H A\,dX,\qquad H\in W^{1,p},\qquad
+          \|H-I\|_\infty<1/4
+\]
+for a fixed $p>4$.
+\end{lem}
+\begin{proof}
+Work on a flat torus containing the box in a coordinate cube. Extend
+$B=A^{-1}-I$ by cutting off in a larger box and setting it to zero
+across $v=0$. It has only a first column and
+$\|B\|_\infty+\|\partial_{u,x}B\|_\infty\le C\varepsilon$.
+The jump creates no tangential derivative. Seek a periodic vector
+function $z$ of mean zero such that $Y=X+z$ locally and the rows of
+\[
+         H=(I+Dz)(I+B)
+\]
+are divergence free in the flat coordinate variables.
+Use the bounded operator
+$\mathcal T=D\Delta^{-1}\diver$ on $L^p$ of the torus, acting row by
+row with inverse Laplacian of zero mean. This is the usual
+Calder\'on--Zygmund estimate. The map
+$F\mapsto-\mathcal T((I+F)B)$ is a strict contraction for small
+$\varepsilon$. Its fixed point $F=Dz$ has $L^p$ norm at most
+$C_p\varepsilon$. Differencing in a tangential coordinate gives
+\[
+ \|\delta_h F\|_p
+    \le C_p\big(\|B\|_\infty\|\delta_h F\|_p
+           +(1+\|F\|_p)\|\delta_h B\|_\infty\big)
+\]
+with normalized difference quotients. Absorption and weak compactness
+give $\|\partial_{u,x}F\|_p\le C_p\varepsilon$.
+Thus the same holds for $H-I$ and its tangential derivatives.
+In a tangential column $j$, $H_{\alpha j}=\delta_{\alpha j}+
+\partial_j z^\alpha$. Hence
+$\partial_v H_{\alpha j}=\partial_j F_{\alpha v}$ is controlled.
+The remaining column satisfies
+$\partial_v H_{\alpha v}=-\sum_{j\ne v}\partial_j H_{\alpha j}$.
+This proves $\|H-I\|_{W^{1,p}}\le C_p\varepsilon$.
+Morrey's inequality gives uniform smallness, so $F=HA-I$ is uniformly
+small too, in essential norm. The uniformly elliptic equation
+$\diver((I+Dz)A^{-1})=0$ row by row in the interior gives smoothness
+there by local elliptic regularity. The Lipschitz conclusion follows
+on a convex half-box.
+\end{proof}
+
+Let $g_0(\gamma)$ be the matrix of \eqref{metric} in the coframe
+$\omega$, with constant null block. The metric in $Y$ coordinates is
+\[
+     \left(H^{-T}g_0(\gamma)H^{-1}\right)\circ Y^{-1}.
+\]
+The parenthesized field is continuous up to the face and in $W^{1,2}$.
+Reflect it evenly across $v=0$. Extend $Y$ by reflecting just the
+small Lipschitz perturbation $z$ evenly. The extended $Y$ is
+bi-Lipschitz and has open image by invariance of domain. Composition
+with its inverse preserves local $W^{1,2}$ by the Lipschitz chain
+rule and change of variables. The reflected metric is everywhere
+Lorentzian. The original smooth coordinates have only been changed in
+the interior. This proves (1).
+
+A straight timelike line ending at $Y(0)$ with future direction
+$(1,1,0,0)$ has its incoming tail in the original side, by the small
+Lipschitz perturbation estimate and the constant null block.
+When the optical patch escapes compact sets at the top, glue a
+sufficiently small open target neighborhood to the ambient spacetime
+along the interior overlap. For clarity, choose its closure inside
+the extended coordinate domain away from all lateral sides. A
+sequence in the overlap converging on both sides must then correspond
+either to the same interior point or to a top label. The latter is
+impossible by escape. The equivalence graph is therefore relatively
+closed. The open gluing quotient is Hausdorff, second countable and
+smooth with its two open charts, and the target neighborhood may be
+taken connected. The incoming line supplies a timelike future crossing.
+This finishes the proof of Theorem~\ref{main}.
+
+\section{Checks on the cutoff and on the two directions}
+
+\subsection{A pointwise version with the vacuum errors retained}
+
+Here is an independent way to check the cancellation. Keep the Ricci
+components $r_{LL}$, $r_i=\Ric(L,e_i)$, $r_{ij}=\Ric(e_i,e_j)$ and
+$r_*=\gamma^{ij}r_{ij}$. Write $z=\zeta^\sharp$,
+$W=R^\sharp z-(\tr R)z$, $C=\lambda\tr B-B\lambda^\sharp$,
+and define the following tensor with indices initially down,
+\begin{align*}
+ N_0={}&a(\zeta\otimes\zeta-|\zeta|^2\gamma)
+      +\tfrac a2(r_{ij}-r_*\gamma_{ij})\\
+ &\quad-\chi\cchi-\cchi\chi+\tfrac32\theta\cchi+\tfrac12\cth\chi .
+\end{align*}
+For the current with coefficients in the $L,U,e_i$ frame
+\[
+ J_v=kP-w(z),\quad J_u=-T^{ij}R_{ij}-\ell P,\quad
+ J_x^i=T^{ij}w_j+aW^i+\ell z^i,
+\]
+let $\delta J=LJ_v+\theta J_v+UJ_u+\cth J_u+\diver J_x$.
+Thus $\sigma\delta J$ is a coordinate divergence. The preceding
+integrations amount to the identity
+\begin{align*}
+ \delta J={}& T^{ij}E_{ij}
+ +r_i w^i-\theta(\eta_i+\zeta_i)w^i+2\chi(z,w^\sharp)
+ -N_0^{ij}R_{ij}+aC(z)+da(W)\\
+ &+\frac{am}{2k}K-\ell\big(|\zeta|^2+r_*/2\big)
+ +\ell P\,U\log a-\frac{k}{a}r_{LL}-P (\partial_u b^i) w_i .
+\end{align*}
+In vacuum the terms other than the Gauss curvature have the desired
+bulk bound, with the factor $\phi$ understood. The term $J_x$ tested
+against $D\phi$ also has that bound, as does $J_u$ tested against
+$U\phi$. The factor $J_v$ tested against $L\phi$ poses no problem
+in the bulk. This version is useful because it is testable on
+unconstrained two-jets by computing the four-dimensional Ricci tensor
+directly. The accompanying rational arithmetic test checks the whole
+identity as well as the separate curvature and tilt identities.
+The general proof uses the differential identities above.
+
+\subsection{A smooth extension despite a rough looking shift}
+
+Use Minkowski coordinates
+\[
+  V=v+c(v)x^1+\tfrac12 c(v)^2 u,\qquad
+  U_0=u,\qquad X^1=x^1+c(v)u,\qquad X^2=x^2 .
+\]
+The pullback of $-2\,dU_0\,dV+dX\cdot dX$ has
+$a=1+c'(v)x^1$, $b=(-c'(v)u,0)$ and $\gamma=I$.
+Take $c$ with $c'(v)=\sin(1/v)$ for $v<0$ and $c(0)=0$.
+The tangential derivatives are bounded, but the transverse derivatives
+of $a,b$ do not even have locally finite first absolute moment up to
+an open face. Freezing the coefficients at the central label does
+nothing to this example. Here $\chi=0$ and the displayed coordinates
+themselves give a weak attachment. On a sufficiently small box their
+derivative is uniformly close to the identity.
+
+\subsection{A vacuum face with no first-power shear envelope}
+
+Let $r=\log(1/(-v))>4$ and take $a=1$, $b=0$ and
+\[
+ \gamma=(1+1/r)^2\,O(\varphi)
+ \begin{pmatrix}e^{2/r}&0\\0&e^{-2/r}\end{pmatrix}
+ O(\varphi)^T,\quad
+ (\partial_r\varphi)^2=
+ \frac{\frac{r-2}{r^2(r+1)}-\frac1{r^4}}{\sinh^2(2/r)} ,
+\]
+where $O$ is plane rotation and the positive root is used.
+Set $A=\partial_r\log(1+1/r)=-1/(r(r+1))$,
+$D_0=(r-2)/(r^2(r+1))$. In the rotating basis,
+\[
+  \theta=2e^r A,\qquad |\chi|^2=2e^{2r}(A^2+D_0).
+\]
+Indeed the off-diagonal contribution to the latter expression,
+after division by $2e^{2r}$, is
+$(\partial_r\varphi)^2\sinh^2(2/r)$.
+The only possibly nonzero Ricci component is $\Ric(L,L)$.
+It vanishes since $A_r+A+A^2+D_0=0$. The metric has a continuous
+nondegenerate limit. But $D_0\ge 1/(4r^2)$, so even
+$\int|\chi|\,dv$ diverges, and the negative expansion diverges
+uniformly. The theorem rules out any weak attachment. This example
+checks the range of the assumption on tangential derivatives. It is a
+local spacetime and gives no generic asymptotically flat data.
+\section{Scope and proof status}
+
+The theorem is an analytic argument for a class of null faces. The
+only algebra it uses from the Einstein equations is
+\eqref{ray}--\eqref{cross}. The sufficiency construction following (3)
+does not use the field equations. In the notation of
+\cite{patch}, the lapse there is $a/2$ and the angular Christoffel
+block is $\chi/a$. The theorem replaces a pointwise comparison across
+$u$ by the mixed trace equation and the last-cut estimate. Its
+vacuum assumption matters for this replacement.
+
+In particular the test can be applied if the angularly integrated
+negative expansion diverges on every sufficiently small patch
+approaching a proposed exit. A large photon frequency alone gives
+no such lower bound. Applying this to the full censorship problem
+still requires an argument about which exits occur and the behaviour
+of radiation for generic solutions of the initial constraint equations.
+The proof in this document is on paper. Formal checks of parts of it
+should not be read as verification of the full theorem.
+
+The closest comparisons involve different inputs. The mechanism
+suggested in \cite[Remark 3.38]{sbierski} asks for curvature blow-up
+in a class stable under tests and highlights the difficulty of
+identifying the boundary. The later black-hole interior analysis in
+\cite[Theorem 4.38]{luk} provides an averaged tidal condition. The
+present test uses neither an angular derivative of the shear nor a
+sign for an individual tidal component. Li's \cite[Corollary 4.4]{li}
+gives a condition on the measure of a set of good generators under
+his crossing-family hypotheses. Beyond controlling the
+measure of good generators, \eqref{central} bounds the integral
+over a whole disc. This distinction matters when a function is
+integrable on individual fibers with no integrable bound on the fiber
+integrals. The black-hole application in \cite[Theorem 1.5]{imsy}
+treats a range of exponents from specific asymptotic hypotheses.
+The endpoint here is the quadratic one. These are comparisons of
+scope only.
+
+For strong cosmic censorship, the noncompactness of the initial
+causal past can force infinite time-integrated normalized optical
+frequency, even for the weakest choice of outermost signal. That
+kinematic statement concerns the derivatives of an arrival label.
+The test here concerns the evolution of a transverse physical screen.
+They cannot be identified, even in a rotating stationary solution.
+An argument for generic instability has to supply a lower bound on
+the second quantity or exclude such a boundary in another way.
+The theorem does not pass from divergence of an integral on a chosen
+generator to divergence on a patch.
+\begin{thebibliography}{9}
+\bibitem{attachment} \emph{From one timelike crossing to local uniqueness
+and the patch obstruction}, \href{https://github.com/tomato414941/truth-mines/pull/1762}{NullFaceAttachment},
+especially the longitudinal clause of the spacetime statement.
+\bibitem{patch} \emph{A patch obstruction to finite connection energy
+on a weak null face}, \href{https://github.com/tomato414941/truth-mines/tree/main/TruthMines/Results/WeakNullPatchEnergy}{WeakNullPatchEnergy},
+especially the rest-screen identity and vertical multiplier.
+\bibitem{sbierski} J. Sbierski,
+\href{https://arxiv.org/abs/2409.18838}{arXiv:2409.18838},
+Remark 3.38.
+\bibitem{luk} J. Luk and J. Sbierski,
+\href{https://arxiv.org/abs/2604.04877}{arXiv:2604.04877},
+Theorem 4.38 and the averaged curvature test.
+\bibitem{li} Y. Li,
+\href{https://hexagonmath.org/pdf/2612.01346v1}{Hexagon 2612.01346v1},
+Corollary 4.4.
+\bibitem{imsy} Iarochkin, Mamleev, Solganik and Yurov,
+\href{https://doi.org/10.5281/zenodo.25620798}{Zenodo 25620798},
+Theorem 1.5.
+\end{thebibliography}
+\end{document}

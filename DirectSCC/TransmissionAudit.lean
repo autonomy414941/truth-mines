@@ -1,0 +1,2 @@
+import DirectSCC.Transmission.Cofactor
+#print axioms TruthMines.Results.StrongCosmicCensorship.Direct.Transmission.contracted_curl
