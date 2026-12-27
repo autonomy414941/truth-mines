@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.Statement.Definitions
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
@@ -87,8 +88,17 @@ internal proof modules:
      `X`-invariant neck ultracold spin ceiling `Λ |J|(u) ≤ (1 / 4) √(2 √3 - 3)` (`u_* = 2 √3 - 3`)
      and cold-throat area excess `8 π |J|(u) < A_throat(u)` with `ℍ²`-geodesic convexity comparison,
      universal `x`-independent reference Virasoro `4 Re 𝒬` slice decomposition and `ℝ × [a₂, b₂]`
-     doubly extremal soliton core Routhian geodesic flux vanishing, and self-contained linearized
-     Type-D antisymmetric frame-defect harmonic decoupling (`δN_+ + δN_- = 0 ⟹ f ≡ 0, δT_1 = δT_2 ≡ 0`).
+     doubly extremal soliton core Routhian geodesic flux vanishing, self-contained linearized
+     Type-D antisymmetric frame-defect harmonic decoupling (`δN_+ + δN_- = 0 ⟹ f ≡ 0, δT_1 = δT_2 ≡ 0`),
+     double-root neck eigenvalue trichotomy and half-period / short-modulus Neumann slice sum laws,
+     exact cosmological Smarr mass–axis–volume laws (`m_b + m_c + L_axis = 2 Λ ∫ e^{2a} U V`,
+     `L_axis - (m_b + m_c) = ∫ U |∇_μ Y|² / V³ ≥ 0`), `a`-canceling 3D spatial lapse Green capacitary
+     collar & Dirichlet 1D cutoff bound, closed-form half-strip harmonic-measure barrier
+     `(2 / π) arctan(sin y / sinh(μ x))` and `sin y`-canceling exponential ratio
+     `P_b / P_c ≤ (2 / π) sinh(μ π) / sinh²(μ x)`, and phase-free `(12, 5, 4, 1)` Four-Current
+     edge/corner invariant `(78365 / 192) n⁴`, rational SOS box coercivity `(361803 / 5120) n⁴`,
+     and unconditional boundary-and-corner collar `(0, π)² \ [δ, π - δ]²` localization reducing
+     end-to-end Petrov Type-D rigidity to the compact interior core `[δ, π - δ]²`.
 
 Scope note: The end-to-end PDE claims establish conditional Petrov Type-D rigidity
 (`T₁ = T₂ = 0`, `E ≠ 0`, `N_± / E = -1`) on the reduced conformal PDE predicate
@@ -1092,7 +1102,168 @@ def Claim.allSpinCompactnessConservationAndSolitonCoreExclusion : Prop :=
       conformalLaplacian μ (fun q => (f q).im) p = 0) ∧
     (∀ p ∈ orbitRect a₁ b₁ a₂ b₂, f p = 0) ∧
     (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
-      dMp p = 0 ∧ dMm p = 0 ∧ dT₁ p = 0 ∧ dT₂ p = 0))
+      dMp p = 0 ∧ dMm p = 0 ∧ dT₁ p = 0 ∧ dT₂ p = 0)) ∧
+  -- (5) Double-Root Neck Linearized Eigenvalue Trichotomy, Half-Period Translation Sum Law,
+  --     and Short-Modulus Neumann Horizon Sum Law:
+  ((∀ u_p ∈ Ico (0 : ℝ) 1,
+      ((u_p ^ 2 + 6 * u_p - 3) / (u_p + 3) < 0 ↔ u_p < ultracoldNeckParam) ∧
+      ((u_p ^ 2 + 6 * u_p - 3) / (u_p + 3) = 0 ↔ u_p = ultracoldNeckParam) ∧
+      (0 < (u_p ^ 2 + 6 * u_p - 3) / (u_p + 3) ↔ ultracoldNeckParam < u_p)) ∧
+   (∀ (w₀ X₀ : ℝ) (f f' f'' : ℝ → ℝ),
+      0 < w₀ →
+      ContinuousOn f (Icc X₀ (X₀ + Real.pi / w₀)) →
+      ContinuousOn f' (Icc X₀ (X₀ + Real.pi / w₀)) →
+      ContinuousOn f'' (Icc X₀ (X₀ + Real.pi / w₀)) →
+      (∀ X ∈ Ioo X₀ (X₀ + Real.pi / w₀), HasDerivAt f (f' X) X ∧ HasDerivAt f' (f'' X) X) →
+      (w₀ * (f X₀ + f (X₀ + Real.pi / w₀)) =
+        ∫ X in X₀..(X₀ + Real.pi / w₀), (f'' X + w₀ ^ 2 * f X) * Real.sin (w₀ * (X - X₀))) ∧
+      ((∀ X ∈ Icc X₀ (X₀ + Real.pi / w₀), f'' X + w₀ ^ 2 * f X ≤ 0) →
+        f X₀ + f (X₀ + Real.pi / w₀) ≤ 0)) ∧
+   (∀ (w₀ ℓ : ℝ) (f f' f'' : ℝ → ℝ),
+      0 < w₀ → 0 < ℓ → w₀ * ℓ < Real.pi →
+      ContinuousOn f (Icc 0 ℓ) →
+      ContinuousOn f' (Icc 0 ℓ) →
+      ContinuousOn f'' (Icc 0 ℓ) →
+      (∀ X ∈ Ioo 0 ℓ, HasDerivAt f (f' X) X ∧ HasDerivAt f' (f'' X) X) →
+      f' 0 = 0 → f' ℓ = 0 →
+      (w₀ * Real.sin (w₀ * ℓ / 2) * (f 0 + f ℓ) =
+        ∫ X in (0 : ℝ)..ℓ, (f'' X + w₀ ^ 2 * f X) * Real.cos (w₀ * (X - ℓ / 2))) ∧
+      ((∀ X ∈ Icc 0 ℓ, f'' X + w₀ ^ 2 * f X ≤ 0) → f 0 + f ℓ ≤ 0))) ∧
+  -- (6) Exact All-Spin Cosmological Smarr Mass–Axis–Volume Laws, `a`-Canceling 3D Spatial Lapse
+  --     Green Capacitary Collar & Dirichlet 1D Cutoff Bound, and Closed-Form Half-Strip
+  --     Harmonic-Measure Barrier & Exponential Ratio:
+  ((∀ (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ),
+      SmoothTwoHorizonConformalEinstein μ Λ U V a Y lam →
+      let mb := μ⁻¹ ^ 2 * ∫ y in (0 : ℝ)..Real.pi, V (0, y) * dxConformal U (0, y)
+      let mc := μ⁻¹ ^ 2 * ∫ y in (0 : ℝ)..Real.pi, V (Real.pi, y) * (-dxConformal U (Real.pi, y))
+      let Laxis := ∫ x in (0 : ℝ)..Real.pi,
+        (U (x, 0) * Real.exp (a (x, 0)) + U (x, Real.pi) * Real.exp (a (x, Real.pi)))
+      (0 < mb ∧ 0 < mc ∧ 0 < Laxis) ∧
+      (mb + mc + Laxis =
+        ∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, 2 * Λ * Real.exp (2 * a p) * (U p * V p)) ∧
+      (mb + mc +
+          (∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+            U p * conformalDot μ Y Y p / (2 * (V p) ^ 3)) =
+        ∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, Λ * Real.exp (2 * a p) * (U p * V p)) ∧
+      (Laxis - (mb + mc) =
+        ∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, U p * conformalDot μ Y Y p / (V p) ^ 3) ∧
+      (mb + mc ≤ Laxis)) ∧
+   (∀ (μ Λ xs : ℝ) (U V a Y lam η : OrbitPlane → ℝ) (Ωη : Set OrbitPlane),
+      SmoothTwoHorizonConformalEinstein μ Λ U V a Y lam →
+      0 < xs → xs ≤ Real.pi →
+      IsOpen Ωη → orbitRect 0 xs 0 Real.pi ⊆ Ωη →
+      ContDiffOn ℝ 2 η Ωη →
+      (∀ y ∈ Icc (0 : ℝ) Real.pi, η (0, y) = 1 ∧ η (xs, y) = 0) →
+      ((μ⁻¹ ^ 2 * ∫ y in (0 : ℝ)..Real.pi, V (0, y) * dxConformal U (0, y)) =
+        (∫ p in Ioo 0 xs ×ˢ Ioo 0 Real.pi,
+          η p * (Λ * Real.exp (2 * a p) * (U p * V p) -
+            U p * conformalDot μ Y Y p / (2 * (V p) ^ 3))) +
+        (∫ p in Ioo 0 xs ×ˢ Ioo 0 Real.pi, U p * conformalDiv μ V η p) +
+        (μ⁻¹ ^ 2 * ∫ y in (0 : ℝ)..Real.pi,
+          U (xs, y) * V (xs, y) * (-dxConformal η (xs, y)))) ∧
+      (∀ (Umax : ℝ) (χ : ℝ → ℝ),
+        (∀ p ∈ orbitRect 0 xs 0 Real.pi, 0 ≤ η p ∧ η p ≤ 1) →
+        (∀ p ∈ Ioo 0 xs ×ˢ Ioo 0 Real.pi, conformalDiv μ V η p = 0) →
+        (∀ y ∈ Icc (0 : ℝ) Real.pi, U (xs, y) ≤ Umax) →
+        ContDiff ℝ 1 χ → χ 0 = 1 → χ xs = 0 →
+        (μ⁻¹ ^ 2 * ∫ y in (0 : ℝ)..Real.pi, V (xs, y) * (-dxConformal η (xs, y)) =
+          ∫ p in Ioo 0 xs ×ˢ Ioo 0 Real.pi, V p * conformalDot μ η η p) ∧
+        ((∫ p in Ioo 0 xs ×ˢ Ioo 0 Real.pi, V p * conformalDot μ η η p) ≤
+          μ⁻¹ ^ 2 * ∫ x in (0 : ℝ)..xs,
+            (deriv χ x) ^ 2 * (∫ y in (0 : ℝ)..Real.pi, V (x, y))) ∧
+        ((μ⁻¹ ^ 2 * ∫ y in (0 : ℝ)..Real.pi, V (0, y) * dxConformal U (0, y)) ≤
+          (∫ p in Ioo 0 xs ×ˢ Ioo 0 Real.pi, Λ * Real.exp (2 * a p) * (U p * V p)) +
+            Umax * (μ⁻¹ ^ 2 * ∫ x in (0 : ℝ)..xs,
+              (deriv χ x) ^ 2 * (∫ y in (0 : ℝ)..Real.pi, V (x, y)))))) ∧
+   (∀ μ : ℝ, 0 < μ →
+      let Φb : OrbitPlane → ℝ := fun q =>
+        (2 / Real.pi) * Real.arctan (Real.sin q.2 / Real.sinh (μ * q.1))
+      let Ψc : OrbitPlane → ℝ := fun q =>
+        Real.sinh (μ * q.1) * Real.sin q.2 / Real.sinh (μ * Real.pi)
+      ((∀ p : OrbitPlane, 0 < p.1 → conformalLaplacian μ Φb p = 0) ∧
+       (∀ p : OrbitPlane, conformalLaplacian μ Ψc p = 0)) ∧
+      (∀ (Pb Pc : OrbitPlane → ℝ),
+        ContinuousOn Pb (orbitRect 0 Real.pi 0 Real.pi) →
+        ContDiffOn ℝ 2 Pb (Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi) →
+        (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, 0 ≤ conformalLaplacian μ Pb p) →
+        (∀ p ∈ orbitRect 0 Real.pi 0 Real.pi, Pb p ≤ 1) →
+        (∀ x ∈ Icc (0 : ℝ) Real.pi, Pb (x, 0) ≤ 0 ∧ Pb (x, Real.pi) ≤ 0) →
+        (∀ y ∈ Icc (0 : ℝ) Real.pi, Pb (Real.pi, y) ≤ 0) →
+        ContinuousOn Pc (orbitRect 0 Real.pi 0 Real.pi) →
+        ContDiffOn ℝ 2 Pc (Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi) →
+        (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, conformalLaplacian μ Pc p ≤ 0) →
+        (∀ y ∈ Icc (0 : ℝ) Real.pi, 0 ≤ Pc (0, y) ∧ Real.sin y ≤ Pc (Real.pi, y)) →
+        (∀ x ∈ Icc (0 : ℝ) Real.pi, 0 ≤ Pc (x, 0) ∧ 0 ≤ Pc (x, Real.pi)) →
+        (∀ p ∈ Ioc (0 : ℝ) Real.pi ×ˢ Icc (0 : ℝ) Real.pi,
+          Pb p ≤ Φb p ∧ Φb p ≤ (2 / Real.pi) * (Real.sin p.2 / Real.sinh (μ * p.1))) ∧
+        (∀ p ∈ orbitRect 0 Real.pi 0 Real.pi, Ψc p ≤ Pc p) ∧
+        (∀ p ∈ Ioo (0 : ℝ) Real.pi ×ˢ Ioo (0 : ℝ) Real.pi,
+          0 < Pc p ∧
+          Pb p / Pc p ≤ (2 / Real.pi) * Real.sinh (μ * Real.pi) / (Real.sinh (μ * p.1)) ^ 2)))) ∧
+  -- (7) `(12, 5, 4, 1)` Four-Current All-Edge/All-Corner Invariant (`(78365 / 192) n⁴`),
+  --     Phase-Free Rational SOS Box Coercivity (`(361803 / 5120) n⁴`), Unconditional
+  --     Boundary-and-Corner Collar `(0, π)² \ [δ, π - δ]²` Localization, and Compact-Core
+  --     Petrov Type-D Rigidity on `SmoothTwoHorizonConformalEinstein`:
+  ((∀ (n2 : ℝ) (L Sz : ℂ),
+      Complex.normSq L = n2 →
+      Complex.normSq Sz = n2 →
+      fourCurrentK11 12 5 4 1 n2 Sz (starRingEnd ℂ Sz) 0 = (359 / 20) * n2 ∧
+      fourCurrentK22 12 5 4 1 n2 Sz (starRingEnd ℂ Sz) 0 = (1415 / 192) * n2 ∧
+      4 * fourCurrentK11 12 5 4 1 n2 Sz (starRingEnd ℂ Sz) 0 *
+          fourCurrentK22 12 5 4 1 n2 Sz (starRingEnd ℂ Sz) 0 -
+        Complex.normSq (fourCurrentKappa 12 5 4 1 L Sz (starRingEnd ℂ Sz) 0) =
+          (78365 / 192) * n2 ^ 2) ∧
+   (∀ (n2 : ℝ) (L A C beta : ℂ),
+      0 < n2 →
+      Complex.normSq L ≤ n2 →
+      Complex.normSq A ≤ (9 / 4) * n2 →
+      Complex.normSq C ≤ (9 / 4) * n2 →
+      Complex.normSq beta ≤ (1 / 4) * n2 →
+      (1299 / 80) * n2 ≤ fourCurrentK11 12 5 4 1 n2 A C beta ∧
+      (4431 / 768) * n2 ≤ fourCurrentK22 12 5 4 1 n2 A C beta ∧
+      Complex.normSq (fourCurrentKappa 12 5 4 1 L A C beta) ≤ (77841 / 256) * n2 ^ 2 ∧
+      (361803 / 5120) * n2 ^ 2 ≤
+        4 * fourCurrentK11 12 5 4 1 n2 A C beta * fourCurrentK22 12 5 4 1 n2 A C beta -
+          Complex.normSq (fourCurrentKappa 12 5 4 1 L A C beta)) ∧
+   (∀ (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ),
+      SmoothTwoHorizonConformalEinstein μ Λ U V a Y lam →
+      ∃ δ ∈ Ioo (0 : ℝ) (Real.pi / 2),
+        (∀ p ∈ (Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi) \
+            orbitRect δ (Real.pi - δ) δ (Real.pi - δ),
+          let n2 := wirtingerCosmoWeightSq μ Λ U V a p
+          let L := wirtingerAreaGrad μ U V p
+          let A := coulombShearA μ U V Y lam p
+          let C := coulombShearC μ U V Y lam p
+          let beta := coulombBoostDrift μ V Y lam p
+          0 < n2 ∧
+          Complex.normSq L ≤ n2 ∧
+          Complex.normSq A ≤ (9 / 4) * n2 ∧
+          Complex.normSq C ≤ (9 / 4) * n2 ∧
+          Complex.normSq beta ≤ (1 / 4) * n2 ∧
+          (1299 / 80) * n2 ≤ fourCurrentK11 12 5 4 1 n2 A C beta ∧
+          (361803 / 5120) * n2 ^ 2 ≤
+            4 * fourCurrentK11 12 5 4 1 n2 A C beta * fourCurrentK22 12 5 4 1 n2 A C beta -
+              Complex.normSq (fourCurrentKappa 12 5 4 1 L A C beta)) ∧
+        ((∀ p ∈ orbitRect δ (Real.pi - δ) δ (Real.pi - δ),
+          let n2 := wirtingerCosmoWeightSq μ Λ U V a p
+          let L := wirtingerAreaGrad μ U V p
+          let A := coulombShearA μ U V Y lam p
+          let C := coulombShearC μ U V Y lam p
+          let beta := coulombBoostDrift μ V Y lam p
+          0 < fourCurrentK11 12 5 4 1 n2 A C beta ∧
+          Complex.normSq (fourCurrentKappa 12 5 4 1 L A C beta) <
+            4 * fourCurrentK11 12 5 4 1 n2 A C beta *
+              fourCurrentK22 12 5 4 1 n2 A C beta) →
+         ∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+          let T₁ := coulombFrameDefectT1 μ U V a Y lam
+          let T₂ := coulombFrameDefectT2 μ U V a Y lam
+          let Mp := coulombTypeDDefectMp μ Λ U V a Y lam
+          let Mm := coulombTypeDDefectMm μ Λ U V a Y lam
+          let E := wirtingerSelfDualWeyl μ Λ U V a Y
+          let Np := coulombWeylNp μ U V a Y lam
+          let Nm := coulombWeylNm μ U V a Y lam
+          T₁ p = 0 ∧ T₂ p = 0 ∧ Mp p = 0 ∧ Mm p = 0 ∧ E p ≠ 0 ∧
+          Np p / E p = -1 ∧ Nm p / E p = -1 ∧ (Np p / E p) * (Nm p / E p) = 1)))
 
 end TruthMines.Results.KerrDeSitterUniqueness
 end
