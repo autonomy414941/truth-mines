@@ -151,16 +151,17 @@ theorem endpoint_support_direction {μ:ℝ}(hm:μ≠0){F:Fields}{p T:Plane}{U:Pl
 /-- An inward first variation of a genuine squared-distance support
 excludes a positive maximum of the Cheng--Yau cutoff on that boundary.
 This uses only the actual one-sided comparison. -/
-theorem cutoff_no_horizon_max {E U dist:Plane→ℝ}{D:Set Plane}{p a:Plane}{r R:ℝ}
+theorem cutoff_plus_no_horizon_max {E B U dist:Plane→ℝ}{D:Set Plane}{p a:Plane}{r R:ℝ}
     (r0:0≤r)(R0:0<R)(rad:r<R)(UV:U p=r^2)
     (E0:0<E p)(Es:ContDiffAt ℝ 1 E p)(Us:ContDiffAt ℝ 1 U p)
     (even:directional a E p=0)(inward:directional a U p<0)
+    (Bs:ContDiffAt ℝ 1 B p)(Beven:directional a B p=0)
     (distance_nonneg:∀z∈D,0≤dist z)
     (support:∀ᶠ t in 𝓝 (0:ℝ),0<t→p+t•a∈D∧(dist (p+t•a))^2≤U (p+t•a))
-    (max:∀z∈D,dist z≤R→E z*(R^2-(dist z)^2)^2≤E p*(R^2-r^2)^2):
+    (max:∀z∈D,dist z≤R→E z*(R^2-(dist z)^2)^2+B z≤E p*(R^2-r^2)^2+B p):
     False := by
   let l:=fun t:ℝ=>p+t•a
-  let f:=fun t:ℝ=>E (l t)*(R^2-U (l t))^2
+  let f:=fun t:ℝ=>E (l t)*(R^2-U (l t))^2+B (l t)
   have dl(t:ℝ):HasDerivAt l a t:=by
     convert (hasDerivAt_const t p).add ((hasDerivAt_id t).smul_const a) using 1
     · rfl
@@ -172,6 +173,12 @@ theorem cutoff_no_horizon_max {E U dist:Plane→ℝ}{D:Set Plane}{p a:Plane}{r R
     have Q:=(h.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt 0 (dl 0)
     rw [H] at Q
     exact Q
+  have db:HasDerivAt (B∘l) 0 0:=by
+    have h:ContDiffAt ℝ 1 B (l 0):=by rw [l0];exact Bs
+    have H:(fderiv ℝ B (l 0)) a=0:=by rw [l0];exact Beven
+    have Q:=(h.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt 0 (dl 0)
+    rw [H] at Q
+    exact Q
   have du:HasDerivAt (U∘l) (directional a U p) 0:=by
     have h:ContDiffAt ℝ 1 U (l 0):=by rw [l0];exact Us
     have H:(fderiv ℝ U (l 0)) a=directional a U p:=by rw [l0];rfl
@@ -179,7 +186,7 @@ theorem cutoff_no_horizon_max {E U dist:Plane→ℝ}{D:Set Plane}{p a:Plane}{r R
     exact (h.differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt 0 (dl 0)
   have den:0<R^2-r^2:=by nlinarith only [mul_pos (sub_pos.mpr rad) (add_pos_of_pos_of_nonneg R0 r0)]
   have df:HasDerivAt f (E p*(2*(R^2-r^2)*(-directional a U p))) 0:=by
-    have Q:=de.mul (((hasDerivAt_const (0:ℝ) (R^2)).sub du).pow 2)
+    have Q:=(de.mul (((hasDerivAt_const (0:ℝ) (R^2)).sub du).pow 2)).add db
     convert Q using 1
     · funext t; rfl
     · simp [Function.comp_apply,l0,UV]
@@ -202,9 +209,9 @@ theorem cutoff_no_horizon_max {E U dist:Plane→ℝ}{D:Set Plane}{p a:Plane}{r R
         nlinarith only [sup,ut,mul_pos (sub_pos.mpr bad) (add_pos_of_pos_of_nonneg R0 N)]
       have P:0≤R^2-U (l t):=(sub_pos.mpr ut).le
       have Q:R^2-U (l t)≤R^2-(dist (l t))^2:=by linarith only [sup]
-      calc f t≤E (l t)*(R^2-(dist (l t))^2)^2:=
-        mul_le_mul_of_nonneg_left ((sq_le_sq₀ P (P.trans Q)).2 Q) et.le
-        _≤E p*(R^2-r^2)^2:=max _ D' dr
+      calc f t≤E (l t)*(R^2-(dist (l t))^2)^2+B (l t):=
+        add_le_add (mul_le_mul_of_nonneg_left ((sq_le_sq₀ P (P.trans Q)).2 Q) et.le) le_rfl
+        _≤E p*(R^2-r^2)^2+B p:=max _ D' dr
         _=f 0:=by simp [f,l0,UV]
   have cone:(1:ℝ)∈posTangentConeAt (Ici (0:ℝ)) 0:=
     mem_posTangentConeAt_of_segment_subset (by
@@ -213,6 +220,18 @@ theorem cutoff_no_horizon_max {E U dist:Plane→ℝ}{D:Set Plane}{p a:Plane}{r R
   have HP:0<E p*(2*(R^2-r^2)*(-directional a U p)):=
     mul_pos E0 (mul_pos (mul_pos (by norm_num) den) (neg_pos.mpr inward))
   exact HP.not_ge (by simpa using H)
+
+theorem cutoff_no_horizon_max {E U dist:Plane→ℝ}{D:Set Plane}{p a:Plane}{r R:ℝ}
+    (r0:0≤r)(R0:0<R)(rad:r<R)(UV:U p=r^2)
+    (E0:0<E p)(Es:ContDiffAt ℝ 1 E p)(Us:ContDiffAt ℝ 1 U p)
+    (even:directional a E p=0)(inward:directional a U p<0)
+    (distance_nonneg:∀z∈D,0≤dist z)
+    (support:∀ᶠ t in 𝓝 (0:ℝ),0<t→p+t•a∈D∧(dist (p+t•a))^2≤U (p+t•a))
+    (max:∀z∈D,dist z≤R→E z*(R^2-(dist z)^2)^2≤E p*(R^2-r^2)^2):
+    False := by
+  exact cutoff_plus_no_horizon_max (B:=fun _=>0) r0 R0 rad UV E0 Es Us even inward
+    contDiffAt_const (directional_const 0) distance_nonneg support
+    (fun z hz hr=>by simpa only [add_zero] using max z hz hr)
 
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
