@@ -41,9 +41,6 @@ public lemma Base.read_diagonal (x : Base) : Base.read x.T x.κ x.diagonal = x :
 @[expose] public def matrixTuple (u : Uppers v) (m : Exponents) (k : CompactFactors v) :
     Groups v := fun i => (u i).val * iwasawaDiagonal v (m i) * (k i).val
 
-@[expose] public def lastRoot (u : Uppers v) : Triple v :=
-  fun i => (u i).val.val 1 2
-
 public lemma frame_exists (g : Groups v) :
     ∃ (u : Uppers v) (m : Exponents) (k : CompactFactors v), g = matrixTuple u m k := by
   choose u m k h using fun i => exists_unipotent_diagonal_hyperspecial v (g i)

@@ -33,6 +33,10 @@ abbrev Uppers := B → Upper v
 
 abbrev Bundle := Orders → Orders → Angles v → LocalField v → Groups v → ℂ
 
+variable {v} in
+def lastRoot (u : Uppers v) : Triple v :=
+  fun i => (u i).val.val 1 2
+
 def shear (s : LocalField v) : FinitePlaceGL 3 v :=
   Matrix.GeneralLinearGroup.transvection (1 : B) (2 : B) (by decide) s
 

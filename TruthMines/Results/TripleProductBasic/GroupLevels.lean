@@ -31,11 +31,6 @@ open Geometry
 namespace Fourier
 
 public abbrev Short := ↥(Gn.N 2 (LocalField v))
-public abbrev KParts := CompactFactors v × (B → ↥(finitePlaceIntegralSubgroup 2 v))
-
-@[expose] public def pack (k : KParts v) : Gamma v :=
-  (fun i => (k.1 i).val,fun i => (k.2 i).val,1)
-
 public structure Level where
   L : B → B → ℤ
   H : B → Fin 2 → ℤ

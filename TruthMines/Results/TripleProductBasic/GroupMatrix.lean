@@ -35,7 +35,7 @@ public lemma embedding_mul (h h' : FinitePlaceGL 2 v) :
     embedding v (h*h') = embedding v h * embedding v h' :=
   map_mul (Units.map (blockMatrix v)) h h'
 
-private lemma embedding_val (h : FinitePlaceGL 2 v) :
+public lemma embedding_val (h : FinitePlaceGL 2 v) :
     (embedding v h).val = !![1,0,0; 0,h.val 0 0,h.val 0 1; 0,h.val 1 0,h.val 1 1] := by
   ext i j
   change Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) (LocalField v)) 0 0 h.val

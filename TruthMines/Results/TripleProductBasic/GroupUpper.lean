@@ -30,11 +30,6 @@ namespace Fourier
 
 variable {v}
 
-@[expose] public def short (h : ShortUppers v) : Triple v := fun i => (h i).val.val 0 1
-@[expose] public def start (u : Uppers v) : LocalField v := ∑ i, (u i).val.val 0 1
-@[expose] public def free (u : Uppers v) (h : ShortUppers v) : Free v :=
-  (lastRoot u - short h,∑ i, short h i)
-
 public lemma upper_mul (u u' : Uppers v) (h h' : ShortUppers v) :
     upper v (u*u') (h*h') = upper v u h * upper v u' h' := by
   apply Prod.ext rfl

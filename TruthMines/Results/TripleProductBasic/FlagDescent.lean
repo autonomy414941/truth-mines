@@ -62,11 +62,6 @@ public lemma projectOpen : IsOpenQuotientMap (projection v) := by
     ⟨Function.surjective_id,continuous_id,fun s hs => by simpa only [Set.image_id] using hs⟩
   exact (projectTrio v 3).prodMap ((projectTrio v 2).prodMap h)
 
-public abbrev ShortUppers := B → ↥(Gn.N 2 (LocalField v))
-
-@[expose] public def upper (u : Uppers v) (h : ShortUppers v) : Gamma v :=
-  (fun i => (u i).val,fun i => (h i).val,1)
-
 variable {v}
 
 private lemma fibers {g g' : Gamma v} (he : projection v g = projection v g') :

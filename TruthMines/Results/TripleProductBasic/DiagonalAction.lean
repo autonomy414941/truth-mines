@@ -29,10 +29,10 @@ open Finset
 
 variable {v}
 
-public lemma compact_diagonal (t : B → (LocalField v)ˣ) (h : ∀ i, ‖(t i).val‖ = 1) :
-    Gn.diag t ∈ finitePlaceIntegralSubgroup 3 v := by
+public lemma compact_diagonal {n : ℕ} (t : Fin n → (LocalField v)ˣ) (h : ∀ i, ‖(t i).val‖ = 1) :
+    Gn.diag t ∈ finitePlaceIntegralSubgroup n v := by
   rw [finitePlaceIntegralSubgroup,integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff]
-  have he : ∀ (a : B → (LocalField v)ˣ), (∀ i, ‖(a i).val‖ = 1) →
+  have he : ∀ (a : Fin n → (LocalField v)ˣ), (∀ i, ‖(a i).val‖ = 1) →
       ∀ i j, (Gn.diag a).val i j ∈ (Place.fin v).subring := by
     intro a ha i j
     change (Matrix.diagonal (fun i => (a i).val)) i j ∈ (Place.fin v).subring

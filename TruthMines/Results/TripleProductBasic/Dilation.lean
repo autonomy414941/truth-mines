@@ -36,13 +36,6 @@ public lemma root_order_two (m : Fin 2 → ℤ) : positiveRootOrderSum m = m 1 -
   have hp : positiveRootPairs 2 = {(0,1)} := by decide
   simp [positiveRootOrderSum,hp]
 
-@[expose] public def d3 (l : ℤ) : B → ℤ := ![0,0,l]
-@[expose] public def d2 (l : ℤ) : Fin 2 → ℤ := ![0,l]
-
-@[expose] public def dilation (l : ℤ) : Gamma v :=
-  (fun _ => iwasawaDiagonal v (d3 l),fun _ => iwasawaDiagonal v (d2 l),
-    Multiplicative.ofAdd (2*l))
-
 private lemma triple_shift {n : ℕ} (m : Fin n → ℤ) (j : ℤ) (h : positiveRootOrderSum m = j) :
     MeasurePreserving (fun g : B → FinitePlaceGL n v => fun i => iwasawaDiagonal v m * g i)
       (Measure.pi fun _ => radialMeasure v n)

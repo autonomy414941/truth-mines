@@ -13,6 +13,7 @@ import TruthMines.Results.TripleProductBasic.PhysicalSymmetry
 import TruthMines.Results.TripleProductBasic.Standard
 import TruthMines.Results.TripleProductBasic.Decay
 import TruthMines.Results.TripleProductBasic.Rapid
+import TruthMines.Results.TripleProductBasic.BasicInvolution
 
 /-!
 # The spherical basic section and its zeta integral
@@ -40,7 +41,8 @@ public theorem spherical_triple_product_basic_section :
   obtain ⟨b₀,hb₀⟩ := Geometry.extension (h.frame hr)
   refine ⟨b₀,hb₀.smooth (h.smoothness hm),hb₀.compact h.right,hb₀.support (h.integral hs),
     hb₀.character h.left,hb₀.symmetry h,hb₀.coverage h,
-    hb₀.rapid h hs (hcut K v _ hs ht hd),?_,?_⟩
+    hb₀.rapid h hs (hcut K v _ hs ht hd),?_,
+    Fourier.basic_involution hb₀ h (hb₀.compact h.right) hm hs ht hd,?_⟩
   · rw [hb₀.physical,h.restrict]
   rw [hb₀.physical]
   intro ξ α
