@@ -107,29 +107,31 @@ theorem singleImpulse (f : Waveform) (o : ℝ) (p : Pt2) (i : Fin 4) (hi : i=2 �
     ring
 
 theorem singleGradient_x (E : Polarization) (Ω : Vec4→ℝ) (f : Waveform) (o : ℝ) (p : Pt2)
-    (hΩ : (E.window Ω (singlePulse f A o)).logD 1=expense (singlePulse f A o)) :
+    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
+      (E.window Ω (singlePulse f A o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (singlePulse f A o)) :
     let U := E.window Ω (singlePulse f A o)
     (∫ t in (-(1/4):ℝ)..1/4,U.gradient density 2 (U.xx 1) (U.yx 1) (windowPoint o t p))=
       gain f o*(E.x*weightedX A p+E.y*weightedY A p)+pderivX (scalarFlux f o A) p := by
   intro U
-  have he (t : ℝ) : U.gradient density 2 (U.xx 1) (U.yx 1) (windowPoint o t p)=
+  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : U.gradient density 2 (U.xx 1) (U.yx 1) (windowPoint o t p)=
       impulse (singlePulse f A o) 2 E.x E.y (windowPoint o t p) :=
     E.gradient_x ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt)
-      (Eventually.of_forall (congrFun hΩ))
-  simp_rw [he]
+      (hΩ t ht)
+  rw [intervalIntegral.integral_congr he]
   simpa using singleImpulse hA f o p 2 (Or.inl rfl) E.x E.y
 
 theorem singleGradient_y (E : Polarization) (Ω : Vec4→ℝ) (f : Waveform) (o : ℝ) (p : Pt2)
-    (hΩ : (E.window Ω (singlePulse f A o)).logD 1=expense (singlePulse f A o)) :
+    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
+      (E.window Ω (singlePulse f A o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (singlePulse f A o)) :
     let U := E.window Ω (singlePulse f A o)
     (∫ t in (-(1/4):ℝ)..1/4,U.gradient density 3 (U.xy 1) (U.yy 1) (windowPoint o t p))=
       gain f o*(E.y*weightedX A p-E.x*weightedY A p)+pderivY (scalarFlux f o A) p := by
   intro U
-  have he (t : ℝ) : U.gradient density 3 (U.xy 1) (U.yy 1) (windowPoint o t p)=
+  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : U.gradient density 3 (U.xy 1) (U.yy 1) (windowPoint o t p)=
       impulse (singlePulse f A o) 3 E.y (-E.x) (windowPoint o t p) :=
     E.gradient_y ((mixedPulse_smooth f f hA contDiff_const o).contDiffAt)
-      (Eventually.of_forall (congrFun hΩ))
-  simp_rw [he]
+      (hΩ t ht)
+  rw [intervalIntegral.integral_congr he]
   have h := singleImpulse hA f o p 3 (Or.inr rfl) E.y (-E.x)
   rw [if_neg (by decide : (3:Fin 4)≠2)] at h
   rw [h]

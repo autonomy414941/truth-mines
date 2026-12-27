@@ -114,34 +114,36 @@ theorem impulse_integral (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0)
 
 theorem gradient_integral_x (E : Polarization) (Ω : Vec4→ℝ)
     (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0) (o : ℝ) (p : Pt2)
-    (hΩ : (E.window Ω (mixedPulse f g a b o)).logD 1=expense (mixedPulse f g a b o)) :
+    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
+      (E.window Ω (mixedPulse f g a b o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (mixedPulse f g a b o)) :
     let ρ := mixedPulse f g a b o
     let A := E.window Ω ρ
     (∫ t in (-(1/4):ℝ)..1/4,A.gradient density 2 (A.xx 1) (A.yx 1) (windowPoint o t p))=
       Real.exp o*Waveform.flux (Waveform.mix f g (a p) (b p))
         (Waveform.mix f g (pderivX a p) (pderivX b p)) := by
   intro ρ A
-  have he (t : ℝ) : A.gradient density 2 (A.xx 1) (A.yx 1) (windowPoint o t p)=
+  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : A.gradient density 2 (A.xx 1) (A.yx 1) (windowPoint o t p)=
       impulse ρ 2 E.x E.y (windowPoint o t p) :=
     E.gradient_x ((mixedPulse_smooth f g ha hb o).contDiffAt)
-      (Eventually.of_forall (congrFun hΩ))
-  simp_rw [he]
+      (hΩ t ht)
+  rw [intervalIntegral.integral_congr he]
   simpa using impulse_integral ha hb f g hf hg o p 2 (Or.inl rfl) E.x E.y
 
 theorem gradient_integral_y (E : Polarization) (Ω : Vec4→ℝ)
     (f g : Waveform) (hf : f.L (-1)=0) (hg : g.L (-1)=0) (o : ℝ) (p : Pt2)
-    (hΩ : (E.window Ω (mixedPulse f g a b o)).logD 1=expense (mixedPulse f g a b o)) :
+    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
+      (E.window Ω (mixedPulse f g a b o)).logD 1=ᶠ[𝓝 (windowPoint o t p)] expense (mixedPulse f g a b o)) :
     let ρ := mixedPulse f g a b o
     let A := E.window Ω ρ
     (∫ t in (-(1/4):ℝ)..1/4,A.gradient density 3 (A.xy 1) (A.yy 1) (windowPoint o t p))=
       Real.exp o*Waveform.flux (Waveform.mix f g (a p) (b p))
         (Waveform.mix f g (pderivY a p) (pderivY b p)) := by
   intro ρ A
-  have he (t : ℝ) : A.gradient density 3 (A.xy 1) (A.yy 1) (windowPoint o t p)=
+  have he (t : ℝ) (ht : t∈uIcc (-(1/4):ℝ) (1/4)) : A.gradient density 3 (A.xy 1) (A.yy 1) (windowPoint o t p)=
       impulse ρ 3 E.y (-E.x) (windowPoint o t p) :=
     E.gradient_y ((mixedPulse_smooth f g ha hb o).contDiffAt)
-      (Eventually.of_forall (congrFun hΩ))
-  simp_rw [he]
+      (hΩ t ht)
+  rw [intervalIntegral.integral_congr he]
   simpa using impulse_integral ha hb f g hf hg o p 3 (Or.inr rfl) E.y (-E.x)
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization

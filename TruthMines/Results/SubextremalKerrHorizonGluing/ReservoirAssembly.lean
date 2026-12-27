@@ -26,6 +26,9 @@ def leftWeight (p : Pt2) : ℝ := Real.sin (Real.pi/2*psiStereo2 p)
 lemma leftWeight_smooth : ContDiff ℝ smoothOrder leftWeight :=
   (contDiff_const.mul contDiff_psiStereo2).sin
 
+lemma leftWeight_even (p : Pt2) : leftWeight (halfTurn2 p)=leftWeight p := by
+  simp [leftWeight]
+
 lemma leftWeight_zero {p : Pt2} (hp : 2≤normSq2 p) : leftWeight p=0 := by
   unfold leftWeight
   rw [psiStereo2_eq_zero_of_ge hp,mul_zero,Real.sin_zero]
@@ -74,10 +77,13 @@ lemma uniform_positive_squares_mono {c k₁ k₂ m L L' : ℝ} (hc : 0<c)
 
 theorem amplitudes_from_lower {c k₁ k₂ m L : ℝ} (hc : 0<c) (hk : k₁<k₂)
     (hC : CutRep b s C) (hW : CutRep b s W)
+    (hCe : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→C x (halfTurn2 p)=C x p)
+    (hWe : ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→W x (halfTurn2 p)=W x p)
     (h₁ : CutLower b (fun x p=>firstSquare c k₁ k₂ (L+C x p) (m/c*L+W x p)))
     (h₂ : CutLower b (fun x p=>secondSquare c k₁ k₂ (L+C x p) (m/c*L+W x p))) :
     ∃ A B : Data X, CutRep b s A ∧ CutRep b s B ∧
     (∀ x p,2≤normSq2 p→A x p=0 ∧ B x p=0) ∧
+    (∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→A x (halfTurn2 p)=A x p ∧ B x (halfTurn2 p)=B x p) ∧
     ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→
       c*(A x p^2+B x p^2)=leftWeight p^2*(L+C x p) ∧
       k₁*A x p^2+k₂*B x p^2=leftWeight p^2*(m/c*L+W x p) := by
@@ -87,9 +93,11 @@ theorem amplitudes_from_lower {c k₁ k₂ m L : ℝ} (hc : 0<c) (hk : k₁<k₂
   have hV : CutRep b s V := secondSquare_rep ((CutRep.const L).add hC) ((CutRep.const (m/c*L)).add hW)
   refine ⟨fun x p=>leftWeight p*Real.sqrt (U x p),
     fun x p=>leftWeight p*Real.sqrt (V x p),
-    (hU.sqrt h₁).coeff leftWeight_smooth,(hV.sqrt h₂).coeff leftWeight_smooth,?_,?_⟩
+    (hU.sqrt h₁).coeff leftWeight_smooth,(hV.sqrt h₂).coeff leftWeight_smooth,?_,?_,?_⟩
   · intro x p hp
     simp [leftWeight_zero hp]
+  · filter_upwards [hCe,hWe] with x hc hw p hp
+    simp [U,V,leftWeight_even,hc p hp,hw p hp]
   · obtain ⟨δ,hδ,hu⟩ := h₁
     obtain ⟨ε,hε,hv⟩ := h₂
     filter_upwards [hu,hv] with x h₁ h₂ p hp
@@ -105,10 +113,13 @@ theorem amplitudes_from_lower {c k₁ k₂ m L : ℝ} (hc : 0<c) (hk : k₁<k₂
 
 theorem chart_reservoirs {c m : ℝ} (hc : 0<c) {k₁ k₂ : Bool→ℝ}
     (hm₁ : ∀ b,k₁ b<m) (hm₂ : ∀ b,m<k₂ b)
-    {C W : Bool→Data X} (hC : ∀ b,CutRep b s (C b)) (hW : ∀ b,CutRep b s (W b)) :
+    {C W : Bool→Data X} (hC : ∀ b,CutRep b s (C b)) (hW : ∀ b,CutRep b s (W b))
+    (hCe : ∀ b,∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→C b x (halfTurn2 p)=C b x p)
+    (hWe : ∀ b,∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→W b x (halfTurn2 p)=W b x p) :
     ∃ L : ℝ,0<L ∧ ∀ b,∃ A B : Data X,
       CutRep b s A ∧ CutRep b s B ∧
       (∀ x p,2≤normSq2 p→A x p=0 ∧ B x p=0) ∧
+      (∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→A x (halfTurn2 p)=A x p ∧ B x (halfTurn2 p)=B x p) ∧
       ∀ᶠ x in 𝓝 0,∀ p,normSq2 p<4→
         c*(A x p^2+B x p^2)=leftWeight p^2*(L+C b x p) ∧
         k₁ b*A x p^2+k₂ b*B x p^2=leftWeight p^2*(m/c*L+W b x p) := by
@@ -122,6 +133,6 @@ theorem chart_reservoirs {c m : ℝ} (hc : 0<c) {k₁ k₂ : Bool→ℝ}
     cases b
     · exact uniform_positive_squares_mono hc (hm₁ false) (hm₂ false) (le_max_left L₀ L₁) h₀ h₀'
     · exact uniform_positive_squares_mono hc (hm₁ true) (hm₂ true) (le_max_right L₀ L₁) h₁ h₁'
-  exact amplitudes_from_lower hc ((hm₁ b).trans (hm₂ b)) (hC b) (hW b) (hs b).1 (hs b).2
+  exact amplitudes_from_lower hc ((hm₁ b).trans (hm₂ b)) (hC b) (hW b) (hCe b) (hWe b) (hs b).1 (hs b).2
 
 end TruthMines.SubextremalKerrHorizonGluing.Optics.Reservoir

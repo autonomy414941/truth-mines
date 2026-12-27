@@ -74,7 +74,8 @@ lemma quadPotential_y (o : ℝ) (p : Pt2) :
   rw [pderivY_add h₁ h₂,scalarFlux_y hA,scalarFlux_y hB]
 
 theorem quadratureGradient_x (E : Polarization) (Ω : Vec4→ℝ) (o : ℝ) (p : Pt2)
-    (hΩ : (E.window Ω (mixedPulse Waveform.loop Waveform.loop.diff A B o)).logD 1=
+    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
+      (E.window Ω (mixedPulse Waveform.loop Waveform.loop.diff A B o)).logD 1=ᶠ[𝓝 (windowPoint o t p)]
       expense (mixedPulse Waveform.loop Waveform.loop.diff A B o)) :
     let U := E.window Ω (mixedPulse Waveform.loop Waveform.loop.diff A B o)
     (∫ t in (-(1/4):ℝ)..1/4,U.gradient density 2 (U.xx 1) (U.yx 1) (windowPoint o t p))=
@@ -86,7 +87,8 @@ theorem quadratureGradient_x (E : Polarization) (Ω : Vec4→ℝ) (o : ℝ) (p :
   ring
 
 theorem quadratureGradient_y (E : Polarization) (Ω : Vec4→ℝ) (o : ℝ) (p : Pt2)
-    (hΩ : (E.window Ω (mixedPulse Waveform.loop Waveform.loop.diff A B o)).logD 1=
+    (hΩ : ∀ t∈uIcc (-(1/4):ℝ) (1/4),
+      (E.window Ω (mixedPulse Waveform.loop Waveform.loop.diff A B o)).logD 1=ᶠ[𝓝 (windowPoint o t p)]
       expense (mixedPulse Waveform.loop Waveform.loop.diff A B o)) :
     let U := E.window Ω (mixedPulse Waveform.loop Waveform.loop.diff A B o)
     (∫ t in (-(1/4):ℝ)..1/4,U.gradient density 3 (U.xy 1) (U.yy 1) (windowPoint o t p))=
