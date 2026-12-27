@@ -17,7 +17,7 @@ optical equations. The free angular determinant is preserved exactly.
 noncomputable section
 
 open Filter Set Topology
-open scoped ContDiff
+open scoped ContDiff TruthMines.SubextremalKerrHorizonGluing.Correction
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
@@ -25,6 +25,11 @@ open Superposition TruthMines.BlackHoleUniqueness Collar Pulse Optics
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
 variable (b : ℝ) (hb : |b|<1) (s : ℕ) (c : Bool)
+
+local instance stateNormedSpace : NormedSpace ℝ (Correction.State X s) :=
+  inferInstanceAs (NormedSpace ℝ (X × (((SphereEvenL2H (s+8) × SphereEvenL2H (s+8)) ×
+    SphereEvenH (s+6)) × (SphereEvenL2H (s+8) × SphereEvenL2H (s+8)))))
+
 
 def referenceComponent (b : ℝ) (i : Fin 3) (p : Pt2) :=
   ![unitKerrHorG22 b p,unitKerrHorG23 b p,unitKerrHorG33 b p] i
@@ -69,13 +74,30 @@ private theorem cut_constant {f : Pt2→ℝ} (hf : ContDiff ℝ smoothOrder f) :
 
 lemma firstAngular_rep (i : Fin 3) : CutRep c (s+1) (fun (x : Correction.State X s) p=>
     firstAngular b hb s c x i p) := by
-  apply plane_cutRep
-  exact (shear b hb s).contDiff.comp (by fun_prop)
+  let A : Correction.State X s →L[ℝ] Sym2KillingH (s+6) :=
+    (shear b hb s).comp ((ContinuousLinearMap.fst ℝ _ _).comp
+      ((ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)))
+  let B : Correction.State X s →L[ℝ] SphereH (s+6) := (planeCLM (s+6) c i).comp A
+  have hB := @ContinuousLinearMap.contDiff ℝ (Correction.State X s) (SphereH (s+6))
+    inferInstance inferInstance (stateNormedSpace (X:=X) s) inferInstance inferInstance ∞ B
+  refine ⟨fun x=>B x,hB,?_⟩
+  exact Eventually.of_forall fun x p hp=>by
+    change eval (by omega) c p (planeCLM (s+6) c i (A x)) = _
+    rw [eval_planeCLM _ c i _ hp]
+    rfl
 
 lemma lastAngular_rep (i : Fin 3) : CutRep c (s+1) (fun (x : Correction.State X s) p=>
     lastAngular b hb s c x i p) := by
-  apply plane_cutRep
-  exact (shear b hb s).contDiff.comp (by fun_prop)
+  let A : Correction.State X s →L[ℝ] Sym2KillingH (s+6) :=
+    (shear b hb s).comp ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _))
+  let B : Correction.State X s →L[ℝ] SphereH (s+6) := (planeCLM (s+6) c i).comp A
+  have hB := @ContinuousLinearMap.contDiff ℝ (Correction.State X s) (SphereH (s+6))
+    inferInstance inferInstance (stateNormedSpace (X:=X) s) inferInstance inferInstance ∞ B
+  refine ⟨fun x=>B x,hB,?_⟩
+  exact Eventually.of_forall fun x p hp=>by
+    change eval (by omega) c p (planeCLM (s+6) c i (A x)) = _
+    rw [eval_planeCLM _ c i _ hp]
+    rfl
 
 lemma lapseAngular_rep : CutRep c (s+1) (lapseAngular b hb s c : Correction.State X s→Pt2→ℝ) := by
   refine ⟨fun x=>speed b hb s x.2.1.2,(speed b hb s).contDiff.comp (by fun_prop),?_⟩
@@ -109,9 +131,7 @@ lemma rawAngular_zero (i : Fin 3) (z : Vec4) :
 
 lemma pulseLapse_zero (z : Vec4) :
     pulseLapse b hb s c (0:Correction.State X s) z=kerrExpWeight b (1/2) z := by
-  simp [pulseLapse,lapseAngular,kerrExpWeight]
-  congr 1
-  ring
+  simp [pulseLapse,lapseAngular,kerrExpWeight,div_eq_mul_inv,mul_comm]
 
 lemma pulseAngular_zero (i : Fin 3) (z : Vec4) :
     pulseAngular b hb s c (0:Correction.State X s) i z=referenceComponent b i (angle z) := by
