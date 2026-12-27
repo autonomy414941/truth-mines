@@ -69,3 +69,18 @@ Run `python3 cyl_killing.py` for the Gaussian curvature of the orbit
 metric, the Jacobian coefficients at all balanced ring parameters
 and the spherical angular block. The polynomial substitution outside
 the chart in the Jacobian test checks nonidentity of a rational function.
+
+## Spacetime spin connection on and across the horizon
+
+These checks use the Lorentzian Levi-Civita spin connection along the
+angular horizontal lifts. The physical twist acts by Clifford contraction.
+
+| Command | Test |
+|---|---|
+| `python3 horizon_screen.py` | The angular metric derivative at the actual horizon for both full families, and the parallel direction and twist at extremality. |
+| `python3 screen_determinants.py` | Exact rational coefficients of the spin bracket determinant computed in the positive quotient of the null tangent hyperplane by its generator. |
+| `python3 lorentz_horizon.py` | Direct Lorentzian Dirac matrices on both sides of the horizon converging to the independent screen values, with end and stationary-limit controls. |
+
+The untwisted extremal ring is a necessary negative control. Its
+horizon admits a preserved spin line for intrinsic tangential transport.
+This does not imply preservation on an open spacetime neighborhood.
