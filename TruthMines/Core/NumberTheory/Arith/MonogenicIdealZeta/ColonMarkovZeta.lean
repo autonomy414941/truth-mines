@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonChildFiber
-public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomIdentities
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.ColonChildFiber
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.QBinomIdentities
 
 /-!
 # Two-State `: ϖ` Markov Generating-Function Recurrence and All-Rank Formal Power Series
@@ -20,7 +20,7 @@ recurrence `qBinom_succ_succ` to prove the exact all-rank formal power-series id
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
@@ -798,4 +798,4 @@ theorem prod_mul_averagedReducedIdealSeries_eq {R : Type*}
             (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1)) :=
           prod_mul_weightedSumSeries_eq R (n - 1) _
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

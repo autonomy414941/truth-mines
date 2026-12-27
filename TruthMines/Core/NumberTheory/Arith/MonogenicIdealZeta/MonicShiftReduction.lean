@@ -2,8 +2,8 @@
 module
 
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalPolynomialIdeals
-public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomIdentities
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.LocalPolynomialIdeals
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.QBinomIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -28,7 +28,7 @@ Proves:
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
@@ -1234,4 +1234,4 @@ theorem averagedIdealSeries_eq {R : Type*}
       exact Finset.disjoint_left.mpr fun J h1 h2 =>
         hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

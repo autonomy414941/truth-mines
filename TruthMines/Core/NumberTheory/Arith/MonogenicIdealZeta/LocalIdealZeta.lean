@@ -2,8 +2,7 @@
 module
 
 public import Mathlib.Analysis.SpecificLimits.Normed
-public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonMarkovZeta
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.ColonMarkovZeta
 
 /-!
 # Analytic Evaluation of the All-Rank Local Averaged Reduced Ideal-Zeta Series
@@ -15,14 +14,14 @@ Deduces from the formal power-series identity `prod_mul_averagedReducedIdealSeri
 2. Polynomial coefficient growth `‖A_k‖ ≤ C * (k + 1)^(n - 1)` for general `e`, and uniform
    `q`-independent unramified (`e = 0`) bounds `A_0 = 1`, `A_1 = -q⁻¹`, and
    `‖A_k‖ ≤ 2^(n - 1) * (k + 1)^(n - 1)` for global Euler-product convergence on `Re(z) > 1 / 2`.
-3. Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta` across all DVRs `R`, all ranks
+3. Proof of the local averaged ideal-zeta identity across all DVRs `R`, all ranks
    `n ≥ 2`, all `c ≠ 0`, all coset sections `rep`, and all `Re(z) > 0`.
 -/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
@@ -424,7 +423,7 @@ theorem averagedLocalReducedIdealCoeff_unramified_props {R : Type*}
           exact hnum_le (n - 1) j
       _ = (2 : ℝ) ^ (n - 1) * ((k + 1 : ℕ) : ℝ) ^ (n - 1) := by rw [hcard_Icc]
 
-/-! ### 2. Analytic Evaluation on `Re(z) > 0` (`Claim.all_rank_local_averaged_monogenic_ideal_zeta`) -/
+/-! ### 2. Analytic Evaluation on `Re(z) > 0` (the local averaged ideal-zeta identity) -/
 
 private lemma hasSum_one_sub_X_pow_mul (F : PowerSeries ℂ) {x S : ℂ} (j : ℕ)
     (hF : HasSum (fun k : ℕ => PowerSeries.coeff k F * x ^ k) S) :
@@ -507,13 +506,32 @@ private lemma summable_of_poly_growth {A : ℕ → ℂ} {C₀ : ℝ} {d : ℕ}
       mul_le_mul_of_nonneg_right (hA k) (pow_nonneg hr_nonneg k)
     _ = C₀ * (((k + 1 : ℕ) : ℝ) ^ d * r ^ k) := mul_assoc _ _ _
 
-/-- **Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta`**:
+/-- **Proof of the local averaged ideal-zeta identity**:
 Over every DVR `R` with finite residue field of size `q = residueCard R`, for every rank `n ≥ 2`,
 every `c ≠ 0`, every family of coset sections `rep`, and every `z ∈ ℂ` with `Re(z) > 0`, the
 averaged reduced monogenic ideal-zeta Dirichlet series converges absolutely to the exact
 Gaussian `q`-binomial rational formula. -/
 theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
-    Claim.all_rank_local_averaged_monogenic_ideal_zeta := by
+  ∀ (R : Type) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    [Finite (IsLocalRing.ResidueField R)]
+    {n : ℕ}, 2 ≤ n →
+    ∀ {c : R}, c ≠ 0 →
+      ∀ (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R),
+        (∀ (k : ℕ) (x : R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
+          Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ k) (rep k x) = x) →
+        let q := residueCard R
+        let e := multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})
+        ∀ z : ℂ, 0 < z.re →
+          HasSum
+            (fun k : ℕ =>
+              (((q : ℂ) ^ ((n - 1) * k))⁻¹ *
+                ∑' α : Fin (n - 1) → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
+                  (localReducedIdealCoeff R n (fun i => rep k (α i)) c k : ℂ)) *
+                (q : ℂ) ^ (-(k : ℂ) * z))
+            ((∏ j ∈ Finset.Icc 2 n,
+                (1 - (q : ℂ) ^ (-((((j - 1 : ℕ) : ℂ) * z) + 1))) /
+                  (1 - (q : ℂ) ^ (-((j : ℂ) * z)))) *
+              qBinom e (n - 1) ((q : ℂ) ^ (-z))) := by
   intro R _ _ _ _ n hn c hc rep hrep q e z hz
   have hq1 : 1 < q := by unfold q residueCard; exact Finite.one_lt_card
   have hq_pos_real : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
@@ -620,4 +638,4 @@ theorem all_rank_local_averaged_monogenic_ideal_zeta_holds :
   rw [hx_pow k]
   rfl
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

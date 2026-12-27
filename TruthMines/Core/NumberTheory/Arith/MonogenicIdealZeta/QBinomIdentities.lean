@@ -2,7 +2,7 @@
 module
 
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -16,7 +16,7 @@ used to pass from unrestricted to reduced ideal-counting series.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial
 open scoped BigOperators Classical
@@ -198,4 +198,4 @@ lemma powerSeries_one_sub_C_mul_X_mul_mk (α : ℂ) (f : ℕ → ℂ) :
     rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
       mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk]
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

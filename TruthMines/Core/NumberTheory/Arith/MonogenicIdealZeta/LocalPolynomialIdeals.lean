@@ -5,7 +5,7 @@ public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.RingTheory.Multiplicity
 public import Mathlib.RingTheory.PrincipalIdealDomain
-public import TruthMines.Results.HigherRankBeyondEndoscopy.NakayamaPeriodicity
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity
 
 /-!
 # Finite-Colength Polynomial Ideals over Discrete Valuation Rings
@@ -28,7 +28,7 @@ over an arbitrary discrete valuation ring `R` with finite residue field `κ = R 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
@@ -921,4 +921,4 @@ theorem card_quot_eq_pow_monicDeg_mul_colon {R : Type*}
   have hquot_eq : Nat.card (M ⧸ W.toAddSubgroup) = Nat.card (M ⧸ W) := rfl
   rw [hlagrange, hquot_eq, hquot_card, hW_card]
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

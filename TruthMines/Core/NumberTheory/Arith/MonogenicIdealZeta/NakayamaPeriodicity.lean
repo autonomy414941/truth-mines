@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Ring
@@ -18,7 +18,7 @@ Proves:
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
@@ -533,4 +533,4 @@ theorem localReducedIdealCoeff_congr_mod {R : Type*}
     rw [localIdealCount_congr_mod n le_rfl ha hc,
       localIdealCount_congr_mod n (Nat.le_succ k) ha hc]
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

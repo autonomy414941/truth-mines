@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalDecomposition
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
 public import Mathlib.Analysis.Normed.Group.Tannery
@@ -13,7 +13,7 @@ public import Mathlib.Data.Fintype.Option
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology
@@ -280,4 +280,4 @@ theorem hasSum_finsupp_euler {R : Type*} {ι : Type} [NormedField R] [CompleteSp
   have hsame : (∑' e, F e) = L := tendsto_nhds_unique hlim hprod
   exact hsame ▸ hsum.of_norm.hasSum
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

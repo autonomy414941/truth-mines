@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.MonicShiftReduction
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.MonicShiftReduction
 
 /-!
 # `: ϖ` Colon-Child Fibers and Two-State Constant-Valuation Transition
@@ -24,7 +24,7 @@ Establishes the Hermite-normal-form-free `: ϖ` child fiber bijection for finite
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
@@ -1437,4 +1437,4 @@ theorem childFiberCard_jump_and_flat {R : Type*}
           simp [hne]
         rw [hsum, Finset.sum_const, Finset.card_univ, smul_eq_mul, hMon_card1, one_mul, hreq]
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

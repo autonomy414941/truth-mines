@@ -35,8 +35,10 @@ For rank two, the quadratic congruence equation is $u^2-tu+c=0$; at odd moduli m
 
 ## Module Architecture
 
+The reusable arithmetic definitions and proofs now live in [Core/NumberTheory/Arith/MonogenicIdealZeta](../../Core/NumberTheory/Arith/MonogenicIdealZeta/README.md); the module descriptions below refer to that canonical location unless a Result statement or solution is explicitly named. The result retains its original transparent claims and corresponding solution declarations.
+
 - **Compiled and Kernel-Verified Foundation & Local Modules**:
-  - `Statement/IdealZeta.lean` & `Statement.lean`: Core definitions (`steinbergCharPoly`, `MonogenicOrder`, `localIdealCount`, `localReducedIdealCoeff`, `HasIndexIdeal`, `globalIdealCount`, `idealMoebius`, `globalReducedIdealCoeff`, `qBinom`) and the two public `Claim.*` propositions.
+  - `Basic.lean` & the Result `Statement.lean`: Core definitions (`steinbergCharPoly`, `MonogenicOrder`, `localIdealCount`, `localReducedIdealCoeff`, `HasIndexIdeal`, `globalIdealCount`, `idealMoebius`, `globalReducedIdealCoeff`, `qBinom`) and the two public `Claim.*` propositions.
   - `QBinomIdentities.lean`: Gaussian $q$-binomial simplex evaluation and Pascal recurrence, with the coefficient shift for reduced counts.
   - `NakayamaPeriodicity.lean`: Characteristic-free Jordan–Hölder uniformizer-power annihilation and mod-$\mathfrak{m}_R^k$ congruence periodicity of `localIdealCount` and `localReducedIdealCoeff`.
   - `LocalPolynomialIdeals.lean`: Monic reduction degree `monicDeg`, constant-term valuation `constVal`, Newton monic degree-preservation lifting, and Lagrange colon-colength identity `|R[X] ⧸ J| = q^{\operatorname{monicDeg} J} \cdot |R[X] ⧸ (J : \varpi)|`.
