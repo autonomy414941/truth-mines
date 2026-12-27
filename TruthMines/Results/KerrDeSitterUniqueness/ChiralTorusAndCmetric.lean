@@ -132,16 +132,16 @@ theorem upsilon_const_on_rect_of_typeD
     {U : Set OrbitPlane} (hO : IsOpen U) (hSub : orbitRect a₁ b₁ a₂ b₂ ⊆ U)
     {a logAbsEW K Qr WL : OrbitPlane → ℝ}
     (ha : ContDiffOn ℝ 2 a U) (hlogE : ContDiffOn ℝ 2 logAbsEW U)
-    (hGauss : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+    (hGauss : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
       conformalLaplacian μ a p = -Real.exp (2 * a p) * K p)
-    (hBianchiGB : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+    (hBianchiGB : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
       K p * Real.exp (2 * a p) - (1 / 3) * conformalLaplacian μ logAbsEW p =
         (Qr p - 1) * Real.exp (2 * a p) * WL p)
     (hNxA : ∀ y ∈ Icc a₂ b₂, dxConformal a (a₁, y) = 0 ∧ dxConformal a (b₁, y) = 0)
     (hNyA : ∀ x ∈ Icc a₁ b₁, dyConformal a (x, a₂) = 0 ∧ dyConformal a (x, b₂) = 0)
     (hNxE : ∀ y ∈ Icc a₂ b₂, dxConformal logAbsEW (a₁, y) = 0 ∧ dxConformal logAbsEW (b₁, y) = 0)
     (hNyE : ∀ x ∈ Icc a₁ b₁, dyConformal logAbsEW (x, a₂) = 0 ∧ dyConformal logAbsEW (x, b₂) = 0)
-    (hTypeD : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, Qr p = 1) :
+    (hTypeD : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, Qr p = 1) :
     let Υ : OrbitPlane → ℝ := fun p => a p + (1 / 3) * logAbsEW p
     (∀ p ∈ orbitRect a₁ b₁ a₂ b₂, dxConformal Υ p = 0 ∧ dyConformal Υ p = 0) ∧
     (∀ p ∈ orbitRect a₁ b₁ a₂ b₂, ∀ q ∈ orbitRect a₁ b₁ a₂ b₂, Υ p = Υ q) := by
@@ -168,9 +168,18 @@ theorem upsilon_const_on_rect_of_typeD
       directional_mul_real (directions 1) (differentiableAt_const (1 / 3 : ℝ)) hed,
       directional_const]
     ring
-  have hLapΥ : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, conformalLaplacian μ Υ p = 0 := by
+  have hLapΥ_cont : ContinuousOn (conformalLaplacian μ Υ) (orbitRect a₁ b₁ a₂ b₂) := by
+    unfold conformalLaplacian
+    have hcx := (contDiffOn_dxConformal (k := 0) hO
+      (contDiffOn_dxConformal (k := 1) hO hΥ2)).continuousOn.mono hSub
+    have hcy := (contDiffOn_dyConformal (k := 0) hO
+      (contDiffOn_dyConformal (k := 1) hO hΥ2)).continuousOn.mono hSub
+    exact (continuousOn_const.mul hcx).add hcy
+  have hLapΥ_ioo : ∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, conformalLaplacian μ Υ p = 0 := by
     intro p hp
-    have hpU : p ∈ U := hSub hp
+    have hpD : p ∈ orbitRect a₁ b₁ a₂ b₂ :=
+      ⟨Ioo_subset_Icc_self hp.1, Ioo_subset_Icc_self hp.2⟩
+    have hpU : p ∈ U := hSub hpD
     have hdx_ev : dxConformal Υ =ᶠ[𝓝 p] fun q => dxConformal a q + (1 / 3) * dxConformal logAbsEW q := by
       filter_upwards [hO.mem_nhds hpU] with q hq using hdx_lin q hq
     have hdy_ev : dyConformal Υ =ᶠ[𝓝 p] fun q => dyConformal a q + (1 / 3) * dyConformal logAbsEW q := by
@@ -202,6 +211,8 @@ theorem upsilon_const_on_rect_of_typeD
     unfold conformalLaplacian at htor
     unfold dxConformal dyConformal at htor ⊢
     linarith
+  have hLapΥ : ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, conformalLaplacian μ Υ p = 0 :=
+    continuousOn_orbitRect_eq_of_Ioo_eq h₁ h₂ hLapΥ_cont continuousOn_const hLapΥ_ioo
   refine rect_neumann_harmonic_const hμ h₁ h₂ hO hSub hΥ2 hLapΥ (fun y hy => ?_) (fun x hx => ?_)
   · have ha₁ : (a₁, y) ∈ U := hSub ⟨⟨le_rfl, h₁.le⟩, hy⟩
     have hb₁ : (b₁, y) ∈ U := hSub ⟨⟨h₁.le, le_rfl⟩, hy⟩

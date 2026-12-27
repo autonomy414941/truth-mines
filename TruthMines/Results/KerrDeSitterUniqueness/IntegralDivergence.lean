@@ -425,5 +425,224 @@ theorem rect_neumann_harmonic_const
     _ = f (q.1, q.2) := (hstep_y q.1 p.2 q.2 hq.1 hp.2 hq.2).symm
     _ = f q := rfl
 
+/-- Sequence of interior points in `(a₁, b₁) × (a₂, b₂)` converging to `p ∈ [a₁, b₁] × [a₂, b₂]`:
+consequently any `ContinuousOn` function on `orbitRect a₁ b₁ a₂ b₂` that is nonnegative on
+`Ioo a₁ b₁ ×ˢ Ioo a₂ b₂` (`a₁ < b₁`, `a₂ < b₂`) is nonnegative on all of `orbitRect a₁ b₁ a₂ b₂`. -/
+theorem continuousOn_orbitRect_nonneg_of_Ioo_nonneg
+    {a₁ b₁ a₂ b₂ : ℝ} (h₁ : a₁ < b₁) (h₂ : a₂ < b₂)
+    {f : OrbitPlane → ℝ} (hf : ContinuousOn f (orbitRect a₁ b₁ a₂ b₂))
+    (hIoo : ∀ q ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, 0 ≤ f q) :
+    ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, 0 ≤ f p := by
+  intro p hp
+  let cx : ℝ := (a₁ + b₁) / 2
+  let cy : ℝ := (a₂ + b₂) / 2
+  have hcx : cx ∈ Ioo a₁ b₁ := ⟨by dsimp [cx]; linarith, by dsimp [cx]; linarith⟩
+  have hcy : cy ∈ Ioo a₂ b₂ := ⟨by dsimp [cy]; linarith, by dsimp [cy]; linarith⟩
+  let seq : ℕ → OrbitPlane := fun n =>
+    ((1 - 1 / ((n : ℝ) + 2)) * p.1 + (1 / ((n : ℝ) + 2)) * cx,
+     (1 - 1 / ((n : ℝ) + 2)) * p.2 + (1 / ((n : ℝ) + 2)) * cy)
+  have hseq_Ioo : ∀ n : ℕ, seq n ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂ := by
+    intro n
+    have ht_pos : 0 < 1 / ((n : ℝ) + 2) := by positivity
+    have ht_lt : 1 / ((n : ℝ) + 2) < 1 := by
+      rw [div_lt_one (by positivity)]
+      linarith
+    have h1mt : 0 < 1 - 1 / ((n : ℝ) + 2) := sub_pos.mpr ht_lt
+    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+    · nlinarith [hp.1.1, hcx.1]
+    · nlinarith [hp.1.2, hcx.2]
+    · nlinarith [hp.2.1, hcy.1]
+    · nlinarith [hp.2.2, hcy.2]
+  have hseq_D : ∀ n : ℕ, seq n ∈ orbitRect a₁ b₁ a₂ b₂ := fun n =>
+    ⟨Ioo_subset_Icc_self (hseq_Ioo n).1, Ioo_subset_Icc_self (hseq_Ioo n).2⟩
+  have ht_zero : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 2)) atTop (𝓝 0) := by
+    have h1 : (fun n : ℕ => 1 / ((n : ℝ) + 2)) =
+        fun n : ℕ => 1 / (((n + 1 : ℕ) : ℝ) + 1) := by
+      funext n; push_cast; ring_nf
+    rw [h1]
+    exact tendsto_one_div_add_atTop_nhds_zero_nat.comp (tendsto_add_atTop_nat 1)
+  have hseq_lim : Tendsto seq atTop (𝓝 p) := by
+    have hx : Tendsto (fun n : ℕ => (1 - 1 / ((n : ℝ) + 2)) * p.1 + (1 / ((n : ℝ) + 2)) * cx)
+        atTop (𝓝 ((1 - 0) * p.1 + 0 * cx)) :=
+      ((tendsto_const_nhds.sub ht_zero).mul tendsto_const_nhds).add
+        (ht_zero.mul tendsto_const_nhds)
+    have hy : Tendsto (fun n : ℕ => (1 - 1 / ((n : ℝ) + 2)) * p.2 + (1 / ((n : ℝ) + 2)) * cy)
+        atTop (𝓝 ((1 - 0) * p.2 + 0 * cy)) :=
+      ((tendsto_const_nhds.sub ht_zero).mul tendsto_const_nhds).add
+        (ht_zero.mul tendsto_const_nhds)
+    have hp_eq : ((1 - (0 : ℝ)) * p.1 + 0 * cx, (1 - (0 : ℝ)) * p.2 + 0 * cy) = p := by
+      ext <;> simp
+    rw [← hp_eq]
+    exact hx.prodMk_nhds hy
+  have hf_lim : Tendsto (fun n => f (seq n)) atTop (𝓝 (f p)) :=
+    (hf p hp).tendsto.comp
+      (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hseq_lim
+        (Filter.Eventually.of_forall hseq_D))
+  exact ge_of_tendsto' hf_lim (fun n => hIoo (seq n) (hseq_Ioo n))
+
+/-- Any two `ContinuousOn` functions on `orbitRect a₁ b₁ a₂ b₂` (`a₁ < b₁`, `a₂ < b₂`)
+that agree on the open interior `Ioo a₁ b₁ ×ˢ Ioo a₂ b₂` agree on all of `orbitRect a₁ b₁ a₂ b₂`. -/
+theorem continuousOn_orbitRect_eq_of_Ioo_eq
+    {a₁ b₁ a₂ b₂ : ℝ} (h₁ : a₁ < b₁) (h₂ : a₂ < b₂)
+    {f g : OrbitPlane → ℝ}
+    (hf : ContinuousOn f (orbitRect a₁ b₁ a₂ b₂))
+    (hg : ContinuousOn g (orbitRect a₁ b₁ a₂ b₂))
+    (hIoo : ∀ q ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, f q = g q) :
+    ∀ p ∈ orbitRect a₁ b₁ a₂ b₂, f p = g p := by
+  intro p hp
+  have hle1 : 0 ≤ g p - f p :=
+    continuousOn_orbitRect_nonneg_of_Ioo_nonneg h₁ h₂ (hg.sub hf)
+      (fun q hq => by simp [hIoo q hq]) p hp
+  have hle2 : 0 ≤ f p - g p :=
+    continuousOn_orbitRect_nonneg_of_Ioo_nonneg h₁ h₂ (hf.sub hg)
+      (fun q hq => by simp [hIoo q hq]) p hp
+  linarith
+
+/-- The Lebesgue set integral over the open interior `Ioo a₁ b₁ ×ˢ Ioo a₂ b₂` equals the
+Lebesgue set integral over the closed rectangle `orbitRect a₁ b₁ a₂ b₂` (since the 4 boundary
+segments have 2D Lebesgue measure zero). -/
+theorem setIntegral_Ioo_prod_eq_orbitRect
+    (a₁ b₁ a₂ b₂ : ℝ) (f : OrbitPlane → ℝ) :
+    (∫ p in Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, f p) = ∫ p in orbitRect a₁ b₁ a₂ b₂, f p := by
+  have hsub : Ioo a₁ b₁ ×ˢ Ioo a₂ b₂ ⊆ orbitRect a₁ b₁ a₂ b₂ :=
+    fun p hp => ⟨Ioo_subset_Icc_self hp.1, Ioo_subset_Icc_self hp.2⟩
+  have hnull : volume (orbitRect a₁ b₁ a₂ b₂ \ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)) = 0 := by
+    let E₁ : Set OrbitPlane := ({a₁} : Set ℝ) ×ˢ Icc a₂ b₂
+    let E₂ : Set OrbitPlane := ({b₁} : Set ℝ) ×ˢ Icc a₂ b₂
+    let E₃ : Set OrbitPlane := Icc a₁ b₁ ×ˢ ({a₂} : Set ℝ)
+    let E₄ : Set OrbitPlane := Icc a₁ b₁ ×ˢ ({b₂} : Set ℝ)
+    have hcov : orbitRect a₁ b₁ a₂ b₂ \ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) ⊆
+        (E₁ ∪ E₂) ∪ (E₃ ∪ E₄) := by
+      intro p ⟨⟨hx, hy⟩, hnot⟩
+      rcases eq_or_lt_of_le hx.1 with hxa | hxa
+      · exact Or.inl (Or.inl ⟨hxa.symm, hy⟩)
+      · rcases eq_or_lt_of_le hx.2 with hxb | hxb
+        · exact Or.inl (Or.inr ⟨hxb, hy⟩)
+        · rcases eq_or_lt_of_le hy.1 with hya | hya
+          · exact Or.inr (Or.inl ⟨hx, hya.symm⟩)
+          · rcases eq_or_lt_of_le hy.2 with hyb | hyb
+            · exact Or.inr (Or.inr ⟨hx, hyb⟩)
+            · exact False.elim (hnot ⟨⟨hxa, hxb⟩, ⟨hya, hyb⟩⟩)
+    have hv1 : volume E₁ = 0 := by
+      rw [Measure.volume_eq_prod ℝ ℝ, Measure.prod_prod]; simp
+    have hv2 : volume E₂ = 0 := by
+      rw [Measure.volume_eq_prod ℝ ℝ, Measure.prod_prod]; simp
+    have hv3 : volume E₃ = 0 := by
+      rw [Measure.volume_eq_prod ℝ ℝ, Measure.prod_prod]; simp
+    have hv4 : volume E₄ = 0 := by
+      rw [Measure.volume_eq_prod ℝ ℝ, Measure.prod_prod]; simp
+    have hunion : volume ((E₁ ∪ E₂) ∪ (E₃ ∪ E₄)) = 0 :=
+      measure_union_null (measure_union_null hv1 hv2) (measure_union_null hv3 hv4)
+    exact measure_mono_null hcov hunion
+  have hae : (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂ : Set OrbitPlane) =ᵐ[volume] orbitRect a₁ b₁ a₂ b₂ := by
+    rw [ae_eq_set]
+    have hsub_emp : (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) \ orbitRect a₁ b₁ a₂ b₂ ⊆ ∅ :=
+      fun x hx => hx.2 (hsub hx.1)
+    exact ⟨measure_mono_null hsub_emp measure_empty, hnull⟩
+  exact setIntegral_congr_set hae
+
+/-- Automatic `O(sin δ) → 0` boundary-flux vanishing on `[0, π]²`:
+if each weighted flux component `w i p * Φ i p` (`i ∈ {0, 1}`) is continuous on `(0, π)²`
+and bounded by `|w i p * Φ i p| ≤ M * (Real.sin p.1 * Real.sin p.2)` (`0 ≤ M`) on `(0, π)²`,
+then `shrunkRectBoundaryFlux 0 Real.pi 0 Real.pi w Φ δ → 0` as `δ → 0⁺`. -/
+theorem shrunkRectBoundaryFlux_tendsto_zero_of_sin_mul_sin_bound
+    {w Φ : Fin 2 → OrbitPlane → ℝ} {M : ℝ} (hM : 0 ≤ M)
+    (hCont0 : ContinuousOn (fun p => w 0 p * Φ 0 p) (Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi))
+    (hCont1 : ContinuousOn (fun p => w 1 p * Φ 1 p) (Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi))
+    (hBound0 : ∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+      |w 0 p * Φ 0 p| ≤ M * (Real.sin p.1 * Real.sin p.2))
+    (hBound1 : ∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+      |w 1 p * Φ 1 p| ≤ M * (Real.sin p.1 * Real.sin p.2)) :
+    Tendsto (shrunkRectBoundaryFlux 0 Real.pi 0 Real.pi w Φ) (𝓝[>] 0) (𝓝 0) := by
+  have hpi2 : 0 < Real.pi / 2 := half_pos Real.pi_pos
+  have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
+      |shrunkRectBoundaryFlux 0 Real.pi 0 Real.pi w Φ δ| ≤
+        4 * Real.pi * M * Real.sin δ := by
+    filter_upwards [Ioo_mem_nhdsGT hpi2] with δ hδ
+    have hδ_le : δ ≤ Real.pi - δ := by linarith [hδ.2]
+    have hsinδ_pos : 0 < Real.sin δ :=
+      Real.sin_pos_of_pos_of_lt_pi hδ.1 (by linarith [hδ.2, Real.pi_pos])
+    have hsub_Ioo : Icc δ (Real.pi - δ) ⊆ Ioo 0 Real.pi :=
+      fun t ht => ⟨lt_of_lt_of_le hδ.1 ht.1, lt_of_le_of_lt ht.2 (by linarith [hδ.1])⟩
+    let fY : ℝ → ℝ := fun y =>
+      w 0 (Real.pi - δ, y) * Φ 0 (Real.pi - δ, y) - w 0 (δ, y) * Φ 0 (δ, y)
+    let fX : ℝ → ℝ := fun x =>
+      w 1 (x, Real.pi - δ) * Φ 1 (x, Real.pi - δ) - w 1 (x, δ) * Φ 1 (x, δ)
+    have hfY_cont : ContinuousOn fY (uIcc δ (Real.pi - δ)) := by
+      rw [uIcc_of_le hδ_le]
+      have hc1 : ContinuousOn (fun y => w 0 (Real.pi - δ, y) * Φ 0 (Real.pi - δ, y))
+          (Icc δ (Real.pi - δ)) :=
+        hCont0.comp (continuousOn_const.prodMk continuousOn_id)
+          (fun y hy => ⟨hsub_Ioo ⟨hδ_le, le_rfl⟩, hsub_Ioo hy⟩)
+      have hc2 : ContinuousOn (fun y => w 0 (δ, y) * Φ 0 (δ, y)) (Icc δ (Real.pi - δ)) :=
+        hCont0.comp (continuousOn_const.prodMk continuousOn_id)
+          (fun y hy => ⟨hsub_Ioo ⟨le_rfl, hδ_le⟩, hsub_Ioo hy⟩)
+      exact hc1.sub hc2
+    have hfX_cont : ContinuousOn fX (uIcc δ (Real.pi - δ)) := by
+      rw [uIcc_of_le hδ_le]
+      have hc1 : ContinuousOn (fun x => w 1 (x, Real.pi - δ) * Φ 1 (x, Real.pi - δ))
+          (Icc δ (Real.pi - δ)) :=
+        hCont1.comp (continuousOn_id.prodMk continuousOn_const)
+          (fun x hx => ⟨hsub_Ioo hx, hsub_Ioo ⟨hδ_le, le_rfl⟩⟩)
+      have hc2 : ContinuousOn (fun x => w 1 (x, δ) * Φ 1 (x, δ)) (Icc δ (Real.pi - δ)) :=
+        hCont1.comp (continuousOn_id.prodMk continuousOn_const)
+          (fun x hx => ⟨hsub_Ioo hx, hsub_Ioo ⟨le_rfl, hδ_le⟩⟩)
+      exact hc1.sub hc2
+    have hfY_bd : ∀ y ∈ uIoc δ (Real.pi - δ), ‖fY y‖ ≤ 2 * M * Real.sin δ := by
+      intro y hy
+      rw [uIoc_of_le hδ_le] at hy
+      have hyIcc : y ∈ Icc δ (Real.pi - δ) := ⟨hy.1.le, hy.2⟩
+      have hyIoo : y ∈ Ioo 0 Real.pi := hsub_Ioo hyIcc
+      have hsiny_le : Real.sin y ≤ 1 := Real.sin_le_one y
+      have hb1 := hBound0 (Real.pi - δ, y) ⟨hsub_Ioo ⟨hδ_le, le_rfl⟩, hyIoo⟩
+      have hb2 := hBound0 (δ, y) ⟨hsub_Ioo ⟨le_rfl, hδ_le⟩, hyIoo⟩
+      dsimp only at hb1 hb2
+      rw [Real.sin_pi_sub] at hb1
+      rw [Real.norm_eq_abs]
+      have htri : |fY y| ≤ |w 0 (Real.pi - δ, y) * Φ 0 (Real.pi - δ, y)| +
+          |w 0 (δ, y) * Φ 0 (δ, y)| := abs_sub _ _
+      have hm1 : M * (Real.sin δ * Real.sin y) ≤ M * Real.sin δ :=
+        mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hsinδ_pos.le hsiny_le) hM
+      linarith
+    have hfX_bd : ∀ x ∈ uIoc δ (Real.pi - δ), ‖fX x‖ ≤ 2 * M * Real.sin δ := by
+      intro x hx
+      rw [uIoc_of_le hδ_le] at hx
+      have hxIcc : x ∈ Icc δ (Real.pi - δ) := ⟨hx.1.le, hx.2⟩
+      have hxIoo : x ∈ Ioo 0 Real.pi := hsub_Ioo hxIcc
+      have hsinx_le : Real.sin x ≤ 1 := Real.sin_le_one x
+      have hb1 := hBound1 (x, Real.pi - δ) ⟨hxIoo, hsub_Ioo ⟨hδ_le, le_rfl⟩⟩
+      have hb2 := hBound1 (x, δ) ⟨hxIoo, hsub_Ioo ⟨le_rfl, hδ_le⟩⟩
+      dsimp only at hb1 hb2
+      rw [Real.sin_pi_sub] at hb1
+      rw [Real.norm_eq_abs]
+      have htri : |fX x| ≤ |w 1 (x, Real.pi - δ) * Φ 1 (x, Real.pi - δ)| +
+          |w 1 (x, δ) * Φ 1 (x, δ)| := abs_sub _ _
+      have hm1 : M * (Real.sin x * Real.sin δ) ≤ M * Real.sin δ :=
+        mul_le_mul_of_nonneg_left (mul_le_of_le_one_left hsinδ_pos.le hsinx_le) hM
+      linarith
+    have hIY := intervalIntegral.norm_integral_le_of_norm_le_const (f := fY) hfY_bd
+    have hIX := intervalIntegral.norm_integral_le_of_norm_le_const (f := fX) hfX_bd
+    rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hδ_le)] at hIY hIX
+    unfold shrunkRectBoundaryFlux
+    simp only [zero_add]
+    change |(∫ y in δ..(Real.pi - δ), fY y) + (∫ x in δ..(Real.pi - δ), fX x)| ≤ _
+    have htri_sum := abs_add_le (∫ y in δ..(Real.pi - δ), fY y) (∫ x in δ..(Real.pi - δ), fX x)
+    have hlen : Real.pi - δ - δ ≤ Real.pi := by linarith [hδ.1]
+    have hC_nn : 0 ≤ 2 * M * Real.sin δ := by positivity
+    nlinarith
+  have hlim_rhs : Tendsto (fun δ : ℝ => 4 * Real.pi * M * Real.sin δ) (𝓝[>] 0) (𝓝 0) := by
+    have hc : Continuous (fun δ : ℝ => 4 * Real.pi * M * Real.sin δ) :=
+      continuous_const.mul Real.continuous_sin
+    have ht : Tendsto (fun δ : ℝ => 4 * Real.pi * M * Real.sin δ) (𝓝[>] 0)
+        (𝓝 (4 * Real.pi * M * Real.sin 0)) :=
+      (hc.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    have h0 : 4 * Real.pi * M * Real.sin 0 = 0 := by simp
+    rwa [h0] at ht
+  have hlim_neg : Tendsto (fun δ : ℝ => -(4 * Real.pi * M * Real.sin δ)) (𝓝[>] 0) (𝓝 0) := by
+    simpa using hlim_rhs.neg
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim_neg hlim_rhs ?_ ?_
+  · filter_upwards [hev] with δ hδ using (abs_le.mp hδ).1
+  · filter_upwards [hev] with δ hδ using (abs_le.mp hδ).2
+
 end TruthMines.Results.KerrDeSitterUniqueness
 end

@@ -220,6 +220,109 @@ def fourCurrentKappa (lam₁ lam₂ μc νc : ℝ) (L A C beta : ℂ) : ℂ :=
 def trigHyperbolicDensity (μ : ℝ) (p : OrbitPlane) : ℝ :=
   1 / (4 * μ ^ 2 * (Real.sin p.1) ^ 2) + 1 / (4 * (Real.sin p.2) ^ 2)
 
+/-- Coulomb boost gauge PDE residual
+`Δ_μ λ - 2 μ⁻¹ ((∂_x V / V)(∂_y Y / V²) - (∂_y V / V)(∂_x Y / V²))`. -/
+def coulombGaugeEq (μ : ℝ) (V Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  conformalLaplacian μ lam p -
+    2 * μ⁻¹ *
+      ((dxConformal V p / V p) * (dyConformal Y p / (V p) ^ 2) -
+        (dyConformal V p / V p) * (dxConformal Y p / (V p) ^ 2))
+
+/-- Concrete Einstein-derived first Coulomb-gauge frame defect
+`T₁ = 2 ∂̄_μ a + conj(β) - conj(L) - A`. -/
+def coulombFrameDefectT1 (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  2 * dbarConformal μ (fun q => (a q : ℂ)) p +
+    starRingEnd ℂ (coulombBoostDrift μ V Y lam p) -
+    starRingEnd ℂ (wirtingerAreaGrad μ U V p) -
+    coulombShearA μ U V Y lam p
+
+/-- Concrete Einstein-derived second Coulomb-gauge frame defect
+`T₂ = 2 ∂_μ a - β - L - C`. -/
+def coulombFrameDefectT2 (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  2 * dzConformal μ (fun q => (a q : ℂ)) p -
+    coulombBoostDrift μ V Y lam p -
+    wirtingerAreaGrad μ U V p -
+    coulombShearC μ U V Y lam p
+
+/-- Concrete Einstein-derived positive-chirality self-dual Weyl off-diagonal scalar
+`N₊ = -(2 / 3) e^{-2a} (∂_μ A - (2 ∂_μ a - β - L) A)`. -/
+def coulombWeylNp (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  -(2 / 3 : ℂ) * (Real.exp (-(2 * a p)) : ℂ) *
+    (dzConformal μ (coulombShearA μ U V Y lam) p -
+      (2 * dzConformal μ (fun q => (a q : ℂ)) p -
+        coulombBoostDrift μ V Y lam p -
+        wirtingerAreaGrad μ U V p) * coulombShearA μ U V Y lam p)
+
+/-- Concrete Einstein-derived negative-chirality self-dual Weyl off-diagonal scalar
+`N₋ = -(2 / 3) e^{-2a} (∂̄_μ C - (2 ∂̄_μ a + conj(β) - conj(L)) C)`. -/
+def coulombWeylNm (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  -(2 / 3 : ℂ) * (Real.exp (-(2 * a p)) : ℂ) *
+    (dbarConformal μ (coulombShearC μ U V Y lam) p -
+      (2 * dbarConformal μ (fun q => (a q : ℂ)) p +
+        starRingEnd ℂ (coulombBoostDrift μ V Y lam p) -
+        starRingEnd ℂ (wirtingerAreaGrad μ U V p)) * coulombShearC μ U V Y lam p)
+
+/-- Concrete Einstein-derived positive-chirality Petrov Type-D Weyl defect `M₊ = N₊ + E`. -/
+def coulombTypeDDefectMp (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  coulombWeylNp μ U V a Y lam p + wirtingerSelfDualWeyl μ Λ U V a Y p
+
+/-- Concrete Einstein-derived negative-chirality Petrov Type-D Weyl defect `M₋ = N₋ + E`. -/
+def coulombTypeDDefectMm (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  coulombWeylNm μ U V a Y lam p + wirtingerSelfDualWeyl μ Λ U V a Y p
+
+/-- Real part of the `ρ³`-weighted self-dual Weyl Bochner flux `ρ³ ∇_μ(Re E)`. -/
+def weylBochnerGradRe (ρ : OrbitPlane → ℝ) (E : OrbitPlane → ℂ) : Fin 2 → OrbitPlane → ℝ
+  | 0 => fun p => (ρ p) ^ 3 * dxConformal (fun q => (E q).re) p
+  | 1 => fun p => (ρ p) ^ 3 * dyConformal (fun q => (E q).re) p
+
+/-- Imaginary part of the `ρ³`-weighted self-dual Weyl Bochner flux `ρ³ ∇_μ(Im E)`. -/
+def weylBochnerGradIm (ρ : OrbitPlane → ℝ) (E : OrbitPlane → ℂ) : Fin 2 → OrbitPlane → ℝ
+  | 0 => fun p => (ρ p) ^ 3 * dxConformal (fun q => (E q).im) p
+  | 1 => fun p => (ρ p) ^ 3 * dyConformal (fun q => (E q).im) p
+
+/-- Smooth `N = 2` two-horizon stationary axisymmetric Einstein–de Sitter exterior on the
+conformal orbit rectangle `[0, π]²` (`g = -U² dt² + V² (dφ - ω dt)² + e^{2a}(μ² dx² + dy²)`),
+with non-degenerate horizon/axis factorizations `U = sin x · u₀`, `V = sin y · v₀`,
+Dirichlet Coulomb boost gauge `λ = sin x sin y · lam₀`, axis-regularized twist 1-form
+`(Y_x / V² = sin x sin y · jx₀, Y_y / V² = sin y · jy₀)`, `ℤ₂ × ℤ₂` horizon/axis reflection
+symmetry, and the interior conformal Einstein + Virasoro + Coulomb-gauge PDEs.
+Crucially, **neither** `(I)–(II)`, `(L1)–(L4)`, `(B1)–(B2)`, **nor** the Horizon Zeroth Law,
+constant axis conical ratio, `E ≠ 0` existence, or shrunk-rectangle boundary-flux vanishing
+are assumed here: all of them are derived from these geometric data. -/
+def SmoothTwoHorizonConformalEinstein
+    (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ) : Prop :=
+  μ ≠ 0 ∧ 0 < Λ ∧
+  ∃ (Ω : Set OrbitPlane) (u₀ v₀ lam₀ jx₀ jy₀ : OrbitPlane → ℝ),
+    IsOpen Ω ∧
+    orbitRect 0 Real.pi 0 Real.pi ⊆ Ω ∧
+    ContDiffOn ℝ 3 u₀ Ω ∧
+    ContDiffOn ℝ 3 v₀ Ω ∧
+    ContDiffOn ℝ 3 a Ω ∧
+    ContDiffOn ℝ 3 lam₀ Ω ∧
+    ContDiffOn ℝ 1 jx₀ Ω ∧
+    ContDiffOn ℝ 1 jy₀ Ω ∧
+    ContDiffOn ℝ 3 Y (Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi) ∧
+    (∀ p ∈ orbitRect 0 Real.pi 0 Real.pi, 0 < u₀ p) ∧
+    (∀ p ∈ orbitRect 0 Real.pi 0 Real.pi, 0 < v₀ p) ∧
+    (∀ p ∈ Ω, U p = Real.sin p.1 * u₀ p) ∧
+    (∀ p ∈ Ω, V p = Real.sin p.2 * v₀ p) ∧
+    (∀ p ∈ Ω, lam p = Real.sin p.1 * Real.sin p.2 * lam₀ p) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+      dxConformal Y p / (V p) ^ 2 = Real.sin p.1 * Real.sin p.2 * jx₀ p) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+      dyConformal Y p / (V p) ^ 2 = Real.sin p.2 * jy₀ p) ∧
+    (∀ y ∈ Icc 0 Real.pi, dxConformal a (0, y) = 0 ∧ dxConformal a (Real.pi, y) = 0) ∧
+    (∀ x ∈ Icc 0 Real.pi, dyConformal a (x, 0) = 0 ∧ dyConformal a (x, Real.pi) = 0) ∧
+    (∀ y ∈ Icc 0 Real.pi, dxConformal v₀ (0, y) = 0 ∧ dxConformal v₀ (Real.pi, y) = 0) ∧
+    (∀ x ∈ Icc 0 Real.pi, dyConformal u₀ (x, 0) = 0 ∧ dyConformal u₀ (x, Real.pi) = 0) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, conformalEqV μ Λ U V a Y p = 0) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, conformalEqU μ Λ U V a Y p = 0) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, conformalEqY μ U V Y p = 0) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, conformalEqA μ U V a Y p = 0) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, virasoroSym μ U V a Y p = 0) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, virasoroIm μ U V a Y p = 0) ∧
+    (∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi, coulombGaugeEq μ V Y lam p = 0)
+
 /-! ### 3. Area-Metric `G₃ = V² h₂ + ρ² dθ²`, Bakry–Émery `N = 4` Ricci, and Slow-Rotation Definitions -/
 
 /-- Warped 3D area-metric `ρ`-weighted Laplacian
