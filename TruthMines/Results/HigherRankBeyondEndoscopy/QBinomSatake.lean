@@ -16,8 +16,8 @@ Proves:
    `x = q^{-z}` for `q > 1` and `Re(z) > 0`.
 3. Strict positivity / nonvanishing `qBinom_ofReal_ne_zero` for `x > 0`.
 4. Cauchy's `q`-binomial power-series identity `eulerProd_mul_completeHomogeneousSeries` and the
-   rank-`3` rational specialization `low_rank_n3_rational_formula` matching Deng–Espinosa
-   (`arXiv:2608.22431v1`, Theorem 1.2, Eq. (1.2)).
+   Gaussian polynomial evaluation
+   for the local series.
 -/
 
 @[expose] public section
@@ -386,57 +386,5 @@ theorem eulerProd_mul_completeHomogeneousSeries {r : ℕ} (w : Fin (r + 1) → �
         ring
     rw [hstep]
     exact ih (fun i : Fin (m + 1) => w i.castSucc)
-
-/-- Rank-`3` specialization of the closed-form local factor, matching Deng–Espinosa
-(`arXiv:2608.22431v1`, Theorem 1.2, Eq. (1.2)) symbol-for-symbol. -/
-theorem low_rank_n3_rational_formula (q e : ℕ) (hq : 1 < q) (z : ℂ) (hz : 0 < z.re) :
-    let x : ℂ := (q : ℂ) ^ (-z)
-    ((∏ j ∈ Finset.Icc 2 3,
-        (1 - (q : ℂ) ^ (-((((j - 1 : ℕ) : ℂ) * z) + 1))) /
-          (1 - (q : ℂ) ^ (-((j : ℂ) * z)))) *
-      qBinom e 2 x) =
-    ((1 - x ^ (e + 1)) * (1 - x ^ (e + 2)) *
-      (1 - (q : ℂ) ^ (-(1 : ℤ)) * x) * (1 - (q : ℂ) ^ (-(1 : ℤ)) * x ^ 2)) /
-      ((1 - x) * (1 - x ^ 2) ^ 2 * (1 - x ^ 3)) := by
-  intro x
-  have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (zero_lt_one.trans hq)
-  have hq_ne : (q : ℂ) ≠ 0 := by exact_mod_cast hq_pos.ne'
-  have hpow_eq : ∀ k : ℕ, x ^ k = (q : ℂ) ^ (-((k : ℂ) * z)) := by
-    intro k
-    dsimp only [x]
-    rw [Complex.cpow_def_of_ne_zero hq_ne, Complex.cpow_def_of_ne_zero hq_ne, ← Complex.exp_nat_mul]
-    congr 1
-    ring
-  have hnum_eq : ∀ k : ℕ,
-      (q : ℂ) ^ (-(((k : ℂ) * z) + 1)) = (q : ℂ) ^ (-(1 : ℤ)) * x ^ k := by
-    intro k
-    have hexp : -(((k : ℂ) * z) + 1) = (-1 : ℂ) + (-((k : ℂ) * z)) := by ring
-    rw [hexp, Complex.cpow_add _ _ hq_ne, Complex.cpow_neg_one, zpow_neg_one, ← hpow_eq k]
-  have hx_ne : ∀ k : ℕ, 1 ≤ k → 1 - x ^ k ≠ 0 := by
-    intro k hk hzero
-    rw [hpow_eq k] at hzero
-    have heq1 : (q : ℂ) ^ (-((k : ℂ) * z)) = 1 := (sub_eq_zero.mp hzero).symm
-    have hnorm := congrArg norm heq1
-    rw [norm_one, show (q : ℂ) = ((q : ℝ) : ℂ) from by norm_cast,
-      Complex.norm_cpow_eq_rpow_re_of_pos hq_pos] at hnorm
-    have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk
-    have hre : (-((k : ℂ) * z)).re < 0 := by
-      simp only [Complex.neg_re, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
-        zero_mul, sub_zero, Left.neg_neg_iff]
-      exact mul_pos hk_pos hz
-    have hlt : (q : ℝ) ^ (-((k : ℂ) * z)).re < 1 :=
-      Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hq) hre
-    linarith
-  rw [qBinom_eq_prod e 2 x (fun j hj => hx_ne j (Finset.mem_Icc.mp hj).1)]
-  have hI23 : Finset.Icc 2 3 = {2, 3} := by decide
-  have hI12 : Finset.Icc 1 2 = {1, 2} := by decide
-  rw [hI23, hI12, Finset.prod_pair (by decide), Finset.prod_pair (by decide)]
-  simp only [show (2 - 1 : ℕ) = 1 from rfl, show (3 - 1 : ℕ) = 2 from rfl]
-  rw [hnum_eq 1, hnum_eq 2, ← hpow_eq 2, ← hpow_eq 3]
-  have h1 : 1 - x ≠ 0 := by simpa using hx_ne 1 le_rfl
-  have h2 : 1 - x ^ 2 ≠ 0 := hx_ne 2 (by decide)
-  have h3 : 1 - x ^ 3 ≠ 0 := hx_ne 3 (by decide)
-  rw [pow_one]
-  field_simp [h1, h2, h3]
 
 end TruthMines.Results.HigherRankBeyondEndoscopy
