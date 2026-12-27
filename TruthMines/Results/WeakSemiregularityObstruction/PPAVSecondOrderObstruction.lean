@@ -593,7 +593,7 @@ theorem ppavHalfPeriod_product (L : PeriodPair) {a : ℂ} (ha : a ∉ L.lattice)
       linear_combination -hpEq
     rw [heqP]
     field_simp [hz0]
-    <;> ring
+    ring
   have hf0 : AnalyticAt ℂ f 0 := by
     have hP := L.analyticAt_weierstrassPExcept 0
     have ht : AnalyticAt ℂ
@@ -852,7 +852,8 @@ private theorem d5Square_e_ne : ppavSquarePeriodPair.weierstrassP (1/2) ≠ 0 :=
   have hz : (x : ℂ) ∉ ppavSquarePeriodPair.lattice := by
     simpa using d5Square_re_notMem hx hx1 0
   have hzA : (x : ℂ)+a ∉ ppavSquarePeriodPair.lattice := by
-    convert d5Square_re_notMem (x := x+1/2) (by linarith) (by linarith) 0 using 1 <;> simp [a]
+    convert d5Square_re_notMem (x := x+1/2) (by linarith) (by linarith) 0 using 1
+    simp [a]
   have hn : p x ≠ 0 := by
     intro hz0
     change 1 < (p x).re at hxp
@@ -1944,17 +1945,14 @@ private theorem d5NormalDerivative_difference (L : PeriodPair) (f g : ℂ → �
       exact hOsub w hw hwe
     have hfd : deriv f z = -lam/z^2+deriv g z := by
       rw [hfeq.deriv_eq]
+      have hdiv : HasDerivAt (fun w : ℂ => lam/w) (-lam/z^2) z := by
+        simpa only [div_eq_mul_inv,mul_neg,neg_mul] using (hasDerivAt_inv hz0).const_mul lam
       have hreg : DifferentiableAt ℂ g z := by
         have hdf := (han z hn).differentiableAt
-        have hdiv : DifferentiableAt ℂ (fun w : ℂ => lam/w) z :=
-          differentiableAt_const.div differentiableAt_id hz0
         have he : g =ᶠ[𝓝 z] (fun w => f w-lam/w) := by
           filter_upwards [hfeq] with w hw
           rw [hw]; ring
-        exact (hdf.sub hdiv).congr_of_eventuallyEq he
-      have hdiv : HasDerivAt (fun w : ℂ => lam/w) (-lam/z^2) z := by
-        convert (hasDerivAt_const z lam).div (hasDerivAt_id z) hz0 using 1
-        ring
+        exact (hdf.sub hdiv.differentiableAt).congr_of_eventuallyEq he
       exact (hdiv.add hreg.hasDerivAt).deriv
     have hpEq := L.weierstrassPExcept_def (0 : L.lattice) z
     norm_num at hpEq
@@ -1985,7 +1983,7 @@ private theorem d5NormalDerivative_difference (L : PeriodPair) (f g : ℂ → �
       apply h.congr
       exact Filter.Eventually.of_forall (fun y => by simpa using (hperiod (y-z) z hz).symm)
     · have hp := L.analyticOnNhd_weierstrassP z hz
-      have h := (han z hz).deriv.add (analyticAt_const.mul hp)
+      have h := (han z hz).deriv.add ((analyticAt_const (v := lam)).mul hp)
       apply h.congr
       filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz] with w hw
       have hn : w ∉ L.lattice := hw
@@ -2028,9 +2026,8 @@ private theorem d5HalfRatio_antiperiod (L : PeriodPair) {a C : ℂ}
     simpa only [p,L.deriv_weierstrassP] using (L.analyticOnNhd_weierstrassP (z+a) hza).differentiableAt.hasDerivAt
   have hd : HasDerivAt (fun w => (p w-e)*(p (w+a)-e))
       (L.derivWeierstrassP z*(p (z+a)-e)+(p z-e)*L.derivWeierstrassP (z+a)) z := by
-    have hlin : HasDerivAt (fun w : ℂ => w+a) 1 z := (hasDerivAt_id z).add_const a
-    have hPA : HasDerivAt (fun w : ℂ => p (w+a)) (L.derivWeierstrassP (z+a)) z := by
-      simpa only [mul_one, Function.comp_apply] using hpa.comp z hlin
+    have hPA : HasDerivAt (fun w : ℂ => p (w+a)) (L.derivWeierstrassP (z+a)) z :=
+      hpa.comp_add_const z a
     exact (hp.sub_const e).mul (hPA.sub_const e)
   have hd0 := hd.deriv.symm.trans heq.deriv_eq
   simp only [deriv_const] at hd0
@@ -2073,7 +2070,7 @@ private theorem d5NormalHalfShift_formula (L : PeriodPair) {a C : ℂ}
     apply AnalyticAt.div (by fun_prop) (by fun_prop)
     simp [hh0]
   have hLocR : ∀ᶠ z in 𝓝 0, z≠0 → D z+1/z=R z := by
-    filter_upwards [hh.continuousAt.eventually_ne (by rw [hh0]; norm_num)] with z hhz hz0
+    filter_upwards [hh.continuousAt.eventually_ne (y := 0) (by rw [hh0]; norm_num)] with z hhz hz0
     have hp := L.weierstrassPExcept_def (0 : L.lattice) z
     have hd := L.derivWeierstrassPExcept_def (0 : L.lattice) z
     norm_num at hp hd
@@ -2151,17 +2148,19 @@ private theorem d5NormalHalfShift_formula (L : PeriodPair) {a C : ℂ}
     by_cases hza : z+a∈L.lattice
     · have h := (hAtLat (z+a) hza).comp (f := fun y:ℂ=>y+a)
         (show AnalyticAt ℂ (fun y:ℂ=>y+a) z by fun_prop)
-      exact h.neg.congr (Filter.Eventually.of_forall fun y=>by rw [hanti,neg_neg])
+      exact h.neg.congr (Filter.Eventually.of_forall fun y=>by
+        change -H (y+a)=H y
+        rw [hanti,neg_neg])
     · have hp := L.analyticOnNhd_weierstrassP z hz
       have hd := L.analyticOnNhd_derivWeierstrassP z hz
       have hn : p z-e≠0 := by
         intro h; have h' := hprod z hz hza
-        change (p z-e)*(p(z+a)-e)=C at h'
+        change (p z-e)*(p (z+a)-e)=C at h'
         rw [h,zero_mul] at h'; exact hC h'.symm
       have hD : AnalyticAt ℂ D z := hd.div (analyticAt_const.mul (hp.sub analyticAt_const)) (mul_ne_zero (by norm_num) hn)
       have hf := (han (z+a) hza).comp (f := fun y:ℂ=>y+a)
         (show AnalyticAt ℂ (fun y:ℂ=>y+a) z by fun_prop)
-      have h := (hf.sub (han z hz)).sub (analyticAt_const.mul hD)
+      have h := (hf.sub (han z hz)).sub ((analyticAt_const (v := lam)).mul hD)
       apply h.congr
       filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz,
         (L.isClosed_lattice.isOpen_compl.preimage (continuous_id.add continuous_const)).mem_nhds hza] with w hw hwa
@@ -2589,8 +2588,13 @@ private theorem d5Twisted_to_SL4Cech (U : Set ℂ) (h0 : (0:ℂ)∈U)
       fun x hx=>⟨hVC α x ((hVO α x).1 hx.1),hx.2⟩
     have hrh := (hρholo α).mono hsub
     have hfh := (hFrame (a α) i k l).mono hsub'
-    simpa only [d5FrameMatAt,f,LinearMap.comp_smul,map_smul,Matrix.smul_apply,smul_eq_mul,
-      LinearMap.toMatrix'_apply,LinearMap.comp_apply,ContinuousLinearMap.coe_coe] using hrh.mul hfh
+    have hEntry : (fun x : X => d5FrameMatAt i x (f α x) k l) =
+        (fun x : X => ρ α x * d5FrameMatAt i x (frames (a α) x) k l) := by
+      funext x
+      unfold d5FrameMatAt f
+      simp only [LinearMap.comp_smul,map_smul,Matrix.smul_apply,smul_eq_mul]
+    rw [hEntry]
+    exact hrh.mul hfh
 
 end ActualUntwisting
 
@@ -2606,7 +2610,8 @@ private theorem d5Jet_product {R : Type*} [CommRing R] (t : R) (ht : t^3=0)
   rw [Matrix.add_mul,Matrix.mul_add,Matrix.mul_add]
   simp only [Matrix.smul_mul,Matrix.mul_smul,smul_smul]
   rw [show t*t=t^2 by ring,show t*t^2=t^3 by ring,show t^2*t=t^3 by ring,
-    show t^2*t^2=t^3*t by ring,ht,zero_mul,zero_smul,add_zero,zero_add]
+    show t^2*t^2=t^3*t by ring,ht,zero_mul]
+  simp only [zero_smul,add_zero]
 
 private theorem d5Jet_mul_cancel_complex {R : Type*} [CommRing R] [Algebra ℂ R]
     {t : R} (ht : t^2≠0) {z : ℂ} (h : t^2*algebraMap ℂ R z=0) : z=0 := by
