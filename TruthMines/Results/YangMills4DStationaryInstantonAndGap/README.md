@@ -1,0 +1,7 @@
+# Stationary SU(2) Wilson critical points and action gaps — incomplete handoff
+
+The exact five written claim types were imported from checkpoint bd25249666052a0613b781f68dc50a7ad05dcbec, unchanged. This branch is a work-in-progress backup, not a new Result submission. Claims concern classical stationary lattice fields, not the physical quantum mass gap.
+
+The imported helper code is relocated into the same package's Support subtree, preserving the accepted `YangMills4DStationaryGap` package. The previously verified 3/16 uniform stationary floor (own checkpoint 7df94524daac9e54b096b8228cf4d80e87c9b1c0) replaces the more extensive unmerged 2/7 argument solely at the perturbation conclusion where the computed action is below 3/16. This does not weaken the new theorem's conclusion or add an independent headline. Source namespaces and imports are adjusted accordingly, with verification pending.
+
+Current priority: complete `DeterminantExclusionZ4.lean` and `CartanAbelianGapAndTorsionZ4.lean`. Exact infinite-lattice noncollapse of equivariant finite-box minimizers is a separate unresolved step; no `Solution.lean` or full package assertion until every claim is actually proved and all gates pass. The source already reports successful author checks for finite even-torus existence, the rational GN estimate and Bochner identity, but they must be reverified on this branch. The size of the imported proof infrastructure is substantial, and no Ready PR is warranted before the complete independent mathematical scope and review feasibility have been checked.
