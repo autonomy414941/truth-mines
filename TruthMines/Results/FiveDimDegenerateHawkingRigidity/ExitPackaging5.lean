@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.FiveDimLinearizedModeClosure
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetInduction5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetsAndCalibration
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 
@@ -35,6 +35,119 @@ open scoped ContDiff Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
+
+private lemma rotT2_4_two_pi_int_mul (p q : ℤ) (X : Vec4) :
+    rotT2_4 (2 * Real.pi * (p : ℝ)) (2 * Real.pi * (q : ℝ)) X = X := by
+  have hsin : ∀ z : ℤ, Real.sin (2 * Real.pi * (z : ℝ)) = 0 := by
+    intro z
+    have h := Real.sin_int_mul_pi (2 * z)
+    push_cast at h
+    simpa [mul_comm, mul_left_comm, mul_assoc] using h
+  have hcos : ∀ z : ℤ, Real.cos (2 * Real.pi * (z : ℝ)) = 1 := by
+    intro z
+    simpa [mul_comm] using Real.cos_int_mul_two_pi z
+  unfold rotT2_4 mkVec4
+  ext i
+  fin_cases i <;> simp [hcos, hsin]
+
+/-- Helical `2π`-periodic `U(1)` preservation at rational resonances `m₁ Ω₁ + m₂ Ω₂ = 0`. -/
+theorem helical_rational_resonance_preserves_periodic_u1_killing
+    {Ω₁ Ω₂ : ℝ} {m₁ m₂ : ℤ}
+    (hm_ne : m₁ ≠ 0 ∨ m₂ ≠ 0)
+    (hres0 : (m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂ = 0) :
+    ∃ p q : ℤ,
+      (p ≠ 0 ∨ q ≠ 0) ∧
+      Int.gcd p q = 1 ∧
+      m₁ * p + m₂ * q = 0 ∧
+      (∀ θ₁ θ₂ ψ : ℝ,
+        (m₁ : ℝ) * (θ₁ + (p : ℝ) * ψ) + (m₂ : ℝ) * (θ₂ + (q : ℝ) * ψ) =
+          (m₁ : ℝ) * θ₁ + (m₂ : ℝ) * θ₂) ∧
+      (∀ x : Vec5, rotT2_5 ((p : ℝ) * (2 * Real.pi)) ((q : ℝ) * (2 * Real.pi)) x = x) ∧
+      (∀ s ψ : ℝ, ∀ x : Vec5,
+        stationaryFlow5 Ω₁ Ω₂ s (rotT2_5 ((p : ℝ) * ψ) ((q : ℝ) * ψ) x) =
+          rotT2_5 ((p : ℝ) * ψ) ((q : ℝ) * ψ) (stationaryFlow5 Ω₁ Ω₂ s x)) ∧
+      ((Ω₁ ≠ 0 ∨ Ω₂ ≠ 0) →
+        ∃ ω_hel : ℝ, ω_hel ≠ 0 ∧ Ω₁ = (p : ℝ) * ω_hel ∧ Ω₂ = (q : ℝ) * ω_hel) := by
+  let g : ℕ := Int.gcd m₁ m₂
+  have hg_ne0 : g ≠ 0 := by
+    dsimp [g]
+    intro hg0
+    have ⟨h1, h2⟩ := Int.gcd_eq_zero_iff.mp hg0
+    rcases hm_ne with hm1 | hm2
+    · exact hm1 h1
+    · exact hm2 h2
+  have hg_pos : (0 : ℤ) < (g : ℤ) := by exact_mod_cast Nat.pos_of_ne_zero hg_ne0
+  have hdvd1 : (g : ℤ) ∣ m₁ := Int.gcd_dvd_left m₁ m₂
+  have hdvd2 : (g : ℤ) ∣ m₂ := Int.gcd_dvd_right m₁ m₂
+  let p : ℤ := m₂ / (g : ℤ)
+  let q : ℤ := -(m₁ / (g : ℤ))
+  have hm₂_eq : m₂ = p * (g : ℤ) := (Int.ediv_mul_cancel hdvd2).symm
+  have hm₁_eq : m₁ = (-q) * (g : ℤ) := by
+    dsimp [q]; rw [neg_neg]; exact (Int.ediv_mul_cancel hdvd1).symm
+  have hpq_ne : p ≠ 0 ∨ q ≠ 0 := by
+    by_contra hboth
+    push Not at hboth
+    rcases hm_ne with hm1 | hm2
+    · apply hm1; rw [hm₁_eq, hboth.2]; simp
+    · apply hm2; rw [hm₂_eq, hboth.1]; simp
+  have hcoprime : Int.gcd p q = 1 := by
+    have h1 : Int.gcd m₁ m₂ = Int.gcd ((-q) * (g : ℤ)) (p * (g : ℤ)) := by
+      rw [← hm₁_eq, ← hm₂_eq]
+    rw [Int.gcd_mul_right] at h1
+    have hnat_abs : (g : ℤ).natAbs = g := Int.natAbs_natCast g
+    rw [hnat_abs] at h1
+    have h2 : Int.gcd (-q) p = 1 := by
+      have hmul : 1 * g = Int.gcd (-q) p * g := by simpa [g] using h1
+      exact (Nat.mul_left_inj hg_ne0).mp hmul.symm
+    simpa [Int.gcd_comm, Int.gcd_neg] using h2
+  have horth_z : m₁ * p + m₂ * q = 0 := by
+    rw [hm₁_eq, hm₂_eq]; ring
+  have horth_r : (m₁ : ℝ) * (p : ℝ) + (m₂ : ℝ) * (q : ℝ) = 0 := by
+    exact_mod_cast horth_z
+  refine ⟨p, q, hpq_ne, hcoprime, horth_z, ?_, ?_, ?_, ?_⟩
+  · intro θ₁ θ₂ ψ
+    calc
+      (m₁ : ℝ) * (θ₁ + (p : ℝ) * ψ) + (m₂ : ℝ) * (θ₂ + (q : ℝ) * ψ)
+          = ((m₁ : ℝ) * θ₁ + (m₂ : ℝ) * θ₂) + ((m₁ : ℝ) * (p : ℝ) + (m₂ : ℝ) * (q : ℝ)) * ψ := by
+            ring
+      _ = (m₁ : ℝ) * θ₁ + (m₂ : ℝ) * θ₂ := by rw [horth_r, zero_mul, add_zero]
+  · intro x
+    unfold rotT2_5
+    rw [show (p : ℝ) * (2 * Real.pi) = 2 * Real.pi * (p : ℝ) by ring,
+      show (q : ℝ) * (2 * Real.pi) = 2 * Real.pi * (q : ℝ) by ring,
+      rotT2_4_two_pi_int_mul, embed4_5_proj4]
+  · intro s ψ x
+    exact stationaryFlow5_comm_rotT2_5 Ω₁ Ω₂ s ((p : ℝ) * ψ) ((q : ℝ) * ψ) x
+  · intro hΩ_ne
+    have hg_r_ne : ((g : ℤ) : ℝ) ≠ 0 := by exact_mod_cast hg_pos.ne'
+    have hres_pq : (p : ℝ) * Ω₂ = (q : ℝ) * Ω₁ := by
+      have h1 : (m₁ : ℝ) = -(q : ℝ) * ((g : ℤ) : ℝ) := by exact_mod_cast hm₁_eq
+      have h2 : (m₂ : ℝ) = (p : ℝ) * ((g : ℤ) : ℝ) := by exact_mod_cast hm₂_eq
+      rw [h1, h2] at hres0
+      have hfac : (-(q : ℝ) * Ω₁ + (p : ℝ) * Ω₂) * ((g : ℤ) : ℝ) = 0 := by linarith
+      have := (mul_eq_zero.mp hfac).resolve_right hg_r_ne
+      linarith
+    rcases hpq_ne with hp_ne | hq_ne
+    · have hp_r_ne : (p : ℝ) ≠ 0 := by exact_mod_cast hp_ne
+      let ω_hel : ℝ := Ω₁ / (p : ℝ)
+      have hΩ₁ : Ω₁ = (p : ℝ) * ω_hel := by dsimp [ω_hel]; field_simp [hp_r_ne]
+      have hΩ₂ : Ω₂ = (q : ℝ) * ω_hel := by
+        dsimp [ω_hel]; field_simp [hp_r_ne]; linarith [hres_pq]
+      have hω_ne : ω_hel ≠ 0 := by
+        intro h0
+        rw [h0, mul_zero] at hΩ₁ hΩ₂
+        rcases hΩ_ne with h1 | h2 <;> contradiction
+      exact ⟨ω_hel, hω_ne, hΩ₁, hΩ₂⟩
+    · have hq_r_ne : (q : ℝ) ≠ 0 := by exact_mod_cast hq_ne
+      let ω_hel : ℝ := Ω₂ / (q : ℝ)
+      have hΩ₂ : Ω₂ = (q : ℝ) * ω_hel := by dsimp [ω_hel]; field_simp [hq_r_ne]
+      have hΩ₁ : Ω₁ = (p : ℝ) * ω_hel := by
+        dsimp [ω_hel]; field_simp [hq_r_ne]; linarith [hres_pq]
+      have hω_ne : ω_hel ≠ 0 := by
+        intro h0
+        rw [h0, mul_zero] at hΩ₁ hΩ₂
+        rcases hΩ_ne with h1 | h2 <;> contradiction
+      exact ⟨ω_hel, hω_ne, hΩ₁, hΩ₂⟩
 
 /-- Subcollar `U(S, r₁) = {x ∈ S.collarDomain5 | |S.r_fn (proj4 x)| < r₁}` around `S.horizonSet5`. -/
 def subcollarDomain5 (S : CompactT2HorizonShell3) (r₁ : ℝ) : Set Vec5 :=
