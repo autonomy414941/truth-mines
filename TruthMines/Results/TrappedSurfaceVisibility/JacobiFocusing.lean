@@ -3732,4 +3732,1859 @@ theorem no_interior_focal_point_to_frontier
     hU_sh_open hα_sh_sm hα_sh_0 hdom_sh hfut (fun _ => rfl) hJ_sh_sm hJ_sh_foc hDJ_sh_pos
     horth_sh h2nd_sh
 
+
+/-! ### 4. Parallel-Screen Jacobi Focusing ODE and Two-Leg `gramDet2` Non-Expansion -/
+
+/-- Linearity in the initial surface velocity `curveVelocity γ 0` of the covariant derivative
+`Jacobi.alongRate D (ι ∘ γ) (fun ε => V (γ ε)) 0` for any smooth ambient vector section `V`
+along a smooth map `ι : B → M`. -/
+private lemma alongRate_pullback_linear
+    {M : Type*} [TopologicalSpace M] [ChartedSpace V₄ M] [IsManifold I₄ ∞ M]
+    (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
+    {B : Type*} [TopologicalSpace B] [ChartedSpace V₂ B] [IsManifold I₂ ∞ B]
+    {ι : B → M} (hι : ContMDiff I₂ I₄ ∞ ι)
+    {U_B : Set B} (hU_B : IsOpen U_B) {y₀ : B} (hy₀ : y₀ ∈ U_B)
+    {V : (y : B) → TangentSpace I₄ (ι y)}
+    (hV : ContMDiffOn I₂ (𝓘(ℝ, V₄)).tangent ∞
+      (fun y => TotalSpace.mk' V₄ (ι y) (V y)) U_B)
+    {γ₀ γ₁ γ_w : ℝ → B}
+    (hγ₀ : ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ γ₀ 0) (hγ₀_0 : γ₀ 0 = y₀)
+    (hγ₁ : ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ γ₁ 0) (hγ₁_0 : γ₁ 0 = y₀)
+    (hγw : ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ γ_w 0) (hγw_0 : γ_w 0 = y₀)
+    {c₀ c₁ : ℝ}
+    (hw_eq : id (α := V₂) (curveVelocity (I := I₂) γ_w 0) =
+      c₀ • id (α := V₂) (curveVelocity (I := I₂) γ₀ 0) +
+        c₁ • id (α := V₂) (curveVelocity (I := I₂) γ₁ 0)) :
+    id (α := V₄) (Jacobi.alongRate D (ι ∘ γ_w) (fun ε => V (γ_w ε)) 0) =
+      c₀ • id (α := V₄) (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => V (γ₀ ε)) 0) +
+        c₁ • id (α := V₄) (Jacobi.alongRate D (ι ∘ γ₁) (fun ε => V (γ₁ ε)) 0) := by
+  let p₀ := ι y₀
+  let c := chartAt V₄ p₀
+  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas p₀
+  have hp₀ : p₀ ∈ c.source := mem_chart_source V₄ p₀
+  let e_B := chartAt V₂ y₀
+  have he_B : e_B ∈ IsManifold.maximalAtlas I₂ ∞ B := IsManifold.chart_mem_maximalAtlas y₀
+  have hy₀_src : y₀ ∈ e_B.source := mem_chart_source V₂ y₀
+  let z₀ : V₂ := e_B y₀
+  have hz₀_tgt : z₀ ∈ e_B.target := e_B.map_source hy₀_src
+  have hz₀_symm : e_B.symm z₀ = y₀ := e_B.left_inv hy₀_src
+  let G_V : B → V₄ := fun y => mvfderiv I₄ c (ι y) (V y)
+  have hV_at : ContMDiffAt I₂ (𝓘(ℝ, V₄)).tangent ∞
+      (fun y => TotalSpace.mk' V₄ (ι y) (V y)) y₀ :=
+    hV.contMDiffAt (hU_B.mem_nhds hy₀)
+  have hT : ContMDiffAt (𝓘(ℝ, V₄)).tangent (𝓘(ℝ, V₄)).tangent ∞
+      (tangentMap I₄ I₄ c) (TotalSpace.mk' V₄ p₀ (V y₀)) :=
+    (contMDiffAt_of_mem_maximalAtlas hc hp₀).contMDiffAt_tangentMap (by simp)
+  have h2 := (contMDiff_snd_tangentBundle_modelSpace (n := ∞) V₄ I₄).contMDiffAt
+    (x := tangentMap I₄ I₄ c (TotalSpace.mk' V₄ p₀ (V y₀)))
+  have hGV_at : ContMDiffAt I₂ I₄ ∞ G_V y₀ := h2.comp y₀ (hT.comp y₀ hV_at)
+  let G_loc : V₂ → V₄ := fun z => G_V (e_B.symm z)
+  let ι_loc : V₂ → V₄ := fun z => c (ι (e_B.symm z))
+  have hsymm_at : ContMDiffAt I₂ I₂ ∞ e_B.symm z₀ :=
+    contMDiffAt_symm_of_mem_maximalAtlas he_B hz₀_tgt
+  have hGloc_cd : ContDiffAt ℝ ∞ G_loc z₀ :=
+    ((by rw [hz₀_symm]; exact hGV_at : ContMDiffAt I₂ I₄ ∞ G_V (e_B.symm z₀)).comp z₀
+      hsymm_at).contDiffAt
+  have hιloc_cd : ContDiffAt ℝ ∞ ι_loc z₀ :=
+    (((by rw [hz₀_symm]; exact (contMDiffAt_of_mem_maximalAtlas hc hp₀).comp y₀ (hι y₀) :
+        ContMDiffAt I₂ I₄ ∞ ((c : M → V₄) ∘ ι) (e_B.symm z₀))).comp z₀ hsymm_at).contDiffAt
+  let Γ₀ := AtlasChart.connectionSymbol (Module.finBasis ℝ V₄) c D p₀
+  let L : V₂ →L[ℝ] V₄ :=
+    fderiv ℝ G_loc z₀ + (Γ₀ (G_V y₀)).comp (fderiv ℝ ι_loc z₀)
+  have h_eval : ∀ (γ : ℝ → B), ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ γ 0 → γ 0 = y₀ →
+      mvfderiv I₄ c p₀
+        (show TangentSpace I₄ p₀ from
+          (Jacobi.alongRate D (ι ∘ γ) (fun ε => V (γ ε)) 0 : V₄)) =
+      L (mvfderiv I₂ e_B y₀
+        (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ 0 : V₂))) := by
+    intro γ hγ hγ0
+    have hιγ_at : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ (ι ∘ γ) 0 :=
+      ContMDiffAt.comp (g := ι) (f := γ) 0 (hι (γ 0)) hγ
+    have hVγ_at : Jacobi.SmoothAt (ι ∘ γ) (fun ε => V (γ ε)) 0 := by
+      unfold Jacobi.SmoothAt Jacobi.fieldLift
+      exact ContMDiffAt.comp (g := fun y => TotalSpace.mk' V₄ (ι y) (V y)) (f := γ) 0
+        (by rw [hγ0]; exact hV_at) hγ
+    have hp_γ : (ι ∘ γ) 0 ∈ c.source := by dsimp; rw [hγ0]; exact hp₀
+    have hy_γ : γ 0 ∈ e_B.source := by rw [hγ0]; exact hy₀_src
+    have hr := Jacobi.alongRate_chart D c hc hp_γ hιγ_at hVγ_at
+    let ξ : V₂ := mvfderiv I₂ e_B y₀
+      (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ 0 : V₂))
+    have hd_eB : HasDerivAt (fun ε => e_B (γ ε)) ξ 0 := by
+      have hd := chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas he_B hy_γ) hγ
+      change HasDerivAt (fun ε => e_B (γ ε)) (chartVelocity e_B γ 0) 0 at hd
+      have hξ_eq : chartVelocity e_B γ 0 = ξ := by
+        unfold chartVelocity
+        dsimp only [ξ]
+        revert hγ0; generalize γ 0 = y_pt; intro hγ0; subst hγ0; rfl
+      rwa [hξ_eq] at hd
+    have hev_G : chartField c (ι ∘ γ) (fun ε => V (γ ε)) =ᶠ[𝓝 (0 : ℝ)]
+        fun ε => G_loc (e_B (γ ε)) := by
+      filter_upwards [hγ.continuousAt.preimage_mem_nhds (e_B.open_source.mem_nhds hy_γ)]
+        with ε hε_src
+      change G_V (γ ε) = G_V (e_B.symm (e_B (γ ε)))
+      rw [e_B.left_inv hε_src]
+    have hd_G : deriv (chartField c (ι ∘ γ) (fun ε => V (γ ε))) 0 =
+        fderiv ℝ G_loc z₀ ξ := by
+      rw [hev_G.deriv_eq]
+      have hz_eq : e_B (γ 0) = z₀ := by dsimp [z₀]; rw [hγ0]
+      have hG_diff : DifferentiableAt ℝ G_loc (e_B (γ 0)) := by
+        rw [hz_eq]; exact hGloc_cd.differentiableAt (by simp)
+      have hcomp := (hG_diff.hasFDerivAt.comp_hasDerivAt 0 hd_eB).deriv
+      rwa [hz_eq] at hcomp
+    have hev_ι : (fun ε => c ((ι ∘ γ) ε)) =ᶠ[𝓝 (0 : ℝ)] (ι_loc ∘ fun ε => e_B (γ ε)) := by
+      filter_upwards [hγ.continuousAt.preimage_mem_nhds (e_B.open_source.mem_nhds hy_γ)]
+        with ε hε_src
+      change c (ι (γ ε)) = c (ι (e_B.symm (e_B (γ ε))))
+      rw [e_B.left_inv hε_src]
+    have hcv_eq : chartVelocity c (ι ∘ γ) 0 = fderiv ℝ ι_loc z₀ ξ := by
+      have hd_c := chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas hc hp_γ) hιγ_at
+      have hz_eq : e_B (γ 0) = z₀ := by dsimp [z₀]; rw [hγ0]
+      have hι_diff : DifferentiableAt ℝ ι_loc (e_B (γ 0)) := by
+        rw [hz_eq]; exact hιloc_cd.differentiableAt (by simp)
+      have hcomp := (hι_diff.hasFDerivAt.comp_hasDerivAt 0 hd_eB).congr_of_eventuallyEq hev_ι
+      rw [hz_eq] at hcomp
+      exact hd_c.unique hcomp
+    have hLHS : mvfderiv I₄ c p₀
+        (show TangentSpace I₄ p₀ from
+          (Jacobi.alongRate D (ι ∘ γ) (fun ε => V (γ ε)) 0 : V₄)) =
+        chartField c (ι ∘ γ) (Jacobi.alongRate D (ι ∘ γ) (fun ε => V (γ ε))) 0 := by
+      unfold chartField
+      have hp_eq : (ι ∘ γ) 0 = p₀ := by dsimp [p₀]; rw [hγ0]
+      revert hp_eq
+      generalize hq : (ι ∘ γ) 0 = q_pt
+      intro hp_eq; subst hp_eq; rfl
+    have hcf0 : chartField c (ι ∘ γ) (fun ε => V (γ ε)) 0 = G_V y₀ := by
+      change G_V (γ 0) = G_V y₀; rw [hγ0]
+    have hΓ_eq : AtlasChart.connectionSymbol (Module.finBasis ℝ V₄) c D ((ι ∘ γ) 0) = Γ₀ := by
+      dsimp [Γ₀, p₀]; rw [hγ0]
+    rw [hLHS, hr, hd_G, hcf0, hcv_eq, hΓ_eq]
+    rfl
+  have hew := h_eval γ_w hγw hγw_0
+  have he0 := h_eval γ₀ hγ₀ hγ₀_0
+  have he1 := h_eval γ₁ hγ₁ hγ₁_0
+  have hlin_ξ : mvfderiv I₂ e_B y₀
+      (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ_w 0 : V₂)) =
+    c₀ • mvfderiv I₂ e_B y₀ (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ₀ 0 : V₂)) +
+      c₁ • mvfderiv I₂ e_B y₀ (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ₁ 0 : V₂)) := by
+    have h : (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ_w 0 : V₂)) =
+        c₀ • (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ₀ 0 : V₂)) +
+          c₁ • (show TangentSpace I₂ y₀ from (curveVelocity (I := I₂) γ₁ 0 : V₂)) := hw_eq
+    rw [h, map_add, map_smul, map_smul]
+  have hcomb : mvfderiv I₄ c p₀
+      (show TangentSpace I₄ p₀ from
+        (Jacobi.alongRate D (ι ∘ γ_w) (fun ε => V (γ_w ε)) 0 : V₄)) =
+    mvfderiv I₄ c p₀
+      (c₀ • (show TangentSpace I₄ p₀ from
+          (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => V (γ₀ ε)) 0 : V₄)) +
+        c₁ • (show TangentSpace I₄ p₀ from
+          (Jacobi.alongRate D (ι ∘ γ₁) (fun ε => V (γ₁ ε)) 0 : V₄))) := by
+    rw [hew, hlin_ξ, map_add, map_smul, map_smul, ← he0, ← he1, map_add, map_smul, map_smul]
+  exact congrArg (fun v : TangentSpace I₄ p₀ => (v : V₄))
+    ((AtlasChart.deriv_invertible c hc hp₀).injective hcomb)
+
+/-- Symmetry and second-fundamental-form pairing identity for any smooth normal section `ν` along
+a smooth `2`-surface map `ι : B → M` under a compatible torsion-free connection `D`. -/
+private lemma normal_weingarten_symm
+    {M : Type*} [TopologicalSpace M] [ChartedSpace V₄ M] [IsManifold I₄ ∞ M]
+    (g : LorentzianMetric I₄ M)
+    (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
+    (hcompat : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    {B : Type*} [TopologicalSpace B] [ChartedSpace V₂ B] [IsManifold I₂ ∞ B]
+    {ι : B → M} (hι : ContMDiff I₂ I₄ ∞ ι)
+    {e_B : OpenPartialHomeomorph B V₂} (he_B : e_B ∈ IsManifold.maximalAtlas I₂ ∞ B)
+    {U_B : Set B} (hU_B : IsOpen U_B) (hsub_B : U_B ⊆ e_B.source)
+    {y₀ : B} (hy₀ : y₀ ∈ U_B)
+    {ν : (y : B) → TangentSpace I₄ (ι y)}
+    (hν_sm : ContMDiffOn I₂ (𝓘(ℝ, V₄)).tangent ∞
+      (fun y => TotalSpace.mk' V₄ (ι y) (ν y)) U_B)
+    (hν_orth : ∀ y ∈ U_B, ∀ w : TangentSpace I₂ y,
+      g.form (ι y) (mfderiv I₂ I₄ ι y w) (ν y) = 0)
+    (u₀ u₁ : TangentSpace I₂ y₀) :
+    let γ₀ := surfaceChartCurve e_B y₀ u₀
+    let γ₁ := surfaceChartCurve e_B y₀ u₁
+    g.form (ι y₀) (mfderiv I₂ I₄ ι y₀ u₀)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₁) (fun ε => ν (γ₁ ε)) 0 : V₄)) =
+      g.form (ι y₀) (mfderiv I₂ I₄ ι y₀ u₁)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 : V₄)) ∧
+    g.form (ι y₀) (mfderiv I₂ I₄ ι y₀ u₀)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 : V₄)) =
+      -g.form (ι y₀) (ν y₀)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (curveVelocity (I := I₄) (ι ∘ γ₀)) 0 : V₄)) := by
+  intro γ₀ γ₁
+  have hy₀_src : y₀ ∈ e_B.source := hsub_B hy₀
+  let ξ₀ : V₂ := mvfderiv I₂ e_B y₀ u₀
+  let ξ₁ : V₂ := mvfderiv I₂ e_B y₀ u₁
+  let L_aff : ℝ × ℝ → V₂ := fun z => e_B y₀ + z.1 • ξ₀ + z.2 • ξ₁
+  have hL_sm : ContDiff ℝ ∞ L_aff :=
+    (contDiff_const.add (contDiff_fst.smul contDiff_const)).add (contDiff_snd.smul contDiff_const)
+  let V_tgt : Set V₂ := e_B.target ∩ e_B.symm ⁻¹' (U_B ∩ e_B.source)
+  have hV_open : IsOpen V_tgt :=
+    e_B.continuousOn_symm.isOpen_inter_preimage e_B.open_target (hU_B.inter e_B.open_source)
+  have h00_V : L_aff (0, 0) ∈ V_tgt := by
+    have hL00 : L_aff (0, 0) = e_B y₀ := by dsimp [L_aff]; simp
+    rw [hL00]
+    exact ⟨e_B.map_source hy₀_src,
+      show e_B.symm (e_B y₀) ∈ U_B ∩ e_B.source by
+        rw [e_B.left_inv hy₀_src]; exact ⟨hy₀, hy₀_src⟩⟩
+  let O_2 : Set (ℝ × ℝ) := L_aff ⁻¹' V_tgt
+  have hO2_open : IsOpen O_2 := hV_open.preimage hL_sm.continuous
+  have h00_O2 : ((0 : ℝ), (0 : ℝ)) ∈ O_2 := h00_V
+  let Ψ_B : ℝ × ℝ → B := fun z => e_B.symm (L_aff z)
+  have hΨ_sm : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I₂ ∞ Ψ_B O_2 := fun z hz =>
+    ((contMDiffAt_symm_of_mem_maximalAtlas he_B hz.1).comp z
+      hL_sm.contDiffAt.contMDiffAt).contMDiffWithinAt
+  have hΨ_maps : ∀ z ∈ O_2, Ψ_B z ∈ U_B ∩ e_B.source := fun z hz => hz.2
+  have hΨ_00 : Ψ_B (0, 0) = y₀ := by
+    dsimp [Ψ_B, L_aff]; simp [e_B.left_inv hy₀_src]
+  have hΨ_t0 : ∀ t₀ : ℝ, Ψ_B (t₀, 0) = γ₀ t₀ := fun t₀ => by
+    dsimp [Ψ_B, L_aff, γ₀, surfaceChartCurve, ξ₀]; simp
+  have hΨ_t1 : ∀ t₁ : ℝ, Ψ_B (0, t₁) = γ₁ t₁ := fun t₁ => by
+    dsimp [Ψ_B, L_aff, γ₁, surfaceChartCurve, ξ₁]; simp
+  let α_B : ℝ × ℝ → M := ι ∘ Ψ_B
+  have hα_sm : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I₄ ∞ α_B O_2 := hι.comp_contMDiffOn hΨ_sm
+  obtain ⟨δ₀, hδ₀, hγ₀_maps, hγ₀_sm, hγ₀_0_raw, hγ₀_vel_raw⟩ :=
+    surfaceChartCurve_spec he_B hU_B hy₀ hy₀_src u₀
+  obtain ⟨δ₁, hδ₁, hγ₁_maps, hγ₁_sm, hγ₁_0_raw, hγ₁_vel_raw⟩ :=
+    surfaceChartCurve_spec he_B hU_B hy₀ hy₀_src u₁
+  have hγ₀_0 : γ₀ 0 = y₀ := hγ₀_0_raw
+  have hγ₀_vel : curveVelocity (I := I₂) γ₀ 0 = u₀ := hγ₀_vel_raw
+  have hγ₁_0 : γ₁ 0 = y₀ := hγ₁_0_raw
+  have hγ₁_vel : curveVelocity (I := I₂) γ₁ 0 = u₁ := hγ₁_vel_raw
+  -- Velocity of `ι ∘ γ_a` at `0`
+  let one_r : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) := (1 : ℝ)
+  have hvel_ι0 : (curveVelocity (I := I₄) (ι ∘ γ₀) 0 : V₄) = mfderiv I₂ I₄ ι y₀ u₀ := by
+    have h0_I : (0 : ℝ) ∈ Ioo (-δ₀) δ₀ := ⟨neg_neg_of_pos hδ₀, hδ₀⟩
+    have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+      (g := ι) (f := γ₀) 0
+      ((hι (γ₀ 0)).mdifferentiableAt (by simp))
+      ((hγ₀_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I)).mdifferentiableAt (by simp)) one_r
+    have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ₀ 0 one_r =
+        (show TangentSpace I₂ (γ₀ 0) from (u₀ : V₂)) := hγ₀_vel
+    change (mfderiv 𝓘(ℝ, ℝ) I₄ (ι ∘ γ₀) 0 one_r : V₄) = _
+    rw [hc, hv]
+    revert hγ₀_0; generalize γ₀ 0 = z_pt; intro hpt; subst hpt; rfl
+  have hvel_ι1 : (curveVelocity (I := I₄) (ι ∘ γ₁) 0 : V₄) = mfderiv I₂ I₄ ι y₀ u₁ := by
+    have h0_I : (0 : ℝ) ∈ Ioo (-δ₁) δ₁ := ⟨neg_neg_of_pos hδ₁, hδ₁⟩
+    have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+      (g := ι) (f := γ₁) 0
+      ((hι (γ₁ 0)).mdifferentiableAt (by simp))
+      ((hγ₁_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I)).mdifferentiableAt (by simp)) one_r
+    have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ₁ 0 one_r =
+        (show TangentSpace I₂ (γ₁ 0) from (u₁ : V₂)) := hγ₁_vel
+    change (mfderiv 𝓘(ℝ, ℝ) I₄ (ι ∘ γ₁) 0 one_r : V₄) = _
+    rw [hc, hv]
+    revert hγ₁_0; generalize γ₁ 0 = z_pt; intro hpt; subst hpt; rfl
+  -- Part 2 first: 1-parameter differentiation along `ι ∘ γ₀`
+  have h_diag : g.form (ι y₀) (mfderiv I₂ I₄ ι y₀ u₀)
+      (show TangentSpace I₄ (ι y₀) from
+        (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 : V₄)) =
+    -g.form (ι y₀) (ν y₀)
+      (show TangentSpace I₄ (ι y₀) from
+        (Jacobi.alongRate D (ι ∘ γ₀) (curveVelocity (I := I₄) (ι ∘ γ₀)) 0 : V₄)) := by
+    have h0_I : (0 : ℝ) ∈ Ioo (-δ₀) δ₀ := ⟨neg_neg_of_pos hδ₀, hδ₀⟩
+    have hγ₀_at := hγ₀_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I)
+    have hιγ₀_at : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ (ι ∘ γ₀) 0 := (hι (γ₀ 0)).comp 0 hγ₀_at
+    have hV_vel : Jacobi.SmoothAt (ι ∘ γ₀) (curveVelocity (I := I₄) (ι ∘ γ₀)) 0 := by
+      unfold Jacobi.SmoothAt Jacobi.fieldLift
+      have h := tangentLift_smoothAt hιγ₀_at
+      rw [modelWithCornersSelf_prod] at h; exact h
+    have hν_γ₀ : Jacobi.SmoothAt (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 := by
+      unfold Jacobi.SmoothAt Jacobi.fieldLift
+      exact ContMDiffAt.comp (g := fun y => TotalSpace.mk' V₄ (ι y) (ν y)) (f := γ₀) 0
+        (by rw [hγ₀_0]; exact hν_sm.contMDiffAt (hU_B.mem_nhds hy₀)) hγ₀_at
+    have hm := Jacobi.metric_along_deriv g.toPseudoRiemannianMetric D hcompat hιγ₀_at hV_vel hν_γ₀
+    have hev0 : (fun ε => g.form ((ι ∘ γ₀) ε) (curveVelocity (I := I₄) (ι ∘ γ₀) ε) (ν (γ₀ ε))) =ᶠ[𝓝 (0 : ℝ)]
+        fun _ => (0 : ℝ) := by
+      filter_upwards [isOpen_Ioo.mem_nhds h0_I] with ε hε
+      have hγ_ε := hγ₀_sm.contMDiffAt (isOpen_Ioo.mem_nhds hε)
+      have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+        (g := ι) (f := γ₀) ε
+        ((hι (γ₀ ε)).mdifferentiableAt (by simp))
+        (hγ_ε.mdifferentiableAt (by simp)) (1 : ℝ)
+      unfold curveVelocity
+      change g.form (ι (γ₀ ε)) (mfderiv 𝓘(ℝ, ℝ) I₄ (ι ∘ γ₀) ε (1 : ℝ)) (ν (γ₀ ε)) = 0
+      rw [hc]
+      exact hν_orth (γ₀ ε) (hγ₀_maps ε hε).1 _
+    have hsum0 := hm.unique ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev0)
+    have hp0 : (ι ∘ γ₀) 0 = ι y₀ := congrArg ι hγ₀_0
+    have hterm1 : g.form ((ι ∘ γ₀) 0)
+        (Jacobi.alongRate D (ι ∘ γ₀) (curveVelocity (I := I₄) (ι ∘ γ₀)) 0) (ν (γ₀ 0)) =
+      g.form (ι y₀) (ν y₀)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (curveVelocity (I := I₄) (ι ∘ γ₀)) 0 : V₄)) := by
+      rw [g.symmetric]
+      change g.form ((ι ∘ γ₀) 0) (show TangentSpace I₄ ((ι ∘ γ₀) 0) from id (α := V₄) (ν (γ₀ 0)))
+        (show TangentSpace I₄ ((ι ∘ γ₀) 0) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (curveVelocity (I := I₄) (ι ∘ γ₀)) 0 : V₄)) = _
+      have hν0 : id (α := V₄) (ν (γ₀ 0)) = id (α := V₄) (ν y₀) := by rw [hγ₀_0]
+      rw [hν0]
+      revert hp0; generalize (ι ∘ γ₀) 0 = q_pt; intro hp0; subst hp0; rfl
+    have hterm2 : g.form ((ι ∘ γ₀) 0) (curveVelocity (I := I₄) (ι ∘ γ₀) 0)
+        (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0) =
+      g.form (ι y₀) (mfderiv I₂ I₄ ι y₀ u₀)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 : V₄)) := by
+      change g.form ((ι ∘ γ₀) 0)
+        (show TangentSpace I₄ ((ι ∘ γ₀) 0) from (curveVelocity (I := I₄) (ι ∘ γ₀) 0 : V₄))
+        (show TangentSpace I₄ ((ι ∘ γ₀) 0) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 : V₄)) = _
+      rw [hvel_ι0]
+      revert hp0; generalize (ι ∘ γ₀) 0 = q_pt; intro hp0; subst hp0; rfl
+    rw [hterm1, hterm2] at hsum0
+    linarith
+  refine ⟨?_, h_diag⟩
+  -- Part 1: mixed symmetry via `alongRate_comm_of_torsion_free` on `α_B`
+  let η₁ : ℝ → M := fun t₁ => α_B (0, t₁)
+  let X₁ : (t₁ : ℝ) → TangentSpace I₄ (η₁ t₁) :=
+    fun t₁ => curveVelocity (I := I₄) (fun t₀ => α_B (t₀, t₁)) 0
+  let N₁ : (t₁ : ℝ) → TangentSpace I₄ (η₁ t₁) := fun t₁ => ν (Ψ_B (0, t₁))
+  let η₀ : ℝ → M := fun t₀ => α_B (t₀, 0)
+  let X₀ : (t₀ : ℝ) → TangentSpace I₄ (η₀ t₀) :=
+    fun t₀ => curveVelocity (I := I₄) (fun t₁ => α_B (t₀, t₁)) 0
+  let N₀ : (t₀ : ℝ) → TangentSpace I₄ (η₀ t₀) := fun t₀ => ν (Ψ_B (t₀, 0))
+  have hη₁_eq : η₁ = ι ∘ γ₁ := funext fun t₁ => congrArg ι (hΨ_t1 t₁)
+  have hη₀_eq : η₀ = ι ∘ γ₀ := funext fun t₀ => congrArg ι (hΨ_t0 t₀)
+  have hη₁_at : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ η₁ 0 :=
+    ContMDiffAt.comp (f := fun t₁ : ℝ => ((0 : ℝ), t₁)) 0
+      (hα_sm.contMDiffAt (hO2_open.mem_nhds h00_O2))
+      (contDiffAt_const.prodMk (contDiffAt_id (x := (0 : ℝ)))).contMDiffAt
+  have hη₀_at : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ η₀ 0 :=
+    ContMDiffAt.comp (f := fun t₀ : ℝ => (t₀, (0 : ℝ))) 0
+      (hα_sm.contMDiffAt (hO2_open.mem_nhds h00_O2))
+      ((contDiffAt_id (x := (0 : ℝ))).prodMk contDiffAt_const).contMDiffAt
+  have hN₁_at : Jacobi.SmoothAt η₁ N₁ 0 := by
+    unfold Jacobi.SmoothAt Jacobi.fieldLift
+    exact ContMDiffAt.comp (g := fun y => TotalSpace.mk' V₄ (ι y) (ν y)) (f := fun t₁ => Ψ_B (0, t₁)) 0
+      (by rw [hΨ_00]; exact hν_sm.contMDiffAt (hU_B.mem_nhds hy₀))
+      (ContMDiffAt.comp (f := fun t₁ : ℝ => ((0 : ℝ), t₁)) 0
+        (hΨ_sm.contMDiffAt (hO2_open.mem_nhds h00_O2))
+        (contDiffAt_const.prodMk (contDiffAt_id (x := (0 : ℝ)))).contMDiffAt)
+  have hN₀_at : Jacobi.SmoothAt η₀ N₀ 0 := by
+    unfold Jacobi.SmoothAt Jacobi.fieldLift
+    exact ContMDiffAt.comp (g := fun y => TotalSpace.mk' V₄ (ι y) (ν y)) (f := fun t₀ => Ψ_B (t₀, 0)) 0
+      (by rw [hΨ_00]; exact hν_sm.contMDiffAt (hU_B.mem_nhds hy₀))
+      (ContMDiffAt.comp (f := fun t₀ : ℝ => (t₀, (0 : ℝ))) 0
+        (hΨ_sm.contMDiffAt (hO2_open.mem_nhds h00_O2))
+        ((contDiffAt_id (x := (0 : ℝ))).prodMk contDiffAt_const).contMDiffAt)
+  have hX₁_at : Jacobi.SmoothAt η₁ X₁ 0 := by
+    let c := chartAt V₄ (η₁ 0)
+    have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas _
+    have hp : η₁ 0 ∈ c.source := mem_chart_source V₄ _
+    apply Jacobi.smoothAt_of_chartField hη₁_at
+    let O_c : Set (ℝ × ℝ) := O_2 ∩ α_B ⁻¹' c.source
+    have hO_c : IsOpen O_c := hα_sm.continuousOn.isOpen_inter_preimage hO2_open c.open_source
+    let F_c : ℝ × ℝ → V₄ := fun z => c (α_B z)
+    have hF_sm : ContDiffOn ℝ ∞ F_c O_c := fun z hz =>
+      ((contMDiffAt_of_mem_maximalAtlas hc hz.2).comp z
+        (hα_sm.contMDiffAt (hO2_open.mem_nhds hz.1))).contDiffAt.contDiffWithinAt
+    have hF_d1 : ContDiffAt ℝ ∞ (fun z => fderiv ℝ F_c z) (0, 0) :=
+      (hF_sm.contDiffAt (hO_c.mem_nhds ⟨h00_O2, hp⟩)).fderiv_right (by simp)
+    have hcd : ContDiffAt ℝ ∞ (fun t₁ => fderiv ℝ F_c (0, t₁) ((1 : ℝ), (0 : ℝ))) 0 :=
+      (ContDiffAt.comp (f := fun t₁ : ℝ => ((0 : ℝ), t₁)) (g := fun z => fderiv ℝ F_c z) 0 hF_d1
+        (contDiffAt_const.prodMk (contDiffAt_id (x := (0 : ℝ))))).clm_apply contDiffAt_const
+    apply hcd.congr_of_eventuallyEq
+    have hmem : {t₁ : ℝ | ((0 : ℝ), t₁) ∈ O_c} ∈ 𝓝 (0 : ℝ) :=
+      (hO_c.preimage (continuous_const.prodMk continuous_id)).mem_nhds ⟨h00_O2, hp⟩
+    filter_upwards [hmem] with t₁ ht₁
+    have hline : HasDerivAt (fun t₀ : ℝ => (t₀, t₁)) ((1 : ℝ), (0 : ℝ)) 0 :=
+      (hasDerivAt_id (0 : ℝ)).prodMk (hasDerivAt_const (0 : ℝ) t₁)
+    have hsl : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ (fun t₀ => α_B (t₀, t₁)) 0 :=
+      ContMDiffAt.comp (f := fun t₀ : ℝ => (t₀, t₁)) 0
+        (hα_sm.contMDiffAt (hO2_open.mem_nhds ht₁.1))
+        ((contDiffAt_id (x := (0 : ℝ))).prodMk contDiffAt_const).contMDiffAt
+    have h1 := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₄) (I'' := I₄)
+      (g := (c : M → V₄)) (f := fun t₀ => α_B (t₀, t₁)) 0
+      ((contMDiffAt_of_mem_maximalAtlas hc ht₁.2).mdifferentiableAt (by simp))
+      (hsl.mdifferentiableAt (by simp)) (1 : ℝ)
+    have h2 : mfderiv 𝓘(ℝ, ℝ) I₄ ((c : M → V₄) ∘ fun t₀ => α_B (t₀, t₁)) 0 (1 : ℝ) =
+        fderiv ℝ F_c (0, t₁) ((1 : ℝ), (0 : ℝ)) := by
+      rw [mfderiv_eq_fderiv]
+      exact (((hF_sm.contDiffAt (hO_c.mem_nhds ht₁)).differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt 0 hline).deriv
+    exact h1.symm.trans h2
+  have hX₀_at : Jacobi.SmoothAt η₀ X₀ 0 := by
+    let c := chartAt V₄ (η₀ 0)
+    have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas _
+    have hp : η₀ 0 ∈ c.source := mem_chart_source V₄ _
+    apply Jacobi.smoothAt_of_chartField hη₀_at
+    let O_c : Set (ℝ × ℝ) := O_2 ∩ α_B ⁻¹' c.source
+    have hO_c : IsOpen O_c := hα_sm.continuousOn.isOpen_inter_preimage hO2_open c.open_source
+    let F_c : ℝ × ℝ → V₄ := fun z => c (α_B z)
+    have hF_sm : ContDiffOn ℝ ∞ F_c O_c := fun z hz =>
+      ((contMDiffAt_of_mem_maximalAtlas hc hz.2).comp z
+        (hα_sm.contMDiffAt (hO2_open.mem_nhds hz.1))).contDiffAt.contDiffWithinAt
+    have hF_d1 : ContDiffAt ℝ ∞ (fun z => fderiv ℝ F_c z) (0, 0) :=
+      (hF_sm.contDiffAt (hO_c.mem_nhds ⟨h00_O2, hp⟩)).fderiv_right (by simp)
+    have hcd : ContDiffAt ℝ ∞ (fun t₀ => fderiv ℝ F_c (t₀, 0) ((0 : ℝ), (1 : ℝ))) 0 :=
+      (ContDiffAt.comp (f := fun t₀ : ℝ => (t₀, (0 : ℝ))) (g := fun z => fderiv ℝ F_c z) 0 hF_d1
+        ((contDiffAt_id (x := (0 : ℝ))).prodMk contDiffAt_const)).clm_apply contDiffAt_const
+    apply hcd.congr_of_eventuallyEq
+    have hmem : {t₀ : ℝ | (t₀, (0 : ℝ)) ∈ O_c} ∈ 𝓝 (0 : ℝ) :=
+      (hO_c.preimage (continuous_id.prodMk continuous_const)).mem_nhds ⟨h00_O2, hp⟩
+    filter_upwards [hmem] with t₀ ht₀
+    have hline : HasDerivAt (fun t₁ : ℝ => (t₀, t₁)) ((0 : ℝ), (1 : ℝ)) 0 :=
+      (hasDerivAt_const (0 : ℝ) t₀).prodMk (hasDerivAt_id (0 : ℝ))
+    have hsl : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ (fun t₁ => α_B (t₀, t₁)) 0 :=
+      ContMDiffAt.comp (f := fun t₁ : ℝ => (t₀, t₁)) 0
+        (hα_sm.contMDiffAt (hO2_open.mem_nhds ht₀.1))
+        (contDiffAt_const.prodMk (contDiffAt_id (x := (0 : ℝ)))).contMDiffAt
+    have h1 := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₄) (I'' := I₄)
+      (g := (c : M → V₄)) (f := fun t₁ => α_B (t₀, t₁)) 0
+      ((contMDiffAt_of_mem_maximalAtlas hc ht₀.2).mdifferentiableAt (by simp))
+      (hsl.mdifferentiableAt (by simp)) (1 : ℝ)
+    have h2 : mfderiv 𝓘(ℝ, ℝ) I₄ ((c : M → V₄) ∘ fun t₁ => α_B (t₀, t₁)) 0 (1 : ℝ) =
+        fderiv ℝ F_c (t₀, 0) ((0 : ℝ), (1 : ℝ)) := by
+      rw [mfderiv_eq_fderiv]
+      exact (((hF_sm.contDiffAt (hO_c.mem_nhds ht₀)).differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt 0 hline).deriv
+    exact h1.symm.trans h2
+  have hm₁ := Jacobi.metric_along_deriv g.toPseudoRiemannianMetric D hcompat hη₁_at hX₁_at hN₁_at
+  have hm₀ := Jacobi.metric_along_deriv g.toPseudoRiemannianMetric D hcompat hη₀_at hX₀_at hN₀_at
+  have hev₁ : (fun t₁ => g.form (η₁ t₁) (X₁ t₁) (N₁ t₁)) =ᶠ[𝓝 (0 : ℝ)] fun _ => (0 : ℝ) := by
+    have hmem : {t₁ : ℝ | ((0 : ℝ), t₁) ∈ O_2} ∈ 𝓝 (0 : ℝ) :=
+      (hO2_open.preimage (continuous_const.prodMk continuous_id)).mem_nhds h00_O2
+    filter_upwards [hmem] with t₁ ht₁
+    have hsl : ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ (fun t₀ => Ψ_B (t₀, t₁)) 0 :=
+      ContMDiffAt.comp (f := fun t₀ : ℝ => (t₀, t₁)) 0
+        (hΨ_sm.contMDiffAt (hO2_open.mem_nhds ht₁))
+        ((contDiffAt_id (x := (0 : ℝ))).prodMk contDiffAt_const).contMDiffAt
+    have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+      (g := ι) (f := fun t₀ => Ψ_B (t₀, t₁)) 0
+      ((hι (Ψ_B (0, t₁))).mdifferentiableAt (by simp))
+      (hsl.mdifferentiableAt (by simp)) (1 : ℝ)
+    dsimp only [X₁, N₁, η₁, α_B]
+    unfold curveVelocity
+    change g.form (ι (Ψ_B (0, t₁)))
+      (mfderiv 𝓘(ℝ, ℝ) I₄ (ι ∘ fun t₀ => Ψ_B (t₀, t₁)) 0 (1 : ℝ)) (ν (Ψ_B (0, t₁))) = 0
+    rw [hc]
+    exact hν_orth (Ψ_B (0, t₁)) (hΨ_maps (0, t₁) ht₁).1 _
+  have hev₀ : (fun t₀ => g.form (η₀ t₀) (X₀ t₀) (N₀ t₀)) =ᶠ[𝓝 (0 : ℝ)] fun _ => (0 : ℝ) := by
+    have hmem : {t₀ : ℝ | (t₀, (0 : ℝ)) ∈ O_2} ∈ 𝓝 (0 : ℝ) :=
+      (hO2_open.preimage (continuous_id.prodMk continuous_const)).mem_nhds h00_O2
+    filter_upwards [hmem] with t₀ ht₀
+    have hsl : ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ (fun t₁ => Ψ_B (t₀, t₁)) 0 :=
+      ContMDiffAt.comp (f := fun t₁ : ℝ => (t₀, t₁)) 0
+        (hΨ_sm.contMDiffAt (hO2_open.mem_nhds ht₀))
+        (contDiffAt_const.prodMk (contDiffAt_id (x := (0 : ℝ)))).contMDiffAt
+    have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+      (g := ι) (f := fun t₁ => Ψ_B (t₀, t₁)) 0
+      ((hι (Ψ_B (t₀, 0))).mdifferentiableAt (by simp))
+      (hsl.mdifferentiableAt (by simp)) (1 : ℝ)
+    dsimp only [X₀, N₀, η₀, α_B]
+    unfold curveVelocity
+    change g.form (ι (Ψ_B (t₀, 0)))
+      (mfderiv 𝓘(ℝ, ℝ) I₄ (ι ∘ fun t₁ => Ψ_B (t₀, t₁)) 0 (1 : ℝ)) (ν (Ψ_B (t₀, 0))) = 0
+    rw [hc]
+    exact hν_orth (Ψ_B (t₀, 0)) (hΨ_maps (t₀, 0) ht₀).1 _
+  have hs₁ := hm₁.unique ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev₁)
+  have hs₀ := hm₀.unique ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev₀)
+  have hcomm := alongRate_comm_of_torsion_free D ht hO2_open h00_O2 hα_sm
+  change Jacobi.alongRate D η₀ X₀ 0 = Jacobi.alongRate D η₁ X₁ 0 at hcomm
+  have hDN₁ : (Jacobi.alongRate D η₁ N₁ 0 : V₄) =
+      Jacobi.alongRate D (ι ∘ γ₁) (fun ε => ν (γ₁ ε)) 0 :=
+    Jacobi.alongRate_congr_germ (t := (0 : ℝ)) D (Filter.EventuallyEq.of_eq hη₁_eq)
+      (Filter.Eventually.of_forall fun t₁ => by dsimp only [N₁]; rw [hΨ_t1 t₁])
+  have hDN₀ : (Jacobi.alongRate D η₀ N₀ 0 : V₄) =
+      Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 :=
+    Jacobi.alongRate_congr_germ (t := (0 : ℝ)) D (Filter.EventuallyEq.of_eq hη₀_eq)
+      (Filter.Eventually.of_forall fun t₀ => by dsimp only [N₀]; rw [hΨ_t0 t₀])
+  have hX₁_0 : (X₁ 0 : V₄) = mfderiv I₂ I₄ ι y₀ u₀ := by
+    have heq : (fun t₀ => α_B (t₀, 0)) = ι ∘ γ₀ := funext fun t₀ => congrArg ι (hΨ_t0 t₀)
+    dsimp only [X₁]; rw [heq]; exact hvel_ι0
+  have hX₀_0 : (X₀ 0 : V₄) = mfderiv I₂ I₄ ι y₀ u₁ := by
+    have heq : (fun t₁ => α_B (0, t₁)) = ι ∘ γ₁ := funext fun t₁ => congrArg ι (hΨ_t1 t₁)
+    dsimp only [X₀]; rw [heq]; exact hvel_ι1
+  have hp_α00 : α_B (0, 0) = ι y₀ := congrArg ι hΨ_00
+  have hN₁_0 : (N₁ 0 : V₄) = ν y₀ := by dsimp only [N₁]; rw [hΨ_00]
+  have hN₀_0 : (N₀ 0 : V₄) = ν y₀ := by dsimp only [N₀]; rw [hΨ_00]
+  have ht₁_1 : g.form (η₁ 0) (Jacobi.alongRate D η₁ X₁ 0) (N₁ 0) =
+      g.form (ι y₀) (show TangentSpace I₄ (ι y₀) from (Jacobi.alongRate D η₀ X₀ 0 : V₄)) (ν y₀) := by
+    rw [← hcomm]
+    change g.form (α_B (0, 0))
+      (show TangentSpace I₄ (α_B (0, 0)) from (Jacobi.alongRate D η₀ X₀ 0 : V₄))
+      (show TangentSpace I₄ (α_B (0, 0)) from (N₁ 0 : V₄)) = _
+    rw [hN₁_0]
+    revert hp_α00; generalize α_B (0, 0) = q_pt; intro hp_α00; subst hp_α00; rfl
+  have ht₀_1 : g.form (η₀ 0) (Jacobi.alongRate D η₀ X₀ 0) (N₀ 0) =
+      g.form (ι y₀) (show TangentSpace I₄ (ι y₀) from (Jacobi.alongRate D η₀ X₀ 0 : V₄)) (ν y₀) := by
+    change g.form (α_B (0, 0))
+      (show TangentSpace I₄ (α_B (0, 0)) from (Jacobi.alongRate D η₀ X₀ 0 : V₄))
+      (show TangentSpace I₄ (α_B (0, 0)) from (N₀ 0 : V₄)) = _
+    rw [hN₀_0]
+    revert hp_α00; generalize α_B (0, 0) = q_pt; intro hp_α00; subst hp_α00; rfl
+  have ht₁_2 : g.form (η₁ 0) (X₁ 0) (Jacobi.alongRate D η₁ N₁ 0) =
+      g.form (ι y₀) (mfderiv I₂ I₄ ι y₀ u₀)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₁) (fun ε => ν (γ₁ ε)) 0 : V₄)) := by
+    change g.form (α_B (0, 0)) (show TangentSpace I₄ (α_B (0, 0)) from (X₁ 0 : V₄))
+      (show TangentSpace I₄ (α_B (0, 0)) from (Jacobi.alongRate D η₁ N₁ 0 : V₄)) = _
+    rw [hX₁_0, hDN₁]
+    revert hp_α00; generalize α_B (0, 0) = q_pt; intro hp_α00; subst hp_α00; rfl
+  have ht₀_2 : g.form (η₀ 0) (X₀ 0) (Jacobi.alongRate D η₀ N₀ 0) =
+      g.form (ι y₀) (mfderiv I₂ I₄ ι y₀ u₁)
+        (show TangentSpace I₄ (ι y₀) from
+          (Jacobi.alongRate D (ι ∘ γ₀) (fun ε => ν (γ₀ ε)) 0 : V₄)) := by
+    change g.form (α_B (0, 0)) (show TangentSpace I₄ (α_B (0, 0)) from (X₀ 0 : V₄))
+      (show TangentSpace I₄ (α_B (0, 0)) from (Jacobi.alongRate D η₀ N₀ 0 : V₄)) = _
+    rw [hX₀_0, hDN₀]
+    revert hp_α00; generalize α_B (0, 0) = q_pt; intro hp_α00; subst hp_α00; rfl
+  rw [ht₁_1, ht₁_2] at hs₁
+  rw [ht₀_1, ht₀_2] at hs₀
+  linarith
+
+/-- **Parallel-Screen `2 × 2` Null-Geodesic Jacobi Focusing Theorem:**
+along any affine null geodesic `γ` on an open interval `J_dom ⊇ Icc 0 b` (`0 ≤ b`) in a 4D
+Lorentzian manifold satisfying `SatisfiesNullConvergence g D hs ht`, any pair of `γ'`-orthogonal
+Jacobi fields `J₀, J₁` with orthonormal initial values at `0`, symmetric initial covariant
+derivatives (`g(J₀ 0, D_s J₁ 0) = g(J₁ 0, D_s J₀ 0)`), and nonpositive initial expansion
+(`g(J₀ 0, D_s J₀ 0) + g(J₁ 0, D_s J₁ 0) ≤ 0`) satisfies:
+1. `gramDet2 g (γ b) (J₀ b) (J₁ b) ≤ 1` whenever no nontrivial linear combination `c₀ • J₀ + c₁ • J₁`
+   becomes proportional to `γ'` on `[0, b)` (allowing a focal endpoint at `b`);
+2. `gramDet2 g (γ b) (J₀ b) (J₁ b) ≤ gramDet2 g (γ s) (J₀ s) (J₁ s)` for all `s ∈ [0, b]` whenever
+   no nontrivial linear combination becomes proportional to `γ'` on `[0, b]`. -/
+theorem null_geodesic_screen_jacobi_ode
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace V₄ M] [IsManifold I₄ ∞ M]
+    (g : LorentzianMetric I₄ M)
+    (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
+    (hcompat : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V₄ ∞ D.toFun U)
+    (hncc : SatisfiesNullConvergence g D hs ht)
+    {γ : ℝ → M} {J_dom : Set ℝ} (hoJ : IsOpen J_dom) (hordJ : J_dom.OrdConnected)
+    (hgeo : IsGeodesicOn D γ J_dom)
+    {b : ℝ} (hb : 0 ≤ b) (hIcc : Icc (0 : ℝ) b ⊆ J_dom)
+    (hk0_ne : curveVelocity (I := I₄) γ 0 ≠ 0)
+    (hk0_null : g.form (γ 0) (curveVelocity (I := I₄) γ 0) (curveVelocity (I := I₄) γ 0) = 0)
+    {J₀ J₁ : (s : ℝ) → TangentSpace I₄ (γ s)}
+    (hJ₀ : Jacobi.IsJacobiOn D hs ht γ J₀ J_dom)
+    (hJ₁ : Jacobi.IsJacobiOn D hs ht γ J₁ J_dom)
+    (hortho0 : g.form (γ 0) (J₀ 0) (J₀ 0) = 1 ∧
+      g.form (γ 0) (J₁ 0) (J₁ 0) = 1 ∧
+      g.form (γ 0) (J₀ 0) (J₁ 0) = 0)
+    (horth_k0 : g.form (γ 0) (J₀ 0) (curveVelocity (I := I₄) γ 0) = 0 ∧
+      g.form (γ 0) (J₁ 0) (curveVelocity (I := I₄) γ 0) = 0)
+    (horth_Dk0 : g.form (γ 0) (Jacobi.alongRate D γ J₀ 0) (curveVelocity (I := I₄) γ 0) = 0 ∧
+      g.form (γ 0) (Jacobi.alongRate D γ J₁ 0) (curveVelocity (I := I₄) γ 0) = 0)
+    (hsym0 : g.form (γ 0) (J₀ 0) (Jacobi.alongRate D γ J₁ 0) =
+      g.form (γ 0) (J₁ 0) (Jacobi.alongRate D γ J₀ 0))
+    (htr0 : g.form (γ 0) (J₀ 0) (Jacobi.alongRate D γ J₀ 0) +
+      g.form (γ 0) (J₁ 0) (Jacobi.alongRate D γ J₁ 0) ≤ 0) :
+    ((∀ s ∈ Ico (0 : ℝ) b, ∀ c₀ c₁ μ : ℝ,
+        c₀ • J₀ s + c₁ • J₁ s = μ • curveVelocity (I := I₄) γ s → c₀ = 0 ∧ c₁ = 0) →
+      gramDet2 g (γ b) (J₀ b) (J₁ b) ≤ 1) ∧
+    ((∀ s ∈ Icc (0 : ℝ) b, ∀ c₀ c₁ μ : ℝ,
+        c₀ • J₀ s + c₁ • J₁ s = μ • curveVelocity (I := I₄) γ s → c₀ = 0 ∧ c₁ = 0) →
+      ∀ s ∈ Icc (0 : ℝ) b,
+        gramDet2 g (γ b) (J₀ b) (J₁ b) ≤ gramDet2 g (γ s) (J₀ s) (J₁ s)) := by
+  have h0_dom : (0 : ℝ) ∈ J_dom := hIcc ⟨le_rfl, hb⟩
+  let J_vec : Fin 2 → (s : ℝ) → TangentSpace I₄ (γ s) := ![J₀, J₁]
+  have hJ_vec : ∀ j : Fin 2, Jacobi.IsJacobiOn D hs ht γ (J_vec j) J_dom := fun j => by
+    fin_cases j <;> assumption
+  let E : Fin 2 → (s : ℝ) → TangentSpace I₄ (γ s) := fun i s =>
+    MGHD.parallelTransport D hs γ hoJ hordJ hgeo.1 h0_dom (t₁ := s) (J_vec i 0)
+  have hE_par : ∀ i : Fin 2, MGHD.IsParallelOn D γ (E i) J_dom := fun i =>
+    MGHD.parallelTransport_isParallel D hs γ hoJ hordJ hgeo.1 h0_dom (J_vec i 0)
+  have hE0 : E 0 0 = J₀ 0 ∧ E 1 0 = J₁ 0 :=
+    ⟨MGHD.parallelTransport_self D hs γ hoJ hordJ hgeo.1 h0_dom (J₀ 0),
+     MGHD.parallelTransport_self D hs γ hoJ hordJ hgeo.1 h0_dom (J₁ 0)⟩
+  have hk_par : MGHD.IsParallelOn D γ (curveVelocity (I := I₄) γ) J_dom :=
+    ⟨fun s hs_m => by
+       apply ContMDiffAt.contMDiffWithinAt
+       unfold Jacobi.fieldLift
+       have h := tangentLift_smoothAt (hgeo.1.contMDiffAt (hoJ.mem_nhds hs_m))
+       rw [modelWithCornersSelf_prod] at h; exact h,
+     fun s hs_m => Jacobi.alongRate_geodesic_velocity_zero D hgeo hoJ hs_m⟩
+  have hk_pt : ∀ s ∈ J_dom,
+      MGHD.parallelTransport D hs γ hoJ hordJ hgeo.1 h0_dom (t₁ := s)
+        (curveVelocity (I := I₄) γ 0) = curveVelocity (I := I₄) γ s := fun s hs_m =>
+    MGHD.parallelTransport_eq_of_isParallelOn D hs hoJ hordJ hgeo.1 hk_par h0_dom hs_m
+  have hE_gram : ∀ s ∈ J_dom,
+      g.form (γ s) (E 0 s) (E 0 s) = 1 ∧
+      g.form (γ s) (E 1 s) (E 1 s) = 1 ∧
+      g.form (γ s) (E 0 s) (E 1 s) = 0 ∧
+      g.form (γ s) (E 0 s) (curveVelocity (I := I₄) γ s) = 0 ∧
+      g.form (γ s) (E 1 s) (curveVelocity (I := I₄) γ s) = 0 := by
+    intro s hs_m
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · exact (MGHD.parallelTransport_preserves_metric (G := g) D hs hcompat hoJ hordJ hgeo.1
+        h0_dom hs_m (J₀ 0) (J₀ 0)).trans hortho0.1
+    · exact (MGHD.parallelTransport_preserves_metric (G := g) D hs hcompat hoJ hordJ hgeo.1
+        h0_dom hs_m (J₁ 0) (J₁ 0)).trans hortho0.2.1
+    · exact (MGHD.parallelTransport_preserves_metric (G := g) D hs hcompat hoJ hordJ hgeo.1
+        h0_dom hs_m (J₀ 0) (J₁ 0)).trans hortho0.2.2
+    · rw [← hk_pt s hs_m]
+      exact (MGHD.parallelTransport_preserves_metric (G := g) D hs hcompat hoJ hordJ hgeo.1
+        h0_dom hs_m (J₀ 0) (curveVelocity (I := I₄) γ 0)).trans horth_k0.1
+    · rw [← hk_pt s hs_m]
+      exact (MGHD.parallelTransport_preserves_metric (G := g) D hs hcompat hoJ hordJ hgeo.1
+        h0_dom hs_m (J₁ 0) (curveVelocity (I := I₄) γ 0)).trans horth_k0.2
+  have hJ0_orth_k : ∀ s ∈ J_dom,
+      g.form (γ s) (J₀ s) (curveVelocity (I := I₄) γ s) = 0 := by
+    intro s hs_m
+    have haff := Jacobi.jacobi_tangential_affine g.toPseudoRiemannianMetric D hs ht hcompat
+      hgeo hoJ hordJ hJ₀ h0_dom hs_m
+    rw [haff, horth_k0.1, horth_Dk0.1, mul_zero, add_zero]
+  have hJ1_orth_k : ∀ s ∈ J_dom,
+      g.form (γ s) (J₁ s) (curveVelocity (I := I₄) γ s) = 0 := by
+    intro s hs_m
+    have haff := Jacobi.jacobi_tangential_affine g.toPseudoRiemannianMetric D hs ht hcompat
+      hgeo hoJ hordJ hJ₁ h0_dom hs_m
+    rw [haff, horth_k0.2, horth_Dk0.2, mul_zero, add_zero]
+  have hJ_orth_k : ∀ (j : Fin 2), ∀ s ∈ J_dom,
+      g.form (γ s) (J_vec j s) (curveVelocity (I := I₄) γ s) = 0 := fun j => by
+    fin_cases j
+    · exact hJ0_orth_k
+    · exact hJ1_orth_k
+  let A : ℝ → Matrix (Fin 2) (Fin 2) ℝ :=
+    fun s i j => g.form (γ s) (E i s) (J_vec j s)
+  let A' : ℝ → Matrix (Fin 2) (Fin 2) ℝ :=
+    fun s i j => g.form (γ s) (E i s) (Jacobi.alongRate D γ (J_vec j) s)
+  let R : ℝ → Matrix (Fin 2) (Fin 2) ℝ :=
+    fun s i k => g.form (γ s) (E i s)
+      (curvatureTensor D hs ht (γ s) (E k s)
+        (curveVelocity (I := I₄) γ s) (curveVelocity (I := I₄) γ s))
+  have hA_deriv : ∀ s ∈ Icc (0 : ℝ) b, ∀ i j : Fin 2,
+      HasDerivAt (fun r => A r i j) (A' s i j) s := by
+    intro s hs_I i j
+    have hs_m : s ∈ J_dom := hIcc hs_I
+    have hm := Jacobi.metric_along_deriv g.toPseudoRiemannianMetric D hcompat
+      (hgeo.1.contMDiffAt (hoJ.mem_nhds hs_m))
+      ((hE_par i).1.contMDiffAt (hoJ.mem_nhds hs_m))
+      ((hJ_vec j).1.contMDiffAt (hoJ.mem_nhds hs_m))
+    rw [(hE_par i).2 s hs_m, map_zero, zero_apply, zero_add] at hm
+    exact hm
+  have hA'_deriv : ∀ s ∈ Icc (0 : ℝ) b, ∀ i j : Fin 2,
+      HasDerivAt (fun r => A' r i j)
+        (-(R s 0 0 * A s 0 j + R s 0 1 * A s 1 j) * (if i = 0 then 1 else 0) -
+          (R s 1 0 * A s 0 j + R s 1 1 * A s 1 j) * (if i = 1 then 1 else 0)) s := by
+    intro s hs_I i j
+    have hs_m : s ∈ J_dom := hIcc hs_I
+    have hDJ_sm := Jacobi.alongRate_smoothOn D hs hoJ hgeo.1 (hJ_vec j).1
+    have hm := Jacobi.metric_along_deriv g.toPseudoRiemannianMetric D hcompat
+      (hgeo.1.contMDiffAt (hoJ.mem_nhds hs_m))
+      ((hE_par i).1.contMDiffAt (hoJ.mem_nhds hs_m))
+      (hDJ_sm.contMDiffAt (hoJ.mem_nhds hs_m))
+    rw [(hE_par i).2 s hs_m, map_zero, zero_apply, zero_add] at hm
+    have hforce := (hJ_vec j).2 s hs_m
+    unfold Jacobi.jacobiForce at hforce
+    have hD2 : Jacobi.alongRate D γ (Jacobi.alongRate D γ (J_vec j)) s =
+        -curvatureTensor D hs ht (γ s) (J_vec j s)
+          (curveVelocity (I := I₄) γ s) (curveVelocity (I := I₄) γ s) :=
+      eq_neg_of_add_eq_zero_left hforce
+    obtain ⟨hk_ne_s, hk_null_s⟩ := null_geodesic_velocity_nonzero_and_null g D hcompat hs
+      hoJ hordJ hgeo h0_dom hk0_ne hk0_null s hs_m
+    obtain ⟨hE00, hE11, hE01, hE0k, hE1k⟩ := hE_gram s hs_m
+    obtain ⟨μ_j, hJ_dec⟩ := null_perp_decomp g (γ s) hk_ne_s hk_null_s
+      hE00 hE11 hE01 hE0k hE1k (hJ_orth_k j s hs_m)
+    have hR_kkk : curvatureTensor D hs ht (γ s) (curveVelocity (I := I₄) γ s)
+        (curveVelocity (I := I₄) γ s) (curveVelocity (I := I₄) γ s) = 0 := by
+      let k_s := curveVelocity (I := I₄) γ s
+      have hsk : curvatureTensor D hs ht (γ s) k_s k_s k_s =
+          -curvatureTensor D hs ht (γ s) k_s k_s k_s :=
+        curvature_skew D (extend V₄ k_s) (extend V₄ k_s) (extend V₄ k_s) (γ s)
+      have h2 : (2 : ℝ) • curvatureTensor D hs ht (γ s) k_s k_s k_s = 0 := by
+        calc (2 : ℝ) • curvatureTensor D hs ht (γ s) k_s k_s k_s
+            = curvatureTensor D hs ht (γ s) k_s k_s k_s +
+              curvatureTensor D hs ht (γ s) k_s k_s k_s := two_smul ℝ _
+          _ = curvatureTensor D hs ht (γ s) k_s k_s k_s +
+              (-curvatureTensor D hs ht (γ s) k_s k_s k_s) := by
+              conv_rhs => rw [← hsk]
+          _ = 0 := add_neg_cancel _
+      exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
+    have hval : g.form (γ s) (E i s) (Jacobi.alongRate D γ (Jacobi.alongRate D γ (J_vec j)) s) =
+        -(R s 0 0 * A s 0 j + R s 0 1 * A s 1 j) * (if i = 0 then 1 else 0) -
+          (R s 1 0 * A s 0 j + R s 1 1 * A s 1 j) * (if i = 1 then 1 else 0) := by
+      rw [hD2]
+      conv_lhs => arg 2; arg 1; arg 1; rw [hJ_dec]
+      simp only [map_neg, map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
+        hR_kkk, map_zero, mul_zero, add_zero]
+      fin_cases i
+      · dsimp only [R, A, E]; norm_num; ring
+      · dsimp only [R, A, E]; norm_num; ring
+    rwa [hval] at hm
+  have hR_sym : ∀ s ∈ Icc (0 : ℝ) b, R s 0 1 = R s 1 0 := by
+    intro s _
+    dsimp only [R]
+    rw [g.symmetric (γ s) (E 0 s), g.symmetric (γ s) (E 1 s)]
+    exact curvatureTensor_tidal_symm g D hcompat hs ht (γ s) (E 1 s) (E 0 s)
+      (curveVelocity (I := I₄) γ s)
+  have hR_tr : ∀ s ∈ Icc (0 : ℝ) b, 0 ≤ R s 0 0 + R s 1 1 := by
+    intro s hs_I
+    have hs_m : s ∈ J_dom := hIcc hs_I
+    obtain ⟨hk_ne_s, hk_null_s⟩ := null_geodesic_velocity_nonzero_and_null g D hcompat hs
+      hoJ hordJ hgeo h0_dom hk0_ne hk0_null s hs_m
+    obtain ⟨hE00, hE11, hE01, hE0k, hE1k⟩ := hE_gram s hs_m
+    dsimp only [R]
+    rw [screen_ricci_trace_eq g D hcompat hs ht (γ s) hk_ne_s hk_null_s hE00 hE11 hE01 hE0k hE1k]
+    exact hncc (γ s) (curveVelocity (I := I₄) γ s) hk_null_s
+  have hA0 : A 0 0 0 = 1 ∧ A 0 1 1 = 1 ∧ A 0 0 1 = 0 ∧ A 0 1 0 = 0 := by
+    dsimp only [A, J_vec]
+    rw [hE0.1, hE0.2]
+    exact ⟨hortho0.1, hortho0.2.1, hortho0.2.2, (g.symmetric _ _ _).trans hortho0.2.2⟩
+  have hA'0_sym : A' 0 0 1 = A' 0 1 0 := by
+    dsimp only [A', J_vec]
+    rw [hE0.1, hE0.2]
+    exact hsym0
+  have hA'0_tr : A' 0 0 0 + A' 0 1 1 ≤ 0 := by
+    dsimp only [A', J_vec]
+    rw [hE0.1, hE0.2]
+    exact htr0
+  have hgram_det : ∀ s ∈ J_dom, gramDet2 g (γ s) (J₀ s) (J₁ s) = (A s).det ^ 2 := by
+    intro s hs_m
+    obtain ⟨hk_ne_s, hk_null_s⟩ := null_geodesic_velocity_nonzero_and_null g D hcompat hs
+      hoJ hordJ hgeo h0_dom hk0_ne hk0_null s hs_m
+    obtain ⟨hE00, hE11, hE01, hE0k, hE1k⟩ := hE_gram s hs_m
+    have hJ0k : g.form (γ s) (J₀ s) (curveVelocity (I := I₄) γ s) = 0 := hJ_orth_k 0 s hs_m
+    have hJ1k : g.form (γ s) (J₁ s) (curveVelocity (I := I₄) γ s) = 0 := hJ_orth_k 1 s hs_m
+    have heq := gramDet2_eq_screen_det_sq g (γ s) hk_ne_s hk_null_s
+      hE00 hE11 hE01 hE0k hE1k hJ0k hJ1k
+    have hmat_eq : (Matrix.of fun i j : Fin 2 =>
+        g.form (γ s) (![E 0 s, E 1 s] i) (![J₀ s, J₁ s] j)) = A s := by
+      ext i j; fin_cases i <;> fin_cases j <;> rfl
+    simpa only [hmat_eq] using heq
+  have hdet_ne_of_nonfocal : ∀ s ∈ J_dom,
+      (∀ c₀ c₁ μ : ℝ, c₀ • J₀ s + c₁ • J₁ s = μ • curveVelocity (I := I₄) γ s →
+        c₀ = 0 ∧ c₁ = 0) →
+      (A s).det ≠ 0 := by
+    intro s hs_m hnf hdet0
+    rw [det_matrix_fin2] at hdet0
+    obtain ⟨hk_ne_s, hk_null_s⟩ := null_geodesic_velocity_nonzero_and_null g D hcompat hs
+      hoJ hordJ hgeo h0_dom hk0_ne hk0_null s hs_m
+    obtain ⟨hE00, hE11, hE01, hE0k, hE1k⟩ := hE_gram s hs_m
+    have hJ0k : g.form (γ s) (J₀ s) (curveVelocity (I := I₄) γ s) = 0 := hJ_orth_k 0 s hs_m
+    have hJ1k : g.form (γ s) (J₁ s) (curveVelocity (I := I₄) γ s) = 0 := hJ_orth_k 1 s hs_m
+    have hcomb_focal : ∀ c₀ c₁ : ℝ,
+        c₀ * A s 0 0 + c₁ * A s 0 1 = 0 →
+        c₀ * A s 1 0 + c₁ * A s 1 1 = 0 →
+        c₀ = 0 ∧ c₁ = 0 := by
+      intro c₀ c₁ h0 h1
+      let X := c₀ • J₀ s + c₁ • J₁ s
+      have hXk : g.form (γ s) X (curveVelocity (I := I₄) γ s) = 0 := by
+        dsimp only [X]
+        simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
+          hJ0k, hJ1k, mul_zero, add_zero]
+      obtain ⟨μ, hX_dec⟩ := null_perp_decomp g (γ s) hk_ne_s hk_null_s hE00 hE11 hE01 hE0k hE1k hXk
+      have hE0X : g.form (γ s) (E 0 s) X = 0 := by
+        dsimp only [X]; simp only [map_add, map_smul, smul_eq_mul]; exact h0
+      have hE1X : g.form (γ s) (E 1 s) X = 0 := by
+        dsimp only [X]; simp only [map_add, map_smul, smul_eq_mul]; exact h1
+      rw [hE0X, hE1X, zero_smul, zero_smul, add_zero, zero_add] at hX_dec
+      exact hnf c₀ c₁ μ hX_dec
+    by_cases h00 : A s 0 0 = 0
+    · by_cases h10 : A s 1 0 = 0
+      · exact one_ne_zero (hcomb_focal 1 0 (by simp [h00]) (by simp [h10])).1
+      · have h01 : A s 0 1 = 0 := by
+          have hprod : A s 0 1 * A s 1 0 = 0 := by
+            rw [h00, zero_mul, zero_sub, neg_eq_zero] at hdet0
+            exact hdet0
+          exact (mul_eq_zero.mp hprod).resolve_right h10
+        exact h10 (hcomb_focal (-A s 1 1) (A s 1 0) (by simp [h00, h01]) (by ring)).2
+    · exact h00 (hcomb_focal (-A s 0 1) (A s 0 0) (by ring)
+        (calc (-A s 0 1) * A s 1 0 + A s 0 0 * A s 1 1
+            = A s 0 0 * A s 1 1 - A s 0 1 * A s 1 0 := by ring
+          _ = 0 := hdet0)).2
+  -- Generalize `A, A', R` to opaque variables so matrix ODE unification does not unfold `parallelTransport`
+  revert hA_deriv hA'_deriv hR_sym hR_tr hA0 hA'0_sym hA'0_tr hgram_det hdet_ne_of_nonfocal
+  generalize A = A_m, A' = A'_m, R = R_m
+  intro hA_deriv hA'_deriv hR_sym hR_tr hA0 hA'0_sym hA'0_tr hgram_det hdet_ne_of_nonfocal
+  refine ⟨?_, ?_⟩
+  · intro hnf_Ico
+    rw [hgram_det b (hIcc ⟨hb, le_rfl⟩)]
+    exact det_sq_le_one_of_ne_zero_on_Ico hb hA_deriv hA'_deriv hR_sym hR_tr hA0 hA'0_sym hA'0_tr
+      fun s hs_Ico => hdet_ne_of_nonfocal s (hIcc ⟨hs_Ico.1, hs_Ico.2.le⟩) (hnf_Ico s hs_Ico)
+  · intro hnf_Icc s hs_I
+    have hdet0 : (A_m 0).det = 1 := by
+      rw [det_matrix_fin2, hA0.1, hA0.2.1, hA0.2.2.1, hA0.2.2.2]; ring
+    have hdet_cont : ContinuousOn (fun r => (A_m r).det) (Icc (0 : ℝ) b) := by
+      intro r hr
+      have h00 := (hA_deriv r hr 0 0).continuousAt.continuousWithinAt (s := Icc 0 b)
+      have h11 := (hA_deriv r hr 1 1).continuousAt.continuousWithinAt (s := Icc 0 b)
+      have h01 := (hA_deriv r hr 0 1).continuousAt.continuousWithinAt (s := Icc 0 b)
+      have h10 := (hA_deriv r hr 1 0).continuousAt.continuousWithinAt (s := Icc 0 b)
+      have hsub : ContinuousWithinAt (fun r => A_m r 0 0 * A_m r 1 1 - A_m r 0 1 * A_m r 1 0)
+          (Icc 0 b) r :=
+        (h00.mul h11).sub (h01.mul h10)
+      simpa only [det_matrix_fin2] using hsub
+    have hpos_Icc : ∀ r ∈ Icc (0 : ℝ) b, 0 < (A_m r).det := by
+      intro r hr
+      by_contra hnp
+      have hne_r := hdet_ne_of_nonfocal r (hIcc hr) (hnf_Icc r hr)
+      have hlt0 : (A_m r).det < 0 := lt_of_le_of_ne (not_lt.mp hnp) hne_r
+      obtain ⟨c, hc_mem, hc_zero⟩ := intermediate_value_Icc' hr.1
+        (hdet_cont.mono (Icc_subset_Icc_right hr.2))
+        (⟨hlt0.le, by rw [hdet0]; exact zero_le_one⟩ : (0 : ℝ) ∈ Icc ((A_m r).det) ((A_m 0).det))
+      have hc_Icc : c ∈ Icc (0 : ℝ) b := ⟨hc_mem.1, hc_mem.2.trans hr.2⟩
+      exact hdet_ne_of_nonfocal c (hIcc hc_Icc) (hnf_Icc c hc_Icc) hc_zero
+    have hanti := (det_antitone_of_pos_on_Icc hb hA_deriv hA'_deriv hR_sym hR_tr hA0 hA'0_sym
+      hA'0_tr hpos_Icc).1
+    have hle_det : (A_m b).det ≤ (A_m s).det := hanti hs_I ⟨hb, le_rfl⟩ hs_I.2
+    have hpos_b : 0 < (A_m b).det := hpos_Icc b ⟨hb, le_rfl⟩
+    rw [hgram_det b (hIcc ⟨hb, le_rfl⟩), hgram_det s (hIcc hs_I)]
+    nlinarith
+
+/-- **Leg-1 (`S → N`) `gramDet2` Focusing Bound (`ray_focusing_gramDet2_le`):**
+for any local null normal frame `F : LocalNullNormalFrame W`, sheet `σ : Bool`, `x₀ ∈ F.U_S`,
+and parameter `0 ≤ s₀` with `(x₀, s₀) ∈ F.rayDomain D hs σ` and
+`F.rayMap D hs σ (x₀, s₀) ∉ T.chronologicalFuture (Set.range W.ι)`, the differential of the
+constant-time future-null ray slice `x ↦ F.rayMap D hs σ (x, s₀)` at `x₀` does not increase
+`gramDet2` relative to `W.ι`. -/
+theorem ray_focusing_gramDet2_le
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace V₄ M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
+    (hcompat : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V₄ ∞ D.toFun U)
+    (hncc : SatisfiesNullConvergence g D hs ht)
+    {S : Type*} [TopologicalSpace S] [T2Space S] [CompactSpace S] [Nonempty S]
+    [SecondCountableTopology S] [MeasurableSpace S] [BorelSpace S]
+    [ChartedSpace V₂ S] [IsManifold I₂ ∞ S]
+    {W : WeaklyFutureTrappedSurface g T D S}
+    (F : LocalNullNormalFrame W) (σ : Bool)
+    {x₀ : S} (hx₀ : x₀ ∈ F.U_S) {s₀ : ℝ} (hs₀_nonneg : 0 ≤ s₀)
+    (hs₀_dom : (x₀, s₀) ∈ F.rayDomain D hs σ)
+    (hq₀_not_chron : F.rayMap D hs σ (x₀, s₀) ∉ T.chronologicalFuture (Set.range W.ι))
+    (w₀ w₁ : TangentSpace I₂ x₀) :
+    gramDet2 g (F.rayMap D hs σ (x₀, s₀))
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ w₀)
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ w₁) ≤
+    gramDet2 g (W.ι x₀)
+      (mfderiv I₂ I₄ W.ι x₀ w₀)
+      (mfderiv I₂ I₄ W.ι x₀ w₁) := by
+  let u₀_S : TangentSpace I₂ x₀ := F.u_tan 0 x₀
+  let u₁_S : TangentSpace I₂ x₀ := F.u_tan 1 x₀
+  have hortho_S := F.orthonormal_u x₀ hx₀
+  obtain ⟨c₀_w, c₁_w, hw₀_exp⟩ := span_v2_of_orthonormal_map g (W.ι x₀)
+    (show V₂ →L[ℝ] TangentSpace I₄ (W.ι x₀) from mfderiv I₂ I₄ W.ι x₀)
+    hortho_S.1 hortho_S.2.1 hortho_S.2.2 w₀
+  obtain ⟨d₀_w, d₁_w, hw₁_exp⟩ := span_v2_of_orthonormal_map g (W.ι x₀)
+    (show V₂ →L[ℝ] TangentSpace I₄ (W.ι x₀) from mfderiv I₂ I₄ W.ι x₀)
+    hortho_S.1 hortho_S.2.1 hortho_S.2.2 w₁
+  have hw₀_S : w₀ = (c₀_w • u₀_S : TangentSpace I₂ x₀) + (c₁_w • u₁_S : TangentSpace I₂ x₀) := hw₀_exp
+  have hw₁_S : w₁ = (d₀_w • u₀_S : TangentSpace I₂ x₀) + (d₁_w • u₁_S : TangentSpace I₂ x₀) := hw₁_exp
+  have hgram_init : gramDet2 g (W.ι x₀)
+      (mfderiv I₂ I₄ W.ι x₀ u₀_S) (mfderiv I₂ I₄ W.ι x₀ u₁_S) = 1 := by
+    unfold gramDet2
+    rw [hortho_S.1, hortho_S.2.1, hortho_S.2.2]; ring
+  suffices hle_u : gramDet2 g (F.rayMap D hs σ (x₀, s₀))
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u₀_S)
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u₁_S) ≤ 1 by
+    let L_ray := mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀
+    let L_ι := mfderiv I₂ I₄ W.ι x₀
+    have hLr0 : L_ray w₀ = c₀_w • L_ray u₀_S + c₁_w • L_ray u₁_S := by
+      rw [hw₀_S, L_ray.map_add, L_ray.map_smul c₀_w u₀_S, L_ray.map_smul c₁_w u₁_S]
+    have hLr1 : L_ray w₁ = d₀_w • L_ray u₀_S + d₁_w • L_ray u₁_S := by
+      rw [hw₁_S, L_ray.map_add, L_ray.map_smul d₀_w u₀_S, L_ray.map_smul d₁_w u₁_S]
+    have hLι0 : L_ι w₀ = c₀_w • L_ι u₀_S + c₁_w • L_ι u₁_S := by
+      rw [hw₀_S, L_ι.map_add, L_ι.map_smul c₀_w u₀_S, L_ι.map_smul c₁_w u₁_S]
+    have hLι1 : L_ι w₁ = d₀_w • L_ι u₀_S + d₁_w • L_ι u₁_S := by
+      rw [hw₁_S, L_ι.map_add, L_ι.map_smul d₀_w u₀_S, L_ι.map_smul d₁_w u₁_S]
+    change gramDet2 g (F.rayMap D hs σ (x₀, s₀)) (L_ray w₀) (L_ray w₁) ≤
+      gramDet2 g (W.ι x₀) (L_ι w₀) (L_ι w₁)
+    rw [hLr0, hLr1, hLι0, hLι1, gramDet2_linear_comb, gramDet2_linear_comb]
+    have h1 : gramDet2 g (W.ι x₀) (L_ι u₀_S) (L_ι u₁_S) = 1 := hgram_init
+    rw [h1]
+    exact mul_le_mul_of_nonneg_left hle_u (sq_nonneg _)
+  let γ_S₀ := surfaceChartCurve F.e_S x₀ u₀_S
+  let γ_S₁ := surfaceChartCurve F.e_S x₀ u₁_S
+  obtain ⟨δ₀, hδ₀, hγ₀_maps, hγ₀_sm, hγ₀_0_raw, hγ₀_vel_raw⟩ :=
+    surfaceChartCurve_spec F.mem_atlas_S F.isOpen_U hx₀ (F.sub_chart_S hx₀) u₀_S
+  obtain ⟨δ₁, hδ₁, hγ₁_maps, hγ₁_sm, hγ₁_0_raw, hγ₁_vel_raw⟩ :=
+    surfaceChartCurve_spec F.mem_atlas_S F.isOpen_U hx₀ (F.sub_chart_S hx₀) u₁_S
+  have hγ₀_0 : γ_S₀ 0 = x₀ := hγ₀_0_raw
+  have hγ₀_vel : curveVelocity (I := I₂) γ_S₀ 0 = u₀_S := hγ₀_vel_raw
+  have hγ₁_0 : γ_S₁ 0 = x₀ := hγ₁_0_raw
+  have hγ₁_vel : curveVelocity (I := I₂) γ_S₁ 0 = u₁_S := hγ₁_vel_raw
+  obtain ⟨_, hvar₀, hcent₀, hdom₀, hjac₀, hJ₀_0, hDJ₀_0, horth₀, _⟩ :=
+    surface_null_variation_properties D hcompat ht hs W F.isOpen_U hx₀
+      (F.smooth_ν σ) (F.is_null_normal σ) hδ₀ (fun ε hε => (hγ₀_maps ε hε).1) hγ₀_sm hγ₀_0_raw
+  obtain ⟨_, hvar₁, hcent₁, hdom₁, hjac₁, hJ₁_0, hDJ₁_0, horth₁, _⟩ :=
+    surface_null_variation_properties D hcompat ht hs W F.isOpen_U hx₀
+      (F.smooth_ν σ) (F.is_null_normal σ) hδ₁ (fun ε hε => (hγ₁_maps ε hε).1) hγ₁_sm hγ₁_0_raw
+  let u_init : TangentBundle I₄ M := TotalSpace.mk' V₄ (W.ι x₀) (F.ν_sheet σ x₀)
+  let γ_ray : ℝ → M := maximalGeodesic D hs u_init
+  let J_dom : Set ℝ := geodesicTimeDomain D hs u_init
+  have hoJ : IsOpen J_dom := geodesicTimeDomain_open D hs u_init
+  have hordJ : J_dom.OrdConnected := geodesicTimeDomain_interval D hs u_init
+  have h0_dom : (0 : ℝ) ∈ J_dom := geodesicTimeDomain_zero D hs u_init
+  have hgeo_ray : IsGeodesicOn D γ_ray J_dom := (maximalGeodesic_spec D hs u_init).1
+  have hIcc_dom : Icc (0 : ℝ) s₀ ⊆ J_dom := fun s hs_I => hordJ.out h0_dom hs₀_dom.2 hs_I
+  let α₀ := Jacobi.phaseVariation D hs
+    (fun ε => TotalSpace.mk' V₄ (W.ι (γ_S₀ ε)) (F.ν_sheet σ (γ_S₀ ε)))
+  let α₁ := Jacobi.phaseVariation D hs
+    (fun ε => TotalSpace.mk' V₄ (W.ι (γ_S₁ ε)) (F.ν_sheet σ (γ_S₁ ε)))
+  let J₀ : (s : ℝ) → TangentSpace I₄ (γ_ray s) :=
+    fun s => show TangentSpace I₄ (γ_ray s) from (Jacobi.variationField (E := V₄) α₀ s : V₄)
+  let J₁ : (s : ℝ) → TangentSpace I₄ (γ_ray s) :=
+    fun s => show TangentSpace I₄ (γ_ray s) from (Jacobi.variationField (E := V₄) α₁ s : V₄)
+  have hJ₀_jac : Jacobi.IsJacobiOn D hs ht γ_ray J₀ J_dom :=
+    Jacobi.isJacobiOn_congr D hs ht hoJ (fun s _ => congrFun hcent₀ s) (fun _ _ => rfl) hjac₀
+  have hJ₁_jac : Jacobi.IsJacobiOn D hs ht γ_ray J₁ J_dom :=
+    Jacobi.isJacobiOn_congr D hs ht hoJ (fun s _ => congrFun hcent₁ s) (fun _ _ => rfl) hjac₁
+  have hp_ray0 : γ_ray 0 = W.ι x₀ :=
+    congrArg (fun q : TangentBundle I₄ M => q.1) (maximalGeodesic_initial D hs u_init)
+  have hk_ray0 : (curveVelocity (I := I₄) γ_ray 0 : V₄) = F.ν_sheet σ x₀ :=
+    congrArg (fun q : TangentBundle I₄ M => (q.2 : V₄)) (maximalGeodesic_initial D hs u_init)
+  have hnn₀ := F.is_null_normal σ x₀ hx₀
+  have hk0_ne : curveVelocity (I := I₄) γ_ray 0 ≠ 0 := by
+    intro h0
+    have : (curveVelocity (I := I₄) γ_ray 0 : V₄) = 0 := congrArg (fun v => (v : V₄)) h0
+    rw [hk_ray0] at this
+    exact hnn₀.1 this
+  have hk0_null : g.form (γ_ray 0) (curveVelocity (I := I₄) γ_ray 0)
+      (curveVelocity (I := I₄) γ_ray 0) = 0 := by
+    have hk := hk_ray0; revert hk
+    change ∀ (_ : (curveVelocity (I := I₄) γ_ray 0 : V₄) = F.ν_sheet σ x₀),
+      g.form (γ_ray 0)
+        (show TangentSpace I₄ (γ_ray 0) from (curveVelocity (I := I₄) γ_ray 0 : V₄))
+        (show TangentSpace I₄ (γ_ray 0) from (curveVelocity (I := I₄) γ_ray 0 : V₄)) = 0
+    rw [hp_ray0]; intro hk; rw [hk]; exact hnn₀.2.2.1
+  have hJ₀_init_v : (J₀ 0 : V₄) = mfderiv I₂ I₄ W.ι x₀ u₀_S := by
+    dsimp only [J₀]; rw [hJ₀_0, show curveVelocity (I := I₂) γ_S₀ 0 = u₀_S from hγ₀_vel]
+  have hJ₁_init_v : (J₁ 0 : V₄) = mfderiv I₂ I₄ W.ι x₀ u₁_S := by
+    dsimp only [J₁]; rw [hJ₁_0, show curveVelocity (I := I₂) γ_S₁ 0 = u₁_S from hγ₁_vel]
+  have hDJ₀_init_v : (Jacobi.alongRate D γ_ray J₀ 0 : V₄) =
+      Jacobi.alongRate D (W.ι ∘ γ_S₀) (fun ε => F.ν_sheet σ (γ_S₀ ε)) 0 := by
+    have hcg := Jacobi.alongRate_congr_germ (V := Jacobi.variationField α₀) (W := J₀) (t := (0 : ℝ)) D
+      (Filter.EventuallyEq.of_eq hcent₀) (Filter.Eventually.of_forall fun _ => rfl)
+    exact hcg.symm.trans hDJ₀_0
+  have hDJ₁_init_v : (Jacobi.alongRate D γ_ray J₁ 0 : V₄) =
+      Jacobi.alongRate D (W.ι ∘ γ_S₁) (fun ε => F.ν_sheet σ (γ_S₁ ε)) 0 := by
+    have hcg := Jacobi.alongRate_congr_germ (V := Jacobi.variationField α₁) (W := J₁) (t := (0 : ℝ)) D
+      (Filter.EventuallyEq.of_eq hcent₁) (Filter.Eventually.of_forall fun _ => rfl)
+    exact hcg.symm.trans hDJ₁_0
+  have hortho0 : g.form (γ_ray 0) (J₀ 0) (J₀ 0) = 1 ∧
+      g.form (γ_ray 0) (J₁ 0) (J₁ 0) = 1 ∧
+      g.form (γ_ray 0) (J₀ 0) (J₁ 0) = 0 := by
+    have h0 := hJ₀_init_v; have h1 := hJ₁_init_v
+    revert h0 h1
+    change ∀ (_ : (J₀ 0 : V₄) = mfderiv I₂ I₄ W.ι x₀ u₀_S)
+      (_ : (J₁ 0 : V₄) = mfderiv I₂ I₄ W.ι x₀ u₁_S),
+      g.form (γ_ray 0) (show TangentSpace I₄ (γ_ray 0) from (J₀ 0 : V₄))
+        (show TangentSpace I₄ (γ_ray 0) from (J₀ 0 : V₄)) = 1 ∧
+      g.form (γ_ray 0) (show TangentSpace I₄ (γ_ray 0) from (J₁ 0 : V₄))
+        (show TangentSpace I₄ (γ_ray 0) from (J₁ 0 : V₄)) = 1 ∧
+      g.form (γ_ray 0) (show TangentSpace I₄ (γ_ray 0) from (J₀ 0 : V₄))
+        (show TangentSpace I₄ (γ_ray 0) from (J₁ 0 : V₄)) = 0
+    rw [hp_ray0]; intro h0 h1; rw [h0, h1]; exact hortho_S
+  have horth_k0 : g.form (γ_ray 0) (J₀ 0) (curveVelocity (I := I₄) γ_ray 0) = 0 ∧
+      g.form (γ_ray 0) (J₁ 0) (curveVelocity (I := I₄) γ_ray 0) = 0 := by
+    have h0 := (horth₀ 0 h0_dom).1
+    have h1 := (horth₁ 0 h0_dom).1
+    refine ⟨?_, ?_⟩
+    · revert h0; rw [hcent₀]; intro h0; exact h0
+    · revert h1; rw [hcent₁]; intro h1; exact h1
+  have horth_Dk0 : g.form (γ_ray 0) (Jacobi.alongRate D γ_ray J₀ 0)
+        (curveVelocity (I := I₄) γ_ray 0) = 0 ∧
+      g.form (γ_ray 0) (Jacobi.alongRate D γ_ray J₁ 0)
+        (curveVelocity (I := I₄) γ_ray 0) = 0 := by
+    have h0 := (horth₀ 0 h0_dom).2
+    have h1 := (horth₁ 0 h0_dom).2
+    refine ⟨?_, ?_⟩
+    · revert h0; rw [hcent₀]; intro h0; exact h0
+    · revert h1; rw [hcent₁]; intro h1; exact h1
+  have ⟨hsym_W01, hdiag_W0⟩ := normal_weingarten_symm g D hcompat ht W.smooth_ι
+    F.mem_atlas_S F.isOpen_U F.sub_chart_S hx₀ (F.smooth_ν σ)
+    (fun x hx => (F.is_null_normal σ x hx).2.2.2) u₀_S u₁_S
+  have ⟨_, hdiag_W1⟩ := normal_weingarten_symm g D hcompat ht W.smooth_ι
+    F.mem_atlas_S F.isOpen_U F.sub_chart_S hx₀ (F.smooth_ν σ)
+    (fun x hx => (F.is_null_normal σ x hx).2.2.2) u₁_S u₀_S
+  have hsym0 : g.form (γ_ray 0) (J₀ 0) (Jacobi.alongRate D γ_ray J₁ 0) =
+      g.form (γ_ray 0) (J₁ 0) (Jacobi.alongRate D γ_ray J₀ 0) := by
+    have hj0 := hJ₀_init_v; have hj1 := hJ₁_init_v
+    have hdj0 := hDJ₀_init_v; have hdj1 := hDJ₁_init_v
+    revert hj0 hj1 hdj0 hdj1
+    change ∀ (_ : (J₀ 0 : V₄) = _) (_ : (J₁ 0 : V₄) = _)
+      (_ : (Jacobi.alongRate D γ_ray J₀ 0 : V₄) = _)
+      (_ : (Jacobi.alongRate D γ_ray J₁ 0 : V₄) = _),
+      g.form (γ_ray 0) (show TangentSpace I₄ (γ_ray 0) from (J₀ 0 : V₄))
+        (show TangentSpace I₄ (γ_ray 0) from (Jacobi.alongRate D γ_ray J₁ 0 : V₄)) =
+      g.form (γ_ray 0) (show TangentSpace I₄ (γ_ray 0) from (J₁ 0 : V₄))
+        (show TangentSpace I₄ (γ_ray 0) from (Jacobi.alongRate D γ_ray J₀ 0 : V₄))
+    rw [hp_ray0]; intro hj0 hj1 hdj0 hdj1; rw [hj0, hj1, hdj0, hdj1]; exact hsym_W01
+  have htr0 : g.form (γ_ray 0) (J₀ 0) (Jacobi.alongRate D γ_ray J₀ 0) +
+      g.form (γ_ray 0) (J₁ 0) (Jacobi.alongRate D γ_ray J₁ 0) ≤ 0 := by
+    have hpair : IsInducedOrthonormalCurvePair g W.ι x₀ γ_S₀ γ_S₁ := by
+      have h0_I₀ : (0 : ℝ) ∈ Ioo (-δ₀) δ₀ := ⟨neg_neg_of_pos hδ₀, hδ₀⟩
+      have h0_I₁ : (0 : ℝ) ∈ Ioo (-δ₁) δ₁ := ⟨neg_neg_of_pos hδ₁, hδ₁⟩
+      have hγ₀_at := hγ₀_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I₀)
+      have hγ₁_at := hγ₁_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I₁)
+      let one_r : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) := (1 : ℝ)
+      have hv0 : (curveVelocity (I := I₄) (W.ι ∘ γ_S₀) 0 : V₄) = mfderiv I₂ I₄ W.ι x₀ u₀_S := by
+        have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+          (g := W.ι) (f := γ_S₀) 0 ((W.smooth_ι (γ_S₀ 0)).mdifferentiableAt (by simp))
+          (hγ₀_at.mdifferentiableAt (by simp)) one_r
+        have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ_S₀ 0 one_r =
+            (show TangentSpace I₂ (γ_S₀ 0) from (u₀_S : V₂)) := hγ₀_vel
+        change (mfderiv 𝓘(ℝ, ℝ) I₄ (W.ι ∘ γ_S₀) 0 one_r : V₄) = _
+        rw [hc, hv]
+        have h0_pt := hγ₀_0
+        revert h0_pt; generalize γ_S₀ 0 = z_pt; intro hpt; subst hpt; rfl
+      have hv1 : (curveVelocity (I := I₄) (W.ι ∘ γ_S₁) 0 : V₄) = mfderiv I₂ I₄ W.ι x₀ u₁_S := by
+        have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+          (g := W.ι) (f := γ_S₁) 0 ((W.smooth_ι (γ_S₁ 0)).mdifferentiableAt (by simp))
+          (hγ₁_at.mdifferentiableAt (by simp)) one_r
+        have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ_S₁ 0 one_r =
+            (show TangentSpace I₂ (γ_S₁ 0) from (u₁_S : V₂)) := hγ₁_vel
+        change (mfderiv 𝓘(ℝ, ℝ) I₄ (W.ι ∘ γ_S₁) 0 one_r : V₄) = _
+        rw [hc, hv]
+        have h1_pt := hγ₁_0
+        revert h1_pt; generalize γ_S₁ 0 = z_pt; intro hpt; subst hpt; rfl
+      refine ⟨hγ₀_at, hγ₁_at, hγ₀_0, hγ₁_0, ?_⟩
+      dsimp only
+      have hp0_eq : (W.ι ∘ γ_S₀) 0 = W.ι x₀ := congrArg W.ι hγ₀_0
+      have hp1_eq : (W.ι ∘ γ_S₁) 0 = W.ι x₀ := congrArg W.ι hγ₁_0
+      change g.form (W.ι x₀)
+          (show TangentSpace I₄ (W.ι x₀) from (curveVelocity (I := I₄) (W.ι ∘ γ_S₀) 0 : V₄))
+          (show TangentSpace I₄ (W.ι x₀) from (curveVelocity (I := I₄) (W.ι ∘ γ_S₀) 0 : V₄)) = 1 ∧
+        g.form (W.ι x₀)
+          (show TangentSpace I₄ (W.ι x₀) from (curveVelocity (I := I₄) (W.ι ∘ γ_S₁) 0 : V₄))
+          (show TangentSpace I₄ (W.ι x₀) from (curveVelocity (I := I₄) (W.ι ∘ γ_S₁) 0 : V₄)) = 1 ∧
+        g.form (W.ι x₀)
+          (show TangentSpace I₄ (W.ι x₀) from (curveVelocity (I := I₄) (W.ι ∘ γ_S₀) 0 : V₄))
+          (show TangentSpace I₄ (W.ι x₀) from (curveVelocity (I := I₄) (W.ι ∘ γ_S₁) 0 : V₄)) = 0
+      rw [hv0, hv1]
+      exact hortho_S
+    have hexp_le := W.nonpos_expansion x₀ (F.ν_sheet σ x₀) hnn₀ γ_S₀ γ_S₁ hpair
+    unfold nullExpansionAlongCurves at hexp_le
+    have hj0 := hJ₀_init_v; have hj1 := hJ₁_init_v
+    have hdj0 := hDJ₀_init_v; have hdj1 := hDJ₁_init_v
+    have hsum_eq : g.form (γ_ray 0) (J₀ 0) (Jacobi.alongRate D γ_ray J₀ 0) +
+        g.form (γ_ray 0) (J₁ 0) (Jacobi.alongRate D γ_ray J₁ 0) =
+      g.form (W.ι x₀) (mfderiv I₂ I₄ W.ι x₀ u₀_S)
+        (show TangentSpace I₄ (W.ι x₀) from
+          (Jacobi.alongRate D (W.ι ∘ γ_S₀) (fun ε => F.ν_sheet σ (γ_S₀ ε)) 0 : V₄)) +
+      g.form (W.ι x₀) (mfderiv I₂ I₄ W.ι x₀ u₁_S)
+        (show TangentSpace I₄ (W.ι x₀) from
+          (Jacobi.alongRate D (W.ι ∘ γ_S₁) (fun ε => F.ν_sheet σ (γ_S₁ ε)) 0 : V₄)) := by
+      revert hj0 hj1 hdj0 hdj1
+      change ∀ (_ : (J₀ 0 : V₄) = _) (_ : (J₁ 0 : V₄) = _)
+        (_ : (Jacobi.alongRate D γ_ray J₀ 0 : V₄) = _)
+        (_ : (Jacobi.alongRate D γ_ray J₁ 0 : V₄) = _),
+        g.form (γ_ray 0) (show TangentSpace I₄ (γ_ray 0) from (J₀ 0 : V₄))
+          (show TangentSpace I₄ (γ_ray 0) from (Jacobi.alongRate D γ_ray J₀ 0 : V₄)) +
+        g.form (γ_ray 0) (show TangentSpace I₄ (γ_ray 0) from (J₁ 0 : V₄))
+          (show TangentSpace I₄ (γ_ray 0) from (Jacobi.alongRate D γ_ray J₁ 0 : V₄)) = _
+      rw [hp_ray0]; intro hj0 hj1 hdj0 hdj1; rw [hj0, hj1, hdj0, hdj1]
+    rw [hsum_eq, hdiag_W0, hdiag_W1]
+    linarith [hexp_le]
+  -- Identify `J_a s₀` with `mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u_a`
+  have ⟨hray_open, hray_sm⟩ := F.isOpen_and_smoothOn_rayMap D hs σ
+  have hslice_md : MDifferentiableAt I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ :=
+    ((hray_sm.contMDiffAt (hray_open.mem_nhds hs₀_dom)).comp x₀
+      (contMDiffAt_id.prodMk contMDiffAt_const)).mdifferentiableAt (by simp)
+  let one_r : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) := (1 : ℝ)
+  have hJ₀_s0 : J₀ s₀ = mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u₀_S := by
+    have hs₀_gt : s₀ ∈ geodesicTimeDomain D hs u_init := hs₀_dom.2
+    have hs₀_U : (s₀, (0 : ℝ)) ∈ Jacobi.phaseVariationDomain D hs
+        (fun ε => TotalSpace.mk' V₄ (W.ι (γ_S₀ ε)) (F.ν_sheet σ (γ_S₀ ε))) (Ioo (-δ₀) δ₀) := by
+      rwa [← hdom₀] at hs₀_gt
+    have hsl := Jacobi.variationField_slice α₀ s₀ (hvar₀.2.1.contMDiffAt (hvar₀.1.mem_nhds hs₀_U))
+    have h0_I : (0 : ℝ) ∈ Ioo (-δ₀) δ₀ := ⟨neg_neg_of_pos hδ₀, hδ₀⟩
+    have hγ₀_md := (hγ₀_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I)).mdifferentiableAt (by simp)
+    have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+      (g := fun x => F.rayMap D hs σ (x, s₀)) (f := γ_S₀) 0
+      (by rw [hγ₀_0]; exact hslice_md) hγ₀_md one_r
+    have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ_S₀ 0 one_r =
+        (show TangentSpace I₂ (γ_S₀ 0) from (u₀_S : V₂)) := hγ₀_vel
+    change (J₀ s₀ : V₄) = _
+    dsimp only [J₀]
+    rw [hsl]
+    change (mfderiv 𝓘(ℝ, ℝ) I₄ ((fun x => F.rayMap D hs σ (x, s₀)) ∘ γ_S₀) 0 one_r : V₄) = _
+    rw [hc, hv]
+    have h0_pt := hγ₀_0
+    revert h0_pt; generalize γ_S₀ 0 = z_pt; intro hpt; subst hpt; rfl
+  have hJ₁_s0 : J₁ s₀ = mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u₁_S := by
+    have hs₀_gt : s₀ ∈ geodesicTimeDomain D hs u_init := hs₀_dom.2
+    have hs₀_U : (s₀, (0 : ℝ)) ∈ Jacobi.phaseVariationDomain D hs
+        (fun ε => TotalSpace.mk' V₄ (W.ι (γ_S₁ ε)) (F.ν_sheet σ (γ_S₁ ε))) (Ioo (-δ₁) δ₁) := by
+      rwa [← hdom₁] at hs₀_gt
+    have hsl := Jacobi.variationField_slice α₁ s₀ (hvar₁.2.1.contMDiffAt (hvar₁.1.mem_nhds hs₀_U))
+    have h0_I : (0 : ℝ) ∈ Ioo (-δ₁) δ₁ := ⟨neg_neg_of_pos hδ₁, hδ₁⟩
+    have hγ₁_md := (hγ₁_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I)).mdifferentiableAt (by simp)
+    have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+      (g := fun x => F.rayMap D hs σ (x, s₀)) (f := γ_S₁) 0
+      (by rw [hγ₁_0]; exact hslice_md) hγ₁_md one_r
+    have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ_S₁ 0 one_r =
+        (show TangentSpace I₂ (γ_S₁ 0) from (u₁_S : V₂)) := hγ₁_vel
+    change (J₁ s₀ : V₄) = _
+    dsimp only [J₁]
+    rw [hsl]
+    change (mfderiv 𝓘(ℝ, ℝ) I₄ ((fun x => F.rayMap D hs σ (x, s₀)) ∘ γ_S₁) 0 one_r : V₄) = _
+    rw [hc, hv]
+    have h1_pt := hγ₁_0
+    revert h1_pt; generalize γ_S₁ 0 = z_pt; intro hpt; subst hpt; rfl
+  change gramDet2 g (γ_ray s₀)
+    (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u₀_S)
+    (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u₁_S) ≤ 1
+  rw [← hJ₀_s0, ← hJ₁_s0]
+  refine (null_geodesic_screen_jacobi_ode g D hcompat ht hs hncc hoJ hordJ hgeo_ray
+    hs₀_nonneg hIcc_dom hk0_ne hk0_null hJ₀_jac hJ₁_jac hortho0 horth_k0 horth_Dk0 hsym0 htr0).1 ?_
+  intro s hs_Ico c₀ c₁ μ hfoc
+  by_contra hnot_zero
+  have hne_c : c₀ ≠ 0 ∨ c₁ ≠ 0 := by
+    by_cases hc₀ : c₀ = 0
+    · exact Or.inr fun hc₁ => hnot_zero ⟨hc₀, hc₁⟩
+    · exact Or.inl hc₀
+  have hpos_sq : 0 < c₀ ^ 2 + c₁ ^ 2 := by
+    rcases hne_c with hc₀ | hc₁
+    · exact add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hc₀) (sq_nonneg c₁)
+    · exact add_pos_of_nonneg_of_pos (sq_nonneg c₀) (sq_pos_of_ne_zero hc₁)
+  rcases eq_or_lt_of_le hs_Ico.1 with rfl | hs_pos
+  · have hnorm_lhs : g.form (γ_ray 0) (c₀ • J₀ 0 + c₁ • J₁ 0) (c₀ • J₀ 0 + c₁ • J₁ 0) =
+        c₀ ^ 2 + c₁ ^ 2 := by
+      have h10 : g.form (γ_ray 0) (J₁ 0) (J₀ 0) = 0 := (g.symmetric _ _ _).trans hortho0.2.2
+      simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
+        hortho0.1, hortho0.2.1, hortho0.2.2, h10]
+      ring
+    have hnorm_rhs : g.form (γ_ray 0) (μ • curveVelocity (I := I₄) γ_ray 0)
+        (μ • curveVelocity (I := I₄) γ_ray 0) = 0 := by
+      simp only [map_smul, smul_apply, smul_eq_mul, hk0_null, mul_zero]
+    rw [hfoc, hnorm_rhs] at hnorm_lhs
+    linarith
+  · let w : TangentSpace I₂ x₀ :=
+      (c₀ • u₀_S : TangentSpace I₂ x₀) + (c₁ • u₁_S : TangentSpace I₂ x₀)
+    have hw_map : mfderiv I₂ I₄ W.ι x₀ w =
+        c₀ • mfderiv I₂ I₄ W.ι x₀ u₀_S + c₁ • mfderiv I₂ I₄ W.ι x₀ u₁_S := by
+      let L_ι := mfderiv I₂ I₄ W.ι x₀
+      change L_ι ((c₀ • u₀_S : TangentSpace I₂ x₀) + (c₁ • u₁_S : TangentSpace I₂ x₀)) = _
+      rw [L_ι.map_add, L_ι.map_smul c₀ u₀_S, L_ι.map_smul c₁ u₁_S]
+    have hw_ne : w ≠ 0 := by
+      intro hw0
+      have hmw : mfderiv I₂ I₄ W.ι x₀ w = 0 := by rw [hw0, map_zero]
+      have hnorm : g.form (W.ι x₀) (mfderiv I₂ I₄ W.ι x₀ w) (mfderiv I₂ I₄ W.ι x₀ w) =
+          c₀ ^ 2 + c₁ ^ 2 := by
+        have h00 : g.form (W.ι x₀) (mfderiv I₂ I₄ W.ι x₀ u₀_S) (mfderiv I₂ I₄ W.ι x₀ u₀_S) = 1 :=
+          hortho_S.1
+        have h11 : g.form (W.ι x₀) (mfderiv I₂ I₄ W.ι x₀ u₁_S) (mfderiv I₂ I₄ W.ι x₀ u₁_S) = 1 :=
+          hortho_S.2.1
+        have h01 : g.form (W.ι x₀) (mfderiv I₂ I₄ W.ι x₀ u₀_S) (mfderiv I₂ I₄ W.ι x₀ u₁_S) = 0 :=
+          hortho_S.2.2
+        have h10 : g.form (W.ι x₀) (mfderiv I₂ I₄ W.ι x₀ u₁_S) (mfderiv I₂ I₄ W.ι x₀ u₀_S) = 0 :=
+          (g.symmetric _ _ _).trans h01
+        rw [hw_map]
+        simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, h00, h11, h01, h10]
+        ring
+      rw [hmw, map_zero] at hnorm
+      exact hpos_sq.ne hnorm
+    let γ_Sw := surfaceChartCurve F.e_S x₀ w
+    obtain ⟨δw, hδw, hγw_maps, hγw_sm, hγw_0, hγw_vel⟩ :=
+      surfaceChartCurve_spec F.mem_atlas_S F.isOpen_U hx₀ (F.sub_chart_S hx₀) w
+    obtain ⟨_, _, hcent_w, _, hjac_w, hJw_0, hDJw_0, _, _⟩ :=
+      surface_null_variation_properties D hcompat ht hs W F.isOpen_U hx₀
+        (F.smooth_ν σ) (F.is_null_normal σ) hδw (fun ε hε => (hγw_maps ε hε).1) hγw_sm hγw_0
+    let αw := Jacobi.phaseVariation D hs
+      (fun ε => TotalSpace.mk' V₄ (W.ι (γ_Sw ε)) (F.ν_sheet σ (γ_Sw ε)))
+    let Jw : (r : ℝ) → TangentSpace I₄ (γ_ray r) :=
+      fun r => show TangentSpace I₄ (γ_ray r) from (Jacobi.variationField (E := V₄) αw r : V₄)
+    have hJw_jac : Jacobi.IsJacobiOn D hs ht γ_ray Jw J_dom :=
+      Jacobi.isJacobiOn_congr D hs ht hoJ (fun r _ => congrFun hcent_w r) (fun _ _ => rfl) hjac_w
+    let J_comb : (r : ℝ) → TangentSpace I₄ (γ_ray r) := c₀ • J₀ + c₁ • J₁
+    have hJcomb_jac : Jacobi.IsJacobiOn D hs ht γ_ray J_comb J_dom :=
+      Jacobi.IsJacobiOn.add D hs ht hoJ hgeo_ray.1
+        (Jacobi.IsJacobiOn.smul D hs ht hoJ hgeo_ray.1 c₀ hJ₀_jac)
+        (Jacobi.IsJacobiOn.smul D hs ht hoJ hgeo_ray.1 c₁ hJ₁_jac)
+    have hinit_eq1 : Jw 0 = J_comb 0 := by
+      change (Jw 0 : V₄) = (c₀ • (J₀ 0 : V₄) + c₁ • (J₁ 0 : V₄))
+      dsimp only [Jw]
+      rw [hJw_0, show curveVelocity (I := I₂) γ_Sw 0 = w from hγw_vel, hJ₀_init_v, hJ₁_init_v, hw_map]
+    have hinit_eq2 : Jacobi.alongRate D γ_ray Jw 0 = Jacobi.alongRate D γ_ray J_comb 0 := by
+      have hcg_w := Jacobi.alongRate_congr_germ (V := Jacobi.variationField αw) (W := Jw)
+        (t := (0 : ℝ)) D (Filter.EventuallyEq.of_eq hcent_w)
+        (Filter.Eventually.of_forall fun _ => rfl)
+      have hDJw_init : id (α := V₄) (Jacobi.alongRate D γ_ray Jw 0) =
+          id (α := V₄) (Jacobi.alongRate D (W.ι ∘ γ_Sw) (fun ε => F.ν_sheet σ (γ_Sw ε)) 0) :=
+        hcg_w.symm.trans hDJw_0
+      have h0_I₀ : (0 : ℝ) ∈ Ioo (-δ₀) δ₀ := ⟨neg_neg_of_pos hδ₀, hδ₀⟩
+      have h0_I₁ : (0 : ℝ) ∈ Ioo (-δ₁) δ₁ := ⟨neg_neg_of_pos hδ₁, hδ₁⟩
+      have h0_Iw : (0 : ℝ) ∈ Ioo (-δw) δw := ⟨neg_neg_of_pos hδw, hδw⟩
+      have hlin := alongRate_pullback_linear D W.smooth_ι F.isOpen_U hx₀ (F.smooth_ν σ)
+        (hγ₀_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I₀)) hγ₀_0_raw
+        (hγ₁_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I₁)) hγ₁_0_raw
+        (hγw_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_Iw)) hγw_0
+        (c₀ := c₀) (c₁ := c₁) (by
+          rw [hγw_vel, hγ₀_vel_raw, hγ₁_vel_raw]; rfl)
+      have hJ0_at := hJ₀_jac.1.contMDiffAt (hoJ.mem_nhds h0_dom)
+      have hJ1_at := hJ₁_jac.1.contMDiffAt (hoJ.mem_nhds h0_dom)
+      have hγ0_at := hgeo_ray.1.contMDiffAt (hoJ.mem_nhds h0_dom)
+      have hr_comb : Jacobi.alongRate D γ_ray J_comb 0 =
+          c₀ • Jacobi.alongRate D γ_ray J₀ 0 + c₁ • Jacobi.alongRate D γ_ray J₁ 0 := by
+        dsimp only [J_comb]
+        rw [Jacobi.alongRate_add D (Jacobi.smoothAt_smul c₀ hγ0_at hJ0_at)
+            (Jacobi.smoothAt_smul c₁ hγ0_at hJ1_at),
+          Jacobi.alongRate_smul D c₀ hJ0_at, Jacobi.alongRate_smul D c₁ hJ1_at]
+      change id (α := V₄) (Jacobi.alongRate D γ_ray Jw 0) =
+        id (α := V₄) (Jacobi.alongRate D γ_ray J_comb 0)
+      rw [hDJw_init, hlin, hr_comb]
+      change _ = c₀ • id (α := V₄) (Jacobi.alongRate D γ_ray J₀ 0) +
+        c₁ • id (α := V₄) (Jacobi.alongRate D γ_ray J₁ 0)
+      change _ = c₀ • (Jacobi.alongRate D γ_ray J₀ 0 : V₄) +
+        c₁ • (Jacobi.alongRate D γ_ray J₁ 0 : V₄)
+      rw [hDJ₀_init_v, hDJ₁_init_v]; rfl
+    have hs_dom : s ∈ J_dom := hIcc_dom ⟨hs_pos.le, hs_Ico.2.le⟩
+    have huniq := (Jacobi.jacobi_unique D hs ht hoJ hordJ hgeo_ray hJw_jac hJcomb_jac h0_dom
+      ⟨hinit_eq1, hinit_eq2⟩ s hs_dom).1
+    have hJw_s : Jw s = μ • curveVelocity (I := I₄) γ_ray s := huniq.trans hfoc
+    have hno_foc := no_interior_focal_point_to_frontier D hcompat ht hs W F.isOpen_U hx₀
+      (F.smooth_ν σ) (F.is_null_normal σ) hδw (fun ε hε => (hγw_maps ε hε).1) hγw_sm hγw_0
+      (by intro h0; apply hw_ne
+          rw [← hγw_vel, h0])
+      hs_pos hs_Ico.2 hs₀_dom.2 hq₀_not_chron μ
+    apply hno_foc
+    change (Jacobi.variationField (E := V₄) αw s : V₄) =
+      (μ • curveVelocity (I := I₄) (Jacobi.centerCurve αw) s : V₄)
+    have hvel_eq : (curveVelocity (I := I₄) (Jacobi.centerCurve αw) s : V₄) =
+        (curveVelocity (I := I₄) γ_ray s : V₄) := by rw [hcent_w]
+    change (Jw s : V₄) = μ • (curveVelocity (I := I₄) (Jacobi.centerCurve αw) s : V₄)
+    rw [hvel_eq]
+    exact congrArg (fun v => (v : V₄)) hJw_s
+
+/-- Null degeneracy invariance of `gramDet2` along `F.rayMap D hs σ` under a differentiable
+hitting-time function `s_hit : S → ℝ` (Gauss's lemma). -/
+theorem rayMap_gramDet2_comp_eq
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace V₄ M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
+    (hcompat : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V₄ ∞ D.toFun U)
+    {S : Type*} [TopologicalSpace S] [T2Space S] [CompactSpace S] [Nonempty S]
+    [SecondCountableTopology S] [MeasurableSpace S] [BorelSpace S]
+    [ChartedSpace V₂ S] [IsManifold I₂ ∞ S]
+    {W : WeaklyFutureTrappedSurface g T D S}
+    (F : LocalNullNormalFrame W) (σ : Bool)
+    {x₀ : S} (hx₀ : x₀ ∈ F.U_S)
+    {s_hit : S → ℝ} (hs_md : MDifferentiableAt I₂ 𝓘(ℝ, ℝ) s_hit x₀)
+    (hdom : (x₀, s_hit x₀) ∈ F.rayDomain D hs σ)
+    (w₀ w₁ : TangentSpace I₂ x₀) :
+    gramDet2 g (F.rayMap D hs σ (x₀, s_hit x₀))
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ w₀)
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ w₁) =
+    gramDet2 g (F.rayMap D hs σ (x₀, s_hit x₀))
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x₀)) x₀ w₀)
+      (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x₀)) x₀ w₁) := by
+  let s₀ := s_hit x₀
+  have ⟨hray_open, hray_sm⟩ := F.isOpen_and_smoothOn_rayMap D hs σ
+  have hR_md : MDifferentiableAt (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) I₄ (F.rayMap D hs σ) (x₀, s₀) :=
+    (hray_sm.contMDiffAt (hray_open.mem_nhds hdom)).mdifferentiableAt (by simp)
+  let K := curveVelocity (I := I₄) (fun s => F.rayMap D hs σ (x₀, s)) s₀
+  have hdecomp : ∀ w : TangentSpace I₂ x₀,
+      mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ w =
+        mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ w +
+          (id (α := ℝ) (mfderiv I₂ 𝓘(ℝ, ℝ) s_hit x₀ w)) • K := by
+    intro w
+    have hid : MDifferentiableAt I₂ I₂ (fun x : S => x) x₀ := mdifferentiableAt_id
+    have hc_full := mfderiv_comp_apply (I := I₂) (I' := ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (I'' := I₄)
+      (g := F.rayMap D hs σ) (f := fun x : S => (x, s_hit x)) x₀ hR_md (hid.prodMk hs_md) w
+    have hd_full : id (α := V₂ × ℝ)
+        (mfderiv I₂ (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (fun x : S => (x, s_hit x)) x₀ w) =
+        (id (α := V₂) w, id (α := ℝ) (mfderiv I₂ 𝓘(ℝ, ℝ) s_hit x₀ w)) := by
+      have hp := mfderiv_prodMk hid hs_md
+      have h_app := congrArg (fun L => L w) hp
+      change _ = (mfderiv I₂ I₂ id x₀ w, mfderiv I₂ 𝓘(ℝ, ℝ) s_hit x₀ w) at h_app
+      rw [mfderiv_id] at h_app
+      exact congrArg (id (α := V₂ × ℝ)) h_app
+    have hc_x := mfderiv_comp_apply (I := I₂) (I' := ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (I'' := I₄)
+      (g := F.rayMap D hs σ) (f := fun x : S => (x, s₀)) x₀ hR_md
+      (hid.prodMk mdifferentiableAt_const) w
+    have hd_x : id (α := V₂ × ℝ)
+        (mfderiv I₂ (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (fun x : S => (x, s₀)) x₀ w) =
+        (id (α := V₂) w, (0 : ℝ)) := by
+      have hp := mfderiv_prodMk hid
+        (show MDifferentiableAt I₂ 𝓘(ℝ, ℝ) (fun _ : S => s₀) x₀ from mdifferentiableAt_const)
+      have h_app := congrArg (fun L => L w) hp
+      change _ = (mfderiv I₂ I₂ id x₀ w, mfderiv I₂ 𝓘(ℝ, ℝ) (fun _ : S => s₀) x₀ w) at h_app
+      rw [mfderiv_id, mfderiv_const] at h_app
+      exact congrArg (id (α := V₂ × ℝ)) h_app
+    let one_s : TangentSpace 𝓘(ℝ, ℝ) s₀ := (1 : ℝ)
+    have hc_s := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (I'' := I₄)
+      (g := F.rayMap D hs σ) (f := fun s : ℝ => (x₀, s)) s₀ hR_md
+      (mdifferentiableAt_const.prodMk
+        (show MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun s : ℝ => s) s₀ from mdifferentiableAt_id))
+      one_s
+    have hd_s : id (α := V₂ × ℝ)
+        (mfderiv 𝓘(ℝ, ℝ) (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (fun s : ℝ => (x₀, s)) s₀ one_s) =
+        ((0 : V₂), (1 : ℝ)) := by
+      have hp := mfderiv_prodMk
+        (show MDifferentiableAt 𝓘(ℝ, ℝ) I₂ (fun _ : ℝ => x₀) s₀ from mdifferentiableAt_const)
+        (show MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun s : ℝ => s) s₀ from mdifferentiableAt_id)
+      have h_app := congrArg (fun L => L one_s) hp
+      change _ = (mfderiv 𝓘(ℝ, ℝ) I₂ (fun _ : ℝ => x₀) s₀ one_s,
+        mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) id s₀ one_s) at h_app
+      rw [mfderiv_const, mfderiv_id] at h_app
+      exact congrArg (id (α := V₂ × ℝ)) h_app
+    let A_vec := mfderiv I₂ (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (fun x : S => (x, s_hit x)) x₀ w
+    let B_vec := mfderiv I₂ (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (fun x : S => (x, s₀)) x₀ w
+    let C_vec := mfderiv 𝓘(ℝ, ℝ) (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) (fun s : ℝ => (x₀, s)) s₀ one_s
+    have hsplit : A_vec = B_vec + (id (α := ℝ) (mfderiv I₂ 𝓘(ℝ, ℝ) s_hit x₀ w)) • C_vec := by
+      change id (α := V₂ × ℝ) A_vec =
+        id (α := V₂ × ℝ) B_vec + (id (α := ℝ) (mfderiv I₂ 𝓘(ℝ, ℝ) s_hit x₀ w)) • id (α := V₂ × ℝ) C_vec
+      rw [hd_full, hd_x, hd_s]
+      ext <;> simp
+    change mfderiv I₂ I₄ (F.rayMap D hs σ ∘ fun x : S => (x, s_hit x)) x₀ w = _
+    rw [hc_full]
+    change mfderiv (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) I₄ (F.rayMap D hs σ) (x₀, s₀) A_vec = _
+    rw [hsplit, map_add, map_smul, ← hc_x, ← hc_s]
+    rfl
+  -- `g(K, K) = 0` and `g(mfderiv (x ↦ rayMap (x, s₀)) x₀ w, K) = 0`
+  let u_init : TangentBundle I₄ M := TotalSpace.mk' V₄ (W.ι x₀) (F.ν_sheet σ x₀)
+  have hp_ray0 : maximalGeodesic D hs u_init 0 = W.ι x₀ :=
+    congrArg (fun q : TangentBundle I₄ M => q.1) (maximalGeodesic_initial D hs u_init)
+  have hk_ray0 : (curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0 : V₄) = F.ν_sheet σ x₀ :=
+    congrArg (fun q : TangentBundle I₄ M => (q.2 : V₄)) (maximalGeodesic_initial D hs u_init)
+  have hnn₀ := F.is_null_normal σ x₀ hx₀
+  have hk0_ne : curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0 ≠ 0 := by
+    intro h0
+    have : (curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0 : V₄) = 0 :=
+      congrArg (fun v => (v : V₄)) h0
+    rw [hk_ray0] at this; exact hnn₀.1 this
+  have hk0_null : g.form (maximalGeodesic D hs u_init 0)
+      (curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0)
+      (curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0) = 0 := by
+    have hk := hk_ray0; revert hk
+    change ∀ (_ : (curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0 : V₄) = F.ν_sheet σ x₀),
+      g.form (maximalGeodesic D hs u_init 0)
+        (show TangentSpace I₄ (maximalGeodesic D hs u_init 0) from
+          (curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0 : V₄))
+        (show TangentSpace I₄ (maximalGeodesic D hs u_init 0) from
+          (curveVelocity (I := I₄) (maximalGeodesic D hs u_init) 0 : V₄)) = 0
+    rw [hp_ray0]; intro hk; rw [hk]; exact hnn₀.2.2.1
+  have hKK : g.form (F.rayMap D hs σ (x₀, s₀)) K K = 0 :=
+    (null_geodesic_velocity_nonzero_and_null g D hcompat hs
+      (geodesicTimeDomain_open D hs u_init) (geodesicTimeDomain_interval D hs u_init)
+      (maximalGeodesic_spec D hs u_init).1 (geodesicTimeDomain_zero D hs u_init)
+      hk0_ne hk0_null s₀ hdom.2).2
+  have horth_K : ∀ w : TangentSpace I₂ x₀,
+      g.form (F.rayMap D hs σ (x₀, s₀))
+        (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ w) K = 0 := by
+    intro w
+    let γ_Sw := surfaceChartCurve F.e_S x₀ w
+    obtain ⟨δw, hδw, hγw_maps, hγw_sm, hγw_0_raw, hγw_vel_raw⟩ :=
+      surfaceChartCurve_spec F.mem_atlas_S F.isOpen_U hx₀ (F.sub_chart_S hx₀) w
+    have hγw_0 : γ_Sw 0 = x₀ := hγw_0_raw
+    have hγw_vel : curveVelocity (I := I₂) γ_Sw 0 = w := hγw_vel_raw
+    obtain ⟨_, hvar_w, hcent_w, hdom_w, _, _, _, horth_w, _⟩ :=
+      surface_null_variation_properties D hcompat ht hs W F.isOpen_U hx₀
+        (F.smooth_ν σ) (F.is_null_normal σ) hδw (fun ε hε => (hγw_maps ε hε).1) hγw_sm hγw_0_raw
+    let αw := Jacobi.phaseVariation D hs
+      (fun ε => TotalSpace.mk' V₄ (W.ι (γ_Sw ε)) (F.ν_sheet σ (γ_Sw ε)))
+    have hs₀_gt : s₀ ∈ geodesicTimeDomain D hs ⟨W.ι x₀, F.ν_sheet σ x₀⟩ := hdom.2
+    have hs₀_Uw : (s₀, (0 : ℝ)) ∈ Jacobi.phaseVariationDomain D hs
+        (fun ε => TotalSpace.mk' V₄ (W.ι (γ_Sw ε)) (F.ν_sheet σ (γ_Sw ε))) (Ioo (-δw) δw) := by
+      rwa [← hdom_w] at hs₀_gt
+    have hsl := Jacobi.variationField_slice αw s₀ (hvar_w.2.1.contMDiffAt (hvar_w.1.mem_nhds hs₀_Uw))
+    have hslice_md : MDifferentiableAt I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ :=
+      ((hray_sm.contMDiffAt (hray_open.mem_nhds hdom)).comp x₀
+        (contMDiffAt_id.prodMk contMDiffAt_const)).mdifferentiableAt (by simp)
+    have h0_I : (0 : ℝ) ∈ Ioo (-δw) δw := ⟨neg_neg_of_pos hδw, hδw⟩
+    let one_r : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) := (1 : ℝ)
+    have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+      (g := fun x => F.rayMap D hs σ (x, s₀)) (f := γ_Sw) 0
+      (by rw [hγw_0]; exact hslice_md)
+      ((hγw_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_I)).mdifferentiableAt (by simp)) one_r
+    have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ_Sw 0 one_r =
+        (show TangentSpace I₂ (γ_Sw 0) from (w : V₂)) := hγw_vel
+    have hJw_s0 : (Jacobi.variationField (E := V₄) αw s₀ : V₄) =
+        mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ w := by
+      rw [hsl]
+      change (mfderiv 𝓘(ℝ, ℝ) I₄ ((fun x => F.rayMap D hs σ (x, s₀)) ∘ γ_Sw) 0 one_r : V₄) = _
+      rw [hc, hv]
+      have hw_pt := hγw_0
+      revert hw_pt; generalize γ_Sw 0 = z_pt; intro hpt; subst hpt; rfl
+    have ho := (horth_w s₀ hdom.2).1
+    revert ho
+    rw [hcent_w]
+    intro ho
+    change g.form (F.rayMap D hs σ (x₀, s₀))
+      (show TangentSpace I₄ (F.rayMap D hs σ (x₀, s₀)) from
+        (Jacobi.variationField (E := V₄) αw s₀ : V₄)) K = 0 at ho
+    rwa [hJw_s0] at ho
+  have hpair_eq : ∀ u v : TangentSpace I₂ x₀,
+      g.form (F.rayMap D hs σ (x₀, s₀))
+        (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ u)
+        (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ v) =
+      g.form (F.rayMap D hs σ (x₀, s₀))
+        (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u)
+        (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ v) := by
+    intro u v
+    rw [hdecomp u, hdecomp v]
+    have hKu : g.form (F.rayMap D hs σ (x₀, s₀))
+        (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ u) K = 0 := horth_K u
+    have hKv : g.form (F.rayMap D hs σ (x₀, s₀)) K
+        (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s₀)) x₀ v) = 0 :=
+      (g.symmetric _ _ _).trans (horth_K v)
+    simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul,
+      hKK, hKu, hKv, mul_zero, add_zero]
+  unfold gramDet2
+  change _ = _
+  rw [hpair_eq w₀ w₀, hpair_eq w₁ w₁, hpair_eq w₀ w₁]
+
+/-- **Leg-2 (`N → B_end`) `gramDet2` Focusing Bound (`sheet_focusing_gramDet2_le`):**
+along any achronal incoming null sheet `N : AchronalIncomingNullSheet g T D S_set B₀` of
+nonpositive initial expansion under `SatisfiesNullConvergence g D hs ht`, advancing from any
+intermediate parameter `τ₀ ∈ [0, N.τ_end y₀]` to `N.τ_end y₀` along the generator `y₀` does not
+increase `gramDet2` on constant-`τ` slices. -/
+theorem sheet_focusing_gramDet2_le
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace V₄ M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
+    (hcompat : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V₄ ∞ D.toFun U)
+    (hncc : SatisfiesNullConvergence g D hs ht)
+    {S_set : Set M}
+    {B₀ : Type*} [TopologicalSpace B₀] [T2Space B₀] [SecondCountableTopology B₀]
+    [SigmaCompactSpace B₀] [MeasurableSpace B₀] [BorelSpace B₀]
+    [ChartedSpace V₂ B₀] [IsManifold I₂ ∞ B₀]
+    (N : AchronalIncomingNullSheet g T D S_set B₀)
+    (y₀ : B₀) {τ₀ : ℝ} (hτ₀ : τ₀ ∈ Icc (0 : ℝ) (N.τ_end y₀))
+    (w₀ w₁ : TangentSpace I₂ y₀) :
+    gramDet2 g (N.Φ (y₀, N.τ_end y₀))
+      (mfderiv I₂ I₄ (fun y => N.Φ (y, N.τ_end y₀)) y₀ w₀)
+      (mfderiv I₂ I₄ (fun y => N.Φ (y, N.τ_end y₀)) y₀ w₁) ≤
+    gramDet2 g (N.Φ (y₀, τ₀))
+      (mfderiv I₂ I₄ (fun y => N.Φ (y, τ₀)) y₀ w₀)
+      (mfderiv I₂ I₄ (fun y => N.Φ (y, τ₀)) y₀ w₁) := by
+  let b : ℝ := N.τ_end y₀
+  have hb : 0 ≤ b := N.nonneg_τ y₀
+  let S_τ : Set ℝ := {τ : ℝ | (y₀, τ) ∈ N.U_sheet}
+  have hSτ_open : IsOpen S_τ := N.isOpen_U.preimage (continuous_const.prodMk continuous_id)
+  have hIcc_Sτ : Icc (0 : ℝ) b ⊆ S_τ := fun τ hτ => N.domain_sub ⟨hτ.1, hτ.2⟩
+  obtain ⟨δ_τ, hδ_τ, hthick_sub⟩ :=
+    isCompact_Icc.exists_thickening_subset_open hSτ_open hIcc_Sτ
+  let J_int : Set ℝ := Ioo (-δ_τ) (b + δ_τ)
+  have hoJ : IsOpen J_int := isOpen_Ioo
+  have hordJ : J_int.OrdConnected := ordConnected_Ioo
+  have hJ_sub : J_int ⊆ S_τ := by
+    intro τ hτ
+    apply hthick_sub
+    rw [Metric.mem_thickening_iff]
+    let c := max (0 : ℝ) (min b τ)
+    refine ⟨c, ⟨le_max_left _ _, max_le hb (min_le_left _ _)⟩, ?_⟩
+    rw [Real.dist_eq]
+    by_cases h1 : τ < 0
+    · have hmin : min b τ = τ := min_eq_right (h1.le.trans hb)
+      have hc : c = 0 := by dsimp [c]; rw [hmin]; exact max_eq_left h1.le
+      rw [hc, sub_zero, abs_of_neg h1]; linarith [hτ.1]
+    · rw [not_lt] at h1
+      by_cases h2 : τ ≤ b
+      · have hmin : min b τ = τ := min_eq_right h2
+        have hc : c = τ := by dsimp [c]; rw [hmin]; exact max_eq_right h1
+        rw [hc, sub_self, abs_zero]; exact hδ_τ
+      · rw [not_le] at h2
+        have hmin : min b τ = b := min_eq_left h2.le
+        have hc : c = b := by dsimp [c]; rw [hmin]; exact max_eq_right hb
+        rw [hc, abs_of_pos (sub_pos.mpr h2)]; linarith [hτ.2]
+  have hIcc_J : Icc (0 : ℝ) b ⊆ J_int := fun τ hτ =>
+    ⟨by linarith [hτ.1], by linarith [hτ.2]⟩
+  have h0_U : (y₀, (0 : ℝ)) ∈ N.U_sheet := hIcc_Sτ ⟨le_rfl, hb⟩
+  let γ_N : ℝ → M := fun τ => N.Φ (y₀, τ)
+  have hgeo_N : IsGeodesicOn D γ_N J_int :=
+    ⟨(N.null_geodesic y₀).1.mono hJ_sub,
+     fun c hc t ht hp => (N.null_geodesic y₀).2 c hc t (hJ_sub ht) hp⟩
+  have hk0_ne : curveVelocity (I := I₄) γ_N 0 ≠ 0 := (N.future_null_vel (y₀, 0) h0_U).1
+  have hk0_null : g.form (γ_N 0) (curveVelocity (I := I₄) γ_N 0)
+      (curveVelocity (I := I₄) γ_N 0) = 0 := (N.future_null_vel (y₀, 0) h0_U).2.2
+  -- Gram–Schmidt orthonormal pair `(u₀, u₁)` in `TangentSpace I₂ y₀` for `L₀`
+  let L₀ : TangentSpace I₂ y₀ →L[ℝ] TangentSpace I₄ (N.Φ (y₀, 0)) :=
+    mfderiv I₂ I₄ (fun y => N.Φ (y, 0)) y₀
+  let a₀ : TangentSpace I₂ y₀ := axes2 0
+  let a₁ : TangentSpace I₂ y₀ := axes2 1
+  have ha₀_ne : a₀ ≠ 0 := by
+    intro h0
+    have hcoord : id (α := V₂) a₀ 0 = 0 := by rw [h0]; rfl
+    dsimp only [id, a₀, axes2] at hcoord
+    norm_num at hcoord
+  have hn₀_pos : 0 < g.form (N.Φ (y₀, 0)) (L₀ a₀) (L₀ a₀) :=
+    N.spacelike_cuts (y₀, 0) h0_U a₀ ha₀_ne
+  let s₀_inv : ℝ := (Real.sqrt (g.form (N.Φ (y₀, 0)) (L₀ a₀) (L₀ a₀)))⁻¹
+  let u₀ : TangentSpace I₂ y₀ := s₀_inv • a₀
+  have hu₀₀ : g.form (N.Φ (y₀, 0)) (L₀ u₀) (L₀ u₀) = 1 := by
+    dsimp only [u₀, s₀_inv]
+    simp only [map_smul, smul_apply, smul_eq_mul]
+    exact inv_sqrt_mul_self hn₀_pos
+  let α₀₁ : ℝ := g.form (N.Φ (y₀, 0)) (L₀ u₀) (L₀ a₁)
+  let v₁ : TangentSpace I₂ y₀ := a₁ - α₀₁ • u₀
+  have hv₁_ne : v₁ ≠ 0 := by
+    intro h0
+    have hcoord : id (α := V₂) v₁ 1 = 0 := by rw [h0]; rfl
+    change (axes2 1 - α₀₁ • (s₀_inv • axes2 0)) 1 = 0 at hcoord
+    simp [axes2] at hcoord
+  have hn₁_pos : 0 < g.form (N.Φ (y₀, 0)) (L₀ v₁) (L₀ v₁) :=
+    N.spacelike_cuts (y₀, 0) h0_U v₁ hv₁_ne
+  let s₁_inv : ℝ := (Real.sqrt (g.form (N.Φ (y₀, 0)) (L₀ v₁) (L₀ v₁)))⁻¹
+  let u₁ : TangentSpace I₂ y₀ := s₁_inv • v₁
+  have hu₁₁ : g.form (N.Φ (y₀, 0)) (L₀ u₁) (L₀ u₁) = 1 := by
+    dsimp only [u₁, s₁_inv]
+    simp only [map_smul, smul_apply, smul_eq_mul]
+    exact inv_sqrt_mul_self hn₁_pos
+  have hu₀₁ : g.form (N.Φ (y₀, 0)) (L₀ u₀) (L₀ u₁) = 0 := by
+    have h0v : g.form (N.Φ (y₀, 0)) (L₀ u₀) (L₀ v₁) = 0 := by
+      dsimp only [v₁]
+      simp only [map_sub, map_smul, hu₀₀, smul_eq_mul]
+      dsimp only [α₀₁]; ring
+    dsimp only [u₁]
+    simp only [map_smul, h0v, smul_eq_mul, mul_zero]
+  -- Smooth initial slice `ι₀ : B₀ → M` and initial generator section `K₀` near `y₀`
+  let ι₀ : B₀ → M := fun y => N.Φ (y, 0)
+  have hι₀_sm : ContMDiff I₂ I₄ ∞ ι₀ := fun y =>
+    (N.smooth_Φ.contMDiffAt (N.isOpen_U.mem_nhds
+      (N.domain_sub ⟨le_rfl, N.nonneg_τ y⟩))).comp y
+      (contMDiffAt_id.prodMk contMDiffAt_const)
+  let K₀ : (y : B₀) → TangentSpace I₄ (ι₀ y) :=
+    fun y => curveVelocity (I := I₄) (fun τ => N.Φ (y, τ)) 0
+  let e_B := chartAt V₂ y₀
+  have he_B : e_B ∈ IsManifold.maximalAtlas I₂ ∞ B₀ := IsManifold.chart_mem_maximalAtlas y₀
+  have hy₀_B : y₀ ∈ e_B.source := mem_chart_source V₂ y₀
+  let e_M := chartAt V₄ (ι₀ y₀)
+  have he_M : e_M ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas (ι₀ y₀)
+  have hp₀_M : ι₀ y₀ ∈ e_M.source := mem_chart_source V₄ (ι₀ y₀)
+  let U_y : Set B₀ := e_B.source ∩ {y : B₀ | (y, (0 : ℝ)) ∈ N.U_sheet} ∩ (ι₀ ⁻¹' e_M.source)
+  have hUy_open : IsOpen U_y :=
+    (e_B.open_source.inter (N.isOpen_U.preimage (continuous_id.prodMk continuous_const))).inter
+      (e_M.open_source.preimage hι₀_sm.continuous)
+  have hy₀_Uy : y₀ ∈ U_y := ⟨⟨hy₀_B, h0_U⟩, hp₀_M⟩
+  have hK₀_sm : ContMDiffOn I₂ (𝓘(ℝ, V₄)).tangent ∞
+      (fun y => TotalSpace.mk' V₄ (ι₀ y) (K₀ y)) U_y := by
+    let W_t : Set (V₂ × ℝ) :=
+      (e_B.target ×ˢ Set.univ) ∩ (fun q : V₂ × ℝ => (e_B.symm q.1, q.2)) ⁻¹' N.U_sheet
+    have hWt_open : IsOpen W_t := by
+      have hcs : ContinuousOn (fun q : V₂ × ℝ => (e_B.symm q.1, q.2)) (e_B.target ×ˢ Set.univ) :=
+        (e_B.continuousOn_symm.comp continuousOn_fst fun q hq => hq.1).prodMk continuousOn_snd
+      exact hcs.isOpen_inter_preimage (e_B.open_target.prod isOpen_univ) N.isOpen_U
+    have hΦsym_sm : ContMDiffOn 𝓘(ℝ, V₂ × ℝ) I₄ ∞
+        (fun q : V₂ × ℝ => N.Φ (e_B.symm q.1, q.2)) W_t := by
+      intro q hq
+      have hfst_q : ContMDiffAt 𝓘(ℝ, V₂ × ℝ) I₂ ∞ Prod.fst q :=
+        contDiff_fst.contDiffAt.contMDiffAt
+      have hsnd_q : ContMDiffAt 𝓘(ℝ, V₂ × ℝ) 𝓘(ℝ, ℝ) ∞ Prod.snd q :=
+        contDiff_snd.contDiffAt.contMDiffAt
+      have hsym_at : ContMDiffAt 𝓘(ℝ, V₂ × ℝ) (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) ∞
+          (fun q' : V₂ × ℝ => (e_B.symm q'.1, q'.2)) q :=
+        ((contMDiffAt_symm_of_mem_maximalAtlas he_B hq.1.1).comp q hfst_q).prodMk hsnd_q
+      exact ((N.smooth_Φ.contMDiffAt (N.isOpen_U.mem_nhds hq.2)).comp q hsym_at).contMDiffWithinAt
+    let W_loc : Set (V₂ × ℝ) := W_t ∩ (fun q : V₂ × ℝ => N.Φ (e_B.symm q.1, q.2)) ⁻¹' e_M.source
+    have hWloc_open : IsOpen W_loc :=
+      hΦsym_sm.continuousOn.isOpen_inter_preimage hWt_open e_M.open_source
+    let F_loc : V₂ × ℝ → V₄ := fun q => e_M (N.Φ (e_B.symm q.1, q.2))
+    have hFloc_sm : ContDiffOn ℝ ∞ F_loc W_loc := by
+      intro q hq
+      have h1 := hΦsym_sm.contMDiffAt (hWt_open.mem_nhds hq.1)
+      have h2 := contMDiffAt_of_mem_maximalAtlas he_M hq.2
+      exact (h2.comp q h1).contDiffAt.contDiffWithinAt
+    let V_c : B₀ → V₄ := fun y => fderiv ℝ F_loc (e_B y, 0) ((0 : V₂), (1 : ℝ))
+    have hVc_sm : ContMDiffOn I₂ I₄ ∞ V_c U_y := by
+      intro y hy
+      have hq_W : (e_B y, (0 : ℝ)) ∈ W_loc := by
+        refine ⟨⟨⟨e_B.map_source hy.1.1, trivial⟩, ?_⟩, ?_⟩
+        · change (e_B.symm (e_B y), (0 : ℝ)) ∈ N.U_sheet
+          rw [e_B.left_inv hy.1.1]; exact hy.1.2
+        · change N.Φ (e_B.symm (e_B y), 0) ∈ e_M.source
+          rw [e_B.left_inv hy.1.1]; exact hy.2
+      have hd1 : ContDiffAt ℝ ∞ (fun q => fderiv ℝ F_loc q) (e_B y, 0) :=
+        (hFloc_sm.contDiffAt (hWloc_open.mem_nhds hq_W)).fderiv_right (by simp)
+      have heB_at : ContMDiffAt I₂ I₂ ∞ e_B y := contMDiffAt_of_mem_maximalAtlas he_B hy.1.1
+      have hinl : ContMDiffAt I₂ 𝓘(ℝ, V₂ × ℝ) ∞ (fun v : V₂ => (v, (0 : ℝ))) (e_B y) :=
+        (contDiff_id.prodMk contDiff_const).contDiffAt.contMDiffAt
+      have harg : ContMDiffAt I₂ 𝓘(ℝ, V₂ × ℝ) ∞ (fun y' : B₀ => (e_B y', (0 : ℝ))) y :=
+        hinl.comp y heB_at
+      exact ((hd1.contMDiffAt.comp y harg).clm_apply contMDiffAt_const).contMDiffWithinAt
+    have hK₀_eq : ∀ y ∈ U_y, K₀ y = AtlasChart.field e_M (V_c y) (ι₀ y) := by
+      intro y hy
+      apply (AtlasChart.deriv_invertible e_M he_M hy.2).injective
+      rw [AtlasChart.push_field e_M he_M (V_c y) hy.2]
+      have hq_W : (e_B y, (0 : ℝ)) ∈ W_loc := by
+        refine ⟨⟨⟨e_B.map_source hy.1.1, trivial⟩, ?_⟩, ?_⟩
+        · change (e_B.symm (e_B y), (0 : ℝ)) ∈ N.U_sheet
+          rw [e_B.left_inv hy.1.1]; exact hy.1.2
+        · change N.Φ (e_B.symm (e_B y), 0) ∈ e_M.source
+          rw [e_B.left_inv hy.1.1]; exact hy.2
+      have hΦ_sl : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ (fun τ => N.Φ (y, τ)) 0 :=
+        (N.smooth_Φ.contMDiffAt (N.isOpen_U.mem_nhds hy.1.2)).comp 0
+          (contMDiffAt_const.prodMk contMDiffAt_id)
+      have heM_at := contMDiffAt_of_mem_maximalAtlas he_M hy.2
+      have h1 := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₄) (I'' := I₄)
+        (g := (e_M : M → V₄)) (f := fun τ => N.Φ (y, τ)) 0
+        (heM_at.mdifferentiableAt (by simp)) (hΦ_sl.mdifferentiableAt (by simp)) (1 : ℝ)
+      have hline : HasDerivAt (fun τ : ℝ => (e_B y, τ)) ((0 : V₂), (1 : ℝ)) 0 :=
+        (hasDerivAt_const (0 : ℝ) (e_B y)).prodMk (hasDerivAt_id (0 : ℝ))
+      have hF_diff : DifferentiableAt ℝ F_loc (e_B y, 0) :=
+        (hFloc_sm.contDiffAt (hWloc_open.mem_nhds hq_W)).differentiableAt (by simp)
+      have hfn_eq : ((e_M : M → V₄) ∘ fun τ => N.Φ (y, τ)) = fun τ => F_loc (e_B y, τ) := by
+        ext τ; dsimp [F_loc]; rw [e_B.left_inv hy.1.1]
+      have h2 : mfderiv 𝓘(ℝ, ℝ) I₄ ((e_M : M → V₄) ∘ fun τ => N.Φ (y, τ)) 0 (1 : ℝ) = V_c y := by
+        rw [mfderiv_eq_fderiv, hfn_eq]
+        exact (hF_diff.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hline).deriv
+      exact h1.symm.trans h2
+    exact (smooth_tangent_M_along_of_chartCoord hι₀_sm he_M hUy_open (fun y hy => hy.2)
+      hVc_sm).congr fun y hy => by rw [hK₀_eq y hy]
+  -- Variation helper for any `u : TangentSpace I₂ y₀`
+  let J_slice : TangentSpace I₂ y₀ → (τ : ℝ) → TangentSpace I₄ (γ_N τ) :=
+    fun u τ => mfderiv I₂ I₄ (fun y => N.Φ (y, τ)) y₀ u
+  have hJ_props : ∀ u : TangentSpace I₂ y₀,
+      let γ_u := surfaceChartCurve e_B y₀ u
+      Jacobi.IsJacobiOn D hs ht γ_N (J_slice u) J_int ∧
+      (Jacobi.alongRate D γ_N (J_slice u) 0 : V₄) =
+        Jacobi.alongRate D (ι₀ ∘ γ_u) (fun ε => K₀ (γ_u ε)) 0 ∧
+      g.form (γ_N 0) (Jacobi.alongRate D γ_N (J_slice u) 0)
+        (curveVelocity (I := I₄) γ_N 0) = 0 := by
+    intro u γ_u
+    obtain ⟨δ_u, hδ_u, hγu_maps, hγu_sm, hγu_0_raw, hγu_vel_raw⟩ :=
+      surfaceChartCurve_spec he_B hUy_open hy₀_Uy hy₀_B u
+    have hγu_0 : γ_u 0 = y₀ := hγu_0_raw
+    have hγu_vel : curveVelocity (I := I₂) γ_u 0 = u := hγu_vel_raw
+    have h0_Iu : (0 : ℝ) ∈ Ioo (-δ_u) δ_u := ⟨neg_neg_of_pos hδ_u, hδ_u⟩
+    let W_pre : Set (ℝ × ℝ) := Set.univ ×ˢ Ioo (-δ_u) δ_u
+    have hWpre_open : IsOpen W_pre := isOpen_univ.prod isOpen_Ioo
+    have hsnd_sm : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ) ∞ Prod.snd W_pre :=
+      contDiff_snd.contMDiff.contMDiffOn
+    have hfst_sm : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ) ∞ Prod.fst W_pre :=
+      contDiff_fst.contMDiff.contMDiffOn
+    have hpair_sm : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) (ModelWithCorners.prod I₂ 𝓘(ℝ, ℝ)) ∞
+        (fun z : ℝ × ℝ => (γ_u z.2, z.1)) W_pre :=
+      (hγu_sm.comp hsnd_sm fun z hz => hz.2).prodMk hfst_sm
+    let U_u : Set (ℝ × ℝ) := W_pre ∩ (fun z : ℝ × ℝ => (γ_u z.2, z.1)) ⁻¹' N.U_sheet
+    have hUu_open : IsOpen U_u :=
+      hpair_sm.continuousOn.isOpen_inter_preimage hWpre_open N.isOpen_U
+    let α_u : ℝ × ℝ → M := fun z => N.Φ (γ_u z.2, z.1)
+    have hαu_sm : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I₄ ∞ α_u U_u :=
+      N.smooth_Φ.comp (hpair_sm.mono fun z hz => hz.1) fun z hz => hz.2
+    have hvar_u : Jacobi.IsVariation D α_u U_u := by
+      refine ⟨hUu_open, hαu_sm, fun ε => ?_⟩
+      by_cases hε : ε ∈ Ioo (-δ_u) δ_u
+      · have hdom_ε : {τ : ℝ | (τ, ε) ∈ U_u} = {τ : ℝ | (γ_u ε, τ) ∈ N.U_sheet} := by
+          ext τ; exact and_iff_right ⟨trivial, hε⟩
+        rw [hdom_ε]
+        exact N.null_geodesic (γ_u ε)
+      · have hdom_ε : {τ : ℝ | (τ, ε) ∈ U_u} = ∅ := by
+          ext τ; simp [U_u, W_pre, hε]
+        rw [hdom_ε]
+        exact ⟨contMDiffOn_empty, fun _ _ _ ht => False.elim ht⟩
+    have hjac_raw := Jacobi.variation_isJacobi D hs ht hvar_u
+    have hdom_0 : {τ : ℝ | (τ, (0 : ℝ)) ∈ U_u} = S_τ := by
+      ext τ
+      change (True ∧ (0 : ℝ) ∈ Ioo (-δ_u) δ_u) ∧ (γ_u 0, τ) ∈ N.U_sheet ↔ (y₀, τ) ∈ N.U_sheet
+      rw [hγu_0]
+      exact and_iff_right ⟨trivial, h0_Iu⟩
+    rw [hdom_0] at hjac_raw
+    have hcent_u : ∀ τ : ℝ, Jacobi.centerCurve α_u τ = γ_N τ := fun τ => by
+      dsimp [Jacobi.centerCurve, α_u, γ_N]; rw [hγu_0]
+    have hJ_eq : ∀ τ ∈ S_τ, (Jacobi.variationField (E := V₄) α_u τ : V₄) = J_slice u τ := by
+      intro τ hτ
+      have hτ0_U : (τ, (0 : ℝ)) ∈ U_u :=
+        ⟨⟨trivial, h0_Iu⟩, show (γ_u 0, τ) ∈ N.U_sheet by rw [hγu_0]; exact hτ⟩
+      have hsl := Jacobi.variationField_slice α_u τ (hαu_sm.contMDiffAt (hUu_open.mem_nhds hτ0_U))
+      have hΦ_τ_md : MDifferentiableAt I₂ I₄ (fun y => N.Φ (y, τ)) y₀ :=
+        ((N.smooth_Φ.contMDiffAt (N.isOpen_U.mem_nhds hτ)).comp y₀
+          (contMDiffAt_id.prodMk contMDiffAt_const)).mdifferentiableAt (by simp)
+      have hγu_at : ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ γ_u 0 := hγu_sm.contMDiffAt (isOpen_Ioo.mem_nhds h0_Iu)
+      let one_r : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) := (1 : ℝ)
+      have hc := mfderiv_comp_apply (I := 𝓘(ℝ, ℝ)) (I' := I₂) (I'' := I₄)
+        (g := fun y => N.Φ (y, τ)) (f := γ_u) 0
+        (by rw [hγu_0]; exact hΦ_τ_md)
+        (hγu_at.mdifferentiableAt (by simp)) one_r
+      have hv : mfderiv 𝓘(ℝ, ℝ) I₂ γ_u 0 one_r =
+          (show TangentSpace I₂ (γ_u 0) from (u : V₂)) := hγu_vel
+      rw [hsl]
+      change (mfderiv 𝓘(ℝ, ℝ) I₄ ((fun y => N.Φ (y, τ)) ∘ γ_u) 0 one_r : V₄) = _
+      rw [hc, hv]
+      have h0_pt := hγu_0
+      revert h0_pt; generalize γ_u 0 = y_pt; intro hpt; subst hpt; rfl
+    have hjac_Sτ : Jacobi.IsJacobiOn D hs ht γ_N (J_slice u) S_τ :=
+      Jacobi.isJacobiOn_congr D hs ht hSτ_open (fun τ _ => hcent_u τ) hJ_eq hjac_raw
+    have hjac_J : Jacobi.IsJacobiOn D hs ht γ_N (J_slice u) J_int :=
+      ⟨hjac_Sτ.1.mono hJ_sub, fun τ hτ => hjac_Sτ.2 τ (hJ_sub hτ)⟩
+    have h00_Uu : ((0 : ℝ), (0 : ℝ)) ∈ U_u :=
+      ⟨⟨trivial, h0_Iu⟩, show (γ_u 0, (0 : ℝ)) ∈ N.U_sheet by rw [hγu_0]; exact h0_U⟩
+    have hcomm := alongRate_comm_of_torsion_free D ht hUu_open h00_Uu hαu_sm
+    have hJ_ev : ∀ᶠ τ in 𝓝 (0 : ℝ),
+        (curveVelocity (I := I₄) (fun ε => α_u (τ, ε)) 0 : V₄) = J_slice u τ := by
+      filter_upwards [hSτ_open.mem_nhds h0_U] with τ hτ
+      have hτ0_U : (τ, (0 : ℝ)) ∈ U_u :=
+        ⟨⟨trivial, h0_Iu⟩, show (γ_u 0, τ) ∈ N.U_sheet by rw [hγu_0]; exact hτ⟩
+      rw [← Jacobi.variationField_slice α_u τ (hαu_sm.contMDiffAt (hUu_open.mem_nhds hτ0_U))]
+      exact hJ_eq τ hτ
+    have hL := Jacobi.alongRate_congr_germ (t := (0 : ℝ)) D
+      (Filter.EventuallyEq.of_eq (funext hcent_u)) hJ_ev
+    have hR := Jacobi.alongRate_congr_germ (t := (0 : ℝ)) D
+      (Filter.EventuallyEq.of_eq (funext fun ε => (rfl : α_u (0, ε) = (ι₀ ∘ γ_u) ε)))
+      (Filter.Eventually.of_forall fun ε => (rfl : (curveVelocity (I := I₄) (fun τ => α_u (τ, ε)) 0 : V₄) = K₀ (γ_u ε)))
+    have hrate_eq : (Jacobi.alongRate D γ_N (J_slice u) 0 : V₄) =
+        Jacobi.alongRate D (ι₀ ∘ γ_u) (fun ε => K₀ (γ_u ε)) 0 :=
+      hL.symm.trans ((congrArg (fun v => (v : V₄)) hcomm).trans hR)
+    -- `g(D_τ (J_slice u) 0, γ_N' 0) = 0` by differentiating `g(J_slice u τ, γ_N' τ) = 0`
+    have h0_J : (0 : ℝ) ∈ J_int := hIcc_J ⟨le_rfl, hb⟩
+    have hγN_at : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ γ_N 0 := hgeo_N.1.contMDiffAt (hoJ.mem_nhds h0_J)
+    have hJu_at : Jacobi.SmoothAt γ_N (J_slice u) 0 := hjac_J.1.contMDiffAt (hoJ.mem_nhds h0_J)
+    have hk_at : Jacobi.SmoothAt γ_N (curveVelocity (I := I₄) γ_N) 0 := by
+      unfold Jacobi.SmoothAt Jacobi.fieldLift
+      have h := tangentLift_smoothAt hγN_at
+      rw [modelWithCornersSelf_prod] at h; exact h
+    have hm := Jacobi.metric_along_deriv g.toPseudoRiemannianMetric D hcompat hγN_at hJu_at hk_at
+    rw [Jacobi.alongRate_geodesic_velocity_zero D hgeo_N hoJ h0_J, map_zero, add_zero] at hm
+    have hev_orth : (fun τ => g.form (γ_N τ) (J_slice u τ) (curveVelocity (I := I₄) γ_N τ)) =ᶠ[𝓝 (0 : ℝ)]
+        fun _ => (0 : ℝ) := by
+      filter_upwards [hoJ.mem_nhds h0_J] with τ hτ
+      exact N.orthogonal_cuts (y₀, τ) (hJ_sub hτ) u
+    have horth_D0 : g.form (γ_N 0) (Jacobi.alongRate D γ_N (J_slice u) 0)
+        (curveVelocity (I := I₄) γ_N 0) = 0 :=
+      hm.unique ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev_orth)
+    exact ⟨hjac_J, hrate_eq, horth_D0⟩
+  obtain ⟨hJ₀_jac, hDJ₀_eq, horth_Dk₀⟩ := hJ_props u₀
+  obtain ⟨hJ₁_jac, hDJ₁_eq, horth_Dk₁⟩ := hJ_props u₁
+  have ⟨hsym_K, _⟩ := normal_weingarten_symm g D hcompat ht hι₀_sm he_B hUy_open
+    (fun y hy => hy.1.1) hy₀_Uy hK₀_sm
+    (fun y hy w => N.orthogonal_cuts (y, 0) hy.1.2 w) u₀ u₁
+  have hsym0 : g.form (γ_N 0) (J_slice u₀ 0) (Jacobi.alongRate D γ_N (J_slice u₁) 0) =
+      g.form (γ_N 0) (J_slice u₁ 0) (Jacobi.alongRate D γ_N (J_slice u₀) 0) := by
+    change g.form (ι₀ y₀) (mfderiv I₂ I₄ ι₀ y₀ u₀)
+        (show TangentSpace I₄ (ι₀ y₀) from (Jacobi.alongRate D γ_N (J_slice u₁) 0 : V₄)) =
+      g.form (ι₀ y₀) (mfderiv I₂ I₄ ι₀ y₀ u₁)
+        (show TangentSpace I₄ (ι₀ y₀) from (Jacobi.alongRate D γ_N (J_slice u₀) 0 : V₄))
+    rw [hDJ₁_eq, hDJ₀_eq]
+    exact hsym_K
+  have htr0 : g.form (γ_N 0) (J_slice u₀ 0) (Jacobi.alongRate D γ_N (J_slice u₀) 0) +
+      g.form (γ_N 0) (J_slice u₁ 0) (Jacobi.alongRate D γ_N (J_slice u₁) 0) ≤ 0 :=
+    N.nonpos_initial_expansion y₀ u₀ u₁ hu₀₀ hu₁₁ hu₀₁
+  have hnf_Icc : ∀ τ ∈ Icc (0 : ℝ) b, ∀ c₀ c₁ μ : ℝ,
+      c₀ • J_slice u₀ τ + c₁ • J_slice u₁ τ = μ • curveVelocity (I := I₄) γ_N τ →
+        c₀ = 0 ∧ c₁ = 0 := by
+    intro τ hτ c₀ c₁ μ hfoc
+    let u_c : TangentSpace I₂ y₀ :=
+      (c₀ • u₀ : TangentSpace I₂ y₀) + (c₁ • u₁ : TangentSpace I₂ y₀)
+    have hcomb : J_slice u_c τ = c₀ • J_slice u₀ τ + c₁ • J_slice u₁ τ := by
+      let L_τ := mfderiv I₂ I₄ (fun y => N.Φ (y, τ)) y₀
+      change L_τ ((c₀ • u₀ : TangentSpace I₂ y₀) + (c₁ • u₁ : TangentSpace I₂ y₀)) = _
+      rw [L_τ.map_add, L_τ.map_smul c₀ u₀, L_τ.map_smul c₁ u₁]
+    have huc_zero : u_c = 0 := by
+      by_contra hne
+      have hpos := N.spacelike_cuts (y₀, τ) (hIcc_Sτ hτ) u_c hne
+      change 0 < g.form (γ_N τ) (J_slice u_c τ) (J_slice u_c τ) at hpos
+      rw [hcomb, hfoc] at hpos
+      have horth := N.orthogonal_cuts (y₀, τ) (hIcc_Sτ hτ) u_c
+      change g.form (γ_N τ) (J_slice u_c τ) (curveVelocity (I := I₄) γ_N τ) = 0 at horth
+      rw [hcomb] at horth
+      have hkk : g.form (γ_N τ) (curveVelocity (I := I₄) γ_N τ)
+          (curveVelocity (I := I₄) γ_N τ) = 0 :=
+        (N.future_null_vel (y₀, τ) (hIcc_Sτ hτ)).2.2
+      simp only [map_smul, smul_apply, smul_eq_mul, hkk, mul_zero] at hpos
+      exact lt_irrefl 0 hpos
+    have hL0_zero : c₀ • L₀ u₀ + c₁ • L₀ u₁ = 0 := by
+      have h0 : L₀ ((c₀ • u₀ : TangentSpace I₂ y₀) + (c₁ • u₁ : TangentSpace I₂ y₀)) = 0 := by
+        change L₀ u_c = 0; rw [huc_zero, map_zero]
+      rwa [L₀.map_add, L₀.map_smul c₀ u₀, L₀.map_smul c₁ u₁] at h0
+    have hp0 : g.form (N.Φ (y₀, 0)) (L₀ u₀) (c₀ • L₀ u₀ + c₁ • L₀ u₁) = 0 := by
+      rw [hL0_zero, map_zero]
+    have hp1 : g.form (N.Φ (y₀, 0)) (L₀ u₁) (c₀ • L₀ u₀ + c₁ • L₀ u₁) = 0 := by
+      rw [hL0_zero, map_zero]
+    have hu₁₀ : g.form (N.Φ (y₀, 0)) (L₀ u₁) (L₀ u₀) = 0 := (g.symmetric _ _ _).trans hu₀₁
+    simp only [map_add, map_smul, smul_eq_mul, hu₀₀, hu₁₁, hu₀₁, hu₁₀] at hp0 hp1
+    exact ⟨by linarith, by linarith⟩
+  have hode := (null_geodesic_screen_jacobi_ode g D hcompat ht hs hncc hoJ hordJ hgeo_N
+    hb hIcc_J hk0_ne hk0_null hJ₀_jac hJ₁_jac
+    ⟨hu₀₀, hu₁₁, hu₀₁⟩
+    ⟨N.orthogonal_cuts (y₀, 0) h0_U u₀, N.orthogonal_cuts (y₀, 0) h0_U u₁⟩
+    ⟨horth_Dk₀, horth_Dk₁⟩ hsym0 htr0).2 hnf_Icc τ₀ hτ₀
+  obtain ⟨c₀, c₁, hw₀_raw⟩ := span_v2_of_orthonormal_map g (N.Φ (y₀, 0))
+    (show V₂ →L[ℝ] TangentSpace I₄ (N.Φ (y₀, 0)) from L₀) hu₀₀ hu₁₁ hu₀₁ w₀
+  obtain ⟨d₀, d₁, hw₁_raw⟩ := span_v2_of_orthonormal_map g (N.Φ (y₀, 0))
+    (show V₂ →L[ℝ] TangentSpace I₄ (N.Φ (y₀, 0)) from L₀) hu₀₀ hu₁₁ hu₀₁ w₁
+  have hw₀ : w₀ = (c₀ • u₀ : TangentSpace I₂ y₀) + (c₁ • u₁ : TangentSpace I₂ y₀) := hw₀_raw
+  have hw₁ : w₁ = (d₀ • u₀ : TangentSpace I₂ y₀) + (d₁ • u₁ : TangentSpace I₂ y₀) := hw₁_raw
+  let Lb := mfderiv I₂ I₄ (fun y => N.Φ (y, N.τ_end y₀)) y₀
+  let Lτ := mfderiv I₂ I₄ (fun y => N.Φ (y, τ₀)) y₀
+  have hLb0 : Lb w₀ = c₀ • Lb u₀ + c₁ • Lb u₁ := by
+    rw [hw₀, Lb.map_add, Lb.map_smul c₀ u₀, Lb.map_smul c₁ u₁]
+  have hLb1 : Lb w₁ = d₀ • Lb u₀ + d₁ • Lb u₁ := by
+    rw [hw₁, Lb.map_add, Lb.map_smul d₀ u₀, Lb.map_smul d₁ u₁]
+  have hLτ0 : Lτ w₀ = c₀ • Lτ u₀ + c₁ • Lτ u₁ := by
+    rw [hw₀, Lτ.map_add, Lτ.map_smul c₀ u₀, Lτ.map_smul c₁ u₁]
+  have hLτ1 : Lτ w₁ = d₀ • Lτ u₀ + d₁ • Lτ u₁ := by
+    rw [hw₁, Lτ.map_add, Lτ.map_smul d₀ u₀, Lτ.map_smul d₁ u₁]
+  change gramDet2 g (N.Φ (y₀, N.τ_end y₀)) (Lb w₀) (Lb w₁) ≤
+    gramDet2 g (N.Φ (y₀, τ₀)) (Lτ w₀) (Lτ w₁)
+  rw [hLb0, hLb1, hLτ0, hLτ1, gramDet2_linear_comb, gramDet2_linear_comb]
+  exact mul_le_mul_of_nonneg_left hode (sq_nonneg _)
+
+/-- **Two-Leg Hitting-Patch `gramDet2` Non-Expansion (`two_leg_hitting_patch_gramDet2_le`):**
+whenever a locally smooth hitting triple `(s_hit, y_hit, τ_hit)` from an open patch in `F.U_S ⊆ S`
+to `N : AchronalIncomingNullSheet g T D S_set B₀` satisfies
+`F.rayMap D hs σ (x, s_hit x) = N.Φ (y_hit x, τ_hit x)` near `x₀` with `0 ≤ s_hit x₀`,
+`0 ≤ τ_hit x₀ ≤ N.τ_end (y_hit x₀)`, and `F.rayMap D hs σ (x₀, s_hit x₀) ∉ I^+(S)`, the induced
+map `y_hit : S → B₀` from `(S, W.ι)` to `(B₀, N.endCut)` does not increase `gramDet2` at `x₀`. -/
+theorem two_leg_hitting_patch_gramDet2_le
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace V₄ M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
+    (hcompat : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V₄ ∞ D.toFun U)
+    (hncc : SatisfiesNullConvergence g D hs ht)
+    {S : Type*} [TopologicalSpace S] [T2Space S] [CompactSpace S] [Nonempty S]
+    [SecondCountableTopology S] [MeasurableSpace S] [BorelSpace S]
+    [ChartedSpace V₂ S] [IsManifold I₂ ∞ S]
+    {W : WeaklyFutureTrappedSurface g T D S}
+    (F : LocalNullNormalFrame W) (σ : Bool)
+    {B₀ : Type*} [TopologicalSpace B₀] [T2Space B₀] [SecondCountableTopology B₀]
+    [SigmaCompactSpace B₀] [MeasurableSpace B₀] [BorelSpace B₀]
+    [ChartedSpace V₂ B₀] [IsManifold I₂ ∞ B₀]
+    (N : AchronalIncomingNullSheet g T D (Set.range W.ι) B₀)
+    {x₀ : S} (hx₀ : x₀ ∈ F.U_S)
+    {s_hit : S → ℝ} {y_hit : S → B₀} {τ_hit : S → ℝ}
+    (hs_md : MDifferentiableAt I₂ 𝓘(ℝ, ℝ) s_hit x₀)
+    (hy_md : MDifferentiableAt I₂ I₂ y_hit x₀)
+    (hτ_md : MDifferentiableAt I₂ 𝓘(ℝ, ℝ) τ_hit x₀)
+    (hs₀_nonneg : 0 ≤ s_hit x₀)
+    (hs₀_dom : (x₀, s_hit x₀) ∈ F.rayDomain D hs σ)
+    (hτ₀_mem : τ_hit x₀ ∈ Icc (0 : ℝ) (N.τ_end (y_hit x₀)))
+    (hq₀_not_chron : F.rayMap D hs σ (x₀, s_hit x₀) ∉ T.chronologicalFuture (Set.range W.ι))
+    (hhit_ev : (fun x => F.rayMap D hs σ (x, s_hit x)) =ᶠ[𝓝 x₀]
+      fun x => N.Φ (y_hit x, τ_hit x))
+    (w₀ w₁ : TangentSpace I₂ x₀) :
+    gramDet2 g (N.endCut (y_hit x₀))
+      (mfderiv I₂ I₄ N.endCut (y_hit x₀) (mfderiv I₂ I₂ y_hit x₀ w₀))
+      (mfderiv I₂ I₄ N.endCut (y_hit x₀) (mfderiv I₂ I₂ y_hit x₀ w₁)) ≤
+    gramDet2 g (W.ι x₀)
+      (mfderiv I₂ I₄ W.ι x₀ w₀)
+      (mfderiv I₂ I₄ W.ι x₀ w₁) := by
+  have hq_U : (y_hit x₀, τ_hit x₀) ∈ N.U_sheet := N.domain_sub hτ₀_mem
+  have hp_eq : N.Φ (y_hit x₀, τ_hit x₀) = F.rayMap D hs σ (x₀, s_hit x₀) :=
+    hhit_ev.symm.self_of_nhds
+  have hcast : ∀ w : TangentSpace I₂ x₀,
+      id (α := V₄) (mfderiv I₂ I₄ (fun x => N.Φ (y_hit x, τ_hit x)) x₀ w) =
+        id (α := V₄) (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ w) := by
+    intro w
+    exact congrArg (fun L_map => id (α := V₄) (L_map w))
+      (hhit_ev.symm.mfderiv_eq (I := I₂) (I' := I₄))
+  calc gramDet2 g (N.endCut (y_hit x₀))
+        (mfderiv I₂ I₄ N.endCut (y_hit x₀) (mfderiv I₂ I₂ y_hit x₀ w₀))
+        (mfderiv I₂ I₄ N.endCut (y_hit x₀) (mfderiv I₂ I₂ y_hit x₀ w₁))
+      = gramDet2 g (N.Φ (y_hit x₀, N.τ_end (y_hit x₀)))
+          (mfderiv I₂ I₄ (fun y' => N.Φ (y', N.τ_end (y_hit x₀))) (y_hit x₀)
+            (mfderiv I₂ I₂ y_hit x₀ w₀))
+          (mfderiv I₂ I₄ (fun y' => N.Φ (y', N.τ_end (y_hit x₀))) (y_hit x₀)
+            (mfderiv I₂ I₂ y_hit x₀ w₁)) :=
+          N.gramDet2_endCut_eq (y_hit x₀) (mfderiv I₂ I₂ y_hit x₀ w₀) (mfderiv I₂ I₂ y_hit x₀ w₁)
+    _ ≤ gramDet2 g (N.Φ (y_hit x₀, τ_hit x₀))
+          (mfderiv I₂ I₄ (fun y' => N.Φ (y', τ_hit x₀)) (y_hit x₀)
+            (mfderiv I₂ I₂ y_hit x₀ w₀))
+          (mfderiv I₂ I₄ (fun y' => N.Φ (y', τ_hit x₀)) (y_hit x₀)
+            (mfderiv I₂ I₂ y_hit x₀ w₁)) :=
+          sheet_focusing_gramDet2_le D hcompat ht hs hncc N (y_hit x₀) hτ₀_mem
+            (mfderiv I₂ I₂ y_hit x₀ w₀) (mfderiv I₂ I₂ y_hit x₀ w₁)
+    _ = gramDet2 g (N.Φ (y_hit x₀, τ_hit x₀))
+          (mfderiv I₂ I₄ (fun x => N.Φ (y_hit x, τ_hit x)) x₀ w₀)
+          (mfderiv I₂ I₄ (fun x => N.Φ (y_hit x, τ_hit x)) x₀ w₁) :=
+          (N.gramDet2_sheet_comp hy_md hτ_md hq_U w₀ w₁).symm
+    _ = gramDet2 g (F.rayMap D hs σ (x₀, s_hit x₀))
+          (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ w₀)
+          (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x)) x₀ w₁) :=
+          gramDet2_congr g hp_eq (hcast w₀) (hcast w₁)
+    _ = gramDet2 g (F.rayMap D hs σ (x₀, s_hit x₀))
+          (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x₀)) x₀ w₀)
+          (mfderiv I₂ I₄ (fun x => F.rayMap D hs σ (x, s_hit x₀)) x₀ w₁) :=
+          rayMap_gramDet2_comp_eq D hcompat ht hs F σ hx₀ hs_md hs₀_dom w₀ w₁
+    _ ≤ gramDet2 g (W.ι x₀)
+          (mfderiv I₂ I₄ W.ι x₀ w₀)
+          (mfderiv I₂ I₄ W.ι x₀ w₁) :=
+          ray_focusing_gramDet2_le D hcompat ht hs hncc F σ hx₀ hs₀_nonneg hs₀_dom
+            hq₀_not_chron w₀ w₁
+
 end TruthMines.Results.TrappedSurfaceVisibility
