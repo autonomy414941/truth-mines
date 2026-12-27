@@ -6672,8 +6672,633 @@ def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability
     }
 
 
+def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -> Dict[str, object]:
+    """
+    Foil 18 (RT-50 .. RT-53):
+      RT-50: Symmetric Dyadic Block-Spin Support (`gear1-symmetric-dyadic-support.md` & `DyadicSupport.lean`):
+             - Exact audit of Eq. (8) coarse output chord ceiling eps <= min(delta/32, k*(1-rho)^3*delta/1e11)
+               with rho = (sqrt(Lambda) - sqrt(k)) / (sqrt(Lambda) + sqrt(k)) and Lambda = 50,000:
+               eps_{D=2} <= 6.707754e-38 (b_RMS >= 10^74.82) and eps_{D=4} <= 3.199999e-54 (b_RMS >= 10^107.47).
+             - Exact 4D (Z/2Z)^4 49-link cell Hessian on the 45-dim conditioned fiber ker(C) + 4D Brillouin
+               symbol [1 - u*(k_hat_mu^2 + k_hat_nu^2)]: true cell coercivity k_true = 0.085553 at u = +3/160
+               (3,422x larger than Minkowski-peeled 2.5e-5), k_true = 0.133652 at Luscher-Weisz u_LW = -1/12
+               (+41.0% stiffer than Wilson yet 4.444x outside |u| <= 3/160), and 17 interior checkerboard zero
+               modes at u_crit = +1/8 = 0.125.
+      RT-51: Uncut Symmetric Block Saddle-Point Expansion (`gear1-uncut-block-expansion.md`):
+             - Exact 2D Gauss-Legendre (110x110 on S^3) uncut integral & exact bivariate orthographic polynomial
+               expansion of -ln[I(t,V)/C(t)] = b*Phi + D + T/b + E: confirms b^2*E(t) -> +0.002834 across
+               b in [25, 400] (O(b^{-2}) remainder), whereas omitting the orthographic Haar curvature term B_0
+               or flipping its sign causes linear O(b) divergence in b^2*E(t).
+             - Quantifies 2-step Symanzik rectangle feedback d'(0) = (3/2)*Tr_{ker C}(H_W^{-1} H_R) = -372.0 != 0
+               on the 45-link (Z/2Z)^4 conditioned SU(2) cell fiber, shifting step-2 1-loop D(V) at O(1/b) when u_1 != 0.
+      RT-52: 3x4^3 Eight-Strand Combinatorics & Orthogonal-Plane Variance Fix (`spatial-pairs-and-eight-strands.md`):
+             - Exact 384x384 3D nonbacktracking trace Tr(B_3D^8) = 762,240 == 16*(39840 + 2*2880 + 1920) + 8*240
+               and exact enumeration of C(240,2) = 28,680 length-4 cycle pairs (23,880 disjoint, 2,880 1-vertex,
+               1,920 1-edge with 1,920 distinct reduced 6-loops).
+             - Pinpoints three exact sources of pair-moment inflation exhausting H = 1.10 (.214 > .196):
+               (a) hardcoded b=1.04 floor 0.498 inside low = 192*0.498^2 loses 2.61e6 of mean^4 subtraction at H=1.10;
+               (b) uncentered F = 81*F_orient inflates ||Delta||_4^4 by ~9.9x inside one = (F*W)^(1/4);
+               (c) colinear 3-orientation triangle inequality charges 9*Var_orient instead of orthogonal-plane
+                   (3 + O(x^4))*Var_orient across xy, yz, zx, inflating ||P(S^2)||_2 by 1.84x..2.00x and ||Delta||_4^4 by > 95x.
+      RT-53: All-Orders Support-Sampling Tail & Finite-Middle 10..52 Bottleneck
+             (`spatial-support-sampling-and-unbounded-spin-tail.md`):
+             - Independently verifies the 48-star spatial partition, 26-star private-link peeling, 6-symmetry
+               transitivity, exact 4-quaternion Catalan radial moments [1, 4, 22, 148, 1144, 9784, 90346],
+               degree-512 Bernstein star moments (d_0, d_1), weighted NB polynomial nb_table[4] = [288,1536,0,0,96],
+               and Schatten-3 bounds ||P C_{>=54} P||_3 < 0.007153 (Wilson, H=1.04) and ||P C_{>=58} P||_3 < 0.007496
+               (kappa <= 0.02, H=1.04).
+             - Pinpoints why Eq. (2) explodes to 8.73e6 at L=10 on the open middle interval 10..52: global 48-star
+               ALT extracts m^48/.96 ~= 9.72e8 (charging d_0^48 = 2,933.8 even on 0 occupied links), whereas
+               without global m^48 the weighted NB series at L=10 is ALREADY 0.007303 (Wilson, vs product-Haar HS
+               0.003634) and stays below .0678 / .0375 under support-localized per-edge penalty c_loc <= 1.22 / 1.10.
+    """
+    from collections import Counter, deque
+    from fractions import Fraction as Frac
+    from itertools import permutations, product
+    from scipy.special import iv
+
+    # -------------------------------------------------------------------------
+    # RT-50: Symmetric Dyadic Support scale wall & 4D (Z/2Z)^4 45-mode cell Hessian
+    # -------------------------------------------------------------------------
+    Lambda_sym = 50000.0
+    rt50_scales = {}
+    for D_blk, delta_v, k_v in [(2, 3e-9, 2.5e-5), (4, 8e-14, 5e-10)]:
+        one_minus_rho = 2.0 * math.sqrt(k_v) / (math.sqrt(Lambda_sym) + math.sqrt(k_v))
+        eps_max = min(delta_v / 32.0, k_v * (one_minus_rho ** 3) * delta_v / 1e11)
+        b_rms_min = 3.0 / (eps_max ** 2)
+        rt50_scales[f"D_{D_blk}"] = {
+            "delta": delta_v,
+            "k_lean": k_v,
+            "one_minus_rho": round(one_minus_rho, 12),
+            "eps_max": eps_max,
+            "log10_eps_max": round(math.log10(eps_max), 4),
+            "log10_b_rms_min": round(math.log10(b_rms_min), 4),
+        }
+
+    verts2 = list(product(range(2), repeat=4))
+    tree_edges = set()
+    visited = {(0, 0, 0, 0)}
+    q_bfs = deque([(0, 0, 0, 0)])
+    while q_bfs:
+        uv = q_bfs.popleft()
+        for mu in range(4):
+            if uv[mu] == 0:
+                wv = tuple(uv[d] + (1 if d == mu else 0) for d in range(4))
+                if wv not in visited:
+                    visited.add(wv)
+                    tree_edges.add((uv, mu))
+                    q_bfs.append(wv)
+    all_edges2 = [(v, mu) for v in verts2 for mu in range(4)]
+    free_edges2 = [e for e in all_edges2 if e not in tree_edges]
+    fe_idx2 = {e: idx for idx, e in enumerate(free_edges2)}
+
+    def _add_e2(vec: np.ndarray, v_pt: tuple, mu: int, sgn: float) -> None:
+        vm = tuple(x % 2 for x in v_pt)
+        if (vm, mu) in fe_idx2:
+            vec[fe_idx2[(vm, mu)]] += sgn
+
+    def _loop_v2(start: tuple, dirs_seq: list) -> np.ndarray:
+        vec = np.zeros(49, dtype=float)
+        cur = list(start)
+        for d_ax, sgn in dirs_seq:
+            if sgn == 1:
+                _add_e2(vec, tuple(cur), d_ax, 1.0)
+                cur[d_ax] += 1
+            else:
+                cur[d_ax] -= 1
+                _add_e2(vec, tuple(cur), d_ax, -1.0)
+        return vec
+
+    H_W2 = np.zeros((49, 49), dtype=float)
+    H_R2_raw = np.zeros((49, 49), dtype=float)
+    for v_pt in verts2:
+        for mu in range(4):
+            for nu in range(mu + 1, 4):
+                pv = _loop_v2(v_pt, [(mu, 1), (nu, 1), (mu, -1), (nu, -1)])
+                H_W2 += np.outer(pv, pv)
+                r1 = _loop_v2(v_pt, [(mu, 1), (mu, 1), (nu, 1), (mu, -1), (mu, -1), (nu, -1)])
+                r2 = _loop_v2(v_pt, [(mu, 1), (nu, 1), (nu, 1), (mu, -1), (nu, -1), (nu, -1)])
+                H_R2_raw += np.outer(r1, r1) + np.outer(r2, r2)
+    H_R2 = H_R2_raw - 8.0 * H_W2
+
+    C_mat2 = np.zeros((4, 49), dtype=float)
+    for mu in range(4):
+        _add_e2(C_mat2[mu], (0, 0, 0, 0), mu, 1.0)
+        c_step = [0, 0, 0, 0]
+        c_step[mu] = 1
+        _add_e2(C_mat2[mu], tuple(c_step), mu, 1.0)
+    _, S_c2, Vt_c2 = np.linalg.svd(C_mat2, full_matrices=True)
+    rank_c2 = int(np.sum(S_c2 > 1e-10))
+    P_ker2 = Vt_c2[rank_c2:].T  # 49 x 45
+
+    cell_hessian_scan = {}
+    for u_val, tag in [
+        (0.0, "u_0_wilson"),
+        (3.0 / 160.0, "u_plus_3div160_dyadic_cap"),
+        (-3.0 / 160.0, "u_minus_3div160_dyadic_cap"),
+        (-1.0 / 12.0, "u_minus_1div12_luscher_weisz"),
+        (0.125, "u_plus_1div8_brillouin_degeneracy"),
+    ]:
+        H_ker = P_ker2.T @ (0.5 * (H_W2 + u_val * H_R2)) @ P_ker2
+        eigs_ker = np.linalg.eigvalsh(H_ker)
+        cell_hessian_scan[tag] = {
+            "u": round(u_val, 8),
+            "k_true_min_eig_ker45": round(float(eigs_ker[0]), 6),
+            "n_zero_modes_ker45": int(np.sum(np.abs(eigs_ker) < 1e-9)),
+        }
+
+    rt50_out = {
+        "eq8_scale_wall": rt50_scales,
+        "cell_49link_ker45_hessian_scan": cell_hessian_scan,
+        "true_vs_lean_k_ratio_D2_u_plus_3div160": round(
+            cell_hessian_scan["u_plus_3div160_dyadic_cap"]["k_true_min_eig_ker45"] / 2.5e-5, 2
+        ),
+        "luscher_weisz_outside_dyadic_cap_ratio": round((1.0 / 12.0) / (3.0 / 160.0), 4),
+    }
+
+    # -------------------------------------------------------------------------
+    # RT-51: Uncut 1-block saddle-point expansion (exact polynomial algebra) + 2-step d'(0)
+    # -------------------------------------------------------------------------
+    n_gl = 110
+    chi_nodes, chi_w = np.polynomial.legendre.leggauss(n_gl)
+    chi_g = 0.5 * math.pi * (chi_nodes + 1.0)
+    chi_wg = 0.5 * math.pi * chi_w
+    u_g, u_wg = chi_nodes, chi_w
+    W_haar_2d = (1.0 / math.pi) * np.outer(np.sin(chi_g) ** 2, np.ones_like(u_g)) * np.outer(chi_wg, u_wg)
+    haar_norm_err = abs(float(np.sum(W_haar_2d)) - 1.0)
+
+    eta_1, rho_1, alpha_1, beta_1 = 8.0, 0.995, 0.04, 0.025
+    Q0 = np.outer(np.cos(chi_g), np.ones_like(u_g))
+    Q3 = np.outer(np.sin(chi_g), u_g)
+    SIN2 = np.outer(np.sin(chi_g) ** 2, np.ones_like(u_g))
+    F_grid = eta_1 * (1.0 - Q0) + eta_1 * (rho_1 - 1.0) * SIN2 + alpha_1 * Q3 + beta_1 * (Q3 ** 3)
+
+    def _Fp(zv: float) -> float:
+        return eta_1 * zv / math.sqrt(1.0 - zv * zv) + 2.0 * eta_1 * (rho_1 - 1.0) * zv + alpha_1 + 3.0 * beta_1 * zv * zv
+
+    def _Fpp(zv: float) -> float:
+        return eta_1 / ((1.0 - zv * zv) ** 1.5) + 2.0 * eta_1 * (rho_1 - 1.0) + 6.0 * beta_1 * zv
+
+    z_st = -alpha_1 / (eta_1 * (2.0 * rho_1 - 1.0))
+    for _ in range(30):
+        z_st -= _Fp(z_st) / _Fpp(z_st)
+    c0_st = math.sqrt(1.0 - z_st * z_st)
+    Phi_P = eta_1 * (1.0 - c0_st) + eta_1 * (rho_1 - 1.0) * z_st * z_st + alpha_1 * z_st + beta_1 * (z_st ** 3)
+
+    def _pmul(A_p: dict, B_p: dict) -> dict:
+        out = {}
+        for (a1, b1), v1 in A_p.items():
+            for (a2, b2), v2 in B_p.items():
+                if a1 + a2 + 2 * (b1 + b2) <= 4:
+                    out[(a1 + a2, b1 + b2)] = out.get((a1 + a2, b1 + b2), 0.0) + v1 * v2
+        return out
+
+    def _padd(A_p: dict, B_p: dict, sc: float = 1.0) -> dict:
+        out = dict(A_p)
+        for k_p, v_p in B_p.items():
+            out[k_p] = out.get(k_p, 0.0) + sc * v_p
+        return out
+
+    w0_p = {(0, 0): 1.0, (2, 0): -0.5, (0, 1): -0.5, (4, 0): -0.125, (2, 1): -0.25, (0, 2): -0.125}
+    w3_p = {(1, 0): 1.0}
+    r2_p = {(0, 1): 1.0}
+    q0_p = _padd(_pmul({(0, 0): c0_st}, w0_p), w3_p, -z_st)
+    q3_p = _padd(_pmul({(0, 0): z_st}, w0_p), w3_p, c0_st)
+    q3_2 = _pmul(q3_p, q3_p)
+    q3_3 = _pmul(q3_2, q3_p)
+    sin2_p = _padd(r2_p, q3_2, 1.0)
+    F_poly = _padd({(0, 0): eta_1}, q0_p, -eta_1)
+    F_poly = _padd(F_poly, sin2_p, eta_1 * (rho_1 - 1.0))
+    F_poly = _padd(F_poly, q3_p, alpha_1)
+    F_poly = _padd(F_poly, q3_3, beta_1)
+
+    h_perp_exact = 2.0 * F_poly[(0, 1)]
+    h_3 = 2.0 * F_poly[(2, 0)]
+    s1 = 1.0 / h_perp_exact
+    s3 = 1.0 / h_3
+    c_30 = F_poly.get((3, 0), 0.0)
+    c_11 = F_poly.get((1, 1), 0.0)
+    c_40 = F_poly.get((4, 0), 0.0)
+    c_21 = F_poly.get((2, 1), 0.0)
+    c_02 = F_poly.get((0, 2), 0.0)
+    mean_F4 = c_40 * (3.0 * s3 * s3) + c_21 * (2.0 * s3 * s1) + c_02 * (8.0 * s1 * s1)
+    mean_F3_sq = (c_30 ** 2) * (15.0 * (s3 ** 3)) + 2.0 * c_30 * c_11 * (6.0 * s3 * s3 * s1) + (c_11 ** 2) * (8.0 * s3 * s1 * s1)
+    haar_quad_true = -0.5 * (2.0 * s1 + s3)
+
+    D_V = 0.5 * (2.0 * math.log(h_perp_exact / eta_1) + math.log(h_3 / eta_1))
+    T_V_true = mean_F4 - 0.5 * mean_F3_sq + haar_quad_true
+    T_V_no_haar = mean_F4 - 0.5 * mean_F3_sq
+    T_V_flipped_haar = mean_F4 - 0.5 * mean_F3_sq - haar_quad_true
+    B0_const = 3.0 / (8.0 * eta_1 * rho_1)
+
+    uncut_b_scan = {}
+    for b_val in [25.0, 50.0, 100.0, 200.0, 400.0]:
+        I_shifted = float(np.sum(W_haar_2d * np.exp(-b_val * (F_grid - Phi_P))))
+        C_norm = math.sqrt(2.0 / math.pi) * ((b_val * eta_1) ** (-1.5))
+        neg_ln_I_over_C = b_val * Phi_P - math.log(I_shifted) + math.log(C_norm)
+        E_true = neg_ln_I_over_C - (b_val * Phi_P + D_V + T_V_true / b_val)
+        E_no_haar = neg_ln_I_over_C - (b_val * Phi_P + D_V + T_V_no_haar / b_val)
+        E_flipped_haar = neg_ln_I_over_C - (b_val * Phi_P + D_V + T_V_flipped_haar / b_val)
+        uncut_b_scan[f"b_{int(b_val)}"] = {
+            "b2_E_true": round((b_val ** 2) * E_true, 6),
+            "b2_E_omitting_haar_B0": round((b_val ** 2) * E_no_haar, 4),
+            "b2_E_flipped_haar_sign": round((b_val ** 2) * E_flipped_haar, 4),
+        }
+
+    H_W_ker = P_ker2.T @ H_W2 @ P_ker2
+    H_R_ker = P_ker2.T @ H_R2 @ P_ker2
+    d_prime_0_su2 = 1.5 * float(np.trace(np.linalg.solve(H_W_ker, H_R_ker)))
+
+    rt51_out = {
+        "haar_2d_quadrature_norm_err": haar_norm_err,
+        "Phi_P_D_V_T_V": [round(Phi_P, 9), round(D_V, 9), round(T_V_true, 9)],
+        "B0_isotropic_baseline": round(B0_const, 8),
+        "uncut_b2_remainder_scan": uncut_b_scan,
+        "twostep_symanzik_d_prime_0_ker45_su2": round(d_prime_0_su2, 6),
+    }
+
+    # -------------------------------------------------------------------------
+    # RT-52: 3x4^3 Eight-Strand Combinatorics & Orthogonal-Plane Variance Audit
+    # -------------------------------------------------------------------------
+    def _e3(u_pt: tuple, d_ax: int) -> int:
+        return 3 * (16 * u_pt[0] + 4 * u_pt[1] + u_pt[2]) + d_ax
+
+    def _mv3(x_pt: tuple, i_ax: int) -> tuple:
+        return tuple((v_c + (i_ax == k_c)) % 4 for k_c, v_c in enumerate(x_pt))
+
+    V_3d = list(product(range(4), repeat=3))
+    dirs_3d = [(x_pt, _mv3(x_pt, i_ax)) for x_pt in V_3d for i_ax in range(3)]
+    dirs_3d += [(v_pt, u_pt) for u_pt, v_pt in dirs_3d]
+    adj_3d = [[i_e for i_e, (u_pt, v_pt) in enumerate(dirs_3d) if v_pt == x_pt and u_pt != y_pt] for x_pt, y_pt in dirs_3d]
+    B_3d = np.zeros((384, 384), dtype=np.int64)
+    for idx_e, nbrs in enumerate(adj_3d):
+        for nb in nbrs:
+            B_3d[idx_e, nb] = 1
+    B2 = B_3d @ B_3d
+    B4 = B2 @ B2
+    B6 = B4 @ B2
+    B8 = B4 @ B4
+    tr_B4, tr_B6, tr_B8 = int(np.trace(B4)), int(np.trace(B6)), int(np.trace(B8))
+
+    cycles4 = []
+    for x_pt in V_3d:
+        for i_ax in range(3):
+            for j_ax in range(i_ax):
+                v_set = {x_pt, _mv3(x_pt, i_ax), _mv3(x_pt, j_ax), _mv3(_mv3(x_pt, i_ax), j_ax)}
+                e_set = {
+                    _e3(x_pt, i_ax),
+                    _e3(x_pt, j_ax),
+                    _e3(_mv3(x_pt, i_ax), j_ax),
+                    _e3(_mv3(x_pt, j_ax), i_ax),
+                }
+                cycles4.append((frozenset(v_set), frozenset(e_set)))
+    for i_ax in range(3):
+        other_axes = [a for a in range(3) if a != i_ax]
+        for c1 in range(4):
+            for c2 in range(4):
+                pts, es = [], []
+                base = [0, 0, 0]
+                base[other_axes[0]] = c1
+                base[other_axes[1]] = c2
+                for t_c in range(4):
+                    base[i_ax] = t_c
+                    pts.append(tuple(base))
+                    es.append(_e3(tuple(base), i_ax))
+                cycles4.append((frozenset(pts), frozenset(es)))
+    n_c4 = len(cycles4)
+    pair_disjoint = pair_1vert = pair_1edge = 0
+    reduced_6loops = set()
+    for i_c in range(n_c4):
+        vi, ei = cycles4[i_c]
+        for j_c in range(i_c + 1, n_c4):
+            vj, ej = cycles4[j_c]
+            e_inter = len(ei & ej)
+            v_inter = len(vi & vj)
+            if e_inter == 0 and v_inter == 0:
+                pair_disjoint += 1
+            elif e_inter == 0 and v_inter == 1:
+                pair_1vert += 1
+            elif e_inter == 1:
+                pair_1edge += 1
+                reduced_6loops.add(ei ^ ej)
+
+    def _partitions(n_p: int, k_p: int):
+        if not n_p:
+            yield ()
+        for j_p in range(1, min(n_p, k_p) + 1):
+            for rest_p in _partitions(n_p - j_p, j_p):
+                yield (j_p,) + rest_p
+
+    def _layer_moments_face(b_val: float) -> tuple:
+        e_r = float(iv(2, b_val) / iv(1, b_val))
+        z_r = [1.0]
+        for j_i in range(1, 7):
+            z_r.append(z_r[-1] * float(iv(j_i + 1, b_val) / iv(j_i, b_val)))
+        m_r = [1.0]
+        for k_i in range(1, 7):
+            m_r.append(
+                sum(
+                    (j_i + 1) * z_r[j_i] * (math.comb(k_i, i_i) - (math.comb(k_i, i_i - 1) if i_i else 0))
+                    for i_i in range(k_i // 2 + 1)
+                    for j_i in [k_i - 2 * i_i]
+                )
+            )
+        unc = []
+        for k_i in range(7):
+            s_acc = 0.0
+            for a_p in _partitions(k_i, k_i):
+                r_l = len(a_p)
+                c_mult = math.factorial(16) * math.factorial(k_i) // (
+                    math.factorial(16 - r_l)
+                    * math.prod(math.factorial(i_a) for i_a in a_p)
+                    * math.prod(math.factorial(n_a) for n_a in Counter(a_p).values())
+                )
+                h_v = math.prod(m_r[j_a] for j_a in a_p) + (2 ** k_i) * (e_r ** (16 - r_l)) / (1.0 - (e_r ** (16 - r_l)))
+                s_acc += c_mult * (h_v ** 2)
+            unc.append(s_acc)
+        mu_L = 16.0 * (m_r[1] ** 2)
+        cen = [sum(math.comb(k_i, j_i) * ((-mu_L) ** (k_i - j_i)) * unc[j_i] for j_i in range(k_i + 1)) for k_i in range(7)]
+        return e_r, m_r[1], mu_L, unc, cen
+
+    def _closefour_eval(m_arr: list, osc: float, R_v: float, r_v: float, chi_v: float) -> float:
+        even = [
+            min((R_v ** 2) * m_arr[2 * k_i], m_arr[2 * k_i] + chi_v * math.sqrt(m_arr[4 * k_i]))
+            if k_i == 1
+            else ((R_v ** 2) * m_arr[2 * k_i])
+            for k_i in range(4)
+        ]
+        even[0] = 1.0
+        single = [
+            1.0,
+            abs(m_arr[1]) + chi_v * math.sqrt(m_arr[2]),
+            even[1],
+            abs(m_arr[3]) + chi_v * math.sqrt(m_arr[6]),
+            even[2],
+        ]
+
+        def _piece(c_seq: list) -> float:
+            if len(c_seq) == 1:
+                return single[c_seq[0]]
+            if c_seq[0] == 0 or c_seq[-1] == 0:
+                return 0.0
+            return math.sqrt(even[c_seq[0]] * even[c_seq[-1]]) * (r_v ** (len(c_seq) - 1)) * (osc ** sum(c_seq[1:-1]))
+
+        def _mixed(k_tup: tuple) -> float:
+            s_m = (R_v ** 2) * (r_v ** 2) * m_arr[4]
+            for links in product((0, 1), repeat=4):
+                if all(links):
+                    continue
+                idx0 = links.index(0)
+                rows = [[]]
+                for l_i in range(1, 5):
+                    j_i = (idx0 + l_i) % 4
+                    rows[-1].append(k_tup[j_i])
+                    if l_i < 4 and links[j_i] == 0:
+                        rows.append([])
+                s_m += math.prod(_piece(c_seq) for c_seq in rows)
+            return s_m
+
+        return sum(
+            (math.factorial(4) // math.prod(math.factorial(i_a) for i_a in a_tup)) * _mixed(a_tup)
+            for a_tup in product(range(5), repeat=4)
+            if sum(a_tup) == 4
+        )
+
+    pair_moment_audit = {}
+    for H_v, R_v, r_v, chi_v in [(1.04, 1.066, 0.011, 0.066), (1.10, 1.085, 0.015, 0.088)]:
+        x_b, m1_v, muL_v, unc_v, cen_v = _layer_moments_face(H_v)
+        F_orient_unc = _closefour_eval(unc_v, 64.0, R_v, r_v, chi_v)
+        F_orient_cen = _closefour_eval(cen_v, 64.0 - muL_v, R_v, r_v, chi_v)
+        low_frozen_pow4 = (192.0 * (0.498 ** 2)) ** 4
+        mu0_true = 192.0 * (m1_v ** 2)
+        std_uncentered_colinear = math.sqrt(81.0 * F_orient_unc - low_frozen_pow4)
+        e2_c = min((R_v ** 2) * cen_v[2], cen_v[2] + chi_v * math.sqrt(cen_v[4]))
+        var_orient_cen = 4.0 * e2_c * (1.0 + 3.0 * r_v)
+        cross_plane_corr = 8.0 * (x_b ** 4)
+        var_3planes_orth = 3.0 * var_orient_cen * (1.0 + 2.0 * cross_plane_corr)
+        m4_3planes_orth = 3.0 * F_orient_cen + 18.0 * ((var_orient_cen * (1.0 + cross_plane_corr)) ** 2)
+        s1_c = abs(cen_v[1]) + chi_v * math.sqrt(cen_v[2])
+        mu_D_ub = mu0_true + 12.0 * s1_c
+        std_centered_orth = 2.0 * mu_D_ub * math.sqrt(var_3planes_orth) + math.sqrt(m4_3planes_orth)
+        pair_moment_audit[f"H_{H_v:.2f}"] = {
+            "F_orient_uncentered_vs_centered": [round(F_orient_unc, 1), round(F_orient_cen, 1)],
+            "fourth_moment_81F_uncent_over_orth_cent_ratio": round((81.0 * F_orient_unc) / m4_3planes_orth, 2),
+            "lost_mean4_from_frozen_0p498": round((mu0_true ** 4) - low_frozen_pow4, 1),
+            "std_uncentered_81_colinear": round(std_uncentered_colinear, 2),
+            "std_centered_orthogonal_planes": round(std_centered_orth, 2),
+            "reduction_factor": round(std_uncentered_colinear / std_centered_orth, 3),
+        }
+
+    rt52_out = {
+        "tr_B3D_4_6_8": [tr_B4, tr_B6, tr_B8],
+        "tr_B8_formula_identity_matches": tr_B8 == (16 * (39840 + 2 * 2880 + 1920) + 8 * 240),
+        "c4_total_and_pair_partition_disj_1v_1e_distinct6": [
+            n_c4,
+            pair_disjoint,
+            pair_1vert,
+            pair_1edge,
+            len(reduced_6loops),
+        ],
+        "pair_fourth_moment_and_orthogonal_plane_audit": pair_moment_audit,
+    }
+
+    # -------------------------------------------------------------------------
+    # RT-53: All-Orders Support-Sampling Tail & Finite-Middle 10..52 Bottleneck
+    # -------------------------------------------------------------------------
+    def _unpack3(y_i: int) -> tuple:
+        return (y_i // 48, (y_i // 12) % 4, (y_i // 3) % 4), y_i % 3
+
+    def _is_star3(u_pt: tuple, d_ax: int) -> bool:
+        xc, yc, zc = (a % 2 for a in u_pt)
+        return ((yc == 0 and zc == 0), (xc == 0 and zc == 1), (xc == 1 and yc == 1))[d_ax]
+
+    selected_48 = [i_e for i_e in range(192) if _is_star3(*_unpack3(i_e))]
+    D_star_map = {j_e: [] for j_e in selected_48}
+    for x_pt in V_3d:
+        for i_ax in range(3):
+            for j_ax in range(i_ax):
+                f_set = {
+                    _e3(x_pt, i_ax),
+                    _e3(x_pt, j_ax),
+                    _e3(_mv3(x_pt, i_ax), j_ax),
+                    _e3(_mv3(x_pt, j_ax), i_ax),
+                }
+                g_sel = f_set & set(selected_48)
+                D_star_map[next(iter(g_sel))].append(f_set)
+
+    belt_26 = [0, 10, 24, 30, 40, 46, 48, 62, 65, 68, 89, 102, 106, 118, 124, 126, 130, 136, 142, 150, 158, 167, 168, 174, 182, 191]
+    y_faces = [f_s for i_b in belt_26 for f_s in D_star_map[i_b]]
+    while y_faces:
+        z_cnt = Counter(q_e for f_s in y_faces for q_e in f_s)
+        w_rem = [f_s for f_s in y_faces if all(z_cnt[q_e] > 1 for q_e in f_s)]
+        if len(w_rem) == len(y_faces):
+            break
+        y_faces = w_rem
+    belt_peel_rem = len(y_faces)
+
+    n_bern = 512
+    cats_b = [math.comb(2 * k, k) // (k + 1) for k in range(n_bern + 2)]
+    rad_moments_0_to_6 = []
+    m_bern = []
+    for j_b in range(n_bern + 1):
+        s_b = 0
+        b_coef = 1
+        for k_b in range(j_b + 1):
+            s_b += b_coef * cats_b[k_b + 1] * cats_b[j_b - k_b + 1]
+            b_coef = (b_coef * (j_b + 1 - k_b) * (j_b - k_b)) // ((k_b + 1) * (k_b + 2))
+        if j_b <= 6:
+            rad_moments_0_to_6.append(int(s_b))
+        m_bern.append(s_b << (4 * (n_bern - j_b)))
+    w_bern = []
+    for k_b in range(n_bern, -1, -1):
+        w_bern.append(math.comb(n_bern, k_b) * m_bern[-1])
+        m_bern = [a_v - b_v for a_v, b_v in zip(m_bern, m_bern[1:])]
+    denom_bern = 1 << (4 * n_bern)
+    w512_prob = np.array([float(Frac(val_w, denom_bern)) for val_w in w_bern[::-1]], dtype=float)
+    k_grid512 = np.arange(n_bern + 1, dtype=float)
+
+    def _z_bes(xv: np.ndarray) -> np.ndarray:
+        xv = np.asarray(xv, dtype=float)
+        out = np.ones_like(xv)
+        mask = xv > 1e-12
+        out[mask] = 2.0 * iv(1, xv[mask]) / xv[mask]
+        return out
+
+    def _star_d0_d1(h_val: float, p_val: float) -> tuple:
+        t_inc = 24.0 / 13.0
+        zh4 = float(_z_bes(h_val)) ** 4
+        ys = np.sqrt(k_grid512 / float(n_bern))
+        m0 = float(np.sum(w512_prob * (_z_bes(4.0 * h_val * ys) ** (t_inc * p_val))))
+        m1 = float(np.sum(w512_prob * (_z_bes(4.0 * h_val * p_val * ys) ** t_inc)))
+        return (m0 ** (1.0 / (t_inc * p_val))) / zh4, (m1 ** (1.0 / (t_inc * p_val))) / zh4
+
+    edges_dict = {d_pair: idx_d for idx_d, d_pair in enumerate(dirs_3d)}
+    flag_384 = [int((i_d % 192) in selected_48) for i_d in range(384)]
+    syms_6 = []
+    for perm_s in permutations(range(3)):
+        for tr_s in product(range(2), repeat=3):
+            def _phi(x_pt, perm_s=perm_s, tr_s=tr_s):
+                return tuple((x_pt[k_i] + tr_s[k_i]) % 4 for k_i in perm_s)
+            if all((edges_dict[(_phi(dirs_3d[k_sel][0]), _phi(dirs_3d[k_sel][1]))] % 192) in selected_48 for k_sel in selected_48):
+                syms_6.append((perm_s, tr_s))
+    orbs_list = []
+    pend_e = set(range(192))
+    while pend_e:
+        k0 = min(pend_e)
+        u0, v0 = dirs_3d[k0]
+        z_orb = {
+            edges_dict[
+                (
+                    tuple((u0[i_c] + tr_s[i_c] + s_p[i_c]) % 4 for i_c in perm_s),
+                    tuple((v0[i_c] + tr_s[i_c] + s_p[i_c]) % 4 for i_c in perm_s),
+                )
+            ] % 192
+            for perm_s, tr_s in syms_6
+            for s_p in product([0, 2], repeat=3)
+        }
+        pend_e -= z_orb
+        orbs_list.append((k0, len(z_orb) * 2))
+
+    N_nb = 144
+    w_bits = 3 * N_nb + 10
+    mask_nb = (1 << w_bits) - 1
+    out_nb = [0] * (N_nb + 1)
+    for st_e, mult_e in orbs_list:
+        ways_nb = [int(j_d == st_e) for j_d in range(384)]
+        for n_s in range(1, N_nb + 1):
+            ways_nb = [
+                (ways_nb[a] + ways_nb[b] + ways_nb[c] + ways_nb[d] + ways_nb[e_n]) << (w_bits * flag_384[j_d])
+                for j_d, (a, b, c, d, e_n) in enumerate(adj_3d)
+            ]
+            out_nb[n_s] += ways_nb[st_e] * mult_e
+    nb_poly = [[(out_nb[i_n] >> (w_bits * j_s)) & mask_nb for j_s in range(i_n + 1)] for i_n in range(N_nb + 1)]
+
+    def _support_tail_scan(
+        h_val: float,
+        bump_val: float,
+        c_loc_edge: float = 1.0,
+        use_global_m48: bool = True,
+        finite_upper_L: int = 0,
+    ) -> dict:
+        B0 = h_val + bump_val
+        q_v = float(iv(2, B0) / iv(1, B0)) + 1e-12
+        best_L = {}
+        sample_meta = {}
+        for p_v, th_v in [(2.4, 0.31), (2.4, 0.35), (2.5, 0.31)]:
+            d0_v, d1_v = _star_d0_d1(h_val, p_v)
+            m_v = (1.0 - th_v) * d0_v + th_v * d1_v
+            u_v = th_v * d1_v / m_v
+            v_v = ((q_v * c_loc_edge) ** p_v) * (th_v ** (-p_v / 4.0))
+            if finite_upper_L <= 0 and 10.0 * v_v >= 1.0:
+                continue
+            d_v = max(u_v, 0.75 * (0.5 ** (p_v / 2.0 - 1.0)) * (th_v ** (p_v / 4.0)))
+            max_ord = finite_upper_L if finite_upper_L > 0 else N_nb
+            t_arr = [0.0]
+            for i_n in range(1, max_ord + 1):
+                s_tr = sum(mc * ((v_v * d_v) ** j_s) * (v_v ** (i_n - j_s)) for j_s, mc in enumerate(nb_poly[i_n]))
+                t_arr.append(2.0 * s_tr)
+            g_arr = [1.0] * (max_ord + 1)
+            for i_n in range(1, max_ord + 1):
+                g_arr[i_n] = sum(t_arr[j_s] * g_arr[i_n - j_s] for j_s in range(1, i_n + 1)) / float(i_n)
+            if finite_upper_L > 0:
+                tail_e = 0.0
+            else:
+                zt = 10.0 * v_v
+                h2 = sum((2.0 ** i_n) * t_arr[i_n] / float(i_n) for i_n in range(1, N_nb + 1)) + 768.0 * (zt ** (N_nb + 1)) / ((N_nb + 1) * (1.0 - zt))
+                tail_e = (3.0 ** math.ceil(h2)) / (2.0 ** (N_nb + 1))
+            pref = (m_v ** 48) / 0.96 if use_global_m48 else (1.0 / 0.96)
+            if not sample_meta:
+                sample_meta = {"d0": round(d0_v, 6), "d1": round(d1_v, 6), "m_pow_48": round(m_v ** 48, 2)}
+            cuts = [10] if finite_upper_L > 0 else [10, 20, 30, 40, 50, 54, 56, 58, 60, 64]
+            for L_cut in cuts:
+                s_end = (finite_upper_L + 1) if finite_upper_L > 0 else len(g_arr)
+                val_b = pref * ((sum(g_arr[L_cut:s_end]) + tail_e) ** (1.0 / p_v))
+                best_L[f"L_{L_cut}"] = round(min(best_L.get(f"L_{L_cut}", 1e99), val_b), 7)
+        return {"meta": sample_meta, "bounds": best_L}
+
+    eigs_B3d = np.linalg.eigvals(B_3d.astype(float))
+    q_104_sq = float(iv(2, 1.04) / iv(1, 1.04)) ** 2
+    t_hs = [0.0] + [2.0 * float(np.real(np.sum(eigs_B3d ** k_i))) * (q_104_sq ** k_i) for k_i in range(1, 92)]
+    g_hs = [1.0] * 92
+    for i_n in range(1, 92):
+        g_hs[i_n] = sum(t_hs[j_s] * g_hs[i_n - j_s] for j_s in range(1, i_n + 1)) / float(i_n)
+    haar_hs_10_to_52 = math.sqrt(sum(g_hs[10:53]))
+    haar_hs_ge_10 = math.sqrt(sum(g_hs[10:]))
+
+    wilson_104_global = _support_tail_scan(1.04, 0.0, c_loc_edge=1.0, use_global_m48=True)
+    kappa_104_global = _support_tail_scan(1.04, 0.04, c_loc_edge=1.0, use_global_m48=True)
+    wilson_104_without_m48 = _support_tail_scan(1.04, 0.0, c_loc_edge=1.0, use_global_m48=False)
+    wilson_104_cloc_1p22 = _support_tail_scan(1.04, 0.0, c_loc_edge=1.22, use_global_m48=False, finite_upper_L=52)
+    kappa_104_cloc_1p10 = _support_tail_scan(1.04, 0.04, c_loc_edge=1.10, use_global_m48=False, finite_upper_L=56)
+
+    rt53_out = {
+        "selected_stars_belt_peel_rem_and_sym_count": [len(selected_48), len(belt_26), belt_peel_rem, len(syms_6)],
+        "four_haar_catalan_radial_moments_0_to_6": rad_moments_0_to_6,
+        "nb_poly_len4": nb_poly[4],
+        "product_haar_hs_norm_10_to_52_and_ge10_H104": [round(haar_hs_10_to_52, 7), round(haar_hs_ge_10, 7)],
+        "wilson_H104_global_eq2": wilson_104_global,
+        "kappa0p02_H104_global_eq2": kappa_104_global,
+        "wilson_H104_without_global_m48": wilson_104_without_m48["bounds"],
+        "localized_edge_penalty_L10_wilson_c1p22_vs_0p0678": [
+            wilson_104_cloc_1p22["bounds"]["L_10"],
+            0.0678,
+        ],
+        "localized_edge_penalty_L10_kappa_c1p10_vs_0p0375": [
+            kappa_104_cloc_1p10["bounds"]["L_10"],
+            0.0375,
+        ],
+    }
+
+    return {
+        "rt50_symmetric_dyadic_support_and_symanzik_symbol_audit": rt50_out,
+        "rt51_uncut_block_expansion_haar_sign_and_twostep_feedback": rt51_out,
+        "rt52_eight_strand_pair_combinatorics_and_centered_minkowski_fix": rt52_out,
+        "rt53_unbounded_spin_support_sampling_and_middle_interval_diagnosis": rt53_out,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 17 red-team foil engines (RT-1 through RT-49) and verifies every invariant assertion."""
+    """Executes all 18 red-team foil engines (RT-1 through RT-53) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -6707,6 +7332,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil15 = run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits()
     foil16 = run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits()
     foil17 = run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits()
+    foil18 = run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -7036,8 +7662,42 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f17_49["posterior_eq4_lognormal_jensen_explosion_when_true_loss_zero"]["sigma2_5.12"]["r128_mc_loss"] > 0.05
     assert f17_49["raw_microscopic_plaquette_obstruction_su2_vs_u1"]["b_1.04"][0] > 0.0659
 
+    # Foil 18: Symmetric dyadic support Eq.(8) 10^-37..10^-54 scale wall & 4D (Z/2Z)^4 45-mode cell Hessian,
+    # Uncut S^3 block saddle-point O(b^-2) remainder & 2-step Symanzik d'(0) feedback,
+    # 3x4^3 Tr(B_3D^8) = 762,240 eight-strand pair partition & centered Minkowski fix,
+    # and All-orders support-sampling tail (<.007153 at L=54) + finite-middle 10..52 ALT m^48 diagnosis (RT-50..53):
+    f18_50 = foil18["rt50_symmetric_dyadic_support_and_symanzik_symbol_audit"]
+    f18_51 = foil18["rt51_uncut_block_expansion_haar_sign_and_twostep_feedback"]
+    f18_52 = foil18["rt52_eight_strand_pair_combinatorics_and_centered_minkowski_fix"]
+    f18_53 = foil18["rt53_unbounded_spin_support_sampling_and_middle_interval_diagnosis"]
+    assert f18_50["eq8_scale_wall"]["D_2"]["log10_b_rms_min"] > 74.5
+    assert f18_50["eq8_scale_wall"]["D_4"]["log10_b_rms_min"] > 107.0
+    assert f18_50["true_vs_lean_k_ratio_D2_u_plus_3div160"] > 3400.0
+    assert f18_50["cell_49link_ker45_hessian_scan"]["u_minus_1div12_luscher_weisz"]["k_true_min_eig_ker45"] > 0.13
+    assert f18_50["cell_49link_ker45_hessian_scan"]["u_plus_1div8_brillouin_degeneracy"]["n_zero_modes_ker45"] == 17
+    assert f18_51["haar_2d_quadrature_norm_err"] < 1e-12
+    b_scan51 = f18_51["uncut_b2_remainder_scan"]
+    assert abs(b_scan51["b_400"]["b2_E_true"] - b_scan51["b_100"]["b2_E_true"]) < 2e-4
+    assert abs(b_scan51["b_400"]["b2_E_omitting_haar_B0"]) > 5.0
+    assert abs(f18_51["twostep_symanzik_d_prime_0_ker45_su2"]) > 10.0
+    assert f18_52["tr_B3D_4_6_8"] == [1920, 30720, 762240]
+    assert f18_52["tr_B8_formula_identity_matches"] is True
+    assert f18_52["c4_total_and_pair_partition_disj_1v_1e_distinct6"] == [240, 23880, 2880, 1920, 1920]
+    assert f18_52["pair_fourth_moment_and_orthogonal_plane_audit"]["H_1.04"]["reduction_factor"] > 1.80
+    assert f18_52["pair_fourth_moment_and_orthogonal_plane_audit"]["H_1.04"]["fourth_moment_81F_uncent_over_orth_cent_ratio"] > 90.0
+    assert f18_52["pair_fourth_moment_and_orthogonal_plane_audit"]["H_1.10"]["lost_mean4_from_frozen_0p498"] > 2_500_000.0
+    assert f18_53["selected_stars_belt_peel_rem_and_sym_count"] == [48, 26, 0, 6]
+    assert f18_53["four_haar_catalan_radial_moments_0_to_6"] == [1, 4, 22, 148, 1144, 9784, 90346]
+    assert f18_53["nb_poly_len4"] == [288, 1536, 0, 0, 96]
+    assert f18_53["wilson_H104_global_eq2"]["bounds"]["L_54"] < 0.007153
+    assert f18_53["kappa0p02_H104_global_eq2"]["bounds"]["L_58"] < 0.007496
+    assert f18_53["wilson_H104_global_eq2"]["bounds"]["L_10"] > 1e6
+    assert f18_53["wilson_H104_without_global_m48"]["L_10"] < 0.01
+    assert f18_53["localized_edge_penalty_L10_wilson_c1p22_vs_0p0678"][0] < 0.0678
+    assert f18_53["localized_edge_penalty_L10_kappa_c1p10_vs_0p0375"][0] < 0.0375
+
     return {
-        "status": "ALL_17_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_18_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -7056,6 +7716,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits": foil15,
         "foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits": foil16,
         "foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits": foil17,
+        "foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits": foil18,
     }
 
 
