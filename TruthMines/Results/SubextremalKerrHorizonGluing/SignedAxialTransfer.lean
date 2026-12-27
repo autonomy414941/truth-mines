@@ -58,7 +58,8 @@ lemma integrateProfile_smooth {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) :
   have hF : ContDiff ℝ ∞ F := by unfold F; fun_prop
   let Q := paths hF.continuous
   have hQ : ContDiff ℝ ∞ Q := paths_smooth hF
-  have h := (evaluate (F:=ℝ) last).contDiff.comp (primitive (Y:=ℝ)).contDiff
+  have h : ContDiff ℝ ∞ (fun w : Path ℝ=>evaluate (F:=ℝ) last (primitive w)) :=
+    (evaluate (F:=ℝ) last).contDiff.comp (primitive (Y:=ℝ)).contDiff
   apply (h.comp hQ).congr
   intro z
   change (∫ s in (0:ℝ)..1, Q z (time s)) = integrateProfile g z
@@ -85,10 +86,10 @@ lemma integrateProfile_deriv {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) (z : ℝ)
     integral_partial (F:=F) (fun t _=>(hF.contDiffAt.of_le (by simp))) 1]
   apply intervalIntegral.integral_congr
   intro s hs
-  rw [← deriv]
+  change deriv (fun y=>F (y,s)) z = _
   have hd : HasDerivAt (fun y=>s^2*g (y*s^2)) (s^4*deriv g (z*s^2)) z := by
     convert (((hg.differentiable (by simp) (z*s^2)).hasDerivAt.comp z
-      ((hasDerivAt_id z).mul_const (s^2))).const_mul (s^2)) using 1 <;> ring
+      ((hasDerivAt_id z).mul_const (s^2))).const_mul (s^2)) using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply,F,northProfile,southProfile] <;> ring
   exact hd.deriv
 
 lemma integrateProfile_balance {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) (z : ℝ) :
@@ -104,7 +105,7 @@ lemma integrateProfile_balance {g : ℝ→ℝ} (hg : ContDiff ℝ ∞ g) (z : �
         (3*(s^2*g (z*s^2))+(2*z)*(s^4*deriv g (z*s^2))) s := by
     have hinner := (hg.differentiable (by simp) (z*s^2)).hasDerivAt.comp s
       (((hasDerivAt_id s).pow 2).const_mul z)
-    convert ((hasDerivAt_id s).pow 3).mul hinner using 1 <;> ring
+    convert ((hasDerivAt_id s).pow 3).mul hinner using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply] <;> ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _=>hder s)
     ((h₁.add h₂).intervalIntegrable _ _)]
   ring_nf
@@ -122,13 +123,14 @@ theorem inverseProfile_balance {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k) (z : �
   have hI := integrateProfile_smooth (weighted_smooth hk)
   have hId := (hI.differentiable (by simp) z).hasDerivAt
   have hwd : HasDerivAt (fun x : ℝ=>1+x^2) (2*z) z := by
-    convert ((hasDerivAt_id z).pow 2).const_add 1 using 1 <;> ring
+    convert ((hasDerivAt_id z).pow 2).const_add 1 using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply] <;> ring
   have hsd : HasDerivAt (fun x : ℝ=>Real.sqrt (1+x^2)) ((2*z)/(2*Real.sqrt w)) z :=
     hwd.sqrt hw.ne'
   have hDd := (hwd.const_mul 2).mul hsd
   have hDn : 2*(1+z^2)*Real.sqrt (1+z^2)≠0 := by positivity
   have hFd := hId.div hDd hDn
-  rw [show inverseProfile k=fun x=>I x/(2*(1+x^2)*Real.sqrt (1+x^2)) from rfl, hFd.deriv]
+  have hFd' : HasDerivAt (inverseProfile k) _ z := hFd
+  rw [hFd'.deriv]
   change 4*z*w*((deriv I z*(2*w*Real.sqrt w)-I z*
     (2*(2*z)*Real.sqrt w+2*w*((2*z)/(2*Real.sqrt w))))/(2*w*Real.sqrt w)^2)+
     6*(1+3*z^2)*(I z/(2*w*Real.sqrt w))=k z
@@ -147,10 +149,10 @@ theorem inverseProfile_balance {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k) (z : �
 
 theorem inverseProfile_pos {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k)
     (hp : ∀ z∈Icc (-1:ℝ) 1,0<k z) {z : ℝ} (hz : z∈Icc (-1:ℝ) 1) :
-    0<inverseProfile k z := by
+    0 < inverseProfile k z := by
   have harg {s : ℝ} (hs : s∈Icc (0:ℝ) 1) : z*s^2∈Icc (-1:ℝ) 1 := by
     have hh : |z*s^2|≤1 := by
-      rw [abs_mul,abs_of_nonneg (sq_nonneg _)]
+      rw [abs_mul,abs_of_nonneg (sq_nonneg s)]
       exact mul_le_one₀ (abs_nonneg _) (abs_le.mpr hz)
         (pow_nonneg hs.1 _) (pow_le_one₀ hs.1 hs.2)
     exact abs_le.mp hh
@@ -161,7 +163,7 @@ theorem inverseProfile_pos {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k)
       have h := (weighted_smooth hk).continuous
       fun_prop).continuousOn
   · intro s hs
-    exact mul_nonneg (sq_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) (hp _ (harg hs)).le)
+    exact mul_nonneg (sq_nonneg _) (mul_nonneg (Real.sqrt_nonneg _) (hp _ (harg (Ioc_subset_Icc_self hs))).le)
   · refine ⟨1/2,by norm_num,?_⟩
     exact mul_pos (by norm_num) (mul_pos (Real.sqrt_pos.mpr (by positivity))
       (hp _ (harg (by norm_num))))
@@ -173,22 +175,22 @@ theorem positive_transfer {k : ℝ→ℝ} (hk : ContDiff ℝ ∞ k) (z : ℝ) :
   let F := inverseProfile k
   have hF := (inverseProfile_smooth hk).differentiable (by simp) z
   have hN : HasDerivAt (northProfile k) (4*(1+z)^3*F z+(1+z)^4*deriv F z) z := by
-    convert (((hasDerivAt_id z).const_add 1).pow 4).mul hF.hasDerivAt using 1 <;> ring
+    convert (((hasDerivAt_id z).const_add 1).pow 4).mul hF.hasDerivAt using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply,F,northProfile,southProfile] <;> ring
   have hS : HasDerivAt (southProfile k) (-4*(1-z)^3*F z+(1-z)^4*deriv F z) z := by
-    convert (((hasDerivAt_id z).const_sub 1).pow 4).mul hF.hasDerivAt using 1 <;> ring
+    convert (((hasDerivAt_id z).const_sub 1).pow 4).mul hF.hasDerivAt using 1 <;> simp only [id,Pi.pow_apply,Pi.mul_apply,Function.comp_apply,F,northProfile,southProfile] <;> ring
   rw [axialOperator,axialOperator,hN.deriv,hS.deriv,northProfile,southProfile]
   have hb := inverseProfile_balance hk z
-  change _=_
+  dsimp [F]
   linear_combination (norm:=ring_nf) (1-z^2)*hb
 
 /-- Every smooth axial difference, of either sign and including zero,
 is achieved as a signed sum of two strictly positive helicity pairs.
 This extends the positivity-restricted inverse to the full spin range. -/
 theorem signed_transfer (k : ℝ→ℝ) (hk : ContDiff ℝ ∞ k) :
-    ∃ (k₊ k₋ : ℝ→ℝ), ContDiff ℝ ∞ k₊ ∧ ContDiff ℝ ∞ k₋ ∧
-      (∀ z∈Icc (-1:ℝ) 1,0<inverseProfile k₊ z ∧ 0<inverseProfile k₋ z) ∧
-      ∀ z, (axialOperator (-1) (northProfile k₊) z-axialOperator 1 (southProfile k₊) z)-
-        (axialOperator (-1) (northProfile k₋) z-axialOperator 1 (southProfile k₋) z) =
+    ∃ (kPlus kMinus : ℝ→ℝ), ContDiff ℝ ∞ kPlus ∧ ContDiff ℝ ∞ kMinus ∧
+      (∀ z∈Icc (-1:ℝ) 1,0 < inverseProfile kPlus z ∧ 0 < inverseProfile kMinus z) ∧
+      ∀ z, (axialOperator (-1) (northProfile kPlus) z-axialOperator 1 (southProfile kPlus) z)-
+        (axialOperator (-1) (northProfile kMinus) z-axialOperator 1 (southProfile kMinus) z) =
         (1-z^2)*k z := by
   obtain ⟨C,hC⟩ := (isCompact_Icc : IsCompact (Icc (-1:ℝ) 1)).exists_bound_of_continuousOn hk.continuous.continuousOn
   let c := |C|+1

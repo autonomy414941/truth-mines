@@ -57,7 +57,7 @@ lemma initialRadius_reg {s : WithTop ℕ∞} {R : Vec4 → ℝ} {U : Set Vec4}
   intro i
   by_cases hi : i=0
   · simpa [initialRadius,hi] using hR
-  · simp [initialRadius,hi]
+  · simpa [initialRadius,hi] using (contDiffOn_const (c:=(0:ℝ)))
 
 lemma speedCoefficient_reg {r : ℕ} {a b : ℝ} {Ω : Vec4→ℝ}
     (hΩ : ContDiffOn ℝ (((r+1:ℕ):ℕ∞):WithTop ℕ∞) Ω (cylH4 a b))
@@ -101,10 +101,14 @@ lemma radiusMatrix_reg {r : ℕ} {a b : ℝ} {Ω l m n : Vec4→ℝ}
   apply contDiffOn_matFinCLMField
   intro i j
   fin_cases i <;> fin_cases j
-  · simpa [radiusCoefficient] using (contDiffOn_const (c:=(0:ℝ)))
-  · simpa [radiusCoefficient] using (contDiffOn_const (c:=(1:ℝ)))
-  · simpa [radiusCoefficient] using (shearCoefficient_reg hl hm hn hdet).neg
-  · simpa [radiusCoefficient] using speedCoefficient_reg hΩ hp
+  · change ContDiffOn ℝ _ (fun _=>0) _
+    exact contDiffOn_const
+  · change ContDiffOn ℝ _ (fun _=>1) _
+    exact contDiffOn_const
+  · change ContDiffOn ℝ _ (fun z=> -shearCoefficient l m n z) _
+    exact (shearCoefficient_reg hl hm hn hdet).neg
+  · change ContDiffOn ℝ _ (speedCoefficient Ω) _
+    exact speedCoefficient_reg hΩ hp
 
 /-- The actual radius and its longitudinal derivative, solved from the
 terminal two optical conditions by the existing linear ODE. -/
@@ -135,12 +139,15 @@ theorem backwardRadius_spec (P : Collar.Patch) {r : ℕ} (hr : 1≤r) {t : ℝ}
     (hΩp : ∀ z∈cylH4 P.lo P.hi,0<Ω z)
     (hdet : ∀ z∈cylH4 P.lo P.hi,0<l z*n z-m z^2) :
     RadiusSolution P.lo P.hi t r Ω l m n R (backwardRadius P t Ω l m n R) := by
-  have hA := cd_projH4 (radiusMatrix_reg hΩ hl hm hn hΩp hdet)
+  have hA : ContDiffOn ℝ ((r:ℕ∞):WithTop ℕ∞)
+      (fun z=>radiusMatrix Ω l m n (projH4 z)) (cylH4 P.lo P.hi) :=
+    (radiusMatrix_reg hΩ hl hm hn hΩp hdet).comp
+      contDiff_projH4.contDiffOn fun _ hz => projH4_mem_cylH4.mpr hz
   have hF : ContDiffOn ℝ ((r:ℕ∞):WithTop ℕ∞) (0 : Vec4→Fin 2→ℝ) (cylH4 P.lo P.hi) :=
     contDiffOn_const
   have hI := initialRadius_reg hR
   unfold backwardRadius
-  rw [Collar.evolve_eq ht hA.continuousOn hF.continuousOn]
+  rw [Collar.evolve_eq ht hA.continuousOn hF.continuousOn (initialRadius R)]
   refine ⟨contDiffOn_solveLinearVODE ht hA hF hI,
     solveLinearVODE_projH4 ht hA.continuousOn hF.continuousOn _,?_,?_,?_⟩
   · intro z hz hzt
@@ -149,8 +156,8 @@ theorem backwardRadius_spec (P : Collar.Patch) {r : ℕ} (hr : 1≤r) {t : ℝ}
     rw [pderiv4_one_solveLinearVODE hr ht hA hF hI hz 0,radiusMatrix_fst]
     simp
   · intro z hz hz0
-    rw [pderiv4_one_solveLinearVODE hr ht hA hF hI hz 1,projH4_eq_self hz0,projH4_eq_self hz0,radiusMatrix_snd]
-    simp
+    rw [pderiv4_one_solveLinearVODE hr ht hA hF hI hz 1]
+    simp [projH4_eq_self hz0,radiusMatrix_snd]
 
 /-- The backward solution satisfies the exact Ricci constraint wherever
 the realized radius is positive, including its zero-expansion end. -/
@@ -170,12 +177,15 @@ theorem RadiusSolution.ray {a b t : ℝ} {r : ℕ} (hr : 2≤r)
     {z : Vec4} (hz : z∈cylH4 a b) (hz0 : z 0=0) :
     ricci4 (jetDoubleNullMetric4 (stage0JetData4 Ω
       (fun w=>Y w 0^2*l w) (fun w=>Y w 0^2*m w) (fun w=>Y w 0^2*n w))) z 1 1=0 := by
+  have h2le : (2:WithTop ℕ∞) ≤ ((r:ℕ∞):WithTop ℕ∞) := by
+    exact WithTop.coe_le_coe.mpr (ENat.natCast_le_natCast.mpr hr)
   have hy : ContDiffOn ℝ 2 (fun w=>Y w 0) (cylH4 a b) :=
-    ((contDiffOn_pi.mp h.regular) 0).of_le (by exact_mod_cast hr)
+    ((contDiffOn_pi.mp h.regular) 0).of_le h2le
+  have he : pderiv4 1 (fun w=>Y w 0) =ᶠ[𝓝 z] (fun w=>Y w 1) := by
+    filter_upwards [(isOpen_cylH4 a b).mem_nhds hz] with w hw
+    exact h.first w hw
   have h₂ : pderiv4 1 (pderiv4 1 (fun w=>Y w 0)) z =
-      pderiv4 1 (fun w=>Y w 1) z :=
-    pderiv4_eq_of_eventuallyEq (by filter_upwards [(isOpen_cylH4 a b).mem_nhds hz] with w hw
-      using h.first w hw) 1
+      pderiv4 1 (fun w=>Y w 1) z := pderiv4_eq_of_eventuallyEq he 1
   rw [ricci4_stage0_one_one hΩ hy hl hm hn hΩp hYp hlp hdet hdetv hz hz0,
     h₂,h.second z hz hz0,h.first z hz]
   unfold speedCoefficient shearCoefficient
@@ -188,7 +198,7 @@ characteristic flow, rather than a pointwise family of solutions. -/
 open Collar
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {P : Patch} {s : ℕ} {Ω L M N R : Field X}
+    {P : Patch} {s : ℕ} {Ω L M N R : Collar.Field X}
 
 lemma radiusCoefficient_rep (h : Coeff P s Ω L M N) (i j : Fin 2) :
     Rep P s (fun x=>radiusCoefficient (Ω x) (L x) (M x) (N x) i j) := by
@@ -202,10 +212,14 @@ lemma radiusCoefficient_rep (h : Coeff P s Ω L M N) (i j : Fin 2) :
   have hD : Rep P s (fun x=>speedCoefficient (Ω x)) :=
     (h.dlapse.scale 2).div h.lapse h.pos
   fin_cases i <;> fin_cases j
-  · simpa [radiusCoefficient] using (Rep.const (P:=P) (X:=X) (s:=s) 0)
-  · simpa [radiusCoefficient] using (Rep.const (P:=P) (X:=X) (s:=s) 1)
-  · simpa [radiusCoefficient] using hS.neg
-  · simpa [radiusCoefficient] using hD
+  · change Rep P s (fun _ _=>0)
+    exact Rep.const 0
+  · change Rep P s (fun _ _=>1)
+    exact Rep.const 1
+  · change Rep P s (fun x z=> -shearCoefficient (L x) (M x) (N x) z)
+    exact hS.neg
+  · change Rep P s (fun x=>speedCoefficient (Ω x))
+    exact hD
 
 theorem backwardRadius_rep (h : Coeff P s Ω L M N) (hR : Rep P s R) {t : ℝ}
     (ht : t∈Ioo P.lo P.hi) :
@@ -219,8 +233,10 @@ theorem backwardRadius_rep (h : Coeff P s Ω L M N) (hR : Rep P s R) {t : ℝ}
   have hI : VRep P s (fun x=>initialRadius (R x)) := by
     intro i
     fin_cases i
-    · simpa [initialRadius] using hR
-    · simpa [initialRadius] using (Rep.const (P:=P) (X:=X) (s:=s) 0)
+    · change Rep P s R
+      exact hR
+    · change Rep P s (fun _ _=>0)
+      exact Rep.const 0
   exact evolve_rep (a:=fun _=>t) contDiff_const ht hB (fun _=>Rep.const 0) hI
     (fun x z=>by simp [B,projH4_idem]) (fun _ _=>rfl)
 

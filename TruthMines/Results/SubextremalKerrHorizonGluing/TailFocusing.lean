@@ -30,9 +30,12 @@ private theorem tail_speed_integral {φ p e : ℝ→ℝ}
   have hi : IntervalIntegrable (fun s=>e s*φ s) volume t 1 :=
     ((hce.mul hcφ).mono (Icc_subset_Icc_left ht.1)).intervalIntegrable_of_Icc ht.2
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun s hs=> (hp s (by
-      rw [uIcc_of_le ht.2] at hs
-      exact Icc_subset_Icc_left ht.1 hs)).neg) hi
+    (f:=fun s=>-p s) (f':=fun s=>e s*φ s)
+    (fun s hs=>by
+      have h := (hp s (by
+        rw [uIcc_of_le ht.2] at hs
+        exact Icc_subset_Icc_left ht.1 hs)).neg
+      simpa only [neg_neg] using h) hi
   simpa [hp1] using h.symm
 
 /-- Uniform optical control in terms of the integral shear budget. -/

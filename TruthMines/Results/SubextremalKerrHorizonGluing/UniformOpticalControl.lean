@@ -34,7 +34,7 @@ theorem Rep.uniform_near (h : Rep P s f) (hP : P.lo<P.hi) {ε : ℝ} (hε : 0<ε
   obtain ⟨U,hU,hf⟩ := h
   have hf' := near_iff.mp hf
   let V (q : X×ℝ) := U (q.1,P.lo+(P.hi-P.lo)*q.2)
-  have hV : Continuous V := hU.continuous.comp (by unfold V; fun_prop)
+  have hV : Continuous V := by unfold V; fun_prop
   let W := Parametric.paths hV
   have hW : Continuous W := Parametric.paths_continuous hV
   let δ := ε/(sphereSupConst+1)
