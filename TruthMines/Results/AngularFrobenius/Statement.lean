@@ -9,12 +9,14 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 A positive generator with embeddings x and y has norm xy. Its logarithmic
 phase at frequency τ is τ(log x - log y). In particular, taking D = 2 and
-τ = jπ / log(1 + √2) gives the discriminant-eight family. We test even
-phases modulo π, ignoring both the sign and size at the testing place.
+τ = jπ / log(1 + √2) gives the discriminant-eight family. The value tested
+is the cosine of the phase, allowing a prescribed angular error.
 
-The two local polynomials may have arbitrary degrees and the parameter
-may be chosen separately at every input. They interpolate the norm and
-the proposed algebraic lift simultaneously at a single finite place.
+Arbitrary-degree integral local polynomials interpolate the norm and a
+list of algebraic integers simultaneously at one finite place. Each input
+can use its own integer parameter. The archimedean test can be any moving
+algebraic equation with fixed exponent lists. The equation must remain
+nonzero as a polynomial in the tested value at the input in question.
 -/
 
 @[expose] public section
@@ -40,18 +42,28 @@ def InBox (D : ℕ) (c : ℝ) (R T : ℕ) (z : ℤ × ℤ) : Prop :=
   left D z ∈ Set.Icc ((R : ℝ) * T) (c * (R * (T : ℝ))) ∧
   right D z ∈ Set.Icc ((R : ℝ) * T) (c * (R * (T : ℝ)))
 
-/-- The proposed value has argument within 1/R radians of the target modulo π. -/
-def MeetsAngle (θ : ℝ) (R : ℕ) (y : ℂ) : Prop :=
-  ∃ t : ℝ, |t - θ| ≤ 1 / R ∧ ∃ r : ℝ, r ≠ 0 ∧
-    y = (r : ℂ) * Complex.exp ((t : ℂ) * Complex.I)
+/-- Exponents of one term in the archimedean equation. -/
+structure Exponents (b : ℕ) where
+  base : ℕ
+  inputs : Fin b → ℕ
+  target : ℕ
+
+/-- The last variable is the recovered cosine. -/
+def equation {b a : ℕ} (m : Fin a → Exponents b) (l : Fin a → ℂ)
+    (n : ℂ) (y : Fin b → ℂ) : Polynomial ℂ :=
+  ∑ j, Polynomial.C (l j * n ^ (m j).base *
+    ∏ i, y i ^ (m j).inputs i) * Polynomial.X ^ (m j).target
+
+def MeetsAngle (θ : ℝ) (R : ℕ) (Q : Polynomial ℂ) : Prop :=
+  Q ≠ 0 ∧ ∃ t : ℝ, |t - θ| ≤ 1 / R ∧ Q.eval (Real.cos t : ℂ) = 0
 
 def IntegralCoeffs {F : Type} [NormedField F] (f : Polynomial F) : Prop :=
   ∀ i, ‖f.coeff i‖ ≤ 1
 
-def Fits {F : Type} [NormedField F] (f g : Polynomial F) (M s : ℕ)
-    (x y : F) : Prop :=
+def Fits {F : Type} [NormedField F] {b : ℕ}
+    (f : Polynomial F) (g : Fin b → Polynomial F) (M s : ℕ) (x : F) (y : Fin b → F) : Prop :=
   ∃ n : ℤ, ‖x - f.eval (n : F)‖ ≤ (1 / (M : ℝ)) ^ s ∧
-    ‖y - g.eval (n : F)‖ ≤ (1 / (M : ℝ)) ^ s
+    ∀ i, ‖y i - (g i).eval (n : F)‖ ≤ (1 / (M : ℝ)) ^ s
 
 /-- Column exponents of an interpolation determinant. -/
 def Budget {d : ℕ} (w : Fin d → ℕ × ℕ) (e : ℕ) (X Y : ℝ) (M s : ℕ) : Prop :=
@@ -64,15 +76,18 @@ the finite place, coefficient field, local polynomials and parameters. -/
 def Claim.angular : Prop :=
   ∀ (D : ℕ), 0 < D → ∀ (c τ : ℝ), 1 ≤ c → τ ≠ 0 →
   ∀ (d : ℕ), 0 < d → ∀ (w : Fin d → ℕ × ℕ), Function.Injective w →
-  ∃ C : ℕ, ∀ (R T : ℕ), 0 < R → 0 < T →
-  ∀ (E : Type) [Field E] [NumberField E] (σ : E →+* ℂ)
+  ∀ (b a : ℕ) (m : Fin a → Exponents b),
+  ∃ C : ℕ, ∀ (l : Fin a → ℂ), ∀ (R T : ℕ), 0 < R → 0 < T →
+  ∀ (E : Type) [Field E] [NumberField E] (σ : Fin b → E →+* ℂ)
     (p : ℕ) [Fact p.Prime] (ι : E →+* PadicAlgCl p)
     (k s : ℕ) (Y : ℝ), 1 ≤ Y →
   Budget w (Module.finrank ℚ E) ((c * (R * (T : ℝ))) ^ 2) Y (p ^ k) s →
-  ∀ (f g : Polynomial (PadicAlgCl p)), IntegralCoeffs f → IntegralCoeffs g →
+  ∀ (f : Polynomial (PadicAlgCl p)) (g : Fin b → Polynomial (PadicAlgCl p)),
+  IntegralCoeffs f → (∀ i, IntegralCoeffs (g i)) →
   ∀ S : Finset (ℤ × ℤ), (∀ z ∈ S, InBox D c R T z ∧
-    ∃ a : 𝓞 E, house (a : E) ≤ Y ∧ MeetsAngle (phase D τ z) R (σ a) ∧
-      Fits f g (p ^ k) s (qnorm D z : PadicAlgCl p) (ι a)) →
+    ∃ y : Fin b → 𝓞 E, (∀ i, house (y i : E) ≤ Y) ∧
+      MeetsAngle (phase D τ z) R (equation m l (qnorm D z : ℂ) (fun i => σ i (y i))) ∧
+      Fits f g (p ^ k) s (qnorm D z : PadicAlgCl p) (fun i => ι (y i))) →
     S.card ≤ C * p ^ k * R * T ^ 2
 
 end TruthMines.Results.AngularFrobenius
