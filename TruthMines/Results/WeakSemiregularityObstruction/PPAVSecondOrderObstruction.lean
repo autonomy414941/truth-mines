@@ -7343,8 +7343,7 @@ end CompactParameterIntegrals
 section ParameterCoordinateDivision
 
 open MeasureTheory
-universe v
-variable {P:Type v} [NormedAddCommGroup P] [NormedSpace ℂ P] [NormedSpace ℝ P]
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℂ P] [NormedSpace ℝ P]
   [IsScalarTower ℝ ℂ P]
 
 /-- CR converts the actual real derivative into a complex derivative on
@@ -7438,6 +7437,7 @@ holomorphic. -/
 private def d5CoordinateSegment (a:ℂ) (p:ℂ×P) (t:ℝ) : ℂ×P :=
   (a+(t:ℂ)*(p.1-a),p.2)
 
+omit [NormedAddCommGroup P] [NormedSpace ℂ P] [NormedSpace ℝ P] [IsScalarTower ℝ ℂ P] in
 private theorem d5CoordinateSegment_mem {a:ℂ} {W:Set P} {r:ℝ}
     (p:ℂ×P) (hp:p∈Metric.ball a (r/2)×ˢW)
     {t:ℝ} (ht:t∈Set.Ioo (-1:ℝ) 2) :
@@ -7450,15 +7450,19 @@ private theorem d5CoordinateSegment_mem {a:ℂ} {W:Set P} {r:ℝ}
   rw [dist_eq_norm,show a+(t:ℂ)*(p.1-a)-a=(t:ℂ)*(p.1-a) by ring,norm_mul,
     Complex.norm_real,Real.norm_eq_abs]
   calc
-    _ ≤ |t|*(r/2) := mul_le_mul_of_nonneg_left hdist.le (abs_nonneg t)
+    _ ≤ |t| * (r/2) := mul_le_mul_of_nonneg_left hdist.le (abs_nonneg t)
     _ < 2*(r/2) := mul_lt_mul_of_pos_right habs (by positivity)
     _ = _ := by ring
 
+omit [NormedSpace ℂ P] [IsScalarTower ℝ ℂ P] in
 private theorem d5CoordinateSegment_smooth (a:ℂ) :
     ContDiff ℝ ∞ (fun x:(ℂ×P)×ℝ=>d5CoordinateSegment a x.1 x.2) := by
   unfold d5CoordinateSegment
-  fun_prop
+  have h1 : ContDiff ℝ ∞ (fun x:(ℂ×P)×ℝ=>(x.2:ℂ)) :=
+    Complex.ofRealCLM.contDiff.comp contDiff_snd
+  exact (contDiff_const.add (h1.mul (contDiff_fst.fst.sub contDiff_const))).prodMk contDiff_fst.snd
 
+omit [NormedSpace ℝ P] [IsScalarTower ℝ ℂ P] in
 private theorem d5CoordinateSegment_holomorphic (a:ℂ) (t:ℝ) :
     Differentiable ℂ (fun p:ℂ×P=>d5CoordinateSegment a p t) := by
   unfold d5CoordinateSegment
@@ -7471,7 +7475,7 @@ private def d5CoordinateDivision (f:ℂ×P→ℂ) (a:ℂ) (p:ℂ×P) : ℂ :=
 when the numerator vanishes on the coordinate hyperplane. The quotient
 is defined by a compact integral even on the divisor. -/
 private theorem d5CoordinateDivision_spec [FiniteDimensional ℝ P]
-    {a:ℂ} {W:Set P} {r:ℝ} (hW:IsOpen W) (hr:0<r) {f:ℂ×P→ℂ}
+    {a:ℂ} {W:Set P} {r:ℝ} (hW:IsOpen W) (_hr:0<r) {f:ℂ×P→ℂ}
     (hf:d5CoeffSmooth (Metric.ball a r×ˢ W) f) :
     d5CoeffSmooth (Metric.ball a (r/2)×ˢW) (d5CoordinateDivision f a) ∧
     ∀ p∈Metric.ball a (r/2)×ˢW,f p-f (a,p.2)=(p.1-a)*d5CoordinateDivision f a p := by
@@ -7493,7 +7497,17 @@ private theorem d5CoordinateDivision_spec [FiniteDimensional ℝ P]
     have hd : DifferentiableAt ℝ (fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2)) x :=
       ((hg.1.comp (d5CoordinateSegment_smooth a).contDiffOn hMap).contDiffAt
         ((hS.prod hA).mem_nhds hx)).differentiableAt (by simp)
-    have hD := hd.hasFDerivAt.comp x.1 (hasFDerivAt_prodMk_left x.1 x.2)
+    have hd' : HasFDerivAt (fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2))
+        (fderiv ℝ (fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2)) x) (x.1,x.2) :=
+      hd.hasFDerivAt
+    have hL : HasFDerivAt (fun q:ℂ×P=>(q,x.2))
+        (ContinuousLinearMap.inl ℝ (ℂ×P) ℝ) x.1 := hasFDerivAt_prodMk_left x.1 x.2
+    have hD : HasFDerivAt (fun q:ℂ×P=>g (d5CoordinateSegment a q x.2))
+      ((fderiv ℝ (fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2)) x).comp
+        (ContinuousLinearMap.inl ℝ (ℂ×P) ℝ)) x.1 :=
+      by
+        simpa only [Function.comp_def] using
+          (HasFDerivAt.comp (f:=fun q:ℂ×P=>(q,x.2)) (g:=fun y:(ℂ×P)×ℝ=>g (d5CoordinateSegment a y.1 y.2)) x.1 hd' hL)
     have hEq := hD.fderiv.symm.trans (hc.fderiv_restrictScalars ℝ)
     have hl := congrArg (fun L:(ℂ×P)→L[ℝ]ℂ=>L (Complex.I • v)) hEq
     have hv := congrArg (fun L:(ℂ×P)→L[ℝ]ℂ=>L v) hEq
@@ -7512,17 +7526,20 @@ private theorem d5CoordinateDivision_spec [FiniteDimensional ℝ P]
     have hC : HasDerivAt (fun s:ℝ=>d5CoordinateSegment a p s) (p.1-a,0) t := by
       have h1 : HasDerivAt (fun s:ℝ=>a+(s:ℂ)*(p.1-a)) (p.1-a) t := by
         simpa using (Complex.ofRealCLM.hasFDerivAt.hasDerivAt.mul_const (p.1-a)).const_add a
-      exact h1.prod (hasDerivAt_const t p.2)
-    have h := (hF.restrictScalars ℝ).comp_hasDerivAt t hC
-    convert h using 1
+      exact h1.prodMk (hasDerivAt_const t p.2)
+    have h : HasDerivAt (fun s:ℝ=>f (d5CoordinateSegment a p s))
+        (fderiv ℂ f (d5CoordinateSegment a p t) (p.1-a,0)) t :=
+      (hF.restrictScalars ℝ).comp_hasDerivAt t hC
     have hg' : g (d5CoordinateSegment a p t)=fderiv ℂ f (d5CoordinateSegment a p t) (1,0) := by
-      rw [g,((hf.2 _ hmem).differentiableAt (hU.mem_nhds hmem)).fderiv_restrictScalars ℝ]
+      dsimp only [g]
+      rw [((hf.2 _ hmem).differentiableAt (hU.mem_nhds hmem)).fderiv_restrictScalars ℝ]
       rfl
-    rw [hg']
-    change (p.1-a)*fderiv ℂ f _ (1,0)=fderiv ℂ f _ (p.1-a,0)
-    rw [←smul_eq_mul,←map_smul]
-    congr 1
-    simp
+    have he : (p.1-a)*g (d5CoordinateSegment a p t)=
+        fderiv ℂ f (d5CoordinateSegment a p t) (p.1-a,0) := by
+      rw [hg',←smul_eq_mul,←map_smul]
+      congr 1
+      simp
+    rwa [he]
   have hC : ContinuousOn (fun t:ℝ=>(p.1-a)*g (d5CoordinateSegment a p t)) (uIcc 0 1) :=
     continuousOn_const.mul (hg.1.continuousOn.comp
       ((d5CoordinateSegment_smooth a).continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
@@ -7532,6 +7549,747 @@ private theorem d5CoordinateDivision_spec [FiniteDimensional ℝ P]
   simpa [d5CoordinateDivision,d5CoordinateSegment,g] using h.symm
 
 end ParameterCoordinateDivision
+
+section CoordinateGermQuotient
+
+variable {P:Type} [NormedAddCommGroup P] [NormedSpace ℂ P] [NormedSpace ℝ P]
+  [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P]
+
+private def d5CoordinateRestriction (a:ℂ) (p:P) : d5CoeffGerm (a,p)→+*d5CoeffGerm p where
+  toFun g := ⟨g.val.compTendsto (fun w:P=>(a,w))
+      ((continuous_const.prodMk continuous_id).continuousAt.tendsto),by
+    obtain ⟨f,hf,U,hU,hp,hsm⟩:=g.property
+    refine ⟨fun w=>f (a,w),?_,(fun w:P=>(a,w))⁻¹'U,
+      hU.preimage (continuous_const.prodMk continuous_id),hp,?_⟩
+    · rw [←hf]; rfl
+    · exact ⟨hsm.1.comp (contDiff_const.prodMk contDiff_id).contDiffOn (fun _ h=>h),
+        hsm.2.comp ((differentiable_const _).prodMk differentiable_id).differentiableOn (fun _ h=>h)⟩⟩
+  map_one' := Subtype.ext rfl
+  map_zero' := Subtype.ext rfl
+  map_add' := by
+    rintro ⟨g,hg⟩ ⟨j,hj⟩
+    obtain ⟨f,rfl,_⟩:=hg
+    obtain ⟨v,rfl,_⟩:=hj
+    exact Subtype.ext rfl
+  map_mul' := by
+    rintro ⟨g,hg⟩ ⟨j,hj⟩
+    obtain ⟨f,rfl,_⟩:=hg
+    obtain ⟨v,rfl,_⟩:=hj
+    exact Subtype.ext rfl
+
+private def d5CoordinateLift (a:ℂ) (p:P) : d5CoeffGerm p→+*d5CoeffGerm (a,p) where
+  toFun g := ⟨g.val.compTendsto (Prod.snd : ℂ×P→P) continuous_snd.continuousAt.tendsto,by
+    obtain ⟨f,hf,U,hU,hp,hsm⟩:=g.property
+    refine ⟨fun z=>f z.2,?_,Prod.snd⁻¹'U,hU.preimage continuous_snd,hp,?_⟩
+    · rw [←hf]; rfl
+    · exact ⟨hsm.1.comp contDiff_snd.contDiffOn (fun _ h=>h),
+        hsm.2.comp differentiable_snd.differentiableOn (fun _ h=>h)⟩⟩
+  map_one' := Subtype.ext rfl
+  map_zero' := Subtype.ext rfl
+  map_add' := by
+    rintro ⟨g,hg⟩ ⟨j,hj⟩
+    obtain ⟨f,rfl,_⟩:=hg
+    obtain ⟨v,rfl,_⟩:=hj
+    exact Subtype.ext rfl
+  map_mul' := by
+    rintro ⟨g,hg⟩ ⟨j,hj⟩
+    obtain ⟨f,rfl,_⟩:=hg
+    obtain ⟨v,rfl,_⟩:=hj
+    exact Subtype.ext rfl
+
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5CoordinateRestriction_lift (a:ℂ) (p:P) (g:d5CoeffGerm p) :
+    d5CoordinateRestriction a p (d5CoordinateLift a p g)=g := by
+  rcases g with ⟨g,hg⟩
+  obtain ⟨f,rfl,_⟩:=hg
+  exact Subtype.ext rfl
+
+private def d5LocalCoordinate (a:ℂ) (p:P) : d5CoeffGerm (a,p) :=
+  ⟨((fun z:ℂ×P=>z.1-a):Germ (𝓝 (a,p)) ℂ),
+    ⟨fun z=>z.1-a,rfl,Set.univ,isOpen_univ,Set.mem_univ _,
+      (contDiff_fst.sub contDiff_const).contDiffOn,
+      (differentiable_fst.sub (differentiable_const a)).differentiableOn⟩⟩
+
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5CoordinateRestriction_coordinate (a:ℂ) (p:P) :
+    d5CoordinateRestriction a p (d5LocalCoordinate a p)=0 := by
+  apply Subtype.ext
+  change ((fun _ :P=>a-a):Germ (𝓝 p) ℂ)=0
+  apply Germ.coe_eq.mpr
+  exact Filter.Eventually.of_forall (fun _=>sub_self a)
+
+omit [NormedSpace ℂ P] [NormedSpace ℝ P] [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+private theorem d5ProductBall_subset {U:Set (ℂ×P)} (hU:IsOpen U) {a:ℂ} {p:P}
+    (hp:(a,p)∈U) :
+    ∃ r:ℝ,0<r ∧ Metric.ball a r×ˢMetric.ball p r⊆U := by
+  obtain ⟨r,hr,hs⟩:=Metric.mem_nhds_iff.mp (hU.mem_nhds hp)
+  refine ⟨r,hr,fun q hq=>hs ?_⟩
+  apply Metric.mem_ball.mpr
+  rw [Prod.dist_eq]
+  exact max_lt_iff.mpr ⟨Metric.mem_ball.mp hq.1,Metric.mem_ball.mp hq.2⟩
+
+/-- The kernel of actual restriction is the principal coordinate ideal.
+No regular sequence or flatness theorem is imposed as a hypothesis. -/
+private theorem d5CoordinateRestriction_exact (a:ℂ) (p:P) (g:d5CoeffGerm (a,p)) :
+    d5CoordinateRestriction a p g=0 ↔ ∃ h:d5CoeffGerm (a,p),d5LocalCoordinate a p*h=g := by
+  constructor
+  · intro hg
+    rcases g with ⟨g,hg'⟩
+    obtain ⟨f,rfl,U,hU,hp,hf⟩:=hg'
+    have h0 : (fun w:P=>f (a,w))=ᶠ[𝓝 p] 0 := by
+      have h := congrArg Subtype.val hg
+      change ((fun w:P=>f (a,w)):Germ (𝓝 p) ℂ)=0 at h
+      exact Germ.coe_eq.mp h
+    obtain ⟨T,hTsub,hT,hpT⟩ := mem_nhds_iff.mp h0
+    obtain ⟨r,hr,hrsub⟩ := d5ProductBall_subset hU hp
+    let W := T∩Metric.ball p r
+    have hW:IsOpen W := hT.inter Metric.isOpen_ball
+    have hpW : p∈W := ⟨hpT,Metric.mem_ball_self hr⟩
+    have hsub : Metric.ball a r×ˢW⊆U := fun z hz=>hrsub ⟨hz.1,hz.2.2⟩
+    have hf' : d5CoeffSmooth (Metric.ball a r×ˢW) f := ⟨hf.1.mono hsub,hf.2.mono hsub⟩
+    have hdiv := d5CoordinateDivision_spec hW hr hf'
+    let S:=Metric.ball a (r/2)×ˢW
+    have hS:IsOpen S := Metric.isOpen_ball.prod hW
+    have hpS : (a,p)∈S := ⟨Metric.mem_ball_self (by positivity),hpW⟩
+    let k:=d5CoordinateDivision f a
+    refine ⟨⟨(k:Germ (𝓝 (a,p)) ℂ),⟨k,rfl,S,hS,hpS,hdiv.1⟩⟩,?_⟩
+    apply Subtype.ext
+    change ((fun z:ℂ×P=>(z.1-a)*k z):Germ (𝓝 (a,p)) ℂ)=(f:Germ (𝓝 (a,p)) ℂ)
+    apply Germ.coe_eq.mpr
+    filter_upwards [hS.mem_nhds hpS] with z hz
+    have hzero : f (a,z.2)=0 := hTsub hz.2.1
+    simpa only [hzero,sub_zero] using (hdiv.2 z hz).symm
+  · rintro ⟨h,rfl⟩
+    rw [map_mul,d5CoordinateRestriction_coordinate,zero_mul]
+
+omit [IsScalarTower ℝ ℂ P] [FiniteDimensional ℝ P] in
+/-- The coordinate is a non-zero-divisor on the holomorphic germ ring.
+The point on the divisor is recovered from the punctured line by actual
+continuity, rather than treating the germ ring as a formal polynomial. -/
+private theorem d5LocalCoordinate_regular (a:ℂ) (p:P) (g:d5CoeffGerm (a,p)) :
+    d5LocalCoordinate a p*g=0→g=0 := by
+  intro hg
+  rcases g with ⟨g,hg'⟩
+  obtain ⟨f,rfl,U,hU,hp,hf⟩:=hg'
+  have hEq : (fun z:ℂ×P=>(z.1-a)*f z)=ᶠ[𝓝 (a,p)] 0 := by
+    have h := congrArg Subtype.val hg
+    change ((fun z:ℂ×P=>(z.1-a)*f z):Germ (𝓝 (a,p)) ℂ)=0 at h
+    exact Germ.coe_eq.mp h
+  obtain ⟨T,hTsub,hT,hpT⟩:=mem_nhds_iff.mp hEq
+  obtain ⟨r,hr,hrsub⟩:=d5ProductBall_subset (hU.inter hT) ⟨hp,hpT⟩
+  let S:=Metric.ball a r×ˢMetric.ball p r
+  have hS:IsOpen S := Metric.isOpen_ball.prod Metric.isOpen_ball
+  have hpS:(a,p)∈S := ⟨Metric.mem_ball_self hr,Metric.mem_ball_self hr⟩
+  apply Subtype.ext
+  change (f:Germ (𝓝 (a,p)) ℂ)=0
+  apply Germ.coe_eq.mpr
+  filter_upwards [hS.mem_nhds hpS] with z hz
+  have hnon (q:ℂ×P) (hq:q∈S) (hne:q.1≠a) : f q=0 :=
+    (mul_eq_zero.mp (hTsub (hrsub hq).2)).resolve_left (sub_ne_zero.mpr hne)
+  by_cases hza:z.1=a
+  · obtain ⟨b,w⟩:=z
+    change b=a at hza
+    subst b
+    have hc' : ContinuousAt f (a,w) :=
+      (hf.1.contDiffAt (hU.mem_nhds (hrsub hz).1)).continuousAt
+    have hi' : ContinuousAt (fun t:ℂ=>(t,w)) a :=
+      (continuous_id.prodMk continuous_const).continuousAt
+    have hc : ContinuousAt (fun t:ℂ=>f (t,w)) a := hc'.comp_of_eq hi' rfl
+    have he : (fun t:ℂ=>f (t,w))=ᶠ[𝓝[≠] a] 0 := by
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds a hr),self_mem_nhdsWithin] with t ht hne
+      exact hnon (t,w) ⟨ht,hz.2⟩ (by simpa using hne)
+    have h1 : Tendsto (fun t:ℂ=>f (t,w)) (𝓝[≠] a) (𝓝 (f (a,w))) :=
+      hc.tendsto.mono_left nhdsWithin_le_nhds
+    have h2 : Tendsto (fun t:ℂ=>f (t,w)) (𝓝[≠] a) (𝓝 0) :=
+      tendsto_const_nhds.congr' he.symm
+    exact tendsto_nhds_unique h1 h2
+  · exact hnon z hz hza
+
+end CoordinateGermQuotient
+
+section ActualLocalKoszulAlgebra
+
+variable {R S:Type*} [CommRing R] [CommRing S]
+
+private def d5KoszulPair0 (x y:R) : R→ₗ[R]R×R where
+  toFun a:=(x*a,y*a)
+  map_add' a b:=by ext <;> simp [mul_add]
+  map_smul' a b:=by ext <;> simp [smul_eq_mul] <;> ring
+
+private def d5KoszulPair1 (x y:R) : R×R→ₗ[R]R where
+  toFun a:=x*a.2-y*a.1
+  map_add' a b:=by simp [mul_add]; ring
+  map_smul' a b:=by simp [smul_eq_mul]; ring
+
+/-- Genuine Koszul exactness from one coordinate quotient and
+non-zero-divisors on the successive strata. -/
+private theorem d5KoszulPair_exact (ρ:R→+*S) (x y:R)
+    (hx:∀ a:R,x*a=0→a=0) (hρx:ρ x=0)
+    (hker:∀ a:R,ρ a=0↔∃ b:R,x*b=a)
+    (hy:∀ b:S,ρ y*b=0→b=0) :
+    Function.Exact (d5KoszulPair0 x y) (d5KoszulPair1 x y) := by
+  intro q
+  rcases q with ⟨a,b⟩
+  change x*b-y*a=0 ↔ _
+  constructor
+  · intro h
+    have h' := congrArg ρ h
+    simp only [map_sub,map_mul,map_zero,hρx,zero_mul,zero_sub,neg_eq_zero] at h'
+    obtain ⟨u,hu⟩:=(hker a).mp (hy _ h')
+    refine ⟨u,Prod.ext hu ?_⟩
+    have hb : x*(b-y*u)=0 := by rw [←hu] at h; linear_combination h
+    have hb' := hx _ hb
+    exact (sub_eq_zero.mp hb').symm
+  · rintro ⟨u,hu⟩
+    have ha : x*u=a := congrArg Prod.fst hu
+    have hb : y*u=b := congrArg Prod.snd hu
+    rw [←ha,←hb]
+    ring
+
+private def d5KoszulTriple0 (x y z:R) : R→ₗ[R](R×R×R) where
+  toFun a := (x*a,y*a,z*a)
+  map_add' a b := by ext <;> simp [mul_add]
+  map_smul' a b := by ext <;> simp [smul_eq_mul] <;> ring
+
+private def d5KoszulTriple1 (x y z:R) : (R×R×R)→ₗ[R](R×R×R) where
+  toFun a := (x*a.2.1-y*a.1,x*a.2.2-z*a.1,y*a.2.2-z*a.2.1)
+  map_add' a b := by ext <;> simp [mul_add] <;> ring
+  map_smul' a b := by ext <;> simp [smul_eq_mul] <;> ring
+
+private def d5KoszulTriple2 (x y z:R) : (R×R×R)→ₗ[R]R where
+  toFun a := x*a.2.2-y*a.2.1+z*a.1
+  map_add' a b := by simp [mul_add]; ring
+  map_smul' a b := by simp [smul_eq_mul]; ring
+
+/-- The actual point Koszul complex is exact in both middle degrees,
+with no assumption of exactness for the three-variable complex itself. -/
+private theorem d5KoszulTriple_exact (ρ:R→+*S) (x y z:R)
+    (hρ:Function.Surjective ρ) (hx:∀ a:R,x*a=0→a=0) (hρx:ρ x=0)
+    (hker:∀ a:R,ρ a=0↔∃ b:R,x*b=a)
+    (hy:∀ b:S,ρ y*b=0→b=0)
+    (hyz:Function.Exact (d5KoszulPair0 (ρ y) (ρ z)) (d5KoszulPair1 (ρ y) (ρ z))) :
+    Function.Exact (d5KoszulTriple0 x y z) (d5KoszulTriple1 x y z) ∧
+      Function.Exact (d5KoszulTriple1 x y z) (d5KoszulTriple2 x y z) := by
+  constructor
+  · intro q
+    rcases q with ⟨a,b,c⟩
+    constructor
+    · intro h
+      have h1 : d5KoszulPair1 x y (a,b)=0 := congrArg Prod.fst h
+      obtain ⟨u,hu⟩ := (d5KoszulPair_exact ρ x y hx hρx hker hy (a,b)).mp h1
+      have ha : x*u=a := congrArg Prod.fst hu
+      have hb : y*u=b := congrArg Prod.snd hu
+      have h2 : x*c-z*a=0 := congrArg (fun v:R×R×R=>v.2.1) h
+      have hc : c=z*u := sub_eq_zero.mp (hx _ (by rw [←ha] at h2; linear_combination h2))
+      refine ⟨u,Prod.ext ha (Prod.ext hb hc.symm)⟩
+    · rintro ⟨u,hu⟩
+      rw [←hu]
+      apply Prod.ext
+      · change x*(y*u)-y*(x*u)=0
+        ring
+      · apply Prod.ext
+        · change x*(z*u)-z*(x*u)=0
+          ring
+        · change y*(z*u)-z*(y*u)=0
+          ring
+  · intro q
+    rcases q with ⟨a,b,c⟩
+    constructor
+    · intro h
+      change x*c-y*b+z*a=0 at h
+      have h' := congrArg ρ h
+      simp only [map_add,map_sub,map_mul,hρx,map_zero,zero_mul,zero_sub] at h'
+      have hpair : d5KoszulPair1 (ρ y) (ρ z) (ρ a,ρ b)=0 := by
+        change ρ y*ρ b-ρ z*ρ a=0
+        linear_combination -h'
+      obtain ⟨w,hw⟩:=(hyz (ρ a,ρ b)).mp hpair
+      obtain ⟨u,rfl⟩:=hρ w
+      have ha : ρ y*ρ u=ρ a := congrArg Prod.fst hw
+      have hb : ρ z*ρ u=ρ b := congrArg Prod.snd hw
+      have ha' : ρ (a-y*u)=0 := by rw [map_sub,map_mul,ha,sub_self]
+      have hb' : ρ (b-z*u)=0 := by rw [map_sub,map_mul,hb,sub_self]
+      obtain ⟨v,hv⟩:=(hker _).mp ha'
+      obtain ⟨w,hw⟩:=(hker _).mp hb'
+      have hc : c=y*w-z*v := by
+        apply sub_eq_zero.mp
+        apply hx
+        linear_combination h - y*hw + z*hv
+      refine ⟨(-u,v,w),?_⟩
+      apply Prod.ext
+      · change x*v-y*(-u)=a
+        linear_combination hv
+      · apply Prod.ext
+        · change x*w-z*(-u)=b
+          linear_combination hw
+        · exact hc.symm
+    · rintro ⟨u,hu⟩
+      rw [←hu]
+      change x*(y*u.2.2-z*u.2.1)-y*(x*u.2.2-z*u.1)+z*(x*u.2.1-y*u.1)=0
+      ring
+
+/-- In the top Koszul degree the cohomology is literally the quotient
+by the ideal of the corresponding transverse coordinates. -/
+private theorem d5KoszulPair_range (x y:R) :
+    LinearMap.range (d5KoszulPair1 x y)= (Ideal.span {x,y}:Submodule R R) := by
+  apply le_antisymm
+  · rintro a ⟨⟨u,v⟩,rfl⟩
+    change x*v-y*u∈Ideal.span {x,y}
+    apply sub_mem
+    · exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp))
+    · exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp))
+  · apply Submodule.span_le.mpr
+    intro a ha
+    simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at ha
+    rcases ha with rfl|rfl
+    · exact ⟨(0,1),by simp [d5KoszulPair1]⟩
+    · exact ⟨(-1,0),by simp [d5KoszulPair1]⟩
+
+private theorem d5KoszulTriple_range (x y z:R) :
+    LinearMap.range (d5KoszulTriple2 x y z)= (Ideal.span {x,y,z}:Submodule R R) := by
+  apply le_antisymm
+  · rintro a ⟨⟨u,v,w⟩,rfl⟩
+    change x*w-y*v+z*u∈Ideal.span {x,y,z}
+    apply add_mem
+    · apply sub_mem
+      · exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp))
+      · exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp))
+    · exact Ideal.mul_mem_right _ _ (Ideal.subset_span (by simp))
+  · apply Submodule.span_le.mpr
+    intro a ha
+    simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at ha
+    rcases ha with rfl|rfl|rfl
+    · exact ⟨(0,0,1),by simp [d5KoszulTriple2]⟩
+    · exact ⟨(0,-1,0),by simp [d5KoszulTriple2]⟩
+    · exact ⟨(1,0,0),by simp [d5KoszulTriple2]⟩
+
+end ActualLocalKoszulAlgebra
+
+section NodalConeModule
+
+variable {R:Type*} [CommRing R]
+
+/-- Presentation obtained from the two transverse-axis Koszul complexes
+and the point Koszul complex. The two nonzero evaluations are units
+α and β at the glued node. -/
+private def d5NodeRelations (x y z:R) (α β:Rˣ) : Submodule R (R×R×R) :=
+  Submodule.span R {(0,y,0),(0,z,0),(0,0,x),(0,0,z),
+    (x,(α:R),0),(y,0,(β:R)),(z,0,0)}
+
+private def d5NodeIdeal (x y z:R) : Ideal R := Ideal.span {x*y,z}
+
+private def d5NodeReduce (x y _z:R) (α β:Rˣ) : (R×R×R)→ₗ[R]R where
+  toFun q:=q.1-q.2.1*x*(↑α⁻¹:R)-q.2.2*y*(↑β⁻¹:R)
+  map_add' a b:=by simp; ring
+  map_smul' a b:=by simp [smul_eq_mul]; ring
+
+/-- The two unit coefficients make the cone module cyclic; its exact
+annihilator is the nodal ideal (xy,z). This is the explicit row and
+column reduction used at the six glued nodes, not a dimension count. -/
+private def d5NodePresentation (x y z:R) (α β:Rˣ) :
+    ((R×R×R)⧸d5NodeRelations x y z α β) ≃ₗ[R] (R⧸(d5NodeIdeal x y z:Submodule R R)) := by
+  let T:=d5NodeRelations x y z α β
+  let I:=d5NodeIdeal x y z
+  let L:=d5NodeReduce x y z α β
+  let Φ : (R×R×R)→ₗ[R]R⧸(I:Submodule R R) := (I:Submodule R R).mkQ.comp L
+  have hxα : ((α:R)*(↑α⁻¹:R))=1 := α.val_inv
+  have hyβ : ((β:R)*(↑β⁻¹:R))=1 := β.val_inv
+  have hxy : x*y∈I := Ideal.subset_span (by simp)
+  have hz : z∈I := Ideal.subset_span (by simp)
+  have hTker : T≤LinearMap.ker Φ := by
+    apply Submodule.span_le.mpr
+    intro q hq
+    simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at hq
+    change Φ q=0
+    change (Submodule.Quotient.mk (L q):R⧸(I:Submodule R R))=0
+    rw [Submodule.Quotient.mk_eq_zero]
+    rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl
+    · change 0-y*x*(↑α⁻¹:R)-0*y*(↑β⁻¹:R)∈I
+      simpa [mul_comm y x] using I.neg_mem (I.mul_mem_right (↑α⁻¹:R) hxy)
+    · change 0-z*x*(↑α⁻¹:R)-0*y*(↑β⁻¹:R)∈I
+      simpa using I.neg_mem (I.mul_mem_right (↑α⁻¹:R) (I.mul_mem_right x hz))
+    · change 0-0*x*(↑α⁻¹:R)-x*y*(↑β⁻¹:R)∈I
+      simpa using I.neg_mem (I.mul_mem_right (↑β⁻¹:R) hxy)
+    · change 0-0*x*(↑α⁻¹:R)-z*y*(↑β⁻¹:R)∈I
+      simpa using I.neg_mem (I.mul_mem_right (↑β⁻¹:R) (I.mul_mem_right y hz))
+    · have he : L (x,(α:R),0)=0 := by
+        change x-(α:R)*x*(↑α⁻¹:R)-0*y*(↑β⁻¹:R)=0
+        calc
+          _ = x-x*((α:R)*(↑α⁻¹:R)) := by ring
+          _ = _ := by rw [hxα,mul_one,sub_self]
+      rw [he]
+      exact zero_mem _
+    · have he : L (y,0,(β:R))=0 := by
+        change y-0*x*(↑α⁻¹:R)-(β:R)*y*(↑β⁻¹:R)=0
+        calc
+          _ = y-y*((β:R)*(↑β⁻¹:R)) := by ring
+          _ = _ := by rw [hyβ,mul_one,sub_self]
+      rw [he]
+      exact zero_mem _
+    · simpa [L,d5NodeReduce] using hz
+  have hgen1 : (x,(α:R),0)∈T := Submodule.subset_span (by simp)
+  have hgen2 : (y,0,(β:R))∈T := Submodule.subset_span (by simp)
+  have hgen3 : (0,y,0)∈T := Submodule.subset_span (by simp)
+  have hgen4 : (z,0,0)∈T := Submodule.subset_span (by simp)
+  let Λ : R→ₗ[R](R×R×R) := (LinearMap.id).prod (0:R→ₗ[R](R×R))
+  have hIL : (I:Submodule R R)≤T.comap Λ := by
+    apply Submodule.span_le.mpr
+    intro a ha
+    simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at ha
+    rcases ha with rfl|rfl
+    · change (x*y,0,0)∈T
+      have h := T.sub_mem (T.smul_mem y hgen1) (T.smul_mem (α:R) hgen3)
+      convert h using 1 <;> simp [smul_eq_mul,mul_comm]
+    · exact hgen4
+  have hkerT : LinearMap.ker Φ≤T := by
+    rintro ⟨m,u,v⟩ hq
+    have hI : L (m,u,v)∈I := by
+      change (Submodule.Quotient.mk (L (m,u,v)):R⧸(I:Submodule R R))=0 at hq
+      rwa [Submodule.Quotient.mk_eq_zero] at hq
+    have hbase : Λ (L (m,u,v))∈T := hIL hI
+    have hrel := T.add_mem (T.smul_mem (u*(↑α⁻¹:R)) hgen1) (T.smul_mem (v*(↑β⁻¹:R)) hgen2)
+    have he : Λ (L (m,u,v))+
+        (u*(↑α⁻¹:R))•(x,(α:R),0)+(v*(↑β⁻¹:R))•(y,0,(β:R))=(m,u,v) := by
+      apply Prod.ext
+      · change m-u*x*(↑α⁻¹:R)-v*y*(↑β⁻¹:R)+(u*(↑α⁻¹:R))*x+(v*(↑β⁻¹:R))*y=m
+        ring
+      · apply Prod.ext
+        · change 0+(u*(↑α⁻¹:R))*(α:R)+(v*(↑β⁻¹:R))*0=u
+          rw [mul_zero,add_zero,zero_add]
+          calc
+            _ = u*((α:R)*(↑α⁻¹:R)) := by ring
+            _ = _ := by rw [hxα,mul_one]
+        · change 0+(u*(↑α⁻¹:R))*0+(v*(↑β⁻¹:R))*(β:R)=v
+          rw [mul_zero,add_zero,zero_add]
+          calc
+            _ = v*((β:R)*(↑β⁻¹:R)) := by ring
+            _ = _ := by rw [hyβ,mul_one]
+    rw [←he,add_assoc]
+    exact T.add_mem hbase hrel
+  have hsur : Function.Surjective Φ := by
+    intro q
+    obtain ⟨r,rfl⟩:=Submodule.Quotient.mk_surjective _ q
+    refine ⟨(r,0,0),?_⟩
+    change Submodule.Quotient.mk (L (r,0,0))=_
+    simp [L,d5NodeReduce]
+  have hk : T=LinearMap.ker Φ := le_antisymm hTker hkerT
+  change ((R×R×R)⧸T)≃ₗ[R]R⧸(I:Submodule R R)
+  rw [hk]
+  exact Φ.quotKerEquivOfSurjective hsur
+
+end NodalConeModule
+
+section HolomorphicOscillatorKernel
+
+open MeasureTheory
+
+/-- The positive-degree scalar oscillator with the true complex
+holomorphic flat parameter b, rather than a real shifted character. -/
+private def d5ComplexOscillatorExp (a:ℝ) (b:ℂ) (x y:ℝ) : ℂ :=
+  Complex.exp (-(a:ℂ)*((x:ℂ)^2-(y:ℂ)^2)-b*((x:ℂ)-(y:ℂ)))
+
+private def d5ComplexOscillatorMoment (a:ℝ) (b:ℂ) (m:ℕ) (f:ℝ→ℂ) (x:ℝ) : ℂ :=
+  ∫ y in (0:ℝ)..x,((y:ℂ)-(x:ℂ))^m*d5ComplexOscillatorExp a b x y*f y
+
+private def d5ComplexOscillatorPrimitive (a:ℝ) (b:ℂ) (f:ℝ→ℂ) (x:ℝ) : ℂ :=
+  Complex.exp (-(a:ℂ)*(x:ℂ)^2-b*(x:ℂ)) *
+    ∫ y in (0:ℝ)..x,Complex.exp ((a:ℂ)*(y:ℂ)^2+b*(y:ℂ))*f y
+
+private theorem d5ComplexOscillator_formula (a:ℝ) (b:ℂ) (f:ℝ→ℂ) (x:ℝ) :
+    d5ComplexOscillatorPrimitive a b f x=d5ComplexOscillatorMoment a b 0 f x := by
+  unfold d5ComplexOscillatorPrimitive d5ComplexOscillatorMoment
+  rw [←intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro y hy
+  simp only [pow_zero,one_mul,←mul_assoc,←Complex.exp_add,d5ComplexOscillatorExp]
+  congr 2
+  ring
+
+private theorem d5ComplexOscillator_derivative (a:ℝ) (b:ℂ) (f:ℝ→ℂ) (hf:Continuous f) (x:ℝ) :
+    HasDerivAt (d5ComplexOscillatorPrimitive a b f)
+      (f x-(2*(a:ℂ)*(x:ℂ)+b)*d5ComplexOscillatorPrimitive a b f x) x := by
+  let q := fun y:ℝ=>(a:ℂ)*(y:ℂ)^2+b*(y:ℂ)
+  let G := fun y:ℝ=>Complex.exp (q y)*f y
+  have hReal : Continuous (fun y:ℝ=>(y:ℂ)) := Complex.ofRealCLM.continuous
+  have hG : Continuous G := by
+    unfold G q
+    fun_prop
+  have hI := intervalIntegral.integral_hasDerivAt_right (hG.intervalIntegrable 0 x)
+    hG.stronglyMeasurable.stronglyMeasurableAtFilter hG.continuousAt
+  have hR : HasDerivAt (fun y:ℝ=>(y:ℂ)) 1 x := by simpa [id] using (hasDerivAt_id x).ofReal_comp
+  have hq : HasDerivAt q (2*(a:ℂ)*(x:ℂ)+b) x := by
+    convert ((hR.pow 2).const_mul (a:ℂ)).add (hR.const_mul b) using 1
+    ring
+  have hE := hq.neg.cexp
+  have h := hE.mul hI
+  have h' : HasDerivAt (fun t:ℝ=>Complex.exp (-q t)*∫ y in (0:ℝ)..t,G y)
+      (Complex.exp (-q x)*G x+(-(2*(a:ℂ)*(x:ℂ)+b)*Complex.exp (-q x))*
+        (∫ y in (0:ℝ)..x,G y)) x := by
+    convert h using 1 <;> simp only [Pi.neg_apply] <;> ring
+  have heq : d5ComplexOscillatorPrimitive a b f =
+      (fun t:ℝ=>Complex.exp (-q t)*∫ y in (0:ℝ)..t,G y) := by
+    funext t
+    unfold d5ComplexOscillatorPrimitive q G
+    congr 2
+    ring
+  rw [←heq] at h'
+  convert h' using 1
+  rw [congrFun heq x]
+  have hcancel : Complex.exp (-q x)*G x=f x := by
+    unfold G
+    rw [←mul_assoc,←Complex.exp_add,neg_add_cancel,Complex.exp_zero,one_mul]
+  rw [hcancel]
+  ring
+
+/-- Uniform two-sided Gaussian majorization for the genuinely complex
+parameter on any compact parameter set. This controls every parameter
+derivative by allowing an arbitrary polynomial moment in the kernel. -/
+private theorem d5ComplexOscillator_exp_bound {a:ℝ} (ha:0<a) {b:ℂ} {B:ℝ}
+    (hB:‖b‖≤B) (x y:ℝ) (hy:y∈uIcc 0 x) :
+    ‖d5ComplexOscillatorExp a b x y‖≤Real.exp (B^2/(2*a))*Real.exp (-(a/2)*(x-y)^2) := by
+  have hB0 : 0≤B := (norm_nonneg b).trans hB
+  have hr : (x-y)^2≤x^2-y^2 := by
+    rw [uIcc] at hy
+    have hm : 0≤y*(x-y) := by
+      by_cases hx:0≤x
+      · rw [min_eq_left hx,max_eq_right hx] at hy
+        exact mul_nonneg hy.1 (sub_nonneg.mpr hy.2)
+      · have hx' : x≤0 := le_of_not_ge hx
+        rw [min_eq_right hx',max_eq_left hx'] at hy
+        exact mul_nonneg_of_nonpos_of_nonpos hy.2 (sub_nonpos.mpr hy.1)
+    nlinarith
+  have hA : -(b.re*(x-y))≤B*|x-y| := by
+    calc
+      _ ≤ |b.re*(x-y)| := neg_le_abs _
+      _ = |b.re| * |x-y| := abs_mul _ _
+      _ ≤ B*|x-y| := mul_le_mul_of_nonneg_right ((Complex.abs_re_le_norm b).trans hB) (abs_nonneg _)
+  have hYoung : B*|x-y|≤a/2*(x-y)^2+B^2/(2*a) := by
+    have hden : 0<2*a := by positivity
+    have hsq : 0≤(a*|x-y|-B)^2 := sq_nonneg _
+    have hs : B*|x-y| * (2*a)≤a/2*(x-y)^2*(2*a)+B^2 := by
+      rw [←sq_abs (x-y)]
+      nlinarith
+    calc
+      _ = (B*|x-y| * (2*a))/(2*a) := by field_simp
+      _ ≤ (a/2*(x-y)^2*(2*a)+B^2)/(2*a) := div_le_div_of_nonneg_right hs hden.le
+      _ = _ := by field_simp
+  rw [d5ComplexOscillatorExp,Complex.norm_exp,←Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  have hRe : (-(a:ℂ)*((x:ℂ)^2-(y:ℂ)^2)-b*((x:ℂ)-(y:ℂ))).re=
+      -a*(x^2-y^2)-b.re*(x-y) := by
+    rw [←Complex.ofReal_pow,←Complex.ofReal_pow,←Complex.ofReal_sub,←Complex.ofReal_neg,
+      ←Complex.ofReal_mul,←Complex.ofReal_sub]
+    simp [pow_two,Complex.mul_re,Complex.sub_re]
+  rw [hRe]
+  nlinarith [mul_le_mul_of_nonneg_left hr ha.le]
+
+private theorem d5ComplexOscillator_moment_bound {a:ℝ} (ha:0<a) {b:ℂ} {B:ℝ}
+    (hB:‖b‖≤B) (m n:ℕ) (f:ℝ→ℂ) {C:ℝ} (hC:0≤C)
+    (hf:∀ y:ℝ,(1+|y|)^n*‖f y‖≤C) (x y:ℝ) (hy:y∈uIcc 0 x) :
+    (1+|x|)^n*‖((y:ℂ)-(x:ℂ))^m*d5ComplexOscillatorExp a b x y*f y‖≤
+      (C*Real.exp (B^2/(2*a)))*d5OscillatorMajorant (a/2) (n+m) (x-y) := by
+  have hE := d5ComplexOscillator_exp_bound ha hB x y hy
+  have hw : 1+|x|≤(1+|y|)*(1+|x-y|) := by
+    have h := abs_add_le y (x-y)
+    rw [show y+(x-y)=x by ring] at h
+    nlinarith [mul_nonneg (abs_nonneg y) (abs_nonneg (x-y))]
+  have hp := pow_le_pow_left₀ (by positivity:(0:ℝ)≤1+|x|) hw n
+  have hm := pow_le_pow_left₀ (abs_nonneg (x-y)) (show |x-y|≤1+|x-y| by linarith) m
+  have hdiff : ‖(y:ℂ)-(x:ℂ)‖=|x-y| := by
+    rw [←Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs,abs_sub_comm]
+  rw [norm_mul,norm_mul,norm_pow,hdiff]
+  calc
+    _ ≤ ((1+|y|)*(1+|x-y|))^n*(((1+|x-y|)^m*
+      (Real.exp (B^2/(2*a))*Real.exp (-(a/2)*(x-y)^2)))*‖f y‖) := by
+        gcongr
+    _ = ((1+|y|)^n*‖f y‖)*(Real.exp (B^2/(2*a))*d5OscillatorMajorant (a/2) (n+m) (x-y)) := by
+        unfold d5OscillatorMajorant
+        rw [mul_pow,pow_add]
+        ring
+    _ ≤ C*(Real.exp (B^2/(2*a))*d5OscillatorMajorant (a/2) (n+m) (x-y)) :=
+      mul_le_mul_of_nonneg_right (hf y) (mul_nonneg (Real.exp_pos _).le (d5OscillatorMajorant_nonneg _ _ _))
+    _ = _ := by ring
+
+/-- A single uniform bound works for all b with norm at most B and all
+input functions with the same Schwartz weight bound. -/
+private theorem d5ComplexOscillatorMoment_weighted {a:ℝ} (ha:0<a) {b:ℂ} {B:ℝ}
+    (hB:‖b‖≤B) (m n:ℕ) (f:ℝ→ℂ) (hfc:Continuous f) {C:ℝ} (hC:0≤C)
+    (hf:∀ y:ℝ,(1+|y|)^n*‖f y‖≤C) (x:ℝ) :
+    (1+|x|)^n*‖d5ComplexOscillatorMoment a b m f x‖≤
+      (C*Real.exp (B^2/(2*a)))*(∫ t:ℝ,d5OscillatorMajorant (a/2) (n+m) t) := by
+  let D:=C*Real.exp (B^2/(2*a))
+  have hD:0≤D := by dsimp [D]; positivity
+  let G:=d5OscillatorMajorant (a/2) (n+m)
+  have hG := d5OscillatorMajorant_integrable (show 0<a/2 by positivity) (n+m)
+  have hG0 := d5OscillatorMajorant_nonneg (a/2) (n+m)
+  let W:ℝ:=(1+|x|)^n
+  have hW:0≤W := by positivity
+  let K:=fun y:ℝ=>((y:ℂ)-(x:ℂ))^m*d5ComplexOscillatorExp a b x y*f y
+  have hReal : Continuous (fun y:ℝ=>(y:ℂ)) := Complex.ofRealCLM.continuous
+  have hK : Continuous K := by
+    unfold K d5ComplexOscillatorExp
+    fun_prop
+  let J:=Set.uIoc (0:ℝ) x
+  have hJ:MeasurableSet J:=measurableSet_uIoc
+  have hN:‖d5ComplexOscillatorMoment a b m f x‖≤∫ y in J,‖K y‖ :=
+    intervalIntegral.norm_integral_le_integral_norm_uIoc
+  have h1:IntegrableOn (fun y=>W*‖K y‖) J :=
+    intervalIntegrable_iff.mp ((continuous_const.mul hK.norm).intervalIntegrable 0 x)
+  have hGc:Continuous G := by unfold G d5OscillatorMajorant; fun_prop
+  have h2:IntegrableOn (fun y=>D*G (x-y)) J :=
+    intervalIntegrable_iff.mp ((continuous_const.mul (hGc.comp (continuous_const.sub continuous_id))).intervalIntegrable 0 x)
+  have hM : (∫ y in J,W*‖K y‖)≤∫ y in J,D*G (x-y) :=
+    setIntegral_mono_on h1 h2 hJ (fun y hy=>d5ComplexOscillator_moment_bound ha hB m n f hC hf x y
+      (uIoc_subset_uIcc hy))
+  have hTrans : (∫ y in J,G (x-y))≤∫ t:ℝ,G t := by
+    change (∫ y in Ioc (min 0 x) (max 0 x),G (x-y))≤_
+    rw [←intervalIntegral.integral_of_le (min_le_max:min 0 x≤max 0 x),
+      intervalIntegral.integral_comp_sub_left G x,
+      intervalIntegral.integral_of_le (sub_le_sub_left (min_le_max:min 0 x≤max 0 x) x)]
+    exact setIntegral_le_integral hG (Filter.Eventually.of_forall hG0)
+  calc
+    W*‖d5ComplexOscillatorMoment a b m f x‖ ≤ W*(∫ y in J,‖K y‖) := mul_le_mul_of_nonneg_left hN hW
+    _ = ∫ y in J,W*‖K y‖ := (integral_const_mul W _).symm
+    _ ≤ _ := hM
+    _ = D*(∫ y in J,G (x-y)) := integral_const_mul D _
+    _ ≤ _ := mul_le_mul_of_nonneg_left hTrans hD
+
+end HolomorphicOscillatorKernel
+
+section ActualRelativeChartJets
+
+/-- The holomorphic quotient composed with the actual smooth
+Gauss--Manin transport, on its universal vector-space cover. -/
+private def d5GMFamily (p:ℂ×AbelianCover 3) : PPAVTotalSpace 3 :=
+  ppavQuotient 3 (p.1,ppavGMTransport 3 p.1 p.2)
+
+private theorem d5GMFamily_path (t:ℂ) (w:AbelianCover 3)
+    (ht:t∈(ppavPeriodData 3).base) :
+    d5GMFamily (t,w)=d5PointPath (⟦w⟧:D5X 3) t := by
+  rw [d5PointPath_at _ ht,d5GMFamily,ppavQuotient_of_mem ht,
+    ContinuousLinearEquiv.symm_apply_apply]
+  rfl
+
+private theorem d5GMFamily_entry_smoothAt {W:Set (PPAVTotalSpace 3)} (hW:IsOpen W)
+    {f:PPAVTotalSpace 3→ℂ}
+    (hf:ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞ f W)
+    {t:ℂ} {w:AbelianCover 3} (ht:t∈(ppavPeriodData 3).base) (hw:d5GMFamily (t,w)∈W) :
+    ContDiffAt ℝ ∞ (fun q:ℂ×AbelianCover 3=>f (d5GMFamily q)) (t,w) := by
+  let z := (t,ppavGMTransport 3 t w)
+  have hz : z∈(ppavPeriodData 3).base×ˢ(Set.univ:Set (AbelianCover 3)) := ⟨ht,Set.mem_univ _⟩
+  have hDom : IsOpen ((ppavPeriodData 3).base×ˢ(Set.univ:Set (AbelianCover 3))) :=
+    Metric.isOpen_ball.prod isOpen_univ
+  have hQ := (ppavQuotient_holomorphic 3).contMDiffAt (hDom.mem_nhds hz)
+  have hF := (hf.contMDiffAt (hW.mem_nhds hw)).comp z hQ
+  rw [contMDiffAt_iff_contDiffAt] at hF
+  have hG : ContDiffAt ℝ ∞ (fun p:ℂ×AbelianCover 3=>(p.1,ppavGMTransport 3 p.1 p.2)) (t,w) :=
+    contDiff_fst.contDiffAt.prodMk (d5GMTransport_smooth.contDiffAt
+      (hDom.mem_nhds (show (t,w)∈_ from ⟨ht,Set.mem_univ _⟩)))
+  exact (hF.restrict_scalars ℝ).comp (t,w) hG
+
+/-- The derivative in the real unit direction of the complex base
+agrees with the genuine complex derivative along the holomorphic path.
+This is an equality of actual derivatives, not a formal Taylor symbol. -/
+private theorem d5GMFamily_entry_first {W:Set (PPAVTotalSpace 3)} (hW:IsOpen W)
+    {f:PPAVTotalSpace 3→ℂ}
+    (hf:ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞ f W)
+    {t:ℂ} {w:AbelianCover 3} (ht:t∈(ppavPeriodData 3).base) (hw:d5GMFamily (t,w)∈W) :
+    fderiv ℝ (fun q:ℂ×AbelianCover 3=>f (d5GMFamily q)) (t,w) (1,0)=
+      deriv (fun z=>f (d5PointPath (⟦w⟧:D5X 3) z)) t := by
+  let F := fun q:ℂ×AbelianCover 3=>f (d5GMFamily q)
+  let h := fun z:ℂ=>f (d5PointPath (⟦w⟧:D5X 3) z)
+  have hF := (d5GMFamily_entry_smoothAt hW hf ht hw).differentiableAt (by simp)
+  have hPathMem : d5PointPath (⟦w⟧:D5X 3) t∈W := by rwa [d5GMFamily_path t w ht] at hw
+  have hH := (hf.contMDiffAt (hW.mem_nhds hPathMem)).comp t
+    ((d5PointPath_holo (⟦w⟧:D5X 3)).contMDiffAt (Metric.isOpen_ball.mem_nhds ht))
+  rw [contMDiffAt_iff_contDiffAt] at hH
+  have hh : DifferentiableAt ℂ h t := hH.differentiableAt (by simp)
+  have he : (fun z=>F (z,w))=ᶠ[𝓝 t] h := by
+    filter_upwards [Metric.isOpen_ball.mem_nhds ht] with z hz
+    simp [F,h,d5GMFamily_path z w hz]
+  have hS : HasFDerivAt (fun z:ℂ=>F (z,w))
+      ((fderiv ℝ F (t,w)).comp (ContinuousLinearMap.inl ℝ ℂ (AbelianCover 3))) t :=
+    (hF.hasFDerivAt).comp t (hasFDerivAt_prodMk_left t w)
+  have hEq := hS.fderiv.symm.trans he.fderiv_eq
+  rw [hh.fderiv_restrictScalars ℝ] at hEq
+  have h1 := congrArg (fun L:ℂ→L[ℝ]ℂ=>L 1) hEq
+  change fderiv ℝ F (t,w) (1,0)=fderiv ℂ h t 1 at h1
+  exact h1
+
+private theorem d5GMFamily_entry_second {W:Set (PPAVTotalSpace 3)} (hW:IsOpen W)
+    {f:PPAVTotalSpace 3→ℂ}
+    (hf:ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞ f W)
+    {t:ℂ} {w:AbelianCover 3} (ht:t∈(ppavPeriodData 3).base) (hw:d5GMFamily (t,w)∈W) :
+    fderiv ℝ (fun q:ℂ×AbelianCover 3=>
+      fderiv ℝ (fun y:ℂ×AbelianCover 3=>f (d5GMFamily y)) q (1,0)) (t,w) (1,0)=
+      iteratedDeriv 2 (fun z=>f (d5PointPath (⟦w⟧:D5X 3) z)) t := by
+  let F := fun q:ℂ×AbelianCover 3=>f (d5GMFamily q)
+  let h := fun z:ℂ=>f (d5PointPath (⟦w⟧:D5X 3) z)
+  let F1 := fun q:ℂ×AbelianCover 3=>fderiv ℝ F q (1,0)
+  have hDiff : ContDiffAt ℝ ∞ F (t,w) := d5GMFamily_entry_smoothAt hW hf ht hw
+  have hFder : ContDiffAt ℝ ∞ (fderiv ℝ F) (t,w) := hDiff.fderiv_right (by simp)
+  have hF1 : ContDiffAt ℝ ∞ F1 (t,w) :=
+    (ContinuousLinearMap.apply ℝ ℂ (1,0)).contDiff.contDiffAt.comp (t,w) hFder
+  have hPathMem : d5PointPath (⟦w⟧:D5X 3) t∈W := by rwa [d5GMFamily_path t w ht] at hw
+  have hH := (hf.contMDiffAt (hW.mem_nhds hPathMem)).comp t
+    ((d5PointPath_holo (⟦w⟧:D5X 3)).contMDiffAt (Metric.isOpen_ball.mem_nhds ht))
+  rw [contMDiffAt_iff_contDiffAt] at hH
+  have h1 : DifferentiableAt ℂ (deriv h) t :=
+    (hH.derivWithin (by simp)).differentiableAt (by simp)
+  have hPathCont := ((d5PointPath_holo (⟦w⟧:D5X 3)).contMDiffAt
+    (Metric.isOpen_ball.mem_nhds ht)).continuousAt
+  have he : (fun z:ℂ=>F1 (z,w))=ᶠ[𝓝 t] deriv h := by
+    filter_upwards [Metric.isOpen_ball.mem_nhds ht,hPathCont.eventually_mem (hW.mem_nhds hPathMem)] with z hz hzw
+    have hmem : d5GMFamily (z,w)∈W := by rwa [d5GMFamily_path z w hz]
+    exact d5GMFamily_entry_first hW hf hz hmem
+  have hS : HasFDerivAt (fun z:ℂ=>F1 (z,w))
+      ((fderiv ℝ F1 (t,w)).comp (ContinuousLinearMap.inl ℝ ℂ (AbelianCover 3))) t :=
+    ((hF1.differentiableAt (by simp)).hasFDerivAt).comp t (hasFDerivAt_prodMk_left t w)
+  have hEq := hS.fderiv.symm.trans he.fderiv_eq
+  rw [h1.fderiv_restrictScalars ℝ] at hEq
+  have h1' := congrArg (fun L:ℂ→L[ℝ]ℂ=>L 1) hEq
+  change fderiv ℝ F1 (t,w) (1,0)=fderiv ℂ (deriv h) t 1 at h1'
+  simpa only [F1,F,h,iteratedDeriv_succ,iteratedDeriv_one] using h1'
+
+/-- All three coefficients of the honest transition's Taylor jet are
+jointly smooth in the actual central cover. -/
+private theorem d5GMFamily_jet_smoothAt {W:Set (PPAVTotalSpace 3)} (hW:IsOpen W)
+    {f:PPAVTotalSpace 3→ℂ}
+    (hf:ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞ f W)
+    {w:AbelianCover 3} (hw:d5GMFamily (0,w)∈W) :
+    ContDiffAt ℝ ∞ (fun z:AbelianCover 3=>f (d5PointPath (⟦z⟧:D5X 3) 0)) w ∧
+    ContDiffAt ℝ ∞ (fun z:AbelianCover 3=>deriv (fun t=>f (d5PointPath (⟦z⟧:D5X 3) t)) 0) w ∧
+    ContDiffAt ℝ ∞ (fun z:AbelianCover 3=>iteratedDeriv 2 (fun t=>f (d5PointPath (⟦z⟧:D5X 3) t)) 0) w := by
+  let F:=fun q:ℂ×AbelianCover 3=>f (d5GMFamily q)
+  let F1:=fun q:ℂ×AbelianCover 3=>fderiv ℝ F q (1,0)
+  let F2:=fun q:ℂ×AbelianCover 3=>fderiv ℝ F1 q (1,0)
+  have h0 : (0:ℂ)∈(ppavPeriodData 3).base := Metric.mem_ball_self ppavRadius_pos
+  have hF : ContDiffAt ℝ ∞ F (0,w) := d5GMFamily_entry_smoothAt hW hf h0 hw
+  have hF1 : ContDiffAt ℝ ∞ F1 (0,w) :=
+    (ContinuousLinearMap.apply ℝ ℂ (1,0)).contDiff.contDiffAt.comp (0,w) (hF.fderiv_right (by simp))
+  have hF2 : ContDiffAt ℝ ∞ F2 (0,w) :=
+    (ContinuousLinearMap.apply ℝ ℂ (1,0)).contDiff.contDiffAt.comp (0,w) (hF1.fderiv_right (by simp))
+  have hWne : ∀ᶠ z in 𝓝 w,d5GMFamily (0,z)∈W := by
+    have hC : ContinuousAt (fun z:AbelianCover 3=>d5GMFamily (0,z)) w := by
+      have hG : ContinuousAt (fun z:AbelianCover 3=>((0:ℂ),ppavGMTransport 3 0 z)) w :=
+        (continuous_const.prodMk (ppavGMTransport 3 0).continuous).continuousAt
+      have hQ := ((ppavQuotient_holomorphic 3).contMDiffAt
+        ((Metric.isOpen_ball.prod isOpen_univ).mem_nhds
+          (show ((0:ℂ),ppavGMTransport 3 0 w)∈(ppavPeriodData 3).base×ˢ(Set.univ:Set (AbelianCover 3))
+            from ⟨h0,Set.mem_univ _⟩))).continuousAt
+      exact hQ.comp hG
+    exact hC.eventually_mem (hW.mem_nhds hw)
+  have hIns : ContDiffAt ℝ ∞ (fun z:AbelianCover 3=>((0:ℂ),z)) w :=
+    contDiffAt_const.prodMk contDiffAt_id
+  refine ⟨(hF.comp w hIns).congr_of_eventuallyEq ?_,
+    (hF1.comp w hIns).congr_of_eventuallyEq ?_,
+    (hF2.comp w hIns).congr_of_eventuallyEq ?_⟩
+  · exact Filter.Eventually.of_forall (fun z=>by dsimp [F]; rw [d5GMFamily_path 0 z h0])
+  · filter_upwards [hWne] with z hz
+    exact (d5GMFamily_entry_first hW hf h0 hz).symm
+  · filter_upwards [hWne] with z hz
+    exact (d5GMFamily_entry_second hW hf h0 hz).symm
+
+end ActualRelativeChartJets
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
