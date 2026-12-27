@@ -1,7 +1,10 @@
-import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalEulerMass
-import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.Linarith
+
+public section
 
 /-! Translating signed angular windows. The scalar comparison has no
 summability assumption. It also applies to a matrix of signed correlations

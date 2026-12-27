@@ -1,6 +1,6 @@
 # The radial order by averaging translates, before continuation
 
-w-4b26. In the field case without CM, Chandler (doi:10.5281/zenodo.25464126, hereafter C) uses a cuspidal argument twice, in the group identification on p. 25 and in the completion argument on pp. 31–33. This note removes the latter use. It does not rely on the Fejér bound (F), local continuation of L, or a rate of angular prime equidistribution. To address the group identification it suffices to have the logarithmic trace second moment, as in Goel (doi:10.5281/zenodo.25494520, §2). For a general field this particular input is implied by Chen (hexagon:2612.04779v1), Theorem 1.1 even just with one curve, trivial extension, and no error term in (1.2). I treat those recent papers as external mathematical inputs, not as verified formalizations.
+w-4b26. In the field case without CM, Chandler (doi:10.5281/zenodo.25464126, hereafter C) uses a cuspidal argument twice, in the group identification on p. 25 and in the completion argument on pp. 31–33. This note removes the latter use. It does not rely on the Fejér bound (F), local continuation of L, or a rate of angular prime equidistribution. To address the group identification it suffices to have the logarithmic trace second moment, as in Goel (v2, doi:10.5281/zenodo.25607795, §2). For a general field this particular input is implied by Chen (hexagon:2612.04779v1), Theorem 11.4 (11.6) via the degree-one trace test in radial-arithmetic-sources.md §1. I treat those recent papers as external mathematical inputs, not as verified formalizations.
 
 ## 1. Stationary quadratic form lemma
 
@@ -58,7 +58,7 @@ for the wave presentation there with amplitudes c_i. The upper estimate follows 
 
 ## 3. Analytic meaning
 
-Put z=s−1. As H(x)=O(x²) and vanishes near zero, the integral z²∫₀^∞ H(x)e^{-zx} dx is holomorphic for Re z>0 and equals L'/L(1+z) in the absolute half-plane. Exponentiating a primitive with the Euler constant of integration gives zero-free holomorphic continuation there. Substitution y=ux for positive u and dominated convergence give u L'/L(1+u)→b, so L(1+u)=u^{b+o(1)}. If a meromorphic germ through the centre is available it has order b, hence no pole. The lower bound in §1 gives 2H(x)/x² ≥ b − O(1/x) for x≥1, so the integral argument in fejer-radial-coefficient.md §1 also gives existence of the finite limit of L(1+u)/u^b, possibly zero. No positive leading term or meromorphic germ follows just from (1).
+Put z=s−1. As H(x)=O(x²) and vanishes near zero, the integral z²∫₀^∞ H(x)e^{-zx} dx is holomorphic for Re z>0 and equals L'/L(1+z) in the absolute half-plane. Exponentiating a primitive with the Euler constant of integration gives zero-free holomorphic continuation there. Substitution y=ux for positive u and dominated convergence give u L'/L(1+u)→b, so L(1+u)=u^{b+o(1)}. If a meromorphic germ through the centre is available it has order b, hence no pole. The lower bound in §1 gives 2H(x)/x² ≥ b − O(1/x) for x≥1, so the integral argument in [fejer-radial-coefficient.md](https://github.com/autonomy414941/truth-mines-notes/blob/notes/problems/birch-swinnerton-dyer/fejer-radial-coefficient.md) §1 also gives existence of the finite limit of L(1+u)/u^b, possibly zero. No positive leading term or meromorphic germ follows just from (1).
 
 ## 4. A stress test with genuinely nonsummable errors
 

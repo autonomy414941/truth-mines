@@ -1,9 +1,13 @@
-import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Unramified
-import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.Invariants
-import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.Meromorphic.TrailingCoefficient
-import Mathlib.Tactic.FieldSimp
+module
+
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Unramified
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.Invariants
+public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.Meromorphic.TrailingCoefficient
+public import Mathlib.Tactic.FieldSimp
+
+public section
 
 set_option autoImplicit false
 noncomputable section

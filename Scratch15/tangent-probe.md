@@ -1,6 +1,6 @@
 # Using a slope prefix to cancel the double difference
 
-w-4b26. Work in the field channel of the joint volume construction B (OpenAI, *On the Birch and Swinnerton-Dyer conjecture for elliptic curves over Q*, Dec 19, 2026, chapter 8), with R its reference [36]. This is an argument within the axioms and previous theorems of that construction. It makes no assumption of a meromorphic central germ. The issue in fejer-radial-coefficient.md is absolute summation of errors in B (8.33). I give a different proof of the large-width limit for each fixed finite system, including ordinary backgrounds of common diagonal profiles and clear spectator conditions. It bypasses the open (UI) in one-coordinate-probe.md. Keep the two limits on the two singly enlarged systems in (8.33). Replace the base volume at a chosen vertex by its supporting affine function over the short interval of widths **before** applying the comparison. This part needs actual sections, not just abstract convexity of the functions. The argument works with the weaker assumption that the wave errors tend to zero, uniformly in interval position. See the end for the separate issue of unbounded numbers of variables.
+w-4b26. Work in the field channel of the joint volume construction B (OpenAI, *On the Birch and Swinnerton-Dyer conjecture for elliptic curves over Q*, Dec 19, 2026, chapter 8), with R its reference [36]. This is an argument within the axioms and previous theorems of that construction. It makes no assumption of a meromorphic central germ. The issue in [fejer-radial-coefficient.md](https://github.com/autonomy414941/truth-mines-notes/blob/notes/problems/birch-swinnerton-dyer/fejer-radial-coefficient.md) is absolute summation of errors in B (8.33). I give a different proof of the large-width limit for each fixed finite system, including ordinary backgrounds of common diagonal profiles and clear spectator conditions. It bypasses the open (UI) in [one-coordinate-probe.md](https://github.com/autonomy414941/truth-mines-notes/blob/notes/problems/birch-swinnerton-dyer/one-coordinate-probe.md). Keep the two limits on the two singly enlarged systems in (8.33). Replace the base volume at a chosen vertex by its supporting affine function over the short interval of widths **before** applying the comparison. This part needs actual sections, not just abstract convexity of the functions. The argument works with the weaker assumption that the wave errors tend to zero, uniformly in interval position. See the end for the separate issue of unbounded numbers of variables.
 
 ## 1. A local comparison
 
@@ -19,13 +19,13 @@ We now use a *single* base cut Z for the rank comparison at the probe. Take the 
       (X ⊗ K_probe(P_i+Q)) ∩ M,
 
   with M imposing the other probe diagonals. Indeed R 10.19(ii),(iii) commutes with taking sections, intersections, cylinders and clear constraints. This description also applies when w varies.
-* Integrating at the probe, it is the capacity at actual width l+Σ μ(P_j)+c_Q of the cut Z intersected with all translated evaluation kernels on the base, at the identity. The rank of that cut is f(k+d−a_Q)+o(1). Indeed the kernel at i costs precisely ν(P_i)+a_Q by R (10.12). Intersecting with all other kernels has rank error at most the sum of their colengths times the complementary ambient ranks. This bound does not require any degree estimate for those kernels. The actual widths at the base, including w, stay bounded in this first limit.
+* Integrating at the probe, it is the capacity at actual width l+Σ μ(P_j)+c_Q of the cut Z intersected with all translated evaluation kernels on the base, at the identity. This equality at the identity uses clarity of Z, not of X. We need only an **upper** bound on the rank of the cut for Q=A+B. Drop all its evaluation kernels except the one at i. The surviving condition is Γ_w(X) intersected with K_i of mass ν(P_i)+d on the restriction factor i. By R (10.12) its rank is H(X,w−ν(P_i)−d)=H(X,b)=f(k), exactly. This bound is independent of all other incident masses.
 
 Use the second description and the prefix ranks over the same interval of **actual** probe widths as in B (8.33). The two cuts for A,B are in the old one and intersect in the cut for A+B. Their strict prefixes are in the old prefix, and the intersection of the prefixes has rank at most the rank of the A+B cut. On integrating by B (8.10) we get the inequality for the increase of the augmented rank
 
     U^0_X(T) − U^0_X(t)
       ≥ U^A_X(T−c) − U^A_X(t−c) + U^B_X(T−e) − U^B_X(t−e)
-          − (T−t) f(k) − o(1),
+          − (T−t) f(k),
 
 where the suppressed first arguments are as above. Define the restricted loss by
 
@@ -34,25 +34,35 @@ where the suppressed first arguments are as above. Define the restricted loss by
 using w=b+s+ν(P_i)+a_Q in the two descriptions. Affinity gives
 
     J^0_T(k+d) − J^0_t(k+d)
-      ≤ ∑_{Q=A,B} ( J^Q_{T−c_Q}(k+d−a_Q) − J^Q_{t−c_Q}(k+d−a_Q) ) + o(1).   (1)
+      ≤ ∑_{Q=A,B} ( J^Q_{T−c_Q}(k+d−a_Q) − J^Q_{t−c_Q}(k+d−a_Q) ).   (1)
 
 ## 2. Why the tangent works
 
 Three facts control J independently of the size of the actual probe width.
 
-1. At s=0 the imposed condition does not change the augmented rank. The strict optimizer in the first description with C in place of X lies in X ⊗ K_probe(P_i+Q). In fact the kernel in this tensor product has slopes ≤−ν(P_i)−a_Q by R (10.28). Thus the quotient with C/X in place of X has zero capacity at b+ν(P_i)+a_Q by convolution. Equivalently one can apply convolution to the saturation of any finite-degree competitor projected to the quotient. A strict prefix maximizes with no proper subcut attaining the same value, so it projects to zero there. If C has infinite cost use the capacity version: every finite-degree subcut of C/X has capacity zero at b by the optimizing property of X, and (8.18) applies. The same equality holds for all s≤0 near zero, since the unconstrained optimizer can only decrease. Consequently
-       
+1. At s=0 the imposed condition does not change the augmented rank. More generally fix s≤0 with w positive. Write N=K_probe(P_i+Q). The unrestricted capacity in the first description concerns (C ⊗ N) ∩ M. Project the ambient product on the base side modulo X. The kernel on that cut is (X ⊗ N) ∩ M by exactness. The image is in (C/X) ⊗ N. Here C/X is a cut in the quotient of the ambient base by X, which is a bundle because X has finite degree. In that quotient H(C/X,b)=0: for every X⊆Y⊆C of finite degree the objective on Y/X equals the objective on Y less the maximum attained at X. This works also if C itself has degree −∞. By R (10.28) the regular factor N has slopes ≤−ν(P_i)−a_Q. Therefore (8.18), applied with the **bundle N** and the **cut C/X**, makes the image capacity zero at w=b+s+ν(P_i)+a_Q. The integral image inequality following (8.18) gives the desired equality of capacities without any regularity assertion on C/X. Consequently
+
        J^Q_l(k) = L^Q_l(k) + l (H(C,b)−F(k)).
-   
+
    Only the change from the base widths to those with extra ν(P_j) is present. The augmented rank is computed at the exact original effective widths.
-2. For s≥0 each J is nondecreasing and concave. Indeed the first description varies only its argument, so the capacity is convex. Its secant slopes are at most the rank of (X ⊗ K_probe) ∩ M. To bound that rank use B 8.39 with **only the probe active**, regarding X as a spectator cut of finite degree. The separate kernel at the probe subtracts its mass μ(P_i)+c_Q. This leaves actual width l+Σ_{j≠i}μ(P_j). In the remaining capacity the kernels at j≠i have slopes at most −μ(P_j) after rescaling. Hence the objective is at most l times the rank of any competitor inside X, in particular at most l |X|. This step would fail with just the crude bound by the actual width of the probe. It also explains why X need not be clear.
+2. For s≥0 each J is nondecreasing and concave. Indeed the first description varies only its capacity parameter. Thus the capacity is convex, with secant slopes at most |(X ⊗ N) ∩ M|. The needed bound on this rank is l |X| even when Σ μ(P_j) is arbitrarily large. Here are the details.
+
+   Apply B Definition 8.12 with **only the probe active**. The neutral spectator product consists of all other factors after removal of i and the probe. Set B₀=X. Its degree is finite since d(X)=H(C,b)−b|X|. The old conditions away from the probe are already satisfied by X. For every j≠i use an additional condition D(0+check P_j)+0 on the edge from the probe to the spectator j, with check denoting reversal. No such condition counts as a common profile in this use of B 8.12. The separate kernel N decreases the probe width from l+Σ μ(P_j)+c_Q to l+Σ_{j≠i} μ(P_j) by B 8.39. We must now take the **limit** in B (8.17). The opposite cut at z is
+
+       Y(z) = X ∩ (⊗_{j≠i} K_j((check P_j)_z)),
+
+   with identity factors understood. Each kernel has slopes for d/R(z) at most −ν(check P_j)=−μ(P_j) by R (10.28) and the scaling rule. The indices are distinct, so these are a tensor product of regular kernels. The slope of the product is bounded above by −Σ_{j≠i} μ(P_j) by convolution, including neutral factors, just as in the proof of R 10.19(iv) on p. 962. A zero factor makes the assertion immediate. Consequently every finite-degree subcut U of Y(z) has
+
+       d(U)/R(z)+(l+Σ_{j≠i} μ(P_j)) |U| ≤ l |U| ≤ l |X|.
+
+   Take the supremum over U and then R(z)→∞. This never uses equality of the capacity at a fixed z with the rank in the presence of nonclear X.
 3. Writing G(k)=H(C,b), at differentiability points the increase for s≥0 is at most
 
        s ( (L^Q_l)'(k) + l (G'(k)−F'(k)) ).
 
    Indeed from the left the augmented capacity agrees with the unrestricted one, and |X|=G'(k). The left supporting slope bounds the increment by concavity. Here k is varied only to form the derivative at the chosen point, with X held fixed.
 
-Insert 1–3 into (1), always using the lower estimate on the two terms with negative sign on the right. Integrate k over any interval I of length h>0. There is no need to integrate a choice of X. The bound remaining involves only ordinary derivatives of Lipschitz functions. Integrals of G'−F' tend to zero by the endpoint values at fixed T. Thus for losses bounded above by M on this interval, after taking the indicated first limit,
+Insert 1–3 into (1), always using the lower estimate on the two terms with negative sign on the right. Integrate k over any interval I of length h>0. There is no need to integrate a choice of X. The bound remaining involves only ordinary derivatives of Lipschitz functions. At s=0 the terms from G−F on the two sides, after subtraction, leave exactly +(T−t)(G−F) on the upper-bound side. The three derivative terms there are weighted respectively by d,v,u at (0,t), (A,T−c), (B,T−e). Integrals of G'−F' tend to zero by the endpoint values at fixed T. So does the integral of (T−t)(G−F). Thus for losses bounded above by M on this interval, after taking the indicated first limit,
 
     mean_I (L^0_T − L^0_t)
        ≤ ∑_{Q=A,B} mean_I (L^Q_{T−c_Q} − L^Q_{t−c_Q}) + 3 d M/h + o(1).      (2)

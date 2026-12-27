@@ -1,7 +1,10 @@
-import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalEulerMass
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+
+public section
 
 /-! A consecutive-interval coefficient identifies the oriented triangular
 sum. The two statements below use real tests on individual labels, prior

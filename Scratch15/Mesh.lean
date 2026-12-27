@@ -1,6 +1,9 @@
-import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalEulerMass
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.Linarith
+
+public section
 
 /-! A compact threshold on each possible history of prefixes suffices for
 finitely many steps attaining total mass one, even if no global bound is

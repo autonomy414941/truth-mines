@@ -1,7 +1,11 @@
-import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalEulerMass
-import Mathlib.Analysis.Convex.Slope
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Convex.Slope
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+public section
 
 /-! The scalar step of the slope-prefix comparison. We use the derivative
 only from the left. The older unbounded slope-tail estimate is not an input. -/
