@@ -111,15 +111,15 @@ open Jacobi
 before knowing whether its denominator stays nonzero globally. -/
 include met ht hT hk in
 omit [T2Space M] in
-private theorem ratio_rate {γ : ℝ → M} {J : Set ℝ} (geo : IsGeodesicOn D γ J)
+theorem ratio_rate {γ : ℝ → M} {J : Set ℝ} (geo : IsGeodesicOn D γ J)
     (op : IsOpen J) (t : ℝ) (dt : t ∈ J)
     (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
     (W : Field) (hW : ContMDiffAt I₀ (I₀).tangent ∞
       (fun q => TotalSpace.mk' E q (W q)) (γ t))
     (unit : G.form (γ t) (T (γ t)) (W (γ t)) = 1)
     {P a : ℝ}
-    (ev : curvatureTensor D hs ht (γ t) (T (γ t)) (curveVelocity (I := I₀) γ t)
-      (curveVelocity (I := I₀) γ t) = P • T (γ t))
+    (ev : G.form (γ t) (curvatureTensor D hs ht (γ t) (T (γ t)) (curveVelocity (I := I₀) γ t)
+      (curveVelocity (I := I₀) γ t)) (W (γ t)) = P)
     (line : D T (γ t) (curveVelocity (I := I₀) γ t) = a • T (γ t)) :
     HasDerivAt (fun s => G.form (γ s) (D T (γ s) (curveVelocity (I := I₀) γ s)) (W (γ s)) /
       G.form (γ s) (T (γ s)) (W (γ s))) (-P-a^2) t := by
@@ -129,8 +129,8 @@ private theorem ratio_rate {γ : ℝ → M} {J : Set ℝ} (geo : IsGeodesicOn D 
   rw [killing_rate met ht hT hk hs geo op dt, section_rate D W hg hW] at num
   have den := pairing_rate met hg (hT _) hW
   convert num.div den (by rw [unit]; exact one_ne_zero) using 1
-  rw [ev,line]
-  simp only [map_neg,neg_apply,map_smul,smul_apply,smul_eq_mul,unit]
+  rw [line]
+  simp only [map_neg,neg_apply,ev,map_smul,smul_apply,smul_eq_mul,unit]
   ring
 
 include split met ht hT hk in
@@ -164,7 +164,11 @@ theorem limiting_slope {P : ℝ}
   let a := pivot D T τ z
   have l : D T (α 0).1 (α 0).2 = a • T (α 0).1 := by rw [init]; exact line
   have hw := contMDiffAt_extend (k := ∞) I₀ E v
-  have d := ratio_rate met ht hT hk geo.1 op 0 dt hs W hw unit (P := P) (a := a) r l
+  have pairR : G.form (α 0).1 (curvatureTensor D hs ht (α 0).1 (T (α 0).1)
+      (α 0).2 (α 0).2) (W (α 0).1) = P := by
+    rw [r,map_smul,smul_apply,show G.form (α 0).1 (T (α 0).1) (W (α 0).1) = 1 from unit,
+      smul_eq_mul,mul_one]
+  have d := ratio_rate met ht hT hk geo.1 op 0 dt hs W hw unit (P := P) (a := a) pairR l
   let f := fun u : TM => G.form u.1 (D T u.1 u.2) (W u.1) / G.form u.1 (T u.1) (W u.1)
   let b := fun u : TM => G.form u.1 (T u.1) (W u.1)
   have f0 : f (α 0) = a := by

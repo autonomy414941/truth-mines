@@ -58,30 +58,42 @@ private theorem conserved (D : Conn)
     (fun _ h => (d _ h).deriv) ds (geodesicTimeDomain_zero D hs z)
   simpa only [orbit,(maximalGeodesic_spec D hs z).2 ds,maximalGeodesic_initial] using eq
 
+include met ht hT hk in
+theorem orbit_momentum (ds : s ∈ geodesicTimeDomain D hs z) :
+    let w := orbit D hs z s
+    G.form w.1 (T w.1) w.2 = G.form z.1 (T z.1) z.2 := by
+  have geo := (maximalGeodesic_spec D hs z).1
+  have op := geodesicTimeDomain_open D hs z
+  refine conserved D hs z (fun w => G.form w.1 (T w.1) w.2) ds ?_
+  intro t dt
+  have d := velocity_rate met geo op dt T hT
+  let γ := maximalGeodesic D hs z
+  let v := curveVelocity (I := I₀) γ t
+  have zero : G.form (γ t) (D T (γ t) v) v = 0 :=
+    by linarith only [skew met ht hk v v]
+  rw [show G.form (maximalGeodesic D hs z t)
+      (D T (maximalGeodesic D hs z t) (curveVelocity (I := I₀) (maximalGeodesic D hs z) t))
+      (curveVelocity (I := I₀) (maximalGeodesic D hs z) t) = 0 from zero] at d
+  exact d
+
+include met in
+theorem orbit_square (ds : s ∈ geodesicTimeDomain D hs z) :
+    square g₀ (orbit D hs z s) = square g₀ z := by
+  have geo := (maximalGeodesic_spec D hs z).1
+  have op := geodesicTimeDomain_open D hs z
+  apply conserved D hs z (square g₀) ds
+  intro t dt
+  have sm := geo.1.contMDiffAt (op.mem_nhds dt)
+  have d := metric_along_deriv g₀ D met sm (velocity_smooth sm) (velocity_smooth sm)
+  rw [alongRate_geodesic_velocity_zero D geo op dt,map_zero,zero_apply,map_zero,add_zero] at d
+  exact d
+
 include met ht hT hk leaf planes in
 theorem on_screen (sc : Screen g₀ T N S z) (ds : s ∈ geodesicTimeDomain D hs z) :
     Screen g₀ T N S (orbit D hs z s) := by
   obtain ⟨mem,ne,te,unit⟩ := sc
-  have geo := (maximalGeodesic_spec D hs z).1
-  have op := geodesicTimeDomain_open D hs z
-  refine ⟨((leaf _ mem).2.2.2.2 z.2 ne s ds).1,(planes _ mem z.2 ne).1 s ds,?_,?_⟩
-  · refine (conserved D hs z (fun w => G.form w.1 (T w.1) w.2) ds ?_).trans te
-    intro t dt
-    have d := velocity_rate met geo op dt T hT
-    let γ := maximalGeodesic D hs z
-    let v := curveVelocity (I := I₀) γ t
-    have zero : G.form (γ t) (D T (γ t) v) v = 0 :=
-      by linarith only [skew met ht hk v v]
-    rw [show G.form (maximalGeodesic D hs z t)
-        (D T (maximalGeodesic D hs z t) (curveVelocity (I := I₀) (maximalGeodesic D hs z) t))
-        (curveVelocity (I := I₀) (maximalGeodesic D hs z) t) = 0 from zero] at d
-    exact d
-  · refine (conserved D hs z (square g₀) ds ?_).trans unit
-    intro t dt
-    have sm := geo.1.contMDiffAt (op.mem_nhds dt)
-    have d := metric_along_deriv g₀ D met sm (velocity_smooth sm) (velocity_smooth sm)
-    rw [alongRate_geodesic_velocity_zero D geo op dt,map_zero,zero_apply,map_zero,add_zero] at d
-    exact d
+  refine ⟨((leaf _ mem).2.2.2.2 z.2 ne s ds).1,(planes _ mem z.2 ne).1 s ds,
+    (orbit_momentum met ht hT hk ds).trans te, (orbit_square met ds).trans unit⟩
 
 include met ht hT hk in
 theorem along_leaf (h : Confined g₀ D hs T τ Φ K z) (ds : s ∈ geodesicTimeDomain D hs z) :

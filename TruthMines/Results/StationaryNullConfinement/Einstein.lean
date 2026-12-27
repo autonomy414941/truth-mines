@@ -55,10 +55,10 @@ theorem transverse_sq {u : V} (uk : g.form p u k = 0) (ue : g.form p u e = 0) :
 
 include fr in
 omit [CompleteSpace E] [FiniteDimensional ℝ E] [T2Space M] in
-theorem transverse_trace (unit : g.form p e e = 1)
-    (J : V →ₗ[ℝ] V) (z : J k = 0)
-    (sym : ∀ u v, g.form p (J u) v = g.form p (J v) u) :
-    LinearMap.trace ℝ V J = g.form p (J e) e + g.form p (J (b 3)) (b 3) := by
+theorem full_trace (unit : g.form p e e = 1) (J : V →ₗ[ℝ] V) :
+    LinearMap.trace ℝ V J =
+      g.form p (J k) (b 1) + g.form p (J (b 1)) k +
+        g.form p (J e) e + g.form p (J (b 3)) (b 3) := by
   let flip : Fin 4 → Fin 4 := ![1,0,2,3]
   have coord (i : Fin 4) :
       b.coord i = (g.form p (b (flip i))).toLinearMap := by
@@ -75,7 +75,15 @@ theorem transverse_trace (unit : g.form p e e = 1)
   simp only [Matrix.trace,Matrix.diag,Fin.sum_univ_four,entry]
   change g.form p (J (b 0)) (b 1) + g.form p (J (b 1)) (b 0) +
     g.form p (J (b 2)) (b 2) + g.form p (J (b 3)) (b 3) = _
-  rw [sym (b 1) (b 0),fr.1,z,fr.2.1,map_zero,zero_apply,zero_add,zero_add]
+  rw [fr.1,fr.2.1]
+
+include fr in
+omit [CompleteSpace E] [FiniteDimensional ℝ E] [T2Space M] in
+theorem transverse_trace (unit : g.form p e e = 1)
+    (J : V →ₗ[ℝ] V) (z : J k = 0)
+    (sym : ∀ u v, g.form p (J u) v = g.form p (J v) u) :
+    LinearMap.trace ℝ V J = g.form p (J e) e + g.form p (J (b 3)) (b 3) := by
+  rw [full_trace fr unit,sym (b 1) k,z,map_zero,zero_apply,zero_add,zero_add]
 
 omit [T2Space M] in
 theorem switch_pair (met : g.Compatible D) (ht : D.torsion = 0)
