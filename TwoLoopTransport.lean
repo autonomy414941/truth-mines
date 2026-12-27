@@ -1,6 +1,7 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
 /-!
@@ -274,6 +275,102 @@ end Control
 theorem entropy_potential (x : ℝ) :
     4 * potential first second x = 12*π^2/11*x - 204/121*log x := by
   rw [potential_SU2]; ring
+
+
+theorem numerical_gap :
+    4/first < 54/5 ∧ (54:ℝ)/5 < 11 ∧ (11:ℝ) < 9*π^2/8 := by
+  rw [entropy]
+  constructor
+  · nlinarith [pi_lt_d4, pi_pos]
+  constructor
+  · norm_num
+  · nlinarith [pi_gt_d4]
+
+/-- Site entropy for one marked event, keeping the logarithmic gain. -/
+theorem site_bound {s t b H C σ w : ℝ}
+    (hs : s-b ≤ H) (hσ : 0 ≤ σ)
+    (hw : w ≤ potential first second s - potential first second t + C) :
+    4*w - σ*b ≤ 4*C + σ*H - σ*t -
+      (σ - 4/first)*(s-t) - 204/121*(log s-log t) := by
+  rw [entropy]
+  linarith [mul_le_mul_of_nonneg_left hs hσ,entropy_potential s,entropy_potential t]
+
+def allowance (a c u A H T q : ℝ) : ℝ :=
+  budget a c (maxDrop a c u) (c*u/(a*u/2)) (loss a c u A H) +
+    weight a c * (A/T/(1-q))
+
+namespace Control
+variable {b x : ℕ → ℝ} {a c u A H T q : ℝ} (h : Control b x a c u A H T q)
+include h
+
+theorem track (n : ℕ) (hn : ∀ i < n, T ≤ b i) :
+    1 ≤ x n ∧
+    |potential a c (x 0) - potential a c (x n) - n*u| ≤ allowance a c u A H T q := by
+  have hx : 1 ≤ x 0 := by linarith [(abs_le.mp (h.finite 0)).1,h.start,h.large]
+  have hy : 1 ≤ x n := by
+    cases n with
+    | zero => exact hx
+    | succ k => linarith [h.hT, (h.bounds k (hn k (by omega))).2.2]
+  refine ⟨hy,(h.segment n hn).trans (add_le_add ?_ le_rfl)⟩
+  apply mul_le_of_le_one_right
+  · have ha := h.ha
+    have hc := h.hc
+    have hu := h.hu
+    have hA := h.hA
+    have hH := h.hH
+    unfold budget maxDrop loss; positivity
+  · have hx' : 0 < x 0 := by linarith
+    linarith [one_div_pos.mpr hx', one_div_le_one_div_of_le zero_lt_one hy]
+
+theorem accumulated_drop (n : ℕ) (hn : ∀ i < n, T ≤ b i) (k : ℕ) (hk : k ≤ n) :
+    (k:ℝ)*(a*u/2) ≤ x (n-k) - x n := by
+  have hsum : ∑ _i ∈ range k, a*u/2 ≤
+      ∑ i ∈ range k, (x (n-k+i)-x (n-k+(i+1))) :=
+    sum_le_sum fun i hi => by
+      rw [← Nat.add_assoc]
+      exact (h.bounds _ (hn _ (by have := mem_range.mp hi; omega))).1
+  rw [sum_range_sub' (fun i => x (n-k+i)),Nat.add_zero,Nat.sub_add_cancel hk,
+    sum_const,card_range,nsmul_eq_mul] at hsum
+  exact hsum
+
+end Control
+
+
+theorem marked_sum {b x : ℕ → ℝ} {u A H T q σ : ℝ}
+    (h : Control b x first second u A H T q)
+    (n : ℕ) (hn : ∀ i < n, T ≤ b i) (hσ : 4/first < σ) :
+    ∑ k ∈ range (n+1), exp (4*(k*u) - σ*b (n-k)) ≤
+      exp (8*allowance first second u A H T q + σ*H - σ*x n) /
+        (1-exp (-(σ-4/first)*(first*u/2))) := by
+  set p := exp (-(σ-4/first)*(first*u/2)) with hp
+  have hd := half_pos (mul_pos h.ha h.hu)
+  have hp₁ : p < 1 := by
+    rw [hp, Real.exp_lt_one_iff]
+    exact mul_neg_of_neg_of_pos (neg_neg_of_pos (sub_pos.mpr hσ)) hd
+  have hgeo : ∑ k ∈ range (n+1), p^k ≤ 1/(1-p) := by
+    rw [le_div_iff₀ (sub_pos.mpr hp₁)]
+    linarith [geom_sum_mul p (n+1), pow_nonneg (show 0 ≤ p by rw [hp]; positivity) (n+1)]
+  have hσ' : 0 ≤ σ := (div_nonneg (by norm_num) h.ha.le).trans hσ.le
+  rw [div_eq_mul_one_div (exp _)]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hgeo (Real.exp_pos _).le)
+  rw [mul_sum]
+  apply sum_le_sum
+  intro k hk
+  have hk' : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
+  have hx := h.track (n-k) (fun i hi => hn i (by omega))
+  have hy := h.track n hn
+  have hl : (k:ℝ)*u ≤ potential first second (x (n-k)) -
+      potential first second (x n) + 2*allowance first second u A H T q := by
+    have hh := (abs_le.mp hx.2).2
+    rw [Nat.cast_sub hk'] at hh
+    linarith [(abs_le.mp hy.2).1]
+  have hs := site_bound (abs_le.mp (h.finite (n-k))).2 hσ' hl
+  have hb := h.accumulated_drop n hn k hk'
+  have hle : x n ≤ x (n-k) := by
+    linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) k) hd.le]
+  have hlog := log_le_log (by linarith [hy.1] : 0 < x n) hle
+  rw [hp,← exp_nat_mul,← exp_add, exp_le_exp]
+  linarith [mul_le_mul_of_nonneg_left hb (sub_pos.mpr hσ).le]
 
 end
 end TwoLoopTransport
