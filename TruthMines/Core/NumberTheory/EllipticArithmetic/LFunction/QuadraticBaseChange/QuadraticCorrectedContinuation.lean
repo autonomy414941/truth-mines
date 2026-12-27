@@ -68,19 +68,13 @@ theorem badFiberProduct_unit (W : WeierstrassCurve K) (S : Finset (HeightOneSpec
     Meromorphic (badFiberProduct (L := L) W S) ∧
       ∀ z : ℂ, (1:ℝ)/2 < z.re →
         AnalyticAt ℂ (badFiberProduct (L := L) W S) z ∧ badFiberProduct (L := L) W S z ≠ 0 := by
-  induction S using Finset.induction_on with
-  | empty =>
-    simp only [badFiberProduct,Finset.prod_empty]
-    exact ⟨fun _ => analyticAt_const.meromorphicAt, fun _ _ => ⟨analyticAt_const,one_ne_zero⟩⟩
-  | insert v S hv ih =>
-    have heq : badFiberProduct (L := L) W (insert v S) =
-        localFiberEulerProduct (L := L) W v * badFiberProduct (L := L) W S := by
-      funext z
-      simp [badFiberProduct,hv]
-    rw [heq]
-    have h := localFiberEulerProduct_unit (L := L) W v
-    exact ⟨h.1.mul ih.1,fun z hz => ⟨((h.2 z hz).1).mul (ih.2 z hz).1,
-      mul_ne_zero (h.2 z hz).2 (ih.2 z hz).2⟩⟩
+  have heq : badFiberProduct (L:=L) W S =
+      (fun z=>∏ v∈S,localFiberEulerProduct (L:=L) W v z) := by
+    funext z
+    simp [badFiberProduct]
+  rw [heq]
+  exact meromorphic_unit_finset S (fun v z=>localFiberEulerProduct (L:=L) W v z)
+    (fun v _=>localFiberEulerProduct_unit (L:=L) W v)
 
 theorem badBaseProduct_unit (W T : WeierstrassCurve K) (S : Finset (HeightOneSpectrum (𝓞 K))) :
     Meromorphic (badBaseProduct W T S) ∧

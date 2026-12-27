@@ -256,3 +256,13 @@ the powers α^n, β^n are its reciprocal roots. This is an arbitrary finite exte
 quadratic or fixed-degree comparison. The result does not assert
 the endomorphism-ring identity of Silverman's part (b), an equality
 of bad-reduction local factors, or global analytic continuation.
+
+
+### Abelian elliptic Euler products
+
+[AbelianBaseChange/README](AbelianBaseChange/README.md) describes the
+actual all-good-prime abelian Hecke-twist factorization and the exact
+finite central-unit corrections, normal convergence in the Hasse
+half-plane, and central-order additivity for genuine continuations.
+No bad-prime tensor identity or unconditional analytic continuation
+is assumed or claimed.

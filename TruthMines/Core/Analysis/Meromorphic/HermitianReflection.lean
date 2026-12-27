@@ -48,5 +48,45 @@ theorem hermitianReflect_analyticAt_real {f : ℂ→ℂ} (r : ℝ)
 @[simp] theorem hermitianReflect_real {f : ℂ→ℂ} (r : ℝ) :
     hermitianReflect f (r:ℂ)=conj (f (r:ℂ)) := by simp [hermitianReflect]
 
+/-- Hermitian reflection transports punctured-neighbourhood identities
+at every real center. -/
+private theorem eventually_real_conj {P : ℂ→Prop} (r : ℝ)
+    (h : ∀ᶠ z in 𝓝[≠] (r:ℂ), P z) :
+    ∀ᶠ z in 𝓝[≠] (r:ℂ), P (conj z) := by
+  rw [eventually_nhdsWithin_iff] at h ⊢
+  have ht : Tendsto conj (𝓝 (r:ℂ)) (𝓝 (r:ℂ)) := by
+    simpa using Complex.continuous_conj.tendsto (r:ℂ)
+  filter_upwards [ht.eventually h] with z hz hzr
+  apply hz
+  change conj z ≠ (r:ℂ)
+  intro he
+  apply hzr
+  simpa using congrArg conj he
+
+/-- Hermitian reflection preserves the exact order (including
+infinite order) of a meromorphic germ at every real point. -/
+theorem hermitianReflect_meromorphicOrderAt_real {f : ℂ→ℂ} (r : ℝ)
+    (hf : MeromorphicAt f (r:ℂ)) :
+    meromorphicOrderAt (hermitianReflect f) (r:ℂ)=meromorphicOrderAt f (r:ℂ) := by
+  have hrf : MeromorphicAt (hermitianReflect f) (r:ℂ) := by
+    simpa using hermitianReflect_meromorphicAt hf
+  by_cases htop : meromorphicOrderAt f (r:ℂ)=⊤
+  · rw [htop,meromorphicOrderAt_eq_top_iff]
+    have h := eventually_real_conj r (meromorphicOrderAt_eq_top_iff.mp htop)
+    filter_upwards [h] with z hz
+    simp [hermitianReflect,hz]
+  · obtain ⟨n,hn⟩ := WithTop.ne_top_iff_exists.mp htop
+    rw [← hn]
+    obtain ⟨g,hga,hgn,hge⟩ :=
+      (meromorphicOrderAt_eq_int_iff hf).mp hn.symm
+    apply (meromorphicOrderAt_eq_int_iff hrf).mpr
+    refine ⟨hermitianReflect g,hermitianReflect_analyticAt_real r hga,?_,?_⟩
+    · simpa [hermitianReflect_real] using hgn
+    · have hh := eventually_real_conj r hge
+      filter_upwards [hh] with z hz
+      simp only [hermitianReflect,hz,smul_eq_mul,map_mul,map_zpow₀,map_sub,
+        Complex.conj_conj,Complex.conj_ofReal]
+
+
 end TruthMines.Core.Analysis.Meromorphic
 end

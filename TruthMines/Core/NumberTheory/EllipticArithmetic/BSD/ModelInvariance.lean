@@ -40,6 +40,25 @@ open scoped Classical WeierstrassCurve.Affine
 
 section LSeriesInvariance
 
+/-- Pointwise invariance of the exact Mathlib local polynomial of
+an elliptic curve over a number field under any rational model change. -/
+theorem numberField_localPolynomial_variableChange
+    {K : Type*} [Field K] [NumberField K]
+    (W : WeierstrassCurve K) [W.IsElliptic] (C : VariableChange K)
+    (p : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K)) :
+    ((C • W).baseChange (p.adicCompletion K)).localPolynomial
+      (p.adicCompletionIntegers K) =
+    (W.baseChange (p.adicCompletion K)).localPolynomial (p.adicCompletionIntegers K) := by
+  have hbc : (C • W).baseChange (p.adicCompletion K) =
+      C.baseChange (p.adicCompletion K) • W.baseChange (p.adicCompletion K) := by
+    simpa [WeierstrassCurve.baseChange, VariableChange.baseChange] using
+      (W.map_variableChange C (algebraMap K (p.adicCompletion K))).symm
+  have hΔ : (W.baseChange (p.adicCompletion K)).Δ ≠ 0 :=
+    (inferInstance : (W.baseChange (p.adicCompletion K)).IsElliptic).isUnit.ne_zero
+  rw [hbc]
+  exact dvr_localPolynomial_variableChange (p.adicCompletionIntegers K)
+    (W.baseChange (p.adicCompletion K)) hΔ (C.baseChange (p.adicCompletion K))
+
 /-- Under any `C : VariableChange K` over a number field `K`, `(C • W).LFunction = W.LFunction`. -/
 theorem LFunction_variableChange {K : Type*} [Field K] [NumberField K]
     (W : WeierstrassCurve K) [W.IsElliptic] (C : VariableChange K) :
@@ -47,19 +66,7 @@ theorem LFunction_variableChange {K : Type*} [Field K] [NumberField K]
   unfold WeierstrassCurve.LFunction WeierstrassCurve.localEulerFactor
     WeierstrassCurve.localPowerSeries
   congr 1; ext p
-  have hbc : (C • W).baseChange (p.adicCompletion K) =
-      C.baseChange (p.adicCompletion K) • W.baseChange (p.adicCompletion K) := by
-    simpa [WeierstrassCurve.baseChange, VariableChange.baseChange] using
-      (W.map_variableChange C (algebraMap K (p.adicCompletion K))).symm
-  have hΔ : (W.baseChange (p.adicCompletion K)).Δ ≠ 0 :=
-    (inferInstance : (W.baseChange (p.adicCompletion K)).IsElliptic).isUnit.ne_zero
-  have hpoly : ((C • W).baseChange (p.adicCompletion K)).localPolynomial
-      (p.adicCompletionIntegers K) =
-      (W.baseChange (p.adicCompletion K)).localPolynomial (p.adicCompletionIntegers K) := by
-    rw [hbc]
-    exact dvr_localPolynomial_variableChange (p.adicCompletionIntegers K)
-      (W.baseChange (p.adicCompletion K)) hΔ (C.baseChange (p.adicCompletion K))
-  rw [hpoly]
+  rw [numberField_localPolynomial_variableChange W C p]
 
 /-- Under any `C : VariableChange K` over a number field `K`, `(C • W).LSeries = W.LSeries`. -/
 theorem LSeries_variableChange {K : Type*} [Field K] [NumberField K]
