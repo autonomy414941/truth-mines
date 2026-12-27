@@ -229,6 +229,31 @@ def ABN24PerBlockAdvSubspace {n D R M : ℕ} (layers : Fin D → List (ABNTwoQub
         ABNInitValid a ξ ∧
         v = abnNoisyCircuitApply D layers E ξ}
 
+/-- Single-wire `|1⟩⟨1|` initialization penalty `Λ_{0, j} (|1⟩⟨1|_{A_{0, j}} ⊗ I) Λ_{0, j}` inside
+`abnHIn` (`ABN24` Definition 2.2, p. 7). -/
+def abnSingleInTerm {n D : ℕ} (hD : 0 < D) (j : Fin n) (δ : ℝ) : ABNMat n D :=
+  let ℓ0 : Fin D := ⟨0, hD⟩
+  let P1 : ABNMat n D := Matrix.diagonal fun x => if x.1 (ℓ0, j, 0) = 1 then 1 else 0
+  abnLambda ℓ0 j δ * P1 * abnLambda ℓ0 j δ
+
+/-- Kernel-preserving norm-`1` Hermitian PSD check rescaling (`BNZ26` §8.2 Eqs. 15–19):
+subsumes replacing each deformed local check `H` of `abnHParent` by the exact norm-`1` orthogonal
+projector `Proj(Im(H))` onto its range (removing `ABN24`'s `O(δ^8)` prefactor while preserving the
+frustration-free ground-space kernel `ker(H) ⊆ ker(Hresc)`). -/
+def IsKernelNormOneRescaled {ι : Type} [Fintype ι]
+    (H Hresc : Matrix ι ι ℂ) : Prop :=
+  Hrescᴴ = Hresc ∧
+  (∀ Φ : ι → ℂ, 0 ≤ expVal Hresc Φ ∧ expVal Hresc Φ ≤ ∑ x : ι, ‖Φ x‖ ^ 2) ∧
+  (∀ Φ : ι → ℂ, H *ᵥ Φ = 0 → Hresc *ᵥ Φ = 0)
+
+/-- Total unnormalized parent Hamiltonian assembled from arbitrary rescaled initialization and
+gate-propagation checks (`BNZ26` §8.2 Eqs. 15–19). -/
+def abnRescaledHParent {n D : ℕ} (a : ℕ) (layers : Fin D → List (ABNTwoQubitGate n))
+    (hInResc : Fin n → ABNMat n D)
+    (hGateResc : Fin D → ABNTwoQubitGate n → ABNMat n D) : ABNMat n D :=
+  (∑ j : Fin n, if j.1 < a then hInResc j else 0) +
+    ∑ ℓ : Fin D, ((layers ℓ).map fun g => hGateResc ℓ g).sum
+
 /-! ## 3. Main Theorem Statement -/
 
 /-- **Asymptotically Tight Spectral-Gap and Decision-Soundness Collapse for Fault-Tolerant `ABN24`
@@ -399,6 +424,19 @@ def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
             ∀ hD : 0 < D,
               expVal (abnHParent hD (a D) (verifierLayers false D) (δ D)) (Ψ_no D) <
                 c₁ * ((2 : ℝ) ^ D) ^ (-c) ∧
+              (∀ (hInResc : Fin (2 ^ D) → ABNMat (2 ^ D) D)
+                 (hGateResc : Fin D → ABNTwoQubitGate (2 ^ D) → ABNMat (2 ^ D) D),
+                (∀ j : Fin (2 ^ D), j.1 < a D →
+                  IsKernelNormOneRescaled (abnSingleInTerm hD j (δ D)) (hInResc j)) →
+                (∀ (ℓ : Fin D) (g : ABNTwoQubitGate (2 ^ D)),
+                  g ∈ verifierLayers false D ℓ →
+                  IsKernelNormOneRescaled (abnGatePropTerm ℓ g (δ D)) (hGateResc ℓ g)) →
+                0 ≤ expVal
+                  (abnRescaledHParent (a D) (verifierLayers false D) hInResc hGateResc)
+                  (Ψ_no D) ∧
+                expVal
+                  (abnRescaledHParent (a D) (verifierLayers false D) hInResc hGateResc)
+                  (Ψ_no D) < c₁ * ((2 : ℝ) ^ D) ^ (-c)) ∧
               expVal (abnHOutBlockMaj (repWire D)) (Ψ_no D) <
                 c₁ * ((2 : ℝ) ^ D) ^ (-c) ∧
               expVal (abnHOutBlockMaj (repWire D)) (Ψgs_yes_acc D) <
