@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.RadialLaw
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import TruthMines.Core.MeasureTheory.SphereMeasure
 
 /-!
 # The independent, uniform angular sample in Creutz's heat bath
@@ -28,15 +29,14 @@ local notation "R₊" => Ioi (0 : ℝ)
 /-- Normalized Euclidean surface measure on the unit two-sphere, the
 independent angular draw of the Creutz construction. -/
 noncomputable def creutzAngularMeasure : Measure S₂ :=
-  ((volume : Measure E₃).toSphere univ)⁻¹ • (volume : Measure E₃).toSphere
+  TruthMines.Core.MeasureTheory.SphereMeasure.uniformSphere E₃
 
 private theorem area_ne_zero : (volume : Measure E₃).toSphere univ ≠ 0 := by
   exact fun h => (volume : Measure E₃).toSphere_ne_zero (Measure.measure_univ_eq_zero.mp h)
 
-instance instIsProbabilityMeasureCreutzAngular : IsProbabilityMeasure creutzAngularMeasure := by
-  constructor
-  rw [creutzAngularMeasure, Measure.smul_apply, smul_eq_mul,
-    ENNReal.inv_mul_cancel area_ne_zero (measure_ne_top _ _)]
+instance instIsProbabilityMeasureCreutzAngular : IsProbabilityMeasure creutzAngularMeasure :=
+  inferInstanceAs (IsProbabilityMeasure
+    (TruthMines.Core.MeasureTheory.SphereMeasure.uniformSphere E₃))
 
 private noncomputable def radiusWeight (K r : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - r ^ 2) *
