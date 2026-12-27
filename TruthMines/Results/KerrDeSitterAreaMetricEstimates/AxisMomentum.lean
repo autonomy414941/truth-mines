@@ -42,8 +42,10 @@ theorem axialMomentum_derivative {μ:ℝ} (hm:μ≠0) {F:Fields} {γ:ℝ→Plane
   have dK:HasDerivAt (fun z=>areaScale F (γ z)) (2*s*K) t := by
     have H:=((d.const_mul (2:ℝ))).exp
     change HasDerivAt (fun z=>Real.exp (2*F.k (γ z))) _ t at H
+    change HasDerivAt (fun z=>areaScale F (γ z)) _ t at H
     convert H using 1
     change 2*s*K=Real.exp (2*F.k q)*(2*s)
+    rw [show K=Real.exp (2*F.k q) from rfl]
     ring
   have dX:HasDerivAt (fun z=>(deriv γ z).1)
       (-(2*s)*v.1+(μ^2*v.1^2+v.2^2)*(μ⁻¹^2*orbitD 0 F.k q)) t := by
@@ -54,11 +56,13 @@ theorem axialMomentum_derivative {μ:ℝ} (hm:μ≠0) {F:Fields} {γ:ℝ→Plane
   change HasDerivAt (axialMomentum μ F γ) _ t at H
   convert H using 1
   change orbitD 0 F.k q=
-    (K*μ^2)*(-(2*s)*v.1+(μ^2*v.1^2+v.2^2)*(μ⁻¹^2*orbitD 0 F.k q))+
-    (2*s*K*μ^2)*v.1
+    (2*s*K*μ^2)*v.1+
+    (K*μ^2)*(-(2*s)*v.1+(μ^2*v.1^2+v.2^2)*(μ⁻¹^2*orbitD 0 F.k q))
   change K*(μ^2*v.1*v.1+v.2*v.2)=1 at unit
-  field_simp [hm]
-  linear_combination -(μ^2*orbitD 0 F.k q)*unit
+  have E:μ^2*μ⁻¹^2=1:=by field_simp [hm]
+  calc orbitD 0 F.k q=(K*(μ^2*v.1*v.1+v.2*v.2))*orbitD 0 F.k q:=by rw [unit,one_mul]
+    _ = (K*(μ^2*v.1*v.1+v.2*v.2))*orbitD 0 F.k q*(μ^2*μ⁻¹^2):=by rw [E,mul_one]
+    _ = _ := by ring
 
 theorem axialMomentum_bound {μ:ℝ} (hm:0<μ) {F:Fields} {γ:ℝ→Plane} {t:ℝ}
     (pos:0<F.axial (γ t))
@@ -71,8 +75,9 @@ theorem axialMomentum_bound {μ:ℝ} (hm:0<μ) {F:Fields} {γ:ℝ→Plane} {t:�
     change Real.exp (2*(F.conformal q+Real.log (F.axial q)))=_
     rw [show 2*(F.conformal q+Real.log (F.axial q))=
       2*F.conformal q+2*Real.log (F.axial q) by ring,Real.exp_add]
-    rw [←Real.exp_nat_mul,←Real.exp_nat_mul]
-    norm_num [Real.exp_log pos]
+    rw [show Real.exp (2*F.conformal q)=Real.exp (F.conformal q)^2 by rw [←Real.exp_nat_mul];norm_num,
+      show Real.exp (2*Real.log (F.axial q))=Real.exp (Real.log (F.axial q))^2 by rw [←Real.exp_nat_mul];norm_num]
+    rw [Real.exp_log pos]
     ring
   have U:W^2*(μ^2*v.1^2+v.2^2)=1 := by
     change areaScale F q*(μ^2*v.1*v.1+v.2*v.2)=1 at unit
@@ -103,7 +108,8 @@ theorem axialMomentum_rate_factor {F:Fields} {H:Plane→ℝ} {q:Plane}
     rw [D]
     change (q.2)⁻¹*(fderiv ℝ (ContinuousLinearMap.snd ℝ ℝ ℝ) q (planarBasis 0))=_
     rw [ContinuousLinearMap.fderiv]
-    rfl
+    change q.2⁻¹*0=0
+    ring
   change directional (planarBasis 0) F.k q=_
   rw [directional_congr _ factor,directional_add_real _ (differentiableAt_snd.log y.ne') (hH.log pos.ne')]
   change orbitD 0 (fun z:Plane=>Real.log z.2) q+orbitD 0 (fun z=>Real.log (H z)) q=_

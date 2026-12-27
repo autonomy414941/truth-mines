@@ -74,12 +74,13 @@ private theorem regularized_bound {ε : ℝ} (hε : 0<ε) {x : Plane} (hx : x∈
 
 /-- The sharp radial lower estimate applies to all admissible chains,
 not only competitors which remain inside the positive normal chart. -/
-theorem radial_lower_distance (hμ : 0<μ) {F : Fields} {D O : Set Plane}
+theorem radial_lower_distance_relative (hμ : 0<μ) {F : Fields} {D O : Set Plane}
     (hD : Convex ℝ D) (hK : IsCompact D) (hF : ContinuousOn (completionDensity F) D)
-    (hO : IsOpen O) (hpO : p∈O) (OD : O⊆D)
-    (positive : ∀z∈O, 0<F.axial z) (same : EqOn a F.k O) :
+    (hO : IsOpen O) (hpO : p∈O) (hpD : p∈D)
+    (positive : ∀z∈O ∩ D, 0<F.axial z) (same : EqOn a F.k (O ∩ D)) :
     ∃ R : ℝ, 0<R ∧ ∀ v∈N.exp.source, radialNorm μ a p v≤R →
-      (∀ t∈Icc (0:ℝ) 1,N.exp (t•v)∈O) ∧ radialNorm μ a p v≤finiteAreaDistance μ F D p (N.exp v) := by
+      (∀ t∈Icc (0:ℝ) 1,N.exp (t•v)∈O) ∧
+      (N.exp v∈D → radialNorm μ a p v≤finiteAreaDistance μ F D p (N.exp v)) := by
   classical
   let c:=Real.exp (a p)*min |μ| 1
   have hc:0<c := mul_pos (Real.exp_pos _) (lt_min (abs_pos.mpr hm) zero_lt_one)
@@ -122,9 +123,9 @@ theorem radial_lower_distance (hμ : 0<μ) {F : Fields} {D O : Set Plane}
     calc _ ≤ ‖v‖ := by nlinarith only [mul_nonneg (sub_nonneg.mpr ht.2) (norm_nonneg v)]
          _ ≤ _ := hB
   refine ⟨path,?_⟩
-  have qO:q∈O := KO ⟨v,vB,rfl⟩
+  intro qD
   obtain ⟨C,hC⟩:=exists_areaDistance_bound (μ:=μ) hD hK hF
-  have fin:areaDistance μ F D p q≠⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hC _ (OD hpO) _ (OD qO))
+  have fin:areaDistance μ F D p q≠⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hC _ hpD _ qD)
   have bound (ε:ℝ) (hε:0<ε) (hrε:ε<R) : L-ε≤d := by
     let A:=clippedRadius R hR (2*R)
     let u:=fun x:Plane=>if x∈N.exp.target then clippedRadius R hR (N.regularized ε x) else A
@@ -168,9 +169,9 @@ theorem radial_lower_distance (hμ : 0<μ) {F : Fields} {D O : Set Plane}
         rw [h,abs_mul,abs_of_nonneg (radiusBump R hR).nonneg]
         have H:=N.regularized_bound hε tx w
         have norm : Real.sqrt (conformalAreaPair μ a x w w)=areaSpeed μ F x w := by
-          rw [pair_eval,same (KO xx)]
+          rw [pair_eval,same ⟨KO xx,hx⟩]
           change Real.sqrt (areaMetric μ F x w w)=_
-          rw [←areaSpeed_sq μ F (positive _ (KO xx)),Real.sqrt_sq (areaSpeed_nonneg μ F x w)]
+          rw [←areaSpeed_sq μ F (positive _ ⟨KO xx,hx⟩),Real.sqrt_sq (areaSpeed_nonneg μ F x w)]
         rw [norm] at H
         exact mul_le_mul (radiusBump R hR).le_one H (abs_nonneg _) zero_le_one
       · have E:u=ᶠ[𝓝 x] fun _=>A := by
@@ -206,6 +207,23 @@ theorem radial_lower_distance (hμ : 0<μ) {F : Fields} {D O : Set Plane}
   have er:ε<R := (min_le_left _ _).trans_lt (half_lt_self hR)
   have E:ε≤(L-d)/2 := min_le_right _ _
   linarith only [bound ε ep er,E,neg]
+
+
+/-- In particular the relative calibration gives the sharp lower bound
+on an ordinary interior normal chart, together with the entire radial
+arc lying in the positive region. -/
+theorem radial_lower_distance (hμ : 0<μ) {F : Fields} {D O : Set Plane}
+    (hD : Convex ℝ D) (hK : IsCompact D) (hF : ContinuousOn (completionDensity F) D)
+    (hO : IsOpen O) (hpO : p∈O) (OD : O⊆D)
+    (positive : ∀z∈O, 0<F.axial z) (same : EqOn a F.k O) :
+    ∃ R : ℝ, 0<R ∧ ∀ v∈N.exp.source, radialNorm μ a p v≤R →
+      (∀ t∈Icc (0:ℝ) 1,N.exp (t•v)∈O) ∧ radialNorm μ a p v≤finiteAreaDistance μ F D p (N.exp v) := by
+  obtain ⟨R,hR,h⟩:=N.radial_lower_distance_relative hμ hD hK hF hO hpO (OD hpO)
+    (fun z hz=>positive z hz.1) (fun z hz=>same hz.1)
+  refine ⟨R,hR,fun v hv vr=>?_⟩
+  obtain ⟨path,lower⟩:=h v hv vr
+  have qO:N.exp v∈O:=by simpa only [one_smul] using path 1 (right_mem_Icc.2 zero_le_one)
+  exact ⟨path,lower (OD qO)⟩
 
 end ConformalNormalChart
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

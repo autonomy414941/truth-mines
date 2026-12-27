@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.CompactAreaDistance
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Tactic
 
 /-! # The true distance squared is bounded by actual area energy
@@ -60,7 +61,6 @@ theorem interval_arc_distance {μ:ℝ} {F:Fields} {D:Set Plane}
   have H(t:ℝ)(ht:t∈uIcc (0:ℝ) 1):areaSpeed μ F (β t) (deriv β t)=r*f (r*t) := by
     rw [uIcc_of_le zero_le_one] at ht
     rw [(d t ht).deriv,areaSpeed_smul μ F _ _ hr.le]
-    rfl
   rw [intervalIntegral.integral_congr H,intervalIntegral.integral_const_mul] at L
   change _≤ENNReal.ofReal (r•(∫ t in (0:ℝ)..1,f (r*t))) at L
   rw [intervalIntegral.smul_integral_comp_mul_left, mul_zero,mul_one] at L
@@ -81,8 +81,12 @@ theorem area_energy_upper_distance_squared {μ:ℝ} {F:Fields} {D:Set Plane}
   have B: (finiteAreaDistance μ F D (γ 0) (γ r))^2≤(∫t in (0:ℝ)..r,f t)^2 :=
     (sq_le_sq₀ ENNReal.toReal_nonneg N).2 A
   have cf:ContinuousOn f (Icc 0 r) := by
-    have d:ContinuousOn (deriv γ) (Icc (0:ℝ) r) :=
-      fun t ht=>(reg t ht).continuousAt_deriv (by norm_num) |>.continuousWithinAt
+    have d:ContinuousOn (deriv γ) (Icc (0:ℝ) r) := by
+      have k:ContDiffOn ℝ 1 γ (Icc (0:ℝ) r):=fun t ht=>(reg t ht).contDiffWithinAt
+      have u:=uniqueDiffOn_Icc hr
+      refine (k.continuousOn_derivWithin u le_rfl).congr ?_
+      intro t ht
+      exact (((reg t ht).differentiableAt (by norm_num)).derivWithin (u t ht)).symm
     have c:ContinuousOn γ (Icc (0:ℝ) r):=fun t ht=>(reg t ht).continuousAt.continuousWithinAt
     unfold f areaSpeed
     exact ((hF.comp c inside).abs).mul ((((continuousOn_const.mul d.fst).pow 2).add (d.snd.pow 2)).sqrt)

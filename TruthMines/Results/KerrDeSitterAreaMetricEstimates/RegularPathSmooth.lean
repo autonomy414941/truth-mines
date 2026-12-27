@@ -54,6 +54,8 @@ theorem locally_normal_isometric_path (hμ:0<μ) {F:Fields} {D O:Set Plane}
          _=N.exp ((t-s)•v):=(rays (t-s) sI).2
          _=N.exp ((s-t)•u):=by rw [ev];congr 1;module
 
+include N
+
 /-- At every regular interior point the original distance-realizing path
 is smooth, unit-speed, and obeys the ordinary geodesic equation of the
 actual smooth affine metric. -/
@@ -91,12 +93,13 @@ theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane
     rw [v.deriv]
     rwa [pair_eval,same hpO] at hu
   let b:=N.r/(‖u‖+1)/2
-  have b0:0<b:=by dsimp [b];positivity
+  have b0:0<b:=div_pos (div_pos N.positive (by positivity)) (by norm_num)
   have bS:b•u∈N.exp.source:=by
     rw [N.source,mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_of_pos b0]
     dsimp [b]
     have H:0<‖u‖+1:=by positivity
-    apply (div_lt_iff₀ (by positivity:0<2)).2
+    rw [show N.r/(‖u‖+1)/2*‖u‖=(N.r/(‖u‖+1)*‖u‖)/2 by ring]
+    apply (div_lt_iff₀ (by norm_num:0<(2:ℝ))).2
     have L : N.r/(‖u‖+1)*‖u‖<N.r := by
       rw [div_mul_eq_mul_div]
       exact (div_lt_iff₀ H).2 (by nlinarith only [N.positive])
@@ -117,15 +120,16 @@ theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane
   have hηder:=native_conformal_geodesic_acceleration hm a ha N.D N.compatible N.torsionFree geo
     (show (0:ℝ)∈Ioo (-2:ℝ) 2 by norm_num)
   have vη0:deriv η 0=b•u:=by
-    change mfderiv 𝓘(ℝ,ℝ) I₂ η 0 1=_ at ηv
-    rw [mfderiv_eq_fderiv,←deriv] at ηv
+    unfold curveVelocity at ηv
+    rw [mfderiv_eq_fderiv] at ηv
+    change deriv η 0=b•u at ηv
     exact ηv
   have hηsmooth:ContDiffAt ℝ ∞ η 0:=
     (geo.1.contMDiffAt (isOpen_Ioo.mem_nhds (show (0:ℝ)∈Ioo (-2:ℝ) 2 by norm_num))).contDiffAt
   have aa:deriv α=ᶠ[𝓝 t] fun s=>b⁻¹•deriv η ((s-t)/b) := by
     have near:∀ᶠ s in 𝓝 t,ContDiffAt ℝ 1 η ((s-t)/b) :=
       ((continuous_id.sub continuous_const).continuousAt.div_const b).tendsto.eventually
-        (by simpa using hηsmooth.eventually (by simp : (1:ℕ∞ω)≤∞))
+        (by simpa using (hηsmooth.of_le (by simp : (1:ℕ∞ω)≤∞)).eventually (by norm_num))
     filter_upwards [near] with s hs
     have H:HasDerivAt (fun s:ℝ=>(s-t)/b) b⁻¹ s:=by simpa [div_eq_mul_inv] using (hasDerivAt_id s).sub_const t |>.div_const b
     exact (((hs.differentiableAt (by norm_num)).hasDerivAt).scomp s H).deriv
@@ -136,11 +140,11 @@ theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane
   have DD:=((h0.symm ▸ hηder).scomp t B).const_smul b⁻¹
   have slope (w:Plane):directional (b•w) a p=b*directional w a p:=by unfold directional;rw [map_smul];rfl
   rw [slope] at DD
-  have nearEq:a=ᶠ[𝓝 p] F.k := (hO.mem_nhds hpO).mono same
+  have nearEq:a=ᶠ[𝓝 p] F.k := Filter.Eventually.mono (show ∀ᶠ x in 𝓝 p, x∈O from hO.mem_nhds hpO) same
   have eqD(w:Plane):directional w a p=directional w F.k p:=directional_congr _ nearEq
   have eqOrbit(i:OrbitSlot):orbitD i a p=orbitD i F.k p:=eqD _
   rw [eqD,eqOrbit,eqOrbit] at DD
-  have DDa:=DD.congr_of_eventuallyEq (aa.trans va)
+  have DDa:=DD.congr_of_eventuallyEq (va.symm.trans aa)
   refine ⟨sm,un,?_⟩
   rw [v.deriv]
   convert DDa using 1

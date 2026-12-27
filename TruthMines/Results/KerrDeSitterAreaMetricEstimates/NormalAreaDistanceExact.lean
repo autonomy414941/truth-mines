@@ -63,6 +63,33 @@ theorem exact_normal_distance_near (hμ : 0<μ) {F : Fields} {D O : Set Plane}
   obtain ⟨path,hq⟩:=h (N.exp.symm q) (N.exp.map_target qT) qR.le
   exact ⟨qO,qT,path,by simpa only [N.exp.right_inv qT] using hq⟩
 
+
+/-- The same sharp lower comparison works relative to a closed domain.
+If its genuine local radial arc stays in the domain, it realizes the
+actual intrinsic distance, even when the center is a regular boundary
+point. The radial arc containment is established from reflection
+symmetry in the next geometric step. -/
+theorem exact_radial_distance_relative (hμ : 0<μ) {F : Fields} {D O : Set Plane}
+    (hD : Convex ℝ D) (hK : IsCompact D) (hF : ContinuousOn (completionDensity F) D)
+    (hO : IsOpen O) (hpO : p∈O) (hpD : p∈D)
+    (positive : ∀z∈O∩D, 0<F.axial z) (same : EqOn a F.k (O∩D)) :
+    ∃R:ℝ,0<R ∧ ∀v∈N.exp.source, radialNorm μ a p v≤R →
+      (∀t∈Icc (0:ℝ) 1,N.exp (t•v)∈O) ∧
+      ((∀t∈Icc (0:ℝ) 1,N.exp (t•v)∈D) →
+        finiteAreaDistance μ F D p (N.exp v)=radialNorm μ a p v) := by
+  obtain ⟨R,hR,h⟩:=N.radial_lower_distance_relative hμ hD hK hF hO hpO hpD positive same
+  refine ⟨R,hR,fun v hv vr=>?_⟩
+  obtain ⟨path,lower⟩:=h v hv vr
+  refine ⟨path,fun inside=>?_⟩
+  have qD:N.exp v∈D:=by simpa only [one_smul] using inside 1 (right_mem_Icc.2 zero_le_one)
+  have upper:=N.radial_upper_distance hF hv inside
+    (fun t ht=>positive _ ⟨path t ht,inside t ht⟩)
+    (fun t ht=>same ⟨path t ht,inside t ht⟩)
+  change _≤ENNReal.ofReal (radialNorm μ a p v) at upper
+  have hh:=ENNReal.toReal_mono ENNReal.ofReal_ne_top upper
+  rw [ENNReal.toReal_ofReal (show 0≤radialNorm μ a p v from Real.sqrt_nonneg _)] at hh
+  exact le_antisymm hh (lower qD)
+
 end ConformalNormalChart
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

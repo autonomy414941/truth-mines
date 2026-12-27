@@ -47,7 +47,7 @@ theorem compactIntegral_contDiff_nat (n:ℕ) {a b:ℝ} (hab:a≤b) :
     have e:fderiv ℝ (fun z=>∫t in a..b,F (z,t))=(fun z=>∫ t in a..b,H (z,t)) :=
       funext fun x=>(dir x).fderiv
     have HH:=ih hH
-    apply (show ContDiff ℝ ((n:ℕ∞ω)+1) (fun x=>∫t in a..b,F (x,t))→_ by simpa only [Nat.cast_succ])
+    rw [Nat.cast_succ]
     apply contDiff_succ_iff_fderiv.2
     refine ⟨fun x=>(dir x).differentiableAt,by simp,?_⟩
     rw [e]

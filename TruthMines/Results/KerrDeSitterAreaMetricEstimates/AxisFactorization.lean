@@ -2,7 +2,9 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.SmoothCompactIntegrals
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.WeightedCalculus
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.HorizontalRicci
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
 
 /-! # Exact smooth division by a transverse coordinate
@@ -25,7 +27,8 @@ def transverseFactor (n:ℕ) (G:Plane→ℝ) (q:Plane) :=
 
 theorem transverseFactor_smooth (n:ℕ) {G:Plane→ℝ} (hG:ContDiff ℝ ∞ G) :
     ContDiff ℝ ∞ (transverseFactor n G) := by
-  apply compactIntegral_contDiff_infty zero_le_one
+  unfold transverseFactor
+  apply compactIntegral_contDiff_infty (F:=fun z:Plane×ℝ=>z.2^n*G (z.1.1,z.2*z.1.2)) zero_le_one
   have hmap:ContDiff ℝ ∞ (fun z:Plane×ℝ=>(z.1.1,z.2*z.1.2)) :=
     (contDiff_fst.fst).prodMk (contDiff_snd.mul contDiff_fst.snd)
   exact (contDiff_snd.pow n).mul (hG.comp hmap)
@@ -43,8 +46,10 @@ theorem transverse_factor_identity (n:ℕ) {f G:Plane→ℝ}
     exact HasDerivAt.prodMk (hasDerivAt_const t q.1) H
   have du(t:ℝ):HasDerivAt u (q.2^(n+1)*(t^n*G (γ t))) t := by
     have H:=((hf.differentiable (by norm_num) (γ t)).hasFDerivAt.comp_hasDerivAt t (dγ t))
+    change HasDerivAt u _ t at H
     convert H using 1
-    rw [show ((0,q.2):Plane)=q.2•planarBasis 1 by ext <;> simp [planarBasis]]
+    have v:((0,q.2):Plane)=q.2•planarBasis 1:=by ext <;> simp [planarBasis]
+    rw [v]
     rw [map_smul]
     change _=q.2*orbitD 1 f (γ t)
     rw [equation,mul_pow]
