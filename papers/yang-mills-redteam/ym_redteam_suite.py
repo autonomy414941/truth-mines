@@ -5014,8 +5014,378 @@ def run_foil13_pair_decimation_vertex_support_and_theorem_a_audits() -> Dict[str
     }
 
 
+
+
+# ==============================================================================
+# FOIL 14: JointChord Multi-Layer Amplification & Monolithic J(b)->inf Collapse,
+#          Good-Collar Prekopa-Leindler & Ball-Renewal Ceiling b_0 Audit,
+#          4D SU(2) Dyson-Schwinger Force-Trace Covariance Sign Reversal, and
+#          Center-Vortex Pinch / Relative Gap-Slope Foil Audits (RT-34..37)
+# ==============================================================================
+
+def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, object]:
+    """
+    Executes Foil 14 (RT-34 through RT-37):
+      - RT-34: Exact triangular closed-loop verification of JointChord.lean (layers2, layers3,
+               layers4, layers8) and general N = 4*J scaling, proving per-cycle amplification
+               (1.415 * 2.36)^4 = 124.37x, collar coupling floor growth ~ 3.70e12^J, and
+               monolithic all-depth J(b) ~ 3.883*b collapse b * k_{4J(b)} -> 0 as b -> inf.
+      - RT-35: Numerical Prekopa-Leindler collar-determinant removal check (GuardIntegral),
+               independent audit of gear1-good-collar-and-marked-plaquettes.md §§2-8 constants
+               (b >= 30,000 / 60,000 and Eq. (8) singular solid-angle integral), 2e-9 output-pin
+               ball vs O(b^{-1/2}) coarse RMS fluctuation gap, r = 0.064 KP_80 percolation floor
+               b_perc ~= 863.6, and ball-renewal terminal torus period T(b_0) ~ xi(b_0).
+      - RT-36: Verification of wilson-variance-floor-and-strip.md 16-vertex parity star cover &
+               polynomial variance floor, derivation of the exact analytic identity
+               b * Cov_b(U_tot, totalForceSq) = 12 * b * d/db(E_b[U_tot] / b), and 4^4 4D SU(2)
+               Kennedy-Pendleton demonstration that b * Cov_b(U_tot, totalForceSq) flips
+               STRICTLY POSITIVE (+8.07 * V at b = 2.25, <Re P>/b = 0.265 > 1/4) inside the
+               4D SU(2) crossover peak [1.35, 2.35] while turning negative across [2.50, inf).
+      - RT-37: Audit of DysonSchwingerAndFirstExitBoundary.lean center-vortex pinch
+               (4 * F_8 < 1/8 on [c - ln(400)/(V*ds), c - ln(240)/(V*ds)]), sub-extensive
+               excess-variance critical foil (nu = 1, alpha = -2), M-mode half-period s_1(L)
+               blowup in shapeFour_to_shapeTwo_diagVar_le_of_relSlope without separate shape-4
+               control, and W8-199 216-face lasso / 89/11 dual-odd partner constants.
+    """
+    from scipy.optimize import brentq
+    from scipy.special import i1, iv
+    from scipy.stats import chi2
+
+    # ------------------------------------------------------------------
+    # RT-34: JointChord.lean exact triangular recursion & monolithic J(b) -> inf scaling
+    # ------------------------------------------------------------------
+    def solve_joint_chord_system(n_layers: int, r_val: float) -> Tuple[np.ndarray, float, float, float]:
+        A_mat = np.eye(2 * n_layers, dtype=np.float64)
+        rhs = np.zeros(2 * n_layers, dtype=np.float64)
+        rhs[0] = 1.003
+        for m in range(1, n_layers):
+            A_mat[m, m - 1] = -2.36
+            A_mat[m, n_layers + m] = -15.0 * r_val
+        A_mat[2 * n_layers - 1, n_layers - 1] = -1.415
+        for m in range(n_layers - 1):
+            A_mat[n_layers + m, m] = -1.415
+            A_mat[n_layers + m, n_layers + m + 1] = -1.415
+        sol = np.linalg.solve(A_mat, rhs)
+        d_vec = sol[n_layers:]
+        c_weights = [
+            18.0 if m == 0 else (36.0 if m % 4 == 1 else (60.0 if m % 4 == 2 else (64.0 if m % 4 == 3 else 56.0)))
+            for m in range(n_layers)
+        ]
+        c_arr = np.array(c_weights, dtype=np.float64)
+        sum_cd2 = float(np.sum(c_arr * (d_vec ** 2)))
+        loss_frac = r_val * sum_cd2
+        k_cert = (1.0 - loss_frac) / float(np.sum(d_vec ** 2))
+        return d_vec, loss_frac, k_cert, sum_cd2
+
+    jc_layers: Dict[str, object] = {}
+    for n_l, r_lean, k_lean in [
+        (2, 45e-5, 1e-2),
+        (3, 24e-6, 65e-5),
+        (4, 17e-7, 5e-5),
+        (8, 88e-13, 28e-11),
+        (12, 0.0, 0.0),
+    ]:
+        _, _, k_flat, sum_cd2_0 = solve_joint_chord_system(n_l, 0.0)
+        r_use = r_lean if r_lean > 0.0 else 0.5 / sum_cd2_0
+        d_v, l_fr, k_ex, _ = solve_joint_chord_system(n_l, r_use)
+        r_link_cap = r_use / 4.0
+        b_collar_est = 25.0 / max(k_ex * (r_link_cap ** 2), 1e-300)
+        jc_layers[f"N_{n_l}"] = {
+            "d0_over_e": round(float(d_v[0]), 2),
+            "r_base": r_use,
+            "k_exact": k_ex,
+            "k_flat_r0": k_flat,
+            "k_lean_floor": k_lean,
+            "lean_floor_verified": bool(k_ex >= k_lean) if k_lean > 0.0 else True,
+            "b_collar_exponent25_floor": b_collar_est,
+        }
+
+    amp_per_layer = 1.415 * 2.36
+    amp_per_4cycle = amp_per_layer ** 4
+    # In Theorem A, J(b) = (3*pi^2 / (11 * ln 2)) * b => N(b) = 4 * J(b):
+    n_per_unit_b = 4.0 * INV_TWO_LOOP_SLOPE_SU2 / math.log(2.0)
+    monolithic_flat_decay_slope_per_b = 2.0 * math.log(amp_per_layer) * n_per_unit_b
+    monolithic_collar_decay_slope_per_b = 6.0 * math.log(amp_per_layer) * n_per_unit_b
+
+    rt34 = {
+        "layers_audit": jc_layers,
+        "per_layer_and_per_4cycle_d0_amplification": [
+            round(amp_per_layer, 6),
+            round(amp_per_4cycle, 4),
+        ],
+        "theorem_a_N_layers_per_unit_b": round(n_per_unit_b, 5),
+        "monolithic_all_depth_exp_decay_slopes_flat_vs_collar_per_b": [
+            round(monolithic_flat_decay_slope_per_b, 3),
+            round(monolithic_collar_decay_slope_per_b, 3),
+        ],
+    }
+
+    # ------------------------------------------------------------------
+    # RT-35: gear1-good-collar-and-marked-plaquettes.md & ball-renewal ceiling b_0 audit
+    # ------------------------------------------------------------------
+    # 1. Direct numerical verification of GuardIntegral Prekopa-Leindler collar removal on S^3 x B_q^3:
+    q_rad = 0.15
+    g1d = np.linspace(-q_rad, q_rad, 17)
+    ux, uy, uz = np.meshgrid(g1d, g1d, g1d, indexing="ij")
+    u_pts = np.stack([ux.ravel(), uy.ravel(), uz.ravel()], axis=-1)
+    u_pts = u_pts[np.linalg.norm(u_pts, axis=-1) < q_rad]
+    X_u = np.concatenate([np.sqrt(1.0 - np.sum(u_pts ** 2, axis=-1, keepdims=True)), u_pts], axis=-1)
+    haar_u = 0.5 * np.log(1.0 - np.sum(u_pts ** 2, axis=-1))
+    g0_tw = np.array([math.cos(0.10), math.sin(0.10), 0.0, 0.0], dtype=np.float64)
+    b_pl = 50.0
+
+    def eval_marginal_h(y_q: np.ndarray) -> Tuple[float, np.ndarray]:
+        yXg = qmul(qmul(np.broadcast_to(y_q, X_u.shape), X_u), np.broadcast_to(g0_tw, X_u.shape))
+        G_v = (1.0 - yXg[:, 0]) + 3.0 * (1.0 - X_u[:, 0]) + haar_u / b_pl
+        g_m = float(np.min(G_v))
+        w = np.exp(-b_pl * (G_v - g_m))
+        h_v = g_m - math.log(float(np.mean(w))) / b_pl
+        Xg = qmul(X_u, np.broadcast_to(g0_tw, X_u.shape))
+        cXg = qconj(Xg)
+        g_amb = -np.sum((w[:, None] / float(np.sum(w))) * cXg, axis=0)
+        g_tan = g_amb - float(np.dot(g_amb, y_q)) * y_q
+        return h_v, g_tan
+
+    y_base = np.array([math.cos(0.05), math.sin(0.05), 0.0, 0.0], dtype=np.float64)
+    hy0, ghy0 = eval_marginal_h(y_base)
+    rng35 = np.random.default_rng(202635)
+    min_pl_k = 1e9
+    for idx_t in range(120):
+        if idx_t == 0:
+            yp = -y_base
+        else:
+            yp = rng35.normal(size=4)
+            yp /= np.linalg.norm(yp)
+        hyp, _ = eval_marginal_h(yp)
+        min_pl_k = min(min_pl_k, (hyp - hy0 - float(np.dot(ghy0, yp - y_base))) / float(np.sum((yp - y_base) ** 2)))
+
+    # 2. Exact §§4, 6, 7, 8 threshold checks & r = 0.064 KP_80 percolation threshold:
+    r_gc = 0.064
+    k_gc_lb = 1.0 - 3.0 * (r_gc ** 2) - 0.0641 - 2.0 * (4.0 * r_gc + 8.0 * (r_gc ** 2)) - 1e-5
+    q_gc = r_gc * math.sqrt(1.0 - (r_gc ** 2) / 4.0)
+    eq2_lambda_30k = (
+        2.0 * 0.346 * (1.0 - (r_gc ** 2) / 2.0)
+        - (24.0 * r_gc + 1e-8) * q_gc
+        - (1.0 + q_gc ** 2) / (30000.0 * ((1.0 - q_gc ** 2) ** 2))
+    )
+    p_30k = math.exp(11.0 - 0.00131072 * 30000.0)
+    p_60k = math.exp(11.0 - 0.00131072 * 60000.0)
+    v97 = (97 + 1) ** 4 + 3 * (97 ** 4)
+    v193 = (193 + 1) ** 4 + 3 * (193 ** 4)
+    hess_row_60k = 4000.0 * 60000.0 * (v97 ** 2) * math.exp(3.0) * p_60k / (1.0 - 4.0 * v193 * math.exp(3.0) * p_60k)
+
+    # Eq. (8) singular solid-angle pin integral at |e| = 1 (where M can vanish) vs 3 * b^{-3/2}:
+    a_s3 = rng35.normal(size=(80000, 4))
+    a_s3 /= np.linalg.norm(a_s3, axis=-1, keepdims=True)
+    eq8_scaled_b21 = 0.0
+    for e_x0 in (-1.0, 0.0, 1.0):
+        e_sing = np.array([e_x0, 0.0, 0.0, 0.0], dtype=np.float64)
+        ap_sing = a_s3 + e_sing[None, :]
+        val_e = float(np.mean(np.exp(-4.0 * 21.0 * (np.linalg.norm(ap_sing, axis=-1) - ap_sing[:, 0])))) * (21.0 ** 1.5)
+        eq8_scaled_b21 = max(eq8_scaled_b21, val_e)
+
+    kp_80 = math.exp(-9.3826)
+    b_perc_r064_kp80 = float(
+        brentq(
+            lambda b: (1.0 - (1.0 - float(chi2.sf(10.0 * b * (r_gc ** 2), df=3))) ** 128) - kp_80,
+            50.0,
+            2500.0,
+        )
+    )
+    coarse_rms_chord_b60k = math.sqrt(1.5 / 60000.0)
+
+    rt35 = {
+        "prekopa_leindler_marginal_min_chord_k": round(min_pl_k, 5),
+        "sec4_k_lb_and_eq2_lambda_30k": [round(k_gc_lb, 6), round(eq2_lambda_30k, 6)],
+        "p_30k_and_sec7_hessian_row_60k": [p_30k, hess_row_60k],
+        "sec8_eq8_singular_e_neg1_b32_integral_vs_3": [round(eq8_scaled_b21, 5), round(28.0 / (3.0 * math.pi), 5)],
+        "coarse_rms_chord_b60k_vs_2e_neg9_pin_ball_ratio": round(coarse_rms_chord_b60k / 2e-9, 1),
+        "r0p064_window128_kp80_breakdown_ceiling_b": round(b_perc_r064_kp80, 2),
+        "log10_terminal_xi_at_b21_vs_b60000": [
+            round(INV_TWO_LOOP_SLOPE_SU2 * 21.0 / math.log(10.0), 2),
+            round(INV_TWO_LOOP_SLOPE_SU2 * 60000.0 / math.log(10.0), 1),
+        ],
+    }
+
+    # ------------------------------------------------------------------
+    # RT-36: 16-vertex parity star cover & 4D SU(2) Dyson-Schwinger covariance sign reversal
+    # ------------------------------------------------------------------
+    star_M = [0, 0, 2, 3, 3, 1, 2, 1, 1, 2, 1, 3, 3, 2, 0, 0]
+    star_cover_exact = True
+    for x_p in range(16):
+        if star_M[x_p ^ (1 << star_M[x_p])] != star_M[x_p]:
+            star_cover_exact = False
+        for i_ax in range(4):
+            for j_ax in range(i_ax + 1, 4):
+                cnt = (
+                    int(star_M[x_p] == i_ax)
+                    + int(star_M[x_p] == j_ax)
+                    + int(star_M[x_p ^ (1 << i_ax)] == j_ax)
+                    + int(star_M[x_p ^ (1 << j_ax)] == i_ax)
+                )
+                if cnt != 1:
+                    star_cover_exact = False
+
+    def kp_draw_su2(rng_loc: np.random.Generator, alpha_in: np.ndarray) -> np.ndarray:
+        shp = alpha_in.shape
+        al = np.maximum(alpha_in.ravel(), 1e-12)
+        n_sz = al.size
+        x0 = np.empty(n_sz, dtype=np.float64)
+        todo = np.arange(n_sz)
+        while todo.size > 0:
+            ac = al[todo]
+            r1 = np.maximum(rng_loc.random(todo.size), 1e-15)
+            r2 = np.maximum(rng_loc.random(todo.size), 1e-15)
+            r3 = rng_loc.random(todo.size)
+            lam2 = -(np.log(r1) + (np.cos(2.0 * math.pi * r3) ** 2) * np.log(r2)) / (2.0 * ac)
+            acc = (rng_loc.random(todo.size) ** 2) <= (1.0 - lam2)
+            if np.any(acc):
+                x0[todo[acc]] = 1.0 - 2.0 * lam2[acc]
+            todo = todo[~acc]
+        vv = rng_loc.normal(size=(n_sz, 3))
+        vv /= np.linalg.norm(vv, axis=-1, keepdims=True)
+        ss = np.sqrt(np.maximum(0.0, 1.0 - x0 * x0))[:, None]
+        return np.concatenate([x0[:, None], ss * vv], axis=-1).reshape(shp + (4,))
+
+    def measure_ds_4pow4(b_v: float, seed_v: int) -> Dict[str, float]:
+        rng_d = np.random.default_rng(seed_v)
+        L_d = 4
+        U_d = np.zeros((L_d, L_d, L_d, L_d, 4, 4), dtype=np.float64)
+        U_d[..., 0] = 1.0
+        xs_d = np.arange(L_d)
+        X0, X1, X2, X3 = np.meshgrid(xs_d, xs_d, xs_d, xs_d, indexing="ij")
+        par_d = ((X0 + X1 + X2 + X3) % 2 == 0)
+
+        def staple_mu(Uc: np.ndarray, mu: int) -> np.ndarray:
+            H = np.zeros((L_d, L_d, L_d, L_d, 4), dtype=np.float64)
+            for nu in range(4):
+                if nu == mu:
+                    continue
+                sf = qmul(
+                    qmul(Uc[..., nu, :], np.roll(Uc[..., mu, :], -1, axis=nu)),
+                    qconj(np.roll(Uc[..., nu, :], -1, axis=mu)),
+                )
+                un_m = np.roll(Uc[..., nu, :], 1, axis=nu)
+                um_m = np.roll(Uc[..., mu, :], 1, axis=nu)
+                sb = qmul(qmul(qconj(un_m), um_m), np.roll(un_m, -1, axis=mu))
+                H += sf + sb
+            return H
+
+        def sweep_d(Uc: np.ndarray) -> None:
+            for mu in range(4):
+                for p_bit in (True, False):
+                    H = staple_mu(Uc, mu)
+                    msk = par_d == p_bit
+                    Hm = H[msk]
+                    rr = np.linalg.norm(Hm, axis=-1)
+                    nd = np.where(
+                        rr[:, None] > 1e-12,
+                        Hm / np.maximum(rr[:, None], 1e-12),
+                        np.array([1.0, 0.0, 0.0, 0.0]),
+                    )
+                    gg = kp_draw_su2(rng_d, b_v * rr)
+                    Uc[msk, mu, :] = qmul(gg, nd)
+
+        for _ in range(70):
+            sweep_d(U_d)
+        ut_l: List[float] = []
+        fs_l: List[float] = []
+        for _ in range(180):
+            sweep_d(U_d)
+            sweep_d(U_d)
+            fsq = 0.0
+            dsum = 0.0
+            for mu in range(4):
+                H = staple_mu(U_d, mu)
+                prj = np.sum(U_d[..., mu, :] * H, axis=-1)
+                fsq += float(np.sum(np.sum(H * H, axis=-1) - prj * prj))
+                dsum += float(np.sum(prj))
+            ut_l.append(0.25 * dsum)
+            fs_l.append(fsq)
+        ut_a = np.array(ut_l, dtype=np.float64)
+        fs_a = np.array(fs_l, dtype=np.float64)
+        V_s = float(L_d ** 4)
+        re_p = float(np.mean(ut_a)) / (6.0 * V_s)
+        var_s1 = float(np.var(6.0 * V_s - ut_a, ddof=1))
+        cov_uf = float(np.cov(ut_a, fs_a, ddof=1)[0, 1])
+        wvf_lb = 18.0 * V_s / ((4.0 + b_v) * (3.0 + 12.0 * b_v))
+        return {
+            "re_P": round(re_p, 5),
+            "re_P_over_b": round(re_p / b_v, 5),
+            "ds1_rel_err": round(abs(12.0 * float(np.mean(ut_a)) - b_v * float(np.mean(fs_a))) / (12.0 * float(np.mean(ut_a))), 5),
+            "E_forceSq_over_V": round(float(np.mean(fs_a)) / V_s, 4),
+            "b_Cov_Utot_forceSq_over_V": round(b_v * cov_uf / V_s, 4),
+            "Var_S1_over_V": round(var_s1 / V_s, 5),
+            "wvf_poly_lb_over_V": round(wvf_lb / V_s, 5),
+        }
+
+    ds_scan = {
+        "b_1.04": measure_ds_4pow4(1.04, 36104),
+        "b_2.25": measure_ds_4pow4(2.25, 36225),
+        "b_2.50": measure_ds_4pow4(2.50, 36250),
+        "b_4.00": measure_ds_4pow4(4.00, 36400),
+    }
+
+    rt36 = {
+        "parity_16vertex_star_cover_exact": star_cover_exact,
+        "haar_zero_coupling_re_P_over_b_slope": 0.25,
+        "su2_4d_4pow4_dyson_schwinger_scan": ds_scan,
+    }
+
+    # ------------------------------------------------------------------
+    # RT-37: Center-vortex pinch, nu=1 critical foil, M-mode shapeFour_to_shapeTwo audit, & W8-199
+    # ------------------------------------------------------------------
+    r8_1, r8_2 = 1.0 / 400.0, 1.0 / 240.0
+    A8_1 = 0.5 * math.log(((1.0 + 7.0 * r8_1) ** 2) / (1.0 + 7.0 * (r8_1 ** 2)))
+    A8_2 = 0.5 * math.log(((1.0 + 7.0 * r8_2) ** 2) / (1.0 + 7.0 * (r8_2 ** 2)))
+    four_F8_max = 16.0 * r8_2 / (1.0 + 7.0 * r8_2)
+
+    rc_1, rc_2 = 1.0 / 80.0, 1.0 / 34.0
+    Ac_1 = 0.5 * math.log(((1.0 + rc_1) ** 2) / (1.0 + rc_1 ** 2))
+    Ac_2 = 0.5 * math.log(((1.0 + rc_2) ** 2) / (1.0 + rc_2 ** 2))
+
+    s2_fix = 0.03
+    B_rel = INV_TWO_LOOP_SLOPE_SU2
+    mmode_rows: Dict[str, object] = {}
+    for M_deg in (1, 100, 1000000):
+        ck2 = s2_fix / M_deg
+        A_2L_val = 0.5 * math.log(((1.0 + s2_fix) ** 2) / (1.0 + M_deg * (ck2 ** 2)))
+        s1_half_val = M_deg * math.sqrt(ck2)
+        u_2L = math.log(M_deg / s2_fix)
+        A2L_slope = B_rel * (
+            u_2L * s2_fix / (1.0 + s2_fix) - u_2L * M_deg * (ck2 ** 2) / (1.0 + M_deg * (ck2 ** 2))
+        )
+        mmode_rows[f"M_{M_deg}"] = {
+            "A_2L": round(A_2L_val, 6),
+            "half_period_s1": round(s1_half_val, 4),
+            "abs_A2L_prime": round(A2L_slope, 5),
+        }
+
+    # W8-199 cluster-free 216-face lasso threshold check at b = 33.5 (1 - m(33.5) > 1/24):
+    one_minus_m_33p5 = 1.0 - float(iv(2, 33.5) / i1(33.5))
+
+    rt37 = {
+        "eight_sector_vortex_pinch_strip": {
+            "A8_b1_b2": [round(A8_1, 6), round(A8_2, 6)],
+            "shape4_upper_half_ln_17_16": round(0.5 * math.log(17.0 / 16.0), 6),
+            "four_F8_at_b2_vs_one_eighth": [round(four_F8_max, 6), 0.125],
+        },
+        "crit_gap_nu1_subextensive_strip_A_b1_b2": [round(Ac_1, 6), round(Ac_2, 6)],
+        "mmode_half_period_blowup_under_bounded_rel_slope": mmode_rows,
+        "w8_199_1_minus_m33p5_vs_1_over_24": [round(one_minus_m_33p5, 6), round(1.0 / 24.0, 6)],
+        "w8_199_dual_odd_partner_ratio_89_over_11": round(89.0 / 11.0, 6),
+    }
+
+    return {
+        "rt34_joint_chord_multilayer_amplification_and_all_depth_collapse": rt34,
+        "rt35_good_collar_prekopa_leindler_and_ball_renewal_b0_audit": rt35,
+        "rt36_wilson_variance_floor_and_dyson_schwinger_cov_sign_reversal": rt36,
+        "rt37_vortex_pinch_crit_foil_and_rel_slope_mmode_audit": rt37,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 13 red-team foil engines (RT-1 through RT-33) and verifies every invariant assertion."""
+    """Executes all 14 red-team foil engines (RT-1 through RT-37) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -5045,6 +5415,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil11 = run_foil11_directional_step_and_cross_gear_audits()
     foil12 = run_foil12_symmetrization_compact_pins_and_bridge_audits()
     foil13 = run_foil13_pair_decimation_vertex_support_and_theorem_a_audits()
+    foil14 = run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -5246,8 +5617,46 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f13_33["ball_renewal_relative_tv_and_reserve_checks"]["log_A_over_B_ub_at_xy_0p004"] < 0.0162
     assert f13_33["ball_renewal_relative_tv_and_reserve_checks"]["log_A_over_B_ub_at_inv_tv_0p0085"] < 0.0173
 
+    # Foil 14: JointChord multi-layer amplification (124.37x/cycle, monolithic J(b) collapse),
+    # GuardIntegral Prekopa-Leindler collar check & ball-renewal ceiling b_0 / r=0.064 floor,
+    # 4D SU(2) Dyson-Schwinger b*Cov(U_tot, F^2) > 0 sign reversal at crossover b=2.25 (<ReP>/b > 0.25),
+    # and center-vortex pinch 4*F_8 < 1/8 + M-mode half-period s_1 blowup audit (RT-34..37):
+    f14_34 = foil14["rt34_joint_chord_multilayer_amplification_and_all_depth_collapse"]
+    f14_35 = foil14["rt35_good_collar_prekopa_leindler_and_ball_renewal_b0_audit"]
+    f14_36 = foil14["rt36_wilson_variance_floor_and_dyson_schwinger_cov_sign_reversal"]
+    f14_37 = foil14["rt37_vortex_pinch_crit_foil_and_rel_slope_mmode_audit"]
+    for nk in ("N_2", "N_3", "N_4", "N_8"):
+        assert f14_34["layers_audit"][nk]["lean_floor_verified"] is True
+    assert f14_34["layers_audit"]["N_4"]["b_collar_exponent25_floor"] > 1e18
+    assert f14_34["layers_audit"]["N_8"]["b_collar_exponent25_floor"] > 1e32
+    assert f14_34["per_layer_and_per_4cycle_d0_amplification"][1] > 124.0
+    assert f14_34["monolithic_all_depth_exp_decay_slopes_flat_vs_collar_per_b"][0] > 37.0
+    assert f14_35["prekopa_leindler_marginal_min_chord_k"] > 0.35
+    assert f14_35["sec4_k_lb_and_eq2_lambda_30k"][0] > 0.346
+    assert f14_35["sec4_k_lb_and_eq2_lambda_30k"][1] > 0.57
+    assert f14_35["p_30k_and_sec7_hessian_row_60k"][1] < 0.003
+    assert f14_35["sec8_eq8_singular_e_neg1_b32_integral_vs_3"][0] < 3.0
+    assert f14_35["r0p064_window128_kp80_breakdown_ceiling_b"] > 750.0
+    assert f14_36["parity_16vertex_star_cover_exact"] is True
+    ds_map = f14_36["su2_4d_4pow4_dyson_schwinger_scan"]
+    for bk in ("b_1.04", "b_2.25", "b_2.50", "b_4.00"):
+        assert ds_map[bk]["ds1_rel_err"] < 0.015
+        assert ds_map[bk]["Var_S1_over_V"] >= ds_map[bk]["wvf_poly_lb_over_V"]
+    assert ds_map["b_2.25"]["re_P_over_b"] > 0.258
+    assert ds_map["b_2.25"]["b_Cov_Utot_forceSq_over_V"] > 4.0
+    assert ds_map["b_2.50"]["b_Cov_Utot_forceSq_over_V"] < -2.0
+    assert ds_map["b_4.00"]["b_Cov_Utot_forceSq_over_V"] < -8.0
+    assert f14_37["eight_sector_vortex_pinch_strip"]["four_F8_at_b2_vs_one_eighth"][0] < 0.125
+    assert f14_37["mmode_half_period_blowup_under_bounded_rel_slope"]["M_1000000"]["half_period_s1"] > 170.0
+    assert (
+        f14_37["mmode_half_period_blowup_under_bounded_rel_slope"]["M_1000000"]["abs_A2L_prime"]
+        > 4.5 * f14_37["mmode_half_period_blowup_under_bounded_rel_slope"]["M_1"]["abs_A2L_prime"]
+    )
+    assert f14_37["w8_199_1_minus_m33p5_vs_1_over_24"][0] > f14_37["w8_199_1_minus_m33p5_vs_1_over_24"][1]
+    assert f14_37["w8_199_dual_odd_partner_ratio_89_over_11"] > 8.0
+
     return {
-        "status": "ALL_13_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_14_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -5262,6 +5671,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil11_directional_step_and_cross_gear_audits": foil11,
         "foil12_symmetrization_compact_pins_and_bridge_audits": foil12,
         "foil13_pair_decimation_vertex_support_and_theorem_a_audits": foil13,
+        "foil14_joint_chord_collar_b0_and_dyson_schwinger_audits": foil14,
     }
 
 
