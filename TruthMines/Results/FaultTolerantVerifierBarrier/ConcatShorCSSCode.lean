@@ -931,6 +931,118 @@ theorem hasTwoSidedCSSDistance_macroShorCode (L : ℕ) :
   have hpos : 1 ≤ 3 ^ L := Nat.one_le_pow L 3 (by decide)
   exact Nat.le_mul_of_pos_left (3 ^ L) hpos
 
+/-- Minimum-weight logical-`X` representative predicate `c + C.xBar ∈ C.CXperp` with
+exact Hamming weight `dX`. -/
+def HasExactLogicalXRep {m : ℕ} (C : CSSOneLogicalCode m) (dX : ℕ) : Prop :=
+  ∃ c : Qubits (Fin m), c + C.xBar ∈ C.CXperp ∧ hammingWeight c = dX
+
+theorem hasExactLogicalXRep_to_witness {m dX : ℕ} {C : CSSOneLogicalCode m}
+    (h : HasExactLogicalXRep C dX) :
+    ∃ xMin : Qubits (Fin m),
+      (∀ v ∈ C.CZperp, mod2Dot xMin v = 0) ∧ xMin ∉ C.CXperp ∧ hammingWeight xMin = dX := by
+  rcases h with ⟨c, hcx, hwt⟩
+  refine ⟨c, ?_, ?_, hwt⟩
+  · intro v hv
+    have hsum : c = (c + C.xBar) + C.xBar := (qubits_add_cancel_right c C.xBar).symm
+    rw [hsum, mod2Dot_add_left, C.hOrtho _ hcx _ hv, C.hxBar_in_CZ _ hv, add_zero]
+  · intro hc
+    have hx : C.xBar = c + (c + C.xBar) := by
+      rw [← add_assoc, qubits_add_self, zero_add]
+    exact C.hxBar_not_CXperp (hx ▸ C.hAddX _ hc _ hcx)
+
+theorem hasExactLogicalXRep_reindexCSSCode {m m' dX : ℕ} (e : Fin m' ≃ Fin m)
+    {C : CSSOneLogicalCode m} (h : HasExactLogicalXRep C dX) :
+    HasExactLogicalXRep (reindexCSSCode e C) dX := by
+  rcases h with ⟨c, hcx, hwt⟩
+  refine ⟨pullQubits e c, ?_, ?_⟩
+  · simp [reindexCSSCode, pullQubits_add, pullQubits_symm_apply, hcx]
+  · rw [← hwt]; exact (hammingWeight_pullQubits e c)
+
+theorem hasExactLogicalXRep_concatCSS {n₁ n₂ d₁ d₂ : ℕ}
+    {C₁ : CSSOneLogicalCode n₁} {C₂ : CSSOneLogicalCode n₂}
+    (h₁ : HasExactLogicalXRep C₁ d₁) (h₂ : HasExactLogicalXRep C₂ d₂) :
+    HasExactLogicalXRep (concatCSS C₁ C₂) (d₁ * d₂) := by
+  rcases h₁ with ⟨α, hα, hwt₁⟩
+  rcases h₂ with ⟨c₂, hc₂, hwt₂⟩
+  have hc₂_cz : ∀ v ∈ C₂.CZperp, mod2Dot c₂ v = 0 := by
+    intro v hv
+    have hsum : c₂ = (c₂ + C₂.xBar) + C₂.xBar := (qubits_add_cancel_right c₂ C₂.xBar).symm
+    rw [hsum, mod2Dot_add_left, C₂.hOrtho _ hc₂ _ hv, C₂.hxBar_in_CZ _ hv, add_zero]
+  have hc₂_zbar : mod2Dot c₂ C₂.zBar = 1 := by
+    have hsum : c₂ = (c₂ + C₂.xBar) + C₂.xBar := (qubits_add_cancel_right c₂ C₂.xBar).symm
+    rw [hsum, mod2Dot_add_left, C₂.hzBar_in_CX _ hc₂, zero_add, C₂.hAnticomm]
+  refine ⟨cssLiftOuter α c₂, ?_, ?_⟩
+  · simp only [concatCSS, Finset.mem_filter, Finset.mem_univ, true_and, cssBlockSlice_add,
+      cssLiftOuter, cssBlockSlice_ofBlocks]
+    refine ⟨fun i v hv => ?_, ?_⟩
+    · rw [mod2Dot_add_left, mod2Dot_bit_ite, hc₂_cz v hv, mul_zero, zero_add,
+        mod2Dot_bit_ite, C₂.hxBar_in_CZ v hv, mul_zero]
+    · have hfun : (fun i : Fin n₁ =>
+          mod2Dot ((if α i = 1 then c₂ else 0) + (if C₁.xBar i = 1 then C₂.xBar else 0))
+            C₂.zBar) = α + C₁.xBar := by
+        funext i
+        rw [mod2Dot_add_left, mod2Dot_bit_ite, hc₂_zbar, mul_one,
+          mod2Dot_bit_ite, C₂.hAnticomm, mul_one]
+        rfl
+      rw [hfun]; exact hα
+  · rw [hammingWeight_eq_sum_cssBlockSlice]
+    have hblk : ∀ i : Fin n₁,
+        hammingWeight (cssBlockSlice (cssLiftOuter α c₂) i) =
+          (if α i ≠ 0 then 1 else 0) * d₂ := by
+      intro i
+      simp only [cssLiftOuter, cssBlockSlice_ofBlocks]
+      rcases fin2_eq_zero_or_one (α i) with h0 | h1
+      · simp [h0, hammingWeight]
+      · simp [h1, hwt₂]
+    simp_rw [hblk, ← Finset.sum_mul]
+    have hcard : (∑ i : Fin n₁, if α i ≠ 0 then 1 else 0) = hammingWeight α := by
+      unfold hammingWeight; rw [Finset.card_filter]
+    rw [hcard, hwt₁]
+
+theorem hasExactLogicalXRep_shor9CSSCode : HasExactLogicalXRep shor9CSSCode 3 := by
+  unfold shor9CSSCode
+  have hOut : HasExactLogicalXRep outerPhase3 1 :=
+    ⟨fun i => if i.1 = 0 then 1 else 0, by decide, by decide⟩
+  have hIn : HasExactLogicalXRep innerGHZ3 3 :=
+    ⟨fun _ => 1, by decide, by decide⟩
+  simpa using hasExactLogicalXRep_reindexCSSCode fin9Equiv
+    (hasExactLogicalXRep_concatCSS hOut hIn)
+
+theorem hasExactLogicalXRep_concatShorCode :
+    ∀ L : ℕ, HasExactLogicalXRep (concatShorCode L) (3 ^ L)
+  | 0 => ⟨fun _ => 1, by decide, by decide⟩
+  | r + 1 => by
+      have hmul := hasExactLogicalXRep_concatCSS hasExactLogicalXRep_shor9CSSCode
+        (hasExactLogicalXRep_concatShorCode r)
+      have hpow : 3 * 3 ^ r = 3 ^ (r + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
+      unfold concatShorCode
+      simpa only [hpow] using hasExactLogicalXRep_reindexCSSCode (finNinePowSuccEquiv r) hmul
+
+theorem hasExactLogicalXRep_flatPhaseRepCode (L : ℕ) :
+    HasExactLogicalXRep (flatPhaseRepCode L) 1 := by
+  let i₀ : Fin (3 ^ L) := ⟨0, Nat.pos_of_ne_zero (pow_ne_zero L (by decide))⟩
+  refine ⟨fun i => if i = i₀ then 1 else 0, ?_, ?_⟩
+  · simp only [flatPhaseRepCode, Finset.mem_filter, Finset.mem_univ, true_and]
+    change (∑ a : Fin (3 ^ L), ((if a = i₀ then (1 : Fin 2) else 0) + 1)) = 0
+    rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
+    simp only [Finset.mem_univ, ↓reduceIte, sum_three_pow_one_fin2 L]
+    rfl
+  · unfold hammingWeight
+    have hset : (Finset.univ.filter fun i : Fin (3 ^ L) =>
+        (if i = i₀ then (1 : Fin 2) else 0) ≠ 0) = {i₀} := by
+      ext i; by_cases hi : i = i₀ <;> simp [hi]
+    rw [hset, Finset.card_singleton]
+
+theorem exists_minWeight_logicalX_macroShorCode (L : ℕ) :
+    ∃ xMin : Qubits (Fin (3 ^ L * 9 ^ L)),
+      (∀ v ∈ (macroShorCode L).CZperp, mod2Dot xMin v = 0) ∧
+      xMin ∉ (macroShorCode L).CXperp ∧
+      hammingWeight xMin = 3 ^ L := by
+  apply hasExactLogicalXRep_to_witness
+  have hmul := hasExactLogicalXRep_concatCSS
+    (hasExactLogicalXRep_flatPhaseRepCode L) (hasExactLogicalXRep_concatShorCode L)
+  simpa [macroShorCode] using hmul
+
 /-! ## 4. Logical State Factorization, `IsConcatShorCZ` Characterization, and Bit-Sum Parity -/
 
 theorem card_cxperp_reindexCSSCode {m m' : ℕ} (e : Fin m' ≃ Fin m) (C : CSSOneLogicalCode m) :
