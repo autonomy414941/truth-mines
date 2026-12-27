@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.Statement
+public import TruthMines.Results.KerrDeSitterUniqueness.Statement.Definitions
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.Prod
