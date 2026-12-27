@@ -4,6 +4,7 @@ public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.LocalAreaTopolo
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.SmoothRadialCutoff
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.WeightedCalculus
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic
 
 /-! # Quadratic area distance to a regular collapsed axis
@@ -132,8 +133,9 @@ theorem axis_distance_quadratic {μ : ℝ} {F : Fields} {D A : Set OrbitPlane}
       dsimp [γ] at H
       linarith only [H]
     have I := (speed_continuous μ F hF (fun t _=>regγ t) image).intervalIntegrable_of_Icc (μ:=volume) zero_le_one
-    calc _ ≤ ∫ t in (0:ℝ)..1,C*p.2^2*t := intervalIntegral.integral_mono_on zero_le_one I
-        ((continuous_const.mul continuous_id).intervalIntegrable (μ:=volume) 0 1) E
+    have intR : IntervalIntegrable (fun t:ℝ=>C*p.2^2*t) volume 0 1 :=
+      (continuous_const.mul continuous_id).intervalIntegrable 0 1
+    calc _ ≤ ∫ t in (0:ℝ)..1,C*p.2^2*t := intervalIntegral.integral_mono_on zero_le_one I intR E
          _ = _ := by rw [intervalIntegral.integral_const_mul,integral_id];ring
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

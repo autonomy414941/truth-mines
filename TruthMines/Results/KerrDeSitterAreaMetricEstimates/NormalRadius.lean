@@ -128,8 +128,10 @@ theorem normal_direction_derivative_zero {μ : ℝ} (hm:μ≠0) {a : Plane→ℝ
   have vS:v∈exp.source := exp.map_target hx
   have inv : M.comp L=ContinuousLinearMap.id ℝ Plane := by
     have h : HasFDerivAt (fun y=>exp.symm (exp y)) (M.comp L) v := by
-      have H:=hl.hasFDerivAt.comp v he.hasFDerivAt
-      simpa only [exp.right_inv hx] using H
+      have J : HasFDerivAt exp.symm M (exp v) := by
+        rw [show exp v=γ t from exp.right_inv hx]
+        exact hl.hasFDerivAt
+      exact J.comp v he.hasFDerivAt
     have e:(fun y=>exp.symm (exp y))=ᶠ[𝓝 v] id := by
       filter_upwards [exp.open_source.mem_nhds vS] with y hy
       exact exp.left_inv hy
@@ -146,7 +148,9 @@ theorem normal_direction_derivative_zero {μ : ℝ} (hm:μ≠0) {a : Plane→ℝ
       (2*conformalAreaPair μ a p v (M w)) t := by
     have T:HasDerivAt (fun s=>conformalAreaPair μ a p (exp.symm (γ s)) (exp.symm (γ s)))
         (((2:ℝ)•conformalAreaPair μ a p v) (M w)) t :=
-      (square_hasFDeriv μ a p v).comp_hasDerivAt t vder
+      by
+        change HasDerivAt ((fun z:Plane=>conformalAreaPair μ a p z z) ∘ fun s=>exp.symm (γ s)) _ t
+        exact (square_hasFDeriv μ a p v).comp_hasDerivAt t vder
     simpa only [smul_apply,smul_eq_mul] using T
   have qr:=qder.sqrt (conformalAreaPair_positive hm a p v vne).ne'
   have qv : (2*conformalAreaPair μ a p v (M w))/(2*r)=m := qr.unique hr

@@ -22,13 +22,12 @@ namespace ConformalNormalChart
 variable {μ : ℝ} {a : Plane→ℝ} {p : Plane} {hm : μ≠0} {ha : ContDiff ℝ ∞ a}
 variable (N : ConformalNormalChart hm a ha p)
 
-theorem radial_upper_distance {F : Fields} {D : Set Plane}
-    (hF : ContinuousOn (completionDensity F) D)
-    {v : Plane} (hv : v∈N.exp.source)
-    (inside : ∀ t∈Icc (0:ℝ) 1, N.exp (t•v)∈D)
-    (positive : ∀ t∈Icc (0:ℝ) 1, 0<F.axial (N.exp (t•v)))
-    (same : ∀t∈Icc (0:ℝ) 1, a (N.exp (t•v))=F.k (N.exp (t•v))) :
-    areaDistance μ F D p (N.exp v) ≤ ENNReal.ofReal (Real.sqrt (conformalAreaPair μ a p v v)) := by
+/-- The native radial geodesic has a smooth coordinate arc of constant
+energy, by the exact Gauss radial pairing. -/
+theorem radial_arc_regular_energy {v:Plane} (hv:v∈N.exp.source) :
+    let γ:=fun t:ℝ=>N.exp (t•v)
+    (∀t∈Icc (0:ℝ) 1,ContDiffAt ℝ 1 γ t) ∧
+    (∀t∈Icc (0:ℝ) 1,conformalAreaPair μ a (γ t) (deriv γ t) (deriv γ t)=conformalAreaPair μ a p v v) := by
   let γ:=fun t:ℝ=>N.exp (t•v)
   have img(t:ℝ) (ht:t∈Icc (0:ℝ) 1) : t•v∈N.exp.source := by
     rw [N.source] at hv ⊢
@@ -52,6 +51,17 @@ theorem radial_upper_distance {F : Fields} {D : Set Plane}
         (fderiv ℝ N.exp (t•v) v)=conformalAreaPair μ a p (t•v) v at G
       simp only [map_smul,smul_apply,smul_eq_mul] at G
       exact mul_left_cancel₀ z G
+  exact ⟨reg,energy⟩
+
+theorem radial_upper_distance {F : Fields} {D : Set Plane}
+    (hF : ContinuousOn (completionDensity F) D)
+    {v : Plane} (hv : v∈N.exp.source)
+    (inside : ∀ t∈Icc (0:ℝ) 1, N.exp (t•v)∈D)
+    (positive : ∀ t∈Icc (0:ℝ) 1, 0<F.axial (N.exp (t•v)))
+    (same : ∀t∈Icc (0:ℝ) 1, a (N.exp (t•v))=F.k (N.exp (t•v))) :
+    areaDistance μ F D p (N.exp v) ≤ ENNReal.ofReal (Real.sqrt (conformalAreaPair μ a p v v)) := by
+  let γ:=fun t:ℝ=>N.exp (t•v)
+  obtain ⟨reg,energy⟩:=N.radial_arc_regular_energy hv
   have speed (t:ℝ) (ht:t∈Icc (0:ℝ) 1) :
       areaSpeed μ F (γ t) (deriv γ t)=Real.sqrt (conformalAreaPair μ a p v v) := by
     have E:=energy t ht

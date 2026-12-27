@@ -12,6 +12,7 @@ commutator and the trace formula needed by the signed optical
 curvature identity; the optical geodesic condition appears as the
 ordinary tangential part of its affine connection equation. -/
 @[expose] public noncomputable section
+set_option backward.isDefEq.respectTransparency false
 open Filter Set
 open scoped Topology ContDiff BigOperators Matrix
 open TruthMines.Core.Geometry.Lorentzian.Ernst
@@ -55,14 +56,18 @@ private theorem frame_component_differentiable (μ : ℝ) {k θ : OrbitPlane→�
     (hk : DifferentiableAt ℝ k q) (hθ : DifferentiableAt ℝ θ q) (i:OrbitSlot) :
     DifferentiableAt ℝ (fun y=>tangentFrame μ k θ y i) q ∧
     DifferentiableAt ℝ (fun y=>normalFrame μ k θ y i) q := by
+  have dE : DifferentiableAt ℝ (fun y=>Real.exp (-k y)) q := by exact hk.neg.exp
+  have dc : DifferentiableAt ℝ (fun y=>Real.exp (-k y)*Real.cos (θ y)) q := by exact dE.mul hθ.cos
+  have ds : DifferentiableAt ℝ (fun y=>Real.exp (-k y)*Real.sin (θ y)) q := by exact dE.mul hθ.sin
   fin_cases i <;> norm_num [tangentFrame,normalFrame]
-  · have dE : DifferentiableAt ℝ (fun y=>Real.exp (-k y)) q := by simpa only [Pi.neg_apply] using hk.neg.exp
-    refine ⟨?_,?_⟩
-    · simpa only [Pi.mul_apply] using (dE.mul hθ.cos).div_const μ
-    · simpa only [Pi.neg_apply,Pi.mul_apply] using (dE.mul hθ.sin).neg.div_const μ
-  · refine ⟨?_,?_⟩
-    · simpa only [Pi.neg_apply,Pi.mul_apply] using hk.neg.exp.mul hθ.sin
-    · simpa only [Pi.neg_apply,Pi.mul_apply] using hk.neg.exp.mul hθ.cos
+  · constructor
+    · have H:=dc.const_mul μ⁻¹
+      convert H using 1
+      funext y;ring
+    · have H:=ds.const_mul (-μ⁻¹)
+      convert H using 1
+      funext y;ring
+  · exact ⟨ds,dc⟩
 
 private theorem frame_partial_derivatives (μ : ℝ) {k θ : OrbitPlane→ℝ} {q:OrbitPlane}
     (hk : DifferentiableAt ℝ k q) (hθ : DifferentiableAt ℝ θ q) (i j:OrbitSlot) :
@@ -84,8 +89,8 @@ private theorem frame_partial_derivatives (μ : ℝ) {k θ : OrbitPlane→ℝ} {
     rw [directional_mul_real _ dE hθ.sin,show directional (planarBasis i) (fun y=>Real.exp (-k y)) q=_ from d_expneg hk i,
       show directional (planarBasis i) (fun y=>Real.sin (θ y)) q=_ from d_sin hθ i]
     ring
-  have dc : DifferentiableAt ℝ (fun y=>Real.exp (-k y)*Real.cos (θ y)) q := by simpa only [Pi.mul_apply] using dE.mul hθ.cos
-  have ds : DifferentiableAt ℝ (fun y=>Real.exp (-k y)*Real.sin (θ y)) q := by simpa only [Pi.mul_apply] using dE.mul hθ.sin
+  have dc : DifferentiableAt ℝ (fun y=>Real.exp (-k y)*Real.cos (θ y)) q := by exact dE.mul hθ.cos
+  have ds : DifferentiableAt ℝ (fun y=>Real.exp (-k y)*Real.sin (θ y)) q := by exact dE.mul hθ.sin
   fin_cases j
   · norm_num [tangentFrame,normalFrame]
     constructor
@@ -171,7 +176,7 @@ theorem frame_trace (μ:ℝ) {k θ f:OrbitPlane→ℝ} {q:OrbitPlane}
          _ = _ := by rw [Real.sin_sq_add_cos_sq,mul_one]
   have hT01 : tangentFrame μ k θ q 0*tangentFrame μ k θ q 1+
       normalFrame μ k θ q 0*normalFrame μ k θ q 1=0 := by
-    norm_num [tangentFrame,normalFrame] <;> ring
+    norm_num [tangentFrame,normalFrame];ring
   linear_combination hT0*orbitD 0 (orbitD 0 f) q+hT1*orbitD 1 (orbitD 1 f) q+
     hT01*(orbitD 0 (orbitD 1 f) q+orbitD 1 (orbitD 0 f) q)
 
@@ -211,7 +216,7 @@ The condition is imposed only on a local optical normal field: in the
 next step it is obtained from its native geodesic equation, not a
 hypothesis in the global estimate. -/
 theorem wavefront_curvature_evolution (μ:ℝ) {k θ l:OrbitPlane→ℝ} {q:OrbitPlane}
-    (hk : ContDiffAt ℝ 2 k q) (hθ : ContDiffAt ℝ 2 θ q) (hl : ContDiffAt ℝ 2 l q)
+    (hk : ContDiffAt ℝ 2 k q) (hθ : ContDiffAt ℝ 2 θ q)
     (optical : (fun x=>frameD (normalFrame μ k θ) θ x+frameD (tangentFrame μ k θ) k x)
       =ᶠ[𝓝 q] frameD (tangentFrame μ k θ) l) :
     let T:=tangentFrame μ k θ
@@ -257,5 +262,68 @@ theorem wavefront_curvature_evolution (μ:ℝ) {k θ l:OrbitPlane→ℝ} {q:Orbi
   dsimp only [a,κ,T,N] at HA hb A ⊢
   have Aq := congrArg (fun x:ℝ=>x^2) A
   linear_combination L-C-HA+hb-Aq
+
+
+/-- Native conformal connection on the normal vector: the component in
+the tangent direction is minus the optical turning expression. -/
+theorem normal_frame_acceleration {μ:ℝ} (hm:μ≠0) {k θ:OrbitPlane→ℝ}
+    {q:OrbitPlane} (hk:DifferentiableAt ℝ k q) (hθ:DifferentiableAt ℝ θ q)
+    (j:OrbitSlot) :
+    let T:=tangentFrame μ k θ
+    let N:=normalFrame μ k θ
+    frameD N (fun x=>N x j) q+
+      (∑ i,∑ b,N q i*N q b*horizontalΓ (conformalBase μ k) q j i b)=
+        -(frameD N θ q+frameD T k q)*T q j := by
+  dsimp only
+  have H(i:OrbitSlot):=(frame_partial_derivatives μ hk hθ i j).2
+  simp only [frameD,H,Fin.sum_univ_two,horizontal_conformal_symbol hm hk]
+  fin_cases j <;> norm_num [tangentFrame,normalFrame,conformalSymbols] <;> field_simp [hm] <;> ring
+
+/-- The standard optical-normal geodesic condition yields exactly the
+turning expression used in the wave-front identity, because rescaling
+the unit frame by the genuine optical lapse changes both directions
+by the same strictly positive factor. -/
+theorem optical_normal_condition {μ:ℝ} (hm:μ≠0) {k θ l:OrbitPlane→ℝ}
+    {q:OrbitPlane} (hk:DifferentiableAt ℝ k q) (hθ:DifferentiableAt ℝ θ q)
+    (hl:DifferentiableAt ℝ l q)
+    (geo : let b:=fun x=>k x-l x
+      let N:=normalFrame μ b θ
+      ∀j:OrbitSlot,frameD N (fun x=>N x j) q+
+        (∑ i,∑ n,N q i*N q n*horizontalΓ (conformalBase μ b) q j i n)=0) :
+    frameD (normalFrame μ k θ) θ q+frameD (tangentFrame μ k θ) k q=
+      frameD (tangentFrame μ k θ) l q := by
+  let b:=fun x=>k x-l x
+  let T:=tangentFrame μ k θ
+  let N:=normalFrame μ k θ
+  let T':=tangentFrame μ b θ
+  let N':=normalFrame μ b θ
+  have scalar(j:OrbitSlot):-(frameD N' θ q+frameD T' b q)*T' q j=0 := by
+    have H:=normal_frame_acceleration hm (hk.sub hl) hθ j
+    change _=-(frameD N' θ q+frameD T' b q)*T' q j at H
+    exact H.symm.trans (geo j)
+  have zero : frameD N' θ q+frameD T' b q=0 := by
+    by_contra h
+    have C(j:OrbitSlot):T' q j=0 := (mul_eq_zero.mp (scalar j)).resolve_left (neg_ne_zero.mpr h)
+    have H0:=C 0
+    have H1:=C 1
+    simp [T',tangentFrame] at H0 H1
+    have A:Real.cos (θ q)=0:= (mul_eq_zero.mp ((div_eq_zero_iff.mp H0).resolve_right hm)).resolve_left (Real.exp_pos _).ne'
+    have B:Real.sin (θ q)=0:= (mul_eq_zero.mp H1).resolve_left (Real.exp_pos _).ne'
+    have U:=Real.sin_sq_add_cos_sq (θ q)
+    rw [A,B] at U
+    norm_num at U
+  have SC : Real.exp (-(b q))=Real.exp (l q)*Real.exp (-k q) := by
+    rw [←Real.exp_add];congr 1;dsimp [b];ring
+  have sT(j:OrbitSlot):T' q j=Real.exp (l q)*T q j := by
+    fin_cases j <;> norm_num [T,T',tangentFrame,SC] <;> ring
+  have sN(j:OrbitSlot):N' q j=Real.exp (l q)*N q j := by
+    fin_cases j <;> norm_num [N,N',normalFrame,SC] <;> ring
+  have db(i:OrbitSlot):orbitD i b q=orbitD i k q-orbitD i l q :=
+    directional_sub_real _ hk hl
+  have E:Real.exp (l q)*(frameD N θ q+frameD T k q-frameD T l q)=0 := by
+    unfold frameD at zero ⊢
+    rw [sT,sT,sN,sN,db,db] at zero
+    linear_combination zero
+  exact sub_eq_zero.mp ((mul_eq_zero.mp E).resolve_left (Real.exp_pos _).ne')
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical
