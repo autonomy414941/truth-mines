@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.Complexity.SubexponentialSAT.SparsificationSearch
 public import TruthMines.Core.Complexity.SubexponentialSAT.NativeCNF
 
 /-! A complete finite count/evaluation plan for each sparse leaf of the
