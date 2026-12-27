@@ -1,10 +1,10 @@
 schema_version = 1
 family = "poset-balance-constant"
-description = "Exact rational inequality gates and independent finite-poset/gate verification establishing the improved poset balance constant delta_0 >= 0.278."
+description = "Exact rational scalar proof gates and corroborating finite-poset checks supporting the poset balance increment delta >= (5 - sqrt(5))/10 + 10^(-10^385) (with internal high-balance threshold delta_0 = 7/25; general-poset reduction is external)."
 
 [[claims]]
 id = "poset-balance-threshold-0278"
-summary = "Verifies all 29 exact rational proof-step implications and independent scalar gates plus finite two-chain and order-polytope checks."
+summary = "Verifies all 29 exact rational proof-step implications and independent scalar gates (supporting delta >= (5 - sqrt(5))/10 + 10^(-10^385), with internal case threshold 7/25) plus corroborating finite two-chain and order-polytope checks."
 tier = "standard"
 
 [[claims.inputs]]

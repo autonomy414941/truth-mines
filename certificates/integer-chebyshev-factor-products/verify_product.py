@@ -223,6 +223,8 @@ def main(argv=None):
     numerator, denominator = data["upper_bound"]
     if (numerator, denominator) != (42263465, 10**8):
         raise ValueError("threshold differs from the stated theorem")
+    if len(data["factors"]) != 236:
+        raise ValueError(f"expected 236 factors, got {len(data['factors'])}")
     degree, leaves, depth = certify(data["factors"], numerator, denominator)
     check_point_value(data["factors"], data["point"], data["point_floor"])
     print(f"PASS: {len(data['factors'])} factors, x-degree {degree}, {leaves} dyadic leaves, "
