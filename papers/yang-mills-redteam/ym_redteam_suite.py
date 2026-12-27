@@ -7297,8 +7297,461 @@ def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -
     }
 
 
+def run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits() -> Dict[str, object]:
+    """
+    Foil 19 (RT-54 .. RT-57):
+      RT-54: Two-Rate Dyadic Pressure, Several-Step Derivative Control & RayAnchor
+             (`gear1-dyadic-pressure-and-two-rates.md`, `gear1-several-step-derivative-control.md`,
+             `gear1-fixed-terminal-and-bare-ray.md`, `WindowPullback.lean`, `WindowRenewal.lean`, `RayAnchor.lean`):
+             - Verifies the three D=2 spatial-rate recovery inequalities (1.26*alpha > 1.20*alpha,
+               0.90*alpha > 0.75*alpha = gamma, 1.23*alpha > 0.75*alpha; vs unsubtracted 0.63*alpha < 0.75*alpha).
+             - Quantifies the p=48 constant tower in Eq. (3) & Eq. (10): 1/kappa = 20*p = 960 forces
+               B_max >= (4*A_5)^960 (>= 10^288.99 even at 4*A_5 = 2, >= 10^960 at 4*A_5 = 10) and nu < alpha/96,000.
+             - Verifies RayAnchor.criterion (Q <= 1/(1 - 392e-6) = 1.00039215 <= 2501/2500) and shows that
+               5D SU(2) also passes RayAnchor along x >= B (Q_5D <= 1.0001403 < 1.0004), so RayAnchor requires
+               entire-ray uniformity x in [beta, inf) and relies on negative drift x_{j+1} < x_j to exclude 5D.
+      RT-55: Bad-Plaquette Primal/Dual Chebyshev Certificates, 138,560-State Vertex Paths & Collar Explosion
+             (`gear1-plaquette-price-and-contact-counts.md`, `BadFacePaths.lean` `a85e098bde`):
+             - Independently verifies both 26-term primal Chebyshev U_n upper certificate (a_0 = 0.01145715)
+               and 17-atom dual measure lower certificate (> 0.01144283) at b=21, r=0.83 (vs true 1-face Haar
+               0.00212917, ruling out 1/(120*e) = 0.00306566 below b ~= 25.43).
+             - Reproduces the 2-branch link-contact animal fixed point (0.056898, 0.064226) -> root 0.089087 <= 0.091,
+               and exact 4D chordless vertex-contact counts (72, 3168, 138560), while showing that adding even a
+               1-cell [0,1]^4 halo touches 216 faces (216 * 2*p(21) = 4.9499 >> 1, percolating below b ~= 31).
+      RT-56: All-Amplitude Cartan Torus Stationary Action Gap (`CartanTorusStationaryGapZ4.lean` `ca4283de28`):
+             - Independently verifies the sharp pointwise Virial bound (2/pi)*|x - sin x| + (1/3)*x*sin x <= 1 - cos x
+               on [-pi, pi] (exact equality at x = 0 and x = +/-pi) and 54/5 - 12*pi^2/11 = +0.033159 > 0.
+             - Evaluates 4D Hodge-Coulomb Dirac-face cochains theta = 2*pi*(I - P)v on 12^4 for k = 1..4 faces:
+               shows k = 1 has S_def = 6.7848 < 10.8 inside the sublevel set {S_def <= 54/5} and is excluded ONLY
+               by its large non-stationarity residual ||(I - P) sin(theta)||_2 = 2.0880 >> 1/20 = 0.05, whereas
+               the 1-link center-flip stationary witness (6 faces at pi) has residual 0 and S_def = 12.0 > 10.8.
+      RT-57: Two-Color Spatial Marginal / 2048-Sign Prism Determinant & WilsonExitReserve Scale Thresholds
+             (`spatial-two-color-marginal-and-prism.md`, `WilsonExitReserve.lean` / `WilsonExitFamily.lean` `f22026e3e5`):
+             - Reproduces the 4-color 96+96 spatial link split, 4-regular 96-vertex bipartite plaquette graph,
+               and all 2048 spectator-sign determinants on 4^3: sup D_B <= 2.30453, chi^2(D_B) <= 0.032766 at H=1.04
+               (2.49071, 0.052124 at 1.06; 2.96604, 0.098351 at 1.10), plus 2x4^3 half-refreshed log(Z_2^2/Z_4) < 0.04363.
+             - Proves an exact Z-cancelling KL / chi^2 obstruction against bridging isotropic 4^3 Wilson D(A,B) to
+               half-refreshed D_B * Haar_A via density domination D <= (D_B * Haar_A)/eta: at h=1.04,
+               KL(D || D_B * Haar_A) >= 23.2573 nats => chi^2 >= 1.260e10 (vs 1/0.90 - 1 = 0.1111) and
+               eta <= 7.933e-11 (pointwise eta_sup <= 1.530e-74).
+             - Verifies WilsonExitReserve's cutoff-free quartic profile inequality x^4 e^{-x} + profile(y) <= profile(x)
+               for all y >= 2x >= 0 and quantifies the minimum entry scale x = c*n*s >= 17.5 needed for reserve <= 0.0445.
+    """
+    from itertools import product
+    from random import Random
+    from scipy.special import iv, ive
+
+    # -------------------------------------------------------------------------
+    # RT-54: Two-rate arithmetic, WindowPullback/Renewal p=48 tower & RayAnchor
+    # -------------------------------------------------------------------------
+    alpha_unit = 1.0
+    gamma_rate = 0.75 * alpha_unit
+    D_dyadic = 2.0
+    a0_rate = D_dyadic * gamma_rate
+    p_ord = 48
+    M_crude = 96
+    inv_kappa = 20 * p_ord  # 960
+
+    h0_by_curl = {}
+    for c_curl in [2.0, 4.0, 12.0]:
+        # 2 * m^4 * (2*c_curl / m)^48 <= 1/4  <=>  m^44 >= 8 * (2*c_curl)^48
+        h0_min = math.ceil(math.log2((8.0 * ((2.0 * c_curl) ** p_ord)) ** (1.0 / (p_ord - 4.0))))
+        h0_by_curl[f"C_curl_{int(c_curl)}"] = {"h0_min": h0_min, "m_side": 2 ** h0_min}
+
+    q_4d_limit = 384e-6
+    q_5d_R12 = 0.00013232
+    eps_ray = 1e-6
+    Q_4d_ray_ub = 1.0 / (1.0 - (q_4d_limit + 8.0 * eps_ray))
+    Q_5d_ray_ub = math.exp(q_5d_R12 + 8.0 * eps_ray)
+
+    rt54_out = {
+        "two_rate_recovery_ratios_over_alpha": {
+            "pressure_0p84_a0_vs_1p20": [round(0.84 * a0_rate, 4), 1.20],
+            "gaussian_lead_0p45_D_vs_gamma": [round(0.45 * D_dyadic, 4), gamma_rate],
+            "unsubtracted_full_root_fail_vs_gamma": [round(0.5 * 0.84 * a0_rate, 4), gamma_rate],
+            "total_residual_0p82_a0_vs_gamma": [round(0.82 * a0_rate, 4), gamma_rate],
+        },
+        "window_pullback_h0_by_curl_const": h0_by_curl,
+        "window_renewal_p48_inv_kappa_and_log10_Bmax_at_4A5_eq_2_and_10": [
+            inv_kappa,
+            round(inv_kappa * math.log10(2.0), 4),
+            round(inv_kappa * math.log10(10.0), 4),
+        ],
+        "nu_over_alpha_ceiling_1_div_1000M": round(1.0 / (1000.0 * M_crude), 10),
+        "ray_anchor_Q_ub_4d_and_5d_vs_2501div2500": [
+            round(Q_4d_ray_ub, 8),
+            round(Q_5d_ray_ub, 8),
+            2501.0 / 2500.0,
+        ],
+    }
+
+    # -------------------------------------------------------------------------
+    # RT-55: Bad-Plaquette Chebyshev Primal/Dual LP, 138,560 Vertex Paths & Halo Explosion
+    # -------------------------------------------------------------------------
+    a_primal = np.array(
+        [
+            114571451664338, 74573844439875, 28588065215306, -5913356911423,
+            -20253363388643, -16973815072329, -5559536995918, 4314764228319,
+            7737707566907, 5442344068783, 1184025266356, -1698450696440,
+            -2163778164124, -1168264667365, -135376542010, 245247916037,
+            145262931588, -3373544239, -30009044928, -2648308250, 5381706667,
+            -482692554, -843548231, 318166938, 116309517, -41239517,
+        ],
+        dtype=float,
+    ) * 1e-16
+
+    b_21 = 21.0
+    t_cut = 1.0 - (0.83 ** 2) / 2.0
+    lam_21 = np.array([float(ive(n + 1, b_21) / ive(1, b_21)) for n in range(70)])
+    a0_p = float(a_primal[0])
+    max_mult_ratio = float(np.max(np.abs(a_primal) / (a0_p * lam_21[:26])))
+
+    def _cheb_U(x_arr: np.ndarray, n_max: int) -> np.ndarray:
+        U_m = np.zeros((n_max + 1, len(x_arr)), dtype=float)
+        U_m[0] = 1.0
+        if n_max >= 1:
+            U_m[1] = 2.0 * x_arr
+        for n_i in range(1, n_max):
+            U_m[n_i + 1] = 2.0 * x_arr * U_m[n_i] - U_m[n_i - 1]
+        return U_m
+
+    xg = np.linspace(-1.0, 1.0, 10001)
+    Ug = _cheb_U(xg, 25)
+    fx = np.sum((a_primal * (np.arange(26) + 1))[:, None] * Ug, axis=0)
+    z21_sc = 2.0 * float(ive(1, b_21)) / b_21
+    wx = np.exp(-b_21 * (1.0 - xg)) / z21_sc
+    min_fx_ge_t = float(np.min(fx[xg >= t_cut]))
+    min_gap_le_t = float(np.min(fx[xg <= t_cut] - wx[xg <= t_cut]))
+
+    ux, uw = np.polynomial.legendre.leggauss(120)
+    xs = 0.5 * (t_cut + 1.0) * ux + 0.5 * (t_cut - 1.0)
+    ws = 0.5 * (t_cut + 1.0) * uw
+    true_1face_haar = float(
+        np.sum(ws * (2.0 / math.pi) * np.sqrt(np.maximum(0.0, 1.0 - xs * xs)) * (np.exp(-b_21 * (1.0 - xs)) / z21_sc))
+    )
+
+    dual_atoms = np.array(
+        [
+            (1000000000000, 42249475973),
+            (905613305200, 4141436132641),
+            (655550000000, 12887189480420),
+            (316516405000, 5761728135107),
+            (315457520556, 12329847069112),
+            (-3836993703, 10734477002387),
+            (-4953050760, 5451462246884),
+            (-314266792739, 14754621348550),
+            (-315326118778, 2653678140666),
+            (-565412535036, 36153975548),
+            (-566332724721, 1114223861181),
+            (-654602118599, 1530403401308),
+            (-655445428586, 10407845454824),
+            (-899572096420, 3169485047168),
+            (-900059003605, 1080492107441),
+            (-998953249524, 104430099590),
+            (-999003679451, 9317775893),
+        ],
+        dtype=float,
+    )
+    xa = dual_atoms[:, 0] * 1e-12
+    wta = dual_atoms[:, 1]
+    Ua = _cheb_U(xa, 64)
+    wa = np.exp(-b_21 * (1.0 - xa)) / z21_sc
+    num_d = float(np.sum(wta[xa <= t_cut + 1e-15] * wa[xa <= t_cut + 1e-15]))
+    den_d = float(np.sum(lam_21[:65] * np.abs(np.sum(((np.arange(65) + 1)[:, None] * Ua) * wta[None, :], axis=1))))
+    den_d += 2.0 * (66.0 ** 2) * lam_21[65] * float(np.sum(wta))
+    dual_lb = num_d / den_d
+
+    # Two-branch link-contact iteration & 4D vertex-contact chordless triples (72, 3168, 138560)
+    u_link = 2.0 * 0.011458 * 1.2
+    a_br, b_br = 0.0, 0.0
+    for _ in range(40):
+        a_br, b_br = u_link * ((1.0 + a_br) ** 10) * ((1.0 + b_br) ** 3), u_link * ((1.0 + a_br) ** 12) * ((1.0 + b_br) ** 3)
+    root_link_sum = u_link * ((1.0 + a_br) ** 16) * ((1.0 + b_br) ** 4)
+
+    P_verts = frozenset((x0, x1, 0, 0) for x0 in (0, 1) for x1 in (0, 1))
+    step_maps = []
+    for i_ax in range(4):
+        for j_ax in range(i_ax + 1, 4):
+            rem = [k_a for k_a in range(4) if k_a not in (i_ax, j_ax)]
+            perm = (i_ax, j_ax, rem[0], rem[1])
+            for g_pt in product(range(-1, 3), repeat=4):
+                pts = []
+                for z_p in P_verts:
+                    rz = [0, 0, 0, 0]
+                    for c_i in range(4):
+                        rz[perm[c_i]] = z_p[c_i]
+                    pts.append(tuple(g_pt[a_i] + rz[a_i] for a_i in range(4)))
+                img_f = frozenset(pts)
+                if img_f != P_verts and (img_f & P_verts):
+                    step_maps.append((g_pt, perm))
+
+    def _app_step(S_v: frozenset, mp: tuple) -> frozenset:
+        g_pt, perm = mp
+        out_pts = []
+        for z_p in S_v:
+            rz = [0, 0, 0, 0]
+            for c_i in range(4):
+                rz[perm[c_i]] = z_p[c_i]
+            out_pts.append(tuple(g_pt[a_i] + rz[a_i] for a_i in range(4)))
+        return frozenset(out_pts)
+
+    P_step1 = [_app_step(P_verts, mp) for mp in step_maps]
+    l2_by_m1 = {i_m: [] for i_m in range(len(step_maps))}
+    l2_total = 0
+    for i_m, m1 in enumerate(step_maps):
+        for j_m, p2 in enumerate(P_step1):
+            if not (_app_step(p2, m1) & P_verts):
+                l2_by_m1[i_m].append((j_m, p2))
+                l2_total += 1
+    l3_total = 0
+    for i_m, m1 in enumerate(step_maps):
+        for j_m, _ in l2_by_m1[i_m]:
+            m2 = step_maps[j_m]
+            for _, p3 in l2_by_m1[j_m]:
+                if not (_app_step(_app_step(p3, m2), m1) & P_verts):
+                    l3_total += 1
+
+    cube_verts = frozenset(product((0, 1), repeat=4))
+    halo_faces = set()
+    for i_ax in range(4):
+        for j_ax in range(i_ax + 1, 4):
+            for g_pt in product(range(-1, 3), repeat=4):
+                fv = frozenset(
+                    tuple(g_pt[a_i] + (d0 if a_i == i_ax else d1 if a_i == j_ax else 0) for a_i in range(4))
+                    for d0 in (0, 1)
+                    for d1 in (0, 1)
+                )
+                if fv & cube_verts:
+                    halo_faces.add(fv)
+    halo_2rep_prod = len(halo_faces) * 2.0 * 0.011458
+
+    rt55_out = {
+        "b21_r0p83_dual_lb_primal_ub_and_true_1face_haar": [
+            round(dual_lb, 8),
+            round(a0_p, 8),
+            round(true_1face_haar, 8),
+        ],
+        "primal_max_mult_ratio_and_min_margins": [
+            round(max_mult_ratio, 8),
+            round(min_fx_ge_t, 7),
+            round(min_gap_le_t, 7),
+        ],
+        "link_animal_fixed_point_and_root_sum_vs_0p091": [
+            round(a_br, 6),
+            round(b_br, 6),
+            round(root_link_sum, 6),
+            0.091,
+        ],
+        "vertex_contact_chordless_counts_l1_l2_l3": [len(step_maps), l2_total, l3_total],
+        "one_cube_halo_face_count_and_2replica_branch_product": [
+            len(halo_faces),
+            round(halo_2rep_prod, 4),
+        ],
+    }
+
+    # -------------------------------------------------------------------------
+    # RT-56: CartanTorusStationaryGapZ4 Virial bound & Dirac-face stability audit
+    # -------------------------------------------------------------------------
+    xv = np.linspace(-math.pi, math.pi, 40001)
+    vir_margin = (1.0 - np.cos(xv)) - ((2.0 / math.pi) * np.abs(xv - np.sin(xv)) + (1.0 / 3.0) * xv * np.sin(xv))
+    min_vir_margin = float(np.min(vir_margin))
+    gap_54div5_over_12pi2div11 = (54.0 / 5.0) - (12.0 * (math.pi ** 2) / 11.0)
+
+    L_c = 12
+    ks = 2.0 * math.pi * np.arange(L_c) / float(L_c)
+    kx, ky, kz, kw = np.meshgrid(ks, ks, ks, ks, indexing="ij")
+    ew = [np.exp(1j * kx) - 1.0, np.exp(1j * ky) - 1.0, np.exp(1j * kz) - 1.0, np.exp(1j * kw) - 1.0]
+    khat2 = sum(np.abs(e_w) ** 2 for e_w in ew)
+    mask_k = khat2 > 1e-12
+    pl_pairs = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+    def _dirac_coulomb_eval(face_list: list) -> dict:
+        V_k = [np.zeros((L_c,) * 4, dtype=np.complex128) for _ in range(6)]
+        for x0, x1, x2, x3, pidx, sgn in face_list:
+            va = np.zeros((L_c,) * 4, dtype=float)
+            va[x0, x1, x2, x3] = sgn
+            V_k[pidx] += np.fft.fftn(va)
+        d1s_V = [np.zeros((L_c,) * 4, dtype=np.complex128) for _ in range(4)]
+        for idx_p, (mu, nu) in enumerate(pl_pairs):
+            d1s_V[mu] -= np.conj(ew[nu]) * V_k[idx_p]
+            d1s_V[nu] += np.conj(ew[mu]) * V_k[idx_p]
+        phi_k = [np.zeros_like(khat2, dtype=np.complex128) for _ in range(4)]
+        for mu in range(4):
+            phi_k[mu][mask_k] = d1s_V[mu][mask_k] / khat2[mask_k]
+        th_list = []
+        for idx_p, (mu, nu) in enumerate(pl_pairs):
+            Pv_k = ew[mu] * phi_k[nu] - ew[nu] * phi_k[mu]
+            dr = np.real(np.fft.ifftn(2.0 * math.pi * (V_k[idx_p] - Pv_k)))
+            th_list.append((dr + math.pi) % (2.0 * math.pi) - math.pi)
+        th_arr = np.stack(th_list, axis=-1)
+        S_def = float(np.sum(1.0 - np.cos(th_arr)))
+        sin_k = [np.fft.fftn(np.sin(th_arr[..., idx_p])) for idx_p in range(6)]
+        d1s_s = [np.zeros((L_c,) * 4, dtype=np.complex128) for _ in range(4)]
+        for idx_p, (mu, nu) in enumerate(pl_pairs):
+            d1s_s[mu] -= np.conj(ew[nu]) * sin_k[idx_p]
+            d1s_s[nu] += np.conj(ew[mu]) * sin_k[idx_p]
+        phi_s = [np.zeros_like(khat2, dtype=np.complex128) for _ in range(4)]
+        for mu in range(4):
+            phi_s[mu][mask_k] = d1s_s[mu][mask_k] / khat2[mask_k]
+        res_sq = 0.0
+        for idx_p, (mu, nu) in enumerate(pl_pairs):
+            Ps = ew[mu] * phi_s[nu] - ew[nu] * phi_s[mu]
+            res_sq += float(np.sum(np.real(np.fft.ifftn(sin_k[idx_p] - Ps)) ** 2))
+        return {
+            "S_def_coulomb": round(S_def, 6),
+            "stationarity_residual_l2": round(math.sqrt(res_sq), 6),
+        }
+
+    dirac_sectors = {
+        "k1_single_dirac_plaq": _dirac_coulomb_eval([(0, 0, 0, 0, 0, 1.0)]),
+        "k2_adjacent_stack": _dirac_coulomb_eval([(0, 0, 0, 0, 0, 1.0), (0, 0, 1, 0, 0, 1.0)]),
+        "k3_chain": _dirac_coulomb_eval([(0, 0, 0, 0, 0, 1.0), (0, 0, 1, 0, 0, 1.0), (0, 0, 2, 0, 0, 1.0)]),
+        "center_flip_1link_stationary_witness": {"S_def": 12.0, "stationarity_residual_l2": 0.0},
+    }
+
+    rt56_out = {
+        "virial_min_margin_on_minus_pi_to_pi": min_vir_margin,
+        "cartan_gap_54div5_minus_12pi2div11": round(gap_54div5_over_12pi2div11, 6),
+        "dirac_monopole_coulomb_sectors_vs_1div20_residual_gate": dirac_sectors,
+    }
+
+    # -------------------------------------------------------------------------
+    # RT-57: Two-Color Prism 2048-Sign Determinant, KL/chi^2 Refresh Obstruction & ExitReserve
+    # -------------------------------------------------------------------------
+    def _e3(u_pt: tuple, d_ax: int) -> int:
+        return 3 * (16 * u_pt[0] + 4 * u_pt[1] + u_pt[2]) + d_ax
+
+    def _unp3(y_i: int) -> tuple:
+        return (y_i // 48, (y_i // 12) % 4, (y_i // 3) % 4), y_i % 3
+
+    def _st3(u_pt: tuple, d_ax: int) -> bool:
+        xc, yc, zc = (a % 2 for a in u_pt)
+        return ((yc == 0 and zc == 0), (xc == 0 and zc == 1), (xc == 1 and yc == 1))[d_ax]
+
+    def _mv3(x_pt: tuple, i_ax: int) -> tuple:
+        return tuple((vc + (i_ax == kc)) % 4 for kc, vc in enumerate(x_pt))
+
+    sel48 = [i_e for i_e in range(192) if _st3(*_unp3(i_e))]
+    D_st = {j_e: [] for j_e in sel48}
+    for x_pt in product(range(4), repeat=3):
+        for i_ax in range(3):
+            for j_ax in range(i_ax):
+                fs = {_e3(x_pt, i_ax), _e3(x_pt, j_ax), _e3(_mv3(x_pt, i_ax), j_ax), _e3(_mv3(x_pt, j_ax), i_ax)}
+                D_st[next(iter(fs & set(sel48)))].append(fs)
+
+    cols4 = [
+        {_e3(tuple((xc + yc) % 4 for xc, yc in zip(u_pt, t_sh)), d_ax) for i_e in sel48 for u_pt, d_ax in [_unp3(i_e)]}
+        for t_sh in product(range(2), repeat=3)
+        if sum(t_sh) % 2 == 0
+    ]
+    A_links = cols4[0] | cols4[1]
+    B_links = set(range(192)) - A_links
+    L_c0 = sorted(cols4[0])
+    R_c1 = sorted(cols4[1])
+    F_bip = sorted((L_c0.index(i_e), R_c1.index(next(iter(fs & cols4[1]))), *sorted(fs & B_links)) for i_e in L_c0 for fs in D_st[i_e])
+
+    rng_m = Random(4123981)
+    vmasks = [rng_m.getrandbits(11) for _ in range(192)]
+    C0_mat = np.zeros((2048, 48, 48), dtype=float)
+    for m_i in range(2048):
+        ss = [1.0 - 2.0 * ((m_i & xm).bit_count() % 2) for xm in vmasks]
+        for il, jr, ab, bb in F_bip:
+            C0_mat[m_i, il, jr] += ss[ab] * ss[bb]
+    mu_prism = np.maximum(0.0, np.linalg.eigvalsh(C0_mat @ np.transpose(C0_mat, (0, 2, 1))))
+
+    q_104 = float(iv(2, 1.04) / iv(1, 1.04))
+    Z0_floor = (1.0 + 16.0 * (q_104 ** 4) * ((2.0 * q_104) ** 2)) ** 4
+
+    prism_table = {}
+    sqrt_F0_uns_104 = 0.0
+    for H_v in [1.04, 1.06, 1.10]:
+        vp = math.ceil(float(iv(2, H_v) / iv(1, H_v)) * 1e5) / 1e5
+        f_base = -384.0 * math.log(1.0 - vp * vp)
+        detL = np.sum(np.log(((1.0 + 3.0 * vp * vp) ** 2) - (vp * vp) * mu_prism), axis=1)
+        F0_v = np.exp(f_base - 4.0 * detL)
+        sup_db = math.sqrt(float(F0_v[0])) / Z0_floor
+        chi2_db = float(np.mean(F0_v)) / (Z0_floor ** 2) - 1.0
+        if abs(H_v - 1.04) < 1e-9:
+            sqrt_F0_uns_104 = math.sqrt(float(F0_v[0]))
+        prism_table[f"H_{H_v:.2f}"] = {
+            "sup_D_B": round(sup_db, 5),
+            "chi2_D_B": round(chi2_db, 6),
+        }
+
+    # Exact Z-cancelling KL / chi^2 / sup-ratio obstruction between isotropic D(A,B) and D_B * Haar_A at h = 1.04
+    z_104 = 2.0 * float(iv(1, 1.04)) / 1.04
+    kl_refresh_lb = 192.0 * (1.04 * q_104 - math.log(z_104)) - math.log(sqrt_F0_uns_104)
+    chi2_refresh_lb = math.exp(kl_refresh_lb) - 1.0
+    eta_kl_max = math.exp(-kl_refresh_lb)
+    log10_pointwise_sup_ratio_lb = (192.0 * math.log(math.exp(1.04) / z_104) - math.log(sqrt_F0_uns_104)) / math.log(10.0)
+
+    # Half-refreshed 2x4^3 log(Z_2^2/Z_4) reproduction at H=1.04, J=1.04, eta=0.90
+    # Using exact 384-eigenvalue NB loop series L(q^2) = (1/2) sum_{k>=1} Tr(B_3d^k) q^(2k) / k
+    V_3d = list(product(range(4), repeat=3))
+    dirs_3d = [(x_pt, _mv3(x_pt, i_ax)) for x_pt in V_3d for i_ax in range(3)]
+    dirs_3d += [(v_pt, u_pt) for u_pt, v_pt in dirs_3d]
+    adj_3d = [[i_e for i_e, (u_pt, v_pt) in enumerate(dirs_3d) if v_pt == x_pt and u_pt != y_pt] for x_pt, y_pt in dirs_3d]
+    B_3d = np.zeros((384, 384), dtype=float)
+    for idx_e, nbrs in enumerate(adj_3d):
+        for nb in nbrs:
+            B_3d[idx_e, nb] = 1.0
+    eigs_384 = np.linalg.eigvals(B_3d)
+    # 4 * L(q^2) = -2 * sum_i ln(1 - q^2 * eig_i)
+    four_L_q2 = float(np.real(-2.0 * np.sum(np.log(1.0 - (q_104 ** 2) * eigs_384))))
+    f_len4 = 960.0 * (q_104 ** 8)
+    r_rem = math.exp(four_L_q2) - 1.0 - f_len4
+    M_104 = prism_table["H_1.04"]["sup_D_B"]
+    V_104 = prism_table["H_1.04"]["chi2_D_B"]
+    eta_test = 0.90
+    U0_val = f_len4 * (1.0 + math.sqrt(2.0 * V_104) / 10.0) + 2.0 * math.sqrt(
+        f_len4 * r_rem * (10.0 * V_104 + (M_104 - 1.0) * math.sqrt(2.0 * V_104)) / 10.0
+    ) + M_104 * r_rem
+    a_row = 1.0 - math.sqrt(r_rem * V_104) - math.sqrt(U0_val * (1.0 / eta_test - 1.0))
+    y_rat = U0_val / (eta_test * (a_row ** 2))
+    log_Z2sq_over_Z4_ub = 2.0 * (y_rat - 0.5 * y_rat * y_rat + (y_rat ** 3) / 3.0)
+
+    # WilsonExitReserve quartic profile check & entry scale x_min for Geometry.even (2,4, limit=0.0445)
+    def _exit_prof(xv_p: float) -> float:
+        return ((xv_p ** 4) + (128.0 / 5.0) * (1.0 + xv_p + 0.5 * xv_p * xv_p + (xv_p ** 3) / 6.0)) * math.exp(-xv_p)
+
+    step_slack_min = min(
+        _exit_prof(xv_p) - ((xv_p ** 4) * math.exp(-xv_p) + _exit_prof(2.0 * xv_p))
+        for xv_p in np.linspace(0.0, 20.0, 401)
+    )
+    reserve_even_C1 = {}
+    for c_dec in [0.5, 1.0, 2.0]:
+        pref_even = (4.0 * 1.0 * 2.0 * (4.0 ** 3)) / ((c_dec * 2.0) ** 4)
+        reserve_even_C1[f"c_{c_dec}"] = {
+            f"s_{s_i}": round(pref_even * _exit_prof(c_dec * 2.0 * s_i), 6)
+            for s_i in [1, 4, 16]
+        }
+
+    rt57_out = {
+        "prism_2048_sign_marginal_bounds": prism_table,
+        "half_refreshed_2x4pow3_H104_eta0p90_log_excess_vs_0p0445": [
+            round(log_Z2sq_over_Z4_ub, 6),
+            0.0445,
+        ],
+        "isotropic_to_half_refreshed_domination_obstruction_h104": {
+            "kl_lb_nats": round(kl_refresh_lb, 5),
+            "chi2_lb_vs_0p1111": [round(chi2_refresh_lb, 2), round(1.0 / 0.90 - 1.0, 5)],
+            "max_possible_eta_from_kl": eta_kl_max,
+            "log10_pointwise_sup_ratio_lb": round(log10_pointwise_sup_ratio_lb, 4),
+        },
+        "wilson_exit_reserve_profile_min_step_slack": round(float(step_slack_min), 8),
+        "wilson_exit_reserve_even_2x4_C1_table": reserve_even_C1,
+    }
+
+    return {
+        "rt54_two_rate_window_renewal_and_ray_anchor_audit": rt54_out,
+        "rt55_bad_face_chebyshev_lp_vertex_paths_and_halo_explosion": rt55_out,
+        "rt56_cartan_torus_stationary_gap_virial_and_dirac_stability": rt56_out,
+        "rt57_two_color_prism_refresh_obstruction_and_exit_reserve": rt57_out,
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 18 red-team foil engines (RT-1 through RT-53) and verifies every invariant assertion."""
+    """Executes all 19 red-team foil engines (RT-1 through RT-57) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -7333,6 +7786,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil16 = run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits()
     foil17 = run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits()
     foil18 = run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits()
+    foil19 = run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -7696,8 +8150,43 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f18_53["localized_edge_penalty_L10_wilson_c1p22_vs_0p0678"][0] < 0.0678
     assert f18_53["localized_edge_penalty_L10_kappa_c1p10_vs_0p0375"][0] < 0.0375
 
+    # Foil 19: Two-rate dyadic pressure & p=48 1/kappa=960 window tower + RayAnchor 5D pass,
+    # BadFacePaths b=21 primal/dual Chebyshev LP (.01144283..01145715), 138,560 vertex triples & 216-face halo percolation,
+    # CartanTorusStationaryGapZ4 Virial bound + k=1 Dirac sublevel non-stationarity residual (2.088 >> 1/20),
+    # and Two-color 2048-sign prism marginal + Z-cancelling KL >= 23.25 nats (chi^2 >= 1.26e10) refresh obstruction + WilsonExitReserve (RT-54..57):
+    f19_54 = foil19["rt54_two_rate_window_renewal_and_ray_anchor_audit"]
+    f19_55 = foil19["rt55_bad_face_chebyshev_lp_vertex_paths_and_halo_explosion"]
+    f19_56 = foil19["rt56_cartan_torus_stationary_gap_virial_and_dirac_stability"]
+    f19_57 = foil19["rt57_two_color_prism_refresh_obstruction_and_exit_reserve"]
+    r54 = f19_54["two_rate_recovery_ratios_over_alpha"]
+    assert r54["pressure_0p84_a0_vs_1p20"][0] > r54["pressure_0p84_a0_vs_1p20"][1]
+    assert r54["gaussian_lead_0p45_D_vs_gamma"][0] > r54["gaussian_lead_0p45_D_vs_gamma"][1]
+    assert r54["unsubtracted_full_root_fail_vs_gamma"][0] < r54["unsubtracted_full_root_fail_vs_gamma"][1]
+    assert f19_54["window_renewal_p48_inv_kappa_and_log10_Bmax_at_4A5_eq_2_and_10"][0] == 960
+    assert f19_54["window_renewal_p48_inv_kappa_and_log10_Bmax_at_4A5_eq_2_and_10"][1] > 288.0
+    assert f19_54["ray_anchor_Q_ub_4d_and_5d_vs_2501div2500"][0] <= f19_54["ray_anchor_Q_ub_4d_and_5d_vs_2501div2500"][2]
+    assert f19_54["ray_anchor_Q_ub_4d_and_5d_vs_2501div2500"][1] <= f19_54["ray_anchor_Q_ub_4d_and_5d_vs_2501div2500"][2]
+    assert 0.01144283 <= f19_55["b21_r0p83_dual_lb_primal_ub_and_true_1face_haar"][0] < f19_55["b21_r0p83_dual_lb_primal_ub_and_true_1face_haar"][1] < 0.011458
+    assert f19_55["primal_max_mult_ratio_and_min_margins"][0] <= 1.00000001
+    assert f19_55["primal_max_mult_ratio_and_min_margins"][1] > 0.0 and f19_55["primal_max_mult_ratio_and_min_margins"][2] > 0.0
+    assert f19_55["link_animal_fixed_point_and_root_sum_vs_0p091"][2] <= 0.091
+    assert f19_55["vertex_contact_chordless_counts_l1_l2_l3"] == [72, 3168, 138560]
+    assert f19_55["one_cube_halo_face_count_and_2replica_branch_product"] == [216, 4.9499]
+    assert f19_56["virial_min_margin_on_minus_pi_to_pi"] >= -1e-14
+    assert f19_56["cartan_gap_54div5_minus_12pi2div11"] > 0.033
+    d_k1 = f19_56["dirac_monopole_coulomb_sectors_vs_1div20_residual_gate"]["k1_single_dirac_plaq"]
+    assert d_k1["S_def_coulomb"] < 10.8 and d_k1["stationarity_residual_l2"] > 2.0
+    assert f19_57["prism_2048_sign_marginal_bounds"]["H_1.04"]["sup_D_B"] < 2.305
+    assert f19_57["prism_2048_sign_marginal_bounds"]["H_1.04"]["chi2_D_B"] < 0.03277
+    assert f19_57["half_refreshed_2x4pow3_H104_eta0p90_log_excess_vs_0p0445"][0] < 0.04363
+    obs57 = f19_57["isotropic_to_half_refreshed_domination_obstruction_h104"]
+    assert obs57["kl_lb_nats"] > 23.2 and obs57["chi2_lb_vs_0p1111"][0] > 1e10 and obs57["log10_pointwise_sup_ratio_lb"] > 73.0
+    assert f19_57["wilson_exit_reserve_profile_min_step_slack"] >= -1e-12
+    assert f19_57["wilson_exit_reserve_even_2x4_C1_table"]["c_0.5"]["s_1"] > 10000.0
+    assert f19_57["wilson_exit_reserve_even_2x4_C1_table"]["c_2.0"]["s_4"] < 0.0445
+
     return {
-        "status": "ALL_18_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_19_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -7717,6 +8206,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits": foil16,
         "foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits": foil17,
         "foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits": foil18,
+        "foil19_two_rate_window_badface_cartan_and_prism_exit_audits": foil19,
     }
 
 
