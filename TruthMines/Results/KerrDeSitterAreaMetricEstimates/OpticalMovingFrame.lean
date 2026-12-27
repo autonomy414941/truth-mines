@@ -303,10 +303,11 @@ theorem optical_normal_condition {μ:ℝ} (hm:μ≠0) {k θ l:OrbitPlane→ℝ}
     exact H.symm.trans (geo j)
   have zero : frameD N' θ q+frameD T' b q=0 := by
     by_contra h
-    have C(j:OrbitSlot):T' q j=0 := (mul_eq_zero.mp (scalar j)).resolve_left (neg_ne_zero.mpr h)
-    have H0:=C 0
-    have H1:=C 1
-    simp [T',tangentFrame] at H0 H1
+    have vanish (j:OrbitSlot):T' q j=0 := (mul_eq_zero.mp (scalar j)).resolve_left (neg_ne_zero.mpr h)
+    have H0:=vanish 0
+    have H1:=vanish 1
+    change Real.exp (-b q)*Real.cos (θ q)/μ=0 at H0
+    change Real.exp (-b q)*Real.sin (θ q)=0 at H1
     have A:Real.cos (θ q)=0:= (mul_eq_zero.mp ((div_eq_zero_iff.mp H0).resolve_right hm)).resolve_left (Real.exp_pos _).ne'
     have B:Real.sin (θ q)=0:= (mul_eq_zero.mp H1).resolve_left (Real.exp_pos _).ne'
     have U:=Real.sin_sq_add_cos_sq (θ q)

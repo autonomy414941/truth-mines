@@ -134,5 +134,76 @@ theorem isometry_direction_constant (hμ:0<μ) {F:Fields} {D O:Set Plane}
   rw [smul_smul,mul_inv_cancel₀ (sub_pos.mpr (after t ht)).ne',one_smul] at P
   rw [←P,N.exp.right_inv (OT (image ht))]
 
+
+/-- A regular point of any distance-isometric parametrization has genuine
+unit normal rays on both sides. The no-corner argument joins these rays
+in the next module; at this stage no differentiability at the joining
+point is assumed. -/
+theorem isometry_two_normal_rays (hμ:0<μ) {F:Fields} {D O:Set Plane}
+    (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
+    (hO:IsOpen O) (hpO:p∈O) (OD:O⊆D)
+    (positive:∀z∈O,0<F.axial z) (same:EqOn a F.k O)
+    {I:Set ℝ} (hI:IsOpen I) {γ:ℝ→Plane} (image:MapsTo γ I D)
+    (isom:∀s∈I,∀t∈I,finiteAreaDistance μ F D (γ s) (γ t)=|s-t|)
+    {t:ℝ}(ht:t∈I) (center:γ t=p) :
+    ∃δ:ℝ,0<δ ∧ ∃u v:Plane,
+      conformalAreaPair μ a p u u=1 ∧ conformalAreaPair μ a p v v=1 ∧
+      (∀s∈Ioo (0:ℝ) δ,γ (t+s)=N.exp (s•u) ∧ γ (t-s)=N.exp (s•v)) := by
+  have qp:completionDensity F (γ t)≠0 := by
+    rw [center]
+    exact mul_ne_zero (positive _ hpO).ne' (Real.exp_pos _).ne'
+  have ct:=regular_isometry_continuousAt hμ hD hK hF hI image isom ht qp
+  have near:=N.exact_normal_distance_near hμ hD hK hF hO hpO OD positive same
+  obtain ⟨W,wW,hW,wp⟩:=mem_nhds_iff.1 near
+  have Wp(z:Plane)(hz:z∈W):z∈O ∧ z∈N.exp.target ∧
+      finiteAreaDistance μ F D p z=radialNorm μ a p (N.exp.symm z) := by
+    have H:=wW hz
+    exact ⟨H.1,H.2.1,H.2.2.2⟩
+  have E : {s | γ s∈W ∧ s∈I}∈𝓝 t := by
+    exact inter_mem (ct.preimage_mem_nhds (hW.mem_nhds (center.symm ▸ wp))) (hI.mem_nhds ht)
+  obtain ⟨δ,d0,bδ⟩:=Metric.mem_nhds_iff.1 E
+  let J:=Ioo (0:ℝ) δ
+  let s0:=δ/2
+  have hS:s0∈J:=⟨half_pos d0,half_lt_self d0⟩
+  have rays (σ:ℝ)(hσ:|σ|=1):
+      ∃u:Plane,conformalAreaPair μ a p u u=1 ∧ ∀s∈J,γ (t+σ*s)=N.exp (s•u) := by
+    let β:=fun s:ℝ=>γ (t+σ*s)
+    have H(s:ℝ)(hs:s∈J):β s∈W ∧ t+σ*s∈I := by
+      apply bδ
+      rw [mem_ball,Real.dist_eq]
+      have zz:|(t+σ*s)-t|=s:=by rw [show (t+σ*s)-t=σ*s by ring,abs_mul,hσ,one_mul,abs_of_pos hs.1]
+      rw [zz];exact hs.2
+    have im:MapsTo β J W:=fun s hs=>(H s hs).1
+    have iso(s:ℝ)(hs:s∈J)(r:ℝ)(hr:r∈J):
+        finiteAreaDistance μ F D (β s) (β r)=|s-r| := by
+      rw [show β s=γ (t+σ*s) from rfl,show β r=γ (t+σ*r) from rfl,
+        isom _ (H s hs).2 _ (H r hr).2,
+        show t+σ*s-(t+σ*r)=σ*(s-r) by ring,abs_mul,hσ,one_mul]
+    have centerDist(s:ℝ)(hs:s∈J):finiteAreaDistance μ F D p (β s)=s-0 := by
+      rw [←center,show β s=γ (t+σ*s) from rfl,isom t ht _ (H s hs).2,
+        show t-(t+σ*s)= -(σ*s) by ring,abs_neg,abs_mul,hσ,one_mul,abs_of_pos hs.1,sub_zero]
+    let u:Plane:=s0⁻¹•N.exp.symm (β s0)
+    have r := N.isometry_direction_constant hμ hD hK hF (OD hpO) hW
+      (fun z hz=>OD (Wp z hz).1) (fun z hz=>(Wp z hz).2.1)
+      (fun z hz=>positive z (Wp z hz).1) (fun z hz=>same (Wp z hz).1)
+      (fun z hz=>(Wp z hz).2.2) isOpen_Ioo (convex_Ioo (0:ℝ) δ).isPreconnected
+      im iso (t0:=0) (fun s hs=>hs.1) centerDist hS
+    have R:radialNorm μ a p (N.exp.symm (β s0))=s0 := by
+      rw [←(Wp _ (im hS)).2.2,centerDist s0 hS,sub_zero]
+    have R2:=Real.sq_sqrt (pair_nonneg μ a p (N.exp.symm (β s0)))
+    change (radialNorm μ a p (N.exp.symm (β s0)))^2=_ at R2
+    rw [R] at R2
+    have un:conformalAreaPair μ a p u u=1 := by
+      change conformalAreaPair μ a p (s0⁻¹•N.exp.symm (β s0)) (s0⁻¹•N.exp.symm (β s0))=1
+      simp only [map_smul,smul_apply,smul_eq_mul]
+      rw [←R2]
+      field_simp [(half_pos d0).ne']
+      ring
+    exact ⟨u,un,fun s hs=>by simpa only [sub_zero] using r s hs⟩
+  obtain ⟨u,hu,ru⟩:=rays 1 (by norm_num)
+  obtain ⟨v,hv,rv⟩:=rays (-1) (by norm_num)
+  refine ⟨δ,d0,u,v,hu,hv,fun s hs=>?_⟩
+  exact ⟨by simpa using ru s hs,by simpa only [neg_mul,one_mul,←sub_eq_add_neg] using rv s hs⟩
+
 end ConformalNormalChart
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
