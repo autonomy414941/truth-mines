@@ -79,6 +79,16 @@ internal proof modules:
      subextremal Kerr–de Sitter cone inclusion `|g_p|² < 18 W_L < 20 W_L`, `E_W ≥ 0` static
      Petrov Type-D closure, compact-domain connected-family cone propagation, Type-D `Υ`
      constancy, and 1D ODE `β = 0` C-metric acceleration exclusion.
+5. **`Claim.allSpinCompactnessConservationAndSolitonCoreExclusion`**:
+   - Global area–modulus–spin conservation (`Λ ∫_0^π A(x) dx + 2π ∫ e^{-a}(V |∇_μ a|² + |∇_μ Y|²/(4 V³)) = 4 π²`,
+     yielding `Λ min(A_b, A_c) ≤ 4 π` under slice minimization), universal principal-eigenvalue
+     conformal scale floor `∃ p₀ ∈ (0, π)², μ⁻² + 1 ≤ 2 Λ e^{2 a(p₀)}`, exact strut-free `2π`-axis
+     `S²`-weighted balance identity breaking conical `KdS / ℤ_k` lens-space rescaling, closed-form
+     `X`-invariant neck ultracold spin ceiling `Λ |J|(u) ≤ (1 / 4) √(2 √3 - 3)` (`u_* = 2 √3 - 3`)
+     and cold-throat area excess `8 π |J|(u) < A_throat(u)` with `ℍ²`-geodesic convexity comparison,
+     universal `x`-independent reference Virasoro `4 Re 𝒬` slice decomposition and `ℝ × [a₂, b₂]`
+     doubly extremal soliton core Routhian geodesic flux vanishing, and self-contained linearized
+     Type-D antisymmetric frame-defect harmonic decoupling (`δN_+ + δN_- = 0 ⟹ f ≡ 0, δT_1 = δT_2 ≡ 0`).
 
 Scope note: The end-to-end PDE claims establish conditional Petrov Type-D rigidity
 (`T₁ = T₂ = 0`, `E ≠ 0`, `N_± / E = -1`) on the reduced conformal PDE predicate
@@ -936,6 +946,153 @@ def Claim.chiralDiracAndMagicSquarePetrovTypeDCriteria : Prop :=
     (∀ y ∈ Ioo a₂ b₂, 0 < Q y) →
     (deriv Q a₂) ^ 2 = (deriv Q b₂) ^ 2 →
     β = 0))
+
+/-- **Claim 5 — All-Spin Area–Modulus–Spin Conservation, Strut-Free `S²` Balance,
+Ultracold Spin Ceiling `Λ |J| ≤ (1 / 4) √(2 √3 - 3)`, Doubly Extremal Soliton Core Flux
+Elimination, and Linearized Type-D Antisymmetric Harmonic Decoupling**. -/
+def Claim.allSpinCompactnessConservationAndSolitonCoreExclusion : Prop :=
+  -- (1) Pointwise & Global Area–Modulus–Spin Conservation, Universal Principal-Eigenvalue Conformal
+  --     Scale Floor, and Exact Strut-Free `S²`-Weighted Balance Identity on `SmoothTwoHorizonConformalEinstein`:
+  ((∀ (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane),
+    ContDiffAt ℝ 2 U p → ContDiffAt ℝ 2 V p → ContDiffAt ℝ 2 a p →
+    U p ≠ 0 → V p ≠ 0 →
+    conformalEqV μ Λ U V a Y p = 0 →
+    conformalEqU μ Λ U V a Y p = 0 →
+    conformalEqA μ U V a Y p = 0 →
+    (μ⁻¹ ^ 2 * dxConformal (fun q => Real.exp (-a q) * (V q * dxConformal a q + dxConformal V q)) p +
+        dyConformal (fun q => Real.exp (-a q) * (V q * dyConformal a q + dyConformal V q)) p =
+      -(Λ * V p * Real.exp (a p) +
+        V p * Real.exp (-a p) * conformalDot μ a a p +
+        Real.exp (-a p) * conformalDot μ Y Y p / (4 * (V p) ^ 3))) ∧
+    (μ⁻¹ ^ 2 * dxConformal (fun q => Real.exp (-a q) * (U q * dxConformal a q + dxConformal U q)) p +
+        dyConformal (fun q => Real.exp (-a q) * (U q * dyConformal a q + dyConformal U q)) p =
+      -(Λ * U p * Real.exp (a p) +
+        U p * Real.exp (-a p) * conformalDot μ a a p -
+        (3 / 4) * U p * Real.exp (-a p) * conformalDot μ Y Y p / (V p) ^ 4))) ∧
+   (∀ (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ),
+    SmoothTwoHorizonConformalEinstein μ Λ U V a Y lam →
+    ((Λ * (∫ x in (0 : ℝ)..Real.pi, horizonAreaFromConformal 0 Real.pi x V a) +
+        2 * Real.pi *
+          (∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+            Real.exp (-a p) *
+              (V p * conformalDot μ a a p + conformalDot μ Y Y p / (4 * (V p) ^ 3))) =
+      4 * Real.pi ^ 2) ∧
+     (Λ * (∫ x in (0 : ℝ)..Real.pi, horizonAreaFromConformal 0 Real.pi x V a) ≤
+      4 * Real.pi ^ 2) ∧
+     ((∀ x ∈ Icc (0 : ℝ) Real.pi,
+        min (horizonAreaFromConformal 0 Real.pi 0 V a)
+            (horizonAreaFromConformal 0 Real.pi Real.pi V a) ≤
+          horizonAreaFromConformal 0 Real.pi x V a) →
+      Λ * min (horizonAreaFromConformal 0 Real.pi 0 V a)
+              (horizonAreaFromConformal 0 Real.pi Real.pi V a) ≤
+        4 * Real.pi)) ∧
+    (((∫ p in orbitRect 0 Real.pi 0 Real.pi,
+        2 * Λ * Real.exp (2 * a p) * (U p * V p) * (Real.sin p.1 * Real.sin p.2)) =
+      (μ⁻¹ ^ 2 + 1) *
+        (∫ p in orbitRect 0 Real.pi 0 Real.pi,
+          (U p * V p) * (Real.sin p.1 * Real.sin p.2))) ∧
+     (∃ p₀ ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+      μ⁻¹ ^ 2 + 1 ≤ 2 * Λ * Real.exp (2 * a p₀))) ∧
+    (((∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+        Real.sin p.2 *
+          (Λ * Real.exp (2 * a p) - 1 +
+            conformalDot μ (fun q => Real.log (V q / Real.sin q.2))
+                           (fun q => Real.log (V q / Real.sin q.2)) p +
+            conformalDot μ Y Y p / (4 * (V p) ^ 4))) =
+      ∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+        Real.sin p.2 * (a p - Real.log (V p / Real.sin p.2))) ∧
+     (-2 * Real.pi ≤
+      ∫ p in Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
+        Real.sin p.2 * (a p - Real.log (V p / Real.sin p.2)))))) ∧
+  -- (2) Universal Ultracold Spin Ceiling (`Λ |J|(u) ≤ (1 / 4) √(2 √3 - 3)`), Strict Cold-Throat
+  --     Area Excess (`8 π |J|(u) < A_throat(u)`), and Intrinsic `ℍ²`-Geodesic Convexity Comparison:
+  (((0 < ultracoldNeckParam ∧ ultracoldNeckParam < 1 ∧ 0 < ultracoldMaxSpin) ∧
+    (∀ u ∈ Icc (0 : ℝ) 1,
+      0 ≤ neckDimensionlessSpin u ∧
+      neckDimensionlessSpin u ≤ ultracoldMaxSpin ∧
+      (neckDimensionlessSpin u = ultracoldMaxSpin ↔ u = ultracoldNeckParam)) ∧
+    (∀ u ∈ Ico (0 : ℝ) 1, 2 * neckDimensionlessSpin u < neckDimensionlessArea u)) ∧
+   ((∀ (u dY : ℝ → ℝ),
+      ContinuousOn u (Icc 0 1) →
+      ContinuousOn (deriv u) (Icc 0 1) →
+      (∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt u (deriv u t) t) →
+      (∀ t ∈ Ioo (0 : ℝ) 1,
+        HasDerivAt (deriv u) (-Real.exp (-(2 * u t)) * (dY t) ^ 2) t) →
+      u 1 - u 0 ≤ deriv u 0) ∧
+    (∀ δa : ℝ, 0 ≤ Real.exp (2 * δa) - 1 - 2 * δa ∧
+      (Real.exp (2 * δa) - 1 - 2 * δa = 0 ↔ δa = 0)))) ∧
+  -- (3) Universal Throat Virasoro Slice Decomposition (`4 Re 𝒬`) and Doubly Extremal Soliton Core
+  --     Routhian Geodesic Flux Elimination on the Infinite Strip `ℝ × [a₂, b₂]`:
+  ((∀ (μ Λ : ℝ) (S : Set OrbitPlane) (q k u Y S₀ k₀ : OrbitPlane → ℝ) (p : OrbitPlane),
+    IsOpen S → p ∈ S →
+    ContDiffOn ℝ 2 q S → ContDiffOn ℝ 2 k S →
+    ContDiffOn ℝ 2 S₀ S → ContDiffOn ℝ 2 k₀ S →
+    (∀ r ∈ S, dxConformal k₀ r = 0) →
+    (∀ r ∈ S, dyConformal S₀ r = S₀ r * dyConformal k₀ r) →
+    routhianELk μ Λ (fun r => S₀ r * q r) k u p = 0 →
+    routhianConstraintC μ Λ k u Y p = 0 →
+    let ρ : OrbitPlane → ℝ := fun r => S₀ r * q r
+    let dk : OrbitPlane → ℝ := fun r => k r - k₀ r
+    4 * (routhianQuadraticDiffQ μ ρ k u Y p).re =
+      2 * ρ p * μ⁻¹ ^ 2 * dxConformal (dxConformal dk) p -
+        2 * μ⁻¹ ^ 2 * dxConformal ρ p * dxConformal dk p +
+        ρ p * μ⁻¹ ^ 2 * ((dxConformal u p) ^ 2 + Real.exp (-(2 * u p)) * (dxConformal Y p) ^ 2) -
+        2 * dyConformal (fun r => S₀ r * dyConformal q r - ρ r * dyConformal dk r) p) ∧
+   (∀ (μ Λ a₂ b₂ : ℝ) (Ωstrip : Set OrbitPlane)
+      (U₁ V₁ a₁f Y₁ dk du₀ dY₀ : OrbitPlane → ℝ),
+    a₂ < b₂ → IsOpen Ωstrip → (univ : Set ℝ) ×ˢ Icc a₂ b₂ ⊆ Ωstrip →
+    ContDiffOn ℝ 1
+      (fun p => μ⁻¹ ^ 2 * routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 0 p) Ωstrip →
+    ContDiffOn ℝ 1
+      (routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 1) Ωstrip →
+    ContDiffOn ℝ 2 U₁ ((univ : Set ℝ) ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 2 V₁ ((univ : Set ℝ) ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 2 Y₁ ((univ : Set ℝ) ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 2 dk ((univ : Set ℝ) ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 du₀ ((univ : Set ℝ) ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 1 dY₀ ((univ : Set ℝ) ×ˢ Ioo a₂ b₂) →
+    (∀ p ∈ (univ : Set ℝ) ×ˢ Ioo a₂ b₂, 0 < U₁ p ∧ 0 < V₁ p) →
+    (∀ p ∈ (univ : Set ℝ) ×ˢ Ioo a₂ b₂, conformalEqV μ Λ U₁ V₁ a₁f Y₁ p = 0) →
+    (∀ p ∈ (univ : Set ℝ) ×ˢ Ioo a₂ b₂, conformalEqU μ Λ U₁ V₁ a₁f Y₁ p = 0) →
+    (∀ p ∈ (univ : Set ℝ) ×ˢ Ioo a₂ b₂, conformalEqY μ U₁ V₁ Y₁ p = 0) →
+    (∀ p ∈ (univ : Set ℝ) ×ˢ Ioo a₂ b₂,
+      0 ≤ routhianFirstVarResidual μ Λ V₁ a₁f Y₁ dk du₀ dY₀ p) →
+    (∀ x : ℝ,
+      routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 1 (x, a₂) = 0 ∧
+      routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 1 (x, b₂) = 0) →
+    Tendsto
+      (fun R : ℝ => ∫ y in a₂..b₂,
+        (μ⁻¹ ^ 2 * routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 0 (R, y) -
+          μ⁻¹ ^ 2 * routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 0 (-R, y)))
+      atTop (𝓝 0) →
+    ∀ p ∈ (univ : Set ℝ) ×ˢ Ioo a₂ b₂,
+      routhianFirstVarResidual μ Λ V₁ a₁f Y₁ dk du₀ dY₀ p = 0)) ∧
+  -- (4) Self-Contained Linearized Type-D Antisymmetric Mode Harmonic Decoupling (`δN_+ + δN_- = 0 ⟹ f ≡ 0`):
+  (∀ (μ a₁ b₁ a₂ b₂ : ℝ) (a : OrbitPlane → ℝ)
+     (E A C f dT₁ dT₂ dMp dMm : OrbitPlane → ℂ),
+    μ ≠ 0 → a₁ < b₁ → a₂ < b₂ →
+    ContinuousOn f (orbitRect a₁ b₁ a₂ b₂) →
+    ContDiffOn ℝ 2 (fun q => (f q).re) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    ContDiffOn ℝ 2 (fun q => (f q).im) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      DifferentiableAt ℝ (fun q => (A q).re) p ∧ DifferentiableAt ℝ (fun q => (A q).im) p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ A p = C p * A p + (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * E p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, dMp p = E p * f p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, dMm p = -E p * f p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, dT₁ p = dbarConformal μ f p + A p * f p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂, dT₂ p = -dzConformal μ f p - C p * f p) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dzConformal μ dT₁ p = (3 / 2 : ℂ) * (Real.exp (2 * a p) : ℂ) * dMp p - A p * dT₂ p) →
+    (∀ p ∈ orbitRect a₁ b₁ a₂ b₂,
+      (p.1 = a₁ ∨ p.1 = b₁ ∨ p.2 = a₂ ∨ p.2 = b₂) → f p = 0) →
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      4 * dzConformal μ (dbarConformal μ f) p = 0 ∧
+      conformalLaplacian μ (fun q => (f q).re) p = 0 ∧
+      conformalLaplacian μ (fun q => (f q).im) p = 0) ∧
+    (∀ p ∈ orbitRect a₁ b₁ a₂ b₂, f p = 0) ∧
+    (∀ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
+      dMp p = 0 ∧ dMm p = 0 ∧ dT₁ p = 0 ∧ dT₂ p = 0))
 
 end TruthMines.Results.KerrDeSitterUniqueness
 end

@@ -469,5 +469,27 @@ def staticNariaiV (Λ : ℝ) (p : OrbitPlane) : ℝ :=
 def staticNariaiA (Λ : ℝ) (_p : OrbitPlane) : ℝ :=
   -(1 / 2) * Real.log Λ
 
+/-! ### 6. Closed-Form `X`-Invariant Neck & Ultracold Spin-Ceiling Definitions -/
+
+/-- Dimensionless angular momentum `Λ |J|(u) = 3 √u (1 - u) / (3 - u)²` of the smooth `2π`-axis-regular
+`X`-translation-invariant cosmological neck family (`u ∈ [0, 1]`). -/
+def neckDimensionlessSpin (u : ℝ) : ℝ :=
+  3 * Real.sqrt u * (1 - u) / (3 - u) ^ 2
+
+/-- Normalized dimensionless horizon/throat area `Λ A_neck(u) / (4 π) = 3 (1 - u) / (3 - u)`
+of the `X`-translation-invariant cosmological neck family (`u ∈ [0, 1]`). -/
+def neckDimensionlessArea (u : ℝ) : ℝ :=
+  3 * (1 - u) / (3 - u)
+
+/-- Unique ultracold neck parameter `u_* = 2 √3 - 3 ∈ (0, 1)` separating rotating Kerr–Nariai
+(`0 ≤ u < 2 √3 - 3`) from cold extremal `AdS₂` throats (`2 √3 - 3 < u < 1`). -/
+def ultracoldNeckParam : ℝ :=
+  2 * Real.sqrt 3 - 3
+
+/-- Universal cosmological `N = 2` dimensionless spin ceiling
+`Λ J_max = (1 / 4) √(2 √3 - 3)` attained uniquely at `u = ultracoldNeckParam`. -/
+def ultracoldMaxSpin : ℝ :=
+  (1 / 4) * Real.sqrt (2 * Real.sqrt 3 - 3)
+
 end TruthMines.Results.KerrDeSitterUniqueness
 end
