@@ -35,16 +35,18 @@ Question 11.4 on p. 20; see also `arXiv:2509.23079v2`, Question 11.2.2 on p. 41)
   under the weaker assumption that `σ_E` restricts to the image of `ev_E` as an injective map
   (considering also twisted sheaves as we did in Section 2)?"*
 
-`Claim.markmanQuestion11_4Disproof` states that in every complex dimension `g ≥ 3` (with `g > 3`
-obtained by principally polarized product pullback from the foundational principally polarized
-threefold `g = 3`, so its Chern character lies in the divisor subring and refutes the general
-weak-semiregularity implication without testing Markman's §12 Weil-class secant objects), there
-exist a proper 1-parameter holomorphic family `proj : 𝒴 → B` of **principally polarized**
-projective complex abelian `g`-folds (`PrincipalMarking (F.R t) (Fin g)`) along a symmetric Siegel
-period curve over an open disk `B = Metric.ball (0 : ℂ) ε` (`ε > 0`) and an untwisted, simple
-(`dim_ℂ End_𝒪(E₀) = 1`) rank-`4` native holomorphic vector bundle `E₀` over the central fiber
-`Y₀ = ComplexTorus L₀` with `ch₁(E₀) = 0` (so `κ(E₀) = ch(E₀)`; trivializing `det(E₀)` via a
-fourth-root `Pic⁰` twist leaves `ch(E₀)` and `Ext^*(E₀, E₀)` unchanged) such that:
+`Claim.markmanQuestion11_4Disproof` resolves the deformation question of Question 11.4 in the
+negative, centered on a foundational **principally polarized abelian threefold** (`g = 3`) counterexample
+and extended to every complex dimension `g ≥ 3` as a principally polarized product-pullback
+corollary (so for `g > 3` the Chern character lies in the divisor subring and refutes the general
+weak-semiregularity implication without testing Markman's §12 Weil-class secant objects). For every
+`g ≥ 3`, there exist a proper 1-parameter holomorphic family `proj : 𝒴 → B` of **principally
+polarized** projective complex abelian `g`-folds (`PrincipalMarking (F.R t) (Fin g)`) along a
+symmetric Siegel period curve over an open disk `B = Metric.ball (0 : ℂ) ε` (`ε > 0`) and an
+untwisted, simple (`dim_ℂ End_𝒪(E₀) = 1`) rank-`4` native holomorphic vector bundle `E₀` over the
+central fiber `Y₀ = ComplexTorus L₀` with `ch₁(E₀) = 0` (so `κ(E₀) = ch(E₀)`, with `det(E₀)`
+further normalized to `𝒪_{Y₀}` by a `Pic⁰` twist leaving `ch(E₀)` and `Ext^*(E₀, E₀)` unchanged)
+such that:
 
 1. Every Chern character component `ch_p(E₀)` (`p ≥ 0`) is rational on `L₀` and its flat
    Gauss–Manin transport remains of pure Hodge type `(p, p)` on every fiber `Y_t` (`t ∈ B`), and
@@ -57,17 +59,17 @@ fourth-root `Pic⁰` twist leaves `ch(E₀)` and `Ext^*(E₀, E₀)` unchanged) 
    `σ_{E₀} : Ext²(E₀, E₀) → ⨁_{q=0}^{g-2} H^{q,q+2}(Y₀)` obey Buchweitz–Flenner commutativity
    `σ_{E₀} ∘ ev_{E₀} = (− ⌟ ch(E₀))`, `σ_{E₀}` restricts to an **injective** linear map on
    `im(ev_{E₀})` (of rank `6` at `g = 3`), while `ev_{E₀}` is **not surjective** and `σ_{E₀}` is
-   **not injective** on all of `Ext²(E₀, E₀)` (answering the first part of Question 11.4 on
-   Lemma 11.3);
+   **not injective** on all of `Ext²(E₀, E₀)` (exhibiting on `E₀` the failure of Lemma 11.3
+   without surjectivity of `ev`, alongside Markman's p. 20 remark on his Proposition 11.1(4));
 3. For **every** open analytic neighborhood `U ⊆ B` of `0`, `E₀` admits **neither** an untwisted
    holomorphic vector-bundle extension over `proj⁻¹(U)` **nor** a Čech `θ`-twisted holomorphic
    `GL₄(ℂ)`-extension over `proj⁻¹(U)` (for any nonvanishing holomorphic `2`-cocycle `θ`, ruling
    out all projective `PGL₄`, Azumaya, and `μ_r`-gerbe extensions as in Markman §2, p. 7),
-   answering the second part of Question 11.4 on Theorem 2.1. (Informally, because `E₀` is locally
-   free on `Y₀` and `proj` is proper, Nakayama's lemma implies any *`U`-flat* coherent or
-   `θ`-twisted `U`-flat coherent analytic extension of `E₀` over `proj⁻¹(U)` would be locally free
-   of rank `4` over `proj⁻¹(U')` for some smaller open neighborhood `0 ∈ U' ⊆ U`; the formal Lean
-   claim checks the locally free and Čech-twisted locally free statements directly.)
+   refuting the weakened Semi-regularity Theorem 2.1 half of Question 11.4. (Informally, because
+   `E₀` is locally free on `Y₀` and `proj` is proper, Nakayama's lemma implies any *`U`-flat*
+   coherent or `θ`-twisted `U`-flat coherent analytic extension of `E₀` over `proj⁻¹(U)` would be
+   locally free of rank `4` over `proj⁻¹(U')` for some smaller open neighborhood `0 ∈ U' ⊆ U`; the
+   formal Lean claim checks the locally free and Čech-twisted locally free statements directly.)
 -/
 
 @[expose] public section
