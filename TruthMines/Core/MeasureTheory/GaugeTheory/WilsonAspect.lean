@@ -219,4 +219,3 @@ theorem exit_fast {L : ℕ} [NeZero L] {r : ℝ} (hβ : 0 ≤ β) (hx : 0 ≤ x)
   exact even_fast_rate hβ (he.trans (by linarith)) hr hrt hL
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonShapeTwo.Aspect
-

@@ -174,4 +174,3 @@ theorem apply_moves {t' m' y' : ℕ} [NeZero t'] [NeZero m'] (hβ : 0 ≤ β)
         (clear hg hxy) h)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonShapeTwo.Aspect
-

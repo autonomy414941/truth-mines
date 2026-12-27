@@ -133,4 +133,3 @@ theorem valid_three_wide : (adjacent 3 0.004975).Valid := by
 
 end WilsonBallBridge.Geometry
 end TruthMines.Core.MeasureTheory.GaugeTheory
-

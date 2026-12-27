@@ -183,4 +183,3 @@ theorem criterion (hβ : 0 ≤ β)
   exact exit_fast (t := 25) hβ (by norm_num [unit]) (by norm_num [unit]) h₁ hr hrt hL
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonShapeTwo.Aspect
-

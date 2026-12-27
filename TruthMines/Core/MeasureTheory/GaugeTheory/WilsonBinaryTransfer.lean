@@ -319,4 +319,3 @@ theorem rotate_step (hp : HasSum p 1) (hn : ∀ k, 0 ≤ p k) (ht : ∀ k, p k �
 end
 
 end BinaryTransfer
-
