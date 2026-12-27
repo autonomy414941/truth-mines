@@ -43,18 +43,18 @@ variable (d : Slots)
 
 end Slots
 
-variable {F G : ℝ → Mat} {A B : Side} {h u v w z a : ℝ}
+variable {F G : ℝ → Mat} {A B : Side} {h u v w z a α γ : ℝ}
 
-theorem EndData.near_symm (p : EndData A h B F G u v) (a : ℝ) :
+theorem EndData.near_symm (p : EndData A h B F G u v α) (a : ℝ) :
     ∀ᶠ x in 𝓝[≠] a, (F x)ᵀ = F x :=
   (avoid_near _ a).mono p.symmetric
 
-theorem EndData.corner_pos (p : EndData A h B F G u v) (hh : 0 ≤ h)
+theorem EndData.corner_pos (p : EndData A h B F G u v α) (hh : 0 ≤ h)
     (ha : a ∈ A.sites.erase h) : h < a ∧ 0 < a := by
   have ht := lt_of_le_of_ne (p.bounds a (mem_erase.mp ha).2).1 (mem_erase.mp ha).1.symm
   exact ⟨ht,hh.trans_lt ht⟩
 
-theorem EndData.zero_iff (p : EndData A h B F G u v) (hh : 0 ≤ h) :
+theorem EndData.zero_iff (p : EndData A h B F G u v α) (hh : 0 ≤ h) :
     0 ∈ A.sites ↔ h=0 :=
   ⟨fun hz => le_antisymm (p.bounds _ hz).1 hh,fun he => he ▸ p.horizon_mem⟩
 
@@ -62,12 +62,12 @@ namespace Expansion
 
 variable (p : Expansion (A.poles h B) h A.offset F)
 
-theorem ordinary (e : EndData A h B F G u v) (hm : MinorOrder (A.poles h B) h F)
+theorem ordinary (e : EndData A h B F G u v α) (hm : MinorOrder (A.poles h B) h F)
     (ha : a ∈ A.poles h B) (hn : a≠0) : ∃ c : Column, ∀ i j, p.R a i j = c i*c j := by
   simpa only [top,hn,and_false,↓reduceIte] using
     (p.leading ha).factor (e.near_symm a) (e.signs a ha) hm ha (.inl hn)
 
-theorem central (e : EndData A h B F G u v) (hz : h ∈ B.sites)
+theorem central (e : EndData A h B F G u v α) (hz : h ∈ B.sites)
     (hm : MinorOrder (A.poles h B) h F) :
     ∃ m n : Column, (∀ i j, p.D i j = (if h=0 then (m i-n i)*(m j-n j) else 0)) ∧
       (∀ i j, p.R h i j = m i*m j-(if h=0 then n i*n j else 0)) ∧
@@ -82,7 +82,7 @@ theorem central (e : EndData A h B F G u v) (hz : h ∈ B.sites)
   obtain ⟨n,h₂⟩ := (p.leading h₀).opposite (e.near_symm 0) (e.signs 0 h₀) hm h₀ hh
   exact ⟨m,n,by simp [p.extra hh,hh],by simpa [hh] using h₁,by simpa [top,hh] using h₂⟩
 
-theorem time_zero (q : EndData B h A G F w z)
+theorem time_zero (q : EndData B h A G F w z γ)
     (hh : 0 ≤ h) (ha : a ∈ B.sites.erase h) : p.R (h-a) 0 0 = 0 := by
   have he : h-a ≠ 0 := sub_ne_zero.mpr (q.corner_pos hh ha).1.ne
   have hl := (p.simple (Side.far (mem_erase.mp ha).2) (fun ht => he ht.2) 0 0).comp (reflect h a)
@@ -91,7 +91,7 @@ theorem time_zero (q : EndData B h A G F w z)
   refine tendsto_nhds_unique hl (hv.congr' ?_)
   exact Eventually.of_forall fun x => by simp only [Function.comp_apply]; ring
 
-theorem slots (e : EndData A h B F G u v) (q : EndData B h A G F w z)
+theorem slots (e : EndData A h B F G u v α) (q : EndData B h A G F w z γ)
     (hh : 0 ≤ h) (hm : MinorOrder (A.poles h B) h F) :
     ∃ d : Slots, d.supported B h ∧ p.D = d.second h ∧
       ∀ x ∈ A.poles h B, p.R x = d.residue A B h x := by
