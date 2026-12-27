@@ -39,6 +39,29 @@ theorem exists_integral_short_scale (A B : K) :
   refine ⟨u,an*ad^3*bd^4,bn*ad^6*bd^5,?_,?_⟩ <;>
     simp [u] <;> field_simp
 
+/-- Every elliptic equation over a number field admits a genuinely
+isomorphic integral equation with nonzero discriminant. -/
+theorem exists_integral_elliptic_model (W : WeierstrassCurve K) [W.IsElliptic] :
+    ∃ (I : WeierstrassCurve (𝓞 K)) (C : VariableChange K),
+      C • W = I.baseChange K ∧ I.Δ ≠ 0 := by
+  obtain ⟨C,A,B,hm⟩ := exists_short_model W
+  obtain ⟨u,A₀,B₀,hA₀,hB₀⟩ := exists_integral_short_scale A B
+  let D : VariableChange K := ⟨u⁻¹,0,0,0⟩
+  let I := shortWeierstrassCurve A₀ B₀
+  have hWI : (D*C) • W = I.baseChange K := by
+    rw [mul_smul,hm]
+    change ((⟨u⁻¹,0,0,0⟩:VariableChange K) • shortWeierstrassCurve A B) = I.baseChange K
+    rw [short_scale_change,← hA₀,← hB₀]
+    exact (TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwist.shortWeierstrassCurve_map_ringHom
+      (algebraMap (𝓞 K) K) A₀ B₀).symm
+  have hΔ : I.Δ ≠ 0 := by
+    intro he
+    apply ((D*C) • W).isUnit_Δ.ne_zero
+    rw [hWI]
+    change (I.map (algebraMap (𝓞 K) K)).Δ=0
+    rw [WeierstrassCurve.map_Δ,he,map_zero]
+  exact ⟨I,D*C,hWI,hΔ⟩
+
 variable {L : Type*} [Field L] [NumberField L] [Algebra K L]
 
 omit [NumberField L] in
