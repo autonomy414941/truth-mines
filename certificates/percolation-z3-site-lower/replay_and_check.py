@@ -9,6 +9,14 @@ import subprocess
 import sys
 
 
+def _decode_stream(data: bytes | str | None) -> str:
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return data
+
+
 def main(argv: list[str] | None = None) -> int:
     args_list = list(sys.argv[1:] if argv is None else argv)
     if "--" not in args_list:
@@ -30,13 +38,38 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=int, default=42900)
     args = parser.parse_args(opt_args)
 
-    p1 = subprocess.run(
-        enum_cmd,
-        capture_output=True,
-        text=True,
-        timeout=args.timeout,
-        check=False,
-    )
+    out_path = args.output.resolve()
+    ref_path = args.match_certificate.resolve()
+    if out_path == ref_path or (
+        args.output.exists()
+        and args.match_certificate.exists()
+        and args.output.samefile(args.match_certificate)
+    ):
+        sys.stderr.write("error: --output and --match-certificate must not refer to the same file\n")
+        return 2
+
+    try:
+        p1 = subprocess.run(
+            enum_cmd,
+            capture_output=True,
+            text=True,
+            timeout=args.timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        partial_out = _decode_stream(exc.stdout)
+        partial_err = _decode_stream(exc.stderr)
+        if partial_out:
+            sys.stdout.write(partial_out)
+            sys.stdout.flush()
+        if partial_err:
+            sys.stderr.write(partial_err)
+            sys.stderr.flush()
+        args.output.write_text(partial_out, encoding="utf-8")
+        sys.stderr.write(f"error: enumerator timed out after {args.timeout}s\n")
+        sys.stderr.flush()
+        return 124
+
     if p1.stdout:
         sys.stdout.write(p1.stdout)
         sys.stdout.flush()

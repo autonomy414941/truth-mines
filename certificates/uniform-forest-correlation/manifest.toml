@@ -102,6 +102,69 @@ timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["witness is not biconnected"]
 
+[[claims.checks]]
+name = "replay-witness-relabeled-positive"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import csv, pathlib, sys; sys.path.insert(0, sys.argv[1]); import verify; rows = list(csv.DictReader(pathlib.Path(sys.argv[2]).open(encoding='utf-8'))); exp = next(r for r in rows if r['witness_graph6']); n, edges = verify.read_graph6(exp['witness_graph6']); swaps = [[b if i == a else (a if i == b else i) for i in range(n)] for a in range(n) for b in range(a + 1, n)]; perm = next(p for p in swaps if verify.encode_graph6(n, tuple(sorted((min(p[u], p[v]), max(p[u], p[v])) for u, v in edges))) != exp['witness_graph6']); g6 = verify.encode_graph6(n, tuple(sorted((min(perm[u], perm[v]), max(perm[u], perm[v])) for u, v in edges))); mp = lambda s: (lambda u, v: f'{min(perm[u], perm[v])}-{max(perm[u], perm[v])}')(*map(int, s.split('-'))); act = dict(exp, witness_graph6=g6, edge_e=mp(exp['edge_e']), edge_f=mp(exp['edge_f'])); verify.verify_replay_witness(act, exp, 9, False); print('PASS: relabeled replay witness')",
+  "{family_dir}",
+  "{family_dir}/nine-vertices.csv",
+]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = ["PASS: relabeled replay witness"]
+
+[[claims.checks]]
+name = "reject-graph6-trailing-chars"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; sys.path.insert(0, sys.argv[1]); import verify; verify.read_graph6('H???CA@?')",
+  "{family_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["malformed graph6 length"]
+
+[[claims.checks]]
+name = "reject-graph6-nonzero-padding"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; sys.path.insert(0, sys.argv[1]); import verify; verify.read_graph6('I???????@')",
+  "{family_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["nonzero graph6 padding bits"]
+
+[[claims.checks]]
+name = "reject-replay-witness-nonbiconnected"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import csv, pathlib, sys; sys.path.insert(0, sys.argv[1]); import verify; rows = list(csv.DictReader(pathlib.Path(sys.argv[2]).open(encoding='utf-8'))); exp = next(r for r in rows if r['edges'] == '13'); act = dict(exp, witness_graph6='I?BDAbr_?', edge_e='2-6', edge_f='3-7', witness_forests='4216', min_nonzero_margin='256'); verify.verify_replay_witness(act, exp, 10, True)",
+  "{family_dir}",
+  "{family_dir}/ten-vertices.csv",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["regenerated witness is not biconnected"]
+
+[[claims.checks]]
+name = "reject-replay-witness-tampered-ratio"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import csv, pathlib, sys; sys.path.insert(0, sys.argv[1]); import verify; rows = list(csv.DictReader(pathlib.Path(sys.argv[2]).open(encoding='utf-8'))); exp = next(r for r in rows if r['witness_graph6']); n, edges = verify.read_graph6(exp['witness_graph6']); swaps = [[b if i == a else (a if i == b else i) for i in range(n)] for a in range(n) for b in range(a + 1, n)]; perm = next(p for p in swaps if verify.encode_graph6(n, tuple(sorted((min(p[u], p[v]), max(p[u], p[v])) for u, v in edges))) != exp['witness_graph6']); g6 = verify.encode_graph6(n, tuple(sorted((min(perm[u], perm[v]), max(perm[u], perm[v])) for u, v in edges))); mp = lambda s: (lambda u, v: f'{min(perm[u], perm[v])}-{max(perm[u], perm[v])}')(*map(int, s.split('-'))); act = dict(exp, witness_graph6=g6, edge_e=mp(exp['edge_e']), edge_f=mp(exp['edge_f'])); bad_exp = dict(exp, min_nonzero_margin=str(int(exp['min_nonzero_margin']) + 1)); verify.verify_replay_witness(act, bad_exp, 9, False)",
+  "{family_dir}",
+  "{family_dir}/nine-vertices.csv",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["regenerated witness margin ratio mismatch"]
+
 [[claims]]
 id = "full-nine-and-ten-vertex-census"
 summary = "Replay the complete 9-vertex census (274,668 graphs) and 10-vertex biconnected census (12,005,168 catalogue graphs) using nauty geng."

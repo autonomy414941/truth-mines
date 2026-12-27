@@ -46,10 +46,22 @@ def is_biconnected(n, edges):
 
 
 def read_graph6(line):
+    require(bool(line), "empty graph6 record")
+    require(not line.startswith(">>graph6<<"), f"unexpected graph6 header: {line!r}")
     n = ord(line[0]) - 63
+    require(0 <= n <= 62, f"unsupported or invalid graph6 order byte: {line!r}")
+    for c in line[1:]:
+        val = ord(c) - 63
+        require(0 <= val <= 63, f"invalid graph6 data byte in {line!r}")
+    need_bits = n * (n - 1) // 2
+    need_chars = (need_bits + 5) // 6
+    require(len(line) == 1 + need_chars, f"malformed graph6 length in {line!r}")
     bits = "".join(f"{ord(c) - 63:06b}" for c in line[1:])
+    require(all(b == "0" for b in bits[need_bits:]), f"nonzero graph6 padding bits in {line!r}")
     edges = [(u, v) for v in range(n) for u in range(v)]
-    return n, tuple(edge for edge, bit in zip(edges, bits) if bit == "1")
+    result = tuple(edge for edge, bit in zip(edges, bits) if bit == "1")
+    require(encode_graph6(n, result) == line, f"non-canonical graph6 record: {line!r}")
+    return n, result
 
 
 def encode_graph6(n, edges):
@@ -429,6 +441,8 @@ def verify_witnesses(census, report, n, geng, biconnected_only, witnesses_only):
 
 def verify_replay_witness(act, exp, order, biconnected_only):
     if not exp["witness_graph6"]:
+        for key in ("min_nonzero_margin", "witness_forests"):
+            require(act[key] == exp[key], f"census mismatch on zero-margin row edge={exp['edges']} {key}: {act[key]} != {exp[key]}")
         for key in ("witness_graph6", "edge_e", "edge_f"):
             require(act[key] == "", f"unexpected witness on zero-margin row edge={exp['edges']}: {act[key]}")
         return
@@ -437,6 +451,8 @@ def verify_replay_witness(act, exp, order, biconnected_only):
         exp["edge_e"],
         exp["edge_f"],
     ):
+        for key in ("min_nonzero_margin", "witness_forests"):
+            require(act[key] == exp[key], f"census mismatch on edge={exp['edges']} {key}: {act[key]} != {exp[key]}")
         return
     record = act["witness_graph6"]
     require(bool(record), f"missing regenerated witness on edge={exp['edges']}")
@@ -457,13 +473,20 @@ def verify_replay_witness(act, exp, order, biconnected_only):
     counts = witness_counts(order, edges, e, f)
     total = sum(counts)
     gap = counts[1] * counts[2] - counts[0] * counts[3]
+    require(total > 0 and gap > 0, f"non-positive regenerated witness metrics on {record}: gap={gap}, total={total}")
     require(
-        total == int(exp["witness_forests"]),
-        f"regenerated witness forest count mismatch on {record}: {total} != {exp['witness_forests']}",
+        total == int(act["witness_forests"]),
+        f"regenerated witness forest count mismatch on {record}: {total} != {act['witness_forests']}",
     )
     require(
-        gap == int(exp["min_nonzero_margin"]),
-        f"regenerated witness margin mismatch on {record}: {gap} != {exp['min_nonzero_margin']}",
+        gap == int(act["min_nonzero_margin"]),
+        f"regenerated witness margin mismatch on {record}: {gap} != {act['min_nonzero_margin']}",
+    )
+    exp_gap = int(exp["min_nonzero_margin"])
+    exp_total = int(exp["witness_forests"])
+    require(
+        gap * exp_total * exp_total == exp_gap * total * total,
+        f"regenerated witness margin ratio mismatch on {record}: {gap}/{total}^2 != {exp_gap}/{exp_total}^2",
     )
 
 
@@ -484,7 +507,7 @@ def replay_full_census(census, expected_csv, order, geng, biconnected_only, work
         expected_rows = list(csv.DictReader(stream))
     require(len(actual_rows) == len(expected_rows), "row count mismatch against reference CSV")
     for act, exp in zip(actual_rows, expected_rows):
-        for key in ("edges", *METRICS, "min_nonzero_margin", "witness_forests"):
+        for key in ("edges", *METRICS):
             require(act[key] == exp[key], f"census mismatch on edge={exp['edges']} {key}: {act[key]} != {exp[key]}")
         verify_replay_witness(act, exp, order, biconnected_only)
     print(f"order {order}: full nauty+census replay matched {expected_csv.name}")

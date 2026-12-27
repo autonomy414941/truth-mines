@@ -47,7 +47,7 @@ neighbourhood of $0.277874$).
   binding against `certificate.txt`.
 - `replay_and_check.py` — wrapper running the C++20 enumerator, saving its output,
   and passing it to `check_certificate.py --match-certificate certificate.txt`.
-- `manifest.toml` — machine-readable verification manifest (`tier = "heavy"`).
+- `manifest.toml` — machine-readable verification manifest defining both a `standard` claim (stored certificate and `replay_and_check.py` wrapper controls) and a `heavy` claim (C++20 length-17 enumeration).
 
 ## Independent verification
 
@@ -77,6 +77,6 @@ python3 -E -B -O replay_and_check.py \
 /tmp/z3_verify 14 3 277000 8 3 6
 ```
 
-The `workers` argument (`8` above, or `16` on a 16-core host) partitions the
+`replay_and_check.py` defaults to `--timeout 42900` (11 h 55 m) unless `--timeout` is passed explicitly. The `workers` argument (`8` above, or `16` on a 16-core host) partitions the
 walk enumeration across threads and sums unsigned 128-bit integers, so the
 computed matrix and witness vector are independent of thread count.
