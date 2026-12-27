@@ -1,0 +1,1367 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={An exterior radiation problem with a fixed black-hole interior},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\scri}{\mathscr I^+}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\g}{\bar g}
+\newcommand{\nab}{\bar\nabla}
+\newcommand{\Sc}{\mathcal S}
+\newcommand{\pr}{\mathsf p}
+\newcommand{\Jt}{\mathsf j}
+\newcommand{\Tt}{\mathsf t}
+\newcommand{\XX}{\mathsf z}
+\newcommand{\UU}{\mathsf U}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\vF}{\mathsf F}
+\newcommand{\Riem}{\operatorname{Riem}}
+\newcommand{\scrF}{\mathscr F}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\euler}{\partial_{\log s}}
+\newcommand{\w}{\omega}
+\newcommand{\st}{\star}
+\newcommand{\scl}{\natural}
+\newcommand{\fl}{\circ}
+\newcommand{\ds}{\dd s}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\Sp}{\operatorname{span}}
+\begin{document}
+{\color{accent}\sffamily\bfseries VACUUM GRAVITY\quad / \quad RESEARCH DRAFT\par}
+\smallskip
+{\color{ink}\sffamily\bfseries\LARGE
+An exterior radiation problem with a fixed black-hole interior\par}
+\smallskip
+{\color{accent}\sffamily\large
+From a cut of null infinity to the full symbol class at spatial infinity\par}
+\medskip
+
+One proposed route to weak strong cosmic censorship uses a distant
+gravitational pulse to open a permanent mass versus spin gap.
+There are two different questions. Can the data be changed with
+positive energy and arbitrarily little torque while an arbitrarily
+large interior is held fixed? Does such a change have to act on
+the black hole? We construct exact vacuum variations with positive
+energy, zero torque and \emph{exactly zero change} of the entire
+future black-hole region under consideration, including an
+extendible inner horizon. The variations can change even the
+leading radiative profiles of the spacelike data.
+
+The main analytic issue is an infinite characteristic initial value
+problem. We give a proof by evolving the conformal equations on a
+cylinder in logarithmic scale. Two components of the curvature system
+are uncontrolled by the transverse flux. They have strictly damped
+equations in these variables. This permits prescribing arbitrary smooth
+bounded profiles of the Bondi shear in logarithmic time towards the
+spatial end of null infinity. It also gives a limitation. The leading
+\emph{incoming} quadrupole test vanishes throughout this family.
+The dense-$G_\delta$ question about unrestricted data remains open.
+
+\section{Statement of the results}\label{main}
+Use signature $(-,+,+,+)$ and $K=-\Lie_n g/2$ with $n$ the future
+unit normal to the initial slice. A symbol of order $-a$ in an end
+chart satisfies $\partial^j f=O(r^{-a-j})$ for every $j\ge0$.
+Use the topology of the weighted sup seminorms of all these
+differences, of orders $-1,-2$ for $h-\delta,K$ respectively,
+and smooth compact convergence. Completeness below is completeness
+of $h$. An exit is along a smooth timelike curve in a proper open
+isometric extension of the maximal globally hyperbolic development.
+No equation on the added region is required.
+
+\subsection{A test of remote perturbations}
+For clarity we give a particular version with mass normalized to one.
+All end charges are in the fixed rest chart, with angular momentum
+about its fixed origin. We use $E,\mathbf P,\mathbf J$ for ADM energy,
+linear momentum and angular momentum. Existence of angular momentum
+in a general symbol class is \emph{not} assumed.
+
+\begin{thm}\label{examples}
+There are smooth complete one-ended vacuum data $d$ on $\R^3$
+with $(E,\mathbf P,\mathbf J)=(1,0,\mathbf e_3)$,
+a smooth future-complete event horizon from an initial cut,
+and a smooth future exit with noncompact initial past. One can
+use either the exact extremal Kerr end of \cite{neck}, or the
+radiating example of \cite{late}. In the latter case every generator
+has strictly positive squared shear integral in each of a sequence
+of intervals going to infinity. No entire late horizon tail has a
+Killing neighbourhood.
+
+For every compact set of the initial slice and every neighbourhood
+of $d$, all sufficiently small $\delta>0$ occur for smooth complete
+vacuum data in the neighbourhood with the following properties.
+\begin{enumerate}
+\item The data agree on the compact set and have
+\[
+       E=1+\delta,\qquad \mathbf P=0,\qquad
+       \mathbf J=\mathbf e_3 .
+\]
+The changed exterior contains genuine gravitational radiation.
+The free radiation can be supported in a single compact interval
+of retarded time, as far towards spatial infinity as desired.
+\item The metric on the future side of a far outgoing null hypersurface
+is kept fixed throughout the original exterior and interior model.
+In particular the actual event horizon, its full shear and area
+history, and the full original collar of the inner exit are unchanged.
+There is a smooth future exit with noncompact initial past.
+The interior lapse on the compact positive angular-cut bands of
+\cite{late} still has order $v^{-2}$, in the same horizon clock.
+\item For the exact Kerr end one can instead use an axially symmetric
+change in the exterior, preserving the same charges as in part 1
+and the conclusions of part 2. One can give the outgoing shear
+a nondecaying, log-periodic amplitude at the spatial end of $\scri$.
+The leading order $r^{-1}$ radiative metric scale then cannot be
+discarded in the symbol topology.
+\end{enumerate}
+\end{thm}
+
+In part 1 the full change of constrained data on the spacelike slice
+necessarily extends to infinity. Agreement outside a bounded shell
+would give exactly equal charges on all sufficiently large spheres.
+The positive mass increment in this construction is accounted for
+by the energy that escapes. No positive deposit across the event
+horizon is claimed. In particular this tests an inference from charges,
+even with a fixed interior, and does not test a theorem assuming
+absorption and a final Kerr parameter gap.
+
+\subsection{Arbitrary outgoing profiles and the missing channel}
+Use $s=-u$ for negative retarded time, increasing towards the past.
+Take the round unit sphere $(\Sph,q)$, with connection $D$.
+Use outgoing affine radius $r$, normalized below, and write
+$t=r-s$. For a field on the end of $\scri$, write $O_*(s^{-a})$
+if it and all its $\euler,D$ derivatives are $O(s^{-a})$.
+The Bondi shear convention here is the trace-free coefficient $C$
+in $g_{AB}=r^2 q_{AB}+r C_{AB}+O(1)$ at fixed $s$.
+The energy flux uses $|\partial_s C|^2/(32\pi)$.
+At spatial infinity $\Pi_2$ denotes round projection onto
+both types of trace-free tensor harmonics of degree two. On
+that space $\mathcal I$ acts by $+1$ on electric and $-1$
+on magnetic harmonics.
+
+For the tidal measurement use the future outgoing null
+$k=\partial_r|_s$ and a physical orthonormal screen frame
+asymptotic to the round frame divided by $r$. Use
+$R(X,Y)Z=[\nabla_X,\nabla_Y]Z-\nabla_{[X,Y]}Z$, with the last
+index paired with the metric. In a tube $s/r\sim1$ put
+\[
+ B_{AB}=r^4 g(R(k,e_A)k,e_B),\qquad
+       f=\Pi_2(B/r)|_{S},\qquad g_1=\Pi_2(\partial_t B)|_{S}.
+\]
+The derivative is at fixed radius in the specified smooth frame.
+Below, $S$ has equation $s=r+O_*(\log r)$ and, to all orders
+needed, is round up to rapidly decreasing errors. Write
+$D_0=\partial_{\log r}$. Variations of the frame and gauge of
+relative size $O_*(\log r/r)$ change these measurements only
+within the error in the next statement.
+
+\begin{thm}\label{free}
+Start on either end in Theorem~\ref{examples}, beyond any prescribed
+compact set. For all sufficiently large $R$ one can prescribe
+$C(s,\w)$ zero near and below $R$ and arbitrary $O_*(1)$
+above $R$, with bounded low norms as specified in the proof.
+There is a smooth vacuum exterior attached on the past side of
+the outgoing cone $s=R$, with smooth $\scri$ at all finite cuts,
+inducing smooth complete data of the stated symbol orders.
+Part 2 of Theorem~\ref{examples} holds. For fixed $R$, small
+profiles give small changes in the stated topology.
+
+More precisely let $\scrF(\w)=\int_R^\infty |\partial_s C|^2\ds$.
+Then
+\begin{align}
+ E&=1+\frac{1}{32\pi}\int_{\Sph}\scrF\dd\mu_q,\label{energy}\\
+ (D_0+2) f + g_1&=O_*(\log r/r).\label{incoming}
+\end{align}
+For any prescribed bounded smooth profile $F(\log r)$ of the
+two degree-two tensors with all derivatives bounded, one can
+realize
+\begin{equation}\label{slot}
+      f=F(\log r)+O_*(\log r/r),\qquad
+      g_1=-(D_0+2)F(\log r)+O_*(\log r/r)
+\end{equation}
+with $\scrF$ constant, at sufficiently large $R$. For small $F$
+one can work arbitrarily close to the given data, with the usual
+finite-seminorm meaning of smallness. For arbitrary profiles in this
+theorem no assertion about convergence of angular momentum is needed.
+\end{thm}
+
+Thus a test that ignores the relative sign and derivative between
+the two measurements can be arbitrarily misleading. Up to the
+choice of a real screen basis, \eqref{incoming} is precisely the
+vanishing to leading order of the combination in the linear Kerr
+transfer calculation of \cite{kerr}. Here the solutions and
+measurements are nonlinear. We use no linearized black-hole
+stability assertion in the construction.
+\section{The two characteristic surfaces}\label{gauge}
+
+We give the details because a characteristic theorem on compact
+pieces of null infinity alone does not address spatial infinity.
+Use barred notation for the unphysical metric $\g=\Omega^2 g$.
+Choose scalar curvature $\bar R=0$ and let $P$ be the Schouten
+tensor, $d$ the all-lower unphysical Weyl tensor divided by $\Omega$,
+$\Sigma=\dd\Omega$, $S_c=\bar\Box\Omega/4$. The vacuum conformal
+equations in these conventions include
+\begin{align}
+ \nab_a\Sigma_b&=-\Omega P_{ab}+S_c\g_{ab},&
+ \nab_a S_c&=-P_{ab}\Sigma^b,&
+ |\Sigma|^2&=2\Omega S_c, \label{ce1}\\
+ \nab_aP_{bc}-\nab_bP_{ac}&=d_{abcj}\Sigma^j,&
+ \nab^aP_{ac}&=0,& \tr_{\g}P&=0,\label{ce2}\\
+ \nab^a d_{abcd}&=0,& \nab_{[i}d_{ab]cd}&=0,\label{ce3}
+\end{align}
+\begin{equation}
+ \overline{\Riem}_{abcd}
+ =\Omega d_{abcd}+\g_{ad}P_{bc}-\g_{bd}P_{ac}
+                       -\g_{ac}P_{bd}+\g_{bc}P_{ad}.\label{ce4}
+\end{equation}
+The two equations in \eqref{ce3} are equivalent by the Weyl
+symmetries and four-dimensional duality. These equations follow by
+conformal change and the Bianchi identities. We use smooth vacuum
+solutions of the local characteristic problem, so no free choice
+of data for a reduced system violating the constraints is involved.
+
+\subsection{Gauge and local existence}
+Set $\Omega=0$ on $\scri$, $\Sigma^\sharp=-N$ there,
+where $N=\partial_s$ is affine. Use the round cuts independent
+of $s$. Choose the other past null normal $L$ with $\g(L,N)=-1$.
+Send out affinely parametrized null geodesics with tangent $L$,
+parameter $\rho$ starting at zero. Carry the angles and $s$ along
+them. Thus $L=\partial_\rho=-\bar\nabla s$. Parallel transport $N$
+and the local round orthonormal frame $e_A$ along $L$. They need
+not be adapted to the cuts away from $\scri$. At the initial sphere
+$s=R$ normalize the expansion along $L$ to zero. We give the
+initial outgoing cone the actual old vacuum data. On this cone
+choose $\Omega$ equal to inverse physical affine radius with
+the constant of integration determined by zero trace of the first
+angular metric derivative at infinity. Then $P_{LL}=0$ on
+that cone, and $\Omega=\rho$ there.
+
+The inputs we use on $\scri$ are the smooth trace-free $C$,
+vanishing on an initial interval, with all the other corner data
+from the old end. These are admissible data. To recall the
+existence input, the smooth asymptotic characteristic theorem
+of K\'ann\'ar \cite{Kannar} and the time reverse of
+\cite[Lemma 3, Remark 3 and Theorems 1--2]{HVK} give the
+smooth solution in a strip about every finite initial segment
+of $\scri$. One can prescribe the transverse shear there, or
+equivalently the corresponding radiation component with the
+initial values at the cut. In the present normalizations these
+are $C/2$ and $C_{ss}/2$, as computed below. The other shear on
+the transverse initial cone is fixed by the old solution, as is
+the rescaled Weyl component on that cone. The two expansions
+at the corner are zero, the null infinity generator is affine,
+and $P_{NN}$ on $\scri$ and $P_{LL}$ on the transverse cone vanish.
+The scalar gauge source is zero. These are the conformal gauge
+conditions in that result. The change from its double-null
+coordinates to the geodesic coordinates above is a smooth local
+change. The gauge can also be imposed by solving the conformal
+scalar wave equation for a rescaling factor with values fixed on
+the initial hypersurfaces. The affine-radius normalization gives
+precisely the required transverse gauge on the first cone.
+
+We recall the finite-domain consequences of the local theorem
+that we use. A compact piece of a smooth reference characteristic
+development in a regular coordinate patch persists under sufficiently
+small smooth perturbations of the two smooth data, with continuous
+dependence in every finite order using sufficiently many derivatives.
+Here one can first use the characteristic existence estimates in
+thin strips on both initial faces, including the corner. On compact
+pieces this assertion also follows from the local symmetric hyperbolic
+reduction: the characteristic constraints determine the missing
+transverse jets by transport. After subtracting smooth extensions
+of compatible jets the ordinary energy estimate on a spacelike
+time foliation, with the two initial null fluxes, gives finite-order
+stability, also for differences. In the remaining region use spacelike
+Cauchy stability \cite{CB}. More explicitly one may round a spacelike surface
+arbitrarily close to the union of the two initial faces, inside
+the two strips, and cover the compact future part by finitely
+many ordinary Cauchy steps. Use open margins at the outer
+edges. The same argument works towards the past. This use of
+finite stability does not provide a uniform strip along an
+infinite null surface. Section~\ref{cyl} supplies the required
+additional estimate.
+
+\subsection{Boundary tensors}\label{boundary}
+All formulas in this subsection are at $\rho=0$. They also fix
+the signs in our calculation. The frame parallel along $N$ on $\scri$
+has
+\[
+ \nab_A N=0,\qquad
+ \nab_A L=\tfrac12 C_A{}^B e_B,\qquad
+ \nab_A e_B=D_A e_B+\tfrac12 C_{AB}N .
+\]
+Indeed $\Sigma^\sharp=-N$, $S_c=0$ and the first equation
+of \eqref{ce1} give the assertion about $N$. The trace of
+$\nab_A L$ vanishes. The Gauss equation gives
+$\tr_q P_{AB}=1$, so $\tr_{\g} P=0$ gives $P_{NL}=1/2$.
+The curvature equation with $N,A,L,B$ now gives constant
+trace of $\nab_A L$ along $N$. Its initial trace is zero.
+The same equations and the tangential Codazzi equation give
+\[
+ P_{NN}=P_{NA}=0,\quad P_{NL}=\tfrac12,\quad
+ P_{AB}=\tfrac12(q_{AB}+\partial_s C_{AB}),\quad
+ P_{AL}=\tfrac12 V_A,\qquad V_A=D^B C_{BA}.
+\]
+Here $P_{LL}$ is evolved, not prescribed on $\scri$.
+
+Write
+\[
+ \begin{gathered}
+ A_{AB}=d_{NANB},\qquad B_A=d_{NANL},\qquad p=d_{NLNL},\\
+ H_{AB}=d_{ABNL},\qquad j_A=d_{LANL},\qquad Z_{AB}=d_{LALB}.
+ \end{gathered}
+\]
+The symbol $B_A$ in this list is a one-form. The observable $B_{AB}$
+of Section~\ref{main} is a different tensor. With
+$(\Sc v)_{AB}=D_{(A}v_{B)}-\tfrac12 q_{AB}D^C v_C$, we have
+\begin{align}
+ A&=\tfrac12 C_{ss},\qquad B=\tfrac12 V_s,\label{a4}\\
+ H_{AB}&=\tfrac12(D_A V_B-D_B V_A)
+       -\tfrac14(C_A{}^D\partial_s C_{BD}-C_B{}^D\partial_s C_{AD}),
+                                                               \label{a3}\\
+ \partial_s p&=\diver B-\tfrac12 C^{AB} A_{AB},\label{a2}\\
+ \partial_s j_A&=-\tfrac12 D_Ap+\tfrac12 D^B H_{BA}
+                                   +C_A{}^B B_B,\label{a1}\\
+ \partial_s Z&=-\Sc j+\mathcal B(C,p,H),\label{a0}
+\end{align}
+where $\mathcal B$ is a fixed bilinear contraction of $C$ with
+$(p,H)$. In \eqref{a4}--\eqref{a3} use \eqref{ce2} in slots
+$(N,A,B)$, $(N,A,L)$ and $(A,B,L)$. For \eqref{a2}--\eqref{a0}
+use \eqref{ce3} in the last three slots $(N,N,L),(N,L,A)$
+and the symmetric trace-free part of $(A,L,B)$. For example
+\[
+ d_{ANBL}=-\tfrac12 q_{AB}p+\tfrac12 H_{AB},\quad
+ d_{BNCA}=-q_{BC}B_A+q_{BA}B_C,\quad
+ d_{CALB}=-q_{BC}j_A+q_{BA}j_C .
+\]
+In the last divergence the trace-free symmetric part of
+$\nab_L d_{NALB}$ is zero. All connection contributions in that
+divergence are included in $\mathcal B$, since replacing an angular
+index by $N$ or an $L$ by a screen index uses one $C/2$.
+In particular the term with both angular derivatives of $C$ in
+\eqref{a2} has a definite sign.
+
+The old end has $C=0$, $p=2$, $H=0$ and $j$ independent of
+$s$ on $\scri$, with stationary $Z$. For the value of $p$, on
+Schwarzschild the conformal metric in inverse affine radius has
+$g^{\rm conf}_{ss}=-\rho^2+2M\rho^3$. Its $LNLN$ curvature
+is $-1+6M\rho$ and the Schouten part is $-1+4M\rho$.
+Kerr has the same first mass coefficient. In outgoing
+Kerr--Schild coordinates the physical correction to flat space
+is $2Mr_{\rm BL}/\Sigma_{\rm K}$ times the square of a null
+one-form with components $-\ds+O(1)\dd\rho+O(1)\dd\w$
+at infinity, where $\rho$ is inverse Euclidean radius and
+$s$ is that radius minus outgoing Kerr--Schild time.
+The angular and $\rho$ terms contribute only at higher scaling
+orders than the $M$ term. Equivalently the leading Weyl
+eigenvalue is $-M/r_{\rm BL}^3$. The outgoing cut gauge
+has $C=0$: the conformal correction starts at $\rho^3$,
+and straightening the transverse null geodesics and normalizing
+their affine parameter leave the first cut derivative unchanged.
+Stationarity gives the assertions on the other fields, which
+on $\scri$ are independent of the off-boundary conformal gauge
+with the fixed normalization. The rapid agreement in
+\cite{late} gives precisely the same jets at every finite cut.
+
+Consequently
+\begin{equation}\label{mass}
+ p(s)=2+\tfrac12 D^A V_A(s)
+       -\tfrac14 C^{AB}(s)\partial_s C_{AB}(s)
+       +\tfrac14\int_R^s|\partial_z C|^2\dd z .
+\end{equation}
+For $C=O_*(1)$ we obtain $A=O_*(s^{-2}),B=O_*(s^{-1})$,
+$p,H=O_*(1), j=O_*(s), Z=O_*(s^2)$. These estimates include
+all the indicated angle and time derivatives by the equations.
+Finally \eqref{ce2} gives
+\[
+         2(\nab_N P)_{LL}=\sum_A(\nab_A P)_{AL}
+                                    -d_{LNLj}\Sigma^j .
+\]
+Its right hand side is bounded with all log and angular derivatives,
+so $P_{LL}=O_*(s)$ on $\scri$.
+\section{Uniform control from null to spatial infinity}\label{cyl}
+
+Fix $1<b<3/2$. Use coordinates
+\[
+                  \tau=\log s,\qquad y=s\rho,\qquad 0\le y\le b.
+\]
+This choice of the letter $y$ is internal to this section.
+We will use a fixed open margin at the upper edge when returning
+to the physical slice. In the flat reference
+\[
+       \g_\fl=-2\ds\dd\rho-\rho^2\ds^2+q,\quad
+       \Omega_\fl=\rho,\quad
+       N_\fl=\partial_s-\rho^2\partial_\rho/2,\quad
+       L_\fl=\partial_\rho .
+\]
+The rescaled null fields are
+\[
+      l=s^{-1}L=\partial_y,\qquad
+      n=sN=\partial_\tau+v\partial_y+W,\qquad
+      m_A=e_A=E_A+w_A\partial_y ,
+\]
+where $E_A,W$ are angular. In the reference $E_A$ is the round
+frame, $W=w_A=0$ and $v=v_0=y-y^2/2$. The coefficients of
+$\partial_\tau$ displayed here are exact, since $L=-\nab s$.
+In particular the principal matrix for this time will be constant.
+Work on finitely many round frame patches, or equivalently with
+round covariant derivatives on the corresponding tensor bundles.
+Frame changes are functions of the original angles alone.
+
+\subsection{Scaling and the radial equations}
+At each base value $s_*$ first make the \emph{constant} change
+$(s,\rho)\mapsto(s/s_*,s_*\rho)$,
+$\Omega\mapsto s_*\Omega$, $L\mapsto L/s_*$, $N\mapsto s_*N$.
+Keep the unphysical metric. Denote quantities so normalized,
+evaluated at $s_*=s$, by a superscript $\scl$.
+In particular $P^\scl$ uses the boosted slots, $d^\scl$
+the boosted slots and a factor $s^{-1}$, and $\Sigma^\scl,S_c^\scl$
+use the new conformal factor. Connection coefficients always mean
+the constant-boost coefficients before evaluation, with the round
+angular frame connection subtracted where appropriate. Write
+\[
+     X=s\big(P^\scl-P^\scl_\fl,\ d^\scl\big),\qquad
+     Y=s\big(\mathcal G^\scl-\mathcal G^\scl_\fl\big)
+\]
+where $\mathcal G$ consists of the frame coefficients, its
+connection, $\Omega,\Sigma,S_c$. Subtracting the round frame
+connection here means using its pullback by the angle map, so all
+differences are tensors on the fixed bundles. In the frame
+coefficients one can use $v-y$ for the constant-scale radial
+coefficient of $n$.
+
+Every member of $\mathcal G$ admits an equation along $L$. In
+addition to \eqref{ce1} use, in a local parallel frame with
+$\Gamma_{abc}=\g(\nab_a e_b,e_c)$,
+\begin{equation}\label{radial}
+ [L,e_a]=-\Gamma_{aL}{}^j e_j,\qquad
+ L\Gamma_{abc}=\overline{\Riem}_{Labc}
+                            -\Gamma_{aL}{}^j\Gamma_{jbc}.
+\end{equation}
+Thus $\partial_y Y$ is a smooth algebraic function of
+$(y,\w,s^{-1},X,Y)$ vanishing at the zero fields, with leading
+linear part independent of $s$. All terms at least quadratic in
+$(X,Y)$ have at least one factor $s^{-1}$ on any bounded range
+of $(X,Y)/s$. This follows either by constant scaling of the
+equations or directly from \eqref{ce1} and \eqref{ce4}. No time
+derivative of the boost enters a radial equation. The coefficients
+in $v-v_0,W,w_A,E_A-E_A^\fl$ are $s^{-1}$ times components of $Y$.
+In particular $v(0)=w_A(0)=0$, $\partial_y v(0)=1$,
+$W(0)=0$, and the initial angular frame is round. These follow
+from the boundary frame formulas and \eqref{radial}.
+
+\subsection{Symmetric equations and their two exceptional components}
+We record the fluxes explicitly to deal with the characteristic
+time slices. Regard $V_a=P_{ac}$ for each fixed frame index $c$,
+retaining the connection of that index in the lower order terms.
+Equation \eqref{ce2} gives the principal equations
+\[
+   2N V_L-e_A V_A,\qquad
+   (L+N)V_A-e_A(V_L+V_N),\qquad
+   2L V_N-e_A V_A .
+\]
+Their right hand sides are algebraic. The first and third follow
+by adding and subtracting the divergence and the $LN$ curl, and
+the middle by adding the two angular curls. These matrices are
+symmetric. For each fixed last pair use a Maxwell system for
+$F_{ab}=d_{abcd}$. With $U_A=F_{LA}, V_A=F_{NA}$,
+$e=F_{LN},h=F_{12}$ in an oriented screen, the two curls and
+divergences give a symmetric system. For example with
+$\epsilon_{12}=1$, its principal rows can be taken as
+\begin{align*}
+   2N U_A-e_Ae+\epsilon_{AB} e_B h,\quad&
+   2L V_A+e_A e+\epsilon_{AB} e_B h,\\
+   (L+N)e-e_A(U_A-V_A),\quad&
+   (L+N)h-\epsilon_{AB} e_A(U_B+V_B).
+\end{align*}
+Here $e_Ae$ denotes differentiation of the scalar $e$. Equivalently
+these follow from the Maxwell stress tensor with multiplier $L+N$.
+In both arrays the algebraic connection terms include the
+spectator indices. Sum with positive unit weights over the latter.
+The time and radial matrices in front of $n,l$ will be denoted
+by $A,B$ and the angular ones by $C^A$ with the angular index
+understood from context. The matrices $A,B$ are constant,
+nonnegative, with $A+B$ positive definite. We have
+\[
+      K_y=v A+B+\sum_A w_A C^A .
+\]
+On symmetric Schouten and algebraic Weyl arrays,
+\begin{itemize}
+\item $\ker B$ consists of $P_{LL}$ and $d_{LALB}$ alone.
+\item $\ker A$ consists of $P_{NN}$ and $d_{NANB}$ alone.
+\end{itemize}
+Indeed all slots except the indicated null extremes occur in
+one of the positive diagonal entries by pair symmetry. In
+particular an uncontrolled $V_L$ with spectator $c=N$ in the
+first flux test is controlled as $V_N$ with spectator $c=L$.
+Round differentiation preserves these algebraic identities.
+
+We can now be precise about the lower order terms. The equations
+for $X$ have left hand side
+\begin{equation}\label{pde}
+  A\partial_\tau X+K_y\partial_y X+
+       \big(A W^i+\textstyle\sum_B C^B E_B{}^i\big) D_i X .
+\end{equation}
+They follow by first using the constant-scale equations. In a
+component with total power $s^\nu$ relative to its unscaled value,
+including the outer factor $s$, add $\nu A X$ on the right
+for that component. The reference has zero residual.
+Besides this term, the linear right hand side is bounded and smooth
+in $y$, with angular contractions by the round metric and volume
+form. The submatrix from $\ker B$ to its own rows at $y=0$ is zero
+apart from the boost terms and a possible map from the Weyl block
+to the Schouten block. Indeed the only nonround connection of
+the reference in constant-scale coefficients is the boost
+$\nab_N L=\rho L$, $\nab_N N=-\rho N$ before scaling.
+The Schouten curl also has the algebraic Weyl source in
+\eqref{ce2}. Its $LL$ evolution involves only $d_{LNLj}$,
+which has no $d_{LALB}$ component. The reference Weyl vanishes.
+All remaining terms in the right hand side after linearization
+are smooth with a factor $s^{-1}$ multiplying products of the
+fields. The crucial powers for the two exceptional components are
+\begin{equation}\label{damping}
+  sP^\scl_{LL}=s^{-1}P_{LL},\qquad
+  s d^\scl_{LALB}=s^{-2}d_{LALB}.
+\end{equation}
+They give $\nu=-1,-2$, respectively. Equalities about the
+exceptional rows can equivalently be read after restriction of
+the quadratic form to algebraic tensors. No diagonalization of
+the angular operators is being assumed.
+
+\subsection{Boundary jets and an estimate on the cylinder}\label{est}
+At $y=0$ all fixed derivatives $\partial_\tau^iD^j\partial_y^a(X,Y)$
+are uniformly bounded by the data, including the initial transverse
+jets. For $a=0$ this was proved above. Induct on $a$.
+Equation \eqref{radial} and \eqref{ce1} give the new geometry jets
+from lower ones. The $(a-1)$-st transverse derivative of the
+system \eqref{pde} gives $B\partial_y^a X$ from known jets,
+including their time derivatives. In the remaining rows use the
+$a$-th transverse derivative of the time equations for
+\eqref{damping}. At the boundary the coefficient of the next
+transverse derivative is zero. The angular terms on the new jets
+use only the already determined components. The commutator with
+$v\partial_y$ adds $a$ to the damping. The $w$ terms make no
+additional undamped diagonal term, since the angular matrices have
+zero restriction to $\ker B$ and the boundary frame formulas give
+$\partial_y w_A=0$ there. We obtain scalar or tensor equations
+\[
+       (\partial_\tau+a+c) T=F,\qquad c=1\text{ or }2,
+\]
+up to bounded $O(s^{-1})$ times the new unknowns. The forcing is
+bounded with every fixed number of time and angular derivatives.
+This proves the assertion by ordinary integration, also after
+differentiation. The order of the original data bounds used for
+each fixed order here is finite. The same argument gives the
+corresponding estimates for differences, with induction on
+angular derivatives in the small coefficient term.
+
+\begin{lem}\label{uniform}
+Let the rescaled data bounds on the first outgoing cone and on
+$y=0$ just described be finite. For $R$ sufficiently large in
+terms of a fixed finite list of these bounds, the solution covers
+$\log R\le\tau<\infty$, $0\le y\le b$. The fields $X,Y$ are
+uniformly bounded there with all derivatives in $\tau,y,\w$.
+For a smooth bounded reference family and small differences in
+a sufficient finite list of data norms, there is continuous
+dependence in each specified finite number of these bounds.
+\end{lem}
+\begin{proof}
+We give a priori estimates first. All constants below at a given
+order are uniform on the cylinder. Use an additional positive
+multiple of the identity for the $Y$ equation in the radial
+matrix, with zero time and angular matrices. Write
+$Q=(X,Y)$ with these enlarged matrices. Denote by $Q_0$
+the orthogonal projection onto the two exceptional components
+and by $Q_+$ the remainder. Thus $\ip{Q}{BQ}\gtrsim|Q_+|^2$.
+Commute the system with $\partial_y^aD^j$ for $a+j\le m$,
+using round covariant derivatives. Use the weight
+$w=\exp(-H y)$, $H$ fixed sufficiently large depending on $m$.
+For a commuted field $U$, integrate the symmetric identity
+for $\ip{U}{A U}$ and its spatial flux over the sphere and
+the interval in $y$. The bulk quadratic terms, with the common
+weight removed, are
+\begin{equation}\label{bulk}
+ U^t(\partial_y K_y+D_i K^i-H K_y)U
+                  +2U^t(\text{commuted right hand side}).
+\end{equation}
+Here $K^i$ is the angular matrix. The left boundary flux is a
+known $\ip{U}{BU}$, uniformly bounded by the jet calculation.
+The upper flux is nonnegative even if this endpoint is moved
+inwards with nonpositive speed. Indeed, for the reference
+$K_y=v_0 A+B$, and $v_0\ge c_b y$. For the actual fields
+\[
+  |v-v_0|+|w_A|\le C y\,\|Y\|_{C^1}/s
+\]
+by their boundary values. Thus $K_y\gtrsim y A+B$ when the
+low geometry norm divided by $s$ is small. A moving endpoint
+adds a nonnegative multiple of $A$.
+
+Here are details of coercivity, including the commuted terms.
+For the flat principal part the only nonconstant radial coefficient
+is $v_0$. Commutation contributes $-a v_0' A U$ on the right
+plus lower derivatives. The round angular commutators have lower
+order, since the reference angular contractions are parallel.
+On $U_0$ at $y=0$ the coefficient from \eqref{bulk}, before the
+weight term, is
+\[
+               (1-2a-2c)A,\qquad c=1,2 .
+\]
+It is strictly negative uniformly through order $m$. On a small
+fixed interval adjacent to zero this persists with a smaller
+margin. Absorb cross products with $U_+$ by a small amount of this
+margin and a fixed multiple of $|U_+|^2$. The term $-H K_y$
+absorbs this multiple for large $H$. Away from zero it absorbs
+the entire remaining bounded quadratic form by increasing $H$.
+Use Young's inequality for lower derivatives and take successive
+positive multiples of the lower order energies large enough.
+This gives strictly negative control of the sum of all
+$|U|^2$, with the common weight, for the linear reference
+system. The order-zero coupling to the geometry causes no problem
+since \emph{all} geometry components have a positive radial
+matrix.
+
+For precision concerning the variable coefficients, first fix
+a base order $m_0\ge8$ and bootstrap a finite uniform bound $L_0$
+on the $C^2$ norms in $y,\w$ of $Q$. At the base order all
+changes of the principal matrices, apart from the reference,
+are $O(Y/s)$, and all nonlinear source terms are at least
+quadratic with the factor $s^{-1}$. Commutators with coefficients
+other than $v_0$ have the same factor and use only spatial
+derivatives. On a slice of fixed width the ordinary product
+estimate bounds their contributions by
+$C(H,m_0,L_0)s^{-1}\|Q\|_{H^{m_0}_{y,\w}}^2$.
+One can work throughout with fixed-width slices by local
+continuation. We give also the details for truncated domains,
+to avoid assuming continuation along a characteristic time.
+For a possibly shrinking interval $[0,b']$ use
+\[
+ \sup_{0\le y\le b'}\|T(y)\|_{H^j(\Sph)}
+ \le \|T(0)\|_{H^j(\Sph)}
+           +\sqrt b\,\|\partial_y T\|_{L^2_y H^j(\Sph)}.
+                                                               \tag{*}
+\]
+At the base order one can bootstrap the $C^{m_0-4}$ norms
+instead of $C^2$, taking $m_0=10$. In a commutator product of
+total derivative count at most $m_0+1$ and largest order at
+most $m_0$, all but one factor then have order at most
+$\lfloor(m_0+1)/2\rfloor$. Bound these factors pointwise.
+This proves the same estimate independent of $b'$. The exponential
+weight has fixed upper and positive lower bounds. Take $R$ large
+after choosing $L_0$.
+
+Writing $E_m$ for the sum of the weighted time energies with
+the fixed positive coefficients, the result at the base order is
+\begin{equation}\label{energyestimate}
+ \frac{\dd}{\dd\tau} E_m+
+  c_m\sum_{a+j\le m}\int w|\partial_y^aD^j Q|^2\dd y\dd\mu_q
+                  \le C_m .
+\end{equation}
+Its right hand side is determined by the boundary jets.
+In particular $\sup E_m$ is bounded in terms of its initial
+value and those jets, independently of $L_0$ once $R$ is large
+enough. This controls $X$ through order $m$ in spatial $L^2$
+except for the two components in $\ker A$.
+
+We explain how to recover the omitted components at fixed time.
+The equations along $l$ for $P_{NN}$ and $d_{NANB}$, using the
+$V_N$ and Maxwell $V_A$ rows above, have only angular-frame
+derivatives of components already controlled by the time flux.
+In particular the derivatives of $F_{LN},F_{AB}$ are controlled
+also when the spectator pair is $N,B$. The $w_A\partial_y$
+terms cost at most one such spatial derivative. For the geometry
+use \eqref{radial} and \eqref{ce1}. These radial equations
+have no angular derivative of an omitted variable. They give
+a uniform spatial $H^{m-1}$ bound for the missing fields from
+the initial values at $y=0$ and $E_m$.
+Here is a detail about the estimate in this assertion.
+At order zero integrate the radial equations by Gronwall on
+$[0,b']$. The linear coefficients are bounded independently of
+$L_0$ whenever $L_0/s$ is small. For pure angular derivatives
+through order $m-1$ the highest unknown derivatives of the radial
+fields enter linearly with bounded coefficients, including
+products with a first derivative of the controlled fields divided
+by $s$. Other nonlinear products have the same small factor as
+above. After the pure angular estimates use the equations for
+successively higher $y$ derivatives, which lower the required
+radial order on the right. Equivalently the resulting inequality
+for the omitted norm has an additional term
+$C_m(L_0)s^{-1}$ times that norm, which is absorbed.
+Using (*) and two angular Sobolev derivatives now bounds the
+bootstrapped $C^{m-4}$ norms independently of $L_0$.
+Choose $L_0$ twice the resulting bound including the initial
+bounds, and fix $R$ as required. This closes the bootstrap.
+
+At any higher fixed order repeat the estimate after a sufficiently
+large finite $\tau_m$. Highest-order products use the bounded
+low norms. In the other products through order $m+1$ the lower
+factor orders are at most $\lfloor(m+1)/2\rfloor$, covered by
+the previous $C^{m-5}$ bound for $m\ge11$.
+On bounded time intervals one need not make $R$ large again.
+To see this without a smallness issue in the degenerate time
+matrix, the commutator terms of top order in omitted variables
+are paired with the following positive radial estimate. Add
+a weight $e^{-H_m y}$ with $H_m$ large enough to absorb every
+bounded multiple of $|U_+|^2$, keeping the lower bound
+$K_y\gtrsim y A+B$. Bound the remaining multiple of
+$|U_0|^2$ by the time energy, and apply ordinary Gronwall.
+All coefficient bounds at this step are in lower norms.
+One may use a common weight through each fixed order.
+The same radial recovery gives the required high norms there.
+Time derivatives then follow from the time rows and differentiated
+radial equations, in order of their number, using sufficiently
+many spatial derivatives. This proves the asserted estimates for
+all orders. For differences, the same system has terms such as a
+coefficient difference times a first derivative of the reference.
+Use one additional order on the reference and the boundary
+difference estimates. The limiting linear part is the same.
+This gives continuous dependence, with finite derivative losses
+permitted in the statement.
+
+To justify continuation, start with both initial faces slightly
+extended at their outer edges. A short strip for the entire
+finite initial cone is available by the local characteristic
+theory, or by covering the cone starting from the corner.
+One may start with the compact flat reference after rescaling
+the cone and a fixed finite interval of $\tau$ as well. Continue
+on domains cut off by $\tau+y<T$, whose new top is spacelike.
+Indeed $\dd\tau+\dd y$ is timelike in the reference, uniformly
+on $0\le y\le b$, and hence also here. The estimates just proved
+apply on exactly these domains. If the first failure were at a
+finite $T$, all fields and their derivatives would extend
+smoothly to the top. At $y=0$ there is already a local smooth
+solution along any finite segment by the characteristic theorem.
+At positive $y$ ordinary local vacuum Cauchy stability continues
+the solution, with the conformal wave gauge and the affine
+coordinates restored by local equations if necessary. The
+conformal factor is positive there, since $\Omega^\scl=y$
+up to $O(y^2/s)$, and the frame is uniformly invertible.
+The outer edge $y=b$ is spacelike outflow. For example one can
+extend the smooth wave-coordinate Cauchy data past its edge,
+solve the reduced equations and use the domain of dependence
+of the constraint-satisfying part. At the initial corner with
+the outer edge the data have an open margin.
+Compactness of a finite top now contradicts first failure.
+All uses of a coordinate or angular patch boundary are local,
+and geometric uniqueness identifies the solutions on overlaps.
+\end{proof}
+\subsection{Initial bounds from a stationary end}
+On the exact Kerr end take round cuts in outgoing Kerr--Schild
+coordinates at $\scri$ and use the corresponding null normals.
+In a fixed rescaled neighbourhood of the outgoing cone $s=R$
+down to physical radius $R/b$ with a small margin, the inverse
+Euclidean radius times $R$ is a regular defining coordinate.
+In these constant-scale coordinates the unphysical metric differs
+from the flat one by $O(1/R)$ with all derivatives, including at
+the boundary. This follows from the Kerr--Schild formula in
+Section~\ref{boundary}, with $s/R$ and inverse radius times $R$
+as coordinates. The same holds for the rescaled Weyl variable
+by smooth division, since the unphysical Weyl vanishes at the
+boundary. Null geodesic transport, choice of inverse physical
+affine radius there, and the scalar wave equation for zero scalar
+curvature preserve these estimates. For the last assertion use
+the characteristic equation for the rescaling factor with values
+on the cone and on $\scri$. In these constant-scale variables one
+is on a compact region of the smooth flat characteristic problem.
+In particular the first-cone estimates in Lemma~\ref{uniform}
+are uniform for large $R$.
+
+For the data of \cite{late}, in the regular exterior chart the
+metric differs by errors rapidly decreasing with $x+r_{\rm BL}$
+at all orders, where $x=v_K-r_{\rm BL}+1$.
+In the indicated tube in the future of the initial cut all
+changes of coordinates and conformal divisions cost at most
+powers of radius in any fixed derivative order. If a small
+past margin of size a fixed fraction of $R$ near $r_{\rm BL}\sim R$
+is needed to get $b>1$, solve backwards there by ordinary
+Cauchy stability on rescaled annuli. The reference tends smoothly
+to flat space and the errors on the data decrease faster than
+any power. The same remains true throughout a smaller fixed
+scaled slab, by finite-order difference estimates. Take $b-1$
+small once. This proves the same initial bounds for this example
+as well. For $C(\log s,\w)$ with a given finite list of derivative
+bounds and zero near $R$, the jet estimates of Section~\ref{est}
+are uniform for all large $R$. Throughout, the finitely many
+bounds needed to choose $R$ are those supplying the base
+order ten, the boundary jets used there and the compact local
+existence and coordinate changes. Larger fixed orders impose
+no further smallness requirements.
+
+\section{The original slice and the measured energy}\label{slice}
+\subsection{Returning to physical coordinates}
+In the scalar curvature gauge the physical affine radius is
+determined by
+\begin{equation}\label{physical}
+     \partial_\rho r=-\Omega^{-2},\qquad
+       r-\rho^{-1}\longrightarrow0\quad(\rho\downarrow0).
+\end{equation}
+Indeed physical $\partial_r=-\Omega^2 L$ is affine and the
+constant is fixed by the trace convention. At the boundary
+$\Omega^\scl=y$, to first order, with zero second derivative
+by \eqref{ce1}. Thus $\Omega^\scl=y+O(y^3/s)$ with smooth
+bounded quotients and derivatives in cylinder variables.
+Integration gives
+\[
+       r/s=1/y+O(y/s).
+\]
+This is a regular change to $s/r$ down to zero. The new metric
+$\g_* =r^{-2}g$ and the new defining function $1/r$ then have the
+same estimates relative to the reference, including for the
+rescaled Weyl field in the corresponding parallel frame.
+For example $\g_*=(r\Omega)^{-2}\g$, with $r\Omega=1+O(y^2/s)$.
+For the frame solve the parallel transport equation on a
+bounded scaled interval. The physical screen can be obtained by
+multiplying its angular vectors by $1/r$ and adding multiples
+of $k$ if desired. The physical metric in the tube $r\sim s$
+has size $O_*(1/r)$ relative to Minkowski in the coframe
+$(\dd t,\dd r,r\dd\w)$. More precisely the difference of
+components and all derivatives by $r\partial_r,r\partial_t,D$
+are $O(1/r)$ on every smaller closed such tube.
+
+In the original end mark the points of the slice by the affine
+radius and angular labels at infinity, keeping these same
+coordinates for every change. Use this as the fixed end chart.
+In the exact Kerr model the slice $v_K-r_{\rm BL}=T$ has equation
+\begin{equation}\label{slicegraph}
+ s=r+4\log r+O_*(1)
+\end{equation}
+with $\partial_r(s-r)=O_*(1/r)$ and bounded angular derivatives
+of the error. Indeed the outgoing Kerr time is
+$v_K-2r_*$ with $r_*=r_{\rm BL}+2\log r_{\rm BL}+O_*(1)$.
+The outgoing spherical and affine normal construction changes
+the radius and retarded time by bounded symbols. The graph
+is axisymmetric, invariant also under equatorial reflection.
+In \cite{late} the additional errors are rapidly decreasing
+to all orders, by the same scaled transport as on the first
+cone. Use the \emph{same graph} in the new physical coordinates.
+It is uniformly spacelike in the far region, with induced
+symbol orders $-1,-2$. Positivity, completeness and the vacuum
+constraints follow from the old data on the interior, the
+uniformly Euclidean exterior and the vacuum spacetime.
+The bounds on differences in Lemma~\ref{uniform} give continuity
+in the stated topology. For the overlap near $s=R$ the
+characteristic solutions with the same data agree, first near
+the corner and then along the whole finite outgoing cone by
+uniqueness. This includes a neighbourhood on the radiation-free
+side of the first changed cut. Hence there is no gluing error.
+
+\subsection{The ADM energy and the integrated news}
+We include the argument since equating a Bondi mass with ADM
+energy without control towards spatial infinity would beg the
+question. Take any sequence $\tau_i\to\infty$. The translations
+of $X,Y$ by $\tau_i$ have a subsequence converging smoothly on
+compact subsets of the entire cylinder in $\tau$, including
+both radial edges. Their bounded limit solves the reference
+\emph{linear} system of Section~\ref{cyl}, because every
+nonlinearity there has a factor $s^{-1}$. The transformation
+\eqref{physical} to physical affine coordinates has the same
+property at first variation. The linear equations and
+transformation commute with the round rotation group. Average
+the limit over this group.
+
+On $y=0$ all tangent one-forms and trace-free screen forms
+in this average vanish. The average of $H$ vanishes too since
+the first term of \eqref{a3} is exact and the second is
+$O(1/s)$. Equation \eqref{mass} yields the remaining rescaled
+Weyl component
+\[
+        \langle p\rangle=2+\frac{1}{16\pi}
+                                      \int_{\Sph}\scrF\dd\mu_q=2m_* .
+\]
+Here $\langle\,\cdot\,\rangle$ means spherical averaging, and
+$X$ for $p$ has total scaling power zero.
+All boundary geometry variables agree with those of the
+corresponding spherical linear field. For $P_{LL}/s$ the
+bounded solution on the entire $\tau$ axis of its damped
+equation is unique. All other boundary data were given explicitly.
+Consequently this average is the same as the corresponding
+translated limit obtained from exact Schwarzschild of mass $m_*$
+in the same gauge. In detail, for the difference of the two
+limits the homogeneous time estimate \eqref{energyestimate}
+at order zero, with no boundary term, gives
+$E_0(\tau)\le e^{-c(\tau-\tau') } E_0(\tau')$ for $\tau'<\tau$.
+Let $\tau'\to-\infty$ and use the radial equations to recover
+the remaining components. The comparison limit exists by the
+same bounds, or by using the explicit Schwarzschild solution.
+This proof requires no characteristic assertion at the point
+of spatial infinity.
+
+The ADM energy integral is
+\[
+    \frac1{16\pi}\int_{|x|=r}
+       (\partial_j h_{ij}-\partial_i h_{jj})\frac{x^i}{r}\dd A_0 .
+\]
+In the above limit only the first-order spatial metric in the
+rescaled expansion contributes. The derivative of the time
+graph in the flat coframe is $O(1/r)$, its flat contribution
+quadratic, and evaluating the perturbation at $s/r=1$ instead
+costs $O_*(r^{-2}\log r)$ in that metric. Hence the limiting
+integral is a rotation-invariant linear functional of the
+translated limit. It equals its value on the spherical average.
+For Schwarzschild in outgoing affine coordinates the radial
+metric on $s=r$ is $1+2m_*/r$ and the screen is $r^2q$.
+The integral therefore gives $m_*$. All subsequences give
+this value, proving \eqref{energy}. The existence of the
+ordinary energy and momentum limits also follows by the
+constraints since the quadratic remainders are $O(r^{-4})$.
+
+\subsection{Causal continuation}
+The new solution supplies the full portion of the distant
+exterior from the initial graph to $\scri$ on the past side
+of the joining cone. The graph in the $s,r$ domain is monotone
+in $r$ at large radius. Outgoing increasing $r$ at fixed $s,\w$
+reaches $\scri$. On the other side retain the entire old
+future portion of the model from \cite{neck,late}. At any fixed
+radius the old and new portions fit smoothly. The cone is an
+outgoing null hypersurface, with $s$ decreasing on future
+timelike curves. In particular the entire region close to the
+black hole keeps the old metric for all its future times.
+
+For completeness, the union above the marked slice is a
+development on the retained open piece. The old ingoing
+time is temporal on the exterior. Far out it is the flat
+time $r-s$ plus a radial logarithm and bounded symbol terms.
+Keep this same function there in the new coordinates. It
+is temporal for the new metric, with uniformly bounded
+coordinate speeds in the far region. The slice is its fixed
+level. A past curve in the new exterior cannot return to
+the old side of the joining cone. It reaches the slice by
+the speed bounds, compact continuation and transversality.
+For curves on the old side use the same argument when
+they reach the cone, and otherwise use the unchanged past
+domain argument in \cite{neck,late}. In particular the lower
+interior edge is avoided by the old bound on the second
+temporal function there. The domain of dependence of the open
+piece embeds by Cauchy uniqueness into the maximal development
+of the complete data, preserving causal pasts down to the slice.
+
+All exterior points of the retained region can reach the given
+component of null infinity. The old interior and the generating
+sheet cannot do so: the past down to the slice of any exterior
+point on such a curve stays in the indicated development and
+cannot enter through the one-way horizon. The actual event
+horizon there is therefore unchanged. From any compact outgoing
+exit band in the inner chart the initial pasts still reach
+unbounded radii. In the old near region use the same outward
+past-directed timelike motion in bounded ingoing time as in
+\cite{neck,late}, then continue outwards in the uniformly flat
+region with speed bounded below. The available time tends to
+infinity on any approach to the band. Compact causal pasts on
+a Cauchy surface rule out any limit point of such an approach
+in the maximal development itself. Thus one glues on a regular
+box through the old outgoing band without a double limit, as
+in those papers. A smooth timelike curve crosses it and the
+extension can be smooth. This proof has no regularity or field
+equation requirement beyond the exit for a hypothetical competing
+extension. The old optical functions on the entire interior
+and their normalization on the event horizon are unchanged.
+\section{The leading radiation on the spatial slice}\label{leading}
+
+\subsection{A transport identity in the distant tube}
+We use $Z,j$ also off null infinity in the parallel frame
+for the metric $\g_*=r^{-2}g$, with $\rho_*=1/r$ as transverse
+parameter. Use the corresponding rescaled Weyl tensor. In
+the following calculation write $\rho$ for $\rho_*$.
+All estimates on fixed cylinder subdomains include the
+derivatives in $\tau,y,\w$. Lemma~\ref{uniform} and the
+change in Section~\ref{slice} give $Z=O(s^2)$ and $j=O(s)$.
+The Bianchi equations in the reference frame with the errors
+placed on the right read
+\begin{align}
+  (N_0-2\rho)Z&=-\Sc j+O(1),\qquad
+     N_0=\partial_s-\tfrac12\rho^2\partial_\rho,\label{bz}\\
+  \partial_\rho j&=-\diver Z+O(s).\label{bj}
+\end{align}
+Indeed the same divergence as for \eqref{a0} gives the first
+equation. In the reference $\nab_N L=\rho L$, yielding the
+coefficient $2\rho$. The second equation uses the last three
+slots $(L,L,A)$. In constant-scale variables every coefficient
+error in these equations, including the connection, is
+$O(1/s)$ with all derivatives and the normalized Weyl variables
+are bounded. Undoing the scaling gives exactly the two error
+orders displayed. In particular one additional $\partial_\rho$
+on the first error costs at most one power of $s$.
+
+For a scalar harmonic $Y_\ell$ of degree $\ell\ge2$ put
+$T=\Sc D Y_\ell$ or $T=\Sc(* D Y_\ell)$, using the round
+Hodge star. The unit sphere commutator gives
+\[
+ \diver\Sc v=\tfrac12(D^A D_A+1)v,\qquad
+ \Sc\diver T=-\tfrac12(\ell-1)(\ell+2)T .
+\]
+The eigenvalue $-2$ at degree two is essential. Differentiate
+\eqref{bz}, use \eqref{bj}, and project to that degree to get
+\begin{equation}\label{invariant}
+   (N_0-3\rho)\partial_\rho\Pi_2 Z
+       =\Pi_2(2+\Sc\diver)Z+O(s)=O(s).
+\end{equation}
+This is a transport estimate from the \emph{one fixed outgoing
+cone}. Back to it the characteristic is
+$\rho(z)=\rho/(1-(s-z)\rho/2)$, $R\le z\le s$.
+The denominator has a positive lower bound, and $z\rho(z)$
+does not increase on going back. The integrating factor is
+bounded in both directions. Since the initial cone is smooth
+at $\rho=0$, integration yields
+\[
+    \partial_\rho\Pi_2 Z=O(s^2),\qquad
+       \Pi_2 Z(s,\rho)=\Pi_2 Z(s,0)+O(s).
+\]
+The same orders hold for cylinder derivatives. For example
+in the integral put $z=s\sigma$. The arguments of the
+rescaled error become $\log s+\log\sigma$ and
+$\sigma y/(1-(1-\sigma)y/2)$, with the same bounds after
+differentiation. The moving endpoint $\sigma=R/s$ uses only
+the smooth initial piece.
+
+Since $k=-\rho^2 L$, physical Weyl scaling gives $B_{AB}=\rho Z_{AB}$
+exactly in the stated frame. At $s=r$, writing $f_0$ for the
+value of $f$ on this flat time graph, one has
+\[
+  f_0=\rho^2\Pi_2 Z,\qquad
+  (D_0+2)f_0-\rho\,\partial_s\Pi_2 Z
+                           =-\rho^3\partial_\rho\Pi_2 Z .
+\]
+Here $\partial_t B=-\rho\partial_s Z$. Passing to
+\eqref{slicegraph} costs $O_*(\log r/r)$, also after
+$D_0$ differentiation. This proves \eqref{incoming} together
+with the useful formula
+\begin{equation}\label{spatial}
+           f=r^{-2}\Pi_2 Z(r,0)+O_*(\log r/r).
+\end{equation}
+
+\subsection{Realization of the complementary data}
+Suppose $\scrF$ is spatially constant. By \eqref{mass} we then
+have
+\[
+  p=2+\scrF/4+\tfrac12\diver V+O_*(1/s).
+\]
+Using \eqref{a3}--\eqref{a0} and differentiating the bounded
+bilinear term once,
+\[
+ \partial_s^2 Z_{AB}
+ =\tfrac14\big(\Sc[D\diver V-
+         D^i(D_i V_\cdot-D_\cdot V_i)]\big)_{AB}+O_*(1/s).
+\]
+For an electric quadrupole $C=\Sc DY_2$, $V=-2DY_2$.
+For its magnetic counterpart $V=-2*DY_2$ and the divergence
+of its curl is $-6V$. It follows that
+\begin{equation}\label{operator}
+                \partial_s^2\Pi_2 Z=3\mathcal I\Pi_2 C+O_*(1/s).
+\end{equation}
+This computation projects in angle and requires no asymptotic
+limit of the shear. If $\scrF$ is nonconstant one adds
+$\tfrac18\Pi_2\Sc D\scrF$ on the right.
+
+On $s\ge4R$ prescribe the tail
+\[
+     C_T(s)=\tfrac13\mathcal I
+       (\partial_{\log s}+1)(\partial_{\log s}+2)F(\log s).
+\]
+Cut off smoothly in $3R<s<4R$ and use zero before that.
+To make the fluence constant take a fixed orthonormal basis
+of trace-free real symmetric $3$ by $3$ matrices. Restrict
+each to the tangent plane at $\w$ and take its two-dimensional
+trace-free part, obtaining five tensors $T_i$. They satisfy
+$\sum |T_i|^2=2$ pointwise, the trace of orthogonal projection
+onto the two-dimensional subspace. Choose five smooth real
+functions $b_i$ with disjoint compact supports in $1<z<2$,
+with $\int |b_i'|^2\dd z=1$. Write
+\[
+             Q_T(\w)=R\int |C_T'(s,\w)|^2\ds .
+\]
+Choose $Q>\sup Q_T$, for instance a fixed multiple of the
+square of a bound on the needed derivatives of $F$, with a
+strict margin. Set
+\begin{equation}\label{balance}
+  C=C_T+\sqrt{(Q-Q_T)/2}\ \sum_i b_i(s/R)\,T_i .
+\end{equation}
+All products are smooth, with uniform log-symbol bounds for
+bounded profile sets and a uniform strict relative margin.
+Here the finite harmonic dimension bounds every angular
+derivative of $Q_T$ by a constant times the same quadratic
+upper bound. The compensating term can therefore be made
+small in every fixed norm as those profile bounds decrease.
+For a zero tail the compensation may also be omitted.
+Disjoint supports give $\scrF=Q/R$ exactly.
+By \eqref{operator},
+$\partial_s^2(\Pi_2 Z-s^2 F(\log s))=O_*(1/s)$ for
+$s\ge4R$. Integration twice gives an error $O_*(s\log s)$.
+Equation \eqref{spatial} proves \eqref{slot}. This proves
+Theorem~\ref{free}.
+
+\section{Fixing the spin as well as the interior}\label{spin}
+\subsection{A pulse with two matched moments}
+In \eqref{balance} take $C_T=0$. Choose the $b_i$ also with
+\begin{equation}\label{moments}
+      \int b_i\dd z=0,\qquad
+      \int z |b_i'|^2\dd z=\tfrac32 .
+\end{equation}
+Use five disjoint small intervals in $(1,3/2)$ and their
+reflections in $3/2$, with reflected bumps of opposite signs.
+Then $E=1+Q/(8R)$. We show that the early radial expansion
+agrees through second order with Kerr of this larger mass
+and the original angular momentum. We must check the entire
+order-two corner data.
+
+At $s_1=2R$, \eqref{mass} gives $p=2+Q/(4R)$ constant
+and \eqref{a3} gives $H=0$. Also $j$ is the original Kerr
+one-form. Indeed, integrate \eqref{a1}. The terms linear in
+$C$ integrate to zero by \eqref{moments}. The antisymmetric
+quadratic in \eqref{a3} vanishes since only a single fixed
+tensor is active at a time. All terms of the form
+$b_i b_i'$ integrate to zero. The remaining angular derivative
+is that of a multiple of
+\[
+       \int_R^{2R}(2R-s)|C_s|^2\ds ,
+\]
+constant by the other moment and $\sum |T_i|^2=2$.
+Thus the assertion holds without an axial symmetry assumption
+on the pulse. These values persist at $s\ge s_1$, with
+$C=0$. We do not require the other data on the cone
+$s=s_1$ to coincide with Kerr.
+
+\subsection{A rescaling at the last cut}
+This argument for compactly supported radiation is independent
+of long-time energy estimates. At $s=s_1$ return to the
+inverse-affine conformal gauge on that cone and use the zero
+scalar curvature conformal gauge from there. This resets
+$P_{LL}$ to zero on the cone. For small $\lambda>0$ set
+\[
+       s'=\lambda(s-s_1),\quad \rho'=\rho/\lambda,\quad
+       \Omega'=\Omega/\lambda,\quad
+       L'=\lambda L,\quad N'=N/\lambda .
+\]
+Here $\rho$ is the unphysical affine coordinate in the reset
+gauge. The rescaled Weyl tensor as a tensor before the frame
+change is $\lambda d$. On a fixed compact rectangle the
+initial outgoing cone has free Weyl input
+$\lambda^3 Z(s_1,\lambda\rho')$, smooth and $O(\lambda^3)$.
+The boundary shear and radiation vanish. The remaining free
+corner data in Section~\ref{gauge} are the round metric, the
+fixed normalizations, zero transverse shear and the fields
+\[
+             \lambda p,\qquad \lambda^2 j .
+\]
+In particular the boosted angular momentum aspect cannot be
+dropped at this order. The other determined data and all
+finite jets follow smoothly from these inputs by the
+characteristic constraints.
+
+For clarity, in the outgoing rest gauge Kerr has $p=2M$
+and $j$ independent of $M$ for fixed angular momentum.
+To check the latter take the outgoing Kerr--Schild expression
+with Euclidean spatial radius and write its inverse as $\rho$.
+The principal one-form, after choosing the orientation about
+the spin axis, has expansion
+\[
+     -\ds-a\sin^2\vartheta\,\dd\varphi
+                +O(1)\dd\rho+O(\rho)\dd\w .
+\]
+A reversal of azimuth reverses the sign of its azimuthal term.
+This follows by expanding the spatial unit principal vector,
+whose deviation from the radial direction at order $1/r$ is
+the axial rotation divided by radius. In the scaled conformal
+metric the perturbation to orders one and two is therefore
+\[
+      2M\lambda\,\rho'^3(\dd s')^2
+       +4Ma\lambda^2\,\rho'^3\sin^2\vartheta\,
+                                \dd s'\dd\varphi
+\]
+with the corresponding choice of sign. The coefficient
+$2Mr_{\rm BL}/\Sigma_{\rm K}=2M\rho+O(\rho^3)$ has no
+order-two correction. Straightening the transverse geodesics
+and affine radius changes neither term, since through these
+orders the metric already has the exact affine cross component
+and vanishing transverse-angular and transverse-transverse
+components. The Weyl component with one free angular slot
+at order two is thus linear in $Ma$, with no contribution
+from the spherical terms. More explicitly $j=-3Ma\sin^2\vartheta\,\dd\varphi$ with these signs, by subtracting the Schouten part of the $L\varphi NL$ component. Boundary rescaling to scalar gauge
+leaves it invariant. Its scaling is exactly $\lambda^2$.
+This proves the asserted independence.
+
+Compare now with Kerr of mass $1+Q/(8R)$ and angular
+momentum $\mathbf e_3$. The two sets of rescaled initial data
+differ by $O(\lambda^3)$ in all fixed smooth norms.
+Finite-domain stability gives that same order in the resulting
+metrics in this gauge and in physical affine coordinates on
+a fixed scaled tube about $s/r=1$ at $s$ of order $1/\lambda$.
+Here the compact reference at $\lambda=0$ has
+$\g_\fl=-2\dd s'\dd\rho'-\rho'^2(\dd s')^2+q$.
+The other null label is $z=\rho'/(1-s'\rho'/2)$.
+A compact rectangle in $s',z$ starting at zero covers the
+required neighbourhood of $s'\rho'=1$, with no caustic.
+All gauges and the finite difference estimates of
+Section~\ref{gauge} are regular there.
+Hence on the original marked graph the metric difference
+has symbol order $-3$ and the second form difference has
+order $-4$. No differentiation of a family of asymptotic
+limits has been used.
+
+These errors leave all three ADM charges of interest unchanged
+from the comparison Kerr slice. In particular the rotation
+fields cost one power of radius, and the surface measure two.
+For the comparison itself the $O(\log r)$ graph displacement
+has slope $O(1/r)$ in the flat frame. Its leading flat
+contribution to the momentum is the flux of a trace-reversed
+Hessian, zero by extension of the graph function smoothly
+to a ball and divergence. The leading spherical mass term has
+zero momentum by rotation. For spin, up to rapidly decreasing
+errors the graph and angle labels are axisymmetric. Hence the
+two transverse angular momentum integrals vanish, while the
+axial integral equals the usual Komar angular momentum on
+each cut by the Killing identity and the vacuum equations.
+These assertions apply to
+$\frac1{8\pi}\int(K-\tr_h K\,h)(\Phi,\nu_h)\dd A_h$
+with $\Phi$ an end rotation. With a flat area-normal convention
+the limit in this comparison is the same: the potentially
+finite correction uses the spherically symmetric order-one
+metric and order-two second form, whose contraction with
+a tangential rotation vanishes. The leading graph here has
+only a radial logarithm and constant at orders zero and above,
+as is also seen directly in the Kerr coordinates. This gives
+the first two parts of Theorem~\ref{examples} for
+$Q=8R\delta$. Choose $R$ first, then $\delta$ small.
+
+\subsection{Continuous axial symmetry in the exterior}
+For the exact old Kerr end choose $T=\Sc D(3\cos^2\vartheta-1)$
+and $C=\epsilon T b(s/R)$, where $b$ vanishes near and below
+one and equals $\sin(\log z)$ at $z=s/R\ge2$. One may also
+use a nonzero compactly supported $b$. The initial cone and
+radiation are invariant under axial rotations and equatorial
+reflection. By uniqueness the entire new far region has these
+symmetries, including on the graph. No symmetry in the cap is
+needed. The momentum vanishes and the only possible spin component
+is axial. By Stokes' theorem for the Komar form, closed in vacuum
+for the axial Killing field, its value on the large spheres agrees
+with that in the unchanged Kerr band. With the stated sign of $K$,
+on an invariant slice the normalized Komar integral is the
+physical area-normal angular momentum integral above. Thus
+$\mathbf J=\mathbf e_3$. The same limit holds with flat
+area-normal conventions in these gauges. In fact the leading
+metric and second-form coefficients on every translated limit
+of Section~\ref{slice} are invariant under meridional reflection
+as well. On $y=0$ the prescribed profile and $p,H$ have this
+property. In \eqref{a1} the noninvariant part of $j$ is constant
+and disappears after division by $s$, and likewise for $Z/s^2$
+by \eqref{a0}. The damped $P_{LL}/s$ equation and the
+order-zero uniqueness estimate then give the assertion on the
+full limit. The possible limiting difference in the axial
+integrals is bilinear in the leading coefficients and odd under
+this reflection, hence zero.
+
+Equation \eqref{energy} now gives a strictly positive constant
+times $\epsilon^2/R$ for the energy increment. For the sinusoidal
+tail the nonconstant part of the right hand side of
+\eqref{operator} is $3\epsilon T\sin(\log(s/R))$ up to
+$O_*(1/s)$, with an additional time-independent term from
+$\scrF$. Thus the leading $f$ contains the nonvanishing sinusoid
+obtained by dividing its complex coefficient by $(1+i)(2+i)$.
+In particular the two spacelike data components cannot both be
+of strictly smaller order than the standard symbol differences
+from the old end. This also follows from the Gauss and Codazzi
+expressions for the initial Weyl tensor in terms of $h,K$ and
+their derivatives. Choosing $\epsilon$ small completes
+Theorem~\ref{examples}.
+
+\section{Scope and further tests}
+The nonstationary examples use \cite{late} for the
+interior construction. The exterior argument itself uses only
+smooth characteristic theory and the properties of the original
+end stated here. In particular it applies even to an initially
+stationary exterior without any interior gluing assumption.
+Compactly supported pulses in retarded time suffice for the
+energy and spin obstruction. Arbitrary nondecaying shear
+profiles require the cylinder estimate. The actual measured
+tidal field distinguishes this result from applying a coordinate
+change to the slice.
+
+It remains quite possible that a suitable family of remote
+\emph{incoming} perturbations deposits positive energy on
+every relevant horizon and changes its late behaviour.
+Positive ADM energy increment and vanishing ADM torque cannot
+replace such a theorem. Even an entire outgoing degree-two
+channel can be varied without supplying the leading incoming
+one. No category claim follows for the complement of
+\eqref{incoming}. A proof of dense-$G_\delta$ strong cosmic
+censorship must in addition deal with regions having compact
+initial past and cannot posit that every weak extension belongs
+to a settled two-horizon model.
+
+\begin{thebibliography}{9}
+\bibitem{Kannar} J.~K\'ann\'ar,
+\emph{On the existence of $C^\infty$ solutions to the asymptotic
+characteristic initial value problem in general relativity},
+Proc.\ Roy.\ Soc.\ London A \textbf{452} (1996), 945--952.
+\bibitem{HVK} D.~Hilditch, J.~A.~Valiente Kroon and P.~Zhao,
+\emph{Improved existence for the characteristic initial value
+problem with the conformal Einstein field equations},
+\href{https://arxiv.org/abs/2006.13757}{arXiv:2006.13757}.
+\bibitem{CB} Y.~Choquet-Bruhat,
+\emph{General Relativity and the Einstein Equations}, Oxford
+University Press (2009), smooth Cauchy theory.
+\bibitem{neck} Companion draft,
+\emph{Spacelike gluing across extremal Kerr}, in
+\texttt{KerrCylinders}, especially the construction of the
+initial end in Theorem 1 and the domain argument in Section 4.
+\bibitem{late} Companion draft,
+\texttt{LateRadiation/late.tex}, the nonstationary extremal
+example, two charts and rapid exterior bounds.
+\bibitem{kerr} Companion draft,
+\texttt{KerrTransfer}, the linear spin-two transfer calculation.
+\end{thebibliography}
+\end{document}
