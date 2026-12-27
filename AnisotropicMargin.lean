@@ -35,7 +35,7 @@ private theorem small_arsinh {s : ℝ} (hs : 0 ≤ s) (hu : s ≤ 7/100) :
   rw [← le_div_iff₀ hx,← he,← one_div]
   exact (le_div_iff₀ (by positivity)).mpr (by linarith)
 
-private theorem near_sin {x : ℝ} (hx : 0 ≤ x) (hu : x ≤ π/2) (hs : sin x ≤ 7/97) :
+private theorem near_sin {x : ℝ} (hx : 0 ≤ x) (hu : x ≤ π/2) (hs : sin x ≤ 7/90) :
     997/1000*x ≤ sin x := by
   have h := (Real.mul_le_sin hx hu).trans hs
   rw [div_mul_eq_mul_div,div_le_iff₀ pi_pos] at h
@@ -43,33 +43,48 @@ private theorem near_sin {x : ℝ} (hx : 0 ≤ x) (hu : x ≤ π/2) (hs : sin x 
   nlinarith [Real.sin_ge_sub_cube hx,
     mul_nonneg hx (show 0 ≤ 169/10000 - x^2 by nlinarith)]
 
+
 private theorem angle_le {x y z s : ℝ} (hs : 0 ≤ s)
-    (he : (97/100)^2 * (x^2+y^2+z^2) ≤ s^2) :
-    (97/100)*(34/5*x+45/2*y+5*z) ≤ 241/10 * s := by
-  nlinarith [sq_nonneg (34/5*y-45/2*x),sq_nonneg (34/5*z-5*x),
-    sq_nonneg (45/2*z-5*y),sq_nonneg x,sq_nonneg y,sq_nonneg z]
+    (he : (9/10)^2 * (x^2+y^2+z^2) ≤ s^2) (a b c : ℝ)
+    (h : a^2+b^2+c^2 ≤ (561/200)^2) :
+    (9/10)*(a*x+b*y+c*z) ≤ 561/200 * s := by
+  have hl : (a*x+b*y+c*z)^2 ≤ (561/200)^2 * (x^2+y^2+z^2) := by
+    calc
+      _ ≤ (a^2+b^2+c^2)*(x^2+y^2+z^2) := by
+        nlinarith only [sq_nonneg (a*y-b*x),sq_nonneg (a*z-c*x),sq_nonneg (b*z-c*y)]
+      _ ≤ _ := mul_le_mul_of_nonneg_right h (by positivity)
+  nlinarith only [he,hl,hs]
+
+def slope (L s : ℝ) (m u v : ℕ) : Prop :=
+  ∀ a b c : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ c → a^2+b^2+c^2 ≤ (561/200)^2 →
+    a*m+4*b*(u+1:ℝ)+4*c*v ≤ 8*L*arsinh s
 
 set_option maxHeartbeats 500000 in
 theorem dispersion {L x y z s : ℝ} (hL : 256 ≤ L) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
     (hX : x ≤ π/2) (hY : y ≤ π/2) (hZ : z ≤ π/2) (hs : 0 ≤ s)
-    (he : (97/100)^2 * (sin x^2+sin y^2+sin z^2) ≤ s^2)
+    (he : (9/10)^2 * (sin x^2+sin y^2+sin z^2) ≤ s^2)
     (m u v : ℕ) (hm : 8*L*x=π*m) (hu : 2*L*y=π*(u+1:ℝ)) (hv : 2*L*z=π*v) :
-    L/2 ≤ 8*L*arsinh s ∨
-      17/20*m+45/4*(u+1:ℝ)+5/2*v ≤ 8*L*arsinh s := by
+    L/2 ≤ 8*L*arsinh s ∨ slope L s m u v := by
   have lp : 0 < L := by linarith
   by_cases hh : s ≤ 7/100
   · right
-    have ha := near_sin hx hX (by nlinarith [sq_nonneg (sin y),sq_nonneg (sin z)])
-    have hb := near_sin hy hY (by nlinarith [sq_nonneg (sin x),sq_nonneg (sin z)])
-    have hc := near_sin hz hZ (by nlinarith [sq_nonneg (sin x),sq_nonneg (sin y)])
-    have ht : (97/100)*(997/1000)^2*(34/5*x+45/2*y+5*z) ≤ 241/10*arsinh s := by
-      linarith [angle_le hs he,small_arsinh hs hh]
-    have h₁ := mul_le_mul_of_nonneg_left ht lp.le
-    have h₂ := mul_le_mul_of_nonneg_right pi_gt_d2.le (Nat.cast_nonneg (α:=ℝ) m)
-    have h₃ := mul_le_mul_of_nonneg_right pi_gt_d2.le (Nat.cast_nonneg (α:=ℝ) u)
-    have h₄ := mul_le_mul_of_nonneg_right pi_gt_d2.le (Nat.cast_nonneg (α:=ℝ) v)
-    linarith [pi_gt_d2,Nat.cast_nonneg (α:=ℝ) m,Nat.cast_nonneg (α:=ℝ) u,
-      Nat.cast_nonneg (α:=ℝ) v]
+    intro a b c ha hb hc hq
+    have h₁ := mul_le_mul_of_nonneg_left
+      (near_sin hx hX (by nlinarith [sq_nonneg (sin y),sq_nonneg (sin z)])) ha
+    have h₂ := mul_le_mul_of_nonneg_left
+      (near_sin hy hY (by nlinarith [sq_nonneg (sin x),sq_nonneg (sin z)])) hb
+    have h₃ := mul_le_mul_of_nonneg_left
+      (near_sin hz hZ (by nlinarith [sq_nonneg (sin x),sq_nonneg (sin y)])) hc
+    have ht : (9/10)*(997/1000)^2*(a*x+b*y+c*z) ≤ 561/200*arsinh s := by
+      linarith only [h₁,h₂,h₃,angle_le hs he a b c hq,small_arsinh hs hh]
+    have h₄ := mul_le_mul_of_nonneg_left ht lp.le
+    let w := a*m+4*b*(u+1:ℝ)+4*c*v
+    have heq : 8*L*(a*x+b*y+c*z) = π*w := by
+      unfold w
+      linear_combination a*hm + 4*b*hu + 4*c*hv
+    have hn : 0 ≤ w := by unfold w; positivity
+    change w ≤ _
+    linarith only [h₄,heq,hn,mul_le_mul_of_nonneg_right pi_gt_d2.le hn]
   · left
     have h := (small_arsinh (s:=7/100) (by norm_num) le_rfl).trans
       (arsinh_le_arsinh.mpr (le_of_not_ge hh))
@@ -94,27 +109,82 @@ def otherAngle {L : ℕ} (i : Code L) := π*other i/(2*L)
 def stiffness {L : ℕ} (i : Code L) :=
   sin (longAngle i)^2 + sin (mainAngle i)^2 + sin (otherAngle i)^2
 
-def major {L : ℕ} (i : Code L) :=
-  (44/100:ℝ)^long i * (1/74000:ℝ)^main i * (9/100:ℝ)^other i / 74000
+private theorem lower_exp (n m : ℕ) (y : ℝ) (hy : -1 ≤ y) {t u : ℝ}
+    (ht : t=n*1+m*y) (hu : (1:ℝ) ≤ u*((2718/1000)^n*(1+y)^m)) (hp : 0 ≤ u) :
+    exp (-t) ≤ u := by
+  have ha := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2718/1000)
+    (show 2718/1000 ≤ exp 1 by linarith [exp_one_gt_d9]) n
+  have hb := pow_le_pow_left₀ (by linarith : 0 ≤ 1+y)
+    (show 1+y ≤ exp y by linarith [Real.add_one_le_exp y]) m
+  rw [exp_neg,← one_div,div_le_iff₀ (exp_pos t),ht,exp_add,exp_nat_mul,exp_nat_mul]
+  exact hu.trans (mul_le_mul_of_nonneg_left
+    (mul_le_mul ha hb (pow_nonneg (by linarith) m) (by positivity)) hp)
 
-private theorem exp_bounds :
-    exp (-(17/20)) ≤ 44/100 ∧ exp (-(45/4)) ≤ 1/74000 ∧ exp (-(5/2)) ≤ 9/100 := by
-  simp only [exp_neg,← one_div]
-  refine ⟨?_,?_,?_⟩
-  · rw [div_le_iff₀ (exp_pos _),show (17/20:ℝ)=1+(-3/20) by norm_num,exp_add]
-    nlinarith [exp_one_gt_d9, Real.add_one_le_exp (-3/20)]
-  · rw [div_le_iff₀ (exp_pos _),show (45/4:ℝ)=(11:ℕ)*1+1/4 by norm_num,exp_add,exp_nat_mul]
-    have h := pow_le_pow_left₀ (by norm_num) exp_one_gt_d9.le 11
-    nlinarith [Real.add_one_le_exp (1/4)]
-  · rw [div_le_iff₀ (exp_pos _),show (5/2:ℝ)=(2:ℕ)*1+(2:ℕ)*(1/4) by norm_num,
-      exp_add,exp_nat_mul,exp_nat_mul]
-    have h := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 5/4)
-      (show (5:ℝ)/4 ≤ exp (1/4) by linarith [Real.add_one_le_exp (1/4)]) 2
-    have he := pow_le_pow_left₀ (by norm_num) exp_one_gt_d9.le 2
-    nlinarith
+def axial : ℕ → ℝ
+  | 0 => 1/72000
+  | 1 => 1/96000
+  | k+2 => (21/100)^k/230000
+
+def secondary (n : ℕ) : ℝ := if n=0 then 0 else (1/1700)^n
+
+def atZero (k : ℕ) : ℝ := if k=0 then 1 else 0
+
+def major {L : ℕ} (i : Code L) : ℝ :=
+  (axial (long i) * (1/8000)^main i * atZero (other i)) +
+  ((1/2)^long i * (1/1700)^main i * secondary (other i) / 1700)
+
+private theorem major_nonneg {L : ℕ} (i : Code L) : 0 ≤ major i := by
+  have h : 0 ≤ axial (long i) := by unfold axial; split <;> positivity
+  unfold major secondary atZero
+  split <;> positivity
+
+theorem on_axis {m u : ℕ} {L s : ℝ} (h : slope L s m u 0) :
+    exp (-(8*L*arsinh s)) ≤ axial m * (1/8000)^u := by
+  have h₀ : exp (-9) ≤ 1/8000 :=
+    lower_exp 9 0 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rcases m with _|_|k
+  · have hn : exp (-(56/5)) ≤ 1/72000 :=
+      lower_exp 11 2 (1/10) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have ht := h 0 (14/5) 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    norm_num at ht
+    apply le_trans (b := exp (-(56/5)+u*(-9)))
+    · exact exp_le_exp.mpr (by linarith [Nat.cast_nonneg (α:=ℝ) u])
+    rw [exp_add,exp_nat_mul,axial]
+    gcongr
+  · have hn : exp (-(23/2)) ≤ 1/96000 :=
+      lower_exp 11 5 (1/10) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have ht := h (7/10) (27/10) 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    norm_num at ht
+    apply le_trans (b := exp (-(23/2)+u*(-9)))
+    · exact exp_le_exp.mpr (by linarith [Nat.cast_nonneg (α:=ℝ) u])
+    rw [exp_add,exp_nat_mul,axial]
+    gcongr
+  · have hn : exp (-(62/5)) ≤ 1/230000 :=
+      lower_exp 12 2 (1/5) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have hq : exp (-(8/5)) ≤ 21/100 :=
+      lower_exp 2 4 (-1/10) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    have ht := h (8/5) (23/10) 0 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    push_cast at ht
+    apply le_trans (b := exp (k*(-(8/5))+(-(62/5))+u*(-9)))
+    · exact exp_le_exp.mpr (by linarith [Nat.cast_nonneg (α:=ℝ) u])
+    rw [exp_add,exp_add,exp_nat_mul,exp_nat_mul,axial,div_eq_mul_one_div _ 230000]
+    gcongr
+
+theorem off_axis {m u v : ℕ} {L s : ℝ} (h : slope L s m u v) :
+    exp (-(8*L*arsinh s)) ≤ (1/2)^m * (1/1700)^u * (1/1700)^v / 1700 := by
+  have ha : exp (-(4/5)) ≤ 1/2 :=
+    lower_exp 1 1 (-1/5) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hb : exp (-(15/2)) ≤ 1/1700 :=
+    lower_exp 7 2 (1/4) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have ht := h (4/5) (15/8) (15/8) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  apply le_trans (b := exp (m*(-(4/5))+u*(-(15/2))+v*(-(15/2))+(-(15/2))))
+  · exact exp_le_exp.mpr (by linarith)
+  simp only [exp_add,exp_nat_mul]
+  rw [div_eq_mul_one_div _ 1700]
+  gcongr
 
 theorem majorant {L : ℕ} (hL : 256 ≤ L) (i : Code L) {s : ℝ} (hs : 0 ≤ s)
-    (he : (97/100)^2 * stiffness i ≤ s^2) :
+    (he : (9/10)^2 * stiffness i ≤ s^2) :
     exp (-(8*L*arsinh s)) ≤ major i + exp (-((L:ℝ)/2)) := by
   have lp : (0:ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hm {k : ℕ} (j : D k) : mag j ≤ k := by
@@ -137,42 +207,77 @@ theorem majorant {L : ℕ} (hL : 256 ≤ L) (i : Code L) {s : ℝ} (hs : 0 ≤ s
     (by unfold mainAngle; field_simp)
     (by unfold otherAngle; field_simp)
   rcases h with h|h
-  · have hm₀ : 0 ≤ major i := by unfold major; positivity
-    exact le_add_of_nonneg_of_le hm₀ (exp_le_exp.mpr (neg_le_neg h))
+  · exact le_add_of_nonneg_of_le (major_nonneg _) (exp_le_exp.mpr (neg_le_neg h))
   apply le_add_of_le_of_nonneg _ (exp_pos _).le
-  calc
-    _ ≤ exp (↑(long i) * (-(17/20)) + ↑(main i)* (-(45/4)) + ↑(other i) * (-(5/2))
-          + (-(45/4))) := exp_le_exp.mpr (by linarith)
-    _ ≤ major i := by
-      obtain ⟨ha,hb,hc⟩ := exp_bounds
-      simp only [exp_add,exp_nat_mul,major]
-      rw [div_eq_mul_one_div _ 74000]
-      gcongr
+  rcases eq_or_ne (other i) 0 with hv|hv
+  · rw [hv] at h
+    simpa [major, secondary,atZero,hv] using on_axis h
+  simpa [major, secondary,atZero,hv] using off_axis h
 
-private theorem two_sided (n : ℕ) (q : ℝ) (h₁ : 0 ≤ q) (h₂ : q < 1) :
-    ∑ i : D n, q ^ mag i ≤ (1+q)/(1-q) := by
-  have hc : (∑ i : Fin n, q ^ i.val) * (1-q) ≤ 1 := by
-    rw [Fin.sum_univ_eq_sum_range (fun i => q^i)]
-    linarith [geom_sum_mul q n,show 0 ≤ q^n by positivity]
+
+theorem signed_sum (n : ℕ) (f : ℕ → ℝ) :
+    (∑ i : D n, f (mag i)) = f 0 + 2*∑ j ∈ range n, f (j+1) := by
+  rw [← Fin.sum_univ_eq_sum_range (fun j => f (j+1))]
+  simp only [D,Fintype.sum_option,Fintype.sum_prod_type,mag,sum_const,card_univ,
+    Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat]
+
+private theorem geom (n : ℕ) (q : ℝ) (h₁ : 0 ≤ q) (h₂ : q < 1) :
+    ∑ j ∈ range n, q^j ≤ 1/(1-q) := by
   rw [le_div_iff₀ (by linarith : 0 < 1-q)]
-  simp only [D,Fintype.sum_option,Fintype.sum_prod_type,mag,pow_zero,pow_succ,
-    ← sum_mul,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat]
-  linarith [mul_le_mul_of_nonneg_left hc h₁]
+  linarith [geom_sum_mul q n,show 0 ≤ q^n by positivity]
 
-theorem geometric (L : ℕ) : ∑ i : Code L, major i ≤ 334/1000000 := by
-  have ha := two_sided (4*L) (44/100) (by norm_num) (by norm_num)
-  have hb : (∑ i : Fin L, (1/74000:ℝ)^i.val) ≤ 74000/73999 := by
-    rw [Fin.sum_univ_eq_sum_range (fun i => (1/74000:ℝ)^i)]
-    linarith [geom_sum_mul (1/74000:ℝ) L,show (0:ℝ) ≤ (1/74000)^L by positivity]
-  have hc := two_sided L (9/100) (by norm_num) (by norm_num)
+private theorem one_sided (n : ℕ) (q : ℝ) (h₁ : 0 ≤ q) (h₂ : q < 1) :
+    ∑ j : Fin n, q^j.val ≤ 1/(1-q) := by
+  rw [Fin.sum_univ_eq_sum_range (fun i => q^i)]
+  exact geom n q h₁ h₂
+
+theorem axial_sum (n : ℕ) :
+    ∑ i : D n, axial (mag i) ≤ 1/72000 + 2*(1/96000 + 1/230000*100/79) := by
+  rw [signed_sum,axial]
+  rcases n with _|n
+  · norm_num
+  rw [sum_range_succ']
+  simp only [axial,← sum_div]
+  linarith [geom n (21/100) (by norm_num) (by norm_num)]
+
+theorem secondary_sum (n : ℕ) :
+    ∑ i : D n, secondary (mag i) ≤ 2/1699 := by
+  rw [signed_sum]
+  simp only [secondary,Nat.succ_ne_zero,↓reduceIte,pow_succ,← sum_mul,zero_add]
+  linarith [geom n (1/1700) (by norm_num) (by norm_num)]
+
+private theorem geometric (L : ℕ) : ∑ i : Code L, major i ≤ 383/1000000 := by
+  have ha := axial_sum (4*L)
+  have hb := one_sided L (1/8000) (by norm_num) (by norm_num)
+  have hc : (∑ i : D L, atZero (mag i)) = 1 := by
+    rw [signed_sum L atZero]
+    simp [atZero]
+  have hd : (∑ i : D (4*L), (1/2:ℝ)^mag i) ≤ 3 := by
+    rw [signed_sum (4*L) (fun v => (1/2:ℝ)^v)]
+    simp only [pow_succ,pow_zero,← sum_mul]
+    linarith [geom (4*L) (1/2) (by norm_num) (by norm_num)]
+  have he := one_sided L (1/1700) (by norm_num) (by norm_num)
+  have hf := secondary_sum L
+  have hn : 0 ≤ ∑ i : D (4*L), axial (mag i) := by
+    apply sum_nonneg
+    intro i _
+    unfold axial
+    split <;> positivity
+  have hm : 0 ≤ ∑ i : D L, secondary (mag i) := by
+    apply sum_nonneg
+    intro i _
+    unfold secondary
+    split <;> positivity
   calc
-    _ = 2*(4*((∑ i : D (4*L), (44/100:ℝ)^mag i) *
-        (∑ i : Fin L, (1/74000:ℝ)^i.val) * (∑ i : D L, (9/100:ℝ)^mag i) / 74000)) := by
-      simp only [Code,major,long,main,other,Fintype.sum_prod_type,← sum_div,← mul_sum,
-        ← sum_mul,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat]
+    _ = 8*((∑ i : D (4*L), axial (mag i)) * (∑ i : Fin L, (1/8000:ℝ)^i.val) +
+      (∑ i : D (4*L), (1/2:ℝ)^mag i) * (∑ i : Fin L, (1/1700:ℝ)^i.val) *
+        (∑ i : D L, secondary (mag i)) / 1700) := by
+      simp only [Code,major,long,main,other,Fintype.sum_prod_type,sum_add_distrib,
+        ← sum_div,← mul_sum,← sum_mul,sum_const,card_univ,Fintype.card_fin,
+        nsmul_eq_mul,Nat.cast_ofNat,hc]
       ring
-    _ ≤ 2*(4*((1+44/100)/(1-44/100)*(74000/73999)*((1+9/100)/(1-9/100))/74000)) := by
-      gcongr
+    _ ≤ 8*((1/72000 + 2*(1/96000 + 1/230000*100/79)) * (1/(1-1/8000)) +
+        3 * (1/(1-1/1700)) * (2/1699) / 1700) := by gcongr
     _ ≤ _ := by norm_num
 
 private theorem high (L : ℕ) (hl : 256 ≤ L) :
@@ -209,8 +314,8 @@ def total {L : ℕ} (S : Finset (Code L)) (s : Code L → ℝ) :=
   ∑ i ∈ S, modeLoss (exp (-(8*L*arsinh (s i))))
 
 theorem three_trace (L : ℕ) (hl : 256 ≤ L) (S : Finset (Code L)) (s : Code L → ℝ)
-    (hs : ∀ i ∈ S, 0 ≤ s i) (he : ∀ i ∈ S, (97/100)^2 * stiffness i ≤ (s i)^2) :
-    total S s ≤ 335/1000000 := by
+    (hs : ∀ i ∈ S, 0 ≤ s i) (he : ∀ i ∈ S, (9/10)^2 * stiffness i ≤ (s i)^2) :
+    total S s ≤ 384/1000000 := by
   calc
     _ ≤ ∑ i ∈ S, (major i + exp (-((L:ℝ)/2))) :=
       sum_le_sum fun i hi =>
@@ -218,15 +323,14 @@ theorem three_trace (L : ℕ) (hl : 256 ≤ L) (S : Finset (Code L)) (s : Code L
     _ ≤ ∑ i : Code L, (major i + exp (-((L:ℝ)/2))) := by
       apply sum_le_sum_of_subset_of_nonneg (subset_univ _)
       intro i _ _
-      unfold major
-      positivity
+      exact add_nonneg (major_nonneg i) (exp_pos _).le
     _ ≤ _ := by
       rw [sum_add_distrib,sum_const,card_univ,nsmul_eq_mul]
       linarith [geometric L,high L hl]
 
 theorem with_error (L : ℕ) (hl : 256 ≤ L) (S : Finset (Code L)) (s : Code L → ℝ)
-    (hs : ∀ i ∈ S, 0 ≤ s i) (he : ∀ i ∈ S, (97/100)^2 * stiffness i ≤ (s i)^2)
-    {x : ℝ} (hx : 0 < x) (h : Real.log x ≤ total S s + 6/100000) :
+    (hs : ∀ i ∈ S, 0 ≤ s i) (he : ∀ i ∈ S, (9/10)^2 * stiffness i ≤ (s i)^2)
+    {x : ℝ} (hx : 0 < x) (h : Real.log x ≤ total S s + 11/1000000) :
     x ≤ 2501/2500 := by
   have h' : 1 - Real.log x ≤ x⁻¹ := by
     linarith [Real.log_le_sub_one_of_pos (inv_pos.mpr hx),
