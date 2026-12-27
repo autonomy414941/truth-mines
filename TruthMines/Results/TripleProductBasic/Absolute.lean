@@ -66,6 +66,12 @@ public theorem basic_absolute (A : Weights) (hc : P.integralCone (rootQ v))
       positivity
     have hd := weight_support v P hw hn
     exact (hcost a.val p A a.property hd).trans (mul_le_mul_of_nonneg_left
-      (budget_bound v (hρ.trans_lt hr) hu ht hθ hs hx hy hz a.property hd) hC)
+      ((mul_le_of_le_one_right (by
+          unfold Parameters.budget
+          have hR := hρ.trans_lt hr
+          have hp := root_positive v
+          exact mul_nonneg (zpow_nonneg (by positivity) _) (prod_nonneg (fun _ _ => by positivity)))
+        (zpow_le_one_of_nonpos₀ (rootQ_pos v).le (by omega))).trans
+        (budget_bound v (hρ.trans_lt hr) hu ht hθ hs hx hy hz a.property hd)) hC)
 
 end TruthMines.Results.TripleProductBasic
