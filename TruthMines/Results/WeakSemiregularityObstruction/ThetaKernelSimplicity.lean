@@ -17,7 +17,7 @@ open Bundle Set Filter Complex
 open TruthMines.Core.Geometry.Hodge
 open TruthMines.Core.Geometry.Hodge.TorusHodge
 open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open scoped Manifold ContDiff ComplexConjugate Topology
+open scoped Manifold ContDiff ComplexConjugate Topology Matrix
 
 noncomputable section
 
@@ -317,7 +317,8 @@ private def ppavNativeTransitionMatrix (i j : ComplexTorus L) (y : AbelianCover 
   let e' := trivializationAt (Fin 4 → ℂ) E j
   LinearMap.toMatrix' (e.coordChangeL ℂ e' q).toLinearMap
 
-omit [DiscreteTopology L] [∀ (x : ComplexTorus L), IsScalarTower ℝ ℂ (E x)] in
+omit [DiscreteTopology L] [∀ (x : ComplexTorus L), Module ℝ (E x)]
+  [∀ (x : ComplexTorus L), IsScalarTower ℝ ℂ (E x)] in
 private theorem ppavNativeTransitionMatrix_at (i j : ComplexTorus L) (y : AbelianCover g)
     (hi : (QuotientAddGroup.mk y : ComplexTorus L) ∈ (trivializationAt (Fin 4→ℂ) E i).baseSet)
     (hj : (QuotientAddGroup.mk y : ComplexTorus L) ∈ (trivializationAt (Fin 4→ℂ) E j).baseSet) :
@@ -339,6 +340,7 @@ private theorem ppavNativeTransitionMatrix_at (i j : ComplexTorus L) (y : Abelia
     (trivializationAt (Fin 4→ℂ) E j).continuousLinearMapAt_apply_of_mem ℂ hj,
     (trivializationAt (Fin 4→ℂ) E i).symmL_apply hi]
 
+omit [DiscreteTopology L] in
 private theorem ppavNativeEndMatrix_change (z : bundleEndDolbeaultClosed L E 0 0)
     (i j : ComplexTorus L) (y : AbelianCover g)
     (hi : (QuotientAddGroup.mk y : ComplexTorus L) ∈ (trivializationAt (Fin 4→ℂ) E i).baseSet)
@@ -356,6 +358,7 @@ private theorem ppavNativeEndMatrix_change (z : bundleEndDolbeaultClosed L E 0 0
   simp only [LinearMap.comp_apply,ContinuousLinearMap.coe_coe,
     (trivializationAt (Fin 4→ℂ) E j).symmL_continuousLinearMapAt hj]
 
+omit [DiscreteTopology L] in
 /-- Centered closedness plus actual holomorphic change of frame proves
 holomorphicity in each fixed chart over its open domain. -/
 private theorem ppavClosedEnd0_matrixAt
@@ -413,12 +416,12 @@ private theorem ppavNativeTransition_holomorphic (i j : X) (y : AbelianCover g)
     (hi : (QuotientAddGroup.mk y : X) ∈ (trivializationAt (Fin 4→ℂ) E₀ i).baseSet)
     (hj : (QuotientAddGroup.mk y : X) ∈ (trivializationAt (Fin 4→ℂ) E₀ j).baseSet) :
     DifferentiableAt ℂ (fun u => ppavNativeTransitionMatrix L₀ E₀ i j u) y := by
-  letI : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
-  letI : ChartedSpace (AbelianCover g) X := torusChartedSpace L₀
-  letI : IsManifold 𝓘(ℂ,AbelianCover g) ∞ X :=
+  let _ : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
+  let _ : ChartedSpace (AbelianCover g) X := torusChartedSpace L₀
+  let _ : IsManifold 𝓘(ℂ,AbelianCover g) ∞ X :=
     have : IsManifold 𝓘(ℂ,AbelianCover g) (⊤ : ℕ∞ω) X := torus_isManifold L₀
     IsManifold.of_le le_top
-  letI : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₀ 𝓘(ℂ,AbelianCover g) :=
+  let _ : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₀ 𝓘(ℂ,AbelianCover g) :=
     ppavWitnessBundle_isHolomorphic g hg
   let Q : AbelianCover g → X := QuotientAddGroup.mk
   have hQ : ContMDiff 𝓘(ℂ,AbelianCover g) 𝓘(ℂ,AbelianCover g) ∞ Q :=
@@ -439,6 +442,314 @@ private theorem ppavWitnessEnd_holomorphic (z : bundleEndDolbeaultClosed L₀ E�
   ppavClosedEnd0_matrixAt L₀ E₀ (ppavNativeTransition_holomorphic hg) z i y hi
 
 end ActualWitnessEndMatrix
+
+section CentralKernelEndomorphism
+
+local notation "PV" => AbelianCover 3
+local notation "X₃" => D5X 3
+local notation "L₃" => d5CentralLatticeSubmodule
+local notation "E₃" => ppavWitnessBundle 3 (le_refl 3)
+local notation "Q" => d5CoverQuotient
+local notation "Z₀" => bundleEndDolbeaultClosed L₃ E₃ 0 0
+local notation "Lattice" => d5CentralLattice
+
+private def ppavLocalNativeFrame (i : X₃) (x : X₃) : (Fin 4→ℂ) →ₗ[ℂ] E₃ x :=
+  ((trivializationAt (Fin 4→ℂ) E₃ i).symmL ℂ x).toLinearMap
+
+private theorem ppavLocalNativeFrame_bijective (i x : X₃)
+    (hi : x ∈ ppavBaseSet (le_refl 3) i) : Function.Bijective (ppavLocalNativeFrame i x) := by
+  let e := trivializationAt (Fin 4→ℂ) E₃ i
+  have h : x ∈ e.baseSet := hi
+  have he : Function.LeftInverse (e.continuousLinearMapAt ℂ x) (ppavLocalNativeFrame i x) :=
+    fun v => e.continuousLinearMapAt_symmL h v
+  have he' : Function.RightInverse (e.continuousLinearMapAt ℂ x) (ppavLocalNativeFrame i x) :=
+    fun v => e.symmL_continuousLinearMapAt h v
+  exact ⟨he.injective,he'.surjective⟩
+
+private theorem ppavLocalNativeFrameMat (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) :
+    d5FrameMatAt i (Q w) (ppavLocalNativeFrame i (Q w)) = 1 := by
+  unfold d5FrameMatAt
+  have h : ((trivializationAt (Fin 4→ℂ) E₃ i).continuousLinearMapAt ℂ (Q w)).toLinearMap.comp
+      (ppavLocalNativeFrame i (Q w)) = LinearMap.id := by
+    apply LinearMap.ext
+    exact (trivializationAt (Fin 4→ℂ) E₃ i).continuousLinearMapAt_symmL hi
+  rw [h,LinearMap.toMatrix'_id]
+
+private def ppavKernelChartB (i : X₃) (w : PV) : Matrix (Fin 10) (Fin 4) ℂ :=
+  d5CoverFrame (ppavLocalNativeFrame i) w
+
+private def ppavKernelChartA (i : X₃) (w : PV) : Matrix (Fin 4) (Fin 10) ℂ :=
+  d5CoverFrameLift i (ppavLocalNativeFrame i) w
+
+private theorem ppavKernelChart_AB (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) :
+    ppavKernelChartA i w * ppavKernelChartB i w = 1 :=
+  d5CoverFrameLift_right i (ppavLocalNativeFrame i) w hi (ppavLocalNativeFrame_bijective i _ hi)
+
+private theorem ppavKernelChart_B_formula (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) :
+    ppavKernelChartB i w =
+      ppavJTilde10 (d5CoverDisp i w) (ppavChartLift (le_refl 3) i (Q w)) *
+        ppavLocalFrame (ppavChartCenter (le_refl 3) i) (ppavChartLift (le_refl 3) i (Q w)) := by
+  unfold ppavKernelChartB
+  rw [d5CoverFrame_local i _ w hi]
+  unfold d5CoverFrameAt
+  rw [ppavLocalNativeFrameMat i w hi,Matrix.mul_one]
+
+private theorem ppavKernelChart_A_formula (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) :
+    ppavKernelChartA i w =
+      ppavBotProj (ppavChartCenter (le_refl 3) i) * ppavJTilde10 (-d5CoverDisp i w) w := by
+  unfold ppavKernelChartA d5CoverFrameLift d5FrameMatInverse
+  rw [ppavLocalNativeFrameMat i w hi]
+  simp
+
+private theorem ppavKernelChart_B_transition (i j : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) (hj : Q w ∈ ppavBaseSet (le_refl 3) j) :
+    ppavKernelChartB i w * ppavNativeTransitionMatrix L₃ E₃ j i w = ppavKernelChartB j w := by
+  rw [ppavKernelChart_B_formula i w hi]
+  unfold ppavKernelChartB
+  rw [d5CoverFrame_local i _ w hi]
+  unfold d5CoverFrameAt d5FrameMatAt
+  rw [ppavNativeTransitionMatrix_at L₃ E₃ j i w hj hi]
+  dsimp only [ppavLocalNativeFrame]
+  simp only [Matrix.mul_assoc]
+
+private theorem ppavKernelChart_B_ker (i : X₃) (w : PV) :
+    ppavG0 (ppavZCoord w) * ppavKernelChartB i w = 0 :=
+  d5CoverFrame_kernel (ppavLocalNativeFrame i) w
+
+/-- The Cramer frame maps onto the actual kernel of G, so its left inverse
+recovers every column of the genuine smooth projector, not just its own
+chosen spanning vectors. -/
+private theorem ppavKernelChart_BAP (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) :
+    ppavKernelChartB i w * ppavKernelChartA i w * ppavKerProj w = ppavKerProj w := by
+  let B := ppavKernelChartB i w
+  let A := ppavKernelChartA i w
+  let P := ppavKerProj w
+  have hAB : A*B=1 := ppavKernelChart_AB i w hi
+  have hF : Function.Bijective (ppavLocalNativeFrame i (Q (d5ZCoordInv (ppavZCoord w)))) := by
+    rw [d5ZCoord_left_inv]
+    exact ppavLocalNativeFrame_bijective i _ hi
+  have hr := d5CoverZFrame_range (ppavLocalNativeFrame i) (ppavZCoord w) hF
+  unfold d5CoverZFrame at hr
+  rw [d5ZCoord_left_inv] at hr
+  change LinearMap.range (Matrix.toLin' B) = LinearMap.ker (Matrix.toLin' (ppavG0 (ppavZCoord w))) at hr
+  ext a b
+  let v : Fin 10→ℂ := fun k=>P k b
+  have hv : v ∈ LinearMap.ker (Matrix.toLin' (ppavG0 (ppavZCoord w))) := by
+    change ppavG0 (ppavZCoord w) *ᵥ v = 0
+    funext k
+    exact congrArg (fun M : Matrix (Fin 6) (Fin 10) ℂ=>M k b) (ppavG0_mul_kerProj w)
+  rw [←hr] at hv
+  obtain ⟨u,hu⟩:=hv
+  have hb : B *ᵥ u=v := hu
+  change (B*A*P) a b = P a b
+  calc
+    _ = ((B*A) *ᵥ v) a := rfl
+    _ = (B *ᵥ (A *ᵥ v)) a := by rw [Matrix.mulVec_mulVec]
+    _ = (B *ᵥ (A *ᵥ (B *ᵥ u))) a := by rw [hb]
+    _ = (B *ᵥ u) a := by
+      have hU : A *ᵥ (B *ᵥ u)=u := by rw [Matrix.mulVec_mulVec,hAB,Matrix.one_mulVec]
+      rw [hU]
+    _ = _ := congrFun hb a
+
+private theorem ppavKernelChart_A_transition (i j : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) (hj : Q w ∈ ppavBaseSet (le_refl 3) j) :
+    ppavNativeTransitionMatrix L₃ E₃ i j w * ppavKernelChartA i w * ppavKerProj w =
+      ppavKernelChartA j w * ppavKerProj w := by
+  calc
+    _ = (ppavKernelChartA j w * ppavKernelChartB j w) *
+        (ppavNativeTransitionMatrix L₃ E₃ i j w * ppavKernelChartA i w * ppavKerProj w) := by
+      rw [ppavKernelChart_AB j w hj, Matrix.one_mul]
+    _ = ppavKernelChartA j w *
+        ((ppavKernelChartB j w * ppavNativeTransitionMatrix L₃ E₃ i j w) *
+          ppavKernelChartA i w * ppavKerProj w) := by simp only [Matrix.mul_assoc]
+    _ = _ := by
+      rw [ppavKernelChart_B_transition j i w hj hi,ppavKernelChart_BAP i w hi]
+
+/-- The actual endomorphism of the holomorphic kernel, extended to the
+ambient ten-dimensional bundle by the genuine smooth kernel projector. -/
+private def ppavCentralEndAt (z : Z₀) (i : X₃) (w : PV) : Matrix (Fin 10) (Fin 10) ℂ :=
+  ppavKernelChartB i w * ppavNativeEndMatrix L₃ E₃ z i w *
+    ppavKernelChartA i w * ppavKerProj w
+
+private theorem ppavCentralEndAt_change (z : Z₀) (i j : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) (hj : Q w ∈ ppavBaseSet (le_refl 3) j) :
+    ppavCentralEndAt z i w=ppavCentralEndAt z j w := by
+  unfold ppavCentralEndAt
+  rw [ppavNativeEndMatrix_change L₃ E₃ z i j w hi hj]
+  calc
+    _ = (ppavKernelChartB i w * ppavNativeTransitionMatrix L₃ E₃ j i w) *
+        ppavNativeEndMatrix L₃ E₃ z j w *
+        (ppavNativeTransitionMatrix L₃ E₃ i j w * ppavKernelChartA i w * ppavKerProj w) := by
+      simp only [Matrix.mul_assoc]
+    _ = _ := by rw [ppavKernelChart_B_transition i j w hi hj,ppavKernelChart_A_transition i j w hi hj]
+                simp only [Matrix.mul_assoc]
+
+private def ppavCentralEnd (z : Z₀) (w : PV) : Matrix (Fin 10) (Fin 10) ℂ :=
+  ppavCentralEndAt z (Q w) w
+
+private theorem ppavCentralEnd_local (z : Z₀) (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) :
+    ppavCentralEnd z w=ppavCentralEndAt z i w :=
+  ppavCentralEndAt_change z _ _ _ (self_mem_ppavBaseSet _ _) hi
+
+private theorem ppavCentralEnd_kernel (z : Z₀) (w : PV) :
+    ppavG0 (ppavZCoord w) * ppavCentralEnd z w=0 := by
+  unfold ppavCentralEnd ppavCentralEndAt
+  simp only [←Matrix.mul_assoc,ppavKernelChart_B_ker,Matrix.zero_mul]
+
+private theorem ppavCentralEnd_deck (z : Z₀) (w : PV) (l : Lattice) :
+    ppavCentralEnd z (w+l.val)*ppavJTilde10 l w = ppavJTilde10 l w*ppavCentralEnd z w := by
+  let i := Q w
+  have hi : Q w ∈ ppavBaseSet (le_refl 3) i := self_mem_ppavBaseSet _ _
+  rw [ppavCentralEnd_local z i _ (by rwa [d5CoverQuotient_shift]),ppavCentralEnd_local z i w hi]
+  unfold ppavCentralEndAt
+  have hM : ppavNativeEndMatrix L₃ E₃ z i (w+l.val) = ppavNativeEndMatrix L₃ E₃ z i w := by
+    rw [ppavNativeEndMatrix_at,ppavNativeEndMatrix_at]
+    let e := trivializationAt (Fin 4→ℂ) E₃ i
+    let F := fun q : X₃=>LinearMap.toMatrix' (((e.continuousLinearMapAt ℂ q).toLinearMap.comp
+      (z.val.val q Fin.elim0)).comp (e.symmL ℂ q).toLinearMap)
+    change F (Q (w+l.val)) = F (Q w)
+    exact congrArg F (d5CoverQuotient_shift w l)
+  have hB : ppavKernelChartB i (w+l.val)=ppavJTilde10 l w*ppavKernelChartB i w :=
+    d5CoverFrame_deck (ppavLocalNativeFrame i) w l
+  have hA : ppavKernelChartA i (w+l.val)=ppavKernelChartA i w*ppavJTilde10 (-l) (w+l.val) :=
+    d5CoverFrameLift_deck i (ppavLocalNativeFrame i) w hi l
+  have hJ : ppavJTilde10 (-l) (w+l.val)*ppavJTilde10 l w=1 := by
+    have he:=ppavJTilde10_add l (-l) w
+    rw [add_neg_cancel,ppavJTilde10_zero] at he
+    exact he
+  rw [hM,hB,hA]
+  simp only [Matrix.mul_assoc]
+  rw [ppavKerProj_intertwine l w,←Matrix.mul_assoc (ppavJTilde10 (-l) (w+l.val)),hJ,Matrix.one_mul]
+
+
+private theorem ppavKernelChart_B_holo (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) (a : Fin 10) (b : Fin 4) :
+    ContDiffAt ℂ ∞ (fun u=>ppavKernelChartB i u a b) w := by
+  let J := fun u:PV => ppavJTilde10 (d5CoverDisp i w) (ppavChartLift (le_refl 3) i (Q u))
+  let B := fun u:PV => ppavLocalFrame (ppavChartCenter (le_refl 3) i) (ppavChartLift (le_refl 3) i (Q u))
+  have hL := d5CoverChartLift_holo i w hi
+  have hJ (a c:Fin 10) : ContDiffAt ℂ ∞ (fun u=>J u a c) w :=
+    (contDiff_ppavJTilde10_entry (d5CoverDisp i w) a c).contDiffAt.comp w hL
+  have hdet : (ppavAugMatrix (ppavChartCenter (le_refl 3) i)
+      (ppavChartLift (le_refl 3) i (Q w))).det≠0 := hi.2
+  have hB (c:Fin 10) (b:Fin 4) : ContDiffAt ℂ ∞ (fun u=>B u c b) w := by
+    have ht : ContDiffAt ℂ ∞ (fun t:PV=>ppavLocalFrame (ppavChartCenter (le_refl 3) i) t c b)
+        (ppavChartLift (le_refl 3) i (Q w)) := contDiffAt_ppavLocalFrame_entry hdet c b
+    exact ht.comp w hL
+  have he : ContDiffAt ℂ ∞ (fun u=>(J u*B u) a b) w := by
+    simp only [Matrix.mul_apply]
+    exact ContDiffAt.sum fun c _ => (hJ a c).mul (hB c b)
+  apply he.congr_of_eventuallyEq
+  have hO := ((isOpen_ppavBaseSet (le_refl 3) i).preimage
+    (show Continuous Q from QuotientAddGroup.continuous_mk)).mem_nhds hi
+  filter_upwards [hO,d5CoverDisp_locallyConstant i w hi] with u hu hd
+  rw [ppavKernelChart_B_formula i u hu,hd]
+
+private theorem ppavKernelChart_A_holo (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) (a : Fin 4) (b : Fin 10) :
+    ContDiffAt ℂ ∞ (fun u=>ppavKernelChartA i u a b) w := by
+  let J := fun u:PV => ppavJTilde10 (-d5CoverDisp i w) u
+  let P := ppavBotProj (ppavChartCenter (le_refl 3) i)
+  have he : ContDiffAt ℂ ∞ (fun u=>(P*J u) a b) w := by
+    simp only [Matrix.mul_apply]
+    exact ContDiffAt.sum fun c _ =>
+      contDiffAt_const.mul (contDiff_ppavJTilde10_entry (-d5CoverDisp i w) c b).contDiffAt
+  apply he.congr_of_eventuallyEq
+  have hO := ((isOpen_ppavBaseSet (le_refl 3) i).preimage
+    (show Continuous Q from QuotientAddGroup.continuous_mk)).mem_nhds hi
+  filter_upwards [hO,d5CoverDisp_locallyConstant i w hi] with u hu hd
+  rw [ppavKernelChart_A_formula i u hu,hd]
+
+private theorem ppavNativeCentralMatrix_smooth (z : Z₀) (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) (a b : Fin 4) :
+    ContDiffAt ℝ ∞ (fun u=>ppavNativeEndMatrix L₃ E₃ z i u a b) w := by
+  have hopen := (trivializationAt (Fin 4→ℂ) E₃ i).open_baseSet.preimage
+    (show Continuous Q from QuotientAddGroup.continuous_mk)
+  have h := (z.val.property.1 i a b).contDiffAt (hopen.mem_nhds hi)
+  exact ((ppavAltZeroEval (g:=3)).contDiff.restrict_scalars ℝ).contDiffAt.comp w h
+
+private theorem ppavMatrix_mul_realSmoothAt
+    {m n p : ℕ} {A : PV→Matrix (Fin m) (Fin n) ℂ} {B : PV→Matrix (Fin n) (Fin p) ℂ}
+    {w : PV} (hA : ∀ a b,ContDiffAt ℝ ∞ (fun u=>A u a b) w)
+    (hB : ∀ a b,ContDiffAt ℝ ∞ (fun u=>B u a b) w) (a:Fin m) (b:Fin p) :
+    ContDiffAt ℝ ∞ (fun u=>(A u*B u) a b) w := by
+  simp only [Matrix.mul_apply]
+  exact ContDiffAt.sum fun c _ => (hA a c).mul (hB c b)
+
+private theorem ppavCentralEnd_smooth (z : Z₀) (a b : Fin 10) :
+    ContDiff ℝ ∞ (fun u=>ppavCentralEnd z u a b) := by
+  rw [contDiff_iff_contDiffAt]
+  intro w
+  let i := Q w
+  have hi : Q w ∈ ppavBaseSet (le_refl 3) i := self_mem_ppavBaseSet _ _
+  have hB (a:Fin 10) (b:Fin 4) : ContDiffAt ℝ ∞ (fun u=>ppavKernelChartB i u a b) w :=
+    (ppavKernelChart_B_holo i w hi a b).restrict_scalars ℝ
+  have hA (a:Fin 4) (b:Fin 10) : ContDiffAt ℝ ∞ (fun u=>ppavKernelChartA i u a b) w :=
+    (ppavKernelChart_A_holo i w hi a b).restrict_scalars ℝ
+  have hEnd : ContDiffAt ℝ ∞ (fun u=>ppavCentralEndAt z i u a b) w :=
+    ppavMatrix_mul_realSmoothAt
+      (ppavMatrix_mul_realSmoothAt (ppavMatrix_mul_realSmoothAt hB
+        (ppavNativeCentralMatrix_smooth z i w hi)) hA)
+      (fun a b=>(contDiff_ppavKerProj_entry a b).contDiffAt) a b
+  apply hEnd.congr_of_eventuallyEq
+  have hO := ((isOpen_ppavBaseSet (le_refl 3) i).preimage
+    (show Continuous Q from QuotientAddGroup.continuous_mk)).mem_nhds hi
+  filter_upwards [hO] with u hu
+  rw [ppavCentralEnd_local z i u hu]
+
+private theorem ppavCentralEnd_chart_action (z : Z₀) (i : X₃) (w : PV)
+    (hi : Q w ∈ ppavBaseSet (le_refl 3) i) :
+    ppavCentralEnd z w*ppavKernelChartB i w =
+      ppavKernelChartB i w*ppavNativeEndMatrix L₃ E₃ z i w := by
+  rw [ppavCentralEnd_local z i w hi]
+  unfold ppavCentralEndAt
+  have hPB := ppavKerProj_mul_of_ker (ppavKernelChart_B_ker i w)
+  simp only [Matrix.mul_assoc,hPB,ppavKernelChart_AB i w hi,Matrix.mul_one]
+
+private theorem ppavCentralEnd_scalar (z : Z₀) (c : ℂ)
+    (hc : ∀ w,ppavCentralEnd z w=c • ppavKerProj w) :
+    z.val.val=ppavRawScalarEnd0 L₃ E₃ c := by
+  funext x
+  let w := Quotient.out x
+  have hq : Q w=x := Quotient.out_eq x
+  have hi : Q w ∈ ppavBaseSet (le_refl 3) x := by rw [hq];exact self_mem_ppavBaseSet _ _
+  have hM := ppavCentralEnd_chart_action z x w hi
+  rw [hc,Matrix.smul_mul,ppavKerProj_mul_of_ker (ppavKernelChart_B_ker x w)] at hM
+  have h := congrArg (fun M:Matrix (Fin 10) (Fin 4) ℂ=>ppavKernelChartA x w*M) hM
+  rw [Matrix.mul_smul,ppavKernelChart_AB x w hi, ←Matrix.mul_assoc,
+    ppavKernelChart_AB x w hi,Matrix.one_mul] at h
+  have hN := h.symm
+  rw [ppavNativeEndMatrix_at] at hN
+  let e := trivializationAt (Fin 4→ℂ) E₃ x
+  let F : X₃→Matrix (Fin 4) (Fin 4) ℂ := fun q=>
+    LinearMap.toMatrix' (((e.continuousLinearMapAt ℂ q).toLinearMap.comp
+      (z.val.val q Fin.elim0)).comp (e.symmL ℂ q).toLinearMap)
+  change F (Q w)=c • 1 at hN
+  rw [hq] at hN
+  have hLin := congrArg Matrix.toLin' hN
+  unfold F at hLin
+  rw [Matrix.toLin'_toMatrix'] at hLin
+  have he : x ∈ e.baseSet := mem_baseSet_trivializationAt _ _ _
+  ext v u
+  have hv : v=Fin.elim0 := by funext k; exact Fin.elim0 k
+  rw [hv]
+  change z.val.val x Fin.elim0 u=c • u
+  have heq := congrArg (fun f : (Fin 4→ℂ)→ₗ[ℂ](Fin 4→ℂ)=> e.symmL ℂ x
+    (f (e.continuousLinearMapAt ℂ x u))) hLin
+  simp only [LinearMap.comp_apply,ContinuousLinearMap.coe_coe,
+    Matrix.toLin'_one,LinearMap.smul_apply,LinearMap.id_apply,map_smul,e.symmL_continuousLinearMapAt he] at heq
+  exact heq
+
+
+end CentralKernelEndomorphism
+
+
 
 
 
@@ -956,6 +1267,125 @@ private theorem ppavNegativeAxis_kernel_zero {d : ℤ} (hd : d < 0) (b : ℂ)
   funext p
   rw [d5Axis_fourier_reconstruct hf ha p.1 p.2]
   simp [hcoeff]
+
+
+/-- Integrating a synthesized orbit in the *dual* automorphy against an
+arbitrary smooth section selects exactly the corresponding Fourier
+coefficients, with convergence justified before exchanging the series. -/
+private theorem ppavAxisSynth_trace_inner (d r : ℤ) (g : SchwartzMap ℝ ℂ)
+    (f : ℝ×ℝ→ℂ) (hf : Continuous f) (y : ℝ) :
+    (∫ x in (0:ℝ)..1, d5AxisSynth (-d) (-r) g 0 0 (x,y) * f (x,y)) =
+      ∑' k : ℤ, g (y+(k:ℝ)) * d5AxisCoeff f (r+k*d) y := by
+  let μ := volume.restrict (Ioc (0:ℝ) 1)
+  let F (k : ℤ) (x : ℝ) := (d5AxisPhase (r+k*d) x * f (x,y)) * g (y+(k:ℝ))
+  have hfc (k : ℤ) : Continuous (F k) := by
+    have hphase (j:ℤ) : Continuous (d5AxisPhase j) :=
+      continuous_iff_continuousAt.mpr fun x => (d5AxisPhase_deriv j x).continuousAt
+    unfold F
+    exact ((hphase _).mul (hf.comp (continuous_id.prodMk continuous_const))).mul continuous_const
+  have hfi (k : ℤ) : Integrable (F k) μ :=
+    intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one |>.mp
+      ((hfc k).intervalIntegrable 0 1)
+  obtain ⟨C,hC⟩ := ((isCompact_Icc (a:=(0:ℝ)) (b:=1)).image
+    (hf.comp (continuous_id.prodMk continuous_const))).isBounded.exists_norm_le
+  let B := max C 0
+  have hB : 0 ≤ B := le_max_right _ _
+  have hG : Summable (fun k:ℤ=>‖g (y+(k:ℝ))‖) := by
+    simpa only [d5SeriesTerm,d5SchwartzDN,pow_zero,one_mul,norm_mul,d5AxisPhase_norm] using
+      (d5Series_summable d r g 0 0 (0,y))
+  have hsum : Summable (fun k:ℤ=>∫ x,‖F k x‖ ∂μ) := by
+    apply Summable.of_nonneg_of_le (fun k=>integral_nonneg fun _=>norm_nonneg _)
+      (fun k=> ?_) (hG.mul_left B)
+    have hbound : ∀ᵐ x ∂μ, ‖F k x‖ ≤ B * ‖g (y+(k:ℝ))‖ := by
+      filter_upwards [ae_restrict_mem (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) 1))] with x hx
+      simp only [F,norm_mul,d5AxisPhase_norm,one_mul]
+      exact mul_le_mul_of_nonneg_right ((hC _ ⟨x,⟨hx.1.le,hx.2⟩,rfl⟩).trans
+        (le_max_left _ _)) (norm_nonneg _)
+    simpa [μ] using integral_mono_ae (hfi k).norm (integrable_const _) hbound
+  have hF (x : ℝ) :
+      d5AxisSynth (-d) (-r) g 0 0 (x,y)*f (x,y)=∑' k:ℤ,F k x := by
+    unfold d5AxisSynth
+    rw [←tsum_mul_right]
+    apply tsum_congr
+    intro k
+    simp only [F,d5SeriesTerm,d5SchwartzDN,pow_zero,one_mul]
+    have hindex : -(-r+k*(-d))=r+k*d := by ring
+    rw [hindex]
+    ring
+  rw [intervalIntegral.integral_of_le zero_le_one]
+  change (∫ x,d5AxisSynth (-d) (-r) g 0 0 (x,y)*f (x,y) ∂μ)=_
+  simp_rw [hF]
+  rw [←integral_tsum_of_summable_integral_norm hfi hsum]
+  apply tsum_congr
+  intro k
+  change (∫ x in Ioc (0:ℝ) 1,F k x)=_
+  rw [←intervalIntegral.integral_of_le zero_le_one]
+  unfold F
+  rw [intervalIntegral.integral_mul_const,d5AxisCoeff,mul_comm]
+
+/-- The actual positive holomorphic dual of a negative residue. Since the
+trace cup is a scalar, this section pairs by multiplication in the
+genuine scalar automorphy, not by a formal choice of vector-space dual. -/
+private def ppavNegativeAxisDual {d : ℤ} (hd : d < 0) (r : ℤ) (b : ℂ) : ℝ×ℝ→ℂ :=
+  d5AxisSynth (-d) (-r) (d5ComplexGaussianSchwartz
+    (show 0 < -(Real.pi*(d:ℝ)) from neg_pos.mpr
+      (mul_neg_of_pos_of_neg Real.pi_pos (by exact_mod_cast hd)))
+      (-(2*(Real.pi:ℂ)*(r:ℂ)+b))) 0 0
+
+private theorem ppavNegativeAxisDual_closed {d : ℤ} (hd : d < 0) (r : ℤ) (b : ℂ) :
+    ContDiff ℝ ∞ (ppavNegativeAxisDual hd r b) ∧
+      d5AxisAutomorphy (-d) (ppavNegativeAxisDual hd r b) ∧
+      d5AxisTwistedDolbeault (-d) (-b) (ppavNegativeAxisDual hd r b) = 0 := by
+  refine ⟨d5AxisSynth_smooth _ _ _ _ _,d5AxisSynth_automorphy _ _ _,?_⟩
+  funext p
+  apply d5AxisSynth_twisted_kernel
+  intro x
+  let G := d5ComplexGaussian (-(Real.pi*(d:ℝ))) (-(2*(Real.pi:ℂ)*(r:ℂ)+b))
+  change deriv G x+_ * G x = 0
+  rw [(d5ComplexGaussian_derivative _ _ x).deriv]
+  push_cast
+  ring
+
+/-- The native trace-pairing integral over a fundamental square equals
+the full unwrapped Gaussian moment. Consequently the ordinary negative
+cohomology obstruction is detected by actual holomorphic dual sections. -/
+private theorem ppavNegativeAxis_trace_pairing {d : ℤ} (hd : d < 0) (r : ℤ) (b : ℂ)
+    {f : ℝ×ℝ→ℂ} (hf : ContDiff ℝ ∞ f) (ha : d5AxisAutomorphy d f) :
+    (∫ y in (0:ℝ)..1, ∫ x in (0:ℝ)..1, ppavNegativeAxisDual hd r b (x,y)*f (x,y)) =
+      ppavNegativeAxisMoment d r b f := by
+  have hpos : 0 < -(Real.pi*(d:ℝ)) := neg_pos.mpr
+    (mul_neg_of_pos_of_neg Real.pi_pos (by exact_mod_cast hd))
+  let H := d5ComplexGaussianSchwartz hpos (-(2*(Real.pi:ℂ)*(r:ℂ)+b))
+  obtain ⟨g,hg⟩ := ppavNegativeAxisCoeff_unwrapped hd hf ha r
+  let J : ℝ→ℂ := fun y => H y*g y
+  have hJ : Integrable J := ppavNegativeWeight_integrable hpos (2*(Real.pi:ℂ)*(r:ℂ)+b) g
+  let μ := volume.restrict (Ioc (0:ℝ) 1)
+  have hfi (k:ℤ) : Integrable (fun y:ℝ=>J (y+(k:ℝ))) μ := by
+    have h := (measurePreserving_add_right (volume : Measure ℝ) (k:ℝ)).integrable_comp_of_integrable hJ
+    exact h.integrableOn
+  have hsum : Summable (fun k:ℤ=>∫ y, ‖J (y+(k:ℝ))‖ ∂μ) := by
+    simpa only [μ, ← intervalIntegral.integral_of_le zero_le_one] using
+      (hJ.norm.hasSum_intervalIntegral_comp_add_int).summable
+  have hinner (y:ℝ) :
+      (∫ x in (0:ℝ)..1,ppavNegativeAxisDual hd r b (x,y)*f (x,y)) =
+        ∑' k:ℤ,J (y+(k:ℝ)) := by
+    unfold ppavNegativeAxisDual
+    rw [ppavAxisSynth_trace_inner d r H f hf.continuous]
+    apply tsum_congr
+    intro k
+    rw [←d5AxisCoeff_shift_int ha,←hg]
+  simp_rw [hinner]
+  rw [intervalIntegral.integral_of_le zero_le_one]
+  change (∫ y,∑' k:ℤ,J (y+(k:ℝ)) ∂μ) = _
+  rw [←integral_tsum_of_summable_integral_norm hfi hsum]
+  simp_rw [show (fun k:ℤ=>∫ y,J (y+(k:ℝ)) ∂μ) =
+    fun k:ℤ=>∫ y in (0:ℝ)..1,J (y+(k:ℝ)) from funext fun k=>
+      (intervalIntegral.integral_of_le zero_le_one).symm]
+  rw [(hJ.hasSum_intervalIntegral_comp_add_int).tsum_eq]
+  unfold J ppavNegativeAxisMoment
+  simp_rw [hg]
+  rfl
+
 
 end NegativeAxisFourier
 
