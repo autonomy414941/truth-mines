@@ -66,7 +66,7 @@ theorem rodTest_normal_nonzero {μ:ℝ}(hm:0<μ){p v:Plane}
   have y:v.2=0:=by nlinarith [sq_nonneg v.2,sq_nonneg (μ*v.1)]
   exact nz (Prod.ext ((mul_eq_zero.mp x).resolve_left hm.ne') y)
 
-private theorem collapsed_axis_zero {μ:ℝ}{F:Fields}{z₁ z₂:Plane}{y:ℝ}
+theorem collapsed_axis_zero {μ:ℝ}{F:Fields}{z₁ z₂:Plane}{y:ℝ}
     (ha:z₁∈Dπ)(hb:z₂∈Dπ)(ya:z₁.2=y)(yb:z₂.2=y)
     (axis:∀q∈Dπ,q.2=y→F.axial q=0):
     finiteAreaDistance μ F Dπ z₁ z₂=0:=by

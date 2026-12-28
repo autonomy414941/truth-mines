@@ -6,7 +6,16 @@ The motivating problem is Conjecture 1.3 in Allen Juntao Fang,
 [*On the uniqueness of Kerr-de Sitter spacetimes*](https://arxiv.org/abs/2509.05789),
 arXiv:2509.05789v1 (2025): stationary vacuum black-hole rigidity for a positive
 cosmological constant. This package proves a priori estimates for its
-axisymmetric circular reduction, not the conjecture itself.
+axisymmetric circular reduction with precisely one connected event horizon and
+one connected cosmological horizon, not the conjecture itself.
+Fang's Theorem 2.4 establishes a second rotational Killing field under
+two-sided assumptions; his Remark 2.5 explicitly identifies the absence
+of a positive-Λ counterpart of the Carter–Robinson theorem as the
+remaining obstruction even after this rotational symmetry is known.
+The global meridian comparison below controls the compact orbit
+geometry of that axisymmetric problem, and the twist/curvature
+estimates supply a coercivity regime without imposing the
+near-horizon compatibility or a prescribed background metric.
 
 The sole headline is `Claim.areaMetricEstimates` in `Statement.lean`, proved
 by `areaMetricEstimates` in `Solution.lean`. Let the orbit rectangle be
@@ -41,8 +50,9 @@ not asserted to have been derived from a general four-dimensional
 stationary black hole satisfying only Fang's conditions.
 
 Write A_b,A_c for the two genuine horizon area integrals
-2π ∫ V exp(a) dy at x=0,π, and d₁₂ for their separation in the intrinsic area
-distance of γ₂, with its axes collapsed. At an interior point write d for
+2π ∫ V exp(a) dy at x=0,π, and d₁₂ for the separation of the two
+collapsed **axes** (y=0 and y=π) in the intrinsic area distance of γ₂.
+The two horizon meridians join the same pair of collapsed axes. At an interior point write d for
 the smaller area distance to either collapsed axis. In the area metric,
 the hyperbolic-target energy is
 
@@ -52,7 +62,8 @@ E = (|d(2 log V)|²_γ + V⁻⁴ |dY|²_γ)/2 .
 
 The claim simultaneously establishes:
 
-* A_b,A_c>0 and d₁₂ ≥ min(A_b,A_c)/(2π).
+* A_b,A_c>0 and d₁₂ = min(A_b,A_c)/(2π). Thus the smaller horizon
+  meridian realizes the global axis-to-axis area distance.
 * d² E ≤ 24, 0.0296 √Λ d ≤ V, V² ≤ 2156 d, and
   V ≤ (2156/0.0296)/√Λ.
 * |j|_h ≤ 1.3×10²² |J|/(Λ^(5/2) min(A_b,A_c)^4),
@@ -73,7 +84,7 @@ n=Λ/3+|dσ|²_h/4 and e the real Gauss-curvature defect Λ/3−K_h,
 ```
 σ ≥ 0, n>0,
 Λ σ/(3 n) ≤ 8.34,
-|j|²_h/4 ≤ (121/400)n,
+|j|²_h/4 ≤ (507/40000)n,
 e ≥ −(127/100)n
 ```
 
@@ -83,14 +94,66 @@ native curvature calculation. The cone supplies pointwise quantitative
 bounds for a curvature-rigidity argument; it does not assert vanishing of
 a curvature defect, Petrov type D, or the existence of a global isometry.
 
+The constants are designed for the local Hermitian coercivity criterion
+`theorem11_negative_reE_barrier_coercive` in the ongoing circular-rigidity
+program. In unboosted Wirtinger variables let L=(∂_μ log(UV)),
+S_z=∂_μ log(V/U), j_z=V⁻²∂_μY and N=e^(2a)n, with
+∂_μ=(μ⁻¹∂_x−i∂_y)/2. The real curvature identity is
+e=e^(−2a)(N−|S_z|²+|j_z|²). Thus the cone supplies
+|L|²<N, |j_z|²≤(121/400)N and |S_z|²≤(227/100)N+|j_z|².
+These are inputs for the separate coercivity and flux argument,
+not a claim that every solution belongs to the previously adopted
+all-spin coefficient tube. In fact the rescaled rotation estimate
+gives |j|_h≤0.13√Λ and hence |j_z|²≤0.012675N; the latter together with
+e≥−1.27n implies |S_z|²≤2.282675N.
+The theorem also establishes the unboosted Hermitian coefficients
+directly in physical units. Write `l=e^(−a)L`, `s=e^(−a)S_z`,
+`j₀=e^(−a)j_z`; these are built from the genuine first derivatives
+and satisfy |l|²<n and |s|²≤(227/100)n+|j₀|². The exact diagonal
+and cross entries are
+
+```
+K₁₁ = (3/2)n − |j₀|²/4 − |s+i j₀|²/16,
+K₂₂ = (3/2)n − |j₀|²/4 − |conj(s)+i conj(j₀)|²/16,
+K₁₂ = (1/2)l conj(s) − |j₀|²/4.
+```
+
+Both diagonal entries are at least 6n/5 and
+K₁₁K₂₂−|K₁₂|²≥n²/4. This is a verified strict positive-definite
+unboosted coefficient matrix, with actual physical derivatives,
+rather than a postulated coercivity hypothesis. The proof uses only
+the sharper geometric cone: |j₀|²≤507n/40000,
+|s|²≤91307n/40000, elementary squares for both diagonals, and
+|K₁₂|²≤|l|²|s|²/2+|j₀|⁴/8≤23n²/20.
+Positive rescaling by exp(2a) gives the corresponding flat conformal
+coefficients. The uniform bound is local in the actual geometry;
+the global defect-vanishing integration is not asserted here.
+
+The remaining rigidity steps include constructing the reflected,
+axis-regular Coulomb gauge, proving the appropriate Bianchi/flux
+identities for this geometry and applying them without extra
+boundary-compatibility assumptions.
+
+The slow-spin threshold is very small and is not a claim about the
+entire physically small-rotation range. For comparison, a stable
+axisymmetric MOTS with the hypotheses of Gabach Clément–Reiris–Simon
+has ΛA≤4π and |J|≤approximately 0.17/Λ. If one of the horizons satisfies
+those separate stability hypotheses, the threshold here is at most
+10⁻²³(4π)^4/Λ, approximately 2.5×10⁻¹⁹/Λ. The small factor results
+from the explicit area-distance, Hardy and Bernstein constants, in
+particular the factors 2156² and 0.0296⁻⁵. No geometric closeness
+hypothesis is used, but the bound on angular momentum is quantitative
+and quite restrictive.
+
 ## Proof architecture
 
 * `AreaDistance` gives the actual lengths of smooth arcs in the area
   metric and the infimum over chains. Compactness, reflection, minimizing
   geodesics, their regularity and control at the collapsed axes are proved
   using the metric itself. `OpticalMeridianSeparation` proves the
-  separation bound by native wavefront transport and focusing; no distance
-  bound is stipulated.
+  separation lower bound by native wavefront transport and focusing;
+  no distance bound is stipulated. The upper bound traverses the smaller
+  horizon meridian and adjoins zero-length arcs along the collapsed axes.
 * `EinsteinConstraints`, `ConformalBaseCurvature` and the subsequent
   warped-calculus modules identify curvature from the actual four-metric.
   The energy equations, nonnegative warped Ricci curvature, distance
@@ -117,6 +180,19 @@ a curvature defect, Petrov type D, or the existence of a global isometry.
   Λ σ/(Λ+3|dσ|²/4) ≤ 8.34. `NativeSlowRotationCone` combines this
   inequality, the all-J Bernstein estimate, and the curvature floor.
   The decimal constants are exact rationals throughout.
+* `UnboostedCoercivity` turns the sharper spin bound and real curvature
+  identity into the explicit positive minors above, as a final part
+  of the same closing `areaMetricEstimates` proof.
+
+| Claim component | Closing verification declaration |
+|---|---|
+| Exact axis distance and positive horizon areas | `optical_meridian_separation`, `meridian_upper` (private), `meridian_integral_positive` |
+| Energy and axial-radius estimates | `native_all_j_area_metric_estimates` |
+| All-J twist bound | `native_all_j_rotation_bound` |
+| Physical orbit diameter and normalized density bound | `native_orbit_diameter`, `native_density_gap` |
+| Negative real curvature floor and slow cone | `native_negative_weyl_floor`, `native_slow_rotation_cone` |
+| Physical complex derivative and positive Hermitian minors | `physicalWirtinger_normSq`, `physicalWirtingerTwist_normSq`, `unboosted_positive` |
+| All conclusions over the same manifold/fields | `areaMetricEstimates : Claim.areaMetricEstimates` |
 
 ## Nonvacuity and scope
 
@@ -132,9 +208,108 @@ both of sectional curvature 1; the metric-compatible torsion-free
 connection therefore has Ric=g₄. This is an explicit mathematical
 satisfiability check of the geometric assumptions, not a separate claim
 of global Nariai classification or a formally reconstructed four-manifold.
-Nonzero angular momentum is not restricted by the first group of
-estimates. The theorem quantifies over the fields and actual connections,
+The theorem quantifies over the fields and actual connections,
 rather than a predetermined solution family or independent jets.
+
+### A rotating geometric test of all input conventions
+
+Use Anninos–Hartman, [*Holography at the cosmological horizon*,
+arXiv:0910.4587](https://arxiv.org/abs/0910.4587), equations (2.12),
+(2.16), (2.18), in length units r_c=1. The following is a written
+satisfiability check for the very same hypotheses, not a separate
+machine-formalized model-realization theorem. Let χ be a spin-parameter
+square with 0<χ<2√3−3 and define
+
+```
+λ=(1−χ)/(3+χ), Λ=3λ, B=(3−6χ−χ²)/(3+χ), Ξ=1+λχ.
+z=cos θ, D=1+λχ z², H=1+χ z².
+Γ=H/B, α=B/D, W=D(1+χ)²(1−z²)/(Ξ² H),
+k=−2√χ Ξ/(B(1+χ)).
+```
+
+These are their rotating Nariai coefficients (the double-root relation
+at r_c=1 gives the displayed λ). Their actual Einstein metric is
+
+```
+Γ[−(1−r²)dt²+dr²/(1−r²)+α dθ²]+W(dφ+k r dt)² .
+```
+
+Set r=cos x, s(θ)=∫₀^θ √α(η)dη, L=s(π), μ=π/L, y=μs.
+Let θ(y) be the smooth increasing inverse. Take U=√Γ sin x,
+V=√D (1+χ) sin θ/(Ξ√H), a=log(√Γ/μ), shift=−k cos x.
+All polar functions on the right are evaluated at θ(y). The resulting
+metric is exactly the circular metric in the claim. Its coordinate chart
+on the open rectangle and two unwrapped cyclic coordinates is smooth
+and nondegenerate. The genuine Levi-Civita connection satisfies
+Ric=Λg, since this is the Einstein rotating Nariai near-horizon
+metric of the cited equations.
+
+The positive smooth coefficients √Γ and √D/√H are even at both polar
+endpoints. The integral coordinate s has a positive, even derivative
+there, so its inverse is smooth with odd reflected displacement at
+each endpoint. Consequently V/sin y is positive and smooth on the
+closed interval with a smooth reflected extension. Both √Γ and a
+are even under these reflections, and the x-reflections of the lapse
+profile and shift are immediate. At either pole,
+|V_θ|=√((1+χ)/Ξ)=√(Γα); division by dy/dθ=μ√α gives
+V/sin y=√Γ/μ=e^a. This checks both elementary-flatness conditions.
+
+Define a globally smooth twist by
+```
+J=(k/(8 μ))∫₀^π V(y)^3/√Γ(y) dy,
+Y(y)=−4J+(k/μ)∫₀^y V(η)^3/√Γ(η) dη.
+```
+Here the polar functions are extended by their smooth signed
+reflections in y. Then Y is independent of x,
+Y(0)=−4J, Y(π)=+4J, and J≠0. The derivatives
+Y_y=kV³/(μ√Γ), Y_x=0 and shift_x=k sin x, shift_y=0
+verify `dragForm` with precisely the sign and power in this package.
+In this orientation J=+(1/8)∫ μ⁻¹(V³/U) shift_x dy.
+In fact, the area and angular momentum have the expected exact magnitudes:
+```
+A_b=A_c=4π(1+χ)/Ξ,
+J=−√χ(1+χ)(1−λ)/(2Ξ²).
+```
+The first follows from V√Γ√α=(1+χ)sin θ/Ξ. For the second,
+changing the twist integral to z=cos θ gives
+J=−√χ(1+χ)²/(4Ξ²) times
+∫₋₁¹ D(1−z²)/H² dz. The exact identity
+```
+D(1−z²)/H² = λ (z(1−z²)/H)' + (1−λ)(z/H)'
+```
+evaluates this integral as 2(1−λ)/(1+χ).
+Thus with m=(1+χ)(1−λ)/2, the chosen orientation gives
+J=−m√χ/Ξ², the opposite sign of the conventional positive-spin
+Kerr–de Sitter charge. Reversing the Komar orientation changes
+both J and the twist by a sign. The estimates depend only on |J|
+and the squared twist norm.
+
+For an explicit independent check of all four reduced equations, use s
+as variable, u=√Γ and V>0 on the interior. The equation for Y is
+immediate since (U/V³)Y_y=(k/μ)sin x is independent of y.
+Multiply the remaining residuals by μ², also divide the U equation
+by sin x. They are
+```
+V_ss+(u_s/u)V_s+k² V³/(2u²)+Λu²V=0,
+u_ss−u+u_s V_s/V−k²V²/(2u)+Λu³=0,
+(log u)_ss−u_s V_s/(uV)−k²V²/(4u²)=0.
+```
+To check directly, dz/ds=−√P with P=(1−z²)D/B, so the second
+s-derivative of f(z) is P f_zz+(P_z/2)f_z. For a positive squared
+function Q, the second s-derivative of its square root divided by
+that square root is
+P (Q_z/Q)_z/2+P(Q_z/Q)²/4+P_z(Q_z/Q)/4.
+Substitution of Q=Γ and Q=W in the three equations, dividing the
+first by V and the second by u, reduces them to rational functions
+of χ,z. Their numerators are identically zero (also checked by
+exact symbolic rational cancellation). This simultaneously checks
+the angular momentum, inverse twist, metric and Routhian conventions,
+without imposing any of the claimed inequalities.
+For an explicit nonzero test of the slow-spin condition take χ=10⁻⁴⁴.
+Then Λ>3/4 and A_b=A_c>4π>12, whereas |J|≤√χ=10⁻²².
+The threshold 10⁻²³Λ³min(A_b,A_c)^4 exceeds
+10⁻²³(3/4)^3·12^4, which exceeds 10⁻²².
+Thus the nonzero-spin conditional cone is not vacuous either.
 
 ## Prior-art comparison
 
@@ -148,15 +323,56 @@ rather than a predetermined solution family or independent jets.
 * [Baohua Tian, arXiv:2612.29932v1](https://arxiv.org/abs/2612.29932),
   classifies axisymmetric static triples on S²×I with two nondegenerate
   horizons, using conformal coordinates and a Weyl maximum principle.
-  That static classification does not include arbitrary rotating
-  Routhian fields. Here the twist enters the curvature, comparison and
-  gradient inequalities, with a quantitative consequence for nonzero J.
+  In particular, Proposition 3.3 proves the strictly stronger static
+  sign e=Λ/3−K_h>0, while the self-dual eigenvalue argument in
+  Propositions 3.6 and 3.8 yields static curvature rigidity. That
+  argument does not cover a rotating Lorentzian twist. We do not
+  port the static sign assertion to rotation: the real Bochner
+  barrier here includes all twist terms and obtains a relative
+  lower bound e≥−1.27n instead, sufficient for the unboosted
+  two-current coefficient estimates.
 * [Peter Hintz, arXiv:1702.05239v2](https://arxiv.org/abs/1702.05239),
   Ann. Henri Poincaré 19 (2018), 607–617, proves uniqueness under
   closeness to a nondegenerate Reissner–Nordström–de Sitter solution
   by nonlinear stability. The present a priori estimates make no
   such geometric closeness assumption; conversely they do not supply
   that global uniqueness theorem.
+* [Peraza–Reiris, arXiv:2407.16960v1](https://arxiv.org/html/2407.16960v1),
+  Estimate 1 (citing Proposition 9), bounds normalized axial and twist
+  gradients and the determinant-radius gradient by inverse boundary
+  distance in the zero-Λ conformal orbit metric. It uses a positive
+  harmonic determinant radius. Here Λ>0 gives instead
+  Δ_γ ρ=−2ΛV⁻²ρ and the additional positive potential
+  2ΛV⁻² in the warped Ricci tensor. Our explicit bound concerns
+  distance to the collapsed axes of γ₂=V²h₂, with reflected smooth
+  horizons traversable in the comparison geometry. The proofs use
+  that geometry to give the two-sided axial-radius comparison and a
+  global twist bound linear in |J| with explicit horizon-area
+  dependence. These are not consequences of the stated zero-Λ
+  inverse-boundary-distance estimate.
+* [Bing-Long Chen, arXiv:1606.00543](https://arxiv.org/abs/1606.00543),
+  Theorem 1.3, bounds curvature locally in four-dimensional Einstein
+  spacetimes with a timelike Killing field; the bound uses the
+  Riemannian metric from that field and an unspecified universal
+  constant. [Anderson, arXiv:gr-qc/0001091v3](https://arxiv.org/abs/gr-qc/0001091),
+  gives an earlier stationary vacuum curvature estimate away from
+  the boundary. In contrast the lapse in the present circular metric
+  is not the norm of a globally timelike stationary Killing field
+  (ergoregions are allowed), and the distance is in the axial area
+  metric with two collapsed axes. Neither result as stated gives the
+  explicit global combination here.
+* [Gabach Clément–Reiris–Simon, arXiv:1501.07243v2](https://arxiv.org/abs/1501.07243),
+  Theorem 1.1, gives a sharp area–angular-momentum inequality for
+  stable axisymmetric MOTS under the dominant energy condition and
+  Λ>0. This is a horizon bound, not an interior estimate of axial
+  and twist profiles or a uniform control of the physical curvature
+  cone.
+* [McCormick, arXiv:2612.13691v1](https://arxiv.org/abs/2612.13691),
+  constructs static positive-Λ geometries with multiple black-hole
+  horizons inside a cosmological horizon. The rectangular model
+  here specifically has one event horizon and one cosmological
+  horizon. No uniqueness claim allowing disconnected event horizons,
+  or implying exclusion of the many-horizon examples, is made.
 * [Han–Khuri–Weinstein–Xiong, arXiv:2608.23325v2](https://arxiv.org/abs/2608.23325)
   prove an asymptotically flat stationary vacuum multi-horizon
   nonexistence theorem via singular harmonic maps and Weyl-factor
@@ -164,9 +380,11 @@ rather than a predetermined solution family or independent jets.
   orbit rectangle treated here.
 * [Padhi, Zenodo, November 2026](https://doi.org/10.5281/zenodo.24146364)
   is an unverified manuscript previously identified in the review of
-  PR #1807 as claiming full-range nonlinear stability under small
-  initial-data perturbations. Its direct record could not be retrieved
-  in this update. Even the reported stronger conclusion concerns a
+  PR #1807 and independently retrieved in the early review of this
+  package, claiming full-range nonlinear stability under small
+  initial-data perturbations. The record explicitly says that its
+  proof has not been checked by a human expert. Direct author retrieval
+  of the record was unavailable at the time of this update. Even the reported stronger conclusion concerns a
   different topology and does not state the present all-J bounds on
   nonlinear reduced fields.
 * The adopted `KerrDeSitterAreaAndTubeRigidity` package (PR #1807)
@@ -180,8 +398,15 @@ rather than a predetermined solution family or independent jets.
 
 The exact mathematical delta is the simultaneous all-J global a priori
 bounds and their verified slow-spin curvature cone from the stated
-geometric hypotheses, rather than a local estimate, a static
-classification or a weakened restatement of general black-hole rigidity.
+geometric hypotheses. The comparison controls every meridian joining
+the axes, including those passing near or along either horizon, by
+the smaller horizon area. This is a global geometric minimality
+statement in the compact area-distance geometry, beyond a local
+curvature or distance-to-boundary estimate. It also supplies the
+explicit quantitative inputs for the unboosted Hermitian rigidity
+criterion described above without postulating the requisite bounds.
+Neither the static classification nor a local Weyl estimate
+provides this rotating geometric comparison and twist control.
 The still-open steps of the encompassing program include deriving the
 global circular rectangle description and its regularity from the full
 four-dimensional hypotheses, and converting the cone into full

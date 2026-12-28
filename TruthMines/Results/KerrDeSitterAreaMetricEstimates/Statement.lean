@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.Statement.CircularGeometry
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.Statement.AreaDistance
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.Statement.CurvatureCoefficients
 
 /-! # Area-metric estimates for the circular cosmological Einstein system
 
@@ -12,7 +13,9 @@ an adapted spacetime chart over every interior orbit point.
 The area distance is the infimum of lengths in the true area metric, not the
 background Euclidean distance. The slow-rotation cone is an a priori
 estimate, not an assertion of Petrov type D or a proof of the global
-four-dimensional black-hole uniqueness conjecture. -/
+four-dimensional black-hole uniqueness conjecture. The scalar reduced equations
+and genuine chart Ricci equation are both supplied as compatible hypotheses;
+the full four-dimensional-to-reduced bridge is not a claim of this package. -/
 @[expose] public noncomputable section
 
 open Bundle Set Filter MeasureTheory
@@ -55,7 +58,7 @@ def Claim.areaMetricEstimates : Prop :=
     let Ab := 2*Real.pi*(∫ y in (0:ℝ)..Real.pi, completionDensity F (0,y))
     let Ac := 2*Real.pi*(∫ y in (0:ℝ)..Real.pi, completionDensity F (Real.pi,y))
     0 < Ab ∧ 0 < Ac ∧
-    min Ab Ac/(2*Real.pi) ≤ (areaDistance μ F Dπ (0,0) (0,Real.pi)).toReal ∧
+    (areaDistance μ F Dπ (0,0) (0,Real.pi)).toReal = min Ab Ac/(2*Real.pi) ∧
     (∀ p∈Ωπ,
       let d := min (areaDistance μ F Dπ (0,0) p).toReal
         (areaDistance μ F Dπ (0,Real.pi) p).toReal
@@ -72,7 +75,16 @@ def Claim.areaMetricEstimates : Prop :=
         let e := Λ/3 + Real.exp (-2*F.conformal z)*
           (conformalDot μ F.lapse F.axial z/(F.lapse z*F.axial z)+
             (conformalDot μ F.twist F.twist z/(F.axial z)^4)/4)
+        let r := fun q:Plane => Real.log (F.axial q)-Real.log (F.lapse q)
+        let L := -physicalWirtinger μ F.conformal σ z
+        let Sz := physicalWirtinger μ F.conformal r z
+        let jz := physicalWirtingerTwist μ F z
         0 ≤ σ z ∧ 0 < n ∧ Λ*σ z/(3*n) ≤ 8.34 ∧
-        spinSq/4 ≤ (121/400:ℝ)*n ∧ -(127/100:ℝ)*n ≤ e)
+        spinSq/4 ≤ (507/40000:ℝ)*n ∧ -(127/100:ℝ)*n ≤ e ∧
+        Complex.normSq Sz ≤ (227/100:ℝ)*n+Complex.normSq jz ∧
+        (6/5:ℝ)*n ≤ unboostedDiagonal n Sz jz ∧
+        (6/5:ℝ)*n ≤ unboostedSecond n Sz jz ∧
+        n^2/4 ≤ unboostedDiagonal n Sz jz*unboostedSecond n Sz jz-
+          Complex.normSq (unboostedCross L Sz jz))
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates
