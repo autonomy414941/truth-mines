@@ -445,3 +445,26 @@ Its three-claim audit is not presented as verification of this
 two-claim submission; the latter has its own full selected build,
 compiled declaration/Claim contract audit and static checks.
 
+The selected full build at source commit
+`67ae4124cd1c228e8ea89aa5239dead339a90398`
+against canonical main
+`7e4f9154212e0ab1feaeb81d33d5d9666f0b0fed` completed all
+3,557 Lake jobs without errors or warnings. The exact official selected
+scope comprises 343 Lean files, all 343 reachable from Solution,
+with no missing modules. The compiled declaration audit passed all
+343 files and all 3,138 axiom reports, with no missing reports,
+disallowed axioms, errors or audit stderr. The union of axioms is
+precisely `propext`, `Classical.choice`, and `Quot.sound`.
+The retained two exact theorem types, expanded claim bodies, and
+their axiom lists are identical to the corresponding entries in
+the earlier three-claim audit. All 81 expanded definitions reachable
+from the two claims have identical entries in the previous audit;
+there are no external claim dependencies. The independently
+compared original and retained witness declaration types and axiom
+reports are identical, including `claim2_premises_nonempty`,
+`extremalMyersPerryCollar_subcriticalTwist_one_sqrt_two`,
+and `satisfiesEinsteinVacuum5_nhempMetric5`.
+The static submission check passed with zero errors and warnings.
+The final documentation-only update changes no audited Lean source.
+The author checks are not substitutes for independent review of
+statement fidelity or external novelty.
