@@ -132,7 +132,7 @@ not an equivalence between twist and nonlinear geometric rigidity.
 ## Literature and mathematical delta
 
 - S. Hollands and A. Ishibashi, *Commun. Math. Phys.* **291**
-  (2009), 443–471, [arXiv:0809.2659](https://arxiv.org/abs/0809.2659),
+  (2009), 403–441, [arXiv:0809.2659](https://arxiv.org/abs/0809.2659),
   Lemma 1, equations (19)–(30), Theorems 1–2 and §4: the higher
   dimensional extremal rigidity argument uses a Diophantine
   condition and analyticity. The open issue there is whether
@@ -161,7 +161,8 @@ not an equivalence between twist and nonlinear geometric rigidity.
   collar.
 - R. A. Hounnonkpe and E. Minguzzi,
   [arXiv:2506.20004v3](https://arxiv.org/abs/2506.20004v3),
-  prove constant surface gravity and affine normalization in
+  Theorem 1.4 (and Theorem 4.4 for isometric flow), prove
+  constant surface gravity and affine normalization in
   the complete-generator compact case under the null energy
   condition. A. Colling [arXiv:2512.10200v2](https://arxiv.org/abs/2512.10200v2)
   and W. Kamiński–A. Szereszewski
@@ -218,8 +219,20 @@ At the complete author assembly, the scoped build of `Solution.lean`
 passed (3,558 Lake jobs), with zero warnings or unproved holes. The
 repository's compiled declaration audit verified all three exact
 claim types; each has only the standard axioms `propext`,
-`Classical.choice`, and `Quot.sound`. Full-package verification,
-including the independent satisfiability witness, and the static
-submission check are part of the final integration and review
-workflow. The author build does not substitute for independent review
+`Classical.choice`, and `Quot.sound`. Final integration against main `a1c2c53055525e861529800a22d894b98f7b773b`
+selected all 345 Lean modules (345 reached by the Solution import graph;
+no orphan or missing module). The complete build passed 3,559 jobs,
+with no warnings. The compiled audit passed all 345 files and all
+3,150 declaration axiom reports, with no missing reports, disallowed
+axioms, or errors; the union of reported axioms is exactly the three
+standard axioms above. The witness declarations
+`claim2_premises_nonempty`,
+`extremalMyersPerryCollar_subcriticalTwist_one_sqrt_two`, and
+`satisfiesEinsteinVacuum5_nhempMetric5` were individually included in
+that audit. All three Solution types are the exact frozen Claim
+constants, with no external claim dependencies. The static submission
+check also passed with zero errors or warnings. The verified Lean
+source tree is unchanged from commit
+`f8f9909a7ce35ef544b3efb23d3d0fc3cc200c14`, including the frozen
+Statement (blob `c4e513bc2997bb6cbc601846abcfb541d536665b`). The author build does not substitute for independent review
 of statement fidelity or novelty.
