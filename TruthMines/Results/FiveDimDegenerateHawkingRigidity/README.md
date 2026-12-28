@@ -13,7 +13,9 @@ not an arbitrary abstract stationary horizon. The structure
 `CompactT2HorizonShell3` assumes a tubular shell in Euclidean
 four-space, an invariant signed-distance coordinate, smooth meridian
 data and the standard linear two-circle action (the documented shell
-models are the three-sphere and circle times two-sphere).
+models are the three-sphere and circle times two-sphere; the latter
+is intended but has no explicit shell instance or vacuum witness in
+the current package).
 `FiveDimUnadaptedDegenerateHorizonData` assumes the global product
 collar, its Gaussian-null gauge, the combined stationary Killing
 field `T = ∂_u + Ω₁ Z₁ + Ω₂ Z₂`, vacuum and the vanishing of the
@@ -26,8 +28,11 @@ the frozen model starts after that step. No abstract horizon-to-shell
 reduction, lens-space or general quotient extension, or
 assumption-minimal claim is made. The prescribed angular actions are
 diffeomorphisms, not assumed to be isometries separately off the
-horizon; it is their Killing property in the original metric that the
-second theorem proves.
+horizon. The second theorem produces the Killing fields obtained
+by pushing forward the rotations of an adapted chart and conjugating
+their flows, rather than asserting that the original coordinate
+rotations are Killing. In particular the existence of an affine
+reslicing from Claim 1 does not guarantee its subcriticality.
 
 
 1. **Diophantine-free reslicing and jets.**
@@ -69,8 +74,15 @@ Myers–Perry family with equal angular velocities is outside that range.
 The strict twist condition also rules out a vanishing stationary angular
 generator on the section. The package does not establish applicability
 to a full asymptotically flat black-ring family, boosted Kerr string
-family, or arbitrary-spin Myers–Perry family. It does not derive the
-normal form or subcriticality for those families. The explicit
+family, or arbitrary-spin Myers–Perry family. In particular, HI's
+irrational black-ring branch motivates the problem but its purported
+supercritical twist value in the old comments is not proved here;
+Claim 2 must **not** be advertised as establishing that example.
+Claim 1 imposes no twist restriction and applies to data satisfying
+the specified shell normal form. No subcritical irrational
+non-near-horizon vacuum family has been verified by this package.
+It does not derive the normal form or subcriticality for the above
+families. The explicit
 Ricci-flat **equal-spin near-horizon** Myers–Perry realization with
 angular pair `(1, sqrt 2)` in `ExtremalMyersPerryWitness5.lean`
 (declaration `claim2_premises_nonempty`) demonstrates joint
@@ -223,6 +235,38 @@ unchanged.
   packaging. Thus the output is not a Killing field only for a
   near-horizon limit or a rescaled coordinate model.
 
+### Core reuse and coordinate interfaces
+
+The frozen definitions `pderiv5`, `christoffel5`, `riemann5`,
+and `ricci5` are direct specializations of Core
+`Coordinate.partialAlong`, `Coordinate.christoffel`,
+`Coordinate.riemann`, and `Coordinate.ricci`.
+In `IKMetricDeformation5.lean`, the determinant/inverse and
+connection smoothness, partial symmetry, Christoffel symmetry and
+lowered-connection formula are exact applications of
+`Coordinate.smooth_det`, `smooth_inv`, `smooth_christoffel`,
+`partial_symm`, `christoffel_symm` and `lower_christoffel`.
+The local metric-compatibility identity
+`covDerivSym2_5_metric_eq_zero` in
+`IKVacuumCurvatureWave5.lean` combines that lowered-connection
+formula and partial symmetry to express the result in the
+literal (0,2)-component covariant derivative used here.
+The actual native component wave proof specializes the repository's
+MIT-licensed four-dimensional derivation (see the module header)
+to rank-five fields. The abstract Core curvature-symmetry and
+divergence interfaces use manifold tangent-bundle
+`CovariantDerivative`, multilinear fields and traces; the Core
+`CurvatureWaveAlgebra` weighted endomorphism contraction is not
+itself the explicit full mixed-index coordinate IK wave and
+transport formula. Connecting all those abstract definitions to
+the literal finite-coordinate derivative, inverse-metric
+pair-contractions and higher mixed slots used by this package
+would require a separate exact comparison. We retain the directly
+used coordinate lemmas here and do not claim these classical
+identities as independent new results. There is no parallel new
+Core definition; the public Result statement uses existing
+classical Coordinate primitives.
+
 ### Scalar threshold
 
 The scalar theorem addresses a distinct continuation problem, motivated
@@ -232,11 +276,15 @@ Its principal symbol is
 At the horizon conormal (ξᵣ,ξφ)=(1,0), the ξφ derivative of
 that symbol is 2Ω ≠ 0. Thus the conormal is simple, although the
 radial coefficient vanishes quadratically. The radial lower-order
-factor r is essential: in the normalized model a=1, b=0, c₀=0,
-an unrestricted radial term (2r-1)∂ᵣ would cancel the radial
-operator on the function exp(-1/r) for r>0 (extended by zero for
-r≤0), since r²u''=(1-2r)u'. This term is not of the allowed form
-V₀ r∂ᵣ with smooth V₀.
+factor r is essential: the quadratic case of
+[Petersen, arXiv:1903.09135v2, Example 1.14](https://arxiv.org/html/1903.09135v2)
+already has the flat solution of a wave equation with an unweighted
+radial first-order term. In the normalized model a=1, b=0, c₀=0,
+the identity is r²u''=(1-2r)u' for u=exp(-1/r) on r>0
+(extended by zero for r≤0), so (2r-1)∂ᵣ cancels the radial
+operator. This term is not of the allowed form V₀ r∂ᵣ with smooth
+V₀. The point is the threshold under the *weighted* lower-order
+condition, not novelty of Petersen's quadratic radial counterexample.
 
 The theorem joins
 `RecordMinimizerSaturatedCarleman3.lean`
@@ -251,7 +299,11 @@ the potential is shown smooth at the zeros and flat at the
 degenerate boundary. Nontriviality is proved arbitrarily near that
 boundary. `criticalModel3` and `criticalModel3_twist` in
 `BackwardRiccatiGap3.lean` supply the exact existential critical
-family for each nonzero angular-velocity pair. The subcritical
+family for each nonzero angular-velocity pair. Its transverse drift
+is proportional to 1+r, so the squared ratio evaluated with the
+radial coefficients is exactly one at r=0 and exceeds one for
+r>0. This is the special boundary-critical member used in the proof;
+there is no classification of every critical model. The subcritical
 estimate is used in the native bundle development through
 `CappedTorusEnergy5.lean`; the supercritical and critical branches
 are separate scalar advances, not hypotheses of the geometric proof. This is a threshold for the specified singular operator,
@@ -275,7 +327,8 @@ not an equivalence between twist and nonlinear geometric rigidity.
   (2013), [arXiv:1108.3575](https://arxiv.org/abs/1108.3575),
   Definition 2.3 and Lemmas 2.6–2.8: the modified-curvature
   coupled system is classical. The new analytic input here is
-  continuation at the doubly characteristic zero-gravity collar
+  continuation at the characteristic zero-gravity collar with
+  quadratic radial degeneracy
   with irrational torus frequencies and general strict
   subcritical twist, not the invention of that system. The smooth
   bifurcate-horizon result of Alexakis–Ionescu–Klainerman
@@ -322,16 +375,22 @@ not an equivalence between twist and nonlinear geometric rigidity.
   scalar subcritical/supercritical/critical threshold.
 - The distinct external result advanced by Claim 3 is the
   degenerate-boundary continuation obstruction exhibited by
-  [Petersen, arXiv:1802.10057, Counter Example 2.6](https://arxiv.org/html/1802.10057):
-  a fourth-order vanishing radial coefficient on a compact
-  zero-surface-gravity horizon permits an infinite-order-flat
-  nontrivial solution and a smooth nonflat potential. The present
-  result gives a quantitative two-angle threshold in the
-  different quadratic-radial-degeneracy model, including
-  continuation for arbitrary smooth lower-order terms of the
-  stated weighted form and explicit real flat-potential
-  counterexamples on the other side. The paper does not establish
-  this threshold. Theorem 1.4 of
+  [Petersen, arXiv:1903.09135v2, Example 1.14](https://arxiv.org/html/1903.09135v2)
+  for every radial power m≥2: in particular m=2 gives a quadratic
+  radial coefficient and a nontrivial infinite-order-flat solution
+  in the presence of an unweighted first-order radial term.
+  [Petersen, arXiv:1802.10057, Counter Example 2.6](https://arxiv.org/html/1802.10057)
+  separately treats fourth-order radial degeneration with a smooth
+  nonflat zeroth-order potential. The advance here is a positive
+  continuation theorem for quadratic radial degeneration with
+  weighted radial lower-order terms and two irrational torus
+  frequencies, a quantitative boundary twist threshold for that
+  class, and real flat *zeroth-order* potential counterexamples
+  beyond it. This supplies a precise restricted positive result
+  and a matching universal-supercritical/existential-critical
+  obstruction where the earlier examples only obstruct general
+  continuation at zero surface gravity. They do not imply this
+  threshold. Theorem 1.4 of
   [Guisset–Shao, arXiv:2308.03525](https://arxiv.org/html/2308.03525)
   constructs complex-valued flat solutions and potentials for a
   critically singular geometric wave operator with an eikonal
