@@ -18,6 +18,7 @@ import Mathlib.Algebra.Order.Module.PositiveLinearMap
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import TruthMines.Core.MeasureTheory.CompactKernelDerivative
 import Mathlib.Analysis.Convex.Cone.Extension
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -43,7 +44,7 @@ integrals determine a finite measure.
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-open MeasureTheory Filter Set ProbabilityTheory
+open _root_.MeasureTheory Filter Set ProbabilityTheory
 open scoped Topology ContDiff
 
 section
@@ -145,36 +146,6 @@ theorem gaussianAbsProfile_even_deriv_ne_zero (j : ℕ) :
     rw [hc]
     simp [Nat.doubleFactorial_pos _ |>.ne', (Real.sqrt_pos.mpr Real.pi_pos).ne']
 
-/-- Differentiation on compact parameter sets with an integrable signed weight.
-The bound on the derivative comes from the continuous kernel on a compact rectangle. -/
-private theorem integral_weightedKernel_hasDerivAt {X : Type*} [TopologicalSpace X]
-    [CompactSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
-    {μ : Measure X} {w : X → ℝ} (hw : Integrable w μ) (K K' : ℝ × X → ℝ)
-    (hK : Continuous K) (hK' : Continuous K')
-    (hd : ∀ t x, HasDerivAt (fun s => K (s,x)) (K' (t,x)) t) (a : ℝ) :
-    HasDerivAt (fun t => ∫ x, w x * K (t,x) ∂μ) (∫ x, w x * K' (a,x) ∂μ) a := by
-  let s := Icc (a - 1) (a + 1)
-  have hs : s ∈ 𝓝 a := Icc_mem_nhds (by linarith) (by linarith)
-  obtain ⟨M, hM⟩ := ((isCompact_Icc (a := a - 1) (b := a + 1)).prod (isCompact_univ (X := X))).bddAbove_image
-    (f := fun p : ℝ × X => |K' p|) hK'.abs.continuousOn
-  obtain ⟨N, hN⟩ := (isCompact_univ (X := X)).bddAbove_image
-    (f := fun x : X => |K (a,x)|) (hK.comp (continuous_const.prodMk continuous_id)).abs.continuousOn
-  have hm (t : ℝ) : AEStronglyMeasurable (fun x => w x * K (t,x)) μ :=
-    hw.aestronglyMeasurable.mul (hK.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-  apply (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := μ)
-    (F := fun t x => w x * K (t,x)) (F' := fun t x => w x * K' (t,x))
-    (bound := fun x => |w x| * M) hs (.of_forall hm) ?_ ?_ ?_ (hw.abs.mul_const M) ?_).2
-  · apply (hw.abs.mul_const N).mono' (hm a)
-    refine ae_of_all _ fun x => ?_
-    rw [Real.norm_eq_abs, abs_mul]
-    exact mul_le_mul_of_nonneg_left (hN ⟨x, mem_univ _, rfl⟩) (abs_nonneg _)
-  · exact hw.aestronglyMeasurable.mul
-      (hK'.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-  · refine ae_of_all _ fun x t ht => ?_
-    rw [Real.norm_eq_abs, abs_mul]
-    exact mul_le_mul_of_nonneg_left (hM ⟨(t,x), ⟨ht, mem_univ _⟩, rfl⟩) (abs_nonneg _)
-  · exact ae_of_all _ fun x t _ => (hd t x).const_mul (w x)
-
 /-- The Gaussian averages used in the proof of triangle density determine every even
 moment of a bounded continuous projection. An integrable real weight allows signed measures. -/
 theorem even_moments_zero_of_gaussianAbsProfile {X : Type*} [TopologicalSpace X]
@@ -199,7 +170,8 @@ theorem even_moments_zero_of_gaussianAbsProfile {X : Type*} [TopologicalSpace X]
         convert! ((hl.comp a ((hasDerivAt_id a).mul_const (u x))).const_mul (u x ^ n)) using 1
         simp [K, iteratedDeriv_succ, pow_succ]
         ring
-      have H := integral_weightedKernel_hasDerivAt hw (K n) (K (n+1)) (hc n) (hc (n+1)) hd t
+      have H := TruthMines.Core.MeasureTheory.integral_weightedKernel_hasDerivAt
+        hw (K n) (K (n+1)) (hc n) (hc (n+1)) hd t
       rw [funext ih] at H
       simpa using H.deriv.symm
   have H := hz (2 * j) 0
@@ -256,7 +228,7 @@ end TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMomen
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-open MeasureTheory ProbabilityTheory Set Filter
+open _root_.MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology
 
 /-- Two finite measures concentrated on a bounded interval and having equal moments
@@ -291,7 +263,7 @@ end TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMomen
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-open MeasureTheory Metric Set
+open _root_.MeasureTheory Metric Set
 open scoped InnerProductSpace
 
 section
@@ -344,7 +316,7 @@ its moments determine its law. The scalar projections then determine the measure
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-open MeasureTheory Set
+open _root_.MeasureTheory Set
 open scoped RealInnerProductSpace
 
 section
@@ -405,7 +377,7 @@ end TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMomen
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-open MeasureTheory Filter Set
+open _root_.MeasureTheory Filter Set
 open scoped Topology RealInnerProductSpace
 section
 
@@ -618,7 +590,7 @@ end TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMomen
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Schanuel.ExteriorCost.SphereMoments
 
-open Set MeasureTheory
+open Set _root_.MeasureTheory
 open scoped CompactlySupported
 
 section
