@@ -460,5 +460,12 @@ every theorem name, theorem type, axiom report, expanded claim body,
 expanded claim definition and external claim-dependency report
 in all 345 files. In particular the three headline bodies and all
 82 expanded definitions, as well as the witness types and axioms,
-are unchanged. The author build does not substitute for independent review
+are unchanged. The later ordinary synchronization with main
+`7e4f9154212e0ab1feaeb81d33d5d9666f0b0fed` incorporated the unrelated
+MetricVoting migration. Its official target plan is exactly identical
+to the plan already audited, all 355 local transitive import blobs
+are byte-identical, and the Lean toolchain, configuration and
+verification infrastructure are unchanged. The complete selected
+3559-job build and static checks were repeated successfully against
+that newer base; the identical compiled audit remains applicable. The author build does not substitute for independent review
 of statement fidelity or novelty.
