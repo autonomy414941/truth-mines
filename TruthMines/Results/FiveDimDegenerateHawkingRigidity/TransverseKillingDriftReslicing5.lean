@@ -96,7 +96,7 @@ end UnadaptedReslicing
 /-- Diophantine-free smooth reslicing, both full torus-invariant intrinsic
 horizon tensors, and all-order native Killing jets in precisely the
 frozen headline Claim 1. -/
-theorem diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets :
+theorem diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets_proof :
     Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets := by
   intro S g Ω₁ Ω₂ D hΩ₁ hIrr
   obtain ⟨C⟩ := UnadaptedReslicing.exists_affineClockChart D hΩ₁ hIrr

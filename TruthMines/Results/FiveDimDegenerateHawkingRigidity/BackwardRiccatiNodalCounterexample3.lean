@@ -136,7 +136,7 @@ end BackwardRiccati
 
 /-- Complete supercritical and critical local breakdown, together with
 the established unconditional subcritical result on the frozen model. -/
-theorem sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy :
+theorem sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy_proof :
     Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy := by
   refine ⟨subcritical_model_unique_continuation3,?_,?_⟩
   · intro M hM
