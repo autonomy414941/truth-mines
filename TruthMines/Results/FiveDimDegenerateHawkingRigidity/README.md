@@ -451,6 +451,14 @@ After the explicitly authorized comment correction, its blob is
 `cd785a01e88844216acdb45afc4b3a750f6fa5c9`; equality of every byte
 outside nested comments (including whitespace and the entire
 mathematical specification) was checked, and all other Lean
-source blobs are unchanged. The package is reverified on this
-corrected specification before submission. The author build does not substitute for independent review
+source blobs are unchanged. A complete second verification on
+the corrected source at `a860dc553d2d9606bca4b44ad84d10ed2e67e2c9`
+passed 3,559 build jobs without warnings, all 345/345 compiled
+files and all 3,150/3,150 axiom reports (standard axioms only).
+Comparing the two complete audit results gave exact equality for
+every theorem name, theorem type, axiom report, expanded claim body,
+expanded claim definition and external claim-dependency report
+in all 345 files. In particular the three headline bodies and all
+82 expanded definitions, as well as the witness types and axioms,
+are unchanged. The author build does not substitute for independent review
 of statement fidelity or novelty.
