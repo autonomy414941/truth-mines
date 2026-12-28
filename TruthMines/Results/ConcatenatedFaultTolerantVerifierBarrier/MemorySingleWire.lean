@@ -188,5 +188,88 @@ theorem memoryGate_badSign_bellWeight_le {D L : ℕ} (hqD : ftConcatBlockExp L �
       congr 1
       ring)
 
+/-- A gate lifted from any other block leaves the selected sign unchanged,
+even when both physical wires are set to zero. -/
+theorem cutSignOne_zeroOnPair_otherBlock {D L:ℕ} (hqD:ftConcatBlockExp L≤D)
+    (b₀ b:Fin (ftConcatR D L)) (hb:b₀≠b) (g:ABNTwoQubitGate (ftConcatM L))
+    (x:ABNOut (2^D)) :
+    ftConcatCutSignOne hqD b₀ x =
+      ftConcatCutSignOne hqD b₀ (zeroOnPair (liftConcatBlockGate hqD b g).j₁
+        (liftConcatBlockGate hqD b g).j₂ x) := by
+  unfold ftConcatCutSignOne
+  refine Finset.prod_congr rfl fun br _=>?_
+  have hEq : (fun i:Fin (9^L)=>zeroOnPair (liftConcatBlockGate hqD b g).j₁
+      (liftConcatBlockGate hqD b g).j₂ x
+        (ftConcatDataWire hqD b₀ (finProdFinEquiv (br,i)))) =
+      fun i=>x (ftConcatDataWire hqD b₀ (finProdFinEquiv (br,i))) := by
+    funext i
+    have h₁ : ftConcatDataWire hqD b₀ (finProdFinEquiv (br,i)) ≠
+        (liftConcatBlockGate hqD b g).j₁ := by
+      intro h
+      exact hb (Prod.mk.inj ((ftConcatBlockEquiv hqD).injective h)).1
+    have h₂ : ftConcatDataWire hqD b₀ (finProdFinEquiv (br,i)) ≠
+        (liftConcatBlockGate hqD b g).j₂ := by
+      intro h
+      exact hb (Prod.mk.inj ((ftConcatBlockEquiv hqD).injective h)).1
+    unfold zeroOnPair
+    exact ite_eq_right (not_or.mpr ⟨h₁,h₂⟩)
+  rw [hEq]
+
+/-- The selected-block disagreement event is empty for all other blocks. -/
+theorem signedBadMemorySign_one_otherBlock {D L:ℕ} (hqD:ftConcatBlockExp L≤D)
+    (b₀ b:Fin (ftConcatR D L)) (hb:b₀≠b) (hMem:6*L+1<D)
+    (g:ABNTwoQubitGate (ftConcatM L)) (P:Fin D×Fin (2^D)→ABNBellLabel) :
+    ¬ftConcatSignedBadMemorySign hqD (ftConcatCutSignOne hqD b₀) hMem
+      (liftConcatBlockGate hqD b g) P := by
+  rintro ⟨x,_,hne⟩
+  exact hne (cutSignOne_zeroOnPair_otherBlock hqD b₀ b hb g x)
+
+/-- A selected-block sign disagreement implies the original all-block
+disagreement: a memory gate is confined to one block and every factor
+on the other blocks is unchanged and nonzero. -/
+theorem signedBadMemorySign_one_subset {D L:ℕ} (hqD:ftConcatBlockExp L≤D)
+    (b₀:Fin (ftConcatR D L)) (hMem:6*L+1<D) {g:ABNTwoQubitGate (2^D)}
+    (hg:g∈ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩)
+    (P:Fin D×Fin (2^D)→ABNBellLabel)
+    (h:ftConcatSignedBadMemorySign hqD (ftConcatCutSignOne hqD b₀) hMem g P) :
+    ftConcatBadMemorySign hqD hMem g P := by
+  classical
+  unfold ftConcatVerifierLayersL at hg
+  simp only [hqD,↓reduceDIte] at hg
+  obtain ⟨b,g₀,_,rfl⟩ := (mem_tileConcatBlocks_iff hqD).1 hg
+  by_cases hb:b₀=b
+  · subst b
+    obtain ⟨x,hx,hne⟩ := h
+    let y:=zeroOnPair (liftConcatBlockGate hqD b₀ g₀).j₁
+      (liftConcatBlockGate hqD b₀ g₀).j₂ x
+    refine ⟨x,hx,?_⟩
+    change ftConcatCutSign hqD x≠ftConcatCutSign hqD y
+    intro he
+    have hrest:(∏ b ∈ Finset.univ.erase b₀,ftConcatCutSignOne hqD b x) =
+        ∏ b ∈ Finset.univ.erase b₀,ftConcatCutSignOne hqD b y := by
+      refine Finset.prod_congr rfl fun b hb=>?_
+      exact cutSignOne_zeroOnPair_otherBlock hqD b b₀ (Finset.mem_erase.mp hb).1 g₀ x
+    have hnon:(∏ b ∈ Finset.univ.erase b₀,ftConcatCutSignOne hqD b y)≠0 :=
+      Finset.prod_ne_zero_iff.mpr fun b _ hb=>by
+        have hn:=norm_ftConcatCutSignOne hqD b y
+        rw [hb,norm_zero] at hn
+        norm_num at hn
+    rw [ftConcatCutSign_eq_prod_one hqD x,ftConcatCutSign_eq_prod_one hqD y,
+      ←Finset.mul_prod_erase Finset.univ (fun b=>ftConcatCutSignOne hqD b x) (Finset.mem_univ b₀),
+      ←Finset.mul_prod_erase Finset.univ (fun b=>ftConcatCutSignOne hqD b y) (Finset.mem_univ b₀),
+      hrest] at he
+    exact hne (mul_right_cancel₀ hnon he)
+  · exact (signedBadMemorySign_one_otherBlock hqD b₀ b hb hMem g₀ P h).elim
+
+theorem memoryGate_one_badSign_bellWeight_le {D L:ℕ} (hqD:ftConcatBlockExp L≤D)
+    (b₀:Fin (ftConcatR D L)) (hMem:6*L+1<D) {g:ABNTwoQubitGate (2^D)}
+    (hg:g∈ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩)
+    (δ:ℝ) (hδ:27*(D:ℝ)*δ^2≤1/144) :
+    bellEventWeight δ (ftConcatSignedBadMemorySign hqD (ftConcatCutSignOne hqD b₀) hMem g) ≤
+      (135*(D:ℝ)*δ^2)^L :=
+  (bellEventWeight_mono δ _ _ (signedBadMemorySign_one_subset hqD b₀ hMem hg)).trans
+    (memoryGate_badSign_bellWeight_le hqD hMem hg δ hδ)
+
+
 end
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

@@ -43,7 +43,7 @@ theorem encodedPhase_support_branch {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (x : ABNOut (2^D)) (hx : ftConcatEncodedPhase hqD 0 x ≠ 0)
     (b : Fin (ftConcatR D L)) (br : Fin (3^L)) :
     IsConcatShorCZ L (fun i => x (ftConcatDataWire hqD b (finProdFinEquiv (br,i)))) := by
-  unfold ftConcatEncodedPhase embedBlockDataWitnessState at hx
+  unfold ftConcatEncodedPhase ftConcatEncodedPhaseBy embedBlockDataWitnessState at hx
   split_ifs at hx
   · have hB : cssLogicalPhase (macroShorCode L) 0
         (fun i => x (ftConcatDataWire hqD b i)) ≠ 0 := by

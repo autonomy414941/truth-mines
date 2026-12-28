@@ -35,6 +35,23 @@ theorem norm_ftConcatCutSign {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
   refine Finset.prod_eq_one fun br _ => ?_
   split_ifs <;> simp
 
+/-- The same logical coset cut on only one genuine circuit block. -/
+def ftConcatCutSignOne {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (b : Fin (ftConcatR D L)) (x : ABNOut (2 ^ D)) : ℂ :=
+  ∏ br : Fin (3 ^ L),
+    if concatShorSign L (fun i =>
+      x (ftConcatDataWire hqD b (finProdFinEquiv (br,i)))) = 0 then 1 else -1
+
+theorem norm_ftConcatCutSignOne {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (b : Fin (ftConcatR D L)) (x : ABNOut (2 ^ D)) : ‖ftConcatCutSignOne hqD b x‖ = 1 := by
+  unfold ftConcatCutSignOne
+  rw [norm_prod]
+  refine Finset.prod_eq_one fun br _=>?_
+  split_ifs <;> simp
+
+theorem ftConcatCutSign_eq_prod_one {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (x : ABNOut (2 ^ D)) : ftConcatCutSign hqD x = ∏ b, ftConcatCutSignOne hqD b x := rfl
+
 /-- The diagonal logical cut on the actual global output register. -/
 def ftConcatCutMat {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) :
     Matrix (ABNOut (2 ^ D)) (ABNOut (2 ^ D)) ℂ :=
@@ -49,19 +66,33 @@ theorem ftConcatCutMat_unitary {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) :
   rw [Unitary.mem_iff_self_mul_star, TruthMines.Core.complex_mul_star_eq_norm_sq, norm_ftConcatCutSign]
   norm_num
 
-/-- Modify only the identity memory layer in the fixed NO circuit. -/
-def ftConcatCutLayers {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (ℓ : Fin D) : Matrix (ABNOut (2 ^ D)) (ABNOut (2 ^ D)) ℂ :=
-  if ℓ.1 = 6 * L + 1 then ftConcatCutMat hqD
+/-- Modify the identity memory layer by a diagonal unit-modulus function. -/
+def ftConcatSignedLayers {D L : ℕ} (_hqD : ftConcatBlockExp L ≤ D)
+    (s : ABNOut (2^D)→ℂ) (ℓ : Fin D) : Matrix (ABNOut (2^D)) (ABNOut (2^D)) ℂ :=
+  if ℓ.1 = 6*L+1 then Matrix.diagonal s
   else abnLayerUnitary (ftConcatVerifierLayersL false D L ℓ)
 
-theorem ftConcatCutLayers_unitary {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (ℓ : Fin D) :
-    ftConcatCutLayers hqD ℓ ∈ Matrix.unitaryGroup (ABNOut (2 ^ D)) ℂ := by
-  unfold ftConcatCutLayers
+theorem ftConcatSignedLayers_unitary {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (s : ABNOut (2^D)→ℂ) (hs : ∀ x,‖s x‖=1) (ℓ:Fin D) :
+    ftConcatSignedLayers hqD s ℓ ∈ Matrix.unitaryGroup (ABNOut (2^D)) ℂ := by
+  unfold ftConcatSignedLayers
   split_ifs
-  · exact ftConcatCutMat_unitary hqD
+  · apply Matrix.diagonal_mem_unitary.mpr
+    apply Pi.mem_unitary_iff.mpr
+    intro x
+    rw [Unitary.mem_iff_self_mul_star,TruthMines.Core.complex_mul_star_eq_norm_sq,hs]
+    norm_num
   · exact abnLayerUnitary_mem_unitaryGroup
       (isWirePartitionLayer_ftConcatVerifierLayersL false D L ℓ)
+
+/-- The all-block cut remains the special case using the product sign. -/
+def ftConcatCutLayers {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (ℓ : Fin D) : Matrix (ABNOut (2^D)) (ABNOut (2^D)) ℂ :=
+  ftConcatSignedLayers hqD (ftConcatCutSign hqD) ℓ
+
+theorem ftConcatCutLayers_unitary {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (ℓ:Fin D) :
+    ftConcatCutLayers hqD ℓ ∈ Matrix.unitaryGroup (ABNOut (2^D)) ℂ :=
+  ftConcatSignedLayers_unitary hqD _ (norm_ftConcatCutSign hqD) ℓ
 
 theorem isUnitVec_abnBasisKet {n : ℕ} (x : ABNOut n) :
     IsUnitVec (abnBasisKet x) := by
@@ -80,25 +111,34 @@ theorem dotProduct_abnBasisKet_of_ne {n : ℕ} {x y : ABNOut n} (h : x ≠ y) :
   · subst z; simp [Pi.star_apply, abnBasisKet, h]
   · simp [Pi.star_apply, abnBasisKet, hz]
 
-/-- The exceptional state uses no changed initial witness or Bell distribution. -/
-def ftConcatPsiNo {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (δ : ℝ) :
-    ABNVec (2 ^ D) D :=
-  abnCustomPEPSVec (ftConcatCutLayers hqD) δ (abnBasisKet 0)
+/-- The signed history uses no changed initial witness or Bell distribution. -/
+def ftConcatSignedPsi {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (s : ABNOut (2^D)→ℂ) (δ : ℝ) : ABNVec (2^D) D :=
+  abnCustomPEPSVec (ftConcatSignedLayers hqD s) δ (abnBasisKet 0)
 
-theorem isUnitVec_ftConcatPsiNo {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (δ : ℝ) :
-    IsUnitVec (ftConcatPsiNo hqD δ) := by
-  unfold ftConcatPsiNo abnCustomPEPSVec
+theorem isUnitVec_ftConcatSignedPsi {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (s : ABNOut (2^D)→ℂ) (hs : ∀ x,‖s x‖=1) (δ:ℝ) :
+    IsUnitVec (ftConcatSignedPsi hqD s δ) := by
+  unfold ftConcatSignedPsi abnCustomPEPSVec
   apply isUnitVec_abnBellFamilyVec
   intro P
-  exact isUnitVec_abnCustomPrefix (ftConcatCutLayers_unitary hqD) P D (le_refl D)
+  exact isUnitVec_abnCustomPrefix (ftConcatSignedLayers_unitary hqD s hs) P D (le_refl D)
     (isUnitVec_abnBasisKet 0)
+
+def ftConcatPsiNo {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (δ : ℝ) :
+    ABNVec (2 ^ D) D :=
+  ftConcatSignedPsi hqD (ftConcatCutSign hqD) δ
+
+theorem isUnitVec_ftConcatPsiNo {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (δ : ℝ) :
+    IsUnitVec (ftConcatPsiNo hqD δ) :=
+  isUnitVec_ftConcatSignedPsi hqD _ (norm_ftConcatCutSign hqD) δ
 
 theorem expVal_ftConcatPsiNo_region {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (δ : ℝ) (A : Finset (Fin D × Fin (2 ^ D))) (P : A → ABNBellLabel) :
     expVal (abnRegionBellProj A P) (ftConcatPsiNo hqD δ) =
       (δ ^ 2) ^ (Finset.univ.filter fun loc : A => P loc ≠ .bI).card /
         (1 + 3 * δ ^ 2) ^ A.card := by
-  unfold ftConcatPsiNo abnCustomPEPSVec
+  unfold ftConcatPsiNo ftConcatSignedPsi abnCustomPEPSVec
   apply expVal_abnRegionBellProj_abnBellFamilyVec
   intro Q
   exact isUnitVec_abnCustomPrefix (ftConcatCutLayers_unitary hqD) Q D (le_refl D)

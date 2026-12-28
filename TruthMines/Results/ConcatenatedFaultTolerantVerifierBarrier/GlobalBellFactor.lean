@@ -185,7 +185,7 @@ theorem cutPrefix_eq_phaseInput_scalar {D L : ℕ} (hqD : ftConcatBlockExp L≤D
     by_cases ht' : 6*L+2≤t
     · rw [abnCustomPrefix,abnCustomPrefix,ih (by omega) ht']
       have he : ftConcatCutLayers hqD ⟨t,ht⟩=abnLayerUnitary (layers ⟨t,ht⟩) := by
-        unfold ftConcatCutLayers layers
+        unfold ftConcatCutLayers ftConcatSignedLayers layers
         simp [show t≠6*L+1 by omega]
       rw [he,Matrix.mulVec_smul,Matrix.mulVec_smul]
     · have he : t=6*L+1 := by omega

@@ -42,46 +42,47 @@ def ftConcatPreCutState {D L : ℕ} (hMem : 6*L+1 < D)
 
 /-- Replacing the memory sign by its value with the given pair set to zero
 makes it act exclusively outside that pair. -/
-def ftConcatKernelLayers {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+def ftConcatSignedKernelLayers {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
     (hMem : 6*L+1 < D) (g : ABNTwoQubitGate (2^D)) :
     Fin D → Matrix (ABNOut (2^D)) (ABNOut (2^D)) ℂ :=
-  Function.update (ftConcatCutLayers hqD) ⟨6*L+1,hMem⟩
-    (Matrix.diagonal fun x => ftConcatCutSign hqD (zeroOnPair g.j₁ g.j₂ x))
+  Function.update (ftConcatSignedLayers hqD s) ⟨6*L+1,hMem⟩
+    (Matrix.diagonal fun x => s (zeroOnPair g.j₁ g.j₂ x))
 
-theorem ftConcatKernelLayers_unitary {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+theorem ftConcatSignedKernelLayers_unitary {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
+    (hs:∀ x,‖s x‖=1)
     (hMem : 6*L+1 < D) (g : ABNTwoQubitGate (2^D)) (i : Fin D) :
-    ftConcatKernelLayers hqD hMem g i ∈ Matrix.unitaryGroup (ABNOut (2^D)) ℂ := by
-  unfold ftConcatKernelLayers
+    ftConcatSignedKernelLayers hqD s hMem g i ∈ Matrix.unitaryGroup (ABNOut (2^D)) ℂ := by
+  unfold ftConcatSignedKernelLayers
   by_cases hi : i = ⟨6*L+1,hMem⟩
   · subst i; rw [Function.update_self]
     apply Matrix.diagonal_mem_unitary.mpr
     apply Pi.mem_unitary_iff.mpr
     intro x
     rw [Unitary.mem_iff_self_mul_star, TruthMines.Core.complex_mul_star_eq_norm_sq,
-      norm_ftConcatCutSign]
+      hs]
     norm_num
   · rw [Function.update_of_ne hi]
-    exact ftConcatCutLayers_unitary hqD i
+    exact ftConcatSignedLayers_unitary hqD s hs i
 
 /-- The exact event on a Bell trajectory where the memory cut and its
 pair-excluded kernel comparator disagree anywhere on the actual state support. -/
-def ftConcatBadMemorySign {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+def ftConcatSignedBadMemorySign {D L : ℕ} (_hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
     (hMem : 6*L+1 < D) (g : ABNTwoQubitGate (2^D))
     (P : Fin D × Fin (2^D) → ABNBellLabel) : Prop :=
   ∃ x : ABNOut (2^D), ftConcatPreCutState hMem P x ≠ 0 ∧
-    ftConcatCutSign hqD x ≠ ftConcatCutSign hqD (zeroOnPair g.j₁ g.j₂ x)
+    s x ≠ s (zeroOnPair g.j₁ g.j₂ x)
 
-private theorem kernel_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+private theorem signed_kernel_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
     (hMem : 6*L+1 < D) (g : ABNTwoQubitGate (2^D)) (P : Fin D × Fin (2^D) → ABNBellLabel) :
-    abnCustomPrefix (ftConcatKernelLayers hqD hMem g) P (6*L+2) (by omega) (abnBasisKet 0) =
-      Matrix.diagonal (fun x => ftConcatCutSign hqD (zeroOnPair g.j₁ g.j₂ x)) *ᵥ
+    abnCustomPrefix (ftConcatSignedKernelLayers hqD s hMem g) P (6*L+2) (by omega) (abnBasisKet 0) =
+      Matrix.diagonal (fun x => s (zeroOnPair g.j₁ g.j₂ x)) *ᵥ
         ftConcatPreCutState hMem P := by
-  change abnCustomPrefix (ftConcatKernelLayers hqD hMem g) P ((6*L+1)+1) (by omega)
+  change abnCustomPrefix (ftConcatSignedKernelLayers hqD s hMem g) P ((6*L+1)+1) (by omega)
     (abnBasisKet 0) = _
   unfold abnCustomPrefix
   dsimp only
   have hpre :
-      abnCustomPrefix (ftConcatKernelLayers hqD hMem g) P (6*L+1) (by omega) (abnBasisKet 0) =
+      abnCustomPrefix (ftConcatSignedKernelLayers hqD s hMem g) P (6*L+1) (by omega) (abnBasisKet 0) =
       abnCustomPrefix (fun ℓ => abnLayerUnitary (ftConcatVerifierLayersL false D L ℓ))
         P (6*L+1) (by omega) (abnBasisKet 0) := by
     apply abnCustomPrefix_congr
@@ -91,11 +92,11 @@ private theorem kernel_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
       have hv := congrArg Fin.val he
       change ℓ.1 = 6*L+1 at hv
       omega
-    unfold ftConcatKernelLayers ftConcatCutLayers
+    unfold ftConcatSignedKernelLayers ftConcatSignedLayers
     rw [Function.update_of_ne hn]
     simp [show ℓ.1 ≠ 6*L+1 by omega]
   rw [hpre]
-  unfold ftConcatKernelLayers
+  unfold ftConcatSignedKernelLayers
   rw [Function.update_self]
   unfold ftConcatPreCutState
   change _ = Matrix.diagonal _ *ᵥ
@@ -104,29 +105,29 @@ private theorem kernel_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
   conv_rhs => rw [abnCustomPrefix]
   rw [memLayer_unitary_eq_one hqD hMem, Matrix.one_mulVec]
 
-private theorem cut_kernel_prefix_eq_of_not_bad {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+private theorem signed_cut_kernel_prefix_eq_of_not_bad {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
     (hMem : 6*L+1 < D) (g : ABNTwoQubitGate (2^D)) (P : Fin D × Fin (2^D) → ABNBellLabel)
-    (h : ¬ftConcatBadMemorySign hqD hMem g P) :
-    abnCustomPrefix (ftConcatCutLayers hqD) P D (le_refl _) (abnBasisKet 0) =
-      abnCustomPrefix (ftConcatKernelLayers hqD hMem g) P D (le_refl _) (abnBasisKet 0) := by
+    (h : ¬ftConcatSignedBadMemorySign hqD s hMem g P) :
+    abnCustomPrefix (ftConcatSignedLayers hqD s) P D (le_refl _) (abnBasisKet 0) =
+      abnCustomPrefix (ftConcatSignedKernelLayers hqD s hMem g) P D (le_refl _) (abnBasisKet 0) := by
   have hmem :
-      abnCustomPrefix (ftConcatCutLayers hqD) P (6*L+2) (by omega) (abnBasisKet 0) =
-      abnCustomPrefix (ftConcatKernelLayers hqD hMem g) P (6*L+2) (by omega) (abnBasisKet 0) := by
-    rw [cut_prefix_mem hqD hMem, kernel_prefix_mem hqD hMem, ftConcatCutMat]
+      abnCustomPrefix (ftConcatSignedLayers hqD s) P (6*L+2) (by omega) (abnBasisKet 0) =
+      abnCustomPrefix (ftConcatSignedKernelLayers hqD s hMem g) P (6*L+2) (by omega) (abnBasisKet 0) := by
+    rw [signed_prefix_mem hqD hMem s, signed_kernel_prefix_mem hqD s hMem]
     funext x
     simp only [Matrix.mulVec_diagonal]
-    change ftConcatCutSign hqD x * ftConcatPreCutState hMem P x =
-      ftConcatCutSign hqD (zeroOnPair g.j₁ g.j₂ x) * ftConcatPreCutState hMem P x
+    change s x * ftConcatPreCutState hMem P x =
+      s (zeroOnPair g.j₁ g.j₂ x) * ftConcatPreCutState hMem P x
     by_cases hx : ftConcatPreCutState hMem P x = 0
     · simp [hx]
-    · have he : ftConcatCutSign hqD x = ftConcatCutSign hqD (zeroOnPair g.j₁ g.j₂ x) :=
+    · have he : s x = s (zeroOnPair g.j₁ g.j₂ x) :=
         by
           by_contra hn
           exact h ⟨x,hx,hn⟩
       rw [he]
   have hfinal : ∀ t (ht : t≤D), 6*L+2≤t →
-      abnCustomPrefix (ftConcatCutLayers hqD) P t ht (abnBasisKet 0) =
-      abnCustomPrefix (ftConcatKernelLayers hqD hMem g) P t ht (abnBasisKet 0) := by
+      abnCustomPrefix (ftConcatSignedLayers hqD s) P t ht (abnBasisKet 0) =
+      abnCustomPrefix (ftConcatSignedKernelLayers hqD s hMem g) P t ht (abnBasisKet 0) := by
     intro t
     induction t with
     | zero => intro _ hh; omega
@@ -141,9 +142,24 @@ private theorem cut_kernel_prefix_eq_of_not_bad {D L : ℕ} (hqD : ftConcatBlock
           have hv := congrArg Fin.val hEq
           change t = 6*L+1 at hv
           omega
-        unfold ftConcatKernelLayers
+        unfold ftConcatSignedKernelLayers
         rw [Function.update_of_ne hn]
   exact hfinal D (le_refl _) (by omega)
+
+/-- The all-block comparator is the corresponding signed comparator. -/
+def ftConcatKernelLayers {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
+    (hMem:6*L+1<D) (g:ABNTwoQubitGate (2^D)) :
+    Fin D→Matrix (ABNOut (2^D)) (ABNOut (2^D)) ℂ :=
+  ftConcatSignedKernelLayers hqD (ftConcatCutSign hqD) hMem g
+
+theorem ftConcatKernelLayers_unitary {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
+    (hMem:6*L+1<D) (g:ABNTwoQubitGate (2^D)) (i:Fin D) :
+    ftConcatKernelLayers hqD hMem g i∈Matrix.unitaryGroup (ABNOut (2^D)) ℂ :=
+  ftConcatSignedKernelLayers_unitary hqD _ (norm_ftConcatCutSign hqD) hMem g i
+
+def ftConcatBadMemorySign {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
+    (hMem:6*L+1<D) (g:ABNTwoQubitGate (2^D)) (P:Fin D×Fin (2^D)→ABNBellLabel):Prop :=
+  ftConcatSignedBadMemorySign hqD (ftConcatCutSign hqD) hMem g P
 
 private theorem norm_sq_sub_le_four {ι : Type} [Fintype ι] {u v : ι → ℂ}
     (hu : IsUnitVec u) (hv : IsUnitVec v) : (∑ i, ‖u i-v i‖^2) ≤ 4 := by
@@ -160,26 +176,26 @@ private theorem norm_sq_sub_le_four {ι : Type} [Fintype ι] {u v : ι → ℂ}
 
 /-- The exact kernel comparison bounds every admissible rescaled
 memory term by four times its sign-disagreement probability. -/
-theorem expVal_ftConcatCut_memory_rescaled_le {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (hMem : 6*L+1 < D) {δ : ℝ} (hδ : 0<δ)
+theorem expVal_ftConcatSigned_memory_rescaled_le {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
+    (hs:∀ x,‖s x‖=1) (hMem : 6*L+1 < D) {δ : ℝ} (hδ : 0<δ)
     (g : ABNTwoQubitGate (2^D))
     (hg : g ∈ ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩)
     (H : ABNMat (2^D) D)
     (hH : IsKernelNormOneRescaled (abnGatePropTerm ⟨6*L+1,hMem⟩ g δ) H) :
-    expVal H (ftConcatPsiNo hqD δ) ≤
-      4 * bellEventWeight δ (ftConcatBadMemorySign hqD hMem g) := by
+    expVal H (ftConcatSignedPsi hqD s δ) ≤
+      4 * bellEventWeight δ (ftConcatSignedBadMemorySign hqD s hMem g) := by
   classical
-  let V := ftConcatKernelLayers hqD hMem g
-  let W := ftConcatCutLayers hqD
+  let V := ftConcatSignedKernelLayers hqD s hMem g
+  let W := ftConcatSignedLayers hqD s
   let Ψ₀ := abnCustomPEPSVec V δ (abnBasisKet 0)
   have hU := (isWirePartitionLayer_ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩).1 g hg
   have hgU := ftConcatVerifierLayersL_idle_mem hqD hMem g hg
   have hker : abnGatePropTerm ⟨6*L+1,hMem⟩ g δ *ᵥ Ψ₀ = 0 := by
     apply abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero (show 0<D by omega) V hδ _ _ g hU
-      (diagonal_zeroOnPair_actsOutside g.j₁ g.j₂ (ftConcatCutSign hqD))
+      (diagonal_zeroOnPair_actsOutside g.j₁ g.j₂ (s))
     rw [abnGateUnitary_eq_one_of_U_eq_one hgU, Matrix.mul_one]
     exact Function.update_self _ _ _
-  refine (expVal_le_norm_sub_sq_of_isKernelNormOneRescaled hH (ftConcatPsiNo hqD δ) hker).trans ?_
+  refine (expVal_le_norm_sub_sq_of_isKernelNormOneRescaled hH (ftConcatSignedPsi hqD s δ) hker).trans ?_
   change (∑ x : ABNSystem (2^D) D, ‖(abnCustomPEPSVec W δ (abnBasisKet 0) -
       abnCustomPEPSVec V δ (abnBasisKet 0)) x‖^2) ≤ _
   rw [abnCustomPEPSVec, abnCustomPEPSVec, norm_sq_sub_abnBellFamilyVec, bellEventWeight_eq_sum]
@@ -187,58 +203,80 @@ theorem expVal_ftConcatCut_memory_rescaled_le {D L : ℕ} (hqD : ftConcatBlockEx
       (blockBellWeight δ P)^2 * (∑ y : ABNOut (2^D),
         ‖abnCustomPrefix W P D (le_refl D) (abnBasisKet 0) y -
           abnCustomPrefix V P D (le_refl D) (abnBasisKet 0) y‖^2) ≤
-        4 * (if ftConcatBadMemorySign hqD hMem g P then (blockBellWeight δ P)^2 else 0) := by
+        4 * (if ftConcatSignedBadMemorySign hqD s hMem g P then (blockBellWeight δ P)^2 else 0) := by
     classical
-    by_cases hP : ftConcatBadMemorySign hqD hMem g P
+    by_cases hP : ftConcatSignedBadMemorySign hqD s hMem g P
     · rw [ite_eq_left hP, mul_comm 4]
       apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
       exact norm_sq_sub_le_four
-        (isUnitVec_abnCustomPrefix (ftConcatCutLayers_unitary hqD) P D (le_refl _)
+        (isUnitVec_abnCustomPrefix (ftConcatSignedLayers_unitary hqD s hs) P D (le_refl _)
           (isUnitVec_abnBasisKet 0))
-        (isUnitVec_abnCustomPrefix (ftConcatKernelLayers_unitary hqD hMem g) P D (le_refl _)
+        (isUnitVec_abnCustomPrefix (ftConcatSignedKernelLayers_unitary hqD s hs hMem g) P D (le_refl _)
           (isUnitVec_abnBasisKet 0))
     · rw [ite_eq_right hP]
       have he : abnCustomPrefix W P D (le_refl _) (abnBasisKet 0) =
           abnCustomPrefix V P D (le_refl _) (abnBasisKet 0) :=
-        cut_kernel_prefix_eq_of_not_bad hqD hMem g P hP
+        signed_cut_kernel_prefix_eq_of_not_bad hqD s hMem g P hP
       rw [he]; simp
   rw [Finset.mul_sum]
   exact Finset.sum_le_sum fun P _ => hpoint P
 
 /-- No propagation energy away from the actual memory slice, even under
 kernel-exact rescaling. -/
-theorem expVal_ftConcatCut_nonmemory_rescaled_zero {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+theorem expVal_ftConcatSigned_nonmemory_rescaled_zero {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
     (hD : 0<D) {δ : ℝ} (hδ : 0<δ)
     (i : Fin D) (hi : i.1 ≠ 6*L+1) (g : ABNTwoQubitGate (2^D))
     (hg : g ∈ ftConcatVerifierLayersL false D L i) (H : ABNMat (2^D) D)
     (hH : IsKernelNormOneRescaled (abnGatePropTerm i g δ) H) :
-    expVal H (ftConcatPsiNo hqD δ) = 0 := by
+    expVal H (ftConcatSignedPsi hqD s δ) = 0 := by
   have hpart := isWirePartitionLayer_ftConcatVerifierLayersL false D L i
   obtain ⟨R,hR,hfac⟩ := isWirePartitionLayer_prod_factor hpart hg
-  have he : ftConcatCutLayers hqD i = R * abnGateUnitary g := by
-    unfold ftConcatCutLayers
+  have he : ftConcatSignedLayers hqD s i = R * abnGateUnitary g := by
+    unfold ftConcatSignedLayers
     simp only [hi, ↓reduceIte]
     ext x z
     rw [abnLayerUnitary, hfac x z, (actsOutsidePair_mul_abnGateUnitary_entry g hR x z).2, mul_comm]
-  have hk := abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero hD (ftConcatCutLayers hqD)
+  have hk := abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero hD (ftConcatSignedLayers hqD s)
     hδ (abnBasisKet 0) i g (hpart.1 g hg) hR he
-  have hzero : H *ᵥ ftConcatPsiNo hqD δ = 0 := (hH.2.2 _).1 hk
+  have hzero : H *ᵥ ftConcatSignedPsi hqD s δ = 0 := (hH.2.2 _).1 hk
   unfold expVal; rw [hzero, dotProduct_zero, Complex.zero_re]
 
 /-- The actual input checks also have zero energy for all the admissible
 rescalings. -/
-theorem expVal_ftConcatCut_init_rescaled_zero {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+theorem expVal_ftConcatSigned_init_rescaled_zero {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (s:ABNOut (2^D)→ℂ)
     (hD : 0<D) {δ : ℝ} (hδ : 0<δ) (j : Fin (2^D)) (hj : j.1 < ftConcatAncCount D L)
     (H : ABNMat (2^D) D) (hH : IsKernelNormOneRescaled (abnSingleInTerm hD j δ) H) :
-    expVal H (ftConcatPsiNo hqD δ) = 0 := by
+    expVal H (ftConcatSignedPsi hqD s δ) = 0 := by
   have hinit : ABNInitValid (ftConcatAncCount D L) (abnBasisKet (0 : ABNOut (2^D))) := by
     intro x hx
     obtain ⟨i,_,hi⟩ := hx
     have hne : x ≠ 0 := by intro he; apply hi; rw [he]; rfl
     simp [abnBasisKet, hne]
-  have hk := abnSingleInTerm_mulVec_abnCustomPEPSVec_eq_zero hD (ftConcatCutLayers hqD) hδ hinit hj
-  have hzero : H *ᵥ ftConcatPsiNo hqD δ = 0 := (hH.2.2 _).1 hk
+  have hk := abnSingleInTerm_mulVec_abnCustomPEPSVec_eq_zero hD (ftConcatSignedLayers hqD s) hδ hinit hj
+  have hzero : H *ᵥ ftConcatSignedPsi hqD s δ = 0 := (hH.2.2 _).1 hk
   unfold expVal; rw [hzero, dotProduct_zero, Complex.zero_re]
+
+/-- All-block memory estimate as the specialization used by the original cut. -/
+theorem expVal_ftConcatCut_memory_rescaled_le {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
+    (hMem:6*L+1<D) {δ:ℝ} (hδ:0<δ) (g:ABNTwoQubitGate (2^D))
+    (hg:g∈ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩) (H:ABNMat (2^D) D)
+    (hH:IsKernelNormOneRescaled (abnGatePropTerm ⟨6*L+1,hMem⟩ g δ) H):
+    expVal H (ftConcatPsiNo hqD δ) ≤ 4*bellEventWeight δ (ftConcatBadMemorySign hqD hMem g) :=
+  expVal_ftConcatSigned_memory_rescaled_le hqD _ (norm_ftConcatCutSign hqD) hMem hδ g hg H hH
+
+theorem expVal_ftConcatCut_nonmemory_rescaled_zero {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
+    (hD:0<D) {δ:ℝ} (hδ:0<δ) (i:Fin D) (hi:i.1≠6*L+1) (g:ABNTwoQubitGate (2^D))
+    (hg:g∈ftConcatVerifierLayersL false D L i) (H:ABNMat (2^D) D)
+    (hH:IsKernelNormOneRescaled (abnGatePropTerm i g δ) H):
+    expVal H (ftConcatPsiNo hqD δ)=0 :=
+  expVal_ftConcatSigned_nonmemory_rescaled_zero hqD _ hD hδ i hi g hg H hH
+
+theorem expVal_ftConcatCut_init_rescaled_zero {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
+    (hD:0<D) {δ:ℝ} (hδ:0<δ) (j:Fin (2^D)) (hj:j.1<ftConcatAncCount D L)
+    (H:ABNMat (2^D) D) (hH:IsKernelNormOneRescaled (abnSingleInTerm hD j δ) H):
+    expVal H (ftConcatPsiNo hqD δ)=0 :=
+  expVal_ftConcatSigned_init_rescaled_zero hqD _ hD hδ j hj H hH
+
 
 end
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

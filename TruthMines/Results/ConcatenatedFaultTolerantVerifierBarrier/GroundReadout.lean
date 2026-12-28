@@ -185,7 +185,7 @@ theorem ftConcatNoGround_reject_bound {D L : ℕ} (hqD : ftConcatBlockExp L≤D)
 theorem ftConcatCut_expect_accept_bound {D L : ℕ} (hqD : ftConcatBlockExp L≤D) (hL : 0<L)
     (hs : 29*L+6≤D) (mode : Bool) (δ : ℝ) (hp : 27*(D:ℝ)*δ^2≤1/144) :
     expVal (readoutHamiltonian hqD mode) (ftConcatPsiNo hqD δ)≤readoutErrorBound mode D L δ := by
-  unfold ftConcatPsiNo abnCustomPEPSVec
+  unfold ftConcatPsiNo ftConcatSignedPsi abnCustomPEPSVec
   exact readout_expect_accept_le hqD mode δ _
     (fun Q => isUnitVec_abnCustomPrefix (ftConcatCutLayers_unitary hqD) Q D (le_refl _) (isUnitVec_abnBasisKet 0))
     (fun b Q hg => globalCutPrefix_readout_support hqD hL b Q mode hs hg) hp
@@ -204,7 +204,7 @@ theorem ftConcatCut_yes_low {D L : ℕ} (hqD : ftConcatBlockExp L≤D)
       ((∀ A∈regions,6*δ^2*(A.card:ℝ)≤(τ:ℝ)) →
         0≤expVal (abnHLow regions τ) (ftConcatPsiNo hqD δ) ∧
         expVal (abnHLow regions τ) (ftConcatPsiNo hqD δ)≤(8/9:ℝ)^τ) := by
-  unfold ftConcatPsiNo ftConcatYesPEPS abnPEPSVec abnCustomPEPSVec
+  unfold ftConcatPsiNo ftConcatSignedPsi ftConcatYesPEPS abnPEPSVec abnCustomPEPSVec
   exact expVal_abnHLow_abnBellFamilyVec δ
     (fun Q => isUnitVec_abnCustomPrefix (ftConcatCutLayers_unitary hqD) Q D (le_refl _) (isUnitVec_abnBasisKet 0))
     (ftConcatYesPEPS_path_unit hqD 1) regions τ
