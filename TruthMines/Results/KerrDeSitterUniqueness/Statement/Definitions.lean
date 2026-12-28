@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.ConformalFrameDefinitions
+public import TruthMines.Results.KerrDeSitterUniqueness.SmallSpinNariaiSubsolution
 
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.ConformalRectangleVirasoro
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.DeSitterErnstReduction
@@ -92,14 +93,6 @@ def kdsPetrovDriftGpNormSq (Λ M a : ℝ) (p : OrbitPlane) : ℝ :=
       2 * a ^ 2 * p.2 / kdsSigma a p) ^ 2
 
 /-! ### 5. All-Spin Dual Routhian Variational Definitions and Static Nariai Witness Fields -/
-
-/-- Half-normalized Routhian constraint `C_{1/2}(k, Ψ) = Δ_μ k + Λ e^{2k - u} + (1/4)(|∇u|_μ² + e^{-2u} |∇Y|_μ²)`
-paired with the Lagrange multiplier `ρ = U V` (`k = a + ln V`, `u = 2 ln V`, `Ψ = (u, Y) ∈ ℍ²`). -/
-def routhianConstraintC
-    (μ Λ : ℝ) (k u Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
-  conformalLaplacian μ k p +
-    Λ * Real.exp (2 * k p - u p) +
-    (1 / 4) * (conformalDot μ u u p + Real.exp (-(2 * u p)) * conformalDot μ Y Y p)
 
 /-- Euler–Lagrange residual `E_k = -Δ_μ ρ - 2 Λ ρ e^{2k - u}` of `𝓛_ℓ(ρ; k, Ψ)` with respect to `k`. -/
 def routhianELk
