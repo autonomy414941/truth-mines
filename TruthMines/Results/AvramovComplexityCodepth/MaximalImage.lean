@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.MinimalResolution
+public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
 public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 
 @[expose] public noncomputable section
@@ -20,7 +20,7 @@ def MaximalImage {M N : ModuleCat.{u} R} (f : M ⟶ N) : Prop :=
   ∀ x : M, f.hom x ∈ maximalIdeal R • (⊤ : Submodule R N)
 
 theorem maximalImage_of_residueZero {M N : ModuleCat.{u} R} (f : M ⟶ N)
-    (hf : (TruthMines.Results.LocalBettiGrowth.FiniteMod.residueTensor (R := R)).map f = 0) :
+    (hf : (TruthMines.Core.RingTheory.LocalHomological.FiniteMod.residueTensor (R := R)).map f = 0) :
     MaximalImage f := by
   intro x
   have hz := congrArg (fun g => g.hom ((1 : ResidueField R) ⊗ₜ[R] x)) hf

@@ -7,7 +7,7 @@ public import TruthMines.Results.CanonicalBettiPrefix.TensorResolution
 namespace TruthMines.Results.CanonicalBettiPrefix
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open HomologicalComplex ComplexShape ModuleCat Module LocalBettiGrowth IsLocalRing
+open HomologicalComplex ComplexShape ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing
 open scoped TensorProduct
 
 set_option backward.isDefEq.respectTransparency false
@@ -118,7 +118,6 @@ private theorem trivial_series : PowerSeries.mk (fun n =>
     simp [h]
   | succ n =>
     have h : canonicalBetti AugAlg.trivial (n+1) = 0 := by
-      unfold canonicalBetti betti bettiLength
       let M : ModuleCat ℚ := canonicalModule AugAlg.trivial
       haveI : Module.Free ℚ M := Module.Free.of_divisionRing ℚ M
       haveI : Module.Projective ℚ M := Module.Projective.of_free

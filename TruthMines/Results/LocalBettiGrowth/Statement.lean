@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.RingTheory.LocalHomological.Betti
+
 public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -16,19 +18,15 @@ namespace TruthMines.Results.LocalBettiGrowth
 
 open CategoryTheory IsLocalRing
 
-/-- The native Tor length computing a local Betti number. The theorem will
-in particular show that this length is finite. -/
-noncomputable def bettiLength (R : Type u) [CommRing R] [IsLocalRing R]
+/-- Compatibility abbreviation for the native Core local Betti length. -/
+noncomputable abbrev bettiLength (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type u) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ∞ :=
-  Module.length R
-    (((CategoryTheory.Tor (ModuleCat.{u} R) n).obj
-      (ModuleCat.of R (ResidueField R))).obj (ModuleCat.of R M))
+  TruthMines.Core.RingTheory.LocalHomological.bettiLength R M n
 
-/-- The Betti numbers over the residue field, expressed using the actual
-module-category Tor functor. -/
-noncomputable def betti (R : Type u) [CommRing R] [IsLocalRing R]
+/-- Compatibility abbreviation for the native Core local Betti number. -/
+noncomputable abbrev betti (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type u) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ :=
-  (bettiLength R M n).toNat
+  TruthMines.Core.RingTheory.LocalHomological.betti R M n
 
 /-- Removing an exponential factor r leaves a sequence of subexponential
 growth. For r=1 this is the usual subexponential Betti growth condition,

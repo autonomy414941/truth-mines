@@ -161,7 +161,7 @@ namespace MaximalGenerators
 variable (G : MaximalGenerators R)
 
 abbrev residueModule (R : Type u) [CommRing R] [IsLocalRing R] : FiniteMod R :=
-  ⟨ModuleCat.of R (ResidueField R),inferInstance⟩
+  FiniteMod.mk (ModuleCat.of R (ResidueField R)) inferInstance
 
 /-- Ring-only constants: the total lengths of Koszul homology and the
 first e+1 positive Betti ranks of the residue field. -/

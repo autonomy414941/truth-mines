@@ -14,29 +14,6 @@ variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 
 namespace FiniteMod
 
-/-- Once a minimal free rank vanishes, all later free ranks vanish,
-by Nakayama and the actual kernel construction. -/
-theorem rank_zero_succ (X : FiniteMod R) (n : ℕ) (h : X.rank n=0) :
-    X.rank (n+1)=0 := by
-  let Y := X.syzygy n
-  have hY : coverRank R Y.obj=0 := h
-  haveI : Subsingleton (Fin (coverRank R Y.obj) →₀ R) := by
-    rw [hY]
-    infer_instance
-  haveI : Subsingleton Y.next.obj := by
-    change Subsingleton (LinearMap.ker Y.cover.hom)
-    infer_instance
-  exact (coverRank_zero_iff R Y.next.obj).2 inferInstance
-
-theorem rank_zero_tail (X : FiniteMod R) (N : ℕ) (h : X.rank N=0) :
-    ∀ n≥N, X.rank n=0 := by
-  intro n hn
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le hn
-  induction j with
-  | zero => exact h
-  | succ j ih =>
-    exact X.rank_zero_succ (N+j) (ih (by omega))
-
 /-- A terminated minimal resolution trivially satisfies any nonnegative
 polynomial bound, with an exponential rate at least one. -/
 theorem finiteRank_bound (X : FiniteMod R) (N : ℕ) (h : X.rank N=0) (D : ℕ)
@@ -98,10 +75,9 @@ theorem uniformPolynomialMultiplicityProof : Claim.uniformPolynomialMultiplicity
   let G := maximalGenerators R
   refine ⟨G.polynomialDegree,?_⟩
   intro M _ _ _
-  let X : FiniteMod R := ⟨ModuleCat.of R M,inferInstance⟩
-  have hlen n : bettiLength R M n=(X.rank n:ℕ∞) := X.tor_length n
-  have hβ n : betti R M n=X.rank n := by
-    simp only [betti,hlen,ENat.toNat_natCast]
+  let X : FiniteMod R := FiniteMod.mk (ModuleCat.of R M) inferInstance
+  have hlen n : bettiLength R M n=(X.rank n:ℕ∞) := X.bettiLength_eq_rank n
+  have hβ n : betti R M n=X.rank n := X.betti_eq_rank n
   refine ⟨fun n => by rw [hlen]; simp,?_⟩
   intro r hr hupper
   have hr' : 0 < r := lt_of_lt_of_le zero_lt_one hr

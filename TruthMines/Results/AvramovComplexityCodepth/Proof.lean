@@ -113,11 +113,10 @@ theorem complexity_le_codepth_proof : Claim.complexity_le_codepth := by
   intro R _ _ _ M _ _ _ h
   obtain ⟨G,hG⟩ := exists_minimalGenerators R
   obtain ⟨t,ht,hte,hvanish⟩ := depth_witness_koszul_vanish G
-  let X : FiniteMod R := ⟨ModuleCat.of R M,inferInstance⟩
+  let X : FiniteMod R := FiniteMod.mk (ModuleCat.of R M) inferInstance
   have hb : betti R M=X.rank := by
     funext n
-    unfold betti
-    rw [show bettiLength R M n=(X.rank n:ℕ∞) from X.tor_length n, ENat.toNat_natCast]
+    exact X.betti_eq_rank n
   refine ⟨t,ht,by omega,?_⟩
   rw [hb,← hG]
   apply rank_complexity_codepth G X (G.e-t) (by omega)
