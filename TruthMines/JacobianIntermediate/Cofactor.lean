@@ -1,4 +1,4 @@
-import TruthMines.JacobianConsecutive.Fibers
+import TruthMines.Results.JacobianConsecutive.Fibers
 import TruthMines.JacobianDoubleGap.Fractions
 
 /-!

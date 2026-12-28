@@ -16,6 +16,8 @@ This gives the class sum without an appeal to a character table.
 open Finset Subgroup
 open scoped Classical Pointwise
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Odd
 
 variable {G : Type*} [Group G]

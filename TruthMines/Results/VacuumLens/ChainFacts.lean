@@ -45,15 +45,22 @@ theorem Moments.corner_split (e : A.Moments h B) (f : ℝ → ℝ) :
     ∑ i ∈ A.sites, f i = f h + ∑ i ∈ A.corners h, f i :=
   (add_sum_erase _ _ e.horizon_mem).symm
 
-theorem Regular.opp_sq (e : A.Regular h B) : A.oppAxis A.tip^2 = A.r := by
-  rw [e.cofactor _ e.tip_corner, e.unit_period]
-  change A.r^2*(1/A.r)=_
-  have := e.pos
+theorem Regular.opp_sq (e : A.Regular h B) : A.r ≤ A.oppAxis A.tip^2 := by
+  have hr := e.pos
+  have ha := A.α_pos
+  rw [e.cofactor _ e.tip_corner, e.outer_residue]
+  change A.r ≤ A.r^2*(1/(A.α*A.r))
   field_simp
+  exact A.α_le
 
-theorem Regular.time_sq (e : A.Regular h B) : A.time A.tip^2 = A.p^2/A.r := by
-  rw [e.time_tip, mul_pow, e.unit_period]
+theorem Regular.time_sq (e : A.Regular h B) : A.time A.tip^2 = A.p^2/(A.α*A.r) := by
+  rw [e.time_tip,mul_pow,e.outer_residue]
   ring
+
+theorem Regular.time_lower (e : A.Regular h B) : A.p^2/A.r ≤ A.time A.tip^2 := by
+  rw [e.time_sq]
+  exact div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos A.α_pos e.pos)
+    (mul_le_of_le_one_left e.pos.le A.α_le)
 
 theorem Moments.energy_nonneg (e : A.Moments h B) (hh : 0 ≤ h) : 0 ≤ A.energy :=
   add_nonneg (sum_nonneg fun _ hi => mul_nonneg (hh.trans (e.bounds _ hi).1) (sq_nonneg _))
@@ -62,8 +69,8 @@ theorem Moments.energy_nonneg (e : A.Moments h B) (hh : 0 ≤ h) : 0 ≤ A.energ
 theorem Regular.energy_lower (e : A.Regular h B) (hh : 0 ≤ h) :
     A.tip*A.p^2/A.r ≤ A.energy := by
   unfold energy
-  rw [e.split, e.time_sq, ← mul_div_assoc]
-  rw [add_assoc]
+  rw [e.split,mul_div_assoc,add_assoc]
+  refine (mul_le_mul_of_nonneg_left e.time_lower (hh.trans e.separated.le)).trans ?_
   exact le_add_of_nonneg_right (add_nonneg (sum_nonneg fun i hi =>
     mul_nonneg (hh.trans (e.bounds _ (mem_erase.mp hi).2).1) (sq_nonneg _)) (sq_nonneg _))
 
@@ -113,15 +120,18 @@ theorem Regular.opposite_bound (e : A.Regular h B) :
     rw [e.time_coeff]; unfold timeNorm; ring
   have h₁ := signedCoordinate A.sites A.time A.axis B.jump (B.oppAxis h)
     1 zero_lt_one htime e.mixed_coeff e.tip_mem
-  rw [e.unit_period,e.time_sq] at h₁
-  change 1/A.r ≤ (A.angleNorm-B.oppAxis h^2)*(1+1*(A.p^2/A.r)) at h₁
+  rw [e.outer_residue,e.time_sq] at h₁
+  change 1/(A.α*A.r) ≤ (A.angleNorm-B.oppAxis h^2)*(1+1*(A.p^2/(A.α*A.r))) at h₁
   rw [show A.angleNorm-B.oppAxis h^2=1-B.oppositeNorm h by linarith only [e.angle_coeff]] at h₁
+  have ha := A.α_pos
+  have h₂ : 0 ≤ 1-B.oppositeNorm h := (pos_of_mul_pos_left
+    ((by positivity : 0 < 1/(A.α*A.r)).trans_le h₁) (by positivity)).le
   field_simp at h₁
   unfold u
-  linarith only [h₁]
+  linarith only [h₁,mul_le_mul_of_nonneg_left (mul_le_of_le_one_left hr.le A.α_le) h₂]
 
 theorem Regular.opposite_lower (e : A.Regular h B) : A.r ≤ A.oppositeNorm h := by
-  rw [← e.opp_sq]
+  refine e.opp_sq.trans ?_
   exact single_le_sum (f := fun i => A.oppAxis i ^ 2) (fun i _ => sq_nonneg _) e.tip_corner
 
 theorem Regular.one_u (e : A.Regular h B) : 0 < 1+A.u := by

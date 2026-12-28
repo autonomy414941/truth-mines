@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DiagonalRamsey.TwinProjection
+public import TruthMines.Results.DiagonalRamsey.TwinProjection
 public import TruthMines.Results.ThreeColorDiagonalRamsey.Simplex
 public import TruthMines.Results.ThreeColorDiagonalRamsey.TripleResponse
 
@@ -11,7 +11,7 @@ For a subset `X ⊆ S` with lower color-degree thresholds `(r₀, r₁, r₂)` i
 we maintain three simultaneous weighted column sets `Y₀, Y₁, Y₂` initialized at `S`.
 At a maximizer of `∏_c δ_c^H * ∑_{i ∈ X} ∏_c A_c.part H i`, each layer inherits the
 single-layer centering, spread, and threshold-sensitivity bounds from
-`TruthMines.DiagonalRamsey.Twin`, and `triple_tests_impossible` rules out failure
+`TruthMines.Results.DiagonalRamsey.Twin`, and `triple_tests_impossible` rules out failure
 whenever `TriplePrices` holds.
 -/
 
@@ -25,8 +25,8 @@ namespace TruthMines.Results.ThreeColorDiagonalRamsey
 
 open Finset Real Filter Topology
 open scoped Classical
-open TruthMines.DiagonalRamsey
-open TruthMines.DiagonalRamsey.Twin
+open TruthMines.Results.DiagonalRamsey
+open TruthMines.Results.DiagonalRamsey.Twin
 
 section Core
 variable {ι : Type} {h₀ h₁ h₂ D : ℝ} {H : ℕ} {X S : Finset ι}

@@ -1,5 +1,5 @@
 import TruthMines.UnitDistanceDensity14D.IntervalChecker
-import TruthMines.UnitDistanceDensity6D.BesselFixedPoint
+import TruthMines.Results.UnitDistanceDensity6D.BesselFixedPoint
 import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!

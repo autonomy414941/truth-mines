@@ -1,5 +1,5 @@
 import TruthMines.JacobianDoubleGap.Transfer
-import TruthMines.JacobianConsecutive.Follow
+import TruthMines.Results.JacobianConsecutive.Follow
 
 /-!
 # Strict faces with a doubled budget

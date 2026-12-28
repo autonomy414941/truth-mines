@@ -1,5 +1,5 @@
 import TruthMines.JacobianIntermediate.Cofactor
-import TruthMines.JacobianConsecutive.Crossing
+import TruthMines.Results.JacobianConsecutive.Crossing
 
 /-!
 # Descending to the next face or to weight zero

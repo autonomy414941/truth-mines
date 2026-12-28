@@ -1,6 +1,6 @@
 import TruthMines.JacobianDoubleGap.Fractions
-import TruthMines.JacobianConsecutive.Turn
-import TruthMines.JacobianConsecutive.Passage
+import TruthMines.Results.JacobianConsecutive.Turn
+import TruthMines.Results.JacobianConsecutive.Passage
 
 /-!
 # Transporting the upper weight through a change of chart

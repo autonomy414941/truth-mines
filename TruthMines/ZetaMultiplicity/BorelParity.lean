@@ -20,6 +20,8 @@ difference is even in the permutation-character lattice.
 
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {G : Type} [Group G] [Finite G]

@@ -1,5 +1,5 @@
 import TruthMines.JacobianDoubleGap.Contradiction
-import TruthMines.JacobianConsecutive.Coordinates
+import TruthMines.Results.JacobianConsecutive.Coordinates
 import Mathlib.Data.Nat.Prime.Basic
 
 /-!

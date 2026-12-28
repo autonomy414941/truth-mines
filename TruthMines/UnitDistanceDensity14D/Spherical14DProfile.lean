@@ -1,4 +1,4 @@
-import TruthMines.UnitDistanceDensity12D.Spherical12DProfile
+import TruthMines.Results.UnitDistanceDensity12D.Spherical12DProfile
 
 /-!
 # Fourteen-Dimensional Spherical Bessel Profile `Ω₁₄` and Analytic Envelopes

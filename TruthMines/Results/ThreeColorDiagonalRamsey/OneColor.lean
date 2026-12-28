@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.DiagonalRamsey.Bands
-public import TruthMines.DiagonalRamsey.Rates
+public import TruthMines.Results.DiagonalRamsey.Bands
+public import TruthMines.Results.DiagonalRamsey.Rates
 public import TruthMines.Results.ThreeColorDiagonalRamsey.Statement
 
 /-!
@@ -9,7 +9,7 @@ public import TruthMines.Results.ThreeColorDiagonalRamsey.Statement
 
 This module bridges symmetric `3`-colorings of `K_n` to pairwise-disjoint edge-partitioning
 simple graphs `(G₀, G₁, G₂)`, proves the two-color concave Hölder aggregation inequality
-for exponent `0 < s ≤ 1`, and adapts `TruthMines.DiagonalRamsey.Local.restrictions` to three
+for exponent `0 < s ≤ 1`, and adapts `TruthMines.Results.DiagonalRamsey.Local.restrictions` to three
 colors with one active book color and two non-active colors.
 
 Applying this one-color two-set engine across three stratified levels produces:
@@ -32,8 +32,8 @@ namespace TruthMines.Results.ThreeColorDiagonalRamsey
 open Finset Real Filter Topology
 open scoped Classical
 open TruthMines.Results.MulticolorRamsey
-open TruthMines.DiagonalRamsey
-open TruthMines.DiagonalRamsey.Twin
+open TruthMines.Results.DiagonalRamsey
+open TruthMines.Results.DiagonalRamsey.Twin
 
 /-! ## Edge-partitioning simple graphs from a symmetric 3-coloring -/
 

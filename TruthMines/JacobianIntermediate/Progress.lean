@@ -1,5 +1,5 @@
 import TruthMines.JacobianIntermediate.Cutoff
-import TruthMines.JacobianConsecutive.Follow
+import TruthMines.Results.JacobianConsecutive.Follow
 
 /-!
 # Root choices and the terminating measure

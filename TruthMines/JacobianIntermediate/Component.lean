@@ -1,5 +1,5 @@
 import TruthMines.JacobianIntermediate.Descent
-import TruthMines.JacobianConsecutive.Division
+import TruthMines.Results.JacobianConsecutive.Division
 
 /-!
 # A detecting face for each nonunit factor of a fiber

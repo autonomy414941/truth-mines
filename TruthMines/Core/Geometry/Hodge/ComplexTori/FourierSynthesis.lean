@@ -6,6 +6,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Tactic.Ring
 
@@ -192,25 +193,58 @@ def coordinateCLM (i : ι) : E →L[ℝ] ℝ :=
 theorem coordinateCLM_apply (i : ι) (x : E) :
     coordinateCLM L b i x = (b.ofZLatticeBasis ℝ L).equivFun x i := rfl
 
-/-- The real frequency coordinate covector. -/
+/-- Real frequency coordinates, including nonintegral characters on the cover. -/
+public def realModeReal (r : ι → ℝ) : E →L[ℝ] ℝ :=
+  ∑ i, r i • coordinateCLM L b i
+
+public theorem realModeReal_apply (r : ι → ℝ) (x : E) :
+    realModeReal L b r x = ∑ i, r i * (b.ofZLatticeBasis ℝ L).coord i x := by
+  simp [realModeReal, coordinateCLM, smul_eq_mul]
+
+/-- The real frequency coordinate covector of an integral character. -/
 public def modeReal (m : ι → ℤ) : E →L[ℝ] ℝ :=
-  ∑ i, (m i : ℝ) • coordinateCLM L b i
+  realModeReal L b (fun i => (m i : ℝ))
 
 /-- The real frequency coordinate pairing. -/
 public theorem modeReal_apply (m : ι → ℤ) (x : E) :
     modeReal L b m x = ∑ i, (m i : ℝ) * (b.ofZLatticeBasis ℝ L).equivFun x i := by
-  simp [modeReal, coordinateCLM_apply, smul_eq_mul]
+  simpa only [modeReal, Module.Basis.equivFun_apply, Module.Basis.coord_apply] using
+    realModeReal_apply L b (fun i => (m i : ℝ)) x
 
 def prefactor : ℂ := 2 * (Real.pi : ℂ) * Complex.I
 
-/-- The frequency covector of the exponential character. -/
+/-- The logarithmic derivative of a real-phase unitary character. -/
+public def realModeLinear (r : ι → ℝ) : E →L[ℝ] ℂ :=
+  prefactor • (Complex.ofRealCLM.comp (realModeReal L b r))
+
+theorem realModeLinear_apply (r : ι → ℝ) (x : E) :
+    realModeLinear L b r x = prefactor * ((realModeReal L b r x : ℝ) : ℂ) := by
+  simp [realModeLinear, smul_eq_mul]
+
+public theorem realModeLinear_re (r : ι → ℝ) (x : E) : (realModeLinear L b r x).re = 0 := by
+  simp [realModeLinear_apply, prefactor, Complex.mul_re, Complex.mul_im]
+
+public theorem realModeLinear_im (r : ι → ℝ) (x : E) :
+    (realModeLinear L b r x).im = 2 * Real.pi * realModeReal L b r x := by
+  simp [realModeLinear_apply, prefactor, Complex.mul_re, Complex.mul_im, mul_comm]
+
+public theorem realModeLinear_exp (r : ι → ℝ) (x : E) :
+    Complex.exp (realModeLinear L b r x) =
+      (Circle.exp (2 * Real.pi * realModeReal L b r x) : ℂ) := by
+  rw [Circle.coe_exp, realModeLinear_apply]
+  congr 1
+  push_cast
+  unfold prefactor
+  ring
+
+/-- The frequency covector of the integral exponential character. -/
 public def modeLinear (m : ι → ℤ) : E →L[ℝ] ℂ :=
-  prefactor • (Complex.ofRealCLM.comp (modeReal L b m))
+  realModeLinear L b (fun i => (m i : ℝ))
 
 /-- The real-linear logarithmic derivative of the character. -/
 theorem modeLinear_apply (m : ι → ℤ) (x : E) :
-    modeLinear L b m x = prefactor * ((modeReal L b m x : ℝ) : ℂ) := by
-  simp [modeLinear, smul_eq_mul]
+    modeLinear L b m x = prefactor * ((modeReal L b m x : ℝ) : ℂ) :=
+  realModeLinear_apply L b _ x
 
 theorem modeLinear_eq_weight (m : ι → ℤ) (x : E) :
     modeLinear L b m x = modeWeight L b m x := by
@@ -266,7 +300,7 @@ public theorem phaseBound_nonneg : 0 ≤ phaseBound L b := by
 /-- The frequency covector grows at most linearly in the frequency height. -/
 public theorem modeLinear_norm_le (m : ι → ℤ) :
     ‖modeLinear L b m‖ ≤ phaseBound L b * freqHeight m := by
-  rw [modeLinear, norm_smul]
+  rw [modeLinear, realModeLinear, norm_smul]
   calc
     _ ≤ ‖prefactor‖ * (‖Complex.ofRealCLM‖ * ‖modeReal L b m‖) :=
       mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _)

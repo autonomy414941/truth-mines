@@ -241,14 +241,14 @@ def certificate_parts(t1, t2):
 
 
 def dual_lower_bound(t1=BASE_ANGLE, t2=CAP_ANGLE):
-    """Rational c such that W(L) >= c for every length profile L (README, Theorem 1)."""
+    """Rational c such that W(L) >= c for every admissible length profile L via the piecewise dual inequality in README.md."""
     k, m = certificate_parts(t1, t2)
     band = max(Fraction(1), m.hi)
     return _down(4 * k.lo**3 / (pi_enclosure().hi * band**2))
 
 
 def primal_upper_bound(t1=BASE_ANGLE, t2=CAP_ANGLE):
-    """Rational c such that W(L) <= c for the profile of README, Proposition 2.
+    """Rational c such that W(L) <= c for the explicit piecewise length profile documented in README.md.
 
     With r = sin(t1)^(1/3), the profile is C*r on (0, t1], C*sin(t)^(1/3) on (t1, t2) and 2*C*r on
     [t2, pi/2], continued by L(pi - t) = L(t) up to the value at pi - t2.  It is a length profile when

@@ -1,5 +1,5 @@
 import TruthMines.JacobianIntermediate.Component
-import TruthMines.JacobianConsecutive.Coordinates
+import TruthMines.Results.JacobianConsecutive.Coordinates
 
 /-!
 # Choosing transverse coordinates on the polynomial ring

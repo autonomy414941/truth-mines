@@ -1,5 +1,5 @@
 import TruthMines.JacobianDoubleGap.Hamiltonian
-import TruthMines.JacobianConsecutive.Value
+import TruthMines.Results.JacobianConsecutive.Value
 
 /-!
 # One-variable polynomials at a rational argument

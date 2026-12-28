@@ -18,6 +18,8 @@ Weyl coset are conjugate to the three involutions in a four group.
 open Matrix Finset
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Odd
 
 open Split

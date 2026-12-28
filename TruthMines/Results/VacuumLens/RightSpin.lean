@@ -26,17 +26,18 @@ variable {A B : Chain} {h : ℝ}
 private theorem tilted (p : B.Regular h A) (p' : A.Regular h B) (hh : 0 ≤ h) (t : ℝ) :
     (B.spin+t)^2 ≤ B.energy*(B.energy+B.tip) +
       2*t*B.p*(B.energy+B.tip) + (B.p^2+B.r)*t^2 := by
-  let c := t*B.r*B.axis B.tip
+  let c := t*(B.α*B.r)*B.axis B.tip
+  have ha := B.α_pos
   let F := fun j => B.timed h j + if B.tip=j then c else 0
   have hr := p.pos
   have hc : c*B.axis B.tip=t := by
     unfold c
-    rw [mul_assoc,← sq,p.unit_period]
+    rw [mul_assoc,← sq,p.outer_residue]
     field_simp
   have hc' : c*B.time B.tip=t*B.p := by rw [p.time_tip]; linarith only [congrArg (B.p * ·) hc]
-  have hc₂ : c^2=t^2*B.r := by
+  have hc₂ : c^2=t^2*(B.α*B.r) := by
     unfold c
-    rw [mul_pow, mul_pow, p.unit_period]
+    rw [mul_pow, mul_pow, p.outer_residue]
     field_simp
   have ht : 1*(A.jump^2-∑ i ∈ B.sites, B.time i^2)=1 := by
     rw [p.time_coeff]; unfold timeNorm; ring
@@ -58,7 +59,8 @@ private theorem tilted (p : B.Regular h A) (p' : A.Regular h B) (hh : 0 ≤ h) (
     simp only [F,add_sq, sum_add_distrib, ite_pow,zero_pow (by decide : 2 ≠ 0),
       mul_ite,mul_zero,sum_ite_eq,ite_eq_left p.tip_mem,hc₂]
     rw [show B.timed h B.tip = B.tip*B.time B.tip by simp [timed,p.separated.ne']]
-    linarith only [p.bounded hh,congrArg (B.tip * ·) hc']
+    linarith only [p.bounded hh,congrArg (B.tip * ·) hc',
+      mul_le_mul_of_nonneg_left (mul_le_of_le_one_left hr.le B.α_le) (sq_nonneg t)]
   have hp := hv.trans (mul_le_mul_of_nonneg_right h₀ hn)
   rw [h₁,h₂] at hp
   linarith only [hp,h₃]

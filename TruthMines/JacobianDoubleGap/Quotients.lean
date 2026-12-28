@@ -1,6 +1,6 @@
 import TruthMines.JacobianDoubleGap.Tree
-import TruthMines.JacobianConsecutive.Division
-import TruthMines.JacobianConsecutive.Fibers
+import TruthMines.Results.JacobianConsecutive.Division
+import TruthMines.Results.JacobianConsecutive.Fibers
 
 /-!
 # Two ordinary polynomial parts chosen before branching

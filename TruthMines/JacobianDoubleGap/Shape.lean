@@ -1,6 +1,6 @@
 import TruthMines.JacobianDoubleGap.Last
 import TruthMines.JacobianDoubleGap.Orders
-import TruthMines.JacobianConsecutive.Orbit
+import TruthMines.Results.JacobianConsecutive.Orbit
 
 /-!
 # Leading shape and denominator at the positive stop

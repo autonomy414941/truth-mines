@@ -1,0 +1,50 @@
+module
+
+public import TruthMines.Results.UnitDistanceDensity11D.Statement
+import TruthMines.Results.UnitDistanceDensity11D.MainBound
+
+namespace TruthMines.Results.UnitDistanceDensity11D
+
+public theorem unitDistanceSupremeDensity_le_2663_div_4000000 : Claim.unitDistanceSupremeDensity_le_2663_div_4000000 :=
+  unitDistanceSupremeDensity_le_2663_div_4000000_proof
+
+public theorem upperCubeDensity_le_2663_div_4000000 : Claim.upperCubeDensity_le_2663_div_4000000 :=
+  @upperCubeDensity_le_2663_div_4000000_proof
+
+public theorem unitDistanceSupremeDensity_lt_one_div_1502 : Claim.unitDistanceSupremeDensity_lt_one_div_1502 :=
+  unitDistanceSupremeDensity_lt_one_div_1502_proof
+
+public theorem unitDistanceSupremeDensity_lt_one_div_1501 : Claim.unitDistanceSupremeDensity_lt_one_div_1501 :=
+  unitDistanceSupremeDensity_lt_one_div_1501_proof
+
+public theorem not_exists_measurableUnitDistanceColoring_of_lt_1503 : Claim.not_exists_measurableUnitDistanceColoring_of_lt_1503 :=
+  @not_exists_measurableUnitDistanceColoring_of_lt_1503_proof
+
+public theorem measurableChromaticNumber_ge_1503 : Claim.measurableChromaticNumber_ge_1503 :=
+  measurableChromaticNumber_ge_1503_proof
+
+public theorem unitDistanceSupremeDensity_le_3333_div_5000000 : Claim.unitDistanceSupremeDensity_le_3333_div_5000000 :=
+  unitDistanceSupremeDensity_le_3333_div_5000000_proof
+
+public theorem unitDistanceSupremeDensity_lt_one_div_1500 : Claim.unitDistanceSupremeDensity_lt_one_div_1500 :=
+  unitDistanceSupremeDensity_lt_one_div_1500_proof
+
+public theorem unitDistanceSupremeDensity_lt_6667_div_10000000 : Claim.unitDistanceSupremeDensity_lt_6667_div_10000000 :=
+  unitDistanceSupremeDensity_lt_6667_div_10000000_proof
+
+public theorem unitDistanceSupremeDensity_lt_crocker : Claim.unitDistanceSupremeDensity_lt_crocker :=
+  unitDistanceSupremeDensity_lt_crocker_proof
+
+public theorem unitDistanceSupremeDensity_lt_davies : Claim.unitDistanceSupremeDensity_lt_davies :=
+  unitDistanceSupremeDensity_lt_davies_proof
+
+public theorem upperCubeDensity_le_3333_div_5000000 : Claim.upperCubeDensity_le_3333_div_5000000 :=
+  @upperCubeDensity_le_3333_div_5000000_proof
+
+public theorem not_exists_measurableUnitDistanceColoring_of_lt_1501 : Claim.not_exists_measurableUnitDistanceColoring_of_lt_1501 :=
+  @not_exists_measurableUnitDistanceColoring_of_lt_1501_proof
+
+public theorem measurableChromaticNumber_ge_1501 : Claim.measurableChromaticNumber_ge_1501 :=
+  measurableChromaticNumber_ge_1501_proof
+
+end TruthMines.Results.UnitDistanceDensity11D

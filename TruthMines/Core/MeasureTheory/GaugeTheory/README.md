@@ -1002,3 +1002,12 @@ uses the physical link-to-plaquette incidence, exact cubical cohomology,
 complementary-cell translation, and finite character orthogonality. It
 includes the full scalar normalization and all positive periods, including
 period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
+
+## Wilson single-link conditional heat bath
+
+[SU2WilsonHeatBath/](SU2WilsonHeatBath/README.md) proves the genuine
+general-rank matrix-staple conditional probability, with the explicit
+measurable SU(2) Creutz polar decomposition, actual axial-coordinate
+measure, Bessel normalization, and full independent uniform-sphere
+and axial sampling law. It uses the existing Wilson and block
+heat-bath probability measures.

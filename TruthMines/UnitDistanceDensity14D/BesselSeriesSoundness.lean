@@ -1,4 +1,4 @@
-import TruthMines.UnitDistanceDensity12D.BesselSeriesSoundness
+import TruthMines.Results.UnitDistanceDensity12D.BesselSeriesSoundness
 import TruthMines.UnitDistanceDensity14D.Spherical14DProfile
 import TruthMines.UnitDistanceDensity14D.IntervalChecker
 import TruthMines.Core.Verification.BesselIntervalSoundness

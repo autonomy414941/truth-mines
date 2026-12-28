@@ -48,6 +48,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [ACC/](Complexity/ACC/README.md) — $\mathrm{AC}^0[m]$ circuits and Razborov–Smolensky lower bound for majority
 * [ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) — arithmetic DAGs, Brent / Ladner–Fischer parallel evaluation, Wallace multiplication
 * [FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) — composable polynomial-time `FinTM2` simulation on Mathlib's `TM2`
+* [Sparsification/](Complexity/Sparsification/README.md) — Impagliazzo–Paturi–Zane finite-family and CNF sparsification
 * [SwitchingLemma/](Complexity/SwitchingLemma/README.md) — Håstad's switching lemma and $\mathrm{PARITY} \notin \mathrm{AC}^0$
 
 ### Distributed
@@ -91,7 +92,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### MeasureTheory
 
-* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block heat-bath, spin dual, Wilson flow, Dobrushin
+* [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block and explicit single-link heat-bath, spin dual, Wilson flow, Dobrushin
 * **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [HaarAutomorphism](MeasureTheory/HaarAutomorphism.lean) (involutive group automorphisms preserve Haar), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [GeneralWeilIntegration](MeasureTheory/GeneralWeilIntegration.lean) (closed unimodular-subgroup Weil quotients), [WeilDoubleCoset](MeasureTheory/WeilDoubleCoset.lean) (supported compact-open double-coset masses), [WeilTransport](MeasureTheory/WeilTransport.lean) (exact conjugation and Haar transport), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
 
 ### NumberTheory
@@ -117,6 +118,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Spectral & shift operators**: [Resolvent](OperatorTheory/Resolvent.lean), [Kreiss](OperatorTheory/Kreiss.lean), [CoupledBlocks/](OperatorTheory/CoupledBlocks) *(Apache-2.0)*
 
 ### Probability
+
+* **Directional statistics**: [von Mises–Fisher](Probability/README.md) (actual uniform sphere, exact Bessel density, vector mean and covariance in every dimension). Shared [SphereMeasure](MeasureTheory/SphereMeasure.lean), [ModifiedBessel](Analysis/ModifiedBessel.lean), and actual [SU(2) Wilson specialization](MeasureTheory/GaugeTheory/SU2WilsonHeatBath/README.md).
 
 * **Markov chains**: [Doeblin](Probability/Doeblin.lean) (global minorization and uniform ergodicity), [DoeblinL2](Probability/DoeblinL2.lean) (stationary minorization, centered L² contraction and covariance)
 

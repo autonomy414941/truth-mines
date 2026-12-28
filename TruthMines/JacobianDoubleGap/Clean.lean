@@ -1,5 +1,5 @@
 import TruthMines.JacobianDoubleGap.Flux
-import TruthMines.JacobianConsecutive.Peak
+import TruthMines.Results.JacobianConsecutive.Peak
 
 /-!
 # Cleaning a layer by the transverse bracket
