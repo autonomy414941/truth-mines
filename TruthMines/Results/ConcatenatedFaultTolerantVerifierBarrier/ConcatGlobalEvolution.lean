@@ -438,7 +438,7 @@ private theorem shorEncLevelLayer_congr {L lv₁ r₁ lv₂ r₂ : ℕ}
   have hr : r₁ = r₂ := by omega
   subst hr; rfl
 
-private theorem shorDecLevelLayer_congr {L lv₁ r₁ lv₂ r₂ : ℕ}
+theorem shorDecLevelLayer_congr {L lv₁ r₁ lv₂ r₂ : ℕ}
     (h₁ : lv₁ + 1 + r₁ = L) (h₂ : lv₂ + 1 + r₂ = L) (hlv : lv₁ = lv₂)
     (s₁ s₂ : Fin 16) (hs : s₁ = s₂) :
     shorDecLevelLayer h₁ s₁ = shorDecLevelLayer h₂ s₂ := by
