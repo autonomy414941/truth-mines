@@ -868,6 +868,7 @@ private theorem entryAlt_rawEndWedge {k l : ℕ} (x₀ : ComplexTorus L)
     rfl
 
 set_option maxHeartbeats 650000 in
+omit [DiscreteTopology L] in
 private theorem rawEndWedge_smoothPure {k l p r : ℕ}
     {η : RawEndForm L E₀ k} {ξ : RawEndForm L E₀ l}
     (hη : rawEndSmoothPure L E₀ p η) (hξ : rawEndSmoothPure L E₀ r ξ) :
@@ -899,6 +900,7 @@ private theorem rawEndWedge_smoothPure {k l p r : ℕ}
       (entryAlt_rawWeight L E₀ hη x a d (Quotient.out x))
       (entryAlt_rawWeight L E₀ hξ x d b (Quotient.out x))
 
+omit [DiscreteTopology L] in
 private theorem rawEndWedge_centerClosed {k l p r : ℕ}
     {η : RawEndForm L E₀ k} {ξ : RawEndForm L E₀ l}
     (hp : p ≤ k) (hr : r ≤ l)
@@ -961,6 +963,7 @@ private theorem entryAlt_rawEndHoloInterior {k : ℕ} (x₀ : ComplexTorus L)
     Pi.smul_apply, smul_eq_mul]
   rfl
 
+omit [DiscreteTopology L] in
 private theorem rawEndHoloInterior_smoothPure {k p : ℕ}
     {η : RawEndForm L E₀ (k+1)} (hη : rawEndSmoothPure L E₀ (p+1) η)
     (z : AbelianCover g) :
@@ -980,6 +983,7 @@ private theorem rawEndHoloInterior_smoothPure {k p : ℕ}
     rw [entryAlt_rawEndHoloInterior]
     exact holomorphicInterior_weight _ p (entryAlt_rawWeight L E₀ hη x a b _) z
 
+omit [DiscreteTopology L] in
 private theorem rawEndHoloInterior_centerClosed {k p : ℕ}
     {η : RawEndForm L E₀ (k+1)} (hη : rawEndSmoothPure L E₀ (p+1) η)
     (hcη : rawEndCenterClosed L E₀ η) (hp : p ≤ k)
@@ -1003,7 +1007,7 @@ private theorem rawEndHoloInterior_centerClosed {k p : ℕ}
     (entryAlt_rawWeight L E₀ hη x a b), hcη x a b]
   exact by rw [← holomorphicInteriorCLM_apply, map_zero, smul_zero]
 
-omit [DiscreteTopology L] [∀ x, IsScalarTower ℝ ℂ (E₀ x)] in
+omit [DiscreteTopology L] [∀ x, Module ℝ (E₀ x)] [∀ x, IsScalarTower ℝ ℂ (E₀ x)] in
 private theorem nativeEndMatrix_trace {x₀ x : ComplexTorus L}
     (hx : x ∈ (trivializationAt (Fin 4 → ℂ) E₀ x₀).baseSet)
     (T : E₀ x →ₗ[ℂ] E₀ x) :
@@ -1027,6 +1031,7 @@ private theorem nativeEndMatrix_trace {x₀ x : ComplexTorus L}
   rw [h, ← LinearMap.toMatrix_eq_toMatrix', ← LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin 4)),
     LinearMap.trace_conj']
 
+omit [DiscreteTopology L] in
 /-- The specified trace is equal to the diagonal sum in every native
 trivialization on its base set. -/
 private theorem rawEndTrace_eq_entries {k : ℕ} (η : RawEndForm L E₀ k)
@@ -1048,6 +1053,7 @@ private theorem rawEndTrace_eq_entries {k : ℕ} (η : RawEndForm L E₀ k)
   rw [nativeEndMatrix_trace L E₀ (mem_baseSet_trivializationAt (Fin 4 → ℂ) E₀ x),
     nativeEndMatrix_trace L E₀ hy]
 
+omit [DiscreteTopology L] in
 private theorem rawEndTrace_contDiff {k p : ℕ} {η : RawEndForm L E₀ k}
     (hη : rawEndSmoothPure L E₀ p η) :
     ContDiff ℝ ∞ (fun y : AbelianCover g => rawEndTrace L E₀ η (QuotientAddGroup.mk y)) := by
@@ -1064,6 +1070,7 @@ private theorem rawEndTrace_contDiff {k p : ℕ} {η : RawEndForm L E₀ k}
   filter_upwards [hS.mem_nhds hy] with z hz
   exact rawEndTrace_eq_entries L E₀ η x z hz
 
+omit [DiscreteTopology L] in
 private theorem rawEndTrace_weight {k p : ℕ} {η : RawEndForm L E₀ k}
     (hη : rawEndSmoothPure L E₀ p η) (y : AbelianCover g) :
     K (rawEndTrace L E₀ η (QuotientAddGroup.mk y)) =
@@ -1073,6 +1080,167 @@ private theorem rawEndTrace_weight {k p : ℕ} {η : RawEndForm L E₀ k}
   apply Finset.sum_congr rfl
   intro a _
   exact entryAlt_rawWeight L E₀ hη _ a a y
+
+
+omit [DiscreteTopology L] [TopologicalSpace (TotalSpace (Fin 4 → ℂ) E₀)] [∀ x, TopologicalSpace (E₀ x)] [FiberBundle (Fin 4 → ℂ) E₀] [VectorBundle ℂ (Fin 4 → ℂ) E₀] in
+private theorem rawEndCast_refl {k : ℕ} (η : RawEndForm L E₀ k) :
+    rawEndCast L E₀ rfl η = η := by
+  funext x
+  apply AlternatingMap.ext
+  intro v
+  rfl
+
+private theorem rawEndCast_smoothPure {k l p : ℕ}
+    (h : k = l) {η : RawEndForm L E₀ k} (hη : rawEndSmoothPure L E₀ p η) :
+    rawEndSmoothPure L E₀ p (rawEndCast L E₀ h η) := by
+  subst l
+  rwa [rawEndCast_refl]
+
+private theorem rawEndCast_centerClosed {k l : ℕ}
+    (h : k = l) {η : RawEndForm L E₀ k} (hη : rawEndCenterClosed L E₀ η) :
+    rawEndCenterClosed L E₀ (rawEndCast L E₀ h η) := by
+  subst l
+  rwa [rawEndCast_refl]
+
+/-- The scalar trace as an actual smooth periodic torus form. -/
+private def rawTraceTorusForm {k p : ℕ} {η : RawEndForm L E₀ k}
+    (hη : rawEndSmoothPure L E₀ p η) : TorusSmoothForm L k :=
+  TorusSmoothForm.ofPeriodic
+    (fun y => rawEndTrace L E₀ η (QuotientAddGroup.mk y))
+    (rawEndTrace_contDiff L E₀ hη)
+    (fun d hd y => by
+      rw [QuotientAddGroup.mk_add, (QuotientAddGroup.eq_zero_iff d).2 hd, add_zero])
+
+private theorem rawTraceTorusForm_lift {k p : ℕ} {η : RawEndForm L E₀ k}
+    (hη : rawEndSmoothPure L E₀ p η) :
+    (rawTraceTorusForm L E₀ hη).lift =
+      fun y => rawEndTrace L E₀ η (QuotientAddGroup.mk y) :=
+  TorusSmoothForm.lift_ofPeriodic _ _ _
+
+private theorem rawTraceTorusForm_pure {k p : ℕ} {η : RawEndForm L E₀ k}
+    (hη : rawEndSmoothPure L E₀ p η) :
+    rawTraceTorusForm L E₀ hη ∈ torusPureForms L p := by
+  apply (mem_torusPureForms_iff _ _ _).2
+  intro y
+  rw [rawTraceTorusForm_lift]
+  exact rawEndTrace_weight L E₀ hη y
+
+omit [DiscreteTopology L] in
+private theorem chartDbar_trace_center {k p : ℕ} {η : RawEndForm L E₀ k}
+    (hη : rawEndSmoothPure L E₀ p η) (x : ComplexTorus L) :
+    chartDbar (fun y => rawEndTrace L E₀ η (QuotientAddGroup.mk y)) (Quotient.out x) =
+      ∑ a : Fin 4, chartDbar (entryAlt L E₀ x a a η) (Quotient.out x) := by
+  let S := (QuotientAddGroup.mk : AbelianCover g → ComplexTorus L) ⁻¹'
+    (trivializationAt (Fin 4 → ℂ) E₀ x).baseSet
+  have hS : IsOpen S := (trivializationAt (Fin 4 → ℂ) E₀ x).open_baseSet.preimage
+    QuotientAddGroup.continuous_mk
+  have hx : (QuotientAddGroup.mk (Quotient.out x) : ComplexTorus L) = x := Quotient.out_eq x
+  have hy : Quotient.out x ∈ S := by
+    change (QuotientAddGroup.mk (Quotient.out x) : ComplexTorus L) ∈
+      (trivializationAt (Fin 4 → ℂ) E₀ x).baseSet
+    rw [hx]
+    exact mem_baseSet_trivializationAt _ _ _
+  have he : (fun y => rawEndTrace L E₀ η (QuotientAddGroup.mk y)) =ᶠ[𝓝 (Quotient.out x)]
+      (fun y => ∑ a : Fin 4, entryAlt L E₀ x a a η y) := by
+    filter_upwards [hS.mem_nhds hy] with y hy'
+    exact rawEndTrace_eq_entries L E₀ η x y hy'
+  rw [chartDbar_congr he, chartDbar_finset_sum]
+  intro a _
+  exact ((hη.1 x a a).contDiffAt (hS.mem_nhds hy)).differentiableAt (by simp)
+
+private theorem rawTraceTorusForm_closed {p q : ℕ} {η : RawEndForm L E₀ (p+q)}
+    (hη : rawEndSmoothPure L E₀ p η) (hcl : rawEndCenterClosed L E₀ η) :
+    rawTraceTorusForm L E₀ hη ∈ torusDolbeaultClosed L p q := by
+  refine (mem_torusDolbeaultClosed_iff _ _ _ _).2
+    ⟨rawTraceTorusForm_pure L E₀ hη, ?_⟩
+  let a := rawTraceTorusForm L E₀ hη
+  apply TorusSmoothForm.ext_of_lift
+  rw [chartDbar_torusLift a (Nat.le_add_right p q)
+    ((mem_torusPureForms_iff _ _ _).1 (rawTraceTorusForm_pure L E₀ hη)),
+    TorusSmoothForm.lift_zero, show a.lift = _ from rawTraceTorusForm_lift L E₀ hη]
+  funext y
+  let x : ComplexTorus L := QuotientAddGroup.mk y
+  let z := Quotient.out x
+  have hz : (QuotientAddGroup.mk z : ComplexTorus L) = x := Quotient.out_eq x
+  let d := z-y
+  have hd : d ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 hz
+  have hper : ∀ w : AbelianCover g,
+      rawEndTrace L E₀ η (QuotientAddGroup.mk (w+d)) =
+      rawEndTrace L E₀ η (QuotientAddGroup.mk w) := by
+    intro w
+    rw [QuotientAddGroup.mk_add, (QuotientAddGroup.eq_zero_iff d).2 hd, add_zero]
+  let f := fun w : AbelianCover g => rawEndTrace L E₀ η (QuotientAddGroup.mk w)
+  have hfd : fderiv ℝ f (y+d) = fderiv ℝ f y := by
+    rw [← fderiv_comp_add_right, show (fun w => f (w+d)) = f from funext hper]
+  have he : chartDbar f (y+d) = chartDbar f y := by
+    unfold chartDbar
+    rw [hfd]
+  have hdy : y+d=z := by dsimp [d]; abel
+  rw [hdy] at he
+  change chartDbar f y = 0
+  rw [← he]
+  change chartDbar f (Quotient.out x) = 0
+  rw [chartDbar_trace_center L E₀ hη x]
+  exact Finset.sum_eq_zero (fun a _ => hcl x a a)
+
+private def closedRaw (p q : ℕ) : Submodule ℂ (RawEndForm L E₀ (p+q)) :=
+  LinearMap.range ((BundleEndPureForm L E₀ p q).subtype.comp
+    (bundleEndDolbeaultClosed L E₀ p q).subtype)
+
+omit [DiscreteTopology L] in
+private theorem mem_closedRaw_iff {p q : ℕ} (η : RawEndForm L E₀ (p+q)) :
+    η ∈ closedRaw L E₀ p q ↔
+      rawEndSmoothPure L E₀ p η ∧ rawEndCenterClosed L E₀ η := by
+  constructor
+  · rintro ⟨a,rfl⟩
+    refine ⟨a.val.property, ?_⟩
+    apply (bundleEndD_eq_zero_iff_center L E₀ a.val).1
+    exact a.property
+  · rintro ⟨hp,hc⟩
+    let a : BundleEndPureForm L E₀ p q := ⟨η,hp⟩
+    have hcl : a ∈ bundleEndDolbeaultClosed L E₀ p q :=
+      (bundleEndD_eq_zero_iff_center L E₀ a).2 hc
+    exact ⟨⟨a,hcl⟩,rfl⟩
+
+omit [DiscreteTopology L] in
+private theorem rawScalarIdForm_mem_closedRaw {p q : ℕ}
+    (u : torusPureCovectors (E := AbelianCover g) p q) :
+    rawScalarIdForm L E₀ u.val ∈ closedRaw L E₀ p q :=
+  ⟨⟨⟨_,rawScalarIdForm_mem_pure L E₀ u⟩,rawScalarIdForm_D_zero L E₀ u⟩,rfl⟩
+
+private def oneZeroCovector {g : ℕ} : torusPureCovectors (E := AbelianCover g) 0 0 := by
+  let u : Alt 0 (AbelianCover g) :=
+    ContinuousAlternatingMap.constOfIsEmpty ℝ (AbelianCover g) (Fin 0) (1 : ℂ)
+  refine ⟨u, (mem_torusPureCovectors_iff 0 0 u).2 ?_⟩
+  apply (hodgeWeight_iff_rotationCharacter u 0).2
+  intro v t
+  have h : rotateSlots v t = v := Subsingleton.elim _ _
+  rw [h]
+  simp [weight]
+
+omit [DiscreteTopology L] [TopologicalSpace (TotalSpace (Fin 4 → ℂ) E₀)] [∀ x, TopologicalSpace (E₀ x)] [FiberBundle (Fin 4 → ℂ) E₀] [VectorBundle ℂ (Fin 4 → ℂ) E₀] in
+private theorem rawEndPower_zero_eq_scalar (A : RawEndForm L E₀ 2) :
+    rawEndPower L E₀ A 0 = rawScalarIdForm L E₀ (oneZeroCovector (g := g)).val := by
+  funext x
+  apply AlternatingMap.ext
+  intro v
+  change (LinearMap.id : E₀ x →ₗ[ℂ] E₀ x) =
+    (oneZeroCovector (g := g)).val v • LinearMap.id
+  simp [oneZeroCovector]
+
+private theorem rawEndPower_smoothClosed (A : RawEndForm L E₀ 2)
+    (hA : rawEndSmoothPure L E₀ 1 A) (hclA : rawEndCenterClosed L E₀ A) :
+    ∀ n : ℕ, rawEndSmoothPure L E₀ n (rawEndPower L E₀ A n) ∧
+      rawEndCenterClosed L E₀ (rawEndPower L E₀ A n) := by
+  intro n
+  induction n with
+  | zero =>
+    rw [rawEndPower_zero_eq_scalar]
+    exact (mem_closedRaw_iff L E₀ _).1
+      (rawScalarIdForm_mem_closedRaw L E₀ oneZeroCovector)
+  | succ n ih =>
+    exact ⟨rawEndWedge_smoothPure L E₀ ih.1 hA,
+      rawEndWedge_centerClosed L E₀ (by omega) (by omega) ih.1 hA ih.2 hclA⟩
 
 end EntryCalculus
 
@@ -1436,6 +1604,430 @@ theorem atiyahCurvatureForm_D_zero :
     rfl
   rw [chartDbar_congr he]
   exact chartDbar_squared f hS hx le_rfl hf hK
+
+
+private theorem tensorLift_mem_submodule {A B W : Type*}
+    [AddCommGroup A] [Module ℂ A] [AddCommGroup B] [Module ℂ B]
+    [AddCommGroup W] [Module ℂ W]
+    (S : Submodule ℂ W) (f : A →ₗ[ℂ] B →ₗ[ℂ] W)
+    (h : ∀ a b, f a b ∈ S) (t : A ⊗[ℂ] B) :
+    TensorProduct.lift f t ∈ S := by
+  induction t using TensorProduct.inductionOn with
+  | tmul a b => exact h a b
+  | add a b ha hb => rw [map_add]; exact S.add_mem ha hb
+
+private theorem exteriorLift_mem_submodule {A W : Type*} {n : ℕ}
+    [AddCommGroup A] [Module ℂ A] [AddCommGroup W] [Module ℂ W]
+    (S : Submodule ℂ W) (f : A [⋀^Fin n]→ₗ[ℂ] W)
+    (h : ∀ v, f v ∈ S) (t : ⋀[ℂ]^n A) :
+    exteriorPower.alternatingMapLinearEquiv f t ∈ S := by
+  have he : S.subtype.compAlternatingMap (f.codRestrict S h) = f := by
+    ext v
+    rfl
+  have hw := exteriorPower.alternatingMapLinearEquiv_comp S.subtype (f.codRestrict S h)
+  rw [he] at hw
+  rw [hw]
+  exact (exteriorPower.alternatingMapLinearEquiv (f.codRestrict S h) t).property
+
+set_option maxHeartbeats 650000 in
+omit [VectorBundle ℝ (Fin 4 → ℂ) E₀] [ContMDiffVectorBundle ∞ (Fin 4 → ℂ) E₀ 𝓘(ℝ, AbelianCover g)] [ContMDiffVectorBundle ∞ (Fin 4 → ℂ) E₀ 𝓘(ℂ, AbelianCover g)] in
+private theorem rawEndWedge_closedRaw11 (u v : RawEndForm L E₀ 1)
+    (hu : u ∈ closedRaw L E₀ 0 1) (hv : v ∈ closedRaw L E₀ 0 1) :
+    rawEndWedge L E₀ u v ∈ closedRaw L E₀ 0 2 := by
+  obtain ⟨hsu,hcu⟩ := (mem_closedRaw_iff L E₀ (p := 0) (q := 1) u).1 hu
+  obtain ⟨hsv,hcv⟩ := (mem_closedRaw_iff L E₀ (p := 0) (q := 1) v).1 hv
+  apply (mem_closedRaw_iff L E₀ (p := 0) (q := 2) (rawEndWedge L E₀ u v)).2
+  exact ⟨rawEndWedge_smoothPure L E₀ (k := 1) (l := 1) (p := 0) (r := 0) hsu hsv,
+    rawEndWedge_centerClosed L E₀ (k := 1) (l := 1) (p := 0) (r := 0)
+      (Nat.zero_le _) (Nat.zero_le _) hsu hsv hcu hcv⟩
+
+private theorem atiyahInterior_mem_closedRaw (z : AbelianCover g) :
+    rawEndHoloInterior L E₀ z (atiyahCurvatureForm L E₀ c) ∈ closedRaw L E₀ 0 1 := by
+  have hA : rawEndSmoothPure L E₀ 1 (atiyahCurvatureForm L E₀ c) :=
+    atiyahCurvatureForm_mem_pure L E₀ c
+  have hclA : rawEndCenterClosed L E₀ (atiyahCurvatureForm L E₀ c) :=
+    (bundleEndD_eq_zero_iff_center L E₀
+      ⟨_,atiyahCurvatureForm_mem_pure L E₀ c⟩).1 (atiyahCurvatureForm_D_zero L E₀ c)
+  exact (mem_closedRaw_iff L E₀ _).2
+    ⟨rawEndHoloInterior_smoothPure L E₀ hA z,
+      rawEndHoloInterior_centerClosed L E₀ hA hclA (by omega) z⟩
+
+variable [IsZLattice ℝ L]
+
+/-- All three HKR sectors of the specified chain-level evaluation land
+in the actual native Dolbeault cycle submodule. -/
+private theorem rawAtiyahHKREval_mem_closedRaw (κ : TorusHT2 L) :
+    rawAtiyahHKREval L E₀ c κ ∈ closedRaw L E₀ 0 2 := by
+  unfold rawAtiyahHKREval
+  simp only [LinearMap.add_apply, LinearMap.comp_apply]
+  refine (closedRaw L E₀ 0 2).add_mem ((closedRaw L E₀ 0 2).add_mem ?_ ?_) ?_
+  · apply tensorLift_mem_submodule
+    intro α u
+    exact (closedRaw L E₀ 0 2).smul_mem _
+      (rawScalarIdForm_mem_closedRaw L E₀ ((torusDolbeaultEquiv L 0 2).symm α))
+  · apply tensorLift_mem_submodule
+    intro β u
+    apply exteriorLift_mem_submodule
+    intro v
+    change rawEndWedge L E₀
+        (rawScalarIdForm L E₀ ((torusDolbeaultEquiv L 0 1).symm β).val)
+        (rawEndHoloInterior L E₀ (v 0) (atiyahCurvatureForm L E₀ c)) ∈ _
+    exact rawEndWedge_closedRaw11 L E₀ _ _
+      (rawScalarIdForm_mem_closedRaw L E₀ ((torusDolbeaultEquiv L 0 1).symm β))
+      (atiyahInterior_mem_closedRaw L E₀ c (v 0))
+  · apply tensorLift_mem_submodule
+    intro u₀ w
+    apply (closedRaw L E₀ 0 2).smul_mem
+    apply exteriorLift_mem_submodule
+    intro v
+    simp only [smul_apply]
+    apply (closedRaw L E₀ 0 2).smul_mem
+    simp only [LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
+      AlternatingMap.domCoprod_apply, sum_apply, map_sum]
+    apply (closedRaw L E₀ 0 2).sum_mem
+    intro q _
+    induction q using Quotient.inductionOn' with
+    | _ σ =>
+      simp only [AlternatingMap.domCoprod.summand_mk'', Units.smul_def]
+      change (TensorProduct.lift (rawEndWedge L E₀)) ((↑(Equiv.Perm.sign σ) : ℤ) •
+        ((rawEndHoloInterior L E₀ (v (finSumFinEquiv (σ (Sum.inl 0)))) (atiyahCurvatureForm L E₀ c))
+          ⊗ₜ[ℂ]
+          (rawEndHoloInterior L E₀ (v (finSumFinEquiv (σ (Sum.inr 0)))) (atiyahCurvatureForm L E₀ c)))) ∈ _
+      rw [map_zsmul,TensorProduct.lift.tmul]
+      apply (closedRaw L E₀ 0 2).toAddSubgroup.zsmul_mem
+      exact rawEndWedge_closedRaw11 L E₀ _ _
+        (atiyahInterior_mem_closedRaw L E₀ c _) (atiyahInterior_mem_closedRaw L E₀ c _)
+
+private theorem rawAtiyahHKREval_pure (κ : TorusHT2 L) :
+    rawAtiyahHKREval L E₀ c κ ∈ BundleEndPureForm L E₀ 0 2 :=
+  (mem_closedRaw_iff L E₀ _).1 (rawAtiyahHKREval_mem_closedRaw L E₀ c κ) |>.1
+
+private theorem rawAtiyahHKREval_closed (κ : TorusHT2 L) :
+    (⟨rawAtiyahHKREval L E₀ c κ,rawAtiyahHKREval_pure L E₀ c κ⟩ :
+      BundleEndPureForm L E₀ 0 2) ∈ bundleEndDolbeaultClosed L E₀ 0 2 :=
+  (bundleEndD_eq_zero_iff_center L E₀ _).2
+    ((mem_closedRaw_iff L E₀ _).1 (rawAtiyahHKREval_mem_closedRaw L E₀ c κ)).2
+
+/-- The native Atiyah evaluation map, obtained by restricting the exact
+chain map in the statement to actual cycles and then passing to the
+specified quotient. -/
+private def canonicalAtiyahHKR :
+    TorusHT2 L →ₗ[ℂ] BundleDolbeaultExt L E₀ 2 :=
+  (bundleEndDolbeaultExact L E₀ 0 2).mkQ.comp
+    (((rawAtiyahHKREval L E₀ c).codRestrict (BundleEndPureForm L E₀ 0 2)
+      (rawAtiyahHKREval_pure L E₀ c)).codRestrict (bundleEndDolbeaultClosed L E₀ 0 2)
+      (rawAtiyahHKREval_closed L E₀ c))
+
+private theorem canonicalAtiyahHKR_isCanonical :
+    IsCanonicalAtiyahHKR L E₀ c (canonicalAtiyahHKR L E₀ c) := by
+  intro κ
+  exact ⟨rawAtiyahHKREval_pure L E₀ c κ,
+    rawAtiyahHKREval_closed L E₀ c κ,rfl⟩
+
+
+
+omit [VectorBundle ℝ (Fin 4 → ℂ) E₀] [ContMDiffVectorBundle ∞ (Fin 4 → ℂ) E₀ 𝓘(ℝ, AbelianCover g)] [ContMDiffVectorBundle ∞ (Fin 4 → ℂ) E₀ 𝓘(ℂ, AbelianCover g)] [IsZLattice ℝ L] in
+private theorem rawTraceTorusForm_cast {k l p : ℕ} (h : k = l)
+    {η : RawEndForm L E₀ k} (hη : rawEndSmoothPure L E₀ p η) :
+    rawTraceTorusForm L E₀ (rawEndCast_smoothPure L E₀ h hη) =
+      TorusSmoothForm.castForm L h (rawTraceTorusForm L E₀ hη) := by
+  subst l
+  apply TorusSmoothForm.ext_of_lift
+  rw [TorusSmoothForm.castForm_rfl,rawTraceTorusForm_lift,rawTraceTorusForm_lift,
+    rawEndCast_refl]
+
+omit [DiscreteTopology L] [VectorBundle ℝ (Fin 4 → ℂ) E₀] [ContMDiffVectorBundle ∞ (Fin 4 → ℂ) E₀ 𝓘(ℝ, AbelianCover g)] [ContMDiffVectorBundle ∞ (Fin 4 → ℂ) E₀ 𝓘(ℂ, AbelianCover g)] [IsZLattice ℝ L] in
+private theorem chartDbar_wedge_closed_left_center {q : ℕ}
+    {A : RawEndForm L E₀ (2*q)} (hA : rawEndSmoothPure L E₀ q A)
+    (hcA : rawEndCenterClosed L E₀ A) (v : BundleEndPureForm L E₀ 0 1)
+    (x : ComplexTorus L) (a b : Fin 4) :
+    chartDbar (entryAlt L E₀ x a b (rawEndWedge L E₀ A v.val)) (Quotient.out x) =
+      entryAlt L E₀ x a b (rawEndWedge L E₀ A (bundleEndDolbeaultD L E₀ 0 1 v))
+        (Quotient.out x) := by
+  let S := (QuotientAddGroup.mk : AbelianCover g → ComplexTorus L) ⁻¹'
+      (trivializationAt (Fin 4 → ℂ) E₀ x).baseSet
+  have hS : IsOpen S := (trivializationAt (Fin 4 → ℂ) E₀ x).open_baseSet.preimage
+    QuotientAddGroup.continuous_mk
+  have hx : (QuotientAddGroup.mk (Quotient.out x) : ComplexTorus L) = x := Quotient.out_eq x
+  have hy : Quotient.out x ∈ S := by
+    change (QuotientAddGroup.mk (Quotient.out x) : ComplexTorus L) ∈
+      (trivializationAt (Fin 4 → ℂ) E₀ x).baseSet
+    rw [hx]
+    exact mem_baseSet_trivializationAt _ _ _
+  have hv : rawEndSmoothPure L E₀ 0 v.val := v.property
+  have he : entryAlt L E₀ x a b (rawEndWedge L E₀ A v.val) =ᶠ[𝓝 (Quotient.out x)]
+      (fun y => ∑ d : Fin 4, wedgeCovector (entryAlt L E₀ x a d A y)
+        (entryAlt L E₀ x d b v.val y)) := by
+    filter_upwards [hS.mem_nhds hy] with y hy'
+    exact entryAlt_rawEndWedge L E₀ x a b A v.val y hy'
+  rw [chartDbar_congr he, chartDbar_finset_sum]
+  · rw [entryAlt_rawEndWedge L E₀ x a b A (bundleEndDolbeaultD L E₀ 0 1 v) _ hy]
+    apply Finset.sum_congr rfl
+    intro d _
+    rw [chartDbar_wedge _ _ hS hy (by omega) (by omega) (hA.1 x a d) (hv.1 x d b)
+      (entryAlt_rawWeight L E₀ hA x a d) (entryAlt_rawWeight L E₀ hv x d b),
+      hcA x a d]
+    have h0 : wedgeCovector (0 : Alt (2*q+1) (AbelianCover g))
+        (entryAlt L E₀ x d b v.val (Quotient.out x)) = 0 := by
+      change wedgeCovectorBilinear (E := AbelianCover g) (2*q+1) 1 0 _ = _
+      rw [map_zero]
+      rfl
+    rw [h0]
+    have hsign : (-1 : ℂ)^(2*q) = 1 := by rw [pow_mul]; norm_num
+    have hD : chartDbar (entryAlt L E₀ x d b v.val) (Quotient.out x) =
+        entryAlt L E₀ x d b (bundleEndDolbeaultD L E₀ 0 1 v) (Quotient.out x) := by
+      ext w
+      rw [← bundleEndD_entry_center L E₀ v x d b w]
+      change _ = trivEntryLM L E₀ x (QuotientAddGroup.mk (Quotient.out x)) d b
+        (bundleEndDolbeaultD L E₀ 0 1 v (QuotientAddGroup.mk (Quotient.out x)) w)
+      rw [hx]
+    rw [hsign,hD]
+    ext w
+    change (0 : ℂ) + 1 * _ = _
+    simp
+    rfl
+  · intro d _
+    exact ((contDiff_wedgeCovector (2*q) 1).comp_contDiffOn
+      ((hA.1 x a d).prodMk (hv.1 x d b))).contDiffAt (hS.mem_nhds hy)
+      |>.differentiableAt (by simp)
+
+/-- Taking the matrix trace after multiplication by an even closed
+form commutes with the actual native Dolbeault derivative. -/
+private theorem traceWedge_dTypeMinus {q : ℕ}
+    {A : RawEndForm L E₀ (2*q)} (hA : rawEndSmoothPure L E₀ q A)
+    (hcA : rawEndCenterClosed L E₀ A) (v : BundleEndPureForm L E₀ 0 1)
+    (hDv : rawEndSmoothPure L E₀ 0 (bundleEndDolbeaultD L E₀ 0 1 v)) :
+    TorusDolbeault.dTypeMinus q
+      (rawTraceTorusForm L E₀ (rawEndWedge_smoothPure L E₀ hA v.property)) =
+      rawTraceTorusForm L E₀ (rawEndWedge_smoothPure L E₀ hA hDv) := by
+  let hs := rawEndWedge_smoothPure L E₀ hA v.property
+  let ht := rawEndWedge_smoothPure L E₀ hA hDv
+  let a := rawTraceTorusForm L E₀ hs
+  let b := rawTraceTorusForm L E₀ ht
+  change TorusDolbeault.dTypeMinus q a = b
+  apply TorusSmoothForm.ext_of_lift
+  rw [chartDbar_torusLift a (show q ≤ 2*q+1 by omega)
+    ((mem_torusPureForms_iff _ _ _).1 (rawTraceTorusForm_pure L E₀ hs)),
+    show a.lift = _ from rawTraceTorusForm_lift L E₀ hs,
+    show b.lift = _ from rawTraceTorusForm_lift L E₀ ht]
+  funext y
+  let x : ComplexTorus L := QuotientAddGroup.mk y
+  let z := Quotient.out x
+  have hz : (QuotientAddGroup.mk z : ComplexTorus L) = x := Quotient.out_eq x
+  let d := z-y
+  have hd : d ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 hz
+  let f := fun w : AbelianCover g => rawEndTrace L E₀ (rawEndWedge L E₀ A v.val)
+    (QuotientAddGroup.mk w)
+  have hper : ∀ w : AbelianCover g, f (w+d) = f w := by
+    intro w
+    change rawEndTrace L E₀ (rawEndWedge L E₀ A v.val) (QuotientAddGroup.mk (w+d)) =
+      rawEndTrace L E₀ (rawEndWedge L E₀ A v.val) (QuotientAddGroup.mk w)
+    rw [QuotientAddGroup.mk_add, (QuotientAddGroup.eq_zero_iff d).2 hd, add_zero]
+  have hfd : fderiv ℝ f (y+d) = fderiv ℝ f y := by
+    rw [← fderiv_comp_add_right, show (fun w => f (w+d)) = f from funext hper]
+  have he : chartDbar f (y+d) = chartDbar f y := by
+    unfold chartDbar
+    rw [hfd]
+  have hdy : y+d=z := by dsimp [d]; abel
+  rw [hdy] at he
+  change chartDbar f y = _
+  rw [← he]
+  change chartDbar f (Quotient.out x) =
+    rawEndTrace L E₀ (rawEndWedge L E₀ A (bundleEndDolbeaultD L E₀ 0 1 v)) x
+  rw [chartDbar_trace_center L E₀ hs x]
+  have hmem : QuotientAddGroup.mk (Quotient.out x) ∈
+      (trivializationAt (Fin 4 → ℂ) E₀ x).baseSet := by
+    rw [show (QuotientAddGroup.mk (Quotient.out x) : ComplexTorus L) = x from hz]
+    exact mem_baseSet_trivializationAt _ _ _
+  have hh := rawEndTrace_eq_entries L E₀
+    (rawEndWedge L E₀ A (bundleEndDolbeaultD L E₀ 0 1 v)) x (Quotient.out x) hmem
+  rw [show (QuotientAddGroup.mk (Quotient.out x) : ComplexTorus L) = x from hz] at hh
+  rw [hh]
+  apply Finset.sum_congr rfl
+  intro a _
+  exact chartDbar_wedge_closed_left_center L E₀ hA hcA v x a a
+
+
+
+omit [IsZLattice ℝ L] in
+private theorem atiyahPower_good (q : ℕ) :
+    rawEndSmoothPure L E₀ q (rawEndPower L E₀ (atiyahCurvatureForm L E₀ c) q) ∧
+      rawEndCenterClosed L E₀ (rawEndPower L E₀ (atiyahCurvatureForm L E₀ c) q) :=
+  rawEndPower_smoothClosed L E₀ _ (atiyahCurvatureForm_mem_pure L E₀ c)
+    ((bundleEndD_eq_zero_iff_center L E₀
+      ⟨_,atiyahCurvatureForm_mem_pure L E₀ c⟩).1 (atiyahCurvatureForm_D_zero L E₀ c)) q
+
+private def sigmaTraceForm (q : ℕ) {s : ℕ} {u : RawEndForm L E₀ s}
+    (hu : rawEndSmoothPure L E₀ 0 u) : TorusSmoothForm L (q+(q+s)) :=
+  (q.factorial : ℂ)⁻¹ • rawTraceTorusForm L E₀
+    (rawEndCast_smoothPure L E₀ (show 2*q+s = q+(q+s) by omega)
+      (rawEndWedge_smoothPure L E₀ (atiyahPower_good L E₀ c q).1 hu))
+
+private theorem sigmaTraceForm_eq_cast (q : ℕ) {s : ℕ} {u : RawEndForm L E₀ s}
+    (hu : rawEndSmoothPure L E₀ 0 u) :
+    sigmaTraceForm L E₀ c q hu =
+      (q.factorial : ℂ)⁻¹ • TorusSmoothForm.castForm L (show 2*q+s = q+(q+s) by omega)
+        (rawTraceTorusForm L E₀
+          (rawEndWedge_smoothPure L E₀ (atiyahPower_good L E₀ c q).1 hu)) := by
+  unfold sigmaTraceForm
+  rw [rawTraceTorusForm_cast]
+
+private theorem sigmaTraceForm_pure (q : ℕ) {s : ℕ} {u : RawEndForm L E₀ s}
+    (hu : rawEndSmoothPure L E₀ 0 u) :
+    sigmaTraceForm L E₀ c q hu ∈ torusPureForms L q := by
+  unfold sigmaTraceForm
+  exact (torusPureForms L q).smul_mem _
+    (rawTraceTorusForm_pure L E₀ _)
+
+private theorem sigmaTraceForm_closed (q : ℕ) {u : RawEndForm L E₀ 2}
+    (hu : rawEndSmoothPure L E₀ 0 u) (hcl : rawEndCenterClosed L E₀ u) :
+    sigmaTraceForm L E₀ c q hu ∈ torusDolbeaultClosed L q (q+2) := by
+  unfold sigmaTraceForm
+  apply (torusDolbeaultClosed L q (q+2)).smul_mem
+  apply rawTraceTorusForm_closed
+  exact rawEndCast_centerClosed L E₀ _
+    (rawEndWedge_centerClosed L E₀ (by omega) (Nat.zero_le _)
+      (atiyahPower_good L E₀ c q).1 hu (atiyahPower_good L E₀ c q).2 hcl)
+
+private theorem sigmaTraceForm_lift (q : ℕ) {u : RawEndForm L E₀ 2}
+    (hu : rawEndSmoothPure L E₀ 0 u) :
+    (sigmaTraceForm L E₀ c q hu).lift =
+      fun y => rawSemiregularity L E₀ c q u (QuotientAddGroup.mk y) := by
+  unfold sigmaTraceForm rawSemiregularity
+  rw [TorusSmoothForm.lift_smul, rawTraceTorusForm_lift]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private def sigmaOnCycles (q : ℕ) :
+    bundleEndDolbeaultClosed L E₀ 0 2 →ₗ[ℂ] torusDolbeaultClosed L q (q+2) where
+  toFun u := ⟨sigmaTraceForm L E₀ c q u.val.property,
+    sigmaTraceForm_closed L E₀ c q u.val.property
+      ((bundleEndD_eq_zero_iff_center L E₀ u.val).1 u.property)⟩
+  map_add' u v := by
+    apply Subtype.ext
+    apply TorusSmoothForm.ext_of_lift
+    change (sigmaTraceForm L E₀ c q (u+v).val.property).lift =
+        (sigmaTraceForm L E₀ c q u.val.property + sigmaTraceForm L E₀ c q v.val.property).lift
+    rw [sigmaTraceForm_lift, TorusSmoothForm.lift_add,sigmaTraceForm_lift,sigmaTraceForm_lift]
+    funext y
+    change rawSemiregularity L E₀ c q (u.val.val+v.val.val) _ = _
+    rw [map_add]
+    rfl
+  map_smul' a u := by
+    apply Subtype.ext
+    apply TorusSmoothForm.ext_of_lift
+    change (sigmaTraceForm L E₀ c q (a • u).val.property).lift =
+      (a • sigmaTraceForm L E₀ c q u.val.property).lift
+    rw [sigmaTraceForm_lift, TorusSmoothForm.lift_smul,sigmaTraceForm_lift]
+    funext y
+    change rawSemiregularity L E₀ c q (a • u.val.val) _ = _
+    rw [map_smul]
+    rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem sigmaOnCycles_exact (q : ℕ) (u : bundleEndDolbeaultClosed L E₀ 0 2)
+    (hu : u ∈ bundleEndDolbeaultExact L E₀ 0 2) :
+    sigmaOnCycles L E₀ c q u ∈ torusDolbeaultExact L q (q+2) := by
+  obtain ⟨v,hv⟩ : ∃ v : BundleEndPureForm L E₀ 0 1,
+      rawEndCast L E₀ (Nat.add_assoc 0 1 1).symm (bundleEndDolbeaultD L E₀ 0 1 v) =
+        u.val.val := hu
+  rw [rawEndCast_refl] at hv
+  have hDv : rawEndSmoothPure L E₀ 0 (bundleEndDolbeaultD L E₀ 0 1 v) := hv.symm ▸ u.val.property
+  refine (mem_torusDolbeaultExact_succ_iff L q (q+1) _).2
+    ⟨⟨sigmaTraceForm L E₀ c q v.property,sigmaTraceForm_pure L E₀ c q v.property⟩,?_⟩
+  change TorusDolbeault.dTypeMinus q (sigmaTraceForm L E₀ c q v.property) =
+    sigmaTraceForm L E₀ c q u.val.property
+  have he : sigmaTraceForm L E₀ c q hDv =
+      sigmaTraceForm L E₀ c q u.val.property := by
+    congr 1
+  rw [← he, sigmaTraceForm_eq_cast, sigmaTraceForm_eq_cast]
+  rw [← TorusDolbeault.differentialOnForms_apply, map_smul,
+    TorusDolbeault.differentialOnForms_apply, TorusSmoothForm.dTypeMinus_castForm,
+    traceWedge_dTypeMinus L E₀ (atiyahPower_good L E₀ c q).1 (atiyahPower_good L E₀ c q).2 v hDv]
+  rfl
+
+private def sigmaComponent (q : ℕ) :
+    BundleDolbeaultExt L E₀ 2 →ₗ[ℂ] TorusDolbeaultCohomology L q (q+2) :=
+  (bundleEndDolbeaultExact L E₀ 0 2).liftQ
+    ((torusDolbeaultExact L q (q+2)).mkQ.comp (sigmaOnCycles L E₀ c q))
+    (fun u hu => by
+      change (torusDolbeaultExact L q (q+2)).mkQ (sigmaOnCycles L E₀ c q u) = 0
+      exact Submodule.Quotient.mk_eq_zero _ |>.2 (sigmaOnCycles_exact L E₀ c q u hu))
+
+private def canonicalSemiregularity :
+    BundleDolbeaultExt L E₀ 2 →ₗ[ℂ]
+    ⨁ q : Fin (g-1), TorusDolbeaultCohomology L q.val (q.val+2) :=
+  ∑ q : Fin (g-1),
+    (DirectSum.lof ℂ (Fin (g-1)) (fun q => TorusDolbeaultCohomology L q.val (q.val+2)) q).comp
+      (sigmaComponent L E₀ c q.val)
+
+private theorem canonicalSemiregularity_component (u : bundleEndDolbeaultClosed L E₀ 0 2)
+    (q : Fin (g-1)) :
+    canonicalSemiregularity L E₀ c ((bundleEndDolbeaultExact L E₀ 0 2).mkQ u) q =
+      (torusDolbeaultExact L q.val (q.val+2)).mkQ (sigmaOnCycles L E₀ c q.val u) := by
+  unfold canonicalSemiregularity
+  rw [LinearMap.sum_apply, DFinsupp.finsetSum_apply]
+  rw [Finset.sum_eq_single q]
+  · rw [LinearMap.comp_apply, DirectSum.lof_eq_of, DirectSum.of_eq_same]
+    rfl
+  · intro i _ hi
+    rw [LinearMap.comp_apply, DirectSum.lof_eq_of, DirectSum.of_eq_of_ne _ _ _ (Ne.symm hi)]
+  · simp
+
+private theorem canonicalSemiregularity_isCanonical :
+    IsCanonicalSemiregularity L E₀ c (canonicalSemiregularity L E₀ c) := by
+  intro u q
+  let a := sigmaTraceForm L E₀ c q.val u.val.property
+  have hl : a.lift = fun y => rawSemiregularity L E₀ c q.val u.val.val (QuotientAddGroup.mk y) :=
+    sigmaTraceForm_lift L E₀ c q.val u.val.property
+  have hs : ContDiff ℝ ∞ (fun y => rawSemiregularity L E₀ c q.val u.val.val (QuotientAddGroup.mk y)) :=
+    hl ▸ a.lift_contDiff
+  refine ⟨hs, ?_⟩
+  have ha : TorusSmoothForm.ofPeriodic
+      (fun y => rawSemiregularity L E₀ c q.val u.val.val (QuotientAddGroup.mk y)) hs
+      (fun v hv y => by
+        have hq : (QuotientAddGroup.mk (y+v) : ComplexTorus L) = QuotientAddGroup.mk y := by
+          rw [QuotientAddGroup.mk_add,(QuotientAddGroup.eq_zero_iff v).2 hv,add_zero]
+        exact congrArg (rawSemiregularity L E₀ c q.val u.val.val) hq) = a := by
+    apply TorusSmoothForm.ext_of_lift
+    rw [TorusSmoothForm.lift_ofPeriodic,hl]
+  have hcl := sigmaTraceForm_closed L E₀ c q.val u.val.property
+      ((bundleEndD_eq_zero_iff_center L E₀ u.val).1 u.property)
+  refine ⟨ha.symm ▸ hcl, ?_⟩
+  rw [canonicalSemiregularity_component]
+  congr 1
+  apply Subtype.ext
+  exact ha.symm
+
+/-- The specified chain-level evaluation and trace maps induce the actual
+native Dolbeault cohomology maps for every weighted holomorphic atlas. -/
+theorem exists_canonicalAtiyahHKR_semiregularity :
+    ∃ (ev : TorusHT2 L →ₗ[ℂ] BundleDolbeaultExt L E₀ 2)
+      (σ : BundleDolbeaultExt L E₀ 2 →ₗ[ℂ]
+        ⨁ q : Fin (g-1), TorusDolbeaultCohomology L q.val (q.val+2)),
+      IsCanonicalAtiyahHKR L E₀ c ev ∧ IsCanonicalSemiregularity L E₀ c σ :=
+  ⟨canonicalAtiyahHKR L E₀ c, canonicalSemiregularity L E₀ c,
+    canonicalAtiyahHKR_isCanonical L E₀ c, canonicalSemiregularity_isCanonical L E₀ c⟩
+
+private theorem canonicalAtiyahHKR_unique {ev : TorusHT2 L →ₗ[ℂ] BundleDolbeaultExt L E₀ 2}
+    (h : IsCanonicalAtiyahHKR L E₀ c ev) : ev = canonicalAtiyahHKR L E₀ c := by
+  apply LinearMap.ext
+  intro κ
+  obtain ⟨_,_,hk⟩ := h κ
+  obtain ⟨_,_,hk'⟩ := canonicalAtiyahHKR_isCanonical L E₀ c κ
+  exact hk.trans hk'.symm
+
+private theorem canonicalSemiregularity_unique
+    {σ : BundleDolbeaultExt L E₀ 2 →ₗ[ℂ]
+      ⨁ q : Fin (g-1), TorusDolbeaultCohomology L q.val (q.val+2)}
+    (h : IsCanonicalSemiregularity L E₀ c σ) : σ = canonicalSemiregularity L E₀ c := by
+  apply LinearMap.ext
+  intro w
+  obtain ⟨u,rfl⟩ := (bundleEndDolbeaultExact L E₀ 0 2).mkQ_surjective w
+  ext q
+  obtain ⟨_,_,hq⟩ := h u q
+  obtain ⟨_,_,hq'⟩ := canonicalSemiregularity_isCanonical L E₀ c u q
+  exact hq.trans hq'.symm
 
 end NativeChernClosedness
 
