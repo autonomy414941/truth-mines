@@ -43132,5 +43132,516 @@ private theorem d5ActualCrossingJet_coefficients
 
 end ActualCrossingJetLaws
 
+section ActualParameterJetTranslation
+
+local notation "PV" => AbelianCover 3
+
+private def d5ParamDir (v:PV) (f:PV×PV→ℂ):PV×PV→ℂ:=
+  fun x=>fderiv ℝ f x (v,0)
+
+private theorem d5ParamDir_mul (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→ℂ} (hf:ContDiffOn ℝ ∞ f S) (hg:ContDiffOn ℝ ∞ g S)
+    {x:PV×PV} (hx:x∈S):
+    d5ParamDir v (fun q=>f q*g q) x=d5ParamDir v f x*g x+f x*d5ParamDir v g x:=by
+  unfold d5ParamDir
+  rw [fderiv_fun_mul ((hf.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp))
+    ((hg.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp))]
+  simp only [_root_.add_apply,_root_.smul_apply,smul_eq_mul]
+  ring
+
+private theorem d5ParamDir_add (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→ℂ} (hf:ContDiffOn ℝ ∞ f S) (hg:ContDiffOn ℝ ∞ g S)
+    {x:PV×PV} (hx:x∈S):
+    d5ParamDir v (fun q=>f q+g q) x=d5ParamDir v f x+d5ParamDir v g x:=by
+  unfold d5ParamDir
+  rw [fderiv_fun_add ((hf.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp))
+    ((hg.contDiffAt (hS.mem_nhds hx)).differentiableAt (by simp)),_root_.add_apply]
+
+private theorem d5ParamDir_const_mul (v:PV) {S:Set (PV×PV)} (hS:IsOpen S) (c:ℂ)
+    {f:PV×PV→ℂ} (hf:ContDiffOn ℝ ∞ f S) {x:PV×PV} (hx:x∈S):
+    d5ParamDir v (fun q=>c*f q) x=c*d5ParamDir v f x:=by
+  rw [d5ParamDir_mul v hS contDiffOn_const hf hx]
+  simp [d5ParamDir]
+
+private theorem d5ParamDir_congr (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→ℂ} (h:∀ x∈S,f x=g x) {x:PV×PV} (hx:x∈S):
+    d5ParamDir v f x=d5ParamDir v g x:=by
+  have he:f=ᶠ[𝓝 x]g:=Filter.mem_of_superset (hS.mem_nhds hx) h
+  exact congrArg (fun A:(PV×PV)→L[ℝ]ℂ=>A (v,0)) he.fderiv_eq
+
+private theorem d5ParamDir2_mul (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→ℂ} (hf:ContDiffOn ℝ ∞ f S) (hg:ContDiffOn ℝ ∞ g S)
+    {x:PV×PV} (hx:x∈S):
+    d5ParamDir v (d5ParamDir v (fun q=>f q*g q)) x=
+      d5ParamDir v (d5ParamDir v f) x*g x+
+      2*d5ParamDir v f x*d5ParamDir v g x+
+      f x*d5ParamDir v (d5ParamDir v g) x:=by
+  have hf' :ContDiffOn ℝ ∞ (d5ParamDir v f) S:=d5CR_dir_smooth hS hf _
+  have hg' :ContDiffOn ℝ ∞ (d5ParamDir v g) S:=d5CR_dir_smooth hS hg _
+  rw [d5ParamDir_congr v hS (fun q hq=>d5ParamDir_mul v hS hf hg hq) hx,
+    d5ParamDir_add v hS (hf'.mul hg) (hf.mul hg') hx,
+    d5ParamDir_mul v hS hf' hg hx,d5ParamDir_mul v hS hf hg' hx]
+  ring
+
+private theorem d5ParamDir2_add (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→ℂ} (hf:ContDiffOn ℝ ∞ f S) (hg:ContDiffOn ℝ ∞ g S)
+    {x:PV×PV} (hx:x∈S):
+    d5ParamDir v (d5ParamDir v (fun q=>f q+g q)) x=
+      d5ParamDir v (d5ParamDir v f) x+d5ParamDir v (d5ParamDir v g) x:=by
+  rw [d5ParamDir_congr v hS (fun q hq=>d5ParamDir_add v hS hf hg hq) hx,
+    d5ParamDir_add v hS (f:=d5ParamDir v f) (g:=d5ParamDir v g) (d5CR_dir_smooth hS hf _) (d5CR_dir_smooth hS hg _) hx]
+
+/-- Taylor substitution of a moving complex displacement. All
+coefficients are differentiated in the honest holomorphic parameter,
+and the independent fibre variable is held fixed. -/
+private def d5JetParamTranslate (v:PV) (f:PV×PV→d5JetRing) (x:PV×PV):d5JetRing:=
+  let a:=fun q=>(d5JetUnpack (f q)).1
+  let b:=fun q=>(d5JetUnpack (f q)).2.1
+  let c:=fun q=>(d5JetUnpack (f q)).2.2
+  d5JetPack (a x,b x+d5ParamDir v a x,
+    c x+d5ParamDir v b x+(1/2:ℂ)*d5ParamDir v (d5ParamDir v a) x)
+
+private theorem d5JetParamTranslate_smooth (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f:PV×PV→d5JetRing} (hf:d5JetCRSmooth S f):
+    d5JetCRSmooth S (d5JetParamTranslate v f):=by
+  unfold d5JetParamTranslate
+  exact d5JetCR_pack hf.1 (d5CR_add hS hf.2.1 (d5CR_constDir hS hf.1 (v,0)))
+    (d5CR_add hS (d5CR_add hS hf.2.2 (d5CR_constDir hS hf.2.1 (v,0)))
+      (d5CR_mul hS (d5CR_const S _) (d5CR_constDir hS (d5CR_constDir hS hf.1 (v,0)) (v,0))))
+
+private theorem d5JetParamTranslate_congr (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→d5JetRing} (h:∀ x∈S,f x=g x) {x:PV×PV} (hx:x∈S):
+    d5JetParamTranslate v f x=d5JetParamTranslate v g x:=by
+  simp only [d5JetParamTranslate]
+  rw [h x hx,d5ParamDir_congr v hS (fun y hy=>congrArg (fun a=>(d5JetUnpack a).1) (h y hy)) hx,
+    d5ParamDir_congr v hS (fun y hy=>congrArg (fun a=>(d5JetUnpack a).2.1) (h y hy)) hx,
+    d5ParamDir_congr v hS (fun y hy=>d5ParamDir_congr v hS
+      (fun z hz=>congrArg (fun a=>(d5JetUnpack a).1) (h z hz)) hy) hx]
+
+private theorem d5JetParamTranslate_add (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→d5JetRing} (hf:d5JetCRSmooth S f) (hg:d5JetCRSmooth S g)
+    {x:PV×PV} (hx:x∈S):
+    d5JetParamTranslate v (fun z=>f z+g z) x=d5JetParamTranslate v f x+d5JetParamTranslate v g x:=by
+  apply d5JetCoefficientEquiv.symm.injective
+  change d5JetUnpack (d5JetParamTranslate v (fun z=>f z+g z) x)=
+    d5JetUnpack (d5JetParamTranslate v f x+d5JetParamTranslate v g x)
+  simp only [d5JetParamTranslate,d5JetUnpack_pack,map_add,Prod.fst_add,Prod.snd_add,
+    d5ParamDir_add v hS hf.1.1 hg.1.1 hx,
+    d5ParamDir_add v hS hf.2.1.1 hg.2.1.1 hx,d5ParamDir2_add v hS hf.1.1 hg.1.1 hx]
+  apply Prod.ext
+  · rfl
+  · apply Prod.ext <;> simp only [Prod.fst_add,Prod.snd_add] <;> ring
+
+private theorem d5JetParamTranslate_mul (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f g:PV×PV→d5JetRing} (hf:d5JetCRSmooth S f) (hg:d5JetCRSmooth S g)
+    {x:PV×PV} (hx:x∈S):
+    d5JetParamTranslate v (fun z=>f z*g z) x=d5JetParamTranslate v f x*d5JetParamTranslate v g x:=by
+  apply d5JetCoefficientEquiv.symm.injective
+  change d5JetUnpack (d5JetParamTranslate v (fun z=>f z*g z) x)=
+    d5JetUnpack (d5JetParamTranslate v f x*d5JetParamTranslate v g x)
+  simp only [d5JetParamTranslate,d5JetUnpack_pack,d5JetUnpack_mul,d5JetTripleMul,
+    d5ParamDir2_mul v hS hf.1.1 hg.1.1 hx,
+    d5ParamDir_mul v hS hf.1.1 hg.1.1 hx,
+    d5ParamDir_add v hS (hf.1.1.mul hg.2.1.1) (hf.2.1.1.mul hg.1.1) hx,
+    d5ParamDir_mul v hS hf.1.1 hg.2.1.1 hx,
+    d5ParamDir_mul v hS hf.2.1.1 hg.1.1 hx]
+  apply Prod.ext
+  · rfl
+  · apply Prod.ext <;> ring
+
+private theorem d5ParamDir_independent (v:PV) (g:PV→ℂ) {x:PV×PV}
+    (hg:DifferentiableAt ℝ g x.2):
+    d5ParamDir v (fun z=>g z.2) x=0:=by
+  have h:=((hg.hasFDerivAt).comp x (hasFDerivAt_snd (𝕜:=ℝ) (p:=x))).fderiv
+  change (fderiv ℝ (g ∘ Prod.snd) x) (v,0)=0
+  rw [h]
+  simp
+  -- Smoothness of the second derivative here is automatic: the
+  -- first derivative in the parameter direction is identically zero.
+
+private theorem d5JetParamTranslate_fixed (v:PV) {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    {g:PV→d5JetRing} (hg:∀ w∈V,d5JetSmoothAt g w) {p w:PV} (hp:p∈U) (hw:w∈V):
+    d5JetParamTranslate v (fun x=>g x.2) (p,w)=g w:=by
+  have hx:(p,w)∈U×ˢV:=⟨hp,hw⟩
+  have hA (q:PV×PV) (hq:q∈U×ˢV):
+      d5ParamDir v (fun z=>(d5JetUnpack (g z.2)).1) q=0:=
+    d5ParamDir_independent v (fun z=>(d5JetUnpack (g z)).1) ((hg q.2 hq.2).1.differentiableAt (by simp))
+  have hB:d5ParamDir v (fun z=>(d5JetUnpack (g z.2)).2.1) (p,w)=0:=
+    d5ParamDir_independent v (fun z=>(d5JetUnpack (g z)).2.1) ((hg w hw).2.1.differentiableAt (by simp))
+  simp only [d5JetParamTranslate]
+  rw [hA _ hx,hB,d5ParamDir_congr v (hU.prod hV) hA hx]
+  simp only [d5ParamDir,fderiv_const_apply,_root_.zero_apply,mul_zero,add_zero]
+  exact d5JetPack_unpack _
+
+end ActualParameterJetTranslation
+
+
+section ActualParameterTranslationInverse
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5ParamDir_neg (v:PV) (f:PV×PV→ℂ) (q:PV×PV):
+    d5ParamDir (-v) f q= -d5ParamDir v f q:=by
+  unfold d5ParamDir
+  rw [show (-v,(0:PV))= -(v,(0:PV)) by simp,map_neg]
+
+private theorem d5ParamDir2_neg (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f:PV×PV→ℂ} (hf:d5CRSmooth S f) {q:PV×PV} (hq:q∈S):
+    d5ParamDir (-v) (d5ParamDir (-v) f) q=d5ParamDir v (d5ParamDir v f) q:=by
+  rw [d5ParamDir_neg]
+  have he:d5ParamDir (-v) f=fun x=>(-1:ℂ)*d5ParamDir v f x:=by
+    funext x
+    rw [d5ParamDir_neg,neg_one_mul]
+  rw [he,d5ParamDir_const_mul v hS (-1) (f:=d5ParamDir v f) (d5CR_dir_smooth hS hf.1 _) hq,neg_one_mul,neg_neg]
+
+private theorem d5JetParamTranslate_inverse (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f:PV×PV→d5JetRing} (hf:d5JetCRSmooth S f) {q:PV×PV} (hq:q∈S):
+    d5JetParamTranslate (-v) (d5JetParamTranslate v f) q=f q:=by
+  apply d5JetCoefficientEquiv.symm.injective
+  change d5JetUnpack (d5JetParamTranslate (-v) (d5JetParamTranslate v f) q)=d5JetUnpack (f q)
+  simp only [d5JetParamTranslate,d5JetUnpack_pack]
+  rw [d5ParamDir_neg v (fun z=>(d5JetUnpack (f z)).1) q,
+    d5ParamDir2_neg v hS hf.1 hq,
+    d5ParamDir_neg v (fun z=>(d5JetUnpack (f z)).2.1+d5ParamDir v (fun w=>(d5JetUnpack (f w)).1) z) q,
+    d5ParamDir_add v hS (g:=d5ParamDir v (fun z=>(d5JetUnpack (f z)).1)) hf.2.1.1 (d5CR_dir_smooth hS hf.1.1 _) hq]
+  apply Prod.ext
+  · rfl
+  · apply Prod.ext <;> ring
+
+private theorem d5JetParamTranslate_zero (v:PV) (q:PV×PV):
+    d5JetParamTranslate v (fun _=>0) q=0:=by
+  simp only [d5JetParamTranslate]
+  have hz:d5ParamDir v (fun _:PV×PV=>(0:ℂ))=(fun _=>0):=by
+    funext x
+    simp only [d5ParamDir,fderiv_const_apply,_root_.zero_apply]
+  simp only [map_zero,Prod.fst_zero,Prod.snd_zero,hz,add_zero,mul_zero]
+  exact d5JetPackLinear.map_zero
+
+private def d5ParamShiftDomain (a:PV) (U:Set PV):Set PV:=(fun p:PV=>p+a)⁻¹' U
+
+private theorem d5ParamShiftDomain_open (a:PV) {U:Set PV} (hU:IsOpen U):
+    IsOpen (d5ParamShiftDomain a U):=hU.preimage (continuous_id.add continuous_const)
+
+private theorem d5CR_shift_parameter (a:PV) {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    {f:PV×PV→ℂ} (hf:d5CRSmooth (U×ˢV) f):
+    d5CRSmooth (d5ParamShiftDomain a U×ˢV) (fun z=>f (z.1+a,z.2)):=by
+  let W:=d5ParamShiftDomain a U
+  have hW:IsOpen W:=d5ParamShiftDomain_open a hU
+  apply d5CR_of_fibers (hW.prod hV)
+  · exact hf.1.comp ((contDiff_fst.add contDiff_const).prodMk contDiff_snd).contDiffOn
+      (fun q hq=>⟨hq.1,hq.2⟩)
+  · intro z hz
+    change DifferentiableAt ℂ (fun p:PV=>f (p+a,z.2)) z.1
+    have hn:DifferentiableAt ℂ (fun p:PV=>f (p,z.2)) (z.1+a):=
+      d5CR_parameter_differentiable (hU.prod hV) hf (p:=z.1+a) (w:=z.2) ⟨hz.1,hz.2⟩
+    have ha:DifferentiableAt ℂ (fun p:PV=>p+a) z.1:=differentiableAt_id.add_const a
+    have hc:DifferentiableAt ℂ ((fun p:PV=>f (p,z.2)) ∘ (fun p:PV=>p+a)) z.1:=hn.comp z.1 ha
+    exact hc
+
+private theorem d5JetCR_shift_parameter (a:PV) {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    {f:PV×PV→d5JetRing} (hf:d5JetCRSmooth (U×ˢV) f):
+    d5JetCRSmooth (d5ParamShiftDomain a U×ˢV) (fun z=>f (z.1+a,z.2)):=
+  ⟨d5CR_shift_parameter a hU hV hf.1,d5CR_shift_parameter a hU hV hf.2.1,
+    d5CR_shift_parameter a hU hV hf.2.2⟩
+
+private theorem d5ParamDir_shift (a v:PV) {f:PV×PV→ℂ} {q:PV×PV}
+    (hf:DifferentiableAt ℝ f (q.1+a,q.2)):
+    d5ParamDir v (fun z=>f (z.1+a,z.2)) q=d5ParamDir v f (q.1+a,q.2):=by
+  have hT:HasFDerivAt (fun z:PV×PV=>(z.1+a,z.2)) (ContinuousLinearMap.id ℝ (PV×PV)) q:=by
+    have h:HasFDerivAt (fun z:PV×PV=>z+(a,0)) (ContinuousLinearMap.id ℝ (PV×PV)) q:=
+      (ContinuousLinearMap.id ℝ (PV×PV)).hasFDerivAt.add_const (a,0)
+    have he:(fun z:PV×PV=>z+(a,0))=(fun z:PV×PV=>(z.1+a,z.2)):=by funext z;rcases z with ⟨p,w⟩;simp
+    rwa [he] at h
+  have h:HasFDerivAt (fun z:PV×PV=>f (z.1+a,z.2))
+      (fderiv ℝ f (q.1+a,q.2)) q:=by
+    simpa only [Function.comp_def,ContinuousLinearMap.comp_id] using hf.hasFDerivAt.comp q hT
+  unfold d5ParamDir
+  rw [h.fderiv]
+
+private theorem d5JetParamTranslate_shift (a v:PV) {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    {f:PV×PV→d5JetRing} (hf:d5JetCRSmooth (U×ˢV) f)
+    {q:PV×PV} (hq:q∈d5ParamShiftDomain a U×ˢV):
+    d5JetParamTranslate v (fun z=>f (z.1+a,z.2)) q=d5JetParamTranslate v f (q.1+a,q.2):=by
+  let W:=d5ParamShiftDomain a U×ˢV
+  have hW:IsOpen W:=(d5ParamShiftDomain_open a hU).prod hV
+  have hT:(q.1+a,q.2)∈U×ˢV:=⟨hq.1,hq.2⟩
+  let a₀:=fun z=>(d5JetUnpack (f z)).1
+  let a₁:=fun z=>(d5JetUnpack (f z)).2.1
+  have h₀ (r:PV×PV) (hr:r∈W):
+      d5ParamDir v (fun z=>a₀ (z.1+a,z.2)) r=d5ParamDir v a₀ (r.1+a,r.2):=
+    d5ParamDir_shift a v (q:=r) (f:=a₀) ((hf.1.1.contDiffAt ((hU.prod hV).mem_nhds (show (r.1+a,r.2)∈U×ˢV from ⟨hr.1,hr.2⟩))).differentiableAt (by simp))
+  have h₁:=d5ParamDir_shift a v (q:=q) (f:=a₁) ((hf.2.1.1.contDiffAt ((hU.prod hV).mem_nhds hT)).differentiableAt (by simp))
+  have h₂:=d5ParamDir_shift a v (q:=q) (f:=d5ParamDir v a₀)
+    (((d5CR_dir_smooth (hU.prod hV) hf.1.1 (v,0)).contDiffAt ((hU.prod hV).mem_nhds hT)).differentiableAt (by simp))
+  simp only [d5JetParamTranslate]
+  rw [show d5ParamDir v (fun z=>(d5JetUnpack (f (z.1+a,z.2))).1) q=
+    d5ParamDir v a₀ (q.1+a,q.2) from h₀ q hq]
+  rw [show d5ParamDir v (fun z=>(d5JetUnpack (f (z.1+a,z.2))).2.1) q=
+    d5ParamDir v a₁ (q.1+a,q.2) from h₁]
+  rw [d5ParamDir_congr v hW h₀ hq]
+  rw [h₂]
+
+end ActualParameterTranslationInverse
+
+
+section ActualParameterTaylorPaths
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5ParamDir_path_first (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f:PV×PV→ℂ} (hf:d5CRSmooth S f) (p w:PV) (t:ℂ) (ht:(p+t • v,w)∈S):
+    deriv (fun z:ℂ=>f (p+z • v,w)) t=d5ParamDir v f (p+t • v,w):=by
+  let q:=p+t • v
+  have hq:(q,w)∈S:=ht
+  have hF:=d5CR_parameter_differentiable hS hf hq
+  let L:ℂ→L[ℂ]PV:=(ContinuousLinearMap.id ℂ ℂ).smulRight v
+  have hL:HasDerivAt (fun z:ℂ=>p+z • v) v t:=by
+    have he:HasDerivAt (fun z:ℂ=>p+L z) (L 1) t:=
+      L.hasFDerivAt.hasDerivAt.const_add p
+    simpa only [L,ContinuousLinearMap.smulRight_apply,ContinuousLinearMap.id_apply,one_smul] using he
+  have he:HasDerivAt (fun z:ℂ=>f (p+z • v,w))
+      (fderiv ℂ (fun z=>f (z,w)) q v) t:=by
+    simpa only [Function.comp_def] using hF.hasFDerivAt.comp_hasDerivAt t hL
+  rw [he.deriv]
+  have hR:HasFDerivAt (fun z:PV=>f (z,w))
+      ((fderiv ℝ f (q,w)).comp (ContinuousLinearMap.inl ℝ PV PV)) q:=
+    ((hf.1.contDiffAt (hS.mem_nhds hq)).differentiableAt (by simp)).hasFDerivAt.comp q
+      (hasFDerivAt_prodMk_left q w)
+  have hEq:=hR.fderiv.symm.trans (hF.fderiv_restrictScalars ℝ)
+  exact congrArg (fun L:PV→L[ℝ]ℂ=>L v) hEq.symm
+
+private theorem d5ParamDir_path_second (v:PV) {S:Set (PV×PV)} (hS:IsOpen S)
+    {f:PV×PV→ℂ} (hf:d5CRSmooth S f) (p w:PV) (hp:(p,w)∈S):
+    iteratedDeriv 2 (fun t:ℂ=>f (p+t • v,w)) 0=d5ParamDir v (d5ParamDir v f) (p,w):=by
+  have hT:Continuous (fun t:ℂ=>(p+t • v,w)):=by fun_prop
+  have hN:∀ᶠ t:ℂ in 𝓝 (0:ℂ),(p+t • v,w)∈S:=by
+    have he:((0:ℂ),p)=(0,p):=rfl
+    exact hT.continuousAt.eventually_mem (hS.mem_nhds (by simpa using hp))
+  have he:(deriv (fun t:ℂ=>f (p+t • v,w)))=ᶠ[𝓝 0]
+      (fun t=>d5ParamDir v f (p+t • v,w)):=hN.mono (d5ParamDir_path_first v hS hf p w)
+  simp only [iteratedDeriv_succ,iteratedDeriv_zero]
+  rw [he.deriv_eq]
+  simpa only [zero_smul,add_zero] using
+    d5ParamDir_path_first v hS (f:=d5ParamDir v f) (d5CR_constDir hS hf (v,0)) p w 0 (by simpa using hp)
+
+private theorem d5ParamPath_contDiff (v:PV) {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    {f:PV×PV→ℂ} (hf:d5CRSmooth (U×ˢV) f) (p w:PV) (hp:p∈U) (hw:w∈V):
+    ContDiffAt ℂ 2 (fun t:ℂ=>f (p+t • v,w)) 0:=by
+  let W: Set ℂ:=(fun t:ℂ=>p+t • v)⁻¹' U
+  have hW:IsOpen W:=hU.preimage (by fun_prop)
+  have h0:(0:ℂ)∈W:=by simpa [W] using hp
+  have hF:DifferentiableOn ℂ (fun t:ℂ=>f (p+t • v,w)) W:=by
+    intro t ht
+    have hn:DifferentiableAt ℂ (fun z:PV=>f (z,w)) (p+t • v):=
+      d5CR_parameter_differentiable (hU.prod hV) hf (p:=p+t • v) (w:=w) ⟨ht,hw⟩
+    have hL:DifferentiableAt ℂ (fun z:ℂ=>p+z • v) t:=by fun_prop
+    exact (hn.comp t hL).differentiableWithinAt
+  exact (hF.contDiffOn hW).contDiffAt (hW.mem_nhds h0)
+
+private theorem d5JetParamTranslate_algebraMap_path (v:PV) {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    {f:PV×PV→ℂ} (hf:d5CRSmooth (U×ˢV) f) (p w:PV) (hp:p∈U) (hw:w∈V):
+    d5JetParamTranslate v (fun q=>algebraMap ℂ d5JetRing (f q)) (p,w)=
+      d5TaylorJet (fun t:ℂ=>f (p+t • v,w)):=by
+  apply d5JetCoefficientEquiv.symm.injective
+  change d5JetUnpack (d5JetParamTranslate v (fun q=>algebraMap ℂ d5JetRing (f q)) (p,w))=
+    d5JetUnpack (d5TaylorJet (fun t:ℂ=>f (p+t • v,w)))
+  simp only [d5JetParamTranslate,d5JetUnpack_algMap,d5JetUnpack_pack,d5JetUnpack_taylor,
+    d5ParamDir,fderiv_const_apply,_root_.zero_apply,zero_add,add_zero,zero_smul]
+  have h₁:=d5ParamDir_path_first v (hU.prod hV) hf p w 0 (by simpa using And.intro hp hw)
+  have h₂:=d5ParamDir_path_second v (hU.prod hV) hf p w ⟨hp,hw⟩
+  simp only [zero_smul,add_zero] at h₁
+  exact Prod.ext rfl (Prod.ext h₁.symm (congrArg (fun z:ℂ=>(1/2:ℂ)*z) h₂.symm))
+
+end ActualParameterTaylorPaths
+
+
+section ParameterTranslationCover
+
+local notation "PV" => AbelianCover 3
+
+/-- A function zero along the parameter slice has zero parameter
+directional derivative there, even if its arbitrary extension away
+from the chart is not globally differentiable. -/
+private theorem d5ParamDir_slice_zero (v:PV) {U:Set PV} (hU:IsOpen U)
+    {f:PV×PV→ℂ} (p w:PV) (hp:p∈U) (hf:∀ q∈U,f (q,w)=0):
+    d5ParamDir v f (p,w)=0:=by
+  by_cases hd:DifferentiableAt ℝ f (p,w)
+  · have hF:HasFDerivAt (fun q:PV=>f (q,w))
+      ((fderiv ℝ f (p,w)).comp (ContinuousLinearMap.inl ℝ PV PV)) p:=
+      hd.hasFDerivAt.comp p (hasFDerivAt_prodMk_left p w)
+    have he:(fun q:PV=>f (q,w))=ᶠ[𝓝 p](fun _=>0):=Filter.mem_of_superset (hU.mem_nhds hp) hf
+    have hh:=hF.fderiv.symm.trans he.fderiv_eq
+    rw [fderiv_const_apply] at hh
+    exact congrArg (fun A:PV→L[ℝ]ℂ=>A v) hh
+  · unfold d5ParamDir
+    rw [fderiv_zero_of_not_differentiableAt hd,_root_.zero_apply]
+
+private theorem d5JetParamTranslate_slice_zero (v:PV) {U:Set PV} (hU:IsOpen U)
+    {f:PV×PV→d5JetRing} (p w:PV) (hp:p∈U) (hf:∀ q∈U,f (q,w)=0):
+    d5JetParamTranslate v f (p,w)=0:=by
+  have hA (q:PV) (hq:q∈U):
+      d5ParamDir v (fun z=>(d5JetUnpack (f z)).1) (q,w)=0:=
+    d5ParamDir_slice_zero v hU q w hq (fun q hq=>by simp [hf q hq])
+  have hB:d5ParamDir v (fun z=>(d5JetUnpack (f z)).2.1) (p,w)=0:=
+    d5ParamDir_slice_zero v hU p w hp (fun q hq=>by simp [hf q hq])
+  have hC:d5ParamDir v (d5ParamDir v (fun z=>(d5JetUnpack (f z)).1)) (p,w)=0:=
+    d5ParamDir_slice_zero v hU p w hp hA
+  simp only [d5JetParamTranslate]
+  rw [hA p hp,hB,hC,hf p hp]
+  simp only [map_zero,Prod.fst_zero,Prod.snd_zero,add_zero,mul_zero]
+  exact d5JetPackLinear.map_zero
+
+private theorem d5JetParamTranslate_sum {K:Type} (T:Finset K) (v:PV)
+    {S:Set (PV×PV)} (hS:IsOpen S) {f:K→PV×PV→d5JetRing}
+    (hf:∀ k∈T,d5JetCRSmooth S (f k)) {q:PV×PV} (hq:q∈S):
+    d5JetParamTranslate v (fun z=>∑ k∈T,f k z) q=
+      ∑ k∈T,d5JetParamTranslate v (f k) q:=by
+  classical
+  induction T using Finset.induction_on with
+  | empty=>simpa only [Finset.sum_empty] using d5JetParamTranslate_zero v q
+  | insert k T hk ih=>
+    simp only [Finset.sum_insert hk]
+    rw [d5JetParamTranslate_add v hS (hf k (Finset.mem_insert_self _ _))
+      (d5JetCR_sum T hS (fun j hj=>hf j (Finset.mem_insert_of_mem hj))) hq,
+        ih (fun j hj=>hf j (Finset.mem_insert_of_mem hj))]
+
+private theorem d5ParamDir_shift_fiber (a v:PV) {f:PV×PV→ℂ} {q:PV×PV}
+    (hf:DifferentiableAt ℝ f (q.1,q.2+a)):
+    d5ParamDir v (fun z=>f (z.1,z.2+a)) q=d5ParamDir v f (q.1,q.2+a):=by
+  have hT:HasFDerivAt (fun z:PV×PV=>(z.1,z.2+a)) (ContinuousLinearMap.id ℝ (PV×PV)) q:=by
+    have h:HasFDerivAt (fun z:PV×PV=>z+(0,a)) (ContinuousLinearMap.id ℝ (PV×PV)) q:=
+      (ContinuousLinearMap.id ℝ (PV×PV)).hasFDerivAt.add_const (0,a)
+    have he:(fun z:PV×PV=>z+(0,a))=(fun z:PV×PV=>(z.1,z.2+a)):=by funext z;rcases z with ⟨p,w⟩;simp
+    rwa [he] at h
+  have h:HasFDerivAt (fun z:PV×PV=>f (z.1,z.2+a)) (fderiv ℝ f (q.1,q.2+a)) q:=by
+    simpa only [Function.comp_def,ContinuousLinearMap.comp_id] using hf.hasFDerivAt.comp q hT
+  unfold d5ParamDir
+  rw [h.fderiv]
+
+private theorem d5JetParamTranslate_shift_fiber (a v:PV) {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    {f:PV×PV→d5JetRing} (hf:d5JetCRSmooth (U×ˢV) f)
+    (p w:PV) (hp:p∈U) (hw:w+a∈V):
+    d5JetParamTranslate v (fun z=>f (z.1,z.2+a)) (p,w)=d5JetParamTranslate v f (p,w+a):=by
+  let W:=U×ˢd5ParamShiftDomain a V
+  have hW:IsOpen W:=hU.prod (d5ParamShiftDomain_open a hV)
+  have hq:(p,w)∈W:=⟨hp,hw⟩
+  have hT:(p,w+a)∈U×ˢV:=⟨hp,hw⟩
+  let a₀:=fun z=>(d5JetUnpack (f z)).1
+  let a₁:=fun z=>(d5JetUnpack (f z)).2.1
+  have h₀ (q:PV×PV) (hq:q∈W):
+      d5ParamDir v (fun z=>a₀ (z.1,z.2+a)) q=d5ParamDir v a₀ (q.1,q.2+a):=
+    d5ParamDir_shift_fiber a v (q:=q) (f:=a₀) ((hf.1.1.contDiffAt ((hU.prod hV).mem_nhds (show (q.1,q.2+a)∈U×ˢV from ⟨hq.1,hq.2⟩))).differentiableAt (by simp))
+  have h₁:=d5ParamDir_shift_fiber a v (q:=(p,w)) (f:=a₁) ((hf.2.1.1.contDiffAt ((hU.prod hV).mem_nhds hT)).differentiableAt (by simp))
+  have h₂:=d5ParamDir_shift_fiber a v (q:=(p,w)) (f:=d5ParamDir v a₀)
+    (((d5CR_dir_smooth (hU.prod hV) hf.1.1 (v,0)).contDiffAt ((hU.prod hV).mem_nhds hT)).differentiableAt (by simp))
+  simp only [d5JetParamTranslate]
+  rw [show d5ParamDir v (fun z=>(d5JetUnpack (f (z.1,z.2+a))).1) (p,w)=
+    d5ParamDir v a₀ (p,w+a) from h₀ (p,w) hq]
+  rw [show d5ParamDir v (fun z=>(d5JetUnpack (f (z.1,z.2+a))).2.1) (p,w)=
+    d5ParamDir v a₁ (p,w+a) from h₁]
+  rw [d5ParamDir_congr v hW h₀ hq,h₂]
+
+end ParameterTranslationCover
+
+
+section ActualParamVerticalCommutativity
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5ConstDiff_fiber_full {K:Type} [Fintype K] (u:K→PV) (c:K→ℂ)
+    {f:PV×PV→ℂ} {q:PV×PV} (hf:DifferentiableAt ℝ f q):
+    d5ConstDiff u c (fun z=>f (q.1,z)) q.2=
+      d5ConstDiff (fun k=>(0,u k)) c f q:=by
+  have hd:fderiv ℝ (fun z=>f (q.1,z)) q.2=
+      (fderiv ℝ f q).comp (ContinuousLinearMap.inr ℝ PV PV):=
+    (hf.hasFDerivAt.comp q.2 (hasFDerivAt_prodMk_right q.1 q.2)).fderiv
+  simp only [d5ConstDiff,hd,ContinuousLinearMap.comp_apply,ContinuousLinearMap.inr_apply]
+
+private theorem d5ParamDir_commuteFiber {K:Type} [Fintype K] (v:PV) (u:K→PV) (c:K→ℂ)
+    {S:Set (PV×PV)} (hS:IsOpen S) {f:PV×PV→ℂ} (hf:d5CRSmooth S f)
+    {q:PV×PV} (hq:q∈S):
+    d5ParamDir v (fun z=>d5ConstDiff u c (fun w=>f (z.1,w)) z.2) q=
+      d5ConstDiff u c (fun w=>d5ParamDir v f (q.1,w)) q.2:=by
+  have hfull (z:PV×PV) (hz:z∈S):
+      d5ConstDiff u c (fun w=>f (z.1,w)) z.2=
+        d5ConstDiff (fun k=>(0,u k)) c f z:=
+    d5ConstDiff_fiber_full u c ((hf.1.contDiffAt (hS.mem_nhds hz)).differentiableAt (by simp))
+  rw [d5ParamDir_congr v hS hfull hq]
+  have hf':ContDiffOn ℝ ∞ (d5ParamDir v f) S:=d5CR_dir_smooth hS hf.1 _
+  rw [d5ConstDiff_fiber_full u c ((hf'.contDiffAt (hS.mem_nhds hq)).differentiableAt (by simp))]
+  have he:d5ParamDir v f=d5ConstDiff (fun _:Unit=>(v,0)) (fun _=>1) f:=by
+    funext z
+    simp [d5ParamDir,d5ConstDiff]
+  rw [he]
+  have h:=d5ConstDiff_commAt (fun _:Unit=>(v,0)) (fun _=>1:Unit→ℂ)
+    (fun k=>(0,u k)) c (hf.1.contDiffAt (hS.mem_nhds hq))
+  simpa only [d5ParamDir,d5ConstDiff,Fintype.sum_unique,one_mul] using h
+
+private theorem d5ParamDir2_commuteFiber {K:Type} [Fintype K] (v:PV) (u:K→PV) (c:K→ℂ)
+    {S:Set (PV×PV)} (hS:IsOpen S) {f:PV×PV→ℂ} (hf:d5CRSmooth S f)
+    {q:PV×PV} (hq:q∈S):
+    d5ParamDir v (d5ParamDir v (fun z=>d5ConstDiff u c (fun w=>f (z.1,w)) z.2)) q=
+      d5ConstDiff u c (fun w=>d5ParamDir v (d5ParamDir v f) (q.1,w)) q.2:=by
+  rw [d5ParamDir_congr v hS (fun q hq=>d5ParamDir_commuteFiber v u c hS hf hq) hq,
+    d5ParamDir_commuteFiber v u c hS (f:=d5ParamDir v f) (d5CR_constDir hS hf (v,0)) hq]
+
+private theorem d5JetParamTranslate_relativeD (v:PV) (j:Fin 3)
+    {S:Set (PV×PV)} (hS:IsOpen S) {f:PV×PV→d5JetRing} (hf:d5JetCRSmooth S f)
+    {q:PV×PV} (hq:q∈S):
+    d5JetParamTranslate v (fun z=>d5JetRelativeD j (fun w=>f (z.1,w)) z.2) q=
+      d5JetRelativeD j (fun w=>d5JetParamTranslate v f (q.1,w)) q.2:=by
+  let a:=fun x=>(d5JetUnpack (f x)).1
+  let b:=fun x=>(d5JetUnpack (f x)).2.1
+  let c:=fun x=>(d5JetUnpack (f x)).2.2
+  let A:=d5RelBasicVector j
+  let u:=d5RelBasicWeight 0 j
+  let v' :=d5RelVelocityWeight j
+  let L:=fun g:PV×PV→ℂ=>fun z:PV×PV=>d5ConstDiff A u (fun w=>g (z.1,w)) z.2
+  let V:=fun g:PV×PV→ℂ=>fun z:PV×PV=>d5ConstDiff A v' (fun w=>g (z.1,w)) z.2
+  have hL (g:PV×PV→ℂ) (hg:d5CRSmooth S g):d5CRSmooth S (L g):=
+    d5CR_constDiff_fiber hS A u hg
+  have hV (g:PV×PV→ℂ) (hg:d5CRSmooth S g):d5CRSmooth S (V g):=
+    d5CR_constDiff_fiber hS A v' hg
+  have hQ (g:PV×PV→ℂ) (hg:d5CRSmooth S g):ContDiffAt ℝ ∞ (fun w=>g (q.1,w)) q.2:=
+    (hg.1.contDiffAt (hS.mem_nhds hq)).comp q.2 (contDiffAt_const.prodMk contDiffAt_id)
+  have hLa:=d5ParamDir_commuteFiber v A u hS hf.1 hq
+  have hLb:=d5ParamDir_commuteFiber v A u hS hf.2.1 hq
+  have hVa:=d5ParamDir_commuteFiber v A v' hS hf.1 hq
+  have hLaa:=d5ParamDir2_commuteFiber v A u hS hf.1 hq
+  apply d5JetCoefficientEquiv.symm.injective
+  change d5JetUnpack (d5JetParamTranslate v (fun z=>d5JetRelativeD j (fun w=>f (z.1,w)) z.2) q)=
+    d5JetUnpack (d5JetRelativeD j (fun w=>d5JetParamTranslate v f (q.1,w)) q.2)
+  simp only [d5JetParamTranslate,d5JetRelativeD,d5JetUnpack_pack,d5RelativeD_as_const,d5RelativeVelocity_as_const]
+  change (L a q,L b q+V a q+d5ParamDir v (L a) q,
+    L c q+V b q+d5ParamDir v (fun z=>L b z+V a z) q+(1/2:ℂ)*d5ParamDir v (d5ParamDir v (L a)) q)=_
+  rw [d5ParamDir_add v hS (hL b hf.2.1).1 (hV a hf.1).1 hq,hLa,hLb,hVa,hLaa]
+  apply Prod.ext
+  · rfl
+  · apply Prod.ext
+    · change L b q+V a q+L (d5ParamDir v a) q=
+        d5ConstDiff A u (fun w=>b (q.1,w)+d5ParamDir v a (q.1,w)) q.2+V a q
+      rw [d5ConstDiff_addAt _ _ ((hQ b hf.2.1).differentiableAt (by simp)) ((hQ (d5ParamDir v a) (d5CR_constDir hS hf.1 (v,0))).differentiableAt (by simp))]
+      unfold L
+      abel
+    · change L c q+V b q+(L (d5ParamDir v b) q+V (d5ParamDir v a) q)+
+        (1/2:ℂ)*L (d5ParamDir v (d5ParamDir v a)) q =
+        d5ConstDiff A u (fun w=>c (q.1,w)+d5ParamDir v b (q.1,w)+
+          (1/2:ℂ)*d5ParamDir v (d5ParamDir v a) (q.1,w)) q.2+
+        d5ConstDiff A v' (fun w=>b (q.1,w)+d5ParamDir v a (q.1,w)) q.2
+      have hqa:=hQ (d5ParamDir v a) (d5CR_constDir hS hf.1 (v,0))
+      have hqb:=hQ (d5ParamDir v b) (d5CR_constDir hS hf.2.1 (v,0))
+      have hqaa:=hQ (d5ParamDir v (d5ParamDir v a)) (d5CR_constDir hS (d5CR_constDir hS hf.1 (v,0)) (v,0))
+      rw [d5ConstDiff_addAt _ _ (((hQ c hf.2.2).add hqb).differentiableAt (by simp)) ((contDiffAt_const.mul hqaa).differentiableAt (by simp)),
+        d5ConstDiff_addAt _ _ ((hQ c hf.2.2).differentiableAt (by simp)) (hqb.differentiableAt (by simp)),
+        d5ConstDiff_addAt _ _ ((hQ b hf.2.1).differentiableAt (by simp)) (hqa.differentiableAt (by simp))]
+      unfold L V d5ConstDiff
+      rw [show fderiv ℝ (fun w=> (1/2:ℂ)*d5ParamDir v (d5ParamDir v a) (q.1,w)) q.2=
+        (1/2:ℂ) • fderiv ℝ (fun w=>d5ParamDir v (d5ParamDir v a) (q.1,w)) q.2 from
+        by simpa only [smul_eq_mul] using fderiv_fun_const_smul (hqaa.differentiableAt (by simp)) (1/2:ℂ)]
+      simp only [_root_.smul_apply,smul_eq_mul,Finset.mul_sum]
+      ring_nf
+
+end ActualParamVerticalCommutativity
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
