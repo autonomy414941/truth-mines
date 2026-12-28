@@ -30,6 +30,10 @@ null `v` (in particular, all four-dimensional pure Einstein vacuum developments 
    `Area(B_end ∩ J^+(S)) ≤ 2 Area(S)`,
    allowing arbitrary focal points, caustics, cut points, and creases on `∂J^+(S)` and requiring
    neither affine completeness of the generators of `∂J^+(S)` nor a conformal completion.
+   The first-leg focusing and boundary-generator structure are related to Wall
+   (arXiv:1211.3494, Theorem 3) and Akers–Bousso–Halpern–Remmen (arXiv:1711.06689,
+   Theorem 1); the second forward leg bounds the entire shadow on the separately prescribed
+   sheet, rather than only a representative on the source null congruence.
 2. **Cauchy-Anchored Quantitative Retardation-Width Deficit and Uniform-Margin Asymptotic Exterior
    Invisibility (`S`-Independent Exterior Family):**
    Given an achronal Cauchy surface `A_cauchy ⊂ M` (`Achronal T A_cauchy ∧ T.IsCauchyOn A_cauchy univ`)
@@ -42,7 +46,7 @@ null `v` (in particular, all four-dimensional pure Einstein vacuum developments 
    hyperbolicity (`(J^-(S) ∪ J^+(S)) ∩ A_cauchy` is compact), and for **every** compact weakly future
    trapped `2`-surface `S ⊂ M`:
    - Eventually in `n`, every causally visible point `χ_n(u_p, R_n, 0) ∈ J^+(S)` satisfies
-     `R_n * min (u_{+,n} - u_p) (c₀ R_n) ≤ C₀ Area(S)` with explicit universal constants
+     `R_n * min (u_{+,n} - u_p) (c₀ R_n) ≤ C₀ Area(S)` with explicit constants
      `c₀, C₀ > 0` depending only on `(r_ang, c_lapse, c_met, C_met, C_shift)` (localizing any signal
      to within `O(Area(S) / R_n)` of `u_{+,n}` even on incomplete finite-`u_+` exteriors);
    - For every fixed positive retarded-time margin `Δu > 0`, eventually for all sufficiently large
@@ -52,8 +56,10 @@ null `v` (in particular, all four-dimensional pure Einstein vacuum developments 
      hyperbolicity hypothesis on a domain of outer communications `I^-(M_ext) ∩ I^+(M_ext)`, and without uniform-in-time
      order-one spherical trapped barriers (contrast Hawking & Ellis Proposition 9.2.1, Claudel
      `arXiv:gr-qc/0005031` Theorem 3.2, Chruściel–Delay–Galloway–Howard `arXiv:gr-qc/0001003`
-     Theorem 6.1, Chruściel–Galloway–Solis `arXiv:0808.3233` Theorems 6.1 & 6.4, and Wall
-     `arXiv:1211.3494` Theorem 3).
+     Theorem 6.1, and Chruściel–Galloway–Solis `arXiv:0808.3233` Theorems 6.1 & 6.4).
+     The strip parameters and margins are chart-relative; there is no prescribed common
+     null-infinity normalization, and no theorem that radiating vacuum developments satisfy
+     these exterior-family hypotheses.
 3. **Connected-Sheet Exact Attainment of the Factor `2` in 4D Pure Einstein Vacuum (`g.IsVacuum`):**
    There exists a connected smooth globally hyperbolic four-dimensional pure Einstein vacuum
    spacetime `(M, g)` (`g.IsVacuum`), a **connected** compact smooth weakly future trapped

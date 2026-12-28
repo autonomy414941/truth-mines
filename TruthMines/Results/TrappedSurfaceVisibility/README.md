@@ -12,13 +12,20 @@ null `v` (in particular, all four-dimensional pure Einstein vacuum developments 
 
 ### External Problem Context and Mathematical Delta
 
-In the four-dimensional Einstein vacuum **Weak Cosmic Censorship** program (D. Christodoulou,
-*Class. Quantum Grav.* **16** (1999), A23–A35, A26 & A34; J. Luk, *Proc. ICM* (2018), §4.4,
-Conjecture 4.8; Y. Shlapentokh-Rothman, *C. R. Mécanique* **353** (2025), 379–410, Conjecture 5),
-a foundational bridge between local interior trapped-surface formation (Christodoulou A34) and
-physical-spacetime future null infinity (Christodoulou A26) asks why compact weakly future trapped
-`2`-surfaces formed during gravitational collapse cannot send causal signals into an asymptotic
-exterior region when no conformal completion is assumed:
+The main theorem is a sharp two-stage causal-shadow area comparison advancing the
+null-congruence representative and seam comparisons of Wall (Theorem 3) and
+May–Penington–Sorce (Section 3.2), as well as the geometric non-visibility argument of
+Chruściel–Galloway–Solis (Theorems 6.1, 6.4), cited below. The quantitative conclusion
+is a chart-relative finite-window estimate under the supplied exterior-family
+hypotheses. It is not an unconditional strengthening of the qualitative exterior
+theorems, which have different assumptions.
+
+The four-dimensional Einstein vacuum **Weak Cosmic Censorship** program
+(D. Christodoulou, *Class. Quantum Grav.* **16** (1999), A23–A35, A26 & A34; J. Luk,
+*Proc. ICM* (2018), §4.4, Conjecture 4.8; Y. Shlapentokh-Rothman,
+*C. R. Mécanique* **353** (2025), 379–410, Definition 1.2 & Conjecture 5)
+provides the broader motivation, but neither formation of trapped surfaces nor
+normalized affine completeness of future null infinity is established here.
 
 - **Conformal non-visibility theorems require global conformal completions:** Hawking and Ellis
   (*The Large Scale Structure of Space-Time*, 1973, Proposition 9.2.1) asserted non-visibility of
@@ -46,24 +53,49 @@ exterior region when no conformal completion is assumed:
   domain of dependence alone, invisibility of a surface inside the complementary
   initial-data domain is immediate from causality; the claim concerns the causal shadow
   past that elementary regime.
-- **Horizon area control and null-sheet seams:** Chruściel–Delay–Galloway–Howard
+- **Boundary structure, representative area and two null sheets:** Akers–Bousso–Halpern–Remmen
+  ([arXiv:1711.06689](https://arxiv.org/pdf/1711.06689), Theorem 1) characterize the future boundary
+  of a compact acausal codimension-two source by orthogonal null generators with no earlier
+  focal point or crossing. That is an important antecedent of the normal-ray and focal-point
+  arguments here. The source in this statement need not be acausal; the proof only uses the
+  necessary normal-ray condition for a first arrival, and does not claim a new general
+  necessary-and-sufficient characterization. Wall
+  ([arXiv:1211.3494](https://arxiv.org/pdf/1211.3494), Theorem 3) bounds the area of an
+  extremal surface's null representative on an achronal slice under the null curvature and
+  generic conditions, accounting for loss of generators at collisions and caustics. The
+  weak non-expansion from the source to its first arrival on the sheet is the corresponding
+  first leg here. Chruściel–Delay–Galloway–Howard
   ([arXiv:gr-qc/0001003](https://arxiv.org/pdf/gr-qc/0001003), Theorem 6.1) compare sections
-  of a single horizon, including the Alexandrov divergence and multiplicities on rough
-  horizons. Minguzzi ([arXiv:1406.5919](https://arxiv.org/pdf/1406.5919), Theorems 13–14)
-  treats finite-perimeter domains in a past horizon. Wall
-  ([arXiv:1211.3494](https://arxiv.org/pdf/1211.3494), Theorem 3) concerns generalized
-  entropy on a causal horizon. May–Penington–Sorce
-  ([arXiv:1912.05649](https://arxiv.org/pdf/1912.05649), Section 3.2, equations 3.19–3.22)
-  use an especially close two-stage null-membrane seam estimate with caustics and ridges,
-  where the second leg runs backwards on a particular causal horizon. These are substantive
-  prior ingredients. The precise statement here is a bulk shadow bound for an arbitrary
-  prescribed smooth incoming sheet starting outside the causal future of a weakly future
-  trapped source. Its proof independently handles transverse first-entry points on the
-  possibly nonsmooth source causal boundary, including the first focal endpoint, and
-  shows that a given source-normal ray cannot be counted twice. The second area transport
-  proceeds forward on the prescribed sheet and includes the *entire* causal shadow,
-  not a comparison between two regular cuts of the same horizon. It also yields the
-  quantitative finite-window estimate below.
+  of a single horizon by spacelike hypersurfaces, including the Alexandrov divergence
+  and multiplicities on rough horizons. Minguzzi
+  ([arXiv:1406.5919](https://arxiv.org/pdf/1406.5919), Theorems 13–14) treats
+  finite-perimeter domains in a past horizon. May–Penington–Sorce
+  ([arXiv:1912.05649](https://arxiv.org/pdf/1912.05649), Section 3.2, equations 3.18–3.22)
+  use a close two-stage null-membrane seam estimate with caustics and ridges, where the
+  second leg runs backwards on a particular causal horizon. These are substantive prior
+  ingredients, not merely superficially related results.
+
+  The distinction is the bound for the entire shadow on a final spacelike cut of a
+  separately prescribed smooth embedded achronal forward incoming null sheet with no
+  caustics over its given parameter domain. Its intersection with the source's causal
+  boundary need not itself be a regular spacelike section. The proof establishes a
+  genuine first-entry covering for every visible generator (including one first entering at
+  the final cut), transversality of the source-normal rays to the incoming sheet, and
+  single-hit uniqueness even when the source boundary has a crease or its first focal
+  endpoint. Sheet projection then proceeds forward, with non-expansion, from that entry
+  to the actual end cut. Thus neither bounding one regular horizon section nor applying
+  the two-leg estimate in its original backward causal-horizon setting directly gives
+  the stated conclusion. The finite-window strip estimate is an application of this
+  area comparison, not a new qualitative censorship principle.
+
+| Antecedent | Mathematical comparison | Distinction in the present statement |
+| --- | --- | --- |
+| Wall, Theorem 3 | One null representative on an achronal slice; generator loss at caustics/collisions | First-entry coverage on a separately prescribed forward incoming sheet and then projection to its end cut; weak nonpositive expansions |
+| Akers et al., Theorem 1 | Characterization for compact acausal source using normal rays and earlier conjugate/crossing exclusions | No source acausality assumption; transverse first-entry construction and counting for a second sheet |
+| Chruściel–Delay–Galloway–Howard, Theorem 6.1 | Area comparison with Alexandrov divergence and multiplicity on a single horizon between embedded achronal spacelike sections | Source-to-incoming-sheet first-arrival geometry rather than a comparison of sections of a single horizon |
+| Minguzzi, Theorems 13–14 | Past-horizon domains with finite perimeter | The forward projection bounds a bulk causal shadow, not only a horizon domain |
+| May–Penington–Sorce, Section 3.2 | Two-null-sheet seam and collisions; second leg backwards on a causal horizon | Arbitrary prescribed smooth embedded achronal forward second sheet with nonpositive initial expansion, including first-hit and source-normal multiplicity control |
+| Chruściel–Galloway–Solis, Theorems 6.1, 6.4 | Qualitative conformal or full-exterior non-visibility | Chart-relative quantitative finite-window bound under a supplied Cauchy-anchored family of incoming sheets; different, not proven weaker, hypotheses |
 
 Working strictly in the **physical** globally hyperbolic four-dimensional spacetime `(M, g)` with
 no conformal completion, no affine-completeness assumption on generators of `∂J^+(S)`, and no
@@ -78,7 +110,7 @@ non-expanding forward projection along `N` to establish:
    future null expansions (`θ_±(S) ≤ 0`) and every smooth embedded achronal future-directed null
    hypersurface sheet `N ⊂ M \ S` whose starting cut `{τ = 0}` lies outside `J^+(S)` and has
    nonpositive initial null expansion (`θ_N|_{B_start} ≤ 0`), the induced `2`-area of the **entire
-   bulk causal-future shadow** `B_end ∩ J^+(S)` (including interior points in `I^+(S)`) is at most
+   bulk causal-future shadow** `B_end ∩ J^+(S)` (including any interior points in `I^+(S)`) is at most
    `2 Area(S)` (with `Area(S) < ∞`).
 2. **Cauchy-Anchored Quantitative Retardation-Width Deficit and Uniform-Margin Asymptotic Exterior
    Invisibility (`S`-Independent Exterior Family):**
@@ -107,7 +139,9 @@ non-expanding forward projection along `N` to establish:
    sheet (`ConnectedSpace B₀`, `CompactSpace B₀`) on a nonorientable spacetime and with a one-sided spatial source, as
    allowed by the claim. At the fixed initial normal distance 1, the end parameter 3/4 puts the
    entire end cut in the actual causal future J⁺(S), attaining exact equality
-   `Area(B_end ∩ J^+(S)) = 2 Area(S) > 0`.
+   `Area(B_end ∩ J^+(S)) = 2 Area(S) > 0`. The example is marginal and one-sided;
+   optimality among strictly trapped sources or among two-sided sources with connected
+   generator base is not asserted.
 4. **Joint Curved 4D Pure Einstein Vacuum (`g.IsVacuum`, `Riem|_S ≠ 0`) Schwarzschild Witness:**
    A single connected globally hyperbolic four-dimensional pure-vacuum (`g.IsVacuum`) Cartesian
    Kerr–Schild Schwarzschild spacetime (`M = ℝ × (ℝ³ \ {0})`, `2m = 1`) with global spacelike Cauchy
@@ -115,7 +149,11 @@ non-expanding forward projection along `N` to establish:
    `CauchyExteriorStripFamily` with `R_n → +∞`, `u_{-,n} → -∞`, `u_{+,n} → +∞` and connected `S²`
    incoming null sheets anchored on `A_cauchy`, and (ii) inside `I^+(A_cauchy)`, a connected compact
    round **strictly** future trapped `2`-sphere `S = {t = 1, r = 1/2}` (`θ_±(S) < 0`) on which the
-   Riemann curvature tensor is everywhere nonzero.
+   Riemann curvature tensor is everywhere nonzero. This is a satisfiability witness, not
+   a new censorship regime: the sphere at r = 1/2 is already confined by the radial cone.
+   The strip-family assumptions are verified in this particular vacuum model; they are not
+   derived here for dynamical radiating developments. Divergent endpoints in independently
+   parameterized charts do not on their own describe a common physical null infinity.
 
 ## Proof organization
 
