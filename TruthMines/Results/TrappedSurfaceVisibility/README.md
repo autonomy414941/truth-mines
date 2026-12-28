@@ -105,8 +105,8 @@ non-expanding forward projection along `N` to establish:
    in which the connected compact marginal torus `S = {t = x = 0}` (`θ_±(S) = 0`) has half the
    covering torus area and the two mirror incoming sheets descend to **one connected** compact torus
    sheet (`ConnectedSpace B₀`, `CompactSpace B₀`) on a nonorientable spacetime and with a one-sided spatial source, as
-   allowed by the claim. At initial normal distance a > 0, the end parameter 3a/4 puts the
-   entire end cut strictly in I⁺(S), attaining exact equality
+   allowed by the claim. At the fixed initial normal distance 1, the end parameter 3/4 puts the
+   entire end cut in the actual causal future J⁺(S), attaining exact equality
    `Area(B_end ∩ J^+(S)) = 2 Area(S) > 0`.
 4. **Joint Curved 4D Pure Einstein Vacuum (`g.IsVacuum`, `Riem|_S ≠ 0`) Schwarzschild Witness:**
    A single connected globally hyperbolic four-dimensional pure-vacuum (`g.IsVacuum`) Cartesian
@@ -116,3 +116,31 @@ non-expanding forward projection along `N` to establish:
    incoming null sheets anchored on `A_cauchy`, and (ii) inside `I^+(A_cauchy)`, a connected compact
    round **strictly** future trapped `2`-sphere `S = {t = 1, r = 1/2}` (`θ_±(S) < 0`) on which the
    Riemann curvature tensor is everywhere nonzero.
+
+## Proof organization
+
+- The universal bound uses the actual first-arrival and normal-generator
+  construction (`FirstArrival`), Jacobi focusing (`JacobiFocusing`), the
+  area formula (`AreaMeasure`) and first-entry projection (`ShadowAreaBound`).
+  `ExteriorCensorship` supplies the quantitative strip-fan estimate;
+  `cauchy_exterior_strip_censorship_of_ncc` connects it to the same bound.
+- `TwistedFlatAtlas`, `TwistedFlatMetric` and `TwistedFlatCausality` use
+  the genuine free discrete glide action on Cartesian spacetime, including
+  the Lorentzian metric and curvature, all native causal lifts and compact
+  causal diamonds. `TwistedFlatTorus`, `TwistedFlatAreas` and
+  `TwistedFlatSheet` prove the embedded compact two-dimensional torus
+  geometry, affine null generators, zero source expansion and the exact
+  ratio of induced area measures. `TwistedFlatVisibility.sharpness_witness`
+  is the precise third clause, including connectedness, achronality, the
+  initial cut outside the causal future, and the whole visible final cut.
+- `SchwarzschildMetric`, `SchwarzschildVacuum` and `SchwarzschildCauchy`
+  establish the native ingoing Schwarzschild spacetime and its global
+  Cauchy level. `SchwarzschildSphere`, `SchwarzschildAngularConnection`
+  and `SchwarzschildTrappedSphere` verify all tangent and expansion
+  conditions for the actual unit-sphere parametrization. The native
+  radial field in `SchwarzschildRadialConnection` gives the nonzero
+  curvature identity R(K,T)K = -K/r³. `SchwarzschildTortoise`,
+  `SchwarzschildStereographic` and `SchwarzschildDoubleNull` compute the
+  globally smooth exterior coordinate map and its physical metric;
+  the Cauchy-anchored incoming sheets and the uniform strip family are
+  assembled from these calculations.
