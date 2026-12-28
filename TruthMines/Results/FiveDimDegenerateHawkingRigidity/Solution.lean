@@ -15,8 +15,7 @@ public theorem diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets :
 
 public theorem smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity :
     Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity :=
-  nativeHawking_claim2_of_vanishing5 (fun D P hΩ hIrr hsub hAs hBs hA hB =>
-    nativePreparedIK_field_vanishes5 D P hΩ hIrr hsub hAs hBs hA hB)
+  nativeHawking_claim2_of_vanishing5 (@nativePreparedIK_field_vanishes5)
 
 public theorem sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy :
     Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy :=
