@@ -562,3 +562,30 @@ the witness theorem types and axioms, and the empty external claim
 dependency list agree exactly with the first Ready revision.
 No unproved or externally assumed claim is used. The source revision
 `4eccc0082288` contains the verified dependency cleanup.
+
+The third Ready revision additionally audits each source-written declaration
+against the actual compiled closure and retained source. It removes 92
+unused declarations (including an obsolete conversion instance) across
+40 files, including the separate non-Ricci-flatness positivity proof, the
+alternative radial-gradient expansion, the former scalar/two-torus
+Carleman alternatives, and their exclusive dependencies. The actual
+Colling subcritical calibration and native cap estimates are retained.
+The second revision's module-membership check alone was not evidence
+that every declaration was used. After the declaration cleanup, the
+entire compiled dependency graph is exactly the same: 407 starting
+entries, the identical 4,417 package constants and dependency edges,
+and all 301 modules. The only retained source-written declarations outside
+this closure (apart from the protected headline, specification and witness
+files) are 20 definitional simplification helpers explicitly used in
+the retained source or required during elaboration: eleven coordinate
+application lemmas, six transport contraction rewrites, the packed-tensor
+and rotation application lemmas, and the radial-flow application simp
+lemma (whose removal failed actual elaboration). Generated structure
+projections, recursors and equation theorems are not independent results.
+
+The 301 targets build successfully again (3,515 jobs, zero warnings/errors),
+and all 301 pass the compiled-only kernel audit with 2,656 reports using
+only the standard axioms. The two exact claims, 81 expanded definitions
+and all witness theorem types and axioms remain unchanged. The three
+protected source blobs remain byte-identical to the first Ready head.
+The verified source revision is `76a1301962ab`.
