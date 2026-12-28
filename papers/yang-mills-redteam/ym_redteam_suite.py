@@ -17874,8 +17874,9 @@ def _load_frontier_foils():
             run_foil59_gear1_u1_b8_girth_transverse_balanced_bits_adj_and_gear3_vacant_01105_wilson117475_audit as _f59,
             run_foil60_gear1_u1_285_signed_curls_vertex_pairs_39_diag_blocks_vmf_skew_jumps_and_suffix_fisher_audit as _f60,
             run_foil61_gear3_reflected_0182_wilson118_gear1_unmod_score_exchange_hit_and_gear2_hemisphere_soliton_audit as _f61,
+            run_foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit as _f62,
         )
-        return _f47, _f48, _f49, _f50, _f51, _f52, _f53, _f54, _f55, _f56, _f57, _f58, _f59, _f60, _f61
+        return _f47, _f48, _f49, _f50, _f51, _f52, _f53, _f54, _f55, _f56, _f57, _f58, _f59, _f60, _f61, _f62
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils", p)
@@ -17898,6 +17899,7 @@ def _load_frontier_foils():
             mod.run_foil59_gear1_u1_b8_girth_transverse_balanced_bits_adj_and_gear3_vacant_01105_wilson117475_audit,
             mod.run_foil60_gear1_u1_285_signed_curls_vertex_pairs_39_diag_blocks_vmf_skew_jumps_and_suffix_fisher_audit,
             mod.run_foil61_gear3_reflected_0182_wilson118_gear1_unmod_score_exchange_hit_and_gear2_hemisphere_soliton_audit,
+            mod.run_foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit,
         )
 
 
@@ -17917,6 +17919,7 @@ def _load_frontier_foils():
     run_foil59_gear1_u1_b8_girth_transverse_balanced_bits_adj_and_gear3_vacant_01105_wilson117475_audit,
     run_foil60_gear1_u1_285_signed_curls_vertex_pairs_39_diag_blocks_vmf_skew_jumps_and_suffix_fisher_audit,
     run_foil61_gear3_reflected_0182_wilson118_gear1_unmod_score_exchange_hit_and_gear2_hemisphere_soliton_audit,
+    run_foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit,
 ) = _load_frontier_foils()
 
 
@@ -17999,6 +18002,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil59 = run_foil59_gear1_u1_b8_girth_transverse_balanced_bits_adj_and_gear3_vacant_01105_wilson117475_audit()
     foil60 = run_foil60_gear1_u1_285_signed_curls_vertex_pairs_39_diag_blocks_vmf_skew_jumps_and_suffix_fisher_audit()
     foil61 = run_foil61_gear3_reflected_0182_wilson118_gear1_unmod_score_exchange_hit_and_gear2_hemisphere_soliton_audit()
+    foil62 = run_foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -19189,9 +19193,23 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f61_229["u1_64_A_S_W_and_gcloud_err"][3] < 3e-6 and f61_229["gauss_hess_err_and_hs_ratio"][0] < 1e-12 and f61_229["gauss_hess_err_and_hs_ratio"][1] >= 1.0
     assert max(f61_230["revmart_bregman_mid_errs"]) < 2e-10 and 8.086 < f61_230["thresh_8087_hit_c1_and_hgram_err"][0] < 8.087 and f61_230["thresh_8087_hit_c1_and_hgram_err"][2] < 2e-5
     assert f61_231["g96_p1_blocks_and_cone_rows"] == [12, 85] and f61_231["soliton_R_vs_Ccrit_and_Sceil"][0] > f61_231["soliton_R_vs_Ccrit_and_Sceil"][1]
+    # Foil 62 (RT-232..RT-238) Gear 3 through 1.18238 (dots s=9,14,32), Gear 1 columns/chord/latitude 1.098, info loss, affinity, odd circle, .647/.650 barriers, & 1,761-node double-flux cover
+    f62_232 = foil62["rt232_gear3_directed_endpoints_incidences_118238_and_dots_s"]
+    f62_233 = foil62["rt233_gear1_whole_columns_analytic_chord_and_product_tilts"]
+    f62_234 = foil62["rt234_gear1_two_neighbor_latitude_1098_certificate"]
+    f62_235 = foil62["rt235_gear1_ordinary_torus_infoloss_and_affinity_gram"]
+    f62_236 = foil62["rt236_gear1_odd_circle_fractional_fisher_and_link_sum"]
+    f62_237 = foil62["rt237_gear1_local_action_spin_barriers_647_and_periodic_affinity_650"]
+    f62_238 = foil62["rt238_gear1_adaptive_cover_1761_and_4to8_stein_mesh_zero"]
+    assert f62_232["occupy_rows_and_630_ranks"] == [10, [3, 5]] and f62_232["w118238_and_dots_scales_118_1182_118238"][0] < 0.020196 and f62_232["w118238_and_dots_scales_118_1182_118238"][1:] == [9, 14, 32]
+    assert f62_233["two_branch_constant_and_allowances"][0] < 1.171573 and f62_233["s1_sep_max_and_s3_bridge_err"] == [1.0, 0.0]
+    assert f62_234["cells_20000_max_T_and_two_tail_ub"][0] == 20000 and f62_234["cells_20000_max_T_and_two_tail_ub"][2] < 1.098 and f62_234["latdiag_max_comp_loss_and_Bstar_allowance"][0] <= 0.469
+    assert max(f62_235["hint_err_and_affinity_worst_viol"]) < 2e-10 and f62_236["hfrac_quadrature_max_err"] < 1e-4
+    assert f62_237["cell_plaqs_106_and_staro200_top"] == [106, 6486] and f62_237["eta_allowances_rho4_and_9pi2_22"][0] == 3.35
+    assert f62_238["cover_4d_su2_deg_depth_nodes_margin"][:3] == [108, 19, 1761] and f62_238["stein_div_err_and_asym_zeros_L3_L4"][0] < 1e-6
 
     return {
-        "status": "ALL_61_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_62_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19254,6 +19272,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil59_gear1_u1_b8_girth_transverse_balanced_bits_adj_and_gear3_vacant_01105_wilson117475_audit": foil59,
         "foil60_gear1_u1_285_184_cyl_vertex_pairs_39_diag_vmf_skew_jumps_and_suffix_fisher_audit": foil60,
         "foil61_gear3_reflected_0182_wilson118_gear1_unmod_score_exchange_hit_and_gear2_hemisphere_soliton_audit": foil61,
+        "foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit": foil62,
     }
 
 
