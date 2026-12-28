@@ -176,7 +176,7 @@ theorem memLayer_unitary_eq_one {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     abnLayerUnitary (ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩) = 1 :=
   abnLayerUnitary_one_of_all _ (ftConcatVerifierLayersL_idle_mem hqD hMem)
 
-private theorem ideal_prefix_mem_identity {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+theorem ideal_prefix_mem_identity {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (hMem : 6*L+1 < D) (ξ : ABNOut (2^D) → ℂ) :
     abnCircuitRangeApply (ftConcatVerifierLayersL false D L) 0 (6*L+2) ξ =
       abnCircuitRangeApply (ftConcatVerifierLayersL false D L) 0 (6*L+1) ξ := by
