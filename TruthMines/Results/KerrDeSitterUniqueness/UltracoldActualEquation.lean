@@ -31,7 +31,8 @@ theorem srcReg_horizons (y:ℝ):orbD 0 (srcReg S) (0,y)=0 ∧ orbD 0 (srcReg S) 
     obtain ⟨e,f,g,h⟩:=S.v₀_reflected x y
     unfold srcReg
     exact ⟨by rw [a,e],by rw [b,f],by rw [c,g],by rw [d,h]⟩
-  exact reflected_derivativeX_zero (srcReg_smooth S) ref y
+  exact ⟨reflected_derivativeX_zero (srcReg_smooth S) ref (p:=(0,y)) (by simp),
+    reflected_derivativeX_zero (srcReg_smooth S) ref (p:=(π,y)) (by simp)⟩
 
 theorem srcK_germ (p:OrbitPlane)(hp:p∈Exterior):
     srcK S=ᶠ[𝓝 p] fun z=>srcReg S z+log (sin z.2):=by
@@ -73,7 +74,13 @@ theorem srcK_lap (p:OrbitPlane)(hp:p∈Exterior):
   change S.μ⁻¹^2*orbD 0 (orbD 0 (srcK S)) p+orbD 1 (orbD 1 (srcK S)) p=_
   unfold orbD
   rw [hx.fderiv_eq,d'.fderiv]
-  simp [planarBasis]
+  simp [planarBasis,div_eq_mul_inv]
+  have e0:orbD 0 (srcReg S)=fun q=>fderiv ℝ (srcReg S) q (1,0):=by
+    funext q; simp [orbD,planarBasis]
+  have e1:orbD 1 (srcReg S)=fun q=>fderiv ℝ (srcReg S) q (0,1):=by
+    funext q; simp [orbD,planarBasis]
+  rw [e0,e1]
+  ring
 
 theorem srcK_field_dir (p:OrbitPlane)(hp:p∈Exterior)(i:OrbitSlot):
     orbD i (srcK S) p=orbD i S.a p+orbD i S.V p/S.V p:=by
@@ -82,7 +89,7 @@ theorem srcK_field_dir (p:OrbitPlane)(hp:p∈Exterior)(i:OrbitSlot):
   change HasFDerivAt (srcK S) _ p at d
   unfold orbD
   rw [d.fderiv]
-  simp [div_eq_mul_inv,mul_comm,mul_left_comm]
+  simp [div_eq_mul_inv,mul_comm]
 
 theorem srcK_field_second (p:OrbitPlane)(hp:p∈Exterior)(i:OrbitSlot):
     orbD i (orbD i (srcK S)) p=orbD i (orbD i S.a) p+orbD i (orbD i S.V) p/S.V p-
@@ -92,11 +99,15 @@ theorem srcK_field_second (p:OrbitPlane)(hp:p∈Exterior)(i:OrbitSlot):
   have da:=((orbD_smooth S.a_smooth i).differentiable (by simp) p).hasFDerivAt
   have dv:=((orbD_smooth (V_smooth S) i).differentiable (by simp) p).hasFDerivAt
   have v:=((V_smooth S).differentiable (by simp) p).hasFDerivAt
-  have d:=da.add (dv.div v (V_pos S hp).ne')
-  have dd:HasFDerivAt (orbD i (srcK S)) _ p:=d.congr_of_eventuallyEq e
+  have vi:=((hasDerivAt_id (S.V p)).inv (V_pos S hp).ne').comp_hasFDerivAt p v
+  have d:=da.add (dv.mul vi)
+  change HasFDerivAt (fun q=>orbD i S.a q+orbD i S.V q*(S.V q)⁻¹) _ p at d
+  have ee:orbD i (srcK S)=ᶠ[𝓝 p] fun q=>orbD i S.a q+orbD i S.V q*(S.V q)⁻¹:=by
+    simpa only [div_eq_mul_inv] using e
+  have dd:=d.congr_of_eventuallyEq ee
   unfold orbD
   rw [dd.fderiv]
-  simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,smul_eq_mul]
+  simp only [add_apply,smul_apply,smul_eq_mul,Function.comp_apply,Pi.inv_apply,id_eq,orbD]
   field_simp [(V_pos S hp).ne']
   ring
 
@@ -121,8 +132,7 @@ theorem actual_routhian (p:OrbitPlane)(hp:p∈Exterior):
     unfold conformalEqA at E
     unfold conformalEqV at F
     rw [srcK_field_lap S p hp]
-    field_simp [(U_pos S hp).ne',(V_pos S hp).ne'] at E F ⊢
-    linear_combination  S.V p*E+F
+    linear_combination (norm := (field_simp [(U_pos S hp).ne',(V_pos S hp).ne'];ring)) E+(S.V p)⁻¹*F
   · have eq:=conformal_areaEigen_of_eqV_eqU S.μ S.Λ (Y:=T0.Y) (a:=S.a)
       (((U_smooth S).of_le (by simp)).contDiffAt : ContDiffAt ℝ 2 S.U p)
       (((V_smooth S).of_le (by simp)).contDiffAt : ContDiffAt ℝ 2 S.V p)
@@ -148,7 +158,7 @@ theorem source_inequality (ε:ℝ)(hε:ε^2=1)(x y:ℝ)(hp:(x,y)∈Exterior):
   change S.μ⁻¹^2*orbD 0 (orbD 0 (srcReg S)) p+orbD 1 (orbD 1 (srcReg S)) p-
     1/(sin p.2)^2+S.Λ*exp (2*S.a p)+(1/4)*((2*orbD 1 S.V p/S.V p)^2+
       (ε*orbD 1 T0.Y p/S.V p^2)^2)≤0
-  rw [div_pow,mul_pow,hε,one_mul]
+  simp only [div_pow,mul_pow,hε,one_mul]
   calc
     _=-(S.μ⁻¹^2*(orbD 0 S.V p)^2/(S.V p)^2+S.μ⁻¹^2*(orbD 0 T0.Y p)^2/(4*S.V p^4)):=by
       linear_combination e
@@ -170,7 +180,7 @@ theorem Kdiff_rate (x:ℝ){y:ℝ}(hy:y∈Icc 0 π):
 theorem Kdy_rate (x:ℝ){y:ℝ}(hy:y∈Ioo 0 π):
     HasDerivAt (fun y=>Kdy S C (x,y)) (Kyy S C (x,y)) y:=by
   have hs:ContDiffAt ℝ ∞ (deriv (refReg C S.Λ)) y:=
-    (refReg_smoothAt C S.Λ S.Λ_pos (Ioo_subset_Icc_self hy)).deriv (by simp)
+    (refReg_smoothAt C S.Λ S.Λ_pos (Ioo_subset_Icc_self hy)).derivWithin (by simp)
   exact (sliceY_hasDeriv (orbD_smooth (srcReg_smooth S) 1) x y).sub (hs.differentiableAt (by simp)).hasDerivAt
 
 theorem deltaK_identity (hs:0<scale)(x:ℝ){y:ℝ}(hy:y∈Icc 0 π):

@@ -28,7 +28,7 @@ theorem rectangle_swap {F:OrbitPlane→ℝ}(hF:Continuous F):
     (∫ x in (0:ℝ)..π,∫ y in (0:ℝ)..π,F (x,y))=
       ∫ y in (0:ℝ)..π,∫ x in (0:ℝ)..π,F (x,y):=by
   apply intervalIntegral_intervalIntegral_swap
-  rw [uIoc_of_le pi_pos.le,uIoc_of_le pi_pos.le]
+  rw [uIoc_of_le pi_pos.le]
   exact (hF.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
     (Set.prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
 
@@ -74,7 +74,7 @@ theorem weighted_Kxx_integral:
   rw [rectangle_swap f]
   have e:∀y:ℝ,(∫ x in (0:ℝ)..π,F (x,y))=0:=by
     intro y
-    unfold F
+    change (∫ x in (0:ℝ)..π,S.μ⁻¹^2*W C y*Kxx S (x,y))=0
     rw [intervalIntegral.integral_const_mul,Kxx_x_integral S y,mul_zero]
   simp [e]
 
@@ -92,9 +92,9 @@ theorem integrated_comparison (T0:GlobalTwist S)(scale ε:ℝ)(hs:0<scale)(hε:�
   have h:∀x∈Ioo 0 π,(∫ y in (0:ℝ)..π,G (x,y))≤M:=fun x hx=>slice_comparison S C T0 scale ε hs hε hm x hx
   have h' :∀x∈Icc 0 π,(∫ y in (0:ℝ)..π,G (x,y))≤M:=by
     intro x hx
-    apply le_on_closure h (slice_integral_cont cG) continuous_const
+    apply le_on_closure h (slice_integral_cont cG).continuousOn continuousOn_const
     rwa [closure_Ioo pi_pos.ne]
-  have e:=intervalIntegral.integral_mono_on pi_pos.le (slice_integral_cont cG).intervalIntegrable
+  have e:=intervalIntegral.integral_mono_on pi_pos.le ((slice_integral_cont cG).intervalIntegrable 0 π)
     intervalIntegrable_const h'
   have inner (x:ℝ):(∫ y in (0:ℝ)..π,G (x,y))=
       (∫ y in (0:ℝ)..π,F (x,y))+(∫ y in (0:ℝ)..π,D S C (x,y)):=by

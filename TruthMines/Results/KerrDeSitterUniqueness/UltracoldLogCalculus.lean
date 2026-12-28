@@ -44,7 +44,7 @@ theorem refReg_rate (hΛ:0<Λ){y:ℝ}(hy:y∈Ioo 0 π):
     HasDerivAt (refReg C Λ) (deriv (W C) y/W C y-cos y/sin y) y:=by
   have eg:refReg C Λ=ᶠ[𝓝 y] fun z=>log (c C*sqrt (r2 Λ)*sqrt (K Λ))+log (W C z)-log (sin z):=by
     filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz using refReg_identity C Λ hΛ hz
-  have d:=((((W_smooth C).differentiable (by simp) y).hasDerivAt.log (W_pos C hy).ne').const_add _).sub
+  have d:=((((W_smooth C).differentiable (by simp) y).hasDerivAt.log (W_pos C hy).ne').const_add (log (c C*sqrt (r2 Λ)*sqrt (K Λ)))).sub
     ((hasDerivAt_sin y).log (sin_pos_of_pos_of_lt_pi hy.1 hy.2).ne')
   exact d.congr_of_eventuallyEq eg
 
@@ -63,6 +63,6 @@ theorem refReg_second (hΛ:0<Λ){y:ℝ}(hy:y∈Ioo 0 π):
   have h:=ref_energy_identity C Λ hΛ hy
   have s:=sin_sq_add_cos_sq y
   field_simp [(W_pos C hy).ne',(sin_pos_of_pos_of_lt_pi hy.1 hy.2).ne'] at h ⊢
-  linear_combination -(sin y)^2*h+4*(W C y)^2*s
+  linear_combination (sin y)^2*h+4*(W C y)^2*s
 
 end TruthMines.Results.KerrDeSitterUniqueness.UltracoldComparison

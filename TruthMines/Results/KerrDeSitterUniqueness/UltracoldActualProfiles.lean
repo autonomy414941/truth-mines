@@ -69,6 +69,7 @@ theorem diff_rate (x y:ℝ):HasDerivAt (diff S C T0 scale ε x)
     (sin y^3*diffFac S C scale ε x y) y:=by
   have d:=((sliceY_hasDeriv T0.smooth x y).const_mul ε).sub ((refY_rate C S.Λ y).const_mul scale)
   convert d using 1
+  · rfl
   unfold diffFac
   rw [T0.dy,←refv_sq C S.Λ S.Λ_pos]
   unfold twistY refj W TwoHorizonStationaryAxisymmetricDeSitterSpacetime4.V
@@ -80,12 +81,15 @@ theorem diff_axis_jets (x a:ℝ)(ha:sin a=0):
   have e:deriv (diff S C T0 scale ε x)=fun y=>sin y^3*diffFac S C scale ε x y:=
     funext (fun y=>(diff_rate S C T0 scale ε x y).deriv)
   constructor
-  · rw [e,ha];norm_num
+  · rw [e]
+    change sin a^3*diffFac S C scale ε x a=0
+    rw [ha];norm_num
   · rw [e]
     have d:=((hasDerivAt_sin a).pow 3).mul
       (((diffFac_smooth S C scale ε x).differentiable (by simp) a).hasDerivAt)
+    change HasDerivAt (fun y=>sin y^3*diffFac S C scale ε x y) _ a at d
     rw [d.deriv,ha]
-    norm_num
+    norm_num [Pi.pow_apply,ha]
 
 theorem matched_axis_diff (x:ℝ)
     (hm:4*(ε*T0.J)=scale*sqrt t/S.Λ):
@@ -93,7 +97,9 @@ theorem matched_axis_diff (x:ℝ)
   obtain ⟨a,b⟩:=refY_axes C S.Λ S.Λ_pos
   unfold diff
   rw [T0.axisLeft,T0.axisRight,a,b]
-  constructor <;> linear_combination -hm <;> ring
+  constructor
+  · linear_combination -hm
+  · linear_combination hm
 
 theorem Vnorm_continuousAt (hs:0<scale)(x:ℝ)
     (hm:4*(ε*T0.J)=scale*sqrt t/S.Λ){y:ℝ}(hy:y∈Icc 0 π):
@@ -102,7 +108,8 @@ theorem Vnorm_continuousAt (hs:0<scale)(x:ℝ)
   have f:=diff_smooth S C T0 scale ε x
   have zeros:=matched_axis_diff S C T0 scale ε x hm
   have divform : Vnorm S C T0 scale ε x = fun y=> (diff S C T0 scale ε x y/(sin y)^2)/(scale*(refv C S.Λ y)^2):=by
-    funext y;unfold Vnorm;rw [mul_pow,div_div_eq_div_mul];congr 1;ring
+    funext y
+    simp [Vnorm,div_eq_mul_inv,mul_inv_rev,mul_pow,mul_assoc,mul_comm,mul_left_comm]
   rw [divform]
   apply ContinuousAt.div _ (continuousAt_const.mul (hv.continuousAt.pow 2))
     (mul_ne_zero hs.ne' (pow_ne_zero 2 (refv_pos C S.Λ S.Λ_pos hy).ne'))
@@ -142,7 +149,6 @@ theorem Z_rate (hs:0<scale)(x:ℝ){y:ℝ}(hy:y∈Ioo 0 π):
   unfold Uvel
   norm_num
   field_simp [hs.ne',(refH_pos C S.Λ S.Λ_pos hy).ne',hV.ne']
-  ring
 
 theorem Vnorm_rate (hs:0<scale)(x:ℝ){y:ℝ}(hy:y∈Ioo 0 π):
     HasDerivAt (Vnorm S C T0 scale ε x)
@@ -158,8 +164,8 @@ theorem Vnorm_rate (hs:0<scale)(x:ℝ){y:ℝ}(hy:y∈Ioo 0 π):
   convert e using 1
   rw [(Z_germ S C scale hs x hy).eq_of_nhds,Vnorm_eq S C T0 scale ε x y]
   unfold Jvel diff
-  field_simp [hs.ne',(refH_pos C S.Λ S.Λ_pos hy).ne',hV.ne']
-  ring
+  simp only [Pi.sub_apply]
+  field_simp [hs.ne',(refH_pos C S.Λ S.Λ_pos hy).ne']
 
 theorem actual_support (hs:0<scale)(x:ℝ){y:ℝ}(hy:y∈Ioo 0 π):
     ∃ e f:ℝ,
@@ -178,7 +184,6 @@ theorem actual_support (hs:0<scale)(x:ℝ){y:ℝ}(hy:y∈Ioo 0 π):
   have F:(refj C y+(Z S C scale x y*Jvel S T0 ε x y-refj C y-Vnorm S C T0 scale ε x y*refUrate C y)+
       refUrate C y*Vnorm S C T0 scale ε x y)/Z S C scale x y=Jvel S T0 ε x y:=by
     field_simp [hp.ne'];ring
-  dsimp only at h
   rw [E,F] at h
   exact h
 

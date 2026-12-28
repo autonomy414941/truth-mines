@@ -218,7 +218,7 @@ theorem support {z v:ℝ→ℝ}{x z' v':ℝ}
     two_frame_norm (n x) (m x) u j norm]
   have h:=direction_energy (α:=u*n x+j*m x) (β:=-u*m x+j*n x)
     (ω:=n x*md-m x*nd-j) (l:=l) ccosh (sinh_arsinh _).symm d0
-  convert h using 1 <;> ring
+  convert h using 1; ring
 
 
 end TruthMines.Results.KerrDeSitterUniqueness.UltracoldComparison.Hyperbolic
