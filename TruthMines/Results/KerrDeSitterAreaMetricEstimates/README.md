@@ -1,5 +1,11 @@
 # All-spin smaller-horizon meridian minimality and sharp area–spin bound
 
+**Preserved verification checkpoint, not a new-result submission.**
+The independent proof is kernel-checked, but the prior work identified
+below gives the rotating geometric conclusion in a stronger setting.
+The present implementation is retained as support for the unresolved
+Kerr–de Sitter uniqueness programme; it is not a claim of novelty.
+
 ## Exact claim and scope
 
 The parent problem is the positive-cosmological-constant rotating
@@ -52,10 +58,12 @@ this intrinsic orbit-distance assertion, not every embedded
 surface in a global homology class.
 
 The numerical area–angular-momentum inequality is the known sharp
-positive-Λ horizon bound. The advance is proving the relevant
-global area minimality and closed meridian index inequality in the
-rotating circular vacuum geometry, and deriving the sharp horizon
-bound without separately assuming MOTS stability. We do not
+positive-Λ horizon bound. The kernel proof establishes global area minimality and the closed
+meridian index inequality in the rotating circular vacuum geometry,
+and derives the sharp horizon bound without separately assuming MOTS
+stability. The preceding public manuscript discussed below already
+implies these conclusions; hence no new mathematical advance is
+claimed here. We do not
 establish a new general MOTS inequality or characterize equality.
 
 ## Proof
@@ -180,13 +188,26 @@ D=(r²+b²)²Ξ, Σ=r²+b², and the angular derivative is
 The background potential used in the adopted
 `KerrDeSitterAreaAndTubeRigidity` realization is
 
-    Y=2Mb(z³−3z)/Ξ²−2Mb³ z(1−z²)²/(Ξ²Σ).
+    Y_BL=2Mb(z³−3z)/Ξ²−2Mb³ z(1−z²)²/(Ξ²Σ).
 
-It is smooth in the reflected coordinates and its two axial values
-are −4Mb/Ξ² and +4Mb/Ξ², with J=Mb/Ξ². The actual inverse shift and
-reduced Einstein equations follow from the exact Boyer–Lindquist
-field identities in the existing package (the anisotropic chart
-here is just constant rescaling of its two isothermal coordinates).
+The original Boyer–Lindquist polar coordinate z decreases when
+the present y coordinate increases, so the desired oriented twist
+is **Y=−Y_BL**, with J=−Mb/Ξ² in this convention. In particular the
+axis traces of Y are −4J and +4J; the sign of J is tied to the
+chosen meridional orientation, and its square is unaffected.
+Writing X=V² and B=1−z², the original BL relation is
+
+    (Y_BL)_r=−Ξ X² ω_z/Δ_r,
+    (Y_BL)_z= Ξ X² ω_r/(B Δ_θ).
+
+Since r_x=(L_r/π)√Δ_r, z_y=−(L_θ/π)√(BΔ_θ),
+and U V=√(Δ_r B Δ_θ)/Ξ, the chain rule for Y=−Y_BL
+gives ω_x=μ U Y_y/V³ and ω_y=−μ⁻¹ U Y_x/V³.
+These are both components of the actual inverse shift equation.
+The reduced Einstein equations follow from the exact BL field
+identities with this orientation change (the scalar residuals
+are invariant under reversing the twist sign) and constant
+rescaling of the two isothermal coordinates.
 The metric is the genuine Kerr–de Sitter Einstein metric in the local
 circular chart, not a manufactured system of independent fields.
 The horizon area integral uses D=(r_i²+b²)²Δ_θ and hence gives
@@ -197,6 +218,88 @@ written geometric scope check using the adopted background formulas,
 not an extra machine-checked constructive realization claim.
 
 ## Prior-art comparison
+
+### Decisive prior-work overlap (checked December 28, 2026)
+
+[Arhan Canli, *Area bounds for horizons in static and rotating
+spacetimes with a positive cosmological constant*, v3.1.2,
+December 24, 2026](https://github.com/arhancanli/quantavane-horizon-area-bound)
+([source](https://raw.githubusercontent.com/arhancanli/quantavane-horizon-area-bound/main/paper/main.tex))
+is an unrefereed, unformalized public manuscript whose lemmas
+labelled `rot`, `fronts` and `curve` precede this implementation.
+Their relevant arguments imply the present theorem, under more
+general null energy hypotheses. We checked the rotating tensor
+and the two-sided normal-front argument rather than relying on the
+manuscript's headline or formalization status.
+
+For the true spatial slice h₂+V²dφ² with lapse U and shift −ω∂φ,
+the ADM equations and the fact that extrinsic curvature has only
+mixed horizontal-angular entries give the nonnegative sub-static
+tensor U Ric−Hess U+(ΔU)h. The manuscript's rotating lemma explicitly
+retains the favorable twist terms. The same sign is consistent with
+our native optical curvature computation. The classical sub-static
+splitting theorem of Colombo et al. (Theorem B(A)) also uses this
+local optical mechanism.
+
+The present even reflected profiles produce a smooth compact
+spatial S²×[0,π]. At a pole the equality v=exp(a) and evenness make
+V²−y²exp(2a) divisible by y⁴ as a smooth even function, so the
+polar metric extends in Cartesian coordinates; the same holds
+at the other pole. The reflected x endpoints are totally geodesic
+horizons, and U has a simple zero there. The sub-static inequality
+extends to the axes by continuity.
+
+The manuscript's front argument applies to any closed embedded
+minimal interior surface F: the metric U⁻²h is complete away
+from the horizons; along its shortest normal geodesics the
+scaled mean curvature is nonincreasing before focal points
+and the physical area Jacobian is at most one. Applying the
+area formula to the minimizing subset of the two-sided unit
+normal bundle gives level-set area at most 2|F|. In the limit
+of distant optical level sets, projection from the arbitrarily
+thin boundary collar covers both horizons with distortion
+tending to one. Thus A_b+A_c≤2|F|. This uses no assertion that
+the optical exponential map is globally injective beyond cut
+loci.
+
+For an integral homology generator of the smooth compact spatial
+cylinder, minimize mass in the smooth reflected double. Folding
+the other copy onto the original cylinder is 1-Lipschitz and
+carries the generator to the generator. Inclusion gives the
+reverse bound on infima, so folding a minimizer produces a
+minimizer in the cylinder and in the double. The dimension-two
+integral-current regularity theorem in a smooth three-manifold
+gives closed embedded minimal components with positive
+multiplicities. A component touching an entirely one-sided
+totally geodesic boundary surface must coincide locally and then
+globally with it by the strong maximum principle. A minimizer of
+mass strictly below min(A_b,A_c) can have no such component.
+Every interior component contradicts the front bound. A
+meridian joining the collapsed axes rotates to a generator:
+the cylinder parametrization has collapsed boundary circles,
+projects with degree one onto S², and its mass is no greater
+than 2π times the meridian length, including retracing and
+self-intersections. Approximation or the area formula covers
+piecewise regular curves. Hence its length is at least
+min(A_b,A_c)/(2π), with the matching upper bound supplied by
+the smaller horizon. The stability consequence of least-area
+minimization also follows directly from the manuscript's
+horizon variation lemma. For an axisymmetric variation the
+trace of the mixed extrinsic curvature on the rotated surface
+vanishes, so its null expansion equals the spatial mean
+curvature. The known sharp stable-axisymmetric-MOTS inequality
+then gives the same numerical area-spin conclusion.
+
+This audit establishes an actual implication, not merely a
+similarity of proof style. There is no identified rotating
+two-horizon obstruction to the relevant prior argument. It
+does not prove the full Kerr–de Sitter isometry classification.
+The present Lean proof is a verified implementation of these
+geometric inputs, suitable for later use within a genuinely
+new completed theorem, not a qualifying new-result PR.
+
+### Other comparisons
+
 
 * [Rocha de Farias, arXiv:2611.32478v1](https://arxiv.org/html/2611.32478v1),
   Theorem C(iii), proves the stronger homological least-area property
@@ -232,9 +335,9 @@ not an extra machine-checked constructive realization claim.
 * [Fang, arXiv:2509.05789v1](https://arxiv.org/html/2509.05789v1),
   Conjecture 1.3 and Theorems 2.2, 2.4, 2.6, identify the
   positive-Λ Carter–Robinson obstruction and give rigidity under
-  additional horizon/continuation conditions. We obtain an
-  unconditional global rotating comparison in the stated circular
-  model, but do not claim full rigidity.
+  additional horizon/continuation conditions. We verify the rotating comparison within
+  the stated circular, reflected-profile and reduced-equation model,
+  without claiming full rigidity.
 * [Baohua Tian, arXiv:2612.29932v1](https://arxiv.org/abs/2612.29932)
   classifies static axisymmetric positive-Λ two-horizon triples,
   with stronger rigidity in that static class; the nonzero twist
@@ -274,11 +377,13 @@ not an extra machine-checked constructive realization claim.
   horizon inside a cosmological horizon. Their multiple-horizon
   topology is outside the two-horizon scope of this statement.
 
-The exact mathematical delta is the rotating global distance
+The verified geometric result is the rotating global distance
 comparison and its genuine sharp smaller-horizon index consequence.
-The theorem neither assumes closeness to any background nor claims
-all of the full Carter–Robinson rigidity argument. Unpublished or
-inaccessible results are not excluded. Prior-art checked December
+The verified statement neither assumes closeness to any background
+nor reaches the full Carter–Robinson rigidity argument. The prior
+rotating sub-static argument is why this implementation is retained
+without a new-result submission. Unpublished or inaccessible results
+are not excluded. Prior-art checked December
 28, 2026: the cited primary literature, targeted public literature
 and registry searches, and relevant open/recent repository PRs and
 solved-problem inventory. No exhaustive search is claimed.
