@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Complexity.SubexponentialSAT.ExpressionWrites
+public import TruthMines.Core.Complexity.SubexponentialSAT.BoundedRelabel
 
 /-! A fixed compound-expression program is lowered to the already verified
 bounded register machine. The logical execution relation is only a
@@ -17,6 +17,7 @@ open BoundedLanguage
 
 inductive Stmt (S A : Type)
   | skip
+  | primitive (p : BoundedLanguage.Cmd S A)
   | set (x : S) (e : Expr S A)
   | put (a : A) (i e : Expr S A)
   | clear (a : A)
@@ -27,7 +28,7 @@ inductive Stmt (S A : Type)
 variable {S A R : Type}
 
 def Stmt.slots : Stmt S A→ℕ
-  | .skip | .clear _ => 0
+  | .skip | .clear _ | .primitive _ => 0
   | .set _ e => e.slots
   | .put _ i e => i.slots+e.slots
   | .seq u v | .ifNonzero _ u v => max u.slots v.slots
@@ -50,6 +51,7 @@ theorem suffix_ne {m n : ℕ} (r : Fin (m+n) ↪ R) (i : Fin n) (j : Fin m) :
 def Stmt.compile (b : S ↪ R) : (p : Stmt S A)→(r : Fin p.slots ↪ R)→
     (∀ i y,r i≠b y)→BoundedLanguage.Cmd R A
   | .skip,_,_ => .skip
+  | .primitive p,_,_ => p.relabel b
   | .set x e,r,h => writeScalar b x e r h
   | .put a i e,r,h =>
     writeCell b a i e (prefixRoles (Nat.le_add_right i.slots e.slots) r) (suffixRoles r)
@@ -69,6 +71,8 @@ variable [DecidableEq S] [DecidableEq A]
 bounded. The index counts the exact lowered high-level steps. -/
 inductive Run (B : ℕ) : Stmt S A→Registers S A→Registers S A→ℕ→Prop
   | skip (M) : Run B .skip M M 1
+  | primitive {p M N t} (h : BoundedLanguage.Exec B p M N t) (hN : Bounded B N) :
+      Run B (.primitive p) M N t
   | set (M) (x) (e : Expr S A) (hg : e.Good B M) :
       Run B (.set x e) M (M.setScalar x (e.eval M)) (e.slots+1)
   | put (M) (a) (i e : Expr S A) (hi : i.Good B M) (he : e.Good B M)
@@ -88,6 +92,7 @@ theorem Run.bounded {B : ℕ} {p : Stmt S A} {M N : Registers S A} {t : ℕ}
     (h : Run B p M N t) (hM : Bounded B M) : Bounded B N := by
   induction h with
   | skip => exact hM
+  | primitive _ hN => exact hN
   | set M x e hg => exact hM.setScalar x _ (Expr.good_bound hg)
   | put M a i e hi he ha => exact hM.setCell a _ _ (Expr.good_bound he)
   | clear M a => exact hM.setArray a [] (by simp) (by simp)
@@ -106,6 +111,9 @@ theorem Run.compile_correct {B : ℕ} {p : Stmt S A} {M N : Registers S A} {t : 
     ∃ Q,BoundedLanguage.Exec B (p.compile b r hd) P Q t ∧ Bounded B Q ∧ viewState b Q=N := by
   induction h generalizing P with
   | skip M => exact ⟨P,BoundedLanguage.Exec.skip P,hp,hv⟩
+  | @primitive p M N t h hN =>
+    obtain ⟨Q,hQ,hQv,hQf⟩ := h.relabel_correct b P hv (fun x _ => hp.scalar x)
+    exact ⟨Q,hQ,relabel_bounded b N Q B hQv hN (relabel_extra_bound hQf (fun x _ => hp.scalar x)),hQv⟩
   | set M x e hg =>
     obtain ⟨Q,hQ,hQb,hQv⟩ := writeScalar_exec b x e r hd B P hp (by rw [hv]; exact hg)
     exact ⟨Q,hQ,hQb,by rw [hQv,hv]⟩
