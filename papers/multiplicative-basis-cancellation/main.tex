@@ -1,0 +1,674 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Sharp One-Dimensional Direct-Summand Cancellation for Multiplicative Bases},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+
+\title{Sharp One-Dimensional Direct-Summand Cancellation\\
+for Multiplicative Bases}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository in \lean{TruthMines/Results/MultiplicativeBasisCancellation/} at pinned commit \lean{8a0df9897ac3bccba10ae8afd08da113fb6822ef} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 7 self-contained package modules (1,480 lines, package Git tree hash \lean{8da718bc44d64ed54ea60a45be5b8fbee9054088}, with zero external repository helper modules), exporting {\small\texttt{TruthMines.Results.\allowbreak MultiplicativeBasisCancellation.\allowbreak main}} (Theorem~\ref{thm:main}).
+All 7 modules are accepted by the Lean~4 kernel during compilation across 3,144 jobs with zero errors (emitting only benign Lean deprecation and style linter warnings); a subsequent compiled-environment audit passes on all 7 modules in \lean{lake-compiled} mode across 25 distinct reported public theorem constants (plus 27 private auxiliary theorems counted from the pinned source and kernel-checked during \texttt{lake build}) with zero \lean{sorry} placeholders, zero custom axioms, and every reported constant depending on a subset of the standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (with the exported headline theorem depending on all three, confirmed by standalone \lean{\#print} \lean{axioms}). See Section~\ref{sec:verification} for the verification summary, declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+A finite basis $\{b_i\}_{i \in I}$ of a (not necessarily associative or unital) algebra $A$ over a field $K$ is \emph{multiplicative} if every product $b_i b_j$ is a scalar multiple (possibly zero) of a single basis vector.
+We resolve the one-dimensional direct-summand cancellation question (Question~8) and refute unrestricted Conjecture~8 of Kaygorodov, Khudoyberdiyev, and Yusupov (arXiv:2612.38449v1, pp.~34--36), establishing a sharp dichotomy between zero-product and idempotent summands.
+First, over an arbitrary field $K$ and for arbitrary $K$-vector spaces $V$ and $W$, if the algebra direct product $(V, \mu) \times (W, 0)$ with a zero-product algebra of arbitrary dimension admits a finite multiplicative basis, then $(V, \mu)$ admits a finite multiplicative basis; this removes both the one-dimensionality restriction and the auxiliary hypotheses ($A^2 = A$ or $\dim A \le 2$) from Proposition~48 of Kaygorodov--Khudoyberdiyev--Yusupov.
+Second, adjoining the one-dimensional idempotent algebra $\C$ breaks cancellation in every dimension $d \ge 3$: we construct an explicit three-dimensional complex algebra $A_3$ whose algebra direct product $A_3 \times \C$ is isomorphic to the complex quasigroup algebra of a four-element quasigroup (and hence admits a strict multiplicative basis), prove that $A_3$ admits no multiplicative basis via an explicit plane-and-eigenvector obstruction, and extend the counterexample to every dimension $3 + m$ ($m \ge 0$) by adjoining an $m$-dimensional zero-product summand.
+Third, this threshold is sharp: for every complex algebra $A$ of dimension at most two, if $A \times \C$ admits a finite multiplicative basis, then so does $A$.
+While the two-dimensional idempotent case was previously reported via magma-orbit enumeration in a public repository issue, we include an independent, orbit-free structural proof reducing the Latin-square case directly to the cube-root basis of $\Z/3\Z$, establishing the exact threshold $d = 3$ natively within a single Lean~4 formalization.
+All three parts of the main theorem are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Theorem}\label{sec:intro}
+
+Let $K$ be a field.
+By a \emph{nonassociative algebra} over $K$ we mean a $K$-vector space $V$ equipped with a $K$-bilinear multiplication $\mu \colon V \times V \to V$, with no assumption of associativity, commutativity, or existence of an identity element.
+A finite basis $\{b_i\}_{i \in I}$ of $V$ is called a \emph{multiplicative basis} of $(V, \mu)$ if for all $i, j \in I$ there exist $k \in I$ and $c \in K$ such that $\mu(b_i, b_j) = c b_k$; note that $c = 0$ is permitted (when every product equals a basis vector with coefficient $c = 1$, the basis is \emph{strictly multiplicative}).
+Multiplicative bases have played a recurring role across representation theory and nonassociative algebra---from Bautista, Gabriel, Roiter, and Salmer\'on's theorem on representation-finite associative algebras~\cite{bautista1985representation} to structural decompositions of arbitrary algebras~\cite{calderon2014associative,calderon2016arbitrary} and the classification of low-dimensional nonassociative algebras~\cite{kaygorodov2019variety,kaygorodov2026algebras}.
+
+In their recent study of multiplicative bases and embeddings~\cite{kaygorodov2026algebras}, Kaygorodov, Khudoyberdiyev, and Yusupov posed the direct-summand cancellation problem~\cite[Question~8 and Conjecture~8, pp.~34--35]{kaygorodov2026algebras}: if the algebra direct product $A \times B$ (endowed with componentwise multiplication, so $A$ and $B$ are complementary annihilating ideals) admits a multiplicative basis, must $A$ and $B$ admit multiplicative bases?
+In particular, for a one-dimensional complex algebra $D = \C e$ with $e^2 = \varepsilon e$ ($\varepsilon \in \{0, 1\}$), they asked whether $A \times D$ having a multiplicative basis implies that $A$ has one, what the smallest dimension is in which cancellation can fail, and whether the idempotent case $\varepsilon = 1$ differs from the zero-product case $\varepsilon = 0$; their Conjecture~8 predicted an affirmative answer for arbitrary direct summands in every dimension.
+
+In this paper we completely settle the one-dimensional direct-summand question and refute unrestricted Conjecture~8, revealing a sharp dichotomy: zero-product cancellation holds unconditionally in every dimension over every field, whereas one-dimensional idempotent cancellation holds in dimensions $\le 2$ and fails in every dimension $\ge 3$.
+
+\subsection{Definitions and Main Theorem}\label{subsec:defs}
+
+\begin{definition}[Algebras, multiplicative bases, and direct products]\label{def:mb}
+Let $K$ be a field and let $V, W$ be $K$-vector spaces.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item A \emph{bilinear product} on $V$ is a $K$-bilinear map $\mu \colon V \times V \to V$ (equivalently a linear map $V \to \operatorname{Hom}_K(V, V)$).
+  \item The pair $(V, \mu)$ \emph{admits a finite multiplicative basis} if there exist a finite index set $I$ and a $K$-basis $\{b_i\}_{i \in I}$ of $V$ such that for all $i, j \in I$ there exist $k \in I$ and $c \in K$ satisfying $\mu(b_i, b_j) = c\, b_k$.
+  \item Given bilinear products $\mu$ on $V$ and $\nu$ on $W$, their \emph{algebra direct product} is the bilinear product $\mu \times \nu$ on $V \times W$ defined componentwise by
+  \[
+    (\mu \times \nu)\bigl((x_1, y_1), (x_2, y_2)\bigr) := \bigl(\mu(x_1, x_2),\, \nu(y_1, y_2)\bigr).
+  \]
+  We write $(W, 0)$ for the \emph{zero-product algebra} on $W$ (with $\nu \equiv 0$) and $(K, \cdot)$ for the \emph{one-dimensional idempotent algebra} given by ordinary field multiplication $(x, y) \mapsto x y$.
+\end{enumerate}
+\end{definition}
+
+Note that admitting a finite multiplicative basis automatically forces $\dim_K V = |I| < \infty$; in Part~(1) of Theorem~\ref{thm:main} below, no separate finite-dimensionality assumption on $V$ or $W$ is needed beyond the hypothesis that $(V \times W, \mu \times 0)$ admits a finite multiplicative basis.
+
+\begin{theorem}[Sharp one-dimensional direct-summand cancellation]\label{thm:main}
+The following three statements hold:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt,topsep=3pt]
+  \item \emph{(Arbitrary-dimensional zero-product cancellation)}
+  Let $K$ be any field, let $V$ and $W$ be $K$-vector spaces, and let $\mu$ be a bilinear product on $V$.
+  If the algebra direct product $(V \times W, \mu \times 0)$ admits a finite multiplicative basis, then $(V, \mu)$ admits a finite multiplicative basis.
+  \item \emph{(Low-dimensional idempotent cancellation)}
+  Let $V$ be a finite-dimensional complex vector space with $\dim_{\C} V \le 2$, and let $\mu$ be a bilinear product on $V$.
+  If the algebra direct product $(V \times \C, \mu \times \cdot)$ admits a finite multiplicative basis, then $(V, \mu)$ admits a finite multiplicative basis.
+  \item \emph{(Sharp refutation in every dimension $\ge 3$)}
+  For every integer $m \ge 0$, there exists a bilinear product $\mu$ on $\C^3 \times \C^m$ (of complex dimension $3 + m$) such that $(\C^3 \times \C^m, \mu)$ admits no finite multiplicative basis, whereas the algebra direct product $((\C^3 \times \C^m) \times \C, \mu \times \cdot)$ admits a finite multiplicative basis (and when $m = 0$, a strictly multiplicative basis).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Exact scope and remaining open problem]\label{rem:scope}
+Theorem~\ref{thm:main} completely answers the one-dimensional direct-summand part of~\cite[Question~8]{kaygorodov2026algebras} over $\C$ and refutes unrestricted~\cite[Conjecture~8]{kaygorodov2026algebras}: the $\varepsilon = 0$ and $\varepsilon = 1$ cases behave strictly differently, and for a one-dimensional auxiliary summand $D$ the minimal dimension of a counterexample $A$ is precisely $\dim_{\C} A = 3$.
+We do \emph{not} determine the minimal dimension of $A$ when the auxiliary summand $B$ in $A \times B$ is allowed to have dimension $\ge 2$; in particular, whether a two-dimensional complex algebra without a multiplicative basis can acquire one after adjoining a higher-dimensional algebra $B$ remains open.
+\end{remark}
+
+\subsection{Relation to Prior Literature}\label{subsec:prior}
+
+\begin{itemize}[leftmargin=1.8em,itemsep=4pt,topsep=4pt]
+  \item \textbf{Kaygorodov--Khudoyberdiyev--Yusupov~(2026).}
+  In~\cite[Question~8 and Conjecture~8, pp.~34--35]{kaygorodov2026algebras}, the authors formulated the direct-summand cancellation problem for multiplicative bases and conjectured closure under arbitrary algebra direct summands.
+  Their~\cite[Proposition~48, p.~36]{kaygorodov2026algebras} proved cancellation for a one-dimensional zero-product summand $D = \C e$ ($e^2 = 0$) under the extra hypothesis that either $A^2 = A$ or $\dim A \le 2$, and noted that the idempotent case $\varepsilon = 1$ resists their target-counting argument because every basis vector can occur as a product target.
+  Theorem~\ref{thm:main}(1) removes both $\dim D = 1$ and the extra hypotheses on $A$ from Proposition~48, while Theorem~\ref{thm:main}(3) refutes Conjecture~8 in every dimension $\ge 3$.
+
+  \item \textbf{Earlier structural literature on multiplicative bases.}
+  Classical work of Bautista, Gabriel, Roiter, and Salmer\'on~\cite{bautista1985representation} established the existence of multiplicative bases for representation-finite associative algebras over algebraically closed fields.
+  Calder\'on Mart\'in~\cite{calderon2014associative} studied decompositions of associative algebras admitting a quasi-multiplicative basis, and Calder\'on Mart\'in and Navarro Izquierdo~\cite{calderon2016arbitrary} subsequently established ideal decompositions for arbitrary algebras admitting a multiplicative basis; these results construct suitable internal decompositions and do not address cancellation of an arbitrary prescribed direct summand.
+  Two-dimensional complex algebras were classified in~\cite{kaygorodov2019variety} and matched against multiplicative bases in~\cite{kaygorodov2026algebras}.
+
+  \item \textbf{Prior public verification of the two-dimensional idempotent case.}
+  On December~24, 2026, Pranav Bijwe publicly reported in~\cite{bijwe2026issue2} a computer-assisted proof and standalone Lean~4 formalization of the two-dimensional idempotent case ($\dim_{\C} A = 2$, $D = \C e$, $e^2 = e$), obtained by reducing over all $3{,}330$ isomorphism orbits of three-element magmas.
+  We explicitly acknowledge that prior public report and do \emph{not} claim Theorem~\ref{thm:main}(2) as new.
+  Our independent, orbit-free structural proof in Section~\ref{sec:small-dim} is included so that the sharp threshold $d = 3$ is established completely and self-containedly under the same native definitions and within the same Lean~4 formalization; the new mathematical contributions of this paper are Theorem~\ref{thm:main}(1) (arbitrary-dimensional zero-product cancellation) and Theorem~\ref{thm:main}(3) (the three-dimensional counterexample and its extension to every dimension $\ge 3$).
+\end{itemize}
+
+\section{Arbitrary-Dimensional Zero-Product Cancellation}\label{sec:zero-cancel}
+
+We first record two immediate functoriality facts and then prove Theorem~\ref{thm:main}(1).
+If $e \colon V \xrightarrow{\sim} W$ is a linear isomorphism intertwining bilinear products $\mu$ on $V$ and $\nu$ on $W$ (i.e., $e(\mu(x, y)) = \nu(e(x), e(y))$ for all $x, y \in V$), then mapping a multiplicative basis along $e$ transports the multiplicative-basis property from $\mu$ to $\nu$.
+Similarly, if $\{b_i\}_{i \in I}$ and $\{c_j\}_{j \in J}$ are finite multiplicative bases of $(V, \mu)$ and $(W, \nu)$ respectively, then $\{(b_i, 0)\}_{i \in I} \cup \{(0, c_j)\}_{j \in J}$ is a finite multiplicative basis of $(V \times W, \mu \times \nu)$, and the standard basis of $(K^m, 0)$ is trivially a finite multiplicative basis for every $m \ge 0$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+Let $\{b_i\}_{i \in I}$ be a finite multiplicative basis of $(V \times W, \mu \times 0)$.
+Write each basis element as $b_i = (v_i, w_i) \in V \times W$, and define the subset of indices whose second coordinate vanishes:
+\[
+  S := \{i \in I \mid w_i = 0\} \subseteq I.
+\]
+Let $\iota_V \colon V \to V \times W$ be the canonical inclusion $x \mapsto (x, 0)$.
+For every $i \in S$ we have $\iota_V(v_i) = (v_i, 0) = b_i$.
+Because $\{b_i\}_{i \in S}$ is a subfamily of the basis $\{b_i\}_{i \in I}$, it is linearly independent in $V \times W$; since $\iota_V$ is linear, it follows immediately that the family $\{v_i\}_{i \in S}$ is linearly independent in $V$.
+
+Next, the family $\{v_i\}_{i \in I}$ spans $V$: indeed, for any $x \in V$, expanding $(x, 0) = \sum_{i \in I} c_i b_i$ in the basis $\{b_i\}_{i \in I}$ and projecting onto the first coordinate yields $x = \sum_{i \in I} c_i v_i$.
+By standard basis extension inside the finite spanning family $\{v_i\}_{i \in I}$, there exists a subset $T$ with $S \subseteq T \subseteq I$ such that $\{v_i\}_{i \in T}$ is a $K$-basis of $V$ (necessarily finite since $I$ is finite).
+
+We verify that $\{v_i\}_{i \in T}$ is a multiplicative basis of $(V, \mu)$.
+Fix any $i, j \in T$.
+Because $\{b_r\}_{r \in I}$ is a multiplicative basis of $(V \times W, \mu \times 0)$, there exist $k \in I$ and $a \in K$ such that
+\[
+  \bigl(\mu(v_i, v_j),\, 0\bigr) = (\mu \times 0)(b_i, b_j) = a\, b_k = (a v_k,\, a w_k).
+\]
+If $a = 0$, then $\mu(v_i, v_j) = 0 = 0 \cdot v_i$ with $i \in T$.
+If $a \ne 0$, comparing second coordinates yields $a w_k = 0$, hence $w_k = 0$ since $K$ is a field; therefore $k \in S \subseteq T$, and comparing first coordinates yields $\mu(v_i, v_j) = a v_k$.
+Thus $\{v_i\}_{i \in T}$ is a finite multiplicative basis of $(V, \mu)$.
+\end{proof}
+
+Notice that the proof requires no assumption on $\dim_K W$, $\operatorname{char}(K)$, or $\mu(V, V)$, and does not invoke any algebraic closure hypothesis on $K$.
+
+\section{The Three-Dimensional Quasigroup Augmentation Algebra}\label{sec:quasigroup}
+
+We now construct the three-dimensional complex algebra $A_3 = (\C^3, *)$ that drives Theorem~\ref{thm:main}(3).
+Write elements of $\C^3$ as $x = (x_0, x_1, x_2)$, and set
+\begin{equation}\label{eq:M-def}
+  \alpha := \frac{1 + i}{4}, \qquad
+  \beta := \frac{1 - i}{4}, \qquad
+  M := \begin{pmatrix}
+    \alpha & \beta & -i \\
+    \alpha & \beta & i \\
+    \beta & \alpha & 0
+  \end{pmatrix}.
+\end{equation}
+Define the bilinear multiplication $*$ on $\C^3$ by
+\begin{equation}\label{eq:op3-def}
+  x * y := M \begin{pmatrix} x_0 y_1 \\ x_1 y_0 \\ x_2 y_2 \end{pmatrix}
+  = \begin{pmatrix}
+    \alpha x_0 y_1 + \beta x_1 y_0 - i x_2 y_2 \\
+    \alpha x_0 y_1 + \beta x_1 y_0 + i x_2 y_2 \\
+    \beta x_0 y_1 + \alpha x_1 y_0
+  \end{pmatrix}.
+\end{equation}
+Also introduce the linear functional $\Phi \colon \C^3 \to \C$ and its kernel plane $H \subset \C^3$:
+\begin{equation}\label{eq:plane-def}
+  \Phi(x) := x_0 + x_1 - 2 x_2, \qquad H := \ker \Phi = \{x \in \C^3 \mid x_0 + x_1 = 2 x_2\}.
+\end{equation}
+
+\begin{lemma}[Basic algebraic structure of $A_3$]\label{lem:A3-basic}
+For the algebra $A_3 = (\C^3, *)$ defined by~\eqref{eq:M-def}--\eqref{eq:op3-def}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item The matrix $M$ is invertible, with inverse
+  \[
+    M^{-1}(u_0, u_1, u_2) = \Bigl(t + u_2 - i(t - u_2),\; t + u_2 + i(t - u_2),\; \frac{i}{2}(u_0 - u_1)\Bigr),
+    \qquad t := \frac{u_0 + u_1}{2}.
+  \]
+  \item For all $x, y \in \C^3$,
+  \begin{equation}\label{eq:phi-prod}
+    \Phi(x * y) = i (x_0 y_1 - x_1 y_0).
+  \end{equation}
+  In particular, every square $x * x$ lies in the plane $H$ ($\Phi(x * x) = 0$).
+  \item For every $x \in \C^3$, $x * x = 0$ if and only if $x_0 x_1 = 0$ and $x_2 = 0$.
+  Hence the only nonzero square-zero lines in $A_3$ are the coordinate axes $\C e_0$ and $\C e_1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), given $u = M(p, q, r)$, we have $t = (u_0 + u_1)/2 = \alpha p + \beta q$ and $u_2 = \beta p + \alpha q$.
+Since $\alpha + \beta = 1/2$ and $\alpha - \beta = i/2$, it follows that $t + u_2 = (p + q)/2$ and $t - u_2 = \frac{i}{2}(p - q)$, whence $t + u_2 - i(t - u_2) = p$ and $t + u_2 + i(t - u_2) = q$.
+Moreover $u_0 - u_1 = -2 i r$, so $\frac{i}{2}(u_0 - u_1) = r$.
+Thus $M^{-1} M = I_3$.
+
+For~(2), since $2(\alpha - \beta) = i$ and $2(\beta - \alpha) = -i$, we compute
+\[
+  \Phi\bigl(M(p, q, r)\bigr)
+  = (\alpha + \alpha - 2\beta) p + (\beta + \beta - 2\alpha) q + (-i + i - 0) r
+  = i(p - q).
+\]
+Setting $(p, q, r) = (x_0 y_1, x_1 y_0, x_2 y_2)$ gives~\eqref{eq:phi-prod}, and taking $y = x$ yields $\Phi(x * x) = 0$.
+
+For~(3), by~(1) we have $x * x = 0$ if and only if $(x_0 x_1, x_1 x_0, x_2^2) = (0, 0, 0)$, which is equivalent to $x_0 x_1 = 0$ and $x_2 = 0$.
+\end{proof}
+
+We now show that $A_3 \times \C$ is isomorphic to the complex magma algebra of an explicit four-element quasigroup, and therefore admits a strictly multiplicative basis.
+Consider the binary operation $\circ$ on $\{0, 1, 2, 3\}$ given by the $4 \times 4$ Latin square
+\begin{equation}\label{eq:qtable}
+  \begin{array}{c|cccc}
+    \circ & 0 & 1 & 2 & 3 \\ \hline
+    0 & 0 & 1 & 3 & 2 \\
+    1 & 2 & 0 & 1 & 3 \\
+    2 & 3 & 2 & 0 & 1 \\
+    3 & 1 & 3 & 2 & 0
+  \end{array}
+\end{equation}
+Define the three nonconstant Walsh sign vectors on $\{0, 1, 2, 3\}$ by
+\[
+  s_X = (1, 1, -1, -1), \qquad s_Y = (1, -1, -1, 1), \qquad s_Z = (1, -1, 1, -1),
+\]
+noting that $s_Z(j) = s_X(j) s_Y(j)$ for every $j \in \{0, 1, 2, 3\}$.
+
+\begin{proposition}[Strict multiplicative basis of $A_3 \times \C$]\label{prop:quasigroup}
+Define the linear map $\Psi \colon \C^4 \to \C^3 \times \C$ by
+\[
+  \Psi(u) := \Bigl((a - i b,\, a + i b,\, c),\; d\Bigr),
+\]
+where $a = \sum_{j=0}^3 u_j s_X(j)$, $b = \sum_{j=0}^3 u_j s_Y(j)$, $c = \sum_{j=0}^3 u_j s_Z(j)$, and $d = \sum_{j=0}^3 u_j$.
+Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $\Psi$ is a linear isomorphism, with inverse
+  \[
+    \bigl(\Psi^{-1}((x_0, x_1, x_2), d)\bigr)_j
+    = \frac{1}{4}\biggl(d + s_X(j)\frac{x_0 + x_1}{2} + s_Y(j)\frac{i(x_0 - x_1)}{2} + s_Z(j) x_2\biggr).
+  \]
+  \item The image basis $q_j := \Psi(e_j) = \bigl((s_X(j) - i s_Y(j),\, s_X(j) + i s_Y(j),\, s_Z(j)),\, 1\bigr)$ ($j \in \{0, 1, 2, 3\}$) satisfies
+  \[
+    q_j \cdot q_k = q_{j \circ k} \qquad \text{for all } j, k \in \{0, 1, 2, 3\}
+  \]
+  in the algebra direct product $A_3 \times \C$, where $\circ$ is the quasigroup table~\eqref{eq:qtable}.
+  In particular, $A_3 \times \C$ admits a strictly multiplicative basis.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), the four vectors $(1, 1, 1, 1)$, $s_X$, $s_Y$, $s_Z$ are pairwise orthogonal in $\C^4$ with squared Euclidean norm $4$, and recovering $(a, b)$ from $(x_0, x_1) = (a - i b, a + i b)$ gives $a = (x_0 + x_1)/2$ and $b = i(x_0 - x_1)/2$; hence $\Psi^{-1} \circ \Psi = \id_{\C^4}$ and $\Psi \circ \Psi^{-1} = \id_{\C^3 \times \C}$.
+
+For~(2), write $\sigma_j := s_X(j) \in \{\pm 1\}$ and $\tau_j := s_Y(j) \in \{\pm 1\}$, so $s_Z(j) = \sigma_j \tau_j$.
+The second component of $q_j \cdot q_k$ in $A_3 \times \C$ is $1 \cdot 1 = 1$.
+For the $A_3$-component, let $p_j := (\sigma_j - i\tau_j,\, \sigma_j + i\tau_j,\, \sigma_j \tau_j)$, and set
+\[
+  U := \sigma_j \sigma_k + \tau_j \tau_k, \qquad V := \sigma_j \tau_k - \tau_j \sigma_k.
+\]
+Then $(p_j)_0 (p_k)_1 = (\sigma_j - i\tau_j)(\sigma_k + i\tau_k) = U + i V$ and $(p_j)_1 (p_k)_0 = U - i V$.
+Using $\alpha + \beta = 1/2$ and $i(\alpha - \beta) = -1/2$, we obtain
+\[
+  \alpha(U + i V) + \beta(U - i V) = \frac{U - V}{2}, \qquad
+  \beta(U + i V) + \alpha(U - i V) = \frac{U + V}{2},
+\]
+and hence
+\[
+  p_j * p_k = \Bigl(\sigma' - i \tau',\; \sigma' + i \tau',\; \frac{U + V}{2}\Bigr),
+  \qquad
+  \sigma' := \frac{U - V}{2}, \quad \tau' := \sigma_j \tau_j \sigma_k \tau_k.
+\]
+Because $\sigma_r, \tau_r \in \{\pm 1\}$, we have $\sigma' = \sigma_j \sigma_k$ if $\sigma_j = \tau_j$ (i.e., $j \in \{0, 2\}$) and $\sigma' = \tau_j \tau_k$ if $\sigma_j = -\tau_j$ (i.e., $j \in \{1, 3\}$); in particular $\sigma', \tau' \in \{\pm 1\}$, and multiplying out using $\sigma_r^2 = \tau_r^2 = 1$ gives
+\[
+  \sigma' \tau' = \frac{1}{2}\bigl(\tau_j \tau_k + \sigma_j \sigma_k - \tau_j \sigma_k + \sigma_j \tau_k\bigr) = \frac{U + V}{2}.
+\]
+Thus $(\sigma', \tau', \sigma' \tau')$ is the sign triple of the unique index $t \in \{0, 1, 2, 3\}$ with $(s_X(t), s_Y(t)) = (\sigma', \tau')$.
+Evaluating $(\sigma', \tau')$ for each $j \in \{0, 1, 2, 3\}$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item $j = 0$ ($\sigma_0 = \tau_0 = 1$): $(\sigma', \tau') = (\sigma_k, \sigma_k \tau_k)$, giving $(0, 1, 3, 2)$ as $k = 0, 1, 2, 3$;
+  \item $j = 1$ ($\sigma_1 = 1, \tau_1 = -1$): $(\sigma', \tau') = (-\tau_k, -\sigma_k \tau_k)$, giving $(2, 0, 1, 3)$;
+  \item $j = 2$ ($\sigma_2 = \tau_2 = -1$): $(\sigma', \tau') = (-\sigma_k, \sigma_k \tau_k)$, giving $(3, 2, 0, 1)$;
+  \item $j = 3$ ($\sigma_3 = -1, \tau_3 = 1$): $(\sigma', \tau') = (\tau_k, -\sigma_k \tau_k)$, giving $(1, 3, 2, 0)$.
+\end{itemize}
+This matches~\eqref{eq:qtable} entry by entry, so $q_j \cdot q_k = q_{j \circ k}$ for all $j, k$.
+\end{proof}
+
+\section{Non-Existence of a Multiplicative Basis for \texorpdfstring{$A_3$}{A3}}\label{sec:obstruction}
+
+In this section we prove that the three-dimensional algebra $A_3$ admits no multiplicative basis, and deduce Theorem~\ref{thm:main}(3).
+Throughout, suppose for contradiction that $\{b_0, b_1, b_2\}$ is a multiplicative basis of $A_3$, so for all $r, s \in \{0, 1, 2\}$ there exist $t \in \{0, 1, 2\}$ and $c \in \C$ with $b_r * b_s = c b_t$.
+
+\begin{lemma}[No square-zero basis vectors]\label{lem:no-nil}
+Under the assumption above:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item At least one basis vector $b_h$ lies in the square plane $H$ (i.e., $\Phi(b_h) = 0$).
+  \item Every basis vector $b_i$ satisfies $b_i * b_i \ne 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), since $\{b_0, b_1, b_2\}$ spans $\C^3$, some $b_i$ has third coordinate $(b_i)_2 \ne 0$, whence $b_i * b_i \ne 0$ by Lemma~\ref{lem:A3-basic}(3).
+Writing $b_i * b_i = c b_h$ gives $c \ne 0$, and Lemma~\ref{lem:A3-basic}(2) yields $0 = \Phi(b_i * b_i) = c \Phi(b_h)$, so $\Phi(b_h) = 0$.
+
+For~(2), fix $h$ with $\Phi(b_h) = 0$ and suppose for contradiction that $b_i * b_i = 0$ for some $i \in \{0, 1, 2\}$.
+By Lemma~\ref{lem:A3-basic}(3) and $b_i \ne 0$, we have $(b_i)_2 = 0$ and either $(b_i)_0 \ne 0, (b_i)_1 = 0$ or $(b_i)_1 \ne 0, (b_i)_0 = 0$.
+In either case $\Phi(b_i) = (b_i)_0 + (b_i)_1 \ne 0$, so $i \ne h$.
+Because $\{b_0, b_1, b_2\}$ spans $\C^3$, every coordinate functional is nonzero on at least one basis vector; hence we may choose a basis vector $b_j$ whose coordinate opposite to the nonzero coordinate of $b_i$ is nonzero.
+Setting $p := (b_i)_0 (b_j)_1$ and $q := (b_i)_1 (b_j)_0$, one of $p, q$ is nonzero and the other is zero.
+
+By Lemma~\ref{lem:A3-basic}(2), $\Phi(b_i * b_j) = i(p - q) \ne 0$ and $\Phi(b_j * b_i) = i(q - p) \ne 0$.
+Write $b_i * b_j = \lambda b_k$ and $b_j * b_i = \mu b_\ell$.
+Then $\lambda \ne 0$, $\mu \ne 0$, and $\Phi(b_k), \Phi(b_\ell) \ne 0$, so $k \ne h$ and $\ell \ne h$.
+Moreover, the third coordinates of $b_i * b_j$ and $b_j * b_i$ are $\beta p + \alpha q$ and $\beta q + \alpha p$ respectively; since $\alpha, \beta \ne 0$ and exactly one of $p, q$ is nonzero, both third coordinates are nonzero, whereas $(b_i)_2 = 0$.
+Hence $k \ne i$ and $\ell \ne i$.
+Since there are only three indices $\{0, 1, 2\}$ and $i \ne h$, necessarily $k = \ell$.
+Thus $\mu (b_i * b_j) = \lambda \mu b_k = \lambda (b_j * b_i)$.
+Because $(b_i)_2 = 0$, applying $M^{-1}$ (Lemma~\ref{lem:A3-basic}(1)) yields
+\[
+  \mu (p, q, 0) = \lambda (q, p, 0).
+\]
+Looking at whichever of the first two coordinates has $p \ne 0, q = 0$ (or $q \ne 0, p = 0$) gives $\mu p = 0$ (or $\mu q = 0$), contradicting $\mu \ne 0$.
+\end{proof}
+
+\begin{lemma}[At most one basis vector lies in $H$]\label{lem:at-most-one}
+There do not exist two distinct indices $i \ne j$ in $\{0, 1, 2\}$ with $\Phi(b_i) = \Phi(b_j) = 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose $i \ne j$ satisfy $\Phi(b_i) = \Phi(b_j) = 0$, so $(b_r)_2 = ((b_r)_0 + (b_r)_1)/2$ for $r \in \{i, j\}$.
+First, $\Delta := (b_i)_0 (b_j)_1 - (b_i)_1 (b_j)_0 \ne 0$: otherwise, since $b_i \ne 0$ implies $((b_i)_0, (b_i)_1) \ne (0, 0)$, the first two coordinates of $b_j$ would be a scalar multiple $a$ of those of $b_i$, and then $(b_j)_2 = ((b_j)_0 + (b_j)_1)/2 = a (b_i)_2$, forcing $b_j = a b_i$, contradicting linear independence.
+
+By~\eqref{eq:phi-prod}, $\Phi(b_i * b_j) = i \Delta \ne 0$ and $\Phi(b_j * b_i) = -i \Delta \ne 0$.
+Write $b_i * b_j = \lambda b_k$ and $b_j * b_i = \mu b_\ell$.
+Neither $b_k$ nor $b_\ell$ lies in $H$, so $k, \ell \notin \{i, j\}$; hence $k = \ell$ is the unique third index, with $\Phi(b_k) \ne 0$.
+Applying $\Phi$ gives $\mu \Phi(b_k) = \Phi(b_j * b_i) = -\Phi(b_i * b_j) = -\lambda \Phi(b_k)$, so $\mu = -\lambda$ and
+\[
+  b_i * b_j + b_j * b_i = 0.
+\]
+Applying $M^{-1}$ to this sum yields
+\[
+  (b_i)_0 (b_j)_1 + (b_j)_0 (b_i)_1 = 0
+  \qquad \text{and} \qquad
+  2 (b_i)_2 (b_j)_2 = 0.
+\]
+Relabeling $\{i, j\}$ as $\{u, v\}$ if necessary, we may assume $(b_u)_2 = 0$.
+Then $\Phi(b_u) = 0$ gives $(b_u)_1 = -(b_u)_0$, with $(b_u)_0 \ne 0$ (since $b_u \ne 0$).
+Substituting into $(b_u)_0 (b_v)_1 + (b_v)_0 (b_u)_1 = 0$ and canceling $(b_u)_0$ yields $(b_v)_1 = (b_v)_0$, and then $\Phi(b_v) = 0$ gives $(b_v)_2 = (b_v)_0$; since $b_v \ne 0$, necessarily $(b_v)_0 \ne 0$.
+
+Now write $b_v * b_v = \gamma b_t$.
+Because $b_v = (b_v)_0 (1, 1, 1)$, direct computation via~\eqref{eq:op3-def} gives
+\[
+  b_v * b_v = (b_v)_0^2 \Bigl(\frac{1}{2} - i,\; \frac{1}{2} + i,\; \frac{1}{2}\Bigr).
+\]
+Its third coordinate is $\frac{1}{2}(b_v)_0^2 \ne 0$, so $\gamma \ne 0$.
+Since $b_v * b_v \in H$, we obtain $\Phi(b_t) = 0$, hence $t \ne k$.
+Also $(b_u)_2 = 0$ excludes $t = u$ (as $(b_v * b_v)_2 \ne 0$).
+Finally, $t = v$ is impossible because the first two coordinates of $b_v$ are equal whereas $(b_v * b_v)_1 - (b_v * b_v)_0 = 2 i (b_v)_0^2 \ne 0$.
+Thus $t \notin \{u, v, k\} = \{0, 1, 2\}$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Non-existence of a multiplicative basis for $A_3$]\label{prop:op3-noMB}
+The three-dimensional complex algebra $A_3$ admits no finite multiplicative basis.
+\end{proposition}
+
+\begin{proof}
+Suppose $\{b_0, b_1, b_2\}$ is a multiplicative basis of $A_3$.
+By Lemmas~\ref{lem:no-nil} and~\ref{lem:at-most-one}, there is a \emph{unique} index $h \in \{0, 1, 2\}$ with $\Phi(b_h) = 0$, and every $b_i$ has $b_i * b_i \ne 0$.
+Because $b_i * b_i \in H$ (Lemma~\ref{lem:A3-basic}(2)) and $b_h$ is the unique basis vector in $H$, for every $i \in \{0, 1, 2\}$ there exists a nonzero scalar $c_i \in \C^\times$ such that
+\begin{equation}\label{eq:all-squares-bh}
+  b_i * b_i = c_i\, b_h.
+\end{equation}
+
+\emph{Step 1: Normalizing $b_h$.}
+We claim $(b_h)_2 \ne 0$.
+Indeed, if $(b_h)_2 = 0$, then $\Phi(b_h) = 0$ gives $(b_h)_1 = -(b_h)_0 \ne 0$, so $(b_h * b_h)_2 = (\beta + \alpha)(-(b_h)_0^2) = -\frac{1}{2}(b_h)_0^2 \ne 0$, contradicting $c_h (b_h)_2 = 0$ in~\eqref{eq:all-squares-bh}.
+Set $w := (b_h)_2^{-1} b_h$ and $\mu := (b_h)_2^{-1} c_h \in \C^\times$, so $w_2 = 1$, $\Phi(w) = 0$ (i.e., $w_0 + w_1 = 2$), and $w * w = \mu w$.
+Putting $z := i(w_0 - w_1)/2$ yields
+\begin{equation}\label{eq:w-param}
+  w = (1 - i z,\; 1 + i z,\; 1).
+\end{equation}
+Comparing coordinates in $w * w = \mu w$ via~\eqref{eq:op3-def}:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item the third coordinate gives $\frac{1}{2}(1 - i z)(1 + i z) = \mu$, i.e.,
+  \begin{equation}\label{eq:w-sq1}
+    (1 - i z)(1 + i z) = 1 + z^2 = 2\mu;
+  \end{equation}
+  \item subtracting the second coordinate from the first gives $-2 i = \mu\bigl((1 - i z) - (1 + i z)\bigr) = -2 i \mu z$, hence
+  \begin{equation}\label{eq:w-sq2}
+    \mu z = 1.
+  \end{equation}
+\end{itemize}
+In particular, $z \ne 0$, $\mu \ne 0$, $w_0 = 1 - i z \ne 0$, $w_1 = 1 + i z \ne 0$ (by~\eqref{eq:w-sq1}), and multiplying~\eqref{eq:w-sq1} by $z$ gives
+\begin{equation}\label{eq:z-cubic}
+  z^3 + z - 2 = 0.
+\end{equation}
+
+\emph{Step 2: Right multiplication by $w$ is diagonal in $\{b_0, b_1, b_2\}$.}
+Consider the linear operator $R_w \colon \C^3 \to \C^3$ defined by $R_w(x) := x * w$.
+Since $M$ is invertible and $w_0, w_1, w_2$ are all nonzero, $R_w$ is injective and hence invertible.
+Because $\{b_0, b_1, b_2\}$ is a multiplicative basis and $w = (b_h)_2^{-1} b_h$, for each $i$ there exist $\sigma(i) \in \{0, 1, 2\}$ and $\lambda_i \in \C^\times$ such that $R_w(b_i) = \lambda_i b_{\sigma(i)}$.
+Since $R_w$ is invertible, its image $\{R_w(b_0), R_w(b_1), R_w(b_2)\} = \{\lambda_0 b_{\sigma(0)}, \lambda_1 b_{\sigma(1)}, \lambda_2 b_{\sigma(2)}\}$ is linearly independent, which forces $\sigma$ to be injective and hence a permutation of $\{0, 1, 2\}$; moreover, $R_w(b_h) = \mu b_h$ implies $\sigma(h) = h$ and $\lambda_h = \mu$.
+
+In the standard basis $\{e_0, e_1, e_2\}$ of $\C^3$, we have
+\begin{align*}
+  R_w(e_0) &= M(w_1, 0, 0) = (\alpha w_1, \alpha w_1, \beta w_1), \\
+  R_w(e_1) &= M(0, w_0, 0) = (\beta w_0, \beta w_0, \alpha w_0), \qquad
+  R_w(e_2) = (-i, i, 0),
+\end{align*}
+so the trace of $R_w$ is
+\[
+  \tr(R_w) = \alpha(1 + i z) + \beta(1 - i z) + 0
+  = (\alpha + \beta) + i(\alpha - \beta) z
+  = \frac{1 - z}{2}.
+\]
+If $\sigma$ were not the identity, then $\sigma$ would swap the two indices distinct from $h$, so the matrix of $R_w$ in the basis $\{b_0, b_1, b_2\}$ would have diagonal entries $\mu, 0, 0$, giving $\tr(R_w) = \mu$.
+Then $(1 - z)/2 = \mu = 1/z$, so $z^2 - z + 2 = 0$; subtracting $(z + 1)(z^2 - z + 2)$ from~\eqref{eq:z-cubic} yields $-4 = 0$, a contradiction.
+Therefore $\sigma = \id$, and every basis vector $b_i$ is an eigenvector of $R_w$:
+\begin{equation}\label{eq:Rw-eigen}
+  b_i * w = \lambda_i\, b_i \qquad (i \in \{0, 1, 2\}).
+\end{equation}
+
+\emph{Step 3: Uniqueness of the normalized eigenvector.}
+Let $i \in \{0, 1, 2\}$ be either index with $i \ne h$.
+We first show $(b_i)_2 \ne 0$: if $(b_i)_2 = 0$, then $(b_i * b_i)_0 = (\alpha + \beta)(b_i)_0(b_i)_1 = (b_i * b_i)_1$, so~\eqref{eq:all-squares-bh} with $c_i \ne 0$ forces $(b_h)_0 = (b_h)_1$, contradicting $w_0 - w_1 = -2 i z \ne 0$.
+Normalize $v := (b_i)_2^{-1} b_i$, so $v_2 = 1$, $v * v = t w$ for $t := (b_i)_2^{-2} c_i (b_h)_2 \in \C^\times$, and $v * w = \lambda_i v$ by~\eqref{eq:Rw-eigen}.
+
+Comparing the difference of the first two coordinates in $v * v = t w$ gives $-2 i = -2 i t z$, so $t = 1/z = \mu$ by~\eqref{eq:w-sq2}.
+Comparing the third coordinates of $v * v = \mu w$ then gives $\frac{1}{2} v_0 v_1 = \mu$, i.e., $v_0 v_1 = 2\mu = (1 - i z)(1 + i z) \ne 0$.
+Define $x := v_0 / (1 - i z) \in \C^\times$ and $y := x^{-1}$; then
+\begin{equation}\label{eq:v-param}
+  v = \bigl((1 - i z) x,\; (1 + i z) y,\; 1\bigr),
+\end{equation}
+with $x \ne 1$ (if $x = 1$, then $v = w$, making $b_i$ proportional to $b_h$, contradicting $i \ne h$).
+
+Using~\eqref{eq:w-param}, \eqref{eq:w-sq1} ($(1 - iz)(1 + iz) = 2\mu$), and~\eqref{eq:v-param}, the three coordinate equations of $v * w = \lambda_i v$ simplify directly to
+\begin{align}
+  \frac{\mu}{2}\bigl((1 + i) x + (1 - i) y\bigr) - i &= \lambda_i (1 - i z) x, \label{eq:ev0} \\
+  \frac{\mu}{2}\bigl((1 + i) x + (1 - i) y\bigr) + i &= \lambda_i (1 + i z) y, \label{eq:ev1} \\
+  \frac{\mu}{2}\bigl((1 - i) x + (1 + i) y\bigr) &= \lambda_i. \label{eq:ev2}
+\end{align}
+Substituting~\eqref{eq:ev2} into~\eqref{eq:ev0}, multiplying by $-2 z x$, and using $\mu z = 1$ and $x y = 1$ gives
+\[
+  (1 - i)(x - 1)\Bigl((1 - i z) x^2 + \bigl(1 - i(1 + z)\bigr) x + 1\Bigr) = 0.
+\]
+Since $1 - i \ne 0$ and $x \ne 1$, we obtain the first quadratic
+\begin{equation}\label{eq:quad1}
+  (1 - i z) x^2 + \bigl(1 - i(1 + z)\bigr) x + 1 = 0.
+\end{equation}
+Similarly, substituting~\eqref{eq:ev2} into~\eqref{eq:ev1}, multiplying by $-2 z x^2$, and using $\mu z = 1$ and $x y = 1$ gives
+\[
+  -(1 + i)(x - 1)\Bigl(x^2 + \bigl(1 + i(1 + z)\bigr) x + (1 + i z)\Bigr) = 0,
+\]
+and since $-(1 + i) \ne 0$ and $x \ne 1$, we obtain the second quadratic
+\begin{equation}\label{eq:quad2}
+  x^2 + \bigl(1 + i(1 + z)\bigr) x + (1 + i z) = 0.
+\end{equation}
+Eliminating the quadratic term by forming $\eqref{eq:quad1} - (1 - i z)\cdot\eqref{eq:quad2}$ yields
+\begin{equation}\label{eq:linear-x}
+  \bigl(-i(2 + z) - z - z^2\bigr) x = z^2.
+\end{equation}
+Because $z \ne 0$, the coefficient $C := -i(2 + z) - z - z^2$ cannot vanish (else $0 = z^2$), so $x = z^2 / C$ is uniquely determined by $z$.
+
+\emph{Step 4: Contradiction.}
+Let $i, j \in \{0, 1, 2\} \setminus \{h\}$ be the two distinct indices different from $h$.
+Applying Step~3 to both $i$ and $j$ yields the same value $x = z^2 / C$ and hence the identical normalized vector~\eqref{eq:v-param}:
+\[
+  (b_i)_2^{-1} b_i = (b_j)_2^{-1} b_j,
+\]
+so $b_i$ and $b_j$ are linearly dependent, contradicting that $\{b_0, b_1, b_2\}$ is a basis.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(3)]
+Fix any integer $m \ge 0$, and consider the $(3 + m)$-dimensional complex algebra $A_{3,m} := (\C^3 \times \C^m, * \times 0)$, the direct product of $A_3$ with the $m$-dimensional zero-product algebra $(\C^m, 0)$.
+If $A_{3,m}$ admitted a finite multiplicative basis, then Theorem~\ref{thm:main}(1) would yield a finite multiplicative basis of $A_3$, contradicting Proposition~\ref{prop:op3-noMB}.
+Conversely, the linear isomorphism $(\C^3 \times \C) \times \C^m \xrightarrow{\sim} (\C^3 \times \C^m) \times \C$, $((x, \lambda), y) \mapsto ((x, y), \lambda)$, is an isomorphism of algebras between $(A_3 \times \C) \times (\C^m, 0)$ and $A_{3,m} \times \C$.
+Since $A_3 \times \C$ admits a strictly multiplicative basis by Proposition~\ref{prop:quasigroup}(2) and $(\C^m, 0)$ admits a finite multiplicative basis, their direct product---and hence $A_{3,m} \times \C$---admits a finite multiplicative basis (and when $m = 0$, $A_{3,0} \times \C \cong A_3 \times \C$ admits a strictly multiplicative basis).
+\end{proof}
+
+\section{Minimality: Cancellation in Dimensions \texorpdfstring{$\le 2$}{<= 2}}\label{sec:small-dim}
+
+To show that dimension~$3$ is the exact threshold for one-dimensional idempotent cancellation over $\C$, we now give a self-contained, orbit-free proof of Theorem~\ref{thm:main}(2).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)]
+Let $(V, \mu)$ be a complex algebra with $\dim_{\C} V \le 2$ such that $(V \times \C, \mu \times \cdot)$ admits a finite multiplicative basis.
+If $\dim_{\C} V \le 1$, then any basis of $V$ has at most one element and is automatically multiplicative.
+
+Assume now that $\dim_{\C} V = 2$.
+Then $\dim_{\C}(V \times \C) = 3$, so any finite multiplicative basis of $V \times \C$ has cardinality~$3$; indexing it by $\{0, 1, 2\}$, let $\{b_0, b_1, b_2\}$ be a multiplicative basis of $(V \times \C, \mu \times \cdot)$.
+Write $b_r = (p_r, s_r) \in V \times \C$.
+Rescaling each $b_r$ with $s_r \ne 0$ by $s_r^{-1}$ preserves the multiplicative-basis property, so we may assume without loss of generality that
+\begin{equation}\label{eq:norm-scalar}
+  s_r \in \{0, 1\} \qquad \text{for all } r \in \{0, 1, 2\}.
+\end{equation}
+Expand the idempotent $e := (0, 1) \in V \times \C$ in the basis $\{b_0, b_1, b_2\}$ as $e = \sum_{r=0}^2 \alpha_r b_r$; comparing components gives
+\begin{equation}\label{eq:idemp-coords}
+  \sum_{r=0}^{2} \alpha_r p_r = 0, \qquad \sum_{r=0}^{2} \alpha_r s_r = 1.
+\end{equation}
+
+We first record a recurring linear-independence criterion: \emph{if $\{i, j, k\} = \{0, 1, 2\}$ and $\alpha_k \ne 0$, then $\{p_i, p_j\}$ is linearly independent in $V$.}
+Indeed, if $p_j = 0$, then $b_j = s_j e$, and comparing the $b_k$-coordinate gives $0 = s_j \alpha_k$, forcing $s_j = 0$ and hence $b_j = 0$, a contradiction.
+Similarly, if $a p_j = p_i$ for some $a \in \C$, then $b_i - a b_j = (s_i - a s_j) e$; comparing the $b_k$-coordinate yields $0 = (s_i - a s_j)\alpha_k$, hence $s_i - a s_j = 0$, and then comparing the $b_i$-coordinate gives $1 = 0$, a contradiction.
+
+We now exhaust all possibilities for the coefficients $(\alpha_r)$ and scalar parts $(s_r)$.
+
+\medskip
+\noindent\textbf{Case 1: $\alpha_i = 0$ for some $i \in \{0, 1, 2\}$.}
+By the second equation of~\eqref{eq:idemp-coords}, there exists $k \ne i$ with $\alpha_k \ne 0$.
+Let $j$ be the third index.
+By the criterion above, $\{p_i, p_j\}$ is a basis of $V$.
+Moreover, the first equation of~\eqref{eq:idemp-coords} reduces to $\alpha_j p_j + \alpha_k p_k = 0$, so $p_k = (-\alpha_j / \alpha_k) p_j$ lies in the line $\C p_j$.
+Hence every projected basis vector $p_r$ ($r \in \{0, 1, 2\}$) is a scalar multiple of either $p_i$ or $p_j$.
+Projecting the multiplicative-basis relations for $\{b_0, b_1, b_2\}$ onto $V$ shows that every product $\mu(p_u, p_v)$ ($u, v \in \{i, j\}$) is a scalar multiple of some $p_r$ and hence of either $p_i$ or $p_j$.
+Thus $\{p_i, p_j\}$ is a multiplicative basis of $(V, \mu)$.
+
+\medskip
+Assume henceforth that $\alpha_r \ne 0$ for all $r \in \{0, 1, 2\}$.
+
+\medskip
+\noindent\textbf{Case 2: At least two basis vectors have $s_i = s_j = 0$.}
+Let $k$ be the third index; by the second equation of~\eqref{eq:idemp-coords}, necessarily $s_k = 1$.
+Since $\alpha_k \ne 0$, the criterion above implies that $\{p_i, p_j\}$ is a basis of $V$.
+For any $u, v \in \{i, j\}$, write $b_u \cdot b_v = c b_t$.
+Comparing second coordinates gives $0 = s_u s_v = c s_t$.
+If $t = k$, then $s_k = 1$ forces $c = 0$, so $\mu(p_u, p_v) = 0$; if $t \in \{i, j\}$, then $\mu(p_u, p_v) = c p_t$.
+Thus $\{p_i, p_j\}$ is a multiplicative basis of $(V, \mu)$.
+
+\medskip
+\noindent\textbf{Case 3: Exactly one basis vector has $s_i = 0$, while $s_j = s_k = 1$.}
+Set $d := p_k - p_j \in V$.
+We claim $\{p_i, d\}$ is a basis of $V$: if $d = 0$, then $b_k = (p_k, 1) = (p_j, 1) = b_j$, contradicting $j \ne k$; if $a d = p_i$, then $a(b_k - b_j) = (a d, a(1 - 1)) = (p_i, 0) = b_i$, contradicting linear independence of $\{b_0, b_1, b_2\}$.
+For any $u \in \{0, 1, 2\}$, the products $b_i \cdot b_u$ and $b_u \cdot b_i$ have second coordinate $0$; writing $b_i \cdot b_u = c b_t$ gives $0 = c s_t$, so either $t = i$ or $c = 0$, whence $\mu(p_i, p_u) \in \C p_i$ (and likewise $\mu(p_u, p_i) \in \C p_i$).
+Thus $\C p_i$ is a two-sided ideal of $(V, \mu)$, which immediately gives $\mu(p_i, p_i), \mu(p_i, d), \mu(d, p_i) \in \C p_i$.
+On the other hand, for any $u, v \in \{j, k\}$, writing $b_u \cdot b_v = c b_t$ and comparing second coordinates gives $1 = c s_t$; hence $t \in \{j, k\}$ and $c = 1$, so $\mu(p_u, p_v) = p_t = p_j + \delta_{uv} d$ with $\delta_{uv} \in \{0, 1\}$.
+Expanding by bilinearity yields
+\[
+  \mu(d, d)
+  = \mu(p_k, p_k) - \mu(p_k, p_j) - \mu(p_j, p_k) + \mu(p_j, p_j)
+  = (\delta_{kk} - \delta_{kj} - \delta_{jk} + \delta_{jj})\, d \in \C d,
+\]
+because the four $p_j$-terms cancel ($1 - 1 - 1 + 1 = 0$).
+Therefore $\{p_i, d\}$ is a multiplicative basis of $(V, \mu)$.
+
+\medskip
+\noindent\textbf{Case 4: $s_r = 1$ for all $r \in \{0, 1, 2\}$ (and $\alpha_r \ne 0$ for all $r$).}
+For any $r, s \in \{0, 1, 2\}$, writing $b_r \cdot b_s = c b_t$ and comparing second coordinates gives $1 = c \cdot 1$, hence $c = 1$.
+Thus there is a binary operation $f \colon \{0, 1, 2\}^2 \to \{0, 1, 2\}$ such that $b_r \cdot b_s = b_{f(r, s)}$ (and in particular $\mu(p_r, p_s) = p_{f(r, s)}$) for all $r, s$.
+
+Because $e = (0, 1)$ satisfies $e \cdot b_s = (0, s_s) = e$ and $b_r \cdot e = e$, expanding $e = \sum_{u=0}^2 \alpha_u b_u$ and comparing the $b_t$-coordinate in both products gives
+\[
+  \alpha_t = \sum_{r : f(r, s) = t} \alpha_r, \qquad
+  \alpha_t = \sum_{s : f(r, s) = t} \alpha_s
+  \qquad \text{for all } r, s, t \in \{0, 1, 2\}.
+\]
+Since every $\alpha_t \ne 0$, neither sum can be empty; hence every column $r \mapsto f(r, s)$ and every row $s \mapsto f(r, s)$ is surjective on the three-element set $\{0, 1, 2\}$, and therefore bijective.
+In other words, $f$ is a $3 \times 3$ Latin square.
+Because each column sum has a single term, $\alpha_{f(0, s)} = \alpha_0$ for all $s$; by surjectivity of row~$0$, we obtain $\alpha_0 = \alpha_1 = \alpha_2 \ne 0$.
+The first equation of~\eqref{eq:idemp-coords} then simplifies to
+\[
+  p_0 + p_1 + p_2 = 0.
+\]
+Moreover, since $\alpha_2 \ne 0$, $\{p_0, p_1\}$ is a basis of $V$, with $p_2 = -p_0 - p_1$.
+
+Identify $\{0, 1, 2\}$ with $\Z / 3\Z$, and fix a primitive cube root of unity $\omega := (-1 + i\sqrt{3})/2 \in \C$, so $\omega^2 + \omega + 1 = 0$ and $\omega \ne \omega^2$.
+Set
+\[
+  v_0 := p_0 - \omega p_1, \qquad v_1 := p_0 - \omega^2 p_1.
+\]
+Since $\omega \ne \omega^2$, $\{v_0, v_1\}$ is a basis of $V$.
+We show that $\{v_0, v_1\}$ is a multiplicative basis of $(V, \mu)$.
+Observe first that every $3 \times 3$ Latin square on $\Z / 3\Z$ is affine of the form
+\begin{equation}\label{eq:affine-latin}
+  f(r, s) \equiv \varepsilon_1 r + \varepsilon_2 s + c \pmod{3}
+\end{equation}
+for unique $\varepsilon_1, \varepsilon_2 \in \{1, -1\}$ and $c \in \Z / 3\Z$.
+Indeed, there are $12$ such affine tables, all of which are Latin squares; conversely, in any $3 \times 3$ Latin square, the $3$ choices for $f(0, 0)$, $2$ choices for $f(0, 1) \ne f(0, 0)$, and $2$ choices for $f(1, 0) \ne f(0, 0)$ uniquely determine $f(1, 1)$ (if $f(0, 1) = f(1, 0)$, then $f(1, 1) \ne f(0, 0)$ is forced because otherwise column~$2$ would repeat the remaining element; if $f(0, 1) \ne f(1, 0)$, then $f(1, 1) = f(0, 0)$ is forced by row~$1$ and column~$1$) and hence uniquely determine the entire Latin square, so there are at most $3 \cdot 2 \cdot 2 = 12$ Latin squares of order~$3$.
+
+Now define the two Fourier-character combinations $w_a := \sum_{r \in \Z/3\Z} \omega^{a r} p_r$ for $a \in \{1, 2\}$.
+Substituting $p_2 = -p_0 - p_1$ and $\omega^3 = 1$ shows that $w_1$ and $w_2$ are nonzero scalar multiples of $v_1$ and $v_0$:
+\[
+  w_1 = (1 - \omega^2) p_0 + (\omega - \omega^2) p_1 = (1 - \omega^2)(p_0 - \omega^2 p_1) = (1 - \omega^2) v_1,
+\]
+\[
+  w_2 = (1 - \omega) p_0 + (\omega^2 - \omega) p_1 = (1 - \omega)(p_0 - \omega p_1) = (1 - \omega) v_0.
+\]
+Using~\eqref{eq:affine-latin} and substituting $r \equiv \varepsilon_1 (t - c - \varepsilon_2 s) \pmod{3}$, we compute for all $a, b \in \{1, 2\}$:
+\begin{align*}
+  \mu(w_a, w_b)
+  &= \sum_{r, s \in \Z/3\Z} \omega^{a r + b s}\, p_{\varepsilon_1 r + \varepsilon_2 s + c}
+  = \sum_{t \in \Z/3\Z} \omega^{a \varepsilon_1 (t - c)} p_t \sum_{s \in \Z/3\Z} \omega^{(b - a \varepsilon_1 \varepsilon_2) s} \\
+  &= \begin{cases}
+    3\, \omega^{-a \varepsilon_1 c}\, w_{a \varepsilon_1} & \text{if } b \equiv a \varepsilon_1 \varepsilon_2 \pmod{3}, \\
+    0 & \text{otherwise},
+  \end{cases}
+\end{align*}
+where the index $a \varepsilon_1$ is read modulo~$3$ in $\{1, 2\}$.
+Thus $\{w_1, w_2\}$---and hence $\{v_0, v_1\}$---is a multiplicative basis of $(V, \mu)$.
+(Equivalently, the Lean~4 formalization checks the four products of $\{v_0, v_1\}$ directly across the $12$ valid top-left $2 \times 2$ Latin blocks using only $\omega^2 + \omega + 1 = 0$.)
+\end{proof}
+
+\section{Lean~4 Formalization, Declaration Correspondence, and Trust Boundary}\label{sec:verification}
+
+The three clauses of Theorem~\ref{thm:main} are formalized and machine-checked simultaneously in Lean~4 (with the extra strictness statement at $m = 0$ proved in \lean{Quasigroup.lean}; see Section~\ref{subsec:trust}) in the \texttt{truth-mines} repository under \lean{TruthMines/Results/MultiplicativeBasisCancellation/} at pinned commit \lean{8a0df9897ac3bccba10ae8afd08da113fb6822ef} (package Git tree hash \lean{8da718bc44d64ed54ea60a45be5b8fbee9054088}), built on Lean toolchain \lean{leanprover/lean4:v4.35.0} and Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+
+\subsection{Build and Verification Summary}\label{subsec:build}
+
+The package is completely self-contained directly over Mathlib, with zero external repository helper modules, and consists of 7 Lean~4 modules totaling 1,480 lines:
+\lean{Statement.lean} (62 lines), \lean{Basic.lean} (117 lines), \lean{Quasigroup.lean} (169 lines), \lean{Obstruction.lean} (599 lines), \lean{Counterexample.lean} (26 lines), \lean{SmallDimension.lean} (490 lines), and \lean{Solution.lean} (17 lines).
+
+The target {\small\texttt{TruthMines.Results.\allowbreak MultiplicativeBasisCancellation.\allowbreak Solution}} builds via \texttt{lake build} across 3,144 jobs with zero errors (emitting 61 benign Lean deprecation, style, and unused-item linter warnings, such as the deprecated import \lean{Mathlib.Data.Complex.Basic}, unused \lean{simp} arguments, and unused section variables), so all 7 modules are accepted by the Lean~4 kernel during compilation.
+A subsequent compiled-environment audit via {\small\texttt{tools/verify\_lean.py}} (\texttt{{-}{-}compiled {-}{-}require-compiled}) passes on all 7 modules in \lean{lake-compiled} mode, inspecting declarations and axiom dependencies across 25 distinct reported public theorem constants (8 in \lean{Basic.lean}, 1 in \lean{Counterexample.lean}, 1 in \lean{Obstruction.lean}, 13 in \lean{Quasigroup.lean}, 1 in \lean{SmallDimension.lean}, 1 in \lean{Solution.lean}, and 0 in \lean{Statement.lean}; the 27 private auxiliary theorems---13 in \lean{Obstruction.lean} and 14 in \lean{SmallDimension.lean}---are counted from the pinned source and kernel-checked during \texttt{lake build}), with zero \lean{sorry} placeholders, zero disallowed axioms, zero missing axiom reports, and zero broad imports.
+Each of the 25 reported constants depends on a subset of the three standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]} (23 use all three; 2 use \texttt{[propext, Quot.sound]}), and a standalone \lean{\#print} \lean{axioms} check on the exported headline theorem {\small\texttt{TruthMines.Results.\allowbreak MultiplicativeBasisCancellation.\allowbreak main}} confirms that it depends solely on \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\subsection{Declaration Correspondence}\label{subsec:correspondence}
+
+Table~\ref{tab:correspondence} maps the definitions and numbered statements in Sections~\ref{sec:intro}--\ref{sec:small-dim} to their principal Lean~4 declarations (omitting routine private helper lemmas) inside the namespace \lean{MBC} = {\small\texttt{TruthMines.Results.\allowbreak MultiplicativeBasisCancellation}}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Correspondence between the statements in this paper and the verified Lean~4 declarations in \lean{MBC} = {\small\texttt{TruthMines.Results.\allowbreak MultiplicativeBasisCancellation}}.}\label{tab:correspondence}
+\smallskip
+{\footnotesize
+\renewcommand{\lean}[1]{{\footnotesize\upshape\nolinkurl{#1}}}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.54\linewidth} >{\raggedright\arraybackslash}p{0.23\linewidth} @{}}
+\toprule
+\textbf{Paper Reference} & \textbf{Lean~4 Declaration} & \textbf{Module} \\
+\midrule
+Def.~\ref{def:mb} & \lean{MBC.BilinearProduct}, \lean{MBC.HasMultiplicativeBasis}, \lean{MBC.directProduct}, \lean{MBC.scalarProduct} & \lean{Statement.lean} \\
+Thm.~\ref{thm:main} (Main) & \lean{MBC.Claim.main}, \lean{MBC.main} & \lean{Statement.lean}, \lean{Solution.lean} \\
+Sec.~\ref{sec:zero-cancel} (setup) & \lean{MBC.transport}, \lean{MBC.directProduct_has}, \lean{MBC.directProduct_assoc}, \lean{MBC.directProduct_comm}, \lean{MBC.zero_has} & \lean{Basic.lean} \\
+Thm.~\ref{thm:main}(1) & \lean{MBC.zero_cancel} & \lean{Basic.lean} \\
+Sec.~\ref{sec:quasigroup} ($A_3$ def.) & \lean{MBC.V3}, \lean{MBC.mix}, \lean{MBC.unmix}, \lean{MBC.op3}, \lean{MBC.planeVal} & \lean{Quasigroup.lean} \\
+Lem.~\ref{lem:A3-basic} & \lean{MBC.unmix_mix}, \lean{MBC.mix_injective}, \lean{MBC.planeVal_prod}, \lean{MBC.square_plane}, \lean{MBC.square_zero} & \lean{Quasigroup.lean} \\
+Prop.~\ref{prop:quasigroup} & \lean{MBC.coordinateEquiv}, \lean{MBC.pointBasis}, \lean{MBC.qTable}, \lean{MBC.point_product}, \lean{MBC.op3_direct_has} & \lean{Quasigroup.lean} \\
+Lem.~\ref{lem:no-nil}--\ref{lem:at-most-one}, Prop.~\ref{prop:op3-noMB} & \lean{MBC.op3_noMB} (with private lemmas \lean{has_plane_index}, \lean{no_nil_basis}, \lean{two_plane_impossible}, \lean{unique_plane_impossible}) & \lean{Obstruction.lean} \\
+Thm.~\ref{thm:main}(3) & \lean{MBC.counterexamples} & \lean{Counterexample.lean} \\
+Thm.~\ref{thm:main}(2) & \lean{MBC.small_dimension_cancel} (with private lemmas \lean{one_or_zero_has}, \lean{sparse_coef_cancel}, \lean{pure_pair_cancel}, \lean{single_pure_cancel}, \lean{latin_block_coefficients}, \lean{latin_case}) & \lean{SmallDimension.lean} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsection{Trust Boundary}\label{subsec:trust}
+
+A reader trusting the Lean~4 kernel and Mathlib need only inspect the 62-line file \lean{Statement.lean} (together with the 17-line export in \lean{Solution.lean}) to confirm that {\small\texttt{MBC.Claim.\allowbreak main}} faithfully encodes all three parts of Theorem~\ref{thm:main}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt,topsep=3pt]
+  \item \emph{Native Mathlib linear algebra:}
+  \lean{BilinearProduct} \texttt{K V} is the curried Mathlib bilinear-map type $V \to_K (V \to_K V)$ (\lean{LinearMap}), \lean{HasMultiplicativeBasis} quantifies over a finite index type \lean{I} (\texttt{Fintype I}) and a native Mathlib \lean{Module.Basis} \texttt{I K V} whose pairwise products are scalar multiples $c \cdot b_k$ (allowing $c = 0$), \lean{directProduct} is the genuine componentwise product on \texttt{V} $\times$ \texttt{W}, and \lean{scalarProduct} is ordinary multiplication on \texttt{K}.
+  \item \emph{All three clauses in one closed theorem:}
+  {\small\texttt{MBC.Claim.\allowbreak main}} is the exact conjunction of arbitrary-field, arbitrary-dimension zero-product cancellation (for all \texttt{K V W : Type}), complex idempotent cancellation for $\operatorname{finrank}_{\C} V \le 2$ (\lean{Module.finrank}), and the counterexample family on $(\mathrm{Fin}\;3 \to \C) \times (\mathrm{Fin}\;m \to \C)$ for every $m \in \N$.
+  Note that the formal statement quantifies over fields and vector spaces in universe~$0$ (\texttt{Type}) rather than arbitrary universes.
+  For any fixed field $K$ in universe~$0$, finite-dimensional $K$-vector spaces in higher universes can be replaced by isomorphic coordinate spaces $\mathrm{Fin}\;d \to K$ in universe~$0$.
+  The mathematical proof in Section~\ref{sec:zero-cancel} applies without universe restrictions, although fields in higher universes are not asserted by the exported Lean theorem.
+  \item \emph{Strict multiplicativity at $m = 0$:}
+  While the third clause of {\small\texttt{MBC.Claim.\allowbreak main}} asserts only the property {\small\texttt{HasMultiplicativeBasis}} (allowing arbitrary scalar coefficients), the stronger fact that $A_3 \times \C$ admits a \emph{strictly} multiplicative basis (every product of two basis vectors is itself a basis vector, with scalar coefficient~$1$) is directly verified by \lean{MBC.point_product} in \lean{Quasigroup.lean}, and the $m = 0$ case of Theorem~\ref{thm:main}(3) follows via the canonical isomorphism dropping the zero-dimensional factor $(\C^0, 0)$.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

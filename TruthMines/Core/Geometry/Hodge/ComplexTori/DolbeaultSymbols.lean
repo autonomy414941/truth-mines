@@ -149,7 +149,7 @@ theorem antiInterior_smul_arg (c : ℂ) (z : E) (a : Alt (k+1) E) :
   ring
 
 omit [IsScalarTower ℝ ℂ E] in
-theorem antiInterior_koszul
+public theorem antiInterior_koszul
     (ξ : E →L[ℝ] ℂ) (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z)
     (a : Alt (k+1) E) (z : E) :
     antiInterior z (leftWedge ξ a) + leftWedge ξ (antiInterior z a) = ξ z • a := by
@@ -297,6 +297,40 @@ variable (b : Module.Basis ι ℤ L)
 @[expose]
 public def etaMode (m : ι → ℤ) : E →L[ℝ] ℂ := minusPart (modeLinear L b m)
 
+/-- The antiholomorphic logarithmic derivative of a real-phase character. -/
+@[expose] public def realEtaMode (r : ι → ℝ) : E →L[ℝ] ℂ :=
+  minusPart (realModeLinear L b r)
+
+public theorem realEtaMode_im (r : ι → ℝ) (x : E) :
+    (realEtaMode L b r x).im = Real.pi * (∑ j, r j * (b.ofZLatticeBasis ℝ L).coord j x) := by
+  simp only [realEtaMode, minusPart, _root_.smul_apply, _root_.add_apply,
+    ContinuousLinearMap.comp_apply, Slots.J_apply, smul_eq_mul, Complex.mul_im, Complex.add_im,
+    Complex.add_re, Complex.div_re, Complex.div_im, Complex.one_re, Complex.one_im,
+    Complex.normSq_ofNat, Complex.I_re, Complex.I_im,realModeLinear_re,realModeLinear_im,zero_mul,one_mul,
+    zero_add,add_zero,realModeReal_apply]
+  norm_num [Complex.mul_re,Complex.mul_im,realModeLinear_re]
+  ring
+
+public theorem realEtaMode_I (r : ι → ℝ) (x : E) :
+    realEtaMode L b r (Complex.I • x) = -Complex.I * realEtaMode L b r x := by
+  rw [realEtaMode,minusPart_complex_smul,Complex.conj_I]
+  rfl
+
+
+public theorem realEtaMode_antilinear (r : ι → ℝ) (c : ℂ) (x : E) :
+    realEtaMode L b r (c • x) = (starRingEnd ℂ) c * realEtaMode L b r x :=
+  minusPart_complex_smul (realModeLinear L b r) c x
+
+public theorem etaMode_eq_real (m : ι → ℤ) :
+    etaMode L b m = realEtaMode L b (fun i => (m i : ℝ)) := by
+  have he : modeLinear L b m = realModeLinear L b (fun i => (m i : ℝ)) := by
+    ext x
+    apply Complex.ext
+    · rw [modeLinear_re, realModeLinear_re]
+    · simp only [modeLinear_im, realModeLinear_im, realModeReal_apply, modeReal_apply,
+        Module.Basis.equivFun_apply, Module.Basis.coord_apply]
+  rw [etaMode, realEtaMode, he]
+
 omit [FiniteDimensional ℝ E] in
 public theorem smear_minusPart (l : E →L[ℝ] ℂ) (a : Alt k E) :
     minusPart (l.smulRight a) = (minusPart l).smulRight a := by
@@ -339,29 +373,40 @@ variable {E ι : Type*} [Fintype ι]
 variable [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
 variable [IsScalarTower ℝ ℂ E]
 
+/-- Direction associated to arbitrary real frequency coordinates in a real basis. -/
+@[expose] public def realModeDirection (b : Module.Basis ι ℝ E) (r : ι → ℝ) : E :=
+  ∑ j, r j • b j
+
+@[expose] public def realSquares (r : ι → ℝ) : ℝ :=
+  ∑ j, (r j)^2
+
 def modeDirection (b : Module.Basis ι ℝ E) (m : ι → ℤ) : E :=
-  ∑ j, (m j : ℝ) • b j
+  realModeDirection b (fun i => (m i : ℝ))
 
 def squares (m : ι → ℤ) : ℝ :=
-  ∑ j, (m j : ℝ)^2
+  realSquares (fun i => (m i : ℝ))
 
-def basisNormSum (b : Module.Basis ι ℝ E) : ℝ :=
+@[expose] public def basisNormSum (b : Module.Basis ι ℝ E) : ℝ :=
   ∑ j, ‖b j‖
+
+/-- Normalize a direction for contraction by an antilinear covector. -/
+@[expose] public def normalizedContraction (ξ : E →L[ℝ] ℂ) (v : E) : E :=
+  (starRingEnd ℂ) ((ξ v)⁻¹) • v
 
 def contractionDirection (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ) (m : ι → ℤ) : E :=
-  (starRingEnd ℂ) ((eta m (modeDirection b m))⁻¹) • modeDirection b m
+  normalizedContraction (eta m) (modeDirection b m)
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem modeDirection_zero (b : Module.Basis ι ℝ E) :
     modeDirection b (0 : ι → ℤ) = 0 := by
-  simp [modeDirection]
+  simp [modeDirection, realModeDirection]
 
 omit [IsScalarTower ℝ ℂ E] in
 theorem contractionDirection_zero (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ) :
     contractionDirection b eta (0 : ι → ℤ) = 0 := by
-  simp [contractionDirection, modeDirection_zero]
+  simp [contractionDirection, normalizedContraction, modeDirection_zero]
 
 theorem abs_intCast_le_square (a : ℤ) : |(a : ℝ)| ≤ (a : ℝ)^2 := by
   by_cases ha : a = 0
@@ -377,24 +422,35 @@ theorem abs_intCast_le_square (a : ℤ) : |(a : ℝ)| ≤ (a : ℝ)^2 := by
     _ = (a : ℝ)^2 := by rw [← pow_two, sq_abs]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem modeDirection_coord (b : Module.Basis ι ℝ E) (m : ι → ℤ) (j : ι) :
-    b.coord j (modeDirection b m) = (m j : ℝ) := by
+public theorem realModeDirection_coord (b : Module.Basis ι ℝ E) (r : ι → ℝ) (j : ι) :
+    b.coord j (realModeDirection b r) = r j := by
   classical
-  simp [modeDirection, Module.Basis.coord_apply, Finsupp.single_apply]
+  simp [realModeDirection, Module.Basis.coord_apply, Finsupp.single_apply]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem modeDirection_norm_le (b : Module.Basis ι ℝ E) (m : ι → ℤ) :
-    ‖modeDirection b m‖ ≤ squares m * basisNormSum b := by
+theorem modeDirection_coord (b : Module.Basis ι ℝ E) (m : ι → ℤ) (j : ι) :
+    b.coord j (modeDirection b m) = (m j : ℝ) :=
+  realModeDirection_coord b _ j
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+public theorem realModeDirection_norm_le_of (b : Module.Basis ι ℝ E) (r : ι → ℝ)
+    (C : ℝ) (hC : ∀ j, |r j| ≤ C) :
+    ‖realModeDirection b r‖ ≤ C * basisNormSum b := by
   calc
-    ‖modeDirection b m‖ ≤ ∑ j, ‖(m j : ℝ) • b j‖ := norm_sum_le _ _
-    _ ≤ ∑ j, squares m * ‖b j‖ := by
+    ‖realModeDirection b r‖ ≤ ∑ j, ‖r j • b j‖ := norm_sum_le _ _
+    _ ≤ ∑ j, C * ‖b j‖ := by
       apply Finset.sum_le_sum
       intro j hj
       rw [norm_smul, Real.norm_eq_abs]
-      refine mul_le_mul_of_nonneg_right ((abs_intCast_le_square (m j)).trans ?_)
-        (norm_nonneg _)
-      exact Finset.single_le_sum (fun i _ => sq_nonneg (m i : ℝ)) hj
-    _ = squares m * basisNormSum b := by rw [basisNormSum, Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_right (hC j) (norm_nonneg _)
+    _ = C * basisNormSum b := by rw [basisNormSum, Finset.mul_sum]
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+theorem modeDirection_norm_le (b : Module.Basis ι ℝ E) (m : ι → ℤ) :
+    ‖modeDirection b m‖ ≤ squares m * basisNormSum b :=
+  realModeDirection_norm_le_of b _ _ (fun j =>
+    (abs_intCast_le_square (m j)).trans
+      (Finset.single_le_sum (fun i _ => sq_nonneg (m i : ℝ)) (Finset.mem_univ j)))
 
 theorem squares_pos_of_ne_zero {m : ι → ℤ} (hm : m ≠ 0) : 0 < squares m := by
   have h : ∃ j, m j ≠ 0 := by
@@ -406,13 +462,19 @@ theorem squares_pos_of_ne_zero {m : ι → ℤ} (hm : m ≠ 0) : 0 < squares m :
   exact hp.trans_le (Finset.single_le_sum (fun i _ => sq_nonneg (m i : ℝ)) (Finset.mem_univ _))
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
--- Paper identity for the intended eta: im ((lambda + i lambda J)/2) = pi * coordinate pairing.
+public theorem im_eta_realModeDirection (b : Module.Basis ι ℝ E) (r : ι → ℝ)
+    (ξ : E →L[ℝ] ℂ)
+    (hi : ∀ x, (ξ x).im = Real.pi * (∑ j, r j * b.coord j x)) :
+    (ξ (realModeDirection b r)).im = Real.pi * realSquares r := by
+  simp only [hi, realModeDirection_coord, realSquares, pow_two]
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem im_eta_modeDirection (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ)
     (hi : ∀ m x, (eta m x).im = Real.pi * (∑ j, (m j : ℝ) * b.coord j x))
     (m : ι → ℤ) :
-    (eta m (modeDirection b m)).im = Real.pi * squares m := by
-  simp only [hi, modeDirection_coord, squares, pow_two]
+    (eta m (modeDirection b m)).im = Real.pi * squares m :=
+  im_eta_realModeDirection b _ (eta m) (hi m)
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem eta_modeDirection_ne_zero (b : Module.Basis ι ℝ E)
@@ -426,14 +488,34 @@ theorem eta_modeDirection_ne_zero (b : Module.Basis ι ℝ E)
   exact (ne_of_gt (mul_pos Real.pi_pos (squares_pos_of_ne_zero hm))) him.symm
 
 omit [IsScalarTower ℝ ℂ E] in
+public theorem normalizedContraction_eval (ξ : E →L[ℝ] ℂ) (v : E)
+    (hξ : ∀ c x, ξ (c • x) = (starRingEnd ℂ) c * ξ x) (hne : ξ v ≠ 0) :
+    ξ (normalizedContraction ξ v) = 1 := by
+  simp only [normalizedContraction, hξ, Complex.conj_conj]
+  exact inv_mul_cancel₀ hne
+
+omit [IsScalarTower ℝ ℂ E] in
+public theorem norm_normalizedContraction_le (ξ : E →L[ℝ] ℂ) (v : E)
+    {s C : ℝ} (hs : 0 < s) (hC : 0 ≤ C)
+    (hdir : ‖v‖ ≤ s*C) (hlow : Real.pi*s ≤ ‖ξ v‖) :
+    ‖normalizedContraction ξ v‖ ≤ C/Real.pi := by
+  have hpos : 0 < ‖ξ v‖ := (mul_pos Real.pi_pos hs).trans_le hlow
+  rw [normalizedContraction, norm_smul, Complex.norm_conj, norm_inv,
+    ← div_eq_inv_mul, div_le_iff₀ hpos]
+  calc
+    ‖v‖ ≤ s*C := hdir
+    _ = C/Real.pi*(Real.pi*s) := by field_simp [Real.pi_ne_zero]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hlow (div_nonneg hC Real.pi_pos.le)
+
+omit [IsScalarTower ℝ ℂ E] in
 theorem eta_contractionDirection_eq_one (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ)
     (hi : ∀ m x, (eta m x).im = Real.pi * (∑ j, (m j : ℝ) * b.coord j x))
     (ha : ∀ m (c : ℂ) (x : E), eta m (c • x) = (starRingEnd ℂ) c * eta m x)
     {m : ι → ℤ} (hm : m ≠ 0) :
-    eta m (contractionDirection b eta m) = 1 := by
-  simp only [contractionDirection, ha, Complex.conj_conj]
-  exact inv_mul_cancel₀ (eta_modeDirection_ne_zero b eta hi hm)
+    eta m (contractionDirection b eta m) = 1 :=
+  normalizedContraction_eval (eta m) (modeDirection b m) (ha m)
+    (eta_modeDirection_ne_zero b eta hi hm)
 
 omit [IsScalarTower ℝ ℂ E] in
 theorem norm_contractionDirection_le (b : Module.Basis ι ℝ E)
@@ -445,19 +527,11 @@ theorem norm_contractionDirection_le (b : Module.Basis ι ℝ E)
   by_cases hm : m = 0
   · rw [hm, contractionDirection_zero, norm_zero]
     exact div_nonneg hB Real.pi_pos.le
-  have he : 0 < ‖eta m (modeDirection b m)‖ :=
-    norm_pos_iff.mpr (eta_modeDirection_ne_zero b eta hi hm)
   have he' : Real.pi * squares m ≤ ‖eta m (modeDirection b m)‖ := by
     rw [← im_eta_modeDirection b eta hi m]
     exact Complex.im_le_norm _
-  rw [contractionDirection, norm_smul, Complex.norm_conj, norm_inv, ← div_eq_inv_mul,
-    div_le_iff₀ he]
-  calc
-    ‖modeDirection b m‖ ≤ squares m * basisNormSum b := modeDirection_norm_le b m
-    _ = basisNormSum b / Real.pi * (Real.pi * squares m) := by
-      field_simp [Real.pi_ne_zero]
-    _ ≤ basisNormSum b / Real.pi * ‖eta m (modeDirection b m)‖ :=
-      mul_le_mul_of_nonneg_left he' (div_nonneg hB Real.pi_pos.le)
+  exact norm_normalizedContraction_le (eta m) (modeDirection b m)
+    (squares_pos_of_ne_zero hm) hB (modeDirection_norm_le b m) he'
 
 end
 end TorusModeVector
@@ -480,21 +554,14 @@ theorem etaMode_antilinear (m : ι → ℤ) (c : ℂ) (x : E) :
     etaMode L b m (c • x) = (starRingEnd ℂ) c * etaMode L b m x :=
   minusPart_complex_smul (modeLinear L b m) c x
 
-theorem etaMode_I (m : ι → ℤ) (x : E) :
+public theorem etaMode_I (m : ι → ℤ) (x : E) :
     etaMode L b m (Complex.I • x) = -Complex.I * etaMode L b m x := by
   rw [etaMode_antilinear, Complex.conj_I]
 
 theorem etaMode_im (m : ι → ℤ) (x : E) :
     (etaMode L b m x).im = Real.pi * (∑ j, (m j : ℝ) * (b.ofZLatticeBasis ℝ L).coord j x) := by
-  simp only [etaMode, minusPart, _root_.smul_apply, _root_.add_apply,
-    ContinuousLinearMap.comp_apply, Slots.J_apply, smul_eq_mul, Complex.mul_im, Complex.add_im,
-    Complex.add_re, Complex.div_re, Complex.div_im, Complex.one_re, Complex.one_im,
-    Complex.normSq_ofNat, Complex.I_re, Complex.I_im,
-    modeLinear_re, modeLinear_im, zero_mul, one_mul, zero_add, add_zero]
-  rw [modeReal_apply]
-  simp only [Module.Basis.equivFun_apply, Module.Basis.coord_apply]
-  norm_num [Complex.mul_re, Complex.mul_im, modeLinear_re]
-  ring
+  rw [etaMode_eq_real]
+  exact realEtaMode_im L b _ x
 
 /-- The zero-frequency character has zero Dolbeault symbol. -/
 public theorem etaMode_zero : etaMode L b (0 : ι → ℤ) = 0 := by
@@ -526,7 +593,7 @@ theorem norm_etaMode_le (m : ι → ℤ) : ‖etaMode L b m‖ ≤ ‖modeLinear
 public def contractionVector (m : ι → ℤ) : E :=
   contractionDirection (b.ofZLatticeBasis ℝ L) (etaMode L b) m
 
-theorem etaMode_contractionVector (m : ι → ℤ) (hm : m ≠ 0) :
+public theorem etaMode_contractionVector (m : ι → ℤ) (hm : m ≠ 0) :
     etaMode L b m (contractionVector L b m) = 1 :=
   eta_contractionDirection_eq_one _ _ (etaMode_im L b) (etaMode_antilinear L b) hm
 
@@ -553,21 +620,29 @@ public theorem rapidDecay_wedgeMode (a : (ι → ℤ) → Alt k E) (ha : RapidDe
     _ = r * ((freqHeight m)^(n+1) * ‖a m‖) := by rw [pow_succ]; unfold r; ring
     _ ≤ r * C := mul_le_mul_of_nonneg_left (h m) hr
 
-/-- Inserting the bounded frequency-dependent vectors preserves rapid decay. -/
-public theorem rapidDecay_contractMode (a : (ι → ℤ) → Alt (k+1) E) (ha : RapidDecay a) :
-    RapidDecay (fun m => antiInterior (contractionVector L b m) (a m)) := by
+/-- A uniformly bounded family of antiholomorphic insertion vectors preserves
+rapid decay. This includes integral and translated Fourier frequencies. -/
+public theorem rapidDecay_boundedInsertion (z : (ι → ℤ) → E) (R : ℝ)
+    (hR : 0 ≤ R) (hz : ∀ m, ‖z m‖ ≤ R)
+    (a : (ι → ℤ) → Alt (k+1) E) (ha : RapidDecay a) :
+    RapidDecay (fun m => antiInterior (z m) (a m)) := by
   intro n
   obtain ⟨C, hC, h⟩ := ha n
-  let r := basisNormSum (b.ofZLatticeBasis ℝ L) / Real.pi
-  have hr : 0 ≤ r := (norm_nonneg _).trans (norm_contractionVector_le L b 0)
-  refine ⟨r * C, mul_nonneg hr hC, fun m => ?_⟩
+  refine ⟨R*C, mul_nonneg hR hC, fun m => ?_⟩
   calc
-    _ ≤ (freqHeight m)^n * (‖a m‖ * ‖contractionVector L b m‖) :=
+    _ ≤ (freqHeight m)^n * (‖a m‖ * ‖z m‖) :=
       mul_le_mul_of_nonneg_left (norm_antiInterior_le _ _) (pow_nonneg (height_pos m).le _)
-    _ ≤ (freqHeight m)^n * (‖a m‖ * r) := mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (norm_contractionVector_le L b m) (norm_nonneg _)) (pow_nonneg (height_pos m).le _)
-    _ = r * ((freqHeight m)^n * ‖a m‖) := by ring
-    _ ≤ r * C := mul_le_mul_of_nonneg_left (h m) hr
+    _ ≤ (freqHeight m)^n * (‖a m‖ * R) := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left (hz m) (norm_nonneg _)) (pow_nonneg (height_pos m).le _)
+    _ = R*((freqHeight m)^n * ‖a m‖) := by ring
+    _ ≤ R*C := mul_le_mul_of_nonneg_left (h m) hR
+
+/-- Inserting the bounded frequency-dependent integral vectors preserves rapid decay. -/
+public theorem rapidDecay_contractMode (a : (ι → ℤ) → Alt (k+1) E) (ha : RapidDecay a) :
+    RapidDecay (fun m => antiInterior (contractionVector L b m) (a m)) :=
+  rapidDecay_boundedInsertion (contractionVector L b) _
+    ((norm_nonneg _).trans (norm_contractionVector_le L b 0))
+    (norm_contractionVector_le L b) a ha
 
 /-- The Dolbeault symbol and contraction obey the Koszul identity away from zero. -/
 public theorem modeKoszul (m : ι → ℤ) (a : Alt (k+1) E) :
@@ -598,6 +673,21 @@ theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
   ring_nf
   rw [Complex.I_sq]
   ring
+
+/-- In antiholomorphic degree zero, the generic Koszul identity has only
+the wedge-then-insert term (including in total degree zero). -/
+public theorem antiInterior_koszul_bottom (ξ : E →L[ℝ] ℂ)
+    (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z) (z : E)
+    (p : ℕ) (a : Alt p E) (ha : K a = weight p p • a) :
+    antiInterior z (leftWedge ξ a) = ξ z • a := by
+  cases p with
+  | zero => exact antiInterior_leftWedge_degreeZero ξ hξ a z
+  | succ p =>
+      have he := antiInterior_koszul ξ hξ a z
+      have hz : leftWedge ξ (0 : Alt p E) = 0 := by
+        rw [← leftWedgeCLM_apply, _root_.map_zero]
+      rw [antiInterior_holomorphic_zero a ha, hz, add_zero] at he
+      exact he
 
 /-- The Koszul identity in total degree zero. -/
 public theorem modeKoszul_degreeZero (m : ι → ℤ) (a : Alt 0 E) :

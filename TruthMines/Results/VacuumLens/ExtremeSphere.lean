@@ -78,7 +78,7 @@ private theorem signs :
 
 theorem sphere_mem :
     ∃ e : Rods, e.Admissible ∧ e.h = 0 ∧ e.diagram = ([(0,1)],[(1,0)],1) := by
-  refine ⟨point.rods,Exterior.recover (e := point) ⟨?_,?_,?_,⟨_,_,sphere_ends⟩,?_⟩ signs.1 signs.2,rfl,?_⟩
+  refine ⟨point.rods,Exterior.recover (e := point) ⟨?_,?_,?_,⟨_,_,sphere_ends⟩,?_⟩ signs.1 signs.2 rfl rfl rfl,rfl,?_⟩
   · simp [point,Chain.lattice,Side.lattice,first]
   · simp [point,Chain.lattice,Side.lattice,last]
   · simp [point,first,Chain.inside]

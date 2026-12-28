@@ -1,5 +1,5 @@
 """Numerical check of the identities that turn the spectral integrals of the trace formula
-into functionals of g (proof.md, section "From h to g").
+into functionals of g.
 
 For g = B_m the transform is h(r) = delta^2 sinc(delta r / 2)^4 cos(m delta r).  The script
 integrates the r-side expressions numerically (floating point, composite Simpson rule) and

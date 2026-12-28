@@ -6,19 +6,19 @@ The table was produced by run_family_certificates.py.  This script checks that
    levels of OPEN_LEVELS, where kappa(N) = prod over the odd primes p | N of (p - 1) / 2;
 2. every row records a certificate (a size of the schedule and a bound 0.dddd) and the
    right kappa and class count;
-3. the numbers of statement.md hold: the number of levels of the table, the number of
-   levels all of whose divisors are in the table, how many of these exceed 880, the
-   largest one, and the numbers of classes;
-4. the rows of the levels of REPLAY_LEVELS reproduce exactly when the certificates are
-   computed again here;
-5. the numbers of README.md and statement.md on what the verification scripts certify
-   again hold.  A row certifies the newforms of its level only, and Gamma_0(N) needs the
-   rows of all divisors of N.  The script counts the levels that are certified again
-   (here, with a comparison of size and bound, or by verify_gamma0_2310.py and
-   verify_gamma0_8610.py, which certify every divisor level without comparing the bound
-   with the table), the groups above 880 for which this covers every divisor, and those
-   for which it covers every divisor above 880, the divisors up to 880 being levels in
-   the range of the earlier verification that README.md cites.
+3. the summary counts recorded in README.md hold: the number of levels in the table,
+   the number of levels all of whose divisors are in the table, how many of these
+   exceed 880, the largest one, and the numbers of classes;
+4. REPLAY_LEVELS equals the exact set of table rows with level > 880 and size <= 16,
+   and every such row reproduces exactly when computed again here;
+5. the recomputation counts recorded in README.md hold.  A row certifies the newforms
+   of its level only, and Gamma_0(N) needs the rows of all divisors of N.  The script
+   counts the levels recomputed by the standard verification scripts (here, with a
+   comparison of size and bound, or by verify_gamma0_2310.py and verify_gamma0_8610.py,
+   which certify every divisor level without comparing the bound with the table), the
+   groups above 880 for which this covers every divisor, and those for which it covers
+   every divisor above 880 (divisors up to 880 fall in the range of earlier literature
+   verifications cited in README.md).
 
 REPLAY_LEVELS is fixed in this script, so the choice of the replayed rows does not depend
 on the table.  These are the levels above 880 whose certificate needs at most 16 hat
@@ -49,14 +49,14 @@ REPLAY_LEVELS = (890, 894, 930, 938, 942, 966, 1002, 1070, 1110, 1155, 1190, 121
                  2310, 2730, 3570, 3990)
 REPLAY_SIZES = (12, 16)
 RECOMPUTED_IN_FULL = (2310, 8610)       # every divisor level: verify_gamma0_2310.py, verify_gamma0_8610.py
-# numbers quoted in statement.md
+# summary counts of the family table
 TABLE_LEVELS = 543
 FAMILY_LEVELS = 542
 FAMILY_ABOVE_880 = 190
 FAMILY_LARGEST = 8610
 FAMILY_CLASSES = 9078
 FAMILY_CLASSES_ABOVE_880 = 5248
-# numbers quoted in README.md and statement.md
+# recomputation counts quoted in README.md
 TABLE_ROWS_ABOVE_880 = 191
 RECOMPUTED_ROWS = 75
 RECOMPUTED_ROWS_ABOVE_880 = 35
@@ -115,6 +115,12 @@ def main(argv=None):
     print("table: %d levels with kappa <= %d, each with a recorded certificate" % (len(rows), KAPPA_BOUND))
     print("family: %d levels have all their divisors in the table; %d of them exceed 880, the largest is %d"
           % (len(family), len(above), max(family)))
+
+    expected_replay = tuple(sorted(n for n, (_, _, sz, _) in rows.items() if n > 880 and sz <= max(REPLAY_SIZES)))
+    if tuple(REPLAY_LEVELS) != expected_replay:
+        raise RuntimeError(
+            "REPLAY_LEVELS does not match all table rows with level > 880 and size <= %d" % max(REPLAY_SIZES)
+        )
 
     shared = {}
     engines = {size: TraceEngine(level_certificates.DELTA, 2 * size - 1, shared) for size in REPLAY_SIZES}

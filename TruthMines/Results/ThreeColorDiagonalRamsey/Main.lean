@@ -22,7 +22,7 @@ namespace TruthMines.Results.ThreeColorDiagonalRamsey
 open Finset Real
 open scoped Classical
 open TruthMines.Results.MulticolorRamsey
-open TruthMines.DiagonalRamsey
+open TruthMines.Results.DiagonalRamsey
 
 /-- For every sufficiently large `k`, every symmetric `3`-coloring of `K_n` with
 `(118 / 5 : ℝ) ^ k < n + 1` contains a monochromatic clique of order `k` (`118 / 5 = 23.6`). -/

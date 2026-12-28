@@ -1,0 +1,277 @@
+module
+
+public import TruthMines.Core.Geometry.SphericalRotationalAverage
+public import TruthMines.Results.UnitDistanceDensity14D.Defs
+public import TruthMines.Results.UnitDistanceDensity14D.Spherical14DProfile
+
+/-!
+# Rotational averaging in dimension 14
+
+Specialize the punctured ball and planar frame from the shared spherical kernel.
+The Wallis recurrence identifies the explicit cap polynomial with the normalized integral.
+-/
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace TruthMines.UnitDistanceDensity14D
+
+noncomputable section
+
+open MeasureTheory Set Topology TruthMines.Core
+open TruthMines.Core.SphericalRotationalAverage
+  (sphericalCapTheta sphericalCapFrac integral_sin_pow_add_two wallisIntegral)
+
+abbrev Space13 : Type := EuclideanSpace ℝ (Fin 13)
+
+def basisFirst : Space14 := EuclideanSpace.single 0 (1 : ℝ)
+
+def basisSecond : Space14 := EuclideanSpace.single 1 (1 : ℝ)
+
+@[simp] theorem e0_zero : basisFirst 0 = 1 := by simp [basisFirst]
+
+@[simp] theorem e0_one : basisFirst 1 = 0 := by simp [basisFirst]
+
+@[simp] theorem e1_one : basisSecond 1 = 1 := by simp [basisSecond]
+
+theorem norm_basisFirst : ‖basisFirst‖ = 1 :=
+  SphericalRotationalAverage.norm_basisFirst 13
+
+theorem norm_basisSecond : ‖basisSecond‖ = 1 :=
+  SphericalRotationalAverage.norm_basisSecond 12
+
+theorem inner_basisFirst (y : Space14) : inner ℝ basisFirst y = y 0 :=
+  SphericalRotationalAverage.inner_basisFirst 13 y
+
+theorem inner_basisSecond (y : Space14) : inner ℝ basisSecond y = y 1 := by
+  simp [basisSecond, EuclideanSpace.inner_single_left]
+
+def negIsometry14 : Space14 ≃ₗᵢ[ℝ] Space14 :=
+  LinearIsometryEquiv.neg ℝ
+
+@[simp] theorem negIsometry14_apply (y : Space14) : negIsometry14 y = -y := rfl
+
+def splitCoord14 (y : Space14) : ℝ × Space13 :=
+  SphericalRotationalAverage.splitCoord 13 y
+
+theorem norm_sq_splitCoord14 (y : Space14) :
+    ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(splitCoord14 y).2‖ ^ 2 :=
+  SphericalRotationalAverage.norm_sq_splitCoord 13 y
+
+theorem continuous_splitCoord14 : Continuous splitCoord14 :=
+  SphericalRotationalAverage.continuous_splitCoord 13
+
+theorem volume_preserving_splitCoord14 :
+    MeasurePreserving splitCoord14 (volume : Measure Space14)
+      ((volume : Measure ℝ).prod (volume : Measure Space13)) :=
+  SphericalRotationalAverage.volume_preserving_splitCoord 13
+
+def householderLinearMap (w : Space14) : Space14 →ₗ[ℝ] Space14 :=
+  SphericalRotationalAverage.householderLinearMap w
+
+theorem householderLinearMap_apply (w v : Space14) :
+    householderLinearMap w v = v - ((2 * inner ℝ w v) / ‖w‖ ^ 2) • w :=
+  SphericalRotationalAverage.householderLinearMap_apply w v
+
+theorem householder_norm (w : Space14) (hw : w ≠ 0) (v : Space14) :
+    ‖householderLinearMap w v‖ = ‖v‖ :=
+  SphericalRotationalAverage.householder_norm w hw v
+
+theorem householder_involutive (w : Space14) (hw : w ≠ 0) :
+    Function.Involutive (householderLinearMap w) :=
+  SphericalRotationalAverage.householder_involutive w hw
+
+def householderEquiv (w : Space14) (hw : w ≠ 0) : Space14 ≃ₗᵢ[ℝ] Space14 :=
+  SphericalRotationalAverage.householderEquiv w hw
+
+theorem exists_linearIsometryEquiv_unit_to_basisFirst {a : Space14} (ha : ‖a‖ = 1) :
+    ∃ U : Space14 ≃ₗᵢ[ℝ] Space14, U a = basisFirst :=
+  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha norm_basisFirst
+
+theorem exists_linearIsometryEquiv_unit_to_unit {a b : Space14} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
+    ∃ U : Space14 ≃ₗᵢ[ℝ] Space14, U a = b :=
+  SphericalRotationalAverage.exists_linearIsometryEquiv_unit_to_unit ha hb
+
+def b14Ball : Set Space14 :=
+  SphericalRotationalAverage.puncturedUnitBall 14
+
+theorem measurableSet_b14Ball : MeasurableSet b14Ball :=
+  SphericalRotationalAverage.measurableSet_puncturedUnitBall 14
+
+theorem volume_b14Ball_eq :
+    volume b14Ball = volume (Metric.closedBall (0 : Space14) 1) :=
+  SphericalRotationalAverage.volume_puncturedUnitBall_eq (by decide : 1 ≤ 14)
+
+theorem volume_b14Ball_lt_top : volume b14Ball < ⊤ :=
+  SphericalRotationalAverage.volume_puncturedUnitBall_lt_top 14
+
+theorem volume_b14Ball_toReal_pos : 0 < (volume b14Ball).toReal :=
+  SphericalRotationalAverage.volume_puncturedUnitBall_toReal_pos (by decide : 1 ≤ 14)
+
+/-! ## Explicit cap and ball volumes -/
+
+/-- Fraction of the sphere above the cut at height `c`. -/
+def capFrac14 (c : ℝ) : ℝ :=
+  (1 / Real.pi) * (Real.arccos c -
+    c * Real.sqrt (1 - c ^ 2) *
+      (1 + (2 / 3 : ℝ) * (1 - c ^ 2) + (8 / 15 : ℝ) * (1 - c ^ 2) ^ 2 +
+        (16 / 35 : ℝ) * (1 - c ^ 2) ^ 3 + (128 / 315 : ℝ) * (1 - c ^ 2) ^ 4 +
+        (256 / 693 : ℝ) * (1 - c ^ 2) ^ 5))
+
+/-- The angular form of `capFrac14` on `[0, π]`. -/
+def capTheta14 (θ : ℝ) : ℝ :=
+  (1 / Real.pi) * (θ -
+    Real.sin θ * Real.cos θ *
+      (1 + (2 / 3 : ℝ) * (Real.sin θ) ^ 2 + (8 / 15 : ℝ) * (Real.sin θ) ^ 4 +
+        (16 / 35 : ℝ) * (Real.sin θ) ^ 6 + (128 / 315 : ℝ) * (Real.sin θ) ^ 8 +
+        (256 / 693 : ℝ) * (Real.sin θ) ^ 10))
+
+theorem capTheta14_eq_sphericalCapTheta : capTheta14 = sphericalCapTheta 12 := by
+  funext θ
+  unfold capTheta14 sphericalCapTheta
+  rw [wallisIntegral_12, integral_sin_pow_add_two 10 θ, integral_sin_pow_add_two 8 θ,
+    integral_sin_pow_add_two 6 θ, integral_sin_pow_add_two 4 θ,
+    integral_sin_pow_add_two 2 θ, integral_sin_pow_add_two 0 θ]
+  norm_num
+  ring
+
+theorem hasDerivAt_capTheta14 (θ : ℝ) :
+    HasDerivAt capTheta14 ((1024 / (231 * Real.pi)) * (Real.sin θ) ^ 12) θ := by
+  rw [capTheta14_eq_sphericalCapTheta]
+  refine (SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 12 θ).congr_deriv ?_
+  rw [wallisIntegral_12]
+  ring
+
+/-- Antiderivative of `sin^14` vanishing at zero. -/
+def sinPow14Prim (θ : ℝ) : ℝ :=
+  (429 * Real.pi / 2048) * capTheta14 θ - (1 / 14 : ℝ) * (Real.sin θ) ^ 13 * Real.cos θ
+
+theorem hasDerivAt_sinPow14Prim (θ : ℝ) :
+    HasDerivAt sinPow14Prim ((Real.sin θ) ^ 14) θ := by
+  have h : sinPow14Prim = fun t => ∫ u in (0 : ℝ)..t, (Real.sin u) ^ 14 := by
+    funext t
+    unfold sinPow14Prim
+    rw [capTheta14_eq_sphericalCapTheta, sphericalCapTheta, wallisIntegral_12,
+      integral_sin_pow_add_two 12 t]
+    norm_num
+    field_simp [Real.pi_ne_zero]
+    ring
+  rw [h]
+  have hc := Real.continuous_sin.pow 14
+  exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 θ)
+    (hc.stronglyMeasurableAtFilter volume (𝓝 θ)) hc.continuousAt
+
+theorem capTheta14_eq_capFrac14_cos {θ : ℝ} (h0 : 0 ≤ θ) (hpi : θ ≤ Real.pi) :
+    capTheta14 θ = capFrac14 (Real.cos θ) := by
+  unfold capTheta14 capFrac14
+  have hsin_nn : 0 ≤ Real.sin θ := Real.sin_nonneg_of_nonneg_of_le_pi h0 hpi
+  have h1c2 : 1 - (Real.cos θ) ^ 2 = (Real.sin θ) ^ 2 := by
+    linarith [Real.sin_sq_add_cos_sq θ]
+  rw [Real.arccos_cos h0 hpi, h1c2, Real.sqrt_sq hsin_nn]
+  ring
+
+theorem capFrac14_eq_sphericalCapFrac {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) :
+    capFrac14 c = sphericalCapFrac 14 c := by
+  have h := capTheta14_eq_capFrac14_cos (Real.arccos_nonneg c) (Real.arccos_le_pi c)
+  rw [Real.cos_arccos hc1 hc2, capTheta14_eq_sphericalCapTheta] at h
+  exact h.symm
+
+theorem capFrac14_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capFrac14 c := by
+  rw [capFrac14_eq_sphericalCapFrac hc1 hc2]
+  exact SphericalRotationalAverage.sphericalCapFrac_nonneg 14
+
+theorem volume_closedBall_14_1 :
+    volume (Metric.closedBall (0 : Space14) 1) =
+      ENNReal.ofReal (429 * Real.pi / 2048) * volume (Metric.ball (0 : Space13) 1) := by
+  have h := SphericalRotationalAverage.volume_closedBall_succ_succ 12
+  have hw : wallisIntegral (12 + 2) = 429 * Real.pi / 2048 := by
+    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_12]
+    norm_num
+    ring
+  rw [hw] at h
+  exact h
+
+theorem volume_b14_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
+    volume {y : Space14 | y ∈ b14Ball ∧ c ≤ y 0 / ‖y‖} =
+      ENNReal.ofReal (capFrac14 c) * volume b14Ball := by
+  rw [capFrac14_eq_sphericalCapFrac hc1.le hc2]
+  exact SphericalRotationalAverage.volume_puncturedUnitBall_north_cap_eq 12 hc1 hc2
+
+theorem volume_b14_cap_eq (a : Space14) (ha : ‖a‖ = 1) {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
+    volume {y : Space14 | y ∈ b14Ball ∧ c ≤ inner ℝ a y / ‖y‖} =
+      ENNReal.ofReal (capFrac14 c) * volume b14Ball := by
+  rw [capFrac14_eq_sphericalCapFrac hc1.le hc2]
+  exact SphericalRotationalAverage.volume_puncturedUnitBall_cap_eq (by decide : 2 ≤ 14) a ha hc1 hc2
+
+theorem setIntegral_b14_cos_unit (ξ : Space14) :
+    (∫ y in b14Ball, Real.cos (inner ℝ ξ (‖y‖⁻¹ • y))) =
+      omega14 ‖ξ‖ * (volume b14Ball).toReal := by
+  rw [omega14_eq_sphericalOmega]
+  exact SphericalRotationalAverage.setIntegral_puncturedUnitBall_cos_unit (by decide : 2 ≤ 14) ξ
+
+/-! ## Isometric planar frame -/
+
+def orthoProjPerp (y z : Space14) : Space14 :=
+  SphericalRotationalAverage.orthoProjPerp y z
+
+def rotDomain : Set (Space14 × Space14) :=
+  SphericalRotationalAverage.rotDomain 14
+
+def rotUnitFirst (p : Space14 × Space14) : Space14 :=
+  SphericalRotationalAverage.rotUnitFirst p
+
+def rotUnitSecond (p : Space14 × Space14) : Space14 :=
+  SphericalRotationalAverage.rotUnitSecond p
+
+def rot2D (p : Space14 × Space14) (x0 x1 : ℝ) : Space14 :=
+  x0 • rotUnitFirst p + x1 • rotUnitSecond p
+
+theorem measurable_orthoProjPerp : Measurable (fun p : Space14 × Space14 => orthoProjPerp p.1 p.2) :=
+  SphericalRotationalAverage.measurable_orthoProjPerp 14
+
+theorem measurableSet_rotDomain : MeasurableSet rotDomain :=
+  SphericalRotationalAverage.measurableSet_rotDomain 14
+
+theorem measurable_rot2D (x0 x1 : ℝ) : Measurable (fun p : Space14 × Space14 => rot2D p x0 x1) :=
+  SphericalRotationalAverage.measurable_rot2D 14 x0 x1
+
+theorem volume_rotDomain_lt_top : volume rotDomain < ⊤ :=
+  SphericalRotationalAverage.volume_rotDomain_lt_top 14
+
+theorem volume_rotDomain_toReal_pos : 0 < (volume rotDomain).toReal :=
+  SphericalRotationalAverage.volume_rotDomain_toReal_pos (by decide : 2 ≤ 14)
+
+theorem rotUnit_orthonormal {p : Space14 × Space14} (hp : p ∈ rotDomain) :
+    ‖rotUnitFirst p‖ = 1 ∧ ‖rotUnitSecond p‖ = 1 ∧ inner ℝ (rotUnitFirst p) (rotUnitSecond p) = 0 :=
+  SphericalRotationalAverage.rotUnit_orthonormal hp
+
+theorem norm_rot2D {p : Space14 × Space14} (hp : p ∈ rotDomain) (x0 x1 : ℝ) :
+    ‖rot2D p x0 x1‖ = Real.sqrt (x0 ^ 2 + x1 ^ 2) :=
+  SphericalRotationalAverage.norm_rot2D hp x0 x1
+
+theorem dist_rot2D {p : Space14 × Space14} (hp : p ∈ rotDomain) (a0 a1 b0 b1 : ℝ) :
+    dist (rot2D p a0 a1) (rot2D p b0 b1) = Real.sqrt ((a0 - b0) ^ 2 + (a1 - b1) ^ 2) :=
+  SphericalRotationalAverage.dist_rot2D hp a0 a1 b0 b1
+
+theorem orthoProjPerp_map (U : Space14 ≃ₗᵢ[ℝ] Space14) (y z : Space14) :
+    orthoProjPerp (U y) (U z) = U (orthoProjPerp y z) :=
+  SphericalRotationalAverage.orthoProjPerp_map U y z
+
+theorem rot2D_map (U : Space14 ≃ₗᵢ[ℝ] Space14) (p : Space14 × Space14) (x0 x1 : ℝ) :
+    rot2D (U p.1, U p.2) x0 x1 = U (rot2D p x0 x1) :=
+  SphericalRotationalAverage.rot2D_map U p x0 x1
+
+theorem preimage_prod_rotDomain (U : Space14 ≃ₗᵢ[ℝ] Space14) :
+    (Prod.map U U) ⁻¹' rotDomain = rotDomain :=
+  SphericalRotationalAverage.preimage_prod_rotDomain U
+
+theorem setIntegral_rotDomain_cos_inner (ξ : Space14) (x0 x1 : ℝ) :
+    (∫ p in rotDomain, Real.cos (inner ℝ ξ (rot2D p x0 x1))) =
+      omega14 (‖ξ‖ * Real.sqrt (x0 ^ 2 + x1 ^ 2)) * (volume rotDomain).toReal := by
+  rw [omega14_eq_sphericalOmega]
+  exact SphericalRotationalAverage.setIntegral_rotDomain_cos_inner (by decide : 2 ≤ 14) ξ x0 x1
+
+end
+
+end TruthMines.UnitDistanceDensity14D

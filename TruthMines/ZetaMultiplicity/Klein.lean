@@ -13,6 +13,8 @@ public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 open Matrix Finset
 open scoped MatrixGroups Classical
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity.Odd
 
 variable {G : Type*} [Group G] [Finite G]

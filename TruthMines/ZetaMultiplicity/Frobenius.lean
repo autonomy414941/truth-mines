@@ -18,6 +18,8 @@ outside the identity. Neither group needs to be abelian.
 open Finset
 open scoped Classical Pointwise
 
+open TruthMines.Core.NumberTheory.Arith.CosetFixedPoints
+
 namespace TruthMines.ZetaMultiplicity
 
 variable {G : Type*} [Group G] {C U : Subgroup G}
