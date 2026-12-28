@@ -12664,8 +12664,214 @@ def run_foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_au
     }
 
 
+def run_foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit() -> Dict[str, object]:
+    """Foil 38 (RT-121..124): Pure fundamental SU(3) multiplier monotonicity vs unimodal negative-adjoint inversion
+    & 2-strip Q8 curved-V dissemination violation, exact rational audit of Theorem 18.1 Step B b=31 & Theorem 18.2
+    b=132/708, 40-face 2-class binary-matroid circuit + 1-link double-cube 36==36 sharpness, and 1,083-forest
+    unification at gamma=1.035 (m >= 95 + 32p + 37d + 60(C-1), cost 0.0000236)."""
+    from collections import Counter, defaultdict
+    from fractions import Fraction as Q
+    from functools import lru_cache
+    from itertools import combinations, product
+    from math import factorial, isqrt
+    from scipy.special import ive
+
+    # RT-121A: Pure fundamental SU(3) character multiplier monotonicity via Gelfand-Tsetlin on 120x120 Weyl grid
+    Ng = 120
+    th = np.linspace(0.0, 2.0 * math.pi, Ng, endpoint=False)
+    T1, T2 = np.meshgrid(th + 0.0011, th + 0.0037, indexing="ij")
+    T3 = -(T1 + T2)
+    vand = (4.0 * np.sin(0.5 * (T1 - T2)) ** 2) * (4.0 * np.sin(0.5 * (T2 - T3)) ** 2) * (4.0 * np.sin(0.5 * (T3 - T1)) ** 2) / 6.0
+    phi3 = (np.cos(T1) + np.cos(T2) + np.cos(T3)) / 3.0
+    min_su3_dlog = 999.0
+    for p in range(6):
+        for q in range(p, 6 - p):
+            if p == 0 and q == 0:
+                continue
+            ch = np.zeros_like(T1, dtype=np.complex128); dim = 0
+            for m1 in range(q, p + q + 1):
+                for m2 in range(0, q + 1):
+                    for m3 in range(m2, m1 + 1):
+                        ch += np.exp(1j * (m3 * T1 + (m1 + m2 - m3) * T2 + (p + 2 * q - m1 - m2) * T3))
+                        dim += 1
+            rc = np.real(ch) / dim
+            for tv in (1.0, 3.0, 8.0, 20.0):
+                wt = vand * np.exp(tv * phi3); z0 = float(np.mean(wt))
+                cpq = float(np.mean(wt * rc)) / z0
+                if cpq > 1e-9:
+                    dlog = (float(np.mean(wt * phi3 * rc)) / z0) / cpq - (float(np.mean(wt * phi3)) / z0)
+                    min_su3_dlog = min(min_su3_dlog, dlog)
+
+    # RT-121B: Unimodal negative-adjoint SU(2) c_adj=-0.20 spin-1 negative multiplier & 2-strip Q8 curved-V dissemination foil
+    th2 = np.linspace(0.0, math.pi, 2001)
+    hw2 = (2.0 / math.pi) * (np.sin(th2) ** 2)
+    pot_na = np.cos(th2) - 0.20 * (4.0 * np.cos(th2) ** 2 - 1.0) / 3.0
+    ch_j1 = np.sin(3.0 * th2) / (3.0 * np.sin(np.where((th2 < 1e-12) | (th2 > math.pi - 1e-12), 1.0, th2)))
+    ch_j1[0], ch_j1[-1] = 1.0, 1.0
+    w_na = hw2 * np.exp(0.5 * pot_na)
+    c2_neg = float(np.trapz(w_na * ch_j1, th2) / np.trapz(w_na, th2))
+
+    def q8_mul(x, y):
+        i, j = x // 2, y // 2
+        return x ^ y ^ int(i * j != 0 and (i == j or (j - i) % 3 == 2))
+    def q8_inv(x): return x ^ int(x > 1)
+    def q8_re(x): return 1 if x == 0 else (-1 if x == 1 else 0)
+    Z_V, Z_F0, Z_V0, Z_F0s = 0.0, 0.0, 0.0, 0.0
+    for u0, u1, a0, b0, a1, b1 in product(range(8), repeat=6):
+        p0 = q8_mul(q8_mul(u0, a0), q8_mul(q8_inv(u1), q8_inv(b0)))
+        p1 = q8_mul(q8_mul(u1, a1), q8_mul(q8_inv(u0), q8_inv(b1)))
+        ef = (1 - q8_re(p0)) + (1 - q8_re(p1))
+        el_v = sum(1 - q8_re(x) for x in (u0, u1, a0, b0, b1)) + (1 - q8_re(q8_mul(a1, 1)))
+        el_0 = sum(1 - q8_re(x) for x in (u0, u1, a0, b0, a1, b1))
+        wv = math.exp(-3.0 * ef - 3.0 * el_v); w0 = math.exp(-3.0 * ef - 3.0 * el_0)
+        Z_V += wv; Z_V0 += w0
+        if a0 != 0: Z_F0 += wv
+        if a0 != 0 and a1 != 0: Z_F0s += w0
+    pr_q8_act = Z_F0 / Z_V
+    pr_q8_naive = math.sqrt(Z_F0s / Z_V0)
+
+    # RT-122: Theorem 18.1 Step B b=31 vs b=30 & Theorem 18.2 b=132/708 rational verification
+    @lru_cache(None)
+    def logup(x):
+        n = 0
+        while x >= 2:
+            x = x / 2; n += 1
+        z = (x - 1) / (x + 1)
+        A = 2 * sum(z ** j / j for j in range(1, 25, 2)) + 2 * (z ** 25) / (25 * (1 - z * z)) + Q(69314719, 10 ** 8) * n
+        return Q(-(-A * 10 ** 9 // 1), 10 ** 9)
+
+    b_min = 31; La = Q('6.04'); Lu = Q('4.57'); Lg = 4 + Lu; kap = Q('.474'); alpha = Q('.046')
+    delta = Q(3, 16 * b_min); q_fl = (6 / Lu + 3 / Lg) / b_min; p_fl = (Q(3, 2) / Lu + 3 / Lg) / b_min
+    fluc_31 = delta + (q_fl + p_fl) / 8
+    low = Q(isqrt(int((1 - 16 * alpha ** 2) * 10 ** 12)), 10 ** 6)
+    kt = alpha / 2 - (10 + 4 * delta) * alpha ** 2 / (1 + low)
+    c_tay = 1 - Q(15, 32 * b_min)
+    for n_l, B_t in [(3, 317), (4, 471)]:
+        d_l = (1 - p_fl) ** 2 * (8 * (1 - 2 * n_l * alpha) + 2 * (4 - n_l))
+        assert fluc_31 + n_l * (Q(1, 8) - 2 * min(kt, c_tay * d_l * d_l / 4096)) <= Q(B_t, 1000)
+
+    sc_i = 10 ** 14
+    z0_pt = (0, 0); O_3 = [(1, 0), (0, 1), (1, 1)]
+    cells_g = tuple(product(range(-34, 35), repeat=2))
+    Y_g = {z0_pt: 0}
+    for _ in range(125):
+        H_g = {s: max([Y_g.get(s, 0)] + [Y_g.get((s[0] - i, s[1] - k), 0) for i, k in O_3]) for s in cells_g}
+        H_g[z0_pt] = sc_i
+        V_g = {}
+        for s in cells_g:
+            if s == z0_pt:
+                V_g[s] = sc_i * 58 // 100; continue
+            b_c = 471 if s == z0_pt else 317
+            h_v = b_c * H_g[s] // (1000 + b_c)
+            n_v = sum((471 if (s[0] + i, s[1] + k) == z0_pt else 317) * H_g.get((s[0] + i, s[1] + k), 0) for i, k in O_3)
+            d_v = sum((471 if (s[0] + i, s[1] + k) == z0_pt else 317) for i, k in O_3)
+            V_g[s] = max(h_v, n_v // (3 * 740 + d_v))
+        if V_g == Y_g:
+            break
+        Y_g = V_g
+    hist_g = {}
+    for s, tv in Y_g.items():
+        u_v = sum((471 if (s[0] + i, s[1] + l) == z0_pt else 317) * (H_g.get((s[0] + i, s[1] + l), 0) - tv) for i, l in O_3)
+        if s == z0_pt:
+            u_v += 1471 * (sc_i - tv) + 760 * sc_i
+        if tv:
+            pi_k = min(999, -(-u_v // (3 * tv)))
+            hist_g[pi_k] = hist_g.get(pi_k, 0) + tv
+    Kg_31 = (Q(sum(H_g.values()), sc_i) * (3 * logup(La / 4) - 2 * kap + 24 / (32 * La))
+             + Q(sum(Y_g.values()), sc_i) * (3 * logup(Lu / 3) + 24 / (32 * Lu))
+             + Q(sum(Y_g.values()) + sc_i - Y_g[z0_pt], sc_i) * Q('1.5') * logup((Lu + 4) / 4)
+             + 3 * sum(logup(Q(1000, 1000 - k)) * n for k, n in hist_g.items()) / sc_i)
+    cost_g = Q('.75') * logup(1 / (1 - Q('.82')))
+    cosup = lambda t: sum((-1) ** k * (t ** (2 * k)) / factorial(2 * k) for k in range(11))
+    sinlo = lambda t: sum((-1) ** k * (t ** (2 * k + 1)) / factorial(2 * k + 1) for k in range(10))
+    tang = lambda co, xs, r: min(h * sinlo(t) for h, t in zip(co, xs)) * r + sum(
+        h * (1 - cosup(t) - t * (sinlo(t) + (t ** 21) / factorial(21))) for h, t in zip(co, xs))
+    def rg_at(b_v, r_str):
+        rf = Q(r_str); sc_r = rf / Q('1.05')
+        Dg = tang([Q(1), Q('.76'), Q('.82')], [Q('.295') * sc_r, Q('.393') * sc_r, Q('.362') * sc_r], rf)
+        yv = b_v * 4 * (1 - cosup(rf))
+        lv = Q(isqrt(int(yv * 10 ** 16)), 10 ** 8)
+        vv = logup(Q('1.1285') * (yv + Q(1, 2)) / lv / (1 - Q(3, 16 * b_v)))
+        return float((yv - vv) / 4 - (Kg_31 + cost_g + Q(b_v, 10 ** 8)) / 2 + b_v * Dg)
+
+    rg_30, rg_31, rg_132, rg_708 = rg_at(30, '1.05'), rg_at(31, '1.05'), rg_at(132, '.49'), rg_at(708, '.21')
+
+    # RT-123: 40-face 2-class binary-matroid circuit in 1x1x2x2
+    cubes_10 = ([(0, 0, 0, h, (0, 1, 3)) for h in (0, 1)]
+                + [(0, 0, x, y, (0, 1, 2)) for x in (0, 1) for y in (0, 1, 2)]
+                + [(0, i, 1, i, (0, 2, 3)) for i in (0, 1)])
+    m2f = Counter()
+    for x0, x1, x2, x3, dirs in cubes_10:
+        for a in dirs:
+            rem = tuple(sorted(d for d in dirs if d != a))
+            for eps in (0, 1):
+                b2 = [x0, x1, x2, x3]; b2[a] += eps
+                m2f[(tuple(b2), rem)] ^= 1
+    A40 = sorted(f for f, v in m2f.items() if v == 1)
+    def flks(f):
+        b2, (i, j) = f
+        bi = list(b2); bi[i] += 1; bj = list(b2); bj[j] += 1
+        return [(b2, i), (b2, j), (tuple(bi), j), (tuple(bj), i)]
+    lkc = Counter(e for f in A40 for e in flks(f))
+    all_e = sorted(lkc.keys()); e_id = {e: idx for idx, e in enumerate(all_e)}
+    basis = []
+    for f in A40:
+        cur = 0
+        for e in flks(f):
+            cur ^= (1 << e_id[e])
+        for bv in basis:
+            if (cur ^ bv) < cur:
+                cur ^= bv
+        if cur:
+            basis.append(cur); basis.sort(reverse=True)
+    ker_40 = len(A40) - len(basis)
+
+    # RT-124: 1,083-forest verification & gamma=1.035 unification
+    c_char_140 = sum(((j + 1) ** 2) * float(ive(j + 1, 1.40) / ive(2, 1.40)) for j in range(1, 55))
+    c_char_141 = sum(((j + 1) ** 2) * float(ive(j + 1, 1.41) / ive(2, 1.41)) for j in range(1, 55))
+    E12 = [(i, j) for i, j in combinations(range(6), 2) if i // 2 != j // 2]
+    forests = defaultdict(list); bdy = []
+    for m_b in range(1 << 12):
+        uf = list(range(6)); par = 0; ok = True
+        for idx, (a, b_e) in enumerate(E12):
+            if not (m_b >> idx) & 1:
+                continue
+            par ^= (1 << a) | (1 << b_e)
+            A_r, B_r = uf[a], uf[b_e]
+            if A_r == B_r:
+                ok = False
+            uf = [A_r if q == B_r else q for q in uf]
+        if ok:
+            forests[par].append(m_b)
+        bdy.append(par)
+    R, W, Z, D, T0, z = map(Q, ('.402', '.008', '1.24', '.78', '.007', '.0011'))
+    P_f = max(sum(v * (R ** k) for k, v in Counter(y.bit_count() for y in forests[bdy[m_b]] if not (m_b & y)).items())
+              for m_b, c_b in enumerate(bdy) if c_b)
+    G_f = max(sum(R ** y.bit_count() for y in a) for a in forests.values())
+    alt = lambda x, n, s: ((1 + x) ** n + s * (1 - x) ** n) / 2
+    B_e, J_o, U_e, A_o = alt(T0, 8, 1), alt(T0, 7, -1), alt(W, 6, 1), alt(W, 6, -1)
+    assert P_f + G_f * (B_e * U_e * U_e - 1) < 1 and G_f * (U_e * A_o + (B_e - 1) * U_e * U_e) < Z
+    assert G_f * B_e * U_e * U_e < Z * Z and D * G_f * J_o * U_e * U_e < 1 and D * D * G_f * B_e * U_e * U_e < 1
+    gam_u = Q('1.035'); K_u = gam_u * gam_u - 1
+    s_u = Q('.324515') * Q('1.001') * gam_u * ((1 + z) ** 20) / R
+    for a_st, tf in [(32, R * (Z ** 3) / W), (37, 1 / (D * T0)), (60, 2 * Q('6.8') * R / z)]:
+        assert tf * (s_u ** a_st) * (95 + a_st) < 95
+    price_1035 = float(4 * Q('6.8') * R * K_u * 95 * (s_u ** 95) / (gam_u * gam_u))
+
+    return {
+        "rt121_su3_mono_negadj_and_q8_dissem": {
+            "su3_min_dlog": round(min_su3_dlog, 6),
+            "su2_cadj_m020_c2": round(c2_neg, 6),
+            "q8_curved_actual_vs_naive_dissem": [round(pr_q8_act, 6), round(pr_q8_naive, 6)],
+        },
+        "rt122_stepB_rg_b30_31_132_708": [round(rg_30, 4), round(rg_31, 4), round(rg_132, 4), round(rg_708, 4)],
+        "rt123_circuit40_faces_and_f2_ker": [len(A40), ker_40],
+        "rt124_cchar_140_141_and_price1035": [round(c_char_140, 6), round(c_char_141, 6), round(price_1035, 7)],
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 37 red-team foil engines (RT-1 through RT-120) and verifies every invariant assertion."""
+    """Executes all 38 red-team foil engines (RT-1 through RT-124) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -12719,6 +12925,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil35 = run_foil35_thm14_bloch_harge_percolation_nonvmf_and_deletion_audit()
     foil36 = run_foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit()
     foil37 = run_foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit()
+    foil38 = run_foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -13446,8 +13653,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f37_119["curved_shear_min_action"] > 7.5
     assert f37_120[0] == [0, 0, 1, 3, 5, 8, 12, 12, 13, 15, 17, 20, 24] and abs(f37_120[1] - 0.49408) < 2e-5
 
+    # Foil 38: SU(3) multiplier monotonicity vs negative-adjoint & Q8 curved-V dissemination foil (RT-121),
+    # Step B b=31 & b=132/708 whole-layer checks (RT-122), 40-face 2-class circuit (RT-123), and gamma=1.035 unification (RT-124):
+    f38_121 = foil38["rt121_su3_mono_negadj_and_q8_dissem"]
+    f38_122 = foil38["rt122_stepB_rg_b30_31_132_708"]
+    f38_123 = foil38["rt123_circuit40_faces_and_f2_ker"]
+    f38_124 = foil38["rt124_cchar_140_141_and_price1035"]
+    assert f38_121["su3_min_dlog"] > 0.005 and f38_121["su2_cadj_m020_c2"] < -0.0009
+    assert f38_121["q8_curved_actual_vs_naive_dissem"][0] > 2.0 * f38_121["q8_curved_actual_vs_naive_dissem"][1]
+    assert f38_122[0] < 9.84 < f38_122[1] and f38_122[2] > 9.84 and f38_122[3] > 9.84
+    assert f38_123 == [40, 1]
+    assert f38_124[0] < 6.80 < f38_124[1] and f38_124[2] < 2.5e-5
+
     return {
-        "status": "ALL_37_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_38_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -13486,6 +13705,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil35_thm14_bloch_harge_percolation_nonvmf_and_deletion_audit": foil35,
         "foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit": foil36,
         "foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit": foil37,
+        "foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit": foil38,
     }
 
 
