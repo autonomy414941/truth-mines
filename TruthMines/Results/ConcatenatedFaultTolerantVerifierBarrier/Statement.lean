@@ -12,8 +12,10 @@ concatenated Shor blocks of exact minimum CSS distance 3^L (X distance 3^L, Z di
 and every per-check positive-contraction rescaling preserving the kernels,
 has a strictly positive eigenvalue at most the stated level-dependent bound.
 Taking L = floor(D/32) gives exp(-((2κ-1)/1024) D log D) for sufficiently
-large D. Localizing the cut to one block also gives an unnormalized small gap in the polynomial-block-width matched-rate regime. For a two-sided polynomial schedule, the depth exponent D log D
-matches the order in ABN24's spectral-gap lower bound.
+large D. The pointwise bound is 4 (3645 D δ²)^L, obtained by counting
+only the 27^L actual selected data wires. For a two-sided polynomial
+schedule, the depth exponent D log D matches the order in ABN24's
+spectral-gap lower bound.
 
 The concrete circuit has the controlled magic reflection, whose single-qubit
 target is Clifford but whose controlled two-qubit version is not. The two
@@ -317,8 +319,7 @@ def EncodedSpectralCircuit.SelectedPhaseExcitation {D L:ℕ}
 parent kernel and has controlled energy before and after every permitted
 check rescaling. -/
 def EncodedSpectralCircuit.SelectedPhaseEnergyUpper {D L:ℕ}
-    (W:EncodedSpectralCircuit D L) (hD:0<D) (δ B:ℝ) : Prop :=
-  ∃ ψ:ABNVec (2^D) D,
+    (W:EncodedSpectralCircuit D L) (hD:0<D) (δ B:ℝ) (ψ:ABNVec (2^D) D) : Prop :=
     W.SelectedPhaseExcitation δ ψ ∧ IsUnitVec ψ ∧
     (∀ Φ:ABNVec (2^D) D,expVal (abnHParent hD W.a (W.layers false) δ) Φ=0→star Φ ⬝ᵥ ψ=0) ∧
     expVal (abnHParent hD W.a (W.layers false) δ) ψ≤B ∧
@@ -341,33 +342,29 @@ def EncodedSpectralCircuit.ParentGapUpper {D L : ℕ}
       (abnGatePropTerm ℓ g δ) (hGateResc ℓ g)) →
     HasPositiveEigenvalueLE (abnRescaledHParent W.a (W.layers false) hInResc hGateResc) B
 
-/-- A single-block localized excited history yields the true positive
-parent spectral-gap upper bound, with the affected block width rather than
-the global term count as prefactor. Both the macroscopic and the matched-rate
-regime assert existence of actual circuits, not just schedule arithmetic. -/
+/-- The true positive parent spectral-gap upper bound. One circuit
+family and one selected-phase history family work for all admissible
+parameters and all polynomial schedules. The pointwise bound counts
+only the 27^L data wires; the macroscopic clause specializes that same
+construction, rather than choosing another circuit or excitation. -/
 def Claim.abn24_concatenated_parent_gap_upper_bound : Prop :=
-  (∀ (D L:ℕ),1≤L→29*L+6<D→
-    ∃ (hD:0<D) (W:EncodedSpectralCircuit D L),
-      ∀ δ:ℝ,0<δ→δ≤1→27*(D:ℝ)*δ^2≤1/144→
-        W.SelectedPhaseEnergyUpper hD δ ((W.M:ℝ)*(4*(135*(D:ℝ)*δ^2)^L)) ∧
-        W.ParentGapUpper hD δ ((W.M:ℝ)*(4*(135*(D:ℝ)*δ^2)^L))) ∧
-  ∀ (C₀ κ:ℝ),0<C₀→1/2<κ→∀ δ:ℕ→ℝ,
-    (∀ D:ℕ,1≤D→0<δ D ∧ δ D≤C₀*(D:ℝ)^(-κ)) →
-    ∃ D₁:ℕ,65≤D₁ ∧
-      (∀ D≥D₁,
-        ∃ (hD:0<D) (W:EncodedSpectralCircuit D (D/32)),
-          W.ParentGapUpper hD (δ D)
-            (Real.exp (-((2*κ-1)/1024)*(D:ℝ)*Real.log (D:ℝ)))) ∧
-      (∀ (D L:ℕ),D₁≤D→1≤L→29*L+6<D→
-        ∃ (hD:0<D) (W:EncodedSpectralCircuit D L),
-          W.ParentGapUpper hD (δ D) ((W.M:ℝ)*(4*(135*(D:ℝ)*(δ D)^2)^L))) ∧
-      ∀ α:ℝ,0<α→α<2*κ-1→∃ Dα:ℕ,D₁≤Dα ∧ ∀ D≥Dα,
-        ∃ (L:ℕ) (hD:0<D) (W:EncodedSpectralCircuit D L),
-          1≤L ∧ (D:ℝ)^α≤((2^(6*L):ℕ):ℝ) ∧
-          (W.M:ℝ)≤1024*(D:ℝ)^α ∧
-          400*(δ D)^2*(D:ℝ)≤(1/40:ℝ)/(W.M:ℝ) ∧
-          W.ParentGapUpper hD (δ D)
-            (Real.exp (-((2*κ-1)*α/(96*Real.log 2))*(Real.log (D:ℝ))^2))
+  ∃ (W : (D L:ℕ) → 29*L+6<D → EncodedSpectralCircuit D L)
+    (ψ : (D L:ℕ) → 29*L+6<D → ℝ → ABNVec (2^D) D),
+    (∀ (D L:ℕ),1≤L→∀ (hSched:29*L+6<D) (hD:0<D)
+      (δ:ℝ),0<δ→δ≤1→27*(D:ℝ)*δ^2≤1/144→
+        (W D L hSched).SelectedPhaseEnergyUpper hD δ (4*(3645*(D:ℝ)*δ^2)^L)
+          (ψ D L hSched δ) ∧
+        (W D L hSched).ParentGapUpper hD δ (4*(3645*(D:ℝ)*δ^2)^L) ∧
+        4*(3645*(D:ℝ)*δ^2)^L≤4*(15/16:ℝ)^L) ∧
+    ∀ (C₀ κ:ℝ),0<C₀→1/2<κ→∀ δ:ℕ→ℝ,
+      (∀ D:ℕ,1≤D→0<δ D ∧ δ D≤C₀*(D:ℝ)^(-κ)) →
+      ∃ D₁:ℕ,65≤D₁ ∧ ∀ D≥D₁,
+        ∃ (hSched:29*(D/32)+6<D) (hD:0<D),
+          (W D (D/32) hSched).SelectedPhaseEnergyUpper hD (δ D)
+            (Real.exp (-((2*κ-1)/1024)*(D:ℝ)*Real.log (D:ℝ)))
+            (ψ D (D/32) hSched (δ D)) ∧
+          (W D (D/32) hSched).ParentGapUpper hD (δ D)
+            (Real.exp (-((2*κ-1)/1024)*(D:ℝ)*Real.log (D:ℝ)))
 
 end
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

@@ -2,7 +2,7 @@ module
 public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.UniformCutEnergy
 
 /-! Uniform quantitative parameters for every admissible depth and
-concatenation level, and a logarithmic integer matching schedule.
+concatenation level, including the selected-data-wire prefactor.
 No lower bound on the given positive deformation parameter is used. -/
 @[expose] public section
 set_option autoImplicit false
@@ -49,7 +49,7 @@ theorem deformation_noise_sq_bound (C κ d δ : ℝ) (_hC : 0<C) (hd : 0<d)
 structure UniformDepthBounds (D L : ℕ) (δ c : ℝ) : Prop where
   delta_one : δ≤1
   rectangle_small : 27*(D:ℝ)*δ^2≤1/144
-  energy_bound : 4*(135*(D:ℝ)*δ^2)^L≤Real.exp (-c*(L:ℝ)*Real.log (D:ℝ))
+  energy_bound : 4*(3645*(D:ℝ)*δ^2)^L≤Real.exp (-c*(L:ℝ)*Real.log (D:ℝ))
 
 theorem uniformDepthBounds (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
     (δ : ℕ→ℝ) (hδ : ∀ D : ℕ,1≤D → 0<δ D ∧ δ D≤C*(D:ℝ)^(-κ)) :
@@ -83,19 +83,19 @@ theorem uniformDepthBounds (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
       have hw := mul_le_mul_of_nonneg_left hm (sq_nonneg C)
       dsimp [A] at hlargeD
       nlinarith [Real.rpow_nonneg hd.le (-c)])
-  have hbase : 540*q≤d^(-2*c) := by
+  have hbase : 14580*q≤d^(-2*c) := by
     have hcomp : d^(-γ+2*c)≤d^(-c) :=
       Real.rpow_le_rpow_of_exponent_le hd1 (by dsimp [c]; linarith)
-    have hA' : 540*C^2≤A := by dsimp [A]; nlinarith
-    have he : (540*C^2)*d^(-γ+2*c)≤1 :=
+    have hA' : 14580*C^2≤A := by dsimp [A]; nlinarith
+    have he : (14580*C^2)*d^(-γ+2*c)≤1 :=
       ((mul_le_mul_of_nonneg_right hA' (Real.rpow_nonneg hd.le _)).trans
         (mul_le_mul_of_nonneg_left hcomp hA.le)).trans hlargeD
     have hp := Real.rpow_pos_of_pos hd (2*c)
-    have hmul : 540*q*d^(2*c)≤1 := by
+    have hmul : 14580*q*d^(2*c)≤1 := by
       calc
-        _ ≤ 540*(C^2*d^(-γ))*d^(2*c) :=
+        _ ≤ 14580*(C^2*d^(-γ))*d^(2*c) :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hnoise (by norm_num)) hp.le
-        _ = (540*C^2)*d^(-γ+2*c) := by
+        _ = (14580*C^2)*d^(-γ+2*c) := by
           rw [Real.rpow_add hd]; ring
         _ ≤ _ := he
     rw [show -2*c=-(2*c) by ring,Real.rpow_neg hd.le]
@@ -106,13 +106,13 @@ theorem uniformDepthBounds (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
     rw [←Real.rpow_natCast,←Real.rpow_mul hd.le,Real.rpow_def_of_pos hd]
     congr 1
     ring
-  have hEnergy : 4*(135*q)^L≤Real.exp (-c*(L:ℝ)*Real.log d) := by
+  have hEnergy : 4*(3645*q)^L≤Real.exp (-c*(L:ℝ)*Real.log d) := by
     have h4 : (4:ℝ)≤4^L := by
       calc (4:ℝ)=4^1 := by norm_num
         _ ≤ _ := pow_le_pow_right₀ (by norm_num) hL
     calc
-      _ ≤ 4^L*(135*q)^L := mul_le_mul_of_nonneg_right h4 (by positivity)
-      _ = (540*q)^L := by rw [←mul_pow]; congr 1; ring
+      _ ≤ 4^L*(3645*q)^L := mul_le_mul_of_nonneg_right h4 (by positivity)
+      _ = (14580*q)^L := by rw [←mul_pow]; congr 1; ring
       _ ≤ (d^(-2*c))^L := pow_le_pow_left₀ (by positivity) hbase _
       _ = Real.exp (-2*c*(L:ℝ)*Real.log d) := hpowBound L
       _ ≤ _ := by
@@ -126,144 +126,9 @@ theorem uniformDepthBounds (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
   · change 27*d*(δ D)^2≤1/144
     dsimp [q] at hsmallq
     nlinarith
-  · have he : 135*(D:ℝ)*(δ D)^2=135*q := by dsimp [q,d]; ring
+  · have he : 3645*(D:ℝ)*(δ D)^2=3645*q := by dsimp [q,d]; ring
     rw [he]
     exact hEnergy
-
-def matchingLevel (α : ℝ) (D : ℕ) : ℕ :=
-  ⌈α*Real.log (D:ℝ)/(6*Real.log 2)⌉₊
-
-theorem matchingLevel_bounds (α : ℝ) (hα : 0<α) {D : ℕ} (hD : 2≤D) :
-    1≤matchingLevel α D ∧
-    (D:ℝ)^α≤((2^(6*matchingLevel α D):ℕ):ℝ) ∧
-    ((2^(6*matchingLevel α D+4):ℕ):ℝ)≤1024*(D:ℝ)^α := by
-  let d : ℝ := D
-  let x := α*Real.log d/(6*Real.log 2)
-  have hd : 1<d := by change 1<(D:ℝ); exact_mod_cast (show 1<D by omega)
-  have hlog2 : 0<Real.log 2 := Real.log_pos (by norm_num)
-  have hlogd : 0<Real.log d := Real.log_pos hd
-  have hx : 0<x := by dsimp [x]; positivity
-  let l := matchingLevel α D
-  have hl : x≤(l:ℝ) := Nat.le_ceil _
-  have hl' : (l:ℝ)<x+1 := Nat.ceil_lt_add_one hx.le
-  have hxl : α*Real.log d≤(6*Real.log 2)*(l:ℝ) := by
-    dsimp [x] at hl
-    have hh := (div_le_iff₀ (by positivity : 0<6*Real.log 2)).1 hl
-    linarith [mul_comm (l:ℝ) (6*Real.log 2)]
-  have hxu : (6*Real.log 2)*(l:ℝ)<α*Real.log d+6*Real.log 2 := by
-    dsimp [x] at hl'
-    have hh := mul_lt_mul_of_pos_left hl' (show 0<6*Real.log 2 by positivity)
-    have he : (6*Real.log 2)*(α*Real.log d/(6*Real.log 2)+1)=α*Real.log d+6*Real.log 2 := by
-      field_simp
-    rwa [he] at hh
-  refine ⟨by exact_mod_cast (show (0:ℝ)<l by linarith),?_,?_⟩
-  · push_cast
-    rw [←Real.rpow_natCast,Real.rpow_def_of_pos (by linarith : 0<d),
-      Real.rpow_def_of_pos (by norm_num : (0:ℝ)<2)]
-    apply Real.exp_le_exp.mpr
-    push_cast
-    nlinarith
-  · have hexp : (1024:ℝ)=Real.exp (10*Real.log 2) := by
-      rw [mul_comm (10:ℝ),←Real.rpow_def_of_pos (by norm_num : (0:ℝ)<2),show (10:ℝ)=(10:ℕ) by norm_num,Real.rpow_natCast]
-      norm_num
-    push_cast
-    rw [←Real.rpow_natCast,Real.rpow_def_of_pos (by norm_num : (0:ℝ)<2),
-      Real.rpow_def_of_pos (by linarith : 0<d),hexp,←Real.exp_add]
-    apply Real.exp_le_exp.mpr
-    push_cast
-    nlinarith
-
-theorem matchingLevel_schedule (α : ℝ) (hα : 0<α) :
-    ∃ N : ℕ,∀ D≥N,29*matchingLevel α D+6<D := by
-  let A := 58*α/(6*Real.log 2)
-  have hlog2 : 0<Real.log 2 := Real.log_pos (by norm_num)
-  have hA : 0<A := by dsimp [A]; positivity
-  obtain ⟨N,hN⟩ := exists_nat_gt (max 2 ((A+36)^2))
-  refine ⟨N,fun D hD => ?_⟩
-  let d : ℝ := D
-  have hd : 0<d := by
-    have h : (2:ℝ)<D := (le_max_left _ _).trans_lt (hN.trans_le (by change (N:ℝ)≤(D:ℝ); exact_mod_cast hD))
-    linarith
-  have hd1 : 1≤d := by
-    have h : (2:ℝ)<D := (le_max_left _ _).trans_lt (hN.trans_le (by change (N:ℝ)≤(D:ℝ); exact_mod_cast hD))
-    change 1≤(D:ℝ); linarith
-  let s := Real.sqrt d
-  have hspos : 0<s := Real.sqrt_pos.2 hd
-  have hsSq : s^2=d := Real.sq_sqrt hd.le
-  have hS : A+36≤s := by
-    have hbig : (A+36)^2<d := (le_max_right _ _).trans_lt (hN.trans_le (by change (N:ℝ)≤(D:ℝ); exact_mod_cast hD))
-    by_contra hn
-    have hlt := lt_of_not_ge hn
-    nlinarith [mul_nonneg (sub_nonneg.mpr hlt.le) (show 0≤s+A+36 by linarith)]
-  have hlog : Real.log d≤2*s := by
-    have hl := Real.log_le_sub_one_of_pos hspos
-    have hsq : Real.log d=2*Real.log s := by rw [←hsSq,Real.log_pow]; norm_num
-    linarith
-  let x := α*Real.log d/(6*Real.log 2)
-  have hx : 0≤x := div_nonneg (mul_nonneg hα.le (Real.log_nonneg hd1)) (by positivity)
-  have hceil : (matchingLevel α D:ℝ)<x+1 := Nat.ceil_lt_add_one hx
-  have hxs : 29*x≤A*s := by
-    dsimp [x,A]
-    calc
-      _ = (29*(α*Real.log d))/(6*Real.log 2) := by ring
-      _ ≤ (58*α*s)/(6*Real.log 2) := by
-        apply (div_le_div_iff_of_pos_right (show 0<6*Real.log 2 by positivity)).2
-        nlinarith [mul_le_mul_of_nonneg_left hlog hα.le]
-      _ = _ := by ring
-  have hdS : A*s+36*s≤d := by
-    rw [←hsSq]
-    nlinarith [mul_le_mul_of_nonneg_right hS hspos.le]
-  have hs1 : 1≤s := by linarith
-  have hh : 29*(matchingLevel α D:ℝ)+6<(D:ℝ) := by change _<d; linarith
-  exact_mod_cast hh
-
-theorem matching_schedule_global (C κ : ℝ) (hC : 0<C)
-    (δ : ℕ→ℝ) (hδ : ∀ D : ℕ,1≤D → 0<δ D ∧ δ D≤C*(D:ℝ)^(-κ))
-    (D₁ : ℕ) (hD₁ : 36≤D₁) (α : ℝ) (hα : 0<α) (ha : α<2*κ-1) :
-    ∃ (Lα : ℕ→ℕ) (Dα : ℕ),D₁≤Dα ∧
-      (∀ D≥D₁,1≤Lα D ∧ 29*Lα D+6<D) ∧
-      ∀ D≥Dα,(D:ℝ)^α≤((2^(6*Lα D):ℕ):ℝ) ∧
-      ((2^(6*Lα D+4):ℕ):ℝ)≤1024*(D:ℝ)^α ∧
-      400*(δ D)^2*(D:ℝ)≤(1/40:ℝ)/((2^(6*Lα D+4):ℕ):ℝ) := by
-  let γ := 2*κ-1
-  have hγ : 0<γ-α := by dsimp [γ]; linarith
-  obtain ⟨N,_,hN⟩ := eventually_nat_rpow_small (409600*C^2) (1/40) (γ-α) (by positivity) (by norm_num) hγ
-  obtain ⟨N',hN'⟩ := matchingLevel_schedule α hα
-  let Dα := max D₁ (max N N')
-  let Lα : ℕ→ℕ := fun D => if Dα≤D then matchingLevel α D else 1
-  have hN'α : N'≤Dα := (le_max_right N N').trans (le_max_right D₁ (max N N'))
-  have hα1 : D₁≤Dα := le_max_left _ _
-  refine ⟨Lα,Dα,hα1,?_,?_⟩
-  · intro D hD
-    by_cases h : Dα≤D
-    · simp only [Lα, ite_eq_left h]
-      exact ⟨(matchingLevel_bounds α hα (by omega)).1,hN' D (hN'α.trans h)⟩
-    · simp only [Lα, ite_eq_right h]
-      omega
-  intro D hD
-  simp only [Lα, ite_eq_left hD]
-  have hD1 : D₁≤D := hα1.trans hD
-  have hD2 : 2≤D := by omega
-  have hNle : N≤D := ((le_max_left _ _).trans (le_max_right _ _)).trans hD
-  obtain ⟨hL,hpow,hM⟩ := matchingLevel_bounds α hα hD2
-  let d : ℝ := D
-  have hd : 0<d := by
-    change 0<(D:ℝ)
-    exact_mod_cast (show 0<D by omega)
-  obtain ⟨hδ0,hδb⟩ := hδ D (by omega)
-  have hn := deformation_noise_sq_bound C κ d (δ D) hC hd hδ0 hδb
-  refine ⟨hpow,hM,?_⟩
-  apply (le_div_iff₀ (by positivity : 0<((2^(6*matchingLevel α D+4):ℕ):ℝ))).2
-  calc
-    _ = (400*(d*(δ D)^2))*((2^(6*matchingLevel α D+4):ℕ):ℝ) := by dsimp [d]; ring
-    _ ≤ (400*(C^2*d^(-γ)))*(1024*d^α) := by
-      apply mul_le_mul
-      · exact mul_le_mul_of_nonneg_left hn (by norm_num)
-      · exact hM
-      · positivity
-      · positivity
-    _ = 409600*C^2*d^(-(γ-α)) := by rw [show -(γ-α)= -γ+α by ring,Real.rpow_add hd]; ring
-    _ ≤ _ := hN D hNle
 
 
 end
