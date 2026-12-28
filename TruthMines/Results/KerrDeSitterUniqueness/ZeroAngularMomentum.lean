@@ -68,18 +68,17 @@ theorem zero_spin_unboosted_package (S:Space)(P:ReducedConformalRouthianPackage 
     refine ⟨hm,hΛ,Ω,u,v,(fun _=>0),jx,jy,O,sub,u3,v3,a3,contDiffOn_const,jx1,jy1,Y3,
       up,vp,Uf,Vf,(fun _ _=>by simp),dxY,dyY,xa,ya,xv,yu,hV,hU,hY,hA,hRS,hRI,?_,strut⟩
     intro p hp
-    unfold coulombGaugeEq conformalLaplacian dxConformal dyConformal
-    simp only [directional_const,mul_zero,zero_add]
-    have X:= (d p hp).1
-    have Y:= (d p hp).2.1
-    unfold dxConformal dyConformal at X Y
-    rw [X,Y]
+    have x0:dxConformal (fun _=>0)=fun _=>0:=funext (fun _=>directional_const 0)
+    have y0:dyConformal (fun _=>0)=fun _=>0:=funext (fun _=>directional_const 0)
+    unfold coulombGaugeEq conformalLaplacian
+    rw [x0,y0,x0,y0,(d p hp).1,(d p hp).2.1]
     ring
   let Q:ReducedConformalRouthianPackage S:={P with lam:=fun _=>0,smooth_conformal:=smooth}
   refine ⟨Q,rfl,rfl,rfl,slow_rotation_petrovTypeD S Q ?_⟩
   change |P.J|≤slowRotationThresholdJ0 S.Λ S.horizonAreaLeft S.horizonAreaRight
   rw [hJ,abs_zero]
   unfold slowRotationThresholdJ0
+  have := S.Λ_pos
   positivity
 
 end TruthMines.Results.KerrDeSitterUniqueness
