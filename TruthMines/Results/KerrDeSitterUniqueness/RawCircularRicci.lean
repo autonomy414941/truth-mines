@@ -69,29 +69,18 @@ private theorem blockLift_reindex (Q G : OrbitPlane → OrbitMatrix) (q : Vec4) 
   ext i j
   simp [blockLift,Matrix.submatrix_apply]
 
-private theorem inverse_blocks (Q G : OrbitMatrix) (hQ : IsUnit Q.det) (hG : IsUnit G.det) :
-    (Matrix.fromBlocks Q 0 0 G)⁻¹ = Matrix.fromBlocks Q⁻¹ 0 0 G⁻¹ := by
-  apply Matrix.inv_eq_left_inv
-  rw [Matrix.fromBlocks_multiply, Matrix.nonsing_inv_mul _ hQ, Matrix.nonsing_inv_mul _ hG]
-  simp
-
 private theorem blockLift_inverse (Q G : OrbitPlane → OrbitMatrix) (q : Vec4)
     (hQ : IsUnit (Q (orbitProj q)).det) (hG : IsUnit (G (orbitProj q)).det) :
     ((blockLift Q G q)⁻¹).submatrix slotIndex slotIndex =
       Matrix.fromBlocks (Q (orbitProj q))⁻¹ 0 0 (G (orbitProj q))⁻¹ := by
   rw [←Matrix.inv_submatrix_equiv,blockLift_reindex,inverse_blocks _ _ hQ hG]
 
-private def blockDerivative (dQ dG : OrbitSlot → OrbitMatrix) :
-    CircularSlot → Matrix CircularSlot CircularSlot ℝ
-  | .inl a => Matrix.fromBlocks (dQ a) 0 0 (dG a)
-  | .inr _ => 0
-
 private theorem block_metric_derivative (Q G : OrbitPlane → OrbitMatrix) (q : Vec4)
     (hQ : ∀ i j, DifferentiableAt ℝ (fun p => Q p i j) (orbitProj q))
     (hG : ∀ i j, DifferentiableAt ℝ (fun p => G p i j) (orbitProj q))
     (a i j : CircularSlot) :
     pderiv4 (slotIndex a) (fun z => blockLift Q G z (slotIndex i) (slotIndex j)) q =
-      blockDerivative (firstBlock Q (orbitProj q)) (firstBlock G (orbitProj q)) a i j := by
+      blockFirst (firstBlock Q (orbitProj q)) (firstBlock G (orbitProj q)) a i j := by
   have E :
       (fun z => blockLift Q G z (slotIndex i) (slotIndex j)) =
         fun z => Matrix.fromBlocks (Q (orbitProj z)) 0 0 (G (orbitProj z)) i j := by
@@ -106,16 +95,16 @@ private theorem block_metric_derivative (Q G : OrbitPlane → OrbitMatrix) (q : 
     | rw [show (fun z => Matrix.fromBlocks (Q (orbitProj z)) 0 0 (G (orbitProj z)) _ _) =
         (fun z => G (orbitProj z) _ _) by rfl,lift_derivative _ q (hG _ _)]
       cases a <;> rfl
-    | cases a <;> simp [blockDerivative,pderiv4]
+    | cases a <;> simp [blockFirst,pderiv4]
 
 private theorem symbol_reduction (iq ig : OrbitMatrix) (dQ dG : OrbitSlot → OrbitMatrix)
     (a i j : CircularSlot) :
     (1/2:ℝ) * ∑ k : CircularSlot, Matrix.fromBlocks iq 0 0 ig a k *
-      (blockDerivative dQ dG i j k + blockDerivative dQ dG j i k -
-        blockDerivative dQ dG k i j)
+      (blockFirst dQ dG i j k + blockFirst dQ dG j i k -
+        blockFirst dQ dG k i j)
     = blockSymbol iq ig dQ dG a i j := by
   cases a <;> cases i <;> cases j <;>
-    simp [Fintype.sum_sum_type,blockDerivative,blockSymbol,Finset.sum_neg_distrib,
+    simp [Fintype.sum_sum_type,blockFirst,blockSymbol,Finset.sum_neg_distrib,
       mul_neg,neg_mul] <;> ring
 
 def orbitChristoffel (Q G : OrbitPlane → OrbitMatrix) (p : OrbitPlane) :=

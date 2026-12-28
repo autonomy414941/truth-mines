@@ -69,11 +69,11 @@ def blockSymbol (iq ig : Matrix OrbitSlot OrbitSlot ℝ) (dQ dG : OrbitSlot → 
   | .inr i, .inr j, .inl a => (1/2:ℝ) * ∑ k, ig i k * dG a j k
   | _, _, _ => 0
 
-private def blockFirst (dQ dG : OrbitSlot → Matrix OrbitSlot OrbitSlot ℝ) : CircularSlot → Matrix CircularSlot CircularSlot ℝ
+def blockFirst (dQ dG : OrbitSlot → Matrix OrbitSlot OrbitSlot ℝ) : CircularSlot → Matrix CircularSlot CircularSlot ℝ
   | .inl a => Matrix.fromBlocks (dQ a) 0 0 (dG a)
   | .inr _ => 0
 
-private theorem inverse_blocks (Q G : Matrix OrbitSlot OrbitSlot ℝ) (hQ : IsUnit Q.det) (hG : IsUnit G.det) :
+theorem inverse_blocks (Q G : Matrix OrbitSlot OrbitSlot ℝ) (hQ : IsUnit Q.det) (hG : IsUnit G.det) :
     (Matrix.fromBlocks Q 0 0 G)⁻¹ = Matrix.fromBlocks Q⁻¹ 0 0 G⁻¹ := by
   apply Matrix.inv_eq_left_inv
   rw [Matrix.fromBlocks_multiply, Matrix.nonsing_inv_mul _ hQ, Matrix.nonsing_inv_mul _ hG]
@@ -300,7 +300,7 @@ private theorem fderiv_matrix_entry {q : OrbitPlane → OrbitMatrix} {p : OrbitP
   have h := ((entry i j).hasFDerivAt.comp p hd.hasFDerivAt).fderiv
   exact DFunLike.congr_fun h v
 
-private theorem inverse_entry_derivative (q : OrbitPlane → OrbitMatrix) {p : OrbitPlane}
+theorem inverse_entry_derivative (q : OrbitPlane → OrbitMatrix) {p : OrbitPlane}
     (hu : IsUnit (q p).det) (hd : ∀ i j : OrbitSlot, DifferentiableAt ℝ (fun y => q y i j) p)
     (a i j : OrbitSlot) :
     DifferentiableAt ℝ (fun y => (q y)⁻¹ i j) p ∧
