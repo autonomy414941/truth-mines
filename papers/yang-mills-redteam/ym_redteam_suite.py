@@ -17854,28 +17854,35 @@ def run_foil_46_split_cotree_nullity4_signed_elim_reach_and_sec31_audit() -> Dic
     }
 
 
-def _load_foil47():
+def _load_frontier_foils():
     import importlib.util
     import pathlib
     try:
         from ym_redteam_frontier_foils import (
             run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit as _f47,
+            run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit as _f48,
         )
-        return _f47
+        return _f47, _f48
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit
+        return (
+            mod.run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit,
+            mod.run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit,
+        )
 
 
-run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit = _load_foil47()
+(
+    run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit,
+    run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit,
+) = _load_frontier_foils()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 46 red-team foil engines (RT-1 through RT-156) and verifies every invariant assertion."""
+    """Executes all 48 red-team foil engines (RT-1 through RT-165) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -17939,6 +17946,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil45 = run_foil45_gear1_triality_96link_8tri_gear3_559orbits_retained_equipartition_and_claim2_agmon_audit()
     foil46 = run_foil_46_split_cotree_nullity4_signed_elim_reach_and_sec31_audit()
     foil47 = run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit()
+    foil48 = run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -18896,8 +18904,40 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f47_160["sphere_genus0_nullity_jump_vs_clifford_3a"] == [3, 3, 3]
     assert f47_160["gram_coercivity_gains"]["18.5"][1] > 1.6e10
 
+    # Foil 48: Gear 1 Wilson rematching two-character obstruction (9/7 vs 144/77) & all-depth inherited incidence
+    # uniform sign > .00090 vs < -.00097 (RT-161), shared-edge projection radial analyticity b >= 4.70 & log-depth
+    # buffered Schur Eq. (10) + P_dim determinant audit (RT-162), Gear 3 matched port chains through beta = 1.1452
+    # + exact Wigner-9j 1/144 (24x) sharpening (RT-163), 36-face 12-shared-link counterexample (e=a=6 => e-a=0<4,
+    # cumulant 1361/347892350976) refuting Sec 33.1(3) MP inference + shellprice + 559 = 155+16+388 audit (RT-164),
+    # and Gear 2 d_O(p) augmented 8x8/26x26 moment blocks + Stokes 34-tet + Foil C QR-rank-3 catch & exact k_* (RT-165):
+    f48_161 = foil48["rt161_gear1_wilson_rematching_obstruction_and_alldepth_sign_audit"]
+    f48_162 = foil48["rt162_gear1_shared_edge_b47_and_logdepth_column_audit"]
+    f48_163 = foil48["rt163_gear3_matched_port_chains_11452_and_wigner9j_sharpening"]
+    f48_164 = foil48["rt164_gear3_36face_12shared_links_counterexample_and_sec33_audit"]
+    f48_165 = foil48["rt165_gear2_d415_origin_coupled_moment_stokes_and_bianchi_chiral_foil"]
+    assert f48_161["bloch_ratios_1111_1000_and_minimax_gap"] == ["9/7", "144/77", "45/154"]
+    assert max(f48_161["inherited_u1_4d_j123"]) < -0.00447 and min(f48_161["inherited_su2_4d_j123"]) > 0.00379
+    assert f48_161["T0_transverse_vs_unrestricted_max"][0] <= 0.25 and f48_161["T0_transverse_vs_unrestricted_max"][1] > 0.33
+    assert f48_161["r3_freq_l2_norm_zerr_and_alldepth_u4_h_floors"][0] < 21.0
+    assert f48_161["r3_freq_l2_norm_zerr_and_alldepth_u4_h_floors"][1] < 6e-6
+    assert f48_161["r3_freq_l2_norm_zerr_and_alldepth_u4_h_floors"][2] > 0.00097 and f48_161["r3_freq_l2_norm_zerr_and_alldepth_u4_h_floors"][3] > 0.00090
+    assert f48_162["k2222_pivot_sum_max_and_eq5_coeffs"][:2] == ["11293/10080", "1225/20736"]
+    assert f48_162["all_12_bands_certified"] is True and f48_162["b47_to_12_band_470_475_and_1050_1200"][0][0] < 0.02760
+    assert min(f48_162["eq10_buffered_min_eigs_vs_unbuffered_foil_and_ord_vs_large_det"][0]) >= 0.0
+    assert f48_162["eq10_buffered_min_eigs_vs_unbuffered_foil_and_ord_vs_large_det"][1] < -10.0
+    assert f48_163["special_b_vs_rho_b_and_entangled_max_eig"][0] > 1.14 and f48_163["special_b_vs_rho_b_and_entangled_max_eig"][2] < 1.0
+    assert f48_163["wigner9j_321_cond_probs_dot_and_exact_norm_vs_bound"][1:] == ["5/6", "1/144", "1/24"]
+    assert f48_163["chainarm_9060_cells_floor_err_and_mass"][0] == 9060 and f48_163["chainarm_9060_cells_floor_err_and_mass"][1] > 0.0653
+    assert f48_164["s36_classes_e_a_defect_and_exact_cumulant"] == [12, 6, 6, 0, "1361/347892350976"]
+    assert f48_164["bell7_partitions_checked_nonzero_and_mobius_cumulant"] == [877, 2, "1361/347892350976"]
+    assert f48_164["orbits559_cut_split_155_16_388_and_min_ev_excess"] == [[155, 16, 388], 9, 6.0]
+    assert f48_165["do_invariance_min_eig_8_26_and_binding_err"][0] < 1e-14 and f48_165["do_invariance_min_eig_8_26_and_binding_err"][3] < 1e-14
+    assert max(f48_165["midpoint_and_6gon_fan_stokes_errs"]) < 1e-14
+    assert 0.4474 < f48_165["self_dual_kato_2_3_err_and_foil_c_qr4_vs_true3_and_kstar"][2] < 0.78
+    assert abs(f48_165["self_dual_kato_2_3_err_and_foil_c_qr4_vs_true3_and_kstar"][3] - 1.0) < 1e-7
+
     return {
-        "status": "ALL_47_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_48_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -18946,6 +18986,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil45_gear1_triality_96link_8tri_gear3_559orbits_retained_equipartition_and_claim2_agmon_audit": foil45,
         "foil46_split_cotree_nullity4_signed_elim_reach_and_sec31_audit": foil46,
         "foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit": foil47,
+        "foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit": foil48,
     }
 
 
