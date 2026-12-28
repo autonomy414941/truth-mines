@@ -17,14 +17,14 @@ public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvature
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
 
 /-!
-# Smooth (`C^∞`) Diophantine-Free 5D Local Horizon-Collar Hawking Rigidity & Sharp Twist-Ratio (`ℬ = 1`) PDE Dichotomy
+# Smooth Irrational 5D Local Degenerate-Horizon Rigidity in Prescribed Torus Shells and Scalar Twist Threshold
 
 Formal specification on `ℝ⁵` (`Vec5 := EuclideanSpace ℝ (Fin 5)`) of smooth (`C^∞`, non-analytic),
 Diophantine-free 5-dimensional local horizon-collar Hawking rigidity at a rotating mean-degenerate
 (`⟨κ⟩ = 0`) pure-vacuum (`Ric(g) = 0`, `Λ = 0`) Gaussian-null horizon shell with `N = 2`
-incommensurate angular velocities (`Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)`), paired with the sharp
-dimensionless transverse twist-ratio (`ℬ = 1`) unique-continuation dichotomy for degenerate
-Killing-horizon wave operators on `[0, r₀) × 𝕋²`:
+incommensurate angular velocities (`Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)`) in the specified torus-shell
+normal form with zero tangential metric derivative at entry, paired with a scalar continuation
+threshold (including existential critical examples) for quadratic radial degeneracy on `[0, r₀) × 𝕋²`:
 
 * Exact 5D Lorentzian signature `(1, 4) = (-, +, +, +, +)` metrics (`IsLorentzianMatrix5`,
   `IsLorentzianMetric5`), Levi-Civita connection (`christoffel5`), Riemann and Ricci curvature
@@ -36,7 +36,8 @@ Killing-horizon wave operators on `[0, r₀) × 𝕋²`:
 * Degenerate (`κ = 0`) 5D Killing horizons (`IsDegenerateKillingHorizon5`) and smooth effective
   `2π`-periodic `U(1)` Killing flows (`IsEffectivePeriodicKillingFlow5`).
 * Unified smooth `SO(2) × SO(2)`-equivariant compact 3-dimensional tubular horizon cross-section
-  shells in `ℝ⁴` (`CompactT2HorizonShell3`), encompassing both `S³ ⊂ ℝ⁴` and `S¹ × S² ⊂ ℝ⁴`.
+  shells in `ℝ⁴` (`CompactT2HorizonShell3`) designed for `S³` and `S¹ × S²` models; the
+  package constructs the `S³` witness, not a general horizon-to-shell reduction or an `S¹ × S²` witness.
 * Unadapted smooth 5D stationary Gaussian-null horizon collar entry data
   (`FiveDimUnadaptedDegenerateHorizonData`), imposing **no** real analyticity (`C^ω`), **no**
   Diophantine condition on `(Ω₁, Ω₂)` (allowing arbitrary transcendental Liouville ratios), **no**
@@ -46,7 +47,7 @@ Killing-horizon wave operators on `[0, r₀) × 𝕋²`:
 * Three headline claims:
   1. `Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets`: removes the `N = 2`
      Diophantine condition (`|Ω · m| > |Ω| |m|^{-q}`, Lemma 1 eq. (30) & §4 p. 19) of S. Hollands
-     and A. Ishibashi (*Commun. Math. Phys.* **291** (2009), 443–471, `arXiv:0809.2659`) across
+     and A. Ishibashi (*Commun. Math. Phys.* **291** (2009), 403–441, `arXiv:0809.2659`) across
      **every** irrational velocity ratio `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (Diophantine and
      Liouville alike) and arbitrary twist, constructing a smooth `T`-equivariant Gaussian-null
      reslicing `(Φ, Ψ)` with identically zero resliced surface gravity `α̃ ≡ 0`, deriving full
@@ -55,18 +56,14 @@ Killing-horizon wave operators on `[0, r₀) × 𝕋²`:
   2. `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity`: establishes smooth
      (`C^∞`, non-analytic), Diophantine-free off-horizon 5D `T²` Hawking local rigidity directly
      on the original unadapted spacetime `(S.collarDomain5, g)` for every irrational velocity pair
-     `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` satisfying the coordinate-free subcritical twist-ratio bound
-     `IsSubcriticalTwistHorizon5` (`ℬ < 1` and `s(q) ≠ 0` on `Σ³` — satisfied by subcritically
-     boosted `|β_v| < 1 / √3` 5D pure-vacuum extremal Kerr black strings on `S¹ × S²` with
-     irrational/Liouville slopes and `Δ_tw ≠ 0`, and by 5D near-horizon extremal Myers–Perry `S³`
-     collars with general stationary generator `T` in `5 - 2√6 < Ω₂ / Ω₁ < 5 + 2√6`; note that
-     asymptotically flat 5D extremal Myers–Perry black holes have rational `N = 1` slope
-     `Ω₁ = Ω₂ = 1 / (a + b)` even though `sup_{S³} ℬ_MP = |a - b| / (a + b) < 1` for all
-     `0 < a, b < ∞`, unboosted Kerr strings have `s = 0` at the `S²` poles, and extremal
-     Pomeransky–Sen'kov black rings have `sup_{S¹ × S²} ℬ_PS = 2 / √3 > 1`).
+     `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` in the specified normal form admitting an adapted
+     reslicing with `IsSubcriticalTwistHorizon5`, the strict native lapse–twist inequality.
+     The resulting fields are pushforwards of the adapted rotations. The equal-spin near-horizon
+     Myers–Perry satisfiability witness is verified at `(1, sqrt 2)`; this is not a theorem
+     of applicability to full asymptotically flat families, arbitrary spins, or Kerr strings/rings.
   3. `Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy`: establishes the
-     local horizon unique-continuation dichotomy around `ℬ = 1` for the doubly-characteristic
-     degenerate Killing-horizon scalar model operator `P₀` on `[0, r₀) × 𝕋²` (contrasting with
+     local horizon scalar threshold at `ℬ = 1` for the characteristic
+     model operator with quadratic radial degeneracy `P₀` on `[0, r₀) × 𝕋²` (contrasting with
      non-characteristic hyperplane counterexamples such as Alinhac–Baouendi 1995 and
      Liao–Lü–Zhang–Zheng `arXiv:2610.25327`, Oct 2026) — unconditional Diophantine-free unique
      continuation for arbitrary smooth non-flat lower-order terms `V₀ r ∂_r + V · ∇_φ + W` when
@@ -333,7 +330,7 @@ def stationaryFlow5 (Ω₁ Ω₂ s : ℝ) (x : Vec5) : Vec5 :=
   embed4_5 (x 0 + s) (rotT2_4 (s * Ω₁) (s * Ω₂) (proj4 x))
 
 /-- Smooth `SO(2) × SO(2)`-equivariant compact 3-dimensional tubular horizon cross-section shell in
-`ℝ⁴`, unifying both `S³ ⊂ ℝ⁴` (5D Myers–Perry) and `S¹ × S² ⊂ ℝ⁴` (5D black rings / black strings):
+`ℝ⁴`, designed for `S³ ⊂ ℝ⁴` and `S¹ × S² ⊂ ℝ⁴` models (only the `S³` shell is explicitly witnessed here):
 * `U_shell ⊆ ℝ⁴` is an open `rotT2_4`-invariant tubular neighborhood of the compact connected
   3-manifold `Σ³ = {X ∈ U_shell | r_fn X = 0}` cut out by a smooth eikonal signed-distance function
   `r_fn : ℝ⁴ → ℝ` (`‖∇r_fn(X)‖² = 1` on `U_shell`, `|r_fn(X)| < r₀`).
@@ -497,9 +494,10 @@ end CompactT2HorizonShell3
 
 /-! ### 4. Unadapted 5D degenerate horizon entry data, reslicing, and subcritical twist ratio -/
 
-/-- Assumption-minimal entry data for an **unadapted** smooth (`C^∞`) 5D stationary pure-vacuum
+/-- Prescribed normal-form entry data for an **unadapted** smooth (`C^∞`) 5D stationary pure-vacuum
 rotating mean-degenerate Gaussian-null horizon collar `(S.collarDomain5, g)` with compact 3D
-cross-section `S.crossSectionSet3` (`S³` or `S¹ × S²`):
+cross-section `S.crossSectionSet3`. This includes the equivariant tubular-shell structure
+and the entire tangential metric derivative zero as genuine hypotheses:
 * `SatisfiesEinsteinVacuum5 g S.collarDomain5` (`C^∞`, signature `(1, 4)`, `Ric(g) = 0`),
 * arbitrary nonzero angular-velocity pair `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (**no** Diophantine condition),
 * `T = stationaryGen5 Ω₁ Ω₂ = ∂_u + Ω₁ Z₁ + Ω₂ Z₂` is a Killing vector field on `S.collarDomain5`
@@ -586,20 +584,13 @@ structure IsAdaptedGaussianNullReslicing5
   zero_horizon_surface_gravity :
     ∀ x ∈ S.horizonSet5, S.horizonSurfaceGravity5 (pullbackSym2_5 Φ g) x = 0
 
-/-- Coordinate-free subcritical dimensionless transverse twist ratio `ℬ(q) < 1` across `Σ³` on an
-adapted (`α̃ ≡ 0`) horizon collar `g̃`:
-`F₂(q) γ̃_q(s(q), s(q)) < (β̃_q(s(q)))²` for every `q ∈ Σ³`, where `s(q) = stationaryTorusGen4 Ω₁ Ω₂ q`.
-By Gaussian-null block-inverse completion of the square (`a_GN(0, q) = |β̃|_{γ̃}² - F₂`) and
-Colling calibration (`arXiv:2512.10200v2`, Theorem 1),
-`(β̃_q(s(q)))² - F₂(q) γ̃_q(s(q), s(q)) = (C_Col² γ̃_q(s(q), s(q)) / Γ_Col(q)) (1 - ℬ(q)²)`, so this
-strict inequality holds everywhere on compact `Σ³` iff `s(q) ≠ 0`, `C_Col² > 0` (`Ric^{(3)} ≠ 0`),
-and `sup_{Σ³} ℬ < 1` (excluding fixed points `s(q) = 0` such as the `S²` poles of unboosted Kerr
-strings, while holding globally on subcritically boosted `|β_v| < 1 / √3` `S¹ × S²` extremal Kerr
-strings where `sup ℬ = 2|β_v| / √(1 + β_v²) < 1`, and on `S³` near-horizon extremal Myers–Perry
-collars in `5 - 2√6 < Ω₂ / Ω₁ < 5 + 2√6`; note that physical asymptotically flat extremal
-Myers–Perry horizons satisfy `sup_{S³} ℬ_MP = |a - b| / (a + b) < 1` at rational `N = 1` slope
-`Ω₁ = Ω₂ = 1 / (a + b)`, whereas extremal Pomeransky–Sen'kov black rings satisfy
-`sup_{S¹ × S²} ℬ_PS = 2 / √3 > 1`). -/
+/-- Strict native lapse–twist inequality on an adapted horizon collar: for every section point q,
+`F₂(q) γ̃_q(s(q), s(q)) < (β̃_q(s(q)))²`, where
+`s(q) = stationaryTorusGen4 Ω₁ Ω₂ q`. The difference is the negative of the leading
+quadratic coefficient of the Gram determinant of the null-generator/angular plane.
+In particular the strict inequality excludes s(q)=0. The geometric theorem assumes
+an adapted reslicing satisfying this predicate; neither independence from every reslicing
+nor full physical black-hole family coverage is asserted. -/
 def IsSubcriticalTwistHorizon5
     (S : CompactT2HorizonShell3) (gRes : Sym2Field5) (Ω₁ Ω₂ : ℝ) : Prop :=
   ∀ q ∈ S.crossSectionSet3,
@@ -674,13 +665,12 @@ end DegenerateHorizonModelOpData
 /-- **Headline Claim 1 — Smooth (`C^∞`) Diophantine-Free `N = 2` 5D Degenerate Horizon Reslicing &
 All-Order Horizon Killing Jets** (removing the `N = 2` Diophantine hypothesis
 `|Ω · m| > |Ω| |m|^{-q}`, Lemma 1 eq. (30) & §4 p. 19, of S. Hollands and A. Ishibashi,
-*Commun. Math. Phys.* **291** (2009), 443–471, `arXiv:0809.2659`, §2.1–§2.2 & §4):
-For **every** unadapted smooth 5D stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) mean-degenerate
-(`⟨κ⟩ = 0`) rotating horizon collar `FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂` with
-irrational angular-velocity ratio `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (covering Diophantine and
-transcendental Liouville slopes alike across `S³` and `S¹ × S²` shells, with **no** real
-analyticity, **no** `Λ > 0` spacelike-graph condition, and **no** assumed torus-symmetry or
-twist-ratio restriction), there exists a smooth `T`-equivariant Gaussian-null reslicing
+*Commun. Math. Phys.* **291** (2009), 403–441, `arXiv:0809.2659`, §2.1–§2.2 & §4):
+For every datum in the prescribed unadapted normal form
+`FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂` with irrational angular ratio
+`Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (Diophantine and Liouville alike, without real
+analyticity, a `Λ > 0` spacelike-graph condition, assumed separate torus isometries,
+or a twist-ratio restriction), there exists a smooth `T`-equivariant Gaussian-null reslicing
 `IsAdaptedGaussianNullReslicing5 S g Ω₁ Ω₂ r₁ U Φ Ψ` (`g̃ := pullbackSym2_5 Φ g`, with identically
 zero resliced surface gravity `α̃ ≡ 0` on `H`) such that:
 1. **both** the resliced cross-section metric `γ̃|_H` and twist `1`-form `β̃|_H` are full
@@ -714,24 +704,19 @@ def Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets : Prop
 
 /-- **Headline Claim 2 — Smooth (`C^∞`) Diophantine-Free Off-Horizon 5D `T²` Local Horizon-Collar
 Hawking Rigidity in the Subcritical Twist Regime (`ℬ < 1`, `N = 2`)** (advancing S. Hollands and
-A. Ishibashi, *Commun. Math. Phys.* **291** (2009), 443–471, `arXiv:0809.2659`, Theorem 1 & §4
+A. Ishibashi, *Commun. Math. Phys.* **291** (2009), 403–441, `arXiv:0809.2659`, Theorem 1 & §4
 p. 19 in `C^∞` pure vacuum `Λ = 0` without real analyticity or Diophantine bounds; cf. Y. Zhou,
 `arXiv:2611.11495v2`, Theorem 1.1 under a `Λ > 0` spacelike-graph condition, W. Kamiński and
 A. Szereszewski, `arXiv:2608.30759v1`, Theorem 1 for intrinsic horizon rigidity, and
-R. A. Hounnonkpe and E. Minguzzi, `arXiv:2506.20004v3`, Theorem 4 for affine horizon generators):
-Every unadapted smooth 5D stationary pure-vacuum (`Ric(g) = 0`) mean-degenerate (`⟨κ⟩ = 0`) horizon
-collar `FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂` with irrational velocity ratio
-`Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (Diophantine and Liouville alike) admitting an adapted reslicing
-satisfying `IsSubcriticalTwistHorizon5` (`ℬ < 1` and `s(q) ≠ 0` on `Σ³`, covering subcritically
-boosted `|β_v| < 1 / √3` 5D pure-vacuum extremal Kerr black strings on `S¹ × S²` with irrational
-slope and `Δ_tw ≠ 0`, as well as 5D near-horizon extremal Myers–Perry `S³` collars in
-`5 - 2√6 < Ω₂ / Ω₁ < 5 + 2√6`; excluding rational `N = 1` slopes such as physical asymptotically
-flat extremal Myers–Perry `Ω₁ = Ω₂ = 1 / (a + b)` and supercritical `sup ℬ = 2 / √3 > 1` extremal
-Pomeransky–Sen'kov black rings) admits on the **original unadapted spacetime `(S.collarDomain5, g)`**
+R. A. Hounnonkpe and E. Minguzzi, `arXiv:2506.20004v3`, Theorems 1.4 and 4.4 for affine horizon generators):
+Every datum in the prescribed normal form `FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂`
+with irrational velocity ratio `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (Diophantine and Liouville alike)
+admitting an adapted reslicing satisfying the strict native predicate
+`IsSubcriticalTwistHorizon5` admits on the **original unadapted spacetime `(S.collarDomain5, g)`**
 an open `(stationaryFlow5 Ω₁ Ω₂)`-invariant collar `V ⊆ S.collarDomain5` containing `S.horizonSet5`,
 a smooth vector field `K : VecField5` positively proportional to `horizonNullGen5` on `S.horizonSet5`,
 and two commuting smooth effective `2π`-periodic `U(1)` Killing flows `(Z₁, ΦZ₁)` and `(Z₂, ΦZ₂)`
-generating a faithful `T² = U(1) × U(1)` isometry action on `V` such that `(V, S.horizonSet5)` is a
+obtained by pushforward of adapted rotations, generating a faithful `T² = U(1) × U(1)` isometry action on `V` such that `(V, S.horizonSet5)` is a
 degenerate (`κ = 0`) Killing horizon of `(g, K)` and `K = T - Ω₁ • Z₁ - Ω₂ • Z₂` on `V`. -/
 def Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity : Prop :=
   ∀ (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ),
@@ -760,14 +745,13 @@ def Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity : Prop :
         lieBracket5 K Z₂ x = 0 ∧
         K x = stationaryGen5 Ω₁ Ω₂ x - Ω₁ • Z₁ x - Ω₂ • Z₂ x)
 
-/-- **Headline Claim 3 — Local Horizon Unique-Continuation Dichotomy Around `ℬ = 1` for
-Doubly-Characteristic Degenerate Killing-Horizon Scalar Wave Operators**:
-Characterizes local unique continuation across `{r = 0} × 𝕋²` for the doubly-characteristic
-degenerate null-horizon scalar model operator `P₀` (`DegenerateHorizonModelOpData`) around the
-dimensionless transverse twist ratio `ℬ = 1` (`M.twistRatioSq = 1`), extending classical complex
-and non-characteristic timelike-hyperplane real potential results (V. Z. Meshkov 1992;
-S. Alinhac and M. S. Baouendi 1995; Z. Liao, Q. Lü, X. Zhang, and Y. Zheng `arXiv:2610.25327`,
-Lemma 3.4 & Prop. 4.1) to the degenerate `r² ∂_r² + 2(Ω + r b(r)) · ∇_φ ∂_r` horizon class:
+/-- **Headline Claim 3 — Scalar Local Continuation Threshold with Existential Critical Examples**:
+For the specified characteristic scalar model `P₀` with quadratic radial degeneracy
+`r² ∂_r² + 2(Ω + r b(r)) · ∇_φ ∂_r`, the horizon conormal is simple since Ω≠0.
+The result concerns the weighted radial lower-order class, in contrast to Petersen
+`arXiv:1903.09135v2`, Example 1.14, which permits an unweighted radial term, and the
+noncharacteristic real-potential work of Liao–Lü–Zhang–Zheng `arXiv:2610.25327v3`,
+Lemma 3.4 & Prop. 4.1. It does not classify every critical model or rational subcritical slope:
 1. **Subcritical Unique Continuation (`ℬ < 1`, any irrational slope `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)`)**:
    for **every** `M` with `M.twistRatioSq < 1` and **arbitrary** smooth `(2π, 2π)`-periodic
    (possibly non-flat and non-autonomous) lower-order coefficients `V₀, V₁, V₂, W`, every smooth

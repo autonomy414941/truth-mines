@@ -114,8 +114,8 @@ Lorentzian plane just off the horizon. The theorem requires a
 subcritical adapted reslicing; no invariance under every possible
 reslicing is asserted or needed.
 
-**Correction to the frozen specification's descriptive comments
-(not to its formal claims).** The interval `5 - 2 sqrt 6 < Ω₂/Ω₁ <
+**Correction to the originally reviewed descriptive comments
+(not to the formal claims).** The interval `5 - 2 sqrt 6 < Ω₂/Ω₁ <
 5 + 2 sqrt 6` must not be advertised as uniform in unequal
 Myers–Perry spins. The actual formal witness checks the two
 particular pairs above in its equal-spin near-horizon model, not
@@ -131,13 +131,13 @@ A₀=-4/25, k=(1/25,4/25), and the two-angle metric matrix is
 `β(s)²-F₂ γ(s,s)=(2088 sqrt 2-3702)/37³<0` despite the slope
 lying inside the advertised interval. This calculation illustrates
 failure in that chart, not nonexistence of a different subcritical
-reslicing. It is not an additional Lean headline. The frozen
-Statement's other descriptive coverage numbers for Kerr strings
-and black rings are not verified applicability statements of this
-package. Likewise, the comments' "assumption-minimal" description
-and "doubly-characteristic" terminology are superseded by the
-precise scope above; the three frozen mathematical types are
-unchanged.
+reslicing. It is not an additional Lean headline. The original reviewed Statement's other descriptive coverage
+numbers for Kerr strings and black rings were not verified
+applicability statements of this package. With the owner's
+approval its comments have now been corrected, including the
+"assumption-minimal" description and double-characteristic
+terminology. The three reviewed mathematical types and all
+non-comment source text are unchanged.
 
 ## Proof structure
 
@@ -444,8 +444,13 @@ standard axioms above. The witness declarations
 `satisfiesEinsteinVacuum5_nhempMetric5` were individually included in
 that audit. All three Solution types are the exact frozen Claim
 constants, with no external claim dependencies. The static submission
-check also passed with zero errors or warnings. The verified Lean
-source tree is unchanged from commit
-`f8f9909a7ce35ef544b3efb23d3d0fc3cc200c14`, including the frozen
-Statement (blob `c4e513bc2997bb6cbc601846abcfb541d536665b`). The author build does not substitute for independent review
+check also passed with zero errors or warnings. Those complete first-round checks used the Lean source tree at
+`f8f9909a7ce35ef544b3efb23d3d0fc3cc200c14`. The original reviewed
+Statement blob was `c4e513bc2997bb6cbc601846abcfb541d536665b`.
+After the explicitly authorized comment correction, its blob is
+`cd785a01e88844216acdb45afc4b3a750f6fa5c9`; equality of every byte
+outside nested comments (including whitespace and the entire
+mathematical specification) was checked, and all other Lean
+source blobs are unchanged. The package is reverified on this
+corrected specification before submission. The author build does not substitute for independent review
 of statement fidelity or novelty.
