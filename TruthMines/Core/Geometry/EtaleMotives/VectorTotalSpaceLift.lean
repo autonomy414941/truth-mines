@@ -9,9 +9,11 @@ construct its morphism into the honest relative spectrum. On each pair of
 compatible affine opens it is induced by the symmetric-algebra extension
 of the linear form on sections. -/
 
+open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule chartGraded chart_scalar chart_generator res)
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
-open Projectivization Projectivization.Relative Projectivization.ChangeBase
+open Projectivization Projectivization.ChangeBase
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -53,13 +55,13 @@ theorem pairLift_scalar (A : Pair f E d) (a : sectionRing E d A.target) :
   exact (SymmetricAlgebra.lift (pairForm α A)).commutes a
 
 theorem pair_scalar_refine {A B : Pair f E d} (h : A ≤ B) :
-    localScalar B ≫ NormalDeformation.affineRestriction (show A.source ≤ B.source from h.1) =
-       NormalDeformation.affineRestriction (show A.target.val ≤ B.target.val from h.2) ≫ localScalar A := by
-  unfold localScalar NormalDeformation.affineRestriction
+    localScalar B ≫ affineRestriction (show A.source ≤ B.source from h.1) =
+       affineRestriction (show A.target.val ≤ B.target.val from h.2) ≫ localScalar A := by
+  unfold localScalar affineRestriction
   rw [Scheme.Hom.appLE_map,Scheme.Hom.map_appLE]
 
 theorem pair_section_refine {A B : Pair f E d} (h : A ≤ B) (v : sectionModule E d B.target) :
-    (NormalDeformation.affineRestriction (show A.source ≤ B.source from h.1)) (localRes B (α.app B.target.val.val v)) =
+    (affineRestriction (show A.source ≤ B.source from h.1)) (localRes B (α.app B.target.val.val v)) =
        localRes A (α.app A.target.val.val (res E d (show A.target ≤ B.target from h.2) v)) := by
   let b : A.target.val.val ≤ B.target.val.val := h.2
   let a : A.source.val ≤ B.source.val := h.1
@@ -74,7 +76,7 @@ theorem pair_section_refine {A B : Pair f E d} (h : A ≤ B) (v : sectionModule 
 
 theorem pairLift_refine {A B : Pair f E d} (h : A ≤ B)
     (z : SymmetricAlgebra (sectionRing E d B.target) (sectionModule E d B.target)) :
-    (NormalDeformation.affineRestriction (show A.source ≤ B.source from h.1)) (pairLiftRing α B z) =
+    (affineRestriction (show A.source ≤ B.source from h.1)) (pairLiftRing α B z) =
       pairLiftRing α A ((chartGraded E d (show A.target ≤ B.target from h.2)) z) := by
   induction z using SymmetricAlgebra.induction with
   | algebraMap r =>
@@ -93,10 +95,8 @@ theorem affineLift_refine {A B : Pair f E d} (h : A ≤ B) :
     Y.homOfLE (show A.source.val ≤ B.source.val from h.1) ≫ affineLift α B =
       affineLift α A ≫ (VectorTotalSpace.chartFunctor E d he).map (homOfLE (show A.target ≤ B.target from h.2)) := by
   have ee : Y.homOfLE (show A.source.val ≤ B.source.val from h.1) ≫ B.source.property.isoSpec.hom =
-      A.source.property.isoSpec.hom ≫ Spec.map (NormalDeformation.affineRestriction (show A.source ≤ B.source from h.1)) := by
-    apply (cancel_mono B.source.property.isoSpec.inv).mp
-    rw [Category.assoc,Iso.hom_inv_id,Category.comp_id,Category.assoc,NormalDeformation.chart_base_naturality,
-      Iso.hom_inv_id_assoc]
+      A.source.property.isoSpec.hom ≫ Spec.map (affineRestriction (show A.source ≤ B.source from h.1)) := by
+    exact (Scheme.Opens.toSpecΓ_SpecMap_presheaf_map A.source.val B.source.val h.1).symm
   rw [affineLift,← Category.assoc,ee,Category.assoc,affineLift,Category.assoc]
   apply congrArg (A.source.property.isoSpec.hom ≫ ·)
   change _ ≫ _ = _ ≫ Spec.map (CommRingCat.ofHom (chartGraded E d _).toRingHom)

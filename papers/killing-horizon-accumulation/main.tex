@@ -1,0 +1,837 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Affine-Length Obstruction to Accumulating Killing Prehorizons for Positive Cosmological Constant},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\clos}[1]{\overline{#1}}
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+
+\title{Affine-Length Obstruction to Accumulating Killing Prehorizons\\
+for Positive Cosmological Constant}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository in \lean{TruthMines/Results/KillingHorizonAccumulation/} at pinned commit \lean{471342f80a56312a66367b44cf004bcfdbd01043} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 9 package modules (1,190 lines, package Git tree hash \lean{533f022b803c00c4dba0779ae6098e5ab36edda0}) over 174 transitive repository modules (21 external result helper modules totaling 3,144 lines, 150 core Lorentzian geometry modules totaling 28,730 lines, and 3 core ODE flow modules totaling 1,999 lines; 183 modules and 35,063 lines in total), exporting \lean{TruthMines.Results.KillingHorizonAccumulation.accumulation} (Theorem~\ref{thm:main}).
+All 183 modules are accepted by the Lean~4 kernel during compilation across 3,178 jobs with zero errors (emitting 44 benign Lean deprecation, unused-item, and style linter warnings, all in core Lorentzian geometry dependency modules); a subsequent compiled-environment audit passes on all 9 package modules (19 distinct reported public theorem constants plus 20 private auxiliary theorems) and on the entire 183-module transitive closure (1,187 distinct reported public theorem constants plus 122 private auxiliary theorems counted from pinned source) in \lean{lake-compiled} mode with zero \lean{sorry} placeholders, zero custom axioms, and every reported constant depending on a subset of \texttt{[propext, Classical.choice, Quot.sound]} (with the exported headline theorem depending on all three, confirmed by standalone \lean{\#print} \lean{axioms}). See Section~\ref{sec:verification} for the verification summary, declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+Let $(M, g)$ be a smooth four-dimensional Lorentzian Einstein manifold with positive cosmological constant $\Ric(g) = \Lambda g$ ($\Lambda > 0$) carrying a smooth nowhere-vanishing Killing vector field $T$, and let $S \subset M$ be any subset of the null locus $\{q \in M \mid g_q(T_q, T_q) = 0\}$ that is saturated by all maximal ambient geodesics initially orthogonal to $T$.
+No embeddedness, closedness, local chart size, generator completeness, global hyperbolicity, or asymptotic structure is assumed.
+We prove an explicit local-to-global alternative at every closure point $p \in \clos{S}$: at least one of the following holds---either $S$ coincides near $p$ with a single smooth embedded hypersurface (the zero set of a smooth local submersion), or else
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt,topsep=2pt]
+  \item every maximal unit spacelike geodesic $\gamma \colon I \to M$ through $p$ with $\dot\gamma(0) \perp T_p$ satisfies the strict affine-length bound $(b - a)\sqrt{3\Lambda} < 2\pi$ for all $a, b \in I$, and
+  \item no smooth stationary splitting $(\tau, \Phi)$ of $(M, g, T)$ preserving $S$ can confine the time-zero slice $\{q \in S \mid \tau(q) = 0\}$ inside any compact subset $K \subset M$.
+\end{enumerate}
+The proof isolates the singular accumulation locus $\mathcal{B} \subset \clos{S}$, shows by Whitehead normal logarithms and a local geodesic variation that $\mathcal{B}$ is closed and saturated by all $T$-orthogonal maximal geodesics, and deduces from second-order Killing norm jets that $\nabla_T T = 0$ and $g(R(v, T)T, v) = g(\nabla_v T, \nabla_v T)$ at every $p \in \mathcal{B}$ for all $v$ with $g(T, v) \in \{0, 1\}$.
+Although $\Lambda$ drops out of the null Ricci equation $\Ric(T, T) = 0$, the null trace forces $\nabla_e T = a\, T$ along every unit $e \perp T$, while eliminating the screen curvature among $\Ric(n, T) = \Ric(e, e) = \Ric(f, f) = \Lambda$ yields $2 g(R(T, e)e, n) \ge \Lambda + a^2$.
+This drives the intrinsic Riccati differential inequality $2 a' \le -(\Lambda + 3 a^2)$ along every unit $T$-orthogonal geodesic in $\mathcal{B}$, whose equality model has maximal blow-up span $2\pi / \sqrt{3\Lambda}$, and whose negative right-hand side contradicts the existence of a global minimum of the slope over a compact stationary time-zero section.
+The entire theorem and its supporting Lorentzian-geometric and ODE-flow infrastructure are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Theorem}\label{sec:intro}
+
+A central obstruction in black-hole uniqueness theory without real analyticity is the possible presence of \emph{Killing prehorizons}---connected, not necessarily embedded null hypersurfaces contained in the nonzero null locus $\mathcal{N}[T] = \{g(T, T) = 0,\, T \ne 0\}$ of a Killing field $T$ to which $T$ is tangent---accumulating inside a domain of outer communications~\cite{chrusciel2008uniqueness,chrusciel2010uniqueness}.
+In the asymptotically flat setting ($\Lambda = 0$), Chru\'sciel and Galloway~\cite[Definitions~2.2--2.3 and Theorem~2.5]{chrusciel2010uniqueness} ruled out closed invariant quasi-horizons by minimizing the time of flight of causal curves starting at a distant inner-trapped timelike cylinder, passing through a time-zero slice of the quasi-horizon, and returning to the cylinder, relying on asymptotic flatness, global hyperbolicity, a product splitting, and the null energy condition (thereby removing real analyticity in the static black-hole uniqueness theorem).
+In the setting of positive cosmological constant $\Lambda > 0$---motivated by the Kerr--de~Sitter rigidity conjecture~\cite[Conjecture~1.3]{fang2025kerrds} and the global extension of rotational symmetry across stationary exteriors (building on the perturbative $\Lambda = 0$ uniqueness framework of~\cite{alexakis2010uniqueness} and its general symmetry-extension analysis~\cite{alexakis2026extension})---asymptotic flatness is absent.
+As Alexakis emphasized in~\cite[Remark~4.1]{alexakis2026extension} when discussing null limits of two-dimensional Killing orbit planes $\operatorname{span}\{T, Z\}$, the cosmological term drops out of the null convergence condition $\Ric(k, k) = \Lambda g(k, k) = 0$, so generalizing the Chru\'sciel--Galloway argument to $\Lambda > 0$ appears to require either an auxiliary separating timelike cylinder with strictly negative inward null expansions or a genuinely $\Lambda > 0$ curvature mechanism.
+
+In this paper we exhibit a purely local-to-global geometric obstruction driven directly by $\Lambda > 0$ in dimension four for geodesically saturated subsets on which the Killing field $T$ itself is null.
+Even though $\Lambda$ vanishes from the null component $\Ric(T, T) = 0$, it enters the \emph{mixed} component $\Ric(n, T) = \Lambda$ and the two \emph{screen} components $\Ric(e, e) = \Ric(f, f) = \Lambda$ of an adapted null-screen frame $(T, n, e, f)$.
+At any singular point $p \in \mathcal{B} \subseteq \clos{S}$ where a $T$-orthogonally geodesically saturated subset $S \subset \{g(T, T) = 0\}$ fails to be locally single-sheeted, transverse accumulation kills the first two jets of $g(T, T)$, forcing vanishing Killing acceleration $\nabla_T T = 0$ and the normal-square identity $g(R(v, T)T, v) = g(\nabla_v T, \nabla_v T)$ in both horizontal and transverse directions.
+The null Ricci trace then collapses $\nabla_e T$ onto the generator line, $\nabla_e T = a\, T$, while subtracting the two screen Ricci traces eliminates the screen sectional curvature and yields the exact four-dimensional mixed tidal identity
+\[
+  2 g\bigl(R(T, e)e, n\bigr) = \Lambda + g(\nabla_n T, \nabla_n T) \ge \Lambda + a^2.
+\]
+Along every unit spacelike geodesic $\gamma \colon I \to M$ initially orthogonal to $T$ at a singular point $p \in \mathcal{B}$, the slope $a(t)$ therefore satisfies the intrinsic Riccati differential inequality
+\[
+  2 a'(t) \le -\bigl(\Lambda + 3 a(t)^2\bigr) \qquad (t \in I).
+\]
+Integrating via $\arctan(3a/\sqrt{3\Lambda})$ immediately forces the strict affine-length ceiling $(b - a)\sqrt{3\Lambda} < 2\pi$ for every $a, b \in I$, and in any $S$-preserving stationary splitting with a compactly confined time-zero cut, a global minimum of the slope over the normalized time-zero phase section yields $a'(0) = 0$, yielding the contradiction $0 \le -\Lambda < 0$.
+
+\subsection{Conventions, Definitions, and Main Theorem}\label{subsec:defs}
+
+Throughout, $(M, g)$ is a smooth ($C^\infty$) Hausdorff four-dimensional Lorentzian manifold with the mostly-positive signature $(-, +, +, +)$: at every $x \in M$ there exists $t \in T_x M$ with $g_x(t, t) = -1$ such that $g_x$ is positive definite on $t^\perp$.
+Let $\nabla$ be the Levi-Civita connection of $g$ (smooth, metric-compatible, and torsion-free).
+For any $z = (p, v) \in TM$, let $\gamma_z \colon I_z \to M$ denote the unique maximal $\nabla$-geodesic with $\gamma_z(0) = p$ and $\dot\gamma_z(0) = v$, defined on its maximal open interval $I_z \subseteq \R$ containing $0$, and let $\varphi_s(z) := (\gamma_z(s), \dot\gamma_z(s))$ denote the maximal geodesic flow.
+We adopt the curvature and Ricci conventions
+\begin{equation}\label{eq:curv-conv}
+  R(X, Y)Z := \nabla_X \nabla_Y Z - \nabla_Y \nabla_X Z - \nabla_{[X, Y]} Z,
+  \qquad
+  \Ric(u, v) := \tr\bigl(w \mapsto R(w, v)u\bigr).
+\end{equation}
+Under~\eqref{eq:curv-conv} and signature $(-, +, +, +)$, four-dimensional de~Sitter space of constant curvature $\Lambda / 3 > 0$ satisfies $\Ric = \Lambda g$.
+A smooth vector field $T$ on $M$ is \emph{Killing} if $g_x(\nabla_u T, v) + g_x(u, \nabla_v T) = 0$ for all $x \in M$ and $u, v \in T_x M$.
+
+\begin{definition}[Saturated null locus, single-sheetedness, and stationary splittings]\label{def:setup}
+Let $(M, g)$ be a smooth Lorentzian manifold with Levi-Civita connection $\nabla$, let $T$ be a smooth vector field on $M$, and let $S \subseteq M$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item The set $S$ is \emph{$T$-orthogonally geodesically saturated in the null locus} (or simply \emph{saturated}) if for every $p \in S$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=1pt]
+    \item $g_p(T_p, T_p) = 0$, and
+    \item for every $v \in T_p M$ with $g_p(T_p, v) = 0$ and every $s \in I_{(p, v)}$, we have $\gamma_{(p, v)}(s) \in S$.
+  \end{itemize}
+  \item The set $S$ is \emph{locally single-sheeted} at a point $p \in M$ if $p \in S$ and there exist an open neighborhood $U$ of $p$ and a function $f \colon M \to \R$, smooth on $U$, with $df_p \ne 0$, such that
+  \[
+    x \in S \iff f(x) = 0 \qquad \text{for all } x \in U.
+  \]
+  (Note that $df_p \ne 0$ is required even if $d(g(T, T))_p = 0$.)
+  \item A \emph{smooth stationary splitting} for $(M, g, T)$ consists of a smooth function $\tau \colon M \to \R$ and a one-parameter family of homeomorphisms $\Phi_r \colon M \to M$ ($r \in \R$) such that:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=1pt]
+    \item the level sets of $\tau$ are spacelike: $v \in T_p M \setminus \{0\}$ and $d\tau_p(v) = 0$ imply $g_p(v, v) > 0$;
+    \item each $\Phi_r$ is a smooth isometry of $(M, g)$ satisfying $\tau(\Phi_r(p)) = \tau(p) + r$ for all $p \in M$;
+    \item $\Phi_0 = \id_M$, $\Phi_r \circ \Phi_s = \Phi_{r+s}$, each orbit $s \mapsto \Phi_s(p)$ is smooth, and $\frac{d}{ds}\Phi_s(p) = T_{\Phi_s(p)}$ for all $p \in M$ and $s \in \R$.
+  \end{itemize}
+\end{enumerate}
+\end{definition}
+
+Note that in Definition~\ref{def:setup}(1), no a priori regularity of $S$ or of the zero-norm locus $\{g(T, T) = 0\}$, no closedness of $S$, no generator completeness, and no lower bound on the size of local charts is assumed.
+
+\begin{theorem}[Affine-length obstruction and exclusion of compact confinement]\label{thm:main}
+Let $(M, g)$ be a smooth four-dimensional Hausdorff Lorentzian manifold with Levi-Civita connection $\nabla$ satisfying the vacuum Einstein equation $\Ric(g) = \Lambda g$ for a constant $\Lambda > 0$.
+Let $T$ be a smooth nowhere-vanishing Killing vector field on $M$, and let $S \subseteq M$ be $T$-orthogonally geodesically saturated in the null locus of $T$.
+Then for every point $p \in \clos{S}$, at least one of the following two alternatives holds:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt,topsep=3pt]
+  \item \emph{(Local single-sheetedness)} $S$ is locally single-sheeted at $p$.
+  \item \emph{(Universal affine-length ceiling and non-confinement)} Both of the following hold:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+    \item for every unit spacelike vector $v \in T_p M$ orthogonal to $T_p$ (i.e., $g_p(T_p, v) = 0$ and $g_p(v, v) = 1$), the maximal geodesic domain $I := I_{(p, v)}$ satisfies
+    \begin{equation}\label{eq:span-bound}
+      (b - a)\sqrt{3\Lambda} < 2\pi \qquad \text{for all } a, b \in I;
+    \end{equation}
+    \item for every smooth stationary splitting $(\tau, \Phi)$ of $(M, g, T)$ satisfying $\Phi_r(S) \subseteq S$ for all $r \in \R$, there is no compact subset $K \subseteq M$ containing $\{q \in S \mid \tau(q) = 0\}$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Optimality of the Riccati constant and exact scope]\label{rem:scope}
+The constant $2\pi / \sqrt{3\Lambda}$ in~\eqref{eq:span-bound} is optimal for the scalar Riccati comparison inequality $2 a' \le -(\Lambda + 3 a^2)$, being attained by the equality model $a(t) = -\sqrt{\Lambda/3}\,\tan\bigl(\frac{1}{2}\sqrt{3\Lambda}(t - t_0)\bigr)$, which blows up at both ends of an open interval of width $2\pi / \sqrt{3\Lambda}$.
+We do not establish its geometric optimality within the class of Einstein--Killing manifolds satisfying the hypotheses of Theorem~\ref{thm:main}.
+In particular, if $\clos{S}$ contains even one point $p$ at which $S$ is not locally single-sheeted, then \emph{every} unit spacelike geodesic launched orthogonally to $T_p$ from $p$ is incomplete with total affine span at most $2\pi / \sqrt{3\Lambda}$ (and strictly less on every compact subinterval).
+Conversely, Theorem~\ref{thm:main} does \emph{not} unconditionally rule out accumulation, nor does it rule out an isolated embedded smooth Killing horizon (which falls under alternative~(1)) or establish global symmetry extension or full Kerr--de~Sitter rigidity~\cite{fang2025kerrds}; rather, it supplies a self-contained conditional $\Lambda > 0$ obstruction to accumulating Killing prehorizons without requiring asymptotic flatness, global hyperbolicity, a comparison cylinder, or real analyticity.
+\end{remark}
+
+\subsection{Relation to Prior Literature}\label{subsec:prior}
+
+\begin{itemize}[leftmargin=1.8em,itemsep=4pt,topsep=4pt]
+  \item \textbf{Chru\'sciel--Lopes Costa~(2008) and Chru\'sciel--Galloway~(2010).}
+  In the classical classification of static and stationary vacuum black holes~\cite{chrusciel2008uniqueness,chrusciel2010uniqueness}, excluding non-embedded degenerate Killing prehorizons inside the domain of outer communications originally relied on real analyticity.
+  Chru\'sciel and Galloway~\cite[Definitions~2.2--2.3 and Theorem~2.5]{chrusciel2010uniqueness} removed real analyticity in the static uniqueness classification (under asymptotic flatness or Kaluza--Klein asymptotic flatness, global hyperbolicity, a product splitting, and the null energy condition) via a causal time-of-flight minimization argument for curves starting at a distant inner-trapped timelike cylinder, passing through a time-zero slice of the quasi-horizon, and returning to the cylinder.
+  Note that Chru\'sciel--Galloway~\cite[Definition~2.3]{chrusciel2010uniqueness} assume a complete Killing field and require every null geodesic maximally extended within the domain and initially tangent to a leaf to remain on the quasi-horizon, whereas our saturation hypothesis in Definition~\ref{def:setup}(1) requires invariance under all ambient maximal geodesics initially orthogonal to $T$ (including spacelike geodesics).
+  Under this hypothesis, Theorem~\ref{thm:main} operates in the positive-$\Lambda$ regime where no asymptotically flat end exists, replacing causal time-of-flight minimization with a direct four-dimensional mixed-Ricci Riccati blow-up along spacelike $T$-orthogonal geodesics.
+
+  \item \textbf{Fang~(2025) and Alexakis~(2026).}
+  Fang~\cite[Conjecture~1.3]{fang2025kerrds} formulated the Kerr--de~Sitter rigidity conjecture and analyzed the structural differences introduced by $\Lambda > 0$ and the absence of asymptotic flatness.
+  In his general symmetry-extension framework~\cite{alexakis2026extension} (building on the perturbative $\Lambda = 0$ Kerr-neighborhood uniqueness theorem of~\cite{alexakis2010uniqueness}), Alexakis noted in~\cite[Remark~4.1]{alexakis2026extension} that extending the Chru\'sciel--Galloway obstruction to $\Lambda > 0$---in the broader setting of null limits of two-dimensional Killing orbit planes $\operatorname{span}\{T, Z\}$, where $T$ itself need not become null---faces the difficulty that $\Lambda$ drops out of the null convergence condition, and suggested imposing an auxiliary separating timelike cylinder with strictly negative inward null expansions.
+  Theorem~\ref{thm:main} establishes a conditional obstruction to accumulation for $T$-orthogonally geodesically saturated subsets on which the Killing field $T$ itself is null, without requiring a separating cylinder, global hyperbolicity, or closedness of $S$.
+  The general null orbit-plane problem in Alexakis's Remark~4.1 remains open.
+\end{itemize}
+
+\section{Isolated Transverse Contact and Saturation of the Singular Locus}\label{sec:transport}
+
+Under the hypotheses of Theorem~\ref{thm:main}, define the \emph{singular (accumulation) locus} of $S$ by
+\begin{equation}\label{eq:bad-def}
+  \mathcal{B} := \bigl\{p \in \clos{S} \;\big|\; \text{$S$ is not locally single-sheeted at $p$}\bigr\}.
+\end{equation}
+Since $S \subseteq \{q \in M \mid g_q(T_q, T_q) = 0\}$ and $q \mapsto g_q(T_q, T_q)$ is continuous, we immediately have
+\begin{equation}\label{eq:null-limit}
+  g_p(T_p, T_p) = 0 \qquad \text{for all } p \in \clos{S} \text{ (and in particular all } p \in \mathcal{B}\text{)}.
+\end{equation}
+We first prove that $\mathcal{B}$ is closed and that isolated transverse intersection with $S$ forces local single-sheetedness.
+
+\begin{lemma}[Closedness of $\mathcal{B}$]\label{lem:closed-bad}
+The singular locus $\mathcal{B}$ is a closed subset of $M$.
+\end{lemma}
+
+\begin{proof}
+Let $q \in \clos{\mathcal{B}}$.
+Since $\mathcal{B} \subseteq \clos{S}$, we have $q \in \clos{S}$.
+Suppose for contradiction that $S$ is locally single-sheeted at $q$, so there exists a smooth local defining function $f$ on an open neighborhood $U \ni q$ with $df_q \ne 0$ such that $x \in S \iff f(x) = 0$ for all $x \in U$.
+By continuity of $df$, after shrinking $U$ we have $df_x \ne 0$ for all $x \in U$.
+Since $q \in \clos{\mathcal{B}}$, there exists a point $x \in \mathcal{B} \cap U$.
+Because $x \in \clos{S}$ and $U$ is an open neighborhood of $x$, every open neighborhood $W \subseteq U$ of $x$ intersects $S$, and $f$ vanishes on $W \cap S$.
+By continuity of $f$ at $x$, it follows that $f(x) = 0$, and hence $x \in S$ because $x \in U$.
+Then $f$ witnesses that $S$ is locally single-sheeted at $x$, contradicting $x \in \mathcal{B}$.
+Thus $q \in \mathcal{B}$, proving that $\mathcal{B}$ is closed.
+\end{proof}
+
+Before analyzing transverse contact, we recall two standard facts about geodesics and Killing vector fields on $(M, g)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \emph{Killing momentum conservation:} along any geodesic $\gamma \colon I \to M$,
+  \[
+    \frac{d}{dt}\, g_{\gamma(t)}(T_{\gamma(t)}, \dot\gamma(t))
+    = g(\nabla_{\dot\gamma} T, \dot\gamma) + g(T, \nabla_{\dot\gamma} \dot\gamma) = 0
+  \]
+  by the Killing equation and the geodesic equation $\nabla_{\dot\gamma} \dot\gamma = 0$; likewise $g(\dot\gamma(t), \dot\gamma(t))$ is constant along $I$.
+  \item \emph{Joint smooth short geodesic logarithms:} by Whitehead's convex normal neighborhood theorem, every $p \in M$ admits an open neighborhood $U \ni p$ and a map $L \colon U \times U \to TM$ with $L(x, y) \in T_x M$ such that for all $x, y \in U$:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.6em,itemsep=1pt,topsep=1pt]
+    \item $1 \in I_{(x, L(x, y))}$ and $\gamma_{(x, L(x, y))}(1) = y$;
+    \item $L(x, x) = 0$;
+    \item for every smooth vector field $Y$, $(x, y) \mapsto g_x(Y_x, L(x, y))$ is smooth on $U \times U$;
+    \item for every $v \in T_p M$, $L(p, \gamma_{(p, v)}(t)) = t v$ for all sufficiently small $t \in \R$.
+  \end{enumerate}
+\end{itemize}
+
+\begin{lemma}[Isolated transverse contact implies local single-sheetedness]\label{lem:isolated-single}
+Let $p \in \clos{S}$ and $v \in T_p M$ satisfy $g_p(T_p, v) = 1$.
+If there exists $\varepsilon > 0$ such that $\gamma_{(p, v)}(t) \notin S$ for all $t \in (-\varepsilon, \varepsilon) \setminus \{0\}$, then $S$ is locally single-sheeted at $p$.
+\end{lemma}
+
+\begin{proof}
+Let $(U, L)$ be a joint smooth short geodesic logarithm neighborhood around $p$ as above, and define the smooth function $F \colon U \times U \to \R$ by
+\[
+  F(x, y) := g_x\bigl(T_x,\, L(x, y)\bigr).
+\]
+Set $\gamma(t) := \gamma_{(p, v)}(t)$.
+For all sufficiently small $t$, we have $\gamma(t) \in U$ and $L(p, \gamma(t)) = t v$, so
+\[
+  F(p, \gamma(t)) = g_p(T_p, t v) = t.
+\]
+Choose $a < 0 < b$ sufficiently small so that $[a, b] \subset (-\varepsilon, \varepsilon)$, $\gamma([a, b]) \subset U$, and $F(p, \gamma(t)) = t$ on $[a, b]$.
+Then $F(p, \gamma(a)) = a < 0 < b = F(p, \gamma(b))$.
+By continuity of $F$ on $U \times U$, there exists an open neighborhood $V \subseteq U$ of $p$ such that for every $x \in V$, $F(x, \gamma(a)) < 0 < F(x, \gamma(b))$.
+By the Intermediate Value Theorem applied to $t \mapsto F(x, \gamma(t))$ on $[a, b]$, for every $x \in V$ there exists $t_x \in [a, b]$ with $F(x, \gamma(t_x)) = 0$.
+
+Now take any $x \in V \cap S$.
+The vector $u := L(x, \gamma(t_x)) \in T_x M$ satisfies $g_x(T_x, u) = F(x, \gamma(t_x)) = 0$ and $\gamma_{(x, u)}(1) = \gamma(t_x)$.
+By saturation of $S$, $\gamma(t_x) \in S$.
+Because $t_x \in [a, b] \subset (-\varepsilon, \varepsilon)$, the isolation hypothesis forces $t_x = 0$, hence $\gamma(t_x) = \gamma(0) = p$.
+Consequently, for every $x \in V \cap S$ we have both $p \in S$ and $F(x, p) = 0$.
+Since $p \in \clos{S}$, the intersection $V \cap S$ is nonempty, so $p \in S$ holds unconditionally.
+
+Conversely, suppose $x \in V$ satisfies $F(x, p) = 0$.
+Let $u := L(x, p) \in T_x M$, so $1 \in I_{(x, u)}$, $\gamma_{(x, u)}(1) = p$, and $g_x(T_x, u) = 0$.
+Set $w := \dot\gamma_{(x, u)}(1) \in T_p M$.
+By Killing momentum conservation along $\gamma_{(x, u)}$, we have $g_p(T_p, w) = g_x(T_x, u) = 0$.
+Reversing the geodesic flow from $(p, w)$ by time $-1$ returns to $x$, i.e., $-1 \in I_{(p, w)}$ and $\gamma_{(p, w)}(-1) = x$; since $p \in S$ and $w \perp T_p$, saturation of $S$ gives $x \in S$.
+Therefore $f(x) := F(x, p)$ is smooth on $V$ and satisfies $x \in S \iff f(x) = 0$ for all $x \in V$.
+
+Finally, $F(x, x) = g_x(T_x, L(x, x)) = 0$ identically on $U$.
+Differentiating $x \mapsto F(x, x)$ at $p$ in the direction $v$ yields
+\[
+  df_p(v) + \left.\frac{d}{dt}\right|_{t=0} F(p, \gamma(t)) = 0.
+\]
+Since $F(p, \gamma(t)) = t$ near $0$, the second term equals $1$, so $df_p(v) = -1 \ne 0$.
+Thus $df_p \ne 0$, proving that $S$ is locally single-sheeted at $p$.
+\end{proof}
+
+\begin{lemma}[Transverse accumulation characterizes $\mathcal{B}$]\label{lem:bad-hits}
+The singular locus $\mathcal{B}$ enjoys the following two properties:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item If $p \in \mathcal{B}$ and $w \in T_p M$ satisfies $g_p(T_p, w) = 1$, then there exist arbitrarily small $t \ne 0$ with $\gamma_{(p, w)}(t) \in S$.
+  \item Conversely, if $\sigma \colon (-\delta, \delta) \to M$ is a smooth curve with $g_{\sigma(0)}(T_{\sigma(0)}, \dot\sigma(0)) \ne 0$ such that $\sigma(t) \in S$ for arbitrarily small $t \ne 0$, then $\sigma(0) \in \mathcal{B}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is the direct contrapositive of Lemma~\ref{lem:isolated-single}.
+
+For~(2), let $q := \sigma(0)$ and $v := \dot\sigma(0)$.
+By continuity of $\sigma$, the existence of $t_n \to 0$ with $\sigma(t_n) \in S$ puts $q \in \clos{S}$.
+Suppose for contradiction that $S$ is locally single-sheeted at $q$, witnessed by a smooth function $f$ on a neighborhood $U \ni q$ with $df_q \ne 0$ and $x \in S \iff f(x) = 0$ on $U$.
+First, since $(f \circ \sigma)(t_n) = 0$ for $t_n \to 0$ ($t_n \ne 0$) and $(f \circ \sigma)(0) = 0$, the derivative at $0$ vanishes: $df_q(v) = (f \circ \sigma)'(0) = 0$.
+Second, for any $u \in T_q M$ with $g_q(T_q, u) = 0$, saturation of $S$ at $q \in S$ implies $\gamma_{(q, u)}(t) \in S$ and hence $f(\gamma_{(q, u)}(t)) = 0$ for all small $t$, so $df_q(u) = 0$.
+Now for any $w \in T_q M$, setting $\alpha := g_q(T_q, w) / g_q(T_q, v)$ gives $w - \alpha v \perp T_q$, whence
+\[
+  df_q(w) = df_q(w - \alpha v) + \alpha\, df_q(v) = 0.
+\]
+Hence $df_q = 0$, a contradiction.
+Therefore $q \in \mathcal{B}$.
+\end{proof}
+
+\begin{proposition}[Saturation of the singular locus]\label{prop:bad-saturated}
+The singular locus $\mathcal{B}$ is itself $T$-orthogonally geodesically saturated in the null locus of $T$: for every $p \in \mathcal{B}$, every $v \in T_p M$ with $g_p(T_p, v) = 0$, and every $s \in I_{(p, v)}$, we have $\gamma_{(p, v)}(s) \in \mathcal{B}$.
+\end{proposition}
+
+\begin{proof}
+We first establish short-time transport: for any $p \in \mathcal{B}$ and any $v \in T_p M$ with $g_p(T_p, v) = 0$, there exists $\delta > 0$ such that $\gamma_{(p, v)}(t) \in \mathcal{B}$ for all $t \in (-\delta, \delta)$.
+
+Since $T_p \ne 0$ and $g_p(T_p, T_p) = 0$ by~\eqref{eq:null-limit}, the nondegeneracy of $g_p$ (more explicitly, scaling a unit timelike vector $t_0 \in T_p M$ by $g_p(T_p, t_0)^{-1}$, where $g_p(T_p, t_0) \ne 0$ because a nonzero null vector cannot lie in the positive-definite orthogonal complement $t_0^\perp$) yields a vector $w \in T_p M$ with $g_p(T_p, w) = 1$.
+Extend $v$ and $w$ to smooth local vector fields $\tilde v, \tilde w$ on a neighborhood of $p$ with $\tilde v_p = v$ and $\tilde w_p = w$, and define a smooth local vector field $Y$ near $p$ by
+\[
+  Y(q) := g_q(T_q, \tilde w_q)\, \tilde v_q - g_q(T_q, \tilde v_q)\, \tilde w_q.
+\]
+Then $Y(p) = 1 \cdot v - 0 \cdot w = v$ and $g_q(T_q, Y(q)) = 0$ identically near $p$.
+
+Let $\gamma(s) := \gamma_{(p, w)}(s)$ and define the smooth curve in $TM$ by $\beta(s) := (\gamma(s), Y(\gamma(s)))$, so $\beta(0) = (p, v)$.
+Consider the smooth two-parameter geodesic variation
+\[
+  \alpha(t, s) := \gamma_{\beta(s)}(t),
+\]
+which is well-defined and smooth on an open neighborhood of $(0, 0)$ in $\R^2$ by smoothness and openness of the maximal geodesic flow domain.
+Let $J(t) := \left.\frac{\partial}{\partial s}\right|_{s=0} \alpha(t, s) \in T_{\gamma_{(p, v)}(t)} M$ be its variation field along the central geodesic $\alpha(t, 0) = \gamma_{(p, v)}(t)$.
+At $t = 0$, we have $\alpha(0, s) = \gamma(s)$, so $J(0) = \dot\gamma(0) = w$ and hence $g_p(T_p, J(0)) = g_p(T_p, w) = 1 \ne 0$.
+By continuity of $t \mapsto g_{\alpha(t, 0)}(T_{\alpha(t, 0)}, J(t))$, there exists $\delta > 0$ such that for every $t \in (-\delta, \delta)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=1pt]
+  \item $t \in I_{(p, v)}$, and $t \in I_{\beta(s)}$ for all sufficiently small $s$;
+  \item $g_{\alpha(t, 0)}(T_{\alpha(t, 0)}, J(t)) \ne 0$.
+\end{itemize}
+Fix any $t \in (-\delta, \delta)$ and consider the smooth curve $\sigma_t(s) := \alpha(t, s)$.
+Its velocity at $s = 0$ is $\dot\sigma_t(0) = J(t)$, which satisfies $g(T, \dot\sigma_t(0)) \ne 0$.
+By Lemma~\ref{lem:bad-hits}(1), there exist arbitrarily small $s \ne 0$ with $\gamma(s) \in S$.
+For every such sufficiently small $s$, since $Y(\gamma(s)) \perp T_{\gamma(s)}$ and $t \in I_{\beta(s)}$, saturation of $S$ gives $\sigma_t(s) = \gamma_{(\gamma(s), Y(\gamma(s)))}(t) \in S$.
+Therefore Lemma~\ref{lem:bad-hits}(2) implies $\gamma_{(p, v)}(t) = \sigma_t(0) \in \mathcal{B}$.
+This proves short-time transport.
+
+Now fix $p \in \mathcal{B}$ and $v \in T_p M$ with $g_p(T_p, v) = 0$, and let $I := I_{(p, v)}$ and $\eta := \gamma_{(p, v)}$.
+Set $A := \{t \in I \mid \eta(t) \in \mathcal{B}\}$ and $C := \{t \in I \mid \eta(t) \notin \mathcal{B}\}$.
+Then $0 \in A$, $A \cap C = \emptyset$, and $I = A \cup C$.
+Because $\mathcal{B}$ is closed (Lemma~\ref{lem:closed-bad}) and $\eta$ is continuous on $I$, $C$ is open in $I$.
+On the other hand, if $t_0 \in A$, then $\eta(t_0) \in \mathcal{B}$ and by Killing momentum conservation $\dot\eta(t_0) \perp T_{\eta(t_0)}$.
+Applying short-time transport at $(\eta(t_0), \dot\eta(t_0))$ and using the group property $\eta(t_0 + r) = \gamma_{(\eta(t_0), \dot\eta(t_0))}(r)$ of the maximal geodesic flow shows that $A$ contains a neighborhood of $t_0$ in $I$; hence $A$ is open in $I$.
+Since $I$ is an open interval and therefore connected, $A = I$, i.e., $\eta(s) \in \mathcal{B}$ for all $s \in I$.
+\end{proof}
+
+\section{Second-Order Killing Norm Jets and Four-Dimensional Tidal Estimates}\label{sec:tidal}
+
+Let $\xi := \nabla_T T$ denote the acceleration vector field of the Killing field $T$.
+We begin by recalling two elementary Killing identities under the curvature convention~\eqref{eq:curv-conv}.
+
+\begin{lemma}[Killing norm derivative and second covariant derivative]\label{lem:killing-id}
+Let $T$ be a smooth Killing vector field on $(M, g)$ with Levi-Civita connection $\nabla$, and set $\xi := \nabla_T T$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item Along any smooth curve $\gamma$,
+  \[
+    \frac{d}{dt}\, g_{\gamma(t)}(T, T) = -2\, g_{\gamma(t)}\bigl(\xi, \dot\gamma(t)\bigr),
+  \]
+  and if $\gamma$ is a geodesic, then $\frac{d}{dt}\, g_{\gamma(t)}(\xi, \dot\gamma(t)) = g_{\gamma(t)}(\nabla_{\dot\gamma(t)} \xi, \dot\gamma(t))$.
+  \item For every $p \in M$ and every $v \in T_p M$,
+  \begin{equation}\label{eq:accel-curv}
+    R(v, T_p) T_p = \nabla_v \xi - \nabla_{\nabla_v T} T,
+  \end{equation}
+  and along any geodesic $\gamma$ with velocity $\dot\gamma$,
+  \begin{equation}\label{eq:killing-ray}
+    \nabla_{\dot\gamma}(\nabla_{\dot\gamma} T) = -R(T, \dot\gamma)\dot\gamma.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), metric compatibility and Killing skew-symmetry give
+\[
+  \frac{d}{dt}\, g(T, T) = 2 g(\nabla_{\dot\gamma} T, T) = -2 g(\dot\gamma, \nabla_T T) = -2 g(\xi, \dot\gamma).
+\]
+When $\gamma$ is a geodesic ($\nabla_{\dot\gamma} \dot\gamma = 0$), metric compatibility gives $\frac{d}{dt}\, g(\xi, \dot\gamma) = g(\nabla_{\dot\gamma} \xi, \dot\gamma)$.
+
+For~(2), recall Kostant's second covariant derivative identity for a Killing field: for any smooth vector fields $X, Y, Z$, the tensor $H(X, Y) := \nabla_X \nabla_Y T - \nabla_{\nabla_X Y} T$ satisfies $g(H(X, Y), Z) + g(H(X, Z), Y) = 0$ (by differentiating the Killing equation $g(\nabla_Y T, Z) + g(Y, \nabla_Z T) = 0$) and $H(X, Y) - H(Y, X) = R(X, Y)T$ (by torsion-freeness).
+Combining the three cyclic combinations using the skew-symmetry of $g(H(\cdot, \cdot), \cdot)$ in its last two slots gives
+\begin{align*}
+  2 g\bigl(H(X, Y), Z\bigr)
+  &= g\bigl(R(X, Y)T, Z\bigr) - g\bigl(R(Y, Z)T, X\bigr) + g\bigl(R(Z, X)T, Y\bigr) \\
+  &= 2 g\bigl(R(X, T)Y, Z\bigr),
+\end{align*}
+where the second equality follows from pair symmetry and the algebraic first Bianchi identity.
+By nondegeneracy of $g$, this yields the standard identity
+\[
+  \nabla_X \nabla_Y T - \nabla_{\nabla_X Y} T = R(X, T)Y.
+\]
+Setting $X = v$ and $Y = T$ yields~\eqref{eq:accel-curv}, while evaluating along a geodesic $\gamma$ with $X = Y = \dot\gamma$ (so $\nabla_{\dot\gamma} \dot\gamma = 0$) yields $\nabla_{\dot\gamma}(\nabla_{\dot\gamma} T) = R(\dot\gamma, T)\dot\gamma = -R(T, \dot\gamma)\dot\gamma$, which is~\eqref{eq:killing-ray}.
+\end{proof}
+
+\begin{lemma}[Vanishing first and second Killing norm jets on $\mathcal{B}$]\label{lem:jets}
+For every $p \in \mathcal{B}$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item For every $v \in T_p M$ with $g_p(T_p, v) \in \{0, 1\}$, we have
+  \[
+    g_p(\xi_p, v) = 0 \qquad \text{and} \qquad g_p(\nabla_v \xi, v) = 0.
+  \]
+  \item The Killing acceleration vanishes at $p$:
+  \begin{equation}\label{eq:affine}
+    \nabla_{T_p} T = \xi_p = 0.
+  \end{equation}
+  \item For every $v \in T_p M$ with $g_p(T_p, v) \in \{0, 1\}$,
+  \begin{equation}\label{eq:normal-sq}
+    g_p\bigl(R(v, T_p)T_p,\, v\bigr) = g_p(\nabla_v T,\, \nabla_v T).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), fix $v \in T_p M$ with $g_p(T_p, v) \in \{0, 1\}$, and let $\gamma(t) := \gamma_{(p, v)}(t)$.
+Define $X(t) := g_{\gamma(t)}(T, T)$ and $j(t) := g_{\gamma(t)}(\xi, \dot\gamma(t))$ on $I_{(p, v)}$.
+By~\eqref{eq:null-limit}, $X(0) = 0$.
+By Lemma~\ref{lem:killing-id}(1), $X'(t) = -2 j(t)$ on $I_{(p, v)}$ and $j'(0) = g_p(\nabla_v \xi, v)$.
+Moreover, $X$ vanishes at arbitrarily small $t \ne 0$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=1pt]
+  \item if $g_p(T_p, v) = 0$, then by Proposition~\ref{prop:bad-saturated} and~\eqref{eq:null-limit}, $X(t) = 0$ identically on $I_{(p, v)}$;
+  \item if $g_p(T_p, v) = 1$, then by Lemma~\ref{lem:bad-hits}(1), $\gamma(t) \in S$ and hence $X(t) = 0$ for arbitrarily small $t \ne 0$.
+\end{itemize}
+Consequently, there exists a sequence $t_n \in I_{(p, v)} \setminus \{0\}$ with $t_n \to 0$ and $X(t_n) = 0$.
+Evaluating the difference quotient $(X(t_n) - X(0))/t_n = 0$ as $n \to \infty$ gives $-2 j(0) = X'(0) = 0$, so $j(0) = 0$.
+Furthermore, applying Rolle's theorem to $X$ on the closed interval $[\min(0, t_n), \max(0, t_n)] \subset I_{(p, v)}$ produces a point $c_n$ strictly between $0$ and $t_n$ with $-2 j(c_n) = X'(c_n) = 0$; hence $j(c_n) = 0$ with $c_n \ne 0$ and $|c_n| < |t_n| \to 0$.
+Passing to the limit in $(j(c_n) - j(0))/c_n = 0$ yields $j'(0) = 0$.
+Thus $g_p(\xi_p, v) = j(0) = 0$ and $g_p(\nabla_v \xi, v) = j'(0) = 0$.
+
+For~(2), since $T_p \ne 0$ is null, choose $w \in T_p M$ with $g_p(T_p, w) = 1$.
+For any $u \in T_p M$, put $\alpha := g_p(T_p, u)$; then $u - \alpha w \perp T_p$, so part~(1) applied to $u - \alpha w$ and to $w$ gives
+\[
+  g_p(\xi_p, u) = g_p(\xi_p, u - \alpha w) + \alpha\, g_p(\xi_p, w) = 0.
+\]
+By nondegeneracy of $g_p$, $\xi_p = 0$.
+
+For~(3), pair~\eqref{eq:accel-curv} with $v$ and apply part~(1) along with the Killing skew-symmetry identity $g_p(\nabla_{\nabla_v T} T, v) = -g_p(\nabla_v T, \nabla_v T)$:
+\[
+  g_p\bigl(R(v, T_p)T_p,\, v\bigr)
+  = g_p(\nabla_v \xi, v) - g_p(\nabla_{\nabla_v T} T, v)
+  = 0 + g_p(\nabla_v T, \nabla_v T). \qedhere
+\]
+\end{proof}
+
+We next record two elementary Lorentzian linear-algebra facts in dimension four.
+
+\begin{lemma}[Null tangent cone and adapted four-dimensional frames]\label{lem:frame}
+Let $p \in M$ and let $k \in T_p M$ be a nonzero null vector ($k \ne 0$, $g_p(k, k) = 0$).
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item Every $u \in k^\perp$ satisfies $g_p(u, u) \ge 0$, with equality if and only if $u \in \R k$.
+  \item For every unit spacelike vector $e \in k^\perp$ ($g_p(e, e) = 1$), there exist $n, f \in T_p M$ such that $(b_0, b_1, b_2, b_3) := (k, n, e, f)$ is a basis of $T_p M$ with Gram matrix
+  \begin{equation}\label{eq:gram}
+    \bigl(g_p(b_i, b_j)\bigr)_{0 \le i, j \le 3}
+    = \begin{pmatrix}
+      0 & 1 & 0 & 0 \\
+      1 & 0 & 0 & 0 \\
+      0 & 0 & 1 & 0 \\
+      0 & 0 & 0 & 1
+    \end{pmatrix}.
+  \end{equation}
+  In such an adapted frame, the trace of any linear endomorphism $J \colon T_p M \to T_p M$ is
+  \begin{equation}\label{eq:full-trace}
+    \tr(J) = g_p(J(k), n) + g_p(J(n), k) + g_p(J(e), e) + g_p(J(f), f).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), pick a unit timelike vector $t \in T_p M$ ($g_p(t, t) = -1$ and $g_p > 0$ on $t^\perp \setminus \{0\}$).
+Then $g_p(t, k) \ne 0$ (otherwise $k \in t^\perp \setminus \{0\}$ would satisfy $g_p(k, k) > 0$).
+Setting $\alpha := g_p(t, u) / g_p(t, k)$ gives $u - \alpha k \in t^\perp$ and $g_p(u - \alpha k, u - \alpha k) = g_p(u, u)$ because $g_p(k, k) = g_p(k, u) = 0$.
+Hence $g_p(u, u) \ge 0$, with equality iff $u - \alpha k = 0$.
+
+For~(2), take $w_0 := g_p(k, t)^{-1} t$ so $g_p(k, w_0) = 1$, subtract its $e$-component $w_1 := w_0 - g_p(w_0, e)\, e$, and set $n := w_1 - \frac{1}{2} g_p(w_1, w_1) k$; then $g_p(k, n) = 1$, $g_p(n, n) = 0$, and $g_p(n, e) = 0$.
+Since $\dim T_p M = 4$ and the subspace $W := \operatorname{span}\{k, n, e\}$ is nondegenerate of dimension $3$ with signature $(-, +, +)$, its orthogonal complement $W^\perp$ is one-dimensional and positive definite; choosing a unit vector $f \in W^\perp$ gives~\eqref{eq:gram}.
+With respect to~\eqref{eq:gram}, the dual basis of $(k, n, e, f)$ is $(n, k, e, f)$, which immediately yields~\eqref{eq:full-trace}.
+\end{proof}
+
+We now derive the two core four-dimensional curvature consequences of $\Ric = \Lambda g$ at any point of $\mathcal{B}$.
+
+\begin{proposition}[Collinearity of $\nabla_e T$ and four-dimensional tidal bound]\label{prop:tidal}
+Let $p \in \mathcal{B}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For every $v \in T_p M$, we have $g_p(T_p, \nabla_v T) = 0$.
+  \item For every unit spacelike vector $e \in T_p^\perp$ ($g_p(T_p, e) = 0$, $g_p(e, e) = 1$), there exists a unique real scalar $a = a(p, e) \in \R$ such that
+  \begin{equation}\label{eq:slope-def}
+    \nabla_e T = a(p, e)\, T_p.
+  \end{equation}
+  \item For every adapted frame $(k, n, e, f)$ at $p$ with $k = T_p$ as in Lemma~\ref{lem:frame}(2),
+  \begin{equation}\label{eq:tidal-trace}
+    2\, g_p\bigl(R(T_p, e)e,\, n\bigr) = \Lambda + g_p\bigl(R(n, T_p)T_p,\, n\bigr),
+  \end{equation}
+  and consequently
+  \begin{equation}\label{eq:tidal-bound}
+    2\, g_p\bigl(R(T_p, e)e,\, n\bigr) \ge \Lambda + a(p, e)^2.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), Killing skew-symmetry and~\eqref{eq:affine} give $g_p(T_p, \nabla_v T) = g_p(\nabla_v T, T_p) = -g_p(v, \nabla_{T_p} T) = 0$.
+
+For~(2), let $(k, n, e, f)$ be an adapted frame at $p$ with $k = T_p$ (Lemma~\ref{lem:frame}(2)), and consider the Jacobi operator $J_k(w) := R(w, k)k$.
+Applying~\eqref{eq:full-trace} to $\Ric(k, k) = \tr(J_k)$ and using the algebraic symmetries of the Riemann tensor ($g(R(k, k)k, n) = g(R(n, k)k, k) = 0$) gives
+\[
+  0 = \Lambda\, g_p(k, k) = \Ric(k, k)
+  = g_p\bigl(R(e, k)k,\, e\bigr) + g_p\bigl(R(f, k)k,\, f\bigr).
+\]
+Since $e, f \perp T_p$, identity~\eqref{eq:normal-sq} rewrites this as
+\[
+  g_p(\nabla_e T, \nabla_e T) + g_p(\nabla_f T, \nabla_f T) = 0.
+\]
+By part~(1), both $\nabla_e T$ and $\nabla_f T$ lie in $k^\perp$, so Lemma~\ref{lem:frame}(1) implies that both terms are nonnegative.
+Therefore $g_p(\nabla_e T, \nabla_e T) = 0$, and Lemma~\ref{lem:frame}(1) yields $a \in \R$ with $\nabla_e T = a\, T_p$.
+Uniqueness of $a$ holds because $T_p \ne 0$.
+
+For~(3), we expand three Ricci components in the adapted frame $(k, n, e, f)$ via~\eqref{eq:full-trace}, using the Riemann symmetries $R(u, v)w = -R(v, u)w$, $g(R(u, v)w, z) = -g(R(u, v)z, w)$, and pair symmetry $g(R(u, v)w, z) = g(R(w, z)u, v)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \emph{Mixed trace $\Ric(n, k) = \Lambda g_p(n, k) = \Lambda$:} with $J(w) := R(w, k)n$, we have
+  \begin{align*}
+    g_p(R(k, k)n, n) &= 0, &
+    g_p(R(n, k)n, k) &= -g_p(R(n, k)k, n), \\
+    g_p(R(e, k)n, e) &= -g_p(R(e, k)e, n) = g_p(R(k, e)e, n), &
+    g_p(R(f, k)n, f) &= g_p(R(k, f)f, n),
+  \end{align*}
+  so~\eqref{eq:full-trace} gives
+  \begin{equation}\label{eq:mixed-ricci}
+    \Lambda = g_p\bigl(R(k, e)e,\, n\bigr) + g_p\bigl(R(k, f)f,\, n\bigr) - g_p\bigl(R(n, k)k,\, n\bigr).
+  \end{equation}
+  \item \emph{First screen trace $\Ric(e, e) = \Lambda g_p(e, e) = \Lambda$:} with $J_e(w) := R(w, e)e$, we have $J_e(e) = 0$ and $g_p(R(n, e)e, k) = g_p(R(k, e)e, n)$, so~\eqref{eq:full-trace} gives
+  \begin{equation}\label{eq:screen-e}
+    \Lambda = 2\, g_p\bigl(R(k, e)e,\, n\bigr) + g_p\bigl(R(f, e)e,\, f\bigr).
+  \end{equation}
+  \item \emph{Second screen trace $\Ric(f, f) = \Lambda g_p(f, f) = \Lambda$:} exchanging $e$ and $f$ in~\eqref{eq:screen-e} and using $g_p(R(e, f)f, e) = g_p(R(f, e)e, f)$ gives
+  \begin{equation}\label{eq:screen-f}
+    \Lambda = 2\, g_p\bigl(R(k, f)f,\, n\bigr) + g_p\bigl(R(f, e)e,\, f\bigr).
+  \end{equation}
+\end{itemize}
+Subtracting~\eqref{eq:screen-f} from~\eqref{eq:screen-e} yields $g_p(R(k, e)e, n) = g_p(R(k, f)f, n)$, and substituting into~\eqref{eq:mixed-ricci} proves~\eqref{eq:tidal-trace}.
+
+Finally, since $g_p(T_p, n) = 1$, identity~\eqref{eq:normal-sq} applied to $v = n$ gives
+\[
+  g_p\bigl(R(n, T_p)T_p,\, n\bigr) = g_p(\nabla_n T, \nabla_n T).
+\]
+Set $a := a(p, e)$ and consider the vector $u := \nabla_n T + a\, e \in T_p M$.
+By part~(1) and $e \perp T_p$, we have $u \in T_p^\perp$, so Lemma~\ref{lem:frame}(1) gives $g_p(u, u) \ge 0$.
+By Killing skew-symmetry and~\eqref{eq:slope-def},
+\[
+  g_p(\nabla_n T, e) = -g_p(n, \nabla_e T) = -a\, g_p(n, T_p) = -a.
+\]
+Expanding $0 \le g_p(\nabla_n T + a\, e,\, \nabla_n T + a\, e)$ therefore yields
+\[
+  0 \le g_p(\nabla_n T, \nabla_n T) + 2 a (-a) + a^2 = g_p(\nabla_n T, \nabla_n T) - a^2,
+\]
+so $g_p(\nabla_n T, \nabla_n T) \ge a^2$.
+Substituting this into~\eqref{eq:tidal-trace} proves~\eqref{eq:tidal-bound}.
+\end{proof}
+
+\section{Riccati Evolution and the Affine-Length Bound}\label{sec:riccati}
+
+Define the \emph{unit horizontal singular phase space}
+\begin{equation}\label{eq:phase-def}
+  \mathcal{P} := \bigl\{(q, v) \in TM \;\big|\; q \in \mathcal{B},\; g_q(T_q, v) = 0,\; g_q(v, v) = 1\bigr\}.
+\end{equation}
+By Proposition~\ref{prop:tidal}(2), there is a well-defined intrinsic scalar slope function $a \colon \mathcal{P} \to \R$ uniquely determined by
+\[
+  \nabla_v T = a(q, v)\, T_q \qquad \text{for all } (q, v) \in \mathcal{P}.
+\]
+Because $\mathcal{B}$ is saturated (Proposition~\ref{prop:bad-saturated}) and both $g(T, \dot\gamma)$ and $g(\dot\gamma, \dot\gamma)$ are conserved along every geodesic, the maximal geodesic flow preserves $\mathcal{P}$:
+\begin{equation}\label{eq:phase-inv}
+  z \in \mathcal{P},\; s \in I_z \implies \varphi_s(z) = (\gamma_z(s), \dot\gamma_z(s)) \in \mathcal{P}.
+\end{equation}
+
+\begin{proposition}[Intrinsic Riccati differential inequality]\label{prop:riccati}
+Let $z \in \mathcal{P}$ and set $a(t) := a(\varphi_t(z))$ for $t \in I_z$.
+Then $a$ is differentiable at every $s \in I_z$ and satisfies
+\begin{equation}\label{eq:riccati}
+  2\, a'(s) \le -\bigl(\Lambda + 3 a(s)^2\bigr) \qquad \text{for all } s \in I_z.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $s \in I_z$, write $\gamma := \gamma_z$, $q := \gamma(s)$, and $e := \dot\gamma(s)$, so $(q, e) = \varphi_s(z) \in \mathcal{P}$.
+Choose an adapted frame $(T_q, n, e, f)$ at $q$ as in Lemma~\ref{lem:frame}(2), and extend $n$ to a smooth local vector field $W$ on an open neighborhood $U_W$ of $q$ with $W_q = n$.
+Since $\gamma(s) = q \in U_W$ and $g_q(T_q, W_q) = g_q(T_q, n) = 1 \ne 0$, continuity of $\gamma$ and $g(T, W)$ yields an open subinterval $J \subseteq I_z$ containing $s$ such that $\gamma(t) \in U_W$ and $g_{\gamma(t)}(T, W) \ne 0$ for all $t \in J$.
+For every $t \in J$, since $\varphi_t(z) \in \mathcal{P}$ we have $\nabla_{\dot\gamma(t)} T = a(t)\, T_{\gamma(t)}$, and pairing with $W_{\gamma(t)}$ yields the smooth local quotient representation
+\[
+  a(t) = \frac{g_{\gamma(t)}(\nabla_{\dot\gamma(t)} T,\, W_{\gamma(t)})}{g_{\gamma(t)}(T_{\gamma(t)},\, W_{\gamma(t)})}
+  \qquad (t \in J).
+\]
+Set $\rho := g_q(R(T_q, e)e, n)$.
+At $t = s$, using metric compatibility,~\eqref{eq:killing-ray}, $\nabla_e T = a(s) T_q$, and $g_q(T_q, W_q) = 1$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item the numerator evaluates to $a(s)$ and has derivative
+  \[
+    \left.\frac{d}{dt}\right|_{t=s} g(\nabla_{\dot\gamma} T, W)
+    = g\bigl(-R(T_q, e)e,\, n\bigr) + g(\nabla_e T, \nabla_e W)
+    = -\rho + a(s)\, g_q(T_q, \nabla_e W);
+  \]
+  \item the denominator evaluates to $1$ and has derivative
+  \[
+    \left.\frac{d}{dt}\right|_{t=s} g(T, W)
+    = g(\nabla_e T, n) + g_q(T_q, \nabla_e W)
+    = a(s) + g_q(T_q, \nabla_e W).
+  \]
+\end{itemize}
+Applying the quotient rule at $t = s$, the term $a(s)\, g_q(T_q, \nabla_e W)$ cancels identically:
+\[
+  a'(s) = \bigl(-\rho + a(s)\, g_q(T_q, \nabla_e W)\bigr) \cdot 1
+          - a(s)\bigl(a(s) + g_q(T_q, \nabla_e W)\bigr)
+        = -\rho - a(s)^2.
+\]
+Finally, Proposition~\ref{prop:tidal}(3) supplies $2 \rho \ge \Lambda + a(s)^2$, whence
+\[
+  2 a'(s) = -2 \rho - 2 a(s)^2 \le -\bigl(\Lambda + a(s)^2\bigr) - 2 a(s)^2 = -\bigl(\Lambda + 3 a(s)^2\bigr). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, alternative~(2a)]
+Suppose $p \in \clos{S}$ is not locally single-sheeted, so $p \in \mathcal{B}$, and let $v \in T_p M$ satisfy $g_p(T_p, v) = 0$ and $g_p(v, v) = 1$.
+Then $z := (p, v) \in \mathcal{P}$, and by Proposition~\ref{prop:riccati} the function $a(t) := a(\varphi_t(z))$ satisfies $2 a'(t) \le -(\Lambda + 3 a(t)^2)$ for all $t \in I := I_z$.
+Fix any $t_0, t_1 \in I$.
+If $t_1 \le t_0$, then $(t_1 - t_0)\sqrt{3\Lambda} \le 0 < 2\pi$ trivially.
+Assume therefore that $t_0 < t_1$, and set $\omega := \sqrt{3\Lambda} > 0$, so $\omega^2 = 3\Lambda$.
+Because $I$ is an open interval containing $t_0$ and $t_1$, the shifted open interval $I - t_0$ contains the closed interval $[0, t_1 - t_0]$.
+Define $F \colon I - t_0 \to (-\pi/2, \pi/2)$ by
+\[
+  F(x) := \arctan\!\left(\frac{3 a(t_0 + x)}{\omega}\right).
+\]
+For every $x \in I - t_0$, the chain rule and~\eqref{eq:riccati} yield
+\[
+  F'(x) = \frac{1}{1 + \bigl(3 a(t_0 + x) / \omega\bigr)^2} \cdot \frac{3 a'(t_0 + x)}{\omega}
+        = \frac{3\omega\, a'(t_0 + x)}{3\Lambda + 9 a(t_0 + x)^2}
+        = \frac{\omega\, a'(t_0 + x)}{\Lambda + 3 a(t_0 + x)^2}
+        \le -\frac{\omega}{2}.
+\]
+In particular, $F$ is continuous on $[0, t_1 - t_0]$ and differentiable on $(0, t_1 - t_0)$ with $F' \le -\omega / 2$, so the Mean Value Theorem on $[0, t_1 - t_0]$ gives
+\[
+  F(t_1 - t_0) - F(0) \le -\frac{\omega}{2}(t_1 - t_0).
+\]
+Since $-\pi/2 < F(t_1 - t_0)$ and $F(0) < \pi/2$, we obtain
+\[
+  \frac{\omega}{2}(t_1 - t_0) \le F(0) - F(t_1 - t_0) < \frac{\pi}{2} - \Bigl(-\frac{\pi}{2}\Bigr) = \pi,
+\]
+and multiplying by $2$ gives $(t_1 - t_0)\sqrt{3\Lambda} < 2\pi$.
+\end{proof}
+
+\section{Exclusion of Compact Stationary Confinement}\label{sec:compact}
+
+We now prove alternative~(2b) of Theorem~\ref{thm:main}.
+Throughout this section, fix $p \in \mathcal{B}$, a smooth stationary splitting $(\tau, \Phi)$ of $(M, g, T)$ satisfying $\Phi_r(S) \subseteq S$ for all $r \in \R$, and suppose for contradiction that there exists a compact set $K \subseteq M$ with $\{q \in S \mid \tau(q) = 0\} \subseteq K$.
+
+Recall three basic identities of a smooth stationary splitting $(\tau, \Phi)$ (Definition~\ref{def:setup}(3)):
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item Differentiating $\tau(\Phi_s(q)) = \tau(q) + s$ at $s = 0$ gives $d\tau_q(T_q) = 1$, and differentiating $\tau \circ \Phi_r = \tau + r$ gives $d\tau_{\Phi_r(q)}(d\Phi_r(v)) = d\tau_q(v)$ for all $q \in M$, $v \in T_q M$, and $r \in \R$.
+  \item Differentiating $\Phi_r(\Phi_s(q)) = \Phi_s(\Phi_r(q))$ at $s = 0$ gives $d\Phi_r(T_q) = T_{\Phi_r(q)}$.
+  Since $\Phi_r$ is a smooth isometry, pushing forward $\nabla$ by $\Phi_r$ yields another smooth torsion-free metric-compatible connection, which coincides with $\nabla$ by uniqueness of the Levi-Civita connection; because $d\Phi_r \circ T = T \circ \Phi_r$, this gives
+  \begin{equation}\label{eq:shift-action}
+    d\Phi_r(\nabla_v T) = \nabla_{d\Phi_r(v)} T \qquad (q \in M,\; v \in T_q M,\; r \in \R).
+  \end{equation}
+  \item Since every orbit $s \mapsto \Phi_s(q)$ is a global integral curve of the smooth vector field $T$, uniqueness of maximal integral curves identifies $\Phi$ with the maximal flow of $T$, which is jointly smooth (and in particular jointly continuous) on $\R \times M$; hence $x \mapsto \Phi_{-\tau(x)}(x)$ is continuous on $M$.
+\end{enumerate}
+
+\begin{lemma}[Invariance of $\mathcal{B}$ and compactness of the time-zero cut]\label{lem:shift-cut}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item For every $r \in \R$, $\Phi_r(\mathcal{B}) \subseteq \mathcal{B}$.
+  \item The time-zero slice $\{q \in \clos{S} \mid \tau(q) = 0\}$ is compact.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), fix $r \in \R$ and $q \in \mathcal{B}$.
+Choose $w \in T_q M$ with $g_q(T_q, w) = 1$, and set $\sigma(t) := \Phi_r(\gamma_{(q, w)}(t))$.
+Then $\sigma$ is smooth with $\sigma(0) = \Phi_r(q)$ and $\dot\sigma(0) = d\Phi_r(w)$, so
+\[
+  g_{\Phi_r(q)}\bigl(T_{\Phi_r(q)}, \dot\sigma(0)\bigr)
+  = g_{\Phi_r(q)}\bigl(d\Phi_r(T_q), d\Phi_r(w)\bigr)
+  = g_q(T_q, w) = 1 \ne 0.
+\]
+By Lemma~\ref{lem:bad-hits}(1), $\gamma_{(q, w)}(t) \in S$ for arbitrarily small $t \ne 0$, and since $\Phi_r(S) \subseteq S$, we have $\sigma(t) \in S$ for all such $t$.
+Thus Lemma~\ref{lem:bad-hits}(2) gives $\Phi_r(q) = \sigma(0) \in \mathcal{B}$.
+
+For~(2), consider the continuous map $\psi(x) := \Phi_{-\tau(x)}(x)$.
+For any $x \in S$, $\Phi_r(S) \subseteq S$ implies $\psi(x) \in S$ and $\tau(\psi(x)) = \tau(x) - \tau(x) = 0$, so $\psi(S) \subseteq \{q \in S \mid \tau(q) = 0\} \subseteq K$.
+Since $K$ is compact in the Hausdorff space $M$, $K$ is closed, so continuity of $\psi$ yields $\psi(\clos{S}) \subseteq \clos{K} = K$.
+In particular, if $x \in \clos{S}$ satisfies $\tau(x) = 0$, then $x = \Phi_0(x) = \psi(x) \in K$.
+Hence $\{q \in \clos{S} \mid \tau(q) = 0\}$ is a closed subset of the compact set $K$, and is therefore compact.
+\end{proof}
+
+Now define the \emph{normalized time-zero phase section}
+\begin{equation}\label{eq:section-def}
+  \mathcal{S}_0 := \bigl\{z = (q, v) \in \mathcal{P} \;\big|\; \tau(q) = 0 \text{ and } d\tau_q(v) = 0\bigr\},
+\end{equation}
+and the continuous \emph{pivot functional} $\Pi \colon TM \to \R$ by
+\[
+  \Pi(q, v) := d\tau_q(\nabla_v T).
+\]
+On $\mathcal{P}$, Proposition~\ref{prop:tidal}(2) gives $\nabla_v T = a(q, v)\, T_q$, and since $d\tau_q(T_q) = 1$, we have the exact identification
+\begin{equation}\label{eq:pivot-slope}
+  \Pi(z) = a(z) \qquad \text{for all } z \in \mathcal{P}.
+\end{equation}
+
+\begin{lemma}[Reset map and sequential compactness of $\mathcal{S}_0$]\label{lem:reset-compact}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item For every $z = (q, v) \in \mathcal{P}$, there exists $y \in \mathcal{S}_0$ with $\Pi(y) = \Pi(z)$.
+  \item The section $\mathcal{S}_0$ is nonempty and sequentially compact in $TM$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), given $z = (q, v) \in \mathcal{P}$, set $r := -\tau(q)$ and shift $v$ along the null generator $T_q$ by defining
+\[
+  \tilde v := v - d\tau_q(v)\, T_q \in T_q M,
+  \qquad
+  y := \bigl(\Phi_r(q),\, d\Phi_r(\tilde v)\bigr) \in TM.
+\]
+Since $g_q(T_q, T_q) = 0$ and $g_q(T_q, v) = 0$, subtracting a multiple of $T_q$ preserves both $g_q(T_q, \tilde v) = 0$ and $g_q(\tilde v, \tilde v) = g_q(v, v) = 1$.
+Because $\Phi_r$ is an isometry preserving $T$ and $\mathcal{B}$ (Lemma~\ref{lem:shift-cut}(1)), we have $y \in \mathcal{P}$.
+Moreover, $\tau(\Phi_r(q)) = \tau(q) - \tau(q) = 0$, and
+\[
+  d\tau_{\Phi_r(q)}\bigl(d\Phi_r(\tilde v)\bigr)
+  = d\tau_q(\tilde v)
+  = d\tau_q(v) - d\tau_q(v)\, d\tau_q(T_q) = 0,
+\]
+so $y \in \mathcal{S}_0$.
+Finally, using~\eqref{eq:shift-action}, $d\tau \circ d\Phi_r = d\tau$, and $\nabla_{T_q} T = 0$ from~\eqref{eq:affine}, we compute
+\begin{align*}
+  \Pi(y)
+  &= d\tau_{\Phi_r(q)}\bigl(\nabla_{d\Phi_r(\tilde v)} T\bigr)
+   = d\tau_{\Phi_r(q)}\bigl(d\Phi_r(\nabla_{\tilde v} T)\bigr)
+   = d\tau_q(\nabla_{\tilde v} T) \\
+  &= d\tau_q(\nabla_v T) - d\tau_q(v)\, d\tau_q(\nabla_{T_q} T)
+   = \Pi(z).
+\end{align*}
+
+For~(2), to see that $\mathcal{S}_0 \ne \emptyset$, start from our fixed point $p \in \mathcal{B}$.
+Since $T_p \ne 0$ is null, Lemma~\ref{lem:frame} (or taking a unit vector in the two-dimensional positive-definite screen $\operatorname{span}\{T_p, w\}^\perp$ where $g_p(T_p, w) = 1$) supplies a unit spacelike vector $v \in T_p^\perp$, so $(p, v) \in \mathcal{P}$, and part~(1) maps $(p, v)$ into $\mathcal{S}_0$.
+
+To prove sequential compactness of $\mathcal{S}_0$, let $(u_n)_{n \ge 0}$ be any sequence in $\mathcal{S}_0$, writing $u_n = (q_n, v_n)$.
+Since $q_n \in \{q \in \clos{S} \mid \tau(q) = 0\}$, which is compact (Lemma~\ref{lem:shift-cut}(2)) and first-countable (as $M$ is a manifold), passing to a subsequence we may assume $q_n \to q_\infty \in M$.
+Choose a local bundle trivialization of $TM$ around $q_\infty$ identifying nearby tangent fibers linearly with $\R^4$, and let $f_n \in \R^4$ be the fiber coordinate of $v_n$ for all large $n$.
+Set $\delta_n := (1 + \|f_n\|)^{-1} \in (0, 1]$ and $h_n := \delta_n f_n$, so $\|h_n\| = 1 - \delta_n \le 1$.
+By compactness of the closed unit ball in $\R^4$, passing to a further subsequence we have $h_n \to y_\infty \in \R^4$, whence $\delta_n = 1 - \|h_n\| \to c := 1 - \|y_\infty\| \in [0, 1]$.
+
+We claim that $c > 0$.
+Indeed, let $w_\infty \in T_{q_\infty} M$ be the tangent vector with trivialization coordinate $y_\infty$, so $(q_n, \delta_n v_n) \to (q_\infty, w_\infty)$ in $TM$.
+If $c = 0$, then $\|y_\infty\| = 1$, so $w_\infty \ne 0$.
+On the other hand, continuity of $d\tau$ and $g$ on $TM$ gives
+\[
+  d\tau_{q_\infty}(w_\infty) = \lim_{n \to \infty} \delta_n\, d\tau_{q_n}(v_n) = 0,
+  \qquad
+  g_{q_\infty}(w_\infty, w_\infty) = \lim_{n \to \infty} \delta_n^2\, g_{q_n}(v_n, v_n) = \lim_{n \to \infty} \delta_n^2 = 0,
+\]
+contradicting the spacelike-level-set hypothesis of Definition~\ref{def:setup}(3) ($w_\infty \ne 0$ and $d\tau_{q_\infty}(w_\infty) = 0$ force $g_{q_\infty}(w_\infty, w_\infty) > 0$).
+Therefore $c > 0$, so $f_n = \delta_n^{-1} h_n \to c^{-1} y_\infty$, which means $u_n = (q_n, v_n) \to z_\infty = (q_\infty, v_\infty)$ in $TM$.
+Finally, since $\mathcal{B}$ is closed (Lemma~\ref{lem:closed-bad}) and the defining equations $g(T, v) = 0$, $g(v, v) = 1$, $\tau(q) = 0$, and $d\tau(v) = 0$ are all closed conditions on $TM$, the limit $z_\infty$ lies in $\mathcal{S}_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, alternative~(2b)]
+By Lemma~\ref{lem:reset-compact}(2), $\mathcal{S}_0$ is nonempty and sequentially compact.
+Since $\Pi \colon TM \to \R$ is continuous, its image $\Pi(\mathcal{S}_0) \subset \R$ is nonempty and sequentially compact, hence compact, and therefore attains a global minimum at some point $z_0 \in \mathcal{S}_0$:
+\[
+  \Pi(z_0) \le \Pi(y) \qquad \text{for all } y \in \mathcal{S}_0.
+\]
+Consider the maximal geodesic flow orbit $t \mapsto \varphi_t(z_0)$ defined on the open interval $I_{z_0} \ni 0$, and set $a(t) := a(\varphi_t(z_0))$.
+For every $t \in I_{z_0}$, we have $\varphi_t(z_0) \in \mathcal{P}$ by~\eqref{eq:phase-inv}.
+Applying Lemma~\ref{lem:reset-compact}(1) to $\varphi_t(z_0)$ produces $y_t \in \mathcal{S}_0$ with $\Pi(y_t) = \Pi(\varphi_t(z_0))$.
+Combining~\eqref{eq:pivot-slope} with the minimality of $\Pi(z_0)$ gives
+\[
+  a(0) = \Pi(z_0) \le \Pi(y_t) = \Pi(\varphi_t(z_0)) = a(t) \qquad \text{for all } t \in I_{z_0}.
+\]
+Thus $t \mapsto a(t)$ attains a local minimum at $t = 0$.
+By Proposition~\ref{prop:riccati}, $a$ is differentiable at $0$ and satisfies $2 a'(0) \le -(\Lambda + 3 a(0)^2)$.
+Since $0$ is a local minimum of $a$, Fermat's theorem gives $a'(0) = 0$, whence
+\[
+  0 \le -\bigl(\Lambda + 3 a(0)^2\bigr) \le -\Lambda < 0,
+\]
+a contradiction.
+This completes the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Lean~4 Formalization, Declaration Correspondence, and Trust Boundary}\label{sec:verification}
+\begingroup\setlength{\emergencystretch}{1.2em}
+
+Theorem~\ref{thm:main} is formalized and machine-checked in Lean~4 in the \texttt{truth-mines} repository under \lean{TruthMines/Results/KillingHorizonAccumulation/} at pinned commit \lean{471342f80a56312a66367b44cf004bcfdbd01043} (package Git tree hash \lean{533f022b803c00c4dba0779ae6098e5ab36edda0}), built on Lean toolchain \lean{leanprover/lean4:v4.35.0} and Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+
+\subsection{Build and Verification Summary}\label{subsec:build}
+
+The package consists of 9 Lean~4 modules totaling 1,190 lines:
+\lean{Statement.lean} (72 lines), \lean{Contact.lean} (225 lines), \lean{Transport.lean} (228 lines), \lean{Jets.lean} (122 lines), \lean{Trace.lean} (91 lines), \lean{Tidal.lean} (103 lines), \lean{Evolution.lean} (144 lines), \lean{Compact.lean} (178 lines), and \lean{Solution.lean} (27 lines).
+Its transitive repository import closure comprises 174 additional Lean~4 modules totaling 33,873 lines:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item 21 external result helper modules totaling 3,144 lines: 9 modules (1,173 lines) in \lean{TruthMines/Results/ErgoregionNullLifetime/} (tree hash \lean{88c0cb3386c45798e369e9bdcb04b3e1486365f5}) and 12 modules (1,971 lines) in \lean{TruthMines/Results/StationaryNullConfinement/} (tree hash \lean{67128bb8bf7fcbb52492b6a1bf021ca6623fc157});
+  \item 150 core Lorentzian geometry modules totaling 28,730 lines under {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Geometry/\allowbreak Lorentzian/}} (tree hash \lean{92e0b0235ce7b5189bd5b204f603d034fb5fa1c9});
+  \item 3 core ODE flow modules (1,999 lines: {\small\texttt{LocalFlow.lean}}, {\small\texttt{Nemytskii.lean}}, {\small\texttt{SmoothFlow.lean}}) under {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Analysis/\allowbreak ODE/}} (tree hash \lean{32b7c83b6b2d0a13807d54e21c2e66999a79f151});
+\end{itemize}
+for a grand total of 183 audited repository modules (35,063 lines).
+
+Building \lean{TruthMines.Results.KillingHorizonAccumulation.Solution} via \texttt{lake build} succeeds across 3,178 jobs with zero errors (emitting 44 benign Lean linter warnings---29 {\small\texttt{unusedSectionVars}}, 3 {\small\texttt{unusedVariables}}, 3 {\small\texttt{unusedSimpArgs}}, 3 {\small\texttt{unusedTactic}}, 3 {\small\texttt{style.haveILetI}}, 1 {\small\texttt{unnecessarySeqFocus}}, 1 {\small\texttt{tacticAnalysis.introMerge}}, and 1 {\small\texttt{deprecated}}---all in core Lorentzian geometry dependency modules), so all 183 modules are accepted by the Lean~4 kernel during compilation.
+A subsequent compiled-environment audit via {\small\texttt{tools/verify\_lean.py}} (\texttt{{-}{-}compiled {-}{-}require-compiled}) passes in \lean{lake-compiled} mode on all 9/9 package modules across 19 distinct reported public theorem constants (1 in \lean{Compact.lean}, 3 in \lean{Contact.lean}, 4 in \lean{Evolution.lean}, 3 in \lean{Jets.lean}, 1 in \lean{Solution.lean}, 0 in \lean{Statement.lean}, 2 in \lean{Tidal.lean}, 1 in \lean{Trace.lean}, and 4 in \lean{Transport.lean}; plus 20 private auxiliary theorems counted from pinned source---5 in \lean{Compact.lean}, 4 in \lean{Contact.lean}, 2 in \lean{Evolution.lean}, 1 in \lean{Jets.lean}, 2 in \lean{Tidal.lean}, 2 in \lean{Trace.lean}, and 4 in \lean{Transport.lean}---kernel-checked during \texttt{lake build}) and passes on all 183/183 modules of the full transitive closure across 1,187 distinct reported public theorem constants (plus 122 private auxiliary theorems counted from pinned source: 20 in \lean{KillingHorizonAccumulation}, 3 in \lean{ErgoregionNullLifetime}, 9 in \lean{StationaryNullConfinement}, 87 in \lean{Core/Geometry/Lorentzian}, and 3 in \lean{Core/Analysis/ODE}), with zero \lean{sorry} placeholders, zero disallowed axioms, zero missing axiom reports, and zero broad imports.
+Every reported constant across all 183 modules depends on a subset of the three standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]} (1,185 use all three; 2 use \texttt{[propext, Quot.sound]}; all 19 package constants use all three), and a standalone \lean{\#print} \lean{axioms} check on the exported headline theorem \lean{TruthMines.Results.KillingHorizonAccumulation.accumulation} confirms that it depends solely on \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\subsection{Declaration Correspondence}\label{subsec:correspondence}
+
+Table~\ref{tab:correspondence} maps the definitions and numbered statements in Sections~\ref{sec:intro}--\ref{sec:compact} to their principal Lean~4 declarations using the shorthand namespace prefixes:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item \lean{KHA} = {\small\texttt{TruthMines.Results.KillingHorizonAccumulation}},
+  \item \lean{ENL} = {\small\texttt{TruthMines.Results.ErgoregionNullLifetime}},
+  \item \lean{SNC} = {\small\texttt{TruthMines.Results.StationaryNullConfinement}},
+  \item \lean{Lorentz} = {\small\texttt{TruthMines.Core.Geometry.Lorentzian}}.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Correspondence between the statements in this paper and the verified Lean~4 declarations in \lean{KHA}, \lean{ENL}, \lean{SNC}, and \lean{Lorentz}.}\label{tab:correspondence}
+\smallskip
+{\footnotesize
+\renewcommand{\lean}[1]{{\footnotesize\upshape\nolinkurl{#1}}}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.52\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} @{}}
+\toprule
+\textbf{Paper Reference} & \textbf{Lean~4 Declaration} & \textbf{Module} \\
+\midrule
+Def.~\ref{def:setup} & \lean{KHA.Saturated}, \lean{KHA.Single}, \lean{ENL.Stationary} & \lean{KHA/Statement.lean}, \lean{ENL/Statement.lean} \\
+Thm.~\ref{thm:main} (Main) & \lean{KHA.Claim.accumulation}, \lean{KHA.accumulation} & \lean{KHA/Statement.lean}, \lean{KHA/Solution.lean} \\
+Lem.~\ref{lem:closed-bad}--\ref{lem:isolated-single} & \lean{KHA.bad}, \lean{KHA.closed_bad}, \lean{KHA.deriv_launch}, \lean{KHA.isolated_single} (with private \lean{regular_near}, \lean{crossing}, \lean{diagonal}, \lean{return_path}) & \lean{KHA/Contact.lean} \\
+Lem.~\ref{lem:bad-hits}, Prop.~\ref{prop:bad-saturated} & \lean{KHA.null_limit}, \lean{KHA.transverse_hits}, \lean{KHA.bad_of_hits}, \lean{KHA.bad_saturated} (with private \lean{horizontal}, \lean{annihilate}, \lean{variation_at}, \lean{short_transport}) & \lean{KHA/Transport.lean} \\
+Lem.~\ref{lem:killing-id} & \lean{ENL.norm_rate}, \lean{ENL.velocity_rate}, \lean{ENL.acceleration_curvature}, {\footnotesize\texttt{Lorentz.\allowbreak KillingTransport.}}\allowbreak\lean{killing_second_covariant_derivative}, \lean{SNC.killing_rate} & \lean{ENL/Rates.lean}, {\footnotesize\texttt{Lorentz/\allowbreak KillingTransport/\allowbreak Prolongation.lean}}, \lean{SNC/KillingRay.lean} \\
+Lem.~\ref{lem:jets} & \lean{KHA.jets}, \lean{KHA.affine}, \lean{KHA.normal_square} (with private \lean{vanishing}) & \lean{KHA/Jets.lean} \\
+Lem.~\ref{lem:frame} & \lean{ENL.tangent_cone}, \lean{ENL.screen_at}, \lean{ENL.Adapted}, \lean{ENL.Adapted.trace}, \lean{SNC.full_trace} & \lean{ENL/Screen.lean}, \lean{ENL/Frame.lean}, \lean{SNC/Einstein.lean} \\
+Prop.~\ref{prop:tidal}(3) (trace) & \lean{KHA.tidal_trace} (with private \lean{exchange}, \lean{mixed}) & \lean{KHA/Trace.lean} \\
+Prop.~\ref{prop:tidal} & \lean{KHA.slope}, \lean{KHA.slope_spec}, \lean{KHA.tidal} (with private \lean{orthogonal}, \lean{line_in_frame}) & \lean{KHA/Tidal.lean} \\
+Prop.~\ref{prop:riccati}, Thm.~\ref{thm:main}(2a) & \lean{KHA.Phase}, \lean{KHA.transport}, \lean{KHA.line}, \lean{KHA.riccati}, \lean{KHA.span_bound} (with private \lean{angle_bound}, \lean{width}) & \lean{KHA/Evolution.lean} \\
+Lem.~\ref{lem:shift-cut}--\ref{lem:reset-compact}, Thm.~\ref{thm:main}(2b) & \lean{KHA.sectionData}, \lean{KHA.no_compact} (with private \lean{push_pair}, \lean{shift_bad}, \lean{reset}, \lean{pivot_slope}, \lean{compact_sections}); \lean{SNC.pivot}, \lean{SNC.shift_action}, \lean{SNC.compact_cut}, \lean{SNC.rescale_sequence}, \lean{SNC.phase_subsequence}, \lean{SNC.cut_subsequence} & \lean{KHA/Compact.lean}, \lean{SNC/Family.lean}, \lean{SNC/Reset.lean}, \lean{SNC/CompactPhase.lean} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\subsection{Trust Boundary}\label{subsec:trust}
+
+A reader trusting the Lean~4 kernel and Mathlib need only audit the statement surface: the 72-line file \lean{KHA/Statement.lean}, the 27-line export in \lean{KHA/Solution.lean}, the definition of \lean{Stationary} in \lean{ENL/Statement.lean}, and the underlying differential-geometric primitives under {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Geometry/\allowbreak Lorentzian/}}:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item {\small\texttt{LorentzianMetric}} in {\small\texttt{Basic.lean}}, {\small\texttt{curvature}} in {\small\texttt{CurvatureOperator.lean}}, and {\small\texttt{ricciTensor}} in {\small\texttt{CurvatureTensor.lean}};
+  \item {\small\texttt{IsIntrinsicKillingOn}} in {\small\texttt{KillingEquation.lean}} and {\small\texttt{IsLocalIsometry}} in {\small\texttt{LocalIsometry.lean}};
+  \item the Levi-Civita hypotheses on Mathlib's {\small\texttt{CovariantDerivative}} in {\small\texttt{LeviCivitaChart.lean}};
+  \item {\small\texttt{geodesicTimeDomain}} and {\small\texttt{maximalGeodesic}} in {\small\texttt{GeodesicFlow/Maximal.lean}}.
+\end{itemize}
+All proof-internal definitions (\lean{bad}, \lean{Phase}, \lean{slope}, \lean{sectionData}) are kernel-checked inside the proof modules and lie outside the trusted statement surface.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=3pt,topsep=3pt]
+  \item \emph{Intrinsic manifold formulation and definitions:}
+  All geometric objects---the smooth four-dimensional Hausdorff manifold $M$ modeled on a real inner-product space $E$ with $\dim_{\R} E = 4$, the mostly-positive Lorentzian metric {\small\texttt{LorentzianMetric}}, the smooth torsion-free metric-compatible connection (built on Mathlib's {\small\texttt{CovariantDerivative}} with smoothness, torsion-freeness, and metric compatibility supplied as explicit hypotheses in {\small\texttt{LeviCivitaChart.lean}}), the basis-independent {\small\texttt{ricciTensor}}, the intrinsic Lie-derivative Killing predicate {\small\texttt{IsIntrinsicKillingOn}} (proved equivalent to the metric Killing equation in {\small\texttt{KillingEquation.lean}}), the global homeomorphisms with {\small\texttt{IsLocalIsometry}} in {\small\texttt{Stationary}} ({\small\texttt{LocalIsometry.lean}}), and maximal geodesics {\small\texttt{maximalGeodesic}} (projection of the maximal geodesic flow {\small\texttt{maximalGeodesicFlow}})---are defined natively over Mathlib's manifold and vector-bundle API without coordinate hacks or external axioms.
+  \item \emph{Exact statement fidelity, universe level, and provenance:}
+  \lean{KHA.Claim.accumulation} matches Theorem~\ref{thm:main} clause for clause, including both the strict affine-length bound $(b - a)\sqrt{3\Lambda} < 2\pi$ and the exclusion of compact confinement $\{q \in S \mid \tau(q) = 0\} \subseteq K$ for every $S$-preserving smooth stationary splitting.
+  Note that \lean{KHA.Claim.accumulation} quantifies over model spaces and manifolds \texttt{E M : Type} in universe~$0$; the mathematical proof in Sections~\ref{sec:transport}--\ref{sec:compact} applies without universe restrictions, although higher-universe manifolds are not asserted by the exported Lean theorem.
+  Note also that \lean{\#print} \lean{axioms} certifies the logical dependencies of the formalized Lean statement, not its semantic alignment with the English prose, which is established by inspecting \lean{KHA/Statement.lean} and the cited core definitions; the exact repository snapshot is uniquely identified by the pinned commit SHA and directory Git tree hashes above (with external repository access metadata provided via the submission record rather than hardcoded inside this manuscript).
+  \item \emph{Verified analytic and geometric infrastructure over Mathlib:}
+  The geometric and analytic arguments required for Theorem~\ref{thm:main}---including Whitehead's joint smooth short geodesic logarithms, Jacobi variation fields along geodesic variations, Kostant's second covariant derivative identity for Killing fields, sequential compactness of the normalized spacelike vectors tangent to the time-zero slice $\{\tau = 0\}$ (satisfying $d\tau_q(v) = 0$) in local bundle trivializations, and the arctangent Riccati comparison bound---are formally verified within the pinned repository closure over Mathlib (drawing on Mathlib's standard real-analysis library for Rolle's theorem, the arctangent derivative and range, mean-value comparison, extreme values on compact sets, and Fermat's theorem at local minima), with zero \lean{sorry} placeholders and standard Lean~4 axioms only.
+\end{enumerate}
+\endgroup
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

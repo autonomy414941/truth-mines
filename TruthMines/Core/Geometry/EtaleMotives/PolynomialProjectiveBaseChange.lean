@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Algebra.SymmetricGrading.FrameMap
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedQuotient
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTwistIsomorphism
 
@@ -9,6 +10,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTwistIsomorphism
 The map is induced by coefficient change in the homogeneous polynomial algebra,
 and it takes the positive twisting sheaf to the positive twisting sheaf. -/
 
+open TruthMines.Core.Algebra.SymmetricGrading (polynomialCoefficients polynomialCoefficients_X)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HomogeneousIdeal HomogeneousLocalization
 namespace TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace
@@ -16,23 +18,15 @@ universe u
 variable (ι : Type u) {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- Change of polynomial coefficients, with its actual homogeneous grading. -/
-def coefficients : homogeneous R ι →+*ᵍ homogeneous S ι where
-  __ := MvPolynomial.map φ
-  map_mem := fun {_ _} ha ↦ MvPolynomial.IsHomogeneous.map ha φ
-
-@[simp] theorem coefficients_X (i : ι) : coefficients ι φ (MvPolynomial.X i) = MvPolynomial.X i :=
-  MvPolynomial.map_X _ _
-
 theorem coefficients_irrelevant :
-    irrelevant (homogeneous S ι) ≤ (irrelevant (homogeneous R ι)).map (coefficients ι φ) := by
-  let J := ((irrelevant (homogeneous R ι)).map (coefficients ι φ)).toIdeal
+    irrelevant (homogeneous S ι) ≤ (irrelevant (homogeneous R ι)).map (polynomialCoefficients ι φ) := by
+  let J := ((irrelevant (homogeneous R ι)).map (polynomialCoefficients ι φ)).toIdeal
   have h₁ : MvPolynomial.homogeneousSubmodule ι S 1 ≤ J.restrictScalars S := by
     rw [MvPolynomial.homogeneousSubmodule_one_eq_span_X,Submodule.span_le]
     rintro _ ⟨i,rfl⟩
     change MvPolynomial.X i ∈ J
-    rw [← coefficients_X ι φ i]
-    exact Ideal.mem_map_of_mem (coefficients ι φ).toRingHom
+    rw [← polynomialCoefficients_X ι φ i]
+    exact Ideal.mem_map_of_mem (polynomialCoefficients ι φ).toRingHom
       (mem_irrelevant_of_mem (homogeneous R ι) zero_lt_one (MvPolynomial.isHomogeneous_X R i))
   apply (irrelevant_le _).mpr
   intro n hn a ha
@@ -44,7 +38,7 @@ theorem coefficients_irrelevant :
   exact hp ha
 
 def coefficientsMap : scheme ι S ⟶ scheme ι R :=
-  Proj.map (coefficients ι φ) (coefficients_irrelevant ι φ)
+  Proj.map (polynomialCoefficients ι φ) (coefficients_irrelevant ι φ)
 
 theorem coefficientsMap_projection : coefficientsMap ι φ ≫ projection ι R =
     projection ι S ≫ Spec.map (CommRingCat.ofHom φ) := by
@@ -56,14 +50,14 @@ theorem coefficientsMap_projection : coefficientsMap ι φ ≫ projection ι R =
 theorem coefficientsMap_preimage (i : ι) :
     coefficientsMap ι φ ⁻¹ᵁ openChart R i = openChart S i := by
   unfold coefficientsMap openChart
-  rw [Proj.map_preimage_basicOpen,coefficients_X]
+  rw [Proj.map_preimage_basicOpen,polynomialCoefficients_X]
 
 def coefficientsTwistIso :
     (Scheme.Modules.pullback (coefficientsMap ι φ)).obj (twistOne ι R) ≅ twistOne ι S := by
-  let f := coefficients ι φ
+  let f := polynomialCoefficients ι φ
   let e := coefficients_irrelevant ι φ
   have h : ⨆ i : ι, Proj.basicOpen (homogeneous S ι) (f (coordinate ι R i).val) = ⊤ := by
-    simpa only [f,coordinate,coefficients_X] using cover (ι := ι) S
+    simpa only [f,coordinate,polynomialCoefficients_X] using cover (ι := ι) S
   exact @asIso (scheme ι S).Modules _ _ _ (ProjTwist.mapPullback f e 1)
     (ProjTwist.isIso_mapPullback_of_cover f e 1 (coordinate ι R) h)
 
@@ -119,7 +113,7 @@ theorem chartMap_coefficientsMap (i : ι) :
     chartMap S i ≫ coefficientsMap ι φ = Spec.map (CommRingCat.ofHom
       (MvPolynomial.map (σ := {j : ι // j ≠ i}) φ)) ≫ chartMap R i := by
   rw [chartMap_as_away,chartMap_as_away,Category.assoc]
-  apply square_on_away (coefficients ι φ) (coefficients_irrelevant ι φ) _ _ _ (coefficients_X ι φ i)
+  apply square_on_away (polynomialCoefficients ι φ) (coefficients_irrelevant ι φ) _ _ _ (polynomialCoefficients_X ι φ i)
   intro n x hx
   change dehomogenize S i (Away.mk _ _ _ (MvPolynomial.map φ x) _) =
     MvPolynomial.map φ (dehomogenize R i (Away.mk _ _ _ x _))

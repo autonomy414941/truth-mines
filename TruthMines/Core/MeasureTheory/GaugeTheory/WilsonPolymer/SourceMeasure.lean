@@ -29,14 +29,6 @@ variable {L : Fin 4→ℕ} [∀ i,NeZero (L i)]
 
 local instance : DecidableRel (faceGraph L).Adj := fun _ _=>Classical.propDecidable _
 
-/-- True face roots for a finite link support, counting each face
-once even if several marked links occur on it. -/
-def sourceFaces (S : Finset (Link4D L)) : Finset (Plaquette4D L) :=
-  Finset.univ.filter (fun p=>∃ i : Fin 4,plaquetteEdge p i∈S)
-
-theorem mem_sourceFaces (S : Finset (Link4D L)) (p : Plaquette4D L) :
-    p∈sourceFaces S ↔ ∃ i : Fin 4,plaquetteEdge p i∈S := by simp [sourceFaces]
-
 theorem card_sourceFaces_le (S : Finset (Link4D L)) : (sourceFaces S).card≤6*S.card := by
   classical
   have hsub : sourceFaces S⊆S.biUnion (fun e=>(incidentSlots e).image Prod.fst) := by

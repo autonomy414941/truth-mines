@@ -9,6 +9,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.UniversalQuotientChartSectio
 The comparison is proved on real source frame sections. The mark prevents
 a spurious twist by a line bundle from the base.
 -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.ChangeBase

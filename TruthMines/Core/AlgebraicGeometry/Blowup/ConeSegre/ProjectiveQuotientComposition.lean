@@ -21,17 +21,11 @@ variable (q : E ⟶ F) (t : F ⟶ G) [Epi q] [Epi t]
 
 omit [Epi q] [Epi t] in
 private theorem quotientGraded_comp (U : X.Opens) :
-    (VectorTotalSpace.linearGraded (Quotient.sections t U)).comp
-      (VectorTotalSpace.linearGraded (Quotient.sections q U)) =
-        VectorTotalSpace.linearGraded (Quotient.sections (q ≫ t) U) := by
-  apply DFunLike.ext; intro x
-  change VectorTotalSpace.linearGraded _ (VectorTotalSpace.linearGraded _ x) =
-    VectorTotalSpace.linearGraded _ x
-  induction x using SymmetricAlgebra.induction with
-  | algebraMap r => rw [VectorTotalSpace.linearGraded_scalar,VectorTotalSpace.linearGraded_scalar,VectorTotalSpace.linearGraded_scalar]
-  | ι v => rw [VectorTotalSpace.linearGraded_generator,VectorTotalSpace.linearGraded_generator,VectorTotalSpace.linearGraded_generator]; rfl
-  | add _ _ ha hb => simp only [map_add,ha,hb]
-  | mul _ _ ha hb => simp only [map_mul,ha,hb]
+    (linearGraded (Quotient.sections t U)).comp
+      (linearGraded (Quotient.sections q U)) =
+        linearGraded (Quotient.sections (q ≫ t) U) := by
+  rw [linearGraded_comp]
+  rfl
 
 /-- The genuine projective quotient embedding is contravariantly functorial. -/
 theorem projectiveQuotient_comp :

@@ -16,17 +16,15 @@ open scoped Classical ENNReal
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {n r : ℕ} {K : Type*} [Field K] [NumberField K]
 
-/-- Bessel inequality for the actual nonzero rational mirabolic orbit
-of a compact column. No cuspidality hypothesis is used: the zero
-frequency is dropped, not assumed to vanish. -/
-theorem columnWhittakerPeriod_mirabolic_bessel_group (hrn : r+1<n)
+private theorem columnWhittakerPeriod_mirabolic_energy_group (hrn : r+1<n)
     {φ : AdelicGL n K→ℂ} (hφc : Continuous φ) (hφ : IsLeftRationalGLInvariant φ)
     (g : AdelicGL n K) :
-    (∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
-      ‖columnWhittakerPeriod (r+1) φ (columnRationalMover hrn c.out⁻¹*g)‖ₑ^2) ≤
-    ∫⁻ u in PatternUnipotent.fundamentalDomain (singleColumn n (r+1)) K,
+    let S := ∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+      ‖columnWhittakerPeriod (r+1) φ (columnRationalMover hrn c.out⁻¹*g)‖ₑ^2
+    let I := ∫⁻ u in PatternUnipotent.fundamentalDomain (singleColumn n (r+1)) K,
       ‖columnWhittakerPeriod (r+2) φ (u.val*g)‖ₑ^2
-        ∂PatternUnipotent.adelicHaar (singleColumn n (r+1)) K := by
+        ∂PatternUnipotent.adelicHaar (singleColumn n (r+1)) K
+    S ≤ I ∧ (columnFourier hrn φ g 0 = 0 → S = I) := by
   let V:=Fin (r+1)→K
   let D:=normalizedVectorDomain (Fin (r+1)) K
   let μ:=dxVec (Fin (r+1)) K
@@ -59,25 +57,76 @@ theorem columnWhittakerPeriod_mirabolic_bessel_group (hrn : r+1<n)
   let e:=mirabolicCosetEquivNonzeroRow r K
   let i:=fun q=> (e q).val
   have hi : Function.Injective i := Subtype.val_injective.comp e.injective
-  calc
-    _ = ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,‖c (i q)‖ₑ^2 := by
-      apply tsum_congr
-      intro q
-      rw [show c (i q)=_ from columnFourier_eq_mirabolicCoset hrn hφc hφ g q]
-    _ ≤ ∑' a : V,‖c a‖ₑ^2 := ENNReal.tsum_comp_le_tsum_of_injective hi (fun a : Fin (r+1)→K=>‖c a‖ₑ^2)
-    _ = _ := by
-      rw [hFull]
-      let w:=columnVectorHomeomorph (K:=K) hrn
-      let B:=exists_compact_exact_adele_domain K |>.choose
-      have hE := (measurePreserving_columnVectorHomeomorph (K:=K) hrn).restrict_image_emb
-        w.toMeasurableEquiv.measurableEmbedding (Set.pi Set.univ (fun _ : Fin (r+1)=>B))
-      rw [show PatternUnipotent.fundamentalDomain (singleColumn n (r+1)) K=
-        w '' (Set.pi Set.univ (fun _ : Fin (r+1)=>B)) from (columnVectorHomeomorph_image_domain hrn B).symm]
-      have hm : Measurable (fun u : (singleColumn n (r+1)).grp (Adele K)=>
-          ‖columnWhittakerPeriod (r+2) φ (u.val*g)‖ₑ^2) :=
-        (((continuous_columnWhittakerPeriod (r+2) hφc).comp
-          (continuous_subtype_val.mul continuous_const)).measurable.enorm).pow_const 2
-      exact hE.lintegral_comp hm
+  have hOrbit :
+      (∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+        ‖columnWhittakerPeriod (r+1) φ (columnRationalMover hrn q.out⁻¹*g)‖ₑ^2) =
+      ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,‖c (i q)‖ₑ^2 := by
+    apply tsum_congr
+    intro q
+    rw [show c (i q)=_ from columnFourier_eq_mirabolicCoset hrn hφc hφ g q]
+  have hGroup : (∑' a : V,‖c a‖ₑ^2) =
+      ∫⁻ u in PatternUnipotent.fundamentalDomain (singleColumn n (r+1)) K,
+        ‖columnWhittakerPeriod (r+2) φ (u.val*g)‖ₑ^2
+          ∂PatternUnipotent.adelicHaar (singleColumn n (r+1)) K := by
+    rw [hFull]
+    let w:=columnVectorHomeomorph (K:=K) hrn
+    let B:=exists_compact_exact_adele_domain K |>.choose
+    have hE := (measurePreserving_columnVectorHomeomorph (K:=K) hrn).restrict_image_emb
+      w.toMeasurableEquiv.measurableEmbedding (Set.pi Set.univ (fun _ : Fin (r+1)=>B))
+    rw [show PatternUnipotent.fundamentalDomain (singleColumn n (r+1)) K=
+      w '' (Set.pi Set.univ (fun _ : Fin (r+1)=>B)) from (columnVectorHomeomorph_image_domain hrn B).symm]
+    have hm : Measurable (fun u : (singleColumn n (r+1)).grp (Adele K)=>
+        ‖columnWhittakerPeriod (r+2) φ (u.val*g)‖ₑ^2) :=
+      (((continuous_columnWhittakerPeriod (r+2) hφc).comp
+        (continuous_subtype_val.mul continuous_const)).measurable.enorm).pow_const 2
+    exact hE.lintegral_comp hm
+  constructor
+  · calc
+      _ = _ := hOrbit
+      _ ≤ ∑' a : V,‖c a‖ₑ^2 :=
+        ENNReal.tsum_comp_le_tsum_of_injective hi (fun a : V=>‖c a‖ₑ^2)
+      _ = _ := hGroup
+  · intro hzero
+    have hsupp : Function.support (fun a : V=>‖c a‖ₑ^2) ⊆ range i := by
+      intro a ha
+      have ha0 : a≠0 := by
+        intro he
+        subst a
+        exact ha (by change ‖columnFourier hrn φ g 0‖ₑ^2 = 0; simp [hzero])
+      exact ⟨e.symm ⟨a,ha0⟩,by simp [i]⟩
+    calc
+      _ = _ := hOrbit
+      _ = ∑' a : V,‖c a‖ₑ^2 := by
+        symm
+        rw [←tsum_subtype_eq_of_support_subset hsupp]
+        exact ((Equiv.ofInjective i hi).tsum_eq (fun x=>‖c x.val‖ₑ^2)).symm
+      _ = _ := hGroup
+
+/-- Bessel inequality for the actual nonzero rational mirabolic orbit
+of a compact column. No cuspidality hypothesis is used: the zero
+frequency is dropped, not assumed to vanish. -/
+theorem columnWhittakerPeriod_mirabolic_bessel_group (hrn : r+1<n)
+    {φ : AdelicGL n K→ℂ} (hφc : Continuous φ) (hφ : IsLeftRationalGLInvariant φ)
+    (g : AdelicGL n K) :
+    (∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+      ‖columnWhittakerPeriod (r+1) φ (columnRationalMover hrn c.out⁻¹*g)‖ₑ^2) ≤
+    ∫⁻ u in PatternUnipotent.fundamentalDomain (singleColumn n (r+1)) K,
+      ‖columnWhittakerPeriod (r+2) φ (u.val*g)‖ₑ^2
+        ∂PatternUnipotent.adelicHaar (singleColumn n (r+1)) K :=
+  (columnWhittakerPeriod_mirabolic_energy_group hrn hφc hφ g).1
+
+/-- Exact diagonal compact-column Parseval for a genuine cusp form,
+using the same nonnegative energy and rational nonzero orbit as Bessel. -/
+theorem columnWhittakerPeriod_mirabolic_diagonal_parseval_group (hrn : r+1<n)
+    {φ : AdelicGL n K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
+    (g : AdelicGL n K) :
+    (∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+      ‖columnWhittakerPeriod (r+1) φ (columnRationalMover hrn c.out⁻¹*g)‖ₑ^2) =
+    ∫⁻ u in PatternUnipotent.fundamentalDomain (singleColumn n (r+1)) K,
+      ‖columnWhittakerPeriod (r+2) φ (u.val*g)‖ₑ^2
+        ∂PatternUnipotent.adelicHaar (singleColumn n (r+1)) K :=
+  (columnWhittakerPeriod_mirabolic_energy_group hrn hφ.continuous hφ.left_invariant g).2
+    (columnFourier_zero hrn (by omega) hφ g)
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end

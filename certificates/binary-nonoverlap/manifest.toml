@@ -6,7 +6,7 @@ description = "One split tree for the binary non-overlapping code maxima at leng
 id = "binary-nonoverlap-36-51"
 summary = "The sixteen maxima in the witness table are exact, from 390756098 at n = 36 to 8739089177552 at n = 51."
 tier = "standard"
-lean_reduction = ["TruthMines.NonOverlappingCodes.BinaryReduction"]
+lean_reduction = ["TruthMines.Results.NonOverlappingCodes.BinaryReduction"]
 
 [[claims.inputs]]
 path = "tree.gz"

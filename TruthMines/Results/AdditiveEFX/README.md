@@ -8,7 +8,7 @@ Given a finite set of agents $\iota$ ($|\iota| = n$) and a finite set of indivis
 
 $$\forall i, j \in \iota,\; \forall g \in X_j,\quad v_i(X_j \setminus \{g\}) \le v_i(X_i),$$
 
-explicitly allowing removal of zero-valued goods $v_i(g) = 0$. (Plaut and Roughgarden's positive-good relaxation `IsEFXPos v X` restricts removal to goods with $v_i(g) > 0$; unlike Neoh and Teh's Definition 5.1 `EFX+`, which adds $g$ to $X_i$ and coincides with `IsEFX0` for additive valuations, `IsEFXPos` differs when $v$ has zeros and coincides identically with `IsEFX0` whenever `IsPosProfile v` holds.)
+explicitly allowing removal of zero-valued goods $v_i(g) = 0$. (Caragiannis et al.'s positive-good relaxation `IsEFXPos v X` restricts removal to goods with $v_i(g) > 0$; unlike Neoh and Teh's Definition 5.1 `EFX+`, which adds $g$ to $X_i$ and coincides with `IsEFX0` for additive valuations, `IsEFXPos` differs when $v$ has zeros and coincides identically with `IsEFX0` whenever `IsPosProfile v` holds.)
 
 Neoh and Teh (*AAAI 2025*, `arXiv:2504.03951`) studied the minimum number of complete labelled EFX allocations across $n$-agent, $m$-good instances under monotone valuations (Conjecture 6.1: *"With $n$ agents, there are at least $n$ EFX allocations"*). While non-additive submodular counterexamples (`arXiv:2604.18216`) refute general monotone EFX existence for $n \ge 3$, both the lower and upper bounds remain central for additive valuations:
 
@@ -24,10 +24,11 @@ Neoh and Teh (*AAAI 2025*, `arXiv:2504.03951`) studied the minimum number of com
 
 ## Module Overview
 
+Shared fair-division definitions (`bundleVal`, `IsNonnegProfile`, `IsPosProfile`, `IsBundleAllocation`, `IsCompleteAllocation`, `allocOfAssign`, `IsEFX0`, `IsEFXPos`) and bundle-assignment bijection lemmas are imported from [`TruthMines/Core/GameTheory/AdditiveEFX/Basic.lean`](../../Core/GameTheory/AdditiveEFX/Basic.lean) (see [`TruthMines/Core/GameTheory/AdditiveEFX/README.md`](../../Core/GameTheory/AdditiveEFX/README.md)).
+
 | Module | Lines | Main Formalized Results |
 | :--- | ---: | :--- |
-| `Statement.lean` | 109 | Core fair-division definitions (`bundleVal`, `IsNonnegProfile`, `IsPosProfile`, `IsBundleAllocation`, `IsCompleteAllocation`, `allocOfAssign`, `IsEFX0`, `IsEFXPos`) and closed `Claim.*` specifications. |
+| `Statement.lean` | 64 | Closed `Claim.*` specifications importing the shared fair-division model from `TruthMines.Core.GameTheory.AdditiveEFX.Basic`. |
 | `Solution.lean` | 22 | Public theorem bijection discharging `Claim.exists_pos_profile_exact_efx0_count_eq` and `Claim.exists_pos_profile_excess_two_efx0_count_eq`. |
-| `Basic.lean` | 127 | `allocOfAssign` bijection lemmas (`allocOfAssign_injective`, `isCompleteAllocation_allocOfAssign`, `exists_assign_of_isCompleteAllocation`) and `IsEFX0` vs. `IsEFXPos` (`isEFX0_iff_isEFXPos_of_isPosProfile`). |
-| `MultiplicityProfile.lean` | 431 | Closed-form strictly positive two-parameter family `sharpPosProfile n m : Fin n → Fin m → ℤ`, `isPosProfile_sharpPosProfile`, `sharpAssign_injective`, and sufficiency `isEFX0_allocOfAssign_sharpAssign`. |
-| `MultiplicitySharpness.lean` | 765 | Converse uniqueness `eq_sharpAssign_of_isEFX0`, exact assignment and complete bundle-partition characterizations (`isEFX0_allocOfAssign_sharpPosProfile_iff`, `isCompleteAllocation_and_isEFX0_sharpPosProfile_iff`), and exact count-$n$ theorems (`card_efx0_assign_sharpPosProfile`, `card_complete_efx0_sharpPosProfile`, `exists_pos_profile_exact_efx0_count_eq`, `exists_pos_profile_excess_two_efx0_count_eq`). |
+| `MultiplicityProfile.lean` | 432 | Closed-form strictly positive two-parameter family `sharpPosProfile n m : Fin n → Fin m → ℤ`, `isPosProfile_sharpPosProfile`, `sharpAssign_injective`, and sufficiency `isEFX0_allocOfAssign_sharpAssign`. |
+| `MultiplicitySharpness.lean` | 766 | Converse uniqueness `eq_sharpAssign_of_isEFX0`, exact assignment and complete bundle-partition characterizations (`isEFX0_allocOfAssign_sharpPosProfile_iff`, `isCompleteAllocation_and_isEFX0_sharpPosProfile_iff`), and exact count-$n$ theorems (`card_efx0_assign_sharpPosProfile`, `card_complete_efx0_sharpPosProfile`, `exists_pos_profile_exact_efx0_count_eq`, `exists_pos_profile_excess_two_efx0_count_eq`). |

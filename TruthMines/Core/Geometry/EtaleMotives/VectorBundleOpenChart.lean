@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleCompactification
+public import TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 public import TruthMines.Core.Geometry.EtaleMotives.PolynomialProjectiveBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.FlatPullBaseChange
 
@@ -9,6 +10,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.FlatPullBaseChange
 
 The complement embedding commutes with every change of affine open. Its
 formula uses the module sections themselves, not chosen transition matrices. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule res chartGraded chart_scalar chart_generator)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite SymmetricAlgebra HomogeneousLocalization
 open TruthMines.Core.Algebra.SymmetricGrading

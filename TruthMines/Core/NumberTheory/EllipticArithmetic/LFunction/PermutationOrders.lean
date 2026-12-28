@@ -1,0 +1,128 @@
+module
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.PermutationGlobalEuler
+
+/-! # Central orders of actual elliptic permutation-formalism identities -/
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
+
+open NumberField WeierstrassCurve
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+open TruthMines.Core.NumberTheory.Arith.Thesis
+open Filter Set Topology
+open scoped Classical
+
+variable {K : IntermediateField ℚ ℂ} [NumberField K]
+
+/-- The shared meromorphic continuation predicate specialized to the indicated field inclusion. -/
+abbrev HasMeromorphicFieldLSeries {F : IntermediateField ℚ ℂ} [NumberField F]
+    (h : K≤F) (W : WeierstrassCurve K) (M : ℂ → ℂ) : Prop :=
+  letI := incAlg h; HasMeromorphicHasseWeilContinuation (W.baseChange F) M
+
+theorem fieldContinuation_ne_top {F : IntermediateField ℚ ℂ} [NumberField F]
+    {h : K≤F} {W : WeierstrassCurve K} {M : ℂ → ℂ}
+    (hM : HasMeromorphicFieldLSeries h W M) (z : ℂ) :
+    meromorphicOrderAt M z ≠ ⊤ := by
+  letI := incAlg h
+  exact meromorphicOrderAt_ne_top_of_hasseWeil_agreement hM.1 hM.2 z
+
+/-- Equal permutation characters give an identity of genuine central orders.
+The continuations may have poles at one. All bad-prime factors have been
+proved to contribute order zero. -/
+theorem fieldLSeries_permutation_centralOrder
+    {ι κ : Type} (s : Finset ι) (t : Finset κ)
+    (F : ι → IntermediateField ℚ ℂ) (G : κ → IntermediateField ℚ ℂ)
+    [∀ i, NumberField (F i)] [∀ j, NumberField (G j)]
+    (hF : ∀ i,K≤F i) (hG : ∀ j,K≤G j)
+    (h : (∑ i ∈ s, ((Artin.triv qbar (GK (F i))).ind (hF i)).character) =
+      ∑ j ∈ t, ((Artin.triv qbar (GK (G j))).ind (hG j)).character)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (M : ι → ℂ → ℂ) (N : κ → ℂ → ℂ)
+    (hM : ∀ i ∈ s, HasMeromorphicFieldLSeries (hF i) W (M i))
+    (hN : ∀ j ∈ t, HasMeromorphicFieldLSeries (hG j) W (N j)) :
+    (∑ i ∈ s,meromorphicOrderAt (M i) 1) =
+      ∑ j ∈ t,meromorphicOrderAt (N j) 1 := by
+  obtain ⟨_,_,_,Q,_,_,hQm,hQa,hQ⟩ := fieldLSeries_permutation_correction_general s t F G hF hG h W
+  let A : ℂ → ℂ := ∏ i ∈ s,M i
+  let B : ℂ → ℂ := ∏ j ∈ t,N j
+  have hAm : Meromorphic A := fun z => MeromorphicAt.prod fun i hi => (hM i hi).1 z
+  have hBm : Meromorphic B := fun z => MeromorphicAt.prod fun j hj => (hN j hj).1 z
+  have hopen : IsOpen {w : ℂ | (3:ℝ)/2 < w.re} :=
+    isOpen_lt continuous_const Complex.continuous_re
+  have he2 : A =ᶠ[𝓝[≠] (2:ℂ)] Q*B := by
+    refine eventually_nhdsWithin_of_eventually_nhds ?_
+    filter_upwards [hopen.mem_nhds (show (3:ℝ)/2 < (2:ℂ).re by norm_num)] with z hz
+    have ha : A z = ∏ i ∈ s,fieldLSeries (hF i) W z := by
+      simp only [A,Finset.prod_apply]
+      exact Finset.prod_congr rfl fun i hi => (hM i hi).2 z hz
+    have hb : B z = ∏ j ∈ t,fieldLSeries (hG j) W z := by
+      simp only [B,Finset.prod_apply]
+      exact Finset.prod_congr rfl fun j hj => (hN j hj).2 z hz
+    rw [Pi.mul_apply,ha,hb]
+    exact hQ z hz
+  have he1 := mero_eq hAm.meromorphicOn (hQm.mul hBm).meromorphicOn he2 1
+  have ho := meromorphicOrderAt_congr he1
+  rw [meromorphicOrderAt_mul_of_ne_zero (hQa 1 (by norm_num)).1 (hQa 1 (by norm_num)).2] at ho
+  dsimp [A,B] at ho
+  rw [meromorphicOrderAt_prod (fun i hi => (hM i hi).1 1),
+    meromorphicOrderAt_prod (fun j hj => (hN j hj).1 1)] at ho
+  exact ho
+
+/-- The integer order of a genuine nonzero meromorphic field continuation. -/
+def fieldCentralOrder {F : IntermediateField ℚ ℂ} [NumberField F]
+    {h : K≤F} {W : WeierstrassCurve K} {M : ℂ→ℂ}
+    (hm : HasMeromorphicFieldLSeries h W M) : ℤ :=
+  (meromorphicOrderAt M 1).untop (fieldContinuation_ne_top hm 1)
+
+theorem coe_fieldCentralOrder {F : IntermediateField ℚ ℂ} [NumberField F]
+    {h : K≤F} {W : WeierstrassCurve K} {M : ℂ→ℂ}
+    (hm : HasMeromorphicFieldLSeries h W M) :
+    ((fieldCentralOrder hm : ℤ):WithTop ℤ) = meromorphicOrderAt M 1 :=
+  WithTop.coe_untop _ _
+
+/-- Integer-order identity with arbitrary nonnegative multiplicities on
+both sides of an actual induced-character equality. The multiplicities
+are realized by repeated genuine fields, not by a new analytic claim. -/
+theorem fieldLSeries_permutation_weightedOrder
+    {ι : Type} [Fintype ι] (F : ι→IntermediateField ℚ ℂ)
+    [∀ i, NumberField (F i)] (hF : ∀ i,K≤F i)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (M : ι→ℂ→ℂ) (hm : ∀ i,HasMeromorphicFieldLSeries (hF i) W (M i))
+    (a b : ι→ℕ)
+    (hchar : (∑ i,a i • ((Artin.triv qbar (GK (F i))).ind (hF i)).character) =
+      ∑ i,b i • ((Artin.triv qbar (GK (F i))).ind (hF i)).character) :
+    (∑ i,(a i:ℤ)*fieldCentralOrder (hm i)) =
+      ∑ i,(b i:ℤ)*fieldCentralOrder (hm i) := by
+  let A : (Σ i,Fin (a i))→IntermediateField ℚ ℂ := fun i => F i.1
+  let B : (Σ i,Fin (b i))→IntermediateField ℚ ℂ := fun i => F i.1
+  letI (i : Σ j,Fin (a j)) : NumberField (A i) := inferInstanceAs (NumberField (F i.1))
+  letI (i : Σ j,Fin (b j)) : NumberField (B i) := inferInstanceAs (NumberField (F i.1))
+  have ha (i : Σ j,Fin (a j)) : K≤A i := hF i.1
+  have hb (i : Σ j,Fin (b j)) : K≤B i := hF i.1
+  have hc : (∑ i ∈ (Finset.univ:Finset (Σ j,Fin (a j))),
+      ((Artin.triv qbar (GK (A i))).ind (ha i)).character) =
+      ∑ j ∈ (Finset.univ:Finset (Σ i,Fin (b i))),
+        ((Artin.triv qbar (GK (B j))).ind (hb j)).character := by
+    rw [Fintype.sum_sigma,Fintype.sum_sigma]
+    change (∑ i, ∑ _ : Fin (a i), ((Artin.triv qbar (GK (F i))).ind (hF i)).character) =
+      ∑ i, ∑ _ : Fin (b i), ((Artin.triv qbar (GK (F i))).ind (hF i)).character
+    simpa only [Finset.sum_const,Finset.card_univ,Fintype.card_fin] using hchar
+  have hor := fieldLSeries_permutation_centralOrder Finset.univ Finset.univ A B ha hb hc W
+    (fun i => M i.1) (fun i => M i.1) (fun i _ => hm i.1) (fun i _ => hm i.1)
+  simp only [Fintype.sum_sigma,Finset.sum_const,Finset.card_univ,Fintype.card_fin] at hor
+  have hmap (w : ι→ℕ) :
+      ((∑ i,(w i:ℤ)*fieldCentralOrder (hm i) : ℤ):WithTop ℤ) =
+        ∑ i,w i • meromorphicOrderAt (M i) 1 := by
+    change WithTop.addHom (∑ i,(w i:ℤ)*fieldCentralOrder (hm i)) = _
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← coe_fieldCentralOrder (hm i),← WithTop.coe_nsmul]
+    congr 1
+  apply WithTop.coe_eq_coe.mp
+  rw [hmap a,hmap b,hor]
+
+end TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction

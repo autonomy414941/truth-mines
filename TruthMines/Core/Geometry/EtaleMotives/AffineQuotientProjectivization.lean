@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleInfinityChart
+public import TruthMines.Core.Geometry.EtaleMotives.AffineProjectivization
+public import TruthMines.Core.Algebra.SymmetricGrading.LinearMap
 
 /-! # Relative projective closed embeddings from quotient modules
 
@@ -10,7 +11,6 @@ projectivizations. Its effect on homogeneous linear generators fixes the map.
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HomogeneousIdeal SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 universe u
 variable {R M N : Type u} [CommRing R] [AddCommGroup M] [Module R M]

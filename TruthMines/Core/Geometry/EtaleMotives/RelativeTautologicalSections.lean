@@ -11,6 +11,7 @@ On each affine frame domain the tautological map sends a vector to its
 degree-one element in the symmetric algebra. This description is independent
 of the coordinates and commutes with restriction to every smaller frame open. -/
 
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule chartGraded chart_generator res)
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra TopologicalSpace

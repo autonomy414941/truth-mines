@@ -2,11 +2,11 @@
 module
 
 public import TruthMines.Results.AllRationalCmBsdRegulator.HeegnerKernelCert163
-public import TruthMines.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
-public import TruthMines.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
-public import TruthMines.UniversalBsdRegulatorAndPeriods.DivisionPolynomialNewton
-public import TruthMines.NumberFieldBsdRegulatorAndPeriods.ComplexGreenAndThirdKind
-public import TruthMines.NumberFieldBsdRegulatorAndPeriods.NumberFieldCoverAndPeriodFrame
+public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
+public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
+public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.DivisionPolynomialNewton
+public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.ComplexGreenAndThirdKind
+public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldCoverAndPeriodFrame
 public import Mathlib.Analysis.Complex.RemovableSingularity
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 
@@ -30,9 +30,9 @@ namespace TruthMines.Results.AllRationalCmBsdRegulator
 open Complex Polynomial Filter Topology WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MultiplicativeBsdRegulator
-open TruthMines.UniversalBsdRegulatorAndPeriods
-open TruthMines.NumberFieldBsdRegulatorAndPeriods
+open TruthMines.Results.MultiplicativeBsdRegulator
+open TruthMines.Results.UniversalBsdRegulatorAndPeriods
+open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 open scoped BigOperators Polynomial Topology
 
 /-! ## Section 1: Newton Power Sums, Kohel–Vélu Rational Formula, and Complex Kernel Subgroup -/

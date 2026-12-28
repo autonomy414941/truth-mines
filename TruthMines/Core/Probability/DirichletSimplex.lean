@@ -30,7 +30,8 @@ private theorem betaWeight_lintegral (a b : ℝ) (ha : 0<a) (hb : 0<b) :
   rw [← ofReal_integral_eq_lintegral_ofReal (TruthMines.Core.BetaIntegral.integrableOn_beta_Ioo ha hb) hn,
     TruthMines.Core.BetaIntegral.real_betaIntegral_eq ha hb,ProbabilityTheory.beta]
 
-private theorem betaWeight_scaled_lintegral (a b R : ℝ) (ha : 0<a) (hb : 0<b) (hR : 0<R) :
+/-- The beta mass in an interval of arbitrary positive length. -/
+theorem betaWeight_scaled_lintegral (a b R : ℝ) (ha : 0<a) (hb : 0<b) (hR : 0<R) :
     (∫⁻ t in Ioo (0:ℝ) R,ENNReal.ofReal (t^(a-1)*(R-t)^(b-1)))=
        ENNReal.ofReal (R^(a+b-1)*ProbabilityTheory.beta a b) := by
   have hB := ProbabilityTheory.beta_pos ha hb

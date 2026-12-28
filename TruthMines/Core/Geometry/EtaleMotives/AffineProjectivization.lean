@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Algebra.SymmetricGrading
+public import TruthMines.Core.Algebra.SymmetricGrading.FrameMap
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedQuotient
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTwistIsomorphism
 
@@ -19,36 +19,19 @@ variable {R M} {ι : Type u}
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-def coordinates (b : Module.Basis ι R M) : gradedPiece R M →+*ᵍ ProjectiveSpace.homogeneous R ι where
-  __ := (SymmetricAlgebra.equivMvPolynomial b).toRingEquiv.toRingHom
-  map_mem := by
-    intro n a ha
-    change (SymmetricAlgebra.equivMvPolynomial b) a ∈ MvPolynomial.homogeneousSubmodule ι R n
-    rw [← degree_in_frame b n]
-    exact ⟨a,ha,rfl⟩
-
-def vectors (b : Module.Basis ι R M) : ProjectiveSpace.homogeneous R ι →+*ᵍ gradedPiece R M where
-  __ := (SymmetricAlgebra.equivMvPolynomial b).symm.toRingEquiv.toRingHom
-  map_mem := by
-    intro n a ha
-    change a ∈ MvPolynomial.homogeneousSubmodule ι R n at ha
-    rw [← degree_in_frame b n] at ha
-    obtain ⟨v,hv,rfl⟩ := ha
-    simpa using hv
-
 private theorem coordinates_vectors (b : Module.Basis ι R M) :
-    (coordinates b).comp (vectors b) = GradedRingHom.id _ := by
+    (frameCoordinates b).comp (frameVectors b) = GradedRingHom.id _ := by
   apply DFunLike.ext; intro p; exact (SymmetricAlgebra.equivMvPolynomial b).apply_symm_apply p
 
 private theorem vectors_coordinates (b : Module.Basis ι R M) :
-    (vectors b).comp (coordinates b) = GradedRingHom.id _ := by
+    (frameVectors b).comp (frameCoordinates b) = GradedRingHom.id _ := by
   apply DFunLike.ext; intro p; exact (SymmetricAlgebra.equivMvPolynomial b).symm_apply_apply p
 
 /-- A module frame identifies the true projective spectrum of its symmetric
 algebra with polynomial projective space as a scheme, not just a set of points. -/
 def frameIso (b : Module.Basis ι R M) : affineProjectivization R M ≅ ProjectiveSpace.scheme ι R where
-  hom := Proj.map (vectors b) (ProjectiveSpace.quotient_irrelevant _ (SymmetricAlgebra.equivMvPolynomial b).symm.surjective)
-  inv := Proj.map (coordinates b) (ProjectiveSpace.quotient_irrelevant _ (SymmetricAlgebra.equivMvPolynomial b).surjective)
+  hom := Proj.map (frameVectors b) (ProjectiveSpace.quotient_irrelevant _ (SymmetricAlgebra.equivMvPolynomial b).symm.surjective)
+  inv := Proj.map (frameCoordinates b) (ProjectiveSpace.quotient_irrelevant _ (SymmetricAlgebra.equivMvPolynomial b).surjective)
   hom_inv_id := by simp only [← Proj.map_comp,vectors_coordinates,Proj.map_id]
   inv_hom_id := by simp only [← Proj.map_comp,coordinates_vectors,Proj.map_id]
 
@@ -80,7 +63,7 @@ abbrev affineTwist := ProjTwist.moduleSheaf (gradedPiece R M) 1
 def frameTwistIso (b : Module.Basis ι R M) :
     (Scheme.Modules.pullback (frameIso b).hom).obj (ProjectiveSpace.twistOne ι R) ≅
       affineTwist (R := R) (M := M) := by
-  let f := vectors b
+  let f := frameVectors b
   let hf := ProjectiveSpace.quotient_irrelevant f (SymmetricAlgebra.equivMvPolynomial b).symm.surjective
   let a := ProjectiveSpace.coordinate ι R
   have hc : ⨆ i : ι, Proj.basicOpen (gradedPiece R M) (f (a i).val) = ⊤ := by

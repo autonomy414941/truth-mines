@@ -1,0 +1,34 @@
+module
+
+public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.Statement
+import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions for `TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential`
+
+Public theorem proofs discharging `TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.Claim`.
+-/
+
+namespace TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential
+
+public theorem fieldUniformNumberFieldAbcDiscriminantPolynomial : Claim.fieldUniformNumberFieldAbcDiscriminantPolynomial :=
+  TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.fieldUniformNumberFieldAbcDiscriminantPolynomial_proved
+
+public theorem multipuncturedProjectiveLineSiegelSubexponential : Claim.multipuncturedProjectiveLineSiegelSubexponential :=
+  TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.multipuncturedProjectiveLineSiegelSubexponential_proved
+
+public theorem thueMahlerSubexponentialHeightBound : Claim.thueMahlerSubexponentialHeightBound :=
+  TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.thueMahlerSubexponentialHeightBound_proved
+
+public theorem monicPolynomialDiscriminantSubexponentialBound : Claim.monicPolynomialDiscriminantSubexponentialBound :=
+  TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.monicPolynomialDiscriminantSubexponentialBound_proved
+
+public theorem weierstrassHyperellipticSiegelSubexponential : Claim.weierstrassHyperellipticSiegelSubexponential :=
+  TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.weierstrassHyperellipticSiegelSubexponential_proved
+
+public theorem superellipticSiegelSubexponential : Claim.superellipticSiegelSubexponential :=
+  TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.superellipticSiegelSubexponential_proved
+
+end TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential
