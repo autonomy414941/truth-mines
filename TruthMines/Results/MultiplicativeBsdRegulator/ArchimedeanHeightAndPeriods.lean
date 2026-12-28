@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+
 public import TruthMines.Results.MultiplicativeBsdRegulator.ThetaAndThirdKindPeriods
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.GenusOne
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Piecewise
@@ -41,6 +43,8 @@ noncomputable section
 
 open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 

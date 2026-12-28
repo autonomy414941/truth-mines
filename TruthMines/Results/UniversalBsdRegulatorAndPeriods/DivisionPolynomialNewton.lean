@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
 public import TruthMines.Core.NumberTheory.Arith.Local.Frob
@@ -49,6 +51,8 @@ open TruthMines.Core.NumberTheory.Transcendence.Curves
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Results.MultiplicativeBsdRegulator
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.UniversalBsdRegulatorAndPeriods
 

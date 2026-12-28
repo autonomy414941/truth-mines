@@ -62,7 +62,8 @@ theorem value (d : Slots) (A B : Side) (h X : ℝ) (i j : Fin 3) :
   simp only [eval,Matrix.of_apply,d.sum_residue,second,add_assoc]
   by_cases hh : h=0 <;> simp [lead,hh,sq]
 
-@[expose] noncomputable def join (d e : Slots) (A : Side) (h : ℝ) : Chain where
+@[expose] noncomputable def join (d e : Slots) (A : Side) (h : ℝ) (l : Angles) : Chain where
+  angles := l
   toSide := A
   lead := ⟨d.lead h 0,d.lead h 1,d.lead h 2⟩
   time a := d.own a 0
@@ -72,8 +73,8 @@ theorem value (d : Slots) (A B : Side) (h X : ℝ) (i j : Fin 3) :
   oppFree a := e.opp a 1
   jump := e.opp h 0
 
-theorem centered (d e : Slots) (A B : Side) (h : ℝ) :
-    (d.join e A h).central h (e.join d B h) := by
+theorem centered (d e : Slots) (A B : Side) (h : ℝ) (l r : Angles) :
+    (d.join e A h l).central h (e.join d B h r) := by
   by_cases hh : h=0 <;> simp [Chain.central,join,lead,hh]
 
 end Slots
@@ -121,12 +122,14 @@ open Chain Test
 
 variable {d : Slots} {B : Side} {h : ℝ} (e : Slots) (A : Side)
 
+variable {l r : Angles}
+
 private theorem own_at (d e : Slots) (A : Side) (h x : ℝ) (i : Fin 3) :
-    (d.join e A h).own (basis i) x = d.own x i := by
+    (d.join e A h l).own (basis i) x = d.own x i := by
   fin_cases i <;> simp [join,Chain.own,basis,clock,Test.free,Test.axis]
 
 private theorem opp_at (p : d.supported B h) {x : ℝ} (hx : x ∈ B.sites) (i : Fin 3) :
-    (e.join d B h).opp h (basis i) x = d.opp x i := by
+    (e.join d B h r).opp h (basis i) x = d.opp x i := by
   have he : (if x=h then d.opp h 0 else 0) = d.opp x 0 := by
     split
     · next hh => rw [hh]
@@ -134,11 +137,11 @@ private theorem opp_at (p : d.supported B h) {x : ℝ} (hx : x ∈ B.sites) (i :
   fin_cases i <;> simp [Chain.opp,join,basis,clock,Test.free,Test.axis,he]
 
 private theorem lead_at (d e : Slots) (A : Side) (h : ℝ) (i : Fin 3) :
-    (d.join e A h).puncture (basis i) = d.lead h i := by
+    (d.join e A h l).puncture (basis i) = d.lead h i := by
   fin_cases i <;> simp [join,Chain.puncture,basis,clock,Test.free,Test.axis]
 
 theorem joined (p : d.supported B h) (X : ℝ) :
-    (d.join e A h).matrix h (e.join d B h) X = d.eval A B h X := by
+    (d.join e A h l).matrix h (e.join d B h r) X = d.eval A B h X := by
   ext i j
   rw [Chain.matrix_entry,Slots.value,Chain.part A]
   simp only [form,Entry.eval,entry,own_at,lead_at]

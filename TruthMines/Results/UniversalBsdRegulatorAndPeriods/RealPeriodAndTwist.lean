@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.Statement.Defs
 public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
@@ -39,6 +41,8 @@ open UpperHalfPlane hiding I
 open ModularForm EisensteinSeries SlashInvariantForm SlashInvariantFormClass
 open scoped Real Topology Matrix ModularGroup MatrixGroups ModularForm
 open TruthMines.Results.MultiplicativeBsdRegulator
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.UniversalBsdRegulatorAndPeriods
 

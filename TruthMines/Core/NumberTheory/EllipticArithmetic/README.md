@@ -379,6 +379,12 @@ bad reduction, no finiteness of the whole Tate–Shafarevich group, and no
 identification of the descent image of `MordellWeil/SplitModel.lean` with the
 Core 2-Selmer group is claimed.
 
+## Tate curves and coordinate series
+
+[TateCurve/README.md](TateCurve/README.md) contains the shared integral Lambert coefficients,
+ultrametric Tate Weierstrass curve and unique $j$-inversion, explicit scaling and bilateral coordinate series.
+The previously verified multiplicative arithmetic and complex period calculations import these directly.
+
 ## Néron–Tate heights and regulator lattices
 
 [Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the

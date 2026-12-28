@@ -71,7 +71,7 @@ theorem EndConditions.moments (e : A.EndConditions h B jf ja)
 theorem EndConditions.regular (e : A.EndConditions h B jf ja)
     (b : B.EndConditions h A kf ka) (hh : 0 ≤ h) (hx : h < A.tip) :
     A.Regular h B :=
-  ⟨e.moments b hh,hx,e.unit_period hx,e.time_tip hx,e.angle_tip hx,e.opposite_tip b hh hx⟩
+  ⟨e.moments b hh,hx,e.outer_residue hx,e.time_tip hx,e.angle_tip hx,e.opposite_tip b hh hx⟩
 
 end Chain
 
@@ -92,7 +92,7 @@ theorem Spectral.max_lapse (p : e.Spectral j k)
 
 theorem Spectral.next_residues (p : e.Spectral j k) {t : ℝ} (hm : t ∈ e.A.inside)
     (ht : ∀ i ∈ e.A.inside, i ≤ t) (hx : e.h < t) (hn : e.n=0) :
-    e.k t^2 = 1/e.A.lapse t ∧ e.z t^2 = e.A.lapse t := by
+    e.k t^2 = e.A.α/(e.A.δ*e.A.lapse t) ∧ e.z t^2 = e.A.α*e.A.lapse t/e.A.δ := by
   have hi : t ∈ e.A.corners e.h := mem_erase.mpr ⟨hx.ne',(mem_erase.mp hm).2⟩
   have h₁ := p.next_corner t hm ht hx
   rw [hn] at h₁
@@ -104,7 +104,9 @@ theorem Spectral.next_residues (p : e.Spectral j k) {t : ℝ} (hm : t ∈ e.A.in
   have h₅ : e.β t = 0 := by simp [β,hx.ne']
   simp only [Exterior.k,z,hx.ne',ite_false,add_zero,baseK,baseZ]
   rw [h₅,mul_zero,sub_zero,div_pow,div_pow]
-  have h₆ : (e.A.f*e.A.oppAxis t-e.A.oppFree t)^2 = e.A.lapse t*(e.A.tip-t)^2 := by
+  have ha := e.A.δ_pos
+  have h₆ : (e.A.f*e.A.oppAxis t-e.A.oppFree t)^2 =
+      e.A.α*e.A.lapse t*(e.A.tip-t)^2/e.A.δ := by
     rw [sub_eq_neg_add,h₂,h₁]
     field_simp
   rw [h₆,show e.A.free t-e.A.f*e.A.axis t = -(-e.A.free t+e.A.f*e.A.axis t) by ring,
