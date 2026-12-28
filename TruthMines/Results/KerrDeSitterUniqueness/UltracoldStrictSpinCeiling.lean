@@ -84,6 +84,7 @@ theorem x_integral_IBP (y:ℝ):
   rw [intervalIntegral.integral_add (a.intervalIntegrable _ _) (b.intervalIntegrable _ _)] at e
   linarith
 
+include T0 in
 theorem equality_slice_integral (hA:∀p∈Exterior,deltaA S C p=0)(x:ℝ)(hx:x∈Ioo 0 π):
     (∫ y in (0:ℝ)..π,W C y*orbD 0 (orbD 0 (areaρ S)) (x,y))=0:=by
   let F:=fun y=>S.μ⁻¹^2*W C y*orbD 0 (orbD 0 (areaρ S)) (x,y)+
@@ -121,13 +122,23 @@ theorem equality_slice_integral (hA:∀p∈Exterior,deltaA S C p=0)(x:ℝ)(hx:x�
   have e:(∫ y in (0:ℝ)..π,F y)=0:=by
     rw [intervalIntegral.integral_congr (by rw [uIcc_of_le pi_pos.le];exact E)]
     simp
-  unfold F at e
-  rw [intervalIntegral.integral_sub ((h1.add h2).intervalIntegrable _ _) (h3.intervalIntegrable _ _),
-    intervalIntegral.integral_add (h1.intervalIntegrable _ _) (h2.intervalIntegrable _ _),
-    y_integral_IBP S C x,intervalIntegral.integral_const_mul] at e
+  let q1:=fun y=>S.μ⁻¹^2*W C y*orbD 0 (orbD 0 (areaρ S)) (x,y)
+  let q2:=fun y=>W C y*orbD 1 (orbD 1 (areaρ S)) (x,y)
+  let q3:=fun y=>deriv (deriv (W C)) y*areaρ S (x,y)
+  change (∫ y in (0:ℝ)..π,q1 y+q2 y-q3 y)=0 at e
+  have hq1:IntervalIntegrable q1 volume 0 π:=h1.intervalIntegrable _ _
+  have hq2:IntervalIntegrable q2 volume 0 π:=h2.intervalIntegrable _ _
+  have hq3:IntervalIntegrable q3 volume 0 π:=h3.intervalIntegrable _ _
+  rw [intervalIntegral.integral_sub (hq1.add hq2) hq3,intervalIntegral.integral_add hq1 hq2] at e
+  change (∫ y in (0:ℝ)..π,q1 y)+(∫ y in (0:ℝ)..π,W C y*orbD 1 (orbD 1 (areaρ S)) (x,y))-
+    (∫ y in (0:ℝ)..π,deriv (deriv (W C)) y*areaρ S (x,y))=0 at e
+  rw [y_integral_IBP S C x] at e
+  have q1e:q1=fun y=>S.μ⁻¹^2*(W C y*orbD 0 (orbD 0 (areaρ S)) (x,y)):=by funext y;unfold q1;ring
+  rw [q1e,intervalIntegral.integral_const_mul] at e
   have z:S.μ⁻¹^2≠0:=pow_ne_zero 2 (inv_ne_zero S.μ_pos.ne')
   exact (mul_eq_zero.mp (by linarith only [e])).resolve_left z
 
+include T0 in
 theorem no_ultracold_equality (hA:∀p∈Exterior,deltaA S C p=0):False:=by
   let F:OrbitPlane→ℝ:=fun p=>sin p.1*W C p.2*orbD 0 (orbD 0 (areaρ S)) p
   have r:Continuous (orbD 0 (orbD 0 (areaρ S))):=(orbD_smooth (orbD_smooth (areaρ_smooth S) 0) 0).continuous

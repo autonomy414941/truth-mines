@@ -94,7 +94,7 @@ theorem integrated_comparison (T0:GlobalTwist S)(scale ε:ℝ)(hs:0<scale)(hε:�
     intro x hx
     apply le_on_closure h (slice_integral_cont cG).continuousOn continuousOn_const
     rwa [closure_Ioo pi_pos.ne]
-  have e:=intervalIntegral.integral_mono_on pi_pos.le ((slice_integral_cont cG).intervalIntegrable 0 π)
+  have e:=intervalIntegral.integral_mono_on (μ:=volume) pi_pos.le ((slice_integral_cont cG).intervalIntegrable 0 π)
     intervalIntegrable_const h'
   have inner (x:ℝ):(∫ y in (0:ℝ)..π,G (x,y))=
       (∫ y in (0:ℝ)..π,F (x,y))+(∫ y in (0:ℝ)..π,D S C (x,y)):=by
