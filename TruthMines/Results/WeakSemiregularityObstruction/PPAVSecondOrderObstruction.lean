@@ -45601,5 +45601,335 @@ private theorem d5PlaneAxis_deriv_shift (f:ℂ→ℂ) (p:ℂ)
 
 end ActualPlaneAxisAnalytic
 
+section ActualGlobalNodalJets
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (n:Fin 6)
+local notation "m" => d5NodeNext n
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "a" => d5NodePlusParameter n
+local notation "b" => d5NodeNextParameter n
+local notation "p" => d5ProbePointB n a
+local notation "s" => d5MovingDualPeriodB 0 0 (d5GluedImagMark n)
+local notation "v" => d5DualPeriodVelocity (d5GluedImagMark n)
+set_option maxHeartbeats 3200000
+set_option synthInstance.maxHeartbeats 200000
+
+private theorem d5NodeDir_ij_ne:i≠j:=by fin_cases n <;> decide
+private theorem d5NodeDir_ik_ne:i≠k:=by fin_cases n <;> decide
+private theorem d5NodeDir_jk_ne:j≠k:=by fin_cases n <;> decide
+private theorem d5NodeDir_right_normal_j:j=d5ActualTransverseK n∨j=d5ActualTransverseL n:=by fin_cases n <;> decide
+private theorem d5NodeDir_right_normal_k:k=d5ActualTransverseK n∨k=d5ActualTransverseL n:=by fin_cases n <;> decide
+private theorem d5NodeDir_left_normal_i:i=d5ActualTransverseK m∨i=d5ActualTransverseL m:=by fin_cases n <;> decide
+private theorem d5NodeDir_left_normal_k:k=d5ActualTransverseK m∨k=d5ActualTransverseL m:=by fin_cases n <;> decide
+
+private theorem d5BranchExceptional_add_near (n:Fin 6) (w:ℂ):
+    ∀ᶠ x in 𝓝 (0:ℂ),x≠0→¬d5BranchExceptional n (w+x):=by
+  have ht:Tendsto (fun x:ℂ=>w+x) (𝓝 0) (𝓝 w):=by
+    have h:ContinuousAt (fun x:ℂ=>w+x) (0:ℂ):=by fun_prop
+    simpa only [add_zero] using h.tendsto
+  filter_upwards [ht.eventually (d5BranchExceptional_isolated n w)] with x hx hne
+  exact hx (fun h=>hne (add_left_cancel (h.trans (add_zero w).symm)))
+
+/-- At a glued node the actual two branch jets come from the same four
+analytic plane coefficients. The left branch is expressed at its
+canonical lift; its second coefficient therefore includes the exact
+tangential reparameterization term. -/
+private theorem d5GluedNode_actual_jets:
+    ∃ A:d5ActualNodeAnalyticData p n,
+      (∀ᶠ x in 𝓝 (0:ℂ),x≠0→
+        d5BranchNormalFirst D n j (a+x)=A.f 0 (p i+x,p j)/x∧
+        d5BranchNormalSecond D n j (a+x)=
+          deriv (fun z=>A.f 0 (p i+x,z)) (p j)*A.f 0 (p i+x,p j)/x^2+
+            A.f 1 (p i+x,p j)/x∧
+        d5BranchNormalFirst D n k (a+x)=A.f 2 (p i+x,p j)∧
+        d5BranchNormalSecond D n k (a+x)=A.f 3 (p i+x,p j)+
+          deriv (fun z=>A.f 2 (p i+x,z)) (p j)*A.f 0 (p i+x,p j)/x)∧
+      (∀ᶠ y in 𝓝 (0:ℂ),y≠0→
+        d5BranchNormalFirst D m i (b+y)+v i=A.f 0 (p i,p j+y)/y∧
+        d5BranchNormalSecond D m i (b+y)-v j*deriv (d5BranchNormalFirst D m i) (b+y)=
+          deriv (fun z=>A.f 0 (z,p j+y)) (p i)*A.f 0 (p i,p j+y)/y^2+
+            A.f 1 (p i,p j+y)/y∧
+        d5BranchNormalFirst D m k (b+y)+v k=A.f 2 (p i,p j+y)∧
+        d5BranchNormalSecond D m k (b+y)-v j*deriv (d5BranchNormalFirst D m k) (b+y)=
+          A.f 3 (p i,p j+y)+
+            deriv (fun z=>A.f 2 (z,p j+y)) (p i)*A.f 0 (p i,p j+y)/y):=by
+  obtain ⟨A,hA⟩:=d5ActualNodalAnalyticData_exists D p n (d5ActualGlued_centre n)
+  let R:ℂ→PV:=fun x=>d5ProbePointB n (a+x)
+  let L:ℂ→PV:=fun y=>d5ProbePointB m (b+y)+s
+  have hL0:d5ProbePointB m b+s=p:=by rw [←d5GluedPeriod_mark n];abel
+  have hRt:Tendsto R (𝓝 0) (𝓝 p):=by
+    have h:Continuous R:=(d5ProbePointB_continuous n).comp (continuous_const.add continuous_id)
+    have ht:=h.continuousAt (x:=(0:ℂ))
+    simpa only [R,add_zero] using ht.tendsto
+  have hLt:Tendsto L (𝓝 0) (𝓝 p):=by
+    have h:Continuous L:=((d5ProbePointB_continuous m).comp (continuous_const.add continuous_id)).add continuous_const
+    have ht:=h.continuousAt (x:=(0:ℂ))
+    simpa only [L,add_zero,hL0] using ht.tendsto
+  refine ⟨A,?_,?_⟩
+  · filter_upwards [hRt.eventually (A.U_open.mem_nhds A.pU),d5BranchExceptional_add_near n a] with x hx hnx hne
+    let q:=R x
+    let hw:=hnx hne
+    let h:=d5Branch_smooth n (a+x) hw
+    have hq:q∈A.U:=hx
+    have eq:q=p+Pi.single i x:=d5ProbePointB_add n a x
+    have hi:q i=p i+x:=by rw [eq];simp
+    have hj:q j=p j:=by rw [eq];simp [Pi.single,Ne.symm (d5NodeDir_ij_ne n)]
+    have hk:q k=p k:=by rw [eq];simp [Pi.single,Ne.symm (d5NodeDir_ik_ne n)]
+    have hnq:q i≠p i:=by rw [hi];intro e;exact hne (add_left_cancel (e.trans (add_zero _).symm))
+    obtain ⟨h₁,h₂⟩:=hA q hq n (Or.inl rfl) h.1 h.2.1 h.2.2
+    have hJ:=d5ActualNodalJet_right D p q n n A hq h.1 h.2.1 h.2.2
+      rfl (d5NodeDir_right_normal_j n) hnq hj hk h₁ h₂
+    have ee:q i-p i=x:=by rw [hi];ring
+    rw [ee,hi,hj] at hJ
+    unfold d5BranchNormalFirst d5BranchNormalSecond d5BranchNormalJet
+    simp only [dite_eq_left hw]
+    exact hJ
+  · filter_upwards [hLt.eventually (A.U_open.mem_nhds A.pU),d5BranchExceptional_add_near m b] with y hy hny hne
+    let q:=L y
+    let hw:=hny hne
+    let h:=d5Branch_smooth_lift m (b+y) hw s (d5MovingDualPeriodB_zero_mem 0 (d5GluedImagMark n))
+    have hq:q∈A.U:=hy
+    have eq:q=p+Pi.single j y:=by
+      unfold q L
+      rw [d5ProbePointB_add,d5ActualProbeDir_next n]
+      linear_combination hL0
+    have hi:q i=p i:=by rw [eq];simp [Pi.single,d5NodeDir_ij_ne n]
+    have hj:q j=p j+y:=by rw [eq];simp
+    have hk:q k=p k:=by rw [eq];simp [Pi.single,Ne.symm (d5NodeDir_jk_ne n)]
+    have hnq:q j≠p j:=by rw [hj];intro e;exact hne (add_left_cancel (e.trans (add_zero _).symm))
+    obtain ⟨h₁,h₂⟩:=hA q hq m (Or.inr rfl) h.1 h.2.1 h.2.2
+    obtain ⟨h₀,h₁',h₂',h₃⟩:=d5ActualNodalJet_left D p q n m A hq h.1 h.2.1 h.2.2
+      (d5ActualProbeDir_next n) (d5NodeDir_left_normal_i n) hnq hi hk h₁ h₂
+    have ee:q j-p j=y:=by rw [hj];ring
+    rw [ee] at h₀ h₁' h₃
+    rw [hi,hj] at h₀ h₁' h₂' h₃
+    obtain ⟨e₀,e₁⟩:=d5BranchNormal_lift_jets D 0 (d5GluedImagMark n) m (b+y) hw i (d5NodeDir_left_normal_i n)
+    obtain ⟨e₂,e₃⟩:=d5BranchNormal_lift_jets D 0 (d5GluedImagMark n) m (b+y) hw k (d5NodeDir_left_normal_k n)
+    rw [d5ActualProbeDir_next n] at e₁ e₃
+    exact ⟨e₀.symm.trans h₀,e₁.symm.trans h₁',e₂.symm.trans h₂',e₃.symm.trans h₃⟩
+
+end ActualGlobalNodalJets
+
+
+section ActualGlobalCrossingJets
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (n:Fin 6)
+local notation "m" => d5NodeNext n
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "a" => d5NodePlusParameter n+1/2
+local notation "b" => d5NodeNextParameter n+1/2
+local notation "p" => d5ProbePointB n (d5NodePlusParameter n+1/2)
+local notation "s" => d5MovingDualPeriodB 0 (d5CrossingRealMark n) (d5GluedImagMark n)
+local notation "v" => d5DualPeriodVelocity (d5GluedImagMark n)
+set_option maxHeartbeats 3000000
+set_option synthInstance.maxHeartbeats 200000
+
+private theorem d5CrossingActualBranchJets:
+    ∃ A:d5ActualCrossingAnalyticData p n,
+      (A.f (1,0,0) 0 (p i,p j)≠A.f (1,1,1) 0 (p i,p j)→
+        A.f (0,0,1) 0 (p i,p j)=0∧A.f (0,1,0) 0 (p i,p j)=0)∧
+      A.f (1,0,1) 0 (p i,p j)=0∧A.f (1,1,0) 0 (p i,p j)=0∧
+      (∀ᶠ x in 𝓝 (0:ℂ),x≠0→
+        d5BranchNormalFirst D n j (a+x)=A.f (0,0,0) 0 (p i+x,p j)∧
+        d5BranchNormalFirst D n k (a+x)=A.f (1,0,0) 0 (p i+x,p j)∧
+        d5BranchNormalSecond D n j (a+x)=A.f (0,0,0) 1 (p i+x,p j)+
+          deriv (fun z=>A.f (0,0,0) 0 (p i+x,z)) (p j)*A.f (0,0,0) 0 (p i+x,p j)+
+          A.f (0,1,0) 0 (p i+x,p j)*A.f (0,0,1) 0 (p i+x,p j)/x∧
+        d5BranchNormalSecond D n k (a+x)=A.f (1,0,0) 1 (p i+x,p j)+
+          deriv (fun z=>A.f (1,0,0) 0 (p i+x,z)) (p j)*A.f (0,0,0) 0 (p i+x,p j)+
+          A.f (1,1,0) 0 (p i+x,p j)*A.f (0,0,1) 0 (p i+x,p j)/x)∧
+      (∀ᶠ y in 𝓝 (0:ℂ),y≠0→
+        d5BranchNormalFirst D m i (b+y)+v i=A.f (0,1,1) 0 (p i,p j+y)∧
+        d5BranchNormalFirst D m k (b+y)+v k=A.f (1,1,1) 0 (p i,p j+y)∧
+        d5BranchNormalSecond D m i (b+y)-v j*deriv (d5BranchNormalFirst D m i) (b+y)=
+          A.f (0,1,1) 1 (p i,p j+y)+
+          deriv (fun z=>A.f (0,1,1) 0 (z,p j+y)) (p i)*A.f (0,1,1) 0 (p i,p j+y)+
+          A.f (0,0,1) 0 (p i,p j+y)*A.f (0,1,0) 0 (p i,p j+y)/y∧
+        d5BranchNormalSecond D m k (b+y)-v j*deriv (d5BranchNormalFirst D m k) (b+y)=
+          A.f (1,1,1) 1 (p i,p j+y)+
+          deriv (fun z=>A.f (1,1,1) 0 (z,p j+y)) (p i)*A.f (0,1,1) 0 (p i,p j+y)+
+          A.f (1,0,1) 0 (p i,p j+y)*A.f (0,1,0) 0 (p i,p j+y)/y):=by
+  obtain ⟨hn,h₀,h₁⟩:=d5ActualCrossing_centre n
+  obtain ⟨A,hstrict,hP₀,hP₁,hA⟩:=d5ActualCrossingAnalyticData_exists D p n hn h₀ h₁
+  let R:ℂ→PV:=fun x=>d5ProbePointB n (a+x)
+  let L:ℂ→PV:=fun y=>d5ProbePointB m (b+y)+s
+  have hL0:d5ProbePointB m b+s=p:=by rw [←d5CrossingPeriod_mark n];abel
+  have hRt:Tendsto R (𝓝 0) (𝓝 p):=by
+    have h:Continuous R:=(d5ProbePointB_continuous n).comp (continuous_const.add continuous_id)
+    have ht:=h.continuousAt (x:=(0:ℂ))
+    simpa only [R,add_zero] using ht.tendsto
+  have hLt:Tendsto L (𝓝 0) (𝓝 p):=by
+    have h:Continuous L:=((d5ProbePointB_continuous m).comp (continuous_const.add continuous_id)).add continuous_const
+    have ht:=h.continuousAt (x:=(0:ℂ))
+    simpa only [L,add_zero,hL0] using ht.tendsto
+  refine ⟨A,hstrict,hP₀,hP₁,?_,?_⟩
+  · filter_upwards [hRt.eventually (A.U_open.mem_nhds A.pU),d5BranchExceptional_add_near n a] with x hx hnx hne
+    let q:=R x
+    let hw:=hnx hne
+    let h:=d5Branch_smooth n (a+x) hw
+    have hq:q∈A.U:=hx
+    have eq:q=p+Pi.single i x:=d5ProbePointB_add n a x
+    have hi:q i=p i+x:=by rw [eq];simp
+    have hj:q j=p j:=by rw [eq];simp [Pi.single,Ne.symm (d5NodeDir_ij_ne n)]
+    have hk:q k=p k:=by rw [eq];simp [Pi.single,Ne.symm (d5NodeDir_ik_ne n)]
+    have hnq:q i≠p i:=by rw [hi];intro e;exact hne (add_left_cancel (e.trans (add_zero _).symm))
+    have e₀:=hA q hq 0 n rfl rfl hnq h.1 h.2.1 h.2.2 0
+    have e₁:=hA q hq 0 n rfl rfl hnq h.1 h.2.1 h.2.2 1
+    have hJ:=d5ActualCrossingJet_coefficients D p q n n A hq h.1 h.2.1 h.2.2 0
+      rfl (d5NodeDir_right_normal_j n) hnq hj hk e₀ e₁
+    dsimp only at hJ
+    have ee:q i-p i=x:=by rw [hi];ring
+    norm_num at hJ
+    rw [ee,hi,hj] at hJ
+    unfold d5BranchNormalFirst d5BranchNormalSecond d5BranchNormalJet
+    simp only [dite_eq_left hw]
+    exact hJ
+  · filter_upwards [hLt.eventually (A.U_open.mem_nhds A.pU),d5BranchExceptional_add_near m b] with y hy hny hne
+    let q:=L y
+    let hw:=hny hne
+    let h:=d5Branch_smooth_lift m (b+y) hw s (d5MovingDualPeriodB_zero_mem (d5CrossingRealMark n) (d5GluedImagMark n))
+    have hq:q∈A.U:=hy
+    have eq:q=p+Pi.single j y:=by
+      unfold q L
+      rw [d5ProbePointB_add,d5ActualProbeDir_next n,add_right_comm,hL0]
+    have hi:q i=p i:=by rw [eq];simp [Pi.single,d5NodeDir_ij_ne n]
+    have hj:q j=p j+y:=by rw [eq];simp
+    have hk:q k=p k:=by rw [eq];simp [Pi.single,Ne.symm (d5NodeDir_jk_ne n)]
+    have hnq:q j≠p j:=by rw [hj];intro e;exact hne (add_left_cancel (e.trans (add_zero _).symm))
+    have hnt:q (d5ProbeDir m)≠p (d5ProbeDir m):=by rw [d5ActualProbeDir_next n];exact hnq
+    have e₀:=hA q hq 1 m rfl (d5ActualProbeDir_next n) hnt h.1 h.2.1 h.2.2 0
+    have e₁:=hA q hq 1 m rfl (d5ActualProbeDir_next n) hnt h.1 h.2.1 h.2.2 1
+    have hJ:=d5ActualCrossingJet_coefficients D p q n m A hq h.1 h.2.1 h.2.2 1
+      (d5ActualProbeDir_next n) (d5NodeDir_left_normal_i n) hnq hi hk e₀ e₁
+    dsimp only at hJ
+    have ee:q j-p j=y:=by rw [hj];ring
+    norm_num at hJ
+    rw [ee,hi,hj] at hJ
+    obtain ⟨h₀,h₁,h₂,h₃⟩:=hJ
+    obtain ⟨w₀,w₁⟩:=d5BranchNormal_lift_jets D (d5CrossingRealMark n) (d5GluedImagMark n)
+      m (b+y) hw i (d5NodeDir_left_normal_i n)
+    obtain ⟨w₂,w₃⟩:=d5BranchNormal_lift_jets D (d5CrossingRealMark n) (d5GluedImagMark n)
+      m (b+y) hw k (d5NodeDir_left_normal_k n)
+    rw [d5ActualProbeDir_next n] at w₁ w₃
+    exact ⟨w₀.symm.trans h₀,w₂.symm.trans h₁,w₁.symm.trans h₂,w₃.symm.trans h₃⟩
+
+end ActualGlobalCrossingJets
+
+
+section ActualFirstLocalProfiles
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (n:Fin 6)
+local notation "m" => d5NodeNext n
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "a" => d5NodePlusParameter n
+local notation "b" => d5NodeNextParameter n
+local notation "p" => d5ProbePointB n a
+local notation "v" => d5DualPeriodVelocity (d5GluedImagMark n)
+set_option maxHeartbeats 2000000
+
+private def d5ChosenNode :d5ActualNodeAnalyticData p n:=
+  Classical.choose (d5GluedNode_actual_jets D n)
+
+private def d5ChosenCrossing:d5ActualCrossingAnalyticData (d5ProbePointB n (a+1/2)) n:=
+  Classical.choose (d5CrossingActualBranchJets D n)
+
+private def d5ActualNodeSmoothingFirst :ℂ:=(d5ChosenNode D n).f 0 (p i,p j)
+
+private theorem d5First_outgoing_pole:
+    ∃ g:ℂ→ℂ,AnalyticAt ℂ g 0∧∀ᶠ x in 𝓝 (0:ℂ),x≠0→
+      d5BranchNormalFirst D n j (a+x)=d5ActualNodeSmoothingFirst D n*x⁻¹+g x:=by
+  let A:=d5ChosenNode D n
+  have hA:=Classical.choose_spec (d5GluedNode_actual_jets D n)
+  let H:ℂ→ℂ:=fun x=>A.f 0 (p i+x,p j)
+  have hH:AnalyticAt ℂ H 0:=(d5PlaneAxis_analytic_right A.W_open (A.f_smooth 0) (p i,p j) A.pW).1
+  obtain ⟨g,hg,he⟩:=d5TransverseResidue hH (show AnalyticAt ℂ (fun _:ℂ=>(1:ℂ)) 0 from analyticAt_const) (show AnalyticAt ℂ (fun _:ℂ=>(0:ℂ)) 0 from analyticAt_const)
+  refine ⟨g,hg,?_⟩
+  filter_upwards [hA.1,he] with x hx he' hne
+  have heq:=he' hne
+  change (0:ℂ)+1*H x/x=(1*H 0)*x⁻¹+g x at heq
+  simp only [zero_add,one_mul,H,add_zero] at heq
+  exact (hx hne).1.trans heq
+
+private theorem d5First_incoming_pole:
+    ∃ g:ℂ→ℂ,AnalyticAt ℂ g 0∧∀ᶠ y in 𝓝 (0:ℂ),y≠0→
+      d5BranchNormalFirst D m i (b+y)=d5ActualNodeSmoothingFirst D n*y⁻¹+g y:=by
+  let A:=d5ChosenNode D n
+  have hA:=Classical.choose_spec (d5GluedNode_actual_jets D n)
+  let H:ℂ→ℂ:=fun y=>A.f 0 (p i,p j+y)
+  have hH:AnalyticAt ℂ H 0:=(d5PlaneAxis_analytic_left A.W_open (A.f_smooth 0) (p i,p j) A.pW).1
+  obtain ⟨g,hg,he⟩:=d5TransverseResidue hH (show AnalyticAt ℂ (fun _:ℂ=>(1:ℂ)) 0 from analyticAt_const) (show AnalyticAt ℂ (fun _:ℂ=>(0:ℂ)) 0 from analyticAt_const)
+  refine ⟨fun y=>g y-v i,hg.sub analyticAt_const,?_⟩
+  filter_upwards [hA.2,he] with y hy he' hne
+  have heq:=he' hne
+  change (0:ℂ)+1*H y/y=(1*H 0)*y⁻¹+g y at heq
+  simp only [zero_add,one_mul,H,add_zero] at heq
+  have h:= (hy hne).1
+  change d5BranchNormalFirst D m i (b+y)+v i=H y/y at h
+  rw [heq] at h
+  change d5BranchNormalFirst D m i (b+y)=A.f 0 (p i,p j)*y⁻¹+(g y-v i)
+  linear_combination h
+
+private theorem d5First_outgoing_transverse:
+    let A:=d5ChosenNode D n
+    let g:ℂ→ℂ:=fun x=>A.f 2 (p i+x,p j)
+    AnalyticAt ℂ g 0∧∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalFirst D n k (a+x)=g x:=by
+  let A:=d5ChosenNode D n
+  have hA:=Classical.choose_spec (d5GluedNode_actual_jets D n)
+  exact ⟨(d5PlaneAxis_analytic_right A.W_open (A.f_smooth 2) (p i,p j) A.pW).1,
+    hA.1.mono (fun x hx hne=>(hx hne).2.2.1)⟩
+
+private theorem d5First_incoming_transverse:
+    let A:=d5ChosenNode D n
+    let g:ℂ→ℂ:=fun y=>A.f 2 (p i,p j+y)-v k
+    AnalyticAt ℂ g 0∧∀ᶠ y in 𝓝 (0:ℂ),y≠0→d5BranchNormalFirst D m k (b+y)=g y:=by
+  let A:=d5ChosenNode D n
+  have hA:=Classical.choose_spec (d5GluedNode_actual_jets D n)
+  exact ⟨(d5PlaneAxis_analytic_left A.W_open (A.f_smooth 2) (p i,p j) A.pW).1.sub analyticAt_const,
+    hA.2.mono (fun y hy hne=>eq_sub_of_add_eq ((hy hne).2.2.1))⟩
+
+private theorem d5First_crossing_right :
+    let A:=d5ChosenCrossing D n
+    let p':=d5ProbePointB n (a+1/2)
+    let h:ℂ→ℂ:=fun x=>A.f (0,0,0) 0 (p' i+x,p' j)
+    let g:ℂ→ℂ:=fun x=>A.f (1,0,0) 0 (p' i+x,p' j)
+    AnalyticAt ℂ h 0∧AnalyticAt ℂ g 0∧∀ᶠ x in 𝓝 (0:ℂ),x≠0→
+      d5BranchNormalFirst D n j (a+1/2+x)=h x∧
+      d5BranchNormalFirst D n k (a+1/2+x)=g x:=by
+  let A:=d5ChosenCrossing D n
+  let p':=d5ProbePointB n (a+1/2)
+  have hA:=Classical.choose_spec (d5CrossingActualBranchJets D n)
+  exact ⟨(d5PlaneAxis_analytic_right A.W_open (A.f_smooth (0,0,0) 0) (p' i,p' j) A.pW).1,
+    (d5PlaneAxis_analytic_right A.W_open (A.f_smooth (1,0,0) 0) (p' i,p' j) A.pW).1,
+    hA.2.2.2.1.mono (fun x hx hne=>⟨(hx hne).1,(hx hne).2.1⟩)⟩
+
+private theorem d5First_crossing_left:
+    let A:=d5ChosenCrossing D n
+    let p':=d5ProbePointB n (a+1/2)
+    let h:ℂ→ℂ:=fun y=>A.f (0,1,1) 0 (p' i,p' j+y)-v i
+    let g:ℂ→ℂ:=fun y=>A.f (1,1,1) 0 (p' i,p' j+y)-v k
+    AnalyticAt ℂ h 0∧AnalyticAt ℂ g 0∧∀ᶠ y in 𝓝 (0:ℂ),y≠0→
+      d5BranchNormalFirst D m i (b+1/2+y)=h y∧
+      d5BranchNormalFirst D m k (b+1/2+y)=g y:=by
+  let A:=d5ChosenCrossing D n
+  let p':=d5ProbePointB n (a+1/2)
+  have hA:=Classical.choose_spec (d5CrossingActualBranchJets D n)
+  exact ⟨(d5PlaneAxis_analytic_left A.W_open (A.f_smooth (0,1,1) 0) (p' i,p' j) A.pW).1.sub analyticAt_const,
+    (d5PlaneAxis_analytic_left A.W_open (A.f_smooth (1,1,1) 0) (p' i,p' j) A.pW).1.sub analyticAt_const,
+    hA.2.2.2.2.mono (fun y hy hne=>⟨eq_sub_of_add_eq ((hy hne).1),eq_sub_of_add_eq ((hy hne).2.1)⟩)⟩
+
+end ActualFirstLocalProfiles
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
