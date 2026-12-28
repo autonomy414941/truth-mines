@@ -21,8 +21,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 lemma pullbackSym2_4_apply (Φ : Vec4 → Vec4) (g_K : Sym2Field4) (w : Vec4) (i j : Fin 4) :
     pullbackSym2_4 Φ g_K w i j =
       ∑ α : Fin 4, ∑ β : Fin 4,

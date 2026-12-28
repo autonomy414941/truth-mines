@@ -85,23 +85,4 @@ theorem pulseRadius_right :
   intro w hw _
   simp [shearCoefficient,sphereMetricVShearSq4,pulseAngular_right_deriv b hb s c R x _ hw]
 
-theorem pulseFlow_right {B : Correction.State X s→VacuumJetInitialData4}
-    (h : Incoming s c B) {a : ℝ} (ha : a∈Ioo (1/2:ℝ) (3/2)) (hs : 24≤s+1) :
-    ∀ᶠ x in 𝓝 0,∀ z∈cylH4 (9/8) (3/2),
-      let J := pulseFlow b hb s c R B a x
-      J.Ω₀ z=(unitKerrVacJet b hb c).Ω₀ z ∧
-      J.g22 z=(unitKerrVacJet b hb c).g22 z ∧
-      J.g23 z=(unitKerrVacJet b hb c).g23 z ∧
-      J.g33 z=(unitKerrVacJet b hb c).g33 z := by
-  filter_upwards [(pulseFlow_spec b hb s c R h ha 3 le_rfl hs).2,
-    pulseRadius_right (X:=X) b hb s c R] with x hx hy z hz
-  have hz' : projH4 z∈cylH4 (9/8) (3/2) := projH4_mem_cylH4.mpr hz
-  obtain ⟨h0,h1,h2,h3⟩ := hx.seed z
-  obtain ⟨g1,g2,g3⟩ := unitKerrVacJet_g_eq b hb c z
-  simp only [pulseInitial,pulseLapse_off b hb s c x (right_off hz'),kerrExpWeight_projH4] at h0
-  simp only [pulseInitial,pulseMetric,hy _ hz',pulseAngular_off b hb s c R x _ (right_off hz'),
-    referenceComponent,angle,projH4_two,projH4_three] at h1 h2 h3
-  exact ⟨h0.trans (unitKerrVacJet_Ω₀_eq b hb c z).symm,by simpa [g1] using h1,
-    by simpa [g2] using h2,by simpa [g3] using h3⟩
-
 end TruthMines.SubextremalKerrHorizonGluing.Correction

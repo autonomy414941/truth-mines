@@ -69,7 +69,7 @@ theorem affineHistory_base (hM : 0≤M₁) (ha₁ : |a₁|≤M₁) (hr₁ : kerr
     obtain ⟨g0,g1⟩:=hShift z hz
     obtain ⟨f0,f1⟩:=hBack z hz
     refine ⟨g0.trans f0,g1.trans f1,?_,?_,?_,?_,?_,?_,?_⟩ <;>
-      simp only [J,affineKerr6,affineStationary,hz1,zero_mul,zero_pow (by decide : (2:ℕ)≠0)] <;>
+      simp only [affineKerr6,affineStationary,hz1,zero_mul,zero_pow (by decide : (2:ℕ)≠0)] <;>
       first
       | simpa [F,IncomingCut.initial,affineIncoming,IncomingCut.affineFrom,ha0] using e2
       | simpa [F,IncomingCut.initial,affineIncoming,IncomingCut.affineFrom,ha0] using e3

@@ -52,16 +52,6 @@ variable {P Q : Patch} {s : ℕ} {Ω φ L M N : Field X}
 lemma speed (h : ExpandingGeometry P s Ω φ L M N) : Rep P s (partialField 1 φ) :=
   h.radius.time (h.radius.diffFixed h.radiusFixed)
 
-lemma speedFixed (h : ExpandingGeometry P s Ω φ L M N) :
-    ∀ᶠ x in 𝓝 (0:X),∀ z∈cylH4 P.lo P.hi,
-    partialField 1 φ x (projH4 z)=partialField 1 φ x z := by
-  filter_upwards [h.radius.smoothFixed (k:=1) (by omega) h.radiusFixed] with x hcd z hz
-  have hp := (Patch.project (P:=P) hz).1
-  have hd := (hcd.contDiffAt ((isOpen_cylH4 _ _).mem_nhds hp)).differentiableAt one_ne_zero
-  have he := pderiv4_comp_projH4_ne_zero hd (by decide : (1:Fin 4)≠0)
-  rw [show (fun z=>φ x (projH4 z))=φ x from funext (h.radiusFixed x)] at he
-  exact he.symm
-
 def speedField (φ : Field X) : Field X :=
   fun x z=>partialField 1 φ x (projH4 z)
 
@@ -99,7 +89,7 @@ lemma opticalPiece (h : ExpandingGeometry P s Ω φ L M N) :
   refine ⟨⟨Order.of_rep h.lapse le_rfl (by omega),Order.of_rep (hR.mul h.xx) le_rfl (by omega),
     Order.of_rep (hR.mul h.xy) le_rfl (by omega),Order.of_rep (hR.mul h.yy) le_rfl (by omega),
     h.lapsePos,h.radiusPos.sq.mul h.xxPos,hDet⟩,h.lapseFixed,?_,?_,?_,h.ray⟩
-  all_goals intro x z <;> simp [h.radiusFixed x z,h.xxFixed x z,h.xyFixed x z,h.yyFixed x z]
+  all_goals intro x z; simp [h.radiusFixed x z,h.xxFixed x z,h.xyFixed x z,h.yyFixed x z]
 
 end ExpandingGeometry
 end TruthMines.SubextremalKerrHorizonGluing.Collar

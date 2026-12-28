@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 2C. Unified Two-Chart (`stereoTransition4`) and `R_π` (`halfTurnPolar4`) Compatibility -/
 
 lemma slicePair4_add_right {g_K : Sym2Field4} {Φ₀ : Vec4 → Vec4} {w : Vec4}
@@ -22,13 +20,6 @@ lemma slicePair4_add_right {g_K : Sym2Field4} {Φ₀ : Vec4 → Vec4} {w : Vec4}
     slicePair4 g_K Φ₀ w A (B₁ + B₂) =
       slicePair4 g_K Φ₀ w A B₁ + slicePair4 g_K Φ₀ w A B₂ := by
   rw [slicePair4_symm hsym, slicePair4_add_left, slicePair4_symm hsym B₁ A,
-    slicePair4_symm hsym B₂ A]
-
-lemma slicePair4_sub_right {g_K : Sym2Field4} {Φ₀ : Vec4 → Vec4} {w : Vec4}
-    (hsym : (g_K (Φ₀ (projH4 w))).IsSymm) (A B₁ B₂ : Vec4) :
-    slicePair4 g_K Φ₀ w A (B₁ - B₂) =
-      slicePair4 g_K Φ₀ w A B₁ - slicePair4 g_K Φ₀ w A B₂ := by
-  rw [slicePair4_symm hsym, slicePair4_sub_left, slicePair4_symm hsym B₁ A,
     slicePair4_symm hsym B₂ A]
 
 lemma slicePair4_smul_right {g_K : Sym2Field4} {Φ₀ : Vec4 → Vec4} {w : Vec4}

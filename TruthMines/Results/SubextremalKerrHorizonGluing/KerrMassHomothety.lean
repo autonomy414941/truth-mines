@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.GeneratorReparameterization
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrHorizon
+public import TruthMines.Results.SubextremalKerrHorizonGluing.Defs
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereCharts
 
 /-!
 # Exact Kerr homothety under physical mass scaling
@@ -47,10 +47,6 @@ lemma massDilation4_det (lam : ℝ) (z : Vec4) :
   rw [massDilation4_jac,Matrix.det_diagonal]
   simp [Fin.prod_univ_four,pow_two]
 
-lemma massDilation4_comp (lam μ : ℝ) (z : Vec4) :
-    massDilation4 lam (massDilation4 μ z)=massDilation4 (lam*μ) z := by
-  ext i; fin_cases i <;> simp [massDilation4,mul_assoc]
-
 lemma massDilation4_stereo (lam : ℝ) (z : Vec4) :
     massDilation4 lam (stereoTransition4 z)=stereoTransition4 (massDilation4 lam z) := by
   ext i; fin_cases i <;> simp [massDilation4,stereoTransition4]
@@ -76,7 +72,7 @@ theorem kerrMassHomothety (lam : ℝ) (hlam : 0<lam) (M a : ℝ) (b : Bool)
   have hp' : (1+((z 2)^2+(z 3)^2):ℝ)≠0 := by positivity
   cases b <;> fin_cases i <;> fin_cases j <;>
     simp [kerrIngoingPolarMetric4,stereoSym2OfPolarData4,kerrIngoingPolarData4,massDilation4,kerrSigma_scale,kerrDelta_scale,smul_eq_mul] <;>
-    field_simp [hlam.ne',hσ,hp,hp'] <;> ring
+    field_simp [hlam.ne',hσ,hp,hp']
 
 lemma kerrRadius_scale (lam : ℝ) (hlam : 0<lam) (M a : ℝ) :
     kerrOuterHorizonRadius (lam*M) (lam*a)=lam*kerrOuterHorizonRadius M a := by
@@ -91,15 +87,6 @@ lemma kerrAngularVelocity_scale (lam : ℝ) (hlam : 0<lam) (M a : ℝ) :
   rw [kerrRadius_scale _ hlam]
   have he : 2*(lam*M)*(lam*kerrOuterHorizonRadius M a)=lam^2*(2*M*kerrOuterHorizonRadius M a) := by ring
   rw [he]
-  field_simp [hlam.ne'] <;> ring
-
-lemma kerrSurfaceGravity_scale (lam : ℝ) (hlam : 0<lam) (M a : ℝ) :
-    kerrSurfaceGravity (lam*M) (lam*a)=kerrSurfaceGravity M a/lam := by
-  unfold kerrSurfaceGravity
-  rw [show (lam*M)^2-(lam*a)^2=lam^2*(M^2-a^2) by ring,
-    Real.sqrt_mul (sq_nonneg lam),Real.sqrt_sq hlam.le,kerrRadius_scale _ hlam]
-  have he : 2*(lam*M)*(lam*kerrOuterHorizonRadius M a)=lam^2*(2*M*kerrOuterHorizonRadius M a) := by ring
-  rw [he]
-  field_simp [hlam.ne'] <;> ring
+  field_simp [hlam.ne']
 
 end TruthMines.SubextremalKerrHorizonGluing

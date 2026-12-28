@@ -1156,20 +1156,51 @@ private theorem norm_absNorm_cpow_neg_lt_inv_sqrt
   have hexp : -(s.re - (1 : ℝ) / 2) < 0 := by linarith
   exact Real.rpow_lt_one_of_one_lt_of_neg (by linarith) hexp
 
+/-- A local Euler polynomial evaluated at a bounded multiplier of
+the actual norm variable. With multiplier one this is the ordinary
+factor; zero gives the removed local factor. -/
+def scaledNumberFieldEulerFactor
+    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) (s : ℂ)
+    (v : HeightOneSpectrum (𝓞 K)) (u : ℂ) : ℂ :=
+  (Polynomial.eval (u*(v.asIdeal.absNorm : ℂ)^(-s))
+     (((W.baseChange (v.adicCompletion K)).localPolynomial
+       (v.adicCompletionIntegers K)).map (Int.castRingHom ℂ)))⁻¹
+
+@[simp] theorem scaledNumberFieldEulerFactor_one
+    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) (s : ℂ)
+    (v : HeightOneSpectrum (𝓞 K)) :
+    scaledNumberFieldEulerFactor W s v 1=numberFieldEulerFactor W s v := by
+  simp [scaledNumberFieldEulerFactor,numberFieldEulerFactor]
+
+/-- On the Hasse half-plane, even a bounded complex local multiplier
+cannot cause a zero inverse-polynomial factor. -/
+theorem scaledNumberFieldEulerFactor_ne_zero
+    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) {s : ℂ}
+    (hs : (1 : ℝ)/2<s.re) (v : HeightOneSpectrum (𝓞 K)) (u : ℂ) (hu : ‖u‖≤1) :
+    scaledNumberFieldEulerFactor W s v u ≠ 0 := by
+  apply inv_ne_zero
+  apply localPolynomial_eval_ne_zero (v.adicCompletionIntegers K)
+    (W.baseChange (v.adicCompletion K))
+  rw [norm_mul]
+  exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) hu)
+    (norm_absNorm_cpow_neg_lt_inv_sqrt v hs)
+
 /-- Every local Euler factor `numberFieldEulerFactor W s v` is nonzero on `{1 / 2 < s.re}`. -/
 theorem numberFieldEulerFactor_ne_zero
     {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) {s : ℂ}
     (hs : (1 : ℝ) / 2 < s.re) (v : HeightOneSpectrum (𝓞 K)) :
-    numberFieldEulerFactor W s v ≠ 0 :=
-  inv_ne_zero (localPolynomial_eval_ne_zero (v.adicCompletionIntegers K)
-    (W.baseChange (v.adicCompletion K)) (norm_absNorm_cpow_neg_lt_inv_sqrt v hs))
+    numberFieldEulerFactor W s v ≠ 0 := by
+  simpa using scaledNumberFieldEulerFactor_ne_zero W hs v 1 (by simp)
 
-/-- On `{3 / 2 < s.re}`, the Euler-factor deviations `‖numberFieldEulerFactor W s v - 1‖` are
-summable across all `v : HeightOneSpectrum (𝓞 K)`. -/
-theorem summable_norm_numberFieldEulerFactor_sub_one
-    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) {s : ℂ}
-    (hs : (3 : ℝ) / 2 < s.re) :
-    Summable (fun v : HeightOneSpectrum (𝓞 K) ↦ ‖numberFieldEulerFactor W s v - 1‖) := by
+/-- The Hasse estimate has a uniform constant for all places,
+bounded complex multipliers, and points of the convergence half-plane.
+This supplies normal convergence of the scaled Euler products. -/
+theorem exists_norm_scaledNumberFieldEulerFactor_bound
+    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) :
+    ∃ C : ℝ, 0≤C ∧ ∀ (s : ℂ), (3:ℝ)/2<s.re →
+      ∀ (v : HeightOneSpectrum (𝓞 K)) (u : ℂ), ‖u‖≤1 →
+        ‖scaledNumberFieldEulerFactor W s v u - 1‖ ≤
+          C * (v.asIdeal.absNorm : ℝ)^(-(s.re-(1:ℝ)/2)) := by
   have hhalf_sum : Summable (fun m : ℕ ↦ ((m : ℝ) + 2) * ((1 : ℝ) / 2) ^ m) := by
     have h1 : Summable (fun m : ℕ ↦ (m : ℝ) * ((1 : ℝ) / 2) ^ m) := by
       simpa using summable_pow_mul_geometric_of_norm_lt_one 1 (by norm_num : ‖((1 : ℝ) / 2)‖ < 1)
@@ -1177,21 +1208,24 @@ theorem summable_norm_numberFieldEulerFactor_sub_one
       (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left 2
     simpa only [add_mul] using h1.add h2
   let C : ℝ := ∑' m : ℕ, ((m : ℝ) + 2) * ((1 : ℝ) / 2) ^ m
-  have hmaj : Summable (fun v : HeightOneSpectrum (𝓞 K) ↦
-      C * (v.asIdeal.absNorm : ℝ) ^ (-(s.re - (1 : ℝ) / 2))) :=
-    (FinPlace.summable_absNorm K (by linarith : (1 : ℝ) < s.re - (1 : ℝ) / 2)).mul_left C
-  refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun v ↦ ?_) hmaj
+  refine ⟨C,tsum_nonneg fun _=>by positivity,?_⟩
+  intro s hs v u hu
   let R_v := v.adicCompletionIntegers K
   let W_v := W.baseChange (v.adicCompletion K)
   let f_v : PowerSeries ℤ := W_v.localPowerSeries R_v
-  let z_v : ℂ := (v.asIdeal.absNorm : ℂ) ^ (-s)
+  let z_v : ℂ := u * (v.asIdeal.absNorm : ℂ) ^ (-s)
   let r_v : ℝ := Real.sqrt (v.asIdeal.absNorm : ℝ) * ‖z_v‖
-  have hr_eq : r_v = (v.asIdeal.absNorm : ℝ) ^ (-(s.re - (1 : ℝ) / 2)) :=
-    sqrt_mul_norm_absNorm_cpow_neg v s
-  have hr_nonneg : 0 ≤ r_v := by
-    rw [hr_eq]; exact Real.rpow_nonneg (Nat.cast_nonneg _) _
+  have hz_bound : ‖z_v‖≤‖(v.asIdeal.absNorm : ℂ)^(-s)‖ := by
+    dsimp [z_v]
+    rw [norm_mul]
+    exact mul_le_of_le_one_left (norm_nonneg _) (hu)
+  have hr_le : r_v ≤ (v.asIdeal.absNorm : ℝ) ^ (-(s.re - (1 : ℝ) / 2)) := by
+    calc r_v ≤ Real.sqrt (v.asIdeal.absNorm : ℝ) * ‖(v.asIdeal.absNorm : ℂ)^(-s)‖ :=
+        mul_le_mul_of_nonneg_left hz_bound (Real.sqrt_nonneg _)
+      _ = _ := sqrt_mul_norm_absNorm_cpow_neg v s
+  have hr_nonneg : 0 ≤ r_v := mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)
   have hr_le_half : r_v ≤ (1 : ℝ) / 2 := by
-    rw [hr_eq]
+    apply hr_le.trans
     have hq2 : (2 : ℝ) ≤ (v.asIdeal.absNorm : ℝ) := by
       exact_mod_cast two_le_absNorm_heightOneSpectrum v
     have hle1 : (v.asIdeal.absNorm : ℝ) ^ (-(s.re - (1 : ℝ) / 2)) ≤
@@ -1201,11 +1235,11 @@ theorem summable_norm_numberFieldEulerFactor_sub_one
       rw [Real.rpow_neg_one, Real.rpow_neg_one]
       exact inv_anti₀ (by norm_num) hq2
     exact hle1.trans (hle2.trans (by norm_num))
-  have hhas := hasSum_localPowerSeries_eval R_v W_v (norm_absNorm_cpow_neg_lt_inv_sqrt (s := s) v (by linarith))
+  have hhas := hasSum_localPowerSeries_eval R_v W_v (lt_of_le_of_lt hz_bound (norm_absNorm_cpow_neg_lt_inv_sqrt (s := s) v (by linarith)))
   change HasSum (fun k : ℕ ↦ ((f_v.coeff k : ℤ) : ℂ) * z_v ^ k)
-    (numberFieldEulerFactor W s v) at hhas
+    (scaledNumberFieldEulerFactor W s v (u)) at hhas
   have hshift : HasSum (fun m : ℕ ↦ ((f_v.coeff (m + 1) : ℤ) : ℂ) * z_v ^ (m + 1))
-      (numberFieldEulerFactor W s v - 1) := by
+      (scaledNumberFieldEulerFactor W s v (u) - 1) := by
     have h1 := (hasSum_nat_add_iff' 1).mpr hhas
     have hc0 : f_v.constantCoeff = 1 := dvr_constantCoeff_localPowerSeries R_v W_v
     simpa [Finset.sum_range_one, PowerSeries.coeff_zero_eq_constantCoeff, hc0] using h1
@@ -1235,8 +1269,28 @@ theorem summable_norm_numberFieldEulerFactor_sub_one
         norm_tsum_le_tsum_norm hsum_norm
     _ ≤ ∑' m : ℕ, r_v * (((m : ℝ) + 2) * ((1 : ℝ) / 2) ^ m) :=
         Summable.tsum_le_tsum hterm_le hsum_norm (hhalf_sum.mul_left r_v)
-    _ = C * (v.asIdeal.absNorm : ℝ) ^ (-(s.re - (1 : ℝ) / 2)) := by
-        rw [tsum_mul_left, hr_eq, mul_comm]
+    _ = r_v * C := by rw [tsum_mul_left]
+    _ ≤ C * (v.asIdeal.absNorm : ℝ) ^ (-(s.re - (1 : ℝ) / 2)) := by
+        rw [mul_comm r_v C]
+        exact mul_le_mul_of_nonneg_left hr_le (tsum_nonneg fun _ => by positivity)
+
+/-- On the Hasse convergence half-plane, the scaled Euler-factor
+deviations are summable across all finite places. -/
+theorem summable_norm_scaledNumberFieldEulerFactor_sub_one
+    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) {s : ℂ}
+    (hs : (3 : ℝ) / 2 < s.re)
+    (u : HeightOneSpectrum (𝓞 K) → ℂ) (hu : ∀ v, ‖u v‖≤1) :
+    Summable (fun v : HeightOneSpectrum (𝓞 K) ↦ ‖scaledNumberFieldEulerFactor W s v (u v) - 1‖) := by
+  obtain ⟨C,_,hC⟩ := exists_norm_scaledNumberFieldEulerFactor_bound W
+  refine Summable.of_nonneg_of_le (fun _=>norm_nonneg _) (fun v=>hC s hs v (u v) (hu v)) ?_
+  exact (FinPlace.summable_absNorm K (by linarith : (1:ℝ)<s.re-(1:ℝ)/2)).mul_left C
+
+/-- The ordinary Euler bound is the multiplier-one case. -/
+theorem summable_norm_numberFieldEulerFactor_sub_one
+    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) {s : ℂ}
+    (hs : (3 : ℝ) / 2 < s.re) :
+    Summable (fun v : HeightOneSpectrum (𝓞 K) ↦ ‖numberFieldEulerFactor W s v - 1‖) := by
+  simpa using summable_norm_scaledNumberFieldEulerFactor_sub_one W hs (fun _=>1) (by simp)
 
 /-- `numberFieldEulerFactor W s` is unconditionally `Multipliable` on `{3 / 2 < s.re}`. -/
 theorem multipliable_numberFieldEulerFactor

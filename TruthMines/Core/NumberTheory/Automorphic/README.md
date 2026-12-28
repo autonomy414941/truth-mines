@@ -523,6 +523,15 @@ subrepresentations. Discrete spectral decomposition, Strong
 Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
 lift remain separate work.
 
+The pure class-field arithmetic of the Hecke norm kernel, its
+Artin-reciprocity isomorphism and cardinality, and the all-place
+scalar Artin Euler projection now live in the lightweight module
+[HeckeBaseChangeKernel.lean](HeckeBaseChangeKernel.lean). The
+existing `BaseChange` module reexports the same declarations,
+without changes to their namespace, statements or instances. This
+lets elliptic arithmetic use the kernel without importing
+principal-series or Rankin–Selberg machinery.
+
 ## The global cuspidal Petersson realization
 
 [Global/CuspidalSummand.lean](Global/CuspidalSummand.lean) uses the actual

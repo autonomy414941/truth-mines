@@ -1,7 +1,7 @@
 # Integer certificate for the five-candidate mixed systems
 
-This family discharges [`Five.Certificate`](../../TruthMines/MetricVoting/Five/Certificate.lean).
-The [proof guide](../../TruthMines/MetricVoting/Five/README.md) gives the
+This family discharges [`Five.Certificate`](../../TruthMines/Results/MetricVoting/Five/Certificate.lean).
+The [proof guide](../../TruthMines/Results/MetricVoting/Five/README.md) gives the
 theorem and the reduction to this finite statement. All steps from a cover
 to a lottery on an arbitrary electorate are proved in Lean. The check here
 constructs such covers for every required profile and omitted singleton.
@@ -40,12 +40,12 @@ zero. It discards a list if any pair lacks a reversal of the identity
 order. It retains the lexicographically first list of each orbit.
 Indeed any relabeling making the identity occur sends some ranking $a$
 to the identity, so acts on every $b$ as $a^{-1}\circ b$.
-This gives 980,508 supports. [Bridge.lean](../../TruthMines/MetricVoting/Five/Bridge.lean)
+This gives 980,508 supports. [Bridge.lean](../../TruthMines/Results/MetricVoting/Five/Bridge.lean)
 already handles any smaller support, including the zero frequencies.
 
 ## Reconstructing the tests
 
-[`Required`](../../TruthMines/MetricVoting/Five/Rays.lean) asks for a
+[`Required`](../../TruthMines/Results/MetricVoting/Five/Rays.lean) asks for a
 nonnegative bias with one zero determined by three independent active
 equations in the other four coordinates. An equation is either a tie
 between two coordinates or a tie between two ordered pairs attaining
@@ -139,7 +139,7 @@ $t$ and $d_t$ the maximum drop. Compute
 
 $$U_{ij} = \sum_t R_i(t) \sum_c Q_j(c) (2500 l_t(c)-1329 d_t).$$
 
-This is [`cross`](../../TruthMines/MetricVoting/Five/Certificate.lean)
+This is [`cross`](../../TruthMines/Results/MetricVoting/Five/Certificate.lean)
 for the normalized row multiplied by $2500\sum_c x_c>0$.
 Check every diagonal on first binding a vertex to its frequency vector.
 Each must be nonpositive. At a leaf check every unordered pair. With
@@ -157,7 +157,7 @@ $$4\alpha_i\alpha_j b\le -\alpha_i^2 U_{ii}-\alpha_j^2 U_{jj}.$$
 Summing over the ten pairs uses each diagonal four times. Thus the
 quadratic form is nonpositive. For nonzero frequencies the response can
 be normalized. This calculation, the bisection argument and the treatment
-of zero weights are in [Cone.lean](../../TruthMines/MetricVoting/Five/Cone.lean).
+of zero weights are in [Cone.lean](../../TruthMines/Results/MetricVoting/Five/Cone.lean).
 
 ## Encoding and bounds
 

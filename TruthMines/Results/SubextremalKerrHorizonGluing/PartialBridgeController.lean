@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.RaychaudhuriControl
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrDoubleNullEnds
 
 @[expose] public section
 
@@ -12,8 +13,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
-
-set_option backward.isDefEq.respectTransparency false
 
 /-! #### 3.4 Exterior Boyer–Lindquist Outgoing Expansion Positivity (`M₁ ≥ 0`, `|a₁| ≤ M₁`, `r₁ > r_+`) -/
 
@@ -120,7 +119,7 @@ private lemma blCollarDmin_pos {M₁ a₁ r₁ : ℝ}
 private lemma bilinForm4_basisVec4 (M0 : Matrix (Fin 4) (Fin 4) ℝ) (A B : Fin 4) :
     bilinForm4 M0 (basisVec4 A) (basisVec4 B) = M0 A B := by
   unfold bilinForm4
-  fin_cases A <;> fin_cases B <;> simp [Fin.sum_univ_four, basisVec4_apply]
+  fin_cases A <;> fin_cases B <;> simp [basisVec4_apply]
 
 private lemma sum_bilin_deriv_basisVec4
     (fd G0 : Fin 4 → Fin 4 → ℝ) (dVA dVB : Fin 4 → ℝ) (A B : Fin 4) :
@@ -200,10 +199,9 @@ private lemma kerrIngoingPolarMetric4_fderiv_azim_and_rad
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     · dsimp only [g_K, y₀, y_val, p_den, D_kerr, H_val, Q_val, kerrIngoingPolarMetric4,
         stereoSym2OfPolarData4]
-      simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      simp only [Fin.isValue,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three]
+        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, mkVec4_one, mkVec4_two, mkVec4_three]
       simp [kerrIngoingPolarData4]
       try ring
   let rot : ℝ → Vec4 := fun θ =>
@@ -227,8 +225,7 @@ private lemma kerrIngoingPolarMetric4_fderiv_azim_and_rad
     change HasDerivAt (fun θ : ℝ => eLp ![vK₁ + θ, r₁, X * Real.cos θ - Y * Real.sin θ,
       X * Real.sin θ + Y * Real.cos θ]) (eLp ![1, 0, -Y, X]) 0
     refine eLp.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_pi.mpr fun i => ?_)
-    fin_cases i <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons]
+    fin_cases i <;> simp only
     · simpa using (hasDerivAt_id (0 : ℝ)).const_add vK₁
     · exact hasDerivAt_const 0 r₁
     · exact hu_rot
@@ -250,7 +247,7 @@ private lemma kerrIngoingPolarMetric4_fderiv_azim_and_rad
             (H_val + (2 * (X * Real.cos θ - Y * Real.sin θ) ^ 2 / p_den) * Q_val) := by
         ext θ
         dsimp only [g_K, kerrIngoingPolarMetric4, stereoSym2OfPolarData4]
-        simp only [Fin.reduceFinMk, Fin.isValue, Matrix.of_apply, Matrix.cons_val_two,
+        simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_two,
           Matrix.head_cons, Matrix.tail_cons]
         have hr1 : rot θ 1 = r₁ := by simp [rot]
         rw [hr1, hy_rot θ, hp_rot θ]
@@ -282,7 +279,7 @@ private lemma kerrIngoingPolarMetric4_fderiv_azim_and_rad
             (X * Real.sin θ + Y * Real.cos θ) / p_den ^ 3) * Q_val := by
         ext θ
         dsimp only [g_K, kerrIngoingPolarMetric4, stereoSym2OfPolarData4]
-        simp only [Fin.reduceFinMk, Fin.isValue, Matrix.of_apply, Matrix.cons_val_two,
+        simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_two,
           Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
         have hr1 : rot θ 1 = r₁ := by simp [rot]
         rw [hr1, hy_rot θ, hp_rot θ]
@@ -309,7 +306,7 @@ private lemma kerrIngoingPolarMetric4_fderiv_azim_and_rad
             (H_val + (2 * (X * Real.sin θ + Y * Real.cos θ) ^ 2 / p_den) * Q_val) := by
         ext θ
         dsimp only [g_K, kerrIngoingPolarMetric4, stereoSym2OfPolarData4]
-        simp only [Fin.reduceFinMk, Fin.isValue, Matrix.of_apply, Matrix.cons_val_three,
+        simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_three,
           Matrix.head_cons, Matrix.tail_cons]
         have hr1 : rot θ 1 = r₁ := by simp [rot]
         rw [hr1, hy_rot θ, hp_rot θ]
@@ -759,7 +756,7 @@ private lemma blCollarDelta0_pderiv1_ge {M₁ a₁ r₁ : ℝ}
         ext t
         have hpt : projH4 (z + t • basisVec4 1) = z + t • basisVec4 1 :=
           projH4_eq_self (by simp [z, basisVec4_apply])
-        simp [slicePair4, bilinForm4, hpt, Finset.mul_sum, mul_assoc]
+        simp [slicePair4, bilinForm4, hpt, mul_assoc]
       rw [hfn_eq]
       have hsum_hd := HasDerivAt.fun_sum fun μ (_ : μ ∈ Finset.univ) =>
         HasDerivAt.fun_sum fun ν (_ : ν ∈ Finset.univ) => by
@@ -1062,8 +1059,7 @@ theorem exists_boyerLindquistExpandingCollarData4 {M₁ a₁ r₁ : ℝ}
             (g_K b (Φ₀ b (projH4 w)) μ ν * sliceTangentVec4 (Φ₀ b) j w μ) *
               sliceTangentVec4 (Φ₀ b) l w ν := by
         ext w
-        simp [slicePair4, bilinForm4, projH4_idem, sliceTangentVec4_projH4,
-          Finset.mul_sum, mul_assoc]
+        simp [slicePair4, bilinForm4, projH4_idem, sliceTangentVec4_projH4, mul_assoc]
       rw [hfn]
       exact ContDiffAt.sum fun μ _ => ContDiffAt.sum fun ν _ =>
         ((hg_comp_cd μ ν).mul (((coordCLM4 μ).contDiff.contDiffAt).comp z₀ (hV_cd j))).mul

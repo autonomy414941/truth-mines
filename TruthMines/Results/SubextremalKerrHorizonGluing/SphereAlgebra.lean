@@ -13,40 +13,7 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
-/-! #### Smooth Multipliers, All-Order Sobolev Banach Algebra (`s ≥ 3`), and Nonlinear Analytic Calculus -/
-
-lemma banach_hasSum_of_norm_bounded {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {f : ℕ → E} {g : ℕ → ℝ} (hg : Summable g) (h : ∀ n : ℕ, ‖f n‖ ≤ g n) :
-    HasSum f (∑' n : ℕ, f n) :=
-  (Summable.of_norm_bounded hg h).hasSum
-
-lemma banach_norm_tsum_le {E : Type*}
-    [NormedAddCommGroup E] {f : ℕ → E} {g : ℕ → ℝ}
-    (hg : Summable g) (h : ∀ n : ℕ, ‖f n‖ ≤ g n) :
-    ‖∑' n : ℕ, f n‖ ≤ ∑' n : ℕ, g n := by
-  have hfn : Summable (fun n : ℕ => ‖f n‖) :=
-    Summable.of_nonneg_of_le (fun n => norm_nonneg (f n)) h hg
-  exact (norm_tsum_le_tsum_norm hfn).trans (Summable.tsum_le_tsum h hfn hg)
-
-lemma banach_map_tsum {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {f : ℕ → E} {g : ℕ → ℝ} (hg : Summable g) (h : ∀ n : ℕ, ‖f n‖ ≤ g n)
-    (L : E →L[ℝ] F) :
-    L (∑' n : ℕ, f n) = ∑' n : ℕ, L (f n) :=
-  (((Summable.of_norm_bounded hg h).hasSum).mapL L).tsum_eq.symm
-
-lemma banach_tsum_sub {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {f₁ f₂ : ℕ → E} {g₁ g₂ : ℕ → ℝ}
-    (hg₁ : Summable g₁) (h₁ : ∀ n : ℕ, ‖f₁ n‖ ≤ g₁ n)
-    (hg₂ : Summable g₂) (h₂ : ∀ n : ℕ, ‖f₂ n‖ ≤ g₂ n) :
-    (∑' n : ℕ, f₁ n) - (∑' n : ℕ, f₂ n) = ∑' n : ℕ, (f₁ n - f₂ n) :=
-  (((Summable.of_norm_bounded hg₁ h₁).hasSum).sub
-    ((Summable.of_norm_bounded hg₂ h₂).hasSum)).tsum_eq.symm
+/-! ### Smooth multipliers and the Sobolev algebra on the sphere -/
 
 noncomputable def extendBilinCompletion {P E : Type*}
     [SeminormedAddCommGroup P] [NormedSpace ℝ P]
@@ -66,30 +33,6 @@ lemma extendBilinCompletion_eq {P E : Type*}
   unfold extendBilinCompletion
   rw [ContinuousLinearMap.extend_eq _ hd hui]
   rfl
-
-lemma norm_extendBilinCompletion_le {P E : Type*}
-    [SeminormedAddCommGroup P] [NormedSpace ℝ P]
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (ι : P →L[ℝ] E) (hd : DenseRange ι) (hui : IsUniformInducing ι)
-    (hnorm_ι : ∀ p : P, ‖ι p‖ = ‖p‖)
-    (B₀ : P →ₗ[ℝ] (E →L[ℝ] E)) (C : ℝ)
-    (hB₀ : ∀ p : P, ‖B₀ p‖ ≤ C * ‖p‖) (u v : E) :
-    ‖extendBilinCompletion ι B₀ C hB₀ u v‖ ≤ C * ‖u‖ * ‖v‖ := by
-  let B := extendBilinCompletion ι B₀ C hB₀
-  have hop : ‖B u‖ ≤ C * ‖u‖ := by
-    have hcl : IsClosed {w : E | ‖B w‖ ≤ C * ‖w‖} :=
-      isClosed_le (continuous_norm.comp B.continuous) (continuous_const.mul continuous_norm)
-    have hsub : Set.range ι ⊆ {w : E | ‖B w‖ ≤ C * ‖w‖} := by
-      rintro _ ⟨p, rfl⟩
-      change ‖B (ι p)‖ ≤ C * ‖ι p‖
-      dsimp [B]
-      rw [extendBilinCompletion_eq ι hd hui B₀ C hB₀ p, hnorm_ι p]
-      exact hB₀ p
-    have huniv : closure (Set.range ι) = Set.univ := hd.closure_eq
-    have hu_mem : u ∈ closure (Set.range ι) := by rw [huniv]; trivial
-    exact (closure_minimal hsub hcl) hu_mem
-  calc ‖B u v‖ ≤ ‖B u‖ * ‖v‖ := ContinuousLinearMap.le_opNorm _ v
-    _ ≤ (C * ‖u‖) * ‖v‖ := mul_le_mul_of_nonneg_right hop (norm_nonneg v)
 
 lemma clm_eq_of_dense_range {X E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -116,132 +59,12 @@ lemma clm_bilin_eq_of_dense {X E F G : Type*}
     B₁ = B₂ :=
   clm_eq_of_dense_range hdE fun x => clm_eq_of_dense_range hdF (h x)
 
-lemma banach_fixed_point_of_iter {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
-    (T : E → E) {C r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
-    (h0 : ‖T 0‖ ≤ C)
-    (hlip : ∀ x y : E, ‖x‖ ≤ C / (1 - r) → ‖y‖ ≤ C / (1 - r) →
-      ‖T x - T y‖ ≤ r * ‖x - y‖) :
-    ∃ z : E, ‖z‖ ≤ C / (1 - r) ∧ T z = z := by
-  have hC0 : 0 ≤ C := (norm_nonneg _).trans h0
-  have h1mr : 0 < 1 - r := sub_pos.mpr hr1
-  let x : ℕ → E := fun n => Nat.iterate T n 0
-  have hx_succ : ∀ n : ℕ, x (n + 1) = T (x n) := fun n =>
-    Function.iterate_succ_apply' T n 0
-  have hgeom_le : ∀ n : ℕ, C * (∑ k ∈ Finset.range n, r ^ k) ≤ C / (1 - r) := by
-    intro n
-    rw [le_div_iff₀ h1mr, mul_assoc, geom_sum_mul_neg]
-    refine mul_le_of_le_one_right hC0 ?_
-    have hrn : 0 ≤ r ^ n := pow_nonneg hr0 n
-    linarith
-  have hiter : ∀ n : ℕ,
-      ‖x n‖ ≤ C * (∑ k ∈ Finset.range n, r ^ k) ∧
-      ‖x (n + 1) - x n‖ ≤ C * r ^ n := by
-    intro n
-    induction n with
-    | zero =>
-      dsimp [x]
-      simp only [Function.iterate_zero, id_eq, norm_zero, Finset.range_zero,
-        Finset.sum_empty, mul_zero, le_rfl, true_and, Function.iterate_one, sub_zero,
-        pow_zero, mul_one]
-      exact h0
-    | succ n ih =>
-      obtain ⟨hxn, hdiff_n⟩ := ih
-      have hxn1_sum : ‖x (n + 1)‖ ≤ C * (∑ k ∈ Finset.range (n + 1), r ^ k) := by
-        have htri : ‖x (n + 1)‖ ≤ ‖x n‖ + ‖x (n + 1) - x n‖ := by
-          simpa using norm_add_le (x n) (x (n + 1) - x n)
-        calc ‖x (n + 1)‖ ≤ ‖x n‖ + ‖x (n + 1) - x n‖ := htri
-          _ ≤ C * (∑ k ∈ Finset.range n, r ^ k) + C * r ^ n := add_le_add hxn hdiff_n
-          _ = C * (∑ k ∈ Finset.range (n + 1), r ^ k) := by
-              rw [Finset.sum_range_succ]; ring
-      refine ⟨hxn1_sum, ?_⟩
-      have hlhs : x (n + 1 + 1) - x (n + 1) = T (x (n + 1)) - T (x n) :=
-        congrArg₂ (· - ·) (hx_succ (n + 1)) (hx_succ n)
-      rw [hlhs]
-      calc ‖T (x (n + 1)) - T (x n)‖
-          ≤ r * ‖x (n + 1) - x n‖ :=
-            hlip (x (n + 1)) (x n) (hxn1_sum.trans (hgeom_le (n + 1)))
-              (hxn.trans (hgeom_le n))
-        _ ≤ r * (C * r ^ n) := mul_le_mul_of_nonneg_left hdiff_n hr0
-        _ = C * r ^ (n + 1) := by rw [pow_succ']; ring
-  have hcauchy : CauchySeq x := by
-    refine cauchySeq_of_le_geometric r C hr1 fun n => ?_
-    rw [dist_comm, dist_eq_norm]
-    exact (hiter n).2
-  obtain ⟨z, hz_tend⟩ := cauchySeq_tendsto_of_complete hcauchy
-  have hz_norm : ‖z‖ ≤ C / (1 - r) :=
-    le_of_tendsto (continuous_norm.tendsto z |>.comp hz_tend)
-      (Filter.Eventually.of_forall fun n => (hiter n).1.trans (hgeom_le n))
-  refine ⟨z, hz_norm, ?_⟩
-  suffices h0_dist : ‖T z - z‖ = 0 from sub_eq_zero.mp (norm_eq_zero.mp h0_dist)
-  refine le_antisymm ?_ (norm_nonneg _)
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  rw [zero_add]
-  obtain ⟨N₀, hN₀⟩ := Metric.tendsto_atTop.mp hz_tend (ε / 2) (half_pos hε)
-  have hd0 : ‖x N₀ - z‖ < ε / 2 := by rw [← dist_eq_norm]; exact hN₀ N₀ le_rfl
-  have hd1 : ‖x (N₀ + 1) - z‖ < ε / 2 := by
-    rw [← dist_eq_norm]; exact hN₀ (N₀ + 1) (Nat.le_succ N₀)
-  have hTz : ‖T z - x (N₀ + 1)‖ ≤ r * ‖z - x N₀‖ := by
-    rw [hx_succ N₀]
-    exact hlip z (x N₀) hz_norm ((hiter N₀).1.trans (hgeom_le N₀))
-  rw [norm_sub_rev] at hd0
-  calc ‖T z - z‖
-      ≤ ‖T z - x (N₀ + 1)‖ + ‖x (N₀ + 1) - z‖ := by
-        simpa using norm_add_le (T z - x (N₀ + 1)) (x (N₀ + 1) - z)
-    _ ≤ r * ‖z - x N₀‖ + ‖x (N₀ + 1) - z‖ := add_le_add hTz le_rfl
-    _ ≤ 1 * (ε / 2) + ε / 2 :=
-        add_le_add (mul_le_mul (le_of_lt hr1) (le_of_lt hd0) (norm_nonneg _) zero_le_one)
-          (le_of_lt hd1)
-    _ = ε := by ring
-
 /-- Pointwise reciprocal of a strictly positive `SmoothSphereFn`. -/
 noncomputable def SmoothSphereFn.invOfPos (a : SmoothSphereFn)
     (ha : ∀ (b : Bool) (p : Pt2), 0 < a.chart b p) : SmoothSphereFn where
   chart b p := (a.chart b p)⁻¹
   smooth b := (a.smooth b).inv fun p => ne_of_gt (ha b p)
   transition p hp := by rw [a.transition p hp]
-
-lemma SmoothSphereFn.mul_invOfPos (a : SmoothSphereFn)
-    (ha : ∀ (b : Bool) (p : Pt2), 0 < a.chart b p) :
-    a * a.invOfPos ha = 1 := by
-  ext b p
-  dsimp [SmoothSphereFn.invOfPos]
-  exact mul_inv_cancel₀ (ne_of_gt (ha b p))
-
-/-- Pointwise square root of a strictly positive `SmoothSphereFn`. -/
-noncomputable def SmoothSphereFn.sqrtOfPos (a : SmoothSphereFn)
-    (ha : ∀ (b : Bool) (p : Pt2), 0 < a.chart b p) : SmoothSphereFn where
-  chart b p := Real.sqrt (a.chart b p)
-  smooth b := contDiff_iff_contDiffAt.mpr fun p =>
-    (a.smooth b).contDiffAt.sqrt (ne_of_gt (ha b p))
-  transition p hp := by rw [a.transition p hp]
-
-lemma SmoothSphereFn.sqrtOfPos_mul_self (a : SmoothSphereFn)
-    (ha : ∀ (b : Bool) (p : Pt2), 0 < a.chart b p) :
-    (a.sqrtOfPos ha) * (a.sqrtOfPos ha) = a := by
-  ext b p
-  dsimp [SmoothSphereFn.sqrtOfPos]
-  exact Real.mul_self_sqrt (le_of_lt (ha b p))
-
-lemma SmoothSphereFn.ofDiskSmooth_pos (f : Bool → Pt2 → ℝ)
-    (hf_smooth : ∀ b : Bool, ContDiffOn ℝ smoothOrder (f b) (stereoDisk2 4))
-    (hf_trans : ∀ p : Pt2, (1 / 4 : ℝ) < normSq2 p → normSq2 p < 4 →
-      f false (stereoTransition2 p) = f true p)
-    (hf_pos : ∀ (b : Bool), ∀ p ∈ stereoDisk2 4, 0 < f b p)
-    (b : Bool) (p : Pt2) :
-    0 < (SmoothSphereFn.ofDiskSmooth f hf_smooth hf_trans).chart b p := by
-  by_cases hp : normSq2 p < 4
-  · rw [SmoothSphereFn.ofDiskSmooth_eq_on_disk4 f hf_smooth hf_trans b hp]
-    exact hf_pos b p hp
-  · have hge : 4 ≤ normSq2 p := not_lt.mp hp
-    have hne : normSq2 p ≠ 0 := ne_of_gt (by linarith)
-    have hpsi0 : psiStereo2 p = 0 := psiStereo2_eq_zero_of_ge (by linarith)
-    have hτ_mem : stereoTransition2 p ∈ stereoDisk2 4 := by
-      change normSq2 (stereoTransition2 p) < 4
-      rw [normSq2_stereoTransition2 hne, div_lt_iff₀ (by linarith : 0 < normSq2 p)]
-      linarith
-    dsimp [SmoothSphereFn.ofDiskSmooth]
-    rw [hpsi0, zero_mul, zero_add, sub_zero, one_mul, ite_eq_right_iff.mpr fun h0 => absurd h0 hne]
-    exact hf_pos (!b) (stereoTransition2 p) hτ_mem
 
 lemma SmoothSphereFn.halfTurnLinear_mul (f g : SmoothSphereFn) :
     SmoothSphereFn.halfTurnLinear (f * g) =
@@ -395,28 +218,6 @@ lemma evalChartH_mulSmoothCLM {s : ℕ} (hs : 2 ≤ s) (a : SmoothSphereFn)
         dsimp [L₁, L₂]
         simp only [_root_.smul_apply, mulSmoothCLM_smooth, evalIterPDerivCLM_smooth, iterPDeriv,
           SmoothSphereFn.mul_chart, a.transition_bool b hne, smul_eq_mul])) u
-
-lemma killLH_mulSmoothCLM (j : Fin 3) (a : SmoothSphereFn) (s : ℕ) (u : SphereH (s + 1)) :
-    killLH j s (mulSmoothCLM a (s + 1) u) =
-      mulSmoothCLM (killL j a) s (sphereIncl (s + 1) s (Nat.le_succ s) u) +
-      mulSmoothCLM a s (killLH j s u) := by
-  let L₁ : SphereH (s + 1) →L[ℝ] SphereH s := (killLH j s).comp (mulSmoothCLM a (s + 1))
-  let L₂ : SphereH (s + 1) →L[ℝ] SphereH s :=
-    (mulSmoothCLM (killL j a) s).comp (sphereIncl (s + 1) s (Nat.le_succ s)) +
-    (mulSmoothCLM a s).comp (killLH j s)
-  exact congrFun (congrArg DFunLike.coe (clm_eq_of_smoothToSphereH_eq (L₁ := L₁) (L₂ := L₂)
-    fun f => by
-      dsimp [L₁, L₂]
-      simp [killL_mul, smoothToSphereH_add])) u
-
-lemma halfTurnCLM_mulSmoothCLM (a : SmoothSphereFn) (s : ℕ) (u : SphereH s) :
-    halfTurnCLM s (mulSmoothCLM a s u) =
-      mulSmoothCLM (SmoothSphereFn.halfTurnLinear a) s (halfTurnCLM s u) := by
-  let L₁ : SphereH s →L[ℝ] SphereH s := (halfTurnCLM s).comp (mulSmoothCLM a s)
-  let L₂ : SphereH s →L[ℝ] SphereH s :=
-    (mulSmoothCLM (SmoothSphereFn.halfTurnLinear a) s).comp (halfTurnCLM s)
-  exact congrFun (congrArg DFunLike.coe (clm_eq_of_smoothToSphereH_eq (L₁ := L₁) (L₂ := L₂)
-    fun f => by dsimp [L₁, L₂]; simp [SmoothSphereFn.halfTurnLinear_mul])) u
 
 /-! #### Sobolev Banach Algebra `sphereMulCLM` on `SphereH s` (`s ≥ 3`) -/
 
@@ -673,86 +474,9 @@ lemma sphereMulCLM_smooth_left {s : ℕ} (hs : 3 ≤ s) (f : SmoothSphereFn) :
       smoothToSphereH s (f * g) := by
   rw [sphereMulCLM_smooth_left, mulSmoothCLM_smooth]
 
-lemma sphereMulCLM_add_left {s : ℕ} (hs : 3 ≤ s) (u₁ u₂ v : SphereH s) :
-    sphereMulCLM s hs (u₁ + u₂) v =
-      sphereMulCLM s hs u₁ v + sphereMulCLM s hs u₂ v := by
-  rw [map_add, _root_.add_apply]
-
-lemma sphereMulCLM_sub_left {s : ℕ} (hs : 3 ≤ s) (u₁ u₂ v : SphereH s) :
-    sphereMulCLM s hs (u₁ - u₂) v =
-      sphereMulCLM s hs u₁ v - sphereMulCLM s hs u₂ v := by
-  rw [map_sub, _root_.sub_apply]
-
-lemma norm_sphereMulCLM_le {s : ℕ} (hs : 3 ≤ s) (u v : SphereH s) :
-    ‖sphereMulCLM s hs u v‖ ≤ sphereAlgConst s * ‖u‖ * ‖v‖ := by
-  unfold sphereMulCLM
-  exact norm_extendBilinCompletion_le
-    (UniformSpace.Completion.toComplL : SpherePreH s →L[ℝ] SphereH s)
-    UniformSpace.Completion.denseRange_coe
-    (UniformSpace.Completion.isUniformInducing_coe _)
-    (fun p => (preToSphereHLI s).norm_map p)
-    (sphereMulPreLM s) (sphereAlgConst s) _ u v
-
-lemma sphereMulCLM_comm {s : ℕ} (hs : 3 ≤ s) (u v : SphereH s) :
-    sphereMulCLM s hs u v = sphereMulCLM s hs v u := by
-  have heq : sphereMulCLM s hs = (sphereMulCLM s hs).flip :=
-    clm_bilin_eq_of_dense (denseRange_smoothToSphereH s) (denseRange_smoothToSphereH s)
-      fun f g => by
-        change sphereMulCLM s hs (smoothToSphereH s f) (smoothToSphereH s g) =
-          sphereMulCLM s hs (smoothToSphereH s g) (smoothToSphereH s f)
-        rw [sphereMulCLM_smooth, sphereMulCLM_smooth, mul_comm]
-  exact congrFun (congrArg DFunLike.coe (congrFun (congrArg DFunLike.coe heq) u)) v
-
-lemma sphereMulCLM_sq_sub_sq {s : ℕ} (hs : 3 ≤ s) (x y : SphereH s) :
-    sphereMulCLM s hs x x - sphereMulCLM s hs y y =
-      sphereMulCLM s hs (x + y) (x - y) := by
-  rw [map_sub, sphereMulCLM_add_left, sphereMulCLM_add_left, sphereMulCLM_comm hs y x]
-  abel
-
-lemma sphereMulCLM_assoc {s : ℕ} (hs : 3 ≤ s) (u v w : SphereH s) :
-    sphereMulCLM s hs (sphereMulCLM s hs u v) w =
-      sphereMulCLM s hs u (sphereMulCLM s hs v w) := by
-  have h1 : ∀ (f : SmoothSphereFn),
-      ((sphereMulCLM s hs).flip w).comp (sphereMulCLM s hs (smoothToSphereH s f)) =
-      (sphereMulCLM s hs (smoothToSphereH s f)).comp ((sphereMulCLM s hs).flip w) := by
-    intro f
-    have hfg : ∀ g : SmoothSphereFn,
-        ((sphereMulCLM s hs).flip w) (sphereMulCLM s hs (smoothToSphereH s f) (smoothToSphereH s g)) =
-        sphereMulCLM s hs (smoothToSphereH s f) (((sphereMulCLM s hs).flip w) (smoothToSphereH s g)) := by
-      intro g
-      let L₁ : SphereH s →L[ℝ] SphereH s :=
-        sphereMulCLM s hs (smoothToSphereH s (f * g))
-      let L₂ : SphereH s →L[ℝ] SphereH s :=
-        (sphereMulCLM s hs (smoothToSphereH s f)).comp (sphereMulCLM s hs (smoothToSphereH s g))
-      have heq_w := congrFun (congrArg DFunLike.coe
-        (clm_eq_of_smoothToSphereH_eq (L₁ := L₁) (L₂ := L₂) fun h => by
-          dsimp [L₁, L₂]; simp [mul_assoc])) w
-      simpa [L₁, L₂] using heq_w
-    exact clm_eq_of_smoothToSphereH_eq hfg
-  let B₁ : SphereH s →L[ℝ] SphereH s :=
-    ((sphereMulCLM s hs).flip w).comp ((sphereMulCLM s hs).flip v)
-  let B₂ : SphereH s →L[ℝ] SphereH s :=
-    (sphereMulCLM s hs).flip (sphereMulCLM s hs v w)
-  exact congrFun (congrArg DFunLike.coe
-    (clm_eq_of_smoothToSphereH_eq (L₁ := B₁) (L₂ := B₂) fun f => by
-      dsimp [B₁, B₂]
-      exact congrFun (congrArg DFunLike.coe (h1 f)) v)) u
-
 /-- Multiplicative identity `1 ∈ SphereH s`. -/
 noncomputable def sphereOneH (s : ℕ) : SphereH s :=
   smoothToSphereH s 1
-
-@[simp] lemma sphereMulCLM_one_left {s : ℕ} (hs : 3 ≤ s) (u : SphereH s) :
-    sphereMulCLM s hs (sphereOneH s) u = u := by
-  unfold sphereOneH
-  rw [sphereMulCLM_smooth_left]
-  exact congrFun (congrArg DFunLike.coe
-    (clm_eq_of_smoothToSphereH_eq (L₁ := mulSmoothCLM 1 s)
-      (L₂ := ContinuousLinearMap.id ℝ (SphereH s)) fun g => by simp)) u
-
-@[simp] lemma sphereMulCLM_one_right {s : ℕ} (hs : 3 ≤ s) (u : SphereH s) :
-    sphereMulCLM s hs u (sphereOneH s) = u := by
-  rw [sphereMulCLM_comm, sphereMulCLM_one_left]
 
 lemma evalChartH_sphereOneH {s : ℕ} (hs : 2 ≤ s) (b : Bool) (p : Pt2) :
     evalChartH s hs (sphereOneH s) b p = 1 := by
@@ -785,188 +509,9 @@ lemma evalChartH_sphereMulCLM {s : ℕ} (hs : 3 ≤ s) (u v : SphereH s)
   · exact hbox_ev b p hp
   · exact hbox_ev (!b) (stereoTransition2 p) _
 
-lemma halfTurnCLM_sphereMulCLM {s : ℕ} (hs : 3 ≤ s) (u v : SphereH s) :
-    halfTurnCLM s (sphereMulCLM s hs u v) =
-      sphereMulCLM s hs (halfTurnCLM s u) (halfTurnCLM s v) := by
-  let B₁ : SphereH s →L[ℝ] SphereH s →L[ℝ] SphereH s :=
-    ((ContinuousLinearMap.compL ℝ (SphereH s) (SphereH s) (SphereH s))
-      (halfTurnCLM s)).comp (sphereMulCLM s hs)
-  let B₂ : SphereH s →L[ℝ] SphereH s →L[ℝ] SphereH s :=
-    (((ContinuousLinearMap.compL ℝ (SphereH s) (SphereH s) (SphereH s)).flip
-      (halfTurnCLM s)).comp (sphereMulCLM s hs)).comp (halfTurnCLM s)
-  have heq := clm_bilin_eq_of_dense (denseRange_smoothToSphereH s) (denseRange_smoothToSphereH s)
-    (B₁ := B₁) (B₂ := B₂) fun f g => by
-      dsimp [B₁, B₂]
-      simp [SmoothSphereFn.halfTurnLinear_mul]
-  exact congrFun (congrArg DFunLike.coe (congrFun (congrArg DFunLike.coe heq) u)) v
-
-lemma killLH_sphereMulCLM {s : ℕ} (hs : 3 ≤ s) (j : Fin 3) (u v : SphereH (s + 1)) :
-    killLH j s (sphereMulCLM (s + 1) (by omega) u v) =
-      sphereMulCLM s hs (killLH j s u) (sphereIncl (s + 1) s (Nat.le_succ s) v) +
-      sphereMulCLM s hs (sphereIncl (s + 1) s (Nat.le_succ s) u) (killLH j s v) := by
-  let B₁ : SphereH (s + 1) →L[ℝ] SphereH (s + 1) →L[ℝ] SphereH s :=
-    ((ContinuousLinearMap.compL ℝ (SphereH (s + 1)) (SphereH (s + 1)) (SphereH s))
-      (killLH j s)).comp (sphereMulCLM (s + 1) (by omega))
-  let B₂ : SphereH (s + 1) →L[ℝ] SphereH (s + 1) →L[ℝ] SphereH s :=
-    (((ContinuousLinearMap.compL ℝ (SphereH (s + 1)) (SphereH s) (SphereH s)).flip
-      (sphereIncl (s + 1) s (Nat.le_succ s))).comp (sphereMulCLM s hs)).comp (killLH j s) +
-    (((ContinuousLinearMap.compL ℝ (SphereH (s + 1)) (SphereH s) (SphereH s)).flip
-      (killLH j s)).comp (sphereMulCLM s hs)).comp (sphereIncl (s + 1) s (Nat.le_succ s))
-  have heq := clm_bilin_eq_of_dense
-    (denseRange_smoothToSphereH (s + 1)) (denseRange_smoothToSphereH (s + 1))
-    (B₁ := B₁) (B₂ := B₂) fun f g => by
-      dsimp [B₁, B₂]
-      simp [killL_mul, smoothToSphereH_add]
-  exact congrFun (congrArg DFunLike.coe (congrFun (congrArg DFunLike.coe heq) u)) v
-
-/-- Algebra power `u^n` in `SphereH s` (`s ≥ 3`). -/
-noncomputable def spherePow (s : ℕ) (hs : 3 ≤ s) (u : SphereH s) : ℕ → SphereH s
-  | 0 => sphereOneH s
-  | n + 1 => sphereMulCLM s hs u (spherePow s hs u n)
-
-lemma norm_spherePow_succ_le {s : ℕ} (hs : 3 ≤ s) (u : SphereH s) (n : ℕ) :
-    ‖spherePow s hs u (n + 1)‖ ≤ (sphereAlgConst s) ^ n * ‖u‖ ^ (n + 1) := by
-  induction n with
-  | zero =>
-    simp [spherePow]
-  | succ n ih =>
-    simp only [spherePow]
-    calc ‖sphereMulCLM s hs u (sphereMulCLM s hs u (spherePow s hs u n))‖
-        ≤ sphereAlgConst s * ‖u‖ * ‖spherePow s hs u (n + 1)‖ :=
-          norm_sphereMulCLM_le hs u (spherePow s hs u (n + 1))
-      _ ≤ sphereAlgConst s * ‖u‖ * ((sphereAlgConst s) ^ n * ‖u‖ ^ (n + 1)) :=
-          mul_le_mul_of_nonneg_left ih
-            (mul_nonneg (le_of_lt (sphereAlgConst_pos s)) (norm_nonneg u))
-      _ = (sphereAlgConst s) ^ (n + 1) * ‖u‖ ^ (n + 2) := by
-          rw [pow_succ, pow_succ]; ring
-
-lemma evalChartH_spherePow {s : ℕ} (hs : 3 ≤ s) (u : SphereH s) (n : ℕ)
-    (b : Bool) (p : Pt2) :
-    evalChartH s (by omega) (spherePow s hs u n) b p =
-      (evalChartH s (by omega) u b p) ^ n := by
-  induction n with
-  | zero => simp [spherePow, evalChartH_sphereOneH]
-  | succ n ih =>
-    simp only [spherePow, evalChartH_sphereMulCLM, ih, pow_succ']
-
-lemma spherePow_sub_eq {s : ℕ} (hs : 3 ≤ s) (u v : SphereH s) :
-    ∀ n : ℕ,
-      spherePow s hs u n - spherePow s hs v n =
-        sphereMulCLM s hs (u - v)
-          (∑ k ∈ Finset.range n,
-            sphereMulCLM s hs (spherePow s hs u k) (spherePow s hs v (n - 1 - k))) := by
-  intro n
-  induction n with
-  | zero =>
-    simp [spherePow]
-  | succ n ih =>
-    rw [Finset.sum_range_succ']
-    simp only [Nat.succ_sub_one, Nat.sub_zero, map_add]
-    have hsplit :
-        spherePow s hs u (n + 1) - spherePow s hs v (n + 1) =
-          sphereMulCLM s hs u (spherePow s hs u n - spherePow s hs v n) +
-          sphereMulCLM s hs (u - v) (spherePow s hs v n) := by
-      simp only [spherePow]
-      rw [map_sub, sphereMulCLM_sub_left]
-      abel
-    rw [hsplit, ih]
-    congr 1
-    · rw [← sphereMulCLM_assoc hs u (u - v),
-          sphereMulCLM_comm hs u (u - v),
-          sphereMulCLM_assoc hs (u - v) u]
-      congr 1
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun k hk => ?_
-      have hk_lt : k < n := Finset.mem_range.mp hk
-      have hsub : n - (k + 1) = n - 1 - k := by omega
-      rw [hsub, ← sphereMulCLM_assoc hs u (spherePow s hs u k)]
-      rfl
-    · simp [spherePow]
-
-lemma norm_spherePow_add_two_sub_le {s : ℕ} (hs : 3 ≤ s) {u v : SphereH s} {R : ℝ}
-    (hR : 0 ≤ R) (hu : ‖u‖ ≤ R) (hv : ‖v‖ ≤ R) (n : ℕ) :
-    ‖spherePow s hs u (n + 2) - spherePow s hs v (n + 2)‖ ≤
-      ((n : ℝ) + 2) * (sphereAlgConst s) ^ (n + 1) * R ^ n *
-        (‖u‖ + ‖v‖) * ‖u - v‖ := by
-  let B := sphereAlgConst s
-  have hB1 : 1 ≤ B := one_le_sphereAlgConst s
-  have hB_pos : 0 < B := sphereAlgConst_pos s
-  rw [spherePow_sub_eq hs u v (n + 2)]
-  calc ‖sphereMulCLM s hs (u - v)
-          (∑ k ∈ Finset.range (n + 2),
-            sphereMulCLM s hs (spherePow s hs u k) (spherePow s hs v (n + 1 - k)))‖
-      ≤ B * ‖u - v‖ *
-          ‖∑ k ∈ Finset.range (n + 2),
-            sphereMulCLM s hs (spherePow s hs u k) (spherePow s hs v (n + 1 - k))‖ :=
-        norm_sphereMulCLM_le hs _ _
-    _ ≤ B * ‖u - v‖ *
-          ∑ k ∈ Finset.range (n + 2),
-            ‖sphereMulCLM s hs (spherePow s hs u k) (spherePow s hs v (n + 1 - k))‖ :=
-        mul_le_mul_of_nonneg_left (norm_sum_le _ _)
-          (mul_nonneg (le_of_lt hB_pos) (norm_nonneg _))
-    _ ≤ B * ‖u - v‖ *
-          ∑ _k ∈ Finset.range (n + 2), (B ^ n * R ^ n * (‖u‖ + ‖v‖)) := by
-        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k hk => ?_)
-          (mul_nonneg (le_of_lt hB_pos) (norm_nonneg _))
-        have hk_le : k ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-        rcases Nat.eq_zero_or_pos k with rfl | hk_pos
-        · simp only [spherePow, sphereMulCLM_one_left, Nat.sub_zero]
-          calc ‖spherePow s hs v (n + 1)‖
-              ≤ B ^ n * ‖v‖ ^ (n + 1) := norm_spherePow_succ_le hs v n
-            _ = B ^ n * ‖v‖ ^ n * ‖v‖ := by rw [pow_succ]; ring
-            _ ≤ B ^ n * R ^ n * (‖u‖ + ‖v‖) := by
-                refine mul_le_mul
-                  (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg v) hv n)
-                    (pow_nonneg (le_of_lt hB_pos) n))
-                  (by linarith [norm_nonneg u]) (norm_nonneg v)
-                  (mul_nonneg (pow_nonneg (le_of_lt hB_pos) n) (pow_nonneg hR n))
-        · by_cases htop : k = n + 1
-          · subst htop
-            simp only [Nat.sub_self, spherePow, sphereMulCLM_one_right]
-            calc ‖sphereMulCLM s hs u (spherePow s hs u n)‖
-                ≤ B ^ n * ‖u‖ ^ (n + 1) := norm_spherePow_succ_le hs u n
-              _ = B ^ n * ‖u‖ ^ n * ‖u‖ := by rw [pow_succ]; ring
-              _ ≤ B ^ n * R ^ n * (‖u‖ + ‖v‖) := by
-                  refine mul_le_mul
-                    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg u) hu n)
-                      (pow_nonneg (le_of_lt hB_pos) n))
-                    (by linarith [norm_nonneg v]) (norm_nonneg u)
-                    (mul_nonneg (pow_nonneg (le_of_lt hB_pos) n) (pow_nonneg hR n))
-          · obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hk_pos)
-            have hm_pos : 0 < n + 1 - (k' + 1) := by omega
-            obtain ⟨m', hm'⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hm_pos)
-            have hsum_idx : k' + (m' + 1) = n := by omega
-            rw [hm']
-            calc ‖sphereMulCLM s hs (spherePow s hs u (k' + 1)) (spherePow s hs v (m' + 1))‖
-                ≤ B * ‖spherePow s hs u (k' + 1)‖ * ‖spherePow s hs v (m' + 1)‖ :=
-                  norm_sphereMulCLM_le hs _ _
-              _ ≤ B * (B ^ k' * ‖u‖ ^ (k' + 1)) * (B ^ m' * ‖v‖ ^ (m' + 1)) := by
-                  refine mul_le_mul
-                    (mul_le_mul_of_nonneg_left (norm_spherePow_succ_le hs u k') (le_of_lt hB_pos))
-                    (norm_spherePow_succ_le hs v m')
-                    (norm_nonneg _)
-                    (mul_nonneg (le_of_lt hB_pos)
-                      (mul_nonneg (pow_nonneg (le_of_lt hB_pos) k') (pow_nonneg (norm_nonneg u) _)))
-              _ = B ^ (k' + (m' + 1)) * (‖u‖ ^ k' * ‖v‖ ^ (m' + 1)) * ‖u‖ := by
-                  rw [pow_add, pow_add, pow_one, pow_succ]; ring
-              _ ≤ B ^ n * R ^ n * (‖u‖ + ‖v‖) := by
-                  rw [hsum_idx]
-                  have hR_prod : ‖u‖ ^ k' * ‖v‖ ^ (m' + 1) ≤ R ^ n := by
-                    calc ‖u‖ ^ k' * ‖v‖ ^ (m' + 1)
-                        ≤ R ^ k' * R ^ (m' + 1) :=
-                          mul_le_mul
-                            (pow_le_pow_left₀ (norm_nonneg u) hu k')
-                            (pow_le_pow_left₀ (norm_nonneg v) hv (m' + 1))
-                            (pow_nonneg (norm_nonneg v) _)
-                            (pow_nonneg hR k')
-                      _ = R ^ n := by rw [← pow_add, hsum_idx]
-                  refine mul_le_mul
-                    (mul_le_mul_of_nonneg_left hR_prod (pow_nonneg (le_of_lt hB_pos) n))
-                    (by linarith [norm_nonneg v]) (norm_nonneg u)
-                    (mul_nonneg (pow_nonneg (le_of_lt hB_pos) n) (pow_nonneg hR n))
-    _ = ((n : ℝ) + 2) * B ^ (n + 1) * R ^ n * (‖u‖ + ‖v‖) * ‖u - v‖ := by
-        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_ofNat,
-            pow_succ]
-        ring
+lemma evalChartH_add {s : ℕ} (hs : 2 ≤ s) (w₁ w₂ : SphereH s) (b : Bool) (p : Pt2) :
+    evalChartH s hs (w₁ + w₂) b p = evalChartH s hs w₁ b p + evalChartH s hs w₂ b p := by
+  unfold evalChartH
+  split_ifs with hp <;> exact map_add _ w₁ w₂
 
 end TruthMines.SubextremalKerrHorizonGluing

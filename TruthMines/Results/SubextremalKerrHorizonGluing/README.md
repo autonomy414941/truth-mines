@@ -1,184 +1,178 @@
-# Subextremal Kerr horizon gluing
+# Characteristic gluing to subextremal Kerr event horizons
 
-[Statement.lean](Statement.lean) specifies the exact target.
-[Solution.lean](Solution.lean) proves the unconditional claim
+[Solution.lean](Solution.lean) proves the single claim in [Statement.lean](Statement.lean),
 `subextremal_kerr_event_horizon_characteristic_gluing`.
 
-## Scope
+Fix $k\ge 4$, an exterior Boyer–Lindquist sphere $(M_1,a_1,v_{K,1},r_1)$
+with $0\le |a_1|\le M_1$ and $r_1>r_+(M_1,a_1)$, and a final spin ratio
+$|\chi_f|<1$. There is a positive threshold $M_0$ such that **every**
+$M_f\ge M_0$ admits a characteristic bridge to the Kerr horizon
+$r=r_+(M_f,\chi_f M_f)$. The threshold may depend on all the fixed data,
+including the initial ingoing time and $\chi_f$. The starting sphere may
+lie in Minkowski, Schwarzschild or Kerr, including an extremal exterior.
 
-The target is the event-horizon case of Conjecture 1 in
-[Kehle and Unger, *Advances in Mathematics* 452 (2024)](https://arxiv.org/abs/2304.08455).
-For each fixed final spin ratio $|\chi_f|<1$ and sufficiently large final mass,
-one asks for characteristic gluing from an exact exterior Boyer–Lindquist
-sphere to $R_f=r_+(M_f,a_f)$. The starting data include Kerr, Schwarzschild
-and Minkowski. Other final radii and the extremal target are outside this claim.
+This resolves the event-horizon case at each fixed subextremal spin ratio
+of [Kehle–Unger, Conjecture 1, p. 7](https://arxiv.org/pdf/2304.08455#page=7).
+Other target radii, a threshold uniform up to extremality, evolution
+away from the characteristic hypersurface and generic weak cosmic
+censorship are outside the claim.
 
-The specification requires a two-chart $C^k$ Lorentzian metric, $k\ge4$,
-in double-null optical gauge. The Ricci tensor and its covariant derivative
-vanish on the outgoing null hypersurface. The full spacetime two-jets must
-match on collars at both ends. A vacuum development away from the
-hypersurface is a separate characteristic initial value problem. See
-[Luk (2012)](https://arxiv.org/abs/1107.0898) for local evolution.
+## The transverse matching problem
 
-Kehle and Unger treat very slow rotation. The extremal construction of
-[Czimek](https://arxiv.org/abs/2610.35836), Theorem A and p. 4, has zero
-surface gravity and explicitly excludes subextremal target spheres.
-Here the normalized spin parameter is $b=a_f/r_+$, with
-$\chi_f=2b/(1+b^2)$ and unit-mass surface gravity $\kappa=(1-b^2)/4>0$.
+[Kehle–Unger](https://arxiv.org/abs/2304.08455) treat very slow rotation.
+[Czimek, Theorem A](https://arxiv.org/pdf/2610.35836#page=4) treats the
+extremal horizon. At positive surface gravity the horizon equation fixes
+the incoming second fundamental form from intrinsic data
+([Remark 4.4](https://arxiv.org/pdf/2610.35836#page=19)).
+The first transverse tensor must therefore be recovered together with
+the second transverse data.
 
-## Proof map
+Write $b=a_f/r_+$. Then $\chi_f=2b/(1+b^2)$ and the unit-mass surface
+gravity is $(1-b^2)/4>0$. The proof constructs a nonlinear family at this
+fixed $b$, corrects two tensor defects simultaneously, and restores the
+physical mass and horizon generator. [KerrHorizon](KerrHorizon.lean)
+proves the vacuum, chart transition, Killing and surface-gravity identities
+for the explicit metric.
 
-- [KerrHorizon](KerrHorizon.lean) proves the vacuum, transition and Killing
-  horizon assertions. [PartialBridgeController](PartialBridgeController.lean)
-  supplies an expanding initial collar. [JetUniqueness](JetUniqueness.lean)
-  recovers the trace of the second transverse derivative from the normal
-  constraint when the lower data agree.
-- [FirstMomentEquiv](FirstMomentEquiv.lean) and
-  [SecondMomentEquiv](SecondMomentEquiv.lean) give the coupled shear–lapse
-  and fourth-order shear isomorphisms for every $|b|<1$. The proofs use
-  [latitude equations](LatitudeKernel.lean), regularity at both poles,
-  and finite normal jets for the transport calculations. The angular
-  spaces are invariant under a half-turn, so all even azimuthal modes enter.
-- [ClassicalFlow](ClassicalFlow.lean) realizes regular initial data satisfying
-  the Raychaudhuri constraint by the vacuum transport hierarchy.
-  [PulseOutput](PulseOutput.lean) identifies the terminal variations under
-  explicit support and incident-field hypotheses.
-- [TerminalCorrection](TerminalCorrection.lean) gives the local
-  correction. NativePulseData discharges its pulse and regularity
-  hypotheses for the actual history, making the first transverse defect
-  vanish and the lapse-corrected second defect pure trace on both disks.
-- [OpticalRicci](OpticalRicci.lean), [WindowGradient](WindowGradient.lean)
-  and [WindowBalance](WindowBalance.lean) compute the angular constraint,
-  its polarized forcing, and the time moments available for controlling it.
+Two factorizations keep the coordinate calculations short.
+[KerrPolarVacuum](KerrPolarVacuum.lean) reuses the two numerators of
+the radial and latitude derivatives of $g_{\varphi\varphi}$ in the
+connection and its divergence. [CylindricalCollar](CylindricalCollar.lean)
+writes the time, radial and azimuthal components of the second transverse
+coefficient using quartics in $X=(1+b^2)/(1+b^2 z^2)$. Differentiating the
+same polynomials gives the latitude entries of the Jacobian. The ten
+independent metric components use one pairing of Jacobian columns,
+carrying both derivatives along each ray.
 
-## Exact nonlinear assembly
+## Two moments, one latitude system
 
-- [EntranceSetup](EntranceSetup.lean) constructs the actual BL optical
-  collar and connectors for every sufficiently small inverse final mass.
-  [ConstituentHistories](ConstituentHistories.lean) supplies central control;
-  [EarlyFullHistory](EarlyFullHistory.lean) realizes the full vacuum jet.
-- [FinalAffineHistory](FinalAffineHistory.lean) constructs the affine
-  terminal history; [NativePulseData](NativePulseData.lean) verifies all
-  nonlinear pulse hypotheses for the actual history. Thus the endpoint
-  correction in [TerminalCorrection](TerminalCorrection.lean) applies
-  without assumed linear-response data.
-- [PositiveNeckJoin](PositiveNeckJoin.lean) pastes the two 19-coefficient
-  vacuum histories at a positive affine cut. [NativeTerminalFit](NativeTerminalFit.lean)
-  recovers the exact first and lapse-corrected second tensors on the
-  corrected cut, and [UnitEndCollar](UnitEndCollar.lean) identifies its
-  full metric two-jet against unit-mass Kerr. [EntrancePhysical](EntrancePhysical.lean)
-  undoes the entrance normalization and matches the original BL sphere.
-- [AssembledPhysical](AssembledPhysical.lean) restores the physical
-  final mass and Killing generator using exact positive coordinate
-  transformations and Kerr homothety. It establishes both collar matches
-  on a single characteristic vacuum bridge.
-- [Solution](Solution.lean) uses the inverse final mass bound and a
-  positive neck parameter selected inside the nonlinear correction
-  neighborhood, with independent shear control directions. It applies
-  the construction at each prescribed subextremal spin and every
-  sufficiently large final mass.
+The linearized controls give a coupled shear–lapse operator $Q$ and a
+fourth-order shear operator $P$. The proof of invertibility has three steps.
 
-This is the event-horizon subcase of Conjecture 1, not generic weak cosmic
-censorship or a new proof of off-hypersurface Einstein evolution.
+1. **Separate the transport.** [ModeJet](ModeJet.lean) represents the
+   normal derivatives of each mode by functions of latitude. The derivative
+   of order $j$ carries rate $\lambda+j\kappa$. Products use finite
+   convolutions and [ExpansionNormal](ExpansionNormal.lean) gives recurrences
+   for inversion and exponentiation. [ExpansionCheck](ExpansionCheck.lean)
+   reduces equality to a derivative-order bound and the three input columns.
+   The fourth-order tensor is checked in its [meridional](MomentMeridian.lean),
+   [mixed](MomentMixed.lean) and [azimuthal](MomentAzimuth.lean) components.
+   The value and derivative coefficients are checked separately to bound
+   the memory used by each exact kernel reduction.
+2. **Prove injectivity.** [LatitudeSystem](LatitudeSystem.lean) eliminates
+   the lapse from the first moment. Both moments now satisfy the same
+   coupled fourth-order system, with $\delta=(1-b^2)/2$ for $Q$ and
+   $\delta=1-b^2$ for $P$. Half-turn symmetry allows all $m\in2\mathbb Z$.
+   Exchanging the two helicities and reversing $b$ reduces negative $m$
+   to positive $m$. If $bm=0$, the four Euler factors give a bound of
+   at least $24$ against coupling at most $6$. The common supremum
+   therefore satisfies $M\le M/4$ ([LatitudeFour](LatitudeFour.lean)).
+   For $m\ge2$ and $b\ne0$, let $f,g$ be the regular amplitudes after
+   the [change of frame](LatitudePoles.lean). Put
+   $F=(1-z)^{m+2}f$, $G=(1+z)^{m+2}g$ and
 
-## Relation to geometric sphere data and local evolution
+   $$c(z)=6(\delta+i b m)\exp\left(2z\,\frac{m b^2-i b\delta}{1+b^2}\right).$$
 
-Kehle–Unger [Definitions 2.1–2.5](https://arxiv.org/pdf/2304.08455#page=9)
-describe the sphere metric, null second fundamental forms, lapse, torsion,
-connection derivatives, and transverse curvature in a chosen null frame.
-Here the two stereographic charts supply the sphere identifications.
-The lapse and angular metric are actual metric components; the connection
-and curvature data are determined by their ambient first and second
-derivatives. Equality of the full ambient metric two-jets under the
-orientation-preserving collar maps matches these induced $C^2$ sphere
-data in a common chart and in the corresponding null frames. The
-vanishing Ricci tensor and its first covariant derivative on the
-hypersurface encode the constraints used by the transport hierarchy.
-The normal scaling and generator reparameterization have strictly
-positive factors. At the initial cut the sphere embedding and positive
-radial velocity are required, not a specified numerical normalization of
-the radial derivative. At the terminal collar the generator is exactly
-the physical horizon Killing field. In the initial two-dimensional
-normal plane, the positive map determinant, angular cut identity and
-negative mixed null product fix the orientation of the pair; together
-with the positive radial derivative this selects the outgoing, rather
-than the time-reversed ingoing, direction.
+   The polar weights turn the two equations into
 
-The construction is for each fixed finite regularity $k\ge4$ and fixed
-strictly subextremal spin. The mass threshold may also depend on the
-initial ingoing time $v_{K,1}$; no uniform estimate as $k$ grows or
-$|\chi_f|\to1$ is stated. One can choose $k$ larger for a regularity
-reserve. For an actual off-hypersurface development, the intersecting
-transverse null segment can be taken from the initial Kerr side; the
-matching metric two-jets provide the corner data at the matched order.
-Higher-order characteristic regularity and the use of Luk's Theorem 1
-on compatible intersecting data are separate geometric/PDE steps, as in
-[Czimek, §12.4](https://arxiv.org/pdf/2610.35836#page=69).
-The formal claim does not assert that this later development has already
-been constructed or independently verified here.
+   $$F^{(4)}=-(1-z)^{m-2}c(z)g,\qquad
+   G^{(4)}=-(1+z)^{m-2}c(-z)f.$$
 
-## Adapted mechanisms and new steps
+   [LatitudePhase](LatitudePhase.lean) proves $b\,\operatorname{Im} c(z)>0$
+   throughout $|z|\le1$ for the entire range $0\le\delta\le1-b^2$.
+   In the derivative of the boundary form
 
-The construction builds on the nonperturbative rotating shear, scalar
-area junction, and backward-solved focusing tail of
-[Czimek, arXiv:2610.35836](https://arxiv.org/abs/2610.35836):
-Lemma 5.2 and §6.1 for the area junction, §5.4 and Lemma 5.5 for
-the tail, and §6 for the rotating shear. The tail equations here
-also accommodate a prescribed nonzero terminal velocity
-([GeneralBackwardOptics](GeneralBackwardOptics.lean)).
-For the central torsion the proof uses the native local controls
-in [TorsionInverse](TorsionInverse.lean) and
-[LocalMomentAssembly](LocalMomentAssembly.lean):
-two derivative-gaining windows and three annular correction windows
-per chart, with four reservoir windows to balance the scalar optical
-budget ([CentralExactControl](CentralExactControl.lean)).
-This controls compatible covectors of either sign and does not
-require a positive change in axial spin.
+   $$J=b\,\operatorname{Im}\left(F'''\overline G-F''\overline{G'}+F'\overline{G''}-F\overline{G'''}\right)$$
 
-Czimek already proves an all-frequency fourth-order angular isomorphism
-at the extremal horizon (Propositions 9.12–9.13 and Theorem 9.15) and
-a simultaneous nonlinear endpoint correction (§§9–10).
-The new nondegenerate target mechanism here extends the fourth-order
-shear moment inverse to every fixed $|b|<1$ and establishes the coupled
-shear–lapse inverse required at positive surface gravity. The exact
-simultaneous correction must recover the prescribed first transverse
-tensor as well as the second transverse data. The positive-neck
-vacuum-jet pasting and physical collar matching then close the
-characteristic bridge. The result is the fixed-spin,
-sufficiently-large-final-mass characteristic-data subcase of
-Conjecture 1; it does not assert a single mass threshold uniform
-over all spin ratios.
+   all mixed derivatives cancel. Hence $J'=-A|g|^2-B|f|^2$ with
+   $A,B>0$ on $(-1,1)$. Since $F$ and $G$ vanish through order three
+   at opposite poles, $J(-1)=J(1)=0$. Monotonicity forces both
+   amplitudes to vanish ([LatitudeRotation](LatitudeRotation.lean)).
+   [LatitudeKernel](LatitudeKernel.lean) also recovers the vanishing lapse.
+3. **Return to the sphere.** [ModeReduction](ModeReduction.lean) and
+   [SubextremalTeukolskyKernel](SubextremalTeukolskyKernel.lean) combine
+   injectivity with the Fredholm alternative for compact perturbations of
+   the principal isomorphisms. The
+   [compactness proof](SubextremalTeukolskyCompact.lean) uses
+   $D=\Delta$, $A=1-D$ and $B=D(D+2)/2$. The defect $2B-A^2=4D-1$
+   is lower order. Writing $C=2B-A^2$, the scalar remainders satisfy
 
-## Why positive surface gravity is a different target
+   $$R_Q=B/2-AC/4,\qquad R_{P,2}=A R_Q-DB/2,\qquad R_{P,1}=R_{P,2}-2DB.$$
 
-Czimek's extremal argument exploits the freedom in the incoming second
-fundamental form when the horizon equation degenerates. For nonzero
-surface gravity the analogous equation instead fixes that tensor in
-terms of intrinsic data (Remark 4.4). Thus matching the intrinsic target
-and invoking extremal gluing cannot supply the prescribed non-extremal
-first transverse tensor. The present construction uses the coupled
-shear–lapse and fourth-order shear moment inverses for each $|b|<1$,
-the exact central torsion control, and a positive-surface-gravity neck.
-The correction must eliminate both transverse defects for the genuine
-nonlinear family; subsequent vacuum-jet uniqueness and a positive
-physical generator change close the exact collar, rather than obtaining
-it by a singular limit from the extremal construction.
+   This expresses all three in terms of the same lower-order maps.
+   [FirstMomentEquiv](FirstMomentEquiv.lean) and
+   [SecondMomentEquiv](SecondMomentEquiv.lean) give continuous linear
+   equivalences at every natural Sobolev index.
 
-## Existing library interfaces
+Czimek's [Propositions 9.12–9.13](https://arxiv.org/pdf/2610.35836#page=54)
+and [Theorem 9.15](https://arxiv.org/pdf/2610.35836#page=57) establish the
+extremal fourth-order inverse. Here both inverses hold for each $|b|<1$.
 
-The spherical analytic auxiliary spaces are the finite-order Hilbert
-completion of smooth two-chart sphere functions with norms built from
-the rotation vector fields, together with the half-turn and low-mode
-subspaces used by the moment equations. They are not the Euclidean
-Fourier Bessel potential spaces or periodic Sobolev spaces currently
-provided by Mathlib and Core. The construction uses Mathlib's
-`UniformSpace.Completion`, bounded linear maps, Lax–Milgram and compact
-Fredholm alternative directly (see SphereCharts and SphereCompletion).
-The Lorentzian calculations reuse the existing BlackHoleUniqueness
-coordinate calculus, stereographic chart pullback and Bianchi
-identities. The required finite-regularity nineteen-coefficient
-double-null jet realization with the specified transverse normal data
-is a separate, problem-specific construction from the intrinsic
-open-set Raychaudhuri and horizon theorems in Core. These supporting
-modules are included for the single characteristic-gluing proof, not
-as new standalone foundation claims.
+## Constructing one bridge
+
+1. [EntranceSetup](EntranceSetup.lean) fixes an upper bound on the inverse
+   final mass and builds the expanding initial collar and connectors.
+   The construction adapts the area junction, rotating shear and focusing
+   tail in Czimek's [Lemma 5.2](https://arxiv.org/pdf/2610.35836#page=26),
+   [Lemma 5.5](https://arxiv.org/pdf/2610.35836#page=30) and Section 6.
+   [GeneralBackwardOptics](GeneralBackwardOptics.lean) allows prescribed
+   terminal velocity.
+2. [CentralExactControl](CentralExactControl.lean) matches torsion and the
+   scalar optical budget. On each of the two charts, the
+   [disk inverse](TorsionInverse.lean) supplies two derivative-gaining
+   controls. Cutting them off leaves an annular error. Three compactly supported
+   [quadratic gradients](AnnularTorsion.lean) correct it. Four further
+   windows balance the scalar cost and potential, giving $2(2+3)+4=14$
+   windows. [GlobalMomentAssembly](GlobalMomentAssembly.lean) combines these
+   corrections for compatible covectors of either sign.
+   [EarlyFullHistory](EarlyFullHistory.lean) realizes the vacuum jet.
+3. [FinalAffineHistory](FinalAffineHistory.lean) and
+   [NativePulseData](NativePulseData.lean) supply the actual nonlinear
+   histories and incident variations in the horizon parameter.
+   In [BlockCorrection](BlockCorrection.lean) the control derivative has
+   diagonal blocks $Q_{s+2},P_s$ and zero upper-right block. The lower-left
+   block can be any bounded map between the specified spaces. The inverse $L^{-1}$ of this
+   triangular map makes $q\mapsto q-L^{-1}R(q)$ a contraction on a small
+   closed ball ([ParametricCorrection](ParametricCorrection.lean),
+   [CollarContraction](CollarContraction.lean)).
+4. [TerminalCorrection](TerminalCorrection.lean) gives $\Delta K=0$ and
+   a pure-trace residual $\Delta H-2\Delta w_1 K_0$ on both disks.
+   [TerminalFullAngular](TerminalFullAngular.lean) recovers the missing
+   trace from the normal Ricci equation. The mass is already fixed when
+   [Solution](Solution.lean) chooses a positive neck parameter within the
+   correction neighborhood.
+5. [PositiveNeckJoin](PositiveNeckJoin.lean) matches all 19 coefficient
+   functions on the overlap. [EntrancePhysical](EntrancePhysical.lean)
+   and [UnitEndCollar](UnitEndCollar.lean) identify the two endpoint jets.
+   [AssembledPhysical](AssembledPhysical.lean) uses positive coordinate
+   changes and Kerr homothety to realize both on one physical bridge.
+
+## Geometric content and regularity
+
+The two stereographic disks cover the sphere. On their open neighborhoods
+the $C^k$ Lorentzian metric is in double-null gauge, including
+$(g^{-1})^{uu}=0$. Both $\mathrm{Ric}$ and $\nabla\mathrm{Ric}$ vanish
+on the outgoing null hypersurface. The initial cut has the specified
+angular embedding and positive radial velocity. The positive Jacobian
+and negative mixed null product fix its normal orientation. The final
+collar carries the physical Kerr Killing generator with its exact
+normalization.
+
+The lapse and angular metric are metric components. The first and second
+derivatives determine the connection and curvature in the corresponding
+null frames. Thus equality of ambient metric two-jets under the collar
+maps identifies the induced sphere data
+([Kehle–Unger, Definitions 2.1–2.5](https://arxiv.org/pdf/2304.08455#page=9)).
+The initial Kerr side supplies a transverse null segment with compatible
+corner data at the matched order. One may choose larger $k$ for a
+regularity reserve. Higher-order compatibility and subsequent vacuum
+evolution require separate arguments, as in
+[Luk, Theorem 1](https://arxiv.org/pdf/1107.0898#page=2) and
+[Czimek, Section 12.4](https://arxiv.org/pdf/2610.35836#page=69).
+
+[SphereCharts](SphereCharts.lean) and [SphereCompletion](SphereCompletion.lean)
+use rotation derivatives and Hilbert completion on the two-chart sphere.
+Their analytic inputs are Mathlib's `UniformSpace.Completion`,
+Lax–Milgram theorem and compact Fredholm alternative.
+The coordinate calculations reuse the stereographic and curvature
+calculus of `TruthMines.BlackHoleUniqueness`.

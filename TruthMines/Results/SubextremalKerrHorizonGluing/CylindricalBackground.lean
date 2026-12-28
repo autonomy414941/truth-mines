@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### 6B.2. Explicit 1D Cylindrical Background Jet, Chart-Independent Pullback, and North–South Gluing -/
 
 /-- Explicit 1D rational Stage-0..5 profiles of the stationary unit-mass subextremal Kerr horizon
@@ -165,10 +163,8 @@ lemma cylPullback_unitKerrVacJet_stage0_on (b : ℝ) (hb : |b| < 1) (c : Bool)
     unfold unitKerrW
     rw [h1m_q, h1p_q]
     cases c <;>
-      (simp only [poleSign, eq_self, Bool.false_eq_true, ↓reduceIte, one_mul, neg_one_mul,
-         sub_neg_eq_add, ← sub_eq_add_neg]
-       field_simp [h1m_ne, h1p_ne']
-       try ring)
+      (simp only [poleSign, eq_self, Bool.false_eq_true, ↓reduceIte, one_mul, neg_one_mul, ← sub_eq_add_neg]
+       field_simp [h1m_ne, h1p_ne'])
   have hW_ne : unitKerrW b q ≠ 0 := by rw [hW_q]; exact hSig_ne
   have h1p_ne : 1 + normSq2 q ≠ 0 := one_add_normSq2_ne_zero q
   have hcg_sx := unitKerrSlice_collarG_eq b (le_of_lt hb) c sx
@@ -201,7 +197,6 @@ lemma cylPullback_unitKerrVacJet_stage0_on (b : ℝ) (hb : |b| < 1) (c : Bool)
       2 * cylJac22 c x * cylJac32 c x * unitKerrHorG23 b q +
       (cylJac32 c x) ^ 2 * unitKerrHorG33 b q
     unfold unitKerrHorG22 unitKerrHorG23 unitKerrHorG33
-    change cylKerrG22_1D b (x 2) = _
     rw [hcomb]
     unfold cylKerrG22_1D unitKerrHorA0 unitKerrHorB0
     rw [hW_q, h1p_q, hdρ_sq, hρ_sq, hnorm_q, hρ_sq]
@@ -422,7 +417,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
     · simp [u2_cyl, basisVec4_apply, Fin.sum_univ_four]
     · simp only [u2_cyl, Fin.sum_univ_four, Fin.isValue, Fin.reduceFinMk, PiLp.add_apply,
         PiLp.smul_apply, smul_eq_mul, basisVec4_apply, Fin.reduceEq, ↓reduceIte, add_zero,
-        zero_add, zero_mul, mul_zero, one_mul, mul_one, Matrix.of_apply, Matrix.cons_val_two,
+        zero_add, mul_zero, mul_one, Matrix.of_apply, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
         Matrix.tail_cons, mkVec4_two]
       have hc1 : (Real.cos (p 3) / cylDrho c (q 2)) * (cylDrho c (q 2) * Real.cos (q 3)) =
@@ -435,7 +430,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
           Real.cos_sq_add_sin_sq (p 3)
     · simp only [u2_cyl, Fin.sum_univ_four, Fin.isValue, Fin.reduceFinMk, PiLp.add_apply,
         PiLp.smul_apply, smul_eq_mul, basisVec4_apply, Fin.reduceEq, ↓reduceIte, add_zero,
-        zero_add, zero_mul, mul_zero, one_mul, mul_one, Matrix.of_apply, Matrix.cons_val_two,
+        zero_add, mul_zero, mul_one, Matrix.of_apply, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
         Matrix.tail_cons, mkVec4_three]
       have hc1 : (Real.cos (p 3) / cylDrho c (q 2)) * (cylDrho c (q 2) * Real.sin (q 3)) =
@@ -457,7 +452,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
     · simp [u3_cyl, basisVec4_apply, Fin.sum_univ_four]
     · simp only [u3_cyl, Fin.sum_univ_four, Fin.isValue, Fin.reduceFinMk, PiLp.add_apply,
         PiLp.smul_apply, smul_eq_mul, basisVec4_apply, Fin.reduceEq, ↓reduceIte, add_zero,
-        zero_add, zero_mul, mul_zero, one_mul, mul_one, Matrix.of_apply, Matrix.cons_val_two,
+        zero_add, mul_zero, mul_one, Matrix.of_apply, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
         Matrix.tail_cons, mkVec4_two]
       have hc1 : (Real.sin (p 3) / cylDrho c (q 2)) * (cylDrho c (q 2) * Real.cos (q 3)) =
@@ -470,7 +465,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
           Real.cos_sq_add_sin_sq (p 3)
     · simp only [u3_cyl, Fin.sum_univ_four, Fin.isValue, Fin.reduceFinMk, PiLp.add_apply,
         PiLp.smul_apply, smul_eq_mul, basisVec4_apply, Fin.reduceEq, ↓reduceIte, add_zero,
-        zero_add, zero_mul, mul_zero, one_mul, mul_one, Matrix.of_apply, Matrix.cons_val_two,
+        zero_add, mul_zero, mul_one, Matrix.of_apply, Matrix.cons_val_two,
         Matrix.cons_val_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
         Matrix.tail_cons, mkVec4_three]
       have hc1 : (Real.sin (p 3) / cylDrho c (q 2)) * (cylDrho c (q 2) * Real.sin (q 3)) =
@@ -507,7 +502,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
     simp only [Fin.sum_univ_four, Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
       Matrix.tail_cons, PiLp.smul_apply, smul_eq_mul, mkVec4_zero, mkVec4_one, mkVec4_two,
-      mkVec4_three, mul_zero, zero_mul, add_zero, zero_add]
+      mkVec4_three, mul_zero, zero_mul, add_zero]
     field_simp [hb2_ne, hSig_ne, h1mz2_ne]; ring
   have hpair_V1 :
       bilinForm4 (kerrIngoingCylMetric4 1 (unitKerrSpin b) q) (cylPhi1 b p) ξ_cyl =
@@ -521,7 +516,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
     simp only [Fin.sum_univ_four, Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
       Matrix.tail_cons, PiLp.smul_apply, smul_eq_mul, mkVec4_zero, mkVec4_one, mkVec4_two,
-      mkVec4_three, mul_zero, zero_mul, add_zero, zero_add]
+      mkVec4_three, mul_zero, zero_mul, add_zero]
     field_simp [hb2_ne, hSig_ne]; ring
   have hpair_e2 :
       bilinForm4 (kerrIngoingCylMetric4 1 (unitKerrSpin b) q) (cylPhi1 b p) (basisVec4 2) = 0 := by
@@ -550,7 +545,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
     dsimp [u2_cyl, bilinForm4]
     have h1 := hpair_e2; have h2 := hpair_e3
     unfold bilinForm4 at h1 h2
-    simp only [Fin.sum_univ_four, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at h1 h2 ⊢
+    simp only [Fin.sum_univ_four] at h1 h2 ⊢
     linear_combination (Real.cos (p 3) / cylDrho c (q 2)) * h1 +
       (-Real.sin (p 3) / cylRho c (q 2)) * h2
   have hW_V3 : slicePair4 g_K Φ₀ sp W V₃ = 0 := by
@@ -558,7 +553,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
     dsimp [u3_cyl, bilinForm4]
     have h1 := hpair_e2; have h2 := hpair_e3
     unfold bilinForm4 at h1 h2
-    simp only [Fin.sum_univ_four, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at h1 h2 ⊢
+    simp only [Fin.sum_univ_four] at h1 h2 ⊢
     linear_combination (Real.sin (p 3) / cylDrho c (q 2)) * h1 +
       (Real.cos (p 3) / cylRho c (q 2)) * h2
   -- Deduce `W = nullSlicePhi1` from the 4 pairings on the slice tangent frame `{e_r, V₁, V₂, V₃}`:
@@ -580,7 +575,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
     simp only [Fin.sum_univ_four, Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
       Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
-      mul_zero, zero_mul, add_zero, zero_add]
+      mul_zero, zero_mul, add_zero]
     field_simp [hb2_ne, hSig_ne]; ring
   have hV1_e2 : bilinForm4 (kerrIngoingCylMetric4 1 (unitKerrSpin b) q) ξ_cyl (basisVec4 2) = 0 := by
     unfold bilinForm4 kerrIngoingCylMetric4 cylSym2OfPolarData4 kerrIngoingPolarData4 ξ_cyl
@@ -622,7 +617,7 @@ lemma fderiv_cylToStereo4_cylPhi1_eq_nullSlicePhi1 (b : ℝ) (hb : |b| < 1) (c :
   have her_im : fderiv ℝ (cylToStereo4 c) q (basisVec4 1) = basisVec4 1 := by
     ext α
     rw [hfderiv_vec (basisVec4 1) α, hjac_q]
-    fin_cases α <;> simp [basisVec4_apply, Fin.sum_univ_four]
+    fin_cases α <;> simp [basisVec4_apply]
   have hcr_val : slicePair4 g_K Φ₀ sp (basisVec4 1) V₁ =
       (1 + b ^ 2 * (p 2) ^ 2) / (1 + b ^ 2) := by
     rw [← her_im, ← hV1_im, hbilin]
@@ -1274,8 +1269,7 @@ lemma cylPullback_unitKerrVacJet_stage12_on (b : ℝ) (hb : |b| < 1) (c : Bool)
       intro s
       have hpr : projH4 (p + s • basisVec4 0) = p := by
         rw [hproj_shift0, projH4_eq_self hp0]
-      simp [cylPhiDeg1, hpr, hp0, basisVec4_apply, cylPhi0, cylPhi1, cylPhi1_1D, r_line, E, z,
-        mul_assoc]
+      simp [cylPhiDeg1, hpr, hp0, basisVec4_apply, cylPhi0, cylPhi1, cylPhi1_1D, r_line, E, z]
     have hray_jac : ∀ (s : ℝ) (μ : Fin 4),
         pderiv4 1 (fun w => cylPhiDeg1 b w μ) (p + s • basisVec4 0) =
           (mkVec4 1 0 0 (unitKerrOmH b)) μ + s * (unitKerrKappa b * E * cylPhi1_1D b z μ) ∧
@@ -1429,7 +1423,7 @@ lemma cylPullback_unitKerrVacJet_stage12_on (b : ℝ) (hb : |b| < 1) (c : Bool)
       rw [hDel0]
       dsimp only [Sig_s]
       rw [hr0]
-      simp only [mul_zero, zero_mul, add_zero, zero_add]
+      simp only [mul_zero, zero_mul, add_zero]
       unfold cylPhi1_1D unitKerrRPlus unitKerrSpin unitKerrOmH unitKerrKappa
       simp only [mkVec4_zero, mkVec4_one, mkVec4_three]
       field_simp [hb2_ne, hSig_ne]; ring
@@ -1492,7 +1486,7 @@ lemma cylPullback_unitKerrVacJet_stage12_on (b : ℝ) (hb : |b| < 1) (c : Bool)
       rw [hDel0]
       dsimp only [Sig_s]
       rw [hr0]
-      simp only [mul_zero, zero_mul, add_zero, zero_add]
+      simp only [mul_zero, zero_mul, zero_add]
       unfold cylPhi1DerivZ_1D cylKerrK23_1D unitKerrRPlus unitKerrSpin
       simp only [mkVec4_zero, mkVec4_one, mkVec4_three]
       field_simp [hb2_ne, hSig_ne]; ring

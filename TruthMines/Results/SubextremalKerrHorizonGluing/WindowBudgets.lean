@@ -174,10 +174,10 @@ theorem expense_integral (c : Bool) (x : X) (p : Pt2) {a d : ℝ}
     (∫ t in a..d,pack.expense c x (mkVec4 0 t p.1 p.2))=(d-a)/4+pack.opticalBill c x p := by
   let F (i : Fin n) (t : ℝ) := ((pack.W i).rhoV c x (mkVec4 0 t p.1 p.2))^2/4
   have hF (i : Fin n) : Continuous (F i) := (pack.W i).timeEnergy_cont c x p
-  have hSum : Continuous (fun t=>∑ i : Fin n,F i t) := continuous_finset_sum _ fun i _=>hF i
+  have hSum : Continuous (fun t=>∑ i : Fin n,F i t) := continuous_finsetSum _ fun i _=>hF i
   change (∫ t in a..d,(1/4:ℝ)+∑ i : Fin n,F i t)=_
   rw [intervalIntegral.integral_add intervalIntegrable_const (hSum.intervalIntegrable a d),
-    intervalIntegral.integral_finset_sum (fun i _=>(hF i).intervalIntegrable a d),intervalIntegral.integral_const]
+    intervalIntegral.integral_finsetSum (fun i _=>(hF i).intervalIntegrable a d),intervalIntegral.integral_const]
   simp_rw [show ∀ i,(∫ t in a..d,F i t)=(pack.W i).costAt c x p from
     fun i=>(pack.W i).cost_integral c x p (ha i) (hd i)]
   simp [opticalBill,smul_eq_mul]

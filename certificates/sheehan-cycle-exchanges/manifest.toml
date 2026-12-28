@@ -135,7 +135,7 @@ argv = [
   "-B",
   "-O",
   "-c",
-  "import csv, os, pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); rows = list(csv.DictReader(src.open(encoding='utf-8'))); rows[0]['cnf_sha256'] = ('0' if rows[0]['cnf_sha256'][0] != '0' else '1') + rows[0]['cnf_sha256'][1:]; req = rows[0]['required_chord_ids'].split(); w = csv.DictWriter(dst.open('w', encoding='utf-8', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows); cad = os.path.join(os.environ['CADICAL_DIR'], 'build', 'cadical'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], sys.argv[4], '--cadical', cad, '--drat-trim', 'drat-trim', '--table', str(dst), '--witnesses', sys.argv[5], '--require', *req]); raise SystemExit(proc.returncode)",
+  "import csv, os, pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); rows = list(csv.DictReader(src.open(encoding='utf-8'))); rows[0]['cnf_sha256'] = ('0' if rows[0]['cnf_sha256'][0] != '0' else '1') + rows[0]['cnf_sha256'][1:]; req = rows[0]['required_chord_ids'].split(); f = dst.open('w', encoding='utf-8', newline=''); w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows); f.close(); cad = os.path.join(os.environ['CADICAL_DIR'], 'build', 'cadical'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], sys.argv[4], '--cadical', cad, '--drat-trim', 'drat-trim', '--table', str(dst), '--witnesses', sys.argv[5], '--require', *req]); raise SystemExit(proc.returncode)",
   "{family_dir}/quadrilaterals.csv",
   "{tmp_dir}/tampered-hash.csv",
   "{family_dir}/replay_quadrilaterals.py",
@@ -143,4 +143,5 @@ argv = [
   "{family_dir}/quadrilaterals-witnesses.jsonl",
 ]
 timeout_seconds = 600
+expect_exit = 2
 expect_stderr_contains = ["DIMACS hash differs"]

@@ -19,13 +19,13 @@ private def mixedDifference :=
   (2*secondScale*twiceI) * reducedP yPhi - (positive.fourth - negative.fourth)
 
 private lemma mixedColumn0 : mixedDifference.checkUpTo 0 4 = true := by
-  decide +kernel
+  apply check_column_four <;> decide +kernel
 
 private lemma mixedColumn1 : mixedDifference.checkUpTo 1 4 = true := by
-  decide +kernel
+  apply check_column_four <;> decide +kernel
 
 private lemma mixedColumn2 : mixedDifference.checkUpTo 2 4 = true := by
-  decide +kernel
+  apply check_column_four <;> decide +kernel
 
 lemma cross_projection :
     Same ((2*secondScale*twiceI) * reducedP yPhi) (positive.fourth - negative.fourth) := by

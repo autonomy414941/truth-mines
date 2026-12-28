@@ -6,7 +6,7 @@ description = "Group scores for lotteries with low worst-case metric distortion 
 id = "group-score-distortion"
 summary = "Verify the scalar, small-group, and three-group partition inequalities giving distortion at most 2.12437422673 for any finite numbers of candidates and voters."
 tier = "standard"
-lean_reduction = ["TruthMines.MetricVoting.GroupScores.Main"]
+lean_reduction = ["TruthMines.Results.MetricVoting.GroupScores.Main"]
 
 [[claims.inputs]]
 path = "score.txt"

@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Disk
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 variable {s : ℕ}
 

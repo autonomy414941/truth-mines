@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.BackwardAffine
-public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPulseVariation
 public import TruthMines.Results.SubextremalKerrHorizonGluing.PulsePointwiseCalculus
+public import TruthMines.Results.SubextremalKerrHorizonGluing.AffinePulseRadius
 
 /-! Vanishing first area-radius variation on the entire affine interval, including V=0. -/
 

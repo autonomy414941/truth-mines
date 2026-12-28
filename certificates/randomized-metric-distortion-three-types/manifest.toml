@@ -6,7 +6,7 @@ description = "Quadratic bounds for randomized metric distortion with three dist
 id = "three-type-region"
 summary = "Verify the implication ThreeTypes.Certificate from leader and prefix inequalities to the neighborhood in ThreeTypes.Near."
 tier = "standard"
-lean_reduction = ["TruthMines.MetricVoting.ThreeTypes.Sharp"]
+lean_reduction = ["TruthMines.Results.MetricVoting.ThreeTypes.Sharp"]
 
 [[claims.inputs]]
 path = "triangles.txt"

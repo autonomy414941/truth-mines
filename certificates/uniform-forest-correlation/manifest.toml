@@ -1,10 +1,10 @@
 schema_version = 1
 family = "uniform-forest-correlation"
-description = "Negative pairwise edge correlation in uniform forests for all simple graphs up to ten vertices, plus series-substitution negative-coefficient bounds."
+description = "Negative pairwise edge correlation in uniform forests for all simple graphs up to ten vertices, plus series-substitution negative-coefficient bounds on 21 selected marked graphs and one length-12 coefficient."
 
 [[claims]]
 id = "series-and-census-witnesses"
-summary = "Verify series-substitution bounds, exact C++ census agreement on orders 1..5, Burnside counts on order 9, and all 34 order-9 and 36 order-10 minimum-gap witnesses."
+summary = "Verify series-substitution bounds on 21 selected marked graphs plus one length-12 coefficient, exact C++ census agreement on orders 1..5, Burnside counts on order 9, and all 34 order-9 and 36 order-10 minimum-gap witnesses."
 tier = "standard"
 
 [[claims.inputs]]
@@ -86,6 +86,84 @@ argv = [
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["witness forest count mismatch"]
+
+[[claims.checks]]
+name = "reject-non-biconnected-ten-vertex-witness"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "from pathlib import Path; import csv, subprocess, sys; src = Path(sys.argv[1]); dst = Path(sys.argv[2]) / 'bad10_nonbi.csv'; rows = list(csv.DictReader(src.open(encoding='utf-8'))); row = next(r for r in rows if r['edges'] == '13'); row['witness_graph6'] = 'I?BDAbr_?'; row['edge_e'] = '2-6'; row['edge_f'] = '3-7'; row['witness_forests'] = '4216'; row['min_nonzero_margin'] = '256'; f = dst.open('w', newline='', encoding='utf-8'); w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows); f.close(); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], sys.argv[4], str(dst), '--order', '10', '--biconnected-only', '--witnesses-only', '--skip-small']); sys.exit(proc.returncode)",
+  "{family_dir}/ten-vertices.csv",
+  "{tmp_dir}",
+  "{family_dir}/verify.py",
+  "{build_dir}/census",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["witness is not biconnected"]
+
+[[claims.checks]]
+name = "replay-witness-relabeled-positive"
+kind = "positive"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import csv, pathlib, sys; sys.path.insert(0, sys.argv[1]); import verify; rows = list(csv.DictReader(pathlib.Path(sys.argv[2]).open(encoding='utf-8'))); exp = next(r for r in rows if r['witness_graph6']); n, edges = verify.read_graph6(exp['witness_graph6']); swaps = [[b if i == a else (a if i == b else i) for i in range(n)] for a in range(n) for b in range(a + 1, n)]; perm = next(p for p in swaps if verify.encode_graph6(n, tuple(sorted((min(p[u], p[v]), max(p[u], p[v])) for u, v in edges))) != exp['witness_graph6']); g6 = verify.encode_graph6(n, tuple(sorted((min(perm[u], perm[v]), max(perm[u], perm[v])) for u, v in edges))); mp = lambda s: (lambda u, v: f'{min(perm[u], perm[v])}-{max(perm[u], perm[v])}')(*map(int, s.split('-'))); act = dict(exp, witness_graph6=g6, edge_e=mp(exp['edge_e']), edge_f=mp(exp['edge_f'])); verify.verify_replay_witness(act, exp, 9, False); print('PASS: relabeled replay witness')",
+  "{family_dir}",
+  "{family_dir}/nine-vertices.csv",
+]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = ["PASS: relabeled replay witness"]
+
+[[claims.checks]]
+name = "reject-graph6-trailing-chars"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; sys.path.insert(0, sys.argv[1]); import verify; verify.read_graph6('H???CA@?')",
+  "{family_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["malformed graph6 length"]
+
+[[claims.checks]]
+name = "reject-graph6-nonzero-padding"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import sys; sys.path.insert(0, sys.argv[1]); import verify; verify.read_graph6('I???????@')",
+  "{family_dir}",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["nonzero graph6 padding bits"]
+
+[[claims.checks]]
+name = "reject-replay-witness-nonbiconnected"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import csv, pathlib, sys; sys.path.insert(0, sys.argv[1]); import verify; rows = list(csv.DictReader(pathlib.Path(sys.argv[2]).open(encoding='utf-8'))); exp = next(r for r in rows if r['edges'] == '13'); act = dict(exp, witness_graph6='I?BDAbr_?', edge_e='2-6', edge_f='3-7', witness_forests='4216', min_nonzero_margin='256'); verify.verify_replay_witness(act, exp, 10, True)",
+  "{family_dir}",
+  "{family_dir}/ten-vertices.csv",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["regenerated witness is not biconnected"]
+
+[[claims.checks]]
+name = "reject-replay-witness-tampered-ratio"
+kind = "negative"
+argv = [
+  "{python}", "-E", "-B", "-O", "-c",
+  "import csv, pathlib, sys; sys.path.insert(0, sys.argv[1]); import verify; rows = list(csv.DictReader(pathlib.Path(sys.argv[2]).open(encoding='utf-8'))); exp = next(r for r in rows if r['witness_graph6']); n, edges = verify.read_graph6(exp['witness_graph6']); swaps = [[b if i == a else (a if i == b else i) for i in range(n)] for a in range(n) for b in range(a + 1, n)]; perm = next(p for p in swaps if verify.encode_graph6(n, tuple(sorted((min(p[u], p[v]), max(p[u], p[v])) for u, v in edges))) != exp['witness_graph6']); g6 = verify.encode_graph6(n, tuple(sorted((min(perm[u], perm[v]), max(perm[u], perm[v])) for u, v in edges))); mp = lambda s: (lambda u, v: f'{min(perm[u], perm[v])}-{max(perm[u], perm[v])}')(*map(int, s.split('-'))); act = dict(exp, witness_graph6=g6, edge_e=mp(exp['edge_e']), edge_f=mp(exp['edge_f'])); bad_exp = dict(exp, min_nonzero_margin=str(int(exp['min_nonzero_margin']) + 1)); verify.verify_replay_witness(act, bad_exp, 9, False)",
+  "{family_dir}",
+  "{family_dir}/nine-vertices.csv",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["regenerated witness margin ratio mismatch"]
 
 [[claims]]
 id = "full-nine-and-ten-vertex-census"

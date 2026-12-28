@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 3. Global `S²` Sobolev Hilbert Scale `SphereH s`, Rellich–Kondrachov Compactness, and Elliptic Shift -/
 
 /-- Pre-Hilbert wrapper around `SmoothSphereFn` equipped with the `s`-th `SO(3)` Sobolev inner
@@ -84,9 +82,6 @@ noncomputable instance (s : ℕ) : NormedAddCommGroup (SpherePreH s) :=
 
 noncomputable instance (s : ℕ) : InnerProductSpace ℝ (SpherePreH s) :=
   InnerProductSpace.ofCore (innerCore s).toCore
-
-lemma inner_def (s : ℕ) (u v : SpherePreH s) :
-    inner ℝ u v = sphereSobolevInner s u.val v.val := rfl
 
 lemma norm_sq_eq (s : ℕ) (u : SpherePreH s) :
     ‖u‖ ^ 2 = sphereSobolevInner s u.val u.val := by
@@ -258,14 +253,6 @@ lemma norm_extendSmoothCLM_apply_le (s r : ℕ) (T : SmoothSphereFn →ₗ[ℝ] 
   have habs := Real.sqrt_le_sqrt hsq
   rwa [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (mul_nonneg hC (norm_nonneg _))] at habs
 
-lemma opNorm_extendSmoothCLM_le (s r : ℕ) (T : SmoothSphereFn →ₗ[ℝ] SmoothSphereFn)
-    (C : ℝ) (hC : 0 ≤ C)
-    (hbound : ∀ f : SmoothSphereFn,
-      sphereSobolevInner r (T f) (T f) ≤ C ^ 2 * sphereSobolevInner s f f) :
-    ‖extendSmoothCLM s r T C hC hbound‖ ≤ C :=
-  ContinuousLinearMap.opNorm_le_bound _ hC
-    (norm_extendSmoothCLM_apply_le s r T C hC hbound)
-
 /-! #### Canonical Sobolev Embeddings `sphereIncl`, `killLH`, `sphereLapH`, and `oneSubSphereLapEquiv` -/
 
 /-- Canonical continuous Sobolev inclusion `H^s(S²) →L[ℝ] H^r(S²)` for `r ≤ s`. -/
@@ -281,10 +268,6 @@ lemma norm_sphereIncl_le (s r : ℕ) (hrs : r ≤ s) (u : SphereH s) :
     ‖sphereIncl s r hrs u‖ ≤ ‖u‖ := by
   unfold sphereIncl
   simpa using norm_extendSmoothCLM_apply_le s r LinearMap.id 1 zero_le_one _ u
-
-lemma opNorm_sphereIncl_le (s r : ℕ) (hrs : r ≤ s) :
-    ‖sphereIncl s r hrs‖ ≤ 1 :=
-  opNorm_extendSmoothCLM_le s r LinearMap.id 1 zero_le_one _
 
 @[simp] lemma sphereIncl_self (s : ℕ) :
     sphereIncl s s (le_refl s) = ContinuousLinearMap.id ℝ (SphereH s) := by
@@ -350,42 +333,10 @@ noncomputable def killLH (j : Fin 3) (s : ℕ) : SphereH (s + 1) →L[ℝ] Spher
     killLH j s (smoothToSphereH (s + 1) f) = smoothToSphereH s (killL j f) :=
   extendSmoothCLM_smooth (s + 1) s (killL j) 1 zero_le_one _ f
 
-lemma norm_killLH_le (j : Fin 3) (s : ℕ) (u : SphereH (s + 1)) :
-    ‖killLH j s u‖ ≤ ‖u‖ := by
-  unfold killLH
-  simpa using norm_extendSmoothCLM_apply_le (s + 1) s (killL j) 1 zero_le_one _ u
-
 lemma killLH_comp_sphereIncl (j : Fin 3) (s r : ℕ) (hrs : r ≤ s) :
     (killLH j r).comp (sphereIncl (s + 1) (r + 1) (Nat.succ_le_succ hrs)) =
       (sphereIncl s r hrs).comp (killLH j s) := by
   apply clm_eq_of_smoothToSphereH_eq; intro f; simp
-
-/-- All-order skew-symmetry `⟨L_j u, incl v⟩_s = -⟨incl u, L_j v⟩_s` for `u, v ∈ H^{s+1}(S²)`. -/
-theorem inner_killLH_skew (j : Fin 3) (s : ℕ) (u v : SphereH (s + 1)) :
-    inner ℝ (killLH j s u) (sphereIncl (s + 1) s (Nat.le_succ s) v) =
-      -inner ℝ (sphereIncl (s + 1) s (Nat.le_succ s) u) (killLH j s v) := by
-  have h_smooth_v : ∀ g : SmoothSphereFn,
-      inner ℝ (killLH j s u) (sphereIncl (s + 1) s (Nat.le_succ s) (smoothToSphereH (s + 1) g)) =
-        -inner ℝ (sphereIncl (s + 1) s (Nat.le_succ s) u)
-          (killLH j s (smoothToSphereH (s + 1) g)) := by
-    intro g
-    let Φ₁ : SphereH (s + 1) → ℝ := fun w =>
-      inner ℝ (killLH j s w) (sphereIncl (s + 1) s (Nat.le_succ s) (smoothToSphereH (s + 1) g))
-    let Φ₂ : SphereH (s + 1) → ℝ := fun w =>
-      -inner ℝ (sphereIncl (s + 1) s (Nat.le_succ s) w) (killLH j s (smoothToSphereH (s + 1) g))
-    refine congrFun (eq_of_smoothToSphereH_eq
-      ((killLH j s).continuous.inner continuous_const)
-      (((sphereIncl (s + 1) s _).continuous.inner continuous_const).neg) fun f => ?_) u
-    dsimp [Φ₁, Φ₂]
-    simp only [killLH_smooth, sphereIncl_smooth, inner_smoothToSphereH]
-    exact sphereSobolevInner_killL_skew s j f g
-  let Ψ₁ : SphereH (s + 1) → ℝ := fun w =>
-    inner ℝ (killLH j s u) (sphereIncl (s + 1) s (Nat.le_succ s) w)
-  let Ψ₂ : SphereH (s + 1) → ℝ := fun w =>
-    -inner ℝ (sphereIncl (s + 1) s (Nat.le_succ s) u) (killLH j s w)
-  exact congrFun (eq_of_smoothToSphereH_eq
-    (continuous_const.inner (sphereIncl (s + 1) s _).continuous)
-    ((continuous_const.inner (killLH j s).continuous).neg) h_smooth_v) v
 
 /-- Norm decomposition `‖u‖_{H^{s+1}}² = ‖incl u‖_{H^s}² + ∑_{j=0}^2 ‖L_j u‖_{H^s}²` on `SphereH (s + 1)`. -/
 theorem norm_sq_sphereH_succ (s : ℕ) (u : SphereH (s + 1)) :
@@ -746,7 +697,7 @@ theorem isCompactOperator_sphereIncl {r s : ℕ} (hrs : r < s) :
   rw [hcomp]
   exact (isCompactOperator_sphereIncl_succ r).comp_clm (sphereIncl s (r + 1) hrs)
 
-/-! #### `R_π` Half-Turn Involution and Parity Subspaces `SphereEvenH s` / `SphereOddH s` -/
+/-! #### `R_π` Half-Turn Involution and the Even Subspace `SphereEvenH s` -/
 
 /-- Isometric half-turn involution `R_π : SphereH s →L[ℝ] SphereH s`. -/
 noncomputable def halfTurnCLM (s : ℕ) : SphereH s →L[ℝ] SphereH s :=
@@ -765,11 +716,6 @@ noncomputable def halfTurnCLM (s : ℕ) : SphereH s →L[ℝ] SphereH s :=
     halfTurnCLM s (halfTurnCLM s u) = u := by
   rw [← ContinuousLinearMap.comp_apply, halfTurnCLM_comp_self]; rfl
 
-/-- `R_π` half-turn equivalence `SphereH s ≃L[ℝ] SphereH s`. -/
-noncomputable def halfTurnEquiv (s : ℕ) : SphereH s ≃L[ℝ] SphereH s :=
-  ContinuousLinearEquiv.equivOfInverse (halfTurnCLM s) (halfTurnCLM s)
-    (halfTurnCLM_involutive s) (halfTurnCLM_involutive s)
-
 /-- Orthogonal `R_π`-even projection `P_+ = (1 + R_π) / 2 : SphereH s →L[ℝ] SphereH s`. -/
 noncomputable def evenProjH (s : ℕ) : SphereH s →L[ℝ] SphereH s :=
   (1 / 2 : ℝ) • (ContinuousLinearMap.id ℝ (SphereH s) + halfTurnCLM s)
@@ -777,12 +723,6 @@ noncomputable def evenProjH (s : ℕ) : SphereH s →L[ℝ] SphereH s :=
 /-- Orthogonal `R_π`-odd projection `P_- = (1 - R_π) / 2 : SphereH s →L[ℝ] SphereH s`. -/
 noncomputable def oddProjH (s : ℕ) : SphereH s →L[ℝ] SphereH s :=
   (1 / 2 : ℝ) • (ContinuousLinearMap.id ℝ (SphereH s) - halfTurnCLM s)
-
-lemma evenProjH_add_oddProjH (s : ℕ) (u : SphereH s) :
-    evenProjH s u + oddProjH s u = u := by
-  simp only [evenProjH, oddProjH, _root_.smul_apply, _root_.add_apply,
-    _root_.sub_apply, ContinuousLinearMap.id_apply]
-  module
 
 lemma halfTurnCLM_evenProjH (s : ℕ) (u : SphereH s) :
     halfTurnCLM s (evenProjH s u) = evenProjH s u := by
@@ -799,32 +739,16 @@ lemma halfTurnCLM_oddProjH (s : ℕ) (u : SphereH s) :
 noncomputable def SphereEvenSubmodule (s : ℕ) : Submodule ℝ (SphereH s) :=
   LinearMap.ker ((halfTurnCLM s - ContinuousLinearMap.id ℝ (SphereH s)).toLinearMap)
 
-/-- Closed `R_π`-odd closed Hilbert subspace `{u ∈ SphereH s | R_π u = -u}` (mode parity `m ∈ 2ℤ + 1`). -/
-noncomputable def SphereOddSubmodule (s : ℕ) : Submodule ℝ (SphereH s) :=
-  LinearMap.ker ((halfTurnCLM s + ContinuousLinearMap.id ℝ (SphereH s)).toLinearMap)
-
 /-- Type alias for the `R_π`-even `H^s(S²)` Banach/Hilbert space. -/
 abbrev SphereEvenH (s : ℕ) : Type := ↥(SphereEvenSubmodule s)
-
-/-- Type alias for the `R_π`-odd `H^s(S²)` Banach/Hilbert space. -/
-abbrev SphereOddH (s : ℕ) : Type := ↥(SphereOddSubmodule s)
 
 instance (s : ℕ) : CompleteSpace (SphereEvenH s) := by
   have hcl : IsClosed (SphereEvenSubmodule s : Set (SphereH s)) :=
     (halfTurnCLM s - ContinuousLinearMap.id ℝ (SphereH s)).isClosed_ker
   exact hcl.completeSpace_coe
 
-instance (s : ℕ) : CompleteSpace (SphereOddH s) := by
-  have hcl : IsClosed (SphereOddSubmodule s : Set (SphereH s)) :=
-    (halfTurnCLM s + ContinuousLinearMap.id ℝ (SphereH s)).isClosed_ker
-  exact hcl.completeSpace_coe
-
 lemma mem_sphereEvenSubmodule_iff (s : ℕ) (u : SphereH s) :
     u ∈ SphereEvenSubmodule s ↔ halfTurnCLM s u = u := by
   simp [SphereEvenSubmodule, sub_eq_zero]
-
-lemma mem_sphereOddSubmodule_iff (s : ℕ) (u : SphereH s) :
-    u ∈ SphereOddSubmodule s ↔ halfTurnCLM s u = -u := by
-  simp [SphereOddSubmodule, add_eq_zero_iff_eq_neg]
 
 end TruthMines.SubextremalKerrHorizonGluing

@@ -78,14 +78,14 @@ theorem affineFrom_compatible {J : X→Bool→DoubleNullJetData4} {a : X→ℝ} 
     change (J x true).h23 (initSlice4 t z)=_ at e7
     change (J x true).w2 (initSlice4 t z)=_ at e8
     refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
-    · rw [e0] <;> ring
-    · rw [e1] <;> ring
-    · rw [e2] <;> ring
-    · rw [e3] <;> ring
-    · rw [e4] <;> ring
-    · rw [e5] <;> ring
-    · rw [e6] <;> ring
-    · rw [e7] <;> ring
-    · rw [e8] <;> ring
+    · rw [e0]; ring
+    · rw [e1]; ring
+    · rw [e2]; ring
+    · rw [e3]; ring
+    · rw [e4]; ring
+    · rw [e5]
+    · rw [e6]; ring
+    · rw [e7]; ring
+    · rw [e8]
 
 end TruthMines.SubextremalKerrHorizonGluing.Collar.IncomingCut

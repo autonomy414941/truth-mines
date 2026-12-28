@@ -18,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 abbrev Data (X : Type) := X → Pt2 → ℝ
 

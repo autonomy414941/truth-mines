@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.AffineRadiusVariation
+public import TruthMines.Results.SubextremalKerrHorizonGluing.PulsePointwiseCalculus
 
 /-! Calculus of first-order stationary families on an open part of a null cylinder. -/
 
@@ -109,15 +109,6 @@ lemma sum {ι : Type} (T : Finset ι) {F : ι→Family} (h : ∀ i∈T,ZeroVaria
     simp only [sum_insert hi]
     exact (h i (mem_insert_self _ _)).plus (ih fun j hj=>h j (mem_insert_of_mem hj))
 
-lemma prod {ι : Type} (T : Finset ι) {F : ι→Family} (h : ∀ i∈T,ZeroVariation U n (F i)) :
-    ZeroVariation U n (fun x z=>∏ i∈T,F i x z) := by
-  classical
-  induction T using Finset.induction_on with
-  | empty => simpa using (const (U:=U) (n:=n) 1)
-  | @insert i T hi ih =>
-    simp only [prod_insert hi]
-    exact (h i (mem_insert_self _ _)).times (ih fun j hj=>h j (mem_insert_of_mem hj))
-
 variable {g : ℝ→Sym2Field4}
 
 lemma determinant (hg : ∀ i j,ZeroVariation U n (fun t z=>g t z i j)) :
@@ -127,7 +118,7 @@ lemma determinant (hg : ∀ i j,ZeroVariation U n (fun t z=>g t z i j)) :
     funext t z
     rw [Matrix.det_apply']
     refine Finset.sum_congr rfl fun σ _=>?_
-    simp [Fin.prod_univ_four,Int.cast_smul_eq_zsmul,zsmul_eq_mul]
+    simp [Fin.prod_univ_four]
   rw [he]
   exact sum Finset.univ fun σ _=>((((hg (σ 0) 0).times (hg (σ 1) 1)).times (hg (σ 2) 2)).times
     (hg (σ 3) 3)).scale _

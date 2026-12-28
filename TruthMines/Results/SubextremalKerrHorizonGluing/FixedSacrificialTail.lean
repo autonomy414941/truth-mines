@@ -97,7 +97,6 @@ theorem exists_fixedTail {κ : ℝ} (hκ : 0≤κ) {R S : Bool→Data X}
     · intro c
       have hcut := ((hR'' c) 1).freeze (a:=fun _=>35/2) contDiff_const (by norm_num [sacPatch]) (sacPatch c) rfl
       have hmargin := hcut.lower_of_base (by norm_num [sacPatch]) hm (fun z hz=>by
-        change 2*m≤fixedTail pack b κ c (R c) (S c) ε 0 (initSlice4 (35/2) z) 1
         rw [fixedTail,hY' c _ (by
           rw [initSlice4_eq_mkVec4]
           exact ⟨by norm_num,by simpa [angle,normSq2] using hz.1.2⟩),initSlice4_eq_mkVec4]

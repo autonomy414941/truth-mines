@@ -12,8 +12,6 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 4C-2b. Pointwise Linearized Stage 1–5 Cascade, Jet-Locality, and Global Operators -/
 
 /-- Zero `DoubleNullJetData4`. -/
@@ -94,7 +92,7 @@ lemma linRicci4_and_pderiv4_linear_on {U : Set Vec4} (hU : IsOpen U)
           (Equiv.Perm.sign σ : ℝ) * (M w (σ 0) 0 * M w (σ 1) 1 * M w (σ 2) 2 * M w (σ 3) 3) := by
       ext w; rw [Matrix.det_apply']
       refine Finset.sum_congr rfl fun σ _ => ?_
-      simp [Fin.prod_univ_four, Int.cast_smul_eq_zsmul, zsmul_eq_mul]
+      simp [Fin.prod_univ_four]
     rw [hfn]
     exact ContDiffOn.sum fun σ _ =>
       contDiffOn_const.mul ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))
@@ -179,8 +177,7 @@ lemma linRicci4_and_pderiv4_linear_on {U : Set Vec4} (hU : IsOpen U)
         linInv4 g₀ (fun y => g₁ y + g₂ y) w σ ρ =
           linInv4 g₀ g₁ w σ ρ + linInv4 g₀ g₂ w σ ρ := by
       intro ρ
-      simp only [linInv4, Matrix.neg_apply, Matrix.mul_apply, Matrix.add_apply,
-        Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
+      simp only [linInv4, Matrix.neg_apply, Matrix.mul_apply, Matrix.add_apply, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => by ring
     unfold linChristoffel4
     simp_rw [hB_add, hI_add]
@@ -1887,8 +1884,7 @@ private lemma linStage2Mat4_linear_on_cylH4 (b : ℝ) (hb : |b| < 1) (c : Bool)
         pderiv4_add (hdiff_at h1_23 z hz) (hdiff_at h2_23 z hz) 1,
         pderiv4_add (hdiff_at h1_33 z hz) (hdiff_at h2_33 z hz) 1]
     fin_cases i <;> fin_cases j <;>
-      (simp only [linStage2MatEntry, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-        Fin.val_zero, Fin.val_one]; ring)
+      (simp only [linStage2MatEntry]; ring)
   · unfold linStage2Mat4
     dsimp only [smulJetData4]
     rw [projH4_idem,
@@ -1896,8 +1892,7 @@ private lemma linStage2Mat4_linear_on_cylH4 (b : ℝ) (hb : |b| < 1) (c : Bool)
         pderiv4_const_mul (hdiff_at h1_23 z hz) a 1,
         pderiv4_const_mul (hdiff_at h1_33 z hz) a 1]
     fin_cases i <;> fin_cases j <;>
-      (simp only [linStage2MatEntry, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-        Fin.val_zero, Fin.val_one]; ring)
+      (simp only [linStage2MatEntry]; ring)
 
 private lemma linStages_add_on_cylH4 (μ_div b : ℝ) (hb : |b| < 1) (c : Bool)
     {δJ₁ δJ₂ : DoubleNullJetData4}

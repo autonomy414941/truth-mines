@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.CutJetRepresentatives
 public import TruthMines.Results.SubextremalKerrHorizonGluing.PartialBridgeController
 
 /-!
@@ -84,7 +83,7 @@ theorem blCut_det_lower {M₁ a₁ r₁ : ℝ} (hM : 0≤M₁) (ha : |a₁|≤M�
   have he : collarDelta0 g Φ z=(4/(1+((z 2)^2+(z 3)^2))^2)^2 *
       kerrBL_A M₁ a₁ r₁ (stereoY c (z 2) (z 3)) := by
     unfold collarDelta0 collarG22 collarG23 collarG33 slicePair4 bilinForm4
-    simp only [h₂',h₃',hΦ',Fin.sum_univ_four,basisVec4_apply,Fin.isValue,Fin.reduceEq,↓reduceIte,
+    simp only [h₂',h₃',Fin.sum_univ_four,basisVec4_apply,Fin.isValue,Fin.reduceEq,↓reduceIte,
       mul_zero,mul_one,add_zero,zero_add]
     rw [projH4_idem,hΦ']
     simpa [w,g] using kerrIngoingPolarMetric4_angular_det c hM hrp a₁ vK₁ (z 2) (z 3)

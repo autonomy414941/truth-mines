@@ -1,11 +1,90 @@
 module
 
+public import TruthMines.Results.SubextremalKerrHorizonGluing.PolarizedTorsionMemory
 public import TruthMines.Results.SubextremalKerrHorizonGluing.ParametricTorsionInverse
-public import TruthMines.Results.SubextremalKerrHorizonGluing.ChartTorsionSolver
-public import TruthMines.Results.SubextremalKerrHorizonGluing.QuadratureControl
 
 /-!
-# Five independent windows for the complete local torsion covector
+# Five local controls from two polarizations
+-/
+
+@[expose] public section
+noncomputable section
+
+open scoped ContDiff
+
+namespace TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization
+
+/-!
+## Two-quadrature polarization controls
+
+A zero weighted moment and its time derivative give an exact force
+proportional to the solved coefficient times a fixed gradient, plus
+the gradients of two scalar quadratic fluxes. Their optical costs
+have no mixed term.
+-/
+
+section QuadratureControl
+
+open Filter Set Topology MeasureTheory
+open Pulse TruthMines.BlackHoleUniqueness
+
+def quadGain (o : ℝ) := Real.exp o*Waveform.flux Waveform.loop Waveform.loop
+
+lemma quadGain_pos (o : ℝ) : 0<quadGain o :=
+  mul_pos (Real.exp_pos _) Waveform.flux_pos
+
+lemma loop_diff_zero : Waveform.loop.diff.L (-1)=0 := by
+  rw [Waveform.L_diff,Waveform.loop_zero,mul_zero]
+
+def quadPotential (o : ℝ) (A B : Pt2→ℝ) (p : Pt2) :=
+  scalarFlux Waveform.loop o A p+scalarFlux Waveform.loop.diff o B p
+
+variable {A B : Pt2→ℝ} (hA : ContDiff ℝ 2 A) (hB : ContDiff ℝ 2 B)
+
+include hA hB
+
+lemma quadPotential_x (o : ℝ) (p : Pt2) :
+    pderivX (quadPotential o A B) p=
+      Real.exp o*Waveform.flux Waveform.loop Waveform.loop*A p*pderivX A p+
+      Real.exp o*Waveform.flux Waveform.loop.diff Waveform.loop.diff*B p*pderivX B p := by
+  have h₁ : DifferentiableAt ℝ (scalarFlux Waveform.loop o A) p := by
+    unfold scalarFlux
+    have hd : DifferentiableAt ℝ (fun q : Pt2=>A q^2) p := (hA.differentiable (by norm_num) p).pow 2
+    have hc : DifferentiableAt ℝ (fun _ : Pt2=>Real.exp o*Waveform.flux Waveform.loop Waveform.loop/2) p := differentiableAt_const _
+    convert hc.fun_mul hd using 1
+    funext q; ring
+  have h₂ : DifferentiableAt ℝ (scalarFlux Waveform.loop.diff o B) p := by
+    unfold scalarFlux
+    have hd : DifferentiableAt ℝ (fun q : Pt2=>B q^2) p := (hB.differentiable (by norm_num) p).pow 2
+    have hc : DifferentiableAt ℝ (fun _ : Pt2=>Real.exp o*Waveform.flux Waveform.loop.diff Waveform.loop.diff/2) p := differentiableAt_const _
+    convert hc.fun_mul hd using 1
+    funext q; ring
+  unfold quadPotential
+  rw [pderivX_add h₁ h₂,scalarFlux_x hA,scalarFlux_x hB]
+
+lemma quadPotential_y (o : ℝ) (p : Pt2) :
+    pderivY (quadPotential o A B) p=
+      Real.exp o*Waveform.flux Waveform.loop Waveform.loop*A p*pderivY A p+
+      Real.exp o*Waveform.flux Waveform.loop.diff Waveform.loop.diff*B p*pderivY B p := by
+  have h₁ : DifferentiableAt ℝ (scalarFlux Waveform.loop o A) p := by
+    unfold scalarFlux
+    have hd : DifferentiableAt ℝ (fun q : Pt2=>A q^2) p := (hA.differentiable (by norm_num) p).pow 2
+    have hc : DifferentiableAt ℝ (fun _ : Pt2=>Real.exp o*Waveform.flux Waveform.loop Waveform.loop/2) p := differentiableAt_const _
+    convert hc.fun_mul hd using 1
+    funext q; ring
+  have h₂ : DifferentiableAt ℝ (scalarFlux Waveform.loop.diff o B) p := by
+    unfold scalarFlux
+    have hd : DifferentiableAt ℝ (fun q : Pt2=>B q^2) p := (hB.differentiable (by norm_num) p).pow 2
+    have hc : DifferentiableAt ℝ (fun _ : Pt2=>Real.exp o*Waveform.flux Waveform.loop.diff Waveform.loop.diff/2) p := differentiableAt_const _
+    convert hc.fun_mul hd using 1
+    funext q; ring
+  unfold quadPotential
+  rw [pderivY_add h₁ h₂,scalarFlux_y hA,scalarFlux_y hB]
+
+end QuadratureControl
+
+/-!
+## Five independent windows for the complete local torsion covector
 
 The localized divergence inverse supplies two true polarization
 amplitudes. Three compact quadratic gradients cancel its annular
@@ -13,16 +92,9 @@ commutator. All five contributions have positive quadratic optical
 cost and their remaining torsion is the exact differential of the
 sum of their scalar fluxes.
 -/
-@[expose] public section
-noncomputable section
 
 open Filter Set Topology
-open scoped ContDiff
-
-namespace TruthMines.SubextremalKerrHorizonGluing.Optics.Polarization
-
 open Pulse TruthMines.BlackHoleUniqueness Superposition Rotation
-
 variable {s : ℕ} (hs : 2≤s) (b : Bool) (u : Disk.Pair s)
 
 lemma densityPair_finite {r : ℕ} (hr : r+2≤s+1) (i : Bool) :
@@ -56,34 +128,8 @@ lemma localizedAmplitude_finite {r : ℕ} (hr : r+2≤s+1) (i : Bool) :
   have h := hc.contDiffOn.mul (densityPair_finite hs b u hr i)
   exact h.congr fun p hp=>by unfold localizedAmplitude cutMultiplier; ring
 
-lemma errorX_finite {r : ℕ} (hr : r+2≤s+1) :
-    ContDiff ℝ (r : WithTop ℕ∞) (errorX hs b u) := by
-  apply finite_of_compact _ (fun p hp=>(error_quiet hs b u (Or.inr hp)).1)
-  have hX : ContDiff ℝ (r : WithTop ℕ∞) commutatorX := commutatorX_smooth.of_le (by simp)
-  have hY : ContDiff ℝ (r : WithTop ℕ∞) commutatorY := commutatorY_smooth.of_le (by simp)
-  exact ((hX.contDiffOn.mul (densityPair_finite hs b u hr false)).add
-    (hY.contDiffOn.mul (densityPair_finite hs b u hr true))).congr
-      fun p hp=>by unfold errorX commutatorX commutatorY; ring
-
-lemma errorY_finite {r : ℕ} (hr : r+2≤s+1) :
-    ContDiff ℝ (r : WithTop ℕ∞) (errorY hs b u) := by
-  apply finite_of_compact _ (fun p hp=>(error_quiet hs b u (Or.inr hp)).2)
-  have hX : ContDiff ℝ (r : WithTop ℕ∞) commutatorX := commutatorX_smooth.of_le (by simp)
-  have hY : ContDiff ℝ (r : WithTop ℕ∞) commutatorY := commutatorY_smooth.of_le (by simp)
-  exact ((hX.contDiffOn.mul (densityPair_finite hs b u hr true)).sub
-    (hY.contDiffOn.mul (densityPair_finite hs b u hr false))).congr
-      fun p hp=>by unfold errorY commutatorX commutatorY; ring
-
 def annularCorrection (i j : Fin 2) :=
   annularCoeff (errorX hs b u) (errorY hs b u) i j
-
-lemma annularCorrection_finite {r : ℕ} (hr : r+2≤s+1) (i j : Fin 2) :
-    ContDiff ℝ (r : WithTop ℕ∞) (annularCorrection hs b u i j) := by
-  have hX : ContDiff ℝ (r : WithTop ℕ∞) (coefficientX i j) := (coefficientX_smooth i j).of_le (by simp)
-  have hY : ContDiff ℝ (r : WithTop ℕ∞) (coefficientY i j) := (coefficientY_smooth i j).of_le (by simp)
-  convert (hX.mul (errorX_finite hs b u hr)).add (hY.mul (errorY_finite hs b u hr)) using 1
-  funext p
-  exact coefficient_linear _ _ i j p
 
 lemma annularCorrection_supported (i j : Fin 2) {p : Pt2} (hp : 3<normSq2 p) :
     annularCorrection hs b u i j p=0 := by
@@ -114,14 +160,6 @@ def primaryAmplitude (i : Bool) (o : ℝ) (p : Pt2) :=
 
 def quadratureAmplitude (i j : Fin 2) (o : ℝ) (p : Pt2) :=
   annularCorrection hs b u i j p/quadGain o
-
-lemma primaryAmplitude_smooth {r : ℕ} (hr : r+2≤s+1) (i : Bool) (o : ℝ) :
-    ContDiff ℝ (r : WithTop ℕ∞) (primaryAmplitude hs b u i o) :=
-  (localizedAmplitude_finite hs b u hr i).div_const _
-
-lemma quadratureAmplitude_smooth {r : ℕ} (hr : r+2≤s+1) (i j : Fin 2) (o : ℝ) :
-    ContDiff ℝ (r : WithTop ℕ∞) (quadratureAmplitude hs b u i j o) :=
-  (annularCorrection_finite hs b u hr i j).div_const _
 
 lemma primary_weighted (hregular : 3≤s) (i : Bool) (o : ℝ) (p : Pt2) :
     gain Waveform.seed o*weightedX (primaryAmplitude hs b u i o) p=

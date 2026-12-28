@@ -947,8 +947,34 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgmp-dev
+          sudo apt-get install -y --no-install-recommends libgmp-dev nauty
           python3 -m pip install --no-deps --only-binary=:all: --disable-pip-version-check -r tools/verifier-requirements.txt
+
+      - name: Build pinned SAT/DRAT verifier tools (CaDiCaL and drat-trim)
+        run: |
+          set -euo pipefail
+          tools_root="${RUNNER_TEMP}/heavy-verifier-tools"
+          cadical_dir="${tools_root}/cadical"
+          drat_dir="${tools_root}/drat-trim"
+          bin_dir="${tools_root}/bin"
+          mkdir -p "$cadical_dir" "$drat_dir" "$bin_dir"
+
+          git -C "$cadical_dir" init -q
+          git -C "$cadical_dir" fetch --depth 1 https://github.com/arminbiere/cadical.git 601d873c26b9061c6f35a5a39d59a18ed175010e
+          git -C "$cadical_dir" checkout -q FETCH_HEAD
+          (cd "$cadical_dir" && ./configure && make -j"$(nproc)")
+          test -f "$cadical_dir/src/cadical.hpp"
+          test -f "$cadical_dir/build/libcadical.a"
+          test -x "$cadical_dir/build/cadical"
+
+          git -C "$drat_dir" init -q
+          git -C "$drat_dir" fetch --depth 1 https://github.com/marijnheule/drat-trim.git 2e3b2dc0ecf938addbd779d42877b6ed69d9a985
+          git -C "$drat_dir" checkout -q FETCH_HEAD
+          gcc -std=gnu99 -O2 "$drat_dir/drat-trim.c" -o "$bin_dir/drat-trim"
+          test -x "$bin_dir/drat-trim"
+
+          echo "CADICAL_DIR=$cadical_dir" >> "$GITHUB_ENV"
+          echo "$bin_dir" >> "$GITHUB_PATH"
 
       - name: Verify changed heavy certificate families
         env:

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DiagonalRamsey.FinalPrices
+public import TruthMines.Results.DiagonalRamsey.FinalPrices
 public import TruthMines.Results.ThreeColorDiagonalRamsey.OneColor
 public import TruthMines.Results.ThreeColorDiagonalRamsey.TripleDescent
 public import TruthMines.Results.ThreeColorDiagonalRamsey.TripleGrid
@@ -26,8 +26,8 @@ namespace TruthMines.Results.ThreeColorDiagonalRamsey
 
 open Finset Real
 open scoped Classical
-open TruthMines.DiagonalRamsey
-open TruthMines.DiagonalRamsey.Twin
+open TruthMines.Results.DiagonalRamsey
+open TruthMines.Results.DiagonalRamsey.Twin
 
 /-! ## Kernel verification of the three-color polynomial enclosure -/
 

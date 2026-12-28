@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- Full `C^{r + 4}` smoothness and `projH4`-invariance of `doubleNullCubicCollarPhi4` and
 `doubleNullCubicCollarJet4` given `w1_init ∈ C^{r + 11}` and `w2_init ∈ C^{r + 4}`. -/
 lemma contDiffOn_doubleNullCubicCollar4 {r : ℕ} {v_lo v_hi v₀ κ : ℝ} {U_K : Set Vec4}
@@ -1371,7 +1369,7 @@ theorem doubleNullCubicCollar_twoJet_match {k : ℕ} (hk : 3 ≤ k)
         ext i; fin_cases i <;> simp [projH4_eq_mkVec4, basisVec4_apply]
       have hnb0 : ‖basisVec4 0‖ = 1 := by
         rw [EuclideanSpace.norm_eq]
-        simp [Fin.sum_univ_four, basisVec4_apply]
+        simp [basisVec4_apply]
       rw [hdiff, norm_smul, hnb0, mul_one, Real.norm_eq_abs]
       exact hwu
     -- Apply `hadamard_coord0_cube_on_scaled_slab` (`r = k ≥ 3`) to each `(a, b) : Fin 4 × Fin 4`:

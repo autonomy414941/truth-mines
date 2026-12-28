@@ -96,7 +96,7 @@ Wilson expectation on the real axis.
 mechanism for countably generated filters, from compact arrays of
 normalized Cauchy coefficients, the Tannery dominated sum theorem,
 and the analytic identity principle. The direct consumer
-[StrongCouplingAnalyticity.lean](../../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCouplingAnalyticity.lean)
+[StrongCouplingAnalyticity.lean](../../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCouplingAnalyticity.lean)
 combines this with the **existing** real Dobrushin weak-convergence
 theorem, proving the locally uniform analytic infinite-volume
 expectation for every continuous finite-link observable on

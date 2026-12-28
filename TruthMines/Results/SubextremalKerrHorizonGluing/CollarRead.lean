@@ -18,8 +18,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {P : Patch}
     {s r : ℕ} {f g : Field X}

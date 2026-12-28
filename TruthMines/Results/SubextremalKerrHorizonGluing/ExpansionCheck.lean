@@ -29,6 +29,15 @@ lemma same_of_columns {f g : Linear} (n : ℕ) (h : (f-g).order ≤ n)
     · exact hw
   exact sub_eq_zero.mp ((Linear.val_sub e f g).symm.trans ((f-g).test h cols e))
 
+/-- Separate the zeroth-order coefficient from the differentiated inputs.
+Each kernel reduction can release its intermediate numerator products before
+the next one starts. Together the two tests cover all five coefficients. -/
+lemma check_column_four {f : Linear} {i : Fin 3}
+    (h : f.check i 0 = true)
+    (h' : (f.check i 1 && f.check i 2 && f.check i 3 && f.check i 4) = true) :
+    f.checkUpTo i 4 = true := by
+  simpa only [Linear.checkUpTo, h, Bool.true_and] using h'
+
 lemma trace_reflection : Same (positive.trace) negative.trace := by
   apply same_of_columns 2
   · decide +kernel

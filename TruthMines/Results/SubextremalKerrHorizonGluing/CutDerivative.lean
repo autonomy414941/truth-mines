@@ -17,8 +17,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Correction
 
 open Superposition
 
-set_option backward.isDefEq.respectTransparency false
-
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X] {s : ℕ}
     {F : Samples X} {U : X → Sym2KillingH s}

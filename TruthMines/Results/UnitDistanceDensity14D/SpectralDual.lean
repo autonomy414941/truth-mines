@@ -1,0 +1,156 @@
+module
+
+public import TruthMines.Core.Geometry.SphericalRotationalAverage
+public import TruthMines.Core.Geometry.TorusSpectralDual
+public import TruthMines.Results.UnitDistanceDensity14D.Periodization
+public import TruthMines.Results.UnitDistanceDensity14D.RotationalAverage
+
+/-!
+# Torus Parseval Identity, Six-Rung Radial-Derivative Ladder, and Spectral Dual Synthesis in `ℝ¹⁴`
+
+Instantiates `TruthMines.Core.Geometry.TorusSpectralDual` at `d = 14` with the `O(14)`-invariant planar frame
+`(rotDomain, rot2D, omega14)` and the six-rung even-dimensional spherical Bessel ladder
+`omega14 → omega12 → omega10 → omega8 → omega6 → omega4 → besselJ 2`.
+-/
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace TruthMines.UnitDistanceDensity14D
+
+open TruthMines.UnitDistanceDensity10D
+  (omega6 omega8 omega4_eq_sphericalOmega besselJ_zero_eq_sphericalOmega
+   omega6_eq_sphericalOmega omega8_eq_sphericalOmega omega10 omega10_eq_sphericalOmega)
+open TruthMines.UnitDistanceDensity12D (omega12 omega12_eq_sphericalOmega)
+
+noncomputable section
+
+open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
+open MeasureTheory Set Filter Topology
+open TruthMines.UnitDistanceDensity4D
+open TruthMines.Core.SphericalRotationalAverage
+
+/-- Spatial frequency vector `ξ(L, n) = (2π / (L + 2)) * n ∈ ℝ¹⁴`. -/
+abbrev freqVec (L : ℝ) (n : Fin 14 → ℤ) : Space14 :=
+  TruthMines.Core.TorusSpectralDual.freqVec L n
+
+theorem freqVec_zero (L : ℝ) : freqVec L 0 = 0 :=
+  TruthMines.Core.TorusSpectralDual.freqVec_zero L
+
+theorem freqVec_ne_zero {L : ℝ} (hL : 0 < L) {n : Fin 14 → ℤ} (hn : n ≠ 0) :
+    freqVec L n ≠ 0 :=
+  TruthMines.Core.TorusSpectralDual.freqVec_ne_zero hL hn
+
+theorem norm_freqVec_pos {L : ℝ} (hL : 0 < L) {n : Fin 14 → ℤ} (hn : n ≠ 0) :
+    0 < ‖freqVec L n‖ :=
+  TruthMines.Core.TorusSpectralDual.norm_freqVec_pos hL hn
+
+theorem torus_autocorrelation_hasSum (L : ℝ) {S : Set (UnitAddTorus (Fin 14))}
+    (hS : MeasurableSet S) (h : Space14) :
+    HasSum
+      (fun n : Fin 14 → ℤ =>
+        ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2 *
+          Real.cos (inner ℝ (freqVec L n) h))
+      (∫ u : UnitAddTorus (Fin 14),
+        S.indicator (fun _ => (1 : ℝ)) u *
+          S.indicator (fun _ => (1 : ℝ)) (u + torusProj ((L + 2)⁻¹ • h))) :=
+  TruthMines.Core.TorusSpectralDual.torus_autocorrelation_hasSum L hS h
+
+theorem hasSum_sq_mFourierCoeff_indicator {S : Set (UnitAddTorus (Fin 14))} (hS : MeasurableSet S) :
+    HasSum
+      (fun n : Fin 14 → ℤ =>
+        ‖UnitAddTorus.mFourierCoeff (S.indicator (fun _ => (1 : ℂ))) n‖ ^ 2)
+      (∫ u : UnitAddTorus (Fin 14), S.indicator (fun _ => (1 : ℝ)) u) :=
+  TruthMines.Core.TorusSpectralDual.hasSum_sq_mFourierCoeff_indicator hS
+
+/-- `O(14)`-invariant planar rotation frame equipping `Space14` with radial kernel `omega14`. -/
+abbrev rotFrame14D :
+    TruthMines.Core.TorusSpectralDual.PlanarRotationFrame 14 (Space14 × Space14) where
+  domain := rotDomain
+  rot2D := rot2D
+  kernel := omega14
+  measurableSet_domain := measurableSet_rotDomain
+  volume_domain_lt_top := volume_rotDomain_lt_top
+  volume_domain_toReal_pos := volume_rotDomain_toReal_pos
+  measurable_rot2D := measurable_rot2D
+  rot2D_sub p a0 a1 b0 b1 := by unfold rot2D; rw [sub_smul, sub_smul]; abel
+  norm_rot2D hp x0 x1 := norm_rot2D hp x0 x1
+  setIntegral_cos_inner := setIntegral_rotDomain_cos_inner
+  abs_kernel_le_one := abs_omega14_le_one
+
+abbrev PlanarHypermetricCut : Type :=
+  TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut
+
+def PlanarHypermetricCut.coeff (C : PlanarHypermetricCut) (i j : Fin C.arity) : ℝ :=
+  if i = j then ((C.b i : ℝ) ^ 2 - (C.b i : ℝ)) / 2
+  else ((C.b i : ℝ) * (C.b j : ℝ)) / 2
+
+def PlanarHypermetricCut.pairDist (C : PlanarHypermetricCut) (i j : Fin C.arity) : ℝ :=
+  Real.sqrt (((C.pts j).1 - (C.pts i).1) ^ 2 + ((C.pts j).2 - (C.pts i).2) ^ 2)
+
+def PlanarHypermetricCut.response (C : PlanarHypermetricCut) (t : ℝ) : ℝ :=
+  ∑ i : Fin C.arity, ∑ j : Fin C.arity, C.coeff i j * omega14 (C.pairDist i j * t)
+
+/-- The 14D dual spectral profile `H(t)` combining `B`, the seven bounded radial-derivative
+multipliers `(c14, c12, c10, c8, c6, c4, cJ2)` on `(omega14, omega12, omega10, omega8, omega6, omega4, besselJ 2)`,
+and any list of planar integer hypermetric cuts. -/
+def dualProfile (B c14 c12 c10 c8 c6 c4 cJ2 : ℝ) (cuts : List PlanarHypermetricCut) (t : ℝ) : ℝ :=
+  B + c14 * omega14 t + c12 * omega12 t + c10 * omega10 t + c8 * omega8 t + c6 * omega6 t +
+    c4 * omega4 t + cJ2 * besselJ 2 t -
+    (cuts.map fun C => C.weight * C.response t).sum
+
+/-- The last two coefficients use `J₂ = Ω₄ - Ω₂`. Each index counts steps of size two
+down from dimension 14. -/
+private def rungs (c14 c12 c10 c8 c6 c4 cJ2 : ℝ) : List (ℝ × ℕ) :=
+  [(c14, 0), (c12, 1), (c10, 2), (c8, 3), (c6, 4), (c4 + cJ2, 5),
+   (-cJ2, 6)]
+
+private theorem rungs_valid (c14 c12 c10 c8 c6 c4 cJ2 : ℝ) :
+    ∀ q ∈ rungs c14 c12 c10 c8 c6 c4 cJ2, 2 * q.2 ≤ 14 - 2 := by
+  norm_num [rungs]
+
+private theorem dualProfile_eq_radialDualProfile (B c14 c12 c10 c8 c6 c4 cJ2 : ℝ)
+    (cuts : List PlanarHypermetricCut) (t : ℝ) :
+    dualProfile B c14 c12 c10 c8 c6 c4 cJ2 cuts t =
+      TruthMines.Core.TorusSpectralDual.radialDualProfile B
+        ((rungs c14 c12 c10 c8 c6 c4 cJ2).map fun q => (q.1, sphericalOmega (14 - 2 * q.2)))
+        (sphericalOmega 14) cuts t := by
+  have hcuts : (cuts.map fun C => C.weight * C.response t) =
+      cuts.map fun C => C.weight * C.responseOf omega14 t := rfl
+  have hj : besselJ 2 t = omega4 t - besselJ 0 t := by
+    rw [omega4_eq_besselJ_zero_add_two]
+    ring
+  unfold dualProfile TruthMines.Core.TorusSpectralDual.radialDualProfile
+  rw [hcuts, hj, omega14_eq_sphericalOmega, omega12_eq_sphericalOmega, omega10_eq_sphericalOmega,
+    omega8_eq_sphericalOmega, omega6_eq_sphericalOmega, omega4_eq_sphericalOmega,
+    besselJ_zero_eq_sphericalOmega]
+  norm_num [rungs, List.sum_cons]
+  ring
+
+theorem upperCubeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B) (c14 c12 c10 c8 c6 c4 cJ2 : ℝ)
+    (cuts : List PlanarHypermetricCut)
+    (h_zero : 1 ≤ dualProfile B c14 c12 c10 c8 c6 c4 cJ2 cuts 0)
+    (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c14 c12 c10 c8 c6 c4 cJ2 cuts t)
+    {A : Set Space14} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
+    upperCubeDensity A ≤ B :=
+  upperCubeDensity_le_of_sphericalLadder (by decide : 2 ≤ 14) hB
+    (rungs c14 c12 c10 c8 c6 c4 cJ2) (rungs_valid c14 c12 c10 c8 c6 c4 cJ2) cuts
+    (by simpa only [dualProfile_eq_radialDualProfile] using h_zero)
+    (fun t ht => by simpa only [dualProfile_eq_radialDualProfile] using h_pos t ht)
+    hA_meas hA_avoid
+
+/-- **Supreme 14D Unit-Distance-Avoiding Density Bound (`m₁(ℝ¹⁴) ≤ B`) from a Certified Dual Profile**. -/
+theorem unitDistanceSupremeDensity_le_of_dualProfile {B : ℝ} (hB : 0 ≤ B)
+    (c14 c12 c10 c8 c6 c4 cJ2 : ℝ) (cuts : List PlanarHypermetricCut)
+    (h_zero : 1 ≤ dualProfile B c14 c12 c10 c8 c6 c4 cJ2 cuts 0)
+    (h_pos : ∀ t : ℝ, 0 < t → 0 ≤ dualProfile B c14 c12 c10 c8 c6 c4 cJ2 cuts t) :
+    unitDistanceSupremeDensity ≤ B :=
+  unitDistanceSupremeDensity_le_of_sphericalLadder (by decide : 2 ≤ 14) hB
+    (rungs c14 c12 c10 c8 c6 c4 cJ2) (rungs_valid c14 c12 c10 c8 c6 c4 cJ2) cuts
+    (by simpa only [dualProfile_eq_radialDualProfile] using h_zero)
+    (fun t ht => by simpa only [dualProfile_eq_radialDualProfile] using h_pos t ht)
+
+end
+
+end TruthMines.UnitDistanceDensity14D

@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 2B. Unified Cubic Collar Builder (`doubleNullCubicCollar4`) -/
 
 lemma contDiffOn_nullSlicePhi1 (r : ℕ) {v_lo v_hi : ℝ} {U_K : Set Vec4}
@@ -224,7 +222,7 @@ lemma solveConstKappaVODE_spec {s : ℕ} {v_lo v_hi v₀ : ℝ} (hv₀ : v₀ �
     have hQq : Q z 0 = q z := rfl
     change pderiv4 1 q z = _ at hpQ
     simp only [constKappaFin1ODE_A4, _root_.smul_apply, ContinuousLinearMap.id_apply,
-      Pi.smul_apply, smul_eq_mul, hQq, projH4_eq_self hz0] at hpQ
+      Pi.smul_apply, smul_eq_mul, projH4_eq_self hz0] at hpQ
     exact hpQ
 
 /-- Continuous linear `(X, Y)`-rescaling `(u, v, X, Y) ↦ (u, v, c * X, c * Y)`. -/
@@ -745,22 +743,6 @@ def collarQ2Zero {v_lo v_hi v₀ κ : ℝ} {U_K : Set Vec4}
   solveConstKappaVODE hS.v₀_mem κ (collarF2 v₀ κ g_K Φ₀) hF2
     (fun u => -pderiv4 0
       (fun w => pullbackSym2_4 (collarPhiDeg1 v₀ κ g_K Φ₀) g_K w 0 1) (projH4 u))
-
-/-- `C^∞` base quadratic coefficient `Φ_{2,zero}(u) = Φ2_orth(u) + (-q_{2,zero}(u) / (2 Ω₀(u)²)) • Φ₁(u)`
-corresponding to `w1_init = 0`. -/
-def collarPhi2Zero {v_lo v_hi v₀ κ : ℝ} {U_K : Set Vec4}
-    {g_K : Sym2Field4} {Φ₀ : Vec4 → Vec4}
-    (hS : OutgoingNullSliceData4 v_lo v_hi v₀ κ U_K g_K Φ₀) (u : Vec4) : Vec4 :=
-  let p := projH4 u
-  collarPhi2Orth v₀ κ g_K Φ₀ p +
-    (-collarQ2Zero hS p / (2 * (collarOmega0 v₀ κ p) ^ 2)) •
-      nullSlicePhi1 g_K Φ₀ (collarOmega0 v₀ κ) p
-
-def collarPhiDeg2Zero {v_lo v_hi v₀ κ : ℝ} {U_K : Set Vec4}
-    {g_K : Sym2Field4} {Φ₀ : Vec4 → Vec4}
-    (hS : OutgoingNullSliceData4 v_lo v_hi v₀ κ U_K g_K Φ₀) (w : Vec4) : Vec4 :=
-  collarPhiDeg1 v₀ κ g_K Φ₀ w +
-    ((1 / 2 : ℝ) * (w 0) ^ 2) • collarPhi2Zero hS (projH4 w)
 
 /-- General Step-2 scalar `q₂(u) = q_{2,zero}(u) - 4 Ω₀(u)² w1_init(collarInitSlice4 v₀ u)` and
 quadratic vector `Φ₂(u) = Φ_{2,zero}(u) + (2 w1_init(collarInitSlice4 v₀ u)) • Φ₁(u)`. -/
@@ -1355,7 +1337,7 @@ lemma jetDoubleNullMetric4_u_taylor_at_zero {v_lo v_hi : ℝ} {J : DoubleNullJet
         dsimp only [q]; ext i; fin_cases i <;> simp [projH4_eq_mkVec4, basisVec4_apply]
       have hu_sh : (w + t • basisVec4 0) 0 = u0 + id t := by simp [u0, basisVec4_apply]
       dsimp only [M, jetDoubleNullMetric4, doubleNullMetric4, jetOmega4]
-      simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         hp_sh, hu_sh]
       rw [mul_pow, hsq_exp, ← mul_assoc]
       congr 1; congr 1; ring

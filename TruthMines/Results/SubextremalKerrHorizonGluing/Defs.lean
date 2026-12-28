@@ -42,39 +42,6 @@ def halfTurnPolar4 (z : Vec4) : Vec4 :=
     halfTurnPolar4 (halfTurnPolar4 z) = z := by
   ext i; fin_cases i <;> simp [halfTurnPolar4]
 
-/-- The two stereographic open disks `{X² + Y² < 4}` cover `S²` completely with wide equatorial
-annulus overlap `{1/4 < X² + Y² < 4}` preserved by `stereoTransition4`. -/
-lemma stereoDisk4_cover_and_overlap (z : Vec4) :
-    ((z 2) ^ 2 + (z 3) ^ 2 < 4 ∨
-      ((z 2) ^ 2 + (z 3) ^ 2 ≠ 0 ∧
-        (stereoTransition4 z 2) ^ 2 + (stereoTransition4 z 3) ^ 2 < 4)) ∧
-    ((1 / 4 : ℝ) < (z 2) ^ 2 + (z 3) ^ 2 ∧ (z 2) ^ 2 + (z 3) ^ 2 < 4 →
-      (1 / 4 : ℝ) < (stereoTransition4 z 2) ^ 2 + (stereoTransition4 z 3) ^ 2 ∧
-      (stereoTransition4 z 2) ^ 2 + (stereoTransition4 z 3) ^ 2 < 4) := by
-  set ρ2 := (z 2) ^ 2 + (z 3) ^ 2
-  have hnorm : ρ2 ≠ 0 →
-      (stereoTransition4 z 2) ^ 2 + (stereoTransition4 z 3) ^ 2 = 1 / ρ2 := by
-    intro hne
-    simp only [stereoTransition4, mkVec4_two, mkVec4_three]
-    dsimp [ρ2] at hne ⊢
-    field_simp [hne]
-  refine ⟨?_, ?_⟩
-  · by_cases hlt : ρ2 < 4
-    · exact Or.inl hlt
-    · have hge : 4 ≤ ρ2 := not_lt.mp hlt
-      have hpos : 0 < ρ2 := by linarith
-      have hne : ρ2 ≠ 0 := ne_of_gt hpos
-      refine Or.inr ⟨hne, ?_⟩
-      rw [hnorm hne, div_lt_iff₀ hpos]
-      linarith
-  · rintro ⟨hlow, hhigh⟩
-    have hpos : 0 < ρ2 := by linarith
-    have hne : ρ2 ≠ 0 := ne_of_gt hpos
-    rw [hnorm hne]
-    refine ⟨?_, ?_⟩
-    · rw [lt_div_iff₀ hpos]; linarith
-    · rw [div_lt_iff₀ hpos]; linarith
-
 /-! ### 2. Subextremal Kerr event-horizon parameters and global two-chart polar metric -/
 
 /-- Kerr outer event-horizon radius `r_+(M, a) = M + √(M² - a²)`. -/
@@ -161,10 +128,6 @@ and `kerrIngoingPolarMetric4 isNorth M a` is smooth and Lorentzian for all `(M, 
 def kerrPositiveRadiusDomain4 : Set Vec4 :=
   {z : Vec4 | 0 < z 1}
 
-/-- Azimuthal Killing generator `∂_φ = -Y ∂_X + X ∂_Y` in stereographic polar coordinates. -/
-def axialPolarVec4 : VecField4 :=
-  fun z => mkVec4 0 0 (-z 3) (z 2)
-
 /-- Horizon Killing generator `ξ_ℋ = ∂_v + Ω_ℋ(M, a) ∂_φ` in stereographic polar coordinates. -/
 def horizonKillingPolarVec4 (M a : ℝ) : VecField4 :=
   fun z => mkVec4 1 0 (-kerrHorizonAngularVelocity M a * z 3)
@@ -177,26 +140,6 @@ lemma pullback_stereoTransition4_kerrIngoingPolarMetric4 (M a : ℝ) {z : Vec4}
     pullbackSym2_4 stereoTransition4 (kerrIngoingPolarMetric4 false M a) z =
       kerrIngoingPolarMetric4 true M a z :=
   pullback_stereoTransition4_eq (kerrIngoingPolarData4 M a) hz
-
-/-- At `M = 0, a = 0`, `kerrIngoingPolarMetric4` reduces on `{r > 0}` to the exact flat 4D
-Minkowski metric `-dv² + 2 dv dr + 4 r² / (1 + X² + Y²)² (dX² + dY²)` in ingoing Eddington–Finkelstein
-stereographic coordinates across both poles. -/
-lemma kerrIngoingPolarMetric4_minkowski (isNorth : Bool) {z : Vec4} (hr : 0 < z 1) :
-    let r := z 1
-    let p := 1 + ((z 2) ^ 2 + (z 3) ^ 2)
-    kerrIngoingPolarMetric4 isNorth 0 0 z =
-      !![-1, 1, 0,               0;
-          1, 0, 0,               0;
-          0, 0, 4 * r ^ 2 / p ^ 2, 0;
-          0, 0, 0,               4 * r ^ 2 / p ^ 2] := by
-  have hr2 : (z 1) ^ 2 ≠ 0 := pow_ne_zero 2 (ne_of_gt hr)
-  dsimp only
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [kerrIngoingPolarMetric4, stereoSym2OfPolarData4, kerrIngoingPolarData4,
-      kerrSigma, kerrDelta]
-  all_goals
-    field_simp [hr2]
 
 /-- On the Kerr outer event horizon `r = r_+(M, a)` (`0 < M`, `|a| ≤ M`), the horizon generator
 `horizonKillingPolarVec4 M a` is everywhere null (`g(ξ_ℋ, ξ_ℋ) = 0`) across both stereographic

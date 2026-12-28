@@ -19,8 +19,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Pulse
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 
 /-- Four derivatives jointly in the controls and spacetime are sufficient:
 one variation and at most three spacetime derivatives enter. -/

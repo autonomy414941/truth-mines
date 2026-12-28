@@ -26,6 +26,6 @@ lemma exists_unitKerrSpin_eq (χ : ℝ) (hχ : |χ|<1) :
   · unfold unitKerrSpin b
     have hb : 0<1+(χ/(1+d))^2 := by positivity
     apply (div_eq_iff hb.ne').mpr
-    field_simp [hden.ne'] <;> nlinarith [congrArg (χ*·) hd]
+    field_simp [hden.ne']; nlinarith [congrArg (χ*·) hd]
 
 end TruthMines.SubextremalKerrHorizonGluing

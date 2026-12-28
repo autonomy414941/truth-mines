@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! #### Spin-2 Tracefree Hessian, `biharmonicSpin2L2Equiv` -/
 
 /-- Three-dimensional Levi-Civita symbol `ε_{a b c} ∈ {-1, 0, 1}` on `Fin 3`. -/
@@ -40,7 +38,7 @@ def tangentialGradLH (a : Fin 3) (s : ℕ) : SphereH (s + 1) →L[ℝ] SphereH s
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [_root_.sum_apply, LinearMap.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
-  simp [smoothToSphereH_smul]
+  simp
 
 /-- Global `SO(3)` tracefree Hessian component `S_{a b}(f) = W_f(L_a, L_b)` on `SmoothSphereFn`. -/
 def tracefreeHessL (a b : Fin 3) : SmoothSphereFn →ₗ[ℝ] SmoothSphereFn :=
@@ -421,8 +419,7 @@ private lemma sum_tracefreeHessChart_sq_eq_2 (c : Bool) {g : Pt2 → ℝ} {p : P
     fun j => (pderiv_killVec_single c j p).2.2.2
   unfold planarHess1 planarHess2
   simp_rw [hk2]
-  simp only [hpv1, hpv2, hpv3, hpv4, Fin.sum_univ_three, killChart,
-    Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte]
+  simp only [hpv1, hpv2, hpv3, hpv4, Fin.sum_univ_three, killChart, Fin.isValue, Fin.reduceEq, ↓reduceIte]
   generalize pderivX (pderivX g) p = gXX
   generalize pderivX (pderivY g) p = gXY
   generalize pderivY (pderivY g) p = gYY
@@ -1192,7 +1189,8 @@ isomorphism for every `s ∈ ℕ`. -/
 def biharmonicSpin2L2Equiv (s : ℕ) :
     SphereEvenL2H (s + 4) ≃L[ℝ] SphereEvenL2H s :=
   let L0 : SphereEvenL2H (s + 4) ≃L[ℝ] SphereEvenL2H s :=
-    smulContinuousLinearEquiv (1 / 2 : ℝ) (by norm_num) (oneSubLapL2SqEquiv s)
+    smulContinuousLinearEquiv (E := SphereEvenL2H (s + 4)) (F := SphereEvenL2H s)
+      (1 / 2 : ℝ) (by norm_num) (oneSubLapL2SqEquiv s)
   let K : SphereEvenL2H (s + 4) →L[ℝ] SphereEvenL2H s :=
     (-2 : ℝ) • ((sphereEvenL2Incl (s + 2) s (by omega)).comp
       (oneSubSphereLapL2Equiv (s + 2)).toContinuousLinearMap) +
@@ -1215,7 +1213,8 @@ def biharmonicSpin2L2Equiv (s : ℕ) :
     exact (((isCompactOperator_sphereEvenL2Incl (by omega : s < s + 2)).comp_clm
       (oneSubSphereLapL2Equiv (s + 2)).toContinuousLinearMap).smul (-2 : ℝ)).add
       ((isCompactOperator_sphereEvenL2Incl (by omega : s < s + 4)).smul (3 / 2 : ℝ))
-  continuousLinearEquivOfCompactPerturbation L0 hdecomp hK_cpt (ker_biharmonicSpin2L2CLM s)
+  continuousLinearEquivOfCompactPerturbation (E := SphereEvenL2H (s + 4)) (F := SphereEvenL2H s)
+    L0 hdecomp hK_cpt (ker_biharmonicSpin2L2CLM s)
 
 @[simp] lemma biharmonicSpin2L2Equiv_apply (s : ℕ) (u : SphereEvenL2H (s + 4)) :
     biharmonicSpin2L2Equiv s u = biharmonicSpin2L2CLM s u := rfl

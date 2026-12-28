@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.TerminalCorrection
 public import TruthMines.Results.SubextremalKerrHorizonGluing.NormalJetTrace
 
 /-!

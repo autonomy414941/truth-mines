@@ -1,6 +1,16 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.CylindricalBackground
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+
+/-!
+# Identifying the quadratic Kerr collar in cylindrical coordinates
+
+The first two transverse coefficients are computed on coordinate lines.
+An osculating map then compares them with the double-null construction
+on each chart. Uniqueness of the transport equations completes the comparison.
+-/
 
 @[expose] public section
 
@@ -13,9 +23,7 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
-/-! ##### 6B.2b. 1D Second-Order Ray Combinators, Degree-2 Cylindrical Collar Map, and Full Stage-0..5 Agreement -/
+/-! ## Values and two derivatives along a ray -/
 
 /-- Lightweight 1D second-order jet predicate at `s = 0` for fast symbolic ray evaluation of
 first and second `u`-derivatives without building deep `pderiv4` expression trees. -/
@@ -46,11 +54,6 @@ private lemma HasJet2At.lin (c₀ c₁ : ℝ) : HasJet2At (fun s => c₀ + s * c
   have h := HasJet2At.quad c₀ c₁ 0
   have hfn : (fun s : ℝ => c₀ + s * c₁ + (1 / 2 : ℝ) * s ^ 2 * 0) = fun s => c₀ + s * c₁ := by
     ext s; ring
-  rwa [hfn] at h
-
-private lemma HasJet2At.lin0 (c₁ : ℝ) : HasJet2At (fun s => s * c₁) 0 c₁ 0 := by
-  have h := HasJet2At.lin 0 c₁
-  have hfn : (fun s : ℝ => 0 + s * c₁) = fun s => s * c₁ := by ext s; ring
   rwa [hfn] at h
 
 private lemma HasJet2At.quad0 (c₁ c₂ : ℝ) :
@@ -222,174 +225,73 @@ private lemma kerrExpWeight_one_sq (b : ℝ) (w : Vec4) :
     (kerrExpWeight b 1 w) ^ 2 = kerrExpWeight b 2 w := by
   dsimp [kerrExpWeight]; rw [← Real.exp_nat_mul]; congr 1; ring
 
-/-- Explicit 1D quadratic collar profile `cylPhi2_1D b z` at `v = 1` (`E = 1`) enforcing
-the Step-2 double-null gauge conditions on `kerrIngoingCylMetric4 1 (unitKerrSpin b)`. -/
+/-!
+## Quadratic term of the collar map
+
+In the coordinate $X=(1+b^2)/(1+b^2 z^2)$, the time, radius and azimuth
+profiles are quartics. The latitude component is $(1+b^2)z X(X-1)$.
+Only $X$ and the explicit factor $z$ depend on latitude, so differentiating
+the same polynomials suffices for all the Jacobian entries.
+-/
+
+private def collarRatio (b z : ℝ) := (1 + b^2) / (1 + b^2 * z^2)
+
+private def collarRatioSlope (b z : ℝ) := -(1 + b^2) * (2 * b^2 * z) / (1 + b^2 * z^2)^2
+
+open Polynomial in
+private def timeProfile (w : ℝ) : Polynomial ℝ :=
+  C (5 * (w - 1)^2) + C (-2 * (5*w^2 - 10*w - 19)) * X +
+  C (5*w^2 - 42*w - 107) * X^2 + C (32 * (w + 3)) * X^3 + C (-32) * X^4
+
+open Polynomial in
+private def radiusProfile (w : ℝ) : Polynomial ℝ :=
+  C (-(w - 1)^2) * X + C (w^2 - 4*w - 9) * X^2 +
+  C (8 * (w + 2)) * X^3 + C (-8) * X^4
+
+open Polynomial in
+private def azimuthProfile (w : ℝ) : Polynomial ℝ :=
+  C (-7 * (w - 1)^2) + C (2 * (w^2 + 2*w - 27)) * X +
+  C (5*w^2 + 14*w + 29) * X^2 + C (32 * (w + 1)) * X^3 + C (-32) * X^4
+
 private def cylPhi2_1D (b z : ℝ) : Vec4 :=
+  let u := collarRatio b z
+  let w := b^2
   mkVec4
-    ((-5 * b ^ 12 * z ^ 8 + 10 * b ^ 12 * z ^ 6 - 5 * b ^ 12 * z ^ 4 +
-      10 * b ^ 10 * z ^ 8 - 30 * b ^ 10 * z ^ 6 + 62 * b ^ 10 * z ^ 4 - 42 * b ^ 10 * z ^ 2 -
-      5 * b ^ 8 * z ^ 8 - 18 * b ^ 8 * z ^ 6 + 126 * b ^ 8 * z ^ 4 - 98 * b ^ 8 * z ^ 2 -
-      5 * b ^ 8 - 58 * b ^ 6 * z ^ 6 + 142 * b ^ 6 * z ^ 4 - 62 * b ^ 6 * z ^ 2 - 22 * b ^ 6 -
-      37 * b ^ 4 * z ^ 4 + 58 * b ^ 4 * z ^ 2 - 21 * b ^ 4 - 16 * b ^ 2 * z ^ 2 + 16 * b ^ 2) /
-      (-16 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 4))
-    ((2 * b ^ 12 * z ^ 6 - 2 * b ^ 12 * z ^ 4 - 2 * b ^ 10 * z ^ 6 + 10 * b ^ 10 * z ^ 4 -
-      20 * b ^ 10 * z ^ 2 - 2 * b ^ 8 * z ^ 6 + 26 * b ^ 8 * z ^ 4 - 66 * b ^ 8 * z ^ 2 -
-      2 * b ^ 8 + 2 * b ^ 6 * z ^ 6 + 38 * b ^ 6 * z ^ 4 - 86 * b ^ 6 * z ^ 2 - 10 * b ^ 6 +
-      24 * b ^ 4 * z ^ 4 - 30 * b ^ 4 * z ^ 2 - 18 * b ^ 4 + 10 * b ^ 2 * z ^ 2 - 6 * b ^ 2 + 4) /
-      (-4 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 4))
-    (b ^ 2 * (1 + b ^ 2) ^ 2 * z * (1 - z ^ 2) / (1 + b ^ 2 * z ^ 2) ^ 2)
-    ((7 * b ^ 13 * z ^ 8 - 2 * b ^ 13 * z ^ 6 - 5 * b ^ 13 * z ^ 4 -
-      14 * b ^ 11 * z ^ 8 + 22 * b ^ 11 * z ^ 6 - 30 * b ^ 11 * z ^ 4 - 42 * b ^ 11 * z ^ 2 +
-      7 * b ^ 9 * z ^ 8 - 6 * b ^ 9 * z ^ 6 - 38 * b ^ 9 * z ^ 4 - 182 * b ^ 9 * z ^ 2 -
-      5 * b ^ 9 + 82 * b ^ 7 * z ^ 6 - 6 * b ^ 7 * z ^ 4 - 306 * b ^ 7 * z ^ 2 - 26 * b ^ 7 +
-      175 * b ^ 5 * z ^ 4 - 178 * b ^ 5 * z ^ 2 - 61 * b ^ 5 + 100 * b ^ 3 * z ^ 2 -
-      36 * b ^ 3 + 32 * b) /
-      (-32 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 4))
+    ((timeProfile w).eval u / (16 * unitKerrKappa b))
+    ((radiusProfile w).eval u / (2 * unitKerrKappa b))
+    ((1 + w) * z * (u^2 - u))
+    (b * (azimuthProfile w).eval u / (32 * unitKerrKappa b))
 
 private def cylPhi2DerivZ_1D (b z : ℝ) : Vec4 :=
+  let u := collarRatio b z
+  let v := collarRatioSlope b z
+  let w := b^2
   mkVec4
-    ((-5 * b ^ 14 * z ^ 7 + 5 * b ^ 14 * z ^ 5 + 5 * b ^ 12 * z ^ 7 - 47 * b ^ 12 * z ^ 5 +
-      58 * b ^ 12 * z ^ 3 + 29 * b ^ 10 * z ^ 7 - 171 * b ^ 10 * z ^ 5 + 209 * b ^ 10 * z ^ 3 -
-      11 * b ^ 10 * z + 19 * b ^ 8 * z ^ 7 - 169 * b ^ 8 * z ^ 5 + 219 * b ^ 8 * z ^ 3 -
-      5 * b ^ 8 * z - 50 * b ^ 6 * z ^ 5 + 55 * b ^ 6 * z ^ 3 + 11 * b ^ 6 * z -
-      13 * b ^ 4 * z ^ 3 - 3 * b ^ 4 * z - 8 * b ^ 2 * z) /
-      (-4 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 5))
-    ((-4 * b ^ 14 * z ^ 7 + 8 * b ^ 14 * z ^ 5 + 4 * b ^ 12 * z ^ 7 - 28 * b ^ 12 * z ^ 5 +
-      112 * b ^ 12 * z ^ 3 + 4 * b ^ 10 * z ^ 7 - 116 * b ^ 10 * z ^ 5 + 436 * b ^ 10 * z ^ 3 -
-      24 * b ^ 10 * z - 4 * b ^ 8 * z ^ 7 - 164 * b ^ 8 * z ^ 5 + 620 * b ^ 8 * z ^ 3 -
-      52 * b ^ 8 * z - 84 * b ^ 6 * z ^ 5 + 332 * b ^ 6 * z ^ 3 - 28 * b ^ 6 * z +
-      36 * b ^ 4 * z ^ 3 - 12 * b ^ 4 * z - 12 * b ^ 2 * z) /
-      (-4 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 5))
-    ((b ^ 8 * z ^ 4 - 3 * b ^ 8 * z ^ 2 + 2 * b ^ 6 * z ^ 4 - 9 * b ^ 6 * z ^ 2 + b ^ 6 +
-      b ^ 4 * z ^ 4 - 9 * b ^ 4 * z ^ 2 + 2 * b ^ 4 - 3 * b ^ 2 * z ^ 2 + b ^ 2) /
-      (1 + b ^ 2 * z ^ 2) ^ 3)
-    ((b ^ 15 * z ^ 7 + 5 * b ^ 15 * z ^ 5 + 3 * b ^ 13 * z ^ 7 + 27 * b ^ 13 * z ^ 5 +
-      58 * b ^ 13 * z ^ 3 - 25 * b ^ 11 * z ^ 7 + 71 * b ^ 11 * z ^ 5 + 243 * b ^ 11 * z ^ 3 -
-      11 * b ^ 11 * z - 27 * b ^ 9 * z ^ 7 - 3 * b ^ 9 * z ^ 5 + 421 * b ^ 9 * z ^ 3 -
-      39 * b ^ 9 * z - 52 * b ^ 7 * z ^ 5 + 261 * b ^ 7 * z ^ 3 - 31 * b ^ 7 * z +
-      25 * b ^ 5 * z ^ 3 - 17 * b ^ 5 * z - 14 * b ^ 3 * z) /
-      (-8 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 5))
+    ((timeProfile w).derivative.eval u * v / (16 * unitKerrKappa b))
+    ((radiusProfile w).derivative.eval u * v / (2 * unitKerrKappa b))
+    ((1 + w) * (u^2 - u) + (1 + w) * z * (2 * u * v - v))
+    (b * ((azimuthProfile w).derivative.eval u * v) / (32 * unitKerrKappa b))
 
-private lemma hasDerivAt_poly_even8 (c8 c6 c4 c2 c0 z : ℝ) :
-    HasDerivAt (fun y : ℝ => c8 * y ^ 8 + c6 * y ^ 6 + c4 * y ^ 4 + c2 * y ^ 2 + c0)
-      (8 * c8 * z ^ 7 + 6 * c6 * z ^ 5 + 4 * c4 * z ^ 3 + 2 * c2 * z) z := by
-  have hid := hasDerivAt_id z
-  have h8 := (hid.pow 8).const_mul c8
-  have h6 := (hid.pow 6).const_mul c6
-  have h4 := (hid.pow 4).const_mul c4
-  have h2 := (hid.pow 2).const_mul c2
-  exact ((((h8.fun_add h6).fun_add h4).fun_add h2).add_const c0).congr_deriv
-    (by dsimp only [id]; ring)
-
-private lemma hasDerivAt_cylPhi2_1D (b : ℝ) (hb : |b| < 1) (z : ℝ) :
+private lemma hasDerivAt_cylPhi2_1D (b : ℝ) (_hb : |b| < 1) (z : ℝ) :
     ∀ μ : Fin 4, HasDerivAt (fun y => cylPhi2_1D b y μ) (cylPhi2DerivZ_1D b z μ) z := by
-  have hkap_pos : 0 < unitKerrKappa b := unitKerrKappa_pos hb
-  have hkap_ne : unitKerrKappa b ≠ 0 := hkap_pos.ne'
-  have hden : 1 + b ^ 2 * z ^ 2 ≠ 0 := by positivity
-  have hd_id := hasDerivAt_id z
-  have hd_den : HasDerivAt (fun y : ℝ => 1 + b ^ 2 * y ^ 2) (2 * b ^ 2 * z) z :=
-    (((hd_id.pow 2).const_mul (b ^ 2)).const_add 1).congr_deriv (by dsimp only [id]; ring)
-  have hd_den2 : HasDerivAt (fun y : ℝ => (1 + b ^ 2 * y ^ 2) ^ 2)
-      (4 * b ^ 2 * z * (1 + b ^ 2 * z ^ 2)) z :=
-    (hd_den.pow 2).congr_deriv (by ring)
-  have hd_den4 : HasDerivAt (fun y : ℝ => (1 + b ^ 2 * y ^ 2) ^ 4)
-      (8 * b ^ 2 * z * (1 + b ^ 2 * z ^ 2) ^ 3) z :=
-    (hd_den.pow 4).congr_deriv (by ring)
-  set S := 1 + b ^ 2 * z ^ 2 with hS_def
-  have hS_ne : S ≠ 0 := hden
+  have hd : HasDerivAt (fun t : ℝ => 1 + b^2 * t^2) (2 * b^2 * z) z := by
+    apply (((hasDerivAt_id' z).fun_pow 2).const_mul (b^2) |>.const_add 1).congr_deriv
+    ring
+  have hx : HasDerivAt (collarRatio b) (collarRatioSlope b z) z := by
+    apply ((hasDerivAt_const z (1 + b^2)).fun_div hd (by positivity)).congr_deriv
+    unfold collarRatioSlope
+    ring
+  have hp (p : Polynomial ℝ) : HasDerivAt (fun t => p.eval (collarRatio b t))
+      (p.derivative.eval (collarRatio b z) * collarRatioSlope b z) z :=
+    (p.hasDerivAt _).comp z hx
   intro μ
-  fin_cases μ
-  · change HasDerivAt (fun y => cylPhi2_1D b y 0) (cylPhi2DerivZ_1D b z 0) z
-    dsimp only [cylPhi2_1D, cylPhi2DerivZ_1D, mkVec4_zero]
-    have hnum_fn : (fun y : ℝ =>
-        -5 * b ^ 12 * y ^ 8 + 10 * b ^ 12 * y ^ 6 - 5 * b ^ 12 * y ^ 4 +
-        10 * b ^ 10 * y ^ 8 - 30 * b ^ 10 * y ^ 6 + 62 * b ^ 10 * y ^ 4 - 42 * b ^ 10 * y ^ 2 -
-        5 * b ^ 8 * y ^ 8 - 18 * b ^ 8 * y ^ 6 + 126 * b ^ 8 * y ^ 4 - 98 * b ^ 8 * y ^ 2 -
-        5 * b ^ 8 - 58 * b ^ 6 * y ^ 6 + 142 * b ^ 6 * y ^ 4 - 62 * b ^ 6 * y ^ 2 - 22 * b ^ 6 -
-        37 * b ^ 4 * y ^ 4 + 58 * b ^ 4 * y ^ 2 - 21 * b ^ 4 - 16 * b ^ 2 * y ^ 2 + 16 * b ^ 2) =
-        fun y =>
-          (-5 * b ^ 12 + 10 * b ^ 10 - 5 * b ^ 8) * y ^ 8 +
-          (10 * b ^ 12 - 30 * b ^ 10 - 18 * b ^ 8 - 58 * b ^ 6) * y ^ 6 +
-          (-5 * b ^ 12 + 62 * b ^ 10 + 126 * b ^ 8 + 142 * b ^ 6 - 37 * b ^ 4) * y ^ 4 +
-          (-42 * b ^ 10 - 98 * b ^ 8 - 62 * b ^ 6 + 58 * b ^ 4 - 16 * b ^ 2) * y ^ 2 +
-          (-5 * b ^ 8 - 22 * b ^ 6 - 21 * b ^ 4 + 16 * b ^ 2) := by ext y; ring
-    have hd_n := hasDerivAt_poly_even8 (-5 * b ^ 12 + 10 * b ^ 10 - 5 * b ^ 8)
-      (10 * b ^ 12 - 30 * b ^ 10 - 18 * b ^ 8 - 58 * b ^ 6)
-      (-5 * b ^ 12 + 62 * b ^ 10 + 126 * b ^ 8 + 142 * b ^ 6 - 37 * b ^ 4)
-      (-42 * b ^ 10 - 98 * b ^ 8 - 62 * b ^ 6 + 58 * b ^ 4 - 16 * b ^ 2)
-      (-5 * b ^ 8 - 22 * b ^ 6 - 21 * b ^ 4 + 16 * b ^ 2) z
-    rw [← hnum_fn] at hd_n
-    have hd_d := hd_den4.const_mul (-16 * unitKerrKappa b)
-    have hden_full : -16 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 4 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (by norm_num) hkap_ne) (pow_ne_zero 4 hden)
-    refine (hd_n.fun_div hd_d hden_full).congr_deriv ?_
-    simp only [← hS_def]
-    field_simp [hkap_ne, hS_ne]; dsimp only [S]; ring
-  · change HasDerivAt (fun y => cylPhi2_1D b y 1) (cylPhi2DerivZ_1D b z 1) z
-    dsimp only [cylPhi2_1D, cylPhi2DerivZ_1D, mkVec4_one]
-    have hnum_fn : (fun y : ℝ =>
-        2 * b ^ 12 * y ^ 6 - 2 * b ^ 12 * y ^ 4 - 2 * b ^ 10 * y ^ 6 + 10 * b ^ 10 * y ^ 4 -
-        20 * b ^ 10 * y ^ 2 - 2 * b ^ 8 * y ^ 6 + 26 * b ^ 8 * y ^ 4 - 66 * b ^ 8 * y ^ 2 -
-        2 * b ^ 8 + 2 * b ^ 6 * y ^ 6 + 38 * b ^ 6 * y ^ 4 - 86 * b ^ 6 * y ^ 2 - 10 * b ^ 6 +
-        24 * b ^ 4 * y ^ 4 - 30 * b ^ 4 * y ^ 2 - 18 * b ^ 4 + 10 * b ^ 2 * y ^ 2 - 6 * b ^ 2 + 4) =
-        fun y =>
-          0 * y ^ 8 +
-          (2 * b ^ 12 - 2 * b ^ 10 - 2 * b ^ 8 + 2 * b ^ 6) * y ^ 6 +
-          (-2 * b ^ 12 + 10 * b ^ 10 + 26 * b ^ 8 + 38 * b ^ 6 + 24 * b ^ 4) * y ^ 4 +
-          (-20 * b ^ 10 - 66 * b ^ 8 - 86 * b ^ 6 - 30 * b ^ 4 + 10 * b ^ 2) * y ^ 2 +
-          (-2 * b ^ 8 - 10 * b ^ 6 - 18 * b ^ 4 - 6 * b ^ 2 + 4) := by ext y; ring
-    have hd_n := hasDerivAt_poly_even8 0
-      (2 * b ^ 12 - 2 * b ^ 10 - 2 * b ^ 8 + 2 * b ^ 6)
-      (-2 * b ^ 12 + 10 * b ^ 10 + 26 * b ^ 8 + 38 * b ^ 6 + 24 * b ^ 4)
-      (-20 * b ^ 10 - 66 * b ^ 8 - 86 * b ^ 6 - 30 * b ^ 4 + 10 * b ^ 2)
-      (-2 * b ^ 8 - 10 * b ^ 6 - 18 * b ^ 4 - 6 * b ^ 2 + 4) z
-    rw [← hnum_fn] at hd_n
-    have hd_d := hd_den4.const_mul (-4 * unitKerrKappa b)
-    have hden_full : -4 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 4 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (by norm_num) hkap_ne) (pow_ne_zero 4 hden)
-    refine (hd_n.fun_div hd_d hden_full).congr_deriv ?_
-    simp only [← hS_def]
-    field_simp [hkap_ne, hS_ne]; dsimp only [S]; ring
-  · change HasDerivAt (fun y => cylPhi2_1D b y 2) (cylPhi2DerivZ_1D b z 2) z
-    dsimp only [cylPhi2_1D, cylPhi2DerivZ_1D, mkVec4_two]
-    have hnum_fn : (fun y : ℝ => b ^ 2 * (1 + b ^ 2) ^ 2 * y * (1 - y ^ 2)) =
-        fun y => b ^ 2 * (1 + b ^ 2) ^ 2 * y - b ^ 2 * (1 + b ^ 2) ^ 2 * y ^ 3 := by ext y; ring
-    have hd_n : HasDerivAt (fun y : ℝ => b ^ 2 * (1 + b ^ 2) ^ 2 * y * (1 - y ^ 2))
-        (b ^ 2 * (1 + b ^ 2) ^ 2 * (1 - 3 * z ^ 2)) z := by
-      rw [hnum_fn]
-      exact (((hd_id.const_mul (b ^ 2 * (1 + b ^ 2) ^ 2)).fun_sub
-        ((hd_id.pow 3).const_mul (b ^ 2 * (1 + b ^ 2) ^ 2)))).congr_deriv
-        (by dsimp only [id]; ring)
-    refine (hd_n.fun_div hd_den2 (pow_ne_zero 2 hden)).congr_deriv ?_
-    simp only [← hS_def]
-    field_simp [hS_ne]; dsimp only [S]; ring
-  · change HasDerivAt (fun y => cylPhi2_1D b y 3) (cylPhi2DerivZ_1D b z 3) z
-    dsimp only [cylPhi2_1D, cylPhi2DerivZ_1D, mkVec4_three]
-    have hnum_fn : (fun y : ℝ =>
-        7 * b ^ 13 * y ^ 8 - 2 * b ^ 13 * y ^ 6 - 5 * b ^ 13 * y ^ 4 -
-        14 * b ^ 11 * y ^ 8 + 22 * b ^ 11 * y ^ 6 - 30 * b ^ 11 * y ^ 4 - 42 * b ^ 11 * y ^ 2 +
-        7 * b ^ 9 * y ^ 8 - 6 * b ^ 9 * y ^ 6 - 38 * b ^ 9 * y ^ 4 - 182 * b ^ 9 * y ^ 2 -
-        5 * b ^ 9 + 82 * b ^ 7 * y ^ 6 - 6 * b ^ 7 * y ^ 4 - 306 * b ^ 7 * y ^ 2 - 26 * b ^ 7 +
-        175 * b ^ 5 * y ^ 4 - 178 * b ^ 5 * y ^ 2 - 61 * b ^ 5 + 100 * b ^ 3 * y ^ 2 -
-        36 * b ^ 3 + 32 * b) =
-        fun y =>
-          (7 * b ^ 13 - 14 * b ^ 11 + 7 * b ^ 9) * y ^ 8 +
-          (-2 * b ^ 13 + 22 * b ^ 11 - 6 * b ^ 9 + 82 * b ^ 7) * y ^ 6 +
-          (-5 * b ^ 13 - 30 * b ^ 11 - 38 * b ^ 9 - 6 * b ^ 7 + 175 * b ^ 5) * y ^ 4 +
-          (-42 * b ^ 11 - 182 * b ^ 9 - 306 * b ^ 7 - 178 * b ^ 5 + 100 * b ^ 3) * y ^ 2 +
-          (-5 * b ^ 9 - 26 * b ^ 7 - 61 * b ^ 5 - 36 * b ^ 3 + 32 * b) := by ext y; ring
-    have hd_n := hasDerivAt_poly_even8 (7 * b ^ 13 - 14 * b ^ 11 + 7 * b ^ 9)
-      (-2 * b ^ 13 + 22 * b ^ 11 - 6 * b ^ 9 + 82 * b ^ 7)
-      (-5 * b ^ 13 - 30 * b ^ 11 - 38 * b ^ 9 - 6 * b ^ 7 + 175 * b ^ 5)
-      (-42 * b ^ 11 - 182 * b ^ 9 - 306 * b ^ 7 - 178 * b ^ 5 + 100 * b ^ 3)
-      (-5 * b ^ 9 - 26 * b ^ 7 - 61 * b ^ 5 - 36 * b ^ 3 + 32 * b) z
-    rw [← hnum_fn] at hd_n
-    have hd_d := hd_den4.const_mul (-32 * unitKerrKappa b)
-    have hden_full : -32 * unitKerrKappa b * (1 + b ^ 2 * z ^ 2) ^ 4 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (by norm_num) hkap_ne) (pow_ne_zero 4 hden)
-    refine (hd_n.fun_div hd_d hden_full).congr_deriv ?_
-    simp only [← hS_def]
-    field_simp [hkap_ne, hS_ne]; dsimp only [S]; ring
+  fin_cases μ <;> simp only [cylPhi2_1D, cylPhi2DerivZ_1D, Fin.zero_eta, Fin.mk_one,
+    Fin.reduceFinMk, Fin.isValue, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three]
+  · exact (hp _).div_const _
+  · exact (hp _).div_const _
+  · apply (((hasDerivAt_id' z).const_mul (1 + b^2)).fun_mul ((hx.fun_pow 2).fun_sub hx)).congr_deriv
+    ring
+  · exact ((hp _).const_mul b).div_const _
 
 private def cylPhi2 (b : ℝ) (w : Vec4) : Vec4 :=
   kerrExpWeight b 2 w • cylPhi2_1D b (w 2)
@@ -397,81 +299,19 @@ private def cylPhi2 (b : ℝ) (w : Vec4) : Vec4 :=
 private def cylPhiDeg2 (b : ℝ) (w : Vec4) : Vec4 :=
   cylPhiDeg1 b w + ((1 / 2 : ℝ) * (w 0) ^ 2) • cylPhi2 b (projH4 w)
 
-private lemma contDiff_cylPhi2_1D_coord {n : WithTop ℕ∞} (b : ℝ) (hb : |b| < 1) (μ : Fin 4) :
+private lemma contDiff_cylPhi2_1D_coord {n : WithTop ℕ∞} (b : ℝ) (_hb : |b| < 1) (μ : Fin 4) :
     ContDiff ℝ n (fun y : ℝ => cylPhi2_1D b y μ) := by
-  have hkap_ne : unitKerrKappa b ≠ 0 := (unitKerrKappa_pos hb).ne'
-  have hden_ne : ∀ y : ℝ, 1 + b ^ 2 * y ^ 2 ≠ 0 := fun y => by positivity
-  have hd_id : ContDiff ℝ n (fun y : ℝ => y) := contDiff_id
-  have hd_den : ContDiff ℝ n (fun y : ℝ => 1 + b ^ 2 * y ^ 2) :=
-    contDiff_const.add (contDiff_const.mul (hd_id.pow 2))
-  have hpoly8 : ∀ c8 c6 c4 c2 c0 : ℝ,
-      ContDiff ℝ n (fun y : ℝ => c8 * y ^ 8 + c6 * y ^ 6 + c4 * y ^ 4 + c2 * y ^ 2 + c0) :=
-    fun _ _ _ _ _ =>
-      ((((contDiff_const.mul (hd_id.pow 8)).add (contDiff_const.mul (hd_id.pow 6))).add
-        (contDiff_const.mul (hd_id.pow 4))).add (contDiff_const.mul (hd_id.pow 2))).add
-        contDiff_const
-  fin_cases μ
-  · change ContDiff ℝ n (fun y : ℝ => cylPhi2_1D b y 0)
-    dsimp only [cylPhi2_1D, mkVec4_zero]
-    have hfn : (fun y : ℝ =>
-        (-5 * b ^ 12 * y ^ 8 + 10 * b ^ 12 * y ^ 6 - 5 * b ^ 12 * y ^ 4 +
-          10 * b ^ 10 * y ^ 8 - 30 * b ^ 10 * y ^ 6 + 62 * b ^ 10 * y ^ 4 - 42 * b ^ 10 * y ^ 2 -
-          5 * b ^ 8 * y ^ 8 - 18 * b ^ 8 * y ^ 6 + 126 * b ^ 8 * y ^ 4 - 98 * b ^ 8 * y ^ 2 -
-          5 * b ^ 8 - 58 * b ^ 6 * y ^ 6 + 142 * b ^ 6 * y ^ 4 - 62 * b ^ 6 * y ^ 2 - 22 * b ^ 6 -
-          37 * b ^ 4 * y ^ 4 + 58 * b ^ 4 * y ^ 2 - 21 * b ^ 4 - 16 * b ^ 2 * y ^ 2 + 16 * b ^ 2) /
-          (-16 * unitKerrKappa b * (1 + b ^ 2 * y ^ 2) ^ 4)) =
-        fun y =>
-          ((-5 * b ^ 12 + 10 * b ^ 10 - 5 * b ^ 8) * y ^ 8 +
-           (10 * b ^ 12 - 30 * b ^ 10 - 18 * b ^ 8 - 58 * b ^ 6) * y ^ 6 +
-           (-5 * b ^ 12 + 62 * b ^ 10 + 126 * b ^ 8 + 142 * b ^ 6 - 37 * b ^ 4) * y ^ 4 +
-           (-42 * b ^ 10 - 98 * b ^ 8 - 62 * b ^ 6 + 58 * b ^ 4 - 16 * b ^ 2) * y ^ 2 +
-           (-5 * b ^ 8 - 22 * b ^ 6 - 21 * b ^ 4 + 16 * b ^ 2)) /
-          (-16 * unitKerrKappa b * (1 + b ^ 2 * y ^ 2) ^ 4) := by ext y; ring
-    rw [hfn]
-    exact (hpoly8 _ _ _ _ _).div (contDiff_const.mul (hd_den.pow 4))
-      fun y => mul_ne_zero (mul_ne_zero (by norm_num) hkap_ne) (pow_ne_zero 4 (hden_ne y))
-  · change ContDiff ℝ n (fun y : ℝ => cylPhi2_1D b y 1)
-    dsimp only [cylPhi2_1D, mkVec4_one]
-    have hfn : (fun y : ℝ =>
-        (2 * b ^ 12 * y ^ 6 - 2 * b ^ 12 * y ^ 4 - 2 * b ^ 10 * y ^ 6 + 10 * b ^ 10 * y ^ 4 -
-          20 * b ^ 10 * y ^ 2 - 2 * b ^ 8 * y ^ 6 + 26 * b ^ 8 * y ^ 4 - 66 * b ^ 8 * y ^ 2 -
-          2 * b ^ 8 + 2 * b ^ 6 * y ^ 6 + 38 * b ^ 6 * y ^ 4 - 86 * b ^ 6 * y ^ 2 - 10 * b ^ 6 +
-          24 * b ^ 4 * y ^ 4 - 30 * b ^ 4 * y ^ 2 - 18 * b ^ 4 + 10 * b ^ 2 * y ^ 2 - 6 * b ^ 2 + 4) /
-          (-4 * unitKerrKappa b * (1 + b ^ 2 * y ^ 2) ^ 4)) =
-        fun y =>
-          (0 * y ^ 8 +
-           (2 * b ^ 12 - 2 * b ^ 10 - 2 * b ^ 8 + 2 * b ^ 6) * y ^ 6 +
-           (-2 * b ^ 12 + 10 * b ^ 10 + 26 * b ^ 8 + 38 * b ^ 6 + 24 * b ^ 4) * y ^ 4 +
-           (-20 * b ^ 10 - 66 * b ^ 8 - 86 * b ^ 6 - 30 * b ^ 4 + 10 * b ^ 2) * y ^ 2 +
-           (-2 * b ^ 8 - 10 * b ^ 6 - 18 * b ^ 4 - 6 * b ^ 2 + 4)) /
-          (-4 * unitKerrKappa b * (1 + b ^ 2 * y ^ 2) ^ 4) := by ext y; ring
-    rw [hfn]
-    exact (hpoly8 _ _ _ _ _).div (contDiff_const.mul (hd_den.pow 4))
-      fun y => mul_ne_zero (mul_ne_zero (by norm_num) hkap_ne) (pow_ne_zero 4 (hden_ne y))
-  · change ContDiff ℝ n (fun y : ℝ => cylPhi2_1D b y 2)
-    dsimp only [cylPhi2_1D, mkVec4_two]
-    exact ((contDiff_const.mul hd_id).mul (contDiff_const.sub (hd_id.pow 2))).div (hd_den.pow 2)
-      fun y => pow_ne_zero 2 (hden_ne y)
-  · change ContDiff ℝ n (fun y : ℝ => cylPhi2_1D b y 3)
-    dsimp only [cylPhi2_1D, mkVec4_three]
-    have hfn : (fun y : ℝ =>
-        (7 * b ^ 13 * y ^ 8 - 2 * b ^ 13 * y ^ 6 - 5 * b ^ 13 * y ^ 4 -
-          14 * b ^ 11 * y ^ 8 + 22 * b ^ 11 * y ^ 6 - 30 * b ^ 11 * y ^ 4 - 42 * b ^ 11 * y ^ 2 +
-          7 * b ^ 9 * y ^ 8 - 6 * b ^ 9 * y ^ 6 - 38 * b ^ 9 * y ^ 4 - 182 * b ^ 9 * y ^ 2 -
-          5 * b ^ 9 + 82 * b ^ 7 * y ^ 6 - 6 * b ^ 7 * y ^ 4 - 306 * b ^ 7 * y ^ 2 - 26 * b ^ 7 +
-          175 * b ^ 5 * y ^ 4 - 178 * b ^ 5 * y ^ 2 - 61 * b ^ 5 + 100 * b ^ 3 * y ^ 2 -
-          36 * b ^ 3 + 32 * b) /
-          (-32 * unitKerrKappa b * (1 + b ^ 2 * y ^ 2) ^ 4)) =
-        fun y =>
-          ((7 * b ^ 13 - 14 * b ^ 11 + 7 * b ^ 9) * y ^ 8 +
-           (-2 * b ^ 13 + 22 * b ^ 11 - 6 * b ^ 9 + 82 * b ^ 7) * y ^ 6 +
-           (-5 * b ^ 13 - 30 * b ^ 11 - 38 * b ^ 9 - 6 * b ^ 7 + 175 * b ^ 5) * y ^ 4 +
-           (-42 * b ^ 11 - 182 * b ^ 9 - 306 * b ^ 7 - 178 * b ^ 5 + 100 * b ^ 3) * y ^ 2 +
-           (-5 * b ^ 9 - 26 * b ^ 7 - 61 * b ^ 5 - 36 * b ^ 3 + 32 * b)) /
-          (-32 * unitKerrKappa b * (1 + b ^ 2 * y ^ 2) ^ 4) := by ext y; ring
-    rw [hfn]
-    exact (hpoly8 _ _ _ _ _).div (contDiff_const.mul (hd_den.pow 4))
-      fun y => mul_ne_zero (mul_ne_zero (by norm_num) hkap_ne) (pow_ne_zero 4 (hden_ne y))
+  have hx : ContDiff ℝ n (collarRatio b) :=
+    contDiff_const.div (contDiff_const.add (contDiff_const.mul (contDiff_id.pow 2)))
+      (fun _ => by dsimp; positivity)
+  have hp (p : Polynomial ℝ) : ContDiff ℝ n (fun y => p.eval (collarRatio b y)) := by
+    exact (p.contDiff_aeval n).comp hx
+  fin_cases μ <;> simp only [cylPhi2_1D, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+    mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three]
+  · exact (hp _).div_const _
+  · exact (hp _).div_const _
+  · exact (contDiff_const.mul contDiff_id).mul ((hx.pow 2).sub hx)
+  · exact (contDiff_const.mul (hp _)).div_const _
 
 private lemma contDiffOn_cylPhiDeg2 {n : WithTop ℕ∞} (b : ℝ) (hb : |b| < 1) :
     ContDiffOn ℝ n (cylPhiDeg2 b) cylBand4 := by
@@ -899,6 +739,49 @@ private lemma cylPhiDeg2_pullback_ray_setup (b : ℝ) (hb : |b| < 1) (c : Bool)
       Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
     ring
 
+/-!
+## Pairing the columns of the Jacobian
+
+Keep the value and the two derivatives together while evaluating the
+ingoing metric on two columns. The mixed time-radius coefficient is one.
+The five remaining coefficients vary along the ray.
+-/
+
+private structure RayJet (f : ℝ → ℝ) where
+  value : ℝ
+  first : ℝ
+  second : ℝ
+  valid : HasJet2At f value first second
+
+private def HasJet2At.pack {f : ℝ → ℝ} {x y z : ℝ} (h : HasJet2At f x y z) : RayJet f :=
+  ⟨x, y, z, h⟩
+
+private def RayJet.add {f g : ℝ → ℝ} (u : RayJet f) (v : RayJet g) : RayJet (fun s => f s + g s) :=
+  (u.valid.add v.valid).pack
+
+private def RayJet.mul {f g : ℝ → ℝ} (u : RayJet f) (v : RayJet g) : RayJet (fun s => f s * g s) :=
+  (u.valid.mul v.valid).pack
+
+private def pairColumns {g00 g03 g13 g22 g33 : ℝ → ℝ}
+    (a : RayJet g00) (b : RayJet g03) (c : RayJet g13) (d : RayJet g22) (e : RayJet g33)
+    ⦃u v : Fin 4 → ℝ → ℝ⦄ ⦃x y z x' y' z' : Fin 4 → ℝ⦄
+    (left : ∀ j, HasJet2At (u j) (x j) (y j) (z j))
+    (right : ∀ j, HasJet2At (v j) (x' j) (y' j) (z' j)) :=
+  let U := fun j => (left j).pack
+  let V := fun j => (right j).pack
+  let symm (i j : Fin 4) := ((U i).mul (V j)).add ((U j).mul (V i))
+  (((((a.mul ((U 0).mul (V 0))).add (symm 0 1)).add
+    (b.mul (symm 0 3))).add (c.mul (symm 1 3))).add
+    (d.mul ((U 2).mul (V 2)))).add (e.mul ((U 3).mul (V 3)))
+
+local macro "eval_collar_profiles" : tactic =>
+  `(tactic|
+    simp only [timeProfile, radiusProfile, azimuthProfile, collarRatio, collarRatioSlope,
+      Polynomial.derivative_add, Polynomial.derivative_C, Polynomial.derivative_C_mul_X,
+      Polynomial.derivative_C_mul_X_pow, Polynomial.eval_zero, Polynomial.eval_add,
+      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_pow,
+      Nat.cast_ofNat, Nat.reduceSub, pow_one, zero_add])
+
 private lemma cylPhiDeg2_pullback_eval_ord1 (b : ℝ) (hb : |b| < 1) (c : Bool)
     {p : Vec4} (hp : p ∈ cylSlab4 c) (hp0 : p 0 = 0) :
     let g_cyl := kerrIngoingCylMetric4 1 (unitKerrSpin b)
@@ -917,6 +800,7 @@ private lemma cylPhiDeg2_pullback_eval_ord1 (b : ℝ) (hb : |b| < 1) (c : Bool)
   have hΩ_sq : (J_C.Ω₀ p) ^ 2 = E := kerrExpWeight_half_sq b p
   have hw1_eq : J_C.w1 p = E * cylKerrW1_1D b z := rfl
   obtain ⟨hj_g00, hj_g03, hj_g13, hj_g22, hj_g33⟩ := hasJet2At_cylPhiDeg2_metric b z E hp_band
+  let B := pairColumns hj_g00.pack hj_g03.pack hj_g13.pack hj_g22.pack hj_g33.pack
   set S := 1 + b ^ 2 * z ^ 2 with hS_def
   have hb2_ne : 1 + b ^ 2 ≠ 0 := by positivity
   have hS_ne : S ≠ 0 := by dsimp [S]; positivity
@@ -926,56 +810,40 @@ private lemma cylPhiDeg2_pullback_eval_ord1 (b : ℝ) (hb : |b| < 1) (c : Bool)
     have hfac : 1 - z ^ 2 = (1 - z) * (1 + z) := by ring
     rw [hfac]; exact mul_ne_zero (by dsimp [z]; linarith [hlt.2]) (by dsimp [z]; linarith [hlt.1])
   refine ⟨?_, ?_, ?_, ?_⟩
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol0 0).mul (hcol0 0))).add
-        (((hcol0 0).mul (hcol0 1)).add ((hcol0 1).mul (hcol0 0)))).add
-        (hj_g03.mul (((hcol0 0).mul (hcol0 3)).add ((hcol0 3).mul (hcol0 0))))).add
-        (hj_g13.mul (((hcol0 1).mul (hcol0 3)).add ((hcol0 3).mul (hcol0 1))))).add
-        (hj_g22.mul ((hcol0 2).mul (hcol0 2)))).add
-        (hj_g33.mul ((hcol0 3).mul (hcol0 3)))
+  · have hj_tot := (B hcol0 hcol0).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 0 0] at hj_tot
     rw [pderiv4_one_of_hasJet2At hUB_open (hhB_cd2 0 0) hp_UB hj_tot]
     dsimp only [cylPhi1_1D, cylPhi2_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
     unfold unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hS_ne]; dsimp only [S]; ring
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol0 0).mul (hcol1 0))).add
-        (((hcol0 0).mul (hcol1 1)).add ((hcol0 1).mul (hcol1 0)))).add
-        (hj_g03.mul (((hcol0 0).mul (hcol1 3)).add ((hcol0 3).mul (hcol1 0))))).add
-        (hj_g13.mul (((hcol0 1).mul (hcol1 3)).add ((hcol0 3).mul (hcol1 1))))).add
-        (hj_g22.mul ((hcol0 2).mul (hcol1 2)))).add
-        (hj_g33.mul ((hcol0 3).mul (hcol1 3)))
+  · have hj_tot := (B hcol0 hcol1).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 0 1] at hj_tot
     rw [pderiv4_one_of_hasJet2At hUB_open (hhB_cd2 0 1) hp_UB hj_tot, hΩ_sq, hw1_eq]
     dsimp only [cylKerrW1_1D, cylPhi1_1D, cylPhi2_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
     unfold unitKerrOmH unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hS_ne]; dsimp only [S]; ring
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol0 0).mul (hcol2 0))).add
-        (((hcol0 0).mul (hcol2 1)).add ((hcol0 1).mul (hcol2 0)))).add
-        (hj_g03.mul (((hcol0 0).mul (hcol2 3)).add ((hcol0 3).mul (hcol2 0))))).add
-        (hj_g13.mul (((hcol0 1).mul (hcol2 3)).add ((hcol0 3).mul (hcol2 1))))).add
-        (hj_g22.mul ((hcol0 2).mul (hcol2 2)))).add
-        (hj_g33.mul ((hcol0 3).mul (hcol2 3)))
+  · have hj_tot := (B hcol0 hcol2).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 0 2] at hj_tot
     rw [pderiv4_one_of_hasJet2At hUB_open (hhB_cd2 0 2) hp_UB hj_tot]
     dsimp only [cylPhi1_1D, cylPhi1DerivZ_1D, cylPhi2_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, basisVec4_apply,
       Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hS_def]
     unfold unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hS_ne]; dsimp only [S]; ring
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol0 0).mul (hcol3 0))).add
-        (((hcol0 0).mul (hcol3 1)).add ((hcol0 1).mul (hcol3 0)))).add
-        (hj_g03.mul (((hcol0 0).mul (hcol3 3)).add ((hcol0 3).mul (hcol3 0))))).add
-        (hj_g13.mul (((hcol0 1).mul (hcol3 3)).add ((hcol0 3).mul (hcol3 1))))).add
-        (hj_g22.mul ((hcol0 2).mul (hcol3 2)))).add
-        (hj_g33.mul ((hcol0 3).mul (hcol3 3)))
+  · have hj_tot := (B hcol0 hcol3).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 0 3] at hj_tot
     rw [pderiv4_one_of_hasJet2At hUB_open (hhB_cd2 0 3) hp_UB hj_tot]
     dsimp only [cylPhi1_1D, cylPhi2_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, basisVec4_apply,
       Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hS_def]
     unfold unitKerrKappa
@@ -1011,6 +879,7 @@ private lemma cylPhiDeg2_pullback_eval_ord2a (b : ℝ) (hb : |b| < 1) (c : Bool)
   have hb23_eq : J_C.b23 p = E ^ 2 * cylKerrB23_1D b z := by
     change kerrExpWeight b 2 p * cylKerrB23_1D b z = _; rw [hE2_eq]
   obtain ⟨hj_g00, hj_g03, hj_g13, hj_g22, hj_g33⟩ := hasJet2At_cylPhiDeg2_metric b z E hp_band
+  let B := pairColumns hj_g00.pack hj_g03.pack hj_g13.pack hj_g22.pack hj_g33.pack
   set S := 1 + b ^ 2 * z ^ 2 with hS_def
   have hb2_ne : 1 + b ^ 2 ≠ 0 := by positivity
   have hS_ne : S ≠ 0 := by dsimp [S]; positivity
@@ -1021,29 +890,20 @@ private lemma cylPhiDeg2_pullback_eval_ord2a (b : ℝ) (hb : |b| < 1) (c : Bool)
     rw [hfac]; exact mul_ne_zero (by dsimp [z]; linarith [hlt.2]) (by dsimp [z]; linarith [hlt.1])
   have hzm1_ne : z ^ 2 - 1 ≠ 0 := fun h => h1mz2_ne (by linarith)
   refine ⟨?_, ?_, ?_⟩
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol1 0).mul (hcol1 0))).add
-        (((hcol1 0).mul (hcol1 1)).add ((hcol1 1).mul (hcol1 0)))).add
-        (hj_g03.mul (((hcol1 0).mul (hcol1 3)).add ((hcol1 3).mul (hcol1 0))))).add
-        (hj_g13.mul (((hcol1 1).mul (hcol1 3)).add ((hcol1 3).mul (hcol1 1))))).add
-        (hj_g22.mul ((hcol1 2).mul (hcol1 2)))).add
-        (hj_g33.mul ((hcol1 3).mul (hcol1 3)))
+  · have hj_tot := (B hcol1 hcol1).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 1 1] at hj_tot
     rw [pderiv4_two_of_hasJet2At hUB_open (hhB_cd2 1 1) hp_UB hj_tot,
       hg22_eq, hg33_eq, hb12_eq, hb13_eq]
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
       mul_zero, zero_mul, add_zero, zero_add]
     dsimp only [cylKerrG22_1D, cylKerrG33_1D, cylKerrB12_1D, cylKerrB13_1D, cylPhi1_1D, cylPhi2_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
     unfold unitKerrOmH unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hS_ne]; dsimp only [S]; ring
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol1 0).mul (hcol2 0))).add
-        (((hcol1 0).mul (hcol2 1)).add ((hcol1 1).mul (hcol2 0)))).add
-        (hj_g03.mul (((hcol1 0).mul (hcol2 3)).add ((hcol1 3).mul (hcol2 0))))).add
-        (hj_g13.mul (((hcol1 1).mul (hcol2 3)).add ((hcol1 3).mul (hcol2 1))))).add
-        (hj_g22.mul ((hcol1 2).mul (hcol2 2)))).add
-        (hj_g33.mul ((hcol1 3).mul (hcol2 3)))
+  · have hj_tot := (B hcol1 hcol2).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 1 2] at hj_tot
     rw [pderiv4_two_of_hasJet2At hUB_open (hhB_cd2 1 2) hp_UB hj_tot,
       hg22_eq, hb22_eq, hk22_eq, hk23_eq, hb12_eq, hb13_eq]
@@ -1051,16 +911,12 @@ private lemma cylPhiDeg2_pullback_eval_ord2a (b : ℝ) (hb : |b| < 1) (c : Bool)
       Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, zero_mul, add_zero, zero_add]
     dsimp only [cylKerrG22_1D, cylKerrB22_1D, cylKerrK22_1D, cylKerrK23_1D, cylKerrB12_1D,
       cylKerrB13_1D, cylPhi1_1D, cylPhi1DerivZ_1D, cylPhi2_1D, cylPhi2DerivZ_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
     unfold unitKerrOmH unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hzm1_ne, hS_ne]; dsimp only [S]; ring
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol1 0).mul (hcol3 0))).add
-        (((hcol1 0).mul (hcol3 1)).add ((hcol1 1).mul (hcol3 0)))).add
-        (hj_g03.mul (((hcol1 0).mul (hcol3 3)).add ((hcol1 3).mul (hcol3 0))))).add
-        (hj_g13.mul (((hcol1 1).mul (hcol3 3)).add ((hcol1 3).mul (hcol3 1))))).add
-        (hj_g22.mul ((hcol1 2).mul (hcol3 2)))).add
-        (hj_g33.mul ((hcol1 3).mul (hcol3 3)))
+  · have hj_tot := (B hcol1 hcol3).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 1 3] at hj_tot
     rw [pderiv4_two_of_hasJet2At hUB_open (hhB_cd2 1 3) hp_UB hj_tot,
       hg33_eq, hb23_eq, hk23_eq, hk33_eq, hb12_eq, hb13_eq]
@@ -1068,6 +924,7 @@ private lemma cylPhiDeg2_pullback_eval_ord2a (b : ℝ) (hb : |b| < 1) (c : Bool)
       Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, zero_mul, add_zero, zero_add]
     dsimp only [cylKerrG33_1D, cylKerrB23_1D, cylKerrK23_1D, cylKerrK33_1D, cylKerrB12_1D,
       cylKerrB13_1D, cylPhi1_1D, cylPhi2_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
     unfold unitKerrOmH unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hS_ne]; dsimp only [S]; ring
@@ -1094,6 +951,7 @@ private lemma cylPhiDeg2_pullback_eval_ord2b (b : ℝ) (hb : |b| < 1) (c : Bool)
   have hh33_eq : J_C.h33 p = E ^ 2 * cylKerrH33_1D b z := by
     change kerrExpWeight b 2 p * cylKerrH33_1D b z = _; rw [hE2_eq]
   obtain ⟨hj_g00, hj_g03, hj_g13, hj_g22, hj_g33⟩ := hasJet2At_cylPhiDeg2_metric b z E hp_band
+  let B := pairColumns hj_g00.pack hj_g03.pack hj_g13.pack hj_g22.pack hj_g33.pack
   set S := 1 + b ^ 2 * z ^ 2 with hS_def
   have hb2_ne : 1 + b ^ 2 ≠ 0 := by positivity
   have hS_ne : S ≠ 0 := by dsimp [S]; positivity
@@ -1104,49 +962,37 @@ private lemma cylPhiDeg2_pullback_eval_ord2b (b : ℝ) (hb : |b| < 1) (c : Bool)
     rw [hfac]; exact mul_ne_zero (by dsimp [z]; linarith [hlt.2]) (by dsimp [z]; linarith [hlt.1])
   have hzm1_ne : z ^ 2 - 1 ≠ 0 := fun h => h1mz2_ne (by linarith)
   refine ⟨?_, ?_, ?_⟩
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol2 0).mul (hcol2 0))).add
-        (((hcol2 0).mul (hcol2 1)).add ((hcol2 1).mul (hcol2 0)))).add
-        (hj_g03.mul (((hcol2 0).mul (hcol2 3)).add ((hcol2 3).mul (hcol2 0))))).add
-        (hj_g13.mul (((hcol2 1).mul (hcol2 3)).add ((hcol2 3).mul (hcol2 1))))).add
-        (hj_g22.mul ((hcol2 2).mul (hcol2 2)))).add
-        (hj_g33.mul ((hcol2 3).mul (hcol2 3)))
+  · have hj_tot := (B hcol2 hcol2).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 2 2] at hj_tot
     rw [pderiv4_two_of_hasJet2At hUB_open (hhB_cd2 2 2) hp_UB hj_tot, hh22_eq]
     simp only [basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
       mul_zero, zero_mul, add_zero, zero_add]
     dsimp only [cylKerrH22_1D, cylPhi1_1D, cylPhi1DerivZ_1D, cylPhi2_1D, cylPhi2DerivZ_1D]
+    eval_collar_profiles
     simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
     unfold unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hzm1_ne, hS_ne]; dsimp only [S]; ring
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol2 0).mul (hcol3 0))).add
-        (((hcol2 0).mul (hcol3 1)).add ((hcol2 1).mul (hcol3 0)))).add
-        (hj_g03.mul (((hcol2 0).mul (hcol3 3)).add ((hcol2 3).mul (hcol3 0))))).add
-        (hj_g13.mul (((hcol2 1).mul (hcol3 3)).add ((hcol2 3).mul (hcol3 1))))).add
-        (hj_g22.mul ((hcol2 2).mul (hcol3 2)))).add
-        (hj_g33.mul ((hcol2 3).mul (hcol3 3)))
+  · have hj_tot := (B hcol2 hcol3).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 2 3] at hj_tot
     rw [pderiv4_two_of_hasJet2At hUB_open (hhB_cd2 2 3) hp_UB hj_tot, hh23_eq]
     simp only [basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
       mul_zero, zero_mul, add_zero, zero_add]
     dsimp only [cylKerrH23_1D, cylPhi1_1D, cylPhi1DerivZ_1D, cylPhi2_1D, cylPhi2DerivZ_1D]
-    simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
+    eval_collar_profiles
+    simp only [mkVec4_zero, mkVec4_one, mkVec4_three, ← hS_def]
     unfold unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hzm1_ne, hS_ne]; dsimp only [S]; ring
-  · have hj_tot :=
-      (((((hj_g00.mul ((hcol3 0).mul (hcol3 0))).add
-        (((hcol3 0).mul (hcol3 1)).add ((hcol3 1).mul (hcol3 0)))).add
-        (hj_g03.mul (((hcol3 0).mul (hcol3 3)).add ((hcol3 3).mul (hcol3 0))))).add
-        (hj_g13.mul (((hcol3 1).mul (hcol3 3)).add ((hcol3 3).mul (hcol3 1))))).add
-        (hj_g22.mul ((hcol3 2).mul (hcol3 2)))).add
-        (hj_g33.mul ((hcol3 3).mul (hcol3 3)))
+  · have hj_tot := (B hcol3 hcol3).valid
+    dsimp only [B, pairColumns, RayJet.add, RayJet.mul, HasJet2At.pack] at hj_tot
     rw [← hfn_pb 3 3] at hj_tot
     rw [pderiv4_two_of_hasJet2At hUB_open (hhB_cd2 3 3) hp_UB hj_tot, hh33_eq]
     simp only [basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
       mul_zero, zero_mul, add_zero, zero_add]
     dsimp only [cylKerrH33_1D, cylPhi1_1D, cylPhi2_1D]
-    simp only [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, ← hS_def]
+    eval_collar_profiles
+    simp only [mkVec4_one, mkVec4_two, ← hS_def]
     unfold unitKerrKappa
     field_simp [hb2_ne, h1mb2_ne, h1mz2_ne, hzm1_ne, hS_ne]; dsimp only [S]; ring
 
@@ -1701,13 +1547,13 @@ private lemma cylPullback_cubicCollar_w1_ode_and_stage45 (b : ℝ) (hb : |b| < 1
     have hV2_inv : sliceTangentVec4 Φ₀ 2 sq =
         cylInvJac22 c q • VA2 + cylInvJac32 c q • VA3 := by
       ext α
-      simp only [VA2, VA3, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_toLp,
+      simp only [VA2, VA3, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         hVA2 α, hVA3 α]
       linear_combination -(sliceTangentVec4 Φ₀ 2 sq α) * m1 - (sliceTangentVec4 Φ₀ 3 sq α) * m3
     have hV3_inv : sliceTangentVec4 Φ₀ 3 sq =
         cylInvJac23 c q • VA2 + cylInvJac33 c q • VA3 := by
       ext α
-      simp only [VA2, VA3, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_toLp,
+      simp only [VA2, VA3, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         hVA2 α, hVA3 α]
       linear_combination -(sliceTangentVec4 Φ₀ 2 sq α) * m2 - (sliceTangentVec4 Φ₀ 3 sq α) * m4
     have hp2 : slicePair4 g_K Φ₀ sq (Δ₂ q) (sliceTangentVec4 Φ₀ 2 sq) = 0 := by

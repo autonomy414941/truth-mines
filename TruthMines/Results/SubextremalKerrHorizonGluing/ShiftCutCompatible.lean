@@ -47,9 +47,9 @@ theorem of_compatible {J : X→Bool→DoubleNullJetData4} {x : X} {a l u : ℝ}
   · let p:=angle z
     have hz : rayPt p a∈annulusCylH4 l u (1/4) := ⟨rayPt_mem hq ha,by simpa [rayPt,normSq2] using hp⟩
     obtain ⟨_,_,_,_,h₀,h₁,_⟩:=hJ.stereo _ hz
-    have e0 : stereoInvJac22 (rayPt p a)=stereoInvJac22 z := by simp [stereoInvJac22,stereoJac22,rayPt,p,angle]
-    have e1 : stereoInvJac23 (rayPt p a)=stereoInvJac23 z := by simp [stereoInvJac23,stereoJac23,rayPt,p,angle]
-    have e2 : stereoInvJac33 (rayPt p a)=stereoInvJac33 z := by simp [stereoInvJac33,stereoJac33,rayPt,p,angle]
+    have e0 : stereoInvJac22 (rayPt p a)=stereoInvJac22 z := by simp [stereoInvJac22,rayPt,p,angle]
+    have e1 : stereoInvJac23 (rayPt p a)=stereoInvJac23 z := by simp [stereoInvJac23,rayPt,p,angle]
+    have e2 : stereoInvJac33 (rayPt p a)=stereoInvJac33 z := by simp [stereoInvJac33,rayPt,p,angle]
     simp only [stereoPullbackJetData4,stereoPullVec2,stereoPullVec3,rayPt_stereo,e0,e1,e2] at h₀ h₁
     exact ⟨h₀,h₁⟩
 

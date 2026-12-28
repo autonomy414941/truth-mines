@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 2. Null-Frame Gram Solver and Polynomial Pullback Perturbation Identities -/
 
 /-- Tangent vector fields `V_i(w) = ∂_i Φ₀(projH4 w)` (`i ∈ {1, 2, 3}`) along a `projH4`-invariant
@@ -341,8 +339,7 @@ lemma eq_zero_of_slicePair4_zero {g_K : Sym2Field4} {Φ₀ : Vec4 → Vec4} {Ω�
     rw [hpair]
     fin_cases i <;> fin_cases j <;>
       dsimp only [F_vec, doubleNullMetric4] <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.of_apply,
+      simp only [Matrix.of_apply,
         zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero, neg_zero]
     · exact hΦ00
     · exact hΦ01

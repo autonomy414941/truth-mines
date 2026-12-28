@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 4C-3b. Uniformized 2nd-Order Block `+1` Sobolev Smoothing Identities -/
 
 /-- Smooth pullback `f ↦ f ∘ Θ_b` on `SmoothSphereFn`. -/
@@ -88,9 +86,9 @@ lemma sym2KillingH_eq_sum_single (s : ℕ) (T : Sym2KillingH s) :
   rw [Finset.sum_eq_single a]
   · rw [Finset.sum_eq_single d]
     · simp
-    · intro d₁ _ hd₁; simp [hd₁, hd₁.symm, _root_.zero_apply]
+    · intro d₁ _ hd₁; simp [hd₁.symm, _root_.zero_apply]
     · intro hd; exact False.elim (hd (Finset.mem_univ d))
-  · intro a₁ _ ha₁; simp [ha₁, ha₁.symm, _root_.zero_apply]
+  · intro a₁ _ ha₁; simp [ha₁.symm, _root_.zero_apply]
   · intro ha; exact False.elim (ha (Finset.mem_univ a))
 
 lemma clm_eq_of_singleSym2KillingCLM_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -122,9 +120,9 @@ lemma factorsThroughSym2KillingIncl_of_slots_single {s r : ℕ}
     rw [Finset.sum_eq_single a₀]
     · rw [Finset.sum_eq_single d₀]
       · simp
-      · intro d₁ _ hd₁; simp [hd₁, hd₁.symm, _root_.zero_apply]
+      · intro d₁ _ hd₁; simp [hd₁, _root_.zero_apply]
       · intro hd; exact False.elim (hd (Finset.mem_univ d₀))
-    · intro a₁ _ ha₁; simp [ha₁, ha₁.symm, _root_.zero_apply]
+    · intro a₁ _ ha₁; simp [ha₁, _root_.zero_apply]
     · intro ha; exact False.elim (ha (Finset.mem_univ a₀))
   rw [heq]
   exact FactorsThroughSym2KillingIncl.of_slots fun a₂ d₂ =>
@@ -140,14 +138,6 @@ def tracefreeHessSym2H (r : ℕ) : SphereH (r + 2) →L[ℝ] Sym2KillingH r :=
 def sphereTanProjSmooth (a d : Fin 3) : SmoothSphereFn :=
   (if a = d then (1 : SmoothSphereFn) else 0) -
     SmoothSphereFn.sphereOmega a * SmoothSphereFn.sphereOmega d
-
-lemma sphereTanProjSmooth_symm (a d : Fin 3) :
-    sphereTanProjSmooth a d = sphereTanProjSmooth d a := by
-  unfold sphereTanProjSmooth
-  by_cases h : a = d
-  · subst h; rfl
-  · have h' : d ≠ a := Ne.symm h
-    simp [h, h', mul_comm]
 
 lemma sphereTanProjSmooth_chart (c : Bool) (a d : Fin 3) (p : Pt2) :
     (sphereTanProjSmooth a d).chart c p =
@@ -174,53 +164,53 @@ lemma dualTracefreeHessL_symm (a m : Fin 3) (f : SmoothSphereFn) :
   simp only [Fin.sum_univ_three] at ht ho0 ho1 ho2
   fin_cases a <;> fin_cases m
   · rfl
-  · simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
+  · simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]
     rw [dualTracefreeHessL_0, dualTracefreeHessL_1]
     ext ch p
     have et := congrFun (congrArg (fun g => g.chart ch) ht) p
     have eo := congrFun (congrArg (fun g => g.chart ch) ho2) p
-    simp only [hs10, hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    simp only [hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
       SmoothSphereFn.mul_chart, SmoothSphereFn.zero_chart] at et eo ⊢
     linear_combination (SmoothSphereFn.sphereOmega 2).chart ch p * et - eo
-  · simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
+  · simp only [Fin.zero_eta, Fin.reduceFinMk, Fin.isValue]
     rw [dualTracefreeHessL_0, dualTracefreeHessL_2]
     ext ch p
     have et := congrFun (congrArg (fun g => g.chart ch) ht) p
     have eo := congrFun (congrArg (fun g => g.chart ch) ho1) p
-    simp only [hs10, hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    simp only [hs10, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
       SmoothSphereFn.mul_chart, SmoothSphereFn.zero_chart] at et eo ⊢
     linear_combination eo - (SmoothSphereFn.sphereOmega 1).chart ch p * et
-  · simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
+  · simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue]
     rw [dualTracefreeHessL_1, dualTracefreeHessL_0]
     ext ch p
     have et := congrFun (congrArg (fun g => g.chart ch) ht) p
     have eo := congrFun (congrArg (fun g => g.chart ch) ho2) p
-    simp only [hs10, hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    simp only [hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
       SmoothSphereFn.mul_chart, SmoothSphereFn.zero_chart] at et eo ⊢
     linear_combination eo - (SmoothSphereFn.sphereOmega 2).chart ch p * et
   · rfl
-  · simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
+  · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
     rw [dualTracefreeHessL_1, dualTracefreeHessL_2]
     ext ch p
     have et := congrFun (congrArg (fun g => g.chart ch) ht) p
     have eo := congrFun (congrArg (fun g => g.chart ch) ho0) p
-    simp only [hs10, hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    simp only [hs10, hs20, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
       SmoothSphereFn.mul_chart, SmoothSphereFn.zero_chart] at et eo ⊢
     linear_combination (SmoothSphereFn.sphereOmega 0).chart ch p * et - eo
-  · simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
+  · simp only [Fin.zero_eta, Fin.reduceFinMk, Fin.isValue]
     rw [dualTracefreeHessL_2, dualTracefreeHessL_0]
     ext ch p
     have et := congrFun (congrArg (fun g => g.chart ch) ht) p
     have eo := congrFun (congrArg (fun g => g.chart ch) ho1) p
-    simp only [hs10, hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    simp only [hs10, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
       SmoothSphereFn.mul_chart, SmoothSphereFn.zero_chart] at et eo ⊢
     linear_combination (SmoothSphereFn.sphereOmega 1).chart ch p * et - eo
-  · simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
+  · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
     rw [dualTracefreeHessL_2, dualTracefreeHessL_1]
     ext ch p
     have et := congrFun (congrArg (fun g => g.chart ch) ht) p
     have eo := congrFun (congrArg (fun g => g.chart ch) ho0) p
-    simp only [hs10, hs20, hs21, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    simp only [hs10, hs20, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
       SmoothSphereFn.mul_chart, SmoothSphereFn.zero_chart] at et eo ⊢
     linear_combination eo - (SmoothSphereFn.sphereOmega 0).chart ch p * et
   · rfl
@@ -255,16 +245,6 @@ def roundTanTracefreeCLM (r : ℕ) : Sym2KillingH r →L[ℝ] Sym2KillingH r :=
   mkSym2KillingCLM fun d e =>
     ∑ a : Fin 3, ∑ m : Fin 3,
       (mulSmoothCLM (roundTanTracefreeWeight d e a m) r).comp (projKillingMatCLM r a m)
-
-lemma roundTanTracefreeCLM_comp_sym2KillingIncl (s r : ℕ) (hrs : r ≤ s) :
-    (roundTanTracefreeCLM r).comp (sym2KillingIncl s r hrs) =
-      (sym2KillingIncl s r hrs).comp (roundTanTracefreeCLM s) := by
-  ext T d e
-  unfold roundTanTracefreeCLM
-  simp only [ContinuousLinearMap.comp_apply, mkSym2KillingCLM_apply, _root_.sum_apply,
-    projKillingMatCLM_apply, sym2KillingIncl_apply, map_sum]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun m _ => ?_
-  exact congrFun (congrArg DFunLike.coe (mulSmoothCLM_comp_sphereIncl _ s r hrs)) (T a m)
 
 lemma factorsThroughSym2KillingIncl_sym2KillingLapH_roundTanTracefreeCLM_sub (r : ℕ) :
     FactorsThroughSym2KillingIncl r
@@ -722,9 +702,9 @@ lemma thetaPullback_proj_unifPushWeightedTracefreeCLM (k : ℕ) (b : ℝ) (hb : 
     rw [Finset.sum_eq_single d₀]
     · rw [Finset.sum_eq_single e₀]
       · simp [mulSmoothCLM_smooth]
-      · intro d _ hd; simp [hd, hd.symm, _root_.zero_apply]
+      · intro d _ hd; simp [hd, _root_.zero_apply]
       · intro he; exact False.elim (he (Finset.mem_univ e₀))
-    · intro a _ ha; simp [ha, ha.symm, _root_.zero_apply]
+    · intro a _ ha; simp [ha, _root_.zero_apply]
     · intro hd; exact False.elim (hd (Finset.mem_univ d₀))
   rw [htr_f]
   have hrhs :
@@ -736,9 +716,9 @@ lemma thetaPullback_proj_unifPushWeightedTracefreeCLM (k : ℕ) (b : ℝ) (hb : 
     rw [Finset.sum_eq_single d₀]
     · rw [Finset.sum_eq_single e₀]
       · simp [mulSmoothCLM_smooth]
-      · intro e' _ he'; simp [he', he'.symm, _root_.zero_apply]
+      · intro e' _ he'; simp [he', _root_.zero_apply]
       · intro he; exact False.elim (he (Finset.mem_univ e₀))
-    · intro d' _ hd'; simp [hd', hd'.symm, _root_.zero_apply]
+    · intro d' _ hd'; simp [hd', _root_.zero_apply]
     · intro hd; exact False.elim (hd (Finset.mem_univ d₀))
   rw [hrhs]
   have hlhs :
@@ -861,9 +841,9 @@ lemma proj_unifPull_roundTanTracefree_single_push (b : ℝ) (hb : |b| < 1) (s : 
     rw [Finset.sum_eq_single a₁]
     · rw [Finset.sum_eq_single d₁]
       · simp
-      · intro m' _ hm'; simp [hm', hm'.symm, _root_.zero_apply]
+      · intro m' _ hm'; simp [hm', _root_.zero_apply]
       · intro hd; exact False.elim (hd (Finset.mem_univ d₁))
-    · intro a' _ ha'; simp [ha', ha'.symm, _root_.zero_apply]
+    · intro a' _ ha'; simp [ha', _root_.zero_apply]
     · intro ha; exact False.elim (ha (Finset.mem_univ a₁))
   simp only [ContinuousLinearMap.comp_apply, projKillingMatCLM_apply, unifPullSym2CLM,
     mkSym2KillingCLM_apply, _root_.sum_apply, hsingle]
@@ -881,7 +861,7 @@ lemma proj_unifPull_roundTanTracefree_single_push (b : ℝ) (hb : |b| < 1) (s : 
   simp only [Fin.sum_univ_three, ← smoothToSphereH_add]
   congr 1; ext ch p
   unfold unifPullTfInWeight
-  simp only [SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart, SmoothSphereFn.mul_chart,
+  simp only [SmoothSphereFn.add_chart, SmoothSphereFn.mul_chart,
     Fin.sum_univ_three]
   ring
 
@@ -1013,7 +993,7 @@ theorem factorsThroughSphereIncl_unifTrace_kerrF2Omega_sub (b : ℝ) (hb : |b| <
         sphereLapH_smooth, killLH_smooth, mulSmoothCLM_smooth, ← smoothToSphereH_smul]
       simp only [Fin.sum_univ_three, ← smoothToSphereH_add]
       congr 1; ext ch p
-      simp only [sphereLap_apply, SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart,
+      simp only [sphereLap_apply, SmoothSphereFn.add_chart,
         SmoothSphereFn.smul_chart, SmoothSphereFn.mul_chart, SmoothSphereFn.one_chart,
         Fin.sum_univ_three]; ring
     rw [hlap]; ext u; simp [map_sum]
@@ -1080,7 +1060,7 @@ theorem factorsThroughSphereIncl_unifTrace_kerrF2Omega_sub (b : ℝ) (hb : |b| <
     obtain ⟨eO0, eO1, eO2⟩ :=
       (kerrStage12_pointwise_top_eval b hb c hp l hl).1 (S := fun _ => 1) contDiff_const
     have h1_mul : (fun q : Pt2 => (1 : ℝ) * taylorMon2 l p q) = taylorMon2 l p := by ext q; ring
-    simp only [h1_mul, one_mul] at eO0 eO1 eO2
+    simp only [one_mul] at eO0 eO1 eO2
     have hpow3 := thetaConfSmooth_pow_chart b 3 c p
     have hBin_c : B_in.chart c p = -((thetaConfFactor b p)⁻¹ * (thetaConfFactor b p)⁻¹) := rfl
     have hCK_sum :
@@ -1230,9 +1210,8 @@ private lemma exists_extendChartDiffOp_thetaConj_tracefreeHessLH (b : ℝ) (hb :
         rw [hsum_sm, ← smoothToSphereH_add, ← smoothToSphereH_add]
         congr 1; ext ch p
         unfold sphereTanProjSmooth
-        simp [sphereLap, SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart,
-          SmoothSphereFn.sub_chart, SmoothSphereFn.smul_chart, SmoothSphereFn.mul_chart,
-          SmoothSphereFn.one_chart, Fin.sum_univ_three]; ring
+        simp [sphereLap, SmoothSphereFn.add_chart,
+          SmoothSphereFn.sub_chart, SmoothSphereFn.smul_chart, SmoothSphereFn.mul_chart, Fin.sum_univ_three]; ring
       rw [hhess]; ext u; simp [map_sum]
     have hext_eq :
         extendChartDiffOpCLM 2 6 r CH hCH dirs2 dirs2_length_le =
@@ -1267,7 +1246,7 @@ private lemma exists_extendChartDiffOp_thetaConj_tracefreeHessLH (b : ℝ) (hb :
         -(1 / 2 : ℝ) * (sphereTanProjSmooth a₂ d₂).chart c q *
           ((1 + normSq2 q) ^ 2 / 4) * (roundConjQXX b l p + roundConjQYY b l p) := by
       unfold killingChartOfPlanar
-      simp only [Fin.sum_univ_three, SmoothSphereFn.smul_chart, SmoothSphereFn.neg_chart]
+      simp only [Fin.sum_univ_three, SmoothSphereFn.smul_chart]
         at hXX_q hXY_q hYY_q ⊢
       linear_combination
         -(1 / 2 : ℝ) * (sphereTanProjSmooth a₂ d₂).chart c q * roundConjQXX b l p * hXX_q -
@@ -1380,7 +1359,7 @@ theorem factorsThroughSym2KillingIncl_unifTf_kerrF2Omega_sub (b : ℝ) (hb : |b|
     obtain ⟨eO0, eO1, eO2⟩ :=
       (kerrStage12_pointwise_top_eval b hb c hp l hl).1 (S := fun _ => 1) contDiff_const
     have h1_mul : (fun q : Pt2 => (1 : ℝ) * taylorMon2 l p q) = taylorMon2 l p := by ext q; ring
-    simp only [h1_mul, one_mul] at eO0 eO1 eO2
+    simp only [one_mul] at eO0 eO1 eO2
     have hBin_c : B_in.chart c p = -((thetaConfFactor b p)⁻¹ * (thetaConfFactor b p)⁻¹) := rfl
     have hCK_sum :
         (∑ x : Fin 3 × Fin 3, CK x c l p) =

@@ -1,0 +1,217 @@
+module
+
+public import TruthMines.Results.UnitDistanceDensity10D.BesselSeriesSoundness
+public import TruthMines.Results.UnitDistanceDensity10D.BesselHankelEvalSoundness
+
+/-!
+# Top-Level Soundness of `evalUnitBessel10D` and `evalOm8Om10Nat`
+
+Combines `BesselSeriesSoundness` (`0 ≤ y < 16`) and `BesselHankelEvalSoundness` (`y ≥ 16`) to
+establish pure-kernel uniform ULP bounds at scale `B_LO = 2^31` across `[0, T_TAIL_MAX]`.
+-/
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace TruthMines.UnitDistanceDensity10D
+
+open TruthMines.UnitDistanceDensity4D
+open TruthMines.KernelFixedPoint
+
+open TruthMines.Core.BesselIntervalSoundness
+
+noncomputable section
+
+private theorem evalUnitBessel10D_of_ge {t0Num : Nat} (h16 : 16 * T_GRID ≤ t0Num) :
+    evalUnitBessel10D t0Num =
+      (let (ok, j1, j2, om4, om6, om8, _) := evalHankelLarge10D B_HI t0Num t0Num T_GRID
+       (ok, j1, j2, om4, om6, om8)) :=
+  ite_eq_right (by
+    have hble : Nat.ble (Nat.mul 16 T_GRID) t0Num = true := Nat.ble_eq.mpr h16
+    rw [hble]; decide)
+
+private theorem evalUnitBessel10D_of_lt {t0Num : Nat} (hlt : t0Num < 16 * T_GRID) :
+    evalUnitBessel10D t0Num =
+      (let u := Nat.div (Nat.mul B_SER (Nat.mul t0Num t0Num)) (Nat.mul 4 (Nat.mul T_GRID T_GRID))
+       let w := Nat.div (Nat.mul u u) B_SER
+       let j0 := evalSeriesUW 1 j0EvenDens j0OddDens u w
+       let om4 := evalSeriesUW 2 om4EvenDens om4OddDens u w
+       let om6 := evalSeriesUW 3 om6EvenDens om6OddDens u w
+       let om8 := evalSeriesUW 4 om8EvenDens om8OddDens u w
+       let j1 := sTdivNat (sMulNat om4 t0Num) (Nat.mul 2 T_GRID)
+       (true, j1, sAdd om4 (sNeg j0), om4, om6, om8)) :=
+  ite_eq_left (by
+    have hble : Nat.ble (Nat.mul 16 T_GRID) t0Num = false :=
+      Bool.eq_false_iff.mpr fun h => Nat.not_le_of_gt hlt (Nat.ble_eq.mp h)
+    rw [hble]; rfl)
+
+private theorem unit_small_tuple_eq (t0Num : Nat) :
+    (let u := Nat.div (Nat.mul B_SER (Nat.mul t0Num t0Num)) (Nat.mul 4 (Nat.mul T_GRID T_GRID))
+     let w := Nat.div (Nat.mul u u) B_SER
+     let j0 := evalSeriesUW 1 j0EvenDens j0OddDens u w
+     let om4 := evalSeriesUW 2 om4EvenDens om4OddDens u w
+     let om6 := evalSeriesUW 3 om6EvenDens om6OddDens u w
+     let om8 := evalSeriesUW 4 om8EvenDens om8OddDens u w
+     let j1 := sTdivNat (sMulNat om4 t0Num) (Nat.mul 2 T_GRID)
+     (true, j1, sAdd om4 (sNeg j0), om4, om6, om8)) =
+    (let u := (B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))
+     let w := (u * u) / B_SER
+     (true,
+      sTdivNat (sMulNat (evalSeriesUW 2 om4EvenDens om4OddDens u w) t0Num) (2 * T_GRID),
+      sAdd (evalSeriesUW 2 om4EvenDens om4OddDens u w)
+           (sNeg (evalSeriesUW 1 j0EvenDens j0OddDens u w)),
+      evalSeriesUW 2 om4EvenDens om4OddDens u w,
+      evalSeriesUW 3 om6EvenDens om6OddDens u w,
+      evalSeriesUW 4 om8EvenDens om8OddDens u w)) := by
+  dsimp only
+  simp only [nat_mul_def, nat_div_def]
+
+theorem evalUnitBessel10D_sound {t0Num : Nat} {ok_u : Bool} {j1_u j2_u om4_u om6_u om8_u : SInt}
+    (ht0 : t0Num ≤ T_TAIL_MAX_NUM)
+    (hu_ev : evalUnitBessel10D t0Num = (ok_u, j1_u, j2_u, om4_u, om6_u, om8_u))
+    (hok_u : ok_u = true) :
+    let t₀ : ℝ := (t0Num : ℝ) / 16384
+    |j1_u.toReal - (B_LO : ℝ) * besselJ 1 t₀| ≤ 100 ∧
+    |j2_u.toReal - (B_LO : ℝ) * besselJ 2 t₀| ≤ 200 ∧
+    |om4_u.toReal - (B_LO : ℝ) * omega4 t₀| ≤ 60 ∧
+    |om6_u.toReal - (B_LO : ℝ) * omega6 t₀| ≤ 35 ∧
+    |om8_u.toReal - (B_LO : ℝ) * omega8 t₀| ≤ 25 := by
+  dsimp only
+  have hTG : T_GRID = 16384 := rfl
+  by_cases h16 : 16 * T_GRID ≤ t0Num
+  · rw [evalUnitBessel10D_of_ge h16] at hu_ev
+    rcases hres : evalHankelLarge10D B_HI t0Num t0Num T_GRID with
+      ⟨ok, j1, j2, om4, om6, om8, om10⟩
+    rw [hres] at hu_ev
+    dsimp only at hu_ev
+    simp only [Prod.mk.injEq] at hu_ev
+    rcases hu_ev with ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    rcases evalHankelLarge10D_sound (rHi := B_HI) (t0Num := t0Num) (n := t0Num)
+      (dy := T_GRID) (r := 1) (by unfold T_GRID; omega) h16
+      (by simp) (by simp) ht0 (by unfold T_GRID; norm_num) hres hok_u with
+      ⟨h1, h2, h3, h4, h5, _⟩
+    exact ⟨h1, h2, h3, h4, h5⟩
+  · have hlt : t0Num < 16 * T_GRID := Nat.lt_of_not_le h16
+    rw [evalUnitBessel10D_of_lt hlt, unit_small_tuple_eq] at hu_ev
+    dsimp only at hu_ev
+    simp only [Prod.mk.injEq] at hu_ev
+    rcases hu_ev with ⟨_, rfl, rfl, rfl, rfl, rfl⟩
+    have hj0 := small_j0_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
+    have hom4 := small_om4_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
+    have hom6 := small_om6_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
+    have hom8 := small_om8_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
+    dsimp only at hj0 hom4 hom6 hom8
+    have hj1 := small_j1_of_om4 (by unfold T_GRID; omega : 1 ≤ T_GRID) hlt hom4
+    have hj2 := small_j2_of_om4_j0 hom4 hj0
+    rw [hTG] at hj2 hom4 hom6 hom8 hj1 ⊢
+    exact ⟨hj1.trans (by norm_num), hj2.trans (by norm_num), hom4.trans (by norm_num), hom6.trans (by norm_num), hom8.trans (by norm_num)⟩
+
+private theorem evalOm8Om10Nat_of_ge {rNum rDen rHi t0Num : Nat}
+    (h16 : 16 * (T_GRID * rDen) ≤ rNum * t0Num) :
+    evalOm8Om10Nat rNum rDen rHi t0Num =
+      (let (ok, _, _, _, _, om8, om10) :=
+         evalHankelLarge10D rHi t0Num (Nat.mul rNum t0Num) (Nat.mul T_GRID rDen)
+       (ok, om8, om10)) :=
+  ite_eq_right (by
+    have hble : Nat.ble (Nat.mul 16 (Nat.mul T_GRID rDen)) (Nat.mul rNum t0Num) = true := by
+      simp only [nat_mul_def]
+      exact Nat.ble_eq.mpr h16
+    rw [hble]; decide)
+
+private theorem evalOm8Om10Nat_of_lt {rNum rDen rHi t0Num : Nat}
+    (hlt : rNum * t0Num < 16 * (T_GRID * rDen)) :
+    evalOm8Om10Nat rNum rDen rHi t0Num =
+      (let n := Nat.mul rNum t0Num
+       let dy := Nat.mul T_GRID rDen
+       let u := Nat.div (Nat.mul B_SER (Nat.mul n n)) (Nat.mul 4 (Nat.mul dy dy))
+       let w := Nat.div (Nat.mul u u) B_SER
+       let om8 := evalSeriesUW 4 om8EvenDens om8OddDens u w
+       let om10 := evalSeriesUW 5 om10EvenDens om10OddDens u w
+       (true, om8, om10)) :=
+  ite_eq_left (by
+    have hble : Nat.ble (Nat.mul 16 (Nat.mul T_GRID rDen)) (Nat.mul rNum t0Num) = false := by
+      simp only [nat_mul_def]
+      exact Bool.eq_false_iff.mpr fun h => Nat.not_le_of_gt hlt (Nat.ble_eq.mp h)
+    rw [hble]; rfl)
+
+private theorem rad_small_tuple_eq (rNum rDen t0Num : Nat) :
+    (let n := Nat.mul rNum t0Num
+     let dy := Nat.mul T_GRID rDen
+     let u := Nat.div (Nat.mul B_SER (Nat.mul n n)) (Nat.mul 4 (Nat.mul dy dy))
+     let w := Nat.div (Nat.mul u u) B_SER
+     let om8 := evalSeriesUW 4 om8EvenDens om8OddDens u w
+     let om10 := evalSeriesUW 5 om10EvenDens om10OddDens u w
+     (true, om8, om10)) =
+    (let n := rNum * t0Num
+     let dy := T_GRID * rDen
+     let u := (B_SER * (n * n)) / (4 * (dy * dy))
+     let w := (u * u) / B_SER
+     (true,
+      evalSeriesUW 4 om8EvenDens om8OddDens u w,
+      evalSeriesUW 5 om10EvenDens om10OddDens u w)) := by
+  dsimp only
+  simp only [nat_mul_def, nat_div_def]
+
+theorem evalOm8Om10Nat_sound {rNum rDen rHi t0Num : Nat} {ok_o : Bool} {om8_o om10_o : SInt}
+    (hrDen : 1 ≤ rDen)
+    (hr_lo : (rHi : ℝ) ≤ (B_HI : ℝ) * ((rNum : ℝ) / (rDen : ℝ)))
+    (hr_hi : (B_HI : ℝ) * ((rNum : ℝ) / (rDen : ℝ)) ≤ (rHi : ℝ) + 1)
+    (ht0 : t0Num ≤ T_TAIL_MAX_NUM)
+    (ho_ev : evalOm8Om10Nat rNum rDen rHi t0Num = (ok_o, om8_o, om10_o))
+    (hok_o : ok_o = true) :
+    let y : ℝ := ((rNum : ℝ) / (rDen : ℝ)) * ((t0Num : ℝ) / 16384)
+    |om8_o.toReal - (B_LO : ℝ) * omega8 y| ≤ 25 ∧
+    |om10_o.toReal - (B_LO : ℝ) * omega10 y| ≤ 25 := by
+  dsimp only
+  have hrDen_pos : (0 : ℝ) < (rDen : ℝ) := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hrDen)
+  let n := rNum * t0Num
+  let dy := T_GRID * rDen
+  have hy_eq : (n : ℝ) / (dy : ℝ) = ((rNum : ℝ) / (rDen : ℝ)) * ((t0Num : ℝ) / 16384) := by
+    dsimp only [n, dy]
+    rw [show T_GRID = 16384 from rfl]
+    push_cast
+    field_simp [hrDen_pos.ne']
+  have hdy : 1 ≤ dy := by
+    dsimp only [dy]
+    rw [show T_GRID = 16384 from rfl]
+    omega
+  by_cases h16 : 16 * dy ≤ n
+  · rw [evalOm8Om10Nat_of_ge h16] at ho_ev
+    have hn_raw : Nat.mul rNum t0Num = n := by simp only [n, nat_mul_def]
+    have hdy_raw : Nat.mul T_GRID rDen = dy := by simp only [dy, nat_mul_def]
+    rw [hn_raw, hdy_raw] at ho_ev
+    rcases hres : evalHankelLarge10D rHi t0Num n dy with
+      ⟨ok, j1, j2, om4, om6, om8, om10⟩
+    rw [hres] at ho_ev
+    dsimp only at ho_ev
+    simp only [Prod.mk.injEq] at ho_ev
+    rcases ho_ev with ⟨rfl, rfl, rfl⟩
+    rcases evalHankelLarge10D_sound (rHi := rHi) (t0Num := t0Num) (n := n) (dy := dy)
+      hdy h16 hr_lo hr_hi ht0 hy_eq hres hok_o with ⟨_, _, _, _, h5, h6⟩
+    rw [hy_eq] at h5 h6
+    exact ⟨h5, h6⟩
+  · have hlt : n < 16 * dy := Nat.lt_of_not_le h16
+    rw [evalOm8Om10Nat_of_lt hlt, rad_small_tuple_eq] at ho_ev
+    dsimp only at ho_ev
+    simp only [Prod.mk.injEq] at ho_ev
+    rcases ho_ev with ⟨_, rfl, rfl⟩
+    have hom8 := small_om8_sound (n := n) (dy := dy) hdy hlt
+    have hom10 := small_om10_sound (n := n) (dy := dy) hdy hlt
+    dsimp only [n, dy] at hom8 hom10
+    generalize evalSeriesUW 4 om8EvenDens om8OddDens
+      ((B_SER * ((rNum * t0Num) * (rNum * t0Num))) / (4 * ((T_GRID * rDen) * (T_GRID * rDen))))
+      ((((B_SER * ((rNum * t0Num) * (rNum * t0Num))) / (4 * ((T_GRID * rDen) * (T_GRID * rDen)))) *
+        ((B_SER * ((rNum * t0Num) * (rNum * t0Num))) / (4 * ((T_GRID * rDen) * (T_GRID * rDen))))) /
+        B_SER) = om8_s at hom8 ⊢
+    generalize evalSeriesUW 5 om10EvenDens om10OddDens
+      ((B_SER * ((rNum * t0Num) * (rNum * t0Num))) / (4 * ((T_GRID * rDen) * (T_GRID * rDen))))
+      ((((B_SER * ((rNum * t0Num) * (rNum * t0Num))) / (4 * ((T_GRID * rDen) * (T_GRID * rDen)))) *
+        ((B_SER * ((rNum * t0Num) * (rNum * t0Num))) / (4 * ((T_GRID * rDen) * (T_GRID * rDen))))) /
+        B_SER) = om10_s at hom10 ⊢
+    rw [hy_eq] at hom8 hom10
+    exact ⟨hom8.trans (by norm_num), hom10.trans (by norm_num)⟩
+
+end
+
+end TruthMines.UnitDistanceDensity10D

@@ -13,8 +13,6 @@ namespace TruthMines.SubextremalKerrHorizonGluing
 
 open TruthMines.BlackHoleUniqueness
 
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### 3. Parameterized 3-Jet Double-Null Metric and Stage-by-Stage Perturbation Identities -/
 
 /-- Tangential background 0-jet data `(Ω₀, g22, g23, g33)` and transverse `u`-jet coefficients
@@ -236,7 +234,7 @@ lemma det_jetDoubleNullMetric4_ne_zero {v_lo v_hi : ℝ} {J : DoubleNullJetData4
   rw [h0] at hinv
   have h01 := congr_fun (congr_fun hinv 0) 1
   simp only [Matrix.zero_apply, doubleNullInvMat4, Matrix.of_apply,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Fin.isValue] at h01
+    Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] at h01
   have hpos : 0 < 1 / (2 * jetOmega4 J z ^ 2) := by positivity
   linarith
 
@@ -351,7 +349,7 @@ theorem ricci4_stage0_one_one {v_lo v_hi : ℝ}
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
         Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
         Fin.isValue, Fin.reduceEq, ↓reduceIte,
-        hg11_0, hg12_0, hg13_0, hg10, mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+        hg11_0, hg12_0, hg13_0, hg10, mul_zero, zero_mul, add_zero, sub_zero]
     field_simp [hΩp_ne]; ring
   have hΓ_001 : ∀ w ∈ cylH4 v_lo v_hi,
       christoffel4 g w 0 0 1 = 0 ∧ christoffel4 g w 0 1 0 = 0 := by
@@ -376,8 +374,8 @@ theorem ricci4_stage0_one_one {v_lo v_hi : ℝ}
       rw [hfn]
     simp only [Fin.sum_univ_four, doubleNullInvMat4, Matrix.of_apply,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      Fin.isValue, hp0_11, hg01_eq, mul_zero, zero_mul, add_zero, zero_add, sub_self]
+      Matrix.head_cons, Matrix.tail_cons,
+      Fin.isValue, hp0_11, mul_zero, zero_mul, add_zero, zero_add, sub_self]
   -- Evaluate the `2 × 2` shape operator `χ^A_B = christoffel4 g w A 1 B = christoffel4 g w A B 1`
   let χ22 : Vec4 → ℝ := fun w =>
     let p := projH4 w
@@ -454,7 +452,7 @@ theorem ricci4_stage0_one_one {v_lo v_hi : ℝ}
       rw [hinv_all w hw]
       simp only [Fin.sum_univ_four, doubleNullInvMat4, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-        Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+        Matrix.head_cons, Matrix.tail_cons,
         Fin.isValue, (hg1A 2 2 (Or.inl rfl)).1, (hg1A 2 2 (Or.inl rfl)).2,
         (hg1A 3 2 (Or.inl rfl)).1, (hg1A 3 2 (Or.inl rfl)).2,
         (hg1A 2 3 (Or.inr rfl)).1, (hg1A 2 3 (Or.inr rfl)).2,
@@ -494,9 +492,9 @@ theorem ricci4_stage0_one_one {v_lo v_hi : ℝ}
       rw [hinv_all w hw]
       simp only [Fin.sum_univ_four, doubleNullInvMat4, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-        Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+        Matrix.head_cons, Matrix.tail_cons,
         Fin.isValue, hg11_0, hg12_0.1, hg12_0.2, hg13_0.1, hg13_0.2,
-        mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+        mul_zero, zero_mul, add_zero, sub_zero]
   -- Evaluate `tr(χ) = χ22 w + χ33 w = 2 * pderiv4 1 φ (projH4 w) / φ (projH4 w)` on `cylH4`!
   have hdp_g : ∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
       pderiv4 1 g22 w = 2 * φ w * pderiv4 1 φ w * m22 w + (φ w) ^ 2 * pderiv4 1 m22 w ∧
@@ -656,7 +654,7 @@ theorem ricci4_stage0_one_one {v_lo v_hi : ℝ}
     (hΓ_AB z hz).1, (hΓ_AB z hz).2.1, (hΓ_AB z hz).2.2.1, (hΓ_AB z hz).2.2.2.1,
     (hΓ_AB z hz).2.2.2.2.1, (hΓ_AB z hz).2.2.2.2.2.1,
     (hΓ_AB z hz).2.2.2.2.2.2.1, (hΓ_AB z hz).2.2.2.2.2.2.2,
-    Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, zero_mul, add_zero, zero_add, sub_zero]
+    Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, zero_mul, zero_add, sub_zero]
   have htr_z : χ22 z + χ33 z = 2 * pderiv4 1 φ z / φ z := by
     simpa [hpz_eq] using htr_χ z hz
   have hφ_ne : φ z ≠ 0 := ne_of_gt (hφ_pos z hz)
@@ -1379,7 +1377,7 @@ theorem pderiv4_zero_ricci4_bianchi_on_H {h : Sym2Field4} {U : Set Vec4}
   have hB3 := twice_contracted_native_c3 hU hc hsym hdet hz 3
   simp only [hcov, hinv_z, Fin.sum_univ_four, doubleNullInvMat4, Matrix.of_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-    Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+    Matrix.head_cons, Matrix.tail_cons,
     Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, zero_mul, add_zero, zero_add]
     at hB0 hB1 hB2 hB3
   rw [hdR_sym 0 1, hdR_sym 2 3] at hB0

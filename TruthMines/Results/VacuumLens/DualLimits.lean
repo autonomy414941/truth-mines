@@ -57,7 +57,7 @@ theorem Source.inverse_mixed (p : e.Source j k) (ht : e.h < e.A.tip) :
 
 theorem Source.inverse_angle (p : e.Source j k) (ht : e.h < e.A.tip) (hb : e.Balance) :
     deriv (e.B.form e.h e.A e.A.dual e.A.dual) (e.h-e.A.tip) =
-      ((e.n:ℝ)^2-1)*e.A.r := by
+      ((e.n:ℝ)^2-e.A.α^2)*e.A.r/e.A.α := by
   have hd := reflect_derivative (p.dual_regular ht e.A.dual)
   have hl := ((p.left.mixed ht).pow 2).sub ((p.left.time ht).mul (p.left.angle ht))
   simp only [zero_pow (by decide : 2 ≠ 0),mul_zero,sub_zero] at hl
@@ -68,6 +68,7 @@ theorem Source.inverse_angle (p : e.Source j k) (ht : e.h < e.A.tip) (hb : e.Bal
   rw [hd.deriv,mul_neg_one,neg_neg] at hs
   have hf := ((p.tf_slope ht).mul (p.left.mixed ht)).sub ((p.left.time ht).mul (p.ff_slope ht))
   rw [mul_zero,(p.jet ht hb).1] at hf
+  have ha := e.A.α_pos
   have hr : 0 < e.A.r := p.left.positive _ (p.ends.left.tip_corner ht)
   refine (tendsto_nhds_unique hs (hf.congr' ?_)).trans ?_
   · filter_upwards [p.near_left e.A.tip] with X hX
@@ -82,7 +83,7 @@ a residue. Each of the three fixed tests has at most a simple pole. -/
 theorem Source.next (p : e.Source j k) (hb : e.Balance)
     {t : ℝ} (hm : t ∈ e.A.inside) (ht : ∀ i ∈ e.A.inside, i ≤ t) (hx : e.h < t) :
     e.A.own (angular (-1) (e.A.f+e.n*(e.A.tip-t))) t ^ 2 =
-      (e.A.tip-t)^2/e.A.lapse t := by
+      e.A.α*(e.A.tip-t)^2/(e.A.δ*e.A.lapse t) := by
   have hi := (mem_erase.mp hm).2
   have hs := p.right.separated p.length hx
   have hn : Tendsto (fun X => (e.n:ℝ)*(e.A.tip-X)) (𝓝[≠] t)
