@@ -34,8 +34,7 @@ theorem nativeBundleDirectional_commutator4 {E : Type*} [NormedAddCommGroup E] [
   unfold nativeBundleDirectional4
   rw [fderiv_fun_add hYf (hB.clm_apply hfu),fderiv_fun_add hXf (hA.clm_apply hfu),
     fderiv_clm_apply hB hfu,fderiv_clm_apply hA hfu]
-  simp only [_root_.add_apply,ContinuousLinearMap.comp_apply,ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.smulRight_apply,map_add]
+  simp only [_root_.add_apply,ContinuousLinearMap.comp_apply,ContinuousLinearMap.flip_apply,map_add]
   rw [VectorField.fderiv_apply_lieBracket hf (by simp) hY hX]
   abel
 
@@ -53,16 +52,15 @@ lemma nativeDerivativeIndexRotation_cancel {ι E : Type*} [Fintype ι]
       (∑ i,∑ j,(∑ k,J i k*G k j)*⟪z i,z j⟫_ℝ)=
       -(∑ i,∑ j,∑ k,G i j*J i k*⟪z j,z k⟫_ℝ) := by
     simp_rw [Finset.sum_mul]
-    rw [←Finset.sum_neg_distrib,Finset.sum_comm]
     calc
       _ = ∑ j,∑ i,∑ k,J i k*G k j*⟪z i,z j⟫_ℝ := Finset.sum_comm
       _ = ∑ j,∑ k,∑ i,J i k*G k j*⟪z i,z j⟫_ℝ := Finset.sum_congr rfl fun j _=>Finset.sum_comm
       _ = ∑ k,∑ j,∑ i,J i k*G k j*⟪z i,z j⟫_ℝ := Finset.sum_comm
-      _ = _ := by
-        simp only [Finset.sum_neg_distrib]
-        exact Finset.sum_congr rfl fun k _=>Finset.sum_congr rfl fun j _=>Finset.sum_congr rfl fun i _=>by
+      _ = ∑ k,∑ j,∑ i,-(G k j*J k i*⟪z j,z i⟫_ℝ) :=
+        Finset.sum_congr rfl fun k _=>Finset.sum_congr rfl fun j _=>Finset.sum_congr rfl fun i _=>by
           rw [hJ i k,real_inner_comm (z i) (z j)]
           ring
+      _ = _ := by simp only [Finset.sum_neg_distrib]
   have h2 :
       (∑ i,∑ j,(∑ k,G i k*J k j)*⟪z i,z j⟫_ℝ)=
       ∑ i,∑ j,∑ k,G i j*J i k*⟪z j,z k⟫_ℝ := by
@@ -72,8 +70,13 @@ lemma nativeDerivativeIndexRotation_cancel {ι E : Type*} [Fintype ι]
       _ = ∑ k,∑ i,∑ j,G i k*J k j*⟪z i,z j⟫_ℝ := Finset.sum_comm
       _ = _ := Finset.sum_congr rfl fun k _=>Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by
         rw [hG i k]
-  simp only [Finset.sum_sub_distrib,sub_mul,h1,h2,sum_inner,inner_sum,real_inner_smul_left,real_inner_smul_right]
+  have h3 : (∑ i,⟪(∑ j,G i j • z j),(∑ k,J i k • z k)⟫_ℝ)=
+      ∑ i,∑ j,∑ k,G i j*J i k*⟪z j,z k⟫_ℝ := by
+    refine Finset.sum_congr rfl fun i _=>?_
+    simp only [sum_inner,inner_sum,real_inner_smul_left,real_inner_smul_right]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun j _=>Finset.sum_congr rfl fun k _=>by ring
+  simp only [Finset.sum_sub_distrib,sub_mul,h1,h2,h3]
   ring
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
-

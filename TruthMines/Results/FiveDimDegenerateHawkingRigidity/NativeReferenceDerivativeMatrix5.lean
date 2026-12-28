@@ -24,15 +24,14 @@ lemma stationaryChartJac_entry5 (a b : ℝ) (x : Vec5) (i j : Fin 5) :
 lemma stationaryChartJac_timeZero_action5 (a b : ℝ) {x : Vec5} (ht : x 0=0) (w : Vec5) :
     fderiv ℝ (stationaryChart5 a b) x w=
       embed4_5 (w 0) (proj4 w+w 0 • stationaryTorusGen4 a b (proj4 x)) := by
-  let F:=stationaryChart5 a b
-  have h0 : fderiv ℝ F x (basisVec5 0)=stationaryGen5 a b x := by
-    rw [show fderiv ℝ F x (basisVec5 0)=stationaryGen5 a b (F x) from stationaryChart5_push_time a b x,
-      stationaryChart_time_zero5 a b ht]
+  have h0 : fderiv ℝ (stationaryChart5 a b) x (basisVec5 0)=stationaryGen5 a b x := by
+    change fderiv ℝ (stationaryChart5 a b) x (horizonNullGen5 x)=_
+    rw [stationaryChart5_push_time,stationaryChart_time_zero5 a b ht]
   conv_lhs=>rw [vec5_eq_sum_proj_basis w,map_sum]
-  simp only [Fin.sum_univ_succ,map_smul,h0,stationaryChart_deriv_spatial_zero5 a b ht]
+  simp only [map_smul,Fin.sum_univ_succ,h0,stationaryChart_deriv_spatial_zero5 a b ht]
   ext i
   fin_cases i <;> simp [stationaryGen5,horizonNullGen5,torusGen1_5,torusGen2_5,embed4_5,mkVec5,proj4,
-    stationaryTorusGen4,mkVec4,basisVec5,EuclideanSpace.single,Fin.sum_univ_four] <;> ring
+    stationaryTorusGen4,mkVec4,basisVec5,EuclideanSpace.single,proj5CLM] <;> ring
 
 /-- Actual co-rotating boost column (not a coordinate ansatz).
 The singular temporal direction carries the negative
@@ -65,7 +64,7 @@ lemma nativeStationaryBoost_timeZero_action5
     simp only [embed4_5_zero,proj4_embed4_5,sub_add_cancel,calR5,collingFactor5]
   have he := congrArg J⁻¹.mulVec hV
   rw [←hJ,Matrix.mulVec_mulVec,Matrix.mulVec_mulVec,Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr
-    (stationaryChartJac_det_ne5 D hx)),Matrix.one_mulVec,Matrix.mul_assoc,Matrix.nonsing_inv_mul _
+    (stationaryChartJac_det_ne5 D hx)),Matrix.one_mulVec,←Matrix.mul_assoc,Matrix.nonsing_inv_mul _
     (isUnit_iff_ne_zero.mpr (stationaryChartJac_det_ne5 D hx)),Matrix.one_mul] at he
   exact he.symm
 
@@ -106,6 +105,7 @@ lemma nativeReferenceDerivativeCLM_apply5 (S : CompactT2HorizonShell3) (g : Sym2
     ext i; fin_cases i <;> simp [embed4_5,mkVec5,basisVec5,EuclideanSpace.single]
   rw [he]
   simp only [nativeReferenceSpatialDirection4,div_eq_mul_inv,mul_comm]
+  rfl
 
 def nativeReferenceDerivativeMatrix5 (S : CompactT2HorizonShell3) (g : Sym2Field5) (a b : ℝ) (X : Vec4) :
     Matrix (Fin 5) (Fin 5) ℝ :=
@@ -141,7 +141,8 @@ lemma nativeReferenceDerivativeMatrix_factor5
     nativeReferenceSpatialDirection_change4 D hx]
   have hI : ∀ k : Fin 5,basisVec5 j k=if k=j then 1 else 0 := by intro k; simp [basisVec5,EuclideanSpace.single]
   unfold Matrix.mulVec dotProduct at he
-  simp only [hI,ite_mul,mul_ite,mul_one,mul_zero,Finset.sum_ite_eq',Finset.sum_ite_eq,Finset.mem_univ,ite_true] at he
+  simp only [hI,mul_ite,mul_one,mul_zero,Finset.sum_ite_eq',Finset.mem_univ,ite_true] at he
+  rw [hI 0]
   exact he.symm
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

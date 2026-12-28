@@ -32,7 +32,7 @@ lemma unpackNativeTensor_pack5 {n : ℕ} (T : Fin 5→(Fin n→Fin 5)→ℝ) :
 lemma nativeTensorFibre_inner5 {n : ℕ} (u v : NativeTensorFibre5 n) :
     ⟪u,v⟫_ℝ=∑ k : Fin 5,∑ i : Fin n→Fin 5,u (k,i)*v (k,i) := by
   rw [PiLp.inner_apply,Fintype.sum_prod_type]
-  simp [Real.inner_apply,mul_comm]
+  simp [mul_comm]
 
 lemma lowerWeight_transpose_orthogonal5 {n : ℕ} (R : Matrix (Fin 5) (Fin 5) ℝ)
     (hR : R.transpose*R=1) (j l : Fin n→Fin 5) :
@@ -40,7 +40,7 @@ lemma lowerWeight_transpose_orthogonal5 {n : ℕ} (R : Matrix (Fin 5) (Fin 5) �
       lowerWeight (fun a b=>R.transpose a b) i l)=(if j=l then 1 else 0) := by
   unfold lowerWeight
   simp only [Matrix.transpose_apply,←Finset.prod_mul_distrib]
-  rw [←Fintype.prod_sum]
+  rw [←Fintype.prod_sum (fun t : Fin n=>fun s : Fin 5=>R s (j t)*R s (l t))]
   have he (t : Fin n) : (∑ s : Fin 5,R s (j t)*R s (l t))=(1:Matrix (Fin 5) (Fin 5) ℝ) (j t) (l t) :=
     congrFun (congrFun hR (j t)) (l t)
   simp_rw [he]
@@ -95,17 +95,26 @@ lemma nativeTensorRotation_inner5 {n : ℕ} (a b : ℝ) (T U : Fin 5→(Fin n→
   let u : NativeTensorIndex5 n→ℝ:=fun p=>U p.1 p.2
   have hT : M *ᵥ t=fun p=>nativeTensorRotation5 a b T p.1 p.2 := nativeTensorRotationMatrix_apply5 a b T
   have hU : M *ᵥ u=fun p=>nativeTensorRotation5 a b U p.1 p.2 := nativeTensorRotationMatrix_apply5 a b U
-  rw [←Fintype.sum_prod_type,←Fintype.sum_prod_type]
-  change (M *ᵥ t) ⬝ᵥ (M *ᵥ u)=t ⬝ᵥ u
-  rw [dotProduct_comm (M *ᵥ t),Matrix.dotProduct_mulVec,Matrix.vecMul_transpose,
-    Matrix.mulVec_mulVec,nativeTensorRotationMatrix_orthogonal5,Matrix.one_mulVec,dotProduct_comm]
+  have he : (M *ᵥ t) ⬝ᵥ (M *ᵥ u)=t ⬝ᵥ u := by
+    calc
+      _ = t ⬝ᵥ (M.transpose *ᵥ (M *ᵥ u)) := by
+        rw [dotProduct_comm,Matrix.dotProduct_mulVec,←Matrix.mulVec_transpose,dotProduct_comm]
+      _ = _ := by
+        rw [Matrix.mulVec_mulVec,show M.transpose*M=1 from nativeTensorRotationMatrix_orthogonal5 n a b,Matrix.one_mulVec]
+  rw [hT,hU] at he
+  unfold dotProduct at he
+  rw [Fintype.sum_prod_type,Fintype.sum_prod_type] at he
+  exact he
+
 
 lemma frameSlotAction_smul5 {n : ℕ} (C : Matrix (Fin 5) (Fin 5) ℝ)
     (r : ℝ) (T : Fin 5→(Fin n→Fin 5)→ℝ) (k : Fin 5) (i : Fin n→Fin 5) :
     frameSlotAction5 C (fun p j=>r*T p j) k i=r*frameSlotAction5 C T k i := by
   unfold frameSlotAction5
   simp only [mul_sub,Finset.mul_sum]
-  ring
+  congr 1
+  · exact Finset.sum_congr rfl fun s _=>by ring
+  · exact Finset.sum_congr rfl fun l _=>Finset.sum_congr rfl fun s _=>by ring
 
 def nativeTensorSlotLinear5 {n : ℕ} (C : Matrix (Fin 5) (Fin 5) ℝ) :
     NativeTensorFibre5 n→ₗ[ℝ]NativeTensorFibre5 n where

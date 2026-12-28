@@ -104,11 +104,10 @@ theorem nativeBundleDivergence_inner4 {ι E : Type*} [Fintype ι]
       map_smul,smul_eq_mul,nativeBundleDirectional_inner4 (X i) (A i) (hF i) hv (hA i)]
     unfold nativeWeightedVectorDivergence4
     field_simp [hn]
-    <;> ring
+    ring
   simp_rw [h]
   unfold nativeBundleDivergence4
   simp only [sum_inner,inner_add_left,real_inner_smul_left,Finset.sum_add_distrib,←Finset.mul_sum,p]
-  ring
 
 /-- Compactly supported flux can be integrated over the full signed
 shell without a coordinate-axis boundary. This form is directly

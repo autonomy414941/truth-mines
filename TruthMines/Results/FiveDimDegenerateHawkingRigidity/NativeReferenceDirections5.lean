@@ -66,8 +66,10 @@ lemma nativeReferenceProductDirection_smooth4 (S : CompactT2HorizonShell3) (w : 
   have hn : ContDiffOn ℝ ∞ (fun p : ℝ×Vec4=>S.gradR4 p.2) ((univ : Set ℝ)×ˢ S.U_shell) :=
     S.contDiffOn_gradR4.comp contDiffOn_snd fun _ hp=>hp.2
   have h := contDiffOn_fst.mul (hn.inner ℝ (contDiffOn_const (c:=w)))
-  have hP := (((tangentProj4CLM_smooth S).comp contDiffOn_snd fun _ hp=>hp.2).clm_apply (contDiffOn_const (c:=w)))
-  simpa only [nativeReferenceProductDirection4,Function.comp_apply,tangentProj4CLM_apply] using h.prodMk hP
+  have hm : MapsTo (Prod.snd : ℝ×Vec4→Vec4) ((univ : Set ℝ)×ˢ S.U_shell) S.U_shell := fun _ hp=>hp.2
+  have hP := (((tangentProj4CLM_smooth S).comp contDiffOn_snd hm).clm_apply (contDiffOn_const (c:=w)))
+  change ContDiffOn ℝ ∞ (fun p : ℝ×Vec4=>(p.1*⟪S.gradR4 p.2,w⟫_ℝ,S.tangentProj4 p.2 w)) _
+  simpa only [Function.comp_apply,tangentProj4CLM_apply] using h.prodMk hP
 
 lemma nativeReferenceSpatialDirection_smooth4
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
@@ -121,6 +123,7 @@ lemma nativeSpatialReference_ray_right_inverse4 (S : CompactT2HorizonShell3) {X 
     ((nativeSpatialReferenceCLM4 S X).toLinearMap) from hI)) w
   change nativeSpatialReferenceCLM4 S X (((nativeRayJacobianCLM4 S X).comp (nativeSpatialReferenceCLM4 S X)) v)=_
   rw [h,ContinuousLinearMap.id_apply]
+  rfl
 
 /-- Genuine pushforward relation for the calibrated reference
 direction, including the normal component and the axes. -/
@@ -145,9 +148,10 @@ lemma nativeReferenceSpatialDirection_linear4 (S : CompactT2HorizonShell3) (g : 
       a • tangentProj4CLM S (retractSection S X) u+b • tangentProj4CLM S (retractSection S X) v)=
       a • (calR4 S g X*⟪S.gradR4 (retractSection S X),u⟫_ℝ,S.tangentProj4 (retractSection S X) u)+
       b • (calR4 S g X*⟪S.gradR4 (retractSection S X),v⟫_ℝ,S.tangentProj4 (retractSection S X) v) := by
-    ext <;> simp [tangentProj4CLM_apply,smul_eq_mul] <;> ring
+    ext <;> simp [tangentProj4CLM_apply,smul_eq_mul]; ring
   change fderiv ℝ (nativeCalibratedRay4 S g) (nativeCollarCoordinates4 S g X) _=_
   rw [he,map_add,map_smul,map_smul]
+  rfl
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
 

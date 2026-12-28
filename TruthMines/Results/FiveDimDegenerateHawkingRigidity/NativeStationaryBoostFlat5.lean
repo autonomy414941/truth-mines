@@ -147,7 +147,6 @@ lemma frameTensor_scaled5 {n : ℕ} (B : Matrix (Fin 5) (Fin 5) ℝ) (a : ℝ)
   simp_rw [hw,Finset.mul_sum]
   refine Finset.sum_congr rfl fun p _=>?_
   rw [show n+4=4+n by omega,pow_add]
-  simp only [Finset.mul_sum,Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _=>by ring
 
 /-- The actual boosted stationary mixed tensor components have
