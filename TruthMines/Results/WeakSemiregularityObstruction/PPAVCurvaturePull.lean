@@ -54,7 +54,8 @@ local notation "d₃" => bundleEndDolbeaultD L₃ E₃
 local notation "B₀" => Pi.basisFun ℂ (Fin g)
 local notation "X" => ComplexTorus L₀
 local notation "X₃" => ComplexTorus L₃
-local instance : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
+-- The scalar trace comparison reuses these named private structures.
+local instance ttCurvPullDiscrete0 : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
 local instance : IsZLattice ℝ L₀ := (ppavPeriodData g).fiberLattice 0
 local instance : ChartedSpace PV X := torusChartedSpace L₀
 local instance : IsManifold 𝓘(ℝ,PV) ∞ X := torus_isRealManifold L₀
@@ -63,11 +64,11 @@ local instance : CompactSpace X := (ppavPeriodData g).fiberCompact 0
 local instance : IsManifold 𝓘(ℂ,PV) ∞ X :=
   haveI : IsManifold 𝓘(ℂ,PV) (⊤ : ℕ∞ω) X := torus_isManifold L₀
   IsManifold.of_le le_top
-local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℂ,PV) := ppavWitnessBundle_isHolomorphic g hg
-local instance : VectorBundle ℝ (Fin 4→ℂ) E := nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E)
-local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℝ,PV) :=
+local instance ttCurvPullHolomorphic0 : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℂ,PV) := ppavWitnessBundle_isHolomorphic g hg
+local instance ttCurvPullVectorReal0 : VectorBundle ℝ (Fin 4→ℂ) E := nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E)
+local instance ttCurvPullSmoothReal0 : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℝ,PV) :=
   nativeSmoothBundleRealification («E»:=PV) (F:=Fin 4→ℂ) (V:=E)
-local instance : DiscreteTopology L₃ := (ppavPeriodData 3).fiberDiscrete 0
+local instance ttCurvPullDiscrete3 : DiscreteTopology L₃ := (ppavPeriodData 3).fiberDiscrete 0
 local instance : IsZLattice ℝ L₃ := (ppavPeriodData 3).fiberLattice 0
 local instance : ChartedSpace (AbelianCover 3) X₃ := torusChartedSpace L₃
 local instance : IsManifold 𝓘(ℝ,AbelianCover 3) ∞ X₃ := torus_isRealManifold L₃
@@ -76,9 +77,9 @@ local instance : CompactSpace X₃ := (ppavPeriodData 3).fiberCompact 0
 local instance : IsManifold 𝓘(ℂ,AbelianCover 3) ∞ X₃ :=
   haveI : IsManifold 𝓘(ℂ,AbelianCover 3) (⊤ : ℕ∞ω) X₃ := torus_isManifold L₃
   IsManifold.of_le le_top
-local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₃ 𝓘(ℂ,AbelianCover 3) := ppavWitnessBundle_isHolomorphic 3 le_rfl
-local instance : VectorBundle ℝ (Fin 4→ℂ) E₃ := nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E₃)
-local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₃ 𝓘(ℝ,AbelianCover 3) :=
+local instance ttCurvPullHolomorphic3 : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₃ 𝓘(ℂ,AbelianCover 3) := ppavWitnessBundle_isHolomorphic 3 le_rfl
+local instance ttCurvPullVectorReal3 : VectorBundle ℝ (Fin 4→ℂ) E₃ := nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E₃)
+local instance ttCurvPullSmoothReal3 : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₃ 𝓘(ℝ,AbelianCover 3) :=
   nativeSmoothBundleRealification («E»:=AbelianCover 3) (F:=Fin 4→ℂ) (V:=E₃)
 
 private theorem ttAddDiff {M : Type*} [AddCommGroup M] {a b c : M}
