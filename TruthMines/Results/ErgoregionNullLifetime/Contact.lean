@@ -73,9 +73,10 @@ private theorem acceleration_nonneg (hp : p ∈ closure S) :
 
 -- On the closure both X-m and g(B,B) are nonnegative. At B = r k ≠ 0
 -- their derivatives along v are -2r and 2r g(∇_k B,v), of opposite signs.
-include met ht hT hk leaf lower in
-private theorem transverse_test (hp : p ∈ minima g₀ T S m)
-    (inc : Incident N S p k) {r : ℝ} (nr : r ≠ 0) (hr : along D T T p = r • k)
+include met ht hT hk lower in
+theorem transverse_test (hp : p ∈ minima g₀ T S m)
+    (nonneg : ∀ x ∈ closure S, 0 ≤ G.form x (along D T T x) (along D T T x))
+    (null : G.form p k k = 0) {r : ℝ} (nr : r ≠ 0) (hr : along D T T p = r • k)
     (v : V) (unit : G.form p k v = 1)
     (growth : 0 < G.form p (D (along D T T) p k) v) :
     ∀ᶠ t in 𝓝 (0 : ℝ), maximalGeodesic D hs (TotalSpace.mk' E p v) t ∈ closure S → t = 0 := by
@@ -113,9 +114,9 @@ private theorem transverse_test (hp : p ∈ minima g₀ T S m)
   · have z : F 0 = 0 := by
       dsimp only [F]
       rw [start,show B p = r • k from hr]
-      simp only [map_smul,smul_apply,inc.null leaf,smul_zero]
+      simp only [map_smul,smul_apply,null,smul_zero]
     rw [z]
-    exact acceleration_nonneg met hT leaf mem
+    exact nonneg _ mem
 
 include split met ht hT hk leaf dim lower ein in
 theorem minimum_on_leaf (hp : p ∈ minima g₀ T S m)
@@ -125,6 +126,7 @@ theorem minimum_on_leaf (hp : p ∈ minima g₀ T S m)
   have nr : r ≠ 0 := fun e => nz (hr.trans (by rw [e,zero_smul]))
   obtain ⟨v,vt,unit,bound⟩ := transverse_bound split met ht hT hk leaf dim lower ein hp inc nk
   exact dense_contact leaf hp.1 v vt
-    (transverse_test met ht hT hk leaf lower hp inc nr hr v unit (pos.trans_le bound))
+    (transverse_test met ht hT hk lower hp (fun _ => acceleration_nonneg met hT leaf)
+      (inc.null leaf) nr hr v unit (pos.trans_le bound))
 
 end TruthMines.Results.ErgoregionNullLifetime

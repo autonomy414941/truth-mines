@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Algebra.SymmetricGrading.FrameMap
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectivizationBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.PolynomialProjectiveBaseChange
 
@@ -19,35 +20,6 @@ variable {R S M N J : Type u} [CommRing R] [CommRing S] [AddCommGroup M] [Module
   [AddCommGroup N] [Module S N] (φ : R →+* S) (b : Module.Basis J R M) (c : Module.Basis J S N)
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-
-/-- Coordinate description of the map on the two actual symmetric algebras. -/
-def framedGraded : gradedPiece R M →+*ᵍ gradedPiece S N :=
-  (vectors c).comp ((ProjectiveSpace.coefficients J φ).comp (coordinates b))
-
-@[simp] theorem framedGraded_basis (i : J) :
-    framedGraded φ b c (ι R M (b i)) = ι S N (c i) := by
-  change (SymmetricAlgebra.equivMvPolynomial c).symm
-    (ProjectiveSpace.coefficients J φ (SymmetricAlgebra.equivMvPolynomial b (ι R M (b i)))) = _
-  rw [equivMvPolynomial_ι_apply,ProjectiveSpace.coefficients_X,equivMvPolynomial_symm_X]
-
-@[simp] theorem framedGraded_scalar (r : R) :
-    framedGraded φ b c (algebraMap R _ r) = algebraMap S (SymmetricAlgebra S N) (φ r) := by
-  change (SymmetricAlgebra.equivMvPolynomial c).symm
-    (MvPolynomial.map φ (SymmetricAlgebra.equivMvPolynomial b (algebraMap R _ r))) = _
-  rw [AlgEquiv.commutes]
-  change (SymmetricAlgebra.equivMvPolynomial c).symm (MvPolynomial.map φ (MvPolynomial.C r)) = _
-  rw [MvPolynomial.map_C]; exact (SymmetricAlgebra.equivMvPolynomial c).symm.commutes _
-
-/-- In coordinates the morphism sends each generator according to the prescribed
-semilinear map; in particular the calculation is independent of both bases. -/
-theorem framedGraded_generator (l : M →ₛₗ[φ] N) (e : ∀ i, l (b i) = c i) (m : M) :
-    framedGraded φ b c (ι R M m) = ι S N (l m) := by
-  let g : M →ₛₗ[φ] SymmetricAlgebra S N :=
-    { toFun m := framedGraded φ b c (ι R M m)
-      map_add' x y := by simp
-      map_smul' r x := by simp [Algebra.smul_def] }
-  have H : g = (ι S N).comp l := b.ext fun i ↦ by simp [g,e]
-  exact DFunLike.congr_fun H m
 
 theorem framedGraded_irrelevant :
     irrelevant (gradedPiece S N) ≤ (irrelevant (gradedPiece R M)).map (framedGraded φ b c) :=

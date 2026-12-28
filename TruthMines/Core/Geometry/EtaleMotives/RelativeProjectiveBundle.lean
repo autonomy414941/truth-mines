@@ -12,6 +12,7 @@ quotient line with no choice of global frame. In fact the same local
 frame argument proves that every nonnegative twist is a line, without any
 field, finiteness or Noetherian hypothesis on the semi-separated base. -/
 
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open TruthMines.Core.Algebra.SymmetricGrading

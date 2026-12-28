@@ -36,7 +36,7 @@ omit [CompleteSpace E] in
 /-- Differentiation commutes with trace in a moving frame. The coefficient
 and frame identities are only local; no derivatives of the frame are assumed
 to vanish at the point. -/
-private theorem trace_rate_of_frame {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem trace_rate_of_frame {ι : Type*} [Fintype ι] [DecidableEq ι]
     (D : CovariantDerivative I E (TangentSpace I : M → Type _)) {p : M}
     (v : TangentSpace I p) (A : (q : M) → TangentSpace I q →L[ℝ] TangentSpace I q)
     (L : TangentSpace I p →ₗ[ℝ] TangentSpace I p)

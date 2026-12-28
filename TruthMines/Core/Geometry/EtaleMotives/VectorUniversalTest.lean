@@ -11,7 +11,7 @@ Restriction of the classifying linear form commutes with composition of test mor
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open TruthMines.Core.Algebra.SymmetricGrading
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
-open Projectivization Projectivization.Relative
+open Projectivization
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

@@ -4,8 +4,9 @@ module
 public import TruthMines.Results.AllRationalCmBsdRegulator.Statement
 import TruthMines.Results.AllRationalCmBsdRegulator.VeluAnalyticIdentification
 import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah
-import TruthMines.CmNumberFieldBsdRegulator.Main
-import TruthMines.UniversalBsdRegulatorAndPeriods.RealGaugeComparison
+import TruthMines.Results.CmNumberFieldBsdRegulator.Main
+import TruthMines.Results.CmNumberFieldBsdRegulator.Solution
+import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealGaugeComparison
 import TruthMines.Core.NumberTheory.Transcendence.Drive.Closure
 
 /-!
@@ -16,7 +17,7 @@ Proves `Claim.rationalCmPeriodPiRegulatorAlgebraicIndependence` and
 rational CM `j`-invariants over arbitrary algebraic number fields `K`:
 
 * Dispatches the extra-automorphism locus `j ∈ {0, 1728}` directly to
-  `TruthMines.CmNumberFieldBsdRegulator`.
+  `TruthMines.Results.CmNumberFieldBsdRegulator`.
 * For each of the 11 `Aut = {±1}` integral rational CM invariants (`nonAutRationalCmJFinset`,
   spanning the 7 additional imaginary quadratic CM fields `Δ ∈ {-7, -8, -11, -19, -43, -67, -163}`
   together with the 3 non-fundamental orders `Δ ∈ {-12, -16, -27}`), transports the certified
@@ -37,10 +38,10 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.Curves
 open TruthMines.Core.NumberTheory.Arith.Local
-open TruthMines.MultiplicativeBsdRegulator
-open TruthMines.UniversalBsdRegulatorAndPeriods
-open TruthMines.NumberFieldBsdRegulatorAndPeriods
-open TruthMines.CmNumberFieldBsdRegulator
+open TruthMines.Results.MultiplicativeBsdRegulator
+open TruthMines.Results.UniversalBsdRegulatorAndPeriods
+open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
+open TruthMines.Results.CmNumberFieldBsdRegulator
 open scoped Matrix BigOperators Polynomial
 
 private theorem mapShortPointRingHom_id_gen

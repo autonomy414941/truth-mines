@@ -1,7 +1,7 @@
 """Negative controls for the certificates.
 
 A certificate needs three things (positivity_certificate.certify): the main inequality
-`bound < 1` of Proposition 5.1 of proof.md, `S[g] > 0`, and a positive value of the audit
+`bound < 1` for the exceptional-eigenvalue upper bound, `S[g] > 0`, and a positive value of the audit
 `S[f * f]` at a second function.  Each control feeds the pipeline with input that is known
 to be wrong, and requires the rejection to come from the condition named here.
 

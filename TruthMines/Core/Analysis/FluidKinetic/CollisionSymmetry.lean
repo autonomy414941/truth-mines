@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.FluidKinetic.CollisionOperator
+public import TruthMines.Core.MeasureTheory.SphereMeasure
 public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 /-!
@@ -26,55 +27,10 @@ open scoped RealInnerProductSpace Pointwise
 
 namespace TruthMines.Core.Analysis.FluidKinetic
 
+open TruthMines.Core.MeasureTheory.SphereMeasure
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-/-- The action of a linear isometry on the unit sphere. -/
-def sphereMap (R : E ≃ₗᵢ[ℝ] E) (ω : sphere (0 : E) 1) : sphere (0 : E) 1 :=
-  ⟨R ω, by simp⟩
-
-@[simp] theorem coe_sphereMap (R : E ≃ₗᵢ[ℝ] E) (ω : sphere (0 : E) 1) :
-    (sphereMap R ω : E) = R ω := rfl
-
-theorem continuous_sphereMap (R : E ≃ₗᵢ[ℝ] E) : Continuous (sphereMap R) :=
-  (R.continuous.comp continuous_subtype_val).subtype_mk _
-
-variable [MeasurableSpace E] [BorelSpace E]
-
-/-- The action of a linear isometry on the unit sphere, as a measurable equivalence. -/
-def sphereEquiv (R : E ≃ₗᵢ[ℝ] E) : sphere (0 : E) 1 ≃ᵐ sphere (0 : E) 1 where
-  toFun := sphereMap R
-  invFun := sphereMap R.symm
-  left_inv ω := Subtype.ext (R.symm_apply_apply ω)
-  right_inv ω := Subtype.ext (R.apply_symm_apply ω)
-  measurable_toFun := (continuous_sphereMap R).measurable
-  measurable_invFun := (continuous_sphereMap R.symm).measurable
-
-variable [FiniteDimensional ℝ E]
-
-/-- Linear isometries preserve the surface measure of the unit sphere. -/
-theorem measurePreserving_sphereEquiv (R : E ≃ₗᵢ[ℝ] E) :
-    MeasurePreserving (sphereEquiv R) (volume : Measure E).toSphere
-      (volume : Measure E).toSphere := by
-  refine ⟨(sphereEquiv R).measurable, Measure.ext fun s hs => ?_⟩
-  rw [Measure.map_apply (sphereEquiv R).measurable hs,
-    Measure.toSphere_apply' _ ((sphereEquiv R).measurable hs), Measure.toSphere_apply' _ hs]
-  congr 1
-  have hset : Ioo (0 : ℝ) 1 • ((↑) '' (sphereEquiv R ⁻¹' s) : Set E) =
-      R ⁻¹' (Ioo (0 : ℝ) 1 • ((↑) '' s : Set E)) := by
-    ext x
-    constructor
-    · rintro ⟨r, hr, _, ⟨ω, hω, rfl⟩, rfl⟩
-      exact ⟨r, hr, _, ⟨sphereMap R ω, hω, rfl⟩, (R.map_smul r (ω : E)).symm⟩
-    · rintro ⟨r, hr, _, ⟨η, hη, rfl⟩, hx⟩
-      refine ⟨r, hr, _, ⟨sphereMap R.symm η, ?_, rfl⟩, ?_⟩
-      · change sphereEquiv R ((sphereEquiv R).symm η) ∈ s
-        rwa [MeasurableEquiv.apply_symm_apply]
-      · apply R.injective
-        change R (r • R.symm (η : E)) = R x
-        rw [R.map_smul, R.apply_symm_apply]
-        exact hx
-  rw [hset]
-  exact R.measurePreserving.measure_preimage_emb R.toHomeomorph.measurableEmbedding _
+  [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
 
 namespace CollisionKernel
 

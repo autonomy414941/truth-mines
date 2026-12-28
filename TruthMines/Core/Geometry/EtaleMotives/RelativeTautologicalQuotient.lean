@@ -10,6 +10,7 @@ This map is constructed on the relative scheme from its sheaf of vectors. Its
 affine formula is independent of frames: the vector is its own symmetric
 degree-one section. -/
 
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionModule)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra TopologicalSpace
 open TruthMines.Core.Algebra.SymmetricGrading

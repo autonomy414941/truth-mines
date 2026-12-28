@@ -1,14 +1,14 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.NumberFieldBsdRegulatorAndPeriods.AdelicGl2AndMultiEmbeddingHeisenberg
-public import TruthMines.CmNumberFieldBsdRegulator.CmOrbitBasisAndBashmakovSah
+public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.AdelicGl2AndMultiEmbeddingHeisenberg
+public import TruthMines.Results.CmNumberFieldBsdRegulator.CmOrbitBasisAndBashmakovSah
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 /-!
 # General-Norm `(t_tr, q_norm)` CM Orbit-Basis Extraction and Inert-Prime Cartan Bashmakov–Sah Isolation
 
-Generalizes `TruthMines.CmNumberFieldBsdRegulator.CmOrbitBasisAndBashmakovSah` from unit-norm
+Generalizes `TruthMines.Results.CmNumberFieldBsdRegulator.CmOrbitBasisAndBashmakovSah` from unit-norm
 Weierstrass automorphisms (`q_norm = 1`, `t_tr ∈ {-1, 0}`) to arbitrary non-automorphism CM
 endomorphisms `φ` of trace `t_tr : ℤ` and norm `q_norm : ℕ` (`1 ≤ q_norm`,
 `t_tr ^ 2 - 4 * (q_norm : ℤ) < 0`) satisfying `φ² - t_tr • φ + q_norm • id = 0`:
@@ -38,10 +38,10 @@ open NumberField TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
-open TruthMines.MultiplicativeBsdRegulator
-open TruthMines.UniversalBsdRegulatorAndPeriods
-open TruthMines.NumberFieldBsdRegulatorAndPeriods
-open TruthMines.CmNumberFieldBsdRegulator
+open TruthMines.Results.MultiplicativeBsdRegulator
+open TruthMines.Results.UniversalBsdRegulatorAndPeriods
+open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
+open TruthMines.Results.CmNumberFieldBsdRegulator
 open scoped Matrix BigOperators Polynomial Topology
 
 /-- Bundled general-norm CM endomorphism data (`φ² - t_tr • φ + q_norm • id = 0`,

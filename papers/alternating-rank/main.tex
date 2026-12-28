@@ -1,0 +1,1132 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Sharper Parity Decision Tree Depth for Low-Degree Boolean Functions via Alternating Matrix Rank},
+  pdfauthor={}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\lean}[1]{{\small\upshape\nolinkurl{#1}}}
+
+\title{Sharper Parity Decision Tree Depth for Low-Degree\\
+Boolean Functions via Alternating Matrix Rank}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed.
+The complete formalization lives in the \texttt{truth-mines} repository in \lean{TruthMines/Results/AlternatingRank/} at pinned commit \lean{c5151251003f6bf6939d15582b6d774df86961d8} on Lean toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 26 Lean~4 modules (2,070 lines, package Git tree hash \lean{8dc635d1c917cc832cee30f112aacbeceea010b6}), importing 5 shared matrix-rank helper modules from \lean{TruthMines/Core/NumberTheory/Transcendence/} (1,211 lines), and exporting \lean{TruthMines.Results.AlternatingRank.parity_tree} (Theorem~\ref{thm:main}).
+All 31 modules (262 theorem-valued constants reported by the compiled-mode audit) are verified by the Lean~4 kernel with zero \lean{sorry} placeholders, zero custom axioms, and standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only. See Section~\ref{sec:verification} for the verification summary, principal Lean declaration correspondence, and trust boundary.}}
+
+\begin{abstract}
+We sharpen the exponential degree dependence in parity decision tree upper bounds for low-degree Boolean functions parametrized by XOR sign rank.
+For any finite index set $\iota$, any integer $k \ge 0$, and any Boolean function $f \colon \F_2^\iota \to \F_2$ of binary degree at most $d = k + 2$ whose real XOR sign matrix $M_f = ((-1)^{f(x+y)})_{x,y \in \F_2^\iota}$ has rank $r = \rank_\R(M_f)$, we prove that there exists a deterministic parity decision tree computing $f$ of worst-case depth $D$ satisfying
+\[
+  3^{\lfloor k/2 \rfloor} D
+  \le 3^{\lfloor k/2 \rfloor}
+    + 2 \cdot 32^{\lfloor k/2 \rfloor} \cdot 4^{k \bmod 2} \lceil \log_2 r \rceil,
+\]
+and hence $D \le 1 + 2 (32/3)^{\lfloor k/2 \rfloor} 4^{k \bmod 2} \lceil \log_2 r \rceil = O\!\left((\sqrt{32/3})^d \log(2r)\right)$.
+Since $\sqrt{32/3} \approx 3.266 < 4$, this improves the exponential degree base in Shengyu Zhang's $O(4^d \log(2r))$ rank-parametrized bound by a factor of $(3/2)^{d/2}$ up to absolute constants while retaining linear dependence on $\log r$.
+
+The core new algebraic ingredient is a sharp mean-rank comparison for alternating matrix-valued multilinear maps over any field $K$ of characteristic~$2$:
+for every alternating bilinear map $A \colon K^\iota \times K^\iota \to K^{m \times n}$ and all $a, b \in K^\iota$,
+\[
+  3 \cdot (2^{|\iota|})^2 \rank(A(a, b))
+  \le 8 \sum_{s, t \subseteq \iota} \rank(A(\mathbf{1}_s, \mathbf{1}_t)),
+\]
+where the constant $3/8$ is optimal for the bilinear mean-rank inequality already for the scalar $2 \times 2$ determinant over $\F_2$.
+The proof combines filtration rank lifting, simultaneous elementary shears in characteristic~$2$, and commuting square-zero substitutions in a $4$-dimensional auxiliary algebra, whose alternating Kronecker product exhibits an explicit $6 \times 6$ identity submatrix inside dimension~$16$.
+Iterating pairwise gives a factor of $8/3$ per pair of alternating slots instead of $4$, and combining this comparison with Walsh character orthogonality for binary polar contractions, a one-parameter polynomial minor proof of radical vanishing at a maximum-rank contraction, and residue descent without dimension loss from $\Frac(\F_2[[T]])$ to $\F_2$ yields the parity decision tree theorem.
+The main theorem and its entire algebraic and combinatorial proof are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction, Context, and Main Results}\label{sec:intro}
+
+The log-rank conjecture of Lov{\'a}sz and Saks~\cite{LovaszSaks1988,LovaszSaks1993} asks whether the deterministic two-party communication complexity of every Boolean matrix $M$ is bounded by a polynomial in $\log \rank_\R(M)$.
+For general Boolean matrices of real rank $r$, Lovett~\cite{Lovett2016} broke the linear barrier with the bound $O(\sqrt{r} \log r)$, Song and Zhang~\cite{SongZhang2026} established the cubic-root bound $O(r^{1/3} \log^7(2r))$, and Luo~\cite{Luo2026} subsequently announced a degree-independent subpolynomial preprint bound of the form $\exp(O(\sqrt{\log r \log\log r}))$ (including a corollary for parity decision tree depth in terms of Fourier sparsity).
+
+A central test case for the conjecture is the family of \emph{XOR functions} $f_\oplus(x, y) = f(x + y)$ associated with a Boolean function $f \colon \F_2^\iota \to \F_2$ and its sign function $h = (-1)^f \colon \F_2^\iota \to \{-1, +1\}$.
+Hatami, Hosseini, and Lovett~\cite{HatamiHosseiniLovett2018} proved that deterministic communication complexity of $f_\oplus$ is polynomially equivalent to deterministic \emph{parity decision tree} depth of $f$, reducing the XOR log-rank problem to finding short parity decision trees controlled by the real rank $r = \rank_\R(M_f)$ of the XOR sign matrix $M_f = (h(x+y))_{x,y \in \F_2^\iota}$ (equivalently, the Fourier sparsity $\|\widehat{h}\|_0$).
+For functions of exact binary degree $d = \deg f \ge 3$, Tsang, Wong, Xie, and Zhang~\cite{TsangWongXieZhang2013} proved a bound of the form $O(2^{d^2/2} \log^{d-2} \|\widehat{h}\|_1)$, settling the log-rank conjecture for constant degree.
+Recently, Zhang~\cite{Zhang2026} achieved a major improvement to singly exponential degree dependence and linear logarithmic dependence on the spectral norm (and hence on rank): for every Boolean function of binary degree $d = \deg f \ge 2$,
+\[
+  \mathrm{DT}_\oplus(f) = O(4^d \log \|\widehat{h}\|_1) = O(4^d \log r)
+\]
+(or $O(4^d \log(2r))$ uniformly for all functions of degree at most $d$, including affine functions where $r = 1$), extending the log-rank conjecture for XOR functions to degrees $d = O(\log \log r)$, and asked whether the base~$4$ in the degree dependence can be reduced toward~$2$.
+
+In Zhang's degree-reduction framework~\cite{Zhang2026}, the factor of $4$ per degree step splits into two factors of~$2$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item Each additive difference $\Delta_a f(x) = f(x + a) + f(x)$ increases the XOR sign rank to at most its square, contributing a factor of $2^k$ to the rank of a $k$-fold binary polar contraction of a degree-$(k+2)$ function;
+  \item Passing from binary evaluations to arbitrary evaluations over an infinite characteristic-$2$ field incurs a generic-to-binary rank comparison factor.
+\end{enumerate}
+For \emph{arbitrary} $k$-linear matrix maps over a finite field $F$, Moshkovitz and Zhu~\cite{MoshkovitzZhu2026} proved that the multilinear commutative rank $\mathrm{CR}$ is bounded by $(1 - 1/|F|)^{-k}$ times the max-rank $\mathrm{MaxR}$, which specializes over $F = \F_2$ to a factor of $2^k$, and showed that this factor is sharp for general $k$-linear matrices.
+However, in the XOR parity-tree problem the $k$-linear matrix map sending a $k$-tuple of directions to the contracted polar matrix is \emph{alternating} in its $k$ inputs.
+
+Our main contribution is to exploit this alternating structure in characteristic~$2$ to beat the $2^k$ barrier: we prove a sharp $8/3$ mean-rank factor per \emph{pair} of alternating slots (replacing $2^2 = 4$), which lowers the degree base from $4 = \sqrt{16}$ to $\sqrt{32/3} \approx 3.266$ while retaining linear dependence on $\log r$.
+
+\subsection{Definitions and Main Theorems}
+
+Throughout this paper, $\F_2 = \mathbb{Z}/2\mathbb{Z}$ denotes the binary field and $\iota$ denotes a finite index set (with decidable equality when working with coordinate vectors).
+For $a \in \F_2^\iota$ and $f \colon \F_2^\iota \to \F_2$, the additive difference in direction $a$ is
+\[
+  (\Delta_a f)(x) = f(x + a) + f(x).
+\]
+For a finite list $l = (a_1, \dots, a_m)$ of vectors in $\F_2^\iota$, we define $\operatorname{diff}_l f$ recursively by $\operatorname{diff}_{()} f = f$ and $\operatorname{diff}_{(a, l')} f = \Delta_a(\operatorname{diff}_{l'} f)$.
+
+\begin{definition}[Binary degree, XOR sign matrix, and parity decision trees]\label{def:main-objects}
+Let $\iota$ be a finite set and $f \colon \F_2^\iota \to \F_2$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item We say that $f$ has \emph{binary degree at most $d$} (written $\deg f \le d$) if $\operatorname{diff}_l f = 0$ identically on $\F_2^\iota$ for every list $l$ of $d + 1$ vectors in $\F_2^\iota$.
+  \item The \emph{real XOR sign matrix} of $f$ is the $2^{|\iota|} \times 2^{|\iota|}$ real matrix
+  \[
+    M_f = \bigl((-1)^{f(x+y)}\bigr)_{x,y \in \F_2^\iota} \in \R^{\F_2^\iota \times \F_2^\iota},
+  \]
+  where $(-1)^0 = 1$ and $(-1)^1 = -1$.
+  Since $\F_2^\iota$ is nonempty (containing $0$) and $M_f(0, 0) = (-1)^{f(0)} \neq 0$, we always have $r := \rank_\R(M_f) \ge 1$.
+  \item A \emph{deterministic parity decision tree} $T$ on $\F_2^\iota$ is a finite rooted binary tree whose leaves are labeled by elements of $\F_2$ and whose internal nodes are labeled by $\F_2$-linear functionals $q \colon \F_2^\iota \to \F_2$, with two children indexed by the outcome $q(x) \in \F_2$.
+  Its evaluation $T(x) \in \F_2$ follows the child $q(x)$ from root to leaf, and its worst-case \emph{depth} $\operatorname{depth}(T)$ is the maximum number of internal nodes along any root-to-leaf path ($0$ for a leaf).
+\end{enumerate}
+\end{definition}
+
+Note that the difference-vanishing characterization of $\deg f \le d$ agrees with the standard algebraic normal form (multilinear polynomial) degree over $\F_2$; see Remark~\ref{rem:anf} below.
+Let $\lceil \log_2 r \rceil$ denote the least integer $b \ge 0$ such that $r \le 2^b$ (so $\lceil \log_2 1 \rceil = 0$).
+
+\begin{theorem}[Parity decision tree depth bound]\label{thm:main}
+Let $\iota$ be a finite set, let $k \in \N$, and let $f \colon \F_2^\iota \to \F_2$ satisfy $\deg f \le k + 2$.
+Let $r = \rank_\R(M_f)$ be the real rank of the XOR sign matrix of $f$.
+Then there exists a deterministic parity decision tree $T$ on $\F_2^\iota$ such that $T(x) = f(x)$ for all $x \in \F_2^\iota$ and
+\begin{equation}\label{eq:main-int}
+  3^{\lfloor k/2 \rfloor} \operatorname{depth}(T)
+  \le 3^{\lfloor k/2 \rfloor}
+    + 2 \cdot 32^{\lfloor k/2 \rfloor} \cdot 4^{k \bmod 2} \lceil \log_2 r \rceil.
+\end{equation}
+Equivalently, setting $d = k + 2 \ge 2$,
+\begin{equation}\label{eq:main-explicit}
+  \operatorname{depth}(T)
+  \le 1 + 2 \left(\frac{32}{3}\right)^{\lfloor k/2 \rfloor} 4^{k \bmod 2} \lceil \log_2 r \rceil
+  \le 1 + \frac{3\sqrt{6}}{32} \left(\sqrt{\frac{32}{3}}\right)^d \lceil \log_2 r \rceil.
+\end{equation}
+\end{theorem}
+
+The algebraic engine behind Theorem~\ref{thm:main} is the following sharp mean-rank lower bound for alternating bilinear matrix maps in characteristic~$2$, together with its multilinear iteration.
+For any field $K$ and subset $s \subseteq \iota$, write $\mathbf{1}_s \in K^\iota$ for the indicator vector with $(\mathbf{1}_s)_i = 1$ if $i \in s$ and $0$ otherwise.
+
+\begin{theorem}[Sharp $3/8$ mean binary rank for alternating bilinear matrices]\label{thm:bilinear}
+Let $K$ be a field of characteristic~$2$, let $\iota, m, n$ be finite sets, and let $A \colon K^\iota \times K^\iota \to K^{m \times n}$ be a bilinear map that is alternating ($A(x, x) = 0$ for all $x \in K^\iota$).
+Then for all $a, b \in K^\iota$,
+\begin{equation}\label{eq:bilinear-mean}
+  3 \cdot (2^{|\iota|})^2 \rank(A(a, b))
+  \le 8 \sum_{s, t \subseteq \iota} \rank(A(\mathbf{1}_s, \mathbf{1}_t)).
+\end{equation}
+Equivalently, the average of $\rank(A(\mathbf{1}_s, \mathbf{1}_t))$ over the uniform distribution on binary pairs $(s, t) \in \cP(\iota)^2$ is at least $\frac{3}{8}\rank(A(a, b))$.
+\end{theorem}
+
+\begin{remark}[Sharpness of the bilinear mean-rank constant $3/8$]\label{rem:sharp-38}
+The constant $3/8$ in the bilinear mean-rank inequality~\eqref{eq:bilinear-mean} of Theorem~\ref{thm:bilinear} cannot be improved.
+Already for $|\iota| = 2$, $m = n = 1$, and $K = \F_2$, the scalar $2 \times 2$ determinant $A(x, y) = x_1 y_2 + x_2 y_1$ is an alternating bilinear $1 \times 1$ matrix map with $\max_{a,b} \rank(A(a, b)) = 1$, while $A(\mathbf{1}_s, \mathbf{1}_t) \neq 0$ if and only if $\mathbf{1}_s$ and $\mathbf{1}_t$ are linearly independent in $\F_2^2$.
+Exactly $|\mathrm{GL}_2(\F_2)| = 6$ of the $16$ pairs $(s, t) \in \cP(\{1, 2\})^2$ are linearly independent, giving a mean binary rank of $6/16 = 3/8$.
+\end{remark}
+
+Iterating Theorem~\ref{thm:bilinear} on disjoint pairs of slots (and applying a single-slot linear-pencil bound with factor $2$ if $k$ is odd) yields the general alternating comparison.
+
+\begin{theorem}[Alternating multilinear mean binary rank]\label{thm:alternating-mean}
+Let $K$ be a field of characteristic~$2$, let $\iota, m, n$ be finite sets, let $k \in \N$, and let $A \colon (K^\iota)^k \to K^{m \times n}$ be an alternating $k$-linear map (vanishing whenever two arguments coincide).
+Then for every tuple $v = (v_1, \dots, v_k) \in (K^\iota)^k$,
+\begin{equation}\label{eq:alternating-mean}
+  3^{\lfloor k/2 \rfloor} (2^{|\iota|})^k \rank(A(v))
+  \le 8^{\lfloor k/2 \rfloor} 2^{k \bmod 2}
+    \sum_{s \colon \{1,\dots,k\} \to \cP(\iota)} \rank(A(\mathbf{1}_{s_1}, \dots, \mathbf{1}_{s_k})).
+\end{equation}
+In particular, if $\rank(A(\mathbf{1}_{s_1}, \dots, \mathbf{1}_{s_k})) \le r_{\max}$ for every binary tuple $s \colon \{1, \dots, k\} \to \cP(\iota)$, then
+\begin{equation}\label{eq:alternating-max}
+  3^{\lfloor k/2 \rfloor} \rank(A(v))
+  \le 8^{\lfloor k/2 \rfloor} 2^{k \bmod 2} r_{\max}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Standard Fourier and communication consequences]\label{rem:consequences}
+The following observations are standard consequences of Theorem~\ref{thm:main} (not themselves part of the Lean statement; see Section~\ref{sec:verification}):
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Fourier sparsity.}
+  In the orthonormal Walsh--Hadamard basis of $\R^{\F_2^\iota}$, the convolution matrix $M_f = ((-1)^{f(x+y)})_{x,y}$ is diagonal with eigenvalues $2^{|\iota|} \widehat{(-1)^f}(\xi)$ ($\xi \in \F_2^\iota$).
+  Hence $r = \rank_\R(M_f)$ equals the Fourier sparsity $\|\widehat{(-1)^f}\|_0$.
+  \item \emph{Communication complexity.}
+  On XOR inputs $(x, y) \in \F_2^\iota \times \F_2^\iota$, any parity query $q(x + y) = q(x) + q(y)$ can be simulated in $2$ bits of deterministic two-party communication (Alice sends $q(x) \in \F_2$ and Bob sends $q(y) \in \F_2$).
+  Thus the deterministic communication complexity of $f_\oplus$ is at most $2 \operatorname{depth}(T) = O\!\left((\sqrt{32/3})^d \log(2r)\right)$.
+  \item \emph{Exponential saving and quantitative comparison.}
+  Compared with Zhang's $O(4^d \log(2r))$ bound~\cite{Zhang2026}, Theorem~\ref{thm:main} reduces the exponential degree base from $4$ to $\sqrt{32/3}$, saving an exponential factor of $(4/\sqrt{32/3})^d = (3/2)^{d/2}$ up to absolute constants while retaining linear dependence on $\log r$ (for small fixed degrees such as $d = 2$, Zhang's Theorem~1.3 gives $1 + \frac{1}{2}\log_2 r$, whereas the uniform bound~\eqref{eq:main-explicit} gives $1 + 2\lceil\log_2 r\rceil$).
+  In logarithmic exponent terms, $\log_2(\sqrt{32/3}) = \frac{1}{2}(5 - \log_2 3) \approx 1.70752$ versus $\log_2 4 = 2$.
+  For comparison with Song and Zhang's cubic-root rank bound $O(r^{1/3}\log^7(2r))$~\cite{SongZhang2026} (noting that the real ranks of a $0/1$ matrix and its $\pm 1$ sign matrix $M_f$ differ by at most~$1$), at degree $d = \lfloor \frac{9}{50} \log_2 r \rfloor$ the polynomial exponent of $r$ drops from $2 \cdot \frac{9}{50} = 0.36 > 1/3$ to $\frac{9}{100}(5 - \log_2 3) < 0.308 < 1/3$; in exponent terms, $(\sqrt{32/3})^d$ beats $r^{1/3}$ for $d / \log_2 r < \frac{2}{3(5 - \log_2 3)} \approx 0.1952$, compared to $1/6 \approx 0.1667$ for base~$4$.
+  As noted above, Luo's subsequent preprint~\cite{Luo2026} announces a degree-independent subpolynomial bound $r^{o(1)}$ for deterministic communication complexity and parity decision tree depth, which is asymptotically smaller in the high-degree regime $d = \Theta(\log r)$, whereas Theorem~\ref{thm:main} sharpens the exponential degree base in the low-degree regime where the bound remains linear in $\log r$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Outline of the Paper}
+
+Section~\ref{sec:substitution} establishes the three elementary linear-algebra tools behind our rank comparison: filtration rank lifting, simultaneous elementary shears in characteristic~$2$, and the commuting square-zero substitution theorem on the Boolean hypercube.
+Section~\ref{sec:alternating} constructs the $4$-dimensional square-zero algebra, exhibits the explicit $6 \times 6$ identity submatrix yielding the sharp $3/8$ constant, and proves Theorems~\ref{thm:bilinear} and~\ref{thm:alternating-mean}.
+Section~\ref{sec:polar} develops the difference calculus, scalar-extended directional derivatives, symmetric polar matrices, and Walsh character orthogonality to bound all polar contractions over any characteristic-$2$ field.
+Section~\ref{sec:descent} presents a self-contained one-parameter polynomial minor proof of radical vanishing at a maximum-rank contraction, together with valuation-based residue descent without dimension loss from $\Frac(\F_2[[T]])$ to $\F_2$ to obtain a single low-codimension binary subspace that lowers degree on every coset.
+Section~\ref{sec:tree} executes the parity decision tree recursion and completes the proof of Theorem~\ref{thm:main}.
+Section~\ref{sec:verification} documents the Lean~4 formalization, verification metrics, theorem-to-declaration map, and trust boundary.
+
+\section{Filtration Lifting, Simultaneous Shears, and Square-Zero Substitution}\label{sec:substitution}
+
+In this section we prove a general inequality comparing the rank of a linear pencil evaluated at commuting square-zero matrices in characteristic~$2$ against the mean rank of the pencil on binary inputs.
+The filtration and Kronecker-product rank machinery used here follows the tensor-geometry framework of~\cite{OpenAIMath2026}; the simultaneous shear and commuting square-zero substitution bounds below are tailored to characteristic~$2$ in order to establish our new alternating rank comparison in Section~\ref{sec:alternating}.
+Throughout, matrices over a field $K$ are indexed by finite sets, and $A \otimes B$ denotes the Kronecker product indexed by the Cartesian product of the index sets, $(A \otimes B)_{(i,p),(j,q)} = A_{i,j} B_{p,q}$, satisfying $\rank(A \otimes B) = \rank(A)\rank(B)$ over every field.
+
+\subsection{Filtration Rank Lifting}
+
+\begin{lemma}[Graded leading-part rank bound]\label{lem:filtration}
+Let $K$ be any field, let $m, n$ be finite sets, and let $u \colon m \to \N$ and $v \colon n \to \N$ be weight functions.
+Suppose $A \in K^{m \times n}$ satisfies the filtration condition
+\[
+  A_{i, j} \neq 0 \implies u(i) \le v(j) \qquad \text{for all } i \in m,\; j \in n.
+\]
+Define its associated graded (leading) matrix $B \in K^{m \times n}$ by
+\[
+  B_{i, j} = \begin{cases} A_{i, j} & \text{if } u(i) = v(j), \\ 0 & \text{otherwise.} \end{cases}
+\]
+Then $\rank(B) \le \rank(A)$.
+\end{lemma}
+
+\begin{proof}
+Let $r = \rank(B)$.
+By the characterization of matrix rank via nonzero minors, there exist index maps $f \colon \{1, \dots, r\} \to m$ and $g \colon \{1, \dots, r\} \to n$ such that $\det(B_{f, g}) \neq 0$, where $(M_{f, g})_{a, b} = M_{f(a), g(b)}$.
+We claim that $\det(A_{f, g}) = \det(B_{f, g})$, which immediately yields $r \le \rank(A)$.
+
+Expand $\det(B_{f, g})$ over all permutations $\sigma \in S_r$:
+\[
+  \det(B_{f, g}) = \sum_{\sigma \in S_r} \operatorname{sgn}(\sigma) \prod_{a=1}^r B_{f(\sigma(a)), g(a)}.
+\]
+Since $\det(B_{f, g}) \neq 0$, there exists at least one permutation $\tau \in S_r$ for which every factor $B_{f(\tau(a)), g(a)}$ is nonzero, and hence $u(f(\tau(a))) = v(g(a))$ for every $a \in \{1, \dots, r\}$.
+Summing over $a$ and reindexing by $\tau$ gives
+\begin{equation}\label{eq:weight-balance}
+  \sum_{a=1}^r u(f(a)) = \sum_{a=1}^r u(f(\tau(a))) = \sum_{a=1}^r v(g(a)).
+\end{equation}
+Now consider an arbitrary permutation $\sigma \in S_r$ whose summand $\prod_{a=1}^r A_{f(\sigma(a)), g(a)}$ in $\det(A_{f, g})$ is nonzero.
+Then $A_{f(\sigma(a)), g(a)} \neq 0$, so $u(f(\sigma(a))) \le v(g(a))$ for every $a$.
+On the other hand, by~\eqref{eq:weight-balance},
+\[
+  \sum_{a=1}^r u(f(\sigma(a))) = \sum_{a=1}^r u(f(a)) = \sum_{a=1}^r v(g(a)).
+\]
+Since a sum of nonnegative integer differences $v(g(a)) - u(f(\sigma(a))) \ge 0$ vanishes only when every term vanishes, we must have $u(f(\sigma(a))) = v(g(a))$ for all $a$, and hence $A_{f(\sigma(a)), g(a)} = B_{f(\sigma(a)), g(a)}$ for all $a$.
+Conversely, if $\prod_{a=1}^r A_{f(\sigma(a)), g(a)} = 0$, then at least one factor vanishes, and since $B_{i,j}$ is either $A_{i,j}$ or $0$, the corresponding product for $B$ also vanishes.
+Thus the Leibniz expansions of $\det(A_{f, g})$ and $\det(B_{f, g})$ coincide term by term, proving $\det(A_{f, g}) = \det(B_{f, g}) \neq 0$.
+\end{proof}
+
+\subsection{Simultaneous Elementary Shears in Characteristic~\texorpdfstring{$2$}{2}}
+
+\begin{lemma}[Simultaneous shears]\label{lem:shear}
+Let $K$ be a field of characteristic~$2$, let $\iota, m, n$ be finite sets, and let $A_i, B_i \in K^{m \times n}$, $L_i \in K^{m \times m}$, and $R_i \in K^{n \times n}$ ($i \in \iota$) satisfy:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $R_i^2 = 0$, $L_i A_i + A_i R_i = B_i$, and $B_i R_i = 0$ for all $i \in \iota$;
+  \item $L_i A_j = A_j R_i$ and $L_i B_j = B_j R_i$ for all distinct $i, j \in \iota$.
+\end{enumerate}
+Then
+\[
+  \rank\!\left(\sum_{i \in \iota} (A_i + B_i)\right)
+  \le \rank\!\left(\sum_{i \in \iota} A_i\right).
+\]
+\end{lemma}
+
+\begin{proof}
+For any subset $S \subseteq \iota$, put
+\[
+  M(S) = \sum_{i \in S} (A_i + B_i) + \sum_{i \notin S} A_i = \sum_{i \in \iota} A_i + \sum_{i \in S} B_i.
+\]
+We show by induction on $|S|$ that $\rank(M(S)) \le \rank(M(\emptyset))$.
+The base case $S = \emptyset$ is trivial.
+Suppose $i \notin S$.
+We compute $(I_m + L_i)\, M(S)\, (I_n + R_i)$ term by term, using characteristic~$2$ (so $X + X = 0$):
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For $j = i$:
+  \[
+    (I_m + L_i) A_i (I_n + R_i)
+    = A_i + (L_i A_i + A_i R_i) + L_i A_i R_i
+    = A_i + B_i + (B_i + A_i R_i) R_i
+    = A_i + B_i,
+  \]
+  because $L_i A_i = B_i + A_i R_i$, $B_i R_i = 0$, and $R_i^2 = 0$.
+  \item For $j \neq i$: since $L_i A_j = A_j R_i$,
+  \[
+    (I_m + L_i) A_j (I_n + R_i)
+    = A_j + (L_i A_j + A_j R_i) + L_i A_j R_i
+    = A_j + A_j R_i^2 = A_j.
+  \]
+  \item Likewise, for every $j \in S$ (so $j \neq i$), since $L_i B_j = B_j R_i$,
+  \[
+    (I_m + L_i) B_j (I_n + R_i)
+    = B_j + (L_i B_j + B_j R_i) + L_i B_j R_i
+    = B_j + B_j R_i^2 = B_j.
+  \]
+\end{itemize}
+Summing over $j \in \iota$ and $j \in S$ yields $(I_m + L_i)\, M(S)\, (I_n + R_i) = M(S \cup \{i\})$.
+Since left and right matrix multiplication cannot increase rank, $\rank(M(S \cup \{i\})) \le \rank(M(S)) \le \rank(M(\emptyset))$.
+Taking $S = \iota$ completes the proof.
+\end{proof}
+
+\subsection{Hypercube Operators and Commuting Square-Zero Substitution}
+
+Let $\cP(\iota)$ be the set of all subsets of $\iota$ (of cardinality $2^{|\iota|}$).
+Over a field $K$, define three families of $2^{|\iota|} \times 2^{|\iota|}$ matrices indexed by $\cP(\iota)$ for each $i \in \iota$:
+\begin{align*}
+  (C_i)_{s, t} &= \begin{cases} 1 & \text{if } i \notin t \text{ and } s = t \cup \{i\}, \\ 0 & \text{otherwise} \end{cases}
+  &&\text{(raising operator),} \\
+  (D_i)_{s, t} &= \begin{cases} 1 & \text{if } i \notin s \text{ and } t = s \cup \{i\}, \\ 0 & \text{otherwise} \end{cases}
+  &&\text{(lowering operator),} \\
+  (P_i)_{s, t} &= \begin{cases} 1 & \text{if } s = t \text{ and } i \in s, \\ 0 & \text{otherwise} \end{cases}
+  &&\text{(diagonal occupation projector).}
+\end{align*}
+Direct inspection on basis elements gives the following algebraic relations over every field $K$:
+\begin{lemma}[Hypercube operator relations]\label{lem:cube-ops}
+For all $i, j \in \iota$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $C_i^2 = 0$, $D_i^2 = 0$, and $C_i D_i = P_i$.
+  \item $C_i C_j = C_j C_i$.
+  \item $C_i P_i = 0$ and $P_i C_i = C_i$.
+  \item $D_i C_i + C_i D_i = I_{\cP(\iota)}$.
+  \item If $i \neq j$, then $C_i P_j = P_j C_i$ and $D_i C_j = C_j D_i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every identity is checked entrywise at $(s, t) \in \cP(\iota)^2$.
+For example, the entry $(C_i D_i)_{s,t} = \sum_u (C_i)_{s,u} (D_i)_{u,t}$ equals $1$ if and only if $s = t$ and $i \in s$ (with unique intermediate subset $u = s \setminus \{i\}$), matching $(P_i)_{s,t}$.
+Similarly, $(D_i C_i)_{s,t} = 1$ if and only if $s = t$ and $i \notin s$, giving $D_i C_i + C_i D_i = I_{\cP(\iota)}$.
+The remaining identities follow identically from whether $i$ and $j$ belong to $s$ and $t$.
+\end{proof}
+
+\begin{proposition}[Raising-pencil rank bound]\label{prop:raising-bound}
+Let $K$ be a field of characteristic~$2$, let $\iota, m, n$ be finite sets, and let $A_i \in K^{m \times n}$ for $i \in \iota$.
+Then
+\begin{equation}\label{eq:raising-bound}
+  \rank\!\left(\sum_{i \in \iota} C_i \otimes A_i\right)
+  \le \sum_{s \subseteq \iota} \rank\!\left(\sum_{i \in s} A_i\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+First note that $\sum_{i \in \iota} P_i \otimes A_i$ is block-diagonal across $s \in \cP(\iota)$, with the $s$-th diagonal block equal to $\sum_{i \in s} A_i$.
+Hence
+\[
+  \rank\!\left(\sum_{i \in \iota} P_i \otimes A_i\right)
+  = \sum_{s \subseteq \iota} \rank\!\left(\sum_{i \in s} A_i\right).
+\]
+Next apply Lemma~\ref{lem:shear} with $\tilde{A}_i = P_i \otimes A_i$, $\tilde{B}_i = C_i \otimes A_i$, $L_i = C_i \otimes I_m$, and $R_i = C_i \otimes I_n$.
+By Lemma~\ref{lem:cube-ops}, $R_i^2 = C_i^2 \otimes I_n = 0$, $\tilde{B}_i R_i = C_i^2 \otimes A_i = 0$, and
+\[
+  L_i \tilde{A}_i + \tilde{A}_i R_i
+  = (C_i P_i + P_i C_i) \otimes A_i
+  = (0 + C_i) \otimes A_i
+  = \tilde{B}_i,
+\]
+while for $i \neq j$, $C_i P_j = P_j C_i$ and $C_i C_j = C_j C_i$ give $L_i \tilde{A}_j = \tilde{A}_j R_i$ and $L_i \tilde{B}_j = \tilde{B}_j R_i$.
+Lemma~\ref{lem:shear} therefore yields
+\[
+  \rank\!\left(\sum_{i \in \iota} (P_i + C_i) \otimes A_i\right)
+  \le \rank\!\left(\sum_{i \in \iota} P_i \otimes A_i\right)
+  = \sum_{s \subseteq \iota} \rank\!\left(\sum_{i \in s} A_i\right).
+\]
+Finally, apply Lemma~\ref{lem:filtration} to $M = \sum_{i \in \iota} (P_i + C_i) \otimes A_i$ with row weight $u(s, x) = |s|$ and column weight $v(t, y) = |t| + 1$.
+Every nonzero entry of $P_i \otimes A_i$ has $s = t$, so $u(s, x) = |t| < |t| + 1 = v(t, y)$, while every nonzero entry of $C_i \otimes A_i$ has $s = t \cup \{i\}$ with $i \notin t$, so $u(s, x) = |t| + 1 = v(t, y)$.
+Thus $M$ obeys the filtration condition and its associated graded matrix is precisely $\sum_{i \in \iota} C_i \otimes A_i$.
+Lemma~\ref{lem:filtration} gives $\rank(\sum_i C_i \otimes A_i) \le \rank(M)$, establishing~\eqref{eq:raising-bound}.
+\end{proof}
+
+We now substitute an arbitrary commuting family of square-zero matrices into the raising pencil.
+
+\begin{theorem}[Commuting square-zero substitution]\label{thm:square-zero}
+Let $K$ be a field of characteristic~$2$, let $\iota, m, n, p$ be finite sets, and let $A_i \in K^{m \times n}$ and $X_i \in K^{p \times p}$ ($i \in \iota$) satisfy $X_i^2 = 0$ and $X_i X_j = X_j X_i$ for all $i, j \in \iota$.
+Then
+\begin{equation}\label{eq:square-zero}
+  2^{|\iota|} \rank\!\left(\sum_{i \in \iota} X_i \otimes A_i\right)
+  \le |p| \sum_{s \subseteq \iota} \rank\!\left(\sum_{i \in s} A_i\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Work on the three-fold Kronecker product indexed by $\cP(\iota) \times p \times m$ and $\cP(\iota) \times p \times n$.
+Apply Lemma~\ref{lem:shear} with
+\[
+  \tilde{A}_i = C_i \otimes I_p \otimes A_i, \qquad
+  \tilde{B}_i = I_{\cP(\iota)} \otimes X_i \otimes A_i,
+\]
+\[
+  L_i = D_i \otimes X_i \otimes I_m, \qquad
+  R_i = D_i \otimes X_i \otimes I_n.
+\]
+Let us verify the hypotheses of Lemma~\ref{lem:shear} using Lemma~\ref{lem:cube-ops} and the commuting square-zero hypotheses on $X_i$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $R_i^2 = D_i^2 \otimes X_i^2 \otimes I_n = 0$ and $\tilde{B}_i R_i = D_i \otimes X_i^2 \otimes A_i = 0$.
+  \item $L_i \tilde{A}_i + \tilde{A}_i R_i = (D_i C_i + C_i D_i) \otimes X_i \otimes A_i = I_{\cP(\iota)} \otimes X_i \otimes A_i = \tilde{B}_i$.
+  \item For $i \neq j$: $D_i C_j = C_j D_i$ yields $L_i \tilde{A}_j = \tilde{A}_j R_i$, and $X_i X_j = X_j X_i$ yields $L_i \tilde{B}_j = \tilde{B}_j R_i$.
+\end{itemize}
+Therefore Lemma~\ref{lem:shear} gives
+\begin{equation}\label{eq:translate}
+  \rank\!\left(\sum_{i \in \iota} \bigl(C_i \otimes I_p + I_{\cP(\iota)} \otimes X_i\bigr) \otimes A_i\right)
+  \le \rank\!\left(\sum_{i \in \iota} C_i \otimes I_p \otimes A_i\right).
+\end{equation}
+On the left-hand side of~\eqref{eq:translate}, apply Lemma~\ref{lem:filtration} with reversed cardinality weights $u(s, q, x) = |\iota| - |s|$ and $v(t, r, y) = |\iota| - |t|$.
+Every nonzero entry of $C_i \otimes I_p \otimes A_i$ has $|s| = |t| + 1$, hence $u = |\iota| - |t| - 1 < |\iota| - |t| = v$, whereas every nonzero entry of $I_{\cP(\iota)} \otimes X_i \otimes A_i$ has $s = t$, hence $u = v$.
+Thus the filtration condition holds and the associated graded matrix is $I_{\cP(\iota)} \otimes \sum_{i \in \iota} X_i \otimes A_i$.
+By Lemma~\ref{lem:filtration} and multiplicativity of rank under Kronecker products,
+\[
+  2^{|\iota|} \rank\!\left(\sum_{i \in \iota} X_i \otimes A_i\right)
+  = \rank\!\left(I_{\cP(\iota)} \otimes \sum_{i \in \iota} X_i \otimes A_i\right)
+  \le \rank\!\left(\sum_{i \in \iota} C_i \otimes I_p \otimes A_i\right).
+\]
+On the right-hand side, reordering tensor factors maps $\sum_{i \in \iota} C_i \otimes I_p \otimes A_i$ to $I_p \otimes \sum_{i \in \iota} C_i \otimes A_i$ (a row/column permutation, preserving rank), so
+\[
+  \rank\!\left(\sum_{i \in \iota} C_i \otimes I_p \otimes A_i\right)
+  = |p| \rank\!\left(\sum_{i \in \iota} C_i \otimes A_i\right)
+  \le |p| \sum_{s \subseteq \iota} \rank\!\left(\sum_{i \in s} A_i\right)
+\]
+by Proposition~\ref{prop:raising-bound}.
+Combining the two inequalities yields~\eqref{eq:square-zero}.
+\end{proof}
+
+\section{The Sharp \texorpdfstring{$3/8$}{3/8} Alternating Bilinear Bound and Multilinear Iteration}\label{sec:alternating}
+
+We now instantiate Theorem~\ref{thm:square-zero} first in dimension~$2$ (for a single linear pencil) and then in dimension~$4$ (for simultaneous two-direction substitution), deriving Theorems~\ref{thm:bilinear} and~\ref{thm:alternating-mean}.
+
+\subsection{Linear Pencils and the \texorpdfstring{$4$}{4}-Dimensional Square-Zero Algebra}
+
+Let $S \in K^{\{0,1\} \times \{0,1\}}$ be the $2 \times 2$ lower shift matrix
+\[
+  S = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix},
+\]
+which satisfies $S^2 = 0$ and $\rank(S) = 1$ (indeed, $\rank(S) \ge 1$ suffices below).
+
+\begin{proposition}[Single-slot linear pencil bound]\label{prop:linear-rank}
+Let $K$ be a field of characteristic~$2$, let $\iota, m, n$ be finite sets, and let $A \colon K^\iota \to K^{m \times n}$ be a linear map.
+Then for every $a \in K^\iota$,
+\[
+  2^{|\iota|} \rank(A(a)) \le 2 \sum_{s \subseteq \iota} \rank(A(\mathbf{1}_s)).
+\]
+\end{proposition}
+
+\begin{proof}
+Write $A_i = A(e_i)$ for the standard basis vectors $e_i \in K^\iota$, so $A(a) = \sum_{i \in \iota} a_i A_i$ and $A(\mathbf{1}_s) = \sum_{i \in s} A_i$.
+Set $X_i = a_i S \in K^{\{0,1\} \times \{0,1\}}$.
+Since $S^2 = 0$, we have $X_i X_j = 0$ for all $i, j$, so $\{X_i\}$ is a commuting square-zero family in dimension $|p| = 2$.
+Moreover $\sum_i X_i \otimes A_i = S \otimes A(a)$, which has rank $\rank(S) \rank(A(a)) = \rank(A(a))$.
+Theorem~\ref{thm:square-zero} gives $2^{|\iota|} \rank(A(a)) \le 2 \sum_{s \subseteq \iota} \rank(A(\mathbf{1}_s))$.
+\end{proof}
+
+To exploit alternation across two slots simultaneously, pass to the $4$-element index set $Q = \{0, 1\} \times \{0, 1\}$ and define the two commuting $4 \times 4$ matrices
+\[
+  C_1 = S \otimes I_2, \qquad C_2 = I_2 \otimes S \in K^{Q \times Q}.
+\]
+Clearly $C_1^2 = C_2^2 = 0$ and $C_1 C_2 = S \otimes S = C_2 C_1$.
+For any scalars $a, b \in K$, define their linear mixture
+\[
+  M(a, b) = a C_1 + b C_2 \in K^{Q \times Q}.
+\]
+Since $C_1^2 = C_2^2 = 0$ and $C_1 C_2 = C_2 C_1$, we have for all $a, b, c, d \in K$:
+\[
+  M(a, b) M(c, d) = (ad + bc)\, C_1 C_2 = M(c, d) M(a, b),
+\]
+and in characteristic~$2$, $M(a, b)^2 = (ab + ab)\, C_1 C_2 = 0$.
+Thus any family $\{M(a_i, b_i)\}_{i \in \iota}$ is commuting and square-zero in dimension $|Q| = 4$.
+
+\begin{proposition}[Simultaneous two-direction bound]\label{prop:two-directions}
+Let $K$ be a field of characteristic~$2$, let $\iota, m, n$ be finite sets, and let $A \colon K^\iota \to K^{m \times n}$ be a linear map.
+Then for all $a, b \in K^\iota$,
+\begin{equation}\label{eq:two-directions}
+  2^{|\iota|} \rank\!\bigl(C_1 \otimes A(a) + C_2 \otimes A(b)\bigr)
+  \le 4 \sum_{s \subseteq \iota} \rank(A(\mathbf{1}_s)).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Apply Theorem~\ref{thm:square-zero} with $A_i = A(e_i)$ and $X_i = M(a_i, b_i) = a_i C_1 + b_i C_2 \in K^{Q \times Q}$.
+By bilinearity of the Kronecker product,
+\[
+  \sum_{i \in \iota} M(a_i, b_i) \otimes A(e_i)
+  = C_1 \otimes \sum_{i \in \iota} a_i A(e_i) + C_2 \otimes \sum_{i \in \iota} b_i A(e_i)
+  = C_1 \otimes A(a) + C_2 \otimes A(b).
+\]
+Since $|Q| = 4$, Theorem~\ref{thm:square-zero} gives~\eqref{eq:two-directions}.
+\end{proof}
+
+\subsection{The Explicit \texorpdfstring{$6 \times 6$}{6 x 6} Unit Minor and Proof of Theorem~\ref{thm:bilinear}}
+
+Consider the $16 \times 16$ alternating Kronecker matrix on $Q \times Q$:
+\[
+  \Pi = C_1 \otimes C_2 + C_2 \otimes C_1 \in K^{(Q \times Q) \times (Q \times Q)}.
+\]
+
+\begin{lemma}[Rank of the alternating pair matrix]\label{lem:pair-rank}
+Over every field $K$, $\rank(\Pi) \ge 6$.
+\end{lemma}
+
+\begin{proof}
+Label the four elements of $Q = \{0, 1\}^2$ by
+\[
+  e = (0, 0), \qquad x = (1, 0), \qquad y = (0, 1), \qquad z = (1, 1).
+\]
+In this basis, the operators $C_1 = S \otimes I_2$ and $C_2 = I_2 \otimes S$ act on basis vectors by
+\[
+  C_1 e = x, \quad C_1 y = z, \quad C_1 x = C_1 z = 0,
+  \qquad
+  C_2 e = y, \quad C_2 x = z, \quad C_2 y = C_2 z = 0.
+\]
+Select the six column indices (inputs) and six row indices (outputs) in $Q \times Q$:
+\begin{align*}
+  \text{inputs:} \quad & (e, e),\; (e, y),\; (e, x),\; (y, e),\; (x, e),\; (y, x), \\
+  \text{outputs:} \quad & (x, y),\; (y, z),\; (x, z),\; (z, y),\; (z, x),\; (z, z).
+\end{align*}
+Applying $\Pi = C_1 \otimes C_2 + C_2 \otimes C_1$ to each of the six input basis vectors yields:
+\begin{align*}
+  \Pi(e, e) &= (x, y) + (y, x), &
+  \Pi(e, y) &= (y, z), &
+  \Pi(e, x) &= (x, z), \\
+  \Pi(y, e) &= (z, y), &
+  \Pi(x, e) &= (z, x), &
+  \Pi(y, x) &= (z, z).
+\end{align*}
+Since $(y, x)$ does not appear among the six chosen output indices, the $6 \times 6$ submatrix of $\Pi$ with these row and column indices is exactly the $6 \times 6$ identity matrix $I_6$.
+Hence $\rank(\Pi) \ge \rank(I_6) = 6$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bilinear}]
+Because $A \colon K^\iota \times K^\iota \to K^{m \times n}$ is alternating in characteristic~$2$, expanding $0 = A(x + y, x + y) = A(x, y) + A(y, x)$ shows that $A(y, x) = A(x, y)$ for all $x, y \in K^\iota$, alongside $A(x, x) = 0$.
+
+Fix $a, b \in K^\iota$ and consider the auxiliary linear map $L \colon K^\iota \to K^{(Q \times m) \times (Q \times n)}$ defined by
+\[
+  L(x) = C_1 \otimes A(a, x) + C_2 \otimes A(b, x).
+\]
+Apply Proposition~\ref{prop:two-directions} to $L$ at the pair $(a, b)$:
+\begin{equation}\label{eq:bilin-step1}
+  2^{|\iota|} \rank\!\bigl(C_1 \otimes L(a) + C_2 \otimes L(b)\bigr)
+  \le 4 \sum_{t \subseteq \iota} \rank(L(\mathbf{1}_t)).
+\end{equation}
+Expand the matrix on the left-hand side of~\eqref{eq:bilin-step1} using $A(a, a) = A(b, b) = 0$ and $A(b, a) = A(a, b)$; after the canonical reindexing identifying $Q \times (Q \times m)$ with $(Q \times Q) \times m$ (and similarly for columns), this equals
+\begin{align*}
+  C_1 \otimes L(a) + C_2 \otimes L(b)
+  &= C_1 \otimes C_1 \otimes A(a, a) + C_1 \otimes C_2 \otimes A(a, b) \\
+  &\quad + C_2 \otimes C_1 \otimes A(b, a) + C_2 \otimes C_2 \otimes A(b, b) \\
+  &= (C_1 \otimes C_2 + C_2 \otimes C_1) \otimes A(a, b)
+   = \Pi \otimes A(a, b).
+\end{align*}
+By Lemma~\ref{lem:pair-rank} and multiplicativity of Kronecker rank,
+\[
+  \rank\!\bigl(C_1 \otimes L(a) + C_2 \otimes L(b)\bigr)
+  = \rank(\Pi)\rank(A(a, b))
+  \ge 6 \rank(A(a, b)).
+\]
+Now bound each summand $\rank(L(\mathbf{1}_t))$ on the right-hand side of~\eqref{eq:bilin-step1} by applying Proposition~\ref{prop:two-directions} to the linear map $x \mapsto A(x, \mathbf{1}_t)$ at $(a, b)$:
+\[
+  2^{|\iota|} \rank(L(\mathbf{1}_t))
+  = 2^{|\iota|} \rank\!\bigl(C_1 \otimes A(a, \mathbf{1}_t) + C_2 \otimes A(b, \mathbf{1}_t)\bigr)
+  \le 4 \sum_{s \subseteq \iota} \rank(A(\mathbf{1}_s, \mathbf{1}_t)).
+\]
+Multiplying~\eqref{eq:bilin-step1} by $2^{|\iota|}$ and substituting both bounds yields
+\[
+  6 \cdot (2^{|\iota|})^2 \rank(A(a, b))
+  \le 16 \sum_{t \subseteq \iota} \sum_{s \subseteq \iota} \rank(A(\mathbf{1}_s, \mathbf{1}_t)).
+\]
+Dividing both sides by $2$ gives~\eqref{eq:bilinear-mean}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:alternating-mean}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alternating-mean}]
+Write $N = 2^{|\iota|} = |\cP(\iota)|$ and denote the binary rank sum of an alternating $k$-linear map $A$ by
+\[
+  \Sigma(A) = \sum_{s \colon \{1,\dots,k\} \to \cP(\iota)} \rank(A(\mathbf{1}_{s_1}, \dots, \mathbf{1}_{s_k})).
+\]
+We proceed by strong induction on $k$ (stepping by $2$):
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Base case $k = 0$:} There is a unique empty tuple, so $\rank(A()) = \Sigma(A)$, and both sides of~\eqref{eq:alternating-mean} equal $\rank(A())$.
+  \item \emph{Base case $k = 1$:} Here $A$ is linear in its single argument, so Proposition~\ref{prop:linear-rank} yields $N \rank(A(v_1)) \le 2 \Sigma(A)$, which is~\eqref{eq:alternating-mean} for $k = 1$.
+  \item \emph{Inductive step $k \to k + 2$:} Fix $v = (v_1, v_2, w)$ with $w = (v_3, \dots, v_{k+2}) \in (K^\iota)^k$.
+  Because $A$ is alternating, the bilinear map $(x, y) \mapsto A(x, y, w)$ is alternating.
+  Theorem~\ref{thm:bilinear} therefore gives
+  \[
+    3 N^2 \rank(A(v_1, v_2, w))
+    \le 8 \sum_{s, t \subseteq \iota} \rank(A(\mathbf{1}_s, \mathbf{1}_t, w)).
+  \]
+  For each fixed pair $(s, t) \in \cP(\iota)^2$, the map $A_{s, t}(u_1, \dots, u_k) := A(\mathbf{1}_s, \mathbf{1}_t, u_1, \dots, u_k)$ is an alternating $k$-linear map.
+  Applying the induction hypothesis to $A_{s, t}$ at $w$ yields
+  \[
+    3^{\lfloor k/2 \rfloor} N^k \rank(A_{s, t}(w))
+    \le 8^{\lfloor k/2 \rfloor} 2^{k \bmod 2} \Sigma(A_{s, t}).
+  \]
+  Summing over all $(s, t) \in \cP(\iota)^2$ and noting that $\sum_{s, t} \Sigma(A_{s, t}) = \Sigma(A)$ gives
+  \begin{align*}
+    3^{\lfloor k/2 \rfloor + 1} N^{k+2} \rank(A(v))
+    &= 3^{\lfloor k/2 \rfloor} N^k \cdot \bigl(3 N^2 \rank(A(v))\bigr) \\
+    &\le 8 \cdot 3^{\lfloor k/2 \rfloor} N^k \sum_{s, t \subseteq \iota} \rank(A_{s, t}(w)) \\
+    &\le 8^{\lfloor k/2 \rfloor + 1} 2^{k \bmod 2} \Sigma(A).
+  \end{align*}
+  Since $\lfloor (k+2)/2 \rfloor = \lfloor k/2 \rfloor + 1$ and $(k+2) \bmod 2 = k \bmod 2$, this proves~\eqref{eq:alternating-mean}.
+\end{itemize}
+Finally, if $\rank(A(\mathbf{1}_{s_1}, \dots, \mathbf{1}_{s_k})) \le r_{\max}$ for every binary tuple $s$, then $\Sigma(A) \le N^k r_{\max}$.
+Substituting into~\eqref{eq:alternating-mean} and cancelling $N^k \ge 1$ yields~\eqref{eq:alternating-max}.
+\end{proof}
+
+\section{Difference Calculus, Polar Matrices, and XOR Sign Rank}\label{sec:polar}
+
+We now connect the alternating rank comparison of Theorem~\ref{thm:alternating-mean} to the top-degree polar tensor of a Boolean function $f \colon \F_2^\iota \to \F_2$ and its real XOR sign matrix $M_f$.
+
+\subsection{Additive Differences and Scalar-Extended Directional Derivatives}
+
+First recall basic properties of $\Delta_a f(x) = f(x + a) + f(x)$ and $\operatorname{diff}_l f$ over $\F_2$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $\Delta_a \Delta_b = \Delta_b \Delta_a$, $\Delta_a \Delta_a f = 0$, $\Delta_0 f = 0$, and $\Delta_{a+b} f(x) = \Delta_a f(x) + \Delta_b f(x) + \Delta_a \Delta_b f(x)$.
+  \item If $\deg f \le 0$, then $f(x) = f(0)$ for all $x \in \F_2^\iota$ (since $\Delta_x f(0) = f(x) + f(0) = 0$).
+  \item If $\deg f \le 1$, then $a \mapsto (\Delta_a f)(0)$ is $\F_2$-linear (since $\Delta_a \Delta_b f = 0$ kills the second-difference term in $\Delta_{a+b} f$).
+  \item If $\deg f \le d$ and $|l| = m \le d$, then $\deg(\operatorname{diff}_l f) \le d - m$.
+  \item For any $\F_2$-linear map $P \colon \F_2^\iota \to \F_2^\iota$ and shift $a \in \F_2^\iota$, setting $g(x) = f(P x + a)$ gives $(\operatorname{diff}_l g)(x) = (\operatorname{diff}_{P(l)} f)(P x + a)$ for every list $l$.
+\end{itemize}
+
+\begin{remark}[Agreement with algebraic normal form degree]\label{rem:anf}
+Every function $f \colon \F_2^\iota \to \F_2$ has a unique multilinear polynomial representation over $\F_2$.
+For $d \ge 1$, every additive difference $\Delta_a$ maps polynomials of degree at most $d$ to polynomials of degree at most $d - 1$ (and maps constants to~$0$), whereas applying $\Delta_{e_{i_1}} \cdots \Delta_{e_{i_m}}$ for distinct indices $i_1, \dots, i_m \in \iota$ extracts the coefficient of a maximal squarefree monomial $\prod_{j=1}^m x_{i_j}$.
+Thus the difference-vanishing condition $\deg f \le d$ of Definition~\ref{def:main-objects} coincides identically with having algebraic normal form degree at most $d$.
+\end{remark}
+
+To lift the top-degree multilinear tensor of $f$ to an arbitrary commutative ring $R$ of characteristic~$2$ (and in particular to an infinite field $K$ of characteristic~$2$), we replace arbitrary vector shifts by linear combinations of coordinate shifts.
+
+\begin{definition}[Extended directional derivative and polar matrix]\label{def:gram}
+Let $\iota$ be a finite set and $R$ a commutative ring.
+Denote by $e_i \in \F_2^\iota$ the $i$-th standard basis vector over $\F_2$ and by $e_i^{(R)} \in R^\iota$ the $i$-th standard basis vector over $R$.
+For $u \in R^\iota$ and $F \colon \F_2^\iota \to R$, define the directional derivative $\partial_u F \colon \F_2^\iota \to R$ by
+\[
+  (\partial_u F)(x) = \sum_{i \in \iota} u_i \bigl(F(x + e_i) + F(x)\bigr).
+\]
+For a finite list $l = (u_1, \dots, u_k)$ in $R^\iota$, define $\partial_l F$ recursively by $\partial_{()} F = F$ and $\partial_{(u, l')} F = \partial_u(\partial_{l'} F)$.
+Define the \emph{polar (Gram) matrix} $G_F(l) \in R^{\iota \times \iota}$ by
+\[
+  \bigl(G_F(l)\bigr)_{i, j} = \bigl(\partial_l \partial_{e_i^{(R)}} \partial_{e_j^{(R)}} F\bigr)(0).
+\]
+\end{definition}
+
+When $R$ has characteristic~$2$, the operators $\partial_u$ enjoy exact multilinearity, commutativity, and nilpotence:
+\begin{lemma}[Algebraic properties of $\partial_u$ and $G_F(l)$]\label{lem:gram-props}
+Let $R$ be a commutative ring of characteristic~$2$ and $F \colon \F_2^\iota \to R$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item $\partial_u$ is $R$-linear in $u$ and in $F$; $\partial_u \partial_v = \partial_v \partial_u$; and $\partial_u \partial_u F = 0$.
+  \item $G_F(l)$ is symmetric ($G_F(l)^\top = G_F(l)$), invariant under permutations of $l$, $R$-multilinear in the entries of $l$, and vanishes whenever two entries of $l$ are equal.
+  \item For all $u, v \in R^\iota$, $u^\top G_F(l) v = (\partial_u \partial_v \partial_l F)(0)$.
+  Consequently, for any finite list $l'$ of vectors in $R^\iota$ and all $u, v, w \in R^\iota$,
+  \[
+    u^\top G_F(v, l') w = v^\top G_F(u, l') w.
+  \]
+  \item If $\varphi \colon R \to S$ is a ring homomorphism, then $\partial_{\varphi(l)}(\varphi \circ F) = \varphi \circ \partial_l F$ and $G_{\varphi \circ F}(\varphi(l)) = \varphi(G_F(l))$ entrywise.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), linearity in $u$ and $F$ is immediate from Definition~\ref{def:gram}, and commutativity of $\partial_{e_i^{(R)}}$ and $\partial_{e_j^{(R)}}$ follows from commutativity of addition in $\F_2^\iota$.
+For $\partial_u^2 F = 0$, expand
+\[
+  (\partial_u^2 F)(x)
+  = \sum_{i \in \iota} u_i^2 (\partial_{e_i^{(R)}}^2 F)(x)
+    + \sum_{i \neq j} u_i u_j (\partial_{e_i^{(R)}} \partial_{e_j^{(R)}} F)(x).
+\]
+Each diagonal term vanishes because $\partial_{e_i^{(R)}}^2 F(x) = F(x + e_i + e_i) + F(x + e_i) + F(x + e_i) + F(x) = 2 F(x) + 2 F(x + e_i) = 0$ in characteristic~$2$, while off-diagonal pairs $\{i, j\}$ cancel in characteristic~$2$ by commutativity of $\partial_{e_i^{(R)}}$ and $\partial_{e_j^{(R)}}$.
+Properties (2)--(4) follow directly from (1) by expanding bilinear forms in the standard basis and commuting $\varphi$ with finite sums and products.
+\end{proof}
+
+In particular, for any $k \in \N$, the map $(u_1, \dots, u_k) \mapsto G_F(u_1, \dots, u_k)$ is an alternating $k$-linear map $(R^\iota)^k \to R^{\iota \times \iota}$.
+Next we verify that at the top degree, $\partial_l$ and $G_f(l)$ coincide with ordinary additive differences on binary vectors.
+
+\begin{lemma}[Binary top-degree agreement and quadratic polarization]\label{lem:polar}
+Let $f \colon \F_2^\iota \to \F_2$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item If $\deg f \le 1$, then $\partial_a f = \Delta_a f$ for every $a \in \F_2^\iota$.
+  \item If $\deg f \le |l|$ for a list $l$ of vectors in $\F_2^\iota$, then $\partial_l f = \operatorname{diff}_l f$.
+  \item If $\deg f \le |l| + 2$ for a list $l$ of vectors in $\F_2^\iota$, let $g = \operatorname{diff}_l f$.
+  Then for all $x, y \in \F_2^\iota$,
+  \begin{equation}\label{eq:polar-eq}
+    x^\top G_f(l) y = g(x + y) + g(x) + g(y) + g(0).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), write $a = \sum_{i \in S} e_i$ where $S = \{i : a_i = 1\}$.
+Since $\deg f \le 1$, the map $v \mapsto \Delta_v f$ is additive in $v$ (for $\Delta_{v+w} f = \Delta_v f + \Delta_w f + \Delta_v \Delta_w f$ and $\Delta_v \Delta_w f = 0$).
+Hence $\Delta_a f = \sum_{i \in S} \Delta_{e_i} f = \sum_{i \in \iota} a_i \Delta_{e_i} f = \partial_a f$.
+
+For (2), induct on the length of $l$.
+The empty list is trivial.
+For $(a, l')$ with $\deg f \le |l'| + 1$, observe that every coordinate difference $\partial_{e_i} f = \Delta_{e_i} f$ satisfies $\deg(\Delta_{e_i} f) \le |l'|$, so by the induction hypothesis $\partial_{l'} (\Delta_{e_i} f) = \operatorname{diff}_{l'} (\Delta_{e_i} f) = \Delta_{e_i} (\operatorname{diff}_{l'} f)$.
+Moreover $\deg(\operatorname{diff}_{l'} f) \le (|l'| + 1) - |l'| = 1$.
+Summing with coefficients $a_i$ and applying part~(1) to $\operatorname{diff}_{l'} f$ gives
+\[
+  \partial_{(a, l')} f
+  = \sum_{i \in \iota} a_i \partial_{l'} (\Delta_{e_i} f)
+  = \sum_{i \in \iota} a_i \Delta_{e_i} (\operatorname{diff}_{l'} f)
+  = \partial_a (\operatorname{diff}_{l'} f)
+  = \Delta_a (\operatorname{diff}_{l'} f)
+  = \operatorname{diff}_{(a, l')} f.
+\]
+
+For (3), let $g = \operatorname{diff}_l f$.
+By Lemma~\ref{lem:gram-props}(3) and part~(2) applied to the list $(x, y, l)$ of length $|l| + 2$ (noting $\deg f \le |l| + 2 = |(x, y, l)|$), we obtain
+\[
+  x^\top G_f(l) y
+  = (\partial_x \partial_y \partial_l f)(0)
+  = (\operatorname{diff}_{(x, y, l)} f)(0)
+  = (\Delta_x \Delta_y g)(0)
+  = g(x + y) + g(x) + g(y) + g(0). \qedhere
+\]
+\end{proof}
+
+\subsection{XOR Sign Rank and Binary Contraction Bounds}
+
+\begin{lemma}[XOR sign rank under affine restriction and differencing]\label{lem:xor-ops}
+Let $f \colon \F_2^\iota \to \F_2$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item For any $\F_2$-linear map $P \colon \F_2^\iota \to \F_2^\iota$ and $b \in \F_2^\iota$, the function $g(x) = f(P x + b)$ satisfies $\rank_\R(M_g) \le \rank_\R(M_f)$.
+  \item For any $a \in \F_2^\iota$, $\rank_\R(M_{\Delta_a f}) \le \rank_\R(M_f)^2$.
+  \item For any finite list $l$ of vectors in $\F_2^\iota$, $\rank_\R(M_{\operatorname{diff}_l f}) \le \rank_\R(M_f)^{2^{|l|}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), $M_g(x, y) = (-1)^{f(P x + (P y + b))} = M_f(P x, P y + b)$, so $M_g$ is a submatrix (with possibly repeated rows/columns) of $M_f$, giving $\rank_\R(M_g) \le \rank_\R(M_f)$.
+For (2), $(-1)^{(\Delta_a f)(x+y)} = (-1)^{f(x + (y+a))}(-1)^{f(x + y)} = (M_f \otimes M_f)_{(x, x), (y+a, y)}$.
+Thus $M_{\Delta_a f}$ is a submatrix of $M_f \otimes M_f$, so $\rank_\R(M_{\Delta_a f}) \le \rank_\R(M_f \otimes M_f) = \rank_\R(M_f)^2$.
+Part~(3) follows by induction on $|l|$ from part~(2).
+\end{proof}
+
+\begin{lemma}[Binary polar contraction rank bound]\label{lem:binary-contraction}
+Let $f \colon \F_2^\iota \to \F_2$, let $l$ be a list of vectors in $\F_2^\iota$ with $\deg f \le |l| + 2$, and let $g = \operatorname{diff}_l f$.
+Then
+\begin{equation}\label{eq:polar-rank}
+  2^{\rank_{\F_2}(G_f(l))} \le \rank_\R(M_g).
+\end{equation}
+Consequently, if $\rank_\R(M_f) \le 2^b$ for $b \in \N$, then
+\begin{equation}\label{eq:binary-contraction}
+  \rank_{\F_2}(G_f(l)) \le 2^{|l|} b.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $W = \im(G_f(l)) \subseteq \F_2^\iota$, so $|W| = 2^{\dim_{\F_2} W} = 2^{\rank_{\F_2}(G_f(l))}$.
+For each $w \in W$, choose a preimage $r(w) \in \F_2^\iota$ with $G_f(l) r(w) = w$.
+Consider the real character matrix $C \in \R^{\F_2^\iota \times W}$ with entries $C_{x, w} = (-1)^{x^\top w}$.
+Its columns are pairwise orthogonal: for $w, w' \in W$,
+\[
+  (C^\top C)_{w, w'} = \sum_{x \in \F_2^\iota} (-1)^{x^\top(w + w')}
+  = \begin{cases} 2^{|\iota|} & \text{if } w = w', \\ 0 & \text{if } w \neq w', \end{cases}
+\]
+because when $v = w + w' \neq 0$ there is a coordinate $i$ with $v_i = 1$, and translating $x \mapsto x + e_i$ negates the sum.
+Hence $C^\top C = 2^{|\iota|} I_W$, which implies $\rank_\R(C) \ge \rank_\R(C^\top C) = |W|$.
+
+On the other hand, by Lemma~\ref{lem:polar}(3), for every $x \in \F_2^\iota$ and $w \in W$,
+\[
+  x^\top w = x^\top G_f(l) r(w) = g(x + r(w)) + g(x) + g(r(w)) + g(0),
+\]
+and hence
+\[
+  C_{x, w} = (-1)^{g(x)} \cdot M_g(x, r(w)) \cdot (-1)^{g(r(w)) + g(0)}.
+\]
+Thus $C = D_1 H D_2$, where $D_1 = \operatorname{diag}((-1)^{g(x)})_{x \in \F_2^\iota}$, $D_2 = \operatorname{diag}((-1)^{g(r(w)) + g(0)})_{w \in W}$, and $H$ is the column submatrix of $M_g$ indexed by $w \mapsto r(w)$.
+Therefore
+\[
+  2^{\rank_{\F_2}(G_f(l))} = |W| \le \rank_\R(C) \le \rank_\R(H) \le \rank_\R(M_g),
+\]
+proving~\eqref{eq:polar-rank}.
+If $\rank_\R(M_f) \le 2^b$, then Lemma~\ref{lem:xor-ops}(3) gives
+\[
+  2^{\rank_{\F_2}(G_f(l))} \le \rank_\R(M_g) \le (2^b)^{2^{|l|}} = 2^{2^{|l|} b},
+\]
+and strict monotonicity of $m \mapsto 2^m$ gives~\eqref{eq:binary-contraction}.
+\end{proof}
+
+Combining Lemma~\ref{lem:binary-contraction} with Theorem~\ref{thm:alternating-mean} bounds the polar rank over any characteristic-$2$ field extension.
+For $b, k \in \N$, define the integer rank budget
+\begin{equation}\label{eq:charge-def}
+  c(b, k)
+  := \left\lfloor \frac{8^{\lfloor k/2 \rfloor} 2^{k \bmod 2} 2^k b}{3^{\lfloor k/2 \rfloor}} \right\rfloor
+  = \left\lfloor \frac{32^{\lfloor k/2 \rfloor} 4^{k \bmod 2} b}{3^{\lfloor k/2 \rfloor}} \right\rfloor,
+\end{equation}
+where the second equality uses $2^k = 4^{\lfloor k/2 \rfloor} 2^{k \bmod 2}$ and $8 \cdot 4 = 32$.
+
+\begin{proposition}[Extended polar rank bound]\label{prop:extended-rank}
+Let $K$ be a field of characteristic~$2$ with its canonical embedding $\varphi \colon \F_2 \hookrightarrow K$, let $f \colon \F_2^\iota \to \F_2$ satisfy $\deg f \le k + 2$, and suppose $\rank_\R(M_f) \le 2^b$.
+Then for every list $l$ of $k$ vectors in $K^\iota$,
+\begin{equation}\label{eq:extended-rank}
+  \rank_K\bigl(G_{\varphi \circ f}(l)\bigr) \le c(b, k).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:gram-props}(2), the map $A(v_1, \dots, v_k) = G_{\varphi \circ f}(v_1, \dots, v_k)$ is an alternating $k$-linear map $(K^\iota)^k \to K^{\iota \times \iota}$.
+For any binary tuple $s \colon \{1, \dots, k\} \to \cP(\iota)$, each indicator vector $\mathbf{1}_{s_j} \in K^\iota$ is the image under $\varphi$ of the binary vector $\mathbf{1}_{s_j} \in \F_2^\iota$.
+By Lemma~\ref{lem:gram-props}(4) and invariance of matrix rank under field extensions,
+\[
+  \rank_K\bigl(G_{\varphi \circ f}(\mathbf{1}_{s_1}, \dots, \mathbf{1}_{s_k})\bigr)
+  = \rank_{\F_2}\bigl(G_f(\mathbf{1}_{s_1}, \dots, \mathbf{1}_{s_k})\bigr)
+  \le 2^k b,
+\]
+where the inequality is Lemma~\ref{lem:binary-contraction}.
+Applying~\eqref{eq:alternating-max} from Theorem~\ref{thm:alternating-mean} with $r_{\max} = 2^k b$ gives
+\[
+  3^{\lfloor k/2 \rfloor} \rank_K\bigl(G_{\varphi \circ f}(l)\bigr)
+  \le 8^{\lfloor k/2 \rfloor} 2^{k \bmod 2} 2^k b,
+\]
+and dividing by $3^{\lfloor k/2 \rfloor}$ in $\N$ gives~\eqref{eq:extended-rank}.
+\end{proof}
+
+\section{One-Parameter Radical Vanishing and Residue Descent}\label{sec:descent}
+
+Following Zhang's degree-reduction strategy~\cite{Zhang2026}, we extract a low-codimension subspace of $K^\iota$ that annihilates the top-degree $(k+2)$-linear tensor, and descend it to $\F_2^\iota$ without losing dimension.
+Rather than invoking a simultaneous multivariable Schur-complement identity, we give a short one-parameter proof using univariate polynomial minors over an infinite field, and use $K = \Frac(\F_2[[T]])$ for elementary valuation-based descent.
+
+\subsection{One-Parameter Radical Vanishing}
+
+\begin{lemma}[Generic step and tangent inclusion]\label{lem:tangent}
+Let $K$ be an infinite field, let $m, n$ be finite sets, and let $A, B \in K^{m \times n}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item There exists $t \in K \setminus \{0\}$ such that $\rank(A) \le \rank(A + t B)$.
+  \item If $\rank(A + t B) \le \rank(A)$ for every $t \in K$, then $B(\ker A) \subseteq \im(A)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), let $r = \rank(A)$ and choose index maps $f \colon \{1, \dots, r\} \to m$ and $g \colon \{1, \dots, r\} \to n$ such that $\det(A_{f, g}) \neq 0$.
+Consider the univariate polynomial $p(X) = \det\bigl((A + X B)_{f, g}\bigr) \in K[X]$.
+Since $p(0) = \det(A_{f, g}) \neq 0$, the polynomial $p$ is nonzero and hence has finitely many roots in $K$.
+Because $K$ is infinite and $\{0\} \cup \{t \in K : p(t) = 0\}$ is finite, there exists $t \in K \setminus \{0\}$ with $p(t) \neq 0$.
+Then $\det\bigl((A + t B)_{f, g}\bigr) = p(t) \neq 0$, so $\rank(A + t B) \ge r = \rank(A)$.
+
+For (2), let $u \in \ker(A)$ (so $A u = 0$), and form the column-augmented matrix $[B u \mid A] \in K^{m \times (\{1\} \sqcup n)}$.
+Notice that $B u \in \im(A)$ if and only if $\rank([B u \mid A]) \le \rank(A)$.
+Apply part~(1) to the pair of augmented matrices $[B u \mid A]$ and $[0 \mid B]$: there exists $t \in K \setminus \{0\}$ such that
+\[
+  \rank([B u \mid A]) \le \rank([B u \mid A] + t [0 \mid B]) = \rank([B u \mid A + t B]).
+\]
+Since $A u = 0$ and $t \neq 0$, we have $(A + t B)(t^{-1} u) = B u$, so $B u \in \im(A + t B)$.
+Therefore
+\[
+  \rank([B u \mid A]) \le \rank([B u \mid A + t B]) = \rank(A + t B) \le \rank(A),
+\]
+whence $B u \in \im(A)$.
+\end{proof}
+
+Now let $K$ be an infinite field of characteristic~$2$ and $F \colon \F_2^\iota \to K$.
+Call a list $l$ of length $k$ in $K^\iota$ \emph{rank-maximal} for $F$ if $\rank(G_F(s)) \le \rank(G_F(l))$ for every list $s$ of length $k$ in $K^\iota$.
+Since $\rank(G_F(s)) \le |\iota|$ is a bounded natural number, a rank-maximal $k$-tuple always exists.
+
+\begin{proposition}[Radical vanishing at a maximum-rank contraction]\label{prop:radical-vanish}
+Let $K$ be an infinite field of characteristic~$2$, let $F \colon \F_2^\iota \to K$, and let $l$ be a rank-maximal $k$-tuple in $K^\iota$ for $F$.
+Set $U = \ker(G_F(l)) \subseteq K^\iota$.
+Then for every list $u_1, \dots, u_k \in U$, every $w \in U$, and every $v \in K^\iota$,
+\begin{equation}\label{eq:radical-vanish}
+  \bigl(\partial_v \partial_w \partial_{(u_1, \dots, u_k)} F\bigr)(0) = 0.
+\end{equation}
+In particular, if $\rank(G_F(s)) \le r$ for every $k$-tuple $s$ in $K^\iota$, then there exists a subspace $U \subseteq K^\iota$ with $|\iota| \le \dim_K U + r$ such that $(\partial_{(u_1, \dots, u_{k+2})} F)(0) = 0$ for all $u_1, \dots, u_{k+2} \in U$.
+\end{proposition}
+
+\begin{proof}
+We first establish three facts for any rank-maximal tuple $(a, l')$ (with $a \in K^\iota$ and $l'$ a list of length $k - 1$):
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Pair vanishing:} For all $v \in K^\iota$ and all $u, w \in \ker(G_F(a, l'))$, we have $u^\top G_F(v, l') w = 0$.
+  Indeed, by multilinearity and rank-maximality,
+  \[
+    \rank\bigl(G_F(a, l') + t G_F(v, l')\bigr)
+    = \rank\bigl(G_F(a + t v, l')\bigr)
+    \le \rank(G_F(a, l'))
+  \]
+  for every $t \in K$.
+  By Lemma~\ref{lem:tangent}(2), $G_F(v, l') w = G_F(a, l') z$ for some $z \in K^\iota$.
+  By symmetry of $G_F(a, l')$ (Lemma~\ref{lem:gram-props}(2)),
+  \[
+    u^\top G_F(v, l') w = u^\top G_F(a, l') z = (G_F(a, l') u)^\top z = 0.
+  \]
+  \item \emph{Radical change:} For all $u, w \in \ker(G_F(a, l'))$, we have $G_F(u, l') w = 0$.
+  Indeed, for every $i \in \iota$, Lemma~\ref{lem:gram-props}(3) and~(a) give
+  \[
+    \bigl(G_F(u, l') w\bigr)_i = \bigl(e_i^{(K)}\bigr)^\top G_F(u, l') w = u^\top G_F(e_i^{(K)}, l') w = 0.
+  \]
+  \item \emph{Anchor motion:} For every $u \in \ker(G_F(a, l'))$, there exists $t \in K \setminus \{0\}$ such that $(a + t u, l')$ is still rank-maximal and $\ker(G_F(a, l')) \subseteq \ker(G_F(a + t u, l'))$.
+  Indeed, Lemma~\ref{lem:tangent}(1) yields $t \neq 0$ with $\rank(G_F(a, l')) \le \rank(G_F(a, l') + t G_F(u, l')) = \rank(G_F(a + t u, l'))$, so $(a + t u, l')$ is rank-maximal; and for every $w \in \ker(G_F(a, l'))$, part~(b) gives
+  \[
+    G_F(a + t u, l') w = G_F(a, l') w + t G_F(u, l') w = 0 + 0 = 0.
+  \]
+\end{enumerate}
+
+We now prove by induction on $|l_1|$ that whenever $l_1 \mathbin{\Vert} l_2$ is rank-maximal, $u_1, \dots, u_{|l_1|} \in \ker(G_F(l_1 \mathbin{\Vert} l_2))$, and $w \in \ker(G_F(l_1 \mathbin{\Vert} l_2))$, we have
+\[
+  G_F((u_1, \dots, u_{|l_1|}) \mathbin{\Vert} l_2) w = 0.
+\]
+The base case $l_1 = ()$ is simply $G_F(l_2) w = 0$.
+For the step $l_1 = (a, l_1')$ and $(u, u')$ with $u \in \ker(G_F(a, l_1' \mathbin{\Vert} l_2))$, apply~(c) to obtain $t \in K \setminus \{0\}$ such that $(a + t u, l_1' \mathbin{\Vert} l_2)$ is rank-maximal and contains $\ker(G_F(a, l_1' \mathbin{\Vert} l_2))$ in its kernel.
+For any $b \in \{a, a + t u\}$, permuting $b$ past $l_1'$ shows that $l_1' \mathbin{\Vert} (b, l_2)$ is rank-maximal (Lemma~\ref{lem:gram-props}(2)) with the same kernel containing all entries of $u'$ and $w$, so the induction hypothesis gives
+\[
+  G_F(b, u' \mathbin{\Vert} l_2) w = G_F(u' \mathbin{\Vert} (b, l_2)) w = 0
+\]
+for both $b = a$ and $b = a + t u$.
+By linearity in the first slot,
+\[
+  t G_F(u, u' \mathbin{\Vert} l_2) w
+  = G_F(a + t u, u' \mathbin{\Vert} l_2) w - G_F(a, u' \mathbin{\Vert} l_2) w
+  = 0.
+\]
+Since $t \neq 0$, we conclude $G_F((u, u') \mathbin{\Vert} l_2) w = 0$.
+
+Taking $l_1 = l$ and $l_2 = ()$ yields $G_F(u_1, \dots, u_k) w = 0$.
+Therefore Lemma~\ref{lem:gram-props}(3) gives $(\partial_v \partial_w \partial_{(u_1, \dots, u_k)} F)(0) = v^\top G_F(u_1, \dots, u_k) w = 0$, proving~\eqref{eq:radical-vanish}.
+The final statement follows immediately from the rank-nullity identity $|\iota| = \dim_K \ker(G_F(l)) + \rank(G_F(l)) \le \dim_K U + r$.
+\end{proof}
+
+\subsection{Power-Series Residue Descent and Degree Drop}
+
+Fix the formal power series ring $\mathcal{O} = \F_2[[T]]$ and its fraction field $K = \Frac(\F_2[[T]])$, with canonical inclusion $\iota_0 \colon \mathcal{O} \hookrightarrow K$, constant-series embedding $c \colon \F_2 \hookrightarrow \mathcal{O}$, composite embedding $\varphi = \iota_0 \circ c \colon \F_2 \hookrightarrow K$, and constant-coefficient (residue) homomorphism $\pi \colon \mathcal{O} \to \F_2$, $\pi(\sum_{n \ge 0} c_n T^n) = c_0$.
+Clearly $K$ has characteristic~$2$ and is infinite (the powers $\iota_0(T^n)$, $n \in \N$, are pairwise distinct), and $\mathcal{O}$ is a valuation ring of $K$: for every $z \in K \setminus \{0\}$, either $z \in \mathcal{O}$ or $z^{-1} \in \mathcal{O}$.
+
+For any $K$-subspace $U \subseteq K^\iota$, define its \emph{residue subspace} $\overline{U} \subseteq \F_2^\iota$ by
+\[
+  \overline{U} = \bigl\{\pi \circ v : v \in \mathcal{O}^\iota,\; \iota_0 \circ v \in U\bigr\}.
+\]
+Since $\pi$, $c$, and $\iota_0$ are ring homomorphisms and $\pi \circ c = \mathrm{id}_{\F_2}$, $\overline{U}$ is an $\F_2$-linear subspace of $\F_2^\iota$.
+
+\begin{lemma}[Residue descent without dimension loss]\label{lem:descent}
+Let $\iota$ be a finite set and $U \subseteq K^\iota$ a $K$-subspace.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item If $U \neq \{0\}$, then $\overline{U}$ contains a nonzero vector.
+  \item $\dim_K U \le \dim_{\F_2} \overline{U}$.
+  \item Let $f \colon \F_2^\iota \to \F_2$ and $m \in \N$.
+  If $(\partial_{(u_1, \dots, u_m)} (\varphi \circ f))(0) = 0$ for all $u_1, \dots, u_m \in U$, then $(\partial_{(x_1, \dots, x_m)} f)(0) = 0$ for all $x_1, \dots, x_m \in \overline{U}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), pick a nonzero vector $v \in U$ and an index $j \in \iota$ with $v_j \neq 0$.
+Because $\mathcal{O}$ is a valuation ring of $K$, induction over finite subsets $S \subseteq \iota$ yields an index $k \in \iota$ with $v_k \neq 0$ such that $v_i / v_k \in \mathcal{O}$ for every $i \in \iota$ (a coordinate of minimum valuation).
+Write $w \in \mathcal{O}^\iota$ for the unique vector with $\iota_0(w_i) = v_i / v_k$.
+Then $\iota_0 \circ w = v_k^{-1} v \in U$ and $w_k = 1$, so $x := \pi \circ w \in \overline{U}$ satisfies $x_k = \pi(1) = 1 \neq 0$.
+
+For (2), we prove by induction on $n \in \N$ that $n \le \dim_K T$ implies $n \le \dim_{\F_2} \overline{T}$ for every subspace $T \subseteq K^\iota$.
+The case $n = 0$ is immediate.
+If $n + 1 \le \dim_K T$, then $T \neq \{0\}$, so part~(1) supplies $x \in \overline{T}$ and $i \in \iota$ with $x_i \neq 0$.
+Let $P_i \colon K^\iota \to K$ be the $i$-th coordinate projection and put $S = T \cap \ker(P_i)$.
+By rank--nullity applied to the restriction $P_i|_T \colon T \to K$ (whose image has dimension at most~$1$), we have $\dim_K S = \dim_K T - \dim_K(\im P_i|_T) \ge \dim_K T - 1 \ge n$, so the induction hypothesis gives $n \le \dim_{\F_2} \overline{S}$.
+Moreover $\overline{S} \subseteq \overline{T}$, and every $y \in \overline{S}$ lifts to $v \in \mathcal{O}^\iota$ with $\iota_0(v_i) = 0$, hence $v_i = 0$ and $y_i = \pi(v_i) = 0$.
+Since $x_i \neq 0$, we have $x \in \overline{T} \setminus \overline{S}$, so $\overline{S} \subsetneq \overline{T}$ and therefore $\dim_{\F_2} \overline{T} \ge \dim_{\F_2} \overline{S} + 1 \ge n + 1$.
+
+For (3), given $x_1, \dots, x_m \in \overline{U}$, lift each $x_j$ to $v_j \in \mathcal{O}^\iota$ with $\iota_0 \circ v_j \in U$ and $\pi \circ v_j = x_j$.
+Recall that $\varphi = \iota_0 \circ c$ and $\pi \circ c = \mathrm{id}_{\F_2}$.
+By Lemma~\ref{lem:gram-props}(4) applied to $\iota_0$,
+\[
+  \iota_0\bigl(\partial_{(v_1, \dots, v_m)} (c \circ f)(0)\bigr)
+  = \partial_{(\iota_0 \circ v_1, \dots, \iota_0 \circ v_m)} (\varphi \circ f)(0)
+  = 0.
+\]
+Since $\iota_0$ is injective, $\partial_{(v_1, \dots, v_m)} (c \circ f)(0) = 0$ in $\mathcal{O}$.
+Applying $\pi$ and Lemma~\ref{lem:gram-props}(4) once more gives
+\[
+  (\partial_{(x_1, \dots, x_m)} f)(0)
+  = \pi\bigl(\partial_{(v_1, \dots, v_m)} (c \circ f)(0)\bigr)
+  = \pi(0) = 0. \qedhere
+\]
+\end{proof}
+
+Putting Proposition~\ref{prop:extended-rank}, Proposition~\ref{prop:radical-vanish}, and Lemma~\ref{lem:descent} together produces the single-subspace degree-drop theorem.
+
+\begin{theorem}[Coset degree drop]\label{thm:degree-drop}
+Let $\iota$ be a finite set, let $k, b \in \N$, and let $f \colon \F_2^\iota \to \F_2$ satisfy $\deg f \le k + 2$ and $\rank_\R(M_f) \le 2^b$.
+Then there exists an $\F_2$-subspace $W \subseteq \F_2^\iota$ of codimension at most $c(b, k)$ (i.e., $|\iota| \le \dim_{\F_2} W + c(b, k)$) such that for every $\F_2$-linear map $P \colon \F_2^\iota \to \F_2^\iota$ with $\im(P) \subseteq W$ and every $a \in \F_2^\iota$, the restricted function $x \mapsto f(P x + a)$ satisfies $\deg(f(P(\cdot) + a)) \le k + 1$.
+\end{theorem}
+
+\begin{proof}
+Work over $K = \Frac(\F_2[[T]])$, which is infinite of characteristic~$2$.
+By Proposition~\ref{prop:extended-rank}, $\rank_K(G_{\varphi \circ f}(l)) \le c(b, k)$ for every $k$-tuple $l$ in $K^\iota$.
+By Proposition~\ref{prop:radical-vanish}, there exists a $K$-subspace $V \subseteq K^\iota$ with $|\iota| \le \dim_K V + c(b, k)$ such that $(\partial_{(u_1, \dots, u_{k+2})} (\varphi \circ f))(0) = 0$ for all $u_1, \dots, u_{k+2} \in V$.
+Set $W = \overline{V} \subseteq \F_2^\iota$.
+By Lemma~\ref{lem:descent}(2), $|\iota| \le \dim_{\F_2} W + c(b, k)$.
+
+Now let $P \colon \F_2^\iota \to \F_2^\iota$ have $\im(P) \subseteq W$, let $a \in \F_2^\iota$, and let $l$ be any $(k+2)$-tuple in $\F_2^\iota$.
+Set $g(x) = f(P x + a)$, and consider the mapped $(k+2)$-tuple $P(l)$ in $W$.
+Since $\deg f \le k + 2 = |P(l)|$, the function $\operatorname{diff}_{P(l)} f$ has degree~$0$, hence is constant on $\F_2^\iota$.
+Therefore, for every $x \in \F_2^\iota$,
+\[
+  (\operatorname{diff}_l g)(x)
+  = (\operatorname{diff}_{P(l)} f)(P x + a)
+  = (\operatorname{diff}_{P(l)} f)(0)
+  = (\partial_{P(l)} f)(0)
+  = 0,
+\]
+where the third equality is Lemma~\ref{lem:polar}(2) (since $\deg f \le k + 2 = |P(l)|$) and the final equality is Lemma~\ref{lem:descent}(3).
+Hence $\operatorname{diff}_l g = 0$ for every $(k+2)$-tuple $l$, meaning $\deg g \le k + 1$.
+\end{proof}
+
+\section{Parity Decision Tree Recursion and Proof of Theorem~\ref{thm:main}}\label{sec:tree}
+
+We now convert Theorem~\ref{thm:degree-drop} into a deterministic parity decision tree.
+
+\begin{lemma}[Affine base case and coset decomposition]\label{lem:tree-tools}
+Let $\iota$ be a finite set and $f \colon \F_2^\iota \to \F_2$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item If $\deg f \le 1$, then there exists a parity decision tree computing $f$ of depth at most~$1$.
+  \item Let $W \subseteq \F_2^\iota$ be a subspace with $|\iota| \le \dim_{\F_2} W + r$.
+  Suppose that for every $\F_2$-linear map $P \colon \F_2^\iota \to \F_2^\iota$ with $\im(P) \subseteq W$ and every $a \in \F_2^\iota$, the function $x \mapsto f(P x + a)$ is computed by a parity decision tree of depth at most $d$.
+  Then $f$ is computed by a parity decision tree of depth at most $r + d$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), since $\deg f \le 1$, the map $L(x) = (\Delta_x f)(0) = f(x) + f(0)$ is an $\F_2$-linear functional $\F_2^\iota \to \F_2$.
+Querying $L$ at the root and returning the leaf $b + f(0)$ on outcome $b \in \F_2$ computes $L(x) + f(0) = f(x)$ in depth~$1$.
+
+For (2), pick a complementary subspace $C \subseteq \F_2^\iota$ so that $\F_2^\iota = W \oplus C$, with linear projections $P \colon \F_2^\iota \to W$ and $Q_C \colon \F_2^\iota \to C$ satisfying $x = P x + Q_C x$ for all $x \in \F_2^\iota$.
+Then $s := \dim_{\F_2} C = |\iota| - \dim_{\F_2} W \le r$.
+Choose a basis of $C$, yielding $s$ coordinate linear functionals $q_1, \dots, q_s \colon \F_2^\iota \to \F_2$ such that $Q_C x$ is uniquely reconstructed as $a(q_1(x), \dots, q_s(x)) \in C$ from the $s$ outcomes.
+Build a complete binary query tree of depth $s$ that evaluates $q_1, \dots, q_s$ in order; at each leaf labeled by $\alpha = (\alpha_1, \dots, \alpha_s) \in \F_2^s$, attach a parity decision tree of depth at most $d$ computing $x \mapsto f(P x + a(\alpha))$.
+On any input $x \in \F_2^\iota$, the path reaches $\alpha = (q_1(x), \dots, q_s(x))$ where $a(\alpha) = Q_C x$, so the attached subtree outputs $f(P x + Q_C x) = f(x)$.
+The total worst-case depth is at most $s + d \le r + d$.
+\end{proof}
+
+The geometric growth of the rank budget $c(b, k)$ in~\eqref{eq:charge-def} allows the recursion to sum into a factor of~$2$:
+
+\begin{lemma}[Doubling property of the rank budget]\label{lem:charge-double}
+For all $b, k \in \N$, $2 c(b, k) \le c(b, k + 1)$.
+\end{lemma}
+
+\begin{proof}
+Write $m = \lfloor k/2 \rfloor$ and $q = 32^m 4^{k \bmod 2} b$.
+By definition, $c(b, k) = \lfloor q / 3^m \rfloor$, so $3^m c(b, k) \le q$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item If $k = 2m$ is even, then $\lfloor (k+1)/2 \rfloor = m$, $(k+1) \bmod 2 = 1$, and $q = 32^m b$, so
+  \[
+    3^m \cdot 2 c(b, k) \le 2 q = 2 \cdot 32^m b \le 4 \cdot 32^m b,
+  \]
+  whence $2 c(b, k) \le \lfloor 32^m \cdot 4 b / 3^m \rfloor = c(b, k + 1)$.
+  \item If $k = 2m + 1$ is odd, then $\lfloor (k+1)/2 \rfloor = m + 1$, $(k+1) \bmod 2 = 0$, and $q = 4 \cdot 32^m b$, so
+  \[
+    3^{m+1} \cdot 2 c(b, k) = 6 \cdot 3^m c(b, k) \le 6 q = 24 \cdot 32^m b \le 32^{m+1} b,
+  \]
+  whence $2 c(b, k) \le \lfloor 32^{m+1} b / 3^{m+1} \rfloor = c(b, k + 1)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We first prove by induction on $k \in \N$ that for every $b \in \N$ and every $f \colon \F_2^\iota \to \F_2$ with $\deg f \le k + 2$ and $\rank_\R(M_f) \le 2^b$, there exists a parity decision tree computing $f$ of depth at most $1 + 2 c(b, k)$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Base case $k = 0$:} Theorem~\ref{thm:degree-drop} gives a subspace $W \subseteq \F_2^\iota$ of codimension at most $c(b, 0)$ such that every affine restriction $f(P(\cdot) + a)$ with $\im(P) \subseteq W$ has degree at most~$1$, hence is computed in depth at most~$1$ by Lemma~\ref{lem:tree-tools}(1).
+  Lemma~\ref{lem:tree-tools}(2) produces a tree for $f$ of depth at most $c(b, 0) + 1 \le 1 + 2 c(b, 0)$.
+  \item \emph{Inductive step $k \to k + 1$:} Assume $\deg f \le k + 3$ and $\rank_\R(M_f) \le 2^b$.
+  Theorem~\ref{thm:degree-drop} gives a subspace $W \subseteq \F_2^\iota$ of codimension at most $c(b, k + 1)$ such that every restriction $g(x) = f(P x + a)$ with $\im(P) \subseteq W$ has $\deg g \le k + 2$.
+  By Lemma~\ref{lem:xor-ops}(1), $\rank_\R(M_g) \le \rank_\R(M_f) \le 2^b$, so the induction hypothesis provides a parity decision tree computing $g$ of depth at most $1 + 2 c(b, k)$.
+  Lemma~\ref{lem:tree-tools}(2) yields a parity decision tree for $f$ of depth at most
+  \[
+    c(b, k + 1) + 1 + 2 c(b, k) \le 1 + 2 c(b, k + 1),
+  \]
+  using Lemma~\ref{lem:charge-double}.
+\end{itemize}
+
+Finally, set $b = \lceil \log_2 r \rceil$, so $r = \rank_\R(M_f) \le 2^b$.
+The induction gives a parity decision tree $T$ computing $f$ with $\operatorname{depth}(T) \le 1 + 2 c(b, k)$.
+Multiplying by $3^{\lfloor k/2 \rfloor}$ and using $3^{\lfloor k/2 \rfloor} c(b, k) \le 32^{\lfloor k/2 \rfloor} 4^{k \bmod 2} b$ yields~\eqref{eq:main-int}.
+Dividing~\eqref{eq:main-int} by $3^{\lfloor k/2 \rfloor}$ gives the first inequality in~\eqref{eq:main-explicit}; for the second, writing $d = k + 2$ gives $2(32/3)^{\lfloor k/2 \rfloor} 4^{k \bmod 2} = \frac{3}{16}(\sqrt{32/3})^d$ when $k$ is even and $\frac{3\sqrt{6}}{32}(\sqrt{32/3})^d$ when $k$ is odd, with $\frac{3}{16} < \frac{3\sqrt{6}}{32}$.
+\end{proof}
+
+\section{Machine-Checked Verification in Lean~4}\label{sec:verification}
+
+The complete proof of Theorem~\ref{thm:main}---comprising the filtration and shear lemmas, the hypercube square-zero substitution theorem, the sharp $3/8$ alternating bilinear rank bound, the multilinear iteration, the difference and polar matrix calculus, the Walsh character bound, the one-parameter radical vanishing theorem, residue descent over $\Frac(\F_2[[T]])$, and the parity decision tree recursion---has been formalized and checked in Lean~4.
+
+\subsection{Verification Summary}
+
+At pinned commit \lean{c5151251003f6bf6939d15582b6d774df86961d8} of the \texttt{truth-mines} repository, on Lean toolchain \lean{leanprover/lean4:v4.35.0} with Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Package scope:} \lean{TruthMines/Results/AlternatingRank/} consists of 26 Lean~4 modules totaling 2,070 lines (package Git tree hash \lean{8dc635d1c917cc832cee30f112aacbeceea010b6}).
+  Transitive imports outside this directory and Mathlib consist solely of 5 general matrix-rank helper modules under \lean{TruthMines/Core/NumberTheory/Transcendence/} (1,211 lines: \lean{MatrixApprox/Basic.lean}, \lean{MatrixApprox/Defs.lean}, \lean{MatrixApprox/Factor.lean}, \lean{Shared/KroneckerRank.lean}, and \lean{Shared/Rank.lean}, adapted from \texttt{openai/math}~\cite{OpenAIMath2026}), providing multiplicative Kronecker rank, minor-based rank detection, field-extension rank invariance, and block-diagonal rank.
+  \item \textbf{Build and audit:} Building \lean{TruthMines.Results.AlternatingRank.Solution} succeeds cleanly (2,381 Lake jobs, zero errors).
+  Compiled-mode verification of all 31 modules (26 package modules with 118 theorem-valued constants plus 5 transitive core helper modules with 144 theorem-valued constants, 262 theorem-valued constants reported in total) passes with zero \lean{sorry} placeholders, zero errors, zero broad imports, and zero disallowed axioms.
+  \item \textbf{Axiom footprint:} Checking \texttt{\#print axioms} on the exported headline theorem \lean{TruthMines.Results.AlternatingRank.parity_tree} confirms that it depends only on the three standard Lean/Mathlib axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\subsection{Principal Correspondence Between Paper Statements and Lean Declarations}
+
+Table~\ref{tab:correspondence} lists the principal Lean~4 declarations under \lean{TruthMines/Results/AlternatingRank/} supporting the mathematical results of Sections~\ref{sec:intro}--\ref{sec:tree}.
+Some elementary identities are derived in prose or used in equivalent forms in the formalization (for instance, \lean{shift_rank} proves $\rank(S) \ge 1$, which is the direction needed for Proposition~\ref{prop:linear-rank}).
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+\toprule
+\textbf{Paper result} & \textbf{Module} & \textbf{Principal Lean~4 declarations} \\
+\midrule
+Definition~\ref{def:main-objects} ($\deg$, $M_f$, tree) & \lean{Statement.lean} & \lean{Degree}, \lean{xorTable}, \lean{Tree}, \lean{Tree.run}, \lean{Tree.depth} \\
+Theorem~\ref{thm:main} (integer bound~\eqref{eq:main-int}) & \lean{Statement.lean}, \lean{Bound.lean}, \lean{Solution.lean} & \lean{Claim.parity_tree}, \lean{bounded_tree}, \lean{parity_tree}, \lean{TruthMines.Results.AlternatingRank.parity_tree} \\
+Lemma~\ref{lem:filtration} (filtration lifting) & \lean{Filtration.lean} & \lean{rank_leading} \\
+Lemma~\ref{lem:shear} (simultaneous shears) & \lean{Shear.lean} & \lean{rank_shear} \\
+Lemma~\ref{lem:cube-ops} (cube operators) & \lean{Raising.lean} & \lean{up_sq}, \lean{down_sq}, \lean{up_comm}, \lean{up_down}, \lean{down_up}, \lean{down_up_comm}, \lean{up_occupied}, \lean{occupied_up}, \lean{up_occupied_comm} \\
+Proposition~\ref{prop:raising-bound} (raising pencil) & \lean{CubeRank.lean} & \lean{split_rank}, \lean{raising_bound} \\
+Theorem~\ref{thm:square-zero} (square-zero sub.) & \lean{Substitution.lean} & \lean{square_zero_rank} \\
+Proposition~\ref{prop:linear-rank} (linear pencil) & \lean{Pencil.lean}, \lean{Pair.lean} & \lean{linear_rank}, \lean{shift_sq}, \lean{shift_rank} \\
+Proposition~\ref{prop:two-directions} (two directions) & \lean{Pencil.lean}, \lean{Pair.lean} & \lean{two_directions}, \lean{mix_comm}, \lean{mix_sq} \\
+Lemma~\ref{lem:pair-rank} ($6 \times 6$ unit minor) & \lean{Pair.lean} & \lean{pair_rank} \\
+Theorem~\ref{thm:bilinear} (sharp $3/8$ bilinear) & \lean{Bilinear.lean} & \lean{bilinear_rank} \\
+Theorem~\ref{thm:alternating-mean} (multilinear mean) & \lean{Averaging.lean} & \lean{binary_mean}, \lean{binary_max} \\
+Lemma~\ref{lem:gram-props} (polar properties) & \lean{Operator.lean}, \lean{Gram.lean}, \lean{Form.lean} & \lean{deriv_comm}, \lean{deriv_sq}, \lean{apply_map}, \lean{gram_symm}, \lean{gram_perm}, \lean{gram_add}, \lean{gram_smul}, \lean{gram_pair}, \lean{gram_rotate}, \lean{gram_map}, \lean{form}~(def.) \\
+Lemma~\ref{lem:polar} (binary polarization) & \lean{Polar.lean} & \lean{affine_deriv}, \lean{top_eq}, \lean{polar_eq} \\
+Lemma~\ref{lem:xor-ops} (XOR rank ops.) & \lean{XorRank.lean} & \lean{rank_affine}, \lean{delta_rank}, \lean{diff_rank} \\
+Lemma~\ref{lem:binary-contraction} (polar rank) & \lean{XorRank.lean} & \lean{polar_rank}, \lean{binary_contraction} \\
+Proposition~\ref{prop:extended-rank} (extended rank) & \lean{RankBound.lean} & \lean{extended_rank} \\
+Lemma~\ref{lem:tangent} (one-param.\ tangent) & \lean{Tangent.lean} & \lean{rank_step}, \lean{rank_tangent} \\
+Proposition~\ref{prop:radical-vanish} (radical vanish) & \lean{Motion.lean}, \lean{Vanishing.lean} & \lean{move}, \lean{radical_vanish}, \lean{vanish_subspace} \\
+Lemma~\ref{lem:descent} (residue descent) & \lean{Residue.lean}, \lean{Descent.lean} & \lean{residue_nonzero}, \lean{residue_dimension}, \lean{descend_zero} \\
+Theorem~\ref{thm:degree-drop} (coset degree drop) & \lean{Subspace.lean} & \lean{degree_drop} \\
+Lemma~\ref{lem:tree-tools} (tree tools) & \lean{Tree.lean} & \lean{affine_tree}, \lean{coset_tree} \\
+Lemma~\ref{lem:charge-double} (budget doubling) & \lean{Bound.lean} & \lean{charge_eq}, \lean{charge_double} \\
+\bottomrule
+\end{tabular}
+\caption{Principal correspondence between mathematical statements in this paper and their Lean~4 declarations inside \lean{TruthMines/Results/AlternatingRank/}. Unqualified helper names reside in namespace \lean{TruthMines.AlternatingRank}; \lean{Claim.parity_tree} resides in \lean{TruthMines.Results.AlternatingRank.Claim}; and the exported headline theorem is \lean{TruthMines.Results.AlternatingRank.parity_tree}.}
+\label{tab:correspondence}
+\end{table}
+
+\subsection{Trust Boundary}
+
+The Lean~4 kernel directly verifies the exact integer inequality~\eqref{eq:main-int} of Theorem~\ref{thm:main} for all finite types $\iota$ with decidable equality (\texttt{[Fintype]} and \texttt{[DecidableEq]}), all $k \in \N$, and all Boolean functions $f \colon (\iota \to \mathbb{Z}/2\mathbb{Z}) \to \mathbb{Z}/2\mathbb{Z}$ satisfying the $(k+3)$-fold additive difference vanishing condition \lean{Degree}, with \texttt{Nat.clog 2 (xorTable f).rank} in place of $\lceil \log_2 r \rceil$, together with the supporting intermediate declarations listed in Table~\ref{tab:correspondence}.
+By contrast, the prose consequences and remarks---specifically both real-valued inequalities in~\eqref{eq:main-explicit} (obtained by dividing~\eqref{eq:main-int} by $3^{\lfloor k/2 \rfloor}$ and bounding the parity constant), the equivalence between difference-vanishing degree and algebraic normal form degree (Remark~\ref{rem:anf}), the sharpness example in Remark~\ref{rem:sharp-38}, and the Fourier-sparsity, $2$-bit communication simulation, and quantitative comparisons in Remark~\ref{rem:consequences}---are standard interpretations presented in prose and are not formalized in the Lean package.
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

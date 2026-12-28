@@ -334,6 +334,52 @@ theorem dvr_localPolynomial_variableChange (W : WeierstrassCurve K) (hΔ : W.Δ 
   exact localPolyBranch_congr (by change _ - (Nat.card (W₂.reduction R).toAffine.Point : ℤ) =
     _ - (Nat.card (W₁.reduction R).toAffine.Point : ℤ); rw [hcard]) hgood hsplit hmult
 
+/-- The local polynomial of an integral equation with nonzero residue discriminant
+is the good-reduction polynomial of that equation. -/
+theorem localPolynomial_of_integral_residue_delta_ne_zero
+    (I : WeierstrassCurve R)
+    (hΔ_res : IsLocalRing.residue R I.Δ ≠ 0) :
+    let q : ℤ := Nat.card (IsLocalRing.ResidueField R)
+    let a : ℤ := q + 1 - Nat.card (I.map (IsLocalRing.residue R)).toAffine.Point
+    (I.baseChange K).localPolynomial R = 1 - C a * X + C q * X ^ 2 := by
+  let v := valuation K (IsDiscreteValuationRing.maximalIdeal R)
+  let W : WeierstrassCurve K := I.baseChange K
+  have hIntW : WeierstrassCurve.IsIntegral R W := ⟨⟨I, rfl⟩⟩
+  have hΔ_not_mem : I.Δ ∉ (IsDiscreteValuationRing.maximalIdeal R).asIdeal := by
+    change I.Δ ∉ IsLocalRing.maximalIdeal R
+    intro hmem
+    exact hΔ_res (Ideal.Quotient.eq_zero_iff_mem.mpr hmem)
+  have hv_WΔ : v W.Δ = 1 := by
+    have hmapΔ : W.Δ = algebraMap R K I.Δ := WeierstrassCurve.map_Δ I (algebraMap R K)
+    rw [hmapΔ]
+    have hle : v (algebraMap R K I.Δ) ≤ 1 :=
+      IsDedekindDomain.HeightOneSpectrum.valuation_le_one _ I.Δ
+    have hnot_lt : ¬ v (algebraMap R K I.Δ) < 1 := by
+      rw [IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_mem]
+      exact hΔ_not_mem
+    exact le_antisymm hle (not_lt.mp hnot_lt)
+  have hΔ_ne : W.Δ ≠ 0 := (Valuation.ne_zero_iff v).mp (by rw [hv_WΔ]; exact one_ne_zero)
+  have hMinW : WeierstrassCurve.IsMinimal R W := by
+    refine ⟨⟨by dsimp only; rwa [one_smul], fun C hIntC _ ↦ ?_⟩⟩
+    have hv_le : v (C • W).Δ ≤ 1 := by
+      obtain ⟨d, hd⟩ := WeierstrassCurve.Δ_integral_of_isIntegral R (C • W)
+      rw [← hd]
+      exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one _ d
+    change (valuation_Δ_aux R (C • W)).1 ≤ (valuation_Δ_aux R ((1 : VariableChange K) • W)).1
+    rw [one_smul, valuation_Δ_aux_eq_of_isIntegral R (C • W),
+      valuation_Δ_aux_eq_of_isIntegral R W, hv_WΔ]
+    exact hv_le
+  have hgood : W.HasGoodReduction R :=
+    (WeierstrassCurve.hasGoodReduction_iff (R := R) (W := W)).mpr ⟨hMinW, hv_WΔ⟩
+  have hIM : W.integralModel R = I := by
+    apply WeierstrassCurve.map_injective (IsFractionRing.injective R K)
+    exact WeierstrassCurve.baseChange_integralModel_eq R W
+  have hred : W.reduction R = I.map (IsLocalRing.residue R) := by
+    unfold WeierstrassCurve.reduction
+    rw [hIM]
+  rw [RationalEuler.dvr_localPolynomial_eq_of_isMinimal R W hΔ_ne]
+  simp only [hgood, ↓reduceIte, hred]
+
 end MinimalLocalPolynomial
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.RationalEuler

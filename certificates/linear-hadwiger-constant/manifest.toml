@@ -1,10 +1,10 @@
 schema_version = 1
 family = "linear-hadwiger-constant"
-description = "Exact rational and independent piecewise-linear certificates establishing the universal factor 493000 in the linear Hadwiger bound."
+description = "Exact rational and independent piecewise-linear certificates verifying the numerical side conditions for the universal factor 493000 in the two-scale linear Hadwiger bound (graph-theoretic modifications to Wood are argued in the companion paper, not machine-checked)."
 
 [[claims]]
 id = "two-scale-hadwiger-493000"
-summary = "Verifies the primary two-scale bootstrap certificate and independent scale/potential audits establishing the universal linear Hadwiger constant 493000."
+summary = "Verifies the primary two-scale bootstrap numerical certificate and independent scale/potential numerical audits supporting the universal linear Hadwiger constant 493000 (graph-theoretic steps are external to these scripts)."
 tier = "standard"
 
 [[claims.inputs]]
@@ -52,7 +52,7 @@ expect_stdout_contains = [
 ]
 
 [[claims.checks]]
-name = "reject-false-universal-factor-492900"
+name = "reject-unsupported-target-492900"
 kind = "negative"
 argv = [
   "{python}", "-E", "-B", "-O", "-c",

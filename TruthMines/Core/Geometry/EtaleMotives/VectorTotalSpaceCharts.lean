@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 
 Symmetric spectra give affine, flat, finite-type projections. The dimension
 shift in flat pullback is the rank of the input sheaf, not a separate premise. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (localBasis)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.Geometry.EtaleMotives.Projectivization
@@ -22,7 +23,7 @@ set_option backward.isDefEq.respectTransparency.types false
 
 
 def chartSpaceIso (U : FramedAffine E d) : (gluing E d he).cover.X U ≅ 𝔸((ULift.{u} (Fin d)); U.val.val.toScheme) :=
-  modelFrame (Relative.localBasis E d (le_refl U)) ≪≫
+  modelFrame (localBasis E d (le_refl U)) ≪≫
     (AffineSpace.functor.obj (op (ULift.{u} (Fin d)))).mapIso U.val.property.isoSpec.symm
 
 theorem chartSpaceIso_over (U : FramedAffine E d) :

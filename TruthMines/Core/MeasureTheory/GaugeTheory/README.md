@@ -269,6 +269,57 @@ specialization. The periodic infinite-volume lift stays with the original
 plaquette package. Neither consolidation claims a new mass-gap or
 continuum result.
 
+[`WilsonPlaquetteAction.lean`](WilsonPlaquetteAction.lean) shares the existing
+normalized fundamental plaquette defect, occupied-link and source-face
+supports, and edge-agreement theorem under their original declaration names
+between the polymer and heat-bath developments.
+
+[`WilsonBlockHeatBath.lean`](WilsonBlockHeatBath.lean) and its
+[`Kernel`](WilsonBlockHeatBath/Kernel.lean) module construct the exact
+finite-periodic SU(N) block heat-bath expectation on `wilsonMeasure`.
+[`ProbabilityKernel`](WilsonBlockHeatBath/ProbabilityKernel.lean) gives the
+native Markov kernel, the complete existing `IsSpecification` and
+`IsGibbsMeasure` laws for all Borel events, and the corresponding conditional
+probability given the exterior links. It identifies the original full-Haar
+formula exactly with the general product-reference specification
+[`Gibbs/ProductWeights.lean`](../../Probability/StatMech/Gibbs/ProductWeights.lean),
+whose genuinely measure-valued nested consistency proof works for arbitrary
+site and measurable spin spaces with sigma-finite reference measures. The
+full-volume kernel and nested consistency give Wilson stationarity, from
+which the mean preservation and L² nonexpansiveness follow. Separated
+resampling factors exactly, and gauge covariance is an actual
+measure-pushforward identity.
+
+[`FiniteMixing`](WilsonBlockHeatBath/FiniteMixing.lean) is an application
+of the general Markov-kernel Doeblin theorem
+([`Doeblin.lean`](../../Probability/Doeblin.lean), Meyn–Tweedie,
+*Markov Chains and Stochastic Stability*, Theorem 16.2.4, one-step case)
+and the centered square-integrable-observable estimate
+([`DoeblinL2.lean`](../../Probability/DoeblinL2.lean), Ferré–Hervé–Ledoux,
+§2.2, condition (UE) with minorizing measure a multiple of the invariant
+probability). For every disjoint two-block cover and real coupling it proves
+genuine all-Borel-event minorization of the composed Wilson heat baths,
+then invokes these general theorems for uniform ergodicity and strict
+L² contraction and stationary chain covariance. The constant is explicit:
+with A = 2 |beta| times the number of plaquettes, the minorization mass is
+delta = (exp(-A)/exp(A))^3, the uniform eventwise error is at most
+(1-delta)^n, and the stationary chain centered covariance factor is at most
+sqrt((1-delta)^n). The constant deteriorates with total volume and coupling.
+This is mixing in Markov-chain sweep count, **not** spatial clustering of
+the Gibbs field. No thermodynamic-limit rate, physical spectral gap, or
+continuum limit is asserted.
+
+This is the general classical density specification (Georgii, *Gibbs Measures
+and Phase Transitions*, 2nd ed., Definition 1.23, Definition 1.31 and
+Remark 1.32 (the premodification normalization criterion)). The Wilson instance
+is the finite periodic analogue of the infinite-lattice conditional
+specification of Chatterjee, *A probabilistic mechanism for quark confinement*,
+arXiv:2006.16229v5, Section 2.1, equation (2.1) and the paragraph immediately
+following it. For positive rank, the normalized trace uses Chatterjee coupling
+beta/N and a cancelling additive action constant. The block collar and
+separated composition laws describe the spatial Markov and locality properties
+of the actual conditional kernel.
+
 [`WilsonPolymer/`](WilsonPolymer/README.md) proves the genuine
 four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.
 It connects the exact product link Haar measure to the existing
@@ -329,7 +380,7 @@ A gauge-invariant continuous function represents a physical vector.
 [`LocalWilson/StrictTransfer.lean`](LocalWilson/StrictTransfer.lean) uses
 the one-link specialization of the same kernel to prove injectivity on
 completed spaces of gauge-invariant windows satisfying local Wilson
-resampling. The [infinite-volume application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
+resampling. The [infinite-volume application](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
 derives the resampling identity from the original periodic laws.
 
 [`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
@@ -522,14 +573,14 @@ and Phase Transitions*, Theorems 8.7 and 8.20). No gauge structure is used, so
 other lattice models can use the same file. The underlying estimate
 `FiniteRangeInteraction.exists_resampling` holds for Banach-valued functions and
 for averages inside a set of sites, uniformly in the coordinates outside it. The
-[strong-coupling area law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
+[strong-coupling area law](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
 applies it to one layer of parallel links at a time, with the rectangular loops on
 `ℤ⁴` of [`InfiniteWilsonLoop.lean`](InfiniteWilsonLoop.lean).
 
 [`LocalObservables.lean`](LocalObservables.lean) proves that continuous
 gauge-invariant observables of finitely many links are uniformly dense among
 those of a bounded time window, for any compact metrizable gauge group. The
-[strong-coupling Wilson gap](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
+[strong-coupling Wilson gap](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
 combines the two.
 
 ## Ranked-forest gauge fixing and periodic one-axis coarsening
@@ -870,7 +921,7 @@ the product of square roots of its link-representation dimensions; see
 [`BoundarySchwingerFamily.lean`](BoundarySchwingerFamily.lean) sample the existing
 time-zero field algebra with genuine Schwartz tests. They give an exact
 reflected integral and finite positive-time-window approximation; the
-[Wilson comparison](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
+[Wilson comparison](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
 uses the original thermodynamic Wilson law.
 
 ### Wilson gradient flow
@@ -951,3 +1002,12 @@ uses the physical link-to-plaquette incidence, exact cubical cohomology,
 complementary-cell translation, and finite character orthogonality. It
 includes the full scalar normalization and all positive periods, including
 period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
+
+## Wilson single-link conditional heat bath
+
+[SU2WilsonHeatBath/](SU2WilsonHeatBath/README.md) proves the genuine
+general-rank matrix-staple conditional probability, with the explicit
+measurable SU(2) Creutz polar decomposition, actual axial-coordinate
+measure, Bessel normalization, and full independent uniform-sphere
+and axial sampling law. It uses the existing Wilson and block
+heat-bath probability measures.

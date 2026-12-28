@@ -50,7 +50,7 @@ First, single-stage piece unions in the chromatic-inseparable construction have 
 Applying Wood's bootstrapping step once from his third main stage colors the smaller scale with coefficient $A = 15{,}666.7425$ instead of $B = 45{,}024.9873$, reducing the chromatic-separation cost coefficient from $90{,}127.9746$ to $S = 60{,}769.7298$.
 Second, at every recursive rank $a$ of the weaving induction, the available colors already exceed the threshold for two separations at minor order $b = \min(2a, t) \le 2a$, which eliminates Wood's additive top-rank term and removes the density constant $18{,}000$ from the final bound.
 Third, a piecewise-linear hinge potential $P(a) = \Lambda a - S \sum_{j=0}^{3}(2(4/5)^j a - t)_+$ charges each separation at its actual minor order $b = \min(2a, t)$ rather than $2a$, saving $1.904 S = 115{,}705.5655392$ at the root $a = t$ and giving the large-rank coefficient $38{,}510{,}408{,}786 / 78{,}125 = 492{,}933.2324608$ on $h(G) + 1$ for $\log(h(G) + 1) \ge 4{,}000{,}000$.
-The graph-theoretic modifications are proved relative to the cited results of Wood (\nolinkurl{arXiv:2610.10831v2}), and every numerical, algebraic, exponential, rounding, and piecewise-linear inequality is certified in exact rational arithmetic by three independent Python standard-library verifiers; this refinement is not formalized in Lean~4.
+The graph-theoretic modifications are proved relative to the cited results of Wood (\nolinkurl{arXiv:2610.10831v2}), and the main numerical, exponential, ceiling-residue, and piecewise-linear inequalities are checked in exact rational arithmetic by three independent Python standard-library verifiers (with a few elementary monotonicity/parameter implications argued in prose or spot-checked); this refinement is not formalized in Lean~4.
 \end{abstract}
 
 \section{Introduction and main results}
@@ -179,7 +179,7 @@ Hinge potential $P(a) = \Lambda a - S g(a)$ (Theorem~\ref{thm:main}) & $492{,}93
 
 Our proof relies on the graph-theoretic framework and intermediate theorems established by Wood~\cite{wood2026constant}, all of which are proved in~\cite{wood2026constant} and formalized there in Lean~4.
 Our modifications to Wood's Propositions~5.5 and~8.1, Lemma~9.2, and Theorem~1.2 are proved mathematically in Sections~\ref{sec:two-scale}--\ref{sec:proof-main} below.
-Every numerical implication, exponential bound, integer-rounding check, and piecewise-linear inequality is certified in exact rational arithmetic (\texttt{fractions.Fraction}, zero floating-point decisions) by three independent Python standard-library scripts described in Section~\ref{sec:verification}.
+The main numerical implications, exponential bounds, integer-rounding checks, and piecewise-linear inequalities are checked in exact rational arithmetic (\texttt{fractions.Fraction}, zero floating-point decisions) by three independent Python standard-library scripts described in Section~\ref{sec:verification} (a few elementary monotonicity steps and $\eta$-implications are proved in prose or spot-checked).
 Unlike Wood's bound $1{,}118{,}430$, the refinement to $493{,}000$ is not formalized in Lean~4.
 
 A wide gap remains between the lower bound $75/52 \approx 1.442$ of~\cite{openai2026hc} and our upper bound $493{,}000$.
@@ -736,7 +736,7 @@ Thus $G_3$ is $(a, 0)$-woven, and Step~6 concludes that $G$ is $(a, \lceil 10a/3
 
 \begin{remark}[On Wood's additive term and the density constant]
 \label{rem:wood-lambda-prime}
-The elimination of $\Lambda'_{9.2} t$ holds even with Wood's original single-scale constant $B = 45{,}024.9873$ and without the hinge discount: his own slope $\Lambda_0 = 897.5 + 10(78 + 2B)$ satisfies $\Lambda_0 - 137.5 - 2(110 + 2 C_{8.1} + 4B) = 469{,}619.848 > 0$ (checked in \texttt{independent\_potential.py}, Section~J).
+The elimination of $\Lambda'_{9.2} t$ holds even with Wood's original single-scale constant $B = 45{,}024.9873$ and without the hinge discount: his own slope $\Lambda_0 = 897.5 + 10(78 + 2B)$ satisfies $\Lambda_0 - 137.5 - 2(110 + 2 C_{8.1} + 4B) = 469{,}619.8476 > 0$ (checked in \texttt{independent\_potential.py}, Section~J).
 Furthermore, once $\Lambda'_{9.2} t$ is dropped, Wood's density constant $C_{8.1} = 18{,}000$ enters only the slack $4S - 71{,}167 > 0$ and disappears completely from the final constant.
 \end{remark}
 
@@ -869,7 +869,7 @@ Margin & $493{,}000 - (941.5 + 8.096 S)$ & $5{,}216{,}214 / 78{,}125$ & $66.7675
 \end{tabular}
 \end{table}
 
-Three independent Python~3 standard-library scripts (\texttt{fractions.Fraction}, zero external dependencies, and zero floating-point decisions) verify every numerical, algebraic, exponential, rounding, and piecewise-linear inequality in the proof (Table~\ref{tab:verifiers}).
+Three independent Python~3 standard-library scripts (\texttt{fractions.Fraction}, zero external dependencies, and zero floating-point decisions) check the main numerical, exponential, rounding-residue, and piecewise-linear inequalities in the proof (Table~\ref{tab:verifiers}), while elementary structural steps (such as ceiling monotonicity, the trivial $h \le 1$ case, and general $\eta$-implications beyond spot checks) are argued in prose.
 The two independent checkers (\texttt{independent\_scale.py} and \texttt{independent\_potential.py}) were written from Wood~\cite{wood2026constant} and the mathematical specifications without inspecting the primary verifier (\texttt{verify.py}) or each other.
 Running all three scripts under \texttt{python3 -O -B} executes in under 30 seconds:
 \begin{verbatim}
@@ -918,7 +918,7 @@ In accordance with Hexagon's transparency norms, we record how AI systems contri
 The human contributor directed the research program, approved the publication scope, and takes responsibility for the submission.
 AI coding and reasoning agents identified and worked out the two-scale coloring split, the elimination of $\Lambda'_{9.2} t$, and the piecewise-linear hinge potential; implemented the primary verifier (\texttt{verify.py}) and two independent verifiers (\texttt{independent\_scale.py} and \texttt{independent\_potential.py}); conducted three separate internal referee audits of the separation, recursion, and combined proof; and drafted this manuscript.
 No independent human peer review has been performed yet.
-Every numerical and algebraic step is directly replayable via the three exact-rational Python scripts; the graph-theoretic modifications to Wood~\cite{wood2026constant} are presented in full in Sections~\ref{sec:two-scale}--\ref{sec:proof-main} for human inspection and are not formalized in Lean~4.
+The numerical side conditions, exponential bounds, ceiling-residue checks, and piecewise-linear hinge inequalities are directly replayable via the three exact-rational Python scripts; the graph-theoretic modifications to Wood~\cite{wood2026constant} and remaining elementary prose implications are presented in full in Sections~\ref{sec:two-scale}--\ref{sec:proof-main} for human inspection and are not formalized in Lean~4.
 
 \bibliographystyle{plain}
 \bibliography{references}

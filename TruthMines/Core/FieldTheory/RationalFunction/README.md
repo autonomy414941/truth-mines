@@ -67,3 +67,17 @@ character groups identified by the connecting maps.
 
 All claims concern perfect constant fields, not arbitrary imperfect
 fields or general curves.
+
+### Rational-function maps and degrees
+
+* [CoefficientMap](CoefficientMap.lean) is the shared actual
+  coefficient transport on Mathlib's rational function fields
+  (`coefficientMap`, including polynomial, constant and composition
+  laws). The established constant-extension theory reexports this API.
+* [NormalizedPair](NormalizedPair.lean) identifies the numerator and
+  monic denominator of any actual rational function from its coprime
+  normalized presentation.
+* [Substitution](Substitution.lean) substitutes a nonconstant rational
+  function by the genuine field homomorphism through the simple
+  intermediate field; the degree of composition is multiplicative
+  by the intermediate-field tower formula.

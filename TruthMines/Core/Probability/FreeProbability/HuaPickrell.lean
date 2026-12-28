@@ -434,7 +434,8 @@ private theorem det_one_add_sq_eq_normSq {n : ℕ} {A : Matrix (Fin n) (Fin n) �
     Complex.conj_re,Complex.conj_im,Complex.normSq_apply]
   ring
 
-private theorem scalar_one_add_I_ne_zero (a : ℝ) : 1+I*(a:ℂ)≠0 := by
+/-- The scalar Cayley denominator is nonzero on the real line. -/
+theorem scalar_one_add_I_ne_zero (a : ℝ) : 1+I*(a:ℂ)≠0 := by
   intro h
   have he := congrArg Complex.re h
   simp at he
@@ -497,7 +498,8 @@ private theorem det_append_diagonal_plus {n : ℕ} (a : Fin n→ℝ) (v : Fin n�
   rw [he,sub_neg_eq_add]
 
 
-private theorem scalar_one_add_I_normSq (a : ℝ) : Complex.normSq (1+I*(a:ℂ))=1+a^2 := by
+/-- Squared complex norm of the scalar Cayley denominator. -/
+theorem scalar_one_add_I_normSq (a : ℝ) : Complex.normSq (1+I*(a:ℂ))=1+a^2 := by
   simp [Complex.normSq_apply,Complex.mul_re,Complex.mul_im]
   ring
 

@@ -28,7 +28,7 @@ variable {g : PseudoRiemannianMetric 𝓘(ℝ,E) M}
   {hs : ∀ W : Set M, IsOpen W → ContMDiffCovariantDerivativeOn E ∞ D.toFun W}
   {Λ m : ℝ}
 
-theorem short_logs (g : PseudoRiemannianMetric I₀ M) (D : Conn)
+theorem joint_short_logs (g : PseudoRiemannianMetric I₀ M) (D : Conn)
     (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
     (p : M) :
     ∃ U ∈ 𝓝 p, ∃ L : (x : M) → M → TangentSpace I₀ x,
@@ -36,6 +36,10 @@ theorem short_logs (g : PseudoRiemannianMetric I₀ M) (D : Conn)
       (∀ y ∈ U, ∀ z ∈ U, ContinuousAt (fun x => g.form x (L x y) (L x z)) p) ∧
       (∀ x ∈ U, ∀ y ∈ U, let u := TotalSpace.mk' E x (L x y)
         1 ∈ geodesicTimeDomain D hs u ∧ maximalGeodesic D hs u 1 = y) ∧
+      (∀ x ∈ U, L x x = 0) ∧
+      (∀ Y : Field, ContMDiff I₀ (I₀).tangent ∞ (fun x => TotalSpace.mk' E x (Y x)) →
+        ∀ x ∈ U, ∀ y ∈ U, ContMDiffAt ((I₀).prod I₀) 𝓘(ℝ,ℝ) ∞
+          (fun z : M × M => g.form z.1 (Y z.1) (L z.1 z.2)) (x,y)) ∧
       ∀ v : TangentSpace I₀ p, ∀ᶠ t in 𝓝 (0 : ℝ),
         L p (maximalGeodesic D hs (TotalSpace.mk' E p v) t) = t • v := by
   obtain ⟨c,r,hc,pc,hr,bs,_,_,_,⟨W⟩⟩ :=
@@ -69,7 +73,7 @@ theorem short_logs (g : PseudoRiemannianMetric I₀ M) (D : Conn)
       (by constructor <;> norm_num) geo init
     have one : (1 : ℝ) ∈ Ioo (-2 : ℝ) 2 := by constructor <;> norm_num
     exact ⟨ext.1 one,(ext.2 one).trans (h1.trans (c.left_inv hy.1))⟩
-  refine ⟨U,hu.mem_nhds pu,L,?_,?_,reach,?_⟩
+  refine ⟨U,hu.mem_nhds pu,L,?_,?_,reach,?_,?_,?_⟩
   · intro x hx y hy
     have ct : ContinuousAt (fun z => (c x,c z)) y :=
       continuousAt_const.prodMk (c.continuousAt hy.1)
@@ -91,6 +95,32 @@ theorem short_logs (g : PseudoRiemannianMetric I₀ M) (D : Conn)
     have push (a : E) : mvfderiv I₀ c x (AtlasChart.field c a x) = a :=
       AtlasChart.push_field c hc _ hx
     rw [push,push] at eq
+    exact eq.symm
+  · intro x hx
+    have zero : V x x = 0 := by
+      unfold V
+      rw [← (W.zero _ hx.2).2,J.left_inv (W.zero _ hx.2).1]
+    unfold L
+    rw [zero]
+    exact map_zero _
+  · intro Y hY x hx y hy
+    have sx : ContMDiffAt ((I₀).prod I₀) I₀ ∞ Prod.fst (x,y) := contMDiffAt_fst
+    have sy : ContMDiffAt ((I₀).prod I₀) I₀ ∞ Prod.snd (x,y) := contMDiffAt_snd
+    have cx := (contMDiffAt_of_mem_maximalAtlas hc hx.1).comp (x,y) sx
+    have cy := (contMDiffAt_of_mem_maximalAtlas hc hy.1).comp (x,y) sy
+    have vel : ContMDiffAt ((I₀).prod I₀) I₀ ∞ (fun z : M × M => V z.1 z.2) (x,y) := by
+      have hJ := W.smooth_inverse.contDiffAt (J.open_target.mem_nhds (loc hx hy))
+      exact (contDiffAt_snd.comp _ hJ).contMDiffAt.comp (f := fun z : M × M => (c z.1,c z.2)) (x,y) (cx.prodMk_space cy)
+    have met := ((AtlasChart.metricInChart_smooth g c hc).contDiffAt
+      (c.open_target.mem_nhds (c.map_source hx.1))).contMDiffAt.comp (x,y) cx
+    have vy := (AtlasConnection.coordinateVelocity_smooth c hc hx.1 Y (hY _)).comp (x,y) sx
+    apply ((met.clm_apply vy).clm_apply vel).congr_of_eventuallyEq
+    filter_upwards [sx.continuousAt.preimage_mem_nhds (c.open_source.mem_nhds hx.1)] with z hz
+    have eq := Jacobi.chart_metric_pair g c hc hz (Y z.1) (L z.1 z.2)
+    have push (a : E) : mvfderiv I₀ c z.1 (AtlasChart.field c a z.1) = a :=
+      AtlasChart.push_field c hc _ hz
+    dsimp only [L] at eq
+    rw [push] at eq
     exact eq.symm
   · intro v
     let a := mvfderiv I₀ c p v
@@ -117,5 +147,18 @@ theorem short_logs (g : PseudoRiemannianMetric I₀ M) (D : Conn)
     have sc := maximalGeodesic_rescale D hs t u ((rescale_domain D hs t u 1).1.mp dom)
     rw [mul_one] at sc
     rw [← sc,show maximalGeodesic D hs (scaleVector t u) 1 = y from reach'.2,e]
+
+theorem short_logs (g : PseudoRiemannianMetric I₀ M) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
+    (p : M) :
+    ∃ U ∈ 𝓝 p, ∃ L : (x : M) → M → TangentSpace I₀ x,
+      (∀ x ∈ U, ContinuousOn (L x) U) ∧
+      (∀ y ∈ U, ∀ z ∈ U, ContinuousAt (fun x => g.form x (L x y) (L x z)) p) ∧
+      (∀ x ∈ U, ∀ y ∈ U, let u := TotalSpace.mk' E x (L x y)
+        1 ∈ geodesicTimeDomain D hs u ∧ maximalGeodesic D hs u 1 = y) ∧
+      ∀ v : TangentSpace I₀ p, ∀ᶠ t in 𝓝 (0 : ℝ),
+        L p (maximalGeodesic D hs (TotalSpace.mk' E p v) t) = t • v := by
+  obtain ⟨U,hu,L,cont,pair,reach,_,_,rad⟩ := joint_short_logs g D hs p
+  exact ⟨U,hu,L,cont,pair,reach,rad⟩
 
 end TruthMines.Results.ErgoregionNullLifetime

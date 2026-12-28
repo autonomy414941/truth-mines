@@ -4,7 +4,7 @@ description = "Exact rational dynamic-programming certificate for the cubic-latt
 
 [[claims]]
 id = "z3-bond-percolation-upper-bound"
-summary = "Certifies the 13,203-state exact rational boundary-partition comparison proving p_c(Z^3) <= (589317/1000000)^2 = 0.347294526489 and refutes the tighter 589316/1000000 threshold."
+summary = "Certifies the 13,203-state exact rational boundary-partition comparison proving p_c(Z^3) <= (589317/1000000)^2 = 0.347294526489, and verifies as a negative control that this augmented-cell-law coupling fails to dominate at a = 589316/1000000 (not a lower bound on p_c(Z^3))."
 tier = "standard"
 
 [[claims.inputs]]

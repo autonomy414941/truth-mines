@@ -35,6 +35,8 @@ open scoped ContDiff Topology
 
 namespace TruthMines.DegenerateErgoregionKillingExtension
 
+open TruthMines.Core.Geometry.Lorentzian
+
 open RotatingDegenerateVacuumExterior4
 
 /-- Validated initial collar package on `Q` replacing Radu `arXiv:2609.23872v3` Proposition 2.5
@@ -2947,40 +2949,16 @@ private lemma contDiffOn_matrix_det4_gen
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Ω : Set E} {M : E → Matrix (Fin 4) (Fin 4) ℝ}
     (hM : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun p => M p a b) Ω) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p).det) Ω := by
-  have heq : (fun p => (M p).det) =
-      fun p => ∑ σ : Equiv.Perm (Fin 4),
-        ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-          (M p (σ 0) 0 * M p (σ 1) 1 * M p (σ 2) 2 * M p (σ 3) 3) := by
-    ext p
-    simp [Matrix.det_apply, Fin.prod_univ_four, Units.smul_def, zsmul_eq_mul, mul_assoc]
-  rw [heq]
-  refine ContDiffOn.sum fun σ _ => ?_
-  exact contDiffOn_const.mul
-    ((((hM (σ 0) 0).mul (hM (σ 1) 1)).mul (hM (σ 2) 2)).mul (hM (σ 3) 3))
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p).det) Ω :=
+  Coordinate.smooth_det hM
 
 private lemma contDiffOn_matrix_inv_entry4_gen
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Ω : Set E} {M : E → Matrix (Fin 4) (Fin 4) ℝ}
     (hM : ∀ a b : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun p => M p a b) Ω)
     (hdet : ∀ p ∈ Ω, (M p).det ≠ 0) (i j : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p)⁻¹ i j) Ω := by
-  have heq : (fun p => (M p)⁻¹ i j) =
-      fun p => ((M p).det)⁻¹ * ((M p).updateRow j (Pi.single i 1)).det := by
-    ext p; simp [Matrix.inv_def, Matrix.adjugate_apply]
-  rw [heq]
-  have hdet1 : ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p).det) Ω :=
-    contDiffOn_matrix_det4_gen hM
-  have hdet2 : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun p => ((M p).updateRow j (Pi.single i 1)).det) Ω := by
-    refine contDiffOn_matrix_det4_gen fun a b => ?_
-    by_cases ha : a = j
-    · subst ha
-      simp only [Matrix.updateRow_self]
-      exact contDiffOn_const
-    · simp only [Matrix.updateRow_ne ha]
-      exact hM a b
-  exact (hdet1.inv hdet).mul hdet2
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun p => (M p)⁻¹ i j) Ω :=
+  Coordinate.smooth_inv hM hdet i j
 
 private lemma exists_open_tube_around_compact
     {K U_base : Set Vec3} {r_max : ℝ} {Ω : Set (Vec3 × ℝ)}
@@ -3294,7 +3272,6 @@ private def corotTauFam (S : RotatingDegenerateVacuumExterior4) (i : Fin 2)
   bilinForm4 (S.g (Φ (rayEmbed1 q.2))) (stationaryVec4 (Φ (rayEmbed1 q.2)))
     (fderiv ℝ Φ (rayEmbed1 q.2) (basisVec4 b))
 
-set_option maxHeartbeats 1200000 in
 private lemma corot_hemisphere_ray_family_smooth_and_witness
     (S : RotatingDegenerateVacuumExterior4)
     {y_S : Vec3 → ℝ}
@@ -3689,7 +3666,6 @@ private lemma corot_hemisphere_ray_family_smooth_and_witness
   exact ⟨U_cap, r₁, hr₁_pos, hr₁_le_r₀, hUcap_open, hcap_sub, hU_sub0,
     hh_fam_cd, hdS_fam_cd, hH_fam_cd, hτ_fam_cd, hpb_wit⟩
 
-set_option maxHeartbeats 600000 in
 private lemma exists_corot_hemisphere_ray_family (S : RotatingDegenerateVacuumExterior4)
     {U_H y_S : Vec3 → ℝ} {U_tot k : ℝ}
     (hU_tot_pos : 0 < U_tot)
@@ -4471,7 +4447,6 @@ private lemma quad_bound_of_coeffs
     mul_le_mul_of_nonneg_right (le_of_lt hq11) (sq_nonneg _)
   nlinarith [hquad, hq0_lb, hq1_lb, hcross, hlin0, hlin1, haq_abs.1]
 
-set_option maxHeartbeats 600000 in
 private lemma exists_strict_T_null_convex_threshold (S : RotatingDegenerateVacuumExterior4)
     {U_H y_S : Vec3 → ℝ} {U_tot k : ℝ}
     (hU_tot_pos : 0 < U_tot) (hk_pm : k = 1 ∨ k = -1)
@@ -5587,7 +5562,6 @@ private lemma periodic_C_plus_flow_of_collar
   rw [S.spatialProj4_Φ_col θ (hC_sub_col hx₀_C), spatialProj4_spacetimePoint4] at hsp
   exact hsp
 
-set_option maxHeartbeats 400000 in
 private lemma exists_orbit_area_pos_in_C_plus_of_nhek
     (S : RotatingDegenerateVacuumExterior4)
     {U_H y_S : Vec3 → ℝ} {U_tot k : ℝ}

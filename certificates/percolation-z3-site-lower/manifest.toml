@@ -3,30 +3,21 @@ family = "percolation-z3-site-lower"
 description = "Exact geodesic-walk transfer-matrix certificate proving p_c^site(Z^3) > 0.277874."
 
 [[claims]]
-id = "z3-site-pc-lower-0.277874"
-summary = "Bernoulli site percolation on the simple cubic lattice Z^3 satisfies p_c^site(Z^3) > 0.277874 via length-17 induced geodesic-walk transfer contraction with shortcut groups up to 6 sites."
-tier = "heavy"
+id = "z3-site-pc-lower-0.277874-certificate-and-controls"
+summary = "Verify the stored length-17 transfer-matrix certificate, monotonicity scaling to 0.277874, 0.277875 rejection, mutated-matrix rejection, and replay_and_check.py wrapper controls (does not re-run the heavy C++20 length-17 enumeration)."
+tier = "standard"
 
 [[claims.inputs]]
 path = "certificate.txt"
 sha256 = "6f7c0dc02b394f8d6e7edd8d73e30a6cd742d34333e32e42b3663663fe8cbb99"
 
-[[claims.build]]
-name = "compile-verify"
-argv = [
-  "g++",
-  "-std=c++20",
-  "-O3",
-  "-pthread",
-  "-Wall",
-  "-Wextra",
-  "{family_dir}/verify.cpp",
-  "-lgmpxx",
-  "-lgmp",
-  "-o",
-  "{build_dir}/verify",
-]
-timeout_seconds = 120
+[[claims.inputs]]
+path = "check_certificate.py"
+sha256 = "5c3dc992cd4f22b13206854ce868f1500364e4de38815d69108cc2f9475d5959"
+
+[[claims.inputs]]
+path = "replay_and_check.py"
+sha256 = "ea537e694767a68adc01f45f19b7a3ba583c5e8f8879bdc7d481e0cfa17e5a47"
 
 [[claims.checks]]
 name = "certificate-scaling-277874-positive"
@@ -70,6 +61,230 @@ expect_exit = 1
 expect_stdout_contains = ["NOT CERTIFIED"]
 
 [[claims.checks]]
+name = "reject-mismatched-regenerated-matrix"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, subprocess, sys; src = pathlib.Path(sys.argv[1]); dst = pathlib.Path(sys.argv[2]); lines = src.read_text(encoding='utf-8').splitlines(); row = lines[4].split(); row[0] = str(int(row[0]) + 1); lines[4] = ' '.join(row); dst.write_text(chr(10).join(lines) + chr(10), encoding='utf-8'); proc = subprocess.run([sys.executable, '-E', '-B', '-O', sys.argv[3], str(dst), '--match-certificate', str(src), '--target-ppm', '277874']); raise SystemExit(proc.returncode)",
+  "{family_dir}/certificate.txt",
+  "{tmp_dir}/mismatched-certificate.txt",
+  "{family_dir}/check_certificate.py",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["does not match reference certificate"]
+
+[[claims.checks]]
+name = "replay-wrapper-stub-positive"
+kind = "positive"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{tmp_dir}/stub-regenerated-certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "60",
+  "--",
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, sys; sys.stdout.write(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))",
+  "{family_dir}/certificate.txt",
+]
+timeout_seconds = 60
+expect_exit = 0
+expect_stdout_contains = ["CERTIFIED: p_c^site(Z^3) > 0.277874"]
+
+[[claims.checks]]
+name = "replay-wrapper-mutated-matrix-negative"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{tmp_dir}/mutated-stub-certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "60",
+  "--",
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, sys; lines = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8').splitlines(); row = lines[4].split(); row[0] = str(int(row[0]) + 1); lines[4] = ' '.join(row); sys.stdout.write(chr(10).join(lines) + chr(10))",
+  "{family_dir}/certificate.txt",
+]
+timeout_seconds = 60
+expect_exit = 1
+expect_stdout_contains = ["does not match reference certificate"]
+
+[[claims.checks]]
+name = "replay-wrapper-nonzero-exit-negative"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{tmp_dir}/failing-stub-certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "60",
+  "--",
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import pathlib, sys; sys.stdout.write(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')); sys.stdout.flush(); raise SystemExit(7)",
+  "{family_dir}/certificate.txt",
+]
+timeout_seconds = 60
+expect_exit = 7
+
+[[claims.checks]]
+name = "replay-wrapper-same-path-negative"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{family_dir}/certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "60",
+  "--",
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "raise SystemExit(99)",
+]
+timeout_seconds = 60
+expect_exit = 2
+expect_stderr_contains = ["must not refer to the same file"]
+
+[[claims.checks]]
+name = "replay-wrapper-timeout-negative"
+kind = "negative"
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{tmp_dir}/timeout-stub-certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "1",
+  "--",
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "-c",
+  "import sys, time; sys.stdout.write('partial-enum-output' + chr(10)); sys.stdout.flush(); time.sleep(5)",
+]
+timeout_seconds = 60
+expect_exit = 124
+expect_stdout_contains = ["partial-enum-output"]
+expect_stderr_contains = ["enumerator timed out after 1s"]
+
+[[claims]]
+id = "z3-site-pc-lower-0.277874"
+summary = "Bernoulli site percolation on the simple cubic lattice Z^3 satisfies p_c^site(Z^3) > 0.277874 via length-17 induced geodesic-walk transfer contraction with shortcut groups up to 6 sites."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "certificate.txt"
+sha256 = "6f7c0dc02b394f8d6e7edd8d73e30a6cd742d34333e32e42b3663663fe8cbb99"
+
+[[claims.inputs]]
+path = "check_certificate.py"
+sha256 = "5c3dc992cd4f22b13206854ce868f1500364e4de38815d69108cc2f9475d5959"
+
+[[claims.inputs]]
+path = "replay_and_check.py"
+sha256 = "ea537e694767a68adc01f45f19b7a3ba583c5e8f8879bdc7d481e0cfa17e5a47"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "2bc293f3991b179fbab7c8e29758207101546d18f2b9c0bf236808de6456aca9"
+
+[[claims.build]]
+name = "compile-verify"
+argv = [
+  "g++",
+  "-std=c++20",
+  "-O3",
+  "-pthread",
+  "-Wall",
+  "-Wextra",
+  "{family_dir}/verify.cpp",
+  "-lgmpxx",
+  "-lgmp",
+  "-o",
+  "{build_dir}/verify",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
 name = "length-14-p277000-negative"
 kind = "negative"
 argv = ["{build_dir}/verify", "14", "3", "277000", "8", "3", "6"]
@@ -80,11 +295,38 @@ expect_stdout_contains = ["NOT CERTIFIED"]
 [[claims.checks]]
 name = "length-17-p277850-full-positive"
 kind = "positive"
-argv = ["{build_dir}/verify", "17", "3", "277850", "8", "3", "6"]
+argv = [
+  "{python}",
+  "-E",
+  "-B",
+  "-O",
+  "{family_dir}/replay_and_check.py",
+  "--output",
+  "{tmp_dir}/regenerated-certificate.txt",
+  "--match-certificate",
+  "{family_dir}/certificate.txt",
+  "--target-ppm",
+  "277874",
+  "--expected-orbits",
+  "6454283451",
+  "--expected-extensions",
+  "861083848998",
+  "--timeout",
+  "42900",
+  "--",
+  "{build_dir}/verify",
+  "17",
+  "3",
+  "277850",
+  "8",
+  "3",
+  "6",
+]
 timeout_seconds = 43200
 expect_exit = 0
 expect_stdout_contains = [
   "length 17 max_detour 3 ppm 277850 rank_mode 3 group_limit 6",
   "orbit_representatives 6454283451 full_extensions 861083848998",
   "CONTRACTION",
+  "CERTIFIED: p_c^site(Z^3) > 0.277874",
 ]

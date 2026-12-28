@@ -9,6 +9,7 @@ Over an integral base the kernel generator remains nonzero in the true
 symmetric algebra. Thus the kernel hyperplane section does not vanish
 identically. Its full fundamental divisor class, with scheme-theoretic
 multiplicities, is c₁(O(1)) − c₁(π*L). -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading

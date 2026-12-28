@@ -91,7 +91,7 @@ private theorem null_partner (G : LorentzianMetric I₀ M) {k t : V} (nk : k ≠
     simp only [map_sub,map_smul,tw,G.symmetric p t k,orth,smul_zero,sub_zero]
 
 omit [CompleteSpace E] [T2Space M] in
-private theorem unit_screen (G : LorentzianMetric I₀ M) (dim : Module.finrank ℝ E = 4)
+theorem unit_screen (G : LorentzianMetric I₀ M) (dim : Module.finrank ℝ E = 4)
     {k n t : V} (nk : k ≠ 0) (null : G.form p k k = 0) (kn : G.form p k n = 1) :
     ∃ e : V, G.form p k e = 0 ∧ G.form p n e = 0 ∧ G.form p t e = 0 ∧ G.form p e e = 1 := by
   let J : V →ₗ[ℝ] (Fin 3 → ℝ) :=

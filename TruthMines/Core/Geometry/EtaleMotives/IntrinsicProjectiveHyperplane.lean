@@ -10,6 +10,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.RelativeProjectiveBundle
 The universal quotient π*E → O(1) evaluates the inclusion of the kernel
 line L. Its zero ideal, a priori defined with an arbitrary tensor inverse
 of π*L, agrees on every chart with the homogeneous projective ideal. -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open TruthMines.Core.Algebra.SymmetricGrading

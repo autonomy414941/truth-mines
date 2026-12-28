@@ -32,9 +32,9 @@ namespace TruthMines.Results.AllRationalCmBsdRegulator
 open Complex Polynomial Filter Topology Metric WeierstrassCurve WeierstrassCurve.Affine
 open NumberField TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MultiplicativeBsdRegulator
-open TruthMines.UniversalBsdRegulatorAndPeriods
-open TruthMines.NumberFieldBsdRegulatorAndPeriods
+open TruthMines.Results.MultiplicativeBsdRegulator
+open TruthMines.Results.UniversalBsdRegulatorAndPeriods
+open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 open scoped BigOperators Polynomial Topology
 
 /-! ## Section 1: Complex Cyclic Kernel Subgroup and Kohel Derivative Formula -/

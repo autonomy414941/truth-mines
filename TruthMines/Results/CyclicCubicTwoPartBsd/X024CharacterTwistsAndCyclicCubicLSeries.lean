@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.QuadraticCharPointCount
+
 
 public import TruthMines.Results.CyclicCubicTwoPartBsd.Statement.X024CharacterTwistsAndCyclicCubicLSeries
 public
@@ -48,6 +50,8 @@ open UpperHalfPlane hiding I
 open scoped Real Topology MatrixGroups CongruenceSubgroup ModularForm Pointwise
 
 namespace TruthMines.CyclicCubicTwoPartBsd
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction (trace_frobenius_eq_neg_sum_quadraticChar)
 
 /-! ## Section 1: `Γ₁(24 r²)` Additive-Shift Cusp Forms `shiftX024CuspForm` and Shifted Periods `phiCusp` -/
 

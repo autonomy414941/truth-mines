@@ -1,8 +1,8 @@
 # Certificate: Planar Payne–Pólya–Weinberger Eigenvalue Sum Conjecture (`ppw-eigenvalue-sum-conjecture`)
 
 This certificate family discharges `PlanarPPWBartaCoverHolds` in
-[`TruthMines/PPWEigenvalueSumConjecture/CertificateData.lean`](../../TruthMines/PPWEigenvalueSumConjecture/CertificateData.lean),
-completing the proof in [`TruthMines/PPWEigenvalueSumConjecture/Main.lean`](../../TruthMines/PPWEigenvalueSumConjecture/Main.lean)
+[`TruthMines/Results/PPWEigenvalueSumConjecture/CertificateData.lean`](../../TruthMines/Results/PPWEigenvalueSumConjecture/CertificateData.lean),
+completing the proof in [`TruthMines/Results/PPWEigenvalueSumConjecture/Main.lean`](../../TruthMines/Results/PPWEigenvalueSumConjecture/Main.lean)
 that every bounded open planar set $\Omega \subset \mathbb{R}^2$ equipped with a weak Dirichlet
 spectrum `S : DirichletFirst3Spectrum Ω` satisfies
 

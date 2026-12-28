@@ -42,6 +42,7 @@ to `n`, where `m = n + 2` matches Neoh–Teh's lower bound `n` (Theorem 3.8).
 set_option autoImplicit false
 
 open scoped BigOperators Classical
+open TruthMines.Core.GameTheory.AdditiveEFX
 
 namespace TruthMines.Results.AdditiveEFX
 

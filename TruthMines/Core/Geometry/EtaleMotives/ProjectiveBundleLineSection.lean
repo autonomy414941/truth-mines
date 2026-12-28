@@ -8,6 +8,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.RelativeQuotientTwist
 public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 
 /-! # Line quotient sections of the true projective bundle -/
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (localBasis)
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative

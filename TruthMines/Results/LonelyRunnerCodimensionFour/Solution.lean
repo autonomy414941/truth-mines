@@ -1,0 +1,34 @@
+module
+
+public import TruthMines.Results.LonelyRunnerCodimensionFour.Statement
+import TruthMines.Results.LonelyRunnerCodimensionFour.Questions
+
+set_option autoImplicit false
+
+/-!
+# Solutions: Codimension-Four Lonely Runner Subtorus Spectra
+
+Public theorem proofs discharging `TruthMines.Results.LonelyRunnerCodimensionFour.Claim`.
+-/
+
+namespace TruthMines.Results.LonelyRunnerCodimensionFour
+
+public theorem codimensionFourNoFreeCoordFifthThreshold : Claim.codimensionFourNoFreeCoordFifthThreshold :=
+  TruthMines.LonelyRunnerCodimensionFour.codimensionFourNoFreeCoordFifthThreshold_proved
+
+public theorem codimensionFourFifthThresholdTwoSidedSharpness : Claim.codimensionFourFifthThresholdTwoSidedSharpness :=
+  TruthMines.LonelyRunnerCodimensionFour.codimensionFourFifthThresholdTwoSidedSharpness_proved
+
+public theorem codimensionFourSpectrumStabilizationAboveThreeTenths : Claim.codimensionFourSpectrumStabilizationAboveThreeTenths :=
+  TruthMines.LonelyRunnerCodimensionFour.codimensionFourSpectrumStabilizationAboveThreeTenths_proved
+
+public theorem sixTorusNoFreeCoordBelowFifthClassification : Claim.sixTorusNoFreeCoordBelowFifthClassification :=
+  TruthMines.LonelyRunnerCodimensionFour.sixTorusNoFreeCoordBelowFifthClassification_proved
+
+public theorem sixTorusSpectrumStabilizationAboveThreeTenths : Claim.sixTorusSpectrumStabilizationAboveThreeTenths :=
+  TruthMines.LonelyRunnerCodimensionFour.sixTorusSpectrumStabilizationAboveThreeTenths_proved
+
+public theorem fullCodimensionFourTopBandStabilization : Claim.fullCodimensionFourTopBandStabilization :=
+  TruthMines.LonelyRunnerCodimensionFour.fullCodimensionFourTopBandStabilization_proved
+
+end TruthMines.Results.LonelyRunnerCodimensionFour

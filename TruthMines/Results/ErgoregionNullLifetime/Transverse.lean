@@ -48,7 +48,11 @@ private theorem opposite (G : LorentzianMetric I₀ M) {k : V} (nk : k ≠ 0)
     mul_nonpos_of_nonneg_of_nonpos (sq_nonneg b) hx.le,
     mul_nonpos_of_nonneg_of_nonpos (sq_nonneg a) hy.le]
 
-theorem dense_contact (leaf : NullLeaf G.toPseudoRiemannianMetric D hs T N S)
+/-- A transverse isolated point of a union of leaves belongs to one of
+the actual leaves. No uniqueness of the normal at crossings is needed. -/
+theorem dense_contact_union
+    (cover : ∀ x ∈ S, ∃ (W : Field) (A : Set M), x ∈ A ∧ A ⊆ S ∧
+      NullLeaf G.toPseudoRiemannianMetric D hs T W A)
     (hp : p ∈ closure S)
     (v : V) (vt : G.form p v v < 0)
     (isolated : ∀ᶠ t in 𝓝 (0 : ℝ),
@@ -90,19 +94,28 @@ theorem dense_contact (leaf : NullLeaf G.toPseudoRiemannianMetric D hs T N S)
       (((pair _ au _ au).eventually (gt_mem_nhds negA)).and
       (((pair _ bu _ bu).eventually (gt_mem_nhds negB)).and
         ((pair _ au _ bu).eventually (lt_mem_nhds cross)))))).exists
-  have nk := (leaf q hq).1
+  obtain ⟨N,A,here,subA,leaf⟩ := cover q hq
+  have nk := (leaf q here).1
   let f := fun t => G.form q (N q) (L q (γ t))
   have cf : ContinuousOn f (Icc a b) := (G.form q (N q)).continuous.comp_continuousOn
     ((cont q uq).comp (geo.1.continuousOn.mono (fun t h => (good t h).1))
       (fun t h => (good t h).2.1))
   have sign : f a * f b ≤ 0 :=
-    opposite G nk (leaf q hq).2.1 _ _ na nb nab
+    opposite G nk (leaf q here).2.1 _ _ na nb nab
   obtain ⟨s,st,ds⟩ : ∃ s ∈ Icc a b, f s = 0 := by
     rcases mul_nonpos_iff.mp sign with h|h
     · exact intermediate_value_Icc' ab.le cf ⟨h.2,h.1⟩
     · exact intermediate_value_Icc ab.le cf h
   obtain ⟨dt,hit⟩ := reach q uq (γ s) (good s st).2.1
-  have mem : γ s ∈ S := hit ▸ ((leaf q hq).2.2.2.2 _ ds 1 dt).1
+  have mem : γ s ∈ S := subA (hit ▸ ((leaf q here).2.2.2.2 _ ds 1 dt).1)
   rwa [(good s st).2.2.2 (subset_closure mem),init] at mem
+
+theorem dense_contact (leaf : NullLeaf G.toPseudoRiemannianMetric D hs T N S)
+    (hp : p ∈ closure S)
+    (v : V) (vt : G.form p v v < 0)
+    (isolated : ∀ᶠ t in 𝓝 (0 : ℝ),
+      maximalGeodesic D hs (TotalSpace.mk' E p v) t ∈ closure S → t = 0) :
+    p ∈ S :=
+  dense_contact_union (fun _ h => ⟨N,S,h,Subset.rfl,leaf⟩) hp v vt isolated
 
 end TruthMines.Results.ErgoregionNullLifetime

@@ -7,7 +7,7 @@ h(r) = int g(u) e^{iru} du this module encloses
 
     S_new[g] = sum over the newforms f of the class of h(r_f),
 
-evaluated on the spline basis of ``spline_basis``.  See proof.md for the formula.
+evaluated on the spline basis of ``spline_basis`` via the sieved Selberg trace formula.
 """
 from fractions import Fraction
 from itertools import combinations
@@ -44,7 +44,7 @@ def regulator_sums(disc):
 
     The products prod (r + b) and prod (r - b), r = sqrt(disc), are accumulated as
     truncated integers; every factor and every truncation is rounded down, and the
-    relative loss is bounded as explained in proof.md.
+    relative loss is bounded explicitly by the integer rounding-error envelope below.
     """
     root = isqrt(disc << (2 * ROOT_BITS))        # floor(sqrt(disc) * 2^ROOT_BITS)
     root_bits = isqrt(disc).bit_length() + 1     # sqrt(disc) < 2^root_bits

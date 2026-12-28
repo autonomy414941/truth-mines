@@ -38,6 +38,7 @@ open scoped ContDiff
 namespace TruthMines.DegenerateErgoregionKillingExtension
 
 open RotatingDegenerateVacuumExterior4
+open TruthMines.Core.Geometry.Lorentzian
 
 /-! ### 1. Short `T`-orthogonal null geodesic convexity and Zorn maximal extension (Radu §4.1) -/
 
@@ -2300,77 +2301,6 @@ lemma taylor2_rem_le_of_hasDerivAt_uIcc
     rw [mul_assoc, ← sq, sq_abs]
   rwa [hgeq, hrhs] at h1
 
-lemma gronwall_le_exp_of_hasDerivAt_uIcc
-    {f f' : ℝ → ℝ} {t₀ t₁ K : ℝ}
-    (_hf_nn : ∀ t ∈ uIcc t₀ t₁, 0 ≤ f t)
-    (hf_hd : ∀ t ∈ uIcc t₀ t₁, HasDerivAt f (f' t) t)
-    (hbd : ∀ t ∈ uIcc t₀ t₁, |f' t| ≤ K * f t) :
-    f t₁ ≤ Real.exp (K * |t₁ - t₀|) * f t₀ := by
-  rcases le_total t₀ t₁ with hle | hge
-  · have hu : uIcc t₀ t₁ = Icc t₀ t₁ := uIcc_of_le hle
-    let φ : ℝ → ℝ := fun t => Real.exp (-K * (t - t₀)) * f t
-    let dφ : ℝ → ℝ := fun t => Real.exp (-K * (t - t₀)) * (f' t - K * f t)
-    have hφ_hd : ∀ t ∈ Icc t₀ t₁, HasDerivAt φ (dφ t) t := by
-      intro t ht; rw [← hu] at ht
-      have hlin : HasDerivAt (fun s : ℝ => -K * (s - t₀)) (-K) t := by
-        simpa using ((hasDerivAt_id' t).sub_const t₀).const_mul (-K)
-      exact (hlin.exp.fun_mul (hf_hd t ht)).congr_deriv (by dsimp [dφ]; ring)
-    have hφ_cont : ContinuousOn φ (Icc t₀ t₁) :=
-      fun t ht => (hφ_hd t ht).continuousAt.continuousWithinAt
-    have hφ_diff : DifferentiableOn ℝ φ (interior (Icc t₀ t₁)) :=
-      fun t ht => (hφ_hd t (interior_subset ht)).differentiableAt.differentiableWithinAt
-    have hφ_np : ∀ t ∈ interior (Icc t₀ t₁), deriv φ t ≤ 0 := by
-      intro t ht
-      have ht_cc : t ∈ Icc t₀ t₁ := interior_subset ht
-      rw [(hφ_hd t ht_cc).deriv]; dsimp [dφ]
-      rw [← hu] at ht_cc
-      have h1 : f' t ≤ K * f t := (le_abs_self _).trans (hbd t ht_cc)
-      have hexp_pos : 0 < Real.exp (-K * (t - t₀)) := Real.exp_pos _
-      nlinarith
-    have hanti := antitoneOn_of_deriv_nonpos (convex_Icc t₀ t₁) hφ_cont hφ_diff hφ_np
-    have hcmp := hanti ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hle
-    dsimp [φ] at hcmp
-    rw [sub_self, mul_zero, Real.exp_zero, one_mul] at hcmp
-    have hmul := mul_le_mul_of_nonneg_left hcmp (Real.exp_pos (K * (t₁ - t₀))).le
-    have hexp_canc : Real.exp (K * (t₁ - t₀)) * (Real.exp (-K * (t₁ - t₀)) * f t₁) = f t₁ := by
-      rw [← mul_assoc, ← Real.exp_add]
-      have : K * (t₁ - t₀) + -K * (t₁ - t₀) = 0 := by ring
-      rw [this, Real.exp_zero, one_mul]
-    rw [hexp_canc, ← abs_of_nonneg (sub_nonneg.mpr hle)] at hmul
-    exact hmul
-  · have hu : uIcc t₀ t₁ = Icc t₁ t₀ := uIcc_of_ge hge
-    let φ : ℝ → ℝ := fun t => Real.exp (K * (t - t₀)) * f t
-    let dφ : ℝ → ℝ := fun t => Real.exp (K * (t - t₀)) * (f' t + K * f t)
-    have hφ_hd : ∀ t ∈ Icc t₁ t₀, HasDerivAt φ (dφ t) t := by
-      intro t ht; rw [← hu] at ht
-      have hlin : HasDerivAt (fun s : ℝ => K * (s - t₀)) K t := by
-        simpa using ((hasDerivAt_id' t).sub_const t₀).const_mul K
-      exact (hlin.exp.fun_mul (hf_hd t ht)).congr_deriv (by dsimp [dφ]; ring)
-    have hφ_cont : ContinuousOn φ (Icc t₁ t₀) :=
-      fun t ht => (hφ_hd t ht).continuousAt.continuousWithinAt
-    have hφ_diff : DifferentiableOn ℝ φ (interior (Icc t₁ t₀)) :=
-      fun t ht => (hφ_hd t (interior_subset ht)).differentiableAt.differentiableWithinAt
-    have hφ_nn : ∀ t ∈ interior (Icc t₁ t₀), 0 ≤ deriv φ t := by
-      intro t ht
-      have ht_cc : t ∈ Icc t₁ t₀ := interior_subset ht
-      rw [(hφ_hd t ht_cc).deriv]; dsimp [dφ]
-      rw [← hu] at ht_cc
-      have h1 : -(K * f t) ≤ f' t := (abs_le.mp (hbd t ht_cc)).1
-      exact mul_nonneg (Real.exp_pos _).le (by linarith)
-    have hmono := monotoneOn_of_deriv_nonneg (convex_Icc t₁ t₀) hφ_cont hφ_diff hφ_nn
-    have hcmp := hmono ⟨le_rfl, hge⟩ ⟨hge, le_rfl⟩ hge
-    dsimp [φ] at hcmp
-    rw [sub_self, mul_zero, Real.exp_zero, one_mul] at hcmp
-    have hmul := mul_le_mul_of_nonneg_left hcmp (Real.exp_pos (K * (t₀ - t₁))).le
-    have hexp_canc : Real.exp (K * (t₀ - t₁)) * (Real.exp (K * (t₁ - t₀)) * f t₁) = f t₁ := by
-      rw [← mul_assoc, ← Real.exp_add]
-      have : K * (t₀ - t₁) + K * (t₁ - t₀) = 0 := by ring
-      rw [this, Real.exp_zero, one_mul]
-    have habs : t₀ - t₁ = |t₁ - t₀| := by
-      rw [abs_of_nonpos (sub_nonpos.mpr hge)]; ring
-    rw [hexp_canc, habs] at hmul
-    exact hmul
-
 /-- Every 3D Lorentzian matrix `M` of signature `(-, +, +)` admits an invertible frame matrix `L`
 such that `Lᵀ M L = diag(-1, 1, 1)`. -/
 lemma exists_lorentzian3_orthonormal_frame
@@ -2558,59 +2488,6 @@ lemma exists_lorentzian3_orthonormal_frame
       Matrix.det_diagonal] at hdet_eq
     simp [Fin.prod_univ_three] at hdet_eq
   exact ⟨L, hL_det, hLML⟩
-
-lemma pderiv3_metric3_eq_christoffel_sum
-    {U_x : Set Vec3} (hU_x : IsOpen U_x) {h_L : Sym2Field3}
-    (hh_symm : ∀ x ∈ U_x, (h_L x).IsSymm)
-    (hh_det : ∀ x ∈ U_x, IsUnit (h_L x).det)
-    {q : Vec3} (hq : q ∈ U_x) (u a b : Fin 3) :
-    pderiv3 u (fun y => h_L y a b) q =
-      ∑ s : Fin 3, (christoffel3 h_L q s u a * h_L q s b + christoffel3 h_L q s u b * h_L q a s) := by
-  have hu : IsUnit (h_L q).det := hh_det q hq
-  have hsym : ∀ i j : Fin 3, h_L q i j = h_L q j i := fun i j => by
-    have := congr_fun (congr_fun (hh_symm q hq) j) i
-    simpa [Matrix.transpose_apply] using this
-  have hH_mul_inv : ∀ i j : Fin 3,
-      (∑ s : Fin 3, h_L q i s * (h_L q)⁻¹ s j) = if i = j then 1 else 0 := fun i j => by
-    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h_L q) hu) i) j
-    simpa [Matrix.mul_apply, Matrix.one_apply] using this
-  have hlow : ∀ m i j : Fin 3,
-      (∑ s : Fin 3, h_L q m s * christoffel3 h_L q s i j) =
-        (1 / 2 : ℝ) *
-          (pderiv3 i (fun y => h_L y j m) q +
-           pderiv3 j (fun y => h_L y i m) q -
-           pderiv3 m (fun y => h_L y i j) q) := by
-    intro m i j
-    unfold christoffel3
-    have hrw :
-        (∑ s : Fin 3, h_L q m s *
-          ((1 / 2 : ℝ) * ∑ r : Fin 3, (h_L q)⁻¹ s r *
-            (pderiv3 i (fun y => h_L y j r) q +
-             pderiv3 j (fun y => h_L y i r) q -
-             pderiv3 r (fun y => h_L y i j) q))) =
-        (1 / 2 : ℝ) * ∑ r : Fin 3, (∑ s : Fin 3, h_L q m s * (h_L q)⁻¹ s r) *
-          (pderiv3 i (fun y => h_L y j r) q +
-           pderiv3 j (fun y => h_L y i r) q -
-           pderiv3 r (fun y => h_L y i j) q) := by
-      simp only [Fin.sum_univ_three]; ring
-    rw [hrw]; simp [hH_mul_inv]
-  have hp_sym : ∀ m i j : Fin 3,
-      pderiv3 m (fun y => h_L y j i) q = pderiv3 m (fun y => h_L y i j) q := by
-    intro m i j
-    refine pderiv3_eq_of_eventuallyEq ?_ m
-    filter_upwards [hU_x.mem_nhds hq] with y hy
-    have := congr_fun (congr_fun (hh_symm y hy) i) j
-    simpa [Matrix.transpose_apply] using this
-  have hrhs :
-      (∑ s : Fin 3, (christoffel3 h_L q s u a * h_L q s b + christoffel3 h_L q s u b * h_L q a s)) =
-        (∑ s : Fin 3, h_L q b s * christoffel3 h_L q s u a) +
-        (∑ s : Fin 3, h_L q a s * christoffel3 h_L q s u b) := by
-    rw [Finset.sum_add_distrib]
-    congr 1
-    · refine Finset.sum_congr rfl fun s _ => ?_; rw [hsym s b, mul_comm]
-    · refine Finset.sum_congr rfl fun s _ => ?_; rw [mul_comm]
-  rw [hrhs, hlow b u a, hlow a u b, hp_sym b a u, hp_sym a b u, hp_sym u b a]
-  ring
 
 /-- **Short 3D Geodesic Boundary-Value Problem** for any smooth nondegenerate symmetric `(0, 2)`
 metric `h_L` on an open neighborhood `U_x` of `0 ∈ ℝ³`: for small `r_bvp > 0`, every pair of
@@ -3500,23 +3377,7 @@ lemma christoffel3_linearChart_pushforward
              pderiv3 t (fun z => h z r p) q -
              pderiv3 p (fun z => h z r t) q) := by
       intro p r t
-      have hH_inv : ∀ i j : Fin 3,
-          (∑ m : Fin 3, h q i m * (h q)⁻¹ m j) = if i = j then 1 else 0 := fun i j => by
-        have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h q) (hh_det q hq)) i) j
-        simpa [Matrix.mul_apply, Matrix.one_apply] using this
-      unfold christoffel3
-      have hrw :
-          (∑ m : Fin 3, h q p m *
-            ((1 / 2 : ℝ) * ∑ s : Fin 3, (h q)⁻¹ m s *
-              (pderiv3 r (fun z => h z t s) q +
-               pderiv3 t (fun z => h z r s) q -
-               pderiv3 s (fun z => h z r t) q))) =
-          (1 / 2 : ℝ) * ∑ s : Fin 3, (∑ m : Fin 3, h q p m * (h q)⁻¹ m s) *
-            (pderiv3 r (fun z => h z t s) q +
-             pderiv3 t (fun z => h z r s) q -
-             pderiv3 s (fun z => h z r t) q) := by
-        simp only [Fin.sum_univ_three]; ring
-      rw [hrw]; simp [hH_inv]
+      exact Coordinate.lower_christoffel pderiv3 (g := h) (x := q) (hh_det q hq).ne_zero p r t
     have hlow_x : ∀ c a b : Fin 3,
         (∑ k : Fin 3, h_L x c k * christoffel3 h_L x k a b) =
           (1 / 2 : ℝ) *
@@ -3524,23 +3385,7 @@ lemma christoffel3_linearChart_pushforward
              pderiv3 b (fun y => h_L y a c) x -
              pderiv3 c (fun y => h_L y a b) x) := by
       intro c a b
-      have hH_inv : ∀ i j : Fin 3,
-          (∑ k : Fin 3, h_L x i k * (h_L x)⁻¹ k j) = if i = j then 1 else 0 := fun i j => by
-        have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (h_L x) hhL_det_x) i) j
-        simpa [Matrix.mul_apply, Matrix.one_apply] using this
-      unfold christoffel3
-      have hrw :
-          (∑ k : Fin 3, h_L x c k *
-            ((1 / 2 : ℝ) * ∑ s : Fin 3, (h_L x)⁻¹ k s *
-              (pderiv3 a (fun y => h_L y b s) x +
-               pderiv3 b (fun y => h_L y a s) x -
-               pderiv3 s (fun y => h_L y a b) x))) =
-          (1 / 2 : ℝ) * ∑ s : Fin 3, (∑ k : Fin 3, h_L x c k * (h_L x)⁻¹ k s) *
-            (pderiv3 a (fun y => h_L y b s) x +
-             pderiv3 b (fun y => h_L y a s) x -
-             pderiv3 s (fun y => h_L y a b) x) := by
-        simp only [Fin.sum_univ_three]; ring
-      rw [hrw]; simp [hH_inv]
+      exact Coordinate.lower_christoffel pderiv3 (g := h_L) (x := x) hhL_det_x.ne_zero c a b
     ext c
     have hlhs : (h_L x).mulVec w₁ c =
         ∑ a : Fin 3, ∑ b : Fin 3,
@@ -3777,7 +3622,548 @@ lemma maximal_ext_orbit_in_compact_ergoregion
   rw [hproj_eq]
   exact (horb_K p hp (α + θ)).1
 
-set_option maxHeartbeats 1200000 in
+/-- Extend a controlled timelike flow to the contact points of an exterior
+ball. Only the speed, first derivatives and quadratic remainder enter here. -/
+private lemma timelike_flow_ball_limits
+    {H_L W_L U_L : Set Vec3} {r_amb C₁ : ℝ} {h_L : Sym2Field3}
+    {V_L : VecField3} {Ψ_V : ℝ → Vec3 → Vec3}
+    (hr_amb_pos : 0 < r_amb) (hC₁_ge : 1 ≤ C₁)
+    (h4r_sub_UL : euclidClosedBall3 0 (4 * r_amb) ⊆ U_L)
+    (hW_L_open : IsOpen W_L) (hUL_sdiff_sub_WL : U_L \ H_L ⊆ W_L)
+    (hHL_disj_WL : ∀ x ∈ H_L, x ∉ W_L)
+    (hhL : ∀ p ∈ U_L, ∀ a b, ContinuousAt (fun y => h_L y a b) p)
+    (hVL_cd : ContDiffOn ℝ (⊤ : ℕ∞) V_L W_L)
+    (hVL : ∀ x ∈ U_L \ H_L, euclidSqFin 3 (V_L x) ≤ C₁ ^ 2 ∧
+      (∀ i j : Fin 3, |pderiv3 j (fun y => V_L y i) x| ≤ C₁) ∧ quadForm3 (h_L x) (V_L x) = -1)
+    (hΨ_V_smooth : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => Ψ_V p.1 p.2)
+      ((Set.univ : Set ℝ) ×ˢ W_L))
+    (hΨ_V_props : ∀ x ∈ W_L,
+      Ψ_V 0 x = x ∧
+      ∀ t : ℝ,
+        Ψ_V t x ∈ W_L ∧
+        Ψ_V (-t) (Ψ_V t x) = x ∧
+        (∀ i : Fin 3, HasDerivAt (fun s => Ψ_V s x i) (V_L (Ψ_V t x) i) t))
+    (hspeed : ∀ x ∈ U_L \ H_L, ∀ s, euclidSqFin 3 (V_L (Ψ_V s x)) ≤ C₁ ^ 2)
+    (hΨ_gron_and_taylor : ∀ x ∈ U_L \ H_L, ∀ t : ℝ,
+      (∀ u : Vec3,
+        euclidNorm3 (fderiv ℝ (Ψ_V t) x u) ≤ Real.exp (3 * C₁ * |t|) * euclidNorm3 u) ∧
+      (∀ i : Fin 3, |Ψ_V t x i - (x i + t * V_L x i)| ≤ (3 * C₁ ^ 2) * t ^ 2) ∧
+      euclidNorm3 (Ψ_V t x - x) ≤ 2 * C₁ * |t|) :
+    ∀ {r₀ : ℝ}, 0 < r₀ → r₀ ≤ r_amb →
+      ∀ {c : Vec3} {R : ℝ}, 0 < R →
+        euclidBall3 c R ⊆ euclidBall3 0 (2 * r₀) \ H_L →
+        (∀ x ∈ euclidBall3 c R, ∀ y ∈ euclidBall3 c R,
+          euclidNorm3 (V_L y - V_L x) ≤ 6 * C₁ * euclidNorm3 (y - x)) ∧
+        (∀ p ∈ H_L, euclidNorm3 (p - c) = R →
+          ∃ (V_p : Vec3) (p_flow : ℝ → Vec3),
+            (∀ z_seq : ℕ → Vec3,
+              (∀ k : ℕ, z_seq k ∈ euclidBall3 c R) →
+              Tendsto z_seq atTop (𝓝 p) →
+              Tendsto (fun k => V_L (z_seq k)) atTop (𝓝 V_p)) ∧
+            euclidSqFin 3 V_p ≤ C₁ ^ 2 ∧
+            quadForm3 (h_L p) V_p = -1 ∧
+            p_flow 0 = p ∧
+            (∀ t₁ t₂ : ℝ, euclidNorm3 (p_flow t₂ - p_flow t₁) ≤ 2 * C₁ * |t₂ - t₁|) ∧
+            (∀ t : ℝ, |t| ≤ r₀ / (2 * C₁) →
+              p_flow t ∈ H_L ∧
+              euclidNorm3 (p_flow t - (p + t • V_p)) ≤ 6 * C₁ ^ 2 * t ^ 2) ∧
+            euclidDot3 (c - p) V_p = 0) := by
+  intro r₀ hr₀_pos hr₀_le c R hR_pos hball_sub
+  have hball_in_UL_sdiff : euclidBall3 c R ⊆ U_L \ H_L := by
+    intro x hx
+    obtain ⟨hx_2r, hx_notH⟩ := hball_sub hx
+    refine ⟨h4r_sub_UL ((mem_euclidClosedBall3_iff_norm (by positivity)).mpr ?_), hx_notH⟩
+    have h1 := (mem_euclidBall3_iff_norm (by positivity)).mp hx_2r
+    linarith
+  have hball_conv : Convex ℝ (euclidBall3 c R) := by
+    intro x hx y hy a b ha hb hab
+    rw [mem_euclidBall3_iff_norm hR_pos] at hx hy ⊢
+    have hrew : (a • x + b • y) - c = a • (x - c) + b • (y - c) := by
+      calc (a • x + b • y) - c = (a • x + b • y) - (a + b) • c := by rw [hab, one_smul]
+        _ = a • (x - c) + b • (y - c) := by rw [add_smul]; ext i; simp; ring
+    rw [hrew]
+    calc euclidNorm3 (a • (x - c) + b • (y - c))
+        ≤ euclidNorm3 (a • (x - c)) + euclidNorm3 (b • (y - c)) := euclidNorm3_add_le _ _
+      _ = a * euclidNorm3 (x - c) + b * euclidNorm3 (y - c) := by
+          rw [euclidNorm3_smul, euclidNorm3_smul, abs_of_nonneg ha, abs_of_nonneg hb]
+      _ < a * R + b * R := by
+          rcases eq_or_lt_of_le ha with rfl | ha_pos
+          · simp at hab; subst hab; simp [hy]
+          · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left hx ha_pos)
+              (mul_le_mul_of_nonneg_left hy.le hb)
+      _ = R := by rw [← add_mul, hab, one_mul]
+  -- Lipschitz estimate for `V_L` on `euclidBall3 c R`
+  have hVL_lip_ball : ∀ x ∈ euclidBall3 c R, ∀ y ∈ euclidBall3 c R,
+      euclidNorm3 (V_L y - V_L x) ≤ 6 * C₁ * euclidNorm3 (y - x) := by
+    intro x hx y hy
+    have hcoord : ∀ i : Fin 3, |(V_L y - V_L x) i| ≤ 3 * C₁ * euclidNorm3 (y - x) := by
+      intro i
+      have hdiff_on : ∀ z ∈ euclidBall3 c R, DifferentiableAt ℝ (fun w => V_L w i) z :=
+        fun z hz =>
+          ((((coordCLM3 i).contDiff.comp_contDiffOn hVL_cd).contDiffAt
+            (hW_L_open.mem_nhds (hUL_sdiff_sub_WL (hball_in_UL_sdiff hz)))).of_le
+            (by simp)).differentiableAt one_ne_zero
+      let seg : ℝ → Vec3 := fun u => x + u • (y - x)
+      have hseg_mem : ∀ u ∈ Icc (0 : ℝ) 1, seg u ∈ euclidBall3 c R := by
+        intro u hu
+        have hrew : seg u = (1 - u) • x + u • y := by
+          dsimp [seg]; ext k; simp; ring
+        rw [hrew]
+        exact hball_conv hx hy (by linarith [hu.2]) hu.1 (by ring)
+      have hseg_hd : ∀ u ∈ uIcc (0 : ℝ) 1,
+          HasDerivAt (fun r => V_L (seg r) i)
+            (∑ j : Fin 3, (y - x) j * pderiv3 j (fun w => V_L w i) (seg u)) u := by
+        intro u hu
+        rw [Set.uIcc_of_le zero_le_one] at hu
+        have hcurve : ∀ j : Fin 3, HasDerivAt (fun r => seg r j) ((y - x) j) u := fun j => by
+          dsimp [seg]
+          simpa using ((hasDerivAt_id u).mul_const ((y - x) j)).const_add (x j)
+        have hd := hasDerivAt_comp_vec3 (hdiff_on (seg u) (hseg_mem u hu)) hcurve
+        exact hd.congr_deriv (by unfold dirDeriv3; rfl)
+      have hseg_bd : ∀ u ∈ uIcc (0 : ℝ) 1,
+          |∑ j : Fin 3, (y - x) j * pderiv3 j (fun w => V_L w i) (seg u)| ≤
+            3 * C₁ * euclidNorm3 (y - x) := by
+        intro u hu
+        rw [Set.uIcc_of_le zero_le_one] at hu
+        have hz_sdiff := hball_in_UL_sdiff (hseg_mem u hu)
+        have hpd := (hVL _ hz_sdiff).2.1
+        refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+        have hj : ∀ j : Fin 3,
+            |(y - x) j * pderiv3 j (fun w => V_L w i) (seg u)| ≤
+              C₁ * euclidNorm3 (y - x) := fun j => by
+          rw [abs_mul, mul_comm |(y - x) j|]
+          have h1 := (norm_le_pi_norm (y - x) j).trans (norm_pi_le_euclidNorm3 _)
+          rw [Real.norm_eq_abs] at h1
+          exact mul_le_mul (hpd i j) h1 (abs_nonneg _) (by linarith [hC₁_ge])
+        have hsum := Finset.sum_le_sum (s := univ) fun j _ => hj j
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          Nat.cast_ofNat] at hsum
+        linarith
+      have hmvt := abs_sub_le_of_hasDerivAt_uIcc hseg_hd hseg_bd
+      have hs0 : seg 0 = x := by dsimp [seg]; simp
+      have hs1 : seg 1 = y := by dsimp [seg]; simp
+      rw [hs0, hs1, sub_zero, abs_of_pos zero_lt_one, mul_one] at hmvt
+      simpa using hmvt
+    refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
+    have hpi : ‖V_L y - V_L x‖ ≤ 3 * C₁ * euclidNorm3 (y - x) :=
+      (pi_norm_le_iff_of_nonneg
+        (mul_nonneg (by linarith [hC₁_ge]) (euclidNorm3_nonneg _))).mpr fun i => by
+        simpa [Real.norm_eq_abs] using hcoord i
+    linarith
+  -- Lipschitz estimate for `Ψ_V t` on `euclidBall3 c R`
+  have hΨ_lip_ball : ∀ t : ℝ, ∀ x ∈ euclidBall3 c R, ∀ y ∈ euclidBall3 c R,
+      euclidNorm3 (Ψ_V t y - Ψ_V t x) ≤
+        2 * Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) := by
+    intro t x hx y hy
+    let seg : ℝ → Vec3 := fun u => x + u • (y - x)
+    have hseg_mem : ∀ u ∈ Icc (0 : ℝ) 1, seg u ∈ euclidBall3 c R := by
+      intro u hu
+      have hrew : seg u = (1 - u) • x + u • y := by
+        dsimp [seg]; ext k; simp; ring
+      rw [hrew]
+      exact hball_conv hx hy (by linarith [hu.2]) hu.1 (by ring)
+    have hΨt_diff : ∀ z ∈ W_L, DifferentiableAt ℝ (Ψ_V t) z := fun z hz => by
+      have hp : ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => Ψ_V p.1 p.2) (t, z) :=
+        hΨ_V_smooth.contDiffAt ((isOpen_univ.prod hW_L_open).mem_nhds ⟨trivial, hz⟩)
+      exact ((hp.comp z (contDiffAt_const.prodMk contDiffAt_id)).of_le
+        (by simp)).differentiableAt one_ne_zero
+    have hcoord : ∀ i : Fin 3,
+        |(Ψ_V t y - Ψ_V t x) i| ≤ Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) := by
+      intro i
+      have hseg_hd : ∀ u ∈ uIcc (0 : ℝ) 1,
+          HasDerivAt (fun r => Ψ_V t (seg r) i) (fderiv ℝ (Ψ_V t) (seg u) (y - x) i) u := by
+        intro u hu
+        rw [Set.uIcc_of_le zero_le_one] at hu
+        have hzW : seg u ∈ W_L := hUL_sdiff_sub_WL (hball_in_UL_sdiff (hseg_mem u hu))
+        have hcurve : ∀ j : Fin 3, HasDerivAt (fun r => seg r j) ((y - x) j) u := fun j => by
+          dsimp [seg]
+          simpa using ((hasDerivAt_id u).mul_const ((y - x) j)).const_add (x j)
+        have hΨti_diff : DifferentiableAt ℝ (fun z => Ψ_V t z i) (seg u) :=
+          ((coordCLM3 i).differentiableAt.comp (seg u) (hΨt_diff (seg u) hzW))
+        have hd := hasDerivAt_comp_vec3 hΨti_diff hcurve
+        refine hd.congr_deriv ?_
+        have h1 : dirDeriv3 (fun z => Ψ_V t z i) (seg u) (y - x) =
+            fderiv ℝ (fun z => Ψ_V t z i) (seg u) (y - x) := by
+          rw [fderiv_apply_eq_sum_pderiv3]; rfl
+        rw [h1]
+        have h2 := ((coordCLM3 i).hasFDerivAt.comp (seg u) (hΨt_diff (seg u) hzW).hasFDerivAt).fderiv
+        exact congr_arg (fun T : Vec3 →L[ℝ] ℝ => T (y - x)) h2
+      have hseg_bd : ∀ u ∈ uIcc (0 : ℝ) 1,
+          |fderiv ℝ (Ψ_V t) (seg u) (y - x) i| ≤
+            Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) := by
+        intro u hu
+        rw [Set.uIcc_of_le zero_le_one] at hu
+        have h1 := (norm_le_pi_norm (fderiv ℝ (Ψ_V t) (seg u) (y - x)) i).trans
+          (norm_pi_le_euclidNorm3 _)
+        rw [Real.norm_eq_abs] at h1
+        exact h1.trans ((hΨ_gron_and_taylor (seg u)
+          (hball_in_UL_sdiff (hseg_mem u hu)) t).1 (y - x))
+      have hmvt := abs_sub_le_of_hasDerivAt_uIcc hseg_hd hseg_bd
+      have hs0 : seg 0 = x := by dsimp [seg]; simp
+      have hs1 : seg 1 = y := by dsimp [seg]; simp
+      rw [hs0, hs1, sub_zero, abs_of_pos zero_lt_one, mul_one] at hmvt
+      simpa using hmvt
+    refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
+    have hpi : ‖Ψ_V t y - Ψ_V t x‖ ≤ Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) :=
+      (pi_norm_le_iff_of_nonneg
+        (mul_nonneg (Real.exp_nonneg _) (euclidNorm3_nonneg _))).mpr fun i => by
+        simpa [Real.norm_eq_abs] using hcoord i
+    linarith
+  refine ⟨hVL_lip_ball, fun p hp_HL hp_dist => ?_⟩
+  -- Canonical radial sequence `x_seq k = p + (1 / (k + 2)) • (c - p) ∈ euclidBall3 c R` converging to `p`
+  let x_seq : ℕ → Vec3 := fun k => p + (1 / ((k : ℝ) + 2)) • (c - p)
+  have hx_in_ball : ∀ k : ℕ, x_seq k ∈ euclidBall3 c R := by
+    intro k
+    rw [mem_euclidBall3_iff_norm hR_pos]
+    have hrew : x_seq k - c = (1 - 1 / ((k : ℝ) + 2)) • (p - c) := by
+      dsimp [x_seq]; ext i; simp; ring
+    have hcoeff_pos : 0 < 1 - 1 / ((k : ℝ) + 2) := by
+      have hk : (1 : ℝ) < (k : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+      have : 1 / ((k : ℝ) + 2) < 1 := (div_lt_one (by positivity)).mpr hk
+      linarith
+    have hcoeff_lt1 : 1 - 1 / ((k : ℝ) + 2) < 1 := by
+      have : 0 < 1 / ((k : ℝ) + 2) := by positivity
+      linarith
+    rw [hrew, euclidNorm3_smul, abs_of_pos hcoeff_pos, hp_dist]
+    nlinarith
+  have hx_tend : Tendsto x_seq atTop (𝓝 p) := by
+    have hinv0 : Tendsto (fun k : ℕ => ((k : ℝ) + 2)⁻¹) atTop (𝓝 (0 : ℝ)) :=
+      (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).inv_tendsto_atTop
+    have hsmul0 : Tendsto (fun k : ℕ => (1 / ((k : ℝ) + 2)) • (c - p)) atTop (𝓝 (0 : Vec3)) := by
+      simpa only [one_div, zero_smul] using hinv0.smul_const (c - p)
+    have hadd := (tendsto_const_nhds (x := p)).add hsmul0
+    simpa only [add_zero] using hadd
+  -- Cauchy convergence in `ℝ³` for `V_L (x_seq k)` and `Ψ_V t (x_seq k)`
+  have hV_cauchy : CauchySeq (fun k => V_L (x_seq k)) := by
+    rw [Metric.cauchySeq_iff]
+    intro ε hε
+    have h_tend := Metric.tendsto_atTop.mp hx_tend (ε / (36 * C₁)) (by positivity)
+    obtain ⟨N, hN⟩ := h_tend
+    refine ⟨N, fun m hm n hn => ?_⟩
+    rw [dist_eq_norm]
+    refine lt_of_le_of_lt (norm_pi_le_euclidNorm3 _)
+      (lt_of_le_of_lt (hVL_lip_ball (x_seq n) (hx_in_ball n) (x_seq m) (hx_in_ball m)) ?_)
+    have hmn : dist (x_seq m) (x_seq n) < 2 * (ε / (36 * C₁)) :=
+      (dist_triangle_right _ _ p).trans_lt (by linarith [hN m hm, hN n hn])
+    rw [dist_eq_norm] at hmn
+    have heucl : euclidNorm3 (x_seq m - x_seq n) ≤ 2 * ‖x_seq m - x_seq n‖ :=
+      euclidNorm3_le_two_mul_norm_pi _
+    have hC_pos : 0 < C₁ := by linarith [hC₁_ge]
+    have : 6 * C₁ * (4 * (ε / (36 * C₁))) = (2 / 3 : ℝ) * ε := by
+      field_simp [ne_of_gt hC_pos]; ring
+    nlinarith
+  obtain ⟨V_p, hVp_lim⟩ := cauchySeq_tendsto_of_complete hV_cauchy
+  have hΨ_cauchy : ∀ t : ℝ, CauchySeq (fun k => Ψ_V t (x_seq k)) := by
+    intro t
+    rw [Metric.cauchySeq_iff]
+    intro ε hε
+    let L_t : ℝ := 2 * Real.exp (3 * C₁ * |t|)
+    have hLt_pos : 0 < L_t := by dsimp [L_t]; positivity
+    obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hx_tend (ε / (4 * L_t)) (by positivity)
+    refine ⟨N, fun m hm n hn => ?_⟩
+    rw [dist_eq_norm]
+    refine lt_of_le_of_lt (norm_pi_le_euclidNorm3 _)
+      (lt_of_le_of_lt (hΨ_lip_ball t (x_seq n) (hx_in_ball n) (x_seq m) (hx_in_ball m)) ?_)
+    have hmn : dist (x_seq m) (x_seq n) < 2 * (ε / (4 * L_t)) :=
+      (dist_triangle_right _ _ p).trans_lt (by linarith [hN m hm, hN n hn])
+    rw [dist_eq_norm] at hmn
+    have heucl := euclidNorm3_le_two_mul_norm_pi (x_seq m - x_seq n)
+    have hmul : L_t * (4 * (ε / (4 * L_t))) = ε := by
+      field_simp [ne_of_gt hLt_pos]
+    change L_t * euclidNorm3 (x_seq m - x_seq n) < ε
+    have h1 : euclidNorm3 (x_seq m - x_seq n) < 4 * (ε / (4 * L_t)) := by linarith
+    nlinarith
+  choose p_flow hp_flow_lim using fun t => cauchySeq_tendsto_of_complete (hΨ_cauchy t)
+  -- Independence of sequence `z_seq ∈ euclidBall3 c R` with `z_seq → p`
+  have hV_any_seq : ∀ z_seq : ℕ → Vec3,
+      (∀ k : ℕ, z_seq k ∈ euclidBall3 c R) →
+      Tendsto z_seq atTop (𝓝 p) →
+      Tendsto (fun k => V_L (z_seq k)) atTop (𝓝 V_p) := by
+    intro z_seq hz_in hz_tend
+    have hdiff0 : Tendsto (fun k => V_L (z_seq k) - V_L (x_seq k)) atTop (𝓝 0) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      have hzx : Tendsto (fun k => z_seq k - x_seq k) atTop (𝓝 0) := by
+        simpa using hz_tend.sub hx_tend
+      obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hzx (ε / (18 * C₁)) (by positivity)
+      refine ⟨N, fun k hk => ?_⟩
+      rw [dist_zero_right]
+      refine lt_of_le_of_lt (norm_pi_le_euclidNorm3 _)
+        (lt_of_le_of_lt (hVL_lip_ball (x_seq k) (hx_in_ball k) (z_seq k) (hz_in k)) ?_)
+      have hk_lt := hN k hk
+      rw [dist_zero_right] at hk_lt
+      have heucl := euclidNorm3_le_two_mul_norm_pi (z_seq k - x_seq k)
+      have hC_pos : 0 < C₁ := by linarith [hC₁_ge]
+      have : 6 * C₁ * (2 * (ε / (18 * C₁))) = (2 / 3 : ℝ) * ε := by
+        field_simp [ne_of_gt hC_pos]; ring
+      nlinarith
+    simpa using hdiff0.add hVp_lim
+  -- Norm and `h_L`-unit-timelike property of `V_p`
+  have hVp_sq : euclidSqFin 3 V_p ≤ C₁ ^ 2 := by
+    have hsq_cont : Continuous (euclidSqFin 3) := by
+      simpa [sub_zero] using (contDiff_euclidSqFin_sub 3 0).continuous
+    have ht : Tendsto (fun k => euclidSqFin 3 (V_L (x_seq k))) atTop (𝓝 (euclidSqFin 3 V_p)) :=
+      (hsq_cont.tendsto V_p).comp hVp_lim
+    exact le_of_tendsto ht (Filter.Eventually.of_forall fun k => by
+      have hxs := hball_in_UL_sdiff (hx_in_ball k)
+      exact (hVL _ hxs).1)
+  have hp_in_UL : p ∈ U_L := by
+    have hc_2r : c ∈ euclidBall3 0 (2 * r₀) := (hball_sub (mem_euclidBall3_self c hR_pos)).1
+    have hR_le_2r : R ≤ 2 * r₀ := by
+      by_contra hgt; push Not at hgt
+      -- If `R > 2 * r₀`, pick a point in `euclidBall3 c R` outside `euclidBall3 0 (2 * r₀)`
+      by_cases hc0 : c = 0
+      · subst hc0
+        let z : Vec3 := ![2 * r₀, 0, 0]
+        have hz_in : z ∈ euclidBall3 0 R := by
+          refine ⟨hR_pos, ?_⟩
+          dsimp [z]; unfold euclidSqFin; simp [Fin.sum_univ_three]
+          nlinarith [hr₀_pos]
+        have hz_2r := (hball_sub hz_in).1.2
+        dsimp [z] at hz_2r; unfold euclidSqFin at hz_2r; simp [Fin.sum_univ_three] at hz_2r
+      · have hcn_pos : 0 < euclidNorm3 c :=
+          lt_of_le_of_ne (euclidNorm3_nonneg c) fun h =>
+            hc0 ((euclidNorm3_eq_zero_iff c).mp h.symm)
+        let u : Vec3 := (euclidNorm3 c)⁻¹ • c
+        let z : Vec3 := c + ((2 * r₀) • u)
+        have hu_norm : euclidNorm3 u = 1 := by
+          dsimp [u]; rw [euclidNorm3_smul, abs_of_pos (inv_pos.mpr hcn_pos),
+            inv_mul_cancel₀ (ne_of_gt hcn_pos)]
+        have hz_in : z ∈ euclidBall3 c R := by
+          rw [mem_euclidBall3_iff_norm hR_pos]
+          dsimp [z]; rw [add_sub_cancel_left, euclidNorm3_smul,
+            abs_of_pos (by positivity : 0 < 2 * r₀), hu_norm, mul_one]
+          exact hgt
+        have hz_2r := (mem_euclidBall3_iff_norm (by positivity)).mp (hball_sub hz_in).1
+        rw [sub_zero] at hz_2r
+        have hz_eq : z = (euclidNorm3 c + 2 * r₀) • u := by
+          dsimp [z, u]; ext i; simp
+          have : c i = euclidNorm3 c * ((euclidNorm3 c)⁻¹ * c i) := by
+            field_simp [ne_of_gt hcn_pos]
+          linarith
+        rw [hz_eq, euclidNorm3_smul, abs_of_pos (by positivity), hu_norm, mul_one] at hz_2r
+        linarith
+    have hc_lt := (mem_euclidBall3_iff_norm (by positivity)).mp hc_2r
+    rw [sub_zero] at hc_lt
+    have hp_norm : euclidNorm3 p ≤ 4 * r_amb := by
+      have htri := euclidNorm3_triangle p c 0
+      rw [sub_zero, sub_zero, hp_dist] at htri
+      linarith
+    exact h4r_sub_UL ((mem_euclidClosedBall3_iff_norm (by positivity)).mpr
+      (by rwa [sub_zero]))
+  have hVp_quad : quadForm3 (h_L p) V_p = -1 := by
+    have hhL_cont := hhL p hp_in_UL
+    have hqf_tend : Tendsto (fun k => quadForm3 (h_L (x_seq k)) (V_L (x_seq k)))
+        atTop (𝓝 (quadForm3 (h_L p) V_p)) := by
+      unfold quadForm3 bilinForm3
+      exact tendsto_finsetSum univ fun a _ => tendsto_finsetSum univ fun b _ =>
+        ((((continuous_apply a).tendsto V_p).comp hVp_lim).mul
+          ((hhL_cont a b).tendsto.comp hx_tend)).mul
+          (((continuous_apply b).tendsto V_p).comp hVp_lim)
+    have hfn_neg1 : (fun k => quadForm3 (h_L (x_seq k)) (V_L (x_seq k))) = fun _ => (-1 : ℝ) := by
+      ext k
+      have hxs := hball_in_UL_sdiff (hx_in_ball k)
+      exact (hVL _ hxs).2.2
+    rw [hfn_neg1] at hqf_tend
+    exact tendsto_nhds_unique hqf_tend tendsto_const_nhds
+  -- `p_flow 0 = p`, `p_flow t ∈ H_L`, and quadratic Taylor estimate for `|t| ≤ r₀ / (2 * C₁)`
+  have hp_flow0 : p_flow 0 = p := by
+    have hfn0 : (fun k => Ψ_V 0 (x_seq k)) = x_seq := by
+      funext k
+      exact (hΨ_V_props (x_seq k) (hUL_sdiff_sub_WL (hball_in_UL_sdiff (hx_in_ball k)))).1
+    have ht0 := hp_flow_lim 0
+    rw [hfn0] at ht0
+    exact tendsto_nhds_unique ht0 hx_tend
+  have hp_flow_lip : ∀ t₁ t₂ : ℝ, euclidNorm3 (p_flow t₂ - p_flow t₁) ≤ 2 * C₁ * |t₂ - t₁| := by
+    intro t₁ t₂
+    have hlim_diff : Tendsto (fun k => euclidNorm3 (Ψ_V t₂ (x_seq k) - Ψ_V t₁ (x_seq k)))
+        atTop (𝓝 (euclidNorm3 (p_flow t₂ - p_flow t₁))) :=
+      (continuous_euclidNorm3.tendsto _).comp ((hp_flow_lim t₂).sub (hp_flow_lim t₁))
+    refine le_of_tendsto hlim_diff (Filter.Eventually.of_forall fun k => ?_)
+    have hxk_sdiff := hball_in_UL_sdiff (hx_in_ball k)
+    have hxk_W := hUL_sdiff_sub_WL hxk_sdiff
+    have hcoord : ∀ i : Fin 3,
+        |(Ψ_V t₂ (x_seq k) - Ψ_V t₁ (x_seq k)) i| ≤ C₁ * |t₂ - t₁| := by
+      intro i
+      have hhd_s : ∀ s ∈ uIcc t₁ t₂,
+          HasDerivAt (fun r => Ψ_V r (x_seq k) i) (V_L (Ψ_V s (x_seq k)) i) s :=
+        fun s _ => ((hΨ_V_props (x_seq k) hxk_W).2 s).2.2 i
+      have hbd_s : ∀ s ∈ uIcc t₁ t₂, |V_L (Ψ_V s (x_seq k)) i| ≤ C₁ := by
+        intro s _
+        have hv_sq := hspeed _ hxk_sdiff s
+        have hv_norm : euclidNorm3 (V_L (Ψ_V s (x_seq k))) ≤ C₁ := by
+          rw [euclidNorm3_eq_sqrt]
+          exact (Real.sqrt_le_sqrt hv_sq).trans_eq (Real.sqrt_sq (by linarith [hC₁_ge]))
+        have h1 := (norm_le_pi_norm (V_L (Ψ_V s (x_seq k))) i).trans (norm_pi_le_euclidNorm3 _)
+        rw [Real.norm_eq_abs] at h1
+        exact h1.trans hv_norm
+      simpa using abs_sub_le_of_hasDerivAt_uIcc hhd_s hbd_s
+    refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
+    have hpi : ‖Ψ_V t₂ (x_seq k) - Ψ_V t₁ (x_seq k)‖ ≤ C₁ * |t₂ - t₁| :=
+      (pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => by
+        simpa [Real.norm_eq_abs] using hcoord i
+    linarith
+  have hp_flow_est : ∀ t : ℝ, |t| ≤ r₀ / (2 * C₁) →
+      p_flow t ∈ H_L ∧
+      euclidNorm3 (p_flow t - (p + t • V_p)) ≤ 6 * C₁ ^ 2 * t ^ 2 := by
+    intro t ht_le
+    have hcoord_tay : ∀ i : Fin 3,
+        |(p_flow t - (p + t • V_p)) i| ≤ 3 * C₁ ^ 2 * t ^ 2 := by
+      intro i
+      have ht_lim : Tendsto
+          (fun k => |Ψ_V t (x_seq k) i - (x_seq k i + t * V_L (x_seq k) i)|)
+          atTop (𝓝 |(p_flow t - (p + t • V_p)) i|) := by
+        have h1 := ((continuous_apply i).tendsto (p_flow t)).comp (hp_flow_lim t)
+        have h2 := ((continuous_apply i).tendsto p).comp hx_tend
+        have h3 := (tendsto_const_nhds (x := t)).mul (((continuous_apply i).tendsto V_p).comp hVp_lim)
+        exact continuous_abs.continuousAt.tendsto.comp (h1.sub (h2.add h3))
+      exact le_of_tendsto ht_lim (Filter.Eventually.of_forall fun k =>
+        (hΨ_gron_and_taylor (x_seq k) (hball_in_UL_sdiff (hx_in_ball k)) t).2.1 i)
+    have hnorm_tay : euclidNorm3 (p_flow t - (p + t • V_p)) ≤ 6 * C₁ ^ 2 * t ^ 2 := by
+      refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
+      have hpi : ‖p_flow t - (p + t • V_p)‖ ≤ 3 * C₁ ^ 2 * t ^ 2 :=
+        (pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => by
+          simpa [Real.norm_eq_abs] using hcoord_tay i
+      linarith
+    -- Displacement bound `euclidNorm3 (p_flow t - p) ≤ 2 * C₁ * |t| ≤ r₀` keeps `p_flow t ∈ U_L`
+    have hdisp_le : euclidNorm3 (p_flow t - p) ≤ r₀ := by
+      have ht_disp : Tendsto (fun k => euclidNorm3 (Ψ_V t (x_seq k) - x_seq k))
+          atTop (𝓝 (euclidNorm3 (p_flow t - p))) :=
+        (continuous_euclidNorm3.tendsto _).comp ((hp_flow_lim t).sub hx_tend)
+      have hle_2C : euclidNorm3 (p_flow t - p) ≤ 2 * C₁ * |t| :=
+        le_of_tendsto ht_disp (Filter.Eventually.of_forall fun k =>
+          (hΨ_gron_and_taylor (x_seq k) (hball_in_UL_sdiff (hx_in_ball k)) t).2.2)
+      have h2Ct : 2 * C₁ * |t| ≤ r₀ := by
+        have hpos : 0 < 2 * C₁ := by linarith [hC₁_ge]
+        have := (le_div_iff₀ hpos).mp ht_le
+        linarith
+      exact hle_2C.trans h2Ct
+    -- Note `p ∈ closure (euclidBall3 c R) ⊆ euclidClosedBall3 0 (2 * r₀)`
+    have hp_le_2r : euclidNorm3 p ≤ 2 * r₀ := by
+      have hpn_tend : Tendsto (fun k => euclidNorm3 (x_seq k)) atTop (𝓝 (euclidNorm3 p)) :=
+        (continuous_euclidNorm3.tendsto p).comp hx_tend
+      exact le_of_tendsto hpn_tend (Filter.Eventually.of_forall fun k => by
+        have h1 := (mem_euclidBall3_iff_norm (by positivity)).mp
+          (hball_sub (hx_in_ball k)).1
+        simpa using h1.le)
+    have hpflow_in_UL : p_flow t ∈ U_L := by
+      refine h4r_sub_UL ((mem_euclidClosedBall3_iff_norm (by positivity)).mpr ?_)
+      rw [sub_zero]
+      have htri := euclidNorm3_triangle (p_flow t) p 0
+      simp only [sub_zero] at htri
+      linarith [hr₀_pos, hr₀_le]
+    -- `p_flow t ∈ H_L`: otherwise `p_flow t ∈ U_L \ H_L ⊆ W_L` and `Ψ_V (-t)` continuity forces `p ∈ W_L`
+    have hpflow_HL : p_flow t ∈ H_L := by
+      by_contra hnot_HL
+      have hpt_W : p_flow t ∈ W_L := hUL_sdiff_sub_WL ⟨hpflow_in_UL, hnot_HL⟩
+      have hΨ_neg_ca : ContinuousAt (Ψ_V (-t)) (p_flow t) := by
+        have hp_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun q : ℝ × Vec3 => Ψ_V q.1 q.2) (-t, p_flow t) :=
+          hΨ_V_smooth.contDiffAt ((isOpen_univ.prod hW_L_open).mem_nhds ⟨trivial, hpt_W⟩)
+        exact (hp_cd.comp (p_flow t) (contDiffAt_const.prodMk contDiffAt_id)).continuousAt
+      have hback_lim : Tendsto (fun k => Ψ_V (-t) (Ψ_V t (x_seq k))) atTop
+          (𝓝 (Ψ_V (-t) (p_flow t))) :=
+        hΨ_neg_ca.tendsto.comp (hp_flow_lim t)
+      have hfn_id : (fun k => Ψ_V (-t) (Ψ_V t (x_seq k))) = x_seq := by
+        funext k
+        exact ((hΨ_V_props (x_seq k)
+          (hUL_sdiff_sub_WL (hball_in_UL_sdiff (hx_in_ball k)))).2 t).2.1
+      rw [hfn_id] at hback_lim
+      have hp_eq_back : p = Ψ_V (-t) (p_flow t) := tendsto_nhds_unique hx_tend hback_lim
+      have hp_W : p ∈ W_L := by
+        rw [hp_eq_back]; exact ((hΨ_V_props (p_flow t) hpt_W).2 (-t)).1
+      exact hHL_disj_WL p hp_HL hp_W
+    exact ⟨hpflow_HL, hnorm_tay⟩
+  -- Tangency `euclidDot3 (c - p) V_p = 0` from `|p_flow t - c|² ≥ R²` for small `t ≠ 0`
+  have htang : euclidDot3 (c - p) V_p = 0 := by
+    let t_max : ℝ := r₀ / (2 * C₁)
+    have ht_max_pos : 0 < t_max := by dsimp [t_max]; positivity
+    have hineq : ∀ t : ℝ, |t| ≤ t_max →
+        2 * t * euclidDot3 (p - c) V_p +
+          (C₁ ^ 2 + 12 * R * C₁ ^ 2 + 12 * C₁ ^ 3 * t_max + 36 * C₁ ^ 4 * t_max ^ 2) * t ^ 2 ≥ 0 := by
+      intro t ht
+      obtain ⟨hpt_H, hrem_le⟩ := hp_flow_est t ht
+      have hpt_ge_R : R ^ 2 ≤ euclidSqFin 3 (p_flow t - c) := by
+        by_contra hlt; push Not at hlt
+        exact (hball_sub ⟨hR_pos, hlt⟩).2 hpt_H
+      let rem : Vec3 := p_flow t - (p + t • V_p)
+      have hrew : p_flow t - c = ((p - c) + t • V_p) + rem := by
+        dsimp [rem]; abel
+      rw [hrew, euclidSq3_add, euclidSq3_add, euclidSq3_smul] at hpt_ge_R
+      have hpc_sq : euclidSqFin 3 (p - c) = R ^ 2 := by
+        rw [← sq_euclidNorm3', hp_dist]
+      have hdot1 : euclidDot3 (p - c) (t • V_p) = t * euclidDot3 (p - c) V_p := by
+        unfold euclidDot3; simp only [Pi.smul_apply, smul_eq_mul, Fin.sum_univ_three]; ring
+      have hVp_norm : euclidNorm3 V_p ≤ C₁ := by
+        rw [euclidNorm3_eq_sqrt]
+        exact (Real.sqrt_le_sqrt hVp_sq).trans_eq (Real.sqrt_sq (by linarith [hC₁_ge]))
+      have hlin_norm : euclidNorm3 ((p - c) + t • V_p) ≤ R + |t| * C₁ := by
+        refine (euclidNorm3_add_le _ _).trans ?_
+        rw [hp_dist, euclidNorm3_smul]
+        exact add_le_add_right (mul_le_mul_of_nonneg_left hVp_norm (abs_nonneg t)) R
+      have hdot2 : 2 * euclidDot3 ((p - c) + t • V_p) rem ≤
+          2 * (R + t_max * C₁) * (6 * C₁ ^ 2 * t ^ 2) := by
+        have hcs := le_trans (le_abs_self _) (abs_euclidDot3_le ((p - c) + t • V_p) rem)
+        rw [← euclidNorm3_eq_sqrt, ← euclidNorm3_eq_sqrt] at hcs
+        have h1 : euclidNorm3 ((p - c) + t • V_p) ≤ R + t_max * C₁ :=
+          hlin_norm.trans (add_le_add_right
+            (mul_le_mul_of_nonneg_right ht (by linarith [hC₁_ge])) R)
+        have h2 := mul_le_mul h1 hrem_le (euclidNorm3_nonneg rem) (by positivity)
+        linarith
+      have hrem_sq : euclidSqFin 3 rem ≤ 36 * C₁ ^ 4 * t_max ^ 2 * t ^ 2 := by
+        rw [← sq_euclidNorm3']
+        have h1 := mul_self_le_mul_self (euclidNorm3_nonneg rem) hrem_le
+        have ht2 : t ^ 2 ≤ t_max ^ 2 := sq_le_sq.mpr (by rwa [abs_of_pos ht_max_pos])
+        have : (6 * C₁ ^ 2 * t ^ 2) * (6 * C₁ ^ 2 * t ^ 2) =
+            36 * C₁ ^ 4 * t ^ 2 * t ^ 2 := by ring
+        rw [this] at h1
+        calc euclidNorm3 rem ^ 2
+            ≤ 36 * C₁ ^ 4 * t ^ 2 * t ^ 2 := by simpa [sq] using h1
+          _ ≤ 36 * C₁ ^ 4 * t_max ^ 2 * t ^ 2 := by
+              have := mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left ht2 (by positivity : 0 ≤ 36 * C₁ ^ 4))
+                (sq_nonneg t)
+              linarith
+      have hVp_t2 : t ^ 2 * euclidSqFin 3 V_p ≤ C₁ ^ 2 * t ^ 2 := by
+        have := mul_le_mul_of_nonneg_left hVp_sq (sq_nonneg t)
+        linarith
+      rw [hpc_sq, hdot1] at hpt_ge_R
+      linarith
+    let K_tay : ℝ := C₁ ^ 2 + 12 * R * C₁ ^ 2 + 12 * C₁ ^ 3 * t_max + 36 * C₁ ^ 4 * t_max ^ 2
+    have hK_pos : 0 < K_tay := by dsimp [K_tay]; positivity
+    have hdot_le0 : euclidDot3 (p - c) V_p ≤ 0 := by
+      by_contra hpos; push Not at hpos
+      let t₁ : ℝ := -min t_max (euclidDot3 (p - c) V_p / K_tay)
+      have hm_pos : 0 < min t_max (euclidDot3 (p - c) V_p / K_tay) :=
+        lt_min ht_max_pos (div_pos hpos hK_pos)
+      have ht₁_abs : |t₁| ≤ t_max := by
+        dsimp [t₁]; rw [abs_neg, abs_of_pos hm_pos]; exact min_le_left _ _
+      have hi := hineq t₁ ht₁_abs
+      change 2 * t₁ * euclidDot3 (p - c) V_p + K_tay * t₁ ^ 2 ≥ 0 at hi
+      have hKt : K_tay * (-t₁) ≤ euclidDot3 (p - c) V_p := by
+        dsimp [t₁]; rw [neg_neg]
+        have : min t_max (euclidDot3 (p - c) V_p / K_tay) ≤ euclidDot3 (p - c) V_p / K_tay :=
+          min_le_right _ _
+        linarith [(le_div_iff₀ hK_pos).mp this]
+      have ht₁_neg : t₁ < 0 := by dsimp [t₁]; linarith
+      nlinarith
+    have hdot_ge0 : 0 ≤ euclidDot3 (p - c) V_p := by
+      by_contra hneg; push Not at hneg
+      let t₁ : ℝ := min t_max ((-euclidDot3 (p - c) V_p) / K_tay)
+      have ht₁_pos : 0 < t₁ := lt_min ht_max_pos (div_pos (by linarith) hK_pos)
+      have ht₁_abs : |t₁| ≤ t_max := by
+        rw [abs_of_pos ht₁_pos]; exact min_le_left _ _
+      have hi := hineq t₁ ht₁_abs
+      change 2 * t₁ * euclidDot3 (p - c) V_p + K_tay * t₁ ^ 2 ≥ 0 at hi
+      have hKt : K_tay * t₁ ≤ -euclidDot3 (p - c) V_p := by
+        have : t₁ ≤ (-euclidDot3 (p - c) V_p) / K_tay := min_le_right _ _
+        linarith [(le_div_iff₀ hK_pos).mp this]
+      nlinarith
+    have hpc0 : euclidDot3 (p - c) V_p = 0 := le_antisymm hdot_le0 hdot_ge0
+    have : euclidDot3 (c - p) V_p = -euclidDot3 (p - c) V_p := by
+      unfold euclidDot3; simp only [Pi.sub_apply, Fin.sum_univ_three]; ring
+    rw [this, hpc0, neg_zero]
+  exact ⟨V_p, p_flow, hV_any_seq, hVp_sq, hVp_quad, hp_flow0, hp_flow_lip, hp_flow_est, htang⟩
+
 /-- **Unit `h_L`-Timelike Orbit Flow and Ball-Boundary Limit Estimates** (Radu `(4.16)–(4.20)`
 and `(4.33)–(4.34)`):
 in any invertible affine-linear chart `φ_L(x) = q₀ + L *ᵥ x` around `q₀ ∈ frontier H ∩
@@ -4264,86 +4650,39 @@ lemma maximal_ext_unit_flow_and_ball_limits
       HasDerivAt (fun s : ℝ => fderiv ℝ (Ψ_V s) x u i)
         (∑ j : Fin 3, fderiv ℝ (Ψ_V t) x u j * pderiv3 j (fun y => V_L y i) (Ψ_V t x)) t := by
     intro x₀ hx₀ u t₀ i
-    let G : ℝ × Vec3 → ℝ := fun p => Ψ_V p.1 p.2 i
+    have hd := flow_hasDerivAt_fderiv isOpen_univ hW_L_open (Ψ := Ψ_V) hΨ_V_smooth hx₀ u (mem_univ t₀)
+      (coordCLM3 i) (X := fun z => V_L (Ψ_V t₀ z) i)
+      (fun z hz => ((hΨ_V_props z hz).2 t₀).2.2.2 i)
     have hDom_open : IsOpen ((Set.univ : Set ℝ) ×ˢ W_L) := isOpen_univ.prod hW_L_open
-    have hG_cd : ContDiffOn ℝ (⊤ : ℕ∞) G ((Set.univ : Set ℝ) ×ˢ W_L) :=
-      ((coordCLM3 i).contDiff).comp_contDiffOn hΨ_V_smooth
-    have hdfG_cd : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ G) ((Set.univ : Set ℝ) ×ˢ W_L) :=
-      hG_cd.fderiv_of_isOpen hDom_open (by simp)
-    have hdfG_diff : DifferentiableAt ℝ (fderiv ℝ G) (t₀, x₀) :=
-      ((hdfG_cd.contDiffAt (hDom_open.mem_nhds ⟨trivial, hx₀⟩)).of_le
-        (by simp)).differentiableAt one_ne_zero
     have hΨ_diff : ∀ s : ℝ, ∀ y ∈ W_L, DifferentiableAt ℝ (Ψ_V s) y := by
       intro s y hy
       have hp : ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => Ψ_V p.1 p.2) (s, y) :=
         hΨ_V_smooth.contDiffAt (hDom_open.mem_nhds ⟨trivial, hy⟩)
       exact ((hp.comp y (contDiffAt_const.prodMk contDiffAt_id)).of_le
         (by simp)).differentiableAt one_ne_zero
-    have hsymm : fderiv ℝ (fderiv ℝ G) (t₀, x₀) ((1 : ℝ), (0 : Vec3)) ((0 : ℝ), u) =
-        fderiv ℝ (fderiv ℝ G) (t₀, x₀) ((0 : ℝ), u) ((1 : ℝ), (0 : Vec3)) := by
-      refine second_derivative_symmetric_of_eventually (f := G) ?_ hdfG_diff.hasFDerivAt _ _
-      filter_upwards [hDom_open.mem_nhds ⟨trivial, hx₀⟩] with p hp
-      exact (((hG_cd.contDiffAt (hDom_open.mem_nhds hp)).of_le
-        (by simp)).differentiableAt one_ne_zero).hasFDerivAt
-    have hlhs : HasDerivAt (fun s : ℝ => fderiv ℝ G (s, x₀) ((0 : ℝ), u))
-        (fderiv ℝ (fderiv ℝ G) (t₀, x₀) ((1 : ℝ), (0 : Vec3)) ((0 : ℝ), u)) t₀ := by
-      have hin : HasDerivAt (fun s : ℝ => (s, x₀)) ((1 : ℝ), (0 : Vec3)) t₀ :=
-        (hasDerivAt_id t₀).prodMk (hasDerivAt_const t₀ x₀)
-      have hcomp1 := HasFDerivAt.comp_hasDerivAt t₀ (l := fderiv ℝ G)
-        (f := fun s : ℝ => (s, x₀)) hdfG_diff.hasFDerivAt hin
-      exact (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), u)).hasFDerivAt.comp_hasDerivAt t₀ hcomp1
-    have hlhs_eq : (fun s : ℝ => fderiv ℝ (Ψ_V s) x₀ u i) =ᶠ[𝓝 t₀]
-        fun s : ℝ => fderiv ℝ G (s, x₀) ((0 : ℝ), u) := by
-      refine Filter.Eventually.of_forall fun s => ?_
-      have hG_at : DifferentiableAt ℝ G (s, x₀) :=
-        ((hG_cd.contDiffAt (hDom_open.mem_nhds ⟨trivial, hx₀⟩)).of_le
-          (by simp)).differentiableAt one_ne_zero
-      have hin_y : HasFDerivAt (fun z : Vec3 => (s, z))
-          (ContinuousLinearMap.inr ℝ ℝ Vec3) x₀ :=
-        (hasFDerivAt_const s x₀).prodMk (hasFDerivAt_id x₀)
-      have hc1 : HasFDerivAt (fun z : Vec3 => Ψ_V s z i)
-          ((fderiv ℝ G (s, x₀)).comp (ContinuousLinearMap.inr ℝ ℝ Vec3)) x₀ :=
-        hG_at.hasFDerivAt.comp x₀ hin_y
-      have hc2 : HasFDerivAt (fun z : Vec3 => Ψ_V s z i)
-          ((coordCLM3 i).comp (fderiv ℝ (Ψ_V s) x₀)) x₀ :=
-        (coordCLM3 i).hasFDerivAt.comp x₀ (hΨ_diff s x₀ hx₀).hasFDerivAt
-      simpa using congr_arg (fun T : Vec3 →L[ℝ] ℝ => T u) (hc2.unique hc1)
-    have hrhs : fderiv ℝ (fderiv ℝ G) (t₀, x₀) ((0 : ℝ), u) ((1 : ℝ), (0 : Vec3)) =
-        ∑ j : Fin 3, fderiv ℝ (Ψ_V t₀) x₀ u j * pderiv3 j (fun y => V_L y i) (Ψ_V t₀ x₀) := by
-      have hin_z : HasFDerivAt (fun z : Vec3 => (t₀, z))
-          (ContinuousLinearMap.inr ℝ ℝ Vec3) x₀ :=
-        (hasFDerivAt_const t₀ x₀).prodMk (hasFDerivAt_id x₀)
-      have hc1 : HasFDerivAt (fun z : Vec3 => fderiv ℝ G (t₀, z) ((1 : ℝ), (0 : Vec3)))
-          (((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec3))).comp
-            (fderiv ℝ (fderiv ℝ G) (t₀, x₀))).comp (ContinuousLinearMap.inr ℝ ℝ Vec3)) x₀ :=
-        ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Vec3))).hasFDerivAt.comp (t₀, x₀)
-          hdfG_diff.hasFDerivAt).comp x₀ hin_z
-      have hev_V : (fun z : Vec3 => fderiv ℝ G (t₀, z) ((1 : ℝ), (0 : Vec3))) =ᶠ[𝓝 x₀]
-          fun z : Vec3 => V_L (Ψ_V t₀ z) i := by
-        filter_upwards [hW_L_open.mem_nhds hx₀] with z hz
-        have hG_z : DifferentiableAt ℝ G (t₀, z) :=
-          ((hG_cd.contDiffAt (hDom_open.mem_nhds ⟨trivial, hz⟩)).of_le
-            (by simp)).differentiableAt one_ne_zero
-        have hd_z : HasDerivAt (fun s : ℝ => Ψ_V s z i)
-            (fderiv ℝ G (t₀, z) ((1 : ℝ), (0 : Vec3))) t₀ :=
-          HasFDerivAt.comp_hasDerivAt t₀ (l := G) (f := fun s : ℝ => (s, z))
-            hG_z.hasFDerivAt ((hasDerivAt_id t₀).prodMk (hasDerivAt_const t₀ z))
-        exact hd_z.unique (((hΨ_V_props z hz).2 t₀).2.2.2 i)
-      have hVLi_diff : DifferentiableAt ℝ (fun y => V_L y i) (Ψ_V t₀ x₀) :=
-        ((((coordCLM3 i).contDiff.comp_contDiffOn hVL_cd).contDiffAt
-          (hW_L_open.mem_nhds ((hΨ_V_props x₀ hx₀).2 t₀).2.1)).of_le
-          (by simp)).differentiableAt one_ne_zero
-      have hc2 : HasFDerivAt (fun z : Vec3 => V_L (Ψ_V t₀ z) i)
-          ((fderiv ℝ (fun y => V_L y i) (Ψ_V t₀ x₀)).comp (fderiv ℝ (Ψ_V t₀) x₀)) x₀ :=
-        hVLi_diff.hasFDerivAt.comp x₀ (hΨ_diff t₀ x₀ hx₀).hasFDerivAt
-      have heq_clm := (hc1.congr_of_eventuallyEq hev_V.symm).unique hc2
-      have hval := congr_arg (fun T : Vec3 →L[ℝ] ℝ => T u) heq_clm
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply,
-        ContinuousLinearMap.apply_apply] at hval
-      rw [hval, fderiv_apply_eq_sum_pderiv3 (fun y => V_L y i) (Ψ_V t₀ x₀) (fderiv ℝ (Ψ_V t₀) x₀ u)]
-    rw [hsymm, hrhs] at hlhs
-    exact hlhs.congr_of_eventuallyEq hlhs_eq
+    have hVLi_diff : DifferentiableAt ℝ (fun y => V_L y i) (Ψ_V t₀ x₀) :=
+      ((((coordCLM3 i).contDiff.comp_contDiffOn hVL_cd).contDiffAt
+        (hW_L_open.mem_nhds ((hΨ_V_props x₀ hx₀).2 t₀).2.1)).of_le
+        (by simp)).differentiableAt one_ne_zero
+    have hc2 : HasFDerivAt (fun z : Vec3 => V_L (Ψ_V t₀ z) i)
+        ((fderiv ℝ (fun y => V_L y i) (Ψ_V t₀ x₀)).comp (fderiv ℝ (Ψ_V t₀) x₀)) x₀ :=
+      hVLi_diff.hasFDerivAt.comp x₀ (hΨ_diff t₀ x₀ hx₀).hasFDerivAt
+    rw [hc2.fderiv, ContinuousLinearMap.comp_apply,
+      fderiv_apply_eq_sum_pderiv3 (fun y => V_L y i) (Ψ_V t₀ x₀) (fderiv ℝ (Ψ_V t₀) x₀ u)] at hd
+    exact hd
   -- Gronwall Jacobian bound & second-derivative bound on `U_L \ H_L`
+  have hVL_along : ∀ x ∈ U_L \ H_L, ∀ s : ℝ,
+      euclidSqFin 3 (V_L (Ψ_V s x)) ≤ C₁ ^ 2 ∧
+      (∀ i j : Fin 3, |pderiv3 j (fun y => V_L y i) (Ψ_V s x)| ≤ C₁) := by
+    intro x hx s
+    have hxW : x ∈ W_L := hUL_sdiff_sub_WL hx
+    have hq_sdiff : φ_L x ∈ U_amb \ H := ⟨hx.1, hx.2⟩
+    have horb_s : ∀ α : ℝ, Φ₃ α (φ_L (Ψ_V s x)) ∈ K_orb := by
+      intro α
+      rw [((hΨ_V_props x hxW).2 s).1]
+      exact (horb_K (φ_L x) hq_sdiff (s / ρ (φ_L x))).2 α
+    have h := hVL_est_of_orb (Ψ_V s x) ((hΨ_V_props x hxW).2 s).2.1 horb_s
+    exact ⟨h.1, h.2.1⟩
   have hΨ_gron_and_taylor : ∀ x ∈ U_L \ H_L, ∀ t : ℝ,
       (∀ u : Vec3,
         euclidNorm3 (fderiv ℝ (Ψ_V t) x u) ≤ Real.exp (3 * C₁ * |t|) * euclidNorm3 u) ∧
@@ -4351,17 +4690,7 @@ lemma maximal_ext_unit_flow_and_ball_limits
       euclidNorm3 (Ψ_V t x - x) ≤ 2 * C₁ * |t| := by
     intro x hx t
     have hxW : x ∈ W_L := hUL_sdiff_sub_WL hx
-    have hq_sdiff : φ_L x ∈ U_amb \ H := ⟨hx.1, hx.2⟩
-    have horb_s : ∀ s : ℝ, ∀ α : ℝ, Φ₃ α (φ_L (Ψ_V s x)) ∈ K_orb := by
-      intro s α
-      rw [((hΨ_V_props x hxW).2 s).1]
-      exact (horb_K (φ_L x) hq_sdiff (s / ρ (φ_L x))).2 α
-    have hVL_along : ∀ s : ℝ,
-        euclidSqFin 3 (V_L (Ψ_V s x)) ≤ C₁ ^ 2 ∧
-        (∀ i j : Fin 3, |pderiv3 j (fun y => V_L y i) (Ψ_V s x)| ≤ C₁) := by
-      intro s
-      have h := hVL_est_of_orb (Ψ_V s x) ((hΨ_V_props x hxW).2 s).2.1 (horb_s s)
-      exact ⟨h.1, h.2.1⟩
+    have hv := hVL_along x hx
     refine ⟨fun u => ?_, fun i => ?_, ?_⟩
     · let f : ℝ → ℝ := fun s => euclidSqFin 3 (fderiv ℝ (Ψ_V s) x u)
       let f' : ℝ → ℝ := fun s =>
@@ -4379,7 +4708,7 @@ lemma maximal_ext_unit_flow_and_ball_limits
         dsimp [f', f]
         refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
         let w : Vec3 := fderiv ℝ (Ψ_V s) x u
-        have hpd := (hVL_along s).2
+        have hpd := (hv s).2
         have hi_bd : ∀ i : Fin 3,
             |2 * w i * (∑ j : Fin 3, w j * pderiv3 j (fun y => V_L y i) (Ψ_V s x))| ≤
               2 * C₁ * |w i| * (∑ j : Fin 3, |w j|) := by
@@ -4442,7 +4771,7 @@ lemma maximal_ext_unit_flow_and_ball_limits
         intro s _
         dsimp [acc_i]
         refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-        obtain ⟨hv_sq, hpd⟩ := hVL_along s
+        obtain ⟨hv_sq, hpd⟩ := hv s
         have hv_norm : euclidNorm3 (V_L (Ψ_V s x)) ≤ C₁ := by
           rw [euclidNorm3_eq_sqrt]
           exact (Real.sqrt_le_sqrt hv_sq).trans_eq (Real.sqrt_sq (by linarith [hC₁_ge]))
@@ -4470,7 +4799,7 @@ lemma maximal_ext_unit_flow_and_ball_limits
           fun s _ => ((hΨ_V_props x hxW).2 s).2.2.2 i
         have hv_bd : ∀ s ∈ uIcc 0 t, |V_L (Ψ_V s x) i| ≤ C₁ := by
           intro s _
-          have hv_sq := (hVL_along s).1
+          have hv_sq := (hv s).1
           have hv_norm : euclidNorm3 (V_L (Ψ_V s x)) ≤ C₁ := by
             rw [euclidNorm3_eq_sqrt]
             exact (Real.sqrt_le_sqrt hv_sq).trans_eq (Real.sqrt_sq (by linarith [hC₁_ge]))
@@ -4490,520 +4819,27 @@ lemma maximal_ext_unit_flow_and_ball_limits
   · intro x hx
     exact hVL_est_of_orb x (hUL_sdiff_sub_WL hx) fun θ =>
       (horb_K (φ_L x) ⟨hx.1, hx.2⟩ θ).1.1
-  · intro r₀ hr₀_pos hr₀_le c R hR_pos hball_sub
-    have hball_in_UL_sdiff : euclidBall3 c R ⊆ U_L \ H_L := by
-      intro x hx
-      obtain ⟨hx_2r, hx_notH⟩ := hball_sub hx
-      refine ⟨h4r_sub_UL ((mem_euclidClosedBall3_iff_norm (by positivity)).mpr ?_), hx_notH⟩
-      have h1 := (mem_euclidBall3_iff_norm (by positivity)).mp hx_2r
-      linarith
-    have hball_conv : Convex ℝ (euclidBall3 c R) := by
-      intro x hx y hy a b ha hb hab
-      rw [mem_euclidBall3_iff_norm hR_pos] at hx hy ⊢
-      have hrew : (a • x + b • y) - c = a • (x - c) + b • (y - c) := by
-        calc (a • x + b • y) - c = (a • x + b • y) - (a + b) • c := by rw [hab, one_smul]
-          _ = a • (x - c) + b • (y - c) := by rw [add_smul]; ext i; simp; ring
-      rw [hrew]
-      calc euclidNorm3 (a • (x - c) + b • (y - c))
-          ≤ euclidNorm3 (a • (x - c)) + euclidNorm3 (b • (y - c)) := euclidNorm3_add_le _ _
-        _ = a * euclidNorm3 (x - c) + b * euclidNorm3 (y - c) := by
-            rw [euclidNorm3_smul, euclidNorm3_smul, abs_of_nonneg ha, abs_of_nonneg hb]
-        _ < a * R + b * R := by
-            rcases eq_or_lt_of_le ha with rfl | ha_pos
-            · simp at hab; subst hab; simp [hy]
-            · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left hx ha_pos)
-                (mul_le_mul_of_nonneg_left hy.le hb)
-        _ = R := by rw [← add_mul, hab, one_mul]
-    -- Lipschitz estimate for `V_L` on `euclidBall3 c R`
-    have hVL_lip_ball : ∀ x ∈ euclidBall3 c R, ∀ y ∈ euclidBall3 c R,
-        euclidNorm3 (V_L y - V_L x) ≤ 6 * C₁ * euclidNorm3 (y - x) := by
-      intro x hx y hy
-      have hcoord : ∀ i : Fin 3, |(V_L y - V_L x) i| ≤ 3 * C₁ * euclidNorm3 (y - x) := by
-        intro i
-        have hdiff_on : ∀ z ∈ euclidBall3 c R, DifferentiableAt ℝ (fun w => V_L w i) z :=
-          fun z hz =>
-            ((((coordCLM3 i).contDiff.comp_contDiffOn hVL_cd).contDiffAt
-              (hW_L_open.mem_nhds (hUL_sdiff_sub_WL (hball_in_UL_sdiff hz)))).of_le
-              (by simp)).differentiableAt one_ne_zero
-        let seg : ℝ → Vec3 := fun u => x + u • (y - x)
-        have hseg_mem : ∀ u ∈ Icc (0 : ℝ) 1, seg u ∈ euclidBall3 c R := by
-          intro u hu
-          have hrew : seg u = (1 - u) • x + u • y := by
-            dsimp [seg]; ext k; simp; ring
-          rw [hrew]
-          exact hball_conv hx hy (by linarith [hu.2]) hu.1 (by ring)
-        have hseg_hd : ∀ u ∈ uIcc (0 : ℝ) 1,
-            HasDerivAt (fun r => V_L (seg r) i)
-              (∑ j : Fin 3, (y - x) j * pderiv3 j (fun w => V_L w i) (seg u)) u := by
-          intro u hu
-          rw [Set.uIcc_of_le zero_le_one] at hu
-          have hcurve : ∀ j : Fin 3, HasDerivAt (fun r => seg r j) ((y - x) j) u := fun j => by
-            dsimp [seg]
-            simpa using ((hasDerivAt_id u).mul_const ((y - x) j)).const_add (x j)
-          have hd := hasDerivAt_comp_vec3 (hdiff_on (seg u) (hseg_mem u hu)) hcurve
-          exact hd.congr_deriv (by unfold dirDeriv3; rfl)
-        have hseg_bd : ∀ u ∈ uIcc (0 : ℝ) 1,
-            |∑ j : Fin 3, (y - x) j * pderiv3 j (fun w => V_L w i) (seg u)| ≤
-              3 * C₁ * euclidNorm3 (y - x) := by
-          intro u hu
-          rw [Set.uIcc_of_le zero_le_one] at hu
-          have hz_sdiff := hball_in_UL_sdiff (hseg_mem u hu)
-          have hpd := (hVL_est_of_orb (seg u) (hUL_sdiff_sub_WL hz_sdiff) fun θ =>
-            (horb_K (φ_L (seg u)) ⟨hz_sdiff.1, hz_sdiff.2⟩ θ).1.1).2.1
-          refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-          have hj : ∀ j : Fin 3,
-              |(y - x) j * pderiv3 j (fun w => V_L w i) (seg u)| ≤
-                C₁ * euclidNorm3 (y - x) := fun j => by
-            rw [abs_mul, mul_comm |(y - x) j|]
-            have h1 := (norm_le_pi_norm (y - x) j).trans (norm_pi_le_euclidNorm3 _)
-            rw [Real.norm_eq_abs] at h1
-            exact mul_le_mul (hpd i j) h1 (abs_nonneg _) (by linarith [hC₁_ge])
-          have hsum := Finset.sum_le_sum (s := univ) fun j _ => hj j
-          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-            Nat.cast_ofNat] at hsum
-          linarith
-        have hmvt := abs_sub_le_of_hasDerivAt_uIcc hseg_hd hseg_bd
-        have hs0 : seg 0 = x := by dsimp [seg]; simp
-        have hs1 : seg 1 = y := by dsimp [seg]; simp
-        rw [hs0, hs1, sub_zero, abs_of_pos zero_lt_one, mul_one] at hmvt
-        simpa using hmvt
-      refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
-      have hpi : ‖V_L y - V_L x‖ ≤ 3 * C₁ * euclidNorm3 (y - x) :=
-        (pi_norm_le_iff_of_nonneg
-          (mul_nonneg (by linarith [hC₁_ge]) (euclidNorm3_nonneg _))).mpr fun i => by
-          simpa [Real.norm_eq_abs] using hcoord i
-      linarith
-    -- Lipschitz estimate for `Ψ_V t` on `euclidBall3 c R`
-    have hΨ_lip_ball : ∀ t : ℝ, ∀ x ∈ euclidBall3 c R, ∀ y ∈ euclidBall3 c R,
-        euclidNorm3 (Ψ_V t y - Ψ_V t x) ≤
-          2 * Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) := by
-      intro t x hx y hy
-      let seg : ℝ → Vec3 := fun u => x + u • (y - x)
-      have hseg_mem : ∀ u ∈ Icc (0 : ℝ) 1, seg u ∈ euclidBall3 c R := by
-        intro u hu
-        have hrew : seg u = (1 - u) • x + u • y := by
-          dsimp [seg]; ext k; simp; ring
-        rw [hrew]
-        exact hball_conv hx hy (by linarith [hu.2]) hu.1 (by ring)
-      have hΨt_diff : ∀ z ∈ W_L, DifferentiableAt ℝ (Ψ_V t) z := fun z hz => by
-        have hp : ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => Ψ_V p.1 p.2) (t, z) :=
-          hΨ_V_smooth.contDiffAt ((isOpen_univ.prod hW_L_open).mem_nhds ⟨trivial, hz⟩)
-        exact ((hp.comp z (contDiffAt_const.prodMk contDiffAt_id)).of_le
-          (by simp)).differentiableAt one_ne_zero
-      have hcoord : ∀ i : Fin 3,
-          |(Ψ_V t y - Ψ_V t x) i| ≤ Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) := by
-        intro i
-        have hseg_hd : ∀ u ∈ uIcc (0 : ℝ) 1,
-            HasDerivAt (fun r => Ψ_V t (seg r) i) (fderiv ℝ (Ψ_V t) (seg u) (y - x) i) u := by
-          intro u hu
-          rw [Set.uIcc_of_le zero_le_one] at hu
-          have hzW : seg u ∈ W_L := hUL_sdiff_sub_WL (hball_in_UL_sdiff (hseg_mem u hu))
-          have hcurve : ∀ j : Fin 3, HasDerivAt (fun r => seg r j) ((y - x) j) u := fun j => by
-            dsimp [seg]
-            simpa using ((hasDerivAt_id u).mul_const ((y - x) j)).const_add (x j)
-          have hΨti_diff : DifferentiableAt ℝ (fun z => Ψ_V t z i) (seg u) :=
-            ((coordCLM3 i).differentiableAt.comp (seg u) (hΨt_diff (seg u) hzW))
-          have hd := hasDerivAt_comp_vec3 hΨti_diff hcurve
-          refine hd.congr_deriv ?_
-          have h1 : dirDeriv3 (fun z => Ψ_V t z i) (seg u) (y - x) =
-              fderiv ℝ (fun z => Ψ_V t z i) (seg u) (y - x) := by
-            rw [fderiv_apply_eq_sum_pderiv3]; rfl
-          rw [h1]
-          have h2 := ((coordCLM3 i).hasFDerivAt.comp (seg u) (hΨt_diff (seg u) hzW).hasFDerivAt).fderiv
-          exact congr_arg (fun T : Vec3 →L[ℝ] ℝ => T (y - x)) h2
-        have hseg_bd : ∀ u ∈ uIcc (0 : ℝ) 1,
-            |fderiv ℝ (Ψ_V t) (seg u) (y - x) i| ≤
-              Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) := by
-          intro u hu
-          rw [Set.uIcc_of_le zero_le_one] at hu
-          have h1 := (norm_le_pi_norm (fderiv ℝ (Ψ_V t) (seg u) (y - x)) i).trans
-            (norm_pi_le_euclidNorm3 _)
-          rw [Real.norm_eq_abs] at h1
-          exact h1.trans ((hΨ_gron_and_taylor (seg u)
-            (hball_in_UL_sdiff (hseg_mem u hu)) t).1 (y - x))
-        have hmvt := abs_sub_le_of_hasDerivAt_uIcc hseg_hd hseg_bd
-        have hs0 : seg 0 = x := by dsimp [seg]; simp
-        have hs1 : seg 1 = y := by dsimp [seg]; simp
-        rw [hs0, hs1, sub_zero, abs_of_pos zero_lt_one, mul_one] at hmvt
-        simpa using hmvt
-      refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
-      have hpi : ‖Ψ_V t y - Ψ_V t x‖ ≤ Real.exp (3 * C₁ * |t|) * euclidNorm3 (y - x) :=
-        (pi_norm_le_iff_of_nonneg
-          (mul_nonneg (Real.exp_nonneg _) (euclidNorm3_nonneg _))).mpr fun i => by
-          simpa [Real.norm_eq_abs] using hcoord i
-      linarith
-    refine ⟨hVL_lip_ball, fun p hp_HL hp_dist => ?_⟩
-    -- Canonical radial sequence `x_seq k = p + (1 / (k + 2)) • (c - p) ∈ euclidBall3 c R` converging to `p`
-    let x_seq : ℕ → Vec3 := fun k => p + (1 / ((k : ℝ) + 2)) • (c - p)
-    have hx_in_ball : ∀ k : ℕ, x_seq k ∈ euclidBall3 c R := by
-      intro k
-      rw [mem_euclidBall3_iff_norm hR_pos]
-      have hrew : x_seq k - c = (1 - 1 / ((k : ℝ) + 2)) • (p - c) := by
-        dsimp [x_seq]; ext i; simp; ring
-      have hcoeff_pos : 0 < 1 - 1 / ((k : ℝ) + 2) := by
-        have hk : (1 : ℝ) < (k : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-        have : 1 / ((k : ℝ) + 2) < 1 := (div_lt_one (by positivity)).mpr hk
-        linarith
-      have hcoeff_lt1 : 1 - 1 / ((k : ℝ) + 2) < 1 := by
-        have : 0 < 1 / ((k : ℝ) + 2) := by positivity
-        linarith
-      rw [hrew, euclidNorm3_smul, abs_of_pos hcoeff_pos, hp_dist]
-      nlinarith
-    have hx_tend : Tendsto x_seq atTop (𝓝 p) := by
-      have hinv0 : Tendsto (fun k : ℕ => ((k : ℝ) + 2)⁻¹) atTop (𝓝 (0 : ℝ)) :=
-        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).inv_tendsto_atTop
-      have hsmul0 : Tendsto (fun k : ℕ => (1 / ((k : ℝ) + 2)) • (c - p)) atTop (𝓝 (0 : Vec3)) := by
-        simpa only [one_div, zero_smul] using hinv0.smul_const (c - p)
-      have hadd := (tendsto_const_nhds (x := p)).add hsmul0
-      simpa only [add_zero] using hadd
-    -- Cauchy convergence in `ℝ³` for `V_L (x_seq k)` and `Ψ_V t (x_seq k)`
-    have hV_cauchy : CauchySeq (fun k => V_L (x_seq k)) := by
-      rw [Metric.cauchySeq_iff]
-      intro ε hε
-      have h_tend := Metric.tendsto_atTop.mp hx_tend (ε / (36 * C₁)) (by positivity)
-      obtain ⟨N, hN⟩ := h_tend
-      refine ⟨N, fun m hm n hn => ?_⟩
-      rw [dist_eq_norm]
-      refine lt_of_le_of_lt (norm_pi_le_euclidNorm3 _)
-        (lt_of_le_of_lt (hVL_lip_ball (x_seq n) (hx_in_ball n) (x_seq m) (hx_in_ball m)) ?_)
-      have hmn : dist (x_seq m) (x_seq n) < 2 * (ε / (36 * C₁)) :=
-        (dist_triangle_right _ _ p).trans_lt (by linarith [hN m hm, hN n hn])
-      rw [dist_eq_norm] at hmn
-      have heucl : euclidNorm3 (x_seq m - x_seq n) ≤ 2 * ‖x_seq m - x_seq n‖ :=
-        euclidNorm3_le_two_mul_norm_pi _
-      have hC_pos : 0 < C₁ := by linarith [hC₁_ge]
-      have : 6 * C₁ * (4 * (ε / (36 * C₁))) = (2 / 3 : ℝ) * ε := by
-        field_simp [ne_of_gt hC_pos]; ring
-      nlinarith
-    obtain ⟨V_p, hVp_lim⟩ := cauchySeq_tendsto_of_complete hV_cauchy
-    have hΨ_cauchy : ∀ t : ℝ, CauchySeq (fun k => Ψ_V t (x_seq k)) := by
-      intro t
-      rw [Metric.cauchySeq_iff]
-      intro ε hε
-      let L_t : ℝ := 2 * Real.exp (3 * C₁ * |t|)
-      have hLt_pos : 0 < L_t := by dsimp [L_t]; positivity
-      obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hx_tend (ε / (4 * L_t)) (by positivity)
-      refine ⟨N, fun m hm n hn => ?_⟩
-      rw [dist_eq_norm]
-      refine lt_of_le_of_lt (norm_pi_le_euclidNorm3 _)
-        (lt_of_le_of_lt (hΨ_lip_ball t (x_seq n) (hx_in_ball n) (x_seq m) (hx_in_ball m)) ?_)
-      have hmn : dist (x_seq m) (x_seq n) < 2 * (ε / (4 * L_t)) :=
-        (dist_triangle_right _ _ p).trans_lt (by linarith [hN m hm, hN n hn])
-      rw [dist_eq_norm] at hmn
-      have heucl := euclidNorm3_le_two_mul_norm_pi (x_seq m - x_seq n)
-      have hmul : L_t * (4 * (ε / (4 * L_t))) = ε := by
-        field_simp [ne_of_gt hLt_pos]
-      change L_t * euclidNorm3 (x_seq m - x_seq n) < ε
-      have h1 : euclidNorm3 (x_seq m - x_seq n) < 4 * (ε / (4 * L_t)) := by linarith
-      nlinarith
-    choose p_flow hp_flow_lim using fun t => cauchySeq_tendsto_of_complete (hΨ_cauchy t)
-    -- Independence of sequence `z_seq ∈ euclidBall3 c R` with `z_seq → p`
-    have hV_any_seq : ∀ z_seq : ℕ → Vec3,
-        (∀ k : ℕ, z_seq k ∈ euclidBall3 c R) →
-        Tendsto z_seq atTop (𝓝 p) →
-        Tendsto (fun k => V_L (z_seq k)) atTop (𝓝 V_p) := by
-      intro z_seq hz_in hz_tend
-      have hdiff0 : Tendsto (fun k => V_L (z_seq k) - V_L (x_seq k)) atTop (𝓝 0) := by
-        rw [Metric.tendsto_atTop]
-        intro ε hε
-        have hzx : Tendsto (fun k => z_seq k - x_seq k) atTop (𝓝 0) := by
-          simpa using hz_tend.sub hx_tend
-        obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hzx (ε / (18 * C₁)) (by positivity)
-        refine ⟨N, fun k hk => ?_⟩
-        rw [dist_zero_right]
-        refine lt_of_le_of_lt (norm_pi_le_euclidNorm3 _)
-          (lt_of_le_of_lt (hVL_lip_ball (x_seq k) (hx_in_ball k) (z_seq k) (hz_in k)) ?_)
-        have hk_lt := hN k hk
-        rw [dist_zero_right] at hk_lt
-        have heucl := euclidNorm3_le_two_mul_norm_pi (z_seq k - x_seq k)
-        have hC_pos : 0 < C₁ := by linarith [hC₁_ge]
-        have : 6 * C₁ * (2 * (ε / (18 * C₁))) = (2 / 3 : ℝ) * ε := by
-          field_simp [ne_of_gt hC_pos]; ring
-        nlinarith
-      simpa using hdiff0.add hVp_lim
-    -- Norm and `h_L`-unit-timelike property of `V_p`
-    have hVp_sq : euclidSqFin 3 V_p ≤ C₁ ^ 2 := by
-      have hsq_cont : Continuous (euclidSqFin 3) := by
-        simpa [sub_zero] using (contDiff_euclidSqFin_sub 3 0).continuous
-      have ht : Tendsto (fun k => euclidSqFin 3 (V_L (x_seq k))) atTop (𝓝 (euclidSqFin 3 V_p)) :=
-        (hsq_cont.tendsto V_p).comp hVp_lim
-      exact le_of_tendsto ht (Filter.Eventually.of_forall fun k => by
-        have hxs := hball_in_UL_sdiff (hx_in_ball k)
-        exact (hVL_est_of_orb (x_seq k) (hUL_sdiff_sub_WL hxs) fun θ =>
-          (horb_K (φ_L (x_seq k)) ⟨hxs.1, hxs.2⟩ θ).1.1).1)
-    have hp_in_UL : p ∈ U_L := by
-      have hc_2r : c ∈ euclidBall3 0 (2 * r₀) := (hball_sub (mem_euclidBall3_self c hR_pos)).1
-      have hR_le_2r : R ≤ 2 * r₀ := by
-        by_contra hgt; push Not at hgt
-        -- If `R > 2 * r₀`, pick a point in `euclidBall3 c R` outside `euclidBall3 0 (2 * r₀)`
-        by_cases hc0 : c = 0
-        · subst hc0
-          let z : Vec3 := ![2 * r₀, 0, 0]
-          have hz_in : z ∈ euclidBall3 0 R := by
-            refine ⟨hR_pos, ?_⟩
-            dsimp [z]; unfold euclidSqFin; simp [Fin.sum_univ_three]
-            nlinarith [hr₀_pos]
-          have hz_2r := (hball_sub hz_in).1.2
-          dsimp [z] at hz_2r; unfold euclidSqFin at hz_2r; simp [Fin.sum_univ_three] at hz_2r
-        · have hcn_pos : 0 < euclidNorm3 c :=
-            lt_of_le_of_ne (euclidNorm3_nonneg c) fun h =>
-              hc0 ((euclidNorm3_eq_zero_iff c).mp h.symm)
-          let u : Vec3 := (euclidNorm3 c)⁻¹ • c
-          let z : Vec3 := c + ((2 * r₀) • u)
-          have hu_norm : euclidNorm3 u = 1 := by
-            dsimp [u]; rw [euclidNorm3_smul, abs_of_pos (inv_pos.mpr hcn_pos),
-              inv_mul_cancel₀ (ne_of_gt hcn_pos)]
-          have hz_in : z ∈ euclidBall3 c R := by
-            rw [mem_euclidBall3_iff_norm hR_pos]
-            dsimp [z]; rw [add_sub_cancel_left, euclidNorm3_smul,
-              abs_of_pos (by positivity : 0 < 2 * r₀), hu_norm, mul_one]
-            exact hgt
-          have hz_2r := (mem_euclidBall3_iff_norm (by positivity)).mp (hball_sub hz_in).1
-          rw [sub_zero] at hz_2r
-          have hz_eq : z = (euclidNorm3 c + 2 * r₀) • u := by
-            dsimp [z, u]; ext i; simp
-            have : c i = euclidNorm3 c * ((euclidNorm3 c)⁻¹ * c i) := by
-              field_simp [ne_of_gt hcn_pos]
-            linarith
-          rw [hz_eq, euclidNorm3_smul, abs_of_pos (by positivity), hu_norm, mul_one] at hz_2r
-          linarith
-      have hc_lt := (mem_euclidBall3_iff_norm (by positivity)).mp hc_2r
-      rw [sub_zero] at hc_lt
-      have hp_norm : euclidNorm3 p ≤ 4 * r_amb := by
-        have htri := euclidNorm3_triangle p c 0
-        rw [sub_zero, sub_zero, hp_dist] at htri
-        linarith
-      exact h4r_sub_UL ((mem_euclidClosedBall3_iff_norm (by positivity)).mpr
-        (by rwa [sub_zero]))
-    have hVp_quad : quadForm3 (h_L p) V_p = -1 := by
-      have hhL_cont : ∀ a b : Fin 3, ContinuousAt (fun y => h_L y a b) p := by
-        intro a b
-        have : (fun y => h_L y a b) =
-            fun y => ∑ r : Fin 3, ∑ s : Fin 3,
-              L r a * quotientMetric3 S (φ_L y) r s * L s b := by
-          ext y; dsimp [h_L]
-          simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]; ring
-        rw [this]
-        have hq_Ω : φ_L p ∈ S.Ω₃ := S.Q_sub_Ω₃ (hU_amb_erg hp_in_UL).1
-        refine tendsto_finsetSum univ fun r _ => tendsto_finsetSum univ fun s _ => ?_
-        have hqm_ca : ContinuousAt (fun z => quotientMetric3 S z r s) (φ_L p) :=
-          (contDiffOn_quotientMetric3 S r s).continuousOn.continuousAt (S.isOpen_Ω₃.mem_nhds hq_Ω)
-        exact ((continuousAt_const.mul (hqm_ca.comp hφ_cd.continuous.continuousAt)).mul
-          continuousAt_const)
-      have hqf_tend : Tendsto (fun k => quadForm3 (h_L (x_seq k)) (V_L (x_seq k)))
-          atTop (𝓝 (quadForm3 (h_L p) V_p)) := by
-        unfold quadForm3 bilinForm3
-        exact tendsto_finsetSum univ fun a _ => tendsto_finsetSum univ fun b _ =>
-          ((((continuous_apply a).tendsto V_p).comp hVp_lim).mul
-            ((hhL_cont a b).tendsto.comp hx_tend)).mul
-            (((continuous_apply b).tendsto V_p).comp hVp_lim)
-      have hfn_neg1 : (fun k => quadForm3 (h_L (x_seq k)) (V_L (x_seq k))) = fun _ => (-1 : ℝ) := by
-        ext k
-        have hxs := hball_in_UL_sdiff (hx_in_ball k)
-        exact (hVL_est_of_orb (x_seq k) (hUL_sdiff_sub_WL hxs) fun θ =>
-          (horb_K (φ_L (x_seq k)) ⟨hxs.1, hxs.2⟩ θ).1.1).2.2.2
-      rw [hfn_neg1] at hqf_tend
-      exact tendsto_nhds_unique hqf_tend tendsto_const_nhds
-    -- `p_flow 0 = p`, `p_flow t ∈ H_L`, and quadratic Taylor estimate for `|t| ≤ r₀ / (2 * C₁)`
-    have hp_flow0 : p_flow 0 = p := by
-      have hfn0 : (fun k => Ψ_V 0 (x_seq k)) = x_seq := by
-        funext k
-        exact (hΨ_V_props (x_seq k) (hUL_sdiff_sub_WL (hball_in_UL_sdiff (hx_in_ball k)))).1
-      have ht0 := hp_flow_lim 0
-      rw [hfn0] at ht0
-      exact tendsto_nhds_unique ht0 hx_tend
-    have hp_flow_lip : ∀ t₁ t₂ : ℝ, euclidNorm3 (p_flow t₂ - p_flow t₁) ≤ 2 * C₁ * |t₂ - t₁| := by
-      intro t₁ t₂
-      have hlim_diff : Tendsto (fun k => euclidNorm3 (Ψ_V t₂ (x_seq k) - Ψ_V t₁ (x_seq k)))
-          atTop (𝓝 (euclidNorm3 (p_flow t₂ - p_flow t₁))) :=
-        (continuous_euclidNorm3.tendsto _).comp ((hp_flow_lim t₂).sub (hp_flow_lim t₁))
-      refine le_of_tendsto hlim_diff (Filter.Eventually.of_forall fun k => ?_)
-      have hxk_sdiff := hball_in_UL_sdiff (hx_in_ball k)
-      have hxk_W := hUL_sdiff_sub_WL hxk_sdiff
-      have hcoord : ∀ i : Fin 3,
-          |(Ψ_V t₂ (x_seq k) - Ψ_V t₁ (x_seq k)) i| ≤ C₁ * |t₂ - t₁| := by
-        intro i
-        have hhd_s : ∀ s ∈ uIcc t₁ t₂,
-            HasDerivAt (fun r => Ψ_V r (x_seq k) i) (V_L (Ψ_V s (x_seq k)) i) s :=
-          fun s _ => ((hΨ_V_props (x_seq k) hxk_W).2 s).2.2.2 i
-        have hbd_s : ∀ s ∈ uIcc t₁ t₂, |V_L (Ψ_V s (x_seq k)) i| ≤ C₁ := by
-          intro s _
-          have horb_s : ∀ α : ℝ, Φ₃ α (φ_L (Ψ_V s (x_seq k))) ∈ K_orb := fun α => by
-            rw [((hΨ_V_props (x_seq k) hxk_W).2 s).1]
-            exact (horb_K (φ_L (x_seq k)) ⟨hxk_sdiff.1, hxk_sdiff.2⟩ (s / ρ (φ_L (x_seq k)))).2 α
-          have hv_sq := (hVL_est_of_orb (Ψ_V s (x_seq k))
-            ((hΨ_V_props (x_seq k) hxk_W).2 s).2.1 horb_s).1
-          have hv_norm : euclidNorm3 (V_L (Ψ_V s (x_seq k))) ≤ C₁ := by
-            rw [euclidNorm3_eq_sqrt]
-            exact (Real.sqrt_le_sqrt hv_sq).trans_eq (Real.sqrt_sq (by linarith [hC₁_ge]))
-          have h1 := (norm_le_pi_norm (V_L (Ψ_V s (x_seq k))) i).trans (norm_pi_le_euclidNorm3 _)
-          rw [Real.norm_eq_abs] at h1
-          exact h1.trans hv_norm
-        simpa using abs_sub_le_of_hasDerivAt_uIcc hhd_s hbd_s
-      refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
-      have hpi : ‖Ψ_V t₂ (x_seq k) - Ψ_V t₁ (x_seq k)‖ ≤ C₁ * |t₂ - t₁| :=
-        (pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => by
-          simpa [Real.norm_eq_abs] using hcoord i
-      linarith
-    have hp_flow_est : ∀ t : ℝ, |t| ≤ r₀ / (2 * C₁) →
-        p_flow t ∈ H_L ∧
-        euclidNorm3 (p_flow t - (p + t • V_p)) ≤ 6 * C₁ ^ 2 * t ^ 2 := by
-      intro t ht_le
-      have hcoord_tay : ∀ i : Fin 3,
-          |(p_flow t - (p + t • V_p)) i| ≤ 3 * C₁ ^ 2 * t ^ 2 := by
-        intro i
-        have ht_lim : Tendsto
-            (fun k => |Ψ_V t (x_seq k) i - (x_seq k i + t * V_L (x_seq k) i)|)
-            atTop (𝓝 |(p_flow t - (p + t • V_p)) i|) := by
-          have h1 := ((continuous_apply i).tendsto (p_flow t)).comp (hp_flow_lim t)
-          have h2 := ((continuous_apply i).tendsto p).comp hx_tend
-          have h3 := (tendsto_const_nhds (x := t)).mul (((continuous_apply i).tendsto V_p).comp hVp_lim)
-          exact continuous_abs.continuousAt.tendsto.comp (h1.sub (h2.add h3))
-        exact le_of_tendsto ht_lim (Filter.Eventually.of_forall fun k =>
-          (hΨ_gron_and_taylor (x_seq k) (hball_in_UL_sdiff (hx_in_ball k)) t).2.1 i)
-      have hnorm_tay : euclidNorm3 (p_flow t - (p + t • V_p)) ≤ 6 * C₁ ^ 2 * t ^ 2 := by
-        refine (euclidNorm3_le_two_mul_norm_pi _).trans ?_
-        have hpi : ‖p_flow t - (p + t • V_p)‖ ≤ 3 * C₁ ^ 2 * t ^ 2 :=
-          (pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => by
-            simpa [Real.norm_eq_abs] using hcoord_tay i
-        linarith
-      -- Displacement bound `euclidNorm3 (p_flow t - p) ≤ 2 * C₁ * |t| ≤ r₀` keeps `p_flow t ∈ U_L`
-      have hdisp_le : euclidNorm3 (p_flow t - p) ≤ r₀ := by
-        have ht_disp : Tendsto (fun k => euclidNorm3 (Ψ_V t (x_seq k) - x_seq k))
-            atTop (𝓝 (euclidNorm3 (p_flow t - p))) :=
-          (continuous_euclidNorm3.tendsto _).comp ((hp_flow_lim t).sub hx_tend)
-        have hle_2C : euclidNorm3 (p_flow t - p) ≤ 2 * C₁ * |t| :=
-          le_of_tendsto ht_disp (Filter.Eventually.of_forall fun k =>
-            (hΨ_gron_and_taylor (x_seq k) (hball_in_UL_sdiff (hx_in_ball k)) t).2.2)
-        have h2Ct : 2 * C₁ * |t| ≤ r₀ := by
-          have hpos : 0 < 2 * C₁ := by linarith [hC₁_ge]
-          have := (le_div_iff₀ hpos).mp ht_le
-          linarith
-        exact hle_2C.trans h2Ct
-      -- Note `p ∈ closure (euclidBall3 c R) ⊆ euclidClosedBall3 0 (2 * r₀)`
-      have hp_le_2r : euclidNorm3 p ≤ 2 * r₀ := by
-        have hpn_tend : Tendsto (fun k => euclidNorm3 (x_seq k)) atTop (𝓝 (euclidNorm3 p)) :=
-          (continuous_euclidNorm3.tendsto p).comp hx_tend
-        exact le_of_tendsto hpn_tend (Filter.Eventually.of_forall fun k => by
-          have h1 := (mem_euclidBall3_iff_norm (by positivity)).mp
-            (hball_sub (hx_in_ball k)).1
-          simpa using h1.le)
-      have hpflow_in_UL : p_flow t ∈ U_L := by
-        refine h4r_sub_UL ((mem_euclidClosedBall3_iff_norm (by positivity)).mpr ?_)
-        rw [sub_zero]
-        have htri := euclidNorm3_triangle (p_flow t) p 0
-        simp only [sub_zero] at htri
-        linarith [hr₀_pos, hr₀_le]
-      -- `p_flow t ∈ H_L`: otherwise `p_flow t ∈ U_L \ H_L ⊆ W_L` and `Ψ_V (-t)` continuity forces `p ∈ W_L`
-      have hpflow_HL : p_flow t ∈ H_L := by
-        by_contra hnot_HL
-        have hpt_W : p_flow t ∈ W_L := hUL_sdiff_sub_WL ⟨hpflow_in_UL, hnot_HL⟩
-        have hΨ_neg_ca : ContinuousAt (Ψ_V (-t)) (p_flow t) := by
-          have hp_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun q : ℝ × Vec3 => Ψ_V q.1 q.2) (-t, p_flow t) :=
-            hΨ_V_smooth.contDiffAt ((isOpen_univ.prod hW_L_open).mem_nhds ⟨trivial, hpt_W⟩)
-          exact (hp_cd.comp (p_flow t) (contDiffAt_const.prodMk contDiffAt_id)).continuousAt
-        have hback_lim : Tendsto (fun k => Ψ_V (-t) (Ψ_V t (x_seq k))) atTop
-            (𝓝 (Ψ_V (-t) (p_flow t))) :=
-          hΨ_neg_ca.tendsto.comp (hp_flow_lim t)
-        have hfn_id : (fun k => Ψ_V (-t) (Ψ_V t (x_seq k))) = x_seq := by
-          funext k
-          exact ((hΨ_V_props (x_seq k)
-            (hUL_sdiff_sub_WL (hball_in_UL_sdiff (hx_in_ball k)))).2 t).2.2.1
-        rw [hfn_id] at hback_lim
-        have hp_eq_back : p = Ψ_V (-t) (p_flow t) := tendsto_nhds_unique hx_tend hback_lim
-        have hp_W : p ∈ W_L := by
-          rw [hp_eq_back]; exact ((hΨ_V_props (p_flow t) hpt_W).2 (-t)).2.1
-        exact hHL_disj_WL p hp_HL hp_W
-      exact ⟨hpflow_HL, hnorm_tay⟩
-    -- Tangency `euclidDot3 (c - p) V_p = 0` from `|p_flow t - c|² ≥ R²` for small `t ≠ 0`
-    have htang : euclidDot3 (c - p) V_p = 0 := by
-      let t_max : ℝ := r₀ / (2 * C₁)
-      have ht_max_pos : 0 < t_max := by dsimp [t_max]; positivity
-      have hineq : ∀ t : ℝ, |t| ≤ t_max →
-          2 * t * euclidDot3 (p - c) V_p +
-            (C₁ ^ 2 + 12 * R * C₁ ^ 2 + 12 * C₁ ^ 3 * t_max + 36 * C₁ ^ 4 * t_max ^ 2) * t ^ 2 ≥ 0 := by
-        intro t ht
-        obtain ⟨hpt_H, hrem_le⟩ := hp_flow_est t ht
-        have hpt_ge_R : R ^ 2 ≤ euclidSqFin 3 (p_flow t - c) := by
-          by_contra hlt; push Not at hlt
-          exact (hball_sub ⟨hR_pos, hlt⟩).2 hpt_H
-        let rem : Vec3 := p_flow t - (p + t • V_p)
-        have hrew : p_flow t - c = ((p - c) + t • V_p) + rem := by
-          dsimp [rem]; abel
-        rw [hrew, euclidSq3_add, euclidSq3_add, euclidSq3_smul] at hpt_ge_R
-        have hpc_sq : euclidSqFin 3 (p - c) = R ^ 2 := by
-          rw [← sq_euclidNorm3', hp_dist]
-        have hdot1 : euclidDot3 (p - c) (t • V_p) = t * euclidDot3 (p - c) V_p := by
-          unfold euclidDot3; simp only [Pi.smul_apply, smul_eq_mul, Fin.sum_univ_three]; ring
-        have hVp_norm : euclidNorm3 V_p ≤ C₁ := by
-          rw [euclidNorm3_eq_sqrt]
-          exact (Real.sqrt_le_sqrt hVp_sq).trans_eq (Real.sqrt_sq (by linarith [hC₁_ge]))
-        have hlin_norm : euclidNorm3 ((p - c) + t • V_p) ≤ R + |t| * C₁ := by
-          refine (euclidNorm3_add_le _ _).trans ?_
-          rw [hp_dist, euclidNorm3_smul]
-          exact add_le_add_right (mul_le_mul_of_nonneg_left hVp_norm (abs_nonneg t)) R
-        have hdot2 : 2 * euclidDot3 ((p - c) + t • V_p) rem ≤
-            2 * (R + t_max * C₁) * (6 * C₁ ^ 2 * t ^ 2) := by
-          have hcs := le_trans (le_abs_self _) (abs_euclidDot3_le ((p - c) + t • V_p) rem)
-          rw [← euclidNorm3_eq_sqrt, ← euclidNorm3_eq_sqrt] at hcs
-          have h1 : euclidNorm3 ((p - c) + t • V_p) ≤ R + t_max * C₁ :=
-            hlin_norm.trans (add_le_add_right
-              (mul_le_mul_of_nonneg_right ht (by linarith [hC₁_ge])) R)
-          have h2 := mul_le_mul h1 hrem_le (euclidNorm3_nonneg rem) (by positivity)
-          linarith
-        have hrem_sq : euclidSqFin 3 rem ≤ 36 * C₁ ^ 4 * t_max ^ 2 * t ^ 2 := by
-          rw [← sq_euclidNorm3']
-          have h1 := mul_self_le_mul_self (euclidNorm3_nonneg rem) hrem_le
-          have ht2 : t ^ 2 ≤ t_max ^ 2 := sq_le_sq.mpr (by rwa [abs_of_pos ht_max_pos])
-          have : (6 * C₁ ^ 2 * t ^ 2) * (6 * C₁ ^ 2 * t ^ 2) =
-              36 * C₁ ^ 4 * t ^ 2 * t ^ 2 := by ring
-          rw [this] at h1
-          calc euclidNorm3 rem ^ 2
-              ≤ 36 * C₁ ^ 4 * t ^ 2 * t ^ 2 := by simpa [sq] using h1
-            _ ≤ 36 * C₁ ^ 4 * t_max ^ 2 * t ^ 2 := by
-                have := mul_le_mul_of_nonneg_right
-                  (mul_le_mul_of_nonneg_left ht2 (by positivity : 0 ≤ 36 * C₁ ^ 4))
-                  (sq_nonneg t)
-                linarith
-        have hVp_t2 : t ^ 2 * euclidSqFin 3 V_p ≤ C₁ ^ 2 * t ^ 2 := by
-          have := mul_le_mul_of_nonneg_left hVp_sq (sq_nonneg t)
-          linarith
-        rw [hpc_sq, hdot1] at hpt_ge_R
-        linarith
-      let K_tay : ℝ := C₁ ^ 2 + 12 * R * C₁ ^ 2 + 12 * C₁ ^ 3 * t_max + 36 * C₁ ^ 4 * t_max ^ 2
-      have hK_pos : 0 < K_tay := by dsimp [K_tay]; positivity
-      have hdot_le0 : euclidDot3 (p - c) V_p ≤ 0 := by
-        by_contra hpos; push Not at hpos
-        let t₁ : ℝ := -min t_max (euclidDot3 (p - c) V_p / K_tay)
-        have hm_pos : 0 < min t_max (euclidDot3 (p - c) V_p / K_tay) :=
-          lt_min ht_max_pos (div_pos hpos hK_pos)
-        have ht₁_abs : |t₁| ≤ t_max := by
-          dsimp [t₁]; rw [abs_neg, abs_of_pos hm_pos]; exact min_le_left _ _
-        have hi := hineq t₁ ht₁_abs
-        change 2 * t₁ * euclidDot3 (p - c) V_p + K_tay * t₁ ^ 2 ≥ 0 at hi
-        have hKt : K_tay * (-t₁) ≤ euclidDot3 (p - c) V_p := by
-          dsimp [t₁]; rw [neg_neg]
-          have : min t_max (euclidDot3 (p - c) V_p / K_tay) ≤ euclidDot3 (p - c) V_p / K_tay :=
-            min_le_right _ _
-          linarith [(le_div_iff₀ hK_pos).mp this]
-        have ht₁_neg : t₁ < 0 := by dsimp [t₁]; linarith
-        nlinarith
-      have hdot_ge0 : 0 ≤ euclidDot3 (p - c) V_p := by
-        by_contra hneg; push Not at hneg
-        let t₁ : ℝ := min t_max ((-euclidDot3 (p - c) V_p) / K_tay)
-        have ht₁_pos : 0 < t₁ := lt_min ht_max_pos (div_pos (by linarith) hK_pos)
-        have ht₁_abs : |t₁| ≤ t_max := by
-          rw [abs_of_pos ht₁_pos]; exact min_le_left _ _
-        have hi := hineq t₁ ht₁_abs
-        change 2 * t₁ * euclidDot3 (p - c) V_p + K_tay * t₁ ^ 2 ≥ 0 at hi
-        have hKt : K_tay * t₁ ≤ -euclidDot3 (p - c) V_p := by
-          have : t₁ ≤ (-euclidDot3 (p - c) V_p) / K_tay := min_le_right _ _
-          linarith [(le_div_iff₀ hK_pos).mp this]
-        nlinarith
-      have hpc0 : euclidDot3 (p - c) V_p = 0 := le_antisymm hdot_le0 hdot_ge0
-      have : euclidDot3 (c - p) V_p = -euclidDot3 (p - c) V_p := by
-        unfold euclidDot3; simp only [Pi.sub_apply, Fin.sum_univ_three]; ring
-      rw [this, hpc0, neg_zero]
-    exact ⟨V_p, p_flow, hV_any_seq, hVp_sq, hVp_quad, hp_flow0, hp_flow_lip, hp_flow_est, htang⟩
+  · have hhL_cont : ∀ p ∈ U_L, ∀ a b, ContinuousAt (fun y => h_L y a b) p := by
+      intro p hp_in_UL a b
+      have : (fun y => h_L y a b) =
+          fun y => ∑ r : Fin 3, ∑ s : Fin 3,
+            L r a * quotientMetric3 S (φ_L y) r s * L s b := by
+        ext y; dsimp [h_L]
+        simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three]; ring
+      rw [this]
+      have hq_Ω : φ_L p ∈ S.Ω₃ := S.Q_sub_Ω₃ (hU_amb_erg hp_in_UL).1
+      refine tendsto_finsetSum univ fun r _ => tendsto_finsetSum univ fun s _ => ?_
+      have hqm_ca : ContinuousAt (fun z => quotientMetric3 S z r s) (φ_L p) :=
+        (contDiffOn_quotientMetric3 S r s).continuousOn.continuousAt (S.isOpen_Ω₃.mem_nhds hq_Ω)
+      exact ((continuousAt_const.mul (hqm_ca.comp hφ_cd.continuous.continuousAt)).mul
+        continuousAt_const)
+    intro r₀ hr₀ hrle c R hR hball
+    exact timelike_flow_ball_limits hr_amb_pos hC₁_ge h4r_sub_UL hW_L_open
+      hUL_sdiff_sub_WL hHL_disj_WL hhL_cont hVL_cd (fun x hx => by
+        have hs := hVL_est_of_orb x (hUL_sdiff_sub_WL hx) fun θ =>
+          (horb_K (φ_L x) ⟨hx.1, hx.2⟩ θ).1.1
+        exact ⟨hs.1, hs.2.1, hs.2.2.2⟩) hΨ_V_smooth
+      (fun x hx => ⟨(hΨ_V_props x hx).1, fun t => ((hΨ_V_props x hx).2 t).2⟩)
+      (fun x hx s => (hVL_along x hx s).1) hΨ_gron_and_taylor hr₀ hrle hR hball
 
 end TruthMines.DegenerateErgoregionKillingExtension

@@ -11,6 +11,7 @@ are all constructed from the input vector bundle. Stacks Project, Lemmas
 42.36.1–2: the columns are powers of the first Chern class of O(1) applied to
 the flat pullback of integral cycles. The base can be singular or nonreduced. -/
 
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule localBasis)
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

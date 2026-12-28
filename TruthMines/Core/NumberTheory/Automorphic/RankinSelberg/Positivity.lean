@@ -148,7 +148,8 @@ private theorem trace_row (x : ℂ) (b : Multiset ℂ) (n : ℕ) :
     rw [Multiset.map_cons, powerTrace_cons, powerTrace_cons, star_add, mul_add, ih, mul_pow,
       star_pow]
 
-private theorem trace_eigenProducts (a b : Multiset ℂ) (n : ℕ) :
+/-- Power traces of the actual Hermitian pair eigenvalues factor. -/
+theorem trace_eigenProducts (a b : Multiset ℂ) (n : ℕ) :
     powerTrace (eigenProducts a b) n = powerTrace a n * star (powerTrace b n) := by
   induction a using Multiset.induction_on with
   | empty => simp [eigenProducts, powerTrace]

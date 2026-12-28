@@ -1,10 +1,10 @@
 schema_version = 1
 family = "diameter-six-polytopes-thirteen-facets"
-description = "Complete shortest-path type enumerations, independent CNF encoding verification, real-polytope controls, and cake_lpr certification records for simplicial polytope diameters (6,12,7), (5,12,8), and 414 of 486 types of (6,13,8)."
+description = "End-disjoint candidate shortest-path type enumerations (simplicial d-polytopes with n vertices / dual simple d-polytopes with n facets), sampled dual CNF writer verification, real-polytope controls, and recorded cake_lpr table checks for (6,12,7), (5,12,8), and 414 of 486 types of (6,13,8)."
 
 [[claims]]
 id = "path-type-enumeration-completeness"
-summary = "Canonical shortest-path type enumerations for (6,12,7), (5,12,8), (6,13,8), and (7,14,8) match independent brute-force labelled path counts."
+summary = "End-disjoint canonical shortest-path type enumerations (Klee-Walkup reduction, n vertices of simplicial d-polytope) for (6,12,7), (5,12,8), (6,13,8), and (7,14,8) match recorded brute-force labelled path counts (with (6,12,7) recomputed in standard tier)."
 tier = "standard"
 
 [[claims.inputs]]
@@ -71,7 +71,7 @@ expect_stdout_contains = ["FAIL", "d=6 n=12 k=7"]
 
 [[claims]]
 id = "cnf-encoding-and-cake-lpr-records"
-summary = "Dual independent CNF writers, exact real-polytope controls, and cake_lpr certification tables for (6,12,7), (5,12,8), and 414/486 types of (6,13,8)."
+summary = "Sampled dual independent CNF writer agreement, exact real-polytope controls, and syntax/verdict checks of recorded cake_lpr certification tables for (6,12,7), (5,12,8), and 414/486 types of (6,13,8)."
 tier = "standard"
 
 [[claims.inputs]]
