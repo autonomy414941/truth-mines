@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.TransverseKillingDriftReslicing5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingFullTorusTensors5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetInduction5
 
 @[expose] public noncomputable section
 

@@ -2,7 +2,7 @@
 
 This package concerns smooth, stationary, five-dimensional vacuum Einstein
 metrics (zero cosmological constant) on the native Gaussian-null shells in
-[Statement.lean](Statement.lean). It has three distinct mathematical claims.
+[Statement.lean](Statement.lean). It has two distinct mathematical claims (Claims 2 and 3 of the archived three-claim specification).
 The geometric result is **local**, not an exterior classification or a
 general black-hole uniqueness theorem.
 
@@ -28,21 +28,13 @@ the frozen model starts after that step. No abstract horizon-to-shell
 reduction, lens-space or general quotient extension, or
 assumption-minimal claim is made. The prescribed angular actions are
 diffeomorphisms, not assumed to be isometries separately off the
-horizon. The second theorem produces the Killing fields obtained
+horizon. The geometric theorem produces the Killing fields obtained
 by pushing forward the rotations of an adapted chart and conjugating
 their flows, rather than asserting that the original coordinate
-rotations are Killing. In particular the existence of an affine
-reslicing from Claim 1 does not guarantee its subcriticality.
+rotations are Killing. In particular, the prior existence of affine reslicing does not guarantee its subcriticality.
 
 
-1. **Diophantine-free reslicing and jets.**
-   `Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets`
-   constructs a genuine equivariant Gaussian-null reslicing for every
-   irrational angular ratio under the stated unadapted mean-degenerate
-   horizon hypotheses. It derives affine horizon normalization, full
-   intrinsic two-torus invariance of the section metric and twist, and
-   all-order ambient Killing jets. No twist bound is imposed here.
-2. **Off-horizon rigidity under strict subcritical twist.**
+1. **Off-horizon rigidity under strict subcritical twist.**
    `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity`
    assumes the existence of the specified adapted reslicing satisfying
    the strict native lapse–twist inequality. The conclusion is on the
@@ -51,7 +43,7 @@ reslicing from Claim 1 does not guarantee its subcriticality.
    and two commuting, effective, periodic Killing flows with faithful
    torus action. There is no Diophantine exponent, real analyticity, or
    positive-cosmological-constant graph condition.
-3. **Scalar local continuation threshold.**
+2. **Scalar local continuation threshold.**
    `Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy`
    concerns the particular characteristic scalar operator with
    **quadratically vanishing radial second-derivative coefficient**
@@ -78,8 +70,7 @@ family, or arbitrary-spin Myers–Perry family. In particular, HI's
 irrational black-ring branch motivates the problem but its purported
 supercritical twist value in the old comments is not proved here;
 Claim 2 must **not** be advertised as establishing that example.
-Claim 1 imposes no twist restriction and applies to data satisfying
-the specified shell normal form. No subcritical irrational
+No subcritical irrational
 non-near-horizon vacuum family has been verified by this package.
 It does not derive the normal form or subcriticality for the above
 families. The explicit
@@ -136,36 +127,25 @@ numbers for Kerr strings and black rings were not verified
 applicability statements of this package. With the owner's
 approval its comments have now been corrected, including the
 "assumption-minimal" description and double-characteristic
-terminology. The three reviewed mathematical types and all
-non-comment source text are unchanged.
+terminology. These earlier documentary corrections left all mathematical types unchanged. The two submitted mathematical types are exactly the corresponding types of the archived three-claim specification; the first headline is omitted on external-priority grounds, not modified into another theorem.
 
 ## Proof structure
 
-### Reslicing and intrinsic jets
+### Intrinsic jets in the given affine reslicing
 
-- The reslicing development proves genuine smooth cohomological
-  primitives over the compact section, including the collapsed axes.
-  Hollands–Ishibashi already solve their equation (19) for affine
-  normalization using elliptic regularity without a Diophantine
-  bound. The essential new step is their equation (22) for the
-  new time coordinate, `L_s ũ = 1 - exp(-F)`. In the given shell
-  `exists_native_secondPrimitive` in
-  `ReslicingSecondPrimitive5.lean` proves the exact section drift
-  equation `ambientDrift Ω₁ Ω₂ w = 1 - radialConstantA S g`.
-  It uses the full native Hessian system, angular averaging, a
-  normalized closed-range argument and smoothness of the limit,
-  rather than dividing an arbitrary zero-mean Fourier series by
-  angular frequencies. This argument is for the actual geometric
-  source, not surjectivity on all smooth zero-mean functions.
-- `ReslicingFrontPoint5.lean` constructs the affine clock chart, then the
-  geodesic tube and equivariant orbit chart produce a genuine invertible
-  reslicing preserving the prescribed generator. The full horizon
-  invariance and vacuum jet induction terminate in
-  `TransverseKillingDriftReslicing5.lean`. The prior smooth all-order
-  jet argument once an affine reslicing exists is due to
-  Hollands–Ishibashi (Eq. (11) and §2). Claim 1 removes the
-  second-primitive arithmetic restriction within the prescribed
-  shell; Claim 2 extends the resulting jets to a neighborhood.
+The geometric headline requires the actual subcritical adapted reslicing
+as a premise; it does not prove the existence of a subcritical chart.
+The Hessian, angular averaging, and intrinsic tensor identities give
+the full torus invariance, including the collapsed axes.
+The affine specialization in `AffineHorizonJetData5.lean`
+uses the genuine intrinsic section metric/twist, and
+`HorizonJetInduction5.lean` gives the true ambient Killing jets.
+The smooth jet theorem after affine reslicing is due to
+Hollands–Ishibashi (Eq. (11) and §2).
+For the recent removal of the arithmetic obstruction in the smooth
+second reslicing primitive and jet construction, see the PC-3475
+comparison below; that earlier settled component is not a headline
+in this submission.
 
 ### Native coupled wave–transport continuation
 
@@ -318,11 +298,40 @@ not an equivalence between twist and nonlinear geometric rigidity.
   regularity, but the second reslicing equation (22) is solved
   using the Diophantine condition. Their smooth jet conclusion
   after reslicing is not new. The open issue in §4 is whether
-  the arithmetic restriction is intrinsic. Claim 1 supplies
-  the second primitive and all-order jets for every irrational
-  slope in the stated shells. Claim 2 supplies the genuinely
-  off-horizon conclusion without analyticity, with strict
-  subcriticality and the explicit normal-form assumptions.
+  the arithmetic restriction is intrinsic. The work below credits
+  the earlier smooth second-primitive proof; the geometric headline
+  supplies the genuinely off-horizon conclusion without analyticity,
+  with strict subcriticality and the explicit normal-form assumptions.
+- B. Chen, *An elliptic equation for the affine cuts of a rotating
+  degenerate horizon*, Physics Commons PC-3475,
+  [pinned manuscript, §§2–5](https://github.com/bochencs/pc3475-degenerate-horizon-rotational-rigidity/blob/e28ff75d722f29d27e3a65f8922fe58a72f7214a/PROOF.md)
+  (19 December 2026), with public review
+  [#2502](https://github.com/OpenRSI-Foundation/physics-commons/issues/2502)
+  and [#2509](https://github.com/OpenRSI-Foundation/physics-commons/issues/2509),
+  supplies an earlier smooth solution of the second cohomological
+  equation and the all-order horizon jet argument. The paper's global
+  headline assumes real analyticity and asymptotic flatness, but its
+  local §§2–5 use the smooth compact section with isometric drift,
+  the mean-zero normalization and zero shear that are premises of
+  our prescribed stationary normal form. In §3, the trace of the
+  weighted vacuum equation produces the commuting elliptic operator
+  `B = Δ + 2 W · D`. Its constant kernel and index-zero range
+  yield a smooth `v` with `Bv = Q + c`; the normalized primitive
+  `U = Av − v` solves the second drift equation. Sections 4–5
+  give the affine synchronization and all-order jets. Compactness
+  and stationary equivariance supply a uniform local collar in the
+  prescribed shell. This earlier argument covers the mathematical
+  substance of our archived affine-reslicing-and-jets headline.
+  The full three-claim checked proof is therefore retained as research
+  history, not offered as three new external results. The external
+  manuscript has two checked abstract algebraic lemmas but not a
+  full machine-checked geometric theorem; the comparison above is
+  to its explicit mathematical proof.
+  Its passage from vanishing jets to the actual metric in §6 uses
+  analyticity. It does not imply the present smooth off-horizon
+  original-metric theorem under the strict native twist assumption,
+  nor the scalar threshold/counterexamples. Those two claims are
+  the distinct submitted advances.
 - A. Ionescu and S. Klainerman, *J. Amer. Math. Soc.* **26**
   (2013), [arXiv:1108.3575](https://arxiv.org/abs/1108.3575),
   Definition 2.3 and Lemmas 2.6–2.8: the modified-curvature
@@ -418,54 +427,21 @@ The closest cited primary source sections and topic-scoped searches
 for smooth five-dimensional degenerate rigidity and singular
 irrational-torus continuation were revisited on 2026-12-28. The
 earlier specification received read-only feedback; this is not
-independent verification of the completed proof. No matching general local five-dimensional theorem with these
-hypotheses was identified in that scope. The searches
+independent verification of the completed proof. No matching smooth off-horizon local five-dimensional theorem with these
+hypotheses, or exact scalar threshold, was identified in that scope.
+The overlapping smooth primitive and jet argument is credited explicitly above. The searches
 are not exhaustive across every registry, personal proof
 repository or recent unpublished work.
 
 ## Verification
 
-The public specifications are transparent definitions in `Statement.lean`.
-`Solution.lean` is the only module exporting the three headline theorem
-names, each with the exact corresponding `Claim.*` constant as its type.
-At the complete author assembly, the scoped build of `Solution.lean`
-passed (3,558 Lake jobs), with zero warnings or unproved holes. The
-repository's compiled declaration audit verified all three exact
-claim types; each has only the standard axioms `propext`,
-`Classical.choice`, and `Quot.sound`. Final integration against main `a1c2c53055525e861529800a22d894b98f7b773b`
-selected all 345 Lean modules (345 reached by the Solution import graph;
-no orphan or missing module). The complete build passed 3,559 jobs,
-with no warnings. The compiled audit passed all 345 files and all
-3,150 declaration axiom reports, with no missing reports, disallowed
-axioms, or errors; the union of reported axioms is exactly the three
-standard axioms above. The witness declarations
-`claim2_premises_nonempty`,
-`extremalMyersPerryCollar_subcriticalTwist_one_sqrt_two`, and
-`satisfiesEinsteinVacuum5_nhempMetric5` were individually included in
-that audit. All three Solution types are the exact frozen Claim
-constants, with no external claim dependencies. The static submission
-check also passed with zero errors or warnings. Those complete first-round checks used the Lean source tree at
-`f8f9909a7ce35ef544b3efb23d3d0fc3cc200c14`. The original reviewed
-Statement blob was `c4e513bc2997bb6cbc601846abcfb541d536665b`.
-After the explicitly authorized comment correction, its blob is
-`cd785a01e88844216acdb45afc4b3a750f6fa5c9`; equality of every byte
-outside nested comments (including whitespace and the entire
-mathematical specification) was checked, and all other Lean
-source blobs are unchanged. A complete second verification on
-the corrected source at `a860dc553d2d9606bca4b44ad84d10ed2e67e2c9`
-passed 3,559 build jobs without warnings, all 345/345 compiled
-files and all 3,150/3,150 axiom reports (standard axioms only).
-Comparing the two complete audit results gave exact equality for
-every theorem name, theorem type, axiom report, expanded claim body,
-expanded claim definition and external claim-dependency report
-in all 345 files. In particular the three headline bodies and all
-82 expanded definitions, as well as the witness types and axioms,
-are unchanged. The later ordinary synchronization with main
-`7e4f9154212e0ab1feaeb81d33d5d9666f0b0fed` incorporated the unrelated
-MetricVoting migration. Its official target plan is exactly identical
-to the plan already audited, all 355 local transitive import blobs
-are byte-identical, and the Lean toolchain, configuration and
-verification infrastructure are unchanged. The complete selected
-3559-job build and static checks were repeated successfully against
-that newer base; the identical compiled audit remains applicable. The author build does not substitute for independent review
-of statement fidelity or novelty.
+The two public specifications are transparent definitions in
+`Statement.lean`, retained with their exact mathematical types
+from the reviewed specification. `Solution.lean` is the only module
+exporting the two corresponding headline theorem names. The original
+three-claim machine-checked source is preserved at
+`7918ca6395343fa2e1960313f9ff7ac9a44fee68` on the archival fork branch.
+Its three-claim audit is not presented as verification of this
+two-claim submission; the latter has its own full selected build,
+compiled declaration/Claim contract audit and static checks.
+

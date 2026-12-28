@@ -44,15 +44,10 @@ threshold (including existential critical examples) for quadratic radial degener
   cosmological `Λ > 0` spacelike-graph condition (unlike Y. Zhou, `arXiv:2611.11495v2`, Theorem 1.1),
   **no** horizon-twist or cross-section torus-invariance hypothesis, and **no** off-horizon Killing
   assumption beyond `T = stationaryGen5 Ω₁ Ω₂`.
-* Three headline claims:
-  1. `Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets`: removes the `N = 2`
-     Diophantine condition (`|Ω · m| > |Ω| |m|^{-q}`, Lemma 1 eq. (30) & §4 p. 19) of S. Hollands
-     and A. Ishibashi (*Commun. Math. Phys.* **291** (2009), 403–441, `arXiv:0809.2659`) across
-     **every** irrational velocity ratio `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (Diophantine and
-     Liouville alike) and arbitrary twist, constructing a smooth `T`-equivariant Gaussian-null
-     reslicing `(Φ, Ψ)` with identically zero resliced surface gravity `α̃ ≡ 0`, deriving full
-     `T²`-invariance of `(γ̃|_H, β̃|_H)` as a conclusion, and establishing all-order ambient horizon
-     Taylor-jet vanishing of `ℒ_K g̃`, `ℒ_{Z₁} g̃`, and `ℒ_{Z₂} g̃`.
+* Two submitted headline claims (numbers 2 and 3 of the original specification).
+  The original affine-reslicing-and-jets Claim 1 is omitted from this submission
+  because the smooth local argument of B. Chen, PC-3475, §§2–5 (19 December 2026),
+  already covers its mathematical substance. See the prior-art discussion in README.md.
   2. `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity`: establishes smooth
      (`C^∞`, non-analytic), Diophantine-free off-horizon 5D `T²` Hawking local rigidity directly
      on the original unadapted spacetime `(S.collarDomain5, g)` for every irrational velocity pair
@@ -661,46 +656,6 @@ def applyP0 (M : DegenerateHorizonModelOpData) (u : Vec3 → ℝ) (z : Vec3) : �
 end DegenerateHorizonModelOpData
 
 /-! ### 6. Headline claims -/
-
-/-- **Headline Claim 1 — Smooth (`C^∞`) Diophantine-Free `N = 2` 5D Degenerate Horizon Reslicing &
-All-Order Horizon Killing Jets** (removing the `N = 2` Diophantine hypothesis
-`|Ω · m| > |Ω| |m|^{-q}`, Lemma 1 eq. (30) & §4 p. 19, of S. Hollands and A. Ishibashi,
-*Commun. Math. Phys.* **291** (2009), 403–441, `arXiv:0809.2659`, §2.1–§2.2 & §4):
-For every datum in the prescribed unadapted normal form
-`FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂` with irrational angular ratio
-`Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)` (Diophantine and Liouville alike, without real
-analyticity, a `Λ > 0` spacelike-graph condition, assumed separate torus isometries,
-or a twist-ratio restriction), there exists a smooth `T`-equivariant Gaussian-null reslicing
-`IsAdaptedGaussianNullReslicing5 S g Ω₁ Ω₂ r₁ U Φ Ψ` (`g̃ := pullbackSym2_5 Φ g`, with identically
-zero resliced surface gravity `α̃ ≡ 0` on `H`) such that:
-1. **both** the resliced cross-section metric `γ̃|_H` and twist `1`-form `β̃|_H` are full
-   `T²`-invariant (`∀ ψ₁ ψ₂ : ℝ`) **as conclusions**; and
-2. all-order ambient Taylor jets of `ℒ_{horizonNullGen5} g̃`, `ℒ_{torusGen1_5} g̃`, and
-   `ℒ_{torusGen2_5} g̃` vanish identically at every point of `S.horizonSet5`. -/
-def Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets : Prop :=
-  ∀ (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ),
-    FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂ →
-    Ω₁ ≠ 0 →
-    Irrational (Ω₂ / Ω₁) →
-    ∃ (r₁ : ℝ) (U : Set Vec5) (Φ Ψ : Vec5 → Vec5),
-      IsAdaptedGaussianNullReslicing5 S g Ω₁ Ω₂ r₁ U Φ Ψ ∧
-      (let gRes := pullbackSym2_5 Φ g
-       (∀ q ∈ S.crossSectionSet3, ∀ ψ₁ ψ₂ : ℝ, ∀ w₁ w₂ : Vec4,
-         @inner ℝ Vec4 _ (S.gradR4 q) w₁ = 0 →
-         @inner ℝ Vec4 _ (S.gradR4 q) w₂ = 0 →
-           bilinForm5 (gRes (embed4_5 0 (rotT2_4 ψ₁ ψ₂ q)))
-             (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w₁))
-             (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w₂)) =
-           bilinForm5 (gRes (embed4_5 0 q)) (embed4_5 0 w₁) (embed4_5 0 w₂)) ∧
-       (∀ q ∈ S.crossSectionSet3, ∀ ψ₁ ψ₂ : ℝ, ∀ w : Vec4,
-         @inner ℝ Vec4 _ (S.gradR4 q) w = 0 →
-           S.horizonTwistForm5 gRes
-             (embed4_5 0 (rotT2_4 ψ₁ ψ₂ q)) (embed4_5 0 (rotT2_4 ψ₁ ψ₂ w)) =
-           S.horizonTwistForm5 gRes (embed4_5 0 q) (embed4_5 0 w)) ∧
-       (∀ x₀ ∈ S.horizonSet5, ∀ μ ν : Fin 5, ∀ L : List (Fin 5),
-         iterPderiv5 L (fun z => lieDerivMetric5 horizonNullGen5 gRes z μ ν) x₀ = 0 ∧
-         iterPderiv5 L (fun z => lieDerivMetric5 torusGen1_5 gRes z μ ν) x₀ = 0 ∧
-         iterPderiv5 L (fun z => lieDerivMetric5 torusGen2_5 gRes z μ ν) x₀ = 0))
 
 /-- **Headline Claim 2 — Smooth (`C^∞`) Diophantine-Free Off-Horizon 5D `T²` Local Horizon-Collar
 Hawking Rigidity in the Subcritical Twist Regime (`ℬ < 1`, `N = 2`)** (advancing S. Hollands and
