@@ -747,6 +747,331 @@ private theorem ppavCentralEnd_scalar (z : Z₀) (c : ℂ)
   exact heq
 
 
+
+/-- Use the very same normalized vertical differential as the rectangular
+Fourier calculation in the central theta analysis. -/
+private def ppavRectMatrixD {m n : ℕ} (j:Fin 3) (F:PV→Matrix (Fin m) (Fin n) ℂ)
+    (v:PV) : Matrix (Fin m) (Fin n) ℂ :=
+  fun a b=>d5RectD j (fun w=>F w a b) v
+
+private theorem ppavRectMatrixD_mul {m n p:ℕ} (j:Fin 3)
+    (A:PV→Matrix (Fin m) (Fin n) ℂ) (B:PV→Matrix (Fin n) (Fin p) ℂ) (v:PV)
+    (hA:∀ a b,DifferentiableAt ℝ (fun w=>A w a b) v)
+    (hB:∀ a b,DifferentiableAt ℝ (fun w=>B w a b) v) :
+    ppavRectMatrixD j (fun w=>A w*B w) v =
+      ppavRectMatrixD j A v*B v + A v*ppavRectMatrixD j B v := by
+  ext a b
+  change d5RectD j (fun w=>∑ c:Fin n,A w a c*B w c b) v =
+    (∑ c:Fin n,d5RectD j (fun w=>A w a c) v*B v c b) +
+      ∑ c:Fin n,A v a c*d5RectD j (fun w=>B w c b) v
+  have hs (c:Fin n) : DifferentiableAt ℝ (fun w=>A w a c * B w c b) v :=
+    (hA a c).mul (hB c b)
+  rw [d5RectD_sum Finset.univ j (fun c w=>A w a c*B w c b) (fun c _=>hs c),
+    ←Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro c _
+  rw [d5RectD_mul j (hA a c) (hB c b)]
+  ring
+
+private theorem ppavRectMatrixD_zero {m n : ℕ} (j:Fin 3) (v:PV) :
+    ppavRectMatrixD j (fun _=> (0:Matrix (Fin m) (Fin n) ℂ)) v=0 := by
+  ext a b
+  simp [ppavRectMatrixD,d5RectD]
+
+private theorem ppavRectMatrixD_holo {m n : ℕ} (j:Fin 3)
+    (F:PV→Matrix (Fin m) (Fin n) ℂ) (v:PV)
+    (h:∀ a b,DifferentiableAt ℂ (fun w=>F w a b) v) :
+    ppavRectMatrixD j F v=0 := by
+  ext a b
+  exact d5RectD_holomorphic j (h a b)
+
+private theorem ppavRectMatrixD_congr {m n:ℕ} (j:Fin 3)
+    {F G:PV→Matrix (Fin m) (Fin n) ℂ} {v:PV} (h:F=ᶠ[𝓝 v]G) :
+    ppavRectMatrixD j F v=ppavRectMatrixD j G v := by
+  ext a b
+  have he : (fun w=>F w a b)=ᶠ[𝓝 v](fun w=>G w a b) :=
+    h.mono fun w hw=>congrArg (fun M:Matrix (Fin m) (Fin n) ℂ=>M a b) hw
+  unfold ppavRectMatrixD d5RectD
+  rw [he.fderiv_eq]
+
+private def ppavRectBasicVector (j:Fin 3) : Fin 2→PV := ![Pi.single j Complex.I,Pi.single j 1]
+private def ppavRectBasicWeight : Fin 2→ℂ := ![2,-2*Complex.I]
+
+private theorem ppavRectD_constDiff (j:Fin 3) (f:PV→ℂ) :
+    d5RectD j f=d5ConstDiff (ppavRectBasicVector j) ppavRectBasicWeight f := by
+  funext v
+  simp [d5RectD,d5ConstDiff,Fin.sum_univ_two,ppavRectBasicVector,ppavRectBasicWeight]
+  ring
+
+private theorem ppavRectMatrixD_smooth {m n:ℕ} (j:Fin 3)
+    (F:PV→Matrix (Fin m) (Fin n) ℂ)
+    (hf:∀ a b,ContDiff ℝ ∞ (fun v=>F v a b)) (a:Fin m) (b:Fin n) :
+    ContDiff ℝ ∞ (fun v=>ppavRectMatrixD j F v a b) := by
+  change ContDiff ℝ ∞ (d5RectD j (fun v=>F v a b))
+  rw [ppavRectD_constDiff,contDiff_iff_contDiffAt]
+  intro v
+  exact d5ConstDiff_smoothAt _ _ (hf a b).contDiffAt
+
+private theorem ppavRectMatrixD_comm {m n:ℕ} (j k:Fin 3)
+    (F:PV→Matrix (Fin m) (Fin n) ℂ)
+    (hf:∀ a b,ContDiff ℝ ∞ (fun v=>F v a b)) :
+    ppavRectMatrixD j (ppavRectMatrixD k F)=ppavRectMatrixD k (ppavRectMatrixD j F) := by
+  funext v
+  ext a b
+  change d5RectD j (d5RectD k (fun v=>F v a b)) v =
+    d5RectD k (d5RectD j (fun v=>F v a b)) v
+  simp_rw [ppavRectD_constDiff]
+  exact congrFun (d5ConstDiff_comm (ppavRectBasicVector j) ppavRectBasicWeight
+    (ppavRectBasicVector k) ppavRectBasicWeight (fun v=>F v a b) (hf a b)) v
+
+private def ppavCentralZEnd (z:Z₀) (v:PV) := ppavCentralEnd z (d5ZCoordInv v)
+
+private theorem ppavCentralZEnd_smooth (z:Z₀) (a b:Fin 10) :
+    ContDiff ℝ ∞ (fun v=>ppavCentralZEnd z v a b) :=
+  (ppavCentralEnd_smooth z a b).comp (d5ZCoordInv.contDiff.restrict_scalars ℝ)
+
+private theorem ppavCentralZEnd_kernel (z:Z₀) (v:PV) :
+    ppavG0 v*ppavCentralZEnd z v=0 := by
+  have h:=ppavCentralEnd_kernel z (d5ZCoordInv v)
+  rwa [d5ZCoord_right_inv] at h
+
+private theorem ppavCentralZEnd_delta_P_zero (z:Z₀) (j:Fin 3) (v:PV) :
+    ppavRectMatrixD j (ppavCentralZEnd z) v * ppavKerProj (d5ZCoordInv v)=0 := by
+  let w := d5ZCoordInv v
+  let i := Q w
+  have hi:Q w∈ppavBaseSet (le_refl 3) i:=self_mem_ppavBaseSet _ _
+  let B := fun u:PV=>ppavKernelChartB i (d5ZCoordInv u)
+  let M := fun u:PV=>ppavNativeEndMatrix L₃ E₃ z i (d5ZCoordInv u)
+  have hB (a:Fin 10) (b:Fin 4) : DifferentiableAt ℂ (fun u=>B u a b) v := by
+    have hB0 : DifferentiableAt ℂ (fun u=>ppavKernelChartB i u a b) w :=
+      (ppavKernelChart_B_holo i w hi a b).differentiableAt (by simp)
+    exact hB0.comp v d5ZCoordInv.differentiableAt
+  have hM₀ := ppavWitnessEnd_holomorphic (le_refl 3) z i w hi
+  have hM (a b:Fin 4):DifferentiableAt ℂ (fun u=>M u a b) v := by
+    have hM1 : DifferentiableAt ℂ (fun u=>ppavNativeEndMatrix L₃ E₃ z i u a b) w :=
+      differentiableAt_pi.mp (differentiableAt_pi.mp hM₀ a) b
+    exact hM1.comp v d5ZCoordInv.differentiableAt
+  have hC (a b:Fin 10):DifferentiableAt ℝ (fun u=>ppavCentralZEnd z u a b) v :=
+    (ppavCentralZEnd_smooth z a b).differentiable (by simp) v
+  have hO := (((isOpen_ppavBaseSet (le_refl 3) i).preimage
+    (show Continuous Q from QuotientAddGroup.continuous_mk)).preimage d5ZCoordInv.continuous).mem_nhds hi
+  have he : (fun u=>ppavCentralZEnd z u*B u)=ᶠ[𝓝 v](fun u=>B u*M u) := by
+    filter_upwards [hO] with u hu
+    exact ppavCentralEnd_chart_action z i (d5ZCoordInv u) hu
+  have hd := ppavRectMatrixD_congr j he
+  rw [ppavRectMatrixD_mul j _ _ _ hC (fun a b=>(hB a b).restrictScalars ℝ),
+    ppavRectMatrixD_mul j _ _ _ (fun a b=>(hB a b).restrictScalars ℝ)
+      (fun a b=>(hM a b).restrictScalars ℝ),
+    ppavRectMatrixD_holo j _ _ hB,ppavRectMatrixD_holo j _ _ hM] at hd
+  simp only [Matrix.mul_zero,Matrix.zero_mul,add_zero] at hd
+  change ppavRectMatrixD j (ppavCentralZEnd z) v * ppavKernelChartB i w=0 at hd
+  change ppavRectMatrixD j (ppavCentralZEnd z) v * ppavKerProj w=0
+  rw [←ppavKernelChart_BAP i w hi,←Matrix.mul_assoc,←Matrix.mul_assoc,hd,
+    Matrix.zero_mul,Matrix.zero_mul]
+
+/-- Genuine negative-degree off-diagonal Dolbeault one-form resulting
+from the smooth extension of the holomorphic kernel endomorphism. -/
+private def ppavCentralNegativeOneForm (z:Z₀) (j:Fin 3) (v:PV) : Matrix (Fin 10) (Fin 6) ℂ :=
+  ppavRectMatrixD j (ppavCentralZEnd z) v*ppavRightInv0 v
+
+private theorem ppavCentralZEnd_delta (z:Z₀) (j:Fin 3) (v:PV) :
+    ppavRectMatrixD j (ppavCentralZEnd z) v = ppavCentralNegativeOneForm z j v*ppavG0 v := by
+  have h:= ppavCentralZEnd_delta_P_zero z j v
+  rw [ppavKerProj,ppavRightInv,d5ZCoord_right_inv,Matrix.mul_sub,Matrix.mul_one,←Matrix.mul_assoc] at h
+  exact sub_eq_zero.mp h
+
+private theorem ppavCentralNegativeOneForm_smooth (z:Z₀) (j:Fin 3) (a:Fin 10) (b:Fin 6) :
+    ContDiff ℝ ∞ (fun v=>ppavCentralNegativeOneForm z j v a b) := by
+  have hR (a:Fin 10) (b:Fin 6) : ContDiff ℝ ∞ (fun v=>ppavRightInv0 v a b) := by
+    have h := (contDiff_ppavRightInv_entry a b).comp (d5ZCoordInv.contDiff.restrict_scalars ℝ)
+    have he : (fun v=>ppavRightInv (d5ZCoordInv v) a b) = (fun v=>ppavRightInv0 v a b) := by
+      funext v
+      rw [ppavRightInv,d5ZCoord_right_inv]
+    exact he ▸ h
+  unfold ppavCentralNegativeOneForm
+  simp only [Matrix.mul_apply]
+  exact ContDiff.sum fun c _ => (ppavRectMatrixD_smooth j _ (ppavCentralZEnd_smooth z) a c).mul (hR c b)
+
+private theorem ppavCentralNegativeOneForm_kernel (z:Z₀) (j:Fin 3) (v:PV) :
+    ppavG0 v*ppavCentralNegativeOneForm z j v=0 := by
+  have hh : (fun u=>ppavG0 u*ppavCentralZEnd z u)=(fun _=>(0:Matrix (Fin 6) (Fin 10) ℂ)) :=
+    funext (ppavCentralZEnd_kernel z)
+  have hd := ppavRectMatrixD_mul j ppavG0 (ppavCentralZEnd z) v
+    (fun a b=>((contDiff_ppavG0_entry a b).differentiable (by simp) v).restrictScalars ℝ)
+    (fun a b=>(ppavCentralZEnd_smooth z a b).differentiable (by simp) v)
+  rw [hh,ppavRectMatrixD_zero,ppavRectMatrixD_holo j _ _
+    (fun a b=>(contDiff_ppavG0_entry a b).differentiable (by simp) v),
+    Matrix.zero_mul,zero_add] at hd
+  unfold ppavCentralNegativeOneForm
+  rw [←Matrix.mul_assoc,←hd,Matrix.zero_mul]
+
+private theorem ppavCentralNegativeOneForm_closed (z:Z₀) (j k:Fin 3) (v:PV) :
+    ppavRectMatrixD j (ppavCentralNegativeOneForm z k) v =
+      ppavRectMatrixD k (ppavCentralNegativeOneForm z j) v := by
+  have hcomm:= congrFun (ppavRectMatrixD_comm j k _ (ppavCentralZEnd_smooth z)) v
+  have hC (q:Fin 3):ppavRectMatrixD q (ppavCentralZEnd z) =
+      fun u=>ppavCentralNegativeOneForm z q u*ppavG0 u := funext (ppavCentralZEnd_delta z q)
+  rw [hC k,hC j] at hcomm
+  have hG (a:Fin 6) (b:Fin 10):DifferentiableAt ℂ (fun w=>ppavG0 w a b) v :=
+    (contDiff_ppavG0_entry a b).differentiable (by simp) v
+  rw [ppavRectMatrixD_mul j _ _ _
+      (fun a b=>(ppavCentralNegativeOneForm_smooth z k a b).differentiable (by simp) v)
+      (fun a b=>(hG a b).restrictScalars ℝ),
+    ppavRectMatrixD_mul k _ _ _
+      (fun a b=>(ppavCentralNegativeOneForm_smooth z j a b).differentiable (by simp) v)
+      (fun a b=>(hG a b).restrictScalars ℝ),
+    ppavRectMatrixD_holo k _ _ hG, ppavRectMatrixD_holo j _ _ hG,
+    Matrix.mul_zero,add_zero,Matrix.mul_zero,add_zero] at hcomm
+  have he : ppavG0 v*ppavRightInv0 v=1 := by
+    have h:=ppavG0_mul_rightInv (d5ZCoordInv v)
+    rwa [ppavRightInv,d5ZCoord_right_inv] at h
+  have hh:=congrArg (fun M:Matrix (Fin 10) (Fin 10) ℂ=>M*ppavRightInv0 v) hcomm
+  simpa only [Matrix.mul_assoc,he,Matrix.mul_one] using hh
+
+
+
+private theorem ppavCentralZEnd_deck (z:Z₀) (v:PV) (l:Lattice) :
+    ppavCentralZEnd z (v+ppavZCoord l.val)*ppavJE10 l v=
+      ppavJE10 l v*ppavCentralZEnd z v := by
+  have h:=ppavCentralEnd_deck z (d5ZCoordInv v) l
+  rw [←d5ZCoordInv_shift,ppavJTilde10,d5ZCoord_right_inv,
+    Matrix.mul_smul,Matrix.smul_mul] at h
+  exact smul_right_injective _ (ppavJTheta_ne_zero l v) h
+
+private theorem ppavRectMatrixD_translate {m n:ℕ} (j:Fin 3)
+    (F:PV→Matrix (Fin m) (Fin n) ℂ) (v a:PV)
+    (h:∀ p q,DifferentiableAt ℝ (fun u=>F u p q) (v+a)) :
+    ppavRectMatrixD j (fun u=>F (u+a)) v=ppavRectMatrixD j F (v+a) := by
+  ext p q
+  exact (d5RectD_translate j (fun u=>F u p q) v a (h p q)).symm
+
+private theorem ppavCentralZEnd_delta_deck (z:Z₀) (j:Fin 3) (v:PV) (l:Lattice) :
+    ppavRectMatrixD j (ppavCentralZEnd z) (v+ppavZCoord l.val)*ppavJE10 l v=
+      ppavJE10 l v*ppavRectMatrixD j (ppavCentralZEnd z) v := by
+  have he:(fun u=>ppavCentralZEnd z (u+ppavZCoord l.val)*ppavJE10 l u)=
+      (fun u=>ppavJE10 l u*ppavCentralZEnd z u) :=
+    funext fun u=>ppavCentralZEnd_deck z u l
+  have h := congrArg (fun F:PV→Matrix (Fin 10) (Fin 10) ℂ=>ppavRectMatrixD j F v) he
+  have hC (a b:Fin 10):DifferentiableAt ℝ (fun u=>ppavCentralZEnd z u a b) (v+ppavZCoord l.val) :=
+    (ppavCentralZEnd_smooth z a b).differentiable (by simp) _
+  have hJE (a b:Fin 10):DifferentiableAt ℂ (fun u=>ppavJE10 l u a b) v := by
+    have h := (contDiff_ppavJE10_entry l a b).comp d5ZCoordInv.contDiff
+    have he : (fun u=>ppavJE10 l (ppavZCoord (d5ZCoordInv u)) a b)=(fun u=>ppavJE10 l u a b) := by
+      funext u;rw [d5ZCoord_right_inv]
+    change ContDiff ℂ ∞ (fun u=>ppavJE10 l (ppavZCoord (d5ZCoordInv u)) a b) at h
+    rw [he] at h
+    exact h.differentiable (by simp) v
+  have hC' (a b:Fin 10):DifferentiableAt ℝ (fun u=>ppavCentralZEnd z (u+ppavZCoord l.val) a b) v :=
+    (hC a b).comp v (differentiableAt_id.add_const _)
+  rw [ppavRectMatrixD_mul j _ _ _ hC' (fun a b=>(hJE a b).restrictScalars ℝ),
+    ppavRectMatrixD_mul j _ _ _ (fun a b=>(hJE a b).restrictScalars ℝ)
+      (fun a b=>(ppavCentralZEnd_smooth z a b).differentiable (by simp) _),
+    ppavRectMatrixD_holo j _ _ hJE,Matrix.mul_zero,Matrix.zero_mul,add_zero,zero_add,
+    ppavRectMatrixD_translate j _ _ _ hC] at h
+  exact h
+
+private theorem ppavCentralRightInv0_deck (v:PV) (l:Lattice) :
+    ppavRightInv0 (v+ppavZCoord l.val)*ppavJ6 l=ppavJE10 l v*ppavRightInv0 v := by
+  have h:=ppavRightInv_intertwine l (d5ZCoordInv v)
+  rw [←d5ZCoordInv_shift,ppavRightInv,ppavRightInv,d5ZCoord_right_inv,d5ZCoord_right_inv,
+    ppavJTilde6,ppavJTilde10,d5ZCoord_right_inv,Matrix.mul_smul,Matrix.smul_mul] at h
+  exact smul_right_injective _ (ppavJTheta_ne_zero l v) h
+
+private theorem ppavCentralNegativeOneForm_deck (z:Z₀) (j:Fin 3) (v:PV) (l:Lattice) :
+    ppavCentralNegativeOneForm z j (v+ppavZCoord l.val)*ppavJ6 l=
+      ppavJE10 l v*ppavCentralNegativeOneForm z j v := by
+  unfold ppavCentralNegativeOneForm
+  rw [Matrix.mul_assoc,ppavCentralRightInv0_deck,←Matrix.mul_assoc,
+    ppavCentralZEnd_delta_deck,Matrix.mul_assoc]
+
+/-- If the actual closed negative one-form is exact, subtracting its
+primitive from the ambient smooth endomorphism produces a holomorphic
+chain endomorphism of the honest two-term theta presentation. -/
+private def ppavCentralCorrectedA (z:Z₀) (W:PV→Matrix (Fin 10) (Fin 6) ℂ) (v:PV) :
+    Matrix (Fin 10) (Fin 10) ℂ := ppavCentralZEnd z v-W v*ppavG0 v
+private def ppavCentralCorrectedB (W:PV→Matrix (Fin 10) (Fin 6) ℂ) (v:PV) :
+    Matrix (Fin 6) (Fin 6) ℂ := -(ppavG0 v*W v)
+
+private theorem ppavRectMatrixD_sub {m n:ℕ} (j:Fin 3)
+    (F G:PV→Matrix (Fin m) (Fin n) ℂ) (v:PV)
+    (hF:∀ a b,DifferentiableAt ℝ (fun w=>F w a b) v)
+    (hG:∀ a b,DifferentiableAt ℝ (fun w=>G w a b) v) :
+    ppavRectMatrixD j (fun w=>F w-G w) v=
+      ppavRectMatrixD j F v-ppavRectMatrixD j G v := by
+  ext a b
+  simp only [ppavRectMatrixD,Matrix.sub_apply,d5RectD,fderiv_fun_sub (hF a b) (hG a b),_root_.sub_apply]
+  ring
+
+private theorem ppavRectMatrixD_neg {m n:ℕ} (j:Fin 3)
+    (F:PV→Matrix (Fin m) (Fin n) ℂ) (v:PV) :
+    ppavRectMatrixD j (fun w=>-F w) v= -ppavRectMatrixD j F v := by
+  ext a b
+  simp only [ppavRectMatrixD,Matrix.neg_apply,d5RectD,fderiv_fun_neg,_root_.neg_apply]
+  ring
+
+private theorem ppavCentralCorrected_closed (z:Z₀) (W:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (hW:∀ a b,ContDiff ℝ ∞ (fun v=>W v a b))
+    (he:∀ j v,ppavRectMatrixD j W v=ppavCentralNegativeOneForm z j v) (j:Fin 3) (v:PV) :
+    ppavRectMatrixD j (ppavCentralCorrectedA z W) v=0 ∧
+      ppavRectMatrixD j (ppavCentralCorrectedB W) v=0 := by
+  have hG (a:Fin 6) (b:Fin 10):DifferentiableAt ℂ (fun w=>ppavG0 w a b) v :=
+    (contDiff_ppavG0_entry a b).differentiable (by simp) _
+  have hC (a b:Fin 10):DifferentiableAt ℝ (fun w=>ppavCentralZEnd z w a b) v :=
+    (ppavCentralZEnd_smooth z a b).differentiable (by simp) _
+  have hWd (a:Fin 10) (b:Fin 6):DifferentiableAt ℝ (fun w=>W w a b) v :=
+    (hW a b).differentiable (by simp) _
+  have hWG (a b:Fin 10):DifferentiableAt ℝ (fun w=>(W w*ppavG0 w) a b) v := by
+    simp only [Matrix.mul_apply]
+    exact DifferentiableAt.fun_sum fun r _=>(hWd a r).mul ((hG r b).restrictScalars ℝ)
+  constructor
+  · unfold ppavCentralCorrectedA
+    rw [ppavRectMatrixD_sub j _ _ _ hC hWG,
+      ppavRectMatrixD_mul j _ _ _ hWd (fun a b=>(hG a b).restrictScalars ℝ),
+      ppavRectMatrixD_holo j _ _ hG,Matrix.mul_zero,add_zero,
+      he,←ppavCentralZEnd_delta z j v,sub_self]
+  · unfold ppavCentralCorrectedB
+    rw [ppavRectMatrixD_neg,ppavRectMatrixD_mul j _ _ _ (fun a b=>(hG a b).restrictScalars ℝ) hWd,
+      ppavRectMatrixD_holo j _ _ hG,Matrix.zero_mul,zero_add,he,
+      ppavCentralNegativeOneForm_kernel,neg_zero]
+
+private theorem ppavCentralCorrected_chain (z:Z₀) (W:PV→Matrix (Fin 10) (Fin 6) ℂ) (v:PV) :
+    ppavG0 v*ppavCentralCorrectedA z W v=ppavCentralCorrectedB W v*ppavG0 v := by
+  unfold ppavCentralCorrectedA ppavCentralCorrectedB
+  rw [Matrix.mul_sub,ppavCentralZEnd_kernel,zero_sub,Matrix.neg_mul,Matrix.mul_assoc]
+
+private theorem ppavCentralCorrected_deck (z:Z₀) (W:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (hW:∀ v l,W (v+ppavZCoord l.val)*ppavJ6 l=ppavJE10 l v*W v)
+    (v:PV) (l:Lattice) :
+    ppavCentralCorrectedA z W (v+ppavZCoord l.val)*ppavJE10 l v=
+      ppavJE10 l v*ppavCentralCorrectedA z W v ∧
+    ppavCentralCorrectedB W (v+ppavZCoord l.val)*ppavJ6 l=
+      ppavJ6 l*ppavCentralCorrectedB W v := by
+  constructor
+  · unfold ppavCentralCorrectedA
+    rw [Matrix.sub_mul,ppavCentralZEnd_deck,Matrix.mul_assoc,ppavG0_intertwine_JE10,
+      ←Matrix.mul_assoc,hW,Matrix.mul_assoc,←Matrix.mul_sub]
+  · unfold ppavCentralCorrectedB
+    rw [Matrix.neg_mul,Matrix.mul_assoc,hW,←Matrix.mul_assoc,ppavG0_intertwine_JE10,
+      Matrix.mul_assoc,Matrix.mul_neg]
+
+private theorem ppavCentralCorrected_scalar_implies (z:Z₀) (W:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (c:ℂ) (h:∀ v,ppavCentralCorrectedA z W v=c • 1) :
+    z.val.val=ppavRawScalarEnd0 L₃ E₃ c := by
+  apply ppavCentralEnd_scalar z c
+  intro w
+  have he:=congrArg (fun M:Matrix (Fin 10) (Fin 10) ℂ=>M*ppavKerProj w) (h (ppavZCoord w))
+  unfold ppavCentralCorrectedA ppavCentralZEnd at he
+  rw [d5ZCoord_left_inv,Matrix.sub_mul,Matrix.mul_assoc (W (ppavZCoord w)),ppavG0_mul_kerProj,Matrix.mul_zero,
+    sub_zero,Matrix.smul_mul,Matrix.one_mul] at he
+  have hP:=ppavKerProj_mul_of_ker (ppavG0_mul_kerProj w)
+  have hPP : ppavKerProj w*ppavKerProj w=ppavKerProj w := hP
+  have hh : ppavCentralEnd z w*ppavKerProj w=ppavCentralEnd z w := by
+    unfold ppavCentralEnd ppavCentralEndAt
+    rw [Matrix.mul_assoc,Matrix.mul_assoc,Matrix.mul_assoc,hPP]
+    simp only [Matrix.mul_assoc]
+  rwa [hh] at he
+
+
 end CentralKernelEndomorphism
 
 
@@ -1388,6 +1713,394 @@ private theorem ppavNegativeAxis_trace_pairing {d : ℤ} (hd : d < 0) (r : ℤ) 
 
 
 end NegativeAxisFourier
+
+section FixedRectangularComplex
+
+local notation "PV" => AbelianCover 3
+local notation "RF" => PV×PV→ℂ
+
+/-- Fixed-fiber sections with the actual rectangular deck equations.
+The old parameter-family solvers act on constant families and are then
+evaluated at one parameter: this is a fixed-fiber complex, not a germ
+cohomology calculation. -/
+private abbrev ppavFixedRectSections (d:Fin 3→ℤ) : Submodule ℂ (PV→ℂ) where
+  carrier:={f|ContDiff ℝ ∞ f ∧ d5RectPeriods d f}
+  zero_mem' := ⟨contDiff_const,by simp [d5RectPeriods]⟩
+  add_mem' hf hg := ⟨hf.1.add hg.1,d5RectPeriods_add hf.2 hg.2⟩
+  smul_mem' a f hf := ⟨contDiff_const.mul hf.1,d5RectPeriods_smul hf.2 a⟩
+
+private def ppavRectLift (f:PV→ℂ) : RF := fun x=>f x.2
+
+private theorem ppavRectLift_cr {f:PV→ℂ} (hf:ContDiff ℝ ∞ f) :
+    d5CRSmooth ((Set.univ:Set PV)×ˢ(Set.univ:Set PV)) (ppavRectLift f) := by
+  refine d5CR_of_fibers (isOpen_univ.prod isOpen_univ)
+    (hf.comp contDiff_snd).contDiffOn ?_
+  intro x hx
+  change DifferentiableAt ℂ (fun _ : PV=>f x.2) x.1
+  exact differentiableAt_const _
+
+private theorem ppavRectCoeff_const (b:ℂ) : d5CoeffSmooth (Set.univ:Set PV) (fun _=>b) :=
+  ⟨contDiffOn_const,differentiableOn_const _⟩
+
+private theorem ppavRectLift_period {d:Fin 3→ℤ} (f:ppavFixedRectSections d) :
+    ∀ p∈(Set.univ:Set PV),d5RectPeriods d (fun z=>ppavRectLift f (p,z)) :=
+  fun _ _=>f.property.2
+
+private theorem ppavRectLift_flat {d:Fin 3→ℤ} (f:ppavFixedRectSections d) (j:Fin 3)
+    (hj:d j=0) : d5RectFlatOK Set.univ j (ppavRectLift f) := by
+  refine ⟨ppavRectLift_cr f.property.1,?_⟩
+  intro p hp z
+  simpa only [ppavRectLift,hj] using d5RectPeriods_slice f.property.2 j z
+
+private def ppavFixedRectD (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3) :
+    ppavFixedRectSections d →ₗ[ℂ] ppavFixedRectSections d where
+  toFun f := ⟨fun z=>d5RectFamilyD d (fun j _=>b j) j (ppavRectLift f) (0,z),by
+    refine ⟨?_,?_⟩
+    · exact d5CR_slice_smooth (d5RectFamilyD_cr isOpen_univ d (fun j _=>b j) j
+        (ppavRectCoeff_const (b j)) (ppavRectLift_cr f.property.1)) (Set.mem_univ (0:PV))
+    · exact d5RectFamilyD_preserves d (fun j _=>b j) j f.property.1 f.property.2⟩
+  map_add' f g := by
+    apply Subtype.ext
+    funext z
+    exact d5RectFamilyD_add d (fun j _=>b j) j
+      (f:=ppavRectLift f.val) (g:=ppavRectLift g.val) (p:=0) (z:=z)
+      (f.property.1.differentiable (by simp) z) (g.property.1.differentiable (by simp) z)
+  map_smul' a f := by
+    apply Subtype.ext
+    funext z
+    exact d5RectFamilyD_const_mul d (fun j _=>b j) j a
+      (f:=ppavRectLift f.val) (p:=0) (z:=z) (f.property.1.differentiable (by simp) z)
+
+private theorem ppavFixedRectD_apply (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3)
+    (f:ppavFixedRectSections d) (z:PV) :
+    (ppavFixedRectD d b j f:PV→ℂ) z =
+      d5RectD j f.val z+(2*(Real.pi:ℂ)*(d j:ℂ)*(d5RectY z j:ℂ)+b j)*f.val z := rfl
+
+private theorem ppavFixedRectD_comm (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j k:Fin 3)
+    (f:ppavFixedRectSections d) :
+    ppavFixedRectD d b j (ppavFixedRectD d b k f)=
+      ppavFixedRectD d b k (ppavFixedRectD d b j f) := by
+  by_cases h:j=k
+  · subst k;rfl
+  apply Subtype.ext
+  funext z
+  exact d5RectFamilyD_comm isOpen_univ d (fun j _=>b j) j k h
+    (fun i=>ppavRectCoeff_const (b i)) (ppavRectLift_cr f.property.1)
+    (x:=(0,z)) (Set.mem_univ _)
+
+private def ppavFixedRectS (d:Fin 3→ℤ) (j:Fin 3) (hj:d j=0) (b:ℂ)
+    (hb:‖b‖<3*Real.pi/2) : ppavFixedRectSections d→ₗ[ℂ]ppavFixedRectSections d where
+  toFun f := ⟨fun z=>d5RectFlatSolve j (fun _=>b) (ppavRectLift f) (0,z),by
+    refine ⟨?_,?_⟩
+    · exact d5CR_slice_smooth (d5RectFlatSolve_cr isOpen_univ j (ppavRectCoeff_const b)
+        (fun _ _=>hb) (ppavRectLift_cr f.property.1) (ppavRectLift_flat f j hj).2) (Set.mem_univ (0:PV))
+    · exact d5RectFlatSolve_preserves j hj hb f.property.1 f.property.2⟩
+  map_add' f g := by
+    apply Subtype.ext
+    funext z
+    exact d5RectFlatSolve_add j (fun _=>b) (f:=ppavRectLift f.val) (g:=ppavRectLift g.val)
+      (p:=0) (z:=z) hb
+      (d5RectFlatSlice_smooth (f:=ppavRectLift f.val) (p:=0) f.property.1 j z) (d5RectFlatSlice_smooth (f:=ppavRectLift g.val) (p:=0) g.property.1 j z)
+      ((ppavRectLift_flat f j hj).2 0 (Set.mem_univ _) z)
+      ((ppavRectLift_flat g j hj).2 0 (Set.mem_univ _) z)
+  map_smul' a f := by
+    apply Subtype.ext
+    funext z
+    exact d5RectFlatSolve_smul j (fun _=>b) a (f:=ppavRectLift f.val) (p:=0) (z:=z) hb
+      (d5RectFlatSlice_smooth (f:=ppavRectLift f.val) (p:=0) f.property.1 j z) ((ppavRectLift_flat f j hj).2 0 (Set.mem_univ _) z)
+
+private def ppavFixedRectP (d:Fin 3→ℤ) (j:Fin 3) (hj:d j=0) :
+    ppavFixedRectSections d→ₗ[ℂ]ppavFixedRectSections d where
+  toFun f := ⟨fun z=>d5RectFlatProject j (ppavRectLift f) (0,z),by
+    refine ⟨?_,?_⟩
+    · exact d5CR_slice_smooth (d5RectFlatProject_cr isOpen_univ j (ppavRectLift_cr f.property.1))
+        (Set.mem_univ (0:PV))
+    · exact d5RectFlatProject_preserves j hj f.property.2⟩
+  map_add' f g := by
+    apply Subtype.ext
+    funext z
+    exact d5FlatScalarMean_add (d5RectFlatSlice_smooth (f:=ppavRectLift f.val) (p:=0) f.property.1 j z)
+      (d5RectFlatSlice_smooth (f:=ppavRectLift g.val) (p:=0) g.property.1 j z)
+  map_smul' a f := by
+    apply Subtype.ext
+    funext z
+    exact d5FlatScalarMean_mul a (fun q=>f.val (d5AxisInsert j z q))
+
+private theorem ppavFixedRect_flat_inverse (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3)
+    (hj:d j=0) (hb:‖b j‖<3*Real.pi/2) (f:ppavFixedRectSections d) :
+    ppavFixedRectD d b j (ppavFixedRectS d j hj (b j) hb f)=f-ppavFixedRectP d j hj f ∧
+      ppavFixedRectS d j hj (b j) hb (ppavFixedRectD d b j f)=f-ppavFixedRectP d j hj f := by
+  have hh:=d5RectFlat_inverse isOpen_univ d (fun j _=>b j) j hj
+    (ppavRectCoeff_const (b j)) (fun _ _=>hb) (ppavRectLift_cr f.property.1) (ppavRectLift_period f)
+  constructor
+  · apply Subtype.ext
+    funext z
+    exact hh.1 (0,z) ⟨Set.mem_univ _,Set.mem_univ _⟩
+  · apply Subtype.ext
+    funext z
+    exact hh.2 (0,z) ⟨Set.mem_univ _,Set.mem_univ _⟩
+
+private theorem ppavFixedRectS_commD (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j k:Fin 3)
+    (hj:d j=0) (hb:‖b j‖<3*Real.pi/2) (hjk:k≠j) (f:ppavFixedRectSections d) :
+    ppavFixedRectS d j hj (b j) hb (ppavFixedRectD d b k f)=
+      ppavFixedRectD d b k (ppavFixedRectS d j hj (b j) hb f) := by
+  apply Subtype.ext
+  funext z
+  exact d5RectFlatSolve_commD isOpen_univ d (fun j _=>b j) j k hjk
+    (ppavRectCoeff_const (b j)) (fun _ _=>hb) (ppavRectCoeff_const (b k))
+    (ppavRectLift_flat f j hj) (x:=(0,z)) (Set.mem_univ _)
+
+private theorem ppavFixedRectP_onMean (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3) (hj:d j=0)
+    (f:ppavFixedRectSections d) :
+    ppavFixedRectD d b j (ppavFixedRectP d j hj f)=b j • ppavFixedRectP d j hj f := by
+  apply Subtype.ext
+  funext z
+  exact d5RectFamilyD_on_mean isOpen_univ d (fun j _=>b j) j hj
+    (ppavRectLift_cr f.property.1) (p:=0) (z:=z) (Set.mem_univ _)
+
+/-- A closed fixed-fiber one-form is cohomologous to its true mean along
+any flat axis. This uses the full two-sided inverse on every nonconstant
+Fourier mode and its commutation with the other actual derivatives. -/
+private theorem ppavFixedRect_flat_reduce (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3)
+    (hj:d j=0) (hb:‖b j‖<3*Real.pi/2)
+    (u:Fin 3→ppavFixedRectSections d)
+    (hclosed:∀ i k,ppavFixedRectD d b i (u k)=ppavFixedRectD d b k (u i)) :
+    ∃ w:ppavFixedRectSections d,∀ i,
+      u i-ppavFixedRectD d b i w=ppavFixedRectP d j hj (u i) := by
+  refine ⟨ppavFixedRectS d j hj (b j) hb (u j),fun i=>?_⟩
+  by_cases hi:i=j
+  · subst i;rw [(ppavFixedRect_flat_inverse d b j hj hb (u j)).1];abel
+  · rw [←ppavFixedRectS_commD d b j i hj hb hi,hclosed i j,
+      (ppavFixedRect_flat_inverse d b j hj hb (u i)).2]
+    abel
+
+/-- A nontrivial flat shift on one coordinate annihilates the fixed
+rectangular H¹ entirely, including the constant Fourier mode. -/
+private theorem ppavFixedRect_flat_nonzero_exact (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3)
+    (hj:d j=0) (hb:‖b j‖<3*Real.pi/2) (hb₀:b j≠0)
+    (u:Fin 3→ppavFixedRectSections d)
+    (hclosed:∀ i k,ppavFixedRectD d b i (u k)=ppavFixedRectD d b k (u i)) :
+    ∃ w:ppavFixedRectSections d,∀ i,ppavFixedRectD d b i w=u i := by
+  obtain ⟨v,hv⟩:=ppavFixedRect_flat_reduce d b j hj hb u hclosed
+  let u' i:=ppavFixedRectP d j hj (u i)
+  have hc : ∀ i k,ppavFixedRectD d b i (u' k)=ppavFixedRectD d b k (u' i) := by
+    intro i k
+    change ppavFixedRectD d b i (ppavFixedRectP d j hj (u k))=
+      ppavFixedRectD d b k (ppavFixedRectP d j hj (u i))
+    rw [←hv k,←hv i,map_sub,map_sub,hclosed i k,ppavFixedRectD_comm d b i k]
+  refine ⟨v+(b j)⁻¹ • u' j,fun i=>?_⟩
+  rw [map_add,map_smul,hc i j]
+  change ppavFixedRectD d b i v+(b j)⁻¹ • ppavFixedRectD d b j (ppavFixedRectP d j hj (u i))=u i
+  rw [ppavFixedRectP_onMean d b j hj,smul_smul,inv_mul_cancel₀ hb₀,one_smul]
+  rw [←hv i]
+  abel
+
+
+private def ppavFixedRectIndep (j:Fin 3) (f:PV→ℂ) : Prop :=
+  ∀ z q,f (d5AxisInsert j z q)=f z
+
+private theorem ppavFixedRectP_indep (d:Fin 3→ℤ) (j:Fin 3) (hj:d j=0)
+    (f:ppavFixedRectSections d) : ppavFixedRectIndep j (ppavFixedRectP d j hj f) :=
+  fun z q=>d5RectFlatProject_slice j (ppavRectLift f) 0 z q
+
+private theorem ppavFixedRectP_keep_indep (d:Fin 3→ℤ) (j k:Fin 3)
+    (hj:d j=0) (hjk:j≠k) (f:ppavFixedRectSections d) (hf:ppavFixedRectIndep k f) :
+    ppavFixedRectIndep k (ppavFixedRectP d j hj f) :=
+  fun z q=>d5RectFlatProject_keep_indep j k hjk (f:=ppavRectLift f.val) (fun _ z q=>hf z q) 0 z q
+
+private theorem ppavFixedRectD_indep (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3) (hj:d j=0)
+    (f:ppavFixedRectSections d) (hf:ppavFixedRectIndep j f) :
+    ppavFixedRectD d b j f=b j • f := by
+  apply Subtype.ext
+  funext z
+  have h:=d5RectFamilyD_slice d (fun j _=>b j) j
+    (f:=ppavRectLift f) (p:=0) (z:=z) f.property.1
+  rw [hj] at h
+  have he:=congrFun h (d5AxisPair j z)
+  change d5AxisTwistedDolbeault 0 (b j) (fun q=>f.val (d5AxisInsert j z q)) (d5AxisPair j z)=_ at he
+  rw [show (fun q=>f.val (d5AxisInsert j z q))=(fun _=>f.val z) from funext (hf z),
+    d5FlatAxisDiff_const,d5AxisInsert_pair] at he
+  exact he.symm
+
+private theorem ppavFixedRect_toAxis (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l)
+    {f:PV→ℂ} (hk:ppavFixedRectIndep k f) (hl:ppavFixedRectIndep l f) (z:PV) :
+    f z=f (d5AxisInsert j 0 (d5AxisPair j z)) := by
+  have he : d5AxisInsert k (d5AxisInsert l z (0,0)) (0,0)=
+      d5AxisInsert j 0 (d5AxisPair j z) := by
+    funext a
+    have hc : a=j∨a=k∨a=l := by omega
+    rcases hc with rfl|rfl|rfl
+    · rw [d5AxisInsert_apply,ite_eq_right hjk,d5AxisInsert_apply,ite_eq_right hjl,d5AxisInsert_apply,ite_eq_left rfl]
+      have hh:=congrFun (d5AxisInsert_pair a z) a
+      rw [d5AxisInsert_apply,ite_eq_left rfl] at hh
+      exact hh.symm
+    · rw [d5AxisInsert_apply,ite_eq_left rfl,d5AxisInsert_apply,ite_eq_right (Ne.symm hjk)]
+      simp
+    · rw [d5AxisInsert_apply,ite_eq_right (Ne.symm hkl),d5AxisInsert_apply,ite_eq_left rfl,
+        d5AxisInsert_apply,ite_eq_right (Ne.symm hjl)]
+      simp
+  rw [←he,hk,hl]
+
+/-- Extend a single-axis smooth section to the full rectangular cover,
+constant along the two true flat axes. -/
+private def ppavFixedRectFromAxis (d:Fin 3→ℤ) (j:Fin 3) (hd:∀ k,k≠j→d k=0)
+    (F:ℝ×ℝ→ℂ) (hF:ContDiff ℝ ∞ F) (hA:d5AxisAutomorphy (d j) F) :
+    ppavFixedRectSections d :=
+  ⟨fun v=>F (d5AxisPair j v),by
+    refine ⟨?_,?_⟩
+    · have he:(fun v=>F (d5AxisPair j v))=F∘d5AxisPairCLM j := by
+        funext v
+        rw [Function.comp_apply,d5AxisPairCLM_apply]
+      rw [he]
+      exact hF.comp (d5AxisPairCLM j).contDiff
+    · constructor
+      · intro k v
+        change F (d5AxisPair j (v+Pi.single k (2:ℂ)))=F (d5AxisPair j v)
+        by_cases hk:k=j
+        · subst k
+          have hs:=d5AxisInsert_shiftX j v (d5AxisPair j v).1 (d5AxisPair j v).2
+          rw [d5AxisInsert_pair] at hs
+          rw [←hs,d5AxisPair_insert,hA.1]
+        · have he:d5AxisPair j (v+Pi.single k (2:ℂ))=d5AxisPair j v := by
+            simp [d5AxisPair,d5RectX,d5RectY,Ne.symm hk]
+          rw [he]
+      · intro k v
+        change F (d5AxisPair j (v+Pi.single k (2*Complex.I)))=
+          d5AxisPhase (d k) (d5RectX v k)*F (d5AxisPair j v)
+        by_cases hk:k=j
+        · subst k
+          have hs:=d5AxisInsert_shiftY j v (d5AxisPair j v).1 (d5AxisPair j v).2
+          rw [d5AxisInsert_pair] at hs
+          rw [←hs,d5AxisPair_insert,hA.2]
+          rfl
+        · rw [hd k hk,show d5AxisPhase 0 (d5RectX v k)=1 by simp [d5AxisPhase],one_mul]
+          have he:d5AxisPair j (v+Pi.single k (2*Complex.I))=d5AxisPair j v := by
+            simp [d5AxisPair,d5RectX,d5RectY,Ne.symm hk]
+          rw [he]⟩
+
+private theorem ppavFixedRectFromAxis_D (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3)
+    (hd:∀ k,k≠j→d k=0) (F:ℝ×ℝ→ℂ) (hF:ContDiff ℝ ∞ F) (hA:d5AxisAutomorphy (d j) F)
+    (v:PV) :
+    (ppavFixedRectD d b j (ppavFixedRectFromAxis d j hd F hF hA):PV→ℂ) v =
+      d5AxisTwistedDolbeault (d j) (b j) F (d5AxisPair j v) := by
+  let f:=ppavFixedRectFromAxis d j hd F hF hA
+  have he:=congrFun (d5RectFamilyD_slice d (fun k _=>b k) j (f:=ppavRectLift f)
+    (p:=0) (z:=v) f.property.1) (d5AxisPair j v)
+  have hh:(fun q=>ppavRectLift f (0,d5AxisInsert j v q))=F := by funext q;exact congrArg F (d5AxisPair_insert j v q)
+  rw [hh,d5AxisInsert_pair] at he
+  exact he.symm
+
+private theorem ppavFixedRectFromAxis_indep (d:Fin 3→ℤ) (j k:Fin 3) (hjk:j≠k)
+    (hd:∀ k,k≠j→d k=0) (F:ℝ×ℝ→ℂ) (hF:ContDiff ℝ ∞ F) (hA:d5AxisAutomorphy (d j) F) :
+    ppavFixedRectIndep k (ppavFixedRectFromAxis d j hd F hF hA) :=
+  fun z q=>congrArg F (d5AxisPair_insert_other j k hjk z q)
+
+private theorem ppavFixedRect_sub_exact_closed (d:Fin 3→ℤ) (b:Fin 3→ℂ)
+    (u:Fin 3→ppavFixedRectSections d) (hclosed:∀ i k,ppavFixedRectD d b i (u k)=ppavFixedRectD d b k (u i))
+    (w:ppavFixedRectSections d) :
+    ∀ i k,ppavFixedRectD d b i (u k-ppavFixedRectD d b k w)=
+      ppavFixedRectD d b k (u i-ppavFixedRectD d b i w) := by
+  intro i k
+  rw [map_sub,map_sub,hclosed i k,ppavFixedRectD_comm d b i k]
+
+/-- Fixed-fiber negative-active-axis H¹ is detected precisely by the
+actual negative Gaussian moments after genuine two-axis projection.
+The input is a real smooth rectangular section and the output solves
+the original three commuting differential operators simultaneously. -/
+private theorem ppavFixedRect_negative_exact (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j k l:Fin 3)
+    (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) (hdj:d j<0)
+    (hdk:d k=0) (hdl:d l=0) (hbk:b k=0) (hbl:b l=0)
+    (u:Fin 3→ppavFixedRectSections d)
+    (hclosed:∀ i q,ppavFixedRectD d b i (u q)=ppavFixedRectD d b q (u i))
+    (hm:∀ r:Fin (-(d j)).toNat,ppavNegativeAxisMoment (d j) (r.val:ℤ) (b j)
+      (fun q=>(ppavFixedRectP d l hdl (ppavFixedRectP d k hdk (u j))).val (d5AxisInsert j 0 q))=0) :
+    ∃ w:ppavFixedRectSections d,∀ i,ppavFixedRectD d b i w=u i := by
+  have hkn:‖b k‖<3*Real.pi/2 := by rw [hbk,norm_zero]; positivity
+  have hln:‖b l‖<3*Real.pi/2 := by rw [hbl,norm_zero]; positivity
+  obtain ⟨w₁,hw₁⟩:=ppavFixedRect_flat_reduce d b k hdk hkn u hclosed
+  let u₁ i:=ppavFixedRectP d k hdk (u i)
+  have hclosed₁ : ∀ i q,ppavFixedRectD d b i (u₁ q)=ppavFixedRectD d b q (u₁ i) := by
+    intro i q
+    change ppavFixedRectD d b i (ppavFixedRectP d k hdk (u q))=
+      ppavFixedRectD d b q (ppavFixedRectP d k hdk (u i))
+    rw [←hw₁ q,←hw₁ i]
+    exact ppavFixedRect_sub_exact_closed d b u hclosed w₁ i q
+  obtain ⟨w₂,hw₂⟩:=ppavFixedRect_flat_reduce d b l hdl hln u₁ hclosed₁
+  let u₂ i:=ppavFixedRectP d l hdl (u₁ i)
+  have hclosed₂ : ∀ i q,ppavFixedRectD d b i (u₂ q)=ppavFixedRectD d b q (u₂ i) := by
+    intro i q
+    change ppavFixedRectD d b i (ppavFixedRectP d l hdl (u₁ q))=
+      ppavFixedRectD d b q (ppavFixedRectP d l hdl (u₁ i))
+    rw [←hw₂ q,←hw₂ i]
+    exact ppavFixedRect_sub_exact_closed d b u₁ hclosed₁ w₂ i q
+  have hK (i:Fin 3):ppavFixedRectIndep k (u₂ i):=
+    ppavFixedRectP_keep_indep d l k hdl (Ne.symm hkl) (u₁ i) (ppavFixedRectP_indep d k hdk (u i))
+  have hL (i:Fin 3):ppavFixedRectIndep l (u₂ i):=
+    ppavFixedRectP_indep d l hdl (u₁ i)
+  have hflatK (i:Fin 3):ppavFixedRectD d b k (u₂ i)=0 := by
+    rw [ppavFixedRectD_indep d b k hdk _ (hK i),hbk,zero_smul]
+  have hflatL (i:Fin 3):ppavFixedRectD d b l (u₂ i)=0 := by
+    rw [ppavFixedRectD_indep d b l hdl _ (hL i),hbl,zero_smul]
+  let F (i:Fin 3):ℝ×ℝ→ℂ:=fun q=>(u₂ i).val (d5AxisInsert j 0 q)
+  have hFs (i:Fin 3):ContDiff ℝ ∞ (F i):=d5RectFlatSlice_smooth (f:=ppavRectLift (u₂ i))
+    (p:=0) (u₂ i).property.1 j 0
+  have hFa (i:Fin 3):d5AxisAutomorphy (d j) (F i):=d5RectPeriods_slice (u₂ i).property.2 j 0
+  have hzero (i:Fin 3) (hi:i≠j) : u₂ i=0 := by
+    have hD:ppavFixedRectD d b j (u₂ i)=0 := by
+      rw [hclosed₂ j i]
+      have h:i=k∨i=l:=by omega
+      rcases h with rfl|rfl
+      · exact hflatK j
+      · exact hflatL j
+    have hA : d5AxisTwistedDolbeault (d j) (b j) (F i)=0 := by
+      have he:=d5RectFamilyD_slice d (fun k _=>b k) j (f:=ppavRectLift (u₂ i))
+        (p:=0) (z:=0) (u₂ i).property.1
+      change d5AxisTwistedDolbeault (d j) (b j) (F i)=
+        fun q=>(ppavFixedRectD d b j (u₂ i)).val (d5AxisInsert j 0 q) at he
+      rw [he,hD]
+      rfl
+    have hF:=ppavNegativeAxis_kernel_zero hdj (b j) (hFs i) (hFa i) hA
+    apply Subtype.ext
+    funext z
+    rw [ppavFixedRect_toAxis j k l hjk hjl hkl (hK i) (hL i)]
+    exact congrFun hF (d5AxisPair j z)
+  obtain ⟨W,hWs,hWa,hWe⟩:=
+    (ppavNegativeAxis_exact_iff (d j) hdj (b j) (F j) (hFs j) (hFa j)).mpr hm
+  have hd:∀ i,i≠j→d i=0 := by
+    intro i hi
+    have hh:i=k∨i=l:=by omega
+    rcases hh with rfl|rfl
+    · exact hdk
+    · exact hdl
+  let w₃:=ppavFixedRectFromAxis d j hd W hWs hWa
+  have hW (i:Fin 3):ppavFixedRectD d b i w₃=u₂ i := by
+    by_cases hi:i=j
+    · subst i
+      apply Subtype.ext
+      funext v
+      rw [ppavFixedRectFromAxis_D d b j hd W hWs hWa,
+        hWe,ppavFixedRect_toAxis j k l hjk hjl hkl (hK j) (hL j)]
+    · rw [hzero i hi]
+      have hB:b i=0 := by
+        have hh:i=k∨i=l:=by omega
+        rcases hh with rfl|rfl
+        · exact hbk
+        · exact hbl
+      rw [ppavFixedRectD_indep d b i (hd i hi) w₃
+        (ppavFixedRectFromAxis_indep d j i (Ne.symm hi) hd W hWs hWa),hB,zero_smul]
+  refine ⟨w₁+w₂+w₃,fun i=>?_⟩
+  rw [map_add,map_add,hW]
+  change ppavFixedRectD d b i w₁+ppavFixedRectD d b i w₂+
+    ppavFixedRectP d l hdl (u₁ i)=u i
+  rw [←hw₂ i]
+  change ppavFixedRectD d b i w₁+ppavFixedRectD d b i w₂+
+    (ppavFixedRectP d k hdk (u i)-ppavFixedRectD d b i w₂)=u i
+  rw [←hw₁ i]
+  abel
+
+
+end FixedRectangularComplex
+
 
 
 end
