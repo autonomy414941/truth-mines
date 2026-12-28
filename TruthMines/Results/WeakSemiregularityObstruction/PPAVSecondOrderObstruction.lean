@@ -36459,6 +36459,7 @@ private theorem d5CechRelativeOpVal_pack_rep (D:d5ActualExtensionJetData I) (p:P
     (d5CentralTripleSectionUnpack F).2.1 (d5CentralTripleSectionUnpack F).2.2):d5CechJetGerm (I:=I) p)=(F:d5CechJetGerm (I:=I) p)
   rw [d5CentralTripleSectionPack_unpack]
 
+omit [Fintype I] in
 private theorem d5CechRelativeOpVal_pack (D:d5ActualExtensionJetData I) (p:PV) (j:Fin 3)
     (x:d5CechTripleSection D.toCentralCechFrameData p):
     d5CechTriplePackGerm D.toCentralCechFrameData p (d5CechRelativeOpVal D p j x)=
@@ -36517,6 +36518,7 @@ private def d5CechRelativeOp (D:d5ActualExtensionJetData I) (p:PV) (j:Fin 3):
     exact d5ConjugatedRelativeJetFun_smul D j A.U_open
       (d5CentralDualJetFamily_pack _ A.a_ok A.b_ok A.c_ok) _ q hq
 
+omit [Fintype I] in
 private theorem d5CechRelativeOp_shift (D:d5ActualExtensionJetData I) (p:PV) (j:Fin 3)
     (x:d5CechTripleSection D.toCentralCechFrameData p):
     d5CechRelativeOp D p j (d5TripleShift (R:=RR p) x)=d5TripleShift (R:=RR p) (d5CechRelativeOp D p j x) :=by
@@ -37226,6 +37228,2413 @@ private theorem d5ActualRelativeReduction_scalar (a:d5CubicRing (RR p)) (m:d5Act
   exact (congrArg E he).trans (map_smul E _ _)
 
 end ActualRelativeCohomologyFlatness
+
+
+section CubicChangeOfBase
+
+open scoped Polynomial
+open Polynomial
+
+variable {R R':Type} [CommRing R] [CommRing R']
+
+private def d5CubicMap (f:R→+*R'):d5CubicRing R→+*d5CubicRing R' :=
+  Ideal.Quotient.lift _ ((Ideal.Quotient.mk (d5CubicIdeal R')).comp (Polynomial.mapRingHom f))
+    (fun p hp=>by
+      change p∈Ideal.span {((X:R[X])^3)} at hp
+      rw [Ideal.mem_span_singleton] at hp
+      obtain ⟨w,rfl⟩:=hp
+      rw [RingHom.comp_apply,map_mul,map_pow,Polynomial.coe_mapRingHom,Polynomial.map_X,
+        map_mul,map_pow,show Ideal.Quotient.mk (d5CubicIdeal R') (X:R'[X])=d5CubicParam R' from rfl,
+        d5CubicParam_cube,zero_mul])
+
+private theorem d5CubicMap_param (f:R→+*R'):
+    d5CubicMap f (d5CubicParam R)=d5CubicParam R':=by
+  rw [d5CubicMap,d5CubicParam,Ideal.Quotient.lift_mk,RingHom.comp_apply,Polynomial.coe_mapRingHom,Polynomial.map_X]
+  rfl
+
+private theorem d5CubicMap_constant (f:R→+*R') (a:R):
+    d5CubicMap f (d5CubicConstant a)=d5CubicConstant (f a):=by
+  rw [d5CubicMap,d5CubicConstant,RingHom.comp_apply,Ideal.Quotient.lift_mk,RingHom.comp_apply,
+    Polynomial.coe_mapRingHom,Polynomial.map_C]
+  rfl
+
+private theorem d5CubicMap_residue (f:R→+*R') (a:d5CubicRing R):
+    d5CubicResidue (d5CubicMap f a)=f (d5CubicResidue a):=by
+  obtain ⟨a,b,c,rfl⟩:=d5CubicExpansion a
+  simp only [map_add,map_mul,map_pow,d5CubicMap_constant,d5CubicMap_param,
+    d5CubicResidue_constant,d5CubicResidue_param,zero_pow (by norm_num:2≠0),
+    zero_mul,add_zero]
+
+/-- The coefficients of the actual polynomial quotient are unique,
+because a multiple of X³ has no coefficient below degree three. -/
+private theorem d5CubicExpansion_unique (a b c a' b' c':R)
+    (h:d5CubicConstant a+d5CubicParam R*d5CubicConstant b+d5CubicParam R^2*d5CubicConstant c=
+      d5CubicConstant a'+d5CubicParam R*d5CubicConstant b'+d5CubicParam R^2*d5CubicConstant c'):
+    a=a' ∧ b=b' ∧ c=c':=by
+  let p:R[X]:=C a+X*C b+X^2*C c
+  let q:R[X]:=C a'+X*C b'+X^2*C c'
+  have hh:Ideal.Quotient.mk (d5CubicIdeal R) p=Ideal.Quotient.mk (d5CubicIdeal R) q:=by
+    simpa only [p,q,map_add,map_mul,map_pow,d5CubicConstant,RingHom.comp_apply,d5CubicParam] using h
+  have hd:p-q∈d5CubicIdeal R:=Ideal.Quotient.eq_zero_iff_mem.mp (by rw [map_sub,hh,sub_self])
+  change p-q∈Ideal.span {((X:R[X])^3)} at hd
+  rw [Ideal.mem_span_singleton,Polynomial.X_pow_dvd_iff] at hd
+  have h0:=hd 0 (by norm_num)
+  have h1:=hd 1 (by norm_num)
+  have h2:=hd 2 (by norm_num)
+  exact ⟨sub_eq_zero.mp (by simpa [p,q,Polynomial.coeff_X_mul,Polynomial.coeff_X_pow_mul'] using h0),
+    sub_eq_zero.mp (by simpa [p,q,Polynomial.coeff_X_mul,Polynomial.coeff_X_pow_mul'] using h1),
+    sub_eq_zero.mp (by simpa [p,q,Polynomial.coeff_X_mul,Polynomial.coeff_X_pow_mul'] using h2)⟩
+
+end CubicChangeOfBase
+
+
+section LocalCubicModuleGenerators
+
+variable {R:Type} [CommRing R]
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+variable {M M0:Type} [AddCommGroup M] [Module (d5CubicRing R) M] [AddCommGroup M0] [Module R M0]
+
+/-- The finite nilpotent generation argument. Unlike Nakayama's
+ordinary local-ring form it does not impose any Noetherian hypotheses. -/
+private theorem d5CubicLift_generation
+    (red:M→M0) (hadd:∀ x y,red (x+y)=red x+red y)
+    (hscalar:∀ a:S,∀ m,red (a • m)=d5CubicResidue a • red m)
+    (hker:∀ m:M,red m=0→∃ u,t • u=m)
+    {N:Type} [AddCommGroup N] [Module S N] (φ:N→ₗ[S]M)
+    (hgen:∀ m:M,∃ n:N,red (φ n)=red m):Function.Surjective φ:=by
+  have hneg (m:M):red (-m)=-red m:=by
+    have h:=hscalar (-1) m
+    simpa only [neg_one_smul,map_neg,map_one] using h
+  have hstep (m:M):∃ n:N,∃ u:M,m=φ n+t • u:=by
+    obtain ⟨n,hn⟩:=hgen m
+    have hz:red (m-φ n)=0:=by rw [sub_eq_add_neg,hadd,hneg,hn,add_neg_cancel]
+    obtain ⟨u,hu⟩:=hker _ hz
+    exact ⟨n,u,by rw [hu];abel⟩
+  intro m
+  obtain ⟨n,u,hn⟩:=hstep m
+  obtain ⟨n₁,v,hn₁⟩:=hstep u
+  obtain ⟨n₂,w,hn₂⟩:=hstep v
+  refine ⟨n+t • n₁+t^2 • n₂,?_⟩
+  rw [hn,hn₁,hn₂]
+  simp only [map_add,map_smul,smul_add,smul_smul]
+  rw [show t*t=t^2 by ring,show t*t^2=t^3 by ring,d5CubicParam_cube R]
+  rw [show (0:S) • w=0 from zero_smul S w,add_zero]
+  abel
+
+private theorem d5CubicLift_cyclic
+    (red:M→M0) (hadd:∀ x y,red (x+y)=red x+red y)
+    (hscalar:∀ a:S,∀ m,red (a • m)=d5CubicResidue a • red m)
+    (hker:∀ m:M,red m=0→∃ u,t • u=m)
+    (b:M) (hgen:∀ m:M,∃ a:R,a • red b=red m):
+    Function.Surjective (fun s:S=>s • b):=by
+  let φ:S→ₗ[S]M:=LinearMap.smulRight LinearMap.id b
+  exact d5CubicLift_generation red hadd hscalar hker φ (fun m=>by
+    obtain ⟨a,ha⟩:=hgen m
+    refine ⟨d5CubicConstant a,?_⟩
+    change red (d5CubicConstant a • b)=_
+    rw [hscalar,d5CubicResidue_constant,ha])
+
+/-- A central vanishing coordinate in a cyclic cubic deformation
+acquires actual analytic first- and second-order coefficients. -/
+private theorem d5CyclicRelation_lift
+    (red:M→M0) (hscalar:∀ a:S,∀ m,red (a • m)=d5CubicResidue a • red m)
+    (hker:∀ m:M,red m=0→∃ u,t • u=m)
+    (b:M) (hgen:Function.Surjective (fun s:S=>s • b)) (a:R)
+    (ha:a • red b=0):
+    ∃ v w:R,d5CubicConstant a • b=
+      (t*d5CubicConstant v+t^2*d5CubicConstant w) • b:=by
+  have hz:red (d5CubicConstant a • b)=0:=by rw [hscalar,d5CubicResidue_constant,ha]
+  obtain ⟨u,hu⟩:=hker _ hz
+  obtain ⟨s,hs⟩:=hgen u
+  obtain ⟨v,w,z,he⟩:=d5CubicExpansion s
+  refine ⟨v,w,?_⟩
+  rw [←hu,←hs,smul_smul,he]
+  congr 1
+  have h:=d5CubicParam_cube R
+  linear_combination d5CubicConstant z*h
+
+/-- The genuinely flat lifted rank-one module on a smooth branch is
+free over the one-variable cubic base. This yields unique scalar
+normal-coordinate functions and does not choose a Gram inverse. -/
+private theorem d5CubicLift_free_rankOne
+    (red:M→M0) (hadd:∀ x y,red (x+y)=red x+red y)
+    (hscalar:∀ a:S,∀ m,red (a • m)=d5CubicResidue a • red m)
+    (hker:∀ m:M,red m=0→∃ u,t • u=m)
+    (hann:∀ m:M,t • m=0→∃ u,t^2 • u=m)
+    (b:M) (hgen:∀ m:M,∃ a:R,a • red b=red m)
+    (hinj:Function.Injective (fun a:R=>a • red b)):
+    Function.Bijective (fun s:S=>s • b):=by
+  have hsurj:=d5CubicLift_cyclic red hadd hscalar hker b hgen
+  refine ⟨?_,hsurj⟩
+  intro u v huv
+  change u • b=v • b at huv
+  have hz:(u-v) • b=0:=by rw [sub_smul,huv,sub_self]
+  suffices hzero:u-v=0 from sub_eq_zero.mp hzero
+  generalize u-v=s at hz ⊢
+  have hred0:red (0:M)=0:=by
+    calc
+      red 0=red ((0:S) • b):=congrArg red (zero_smul S b).symm
+      _=d5CubicResidue (0:S) • red b:=hscalar 0 b
+      _=0:=by rw [map_zero,zero_smul R]
+  have htred (m:M):red (t • m)=0:=by rw [hscalar,d5CubicResidue_param,zero_smul]
+  have ht2red (m:M):red (t^2 • m)=0:=by
+    rw [hscalar,map_pow,d5CubicResidue_param,zero_pow (by norm_num:2≠0),zero_smul]
+  have h₀:d5CubicResidue s=0:=hinj (by
+    change d5CubicResidue s • red b=(0:R) • red b
+    rw [zero_smul,←hscalar,hz,hred0])
+  obtain ⟨w,hw⟩:=(d5CubicResidue_zero_iff s).mp h₀
+  have hwb:t • (w • b)=0:=by
+    rw [smul_smul,←hw,hz]
+  obtain ⟨z,hz'⟩:=hann _ hwb
+  have he:d5CubicResidue w=0:=hinj (by
+    change d5CubicResidue w • red b=(0:R) • red b
+    rw [zero_smul,←hscalar,←hz',ht2red])
+  obtain ⟨v,hv⟩:=(d5CubicResidue_zero_iff w).mp he
+  have ht:t • (t • (v • b))=0:=by
+    rw [←mul_smul t v b,←hv,hwb]
+  obtain ⟨r,hr⟩:=hann _ ht
+  have hk:t • (v • b-t • r)=0:=by
+    rw [smul_sub,←hr,smul_smul,←pow_two,sub_self]
+  obtain ⟨m,hm⟩:=hann _ hk
+  have hneg (m:M):red (-m)=-red m:=by
+    have h:=hscalar (-1) m
+    simpa only [neg_one_smul,map_neg,map_one] using h
+  have hvr:red (v • b)=0:=by
+    have hh:=congrArg red hm
+    rw [ht2red,sub_eq_add_neg,hadd,hneg,htred,neg_zero,add_zero] at hh
+    exact hh.symm
+  have he':d5CubicResidue v=0:=hinj (by change d5CubicResidue v • red b=(0:R) • red b;rw [zero_smul,←hscalar,hvr])
+  obtain ⟨u,hu⟩:=(d5CubicResidue_zero_iff v).mp he'
+  rw [hw,hv,hu,←mul_assoc,←mul_assoc,show t*t*t=t^3 by ring,d5CubicParam_cube R,zero_mul]
+
+end LocalCubicModuleGenerators
+
+
+section SupportedComponentProjection
+
+variable {R I:Type} [CommRing R]
+variable {V:I→Type} [∀ i,AddCommGroup (V i)] [∀ i,Module R (V i)]
+
+private def d5PiSingleComponent (i:I) (h:∀ j,j≠i→Subsingleton (V j)):
+    (∀ j,V j)≃ₗ[R]V i:=by
+  classical
+  let E: (∀ j,V j)→ₗ[R]V i:=LinearMap.proj i
+  refine LinearEquiv.ofBijective E ⟨?_,?_⟩
+  · intro a b hab
+    funext j
+    by_cases hj:j=i
+    · subst j
+      exact hab
+    · exact @Subsingleton.elim _ (h j hj) _ _
+  · intro a
+    exact ⟨Function.update 0 i a,by simp [E]⟩
+
+private def d5PiTwoComponents (i k:I) (hik:i≠k)
+    (h:∀ j,j≠i→j≠k→Subsingleton (V j)):
+    (∀ j,V j)≃ₗ[R](V i×V k):=by
+  classical
+  let P:(∀ j,V j)→ₗ[R]V i:=LinearMap.proj i
+  let Q:(∀ j,V j)→ₗ[R]V k:=LinearMap.proj k
+  let E:=P.prod Q
+  refine LinearEquiv.ofBijective E ⟨?_,?_⟩
+  · intro a b hab
+    funext j
+    by_cases hi:j=i
+    · subst j
+      exact congrArg Prod.fst hab
+    · by_cases hk:j=k
+      · subst j
+        exact congrArg Prod.snd hab
+      · exact @Subsingleton.elim _ (h j hi hk) _ _
+  · rintro ⟨a,b⟩
+    refine ⟨Function.update (Function.update 0 i a) k b,?_⟩
+    apply Prod.ext <;> simp [E,P,Q,hik]
+
+end SupportedComponentProjection
+
+section ActualSmoothCurveRelative
+
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxHeartbeats 200000
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV)
+variable (n:Fin 6)
+local notation "i" => d5ActualTransverseK n
+local notation "j" => d5ActualTransverseL n
+local notation "k" => d5ProbeDir n
+local notation "Q" => (RR p⧸Ideal.span {d5AffineCoordinate p i,d5AffineCoordinate p j})
+local notation "V" => RR (p k)
+local notation "H" => d5ActualRelativeH2 D p
+
+private theorem d5ActualBranchDirNe : i≠j ∧ i≠k ∧ j≠k:=by
+  fin_cases n <;> decide
+
+private def d5ActualSmoothCentralEquiv
+    (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p)
+    (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    d5ActualSixQuotientH2 p≃ₗ[RR p]Q:=
+  ((d5ActualSixQuotientAwayFromNode p hnode).trans
+    (d5PiSingleComponent n (fun m hm=>d5ActualSeparateCurveRing_empty m p (hothers m hm)))).trans
+    (d5ActualSeparateCurveRing_of_support n p hcurve)
+
+private def d5ActualBranchRestrict:RR p→+*V:=
+  d5PairRestriction p i j k (d5ActualBranchDirNe n).1 (d5ActualBranchDirNe n).2.1
+    (d5ActualBranchDirNe n).2.2
+
+private def d5ActualBranchLift:V→+*RR p:=
+  let E:=d5ParameterGermCoordinates p i j k (d5ActualBranchDirNe n).1 (d5ActualBranchDirNe n).2.1
+    (d5ActualBranchDirNe n).2.2
+  E.toRingHom.comp ((d5CoordinateLift (p i) (p j,p k)).comp (d5CoordinateLift (p j) (p k)))
+
+private theorem d5ActualBranchRestrict_lift (a:V):
+    d5ActualBranchRestrict p n (d5ActualBranchLift p n a)=a:=by
+  unfold d5ActualBranchRestrict d5ActualBranchLift d5PairRestriction d5TripleRestriction
+  simp only [RingHom.comp_apply]
+  let E:=d5ParameterGermCoordinates p i j k (d5ActualBranchDirNe n).1 (d5ActualBranchDirNe n).2.1 (d5ActualBranchDirNe n).2.2
+  change d5CoordinateRestriction (p j) (p k) (d5CoordinateRestriction (p i) (p j,p k)
+    (E.symm (E (d5CoordinateLift (p i) (p j,p k) (d5CoordinateLift (p j) (p k) a)))))=a
+  rw [RingEquiv.symm_apply_apply,d5CoordinateRestriction_lift,d5CoordinateRestriction_lift]
+
+private def d5ActualBranchRingEquiv:Q≃+*V:=
+  d5CurveGermQuotient p i j k (d5ActualBranchDirNe n).1 (d5ActualBranchDirNe n).2.1
+    (d5ActualBranchDirNe n).2.2
+
+private theorem d5ActualBranchRingEquiv_mk (a:RR p):
+    d5ActualBranchRingEquiv p n (Ideal.Quotient.mk _ a)=d5ActualBranchRestrict p n a:=rfl
+
+private def d5ActualSmoothReduction (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    H→V:=
+  (d5ActualBranchRingEquiv p n) ∘ (d5ActualSmoothCentralEquiv p n hnode hcurve hothers) ∘
+    (d5ActualRelativeReduction D p)
+
+local instance : Module (d5CubicRing (RR p)) H:=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5ActualSmoothReduction_add (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (a b:H):
+    d5ActualSmoothReduction D p n hnode hcurve hothers (a+b)=
+      d5ActualSmoothReduction D p n hnode hcurve hothers a+
+      d5ActualSmoothReduction D p n hnode hcurve hothers b:=by
+  simp [d5ActualSmoothReduction,Function.comp_def,map_add]
+
+private theorem d5ActualSmoothReduction_scalar (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (a:d5CubicRing (RR p)) (m:H):
+    d5ActualSmoothReduction D p n hnode hcurve hothers (a • m)=
+      d5ActualBranchRestrict p n (d5CubicResidue a)*
+        d5ActualSmoothReduction D p n hnode hcurve hothers m:=by
+  let E:=d5ActualSmoothCentralEquiv p n hnode hcurve hothers
+  let P:=d5ActualBranchRingEquiv p n
+  change P (E (d5ActualRelativeReduction D p (a • m)))=
+    d5ActualBranchRestrict p n (d5CubicResidue a)*P (E (d5ActualRelativeReduction D p m))
+  have he:=d5ActualRelativeReduction_scalar D p a m
+  rw [he,map_smul]
+  change P (Ideal.Quotient.mk _ (d5CubicResidue a)*E (d5ActualRelativeReduction D p m))=_
+  rw [map_mul]
+  rfl
+
+private theorem d5ActualSmoothReduction_surj (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    Function.Surjective (d5ActualSmoothReduction D p n hnode hcurve hothers):=
+  (d5ActualBranchRingEquiv p n).surjective.comp
+    ((d5ActualSmoothCentralEquiv p n hnode hcurve hothers).surjective.comp
+      (d5ActualRelativeReduction_exact D p).2)
+
+private theorem d5ActualSmoothReduction_ker (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (m:H) (hm:d5ActualSmoothReduction D p n hnode hcurve hothers m=0):
+    ∃ u:H,d5CubicParam (RR p) • u=m:=by
+  have h0:d5ActualRelativeReduction D p m=0:=by
+    apply (d5ActualSmoothCentralEquiv p n hnode hcurve hothers).injective
+    apply (d5ActualBranchRingEquiv p n).injective
+    let E:=d5ActualSmoothCentralEquiv p n hnode hcurve hothers
+    let P:=d5ActualBranchRingEquiv p n
+    change P (E (d5ActualRelativeReduction D p m))=P (E 0)
+    exact hm.trans (by rw [map_zero,map_zero])
+  exact ((d5ActualRelativeReduction_exact D p).1 m).mp h0
+
+/-- Actual relative degree-two cohomology at a smooth point of a
+central supported branch is free of rank one over the genuine cubic
+one-variable germ ring. The base restriction is the literal coordinate
+lift, so normal displacements can be read as unique scalars. -/
+private theorem d5ActualSmoothH2_rankOne (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    ∃ b:H,d5ActualSmoothReduction D p n hnode hcurve hothers b=1 ∧
+      Function.Bijective (fun a:d5CubicRing V=>d5CubicMap (d5ActualBranchLift p n) a • b):=by
+  let red:=d5ActualSmoothReduction D p n hnode hcurve hothers
+  let : Module (d5CubicRing V) H:=Module.compHom _ (d5CubicMap (d5ActualBranchLift p n))
+  obtain ⟨b,hb⟩:=d5ActualSmoothReduction_surj D p n hnode hcurve hothers 1
+  refine ⟨b,hb,?_⟩
+  change Function.Bijective (fun a:d5CubicRing V=>a • b)
+  apply d5CubicLift_free_rankOne red (d5ActualSmoothReduction_add D p n hnode hcurve hothers)
+  · intro a m
+    change red (d5CubicMap (d5ActualBranchLift p n) a • m)=_
+    dsimp only [red]
+    rw [d5ActualSmoothReduction_scalar,d5CubicMap_residue,d5ActualBranchRestrict_lift]
+    rfl
+  · intro m hm
+    obtain ⟨u,hu⟩:=d5ActualSmoothReduction_ker D p n hnode hcurve hothers m hm
+    refine ⟨u,?_⟩
+    change d5CubicMap (d5ActualBranchLift p n) (d5CubicParam V) • u=_
+    rwa [d5CubicMap_param]
+  · intro m hm
+    change d5CubicMap (d5ActualBranchLift p n) (d5CubicParam V) • m=0 at hm
+    rw [d5CubicMap_param] at hm
+    obtain ⟨u,hu⟩:=d5ActualRelative_annihilator D p m hm
+    refine ⟨u,?_⟩
+    change d5CubicMap (d5ActualBranchLift p n) (d5CubicParam V^2) • u=_
+    rwa [map_pow,d5CubicMap_param]
+  · intro m
+    exact ⟨red m,by rw [show red b=1 from hb,smul_eq_mul,mul_one]⟩
+  · intro a c hac
+    simpa only [show red b=1 from hb,smul_eq_mul,mul_one] using hac
+
+end ActualSmoothCurveRelative
+
+
+section AbstractCyclicActionEquality
+
+private theorem d5CyclicAction_eq {S K M:Type} [CommRing S] [CommRing K]
+    [AddCommGroup M] [Module S M] (f:K→+*S) (b:M)
+    (hgen:Function.Surjective (fun c:K=>f c • b)) (a a':S)
+    (he:a • b=a' • b):∀ m:M,a • m=a' • m:=by
+  intro m
+  obtain ⟨c,rfl⟩:=hgen m
+  change a • (f c • b)=a' • (f c • b)
+  rw [smul_comm a (f c),smul_comm a' (f c),he]
+
+end AbstractCyclicActionEquality
+
+section ActualSmoothNormalScalars
+
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxHeartbeats 200000
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+
+local notation "V" => RR (p (d5ProbeDir n))
+local notation "S" => d5CubicRing (RR p)
+local notation "H" => d5ActualRelativeH2 D p
+local notation "ι" => d5CubicMap (d5ActualBranchLift p n)
+local notation "ρ" => d5ActualBranchRestrict p n
+
+private local instance : Module S H:=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5ActualBranchRestrict_normal (r:Fin 3)
+    (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    ρ (d5AffineCoordinate p r)=0:=by
+  rcases hr with rfl|rfl
+  · unfold d5ActualBranchRestrict d5PairRestriction
+    rw [RingHom.comp_apply,d5TripleRestriction_x,map_zero]
+  · unfold d5ActualBranchRestrict d5PairRestriction
+    rw [RingHom.comp_apply,d5TripleRestriction_y,d5CoordinateRestriction_coordinate]
+
+/-- A normal coordinate which vanishes on a smooth supported branch
+acts by one unique nilpotent scalar on the relative cohomology. This
+uniqueness is intrinsic and independent of the chosen lifted basis. -/
+private theorem d5ActualSmoothNormal (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (r:Fin 3) (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    ∃! v:V×V,∀ m:H,d5CubicConstant (d5AffineCoordinate p r) • m=
+      ι (d5CubicParam V*d5CubicConstant v.1+d5CubicParam V^2*d5CubicConstant v.2) • m:=by
+  let red:=d5ActualSmoothReduction D p n hnode hcurve hothers
+  obtain ⟨b,hb,hbasis⟩:=d5ActualSmoothH2_rankOne D p n hnode hcurve hothers
+  obtain ⟨a,ha⟩:=hbasis.2 (d5CubicConstant (d5AffineCoordinate p r) • b)
+  change ι a • b=d5CubicConstant (d5AffineCoordinate p r) • b at ha
+  have hred:=congrArg red ha
+  change red (ι a • b)=red (d5CubicConstant (d5AffineCoordinate p r) • b) at hred
+  dsimp only [red] at hred
+  rw [d5ActualSmoothReduction_scalar,d5ActualSmoothReduction_scalar,d5CubicMap_residue,
+    d5ActualBranchRestrict_lift,d5CubicResidue_constant,d5ActualBranchRestrict_normal p n r hr,hb,
+    mul_one,zero_mul] at hred
+  obtain ⟨u,v,w,hu⟩:=d5CubicExpansion a
+  have hu0:u=0:=by
+    have he:=congrArg d5CubicResidue hu
+    rw [hred,map_add,map_add,map_mul,map_mul,map_pow,d5CubicResidue_param,d5CubicResidue_constant,
+      zero_pow (by norm_num:2≠0),zero_mul,zero_mul,add_zero,add_zero] at he
+    exact he.symm
+  have haeq:a=d5CubicParam V*d5CubicConstant v+d5CubicParam V^2*d5CubicConstant w:=by
+    rw [hu,hu0,map_zero,zero_add]
+  refine ⟨(v,w),?_,?_⟩
+  · have h: d5CubicConstant (d5AffineCoordinate p r) • b=
+        ι (d5CubicParam V*d5CubicConstant v+d5CubicParam V^2*d5CubicConstant w) • b:=by
+      rw [←haeq,ha]
+    exact d5CyclicAction_eq ι b hbasis.2 _ _ h
+  · rintro ⟨v',w'⟩ h
+    have he:=h b
+    rw [←ha,haeq] at he
+    have heq:=hbasis.1 he
+    have hU:=d5CubicExpansion_unique (0:V) v w 0 v' w' (by simpa only [map_zero,zero_add] using heq)
+    exact Prod.ext hU.2.1.symm hU.2.2.symm
+
+end ActualSmoothNormalScalars
+
+
+section CyclicCubicPresentations
+
+variable {R M M0:Type} [CommRing R]
+  [AddCommGroup M] [Module (d5CubicRing R) M] [AddCommGroup M0] [Module R M0]
+
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+local notation "C" => d5CubicConstant
+
+/-- A cyclic support with one genuine central relation acquires a single
+analytic nilpotent correction of that relation. Exactness and the
+annihilator identity preclude extra hidden cubic relations. -/
+private theorem d5CubicLift_principal (red:M→M0)
+    (hadd:∀ x y,red (x+y)=red x+red y)
+    (hscalar:∀ a:S,∀ m,red (a • m)=d5CubicResidue a • red m)
+    (hker:∀ m:M,red m=0→∃ u,t • u=m)
+    (hflat:∀ m:M,t • m=0→∃ u,t^2 • u=m)
+    (b:M) (hgen:∀ m:M,∃ a:R,a • red b=red m)
+    (F:R) (hcentral:∀ a:R,a • red b=0↔∃ q:R,F*q=a):
+    ∃ H G:R,∀ s:S,s • b=0↔∃ q:S,(C F-t*C H-t^2*C G)*q=s:=by
+  let φ:S→ₗ[S]M:=LinearMap.smulRight LinearMap.id b
+  have hφ:Function.Surjective φ:=d5CubicLift_cyclic red hadd hscalar hker b hgen
+  have hred0:red (0:M)=0:=by
+    calc
+      red 0=red ((0:S) • b):=congrArg red (zero_smul S b).symm
+      _=d5CubicResidue (0:S) • red b:=hscalar 0 b
+      _=0:=by rw [map_zero,zero_smul R]
+  have hF:F • red b=0:=(hcentral F).mpr ⟨1,mul_one _⟩
+  obtain ⟨H,G,hrel⟩:=d5CyclicRelation_lift red hscalar hker b hφ F hF
+  let d:=C F-t*C H-t^2*C G
+  let A:S→ₗ[S]S:=LinearMap.smulRight LinearMap.id d
+  have hd:d • b=0:=by
+    unfold d
+    rw [sub_smul,sub_smul,hrel,add_smul]
+    abel
+  have hA:φ.comp A=0:=by
+    apply LinearMap.ext
+    intro v
+    change (v*d) • b=0
+    rw [mul_smul,hd,smul_zero]
+  have hE:Function.Exact A φ:=by
+    apply d5Nilpotent_relations t (d5CubicParam_cube R) φ A hφ hA hflat
+    intro v hv
+    have hv':v • b=0:=hv
+    have hr:d5CubicResidue v • red b=0:=by rw [←hscalar,hv',hred0]
+    obtain ⟨q,hq⟩:=(hcentral _).mp hr
+    have hh:d5CubicResidue (v-A (C q))=0:=by
+      change d5CubicResidue (v-C q*d)=0
+      unfold d
+      simp only [map_sub,map_mul,map_pow,d5CubicResidue_constant,d5CubicResidue_param,
+        zero_mul,zero_pow (by norm_num:2≠0),sub_zero]
+      rw [←hq,mul_comm q F,sub_self]
+    obtain ⟨w,hw⟩:=(d5CubicResidue_zero_iff _).mp hh
+    refine ⟨C q,w,?_⟩
+    change v=A (C q)+t*w
+    linear_combination hw
+  refine ⟨H,G,fun s=>?_⟩
+  constructor
+  · intro hs
+    obtain ⟨q,hq⟩:=(hE s).mp hs
+    exact ⟨q,(mul_comm d q).trans hq⟩
+  · rintro ⟨q,hq⟩
+    apply (hE s).mpr
+    exact ⟨q,(mul_comm q d).trans hq⟩
+
+omit [Module R M0] in
+/-- Scalar action of a second central vanishing coordinate is also
+obtained from the actual lifted module generator. -/
+private theorem d5CubicLift_second_coordinate
+    {S':Type} [CommRing S'] (ι:S→+*S') (t':S')
+    {M':Type} [AddCommGroup M'] [Module S' M']
+    {red':M'→M0} (b:M')
+    (hker:∀ m,red' m=0→∃ u,t' • u=m)
+    (hmap:ι t=t') (hgen:Function.Surjective (fun s:S=>ι s • b))
+    (z:S') (hz:red' (z • b)=0):
+    ∃ U V:R,∀ m:M',z • m=ι (t*C U+t^2*C V) • m:=by
+  obtain ⟨m,hm⟩:=hker _ hz
+  obtain ⟨s,hs⟩:=hgen m
+  obtain ⟨u,v,w,he⟩:=d5CubicExpansion s
+  have hrel:z • b=ι (t*C u+t^2*C v) • b:=by
+    rw [←hm,←hs,←hmap,smul_smul,←map_mul,he]
+    congr 2
+    linear_combination C w*d5CubicParam_cube R
+  refine ⟨u,v,fun m=>?_⟩
+  obtain ⟨s,rfl⟩:=hgen m
+  change z • (ι s • b)=ι (t*C u+t^2*C v) • (ι s • b)
+  rw [smul_comm z,smul_comm (ι (t*C u+t^2*C v)),hrel]
+
+end CyclicCubicPresentations
+
+
+section ActualNodalPlaneCoordinates
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable (p:PV) (n:Fin 6)
+
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext (d5ProbeDir n)
+local notation "k" => d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n))
+local notation "R₂" => RR (p i,p j)
+
+private theorem d5ActualNodeDirNe:k≠i ∧ k≠j ∧ i≠j:=by
+  fin_cases n <;> decide
+
+private def d5ActualNodePlaneRestrict:RR p→+*R₂:=
+  d5TripleRestriction p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1
+    (d5ActualNodeDirNe n).2.2
+
+private def d5ActualNodePlaneLift:R₂→+*RR p:=
+  (d5ParameterGermCoordinates p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1
+    (d5ActualNodeDirNe n).2.2).toRingHom.comp (d5CoordinateLift (p k) (p i,p j))
+
+private theorem d5ActualNodePlaneRestrict_lift (a:R₂):
+    d5ActualNodePlaneRestrict p n (d5ActualNodePlaneLift p n a)=a:=by
+  unfold d5ActualNodePlaneRestrict d5ActualNodePlaneLift d5TripleRestriction
+  simp only [RingHom.comp_apply]
+  let E:=d5ParameterGermCoordinates p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2
+  change d5CoordinateRestriction (p k) (p i,p j) (E.symm (E (d5CoordinateLift (p k) (p i,p j) a)))=a
+  rw [RingEquiv.symm_apply_apply,d5CoordinateRestriction_lift]
+
+private def d5ActualNodePlaneX:R₂:=d5LocalCoordinate (p i) (p j)
+private def d5ActualNodePlaneY:R₂:=d5CoordinateLift (p i) (p j) (d5ScalarLocalCoordinate (p j))
+
+private theorem d5ActualNodePlaneRestrict_x:
+    d5ActualNodePlaneRestrict p n (d5AffineCoordinate p i)=d5ActualNodePlaneX p n:=
+  d5TripleRestriction_y p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2
+
+private theorem d5ActualNodePlaneRestrict_y:
+    d5ActualNodePlaneRestrict p n (d5AffineCoordinate p j)=d5ActualNodePlaneY p n:=
+  d5TripleRestriction_z p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2
+
+private theorem d5ActualNodePlaneRestrict_z:
+    d5ActualNodePlaneRestrict p n (d5AffineCoordinate p k)=0:=
+  d5TripleRestriction_x p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2
+
+private theorem d5ActualNodePlaneLift_x:
+    d5ActualNodePlaneLift p n (d5ActualNodePlaneX p n)=d5AffineCoordinate p i:=
+  d5ParameterGermCoordinates_y p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1
+    (d5ActualNodeDirNe n).2.2
+
+private theorem d5ActualNodePlaneLift_y:
+    d5ActualNodePlaneLift p n (d5ActualNodePlaneY p n)=d5AffineCoordinate p j:=
+  d5ParameterGermCoordinates_z p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1
+    (d5ActualNodeDirNe n).2.2
+
+private abbrev d5ActualNodePlaneCentralRing:Type:=
+  R₂⧸Ideal.span {d5ActualNodePlaneX p n*d5ActualNodePlaneY p n}
+
+local notation "Q" => d5ActualNodePlaneCentralRing p n
+local notation "J" => d5NodeIdeal (d5AffineCoordinate p i) (d5AffineCoordinate p j) (d5AffineCoordinate p k)
+local notation "C" => (Ideal.Quotient.mk (Ideal.span {d5ActualNodePlaneX p n*d5ActualNodePlaneY p n}))
+
+private theorem d5ActualNodePlane_kernel:
+    RingHom.ker ((C).comp (d5ActualNodePlaneRestrict p n))=J := by
+  apply d5KerComposition (d5ActualNodePlaneRestrict p n) C (d5TripleRestriction_surj p k i j (d5ActualNodeDirNe n).1
+    (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)
+  · change RingHom.ker (d5TripleRestriction p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)≤J
+    rw [d5TripleRestriction_kernel]
+    exact Ideal.span_mono (by simp)
+  · rw [d5NodeIdeal,Ideal.map_span,Set.image_insert_eq,Set.image_singleton,map_mul,
+      d5ActualNodePlaneRestrict_x,d5ActualNodePlaneRestrict_y,d5ActualNodePlaneRestrict_z,Set.pair_comm,
+      Ideal.span_insert_zero,Ideal.mk_ker]
+
+private def d5ActualNodePlaneEquiv:d5CyclicNodalRing (d5AffineCoordinate p) i≃+*Q:=
+  (Ideal.quotEquivOfEq (d5ActualNodePlane_kernel p n).symm).trans
+    (((C).comp (d5ActualNodePlaneRestrict p n)).quotientKerEquivOfSurjective
+      (Ideal.Quotient.mk_surjective.comp (d5TripleRestriction_surj p k i j (d5ActualNodeDirNe n).1
+        (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)))
+
+private theorem d5ActualNodePlaneEquiv_mk (a:RR p):
+    d5ActualNodePlaneEquiv p n (Ideal.Quotient.mk J a)=C (d5ActualNodePlaneRestrict p n a):=rfl
+
+end ActualNodalPlaneCoordinates
+
+section ActualNodalRelativePresentation
+
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxHeartbeats 200000
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext (d5ProbeDir n)
+local notation "k" => d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n))
+local notation "R₂" => RR (p i,p j)
+local notation "Q" => d5ActualNodePlaneCentralRing p n
+local notation "S" => d5CubicRing (RR p)
+local notation "S₂" => d5CubicRing R₂
+local notation "H" => d5ActualRelativeH2 D p
+local notation "ρ" => d5ActualNodePlaneRestrict p n
+local notation "ι" => d5CubicMap (d5ActualNodePlaneLift p n)
+local notation "x" => d5ActualNodePlaneX p n
+local notation "y" => d5ActualNodePlaneY p n
+
+private local instance : Module S H:=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private def d5ActualNodalReduction (hn:d5ActualNodeSupport n p):H→Q:=
+  (d5ActualNodePlaneEquiv p n) ∘ (d5ActualSixQuotientAtNode n p hn) ∘ (d5ActualRelativeReduction D p)
+
+private theorem d5ActualNodalReduction_add (hn:d5ActualNodeSupport n p) (a b:H):
+    d5ActualNodalReduction D p n hn (a+b)=d5ActualNodalReduction D p n hn a+
+      d5ActualNodalReduction D p n hn b:=by
+  simp [d5ActualNodalReduction,Function.comp_def,map_add]
+
+private theorem d5ActualNodalReduction_scalar (hn:d5ActualNodeSupport n p) (a:S) (m:H):
+    d5ActualNodalReduction D p n hn (a • m)=
+      Ideal.Quotient.mk _ (ρ (d5CubicResidue a))*d5ActualNodalReduction D p n hn m:=by
+  simp only [d5ActualNodalReduction,Function.comp_apply,d5ActualRelativeReduction_scalar,map_smul]
+  change d5ActualNodePlaneEquiv p n (Ideal.Quotient.mk _ (d5CubicResidue a)*
+    d5ActualSixQuotientAtNode n p hn (d5ActualRelativeReduction D p m))=_
+  rw [map_mul,d5ActualNodePlaneEquiv_mk]
+
+private theorem d5ActualNodalReduction_surj (hn:d5ActualNodeSupport n p):
+    Function.Surjective (d5ActualNodalReduction D p n hn):=
+  (d5ActualNodePlaneEquiv p n).surjective.comp
+    ((d5ActualSixQuotientAtNode n p hn).surjective.comp (d5ActualRelativeReduction_exact D p).2)
+
+private theorem d5ActualNodalReduction_ker (hn:d5ActualNodeSupport n p) (m:H)
+    (hm:d5ActualNodalReduction D p n hn m=0):∃ u:H,d5CubicParam (RR p) • u=m:=by
+  have h0:d5ActualRelativeReduction D p m=0:=by
+    apply (d5ActualSixQuotientAtNode n p hn).injective
+    apply (d5ActualNodePlaneEquiv p n).injective
+    rw [map_zero,map_zero]
+    exact hm
+  exact ((d5ActualRelativeReduction_exact D p).1 m).mp h0
+
+/-- At a genuine glued node, the actual relative cohomology module
+has exactly one generator over the two tangent-variable cubic ring.
+Its sole relation lifts xy, and the transverse coordinate acts by
+an actual first- and second-order analytic scalar. -/
+private theorem d5ActualNodalH2_tangent (hn:d5ActualNodeSupport n p):
+    ∃ b:H,∃ A B:R₂,
+      d5ActualNodalReduction D p n hn b=1 ∧
+      Function.Surjective (fun s:S₂=>ι s • b) ∧
+      (∀ s:S₂,ι s • b=0↔∃ q:S₂,
+        (d5CubicConstant (x*y)-d5CubicParam R₂*d5CubicConstant A-
+          d5CubicParam R₂^2*d5CubicConstant B)*q=s):=by
+  let red:=d5ActualNodalReduction D p n hn
+  let : Module S₂ H:=Module.compHom _ ι
+  obtain ⟨b,hb⟩:=d5ActualNodalReduction_surj D p n hn 1
+  have hb':red b=1:=hb
+  have hscalar (a:S₂) (m:H):red (a • m)=d5CubicResidue a • red m:=by
+    change red (ι a • m)=Ideal.Quotient.mk _ (d5CubicResidue a)*red m
+    dsimp only [red]
+    rw [d5ActualNodalReduction_scalar,d5CubicMap_residue,d5ActualNodePlaneRestrict_lift]
+  have hker (m:H) (hm:red m=0):∃ u:H,d5CubicParam R₂ • u=m:=by
+    obtain ⟨u,hu⟩:=d5ActualNodalReduction_ker D p n hn m hm
+    refine ⟨u,?_⟩
+    change ι (d5CubicParam R₂) • u=_
+    rwa [d5CubicMap_param]
+  have hflat (m:H) (hm:d5CubicParam R₂ • m=0):∃ u:H,d5CubicParam R₂^2 • u=m:=by
+    change ι (d5CubicParam R₂) • m=0 at hm
+    rw [d5CubicMap_param] at hm
+    obtain ⟨u,hu⟩:=d5ActualRelative_annihilator D p m hm
+    refine ⟨u,?_⟩
+    change ι (d5CubicParam R₂^2) • u=_
+    rwa [map_pow,d5CubicMap_param]
+  have hgen (m:H):∃ a:R₂,a • red b=red m:=by
+    obtain ⟨a,ha⟩:=Ideal.Quotient.mk_surjective (I:=Ideal.span {x*y}) (red m)
+    refine ⟨a,?_⟩
+    change Ideal.Quotient.mk _ a*red b=_
+    rw [hb',mul_one,ha]
+  have hcentral (a:R₂):a • red b=0↔∃ q:R₂,x*y*q=a:=by
+    change Ideal.Quotient.mk (Ideal.span {x*y}) a*red b=0↔_
+    rw [hb',mul_one,Ideal.Quotient.eq_zero_iff_mem,Ideal.mem_span_singleton]
+    exact ⟨fun ⟨q,hq⟩=>⟨q,hq.symm⟩,fun ⟨q,hq⟩=>⟨q,hq.symm⟩⟩
+  have hsurj:=d5CubicLift_cyclic (R:=R₂) red (d5ActualNodalReduction_add D p n hn) hscalar hker b hgen
+  obtain ⟨A,B,hAB⟩:=d5CubicLift_principal (R:=R₂) red (d5ActualNodalReduction_add D p n hn)
+    hscalar hker hflat b hgen (x*y) hcentral
+  refine ⟨b,A,B,hb,hsurj,?_⟩
+  intro s
+  change s • b=0↔_
+  exact hAB s
+
+private theorem d5ActualNodalH2_presentation (hn:d5ActualNodeSupport n p):
+    ∃ b:H,∃ A B U V:R₂,
+      d5ActualNodalReduction D p n hn b=1 ∧
+      Function.Surjective (fun s:S₂=>ι s • b) ∧
+      (∀ s:S₂,ι s • b=0↔∃ q:S₂,
+        (d5CubicConstant (x*y)-d5CubicParam R₂*d5CubicConstant A-
+          d5CubicParam R₂^2*d5CubicConstant B)*q=s) ∧
+      ∀ m:H,d5CubicConstant (d5AffineCoordinate p k) • m=
+        ι (d5CubicParam R₂*d5CubicConstant U+d5CubicParam R₂^2*d5CubicConstant V) • m:=by
+  let red:=d5ActualNodalReduction D p n hn
+  obtain ⟨b,A,B,hb,hsurj,hAB⟩:=d5ActualNodalH2_tangent D p n hn
+  have hz:red (d5CubicConstant (d5AffineCoordinate p k) • b)=0:=by
+    dsimp only [red]
+    rw [d5ActualNodalReduction_scalar,d5CubicResidue_constant,d5ActualNodePlaneRestrict_z,map_zero,zero_mul]
+  obtain ⟨U,V,hUV⟩:=d5CubicLift_second_coordinate (R:=R₂) (red':=red) ι (d5CubicParam (RR p)) b
+    (d5ActualNodalReduction_ker D p n hn) (d5CubicMap_param _) hsurj _ hz
+  exact ⟨b,A,B,U,V,hb,hsurj,hAB,hUV⟩
+
+end ActualNodalRelativePresentation
+
+
+section CubicDiagonalPresentations
+
+variable {R M M0:Type} [CommRing R]
+  [AddCommGroup M] [Module (d5CubicRing R) M] [AddCommGroup M0] [Module R M0]
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+local notation "C" => d5CubicConstant
+local notation "V" => (Fin 2→S)
+
+private def d5CubicDiagonal (a b:R):V→ₗ[S]V where
+  toFun v:=![C a*v 0,C b*v 1]
+  map_add' x y:=by funext i;fin_cases i <;> simp [mul_add]
+  map_smul' r v:=by funext i;fin_cases i <;> simp [smul_eq_mul] <;> ring
+
+private def d5CubicTwoGenerators (b0 b1:M):V→ₗ[S]M where
+  toFun v:=v 0 • b0+v 1 • b1
+  map_add' u v:=by simp [add_smul];abel
+  map_smul' a v:=by simp [smul_add,smul_smul]
+
+private theorem d5CubicVector_residueZero (v:V) (h:∀ i,d5CubicResidue (v i)=0):
+    ∃ w:V,v=t • w:=by
+  have hh (i:Fin 2):∃ w:S,v i=t*w:=(d5CubicResidue_zero_iff _).mp (h i)
+  choose w hw using hh
+  exact ⟨w,funext hw⟩
+
+/-- The actual two-generator presentation at a separate transverse
+crossing. All lifting operations occur in the free module of two
+generators over the native third-order local ring. -/
+private theorem d5CubicLift_diagonal (red:M→M0)
+    (hadd:∀ x y,red (x+y)=red x+red y)
+    (hscalar:∀ a:S,∀ m,red (a • m)=d5CubicResidue a • red m)
+    (hker:∀ m:M,red m=0→∃ u,t • u=m)
+    (hflat:∀ m:M,t • m=0→∃ u,t^2 • u=m)
+    (b0 b1:M) (hgen:∀ m:M,∃ a b:R,a • red b0+b • red b1=red m)
+    (a b:R)
+    (hrel:∀ u v:R,u • red b0+v • red b1=0↔∃ r s:R,a*r=u ∧ b*s=v):
+    Function.Surjective (d5CubicTwoGenerators (R:=R) b0 b1) ∧
+      ∃ D L:V→ₗ[S]V,D=d5CubicDiagonal a b-t • L∧Function.Exact D (d5CubicTwoGenerators (R:=R) b0 b1):=by
+  let φ:=d5CubicTwoGenerators (R:=R) b0 b1
+  let D0:=d5CubicDiagonal a b
+  have hφ:Function.Surjective φ:=d5CubicLift_generation red hadd hscalar hker φ (fun m=>by
+    obtain ⟨a,b,hab⟩:=hgen m
+    refine ⟨![C a,C b],?_⟩
+    change red (C a • b0+C b • b1)=_
+    rw [hadd,hscalar,hscalar,d5CubicResidue_constant,d5CubicResidue_constant,hab])
+  have hD0 (v:V):∃ u:M,φ (D0 v)=t • u:=by
+    have hz:red (φ (D0 v))=0:=by
+      change red ((C a*v 0) • b0+(C b*v 1) • b1)=0
+      rw [hadd,hscalar,hscalar,map_mul,map_mul,d5CubicResidue_constant,d5CubicResidue_constant]
+      exact (hrel _ _).mpr ⟨_,_,rfl,rfl⟩
+    obtain ⟨u,hu⟩:=hker _ hz
+    exact ⟨u,hu.symm⟩
+  have hred (v:V) (hv:φ v=0):∃ u w:V,v=D0 u+t • w:=by
+    have hred0:red (0:M)=0:=by
+      calc
+        red 0=red ((0:S) • b0):=congrArg red (zero_smul S b0).symm
+        _=d5CubicResidue (0:S) • red b0:=hscalar 0 b0
+        _=0:=by rw [map_zero,zero_smul R]
+    have hr:d5CubicResidue (v 0) • red b0+d5CubicResidue (v 1) • red b1=0:=by
+      rw [←hscalar,←hscalar,←hadd]
+      change red (φ v)=0
+      rwa [hv]
+    obtain ⟨r,s,hr,hs⟩:=(hrel _ _).mp hr
+    let u:V:=![C r,C s]
+    have hw (i:Fin 2):d5CubicResidue ((v-D0 u) i)=0:=by
+      fin_cases i
+      · change d5CubicResidue (v 0-C a*C r)=0
+        rw [map_sub,map_mul,d5CubicResidue_constant,d5CubicResidue_constant,hr,sub_self]
+      · change d5CubicResidue (v 1-C b*C s)=0
+        rw [map_sub,map_mul,d5CubicResidue_constant,d5CubicResidue_constant,hs,sub_self]
+    obtain ⟨w,hw⟩:=d5CubicVector_residueZero (v-D0 u) hw
+    refine ⟨u,w,?_⟩
+    rw [←hw];abel
+  exact ⟨hφ,d5LiftRelationMap t (d5CubicParam_cube R) D0 φ hφ hD0 hflat hred⟩
+
+private theorem d5CubicDiagonal_injective_red (a b:R)
+    (ha:∀ x:R,a*x=0→x=0) (hb:∀ x:R,b*x=0→x=0)
+    (v:V) (h:∃ u:V,d5CubicDiagonal a b v=t • u):
+    ∃ w:V,v=t • w:=by
+  obtain ⟨u,hu⟩:=h
+  apply d5CubicVector_residueZero
+  intro i
+  have hx:=congrArg (fun v:V=>d5CubicResidue (v i)) hu
+  fin_cases i
+  · change d5CubicResidue (C a*v 0)=d5CubicResidue (t*u 0) at hx
+    rw [map_mul,map_mul,d5CubicResidue_constant,d5CubicResidue_param,zero_mul] at hx
+    exact ha _ hx
+  · change d5CubicResidue (C b*v 1)=d5CubicResidue (t*u 1) at hx
+    rw [map_mul,map_mul,d5CubicResidue_constant,d5CubicResidue_param,zero_mul] at hx
+    exact hb _ hx
+
+private theorem d5CubicCrossing_action (a b:R)
+    (ha:∀ x:R,a*x=0→x=0) (hb:∀ x:R,b*x=0→x=0)
+    (φ:V→ₗ[S]M) (T:M→ₗ[S]M)
+    (D L:V→ₗ[S]V) (hD:D=d5CubicDiagonal a b-t • L)
+    (hφ:Function.Surjective φ) (hE:Function.Exact D φ)
+    (hT:∀ m,∃ u:M,T m=t • u):
+    ∃ Z Z' LZ LZ':V→ₗ[S]V,Z=t • LZ∧Z'=t • LZ'∧φ.comp Z=T.comp φ∧Z.comp D=D.comp Z':=by
+  obtain ⟨Z,Z',⟨LZ,hZ⟩,hact,hcomm⟩:=d5Presentation_action t D φ T hφ hE hT
+  obtain ⟨LZ',hZ'⟩:=d5Presentation_action_other_divisible t (d5CubicDiagonal a b) D L Z Z' LZ
+    hD hZ hcomm (d5CubicDiagonal_injective_red a b ha hb)
+  exact ⟨Z,Z',LZ,LZ',hZ,hZ',hact,hcomm⟩
+
+end CubicDiagonalPresentations
+
+
+section ActualCrossingPlaneSpecialFiber
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable (p:PV) (n:Fin 6)
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext (d5ProbeDir n)
+local notation "k" => d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n))
+local notation "R₂" => RR (p i,p j)
+local notation "ρ" => d5ActualNodePlaneRestrict p n
+local notation "x" => d5ActualNodePlaneX p n
+local notation "y" => d5ActualNodePlaneY p n
+private abbrev d5ActualCrossingLeftRing:=R₂⧸Ideal.span {y}
+private abbrev d5ActualCrossingRightRing:=R₂⧸Ideal.span {x}
+
+private theorem d5ActualCrossingLeft_kernel:
+    RingHom.ker ((Ideal.Quotient.mk (Ideal.span {y})).comp ρ)=
+      Ideal.span {d5AffineCoordinate p j,d5AffineCoordinate p k}:=by
+  apply d5KerComposition ρ (Ideal.Quotient.mk (Ideal.span {y}))
+    (d5TripleRestriction_surj p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)
+  · change RingHom.ker (d5TripleRestriction p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)≤_
+    rw [d5TripleRestriction_kernel]
+    exact Ideal.span_mono (by simp)
+  · rw [Ideal.map_span,Set.image_insert_eq,Set.image_singleton,d5ActualNodePlaneRestrict_y,
+      d5ActualNodePlaneRestrict_z,Set.pair_comm,Ideal.span_insert_zero,Ideal.mk_ker]
+
+private theorem d5ActualCrossingRight_kernel:
+    RingHom.ker ((Ideal.Quotient.mk (Ideal.span {x})).comp ρ)=
+      Ideal.span {d5AffineCoordinate p i,d5AffineCoordinate p k}:=by
+  apply d5KerComposition ρ (Ideal.Quotient.mk (Ideal.span {x}))
+    (d5TripleRestriction_surj p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)
+  · change RingHom.ker (d5TripleRestriction p k i j (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)≤_
+    rw [d5TripleRestriction_kernel]
+    exact Ideal.span_mono (by simp)
+  · rw [Ideal.map_span,Set.image_insert_eq,Set.image_singleton,d5ActualNodePlaneRestrict_x,
+      d5ActualNodePlaneRestrict_z,Set.pair_comm,Ideal.span_insert_zero,Ideal.mk_ker]
+
+private theorem d5ActualCrossingLeft_ideals:
+    Ideal.span {d5AffineCoordinate p (d5ActualTransverseK n),d5AffineCoordinate p (d5ActualTransverseL n)}=
+      Ideal.span {d5AffineCoordinate p j,d5AffineCoordinate p k}:=by
+  fin_cases n <;> first | rfl | exact congrArg Ideal.span (Set.pair_comm _ _)
+
+private theorem d5ActualCrossingRight_ideals:
+    Ideal.span {d5AffineCoordinate p (d5ActualTransverseK (d5NodeNext n)),
+      d5AffineCoordinate p (d5ActualTransverseL (d5NodeNext n))}=
+      Ideal.span {d5AffineCoordinate p i,d5AffineCoordinate p k}:=by
+  fin_cases n <;> first | rfl | exact congrArg Ideal.span (Set.pair_comm _ _)
+
+private def d5ActualCrossingLeftEquiv:
+    (RR p⧸Ideal.span {d5AffineCoordinate p (d5ActualTransverseK n),d5AffineCoordinate p (d5ActualTransverseL n)})≃+*
+      d5ActualCrossingLeftRing p n:=
+  (Ideal.quotEquivOfEq ((d5ActualCrossingLeft_ideals p n).trans (d5ActualCrossingLeft_kernel p n).symm)).trans
+    (((Ideal.Quotient.mk (Ideal.span {y})).comp ρ).quotientKerEquivOfSurjective
+      (Ideal.Quotient.mk_surjective.comp (d5TripleRestriction_surj p k i j
+        (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)))
+
+private def d5ActualCrossingRightEquiv:
+    (RR p⧸Ideal.span {d5AffineCoordinate p (d5ActualTransverseK (d5NodeNext n)),
+      d5AffineCoordinate p (d5ActualTransverseL (d5NodeNext n))})≃+*d5ActualCrossingRightRing p n:=
+  (Ideal.quotEquivOfEq ((d5ActualCrossingRight_ideals p n).trans (d5ActualCrossingRight_kernel p n).symm)).trans
+    (((Ideal.Quotient.mk (Ideal.span {x})).comp ρ).quotientKerEquivOfSurjective
+      (Ideal.Quotient.mk_surjective.comp (d5TripleRestriction_surj p k i j
+        (d5ActualNodeDirNe n).1 (d5ActualNodeDirNe n).2.1 (d5ActualNodeDirNe n).2.2)))
+
+private theorem d5ActualCrossingLeftEquiv_mk (a:RR p):
+    d5ActualCrossingLeftEquiv p n (Ideal.Quotient.mk _ a)=Ideal.Quotient.mk _ (ρ a):=rfl
+
+private theorem d5ActualCrossingRightEquiv_mk (a:RR p):
+    d5ActualCrossingRightEquiv p n (Ideal.Quotient.mk _ a)=Ideal.Quotient.mk _ (ρ a):=rfl
+
+private def d5ActualCrossingCentralEquiv (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p):
+    d5ActualSixQuotientH2 p≃ₗ[RR p]
+      ((RR p⧸Ideal.span {d5AffineCoordinate p (d5ActualTransverseK n),d5AffineCoordinate p (d5ActualTransverseL n)}) ×
+      (RR p⧸Ideal.span {d5AffineCoordinate p (d5ActualTransverseK (d5NodeNext n)),
+        d5AffineCoordinate p (d5ActualTransverseL (d5NodeNext n))})):=by
+  let E:=d5ActualSixQuotientAwayFromNode p hn
+  let P:=d5PiTwoComponents (R:=RR p) n (d5NodeNext n) (Ne.symm (d5NodeNext_ne n))
+    (fun m hm hm'=>d5ActualSeparateCurveRing_empty m p (fun hs=>
+      d5ActualSupport_no_three n (d5NodeNext n) m p (Ne.symm (d5NodeNext_ne n)) (Ne.symm hm') (Ne.symm hm) h₁ h₂ hs))
+  exact (E.trans P).trans ((d5ActualSeparateCurveRing_of_support n p h₁).prodCongr
+    (d5ActualSeparateCurveRing_of_support (d5NodeNext n) p h₂))
+
+end ActualCrossingPlaneSpecialFiber
+
+section ActualCrossingRegularCoordinates
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable (p:PV) (n:Fin 6)
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext (d5ProbeDir n)
+local notation "k" => d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n))
+local notation "R₂" => RR (p i,p j)
+
+private theorem d5ActualNodePlaneX_regular (a:R₂):
+    d5ActualNodePlaneX p n*a=0→a=0:=
+  d5LocalCoordinate_regular _ _ _
+
+private theorem d5ActualNodePlaneY_regular (a:R₂)
+    (h:d5ActualNodePlaneY p n*a=0):a=0:=by
+  let L:=d5ActualNodePlaneLift p n
+  have hh:=congrArg L h
+  rw [map_mul,map_zero,d5ActualNodePlaneLift_y] at hh
+  let E:=d5ParameterGermCoordinates p j k i (by fin_cases n <;> decide)
+    (by fin_cases n <;> decide) (by fin_cases n <;> decide)
+  have he:=congrArg E.symm hh
+  rw [map_mul,map_zero,←show E (d5LocalCoordinate (p j) (p k,p i))=d5AffineCoordinate p j from
+    d5ParameterGermCoordinates_x _ _ _ _ _ _ _,E.symm_apply_apply] at he
+  have hz:L a=0:=E.symm.injective ((d5LocalCoordinate_regular _ _ _ he).trans (map_zero E.symm).symm)
+  have hr:=congrArg (d5ActualNodePlaneRestrict p n) hz
+  rwa [d5ActualNodePlaneRestrict_lift,map_zero] at hr
+
+end ActualCrossingRegularCoordinates
+
+
+section RestrictedScalarEndomorphism
+
+variable {S S' M:Type} [CommRing S] [CommRing S'] [AddCommGroup M] [Module S' M]
+
+private def d5RestrictedScalarEnd (f:S→+*S') (z:S'):
+    letI:Module S M:=Module.compHom M f
+    M→ₗ[S]M:=by
+  letI:Module S M:=Module.compHom M f
+  refine {toFun:=fun m=>z • m,map_add':=?_,map_smul':=?_}
+  · intro a b
+    exact smul_add z a b
+  · intro a m
+    change z • (f a • m)=f a • (z • m)
+    exact smul_comm z (f a) m
+
+end RestrictedScalarEndomorphism
+
+section ActualCrossingRelativePresentation
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext (d5ProbeDir n)
+local notation "k" => d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n))
+local notation "R₂" => RR (p i,p j)
+local notation "Q" => (d5ActualCrossingLeftRing p n×d5ActualCrossingRightRing p n)
+local notation "S" => d5CubicRing (RR p)
+local notation "S₂" => d5CubicRing R₂
+local notation "H" => d5ActualRelativeH2 D p
+local notation "ρ" => d5ActualNodePlaneRestrict p n
+local notation "ι" => d5CubicMap (d5ActualNodePlaneLift p n)
+local notation "x" => d5ActualNodePlaneX p n
+local notation "y" => d5ActualNodePlaneY p n
+local notation "t" => d5CubicParam R₂
+local notation "V" => (Fin 2→S₂)
+
+private local instance : Module S H:=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private def d5ActualCrossingReduction (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p):H→Q:=
+  fun m=>
+    let a:=d5ActualCrossingCentralEquiv p n hn h₁ h₂ (d5ActualRelativeReduction D p m)
+    (d5ActualCrossingLeftEquiv p n a.1,d5ActualCrossingRightEquiv p n a.2)
+
+private theorem d5ActualCrossingReduction_add (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p) (a b:H):
+    d5ActualCrossingReduction D p n hn h₁ h₂ (a+b)=
+      d5ActualCrossingReduction D p n hn h₁ h₂ a+d5ActualCrossingReduction D p n hn h₁ h₂ b:=by
+  unfold d5ActualCrossingReduction
+  rw [map_add,map_add]
+  exact Prod.ext (map_add _ _ _) (map_add _ _ _)
+
+private theorem d5ActualCrossingReduction_scalar (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p)
+    (a:S) (m:H):
+    d5ActualCrossingReduction D p n hn h₁ h₂ (a • m)=
+      ρ (d5CubicResidue a) • d5ActualCrossingReduction D p n hn h₁ h₂ m:=by
+  unfold d5ActualCrossingReduction
+  rw [d5ActualRelativeReduction_scalar D p a m,map_smul]
+  apply Prod.ext
+  · change d5ActualCrossingLeftEquiv p n
+      (Ideal.Quotient.mk _ (d5CubicResidue a)*
+        (d5ActualCrossingCentralEquiv p n hn h₁ h₂ (d5ActualRelativeReduction D p m)).1)=_
+    rw [map_mul,d5ActualCrossingLeftEquiv_mk]
+    rfl
+  · change d5ActualCrossingRightEquiv p n
+      (Ideal.Quotient.mk _ (d5CubicResidue a)*
+        (d5ActualCrossingCentralEquiv p n hn h₁ h₂ (d5ActualRelativeReduction D p m)).2)=_
+    rw [map_mul,d5ActualCrossingRightEquiv_mk]
+    rfl
+
+private theorem d5ActualCrossingReduction_surj (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p):
+    Function.Surjective (d5ActualCrossingReduction D p n hn h₁ h₂):=by
+  rintro ⟨a,b⟩
+  let E:=d5ActualCrossingCentralEquiv p n hn h₁ h₂
+  let L:=d5ActualCrossingLeftEquiv p n
+  let R:=d5ActualCrossingRightEquiv p n
+  obtain ⟨m,hm⟩:=(d5ActualRelativeReduction_exact D p).2 (E.symm (L.symm a,R.symm b))
+  refine ⟨m,?_⟩
+  unfold d5ActualCrossingReduction
+  rw [hm]
+  change (L (E (E.symm (L.symm a,R.symm b))).1,R (E (E.symm (L.symm a,R.symm b))).2)=(a,b)
+  rw [E.apply_symm_apply,L.apply_symm_apply,R.apply_symm_apply]
+
+private theorem d5ActualCrossingReduction_ker (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p)
+    (m:H) (hm:d5ActualCrossingReduction D p n hn h₁ h₂ m=0):
+    ∃ u:H,d5CubicParam (RR p) • u=m:=by
+  let E:=d5ActualCrossingCentralEquiv p n hn h₁ h₂
+  let L:=d5ActualCrossingLeftEquiv p n
+  let R:=d5ActualCrossingRightEquiv p n
+  have h:d5ActualRelativeReduction D p m=0:=by
+    apply E.injective
+    rw [map_zero]
+    apply Prod.ext
+    · apply L.injective
+      change L _=L 0
+      rw [map_zero]
+      exact congrArg Prod.fst hm
+    · apply R.injective
+      change R _=R 0
+      rw [map_zero]
+      exact congrArg Prod.snd hm
+  exact ((d5ActualRelativeReduction_exact D p).1 m).mp h
+
+private def d5ActualCrossingGenerator (b₀ b₁:H):V→H:=
+  fun v=>ι (v 0) • b₀+ι (v 1) • b₁
+
+/-- The actual separate crossing lifts to two local cubic generators
+with a deformation of the diagonal (y,x) relation and an actual
+transverse-coordinate endomorphism. Its endomorphism preserves the
+relation module; both induced maps are divisible by the nilpotent
+parameter. -/
+private theorem d5ActualCrossingH2_tangent (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p):
+    ∃ b₀ b₁:H,∃ L:V→ₗ[S₂]V,
+      d5ActualCrossingReduction D p n hn h₁ h₂ b₀=(1,0)∧
+      d5ActualCrossingReduction D p n hn h₁ h₂ b₁=(0,1)∧
+      Function.Surjective (d5ActualCrossingGenerator D p n b₀ b₁)∧
+      Function.Exact (d5CubicDiagonal y x-t • L) (d5ActualCrossingGenerator D p n b₀ b₁):=by
+  let red:=d5ActualCrossingReduction D p n hn h₁ h₂
+  let : Module S₂ H:=Module.compHom H ι
+  obtain ⟨b₀,hb₀⟩:=d5ActualCrossingReduction_surj D p n hn h₁ h₂ (1,0)
+  obtain ⟨b₁,hb₁⟩:=d5ActualCrossingReduction_surj D p n hn h₁ h₂ (0,1)
+  have hscalar (a:S₂) (m:H):red (a • m)=d5CubicResidue a • red m:=by
+    change red (ι a • m)=_
+    dsimp only [red]
+    rw [d5ActualCrossingReduction_scalar,d5CubicMap_residue,d5ActualNodePlaneRestrict_lift]
+  have hker (m:H) (hm:red m=0):∃ u:H,t • u=m:=by
+    obtain ⟨u,hu⟩:=d5ActualCrossingReduction_ker D p n hn h₁ h₂ m hm
+    refine ⟨u,?_⟩
+    change ι t • u=_
+    rwa [d5CubicMap_param]
+  have hflat (m:H) (hm:t • m=0):∃ u:H,t^2 • u=m:=by
+    change ι t • m=0 at hm
+    rw [d5CubicMap_param] at hm
+    obtain ⟨u,hu⟩:=d5ActualRelative_annihilator D p m hm
+    refine ⟨u,?_⟩
+    change ι (t^2) • u=_
+    rwa [map_pow,d5CubicMap_param]
+  have hgen (m:H):∃ a b:R₂,a • red b₀+b • red b₁=red m:=by
+    obtain ⟨a,ha⟩:=Ideal.Quotient.mk_surjective (I:=Ideal.span {y}) (red m).1
+    obtain ⟨b,hb⟩:=Ideal.Quotient.mk_surjective (I:=Ideal.span {x}) (red m).2
+    refine ⟨a,b,?_⟩
+    rw [show red b₀=(1,0) from hb₀,show red b₁=(0,1) from hb₁]
+    apply Prod.ext
+    · change Ideal.Quotient.mk _ a*1+Ideal.Quotient.mk _ b*0=_
+      rwa [mul_one,mul_zero,add_zero]
+    · change Ideal.Quotient.mk _ a*0+Ideal.Quotient.mk _ b*1=_
+      rwa [mul_zero,mul_one,zero_add]
+  have hrel (a b:R₂):a • red b₀+b • red b₁=0↔∃ r s:R₂,y*r=a∧x*s=b:=by
+    rw [show red b₀=(1,0) from hb₀,show red b₁=(0,1) from hb₁]
+    change ((Ideal.Quotient.mk (Ideal.span {y})) a*1+Ideal.Quotient.mk (Ideal.span {y}) b*0,
+      (Ideal.Quotient.mk (Ideal.span {x})) a*0+Ideal.Quotient.mk (Ideal.span {x}) b*1)=(0,0)↔_
+    simp only [mul_one,mul_zero,add_zero,zero_add,Prod.mk.injEq,
+      Ideal.Quotient.eq_zero_iff_mem,Ideal.mem_span_singleton]
+    exact ⟨fun ⟨⟨r,hr⟩,⟨s,hs⟩⟩=>⟨r,s,hr.symm,hs.symm⟩,
+      fun ⟨r,s,hr,hs⟩=>⟨⟨r,hr.symm⟩,⟨s,hs.symm⟩⟩⟩
+  let φ:V→ₗ[S₂]H:=d5CubicTwoGenerators (R:=R₂) b₀ b₁
+  obtain ⟨hφ,M,L,hM,hE⟩:=d5CubicLift_diagonal (R:=R₂) red
+    (d5ActualCrossingReduction_add D p n hn h₁ h₂) hscalar hker hflat b₀ b₁ hgen y x hrel
+  refine ⟨b₀,b₁,L,hb₀,hb₁,hφ,?_⟩
+  rw [←hM]
+  exact hE
+
+private theorem d5ActualCrossingH2_presentation (hn:∀ r,¬d5ActualNodeSupport r p)
+    (h₁:d5ActualCurveSupport n p) (h₂:d5ActualCurveSupport (d5NodeNext n) p):
+    ∃ b₀ b₁:H,∃ L Z Z' LZ LZ':V→ₗ[S₂]V,
+      d5ActualCrossingReduction D p n hn h₁ h₂ b₀=(1,0)∧
+      d5ActualCrossingReduction D p n hn h₁ h₂ b₁=(0,1)∧
+      Function.Surjective (d5ActualCrossingGenerator D p n b₀ b₁)∧
+      Function.Exact (d5CubicDiagonal y x-t • L) (d5ActualCrossingGenerator D p n b₀ b₁)∧
+      Z=t • LZ∧Z'=t • LZ'∧
+      (∀ v:V,d5ActualCrossingGenerator D p n b₀ b₁ (Z v)=
+        d5CubicConstant (d5AffineCoordinate p k) • d5ActualCrossingGenerator D p n b₀ b₁ v)∧
+      Z.comp (d5CubicDiagonal y x-t • L)=(d5CubicDiagonal y x-t • L).comp Z':=by
+  obtain ⟨b₀,b₁,L,hb₀,hb₁,hφ,hE⟩:=d5ActualCrossingH2_tangent D p n hn h₁ h₂
+  let : Module S₂ H:=Module.compHom H ι
+  let φ:V→ₗ[S₂]H:=d5CubicTwoGenerators (R:=R₂) b₀ b₁
+  let M:=d5CubicDiagonal y x-t • L
+  let T:H→ₗ[S₂]H:=d5RestrictedScalarEnd ι (d5CubicConstant (d5AffineCoordinate p k))
+  have hT (m:H):∃ u:H,T m=t • u:=by
+    have hz:d5ActualCrossingReduction D p n hn h₁ h₂ (T m)=0:=by
+      change d5ActualCrossingReduction D p n hn h₁ h₂ (d5CubicConstant (d5AffineCoordinate p k) • m)=0
+      rw [d5ActualCrossingReduction_scalar,d5CubicResidue_constant,d5ActualNodePlaneRestrict_z,zero_smul]
+    obtain ⟨u,hu⟩:=d5ActualCrossingReduction_ker D p n hn h₁ h₂ (T m) hz
+    refine ⟨u,?_⟩
+    change T m=ι t • u
+    rw [d5CubicMap_param]
+    exact hu.symm
+  obtain ⟨Z,Z',LZ,LZ',hZ,hZ',hact,hcomm⟩:=d5CubicCrossing_action y x
+    (d5ActualNodePlaneY_regular p n) (d5ActualNodePlaneX_regular p n) φ T M L rfl hφ hE hT
+  exact ⟨b₀,b₁,L,Z,Z',LZ,LZ',hb₀,hb₁,hφ,hE,hZ,hZ',fun v=>congrArg (fun F:V→ₗ[S₂]H=>F v) hact,hcomm⟩
+
+end ActualCrossingRelativePresentation
+
+
+section ActualScalarHolomorphicDomain
+
+/-- The coefficient ring in one complex variable is a domain, by
+the native principle of isolated zeros. This is used only for the
+actual smooth-branch parameter, never for arbitrary function germs. -/
+private theorem d5ScalarCoeffGerm_mul_eq_zero (p:ℂ) (a b:d5CoeffGerm p)
+    (h:a*b=0):a=0∨b=0:=by
+  obtain ⟨f,hf,U,hU,hp,ha⟩:=a.property
+  obtain ⟨g,hg,V,hV,hq,hb⟩:=b.property
+  have hfA:AnalyticAt ℂ f p:=ha.2.analyticOnNhd hU p hp
+  have hgA:AnalyticAt ℂ g p:=hb.2.analyticOnNhd hV p hq
+  have hh:=congrArg Subtype.val h
+  change a.val*b.val=0 at hh
+  rw [←hf,←hg,←Germ.coe_mul] at hh
+  have hfg:∀ᶠ z in 𝓝 p,f z*g z=0:=Germ.coe_eq.mp hh
+  rcases hfA.eventually_eq_zero_or_eventually_ne_zero with hz|hn
+  · left
+    apply Subtype.ext
+    rw [←hf]
+    exact Germ.coe_eq.mpr hz
+  · rcases hgA.eventually_eq_zero_or_eventually_ne_zero with hw|hm
+    · right
+      apply Subtype.ext
+      rw [←hg]
+      exact Germ.coe_eq.mpr hw
+    · exfalso
+      have he:∀ᶠ z in 𝓝[≠] p,f z≠0∧g z≠0∧f z*g z=0:=
+        hn.and (hm.and (hfg.filter_mono nhdsWithin_le_nhds))
+      obtain ⟨z,hz,hw,hzw⟩:=he.exists
+      exact mul_ne_zero hz hw hzw
+
+end ActualScalarHolomorphicDomain
+
+section CubicCancellationOnBranch
+
+variable {R:Type} [CommRing R]
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+local notation "C" => d5CubicConstant
+
+private theorem d5CubicNilpotent_cancel (hdom:∀ a b:R,a*b=0→a=0∨b=0)
+    (s:S) (hs:d5CubicResidue s≠0) (a b:R)
+    (he:(t*C a+t^2*C b)*s=0):a=0∧b=0:=by
+  obtain ⟨u,v,w,hr⟩:=d5CubicExpansion s
+  have hu:u≠0:=by
+    intro h
+    apply hs
+    rw [hr,map_add,map_add,map_mul,map_mul,map_pow,d5CubicResidue_param,
+      d5CubicResidue_constant,d5CubicResidue_constant,d5CubicResidue_constant,
+      zero_pow (by norm_num:2≠0),zero_mul,zero_mul,add_zero,add_zero,h]
+  rw [hr] at he
+  have ht:(t*C a+t^2*C b)*(C u+t*C v+t^2*C w)=
+      t*C (a*u)+t^2*C (a*v+b*u):=by
+    simp only [map_mul,map_add]
+    linear_combination (C a*C w+C b*C v+t*C b*C w)*d5CubicParam_cube R
+  rw [ht] at he
+  have h:=d5CubicExpansion_unique (0:R) (a*u) (a*v+b*u) 0 0 0 (by
+    simpa only [map_zero,mul_zero,zero_add,add_zero] using he)
+  have ha:(a=0):=(hdom a u h.2.1).resolve_right hu
+  have hb:b=0:=by
+    have hbu:=h.2.2
+    rw [ha,zero_mul,zero_add] at hbu
+    exact (hdom b u hbu).resolve_right hu
+  exact ⟨ha,hb⟩
+
+end CubicCancellationOnBranch
+
+section CubicRegularCentralCoefficient
+
+variable {R:Type} [CommRing R]
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+
+private theorem d5CubicRegular_of_residue (hdom:∀ a b:R,a*b=0→a=0∨b=0)
+    (s:S) (hs:d5CubicResidue s≠0) (a:S) (he:a*s=0):a=0:=by
+  have hres:d5CubicResidue a=0:=by
+    have h:=congrArg d5CubicResidue he
+    rw [map_mul,map_zero] at h
+    exact (hdom _ _ h).resolve_right hs
+  obtain ⟨u,v,w,hu⟩:=d5CubicExpansion a
+  have hzero:u=0:=by
+    have h:=congrArg d5CubicResidue hu
+    rw [hres,map_add,map_add,map_mul,map_mul,map_pow,d5CubicResidue_param,
+      d5CubicResidue_constant,d5CubicResidue_constant,d5CubicResidue_constant,
+      zero_pow (by norm_num:2≠0),zero_mul,zero_mul,add_zero,add_zero] at h
+    exact h.symm
+  rw [hu,hzero,map_zero,zero_add] at he ⊢
+  obtain ⟨hv,hw⟩:=d5CubicNilpotent_cancel hdom s hs v w he
+  rw [hv,hw,map_zero,mul_zero,mul_zero,add_zero]
+
+end CubicRegularCentralCoefficient
+
+
+section ActualSmoothScalarDetection
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+
+local notation "V" => RR (p (d5ProbeDir n))
+local notation "S" => d5CubicRing (RR p)
+local notation "H" => d5ActualRelativeH2 D p
+local notation "ι" => d5CubicMap (d5ActualBranchLift p n)
+local notation "t" => d5CubicParam V
+local notation "C" => d5CubicConstant
+
+private local instance : Module S H:=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5ActualSmoothScalar_cancel (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (m:H) (hm:d5ActualRelativeReduction D p m≠0) (a b:V)
+    (he:ι (t*C a+t^2*C b) • m=0):a=0∧b=0:=by
+  let red:=d5ActualSmoothReduction D p n hnode hcurve hothers
+  obtain ⟨z,hz,hbasis⟩:=d5ActualSmoothH2_rankOne D p n hnode hcurve hothers
+  obtain ⟨s,hs⟩:=hbasis.2 m
+  change ι s • z=m at hs
+  have hne:red m≠0:=by
+    intro h0
+    let E:=d5ActualSmoothCentralEquiv p n hnode hcurve hothers
+    let P:=d5ActualBranchRingEquiv p n
+    apply hm
+    apply E.injective
+    apply P.injective
+    change red m=P (E 0)
+    exact h0.trans (by rw [map_zero,map_zero])
+  have hres:d5CubicResidue s≠0:=by
+    intro h0
+    apply hne
+    rw [←hs]
+    dsimp only [red]
+    rw [d5ActualSmoothReduction_scalar,d5CubicMap_residue,d5ActualBranchRestrict_lift,h0,zero_mul]
+  rw [←hs,smul_smul,←map_mul] at he
+  have hm0: (t*C a+t^2*C b)*s=0:=hbasis.1 (by
+    change ι ((t*C a+t^2*C b)*s) • z=ι 0 • z
+    rw [he,map_zero]
+    exact (zero_smul S z).symm)
+  exact d5CubicNilpotent_cancel (d5ScalarCoeffGerm_mul_eq_zero _) s hres a b hm0
+
+/-- At a smooth branch, any relative class with nonzero central
+reduction detects the entire first- and second-order normal scalar.
+This enables analytic continuation of the actual scalar equations
+without choosing compatible generators on overlapping charts. -/
+private theorem d5ActualSmoothScalar_detect (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (m:H) (hm:d5ActualRelativeReduction D p m≠0) (r:Fin 3)
+    (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n)
+    (a b:V) (he:C (d5AffineCoordinate p r) • m=ι (t*C a+t^2*C b) • m):
+    ∀ w:H,C (d5AffineCoordinate p r) • w=ι (t*C a+t^2*C b) • w:=by
+  obtain ⟨⟨u,v⟩,hUV,_⟩:=d5ActualSmoothNormal D p n hnode hcurve hothers r hr
+  have h:= (hUV m).symm.trans he
+  have he' :ι (t*C (u-a)+t^2*C (v-b)) • m=0:=by
+    have hpoly:t*C (u-a)+t^2*C (v-b)=(t*C u+t^2*C v)-(t*C a+t^2*C b):=by
+      simp only [map_sub];ring
+    rw [hpoly,map_sub,sub_smul,h,sub_self]
+  obtain ⟨hu,hv⟩:=d5ActualSmoothScalar_cancel D p n hnode hcurve hothers m hm _ _ he'
+  rw [←sub_eq_zero.mp hu,←sub_eq_zero.mp hv]
+  exact hUV
+
+end ActualSmoothScalarDetection
+
+
+section AbstractCyclicScalarCharacter
+
+variable {S T M:Type} [CommRing S] [CommRing T] [AddCommGroup M] [Module S M]
+variable (ι:T→+*S) (b:M) (hb:Function.Bijective (fun a:T=>ι a • b))
+
+/-- A module free of rank one over a subring canonically turns every
+scalar of the larger commutative ring into the unique smaller-ring
+scalar acting on the module. -/
+private def d5CyclicScalarCharacter:S→+*T:=by
+  let f:=fun a:S=>Classical.choose (hb.2 (a • b))
+  have hf (a:S):ι (f a) • b=a • b:=Classical.choose_spec (hb.2 (a • b))
+  refine {toFun:=f,map_one':=?_,map_zero':=?_,map_add':=?_,map_mul':=?_}
+  · apply hb.1
+    change ι (f 1) • b=ι 1 • b
+    rw [hf,map_one]
+  · intro a c
+    apply hb.1
+    change ι (f (a*c)) • b=ι (f a*f c) • b
+    rw [hf,map_mul,mul_smul,mul_smul,hf c]
+    rw [smul_comm (ι (f a)) c,hf a,smul_comm a c]
+  · apply hb.1
+    change ι (f 0) • b=ι 0 • b
+    rw [hf,map_zero]
+  · intro a c
+    apply hb.1
+    change ι (f (a+c)) • b=ι (f a+f c) • b
+    rw [hf,map_add,add_smul,add_smul,hf,hf]
+
+private theorem d5CyclicScalarCharacter_act (a:S) (m:M):
+    a • m=ι (d5CyclicScalarCharacter ι b hb a) • m:=by
+  have he:ι (d5CyclicScalarCharacter ι b hb a) • b=a • b:=
+    Classical.choose_spec (hb.2 (a • b))
+  exact d5CyclicAction_eq ι b hb.2 _ _ he.symm m
+
+private theorem d5CyclicScalarCharacter_section (a:T):
+    d5CyclicScalarCharacter ι b hb (ι a)=a:=by
+  apply hb.1
+  change ι (d5CyclicScalarCharacter ι b hb (ι a)) • b=ι a • b
+  exact (d5CyclicScalarCharacter_act ι b hb (ι a) b).symm
+
+end AbstractCyclicScalarCharacter
+
+section ActualSmoothActionCharacter
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+local notation "V" => RR (p (d5ProbeDir n))
+local notation "S" => d5CubicRing (RR p)
+local notation "T" => d5CubicRing V
+local notation "H" => d5ActualRelativeH2 D p
+local notation "ι" => d5CubicMap (d5ActualBranchLift p n)
+local notation "ρ" => d5ActualBranchRestrict p n
+
+private local instance : Module S H:=d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5ActualSmoothAction_exists (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    ∃ Φ:S→+*T,(∀ a:S,∀ m:H,a • m=ι (Φ a) • m)∧(∀ a:T,Φ (ι a)=a)∧
+      ∀ a:S,d5CubicResidue (Φ a)=ρ (d5CubicResidue a):=by
+  obtain ⟨b,hb,hbasis⟩:=d5ActualSmoothH2_rankOne D p n hnode hcurve hothers
+  let Φ:=d5CyclicScalarCharacter ι b hbasis
+  refine ⟨Φ,d5CyclicScalarCharacter_act ι b hbasis,d5CyclicScalarCharacter_section ι b hbasis,?_⟩
+  intro a
+  have he:=congrArg (d5ActualSmoothReduction D p n hnode hcurve hothers)
+    (d5CyclicScalarCharacter_act ι b hbasis a b)
+  rw [d5ActualSmoothReduction_scalar,d5ActualSmoothReduction_scalar,d5CubicMap_residue,
+    d5ActualBranchRestrict_lift,hb,mul_one,mul_one] at he
+  exact he.symm
+
+private def d5ActualSmoothAction (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p):S→+*T:=
+  Classical.choose (d5ActualSmoothAction_exists D p n hnode hcurve hothers)
+
+private theorem d5ActualSmoothAction_laws (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    let Φ:=d5ActualSmoothAction D p n hnode hcurve hothers
+    (∀ a:S,∀ m:H,a • m=ι (Φ a) • m)∧(∀ a:T,Φ (ι a)=a)∧
+      ∀ a:S,d5CubicResidue (Φ a)=ρ (d5CubicResidue a):=
+  Classical.choose_spec (d5ActualSmoothAction_exists D p n hnode hcurve hothers)
+
+private theorem d5ActualSmoothAction_normal (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (r:Fin 3) (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    ∃ v w:V,d5ActualSmoothAction D p n hnode hcurve hothers (d5CubicConstant (d5AffineCoordinate p r))=
+      d5CubicParam V*d5CubicConstant v+d5CubicParam V^2*d5CubicConstant w:=by
+  let Φ:=d5ActualSmoothAction D p n hnode hcurve hothers
+  obtain ⟨a,b,c,he⟩:=d5CubicExpansion (Φ (d5CubicConstant (d5AffineCoordinate p r)))
+  have h:=congrArg d5CubicResidue he
+  rw [(d5ActualSmoothAction_laws D p n hnode hcurve hothers).2.2,
+    d5CubicResidue_constant,d5ActualBranchRestrict_normal p n r hr,
+    map_add,map_add,map_mul,map_mul,map_pow,d5CubicResidue_param,
+    d5CubicResidue_constant,d5CubicResidue_constant,d5CubicResidue_constant,
+    zero_pow (by norm_num:2≠0),zero_mul,zero_mul,add_zero,add_zero] at h
+  exact ⟨b,c,by rw [he,←h,map_zero,zero_add]⟩
+
+end ActualSmoothActionCharacter
+
+section ActualSmoothActionDetection
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+local notation "V" => RR (p (d5ProbeDir n))
+local notation "S" => d5CubicRing (RR p)
+local notation "H" => d5ActualRelativeH2 D p
+local notation "ι" => d5CubicMap (d5ActualBranchLift p n)
+
+private local instance : Module S H:=d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5ActualSmoothAction_detect (hnode:∀ r,¬d5ActualNodeSupport r p)
+    (hcurve:d5ActualCurveSupport n p) (hothers:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (m:H) (hm:d5ActualRelativeReduction D p m≠0) (a:S) (ha:a • m=0):
+    d5ActualSmoothAction D p n hnode hcurve hothers a=0:=by
+  let red:=d5ActualSmoothReduction D p n hnode hcurve hothers
+  let Φ:=d5ActualSmoothAction D p n hnode hcurve hothers
+  obtain ⟨b,hb,hbasis⟩:=d5ActualSmoothH2_rankOne D p n hnode hcurve hothers
+  obtain ⟨s,hs⟩:=hbasis.2 m
+  change ι s • b=m at hs
+  have hne:red m≠0:=by
+    intro hz
+    let E:=d5ActualSmoothCentralEquiv p n hnode hcurve hothers
+    let P:=d5ActualBranchRingEquiv p n
+    apply hm
+    apply E.injective
+    apply P.injective
+    change red m=P (E 0)
+    exact hz.trans (by rw [map_zero,map_zero])
+  have hr:d5CubicResidue s≠0:=by
+    intro hz
+    apply hne
+    rw [←hs]
+    dsimp only [red]
+    rw [d5ActualSmoothReduction_scalar,d5CubicMap_residue,d5ActualBranchRestrict_lift,hz,zero_mul]
+  have he:ι (Φ a) • m=0:=((d5ActualSmoothAction_laws D p n hnode hcurve hothers).1 a m).symm.trans ha
+  rw [←hs,smul_smul,←map_mul] at he
+  have hprod:Φ a*s=0:=hbasis.1 (by
+    change ι (Φ a*s) • b=ι 0 • b
+    rw [he,map_zero]
+    exact (zero_smul S b).symm)
+  exact d5CubicRegular_of_residue (d5ScalarCoeffGerm_mul_eq_zero _) s hr (Φ a) hprod
+
+end ActualSmoothActionDetection
+
+
+section ActualRelativeFamilies
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5CentralCechFrameData I)
+
+private structure d5OpenCentralJetFamily (U:Set PV) where
+  f:PV→I→PV→Fin 4→d5JetRing
+  ok:d5CentralDualJetFamilyOK D U f
+
+private def d5OpenCentralJetFamily.germAt {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):d5CechTripleSection D p:=
+  let h:=d5CentralDualJetFamily_unpack D F.ok
+  (⟨((d5CentralTripleSectionUnpack F.f).1:Germ (𝓝 p) (d5CechSlice I)),
+    ⟨_,rfl,U,hU,hp,h.1⟩⟩,
+  ⟨((d5CentralTripleSectionUnpack F.f).2.1:Germ (𝓝 p) (d5CechSlice I)),
+    ⟨_,rfl,U,hU,hp,h.2.1⟩⟩,
+  ⟨((d5CentralTripleSectionUnpack F.f).2.2:Germ (𝓝 p) (d5CechSlice I)),
+    ⟨_,rfl,U,hU,hp,h.2.2⟩⟩)
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.germAt_pack {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):
+    d5CechTriplePackGerm D p (F.germAt D hU p hp)=(F.f:d5CechJetGerm (I:=I) p):=by
+  let h:=d5CentralDualJetFamily_unpack D F.ok
+  let A:d5TripleCechRep D p (F.germAt D hU p hp):=
+    ⟨(d5CentralTripleSectionUnpack F.f).1,(d5CentralTripleSectionUnpack F.f).2.1,
+      (d5CentralTripleSectionUnpack F.f).2.2,rfl,rfl,rfl,U,hU,hp,h.1,h.2.1,h.2.2⟩
+  rw [d5CechTriplePackGerm_rep D p _ A]
+  change (↑(d5CentralTripleSectionPack (d5CentralTripleSectionUnpack F.f).1
+    (d5CentralTripleSectionUnpack F.f).2.1 (d5CentralTripleSectionUnpack F.f).2.2):d5CechJetGerm (I:=I) p)=_
+  rw [d5CentralTripleSectionPack_unpack]
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.representative (p:PV) (x:d5CechTripleSection D p):
+    ∃ (U:Set PV) (hU:IsOpen U) (hp:p∈U) (F:d5OpenCentralJetFamily D U),F.germAt D hU p hp=x:=by
+  let A:=d5TripleCechRep.choose D p x
+  let F:d5OpenCentralJetFamily D A.U:=
+    ⟨d5CentralTripleSectionPack A.a A.b A.c,d5CentralDualJetFamily_pack D A.a_ok A.b_ok A.c_ok⟩
+  refine ⟨A.U,A.U_open,A.p_mem,F,?_⟩
+  apply d5CechTriplePackGerm_injective D p
+  rw [d5OpenCentralJetFamily.germAt_pack,d5CechTriplePackGerm_rep D p x A]
+  rfl
+
+private def d5OpenCentralJetFamily.restrict {U V:Set PV} (F:d5OpenCentralJetFamily D U)
+    (h:V⊆U):d5OpenCentralJetFamily D V where
+  f:=F.f
+  ok:=⟨fun i a=>⟨d5CR_mono (F.ok.1 i a).1 (Set.prod_mono h Set.Subset.rfl),
+    d5CR_mono (F.ok.1 i a).2.1 (Set.prod_mono h Set.Subset.rfl),
+    d5CR_mono (F.ok.1 i a).2.2 (Set.prod_mono h Set.Subset.rfl)⟩,
+    fun p hp=>F.ok.2.1 p (h hp),fun p hp=>F.ok.2.2.1 p (h hp),
+    fun p hp=>F.ok.2.2.2 p (h hp)⟩
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.restrict_germ {U V:Set PV} (hU:IsOpen U) (hV:IsOpen V)
+    (h:V⊆U) (F:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈V):
+    (F.restrict D h).germAt D hV p hp=F.germAt D hU p (h hp):=by
+  apply d5CechTriplePackGerm_injective D p
+  rw [d5OpenCentralJetFamily.germAt_pack,d5OpenCentralJetFamily.germAt_pack]
+  rfl
+
+omit [Fintype I] in
+/-- Equality of any two actual cochain germs is an equality of their
+coefficient families on some open neighbourhood, simultaneously in
+every chart and every fibre variable. -/
+private theorem d5OpenCentralJetFamily.germEquality_near {U:Set PV} (hU:IsOpen U)
+    (F G:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U)
+    (he:F.germAt D hU p hp=G.germAt D hU p hp):
+    ∃ V:Set PV,IsOpen V∧p∈V∧V⊆U∧∀ q∈V,F.f q=G.f q:=by
+  have heq:=congrArg (d5CechTriplePackGerm D p) he
+  rw [d5OpenCentralJetFamily.germAt_pack,d5OpenCentralJetFamily.germAt_pack] at heq
+  obtain ⟨W,hW,hWo,hWp⟩:=mem_nhds_iff.mp (Germ.coe_eq.mp heq)
+  exact ⟨W∩U,hWo.inter hU,⟨hWp,hp⟩,Set.inter_subset_right,fun q hq=>hW hq.1⟩
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.germEquality_of_local {U:Set PV} (hU:IsOpen U)
+    (F G:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U)
+    (he:∀ q∈U,F.f q=G.f q):F.germAt D hU p hp=G.germAt D hU p hp:=by
+  apply d5CechTriplePackGerm_injective D p
+  rw [d5OpenCentralJetFamily.germAt_pack,d5OpenCentralJetFamily.germAt_pack]
+  exact Germ.coe_eq.mpr (Filter.mem_of_superset (hU.mem_nhds hp) he)
+
+end ActualRelativeFamilies
+
+section ActualRelativeFamilyOperators
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+local notation "CD" => D.toCentralCechFrameData
+
+private def d5OpenCentralJetFamily.deriv {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily CD U) (j:Fin 3):d5OpenCentralJetFamily CD U:=
+  ⟨d5ConjugatedRelativeJetFun D j F.f,d5ActualDualJetCentralize_OK D hU
+    (d5ActualDualJetD_OK D hU j (d5ActualDualJetMoving_OK D hU F.ok))⟩
+
+private theorem d5OpenCentralJetFamily.deriv_germ {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily CD U) (j:Fin 3) (p:PV) (hp:p∈U):
+    (F.deriv D hU j).germAt CD hU p hp=d5CechRelativeOp D p j (F.germAt CD hU p hp):=by
+  apply d5CechTriplePackGerm_injective CD p
+  rw [d5OpenCentralJetFamily.germAt_pack]
+  change (↑(d5ConjugatedRelativeJetFun D j F.f):d5CechJetGerm (I:=I) p)=_
+  rw [show d5CechRelativeOp D p j (F.germAt CD hU p hp)=d5CechRelativeOpVal D p j
+    (F.germAt CD hU p hp) from rfl,d5CechRelativeOpVal_pack]
+  rw [d5OpenCentralJetFamily.germAt_pack]
+  rfl
+
+end ActualRelativeFamilyOperators
+
+
+section ActualRelativeFamilyAlgebra
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5CentralCechFrameData I)
+
+private def d5OpenCentralJetFamily.zero (U:Set PV):d5OpenCentralJetFamily D U where
+  f:=0
+  ok:=⟨fun _ _=>d5JetCR_const _ 0,by simp,by simp,by simp⟩
+
+private def d5OpenCentralJetFamily.add {U:Set PV} (hU:IsOpen U)
+    (F G:d5OpenCentralJetFamily D U):d5OpenCentralJetFamily D U where
+  f:=F.f+G.f
+  ok:=by
+    refine ⟨fun i a=>d5JetCR_add (hU.prod (d5CechCoverSet_open D i)) (F.ok.1 i a) (G.ok.1 i a),?_,?_,?_⟩
+    · intro p hp i z hz
+      simp only [Pi.add_apply,F.ok.2.1 p hp i z hz,G.ok.2.1 p hp i z hz,add_zero]
+    · intro p hp i k z hz
+      simp only [Pi.add_apply,F.ok.2.2.1 p hp i k z hz,G.ok.2.2.1 p hp i k z hz,Matrix.add_vecMul]
+    · intro p hp i z l
+      simp only [Pi.add_apply,F.ok.2.2.2 p hp i z l,G.ok.2.2.2 p hp i z l,smul_add]
+
+private theorem d5JetRing_neg_one (a:d5JetRing):(-1)*a=-a:=by ring
+
+private def d5OpenCentralJetFamily.neg {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily D U):d5OpenCentralJetFamily D U where
+  f:=-F.f
+  ok:=by
+    refine ⟨?_,?_,?_,?_⟩
+    · intro i a
+      refine d5JetCR_congr (hU.prod (d5CechCoverSet_open D i))
+        (f:=fun x=> (-1:d5JetRing)*F.f x.1 i x.2 a)
+        (g:=fun x=> -F.f x.1 i x.2 a)
+        (d5JetCR_mul (hU.prod (d5CechCoverSet_open D i)) (d5JetCR_const _ (-1:d5JetRing)) (F.ok.1 i a)) ?_
+      intro x hx
+      exact d5JetRing_neg_one (F.f x.1 i x.2 a)
+    · intro p hp i z hz
+      simp only [Pi.neg_apply,F.ok.2.1 p hp i z hz,neg_zero]
+    · intro p hp i k z hz
+      simp only [Pi.neg_apply,F.ok.2.2.1 p hp i k z hz,Matrix.neg_vecMul]
+    · intro p hp i z l
+      simp only [Pi.neg_apply,F.ok.2.2.2 p hp i z l,smul_neg]
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.zero_germ {U:Set PV} (hU:IsOpen U) (p:PV) (hp:p∈U):
+    (d5OpenCentralJetFamily.zero D U).germAt D hU p hp=0:=by
+  apply d5CechTriplePackGerm_injective D p
+  rw [d5OpenCentralJetFamily.germAt_pack]
+  let h:=d5CechTriplePackGerm_add D p 0 0
+  rw [add_zero] at h
+  have hz:d5CechTriplePackGerm D p 0=0:=by
+    have hh:=congrArg (fun x:d5CechJetGerm (I:=I) p=>x-d5CechTriplePackGerm D p 0) h
+    simpa using hh.symm
+  rw [hz]
+  rfl
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.add_germ {U:Set PV} (hU:IsOpen U)
+    (F G:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):
+    (F.add D hU G).germAt D hU p hp=F.germAt D hU p hp+G.germAt D hU p hp:=by
+  apply d5CechTriplePackGerm_injective D p
+  rw [d5OpenCentralJetFamily.germAt_pack,d5CechTriplePackGerm_add,
+    d5OpenCentralJetFamily.germAt_pack,d5OpenCentralJetFamily.germAt_pack]
+  rfl
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.neg_germ {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):
+    (F.neg D hU).germAt D hU p hp= -F.germAt D hU p hp:=by
+  apply eq_neg_of_add_eq_zero_left
+  rw [←d5OpenCentralJetFamily.add_germ]
+  have h:=d5OpenCentralJetFamily.germEquality_of_local D hU ((F.neg D hU).add D hU F)
+    (d5OpenCentralJetFamily.zero D U) p hp (fun q _=>by change -F.f q+F.f q=0;abel)
+  exact h.trans (d5OpenCentralJetFamily.zero_germ D hU p hp)
+
+private def d5OpenCentralJetFamily.sub {U:Set PV} (hU:IsOpen U)
+    (F G:d5OpenCentralJetFamily D U):d5OpenCentralJetFamily D U:=
+  F.add D hU (G.neg D hU)
+
+private theorem d5OpenCentralJetFamily.sub_germ {U:Set PV} (hU:IsOpen U)
+    (F G:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):
+    (F.sub D hU G).germAt D hU p hp=F.germAt D hU p hp-G.germAt D hU p hp:=by
+  rw [d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add_germ,d5OpenCentralJetFamily.neg_germ,sub_eq_add_neg]
+
+end ActualRelativeFamilyAlgebra
+
+section ActualRelativeFamilyKoszul
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+local notation "CD" => D.toCentralCechFrameData
+
+private def d5OpenCentralJetFamily.normDeriv {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily CD U) (j:Fin 3):d5OpenCentralJetFamily CD U:=
+  ![F.deriv D hU 0,(F.deriv D hU 0).add CD hU (F.deriv D hU 1),
+    ((F.deriv D hU 1).add CD hU (F.deriv D hU 2)).add CD hU (F.deriv D hU 2)] j
+
+private theorem d5OpenCentralJetFamily.normDeriv_germ {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily CD U) (j:Fin 3) (p:PV) (hp:p∈U):
+    (F.normDeriv D hU j).germAt CD hU p hp=d5RelativeNormalized D p j (F.germAt CD hU p hp):=by
+  fin_cases j <;> simp [d5OpenCentralJetFamily.normDeriv,d5RelativeNormalized,
+    d5OpenCentralJetFamily.add_germ,d5OpenCentralJetFamily.deriv_germ]
+
+set_option quotPrecheck false
+local notation "CM" => (fun p:PV=>↥(d5CechCentralSectionGerm CD p))
+private abbrev d5RelativeFamilyTriple (U:Set PV):=d5Triple (d5OpenCentralJetFamily CD U)
+
+private def d5RelativeFamilyTriple.germAt {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):d5Triple (d5Triple (CM p)):=
+  d5TripleTranspose (R:=RR p) (F.1.germAt CD hU p hp,F.2.1.germAt CD hU p hp,F.2.2.germAt CD hU p hp)
+
+private def d5RelativeFamilyTriple.diff1 {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
+  ((F.2.1.normDeriv D hU 0).sub CD hU (F.1.normDeriv D hU 1),
+    (F.2.2.normDeriv D hU 0).sub CD hU (F.1.normDeriv D hU 2),
+    (F.2.2.normDeriv D hU 1).sub CD hU (F.2.1.normDeriv D hU 2))
+
+private def d5RelativeFamilyTriple.diff2 {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U):d5OpenCentralJetFamily CD U:=
+  ((F.2.2.normDeriv D hU 0).sub CD hU (F.2.1.normDeriv D hU 1)).add CD hU (F.1.normDeriv D hU 2)
+
+private theorem d5RelativeFamilyTriple.diff1_germ {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
+    (F.diff1 D hU).germAt D hU p hp=d5RelativeKoszul1 D p (F.germAt D hU p hp):=by
+  unfold d5RelativeFamilyTriple.germAt d5RelativeKoszul1
+  rw [LinearMap.comp_apply,LinearMap.comp_apply]
+  let E:=d5TripleTranspose (R:=RR p) (M:=↥(d5CechCentralSectionGerm CD p))
+  change E _=E (d5OpKoszul1 (d5RelativeNormalized D p 0) (d5RelativeNormalized D p 1)
+    (d5RelativeNormalized D p 2) (E.symm (E _)))
+  rw [E.symm_apply_apply]
+  apply congrArg E
+  simp [d5RelativeFamilyTriple.diff1,d5OpenCentralJetFamily.sub_germ,
+    d5OpenCentralJetFamily.normDeriv_germ,d5OpKoszul1]
+
+private theorem d5RelativeFamilyTriple.diff2_germ {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
+    (F.diff2 D hU).germAt CD hU p hp=d5RelativeKoszul2 D p (F.germAt D hU p hp):=by
+  unfold d5RelativeFamilyTriple.germAt d5RelativeKoszul2
+  rw [LinearMap.comp_apply,LinearEquiv.coe_coe,LinearEquiv.symm_apply_apply]
+  simp [d5RelativeFamilyTriple.diff2,d5OpenCentralJetFamily.add_germ,d5OpenCentralJetFamily.sub_germ,
+    d5OpenCentralJetFamily.normDeriv_germ,d5OpKoszul2]
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.rep (p:PV) (v:d5Triple (d5Triple (CM p))):
+    ∃ U:Set PV,∃ hU:IsOpen U,∃ hp:p∈U,∃ F:d5RelativeFamilyTriple D U,F.germAt D hU p hp=v:=by
+  let u:=(d5TripleTranspose (R:=RR p)).symm v
+  obtain ⟨U,hU,hpU,F,hF⟩:=d5OpenCentralJetFamily.representative CD p u.1
+  obtain ⟨V,hV,hpV,G,hG⟩:=d5OpenCentralJetFamily.representative CD p u.2.1
+  obtain ⟨W,hW,hpW,H,hH⟩:=d5OpenCentralJetFamily.representative CD p u.2.2
+  let T:=U∩V∩W
+  let hT:=((hU.inter hV).inter hW)
+  let hpT:p∈T:=⟨⟨hpU,hpV⟩,hpW⟩
+  let hTU:T⊆U:=fun q hq=>hq.1.1
+  let hTV:T⊆V:=fun q hq=>hq.1.2
+  let hTW:T⊆W:=fun q hq=>hq.2
+  let E:d5RelativeFamilyTriple D T:=(F.restrict CD hTU,G.restrict CD hTV,H.restrict CD hTW)
+  refine ⟨T,hT,hpT,E,?_⟩
+  unfold d5RelativeFamilyTriple.germAt
+  change d5TripleTranspose (R:=RR p) ((F.restrict CD hTU).germAt CD hT p hpT,
+    (G.restrict CD hTV).germAt CD hT p hpT,(H.restrict CD hTW).germAt CD hT p hpT)=_
+  rw [d5OpenCentralJetFamily.restrict_germ CD hU,d5OpenCentralJetFamily.restrict_germ CD hV,
+    d5OpenCentralJetFamily.restrict_germ CD hW,hF,hG,hH]
+  exact (d5TripleTranspose (R:=RR p)).apply_symm_apply v
+
+/-- A germ closed in degree two is represented by a genuinely closed
+family of cochains on some open neighbourhood. -/
+private theorem d5RelativeFamilyTriple.closed_near {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U)
+    (hc:d5RelativeKoszul2 D p (F.germAt D hU p hp)=0):
+    ∃ V:Set PV,IsOpen V∧p∈V∧V⊆U∧∀ q∈V,(F.diff2 D hU).f q=0:=by
+  have he:(F.diff2 D hU).germAt CD hU p hp=(d5OpenCentralJetFamily.zero CD U).germAt CD hU p hp:=by
+    rw [d5RelativeFamilyTriple.diff2_germ,hc,d5OpenCentralJetFamily.zero_germ]
+  exact d5OpenCentralJetFamily.germEquality_near CD hU _ _ p hp he
+
+end ActualRelativeFamilyKoszul
+
+
+section ActualRelativeFamilyScalar
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5CentralCechFrameData I)
+
+private def d5CoeffAt {U:Set PV} (hU:IsOpen U) {a:PV→ℂ}
+    (ha:d5CoeffSmooth U a) (p:PV) (hp:p∈U):RR p:=
+  ⟨(a:Germ (𝓝 p) ℂ),⟨a,rfl,U,hU,hp,ha⟩⟩
+
+private def d5OpenCentralJetFamily.scale {U:Set PV} (hU:IsOpen U)
+    {a:PV→ℂ} (ha:d5CoeffSmooth U a) (F:d5OpenCentralJetFamily D U):d5OpenCentralJetFamily D U:=
+  let R:=d5CentralTripleSectionUnpack F.f
+  let h:=d5CentralDualJetFamily_unpack D F.ok
+  ⟨d5CentralTripleSectionPack (fun q=>a q • R.1 q) (fun q=>a q • R.2.1 q)
+    (fun q=>a q • R.2.2 q),
+   d5CentralDualJetFamily_pack D (d5CechCentralFamilyOK_smul D hU ha h.1)
+      (d5CechCentralFamilyOK_smul D hU ha h.2.1)
+      (d5CechCentralFamilyOK_smul D hU ha h.2.2)⟩
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.scale_f {U:Set PV} (hU:IsOpen U)
+    {a:PV→ℂ} (ha:d5CoeffSmooth U a) (F:d5OpenCentralJetFamily D U):
+    (F.scale D hU ha).f=fun q i z k=>algebraMap ℂ d5JetRing (a q)*F.f q i z k:=by
+  unfold d5OpenCentralJetFamily.scale
+  funext q i z k
+  dsimp only
+  rw [d5CentralTripleSectionPack_smul]
+  rw [d5CentralTripleSectionPack_unpack]
+  rfl
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.scale_germ {U:Set PV} (hU:IsOpen U)
+    {a:PV→ℂ} (ha:d5CoeffSmooth U a) (F:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):
+    (F.scale D hU ha).germAt D hU p hp=d5CoeffAt hU ha p hp • F.germAt D hU p hp:=by
+  apply d5CechTriplePackGerm_injective D p
+  rw [d5OpenCentralJetFamily.germAt_pack,d5CechTriplePackGerm_smul,
+    d5OpenCentralJetFamily.germAt_pack,d5OpenCentralJetFamily.scale_f]
+  rfl
+
+private def d5OpenCentralJetFamily.shift {U:Set PV}
+    (F:d5OpenCentralJetFamily D U):d5OpenCentralJetFamily D U:=
+  let R:=d5CentralTripleSectionUnpack F.f
+  let h:=d5CentralDualJetFamily_unpack D F.ok
+  ⟨d5CentralTripleSectionPack 0 R.1 R.2.1,
+    d5CentralDualJetFamily_pack D (by refine ⟨fun _ _=>d5CR_const _ 0,?_,?_,?_⟩ <;> simp)
+      h.1 h.2.1⟩
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.shift_f {U:Set PV}
+    (F:d5OpenCentralJetFamily D U):
+    (F.shift D).f=fun q i z k=>d5JetT*F.f q i z k:=by
+  unfold d5OpenCentralJetFamily.shift
+  funext q i z k
+  dsimp only
+  rw [d5CentralTripleSectionPack_shift]
+  change (d5JetT • d5CentralTripleSectionPack (d5CentralTripleSectionUnpack F.f).1
+    (d5CentralTripleSectionUnpack F.f).2.1 (d5CentralTripleSectionUnpack F.f).2.2 q) i z k=_
+  rw [d5CentralTripleSectionPack_unpack]
+  rfl
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.shift_germ {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):
+    (F.shift D).germAt D hU p hp=d5TripleShift (R:=RR p) (F.germAt D hU p hp):=by
+  apply d5CechTriplePackGerm_injective D p
+  rw [d5OpenCentralJetFamily.germAt_pack,d5CechTriplePackGerm_shift,
+    d5OpenCentralJetFamily.germAt_pack,d5OpenCentralJetFamily.shift_f]
+  rfl
+
+end ActualRelativeFamilyScalar
+
+section ActualRelativeTripleAlgebra
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+local notation "CD" => D.toCentralCechFrameData
+
+set_option quotPrecheck false
+local notation "CM" => fun p:PV=>↥(d5CechCentralSectionGerm CD p)
+
+private def d5RelativeFamilyTriple.restrict {U V:Set PV}
+    (h:V⊆U) (F:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D V:=
+  (F.1.restrict CD h,F.2.1.restrict CD h,F.2.2.restrict CD h)
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.restrict_germ {U V:Set PV}
+    (hU:IsOpen U) (hV:IsOpen V) (h:V⊆U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈V):
+    (F.restrict D h).germAt D hV p hp=F.germAt D hU p (h hp):=by
+  unfold d5RelativeFamilyTriple.germAt
+  change d5TripleTranspose (R:=RR p) ((F.1.restrict CD h).germAt CD hV p hp,
+    (F.2.1.restrict CD h).germAt CD hV p hp,(F.2.2.restrict CD h).germAt CD hV p hp)=_
+  simp only [d5OpenCentralJetFamily.restrict_germ CD hU]
+
+private def d5RelativeFamilyTriple.add {U:Set PV} (hU:IsOpen U)
+    (F G:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
+  (F.1.add CD hU G.1,F.2.1.add CD hU G.2.1,F.2.2.add CD hU G.2.2)
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.add_germ {U:Set PV} (hU:IsOpen U)
+    (F G:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
+    (F.add D hU G).germAt D hU p hp=F.germAt D hU p hp+G.germAt D hU p hp:=by
+  unfold d5RelativeFamilyTriple.germAt d5RelativeFamilyTriple.add
+  simp only [d5OpenCentralJetFamily.add_germ]
+  rfl
+
+private def d5RelativeFamilyTriple.sub {U:Set PV} (hU:IsOpen U)
+    (F G:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
+  (F.1.sub CD hU G.1,F.2.1.sub CD hU G.2.1,F.2.2.sub CD hU G.2.2)
+
+private theorem d5RelativeFamilyTriple.sub_germ {U:Set PV} (hU:IsOpen U)
+    (F G:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
+    (F.sub D hU G).germAt D hU p hp=F.germAt D hU p hp-G.germAt D hU p hp:=by
+  unfold d5RelativeFamilyTriple.germAt d5RelativeFamilyTriple.sub
+  simp only [d5OpenCentralJetFamily.sub_germ]
+  rfl
+
+private def d5RelativeFamilyTriple.scale {U:Set PV} (hU:IsOpen U)
+    {a:PV→ℂ} (ha:d5CoeffSmooth U a) (F:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
+  (F.1.scale CD hU ha,F.2.1.scale CD hU ha,F.2.2.scale CD hU ha)
+
+private theorem d5RelativeFamilyTriple.scale_germ {U:Set PV} (hU:IsOpen U)
+    {a:PV→ℂ} (ha:d5CoeffSmooth U a) (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
+    (F.scale D hU ha).germAt D hU p hp=d5CoeffAt hU ha p hp • F.germAt D hU p hp:=by
+  unfold d5RelativeFamilyTriple.germAt d5RelativeFamilyTriple.scale
+  simp only [d5OpenCentralJetFamily.scale_germ]
+  rfl
+
+private def d5RelativeFamilyTriple.shift {U:Set PV}
+    (F:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
+  (F.1.shift CD,F.2.1.shift CD,F.2.2.shift CD)
+
+private theorem d5RelativeFamilyTriple.shift_germ {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
+    (F.shift D).germAt D hU p hp=d5TripleShift (R:=RR p) (F.germAt D hU p hp):=by
+  unfold d5RelativeFamilyTriple.germAt d5RelativeFamilyTriple.shift
+  simp only [d5OpenCentralJetFamily.shift_germ]
+  rfl
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.germEquality_near {U:Set PV} (hU:IsOpen U)
+    (F G:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U)
+    (he:F.germAt D hU p hp=G.germAt D hU p hp):
+    ∃ V:Set PV,IsOpen V∧p∈V∧V⊆U∧
+      ∀ q∈V,F.1.f q=G.1.f q∧F.2.1.f q=G.2.1.f q∧F.2.2.f q=G.2.2.f q:=by
+  have e: (F.1.germAt CD hU p hp,F.2.1.germAt CD hU p hp,F.2.2.germAt CD hU p hp)=
+    (G.1.germAt CD hU p hp,G.2.1.germAt CD hU p hp,G.2.2.germAt CD hU p hp):=
+      (d5TripleTranspose (R:=RR p)).injective he
+  obtain ⟨V,hV,hpV,hVU,h1⟩:=d5OpenCentralJetFamily.germEquality_near CD hU F.1 G.1 p hp
+    (congrArg Prod.fst e)
+  obtain ⟨W,hW,hpW,hWU,h2⟩:=d5OpenCentralJetFamily.germEquality_near CD hU F.2.1 G.2.1 p hp
+    (congrArg (fun x=>x.2.1) e)
+  obtain ⟨T,hT,hpT,hTU,h3⟩:=d5OpenCentralJetFamily.germEquality_near CD hU F.2.2 G.2.2 p hp
+    (congrArg (fun x=>x.2.2) e)
+  exact ⟨V∩W∩T,(hV.inter hW).inter hT,⟨⟨hpV,hpW⟩,hpT⟩,fun q hq=>hVU hq.1.1,
+    fun q hq=>⟨h1 q hq.1.1,h2 q hq.1.2,h3 q hq.2⟩⟩
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.germEquality_of_local {U:Set PV} (hU:IsOpen U)
+    (F G:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U)
+    (he:∀ q∈U,F.1.f q=G.1.f q∧F.2.1.f q=G.2.1.f q∧F.2.2.f q=G.2.2.f q):
+    F.germAt D hU p hp=G.germAt D hU p hp:=by
+  unfold d5RelativeFamilyTriple.germAt
+  rw [d5OpenCentralJetFamily.germEquality_of_local CD hU F.1 G.1 p hp (fun q hq=>(he q hq).1),
+    d5OpenCentralJetFamily.germEquality_of_local CD hU F.2.1 G.2.1 p hp (fun q hq=>(he q hq).2.1),
+    d5OpenCentralJetFamily.germEquality_of_local CD hU F.2.2 G.2.2 p hp (fun q hq=>(he q hq).2.2)]
+
+end ActualRelativeTripleAlgebra
+
+
+section ActualRelativeFamilyClasses
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+local notation "CD" => D.toCentralCechFrameData
+
+set_option quotPrecheck false
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+local notation "CM" => fun p:PV=>↥(d5CechCentralSectionGerm CD p)
+local notation "C" => fun p:PV=>d5CechCentralD CD p
+local notation "F1" => d5RelativeKoszul1 D
+local notation "F2" => d5RelativeKoszul2 D
+local notation "f0" => fun p:PV=>d5OpKoszul1 (C p 0) (C p 1) (C p 2)
+local notation "g0" => fun p:PV=>d5OpKoszul2 (C p 0) (C p 1) (C p 2)
+local notation "f1" => fun p:PV=>d5JetOperatorCoeff1 (F1 p)
+local notation "f2" => fun p:PV=>d5JetOperatorCoeff2 (F1 p)
+local notation "g1" => fun p:PV=>d5JetOperatorCoeff1 (F2 p)
+local notation "g2" => fun p:PV=>d5JetOperatorCoeff2 (F2 p)
+local notation "hsq" => d5ActualJetSq12 D
+
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule (f0 p) (f1 p) (f2 p) (g0 p) (g1 p) (g2 p) (hsq p)
+
+/-- Actual cochain families whose degree-two differential vanishes
+at every parameter in their open domain. -/
+private def d5RelativeFamilyTriple.Closed {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U):Prop:=
+  ∀ p∈U,(A.diff2 D hU).f p=0
+
+private theorem d5RelativeFamilyTriple.Closed.germ {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U) (hc:A.Closed D hU) (p:PV) (hp:p∈U):
+    F2 p (A.germAt D hU p hp)=0:=by
+  rw [←d5RelativeFamilyTriple.diff2_germ]
+  have hh:=d5OpenCentralJetFamily.germEquality_of_local CD hU (A.diff2 D hU)
+    (d5OpenCentralJetFamily.zero CD U) p hp hc
+  exact hh.trans (d5OpenCentralJetFamily.zero_germ CD hU p hp)
+
+private theorem d5RelativeFamilyTriple.Closed.of_germ {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U) (hc:∀ p,∀ hp:p∈U,F2 p (A.germAt D hU p hp)=0):
+    A.Closed D hU:=by
+  intro p hp
+  have h0:(A.diff2 D hU).germAt CD hU p hp=(d5OpenCentralJetFamily.zero CD U).germAt CD hU p hp:=by
+    rw [d5RelativeFamilyTriple.diff2_germ,hc p hp,d5OpenCentralJetFamily.zero_germ]
+  obtain ⟨V,hV,hpV,hVU,he⟩:=d5OpenCentralJetFamily.germEquality_near CD hU _ _ p hp h0
+  exact he p hpV
+
+private theorem d5RelativeFamilyTriple.Closed.restrict {U V:Set PV}
+    (hU:IsOpen U) (hV:IsOpen V) (hVU:V⊆U) (A:d5RelativeFamilyTriple D U)
+    (hc:A.Closed D hU):
+    (A.restrict D hVU).Closed D hV:=by
+  apply d5RelativeFamilyTriple.Closed.of_germ
+  intro p hp
+  rw [d5RelativeFamilyTriple.restrict_germ D hU hV]
+  exact hc.germ D hU A p (hVU hp)
+
+private def d5RelativeFamilyTriple.classAt {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U) (hc:A.Closed D hU) (p:PV) (hp:p∈U):
+    d5ActualRelativeH2 D p:=
+  Submodule.Quotient.mk ⟨A.germAt D hU p hp,by
+    rw [←d5RelativeKoszul2_Toeplitz D p]
+    exact hc.germ D hU A p hp⟩
+
+private theorem d5RelativeFamilyTriple.classAt_restrict {U V:Set PV} (hU:IsOpen U)
+    (hV:IsOpen V) (hVU:V⊆U) (A:d5RelativeFamilyTriple D U) (hc:A.Closed D hU)
+    (p:PV) (hp:p∈V):
+    (A.restrict D hVU).classAt D hV (hc.restrict D hU hV hVU A) p hp=
+      A.classAt D hU hc p (hVU hp):=by
+  unfold d5RelativeFamilyTriple.classAt
+  congr 1
+
+private theorem d5RelativeFamilyTriple.class_rep (p:PV) (m:d5ActualRelativeH2 D p):
+    ∃ U:Set PV,∃ hU:IsOpen U,∃ hp:p∈U,∃ A:d5RelativeFamilyTriple D U,
+    ∃ hc:A.Closed D hU,A.classAt D hU hc p hp=m:=by
+  obtain ⟨z,rfl⟩:=Submodule.Quotient.mk_surjective _ m
+  obtain ⟨U,hU,hp,A,hA⟩:=d5RelativeFamilyTriple.rep D p z.val
+  have hz:F2 p (A.germAt D hU p hp)=0:=by
+    rw [hA]
+    let v:d5Triple (d5Triple ↥(d5CechCentralSectionGerm CD p)):=z.val
+    have hzero:d5TripleDiff (g0 p) (g1 p) (g2 p) v=0:=LinearMap.mem_ker.mp z.property
+    have he:=congrArg (fun (L:d5Triple (d5Triple ↥(d5CechCentralSectionGerm CD p))→ₗ[RR p]
+        d5Triple ↥(d5CechCentralSectionGerm CD p))=>L v) (d5RelativeKoszul2_Toeplitz D p)
+    exact he.trans hzero
+  obtain ⟨V,hV,hpV,hVU,hV0⟩:=d5RelativeFamilyTriple.closed_near D hU A p hp hz
+  let B:=A.restrict D hVU
+  have hB:B.Closed D hV:=by
+    intro q hq
+    change (A.diff2 D hU).f q=0
+    exact hV0 q hq
+  refine ⟨V,hV,hpV,B,hB,?_⟩
+  unfold d5RelativeFamilyTriple.classAt
+  congr 1
+  apply Subtype.ext
+  exact (d5RelativeFamilyTriple.restrict_germ D hU hV hVU A p hpV).trans hA
+
+private theorem d5RelativeFamilyTriple.class_eq_iff_boundary {U:Set PV} (hU:IsOpen U)
+    (A B:d5RelativeFamilyTriple D U) (ha:A.Closed D hU) (hb:B.Closed D hU) (p:PV) (hp:p∈U):
+    A.classAt D hU ha p hp=B.classAt D hU hb p hp↔
+      ∃ u:d5Triple (d5Triple (CM p)),F1 p u=A.germAt D hU p hp-B.germAt D hU p hp:=by
+  let z:LinearMap.ker (d5TripleDiff (g0 p) (g1 p) (g2 p)):=
+    ⟨A.germAt D hU p hp,by rw [←d5RelativeKoszul2_Toeplitz D p];exact ha.germ D hU A p hp⟩
+  let w:LinearMap.ker (d5TripleDiff (g0 p) (g1 p) (g2 p)):=
+    ⟨B.germAt D hU p hp,by rw [←d5RelativeKoszul2_Toeplitz D p];exact hb.germ D hU B p hp⟩
+  change (Submodule.Quotient.mk z:d5ActualRelativeH2 D p)=Submodule.Quotient.mk w↔_
+  rw [←sub_eq_zero,←Submodule.Quotient.mk_sub]
+  have heq: ((Submodule.Quotient.mk (z-w):d5ActualRelativeH2 D p)=0↔
+      ∃ u,d5TripleDiff (f0 p) (f1 p) (f2 p) u=(z-w).val):=
+    d5Cohom_mk_zero_iff _ _ (hsq p) _
+  rw [heq]
+  constructor
+  · rintro ⟨u,hu⟩
+    exact ⟨u,(congrArg (fun L=>L u) (d5RelativeKoszul1_Toeplitz D p)).trans hu⟩
+  · rintro ⟨u,hu⟩
+    exact ⟨u,(congrArg (fun L=>L u) (d5RelativeKoszul1_Toeplitz D p)).symm.trans hu⟩
+
+/-- Equality of two actual relative cohomology classes spreads to an
+open parameter neighbourhood. The proof lifts the actual boundary
+to its coefficient family, and uses equality of cochain germs, not
+a constructibility assumption about cohomology. -/
+private theorem d5RelativeFamilyTriple.class_eq_near {U:Set PV} (hU:IsOpen U)
+    (A B:d5RelativeFamilyTriple D U) (ha:A.Closed D hU) (hb:B.Closed D hU)
+    (p:PV) (hp:p∈U) (he:A.classAt D hU ha p hp=B.classAt D hU hb p hp):
+    ∃ V:Set PV,∃ _hV:IsOpen V,∃ _hpV:p∈V,∃ hVU:V⊆U,∀ q,∀ hq:q∈V,
+      A.classAt D hU ha q (hVU hq)=B.classAt D hU hb q (hVU hq):=by
+  obtain ⟨u,hu'⟩:=(d5RelativeFamilyTriple.class_eq_iff_boundary D hU A B ha hb p hp).mp he
+  obtain ⟨V,hV,hpV,T,hT⟩:=d5RelativeFamilyTriple.rep D p u
+  let W:=U∩V
+  let hW:=hU.inter hV
+  let hpW:p∈W:=⟨hp,hpV⟩
+  let Aw:=A.restrict D (Set.inter_subset_left:W⊆U)
+  let Bw:=B.restrict D (Set.inter_subset_left:W⊆U)
+  let Tw:=T.restrict D (Set.inter_subset_right:W⊆V)
+  have hg:(Tw.diff1 D hW).germAt D hW p hpW=(Aw.sub D hW Bw).germAt D hW p hpW:=by
+    rw [d5RelativeFamilyTriple.diff1_germ,d5RelativeFamilyTriple.sub_germ]
+    simp only [Tw,Aw,Bw,d5RelativeFamilyTriple.restrict_germ D hU,
+      d5RelativeFamilyTriple.restrict_germ D hV,hT,hu']
+  obtain ⟨S,hS,hpS,hSW,hs⟩:=d5RelativeFamilyTriple.germEquality_near D hW _ _ p hpW hg
+  let hSU:S⊆U:=hSW.trans Set.inter_subset_left
+  refine ⟨S,hS,hpS,hSU,?_⟩
+  intro q hq
+  have heq:((Tw.diff1 D hW).restrict D hSW).germAt D hS q hq=
+      ((Aw.sub D hW Bw).restrict D hSW).germAt D hS q hq:=
+    d5RelativeFamilyTriple.germEquality_of_local D hS _ _ q hq (fun r hr=>hs r hr)
+  simp only [d5RelativeFamilyTriple.restrict_germ D hW,d5RelativeFamilyTriple.diff1_germ,
+    d5RelativeFamilyTriple.sub_germ,Aw,Bw,Tw,d5RelativeFamilyTriple.restrict_germ D hU,
+    d5RelativeFamilyTriple.restrict_germ D hV] at heq
+  exact (d5RelativeFamilyTriple.class_eq_iff_boundary D hU A B ha hb q (hSU hq)).mpr
+    ⟨T.germAt D hV q (hSW hq).2,heq⟩
+
+end ActualRelativeFamilyClasses
+
+
+section ActualRelativeFamilyCubicAction
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+local notation "CD" => D.toCentralCechFrameData
+
+set_option quotPrecheck false
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+local notation "CM" => fun p:PV=>↥(d5CechCentralSectionGerm CD p)
+local notation "C" => fun p:PV=>d5CechCentralD CD p
+local notation "F1" => d5RelativeKoszul1 D
+local notation "F2" => d5RelativeKoszul2 D
+local notation "f0" => fun p:PV=>d5OpKoszul1 (C p 0) (C p 1) (C p 2)
+local notation "g0" => fun p:PV=>d5OpKoszul2 (C p 0) (C p 1) (C p 2)
+local notation "f1" => fun p:PV=>d5JetOperatorCoeff1 (F1 p)
+local notation "f2" => fun p:PV=>d5JetOperatorCoeff2 (F1 p)
+local notation "g1" => fun p:PV=>d5JetOperatorCoeff1 (F2 p)
+local notation "g2" => fun p:PV=>d5JetOperatorCoeff2 (F2 p)
+local notation "hsq" => d5ActualJetSq12 D
+
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule (f0 p) (f1 p) (f2 p) (g0 p) (g1 p) (g2 p) (hsq p)
+
+private theorem d5RelativeFamilyTriple.Closed.add {U:Set PV} (hU:IsOpen U)
+    (A B:d5RelativeFamilyTriple D U) (ha:A.Closed D hU) (hb:B.Closed D hU):
+    (A.add D hU B).Closed D hU:=by
+  apply d5RelativeFamilyTriple.Closed.of_germ
+  intro p hp
+  rw [d5RelativeFamilyTriple.add_germ,map_add,ha.germ D hU A p hp,hb.germ D hU B p hp,add_zero]
+
+private theorem d5RelativeFamilyTriple.classAt_add {U:Set PV} (hU:IsOpen U)
+    (A B:d5RelativeFamilyTriple D U) (ha:A.Closed D hU) (hb:B.Closed D hU) (p:PV) (hp:p∈U):
+    (A.add D hU B).classAt D hU (ha.add D hU A B hb) p hp=
+      A.classAt D hU ha p hp+B.classAt D hU hb p hp:=by
+  unfold d5RelativeFamilyTriple.classAt
+  rw [←Submodule.Quotient.mk_add]
+  congr 1
+  exact Subtype.ext (d5RelativeFamilyTriple.add_germ D hU A B p hp)
+
+private theorem d5RelativeFamilyTriple.Closed.scale {U:Set PV} (hU:IsOpen U)
+    {a:PV→ℂ} (hs:d5CoeffSmooth U a) (A:d5RelativeFamilyTriple D U) (ha:A.Closed D hU):
+    (A.scale D hU hs).Closed D hU:=by
+  apply d5RelativeFamilyTriple.Closed.of_germ
+  intro p hp
+  rw [d5RelativeFamilyTriple.scale_germ,map_smul,ha.germ D hU A p hp,smul_zero]
+
+private theorem d5RelativeFamilyTriple.classAt_scale {U:Set PV} (hU:IsOpen U)
+    {a:PV→ℂ} (hs:d5CoeffSmooth U a) (A:d5RelativeFamilyTriple D U) (ha:A.Closed D hU) (p:PV) (hp:p∈U):
+    (A.scale D hU hs).classAt D hU (ha.scale D hU hs A) p hp=
+      d5CubicConstant (d5CoeffAt hU hs p hp) • A.classAt D hU ha p hp:=by
+  rw [d5JetCohom_smul_constant]
+  unfold d5RelativeFamilyTriple.classAt
+  rw [←Submodule.Quotient.mk_smul]
+  congr 1
+  exact Subtype.ext (d5RelativeFamilyTriple.scale_germ D hU hs A p hp)
+
+private theorem d5RelativeFamilyTriple.Closed.shift {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U) (ha:A.Closed D hU):
+    (A.shift D).Closed D hU:=by
+  apply d5RelativeFamilyTriple.Closed.of_germ
+  intro p hp
+  rw [d5RelativeFamilyTriple.shift_germ,d5RelativeKoszul2_shift D p,
+    ha.germ D hU A p hp,map_zero]
+
+private theorem d5RelativeFamilyTriple.classAt_shift {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U) (ha:A.Closed D hU) (p:PV) (hp:p∈U):
+    (A.shift D).classAt D hU (ha.shift D hU A) p hp=
+      d5CubicParam (RR p) • A.classAt D hU ha p hp:=by
+  rw [d5JetCohom_smul_param]
+  unfold d5RelativeFamilyTriple.classAt
+  rw [d5JetCohomShift_mk]
+  congr 1
+  exact Subtype.ext (d5RelativeFamilyTriple.shift_germ D hU A p hp)
+
+private def d5CubicAt {U:Set PV} (hU:IsOpen U)
+    {a b c:PV→ℂ} (ha:d5CoeffSmooth U a) (hb:d5CoeffSmooth U b) (hc:d5CoeffSmooth U c)
+    (p:PV) (hp:p∈U):d5CubicRing (RR p):=
+  d5CubicConstant (d5CoeffAt hU ha p hp)+
+    d5CubicParam (RR p)*d5CubicConstant (d5CoeffAt hU hb p hp)+
+    d5CubicParam (RR p)^2*d5CubicConstant (d5CoeffAt hU hc p hp)
+
+private def d5RelativeFamilyTriple.cubic {U:Set PV} (hU:IsOpen U)
+    {a b c:PV→ℂ} (ha:d5CoeffSmooth U a) (hb:d5CoeffSmooth U b) (hc:d5CoeffSmooth U c)
+    (A:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
+  ((A.scale D hU ha).add D hU ((A.scale D hU hb).shift D)).add D hU
+    (((A.scale D hU hc).shift D).shift D)
+
+private theorem d5RelativeFamilyTriple.Closed.cubic {U:Set PV} (hU:IsOpen U)
+    {a b c:PV→ℂ} (ha:d5CoeffSmooth U a) (hb:d5CoeffSmooth U b) (hc:d5CoeffSmooth U c)
+    (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU):
+    (A.cubic D hU ha hb hc).Closed D hU:=by
+  unfold d5RelativeFamilyTriple.cubic
+  apply d5RelativeFamilyTriple.Closed.add
+  · apply d5RelativeFamilyTriple.Closed.add
+    · exact hA.scale D hU ha A
+    · exact (hA.scale D hU hb A).shift D hU _
+  · exact ((hA.scale D hU hc A).shift D hU _).shift D hU _
+
+private theorem d5RelativeFamilyTriple.classAt_cubic {U:Set PV} (hU:IsOpen U)
+    {a b c:PV→ℂ} (ha:d5CoeffSmooth U a) (hb:d5CoeffSmooth U b) (hc:d5CoeffSmooth U c)
+    (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU) (p:PV) (hp:p∈U):
+    (A.cubic D hU ha hb hc).classAt D hU (hA.cubic D hU ha hb hc A) p hp=
+      d5CubicAt hU ha hb hc p hp • A.classAt D hU hA p hp:=by
+  let B:=A.scale D hU ha
+  let BB:=(A.scale D hU hb).shift D
+  let E:=((A.scale D hU hc).shift D).shift D
+  have hB:B.Closed D hU:=hA.scale D hU ha A
+  have hC:BB.Closed D hU:=(hA.scale D hU hb A).shift D hU _
+  have hE:E.Closed D hU:=((hA.scale D hU hc A).shift D hU _).shift D hU _
+  calc
+    _ = (B.add D hU BB).classAt D hU (hB.add D hU B BB hC) p hp +
+        E.classAt D hU hE p hp :=
+      d5RelativeFamilyTriple.classAt_add D hU _ _ (hB.add D hU B BB hC) hE p hp
+    _ = B.classAt D hU hB p hp + BB.classAt D hU hC p hp +
+        E.classAt D hU hE p hp := by
+      rw [d5RelativeFamilyTriple.classAt_add D hU B BB hB hC]
+    _ = _ := by
+      let t:=d5CubicParam (RR p)
+      let m:=A.classAt D hU hA p hp
+      let a':=d5CubicConstant (d5CoeffAt hU ha p hp)
+      let b':=d5CubicConstant (d5CoeffAt hU hb p hp)
+      let c':=d5CubicConstant (d5CoeffAt hU hc p hp)
+      have e0:B.classAt D hU hB p hp=a' • m:=
+        d5RelativeFamilyTriple.classAt_scale D hU ha A hA p hp
+      have e1:BB.classAt D hU hC p hp=t • (b' • m):=
+        (d5RelativeFamilyTriple.classAt_shift D hU (A.scale D hU hb)
+          (hA.scale D hU hb A) p hp).trans
+          (congrArg (fun z:d5ActualRelativeH2 D p=>t • z)
+            (d5RelativeFamilyTriple.classAt_scale D hU hb A hA p hp))
+      have e2:E.classAt D hU hE p hp=t • (t • (c' • m)):=
+        (d5RelativeFamilyTriple.classAt_shift D hU ((A.scale D hU hc).shift D)
+          ((hA.scale D hU hc A).shift D hU _) p hp).trans
+          (congrArg (fun z:d5ActualRelativeH2 D p=>t • z)
+            ((d5RelativeFamilyTriple.classAt_shift D hU (A.scale D hU hc)
+              (hA.scale D hU hc A) p hp).trans
+                (congrArg (fun z:d5ActualRelativeH2 D p=>t • z)
+                  (d5RelativeFamilyTriple.classAt_scale D hU hc A hA p hp))))
+      refine (congrArg₂ (·+·) (congrArg₂ (·+·) e0 e1) e2).trans ?_
+      change a' • m + t • (b' • m) + t • (t • (c' • m)) =
+        (a'+t*b'+t^2*c') • m
+      simp only [add_smul,pow_two,mul_smul]
+
+end ActualRelativeFamilyCubicAction
+
+
+section ActualCubicTopSeparation
+
+variable {R M:Type} [CommRing R] [AddCommGroup M] [Module (d5CubicRing R) M]
+local notation "t" => d5CubicParam R
+
+private theorem d5CubicParam_sq_annihilator_module
+    (hann:∀ m:M,t • m=0→∃ q:M,t^2 • q=m)
+    (m:M) (hm:t^2 • m=0):∃ q:M,t • q=m:=by
+  have h:t • (t • m)=0:=by rw [smul_smul,←pow_two,hm]
+  obtain ⟨q,hq⟩:=hann _ h
+  have he:t • (m-t • q)=0:=by rw [smul_sub,←hq,smul_smul,←pow_two,sub_self]
+  obtain ⟨u,hu⟩:=hann _ he
+  refine ⟨q+t • u,?_⟩
+  rw [smul_add,smul_smul,←pow_two,hu]
+  abel
+
+end ActualCubicTopSeparation
+
+section ActualCubicTopInclusion
+
+variable {R A B C:Type} [CommRing R] [AddCommGroup A] [Module R A]
+  [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
+variable (f0 f1 f2:A→ₗ[R]B) (g0 g1 g2:B→ₗ[R]C)
+  (hs:∀ v,d5TripleDiff g0 g1 g2 (d5TripleDiff f0 f1 f2 v)=0)
+
+local notation "F" => d5TripleDiff f0 f1 f2
+local notation "G" => d5TripleDiff g0 g1 g2
+local notation "H" => d5CohomModule F G hs
+local notation "H0" => d5CohomModule f0 g0 (d5Triple_squareZero_central f0 f1 f2 g0 g1 g2 hs)
+local instance : Module (d5CubicRing R) H:=d5JetCohomModule f0 f1 f2 g0 g1 g2 hs
+
+private def d5TripleTop {M:Type} [AddCommGroup M] [Module R M]:M→ₗ[R]d5Triple M where
+  toFun x:=(0,0,x)
+  map_add' x y:=by simp
+  map_smul' a x:=by simp
+
+private theorem d5TripleDiff_top {A B:Type} [AddCommGroup A] [Module R A]
+    [AddCommGroup B] [Module R B] (d0 d1 d2:A→ₗ[R]B) (x:A):
+    d5TripleDiff d0 d1 d2 (d5TripleTop (R:=R) x)=d5TripleTop (R:=R) (d0 x):=by
+  simp [d5TripleTop,d5TripleDiff]
+
+private def d5JetCohomTop : H0→ₗ[R]H:=
+  d5CohomMap f0 g0 (d5Triple_squareZero_central f0 f1 f2 g0 g1 g2 hs) F G hs
+    (d5TripleTop (R:=R)) (d5TripleTop (R:=R)) (d5TripleTop (R:=R)) (d5TripleDiff_top f0 f1 f2) (d5TripleDiff_top g0 g1 g2)
+
+private theorem d5JetCohomTop_reduce (m:H):
+    d5JetCohomTop f0 f1 f2 g0 g1 g2 hs (d5JetCohomReduce f0 f1 f2 g0 g1 g2 hs m)=
+      d5CubicParam R^2 • m:=by
+  obtain ⟨z,rfl⟩:=Submodule.Quotient.mk_surjective _ m
+  rw [pow_two,mul_smul,d5JetCohom_smul_param,d5JetCohom_smul_param,
+    d5JetCohomShift_mk,d5JetCohomShift_mk,d5JetCohomReduce_mk,d5JetCohomTop,d5CohomMap_mk]
+  congr 1
+
+private theorem d5JetCohomTop_injective
+    (hred:Function.Surjective (d5JetCohomReduce f0 f1 f2 g0 g1 g2 hs))
+    (hann:∀ m:H,d5CubicParam R • m=0→∃ u:H,d5CubicParam R^2 • u=m):
+    Function.Injective (d5JetCohomTop f0 f1 f2 g0 g1 g2 hs):=by
+  apply (injective_iff_map_eq_zero _).mpr
+  intro a ha
+  obtain ⟨m,rfl⟩:=hred a
+  rw [d5JetCohomTop_reduce] at ha
+  obtain ⟨u,hu⟩:=d5CubicParam_sq_annihilator_module hann m ha
+  rw [←hu,d5JetCohomReduce_shift]
+
+end ActualCubicTopInclusion
+
+
+section ActualLocalFamilyRelations
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+local notation "CD" => D.toCentralCechFrameData
+set_option quotPrecheck false
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private def d5RelativeFamilyTriple.zero (U:Set PV):d5RelativeFamilyTriple D U:=
+  let Z:=d5OpenCentralJetFamily.zero CD U
+  (Z,Z,Z)
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.zero_germ {U:Set PV} (hU:IsOpen U) (p:PV) (hp:p∈U):
+    (d5RelativeFamilyTriple.zero D U).germAt D hU p hp=0:=by
+  unfold d5RelativeFamilyTriple.zero d5RelativeFamilyTriple.germAt
+  simp only [d5OpenCentralJetFamily.zero_germ]
+  exact map_zero (d5TripleTranspose (R:=RR p) (M:=↥(d5CechCentralSectionGerm CD p)))
+
+private theorem d5RelativeFamilyTriple.zero_closed {U:Set PV} (hU:IsOpen U):
+    (d5RelativeFamilyTriple.zero D U).Closed D hU:=by
+  apply d5RelativeFamilyTriple.Closed.of_germ
+  intro p hp
+  rw [d5RelativeFamilyTriple.zero_germ,map_zero]
+
+private theorem d5RelativeFamilyTriple.zero_class {U:Set PV} (hU:IsOpen U) (p:PV) (hp:p∈U):
+    (d5RelativeFamilyTriple.zero D U).classAt D hU (d5RelativeFamilyTriple.zero_closed D hU) p hp=0:=by
+  unfold d5RelativeFamilyTriple.classAt
+  change Submodule.Quotient.mk _ = Submodule.Quotient.mk 0
+  congr 1
+  exact Subtype.ext (d5RelativeFamilyTriple.zero_germ D hU p hp)
+
+private theorem d5ActualFamily_relation_near {U:Set PV} (hU:IsOpen U) (p:PV) (hp:p∈U)
+    (B:d5RelativeFamilyTriple D U) (hB:B.Closed D hU)
+    {a b c:PV→ℂ} (ha:d5CoeffSmooth U a) (hb:d5CoeffSmooth U b) (hc:d5CoeffSmooth U c)
+    (hrel:d5CubicAt hU ha hb hc p hp • B.classAt D hU hB p hp=0):
+    ∃ V:Set PV,∃ _hV:IsOpen V,∃ _hpV:p∈V,∃ hVU:V⊆U,
+      ∀ q,∀ hq:q∈V,d5CubicAt hU ha hb hc q (hVU hq) • B.classAt D hU hB q (hVU hq)=0:=by
+  let A:=B.cubic D hU ha hb hc
+  let Z:=d5RelativeFamilyTriple.zero D U
+  let hA:=hB.cubic D hU ha hb hc B
+  let hZ:=d5RelativeFamilyTriple.zero_closed D hU
+  have he:A.classAt D hU hA p hp=Z.classAt D hU hZ p hp:=by
+    exact (d5RelativeFamilyTriple.classAt_cubic D hU ha hb hc B hB p hp).trans
+      (hrel.trans (d5RelativeFamilyTriple.zero_class D hU p hp).symm)
+  obtain ⟨V,hV,hpV,hVU,hEq⟩:=d5RelativeFamilyTriple.class_eq_near D hU A Z hA hZ p hp he
+  refine ⟨V,hV,hpV,hVU,fun q hq=>?_⟩
+  exact (d5RelativeFamilyTriple.classAt_cubic D hU ha hb hc B hB q (hVU hq)).symm.trans
+    ((hEq q hq).trans (d5RelativeFamilyTriple.zero_class D hU q (hVU hq)))
+
+/-- Any finite list of genuine cohomology generators is represented by
+closed families on a common open neighbourhood. -/
+private theorem d5ActualRelative_pair_rep (p:PV) (a b:d5ActualRelativeH2 D p):
+    ∃ U:Set PV,∃ hU:IsOpen U,∃ hp:p∈U,∃ A B:d5RelativeFamilyTriple D U,
+      ∃ ha:A.Closed D hU,∃ hb:B.Closed D hU,
+      A.classAt D hU ha p hp=a∧B.classAt D hU hb p hp=b:=by
+  obtain ⟨U,hU,hp,A,ha,hA⟩:=d5RelativeFamilyTriple.class_rep D p a
+  obtain ⟨V,hV,hq,B,hb,hB⟩:=d5RelativeFamilyTriple.class_rep D p b
+  let W:=U∩V
+  let hW:=hU.inter hV
+  let hWU:W⊆U:=Set.inter_subset_left
+  let hWV:W⊆V:=Set.inter_subset_right
+  refine ⟨W,hW,⟨hp,hq⟩,A.restrict D hWU,B.restrict D hWV,
+    ha.restrict D hU hW hWU A,hb.restrict D hV hW hWV B,?_⟩
+  constructor
+  · exact (d5RelativeFamilyTriple.classAt_restrict D hU hW hWU A ha p ⟨hp,hq⟩).trans hA
+  · exact (d5RelativeFamilyTriple.classAt_restrict D hV hW hWV B hb p ⟨hp,hq⟩).trans hB
+
+end ActualLocalFamilyRelations
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
