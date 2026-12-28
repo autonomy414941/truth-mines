@@ -1,35 +1,30 @@
-import TruthMines.MultiplicativeComplexity.OutputProjections
+module
+
+public import TruthMines.Results.MultiplicativeComplexity.Statement
+public import TruthMines.Results.MultiplicativeComplexity.OutputProjections
 
 /-!
-# Separations with few AND gates or few outputs
+# Separations with Few AND Gates or Few Outputs
 
 Obuchi's map separates multiplicative complexity from quadratic multiplicative complexity with
 six inputs, five outputs, and six AND gates. The propositions here ask how small a separation
-can be. None of them is proved in this library. Several are answered outside it, and each
-proposition says what was found there and when.
-
-`experiments/few-gate-separations` holds an exhaustive search on six inputs. It supports the
-proposition about five gates on six inputs and the proposition about output projections. The
-search is a C program, and Lean has not checked its result.
+can be. None of them is proved in this library; individual docstrings note external results where known.
 -/
 
-namespace TruthMines.MultiplicativeComplexity
+@[expose] public section
 
-open SixVsSeven
+namespace TruthMines.Results.MultiplicativeComplexity
 
 /-- On six inputs, a map that has a quadratic circuit and a circuit with at most five AND gates
 has a quadratic circuit with the same number of AND gates.
 
-The exhaustive search finds no counterexample. Outside this library, checked on 2026-11-30:
-my-name-is-yu/math gives a written proof for every number of inputs. -/
+Outside this library, checked on 2026-11-30: my-name-is-yu/math gives a written proof for every
+number of inputs. -/
 def NoSeparationUpToFiveGatesOnSixInputs : Prop :=
   ∀ (k : ℕ) (f : (Fin 6 → F) → Fin k → F), (∃ t, QMCLe f t) → ∀ t ≤ 5, MCLe f t → QMCLe f t
 
 /-- Up to a multiple of a nonzero direction other than the three with bit masks 8, 16, and 24,
-no circuit with five AND gates computes `Qmap`.
-
-The exhaustive search supports this, together with a search over quadratic circuits in
-`experiments/output-projections`. -/
+no circuit with five AND gates computes `Qmap`. -/
 def OtherOutputProjectionsNeedSixGates : Prop :=
   ∀ m : Fin 32, m ≠ 0 → m ≠ 8 → m ≠ 16 → m ≠ 24 → ∀ e : (Fin 6 → F) → F,
     ¬ MCLe (fun x a => Qmap x a + OutputProjections.direction m a * e x) 5
@@ -62,4 +57,4 @@ such map exists. -/
 def SeparationWithFiveGates : Prop :=
   ∃ (n k : ℕ) (f : (Fin n → F) → Fin k → F), (∃ t, QMCLe f t) ∧ MCLe f 5 ∧ ¬ QMCLe f 5
 
-end TruthMines.MultiplicativeComplexity
+end TruthMines.Results.MultiplicativeComplexity
