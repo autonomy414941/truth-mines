@@ -57,7 +57,7 @@ theorem update_run {p J : ℕ} [Fact p.Prime] (r : Roles S) (acc factor tmp : A)
     (hL : ∀ j : Fin 12,r.mul j≠r.length) :
     ∃ N u,u≤2*setManyCost (setup (A:=A) r)+(12*J+8)*J+1+13*J+1 ∧
       Run B (update r acc factor tmp) M N u ∧ BoundedLanguage.Bounded B N ∧
-      Frame r acc tmp M N ∧ Coeffs J (P*Q) (N.array acc) := by
+      Frame r acc tmp M N ∧ Coeffs J (P*Q) (N.array acc) ∧ Coeffs J (P*Q) (N.array tmp) := by
   have hJB : J≤B := hLen ▸ hM.scalar r.length
   let V := (M.setScalar (r.mul 0) 0).setScalar (r.mul 11) J
   have hSetup (K : Registers S A) (hK : BoundedLanguage.Bounded B K) (hLenK : K.scalar r.length=J) :
@@ -94,7 +94,7 @@ theorem update_run {p J : ℕ} [Fact p.Prime] (r : Roles S) (acc factor tmp : A)
     hXI hXR hXOne hWD.outPrefix hWD.leftCoeffs.length hta (Convolution.ne r.mul (by decide))
     (Convolution.ne r.mul (by decide)) (Convolution.ne r.mul (by decide))
   refine ⟨N,setManyCost (setup (A:=A) r)+(t+(setManyCost (setup (A:=A) r)+u)),?_,
-    Run.seq hV1 (Run.seq (Run.primitive hW hWD.bounded) (Run.seq hX1 hN)),hNb,⟨?_,?_⟩,hResult⟩
+    Run.seq hV1 (Run.seq (Run.primitive hW hWD.bounded) (Run.seq hX1 hN)),hNb,⟨?_,?_⟩,hResult,?_⟩
   · omega
   · intro s hs
     rw [hF.scalar s (hs 0).symm (hs 11).symm]
@@ -105,6 +105,8 @@ theorem update_run {p J : ℕ} [Fact p.Prime] (r : Roles S) (acc factor tmp : A)
     rw [hF.array a haa]
     change W.array a=M.array a
     exact hW.array_preserved a (mulLoop_writesArray r.mul acc factor tmp a hat.symm)
+  · rw [hF.array tmp hta]
+    exact hWD.outPrefix
 
 end ProductUpdate
 
