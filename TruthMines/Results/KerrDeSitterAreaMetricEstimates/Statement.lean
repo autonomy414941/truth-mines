@@ -59,6 +59,8 @@ def Claim.areaMetricEstimates : Prop :=
     let Ac := 2*Real.pi*(∫ y in (0:ℝ)..Real.pi, completionDensity F (Real.pi,y))
     0 < Ab ∧ 0 < Ac ∧
     (areaDistance μ F Dπ (0,0) (0,Real.pi)).toReal = min Ab Ac/(2*Real.pi) ∧
+    (let A := min Ab Ac/(4*Real.pi)
+     Λ*A≤1 ∧ 4*J^2≤A^2*(1-Λ*A)*(1-Λ*A/3)) ∧
     (∀ p∈Ωπ,
       let d := min (areaDistance μ F Dπ (0,0) p).toReal
         (areaDistance μ F Dπ (0,Real.pi) p).toReal

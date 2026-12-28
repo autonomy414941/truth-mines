@@ -64,6 +64,10 @@ The claim simultaneously establishes:
 
 * A_b,A_c>0 and d₁₂ = min(A_b,A_c)/(2π). Thus the smaller horizon
   meridian realizes the global axis-to-axis area distance.
+* With H=min(A_b,A_c)/(4π), ΛH≤1 and
+  `4 J² ≤ H²(1−ΛH)(1−ΛH/3)`. This is the sharp numerical
+  positive-Λ area–angular-momentum bound on the smaller horizon,
+  obtained without a separately assumed MOTS stability operator.
 * d² E ≤ 24, 0.0296 √Λ d ≤ V, V² ≤ 2156 d, and
   V ≤ (2156/0.0296)/√Λ.
 * |j|_h ≤ 1.3×10²² |J|/(Λ^(5/2) min(A_b,A_c)^4),
@@ -94,13 +98,13 @@ native curvature calculation. The cone supplies pointwise quantitative
 bounds for a curvature-rigidity argument; it does not assert vanishing of
 a curvature defect, Petrov type D, or the existence of a global isometry.
 
-The constants are designed for the local Hermitian coercivity criterion
-`theorem11_negative_reE_barrier_coercive` in the ongoing circular-rigidity
-program. In unboosted Wirtinger variables let L=(∂_μ log(UV)),
+The constants yield a local Hermitian coercivity criterion in the
+unboosted physical frame, verified below. In unboosted Wirtinger variables
+let L=(∂_μ log(UV)),
 S_z=∂_μ log(V/U), j_z=V⁻²∂_μY and N=e^(2a)n, with
 ∂_μ=(μ⁻¹∂_x−i∂_y)/2. The real curvature identity is
 e=e^(−2a)(N−|S_z|²+|j_z|²). Thus the cone supplies
-|L|²<N, |j_z|²≤(121/400)N and |S_z|²≤(227/100)N+|j_z|².
+|L|²<N, |j_z|²≤(507/40000)N and |S_z|²≤(227/100)N+|j_z|².
 These are inputs for the separate coercivity and flux argument,
 not a claim that every solution belongs to the previously adopted
 all-spin coefficient tube. In fact the rescaled rotation estimate
@@ -135,11 +139,9 @@ identities for this geometry and applying them without extra
 boundary-compatibility assumptions.
 
 The slow-spin threshold is very small and is not a claim about the
-entire physically small-rotation range. For comparison, a stable
-axisymmetric MOTS with the hypotheses of Gabach Clément–Reiris–Simon
-has ΛA≤4π and |J|≤approximately 0.17/Λ. If one of the horizons satisfies
-those separate stability hypotheses, the threshold here is at most
-10⁻²³(4π)^4/Λ, approximately 2.5×10⁻¹⁹/Λ. The small factor results
+entire physically small-rotation range. The all-J horizon inequality
+established here gives min(A_b,A_c)≤4π/Λ, so the threshold here is at
+most 10⁻²³(4π)^4/Λ, approximately 2.5×10⁻¹⁹/Λ. The small factor results
 from the explicit area-distance, Hardy and Bernstein constants, in
 particular the factors 2156² and 0.0296⁻⁵. No geometric closeness
 hypothesis is used, but the bound on angular momentum is quantitative
@@ -154,6 +156,23 @@ and quite restrictive.
   separation lower bound by native wavefront transport and focusing;
   no distance bound is stipulated. The upper bound traverses the smaller
   horizon meridian and adjoins zero-length arcs along the collapsed axes.
+* `HorizonGraphVariation` varies that very distance-minimizing
+  meridian through all smooth positive transverse graphs, obtaining
+  its full second variation (the reflected length is locally
+  minimized on both sides). `NativeHorizonSharpSpin` combines the
+  axial and conformal Einstein equations before passing to the
+  closed horizon, cancelling the singular lapse term; smoothness and
+  the genuine shift relation factor Y_y=V³H₁ through both poles.
+  Substitution of the test ξ=f/(μ exp a), for arbitrary smooth positive
+  f, turns the second variation into the scalar index form.
+  `HorizonSharpSpinIndex` sets s=−1+∫₀ʸ V exp(a)/H and
+  f=√(1+k²s²), with H=area/(4π). It evaluates the exact total
+  derivative and nonnegative square in the original coordinate,
+  including both poles. The resulting inequality
+  0≤H−ΛH²−4kJ+k²(H−ΛH²/3) for every real k is optimized with the
+  previously adopted `AxisymmetricHorizonBound.minimize`. No
+  separately assumed positive supersolution, inverse area chart,
+  or stability inequality is used in the headline.
 * `EinsteinConstraints`, `ConformalBaseCurvature` and the subsequent
   warped-calculus modules identify curvature from the actual four-metric.
   The energy equations, nonnegative warped Ricci curvature, distance
@@ -190,6 +209,7 @@ and quite restrictive.
 | Energy and axial-radius estimates | `native_all_j_area_metric_estimates` |
 | All-J twist bound | `native_all_j_rotation_bound` |
 | Physical orbit diameter and normalized density bound | `native_orbit_diameter`, `native_density_gap` |
+| Horizon graph index and sharp area–angular-momentum bound | `horizon_graph_second_minimum`, `horizon_index_sharp_spin`, `native_horizon_sharp_spin` |
 | Negative real curvature floor and slow cone | `native_negative_weyl_floor`, `native_slow_rotation_cone` |
 | Physical complex derivative and positive Hermitian minors | `physicalWirtinger_normSq`, `physicalWirtingerTwist_normSq`, `unboosted_positive` |
 | All conclusions over the same manifold/fields | `areaMetricEstimates : Claim.areaMetricEstimates` |
@@ -310,6 +330,9 @@ Then Λ>3/4 and A_b=A_c>4π>12, whereas |J|≤√χ=10⁻²².
 The threshold 10⁻²³Λ³min(A_b,A_c)^4 exceeds
 10⁻²³(3/4)^3·12^4, which exceeds 10⁻²².
 Thus the nonzero-spin conditional cone is not vacuous either.
+The rotating Nariai example depends on a single angular coordinate
+for its axial radius and twist; it therefore does not test a generic
+nonzero two-dimensional curl or establish a gauge or Bianchi identity.
 
 ## Prior-art comparison
 
@@ -364,9 +387,37 @@ Thus the nonzero-spin conditional cone is not vacuous either.
 * [Gabach Clément–Reiris–Simon, arXiv:1501.07243v2](https://arxiv.org/abs/1501.07243),
   Theorem 1.1, gives a sharp area–angular-momentum inequality for
   stable axisymmetric MOTS under the dominant energy condition and
-  Λ>0. This is a horizon bound, not an interior estimate of axial
-  and twist profiles or a uniform control of the physical curvature
-  cone.
+  Λ>0. The same numerical bound is not a new MOTS inequality: the
+  distinction here is that it follows on the smaller horizon from
+  the global circular-vacuum distance equality, by actual closed
+  meridian variations rather than a supplied MOTS stability operator.
+  The established repository package `AxisymmetricHorizonBound`
+  proves the more general charge-bearing algebraic consequence for
+  a positive area-gauge stability supersolution and either sign of Λ.
+  Its algebraic optimization is reused here. We prove neither its
+  general MOTS hypotheses nor a new saturation characterization.
+  The all-interior axial/twist bounds and curvature cone are separate
+  global estimates not furnished by the quoted horizon theorem.
+* [Alexakis, arXiv:2612.32747v1](https://arxiv.org/html/2612.32747v1),
+  Section 4, extends the rotational Killing field argument to arbitrary
+  Λ and suitable wave-type matter. Its global uniqueness statement
+  there remains for Λ=0; it does not provide the compact rotating
+  positive-Λ orbit-distance and field estimates here.
+* [Huang–Li–Li–Zhu, arXiv:2611.16853v1](https://arxiv.org/html/2611.16853v1),
+  Section 4 and Proposition 4.1, compare null areas after Harrison
+  transformation in an asymptotically flat vacuum setting. Their
+  comparison uses enclosing spheres with positive outward expansion,
+  not the intrinsic distance between collapsed axes in a circular
+  positive-Λ model.
+* [Carrasco–Mars, arXiv:0711.1299v2](https://arxiv.org/abs/0711.1299),
+  obtains exclusion of marginally outer trapped surfaces from regions
+  where a stationary or static Killing field is timelike, under
+  barrier and energy assumptions. This addresses location of MOTS
+  rather than the explicit positive-Λ comparison of two horizons.
+* [Borghini–Mazzieri, arXiv:1711.07024v3](https://arxiv.org/abs/1711.07024),
+  obtains horizon area bounds and rigidity of static positive-Λ
+  metrics. The actual twist term and angular dependence in the
+  present estimates are outside those static hypotheses.
 * [McCormick, arXiv:2612.13691v1](https://arxiv.org/abs/2612.13691),
   constructs static positive-Λ geometries with multiple black-hole
   horizons inside a cosmological horizon. The rectangular model
@@ -379,10 +430,8 @@ Thus the nonzero-spin conditional cone is not vacuous either.
   inequalities. Their setting is Λ=0 and not the compact positive-Λ
   orbit rectangle treated here.
 * [Padhi, Zenodo, November 2026](https://doi.org/10.5281/zenodo.24146364)
-  is an unverified manuscript previously identified in the review of
-  PR #1807 and independently retrieved in the early review of this
-  package, claiming full-range nonlinear stability under small
-  initial-data perturbations. The record explicitly says that its
+  is an unverified manuscript claiming full-range nonlinear stability
+  under small initial-data perturbations. The record explicitly says that its
   proof has not been checked by a human expert. Direct author retrieval
   of the record was unavailable at the time of this update. Even the reported stronger conclusion concerns a
   different topology and does not state the present all-J bounds on
@@ -397,8 +446,9 @@ Thus the nonzero-spin conditional cone is not vacuous either.
   in the tube.
 
 The exact mathematical delta is the simultaneous all-J global a priori
-bounds and their verified slow-spin curvature cone from the stated
-geometric hypotheses. The comparison controls every meridian joining
+bounds, their smaller-horizon stability and area–angular-momentum
+consequence, and their verified slow-spin curvature cone from the
+stated geometric hypotheses. The comparison controls every meridian joining
 the axes, including those passing near or along either horizon, by
 the smaller horizon area. This is a global geometric minimality
 statement in the compact area-distance geometry, beyond a local

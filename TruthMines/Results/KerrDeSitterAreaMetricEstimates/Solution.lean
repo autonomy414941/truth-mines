@@ -4,6 +4,7 @@ public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.Statement
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.NativeSlowRotationCone
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.UnboostedCoercivity
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.AreaEnergyUpper
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.NativeHorizonSharpSpin
 import Mathlib.Tactic
 
 @[expose] public noncomputable section
@@ -81,20 +82,35 @@ theorem areaMetricEstimates : Claim.areaMetricEstimates.{u} := by
   obtain ⟨Ab,Ac,sep,bounds⟩ :=
     Comparison.native_all_J_apriori hm hΛ S shiftEq every us vs as ys ss U V A
       uvp ur vr ar yr sr strut0 strutπ Yaxis
-  refine ⟨Ab,Ac,?_,bounds,?_⟩
-  · change finiteAreaDistance μ F Dπ (0,0) (0,Real.pi)=_
-    apply le_antisymm _ sep
-    let B:=∫y in (0:ℝ)..Real.pi,completionDensity F (0,y)
-    let C:=∫y in (0:ℝ)..Real.pi,completionDensity F (Real.pi,y)
-    change _≤min (2*Real.pi*B) (2*Real.pi*C)/(2*Real.pi)
-    have E:min (2*Real.pi*B) (2*Real.pi*C)/(2*Real.pi)=min B C:=by
-      rcases le_total B C with h|h
-      · rw [min_eq_left (mul_le_mul_of_nonneg_left h (by positivity)),min_eq_left h]
-        field_simp [Real.pi_pos.ne']
-      · rw [min_eq_right (mul_le_mul_of_nonneg_left h (by positivity)),min_eq_right h]
-        field_simp [Real.pi_pos.ne']
-    rw [E]
-    exact meridian_upper vs.continuous as.continuous V A (fun q hq=>(uvp q hq).2)
+  let B:=∫y in (0:ℝ)..Real.pi,completionDensity F (0,y)
+  let C₀:=∫y in (0:ℝ)..Real.pi,completionDensity F (Real.pi,y)
+  have E:min (2*Real.pi*B) (2*Real.pi*C₀)/(2*Real.pi)=min B C₀:=by
+    rcases le_total B C₀ with h|h
+    · rw [min_eq_left (mul_le_mul_of_nonneg_left h (by positivity)),min_eq_left h]
+      field_simp [Real.pi_pos.ne']
+    · rw [min_eq_right (mul_le_mul_of_nonneg_left h (by positivity)),min_eq_right h]
+      field_simp [Real.pi_pos.ne']
+  have dEq:finiteAreaDistance μ F Dπ (0,0) (0,Real.pi)=min B C₀:=by
+    apply le_antisymm (meridian_upper vs.continuous as.continuous V A (fun q hq=>(uvp q hq).2))
+    rw [←E]
+    exact sep
+  refine ⟨Ab,Ac,?_,?_,bounds,?_⟩
+  · change finiteAreaDistance μ F Dπ (0,0) (0,Real.pi)=min (2*Real.pi*B) (2*Real.pi*C₀)/(2*Real.pi)
+    rw [E,dEq]
+  · have Ea:min (2*Real.pi*B) (2*Real.pi*C₀)/(4*Real.pi)=min B C₀/2:=by
+      rw [show 4*Real.pi=(2*Real.pi)*2 by ring,←div_div,E]
+    change Λ*(min (2*Real.pi*B) (2*Real.pi*C₀)/(4*Real.pi))≤1 ∧
+      4*J^2≤(min (2*Real.pi*B) (2*Real.pi*C₀)/(4*Real.pi))^2*
+        (1-Λ*(min (2*Real.pi*B) (2*Real.pi*C₀)/(4*Real.pi)))*
+        (1-Λ*(min (2*Real.pi*B) (2*Real.pi*C₀)/(4*Real.pi))/3)
+    rw [Ea]
+    rcases le_total B C₀ with h|h
+    · rw [min_eq_left h]
+      exact native_horizon_sharp_spin hm hΛ S shiftEq us vs as ys ss U V A uvp ur vr ar yr sr
+        strut0 strutπ Yaxis (b:=0) (Or.inl rfl) (by rw [dEq,min_eq_left h])
+    · rw [min_eq_right h]
+      exact native_horizon_sharp_spin hm hΛ S shiftEq us vs as ys ss U V A uvp ur vr ar yr sr
+        strut0 strutπ Yaxis (b:=Real.pi) (Or.inr rfl) (by rw [dEq,min_eq_right h])
   · intro slow
     have rotSmall:=slow_rotation_rescaled_twist hΛ Ab Ac slow
     obtain ⟨C,hc⟩:=Comparison.native_slow_rotation_cone hm hΛ S shiftEq every us vs as ys ss U V A
