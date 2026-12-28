@@ -2101,6 +2101,426 @@ private theorem ppavFixedRect_negative_exact (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j 
 
 end FixedRectangularComplex
 
+section ActualNegativeGauge
+
+local notation "PV" => AbelianCover 3
+local notation "Lattice" => d5CentralLattice
+
+private def ppavD10Inv (v:PV) : Matrix (Fin 10) (Fin 10) ℂ :=
+  Matrix.diagonal fun a=>(ppavD10DiagReal v a:ℂ)⁻¹
+
+private theorem ppavD10_eq_diagonal (v:PV) :
+    ppavD10 v=Matrix.diagonal (fun a=>(ppavD10DiagReal v a:ℂ)) := by
+  ext a b
+  rw [ppavD10_apply,Matrix.diagonal_apply]
+
+private theorem ppavD10_mul_inv (v:PV) : ppavD10 v*ppavD10Inv v=1 := by
+  rw [ppavD10_eq_diagonal,ppavD10Inv,Matrix.diagonal_mul_diagonal]
+  ext a b
+  simp only [Matrix.diagonal_apply,Matrix.one_apply]
+  by_cases h:a=b
+  · simp [h,ne_of_gt (ppavD10DiagReal_pos v b)]
+  · simp [h]
+
+private theorem ppavD10Inv_mul (v:PV) : ppavD10Inv v*ppavD10 v=1 := by
+  rw [ppavD10_eq_diagonal,ppavD10Inv,Matrix.diagonal_mul_diagonal]
+  ext a b
+  simp only [Matrix.diagonal_apply,Matrix.one_apply]
+  by_cases h:a=b
+  · simp [h,ne_of_gt (ppavD10DiagReal_pos v b)]
+  · simp [h]
+
+/-- Hermitian dualization of a genuine map from the flat node lines into
+the ten-dimensional theta bundle, using the actual diagonal metric. -/
+private def ppavMetricDual (U:PV→Matrix (Fin 10) (Fin 6) ℂ) (v:PV) :
+    Matrix (Fin 6) (Fin 10) ℂ := (U v)ᴴ * ppavD10Inv v
+
+private theorem ppavMetricDual_deck (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (hU:∀ (v:PV) (l:Lattice),U (v+ppavZCoord l.val)*ppavJ6 l=ppavJE10 l v*U v)
+    (v:PV) (l:Lattice) :
+    ppavMetricDual U (v+ppavZCoord l.val)*ppavJE10 l v =
+      ppavJ6 l*ppavMetricDual U v := by
+  let J := ppavJE10 l v
+  let K := ppavJ6 l
+  let v' := v+ppavZCoord l.val
+  have h := congrArg Matrix.conjTranspose (hU v l)
+  rw [Matrix.conjTranspose_mul,Matrix.conjTranspose_mul] at h
+  change Kᴴ*(U v')ᴴ=(U v)ᴴ*Jᴴ at h
+  have hU' : (U v')ᴴ=K*(U v)ᴴ*Jᴴ := by
+    calc
+      _ = (K*Kᴴ)*(U v')ᴴ := by rw [ppavJ6_mul_conjTranspose,Matrix.one_mul]
+      _ = K*(Kᴴ*(U v')ᴴ) := by rw [Matrix.mul_assoc]
+      _ = _ := by rw [h,←Matrix.mul_assoc]
+  have hM (u:PV):ppavMetricDual U u*ppavD10 u=(U u)ᴴ := by
+    rw [ppavMetricDual,Matrix.mul_assoc,ppavD10Inv_mul,Matrix.mul_one]
+  have he : (ppavMetricDual U v'*J)*ppavD10 v*Jᴴ=(K*ppavMetricDual U v)*ppavD10 v*Jᴴ := by
+    calc
+      _ = ppavMetricDual U v'*(J*ppavD10 v*Jᴴ) := by simp only [Matrix.mul_assoc]
+      _ = (U v')ᴴ := by rw [show J*ppavD10 v*Jᴴ=ppavD10 v' from ppavJE10_mul_D10 l v,hM]
+      _ = _ := by rw [hU',←hM v];simp only [Matrix.mul_assoc]
+  have hJ : Jᴴ * (ppavJE10 (-l) v')ᴴ=1 := by
+    rw [←Matrix.conjTranspose_mul]
+    have hj:=ppavJE10_cocycle l (-l) v
+    rw [add_neg_cancel] at hj
+    change (ppavJE10 (-l) (v+ppavZCoord l.val)*ppavJE10 l v)ᴴ=1
+    rw [hj,ppavJE10_zero,Matrix.conjTranspose_one]
+  have he' := congrArg (fun M:Matrix (Fin 6) (Fin 10) ℂ=>
+    M*(ppavJE10 (-l) v')ᴴ*ppavD10Inv v) he
+  simpa only [Matrix.mul_assoc,hJ,Matrix.one_mul,ppavD10_mul_inv,Matrix.mul_one] using he'
+
+/-- Conjugation and the metric give a genuine positive row. Twisting by
+the same flat node gauge as D5 puts it in exactly the existing Poincare
+automorphy, so no alternate theta representation is introduced. -/
+private def ppavMetricDualRow (U:PV→Matrix (Fin 10) (Fin 6) ℂ) (r:Fin 6) (p v:PV) :
+    Fin 10→ℂ := (d5FlatNodeGauge r p v)⁻¹ • ppavMetricDual U v r
+
+private theorem ppavMetricDualRow_deck (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (hU:∀ (v:PV) (l:Lattice),U (v+ppavZCoord l.val)*ppavJ6 l=ppavJE10 l v*U v)
+    (r:Fin 6) (p:PV) : d5CentralDualRow p (ppavMetricDualRow U r p) := by
+  intro l v
+  let v' := v+ppavZCoord l.val
+  let χ := Complex.exp (-2*(Real.pi:ℂ)*Complex.I*∑ i:Fin 3,p i*(ppavLatticeS l i:ℂ))
+  let k := Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r l)
+  let lam := d5FlatNodeGauge r p
+  have hM := ppavMetricDual_deck U hU v l
+  have hrow : (ppavMetricDual U v' r) ᵥ* ppavJE10 l v=k • ppavMetricDual U v r := by
+    funext a
+    change (ppavMetricDual U (v+ppavZCoord l.val)*ppavJE10 l v) r a=_
+    rw [hM,ppavJ6,Matrix.diagonal_mul]
+    rfl
+  have hfac := d5FlatNodeGauge_factor r p v l
+  have hkn : k≠0:=Complex.exp_ne_zero _
+  have hlam : ∀ v,lam v≠0:=d5FlatNodeGauge_nonzero r p
+  have hexp : Complex.exp (-2*(Real.pi:ℂ)*Complex.I*(∑ i:Fin 3,p i*(ppavLatticeS l i:ℂ))+
+      2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r l)=χ*k⁻¹ := by
+    unfold χ k
+    rw [←Complex.exp_neg,←Complex.exp_add]
+    congr 1
+    ring
+  rw [hexp] at hfac
+  have hscalar : (lam v')⁻¹*k=χ*(lam v)⁻¹ := by
+    change lam v'*(χ*k⁻¹)=lam v at hfac
+    field_simp [hlam,hkn] at hfac ⊢
+    linear_combination -hfac
+  unfold ppavMetricDualRow
+  change ((lam v')⁻¹ • ppavMetricDual U v' r) ᵥ* ppavJE10 l v=
+    χ • ((lam v)⁻¹ • ppavMetricDual U v r)
+  rw [Matrix.smul_vecMul,hrow,smul_smul,hscalar,smul_smul]
+
+private theorem ppavD10DiagReal_rect (v:PV) (a:Fin 10) :
+    ppavD10DiagReal v a=
+      Real.exp (-2*Real.pi*(d5RectDegree (d5BlockLabel a):ℝ)*d5RectY v (d5ProbeDir (d5BlockLabel a))^2) := by
+  unfold ppavD10DiagReal d5BlockLabel
+  rcases ppavBlock10Equiv.symm a with (((_ | _) | (_ | _)) | (_ | _)) <;>
+    norm_num [d5RawLabel,d5RectDegree,d5ProbeDir,d5RectY] <;> ring
+
+private theorem ppavRectGaugeWeight_im (n:Fin 6) (p:PV) (j:Fin 3) :
+    (d5RectGaugeWeight n p j).im=(p j).im := by
+  by_cases h:j=d5ProbeDir n <;> simp [d5RectGaugeWeight,h,d5BlockScale,d5BlockAlpha]
+  all_goals split_ifs <;> norm_num
+
+/-- The true D10 metric and the two original gauges have matching
+Hermitian factors. Thus the inverse rectangular gauge on a primal
+negative column is exactly the conjugate of the original positive-row
+gauge applied to its metric dual. -/
+private theorem ppavRectGauge_metric_factor (r:Fin 6) (i:Fin 10) (p v:PV) :
+    d5RectGauge (d5BlockLabel i) p v * conj (d5RectGauge (d5BlockLabel i) p v) =
+      (ppavD10DiagReal v i:ℂ) * (d5FlatNodeGauge r p v*conj (d5FlatNodeGauge r p v)) := by
+  let n:=d5BlockLabel i
+  have h1 : (∑ j:Fin 3,d5RectGaugeWeight n p j*(d5RectY v j:ℂ)).im =
+      ∑ j:Fin 3,(p j).im*d5RectY v j := by
+    rw [show (∑ j:Fin 3,d5RectGaugeWeight n p j*(d5RectY v j:ℂ)).im =
+      ∑ j:Fin 3,(d5RectGaugeWeight n p j*(d5RectY v j:ℂ)).im from by simpa only [Complex.imCLM_apply] using map_sum Complex.imCLM _ Finset.univ]
+    simp [Complex.mul_im,ppavRectGaugeWeight_im]
+  have h2 : (∑ j:Fin 3,((p j-((d5NodePointB r j).re:ℂ))*((v j).im:ℂ)+
+      ((d5NodePointB r j).im:ℂ)*((v j).re:ℂ))).im = 2*(∑ j:Fin 3,(p j).im*d5RectY v j) := by
+    rw [show (∑ j:Fin 3,((p j-((d5NodePointB r j).re:ℂ))*((v j).im:ℂ)+
+      ((d5NodePointB r j).im:ℂ)*((v j).re:ℂ))).im =
+      ∑ j:Fin 3,(((p j-((d5NodePointB r j).re:ℂ))*((v j).im:ℂ)+
+      ((d5NodePointB r j).im:ℂ)*((v j).re:ℂ))).im from by simpa only [Complex.imCLM_apply] using map_sum Complex.imCLM _ Finset.univ]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    simp [Complex.add_im,Complex.sub_im,Complex.mul_im,d5RectY]
+    ring
+  rw [ppavD10DiagReal_rect,Complex.ofReal_exp]
+  unfold d5RectGauge d5FlatNodeGauge
+  simp_rw [←Complex.exp_conj,←Complex.exp_add]
+  congr 1
+  apply Complex.ext
+  · simp [Complex.add_re,Complex.conj_re,Complex.sub_re,Complex.mul_re,Complex.mul_im,
+      ←Complex.ofReal_pow,h1,h2,n,ppavRectGaugeWeight_im]
+    have hs : (∑ j:Fin 3,(p j).im*(v j).im)=2*(∑ j:Fin 3,(p j).im*d5RectY v j) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      simp [d5RectY]
+      ring
+    rw [hs]
+    ring
+  · simp [Complex.add_im,Complex.conj_im]
+    ring
+
+
+private theorem ppavMetricDualRow_apply (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (r:Fin 6) (p v:PV) (i:Fin 10) :
+    ppavMetricDualRow U r p v i =
+      (d5FlatNodeGauge r p v)⁻¹*conj (U v i r)*(ppavD10DiagReal v i:ℂ)⁻¹ := by
+  simp [ppavMetricDualRow,ppavMetricDual,ppavD10Inv,Matrix.mul_diagonal,
+    Matrix.conjTranspose_apply,Pi.smul_apply,smul_eq_mul]
+  ring
+
+private def ppavNegativeGauge (r:Fin 6) (i:Fin 10) (v:PV) : ℂ :=
+  d5FlatNodeGauge r (d5NodePointB r) v*(d5RectGauge (d5BlockLabel i) (d5NodePointB r) v)⁻¹
+
+private def ppavNegativeNormalized (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (r:Fin 6) (i:Fin 10) (v:PV) : ℂ := ppavNegativeGauge r i v*U v i r
+
+private theorem ppavNegativeGauge_eq_conj (r:Fin 6) (i:Fin 10) (v:PV) :
+    ppavNegativeGauge r i v =
+      conj (d5RectGauge (d5BlockLabel i) (d5NodePointB r) v) *
+        (conj (d5FlatNodeGauge r (d5NodePointB r) v))⁻¹ * (ppavD10DiagReal v i:ℂ)⁻¹ := by
+  let g:=d5RectGauge (d5BlockLabel i) (d5NodePointB r) v
+  let lam:=d5FlatNodeGauge r (d5NodePointB r) v
+  let D:ℂ:=ppavD10DiagReal v i
+  have hg:g≠0:=d5RectGauge_ne _ _ _
+  have hl:lam≠0:=d5FlatNodeGauge_nonzero _ _ _
+  have hD:D≠0:=by
+    change (ppavD10DiagReal v i:ℂ) ≠ 0
+    exact_mod_cast (ppavD10DiagReal_pos v i).ne'
+  have hlc:conj lam≠0:=(map_ne_zero _).mpr hl
+  have h:=ppavRectGauge_metric_factor r i (d5NodePointB r) v
+  change g*conj g=D*(lam*conj lam) at h
+  change lam*g⁻¹=conj g*(conj lam)⁻¹*D⁻¹
+  field_simp [hg,hlc,hD]
+  linear_combination -h
+
+private theorem ppavNegativeNormalized_eq_dual (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (r:Fin 6) (i:Fin 10) (v:PV) :
+    ppavNegativeNormalized U r i v =
+      conj (d5RectRepresentative (d5NodePointB r) (ppavMetricDualRow U r (d5NodePointB r)) v i) := by
+  rw [ppavNegativeNormalized,ppavNegativeGauge_eq_conj,d5RectRepresentative,ppavMetricDualRow_apply]
+  simp only [map_mul,map_inv₀,Complex.conj_conj,Complex.conj_ofReal]
+  ring
+
+private def ppavNegativeDegrees (i:Fin 10) : Fin 3→ℤ :=
+  fun j=>if j=d5ProbeDir (d5BlockLabel i) then -(d5RectDegree (d5BlockLabel i)) else 0
+
+private def ppavNegativeShift (r:Fin 6) (i:Fin 10) : Fin 3→ℂ :=
+  fun j=>4*(Real.pi:ℂ)*Complex.I*d5RectGaugeWeight (d5BlockLabel i) (d5NodePointB r) j
+
+private theorem ppavNegativeNormalized_periods (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (hU:∀ (v:PV) (l:Lattice),U (v+ppavZCoord l.val)*ppavJ6 l=ppavJE10 l v*U v)
+    (r:Fin 6) (i:Fin 10) :
+    d5RectPeriods (ppavNegativeDegrees i) (ppavNegativeNormalized U r i) := by
+  have hPos:=ppavMetricDualRow_deck U hU r (d5NodePointB r)
+  constructor
+  · intro j v
+    rw [ppavNegativeNormalized_eq_dual,ppavNegativeNormalized_eq_dual,
+      d5RectRepresentative_real_shift hPos]
+  · intro j v
+    rw [ppavNegativeNormalized_eq_dual,ppavNegativeNormalized_eq_dual,
+      d5RectRepresentative_imag_shift hPos]
+    by_cases h:j=d5ProbeDir (d5BlockLabel i)
+    · simp [ppavNegativeDegrees,h,map_mul,ppavAxisPhase_conj]
+    · simp [ppavNegativeDegrees,h,d5AxisPhase]
+
+private theorem ppavRectGauge_smooth (n:Fin 6) (p:PV) :
+    ContDiff ℝ ∞ (d5RectGauge n p) := by
+  rw [d5RectGauge_as_exp]
+  apply ContDiff.cexp
+  unfold d5RectExponent
+  exact (contDiff_const.mul ((d5RectYLinear (d5ProbeDir n)).contDiff.pow 2)).add
+    (contDiff_const.mul (ContDiff.sum fun j _=>contDiff_const.mul (d5RectYLinear j).contDiff))
+
+private theorem ppavNegativeGauge_smooth (r:Fin 6) (i:Fin 10) :
+    ContDiff ℝ ∞ (ppavNegativeGauge r i) :=
+  (d5FlatNodeGauge_smooth r _).mul ((ppavRectGauge_smooth _ _).inv fun v=>d5RectGauge_ne _ _ v)
+
+private theorem ppavNegativeNormalized_smooth (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (hU:∀ a b,ContDiff ℝ ∞ (fun v=>U v a b)) (r:Fin 6) (i:Fin 10) :
+    ContDiff ℝ ∞ (ppavNegativeNormalized U r i) :=
+  (ppavNegativeGauge_smooth r i).mul (hU i r)
+
+private theorem ppavNegativeGauge_D (r:Fin 6) (i:Fin 10) (j:Fin 3) (v:PV) :
+    d5RectD j (ppavNegativeGauge r i) v =
+      -(2*(Real.pi:ℂ)*(ppavNegativeDegrees i j:ℂ)*(d5RectY v j:ℂ)+ppavNegativeShift r i j)*
+        ppavNegativeGauge r i v := by
+  let n:=d5BlockLabel i
+  let g:=d5RectGauge n (d5NodePointB r)
+  let lam:=d5FlatNodeGauge r (d5NodePointB r)
+  have hg:∀ v:PV,g v≠0:=d5RectGauge_ne _ _
+  have hN:∀ v:PV,ppavNegativeGauge r i v*g v=lam v := by
+    intro v
+    change lam v*(g v)⁻¹*g v=lam v
+    rw [mul_assoc,inv_mul_cancel₀ (hg v),mul_one]
+  have he:=d5RectD_mul j ((ppavNegativeGauge_smooth r i).differentiable (by simp) v)
+    ((ppavRectGauge_smooth n (d5NodePointB r)).differentiable (by simp) v)
+  rw [show (fun v=>ppavNegativeGauge r i v*g v)=lam from funext hN] at he
+  have hlam:d5RectD j lam v=0 := by
+    dsimp [lam]
+    rw [d5FlatNodeGauge_D,sub_self,mul_zero,zero_mul]
+  rw [hlam] at he
+  have hV:d5RectD j g v =
+    (2*(Real.pi:ℂ)*(ppavNegativeDegrees i j:ℂ)*(d5RectY v j:ℂ)+ppavNegativeShift r i j)*g v := by
+    unfold g
+    rw [d5RectGauge_D]
+    unfold ppavNegativeDegrees ppavNegativeShift
+    split_ifs <;> push_cast <;> ring
+  rw [hV] at he
+  apply mul_right_cancel₀ (hg v)
+  linear_combination -he
+
+private theorem ppavNegativeNormalized_D (U:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (r:Fin 6) (i:Fin 10) (j:Fin 3) (v:PV)
+    (hU:DifferentiableAt ℝ (fun w=>U w i r) v) :
+    d5RectD j (ppavNegativeNormalized U r i) v+
+      (2*(Real.pi:ℂ)*(ppavNegativeDegrees i j:ℂ)*(d5RectY v j:ℂ)+ppavNegativeShift r i j)*
+        ppavNegativeNormalized U r i v =
+      ppavNegativeGauge r i v*d5RectD j (fun w=>U w i r) v := by
+  unfold ppavNegativeNormalized
+  rw [d5RectD_mul j ((ppavNegativeGauge_smooth r i).differentiable (by simp) v) hU,
+    ppavNegativeGauge_D]
+  ring
+
+local notation "Z₀" => bundleEndDolbeaultClosed d5CentralLatticeSubmodule (ppavWitnessBundle 3 (le_refl 3)) 0 0
+
+private def ppavCentralNegativeNormalized (z:Z₀) (r:Fin 6) (i:Fin 10) (j:Fin 3) :
+    ppavFixedRectSections (ppavNegativeDegrees i) :=
+  ⟨ppavNegativeNormalized (ppavCentralNegativeOneForm z j) r i,
+    ppavNegativeNormalized_smooth _ (ppavCentralNegativeOneForm_smooth z j) r i,
+    ppavNegativeNormalized_periods _ (ppavCentralNegativeOneForm_deck z j) r i⟩
+
+private theorem ppavCentralNegativeNormalized_closed (z:Z₀) (r:Fin 6) (i:Fin 10) (j k:Fin 3) :
+    ppavFixedRectD (ppavNegativeDegrees i) (ppavNegativeShift r i) j (ppavCentralNegativeNormalized z r i k)=
+      ppavFixedRectD (ppavNegativeDegrees i) (ppavNegativeShift r i) k (ppavCentralNegativeNormalized z r i j) := by
+  apply Subtype.ext
+  funext v
+  rw [ppavFixedRectD_apply,ppavFixedRectD_apply]
+  change d5RectD j (ppavNegativeNormalized (ppavCentralNegativeOneForm z k) r i) v + _ * ppavNegativeNormalized (ppavCentralNegativeOneForm z k) r i v =
+      d5RectD k (ppavNegativeNormalized (ppavCentralNegativeOneForm z j) r i) v + _ * ppavNegativeNormalized (ppavCentralNegativeOneForm z j) r i v
+  rw [ppavNegativeNormalized_D _ r i j v ((ppavCentralNegativeOneForm_smooth z k i r).differentiable (by simp) v),
+    ppavNegativeNormalized_D _ r i k v ((ppavCentralNegativeOneForm_smooth z j i r).differentiable (by simp) v)]
+  exact congrArg (fun M:Matrix (Fin 10) (Fin 6) ℂ=>ppavNegativeGauge r i v*M i r)
+    (ppavCentralNegativeOneForm_closed z j k v)
+
+
+
+end ActualNegativeGauge
+
+section FixedCharacterShift
+
+local notation "PV" => AbelianCover 3
+
+private def ppavFixedChar (d:Fin 3→ℤ) (j:Fin 3) (m:ℤ×ℤ) :
+    ppavFixedRectSections d →ₗ[ℂ] ppavFixedRectSections d where
+  toFun f:=⟨fun z=>d5RectCharacter j m z*f.val z,
+    (d5RectCharacter_smooth j m).mul f.property.1,d5RectCharacter_preserves d j m f.property.2⟩
+  map_add' f g:=by
+    apply Subtype.ext
+    funext z
+    exact mul_add _ _ _
+  map_smul' a f:=by
+    apply Subtype.ext
+    funext z
+    change _*(a*f.val z)=a*(_*f.val z)
+    ring
+
+private theorem ppavFixedChar_inverse (d:Fin 3→ℤ) (j:Fin 3) (m:ℤ×ℤ)
+    (f:ppavFixedRectSections d) :
+    ppavFixedChar d j m (ppavFixedChar d j (-m) f)=f := by
+  apply Subtype.ext
+  funext z
+  change d5RectCharacter j m z*(d5RectCharacter j (-m) z*f.val z)=f.val z
+  rw [←mul_assoc,d5RectCharacter_inverse,one_mul]
+
+private def ppavShiftWeight (b:Fin 3→ℂ) (j:Fin 3) (m:ℤ×ℤ) : Fin 3→ℂ :=
+  fun k=>b k+(if k=j then d5DoubleModeLinear m else 0)
+
+private theorem ppavFixedChar_D (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j k:Fin 3) (m:ℤ×ℤ)
+    (f:ppavFixedRectSections d) :
+    ppavFixedRectD d b k (ppavFixedChar d j m f)=
+      ppavFixedChar d j m (ppavFixedRectD d (ppavShiftWeight b j m) k f) := by
+  apply Subtype.ext
+  funext z
+  exact d5RectCharacter_intertwines d (fun k _=>b k) j k m
+    (f:=ppavRectLift f) (p:=0) (z:=z) (f.property.1.differentiable (by simp) z)
+
+private theorem ppavFixedChar_injective (d:Fin 3→ℤ) (j:Fin 3) (m:ℤ×ℤ) :
+    Function.Injective (ppavFixedChar d j m) := by
+  intro f g h
+  have hf:=ppavFixedChar_inverse d j (-m) f
+  have hg:=ppavFixedChar_inverse d j (-m) g
+  simp only [neg_neg] at hf hg
+  rw [←hf,←hg,h]
+
+private theorem ppavFixedChar_closed (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3) (m:ℤ×ℤ)
+    (u:Fin 3→ppavFixedRectSections d)
+    (hu:∀ i k,ppavFixedRectD d b i (u k)=ppavFixedRectD d b k (u i)) :
+    ∀ i k,ppavFixedRectD d (ppavShiftWeight b j m) i (ppavFixedChar d j (-m) (u k))=
+      ppavFixedRectD d (ppavShiftWeight b j m) k (ppavFixedChar d j (-m) (u i)) := by
+  intro i k
+  apply ppavFixedChar_injective d j m
+  rw [←ppavFixedChar_D,←ppavFixedChar_D,ppavFixedChar_inverse,ppavFixedChar_inverse,hu]
+
+private theorem ppavFixedChar_exact (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j:Fin 3) (m:ℤ×ℤ)
+    (u:Fin 3→ppavFixedRectSections d)
+    (h:∃ w:ppavFixedRectSections d,∀ k,ppavFixedRectD d (ppavShiftWeight b j m) k w=
+      ppavFixedChar d j (-m) (u k)) :
+    ∃ w:ppavFixedRectSections d,∀ k,ppavFixedRectD d b k w=u k := by
+  obtain ⟨w,hw⟩:=h
+  refine ⟨ppavFixedChar d j m w,fun k=>?_⟩
+  rw [ppavFixedChar_D,hw,ppavFixedChar_inverse]
+
+private theorem ppavShiftWeight_other (b:Fin 3→ℂ) (j k:Fin 3) (m:ℤ×ℤ)
+    (h:k≠j) : ppavShiftWeight b j m k=b k := by simp [ppavShiftWeight,h]
+
+private theorem ppavShiftWeight_self (b:Fin 3→ℂ) (j:Fin 3) (m:ℤ×ℤ) :
+    ppavShiftWeight b j m j=b j+d5DoubleModeLinear m := by simp [ppavShiftWeight]
+
+/-- The full two transverse shifts can be reduced independently to the
+nearest integral Fourier characters without changing exactness. -/
+private theorem ppavFixedRect_transverse_reduce (d:Fin 3→ℤ) (b:Fin 3→ℂ)
+    (j k l:Fin 3) (hkl:k≠l) (hk:d k=0) (hl:d l=0)
+    (u:Fin 3→ppavFixedRectSections d)
+    (hu:∀ i q,ppavFixedRectD d b i (u q)=ppavFixedRectD d b q (u i))
+    (hres:∀ mk ml:ℤ×ℤ,
+      let b':=ppavShiftWeight (ppavShiftWeight b k mk) l ml
+      b' k=0→b' l=0→
+      ∃ w:ppavFixedRectSections d,∀ i,ppavFixedRectD d b' i w=
+        ppavFixedChar d l (-ml) (ppavFixedChar d k (-mk) (u i))) :
+    ∃ w:ppavFixedRectSections d,∀ i,ppavFixedRectD d b i w=u i := by
+  obtain ⟨mk,hmk⟩:=d5FlatCharacter_small (b k)
+  obtain ⟨ml,hml⟩:=d5FlatCharacter_small (b l)
+  let b₁:=ppavShiftWeight b k mk
+  let b₂:=ppavShiftWeight b₁ l ml
+  let u₁ i:=ppavFixedChar d k (-mk) (u i)
+  let u₂ i:=ppavFixedChar d l (-ml) (u₁ i)
+  have hc₁:=ppavFixedChar_closed d b k mk u hu
+  have hc₂:=ppavFixedChar_closed d b₁ l ml u₁ hc₁
+  apply ppavFixedChar_exact d b k mk u
+  apply ppavFixedChar_exact d b₁ l ml u₁
+  have hbK : ‖b₂ k‖<3*Real.pi/2 := by
+    change ‖ppavShiftWeight b₁ l ml k‖<_
+    rw [ppavShiftWeight_other _ _ _ _ hkl]
+    change ‖ppavShiftWeight b k mk k‖<_
+    rw [ppavShiftWeight_self,add_comm]
+    exact hmk
+  have hbL : ‖b₂ l‖<3*Real.pi/2 := by
+    change ‖ppavShiftWeight b₁ l ml l‖<_
+    rw [ppavShiftWeight_self]
+    change ‖ppavShiftWeight b k mk l+d5DoubleModeLinear ml‖<_
+    rw [ppavShiftWeight_other _ _ _ _ (Ne.symm hkl),add_comm]
+    exact hml
+  by_cases hK:b₂ k=0
+  · by_cases hL:b₂ l=0
+    · exact hres mk ml hK hL
+    · exact ppavFixedRect_flat_nonzero_exact d b₂ l hl hbL hL u₂ hc₂
+  · exact ppavFixedRect_flat_nonzero_exact d b₂ k hk hbK hK u₂ hc₂
+
+end FixedCharacterShift
+
+
 
 
 end
