@@ -446,7 +446,7 @@ private theorem shorDecLevelLayer_congr {L lv₁ r₁ lv₂ r₂ : ℕ}
   have hr : r₁ = r₂ := by omega
   subst hr; rfl
 
-private theorem localStridePhaseState_congr {L lv₁ r₁ lv₂ r₂ : ℕ}
+theorem localStridePhaseState_congr {L lv₁ r₁ lv₂ r₂ : ℕ}
     (h₁ : lv₁ + r₁ = L) (h₂ : lv₂ + r₂ = L) (hlv : lv₁ = lv₂)
     (z : Fin 2) (w : Qubits (Fin (ftConcatCodeLen L))) :
     localStridePhaseState h₁ z w = localStridePhaseState h₂ z w := by
