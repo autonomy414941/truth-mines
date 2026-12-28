@@ -36785,6 +36785,7 @@ private theorem d5RelativeNormalized_shift (j:Fin 3) (x:J):
     N j (d5TripleShift (R:=RR p) x)=d5TripleShift (R:=RR p) (N j x):=by
   fin_cases j <;> simp [d5RelativeNormalized,d5CechRelativeOp_shift,map_add]
 
+omit [Fintype I] in
 private theorem d5RelativeNormalized_comm (j k:Fin 3) (x:J):
     N j (N k x)=N k (N j x):=
   d5TriangularNormalization_comm (T 0) (T 1) (T 2)
@@ -36832,6 +36833,7 @@ private def d5RelativeKoszul1 : d5Triple (d5Triple CM)→ₗ[RR p]d5Triple (d5Tr
 private def d5RelativeKoszul2 : d5Triple (d5Triple CM)→ₗ[RR p]d5Triple CM:=
   (d5OpKoszul2 (N 0) (N 1) (N 2)).comp (d5TripleTranspose (R:=RR p) (M:=CM)).symm.toLinearMap
 
+omit [Fintype I] in
 private theorem d5RelativeKoszul_sq:
     (∀ x,d5RelativeKoszul1 D p (d5RelativeKoszul0 D p x)=0) ∧
     (∀ x,d5RelativeKoszul2 D p (d5RelativeKoszul1 D p x)=0):=by
@@ -36850,6 +36852,7 @@ private theorem d5RelativeKoszul_sq:
           ((d5TripleTranspose (R:=RR p)).symm x))))=0
     rw [LinearEquiv.symm_apply_apply,h.2]
 
+omit [Fintype I] in
 private theorem d5RelativeKoszul0_shift (x:d5Triple CM):
     d5RelativeKoszul0 D p (d5TripleShift (R:=RR p) x)=
       d5TripleShift (R:=RR p) (d5RelativeKoszul0 D p x):=by
@@ -36859,6 +36862,7 @@ private theorem d5RelativeKoszul0_shift (x:d5Triple CM):
       (d5RelativeNormalized_shift D p 1) (d5RelativeNormalized_shift D p 2)).1,d5TripleTranspose_shift]
   rfl
 
+omit [Fintype I] in
 private theorem d5RelativeKoszul1_shift (x:d5Triple (d5Triple CM)):
     d5RelativeKoszul1 D p (d5TripleShift (R:=RR p) x)=
       d5TripleShift (R:=RR p) (d5RelativeKoszul1 D p x):=by
@@ -36870,6 +36874,7 @@ private theorem d5RelativeKoszul1_shift (x:d5Triple (d5Triple CM)):
         d5TripleTranspose_shift]
   rfl
 
+omit [Fintype I] in
 private theorem d5RelativeKoszul2_shift (x:d5Triple (d5Triple CM)):
     d5RelativeKoszul2 D p (d5TripleShift (R:=RR p) x)=
       d5TripleShift (R:=RR p) (d5RelativeKoszul2 D p x):=by
@@ -38941,6 +38946,7 @@ private def d5OpenCentralJetFamily.normDeriv {U:Set PV} (hU:IsOpen U)
   ![F.deriv D hU 0,(F.deriv D hU 0).add CD hU (F.deriv D hU 1),
     ((F.deriv D hU 1).add CD hU (F.deriv D hU 2)).add CD hU (F.deriv D hU 2)] j
 
+omit [Fintype I] in
 private theorem d5OpenCentralJetFamily.normDeriv_germ {U:Set PV} (hU:IsOpen U)
     (F:d5OpenCentralJetFamily CD U) (j:Fin 3) (p:PV) (hp:p∈U):
     (F.normDeriv D hU j).germAt CD hU p hp=d5RelativeNormalized D p j (F.germAt CD hU p hp):=by
@@ -38965,6 +38971,7 @@ private def d5RelativeFamilyTriple.diff2 {U:Set PV} (hU:IsOpen U)
     (F:d5RelativeFamilyTriple D U):d5OpenCentralJetFamily CD U:=
   ((F.2.2.normDeriv D hU 0).sub CD hU (F.2.1.normDeriv D hU 1)).add CD hU (F.1.normDeriv D hU 2)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.diff1_germ {U:Set PV} (hU:IsOpen U)
     (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
     (F.diff1 D hU).germAt D hU p hp=d5RelativeKoszul1 D p (F.germAt D hU p hp):=by
@@ -38978,6 +38985,7 @@ private theorem d5RelativeFamilyTriple.diff1_germ {U:Set PV} (hU:IsOpen U)
   simp [d5RelativeFamilyTriple.diff1,d5OpenCentralJetFamily.sub_germ,
     d5OpenCentralJetFamily.normDeriv_germ,d5OpKoszul1]
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.diff2_germ {U:Set PV} (hU:IsOpen U)
     (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
     (F.diff2 D hU).germAt CD hU p hp=d5RelativeKoszul2 D p (F.germAt D hU p hp):=by
@@ -39010,6 +39018,7 @@ private theorem d5RelativeFamilyTriple.rep (p:PV) (v:d5Triple (d5Triple (CM p)))
 
 /-- A germ closed in degree two is represented by a genuinely closed
 family of cochains on some open neighbourhood. -/
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.closed_near {U:Set PV} (hU:IsOpen U)
     (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U)
     (hc:d5RelativeKoszul2 D p (F.germAt D hU p hp)=0):
@@ -39135,6 +39144,7 @@ private def d5RelativeFamilyTriple.sub {U:Set PV} (hU:IsOpen U)
     (F G:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
   (F.1.sub CD hU G.1,F.2.1.sub CD hU G.2.1,F.2.2.sub CD hU G.2.2)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.sub_germ {U:Set PV} (hU:IsOpen U)
     (F G:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
     (F.sub D hU G).germAt D hU p hp=F.germAt D hU p hp-G.germAt D hU p hp:=by
@@ -39229,6 +39239,7 @@ private def d5RelativeFamilyTriple.Closed {U:Set PV} (hU:IsOpen U)
     (A:d5RelativeFamilyTriple D U):Prop:=
   ∀ p∈U,(A.diff2 D hU).f p=0
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.Closed.germ {U:Set PV} (hU:IsOpen U)
     (A:d5RelativeFamilyTriple D U) (hc:A.Closed D hU) (p:PV) (hp:p∈U):
     F2 p (A.germAt D hU p hp)=0:=by
@@ -39237,6 +39248,7 @@ private theorem d5RelativeFamilyTriple.Closed.germ {U:Set PV} (hU:IsOpen U)
     (d5OpenCentralJetFamily.zero CD U) p hp hc
   exact hh.trans (d5OpenCentralJetFamily.zero_germ CD hU p hp)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.Closed.of_germ {U:Set PV} (hU:IsOpen U)
     (A:d5RelativeFamilyTriple D U) (hc:∀ p,∀ hp:p∈U,F2 p (A.germAt D hU p hp)=0):
     A.Closed D hU:=by
@@ -39246,6 +39258,7 @@ private theorem d5RelativeFamilyTriple.Closed.of_germ {U:Set PV} (hU:IsOpen U)
   obtain ⟨V,hV,hpV,hVU,he⟩:=d5OpenCentralJetFamily.germEquality_near CD hU _ _ p hp h0
   exact he p hpV
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.Closed.restrict {U V:Set PV}
     (hU:IsOpen U) (hV:IsOpen V) (hVU:V⊆U) (A:d5RelativeFamilyTriple D U)
     (hc:A.Closed D hU):
@@ -39377,6 +39390,7 @@ local notation "hsq" => d5ActualJetSq12 D
 private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
   d5JetCohomModule (f0 p) (f1 p) (f2 p) (g0 p) (g1 p) (g2 p) (hsq p)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.Closed.add {U:Set PV} (hU:IsOpen U)
     (A B:d5RelativeFamilyTriple D U) (ha:A.Closed D hU) (hb:B.Closed D hU):
     (A.add D hU B).Closed D hU:=by
@@ -39393,6 +39407,7 @@ private theorem d5RelativeFamilyTriple.classAt_add {U:Set PV} (hU:IsOpen U)
   congr 1
   exact Subtype.ext (d5RelativeFamilyTriple.add_germ D hU A B p hp)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.Closed.scale {U:Set PV} (hU:IsOpen U)
     {a:PV→ℂ} (hs:d5CoeffSmooth U a) (A:d5RelativeFamilyTriple D U) (ha:A.Closed D hU):
     (A.scale D hU hs).Closed D hU:=by
@@ -39410,6 +39425,7 @@ private theorem d5RelativeFamilyTriple.classAt_scale {U:Set PV} (hU:IsOpen U)
   congr 1
   exact Subtype.ext (d5RelativeFamilyTriple.scale_germ D hU hs A p hp)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.Closed.shift {U:Set PV} (hU:IsOpen U)
     (A:d5RelativeFamilyTriple D U) (ha:A.Closed D hU):
     (A.shift D).Closed D hU:=by
@@ -39441,6 +39457,7 @@ private def d5RelativeFamilyTriple.cubic {U:Set PV} (hU:IsOpen U)
   ((A.scale D hU ha).add D hU ((A.scale D hU hb).shift D)).add D hU
     (((A.scale D hU hc).shift D).shift D)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.Closed.cubic {U:Set PV} (hU:IsOpen U)
     {a b c:PV→ℂ} (ha:d5CoeffSmooth U a) (hb:d5CoeffSmooth U b) (hc:d5CoeffSmooth U c)
     (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU):
@@ -39591,6 +39608,7 @@ private theorem d5RelativeFamilyTriple.zero_germ {U:Set PV} (hU:IsOpen U) (p:PV)
   simp only [d5OpenCentralJetFamily.zero_germ]
   exact map_zero (d5TripleTranspose (R:=RR p) (M:=↥(d5CechCentralSectionGerm CD p)))
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.zero_closed {U:Set PV} (hU:IsOpen U):
     (d5RelativeFamilyTriple.zero D U).Closed D hU:=by
   apply d5RelativeFamilyTriple.Closed.of_germ
@@ -44578,6 +44596,7 @@ private def d5CubicCoeffFamily.smul {U:Set PV} (F:d5CubicCoeffFamily U)
     (hU:IsOpen U) (A:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
   A.cubic D hU F.smooth₀ F.smooth₁ F.smooth₂
 
+omit [Fintype I] in
 private theorem d5CubicCoeffFamily.smul_closed {U:Set PV} (F:d5CubicCoeffFamily U)
     (hU:IsOpen U) (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU):
     (F.smul D hU A).Closed D hU:=
