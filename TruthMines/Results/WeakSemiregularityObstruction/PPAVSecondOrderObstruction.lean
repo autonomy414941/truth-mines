@@ -40731,5 +40731,1021 @@ private theorem d5ActualFamily_cyclic_detect_near (n:Fin 6) (p:PV)
   exact ⟨V,hV,hpV,hVU,fun q hq hs hn=>(h q hq hs hn).elim id id⟩
 end ActualCyclicClassDetection
 
+
+section ActualParameterCoordinateRepresentatives
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+
+private theorem d5ActualBranchLift_rep (p:PV) (n:Fin 6) (a:RR (p (d5ProbeDir n)))
+    (f:ℂ→ℂ) (hf:(f:Germ (𝓝 (p (d5ProbeDir n))) ℂ)=a.val):
+    (d5ActualBranchLift p n a).val=((fun q:PV=>f (q (d5ProbeDir n))):Germ (𝓝 p) ℂ):=by
+  rcases a with ⟨a,ha⟩
+  change (f:Germ (𝓝 (p (d5ProbeDir n))) ℂ)=a at hf
+  subst a
+  rfl
+
+private theorem d5ActualNodePlaneLift_rep (p:PV) (n:Fin 6)
+    (a:RR (p (d5ProbeDir n),p (d5CyclicDirNext (d5ProbeDir n))))
+    (f:ℂ × ℂ→ℂ) (hf:(f:Germ (𝓝 (p (d5ProbeDir n),p (d5CyclicDirNext (d5ProbeDir n)))) ℂ)=a.val):
+    (d5ActualNodePlaneLift p n a).val=((fun q:PV=>f (q (d5ProbeDir n),q (d5CyclicDirNext (d5ProbeDir n)))):Germ (𝓝 p) ℂ):=by
+  rcases a with ⟨a,ha⟩
+  change (f:Germ _ ℂ)=a at hf
+  subst a
+  rfl
+
+private theorem d5ActualBranchRestrict_rep (p:PV) (n:Fin 6)
+    (a:RR p) (f:PV→ℂ) (hf:(f:Germ (𝓝 p) ℂ)=a.val):
+    (d5ActualBranchRestrict p n a).val=
+      ((fun z:ℂ=>f (Function.update p (d5ProbeDir n) z)):Germ (𝓝 (p (d5ProbeDir n))) ℂ):=by
+  rcases a with ⟨a,ha⟩
+  change (f:Germ (𝓝 p) ℂ)=a at hf
+  subst a
+  let i:=d5ActualTransverseK n
+  let j:=d5ActualTransverseL n
+  let k:=d5ProbeDir n
+  change ((fun z:ℂ=>f (Pi.single i (p i)+Pi.single j (p j)+Pi.single k z)):
+      Germ (𝓝 (p k)) ℂ)=_
+  apply Germ.coe_eq.mpr
+  exact Filter.Eventually.of_forall (fun z=>congrArg f (by
+    funext r
+    obtain ⟨hij,hik,hjk⟩:=d5ActualBranchDirNe n
+    rcases d5Fin3_cover i j k hij hik hjk r with rfl|rfl|rfl <;>
+      dsimp only [i,j,k] <;> simp [hij,hik,hjk,Ne.symm hij,Ne.symm hik,Ne.symm hjk]))
+
+private theorem d5CoeffAt_value {U:Set PV} (hU:IsOpen U) {a:PV→ℂ}
+    (ha:d5CoeffSmooth U a) (p:PV) (hp:p∈U):
+    d5CoeffValue p (d5CoeffAt hU ha p hp)=a p:=rfl
+
+private theorem d5AffineCoordinate_rep (p:PV) (i:Fin 3):
+    (d5AffineCoordinate p i).val=((fun q:PV=>q i-p i):Germ (𝓝 p) ℂ):=rfl
+
+private theorem d5CoeffSmooth_proj {U:Set ℂ} (f:ℂ→ℂ) (hf:d5CoeffSmooth U f) (i:Fin 3):
+    d5CoeffSmooth ((fun q:PV=>q i)⁻¹'U) (fun q:PV=>f (q i)):=by
+  let P:PV→L[ℂ]ℂ:=ContinuousLinearMap.proj i
+  have hP:ContDiff ℝ ∞ (fun q:PV=>q i):=(P.restrictScalars ℝ).contDiff
+  exact ⟨hf.1.comp hP.contDiffOn (fun _ h=>h),hf.2.comp P.differentiable.differentiableOn (fun _ h=>h)⟩
+
+private theorem d5CoeffSmooth_affine (p:PV) (i:Fin 3):
+    d5CoeffSmooth (Set.univ:Set PV) (fun q:PV=>q i-p i):=by
+  let P:PV→L[ℂ]ℂ:=ContinuousLinearMap.proj i
+  exact ⟨((P.restrictScalars ℝ).contDiff.sub contDiff_const).contDiffOn,
+    (P.differentiable.sub (differentiable_const _)).differentiableOn⟩
+
+end ActualParameterCoordinateRepresentatives
+
+
+section ActualLocalCoefficientRepresentatives
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+
+private theorem d5CoeffSmooth_neg {P:Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    [NormedSpace ℂ P] {U:Set P} {f:P→ℂ} (hf:d5CoeffSmooth U f):d5CoeffSmooth U (fun q=> -f q):=
+  ⟨hf.1.neg,hf.2.neg⟩
+
+private theorem d5CoeffAt_neg {U:Set PV} (hU:IsOpen U) {f:PV→ℂ}
+    (hf:d5CoeffSmooth U f) (p:PV) (hp:p∈U):
+    d5CoeffAt hU (d5CoeffSmooth_neg hf) p hp= -d5CoeffAt hU hf p hp:=rfl
+
+private def d5CoeffAtOne {U:Set ℂ} (hU:IsOpen U) {f:ℂ→ℂ}
+    (hf:d5CoeffSmooth U f) (p:ℂ) (hp:p∈U):RR p:=
+  ⟨(f:Germ (𝓝 p) ℂ),⟨f,rfl,U,hU,hp,hf⟩⟩
+
+private theorem d5CoeffAtOne_value {U:Set ℂ} (hU:IsOpen U) {f:ℂ→ℂ}
+    (hf:d5CoeffSmooth U f) (p:ℂ) (hp:p∈U):
+    d5CoeffValue p (d5CoeffAtOne hU hf p hp)=f p:=rfl
+
+private theorem d5CoeffAt_projLift (n:Fin 6) {U:Set PV} (hU:IsOpen U)
+    {V:Set ℂ} (hV:IsOpen V) {f:ℂ→ℂ} (hf:d5CoeffSmooth V f)
+    (hUV:U⊆(fun q:PV=>q (d5ProbeDir n))⁻¹'V)
+    (p:PV) (hp:p∈U):
+    d5CoeffAt hU (a:=fun q=>f (q (d5ProbeDir n)))
+        ⟨(d5CoeffSmooth_proj f hf (d5ProbeDir n)).1.mono hUV,
+          (d5CoeffSmooth_proj f hf (d5ProbeDir n)).2.mono hUV⟩ p hp =
+      d5ActualBranchLift p n (d5CoeffAtOne hV hf (p (d5ProbeDir n)) (hUV hp)):=by
+  apply Subtype.ext
+  exact (d5ActualBranchLift_rep p n _ f rfl).symm
+
+private theorem d5CoeffAt_affine (p q:PV) (r:Fin 3) {U:Set PV} (hU:IsOpen U) (hq:q∈U)
+    (he:q r=p r):
+    d5CoeffAt hU (a:=fun v=>v r-p r)
+      ⟨(d5CoeffSmooth_affine p r).1.mono (Set.subset_univ _),
+       (d5CoeffSmooth_affine p r).2.mono (Set.subset_univ _)⟩ q hq=d5AffineCoordinate q r:=by
+  apply Subtype.ext
+  rw [d5AffineCoordinate_rep]
+  change ((fun v:PV=>v r-p r):Germ (𝓝 q) ℂ)=_
+  rw [he]
+
+end ActualLocalCoefficientRepresentatives
+
+section ActualClassCyclicReduction
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV)
+local notation "H" => d5ActualRelativeH2 D p
+local notation "S" => d5CubicRing (RR p)
+local notation "CD" => D.toCentralCechFrameData
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+
+private local instance : Module S H:=d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5ActualClass_cyclicReduction (b:H)
+    (hgen:Function.Surjective (fun s:S=>s • b)):
+    ∀ z:d5CechCentralH2 CD p,∃ a:RR p,a • d5ActualRelativeCentralReduce D p b=z:=by
+  let E:=d5CechCentralH2Comparison CD p
+  intro z
+  obtain ⟨m,hm⟩:=(d5ActualRelativeReduction_exact D p).2 (E z)
+  obtain ⟨s,hs⟩:=hgen m
+  refine ⟨d5CubicResidue s,?_⟩
+  apply E.injective
+  change E (d5CubicResidue s • d5ActualRelativeCentralReduce D p b)=_
+  rw [map_smul]
+  change d5CubicResidue s • d5ActualRelativeReduction D p b=E z
+  exact (d5ActualRelativeReduction_scalar D p s b).symm.trans
+    ((congrArg (d5ActualRelativeReduction D p) hs).trans hm)
+
+private theorem d5ActualSmooth_cyclicReduction (n:Fin 6)
+    (hn:∀ r,¬d5ActualNodeSupport r p) (hs:d5ActualCurveSupport n p)
+    (ho:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    ∃ b:H,(∀ z:d5CechCentralH2 CD p,∃ a:RR p,a • d5ActualRelativeCentralReduce D p b=z):=by
+  obtain ⟨b,hb,hbasis⟩:=d5ActualSmoothH2_rankOne D p n hn hs ho
+  refine ⟨b,d5ActualClass_cyclicReduction D p b (fun m=>?_ )⟩
+  obtain ⟨a,ha⟩:=hbasis.2 m
+  exact ⟨d5CubicMap (d5ActualBranchLift p n) a,ha⟩
+
+end ActualClassCyclicReduction
+
+
+section ActualSmoothEvaluation
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+local notation "S" => d5CubicRing (RR p)
+local notation "V" => RR (p (d5ProbeDir n))
+local notation "T" => d5CubicRing V
+local notation "H" => d5ActualRelativeH2 D p
+
+private local instance : Module S H:=d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+/-- Specialization of the actual cohomology character along the
+one-variable central branch. Its value is the genuine second jet of
+the displaced branch, independent of a choice of generator. -/
+private def d5ActualSmoothEvaluation (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p):S→+*d5JetRing:=
+  (d5CubicMap (d5CoeffValue (p (d5ProbeDir n)))).comp (d5ActualSmoothAction D p n hn hs ho)
+
+private theorem d5CubicJet_constant (z:ℂ):(d5CubicConstant z:d5JetRing)=algebraMap ℂ d5JetRing z:=rfl
+private theorem d5CubicJet_param:d5CubicParam ℂ=d5JetT:=rfl
+
+private theorem d5ActualSmoothEvaluation_param (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p):
+    d5ActualSmoothEvaluation D p n hn hs ho (d5CubicParam (RR p))=d5JetT:=by
+  change d5CubicMap (d5CoeffValue (p (d5ProbeDir n)))
+    (d5ActualSmoothAction D p n hn hs ho (d5CubicParam (RR p)))=d5CubicParam ℂ
+  rw [←d5CubicMap_param (d5ActualBranchLift p n),
+    (d5ActualSmoothAction_laws D p n hn hs ho).2.1,d5CubicMap_param]
+
+private theorem d5ActualSmoothEvaluation_lift (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p) (a:V):
+    d5ActualSmoothEvaluation D p n hn hs ho (d5CubicConstant (d5ActualBranchLift p n a))=
+      algebraMap ℂ d5JetRing (d5CoeffValue (p (d5ProbeDir n)) a):=by
+  change d5CubicMap (d5CoeffValue (p (d5ProbeDir n)))
+    (d5ActualSmoothAction D p n hn hs ho (d5CubicConstant (d5ActualBranchLift p n a)))=
+      d5CubicConstant (d5CoeffValue (p (d5ProbeDir n)) a)
+  rw [←d5CubicMap_constant (d5ActualBranchLift p n),
+    (d5ActualSmoothAction_laws D p n hn hs ho).2.1,d5CubicMap_constant]
+
+private theorem d5ActualSmoothEvaluation_zero_of_ann (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (m:H) (hm:d5ActualRelativeReduction D p m≠0) (a:S) (ha:a • m=0):
+    d5ActualSmoothEvaluation D p n hn hs ho a=0:=by
+  change d5CubicMap (d5CoeffValue (p (d5ProbeDir n))) (d5ActualSmoothAction D p n hn hs ho a)=0
+  rw [d5ActualSmoothAction_detect D p n hn hs ho m hm a ha,map_zero]
+
+private theorem d5ActualSmoothEvaluation_residue (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p) (a:S):
+    d5CubicResidue (d5ActualSmoothEvaluation D p n hn hs ho a)=d5CoeffValue p (d5CubicResidue a):=by
+  change d5CubicResidue (d5CubicMap (d5CoeffValue (p (d5ProbeDir n)))
+    (d5ActualSmoothAction D p n hn hs ho a))=_
+  rw [d5CubicMap_residue,(d5ActualSmoothAction_laws D p n hn hs ho).2.2]
+  let b:=d5CubicResidue a
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=b.property
+  have h:=d5ActualBranchRestrict_rep p n b f hf
+  change d5CoeffValue (p (d5ProbeDir n)) (d5ActualBranchRestrict p n b)=d5CoeffValue p b
+  change (d5ActualBranchRestrict p n b).val.value=b.val.value
+  rw [h,←hf]
+  change f (Function.update p (d5ProbeDir n) (p (d5ProbeDir n)))=f p
+  rw [Function.update_eq_self]
+
+private def d5ActualSmoothNormalJet (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p) (r:Fin 3):d5JetRing:=
+  d5ActualSmoothEvaluation D p n hn hs ho (d5CubicConstant (d5AffineCoordinate p r))
+
+private theorem d5ActualSmoothNormalJet_coeffs (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (r:Fin 3) (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    ∃ v w:ℂ,d5ActualSmoothNormalJet D p n hn hs ho r=
+      d5JetT*algebraMap ℂ d5JetRing v+d5JetT^2*algebraMap ℂ d5JetRing w:=by
+  obtain ⟨a,b,h⟩:=d5ActualSmoothAction_normal D p n hn hs ho r hr
+  refine ⟨d5CoeffValue _ a,d5CoeffValue _ b,?_⟩
+  let F:=d5CubicMap (d5CoeffValue (p (d5ProbeDir n)))
+  let t:d5CubicRing ℂ:=d5CubicParam ℂ
+  let A:d5CubicRing ℂ:=d5CubicConstant (d5CoeffValue _ a)
+  let B:d5CubicRing ℂ:=d5CubicConstant (d5CoeffValue _ b)
+  have he:F (d5ActualSmoothAction D p n hn hs ho (d5CubicConstant (d5AffineCoordinate p r)))=t*A+t^2*B:=by
+    rw [h,map_add,map_mul,map_mul,map_pow]
+    simp only [F,t,A,B,d5CubicMap_param,d5CubicMap_constant]
+  exact he
+
+private theorem d5ActualSmoothNormalJet_first_second (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (r:Fin 3) (v w:ℂ)
+    (h:d5ActualSmoothNormalJet D p n hn hs ho r=
+      d5JetT*algebraMap ℂ d5JetRing v+d5JetT^2*algebraMap ℂ d5JetRing w):
+    (d5JetUnpack (d5ActualSmoothNormalJet D p n hn hs ho r)).2.1=v∧
+    (d5JetUnpack (d5ActualSmoothNormalJet D p n hn hs ho r)).2.2=w:=by
+  rw [h]
+  simp [d5JetUnpack_mul,d5JetUnpack_T,d5JetUnpack_algMap,pow_two,d5JetTripleMul]
+
+end ActualSmoothEvaluation
+
+
+section ActualPlaneEvaluation
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+
+private def d5PlaneProjection (i j:Fin 3):PV→L[ℂ](ℂ × ℂ):=
+  (ContinuousLinearMap.proj i).prod (ContinuousLinearMap.proj j)
+
+private def d5PlaneGermLift (p:PV) (i j:Fin 3):RR (p i,p j)→+*RR p:=
+  d5LinearGermPullback (d5PlaneProjection i j) p (p i,p j) rfl
+
+private theorem d5PlaneGermLift_rep (p:PV) (i j:Fin 3) (a:RR (p i,p j))
+    (f:ℂ × ℂ→ℂ) (hf:(f:Germ (𝓝 (p i,p j)) ℂ)=a.val):
+    (d5PlaneGermLift p i j a).val=((fun q:PV=>f (q i,q j)):Germ (𝓝 p) ℂ):=by
+  rcases a with ⟨a,ha⟩
+  change (f:Germ _ ℂ)=a at hf
+  subst a
+  rfl
+
+private theorem d5PlaneGermLift_coordinate (p:PV) (i j:Fin 3):
+    d5PlaneGermLift p i j (d5LocalCoordinate (p i) (p j))=d5AffineCoordinate p i:=rfl
+
+private theorem d5PlaneGermLift_branch (p:PV) (n:Fin 6) (i:Fin 3) (a:RR (p (d5ProbeDir n))):
+    d5PlaneGermLift p i (d5ProbeDir n) (d5CoordinateLift (p i) (p (d5ProbeDir n)) a)=
+      d5ActualBranchLift p n a:=by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=a.property
+  apply Subtype.ext
+  rw [d5PlaneGermLift_rep p i (d5ProbeDir n) _ (fun z=>f z.2) (by
+      rcases a with ⟨a,ha⟩;change (f:Germ _ ℂ)=a at hf;subst a;rfl),
+    d5ActualBranchLift_rep p n a f hf]
+
+private def d5CoeffAtPlane {U:Set (ℂ × ℂ)} (hU:IsOpen U)
+    {a:ℂ × ℂ→ℂ} (ha:d5CoeffSmooth U a) (p:ℂ × ℂ) (hp:p∈U):RR p:=
+  ⟨(a:Germ (𝓝 p) ℂ),⟨a,rfl,U,hU,hp,ha⟩⟩
+
+private theorem d5CoeffSmooth_plane {U:Set (ℂ × ℂ)} {f:ℂ × ℂ→ℂ}
+    (hf:d5CoeffSmooth U f) (i j:Fin 3):
+    d5CoeffSmooth ((fun q:PV=>(q i,q j))⁻¹'U) (fun q:PV=>f (q i,q j)):=by
+  let P:=d5PlaneProjection i j
+  exact ⟨hf.1.comp (P.restrictScalars ℝ).contDiff.contDiffOn (fun _ h=>h),
+    hf.2.comp P.differentiable.differentiableOn (fun _ h=>h)⟩
+
+private theorem d5CoeffAt_planeLift (i j:Fin 3) {U:Set PV} (hU:IsOpen U)
+    {V:Set (ℂ × ℂ)} (hV:IsOpen V) {f:ℂ × ℂ→ℂ} (hf:d5CoeffSmooth V f)
+    (hUV:U⊆(fun q:PV=>(q i,q j))⁻¹'V) (p:PV) (hp:p∈U):
+    d5CoeffAt hU (a:=fun q=>f (q i,q j))
+      ⟨(d5CoeffSmooth_plane hf i j).1.mono hUV,(d5CoeffSmooth_plane hf i j).2.mono hUV⟩ p hp=
+      d5PlaneGermLift p i j (d5CoeffAtPlane hV hf (p i,p j) (hUV hp)):=by
+  apply Subtype.ext
+  exact (d5PlaneGermLift_rep p i j _ f rfl).symm
+
+private theorem d5PlaneGermLift_node (p:PV) (n:Fin 6)
+    (a:RR (p (d5ProbeDir n),p (d5CyclicDirNext (d5ProbeDir n)))):
+    d5PlaneGermLift p (d5ProbeDir n) (d5CyclicDirNext (d5ProbeDir n)) a=
+      d5ActualNodePlaneLift p n a:=by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=a.property
+  apply Subtype.ext
+  rw [d5PlaneGermLift_rep p _ _ a f hf,d5ActualNodePlaneLift_rep p n a f hf]
+
+/-- Genuine first-coordinate holomorphic division including the value
+on the hyperplane. The quotient is holomorphic at the centre, and its
+value is the usual complex partial derivative. -/
+private theorem d5PlaneGerm_first_taylor (a b:ℂ) {U:Set (ℂ × ℂ)} (hU:IsOpen U)
+    (hab:(a,b)∈U) {f:ℂ × ℂ→ℂ} (hf:d5CoeffSmooth U f):
+    ∃ h:RR (a,b),
+      d5CoeffAtPlane hU hf (a,b) hab=
+        d5CoordinateLift a b (d5CoordinateRestriction a b (d5CoeffAtPlane hU hf (a,b) hab))+
+          d5LocalCoordinate a b*h ∧
+      d5CoeffValue (a,b) h=deriv (fun z=>f (z,b)) a:=by
+  obtain ⟨r,hr,hrsub⟩:=d5ProductBall_subset hU hab
+  let W:=Metric.ball b r
+  have hW:IsOpen W:=Metric.isOpen_ball
+  have hsub:Metric.ball a r×ˢW⊆U:=hrsub
+  have hF:d5CoeffSmooth (Metric.ball a r×ˢW) f:=⟨hf.1.mono hsub,hf.2.mono hsub⟩
+  obtain ⟨hdiv,hrel⟩:=d5CoordinateDivision_spec hW hr hF
+  let S:=Metric.ball a (r/2)×ˢW
+  have hS:IsOpen S:=Metric.isOpen_ball.prod hW
+  have h0:(a,b)∈S:=⟨Metric.mem_ball_self (by positivity),Metric.mem_ball_self hr⟩
+  let H:=d5CoeffAtPlane hS hdiv (a,b) h0
+  refine ⟨H,?_,?_⟩
+  · apply Subtype.ext
+    change (f:Germ (𝓝 (a,b)) ℂ)=
+      ((fun z:ℂ × ℂ=>f (a,z.2)+(z.1-a)*d5CoordinateDivision f a z):Germ (𝓝 (a,b)) ℂ)
+    apply Germ.coe_eq.mpr
+    filter_upwards [hS.mem_nhds h0] with z hz
+    linear_combination (hrel z hz)
+  · change d5CoordinateDivision f a (a,b)=_
+    unfold d5CoordinateDivision
+    have he:(fun t:ℝ=>fderiv ℝ f (d5CoordinateSegment a (a,b) t) (1,0))=
+        fun _=>fderiv ℝ f (a,b) (1,0):=by
+      funext t
+      simp [d5CoordinateSegment]
+    rw [he,intervalIntegral.integral_const]
+    simp only [sub_zero,one_smul]
+    have hF' := (hf.2 (a,b) hab).differentiableAt (hU.mem_nhds hab)
+    let e:ℂ→L[ℂ](ℂ × ℂ):=ContinuousLinearMap.inl ℂ ℂ ℂ
+    have he':HasFDerivAt (fun z:ℂ=>(z,b)) e a:=hasFDerivAt_prodMk_left a b
+    have hC:=hF'.hasFDerivAt.comp a he'
+    have hd:=congrArg (fun L:ℂ→L[ℂ]ℂ=>L 1) hC.fderiv
+    rw [hF'.fderiv_restrictScalars ℝ]
+    change fderiv ℂ f (a,b) (1,0)=deriv (fun z=>f (z,b)) a
+    exact hd.symm
+
+end ActualPlaneEvaluation
+
+
+section ActualPlaneEvaluationFirst
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+local notation "S" => d5CubicRing (RR p)
+local notation "j" => d5ProbeDir n
+local notation "H" => d5ActualRelativeH2 D p
+private local instance : Module S H:=d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5CubicResidue_jet (a:d5JetRing):d5CubicResidue a=(d5JetUnpack a).1:=by
+  obtain ⟨u,b,c,h⟩:=d5CubicExpansion (R:=ℂ) a
+  have hr:d5CubicResidue a=u:=by
+    rw [h,map_add,map_add,map_mul,map_mul,map_pow,d5CubicResidue_constant,d5CubicResidue_param,
+      zero_mul,add_zero,zero_pow (by norm_num:2≠0),zero_mul,add_zero]
+  have hj:(d5JetUnpack a).1=u:=by
+    have he:a=algebraMap ℂ d5JetRing u+d5JetT*algebraMap ℂ d5JetRing b+
+        d5JetT^2*algebraMap ℂ d5JetRing c:=h
+    rw [he]
+    simp [d5JetUnpack_mul,d5JetUnpack_T,d5JetUnpack_algMap,pow_two,d5JetTripleMul]
+  exact hr.trans hj.symm
+
+private theorem d5ActualSmoothEvaluation_constant0 (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p) (a:RR p):
+    (d5JetUnpack (d5ActualSmoothEvaluation D p n hn hs ho (d5CubicConstant a))).1=d5CoeffValue p a:=by
+  rw [←d5CubicResidue_jet,d5ActualSmoothEvaluation_residue,d5CubicResidue_constant]
+
+private theorem d5ActualSmoothEval_plane_coeffs (hn:∀ r,¬d5ActualNodeSupport r p)
+    (hs:d5ActualCurveSupport n p) (ho:∀ m,m≠n→¬d5ActualCurveSupport m p)
+    (i:Fin 3) (_hi:i=d5ActualTransverseK n∨i=d5ActualTransverseL n)
+    {U:Set (ℂ × ℂ)} (hU:IsOpen U) (hp:(p i,p j)∈U) {f:ℂ × ℂ→ℂ} (hf:d5CoeffSmooth U f):
+    let Φ:=d5ActualSmoothEvaluation D p n hn hs ho
+    let F:=Φ (d5CubicConstant (d5PlaneGermLift p i j (d5CoeffAtPlane hU hf (p i,p j) hp)))
+    (d5JetUnpack F).1=f (p i,p j) ∧
+      (d5JetUnpack F).2.1=deriv (fun z=>f (z,p j)) (p i) *
+         (d5JetUnpack (d5ActualSmoothNormalJet D p n hn hs ho i)).2.1:=by
+  let a:=d5CoeffAtPlane hU hf (p i,p j) hp
+  let Φ:=d5ActualSmoothEvaluation D p n hn hs ho
+  let F:=Φ (d5CubicConstant (d5PlaneGermLift p i j a))
+  let u:=d5ActualSmoothNormalJet D p n hn hs ho i
+  obtain ⟨h,he,hh⟩:=d5PlaneGerm_first_taylor (p i) (p j) hU hp hf
+  let b:=d5CoordinateRestriction (p i) (p j) a
+  have hb:d5CoeffValue (p j) b=f (p i,p j):=rfl
+  have hf':F=algebraMap ℂ d5JetRing (f (p i,p j))+
+    u*Φ (d5CubicConstant (d5PlaneGermLift p i j h)):=by
+    unfold F
+    rw [show a=d5CoordinateLift (p i) (p j) b+d5LocalCoordinate (p i) (p j)*h from he,
+      map_add,map_mul,d5PlaneGermLift_branch,d5PlaneGermLift_coordinate,
+      map_add,map_mul,map_add,map_mul]
+    change Φ (d5CubicConstant (d5ActualBranchLift p n b))+
+      u*Φ (d5CubicConstant (d5PlaneGermLift p i j h))=_
+    rw [d5ActualSmoothEvaluation_lift,hb]
+  have hu:(d5JetUnpack u).1=0:=by
+    unfold u d5ActualSmoothNormalJet
+    rw [d5ActualSmoothEvaluation_constant0,d5CoeffValue_affine]
+  have hh':(d5JetUnpack (Φ (d5CubicConstant (d5PlaneGermLift p i j h)))).1=
+    deriv (fun z=>f (z,p j)) (p i):=by
+    rw [d5ActualSmoothEvaluation_constant0]
+    obtain ⟨g,hg,U,hUg,hpg,hGs⟩:=h.property
+    change (d5PlaneGermLift p i j h).val.value=_
+    rw [d5PlaneGermLift_rep p i j h g hg]
+    change g (p i,p j)=_
+    have hvalue:d5CoeffValue (p i,p j) h=g (p i,p j):=by
+      change h.val.value=_;rw [←hg];rfl
+    exact hvalue.symm.trans hh
+  change (d5JetUnpack F).1=_∧(d5JetUnpack F).2.1=_
+  rw [hf',map_add,d5JetUnpack_mul,d5JetUnpack_algMap,d5JetTripleMul]
+  simp only [Prod.fst_add,Prod.snd_add,hu,hh',zero_mul,zero_add,add_zero]
+  exact ⟨True.intro,mul_comm _ _⟩
+
+end ActualPlaneEvaluationFirst
+
+
+section ActualCubicCoefficientFamily
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+local notation "S" => Set PV
+
+private structure d5CubicCoeffFamily (U:S) where
+  c₀:PV→ℂ
+  c₁:PV→ℂ
+  c₂:PV→ℂ
+  smooth₀:d5CoeffSmooth U c₀
+  smooth₁:d5CoeffSmooth U c₁
+  smooth₂:d5CoeffSmooth U c₂
+
+private def d5CubicCoeffFamily.at {U:S} (F:d5CubicCoeffFamily U) (hU:IsOpen U)
+    (p:PV) (hp:p∈U):d5CubicRing (RR p):=
+  d5CubicAt hU F.smooth₀ F.smooth₁ F.smooth₂ p hp
+
+private def d5CubicCoeffFamily.restrict {U V:S} (F:d5CubicCoeffFamily U) (h:V⊆U):d5CubicCoeffFamily V:=
+  ⟨F.c₀,F.c₁,F.c₂,⟨F.smooth₀.1.mono h,F.smooth₀.2.mono h⟩,⟨F.smooth₁.1.mono h,F.smooth₁.2.mono h⟩,
+    ⟨F.smooth₂.1.mono h,F.smooth₂.2.mono h⟩⟩
+
+private theorem d5CubicCoeffFamily.restrict_at {U V:S} (F:d5CubicCoeffFamily U) (h:V⊆U)
+    (hU:IsOpen U) (hV:IsOpen V) (p:PV) (hp:p∈V):
+    (F.restrict h).at hV p hp=F.at hU p (h hp):=rfl
+
+private def d5CubicCoeffFamily.constant {U:S} (f:PV→ℂ) (hf:d5CoeffSmooth U f):d5CubicCoeffFamily U:=
+  ⟨f,0,0,hf,⟨contDiffOn_const,differentiableOn_const 0⟩,⟨contDiffOn_const,differentiableOn_const 0⟩⟩
+
+private def d5CubicCoeffFamily.param (U:S):d5CubicCoeffFamily U:=
+  ⟨0,1,0,⟨contDiffOn_const,differentiableOn_const 0⟩,⟨contDiffOn_const,differentiableOn_const 1⟩,
+    ⟨contDiffOn_const,differentiableOn_const 0⟩⟩
+
+private theorem d5CubicCoeffFamily.constant_at {U:S} (hU:IsOpen U) (f:PV→ℂ)
+    (hf:d5CoeffSmooth U f) (p:PV) (hp:p∈U):
+    (d5CubicCoeffFamily.constant f hf).at hU p hp=d5CubicConstant (d5CoeffAt hU hf p hp):=by
+  unfold d5CubicCoeffFamily.at d5CubicAt d5CubicCoeffFamily.constant
+  have h₀:d5CoeffAt hU (a:=(0:PV→ℂ)) ⟨contDiffOn_const,differentiableOn_const 0⟩ p hp=0:=rfl
+  simp only [h₀,map_zero,mul_zero,add_zero]
+
+private theorem d5CubicCoeffFamily.param_at {U:S} (hU:IsOpen U) (p:PV) (hp:p∈U):
+    (d5CubicCoeffFamily.param U).at hU p hp=d5CubicParam (RR p):=by
+  unfold d5CubicCoeffFamily.at d5CubicAt d5CubicCoeffFamily.param
+  have h₀:d5CoeffAt hU (a:=(0:PV→ℂ)) ⟨contDiffOn_const,differentiableOn_const 0⟩ p hp=0:=rfl
+  have h₁:d5CoeffAt hU (a:=(1:PV→ℂ)) ⟨contDiffOn_const,differentiableOn_const 1⟩ p hp=1:=rfl
+  simp only [h₀,h₁,map_zero,map_one,mul_zero,mul_one,zero_add,add_zero]
+
+private def d5CubicCoeffFamily.add {U:S} (F G:d5CubicCoeffFamily U):d5CubicCoeffFamily U:=
+  ⟨F.c₀+G.c₀,F.c₁+G.c₁,F.c₂+G.c₂,
+    ⟨F.smooth₀.1.add G.smooth₀.1,F.smooth₀.2.add G.smooth₀.2⟩,
+    ⟨F.smooth₁.1.add G.smooth₁.1,F.smooth₁.2.add G.smooth₁.2⟩,
+    ⟨F.smooth₂.1.add G.smooth₂.1,F.smooth₂.2.add G.smooth₂.2⟩⟩
+
+private def d5CubicCoeffFamily.neg {U:S} (F:d5CubicCoeffFamily U):d5CubicCoeffFamily U:=
+  ⟨-F.c₀,-F.c₁,-F.c₂,⟨F.smooth₀.1.neg,F.smooth₀.2.neg⟩,⟨F.smooth₁.1.neg,F.smooth₁.2.neg⟩,
+    ⟨F.smooth₂.1.neg,F.smooth₂.2.neg⟩⟩
+
+private def d5CubicCoeffFamily.sub {U:S} (F G:d5CubicCoeffFamily U):d5CubicCoeffFamily U:=F.add G.neg
+
+private def d5CubicCoeffFamily.mul {U:S} (F G:d5CubicCoeffFamily U):d5CubicCoeffFamily U:=
+  ⟨F.c₀*G.c₀,F.c₀*G.c₁+F.c₁*G.c₀,F.c₀*G.c₂+F.c₁*G.c₁+F.c₂*G.c₀,
+    ⟨F.smooth₀.1.mul G.smooth₀.1,F.smooth₀.2.mul G.smooth₀.2⟩,
+    ⟨(F.smooth₀.1.mul G.smooth₁.1).add (F.smooth₁.1.mul G.smooth₀.1),
+      (F.smooth₀.2.mul G.smooth₁.2).add (F.smooth₁.2.mul G.smooth₀.2)⟩,
+    ⟨((F.smooth₀.1.mul G.smooth₂.1).add (F.smooth₁.1.mul G.smooth₁.1)).add (F.smooth₂.1.mul G.smooth₀.1),
+      ((F.smooth₀.2.mul G.smooth₂.2).add (F.smooth₁.2.mul G.smooth₁.2)).add (F.smooth₂.2.mul G.smooth₀.2)⟩⟩
+
+private theorem d5CubicCoeffFamily.add_at {U:S} (F G:d5CubicCoeffFamily U) (hU:IsOpen U)
+    (p:PV) (hp:p∈U):(F.add G).at hU p hp=F.at hU p hp+G.at hU p hp:=by
+  let a₀:=d5CoeffAt hU F.smooth₀ p hp
+  let a₁:=d5CoeffAt hU F.smooth₁ p hp
+  let a₂:=d5CoeffAt hU F.smooth₂ p hp
+  let b₀:=d5CoeffAt hU G.smooth₀ p hp
+  let b₁:=d5CoeffAt hU G.smooth₁ p hp
+  let b₂:=d5CoeffAt hU G.smooth₂ p hp
+  let t:=d5CubicParam (RR p)
+  change d5CubicConstant (a₀+b₀)+t*d5CubicConstant (a₁+b₁)+t^2*d5CubicConstant (a₂+b₂)=
+    d5CubicConstant a₀+t*d5CubicConstant a₁+t^2*d5CubicConstant a₂+
+      (d5CubicConstant b₀+t*d5CubicConstant b₁+t^2*d5CubicConstant b₂)
+  simp only [map_add];ring
+
+private theorem d5CubicCoeffFamily.neg_at {U:S} (F:d5CubicCoeffFamily U) (hU:IsOpen U)
+    (p:PV) (hp:p∈U):F.neg.at hU p hp= -F.at hU p hp:=by
+  let a₀:=d5CoeffAt hU F.smooth₀ p hp
+  let a₁:=d5CoeffAt hU F.smooth₁ p hp
+  let a₂:=d5CoeffAt hU F.smooth₂ p hp
+  let t:=d5CubicParam (RR p)
+  change d5CubicConstant (-a₀)+t*d5CubicConstant (-a₁)+t^2*d5CubicConstant (-a₂)=
+    -(d5CubicConstant a₀+t*d5CubicConstant a₁+t^2*d5CubicConstant a₂)
+  simp only [map_neg];ring
+
+private theorem d5CubicCoeffFamily.sub_at {U:S} (F G:d5CubicCoeffFamily U) (hU:IsOpen U)
+    (p:PV) (hp:p∈U):(F.sub G).at hU p hp=F.at hU p hp-G.at hU p hp:=by
+  rw [d5CubicCoeffFamily.sub,d5CubicCoeffFamily.add_at,d5CubicCoeffFamily.neg_at,sub_eq_add_neg]
+
+private theorem d5CubicCoeffFamily.mul_at {U:S} (F G:d5CubicCoeffFamily U) (hU:IsOpen U)
+    (p:PV) (hp:p∈U):(F.mul G).at hU p hp=F.at hU p hp*G.at hU p hp:=by
+  let a₀:=d5CoeffAt hU F.smooth₀ p hp
+  let a₁:=d5CoeffAt hU F.smooth₁ p hp
+  let a₂:=d5CoeffAt hU F.smooth₂ p hp
+  let b₀:=d5CoeffAt hU G.smooth₀ p hp
+  let b₁:=d5CoeffAt hU G.smooth₁ p hp
+  let b₂:=d5CoeffAt hU G.smooth₂ p hp
+  let t:=d5CubicParam (RR p)
+  change d5CubicConstant (a₀*b₀)+t*d5CubicConstant (a₀*b₁+a₁*b₀)+
+    t^2*d5CubicConstant (a₀*b₂+a₁*b₁+a₂*b₀)=
+    (d5CubicConstant a₀+t*d5CubicConstant a₁+t^2*d5CubicConstant a₂)*
+      (d5CubicConstant b₀+t*d5CubicConstant b₁+t^2*d5CubicConstant b₂)
+  simp only [map_add,map_mul]
+  have h:t^3=0:=d5CubicParam_cube _
+  linear_combination -(d5CubicConstant a₁*d5CubicConstant b₂+
+    d5CubicConstant a₂*d5CubicConstant b₁+t*d5CubicConstant a₂*d5CubicConstant b₂)*h
+
+end ActualCubicCoefficientFamily
+
+section ActualCubicCoefficientRelations
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5CubicCoeffFamily.relation_near {U:Set PV} (F:d5CubicCoeffFamily U)
+    (hU:IsOpen U) (p:PV) (hp:p∈U)
+    (B:d5RelativeFamilyTriple D U) (hB:B.Closed D hU)
+    (hrel:F.at hU p hp • B.classAt D hU hB p hp=0):
+    ∃ V:Set PV,∃ _hV:IsOpen V,∃ _hpV:p∈V,∃ hVU:V⊆U,
+      ∀ q,∀ hq:q∈V,F.at hU q (hVU hq) • B.classAt D hU hB q (hVU hq)=0:=
+  d5ActualFamily_relation_near D hU p hp B hB F.smooth₀ F.smooth₁ F.smooth₂ hrel
+
+end ActualCubicCoefficientRelations
+
+
+section CubicTwoGeneratorElimination
+
+variable {S M:Type} [CommRing S] [AddCommGroup M] [Module S M]
+
+/-- Eliminate the second branch generator without dividing by the
+coordinate at the crossing. The identities hold on the whole open
+neighbourhood and can therefore be specialized at punctured points. -/
+private theorem d5CrossingEliminate_right (x y z t A B C E P Q:S) (u v:M)
+    (h₀:(y-t*A) • u=(t*C) • v)
+    (h₁:(x-t*E) • v=(t*B) • u)
+    (hz:z • u=(t*P) • u+(t*Q) • v):
+    ((x-t*E)*(y-t*A)-t^2*C*B) • u=0∧
+      ((x-t*E)*(z-t*P)-t^2*Q*B) • u=0:=by
+  have h₀':((x-t*E)*(y-t*A)) • u=((x-t*E)*(t*C)) • v:=by
+    rw [mul_smul,mul_smul,h₀]
+  have h₁':((t*C)*(x-t*E)) • v=((t*C)*(t*B)) • u:=by
+    simpa only [←mul_smul] using congrArg (fun m:M=>(t*C) • m) h₁
+  have h₂:(z-t*P) • u=(t*Q) • v:=by rw [sub_smul,hz,add_sub_cancel_left]
+  constructor
+  · rw [sub_smul,h₀',mul_comm (x-t*E) (t*C),h₁']
+    rw [show t*C*(t*B)=t^2*C*B by ring,sub_self]
+  · have he:((x-t*E)*(z-t*P)) • u=((t*Q)*(x-t*E)) • v:=by
+      rw [mul_smul,mul_smul,h₂,smul_comm]
+    rw [sub_smul,he,mul_smul,h₁,←mul_smul]
+    rw [show t*Q*(t*B)=t^2*Q*B by ring,sub_self]
+
+end CubicTwoGeneratorElimination
+
+section ComplexCubicCrossingCoefficients
+
+/-- The two first-order laws and second-order pole numerators of a
+separate crossing follow by actual elimination. The unrestricted second
+coefficient of the other diagonal cancels; the only possible pole at
+order two is the product of the two first-order off-diagonal entries. -/
+private theorem d5CrossingJetCoeff_right {x:ℂ} (hx:x≠0)
+    (y z A B C E P Q:d5JetRing)
+    (hy:(d5JetUnpack y).1=0) (hz:(d5JetUnpack z).1=0)
+    (h₀:(algebraMap ℂ d5JetRing x-d5JetT*E)*(y-d5JetT*A)=d5JetT^2*C*B)
+    (h₁:(algebraMap ℂ d5JetRing x-d5JetT*E)*(z-d5JetT*P)=d5JetT^2*Q*B):
+    (d5JetUnpack y).2.1=(d5JetUnpack A).1∧
+    (d5JetUnpack z).2.1=(d5JetUnpack P).1∧
+    (d5JetUnpack y).2.2=(d5JetUnpack A).2.1+(d5JetUnpack C).1*(d5JetUnpack B).1/x∧
+    (d5JetUnpack z).2.2=(d5JetUnpack P).2.1+(d5JetUnpack Q).1*(d5JetUnpack B).1/x:=by
+  have hA:=congrArg (fun v:d5JetRing=>(d5JetUnpack v).2.1) h₀
+  have hB:=congrArg (fun v:d5JetRing=>(d5JetUnpack v).2.1) h₁
+  have hC:=congrArg (fun v:d5JetRing=>(d5JetUnpack v).2.2) h₀
+  have hD:=congrArg (fun v:d5JetRing=>(d5JetUnpack v).2.2) h₁
+  simp only [map_sub,d5JetUnpack_mul,d5JetUnpack_algMap,d5JetUnpack_T,
+    pow_two,d5JetTripleMul,Prod.fst_sub,Prod.snd_sub,hy,hz,mul_zero,zero_mul,
+    one_mul,mul_one,sub_zero,zero_add,add_zero,sub_self] at hA hB hC hD
+  have hya:(d5JetUnpack y).2.1=(d5JetUnpack A).1:=
+    mul_left_cancel₀ hx (by linear_combination hA)
+  have hzp:(d5JetUnpack z).2.1=(d5JetUnpack P).1:=
+    mul_left_cancel₀ hx (by linear_combination hB)
+  refine ⟨hya,hzp,?_,?_⟩
+  · rw [hya] at hC
+    field_simp [hx]
+    linear_combination hC
+  · rw [hzp] at hD
+    field_simp [hx]
+    linear_combination hD
+
+end ComplexCubicCrossingCoefficients
+
+
+section CrossingLeadingMatrix
+
+open Matrix
+variable {R:Type} [CommRing R]
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+local notation "Mat" => Matrix (Fin 2) (Fin 2)
+local notation "C" => d5CubicConstant
+
+private theorem d5Cubic_t_mul_eq_t_sq_residue (a b:S) (h:t*a=t^2*b):d5CubicResidue a=0:=by
+  have he:t*(a-t*b)=0:=by linear_combination h
+  obtain ⟨w,hw⟩:=d5CubicParam_annihilator (a-t*b) he
+  have hres:=congrArg d5CubicResidue hw
+  simpa [map_sub,map_mul,map_pow,d5CubicResidue_param] using hres
+
+private theorem d5MatrixMap_cubicResidue_mul (A B:Mat S):
+    (A*B).map d5CubicResidue=(A.map d5CubicResidue)*(B.map d5CubicResidue):=by
+  ext i j
+  simp [Matrix.mul_apply,map_mul]
+
+private theorem d5MatrixMap_cubicResidue_diag (a b:R):
+    (Matrix.diagonal ![C a,C b]).map d5CubicResidue=Matrix.diagonal ![a,b]:=by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal,d5CubicResidue_constant]
+
+/-- Before evaluating at the crossing one must retain both independent
+coordinates. Cancelling the parameter to first order in the exact
+commuting relation yields the leading diagonal intertwining identity. -/
+private theorem d5CrossingLeading_intertwines (a b:R) (L U W:Mat S)
+    (h:(t • U)*(Matrix.diagonal ![C a,C b]-t • L)=
+      (Matrix.diagonal ![C a,C b]-t • L)*(t • W)):
+    (U.map d5CubicResidue)*Matrix.diagonal ![a,b]=Matrix.diagonal ![a,b]*(W.map d5CubicResidue):=by
+  let D:Mat S:=Matrix.diagonal ![C a,C b]
+  change (t • U)*(D-t • L)=(D-t • L)*(t • W) at h
+  have he (i j:Fin 2):t*((U*D) i j-(D*W) i j)=t^2*((U*L) i j-(L*W) i j):=by
+    have h' := congrArg (fun M:Mat S=>M i j) h
+    simp only [Matrix.mul_apply,Fin.sum_univ_two,Matrix.sub_apply,Matrix.smul_apply,smul_eq_mul] at h'
+    simp only [Matrix.mul_apply,Fin.sum_univ_two]
+    linear_combination h'
+  have hz:(U*D).map d5CubicResidue=(D*W).map d5CubicResidue:=by
+    ext i j
+    have h0:=d5Cubic_t_mul_eq_t_sq_residue _ _ (he i j)
+    change d5CubicResidue ((U*D) i j)=d5CubicResidue ((D*W) i j)
+    exact sub_eq_zero.mp (by simpa only [map_sub] using h0)
+  rw [d5MatrixMap_cubicResidue_mul,d5MatrixMap_cubicResidue_mul,
+    show D.map d5CubicResidue=Matrix.diagonal ![a,b] from d5MatrixMap_cubicResidue_diag a b] at hz
+  exact hz
+
+end CrossingLeadingMatrix
+
+section PlaneCoordinateCrossingValues
+
+local notation "RR" => d5CoeffGerm
+private def d5PlaneSecondCoordinate (a b:ℂ):RR (a,b):=
+  ⟨((fun z:ℂ × ℂ=>z.2-b):Germ (𝓝 (a,b)) ℂ),⟨_,rfl,Set.univ,isOpen_univ,Set.mem_univ _,
+    (contDiff_snd.sub contDiff_const).contDiffOn,(differentiable_snd.sub (differentiable_const b)).differentiableOn⟩⟩
+
+/-- The off-diagonal leading intertwiners vanish at the actual
+intersection, because x and y are independent analytic coordinates.
+This is the step which would fail in an evaluation-only proxy. -/
+private theorem d5Plane_crossing_offdiag (a b:ℂ) (f g:RR (a,b))
+    (h:d5LocalCoordinate a b*f=d5PlaneSecondCoordinate a b*g):
+    d5CoeffValue (a,b) f=0 ∧ d5CoeffValue (a,b) g=0:=by
+  obtain ⟨F,hF,U,hU,hp,hFs⟩:=f.property
+  obtain ⟨G,hG,V,hV,hq,hGs⟩:=g.property
+  have he:=congrArg Subtype.val h
+  change (d5LocalCoordinate a b).val*f.val=(d5PlaneSecondCoordinate a b).val*g.val at he
+  rw [←hF,←hG] at he
+  have hnear: (fun z:ℂ × ℂ=>(z.1-a)*F z)=ᶠ[𝓝 (a,b)] (fun z=>(z.2-b)*G z):=
+    Germ.coe_eq.mp he
+  have hx:=hnear.comp_tendsto (show Tendsto (fun z:ℂ=>(z,b)) (𝓝 a) (𝓝 (a,b)) from
+    (continuous_id.prodMk continuous_const).continuousAt.tendsto)
+  have hy:=hnear.comp_tendsto (show Tendsto (fun z:ℂ=>(a,z)) (𝓝 b) (𝓝 (a,b)) from
+    (continuous_const.prodMk continuous_id).continuousAt.tendsto)
+  have hx':(fun z:ℂ=>(z-a)*F (z,b))=ᶠ[𝓝 a] (0:ℂ→ℂ):=by
+    filter_upwards [hx] with z hz
+    change (z-a)*F (z,b)=(b-b)*G (z,b) at hz
+    simpa only [sub_self,zero_mul,Pi.zero_apply] using hz
+  have hy':(fun z:ℂ=>(z-b)*G (a,z))=ᶠ[𝓝 b] (0:ℂ→ℂ):=by
+    filter_upwards [hy] with z hz
+    change (a-a)*F (a,z)=(z-b)*G (a,z) at hz
+    simpa only [sub_self,zero_mul,Pi.zero_apply] using hz.symm
+  have hFdiff:DifferentiableAt ℂ F (a,b):=(hFs.2 _ hp).differentiableAt (hU.mem_nhds hp)
+  have hGdiff:DifferentiableAt ℂ G (a,b):=(hGs.2 _ hq).differentiableAt (hV.mem_nhds hq)
+  have hline:DifferentiableAt ℂ (fun z:ℂ=>(z,b)) a:=differentiableAt_id.prodMk (differentiableAt_const b)
+  have hline':DifferentiableAt ℂ (fun z:ℂ=>(a,z)) b:=(differentiableAt_const a).prodMk differentiableAt_id
+  have hdF:DifferentiableAt ℂ (fun z=>F (z,b)) a:=hFdiff.comp a hline
+  have hdG:DifferentiableAt ℂ (fun z=>G (a,z)) b:=hGdiff.comp b hline'
+  have hdx:HasDerivAt (fun z=> (z-a)*F (z,b)) (F (a,b)) a:=by
+    have h:=((hasDerivAt_id a).sub_const a).mul hdF.hasDerivAt
+    change HasDerivAt (fun z=>(z-a)*F (z,b)) _ a at h
+    simpa only [id_eq,sub_self,zero_mul,one_mul,add_zero] using h
+  have hdy:HasDerivAt (fun z=> (z-b)*G (a,z)) (G (a,b)) b:=by
+    have h:=((hasDerivAt_id b).sub_const b).mul hdG.hasDerivAt
+    change HasDerivAt (fun z=>(z-b)*G (a,z)) _ b at h
+    simpa only [id_eq,sub_self,zero_mul,one_mul,add_zero] using h
+  constructor
+  · have hzero:deriv (fun z:ℂ=>(z-a)*F (z,b)) a=0:=by rw [hx'.deriv_eq];simp
+    have hval:d5CoeffValue (a,b) f=F (a,b):=by
+      change f.val.value=F (a,b);rw [←hF];rfl
+    rw [hval,←hdx.deriv]
+    exact hzero
+  · have hzero:deriv (fun z:ℂ=>(z-b)*G (a,z)) b=0:=by rw [hy'.deriv_eq];simp
+    have hval:d5CoeffValue (a,b) g=G (a,b):=by
+      change g.val.value=G (a,b);rw [←hG];rfl
+    rw [hval,←hdy.deriv]
+    exact hzero
+
+end PlaneCoordinateCrossingValues
+
+
+section CrossingEvaluatedCommutation
+
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxHeartbeats 200000
+
+open Matrix
+variable {R R':Type} [CommRing R] [CommRing R']
+local notation "Mat" => Matrix (Fin 2) (Fin 2)
+private theorem d5MatrixMap_mul_ring (f:R→+*R') (A B:Mat R):
+    (A*B).map f=(A.map f)*(B.map f):=by
+  ext i j
+  simp [Matrix.mul_apply,map_mul]
+private theorem d5MatrixMap_smul_ring (f:R→+*R') (a:R) (A:Mat R):
+    (a • A).map f=f a • A.map f:=by
+  ext i j
+  simp [Matrix.smul_apply,smul_eq_mul,map_mul]
+private theorem d5MatrixMap_sub_ring (f:R→+*R') (A B:Mat R):
+    (A-B).map f=A.map f-B.map f:=by
+  ext i j
+  simp [Matrix.sub_apply,map_sub]
+private theorem d5MatrixMap_diag_ring (f:R→+*R') (a b:R):
+    (Matrix.diagonal ![a,b]).map f=Matrix.diagonal ![f a,f b]:=by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal]
+
+variable (χ:R→+*ℂ)
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+local notation "C" => d5CubicConstant
+
+/-- The exact relation at the crossing has vanishing constant diagonal.
+After specialization the second-order commutator survives and forces the
+leading evaluated matrices to commute. -/
+private theorem d5CrossingLeading_valueComm (a b:R) (ha:χ a=0) (hb:χ b=0)
+    (L U W:Mat S)
+    (h:(t • U)*(Matrix.diagonal ![C a,C b]-t • L)=
+      (Matrix.diagonal ![C a,C b]-t • L)*(t • W)):
+    (U.map (χ.comp d5CubicResidue))*(L.map (χ.comp d5CubicResidue))=
+      (L.map (χ.comp d5CubicResidue))*(W.map (χ.comp d5CubicResidue)):=by
+  let F:=d5CubicMap χ
+  let U':Mat (d5CubicRing ℂ):=U.map F
+  let W':Mat (d5CubicRing ℂ):=W.map F
+  let L':Mat (d5CubicRing ℂ):=L.map F
+  let T:d5CubicRing ℂ:=d5CubicParam ℂ
+  have he:=congrArg (fun M:Mat S=>M.map F) h
+  have ht:F t=T:=d5CubicMap_param χ
+  have hA:F (C a)=0:=by rw [d5CubicMap_constant,ha,map_zero]
+  have hB:F (C b)=0:=by rw [d5CubicMap_constant,hb,map_zero]
+  simp only [d5MatrixMap_mul_ring,d5MatrixMap_sub_ring,d5MatrixMap_smul_ring,
+    d5MatrixMap_diag_ring,ht,hA,hB] at he
+  have hd:Matrix.diagonal (![0,0]:Fin 2→d5CubicRing ℂ)=0:=by
+    ext i j;fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal]
+  rw [hd] at he
+  have he' : (T • U')*(0-T • L')=(0-T • L')*(T • W'):=he
+  have hr:(U'*L').map d5CubicResidue=(L'*W').map d5CubicResidue:=by
+    apply Matrix.ext
+    intro i j
+    have hh:=congrArg (fun M:Mat (d5CubicRing ℂ)=>M i j) he'
+    simp only [Matrix.mul_apply,Fin.sum_univ_two,Matrix.sub_apply,Matrix.zero_apply,
+      Matrix.smul_apply,smul_eq_mul] at hh
+    have hz:d5CubicParam ℂ*((d5CubicParam ℂ)*((U'*L') i j-(L'*W') i j))=0:=by
+      change T*(T*((U'*L') i j-(L'*W') i j))=0
+      simp only [Matrix.mul_apply,Fin.sum_univ_two]
+      linear_combination -hh
+    obtain ⟨z,hz'⟩:=d5CubicParam_annihilator _ hz
+    have hzero:=d5Cubic_t_mul_eq_t_sq_residue _ z hz'
+    change d5CubicResidue ((U'*L') i j)=d5CubicResidue ((L'*W') i j)
+    exact sub_eq_zero.mp (by simpa only [map_sub] using hzero)
+  rw [d5MatrixMap_cubicResidue_mul,d5MatrixMap_cubicResidue_mul] at hr
+  have hmap (A:Mat S):(A.map F).map d5CubicResidue=A.map (χ.comp d5CubicResidue):=by
+    ext i j
+    exact d5CubicMap_residue χ (A i j)
+  change (U.map F).map d5CubicResidue*(L.map F).map d5CubicResidue=
+    (L.map F).map d5CubicResidue*(W.map F).map d5CubicResidue at hr
+  simpa only [hmap] using hr
+
+private theorem d5CrossingLeading_strict (a b:R) (ha:χ a=0) (hb:χ b=0)
+    (L U W:Mat S)
+    (h:(t • U)*(Matrix.diagonal ![C a,C b]-t • L)=
+      (Matrix.diagonal ![C a,C b]-t • L)*(t • W))
+    (h₀ h₁:ℂ) (hne:h₀≠h₁)
+    (hU:U.map (χ.comp d5CubicResidue)=Matrix.diagonal ![h₀,h₁])
+    (hW:W.map (χ.comp d5CubicResidue)=Matrix.diagonal ![h₀,h₁]):
+    χ (d5CubicResidue (L 0 1))=0 ∧ χ (d5CubicResidue (L 1 0))=0:=by
+  have he:=d5CrossingLeading_valueComm χ a b ha hb L U W h
+  rw [hU,hW] at he
+  have e01:=congrArg (fun M:Mat ℂ=>M 0 1) he
+  have e10:=congrArg (fun M:Mat ℂ=>M 1 0) he
+  simp only [Matrix.diagonal_mul,Matrix.mul_diagonal,Matrix.map_apply,RingHom.comp_apply,
+    Matrix.cons_val_zero,Matrix.cons_val_one] at e01 e10
+  refine ⟨(mul_eq_zero.mp (show (h₀-h₁)*χ (d5CubicResidue (L 0 1))=0 from
+    by linear_combination e01)).resolve_left (sub_ne_zero.mpr hne),?_⟩
+  exact (mul_eq_zero.mp (show (h₁-h₀)*χ (d5CubicResidue (L 1 0))=0 from
+    by linear_combination e10)).resolve_left (sub_ne_zero.mpr hne.symm)
+
+end CrossingEvaluatedCommutation
+
+
+section CrossingLinearMatrix
+
+open Matrix
+variable {R:Type} [CommRing R]
+local notation "S" => d5CubicRing R
+local notation "t" => d5CubicParam R
+local notation "V" => Fin 2→S
+local notation "Mat" => Matrix (Fin 2) (Fin 2)
+
+private theorem d5CubicDiagonal_toMatrix (a b:R):
+    LinearMap.toMatrix' (d5CubicDiagonal a b)=Matrix.diagonal ![d5CubicConstant a,d5CubicConstant b]:=by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [LinearMap.toMatrix'_apply,d5CubicDiagonal,Matrix.diagonal]
+
+private theorem d5CrossingLinearComm_matrix (a b:R) (L U W:V→ₗ[S]V)
+    (h:(t • U).comp (d5CubicDiagonal a b-t • L)=
+      (d5CubicDiagonal a b-t • L).comp (t • W)):
+    (t • LinearMap.toMatrix' U)*(Matrix.diagonal ![d5CubicConstant a,d5CubicConstant b]-t • LinearMap.toMatrix' L)=
+      (Matrix.diagonal ![d5CubicConstant a,d5CubicConstant b]-t • LinearMap.toMatrix' L)*(t • LinearMap.toMatrix' W):=by
+  have he:=congrArg (LinearMap.toMatrix' (R:=S) (m:=Fin 2) (n:=Fin 2)) h
+  simpa only [LinearMap.toMatrix'_comp,map_smul,map_sub,d5CubicDiagonal_toMatrix] using he
+
+end CrossingLinearMatrix
+
+section ActualCrossingDiagonalValues
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable (p:PV) (n:Fin 6)
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext (d5ProbeDir n)
+local notation "R₂" => RR (p i,p j)
+local notation "x" => d5ActualNodePlaneX p n
+local notation "y" => d5ActualNodePlaneY p n
+local notation "χ" => d5CoeffValue (p i,p j)
+local notation "Mat" => Matrix (Fin 2) (Fin 2)
+open Matrix
+
+private theorem d5ActualNodePlaneY_eqSecond:
+    y=d5PlaneSecondCoordinate (p i) (p j):=rfl
+
+private theorem d5ActualCrossingDiagValues (A B:Mat R₂)
+    (h:A*Matrix.diagonal ![y,x]=Matrix.diagonal ![y,x]*B):
+    A.map χ=Matrix.diagonal ![χ (A 0 0),χ (A 1 1)]∧
+    B.map χ=Matrix.diagonal ![χ (A 0 0),χ (A 1 1)]:=by
+  have e00:=congrArg (fun M:Mat R₂=>M 0 0) h
+  have e01:=congrArg (fun M:Mat R₂=>M 0 1) h
+  have e10:=congrArg (fun M:Mat R₂=>M 1 0) h
+  have e11:=congrArg (fun M:Mat R₂=>M 1 1) h
+  simp only [Matrix.mul_diagonal,Matrix.diagonal_mul,Matrix.cons_val_zero,Matrix.cons_val_one] at e00 e01 e10 e11
+  have h00:A 0 0=B 0 0:=sub_eq_zero.mp
+    (d5ActualNodePlaneY_regular p n (A 0 0-B 0 0) (by linear_combination e00))
+  have h11:A 1 1=B 1 1:=sub_eq_zero.mp
+    (d5ActualNodePlaneX_regular p n (A 1 1-B 1 1) (by linear_combination e11))
+  have h01:d5LocalCoordinate (p i) (p j)*(A 0 1)=
+      d5PlaneSecondCoordinate (p i) (p j)*(B 0 1):=by
+    rw [←d5ActualNodePlaneY_eqSecond p n]
+    exact (mul_comm _ _).trans e01
+  have h10:d5LocalCoordinate (p i) (p j)*(B 1 0)=
+      d5PlaneSecondCoordinate (p i) (p j)*(A 1 0):=by
+    rw [←d5ActualNodePlaneY_eqSecond p n]
+    exact e10.symm.trans (mul_comm _ _)
+  obtain ⟨ha01,hb01⟩:=d5Plane_crossing_offdiag (p i) (p j) _ _ h01
+  obtain ⟨hb10,ha10⟩:=d5Plane_crossing_offdiag (p i) (p j) _ _ h10
+  constructor <;> ext k l <;> fin_cases k <;> fin_cases l <;>
+    simp [Matrix.diagonal,ha01,hb01,hb10,ha10,h00,h11]
+
+end ActualCrossingDiagonalValues
+
+
+section ActualNodalJetCoefficients
+
+/-- The precise two jets of a smoothed node, expressed solely in the
+actual cubic quotient. The first-order part of the evaluated analytic
+coefficient is the normal derivative times the first displacement. -/
+private theorem d5NodeJetCoefficients {x:ℂ} (hx:x≠0)
+    (y z A B U V:d5JetRing) (hH hU:ℂ)
+    (hA:(d5JetUnpack A).2.1=hH*(d5JetUnpack y).2.1)
+    (h₀:(d5JetUnpack U).2.1=hU*(d5JetUnpack y).2.1)
+    (hxy:algebraMap ℂ d5JetRing x*y=d5JetT*A+d5JetT^2*B)
+    (hz:z=d5JetT*U+d5JetT^2*V):
+    (d5JetUnpack y).2.1=(d5JetUnpack A).1/x ∧
+    (d5JetUnpack y).2.2=hH*(d5JetUnpack A).1/x^2+(d5JetUnpack B).1/x ∧
+    (d5JetUnpack z).2.1=(d5JetUnpack U).1 ∧
+    (d5JetUnpack z).2.2=(d5JetUnpack V).1+hU*(d5JetUnpack A).1/x:=by
+  have h1:=congrArg (fun q:d5JetRing=>(d5JetUnpack q).2.1) hxy
+  have h2:=congrArg (fun q:d5JetRing=>(d5JetUnpack q).2.2) hxy
+  have h3:=congrArg (fun q:d5JetRing=>(d5JetUnpack q).2.1) hz
+  have h4:=congrArg (fun q:d5JetRing=>(d5JetUnpack q).2.2) hz
+  simp only [d5JetUnpack_mul,d5JetUnpack_algMap,d5JetUnpack_T,d5JetTripleMul,
+    pow_two,map_add,Prod.fst_add,Prod.snd_add,zero_mul,mul_zero,one_mul,mul_one,
+    add_zero,zero_add] at h1 h2 h3 h4
+  have hya:(d5JetUnpack y).2.1=(d5JetUnpack A).1/x:=(eq_div_iff hx).mpr (by linear_combination h1)
+  refine ⟨hya,?_,h3,?_⟩
+  · rw [hA,hya] at h2
+    field_simp [hx] at h2 ⊢
+    linear_combination h2
+  · rw [h₀,hya] at h4
+    linear_combination h4
+
+end ActualNodalJetCoefficients
+
+
+section ActualPlaneCommonRepresentatives
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+
+private theorem d5CoeffSmooth_swap {U:Set (ℂ × ℂ)} {f:ℂ × ℂ→ℂ}
+    (hf:d5CoeffSmooth U f):
+    d5CoeffSmooth (Prod.swap ⁻¹'U) (fun q:ℂ × ℂ=>f q.swap):=by
+  let E: (ℂ × ℂ) ≃L[ℂ] (ℂ × ℂ):=ContinuousLinearEquiv.prodComm ℂ ℂ ℂ
+  exact ⟨hf.1.comp (E.toContinuousLinearMap.restrictScalars ℝ).contDiff.contDiffOn (fun _ h=>h),
+    hf.2.comp E.differentiable.differentiableOn (fun _ h=>h)⟩
+
+private theorem d5PlaneGermLift_swap (p:PV) (i j:Fin 3) {U:Set (ℂ × ℂ)}
+    (hU:IsOpen U) {f:ℂ × ℂ→ℂ} (hf:d5CoeffSmooth U f) (hp:(p i,p j)∈U):
+    d5PlaneGermLift p j i (d5CoeffAtPlane (hU.preimage continuous_swap)
+      (d5CoeffSmooth_swap hf) (p j,p i) hp)=
+      d5PlaneGermLift p i j (d5CoeffAtPlane hU hf (p i,p j) hp):=by
+  apply Subtype.ext
+  rw [d5PlaneGermLift_rep p j i _ (fun w=>f w.swap) rfl,d5PlaneGermLift_rep p i j _ f rfl]
+  rfl
+
+private theorem d5PlaneGermLift_x (p:PV) (i j:Fin 3):
+    d5PlaneGermLift p i j (d5LocalCoordinate (p i) (p j))=d5AffineCoordinate p i:=
+  d5PlaneGermLift_coordinate p i j
+
+private theorem d5PlaneGermLift_y (p:PV) (i j:Fin 3):
+    d5PlaneGermLift p i j (d5PlaneSecondCoordinate (p i) (p j))=d5AffineCoordinate p j:=by
+  apply Subtype.ext
+  rw [d5PlaneGermLift_rep p i j _ (fun q=>q.2-p j) rfl,d5AffineCoordinate_rep]
+
+private theorem d5CoeffAt_mul {U:Set PV} (hU:IsOpen U) {f g:PV→ℂ}
+    (hf:d5CoeffSmooth U f) (hg:d5CoeffSmooth U g) (p:PV) (hp:p∈U):
+    d5CoeffAt hU (a:=fun q=>f q*g q) ⟨hf.1.mul hg.1,hf.2.mul hg.2⟩ p hp=
+      d5CoeffAt hU hf p hp*d5CoeffAt hU hg p hp:=rfl
+
+private theorem d5CoeffAt_affine_of_center {U:Set PV} (hU:IsOpen U) (p q:PV)
+    (r:Fin 3) (hq:q∈U):
+    d5CoeffAt hU (a:=fun v=>v r-p r)
+      ⟨(d5CoeffSmooth_affine p r).1.mono (Set.subset_univ _),
+       (d5CoeffSmooth_affine p r).2.mono (Set.subset_univ _)⟩ q hq=
+      d5AffineCoordinate q r+d5RectConstScalar q (q r-p r):=by
+  apply Subtype.ext
+  change ((fun v:PV=>v r-p r):Germ (𝓝 q) ℂ)=
+      ((fun v:PV=>v r-q r+(q r-p r)):Germ (𝓝 q) ℂ)
+  apply Germ.coe_eq.mpr
+  exact Filter.Eventually.of_forall (fun _=>by ring)
+
+private theorem d5CoeffSmooth_one_affine (a:ℂ):
+    d5CoeffSmooth (Set.univ:Set ℂ) (fun z=>z-a):=
+  ⟨(contDiff_id.sub contDiff_const).contDiffOn,
+    (differentiable_id.sub (differentiable_const a)).differentiableOn⟩
+
+private theorem d5ActualSmoothEvaluation_tangent {I:Type} [Fintype I]
+    (D:d5ActualExtensionJetData I) (q p:PV) (n:Fin 6)
+    (hn:∀ r,¬d5ActualNodeSupport r q) (hs:d5ActualCurveSupport n q)
+    (ho:∀ m,m≠n→¬d5ActualCurveSupport m q):
+    d5ActualSmoothEvaluation D q n hn hs ho
+      (d5CubicConstant (d5AffineCoordinate q (d5ProbeDir n)+
+        d5RectConstScalar q (q (d5ProbeDir n)-p (d5ProbeDir n))))=
+      algebraMap ℂ d5JetRing (q (d5ProbeDir n)-p (d5ProbeDir n)):=by
+  let j:=d5ProbeDir n
+  let a:=p j
+  let f:=fun z:ℂ=>z-a
+  let g:=d5CoeffAtOne isOpen_univ (d5CoeffSmooth_one_affine a) (q j) (Set.mem_univ _)
+  have he:d5ActualBranchLift q n g=d5AffineCoordinate q j+d5RectConstScalar q (q j-p j):=by
+    apply Subtype.ext
+    rw [d5ActualBranchLift_rep q n g f rfl]
+    change ((fun v:PV=>v j-p j):Germ (𝓝 q) ℂ)=
+      ((fun v:PV=>v j-q j+(q j-p j)):Germ (𝓝 q) ℂ)
+    apply Germ.coe_eq.mpr
+    exact Filter.Eventually.of_forall (fun _=>by ring)
+  rw [←he,d5ActualSmoothEvaluation_lift,d5CoeffAtOne_value]
+
+end ActualPlaneCommonRepresentatives
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
