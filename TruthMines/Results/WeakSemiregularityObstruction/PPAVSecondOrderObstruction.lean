@@ -45241,5 +45241,365 @@ private theorem d5BranchNormal_period_I (w:ℂ) (hw:¬d5BranchExceptional n w)
 
 end ActualNormalLiftJets
 
+section ActualSquareMeromorphicCompletion
+
+private def d5SquareJump (C D:ℂ) (z:ℂ):ℂ:=(z.re:ℂ)*C+(z.im:ℂ)*D
+
+private theorem d5SquareJump_add (C D x y:ℂ):
+    d5SquareJump C D (x+y)=d5SquareJump C D x+d5SquareJump C D y:=by
+  simp only [d5SquareJump,Complex.add_re,Complex.add_im,ofReal_add]
+  ring
+
+private theorem d5SquareJump_one (C D:ℂ):d5SquareJump C D 1=C:=by simp [d5SquareJump]
+private theorem d5SquareJump_I (C D:ℂ):d5SquareJump C D Complex.I=D:=by simp [d5SquareJump]
+
+private theorem d5QuasiPeriod_int (f:ℂ→ℂ) (u c:ℂ)
+    (h:∀ z,f (z+u)=f z+c) (m:ℤ) (z:ℂ):
+    f (z+(m:ℂ)*u)=f z+(m:ℂ)*c:=by
+  induction m using Int.induction_on generalizing z with
+  | zero => simp
+  | succ k ih =>
+    push_cast
+    simp only [Int.cast_natCast] at ih
+    rw [add_mul,add_mul,one_mul,one_mul,←add_assoc,h,ih]
+    ring_nf
+  | pred k ih =>
+    have h' :=h (z+((-(k:ℤ)-1:ℤ):ℂ)*u)
+    have he : z+((-(k:ℤ)-1:ℤ):ℂ)*u+u=z+((-(k:ℤ):ℤ):ℂ)*u:=by push_cast;ring
+    rw [he,ih] at h'
+    have e:((-(k:ℤ)-1:ℤ):ℂ)*c=((-(k:ℤ):ℤ):ℂ)*c-c:=by push_cast;ring
+    rw [e]
+    linear_combination -h'
+
+private theorem d5SquareQuasiPeriod_all (f:ℂ→ℂ) (C D:ℂ)
+    (h₀:∀ z,f (z+1)=f z+C) (h₁:∀ z,f (z+Complex.I)=f z+D)
+    (z:ℂ) (l:ppavSquarePeriodPair.lattice):
+    f (z+l.val)=f z+d5SquareJump C D l.val:=by
+  obtain ⟨a,b,h⟩:=d5Square_mem.mp l.property
+  have hl:l.val=(a:ℂ)+(b:ℂ)*Complex.I:=h.symm
+  rw [hl,←add_assoc,d5QuasiPeriod_int f Complex.I D h₁ b]
+  have ha:=d5QuasiPeriod_int f 1 C h₀ a z
+  rw [mul_one] at ha
+  rw [ha,d5SquareJump]
+  simp [Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,add_assoc]
+
+/-- Complete a partially defined meromorphic section over a periodic
+discrete exceptional set. Removable values come from their actual
+analytic germs; only prescribed poles are assigned a bookkeeping value.
+The completed section agrees on punctured neighbourhoods and has the
+same quasiperiods everywhere. -/
+private theorem d5SquareMeromorphic_complete (E P:Set ℂ) (hPE:P⊆E)
+    (f:ℂ→ℂ) (C D:ℂ)
+    (hiso:∀ w:ℂ,∀ᶠ z in 𝓝 w,z≠w→z∉E)
+    (hreg:AnalyticOnNhd ℂ f Eᶜ)
+    (hrem:∀ w∈E, w∉P→∃ g:ℂ→ℂ,AnalyticAt ℂ g w∧
+      ∀ᶠ z in 𝓝 w,z≠w→f z=g z)
+    (hE₀:∀ z,z+1∈E↔z∈E) (hE₁:∀ z,z+Complex.I∈E↔z∈E)
+    (hP₀:∀ z,z+1∈P↔z∈P) (hP₁:∀ z,z+Complex.I∈P↔z∈P)
+    (h₀:∀ z,z∉E→f (z+1)=f z+C)
+    (h₁:∀ z,z∉E→f (z+Complex.I)=f z+D):
+    ∃ F:ℂ→ℂ,(∀ z∉E,F z=f z)∧AnalyticOnNhd ℂ F Pᶜ∧
+      (∀ w:ℂ,∀ᶠ z in 𝓝 w,z≠w→F z=f z)∧
+      (∀ z,F (z+1)=F z+C)∧(∀ z,F (z+Complex.I)=F z+D):=by
+  classical
+  let G (w:ℂ) (hw:w∈E) (hp:w∉P):ℂ→ℂ:=Classical.choose (hrem w hw hp)
+  have hG (w:ℂ) (hw:w∈E) (hp:w∉P):AnalyticAt ℂ (G w hw hp) w∧
+      ∀ᶠ z in 𝓝 w,z≠w→f z=G w hw hp z:=Classical.choose_spec (hrem w hw hp)
+  let F (z:ℂ):ℂ:=if h:z∈E then
+      if h':z∈P then d5SquareJump C D z else G z h h' z
+    else f z
+  have hF (z:ℂ) (hz:z∉E):F z=f z:=by simp [F,hz]
+  have hpunct (w:ℂ):∀ᶠ z in 𝓝 w,z≠w→F z=f z:=by
+    filter_upwards [hiso w] with z hz hne
+    exact hF z (hz hne)
+  have ha:AnalyticOnNhd ℂ F Pᶜ:=by
+    intro w hw
+    have hnP:w∉P:=hw
+    by_cases he:w∈E
+    · obtain ⟨hg,hg'⟩:=hG w he hnP
+      apply hg.congr
+      filter_upwards [hg',hpunct w] with z hz hFz
+      by_cases hzw:z=w
+      · subst z
+        simp [F,he,hnP]
+      · exact (hFz hzw).trans (hz hzw) |>.symm
+    · apply (hreg w he).congr
+      filter_upwards [hpunct w] with z hz
+      by_cases hzw:z=w
+      · subst z
+        exact (hF w he).symm
+      · exact (hz hzw).symm
+  have hunit (u c:ℂ) (hEc:∀ z,z+u∈E↔z∈E) (hPc:∀ z,z+u∈P↔z∈P)
+      (hfc:∀ z,z∉E→f (z+u)=f z+c) (hj:d5SquareJump C D u=c) (w:ℂ):
+      F (w+u)=F w+c:=by
+    by_cases hw:w∈P
+    · have hwu:w+u∈P:=(hPc w).mpr hw
+      simp only [F,dite_eq_left (hPE hw),dite_eq_left (hPE hwu),
+        dite_eq_left hw,dite_eq_left hwu,d5SquareJump_add,hj]
+    · have hwu:w+u∉P:=fun h=>hw ((hPc w).mp h)
+      have h₀:ContinuousAt F w:=(ha w hw).continuousAt
+      have h₁:ContinuousAt (fun z=>F (z+u)) w:=
+        (ha (w+u) hwu).continuousAt.comp_of_eq (continuous_id.add continuous_const).continuousAt rfl
+      have hlocal:(fun z=>F (z+u))=ᶠ[𝓝[≠] w](fun z=>F z+c):=by
+        filter_upwards [mem_nhdsWithin_of_mem_nhds (hiso w),self_mem_nhdsWithin] with z hz hne
+        have hzE:z∉E:=hz (by simpa using hne)
+        rw [hF z hzE,hF (z+u) (fun h=>hzE ((hEc z).mp h)),hfc z hzE]
+      have hlim₁:Tendsto (fun z=>F (z+u)) (𝓝[≠] w) (𝓝 (F (w+u))):=
+        h₁.tendsto.mono_left nhdsWithin_le_nhds
+      have hlim₂:Tendsto (fun z=>F z+c) (𝓝[≠] w) (𝓝 (F w+c)):=
+        (h₀.add continuousAt_const).tendsto.mono_left nhdsWithin_le_nhds
+      exact tendsto_nhds_unique hlim₁ (hlim₂.congr' hlocal.symm)
+  exact ⟨F,hF,ha,hpunct,hunit 1 C hE₀ hP₀ h₀ (d5SquareJump_one C D),
+    hunit Complex.I D hE₁ hP₁ h₁ (d5SquareJump_I C D)⟩
+
+end ActualSquareMeromorphicCompletion
+
+
+section ActualSquareResidueGlobal
+
+private theorem d5Square_translate_unique_in_rectangle (a c:ℝ) (p z:ℂ)
+    (hp:a<p.re∧p.re<a+1∧c<p.im∧p.im<c+1)
+    (hz:z∈Set.Icc a (a+1) ×ℂ Set.Icc c (c+1))
+    (hl:z-p∈ppavSquarePeriodPair.lattice):z=p:=by
+  obtain ⟨m,n,hmn⟩:=d5Square_mem.mp hl
+  have hRe:((m:ℤ):ℝ)=z.re-p.re:=by
+    have h:=congrArg Complex.re hmn
+    simpa [Complex.add_re,Complex.sub_re,Complex.mul_re,Complex.mul_im] using h
+  have hIm:((n:ℤ):ℝ)=z.im-p.im:=by
+    have h:=congrArg Complex.im hmn
+    simpa [Complex.add_im,Complex.sub_im,Complex.mul_re,Complex.mul_im] using h
+  have hz₀:a≤z.re∧z.re≤a+1:=hz.1
+  have hz₁:c≤z.im∧z.im≤c+1:=hz.2
+  have hm₀:(-1:ℝ)<(m:ℝ):=by linarith [hp.2.1,hz₀.1,hRe]
+  have hm₁:(m:ℝ)<1:=by linarith [hp.1,hz₀.2,hRe]
+  have hn₀:(-1:ℝ)<(n:ℝ):=by linarith [hp.2.2.2,hz₁.1,hIm]
+  have hn₁:(n:ℝ)<1:=by linarith [hp.2.2.1,hz₁.2,hIm]
+  have hm:m=0:=by
+    have h0:(-1:ℤ)<m:=by exact_mod_cast hm₀
+    have h1:m<1:=by exact_mod_cast hm₁
+    omega
+  have hn:n=0:=by
+    have h0:(-1:ℤ)<n:=by exact_mod_cast hn₀
+    have h1:n<1:=by exact_mod_cast hn₁
+    omega
+  apply Complex.ext
+  · rw [hm,Int.cast_zero] at hRe;linarith
+  · rw [hn,Int.cast_zero] at hIm;linarith
+
+private theorem d5SquareMeromorphic_residue_sum {J:Type} [Fintype J] (a c:ℝ)
+    (p:J→ℂ) (hp:Function.Injective p)
+    (hI:∀ i,a<(p i).re∧(p i).re<a+1∧c<(p i).im∧(p i).im<c+1)
+    (F:ℂ→ℂ) (r s:J→ℂ) (g:J→ℂ→ℂ) (C D:ℂ)
+    (ha:AnalyticOnNhd ℂ F {z:ℂ|∃ i,z-p i∈ppavSquarePeriodPair.lattice}ᶜ)
+    (hg:∀ i,AnalyticAt ℂ (g i) (p i))
+    (hLocal:∀ i,∀ᶠ z in 𝓝 (p i),z≠p i→
+      F z=r i*(z-p i)⁻¹+s i*(z-p i)⁻¹^2+g i z)
+    (h₀:∀ z,F (z+1)=F z+C) (h₁:∀ z,F (z+Complex.I)=F z+D):
+    ∑ i,r i=(-D+Complex.I*C)/(2*(Real.pi:ℂ)*Complex.I):=by
+  have hnot (z:ℂ) (hz:z∈Set.Icc a (a+1) ×ℂ Set.Icc c (c+1))
+      (hn:z∉Set.range p):z∉{z:ℂ|∃ i,z-p i∈ppavSquarePeriodPair.lattice}:=by
+    rintro ⟨i,hi⟩
+    exact hn ⟨i,(d5Square_translate_unique_in_rectangle a c (p i) z (hI i) hz hi).symm⟩
+  have hdiff:∀ z∈Set.Icc a (a+1) ×ℂ Set.Icc c (c+1),z∉Set.range p→DifferentiableAt ℂ F z:=
+    fun z hz hnr=>(ha z (hnot z hz hnr)).differentiableAt
+  have hbot:ContinuousOn (fun x:ℝ=>F ((x:ℂ)+(c:ℂ)*Complex.I)) (uIcc a (a+1)):=by
+    intro x hx
+    rw [uIcc_of_le (by linarith:a≤a+1)] at hx
+    let z:ℂ:=(x:ℂ)+(c:ℂ)*Complex.I
+    have hz:z∈Set.Icc a (a+1) ×ℂ Set.Icc c (c+1):=by
+      change z.re∈Set.Icc a (a+1)∧z.im∈Set.Icc c (c+1)
+      simp only [z,Complex.add_re,Complex.add_im,Complex.ofReal_re,Complex.ofReal_im,
+        Complex.mul_re,Complex.mul_im,Complex.I_re,Complex.I_im,mul_zero,
+        sub_zero,add_zero,zero_add,mul_one]
+      exact ⟨hx,le_rfl,by linarith⟩
+    have hn:z∉Set.range p:=by
+      rintro ⟨i,hi⟩
+      have he: (p i).im=c:=by
+        rw [hi];simp [z,Complex.add_im,Complex.mul_im]
+      exact (ne_of_gt (hI i).2.2.1) he
+    have hc:ContinuousAt F z:=(ha z (hnot z hz hn)).continuousAt
+    exact (hc.comp_of_eq (show ContinuousAt (fun x:ℝ=>(x:ℂ)+(c:ℂ)*Complex.I) x by fun_prop) rfl).continuousWithinAt
+  have hleft:ContinuousOn (fun y:ℝ=>F ((a:ℂ)+(y:ℂ)*Complex.I)) (uIcc c (c+1)):=by
+    intro y hy
+    rw [uIcc_of_le (by linarith:c≤c+1)] at hy
+    let z:ℂ:=(a:ℂ)+(y:ℂ)*Complex.I
+    have hz:z∈Set.Icc a (a+1) ×ℂ Set.Icc c (c+1):=by
+      change z.re∈Set.Icc a (a+1)∧z.im∈Set.Icc c (c+1)
+      simp only [z,Complex.add_re,Complex.add_im,Complex.ofReal_re,Complex.ofReal_im,
+        Complex.mul_re,Complex.mul_im,Complex.I_re,Complex.I_im,mul_zero,
+        sub_zero,add_zero,zero_add,mul_one]
+      exact ⟨⟨le_rfl,by linarith⟩,hy⟩
+    have hn:z∉Set.range p:=by
+      rintro ⟨i,hi⟩
+      have he:(p i).re=a:=by rw [hi];simp [z,Complex.add_re,Complex.mul_re]
+      exact (ne_of_gt (hI i).1) he
+    have hc:ContinuousAt F z:=(ha z (hnot z hz hn)).continuousAt
+    exact (hc.comp_of_eq (show ContinuousAt (fun y:ℝ=>(a:ℂ)+(y:ℂ)*Complex.I) y by fun_prop) rfl).continuousWithinAt
+  exact d5Rect_residue_from_periods a c p hp hI F r s g C D hdiff hg hLocal h₀ h₁ hbot hleft
+
+end ActualSquareResidueGlobal
+
+
+section ActualPartialSquarePeriodTransport
+
+private theorem d5QuasiPeriod_int_partial (E:Set ℂ) (f:ℂ→ℂ) (u c:ℂ)
+    (hE:∀ z,z+u∈E↔z∈E) (h:∀ z,z∉E→f (z+u)=f z+c)
+    (m:ℤ) (z:ℂ) (hz:z∉E):
+    f (z+(m:ℂ)*u)=f z+(m:ℂ)*c:=by
+  have hneg (w:ℂ) (hw:w∉E):w-u∉E:=by
+    intro hh
+    apply hw
+    have he: (w-u)+u=w:=sub_add_cancel _ _
+    exact he ▸ ((hE (w-u)).mpr hh)
+  have hmem (k:ℤ) (w:ℂ) (hw:w∉E):w+(k:ℂ)*u∉E:=by
+    induction k using Int.induction_on with
+    | zero => simpa using hw
+    | succ k ih =>
+      have he:w+((k+1:ℤ):ℂ)*u=(w+(k:ℂ)*u)+u:=by push_cast;ring
+      rw [he]
+      exact fun h=>ih ((hE _).mp h)
+    | pred k ih =>
+      have he:w+((-(k:ℤ)-1:ℤ):ℂ)*u=(w+((-(k:ℤ):ℤ):ℂ)*u)-u:=by push_cast;ring
+      rw [he]
+      exact hneg _ ih
+  induction m using Int.induction_on with
+  | zero => simp
+  | succ k ih =>
+    have he:z+((k+1:ℤ):ℂ)*u=(z+(k:ℂ)*u)+u:=by push_cast;ring
+    have hstep:=h (z+(k:ℂ)*u) (by simpa only [Int.cast_natCast] using hmem (k:ℤ) z hz)
+    rw [he,hstep]
+    simp only [Int.cast_natCast] at ih
+    rw [ih]
+    push_cast
+    ring
+  | pred k ih =>
+    let w:=z+((-(k:ℤ)-1:ℤ):ℂ)*u
+    have hw:w∉E:=hmem _ z hz
+    have h' :=h w hw
+    have he:w+u=z+((-(k:ℤ):ℤ):ℂ)*u:=by unfold w;push_cast;ring
+    rw [he,ih] at h'
+    change f w=f z+((-(k:ℤ)-1:ℤ):ℂ)*c
+    push_cast
+    push_cast at h'
+    linear_combination -h'
+
+private theorem d5SquareQuasiPeriod_all_partial
+    (E:Set ℂ) (f:ℂ→ℂ) (C D:ℂ)
+    (hE:∀ z (l:ℂ),l∈ppavSquarePeriodPair.lattice→(z+l∈E↔z∈E))
+    (h₀:∀ z,z∉E→f (z+1)=f z+C) (h₁:∀ z,z∉E→f (z+Complex.I)=f z+D)
+    (z:ℂ) (hz:z∉E) (l:ppavSquarePeriodPair.lattice):
+    f (z+l.val)=f z+d5SquareJump C D l.val:=by
+  have hone:(1:ℂ)∈ppavSquarePeriodPair.lattice:=d5Square_mem.mpr ⟨1,0,by simp⟩
+  have hI:Complex.I∈ppavSquarePeriodPair.lattice:=d5Square_mem.mpr ⟨0,1,by simp⟩
+  obtain ⟨a,b,hl⟩:=d5Square_mem.mp l.property
+  have hA:(a:ℂ)∈ppavSquarePeriodPair.lattice:=d5Square_mem.mpr ⟨a,0,by simp⟩
+  have hza:z+(a:ℂ)∉E:=fun h=>hz ((hE z _ hA).mp h)
+  have hleft:=d5QuasiPeriod_int_partial E f 1 C (fun w=>hE w 1 hone) h₀ a z hz
+  have hright:=d5QuasiPeriod_int_partial E f Complex.I D (fun w=>hE w _ hI) h₁ b (z+(a:ℂ)) hza
+  rw [mul_one] at hleft
+  rw [←hl,←add_assoc,hright,hleft,d5SquareJump]
+  simp [Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,add_assoc]
+
+private theorem d5SquareLocal_transport (E:Set ℂ) (f:ℂ→ℂ) (C D:ℂ)
+    (hiso:∀ w:ℂ,∀ᶠ z in 𝓝 w,z≠w→z∉E)
+    (hE:∀ z l:ℂ,l∈ppavSquarePeriodPair.lattice→(z+l∈E↔z∈E))
+    (h₀:∀ z,z∉E→f (z+1)=f z+C) (h₁:∀ z,z∉E→f (z+Complex.I)=f z+D)
+    (a w:ℂ) (h:w-a∈ppavSquarePeriodPair.lattice)
+    (r s:ℂ) (g:ℂ→ℂ) (hg:AnalyticAt ℂ g 0)
+    (hLocal:∀ᶠ x in 𝓝 (0:ℂ),x≠0→f (a+x)=r*x⁻¹+s*x⁻¹^2+g x):
+    ∃ G:ℂ→ℂ,AnalyticAt ℂ G w∧∀ᶠ z in 𝓝 w,z≠w→
+      f z=r*(z-w)⁻¹+s*(z-w)⁻¹^2+G z:=by
+  let l:ppavSquarePeriodPair.lattice:=⟨w-a,h⟩
+  let G:ℂ→ℂ:=fun z=>g (z-w)+d5SquareJump C D l.val
+  have hT:Tendsto (fun z:ℂ=>z-w) (𝓝 w) (𝓝 0):=by
+    have h:ContinuousAt (fun z:ℂ=>z-w) w:=by fun_prop
+    simpa only [sub_self] using h.tendsto
+  have hT':Tendsto (fun z:ℂ=>a+(z-w)) (𝓝 w) (𝓝 a):=by
+    have h:ContinuousAt (fun z:ℂ=>a+(z-w)) w:=by fun_prop
+    simpa only [sub_self,add_zero] using h.tendsto
+  have haG:AnalyticAt ℂ G w:=by
+    have h:AnalyticAt ℂ (fun z:ℂ=>z-w) w:=analyticAt_id.sub analyticAt_const
+    have hh:AnalyticAt ℂ (g ∘ (fun z:ℂ=>z-w)) w:=
+      AnalyticAt.comp (f:=fun z:ℂ=>z-w) (g:=g) (x:=w) (by simpa using hg) h
+    exact hh.add analyticAt_const
+  refine ⟨G,haG,?_⟩
+  filter_upwards [hT.eventually hLocal,hT'.eventually (hiso a)] with z hz hzn hne
+  have hne':z-w≠0:=sub_ne_zero.mpr hne
+  have hne'':a+(z-w)≠a:=fun he=>hne' (add_left_cancel (he.trans (add_zero a).symm))
+  have he:a+(z-w)+l.val=z:=by change a+(z-w)+(w-a)=z;ring
+  have hper:=d5SquareQuasiPeriod_all_partial E f C D hE h₀ h₁ (a+(z-w)) (hzn hne'') l
+  rw [he,hz hne'] at hper
+  exact hper.trans (by unfold G;ring)
+
+end ActualPartialSquarePeriodTransport
+
+
+section ActualPlaneAxisAnalytic
+
+private theorem d5PlaneAxis_derivative_value {W:Set (ℂ × ℂ)} (hW:IsOpen W)
+    {f:ℂ × ℂ→ℂ} (hf:d5CoeffSmooth W f) (q:ℂ × ℂ) (hq:q∈W):
+    fderiv ℝ f q (0,1)=deriv (fun z=>f (q.1,z)) q.2:=by
+  have hd:DifferentiableAt ℂ f q:=(hf.2 q hq).differentiableAt (hW.mem_nhds hq)
+  have hg:DifferentiableAt ℂ (fun z=>f (q.1,z)) q.2:=
+    hd.comp q.2 ((differentiableAt_const _).prodMk differentiableAt_id)
+  have hR:HasFDerivAt (fun z:ℂ=>f (q.1,z))
+      ((fderiv ℝ f q).comp (ContinuousLinearMap.inr ℝ ℂ ℂ)) q.2:=
+    (hd.restrictScalars ℝ).hasFDerivAt.comp q.2 (hasFDerivAt_prodMk_right q.1 q.2)
+  have hC:=hg.hasFDerivAt.restrictScalars ℝ
+  have he:=hR.unique hC
+  have h:=congrArg (fun L:ℂ→L[ℝ]ℂ=>L 1) he
+  change fderiv ℝ f q (0,1)=fderiv ℂ (fun z=>f (q.1,z)) q.2 1 at h
+  rwa [fderiv_apply_one_eq_deriv] at h
+
+private theorem d5PlaneAxis_analytic_right {W:Set (ℂ × ℂ)} (hW:IsOpen W)
+    {f:ℂ × ℂ→ℂ} (hf:d5CoeffSmooth W f) (p:ℂ × ℂ) (hp:p∈W):
+    AnalyticAt ℂ (fun x=>f (p.1+x,p.2)) 0∧
+      AnalyticAt ℂ (fun x=>deriv (fun z=>f (p.1+x,z)) p.2) 0:=by
+  let V:=(fun x:ℂ=>(p.1+x,p.2))⁻¹'W
+  have hV:IsOpen V:=hW.preimage ((continuous_const.add continuous_id).prodMk continuous_const)
+  have h0:(0:ℂ)∈V:=by simpa [V] using hp
+  have hL (z:ℂ) (hz:z∈V):DifferentiableAt ℂ (fun x:ℂ=>f (p.1+x,p.2)) z:=
+    ((hf.2 _ hz).differentiableAt (hW.mem_nhds hz)).comp z
+      (((differentiableAt_const _).add differentiableAt_id).prodMk (differentiableAt_const _))
+  have hCR:d5CRSmooth W f:=by
+    apply d5CR_of_fibers hW hf.1
+    intro q hq
+    exact ((hf.2 q hq).differentiableAt (hW.mem_nhds hq)).comp q.1
+      (differentiableAt_id.prodMk (differentiableAt_const _))
+  let G:ℂ × ℂ→ℂ:=fun q=>fderiv ℝ f q (0,1)
+  have hG:d5CRSmooth W G:=d5CR_constDir hW hCR (0,1)
+  have hdG: DifferentiableOn ℂ (fun x:ℂ=>G (p.1+x,p.2)) V:=by
+    intro z hz
+    have hh:=d5CR_parameter_differentiable hW hG (p:=p.1+z) (w:=p.2) hz
+    have hL:DifferentiableAt ℂ (fun x:ℂ=>p.1+x) z:=(differentiableAt_const _).add differentiableAt_id
+    have h':DifferentiableAt ℂ ((fun t:ℂ=>G (t,p.2))∘(fun x:ℂ=>p.1+x)) z:=hh.comp z hL
+    exact h'.differentiableWithinAt
+  have heq:(fun x:ℂ=>G (p.1+x,p.2))=ᶠ[𝓝 0]
+    (fun x=>deriv (fun z=>f (p.1+x,z)) p.2):=
+    Filter.mem_of_superset (hV.mem_nhds h0) (fun x hx=>d5PlaneAxis_derivative_value hW hf _ hx)
+  exact ⟨(show DifferentiableOn ℂ (fun x:ℂ=>f (p.1+x,p.2)) V from
+      fun z hz=>(hL z hz).differentiableWithinAt).analyticAt (hV.mem_nhds h0),
+    (hdG.analyticAt (hV.mem_nhds h0)).congr heq⟩
+
+private theorem d5PlaneAxis_analytic_left {W:Set (ℂ × ℂ)} (hW:IsOpen W)
+    {f:ℂ × ℂ→ℂ} (hf:d5CoeffSmooth W f) (p:ℂ × ℂ) (hp:p∈W):
+    AnalyticAt ℂ (fun y=>f (p.1,p.2+y)) 0∧
+      AnalyticAt ℂ (fun y=>deriv (fun z=>f (z,p.2+y)) p.1) 0:=by
+  exact d5PlaneAxis_analytic_right (hW.preimage continuous_swap)
+    (d5CoeffSmooth_swap hf) p.swap hp
+
+private theorem d5PlaneAxis_deriv_shift (f:ℂ→ℂ) (p:ℂ)
+    (hf:DifferentiableAt ℂ f p):
+    deriv (fun z=>f (p+z)) 0=deriv f p:=by
+  have hL:HasDerivAt (fun z:ℂ=>p+z) 1 0:=by
+    have e:(fun x:ℂ=>p+x)=((fun _:ℂ=>p)+id):=by funext x;rfl
+    rw [e]
+    simpa only [zero_add] using ((hasDerivAt_const (0:ℂ) p).add (hasDerivAt_id 0))
+  have hf':HasDerivAt f (deriv f p) ((fun z:ℂ=>p+z) 0):=by simpa only [add_zero] using hf.hasDerivAt
+  have h:=hf'.comp 0 hL
+  simpa only [mul_one,Function.comp_def] using h.deriv
+
+end ActualPlaneAxisAnalytic
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
