@@ -553,3 +553,32 @@ The static submission check passed with zero errors and warnings.
 The final documentation-only update changes no audited Lean source.
 The author checks are not substitutes for independent review of
 statement fidelity or external novelty.
+
+After the fourth independent read-only review
+(`20261228T154821Z-02ed4bbfc630`), the final witness comments and
+citation were corrected without changing a mathematical term.
+A nested-comment lexical comparison preserves every byte outside
+comments in both `Statement.lean` and
+`ExtremalMyersPerryWitness5.lean` (non-comment SHA-256
+`ea53a351b0992b7995516d09db6a26bd61de4a945adcfcf9533d7ca8a8c0b5c5`
+and
+`e2f6966cb2461655fda2ff379a1d723d7d0eab7f1c817e3a2c25f991266e6f36`,
+respectively). All other Lean source blobs and the proof terms
+are identical to the fully audited two-claim source. The
+synchronization with canonical main
+`f8a7f3d403ad2eca578ea288b09603a434a351ae` added an unrelated
+Lebesgue universal-covering migration. All official target-plan
+fields are identical, and exactly the two comment-corrected
+sources differ among the 353 local transitive import blobs.
+The toolchain, Lean configuration, review rules and verification
+infrastructure are unchanged. The full selected build at
+`3a039751681c963f89dc451cfd35d4591068f08f`
+again passed 3,557 jobs, zero warnings and errors; the full
+343-file compiled audit passed all 3,138 axiom reports with
+standard axioms only and no missing reports, disallowed axioms,
+errors or stderr. All 343 old/new results are exactly identical
+in theorem names, theorem types, axiom reports, expanded claim
+bodies, expanded claim definitions and external claim-dependency
+reports. The static gate passed with zero errors and warnings.
+This final documentation-only update records the verification
+and does not change any audited Lean source.
