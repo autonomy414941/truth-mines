@@ -1,3 +1,40 @@
+module
+
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeWedge
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVScalarMixed
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVChartConnection
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAtiyahProducts
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAmbientAtiyah
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVMatrixProducts
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeExtComparison
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTwoTermComplex
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceGluing
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceLocal
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionLocal
+
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBridge
+import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+
+import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVWeakSemiregularity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstruction
+
+namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum TensorProduct ExteriorAlgebra Matrix.Norms.Operator
+noncomputable section
+
+set_option synthInstance.maxHeartbeats 100000
+set_option maxHeartbeats 300000
+set_option backward.isDefEq.respectTransparency false
+
+
+
+
 
 section ThetaRelation
 
@@ -19,41 +56,27 @@ private theorem ttAntiCoord_leftWedge (d : Fin 3) :
 
 private theorem ttTheta_contraction_eq (x : PV) :
     (d4ThetaInterior hg x).val=ttThetaContraction hg x := by
-  apply covOf_injective 1
-  let X := fun j : Fin 3=>covOf (leftWedge (d4ActiveHoloArea hg j) (unitCov : Alt 0 PV))
-  let Y := fun j : Fin 3=>covOf (ttAntiCoord hg j)
-  have hA (j : Fin 3) : covInterior x (X j)=
-      covConstants ((-Complex.I/2 : ℂ)*ppavCoordZ hg j x) := by
-    dsimp only [X]
-    rw [covInterior_generator,d4ActiveHoloArea_I]
-    congr 1
-    change (1/2:ℂ)*((-Complex.I/2)*ppavCoordZ hg j x-
-      Complex.I*(Complex.I*((-Complex.I/2)*ppavCoordZ hg j x)))=_
-    linear_combination (-(1/2:ℂ)*((-Complex.I/2)*ppavCoordZ hg j x))*Complex.I_sq
-  have hB (j : Fin 3) : covInterior x (Y j)=0 := by
-    dsimp only [Y]
-    rw [ttAntiCoord_leftWedge,covInterior_generator,d4ActiveAnti_I]
-    have he : (1/2:ℂ)*(d4ActiveAnti hg j x-Complex.I*(-Complex.I*d4ActiveAnti hg j x))=0 := by
-      linear_combination (1/2:ℂ)*d4ActiveAnti hg j x*Complex.I_sq
-    rw [he,map_zero]
-  have h := congrArg (covInterior x) (d4ThetaRing_sum hg)
-  rw [covInterior_map_smul,map_sum] at h
-  have he (j : Fin 3) : covInterior x (covOf (leftWedge (d4ActiveHoloArea hg j) (unitCov : Alt 0 PV))*
-      covOf (leftWedge (d4ActiveAnti hg j) (unitCov : Alt 0 PV)))=
-      ((-Complex.I/2:ℂ)*ppavCoordZ hg j x) • Y j := by
-    rw [←ttAntiCoord_leftWedge,covInterior_gradeOne_mul]
-    change covInterior x (X j)*Y j-X j*covInterior x (Y j)=_
-    rw [hA,hB,mul_zero,sub_zero,covConstants_mul_all]
-  simp_rw [he] at h
-  rw [d4ThetaInterior_cov,show covOf (ppavPulledThetaCovector hg)=d4ThetaRing hg from rfl]
+  change holomorphicInterior x (ppavPulledThetaCovector hg)=ttThetaContraction hg x
+  have hsum := ppavEtaHodgeForm_sum_covector hg
+  rw [ppavThetaHodgeForm_covector] at hsum
+  change ∑ j : Fin 3,(ppavEtaHodgeForm hg j).covector=(2:ℂ) • ppavPulledThetaCovector hg at hsum
+  have h := congrArg (holomorphicInteriorCLM 1 x) hsum
+  rw [map_sum,map_smul] at h
+  simp only [holomorphicInteriorCLM_apply] at h
+  have hj (j : Fin 3) : holomorphicInterior x (ppavEtaHodgeForm hg j).covector=
+      ((-Complex.I/2:ℂ)*ppavCoordZ hg j x) • ttAntiCoord hg j := by
+    rw [d4Eta_covector_pair,←ttAntiCoord_leftWedge]
+    have he := holomorphicInterior_leftWedge_holo (d4ActiveHoloArea hg j) (d4ActiveHoloArea_I hg j)
+      (ttAntiCoord hg j) x
+    rw [holomorphicInterior_antiholomorphic_zero _ (ttAntiCoord_pure hg j) x] at he
+    have hz : leftWedge (d4ActiveHoloArea hg j) (0 : Alt 0 PV)=0 :=
+      map_zero (leftWedgeCLM (d4ActiveHoloArea hg j))
+    rw [hz,add_zero] at he
+    exact he
+  simp_rw [hj] at h
   apply (smul_right_injective _ (by norm_num : (2:ℂ)≠0))
-  rw [h]
-  change _=(2:ℂ) • covOf (∑ j : Fin 3, (-(Complex.I)/4*ppavCoordZ hg j x) • ttAntiCoord hg j)
-  rw [show covOf (∑ j : Fin 3, (-(Complex.I)/4*ppavCoordZ hg j x) • ttAntiCoord hg j)=
-      ∑ j : Fin 3, (-(Complex.I)/4*ppavCoordZ hg j x) • Y j by
-    change (DirectSum.of (fun k=>Alt k PV) 1) _ = _
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun j _=>covOf_smul _ _]
+  rw [←h]
+  change _=(2:ℂ) • (∑ j : Fin 3, (-(Complex.I)/4*ppavCoordZ hg j x) • ttAntiCoord hg j)
   rw [Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro j _
@@ -69,8 +92,9 @@ private theorem ttTheta_contraction_pure (x : PV) :
 private theorem ttTheta_pair_eq (u v : PV) :
     (d4ThetaPair hg u v).val=wedgeCovector (ttThetaContraction hg u) (ttThetaContraction hg v) := by
   rw [←ttTheta_contraction_eq,←ttTheta_contraction_eq]
-  apply covOf_injective 2
-  rw [d4ThetaPair_ring,covOf_mul]
+  ext w
+  rw [d4ThetaPair,pureCovectorWedge_apply]
+  congr 1
 
 private theorem ttAtA_diag_eval (x y t : PV) :
     ttEval (ttAtA hg x) y ![t]=Matrix.diagonal (fun i=>
@@ -105,7 +129,7 @@ private theorem ttTotal_bivector_relation (u v : PV) :
       ttScalarTotal hg (d4ThetaPair hg u v).val ((mem_torusPureCovectors_iff 0 2 _).mp (d4ThetaPair hg u v).property) := by
   apply Prod.ext
   · change (1/2:ℂ) • ((0 : ttSections A B 3)-0)=0-0-0
-    simp
+    rw [ttSec_sub_self,smul_zero,ttSec_sub_self,ttSec_sub_self]
   apply Prod.ext
   · apply Subtype.ext
     change (1/2:ℂ) • (ttWedge11 (ttAtA hg u) (ttAtA hg v)-ttWedge11 (ttAtA hg v) (ttAtA hg u))=
@@ -150,7 +174,10 @@ private theorem ttTotal_bivector_relation (u v : PV) :
       ttAtA_diag_eval,ttAtB_diag_eval,ttEval_zero,Matrix.smul_mul,Matrix.one_mul,
       Matrix.mul_diagonal]
     ext r i
-    simp only [Matrix.smul_apply,Matrix.sub_apply,smul_eq_mul,ttUntwisted_eval,ttAtV_axis_mul]
+    simp only [Matrix.smul_apply,Matrix.sub_apply,Matrix.mul_diagonal,Matrix.zero_apply,smul_eq_mul,ttUntwisted_eval,ttAtV_axis_mul]
     ring
 
 end ThetaRelation
+
+end
+end TruthMines.Results.WeakSemiregularityObstruction

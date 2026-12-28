@@ -1,3 +1,39 @@
+module
+
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeWedge
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVChartConnection
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAtiyahProducts
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAmbientAtiyah
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVMatrixProducts
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeExtComparison
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTwoTermComplex
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceGluing
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceLocal
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionLocal
+
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBridge
+import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+
+import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVWeakSemiregularity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstruction
+
+namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum TensorProduct ExteriorAlgebra Matrix.Norms.Operator
+noncomputable section
+
+set_option synthInstance.maxHeartbeats 100000
+set_option maxHeartbeats 300000
+set_option backward.isDefEq.respectTransparency false
+
+
+
+
 
 section NativeProductAssembly
 
@@ -15,6 +51,20 @@ local notation "wedge" => rawEndWedge L₀ E
 local notation "δ" => ttDifferential
 local instance : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
 local instance : IsZLattice ℝ L₀ := (ppavPeriodData g).fiberLattice 0
+local instance : ChartedSpace PV X := torusChartedSpace L₀
+local instance : IsManifold 𝓘(ℝ,PV) ∞ X := torus_isRealManifold L₀
+local instance : T2Space X := (ppavPeriodData g).fiberT2 0
+local instance : CompactSpace X := (ppavPeriodData g).fiberCompact 0
+local instance : IsManifold 𝓘(ℂ,PV) ∞ X :=
+  haveI : IsManifold 𝓘(ℂ,PV) (⊤ : ℕ∞ω) X := torus_isManifold L₀
+  IsManifold.of_le le_top
+local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℂ,PV) :=
+  ppavWitnessBundle_isHolomorphic g hg
+local instance : VectorBundle ℝ (Fin 4→ℂ) E :=
+  nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E)
+local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℝ,PV) :=
+  nativeSmoothBundleRealification («E»:=PV) (F:=Fin 4→ℂ) (V:=E)
+
 
 private theorem ttEntryDescend_eval {k : ℕ} (F : ttForm g 10 10 k) (x : X) (a b : Fin 4)
     (v : Fin k→PV) :
@@ -22,7 +72,10 @@ private theorem ttEntryDescend_eval {k : ℕ} (F : ttForm g 10 10 k) (x : X) (a 
       (ttA hg x (Quotient.out x)*ttEval F (Quotient.out x) v*ttB hg x (Quotient.out x)) a b := by
   change trivEntryLM L₀ E x (Q (Quotient.out x)) a b
       (ttDescend hg F (Q (Quotient.out x)) v)=_
-  rw [show Q (Quotient.out x)=x from Quotient.out_eq x,←nativeEndMatrix_apply,ttDescend_center]
+  rw [show Q (Quotient.out x)=x from Quotient.out_eq x]
+  have he := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℂ=>M a b) (ttDescend_center hg F x v)
+  rw [nativeEndMatrix_apply] at he
+  exact he
 
 private def ttDescendLM (k : ℕ) : ttForm g 10 10 k→ₗ[ℂ] RawEndForm L₀ E k where
   toFun := ttDescend hg
@@ -30,20 +83,18 @@ private def ttDescendLM (k : ℕ) : ttForm g 10 10 k→ₗ[ℂ] RawEndForm L₀ 
     apply ttNativeRaw_ext hg
     intro x a b
     ext v
-    rw [ttEntryDescend_eval,ttEval_add,Matrix.mul_add,Matrix.add_mul,Matrix.add_apply]
-    change _=trivEntryLM L₀ E x (Q (Quotient.out x)) a b
-      (ttDescend hg F (Q (Quotient.out x)) v+ttDescend hg H (Q (Quotient.out x)) v)
-    rw [map_add]
-    exact congrArg₂ (·+·) (ttEntryDescend_eval hg F x a b v).symm (ttEntryDescend_eval hg H x a b v).symm
+    change entryAlt L₀ E x a b (ttDescend hg (F+H)) (Quotient.out x) v=
+      entryAlt L₀ E x a b (ttDescend hg F+ttDescend hg H) (Quotient.out x) v
+    rw [entryAlt_add,Pi.add_apply,ContinuousAlternatingMap.add_apply,ttEntryDescend_eval,
+      ttEntryDescend_eval,ttEntryDescend_eval,ttEval_add,Matrix.mul_add,Matrix.add_mul,Matrix.add_apply]
   map_smul' c F := by
     apply ttNativeRaw_ext hg
     intro x a b
     ext v
-    rw [ttEntryDescend_eval,ttEval_smul,Matrix.mul_smul,Matrix.smul_mul,Matrix.smul_apply]
-    change _=trivEntryLM L₀ E x (Q (Quotient.out x)) a b
-      (c • ttDescend hg F (Q (Quotient.out x)) v)
-    rw [map_smul,←ttEntryDescend_eval]
-    rfl
+    change entryAlt L₀ E x a b (ttDescend hg (c • F)) (Quotient.out x) v=
+      entryAlt L₀ E x a b (c • ttDescend hg F) (Quotient.out x) v
+    rw [entryAlt_smul,Pi.smul_apply,ContinuousAlternatingMap.smul_apply,ttEntryDescend_eval,
+      ttEntryDescend_eval,ttEval_smul,Matrix.mul_smul,Matrix.smul_mul,Matrix.smul_apply]
 
 private theorem ttDescend_wedge11 (C D : ttSections A A 1)
     (hC : ttAP hg A 1 C=C) (hD : ttGA hg A 1 D=0) :
@@ -60,7 +111,9 @@ private theorem ttDescend_wedge11 (C D : ttSections A A 1)
   ext v
   have hv : v=![v 0,v 1] := by funext j; fin_cases j <;> rfl
   rw [hv,entryAlt_rawEndWedge L₀ E x a b _ _ _ htr,ContinuousAlternatingMap.sum_apply]
-  simp only [ttWedgeScalar_eval,ttEntryDescend_eval]
+  have hEntry (F : ttForm g 10 10 1) (a b : Fin 4) (t : Fin 1→PV) : entryAlt L₀ E x a b (ttDescend hg F) y t=
+      (ttA hg x y*ttEval F y t*ttB hg x y) a b := ttEntryDescend_eval hg F x a b t
+  simp only [ttWedgeScalar_eval,hEntry]
   rw [ttEntryDescend_eval,ttWedge11_eval,Matrix.mul_sub,Matrix.sub_mul,Matrix.sub_apply]
   have hm (u w : PV) :
       (ttA hg x y*ttEval C.val y ![u]*ttB hg x y)*
@@ -73,7 +126,6 @@ private theorem ttDescend_wedge11 (C D : ttSections A A 1)
       _=ttA hg x y*ttEval C.val y ![u]*(ttB hg x y*ttA hg x y*ttEval D.val y ![w])*ttB hg x y := by
         simp only [Matrix.mul_assoc]
       _=_ := by rw [hd]; simp only [Matrix.mul_assoc]
-  rw [←Finset.sum_sub_distrib] at *
   change (∑ j : Fin 4, ((ttA hg x y*ttEval C.val y ![v 0]*ttB hg x y) a j*
       (ttA hg x y*ttEval D.val y ![v 1]*ttB hg x y) j b -
       (ttA hg x y*ttEval C.val y ![v 1]*ttB hg x y) a j*
@@ -99,6 +151,7 @@ private theorem ttNativeAtProduct_homotopy (u v : PV) :
   let C := ttRetract hg 0 (ttAtTotal hg u)
   let D := ttRetract hg 0 (ttAtTotal hg v)
   rw [ttRawRetract₂_apply,ttDescendPure_D hg _ _ (ttProductHomotopy_right hg u v)]
+  rw [ttProjectedAtNative_val,ttProjectedAtNative_val]
   change ttDescend hg (ttRetract hg 1 (ttAtProductTotal hg u v)).val-
     wedge (ttDescend hg C.val) (ttDescend hg D.val)=_
   rw [ttDescend_wedge11 hg C D (ttRetract_P_right hg 0 _) (ttRetract_G_zero hg 0 _)]
@@ -130,7 +183,7 @@ private theorem ttNativeAtProduct_homotopy (u v : PV) :
     have h := congrArg (fun F : ttForm g 6 10 2=>ttEval F y ![w 0,w 1]) hG
     rw [ttEval_left,ttEval_zero] at h
     exact ppavKerProj_mul_of_ker h
-  rw [← Matrix.mul_assoc (P y) _ _,hp]
+  rw [hp]
 
 private theorem ttActualProduct_compare {ι : Type} [Fintype ι] [DecidableEq ι]
     (c : d4WitnessCharts hg ι) (u v : PV) :
@@ -143,3 +196,6 @@ private theorem ttActualProduct_compare {ι : Type} [Fintype ι] [DecidableEq ι
   abel
 
 end NativeProductAssembly
+
+end
+end TruthMines.Results.WeakSemiregularityObstruction
