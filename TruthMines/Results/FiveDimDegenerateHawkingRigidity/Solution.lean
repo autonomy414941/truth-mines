@@ -1,0 +1,20 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.BackwardRiccatiNodalCounterexample3
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeHawkingClaim2Packaging5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativePreparedIKVanishing5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExtremalMyersPerryWitness5
+
+namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
+
+public theorem smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity :
+    Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity :=
+  nativeHawking_claim2_of_vanishing5 (@nativePreparedIK_field_vanishes5)
+
+public theorem sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy :
+    Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy :=
+  sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy_proof
+
+end TruthMines.Results.FiveDimDegenerateHawkingRigidity
