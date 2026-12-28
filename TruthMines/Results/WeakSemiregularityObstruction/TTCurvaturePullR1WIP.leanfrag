@@ -1,0 +1,145 @@
+module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativePullProducts
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAtiyahPullComparison
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVFullCurvatureComparison
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTraceTransgression
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVGeneralEndD
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeBundlePull
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTotalPullback
+
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativePullback
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVChartConnection
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAtiyahProducts
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVAmbientAtiyah
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVMatrixProducts
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeExtComparison
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTwoTermComplex
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceGluing
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernTraceLocal
+import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionLocal
+
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBridge
+import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+
+import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVWeakSemiregularity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstruction
+
+namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open Bundle Set Filter Complex TruthMines.Core.Geometry.Hodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge
+open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
+open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
+open scoped BigOperators ContDiff Manifold Matrix Topology DirectSum TensorProduct ExteriorAlgebra Matrix.Norms.Operator
+noncomputable section
+
+set_option synthInstance.maxHeartbeats 100000
+set_option maxHeartbeats 300000
+set_option backward.isDefEq.respectTransparency false
+
+
+
+
+section CurvaturePull
+variable {g : ℕ} (hg : 3≤g)
+local notation "PV" => AbelianCover g
+local notation "L₀" => PolarizedPeriodData.L₀ (ppavPeriodData g)
+local notation "L₃" => PolarizedPeriodData.L₀ (ppavPeriodData 3)
+local notation "E" => ppavWitnessBundle g hg
+local notation "E₃" => ppavWitnessBundle 3 le_rfl
+local notation "pr" => ppavCoverProj g hg
+local notation "d" => bundleEndDolbeaultD L₀ E
+local notation "d₃" => bundleEndDolbeaultD L₃ E₃
+local notation "B₀" => Pi.basisFun ℂ (Fin g)
+local notation "X" => ComplexTorus L₀
+local notation "X₃" => ComplexTorus L₃
+local instance : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
+local instance : IsZLattice ℝ L₀ := (ppavPeriodData g).fiberLattice 0
+local instance : ChartedSpace PV X := torusChartedSpace L₀
+local instance : IsManifold 𝓘(ℝ,PV) ∞ X := torus_isRealManifold L₀
+local instance : T2Space X := (ppavPeriodData g).fiberT2 0
+local instance : CompactSpace X := (ppavPeriodData g).fiberCompact 0
+local instance : IsManifold 𝓘(ℂ,PV) ∞ X :=
+  haveI : IsManifold 𝓘(ℂ,PV) (⊤ : ℕ∞ω) X := torus_isManifold L₀
+  IsManifold.of_le le_top
+local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℂ,PV) := ppavWitnessBundle_isHolomorphic g hg
+local instance : VectorBundle ℝ (Fin 4→ℂ) E := nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E)
+local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℝ,PV) :=
+  nativeSmoothBundleRealification («E»:=PV) (F:=Fin 4→ℂ) (V:=E)
+local instance : DiscreteTopology L₃ := (ppavPeriodData 3).fiberDiscrete 0
+local instance : IsZLattice ℝ L₃ := (ppavPeriodData 3).fiberLattice 0
+local instance : ChartedSpace (AbelianCover 3) X₃ := torusChartedSpace L₃
+local instance : IsManifold 𝓘(ℝ,AbelianCover 3) ∞ X₃ := torus_isRealManifold L₃
+local instance : T2Space X₃ := (ppavPeriodData 3).fiberT2 0
+local instance : CompactSpace X₃ := (ppavPeriodData 3).fiberCompact 0
+local instance : IsManifold 𝓘(ℂ,AbelianCover 3) ∞ X₃ :=
+  haveI : IsManifold 𝓘(ℂ,AbelianCover 3) (⊤ : ℕ∞ω) X₃ := torus_isManifold L₃
+  IsManifold.of_le le_top
+local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₃ 𝓘(ℂ,AbelianCover 3) := ppavWitnessBundle_isHolomorphic 3 le_rfl
+local instance : VectorBundle ℝ (Fin 4→ℂ) E₃ := nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E₃)
+local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E₃ 𝓘(ℝ,AbelianCover 3) :=
+  nativeSmoothBundleRealification («E»:=AbelianCover 3) (F:=Fin 4→ℂ) (V:=E₃)
+
+private theorem ttCurvaturePullDifference {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (c : d4WitnessCharts hg ι) (c₃ : d4WitnessCharts (g:=3) le_rfl κ) :
+    ∃ Δ : RawEndForm L₀ E 1, rawEndSmoothPure L₀ E 1 Δ ∧
+      ttEndD hg Δ=atiyahCurvatureForm L₀ E c-ttNativePull hg (atiyahCurvatureForm L₃ E₃ c₃) := by
+  let A := atiyahCurvatureForm L₀ E c
+  let K := ttNativePull hg (atiyahCurvatureForm L₃ E₃ c₃)
+  have hA : rawEndSmoothPure L₀ E 1 A := atiyahCurvatureForm_mem_pure L₀ E c
+  have hK : rawEndSmoothPure L₀ E 1 K := ttNativePull_smoothPure hg _ (atiyahCurvatureForm_mem_pure L₃ E₃ c₃)
+  let X (i : Fin g) : BundleEndPureForm L₀ E 0 0 :=
+    ttAtDiffNative hg c (B₀ i)-ttNativePullPure hg 0 (ttAtDiffNative (g:=3) le_rfl c₃ (pr (B₀ i)))
+  have he (i : Fin g) : rawEndHoloInterior L₀ E (B₀ i) (A-K)=d 0 0 (X i) := by
+    let x := B₀ i
+    let ξ := ttAtDiffNative (g:=3) le_rfl c₃ (pr x)
+    have hξ := ttActualAtNative_compare (g:=3) le_rfl c₃ (pr x)
+    have hDξ : rawEndSmoothPure L₃ E₃ 0 (d₃ 0 0 ξ) := by
+      have h : d₃ 0 0 ξ=(ttActualAtNative (g:=3) le_rfl c₃ (pr x)).val-
+        (ttProjectedAtNative (g:=3) le_rfl (pr x)).val := by
+        change _=_
+        rw [hξ]
+        abel
+      rw [h]
+      exact ttRawSmoothPure_sub (g:=3) le_rfl (ttActualAtNative (g:=3) le_rfl c₃ (pr x)).property
+        (ttProjectedAtNative (g:=3) le_rfl (pr x)).property
+    have hpull := ttNativePull_D hg ξ hDξ
+    change rawEndHoloInterior L₀ E x (A-K)=d 0 0 (ttAtDiffNative hg c x-ttNativePullPure hg 0 ξ)
+    unfold A K
+    rw [map_sub,ttNativePull_holoInterior,map_sub,hpull]
+    change (ttActualAtNative hg c x).val-ttNativePull hg (ttActualAtNative (g:=3) le_rfl c₃ (pr x)).val=_
+    rw [ttActualAtNative_compare hg c x,hξ,ttNativePull_linear_add,←ttProjectedAt_pull hg x]
+    abel
+  refine ttFullCurvatureDiff hg A K hA hK (fun i=>(X i).val) (fun i=>(X i).property) ?_ ?_
+  · intro i
+    have h := he i
+    rw [ttEndD_eq_native,←h,map_sub]
+    exact ttRawSmoothPure_sub hg (ttActualAtNative hg c (B₀ i)).property
+      (by rw [show rawEndHoloInterior L₀ E (B₀ i) K=ttNativePull hg (ttActualAtNative (g:=3) le_rfl c₃ (pr (B₀ i))).val from ttNativePull_holoInterior hg _ _];
+          exact ttNativePull_smoothPure hg _ (ttActualAtNative (g:=3) le_rfl c₃ (pr (B₀ i))).property)
+  · intro i
+    rw [ttEndD_eq_native]
+    exact he i
+
+private theorem ttCurvaturePull_closed {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (c : d4WitnessCharts hg ι) (c₃ : d4WitnessCharts (g:=3) le_rfl κ) :
+    rawEndCenterClosed L₀ E (ttNativePull hg (atiyahCurvatureForm L₃ E₃ c₃)) := by
+  obtain ⟨Δ,hΔ,hD⟩ := ttCurvaturePullDifference hg c c₃
+  let A := atiyahCurvatureForm L₀ E c
+  let K := ttNativePull hg (atiyahCurvatureForm L₃ E₃ c₃)
+  have hA : rawEndSmoothPure L₀ E 1 A := atiyahCurvatureForm_mem_pure L₀ E c
+  have hK : rawEndSmoothPure L₀ E 1 K := ttNativePull_smoothPure hg _ (atiyahCurvatureForm_mem_pure L₃ E₃ c₃)
+  have hAc : rawEndCenterClosed L₀ E A :=
+    (bundleEndD_eq_zero_iff_center L₀ E ⟨A,hA⟩).mp (atiyahCurvatureForm_D_zero L₀ E c)
+  have hDc := ttEndD_closed hg Δ (by decide : 1≤1) hΔ
+  rw [hD] at hDc
+  have h := ttEndD_zero_of_closed hg _ hDc
+  change ttEndD hg (A-K)=0 at h
+  rw [sub_eq_add_neg,ttEndD_add hg hA (ttRawSmoothPure_neg hg hK),ttEndD_neg hg K hK,
+    ttEndD_zero_of_closed hg A hAc,zero_add,neg_eq_zero] at h
+  exact ttEndD_closed_of_zero hg K h
+
+end CurvaturePull
+end
+end TruthMines.Results.WeakSemiregularityObstruction
