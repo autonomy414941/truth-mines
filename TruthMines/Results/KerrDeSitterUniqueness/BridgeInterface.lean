@@ -111,22 +111,6 @@ theorem horizonAreaRight_eq_horizonAreaFromConformal
     (S : TwoHorizonStationaryAxisymmetricDeSitterSpacetime4) :
     S.horizonAreaRight = horizonAreaFromConformal 0 Real.pi Real.pi S.V S.a := rfl
 
-/-- Global exterior Petrov Type-D predicate (`T₁ = T₂ = 0`, `E ≠ 0`, `N_± / E = -1`) bridging
-`D4` / `D6` to `D2`'s 4D equivariant Kerr–de Sitter / Kerr–Nariai metric classification. -/
-def SatisfiesPetrovTypeDOnExterior
-    (S : TwoHorizonStationaryAxisymmetricDeSitterSpacetime4)
-    (Y lam : OrbitPlane → ℝ) : Prop :=
-  ∀ p ∈ Ioo (0 : ℝ) Real.pi ×ˢ Ioo (0 : ℝ) Real.pi,
-    coulombFrameDefectT1 S.μ S.U S.V S.a Y lam p = 0 ∧
-    coulombFrameDefectT2 S.μ S.U S.V S.a Y lam p = 0 ∧
-    coulombTypeDDefectMp S.μ S.Λ S.U S.V S.a Y lam p = 0 ∧
-    coulombTypeDDefectMm S.μ S.Λ S.U S.V S.a Y lam p = 0 ∧
-    wirtingerSelfDualWeyl S.μ S.Λ S.U S.V S.a Y p ≠ 0 ∧
-    coulombWeylNp S.μ S.U S.V S.a Y lam p /
-      wirtingerSelfDualWeyl S.μ S.Λ S.U S.V S.a Y p = -1 ∧
-    coulombWeylNm S.μ S.U S.V S.a Y lam p /
-      wirtingerSelfDualWeyl S.μ S.Λ S.U S.V S.a Y p = -1
-
 /-- Exact classification conclusion for an individual spacetime `S` in part (1) of the frozen
 flagship claim `Claim.stationaryAxisymmetricTwoHorizonKerrDeSitterUniqueness` (`d09765d294`). -/
 def FlagshipSpacetimeClassification

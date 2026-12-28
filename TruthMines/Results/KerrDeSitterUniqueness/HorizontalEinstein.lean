@@ -54,7 +54,7 @@ private theorem raw_horizontal (S:Space) {p:OrbitPlane}(hp:p∈Exterior)(i j:Orb
   rw [E] at h
   rw [←h]
   simp [Fintype.sum_sum_type,Fin.sum_univ_two,horizRic,horizGamma,baseΓ,shape,
-    slotD,orbitChristoffel,blockSymbol]
+    orbitSlotDerivative,orbitBlockChristoffel,blockSymbol]
   ring
 
 private def shapeJet (u v z du dv dz:ℝ):OrbitMatrix :=

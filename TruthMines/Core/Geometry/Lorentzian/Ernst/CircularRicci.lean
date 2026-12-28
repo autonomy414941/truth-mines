@@ -410,6 +410,55 @@ private theorem zeroCyclicRate (g : PseudoRiemannianMetric I₀ X)
   rw [(actualCoefficient_eq_symbol_germ g D hgm ht c hc reg hp hy hrep a a (.inr i)).fderiv_eq]
   cases a <;> simp [blockSymbol]
 
+/-- Levi-Civita coefficients evaluated on the orbit plane of a circular metric. -/
+def orbitBlockChristoffel (Q G : OrbitPlane → OrbitMatrix) (p : OrbitPlane)
+    (a i j : CircularSlot) : ℝ :=
+  blockSymbol (Q p)⁻¹ (G p)⁻¹ (firstBlock Q p) (firstBlock G p) a i j
+
+/-- A coordinate derivative of an orbit function. Its cyclic derivatives
+vanish, since the underlying representative factors through the orbit plane. -/
+def orbitSlotDerivative (a : CircularSlot) (f : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  match a with
+  | .inl b => fderiv ℝ f p (planarBasis b)
+  | .inr _ => 0
+
+/-- All entries of the actual spacetime Ricci tensor in a circular chart.
+The derivatives are on the two-dimensional orbit plane. In particular the
+horizontal entries retain the trace-free Einstein equations, which cannot
+simply be inferred from the determinant and the cyclic trace. -/
+theorem native_ricci_all_blocks (g : PseudoRiemannianMetric I₀ X)
+    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
+    (hgm : g.Compatible D) (ht : D.torsion = 0)
+    (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn SpacetimeModel ∞ D.toFun U)
+    (c : OpenPartialHomeomorph X SpacetimeModel) (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
+    {Q G : OrbitPlane → OrbitMatrix} {U : Set OrbitPlane} (reg : RegularBlocks Q G U)
+    {p : X} (hp : p ∈ c.source) (hy : proj (c p) ∈ U)
+    (hrep : blockMetric g c =ᶠ[𝓝 (c p)] blockRepresentative Q G)
+    (hd : ∀ a i j, DifferentiableAt ℝ (fun y=>orbitBlockChristoffel Q G y a i j) (proj (c p)))
+    (i j : CircularSlot) :
+    let y:=proj (c p)
+    let C:=orbitBlockChristoffel Q G
+    CurvatureOperator.ricciTensor D hreg ht p (coordinateField c j p) (coordinateField c i p) =
+      ∑ a, (orbitSlotDerivative a (fun x=>C x a i j) y -
+        orbitSlotDerivative i (fun x=>C x a a j) y +
+        ∑ b, (C y b i j*C y a a b-C y b a j*C y a i b)) := by
+  dsimp only
+  have hC (a b k : CircularSlot) :
+      AtlasChart.connectionCoefficient chartModelBasis c D p a b k =
+        orbitBlockChristoffel Q G (proj (c p)) a b k :=
+    actualCoefficient_eq_symbol g D hgm ht c hc reg hp hy hrep a b k
+  have dC (r a b k : CircularSlot) :
+      AtlasChart.connectionCoefficientRate chartModelBasis c D p r a b k =
+        orbitSlotDerivative r (fun y=>orbitBlockChristoffel Q G y a b k) (proj (c p)) := by
+    unfold AtlasChart.connectionCoefficientRate
+    rw [chartModelBasis_apply]
+    rw [(actualCoefficient_eq_symbol_germ g D hgm ht c hc reg hp hy hrep a b k).fderiv_eq]
+    exact lift_derivative (fun y=>orbitBlockChristoffel Q G y a b k) (c p) (hd a b k) r
+  have hh:=AtlasChart.ricciTensor_basis chartModelBasis c hc D hreg ht hp i j
+  simp only [chartModelBasis_apply] at hh
+  rw [hh]
+  simp only [dC,hC]
+
 open Matrix
 def sym2 (a b c : ℝ) : OrbitMatrix := !![a,b;b,c]
 

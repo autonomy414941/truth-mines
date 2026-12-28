@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.AreaMetricAndSlowRotation
+public import TruthMines.Results.KerrDeSitterUniqueness.FrameDefectDirichletUniqueness
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -65,7 +66,7 @@ open Complex MeasureTheory Set Filter
 open scoped Topology ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
-open TruthMines.Core.Geometry.Lorentzian.Ernst.KerrDeSitter
+open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
 
 /-! ### 1. Pure Complex-Ring Algebraic Identities for `(B1)`, `(B2)`, and Complex Weyl Bochner -/
@@ -1234,42 +1235,8 @@ theorem einstein_implies_full_frame_defect_and_bochner_system
 /-! ### 3. Elementary Jordan/Exponential Estimates, 2D Corner MVT, and Cotangent Pole Cancellation -/
 
 private theorem jordan_sin_lower_bound {t : ℝ} (ht : t ∈ Icc 0 (Real.pi / 2)) :
-    (2 / Real.pi) * t ≤ Real.sin t := by
-  let f : ℝ → ℝ := fun s => (2 / Real.pi) * s - Real.sin s
-  have hf_cont : ContinuousOn f (Icc 0 (Real.pi / 2)) :=
-    ((continuous_const.mul continuous_id).sub Real.continuous_sin).continuousOn
-  have hne : (Icc 0 (Real.pi / 2)).Nonempty := ⟨0, le_rfl, (half_pos Real.pi_pos).le⟩
-  rcases isCompact_Icc.exists_isMaxOn hne hf_cont with ⟨t₀, ht₀, hmax⟩
-  suffices h0 : f t₀ ≤ 0 by
-    have hle := (hmax ht).trans h0
-    dsimp only [f] at hle
-    linarith
-  rcases eq_or_lt_of_le ht₀.1 with rfl | hpos
-  · dsimp only [f]; simp
-  · rcases eq_or_lt_of_le ht₀.2 with rfl | hlt
-    · dsimp only [f]
-      have hpi_ne : Real.pi ≠ 0 := Real.pi_pos.ne'
-      rw [Real.sin_pi_div_two]
-      field_simp [hpi_ne]; norm_num
-    · exfalso
-      have hfc2 : ContDiffAt ℝ 2 f t₀ :=
-        ((contDiff_const.mul contDiff_id).sub Real.contDiff_sin).contDiffAt
-      have htest := deriv_zero_and_second_deriv_nonpos_of_interior_max
-        hpos hlt hfc2 (fun s hs => hmax hs)
-      have hdf1 : deriv f = fun s => (2 / Real.pi) - Real.cos s := by
-        funext s
-        have hd : HasDerivAt f ((2 / Real.pi) * 1 - Real.cos s) s :=
-          HasDerivAt.sub ((hasDerivAt_id s).const_mul (2 / Real.pi)) (Real.hasDerivAt_sin s)
-        rw [hd.deriv]; ring
-      have hdf2 : deriv (deriv f) t₀ = Real.sin t₀ := by
-        rw [hdf1]
-        have hd : HasDerivAt (fun s => (2 / Real.pi) - Real.cos s) (0 - -Real.sin t₀) t₀ :=
-          HasDerivAt.sub (hasDerivAt_const t₀ (2 / Real.pi)) (Real.hasDerivAt_cos t₀)
-        rw [hd.deriv]; ring
-      rw [hdf2] at htest
-      have hsin_pos : 0 < Real.sin t₀ :=
-        Real.sin_pos_of_pos_of_lt_pi hpos (by linarith [Real.pi_pos])
-      linarith [htest.2]
+    (2 / Real.pi) * t ≤ Real.sin t :=
+  Real.mul_le_sin ht.1 ht.2
 
 private theorem dist_edge_le_half_pi_sin {t : ℝ} (ht : t ∈ Icc 0 Real.pi) :
     (t ≤ Real.pi / 2 → t ≤ (Real.pi / 2) * Real.sin t) ∧
@@ -2163,68 +2130,6 @@ private theorem coulombCotCancelY_value_and_deriv_bounds
   calc |coulombCotCancelX s lam₀_sw (p.2, p.1)|
       ≤ C * (Real.sin p.2 * Real.sin p.1) := hCp.1
     _ = C * (Real.sin p.1 * Real.sin p.2) := by ring
-
-/-- **Constructive Boyer–Lindquist Kerr–de Sitter Spin Subextremality and Nonsingular
-Dirichlet Carter–Coulomb Boost**:
-1. Across the entire 3-root Vieta parameter cone (`0 < l`, `0 ≤ r_m ≤ r_+ ≤ r_c`, `0 < r_+`),
-   the Kerr–de Sitter spin satisfies `a² < r_+²` and `l a² < 1 / 4`;
-2. At every point `p = (r, u)` with `0 < r`, `u² ≤ 1`, and `0 ≤ Δ_r(r)` (`0 ≤ Λ`, `0 ≤ M`),
-   the Carter principal-tetrad boost components `P = (r² + a²) √Δ_u` and
-   `Q = a √((1 - u²) Δ_r)` satisfy
-   `P² - Q² = kdsMetricA Λ M a p = Σ (r² + a²) Ξ + 2 M r a² (1 - u²) > 0`
-   (nonsingular across both black hole and cosmological ergoregions and right up to `∂D`),
-   with `Q = 0` (`λ_KdS = 0`) on all horizons (`Δ_r = 0`) and polar axes (`u² = 1`). -/
-theorem kds_subextremal_spin_lt_horizon_and_coulomb_boost_pos
-    {l rm rp rc a2 : ℝ}
-    (hl : 0 < l) (hrm : 0 ≤ rm) (hm_le_p : rm ≤ rp) (hrp : 0 < rp) (hp_le_c : rp ≤ rc)
-    (ha2 : a2 = l * (rm * rp * rc * (rm + rp + rc)))
-    (h1 : 1 = l * (rm ^ 2 + rp ^ 2 + rc ^ 2 + rm * rp + rm * rc + rp * rc) + l * a2) :
-    (a2 < rp ^ 2 ∧ l * a2 < 1 / 4) ∧
-    ∀ (Λ M a : ℝ) (p : OrbitPlane),
-      0 ≤ Λ → 0 ≤ M → 0 < p.1 → p.2 ^ 2 ≤ 1 → 0 ≤ kdsDeltaR Λ M a p →
-      let Pkds := (p.1 ^ 2 + a ^ 2) * Real.sqrt (kdsDeltaU Λ a p)
-      let Qkds := a * Real.sqrt (kdsPolarB p * kdsDeltaR Λ M a p)
-      Pkds ^ 2 - Qkds ^ 2 = kdsMetricA Λ M a p ∧
-      kdsMetricA Λ M a p =
-        kdsSigma a p * (p.1 ^ 2 + a ^ 2) * kdsXi Λ a +
-          2 * M * p.1 * a ^ 2 * kdsPolarB p ∧
-      0 < Pkds ^ 2 - Qkds ^ 2 ∧
-      ((kdsDeltaR Λ M a p = 0 ∨ p.2 ^ 2 = 1) → Qkds = 0) := by
-  have hrc : 0 < rc := lt_of_lt_of_le hrp hp_le_c
-  refine ⟨⟨kds_spin_sq_lt_horizon_sq hl hrm hm_le_p hrp hrc ha2 h1,
-           kds_vieta_la2_lt_quarter hl hrm hm_le_p hrp hp_le_c ha2 h1⟩, ?_⟩
-  intro Λ M a p hΛ hM hr hu hDr
-  dsimp only
-  have hDu_pos : 0 < kdsDeltaU Λ a p := kdsDeltaU_pos hΛ a p
-  have hb_nn : 0 ≤ kdsPolarB p := by unfold kdsPolarB; linarith
-  have hPsq : ((p.1 ^ 2 + a ^ 2) * Real.sqrt (kdsDeltaU Λ a p)) ^ 2 =
-      (p.1 ^ 2 + a ^ 2) ^ 2 * kdsDeltaU Λ a p := by
-    rw [mul_pow, Real.sq_sqrt hDu_pos.le]
-  have hQsq : (a * Real.sqrt (kdsPolarB p * kdsDeltaR Λ M a p)) ^ 2 =
-      a ^ 2 * (kdsPolarB p * kdsDeltaR Λ M a p) := by
-    rw [mul_pow, Real.sq_sqrt (mul_nonneg hb_nn hDr)]
-  have hPQ : ((p.1 ^ 2 + a ^ 2) * Real.sqrt (kdsDeltaU Λ a p)) ^ 2 -
-      (a * Real.sqrt (kdsPolarB p * kdsDeltaR Λ M a p)) ^ 2 =
-      kdsMetricA Λ M a p := by
-    rw [hPsq, hQsq]; unfold kdsMetricA; ring
-  have hA_expand : kdsMetricA Λ M a p =
-      kdsSigma a p * (p.1 ^ 2 + a ^ 2) * kdsXi Λ a +
-        2 * M * p.1 * a ^ 2 * kdsPolarB p := by
-    unfold kdsMetricA kdsDeltaU kdsPolarB kdsDeltaR kdsSigma kdsXi; ring
-  have hA_pos : 0 < kdsMetricA Λ M a p := by
-    rw [hA_expand]
-    have hSig : 0 < kdsSigma a p := kdsSigma_pos hr
-    have hXi : 0 < kdsXi Λ a := kdsXi_pos hΛ a
-    have hr2a2 : 0 < p.1 ^ 2 + a ^ 2 := add_pos_of_pos_of_nonneg (sq_pos_of_pos hr) (sq_nonneg a)
-    have ht1 : 0 < kdsSigma a p * (p.1 ^ 2 + a ^ 2) * kdsXi Λ a :=
-      mul_pos (mul_pos hSig hr2a2) hXi
-    have ht2 : 0 ≤ 2 * M * p.1 * a ^ 2 * kdsPolarB p := by positivity
-    linarith
-  refine ⟨hPQ, hA_expand, by linarith, fun hbnd => ?_⟩
-  rcases hbnd with hDr0 | hu1
-  · rw [hDr0, mul_zero, Real.sqrt_zero, mul_zero]
-  · have hb0 : kdsPolarB p = 0 := by unfold kdsPolarB; linarith
-    rw [hb0, zero_mul, Real.sqrt_zero, mul_zero]
 
 /-! ### 5. Automatic Horizon Zeroth Law, Axis Conical-Ratio Constancy, `N = 2` Gauss–Bonnet Weyl Positivity, and End-to-End Two-Horizon Petrov Type-D Uniqueness -/
 
@@ -3928,77 +3833,6 @@ theorem smoothTwoHorizon_reE_or_negativeBarrier_petrovTypeD
     rcases theorem11_negative_reE_barrier_coercive hn2_pos hL_le hSz_le hjz_le with
       ⟨h11, h22, hdet, _⟩
     exact ⟨h11, h22, hdet⟩
-
-/-- **End-to-End Two-Horizon Unconditional Non-Perturbative Slow-Rotation Petrov Type-D Uniqueness**:
-For every `SmoothTwoHorizonConformalEinstein μ Λ U V a Y lam` (`0 < Ab`, `0 < Ac`,
-`|J| ≤ slowRotationThresholdJ0 Λ Ab Ac = 10⁻²³ Λ³ min(Ab, Ac)⁴`) satisfying the Theorem 15/16
-area-metric twist bound `‖j_z(p)‖² ≤ (1 / 4) (K |J| / (Λ² √Λ min(Ab, Ac)⁴))² e^{2a(p)}`
-(`|j|_{h₂}² = 4 e^{-2a} ‖j_z‖²`) and Theorem 16(a) Duhamel negative-`Re E` floor
-`-(u + 2 θ + (41 / 10) θ N_*) Λ ≤ (E p).re` (`θ = 1 / 100`, `0 ≤ u ≤ 21 / 1000`),
-`T₁ ≡ 0`, `T₂ ≡ 0`, `E ≠ 0` everywhere on `(0, π)²`, and the exterior is globally Petrov Type D. -/
-theorem smoothTwoHorizon_slowRotation_petrovTypeD
-    {μ Λ Ab Ac J u : ℝ} {U V a Y lam : OrbitPlane → ℝ}
-    (hS : SmoothTwoHorizonConformalEinstein μ Λ U V a Y lam)
-    (hAb : 0 < Ab) (hAc : 0 < Ac)
-    (hJ : |J| ≤ slowRotationThresholdJ0 Λ Ab Ac)
-    (hu_nn : 0 ≤ u) (hu_le : u ≤ 21 / 1000)
-    (hjz_bound : ∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
-      let K : ℝ := (13 / 10) * (10 : ℝ) ^ 22;
-      let j_sup := K * |J| / (Λ ^ 2 * Real.sqrt Λ * (min Ab Ac) ^ 4);
-      Complex.normSq (wirtingerTwist μ V Y p) ≤ (1 / 4) * j_sup ^ 2 * Real.exp (2 * a p))
-    (hReE_floor : ∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
-      let θ : ℝ := 1 / 100;
-      let x₀ := (123 / 20) * Real.pi ^ 2 * θ / (1 - 2 * θ);
-      let Nstar := Real.pi / ((1 - x₀) * Real.sqrt (1 - 2 * θ));
-      -(u + 2 * θ + (41 / 10) * θ * Nstar) * Λ ≤
-        (wirtingerSelfDualWeyl μ Λ U V a Y p).re) :
-    ∀ p ∈ Ioo 0 Real.pi ×ˢ Ioo 0 Real.pi,
-      let T₁ := coulombFrameDefectT1 μ U V a Y lam
-      let T₂ := coulombFrameDefectT2 μ U V a Y lam
-      let Mp := coulombTypeDDefectMp μ Λ U V a Y lam
-      let Mm := coulombTypeDDefectMm μ Λ U V a Y lam
-      let E := wirtingerSelfDualWeyl μ Λ U V a Y
-      let Np := coulombWeylNp μ U V a Y lam
-      let Nm := coulombWeylNm μ U V a Y lam
-      T₁ p = 0 ∧ T₂ p = 0 ∧ Mp p = 0 ∧ Mm p = 0 ∧ E p ≠ 0 ∧
-      Np p / E p = -1 ∧ Nm p / E p = -1 ∧ (Np p / E p) * (Nm p / E p) = 1 := by
-  have hΛ : 0 < Λ := hS.2.1
-  rcases theorem16b_slow_rotation_threshold_scaling hΛ hAb hAc hJ with ⟨_, hjsup_sq⟩
-  rcases theorem16a_gap_closure_and_coercivity (θ := 1 / 100) hΛ
-    (by norm_num) le_rfl hu_nn hu_le with ⟨_, _, _, _, _, _, _, hCoerc16⟩
-  refine smoothTwoHorizon_omega_coercive_petrovTypeD hS (fun _ => 0)
-    (ComplexContDiffOn.const 1 0 _)
-    ⟨0, le_rfl, fun p _ => by simp⟩ ?_
-  intro p hp
-  dsimp only
-  rw [dbarConformal_const μ 0 p]
-  have he2a_pos : 0 < Real.exp (2 * a p) := Real.exp_pos _
-  have hjz_θ : Complex.normSq (wirtingerTwist μ V Y p) ≤ (1 / 100) * Λ * Real.exp (2 * a p) := by
-    have h1 := hjz_bound p hp
-    dsimp only at h1
-    have h2 : (1 / 4) * ((13 / 10 : ℝ) * 10 ^ 22 * |J| / (Λ ^ 2 * Real.sqrt Λ * min Ab Ac ^ 4)) ^ 2 *
-        Real.exp (2 * a p) ≤ (1 / 4) * (4 * (1 / 100) * Λ) * Real.exp (2 * a p) :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hjsup_sq (by norm_num)) he2a_pos.le
-    linarith
-  have hE_re_id : Real.exp (2 * a p) * (wirtingerSelfDualWeyl μ Λ U V a Y p).re =
-      wirtingerCosmoWeightSq μ Λ U V a p -
-        Complex.normSq (wirtingerRatioGrad μ U V p) +
-        Complex.normSq (wirtingerTwist μ V Y p) := by
-    unfold wirtingerSelfDualWeyl
-    rw [Complex.re_ofReal_mul, ← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
-    simp only [Complex.sub_re, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-      Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.I_re, Complex.I_im,
-      Complex.normSq_apply]
-    ring
-  have hfl := mul_le_mul_of_nonneg_right (hReE_floor p hp) he2a_pos.le
-  have hSz_bd : Complex.normSq (wirtingerRatioGrad μ U V p) ≤
-      wirtingerCosmoWeightSq μ Λ U V a p + Complex.normSq (wirtingerTwist μ V Y p) +
-        (u + 2 * (1 / 100) + (41 / 10) * (1 / 100) *
-          (Real.pi / ((1 - (123 / 20) * Real.pi ^ 2 * (1 / 100) / (1 - 2 * (1 / 100))) *
-            Real.sqrt (1 - 2 * (1 / 100))))) * Λ * Real.exp (2 * a p) := by
-    linarith
-  exact hCoerc16 (Real.exp (2 * a p)) (wirtingerAreaGrad μ U V p)
-    (wirtingerRatioGrad μ U V p) (wirtingerTwist μ V Y p) he2a_pos hjz_θ hSz_bd
 
 /-- **End-to-End Two-Horizon All-Spin Four-Current `(J₁, J₂)` Petrov Type-D Uniqueness**:
 For any `SmoothTwoHorizonConformalEinstein μ Λ U V a Y lam` and Four-Current parameters

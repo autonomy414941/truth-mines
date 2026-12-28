@@ -1,0 +1,304 @@
+module
+
+public import TruthMines.Results.KerrDeSitterUniqueness.ReducedConformalDefinitions
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RectangleExhaustion
+
+/-! # The concrete conformal frame fields and scalar area-metric vocabulary
+
+These definitions are the actual log-free chiral fields of the
+Einstein system. They isolate the curvature calculation from the
+independent constructive identification of exact model metrics. -/
+
+@[expose] public noncomputable section
+set_option backward.isDefEq.respectTransparency false
+open Complex MeasureTheory Matrix Set
+open TruthMines.Core.Geometry.Lorentzian.Ernst
+open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
+open TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
+open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
+namespace TruthMines.Results.KerrDeSitterUniqueness
+
+/-- Anisotropic flat conformal metric weights `(μ⁻², 1)` on `OrbitPlane`. -/
+def conformalWeights (μ : ℝ) : Fin 2 → OrbitPlane → ℝ
+  | 0 => fun _ => μ⁻¹ ^ 2
+  | 1 => fun _ => 1
+
+abbrev shrunkRectBoundaryFlux := TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.shrunkRectBoundaryFlux
+
+/-! ### 2. Complex Wirtinger Operators, Coulomb-Gauge Frame Defects, and Four-Current Definitions -/
+
+/-- Complex holomorphic Wirtinger operator
+`∂_μ F = (1 / 2) (μ⁻¹ ∂_x F - i ∂_y F)` in isothermal coordinates `z = μ x + i y`. -/
+def dzConformal (μ : ℝ) (F : OrbitPlane → ℂ) (p : OrbitPlane) : ℂ :=
+  (1 / 2 : ℂ) *
+    ((μ⁻¹ : ℂ) *
+        ((dxConformal (fun q => (F q).re) p : ℂ) +
+          Complex.I * (dxConformal (fun q => (F q).im) p : ℂ)) -
+      Complex.I *
+        ((dyConformal (fun q => (F q).re) p : ℂ) +
+          Complex.I * (dyConformal (fun q => (F q).im) p : ℂ)))
+
+/-- Complex antiholomorphic Cauchy–Riemann operator
+`∂̄_μ F = (1 / 2) (μ⁻¹ ∂_x F + i ∂_y F)` in isothermal coordinates `z = μ x + i y`. -/
+def dbarConformal (μ : ℝ) (F : OrbitPlane → ℂ) (p : OrbitPlane) : ℂ :=
+  (1 / 2 : ℂ) *
+    ((μ⁻¹ : ℂ) *
+        ((dxConformal (fun q => (F q).re) p : ℂ) +
+          Complex.I * (dxConformal (fun q => (F q).im) p : ℂ)) +
+      Complex.I *
+        ((dyConformal (fun q => (F q).re) p : ℂ) +
+          Complex.I * (dyConformal (fun q => (F q).im) p : ℂ)))
+
+/-- Weights `((1/2) μ⁻¹, -(1/2))` realizing `(dbarConformal μ F p).re` as a 2D weighted divergence. -/
+def dbarRealFluxWeights (μ : ℝ) : Fin 2 → OrbitPlane → ℝ
+  | 0 => fun _ => (1 / 2 : ℝ) * μ⁻¹
+  | 1 => fun _ => -(1 / 2 : ℝ)
+
+/-- Real 2-vector `(Re F, Im F)` associated with a complex field `F` on `OrbitPlane`. -/
+def complexReImVec (F : OrbitPlane → ℂ) : Fin 2 → OrbitPlane → ℝ
+  | 0 => fun p => (F p).re
+  | 1 => fun p => (F p).im
+
+/-- Real 2D flux vector realizing `Re(∂̄_μ J₁ + ∂_μ J₂)` as `weightedDivergence directions (dbarRealFluxWeights μ)`:
+note `Re(∂_μ J₂) = Re(∂̄_μ (conj J₂))`, so `Re(∂̄_μ J₁ + ∂_μ J₂) = Re(∂̄_μ (J₁ + conj J₂))`. -/
+def fourCurrentCombinedVec (J₁ J₂ : OrbitPlane → ℂ) : Fin 2 → OrbitPlane → ℝ :=
+  complexReImVec (fun p => J₁ p + starRingEnd ℂ (J₂ p))
+
+/-- `log`-free Wirtinger area-density gradient `L = ∂_μ ln(U V) = ∂_μ U / U + ∂_μ V / V`. -/
+def wirtingerAreaGrad (μ : ℝ) (U V : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  dzConformal μ (fun q => (U q : ℂ)) p / (U p : ℂ) +
+    dzConformal μ (fun q => (V q : ℂ)) p / (V p : ℂ)
+
+/-- `log`-free Wirtinger ratio gradient `S_z = ∂_μ ln(V / U) = ∂_μ V / V - ∂_μ U / U`. -/
+def wirtingerRatioGrad (μ : ℝ) (U V : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  dzConformal μ (fun q => (V q : ℂ)) p / (V p : ℂ) -
+    dzConformal μ (fun q => (U q : ℂ)) p / (U p : ℂ)
+
+/-- Wirtinger twist 1-form component `j_z = V⁻² ∂_μ Y`. -/
+def wirtingerTwist (μ : ℝ) (V Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  dzConformal μ (fun q => (Y q : ℂ)) p / ((V p : ℂ) ^ 2)
+
+/-- Positive cosmological Wirtinger weight `n² = ‖L‖² + (Λ / 3) e^{2a} = (1 / 3) e^{2a} W_L`. -/
+def wirtingerCosmoWeightSq (μ Λ : ℝ) (U V a : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  Complex.normSq (wirtingerAreaGrad μ U V p) + (Λ / 3) * Real.exp (2 * a p)
+
+/-- Coulomb-gauge complex boost connection `β = i j_z + ∂_μ λ`. -/
+def coulombBoostDrift (μ : ℝ) (V Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  Complex.I * wirtingerTwist μ V Y p + dzConformal μ (fun q => (lam q : ℂ)) p
+
+/-- Coulomb-boosted chiral shear `A = e^{-λ} (S_z + i j_z)`. -/
+def coulombShearA (μ : ℝ) (U V Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  (Real.exp (-lam p) : ℂ) * (wirtingerRatioGrad μ U V p + Complex.I * wirtingerTwist μ V Y p)
+
+/-- Coulomb-boosted chiral shear `C = e^{λ} (conj S_z + i conj j_z)`. -/
+def coulombShearC (μ : ℝ) (U V Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  (Real.exp (lam p) : ℂ) *
+    (starRingEnd ℂ (wirtingerRatioGrad μ U V p) +
+      Complex.I * starRingEnd ℂ (wirtingerTwist μ V Y p))
+
+/-- Self-dual Weyl scalar `E = e^{-2a} (n² - (S_z + i j_z)(conj S_z + i conj j_z))` (`(B5)`). -/
+def wirtingerSelfDualWeyl (μ Λ : ℝ) (U V a Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  (Real.exp (-(2 * a p)) : ℂ) *
+    ((wirtingerCosmoWeightSq μ Λ U V a p : ℂ) -
+      (wirtingerRatioGrad μ U V p + Complex.I * wirtingerTwist μ V Y p) *
+        (starRingEnd ℂ (wirtingerRatioGrad μ U V p) +
+          Complex.I * starRingEnd ℂ (wirtingerTwist μ V Y p)))
+
+/-- `Ω`-shifted complex energy flux
+`F_Ω = √ρ (e^λ conj(T₁) ∂_μ T₁ + e^{-λ} T₂ ∂_μ(conj T₂) + Ω conj(T₁) T₂)`. -/
+def frameDefectFluxOmega
+    (μ : ℝ) (ρ lam : OrbitPlane → ℝ) (T₁ T₂ Ω : OrbitPlane → ℂ) (p : OrbitPlane) : ℂ :=
+  (Real.sqrt (ρ p) : ℂ) *
+    ((Real.exp (lam p) : ℂ) * starRingEnd ℂ (T₁ p) * dzConformal μ T₁ p +
+      (Real.exp (-lam p) : ℂ) * T₂ p * dzConformal μ (fun q => starRingEnd ℂ (T₂ q)) p +
+      Ω p * starRingEnd ℂ (T₁ p) * T₂ p)
+
+/-- `(1, 1)` entry of the `λ`-free `Ω`-shifted Hermitian coercivity matrix `K(Ω)`. -/
+def frameDefectHermitianK11 (n2 : ℝ) (Sz jz Ω : ℂ) : ℝ :=
+  (3 / 2) * n2 - (1 / 4) * Complex.normSq jz -
+    (1 / 4) * Complex.normSq ((1 / 2 : ℂ) * (Sz + Complex.I * jz) + Ω)
+
+/-- `(2, 2)` entry of the `λ`-free `Ω`-shifted Hermitian coercivity matrix `K(Ω)`. -/
+def frameDefectHermitianK22 (n2 : ℝ) (Sz jz Ω : ℂ) : ℝ :=
+  (3 / 2) * n2 - (1 / 4) * Complex.normSq jz -
+    (1 / 4) *
+      Complex.normSq
+        ((1 / 2 : ℂ) * (starRingEnd ℂ Sz + Complex.I * starRingEnd ℂ jz) + starRingEnd ℂ Ω)
+
+/-- `(1, 2)` off-diagonal entry of the `λ`-free `Ω`-shifted Hermitian coercivity matrix `K(Ω)`. -/
+def frameDefectHermitianK12 (L Sz jz Ω dbarΩ : ℂ) : ℂ :=
+  (1 / 2 : ℂ) * (L * starRingEnd ℂ Sz + dbarΩ + (1 / 2 : ℂ) * starRingEnd ℂ L * Ω) -
+    (1 / 4 : ℂ) * (Complex.normSq jz : ℂ)
+
+/-- Theorem 10 Four-Current `∂̄_μ`-branch
+`J₁ = √ρ (lam₁ (∂_μ T₁) conj(T₁) - T₂ conj(T₁) (μ_c A + ν_c conj(C)))`. -/
+def fourCurrentFluxDbar
+    (μ lam₁ μc νc : ℝ) (ρ : OrbitPlane → ℝ) (A C T₁ T₂ : OrbitPlane → ℂ) (p : OrbitPlane) : ℂ :=
+  (Real.sqrt (ρ p) : ℂ) *
+    ((lam₁ : ℂ) * dzConformal μ T₁ p * starRingEnd ℂ (T₁ p) -
+      T₂ p * starRingEnd ℂ (T₁ p) * ((μc : ℂ) * A p + (νc : ℂ) * starRingEnd ℂ (C p)))
+
+/-- Theorem 10 Four-Current `∂_μ`-branch `J₂ = lam₂ √ρ (∂̄_μ T₂) conj(T₂)`. -/
+def fourCurrentFluxDz
+    (μ lam₂ : ℝ) (ρ : OrbitPlane → ℝ) (T₂ : OrbitPlane → ℂ) (p : OrbitPlane) : ℂ :=
+  (lam₂ : ℂ) * (Real.sqrt (ρ p) : ℂ) * dbarConformal μ T₂ p * starRingEnd ℂ (T₂ p)
+
+/-- `(1, 1)` entry `K₁₁` of the Theorem 10 Four-Current Hermitian form `(lam₁, lam₂, μ_c, ν_c)`. -/
+def fourCurrentK11 (lam₁ lam₂ μc νc n2 : ℝ) (A C beta : ℂ) : ℝ :=
+  (3 / 2) * lam₁ * n2 - (lam₁ / 4) * Complex.normSq beta -
+    Complex.normSq (((lam₁ / 2 - μc : ℝ) : ℂ) * A - (νc : ℂ) * starRingEnd ℂ C) / (4 * lam₂)
+
+/-- `(2, 2)` entry `K₂₂` of the Theorem 10 Four-Current Hermitian form `(lam₁, lam₂, μ_c, ν_c)`. -/
+def fourCurrentK22 (lam₁ lam₂ μc νc n2 : ℝ) (A C beta : ℂ) : ℝ :=
+  (3 / 2) * lam₂ * n2 - (lam₂ / 4) * Complex.normSq beta -
+    Complex.normSq (((lam₂ / 2 - νc : ℝ) : ℂ) * C - (μc : ℂ) * starRingEnd ℂ A) / (4 * lam₁)
+
+/-- Off-diagonal coupling `κ` of `Re(κ T₂ conj(T₁))` in Theorem 10 (`|κ|² < 4 K₁₁ K₂₂` criterion). -/
+def fourCurrentKappa (lam₁ lam₂ μc νc : ℝ) (L A C beta : ℂ) : ℂ :=
+  (1 / 2 : ℂ) * L *
+      (((lam₁ + μc : ℝ) : ℂ) * starRingEnd ℂ A + ((lam₂ + νc : ℝ) : ℂ) * C) +
+    starRingEnd ℂ beta *
+      (((lam₂ / 4 - νc : ℝ) : ℂ) * starRingEnd ℂ C -
+        ((lam₁ / 4 - μc : ℝ) : ℂ) * A)
+
+/-- Closed-form trigonometric hyperbolic supersolution density
+`Λ_trig(x, y) = 1 / (4 μ² sin² x) + 1 / (4 sin² y)` on `(0, π)²` (Theorem 17). -/
+def trigHyperbolicDensity (μ : ℝ) (p : OrbitPlane) : ℝ :=
+  1 / (4 * μ ^ 2 * (Real.sin p.1) ^ 2) + 1 / (4 * (Real.sin p.2) ^ 2)
+
+/-- Concrete Einstein-derived first Coulomb-gauge frame defect
+`T₁ = 2 ∂̄_μ a + conj(β) - conj(L) - A`. -/
+def coulombFrameDefectT1 (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  2 * dbarConformal μ (fun q => (a q : ℂ)) p +
+    starRingEnd ℂ (coulombBoostDrift μ V Y lam p) -
+    starRingEnd ℂ (wirtingerAreaGrad μ U V p) -
+    coulombShearA μ U V Y lam p
+
+/-- Concrete Einstein-derived second Coulomb-gauge frame defect
+`T₂ = 2 ∂_μ a - β - L - C`. -/
+def coulombFrameDefectT2 (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  2 * dzConformal μ (fun q => (a q : ℂ)) p -
+    coulombBoostDrift μ V Y lam p -
+    wirtingerAreaGrad μ U V p -
+    coulombShearC μ U V Y lam p
+
+/-- Concrete Einstein-derived positive-chirality self-dual Weyl off-diagonal scalar
+`N₊ = -(2 / 3) e^{-2a} (∂_μ A - (2 ∂_μ a - β - L) A)`. -/
+def coulombWeylNp (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  -(2 / 3 : ℂ) * (Real.exp (-(2 * a p)) : ℂ) *
+    (dzConformal μ (coulombShearA μ U V Y lam) p -
+      (2 * dzConformal μ (fun q => (a q : ℂ)) p -
+        coulombBoostDrift μ V Y lam p -
+        wirtingerAreaGrad μ U V p) * coulombShearA μ U V Y lam p)
+
+/-- Concrete Einstein-derived negative-chirality self-dual Weyl off-diagonal scalar
+`N₋ = -(2 / 3) e^{-2a} (∂̄_μ C - (2 ∂̄_μ a + conj(β) - conj(L)) C)`. -/
+def coulombWeylNm (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  -(2 / 3 : ℂ) * (Real.exp (-(2 * a p)) : ℂ) *
+    (dbarConformal μ (coulombShearC μ U V Y lam) p -
+      (2 * dbarConformal μ (fun q => (a q : ℂ)) p +
+        starRingEnd ℂ (coulombBoostDrift μ V Y lam p) -
+        starRingEnd ℂ (wirtingerAreaGrad μ U V p)) * coulombShearC μ U V Y lam p)
+
+/-- Concrete Einstein-derived positive-chirality Petrov Type-D Weyl defect `M₊ = N₊ + E`. -/
+def coulombTypeDDefectMp (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  coulombWeylNp μ U V a Y lam p + wirtingerSelfDualWeyl μ Λ U V a Y p
+
+/-- Concrete Einstein-derived negative-chirality Petrov Type-D Weyl defect `M₋ = N₋ + E`. -/
+def coulombTypeDDefectMm (μ Λ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) : ℂ :=
+  coulombWeylNm μ U V a Y lam p + wirtingerSelfDualWeyl μ Λ U V a Y p
+
+/-- Real part of the `ρ³`-weighted self-dual Weyl Bochner flux `ρ³ ∇_μ(Re E)`. -/
+def weylBochnerGradRe (ρ : OrbitPlane → ℝ) (E : OrbitPlane → ℂ) : Fin 2 → OrbitPlane → ℝ
+  | 0 => fun p => (ρ p) ^ 3 * dxConformal (fun q => (E q).re) p
+  | 1 => fun p => (ρ p) ^ 3 * dyConformal (fun q => (E q).re) p
+
+/-- Imaginary part of the `ρ³`-weighted self-dual Weyl Bochner flux `ρ³ ∇_μ(Im E)`. -/
+def weylBochnerGradIm (ρ : OrbitPlane → ℝ) (E : OrbitPlane → ℂ) : Fin 2 → OrbitPlane → ℝ
+  | 0 => fun p => (ρ p) ^ 3 * dxConformal (fun q => (E q).im) p
+  | 1 => fun p => (ρ p) ^ 3 * dyConformal (fun q => (E q).im) p
+
+/-! ### 3. Area-Metric `G₃ = V² h₂ + ρ² dθ²`, Bakry–Émery `N = 4` Ricci, and Slow-Rotation Definitions -/
+
+/-- Warped 3D area-metric `ρ`-weighted Laplacian
+`Δ_ρ f = V⁻² e^{-2a} (U V)⁻¹ div_μ((U V) ∇f)` on `(M₃, G₃ = V² h₂ + ρ² dθ²)`. -/
+def areaMetricRhoLaplacian
+    (μ : ℝ) (U V a f : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  conformalDiv μ (fun q => U q * V q) f p /
+    (U p * (V p) ^ 3 * Real.exp (2 * a p))
+
+/-- Normalized twist scalar `η = (Y - c) / V²` on `(M₃, G₃)` (`(R6)`). -/
+def areaMetricNormalizedTwistEta (c : ℝ) (V Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  (Y p - c) / (V p) ^ 2
+
+/-- Axis-regular twist quotient `q = (Y - c) / V⁴` (`(R7)`, smooth and bi-even up to polar axes and corners). -/
+def areaMetricAxisTwistQuotientQ (c : ℝ) (V Y : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  (Y p - c) / (V p) ^ 4
+
+/-- `(x, x)` component of the covariant 2D Levi-Civita Hessian `Hess_{h₂}(f)` in `h₂ = e^{2a}(μ² dx² + dy²)`. -/
+def conformalHessianXX (μ : ℝ) (a f : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  dxConformal (dxConformal f) p -
+    dxConformal a p * dxConformal f p +
+    μ ^ 2 * dyConformal a p * dyConformal f p
+
+/-- `(y, y)` component of the covariant 2D Levi-Civita Hessian `Hess_{h₂}(f)` in `h₂ = e^{2a}(μ² dx² + dy²)`. -/
+def conformalHessianYY (μ : ℝ) (a f : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  dyConformal (dyConformal f) p +
+    μ⁻¹ ^ 2 * dxConformal a p * dxConformal f p -
+    dyConformal a p * dyConformal f p
+
+/-- `(x, y)` component of the covariant 2D Levi-Civita Hessian `Hess_{h₂}(f)` in `h₂ = e^{2a}(μ² dx² + dy²)`. -/
+def conformalHessianXY (a f : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  dxConformal (dyConformal f) p -
+    dxConformal a p * dyConformal f p -
+    dyConformal a p * dxConformal f p
+
+/-- `(x, x)` component of the Bakry–Émery `N = 4` weighted Ricci tensor
+`Ric_σ^{N=4}(h₂) = K_{h₂} h₂ + Hess_{h₂}(σ) - (1/2) dσ ⊗ dσ` (`K_{h₂} e^{2a} = -Δ_μ a`). -/
+def bakryEmeryFourRicciXX (μ : ℝ) (a σ : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  -(μ ^ 2 * conformalLaplacian μ a p) +
+    conformalHessianXX μ a σ p -
+    (1 / 2) * (dxConformal σ p) ^ 2
+
+/-- `(y, y)` component of the Bakry–Émery `N = 4` weighted Ricci tensor `Ric_σ^{N=4}(h₂)`. -/
+def bakryEmeryFourRicciYY (μ : ℝ) (a σ : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  -conformalLaplacian μ a p +
+    conformalHessianYY μ a σ p -
+    (1 / 2) * (dyConformal σ p) ^ 2
+
+/-- `(x, y)` component of the Bakry–Émery `N = 4` weighted Ricci tensor `Ric_σ^{N=4}(h₂)`. -/
+def bakryEmeryFourRicciXY (a σ : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
+  conformalHessianXY a σ p -
+    (1 / 2) * (dxConformal σ p * dyConformal σ p)
+
+/-- Komar angular momentum `J = (1 / 8) (Y_axis2 - Y_axis1)` determined by the constant polar-axis twist values. -/
+def komarAngularMomentumFromAxisTwist (Y_axis1 Y_axis2 : ℝ) : ℝ :=
+  (1 / 8) * (Y_axis2 - Y_axis1)
+
+/-- 2D Killing-horizon area `A(x₀) = 2 π ∫_{a₂}^{b₂} V(x₀, y) e^{a(x₀, y)} dy` in conformal coordinates. -/
+def horizonAreaFromConformal (a₂ b₂ x₀ : ℝ) (V a : OrbitPlane → ℝ) : ℝ :=
+  2 * Real.pi * ∫ y in a₂..b₂, V (x₀, y) * Real.exp (a (x₀, y))
+
+/-- Explicit non-perturbative slow-rotation threshold
+`J₀(Λ, A_b, A_c) = 10⁻²³ Λ³ min(A_b, A_c)⁴` of Theorem 16(b). -/
+def slowRotationThresholdJ0 (Λ Ab Ac : ℝ) : ℝ :=
+  ((10 : ℝ) ^ 23)⁻¹ * Λ ^ 3 * (min Ab Ac) ^ 4
+
+
+/-- Global exterior Petrov Type-D predicate (`T₁ = T₂ = 0`, `E ≠ 0`, `N_± / E = -1`) bridging
+`D4` / `D6` to `D2`'s 4D equivariant Kerr–de Sitter / Kerr–Nariai metric classification. -/
+def SatisfiesPetrovTypeDOnExterior
+    (S : TwoHorizonStationaryAxisymmetricDeSitterSpacetime4)
+    (Y lam : OrbitPlane → ℝ) : Prop :=
+  ∀ p ∈ Ioo (0 : ℝ) Real.pi ×ˢ Ioo (0 : ℝ) Real.pi,
+    coulombFrameDefectT1 S.μ S.U S.V S.a Y lam p = 0 ∧
+    coulombFrameDefectT2 S.μ S.U S.V S.a Y lam p = 0 ∧
+    coulombTypeDDefectMp S.μ S.Λ S.U S.V S.a Y lam p = 0 ∧
+    coulombTypeDDefectMm S.μ S.Λ S.U S.V S.a Y lam p = 0 ∧
+    wirtingerSelfDualWeyl S.μ S.Λ S.U S.V S.a Y p ≠ 0 ∧
+    coulombWeylNp S.μ S.U S.V S.a Y lam p /
+      wirtingerSelfDualWeyl S.μ S.Λ S.U S.V S.a Y p = -1 ∧
+    coulombWeylNm S.μ S.U S.V S.a Y lam p /
+      wirtingerSelfDualWeyl S.μ S.Λ S.U S.V S.a Y p = -1
+
+end TruthMines.Results.KerrDeSitterUniqueness

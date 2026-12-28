@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.KerrDeSitterUniqueness.LinearDiracAndAreaUniqueness
+public import TruthMines.Results.KerrDeSitterUniqueness.IntegralDivergence
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -70,6 +70,7 @@ open scoped Topology ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
+open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 
 /-! ### 1. Complex Wirtinger Component & Differentiation Lemmas on `OrbitPlane` -/
 

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterUniqueness.Statement.FlagshipDefinitions
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.HorizonModel
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RectangleExhaustion
 
 /-! # Exact reduced data contract of the flagship
 
@@ -20,8 +21,7 @@ open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterUniqueness
 
 /-- Closed orbit rectangle `[a₁, b₁] × [a₂, b₂]` in `OrbitPlane = ℝ × ℝ`. -/
-def orbitRect (a₁ b₁ a₂ b₂ : ℝ) : Set OrbitPlane :=
-  Icc a₁ b₁ ×ˢ Icc a₂ b₂
+abbrev orbitRect := TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.orbitRect
 
 /-- Balanced real component `W_sym = W_re + (eq_V + eq_U)` of the weighted Virasoro
 quadratic differential `U V (μ⁻² Ein_{xx} - Ein_{yy} - 2 i μ⁻¹ Ein_{xy})`:

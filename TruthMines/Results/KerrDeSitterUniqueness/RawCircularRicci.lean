@@ -39,10 +39,7 @@ def orbitSample (p : OrbitPlane) : Vec4 := ![0,0,p.1,p.2]
 abbrev orbD (a : OrbitSlot) (f : OrbitPlane → ℝ) (p : OrbitPlane) :=
   fderiv ℝ f p (planarBasis a)
 
-def slotD (a : CircularSlot) (f : OrbitPlane → ℝ) (p : OrbitPlane) : ℝ :=
-  match a with
-  | .inl b => orbD b f p
-  | .inr _ => 0
+abbrev slotD := orbitSlotDerivative
 
 private theorem project_basis (a : CircularSlot) :
     orbitProj (basisVec4 (slotIndex a)) =
@@ -57,7 +54,7 @@ theorem lift_derivative (f : OrbitPlane → ℝ) (q : Vec4)
   have H := hf.hasFDerivAt.comp q orbitProj.hasFDerivAt
   change fderiv ℝ (f ∘ orbitProj) q (basisVec4 (slotIndex a)) = _
   rw [H.fderiv,ContinuousLinearMap.comp_apply,project_basis]
-  cases a <;> simp [slotD]
+  cases a <;> simp [slotD,orbitSlotDerivative]
 
 def blockLift (Q G : OrbitPlane → OrbitMatrix) : Sym2Field4 :=
   fun q => (Matrix.fromBlocks (Q (orbitProj q)) 0 0 (G (orbitProj q))).submatrix
@@ -107,8 +104,7 @@ private theorem symbol_reduction (iq ig : OrbitMatrix) (dQ dG : OrbitSlot → Or
     simp [Fintype.sum_sum_type,blockFirst,blockSymbol,Finset.sum_neg_distrib,
       mul_neg,neg_mul] <;> ring
 
-def orbitChristoffel (Q G : OrbitPlane → OrbitMatrix) (p : OrbitPlane) :=
-  blockSymbol (Q p)⁻¹ (G p)⁻¹ (firstBlock Q p) (firstBlock G p)
+abbrev orbitChristoffel := orbitBlockChristoffel
 
 theorem christoffel_blockLift (Q G : OrbitPlane → OrbitMatrix) (q : Vec4)
     (hQ : IsUnit (Q (orbitProj q)).det) (hG : IsUnit (G (orbitProj q)).det)
@@ -124,7 +120,7 @@ theorem christoffel_blockLift (Q G : OrbitPlane → OrbitMatrix) (q : Vec4)
         Matrix.fromBlocks (Q (orbitProj q))⁻¹ 0 0 (G (orbitProj q))⁻¹ a k := by
     simpa only [Matrix.submatrix_apply] using
       congrFun (congrFun (blockLift_inverse Q G q hQ hG) a) k
-  unfold orbitChristoffel
+  unfold orbitChristoffel orbitBlockChristoffel
   rw [←symbol_reduction (Q (orbitProj q))⁻¹ (G (orbitProj q))⁻¹
     (firstBlock Q (orbitProj q)) (firstBlock G (orbitProj q)) a i j]
   congr 1
