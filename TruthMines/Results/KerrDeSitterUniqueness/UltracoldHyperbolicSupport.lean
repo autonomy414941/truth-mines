@@ -2,6 +2,8 @@
 module
 public import TruthMines.Results.KerrDeSitterUniqueness.UltracoldHyperbolicAlgebra
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic
 
 /-! The first variation of the genuine hyperbolic energy along the
@@ -17,12 +19,11 @@ theorem zero_factor_derivative {f g:ℝ→ℝ}{x f':ℝ}
     (hf:HasDerivAt f f' x)(h0:f x=0)(hg:ContinuousAt g x):
     HasDerivAt (fun y=>g y*f y) (g x*f') x:=by
   rw [hasDerivAt_iff_tendsto_slope]
-  have hh:=hg.tendsto.mono_left nhdsWithin_le_nhds
+  have hh:Tendsto g (𝓝[≠] x) (𝓝 (g x)):=hg.tendsto.mono_left nhdsWithin_le_nhds
   have h:=hh.mul hf.tendsto_slope
   apply h.congr'
   filter_upwards [self_mem_nhdsWithin] with y hy
-  have hne:y≠x:=hy
-  simp [slope_def_field,h0,hne,mul_div_assoc]
+  simp [slope_def_field,h0,mul_div_assoc]
 
 theorem ξa_cont {z v:ℝ→ℝ}{x:ℝ}(hz:ContinuousAt z x)(hv:ContinuousAt v x)(h0:z x≠0):
     ContinuousAt (fun y=>ξa (z y) (v y)) x:=by
@@ -45,7 +46,6 @@ theorem coordinate_rates {z v:ℝ→ℝ}{x z' v':ℝ}
     (hz:HasDerivAt z z' x)(hv:HasDerivAt v v' x)(h0:z x≠0)(u j:ℝ):
     let U:=u+z'/z x
     let J:=(j+v'+u*v x)/z x
-    let C0:=hc (z x) (v x)
     let a:=ha (z x) (v x)
     let b:=hb (z x) (v x)
     let cd:=(a-v x*b)*U+v x*J-u*a-j*b
@@ -56,19 +56,19 @@ theorem coordinate_rates {z v:ℝ→ℝ}{x z' v':ℝ}
       HasDerivAt (fun y=>hb (z y) (v y)) bd x:=by
   dsimp only
   have c:HasDerivAt (fun y=>hc (z y) (v y)) _ x:=
-    (((hz.pow 2).add (hv.pow 2)).const_add 1).div (hz.const_mul 2) (by positivity [h0])
+    (((hz.pow 2).add (hv.pow 2)).add_const 1).div (hz.const_mul 2) (by positivity [h0])
   have a:HasDerivAt (fun y=>ha (z y) (v y)) _ x:=c.sub (hz.inv h0)
   have b:HasDerivAt (fun y=>hb (z y) (v y)) _ x:=hv.div hz h0
   constructor
   · convert c using 1
-    unfold hc ha hb
-    norm_num
+    unfold ha hb hc
+    norm_num [Pi.add_apply,Pi.pow_apply]
     field_simp [h0]
     ring
   constructor
   · convert a using 1
-    unfold hc ha hb
-    norm_num
+    unfold ha hb hc
+    norm_num [Pi.add_apply,Pi.pow_apply]
     field_simp [h0]
     ring
   · convert b using 1
@@ -123,13 +123,16 @@ theorem support {z v:ℝ→ℝ}{x z' v':ℝ}
     refine ⟨U-u,J-j,eaD,ebD,?_⟩
     change u^2+j^2+2*(u*(U-u+j*(gamma (R x)*b x))+j*(J-j-j*(gamma (R x)*a x)))≤U^2+J^2
     rw [a0,b0];nlinarith [sq_nonneg (U-u),sq_nonneg (J-j)]
-  have hr:0<R x:=lt_of_le_of_ne hR0 er.symm
+  have hr:0<R x:=lt_of_le_of_ne hR0 (Ne.symm er)
   let rd:ℝ:=(a x*ad+b x*bd)/R x
   have dR:HasDerivAt R rd x:=by
     have d:=((da.pow 2).add (db.pow 2)).sqrt (show a x^2+b x^2≠0 by rw [←hR2];exact (sq_pos_of_pos hr).ne')
     convert d using 1
+    · rfl
+    simp only [Pi.add_apply,Pi.pow_apply,Nat.reduceSub,pow_one,Nat.cast_ofNat]
     change _=(2*a x*ad+2*b x*bd)/(2*R x)
-    field_simp [er];ring
+    unfold rd
+    field_simp [er]
   have hpos:∀ᶠ y in 𝓝 x,0<z y:=hz.continuousAt.eventually (lt_mem_nhds h0)
   have eC:(fun y=>C0 y^2)=ᶠ[𝓝 x] fun y=>1+R y^2:=by
     filter_upwards [hpos] with y hy using radius_identity hy.ne'
@@ -206,9 +209,16 @@ theorem support {z v:ℝ→ℝ}{x z' v':ℝ}
   change -(cd+u*a x+j*b x)^2+(ad+u*C0 x+j*b x)^2+(bd+j*C0 x-j*a x)^2=U^2+J^2 at h1
   rw [cdE,adE,bdE,aE,bE] at h1
   have h2:=moving_frame_energy (n x) (m x) nd md u j (C0 x) (R x) l norm tang (by linarith [ce])
+  dsimp only at h2
+  simp only [←mul_assoc] at h1
   rw [h2] at h1
+  change u^2+j^2+2*(u*(l*n x+d*nd+j*(d*m x))+j*(l*m x+d*md-j*(d*n x)))≤U^2+J^2
+  simp only [←mul_assoc]
   rw [←h1,tangent_first_variation _ _ _ _ _ _ _ _ norm tang,
     two_frame_norm (n x) (m x) u j norm]
-  exact direction_energy ccosh (sinh_arsinh _).symm d0
+  have h:=direction_energy (α:=u*n x+j*m x) (β:=-u*m x+j*n x)
+    (ω:=n x*md-m x*nd-j) (l:=l) ccosh (sinh_arsinh _).symm d0
+  convert h using 1 <;> ring
+
 
 end TruthMines.Results.KerrDeSitterUniqueness.UltracoldComparison.Hyperbolic

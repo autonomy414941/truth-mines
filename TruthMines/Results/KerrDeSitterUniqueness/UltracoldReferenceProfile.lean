@@ -59,7 +59,9 @@ theorem A_rate (z:ℝ):HasDerivAt A (A' z) z:=by
   unfold A A'
   convert ((d.pow 2).const_sub 1).mul (((d.pow 2).const_mul B).const_add 1) using 1
   · ext x; simp [Pi.mul_apply,Pi.pow_apply]
-  · simp [Pi.pow_apply]
+  · simp [Pi.pow_apply,mul_assoc]
+    left
+    ring
 theorem A'_rate (z:ℝ):HasDerivAt A' (A'' z) z:=by
   have d:=hasDerivAt_id z
   unfold A' A''
