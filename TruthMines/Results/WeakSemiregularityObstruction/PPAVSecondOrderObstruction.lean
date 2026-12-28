@@ -44803,5 +44803,443 @@ private theorem d5RelativeFamilyTriple.translate_reduction_ne {U:Set PV} (hU:IsO
 
 end ActualTranslatedReductionNonzero
 
+section ActualScalarTaylorFamilies
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+set_option maxHeartbeats 1800000
+
+private theorem d5CR_at_zero_fibre {U:Set PV} (hU:IsOpen U)
+    {f:PV×PV→ℂ} (hf:d5CRSmooth (U×ˢ(Set.univ:Set PV)) f):
+    d5CoeffSmooth U (fun q=>f (q,0)):=
+  ⟨hf.1.comp (contDiff_id.prodMk contDiff_const).contDiffOn (fun _q hq=>⟨hq,Set.mem_univ _⟩),
+    fun _q hq=>(d5CR_parameter_differentiable (hU.prod isOpen_univ) hf
+      ⟨hq,Set.mem_univ _⟩).differentiableWithinAt⟩
+
+private theorem d5CubicCoeffFamily.translated_CR {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (s v:PV):
+    d5JetCRSmooth (d5ParamShiftDomain s U×ˢ(Set.univ:Set PV))
+      (fun z=>d5JetParamTranslate v (fun q=>F.jet q.1) (z.1+s,z.2)):=
+  d5JetCR_shift_parameter s hU isOpen_univ
+    (d5JetParamTranslate_smooth v (hU.prod isOpen_univ) (F.jet_CR hU))
+
+private def d5CubicCoeffFamily.translate {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (s v:PV):d5CubicCoeffFamily (d5ParamShiftDomain s U):=
+  let h:=F.translated_CR hU s v
+  let hW:=d5ParamShiftDomain_open s hU
+  ⟨fun q=>(d5JetUnpack (d5JetParamTranslate v (fun z=>F.jet z.1) (q+s,0))).1,
+    fun q=>(d5JetUnpack (d5JetParamTranslate v (fun z=>F.jet z.1) (q+s,0))).2.1,
+    fun q=>(d5JetUnpack (d5JetParamTranslate v (fun z=>F.jet z.1) (q+s,0))).2.2,
+    d5CR_at_zero_fibre hW h.1,d5CR_at_zero_fibre hW h.2.1,d5CR_at_zero_fibre hW h.2.2⟩
+
+private theorem d5CubicCoeffFamily.translate_jet {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (s v:PV) (q:PV):
+    (F.translate hU s v).jet q=d5JetParamTranslate v (fun z=>F.jet z.1) (q+s,0):=by
+  exact d5JetPack_unpack _
+
+private theorem d5ParamDir_affine (v:PV) (r:Fin 3) (c:ℂ) (q:PV×PV):
+    d5ParamDir v (fun z:PV×PV=>z.1 r-c) q=v r:=by
+  let L:(PV×PV)→L[ℝ]ℂ:=(ContinuousLinearMap.proj (R:=ℂ) (φ:=fun _:Fin 3=>ℂ) r).restrictScalars ℝ |>.comp
+    (ContinuousLinearMap.fst ℝ PV PV)
+  have h:HasFDerivAt (fun z:PV×PV=>z.1 r-c) L q:=L.hasFDerivAt.sub_const c
+  rw [d5ParamDir,h.fderiv]
+  rfl
+
+private theorem d5ParamDir_tangent {U:Set ℂ} (hU:IsOpen U)
+    (f:ℂ→ℂ) (hf:d5CoeffSmooth U f) (j:Fin 3) (v:PV) (q:PV×PV)
+    (hq:q.1 j∈U):
+    d5ParamDir v (fun z:PV×PV=>f (z.1 j)) q=deriv f (q.1 j)*v j:=by
+  let L:(PV×PV)→L[ℝ]ℂ:=((ContinuousLinearMap.proj (R:=ℂ) (φ:=fun _:Fin 3=>ℂ) j).restrictScalars ℝ).comp
+    (ContinuousLinearMap.fst ℝ PV PV)
+  have hd:DifferentiableAt ℂ f (q.1 j):=(hf.2 _ hq).differentiableAt (hU.mem_nhds hq)
+  have h:=hd.hasDerivAt.hasFDerivAt.restrictScalars ℝ
+  have h':HasFDerivAt (fun z:PV×PV=>f (z.1 j)) _ q:=h.comp q L.hasFDerivAt
+  rw [d5ParamDir,h'.fderiv,ContinuousLinearMap.comp_apply]
+  change v j • deriv f (q.1 j)=_
+  simp [smul_eq_mul,mul_comm]
+
+private theorem d5CubicCoeffFamily.translate_normal_coeffs {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (p q s v:PV) (r j:Fin 3) (f g:ℂ→ℂ)
+    (h₀:F.c₀=fun z=>z r-p r) (h₁:F.c₁=fun z=>-f (z j)) (h₂:F.c₂=fun z=>-g (z j))
+    {V:Set ℂ} (hV:IsOpen V) (hf:d5CoeffSmooth V f) (hq:(q+s) j∈V):
+    (F.translate hU s v).c₀ q=(q+s) r-p r∧
+    (F.translate hU s v).c₁ q=v r-f ((q+s) j)∧
+    (F.translate hU s v).c₂ q= -g ((q+s) j)-deriv f ((q+s) j)*v j:=by
+  let G:=F.translate hU s v
+  have hA:(G.c₀ q,G.c₁ q,G.c₂ q)=d5JetUnpack (d5JetParamTranslate v
+    (fun z:PV×PV=>F.jet z.1) (q+s,0)):=rfl
+  have hd:d5ParamDir v (fun z:PV×PV=>z.1 r-p r)=fun _=>v r:=
+    funext (d5ParamDir_affine v r (p r))
+  have he:(G.c₀ q,G.c₁ q,G.c₂ q)=
+      ((q+s) r-p r,v r-f ((q+s) j),
+        -g ((q+s) j)+d5ParamDir v (fun z:PV×PV=>-f (z.1 j)) (q+s,0)):=by
+    rw [hA]
+    simp only [d5JetParamTranslate,d5JetUnpack_pack,d5CubicCoeffFamily.jet,h₀,h₁,h₂,hd]
+    have hD:d5ParamDir v (fun _:PV×PV=>v r) (q+s,0)=0:=by
+      simp only [d5ParamDir,fderiv_const_apply,_root_.zero_apply]
+    rw [hD,mul_zero,add_zero]
+    congr 2
+    ring
+  refine ⟨congrArg Prod.fst he,congrArg (fun z:ℂ × ℂ × ℂ=>z.2.1) he,?_⟩
+  have h:=congrArg (fun z:ℂ × ℂ × ℂ=>z.2.2) he
+  have hd':d5ParamDir v (fun z:PV×PV=>-f (z.1 j)) (q+s,0)=
+      deriv (fun z=>-f z) ((q+s) j)*v j:=
+    d5ParamDir_tangent hV (fun z=>-f z) (d5CoeffSmooth_neg hf) j v (q+s,0) hq
+  have hf':DifferentiableAt ℂ f ((q+s) j):=(hf.2 _ hq).differentiableAt (hV.mem_nhds hq)
+  have hneg:deriv (fun z=>-f z) ((q+s) j)= -deriv f ((q+s) j):=hf'.hasDerivAt.neg.deriv
+  rw [hd',hneg] at h
+  change G.c₂ q= -g ((q+s) j)+(-deriv f ((q+s) j))*v j at h
+  linear_combination h
+
+
+
+end ActualScalarTaylorFamilies
+
+
+section ActualNormalPeriodCovariance
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ) (q:PV) (n:Fin 6)
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+local notation "p" => q+s
+local notation "j" => d5ProbeDir n
+set_option maxHeartbeats 2800000
+set_option synthInstance.maxHeartbeats 220000
+
+private local instance (x:PV):Module (d5CubicRing (RR x)) (d5ActualRelativeH2 D x):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D x)
+
+private theorem d5ActualNormalTranslated_eval (p₀:PV) (r:Fin 3)
+    (A:d5ActualNormalAnalyticFamily D p₀ n r)
+    (hq:q+s∈A.U) (hqr:(q+s) r=p₀ r)
+    (hn':∀ l,¬d5ActualNodeSupport l q) (hs':d5ActualCurveSupport n q)
+    (ho':∀ l,l≠n→¬d5ActualCurveSupport l q)
+    (hne:d5ActualRelativeReduction D p (A.B.classAt D A.U_open A.B_closed p hq)≠0)
+    (hAnn:A.coeff.at A.U_open p hq • A.B.classAt D A.U_open A.B_closed p hq=0):
+    (d5JetUnpack (d5ActualSmoothNormalJet D q n hn' hs' ho' r)).2.1=
+      A.f (p j)-v r∧
+    (d5JetUnpack (d5ActualSmoothNormalJet D q n hn' hs' ho' r)).2.2=
+      A.g (p j)+deriv A.f (p j)*v j:=by
+  let W:=d5ParamShiftDomain s A.U
+  let hW:=d5ParamShiftDomain_open s A.U_open
+  have hqW:q∈W:=hq
+  let F:=A.coeff
+  let G:=F.translate A.U_open s v
+  let B:=A.B.translate D a b A.U_open
+  let hB:=A.B_closed.translate D a b A.U_open A.B
+  have hred:d5ActualRelativeReduction D q (B.classAt D hW hB q hq)≠0:=
+    d5RelativeFamilyTriple.translate_reduction_ne D a b A.U_open A.B A.B_closed q hq hne
+  have hAn:=d5CubicCoeffFamily.translate_annihilator D a b A.U_open F G A.B A.B_closed q hq
+    (fun z _=>(F.translate_jet A.U_open s v z).symm) hAnn
+  let Φ:=d5ActualSmoothEvaluation D q n hn' hs' ho'
+  have hzero:Φ (G.at hW q hq)=0:=d5ActualSmoothEvaluation_zero_of_ann D q n hn' hs' ho'
+    _ hred _ hAn
+  have hcoeff (z:PV) (hz:z∈W):G.c₀ z=(z+s) r-p₀ r∧
+      G.c₁ z=v r-A.f ((z+s) j)∧G.c₂ z= -A.g ((z+s) j)-deriv A.f ((z+s) j)*v j:=
+    d5CubicCoeffFamily.translate_normal_coeffs A.U_open F p₀ z s v r j A.f A.g rfl rfl rfl
+      A.V_open A.f_smooth (A.UV hz)
+  have e₀:d5CoeffAt hW G.smooth₀ q hq=d5AffineCoordinate q r:=by
+    apply Subtype.ext
+    rw [d5AffineCoordinate_rep]
+    apply Germ.coe_eq.mpr
+    filter_upwards [hW.mem_nhds hq] with z hz
+    rw [(hcoeff z hz).1,←hqr]
+    simp only [Pi.add_apply]
+    ring
+  let V':=(fun w:ℂ=>w+s j)⁻¹'A.V
+  let hV':IsOpen V':=A.V_open.preimage (continuous_id.add continuous_const)
+  let f':ℂ→ℂ:=fun w=>v r-A.f (w+s j)
+  have hf':d5CoeffSmooth V' f':=
+    ⟨contDiffOn_const.sub (A.f_smooth.1.comp (contDiff_id.add contDiff_const).contDiffOn (fun _ h=>h)),
+      (differentiableOn_const _).sub (A.f_smooth.2.comp (differentiable_id.add_const _).differentiableOn (fun _ h=>h))⟩
+  let hqV':q j∈V':=A.UV hq
+  let c:=d5CoeffAtOne hV' hf' (q j) hqV'
+  have e₁:d5CoeffAt hW G.smooth₁ q hq=d5ActualBranchLift q n c:=by
+    apply Subtype.ext
+    rw [d5ActualBranchLift_rep q n c f' rfl]
+    apply Germ.coe_eq.mpr
+    filter_upwards [hW.mem_nhds hq] with z hz
+    exact (hcoeff z hz).2.1
+  let E:=Φ (d5CubicConstant (d5CoeffAt hW G.smooth₂ q hq))
+  have e_const:(d5JetUnpack E).1=G.c₂ q:=by
+    unfold E
+    exact d5ActualSmoothEvaluation_constant0 D q n hn' hs' ho' _
+  let N:=d5ActualSmoothNormalJet D q n hn' hs' ho' r
+  have hEq:N+d5JetT*algebraMap ℂ d5JetRing (v r-A.f (p j))+d5JetT^2*E=0:=by
+    change Φ (d5CubicConstant (d5CoeffAt hW G.smooth₀ q hq)+
+      d5CubicParam (RR q)*d5CubicConstant (d5CoeffAt hW G.smooth₁ q hq)+
+      d5CubicParam (RR q)^2*d5CubicConstant (d5CoeffAt hW G.smooth₂ q hq))=0 at hzero
+    rw [e₀,e₁,map_add,map_add,map_mul,map_mul,map_pow,
+      d5ActualSmoothEvaluation_param D q n hn' hs' ho',
+      d5ActualSmoothEvaluation_lift D q n hn' hs' ho',d5CoeffAtOne_value] at hzero
+    exact hzero
+  have hfirst:=congrArg (fun z:d5JetRing=>(d5JetUnpack z).2.1) hEq
+  have hsecond:=congrArg (fun z:d5JetRing=>(d5JetUnpack z).2.2) hEq
+  simp only [map_add,d5JetUnpack_mul,d5JetUnpack_T,d5JetUnpack_algMap,d5JetTripleMul,
+    pow_two,Prod.snd_add,Prod.fst_add,map_zero,Prod.fst_zero,Prod.snd_zero,
+    zero_mul,mul_zero,one_mul,mul_one,zero_add,add_zero] at hfirst hsecond
+  have hG:(d5JetUnpack E).1= -A.g (p j)-deriv A.f (p j)*v j:=e_const.trans (hcoeff q hq).2.2
+  rw [hG] at hsecond
+  exact ⟨by linear_combination hfirst,by linear_combination hsecond⟩
+
+/-- The normal coefficients transform by the derivative of the actual
+moving dual-lattice period. In the transverse-velocity case the second
+coefficient is unchanged. This uses the translated relative cohomology
+class and its actual scalar character, not a prescribed period rule. -/
+private theorem d5ActualNormalPeriod_covariance
+    (hn:∀ l,¬d5ActualNodeSupport l p) (hs:d5ActualCurveSupport n p)
+    (ho:∀ l,l≠n→¬d5ActualCurveSupport l p)
+    (hn':∀ l,¬d5ActualNodeSupport l q) (hs':d5ActualCurveSupport n q)
+    (ho':∀ l,l≠n→¬d5ActualCurveSupport l q)
+    (r:Fin 3) (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    (d5JetUnpack (d5ActualSmoothNormalJet D p n hn hs ho r)).2.1=
+      (d5JetUnpack (d5ActualSmoothNormalJet D q n hn' hs' ho' r)).2.1+v r∧
+    (v j=0→(d5JetUnpack (d5ActualSmoothNormalJet D p n hn hs ho r)).2.2=
+      (d5JetUnpack (d5ActualSmoothNormalJet D q n hn' hs' ho' r)).2.2):=by
+  obtain ⟨A,hcyc,hne,hAnn,hjet⟩:=d5ActualNormalAnalyticFamily_exists D p n r hn hs ho hr
+  obtain ⟨h₀,h₁⟩:=d5ActualNormalTranslated_eval D a b q n p r A A.pU rfl hn' hs' ho' hne hAnn
+  obtain ⟨hpf,hpg⟩:=d5ActualSmoothNormalJet_first_second D p n hn hs ho r _ _ hjet
+  refine ⟨hpf.trans (by linear_combination -h₀),?_⟩
+  intro hv
+  rw [hv,mul_zero,add_zero] at h₁
+  exact hpg.trans h₁.symm
+
+end ActualNormalPeriodCovariance
+
+
+section ActualBranchLiftGeometry
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5MovingDualPeriodB_zero_mem (a b:Fin 3→ℤ):
+    d5NormalizedDualPeriod (d5MovingDualPeriodB 0 a b):=by
+  apply (d5NormalizedDualPeriod_iff _).mpr
+  refine ⟨ppavTwoPInt *ᵥ a,ppavTwoQInt *ᵥ b,?_,?_,?_,?_⟩
+  · norm_num [ppavTwoPInt,Matrix.mulVec,dotProduct,Fin.sum_univ_three]
+    omega
+  · norm_num [ppavTwoQInt,Matrix.mulVec,dotProduct,Fin.sum_univ_three]
+    omega
+  · norm_num [ppavTwoQInt,Matrix.mulVec,dotProduct,Fin.sum_univ_three]
+  · intro i
+    fin_cases i <;> norm_num [d5MovingDualPeriodB,ppavTwoPInt,ppavTwoQInt,
+      Matrix.mulVec,dotProduct,Fin.sum_univ_three,Matrix.one_apply,Pi.smul_apply,smul_eq_mul,
+      Pi.add_apply,Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,
+      Complex.div_re,Complex.div_im] <;> constructor <;> ring
+
+private theorem d5ActualCurveSupport_period (n:Fin 6) (p s:PV)
+    (hs:d5NormalizedDualPeriod s):d5ActualCurveSupport n (p+s)↔d5ActualCurveSupport n p:=by
+  unfold d5ActualCurveSupport
+  have h (w:ℂ):d5NormalizedDualPeriod (p+s-d5ProbePointB n w)↔
+      d5NormalizedDualPeriod (p-d5ProbePointB n w):=by
+    rw [show p+s-d5ProbePointB n w=(p-d5ProbePointB n w)+s by abel]
+    exact d5NormalizedDualPeriod_add_iff hs
+  simp only [h]
+
+private theorem d5ActualNodeSupport_period (n:Fin 6) (p s:PV)
+    (hs:d5NormalizedDualPeriod s):d5ActualNodeSupport n (p+s)↔d5ActualNodeSupport n p:=by
+  unfold d5ActualNodeSupport
+  rw [show p+s-d5NodePointB n=(p-d5NodePointB n)+s by abel]
+  exact d5NormalizedDualPeriod_add_iff hs
+
+private theorem d5Branch_smooth_lift (n:Fin 6) (w:ℂ) (hw:¬d5BranchExceptional n w)
+    (s:PV) (hs:d5NormalizedDualPeriod s):
+    (∀ r,¬d5ActualNodeSupport r (d5ProbePointB n w+s))∧
+    d5ActualCurveSupport n (d5ProbePointB n w+s)∧
+    (∀ m,m≠n→¬d5ActualCurveSupport m (d5ProbePointB n w+s)):=by
+  obtain ⟨hn,hc,ho⟩:=d5Branch_smooth n w hw
+  exact ⟨fun r h=>hn r ((d5ActualNodeSupport_period r _ s hs).mp h),
+    (d5ActualCurveSupport_period n _ s hs).mpr hc,
+    fun m hm h=>ho m hm ((d5ActualCurveSupport_period m _ s hs).mp h)⟩
+
+private theorem d5SingleHalfPeriod_not (i:Fin 3):
+    ¬d5NormalizedDualPeriod (Pi.single i (1/2:ℂ)):=by
+  intro h
+  obtain ⟨m,s,hm,hs₀,hs₁,hp⟩:=(d5NormalizedDualPeriod_iff _).mp h
+  have e (j:Fin 3):m j=(if j=i then 1 else 0):=by
+    have he:((m j:ℤ):ℝ)=((if j=i then (1:ℤ) else 0):ℝ):=by
+      rw [←(hp j).1]
+      by_cases hj:j=i <;> simp [Pi.single,hj]
+    exact_mod_cast he
+  fin_cases i
+  · have e0:=e 0;have e1:=e 1;have e2:=e 2
+    norm_num at e0 e1 e2
+    omega
+  · have e0:=e 0;have e1:=e 1;have e2:=e 2
+    norm_num at e0 e1 e2
+    omega
+  · have e0:=e 0;have e1:=e 1;have e2:=e 2
+    norm_num at e0 e1 e2
+    omega
+
+private theorem d5ActualGlued_centre (n:Fin 6):
+    d5ActualNodeSupport n (d5ProbePointB n (d5NodePlusParameter n)):=by
+  unfold d5ActualNodeSupport d5NodePointB
+  rw [sub_self]
+  exact d5NormalizedDualPeriod_zero
+
+private theorem d5ActualCrossing_centre (n:Fin 6):
+    let p:=d5ProbePointB n (d5NodePlusParameter n+1/2)
+    (∀ r,¬d5ActualNodeSupport r p)∧d5ActualCurveSupport n p∧d5ActualCurveSupport (d5NodeNext n) p:=by
+  let p:=d5ProbePointB n (d5NodePlusParameter n+1/2)
+  have h₀:d5ActualCurveSupport n p:=d5Branch_support _ _
+  have h₁:d5ActualCurveSupport (d5NodeNext n) p:=by
+    refine ⟨d5NodeNextParameter n+1/2,?_⟩
+    apply (d5ActualNeighbourIncidence n (1/2) (1/2)).mpr
+    refine ⟨1,?_,?_⟩ <;> simpa [d5HalfPoint] using d5CurveModEq_refl (1/2)
+  refine ⟨?_,h₀,h₁⟩
+  intro r hr
+  have e₁: n=r∨n=d5NodeNext r:=(d5ActualNode_support_iff r n p hr).mp h₀
+  have e₂: d5NodeNext n=r∨d5NodeNext n=d5NodeNext r:=
+    (d5ActualNode_support_iff r (d5NodeNext n) p hr).mp h₁
+  have hnr:n=r:=d5Cycle_double_edge_unique r n e₁ e₂ |>.symm
+  subst r
+  unfold d5ActualNodeSupport d5NodePointB at hr
+  change d5NormalizedDualPeriod (d5ProbePointB n (d5NodePlusParameter n+1/2)-
+    d5ProbePointB n (d5NodePlusParameter n)) at hr
+  rw [d5ProbePointB_add,add_sub_cancel_left] at hr
+  exact d5SingleHalfPeriod_not _ hr
+
+private theorem d5BranchExceptional_isolated (n:Fin 6) (w:ℂ):
+    ∀ᶠ z in 𝓝 w,z≠w→¬d5BranchExceptional n z:=by
+  let L:=ppavSquarePeriodPair
+  have h (a:ℂ):∀ᶠ z in 𝓝 w,z≠w→z-a∉L.lattice:=by
+    have h' :=(continuous_id.sub continuous_const : Continuous (fun z:ℂ=>z-a)).continuousAt.tendsto.eventually
+      (L.compl_lattice_sdiff_singleton_mem_nhds (w-a))
+    filter_upwards [h'] with z hz hne
+    intro he
+    exact hz ⟨he,fun hh=>hne (by
+      have hEq:z-a=w-a:=hh
+      linear_combination hEq)⟩
+  filter_upwards [h (d5NodePlusParameter n+d5HalfPoint 0 0),
+    h (d5NodePlusParameter n+d5HalfPoint 1 0),
+    h (d5NodeInParameter n+d5HalfPoint 0 0),
+    h (d5NodeInParameter n+d5HalfPoint 1 0)] with z h₀ h₁ h₂ h₃ hne hex
+  rcases (d5Branch_exceptional_iff n z).mp hex with ⟨r,hr⟩|⟨r,hr⟩
+  · fin_cases r
+    · exact h₀ hne hr
+    · exact h₁ hne hr
+  · fin_cases r
+    · exact h₂ hne hr
+    · exact h₃ hne hr
+
+end ActualBranchLiftGeometry
+
+
+section ActualNormalLiftJets
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ) (n:Fin 6)
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+local notation "P" => d5ProbePointB n
+local notation "j" => d5ProbeDir n
+set_option maxHeartbeats 2600000
+set_option synthInstance.maxHeartbeats 220000
+
+/-- For an arbitrary central lift, the affine first coefficient and the
+second coefficient obey the exact Taylor reparameterization law. The
+second term includes the tangential period velocity times the derivative
+of the first normal function. -/
+private theorem d5BranchNormal_lift_jets (w:ℂ) (hw:¬d5BranchExceptional n w)
+    (r:Fin 3) (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    let h:=d5Branch_smooth_lift n w hw s (d5MovingDualPeriodB_zero_mem a b)
+    let z:=d5ActualSmoothNormalJet D (P w+s) n h.1 h.2.1 h.2.2 r
+    (d5JetUnpack z).2.1=d5BranchNormalFirst D n r w+v r∧
+      (d5JetUnpack z).2.2=d5BranchNormalSecond D n r w-v j*deriv (d5BranchNormalFirst D n r) w:=by
+  let p:=P w+s
+  let h:=d5Branch_smooth_lift n w hw s (d5MovingDualPeriodB_zero_mem a b)
+  let hq:=d5Branch_smooth n w hw
+  obtain ⟨A,hcyc,hne,hAnn,hjet⟩:=d5ActualNormalAnalyticFamily_exists D p n r h.1 h.2.1 h.2.2 hr
+  obtain ⟨T,hT,hpT,hTU,hrelT⟩:=d5CubicCoeffFamily.relation_near D A.coeff A.U_open p A.pU A.B A.B_closed hAnn
+  obtain ⟨L,hL,hpL,hLU,hLne⟩:=d5ActualFamily_cyclic_detect_near D n p h.2.1 A.U_open A.pU A.B A.B_closed hcyc
+  let K:=(fun w':ℂ=>P w'+s)⁻¹'(T∩L)∩{z:ℂ|¬d5BranchExceptional n z}
+  have hK:IsOpen K:=((hT.inter hL).preimage ((d5ProbePointB_continuous n).add continuous_const)).inter
+    (d5Branch_nonexceptional_open n)
+  have hwK:w∈K:=⟨⟨hpT,hpL⟩,hw⟩
+  have hrj:r≠j:=by rcases hr with rfl|rfl;exact (d5ActualBranchDirNe n).2.1;exact (d5ActualBranchDirNe n).2.2
+  have he (z:ℂ) (hz:z∈K):
+      d5BranchNormalFirst D n r z=A.f (z+s j)-v r∧
+      d5BranchNormalSecond D n r z=A.g (z+s j)+deriv A.f (z+s j)*v j:=by
+    let q':=P z
+    let p':=q'+s
+    let hq':=d5Branch_smooth n z hz.2
+    let hp':=d5Branch_smooth_lift n z hz.2 s (d5MovingDualPeriodB_zero_mem a b)
+    have hp'U:p'∈A.U:=hTU hz.1.1
+    have hred:d5ActualRelativeReduction D p' (A.B.classAt D A.U_open A.B_closed p' hp'U)≠0:=
+      hLne p' hz.1.2 hp'.2.1 hp'.1
+    have hpr:p' r=p r:=by
+      change (P z) r+s r=(P w) r+s r
+      rw [d5ProbePointB_transverse n r hrj z,d5ProbePointB_transverse n r hrj w]
+    obtain ⟨he₀,he₁⟩:=d5ActualNormalTranslated_eval D a b q' n p r A hp'U hpr
+      hq'.1 hq'.2.1 hq'.2.2 hred (hrelT p' hz.1.1)
+    have hpj:(q'+s) j=z+s j:=by
+      change (P z) j+s j=z+s j
+      rw [d5ProbePointB_active]
+    rw [hpj] at he₀ he₁
+    unfold d5BranchNormalFirst d5BranchNormalSecond d5BranchNormalJet
+    have hnex:¬d5BranchExceptional n z:=hz.2
+    rw [dite_eq_left hnex]
+    exact ⟨he₀,he₁⟩
+  have hderiv:deriv (d5BranchNormalFirst D n r) w=deriv A.f (w+s j):=by
+    have hlocal:(d5BranchNormalFirst D n r)=ᶠ[𝓝 w](fun z=>A.f (z+s j)-v r):=
+      Filter.mem_of_superset (hK.mem_nhds hwK) (fun z hz=>(he z hz).1)
+    have hpV:p j∈A.V:=A.UV A.pU
+    have hpj:p j=w+s j:=by change P w j+s j=_;rw [d5ProbePointB_active]
+    rw [hpj] at hpV
+    have hf:HasDerivAt A.f (deriv A.f (w+s j)) (w+s j):=
+      ((A.f_smooth.2 _ hpV).differentiableAt (A.V_open.mem_nhds hpV)).hasDerivAt
+    have hd:=((hf.comp w ((hasDerivAt_id w).add_const (s j))).sub_const (v r))
+    exact hlocal.deriv_eq.trans (by simpa only [one_mul,mul_one,Function.comp_def,id_eq] using hd.deriv)
+  obtain ⟨h₀,h₁⟩:=he w hwK
+  obtain ⟨hpf,hpg⟩:=d5ActualSmoothNormalJet_first_second D p n h.1 h.2.1 h.2.2 r _ _ hjet
+  have hpj:p j=w+s j:=by change P w j+s j=_;rw [d5ProbePointB_active]
+  rw [hpj] at hpf hpg
+  refine ⟨hpf.trans (by linear_combination -h₀),hpg.trans ?_⟩
+  rw [hderiv]
+  linear_combination -h₁
+
+private theorem d5BranchNormal_period_one (w:ℂ) (hw:¬d5BranchExceptional n w)
+    (r:Fin 3) (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    d5BranchNormalFirst D n r (w+1)=d5BranchNormalFirst D n r w∧
+    d5BranchNormalSecond D n r (w+1)=d5BranchNormalSecond D n r w:=by
+  let a:=d5SquareRealMark j
+  let b:Fin 3→ℤ:=0
+  have hper:(1:ℂ)∈ppavSquarePeriodPair.lattice:=d5Square_mem.mpr ⟨1,0,by simp⟩
+  have hw':¬d5BranchExceptional n (w+1):=fun h=>hw ((d5BranchExceptional_period n w 1 hper).mp h)
+  have h:=d5BranchNormal_lift_jets D a b n w hw r hr
+  dsimp only at h
+  have hs:d5MovingDualPeriodB 0 a b=Pi.single j 1:=d5SquareRealPeriod j
+  have hpoint:P w+d5MovingDualPeriodB 0 a b=P (w+1):=by rw [hs,d5ProbePointB_add]
+  rw [d5SquareRealVelocity] at h
+  simp only [Pi.zero_apply,zero_mul,add_zero,sub_zero] at h
+  unfold d5BranchNormalFirst d5BranchNormalSecond d5BranchNormalJet
+  rw [dite_eq_left hw']
+  -- Proof fields of the smooth support witnesses are irrelevant.
+  simpa only [hpoint,d5BranchNormalFirst,d5BranchNormalSecond,d5BranchNormalJet,dite_eq_left hw] using h
+
+private theorem d5BranchNormal_period_I (w:ℂ) (hw:¬d5BranchExceptional n w)
+    (r:Fin 3) (hr:r=d5ActualTransverseK n∨r=d5ActualTransverseL n):
+    d5BranchNormalFirst D n r (w+Complex.I)=d5BranchNormalFirst D n r w+d5NormalizedVelocity r j∧
+    d5BranchNormalSecond D n r (w+Complex.I)=d5BranchNormalSecond D n r w:=by
+  let a:Fin 3→ℤ:=0
+  let b:=d5SquareImagMark j
+  have hper:Complex.I∈ppavSquarePeriodPair.lattice:=d5Square_mem.mpr ⟨0,1,by simp⟩
+  have hw':¬d5BranchExceptional n (w+Complex.I):=fun h=>hw ((d5BranchExceptional_period n w _ hper).mp h)
+  have h:=d5BranchNormal_lift_jets D a b n w hw r hr
+  dsimp only at h
+  have hs:d5MovingDualPeriodB 0 a b=Pi.single j Complex.I:=d5SquareImagPeriod j
+  have hpoint:P w+d5MovingDualPeriodB 0 a b=P (w+Complex.I):=by rw [hs,d5ProbePointB_add]
+  rw [d5SquareImagVelocity j r,d5SquareImagVelocity_active j] at h
+  simp only [zero_mul,sub_zero] at h
+  unfold d5BranchNormalFirst d5BranchNormalSecond d5BranchNormalJet
+  rw [dite_eq_left hw']
+  simpa only [hpoint,d5BranchNormalFirst,d5BranchNormalSecond,d5BranchNormalJet,dite_eq_left hw] using h
+
+end ActualNormalLiftJets
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
