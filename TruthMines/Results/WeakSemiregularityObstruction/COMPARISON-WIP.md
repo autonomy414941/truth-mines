@@ -1,0 +1,3 @@
+# Research preservation only
+
+These fragments are not a verified submission. Their active integration base is `5d1569c77` (the independent central raw interface merged into `ppav-markman-two-term-w0a72`). The original frozen statement and verified branch remain unchanged by this backup. The raw bivector relation is checked at `0bb71f5a2`, and the native product assembly's author build has passed; each other fragment must still be tested, integrated and audited. In particular the central 48-family requires the true negative/positive Hom cohomology and the all-dimensional sigma comparison, not only raw matrix representatives. Do not use this branch as an accepted dependency or issue a partial Result from it.

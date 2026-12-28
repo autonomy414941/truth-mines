@@ -129,91 +129,53 @@ private def ttRestrictTotal (n : ℕ) : ttTotal hg n→ₗ[ℂ]ttTotal (g:=3) le
 private theorem ttPullTotal_D (n : ℕ) (F : ttTotal (g:=3) le_rfl n) :
     ttTotalD hg n (ttPullTotal hg n F)=ttPullTotal hg (n+1) (ttTotalD (g:=3) le_rfl n F) := by
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
-  · exact ttPullSections_D hg A B A₃ B₃ _ _ _ _
+  · exact ttPullSections_D hg A B A₃ B₃ (ttPull_cocycleA hg) (ttPull_cocycleB hg) _ _
   · change δ A A (n+1) (ttPullAA hg _ F.2.1)+ttSign (n+2) • ttAG hg A _ (ttPullAB hg _ F.1)=
       ttPullAA hg _ (δ A₃ A₃ (n+1) F.2.1+ttSign (n+2) • ttAG (g:=3) le_rfl A₃ _ F.1)
     rw [ttPullSections_D,map_add,map_smul]
     congr 2
-    apply Subtype.ext
-    change ttRight (ttPull pr F.1.val) (ttG hg)=ttPull pr (ttRight F.1.val (ttG (g:=3) le_rfl))
-    rw [ttPull_right,ttG_pull]
   · change δ B B (n+1) (ttPullBB hg _ F.2.2.1)+ttSign (n+2) • ttGA hg B _ (ttPullAB hg _ F.1)=
       ttPullBB hg _ (δ B₃ B₃ (n+1) F.2.2.1+ttSign (n+2) • ttGA (g:=3) le_rfl B₃ _ F.1)
     rw [ttPullSections_D,map_add,map_smul]
     congr 2
-    apply Subtype.ext
-    change ttLeft (ttG hg) (ttPull pr F.1.val)=ttPull pr (ttLeft (ttG (g:=3) le_rfl) F.1.val)
-    rw [ttPull_left,ttG_pull]
   · change δ B A n (ttPullBA hg _ F.2.2.2)+ttSign (n+1) •
       (ttGA hg A _ (ttPullAA hg _ F.2.1)-ttAG hg B _ (ttPullBB hg _ F.2.2.1))=
       ttPullBA hg _ (δ B₃ A₃ n F.2.2.2+ttSign (n+1) •
         (ttGA (g:=3) le_rfl A₃ _ F.2.1-ttAG (g:=3) le_rfl B₃ _ F.2.2.1))
-    rw [ttPullSections_D,map_add,map_smul,ttSec_map_sub]
+    rw [ttPullSections_D,map_add,map_smul]
     congr 2
-    · apply Subtype.ext
-      change ttLeft (ttG hg) (ttPull pr F.2.1.val)=ttPull pr (ttLeft (ttG (g:=3) le_rfl) F.2.1.val)
-      rw [ttPull_left,ttG_pull]
-    · apply Subtype.ext
-      change ttRight (ttPull pr F.2.2.1.val) (ttG hg)=ttPull pr (ttRight F.2.2.1.val (ttG (g:=3) le_rfl))
-      rw [ttPull_right,ttG_pull]
+
 
 private theorem ttRestrictTotal_D (n : ℕ) (F : ttTotal hg n) :
     ttTotalD (g:=3) le_rfl n (ttRestrictTotal hg n F)=ttRestrictTotal hg (n+1) (ttTotalD hg n F) := by
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
-  · exact ttRestrictSections_D hg A B A₃ B₃ _ _ _ _
+  · exact ttRestrictSections_D hg A B A₃ B₃ (ttPull_cocycleA hg) (ttPull_cocycleB hg) _ _
   · change δ A₃ A₃ (n+1) (ttRestrictAA hg _ F.2.1)+ttSign (n+2) • ttAG (g:=3) le_rfl A₃ _ (ttRestrictAB hg _ F.1)=
       ttRestrictAA hg _ (δ A A (n+1) F.2.1+ttSign (n+2) • ttAG hg A _ F.1)
     rw [ttRestrictSections_D,map_add,map_smul]
     congr 2
-    apply Subtype.ext
-    change ttRight (ttPull pad F.1.val) (ttG (g:=3) le_rfl)=ttPull pad (ttRight F.1.val (ttG hg))
-    rw [ttPull_right,ttG_restrict]
   · change δ B₃ B₃ (n+1) (ttRestrictBB hg _ F.2.2.1)+ttSign (n+2) • ttGA (g:=3) le_rfl B₃ _ (ttRestrictAB hg _ F.1)=
       ttRestrictBB hg _ (δ B B (n+1) F.2.2.1+ttSign (n+2) • ttGA hg B _ F.1)
     rw [ttRestrictSections_D,map_add,map_smul]
     congr 2
-    apply Subtype.ext
-    change ttLeft (ttG (g:=3) le_rfl) (ttPull pad F.1.val)=ttPull pad (ttLeft (ttG hg) F.1.val)
-    rw [ttPull_left,ttG_restrict]
   · change δ B₃ A₃ n (ttRestrictBA hg _ F.2.2.2)+ttSign (n+1) •
       (ttGA (g:=3) le_rfl A₃ _ (ttRestrictAA hg _ F.2.1)-ttAG (g:=3) le_rfl B₃ _ (ttRestrictBB hg _ F.2.2.1))=
       ttRestrictBA hg _ (δ B A n F.2.2.2+ttSign (n+1) • (ttGA hg A _ F.2.1-ttAG hg B _ F.2.2.1))
-    rw [ttRestrictSections_D,map_add,map_smul,ttSec_map_sub]
+    rw [ttRestrictSections_D,map_add,map_smul]
     congr 2
-    · apply Subtype.ext
-      change ttLeft (ttG (g:=3) le_rfl) (ttPull pad F.2.1.val)=ttPull pad (ttLeft (ttG hg) F.2.1.val)
-      rw [ttPull_left,ttG_restrict]
-    · apply Subtype.ext
-      change ttRight (ttPull pad F.2.2.1.val) (ttG (g:=3) le_rfl)=ttPull pad (ttRight F.2.2.1.val (ttG hg))
-      rw [ttPull_right,ttG_restrict]
+
 
 private theorem ttRestrictTotal_pull (n : ℕ) (F : ttTotal (g:=3) le_rfl n) :
     ttRestrictTotal hg n (ttPullTotal hg n F)=F := by
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;> apply Subtype.ext <;> exact ttPull_split hg _
 
-private def ttPullCohom : ttCohom₂ (g:=3) le_rfl→ₗ[ℂ]ttCohom₂ hg :=
-  (ttBoundaries₂ (g:=3) le_rfl).liftQ
-    ((ttBoundaries₂ hg).mkQ.comp (((ttPullTotal hg 1).comp _).codRestrict _ (fun F=>by
-      change ttTotalD hg 1 (ttPullTotal hg 1 F.val)=0
-      rw [ttPullTotal_D,show ttTotalD (g:=3) le_rfl 1 F.val=0 from F.property,map_zero]))) (by
-      intro F hF
-      change (ttBoundaries₂ hg).mkQ ⟨ttPullTotal hg 1 F.val,_⟩=0
-      rw [Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero]
-      obtain ⟨u,hu⟩ := hF
-      refine ⟨ttPullTotal hg 0 u,?_⟩
-      rw [ttPullTotal_D,hu])
+private theorem ttPullTotal_closed (F : ttTotal (g:=3) le_rfl 1)
+    (hF : ttTotalD (g:=3) le_rfl 1 F=0) : ttTotalD hg 1 (ttPullTotal hg 1 F)=0 := by
+  rw [ttPullTotal_D,hF,map_zero]
 
-private theorem ttPullCohom_injective : Function.Injective (ttPullCohom hg) := by
-  apply LinearMap.ker_eq_bot.mp
-  apply eq_bot_iff.mpr
-  intro x hx
-  obtain ⟨F,rfl⟩ := (ttBoundaries₂ (g:=3) le_rfl).mkQ_surjective x
-  change (ttPullCohom hg) ((ttBoundaries₂ (g:=3) le_rfl).mkQ F)=0 at hx
-  change (ttBoundaries₂ hg).mkQ ⟨ttPullTotal hg 1 F.val,_⟩=0 at hx
-  rw [Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero] at hx
-  obtain ⟨u,hu⟩ := hx
-  change (ttBoundaries₂ (g:=3) le_rfl).mkQ F=0
-  rw [Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero]
+private theorem ttPullTotal_detect_boundary (F : ttTotal (g:=3) le_rfl 1)
+    (u : ttTotal hg 0) (hu : ttTotalD hg 0 u=ttPullTotal hg 1 F) :
+    ∃ v : ttTotal (g:=3) le_rfl 0, ttTotalD (g:=3) le_rfl 0 v=F := by
   refine ⟨ttRestrictTotal hg 0 u,?_⟩
   rw [ttRestrictTotal_D,hu,ttRestrictTotal_pull]
 

@@ -175,14 +175,14 @@ private theorem ttNativePull_deck {k : ℕ} (η : RawEndForm L₃ E₃ k) :
 private theorem ttNativePull_kernel {k : ℕ} (η : RawEndForm L₃ E₃ k) (y : PV) (v : Fin k→PV) :
     ttP hg y*ttEval (ttPull pr (ttLift (g:=3) le_rfl η)) y v=
       ttEval (ttPull pr (ttLift (g:=3) le_rfl η)) y v := by
-  rw [ttPull_eval,ttPull_eval]
+  simp only [ttPull_eval]
   have h := (ttLift_kernel (g:=3) le_rfl η (pr y) (pr ∘ v)).1
   simpa only [ttP,d5CoverProj_three] using h
 
 private theorem ttNativePull_right {k : ℕ} (η : RawEndForm L₃ E₃ k) (y : PV) (v : Fin k→PV) :
     ttEval (ttPull pr (ttLift (g:=3) le_rfl η)) y v*ttP hg y=
       ttEval (ttPull pr (ttLift (g:=3) le_rfl η)) y v := by
-  rw [ttPull_eval,ttPull_eval]
+  simp only [ttPull_eval]
   have h := (ttLift_kernel (g:=3) le_rfl η (pr y) (pr ∘ v)).2
   simpa only [ttP,d5CoverProj_three] using h
 
@@ -200,7 +200,7 @@ private def ttNativePullPure (q : ℕ) (η : BundleEndPureForm L₃ E₃ 0 q) : 
   ⟨ttNativePull hg η.val,ttNativePull_smoothPure hg η.val η.property⟩
 
 private theorem ttNativePull_D {q : ℕ} (η : BundleEndPureForm L₃ E₃ 0 q)
-    (hD : rawEndSmoothPure L₃ E₃ 0 (bundleEndDolbeaultD L₃ E₃ 0 q η)) :
+    (_hD : rawEndSmoothPure L₃ E₃ 0 (bundleEndDolbeaultD L₃ E₃ 0 q η)) :
     bundleEndDolbeaultD L₀ E 0 q (ttNativePullPure hg q η)=
       ttNativePull hg (bundleEndDolbeaultD L₃ E₃ 0 q η) := by
   let F := ttPull pr (ttLift (g:=3) le_rfl η.val)

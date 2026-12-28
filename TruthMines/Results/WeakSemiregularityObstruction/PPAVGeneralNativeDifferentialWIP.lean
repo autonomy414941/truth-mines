@@ -89,9 +89,8 @@ private theorem ttEndD_cast {k l : ℕ} (h : k=l) (η : RawEndForm L₀ V₀ k) 
 private theorem ttEndD_zero_of_closed {k : ℕ} (η : RawEndForm L₀ V₀ k)
     (h : rawEndCenterClosed L₀ V₀ η) : ttEndD hg η=0 := by
   funext x
-  simp only [ttEndD,h,ContinuousAlternatingMap.toAlternatingMap_zero,LinearMap.compAlternatingMap_zero,
-    Finset.sum_const_zero]
-  rfl
+  simp only [ttEndD,show ∀ a b,chartDbar (entryAlt L₀ V₀ x a b η) (Quotient.out x)=0 from h x,
+    ContinuousAlternatingMap.toAlternatingMap_zero,LinearMap.compAlternatingMap_zero,Finset.sum_const_zero,Pi.zero_apply]
 
 private theorem ttEndD_closed_of_zero {k : ℕ} (η : RawEndForm L₀ V₀ k)
     (h : ttEndD hg η=0) : rawEndCenterClosed L₀ V₀ η := by
@@ -171,7 +170,9 @@ private theorem ttEndD_trace {k p : ℕ} {η : RawEndForm L₀ V₀ k}
     rw [QuotientAddGroup.mk_add,(QuotientAddGroup.eq_zero_iff l).2 hl,add_zero]
   have hfd : fderiv ℝ f (y+l)=fderiv ℝ f y := by
     rw [←fderiv_comp_add_right,show (fun w=>f (w+l))=f from funext hper]
-  have he : chartDbar f (y+l)=chartDbar f y := congrArg (fun d=>ContinuousAlternatingMap.alternatizeUncurryFin (DerivativeTypes.minusPart d)) hfd
+  have he : chartDbar f (y+l)=chartDbar f y := by
+    unfold chartDbar
+    rw [hfd]
   rw [show y+l=z by dsimp [l]; abel] at he
   change chartDbar f y=rawEndTrace L₀ V₀ (ttEndD hg η) x
   rw [←he,chartDbar_trace_center L₀ V₀ hη x]
@@ -182,6 +183,92 @@ private theorem ttEndD_trace {k p : ℕ} {η : RawEndForm L₀ V₀ k}
   rw [show Q (Quotient.out x)=x from hz] at hh
   rw [hh]
   exact Finset.sum_congr rfl fun a _=>(ttEndD_entry hg η x a a).symm
+
+private theorem ttEndD_nativeAt_center {k : ℕ} (η : RawEndForm L₀ V₀ k)
+    (y : PV) (x : X) (hy : Q y=x) :
+    ttNativeAt hg (ttEndD hg η) x y=ttD (ttNativeAt hg η x) y := by
+  let z := Quotient.out x
+  have hz : Q z=x := Quotient.out_eq x
+  let l : L₀ := ⟨z-y,QuotientAddGroup.eq_iff_sub_mem.mp (hz.trans hy.symm)⟩
+  have hzy : y+l.val=z := by dsimp [l];abel
+  have hp := ttNativeAt_D_period hg η x y l
+  have hp' := ttNativeAt_period hg (ttEndD hg η) x y l
+  rw [hzy] at hp hp'
+  rw [←hp,←hp']
+  funext a b
+  exact ttEndD_entry hg η x a b
+
+private theorem ttEndD_local {k p : ℕ} (η : RawEndForm L₀ V₀ k) (hη : rawEndSmoothPure L₀ V₀ p η)
+    (i : X) (y : PV) (hi : Q y ∈ ppavBaseSet hg i) :
+    ttNativeAt hg (ttEndD hg η) i y =
+      ttD (ttNativeAt hg η i) y := by
+  let x := Q y
+  let U := Q ⁻¹' ppavBaseSet hg i ∩ Q ⁻¹' ppavBaseSet hg x
+  have hx : Q y ∈ ppavBaseSet hg x := self_mem_ppavBaseSet hg x
+  have hU : IsOpen U := ((isOpen_ppavBaseSet hg i).preimage
+    QuotientAddGroup.continuous_mk).inter ((isOpen_ppavBaseSet hg x).preimage
+    QuotientAddGroup.continuous_mk)
+  have hy : y ∈ U := ⟨hi,hx⟩
+  let A := ppavNativeTransitionMatrix L₀ V₀ x i
+  let B := ppavNativeTransitionMatrix L₀ V₀ i x
+  let F := ttNativeAt hg η x
+  have hA (a b : Fin 4) : DifferentiableAt ℂ (fun z=>A z a b) y :=
+    differentiableAt_pi.mp (differentiableAt_pi.mp
+      (ppavNativeTransition_holomorphic hg x i y hx hi) a) b
+  have hB (a b : Fin 4) : DifferentiableAt ℂ (fun z=>B z a b) y :=
+    differentiableAt_pi.mp (differentiableAt_pi.mp
+      (ppavNativeTransition_holomorphic hg i x y hi hx) a) b
+  have hF (a b : Fin 4) : DifferentiableAt ℝ (fun z=>F z a b) y :=
+    ((hη.1 x a b).contDiffAt
+      (((isOpen_ppavBaseSet hg x).preimage QuotientAddGroup.continuous_mk).mem_nhds hx)).differentiableAt (by simp)
+  have hL (a b : Fin 4) : DifferentiableAt ℝ (fun z=>ttLeft A F z a b) y :=
+    DifferentiableAt.fun_sum (fun j _ => ((hA a j).restrictScalars ℝ).smul (hF j b))
+  have hloc {k : ℕ} (ξ : RawEndForm L₀ V₀ k) (z : PV) (hz : z∈U) :
+      ttNativeAt hg ξ i z =
+        ttRight (ttLeft A (ttNativeAt hg ξ x)) B z := by
+    ext a b v
+    have he := ttNativeAt_change hg ξ i x z v hz.1 hz.2
+    change _ = A z*ttEval (ttNativeAt hg ξ x) z v*B z at he
+    rw [←ttEval_left,←ttEval_right] at he
+    exact congrArg (fun M : Matrix (Fin 4) (Fin 4) ℂ=>M a b) he
+  have he : ttD (ttNativeAt hg η i) y=ttD (ttRight (ttLeft A F) B) y := by
+    apply Matrix.ext
+    intro a b
+    apply chartDbar_congr
+    filter_upwards [hU.mem_nhds hy] with z hz
+    exact congrArg (fun M : Matrix (Fin 4) (Fin 4) (Alt k PV)=>M a b) (hloc η z hz)
+  rw [he,ttD_right_holo B (ttLeft A F) y hB hL]
+  have hdir := ttD_left_holo A F y hA hF
+  rw [hloc (ttEndD hg η) y hy]
+  have hc := ttEndD_nativeAt_center hg η y x rfl
+  have hleft : ttLeft A (ttNativeAt hg (ttEndD hg η) x) y =
+      ttD (ttLeft A F) y := by
+    rw [hdir]
+    apply Matrix.ext
+    intro a b
+    exact congrArg (fun H : Matrix (Fin 4) (Fin 4) (Alt (k+1) PV)=>
+      ∑ j : Fin 4, A y a j • H j b) hc
+  apply Matrix.ext
+  intro a b
+  exact congrArg (fun H : Matrix (Fin 4) (Fin 4) (Alt (k+1) PV)=>
+    ∑ j : Fin 4, B y j b • H a j) hleft
+
+
+private theorem ttEndD_closed {k p : ℕ} (η : RawEndForm L₀ V₀ k)
+    (hp : p≤k) (hη : rawEndSmoothPure L₀ V₀ p η) : rawEndCenterClosed L₀ V₀ (ttEndD hg η) := by
+  intro x a b
+  let U := Q ⁻¹' ppavBaseSet hg x
+  have hU : IsOpen U := (isOpen_ppavBaseSet hg x).preimage QuotientAddGroup.continuous_mk
+  have hx : Quotient.out x∈U := by
+    change Q (Quotient.out x) ∈ ppavBaseSet hg x
+    rw [show Q (Quotient.out x)=x from Quotient.out_eq x]
+    exact self_mem_ppavBaseSet hg x
+  have he : entryAlt L₀ V₀ x a b (ttEndD hg η)=ᶠ[𝓝 (Quotient.out x)]
+      chartDbar (entryAlt L₀ V₀ x a b η) := by
+    filter_upwards [hU.mem_nhds hx] with y hy
+    exact congrArg (fun M : Matrix (Fin 4) (Fin 4) (Alt (k+1) PV)=>M a b) (ttEndD_local hg η hη x y hy)
+  rw [chartDbar_congr he]
+  exact chartDbar_squared _ hU hx hp (hη.1 x a b) (entryAlt_rawWeight L₀ V₀ hη x a b)
 
 end GeneralNativeDifferential
 

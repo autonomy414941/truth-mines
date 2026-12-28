@@ -51,53 +51,31 @@ local notation "wedge" => rawEndWedge L₀ E
 local notation "δ" => ttDifferential
 local instance : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
 local instance : IsZLattice ℝ L₀ := (ppavPeriodData g).fiberLattice 0
-local instance : ChartedSpace PV X := torusChartedSpace L₀
-local instance : IsManifold 𝓘(ℝ,PV) ∞ X := torus_isRealManifold L₀
-local instance : T2Space X := (ppavPeriodData g).fiberT2 0
-local instance : CompactSpace X := (ppavPeriodData g).fiberCompact 0
-local instance : IsManifold 𝓘(ℂ,PV) ∞ X :=
-  haveI : IsManifold 𝓘(ℂ,PV) (⊤ : ℕ∞ω) X := torus_isManifold L₀
-  IsManifold.of_le le_top
-local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℂ,PV) :=
-  ppavWitnessBundle_isHolomorphic g hg
-local instance : VectorBundle ℝ (Fin 4→ℂ) E :=
-  nativeVectorBundleRealification (F:=Fin 4→ℂ) (V:=E)
-local instance : ContMDiffVectorBundle ∞ (Fin 4→ℂ) E 𝓘(ℝ,PV) :=
-  nativeSmoothBundleRealification («E»:=PV) (F:=Fin 4→ℂ) (V:=E)
-
+local instance (x : X) : AddCommGroup (E x) := inferInstanceAs (AddCommGroup (Fin 4→ℂ))
+local instance (x : X) : Module ℂ (E x) := inferInstanceAs (Module ℂ (Fin 4→ℂ))
+local instance (k : ℕ) : AddCommGroup (RawEndForm L₀ E k) := Pi.addCommGroup
+local instance (k : ℕ) : Module ℂ (RawEndForm L₀ E k) := Pi.module _ _ _
 
 private theorem ttEntryDescend_eval {k : ℕ} (F : ttForm g 10 10 k) (x : X) (a b : Fin 4)
     (v : Fin k→PV) :
     entryAlt L₀ E x a b (ttDescend hg F) (Quotient.out x) v=
       (ttA hg x (Quotient.out x)*ttEval F (Quotient.out x) v*ttB hg x (Quotient.out x)) a b := by
-  change trivEntryLM L₀ E x (Q (Quotient.out x)) a b
-      (ttDescend hg F (Q (Quotient.out x)) v)=_
-  rw [show Q (Quotient.out x)=x from Quotient.out_eq x]
-  have he := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℂ=>M a b) (ttDescend_center hg F x v)
-  rw [nativeEndMatrix_apply] at he
-  exact he
+  have he := ttNativeAt_eval hg (ttDescend hg F) x (Quotient.out x) v
+  rw [show Q (Quotient.out x)=x from Quotient.out_eq x,ttDescend_center] at he
+  exact congrArg (fun M : Matrix (Fin 4) (Fin 4) ℂ=>M a b) he
 
-private def ttDescendLM (k : ℕ) : ttForm g 10 10 k→ₗ[ℂ] RawEndForm L₀ E k where
-  toFun := ttDescend hg
-  map_add' F H := by
-    apply ttNativeRaw_ext hg
-    intro x a b
-    ext v
-    change entryAlt L₀ E x a b (ttDescend hg (F+H)) (Quotient.out x) v=
-      entryAlt L₀ E x a b (ttDescend hg F+ttDescend hg H) (Quotient.out x) v
-    rw [entryAlt_add,Pi.add_apply,ContinuousAlternatingMap.add_apply,ttEntryDescend_eval,
-      ttEntryDescend_eval,ttEntryDescend_eval,ttEval_add,Matrix.mul_add,Matrix.add_mul,Matrix.add_apply]
-  map_smul' c F := by
-    apply ttNativeRaw_ext hg
-    intro x a b
-    ext v
-    change entryAlt L₀ E x a b (ttDescend hg (c • F)) (Quotient.out x) v=
-      entryAlt L₀ E x a b (c • ttDescend hg F) (Quotient.out x) v
-    rw [entryAlt_smul,Pi.smul_apply,ContinuousAlternatingMap.smul_apply,ttEntryDescend_eval,
-      ttEntryDescend_eval,ttEval_smul,Matrix.mul_smul,Matrix.smul_mul,Matrix.smul_apply]
+private theorem ttEntry_sub {k : ℕ} (η ξ : RawEndForm L₀ E k) (x : X) (a b : Fin 4) :
+    entryAlt L₀ E x a b (η-ξ)=entryAlt L₀ E x a b η-entryAlt L₀ E x a b ξ := by
+  rw [sub_eq_add_neg,←neg_one_smul ℂ ξ,entryAlt_add,entryAlt_smul]
+  funext y
+  ext v
+  change entryAlt L₀ E x a b η y v+(-1:ℂ)*entryAlt L₀ E x a b ξ y v=
+    entryAlt L₀ E x a b η y v-entryAlt L₀ E x a b ξ y v
+  ring
 
+set_option maxHeartbeats 1200000 in
 private theorem ttDescend_wedge11 (C D : ttSections A A 1)
-    (hC : ttAP hg A 1 C=C) (hD : ttGA hg A 1 D=0) :
+    (hD : ttGA hg A 1 D=0) :
     wedge (ttDescend hg C.val) (ttDescend hg D.val)=ttDescend hg (ttWedge11 C.val D.val) := by
   apply ttNativeRaw_ext hg
   intro x a b
@@ -132,11 +110,48 @@ private theorem ttDescend_wedge11 (C D : ttSections A A 1)
       (ttA hg x y*ttEval D.val y ![v 0]*ttB hg x y) j b))=_
   rw [Finset.sum_sub_distrib,←Matrix.mul_apply,←Matrix.mul_apply,hm,hm]
 
+private def ttNativeRetract₂ (F : ttTotal hg 1) : BundleEndPureForm L₀ E 0 2 :=
+  ttDescendPure hg (ttRetract hg 1 F) (ttRetract_G_zero hg 1 F)
+
+private theorem ttNativeRetract₂_val (F : ttTotal hg 1) :
+    (ttNativeRetract₂ hg F).val=ttDescend hg (ttRetract hg 1 F).val :=
+  ttDescendPure_val hg _ _
+
+private theorem ttNativeRetract₂_lift (F : ttTotal hg 1) :
+    ttLiftNative hg 2 (ttNativeRetract₂ hg F)=ttRetract hg 1 F :=
+  by
+  apply Subtype.ext
+  rw [ttLiftNative_val,ttNativeRetract₂_val]
+  let C := ttRetract hg 1 F
+  exact ttLift_descend_raw hg C.val C.property.2.2
+    (ttSection_kernel hg C (ttRetract_G_zero hg 1 F))
+    (ttSection_right hg C (ttRetract_P_right hg 1 F))
+
+private theorem ttLiftNative_injective (q : ℕ) : Function.Injective (ttLiftNative hg q) := by
+  intro a b hab
+  have h := congrArg Subtype.val hab
+  rw [ttLiftNative_val,ttLiftNative_val] at h
+  apply Subtype.ext
+  have he := congrArg (ttDescend hg) h
+  rw [ttDescend_lift,ttDescend_lift] at he
+  exact he
+
+private def ttNativeRetract₂LM : ttTotal hg 1→ₗ[ℂ]BundleEndPureForm L₀ E 0 2 where
+  toFun := ttNativeRetract₂ hg
+  map_add' F H := by
+    apply ttLiftNative_injective hg 2
+    rw [ttNativeRetract₂_lift,map_add (ttRetract hg 1),map_add (ttLiftNative hg 2),
+      ttNativeRetract₂_lift,ttNativeRetract₂_lift]
+  map_smul' c F := by
+    apply ttLiftNative_injective hg 2
+    rw [ttNativeRetract₂_lift,map_smul (ttRetract hg 1),map_smul (ttLiftNative hg 2),
+      ttNativeRetract₂_lift,RingHom.id_apply]
+
 private def ttRawRetract₂ : ttTotal hg 1→ₗ[ℂ]RawEndForm L₀ E 2 :=
-  (ttDescendLM hg 2).comp ((ttSections A A 2).subtype.comp (ttRetract hg 1))
+  (BundleEndPureForm L₀ E 0 2).subtype.comp (ttNativeRetract₂LM hg)
 
 private theorem ttRawRetract₂_apply (F : ttTotal hg 1) :
-    ttRawRetract₂ hg F=ttDescend hg (ttRetract hg 1 F).val := rfl
+    ttRawRetract₂ hg F=ttDescend hg (ttRetract hg 1 F).val := ttNativeRetract₂_val hg F
 
 private theorem ttRawRetract₂_boundary (u : ttTotal hg 0) :
     ∃ φ : BundleEndPureForm L₀ E 0 1, ttRawRetract₂ hg (ttTotalD hg 0 u)=d 0 1 φ := by
@@ -154,10 +169,7 @@ private theorem ttNativeAtProduct_homotopy (u v : PV) :
   rw [ttProjectedAtNative_val,ttProjectedAtNative_val]
   change ttDescend hg (ttRetract hg 1 (ttAtProductTotal hg u v)).val-
     wedge (ttDescend hg C.val) (ttDescend hg D.val)=_
-  rw [ttDescend_wedge11 hg C D (ttRetract_P_right hg 0 _) (ttRetract_G_zero hg 0 _)]
-  change (ttDescendLM hg 2) (ttRetract hg 1 (ttAtProductTotal hg u v)).val-
-    (ttDescendLM hg 2) (ttWedge11 C.val D.val)=_
-  rw [←map_sub]
+  rw [ttDescend_wedge11 hg C D (ttRetract_G_zero hg 0 _)]
   apply ttNativeRaw_ext hg
   intro x a b
   let y := Quotient.out x
@@ -167,8 +179,8 @@ private theorem ttNativeAtProduct_homotopy (u v : PV) :
   ext w
   have hw : w=![w 0,w 1] := by funext j; fin_cases j <;> rfl
   rw [hw]
-  change entryAlt L₀ E x a b (ttDescend hg _) y ![w 0,w 1]=_
-  rw [ttEntryDescend_eval,ttEntryDescend_eval,ttEval_sub]
+  rw [ttEntry_sub,Pi.sub_apply,ContinuousAlternatingMap.sub_apply,ttEntryDescend_eval,ttEntryDescend_eval,ttEntryDescend_eval]
+  rw [←Matrix.sub_apply,←Matrix.sub_mul,←Matrix.mul_sub]
   change (ttA hg x y*(ttEval (ttRetract hg 1 (ttAtProductTotal hg u v)).val y ![w 0,w 1]-
       ttEval (ttWedge11 C.val D.val) y ![w 0,w 1])*ttB hg x y) a b=_
   rw [ttAtProduct_homotopy_eval]
