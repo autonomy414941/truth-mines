@@ -48,7 +48,7 @@ theorem D_nn (p:OrbitPlane)(hp:p∈closedOrbitRect2):0≤D S C p:=by
   unfold D
   exact mul_nonneg (mul_nonneg (mul_nonneg S.Λ_pos.le (W_nn C hp.2)) (sq_nonneg _)) (by linarith)
 theorem D_pos (p:OrbitPlane)(hp:p∈Exterior)(hn:deltaA S C p≠0):0<D S C p:=by
-  have e:=add_one_lt_exp (mul_ne_zero (by norm_num) hn)
+  have e:=add_one_lt_exp (mul_ne_zero (by norm_num : (2:ℝ)≠0) hn)
   unfold D
   exact mul_pos (mul_pos (mul_pos S.Λ_pos (W_pos C hp.2)) (sq_pos_of_pos (refExp_pos C S.Λ S.Λ_pos _))) (by linarith)
 
@@ -67,12 +67,15 @@ theorem cmpFlux_cont (hs:0<scale)(x:ℝ)(hm:4*(ε*T0.J)=scale*sqrt t/S.Λ):
   have dw:Continuous (deriv (W C)):=(contDiff_infty_iff_deriv.mp (W_smooth C)).2.continuous
   have dk:ContinuousAt (fun y=>Kdy S C (x,y)) y:=
     ((orbD_smooth (srcReg_smooth S) 1).continuous.comp (continuous_const.prodMk continuous_id)).continuousAt.sub
-      (((refReg_smoothAt C S.Λ S.Λ_pos hy).deriv (by simp)).continuousAt)
-  apply ContinuousAt.continuousWithinAt
-  exact ((dw.continuousAt.mul (Kdiff_rate S C scale x hy).continuousAt).sub
-    ((W_smooth C).continuous.continuousAt.mul dk)).sub
-    ((((fluxU_smooth C).continuous.continuousAt.mul (ξU_continuousAt S C T0 scale ε hs x hm hy)).add
+      (((refReg_smoothAt C S.Λ S.Λ_pos hy).derivWithin (m:=∞) (by simp)).continuousAt)
+  have h1:ContinuousAt (fun y=>deriv (W C) y*Kdiff S C scale (x,y)) y:=
+    dw.continuousAt.mul (Kdiff_rate S C scale x hy).continuousAt
+  have h2:ContinuousAt (fun y=>W C y*Kdy S C (x,y)) y:=
+    (W_smooth C).continuous.continuousAt.mul dk
+  have h3:ContinuousAt (fun y=>(fluxU C y*ξU S C T0 scale ε x y+fluxJ C y*ξJ S C T0 scale ε x y)/2) y:=
+    (((fluxU_smooth C).continuous.continuousAt.mul (ξU_continuousAt S C T0 scale ε hs x hm hy)).add
       ((fluxJ_smooth C).continuous.continuousAt.mul (ξJ_continuousAt S C T0 scale ε hs x hm hy))).div_const 2
+  exact ((h1.sub h2).sub h3).continuousWithinAt
 
 theorem axis_logZ (hs:0<scale){x:ℝ}(hx:x∈Icc 0 π):
     log (Z S C scale x 0)=2*deltaA S C (x,0)-log scale ∧
@@ -84,11 +87,13 @@ theorem axis_logZ (hs:0<scale){x:ℝ}(hx:x∈Icc 0 π):
   · rw [v0,s0,log_div (pow_ne_zero 2 (exp_pos _).ne')
       (mul_ne_zero hs.ne' (pow_ne_zero 2 (refExp_pos C S.Λ S.Λ_pos _).ne')),
       log_mul hs.ne' (pow_ne_zero 2 (refExp_pos C S.Λ S.Λ_pos _).ne'),log_pow,log_pow,log_exp]
-    rfl
+    unfold refa
+    ring
   · rw [vπ,sπ,log_div (pow_ne_zero 2 (exp_pos _).ne')
       (mul_ne_zero hs.ne' (pow_ne_zero 2 (refExp_pos C S.Λ S.Λ_pos _).ne')),
       log_mul hs.ne' (pow_ne_zero 2 (refExp_pos C S.Λ S.Λ_pos _).ne'),log_pow,log_pow,log_exp]
-    rfl
+    unfold refa
+    ring
 
 theorem cmpFlux_axes (hs:0<scale){x:ℝ}(hx:x∈Icc 0 π):
     cmpFlux S C T0 scale ε x 0=deriv (W C) 0*log scale/2 ∧
@@ -147,14 +152,16 @@ theorem cmpFlux_support (hs:0<scale)(hε:ε^2=1)(x y:ℝ)(hp:(x,y)∈Exterior):
     linarith [hk,hlog]
   have hmul:=mul_le_mul_of_nonneg_left hgap (mul_nonneg hL.le hW.le)
   have expEq:exp (2*S.a p)=(refExp C S.Λ y)^2*exp (2*deltaA S C p):=by
-    rw [←exp_refa C S.Λ S.Λ_pos y,←exp_add,←exp_add]
+    rw [←exp_refa C S.Λ S.Λ_pos y,pow_two,←exp_add,←exp_add]
     unfold deltaA p
     congr 1;ring
   have hcomp:=comparison_equation S T0 C ε hε x y hp
+  change S.μ⁻¹^2*Kxx S p+Kyy S C p≤ -(1/4)*((Uvel S x y)^2+(Jvel S T0 ε x y)^2-u^2-j^2)-S.Λ*(exp (2*S.a p)-(refExp C S.Λ y)^2) at hcomp
   have hc:=mul_le_mul_of_nonneg_left hcomp hW.le
+  change u^2+j^2+2*(u*(e+j*b)+j*(f-j*a))≤(Uvel S x y)^2+(Jvel S T0 ε x y)^2 at hS
   have hE:=mul_le_mul_of_nonneg_left hS (by positivity : 0≤w/4)
-  unfold D
-  change S.μ⁻¹^2*w*Kxx S p+L*w*(exp (2*deltaA S C p)-1-2*deltaA S C p)≤_
+  have hD:D S C p=L*w*(exp (2*deltaA S C p)-1-2*deltaA S C p):=by unfold D L w p;ring
+  rw [hD]
   rw [expEq] at hc
   unfold L at *
   nlinarith only [hc,hE,hmul]
