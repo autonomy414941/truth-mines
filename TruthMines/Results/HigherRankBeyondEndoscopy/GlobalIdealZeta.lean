@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
+public import TruthMines.Core.Analysis.FiniteProductSeries
 public import Mathlib.Analysis.Normed.Group.Tannery
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Data.Fintype.Option
@@ -141,43 +142,6 @@ theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)
 
 /-! ## Finite products of absolutely convergent local series -/
 
-theorem hasSum_finitePi {R : Type*} [NormedField R] [CompleteSpace R]
-    (ι : Type) [Fintype ι] (f : ι → ℕ → R)
-    (h : ∀ i, Summable fun k => ‖f i k‖) :
-    HasSum (fun a : ι → ℕ => ∏ i, f i (a i)) (∏ i, ∑' k, f i k) ∧
-      Summable (fun a : ι → ℕ => ‖∏ i, f i (a i)‖) := by
-  let box (N : ℕ) := Fintype.piFinset (fun _ : ι => Finset.range N)
-  have hc : ∀ t : Finset (ι → ℕ), ∃ N : ℕ, ∀ M ≥ N, t ⊆ box M := by
-    intro t
-    let u := t.biUnion fun a => (Finset.univ : Finset ι).image a
-    refine ⟨u.sup id + 1, fun M hM a ha => Fintype.mem_piFinset.mpr ?_⟩
-    intro i
-    have hi : a i ∈ u := Finset.mem_biUnion.mpr
-      ⟨a, ha, Finset.mem_image_of_mem a (Finset.mem_univ i)⟩
-    have hb : a i ≤ u.sup id := Finset.le_sup (f := id) hi
-    exact Finset.mem_range.mpr (by omega)
-  have hnorm : Summable (fun a : ι → ℕ => ‖∏ i, f i (a i)‖) := by
-    refine summable_of_sum_le (fun a => norm_nonneg _) (c := ∏ i, ∑' k, ‖f i k‖) fun t => ?_
-    obtain ⟨N, hN⟩ := hc t
-    simp_rw [norm_prod]
-    calc
-      _ ≤ ∑ a ∈ box N, ∏ i, ‖f i (a i)‖ :=
-        Finset.sum_le_sum_of_subset_of_nonneg (hN N le_rfl) (fun a _ _ =>
-          Finset.prod_nonneg fun _ _ => norm_nonneg _)
-      _ = ∏ i, ∑ k ∈ Finset.range N, ‖f i k‖ :=
-        Finset.sum_prod_piFinset (Finset.range N) (fun (i : ι) (k : ℕ) => ‖f i k‖)
-      _ ≤ _ := Finset.prod_le_prod₀
-        (fun i _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
-        (fun i _ => (h i).sum_le_tsum _ (fun _ _ => norm_nonneg _))
-  refine ⟨?_, hnorm⟩
-  have hb : Tendsto box atTop atTop := tendsto_atTop_atTop.mpr hc
-  have hlim₁ := hnorm.of_norm.hasSum.comp hb
-  have hlim₂ : Tendsto (fun N : ℕ => ∑ a ∈ box N, ∏ i, f i (a i)) atTop
-      (𝓝 (∏ i, ∑' k, f i k)) := by
-    simp_rw [box, Finset.sum_prod_piFinset]
-    exact tendsto_finsetProd Finset.univ (fun i _ => (h i).of_norm.hasSum.tendsto_sum_nat)
-  exact (tendsto_nhds_unique hlim₁ hlim₂) ▸ hnorm.of_norm.hasSum
-
 /-- Extend a finite tuple by zero. -/
 def supportTupleEquiv {ι : Type} (s : Finset ι) :
     (s → ℕ) ≃ {e : ι →₀ ℕ // e.support ⊆ s} where
@@ -214,7 +178,7 @@ theorem hasSum_supported {R : Type*} {ι : Type} [NormedField R] [CompleteSpace 
     refine Finset.prod_congr rfl fun i _ => ?_
     congr 1
     exact congrFun (E.symm_apply_apply b) i
-  obtain ⟨hh, hn⟩ := hasSum_finitePi s (fun i k => f i k) (fun i => hf i)
+  obtain ⟨hh, hn⟩ := TruthMines.Core.Analysis.hasSum_finitePi s (fun i k => f i k) (fun i => hf i)
   rw [← Finset.prod_coe_sort s (fun i => ∑' k, f i k)]
   exact ⟨E.hasSum_iff.mp (hh.congr_fun he),
     E.summable_iff.mp (hn.congr fun b => congrArg norm (he b).symm)⟩
