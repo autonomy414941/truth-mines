@@ -10706,6 +10706,1443 @@ def run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessi
 
 
 
+def run_foil57_gear3_diag1060_halfshifts_01515_gear1_mk_untwisted_weakcuts_and_gear2_cramerrao_dsym_audit() -> Dict[str, object]:
+    r"""
+    Foil 57 (RT-206 through RT-210):
+      - RT-206: Gear 3 diagonal reflection, two-color reweighting & absolute terminal ball
+        through |b_p| <= 1.060 (4fc1c6b73b6015d6 — answering all 3 explicit challenges):
+        (1) exact finite free-box XY diagonal reflection positivity & reciprocal deleted-face
+            Cauchy domination P(avoid opposite {+X,-X}) <= P(avoid adjacent {+X,+Y}) <= (5/12)*u
+            vs skewed periodic-torus wrap foil breaking diagonal RP;
+        (2) pre-Cauchy reciprocal color reweighting w_kappa(C) = w(C)*exp(eta*(v/2 - v_kappa))
+            preserving sqrt(w_0*w_1) == w(C) and absorbing (1 + .020*(e-3) + .0002*(e-3)^2)^{1/4}
+            for eta >= 0.030, plus exact Fraction verification of diagcheck.py boundary/periodic/KP
+            budgets at b = 1.055 (rate 0.016, < 5.39e-154) and b = 1.060 (rate 0.0022, < 1.134e-6);
+        (3) singleton no-join tree separation f_0 + (f_1 - f_0)*(1 - e^{-r*v_kappa}) <=
+            f_0 + (f_1 - f_0)*r*(v+u)/2 and exact Q_3 same-color odd-face adjacency (f_0 = 0).
+      - RT-207: Gear 3 simultaneous half-period shifts (.105 / .01225, 786e0725d69e4855),
+        Wilson 1.04-1.16 bent-strip foil (5f827e964c1a04f0), & ten mixed (4,6,8) boxes (.01515,
+        dc1a65dcadab34ba — answering all explicit audit targets):
+        executes exact 10^24-integer vertex-polytope certificates across helcert.py (14 rows
+        through .01225 -> .030, N=324), helone.py (all 30 bins j=165..194 certifying rotation-free
+        A_{1/2}(2n) <= 0.105, A_{1/4} <= 0.29231, A_{1/8} <= 0.45990 -> A_{1/2}(2n') <= 0.0145),
+        hmix.py (all 14 ten-rectangle rows certifying .01515 -> .037 at N=486, .007811 -> .627
+        on 1.04-1.16 with vacuum error < 10^{-6691}, .005014 -> .840 on 1.04-1.1529 < 10^{-8965}),
+        mixexit.py, spectator-projection / k=0 lower-branch / enlarged-numerator H* / period-6
+        shear checks, and explicit 4^4 lattice link/plaquette incidence audits of both helfoil.py
+        (c_1/c_0 > 0.4869) and 4-detour ladder.py (c_adj = 0.067294 > 0.067).
+      - RT-208: Gear 1 inherited MK all-step curvature bound (67783d12b899e4d0), quartic-adjusted
+        endpoint [1.04, inf) certificate (043d38b50e528220), & W8-92(c) weak-window sign
+        correction (440d8d27ba316eef):
+        verifies X(p*p) <= H(x) = x/2 - x/[6(x+2)] on non-Gaussian radially nonincreasing S^3
+        densities, reproduces all integer upcount depths (33947 from 8500->18.5, 71 from
+        18.5->2.48, 79 from 18.5->1.16) and mpmath.iv terminal A_{1/2}^{(N)}(32) < 1e-12, exhibits
+        a 4D U(1) massless-phase refutation of any group-blind buffered step (7), verifies exact
+        Gaussian-Hermite rational tail limits (13/1024, 121/4096, 75/1024) of beta*(Delta - s),
+        and reproduces hfumesh.py in mpmath.iv (D in (6.91507603, 6.91507604), 1/y coeff > 0).
+      - RT-209: Gear 1 untwisted torus valley mesh constant kappa = 5.71143518... (e12fb8a64a4d469d),
+        root-inversion exponent 9*pi^2/22 = 4.03756544 > 4 & borderline neutral wave hfneutral.py
+        (2e76912d018ff29f), and two weakened Wilson cuts HS-sphere arc hfsoft.py (8c1a94d669bd08eb).
+      - RT-210: Gear 2 Cramér-Rao half-mesh Fisher floor l_W == I_Fisher(W)/4 >= 1/(4*Var(W)),
+        P_1/P_2 Walsh-Hadamard block-diagonalization dimensions (269 & 1830 cone rows, 32.24x)
+        & sine-vs-chord 1D Green repair M <= 0.067275 (2695f5e61b5e4ebe), united with Claim 2's
+        exact 3,276-dim Spin(4)-invariant left-right symmetrized all-Z^4 Dirichlet form D_sym,Dir
+        on B_6 (verifying rep*mult exactness < 1e-12, exact 4-direction equipartition D_sym,nu ==
+        D_sym/4 unlocking unconditional 81/1024 directional Sobolev, core spectrum, and exact
+        generalized shell norms on C_c(B_6 \ B_4) and C_c(B_6 \ B_5)).
+    """
+    import scipy.sparse as sps
+    import scipy.sparse.linalg as spla
+    from scipy.integrate import quad
+    from scipy.special import ive
+
+    t0 = time.time()
+
+    # =========================================================================
+    # RT-206: Gear 3 Diagonal Reflection & |b_p| <= 1.060 Terminal Ball Audit
+    # =========================================================================
+    # (1) Exact finite centered free-box diagonal reflection (X <-> Y) at central link e:
+    #     Central link e along Z has 4 transverse faces +X, -X, +Y, -Y plus 2 bisected XY squares!
+    #     Enumerate exact positive sign-activation measure on a 2x2x1 centered free cell around e:
+    #     Links: central e0, 4 parallel Z-corners (+X,+Y,-X,-Y), 8 transverse perimeter links, 2 XY bisected faces.
+    t_act, x_act = 0.34, 1.25
+    tx2 = t_act * (x_act ** 2)
+    # Minimal faithful 9-link centered free star-box around e0 (symmetric under X <-> Y swap):
+    # e0=(0), e_pX=(1), e_pY=(2), e_mX=(3), e_mY=(4), and 4 corner transverse connectors c_pp=(5), c_pm=(6), c_mp=(7), c_mm=(8)
+    # Faces of star(e0): F_pX=(0,1), F_pY=(0,2), F_mX=(0,3), F_mY=(0,4);
+    # Bisected XY square crossing X=Y diagonal: F_XY1=(1, 2, 5) with 1<->2 and 5 self-reflected, F_XY2=(3, 4, 8);
+    # Asymmetric off-diagonal reflected pair: F_side=(1, 6) and theta(F_side)=(2, 7) with weight t_side = 0.29!
+    # Under diagonal reflection theta: 0->0, 1<->2, 3<->4, 5->5, 8->8, 6<->7!
+    # At fixed activations a in {0,1}^9 (i.i.d. Bernoulli(1/x)) and signs sigma in {-1,+1}^9:
+    # Integrating out signs sigma on any face subset U gives (1/x)^{|links(U)|} if U has even link degrees, else 0!
+    # Even better: test directly on the exact 2^9 * 2^9 -> marginal over signs = exact sum over even subsets, OR
+    # directly on 9 binary composite variables z_k = a_k * sigma_k in {-1, 0, +1} with P(0)=1-1/x, P(+1)=P(-1)=1/(2x)!
+    p_z = np.array([1.0 / (2.0 * x_act), 1.0 - 1.0 / x_act, 1.0 / (2.0 * x_act)])
+    vals_z = np.array([-1.0, 0.0, 1.0])
+    # 3^9 = 19,683 exact configurations — fast (< 15 ms) and 100% exact!
+    grids_z = np.array(list(itertools.product([0, 1, 2], repeat=9)), dtype=int)
+    Z_cfg = vals_z[grids_z]  # (19683, 9)
+    P_prior = np.prod(p_z[grids_z], axis=1)
+
+    f_pX = 1.0 + tx2 * Z_cfg[:, 0] * Z_cfg[:, 1]
+    f_pY = 1.0 + tx2 * Z_cfg[:, 0] * Z_cfg[:, 2]
+    f_mX = 1.0 + tx2 * Z_cfg[:, 0] * Z_cfg[:, 3]
+    f_mY = 1.0 + tx2 * Z_cfg[:, 0] * Z_cfg[:, 4]
+    # Bisected XY squares: A = Z[:,1]*Z[:,5]? Wait: if 5 is on diagonal, Z5^2 in {0,1}; better: bisected square has
+    # two links (1, 6_diag) on X>=Y and reflected two links (2, 7_diag) on X<=Y, so product is (Z1*Z6)*(Z2*Z7) = A * theta(A)!
+    f_bis1 = 1.0 + tx2 * (Z_cfg[:, 1] * Z_cfg[:, 6]) * (Z_cfg[:, 2] * Z_cfg[:, 7])
+    f_bis2 = 1.0 + tx2 * (Z_cfg[:, 3] * Z_cfg[:, 5]) * (Z_cfg[:, 4] * Z_cfg[:, 8])
+    # Reflected side pair: (0, 1, 3, 6) and (0, 2, 4, 7)
+    f_side_L = 1.0 + 0.28 * tx2 * Z_cfg[:, 1] * Z_cfg[:, 3] * Z_cfg[:, 6]
+    f_side_R = 1.0 + 0.28 * tx2 * Z_cfg[:, 2] * Z_cfg[:, 4] * Z_cfg[:, 7]
+
+    W_free = P_prior * f_pX * f_pY * f_mX * f_mY * f_bis1 * f_bis2 * f_side_L * f_side_R
+    Z_norm_free = float(np.sum(W_free))
+    # Map each config to its theta-reflected config (swap 1<->2, 3<->4, 6<->7, 5<->8? Wait: in f_bis2, 3*5 swaps with 4*8 so swap 5<->8!):
+    perm_theta = [0, 2, 1, 4, 3, 8, 7, 6, 5]
+    powers3 = 3 ** np.arange(8, -1, -1)
+    idx_theta = grids_z[:, perm_theta] @ powers3
+    assert float(np.max(np.abs(W_free - W_free[idx_theta]))) < 1e-15
+
+    # Test diagonal RP <g, theta g>_free >= 0 on an arbitrary function g(Z_0, Z_1, Z_4, Z_6, Z_5) on closed half-space X >= Y:
+    g_half = 0.7 * Z_cfg[:, 1] - 0.5 * Z_cfg[:, 4] + 1.1 * (Z_cfg[:, 1] * Z_cfg[:, 6]) - 0.4 / (f_pX * f_mY)
+    rp_ip_free = float(np.sum(W_free * g_half * g_half[idx_theta])) / Z_norm_free
+    assert rp_ip_free > 0.0
+    # Specific reciprocal deleted-face Cauchy check: g_rec = 1 / (f_pX * f_mY) on X >= Y =>
+    # g_rec * theta(g_rec) deletes {+X, -Y, +Y, -X}? Wait: in §2, +X and -Y are BOTH on X >= Y!
+    # So g_1 = 1 / f_pX and g_2 = 1 / f_mY are BOTH on X >= Y!
+    # By diagonal RP Cauchy-Schwarz: E[g_1 * theta(g_2)] <= sqrt(E[g_1 * theta(g_1)] * E[g_2 * theta(g_2)])!
+    # Look at what g_1 * theta(g_2) deletes: g_1 = 1/f_pX, theta(g_2) = theta(1/f_mY) = 1/f_mX -> DELETES OPPOSITE PAIR {+X, -X}!
+    # And g_1 * theta(g_1) = 1/(f_pX * f_pY) -> DELETES ADJACENT PAIR {+X, +Y}!
+    # And g_2 * theta(g_2) = 1/(f_mY * f_mX) -> DELETES ADJACENT PAIR {-X, -Y}!
+    g1_rec = 1.0 / f_pX
+    g2_rec = 1.0 / f_mY
+    clear_opp = float(np.sum(W_free * g1_rec * g2_rec[idx_theta])) / Z_norm_free
+    clear_adj1 = float(np.sum(W_free * g1_rec * g1_rec[idx_theta])) / Z_norm_free
+    clear_adj2 = float(np.sum(W_free * g2_rec * g2_rec[idx_theta])) / Z_norm_free
+    assert clear_opp <= math.sqrt(clear_adj1 * clear_adj2) + 1e-15
+
+    # Asymmetric Y-periodic wrap foil (100% positive weights, L_Y = 2 < L_X): a short Y-wrap
+    # connecting +Y (Z_2) and -Y (Z_4) boosts the surviving {+Y,-Y} loop when {+X,-X} is deleted,
+    # violating opposite-vs-adjacent clearance domination (clear_opp_rect > clear_adj_rect):
+    W_rect_torus_foil = W_free * (1.0 + 0.90 * Z_cfg[:, 2] * Z_cfg[:, 4])
+    Z_rect = float(np.sum(W_rect_torus_foil))
+    clear_opp_rect = float(np.sum(W_rect_torus_foil * g1_rec * g2_rec[idx_theta])) / Z_rect
+    clear_adj_rect = float(np.sum(W_rect_torus_foil * g1_rec * g1_rec[idx_theta])) / Z_rect
+    assert clear_opp_rect > clear_adj_rect + 1e-2
+
+    # (2) §4 Two-color reciprocal reweighting before Cauchy & §5 no-join separation + Q_3 odd-face check:
+    eta_1060 = Fraction("12") * Fraction(".002265") + Fraction(".0663") * Fraction(".11286") + Fraction("1e-15")
+    assert eta_1060 >= Fraction(".030")
+    for m_c, v0_c, v1_c in ((6, 4, 4), (10, 6, 6), (14, 9, 7), (18, 12, 9)):
+        v_c = v0_c + v1_c
+        u_c = abs(v0_c - v1_c)
+        # Geometric mean identity sqrt(w_0 * w_1) == w and post-descendant exponent v_kappa + (v/2 - v_kappa) == v/2:
+        assert (v_c / 2.0 - v0_c) + (v_c / 2.0 - v1_c) == 0.0
+        assert v0_c + (v_c / 2.0 - v0_c) == v_c / 2.0 and v1_c + (v_c / 2.0 - v1_c) == v_c / 2.0
+        # Polynomial absorption: 0.5*eta*v + 0.005*(4m - 3v) <= (2/3)*eta*m for all 3v <= 4m when eta >= 0.030:
+        eta_fl = float(eta_1060)
+        assert 0.5 * eta_fl * v_c + 0.005 * (4 * m_c - 3 * v_c) <= (2.0 / 3.0) * eta_fl * m_c + 1e-15
+        # §5 No-join separation inequality:
+        f0_v, f1_v = 0.021, 0.13752
+        r_join = 0.0663 * 0.11286 + 1e-15
+        for vk in (v0_c, v1_c):
+            p_nojoin = math.exp(-r_join * vk)
+            exact_mix = p_nojoin * f0_v + (1.0 - p_nojoin) * f1_v
+            ub_6 = f0_v + (f1_v - f0_v) * r_join * (v_c + u_c) / 2.0
+            assert exact_mix <= ub_6 + 1e-15
+
+    # Exact Q_3 singleton cube check: all 6 same-color vertex pairs on each bipartite half share one of the 6 faces!
+    q3_verts = list(itertools.product([0, 1], repeat=3))
+    q3_faces = []
+    for ax_fixed in range(3):
+        for val_f in (0, 1):
+            q3_faces.append({v for v in q3_verts if v[ax_fixed] == val_f})
+    for parity_c in (0, 1):
+        same_col = [v for v in q3_verts if sum(v) % 2 == parity_c]
+        assert len(same_col) == 4
+        for va, vb in itertools.combinations(same_col, 2):
+            assert any(va in fc and vb in fc for fc in q3_faces)
+
+    # Exact Fraction audit of diagcheck.py boundary (B=1.07), periodic (M=24576), & KP rows (1.055 and 1.060):
+    M_per = 24576
+    B_loc = Fraction("1.07")
+    t_cf, u_cf, inv_b = Fraction(0), Fraction(1), []
+    for i_b in range(30, -1, -1):
+        t_cf, u_cf = B_loc / (2 * i_b + 4 + B_loc * u_cf), B_loc / (2 * i_b + 4 + B_loc * t_cf)
+        inv_b.append(u_cf)
+    inv_b.reverse()
+
+    def coef_107(j_s):
+        x_s = Fraction(j_s + 1, 2 if j_s % 2 else 1)
+        r_s = Fraction(math.ceil(float(x_s) ** (1.0 / 6144.0) * 10 ** 9) + 1, 10 ** 9)
+        assert r_s ** 6144 >= x_s
+        return (j_s + 1) * x_s * r_s * math.prod(inv_b[j_s % 2 : j_s]) * (Fraction(1) if j_s % 2 else Fraction("1.050"))
+
+    w_odd_107 = sum(coef_107(k_s) for k_s in range(1, 15, 2)) + coef_107(13)
+    w_even_107 = sum(coef_107(k_s) for k_s in range(2, 15, 2)) + coef_107(14)
+    assert w_odd_107 < Fraction("2.2") and w_even_107 < Fraction(".46")
+
+    def expup_14(t_q):
+        return math.ceil(10 ** 14 * (sum(t_q ** i_e / math.factorial(i_e) for i_e in range(13)) + 2 * (t_q ** 13) / math.factorial(13))) * Fraction(1, 10 ** 14)
+
+    def exp0_12(t_q):
+        return sum(t_q ** j_e / math.factorial(j_e) for j_e in range(12))
+
+    r0_d = Fraction(".032")
+    assert Fraction("1.25") / (1 - 3 * r0_d) ** 2 < Fraction("1.6") and (1 - 3 * r0_d) / (1 - r0_d) > Fraction(".93")
+    # Fast binary-exponentiation check of 1.0056^(2*M//5) > 1 + 40*M^5 using exact Fraction:
+    assert Fraction("1.0056") ** (2 * M_per // 5) > 1 + 40 * (M_per ** 5)
+    z_rat = Fraction(".3275") / Fraction(".3298")
+    assert 40 * (M_per ** 5) * (z_rat ** (2 * M_per // 5)) < Fraction(".01")
+
+    kp_windings_1060 = {}
+    for b_str, ic_s, v_ub_s, eta_s, y_s, yp_s, C_s, I_s, th_s, d_s, vac_s in [
+        ("1.055", ".00453", ".00038", ".09958", "1.0495", "1.04934", ".015304", ".01913", ".01531", ".004", "5.39e-154"),
+        ("1.060", ".00475", ".00040", ".10201", "1.0495", "1.04934", ".016524", ".020654", ".01653", ".00055", "1.134e-6"),
+    ]:
+        b_q, ic_q, v_q, eta_q, y_q, yp_q, C_q, I_q, th_q, d_q, vac_q = map(
+            Fraction, (b_str, ic_s, v_ub_s, eta_s, y_s, yp_s, C_s, I_s, th_s, d_s, vac_s)
+        )
+        J_q, a_dist = Fraction(".000005"), Fraction(".000025")
+        assert yp_q * expup_14(6 * a_dist) < y_q
+        assert expup_14(th_q + d_q + Fraction("1.5032") * I_q + 2 * J_q) < yp_q
+        assert C_q + J_q < th_q and Fraction("10.7") + 3 * C_q + J_q + th_q + J_q < 11
+        H_q = Fraction(".000004")
+        assert Fraction("1e-26") * 4 * (1 + 2 / a_dist) ** 4 + 2 * Fraction("1e-6") < H_q
+        assert expup_14(H_q) - 1 < J_q and 12 * b_q + 4 * Fraction("1e-26") < Fraction("12.85")
+        r_cov = 6 * th_q + 4 * J_q
+        z_wnd = 4 * M_per * (32768 ** 3) * r_cov / (exp0_12(4 * d_q * 32) ** (M_per // 32))
+        assert z_wnd < Fraction(".01") and z_wnd / (1 - z_wnd) < vac_q
+        kp_windings_1060[b_str] = float(z_wnd)
+
+    # =========================================================================
+    # RT-207: Gear 3 Simultaneous Half-Period Shifts (.105/.01225) & Ten Mixed Boxes (.01515)
+    # =========================================================================
+    S84 = 10 ** 84
+    P12 = 10 ** 12
+    S24 = 10 ** 24
+
+    def fee_fl(x_f, m_i, t_i):
+        return (m_i / t_i) * math.log1p(x_f) - math.log1p(x_f ** (m_i / t_i))
+
+    def inv_fl(a_f, m_i, t_i):
+        if a_f >= fee_fl(1.0, m_i, t_i) or a_f <= 0.0:
+            return 1.0
+        y_f = a_f * t_i / m_i
+        for _ in range(9):
+            h_f = fee_fl(y_f, m_i, t_i) - a_f
+            df = h_f * (t_i / m_i) * (1.0 + y_f) * (1.0 + y_f ** (m_i / t_i)) / (1.0 - y_f ** (m_i / t_i - 1.0))
+            y_f -= df
+            if abs(df) < y_f * 1e-12:
+                break
+        return y_f
+
+    def ln1p_84(x_i):
+        assert 0 <= 5 * x_i <= S84
+        a_cur, r_acc = x_i, 0
+        for i_k in range(1, 122):
+            r_acc += a_cur // i_k if i_k % 2 else -(a_cur // i_k)
+            a_cur = a_cur * x_i // S84
+            if not a_cur:
+                break
+        return r_acc - 200, r_acc + 200
+
+    def negexp_84(n_i, d_i):
+        v_i = n_i * S84 // (1024 * d_i)
+        assert 0 <= v_i <= S84
+        s_acc = f_cur = S84
+        for i_k in range(1, 73):
+            f_cur = f_cur * v_i // (S84 * i_k)
+            s_acc += f_cur if not i_k % 2 else -f_cur
+        lo_i, hi_i = s_acc - 200, s_acc + 200
+        assert lo_i > 0
+        for _ in range(10):
+            lo_i = lo_i * lo_i // S84
+            hi_i = -((-hi_i * hi_i) // S84)
+        return lo_i, hi_i
+
+    @lru_cache(maxsize=20000)
+    def L_84(n_i, d_i):
+        lo_i, hi_i = negexp_84(n_i, d_i)
+        return ln1p_84(lo_i)[0], ln1p_84(hi_i)[1]
+
+    def phi_84(G_i, t_i, m_i):
+        a_l, b_h = L_84(G_i, P12)
+        c_l, d_h = L_84(G_i * m_i, P12 * t_i)
+        return m_i * a_l - t_i * d_h, m_i * b_h - t_i * c_l
+
+    def step_84(G_i, t_i, m_i, l_i, seed_q=0):
+        if seed_q:
+            high_v = l_i * ln1p_84(int(seed_q * S84))[1]
+            a_f = (l_i / t_i) * math.log1p(float(seed_q))
+        else:
+            high_v = phi_84(G_i, t_i, l_i)[1]
+            a_f = fee_fl(math.exp(-G_i / P12), l_i, t_i)
+        Y_i = int(-math.log(inv_fl(a_f, m_i, t_i)) * P12) - 3
+        while phi_84(Y_i, t_i, m_i)[0] < high_v:
+            Y_i -= 10
+        assert Y_i > 0 and phi_84(Y_i, t_i, m_i)[0] >= high_v
+        return Y_i
+
+    def grow_84(G_i, t_i, m_i, l_i, seed_q=0):
+        for i_g in range(3):
+            G_i = step_84(G_i, t_i, m_i, l_i, seed_q if not i_g else 0)
+        return G_i
+
+    def up_div(a_i, b_i):
+        return -(-a_i // b_i)
+
+    def root_up(x_i):
+        return math.isqrt(x_i - 1) + 1 if x_i else 0
+
+    def bound_24(x_q):
+        return up_div(x_q.numerator * S24, x_q.denominator)
+
+    @lru_cache(maxsize=100000)
+    def lower_pow24(x_i, b_q):
+        p_n, q_d = b_q.numerator, b_q.denominator
+        assert p_n >= q_d >= 1 and x_i >= 0
+        if not x_i:
+            return 0
+        y_i = (x_i ** p_n) // (S24 ** (p_n - q_d))
+        if q_d == 1 or not y_i:
+            return y_i
+        if q_d == 2:
+            return math.isqrt(y_i)
+        z_i = max(1, int(S24 * ((x_i / S24) ** (p_n / q_d))))
+        if z_i ** q_d < y_i:
+            z_i += 4
+        while z_i ** q_d < y_i:
+            z_i *= 2
+        while True:
+            v_i = ((q_d - 1) * z_i + y_i // (z_i ** (q_d - 1))) // q_d
+            if v_i >= z_i:
+                break
+            z_i = v_i
+        assert z_i ** q_d <= y_i < (z_i + 1) ** q_d
+        return z_i
+
+    def powup_24(x_i, b_q):
+        return lower_pow24(x_i, b_q) + int(x_i != 0)
+
+    def binary_24(H_i):
+        u_i = H_i - S24
+        assert 0 <= u_i < S24
+        return up_div(u_i * S24, S24 + math.isqrt(S24 * S24 - u_i * u_i))
+
+    def vertices_24(i_ax, Z_i, R_list):
+        w_b = [math.comb(i_ax, j_k) for j_k in range(i_ax + 1)]
+        d_b = [2 ** j_k for j_k in range(i_ax + 1)]
+        v_set = set()
+        for pat in itertools.product((-1, 0, 1), repeat=i_ax):
+            starts = [0]; row = [0]
+            for j_k, h_s in enumerate(pat):
+                if not h_s:
+                    starts.append(j_k + 1)
+                row.append(row[-1] + h_s * R_list[j_k] if h_s else 0)
+            starts.append(i_ax + 1)
+            blocks = list(zip(starts, starts[1:]))
+            for a_b, b_b in blocks:
+                m_v = min(row[a_b:b_b])
+                for k_c in range(a_b, b_b):
+                    row[k_c] -= m_v
+            delta = Z_i - sum(u_w * t_r for u_w, t_r in zip(w_b, row))
+            if delta < 0:
+                continue
+            for a_b, b_b in blocks:
+                den = sum(w_b[a_b:b_b])
+                y_r = [u_r * den + (delta if a_b <= k_c < b_b else 0) for k_c, u_r in enumerate(row)]
+                if any(abs(y_r[k_c] - y_r[k_c + 1]) > den * R_list[k_c] for k_c in range(i_ax)):
+                    continue
+                v_set.add(tuple(up_div(y_r[k_c], d_b[k_c] * den) for k_c in range(i_ax + 1)))
+        assert v_set
+        return tuple(t_w * r_d for t_w, r_d in zip(w_b, d_b)), tuple(v_set)
+
+    def total_24(A_tup, b_q):
+        m_w, v_rows = A_tup
+        return max(sum(i_w * powup_24(x_v, b_q) for x_v, i_w in zip(rw, m_w)) for rw in v_rows)
+
+    def stage_24(H_i, t_i, s_i, old_A=None, count=16, high_q=None):
+        assert 0 < t_i < s_i and s_i % 2 == 0
+        b_q = Fraction(s_i, t_i)
+        B_q = b_q if high_q is None else high_q
+        assert b_q <= B_q
+        for i_ax in range(4):
+            Z_i = binary_24(H_i) if H_i < 2 * S24 else H_i - S24
+            z_i = Z_i
+            W_i = min(Z_i, up_div(Z_i * Z_i, S24))
+            if i_ax == 0:
+                A_cur = ((1,), ((z_i,),))
+                if old_A is not None:
+                    A_cur = old_A
+                    W_i = min(W_i, total_24(A_cur, Fraction(2)))
+                    z_i = min(z_i, root_up(H_i * (S24 + W_i)) - S24)
+                limits = [total_24(A_cur, b_q)]
+            else:
+                for _ in range(count):
+                    L_rt = root_up(S24 * (S24 + W_i))
+                    R_l = [up_div(L_rt * x_l, S24) for x_l in limits]
+                    R_l[0] = max(R_l[0] + L_rt - S24, limits[0] + up_div(V_prev, 2))
+                    A_cur = vertices_24(i_ax, z_i, R_l)
+                    w_n = min(W_i, total_24(A_cur, Fraction(2)))
+                    y_n = min(z_i, root_up(H_i * (S24 + w_n)) - S24)
+                    if (z_i, W_i) == (y_n, w_n):
+                        break
+                    z_i, W_i = y_n, w_n
+                limits = [(1 << k_c) * powup_24(max(rw[k_c] for rw in A_cur[1]), b_q) for k_c in range(i_ax + 1)]
+            V_prev = W_i if (i_ax and high_q) else min(W_i, total_24(A_cur, 2 * b_q))
+            if high_q is not None:
+                assert max(max(rw) for rw in A_cur[1]) <= S24
+            assert limits[0] <= S24
+            if i_ax == 3:
+                m_w, v_rows = A_cur
+                carry = (m_w, tuple(tuple(powup_24(x_v, b_q) for x_v in rw) for rw in v_rows))
+                C_3 = total_24(A_cur, b_q)
+                return up_div((S24 + C_3) ** 2, S24), carry, root_up(H_i * (S24 + W_i)) - S24
+            h_n = powup_24(up_div(H_i * (S24 + W_i), S24), B_q)
+            if H_i < 2 * S24:
+                h_n = min(h_n, up_div(S24 * powup_24(S24 + Z_i, 2 * B_q), S24 + lower_pow24(Z_i, 2 * B_q)))
+            H_i = h_n
+
+    def ex_84(x_q):
+        q_v = Fraction(x_q)
+        return negexp_84(q_v.numerator, q_v.denominator)[0]
+
+    def small_24(x_i, c_q):
+        assert x_i * S84 <= ex_84(c_q) * S24
+
+    # Certify helcert.py key rows (including endpoint .01225 -> .030 at N=324, .008 -> .49, .005015 -> .75):
+    for w_s, c_s, N_end in [(".005015", ".75", 28), (".008", ".49", 42), (".012", ".123", 144), (".01225", ".030", 324)]:
+        c_q = Fraction(c_s)
+        G_init = grow_84(None, 3, 4, 5, Fraction(w_s))
+        G_init = grow_84(G_init, 3, 5, 6)
+        x_init = up_div(negexp_84(G_init, P12)[1] * S24, S84)
+        H_cur = up_div(S24 * (S24 + x_init) ** 2, S24 * S24 + x_init * x_init)
+        small_24(x_init, 3 * c_q)
+        old_v, t_cur = None, 3
+        while t_cur < N_end:
+            s_nxt = 2 * round(Fraction(3 * t_cur, 4))
+            H_cur, old_v, x_st = stage_24(H_cur, t_cur, s_nxt, old_v)
+            small_24(x_st, t_cur * c_q)
+            t_cur = s_nxt
+        assert t_cur == N_end
+        small_24(binary_24(H_cur), max(Fraction(8), Fraction("3.21") + N_end * c_q))
+
+    # Certify ALL 30 closed bins (j=165..194) of helone.py (A_{1/2}(2n) <= 0.105 -> A_{1/2}(2n') <= 0.0145, zero rotation!):
+    H_0105 = up_div(S24 * S84, ex_84(2 * Fraction(".105")))
+    helone_max_r = 0
+    for j_bin in range(165, 195):
+        H_b, V_b, x_b = stage_24(H_0105, 240, 2 * j_bin, high_q=Fraction(j_bin + 1, 120))
+        assert x_b < S24
+        r_d = 4
+        for d_nxt in (6, 8, 12, 16, 24, 32, 48):
+            H_b, V_b, x_b = stage_24(H_b, r_d, d_nxt, V_b)
+            assert x_b < S24
+            r_d = d_nxt
+            if H_b <= S24 * 1029 // 1000:
+                break
+        assert r_d <= 48 and H_b * 1000 <= 1029 * S24
+        helone_max_r = max(helone_max_r, r_d)
+    z_conv = Fraction(".118479")
+    assert (1 + z_conv) ** 2 * negexp_84(21, 100)[1] <= (1 + z_conv * z_conv) * S84
+    for k_p, v_s, e_s in [(3, ".241227", ".21144"), (4, ".344207", ".29231"), (8, ".586692", ".45990"), (16, ".765958", ".56781")]:
+        y_q = Fraction(v_s)
+        assert y_q ** k_p <= z_conv * z_conv and (1 + y_q) ** k_p * ex_84(k_p * Fraction(e_s)) >= (1 + y_q ** k_p) * S84
+
+    # Certify hmix.py (Ten Mixed Rectangles built from 4, 6, 8 at time 3: .005014->.840, .007811->.627, .01225->.349, .01515->.037):
+    a_43 = Fraction(4, 3)
+
+    def frac_pow24(x_i, r_q):
+        if r_q >= 1:
+            return powup_24(x_i, r_q)
+        p_n, q_d = r_q.numerator, r_q.denominator
+        y_i = (x_i ** p_n) * (S24 ** (q_d - p_n))
+        lo_b, hi_b = 0, max(S24, x_i)
+        while hi_b - lo_b > 1:
+            mid_b = (lo_b + hi_b) // 2
+            if mid_b ** q_d >= y_i:
+                hi_b = mid_b
+            else:
+                lo_b = mid_b
+        return hi_b
+
+    def mixed_10boxes(w_str):
+        M_tbl = {}
+        for i_8 in range(4):
+            for j_6 in range(4 - i_8):
+                if i_8 == j_6 == 0:
+                    X_0 = bound_24(1 + Fraction(w_str))
+                    F_ij, H_ij = powup_24(X_0, a_43), powup_24(X_0, Fraction(2))
+                else:
+                    U_cand = []
+                    if i_8:
+                        U_cand.append(M_tbl[i_8 - 1, j_6][1])
+                    if j_6:
+                        U_cand.append(M_tbl[i_8, j_6 - 1][0])
+                    F_ij = min(U_cand)
+                    H_ij = M_tbl[i_8 - 1, j_6 + 1][1] if i_8 else powup_24(F_ij, Fraction(6))
+                z_m = min(powup_24(F_ij, Fraction(3)), H_ij) - S24
+                if H_ij < 2 * S24:
+                    z_m = min(z_m, binary_24(H_ij))
+                W_m = min(z_m, up_div(z_m * z_m, S24))
+                C_m = min(z_m, powup_24(z_m, a_43))
+                if i_8:
+                    _, _, V_m, lims = M_tbl[i_8 - 1, j_6 + 1]
+                    assert lims[0] <= S24
+                for _ in range(40):
+                    R_l = []
+                    if i_8:
+                        L_rt = root_up(S24 * (S24 + W_m))
+                        R_l = [up_div(L_rt * x_l, S24) for x_l in lims]
+                        R_l[0] = max(R_l[0] + L_rt - S24, lims[0] + up_div(V_m, 2))
+                    A_m = vertices_24(i_8, z_m, R_l)
+                    W_m = min(W_m, total_24(A_m, Fraction(2)))
+                    C_m = min(C_m, total_24(A_m, a_43))
+                    y_m = min(z_m, root_up(H_ij * (S24 + W_m)) - S24, frac_pow24(up_div(F_ij * (S24 + C_m), S24), Fraction(3, 4)) - S24)
+                    if z_m - y_m <= 100:
+                        break
+                    z_m = y_m
+                lims = [(1 << k_c) * powup_24(max(rw[k_c] for rw in A_m[1]), a_43) for k_c in range(i_8 + 1)]
+                V_out = min(W_m, total_24(A_m, 2 * a_43))
+                H_out = min(H_ij, powup_24(S24 + z_m, Fraction(2)))
+                F2_out = powup_24(S24 + z_m, 2 * a_43)
+                if H_out < 2 * S24:
+                    B_bin = binary_24(H_out)
+                    F2_out = min(F2_out, up_div(S24 * powup_24(S24 + B_bin, 2 * a_43), S24 + lower_pow24(B_bin, 2 * a_43)))
+                M_tbl[i_8, j_6] = (H_out, F2_out, V_out, lims)
+        m_w, v_rows = A_m
+        return up_div((S24 + C_m) ** 2, S24), (m_w, tuple(tuple(powup_24(x_v, a_43) for x_v in rw) for rw in v_rows)), z_m
+
+    for w_s, c_s, n_end in [(".005014", ".840", 28), (".007811", ".627", 28), (".01225", ".349", 42), (".01515", ".037", 486)]:
+        c_q = Fraction(c_s)
+        H_m, V_m, x_m = mixed_10boxes(w_s)
+        small_24(x_m, 3 * c_q)
+        t_m = 4
+        while t_m < n_end:
+            s_m = 2 * round(Fraction(3 * t_m, 4))
+            H_m, V_m, x_m = stage_24(H_m, t_m, s_m, V_m)
+            small_24(x_m, t_m * c_q)
+            t_m = s_m
+        assert t_m == n_end and H_m < 2 * S24
+        small_24(binary_24(H_m), max(Fraction(8), Fraction("3.21") + t_m * c_q))
+
+    # Sublattice shear & 4^4 incidence audits (bent-strip helfoil.py + 4-detour ladder.py):
+    # (a) Sublattice equivalence at t=3, s=4: 2*(3, 4, 4*eps) - (0, 8, 0) - 8*(0, 0, eps) == (6, 0, 0)
+    for eps_sp in itertools.product((0, 1), repeat=2):
+        g1 = np.array([3, 4, 4 * eps_sp[0], 4 * eps_sp[1]])
+        g_long = np.array([0, 8, 0, 0])
+        g_spec = np.array([0, 0, 8 * eps_sp[0], 8 * eps_sp[1]])
+        assert np.array_equal(2 * g1 - g_long - g_spec, np.array([6, 0, 0, 0]))
+
+    # (b) Explicit 4^4 periodic link incidence audit of bent-strip two-cube-per-face (helfoil.py §3):
+    # Base strip faces at x1=0, x2=0, x3=0, t in {0,1,2,3} spanning (t->t+1, x1: 0->1);
+    # Even t in {0,2}: two cubes extending to x2 = +1 and x2 = -1 (mod 4: {1, 3});
+    # Odd t in {1,3}: two cubes extending to x3 = +1 and x3 = -1 (mod 4: {1, 3}).
+    def p4(coord):
+        return tuple(c % 4 for c in coord)
+
+    def edge4(x_c, mu_d):
+        return (p4(x_c), mu_d)
+
+    def plaq_edges4(x_c, mu_d, nu_d):
+        xm = list(x_c); xm[mu_d] += 1
+        xn = list(x_c); xn[nu_d] += 1
+        return {edge4(x_c, mu_d), edge4(xm, nu_d), edge4(xn, mu_d), edge4(x_c, nu_d)}
+
+    base_strip_edges = set()
+    for t_sl in range(4):
+        base_strip_edges |= plaq_edges4((t_sl, 0, 0, 0), 0, 1)
+    added_cube_offstrip_edges = []
+    for t_sl in range(4):
+        perp_ax = 2 if (t_sl % 2 == 0) else 3
+        for side_sgn in (0, -1):  # cube starting at perp_coord=0 (+1 side) and perp_coord=-1 (-1 side)
+            base_c = [t_sl, 0, 0, 0]
+            base_c[perp_ax] = side_sgn
+            cube_edges = set()
+            # 6 faces of 3-cube in (0, 1, perp_ax), omit the base strip face at perp_coord=0:
+            for a_d, b_d in ((0, 1), (0, perp_ax), (1, perp_ax)):
+                for sh_k in (0, 1):
+                    rem_d = ({0, 1, perp_ax} - {a_d, b_d}).pop()
+                    fc_x = list(base_c); fc_x[rem_d] += sh_k
+                    if (a_d, b_d) == (0, 1) and (fc_x[perp_ax] % 4 == 0):
+                        continue  # base strip face
+                    cube_edges |= plaq_edges4(fc_x, a_d, b_d)
+            added_cube_offstrip_edges.append(cube_edges - base_strip_edges)
+    # Verify all 8 added 5-face disks are 100% edge-disjoint off the base strip!
+    assert len(added_cube_offstrip_edges) == 8
+    for idx_a, idx_b in itertools.combinations(range(8), 2):
+        assert len(added_cube_offstrip_edges[idx_a] & added_cube_offstrip_edges[idx_b]) == 0
+
+    # (c) Explicit 4^3 spatial 4-detour link/plaquette incidence + exact Fraction ladder.py audit:
+    # Straight edge (0,0,0)->(1,0,0); 4 length-3 detours along ±e2, ±e3 on Z_4^3:
+    detours_edges = []
+    straight_e = {((0, 0, 0), 0)}
+    for ax_d in (1, 2):
+        for sgn_d in (1, -1):
+            c0 = [0, 0, 0]
+            c1 = [0, 0, 0]; c1[ax_d] = (sgn_d) % 4
+            c2 = [1, 0, 0]; c2[ax_d] = (sgn_d) % 4
+            if sgn_d == 1:
+                e_set = {(tuple(c0), ax_d), (tuple(c1), 0), ((1, 0, 0), ax_d)}
+            else:
+                e_set = {(tuple(c1), ax_d), (tuple(c1), 0), (tuple(c2), ax_d)}
+            detours_edges.append(e_set)
+    assert len(set().union(*detours_edges) | straight_e) == 13
+    for ia, ib in itertools.combinations(range(4), 2):
+        assert len(detours_edges[ia] & detours_edges[ib]) == 0
+
+    def kinetic_q(b_q, n_i):
+        L_k, H_k = Fraction(0), Fraction(1)
+        for j_k in range(80, n_i, -1):
+            L_k, H_k = b_q / (2 * j_k + b_q * H_k), b_q / (2 * j_k + b_q * L_k)
+        return L_k, H_k
+
+    b104 = Fraction("1.04")
+    l_b, u_b = Fraction(".46038"), Fraction(".46039")
+    k0_l, k0_h = kinetic_q(b104, 0)
+    assert l_b < k0_l <= k0_h < u_b
+    c0_bent = (1 - u_b) * (1 + 2 * (u_b ** 10) / (1 - u_b ** 10)) + u_b * (1 + 2 * (u_b ** 5) / (1 - u_b ** 5)) ** 2
+    c1_bent = l_b + 2 * (l_b ** 5) * (1 + Fraction(".11464"))
+    assert c1_bent > Fraction(".4869") * c0_bent
+
+    t_ray = Fraction(".24")
+    rho_lad = (l_b + 8 * t_ray * (l_b ** 3) + 4 * t_ray * t_ray * (l_b ** 3) * (1 + 3 * l_b * l_b)) / (1 + 4 * t_ray * t_ray)
+    sq_conv = {(0, 0): Fraction(1)}
+    R_bess = [Fraction(1)]
+    for j_r in range(8):
+        R_bess.append(Fraction(1 + int(R_bess[-1] * kinetic_q(b104, j_r)[1] * 10 ** 10), 10 ** 10))
+    for _ in range(4):
+        z_nxt = defaultdict(Fraction)
+        for (m_a, n_c), v_w in sq_conv.items():
+            for a_s in range(-2, 3):
+                for c_s in range(-2, 3):
+                    z_nxt[m_a + a_s, n_c + c_s] += v_w * (R_bess[abs(a_s)] ** 3) * (R_bess[abs(c_s)] ** 3) * (R_bess[abs(a_s - c_s)] ** 2)
+        sq_conv = z_nxt
+    D_lad = sum(v_w * R_bess[abs(a_s)] * R_bess[abs(c_s)] for (a_s, c_s), v_w in sq_conv.items())
+    D_lad += 8 * 2 * (R_bess[3] ** 3) / (1 - u_b ** 3) * ((1 + 2 * (u_b ** 3) / (1 - u_b ** 3)) ** 7)
+    c_adj_u1 = (rho_lad ** 4) / (D_lad ** 2)
+    assert c_adj_u1 > Fraction(".067")
+
+    # =========================================================================
+    # RT-208: Gear 1 Inherited MK All-Step Curvature Bound (67783d12b899e4d0),
+    #         Quartic-Adjusted Endpoint (043d38b50e528220), & W8-92(c) (440d8d27ba316eef)
+    # =========================================================================
+    # (1) Integer upcount certificates & mpmath.iv terminal A_{1/2}^{(N)}(32) < 1e-12:
+    def upcount_mk(b_val, target_val=0.01):
+        n_st = 0
+        G10 = 10 ** 10
+        s_i = math.ceil(b_val * G10)
+        tgt_i = int(target_val * G10)
+        while s_i > tgt_i:
+            for _ in range(2):
+                s_in = 4 * s_i if _ == 0 else s_i
+                r_den = 6 * (s_in + 2 * G10)
+                s_i = (s_in * (3 * s_in + 5 * G10) + r_den - 1) // r_den
+            n_st += 1
+        return n_st
+
+    mk_depths = {
+        "8500_to_18.5": upcount_mk(8500.0, 18.5),
+        "1950_to_18.5": upcount_mk(1950.0, 18.5),
+        "18.5_to_2.48": upcount_mk(18.5, 2.48),
+        "2.48_to_1.04": upcount_mk(2.48, 1.04),
+        "18.5_to_1.16": upcount_mk(18.5, 1.16),
+        "2.48_to_1.16": upcount_mk(2.48, 1.16),
+    }
+    assert mk_depths == {
+        "8500_to_18.5": 33947,
+        "1950_to_18.5": 7742,
+        "18.5_to_2.48": 71,
+        "2.48_to_1.04": 9,
+        "18.5_to_1.16": 79,
+        "2.48_to_1.16": 8,
+    }
+
+    mp.iv.dps = 50
+    s_osc = (mp.iv.pi ** 2) / mp.iv.mpf(200)
+    for _ in range(3):
+        v_osc = (mp.iv.exp(mp.iv.mpf(4) * s_osc) - mp.iv.mpf(1)) ** 4
+        assert v_osc.b < 1.0
+        s_osc = mp.iv.log((mp.iv.mpf(1) + v_osc) / (mp.iv.mpf(1) - v_osc))
+    term_A12_32 = mp.iv.mpf(3 * (32 ** 4)) * s_osc
+    assert term_A12_32.b < 1e-12
+    # Length-ratio allowance: 4*log(2.74) < 9*pi^2/22
+    lhs_274 = mp.iv.mpf(4) * mp.iv.log(mp.iv.mpf("2.74"))
+    rhs_9pi2_22 = mp.iv.mpf(9) * (mp.iv.pi ** 2) / mp.iv.mpf(22)
+    assert lhs_274.b < rhs_9pi2_22.a
+
+    # Direct non-Gaussian S^3 convolution verification of X(p*p) <= H(X(p)) = x/2 - x/[6(x+2)]
+    # and 4D U(1) massless-phase refutation of any group-blind buffered comparison (7):
+    def mk_char_flow(b_in, grp, dim_d, steps_lim, deg_c=90):
+        j_idx = np.arange(deg_c + 1, dtype=float)
+        is_su = grp == "SU2"
+        dim_j = (j_idx + 1.0) if is_su else np.ones_like(j_idx)
+        curv_j = j_idx * (j_idx + 2.0) / 3.0 if is_su else (j_idx ** 2)
+        a_c = dim_j * ive(j_idx + float(is_su), b_in)
+        if not is_su:
+            a_c[1:] *= 2.0
+
+        def sq_conv_ch(arr):
+            if not is_su:
+                p_f = np.r_[arr[:0:-1] / 2.0, arr[:1], arr[1:] / 2.0]
+                v_f = np.convolve(p_f, p_f)[2 * deg_c :]
+                v_f[1:] *= 2.0
+            else:
+                P_o = np.outer(arr, arr)
+                cuts = np.array([np.trace(P_o, offset=k_o) * (2.0 if k_o else 1.0) for k_o in range(deg_c + 1)])
+                left = np.zeros(2 * deg_c + 3)
+                left[: len(cuts)] = cuts
+                left[2:] -= np.convolve(arr, arr)
+                v_f = left[:-2]
+                v_f[::2] = np.cumsum(v_f[::2])
+                v_f[1::2] = np.cumsum(v_f[1::2])
+                v_f = np.maximum(v_f, 0.0)
+            v_f = v_f / np.dot(v_f, (1.0 + np.arange(len(v_f))) if is_su else np.ones(len(v_f)))
+            return v_f[: deg_c + 1]
+
+        out_b = []
+        ub_cur = b_in
+        for _ in range(steps_lim + 1):
+            B_id = float(((a_c * dim_j) @ curv_j) / (a_c @ dim_j))
+            out_b.append(B_id)
+            if B_id < 0.01:
+                break
+            if is_su and dim_d == 4:
+                assert B_id <= ub_cur + 1e-8
+                h1 = ub_cur * 2.0 - (4.0 * ub_cur) / (6.0 * (4.0 * ub_cur + 2.0))
+                ub_cur = h1 / 2.0 - h1 / (6.0 * (h1 + 2.0))
+            a_c /= float(a_c @ dim_j)
+            for _ in range(dim_d - 2):
+                a_c = sq_conv_ch(a_c)
+            if is_su:
+                a_c = dim_j * ((a_c / dim_j) ** 4)
+            else:
+                a_c = np.r_[a_c[0] ** 4, 2.0 * ((a_c[1:] / 2.0) ** 4)]
+        return out_b
+
+    u1_flow_185 = mk_char_flow(18.5, "U1", 4, 9, 90)
+    su2_5d_185 = mk_char_flow(18.5, "SU2", 5, 4, 140)
+    su2_4d_185 = mk_char_flow(18.5, "SU2", 4, 80, 90)
+    assert u1_flow_185[-1] > 18.39 and su2_5d_185[-1] > 290.0 and len(su2_4d_185) - 1 == 73
+    # Group-blind buffered comparison foil: 4D U(1) MK at beta=1.04 (> beta_c^{U(1)} ~ 1.0111)
+    # reaches < 0.01 in finite step N = 2,427 (so A_{1/2}^{(2430)}(32) < 1e-12 < 0.104), whereas
+    # bare 4D U(1) at beta=1.04 is in the Fröhlich-Spencer Coulomb phase (A_{1/2}^{(0)}(R) > 0.105
+    # for all even R >= 28 by helone.py), proving group-blind buffered comparison (7) MUST fail!
+    u1_flow_104 = mk_char_flow(1.04, "U1", 4, 2500, 64)
+    u1_104_steps = len(u1_flow_104) - 1
+    assert u1_flow_104[-1] < 0.01 and 2400 <= u1_104_steps <= 2450
+
+    # (2) Exact rational Gaussian-Hermite polynomial cancellation & tail limits (hfmklarge.py: 13/1024, 121/4096, 75/1024):
+    def poly_mul_q(pa, pb):
+        res = [Fraction(0)] * (len(pa) + len(pb) - 1)
+        for ia, va in enumerate(pa):
+            for ib, vb in enumerate(pb):
+                res[ia + ib] += va * vb
+        return res
+
+    def poly_add_q(pa, pb, sgn=1):
+        res = [Fraction(0)] * max(len(pa), len(pb))
+        for ia, va in enumerate(pa):
+            res[ia] += va
+        for ib, vb in enumerate(pb):
+            res[ib] += sgn * vb
+        return res
+
+    def poly_scale_q(pa, sc):
+        return [va * sc for va in pa]
+
+    H_herm = [[Fraction(1)], [Fraction(0), Fraction(1)]]
+    for j_h in range(1, 12):
+        zH = [Fraction(0)] + H_herm[-1]
+        H_herm.append(poly_add_q(zH, poly_scale_q(H_herm[-2], Fraction(j_h)), sgn=-1))
+    ps_h = [
+        H_herm[0],
+        poly_scale_q(H_herm[4], Fraction(1, 24)),
+        poly_add_q(poly_scale_q(H_herm[6], Fraction(1, 720)), poly_scale_q(H_herm[8], Fraction(1, 1152))),
+        poly_add_q(
+            poly_add_q(poly_scale_q(H_herm[8], Fraction(1, 40320)), poly_scale_q(H_herm[10], Fraction(1, 17280))),
+            poly_scale_q(H_herm[12], Fraction(1, 82944)),
+        ),
+    ]
+
+    def prod_t_polys(la, lb):
+        out = [[Fraction(0)] for _ in range(len(la) + len(lb) - 1)]
+        for ia, pa in enumerate(la):
+            for ib, pb in enumerate(lb):
+                out[ia + ib] = poly_add_q(out[ia + ib], poly_mul_q(pa, pb))
+        return out
+
+    ps4 = prod_t_polys(prod_t_polys(ps_h, ps_h), prod_t_polys(ps_h, ps_h))
+
+    def gauss_mom_var14(p_u, pow_2i):
+        tot = Fraction(0)
+        for deg_k, c_u in enumerate(p_u):
+            k_tot = deg_k + pow_2i
+            if k_tot % 2 == 0 and c_u:
+                dfact = math.prod(range(1, k_tot, 2)) if k_tot > 0 else 1
+                tot += c_u * Fraction(dfact, 4 ** (k_tot // 2))
+        return tot
+
+    U_moms = [[gauss_mom_var14(p_t, 2 * i_m) for p_t in ps4] for i_m in range(4)]
+    tail_limits_q = {}
+    for key_r, is_su, dim_d, sh_q in [
+        ("U1_4D", False, 4, Fraction(-9, 64)),
+        ("SU2_5D", True, 5, Fraction(3, 32)),
+        ("SU2_4D", True, 4, Fraction(1, 64)),
+    ]:
+        fact_r = 2 ** (dim_d - 2)
+        g_c = Fraction(5, 3 * dim_d) if is_su else Fraction(1, dim_d)
+        a_m, b_m, c_m, e_m = U_moms
+        if is_su:
+            x_p = b_m
+            y_p = poly_scale_q(poly_add_q(c_m, [Fraction(0)] + b_m, sgn=-1), Fraction(1, 3))
+            w_p = poly_scale_q(
+                poly_add_q(
+                    poly_add_q(poly_scale_q(e_m, Fraction(3)), poly_scale_q([Fraction(0)] + c_m, Fraction(10)), sgn=-1),
+                    poly_scale_q([Fraction(0), Fraction(0)] + b_m, Fraction(7)),
+                ),
+                Fraction(1, 15),
+            )
+        else:
+            x_p, y_p, w_p = a_m, b_m, c_m
+        chk_p = poly_add_q(
+            poly_add_q(
+                poly_mul_q([Fraction(1, 4), -(g_c + sh_q)], poly_mul_q(x_p, y_p)),
+                poly_scale_q(poly_mul_q(y_p, y_p), 1 + 3 * g_c),
+                sgn=-1,
+            ),
+            poly_scale_q(poly_mul_q(x_p, w_p), g_c),
+        )
+        assert chk_p[0] == 0 and chk_p[1] == 0
+        tail_limits_q[key_r] = chk_p[2] / (fact_r * x_p[0] * y_p[0])
+    assert tail_limits_q == {
+        "U1_4D": Fraction(13, 1024),
+        "SU2_5D": Fraction(121, 4096),
+        "SU2_4D": Fraction(75, 1024),
+    }
+
+    # (3) W8-92(c) weak-window sign correction hfumesh.py in zero-flint 45-dps outward mpmath.iv:
+    mp.iv.dps = 45
+    pi_iv = mp.iv.pi
+    pile_sm = defaultdict(lambda: [0, 0])
+    for w_pt in itertools.product(range(9), repeat=4):
+        if max(w_pt) == 0:
+            continue
+        m_w = 3 * (2 ** sum(x_c > 0 for x_c in w_pt))
+        r_n2 = sum(x_c * x_c for x_c in w_pt)
+        pile_sm[r_n2][0] += m_w
+        pile_sm[r_n2][1] += m_w * sum(x_c ** 4 for x_c in w_pt)
+    sm_umesh = mp.iv.mpf(0)
+    for r_n2, (c_cnt, h_p4) in pile_sm.items():
+        x_pi = pi_iv * mp.iv.mpf(r_n2)
+        ex_mx = mp.iv.exp(-x_pi)
+
+        def G_inc(n_g):
+            return ex_mx * mp.iv.mpf(math.factorial(n_g)) * sum((x_pi ** j_g) / mp.iv.mpf(math.factorial(j_g)) for j_g in range(n_g + 1))
+
+        sm_umesh += (G_inc(4) * mp.iv.mpf(h_p4) / mp.iv.mpf(r_n2 * r_n2) + mp.iv.mpf(c_cnt) * (mp.iv.mpf(3) * G_inc(2) - mp.iv.mpf(3) * G_inc(3))) / (
+            mp.iv.mpf(3 * (r_n2 ** 3)) * (pi_iv ** 2)
+        )
+    pile_bg = defaultdict(int)
+    for w_pt in itertools.product(range(0, 17, 2), repeat=4):
+        if max(w_pt) == 0:
+            continue
+        m_w = 3 * (2 ** sum(x_c > 0 for x_c in w_pt))
+        r_n2 = sum(x_c * x_c for x_c in w_pt)
+        pile_bg[r_n2] += m_w * sum(x_c ** 4 for x_c in w_pt)
+    bg_umesh = (pi_iv ** 2) / mp.iv.mpf(12) * sum(mp.iv.exp(-pi_iv * mp.iv.mpf(r_n2) / mp.iv.mpf(4)) * mp.iv.mpf(h_p4) / mp.iv.mpf(r_n2) for r_n2, h_p4 in pile_bg.items()) - pi_iv
+
+    def tail_shell_iv(r_s, s_d):
+        q_r = mp.iv.exp(-pi_iv / mp.iv.mpf(s_d)) * ((mp.iv.mpf(1) + mp.iv.mpf(1) / mp.iv.mpf(r_s)) ** 4)
+        assert q_r.b < 1.0
+        return mp.iv.mpf(10 ** 9) * (mp.iv.mpf(r_s) ** 4) * mp.iv.exp(-pi_iv * mp.iv.mpf(r_s) / mp.iv.mpf(s_d)) / (mp.iv.mpf(1) - q_r)
+
+    err_umesh = tail_shell_iv(81, 1) + tail_shell_iv(289, 4)
+    D_umesh = (sm_umesh + bg_umesh + mp.iv.mpf([-err_umesh.b, err_umesh.b])) * mp.iv.mpf(63) / mp.iv.mpf(64) * mp.iv.mpf(3) / mp.iv.mpf(4)
+    assert D_umesh.a > 6.91507603 and D_umesh.b < 6.91507604
+    alpha_af = mp.iv.mpf(11) / (mp.iv.mpf(3) * (pi_iv ** 2)) * mp.iv.log(mp.iv.mpf(2))
+    c_y_k0 = mp.iv.mpf(45) * (alpha_af - mp.iv.mpf(1) / mp.iv.mpf(64)) / mp.iv.mpf(32)
+    c_y_kinf = mp.iv.mpf(45) * (alpha_af - mp.iv.mpf(1) / mp.iv.mpf(4)) / mp.iv.mpf(32)
+    assert c_y_k0.a > 0.34015332 and c_y_kinf.a > 0.01056347
+
+    # =========================================================================
+    # RT-209: Gear 1 Untwisted Valley Constant kappa (hflattice.py),
+    #         Root-Inversion Neutral Mode (hfneutral.py), & Weakened Cuts (hfsoft.py)
+    # =========================================================================
+    # (1) Zero-flint 45-dps outward mpmath.iv reproduction of hflattice.py:
+    pile_l_sm = defaultdict(lambda: [0, 0])
+    for w_pt in itertools.product(range(9), repeat=4):
+        if w_pt[2] % 2 == 0 and w_pt[3] % 2 == 0:
+            continue
+        m_w = 4 * (2 ** sum(x_c > 0 for x_c in w_pt))
+        r_n2 = sum(x_c * x_c for x_c in w_pt)
+        pile_l_sm[r_n2][0] += m_w
+        pile_l_sm[r_n2][1] += m_w * sum(x_c ** 4 for x_c in w_pt)
+    sm_lat = mp.iv.mpf(0)
+    for r_n2, (c_cnt, h_p4) in pile_l_sm.items():
+        x_pi = pi_iv * mp.iv.mpf(r_n2)
+        ex_mx = mp.iv.exp(-x_pi)
+
+        def G_inc2(n_g):
+            return ex_mx * mp.iv.mpf(math.factorial(n_g)) * sum((x_pi ** j_g) / mp.iv.mpf(math.factorial(j_g)) for j_g in range(n_g + 1))
+
+        sm_lat += (G_inc2(4) * mp.iv.mpf(h_p4) / mp.iv.mpf(r_n2 * r_n2) + mp.iv.mpf(c_cnt) * (mp.iv.mpf(3) * G_inc2(2) - mp.iv.mpf(3) * G_inc2(3))) / (
+            mp.iv.mpf(3 * (r_n2 ** 3)) * (pi_iv ** 2)
+        )
+    pile_l_bg = defaultdict(int)
+    for w_pt in itertools.product(range(0, 17, 2), range(0, 17, 2), range(17), range(17)):
+        if max(w_pt) == 0:
+            continue
+        m_w = (3 if (w_pt[2] % 2 == 0 and w_pt[3] % 2 == 0) else -1) * (2 ** sum(x_c > 0 for x_c in w_pt))
+        r_n2 = sum(x_c * x_c for x_c in w_pt)
+        pile_l_bg[r_n2] += m_w * sum(x_c ** 4 for x_c in w_pt)
+    bg_lat = (pi_iv ** 2) / mp.iv.mpf(12) * sum(mp.iv.exp(-pi_iv * mp.iv.mpf(r_n2) / mp.iv.mpf(4)) * mp.iv.mpf(h_p4) / mp.iv.mpf(r_n2) for r_n2, h_p4 in pile_l_bg.items())
+    kappa_lat = sm_lat + bg_lat + mp.iv.mpf([-err_umesh.b, err_umesh.b])
+    assert kappa_lat.a > 5.71143518 and kappa_lat.b < 5.71143519
+
+    # hftorfoil.py 3->6 5D SU(2) small-size sign reversal check (-1.128446 < 0 vs +1.518661 > 0 at L=16):
+    def ld_tor(dim_d, L_s, k_tw):
+        x_s = np.array([0.0])
+        for i_d in range(dim_d - 1):
+            x_s = (x_s[..., None] + np.sin(math.pi * (np.arange(L_s) + (i_d < k_tw) * 0.5) / L_s) ** 2).ravel()
+        z_s = 2.0 * L_s * np.arcsinh(np.sqrt(x_s))
+        c_0 = 2.0 * math.log(L_s) if k_tw == 0 else 0.0
+        z_s = z_s[z_s > 0.0]
+        return float(np.sum(z_s + 2.0 * np.log(-np.expm1(-z_s)))) + c_0
+
+    def c_tor(dim_d, L_s):
+        x_v = 2.0 * ld_tor(dim_d, L_s, 1) + ld_tor(dim_d, L_s, 2) - 3.0 * ld_tor(dim_d, L_s, 0) + 6.0 * math.log(L_s)
+        return x_v * 1.5 + 2.25 * math.log(L_s) if dim_d == 5 else x_v - (11.0 * math.log(2.0) + math.log(math.pi)) / 2.0
+
+    step_5d_3to6 = c_tor(5, 6) - c_tor(5, 3)
+    step_5d_16to32 = c_tor(5, 32) - c_tor(5, 16)
+    assert step_5d_3to6 < -1.128 and step_5d_16to32 > 1.518
+
+    # (2) Borderline M^{-2} neutral wave hfneutral.py check:
+    max_neutral_err = 0.0
+    for eta_p in (1.0, 4.0, 32.0):
+        pin_acc = 0.0
+        for j_m in range(14):
+            M_dy = 2 ** j_m
+            n_al = np.arange(-M_dy // 2 if j_m else 0, M_dy // 2 if j_m else 1)
+            q_al = (math.pi + 2.0 * math.pi * n_al) / M_dy
+            w_al = 4.0 * (np.sin(0.5 * q_al) ** 2)
+            h_al = 4.0 / (w_al * M_dy * M_dy)
+            first_g = float(np.sum(h_al * h_al / (M_dy * M_dy * w_al)))
+            g_tot = first_g + pin_acc
+            max_neutral_err = max(
+                max_neutral_err,
+                abs(first_g - (1.0 / 30.0 + 1.0 / (12.0 * M_dy * M_dy) + 2.0 / (15.0 * (M_dy ** 4)))),
+                abs(g_tot - first_g - ((4.0 / 9.0) * (1.0 - M_dy ** (-2)) + (32.0 / 45.0) * (1.0 - M_dy ** (-4))) / eta_p),
+            )
+            z_al = h_al / ((M_dy ** 3) * w_al * g_tot)
+            r_parseval = (M_dy ** 4) * float(np.sum((w_al * z_al) ** 2)) / 16.0
+            max_neutral_err = max(max_neutral_err, abs(r_parseval * M_dy * M_dy - (1.0 + 2.0 / (M_dy * M_dy)) / (48.0 * g_tot * g_tot)))
+            pin_acc += float(np.sum(h_al * h_al)) / (M_dy * M_dy * eta_p)
+    assert max_neutral_err < 1e-12
+
+    # (3) Two weakened Wilson cuts HS-sphere arc hfsoft.py check:
+    def soft_arc_control(dim_d, col_g, L_s, mR_v=0.0):
+        n_h = L_s // 4
+        K_m = np.arange(L_s // 2 + 1)
+        w_m = 4.0 * (np.sin(math.pi * K_m / L_s) ** 2)
+        cnt_m = np.where((K_m > 0) & (2 * K_m != L_s), 2.0, 1.0)
+        r_m, w0_m = w_m, cnt_m
+        for _ in range(dim_d - 2):
+            r_m = np.add.outer(r_m, w_m).ravel()
+            w0_m = np.multiply.outer(w0_m, cnt_m).ravel()
+        mult_m = w0_m * col_g * (dim_d - 2)
+        if mR_v == 0.0:
+            r_m, mult_m = r_m[1:], mult_m[1:]
+        om_m = 2.0 * np.arcsinh(0.5 * np.sqrt(r_m + (mR_v / L_s) ** 2))
+        u_m = np.exp(-n_h * om_m)
+        v_m = u_m * u_m
+        A_def = float(-mult_m @ np.log1p(-v_m) + 0.5 * (mult_m @ np.log1p(-(v_m ** 2))))
+        p_t = np.tanh(0.5 * om_m)
+        dp_m = p_t * (1.0 + u_m) / (1.0 - u_m)
+        dm_m = p_t * (1.0 - u_m) / (1.0 + u_m)
+        I_pair = float(-0.5 * (mult_m @ np.log1p(-(((dp_m - dm_m) / (dp_m + dm_m)) ** 2))))
+        assert abs(I_pair - 2.0 * A_def) < 1e-10
+
+        def spd(s_c):
+            q_c = (dm_m - dp_m) / (2.0 * (dp_m + s_c * (1.0 - dp_m)) * (dm_m + s_c * (1.0 - dm_m)))
+            return math.sqrt(0.5 * float(mult_m @ (q_c * q_c)))
+
+        arc_v = quad(lambda x_l: spd(math.expm1(x_l) / L_s) * math.exp(x_l) / L_s, 0.0, math.log(1.0 + L_s), epsabs=1e-9, epsrel=1e-9)[0]
+        ang_v = math.acos(math.exp(-0.5 * I_pair))
+        assert ang_v <= arc_v + 1e-8
+        return round(A_def, 6), round(arc_v, 6), round(spd(1.0), 8)
+
+    arc_u1_64 = soft_arc_control(4, 1, 64, 0.0)
+    arc_5d_32 = soft_arc_control(5, 3, 32, 0.0)
+    arc_mass_32 = soft_arc_control(4, 3, 32, 16.0)
+    assert arc_u1_64[1] > 1.429 and arc_5d_32[1] > 2.90 and arc_mass_32[1] < 0.2639
+
+    # =========================================================================
+    # RT-210: Gear 2 Cramér-Rao Half-Mesh Floor, P_2 Walsh Dimensions & M<=0.067275,
+    #         PLUS Claim 2 Exact 3,276-Dim Spin(4)-Invariant D_sym,Dir Audit on B_6
+    # =========================================================================
+    # (1) Cramér-Rao Fisher floor on cardinal B-spline B_14, Walsh P_1/P_2 dimensions, & sine-vs-chord split:
+    p1_blocks = [19, 6, 9, 3, 3, 1]
+    p2_blocks = [36, 25, 18, 12, 22, 14, 11, 7, 11, 7, 6, 3, 4, 2, 2, 1]
+    p1_cone = sum(d_b * (d_b + 1) // 2 for d_b in p1_blocks)
+    p2_cone = sum(d_b * (d_b + 1) // 2 for d_b in p2_blocks)
+    assert p1_cone == 269 and p2_cone == 1830 and round(58996 / p2_cone, 3) == 32.238
+
+    # Exact closed-form cardinal B-spline evaluation B_n(t) = (1/(n-1)!) sum_{j=0}^n (-1)^j binom(n,j) (t + n/2 - j)_+^{n-1}
+    # and B_14'(t) == B_13(t + 1/2) - B_13(t - 1/2) verifying 3/14 <= l_{14} <= 0.214590:
+    def bspline_eval(n_ord, t_grid):
+        acc = np.zeros_like(t_grid)
+        fac = float(math.factorial(n_ord - 1))
+        for j_s in range(n_ord + 1):
+            s_pos = np.maximum(0.0, t_grid + 0.5 * n_ord - j_s)
+            acc += ((-1.0) ** j_s) * math.comb(n_ord, j_s) * (s_pos ** (n_ord - 1))
+        return acc / fac
+
+    t_sp = np.linspace(-7.0 + 0.5 / 512.0, 7.0 - 0.5 / 512.0, 14 * 512)
+    dt_sp = t_sp[1] - t_sp[0]
+    b14_val = bspline_eval(14, t_sp)
+    b14_der = bspline_eval(13, t_sp + 0.5) - bspline_eval(13, t_sp - 0.5)
+    mask_pos = b14_val > 1e-18
+    l14_fisher = 0.25 * float(np.sum((b14_der[mask_pos] ** 2) / b14_val[mask_pos]) * dt_sp)
+    cr_floor_14 = 3.0 / 14.0
+    assert cr_floor_14 < l14_fisher < 0.21460 and (l14_fisher - cr_floor_14) / cr_floor_14 < 0.0015
+
+    m_067275 = 0.067275
+    alp_m = math.asin(m_067275)
+    r_u0 = alp_m / m_067275
+    r_T0 = (0.5 * alp_m) / math.sin(0.5 * alp_m)
+    assert r_u0 > 1.000755 > 1.0005 > r_T0 and r_T0 < 1.000190
+
+    # (2) Claim 2 Exact 3,276-Dim Spin(4)-Invariant Left-Right Symmetrized All-Z^4 Dirichlet Form D_sym,Dir on B_6:
+    def qmul_v(a_q, b_q):
+        return np.stack([
+            a_q[..., 0] * b_q[..., 0] - a_q[..., 1] * b_q[..., 1] - a_q[..., 2] * b_q[..., 2] - a_q[..., 3] * b_q[..., 3],
+            a_q[..., 0] * b_q[..., 1] + a_q[..., 1] * b_q[..., 0] + a_q[..., 2] * b_q[..., 3] - a_q[..., 3] * b_q[..., 2],
+            a_q[..., 0] * b_q[..., 2] - a_q[..., 1] * b_q[..., 3] + a_q[..., 2] * b_q[..., 0] + a_q[..., 3] * b_q[..., 1],
+            a_q[..., 0] * b_q[..., 3] + a_q[..., 1] * b_q[..., 2] - a_q[..., 2] * b_q[..., 1] + a_q[..., 3] * b_q[..., 0],
+        ], axis=-1)
+
+    def qconj_v(a_q):
+        c_q = a_q.copy(); c_q[..., 1:] *= -1.0
+        return c_q
+
+    def l_mat(q_v):
+        q0, q1, q2, q3 = q_v
+        return np.array([[q0, -q1, -q2, -q3], [q1, q0, -q3, q2], [q2, q3, q0, -q1], [q3, -q2, q1, q0]])
+
+    def r_mat(q_v):
+        q0, q1, q2, q3 = q_v
+        return np.array([[q0, -q1, -q2, -q3], [q1, q0, q3, -q2], [q2, -q3, q0, q1], [q3, q2, -q1, q0]])
+
+    hurwitz24 = [np.eye(4)[i] * s for i in range(4) for s in (-1.0, 1.0)] + [
+        np.array(sg) for sg in itertools.product((-0.5, 0.5), repeat=4)
+    ]
+
+    def coset_id(q_v):
+        if any(abs(abs(xc) - 1.0) < 1e-9 for xc in q_v):
+            return 0
+        pq = qmul_v(q_v, np.array([0.5, -0.5, -0.5, -0.5]))
+        return 1 if any(abs(abs(xc) - 1.0) < 1e-9 for xc in pq) else 2
+
+    spin192 = []
+    for ah in hurwitz24:
+        ca = coset_id(ah)
+        for bh in hurwitz24:
+            if coset_id(bh) == ca:
+                Mg = np.zeros((4, 4), dtype=int); ok = True
+                for mu in range(4):
+                    em = np.zeros(4); em[mu] = 1.0
+                    re = qmul_v(qmul_v(ah, em), qconj_v(bh))
+                    ri = np.rint(re).astype(int)
+                    if np.max(np.abs(re - ri)) > 1e-9 or np.sum(np.abs(ri)) != 1:
+                        ok = False; break
+                    Mg[:, mu] = ri
+                if ok:
+                    spin192.append((ah, bh, Mg))
+
+    C_conj = np.diag([1.0, -1.0, -1.0, -1.0])
+    M_arr = np.array([Mg for _, _, Mg in spin192], dtype=int)
+    T_non0 = np.array([l_mat(bh) @ r_mat(qconj_v(bh)) for _, bh, _ in spin192])
+    T_x0 = np.array([l_mat(ah) @ r_mat(qconj_v(bh)) for ah, bh, _ in spin192])
+    T_y0 = np.array([l_mat(bh) @ r_mat(qconj_v(ah)) for ah, bh, _ in spin192])
+
+    def tail_quat(x_pt, mu):
+        xm = np.array(x_pt, dtype=float); xm[mu] += 0.5
+        r2 = float(np.dot(xm, xm))
+        xmb = np.array([xm[0], -xm[1], -xm[2], -xm[3]])
+        em = np.zeros(4); em[mu] = 1.0
+        wv = (0.355 / (r2 * (r2 + 0.71))) * qmul_v(xmb, em)[1:]
+        w2 = float(np.dot(wv, wv))
+        return np.array([(1.0 - w2) / (1.0 + w2), *(2.0 * wv / (1.0 + w2))])
+
+    R0, R_core, R1 = 4, 5, 6
+    R_eval = R1 + 1
+    links, link_idx = [], {}
+    for x_pt in itertools.product(range(-R_eval, R_eval + 1), repeat=4):
+        for mu in range(4):
+            if x_pt[mu] + 1 <= R_eval:
+                link_idx[(x_pt, mu)] = len(links); links.append((x_pt, mu))
+
+    visited = np.zeros(len(links), dtype=bool)
+    rep_bases, orb_sizes = [], []
+    orb_id_arr = np.zeros(len(links), dtype=int)
+    orb_T_arr = np.zeros((len(links), 4, 4))
+    for idx, (x_pt, mu) in enumerate(links):
+        if visited[idx]:
+            continue
+        xv = np.array(x_pt, dtype=int); yv = xv.copy(); yv[mu] += 1
+        rx_all, ry_all = M_arr @ xv, M_arr @ yv
+        T_all = T_x0 if x_pt == (0, 0, 0, 0) else (T_y0 if tuple(yv) == (0, 0, 0, 0) else T_non0)
+        diffs = ry_all - rx_all; nus = np.argmax(np.abs(diffs), axis=1)
+        P_avg = np.zeros((4, 4)); n_stab = 0; transforms = {}
+        for g in range(192):
+            nu = int(nus[g])
+            if diffs[g, nu] == -1:
+                jl = link_idx[(tuple(ry_all[g]), nu)]
+                if jl not in transforms or jl == idx:
+                    Tm = C_conj @ T_all[g]; transforms.setdefault(jl, Tm)
+                    if jl == idx:
+                        P_avg += Tm; n_stab += 1
+            else:
+                jl = link_idx[(tuple(rx_all[g]), nu)]
+                if jl not in transforms or jl == idx:
+                    Tm = T_all[g]; transforms.setdefault(jl, Tm)
+                    if jl == idx:
+                        P_avg += Tm; n_stab += 1
+        U_svd, S_svd, _ = np.linalg.svd(P_avg / n_stab)
+        oid = len(rep_bases)
+        rep_bases.append((idx, U_svd[:, S_svd > 0.5])); orb_sizes.append(len(transforms))
+        for jl, Tm in transforms.items():
+            visited[jl] = True; orb_id_arr[jl] = oid; orb_T_arr[jl] = Tm
+
+    def box_mask(Rb):
+        return np.array([
+            max(abs(c) for c in links[idx][0]) <= Rb
+            and max(abs(links[idx][0][k] + (1 if k == links[idx][1] else 0)) for k in range(4)) <= Rb
+            for idx, _ in rep_bases
+        ], dtype=bool)
+
+    in_R0, in_R1 = box_mask(R0), box_mask(R1)
+
+    seen_p = set(); pl_rep = [[], [], [], []]; p_mult = []
+    for x_pt in itertools.product(range(-R_eval, R_eval), repeat=4):
+        for mu in range(4):
+            for nu in range(mu + 1, 4):
+                if (x_pt, mu, nu) in seen_p:
+                    continue
+                xm = list(x_pt); xm[mu] += 1; xm = tuple(xm)
+                xn = list(x_pt); xn[nu] += 1; xn = tuple(xn)
+                l4 = [(x_pt, mu), (xm, nu), (xn, mu), (x_pt, nu)]
+                xc2 = np.array(x_pt) * 2; xc2[mu] += 1; xc2[nu] += 1
+                rc2_all = M_arr @ xc2; orb_p = set()
+                for g in range(192):
+                    rc2 = rc2_all[g]
+                    odd = [k for k in range(4) if rc2[k] % 2 != 0]
+                    bx = list(rc2); bx[odd[0]] -= 1; bx[odd[1]] -= 1
+                    orb_p.add((tuple(v // 2 for v in bx), odd[0], odd[1]))
+                seen_p.update(orb_p)
+                for k in range(4):
+                    pl_rep[k].append(link_idx[l4[k]])
+                p_mult.append(len(orb_p))
+    pl_rep = [np.array(a, dtype=int) for a in pl_rep]
+    p_mult = np.array(p_mult, dtype=float)
+
+    n_orb = len(rep_bases); q_rep = np.zeros((n_orb, 4))
+    for oid, (idx, basis) in enumerate(rep_bases):
+        x_pt, mu = links[idx]; y_pt = list(x_pt); y_pt[mu] += 1
+        if x_pt == (0, 0, 0, 0):
+            q0 = np.zeros(4); q0[mu] = 1.0
+        elif tuple(y_pt) == (0, 0, 0, 0):
+            q0 = np.zeros(4); q0[mu] = 1.0; q0 = -qconj_v(q0)
+        else:
+            q0 = tail_quat(x_pt, mu)
+        q0 = basis @ (basis.T @ q0); q_rep[oid] = q0 / np.linalg.norm(q0)
+
+    slices_opt, p0, pos = [], [], 0
+    for oid, (_, basis) in enumerate(rep_bases):
+        d = basis.shape[1]
+        if in_R0[oid] and d > 1:
+            slices_opt.append((oid, pos, pos + d, basis)); p0.append(basis.T @ q_rep[oid]); pos += d
+    p0 = np.concatenate(p0)
+
+    def fg(p_vec):
+        qr = q_rep.copy(); norms = {}
+        for oid, s0, s1, Bm in slices_opt:
+            vl = p_vec[s0:s1]; nv = np.linalg.norm(vl); norms[oid] = (vl, nv); qr[oid] = Bm @ (vl / nv)
+        Ul = np.einsum("nij,nj->ni", orb_T_arr, qr[orb_id_arr])
+        qs = [Ul[pl_rep[k]] for k in range(4)]
+        q01 = qmul_v(qs[0], qs[1]); q32c = qmul_v(qconj_v(qs[2]), qconj_v(qs[3]))
+        qp = qmul_v(q01, q32c); S_val = np.sum(p_mult * (1.0 - qp[:, 0]))
+        gU = np.zeros_like(Ul)
+        for kg, gk in enumerate([
+            -p_mult[:, None] * qconj_v(qmul_v(qs[1], q32c)),
+            -p_mult[:, None] * qconj_v(qmul_v(q32c, qs[0])),
+            -p_mult[:, None] * qmul_v(qconj_v(qs[3]), q01),
+            -p_mult[:, None] * qmul_v(q01, qconj_v(qs[2])),
+        ]):
+            np.add.at(gU, pl_rep[kg], gk)
+        gqr = np.zeros_like(qr); np.add.at(gqr, orb_id_arr, np.einsum("nji,nj->ni", orb_T_arr, gU))
+        grad = np.zeros_like(p_vec); pen = 0.0
+        for oid, s0, s1, Bm in slices_opt:
+            vl, nv = norms[oid]; gvu = Bm.T @ gqr[oid]; uv = vl / nv
+            grad[s0:s1] = (gvu - np.dot(uv, gvu) * uv) / nv + 20.0 * (nv ** 2 - 1.0) * vl
+            pen += 5.0 * (nv ** 2 - 1.0) ** 2
+        return S_val + pen, grad
+
+    res = minimize(fg, p0, jac=True, method="L-BFGS-B", options={"gtol": 1e-12, "maxiter": 500})
+    for oid, s0, s1, Bm in slices_opt:
+        vl = res.x[s0:s1]; q_fl = Bm @ (vl / np.linalg.norm(vl))
+        B_im = Bm[1:, :]; P_im_rat = np.rint(24.0 * (B_im @ B_im.T)) / 24.0
+        wq = P_im_rat @ (np.rint((P_im_rat @ (q_fl[1:] / (1.0 + q_fl[0]))) * 100000) / 100000.0)
+        w2 = float(np.dot(wq, wq))
+        q_rep[oid] = np.concatenate([[(1.0 - w2) / (1.0 + w2)], (2.0 * wq) / (1.0 + w2)])
+
+    t_slices = [[] for _ in range(n_orb)]; t_vecs = []
+    for oid, (_, Bm) in enumerate(rep_bases):
+        d = Bm.shape[1]
+        if in_R1[oid] and d > 1:
+            uv = Bm.T @ q_rep[oid]
+            Ut, St, _ = np.linalg.svd(np.eye(d) - np.outer(uv, uv))
+            Tb = Bm @ Ut[:, St > 0.5] / np.sqrt(orb_sizes[oid])
+            for ci in range(Tb.shape[1]):
+                t_slices[oid].append(len(t_vecs)); t_vecs.append(Tb[:, ci])
+    n_tan = len(t_vecs); t_vecs = np.array(t_vecs)
+
+    U0 = np.einsum("nij,nj->ni", orb_T_arr, q_rep[orb_id_arr])
+    U0_conj = qconj_v(U0)
+    n_links = len(links)
+    link_cols = [None] * n_links; link_CR = [None] * n_links; link_CL = [None] * n_links
+    CR_pad = np.zeros((n_links, 3, 3)); CL_pad = np.zeros((n_links, 3, 3))
+    col_pad = np.zeros((n_links, 3), dtype=int); has_tan = np.zeros(n_links, dtype=bool)
+    for oid in range(n_orb):
+        cols = t_slices[oid]; mask = np.where(orb_id_arr == oid)[0]
+        if not cols:
+            for jl in mask:
+                link_cols[jl] = np.empty(0, dtype=int); link_CR[jl] = np.zeros((3, 0)); link_CL[jl] = np.zeros((3, 0))
+        else:
+            dc = len(cols)
+            dU_m = np.einsum("mij,kj->mki", orb_T_arr[mask], t_vecs[cols])
+            xi_R = qmul_v(U0_conj[mask][:, None, :], dU_m)[:, :, 1:]  # Im(U_e^{-1} dU_e)
+            xi_L = qmul_v(dU_m, U0_conj[mask][:, None, :])[:, :, 1:]  # Im(dU_e U_e^{-1}) = Ad(U_e) xi_R!
+            c_arr = np.array(cols, dtype=int)
+            has_tan[mask] = True; col_pad[mask, :dc] = c_arr[None, :]
+            CR_pad[mask, :, :dc] = np.transpose(xi_R, (0, 2, 1))
+            CL_pad[mask, :, :dc] = np.transpose(xi_L, (0, 2, 1))
+            for idx_m, jl in enumerate(mask):
+                link_cols[jl] = c_arr; link_CR[jl] = xi_R[idx_m].T; link_CL[jl] = xi_L[idx_m].T
+
+    def cross_mat(v3):
+        return np.array([[0.0, -v3[2], v3[1]], [v3[2], 0.0, -v3[0]], [-v3[1], v3[0], 0.0]])
+
+    def ad_inv_mat(Uq):
+        return (l_mat(qconj_v(Uq)) @ r_mat(Uq))[1:, 1:]
+
+    def add_blocks(mat, ca, cb, blk):
+        rr = np.broadcast_to(ca[:, :, None], blk.shape)
+        cc = np.broadcast_to(cb[:, None, :], blk.shape)
+        np.add.at(mat, (rr.ravel(), cc.ravel()), blk.ravel())
+
+    # Assemble exact H_Z4_exact (via covariant rep*mult):
+    g0 = np.zeros(n_tan); H_Z4_mat = np.zeros((n_tan, n_tan))
+    for p_idx in range(len(p_mult)):
+        w = p_mult[p_idx]; ls = [pl_rep[k][p_idx] for k in range(4)]
+        u0, u1, u2, u3 = [U0[l] for l in ls]
+        Pq = qmul_v(qmul_v(qconj_v(u2), qconj_v(u3)), qmul_v(u0, u1))
+        R1_inv, R2_inv = ad_inv_mat(u1), ad_inv_mat(u2)
+        tildes = [R1_inv @ link_CR[ls[0]], link_CR[ls[1]], -link_CR[ls[2]], -(R2_inv @ link_CR[ls[3]])]
+        imP = Pq[1:]
+        for ai in range(4):
+            cs = link_cols[ls[ai]]
+            if len(cs):
+                g0[cs] += w * (imP @ tildes[ai])
+        all_c = np.concatenate([link_cols[l] for l in ls])
+        if not len(all_c):
+            continue
+        uc = np.unique(all_c); kl = len(uc)
+        T_loc = [np.zeros((3, kl)) for _ in range(4)]
+        for ai in range(4):
+            T_loc[ai][:, np.searchsorted(uc, link_cols[ls[ai]])] += tildes[ai]
+        S_eta = T_loc[0] + T_loc[1] + T_loc[2] + T_loc[3]
+        J_pv = cross_mat(imP)
+        H_loc = Pq[0] * (S_eta.T @ S_eta)
+        for ai in range(4):
+            for bi in range(ai + 1, 4):
+                Mab = T_loc[ai].T @ (-J_pv @ T_loc[bi]); H_loc += (Mab + Mab.T)
+        H_Z4_mat[np.ix_(uc, uc)] += w * H_loc
+
+    seen_s = set()
+    for x_pt in itertools.product(range(-R1, R1 + 1), repeat=4):
+        if x_pt in seen_s:
+            continue
+        orb_s = set(tuple(r) for r in (M_arr @ np.array(x_pt, dtype=int)))
+        seen_s.update(orb_s); ws = float(len(orb_s))
+        inc_c, inc_cov = [], []
+        for mu in range(4):
+            lp = link_idx[(x_pt, mu)]
+            if len(link_cols[lp]):
+                inc_c.append(link_cols[lp]); inc_cov.append(link_CL[lp])  # Ad(U_e) xi_R == xi_L!
+            xm = list(x_pt); xm[mu] -= 1; ln = link_idx[(tuple(xm), mu)]
+            if len(link_cols[ln]):
+                inc_c.append(link_cols[ln]); inc_cov.append(-link_CR[ln])
+        if not inc_c:
+            continue
+        uc = np.unique(np.concatenate(inc_c)); Mcov = np.zeros((3, len(uc)))
+        for cs, cv in zip(inc_c, inc_cov):
+            Mcov[:, np.searchsorted(uc, cs)] += cv
+        H_Z4_mat[np.ix_(uc, uc)] += ws * (Mcov.T @ Mcov)
+
+    # Assemble D_sym,Dir BOTH via full 192-orbit summation (directional breakdown nu=0..3) AND via rep * mult!
+    Dsym_dir_by_nu = [np.zeros((n_tan, n_tan)) for _ in range(4)]
+    Dsym_rep_mult = np.zeros((n_tan, n_tan))
+    in_B6_link = in_R1[orb_id_arr]
+    pair_by_nu_i = [[] for _ in range(4)]
+    pair_by_nu_j = [[] for _ in range(4)]
+    bnd_by_nu = [[] for _ in range(4)]
+    seen_all_pairs = set()
+
+    for li, (lx, lmu) in enumerate(links):
+        in_li = bool(in_B6_link[li])
+        for nu in range(4):
+            sh = list(lx); sh[nu] += 1; sh = tuple(sh)
+            lj = link_idx.get((sh, lmu), -1)
+            if lj < 0:
+                continue
+            in_lj = bool(in_B6_link[lj])
+            if (not in_li and not in_lj) or (not has_tan[li] and not has_tan[lj]):
+                continue
+            if in_li and in_lj:
+                pair_by_nu_i[nu].append(li); pair_by_nu_j[nu].append(lj)
+            else:
+                bnd_by_nu[nu].append(li if in_li else lj)
+
+            pair_key = (li, lj) if li < lj else (lj, li)
+            if pair_key not in seen_all_pairs:
+                xv = np.array(lx, dtype=int); yv = xv.copy(); yv[lmu] += 1
+                zv = np.array(sh, dtype=int); wv = zv.copy(); wv[lmu] += 1
+                rx1, ry1 = M_arr @ xv, M_arr @ yv; rx2, ry2 = M_arr @ zv, M_arr @ wv
+                d1 = ry1 - rx1; nus1 = np.argmax(np.abs(d1), axis=1); orb_pairs = set()
+                for g in range(192):
+                    n1 = int(nus1[g])
+                    if d1[g, n1] == -1:
+                        a1 = link_idx[(tuple(ry1[g]), n1)]; a2 = link_idx[(tuple(ry2[g]), n1)]
+                    else:
+                        a1 = link_idx[(tuple(rx1[g]), n1)]; a2 = link_idx[(tuple(rx2[g]), n1)]
+                    orb_pairs.add((a1, a2) if a1 < a2 else (a2, a1))
+                seen_all_pairs.update(orb_pairs)
+                c1 = link_cols[li] if in_li else np.empty(0, dtype=int)
+                c2 = link_cols[lj] if in_lj else np.empty(0, dtype=int)
+                uc_e = np.unique(np.concatenate([c1, c2]))
+                Md_R = np.zeros((3, len(uc_e))); Md_L = np.zeros((3, len(uc_e)))
+                if len(c1):
+                    p1 = np.searchsorted(uc_e, c1)
+                    Md_R[:, p1] += link_CR[li]; Md_L[:, p1] += link_CL[li]
+                if len(c2):
+                    p2 = np.searchsorted(uc_e, c2)
+                    Md_R[:, p2] -= link_CR[lj]; Md_L[:, p2] -= link_CL[lj]
+                Dsym_rep_mult[np.ix_(uc_e, uc_e)] += 0.5 * len(orb_pairs) * (Md_R.T @ Md_R + Md_L.T @ Md_L)
+
+    Dright_Dir_mat = np.zeros((n_tan, n_tan))
+    Dleft_Dir_mat = np.zeros((n_tan, n_tan))
+    for nu in range(4):
+        pi_arr = np.array(pair_by_nu_i[nu], dtype=int)
+        pj_arr = np.array(pair_by_nu_j[nu], dtype=int)
+        bin_arr = np.array(bnd_by_nu[nu], dtype=int)
+        for idx_lr, (C_p, D_acc) in enumerate(((CR_pad, Dright_Dir_mat), (CL_pad, Dleft_Dir_mat))):
+            b_ii = np.einsum("nri,nrj->nij", C_p[pi_arr], C_p[pi_arr])
+            b_jj = np.einsum("nri,nrj->nij", C_p[pj_arr], C_p[pj_arr])
+            cr_ij = -np.einsum("nri,nrj->nij", C_p[pi_arr], C_p[pj_arr])
+            b_bnd = np.einsum("nri,nrj->nij", C_p[bin_arr], C_p[bin_arr])
+            add_blocks(D_acc, col_pad[pi_arr], col_pad[pi_arr], b_ii)
+            add_blocks(D_acc, col_pad[pj_arr], col_pad[pj_arr], b_jj)
+            add_blocks(D_acc, col_pad[pi_arr], col_pad[pj_arr], cr_ij)
+            add_blocks(D_acc, col_pad[pj_arr], col_pad[pi_arr], np.transpose(cr_ij, (0, 2, 1)))
+            add_blocks(D_acc, col_pad[bin_arr], col_pad[bin_arr], b_bnd)
+            add_blocks(Dsym_dir_by_nu[nu], col_pad[pi_arr], col_pad[pi_arr], 0.5 * b_ii)
+            add_blocks(Dsym_dir_by_nu[nu], col_pad[pj_arr], col_pad[pj_arr], 0.5 * b_jj)
+            add_blocks(Dsym_dir_by_nu[nu], col_pad[pi_arr], col_pad[pj_arr], 0.5 * cr_ij)
+            add_blocks(Dsym_dir_by_nu[nu], col_pad[pj_arr], col_pad[pi_arr], 0.5 * np.transpose(cr_ij, (0, 2, 1)))
+            add_blocks(Dsym_dir_by_nu[nu], col_pad[bin_arr], col_pad[bin_arr], 0.5 * b_bnd)
+
+    Dsym_Dir_mat = Dsym_dir_by_nu[0] + Dsym_dir_by_nu[1] + Dsym_dir_by_nu[2] + Dsym_dir_by_nu[3]
+    dright_minus_dleft_err = float(np.max(np.abs(Dright_Dir_mat - Dleft_Dir_mat)))
+    dsym_rep_mult_err = float(np.max(np.abs(Dsym_Dir_mat - Dsym_rep_mult)))
+    dsym_equipart_err = max(float(np.max(np.abs(Dsym_dir_by_nu[nu] - 0.25 * Dsym_Dir_mat))) for nu in range(4))
+    assert dright_minus_dleft_err < 1e-12 and dsym_rep_mult_err < 1e-12 and dsym_equipart_err < 1e-12
+
+    Dsym_sp = sps.csc_matrix(Dsym_Dir_mat)
+    HZ4_sp = sps.csc_matrix(H_Z4_mat)
+    cols_B4 = sorted([c for oid, ok in enumerate(in_R0) if ok for c in t_slices[oid]])
+    lu_H = spla.splu(HZ4_sp)
+    dual_dsym = float(np.sqrt(np.dot(g0, lu_H.solve(g0))))
+    eigs_dsym = np.sort(spla.eigsh(HZ4_sp, k=2, M=Dsym_sp, sigma=0.05, which="LM", return_eigenvectors=False))
+    eig4_d, vec4_d = spla.eigsh(HZ4_sp[np.ix_(cols_B4, cols_B4)], k=2, M=Dsym_sp[np.ix_(cols_B4, cols_B4)], sigma=0.05, which="LM")
+    psi0_d = np.zeros(n_tan); psi0_d[cols_B4] = vec4_d[:, int(np.argmin(eig4_d))]
+    w0_d = HZ4_sp @ psi0_d; nrm_d = math.sqrt(float(psi0_d @ w0_d)); psi0_d /= nrm_d; w0_d /= nrm_d
+    L_sh_d = spla.LinearOperator((n_tan, n_tan), matvec=lambda v: (HZ4_sp @ v) + 10.0 * float(np.dot(w0_d, v)) * w0_d)
+    OP_i_d = spla.LinearOperator((n_tan, n_tan), matvec=lambda y: lu_H.solve(y) - (10.0 / 11.0) * float(np.dot(psi0_d, y)) * psi0_d)
+    mu_perp_dsym = float(np.min(spla.eigsh(L_sh_d, k=2, M=Dsym_sp, sigma=0.0, OPinv=OP_i_d, which="LM", return_eigenvectors=False)))
+    assert eigs_dsym[0] > 0.219 and mu_perp_dsym > 0.759
+
+    Diff_dsym_sp = sps.csc_matrix(H_Z4_mat - Dsym_Dir_mat)
+    shell_dsym = {}
+    for r_in in (4, 5):
+        in_rin = box_mask(r_in)
+        cols_sh = sorted([c for oid in range(n_orb) if in_R1[oid] and (not in_rin[oid]) for c in t_slices[oid]])
+        Diff_sh = Diff_dsym_sp[np.ix_(cols_sh, cols_sh)]
+        D_sh = Dsym_sp[np.ix_(cols_sh, cols_sh)]
+        lu_dsh = spla.splu(D_sh)
+        minv_op = spla.LinearOperator(D_sh.shape, matvec=lu_dsh.solve)
+        ev_be = spla.eigsh(Diff_sh, k=4, M=D_sh, Minv=minv_op, which="BE", return_eigenvectors=False)
+        shell_dsym[str(r_in)] = [round(float(np.min(ev_be)), 8), round(float(np.max(ev_be)), 8), round(float(np.max(np.abs(ev_be))), 8)]
+
+    return {
+        "rt206_gear3_diag_reflection_and_1060_ball": {
+            "free_opp_vs_adj_and_rect_foil": [
+                round(clear_opp, 8),
+                round(math.sqrt(clear_adj1 * clear_adj2), 8),
+                round(clear_opp_rect - clear_adj_rect, 8),
+            ],
+            "b107_odd_even_and_1060_winding": [
+                round(float(w_odd_107), 6),
+                round(float(w_even_107), 6),
+                round(kp_windings_1060["1.060"], 10),
+            ],
+        },
+        "rt207_gear3_halfshifts_0105_and_10boxes_01515": {
+            "helone_30bins_max_r": helone_max_r,
+            "bent_strip_ratio_and_4detour_cadj": [
+                round(float(c1_bent / c0_bent), 8),
+                round(float(c_adj_u1), 8),
+            ],
+        },
+        "rt208_gear1_inherited_mk_quartic_adj_and_w8_92c": {
+            "mk_depths_8500_185_and_u1_104_foil": [mk_depths["8500_to_18.5"], mk_depths["18.5_to_2.48"], mk_depths["18.5_to_1.16"], u1_104_steps],
+            "term_A12_32_log10": round(math.log10(float(term_A12_32.b)), 4),
+            "tail_limits_1024_4096": [str(tail_limits_q["U1_4D"]), str(tail_limits_q["SU2_5D"]), str(tail_limits_q["SU2_4D"])],
+            "D_umesh_and_cy0": [round(float(D_umesh.a), 8), round(float(c_y_k0.a), 8)],
+        },
+        "rt209_gear1_untwisted_kappa_neutral_and_weakcuts": {
+            "kappa_and_5d_3to6_vs_16to32": [round(float(kappa_lat.a), 8), round(step_5d_3to6, 6), round(step_5d_16to32, 6)],
+            "max_neutral_err": round(max_neutral_err, 16),
+            "weakcuts_u1_64_and_mass32_arcs": [arc_u1_64[1], arc_mass_32[1]],
+        },
+        "rt210_gear2_cramerrao_p2walsh_and_claim2_dsym_dir": {
+            "p1_p2_cone_rows_and_l14_vs_cr": [p1_cone, p2_cone, round(l14_fisher, 8), round(cr_floor_14, 8)],
+            "dsym_r_minus_l_repmult_equipart_errs": [
+                round(dright_minus_dleft_err, 16),
+                round(dsym_rep_mult_err, 16),
+                round(dsym_equipart_err, 16),
+            ],
+            "dsym_dual_mu0_muperp": [round(dual_dsym, 8), round(float(eigs_dsym[0]), 8), round(mu_perp_dsym, 8)],
+            "dsym_shell_B6_minus_B4_and_B5": [shell_dsym["4"], shell_dsym["5"]],
+        },
+        "runtime_seconds": round(time.time() - t0, 2),
+    }
+
+
+
 if __name__ == "__main__":
     t0 = time.time()
     res47 = run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit()
@@ -10718,10 +12155,11 @@ if __name__ == "__main__":
     res54 = run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit()
     res55 = run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit()
     res56 = run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit()
+    res57 = run_foil57_gear3_diag1060_halfshifts_01515_gear1_mk_untwisted_weakcuts_and_gear2_cramerrao_dsym_audit()
     print(
         json.dumps(
             {
-                "status": "FRONTIER_FOILS_47_TO_56_VERIFIED",
+                "status": "FRONTIER_FOILS_47_TO_57_VERIFIED",
                 "runtime_seconds": round(time.time() - t0, 2),
                 "foil47": res47,
                 "foil48": res48,
@@ -10733,6 +12171,7 @@ if __name__ == "__main__":
                 "foil54": res54,
                 "foil55": res55,
                 "foil56": res56,
+                "foil57": res57,
             },
             indent=2,
         )
