@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexTensor
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth.ComplexTensor
+namespace TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 
 universe u
@@ -106,4 +106,4 @@ theorem whiskerRight_zero_of_left {A B M : ModuleCat.{u} R} (f : A ⟶ B)
   apply (cancel_mono (β_ B M).hom).1
   rw [BraidedCategory.braiding_naturality_left, h, comp_zero, zero_comp]
 
-end TruthMines.Results.LocalBettiGrowth.ComplexTensor
+end TruthMines.Core.RingTheory.LocalHomological.ComplexTensor

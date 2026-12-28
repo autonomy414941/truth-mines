@@ -1,11 +1,11 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.BettiMean
+public import TruthMines.Core.RingTheory.LocalHomological.BettiMean
 public import Mathlib.Data.Nat.Choose.Sum
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open Finset
 
@@ -198,4 +198,4 @@ theorem binomial_obstruction (e p S T : ℕ) (hp : 0 < p)
       _ ≤ _ := by nlinarith
   exact Nat.le_of_mul_le_mul_left hineq hchoose
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

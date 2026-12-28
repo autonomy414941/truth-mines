@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.KoszulLength
-public import TruthMines.Results.LocalBettiGrowth.LengthTheory
+public import TruthMines.Core.RingTheory.LocalHomological.KoszulLength
+public import TruthMines.Core.RingTheory.LocalHomological.LengthTheory
 public import Mathlib.Data.ENat.BigOperators
 public import Mathlib.LinearAlgebra.Dimension.Free
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Module Finset
 open ComplexTensor HomologyBasics
 
@@ -204,4 +204,4 @@ def baseTheory : LengthTheory R where
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

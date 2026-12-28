@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexExact
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexExact
 public import Mathlib.Algebra.Category.ModuleCat.Biproducts
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Mathlib.LinearAlgebra.Finsupp.Defs
@@ -9,9 +9,9 @@ public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open ComplexTensor
 
@@ -101,4 +101,4 @@ theorem tensor_zero_lower (K L : FiniteComplex R) (a b n : ℤ)
 
 end ComplexTensor
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

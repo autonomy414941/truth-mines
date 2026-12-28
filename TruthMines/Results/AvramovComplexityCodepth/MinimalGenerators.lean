@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AvramovComplexityCodepth.Statement
-public import TruthMines.Results.LocalBettiGrowth.KoszulLength
+public import TruthMines.Core.RingTheory.LocalHomological.KoszulLength
 public import Mathlib.Algebra.Module.SpanRankOperations
 
 @[expose] public noncomputable section
@@ -11,7 +11,7 @@ universe u
 namespace TruthMines.Results.AvramovComplexityCodepth
 
 open IsLocalRing
-open TruthMines.Results.LocalBettiGrowth
+open TruthMines.Core.RingTheory.LocalHomological
 
 /-- The already defined maximal-ideal Koszul complex may be chosen on
 exactly the embedding dimension many generators. -/

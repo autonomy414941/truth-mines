@@ -1,11 +1,11 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.WeightedMean
+public import TruthMines.Core.RingTheory.LocalHomological.WeightedMean
 public import Mathlib.Data.Nat.Dist
 
 @[expose] public section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open Filter Finset
 open scoped Topology
@@ -157,4 +157,4 @@ theorem coefficient_step {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
       r*(t⁻¹-1)*coefficient b r t N (n+1) by ring, abs_mul, abs_mul,
       abs_of_nonneg hr.le, abs_of_nonneg hnonneg, abs_of_nonneg (sub_nonneg.mpr ((one_lt_inv₀ ht).mpr ht').le)]
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

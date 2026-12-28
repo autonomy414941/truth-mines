@@ -1,10 +1,10 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.GeometricWeights
+public import TruthMines.Core.RingTheory.LocalHomological.GeometricWeights
 
 @[expose] public section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open Filter Finset
 open scoped Topology
@@ -121,4 +121,4 @@ theorem coefficient_polynomial_moment {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
   rw [tsum_div_const]
   exact div_le_div_of_nonneg_right hbound hp.le
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

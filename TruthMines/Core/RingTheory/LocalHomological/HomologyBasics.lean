@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexSum
-public import TruthMines.Results.LocalBettiGrowth.ComplexTruncation
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexSum
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTruncation
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import Mathlib.Algebra.Homology.HomologySequence
@@ -11,9 +11,9 @@ public import Mathlib.RingTheory.Finiteness.Prod
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Pretriangulated
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory Pretriangulated
 open HomologicalComplex ComplexShape
 open ComplexTensor
 
@@ -82,7 +82,7 @@ the homology of an acyclic right factor. -/
 theorem term_tensor_acyclic (P : FiniteFreeComplex R) (W : FiniteComplex R)
     (hW : ∀ i, IsZero (W.obj.homology i)) (a : ℕ) (i : ℤ) :
     IsZero ((tensor ((FiniteComplex.single (P.obj.X (-(a:ℤ)))).shift a).obj W.obj).homology i) := by
-  let e := (CategoryTheory.shiftFunctor (Cpx R) (a:ℤ)).mapIso
+  let e := (_root_.CategoryTheory.shiftFunctor (Cpx R) (a:ℤ)).mapIso
     ((HomologicalComplex.single (ModuleCat R) (.up ℤ) 0).mapIso (P.termIso a))
   exact (freeSingle_tensor_acyclic W hW (P.rank a) a i).of_iso
     ((HomologicalComplex.homologyFunctor (ModuleCat R) (.up ℤ) i).mapIso
@@ -193,4 +193,4 @@ theorem cone_acyclic {K L : FiniteComplex R} (f : K.obj ⟶ L.obj)
 
 end FiniteComplex
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

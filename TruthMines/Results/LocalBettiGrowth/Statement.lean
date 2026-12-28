@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.RingTheory.LocalHomological.GrowthRate
+
 public import TruthMines.Core.RingTheory.LocalHomological.Betti
 
 public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
@@ -28,12 +30,9 @@ noncomputable abbrev betti (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type u) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ :=
   TruthMines.Core.RingTheory.LocalHomological.betti R M n
 
-/-- Removing an exponential factor r leaves a sequence of subexponential
-growth. For r=1 this is the usual subexponential Betti growth condition,
-in particular that in Avramov's Problem 4.3.7. -/
-def exponentialUpperRate (β : ℕ → ℕ) (r : ℝ) : Prop :=
-  ∀ γ : ℝ, 1 < γ → ∃ C : ℝ, 0 ≤ C ∧
-    ∀ n : ℕ, (β n : ℝ) ≤ C * (r*γ)^n
+/-- Compatibility abbreviation for the Core exponential upper rate. -/
+abbrev exponentialUpperRate (β : ℕ → ℕ) (r : ℝ) : Prop :=
+  TruthMines.Core.RingTheory.LocalHomological.exponentialUpperRate β r
 
 /-- There is a finite bound, depending only on the commutative Noetherian
 local ring, on the polynomial exponent of any finite module after removing

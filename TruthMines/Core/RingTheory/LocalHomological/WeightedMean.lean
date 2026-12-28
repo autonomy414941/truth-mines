@@ -7,7 +7,7 @@ public import Mathlib.Order.Filter.Ultrafilter.Basic
 
 @[expose] public section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open Filter Set
 open scoped Topology
@@ -264,4 +264,4 @@ theorem mean_shift (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
 
 end WeightScheme
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

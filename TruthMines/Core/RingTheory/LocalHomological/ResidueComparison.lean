@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.BaseLength
-public import TruthMines.Results.LocalBettiGrowth.Averaging
-public import TruthMines.Results.LocalBettiGrowth.ZeroDifferential
+public import TruthMines.Core.RingTheory.LocalHomological.BaseLength
+public import TruthMines.Core.RingTheory.LocalHomological.Averaging
+public import TruthMines.Core.RingTheory.LocalHomological.ZeroDifferential
 public import Mathlib.LinearAlgebra.DirectSum.Finsupp
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open ComplexTensor HomologyBasics
 open TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul
@@ -130,15 +130,8 @@ theorem generator_mem (j : Fin G.e) : G.x j ∈ maximalIdeal R := by
 /-- The standard Koszul contraction is linear in its covector. -/
 theorem contract_covector_expansion (n : ℕ) (z : ⋀[R]^(n+1) (Fin G.e → R)) :
     contract G.covector n z =
-      ∑ j, G.x j • contract (LinearMap.proj j) n z := by
-  have hf : G.covector = ∑ j, G.x j • (LinearMap.proj j : (Fin G.e → R) →ₗ[R] R) := by
-    apply (Pi.basisFun R (Fin G.e)).ext
-    intro j
-    rw [G.covector_basis]
-    simp [Pi.basisFun_apply, Pi.single_apply]
-  apply Subtype.ext
-  simp only [contract_coe, hf, ambientContract, map_sum, map_smul,
-    LinearMap.sum_apply, LinearMap.smul_apply, AddSubmonoidClass.coe_finsetSum, SetLike.val_smul]
+      ∑ j, G.x j • contract (LinearMap.proj j) n z :=
+  TruthMines.Core.Geometry.Hodge.Hochschild.coordinateCovector_contract G.x n z
 
 theorem differential_residue_zero (i j : ℕ) :
     G.chain.d i j ▷ ModuleCat.of R (ResidueField R)=0 := by
@@ -208,4 +201,4 @@ theorem baseSingle_vanish (M : ModuleCat.{u} R) [Module.Finite R M] (i : ℤ) (h
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

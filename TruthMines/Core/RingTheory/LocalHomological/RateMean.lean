@@ -1,10 +1,10 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.GeometricMoments
+public import TruthMines.Core.RingTheory.LocalHomological.GeometricMoments
 
 @[expose] public section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open Filter
 open scoped Topology
@@ -215,4 +215,4 @@ theorem exists_rateMean_moment {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
         (by positivity))
     · exact hm
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

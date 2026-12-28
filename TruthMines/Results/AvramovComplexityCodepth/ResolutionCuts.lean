@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AvramovComplexityCodepth.MinimalComplex
-public import TruthMines.Results.LocalBettiGrowth.ComplexTruncation
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTruncation
 
 @[expose] public noncomputable section
 
@@ -11,8 +11,8 @@ namespace TruthMines.Results.AvramovComplexityCodepth
 
 open CategoryTheory CategoryTheory.Preadditive CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
-open TruthMines.Results.LocalBettiGrowth
-open TruthMines.Results.LocalBettiGrowth.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological
+open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 open TruthMines.Core.CategoryTheory
 
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]

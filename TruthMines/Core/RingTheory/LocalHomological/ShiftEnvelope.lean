@@ -1,10 +1,10 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.RateMean
+public import TruthMines.Core.RingTheory.LocalHomological.RateMean
 
 @[expose] public section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open Filter
 open scoped Topology
@@ -178,4 +178,4 @@ theorem bettiMean_self {b : ℕ → ℝ} (hb : ∀ n, 0 < b n) {r : ℝ}
   rw [bettiMean, envelope_mean_normalization hb hr hg A]
   norm_num
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

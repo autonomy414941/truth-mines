@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.HomologyBasics
-public import TruthMines.Results.LocalBettiGrowth.ProfileRecurrence
+public import TruthMines.Core.RingTheory.LocalHomological.HomologyBasics
+public import TruthMines.Core.RingTheory.LocalHomological.ProfileRecurrence
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape Finset
 open ComplexTensor HomologyBasics
 
@@ -76,7 +76,7 @@ theorem freePoint (P : FiniteFreeComplex R) (W : FiniteComplex R) (i : ℤ) (j :
       (P.rank j : ℝ)*F.value (i-j) W := by
   let A := FiniteComplex.single (FiniteComplex.freeModule R (P.rank j))
   let B := FiniteComplex.single (P.obj.X (-(j:ℤ)))
-  let e := (CategoryTheory.shiftFunctor (Cpx R) (j:ℤ)).mapIso
+  let e := (_root_.CategoryTheory.shiftFunctor (Cpx R) (j:ℤ)).mapIso
     ((HomologicalComplex.single (ModuleCat R) (.up ℤ) 0).mapIso (P.termIso j))
   rw [F.iso i (finiteTensor (B.shift j) W) (finiteTensor (A.shift j) W)
       ((rightFunctor W.obj).mapIso e),
@@ -135,4 +135,4 @@ theorem tensorBound (P : FiniteFreeComplex R) (W : FiniteComplex R) (i : ℕ) :
 
 end LengthTheory
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.LengthTheory
-public import TruthMines.Results.LocalBettiGrowth.MinimalResolution
+public import TruthMines.Core.RingTheory.LocalHomological.LengthTheory
+public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open ComplexTensor
 open TruthMines.Core.CategoryTheory
@@ -98,4 +98,4 @@ theorem zeroDifferential_value (K : FiniteComplex R) (hK : ∀ i j, K.obj.d i j=
 
 end LengthTheory
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

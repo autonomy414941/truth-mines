@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.MinimalResolution
-public import TruthMines.Results.LocalBettiGrowth.HomologyBasics
-public import TruthMines.Results.LocalBettiGrowth.TensorSingle
+public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
+public import TruthMines.Core.RingTheory.LocalHomological.HomologyBasics
+public import TruthMines.Core.RingTheory.LocalHomological.TensorSingle
 public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
@@ -10,9 +10,9 @@ public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Pretriangulated
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory Pretriangulated
 open HomologicalComplex ComplexShape IsLocalRing CochainComplex
 open ComplexTensor HomologyBasics
 
@@ -228,4 +228,4 @@ def tensorHomotopyEquiv {K L : Cpx R} (h : HomotopyEquiv K L) (W : Cpx R) :
 
 end ComplexTensor
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

@@ -1,10 +1,10 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ShiftEnvelope
+public import TruthMines.Core.RingTheory.LocalHomological.ShiftEnvelope
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open Finset
 
@@ -122,4 +122,4 @@ theorem controlled_of_convolution {f : ℕ → ℝ} (hf : ∀ n, 0 ≤ f n)
   rw [abs_of_nonneg (hf n)]
   exact (hle n).trans ((le_abs_self _).trans (hbound n))
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

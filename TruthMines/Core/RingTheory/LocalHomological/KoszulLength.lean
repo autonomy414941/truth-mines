@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexTensor
-public import TruthMines.Core.Geometry.Hodge.HKR.KoszulFunctoriality
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
+public import TruthMines.Core.Geometry.Hodge.HKR.CoordinateKoszulContraction
+public import TruthMines.Core.Geometry.Hodge.HKR.KoszulContractionCocycle
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 public import Mathlib.Algebra.Homology.Linear
 public import Mathlib.Algebra.Homology.ShortComplex.Linear
@@ -13,9 +14,9 @@ public import Mathlib.Basic.Real.Basic
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Module
 open ComplexTensor
 open TruthMines.Core.Geometry.Hodge.Hochschild
@@ -46,11 +47,11 @@ variable [IsLocalRing R] (G : MaximalGenerators R)
 /-- The Koszul contraction is the actual covector with the chosen ideal
 generators as coordinates. -/
 def covector : (Fin G.e → R) →ₗ[R] R :=
-  (Pi.basisFun R (Fin G.e)).constr ℕ G.x
+  coordinateCovector G.x
 
 theorem covector_basis (j : Fin G.e) :
     G.covector (Pi.basisFun R (Fin G.e) j) = G.x j := by
-  exact (Pi.basisFun R (Fin G.e)).constr_basis ℕ G.x j
+  simp [covector, coordinateCovector, Pi.basisFun_apply, Pi.single_apply]
 
 abbrev chain : ChainComplex (ModuleCat.{u} R) ℕ := covectorComplex G.covector
 
@@ -119,7 +120,7 @@ def wedgeHomotopy (v : Fin G.e → R) :
 /-- Place the native homological complex in nonpositive cochain
 degrees, so the standard shift and totalization API applies. -/
 def complex : FiniteComplex R where
-  obj := G.chain.extend embeddingDownNat
+  obj := intKoszul G.covector
   finite i := by
     by_cases hi : 0 < i
     · letI := ModuleCat.subsingleton_of_isZero
@@ -250,4 +251,4 @@ theorem length_nonneg (W : FiniteComplex R) (i : ℤ) : 0 ≤ G.length W i := by
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

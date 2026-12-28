@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.LengthTheory
-public import TruthMines.Results.LocalBettiGrowth.ResolutionComplex
+public import TruthMines.Core.RingTheory.LocalHomological.LengthTheory
+public import TruthMines.Core.RingTheory.LocalHomological.ResolutionComplex
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open ComplexTensor HomologyBasics
 
@@ -202,4 +202,4 @@ def averagedTheory (F : LengthTheory R) : LengthTheory R where
     rw [he,bettiMean_add A (averagingProfile_controlled X hb hr hu A F i K)
       (averagingProfile_controlled X hb hr hu A F i M)]
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

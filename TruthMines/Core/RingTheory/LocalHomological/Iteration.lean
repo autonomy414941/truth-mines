@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.BaseLength
-public import TruthMines.Results.LocalBettiGrowth.ResidueComparison
-public import TruthMines.Results.LocalBettiGrowth.ProfileRecurrence
+public import TruthMines.Core.RingTheory.LocalHomological.BaseLength
+public import TruthMines.Core.RingTheory.LocalHomological.ResidueComparison
+public import TruthMines.Core.RingTheory.LocalHomological.ProfileRecurrence
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open ComplexTensor
 
@@ -169,6 +169,19 @@ def koszulTotal : ℕ :=
   ∑ j∈range (G.e+1),
     (Module.length R ((tensor G.complex.obj (unitCpx R).obj).homology (-(j:ℤ)))).toNat
 
+/-- The unit-complex value is bounded by the total finite Koszul homology length. -/
+theorem baseUnitBound (i : ℕ) : G.baseTheory.value i (unitCpx R) ≤ (G.koszulTotal:ℝ) := by
+  change G.length (unitCpx R) (i:ℤ) ≤ _
+  by_cases hi : i ≤ G.e
+  · unfold length koszulTotal
+    let z : ℕ → ℕ := fun j =>
+      (Module.length R ((tensor G.complex.obj (unitCpx R).obj).homology (-(j:ℤ)))).toNat
+    have hz : z i ≤ ∑ j∈range (G.e+1), z j :=
+      single_le_sum (fun j _ => Nat.zero_le (z j)) (mem_range.mpr (by omega))
+    exact_mod_cast hz
+  · rw [G.baseSingle_vanish _ _ (by omega)]
+    positivity
+
 def residueTotal : ℕ :=
   ∑ j∈range (G.e+1), (residueModule R).rank (j+1)
 
@@ -210,20 +223,11 @@ theorem impossible_vanishing (hr1 : 1 ≤ r)
   let V' := fun a i : ℕ => (F a).value i (residueCpx R)/r^i
   let p := G.polynomialDegree+2
   have hu0 (i : ℕ) : U 0 i ≤ G.koszulTotal := by
-    change G.length (unitCpx R) (i:ℤ)/r^i ≤ _
-    by_cases hi : i ≤ G.e
-    · have h := one_le_pow₀ hr1 (n := i)
-      apply (div_le_iff₀ (pow_pos hr i)).mpr
-      have hbound : G.length (unitCpx R) (i:ℤ) ≤ (G.koszulTotal:ℝ) := by
-        unfold length koszulTotal
-        let z : ℕ → ℕ := fun j =>
-          (Module.length R ((tensor G.complex.obj (unitCpx R).obj).homology (-(j:ℤ)))).toNat
-        have hz : z i ≤ ∑ j∈range (G.e+1), z j :=
-          single_le_sum (fun j _ => Nat.zero_le (z j)) (mem_range.mpr (by omega))
-        exact_mod_cast hz
-      exact hbound.trans (by simpa using mul_le_mul_of_nonneg_left h (Nat.cast_nonneg G.koszulTotal))
-    · rw [G.baseSingle_vanish _ _ (by omega),zero_div]
-      positivity
+    change G.baseTheory.value i (unitCpx R)/r^i ≤ _
+    apply (div_le_iff₀ (pow_pos hr i)).mpr
+    exact (G.baseUnitBound i).trans (by
+      simpa using mul_le_mul_of_nonneg_left (one_le_pow₀ hr1 (n := i))
+        (Nat.cast_nonneg G.koszulTotal))
   have hv0 : 1 ≤ V' 0 0 := by
     change 1 ≤ G.length (residueCpx R) 0/r^0
     rw [G.baseResidueZero,pow_zero,div_one]
@@ -277,4 +281,4 @@ theorem impossible_vanishing (hr1 : 1 ≤ r)
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

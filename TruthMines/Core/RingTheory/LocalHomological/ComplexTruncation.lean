@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexTensor
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 public import TruthMines.Core.CategoryTheory.BrutalTruncationSplit
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open TruthMines.Core.CategoryTheory
 
@@ -146,4 +146,4 @@ def cutSequence_split (K : FiniteComplex R) (n : ℕ) (i : ℤ) :
 
 end FiniteComplex
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

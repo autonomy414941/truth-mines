@@ -16,9 +16,9 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open scoped TensorProduct
 
@@ -139,4 +139,4 @@ def shift (K : FiniteComplex R) (a : ℕ) : FiniteComplex R where
 
 end FiniteComplex
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

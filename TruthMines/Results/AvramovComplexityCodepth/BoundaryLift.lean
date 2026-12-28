@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexTensor
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 public import Mathlib.RingTheory.Flat.CategoryTheory
 
 @[expose] public noncomputable section
@@ -11,7 +11,7 @@ namespace TruthMines.Results.AvramovComplexityCodepth
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
-open TruthMines.Results.LocalBettiGrowth
+open TruthMines.Core.RingTheory.LocalHomological
 
 variable {R : Type u} [CommRing R]
 
