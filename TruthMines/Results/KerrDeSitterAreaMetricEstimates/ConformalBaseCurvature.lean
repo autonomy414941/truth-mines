@@ -12,9 +12,6 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates
 
-def conformalBase (μ : ℝ) (a : OrbitPlane→ℝ) (x : OrbitPlane) : OrbitMatrix :=
-  sym2 (μ^2*Real.exp (2*a x)) 0 (Real.exp (2*a x))
-
 def conformalSymbols (μ dx dy : ℝ) (s i j : OrbitSlot) : ℝ :=
   ![ (!![dx,dy;dy,-μ⁻¹^2*dx] : OrbitMatrix), (!![-μ^2*dy,dx;dx,dy] : OrbitMatrix)] s i j
 

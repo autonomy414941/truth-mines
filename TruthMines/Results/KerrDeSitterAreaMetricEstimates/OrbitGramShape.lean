@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.Statement.CircularGeometry
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.HorizontalRicci
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.WeightedCalculus
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.WeylArea
@@ -15,9 +16,6 @@ open scoped Topology Matrix
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates
-
-def lapseAxialGram (U V ω : OrbitPlane→ℝ) (p : OrbitPlane) : OrbitMatrix :=
-  sym2 (V p^2) (-(V p^2*ω p)) (V p^2*(ω p)^2-U p^2)
 
 private def gramJet (u v z du dv dz : ℝ) : OrbitMatrix :=
   sym2 (2*v*dv) (-(2*v*dv*z+v^2*dz)) (2*v*dv*z^2+v^2*(2*z*dz)-2*u*du)

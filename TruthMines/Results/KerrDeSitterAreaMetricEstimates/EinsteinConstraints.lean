@@ -104,30 +104,6 @@ theorem native_horizontal_lapse_axial (g : PseudoRiemannianMetric I₀ X)
   dsimp only [B]
   ring
 
-/-- Full native Einstein and twist data at a point in an open circular chart.
-The twist equation identifies the differential of the angular shift rather
-than postulating any second-order horizontal Ricci or Hessian formula. -/
-structure CircularEinsteinPoint (g : PseudoRiemannianMetric I₀ X)
-    (D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _))
-    (c : OpenPartialHomeomorph X SpacetimeModel) (p : X) (Q : OrbitPlane→OrbitMatrix)
-    (U V shift : OrbitPlane→ℝ) (Ω : Set OrbitPlane) (Λ : ℝ) where
-  compatible : g.Compatible D
-  torsion : D.torsion=0
-  smooth : ∀ W : Set X, IsOpen W → ContMDiffCovariantDerivativeOn SpacetimeModel ∞ D.toFun W
-  atlas : c∈IsManifold.maximalAtlas I₀ ∞ X
-  regular : RegularBlocks Q (lapseAxialGram U V shift) Ω
-  lapse : ContDiffOn ℝ 2 U Ω
-  axial : ContDiffOn ℝ 2 V Ω
-  angular : DifferentiableOn ℝ shift Ω
-  nonzero : ∀ y∈Ω, U y≠0 ∧ V y≠0
-  source : p∈c.source
-  interior : proj (c p)∈Ω
-  represents : blockMetric g c =ᶠ[𝓝 (c p)] blockRepresentative Q (lapseAxialGram U V shift)
-  christoffel : ∀ a i j, DifferentiableAt ℝ
-    (fun y=>orbitBlockChristoffel Q (lapseAxialGram U V shift) y a i j) (proj (c p))
-  einstein : ∀ v w : TangentSpace I₀ p, CurvatureOperator.ricciTensor D smooth torsion p v w =
-    Λ * g.form p v w
-
 /-- Components of the inverse Hodge rotation of the twist in the oriented
 chart with base conformal to μ² dx² + dy² and shift convention dφ−ω dt. -/
 def starRotation (μ : ℝ) (V Y : OrbitPlane→ℝ) (y : OrbitPlane) (i : OrbitSlot) : ℝ :=
