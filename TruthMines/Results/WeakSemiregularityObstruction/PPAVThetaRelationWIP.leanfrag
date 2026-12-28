@@ -1,0 +1,156 @@
+
+section ThetaRelation
+
+open TorusDolbeaultSymbols TorusLefschetzWedge TorusLefschetz
+variable {g : ℕ} (hg : 3≤g)
+local notation "PV" => AbelianCover g
+local notation "L₀" => PolarizedPeriodData.L₀ (ppavPeriodData g)
+local notation "A" => ppavCocycle10 hg
+local notation "B" => ppavCocycle6 hg
+local instance : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
+local instance : IsZLattice ℝ L₀ := (ppavPeriodData g).fiberLattice 0
+
+private theorem ttAntiCoord_leftWedge (d : Fin 3) :
+    ttAntiCoord hg d=leftWedge (d4ActiveAnti hg d) (unitCov : Alt 0 PV) := by
+  ext v
+  rw [leftWedge_unit]
+  change Complex.conjCLE ((ppavCoordZ hg d) (v 0))=_
+  rfl
+
+private theorem ttTheta_contraction_eq (x : PV) :
+    (d4ThetaInterior hg x).val=ttThetaContraction hg x := by
+  apply covOf_injective 1
+  let X := fun j : Fin 3=>covOf (leftWedge (d4ActiveHoloArea hg j) (unitCov : Alt 0 PV))
+  let Y := fun j : Fin 3=>covOf (ttAntiCoord hg j)
+  have hA (j : Fin 3) : covInterior x (X j)=
+      covConstants ((-Complex.I/2 : ℂ)*ppavCoordZ hg j x) := by
+    dsimp only [X]
+    rw [covInterior_generator,d4ActiveHoloArea_I]
+    congr 1
+    change (1/2:ℂ)*((-Complex.I/2)*ppavCoordZ hg j x-
+      Complex.I*(Complex.I*((-Complex.I/2)*ppavCoordZ hg j x)))=_
+    linear_combination (-(1/2:ℂ)*((-Complex.I/2)*ppavCoordZ hg j x))*Complex.I_sq
+  have hB (j : Fin 3) : covInterior x (Y j)=0 := by
+    dsimp only [Y]
+    rw [ttAntiCoord_leftWedge,covInterior_generator,d4ActiveAnti_I]
+    have he : (1/2:ℂ)*(d4ActiveAnti hg j x-Complex.I*(-Complex.I*d4ActiveAnti hg j x))=0 := by
+      linear_combination (1/2:ℂ)*d4ActiveAnti hg j x*Complex.I_sq
+    rw [he,map_zero]
+  have h := congrArg (covInterior x) (d4ThetaRing_sum hg)
+  rw [covInterior_map_smul,map_sum] at h
+  have he (j : Fin 3) : covInterior x (covOf (leftWedge (d4ActiveHoloArea hg j) (unitCov : Alt 0 PV))*
+      covOf (leftWedge (d4ActiveAnti hg j) (unitCov : Alt 0 PV)))=
+      ((-Complex.I/2:ℂ)*ppavCoordZ hg j x) • Y j := by
+    rw [←ttAntiCoord_leftWedge,covInterior_gradeOne_mul]
+    change covInterior x (X j)*Y j-X j*covInterior x (Y j)=_
+    rw [hA,hB,mul_zero,sub_zero,covConstants_mul_all]
+  simp_rw [he] at h
+  rw [d4ThetaInterior_cov,show covOf (ppavPulledThetaCovector hg)=d4ThetaRing hg from rfl]
+  apply (smul_right_injective _ (by norm_num : (2:ℂ)≠0))
+  rw [h]
+  change _=(2:ℂ) • covOf (∑ j : Fin 3, (-(Complex.I)/4*ppavCoordZ hg j x) • ttAntiCoord hg j)
+  rw [show covOf (∑ j : Fin 3, (-(Complex.I)/4*ppavCoordZ hg j x) • ttAntiCoord hg j)=
+      ∑ j : Fin 3, (-(Complex.I)/4*ppavCoordZ hg j x) • Y j by
+    change (DirectSum.of (fun k=>Alt k PV) 1) _ = _
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun j _=>covOf_smul _ _]
+  rw [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [smul_smul]
+  congr 1
+  ring
+
+private theorem ttTheta_contraction_pure (x : PV) :
+    K (ttThetaContraction hg x)=weight 1 0 • ttThetaContraction hg x := by
+  rw [←ttTheta_contraction_eq]
+  exact (mem_torusPureCovectors_iff 0 1 _).mp (d4ThetaInterior hg x).property
+
+private theorem ttTheta_pair_eq (u v : PV) :
+    (d4ThetaPair hg u v).val=wedgeCovector (ttThetaContraction hg u) (ttThetaContraction hg v) := by
+  rw [←ttTheta_contraction_eq,←ttTheta_contraction_eq]
+  apply covOf_injective 2
+  rw [d4ThetaPair_ring,covOf_mul]
+
+private theorem ttAtA_diag_eval (x y t : PV) :
+    ttEval (ttAtA hg x) y ![t]=Matrix.diagonal (fun i=>
+      ttThetaContraction hg x ![t]+ttUntwistedContraction hg (d5BlockLabel i) x ![t]) := by
+  ext i j
+  by_cases h:i=j <;> simp [ttEval,ttAtA,Matrix.diagonal_apply,h]
+
+private theorem ttAtB_diag_eval (x y t : PV) :
+    ttEval (ttAtB hg x) y ![t]=ttThetaContraction hg x ![t] • (1 : Matrix (Fin 6) (Fin 6) ℂ) := by
+  ext i j
+  by_cases h:i=j <;> simp [ttEval,ttAtB,Matrix.diagonal_apply,h]
+
+private theorem ttUntwisted_eval (n : Fin 6) (x t : PV) :
+    ttUntwistedContraction hg n x ![t]=
+      (Complex.I/2*d5BlockScale n*ppavCoordZ hg (d5ProbeDir n) x)*
+      (starRingEnd ℂ) (ppavCoordZ hg (d5ProbeDir n) t) := by
+  rw [ttUntwistedContraction,ContinuousAlternatingMap.smul_apply,ttAntiCoord_eval,smul_eq_mul]
+
+private theorem ttAtV_axis_mul (r : Fin 6) (i : Fin 10) (x y : PV) :
+    ttAtV hg x y r i =
+      (ttν*(fderiv ℂ (ttGAxis r i) (ppavCoordZ hg (d5ProbeDir (d5BlockLabel i)) y) 1+
+        ttG hg y r i*(2*(Real.pi:ℂ)*Complex.I*d5BlockScale (d5BlockLabel i)*
+          ((ppavCoordZ hg (d5ProbeDir (d5BlockLabel i)) y).im:ℂ))))*
+      ppavCoordZ hg (d5ProbeDir (d5BlockLabel i)) x := by
+  rw [ttAtV,Matrix.smul_apply,smul_eq_mul,ttCovariantG_axis]
+  ring
+
+private theorem ttTotal_bivector_relation (u v : PV) :
+    (1/2:ℂ) • (ttAtProductTotal hg u v-ttAtProductTotal hg v u)=
+      ttMixedTotal hg (ttThetaContraction hg u) (ttTheta_contraction_pure hg u) v-
+      ttMixedTotal hg (ttThetaContraction hg v) (ttTheta_contraction_pure hg v) u-
+      ttScalarTotal hg (d4ThetaPair hg u v).val ((mem_torusPureCovectors_iff 0 2 _).mp (d4ThetaPair hg u v).property) := by
+  apply Prod.ext
+  · change (1/2:ℂ) • ((0 : ttSections A B 3)-0)=0-0-0
+    simp
+  apply Prod.ext
+  · apply Subtype.ext
+    change (1/2:ℂ) • (ttWedge11 (ttAtA hg u) (ttAtA hg v)-ttWedge11 (ttAtA hg v) (ttAtA hg u))=
+      ttWedge11 (ttScalar 10 (ttThetaContraction hg u)) (ttAtA hg v)-
+      ttWedge11 (ttScalar 10 (ttThetaContraction hg v)) (ttAtA hg u)-ttScalar 10 (d4ThetaPair hg u v).val
+    apply ttForm_ext
+    intro y t
+    have ht : t=![t 0,t 1] := by funext j; fin_cases j <;> rfl
+    rw [ht]
+    simp only [ttEval_smul,ttEval_sub,ttWedge11_eval,ttAtA_diag_eval,ttScalar_eval,ttTheta_pair_eq,
+      ttWedgeScalar_eval,Matrix.diagonal_mul_diagonal,Matrix.smul_mul,Matrix.one_mul]
+    ext i j
+    by_cases h:i=j
+    · subst j
+      simp only [Matrix.smul_apply,Matrix.sub_apply,Matrix.diagonal_apply_eq,Matrix.one_apply_eq,
+        smul_eq_mul,mul_one,ttUntwisted_eval]
+      ring
+    · simp [Matrix.diagonal_apply,h]
+  apply Prod.ext
+  · apply Subtype.ext
+    change (1/2:ℂ) • (ttWedge11 (ttAtB hg u) (ttAtB hg v)-ttWedge11 (ttAtB hg v) (ttAtB hg u))=
+      ttWedge11 (ttScalar 6 (ttThetaContraction hg u)) (ttAtB hg v)-
+      ttWedge11 (ttScalar 6 (ttThetaContraction hg v)) (ttAtB hg u)-ttScalar 6 (d4ThetaPair hg u v).val
+    apply ttForm_ext
+    intro y t
+    have ht : t=![t 0,t 1] := by funext j; fin_cases j <;> rfl
+    rw [ht]
+    simp only [ttEval_smul,ttEval_sub,ttWedge11_eval,ttAtB_diag_eval,ttScalar_eval,ttTheta_pair_eq,
+      ttWedgeScalar_eval,Matrix.smul_mul,Matrix.mul_smul,Matrix.one_mul,smul_smul]
+    ext i j
+    simp only [Matrix.smul_apply,Matrix.sub_apply,smul_eq_mul]
+    ring
+  · apply Subtype.ext
+    change (1/2:ℂ) • ((ttAtProductV hg u v).val-(ttAtProductV hg v u).val)=
+      ttRight (ttScalar 6 (ttThetaContraction hg u)) (ttAtV hg v)-
+      ttRight (ttScalar 6 (ttThetaContraction hg v)) (ttAtV hg u)-0
+    apply ttForm_ext
+    intro y t
+    have ht : t=![t 0] := by funext j; fin_cases j; rfl
+    rw [ht]
+    simp only [ttEval_smul,ttEval_sub,ttAtProductV_eval,ttEval_right,ttScalar_eval,
+      ttAtA_diag_eval,ttAtB_diag_eval,ttEval_zero,Matrix.smul_mul,Matrix.one_mul,
+      Matrix.mul_diagonal]
+    ext r i
+    simp only [Matrix.smul_apply,Matrix.sub_apply,smul_eq_mul,ttUntwisted_eval,ttAtV_axis_mul]
+    ring
+
+end ThetaRelation
