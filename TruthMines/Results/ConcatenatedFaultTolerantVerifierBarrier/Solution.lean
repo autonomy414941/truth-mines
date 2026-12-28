@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Statement
 public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.UniformParameters
 
 /-! The complete concatenated fault-tolerant verifier statement,
