@@ -7,9 +7,12 @@ Gu, Hsu and Leslie ([G], [arXiv 2503.21648v3](https://arxiv.org/pdf/2503.21648v3
 Whittaker periods for all Satake triples, including repeated roots, and
 all four arguments in the convergence cone. It lives on the open orbit
 of the paired rows and tensor cube, is locally constant, has integral
-support and satisfies a uniform rapid bound. For the full product with all six auxiliary weights equal to one,
-it is also a nonzero fixed vector of a unitary twisted involution on
-the whole spherical subrepresentation.
+support and satisfies a uniform rapid bound for the **logarithmic**
+height described below. The construction picks a minimal-norm section
+with the exact full-product periods, rather than identifying the
+conjectural Fourier-fixed basic function of [G]. For the full product
+(with all six auxiliary weights equal to one) it also has a spherical
+unitary symmetry, whose limited role is explained below.
 
 The naïve integral of [G, Theorem 6.2 and Corollaries 6.3, 6.5] leaves
 a correction. For example, strip off the three Rankin–Selberg factors
@@ -40,8 +43,9 @@ $$
 The proof uses intermediate auxiliary weights of modulus at most one.
 The frozen headline theorem takes all six equal to one, so it has
 full $S_3$ symmetry and the full Euler product displayed above.
-No separate assertion of a pure degree-27 basic section is made here. For arbitrary spherical
-eigenfunctions we retain the product of their values at the identity.
+No separate assertion of a pure degree-27 basic section is made here.
+For arbitrary spherical eigenfunctions we retain the product of their
+values at the identity.
 
 Lean proves nonemptiness of normalized inputs, quotient representatives,
 conductor-zero scales and the absolute convergence region for each
@@ -76,16 +80,18 @@ statement starts with explicit local spaces and measures.
   reduced integrand on unit determinants. Only $Z_i$ changes among
   the $Z$'s, by $r^2$. The exterior-square roots absorb that factor,
   while the roots of $\pi_i\times\pi_i^\vee$ are unchanged.
-* Use the **positive** line character of §4.2 on the top radical
-  and its inverse on the Whittaker side. The unipotent variable in
-  the Whittaker function then gives the inverse sign in the last
-  additive integral as well. Conjugation by $\mathrm{diag}(1,-1,1)$
-  flips both simple roots, preserves the spherical Hecke data and
-  fixes diagonal arguments. In the reduced integral one can replace
-  $\lambda$ by $-\lambda$ to switch the final phase, since the extra
-  diagonal unit on the torus is compact. Two equal positive signs
-  in the literal product in (5.2.4) would double the top character
-  and prevent descent.
+* Use the positive line character on the top radical and its
+  inverse on the Whittaker side. The formal period uses this
+  consistent pair throughout. In `Kernel.lean`, `total_phase`
+  and `Lifts.kernel_value` combine the Whittaker shear and last
+  additive factors into one oscillator: with the physical character
+  written $\psi$ it is $\psi(-\lambda(d+\sum_i c_i y_i))$.
+  Thus the top radical cancels and the remaining phase is a single
+  coupled expression, not an independent sign choice for the last
+  factor. `PeriodDescent.period_stabilizer` proves descent with
+  this convention, which is also used by the reduced shell formula.
+  This does not assert that changing $\lambda$ alone switches just
+  the last phase of a differently normalized integral.
 * In [Statement/Ambient.lean](Statement/Ambient.lean) the six row
   entries and eight tensor entries are those of (3.3.5) and (3.4.4).
   Absorb the unit $\beta$ of (3.6.4) in the second paired coordinate.
@@ -195,15 +201,21 @@ is therefore $q^{(5A_i+7B_i)/4}$ per block. The remaining GL₂
 spherical average is integrated over the actual maximal compact in
 [Statement/HarishChandra.lean](Statement/HarishChandra.lean).
 [Statement/Physical.lean](Statement/Physical.lean) uses the product
-height of (4.2.8) with normalized logarithmic size $1+l\log q$
-at depth $l$. It includes the lower block and its inverse, the
-row orders, inverse pivot product and $d/[c]$. This convention
-gives one on compact unit data. A literal $1+\max$ as in §2.1
-would give two even at an identity matrix. The proof covers all
-supported frames and bounds each of the five height factors by
-$1+M\log q$ with $M=\sum_i(T_i+\kappa_i)$. Taking all powers
-allows the comparison in (4.2.9). The constant is one above a
-residue threshold depending only on the power.
+height built from the normalized logarithmic size $1+l\log q$
+at valuation depth $l$. It includes the lower block and its inverse,
+the row orders, inverse pivot product and $d/[c]$. This matches the
+logarithmic size estimates used in the proof of [G, Lemma 4.3];
+it equals one on compact unit data. The literal expression
+$1+\max$ in [G, §2.1], however, grows exponentially in valuation
+depth, not polynomially. No comparison by taking powers can convert
+our logarithmic bound to the literal exponential height. The claim
+therefore proves the logarithmic-height version only, not the
+literally stronger printed desideratum (4). In our normalization
+each of the five height factors is bounded on supported frames by
+$1+M\log q$, where $M=\sum_i(T_i+\kappa_i)$; the rapid bound has
+constant one above a residue threshold depending only on the power.
+The comparison near residue characteristic three is also subject to
+the sum-coordinate qualification above.
 
 The order $D-2t$ of the similitude is unrestricted in the period.
 In the norm, quotient also by the one-dimensional stabilizer. Its
@@ -230,7 +242,13 @@ gives a commuting real structure. On any real spherical cyclic
 vector the relevant Gram matrices agree by the Cartan double-coset
 identity. [SphericalInvolution.lean](SphericalInvolution.lean)
 extends from orthogonal cyclic spaces, starting with the prescribed
-one. No choice of a common transform for different weights is asserted.
+one. This is a general spherical real-vector/Gram-matrix argument,
+not a construction of the intended Fourier kernel. The unit twists
+amount to compact conjugations; they are not claimed as additional
+external novelty. No choice of a common transform for different
+weights is asserted. In particular, the involution clause does not
+establish compatibility with the individual fiber transforms or
+preservation of the conjectural Schwartz space.
 
 The theorem concerns the local period and the spherical part of
 the Hilbert-space question. A transform on the full space preserving
@@ -296,9 +314,36 @@ $$
    [Absolute.lean](Absolute.lean) estimates norms before cancellation.
    [QuotientSum.lean](QuotientSum.lean) regroups the two series.
    [PeriodFormula.lean](PeriodFormula.lean) evaluates the full period.
+6. The exact periods alone need not determine a physical section.
+   [Projected.lean](Projected.lean) defines `balanced` by projection
+   of the explicit profile section and then uses permutation averaging.
+   [Determine.lean](Determine.lean), `determine` and `determine_pieces`,
+   isolate each projected coefficient from agreement of normalized
+   periods. [PhysicalMinimum.lean](PhysicalMinimum.lean),
+   `physical_minimum`, transfers the resulting Pythagorean identity
+   to the actual physical norm and proves equality rigidity by
+   `extension_unique`. Minimality is a concrete normalization
+   among all realizing sections, not an identification with the
+   Fourier-fixed basic function posited in [G].
+
+The exact Euler-product expression by itself might be produced by a
+formal Hecke-series construction without controlling its geometric
+support. The substantive step here is to realize that expression
+with the integral-frame constraints and uniform logarithmic rapid
+bound at every degree. The share redistribution and capping in
+steps 2–4 enforce these support constraints while controlling
+all signed profiles at once.
 
 For comparison, [Sakellaridis](https://arxiv.org/abs/1410.2312)
-studies inverse Satake transforms on spherical varieties.
+studies inverse Satake transforms on spherical varieties; see §2
+and its open-Borel-orbit hypothesis. In the effective algebraic
+coordinates underlying the rank-three product model, the Borel
+dimension is $3\cdot6+3\cdot3+1=28$, whereas the orbit dimension
+from the 12 upper coordinates, four free coordinates and
+one split stabilizer direction is $40-9=31$. Thus the direct
+spherical-variety inverse Satake theorem does not apply to this
+combined orbit. This dimension comparison is explanatory, not a
+separate formal algebraic-group theorem.
 [Getz, Gu and Hsu](https://arxiv.org/abs/2608.09446) study transforms
 on individual fibers. The present proof constructs and estimates the
 section on the combined orbit. It uses the Core spherical
@@ -316,10 +361,39 @@ and the distinction between the naive and actual basic function in
 §1.4. Their approximate local section does not give the exact period
 with correction factor one. The closest related fiber transform
 construction is [Getz–Gu–Hsu, arXiv:2608.09446v2](https://arxiv.org/abs/2608.09446v2),
-§11 and Lemma 11.3; it constructs basic functions on the individual
-affine bundles, with the global Poisson statement subject to its own
-conditions. Here the delta is the single explicit local section with
-all the normalized full-product periods, their square-norm minimum,
-and the indicated spherical unitary action. A full transform on the
+(11.0.2) and Lemmas 11.3–11.4. The latter give support/decay
+and exact zeta integrals for the basic functions on individual
+affine bundles (Rankin–Selberg and standard factors). They do not
+give the coupled 27-root tensor factor with the joint integral
+support constraints. The combined-fiber compatibility is also
+part of the remaining program in [G, §11.3]. Here the external
+delta is the exact full-product period with all those local
+support constraints and the proved logarithmic-height estimate;
+the square-norm minimum provides a normalization and the abstract
+spherical unitary action is a companion property, not a separate
+claim of external novelty. A full transform on the
 general Schwartz space and a global functorial transfer are not
 asserted.
+
+### Correspondence of the frozen clauses with the source
+
+| Formal clause | Relation to [G] |
+| --- | --- |
+| `physicalSupport`, `physicalSmooth`, `physicalCompact`, `physicalRadical` | Explicit integral coordinate support, local constancy, compact action and line character; compare §§3.5–3.8 and 4.2, with the stated coordinate comparison. |
+| `physicalRapid` | Uniform rapid estimate in the logarithmic normalization above, related to (4) but not the literal exponential height in §2.1. |
+| `realizes`, `groupFormula`, `regular`, `descends`, shell sums | The exact local zeta period with the (7nA) factors, motivated by (8); inverse central character replaces the inconsistent printed dual input. The absolute and oscillatory convergence cones are separately stated. |
+| Norm and equality rigidity | An additional minimal-norm normalization of the possible realizing sections. |
+| `unitaryModel` | Abstract spherical unitary action and involution; it does not prove the Schwartz-space Fourier-transform requirements (1)–(3). |
+
+The link with the algebraic source varieties is deliberately
+explanatory. Within the explicit model, `Level.base_frame`
+([GroupBase.lean](GroupBase.lean)) computes the physical orbit map
+on the Iwasawa frames; `base_dilation` in
+[GroupDilation.lean](GroupDilation.lean) proves the split direction
+fixes the base point; `period_stabilizer` and `period_coordinates`
+([PeriodDescent.lean](PeriodDescent.lean)) give descent and the
+free-coordinate formula; and `radial_projection`
+([FlagMeasure.lean](FlagMeasure.lean)) proves that the flag measure
+pushes forward to the existing Weil quotient measure. These
+are actual local identities, not a formal theorem identifying the
+full algebraic stabilizer or the global Schwartz space of [G].
