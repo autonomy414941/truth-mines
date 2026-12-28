@@ -98,7 +98,7 @@ lemma nativeOrdinaryDirectional_commutator4 {E : Type*} [NormedAddCommGroup E] [
     [CompleteSpace E]
     {X Y : Vec4→Vec4} {u : Vec4→E} {x : Vec4}
     (hX : DifferentiableAt ℝ X x) (hY : DifferentiableAt ℝ Y x)
-    (hu : ContDiffAt ℝ ∞ u x) :
+    (hu : ContDiffAt ℝ 2 u x) :
     nativeBundleDirectional4 X (fun _=>0) (nativeBundleDirectional4 Y (fun _=>0) u) x-
       nativeBundleDirectional4 Y (fun _=>0) (nativeBundleDirectional4 X (fun _=>0) u) x=
       fderiv ℝ u x (VectorField.lieBracket ℝ X Y x) := by

@@ -21,13 +21,13 @@ theorem nativeBundleDirectional_commutator4 {E : Type*} [NormedAddCommGroup E] [
     {X Y : Vec4→Vec4} {A B : Vec4→E→L[ℝ]E} {f : Vec4→E} {x : Vec4}
     (hX : DifferentiableAt ℝ X x) (hY : DifferentiableAt ℝ Y x)
     (hA : DifferentiableAt ℝ A x) (hB : DifferentiableAt ℝ B x)
-    (hf : ContDiffAt ℝ ∞ f x) :
+    (hf : ContDiffAt ℝ 2 f x) :
     nativeBundleDirectional4 X A (nativeBundleDirectional4 Y B f) x-
       nativeBundleDirectional4 Y B (nativeBundleDirectional4 X A f) x=
       fderiv ℝ f x (VectorField.lieBracket ℝ X Y x)+
       (fderiv ℝ B x (X x)) (f x)-(fderiv ℝ A x (Y x)) (f x)+
       A x (B x (f x))-B x (A x (f x)) := by
-  have hdf : DifferentiableAt ℝ (fderiv ℝ f) x := (hf.fderiv_right (by simp : 1+1≤(∞ : ℕ∞ω))).differentiableAt (by simp)
+  have hdf : DifferentiableAt ℝ (fderiv ℝ f) x := (hf.fderiv_right (by decide : 1+1≤(2 : ℕ∞ω))).differentiableAt (by simp)
   have hfu : DifferentiableAt ℝ f x := hf.differentiableAt (by simp)
   have hXf : DifferentiableAt ℝ (fun z=>fderiv ℝ f z (X z)) x := hdf.clm_apply hX
   have hYf : DifferentiableAt ℝ (fun z=>fderiv ℝ f z (Y z)) x := hdf.clm_apply hY

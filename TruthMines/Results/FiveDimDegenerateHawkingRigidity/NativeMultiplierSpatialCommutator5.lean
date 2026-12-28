@@ -40,7 +40,7 @@ theorem nativeMultiplierSpatial_commutator4 {n : ℕ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {H : Sym2Field5} (hH : ∀ i j,ContDiffOn ℝ ∞ (fun z=>H z i j) S.collarDomain5)
     {u : Vec4→NativeTensorFibre5 n} {X : Vec4} (hx : X∈nativeSignedShell4 S)
-    (hu : ContDiffAt ℝ ∞ u X) (i : Fin 4) :
+    (hu : ContDiffAt ℝ 2 u X) (i : Fin 4) :
     let V:=nativeReferenceBase4 S g Ω₁ Ω₂
     let A:=nativeReferenceSpin4 (n:=n) S g Ω₁ Ω₂
     let c:=nativeMultiplierCoefficient4 S H
@@ -75,7 +75,7 @@ theorem nativeMultiplierSpatial_commutator4 {n : ℕ}
   have hdL : DifferentiableAt ℝ L X := ((S.smooth_r.smul S.contDiffOn_gradR4).contDiffAt hU).differentiableAt (by simp)
   have hdT : DifferentiableAt ℝ T X := (calibratedDrift_smooth5 S g).differentiable (by simp) X
   have hu' := hu.differentiableAt (by simp)
-  have hdu := (hu.fderiv_right (by simp : 1+1≤(∞:ℕ∞ω))).differentiableAt (by simp)
+  have hdu := (hu.fderiv_right (by decide : 1+1≤(2:ℕ∞ω))).differentiableAt (by simp)
   have hz (j : Fin 5) : DifferentiableAt ℝ (z j) X :=
     (hdu.clm_apply (hdV j)).add ((hdA j).clm_apply hu')
   have hd : DifferentiableAt ℝ d X := (hdu.clm_apply hdL).add ((differentiableAt_const _).clm_apply hu')

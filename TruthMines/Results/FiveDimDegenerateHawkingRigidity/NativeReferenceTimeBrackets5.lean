@@ -104,7 +104,7 @@ theorem nativeReferenceTime_spatial_commutator4 {n : ℕ}
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {f : Vec4→NativeTensorFibre5 n} {X : Vec4} (hx : X∈nativeSignedShell4 S)
-    (hf : ContDiffAt ℝ ∞ f X) (w : Vec4) :
+    (hf : ContDiffAt ℝ 2 f X) (w : Vec4) :
     let V:=nativeReferenceBase4 S g Ω₁ Ω₂ 0
     let A:=nativeReferenceSpin4 (n:=n) S g Ω₁ Ω₂ 0
     let U:=nativeReferenceSpatialDirection4 S g w

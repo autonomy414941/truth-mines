@@ -45,7 +45,7 @@ theorem nativeReferenceTime_frame_commutator4 {n : ℕ}
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {u : Vec4→NativeTensorFibre5 n} {X : Vec4} (hx : X∈nativeSignedShell4 S)
-    (hu : ContDiffAt ℝ ∞ u X) (j : Fin 5) :
+    (hu : ContDiffAt ℝ 2 u X) (j : Fin 5) :
     let V:=nativeReferenceBase4 S g Ω₁ Ω₂
     let A:=nativeReferenceSpin4 (n:=n) S g Ω₁ Ω₂
     let z:=fun j=>nativeBundleDirectional4 (V j) (A j) u
@@ -85,7 +85,7 @@ theorem nativeMultiplierTime_commutator4 {n : ℕ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {H : Sym2Field5} (hH : ∀ i j,ContDiffOn ℝ ∞ (fun z=>H z i j) S.collarDomain5)
     {u : Vec4→NativeTensorFibre5 n} {X : Vec4} (hx : X∈nativeSignedShell4 S)
-    (hu : ContDiffAt ℝ ∞ u X) :
+    (hu : ContDiffAt ℝ 2 u X) :
     let V:=nativeReferenceBase4 S g Ω₁ Ω₂
     let A:=nativeReferenceSpin4 (n:=n) S g Ω₁ Ω₂
     let c:=fun i Y=>∑ j : Fin 5,H (embed4_5 0 Y) i j*nativeReferenceNormal4 S j Y
@@ -111,7 +111,7 @@ theorem nativeMultiplierTime_commutator4 {n : ℕ}
   have hdV (j : Fin 5) := ((nativeReferenceBase_smooth4 D j).contDiffAt hup).differentiableAt (by simp)
   have hdA (j : Fin 5) := ((nativeReferenceSpin_smooth4 (n:=n) D j).contDiffAt hup).differentiableAt (by simp)
   have hu' := hu.differentiableAt (by simp)
-  have hdu := (hu.fderiv_right (by simp : 1+1≤(∞:ℕ∞ω))).differentiableAt (by simp)
+  have hdu := (hu.fderiv_right (by decide : 1+1≤(2:ℕ∞ω))).differentiableAt (by simp)
   have hz (j : Fin 5) : DifferentiableAt ℝ (z j) X :=
     (hdu.clm_apply (hdV j)).add ((hdA j).clm_apply hu')
   have hc0 (j : Fin 5) : fderiv ℝ (c j) X (V 0 X)=
