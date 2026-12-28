@@ -178,11 +178,11 @@ def ikFrameDeformationEnergy5 (d : IKFrameWaveData5) : ℝ :=
   ikFrameTensorEnergy5 d.B + ikFrameTensorEnergy5 d.dB +
     ikFrameTensorEnergy5 d.P + ikFrameTensorEnergy5 d.dP + ikFrameTensorEnergy5 d.W
 
-private lemma ikFrameTensorEnergy_nonneg5 {n : ℕ} (T : IKTensor5 n) :
+lemma ikFrameTensorEnergy_nonneg5 {n : ℕ} (T : IKTensor5 n) :
     0 ≤ ikFrameTensorEnergy5 T :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
 
-private lemma ikFrameTensor_component_le_sqrt5 {n : ℕ} (T : IKTensor5 n)
+lemma ikFrameTensor_component_le_sqrt5 {n : ℕ} (T : IKTensor5 n)
     {E : ℝ} (hE : ikFrameTensorEnergy5 T ≤ E) (k : Fin 5) (i : Fin n → Fin 5) :
     |T k i| ≤ Real.sqrt E := by
   have hE0 : 0 ≤ E := (ikFrameTensorEnergy_nonneg5 T).trans hE
