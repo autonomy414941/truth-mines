@@ -38,7 +38,7 @@ private theorem product_dy {f g:ℝ→ℝ}(hf:ContDiff ℝ ∞ f)(hg:ContDiff �
   rwa [(derivatives_first (hf.differentiable (by simp) p.1)).2,
     (derivatives_second (hg.differentiable (by simp) p.2)).2,zero_mul,zero_add] at h
 
-private theorem product_lap (μ:ℝ){f g:ℝ→ℝ}(hf:ContDiff ℝ ∞ f)(hg:ContDiff ℝ ∞ g)
+theorem product_lap (μ:ℝ){f g:ℝ→ℝ}(hf:ContDiff ℝ ∞ f)(hg:ContDiff ℝ ∞ g)
     (p:OrbitPlane):conformalLaplacian μ (fun q=>f q.1*g q.2) p=
       μ⁻¹^2*deriv (deriv f) p.1*g p.2+f p.1*deriv (deriv g) p.2:=by
   have e:dxConformal (fun q=>f q.1*g q.2)=fun q=>deriv f q.1*g q.2:=funext (product_dx hf hg)
