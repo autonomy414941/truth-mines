@@ -37,13 +37,6 @@ open TruthMines.Results.ABN24SuperpolynomialBarrier
 
 /-! ## 1. Asymmetric Distance, Dual Completeness, and Index Transport for `CSSOneLogicalCode` -/
 
-/-- Asymmetric CSS distance predicate: `X`-distance `≥ dX` and `Z`-distance `≥ dZ`. -/
-def HasAsymCSSDistance {m : ℕ} (C : CSSOneLogicalCode m) (dX dZ : ℕ) : Prop :=
-  (∀ c : Qubits (Fin m),
-    (∀ v ∈ C.CZperp, mod2Dot c v = 0) → c ∉ C.CXperp → dX ≤ hammingWeight c) ∧
-  (∀ w : Qubits (Fin m),
-    (∀ u ∈ C.CXperp, mod2Dot u w = 0) → w ∉ C.CZperp → dZ ≤ hammingWeight w)
-
 theorem hasTwoSidedCSSDistance_of_asym {m d dX dZ : ℕ} {C : CSSOneLogicalCode m}
     (h : HasAsymCSSDistance C dX dZ) (hX : d ≤ dX) (hZ : d ≤ dZ) :
     HasTwoSidedCSSDistance C d :=

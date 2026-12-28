@@ -3,16 +3,16 @@ module
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.Statement
 
 /-!
-# Tight depth-exponential spectral-gap barrier for the ABN24 parent mapping
+# Concatenated CSS circuits with a small ABN24 parent spectral gap
 
 We study the original shifted-EPR circuit-to-Hamiltonian construction of
 Anshu, Breuckmann and Nguyen (STOC 2024, arXiv:2309.16475v2, Definition 2.2 and
 Theorem 4.16). A family of depth-D, two-qubit circuits on 2^D wires uses
-concatenated Shor blocks of exact CSS distance 3^L. The true parent Hamiltonian,
+concatenated Shor blocks of exact minimum CSS distance 3^L (X distance 3^L, Z distance at least 9^L). The true parent Hamiltonian,
 and every per-check positive-contraction rescaling preserving the kernels,
 has a strictly positive eigenvalue at most the stated level-dependent bound.
 Taking L = floor(D/32) gives exp(-((2κ-1)/1024) D log D) for sufficiently
-large D. For a two-sided polynomial schedule, the depth exponent D log D
+large D. Localizing the cut to one block also gives an unnormalized small gap in the polynomial-block-width matched-rate regime. For a two-sided polynomial schedule, the depth exponent D log D
 matches the order in ABN24's spectral-gap lower bound.
 
 The concrete circuit has the controlled magic reflection, whose single-qubit
@@ -68,7 +68,7 @@ structure CSSOneLogicalCode (m : ℕ) where
   hOneLogical : ∀ c : Qubits (Fin m),
     (∀ v ∈ CZperp, mod2Dot c v = 0) → (c ∈ CXperp ∨ c + xBar ∈ CXperp)
 
-/-- Exact two-sided CSS code distance `d` (`min(d_X, d_Z) ≥ d`):
+/-- Two-sided CSS code distance lower bound `d` (`min(d_X, d_Z) ≥ d`):
 every non-trivial `X`-logical operator `c ∈ C_Z \ C_X^⊥` has Hamming weight `≥ d`, and every
 non-trivial `Z`-logical operator `w ∈ C_X \ C_Z^⊥` has Hamming weight `≥ d`. -/
 def HasTwoSidedCSSDistance {m : ℕ} (C : CSSOneLogicalCode m) (d : ℕ) : Prop :=
@@ -76,6 +76,13 @@ def HasTwoSidedCSSDistance {m : ℕ} (C : CSSOneLogicalCode m) (d : ℕ) : Prop 
     (∀ v ∈ C.CZperp, mod2Dot c v = 0) → c ∉ C.CXperp → d ≤ hammingWeight c) ∧
   (∀ w : Qubits (Fin m),
     (∀ u ∈ C.CXperp, mod2Dot u w = 0) → w ∉ C.CZperp → d ≤ hammingWeight w)
+
+/-- Asymmetric CSS distance predicate: `X`-distance `≥ dX` and `Z`-distance `≥ dZ`. -/
+def HasAsymCSSDistance {m : ℕ} (C : CSSOneLogicalCode m) (dX dZ : ℕ) : Prop :=
+  (∀ c : Qubits (Fin m),
+    (∀ v ∈ C.CZperp, mod2Dot c v = 0) → c ∉ C.CXperp → dX ≤ hammingWeight c) ∧
+  (∀ w : Qubits (Fin m),
+    (∀ u ∈ C.CXperp, mod2Dot u w = 0) → w ∉ C.CZperp → dZ ≤ hammingWeight w)
 
 /-! ## 2. Block-Encoded Circuit Slices, Non-Clifford Gate Predicate, and Check Rescalings -/
 
@@ -210,14 +217,20 @@ structure EncodedSpectralCircuit (D L : ℕ) where
   layers : Bool → Fin D → List (ABNTwoQubitGate (2 ^ D))
   dimensions : M = 2 ^ (6 * L + 4) ∧ R * M = 2 ^ D ∧ m = 27 ^ L ∧
     a < 2 ^ D ∧ 2 ^ D - a = R * m
-  exactDistance : HasTwoSidedCSSDistance code (3 ^ L) ∧
+  actualTermCount : abnTermCount a (layers false) = a + D * 2 ^ (D-1)
+  exactDistance : HasAsymCSSDistance code (3 ^ L) (9 ^ L) ∧
     ∃ x : Qubits (Fin m), (∀ v ∈ code.CZperp, mod2Dot x v = 0) ∧
       x ∉ code.CXperp ∧ hammingWeight x = 3 ^ L
   wires : Function.Bijective (Function.uncurry blockWire) ∧
     Function.Injective (Function.uncurry dataWire) ∧
     Function.Injective (Function.uncurry witWire) ∧
+    Function.Injective (Function.uncurry repWire) ∧ Function.Injective accWire ∧
     (∀ b i, (dataWire b i).1 < a ∧ ∃ w, dataWire b i = blockWire b w) ∧
-    (∀ b i, a ≤ (witWire b i).1 ∧ ∃ w, witWire b i = blockWire b w)
+    (∀ b i, a ≤ (witWire b i).1 ∧ ∃ w, witWire b i = blockWire b w) ∧
+    (∀ b i, (repWire b i).1 < a ∧ ∃ w, repWire b i = blockWire b w) ∧
+    (∀ b, (accWire b).1 < a ∧ ∃ w, accWire b = blockWire b w) ∧
+    (∀ b i j, dataWire b i ≠ repWire b j) ∧
+    (∀ b b' i, repWire b i ≠ accWire b')
   partition : ∀ inst ℓ, IsWirePartitionLayer (layers inst ℓ)
   intraBlock : ∀ inst ℓ g, g ∈ layers inst ℓ →
     ∃ b w₁ w₂, g.j₁ = blockWire b w₁ ∧ g.j₂ = blockWire b w₂
@@ -267,39 +280,40 @@ def HasPositiveEigenvalueLE {ι : Type} [Fintype ι] [DecidableEq ι]
   ∃ hH : H.PosSemidef, ∃ j : ι,
     0 < hH.isHermitian.eigenvalues j ∧ hH.isHermitian.eigenvalues j ≤ B
 
-/-- Level-uniform upper bound on the unnormalized parent spectral gap. The
-macroscopic admissible level D / 32 gives the depth-scale exponential
-upper bound, including every kernel-exact per-check positive contraction. -/
-def Claim.abn24_fault_tolerant_verifier_soundness_barrier : Prop :=
-  ∀ (C₀ κ : ℝ), 0 < C₀ → 1 / 2 < κ →
-    ∀ δ : ℕ → ℝ,
-      (∀ D : ℕ, 1 ≤ D → 0 < δ D ∧ δ D ≤ C₀ * (D : ℝ) ^ (-κ)) →
-      ∃ (D₁ : ℕ) (c_FT : ℝ), 65 ≤ D₁ ∧ 0 < c_FT ∧
-        (∀ D ≥ D₁, 1 ≤ D / 32 ∧ 29 * (D / 32) + 6 < D) ∧
-        (∀ α : ℝ, 0 < α → α < 2 * κ - 1 →
-          ∃ (L_α : ℕ → ℕ) (D_α : ℕ), D₁ ≤ D_α ∧
-            (∀ D ≥ D₁, 1 ≤ L_α D ∧ 29 * L_α D + 6 < D) ∧
-            ∀ D ≥ D_α, (D : ℝ) ^ α ≤ ((2 ^ (6 * L_α D) : ℕ) : ℝ) ∧
-              ((2 ^ (6 * L_α D + 4) : ℕ) : ℝ) ≤ 1024 * (D : ℝ) ^ α ∧
-              400 * (δ D) ^ 2 * (D : ℝ) ≤ c_FT / ((2 ^ (6 * L_α D + 4) : ℕ) : ℝ)) ∧
-        ∀ (D L : ℕ), D₁ ≤ D → 1 ≤ L → 29 * L + 6 < D →
-          ∃ (hD : 0 < D) (W : EncodedSpectralCircuit D L),
-            let B := (abnTermCount W.a (W.layers false) : ℝ) *
-              Real.exp (-((2 * κ - 1) / 8) * (L : ℝ) * Real.log (D : ℝ))
-            let Bmacro := Real.exp (-((2 * κ - 1) / 1024) * (D : ℝ) * Real.log (D : ℝ))
-            let H := abnHParent hD W.a (W.layers false) (δ D)
-            abnTermCount W.a (W.layers false) = W.a + D * 2 ^ (D - 1) ∧
-            HasPositiveEigenvalueLE H B ∧
-            (L = D / 32 → HasPositiveEigenvalueLE H Bmacro) ∧
-            ∀ (hInResc : Fin (2 ^ D) → ABNMat (2 ^ D) D)
-              (hGateResc : Fin D → ABNTwoQubitGate (2 ^ D) → ABNMat (2 ^ D) D),
-              (∀ j, j.1 < W.a → IsKernelNormOneRescaled
-                (abnSingleInTerm hD j (δ D)) (hInResc j)) →
-              (∀ ℓ g, g ∈ W.layers false ℓ → IsKernelNormOneRescaled
-                (abnGatePropTerm ℓ g (δ D)) (hGateResc ℓ g)) →
-              let Hresc := abnRescaledHParent W.a (W.layers false) hInResc hGateResc
-              HasPositiveEigenvalueLE Hresc B ∧
-              (L = D / 32 → HasPositiveEigenvalueLE Hresc Bmacro)
+/-- The positive gap bound for the actual unnormalized parent and for
+every permitted individually kernel-exact positive contraction rescaling. -/
+def EncodedSpectralCircuit.ParentGapUpper {D L : ℕ}
+    (W : EncodedSpectralCircuit D L) (hD:0<D) (δ B:ℝ) : Prop :=
+  HasPositiveEigenvalueLE (abnHParent hD W.a (W.layers false) δ) B ∧
+  ∀ (hInResc : Fin (2^D)→ABNMat (2^D) D)
+    (hGateResc : Fin D→ABNTwoQubitGate (2^D)→ABNMat (2^D) D),
+    (∀ j,j.1<W.a→IsKernelNormOneRescaled (abnSingleInTerm hD j δ) (hInResc j)) →
+    (∀ ℓ g,g∈W.layers false ℓ→IsKernelNormOneRescaled
+      (abnGatePropTerm ℓ g δ) (hGateResc ℓ g)) →
+    HasPositiveEigenvalueLE (abnRescaledHParent W.a (W.layers false) hInResc hGateResc) B
+
+/-- A single-block localized excited history yields the true positive
+parent spectral-gap upper bound, with the affected block width rather than
+the global term count as prefactor. Both the macroscopic and the matched-rate
+regime assert existence of actual circuits, not just schedule arithmetic. -/
+def Claim.abn24_concatenated_parent_gap_upper_bound : Prop :=
+  ∀ (C₀ κ:ℝ),0<C₀→1/2<κ→∀ δ:ℕ→ℝ,
+    (∀ D:ℕ,1≤D→0<δ D ∧ δ D≤C₀*(D:ℝ)^(-κ)) →
+    ∃ D₁:ℕ,65≤D₁ ∧
+      (∀ D≥D₁,
+        ∃ (hD:0<D) (W:EncodedSpectralCircuit D (D/32)),
+          W.ParentGapUpper hD (δ D)
+            (Real.exp (-((2*κ-1)/1024)*(D:ℝ)*Real.log (D:ℝ)))) ∧
+      (∀ (D L:ℕ),D₁≤D→1≤L→29*L+6<D→
+        ∃ (hD:0<D) (W:EncodedSpectralCircuit D L),
+          W.ParentGapUpper hD (δ D) ((W.M:ℝ)*(4*(135*(D:ℝ)*(δ D)^2)^L))) ∧
+      ∀ α:ℝ,0<α→α<2*κ-1→∃ Dα:ℕ,D₁≤Dα ∧ ∀ D≥Dα,
+        ∃ (L:ℕ) (hD:0<D) (W:EncodedSpectralCircuit D L),
+          1≤L ∧ (D:ℝ)^α≤((2^(6*L):ℕ):ℝ) ∧
+          (W.M:ℝ)≤1024*(D:ℝ)^α ∧
+          400*(δ D)^2*(D:ℝ)≤(1/40:ℝ)/(W.M:ℝ) ∧
+          W.ParentGapUpper hD (δ D)
+            (Real.exp (-((2*κ-1)*α/(96*Real.log 2))*(Real.log (D:ℝ))^2))
 
 end
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

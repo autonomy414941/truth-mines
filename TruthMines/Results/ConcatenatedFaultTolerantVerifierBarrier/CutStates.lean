@@ -1,6 +1,6 @@
 module
 public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.DeformedKernelAndEnergy
-public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.CoherentLightconeSoundness
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatGlobalEvolution
 
 /-! # The exact concatenated coset-cut PEPS and its input space
 
@@ -143,6 +143,20 @@ theorem expVal_ftConcatPsiNo_region {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
   intro Q
   exact isUnitVec_abnCustomPrefix (ftConcatCutLayers_unitary hqD) Q D (le_refl D)
     (isUnitVec_abnBasisKet 0)
+
+/-- Global computational-basis initialized state `|0^a⟩ ⊗ |witBasis⟩`. -/
+def globalInitBasisBits {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (witBasis : Fin (ftConcatR D L) → Qubits (Fin (ftConcatCodeLen L))) : ABNOut (2 ^ D) :=
+  (ftConcatOutEquiv hqD).symm fun b =>
+    mkStrideDataWitBits (Nat.zero_add L) (fun _ _ => 0) (witBasis b)
+
+theorem ftConcatSlice_globalInitBasisBits {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+    (witBasis : Fin (ftConcatR D L) → Qubits (Fin (ftConcatCodeLen L)))
+    (b : Fin (ftConcatR D L)) :
+    ftConcatSlice hqD (globalInitBasisBits hqD witBasis) b =
+      mkStrideDataWitBits (Nat.zero_add L) (fun _ _ => 0) (witBasis b) := by
+  change (ftConcatOutEquiv hqD (globalInitBasisBits hqD witBasis)) b = _
+  exact congrFun ((ftConcatOutEquiv hqD).apply_symm_apply _) b
 
 theorem globalInitBasisBits_wit {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (w : Fin (ftConcatR D L) → Qubits (Fin (ftConcatCodeLen L)))

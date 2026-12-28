@@ -6,8 +6,8 @@ public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Spectr
 namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 /-- The quantified positive spectral-gap bound for the original ABN24 parent of the actual concatenated CSS circuit family. -/
-public theorem abn24_fault_tolerant_verifier_soundness_barrier :
-    Claim.abn24_fault_tolerant_verifier_soundness_barrier :=
+public theorem abn24_concatenated_parent_gap_upper_bound :
+    Claim.abn24_concatenated_parent_gap_upper_bound :=
   concatenatedSpectralBarrier
 
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

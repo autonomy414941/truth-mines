@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.CoherentLightconeSoundness
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatGlobalEvolution
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.FrustrationFreeGroundState
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.BulkBellDistribution
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.RotatedBellEnergy
@@ -9,7 +9,7 @@ public import TruthMines.Results.ABN24SuperpolynomialBarrier.RotatedBellEnergy
 # Injective-PEPS Kernel Characterization, Norm-`1` Rescaled Bounds, and Concatenated Threshold Energy
 
 Establishes the full deformed-PEPS and Hamiltonian-kernel results for
-`Claim.abn24_fault_tolerant_verifier_soundness_barrier`:
+`Claim.abn24_concatenated_parent_gap_upper_bound`:
 1. Exact i.i.d. product Bell probability measure (`singleBellProb`) on `Fin D × Fin n → ABNBellLabel`
    with pairwise-disjoint region factorization, union bounds, `≥ 2`-of-`k` squaring bounds, and
    `3^L`-branch majority exponential tail bounds;

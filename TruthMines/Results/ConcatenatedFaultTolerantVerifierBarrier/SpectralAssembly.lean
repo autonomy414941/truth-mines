@@ -1,5 +1,6 @@
 module
-public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Assembly
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.UniformParameters
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.MagicInitialization
 
 /-! Actual eigenvalue extraction and the macroscopic spectral regime. -/
 @[expose] public section
@@ -11,11 +12,6 @@ namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 noncomputable section
 
 def macroLevel (D : ℕ) : ℕ := if 65≤D then D/32 else 1
-
-theorem macroLevel_admissible {D : ℕ} (hD : 36≤D) :
-    1≤macroLevel D ∧ 29*macroLevel D+6<D := by
-  unfold macroLevel
-  split_ifs <;> omega
 
 theorem macroLevel_ge {D : ℕ} (hD : 65≤D) : (D:ℝ)/64≤(macroLevel D:ℝ) := by
   simp only [macroLevel, ite_eq_left hD]
@@ -83,6 +79,17 @@ theorem posSemidef_of_expVal_nonneg {ι : Type} [Fintype ι] [DecidableEq ι]
   have hi := congrArg Complex.im hs
   simp only [Complex.star_def,Complex.conj_im] at hi
   linarith
+
+theorem expVal_diagonal_eq {ι : Type} [Fintype ι] [DecidableEq ι]
+    (d : ι → ℝ) (v : ι → ℂ) :
+    expVal (Matrix.diagonal fun y => ((d y : ℝ) : ℂ)) v =
+      ∑ y : ι, d y * ‖v y‖ ^ 2 := by
+  unfold expVal
+  simp only [dotProduct, Matrix.mulVec_diagonal, Pi.star_apply, Complex.re_sum]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  have hmul : star (v y) * (((d y : ℝ) : ℂ) * v y) =
+      ((d y : ℝ) : ℂ) * (star (v y) * v y) := by ring
+  rw [hmul, TruthMines.Core.complex_star_mul_eq_norm_sq, ← Complex.ofReal_mul, Complex.ofReal_re]
 
 theorem eigenvalue_le_of_orthogonal_unit {ι : Type} [Fintype ι] [DecidableEq ι]
     (H : Matrix ι ι ℂ) (hH : H.PosSemidef) (ψ : ι→ℂ)
@@ -264,7 +271,8 @@ private def actualEncodedSpectralCircuit (D L : ℕ) (hSched:29*L+6<D) :
     repWire:=ftConcatRepWire hqD
     layers:=fun inst=>ftConcatVerifierLayersL inst D L
     dimensions:=?_
-    exactDistance:=⟨hasTwoSidedCSSDistance_macroShorCode L,exists_minWeight_logicalX_macroShorCode L⟩
+    actualTermCount:=abnTermCount_ftConcatVerifierLayersL (by omega) hqD false
+    exactDistance:=⟨?_,exists_minWeight_logicalX_macroShorCode L⟩
     wires:=?_
     partition:=fun inst ℓ=>isWirePartitionLayer_ftConcatVerifierLayersL inst D L ℓ
     intraBlock:=intraBlock_ftConcatVerifierLayersL hqD
@@ -283,127 +291,223 @@ private def actualEncodedSpectralCircuit (D L : ℕ) (hSched:29*L+6<D) :
     unfold ftConcatCodeLen
     rw [←mul_pow]
     rfl
+  · change HasAsymCSSDistance (macroShorCode L) (3^L) (9^L)
+    have h:=hasAsymCSSDistance_concatCSS
+      (hasAsymCSSDistance_flatPhaseRepCode L) (hasAsymCSSDistance_concatShorCode L)
+    simpa [macroShorCode,←mul_pow] using h
   · refine ⟨(ftConcatBlockEquiv hqD).bijective,injective_uncurry_ftConcatDataWire hqD,
-      injective_uncurry_ftConcatWitWire hqD,?_,?_⟩
+      injective_uncurry_ftConcatWitWire hqD,injective_uncurry_ftConcatRepWire hqD,
+      injective_ftConcatAccWire hqD,?_,?_,?_,?_,ftConcatDataWire_ne_repWire hqD,?_⟩
     · intro b i
       exact ⟨ftConcatDataWire_lt_anc hqD b i,localConcatDataIdx L i,rfl⟩
     · intro b i
       exact ⟨anc_le_ftConcatWitWire hqD b i,localConcatWitIdx L i,rfl⟩
+    · intro b i
+      exact ⟨ftConcatRepWire_lt_anc hqD b i,localConcatRepIdx L i,rfl⟩
+    · intro b
+      exact ⟨ftConcatAccWire_lt_anc hqD b,localConcatAccIdx L,rfl⟩
+    · intro b b' i he
+      have hb := (Prod.mk.inj ((ftConcatBlockEquiv hqD).injective he)).1
+      subst b'
+      have hne := ftConcatDataWire_ne_repWire hqD b
+        (finProdFinEquiv (shorRowZero L,⟨0,by positivity⟩)) i
+      exact hne he.symm
   · intro ℓ h
     exact ftConcatVerifierLayersL_true_eq_false D L ℓ (by omega)
   · intro b i
     obtain ⟨g,hg,h₁,h₂,hU⟩ := ftConcatVerifierLayersL_controlled_witness hqD (by omega) b i
     exact ⟨g,hg,h₁,h₂,hU,by rw [hU];exact not_isTwoQubitClifford_ctrlMagicReflMat⟩
 
-/-- The actual explicit parent and every allowed rescaling have a genuine
-positive eigenvalue bounded by the level-dependent cut energy. At the
-macroscopic level the same eigenvalue satisfies the stronger depth bound. -/
-private theorem actualEncodedSpectralCircuit_spectrum (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
-    (δ : ℕ→ℝ) (hδ : ∀ D : ℕ,1≤D→0<δ D∧δ D≤C*(D:ℝ)^(-κ)) :
-    ∃ N:ℕ,65≤N ∧ ∀ (D L:ℕ),N≤D→1≤L→∀ hSched:29*L+6<D,
-      ∃ hD:0<D,
-      let W:=actualEncodedSpectralCircuit D L hSched
-      let B := (abnTermCount W.a (W.layers false) : ℝ) *
-        Real.exp (-((2*κ-1)/8)*(L:ℝ)*Real.log (D:ℝ))
-      let Bmacro:=Real.exp (-((2*κ-1)/1024)*(D:ℝ)*Real.log (D:ℝ))
-      let H := abnHParent hD W.a (W.layers false) (δ D)
-      abnTermCount W.a (W.layers false)=W.a+D*2^(D-1) ∧
-      HasPositiveEigenvalueLE H B ∧
-      (L=D/32→HasPositiveEigenvalueLE H Bmacro) ∧
-      ∀ (hInResc:Fin (2^D)→ABNMat (2^D) D)
-        (hGateResc:Fin D→ABNTwoQubitGate (2^D)→ABNMat (2^D) D),
-        (∀ j,j.1<W.a→IsKernelNormOneRescaled (abnSingleInTerm hD j (δ D)) (hInResc j)) →
-        (∀ ℓ g,g∈W.layers false ℓ→IsKernelNormOneRescaled (abnGatePropTerm ℓ g (δ D)) (hGateResc ℓ g)) →
-        let Hresc:=abnRescaledHParent W.a (W.layers false) hInResc hGateResc
-        HasPositiveEigenvalueLE Hresc B ∧ (L=D/32→HasPositiveEigenvalueLE Hresc Bmacro) := by
-  let c:=(2*κ-1)/8
-  have hc:0<c:=by dsimp [c];linarith
-  obtain ⟨N₀,_,hU⟩:=uniformDepthBounds C κ hC hκ δ hδ
-  obtain ⟨N₁,hN65,hExp⟩:=eventual_macroscopic_energy c hc
-  let N:=max N₀ N₁
-  refine ⟨N,hN65.trans (le_max_right _ _),?_⟩
-  intro D L hN hL hSched
-  have hD65:=hN65.trans ((le_max_right N₀ N₁).trans hN)
-  have hD:0<D:=by omega
+/-- Positive eigenvalue plus a ground vector survives an increase of the upper bound. -/
+private theorem gapValue_mono {ι:Type} [Fintype ι] [DecidableEq ι] {H:Matrix ι ι ℂ}
+    {A B:ℝ} (hAB:A≤B) (h:HasPositiveEigenvalueLE H A):HasPositiveEigenvalueLE H B := by
+  obtain ⟨hz,hPSD,j,hj,hjA⟩:=h
+  exact ⟨hz,hPSD,j,hj,hjA.trans hAB⟩
+
+private theorem parentGap_mono {D L:ℕ} (W:EncodedSpectralCircuit D L) (hD:0<D) (δ:ℝ)
+    {A B:ℝ} (hAB:A≤B) (h:W.ParentGapUpper hD δ A):W.ParentGapUpper hD δ B:=by
+  refine ⟨gapValue_mono hAB h.1,?_⟩
+  intro hIn hGate hi hg
+  exact gapValue_mono hAB (h.2 hIn hGate hi hg)
+
+/-- The affected block width, not the total number of checks, bounds the
+actual positive eigenvalue, for the raw parent and all allowed rescalings. -/
+private theorem actualEncodedSpectralCircuit_local_spectrum (D L:ℕ)
+    (hSched:29*L+6<D) (hD:0<D) {δ:ℝ} (hδ:0<δ) (hδ1:δ≤1)
+    (hp:27*(D:ℝ)*δ^2≤1/144) :
+    let W:=actualEncodedSpectralCircuit D L hSched
+    W.ParentGapUpper hD δ ((W.M:ℝ)*(4*(135*(D:ℝ)*δ^2)^L)) := by
+  let W:=actualEncodedSpectralCircuit D L hSched
   have hqD:ftConcatBlockExp L≤D:=by unfold ftConcatBlockExp;omega
   have hMem:6*L+1<D:=by omega
-  have hδ0:=(hδ D (by omega)).1
-  have hB:=hU D ((le_max_left N₀ N₁).trans hN) L hL
-  let W:=actualEncodedSpectralCircuit D L hSched
+  let b₀:Fin (ftConcatR D L):=⟨0,by unfold ftConcatR;positivity⟩
+  let s:=ftConcatCutSignOne hqD b₀
   let a:=ftConcatAncCount D L
   let layers:=ftConcatVerifierLayersL false D L
-  let H:=abnHParent hD a layers (δ D)
-  let ψ:=ftConcatPsiNo hqD (δ D)
-  let B:=(abnTermCount a layers:ℝ)*Real.exp (-c*(L:ℝ)*Real.log (D:ℝ))
-  let Bmacro:=Real.exp (-((2*κ-1)/1024)*(D:ℝ)*Real.log (D:ℝ))
-  have hCount:abnTermCount a layers=a+D*2^(D-1):=abnTermCount_ftConcatVerifierLayersL hD hqD false
-  have hR (hLmacro:L=D/32):B≤Bmacro:=by
-    dsimp only [B,Bmacro]
-    rw [hCount,hLmacro]
-    have hh:=hExp D ((le_max_right N₀ N₁).trans hN) a (ftConcatAncCount_lt_two_pow hqD).le
-    rw [show macroLevel D=D/32 by simp [macroLevel,hD65]] at hh
-    convert hh using 1
-    congr 1
-    dsimp [c]
-    ring
-  have hCount_nonneg:0≤(abnTermCount a layers:ℝ):=by positivity
-  have hψ:IsUnitVec ψ:=isUnitVec_ftConcatPsiNo hqD (δ D)
+  let H:=abnHParent hD a layers δ
+  let ψ:=ftConcatSignedPsi hqD s δ
+  let B:=(ftConcatM L:ℝ)*(4*(135*(D:ℝ)*δ^2)^L)
+  have hψ:IsUnitVec ψ:=isUnitVec_ftConcatSignedPsi hqD s (norm_ftConcatCutSignOne hqD b₀) δ
   have ho:∀ Φ,expVal H Φ=0→star Φ ⬝ᵥ ψ=0:=
-    fun Φ hΦ=>ftConcatPsiNo_orthogonal hqD hMem hD hδ0 hΦ
+    fun Φ hΦ=>ftConcatSignedPsi_one_orthogonal hqD b₀ hMem hD hδ hΦ
   have hPSD:H.PosSemidef:=posSemidef_of_expVal_nonneg _
-    (conjTranspose_abnHParent hD _ _ (isWirePartitionLayer_ftConcatVerifierLayersL false D L) (δ D))
+    (conjTranspose_abnHParent hD _ _ (isWirePartitionLayer_ftConcatVerifierLayersL false D L) δ)
     (fun Φ=>expVal_abnHParent_nonneg hD _ _ (fun ℓ g hg=>
-      (isWirePartitionLayer_ftConcatVerifierLayersL false D L ℓ).1 g hg) (δ D) Φ)
-  have hEnergy:expVal H ψ≤B:=
-    (expVal_ftConcatCut_parent_le hqD hMem hD hδ0 hB.delta_one hB.rectangle_small).trans
-      (mul_le_mul_of_nonneg_left hB.energy_bound hCount_nonneg)
+      (isWirePartitionLayer_ftConcatVerifierLayersL false D L ℓ).1 g hg) δ Φ)
+  have hEnergy:expVal H ψ≤B:=expVal_ftConcatOneCut_parent_le hqD b₀ hMem hD hδ hδ1 hp
   obtain ⟨i,hi,hiB⟩:=eigenvalue_le_of_orthogonal_unit H hPSD ψ hψ ho B hEnergy
-  refine ⟨hD,?_⟩
-  change abnTermCount a layers=a+D*2^(D-1) ∧ HasPositiveEigenvalueLE H B ∧
-    (L=D/32→HasPositiveEigenvalueLE H Bmacro) ∧ _
-  let w : Fin (ftConcatR D L)→Qubits (Fin (ftConcatCodeLen L)):=fun _ _=>0
-  let φ:=ftConcatNoBasisPEPS hqD (δ D) w
-  have hφ:IsUnitVec φ:=isUnitVec_ftConcatNoBasisPEPS hqD (δ D) w
-  have hz:expVal H φ=0:=expVal_ftConcatNoBasisPEPS_zero hD hqD hδ0 w
-  refine ⟨hCount,⟨⟨φ,hφ,hz⟩,hPSD,i,hi,hiB⟩,
-        fun h=>⟨⟨φ,hφ,hz⟩,hPSD,i,hi,hiB.trans (hR h)⟩,?_⟩
+  let w:Fin (ftConcatR D L)→Qubits (Fin (ftConcatCodeLen L)):=fun _ _=>0
+  let φ:=ftConcatNoBasisPEPS hqD δ w
+  have hφ:IsUnitVec φ:=isUnitVec_ftConcatNoBasisPEPS hqD δ w
+  have hz:expVal H φ=0:=expVal_ftConcatNoBasisPEPS_zero hD hqD hδ w
+  change HasPositiveEigenvalueLE H B ∧ _
+  refine ⟨⟨⟨φ,hφ,hz⟩,hPSD,i,hi,hiB⟩,?_⟩
   intro hInResc hGateResc hIn hGate
   let Hresc:=abnRescaledHParent a layers hInResc hGateResc
-  have hker:=abnRescaledHParent_nonneg_and_ker hD a layers (δ D) hInResc hGateResc hIn hGate
+  have hker:=abnRescaledHParent_nonneg_and_ker hD a layers δ hInResc hGateResc hIn hGate
   have hPSDr:Hresc.PosSemidef:=posSemidef_of_expVal_nonneg _
-    (conjTranspose_rescaled hD a layers (δ D) hInResc hGateResc hIn hGate) hker.1
-  have hor:∀ Φ,expVal Hresc Φ=0→star Φ ⬝ᵥ ψ=0:=
-    fun Φ hΦ=>ho Φ (hker.2 Φ hΦ)
+    (conjTranspose_rescaled hD a layers δ hInResc hGateResc hIn hGate) hker.1
+  have hor:∀ Φ,expVal Hresc Φ=0→star Φ ⬝ᵥ ψ=0:=fun Φ hΦ=>ho Φ (hker.2 Φ hΦ)
   have her:expVal Hresc ψ≤B:=
-    (expVal_ftConcatCut_rescaled_le hqD hMem hD hδ0 hB.rectangle_small
-      hInResc hGateResc hIn hGate).trans (mul_le_mul_of_nonneg_left hB.energy_bound hCount_nonneg)
+    expVal_ftConcatOneCut_rescaled_le hqD b₀ hMem hD hδ hp hInResc hGateResc hIn hGate
   obtain ⟨j,hj,hjB⟩:=eigenvalue_le_of_orthogonal_unit Hresc hPSDr ψ hψ hor B her
   have hzr:expVal Hresc φ=0:=
     expVal_rescaled_valid_history_zero hD a
-      (isWirePartitionLayer_ftConcatVerifierLayersL false D L) hδ0
+      (isWirePartitionLayer_ftConcatVerifierLayersL false D L) hδ
       (globalInitBasisBits_initValid hqD w) hInResc hGateResc hIn hGate
-  exact ⟨⟨⟨φ,hφ,hzr⟩,hPSDr,j,hj,hjB⟩,
-       fun h=>⟨⟨φ,hφ,hzr⟩,hPSDr,j,hj,hjB.trans (hR h)⟩⟩
+  exact ⟨⟨φ,hφ,hzr⟩,hPSDr,j,hj,hjB⟩
 
-theorem concatenatedSpectralBarrier :
-    Claim.abn24_fault_tolerant_verifier_soundness_barrier := by
+/-- Block-width overhead of order D^α is absorbed by the squared-logarithm
+depth exponent at the matching concatenation level. -/
+theorem eventual_matched_local_energy (c α:ℝ) (hc:0<c) (ha:0<α) :
+    ∃ N:ℕ,65≤N ∧ ∀ D≥N,∀ (L M:ℕ),
+      (D:ℝ)^α≤((2^(6*L):ℕ):ℝ)→(M:ℝ)≤1024*(D:ℝ)^α →
+      (M:ℝ)*Real.exp (-c*(L:ℝ)*Real.log (D:ℝ))≤
+        Real.exp (-(c*α/(12*Real.log 2))*(Real.log (D:ℝ))^2) := by
+  have hlog2:0<Real.log 2:=Real.log_pos (by norm_num)
+  let A:=c*α/(6*Real.log 2)
+  have hA:0<A:=by dsimp [A];positivity
+  let T:=max 1 (2*(Real.log 1024+α)/A)
+  obtain ⟨N,hN⟩:=exists_nat_gt (max 65 (Real.exp T))
+  have h65:65≤N:=by exact_mod_cast (le_max_left (65:ℝ) _).trans hN.le
+  refine ⟨N,h65,?_⟩
+  intro D hD L M hLo hM
+  let d:ℝ:=D
+  have hd:0<d:=by change 0<(D:ℝ);exact_mod_cast (show 0<D by omega)
+  have hT:T≤Real.log d:=by
+    rw [←Real.log_exp T]
+    exact Real.strictMonoOn_log.monotoneOn (show Real.exp T∈Set.Ioi 0 from Real.exp_pos _) hd
+      ((le_max_right (65:ℝ) _).trans (hN.le.trans (by change (N:ℝ)≤(D:ℝ);exact_mod_cast hD)))
+  have hlog1:1≤Real.log d:=(le_max_left _ _).trans hT
+  have hlog0:0≤Real.log d:=by linarith
+  have hLo' : α*Real.log d≤(6*Real.log 2)*(L:ℝ):=by
+    have h:=Real.strictMonoOn_log.monotoneOn
+      (show d^α∈Set.Ioi 0 from Real.rpow_pos_of_pos hd _)
+      (show ((2^(6*L):ℕ):ℝ)∈Set.Ioi 0 by change 0<((2^(6*L):ℕ):ℝ);positivity) hLo
+    rw [Real.log_rpow hd] at h
+    push_cast at h
+    rw [Real.log_pow] at h
+    push_cast at h
+    linarith
+  have hL : A*Real.log d≤c*(L:ℝ):=by
+    dsimp [A]
+    rw [show c*α/(6*Real.log 2)*Real.log d=(c*α*Real.log d)/(6*Real.log 2) by ring]
+    apply (div_le_iff₀ (show 0<6*Real.log 2 by positivity)).2
+    calc
+      (c*α)*Real.log d = c*(α*Real.log d):=by ring
+      _ ≤ c*((6*Real.log 2)*(L:ℝ)):=mul_le_mul_of_nonneg_left hLo' hc.le
+      _ = _:=by ring
+  have hL2:=mul_le_mul_of_nonneg_right hL hlog0
+  have hlog1024:0≤Real.log 1024:=Real.log_nonneg (by norm_num)
+  have hbig:2*(Real.log 1024+α)≤A*Real.log d:=by
+    have h:2*(Real.log 1024+α)/A≤Real.log d:=(le_max_right _ _).trans hT
+    simpa [mul_comm] using (div_le_iff₀ hA).1 h
+  have hAbsorb:Real.log 1024+α*Real.log d≤(A/2)*(Real.log d)^2:=by
+    have h1:=mul_le_mul_of_nonneg_left hlog1 hlog1024
+    have h2:=mul_le_mul_of_nonneg_right hbig hlog0
+    nlinarith
+  calc
+    _ ≤ 1024*d^α*Real.exp (-c*(L:ℝ)*Real.log d):=
+      mul_le_mul_of_nonneg_right hM (by positivity)
+    _ = Real.exp (Real.log 1024+α*Real.log d-c*(L:ℝ)*Real.log d):=by
+      rw [Real.rpow_def_of_pos hd,mul_comm α (Real.log d)]
+      rw [←Real.exp_log (by norm_num : (0:ℝ)<1024),←Real.exp_add,←Real.exp_add]
+      congr 1;rw [Real.log_exp];ring
+    _ ≤ _ := by
+      apply Real.exp_le_exp.mpr
+      have he:c*α/(12*Real.log 2)=A/2:=by dsimp [A];ring
+      rw [he]
+      nlinarith
+
+theorem concatenatedSpectralBarrier : Claim.abn24_concatenated_parent_gap_upper_bound := by
   intro C κ hC hκ δ hδ
-  obtain ⟨D₀,hN,hSpec⟩:=actualEncodedSpectralCircuit_spectrum C κ hC hκ δ hδ
-  obtain ⟨cFT,_cExp,Dold,hFT,_hExp,hOld,hMatch,_hFull⟩:=
-    concatenatedBarrier_assembly C κ hC hκ δ hδ
-  let D₁:=max D₀ Dold
-  have hD₁:65≤D₁:=hN.trans (le_max_left _ _)
-  refine ⟨D₁,cFT,hD₁,hFT,?_ ,?_ ,?_⟩
+  let c:ℝ:=(2*κ-1)/8
+  have hc:0<c:=by dsimp [c];linarith
+  obtain ⟨N₀,_,hU⟩:=uniformDepthBounds C κ hC hκ δ hδ
+  obtain ⟨N₁,h65,hMacro⟩:=eventual_macroscopic_energy c hc
+  let D₁:=max N₀ N₁
+  have hD65:65≤D₁:=h65.trans (le_max_right _ _)
+  have hLevel (D L:ℕ) (hD:D₁≤D) (hL:1≤L) :
+      UniformDepthBounds D L (δ D) c := hU D ((le_max_left _ _).trans hD) L hL
+  have hRaw (D L:ℕ) (hD:D₁≤D) (hL:1≤L) (hSched:29*L+6<D) (hpos:0<D) :
+      let W:=actualEncodedSpectralCircuit D L hSched
+      W.ParentGapUpper hpos (δ D) ((W.M:ℝ)*(4*(135*(D:ℝ)*(δ D)^2)^L)) :=
+    actualEncodedSpectralCircuit_local_spectrum D L hSched hpos
+      (hδ D (by omega)).1 (hLevel D L hD hL).delta_one (hLevel D L hD hL).rectangle_small
+  have hExp (D L:ℕ) (hD:D₁≤D) (hL:1≤L) (hSched:29*L+6<D) (hpos:0<D) :
+      let W:=actualEncodedSpectralCircuit D L hSched
+      W.ParentGapUpper hpos (δ D) ((W.M:ℝ)*Real.exp (-c*(L:ℝ)*Real.log (D:ℝ))) := by
+    exact parentGap_mono _ hpos (δ D)
+      (mul_le_mul_of_nonneg_left (hLevel D L hD hL).energy_bound (by positivity))
+      (hRaw D L hD hL hSched hpos)
+  refine ⟨D₁,hD65,?_,?_,?_⟩
   · intro D hD
-    omega
-  · intro α hα ha
-    obtain ⟨S,Dα,_hDα,hAll,hEv⟩:=hMatch α hα ha
-    refine ⟨S,max D₁ Dα,le_max_left _ _,fun D hD=>hAll D ((le_max_right D₀ Dold).trans hD),?_⟩
-    intro D hD
-    exact hEv D ((le_max_right D₁ Dα).trans hD)
+    have h65D:=hD65.trans hD
+    let L:=D/32
+    have hL:1≤L:=by dsimp [L];omega
+    have hSched:29*L+6<D:=by dsimp [L];omega
+    have hpos:0<D:=by omega
+    let W:=actualEncodedSpectralCircuit D L hSched
+    have hm:W.M≤2^D:=by
+      change ftConcatM L≤2^D
+      unfold ftConcatM
+      apply Nat.pow_le_pow_right (by decide)
+      unfold ftConcatBlockExp
+      omega
+    refine ⟨hpos,W,parentGap_mono W hpos (δ D) ?_ (hExp D L hD hL hSched hpos)⟩
+    have hh:=hMacro D ((le_max_right _ _).trans hD) W.M hm
+    rw [show macroLevel D=L by simp [macroLevel,h65D,L]] at hh
+    calc
+      _ ≤ ((W.M+D*2^(D-1):ℕ):ℝ)*Real.exp (-c*(L:ℝ)*Real.log (D:ℝ)) :=
+        mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.le_add_right W.M _) (by positivity)
+      _ ≤ _ := by
+        convert hh using 1
+        congr 1
+        dsimp [c];ring
   · intro D L hD hL hSched
-    obtain ⟨hDpos,h⟩:=hSpec D L ((le_max_left D₀ Dold).trans hD) hL hSched
-    exact ⟨hDpos,actualEncodedSpectralCircuit D L hSched,h⟩
+    have hpos:0<D:=by omega
+    exact ⟨hpos,actualEncodedSpectralCircuit D L hSched,hRaw D L hD hL hSched hpos⟩
+  · intro α ha hα
+    obtain ⟨S,Dα,hDα,hAll,hMatch⟩:=matching_schedule_global C κ hC δ hδ D₁ (by omega) α ha hα
+    obtain ⟨N,_,hMatched⟩:=eventual_matched_local_energy c α hc ha
+    refine ⟨max Dα N,hDα.trans (le_max_left _ _),?_⟩
+    intro D hD
+    have hOld:Dα≤D:=(le_max_left _ _).trans hD
+    have hCur:D₁≤D:=hDα.trans hOld
+    obtain ⟨hL,hSched⟩:=hAll D hCur
+    obtain ⟨hLo,hHi,hNoise⟩:=hMatch D hOld
+    have hpos:0<D:=by omega
+    let W:=actualEncodedSpectralCircuit D (S D) hSched
+    have hMeq:W.M=2^(6*S D+4):=W.dimensions.1
+    have hM:(W.M:ℝ)≤1024*(D:ℝ)^α:=by rw [hMeq];exact hHi
+    refine ⟨S D,hpos,W,hL,hLo,hM,?_,?_⟩
+    · rw [hMeq];exact hNoise
+    · refine parentGap_mono W hpos (δ D) ?_ (hExp D (S D) hCur hL hSched hpos)
+      have hh:=hMatched D ((le_max_right _ _).trans hD) (S D) W.M hLo hM
+      convert hh using 1
+      congr 1
+      dsimp [c]
+      ring
 
 end
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

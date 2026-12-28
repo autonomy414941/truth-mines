@@ -1,5 +1,5 @@
 module
-public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.GroundReadout
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.UniformCutEnergy
 
 /-! Uniform quantitative parameters for every admissible depth and
 concatenation level, and a logarithmic integer matching schedule.
@@ -49,9 +49,6 @@ theorem deformation_noise_sq_bound (C κ d δ : ℝ) (_hC : 0<C) (hd : 0<d)
 structure UniformDepthBounds (D L : ℕ) (δ c : ℝ) : Prop where
   delta_one : δ≤1
   rectangle_small : 27*(D:ℝ)*δ^2≤1/144
-  single_small : readoutErrorBound true D L δ<1/20
-  archive_bound : readoutErrorBound false D L δ≤Real.exp (-c*(3^L:ℕ)*Real.log (D:ℝ))
-  archive_small : readoutErrorBound false D L δ<1/20
   energy_bound : 4*(135*(D:ℝ)*δ^2)^L≤Real.exp (-c*(L:ℝ)*Real.log (D:ℝ))
 
 theorem uniformDepthBounds (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
@@ -121,31 +118,7 @@ theorem uniformDepthBounds (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
       _ ≤ _ := by
         apply Real.exp_le_exp.mpr
         nlinarith [mul_nonneg ((by positivity : 0≤(L:ℝ))) (mul_nonneg hc.le hlog)]
-  let r := 3^L
-  let m := (r+1)/2
-  have hr : 1≤r := Nat.one_le_iff_ne_zero.2 (by dsimp [r]; positivity)
-  have hm : r≤2*m := by dsimp [m]; omega
-  have hmR : (r:ℝ)≤2*(m:ℝ) := by exact_mod_cast hm
-  have hArchive : (2:ℝ)^r*(60*q)^m≤Real.exp (-c*(r:ℝ)*Real.log d) := by
-    have h2 : (2:ℝ)^r≤4^m := by
-      calc
-        _ ≤ (2:ℝ)^(2*m) := pow_le_pow_right₀ (by norm_num) hm
-        _ = _ := by rw [pow_mul]; norm_num
-    have hb : 240*q≤d^(-2*c) := (by nlinarith : 240*q≤540*q).trans hbase
-    calc
-      _ ≤ 4^m*(60*q)^m := mul_le_mul_of_nonneg_right h2 (by positivity)
-      _ = (240*q)^m := by rw [←mul_pow]; congr 1; ring
-      _ ≤ (d^(-2*c))^m := pow_le_pow_left₀ (by positivity) hb _
-      _ = Real.exp (-2*c*(m:ℝ)*Real.log d) := hpowBound m
-      _ ≤ _ := Real.exp_le_exp.mpr (by
-        have hh := mul_le_mul_of_nonneg_right hmR (mul_nonneg hc.le hlog)
-        linarith)
-  have hArcSmall : Real.exp (-c*(r:ℝ)*Real.log d)≤d^(-c) := by
-    rw [Real.rpow_def_of_pos hd]
-    apply Real.exp_le_exp.mpr
-    have hrR : (1:ℝ)≤r := by exact_mod_cast hr
-    nlinarith [mul_le_mul_of_nonneg_right hrR (mul_nonneg hc.le hlog)]
-  refine ⟨?_,?_,?_,?_,?_,?_⟩
+  refine ⟨?_,?_,?_⟩
   · have hδsq : (δ D)^2≤q := by
       dsimp [q]
       nlinarith [mul_le_mul_of_nonneg_right hd1 (sq_nonneg (δ D))]
@@ -153,16 +126,6 @@ theorem uniformDepthBounds (C κ : ℝ) (hC : 0<C) (hκ : 1/2<κ)
   · change 27*d*(δ D)^2≤1/144
     dsimp [q] at hsmallq
     nlinarith
-  · change 123*d*(δ D)^2<1/20
-    dsimp [q] at hsmallq
-    nlinarith
-  · change (2:ℝ)^r*(60*d*(δ D)^2)^m≤_
-    convert hArchive using 1
-    ring
-  · change (2:ℝ)^r*(60*d*(δ D)^2)^m<1/20
-    have he : 60*d*(δ D)^2=60*q := by dsimp [q]; ring
-    rw [he]
-    exact hArchive.trans_lt (hArcSmall.trans_lt (hsmallc.trans_lt (by norm_num)))
   · have he : 135*(D:ℝ)*(δ D)^2=135*q := by dsimp [q,d]; ring
     rw [he]
     exact hEnergy
@@ -253,43 +216,6 @@ theorem matchingLevel_schedule (α : ℝ) (hα : 0<α) :
   have hs1 : 1≤s := by linarith
   have hh : 29*(matchingLevel α D:ℝ)+6<(D:ℝ) := by change _<d; linarith
   exact_mod_cast hh
-
-theorem matching_schedule (C κ : ℝ) (hC : 0<C) (_hκ : 1/2<κ)
-    (δ : ℕ→ℝ) (hδ : ∀ D : ℕ,1≤D → 0<δ D ∧ δ D≤C*(D:ℝ)^(-κ))
-    (D₁ : ℕ) (hD₁ : 2≤D₁) (α : ℝ) (hα : 0<α) (ha : α<2*κ-1) :
-    ∃ (Lα : ℕ→ℕ) (Dα : ℕ),D₁≤Dα ∧ ∀ D≥Dα,
-      1≤Lα D ∧ 29*Lα D+6<D ∧ (D:ℝ)^α≤((2^(6*Lα D):ℕ):ℝ) ∧
-      400*(δ D)^2*(D:ℝ)≤(1/40:ℝ)/((2^(6*Lα D+4):ℕ):ℝ) := by
-  let γ := 2*κ-1
-  have hγ : 0<γ-α := by dsimp [γ]; linarith
-  obtain ⟨N,_,hN⟩ := eventually_nat_rpow_small (409600*C^2) (1/40) (γ-α) (by positivity) (by norm_num) hγ
-  obtain ⟨N',hN'⟩ := matchingLevel_schedule α hα
-  let Dα := max D₁ (max N N')
-  refine ⟨matchingLevel α,Dα,le_max_left _ _,?_⟩
-  intro D hD
-  have hD1 : D₁≤D := (le_max_left _ _).trans hD
-  have hD2 := hD₁.trans hD1
-  have hNle : N≤D := ((le_max_left _ _).trans (le_max_right _ _)).trans hD
-  have hN'le : N'≤D := ((le_max_right _ _).trans (le_max_right _ _)).trans hD
-  obtain ⟨hL,hpow,hM⟩ := matchingLevel_bounds α hα hD2
-  let d : ℝ := D
-  have hd : 0<d := by
-    change 0<(D:ℝ)
-    exact_mod_cast (show 0<D by omega)
-  obtain ⟨hδ0,hδb⟩ := hδ D (by omega)
-  have hn := deformation_noise_sq_bound C κ d (δ D) hC hd hδ0 hδb
-  refine ⟨hL,hN' D hN'le,hpow,?_⟩
-  apply (le_div_iff₀ (by positivity : 0<((2^(6*matchingLevel α D+4):ℕ):ℝ))).2
-  calc
-    _ = (400*(d*(δ D)^2))*((2^(6*matchingLevel α D+4):ℕ):ℝ) := by dsimp [d]; ring
-    _ ≤ (400*(C^2*d^(-γ)))*(1024*d^α) := by
-      apply mul_le_mul
-      · exact mul_le_mul_of_nonneg_left hn (by norm_num)
-      · exact hM
-      · positivity
-      · positivity
-    _ = 409600*C^2*d^(-(γ-α)) := by rw [show -(γ-α)= -γ+α by ring,Real.rpow_add hd]; ring
-    _ ≤ _ := hN D hNle
 
 theorem matching_schedule_global (C κ : ℝ) (hC : 0<C)
     (δ : ℕ→ℝ) (hδ : ∀ D : ℕ,1≤D → 0<δ D ∧ δ D≤C*(D:ℝ)^(-κ))
