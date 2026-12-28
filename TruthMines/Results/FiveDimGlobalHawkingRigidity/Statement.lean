@@ -35,9 +35,15 @@ compact smooth 3-dimensional null horizon cross-section `horizonSection3 = front
     inside the interior characteristic wedge for `κ > 0`, while using `C^ω` to reach the exterior).
     In `4D` smooth (`C^∞`) vacuum, **S. Alexakis, A. D. Ionescu, and S. Klainerman** (*Geom. Funct.
     Anal.* **20** (2010), 845–869, `arXiv:0902.1173`) construct `K_hor` on a two-sided bifurcate
-    collar. In `D = 5`, even when a rotating horizon-collar Killing field `(W_col, K_hor)`
-    commuting with `T` is given as input, its orbits on `H⁺` need not close when two horizon
-    angular velocities are `ℚ`-independent.
+    collar, and in arbitrary dimension `D ≥ 4` and compact cross-section topology (`S³`, `S¹ × S²`,
+    `L(p, q)`), **O. L. Petersen** (*Adv. Math.* **391** (2021), Paper No. 107953,
+    `arXiv:1903.09135`, Theorem 1.23 & Remark 1.24; cf. O. L. Petersen and I. Rácz,
+    `arXiv:1809.02580`) constructs a smooth (`C^∞`) two-sided Killing horizon collar
+    `(W_col, K_hor)` commuting with `T` for any stationary vacuum event horizon of non-zero
+    constant surface gravity `κ ≠ 0` without real analyticity or a bifurcation surface. In `D = 5`,
+    however, even once such a rotating horizon-collar Killing field `(W_col, K_hor)` (covering both
+    `κ ≠ 0` and `κ = 0`) is available, its orbits on `H⁺` need not close when two horizon angular
+    velocities are `ℚ`-independent, and extending `K_hor` across the exterior remains open.
   - **A. D. Ionescu and S. Klainerman** (*J. Amer. Math. Soc.* **26** (2013), 563–593,
     `arXiv:1108.3575`, Theorem 1.2; *Surv. Differ. Geom.* **20** (2015), 123–156,
     `arXiv:1501.01587`, *"Rigidity Results in General Relativity: a Review"*, Theorem 2.4) prove
@@ -304,6 +310,8 @@ structure HasFiveDimAsymptoticallyFlatEnd5 (g : Sym2Field5) (Q : Set Vec4) where
         (embed4_5 0 Y)).det ≠ 0
   proper_at_infinity :
     ∀ r : ℝ, 0 < r → ∃ M : ℝ, R_end < M ∧ ∀ Y : Vec4, M < ‖Y‖ → r < ‖ψ_end Y‖
+  covers_infinity_of_Q :
+    ∃ R_Q : ℝ, 0 < R_Q ∧ {q ∈ Q | R_Q < ‖q‖} ⊆ ψ_end '' {Y : Vec4 | R_end < ‖Y‖}
   lapse_decay :
     ∀ Y : Vec4, R_end < ‖Y‖ →
       |pullbackSym2_5 (fun z => embed4_5 (z 0 + τ_end (proj4 z)) (ψ_end (proj4 z)))
@@ -516,21 +524,25 @@ def HasGlobalCollarKillingExtension5
           (stationaryCylinder5 E.horizonSection3) (stationaryCylinder5 E.horizonSection3)) ∧
         (∀ c : ℝ, ∃ x ∈ stationaryCylinder5 E.Q, Z_rot x ≠ c • timeKillingGen5 x) ∧
         ∀ x ∈ V_ext, K_ext x = c₀ • timeKillingGen5 x + ω₁ • Z_rot x) ∨
-     (∃ (Z₁ Z₂ : VecField5) (Φ₁ Φ₂ : ℝ → Vec5 → Vec5) (ω₁ ω₂ : ℝ),
+     (∃ (D_torus : Set Vec5) (R_torus : ℝ)
+        (Z₁ Z₂ : VecField5) (Φ₁ Φ₂ : ℝ → Vec5 → Vec5) (ω₁ ω₂ : ℝ),
+        E.asymptotic_end.R_end ≤ R_torus ∧
+        IsOpen D_torus ∧ IsConnected D_torus ∧
+        D_torus ⊆ timelikeExterior5 E ∧
+        IsClosed {x : timelikeExterior5 E | (x : Vec5) ∈ D_torus} ∧
+        stationaryCylinder5
+          (E.asymptotic_end.ψ_end '' {Y : Vec4 | R_torus < ‖Y‖}) ⊆ D_torus ∧
         ω₁ ≠ 0 ∧ ω₂ ≠ 0 ∧ (∀ q : ℚ, ω₂ ≠ (q : ℝ) * ω₁) ∧
-        (timelikeExterior5 E).Nonempty ∧
-        IsEffectivePeriodicKillingFlowOn5 E.g Z₁ Φ₁
-          (timelikeExterior5 E) (timelikeExterior5 E) (timelikeExterior5 E) ∧
-        IsEffectivePeriodicKillingFlowOn5 E.g Z₂ Φ₂
-          (timelikeExterior5 E) (timelikeExterior5 E) (timelikeExterior5 E) ∧
-        (∀ x ∈ timelikeExterior5 E, lieBracket5 Z₁ Z₂ x = 0) ∧
-        (∀ θ₁ θ₂ : ℝ, ∀ x ∈ timelikeExterior5 E,
+        IsEffectivePeriodicKillingFlowOn5 E.g Z₁ Φ₁ D_torus D_torus D_torus ∧
+        IsEffectivePeriodicKillingFlowOn5 E.g Z₂ Φ₂ D_torus D_torus D_torus ∧
+        (∀ x ∈ D_torus, lieBracket5 Z₁ Z₂ x = 0) ∧
+        (∀ θ₁ θ₂ : ℝ, ∀ x ∈ D_torus,
           Φ₁ θ₁ (Φ₂ θ₂ x) = Φ₂ θ₂ (Φ₁ θ₁ x)) ∧
         (∀ a₀ a₁ a₂ : ℝ,
-          (∀ x ∈ timelikeExterior5 E,
+          (∀ x ∈ D_torus,
             a₀ • timeKillingGen5 x + a₁ • Z₁ x + a₂ • Z₂ x = 0) →
             a₀ = 0 ∧ a₁ = 0 ∧ a₂ = 0) ∧
-        ∀ x ∈ timelikeExterior5 E,
+        ∀ x ∈ D_torus,
           K_ext x = c₀ • timeKillingGen5 x + ω₁ • Z₁ x + ω₂ • Z₂ x))
 
 /-! ### 4. Reference 5D Myers–Perry and Emparan–Reall coordinate metrics and `C¹`-shell proximity -/
@@ -623,7 +635,9 @@ Theorem 2.4):
    exhaustion `(A_axis, h_erg, c_seed)`, `C.K_hor` is automatically non-collinear with `T`, extends
    uniquely to a global smooth Killing field `K_ext` generating a complete isometry flow across
    `D ∪ H⁺`, and yields an effective `2π`-periodic `U(1)` rotational Killing flow (`K_ext = c₀ • T +
-   ω₁ • Z_rot` on `D ∪ H⁺`, or two commuting `2π`-periodic `U(1)` flows on `D_timelike`).
+   ω₁ • Z_rot` on `D ∪ H⁺`, or two commuting `2π`-periodic `U(1)` flows on the connected asymptotic
+   component `D_torus` of `D_timelike`, which equals `D_timelike` whenever `D_timelike` is
+   connected).
 2. **Unconditional `C¹`-Open Non-Analytic, Non-`T²`-Symmetric Stability**: For every `A_axis = ∅`
    reference sweep `(E_ref, C_ref, h_ref, c_seed)` whose ergoregion lies in a compact shell
    `K_shell = {c_seed ≤ h_ref ≤ c_erg}`, there exists `δ₀ > 0` such that **every** smooth
