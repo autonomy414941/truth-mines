@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.WeylBlackLens.Statement
 import TruthMines.Results.WeylBlackLens.FromMetric
+import TruthMines.Results.WeylBlackLens.ConeSlopeControl
 import TruthMines.Results.WeylBlackLens.RotationExterior
 
 namespace TruthMines.Results.WeylBlackLens
