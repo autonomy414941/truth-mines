@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.ConnectionBound
-import TruthMines.VacuumShrinkingEndContinuation.NormalFrameExtension
+import TruthMines.Results.VacuumShrinkingEndContinuation.NormalFrameExtension
 
 /-! # Smooth families of trajectories through a compact set -/
 

@@ -40,7 +40,7 @@ orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing coll
    Kerr–de Sitter). **J. Lucietti** (*Gen. Relativ. Gravit.* **58**:79, Jul 2026,
    `10.1007/s10714-026-03584-5`) posed the pure-vacuum `κ = 0` local horizon uniqueness question,
    and in 4D pure vacuum (`Λ = 0`) local horizon rigidity fails without global exterior boundary
-   conditions (`TruthMines.BlackHoleUniqueness`), so global asymptotically flat exterior geometry
+   conditions (`TruthMines.Results.BlackHoleUniqueness`), so global asymptotically flat exterior geometry
    and global symmetry/Ernst continuation are genuinely required for uniqueness.
 
 ## Pure-`C^∞` Two-Stage Proof Architecture

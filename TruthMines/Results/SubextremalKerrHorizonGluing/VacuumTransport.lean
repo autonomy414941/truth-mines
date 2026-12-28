@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TruthMines.Results.SubextremalKerrHorizonGluing.DoubleNullJetSolver
-public import TruthMines.BlackHoleUniqueness.ChartPullback4
+public import TruthMines.Results.BlackHoleUniqueness.ChartPullback4
 
 @[expose] public section
 

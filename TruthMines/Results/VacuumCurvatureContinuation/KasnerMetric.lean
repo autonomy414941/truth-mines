@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Bridge
-public import TruthMines.VacuumShrinkingEndContinuation.ModelChecks
+public import TruthMines.Results.VacuumShrinkingEndContinuation.ModelChecks
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

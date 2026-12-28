@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VacuumShrinkingEndContinuation.MaximalityTransfer
+public import TruthMines.Results.VacuumShrinkingEndContinuation.MaximalityTransfer
 
 /-! # From a normal geodesic anchor to a uniform endpoint in the maximal development -/
 

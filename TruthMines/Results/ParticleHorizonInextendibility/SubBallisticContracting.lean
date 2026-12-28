@@ -5,8 +5,8 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.OpticalSc
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.UnderGraphComponentBoundary
 public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Measures
 import TruthMines.Results.AsymptoticallyKasnerInextendibility.BoundaryBoxChart
-import TruthMines.StrongCosmicCensorship.BoundaryChart
-import TruthMines.StrongCosmicCensorship.CauchyHorizonScreenCurrentBase
+import TruthMines.Results.StrongCosmicCensorship.BoundaryChart
+import TruthMines.Results.StrongCosmicCensorship.CauchyHorizonScreenCurrentBase
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Topology.Compactness.Lindelof
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic

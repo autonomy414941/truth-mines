@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.NullConstraintSystem
-public import TruthMines.BlackHoleUniqueness.TwiceContractedBianchi
+public import TruthMines.Results.BlackHoleUniqueness.TwiceContractedBianchi
 
 @[expose] public section
 

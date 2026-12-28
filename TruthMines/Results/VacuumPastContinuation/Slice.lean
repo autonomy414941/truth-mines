@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.VacuumPastContinuation.Orthogonal
 public import TruthMines.Results.VacuumCumulativeContinuation.Bridge
-public import TruthMines.VacuumShrinkingEndContinuation.GlobalCausality
+public import TruthMines.Results.VacuumShrinkingEndContinuation.GlobalCausality
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

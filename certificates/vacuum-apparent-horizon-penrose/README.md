@@ -1,11 +1,11 @@
 # Polynomial tubes for a vacuum apparent horizon
 
 This is the finite part of a mixed proof. The mathematical statement is
-[`VacuumIntervalCertificate`](../../TruthMines/VacuumApparentHorizonPenrose/IntervalQueries.lean).
+[`VacuumIntervalCertificate`](../../TruthMines/Results/VacuumApparentHorizonPenrose/IntervalQueries.lean).
 It asks for two finite chains of polynomials satisfying local tests.
 It does **not** assume an enclosure of the unknown solution, the existence
 of a MOTS, outermostness, or an ADM mass comparison. The Lean deduction
-from this premise is in [`Main.lean`](../../TruthMines/VacuumApparentHorizonPenrose/Main.lean).
+from this premise is in [`Main.lean`](../../TruthMines/Results/VacuumApparentHorizonPenrose/Main.lean).
 No proof term for the premise is supplied to the Lean kernel.
 
 Run the full family from the repository root with
@@ -30,9 +30,9 @@ The success of both positive computations is required independently.
 
 ## What is checked
 
-See [`PolynomialEnclosure.lean`](../../TruthMines/VacuumApparentHorizonPenrose/PolynomialEnclosure.lean)
+See [`PolynomialEnclosure.lean`](../../TruthMines/Results/VacuumApparentHorizonPenrose/PolynomialEnclosure.lean)
 for `Segment.Valid`, `Reaches` and `Covered`. The numeric obligations concern
-the explicit field $F$ in `axRawRHS`. The [package description](../../TruthMines/VacuumApparentHorizonPenrose/README.md)
+the explicit field $F$ in `axRawRHS`. The [package description](../../TruthMines/Results/VacuumApparentHorizonPenrose/README.md)
 gives the full equations. The five coordinates, in order, are $r,p,d,q,B$.
 In `ode`, `s`, `j` and `a` implement `axSCtrl`, `axJ0` and `axA0`. In
 particular $(4B^2-S^2-1)/4=-a_2-1/2$. No clamped trajectory is evaluated.
@@ -75,7 +75,7 @@ The two chains go from $0$ to $-3$ and $7/2$. `move` checks adjacency and
 bisects rejected proposals into two closed pieces sharing a common endpoint.
 Neither a failure to refine nor an indeterminate comparison can authorize an
 unchecked segment. The final position is checked in each direction.
-[`IntervalComparison.lean`](../../TruthMines/VacuumApparentHorizonPenrose/IntervalComparison.lean)
+[`IntervalComparison.lean`](../../TruthMines/Results/VacuumApparentHorizonPenrose/IntervalComparison.lean)
 and `PolynomialEnclosure.lean` prove the mean-value row estimate and the
 first-contact argument for these affine error bounds. At first contact the
 core bounds make the actual clamped derivative agree with $F$. This is what

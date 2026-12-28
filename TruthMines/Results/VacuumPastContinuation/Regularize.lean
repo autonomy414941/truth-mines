@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumPastContinuation.TravelInequality
-public import TruthMines.VacuumShrinkingEndContinuation.SeeleyExtension
+public import TruthMines.Results.VacuumShrinkingEndContinuation.SeeleyExtension
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
