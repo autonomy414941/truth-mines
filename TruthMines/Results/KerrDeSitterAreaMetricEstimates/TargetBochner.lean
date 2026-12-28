@@ -16,7 +16,7 @@ namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Bochner
 local notation "I₀" => 𝓘(ℝ,SpacetimeModel)
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsManifold I₀ ∞ X]
 
-private theorem lap_congr (μ : ℝ) (k l : OrbitPlane→ℝ) {f g : OrbitPlane→ℝ}
+theorem lap_congr (μ : ℝ) (k l : OrbitPlane→ℝ) {f g : OrbitPlane→ℝ}
     {p : OrbitPlane} (E : f=ᶠ[𝓝 p] g) : lap μ k l f p=lap μ k l g p := by
   have dd (v : OrbitPlane) : directional v (directional v f) p=directional v (directional v g) p :=
     directional_congr _ (E.eventuallyEq_nhds.mono fun q h=>directional_congr _ h)
