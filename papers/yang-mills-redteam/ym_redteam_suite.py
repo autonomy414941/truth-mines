@@ -17868,8 +17868,9 @@ def _load_frontier_foils():
             run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit as _f53,
             run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit as _f54,
             run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit as _f55,
+            run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit as _f56,
         )
-        return _f47, _f48, _f49, _f50, _f51, _f52, _f53, _f54, _f55
+        return _f47, _f48, _f49, _f50, _f51, _f52, _f53, _f54, _f55, _f56
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils", p)
@@ -17886,6 +17887,7 @@ def _load_frontier_foils():
             mod.run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit,
             mod.run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit,
             mod.run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit,
+            mod.run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit,
         )
 
 
@@ -17899,6 +17901,7 @@ def _load_frontier_foils():
     run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit,
     run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit,
     run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit,
+    run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit,
 ) = _load_frontier_foils()
 
 
@@ -17975,6 +17978,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil53 = run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit()
     foil54 = run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit()
     foil55 = run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit()
+    foil56 = run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -19091,9 +19095,22 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f55_198["fixed_width_ratio_lb"] > 0.00354
     assert f55_199["bond_rp_mid_norm_and_band_fraction"][0] <= 1.0 and f55_199["bond_rp_mid_norm_and_band_fraction"][1] >= 0.8
     assert abs(f55_200["Ac_1_2_and_1_4"][0] - 0.029712860987) < 1e-10 and f55_200["hfrect_steps_final_and_boxes"] == [63, 14723, 13492]
+    # Foil 56 (RT-201..RT-205) Gear 1 all-arity factorial growth & Whitney OS bound, helical joins & Wightman matching, order-5 hfshear 0.07050 relaxation, O^-(4)/transfer cross-checks, and Claim 2 true orbit-summed Hessian & Dirichlet Hodge checks
+    f56_201 = foil56["rt201_gear1_allarity_factorial_and_whitney_os_bound"]
+    f56_202 = foil56["rt202_gear1_helical_joins_rotations_and_wightman_matching"]
+    f56_203 = foil56["rt203_gear1_order_five_translations_and_hfshear"]
+    f56_204 = foil56["rt204_algebraic_and_transfer_crosschecks"]
+    f56_205 = foil56["rt205_claim2_true_orbit_hessian_and_dirichlet_hodge"]
+    assert f56_201["mart_and_split_errs"][0] < 1e-15 and f56_201["chain_explosion_and_4deriv_foils"][0] == 68719476736
+    assert f56_202["tail_a_boxes_and_cost"][:2] == [686, 42] and f56_202["tail_a_boxes_and_cost"][2] < 44064.0 and f56_202["so4_rank"] == 6
+    assert f56_203["hfshear_10_steps"] == [58083, 56583, 54370, 51180, 46799, 41037, 33939, 25937, 17901, 10847]
+    assert f56_204["tr6_err_and_foils"][0] < 1e-13 and f56_204["tr6_err_and_foils"][1] > 0.12 and f56_204["tr6_err_and_foils"][2] > 0.15
+    assert f56_205["hodge_dir_vs_neu_err"][0] < 1e-12 and f56_205["hodge_dir_vs_neu_err"][1] > 3.9
+    assert f56_205["orbit_err_D_V_LoldB4"][2] > 0.28 and f56_205["old_vs_neu_vs_z4_dual_mu0_muperp"][2][2] > 0.75
+    assert f56_205["shell_B6_minus_B4_and_B5"][0][2] > 0.0116 and f56_205["shell_B6_minus_B4_and_B5"][1][2] < 0.0053
 
     return {
-        "status": "ALL_55_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_56_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19150,6 +19167,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit": foil53,
         "foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit": foil54,
         "foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit": foil55,
+        "foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit": foil56,
     }
 
 
