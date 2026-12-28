@@ -118,7 +118,7 @@ private theorem cyclic_00 (r u a xi Dr D1 D2 H H1 H2 kx ky vx vy : ℝ)
     cCyclic r u a xi Dr D1 D2 H H1 H2 kx ky vx vy 0 0=CExpected r u a xi Dr D1 D2 H H1 H2 0 0 := by
   unfold sig at hs
   simp [cCyclic,CExpected,cyclicFrame,cSigma,conformalInv,
-    
+
     gramFrameMetricInv,cFirst,cSecond,frameR,frameU,frameRR,frameUU,frameRU,frameDen,tRate,vRate,
     sig,sym2,radialCurv,angularCurv,curvatureCombination,
     sigJ,radialJet,angularJet,ScalarJet.const,ScalarJet.add,ScalarJet.mul,ScalarJet.sq,
@@ -136,7 +136,7 @@ private theorem cyclic_01 (r u a xi Dr D1 D2 H H1 H2 kx ky vx vy : ℝ)
     cCyclic r u a xi Dr D1 D2 H H1 H2 kx ky vx vy 0 1=CExpected r u a xi Dr D1 D2 H H1 H2 0 1 := by
   unfold sig at hs
   simp [cCyclic,CExpected,cyclicFrame,cSigma,conformalInv,
-    
+
     gramFrameMetricInv,cFirst,cSecond,frameR,frameU,frameRR,frameUU,frameRU,frameDen,tRate,vRate,
     sig,sym2,radialCurv,angularCurv,curvatureCombination,
     sigJ,radialJet,angularJet,ScalarJet.const,ScalarJet.add,ScalarJet.mul,ScalarJet.sq,
@@ -154,7 +154,7 @@ private theorem cyclic_10 (r u a xi Dr D1 D2 H H1 H2 kx ky vx vy : ℝ)
     cCyclic r u a xi Dr D1 D2 H H1 H2 kx ky vx vy 1 0=CExpected r u a xi Dr D1 D2 H H1 H2 1 0 := by
   unfold sig at hs
   simp [cCyclic,CExpected,cyclicFrame,cSigma,conformalInv,
-    
+
     gramFrameMetricInv,cFirst,cSecond,frameR,frameU,frameRR,frameUU,frameRU,frameDen,tRate,vRate,
     sig,sym2,radialCurv,angularCurv,curvatureCombination,
     sigJ,radialJet,angularJet,ScalarJet.const,ScalarJet.add,ScalarJet.mul,ScalarJet.sq,
@@ -172,7 +172,7 @@ private theorem cyclic_11 (r u a xi Dr D1 D2 H H1 H2 kx ky vx vy : ℝ)
     cCyclic r u a xi Dr D1 D2 H H1 H2 kx ky vx vy 1 1=CExpected r u a xi Dr D1 D2 H H1 H2 1 1 := by
   unfold sig at hs
   simp [cCyclic,CExpected,cyclicFrame,cSigma,conformalInv,
-    
+
     gramFrameMetricInv,cFirst,cSecond,frameR,frameU,frameRR,frameUU,frameRU,frameDen,tRate,vRate,
     sig,sym2,radialCurv,angularCurv,curvatureCombination,
     sigJ,radialJet,angularJet,ScalarJet.const,ScalarJet.add,ScalarJet.mul,ScalarJet.sq,
