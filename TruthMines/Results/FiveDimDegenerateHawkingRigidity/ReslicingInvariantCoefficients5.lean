@@ -2,7 +2,9 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingBeltNormalized5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonReslicingCore5
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 
 @[expose] public noncomputable section
 
@@ -19,10 +21,6 @@ def beltLie (Ω₁ Ω₂ : ℝ) (f : Vec3→ℝ) (x : Vec3) : ℝ :=
 lemma beltLie_eq (Ω₁ Ω₂ : ℝ) (f : Vec3→ℝ) (x : Vec3) :
     beltLie Ω₁ Ω₂ f x=Ω₁*pderiv3 1 f x+Ω₂*pderiv3 2 f x :=
   fderiv_eval_angular f x Ω₁ Ω₂
-
-lemma beltLie_smooth {f : Vec3→ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f beltDomain3) (Ω₁ Ω₂ : ℝ) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (beltLie Ω₁ Ω₂ f) beltDomain3 :=
-  (hf.fderiv_of_isOpen isOpen_beltDomain3 (by simp)).clm_apply contDiffOn_const
 
 lemma pderiv3_congr_at {f g : Vec3→ℝ} {x : Vec3}
     (h : f=ᶠ[𝓝 x] g) (i : Fin 3) : pderiv3 i f x=pderiv3 i g x :=
@@ -55,35 +53,6 @@ lemma beltPeriodic_pderiv3 {f : Vec3→ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) 
 
 def beltAngularInvariant (f : Vec3→ℝ) : Prop :=
   ∀ x∈beltDomain3, ∀ a b : ℝ, f (shiftBelt x a b)=f x
-
-lemma beltAngularInvariant_pderiv3 {f : Vec3→ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f beltDomain3)
-    (hp : beltAngularInvariant f) (i : Fin 3) : beltAngularInvariant (pderiv3 i f) := by
-  intro x hx a b
-  rw [←pderiv3_shiftBelt hf hx a b i]
-  apply pderiv3_congr_at
-  filter_upwards [isOpen_beltDomain3.mem_nhds hx] with y hy
-  exact hp y hy a b
-
-lemma beltLie_eq_zero_of_angularInvariant {f : Vec3→ℝ}
-    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f beltDomain3) (hi : beltAngularInvariant f)
-    (Ω₁ Ω₂ : ℝ) {x : Vec3} (hx : x∈beltDomain3) : beltLie Ω₁ Ω₂ f x=0 := by
-  let w := angularVector Ω₁ Ω₂
-  have hγ : HasDerivAt (fun t : ℝ => x+t • w) w 0 := by
-    have h := (hasDerivAt_id (0:ℝ)).smul_const w
-    rw [one_smul] at h
-    exact h.const_add x
-  have hd : DifferentiableAt ℝ f (x+(0:ℝ) • w) := by
-    rw [zero_smul,add_zero]
-    exact (hf.contDiffAt (isOpen_beltDomain3.mem_nhds hx)).differentiableAt (by simp)
-  have hh := hd.hasFDerivAt.comp_hasDerivAt (0:ℝ) hγ
-  change HasDerivAt (fun t : ℝ => f (x+t • w)) _ 0 at hh
-  have heq : (fun t : ℝ => f (x+t • w))=fun _ => f x := by
-    funext t
-    have hsh : x+t • w=shiftBelt x (t*Ω₁) (t*Ω₂) := by
-      simp [w,shiftBelt,angularVector_smul]
-    rw [hsh,hi x hx]
-  rw [heq] at hh
-  simpa [beltLie,w] using hh.unique (hasDerivAt_const (0:ℝ) (f x))
 
 lemma beltAngularInvariant_of_lie_zero {Ω₁ Ω₂ : ℝ}
     (hΩ₁ : Ω₁≠0) (hIrr : Irrational (Ω₂/Ω₁))

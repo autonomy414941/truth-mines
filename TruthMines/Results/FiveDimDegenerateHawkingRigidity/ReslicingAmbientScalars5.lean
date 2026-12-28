@@ -60,16 +60,6 @@ lemma horizonTwistForm_coeff {S : CompactT2HorizonShell3} {g : Sym2Field5}
     rw [partialAlong_mul basisVec5 (hd ν) (differentiableAt_const (V ν)) μ,
       partialAlong_const,mul_zero,add_zero]
 
-lemma ambientAlpha_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
-    (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (ambientAlpha S g) S.U_shell := by
-  unfold ambientAlpha CompactT2HorizonShell3.horizonSurfaceGravity5
-  refine contDiffOn_const.mul (ContDiffOn.sum fun μ _ => ?_)
-  exact ((proj5CLM μ).contDiff.comp_contDiffOn
-      ((radialDir5_smooth S).comp embedSection_smooth.contDiffOn (embedSection_maps S))).mul
-    ((contDiffOn_pderiv5_of_isOpen hg.isOpen_domain (hg.smooth 0 0) μ).comp
-      embedSection_smooth.contDiffOn (embedSection_maps S))
-
 lemma ambientTwist_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
     (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) {V : Vec4→Vec5}
     (hV : ∀ ν, ContDiffOn ℝ (⊤ : ℕ∞) (fun q => V q ν) S.U_shell) :

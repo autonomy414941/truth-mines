@@ -3,7 +3,9 @@ module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.CollingCalibration5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.DiophantineSubsequence
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonReslicingCore5
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 
 /-!
 # Twist-Ratio (`ℬ = 1`) Saturated Carleman Core, Division-Free Nodal Singularity Removal, and Gaussian-Null Meridian Drift Cancellation

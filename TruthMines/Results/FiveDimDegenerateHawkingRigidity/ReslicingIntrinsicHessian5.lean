@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingChart4Hessian5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingChart4Frame5
 
 @[expose] public noncomputable section
 
@@ -51,64 +51,6 @@ lemma radialConstant_normal_deriv (S : CompactT2HorizonShell3) {f : Vec4→ℝ}
   have he := hh.unique hz
   change fderiv ℝ f (radialRay S r p) (S.gradR4 p)=0 at he
   rwa [hqeq,←hn] at he
-
-lemma covHess4_intrinsic {S : CompactT2HorizonShell3} {g : Sym2Field5}
-    {Ω₁ Ω₂ : ℝ} (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂)
-    {f : Vec4→ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f S.U_shell)
-    (hr : ∀ q∈S.U_shell, f (retractSection S q)=f q)
-    {x : Vec3} (hx : x∈beltDomain3) (a b : Fin 3) :
-    covHess (S.sectionChartMetric3 g) (f ∘ sectionChartPoint S) x a b =
-      ∑ i : Fin 4, ∑ j : Fin 4, covHess4 (ambientSectionMetric S g) f (sectionChartPoint S x) i j*
-        sectionChartTangent S x a i*sectionChartTangent S x b j := by
-  let F := collarBeltChart4 S
-  let w := embedBelt3_4CLM x
-  let h := fun z => f (F z)
-  have hw : w∈collarBelt4Box S := embedBelt3_4_mem S hx
-  have hs : ContDiffOn ℝ (⊤ : ℕ∞) h (collarBelt4Box S) :=
-    hf.comp (collarBeltChart4_smooth S) (collarBeltChart4_maps S)
-  have he : (f ∘ sectionChartPoint S)=fun z => h (embedBelt3_4CLM z) := by
-    funext z
-    change f (sectionChartPoint S z)=f (F (embedBelt3_4CLM z))
-    rw [show F (embedBelt3_4CLM z)=sectionChartPoint S z from collarBeltChart4_section S z]
-  have h0 : pderiv4 0 h w=0 := by
-    have hd := ((hf.contDiffAt (S.isOpen_shell.mem_nhds (sectionChartPoint_mem S hx).1)).differentiableAt (by simp))
-    have hF := ((collarBeltChart4_smooth S).contDiffAt
-      ((isOpen_collarBelt4Box S).mem_nhds hw)).differentiableAt (by simp)
-    have heq : F w=sectionChartPoint S x := collarBeltChart4_section S x
-    have hd' : DifferentiableAt ℝ f (F w) := by rw [heq]; exact hd
-    have hh := hd'.hasFDerivAt.comp w hF.hasFDerivAt
-    change HasFDerivAt h _ w at hh
-    unfold pderiv4 Coordinate.partialAlong
-    rw [hh.fderiv,ContinuousLinearMap.comp_apply]
-    change fderiv ℝ f (F w) (chart4Col S w 0)=0
-    rw [heq,chart4Col_zero S hx]
-    exact radialConstant_normal_deriv S hf hr (sectionChartPoint_mem S hx).1
-  have hfirst (c : Fin 3) :
-      pderiv3 c (f ∘ sectionChartPoint S) x=pderiv4 c.succ h w := by
-    rw [he,pderiv3_comp_embedBelt4 (isOpen_collarBelt4Box S) hs hw]
-  have hsecond :
-      pderiv3 a (pderiv3 b (f ∘ sectionChartPoint S)) x=
-        pderiv4 a.succ (pderiv4 b.succ h) w := by
-    have hev : pderiv3 b (f ∘ sectionChartPoint S)=ᶠ[𝓝 x]
-        fun z => pderiv4 b.succ h (embedBelt3_4CLM z) := by
-      filter_upwards [isOpen_beltDomain3.mem_nhds hx] with z hz
-      rw [he,pderiv3_comp_embedBelt4 (isOpen_collarBelt4Box S) hs (embedBelt3_4_mem S hz)]
-    change fderiv ℝ (pderiv3 b (f ∘ sectionChartPoint S)) x (basisVec3 a)=_
-    rw [hev.fderiv_eq]
-    exact pderiv3_comp_embedBelt4 (isOpen_collarBelt4Box S)
-      (pderiv4_smooth (isOpen_collarBelt4Box S) hs b.succ) hw a
-  have hcov : covHess (S.sectionChartMetric3 g) (f ∘ sectionChartPoint S) x a b=
-      covHess4 (chart4PullbackMetric S g) h w a.succ b.succ := by
-    unfold covHess covDerivCovec3 covHess4
-    rw [hsecond]
-    conv_rhs => rw [Fin.sum_univ_succ,h0,mul_zero,zero_add]
-    simp_rw [show ∀ c : Fin 3, Coordinate.christoffel pderiv4 (chart4PullbackMetric S g) w c.succ a.succ b.succ=christoffel3 (S.sectionChartMetric3 g) x c a b from fun c => chart4PullbackChristoffel_tangent D hx a b c,hfirst]
-  rw [hcov,covHess4_chart_pullback D hf hx]
-  have hj (k : Fin 4) (c : Fin 3) : chart4Jac S w k c.succ=sectionChartTangent S x c k := by
-    rw [←chart4Col_coord S hw,chart4Col_tangent S hx]
-  change (∑ i : Fin 4, ∑ j : Fin 4, covHess4 (ambientSectionMetric S g) f (sectionChartPoint S x) i j *
-    chart4Jac S w i a.succ * chart4Jac S w j b.succ)=_
-  exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by rw [hj,hj]
 
 end UnadaptedReslicing
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

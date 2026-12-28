@@ -1,8 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingQuotientTwist5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingRotatedJ5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingMetricPair5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingRotationCLM5
 
 @[expose] public noncomputable section
 

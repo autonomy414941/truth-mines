@@ -1,7 +1,11 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingFullOrbitChart5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingStationaryFlowDifferential5
+public import Mathlib.Topology.Separation.Hausdorff
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import TruthMines.Core.Geometry.Lorentzian.SpacelikeCollar
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.UnadaptedRigidityPushforward5
 
 @[expose] public noncomputable section

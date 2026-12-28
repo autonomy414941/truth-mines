@@ -148,17 +148,6 @@ lemma embedBelt3_5_shift_period (x : Vec3) :
 def beltPeriodic (f : Vec3→ℝ) : Prop :=
   ∀ x∈beltDomain3, f (shiftBelt x (2*Real.pi) 0)=f x ∧ f (shiftBelt x 0 (2*Real.pi))=f x
 
-lemma beltAlpha_periodic {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂) :
-    beltPeriodic (beltAlpha S g) := by
-  intro x hx
-  have hz := (embedBelt3_5_mem_collarBeltRegSet5 D hx).1.1
-  have h := radialJet_periodic D.vacuum hz 0 0
-  obtain ⟨h₁,h₂⟩ := embedBelt3_5_shift_period x
-  constructor <;> unfold beltAlpha
-  · rw [h₁,h.1]
-  · rw [h₂,h.2]
-
 lemma beltBeta_periodic {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂) (a : Fin 3) :
     beltPeriodic (beltBeta S g a) := by

@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeContravariantLie5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingAffineClock5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingRetractionDrift5
 
 @[expose] public noncomputable section
 

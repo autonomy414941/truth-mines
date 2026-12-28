@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeBoostMetricInverseFlat5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingRotatedJ5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingRotationCLM5
 
 @[expose] public noncomputable section
 

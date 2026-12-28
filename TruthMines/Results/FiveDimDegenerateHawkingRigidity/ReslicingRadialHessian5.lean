@@ -31,63 +31,6 @@ lemma pullHess_smooth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   simp only [pullHess_apply]
   exact (hH.clm_apply (hL.clm_apply contDiffOn_const)).clm_apply (hL.clm_apply contDiffOn_const)
 
-lemma norm_pullHess_le (L : Vec4→L[ℝ] Vec4) (H : Hess4) :
-    ‖pullHess L H‖≤‖L‖^2*‖H‖ := by
-  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-  intro u
-  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-  intro v
-  rw [pullHess_apply]
-  calc
-    ‖H (L u) (L v)‖≤‖H (L u)‖*‖L v‖ := ContinuousLinearMap.le_opNorm _ _
-    _≤(‖H‖*‖L u‖)*‖L v‖ :=
-      mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-    _≤(‖H‖*(‖L‖*‖u‖))*(‖L‖*‖v‖) := by
-      gcongr <;> exact ContinuousLinearMap.le_opNorm _ _
-    _=‖L‖^2*‖H‖*‖u‖*‖v‖ := by ring
-
-lemma pullHess_sub (L : Vec4→L[ℝ] Vec4) (H K : Hess4) :
-    pullHess L (H-K)=pullHess L H-pullHess L K := by
-  ext u v
-  change (H-K) (L u) (L v)=(H (L u) (L v)-K (L u) (L v))
-  simp
-
-lemma pullHess_add (L : Vec4→L[ℝ] Vec4) (H K : Hess4) :
-    pullHess L (H+K)=pullHess L H+pullHess L K := by
-  ext u v
-  change (H+K) (L u) (L v)=(H (L u) (L v)+K (L u) (L v))
-  simp
-
-lemma pullHess_smul (L : Vec4→L[ℝ] Vec4) (c : ℝ) (H : Hess4) :
-    pullHess L (c • H)=c • pullHess L H := by
-  ext u v
-  change (c • H) (L u) (L v)=c*(H (L u) (L v))
-  simp
-
-/-- Exact second derivative chain rule for radial-constant extensions.
-In particular the ambient normal Hessian never has to be inverted. -/
-lemma hessian_radial_comp_eval {U K : Set Vec4} (hU : IsOpen U) (hKU : K⊆U)
-    {r : Vec4→Vec4} (hr : MapsTo r U K) (hrs : ContDiffOn ℝ (⊤ : ℕ∞) r U)
-    {f : Vec4→ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U)
-    (heq : ∀ x∈U, f (r x)=f x) {x : Vec4} (hx : x∈U) (u v : Vec4) :
-    fderiv ℝ (fderiv ℝ f) x u v=
-      fderiv ℝ (fderiv ℝ f) (r x) (fderiv ℝ r x u) (fderiv ℝ r x v)+
-        fderiv ℝ f (r x) (fderiv ℝ (fderiv ℝ r) x u v) := by
-  have hdR := ((hrs.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-  have hsD : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ f) U := hf.fderiv_of_isOpen hU (by simp)
-  have hsR : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ r) U := hrs.fderiv_of_isOpen hU (by simp)
-  have hdD := ((hsD.contDiffAt (hU.mem_nhds (hKU (hr hx)))).differentiableAt (by simp))
-  have hdR2 := ((hsR.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp))
-  have hh := (hdD.hasFDerivAt.comp x hdR.hasFDerivAt).clm_comp hdR2.hasFDerivAt
-  change HasFDerivAt (fun z => (fderiv ℝ f (r z)).comp (fderiv ℝ r z)) _ x at hh
-  have hv : fderiv ℝ f=ᶠ[𝓝 x] fun z => (fderiv ℝ f (r z)).comp (fderiv ℝ r z) := by
-    filter_upwards [hU.mem_nhds hx] with z hz
-    exact fderiv_radial_comp hU hKU hr hrs hf heq hz
-  rw [hv.fderiv_eq,hh.fderiv]
-  simp only [_root_.add_apply,ContinuousLinearMap.comp_apply,ContinuousLinearMap.compL_apply,
-    ContinuousLinearMap.flip_apply,Function.comp_apply]
-  ring
-
 lemma radialGradient_dot (S : CompactT2HorizonShell3) (q v : Vec4) :
     fderiv ℝ S.r_fn q v=@inner ℝ Vec4 _ (S.gradR4 q) v := by
   rw [chart4_frame v,map_sum]

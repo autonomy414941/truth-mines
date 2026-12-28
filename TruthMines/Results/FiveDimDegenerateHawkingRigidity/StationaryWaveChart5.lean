@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingOrbitDifferential5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingStationaryFlowDifferential5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingPullbackVacuum5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExitPackaging5
 

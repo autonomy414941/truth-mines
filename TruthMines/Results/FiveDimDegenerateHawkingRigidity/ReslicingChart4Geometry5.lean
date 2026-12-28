@@ -36,11 +36,6 @@ lemma embedBelt3_4CLM_apply (x : Vec3) : embedBelt3_4CLM x=mkVec4 0 (x 0) (x 1) 
   ext i
   fin_cases i <;> simp [embedBelt3_4CLM,proj3CLM,basisVec4,EuclideanSpace.single,Fin.sum_univ_three,mkVec4]
 
-lemma embedBelt3_4CLM_basis (a : Fin 3) : embedBelt3_4CLM (basisVec3 a)=basisVec4 a.succ := by
-  rw [embedBelt3_4CLM_apply]
-  ext i
-  fin_cases a <;> fin_cases i <;> simp [mkVec4,basisVec3,basisVec4,EuclideanSpace.single]
-
 lemma embed04_basis (a : Fin 4) : embed04CLM (basisVec4 a)=basisVec5 a.succ := by
   rw [embed04CLM_apply]
   ext i
@@ -63,13 +58,6 @@ lemma collarBeltChart4_smooth (S : CompactT2HorizonShell3) :
     ContDiffOn ℝ (⊤ : ℕ∞) (collarBeltChart4 S) (collarBelt4Box S) :=
   spatialProj45CLM.contDiff.comp_contDiffOn ((contDiffOn_collarBeltChart5 S).comp
     embed04CLM.contDiff.contDiffOn (fun _ h => h))
-
-lemma collarBeltChart4_maps (S : CompactT2HorizonShell3) :
-    MapsTo (collarBeltChart4 S) (collarBelt4Box S) S.U_shell := by
-  intro x hx
-  unfold collarBeltChart4
-  rw [spatialProj45CLM_apply]
-  exact mapsTo_collarBeltChart5 S hx
 
 lemma embedBelt3_4_mem (S : CompactT2HorizonShell3) {x : Vec3} (hx : x∈beltDomain3) :
     embedBelt3_4CLM x∈collarBelt4Box S := by
@@ -143,34 +131,9 @@ lemma chart4Col_tangent (S : CompactT2HorizonShell3) {x : Vec3} (hx : x∈beltDo
 def ambientSectionMetric (S : CompactT2HorizonShell3) (g : Sym2Field5) (q : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
   S.sectionGramMat4 g (embed4_5 0 q)
 
-lemma ambientSectionMetric_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
-    (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) (i j : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q => ambientSectionMetric S g q i j) S.U_shell :=
-  (contDiffOn_sectionGramMat4_entry S hg.smooth i j).comp embedSection_smooth.contDiffOn (embedSection_maps S)
-
-lemma ambientSectionMetric_symm {S : CompactT2HorizonShell3} {g : Sym2Field5}
-    (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) {q : Vec4} (hq : q∈S.U_shell) :
-    (ambientSectionMetric S g q).IsSymm := by
-  ext i j
-  change ambientSectionMetric S g q j i=ambientSectionMetric S g q i j
-  unfold ambientSectionMetric CompactT2HorizonShell3.sectionGramMat4
-  rw [mul_comm (S.gradR4 (proj4 (embed4_5 0 q)) j),bilinForm5_symm (hg.lorentzian _ (embedSection_maps S hq)).isSymm]
-
 def chart4PullbackMetric (S : CompactT2HorizonShell3) (g : Sym2Field5) (w : Vec4) :
     Matrix (Fin 4) (Fin 4) ℝ :=
   (chart4Jac S w).transpose * ambientSectionMetric S g (collarBeltChart4 S w) * chart4Jac S w
-
-lemma chart4PullbackMetric_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
-    (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) (i j : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun w => chart4PullbackMetric S g w i j) (collarBelt4Box S) := by
-  have hJ (i j : Fin 4) : ContDiffOn ℝ (⊤ : ℕ∞) (fun w => chart4Jac S w i j) (collarBelt4Box S) :=
-    smooth_jacobian_entry basisVec4 proj4CLM (isOpen_collarBelt4Box S) (collarBeltChart4_smooth S) i j
-  have hG (i j : Fin 4) : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun w => ambientSectionMetric S g (collarBeltChart4 S w) i j) (collarBelt4Box S) :=
-    (ambientSectionMetric_smooth hg i j).comp (collarBeltChart4_smooth S) (collarBeltChart4_maps S)
-  unfold chart4PullbackMetric
-  simp only [Matrix.mul_apply,Matrix.transpose_apply]
-  exact ContDiffOn.sum fun k _ => (ContDiffOn.sum fun l _ => (hJ l i).mul (hG l k)).mul (hJ k j)
 
 end UnadaptedReslicing
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

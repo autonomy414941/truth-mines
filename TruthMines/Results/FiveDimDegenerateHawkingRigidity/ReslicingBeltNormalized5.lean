@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingMeanGravity5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.UnadaptedSpatialRicci5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.UnadaptedSpatialGeometry5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 
 @[expose] public noncomputable section
@@ -60,11 +60,6 @@ lemma normalizedBeltF_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω�
   (firstPrimitiveBelt_smooth (beltBeta_smooth D 1) (beltBeta_smooth D 2)).add
     ((averageBelt_smooth (beltExp_smooth D)).log fun _ hx => (beltExp_average_pos D hx).ne')
 
-lemma normalizedBeltA_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (normalizedBeltA S g) beltDomain3 :=
-  (normalizedBeltF_smooth D).neg.exp
-
 lemma normalizedBeltF_periodic {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂) :
     beltPeriodic (normalizedBeltF S g) := by
@@ -115,69 +110,6 @@ lemma normalizedBeltF_drift {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁
   change fderiv ℝ F x w + _ * fderiv ℝ m x w=_
   rw [firstBeltPrimitive_drift D hx,vacuum_alpha_torus_average_zero D x hx,hmzero]
   ring
-
-lemma normalizedBeltA_drift {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂)
-    {x : Vec3} (hx : x∈beltDomain3) :
-    fderiv ℝ (normalizedBeltA S g) x (angularVector Ω₁ Ω₂)=
-      -(normalizedBeltA S g x)*beltAlpha S g x := by
-  let F := normalizedBeltF S g
-  have hd := ((normalizedBeltF_smooth D).contDiffAt (isOpen_beltDomain3.mem_nhds hx)).differentiableAt (by simp)
-  have hh := hd.hasFDerivAt.neg.exp
-  change HasFDerivAt (normalizedBeltA S g) _ x at hh
-  rw [hh.fderiv]
-  simp [normalizedBeltA,normalizedBeltF_drift D hx,smul_eq_mul]
-
-/-- The radial derivative of the original (unadapted) spatial metric. -/
-def transverseJ (S : CompactT2HorizonShell3) (g : Sym2Field5) (x : Vec3) (a b : Fin 3) : ℝ :=
-  (1/2:ℝ)*pderiv5 1 (fun w => collarBeltMetric5 S g w (spatialIdx5 b) (spatialIdx5 a))
-    (embedBelt3_5CLM x)
-
-lemma transverseJ_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂) (a b : Fin 3) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => transverseJ S g x a b) beltDomain3 :=
-  contDiffOn_const.mul ((contDiffOn_pderiv5_of_isOpen (isOpen_collarBeltBox5 S)
-    (contDiffOn_collarBeltMetric5 S D.vacuum.smooth (spatialIdx5 b) (spatialIdx5 a)) 1).comp
-      embedBelt3_5CLM.contDiff.contDiffOn fun _ hx => (embedBelt3_5_mem_collarBeltRegSet5 D hx).1.1)
-
-lemma vacuum_transverseJ_equation {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂)
-    {x : Vec3} (hx : x∈beltDomain3) (a b : Fin 3) :
-    fderiv ℝ (fun y => transverseJ S g y a b) x (angularVector Ω₁ Ω₂) -
-      beltAlpha S g x*transverseJ S g x a b = -(1/2:ℝ)*nativeHorizonTensor S g x a b := by
-  let z := embedBelt3_5CLM x
-  obtain ⟨hz,hz1⟩ := embedBelt3_5_mem_collarBeltRegSet5 D hx
-  have hz0 : z 0=0 := by simp [z,embedBelt3_5CLM_eq_mkVec5,mkVec5]
-  let J := pderiv5 1 (fun w => collarBeltMetric5 S g w (spatialIdx5 b) (spatialIdx5 a))
-  have hJ : ContDiffOn ℝ (⊤ : ℕ∞) J (collarBeltBox5 S) :=
-    contDiffOn_pderiv5_of_isOpen (isOpen_collarBeltBox5 S) (contDiffOn_collarBeltMetric5 S D.vacuum.smooth _ _) 1
-  have hr := ricci5_collarBeltMetric5_horizon_spatial_spatial D hz hz1 hz0 a b
-  rw [ricci5_collarBeltMetric5_eq_zero D hz,projBelt5_3_embedBelt3_5] at hr
-  have hs := helixDerivative_of_shiftInvariant S Ω₁ Ω₂ hJ
-    (fun t w hw => radialJet_helixInvariant D t hw (spatialIdx5 b) (spatialIdx5 a)) hz.1
-  have hd := ((hJ.comp embedBelt3_5CLM.contDiff.contDiffOn (fun _ h =>
-    (embedBelt3_5_mem_collarBeltRegSet5 D h).1.1)).contDiffAt
-    (isOpen_beltDomain3.mem_nhds hx)).differentiableAt (by simp)
-  have hder : fderiv ℝ (fun y => transverseJ S g y a b) x (angularVector Ω₁ Ω₂)=
-      (1/2:ℝ)*(Ω₁*pderiv5 3 J z+Ω₂*pderiv5 4 J z) := by
-    change fderiv ℝ (fun y => (1/2:ℝ)*J (embedBelt3_5CLM y)) x _=_
-    have hh := hd.hasFDerivAt.const_mul (1/2:ℝ)
-    change HasFDerivAt (fun y => (1/2:ℝ)*J (embedBelt3_5CLM y)) _ x at hh
-    rw [hh.fderiv]
-    simp only [_root_.smul_apply,smul_eq_mul]
-    rw [fderiv_eval_angular]
-    change (1/2:ℝ)*(Ω₁*pderiv3 1 (fun y => J (embedBelt3_5CLM y)) x+
-      Ω₂*pderiv3 2 (fun y => J (embedBelt3_5CLM y)) x)=_
-    rw [pderiv3_comp_embedBelt (isOpen_collarBeltBox5 S) hJ hz.1,
-      pderiv3_comp_embedBelt (isOpen_collarBeltBox5 S) hJ hz.1]
-    rfl
-  rw [hder]
-  change pderiv5 0 J z= -Ω₁*pderiv5 3 J z-Ω₂*pderiv5 4 J z at hs
-  change 0= -pderiv5 0 J z+nativeHorizonTensor S g x a b+
-    (1/2:ℝ)*pderiv5 1 (fun w => collarBeltMetric5 S g w 0 0) z*J z at hr
-  change (1/2:ℝ)*(Ω₁*pderiv5 3 J z+Ω₂*pderiv5 4 J z)-
-    (-(1/2:ℝ)*pderiv5 1 (fun w => collarBeltMetric5 S g w 0 0) z)*((1/2:ℝ)*J z)=_
-  linarith [hr,hs]
 
 end UnadaptedReslicing
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

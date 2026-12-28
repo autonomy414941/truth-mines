@@ -323,21 +323,6 @@ lemma christoffel5_collarBeltMetric5_zero {S : CompactT2HorizonShell3} {g : Sym2
       (pderiv5_collarBeltMetric5_one_eq_zero D hw.1 ν μ).2]
   ring
 
-lemma christoffel5_collarBeltMetric5_one_one {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂)
-    {w : Vec5} (hw : w ∈ collarBeltRegSet5 S g) (σ : Fin 5) :
-    christoffel5 (collarBeltMetric5 S g) w σ 1 1 = 0 := by
-  unfold christoffel5 Coordinate.christoffel
-  suffices h0 : ∑ k : Fin 5, (collarBeltMetric5 S g w)⁻¹ σ k *
-      (pderiv5 1 (fun u => collarBeltMetric5 S g u 1 k) w +
-        pderiv5 1 (fun u => collarBeltMetric5 S g u 1 k) w -
-        pderiv5 k (fun u => collarBeltMetric5 S g u 1 1) w) = 0 by
-    change (1 / 2 : ℝ) * _ = 0; rw [h0, mul_zero]
-  refine Finset.sum_eq_zero fun k _ => ?_
-  rw [(pderiv5_collarBeltMetric5_one_eq_zero D hw.1 1 k).1,
-      (pderiv5_collarBeltMetric5_one_eq_zero D hw.1 k 1).1]
-  ring
-
 lemma pderiv5_tangential_collarBeltMetric5_zero_row_col
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimUnadaptedDegenerateHorizonData S g Ω₁ Ω₂)

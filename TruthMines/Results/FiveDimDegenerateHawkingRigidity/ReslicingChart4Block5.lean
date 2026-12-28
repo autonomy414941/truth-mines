@@ -97,46 +97,5 @@ lemma chart4PullbackMetric_atSection (S : CompactT2HorizonShell3) (g : Sym2Field
     rw [hv a,hv b]
     simp [blockDiag13Mat4,CompactT2HorizonShell3.sectionChartMetric3,q,sectionChartPoint]
 
-lemma blockDiag13Mat4_inv {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.det≠0) :
-    (blockDiag13Mat4 A)⁻¹=blockDiag13Mat4 A⁻¹ := by
-  have hm : blockDiag13Mat4 A*blockDiag13Mat4 A⁻¹=1 := by
-    have hAi := Matrix.mul_nonsing_inv A (isUnit_iff_ne_zero.mpr hA)
-    ext i j
-    refine Fin.cases ?_ (fun a => ?_) i <;> refine Fin.cases ?_ (fun b => ?_) j
-    · simp [Matrix.mul_apply,blockDiag13Mat4]
-    · simp [Matrix.mul_apply,Fin.sum_univ_succ,blockDiag13Mat4,Ne.symm (Fin.succ_ne_zero b)]
-    · simp [Matrix.mul_apply,blockDiag13Mat4]
-    · simpa [Matrix.mul_apply,Fin.sum_univ_succ,blockDiag13Mat4,Matrix.one_apply] using congr_fun (congr_fun hAi a) b
-  have hh : IsUnit (blockDiag13Mat4 A).det := by rw [blockDiag13Mat4_det]; exact isUnit_iff_ne_zero.mpr hA
-  calc
-    (blockDiag13Mat4 A)⁻¹=(blockDiag13Mat4 A)⁻¹*1 := by simp
-    _=(blockDiag13Mat4 A)⁻¹*(blockDiag13Mat4 A*blockDiag13Mat4 A⁻¹) := by rw [hm]
-    _=blockDiag13Mat4 A⁻¹ := by rw [←mul_assoc,Matrix.nonsing_inv_mul _ hh,one_mul]
-
-lemma pderiv3_comp_embedBelt4 {f : Vec4→ℝ} {U : Set Vec4} (hU : IsOpen U)
-    (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) {x : Vec3} (hx : embedBelt3_4CLM x∈U) (a : Fin 3) :
-    pderiv3 a (fun y => f (embedBelt3_4CLM y)) x=
-      pderiv4 a.succ f (embedBelt3_4CLM x) := by
-  have hd := (hf.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
-  have h := hd.hasFDerivAt.comp x embedBelt3_4CLM.hasFDerivAt
-  change fderiv ℝ (f ∘ (embedBelt3_4CLM : Vec3→Vec4)) x (basisVec3 a)=
-    fderiv ℝ f (embedBelt3_4CLM x) (basisVec4 a.succ)
-  rw [h.fderiv,ContinuousLinearMap.comp_apply,embedBelt3_4CLM_basis]
-
-lemma chart4PullbackMetric_tangential_deriv
-    {S : CompactT2HorizonShell3} {g : Sym2Field5}
-    (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5)
-    {x : Vec3} (hx : x∈beltDomain3) (a b c : Fin 3) :
-    pderiv4 a.succ (fun w => chart4PullbackMetric S g w b.succ c.succ) (embedBelt3_4CLM x)=
-      pderiv3 a (fun y => S.sectionChartMetric3 g y b c) x := by
-  rw [←pderiv3_comp_embedBelt4 (isOpen_collarBelt4Box S) (chart4PullbackMetric_smooth hg _ _) (embedBelt3_4_mem S hx)]
-  have hev : (fun y => chart4PullbackMetric S g (embedBelt3_4CLM y) b.succ c.succ)=ᶠ[𝓝 x]
-      (fun y => S.sectionChartMetric3 g y b c) := by
-    filter_upwards [isOpen_beltDomain3.mem_nhds hx] with y hy
-    rw [chart4PullbackMetric_atSection S g hy]
-    simp [blockDiag13Mat4]
-  unfold pderiv3 Coordinate.partialAlong
-  rw [hev.fderiv_eq]
-
 end UnadaptedReslicing
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

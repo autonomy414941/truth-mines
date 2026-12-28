@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingHessianLinear5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingNativePaths5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingSectionRotation5
 
 @[expose] public noncomputable section
 
