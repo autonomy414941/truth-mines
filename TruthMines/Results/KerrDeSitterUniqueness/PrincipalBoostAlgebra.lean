@@ -5,6 +5,7 @@ import Mathlib.Tactic
 
 /-! # Exact real boost identities used in Carter-frame separation -/
 
+public section
 namespace TruthMines.Results.KerrDeSitterUniqueness.TypeD
 
 theorem radial_boost_algebra {e f u v a B bx:ℝ}(ef:e*f=1)
