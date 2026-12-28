@@ -42520,5 +42520,617 @@ private theorem d5ActualNodalJet_left
 
 end ActualNodalJetLaws
 
+
+section ActualCrossingAnnihilators
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "R₂" => RR (p i,p j)
+local notation "S" => d5CubicRing (RR p)
+local notation "S₂" => d5CubicRing R₂
+local notation "H" => d5ActualRelativeH2 D p
+local notation "ι" => d5CubicMap (d5ActualNodePlaneLift p n)
+local notation "x" => d5CubicConstant (d5AffineCoordinate p i)
+local notation "y" => d5CubicConstant (d5AffineCoordinate p j)
+local notation "z" => d5CubicConstant (d5AffineCoordinate p k)
+local notation "t" => d5CubicParam (RR p)
+local notation "t₂" => d5CubicParam R₂
+local notation "V" => Fin 2→S₂
+local notation "Mat" => Matrix (Fin 2) (Fin 2)
+open Matrix
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 3500000
+
+private local instance : Module S H:=d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5Crossing_other_top_annihilator (s a b:S) (u v:H)
+    (h:(s-t*a) • v=(t*b) • u):
+    (t^2*s) • v=0:=by
+  have h' := congrArg (fun m:H=>t^2 • m) h
+  simp only [←mul_smul] at h'
+  rw [show t^2*(s-t*a)=t^2*s-t^3*a by ring,show t^2*(t*b)=t^3*b by ring,
+    d5CubicParam_cube] at h'
+  simp only [zero_mul,sub_zero,zero_smul] at h'
+  exact h'
+
+private theorem d5Crossing_relation_from_neg {R K:Type} [CommRing R] [AddCommGroup K] [Module R K]
+    (a c:R) (u v:K) (h:a • u+(-c) • v=0):a • u=c • v:=by
+  rw [neg_smul,←sub_eq_add_neg,sub_eq_zero] at h
+  exact h
+
+private theorem d5Crossing_relation_from_neg_swap {R K:Type} [CommRing R] [AddCommGroup K] [Module R K]
+    (a c:R) (u v:K) (h:(-c) • v+a • u=0):a • u=c • v:=
+  d5Crossing_relation_from_neg a c u v ((add_comm _ _).trans h)
+
+private structure d5ActualCrossingFourRelations where
+  b₀:H
+  b₁:H
+  A:Mat S₂
+  P:Mat S₂
+  P':Mat S₂
+  generates:∀ m:H,∃ r s:S,r • b₀+s • b₁=m
+  commute:(t₂ • P)*(Matrix.diagonal ![d5CubicConstant (d5ActualNodePlaneY p n),
+    d5CubicConstant (d5ActualNodePlaneX p n)]-t₂ • A)=
+    (Matrix.diagonal ![d5CubicConstant (d5ActualNodePlaneY p n),
+    d5CubicConstant (d5ActualNodePlaneX p n)]-t₂ • A)*(t₂ • P')
+  xrel:(x-t*ι (A 1 1)) • b₁=(t*ι (A 0 1)) • b₀
+  yrel:(y-t*ι (A 0 0)) • b₀=(t*ι (A 1 0)) • b₁
+  zrel₀:z • b₀=(t*ι (P 0 0)) • b₀+(t*ι (P 1 0)) • b₁
+  zrel₁:z • b₁=(t*ι (P 1 1)) • b₁+(t*ι (P 0 1)) • b₀
+
+private theorem d5ActualCrossing_fourRelations
+    (hn:∀ r,¬d5ActualNodeSupport r p) (hs:d5ActualCurveSupport n p)
+    (hs':d5ActualCurveSupport (d5NodeNext n) p):
+    Nonempty (d5ActualCrossingFourRelations D p n):=by
+  obtain ⟨b₀,b₁,L,Z,Z',U,W,hb₀,hb₁,hgen,hE,hZ,hZ',hact,hcomm⟩:=
+    d5ActualCrossingH2_presentation D p n hn hs hs'
+  let A:=LinearMap.toMatrix' L
+  let P:=LinearMap.toMatrix' U
+  let P':=LinearMap.toMatrix' W
+  have hcomm':(t₂ • U).comp (d5CubicDiagonal (d5ActualNodePlaneY p n) (d5ActualNodePlaneX p n)-t₂ • L)=
+      (d5CubicDiagonal (d5ActualNodePlaneY p n) (d5ActualNodePlaneX p n)-t₂ • L).comp (t₂ • W):=by
+    rw [←hZ,←hZ'];exact hcomm
+  have he:=d5CrossingLinearComm_matrix (d5ActualNodePlaneY p n) (d5ActualNodePlaneX p n) L U W hcomm'
+  let e₀:V:=Pi.single 0 1
+  let e₁:V:=Pi.single 1 1
+  let φ:=d5ActualCrossingGenerator D p n b₀ b₁
+  let K:=d5CubicDiagonal (d5ActualNodePlaneY p n) (d5ActualNodePlaneX p n)-t₂ • L
+  have h₀:φ (K e₀)=0:=(hE (K e₀)).mpr ⟨e₀,rfl⟩
+  have h₁:φ (K e₁)=0:=(hE (K e₁)).mpr ⟨e₁,rfl⟩
+  have heL (r s:Fin 2):L (Pi.single s 1) r=A r s:=(LinearMap.toMatrix'_apply L r s).symm
+  have heP (r s:Fin 2):U (Pi.single s 1) r=P r s:=(LinearMap.toMatrix'_apply U r s).symm
+  have e00:e₀ 0=1:=Pi.single_eq_same _ _
+  have e01:e₀ 1=0:=Pi.single_eq_of_ne (by decide:(1:Fin 2)≠0) (1:S₂)
+  have e10:e₁ 0=0:=Pi.single_eq_of_ne (by decide:(0:Fin 2)≠1) (1:S₂)
+  have e11:e₁ 1=1:=Pi.single_eq_same _ _
+  have hK00:(K e₀) 0=d5CubicConstant (d5ActualNodePlaneY p n)-t₂*A 0 0:=by
+    change d5CubicConstant (d5ActualNodePlaneY p n)*e₀ 0-t₂*L e₀ 0=_
+    rw [e00,mul_one,heL]
+  have hK10:(K e₀) 1= -(t₂*A 1 0):=by
+    change d5CubicConstant (d5ActualNodePlaneX p n)*e₀ 1-t₂*L e₀ 1=_
+    rw [e01,mul_zero,zero_sub,heL]
+  have hK01:(K e₁) 0= -(t₂*A 0 1):=by
+    change d5CubicConstant (d5ActualNodePlaneY p n)*e₁ 0-t₂*L e₁ 0=_
+    rw [e10,mul_zero,zero_sub,heL]
+  have hK11:(K e₁) 1=d5CubicConstant (d5ActualNodePlaneX p n)-t₂*A 1 1:=by
+    change d5CubicConstant (d5ActualNodePlaneX p n)*e₁ 1-t₂*L e₁ 1=_
+    rw [e11,mul_one,heL]
+  have hmap00:ι ((K e₀) 0)=y-t*ι (A 0 0):=by
+    rw [hK00,map_sub,map_mul,d5CubicMap_param,d5CubicMap_constant,d5ActualNodePlaneLift_y]
+  have hmap10:ι ((K e₀) 1)= -(t*ι (A 1 0)):=by rw [hK10,map_neg,map_mul,d5CubicMap_param]
+  have hmap01:ι ((K e₁) 0)= -(t*ι (A 0 1)):=by rw [hK01,map_neg,map_mul,d5CubicMap_param]
+  have hmap11:ι ((K e₁) 1)=x-t*ι (A 1 1):=by
+    rw [hK11,map_sub,map_mul,d5CubicMap_param,d5CubicMap_constant,d5ActualNodePlaneLift_x]
+  have h0:(y-t*ι (A 0 0)) • b₀=(t*ι (A 1 0)) • b₁:=by
+    have h:ι ((K e₀) 0) • b₀+ι ((K e₀) 1) • b₁=0:=h₀
+    exact d5Crossing_relation_from_neg _ _ b₀ b₁
+      ((congrArg₂ (fun u v:S=>u • b₀+v • b₁) hmap00 hmap10).symm.trans h)
+  have h1:(x-t*ι (A 1 1)) • b₁=(t*ι (A 0 1)) • b₀:=by
+    have h:ι ((K e₁) 0) • b₀+ι ((K e₁) 1) • b₁=0:=h₁
+    exact d5Crossing_relation_from_neg_swap _ _ b₁ b₀
+      ((congrArg₂ (fun u v:S=>u • b₀+v • b₁) hmap01 hmap11).symm.trans h)
+  have hφ₀:φ e₀=b₀:=by
+    change ι (e₀ 0) • b₀+ι (e₀ 1) • b₁=b₀
+    have a:ι (e₀ 0)=1:=(congrArg ι e00).trans (map_one ι)
+    have b:ι (e₀ 1)=0:=(congrArg ι e01).trans (map_zero ι)
+    exact (congrArg₂ (fun u v:S=>u • b₀+v • b₁) a b).trans
+      ((congrArg₂ (·+·) (one_smul S b₀) (zero_smul S b₁)).trans (add_zero b₀))
+  have hφ₁:φ e₁=b₁:=by
+    change ι (e₁ 0) • b₀+ι (e₁ 1) • b₁=b₁
+    have a:ι (e₁ 0)=0:=(congrArg ι e10).trans (map_zero ι)
+    have b:ι (e₁ 1)=1:=(congrArg ι e11).trans (map_one ι)
+    exact (congrArg₂ (fun u v:S=>u • b₀+v • b₁) a b).trans
+      ((congrArg₂ (·+·) (zero_smul S b₀) (one_smul S b₁)).trans (zero_add b₁))
+  have hZmap (r s:Fin 2):ι (Z (Pi.single s 1) r)=t*ι (P r s):=by
+    rw [hZ]
+    change ι (t₂*U (Pi.single s 1) r)=_
+    rw [heP,map_mul,d5CubicMap_param]
+  have hz0:z • b₀=(t*ι (P 0 0)) • b₀+(t*ι (P 1 0)) • b₁:=by
+    have h:φ (Z e₀)=z • φ e₀:=hact e₀
+    have h' :ι (Z e₀ 0) • b₀+ι (Z e₀ 1) • b₁=z • φ e₀:=h
+    exact (congrArg (fun u:H=>z • u) hφ₀).symm.trans (h'.symm.trans
+      (congrArg₂ (fun u v:S=>u • b₀+v • b₁) (hZmap 0 0) (hZmap 1 0)))
+  have hz1:z • b₁=(t*ι (P 1 1)) • b₁+(t*ι (P 0 1)) • b₀:=by
+    have h:φ (Z e₁)=z • φ e₁:=hact e₁
+    have h':ι (Z e₁ 0) • b₀+ι (Z e₁ 1) • b₁=z • φ e₁:=h
+    exact (congrArg (fun u:H=>z • u) hφ₁).symm.trans (h'.symm.trans
+      ((congrArg₂ (fun u v:S=>u • b₀+v • b₁) (hZmap 0 1) (hZmap 1 1)).trans (add_comm _ _)))
+  have hgens:∀ m:H,∃ r s:S,r • b₀+s • b₁=m:=by
+    intro m
+    obtain ⟨v,hv⟩:=hgen m
+    exact ⟨ι (v 0),ι (v 1),hv⟩
+  exact ⟨⟨b₀,b₁,A,P,P',hgens,he,h1,h0,hz0,hz1⟩⟩
+
+
+private theorem d5ActualCrossingFourRelations.ann_right (F:d5ActualCrossingFourRelations D p n):
+    ((x-t*ι (F.A 1 1))*(y-t*ι (F.A 0 0))-t^2*ι (F.A 1 0)*ι (F.A 0 1)) • F.b₀=0∧
+    ((x-t*ι (F.A 1 1))*(z-t*ι (F.P 0 0))-t^2*ι (F.P 1 0)*ι (F.A 0 1)) • F.b₀=0∧
+    (t^2*x) • F.b₁=0:=by
+  obtain ⟨h₀,h₁⟩:=d5CrossingEliminate_right x y z t
+    (ι (F.A 0 0)) (ι (F.A 0 1)) (ι (F.A 1 0)) (ι (F.A 1 1)) (ι (F.P 0 0)) (ι (F.P 1 0))
+    F.b₀ F.b₁ F.yrel F.xrel F.zrel₀
+  exact ⟨h₀,h₁,d5Crossing_other_top_annihilator D p x _ _ F.b₀ F.b₁ F.xrel⟩
+
+private theorem d5ActualCrossingFourRelations.ann_left (F:d5ActualCrossingFourRelations D p n):
+    ((y-t*ι (F.A 0 0))*(x-t*ι (F.A 1 1))-t^2*ι (F.A 0 1)*ι (F.A 1 0)) • F.b₁=0∧
+    ((y-t*ι (F.A 0 0))*(z-t*ι (F.P 1 1))-t^2*ι (F.P 0 1)*ι (F.A 1 0)) • F.b₁=0∧
+    (t^2*y) • F.b₀=0:=by
+  obtain ⟨h₀,h₁⟩:=d5CrossingEliminate_right y x z t
+    (ι (F.A 1 1)) (ι (F.A 1 0)) (ι (F.A 0 1)) (ι (F.A 0 0)) (ι (F.P 1 1)) (ι (F.P 0 1))
+    F.b₁ F.b₀ F.xrel F.yrel F.zrel₁
+  exact ⟨h₀,h₁,d5Crossing_other_top_annihilator D p y _ _ F.b₁ F.b₀ F.yrel⟩
+
+end ActualCrossingAnnihilators
+
+
+section ActualFiniteRelationPropagation
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I J:Type} [Fintype I] [Fintype J] [Nonempty J]
+variable (D:d5ActualExtensionJetData I)
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+omit [Nonempty J] in
+private theorem d5CubicCoeffFamily.finite_relation_near {U:Set PV} (F:J→d5CubicCoeffFamily U)
+    (hU:IsOpen U) (p:PV) (hp:p∈U)
+    (B:J→d5RelativeFamilyTriple D U) (hB:∀ j,(B j).Closed D hU)
+    (hrel:∀ j,(F j).at hU p hp • (B j).classAt D hU (hB j) p hp=0):
+    ∃ V:Set PV,∃ _hV:IsOpen V,∃ _hpV:p∈V,∃ hVU:V⊆U,
+      ∀ q,∀ hq:q∈V,∀ j,(F j).at hU q (hVU hq) • (B j).classAt D hU (hB j) q (hVU hq)=0:=by
+  choose V hV hpV hVU h using fun j=>d5CubicCoeffFamily.relation_near D (F j) hU p hp (B j) (hB j) (hrel j)
+  let W:=U∩⋂ j,V j
+  have hW:IsOpen W:=hU.inter (isOpen_iInter_of_finite hV)
+  have hpW:p∈W:=⟨hp,Set.mem_iInter.mpr hpV⟩
+  exact ⟨W,hW,hpW,Set.inter_subset_left,fun q hq j=>h j q (Set.mem_iInter.mp hq.2 j)⟩
+
+end ActualFiniteRelationPropagation
+
+section ActualCrossingAnalyticFamilies
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+local notation "J" => Fin 2 × (Fin 2 × Fin 2)
+variable (p:PV) (n:Fin 6)
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "χ" => d5CoeffValue (p i,p j)
+local notation "R₂" => RR (p i,p j)
+local notation "S₂" => d5CubicRing R₂
+local notation "Mat" => Matrix (Fin 2) (Fin 2)
+
+private structure d5ActualCrossingAnalyticData where
+  W:Set (ℂ × ℂ)
+  W_open:IsOpen W
+  pW:(p i,p j)∈W
+  f:J→Fin 3→ℂ × ℂ→ℂ
+  f_smooth:∀ l r,d5CoeffSmooth W (f l r)
+  U:Set PV
+  U_open:IsOpen U
+  pU:p∈U
+  U_plane:U⊆(fun q:PV=>(q i,q j))⁻¹'W
+
+variable {p n} in
+private def d5ActualCrossingAnalyticData.coordinate (A:d5ActualCrossingAnalyticData p n) (r:Fin 3):
+    d5CubicCoeffFamily A.U:=d5CubicCoeffFamily.affine p r A.U
+
+variable {p n} in
+private def d5ActualCrossingAnalyticData.coeff (A:d5ActualCrossingAnalyticData p n) (l:J):
+    d5CubicCoeffFamily A.U:=
+  ⟨fun q=>A.f l 0 (q i,q j),fun q=>A.f l 1 (q i,q j),fun q=>A.f l 2 (q i,q j),
+    ⟨(d5CoeffSmooth_plane (A.f_smooth l 0) i j).1.mono A.U_plane,
+      (d5CoeffSmooth_plane (A.f_smooth l 0) i j).2.mono A.U_plane⟩,
+    ⟨(d5CoeffSmooth_plane (A.f_smooth l 1) i j).1.mono A.U_plane,
+      (d5CoeffSmooth_plane (A.f_smooth l 1) i j).2.mono A.U_plane⟩,
+    ⟨(d5CoeffSmooth_plane (A.f_smooth l 2) i j).1.mono A.U_plane,
+      (d5CoeffSmooth_plane (A.f_smooth l 2) i j).2.mono A.U_plane⟩⟩
+
+private theorem d5ActualCrossingAnalyticData.coeff_at (A:d5ActualCrossingAnalyticData p n)
+    (l:J) (q:PV) (hq:q∈A.U):
+    (A.coeff l).at A.U_open q hq=
+    d5CubicConstant (d5PlaneGermLift q i j (d5CoeffAtPlane A.W_open (A.f_smooth l 0)
+      (q i,q j) (A.U_plane hq)))+
+    d5CubicParam (RR q)*d5CubicConstant (d5PlaneGermLift q i j (d5CoeffAtPlane A.W_open
+      (A.f_smooth l 1) (q i,q j) (A.U_plane hq)))+
+    d5CubicParam (RR q)^2*d5CubicConstant (d5PlaneGermLift q i j (d5CoeffAtPlane A.W_open
+      (A.f_smooth l 2) (q i,q j) (A.U_plane hq))):=by
+  unfold d5ActualCrossingAnalyticData.coeff d5CubicCoeffFamily.at d5CubicAt
+  rw [d5CoeffAt_planeLift i j A.U_open A.W_open (A.f_smooth l 0) A.U_plane,
+      d5CoeffAt_planeLift i j A.U_open A.W_open (A.f_smooth l 1) A.U_plane,
+      d5CoeffAt_planeLift i j A.U_open A.W_open (A.f_smooth l 2) A.U_plane]
+
+variable {p n} in
+/-- In each row, the first two relations eliminate the other generator;
+the third is the top-degree annihilator of this generator. -/
+private def d5ActualCrossingAnalyticData.relation (A:d5ActualCrossingAnalyticData p n)
+    (s:Fin 2) (r:Fin 3):d5CubicCoeffFamily A.U:=
+  let t:=d5CubicCoeffFamily.param A.U
+  let x:=A.coordinate (if s=0 then i else j)
+  let y:=A.coordinate (if s=0 then j else i)
+  let z:=A.coordinate k
+  let B:=A.coeff (0,s,s)
+  let C:=A.coeff (0,1-s,s)
+  let E:=A.coeff (0,s,1-s)
+  let F:=A.coeff (0,1-s,1-s)
+  let P:=A.coeff (1,s,s)
+  let Q:=A.coeff (1,1-s,s)
+  ![(((x.sub (t.mul F)).mul (y.sub (t.mul B))).sub (((t.mul t).mul C).mul E)),
+    (((x.sub (t.mul F)).mul (z.sub (t.mul P))).sub (((t.mul t).mul Q).mul E)),
+    (t.mul t).mul y] r
+
+variable {p n} in
+private theorem d5ActualCrossingAnalyticData.relation_at (A:d5ActualCrossingAnalyticData p n)
+    (q:PV) (hq:q∈A.U) (s:Fin 2) (r:Fin 3):
+    let t:=d5CubicParam (RR q)
+    let x:=(A.coordinate (if s=0 then d5ProbeDir n else d5CyclicDirNext (d5ProbeDir n))).at A.U_open q hq
+    let y:=(A.coordinate (if s=0 then d5CyclicDirNext (d5ProbeDir n) else d5ProbeDir n)).at A.U_open q hq
+    let z:=(A.coordinate (d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n)))).at A.U_open q hq
+    let M (l:J):=(A.coeff l).at A.U_open q hq
+    (A.relation s r).at A.U_open q hq=
+    ![(x-t*M (0,1-s,1-s))*(y-t*M (0,s,s))-t^2*M (0,1-s,s)*M (0,s,1-s),
+      (x-t*M (0,1-s,1-s))*(z-t*M (1,s,s))-t^2*M (1,1-s,s)*M (0,s,1-s),
+      t^2*y] r:=by
+  dsimp only
+  fin_cases r <;>
+    simp [d5ActualCrossingAnalyticData.relation,d5CubicCoeffFamily.sub_at,
+      d5CubicCoeffFamily.mul_at,d5CubicCoeffFamily.param_at,pow_two]
+
+private theorem d5CubicPlaneRep_residue_value {W:Set (ℂ × ℂ)} (hW:IsOpen W) (hW0:(p i,p j)∈W)
+    (f:Fin 3→ℂ × ℂ→ℂ) (hf:∀ r,d5CoeffSmooth W (f r)) (a:S₂)
+    (ha:a=d5CubicConstant (d5CoeffAtPlane hW (hf 0) (p i,p j) hW0)+
+      d5CubicParam R₂*d5CubicConstant (d5CoeffAtPlane hW (hf 1) (p i,p j) hW0)+
+      d5CubicParam R₂^2*d5CubicConstant (d5CoeffAtPlane hW (hf 2) (p i,p j) hW0)):
+    χ (d5CubicResidue a)=f 0 (p i,p j):=by
+  rw [ha]
+  simp only [map_add,map_mul,map_pow,d5CubicResidue_constant,d5CubicResidue_param,
+    zero_mul,add_zero,zero_pow (by norm_num:2≠0)]
+  rfl
+
+end ActualCrossingAnalyticFamilies
+
+
+section ActualCrossingPropagation
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+local notation "J" => Fin 2 × (Fin 2 × Fin 2)
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p:PV) (n:Fin 6)
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "R₂" => RR (p i,p j)
+local notation "S₂" => d5CubicRing R₂
+local notation "χ" => d5CoeffValue (p i,p j)
+local notation "S" => d5CubicRing (RR p)
+local notation "ι" => d5CubicMap (d5ActualNodePlaneLift p n)
+local notation "H" => d5ActualRelativeH2 D p
+local notation "Mat" => Matrix (Fin 2) (Fin 2)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 3500000
+private local instance (q:PV):Module (d5CubicRing (RR q)) (d5ActualRelativeH2 D q):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D q)
+
+/-- Actual analytic model of a separate crossing, with the two eliminated
+equations on each punctured branch. The off-diagonal constraint is forced
+by the original commuting relation at the centre, not imposed on the model. -/
+private theorem d5ActualCrossingAnalyticData_exists
+    (hn:∀ r,¬d5ActualNodeSupport r p) (hs:d5ActualCurveSupport n p)
+    (hs':d5ActualCurveSupport (d5NodeNext n) p):
+    ∃ A:d5ActualCrossingAnalyticData p n,
+      (A.f (1,0,0) 0 (p i,p j)≠A.f (1,1,1) 0 (p i,p j)→
+        A.f (0,0,1) 0 (p i,p j)=0∧A.f (0,1,0) 0 (p i,p j)=0)∧
+      A.f (1,0,1) 0 (p i,p j)=0∧A.f (1,1,0) 0 (p i,p j)=0∧
+      ∀ q,∀ hq:q∈A.U,∀ s:Fin 2,
+      ∀ m:Fin 6,m=(if s=0 then n else d5NodeNext n)→
+      d5ProbeDir m=(if s=0 then i else j)→
+      q (d5ProbeDir m)≠p (d5ProbeDir m)→
+      ∀ hnode:∀ r,¬d5ActualNodeSupport r q,
+      ∀ hsq:d5ActualCurveSupport m q,∀ ho:∀ l,l≠m→¬d5ActualCurveSupport l q,
+      ∀ r:Fin 3,d5ActualSmoothEvaluation D q m hnode hsq ho ((A.relation s r).at A.U_open q hq)=0:=by
+  obtain ⟨F⟩:=d5ActualCrossing_fourRelations D p n hn hs hs'
+  let b₀:=F.b₀
+  let b₁:=F.b₁
+  let L:=F.A
+  let P:=F.P
+  let P':=F.P'
+  have hgen:=F.generates
+  have hcomm:=F.commute
+  obtain ⟨hR0,hRz,hRt⟩:=d5ActualCrossingFourRelations.ann_right D p n F
+  obtain ⟨hL0,hLz,hLt⟩:=d5ActualCrossingFourRelations.ann_left D p n F
+  let b:Fin 2→H:=![b₀,b₁]
+  let c:J→S₂:=fun l=>if l.1=0 then L l.2.1 l.2.2 else P l.2.1 l.2.2
+  obtain ⟨W,hW,hpW,f,hf,hrep⟩:=d5CubicPlaneFiniteRep (p i,p j) c
+  obtain ⟨V,hV,hpV,B₀,B₁,hB₀,hB₁,hrepB₀,hrepB₁⟩:=d5ActualRelative_pair_rep D p b₀ b₁
+  let U:=V∩((fun q:PV=>(q i,q j))⁻¹'W)
+  let hU:=hV.inter (hW.preimage (d5PlaneProjection i j).continuous)
+  let hpU:p∈U:=⟨hpV,hpW⟩
+  let hUV:U⊆V:=Set.inter_subset_left
+  let N:d5ActualCrossingAnalyticData p n:=⟨W,hW,hpW,f,hf,U,hU,hpU,Set.inter_subset_right⟩
+  let C₀:=B₀.restrict D hUV
+  let C₁:=B₁.restrict D hUV
+  let hC₀:=hB₀.restrict D hV hU hUV B₀
+  let hC₁:=hB₁.restrict D hV hU hUV B₁
+  have hc₀:C₀.classAt D hU hC₀ p hpU=b₀:=
+    (d5RelativeFamilyTriple.classAt_restrict D hV hU hUV B₀ hB₀ p hpU).trans hrepB₀
+  have hc₁:C₁.classAt D hU hC₁ p hpU=b₁:=
+    (d5RelativeFamilyTriple.classAt_restrict D hV hU hUV B₁ hB₁ p hpU).trans hrepB₁
+  let C:Fin 2→d5RelativeFamilyTriple D U:=![C₀,C₁]
+  let hC (s:Fin 2):(C s).Closed D hU:=by
+    fin_cases s
+    · exact hC₀
+    · exact hC₁
+  have hc (s:Fin 2):(C s).classAt D hU (hC s) p hpU=b s:=by
+    fin_cases s
+    · exact hc₀
+    · exact hc₁
+  have hcoeff (l:J):(N.coeff l).at hU p hpU=ι (c l):=by
+    rw [d5ActualCrossingAnalyticData.coeff_at p n N l p hpU,hrep l,
+      map_add,map_add,map_mul,map_mul,map_pow,d5CubicMap_param,
+      d5CubicMap_constant,d5CubicMap_constant,d5CubicMap_constant,
+      d5PlaneGermLift_node,d5PlaneGermLift_node,d5PlaneGermLift_node]
+  have hcoeffN (l:J):(N.coeff l).at N.U_open p N.pU=ι (c l):=hcoeff l
+  let x:d5CubicRing (RR p):=d5CubicConstant (d5AffineCoordinate p i)
+  let y:d5CubicRing (RR p):=d5CubicConstant (d5AffineCoordinate p j)
+  let z:d5CubicRing (RR p):=d5CubicConstant (d5AffineCoordinate p k)
+  let t:=d5CubicParam (RR p)
+  have h00:(N.relation 0 0).at hU p hpU=((x-t*ι (L 1 1))*(y-t*ι (L 0 0))-t^2*ι (L 1 0)*ι (L 0 1)):=by
+    change (N.relation _ _).at N.U_open p N.pU=_
+    rw [d5ActualCrossingAnalyticData.relation_at]
+    simp [hcoeffN,d5ActualCrossingAnalyticData.coordinate,
+      d5CubicCoeffFamily.affine_at_center,c,x,y,t,pow_two]
+  have h01:(N.relation 0 1).at hU p hpU=((x-t*ι (L 1 1))*(z-t*ι (P 0 0))-t^2*ι (P 1 0)*ι (L 0 1)):=by
+    change (N.relation _ _).at N.U_open p N.pU=_
+    rw [d5ActualCrossingAnalyticData.relation_at]
+    simp [hcoeffN,d5ActualCrossingAnalyticData.coordinate,
+      d5CubicCoeffFamily.affine_at_center,c,x,z,t,pow_two]
+  have h02:(N.relation 0 2).at hU p hpU=t^2*y:=by
+    change (N.relation _ _).at N.U_open p N.pU=_
+    rw [d5ActualCrossingAnalyticData.relation_at]
+    simp [d5ActualCrossingAnalyticData.coordinate,d5CubicCoeffFamily.affine_at_center,y,t,pow_two]
+  have h10:(N.relation 1 0).at hU p hpU=((y-t*ι (L 0 0))*(x-t*ι (L 1 1))-t^2*ι (L 0 1)*ι (L 1 0)):=by
+    change (N.relation _ _).at N.U_open p N.pU=_
+    rw [d5ActualCrossingAnalyticData.relation_at]
+    simp [hcoeffN,d5ActualCrossingAnalyticData.coordinate,
+      d5CubicCoeffFamily.affine_at_center,c,x,y,t,pow_two]
+  have h11:(N.relation 1 1).at hU p hpU=((y-t*ι (L 0 0))*(z-t*ι (P 1 1))-t^2*ι (P 0 1)*ι (L 1 0)):=by
+    change (N.relation _ _).at N.U_open p N.pU=_
+    rw [d5ActualCrossingAnalyticData.relation_at]
+    simp [hcoeffN,d5ActualCrossingAnalyticData.coordinate,
+      d5CubicCoeffFamily.affine_at_center,c,y,z,t,pow_two]
+  have h12:(N.relation 1 2).at hU p hpU=t^2*x:=by
+    change (N.relation _ _).at N.U_open p N.pU=_
+    rw [d5ActualCrossingAnalyticData.relation_at]
+    simp [d5ActualCrossingAnalyticData.coordinate,d5CubicCoeffFamily.affine_at_center,x,t,pow_two]
+  have hrelation₀ (r:Fin 3):(N.relation 0 r).at hU p hpU •
+      (C 0).classAt D hU (hC 0) p hpU=0:=by
+    fin_cases r
+    · exact (congrArg₂ (fun (c:S) (m:H)=>c • m) h00 (hc 0)).trans hR0
+    · exact (congrArg₂ (fun (c:S) (m:H)=>c • m) h01 (hc 0)).trans hRz
+    · exact (congrArg₂ (fun (c:S) (m:H)=>c • m) h02 (hc 0)).trans hLt
+  have hrelation₁ (r:Fin 3):(N.relation 1 r).at hU p hpU •
+      (C 1).classAt D hU (hC 1) p hpU=0:=by
+    fin_cases r
+    · exact (congrArg₂ (fun (c:S) (m:H)=>c • m) h10 (hc 1)).trans hL0
+    · exact (congrArg₂ (fun (c:S) (m:H)=>c • m) h11 (hc 1)).trans hLz
+    · exact (congrArg₂ (fun (c:S) (m:H)=>c • m) h12 (hc 1)).trans hRt
+  have hrelation (s:Fin 2) (r:Fin 3):(N.relation s r).at hU p hpU •
+      (C s).classAt D hU (hC s) p hpU=0:=by
+    fin_cases s
+    · exact hrelation₀ r
+    · exact hrelation₁ r
+  obtain ⟨Q,hQ,hpQ,hQU,hR⟩:=d5CubicCoeffFamily.finite_relation_near D
+    (fun sr:Fin 2 × Fin 3=>N.relation sr.1 sr.2) hU p hpU
+    (fun sr=>C sr.1) (fun sr=>hC sr.1) (fun sr=>hrelation sr.1 sr.2)
+  have hgen':∀ z:d5CechCentralH2 D.toCentralCechFrameData p,∃ a b:RR p,
+      a • d5ActualRelativeCentralReduce D p (C₀.classAt D hU hC₀ p hpU)+
+      b • d5ActualRelativeCentralReduce D p (C₁.classAt D hU hC₁ p hpU)=z:=by
+    rw [hc₀,hc₁]
+    exact d5ActualClass_pairReduction D p b₀ b₁ hgen
+  obtain ⟨Q₀,hQ₀,hpQ₀,hQ₀U,hD₀⟩:=d5ActualFamily_pair_detect_near D n p hs hU hpU C₀ C₁ hC₀ hC₁ hgen'
+  obtain ⟨Q₁,hQ₁,hpQ₁,hQ₁U,hD₁⟩:=d5ActualFamily_pair_detect_near D (d5NodeNext n) p hs' hU hpU C₀ C₁ hC₀ hC₁ hgen'
+  let E:=Q∩Q₀∩Q₁
+  let hE:=(hQ.inter hQ₀).inter hQ₁
+  let hpE:p∈E:=⟨⟨hpQ,hpQ₀⟩,hpQ₁⟩
+  let hEU:E⊆U:=fun _ h=>hQU h.1.1
+  let N':d5ActualCrossingAnalyticData p n:={N with U:=E,U_open:=hE,pU:=hpE,U_plane:=hEU.trans N.U_plane}
+  have hvalue (l:J):χ (d5CubicResidue (c l))=f l 0 (p i,p j):=
+    d5CubicPlaneRep_residue_value p n hW hpW (f l) (hf l) (c l) (hrep l)
+  have he:=d5CrossingLeading_intertwines (d5ActualNodePlaneY p n) (d5ActualNodePlaneX p n) L P P' hcomm
+  obtain ⟨hP,hP'⟩:=d5ActualCrossingDiagValues p n (P.map d5CubicResidue) (P'.map d5CubicResidue) he
+  have hd (M:Mat S₂):(M.map d5CubicResidue).map χ=M.map (fun x=>χ (d5CubicResidue x)):=rfl
+  rw [hd] at hP hP'
+  have hp₀:χ (d5CubicResidue (P 0 0))=f (1,0,0) 0 (p i,p j):=hvalue (1,0,0)
+  have hp₁:χ (d5CubicResidue (P 1 1))=f (1,1,1) 0 (p i,p j):=hvalue (1,1,1)
+  have hv01:χ (d5CubicResidue (P 0 1))=0:=by
+    have h:=congrArg (fun M:Mat ℂ=>M 0 1) hP
+    simpa [Matrix.diagonal] using h
+  have hv10:χ (d5CubicResidue (P 1 0))=0:=by
+    have h:=congrArg (fun M:Mat ℂ=>M 1 0) hP
+    simpa [Matrix.diagonal] using h
+  refine ⟨N',?_,(hvalue (1,0,1)).symm.trans hv01,(hvalue (1,1,0)).symm.trans hv10,?_⟩
+  · intro dh
+    have hne:χ (d5CubicResidue (P 0 0))≠χ (d5CubicResidue (P 1 1)):=by
+      rw [hp₀,hp₁];exact dh
+    have hx:χ (d5ActualNodePlaneX p n)=0:=by change p i-p i=0;exact sub_self _
+    have hy:χ (d5ActualNodePlaneY p n)=0:=by change p j-p j=0;exact sub_self _
+    obtain ⟨h01,h10⟩:=d5CrossingLeading_strict χ (d5ActualNodePlaneY p n) (d5ActualNodePlaneX p n)
+      hy hx L P P' hcomm _ _ hne hP hP'
+    exact ⟨(hvalue (0,0,1)).symm.trans h01,(hvalue (0,1,0)).symm.trans h10⟩
+  intro q hq s m hm hd hne hnode hsq ho r
+  have hdet:d5ActualRelativeReduction D q (C₀.classAt D hU hC₀ q (hEU hq))≠0∨
+      d5ActualRelativeReduction D q (C₁.classAt D hU hC₁ q (hEU hq))≠0:=by
+    by_cases h:s=0
+    · have hnm:m=n:=by simpa [h] using hm
+      exact hD₀ q hq.1.2 (hnm ▸ hsq) hnode
+    · have hnm:m=d5NodeNext n:=by simpa [h] using hm
+      exact hD₁ q hq.2 (hnm ▸ hsq) hnode
+  let Φ:=d5ActualSmoothEvaluation D q m hnode hsq ho
+  have ht:Φ (d5CubicParam (RR q))=d5JetT:=d5ActualSmoothEvaluation_param D q m hnode hsq ho
+  have hnoth:d5ActualRelativeReduction D q ((C (1-s)).classAt D hU (hC (1-s)) q (hEU hq))=0:=by
+    by_contra hbad
+    have hann:=hR q hq.1.1 (1-s,2)
+    have he:=d5ActualSmoothEvaluation_zero_of_ann D q m hnode hsq ho _ hbad _ hann
+    have hrel:(N.relation (1-s) 2).at N.U_open q (hEU hq)=
+        (d5CubicParam (RR q))^2*(N.coordinate (d5ProbeDir m)).at N.U_open q (hEU hq):=by
+      rw [d5ActualCrossingAnalyticData.relation_at]
+      rw [hd]
+      fin_cases s <;> rfl
+    change Φ ((N.relation (1-s) 2).at N.U_open q (hEU hq))=0 at he
+    rw [hrel,map_mul,map_pow,ht] at he
+    have hval:Φ ((N.coordinate (d5ProbeDir m)).at N.U_open q (hEU hq))=
+        algebraMap ℂ d5JetRing (q (d5ProbeDir m)-p (d5ProbeDir m)):=
+      d5CubicCoeffFamily.affine_eval_tangent D q m hnode hsq ho N.U_open p (hEU hq) _ rfl
+    rw [hval] at he
+    exact hne (sub_eq_zero.mp (d5Jet_mul_cancel_complex d5JetT_square_ne he))
+  have hnsel:d5ActualRelativeReduction D q ((C s).classAt D hU (hC s) q (hEU hq))≠0:=by
+    fin_cases s
+    · exact hdet.resolve_right (fun h=>h hnoth)
+    · exact hdet.resolve_left (fun h=>h hnoth)
+  have er:(N'.relation s r).at N'.U_open q hq=(N.relation s r).at hU q (hEU hq):=by
+    change (N'.relation s r).at N'.U_open q hq=(N.relation s r).at N.U_open q (hEU hq)
+    rw [d5ActualCrossingAnalyticData.relation_at,d5ActualCrossingAnalyticData.relation_at]
+    simp only [d5ActualCrossingAnalyticData.coordinate,d5CubicCoeffFamily.affine_at,
+      d5ActualCrossingAnalyticData.coeff_at]
+  rw [er]
+  exact d5ActualSmoothEvaluation_zero_of_ann D q m hnode hsq ho _ hnsel _ (hR q hq.1.1 (s,r))
+
+end ActualCrossingPropagation
+
+
+section ActualCrossingJetLaws
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+local notation "J" => Fin 2 × (Fin 2 × Fin 2)
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (p q:PV) (n m:Fin 6)
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+variable (A:d5ActualCrossingAnalyticData p n) (hq:q∈A.U)
+variable (hn:∀ r,¬d5ActualNodeSupport r q)
+variable (hs:d5ActualCurveSupport m q) (ho:∀ l,l≠m→¬d5ActualCurveSupport l q)
+local notation "Φ" => d5ActualSmoothEvaluation D q m hn hs ho
+local notation "N" => d5ActualSmoothNormalJet D q m hn hs ho
+set_option quotPrecheck false
+local notation "F" => (fun l:J=>Φ ((A.coeff l).at A.U_open q hq))
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 2400000
+
+private theorem d5ActualCrossingCoeff_eval (s:Fin 2) (l:J)
+    (hd:d5ProbeDir m=(if s=0 then i else j))
+    (ht:(if s=0 then j else i)=d5ActualTransverseK m∨
+      (if s=0 then j else i)=d5ActualTransverseL m):
+    (d5JetUnpack (F l)).1=A.f l 0 (q i,q j)∧
+      (d5JetUnpack (F l)).2.1=
+        A.f l 1 (q i,q j)+
+        deriv (fun z=>A.f l 0 (if s=0 then (q i,z) else (z,q j)))
+          (q (if s=0 then j else i))*(d5JetUnpack (N (if s=0 then j else i))).2.1:=by
+  let u:=if s=0 then j else i
+  let F₀ (h:Fin 3):d5JetRing:=Φ (d5CubicConstant (d5PlaneGermLift q i j
+    (d5CoeffAtPlane A.W_open (A.f_smooth l h) (q i,q j) (A.U_plane hq))))
+  have hE (h:Fin 3):(d5JetUnpack (F₀ h)).1=A.f l h (q i,q j)∧
+      (d5JetUnpack (F₀ h)).2.1=
+        deriv (fun z=>A.f l h (if s=0 then (q i,z) else (z,q j))) (q u)*
+          (d5JetUnpack (N u)).2.1:=by
+    fin_cases s
+    · have hd':d5ProbeDir m=i:=hd
+      have H:=d5ActualSmoothEval_plane_coeffs_reverse D q m hn hs ho j ht (W:=A.W)
+      rw [hd'] at H
+      exact H A.W_open (A.U_plane hq) (A.f_smooth l h)
+    · have hd':d5ProbeDir m=j:=hd
+      have H:=d5ActualSmoothEval_plane_coeffs D q m hn hs ho i ht (U:=A.W)
+      rw [hd'] at H
+      exact H A.W_open (A.U_plane hq) (A.f_smooth l h)
+  have hT:Φ (d5CubicParam (RR q))=d5JetT:=d5ActualSmoothEvaluation_param D q m hn hs ho
+  have hF:F l=F₀ 0+d5JetT*F₀ 1+d5JetT^2*F₀ 2:=by
+    dsimp only [F₀]
+    rw [d5ActualCrossingAnalyticData.coeff_at p n A l q hq,map_add,map_add,map_mul,map_mul,map_pow,hT]
+  rw [hF,map_add,map_add,d5JetUnpack_mul,d5JetUnpack_mul,d5JetUnpack_T,pow_two,
+    d5JetUnpack_mul,d5JetUnpack_T,d5JetTripleMul]
+  simp only [d5JetTripleMul,Prod.fst_add,Prod.snd_add,zero_mul,mul_zero,one_mul,mul_one,zero_add,add_zero]
+  rw [(hE 0).1,(hE 1).1,(hE 0).2]
+  exact ⟨rfl,add_comm _ _⟩
+
+private theorem d5ActualCrossingJet_coefficients
+    (s:Fin 2) (hd:d5ProbeDir m=(if s=0 then i else j))
+    (ht:(if s=0 then j else i)=d5ActualTransverseK m∨
+      (if s=0 then j else i)=d5ActualTransverseL m)
+    (hqx:q (if s=0 then i else j)≠p (if s=0 then i else j))
+    (hqy:q (if s=0 then j else i)=p (if s=0 then j else i))
+    (hqz:q k=p k)
+    (h₀:Φ ((A.relation s 0).at A.U_open q hq)=0)
+    (h₁:Φ ((A.relation s 1).at A.U_open q hq)=0):
+    let x:=q (if s=0 then i else j)-p (if s=0 then i else j)
+    let y:=if s=0 then j else i
+    let h (l:J):=A.f l 0 (q i,q j)
+    let h' (l:J):=A.f l 1 (q i,q j)+
+        deriv (fun z=>A.f l 0 (if s=0 then (q i,z) else (z,q j))) (q y)*h (0,s,s)
+    (d5JetUnpack (N y)).2.1=h (0,s,s)∧
+    (d5JetUnpack (N k)).2.1=h (1,s,s)∧
+    (d5JetUnpack (N y)).2.2=h' (0,s,s)+h (0,1-s,s)*h (0,s,1-s)/x∧
+    (d5JetUnpack (N k)).2.2=h' (1,s,s)+h (1,1-s,s)*h (0,s,1-s)/x:=by
+  let x:=q (if s=0 then i else j)-p (if s=0 then i else j)
+  let y:=if s=0 then j else i
+  have hT:Φ (d5CubicParam (RR q))=d5JetT:=d5ActualSmoothEvaluation_param D q m hn hs ho
+  have hx:Φ ((A.coordinate (if s=0 then i else j)).at A.U_open q hq)=algebraMap ℂ d5JetRing x:=
+    d5CubicCoeffFamily.affine_eval_tangent D q m hn hs ho A.U_open p hq _ hd.symm
+  have hy:Φ ((A.coordinate y).at A.U_open q hq)=N y:=
+    d5CubicCoeffFamily.affine_eval_normal D q m hn hs ho A.U_open p hq _ hqy
+  have hz:Φ ((A.coordinate k).at A.U_open q hq)=N k:=
+    d5CubicCoeffFamily.affine_eval_normal D q m hn hs ho A.U_open p hq _ hqz
+  have hEq₀:(algebraMap ℂ d5JetRing x-d5JetT*F (0,1-s,1-s))*(N y-d5JetT*F (0,s,s))=
+      d5JetT^2*F (0,1-s,s)*F (0,s,1-s):=by
+    simp only [d5ActualCrossingAnalyticData.relation,Matrix.cons_val_zero,d5CubicCoeffFamily.sub_at,
+      d5CubicCoeffFamily.mul_at,d5CubicCoeffFamily.param_at,map_sub,map_mul,hT,hx] at h₀
+    change Φ ((A.coordinate (if s=0 then j else i)).at A.U_open q hq)=N y at hy
+    rw [hy] at h₀
+    linear_combination h₀
+  have hEq₁:(algebraMap ℂ d5JetRing x-d5JetT*F (0,1-s,1-s))*(N k-d5JetT*F (1,s,s))=
+      d5JetT^2*F (1,1-s,s)*F (0,s,1-s):=by
+    simp only [d5ActualCrossingAnalyticData.relation,Matrix.cons_val_one,Matrix.cons_val_zero,d5CubicCoeffFamily.sub_at,
+      d5CubicCoeffFamily.mul_at,d5CubicCoeffFamily.param_at,map_sub,map_mul,hT,hx,hz] at h₁
+    linear_combination h₁
+  obtain ⟨ha,hb,hc,he⟩:=d5CrossingJetCoeff_right (sub_ne_zero.mpr hqx)
+    (N y) (N k) (F (0,s,s)) (F (0,s,1-s)) (F (0,1-s,s)) (F (0,1-s,1-s))
+    (F (1,s,s)) (F (1,1-s,s)) (d5ActualSmooth_normal_residue D q m hn hs ho y)
+    (d5ActualSmooth_normal_residue D q m hn hs ho k) hEq₀ hEq₁
+  let hF:=d5ActualCrossingCoeff_eval D p q n m A hq hn hs ho s
+  rw [(hF (0,s,s) hd ht).1] at ha
+  rw [(hF (1,s,s) hd ht).1] at hb
+  rw [(hF (0,s,s) hd ht).2,(hF (0,1-s,s) hd ht).1,(hF (0,s,1-s) hd ht).1,ha] at hc
+  rw [(hF (1,s,s) hd ht).2,(hF (1,1-s,s) hd ht).1,(hF (0,s,1-s) hd ht).1,ha] at he
+  exact ⟨ha,hb,hc,he⟩
+
+end ActualCrossingJetLaws
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
