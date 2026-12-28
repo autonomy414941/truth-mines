@@ -1,8 +1,9 @@
-import TruthMines.TolerantTverberg.PlanarParabola
-import TruthMines.TolerantTverberg.PentagonLowerBound
-import TruthMines.TolerantTverberg.HyperplaneLifting
-import Mathlib.Tactic.Linarith
+module
 
+public import TruthMines.Results.TolerantTverberg.PlanarParabola
+public import TruthMines.Results.TolerantTverberg.PentagonLowerBound
+public import TruthMines.Results.TolerantTverberg.HyperplaneLifting
+import Mathlib.Tactic.Linarith
 /-!
 # Universal Lower Bound for Tolerant Tverberg Numbers
 
@@ -20,6 +21,8 @@ Mulzer–Stein bounds.
 -/
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace TruthMines.TolerantTverberg
 

@@ -26,7 +26,7 @@ The new cases are all permutations of $(2,3,3)$, $(2,3,4)$, $(2,3,5)$
 and the cases of $(2,2,k)$ with $k>2$ on a summand. For instance, the
 exponent for $(2,3,5)$ is $1/30$.
 [DihedralPoints](../DihedralPoints/README.md) treats the $k$-full sum
-with an explicit saving. [SquarefulTriples](../../SquarefulTriples/README.md)
+with an explicit saving. [SquarefulTriples](../SquarefulTriples/README.md)
 identifies the predicted local factors and a secondary term for $(2,2,2)$.
 Here the constant is a convergent sum of densities. Identifying that sum
 with any separate conjectural formula is outside the result.

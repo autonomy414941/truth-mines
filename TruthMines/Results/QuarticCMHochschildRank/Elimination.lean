@@ -5,8 +5,8 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-public import TruthMines.QuarticCMHochschildRank.TwoPlaceBridge
-public import TruthMines.QuarticCMHochschildRank.WeightBridge
+public import TruthMines.Results.QuarticCMHochschildRank.TwoPlaceBridge
+public import TruthMines.Results.QuarticCMHochschildRank.WeightBridge
 
 /-!
 # Chern–Hankel Elimination of All Sub-`112` Quartic-CM Contraction Strata

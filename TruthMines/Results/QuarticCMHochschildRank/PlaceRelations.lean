@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.QuarticCMHochschildRank.GrassmannBridge
-public import TruthMines.QuarticCMHochschildRank.MatrixModel
+public import TruthMines.Results.QuarticCMHochschildRank.GrassmannBridge
+public import TruthMines.Results.QuarticCMHochschildRank.MatrixModel
 
 /-!
 # Single-Place and Two-Place Exterior-Algebra Identities on `DolbeaultCohomology K 8`

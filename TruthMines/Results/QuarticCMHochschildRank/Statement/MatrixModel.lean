@@ -7,7 +7,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-public import TruthMines.QuarticCMHochschildRank.Basic
+public import TruthMines.Results.QuarticCMHochschildRank.Statement.Basic
 
 /-!
 # Two-Place `36`-Dimensional Subalgebra and Weight-Space Rank Matrices
@@ -65,30 +65,8 @@ def twoPlaceEmbed (u v : K) : TwoPlaceCoh K →ₗ[K] DolbeaultCohomology K 8 wh
   map_smul' c f := by
     simp only [Pi.smul_apply, smul_eq_mul, mul_smul, RingHom.id_apply, ← Finset.smul_sum]
 
-/-- Structure constants of the single-place `6`-dimensional subalgebra `K[θ, w]/(θ⁵, θ w, w² - u θ⁴)`. -/
-def placeMulCoeff (u : K) (i j k : Place) : K :=
-  if i = 0 then if j = k then 1 else 0
-  else if j = 0 then if i = k then 1 else 0
-  else if i = 5 ∧ j = 5 ∧ k = 4 then u
-  else if k.val ≤ 4 ∧ i.val + j.val = k.val then 1 else 0
-
-/-- Cup / exterior product on `TwoPlaceCoh K`. -/
-def twoPlaceCup (u v : K) (f g : TwoPlaceCoh K) : TwoPlaceCoh K := fun i j =>
-  ∑ a : Place, ∑ b : Place, ∑ c : Place, ∑ d : Place,
-    f a b * g c d * placeMulCoeff u a c i * placeMulCoeff v b d j
-
 /-- Multiplicative identity `1` in `TwoPlaceCoh K`. -/
 def twoPlaceUnit : TwoPlaceCoh K := fun i j => if i = 0 ∧ j = 0 then 1 else 0
-
-/-- Degree-`(k, k)` component of the two-place character in `TwoPlaceCoh K`. -/
-def twoPlaceCh (e : Entry K) (k : ℕ) : TwoPlaceCoh K := fun i j =>
-  if hi : i.val < 5 then
-    if hj : j.val < 5 then
-      if i.val + j.val = k then
-        e ⟨i.val, hi⟩ ⟨j.val, hj⟩ / ((i.val.factorial : K) * (j.val.factorial : K))
-      else 0
-    else if i = 0 ∧ k = 2 then 1 else 0
-  else if j = 0 ∧ k = 2 then 1 else 0
 
 /-- `2 × 15` place-1 Hankel catalecticant matrix `[e_{j₁ + i + 1, j₂}]` (`i ∈ Fin 2`,
 `j = (j₁, j₂) ∈ Fin 3 × Fin 5`). -/
@@ -158,54 +136,6 @@ def contractionNumber (u v : K) (e : Entry K) : ℕ :=
   72 + (if hasMix e then 16 else 0) +
     4 * ((hankel e).rank + (hankel e.transpose).rank) +
     (kernelMatrix u e).rank + (kernelMatrix v e.transpose).rank
-
-theorem map_hankel (σ : K ≃+* K) (e : Entry K)
-    (he : ∀ i j, σ (e i j) = e j i) :
-    (hankel e).map σ = hankel e.transpose := by
-  ext i j
-  exact he _ _
-
-theorem map_block (σ : K ≃+* K) (u : K) (e : Entry K)
-    (he : ∀ i j, σ (e i j) = e j i) :
-    (kernelMatrix u e).map σ = kernelMatrix (σ u) e.transpose := by
-  ext i j
-  rcases j with j | j
-  · fin_cases i <;> fin_cases j <;>
-      simp [kernelMatrix, kernelBase, he, map_ofNat]
-  · rcases j with j | j <;> fin_cases i <;>
-      simp [kernelMatrix, mixCol, hankel, he]
-
-theorem onto_map {I J : Type*} [Fintype J] (σ : K ≃+* K) (M : Matrix I J K)
-    (hM : Function.Surjective M.mulVec) :
-    Function.Surjective (M.map σ).mulVec := by
-  intro y
-  obtain ⟨v, hv⟩ := hM (σ.symm ∘ y)
-  refine ⟨σ ∘ v, ?_⟩
-  funext i
-  have h := σ.toRingHom.map_mulVec M v i
-  rw [hv] at h
-  change σ (σ.symm (y i)) = (M.map σ *ᵥ (σ ∘ v)) i at h
-  rw [σ.apply_symm_apply] at h
-  exact h.symm
-
-theorem both_full {I J : Type*} [Fintype I] [Fintype J] (σ : K ≃+* K)
-    {M N : Matrix I J K} (he : M.map σ = N) :
-    M.rank = Fintype.card I ↔ N.rank = Fintype.card I := by
-  rw [← Matrix.mulVec_surjective_iff_rank_eq_card, ← Matrix.mulVec_surjective_iff_rank_eq_card]
-  subst N
-  refine ⟨onto_map σ M, fun h => ?_⟩
-  have q := onto_map σ.symm (M.map σ) h
-  have e : (M.map σ).map σ.symm = M := by ext; simp
-  rwa [e] at q
-
-theorem maximal_of_full (σ : K ≃+* K) (u : K) (e : Entry K)
-    (he : ∀ i j, σ (e i j) = e j i) (hm : hasMix e)
-    (hh : (hankel e).rank = 2) (hk : (kernelMatrix u e).rank = 4) :
-    contractionNumber u (σ u) e = 112 := by
-  have hh' := both_full σ (map_hankel σ e he)
-  have hk' := both_full σ (map_block σ u e he)
-  rw [Fintype.card_fin] at hh' hk'
-  rw [contractionNumber, ite_eq_left hm, hh, hh'.mp hh, hk, hk'.mp hk]
 
 end TwoPlaceAlgebraAndMatrices
 

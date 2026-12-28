@@ -9,7 +9,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-public import TruthMines.QuarticCMHochschildRank.TwoPlaceBridge
+public import TruthMines.Results.QuarticCMHochschildRank.TwoPlaceBridge
 
 /-!
 # Weight-Space Decomposition and Block-Rank Bridge on `DolbeaultCohomology K 8`

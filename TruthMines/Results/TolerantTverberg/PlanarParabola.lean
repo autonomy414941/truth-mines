@@ -1,9 +1,10 @@
-import TruthMines.TolerantTverberg.FarkasSeparation
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import TruthMines.Results.TolerantTverberg.FarkasSeparation
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
 /-!
 # Planar Parabola Lower Bound for Tolerant Tverberg Numbers
 
@@ -21,6 +22,8 @@ each killed by an explicit quadratic-chord Farkas certificate.
 -/
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace TruthMines.TolerantTverberg
 

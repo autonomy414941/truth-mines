@@ -1,5 +1,6 @@
-import TruthMines.TolerantTverberg.Main
+module
 
+public import TruthMines.Results.TolerantTverberg.Main
 /-!
 # Named Questions and Frontier for Tolerant Tverberg Numbers
 
@@ -13,6 +14,8 @@ together with the next sharp open questions in the same line of research.
 -/
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace TruthMines.TolerantTverberg
 
