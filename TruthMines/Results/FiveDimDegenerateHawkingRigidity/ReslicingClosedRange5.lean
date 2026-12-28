@@ -148,6 +148,7 @@ theorem normalizedHessian_closedRange {U K : Set Vec4} (hU : IsOpen U) (hKU : K�
     (hretract : ∀ x∈K, r x=x) :
     ∃ f : Vec4→ℝ, ContDiffOn ℝ (⊤ : ℕ∞) f U ∧
       TendstoUniformlyOn F f atTop U ∧
+      TendstoUniformlyOn (fun n => fderiv ℝ (F n)) (fderiv ℝ f) atTop U ∧
       (∀ x∈U, f (r x)=f x) ∧ f p₀=0 ∧
       ∀ x∈U, fderiv ℝ (fderiv ℝ f) x=C x (fderiv ℝ f (r x))+H x := by
   let b₁ := gronwallBound 0 (c*L) L 1
@@ -238,7 +239,9 @@ theorem normalizedHessian_closedRange {U K : Set Vec4} (hU : IsOpen U) (hKU : K�
   have hfs : ContDiffOn ℝ (⊤ : ℕ∞) f U :=
     (contDiffOn_infty_iff_fderiv_of_isOpen hU).mpr
       ⟨fun x hx => (hfd x hx).differentiableAt.differentiableWithinAt,hgsm.congr fun x hx => (hfd x hx).fderiv⟩
-  refine ⟨f,hfs,hflim,?_,?_,?_⟩
+  have hfdlim : TendstoUniformlyOn G (fderiv ℝ f) atTop U :=
+    hglim.congr_right (fun x hx => (hfd x hx).fderiv.symm)
+  refine ⟨f,hfs,hflim,hfdlim,?_,?_,?_⟩
   · intro x hx
     exact tendsto_nhds_unique (hflim.tendsto_at (hKU (hr hx)))
       ((hflim.tendsto_at hx).congr (fun n => (hFr n x hx).symm))
