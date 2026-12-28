@@ -141,9 +141,9 @@ private theorem ttCurvatureTrace_pull (A : RawEndForm L₃ E₃ 2) (hA : rawEndS
   let P' := rawEndCast L₀ E (show 2*q+2=q+(q+2) by omega)
     (rawEndWedge L₀ E (rawEndPower L₀ E (ttNativePull hg A) q) (ttNativePull hg η))
   have hP : rawEndSmoothPure L₃ E₃ q P := rawEndCast_smoothPure L₃ E₃ _
-    (rawEndWedge_smoothPure L₃ E₃ (rawEndPower_smoothClosed L₃ E₃ A hA hcA q).1 hη)
+    (rawEndWedge_smoothPure L₃ E₃ (p:=q) (r:=0) (rawEndPower_smoothClosed L₃ E₃ A hA hcA q).1 hη)
   have hP' : rawEndSmoothPure L₀ E q P' := rawEndCast_smoothPure L₀ E _
-    (rawEndWedge_smoothPure L₀ E (rawEndPower_smoothClosed L₀ E _ hK hKc q).1 hU)
+    (rawEndWedge_smoothPure L₀ E (p:=q) (r:=0) (rawEndPower_smoothClosed L₀ E _ hK hKc q).1 hU)
   have he : ttNativePull hg P=P' := by
     unfold P P'
     rw [ttNativePull_cast,ttNativePull_wedge,ttNativePull_power]
@@ -155,6 +155,7 @@ private theorem ttCurvatureTrace_pull (A : RawEndForm L₃ E₃ 2) (hA : rawEndS
   apply TorusSmoothForm.ext_of_lift
   rw [rawTraceTorusForm_lift,rawTraceTorusForm_lift,he]
 
+set_option maxHeartbeats 1800000 in
 private theorem ttSigmaPull_exact_trace {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (c : d4WitnessCharts hg ι) (c₃ : d4WitnessCharts (g:=3) le_rfl κ)
     (η : bundleEndDolbeaultClosed L₃ E₃ 0 2)
@@ -190,11 +191,12 @@ private theorem ttSigmaPull_exact_trace {ι κ : Type} [Fintype ι] [DecidableEq
     · have hz : sigmaTraceForm L₃ E₃ c₃ q η.val.property=0 :=
         ttCentralHighAnti_form _ (by omega) (by omega) (sigmaTraceForm_pure L₃ E₃ c₃ q η.val.property)
       rw [hz,ttTorusPull_zero]
-      exact ⟨0,(TorusDolbeault.dTypeMinus q).map_zero⟩
+      exact ⟨0,(TorusDolbeault.differentialOnForms q).map_zero⟩
   obtain ⟨G,hG⟩ := he
   refine ⟨H+G,?_⟩
   change TorusDolbeault.dTypeMinus q (H.val+G.val)=ttCurvatureTrace hg A hA hAc U hU q
-  rw [map_add,hH,hG,sub_add_cancel]
+  change TorusDolbeault.differentialOnForms q (H.val+G.val)=_
+  rw [map_add,TorusDolbeault.differentialOnForms_apply,TorusDolbeault.differentialOnForms_apply,hH,hG,sub_add_cancel]
 
 end SigmaPullTrace
 end
