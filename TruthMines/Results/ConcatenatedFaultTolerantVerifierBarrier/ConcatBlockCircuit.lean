@@ -1302,15 +1302,14 @@ theorem ftConcatVerifierLayersL_idle_last {D L : ℕ} (hD : 0 < D)
   simp only [h1, h2, h3, h4, h5, h6, h7, h8, h9, ↓reduceIte, ↓reduceDIte] at hg₀
   exact padDisjointGates_nil_U_eq_one _ g₀ hg₀
 
-theorem ftConcatVerifierLayersL_nonClifford_witness {D L : ℕ}
+theorem ftConcatVerifierLayersL_controlled_witness {D L : ℕ}
     (hqD : ftConcatBlockExp L ≤ D) (hlt : 6 * L + 2 < D)
     (b : Fin (ftConcatR D L)) (idx : Fin (ftConcatCodeLen L)) :
     ∃ g ∈ ftConcatVerifierLayersL false D L ⟨6 * L + 2, hlt⟩,
-      ((g.j₁ = ftConcatDataWire hqD b idx ∧ g.j₂ = ftConcatWitWire hqD b idx) ∨
-       (g.j₁ = ftConcatWitWire hqD b idx ∧ g.j₂ = ftConcatDataWire hqD b idx)) ∧
-      ¬ IsTwoQubitClifford g.U := by
+      g.j₁ = ftConcatDataWire hqD b idx ∧ g.j₂ = ftConcatWitWire hqD b idx ∧
+      g.U = ctrlMagicReflMat := by
   rcases mem_magicWitnessCouplingLayer_pair L idx with ⟨g₀, hg₀, hj1, hj2, hU⟩
-  refine ⟨liftConcatBlockGate hqD b g₀, ?_, ?_, ?_⟩
+  refine ⟨liftConcatBlockGate hqD b g₀, ?_, ?_, ?_, ?_⟩
   · unfold ftConcatVerifierLayersL
     simp only [hqD, ↓reduceDIte]
     rw [mem_tileConcatBlocks_iff]
@@ -1321,12 +1320,47 @@ theorem ftConcatVerifierLayersL_nonClifford_witness {D L : ℕ}
     have h3 : ¬ (6 * L + 2 = 6 * L + 1) := by omega
     simp only [h1, h2, h3, ↓reduceDIte]
     exact hg₀
-  · left
-    dsimp [liftConcatBlockGate, ftConcatDataWire, ftConcatWitWire]
-    exact ⟨congrArg (ftConcatBlockWire hqD b) hj1, congrArg (ftConcatBlockWire hqD b) hj2⟩
-  · change ¬ IsTwoQubitClifford g₀.U
-    rw [hU]
-    exact not_isTwoQubitClifford_ctrlMagicReflMat
+  · exact congrArg (ftConcatBlockWire hqD b) hj1
+  · exact congrArg (ftConcatBlockWire hqD b) hj2
+  · exact hU
+
+theorem ftConcatVerifierLayersL_nonClifford_witness {D L : ℕ}
+    (hqD : ftConcatBlockExp L ≤ D) (hlt : 6 * L + 2 < D)
+    (b : Fin (ftConcatR D L)) (idx : Fin (ftConcatCodeLen L)) :
+    ∃ g ∈ ftConcatVerifierLayersL false D L ⟨6 * L + 2, hlt⟩,
+      ((g.j₁ = ftConcatDataWire hqD b idx ∧ g.j₂ = ftConcatWitWire hqD b idx) ∨
+       (g.j₁ = ftConcatWitWire hqD b idx ∧ g.j₂ = ftConcatDataWire hqD b idx)) ∧
+      ¬ IsTwoQubitClifford g.U := by
+  obtain ⟨g,hg,h₁,h₂,hU⟩:=ftConcatVerifierLayersL_controlled_witness hqD hlt b idx
+  exact ⟨g,hg,Or.inl ⟨h₁,h₂⟩,by rw [hU];exact not_isTwoQubitClifford_ctrlMagicReflMat⟩
+
+theorem ftConcatVerifierLayersL_repeat_controlled {D L : ℕ}
+    (hqD:ftConcatBlockExp L≤D) (hSched:29*L+6<D) :
+    ftConcatVerifierLayersL false D L ⟨6*L+3,by omega⟩=
+      ftConcatVerifierLayersL false D L ⟨6*L+2,by omega⟩ := by
+  unfold ftConcatVerifierLayersL
+  simp only [hqD,↓reduceDIte]
+  congr 1
+  funext b
+  unfold localConcatLayerNat
+  have h₂1:¬(6*L+2≤6*L):=by omega
+  have h₃1:¬(6*L+3≤6*L):=by omega
+  simp [h₂1,h₃1]
+
+theorem ftConcatVerifierLayersL_yes_idle_controlled {D L : ℕ}
+    (hqD:ftConcatBlockExp L≤D) (hSched:29*L+6<D) :
+    ∀ g ∈ ftConcatVerifierLayersL true D L ⟨6*L+3,by omega⟩,g.U=1 := by
+  intro g hg
+  unfold ftConcatVerifierLayersL at hg
+  simp only [hqD,↓reduceDIte] at hg
+  rcases (mem_tileConcatBlocks_iff hqD).1 hg with ⟨_,g₀,hg₀,rfl⟩
+  unfold localConcatLayerNat at hg₀
+  have h₀:¬(6*L+3=0):=by omega
+  have h₁:¬(6*L+3≤6*L):=by omega
+  have h₂:¬(6*L+3=6*L+1):=by omega
+  have h₃:¬(6*L+3=6*L+2):=by omega
+  simp only [h₀,h₁,h₂,h₃,↓reduceDIte,↓reduceIte] at hg₀
+  exact padDisjointGates_nil_U_eq_one _ g₀ hg₀
 
 end
 

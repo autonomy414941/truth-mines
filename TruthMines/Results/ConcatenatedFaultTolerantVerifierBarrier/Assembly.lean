@@ -1,5 +1,5 @@
 module
-public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Statement
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.FullBarrierData
 public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.UniformParameters
 
 /-! The complete concatenated fault-tolerant verifier statement,
@@ -17,11 +17,16 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 open TruthMines.Core.InformationTheory.Quantum
 
 theorem concatenatedBarrier_assembly :
-    Claim.abn24_fault_tolerant_verifier_soundness_barrier := by
+    FullEncodedBarrierData := by
   intro C κ hC hκ δ hδ
-  obtain ⟨D₁,hD₁,hUniform⟩ := uniformDepthBounds C κ hC hκ δ hδ
-  refine ⟨1/40,(2*κ-1)/8,D₁,by norm_num,by linarith,hD₁,?_ ,?_⟩
-  · exact fun α ha hα => matching_schedule C κ hC hκ δ hδ D₁ hD₁ α ha hα
+  obtain ⟨D₀,hD₀,hUniform₀⟩ := uniformDepthBounds C κ hC hκ δ hδ
+  let D₁:=max 36 D₀
+  have h36:36≤D₁:=le_max_left _ _
+  have hD₁:2≤D₁:=by omega
+  have hUniform (D:ℕ) (hD:D₁≤D) (L:ℕ) (hL:1≤L) :=
+    hUniform₀ D ((le_max_right 36 D₀).trans hD) L hL
+  refine ⟨1/40,(2*κ-1)/8,D₁,by norm_num,by linarith,h36,?_ ,?_⟩
+  · exact fun α ha hα => matching_schedule_global C κ hC δ hδ D₁ h36 α ha hα
   intro L hLevels
   let a := fun D => ftConcatAncCount D (L D)
   let R := fun D => ftConcatR D (L D)

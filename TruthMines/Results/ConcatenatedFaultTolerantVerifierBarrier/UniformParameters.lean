@@ -291,5 +291,54 @@ theorem matching_schedule (C κ : ℝ) (hC : 0<C) (_hκ : 1/2<κ)
     _ = 409600*C^2*d^(-(γ-α)) := by rw [show -(γ-α)= -γ+α by ring,Real.rpow_add hd]; ring
     _ ≤ _ := hN D hNle
 
+theorem matching_schedule_global (C κ : ℝ) (hC : 0<C)
+    (δ : ℕ→ℝ) (hδ : ∀ D : ℕ,1≤D → 0<δ D ∧ δ D≤C*(D:ℝ)^(-κ))
+    (D₁ : ℕ) (hD₁ : 36≤D₁) (α : ℝ) (hα : 0<α) (ha : α<2*κ-1) :
+    ∃ (Lα : ℕ→ℕ) (Dα : ℕ),D₁≤Dα ∧
+      (∀ D≥D₁,1≤Lα D ∧ 29*Lα D+6<D) ∧
+      ∀ D≥Dα,(D:ℝ)^α≤((2^(6*Lα D):ℕ):ℝ) ∧
+      ((2^(6*Lα D+4):ℕ):ℝ)≤1024*(D:ℝ)^α ∧
+      400*(δ D)^2*(D:ℝ)≤(1/40:ℝ)/((2^(6*Lα D+4):ℕ):ℝ) := by
+  let γ := 2*κ-1
+  have hγ : 0<γ-α := by dsimp [γ]; linarith
+  obtain ⟨N,_,hN⟩ := eventually_nat_rpow_small (409600*C^2) (1/40) (γ-α) (by positivity) (by norm_num) hγ
+  obtain ⟨N',hN'⟩ := matchingLevel_schedule α hα
+  let Dα := max D₁ (max N N')
+  let Lα : ℕ→ℕ := fun D => if Dα≤D then matchingLevel α D else 1
+  have hN'α : N'≤Dα := (le_max_right N N').trans (le_max_right D₁ (max N N'))
+  have hα1 : D₁≤Dα := le_max_left _ _
+  refine ⟨Lα,Dα,hα1,?_,?_⟩
+  · intro D hD
+    by_cases h : Dα≤D
+    · simp only [Lα, ite_eq_left h]
+      exact ⟨(matchingLevel_bounds α hα (by omega)).1,hN' D (hN'α.trans h)⟩
+    · simp only [Lα, ite_eq_right h]
+      omega
+  intro D hD
+  simp only [Lα, ite_eq_left hD]
+  have hD1 : D₁≤D := hα1.trans hD
+  have hD2 : 2≤D := by omega
+  have hNle : N≤D := ((le_max_left _ _).trans (le_max_right _ _)).trans hD
+  obtain ⟨hL,hpow,hM⟩ := matchingLevel_bounds α hα hD2
+  let d : ℝ := D
+  have hd : 0<d := by
+    change 0<(D:ℝ)
+    exact_mod_cast (show 0<D by omega)
+  obtain ⟨hδ0,hδb⟩ := hδ D (by omega)
+  have hn := deformation_noise_sq_bound C κ d (δ D) hC hd hδ0 hδb
+  refine ⟨hpow,hM,?_⟩
+  apply (le_div_iff₀ (by positivity : 0<((2^(6*matchingLevel α D+4):ℕ):ℝ))).2
+  calc
+    _ = (400*(d*(δ D)^2))*((2^(6*matchingLevel α D+4):ℕ):ℝ) := by dsimp [d]; ring
+    _ ≤ (400*(C^2*d^(-γ)))*(1024*d^α) := by
+      apply mul_le_mul
+      · exact mul_le_mul_of_nonneg_left hn (by norm_num)
+      · exact hM
+      · positivity
+      · positivity
+    _ = 409600*C^2*d^(-(γ-α)) := by rw [show -(γ-α)= -γ+α by ring,Real.rpow_add hd]; ring
+    _ ≤ _ := hN D hNle
+
+
 end
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

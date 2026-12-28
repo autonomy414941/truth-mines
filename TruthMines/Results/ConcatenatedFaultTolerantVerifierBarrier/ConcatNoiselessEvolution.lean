@@ -990,13 +990,6 @@ theorem abnLayerUnitary_magicWitnessCouplingLayer_sq (L : ℕ) :
     rw [hhelper _ _ g hg]
     exact ctrlMagicReflMat_mul_self
 
-/-- Single-qubit non-Clifford magic eigenstates `|μ_+⟩` (`s = 0`, eigenvalue `+1` of `magicRefl1Q`)
-and `|μ_-⟩` (`s = 1`, eigenvalue `-1` of `magicRefl1Q`). -/
-def magicEigenVec (s : Fin 2) : Fin 2 → ℂ :=
-  fun x =>
-    if x = 0 then ((Real.sqrt 2 : ℂ))⁻¹
-    else (if s = 0 then (1 : ℂ) else -1) * ((1 + Complex.I) / 2)
-
 theorem isUnitVec_magicEigenVec (s : Fin 2) : IsUnitVec (magicEigenVec s) := by
   unfold IsUnitVec
   rw [Fin.sum_univ_two]

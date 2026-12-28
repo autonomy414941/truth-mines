@@ -155,13 +155,6 @@ def sqrtXMat : Matrix (Fin 2) (Fin 2) ℂ :=
 def sqrtXDagMat : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun a b => if a = b then (1 - Complex.I) / 2 else (1 + Complex.I) / 2
 
-/-- Controlled-`W` two-qubit gate matrix (control on first qubit `p.1`, target on second `p.2`). -/
-def gateCtrl1 (W : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  Matrix.of fun p q =>
-    if p.1 = q.1 then
-      if p.1 = 0 then (if p.2 = q.2 then 1 else 0) else W p.2 q.2
-    else 0
-
 theorem gateCtrl1_pauliX_eq_gateCNOT : gateCtrl1 pauliXMat = gateCNOT := by
   ext ⟨a₁, a₂⟩ ⟨b₁, b₂⟩
   fin_cases a₁ <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>

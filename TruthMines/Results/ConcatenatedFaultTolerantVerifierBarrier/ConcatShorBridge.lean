@@ -8,7 +8,7 @@ public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Unitar
 Connects the upgraded macroscopic-distance `Statement.lean` specification directly to the
 `7`-step zero-ancilla Barenco `MAJ_3` unitary synthesis in `UnitaryMajorityDecoder.lean`:
 
-1. Defines the single-qubit non-Clifford reflection `magicRefl1Q = (X + Y) / √2` (`T X T†`) and
+1. Uses the single-qubit Clifford reflection `magicRefl1Q = (X + Y) / √2` (`T X T†`) and
    transversal Hadamard-test `2`-qubit gate `ctrlMagicReflMat = gateCtrl1 magicRefl1Q`, proving
    unitarity, exact involution `ctrlMagicReflMat * ctrlMagicReflMat = 1`, and kernel-verified
    non-Cliffordness `¬ IsTwoQubitClifford ctrlMagicReflMat`;
@@ -35,16 +35,6 @@ open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 open TruthMines.Results.ABN24SuperpolynomialBarrier
 
 /-! ## 1. Transversal Non-Clifford Magic Reflection `ctrlMagicReflMat = Controlled-(T X T†)` -/
-
-/-- Single-qubit Hermitian non-Clifford reflection `T X T† = (X + Y) / √2`. -/
-def magicRefl1Q : Matrix (Fin 2) (Fin 2) ℂ :=
-  let s : ℂ := ((Real.sqrt 2 : ℂ))⁻¹
-  !![0, s * (1 - Complex.I); s * (1 + Complex.I), 0]
-
-/-- Transversal `2`-qubit controlled non-Clifford magic reflection `|0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ (T X T†)`
-reusing `UnitaryMajorityDecoder.gateCtrl1`. -/
-def ctrlMagicReflMat : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  gateCtrl1 magicRefl1Q
 
 private theorem inv_sqrt2_mul_self_two :
     ((Real.sqrt 2 : ℂ))⁻¹ * ((Real.sqrt 2 : ℂ))⁻¹ * 2 = 1 := by
