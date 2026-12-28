@@ -48,8 +48,8 @@ null `v` (in particular, all four-dimensional pure Einstein vacuum developments 
    - For every fixed positive retarded-time margin `Δu > 0`, eventually for all sufficiently large
      `n`, every `u_p ∈ [u_{-,n}, u_{+,n}]` with `Δu ≤ u_{+,n} - u_p` satisfies
      `χ_n(u_p, R_n, 0) ∉ J^+(S)` — establishing physical-spacetime asymptotic non-visibility on
-     local angular patches without conformal completions, without assuming global hyperbolicity of
-     a domain of outer communications `I^-(M_ext) ∩ I^+(M_ext)`, and without uniform-in-time
+     local angular patches without conformal completions, without an additional independent global
+     hyperbolicity hypothesis on a domain of outer communications `I^-(M_ext) ∩ I^+(M_ext)`, and without uniform-in-time
      order-one spherical trapped barriers (contrast Hawking & Ellis Proposition 9.2.1, Claudel
      `arXiv:gr-qc/0005031` Theorem 3.2, Chruściel–Delay–Galloway–Howard `arXiv:gr-qc/0001003`
      Theorem 6.1, Chruściel–Galloway–Solis `arXiv:0808.3233` Theorems 6.1 & 6.4, and Wall

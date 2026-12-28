@@ -2,8 +2,8 @@
 
 ## Overview
 
-`TruthMines.Results.TrappedSurfaceVisibility` specifies `Claim.trappedSurfaceVisibility` (with
-formal proof modules in progress toward `Solution.lean`), establishing conformal-completion-free
+`TruthMines.Results.TrappedSurfaceVisibility` proves `Claim.trappedSurfaceVisibility` in
+`Solution.lean`, establishing conformal-completion-free
 causal-shadow area bounds and Cauchy-anchored asymptotic exterior invisibility for compact
 boundaryless weakly future trapped `2`-surfaces `S` in smooth four-dimensional globally hyperbolic
 Lorentzian spacetimes `(M, g)` satisfying the null convergence condition `Ric(v, v) ≥ 0` for all
@@ -143,4 +143,8 @@ non-expanding forward projection along `N` to establish:
   `SchwarzschildStereographic` and `SchwarzschildDoubleNull` compute the
   globally smooth exterior coordinate map and its physical metric;
   the Cauchy-anchored incoming sheets and the uniform strip family are
-  assembled from these calculations.
+  assembled by `SchwarzschildIncomingSheet` and `SchwarzschildExteriorFamily`.
+  `SchwarzschildCurvedWitness.curved_witness` supplies the fourth clause, including
+  an explicit timelike radial join from the global Cauchy section to each point
+  of the trapped sphere. `Solution.trappedSurfaceVisibility` proves the single
+  four-clause claim.

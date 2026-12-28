@@ -3,8 +3,8 @@ module
 public import TruthMines.Results.TrappedSurfaceVisibility.Statement
 public import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.CoreCausalityBridge
-public import TruthMines.BlackHoleUniqueness.IntrinsicVacuumRealization
-public import TruthMines.DegenerateErgoregionKillingExtension.KerrSchildVacuum4
+public import TruthMines.Results.BlackHoleUniqueness.IntrinsicVacuumRealization
+public import TruthMines.Results.DegenerateErgoregionKillingExtension.KerrSchildVacuum4
 import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.FinCases
