@@ -16,7 +16,7 @@ profile gives an ordinal randomized voting rule. No efficiency claim is needed.
 
 [Charikar and Ramakrishnan](https://arxiv.org/abs/2111.03694) give a family
 approaching $2.11263537\ldots$ from below. See also the
-[two-level result](../../TruthMines/MetricVoting/TwoLevel/README.md).
+[two-level result](../../TruthMines/Results/MetricVoting/TwoLevel/README.md).
 The gap for unrestricted metrics remains open.
 
 [Cai et al., §6, version 2](https://arxiv.org/pdf/2609.08259v2#page=22) report
@@ -37,11 +37,11 @@ existence to a statement about disjoint partitions. A rank potential adjusted
 separately for each benchmark then gives the metric guarantee. This last step
 builds on the biased metric and potential arguments of Cai et al., §§4–6.
 
-[The Lean theorem](../../TruthMines/MetricVoting/GroupScores/Main.lean)
+[The Lean theorem](../../TruthMines/Results/MetricVoting/GroupScores/Main.lean)
 `GroupScores.distortion` derives the claim from the bound on $\lambda$
-and the [grid certificate specification](../../TruthMines/MetricVoting/GroupScores/GridChecks.lean).
+and the [grid certificate specification](../../TruthMines/Results/MetricVoting/GroupScores/GridChecks.lean).
 The proof covers the passage to real sizes and ranks, the
-[analytic inequalities](../../TruthMines/MetricVoting/GroupScores/Certificate.lean),
+[analytic inequalities](../../TruthMines/Results/MetricVoting/GroupScores/Certificate.lean),
 lottery existence using the repository's
 [Brouwer theorem](../../TruthMines/Results/PPWEigenvalueSumConjecture3D/BrouwerFixedPoint5D.lean),
 and the metric guarantee. The argument below starts with the analytic
@@ -120,7 +120,7 @@ $$
  \tag{3}
 $$
 
-Use the following [partition property](../../TruthMines/MetricVoting/GroupScores/Partition.lean),
+Use the following [partition property](../../TruthMines/Results/MetricVoting/GroupScores/Partition.lean),
 proved in §§4–5. For **any** disjoint family of positive-mass groups
 covering the support there are nonnegative weights on the groups, at
 least one positive, such that **on every ballot** the weighted sum of
@@ -151,7 +151,7 @@ Discard the groups missing the support. All candidates of zero mass
 remain on the ballots, including names outside the union. Their intervals
 contribute zero to the additive terms. A positive global maximum now
 contradicts the partition property after averaging. This proves the
-[first half of (3)](../../TruthMines/MetricVoting/GroupScores/Equilibrium.lean).
+[first half of (3)](../../TruthMines/Results/MetricVoting/GroupScores/Equilibrium.lean).
 
 For the second half, the slope and endpoint bounds of §4 give
 $X(x)\ge (52/5)A(x)$ on $[0,1]$. Thus by (2) and monotonicity of $X$,
@@ -267,7 +267,7 @@ $$
 Sum over voters first, so that the $B_v$ terms have nonpositive sum at
 each $u$ and can be dropped. Integrate over $u\ge0$. Both potentials
 have the same integral for each voter, and $\int_0^\infty m_v=\sum_j p_j x_j$.
-For example, [the Lean proof](../../TruthMines/MetricVoting/GroupScores/Metric.lean)
+For example, [the Lean proof](../../TruthMines/Results/MetricVoting/GroupScores/Metric.lean)
 writes $H_v$ as the sum of the increments of $W_v$ on the candidate
 intervals times the indicators of $[0,x_j)$, by telescoping. Its shifted
 version uses $[D_v,D_v+x_j)$, giving exactly the same area.
@@ -373,7 +373,7 @@ $$
  \tag{11}
 $$
 
-[Proof by induction](../../TruthMines/MetricVoting/GroupScores/Packing.lean).
+[Proof by induction](../../TruthMines/Results/MetricVoting/GroupScores/Packing.lean).
 For a nonempty list take $i$ maximizing $q_i-p_i'$. This maximum is
 nonnegative by considering the first group. All residual intervals of
 the suffix starting at $i$ are to the right of $q_i$. Since $B_K$ is
