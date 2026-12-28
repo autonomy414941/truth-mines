@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeBoostConnectionDerivative5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeStationaryPrincipal5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeMovingWaveAlgebra5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeBoostEquivariance5
 
 @[expose] public noncomputable section
 
@@ -63,7 +64,7 @@ lemma nativeStationaryBoost_det_ne5
   let F:=stationaryChart5 Ω₁ Ω₂
   have hy:=stationaryChart_maps_nonzero5 S g Ω₁ Ω₂ hx
   unfold nativeStationaryBoostFrame5
-  rw [Matrix.det_mul,Matrix.det_nonsing_inv,nativeBoostFrame_det5 S g hy.1 hy.2]
+  rw [Matrix.det_mul,Matrix.det_nonsing_inv,Ring.inverse_eq_inv',nativeBoostFrame_det5 S g hy.1 hy.2]
   exact mul_ne_zero (inv_ne_zero (stationaryChartJac_det_ne5 D hx.1)) (collingFactor5_pos S g (F x)).ne'
 
 lemma nativeStationaryBoost_intertwines5

@@ -127,7 +127,9 @@ lemma frameSlotAction_bound5 {n : ℕ} (C : Matrix (Fin 5) (Fin 5) ℝ)
     (hC : ∀ i j,|C i j|≤c) (ht : ∀ k i,|t k i|≤d) (k : Fin 5) (i : Fin n→Fin 5) :
     |frameSlotAction5 C t k i|≤(5:ℝ)*(n+1)*c*d := by
   unfold frameSlotAction5
-  refine (abs_sub_le _ _).trans ?_
+  rw [sub_eq_add_neg]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_neg]
   have h (i j k : Fin 5) (l : Fin n→Fin 5) : |C i j*t k l|≤c*d := by
     rw [abs_mul]
     exact mul_le_mul (hC i j) (ht k l) (abs_nonneg _) hc
