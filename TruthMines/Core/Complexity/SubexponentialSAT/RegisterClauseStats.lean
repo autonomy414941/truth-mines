@@ -271,4 +271,3 @@ theorem step_exec (r : Roles S) (k B : ℕ) (M : Registers S A) (h : Data r M B)
     · rw [hN15]; split <;> [omega;exact h.missing]
 
 end TruthMines.Core.Complexity.SubexponentialSAT.RegisterClauseStats
-

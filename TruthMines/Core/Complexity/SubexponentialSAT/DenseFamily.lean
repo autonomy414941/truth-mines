@@ -208,4 +208,3 @@ theorem Labeling.satisfiable_iff {φ : CNF} {d : ℕ} (L : Labeling φ d) :
     exact ⟨L.assignment β,(L.covers_iff β).mp hβ⟩
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

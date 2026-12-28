@@ -166,4 +166,3 @@ theorem scan_exec (r : Roles S) (k B m z w : ℕ) (hb : m+2 ≤ B)
       exact not_not.mp (hm ∘ (prefixMissing_decode m k z w).mpr)
 
 end TruthMines.Core.Complexity.SubexponentialSAT.RegisterClauseStats
-

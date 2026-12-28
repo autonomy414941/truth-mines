@@ -66,4 +66,3 @@ theorem forRange_exec (idx rem : S) (hne : idx ≠ rem) (body : RegCmd S A)
       rw [he']; omega
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

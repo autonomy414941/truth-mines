@@ -142,4 +142,3 @@ theorem query_exec (r : Roles S) (k B : ℕ) (M : Registers S A)
   · simpa [P] using hseen
 
 end TruthMines.Core.Complexity.SubexponentialSAT.RegisterDigitQuery
-

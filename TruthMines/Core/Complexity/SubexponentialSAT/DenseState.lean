@@ -95,4 +95,3 @@ theorem Labeling.indexedFamily_width {φ : CNF} {d k : ℕ} (L : Labeling φ d)
   exact L.family_width hw D hD
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-
