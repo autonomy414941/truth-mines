@@ -67,9 +67,21 @@ theorem static_isometry (S:Space)(s B a b:ℝ)(hs:0<s){r u:ℝ→ℝ}
     Nonempty (IsEquivariantlyIsometricTo4 S (targetRect a b) G):=by
   have ri:=smooth_inverse_on_open_real isOpen_Ioo isOpen_Ioo hr br nr
   have ui:=smooth_inverse_on_open_real isOpen_Ioo isOpen_Ioo hu bu nu
-  refine ⟨{s:=s,B:=B,s_pos:=hs,Υ:=coordMap s B r u,Υ_inv:=coordInv s B r u,
-    Υ_smooth:=?_,Υ_inv_smooth:=?_,Υ_maps:=?_,Υ_inv_maps:=?_,Υ_left_inv:=?_,Υ_right_inv:=?_,
-    axial_equivariant:=?_,stationary_equivariant:=?_,metric_pullback_eq:=metric}⟩
+  refine ⟨{
+    s := s
+    B := B
+    s_pos := hs
+    Υ := coordMap s B r u
+    Υ_inv := coordInv s B r u
+    Υ_smooth := ?_
+    Υ_inv_smooth := ?_
+    Υ_maps := ?_
+    Υ_inv_maps := ?_
+    Υ_left_inv := ?_
+    Υ_right_inv := ?_
+    axial_equivariant := ?_
+    stationary_equivariant := ?_
+    metric_pullback_eq := metric }⟩
   · intro i
     fin_cases i
     · exact (contDiff_const.mul (contDiff_apply ℝ (fun _:Fin 4=>ℝ) (0:Fin 4))).contDiffOn
@@ -103,7 +115,7 @@ theorem static_isometry (S:Space)(s B a b:ℝ)(hs:0<s){r u:ℝ→ℝ}
     · exact br.surjOn.rightInvOn_invFunOn h.1
     · exact bu.surjOn.rightInvOn_invFunOn (abs_lt.mp h.2)
   · intro θ q _
-    ext i;fin_cases i <;> simp [coordMap,axialShift4] <;> ring
+    ext i;fin_cases i <;> simp [coordMap,axialShift4]; ring
   · intro τ q _
     ext i;fin_cases i <;> simp [coordMap,axialShift4,timeShift4] <;> ring
 

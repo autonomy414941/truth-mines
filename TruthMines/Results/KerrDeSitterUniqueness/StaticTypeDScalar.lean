@@ -75,7 +75,7 @@ theorem R2_lap (p:OrbitPlane):
 theorem R2_dot (p:OrbitPlane):
     conformalDot S.μ (R2 S) (ρ S) p= -2*R2 S p*conformalDot S.μ S.a (ρ S) p:=by
   unfold conformalDot
-  change S.μ⁻¹^2*(orbD 0 (R2 S) p*orbD 0 (ρ S) p)+orbD 1 (R2 S) p*orbD 1 (ρ S) p=_
+  change S.μ⁻¹^2*(orbD 0 (R2 S) p*orbD 0 (ρ S) p)+orbD 1 (R2 S) p*orbD 1 (ρ S) p= -2*R2 S p*(S.μ⁻¹^2*(orbD 0 S.a p*orbD 0 (ρ S) p)+orbD 1 S.a p*orbD 1 (ρ S) p)
   rw [R2_rate,R2_rate]
   ring
 
@@ -115,13 +115,14 @@ theorem a_second {c d:ℝ}
   rw [z,zero_mul,zero_add] at dy
   exact ⟨by linear_combination S.μ⁻¹*dx,dy⟩
 
-variable (P:ReducedConformalRouthianPackage S)(hJ:P.J=0)(hλ:P.lam=(fun _=>0))
+variable (P:ReducedConformalRouthianPackage S)(hJ:P.J=0)(hlam:P.lam=(fun _=>0))
 
+include hJ hlam in
 theorem dot_area (T:Transport S P){c d:ℝ}
     (h:∀p∈Exterior,S.μ⁻¹*orbD 0 S.a p=c*S.U p ∧ orbD 1 S.a p=d*S.V p)
     (p:OrbitPlane)(hp:p∈Exterior):
     conformalDot S.μ S.a (ρ S) p=ρ S p*(conformalLaplacian S.μ S.a p+conformalDot S.μ S.a S.a p):=by
-  obtain ⟨u,v⟩:=gradient_ratios S P hJ hλ T p hp
+  obtain ⟨u,v⟩:=gradient_ratios S P hJ hlam T p hp
   obtain ⟨hx,hy⟩:=h p hp
   obtain ⟨hxx,hyy⟩:=a_second S h p hp
   have vu:orbD 0 S.V p=orbD 0 S.a p*S.V p:=(div_eq_iff (V_pos S hp).ne').mp u
@@ -157,13 +158,14 @@ theorem gauss_weyl (p:OrbitPlane)(hp:p∈Exterior):
   change Real.exp (2*S.a p)*(E S P p).re=S.Λ/3*Real.exp (2*S.a p)+conformalLaplacian S.μ S.a p at e
   linear_combination -R2 S p*e+((E S P p).re-S.Λ/3)*R2_exp S p
 
+include hJ hlam in
 theorem flat_area_lap (T:Transport S P){c d k:ℝ}
     (h:∀p∈Exterior,S.μ⁻¹*orbD 0 S.a p=c*S.U p ∧ orbD 1 S.a p=d*S.V p)
     (e:∀p∈Exterior,(E S P p).re=k*(R S p)^3)
     (p:OrbitPlane)(hp:p∈Exterior):
     conformalLaplacian S.μ (ρflat S) p= -6*k*R S p*ρflat S p:=by
   unfold ρflat
-  rw [lap_product (R2_smooth S) (ρ_smooth S),R2_lap,R2_dot,dot_area S P hJ hλ T h p hp,area_lap S p hp]
+  rw [lap_product (R2_smooth S) (ρ_smooth S),R2_lap,R2_dot,dot_area S P hJ hlam T h p hp,area_lap S p hp]
   have w:=gauss_weyl S P p hp
   rw [e p hp] at w
   unfold R2 at w ⊢
@@ -171,39 +173,42 @@ theorem flat_area_lap (T:Transport S P){c d k:ℝ}
   unfold R2 at a
   linear_combination -6*ρ S p*w-2*S.Λ*ρ S p*a
 
+include hJ hlam in
 theorem flat_separated (T:Transport S P)(p:OrbitPlane)(hp:p∈Exterior):
     ρflat S p=f S p.1*g S p.2:=by
-  rw [←(norm_separation S P hJ hλ T p hp).1,←(norm_separation S P hJ hλ T p hp).2]
+  rw [←(norm_separation S P hJ hlam T p hp).1,←(norm_separation S P hJ hlam T p hp).2]
   unfold ρflat R2 ρ
   ring
 
+include hJ hlam in
 theorem lap_flat_separated (T:Transport S P)(p:OrbitPlane)(hp:p∈Exterior):
     conformalLaplacian S.μ (ρflat S) p=
       S.μ⁻¹^2*deriv (deriv (f S)) p.1*g S p.2+
         f S p.1*deriv (deriv (g S)) p.2:=by
-  let A:=fun q=>f S q.1*g S q.2
+  let A:=fun q:OrbitPlane=>f S q.1*g S q.2
   have eq(q:OrbitPlane)(hq:q∈Exterior):ρflat S=ᶠ[𝓝 q] A:=by
-    filter_upwards [(isOpen_Ioo.prod isOpen_Ioo).mem_nhds hq] with z hz using flat_separated S P hJ hλ T z hz
+    filter_upwards [(isOpen_Ioo.prod isOpen_Ioo).mem_nhds hq] with z hz using flat_separated S P hJ hlam T z hz
   have x:dxConformal (ρflat S)=ᶠ[𝓝 p] dxConformal A:=by
-    filter_upwards [(isOpen_Ioo.prod isOpen_Ioo).mem_nhds hp] with q hq using directional_congr (directions 0) (eq q hq)
+    filter_upwards [(isOpen_Ioo.prod isOpen_Ioo).mem_nhds hp] with q hq using directional_congr (Prolate.directions 0) (eq q hq)
   have y:dyConformal (ρflat S)=ᶠ[𝓝 p] dyConformal A:=by
-    filter_upwards [(isOpen_Ioo.prod isOpen_Ioo).mem_nhds hp] with q hq using directional_congr (directions 1) (eq q hq)
+    filter_upwards [(isOpen_Ioo.prod isOpen_Ioo).mem_nhds hp] with q hq using directional_congr (Prolate.directions 1) (eq q hq)
   calc
     _=conformalLaplacian S.μ A p:=by
       unfold conformalLaplacian dxConformal dyConformal
-      rw [directional_congr (directions 0) x,directional_congr (directions 1) y]
+      rw [directional_congr (Prolate.directions 0) x,directional_congr (Prolate.directions 1) y]
     _=_:=product_lap S.μ (f_smooth S) (g_smooth S) p
 
 def K1 (x:ℝ):ℝ := -(S.μ⁻¹^2*deriv (deriv (f S)) x/f S x)
 def K2 (y:ℝ):ℝ := -(deriv (deriv (g S)) y/g S y)
 
+include hJ hlam in
 theorem curvature_sum (T:Transport S P){c d k:ℝ}
     (h:∀p∈Exterior,S.μ⁻¹*orbD 0 (R S) p= -c*R S p*S.U p ∧
       orbD 1 (R S) p= -d*R S p*S.V p)
     (e:∀p∈Exterior,(E S P p).re=k*(R S p)^3)
     (p:OrbitPlane)(hp:p∈Exterior): K1 S p.1+K2 S p.2=6*k*R S p:=by
-  have E:=flat_area_lap S P hJ hλ T (R_to_a_gradient S h) e p hp
-  rw [lap_flat_separated S P hJ hλ T p hp,flat_separated S P hJ hλ T p hp] at E
+  have E:=flat_area_lap S P hJ hlam T (R_to_a_gradient S h) e p hp
+  rw [lap_flat_separated S P hJ hlam T p hp,flat_separated S P hJ hlam T p hp] at E
   unfold K1 K2
   field_simp [(f_pos S hp.1).ne',(g_pos S hp.2).ne']
   linear_combination -E
