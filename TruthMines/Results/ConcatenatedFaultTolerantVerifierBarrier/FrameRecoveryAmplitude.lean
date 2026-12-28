@@ -74,7 +74,7 @@ def frameRootHadamard : Matrix (ABNOut 9) (ABNOut 9) ℂ :=
   Matrix.of fun x y => if ∀ k : Fin 9, k≠0 → x k=y k
     then pmQubit (y 0) (x 0) else 0
 
-private theorem frameRootHadamard_ket (γ : Fin 2) (s : Qubits (Fin 9)) (hs : s 0=0) :
+theorem frameRootHadamard_ket (γ : Fin 2) (s : Qubits (Fin 9)) (hs : s 0=0) :
     frameRootHadamard *ᵥ abnBasisKet (frameRecoveredWord γ+s) =
       ∑ a : Fin 2, pmQubit γ a • abnBasisKet (frameRecoveredWord a+s) := by
   classical
