@@ -1,0 +1,25 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.TransverseKillingDriftReslicing5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.BackwardRiccatiNodalCounterexample3
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeHawkingClaim2Packaging5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativePreparedIKVanishing5
+
+namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
+
+public theorem diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets :
+    Claim.diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets :=
+  diophantine_free_five_dim_degenerate_horizon_reslicing_and_jets_proof
+
+public theorem smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity :
+    Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity :=
+  nativeHawking_claim2_of_vanishing5 (fun D P hΩ hIrr hsub hAs hBs hA hB =>
+    nativePreparedIK_field_vanishes5 D P hΩ hIrr hsub hAs hBs hA hB)
+
+public theorem sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy :
+    Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy :=
+  sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy_proof
+
+end TruthMines.Results.FiveDimDegenerateHawkingRigidity
