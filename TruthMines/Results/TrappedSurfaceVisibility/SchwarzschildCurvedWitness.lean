@@ -34,6 +34,7 @@ private theorem spatial_radius_sq (x : V₄) :
 
 /-- The actual punctured Cartesian spacetime is connected. -/
 instance : ConnectedSpace domain := by
+  letI : ConnectedSpace (Ioi (0:ℝ)) := isConnected_iff_connectedSpace.mp isConnected_Ioi
   let F : ℝ × Ioi (0:ℝ) × Sphere → domain := fun q=>sphereAt q.1 q.2.1.val q.2.1.property q.2.2
   have hc : Continuous F := by
     apply Topology.IsInducing.subtypeVal.continuous_iff.mpr
@@ -65,6 +66,10 @@ instance : ConnectedSpace domain := by
       rw [← mul_assoc,mul_inv_cancel₀ hr.ne',one_mul]
   exact hs.connectedSpace hc
 
+instance : SigmaCompactSpace domain := by
+  letI : LocallyCompactSpace domain := domain.isOpen.locallyCompactSpace
+  exact sigmaCompactSpace_of_locallyCompact_secondCountable
+
 /-- Genuine strictly trapped sphere, with the full two-dimensional
 surface type. -/
 def trappedSphere : WeaklyFutureTrappedSurface metric orientation connection Sphere where
@@ -77,7 +82,7 @@ def trappedSphere : WeaklyFutureTrappedSurface metric orientation connection Sph
 theorem trappedSphere_strict : trappedSphere.IsStrictlyFutureTrapped :=
   source_expansion_strict
 
-theorem trappedSphere_area_pos : 0<inducedAreaMeasure metric trappedSphere.ι univ :=
+theorem trappedSphere_area_pos : 0 < inducedAreaMeasure metric trappedSphere.ι univ :=
   inducedAreaMeasure_univ_pos metric trappedSphere.ι trappedSphere.smooth_ι trappedSphere.spacelike
 
 /-- Extend the radial time path outside the finite parameter interval
@@ -112,7 +117,9 @@ theorem sourceCurve_velocity (y : Sphere) (s : ℝ) (hs : s∈Icc (0:ℝ) 1) :
   have hD : HasDerivAt (fun s=>eventsRaw s (1-s/2) y) (sourceCurveVelocity y) s := by
     have h₀ := (hasDerivAt_id s).smul_const (EuclideanSpace.single (0:Fin 4) (1:ℝ))
     have h₁ := ((hasDerivAt_const s (1:ℝ)).sub ((hasDerivAt_id s).div_const 2)).smul_const (spatialInsert y.val)
-    simpa [sourceCurveVelocity,eventsRaw,id_eq,sub_eq_add_neg,neg_smul] using h₀.add h₁
+    convert h₀.add h₁ using 1
+    · rfl
+    · simp [sourceCurveVelocity,sub_eq_add_neg]
   have hloc : (fun s=>(sourceCurve y s).val)=ᶠ[𝓝 s] (fun s=>eventsRaw s (1-s/2) y) := by
     filter_upwards [(isOpen_lt continuous_const (continuous_const.sub (continuous_id.div_const 2))).mem_nhds h] with q hq
     rw [sourceCurve_eq y q hq]
@@ -124,10 +131,9 @@ theorem sourceCurve_timelike (y : Sphere) (s : ℝ) (hs : s∈Icc (0:ℝ) 1) :
     metric.form (sourceCurve y s) (sourceCurveVelocity y) (sourceCurveVelocity y)<0 := by
   have hr : 0<1-s/2 := by linarith [hs.2]
   rw [sourceCurve_eq y s hr,metric_eval,metricForm_eval]
-  have ht : sourceCurveVelocity y 0=1 := by simp [sourceCurveVelocity,spatialInsert_zero,PiLp.single_apply]
+  have ht : sourceCurveVelocity y 0=1 := by simp [sourceCurveVelocity,spatialInsert_zero]
   have hsp (i : Fin 3) : sourceCurveVelocity y i.succ= -(1/2:ℝ)*y.val i := by
-    simp [sourceCurveVelocity,spatialInsert_succ,PiLp.single_apply]
-    ring
+    simp [sourceCurveVelocity,spatialInsert_succ]
   have hR : radialCovector (sphereAt s (1-s/2) hr y).val (sourceCurveVelocity y)= -(1/2:ℝ) := by
     rw [radialCovector_apply]
     simp only [radial_point_dir,hsp]
@@ -176,7 +182,7 @@ theorem trappedSphere_future_of_cauchy : range trappedSphere.ι ⊆ orientation.
   have htim := sourceCurve_timelike y s hs
   refine ⟨htim,?_⟩
   have hc := (futureCausal_nonzero_iff (sourceCurve y s) (sourceCurveVelocity y)).2
-    ⟨by rw [← metric_eval]; exact htim.le,by simp [sourceCurveVelocity,spatialInsert_zero,PiLp.single_apply]⟩
+    ⟨by rw [← metric_eval]; exact htim.le,by simp [sourceCurveVelocity,spatialInsert_zero]⟩
   have hT := orientation.timelike (sourceCurve y s)
   exact metric.pair_neg_of_future hT hT hT hc.1 hc.2
 

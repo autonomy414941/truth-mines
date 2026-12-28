@@ -30,7 +30,7 @@ def stripUpper (n : ℕ) : ℝ := Real.sqrt (stripR n)
 
 theorem stripLower_tendsto : Tendsto stripLower atTop atBot := by
   unfold stripLower
-  exact (Real.tendsto_sqrt_atTop.comp stripR_tendsto).neg
+  exact tendsto_neg_atTop_atBot.comp (Real.tendsto_sqrt_atTop.comp stripR_tendsto)
 
 theorem stripUpper_tendsto : Tendsto stripUpper atTop atTop :=
   Real.tendsto_sqrt_atTop.comp stripR_tendsto
@@ -76,17 +76,17 @@ theorem strip_gamma_bounds (n : ℕ) {z : Strip}
         (show 0≤2+stereoDen z.2.2 by linarith [hd.1])]
     have hrr : (3*stripR n/16)^2≤(stripRadius z)^2 := by
       nlinarith [mul_nonneg (show 0≤stripRadius z-3*stripR n/16 by linarith [hr.2.1])
-        (show 0≤stripRadius z+3*stripR n/16 by positivity)]
+        (show 0≤stripRadius z+3*stripR n/16 by linarith [stripRadius_pos z])]
     have hm := mul_le_mul_of_nonneg_left hi (sq_nonneg (stripRadius z))
     nlinarith [sq_nonneg (stripR n)]
   have hB : stripRadius z^2*(4/(stereoDen z.2.2)^2) ≤ 6*(stripR n)^2 := by
     have hi : 4/(stereoDen z.2.2)^2≤4 := by
       apply (div_le_iff₀ (sq_pos_of_pos (stereoDen_pos _))).2
       nlinarith [mul_nonneg (show 0≤stereoDen z.2.2-1 by linarith [hd.1])
-        (show 0≤stereoDen z.2.2+1 by positivity)]
+        (show 0≤stereoDen z.2.2+1 by linarith [hd.1])]
     have hrr : stripRadius z^2≤(9*stripR n/8)^2 := by
       nlinarith [mul_nonneg (show 0≤9*stripR n/8-stripRadius z by linarith [hr.2.2])
-        (show 0≤9*stripR n/8+stripRadius z by positivity)]
+        (show 0≤9*stripR n/8+stripRadius z by linarith [stripRadius_pos z])]
     have hm := mul_le_mul_of_nonneg_left hi (sq_nonneg (stripRadius z))
     nlinarith [sq_nonneg (stripR n)]
   exact ⟨mul_le_mul_of_nonneg_right hA (sq_nonneg _),mul_le_mul_of_nonneg_right hB (sq_nonneg _)⟩
@@ -102,7 +102,9 @@ theorem strip_dv_future (z : Strip) :
     simp
   have ht : EuclideanSpace.proj (𝕜:=ℝ) (0:Fin 4) X>0 := by
     unfold X
-    rw [stripMap_mfderiv,stripRate_time]
+    rw [stripMap_mfderiv]
+    change 0<stripRate z (0,1,0) 0
+    rw [stripRate_time]
     unfold stripRadiusRate
     change 0<1-((stripRadius z-1)/stripRadius z)*((1-0)/2)
     have hr := stripRadius_pos z
