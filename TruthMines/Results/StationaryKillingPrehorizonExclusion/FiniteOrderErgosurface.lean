@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.PrehorizonQuasiHorizonBridge
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.TwistAndTemporalShear
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.HorizontalDisk
+public import TruthMines.Results.StationaryKillingPrehorizonExclusion.PolarFlatness
 public import TruthMines.Results.StationaryPrehorizonClosure.Limit
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -54,9 +55,6 @@ def IsFlatAt {E F : Type*}
     (f : E → F) (x : E) : Prop :=
   ∀ m : ℕ, iteratedFDeriv ℝ m f x = 0
 
-/-- A curve `f : ℝ → F` vanishes to infinite 1D order at `0 : ℝ`. -/
-def IsFlat1D {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (f : ℝ → F) : Prop :=
-  ∀ m : ℕ, iteratedDeriv m f 0 = 0
 
 lemma exists_global_contDiff_nat_eq_near {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -1175,110 +1173,7 @@ lemma isFlat1D_twistOneForm4_along_curve
 
 /-! ### 3. Polar Radial Taylor Flatness, Log-Polar Carleman Propagation, and Claim 2 -/
 
-section PolarRadialFlatness
 
-open TruthMines.Results.StationaryPrehorizonClosure (Plane along ex ey)
-
-def alongExIter {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    ℕ → (Plane → E) → (Plane → E)
-  | 0, F => F
-  | m + 1, F => along ex (alongExIter m F)
-
-lemma contDiff_alongExIter {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {F : Plane → E} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (m : ℕ) :
-    ContDiff ℝ (⊤ : ℕ∞) (alongExIter m F) := by
-  induction m with
-  | zero => exact hF
-  | succ k ih =>
-    exact TruthMines.Results.StationaryPrehorizonClosure.Disk.smooth_along ih ex
-
-lemma alongExIter_eq_iteratedDeriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {F : Plane → E} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (m : ℕ) (r θ : ℝ) :
-    alongExIter m F (r, θ) = iteratedDeriv m (fun s => F (s, θ)) r := by
-  induction m generalizing r with
-  | zero => simp [alongExIter]
-  | succ k ih =>
-    rw [iteratedDeriv_succ]
-    have hfn : iteratedDeriv k (fun s => F (s, θ)) = fun s => alongExIter k F (s, θ) := by
-      funext s; exact (ih s).symm
-    rw [hfn]
-    exact (TruthMines.Results.StationaryPrehorizonClosure.Disk.has_x
-      (contDiff_alongExIter hF k) r θ).deriv.symm
-
-lemma alongExIter_along_ey_comm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {F : Plane → E} (hF : ContDiff ℝ (⊤ : ℕ∞) F) (m : ℕ) :
-    alongExIter m (along ey F) = along ey (alongExIter m F) := by
-  induction m with
-  | zero => rfl
-  | succ k ih =>
-    funext w
-    change along ex (alongExIter k (along ey F)) w = along ey (along ex (alongExIter k F)) w
-    rw [ih]
-    exact TruthMines.Results.StationaryPrehorizonClosure.along_comm
-      (contDiff_alongExIter hF k).contDiffAt ex ey
-
-lemma isFlat1D_along_ey_of_radial_flat {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {F : Plane → E} (hF : ContDiff ℝ (⊤ : ℕ∞) F)
-    (hflat : ∀ θ : ℝ, IsFlat1D (fun r => F (r, θ))) (θ : ℝ) :
-    IsFlat1D (fun r => along ey F (r, θ)) := by
-  intro m
-  have hsm_ey := TruthMines.Results.StationaryPrehorizonClosure.Disk.smooth_along hF ey
-  rw [← alongExIter_eq_iteratedDeriv hsm_ey m 0 θ, alongExIter_along_ey_comm hF m]
-  have hy := TruthMines.Results.StationaryPrehorizonClosure.Disk.has_y
-    (contDiff_alongExIter hF m) 0 θ
-  have hzero : (fun y : ℝ => alongExIter m F (0, y)) = fun _ : ℝ => (0 : E) := by
-    funext y
-    rw [alongExIter_eq_iteratedDeriv hF m 0 y]
-    exact hflat y m
-  rw [hzero] at hy
-  exact hy.unique (hasDerivAt_const θ (0 : E))
-
-lemma uniform_exp_bound_of_radial_flat {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {F : Plane → E} (hF : ContDiff ℝ (⊤ : ℕ∞) F)
-    (hflat : ∀ θ : ℝ, IsFlat1D (fun r => F (r, θ)))
-    (T : ℝ) (N : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ t ≤ T, ∀ θ ∈ Icc 0 (2 * Real.pi),
-        ‖F (Real.exp t, θ)‖ ≤ C * (Real.exp t) ^ (N + 1) := by
-  let R : ℝ := Real.exp T
-  have hR_pos : 0 < R := Real.exp_pos T
-  let K_set : Set Plane := Icc 0 R ×ˢ Icc 0 (2 * Real.pi)
-  have hK_comp : IsCompact K_set := isCompact_Icc.prod isCompact_Icc
-  have hFN_cont : Continuous (alongExIter (N + 1) F) :=
-    (contDiff_alongExIter hF (N + 1)).continuous
-  obtain ⟨M, hM⟩ := hK_comp.exists_bound_of_continuousOn hFN_cont.continuousOn
-  let C : ℝ := max 0 M
-  have hC_nn : 0 ≤ C := le_max_left 0 M
-  refine ⟨C, hC_nn, fun t ht θ hθ => ?_⟩
-  let r : ℝ := Real.exp t
-  have hr_mem : r ∈ Icc 0 R := ⟨(Real.exp_pos t).le, Real.exp_le_exp.mpr ht⟩
-  let g : ℝ → E := fun s => F (s, θ)
-  have hg_cd : ContDiff ℝ (⊤ : ℕ∞) g :=
-    hF.comp (contDiff_id.prodMk contDiff_const)
-  have hu_Icc : UniqueDiffOn ℝ (Icc 0 R) := uniqueDiffOn_Icc hR_pos
-  have htaylor_zero : taylorWithinEval g N (Icc 0 R) 0 r = 0 := by
-    rw [taylor_within_apply]
-    refine Finset.sum_eq_zero fun k _ => ?_
-    rw [iteratedDerivWithin_eq_iteratedDeriv hu_Icc
-      (hg_cd.contDiffAt.of_le (by simp)) (left_mem_Icc.mpr hR_pos.le)]
-    change ((k ! : ℝ)⁻¹ * (r - 0) ^ k) • iteratedDeriv k (fun s => F (s, θ)) 0 = 0
-    rw [hflat θ k, smul_zero]
-  have hbound_Icc : ∀ y ∈ Icc 0 R, ‖iteratedDerivWithin (N + 1) g (Icc 0 R) y‖ ≤ C := by
-    intro y hy
-    rw [iteratedDerivWithin_eq_iteratedDeriv hu_Icc
-      (hg_cd.contDiffAt.of_le (by simp)) hy]
-    change ‖iteratedDeriv (N + 1) (fun s => F (s, θ)) y‖ ≤ C
-    rw [← alongExIter_eq_iteratedDeriv hF (N + 1) y θ]
-    exact (hM (y, θ) ⟨hy, hθ⟩).trans (le_max_right 0 M)
-  have hrem := taylor_mean_remainder_bound hR_pos.le
-    (hg_cd.contDiffOn.of_le (by simp)) hr_mem hbound_Icc
-  rw [htaylor_zero, sub_zero, sub_zero] at hrem
-  have hfac_ge1 : (1 : ℝ) ≤ (N ! : ℝ) := by
-    exact_mod_cast Nat.factorial_pos N
-  have hnum_nn : 0 ≤ C * r ^ (N + 1) := mul_nonneg hC_nn (pow_nonneg (Real.exp_pos t).le _)
-  exact hrem.trans (div_le_self hnum_nn hfac_ge1)
-
-end PolarRadialFlatness
 
 lemma rot_isSkew_skpe :
     HorizontalDisk.IsSkew TruthMines.Results.StationaryPrehorizonClosure.rot :=
@@ -1443,22 +1338,12 @@ public theorem stationary_killing_norm_finite_order_vanishing_thm :
   have hclip_slice : ∀ᶠ w in 𝓝 (0 : TruthMines.Results.StationaryPrehorizonClosure.Plane),
       f_clip (x₀, w) = (x₀, w) :=
     TruthMines.Results.StationaryPrehorizonClosure.near_slice hf_clip_id
-  -- Define polar maps `U_pol`, `V_pol`, `Z_pol` on `ℝ × ℝ`
+  -- Define polar maps `U_pol` and `Z_pol` on `ℝ × ℝ`
   let U_pol : TruthMines.Results.StationaryPrehorizonClosure.Plane →
       TruthMines.Results.StationaryPrehorizonClosure.DataSpace :=
     fun w => G.u (G.polar x₀ w.1 w.2)
-  let V_pol : TruthMines.Results.StationaryPrehorizonClosure.Plane →
-      TruthMines.Results.StationaryPrehorizonClosure.DataSpace :=
-    TruthMines.Results.StationaryPrehorizonClosure.along
-      TruthMines.Results.StationaryPrehorizonClosure.ey U_pol
   let Z_pol : TruthMines.Results.StationaryPrehorizonClosure.Plane → ℂ :=
     fun w => G.z (G.polar x₀ w.1 w.2)
-  have hUpol_cd : ContDiff ℝ (⊤ : ℕ∞) U_pol :=
-    TruthMines.Results.StationaryPrehorizonClosure.Disk.smooth_slice
-      (hG_smooth.u.comp hG_smooth.smooth_polar) x₀
-  have hZpol_cd : ContDiff ℝ (⊤ : ℕ∞) Z_pol :=
-    TruthMines.Results.StationaryPrehorizonClosure.Disk.smooth_slice
-      (hG_smooth.z.comp hG_smooth.smooth_polar) x₀
   -- Prove 1D radial flatness of `U_pol` and `Z_pol` for every `θ : ℝ`
   have hUZ_radial_flat :
       (∀ θ : ℝ, IsFlat1D (fun r => U_pol (r, θ))) ∧
@@ -1839,87 +1724,13 @@ public theorem stationary_killing_norm_finite_order_vanishing_thm :
         exact hsum_fl.congr hev_Z
       exact ⟨hU_fl, hZ_fl⟩
     exact ⟨fun θ => (hray_all θ).1, fun θ => (hray_all θ).2⟩
-  have hVpol_cd : ContDiff ℝ (⊤ : ℕ∞) V_pol :=
-    TruthMines.Results.StationaryPrehorizonClosure.Disk.smooth_along hUpol_cd
-      TruthMines.Results.StationaryPrehorizonClosure.ey
-  have hV_radial_flat : ∀ θ : ℝ, IsFlat1D (fun r => V_pol (r, θ)) :=
-    isFlat1D_along_ey_of_radial_flat hUpol_cd hUZ_radial_flat.1
-  -- Set up the log-polar cylinder controls at `x₀` and establish `Cylinder.Flat`
-  obtain ⟨M_good, hM_pos, δ_good, hδ_pos, hgood_ev⟩ := hG_smooth.uniform_good hG_tests
-  have hb_good := hgood_ev.self_of_nhds
-  let C_bud : ℝ := TruthMines.Results.StationaryPrehorizonClosure.Disk.budget K_test M_good
-  let B_bud : ℝ := 2 * (C_bud + 1)
-  obtain ⟨T, hT_δ, hB_T, hR_T⟩ :=
-    TruthMines.Results.StationaryPrehorizonClosure.Disk.terminal hδ_pos B_bud
-  have hC_ge := (TruthMines.Results.StationaryPrehorizonClosure.Disk.budget_ge
-    hM_pos.le K_test).1
+  -- Reuse the common log-polar control and rapid-decay assembly.
+  obtain ⟨T, C_bud, B_bud, hctl⟩ := disk_controls_exist hG_smooth hG_tests
   let cyl := G.cylinder x₀
-  have hreg : cyl.Regular (2 * Real.pi) :=
-    hG_smooth.regular x₀
-  have hctl : cyl.Controls TruthMines.Results.StationaryPrehorizonClosure.rot
-      (2 * Real.pi) T C_bud B_bud := by
-    have hsmall : ∀ t ≤ T, Real.exp t ≤ δ_good :=
-      fun t ht => (Real.exp_le_exp.mpr ht).trans hT_δ
-    have hgood : ∀ t ≤ T, ∀ θ ∈ Icc 0 (2 * Real.pi),
-        G.Good K_test M_good x₀ (Real.exp t) θ :=
-      fun t ht θ hθ => hb_good (Real.exp t) ⟨(Real.exp_pos t).le, hsmall t ht⟩ θ hθ
-    exact
-      { coeff := fun t ht θ hθ => ⟨(hgood t ht θ hθ).lower, (hgood t ht θ hθ).upper.trans hC_ge⟩
-        drift := fun t ht θ hθ => hG_smooth.drift hM_pos
-          (fun s hs => hb_good s ⟨hs.1, hs.2.trans (hsmall t ht)⟩ θ hθ)
-        eqns := fun t ht θ hθ => hG_smooth.residual hM_pos (hgood t ht θ hθ)
-        const := (by norm_num : (0 : ℝ) ≤ 2).trans hC_ge
-        convexity := le_rfl
-        small := hB_T
-        radius := hR_T }
+  have hreg : cyl.Regular (2 * Real.pi) := hG_smooth.regular x₀
   have hflat_cyl : HorizontalDisk.Cylinder.Flat cyl
-      TruthMines.Results.StationaryPrehorizonClosure.rot (2 * Real.pi) T := by
-    intro s hs_nn
-    let N : ℕ := Nat.ceil s
-    have hs_le : s ≤ (2 * (N + 1) : ℝ) := by
-      have hceil : s ≤ (N : ℝ) := Nat.le_ceil s
-      have hN_nn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
-      linarith
-    obtain ⟨C_u, hCu_nn, hCu⟩ :=
-      uniform_exp_bound_of_radial_flat hUpol_cd hUZ_radial_flat.1 T N
-    obtain ⟨C_v, hCv_nn, hCv⟩ :=
-      uniform_exp_bound_of_radial_flat hVpol_cd hV_radial_flat T N
-    obtain ⟨C_z, hCz_nn, hCz⟩ :=
-      uniform_exp_bound_of_radial_flat hZpol_cd hUZ_radial_flat.2 T N
-    let M_tot : ℝ := C_u ^ 2 + C_v ^ 2 + C_z ^ 2
-    refine ⟨M_tot, by positivity, fun t ht θ hθ => ?_⟩
-    have hu_eq : cyl.u t θ = U_pol (Real.exp t, θ) := rfl
-    have hv_eq : cyl.uθ t θ = V_pol (Real.exp t, θ) := by
-      change TruthMines.Results.StationaryPrehorizonClosure.along
-        TruthMines.Results.StationaryPrehorizonClosure.ey
-        (TruthMines.Results.StationaryPrehorizonClosure.Disk.logRad U_pol) (t, θ) = _
-      exact TruthMines.Results.StationaryPrehorizonClosure.Disk.logRad_dy hUpol_cd t θ
-    have hz_eq : cyl.z t θ = Z_pol (Real.exp t, θ) := rfl
-    rw [hu_eq, hv_eq, hz_eq, TruthMines.Results.StationaryPrehorizonClosure.rot_norm]
-    have h1 : ‖U_pol (Real.exp t, θ)‖ ^ 2 ≤ C_u ^ 2 * ((Real.exp t) ^ (N + 1)) ^ 2 := by
-      have := pow_le_pow_left₀ (norm_nonneg _) (hCu t ht θ hθ) 2
-      simpa [mul_pow] using this
-    have h2 : ‖V_pol (Real.exp t, θ)‖ ^ 2 ≤ C_v ^ 2 * ((Real.exp t) ^ (N + 1)) ^ 2 := by
-      have := pow_le_pow_left₀ (norm_nonneg _) (hCv t ht θ hθ) 2
-      simpa [mul_pow] using this
-    have h3 : ‖Z_pol (Real.exp t, θ)‖ ^ 2 ≤ C_z ^ 2 * ((Real.exp t) ^ (N + 1)) ^ 2 := by
-      have := pow_le_pow_left₀ (norm_nonneg _) (hCz t ht θ hθ) 2
-      simpa [mul_pow] using this
-    have hexp_le : ((Real.exp t) ^ (N + 1)) ^ 2 ≤ Real.exp (s * t) := by
-      have hpow : ((Real.exp t) ^ (N + 1)) ^ 2 = Real.exp ((2 * (N + 1) : ℝ) * t) := by
-        rw [← pow_mul, ← Real.exp_nat_mul]
-        congr 1; push_cast; ring
-      rw [hpow]
-      apply Real.exp_le_exp.mpr
-      have ht_nonpos : t ≤ 0 := by
-        have := Real.exp_le_one_iff.mp ((Real.exp_le_exp.mpr ht).trans hR_T)
-        exact this
-      nlinarith [hs_le, ht_nonpos]
-    calc ‖U_pol (Real.exp t, θ)‖ ^ 2 + ‖V_pol (Real.exp t, θ)‖ ^ 2 +
-          ‖Z_pol (Real.exp t, θ)‖ ^ 2
-        ≤ M_tot * ((Real.exp t) ^ (N + 1)) ^ 2 := by dsimp [M_tot]; linarith
-      _ ≤ M_tot * Real.exp (s * t) :=
-          mul_le_mul_of_nonneg_left hexp_le (by dsimp [M_tot]; positivity)
+      TruthMines.Results.StationaryPrehorizonClosure.rot (2 * Real.pi) T :=
+    disk_cylinder_flat hG_smooth hUZ_radial_flat.1 hUZ_radial_flat.2 hctl.radius
   have hzero_cyl := HorizontalDisk.Cylinder.flat_solution_zero
     hreg rot_isSkew_skpe hctl (by positivity) hflat_cyl
   -- Deduce `G.Germ x₀`, hence `D₀.Germ x₀`, hence `PrehorizonAt gL UL pL₀`
