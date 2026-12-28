@@ -49,6 +49,35 @@ private theorem subIndex_inj {r : ℕ} {a b c d : Fin 3} {i j : Fin (9 ^ r)}
   rw [hq] at h
   omega
 
+/-- Every physical data index has its actual recursive row/repetition path. -/
+theorem ShorLeaf.index_surjective (r : ℕ) :
+    Function.Surjective (fun t : ShorLeaf r => t.index) := by
+  induction r with
+  | zero =>
+    intro i
+    refine ⟨.zero, Fin.ext ?_⟩
+    change 0 = i.1
+    have hi : i.1 < 1 := i.2
+    omega
+  | succ r ih =>
+    intro i
+    have he : 9 ^ (r + 1) = 9 * 9 ^ r := by rw [Nat.pow_succ, Nat.mul_comm]
+    let i' : Fin (9 * 9 ^ r) := Fin.cast he i
+    obtain ⟨⟨q,j⟩, hq⟩ :=
+      (finProdFinEquiv : Fin 9 × Fin (9 ^ r) ≃ Fin (9 * 9 ^ r)).surjective i'
+    obtain ⟨⟨a,b⟩, hab⟩ :=
+      (finProdFinEquiv : Fin 3 × Fin 3 ≃ Fin 9).surjective q
+    obtain ⟨t, ht⟩ := ih j
+    refine ⟨.succ a b t, Fin.ext ?_⟩
+    have hq' := congrArg Fin.val hq
+    have hab' := congrArg Fin.val hab
+    change j.1 + 9 ^ r * q.1 = i.1 at hq'
+    change b.1 + 3 * a.1 = q.1 at hab'
+    change (3 * a.1 + b.1) * 9 ^ r + t.index.1 = i.1
+    change t.index = j at ht
+    rw [ht, ← hq', ← hab']
+    ring
+
 private theorem maj3_pair01 (a b : Fin 2) : maj3 a a b = a := by
   fin_cases a <;> fin_cases b <;> decide
 private theorem maj3_pair02 (a b : Fin 2) : maj3 a b a = a := by
