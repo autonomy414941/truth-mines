@@ -55,13 +55,42 @@ open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
+/-- Orthogonal meridian calibration data, with only the geometric
+requirements used in the conservation law. Strict lapse-twist
+subcriticality will supply positivity without assuming nonflat Ricci. -/
+structure FiveDimMeridianOrthogonalHorizonData
+    (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ) : Prop
+    extends FiveDimJetHorizonCollarData S g Ω₁ Ω₂ where
+  section_meridian_orth :
+    ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ θ₁ θ₂ : ℝ,
+      let x := embed4_5 0 (S.chart y θ₁ θ₂)
+      let dy5 := embed4_5 0 (S.chartDy y θ₁ θ₂)
+      bilinForm5 (g x) dy5 (torusGen1_5 x) = 0 ∧
+      bilinForm5 (g x) dy5 (torusGen2_5 x) = 0
+
+theorem FiveDimDegenerateHorizonCollarData.toMeridianOrthogonalData
+    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
+    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂ :=
+  ⟨D.toFiveDimJetHorizonCollarData,D.section_meridian_orth⟩
+
+instance {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ} :
+    Coe (FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+      (FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :=
+  ⟨FiveDimDegenerateHorizonCollarData.toMeridianOrthogonalData⟩
+
+instance {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ} :
+    Coe (FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
+      (FiveDimJetHorizonCollarData S g Ω₁ Ω₂) :=
+  ⟨FiveDimMeridianOrthogonalHorizonData.toFiveDimJetHorizonCollarData⟩
+
 /-! ### 1. `0 ⊕ 2` Block-Diagonality, Volume Density Identity, and Uniform `2 × 2` Torus Ellipticity -/
 
 /-- Symmetry and `0 ⊕ 2` meridian-torus block orthogonality of `S.sectionChartMetric3 g` across
 `beltDomain3`. -/
 lemma sectionChartMetric3_symm_and_block_orth
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) :
     (S.sectionChartMetric3 g x).IsSymm ∧
     S.sectionChartMetric3 g x 0 1 = 0 ∧
@@ -108,7 +137,7 @@ lemma sectionChartMetric3_symm_and_block_orth
 /-- Positive-definiteness of `S.sectionChartMetric3 g x` for every `x ∈ beltDomain3`. -/
 lemma sectionChartMetric3_posDef
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) (v : Fin 3 → ℝ) (hv : ∃ a : Fin 3, v a ≠ 0) :
     0 < ∑ a : Fin 3, ∑ b : Fin 3, S.sectionChartMetric3 g x a b * v a * v b := by
   have hy : x 0 ∈ Ioo (-1 : ℝ) 1 := hx
@@ -217,7 +246,7 @@ lemma block02Mat3_det_and_inv {M : Matrix (Fin 3) (Fin 3) ℝ}
 `beltDomain3`. -/
 lemma sectionChartMetric3_block_pos_and_inv
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) :
     let γ := S.sectionChartMetric3 g x
     0 < γ 0 0 ∧
@@ -280,7 +309,7 @@ lemma blockDiag13Mat4_det (A : Matrix (Fin 3) (Fin 3) ℝ) :
 on `y ∈ (-1, 1)`. -/
 lemma sqrt_sectionChartMetric3_det_eq_volDensity_mul_surfJac
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     Real.sqrt (S.sectionChartMetric3 g (mkVec3 y 0 0)).det =
       S.sectionVolDensity4 g (embed4_5 0 (S.chart y 0 0)) * S.surfJac y := by
@@ -416,7 +445,7 @@ there exists `c_torus > 0` such that for ALL `y ∈ (-1, 1)` (uniformly right up
 `c_torus * (v₁² + v₂²) ≤ ∑_{i, j ∈ {1, 2}} (γ(y))⁻¹_{i, j} v_i v_j`. -/
 theorem torus2_inv_uniform_elliptic_lower_bound
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ∃ c_torus : ℝ, 0 < c_torus ∧
       ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ v₁ v₂ : ℝ,
         c_torus * (v₁ ^ 2 + v₂ ^ 2) ≤
@@ -748,7 +777,7 @@ lemma contDiff_meridianTwist5 (S : CompactT2HorizonShell3) {g : Sym2Field5}
 `β_α(-α) = -β_α(α)` and `β_α(2π - α) = -β_α(α)` for all `α ∈ ℝ`. -/
 lemma meridianTwist5_symm
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     (∀ α : ℝ, meridianTwist5 S g (-α) = - meridianTwist5 S g α) ∧
     (∀ α : ℝ, meridianTwist5 S g (2 * Real.pi - α) = - meridianTwist5 S g α) := by
   have hrefl : ∀ (c : ℝ) (ψ₁ ψ₂ : ℝ),
@@ -791,7 +820,7 @@ lemma meridianTwist5_symm
 /-- On `α ∈ (0, π)`, `meridianTwist5 S g α = -Real.sin α * horizonTwist3 S g (mkVec3 (Real.cos α) 0 0) 0`. -/
 lemma meridianTwist5_eq_neg_sin_mul_horizonTwist3
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Real.pi) :
     meridianTwist5 S g α =
       -Real.sin α * horizonTwist3 S g (mkVec3 (Real.cos α) 0 0) 0 := by
@@ -881,7 +910,7 @@ lemma collingMeridianFactor5_pos (S : CompactT2HorizonShell3) (g : Sym2Field5) (
 /-- Evenness at `0` and `(2π - α)`-reflection invariance of `collingMeridianFactor5 S g`. -/
 lemma collingMeridianFactor5_symm
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     (∀ α : ℝ, collingMeridianFactor5 S g (-α) = collingMeridianFactor5 S g α) ∧
     (∀ α : ℝ, collingMeridianFactor5 S g (2 * Real.pi - α) = collingMeridianFactor5 S g α) := by
   have htw_c : Continuous (meridianTwist5 S g) := (contDiff_meridianTwist5 S D.vacuum.smooth).continuous
@@ -940,7 +969,7 @@ lemma continuous_collingBeltFactor5 (S : CompactT2HorizonShell3) {g : Sym2Field5
 /-- On `y ∈ (-1, 1)`, `Γ_DL'(y) = b₀(y) * Γ_DL(y)`. -/
 lemma hasDerivAt_collingBeltFactor5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt (collingBeltFactor5 S g)
       (horizonTwist3 S g (mkVec3 y 0 0) 0 * collingBeltFactor5 S g y) y := by
@@ -1039,7 +1068,7 @@ def chrBlock02 (N dN : ℝ) (Hinv dH : Matrix (Fin 2) (Fin 2) ℝ) (c a b : Fin 
 `chrBlock02` depending solely on `y = x 0`. -/
 lemma christoffel3_sectionChartMetric3_eq_chrBlock02
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) (c a b : Fin 3) :
     let y := x 0
     let γ₀ : ℝ → Matrix (Fin 3) (Fin 3) ℝ := fun u => S.sectionChartMetric3 g (mkVec3 u 0 0)
@@ -1186,7 +1215,7 @@ private def beltM5 (S : CompactT2HorizonShell3) (g : Sym2Field5) (u : ℝ) : ℝ
 
 private lemma belt_1d_smooth_and_ode
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ContDiffOn ℝ (⊤ : ℕ∞) (beltN5 S g) (Ioo (-1 : ℝ) 1) ∧
     (∀ i j : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => beltH5 S g u i j) (Ioo (-1 : ℝ) 1)) ∧
     (∀ i j : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => (beltH5 S g u)⁻¹ i j) (Ioo (-1 : ℝ) 1)) ∧
@@ -1716,11 +1745,11 @@ private lemma belt_1d_smooth_and_ode
 
 /-- **Colling Conservation Law (`A_Col'(y) = 0`)**:
 For every smooth 5D mean-degenerate pure-vacuum horizon collar
-`FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂`, `collingInvariant5 S g y = collingInvariant5 S g 0`
+`FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂`, `collingInvariant5 S g y = collingInvariant5 S g 0`
 for all `y ∈ (-1, 1)`. -/
 theorem collingInvariant5_const
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ∀ y ∈ Ioo (-1 : ℝ) 1, collingInvariant5 S g y = collingInvariant5 S g 0 := by
   obtain ⟨hN_sm, _, _, hK_sm, hb0_sm, hbtor_sm, _, _, hHinv_sym, _, hode⟩ :=
     belt_1d_smooth_and_ode D
@@ -1859,7 +1888,7 @@ private def meridianNorm5 (S : CompactT2HorizonShell3) (g : Sym2Field5) (α : �
 
 private lemma meridianNorm5_cont_pos_and_belt
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     Continuous (meridianNorm5 S g) ∧
     (∀ α ∈ Icc (0 : ℝ) Real.pi, 0 < meridianNorm5 S g α) ∧
     (∀ y ∈ Ioo (-1 : ℝ) 1,
@@ -2019,9 +2048,9 @@ theorem collingPosConst5_pos
     (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
     0 < collingPosConst5 S g := by
   obtain ⟨hN_sm, hH_sm, _, hK_sm, hb0_sm, _, hH_det_pos, _, _, hdH_eq_2HK, hode⟩ :=
-    belt_1d_smooth_and_ode D
-  obtain ⟨hmn_cont, hmn_pos, hmn_belt⟩ := meridianNorm5_cont_pos_and_belt D
-  obtain ⟨c_torus, hc_torus_pos, htor_ell⟩ := torus2_inv_uniform_elliptic_lower_bound D
+    belt_1d_smooth_and_ode D.toMeridianOrthogonalData
+  obtain ⟨hmn_cont, hmn_pos, hmn_belt⟩ := meridianNorm5_cont_pos_and_belt D.toMeridianOrthogonalData
+  obtain ⟨c_torus, hc_torus_pos, htor_ell⟩ := torus2_inv_uniform_elliptic_lower_bound D.toMeridianOrthogonalData
   let Φ_ext : ℝ → ℝ := fun y =>
     -Real.sqrt (1 - y ^ 2) *
       S.sectionVolDensity4 g (embed4_5 0 (S.chart y 0 0)) *
@@ -2063,7 +2092,7 @@ theorem collingPosConst5_pos
       (S.sectionChartMetric3 g (mkVec3 u 0 0)).det = beltN5 S g u * (beltH5 S g u).det := by
     intro u hu
     obtain ⟨_, h01, h02, h10, h20⟩ :=
-      sectionChartMetric3_symm_and_block_orth D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)
+      sectionChartMetric3_symm_and_block_orth D.toMeridianOrthogonalData (show mkVec3 u 0 0 ∈ beltDomain3 from hu)
     rw [Matrix.det_fin_three, Matrix.det_fin_two]
     dsimp [beltN5, beltH5, beltMetric0_5]
     rw [h01, h02, h10, h20]
@@ -2073,12 +2102,12 @@ theorem collingPosConst5_pos
     have hα : Real.arccos u ∈ Ioo (0 : ℝ) Real.pi :=
       ⟨Real.arccos_pos.mpr hu.2, Real.arccos_lt_pi.mpr hu.1⟩
     have hNu_pos : 0 < beltN5 S g u :=
-      (sectionChartMetric3_block_pos_and_inv D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)).1
+      (sectionChartMetric3_block_pos_and_inv D.toMeridianOrthogonalData (show mkVec3 u 0 0 ∈ beltDomain3 from hu)).1
     have h1mu2_pos : 0 < 1 - u ^ 2 := by nlinarith [hu.1, hu.2]
-    have hvol := sqrt_sectionChartMetric3_det_eq_volDensity_mul_surfJac D hu
+    have hvol := sqrt_sectionChartMetric3_det_eq_volDensity_mul_surfJac D.toMeridianOrthogonalData hu
     rw [hγ_det_eq u hu] at hvol
     dsimp only [Φ_ext, Φ_belt, V_belt]
-    rw [meridianTwist5_eq_neg_sin_mul_horizonTwist3 D hα,
+    rw [meridianTwist5_eq_neg_sin_mul_horizonTwist3 D.toMeridianOrthogonalData hα,
         Real.sin_arccos, Real.cos_arccos hu.1.le hu.2.le,
         hmn_belt u hu]
     change -Real.sqrt (1 - u ^ 2) * S.sectionVolDensity4 g (embed4_5 0 (S.chart u 0 0)) *
@@ -2105,7 +2134,7 @@ theorem collingPosConst5_pos
             (sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) p.succ) q.succ
         rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
         obtain ⟨_, _, _, h10, h20⟩ :=
-          sectionChartMetric3_symm_and_block_orth D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
+          sectionChartMetric3_symm_and_block_orth D.toMeridianOrthogonalData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
         have hp0 : S.sectionChartMetric3 g (mkVec3 y 0 0) p.succ 0 = 0 := by
           fin_cases p <;> assumption
         rw [hp0, zero_mul, zero_add] at hm
@@ -2114,7 +2143,7 @@ theorem collingPosConst5_pos
       simpa [Matrix.of_apply] using congr_fun (congr_fun hinv_mat i) j
     have h21 : (S.sectionChartMetric3 g (mkVec3 y 0 0))⁻¹ 2 1 =
         (S.sectionChartMetric3 g (mkVec3 y 0 0))⁻¹ 1 2 := by
-      have hs := (sectionChartMetric3_symm_and_block_orth D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)).1.inv
+      have hs := (sectionChartMetric3_symm_and_block_orth D.toMeridianOrthogonalData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)).1.inv
       simpa [Matrix.transpose_apply] using congr_fun (congr_fun hs 1) 2
     have hbeq : beltBtorSq5 S g y =
         (S.sectionChartMetric3 g (mkVec3 y 0 0))⁻¹ 1 1 * (beltBtor5 S g y 0) ^ 2 +
@@ -2135,7 +2164,7 @@ theorem collingPosConst5_pos
         HasDerivAt φ (deriv φ y) y :=
       fun hφ => ((hφ.contDiffAt (isOpen_Ioo.mem_nhds hy)).differentiableAt (by simp)).hasDerivAt
     have hN_pos : 0 < beltN5 S g y :=
-      (sectionChartMetric3_block_pos_and_inv D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)).1
+      (sectionChartMetric3_block_pos_and_inv D.toMeridianOrthogonalData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)).1
     have hN_ne : beltN5 S g y ≠ 0 := hN_pos.ne'
     have hH_pos : 0 < (beltH5 S g y).det := hH_det_pos y hy
     have hNH_pos : 0 < beltN5 S g y * (beltH5 S g y).det := mul_pos hN_pos hH_pos
@@ -2178,23 +2207,23 @@ theorem collingPosConst5_pos
       ring
     have hd_Γ : HasDerivAt (collingBeltFactor5 S g)
         (beltB0_5 S g y * collingBeltFactor5 S g y) y :=
-      hasDerivAt_collingBeltFactor5 D hy
+      hasDerivAt_collingBeltFactor5 D.toMeridianOrthogonalData hy
     have hd_b0N : HasDerivAt (fun u => beltB0_5 S g u / beltN5 S g u)
         (deriv (fun u => beltB0_5 S g u / beltN5 S g u) y) y :=
       hhd (hb0_sm.div hN_sm fun u hu =>
-        (sectionChartMetric3_block_pos_and_inv D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)).1.ne')
+        (sectionChartMetric3_block_pos_and_inv D.toMeridianOrthogonalData (show mkVec3 u 0 0 ∈ beltDomain3 from hu)).1.ne')
     have hd_Φbelt := ((hd_V.fun_mul hd_Γ).fun_mul hd_b0N)
     change HasDerivAt Φ_belt _ y at hd_Φbelt
     have hev : Φ_belt =ᶠ[𝓝 y] Φ_ext := by
       filter_upwards [isOpen_Ioo.mem_nhds hy] with u hu using (hΦ_eq_belt u hu).symm
     refine (hd_Φbelt.congr_of_eventuallyEq hev.symm).congr_deriv ?_
     have hdiv_y := (hode y hy).2.2.2.2.1
-    have hcol_const := collingInvariant5_const D y hy
+    have hcol_const := collingInvariant5_const D.toMeridianOrthogonalData y hy
     have hbup : horizonTwistUpper3 S g (mkVec3 y 0 0) 0 = beltB0_5 S g y / beltN5 S g y ∧
         horizonTwistUpper3 S g (mkVec3 y 0 0) 1 = beltBtorUp5 S g y 0 ∧
         horizonTwistUpper3 S g (mkVec3 y 0 0) 2 = beltBtorUp5 S g y 1 := by
       obtain ⟨_, _, _, _, _, hinv_y⟩ :=
-        sectionChartMetric3_block_pos_and_inv D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
+        sectionChartMetric3_block_pos_and_inv D.toMeridianOrthogonalData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
       have hHinv_γ : ∀ i j : Fin 2,
           (beltH5 S g y)⁻¹ i j = (S.sectionChartMetric3 g (mkVec3 y 0 0))⁻¹ i.succ j.succ := by
         intro i j
@@ -2206,7 +2235,7 @@ theorem collingPosConst5_pos
               (sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) p.succ) q.succ
           rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
           obtain ⟨_, _, _, h10, h20⟩ :=
-            sectionChartMetric3_symm_and_block_orth D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
+            sectionChartMetric3_symm_and_block_orth D.toMeridianOrthogonalData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
           have hp0 : S.sectionChartMetric3 g (mkVec3 y 0 0) p.succ 0 = 0 := by
             fin_cases p <;> assumption
           rw [hp0, zero_mul, zero_add] at hm
@@ -2267,7 +2296,7 @@ theorem collingPosConst5_pos
     let y := z 0
     have hy : y ∈ Ioo (-1 : ℝ) 1 := hz
     have hN_pos : 0 < beltN5 S g y :=
-      (sectionChartMetric3_block_pos_and_inv D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)).1
+      (sectionChartMetric3_block_pos_and_inv D.toMeridianOrthogonalData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)).1
     have hH_pos : 0 < (beltH5 S g y).det := hH_det_pos y hy
     have hV_pos : 0 < V_belt y := Real.sqrt_pos.mpr (mul_pos hN_pos hH_pos)
     have hΓ_pos : 0 < collingBeltFactor5 S g y := collingBeltFactor5_pos S g y
@@ -2631,7 +2660,7 @@ theorem contDiffOn_Ici_comp_sqrt_of_even :
 axis endpoints `y = -1` and `y = +1`. -/
 theorem contDiffOn_collingBeltFactor5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ContDiffOn ℝ (⊤ : ℕ∞) (collingBeltFactor5 S g) (Icc (-1 : ℝ) 1) := by
   have hG_sm : ContDiff ℝ (⊤ : ℕ∞) (collingMeridianFactor5 S g) :=
     contDiff_collingMeridianFactor5 S D.vacuum.smooth
@@ -2814,25 +2843,25 @@ lemma collingFactor5_pos (S : CompactT2HorizonShell3) (g : Sym2Field5) (x : Vec5
 
 theorem contDiffOn_collingFactor4
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ContDiffOn ℝ (⊤ : ℕ∞) (collingFactor4 S g) S.U_shell :=
   (contDiffOn_collingBeltFactor5 D).comp S.smooth_y S.y_bounds
 
 theorem contDiffOn_collingFactor5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ContDiffOn ℝ (⊤ : ℕ∞) (collingFactor5 S g) S.collarDomain5 :=
   (contDiffOn_collingFactor4 D).comp contDiff_proj4.contDiffOn fun _ hx => hx
 
 theorem contDiffOn_calR4
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ContDiffOn ℝ (⊤ : ℕ∞) (calR4 S g) S.U_shell :=
   S.smooth_r.div (contDiffOn_collingFactor4 D) fun X _ => (collingFactor4_pos S g X).ne'
 
 theorem contDiffOn_calR5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ContDiffOn ℝ (⊤ : ℕ∞) (calR5 S g) S.collarDomain5 :=
   (contDiffOn_calR4 D).comp contDiff_proj4.contDiffOn fun _ hx => hx
 
@@ -3188,7 +3217,7 @@ if `F` is `C^∞` on `S.collarDomain5` and `(radialDeriv5 S)^[k] F = 0` on `S.ho
 `S.collarDomain5`. -/
 theorem exists_smooth_calR5_pow_quotient
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     (m : ℕ) :
     ∀ {F : Vec5 → ℝ},
       ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5 →
@@ -3338,7 +3367,7 @@ both axis poles `y = ±1`),
 with `c₀ = collingPosConst5 S g > 0` and `Q_cal` globally `C^∞` on `S.collarDomain5`. -/
 theorem calR5_covGradNormSq5_expansion
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
     ∃ Q_cal : Vec5 → ℝ,
       ContDiffOn ℝ (⊤ : ℕ∞) Q_cal S.collarDomain5 ∧
       ∀ x ∈ S.collarDomain5,
@@ -3841,12 +3870,12 @@ def collingCalibratedTorusTwist5 (S : CompactT2HorizonShell3) (g : Sym2Field5)
 
 /-- **5D Colling-Calibrated Torus Twist Conservation Law (`d/dy (Γ_Col(y) b^{i+1}(y)) = 0`)**:
 For every smooth 5D pure-vacuum (`Ric(g) = 0`) mean-degenerate (`⟨κ⟩ = 0`) horizon collar
-`FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂`, both Colling-calibrated contravariant torus twist
+`FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂`, both Colling-calibrated contravariant torus twist
 components `collingCalibratedTorusTwist5 S g y 0` and `collingCalibratedTorusTwist5 S g y 1` are
 exact global constants across the entire meridian `y ∈ (-1, 1)`. -/
 theorem collingCalibratedTorusTwist5_const
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) (i : Fin 2) :
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) (i : Fin 2) :
     ∀ y ∈ Ioo (-1 : ℝ) 1,
       collingCalibratedTorusTwist5 S g y i = collingCalibratedTorusTwist5 S g 0 i := by
   obtain ⟨_, _, _, _, _, hbtor_sm, _, hH_sym, hHinv_sym, _, hode⟩ :=

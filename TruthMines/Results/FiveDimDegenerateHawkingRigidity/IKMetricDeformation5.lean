@@ -31,42 +31,6 @@ lemma differentiablePartial5 {U : Set Vec5} (ho : IsOpen U) {x : Vec5} (hx : x �
     {f : Vec5 → ℝ} (hf : ContDiffOn ℝ (⊤ : ℕ∞) f U) (i : Fin 5) :
     DifferentiableAt ℝ (pderiv5 i f) x :=
   differentiableComponent5 ho hx (contDiffOn_pderiv5_of_isOpen ho hf i)
-lemma pderiv5_sum {ι : Type*} (s : Finset ι) {f : ι → Vec5 → ℝ} {x : Vec5}
-    (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) (α : Fin 5) :
-    pderiv5 α (fun z => ∑ i ∈ s, f i z) x = ∑ i ∈ s, pderiv5 α (f i) x := by
-  unfold pderiv5
-  have h : HasFDerivAt (fun z => ∑ i ∈ s, f i z) (∑ i ∈ s, fderiv ℝ (f i) x) x :=
-    HasFDerivAt.fun_sum fun i hi => (hf i hi).hasFDerivAt
-  rw [h.fderiv, _root_.sum_apply]
-
-lemma pderiv5_mul {f₁ f₂ : Vec5 → ℝ} {x : Vec5}
-    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (α : Fin 5) :
-    pderiv5 α (fun z => f₁ z * f₂ z) x =
-      pderiv5 α f₁ x * f₂ x + f₁ x * pderiv5 α f₂ x := by
-  unfold pderiv5
-  have hm : HasFDerivAt (fun z => f₁ z * f₂ z)
-      (f₁ x • fderiv ℝ f₂ x + f₂ x • fderiv ℝ f₁ x) x :=
-    hf₁.hasFDerivAt.mul hf₂.hasFDerivAt
-  rw [hm.fderiv]
-  simp
-  ring
-lemma pderiv5_sub {f₁ f₂ : Vec5 → ℝ} {x : Vec5}
-    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (α : Fin 5) :
-    pderiv5 α (fun z => f₁ z - f₂ z) x = pderiv5 α f₁ x - pderiv5 α f₂ x := by
-  unfold pderiv5
-  have hs : HasFDerivAt (fun z => f₁ z - f₂ z) (fderiv ℝ f₁ x - fderiv ℝ f₂ x) x :=
-    hf₁.hasFDerivAt.sub hf₂.hasFDerivAt
-  rw [hs.fderiv]
-  simp
-
-lemma pderiv5_const_mul (c : ℝ) {f : Vec5 → ℝ} {x : Vec5}
-    (hf : DifferentiableAt ℝ f x) (α : Fin 5) :
-    pderiv5 α (fun z => c * f z) x = c * pderiv5 α f x := by
-  unfold pderiv5
-  rw [(hf.hasFDerivAt.const_mul c).fderiv]
-  simp
-
-
 /-- Covariant derivative `(∇_α P)_{μν}(x)` of a `(0, 2)` tensor field `P` with respect to `g`. -/
 def covDerivSym2_5 (g : Sym2Field5) (P : Sym2Field5) (x : Vec5) (α μ ν : Fin 5) : ℝ :=
   pderiv5 α (fun z => P z μ ν) x -
@@ -99,20 +63,12 @@ def lieDerivRiemann5 (Z : VecField5) (g : Sym2Field5) (x : Vec5) (σ ρ μ ν : 
   (∑ α : Fin 5, riemann5 g x σ ρ α ν * pderiv5 μ (fun z => Z z α) x) +
   (∑ α : Fin 5, riemann5 g x σ ρ μ α * pderiv5 ν (fun z => Z z α) x)
 
-lemma pderiv5_add {f₁ f₂ : Vec5 → ℝ} {x : Vec5}
-    (hf₁ : DifferentiableAt ℝ f₁ x) (hf₂ : DifferentiableAt ℝ f₂ x) (μ : Fin 5) :
-    pderiv5 μ (fun z => f₁ z + f₂ z) x = pderiv5 μ f₁ x + pderiv5 μ f₂ x := by
-  unfold pderiv5
-  have ha : HasFDerivAt (fun z => f₁ z + f₂ z) (fderiv ℝ f₁ x + fderiv ℝ f₂ x) x :=
-    hf₁.hasFDerivAt.add hf₂.hasFDerivAt
-  rw [ha.fderiv]
-  simp
-
-lemma pderiv5_congr_nhds {f₁ f₂ : Vec5 → ℝ} {x : Vec5}
-    (h : f₁ =ᶠ[nhds x] f₂) (α : Fin 5) :
-    pderiv5 α f₁ x = pderiv5 α f₂ x := by
-  unfold pderiv5
-  rw [h.fderiv_eq]
+/-- Raise a covector with the inverse metric, retaining all five components. -/
+lemma raise_lower {A : Matrix (Fin 5) (Fin 5) ℝ} (h : A.det ≠ 0)
+    (v : Fin 5 → ℝ) (i : Fin 5) :
+    v i = ∑ j, A⁻¹ i j * ∑ k, A j k * v k := by
+  change v i = ((A⁻¹).mulVec (A.mulVec v)) i
+  rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A (isUnit_iff_ne_zero.mpr h), Matrix.one_mulVec]
 
 lemma contDiffOn_matrix5_det {U : Set Vec5} {M : Vec5 → Matrix (Fin 5) (Fin 5) ℝ}
     (hM : ∀ μ ν : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => M x μ ν) U) :
@@ -365,12 +321,12 @@ theorem lieDerivChristoffel5_eq_palatini
       simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
       rw [← Finset.sum_sub_distrib]
       convert Finset.sum_const_zero with α _
-      rw [pderiv5_comm_of_contDiffOn hOpen (hg ν τ) hx μ α,
-          pderiv5_comm_of_contDiffOn hOpen (hg μ τ) hx ν α,
-          pderiv5_comm_of_contDiffOn hOpen (hg μ ν) hx τ α,
-          pderiv5_comm_of_contDiffOn hOpen (hZ_coord α) hx ν μ,
-          pderiv5_comm_of_contDiffOn hOpen (hZ_coord α) hx τ μ,
-          pderiv5_comm_of_contDiffOn hOpen (hZ_coord α) hx τ ν,
+      rw [pderiv5_comm hOpen (hg ν τ) hx μ α,
+          pderiv5_comm hOpen (hg μ τ) hx ν α,
+          pderiv5_comm hOpen (hg μ ν) hx τ α,
+          pderiv5_comm hOpen (hZ_coord α) hx ν μ,
+          pderiv5_comm hOpen (hZ_coord α) hx τ μ,
+          pderiv5_comm hOpen (hZ_coord α) hx τ ν,
           hgs α τ, hgs α ν, hgs μ α,
           pderiv5_metric_symm hOpen hSymm hx τ α ν,
           pderiv5_metric_symm hOpen hSymm hx τ μ α,
@@ -493,20 +449,20 @@ theorem lieDerivRiemann5_eq_covDeriv_lieDerivChristoffel5
   have h3rd :
       pderiv5 μ (pderiv5 ν (pderiv5 ρ (fun z => Z z σ))) x =
       pderiv5 ν (pderiv5 μ (pderiv5 ρ (fun z => Z z σ))) x :=
-    pderiv5_comm_of_contDiffOn hOpen (contDiffOn_pderiv5_of_isOpen hOpen (hZ_coord σ) ρ) hx μ ν
+    pderiv5_comm hOpen (contDiffOn_pderiv5_of_isOpen hOpen (hZ_coord σ) ρ) hx μ ν
   rw [h3rd]
   have hΓ_comm_μ : ∀ α : Fin 5,
       pderiv5 μ (pderiv5 α (fun z => christoffel5 g z σ ν ρ)) x =
       pderiv5 α (pderiv5 μ (fun z => christoffel5 g z σ ν ρ)) x :=
-    fun α => pderiv5_comm_of_contDiffOn hOpen (hΓ_sm σ ν ρ) hx μ α
+    fun α => pderiv5_comm hOpen (hΓ_sm σ ν ρ) hx μ α
   have hΓ_comm_ν : ∀ α : Fin 5,
       pderiv5 ν (pderiv5 α (fun z => christoffel5 g z σ μ ρ)) x =
       pderiv5 α (pderiv5 ν (fun z => christoffel5 g z σ μ ρ)) x :=
-    fun α => pderiv5_comm_of_contDiffOn hOpen (hΓ_sm σ μ ρ) hx ν α
+    fun α => pderiv5_comm hOpen (hΓ_sm σ μ ρ) hx ν α
   have hZ_comm_νμ : ∀ α : Fin 5,
       pderiv5 ν (pderiv5 μ (fun z => Z z α)) x =
       pderiv5 μ (pderiv5 ν (fun z => Z z α)) x :=
-    fun α => pderiv5_comm_of_contDiffOn hOpen (hZ_coord α) hx ν μ
+    fun α => pderiv5_comm hOpen (hZ_coord α) hx ν μ
   simp_rw [hΓ_comm_μ, hΓ_comm_ν, hZ_comm_νμ]
   simp only [Fin.sum_univ_five]
   ring
@@ -649,13 +605,13 @@ theorem riemann5_second_bianchi
     ring
   have hc1 : pderiv5 μ (pderiv5 α (fun z => christoffel5 g z σ ν ρ)) x =
       pderiv5 α (pderiv5 μ (fun z => christoffel5 g z σ ν ρ)) x :=
-    pderiv5_comm_of_contDiffOn hOpen (hΓ_sm σ ν ρ) hx μ α
+    pderiv5_comm hOpen (hΓ_sm σ ν ρ) hx μ α
   have hc2 : pderiv5 ν (pderiv5 α (fun z => christoffel5 g z σ μ ρ)) x =
       pderiv5 α (pderiv5 ν (fun z => christoffel5 g z σ μ ρ)) x :=
-    pderiv5_comm_of_contDiffOn hOpen (hΓ_sm σ μ ρ) hx ν α
+    pderiv5_comm hOpen (hΓ_sm σ μ ρ) hx ν α
   have hc3 : pderiv5 ν (pderiv5 μ (fun z => christoffel5 g z σ α ρ)) x =
       pderiv5 μ (pderiv5 ν (fun z => christoffel5 g z σ α ρ)) x :=
-    pderiv5_comm_of_contDiffOn hOpen (hΓ_sm σ α ρ) hx ν μ
+    pderiv5_comm hOpen (hΓ_sm σ α ρ) hx ν μ
   rw [hc1, hc2, hc3]
   have hrem :
       ((∑ lam : Fin 5,
@@ -726,7 +682,7 @@ theorem transverse_geodesic_transport_lieDerivMetric5
       filter_upwards [hOpen.mem_nhds hx] with z hz
       exact hL₀_gauge z hz β
     have hd0 : pderiv5 α (fun z => ∑ μ : Fin 5, L₀ z μ * lieDerivMetric5 Z g z μ β) x = 0 := by
-      rw [pderiv5_congr_nhds hev α]; unfold pderiv5; simp
+      rw [pderiv5_congr_nhds hev α]; exact pderiv5_const _ _ _
     rw [pderiv5_sum univ (f := fun μ z => L₀ z μ * lieDerivMetric5 Z g z μ β)
       (fun μ _ => (hL₀d μ).fun_mul (hpid μ)) α] at hd0
     have hprod : (∑ μ : Fin 5, pderiv5 α (fun z => L₀ z μ * lieDerivMetric5 Z g z μ β) x) =
@@ -912,7 +868,7 @@ theorem transverse_geodesic_transport_lieDerivChristoffel5
       filter_upwards [hOpen.mem_nhds hx] with z hz
       exact hL₀_b_zero z hz σ
     have hd0 : pderiv5 ν (fun z => ∑ μ : Fin 5, L₀ z μ * transverseChristoffelDef5 Z L₀ g z σ μ) x = 0 := by
-      rw [pderiv5_congr_nhds hev ν]; unfold pderiv5; simp
+      rw [pderiv5_congr_nhds hev ν]; exact pderiv5_const _ _ _
     rw [pderiv5_sum univ (f := fun μ z => L₀ z μ * transverseChristoffelDef5 Z L₀ g z σ μ)
       (fun μ _ => (hL₀d μ).fun_mul (hbd σ μ)) ν] at hd0
     have hprod : (∑ μ : Fin 5, pderiv5 ν (fun z => L₀ z μ * transverseChristoffelDef5 Z L₀ g z σ μ) x) =

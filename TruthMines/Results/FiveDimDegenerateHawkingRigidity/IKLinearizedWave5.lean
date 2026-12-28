@@ -145,7 +145,53 @@ theorem lieDeriv20_inv_metric5_eq
           (g x)⁻¹ β p * pderiv5 p (fun z => Z z c) x * ((g x * (g x)⁻¹) c α)) -
        (∑ q : Fin 5, ∑ c : Fin 5,
           (((g x)⁻¹ * g x) β c) * pderiv5 q (fun z => Z z c) x * (g x)⁻¹ q α) := by
-    simp only [Matrix.mul_apply, Fin.sum_univ_five]; ring
+    simp only [Matrix.mul_apply,sub_eq_add_neg,mul_add,add_mul,
+      Finset.sum_add_distrib,Finset.mul_sum,Finset.sum_mul]
+    simp only [mul_assoc,mul_left_comm,mul_comm]
+    abel_nf
+    have hp1 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, ∑ x_4 : Fin 5, g x x_3 x_4 * ((g x)⁻¹ β x_2 * ((g x)⁻¹ x_4 α * (christoffel5 g x x_3 x_1 x_2 * (Z x).ofLp x_1)))) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, ∑ x_4 : Fin 5, g x x_4 x_2 * ((g x)⁻¹ β x_1 * ((g x)⁻¹ x_2 α * (christoffel5 g x x_4 x_3 x_1 * (Z x).ofLp x_3)))) := by
+      conv_lhs =>
+        rw [Finset.sum_comm]
+      conv_lhs =>
+        arg 2
+        intro x_2
+        arg 2
+        intro x_1
+        rw [Finset.sum_comm]
+      conv_lhs =>
+        arg 2
+        intro x_2
+        rw [Finset.sum_comm]
+    have hp2 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, ∑ x_4 : Fin 5, g x x_4 x_3 * ((g x)⁻¹ β x_4 * ((g x)⁻¹ x_2 α * (christoffel5 g x x_3 x_1 x_2 * (Z x).ofLp x_1)))) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, ∑ x_4 : Fin 5, g x x_1 x_4 * ((g x)⁻¹ β x_1 * ((g x)⁻¹ x_2 α * (christoffel5 g x x_4 x_3 x_2 * (Z x).ofLp x_3)))) := by
+      conv_lhs =>
+        arg 2
+        intro x_1
+        arg 2
+        intro x_2
+        rw [Finset.sum_comm]
+      conv_lhs =>
+        arg 2
+        intro x_1
+        rw [Finset.sum_comm]
+      conv_lhs =>
+        rw [Finset.sum_comm]
+      conv_lhs =>
+        arg 2
+        intro x_4
+        rw [Finset.sum_comm]
+    have hp3 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, g x x_2 x_3 * ((g x)⁻¹ β x_1 * ((g x)⁻¹ x_3 α * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x))) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, g x x_3 x_2 * ((g x)⁻¹ β x_1 * ((g x)⁻¹ x_2 α * pderiv5 x_1 (fun z => (Z z).ofLp x_3) x))) := by
+      conv_lhs =>
+        arg 2
+        intro x_1
+        rw [Finset.sum_comm]
+    have hp4 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, g x x_3 x_2 * ((g x)⁻¹ β x_3 * ((g x)⁻¹ x_1 α * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x))) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, g x x_1 x_3 * ((g x)⁻¹ β x_1 * ((g x)⁻¹ x_2 α * pderiv5 x_2 (fun z => (Z z).ofLp x_3) x))) := by
+      conv_lhs =>
+        arg 2
+        intro x_1
+        rw [Finset.sum_comm]
+      conv_lhs =>
+        rw [Finset.sum_comm]
+    simp only [hp1, hp2, hp3, hp4]
   rw [hsplit, hinv_r, hinv_l]
   have hs1 : (∑ c : Fin 5, ∑ p : Fin 5, ∑ lam : Fin 5,
       Z x c * (g x)⁻¹ β p * christoffel5 g x lam c p * (1 : Matrix (Fin 5) (Fin 5) ℝ) lam α) =
@@ -207,9 +253,9 @@ theorem lieDeriv14_covDeriv13_comm
       DifferentiableAt.fun_sum fun lam _ => (hΓd lam α ρ).fun_mul (hTd σ lam μ ν)
     have hs3 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5, christoffel5 g z lam α μ * T z σ ρ lam ν) x :=
       DifferentiableAt.fun_sum fun lam _ => (hΓd lam α μ).fun_mul (hTd σ ρ lam ν)
-    have hs5 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5, christoffel5 g z lam α ν * T z σ ρ μ lam) x :=
+    have hs4 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5, christoffel5 g z lam α ν * T z σ ρ μ lam) x :=
       DifferentiableAt.fun_sum fun lam _ => (hΓd lam α ν).fun_mul (hTd σ ρ μ lam)
-    rw [pderiv5_sub ((((hpTd α σ ρ μ ν).fun_add hs1).fun_sub hs2).fun_sub hs3) hs5 c,
+    rw [pderiv5_sub ((((hpTd α σ ρ μ ν).fun_add hs1).fun_sub hs2).fun_sub hs3) hs4 c,
         pderiv5_sub (((hpTd α σ ρ μ ν).fun_add hs1).fun_sub hs2) hs3 c,
         pderiv5_sub ((hpTd α σ ρ μ ν).fun_add hs1) hs2 c,
         pderiv5_add (hpTd α σ ρ μ ν) hs1 c,
@@ -248,12 +294,12 @@ theorem lieDeriv14_covDeriv13_comm
       DifferentiableAt.fun_sum fun c _ => (hTd c ρ μ ν).fun_mul (hpZd c σ)
     have ht3 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, T z σ c μ ν * pderiv5 ρ (fun w => Z w c) z) x :=
       DifferentiableAt.fun_sum fun c _ => (hTd σ c μ ν).fun_mul (hpZd ρ c)
-    have ht5 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, T z σ ρ c ν * pderiv5 μ (fun w => Z w c) z) x :=
+    have ht4 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, T z σ ρ c ν * pderiv5 μ (fun w => Z w c) z) x :=
       DifferentiableAt.fun_sum fun c _ => (hTd σ ρ c ν).fun_mul (hpZd μ c)
     have ht5 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, T z σ ρ μ c * pderiv5 ν (fun w => Z w c) z) x :=
       DifferentiableAt.fun_sum fun c _ => (hTd σ ρ μ c).fun_mul (hpZd ν c)
-    rw [pderiv5_add (((ht1.fun_sub ht2).fun_add ht3).fun_add ht5) ht5 α,
-        pderiv5_add ((ht1.fun_sub ht2).fun_add ht3) ht5 α,
+    rw [pderiv5_add (((ht1.fun_sub ht2).fun_add ht3).fun_add ht4) ht5 α,
+        pderiv5_add ((ht1.fun_sub ht2).fun_add ht3) ht4 α,
         pderiv5_add (ht1.fun_sub ht2) ht3 α,
         pderiv5_sub ht1 ht2 α,
         pderiv5_sum univ (f := fun c z => Z z c * pderiv5 c (fun w => T w σ ρ μ ν) z)
@@ -283,10 +329,110 @@ theorem lieDeriv14_covDeriv13_comm
   have hT_comm : ∀ c : Fin 5,
       pderiv5 c (pderiv5 α (fun z => T z σ ρ μ ν)) x =
       pderiv5 α (pderiv5 c (fun z => T z σ ρ μ ν)) x :=
-    fun c => pderiv5_comm_of_contDiffOn hOpen (hT σ ρ μ ν) hx c α
+    fun c => pderiv5_comm hOpen (hT σ ρ μ ν) hx c α
   simp_rw [hT_comm]
-  simp only [Fin.sum_univ_five]
-  ring
+  simp only [sub_eq_add_neg,mul_add,add_mul,mul_neg,neg_mul,
+    Finset.sum_add_distrib,Finset.sum_neg_distrib,Finset.mul_sum,Finset.sum_mul]
+  simp only [mul_assoc,mul_left_comm,mul_comm]
+  abel_nf
+  have hp1 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ μ ν * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => christoffel5 g z σ α x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ μ ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => christoffel5 g z σ α x_2) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp2 : (∑ x_1 : Fin 5, ∑ i : Fin 5, christoffel5 g x σ α x_1 * ((Z x).ofLp i * pderiv5 i (fun z => T z x_1 ρ μ ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, christoffel5 g x σ α x_2 * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => T z x_2 ρ μ ν) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp3 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 μ ν * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => christoffel5 g z x_1 α ρ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 μ ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => christoffel5 g z x_2 α ρ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp4 : (∑ x_1 : Fin 5, ∑ i : Fin 5, christoffel5 g x x_1 α ρ * ((Z x).ofLp i * pderiv5 i (fun z => T z σ x_1 μ ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, christoffel5 g x x_2 α ρ * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => T z σ x_2 μ ν) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp5 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_1 ν * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => christoffel5 g z x_1 α μ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_2 ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => christoffel5 g z x_2 α μ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp6 : (∑ x_1 : Fin 5, ∑ i : Fin 5, christoffel5 g x x_1 α μ * ((Z x).ofLp i * pderiv5 i (fun z => T z σ ρ x_1 ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, christoffel5 g x x_2 α μ * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => T z σ ρ x_2 ν) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp7 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_1 * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => christoffel5 g z x_1 α ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_2 * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => christoffel5 g z x_2 α ν) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp8 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, christoffel5 g x x_1 α ν * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => T z σ ρ μ x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, christoffel5 g x x_2 α ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => T z σ ρ μ x_2) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp9 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ μ ν * (christoffel5 g x x_2 α x_1 * pderiv5 x_2 (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ μ ν * (christoffel5 g x x_1 α x_2 * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp10 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 x_1 μ ν * (christoffel5 g x x_1 α ρ * pderiv5 x_2 (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 x_2 μ ν * (christoffel5 g x x_2 α ρ * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp11 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ x_1 ν * (christoffel5 g x x_1 α μ * pderiv5 x_2 (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ x_2 ν * (christoffel5 g x x_2 α μ * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp12 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ μ x_1 * (christoffel5 g x x_1 α ν * pderiv5 x_2 (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ μ x_2 * (christoffel5 g x x_2 α ν * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp13 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ μ ν * (christoffel5 g x σ x_2 x_1 * pderiv5 α (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ μ ν * (christoffel5 g x σ x_1 x_2 * pderiv5 α (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp14 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 μ ν * (christoffel5 g x x_1 x_2 ρ * pderiv5 α (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 μ ν * (christoffel5 g x x_2 x_1 ρ * pderiv5 α (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp15 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_1 ν * (christoffel5 g x x_1 x_2 μ * pderiv5 α (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_2 ν * (christoffel5 g x x_2 x_1 μ * pderiv5 α (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp16 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_1 * (christoffel5 g x x_1 x_2 ν * pderiv5 α (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_2 * (christoffel5 g x x_2 x_1 ν * pderiv5 α (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp17 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 x_2 μ ν * (christoffel5 g x σ α x_1 * pderiv5 ρ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 x_1 μ ν * (christoffel5 g x σ α x_2 * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp18 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 μ ν * (christoffel5 g x x_1 α x_2 * pderiv5 ρ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 μ ν * (christoffel5 g x x_2 α x_1 * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp19 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 x_1 ν * (christoffel5 g x x_1 α μ * pderiv5 ρ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 x_2 ν * (christoffel5 g x x_2 α μ * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp20 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 μ x_1 * (christoffel5 g x x_1 α ν * pderiv5 ρ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 μ x_2 * (christoffel5 g x x_2 α ν * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp21 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ x_2 ν * (christoffel5 g x σ α x_1 * pderiv5 μ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ x_1 ν * (christoffel5 g x σ α x_2 * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp22 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 x_2 ν * (christoffel5 g x x_1 α ρ * pderiv5 μ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 x_1 ν * (christoffel5 g x x_2 α ρ * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp23 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_1 ν * (christoffel5 g x x_1 α x_2 * pderiv5 μ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_2 ν * (christoffel5 g x x_2 α x_1 * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp24 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_2 x_1 * (christoffel5 g x x_1 α ν * pderiv5 μ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_1 x_2 * (christoffel5 g x x_2 α ν * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp25 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ μ x_2 * (christoffel5 g x σ α x_1 * pderiv5 ν (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ μ x_1 * (christoffel5 g x σ α x_2 * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp26 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 μ x_2 * (christoffel5 g x x_1 α ρ * pderiv5 ν (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 μ x_1 * (christoffel5 g x x_2 α ρ * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp27 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_1 x_2 * (christoffel5 g x x_1 α μ * pderiv5 ν (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_2 x_1 * (christoffel5 g x x_2 α μ * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp28 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_1 * (christoffel5 g x x_1 α x_2 * pderiv5 ν (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_2 * (christoffel5 g x x_2 α x_1 * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp29 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_1 ρ μ ν * (christoffel5 g x σ α x_2 * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x x_2 ρ μ ν * (christoffel5 g x σ α x_1 * pderiv5 x_2 (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp30 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_1 μ ν * (christoffel5 g x x_2 α ρ * pderiv5 x_2 (fun z => (Z z).ofLp x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ x_2 μ ν * (christoffel5 g x x_1 α ρ * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp31 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_2 ν * (christoffel5 g x x_1 α μ * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ x_1 ν * (christoffel5 g x x_2 α μ * pderiv5 x_2 (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp32 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_2 * (christoffel5 g x x_1 α ν * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, T x σ ρ μ x_1 * (christoffel5 g x x_2 α ν * pderiv5 x_2 (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  simp only [hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13, hp14, hp15, hp16, hp17, hp18, hp19, hp20, hp21, hp22, hp23, hp24, hp25, hp26, hp27, hp28, hp29, hp30, hp31, hp32]
+  abel
 
 private lemma pderiv5_covDeriv14_eq
     {g : Sym2Field5} {S : Vec5 → Fin 5 → Fin 5 → Fin 5 → Fin 5 → Fin 5 → ℝ} {x : Vec5}
@@ -313,12 +459,12 @@ private lemma pderiv5_covDeriv14_eq
     DifferentiableAt.fun_sum fun lam _ => (hΓd lam β α).fun_mul (hSd lam σ ρ μ ν)
   have hs3 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5, christoffel5 g z lam β ρ * S z α σ lam μ ν) x :=
     DifferentiableAt.fun_sum fun lam _ => (hΓd lam β ρ).fun_mul (hSd α σ lam μ ν)
-  have hs5 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5, christoffel5 g z lam β μ * S z α σ ρ lam ν) x :=
+  have hs4 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5, christoffel5 g z lam β μ * S z α σ ρ lam ν) x :=
     DifferentiableAt.fun_sum fun lam _ => (hΓd lam β μ).fun_mul (hSd α σ ρ lam ν)
   have hs5 : DifferentiableAt ℝ (fun z => ∑ lam : Fin 5, christoffel5 g z lam β ν * S z α σ ρ μ lam) x :=
     DifferentiableAt.fun_sum fun lam _ => (hΓd lam β ν).fun_mul (hSd α σ ρ μ lam)
-  rw [pderiv5_sub (((((hpSd β α σ ρ μ ν).fun_add hs1).fun_sub hs2).fun_sub hs3).fun_sub hs5) hs5 c,
-      pderiv5_sub ((((hpSd β α σ ρ μ ν).fun_add hs1).fun_sub hs2).fun_sub hs3) hs5 c,
+  rw [pderiv5_sub (((((hpSd β α σ ρ μ ν).fun_add hs1).fun_sub hs2).fun_sub hs3).fun_sub hs4) hs5 c,
+      pderiv5_sub ((((hpSd β α σ ρ μ ν).fun_add hs1).fun_sub hs2).fun_sub hs3) hs4 c,
       pderiv5_sub (((hpSd β α σ ρ μ ν).fun_add hs1).fun_sub hs2) hs3 c,
       pderiv5_sub ((hpSd β α σ ρ μ ν).fun_add hs1) hs2 c,
       pderiv5_add (hpSd β α σ ρ μ ν) hs1 c,
@@ -370,15 +516,15 @@ private lemma pderiv5_lieDeriv14_eq
     DifferentiableAt.fun_sum fun c _ => (hSd α c ρ μ ν).fun_mul (hpZd c σ)
   have ht3 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, S z c σ ρ μ ν * pderiv5 α (fun w => Z w c) z) x :=
     DifferentiableAt.fun_sum fun c _ => (hSd c σ ρ μ ν).fun_mul (hpZd α c)
-  have ht5 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, S z α σ c μ ν * pderiv5 ρ (fun w => Z w c) z) x :=
+  have ht4 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, S z α σ c μ ν * pderiv5 ρ (fun w => Z w c) z) x :=
     DifferentiableAt.fun_sum fun c _ => (hSd α σ c μ ν).fun_mul (hpZd ρ c)
   have ht5 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, S z α σ ρ c ν * pderiv5 μ (fun w => Z w c) z) x :=
     DifferentiableAt.fun_sum fun c _ => (hSd α σ ρ c ν).fun_mul (hpZd μ c)
   have ht6 : DifferentiableAt ℝ (fun z => ∑ c : Fin 5, S z α σ ρ μ c * pderiv5 ν (fun w => Z w c) z) x :=
     DifferentiableAt.fun_sum fun c _ => (hSd α σ ρ μ c).fun_mul (hpZd ν c)
-  rw [pderiv5_add ((((ht1.fun_sub ht2).fun_add ht3).fun_add ht5).fun_add ht5) ht6 β,
-      pderiv5_add (((ht1.fun_sub ht2).fun_add ht3).fun_add ht5) ht5 β,
-      pderiv5_add ((ht1.fun_sub ht2).fun_add ht3) ht5 β,
+  rw [pderiv5_add ((((ht1.fun_sub ht2).fun_add ht3).fun_add ht4).fun_add ht5) ht6 β,
+      pderiv5_add (((ht1.fun_sub ht2).fun_add ht3).fun_add ht4) ht5 β,
+      pderiv5_add ((ht1.fun_sub ht2).fun_add ht3) ht4 β,
       pderiv5_add (ht1.fun_sub ht2) ht3 β,
       pderiv5_sub ht1 ht2 β,
       pderiv5_sum univ (f := fun c z => Z z c * pderiv5 c (fun w => S w α σ ρ μ ν) z)
@@ -544,7 +690,93 @@ private lemma lieDeriv15_covDeriv14_part2
        (∑ c : Fin 5, Γ x lam c ν * pderiv5 β (fun z => Z z c) x) +
        (∑ c : Fin 5, Γ x lam β c * pderiv5 ν (fun z => Z z c) x) +
        pderiv5 β (pderiv5 ν (fun z => Z z lam)) x) * S x α σ ρ μ lam) := by
-  simp only [Fin.sum_univ_five]; ring
+  simp only [sub_eq_add_neg,mul_add,add_mul,mul_neg,neg_mul,
+    Finset.sum_add_distrib,Finset.sum_neg_distrib,Finset.mul_sum,Finset.sum_mul]
+  simp only [mul_assoc,mul_left_comm,mul_comm]
+  abel_nf
+  have hp1 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 μ ν * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => Γ z x_1 β ρ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 μ ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => Γ z x_2 β ρ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp2 : (∑ x_1 : Fin 5, ∑ i : Fin 5, Γ x x_1 β ρ * ((Z x).ofLp i * pderiv5 i (fun z => S z α σ x_1 μ ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, Γ x x_2 β ρ * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => S z α σ x_2 μ ν) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp3 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_1 ν * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => Γ z x_1 β μ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_2 ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => Γ z x_2 β μ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp4 : (∑ x_1 : Fin 5, ∑ i : Fin 5, Γ x x_1 β μ * ((Z x).ofLp i * pderiv5 i (fun z => S z α σ ρ x_1 ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, Γ x x_2 β μ * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => S z α σ ρ x_2 ν) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp5 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_1 * ((Z x).ofLp x_2 * pderiv5 x_2 (fun z => Γ z x_1 β ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_2 * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => Γ z x_2 β ν) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp6 : (∑ x_1 : Fin 5, ∑ i : Fin 5, Γ x x_1 β ν * ((Z x).ofLp i * pderiv5 i (fun z => S z α σ ρ μ x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, Γ x x_2 β ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => S z α σ ρ μ x_2) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp7 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α x_2 x_1 μ ν * (Γ x x_1 β ρ * pderiv5 x_2 (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α x_1 x_2 μ ν * (Γ x x_2 β ρ * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp8 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α x_2 ρ x_1 ν * (Γ x x_1 β μ * pderiv5 x_2 (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α x_1 ρ x_2 ν * (Γ x x_2 β μ * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp9 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α x_2 ρ μ x_1 * (Γ x x_1 β ν * pderiv5 x_2 (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α x_1 ρ μ x_2 * (Γ x x_2 β ν * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp10 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 μ ν * (Γ x x_1 x_2 ρ * pderiv5 β (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 μ ν * (Γ x x_2 x_1 ρ * pderiv5 β (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp11 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_1 ν * (Γ x x_1 x_2 μ * pderiv5 β (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_2 ν * (Γ x x_2 x_1 μ * pderiv5 β (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp12 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_1 * (Γ x x_1 x_2 ν * pderiv5 β (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_2 * (Γ x x_2 x_1 ν * pderiv5 β (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp13 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x x_2 σ x_1 μ ν * (Γ x x_1 β ρ * pderiv5 α (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x x_1 σ x_2 μ ν * (Γ x x_2 β ρ * pderiv5 α (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp14 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x x_2 σ ρ x_1 ν * (Γ x x_1 β μ * pderiv5 α (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x x_1 σ ρ x_2 ν * (Γ x x_2 β μ * pderiv5 α (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp15 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x x_2 σ ρ μ x_1 * (Γ x x_1 β ν * pderiv5 α (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x x_1 σ ρ μ x_2 * (Γ x x_2 β ν * pderiv5 α (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp16 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 μ ν * (Γ x x_1 β x_2 * pderiv5 ρ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 μ ν * (Γ x x_2 β x_1 * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp17 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 x_1 ν * (Γ x x_1 β μ * pderiv5 ρ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 x_2 ν * (Γ x x_2 β μ * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp18 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 μ x_1 * (Γ x x_1 β ν * pderiv5 ρ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 μ x_2 * (Γ x x_2 β ν * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp19 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 x_2 ν * (Γ x x_1 β ρ * pderiv5 μ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 x_1 ν * (Γ x x_2 β ρ * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp20 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_1 ν * (Γ x x_1 β x_2 * pderiv5 μ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_2 ν * (Γ x x_2 β x_1 * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp21 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_2 x_1 * (Γ x x_1 β ν * pderiv5 μ (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_1 x_2 * (Γ x x_2 β ν * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp22 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 μ x_2 * (Γ x x_1 β ρ * pderiv5 ν (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 μ x_1 * (Γ x x_2 β ρ * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp23 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_1 x_2 * (Γ x x_1 β μ * pderiv5 ν (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_2 x_1 * (Γ x x_2 β μ * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp24 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_1 * (Γ x x_1 β x_2 * pderiv5 ν (fun z => (Z z).ofLp x_2) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_2 * (Γ x x_2 β x_1 * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp25 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_1 μ ν * (Γ x x_2 β ρ * pderiv5 x_2 (fun z => (Z z).ofLp x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ x_2 μ ν * (Γ x x_1 β ρ * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp26 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_1 ν * (Γ x x_2 β μ * pderiv5 x_2 (fun z => (Z z).ofLp x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ x_2 ν * (Γ x x_1 β μ * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp27 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_1 * (Γ x x_2 β ν * pderiv5 x_2 (fun z => (Z z).ofLp x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, S x α σ ρ μ x_2 * (Γ x x_1 β ν * pderiv5 x_1 (fun z => (Z z).ofLp x_2) x)) := by
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  simp only [hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13, hp14, hp15, hp16, hp17, hp18, hp19, hp20, hp21, hp22, hp23, hp24, hp25, hp26, hp27]
+  abel
 
 /-- **Exact 5D Yano `(1, 4)` Lie–Covariant Derivative Commutator**
 (Yano 1957, Ch. III; Ionescu–Klainerman `arXiv:1108.3575`, Lemma 2.2):
@@ -570,7 +802,7 @@ theorem lieDeriv15_covDeriv14_comm
   have hS_comm : ∀ c : Fin 5,
       pderiv5 c (pderiv5 β (fun z => S z α σ ρ μ ν)) x =
       pderiv5 β (pderiv5 c (fun z => S z α σ ρ μ ν)) x :=
-    fun c => pderiv5_comm_of_contDiffOn hOpen (hS α σ ρ μ ν) hx c β
+    fun c => pderiv5_comm hOpen (hS α σ ρ μ ν) hx c β
   unfold lieDeriv15_5
   simp_rw [pderiv5_covDeriv14_eq hSd hpSd hΓd _ β α σ ρ μ ν, hS_comm]
   unfold covDeriv14_5
@@ -737,8 +969,70 @@ private lemma lieDeriv13_sum_contr15
   unfold lieDeriv13_5
   simp_rw [hp_sum]
   unfold lieDeriv20_5 lieDeriv15_5
-  simp only [Fin.sum_univ_five]
-  ring
+  simp only [sub_eq_add_neg,mul_add,add_mul,mul_neg,neg_mul,
+    Finset.sum_add_distrib,Finset.sum_neg_distrib,Finset.mul_sum,Finset.sum_mul]
+  simp only [mul_assoc,mul_left_comm,mul_comm]
+  abel_nf
+  have hp1 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, Q x x_2 x_1 σ ρ μ ν * ((Z x).ofLp x_3 * pderiv5 x_3 (fun z => G z x_2 x_1) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, Q x x_3 x_2 σ ρ μ ν * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => G z x_3 x_2) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp2 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ i : Fin 5, G x x_2 x_1 * ((Z x).ofLp i * pderiv5 i (fun z => Q z x_2 x_1 σ ρ μ ν) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, G x x_3 x_2 * ((Z x).ofLp x_1 * pderiv5 x_1 (fun z => Q z x_3 x_2 σ ρ μ ν) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp3 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ i : Fin 5, G x x_2 x_1 * (Q x x_2 x_1 i ρ μ ν * pderiv5 i (fun z => (Z z).ofLp σ) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, G x x_3 x_2 * (Q x x_3 x_2 x_1 ρ μ ν * pderiv5 x_1 (fun z => (Z z).ofLp σ) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp4 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ i : Fin 5, G x x_2 x_1 * (Q x x_2 x_1 σ i μ ν * pderiv5 ρ (fun z => (Z z).ofLp i) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, G x x_3 x_2 * (Q x x_3 x_2 σ x_1 μ ν * pderiv5 ρ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp5 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ i : Fin 5, G x x_2 x_1 * (Q x x_2 x_1 σ ρ i ν * pderiv5 μ (fun z => (Z z).ofLp i) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, G x x_3 x_2 * (Q x x_3 x_2 σ ρ x_1 ν * pderiv5 μ (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp6 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ i : Fin 5, G x x_2 x_1 * (Q x x_2 x_1 σ ρ μ i * pderiv5 ν (fun z => (Z z).ofLp i) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, G x x_3 x_2 * (Q x x_3 x_2 σ ρ μ x_1 * pderiv5 ν (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      rw [Finset.sum_comm]
+  have hp7 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ i : Fin 5, G x x_2 x_1 * (Q x i x_1 σ ρ μ ν * pderiv5 x_2 (fun z => (Z z).ofLp i) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, G x x_3 x_1 * (Q x x_2 x_1 σ ρ μ ν * pderiv5 x_3 (fun z => (Z z).ofLp x_2) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+  have hp8 : (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ i : Fin 5, G x x_2 x_1 * (Q x x_2 i σ ρ μ ν * pderiv5 x_1 (fun z => (Z z).ofLp i) x)) = (∑ x_1 : Fin 5, ∑ x_2 : Fin 5, ∑ x_3 : Fin 5, G x x_2 x_3 * (Q x x_2 x_1 σ ρ μ ν * pderiv5 x_3 (fun z => (Z z).ofLp x_1) x)) := by
+    conv_lhs =>
+      arg 2
+      intro x_1
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      rw [Finset.sum_comm]
+    conv_lhs =>
+      arg 2
+      intro i
+      rw [Finset.sum_comm]
+  simp only [hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8]
+  abel
 
 private lemma lieDeriv15_add
     {Z : VecField5} {Q₁ Q₂ : Vec5 → Fin 5 → Fin 5 → Fin 5 → Fin 5 → Fin 5 → Fin 5 → ℝ} {x : Vec5}
@@ -1017,7 +1311,7 @@ theorem linearized_penrose_wave_equation_lieDerivRiemann5
           fun _ => (0 : ℝ) := by
         filter_upwards [hOpenU.mem_nhds hx] with z hz
         exact hpen_zero z hz σ ρ μ ν
-      rw [pderiv5_congr_nhds hev c]; unfold pderiv5; simp
+      rw [pderiv5_congr_nhds hev c]; exact pderiv5_const _ _ _
     simp_rw [hp0, hpen_zero x hx, mul_zero, zero_mul]
     simp
   have hexpand := lieDeriv13_sum_contr15 (Z := Z) hgid hQtot_d σ ρ μ ν

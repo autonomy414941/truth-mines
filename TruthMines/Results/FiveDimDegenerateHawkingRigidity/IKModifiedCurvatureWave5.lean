@@ -208,7 +208,7 @@ theorem covDeriv2_11_ricci_comm
     · refine Finset.sum_congr rfl fun lam _ => pderiv5_mul (hΓd lam d l) (hMd s lam) c
   have hM_comm : pderiv5 μ (pderiv5 α (fun z => M z σ b)) x =
       pderiv5 α (pderiv5 μ (fun z => M z σ b)) x :=
-    pderiv5_comm_of_contDiffOn hOpen (hM σ b) hx μ α
+    pderiv5_comm hOpen (hM σ b) hx μ α
   have hΓ_sym : ∀ lam : Fin 5, christoffel5 g x lam μ α = christoffel5 g x lam α μ :=
     fun lam => christoffel5_symm hOpen hSymm hx lam μ α
   unfold covDeriv2_11_5 covDeriv12_5
@@ -944,7 +944,7 @@ theorem ionescu_klainerman_transport_equations
         Finset.sum_congr rfl fun α _ => by rw [lieDerivMetric5_symm hOpen hSymm hz τ α]
       rw [hs, hL₀_gauge z hz τ]
     have hd0 : pderiv5 c (fun z => ∑ α : Fin 5, L₀ z α * lieDerivMetric5 Z g z τ α) x = 0 := by
-      rw [pderiv5_congr_nhds hev c]; unfold pderiv5; simp
+      rw [pderiv5_congr_nhds hev c]; exact pderiv5_const _ _ _
     rw [pderiv5_sum univ (f := fun α z => L₀ z α * lieDerivMetric5 Z g z τ α)
       (fun α _ => (hL₀d α).fun_mul (hpid α)) c] at hd0
     have hprod : (∑ α : Fin 5, pderiv5 c (fun z => L₀ z α * lieDerivMetric5 Z g z τ α) x) =

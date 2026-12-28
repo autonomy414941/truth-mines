@@ -34,9 +34,9 @@ lemma axisQuotient_mul {f : ℝ→ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) (x :
     x*axisQuotient f x=f x-f 0 := by
   have hd (t : ℝ) :
       HasDerivAt (fun t => f (t*x)) (x*deriv f (t*x)) t := by
-    have h := ((hf.differentiable (by simp) (t*x)).hasDerivAt).scomp t
+    have h := ((hf.differentiable (by simp) (t*x)).hasDerivAt).comp t
       ((hasDerivAt_id t).mul_const x)
-    convert h using 1 <;> simp [Function.comp_apply,mul_comm]
+    simpa [Function.comp_def,mul_comm] using h
   have hc : Continuous (fun t => x*deriv f (t*x)) :=
     continuous_const.mul ((contDiff_deriv_top hf).continuous.comp (continuous_id.mul continuous_const))
   have ht := intervalIntegral.integral_eq_sub_of_hasDerivAt
@@ -67,12 +67,11 @@ lemma axisQuotient_odd_of_even {f : ℝ→ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞)
     have hd₀ : HasDerivAt f (deriv f 0) (- (0:ℝ)) := by
       simpa using (hf.differentiable (by simp) (0:ℝ)).hasDerivAt
     have h : HasDerivAt (fun t => f (-t)) (-deriv f 0) 0 := by
-      simpa using hd₀.scomp 0 ((hasDerivAt_id (0:ℝ)).neg)
+      simpa [Function.comp_def] using hd₀.comp 0 ((hasDerivAt_id (0:ℝ)).neg)
     have heq : (fun t => f (-t))=f := funext he
     rw [heq] at h
     have hz := h.unique (hf.differentiable (by simp) 0).hasDerivAt
-    simp at hz
-    simp
+    simp only [neg_zero,axisQuotient_zero]
     linarith
   · have h₁ := axisQuotient_mul hf (-t)
     have h₂ := axisQuotient_mul hf t

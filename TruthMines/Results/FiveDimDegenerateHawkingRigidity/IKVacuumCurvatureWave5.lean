@@ -86,7 +86,7 @@ theorem pderiv5_inv_metric5_eq
         Matrix.mul_nonsing_inv (g z) (isUnit_iff_ne_zero.mpr (hdet z hz))
       simpa [Matrix.mul_apply] using congr_fun (congr_fun hi τ) α
     have hd0 : pderiv5 c (fun z => ∑ ρ : Fin 5, g z τ ρ * (g z)⁻¹ ρ α) x = 0 := by
-      rw [pderiv5_congr_nhds hev c]; unfold pderiv5; simp
+      rw [pderiv5_congr_nhds hev c]; exact pderiv5_const _ _ _
     rw [pderiv5_sum univ (f := fun ρ z => g z τ ρ * (g z)⁻¹ ρ α)
       (fun ρ _ => (hgd τ ρ).fun_mul (hgid ρ α)) c] at hd0
     have hprod : (∑ ρ : Fin 5, pderiv5 c (fun z => g z τ ρ * (g z)⁻¹ ρ α) x) =
@@ -254,7 +254,7 @@ theorem riemann5_algebraic_symmetries
         simp only [Fin.sum_univ_five]; ring
       rw [hdist, hd_low t μ ν r, hd_low t ν μ r]
       simp_rw [hdg_eq μ t _, hdg_eq ν t _]
-      rw [pderiv5_comm_of_contDiffOn hOpen (hg r t) hx μ ν]
+      rw [pderiv5_comm hOpen (hg r t) hx μ ν]
       have hpm : pderiv5 ν (pderiv5 μ (fun z => g z r t)) x =
           pderiv5 ν (pderiv5 μ (fun z => g z t r)) x := by
         have hev : pderiv5 μ (fun z => g z r t) =ᶠ[nhds x] pderiv5 μ (fun z => g z t r) := by
@@ -422,7 +422,7 @@ theorem riemann5_divergence_eq_zero_of_einsteinVacuum
         have hev : (fun z => ∑ α : Fin 5, riemann5 g z α a α b) =ᶠ[nhds y] fun _ => (0 : ℝ) := by
           filter_upwards [hOpen.mem_nhds hy] with z hz
           exact hVac.ricci_zero z hz a b
-        rw [pderiv5_congr_nhds hev c]; unfold pderiv5; simp
+        rw [pderiv5_congr_nhds hev c]; exact pderiv5_const _ _ _
       have hric_y : ∀ p q : Fin 5, ∑ α : Fin 5, riemann5 g y α p α q = 0 :=
         fun p q => hVac.ricci_zero y hy p q
       have hsplit :
@@ -617,7 +617,7 @@ theorem covDeriv2_13_ricci_comm
     refine Finset.sum_congr rfl fun lam _ => by
       rw [christoffel5_symm hOpen hSymm hx lam β μ]
   rw [htor, hd_cov β μ, hd_cov μ β,
-      pderiv5_comm_of_contDiffOn hOpen (hT σ ρ a b) hx β μ]
+      pderiv5_comm hOpen (hT σ ρ a b) hx β μ]
   unfold covDeriv13_5 riemann5 Coordinate.riemann
   simp only [Fin.sum_univ_five]
   ring
@@ -639,7 +639,7 @@ private lemma sum_inv_metric_covDeriv14_last_eq_zero
     filter_upwards [hOpen.mem_nhds hx] with z hz
     exact hdiv z hz σ ρ ν
   have hd0 : pderiv5 c (fun z => ∑ α : Fin 5, ∑ β : Fin 5, (g z)⁻¹ β α * S z β σ ρ ν α) x = 0 := by
-    rw [pderiv5_congr_nhds hev c]; unfold pderiv5; simp
+    rw [pderiv5_congr_nhds hev c]; exact pderiv5_const _ _ _
   rw [pderiv5_sum univ (f := fun α z => ∑ β : Fin 5, (g z)⁻¹ β α * S z β σ ρ ν α)
     (fun α _ => DifferentiableAt.fun_sum fun β _ => (hgid β α).fun_mul (hSd β σ ρ ν α)) c] at hd0
   have hd_inner :
@@ -783,7 +783,7 @@ theorem penrose_einstein_vacuum_riemann_wave_equation
         covDeriv13_5 g (riemann5 g) z α σ ρ μ ν +
         covDeriv13_5 g (riemann5 g) z μ σ ρ ν α +
         covDeriv13_5 g (riemann5 g) z ν σ ρ α μ) x = 0 := by
-      rw [pderiv5_congr_nhds hev β]; unfold pderiv5; simp
+      rw [pderiv5_congr_nhds hev β]; exact pderiv5_const _ _ _
     rw [pderiv5_add ((hSd α σ ρ μ ν).fun_add (hSd μ σ ρ ν α)) (hSd ν σ ρ α μ) β,
         pderiv5_add (hSd α σ ρ μ ν) (hSd μ σ ρ ν α) β] at hp0
     have hb_s : ∀ lam : Fin 5,
@@ -854,7 +854,8 @@ theorem penrose_einstein_vacuum_riemann_wave_equation
           (covDeriv13_5 g (riemann5 g) x α σ ρ μ lam +
            covDeriv13_5 g (riemann5 g) x μ σ ρ lam α +
            covDeriv13_5 g (riemann5 g) x lam σ ρ α μ)) := by
-      simp only [Fin.sum_univ_five]; ring
+      simp only [mul_add,Finset.sum_add_distrib]
+      abel
     rw [hsplit, hp0]
     simp_rw [hb_s, hb_r, hb_1, hb_2, hb_3, mul_zero]
     simp
@@ -878,7 +879,7 @@ theorem penrose_einstein_vacuum_riemann_wave_equation
           (g x)⁻¹ β α * (-covDeriv14_5 g (covDeriv13_5 g (riemann5 g)) x ν β σ ρ μ α) =
         - ∑ α : Fin 5, ∑ β : Fin 5,
           (g x)⁻¹ β α * covDeriv14_5 g (covDeriv13_5 g (riemann5 g)) x ν β σ ρ μ α := by
-      simp only [Fin.sum_univ_five]; ring
+      simp_rw [mul_neg,Finset.sum_neg_distrib]
     rw [hneg,
         sum_inv_metric_covDeriv14_last_eq_zero hOpen hg hSymm hdet hcovR_sm
           (fun z hz => (riemann5_divergence_eq_zero_of_einsteinVacuum hVac hz).2.1) hx ν σ ρ μ,
@@ -936,8 +937,10 @@ theorem penrose_einstein_vacuum_riemann_wave_equation
           (∑ lam : Fin 5, riemann5 g x lam ρ β ν * riemann5 g x σ lam α μ) -
           (∑ lam : Fin 5, riemann5 g x lam α β ν * riemann5 g x σ ρ lam μ) -
           (∑ lam : Fin 5, riemann5 g x lam μ β ν * riemann5 g x σ ρ α lam)))) := by
-    simp only [Fin.sum_univ_five]; ring
-  linarith [htot, hsplit_tot, hdiv_zero1, hdiv_zero2]
+    simp only [mul_add,mul_sub,Finset.sum_add_distrib,Finset.sum_sub_distrib]
+    abel
+  rw [hsplit_tot,hdiv_zero1,hdiv_zero2,add_zero,add_zero] at htot
+  linarith only [htot]
 
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive

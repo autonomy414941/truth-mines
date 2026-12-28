@@ -61,7 +61,9 @@ lemma chartDy_orbit_orth (S : CompactT2HorizonShell3) {y : ℝ}
     simp only [map_smul,smul_eq_mul,PiLp.inner_apply,RCLike.inner_apply,conj_trivial,
       Y,pderiv4,Coordinate.partialAlong]
     exact sum_congr rfl fun _ _ => rfl
-  rw [S.chartDy_eq_gradY y hy a b]
+  have hdy : S.chartDy y a b=(1/(S.c_mer*(1-y^2))) • Y :=
+    S.chartDy_eq_gradY y hy a b
+  rw [hdy]
   change @inner ℝ Vec4 _ ((1/(S.c_mer*(1-y^2))) • Y) (orbitGenerator4 i q)=0
   rw [real_inner_smul_left,←hfd,hz,mul_zero]
 
@@ -71,12 +73,18 @@ lemma chartDy_normSq (S : CompactT2HorizonShell3) {y : ℝ} (hy : y∈Ioo (-1:�
   have hq := S.chart_mem_section y ⟨hy.1.le,hy.2.le⟩ a b
   have hg := S.gradY_norm_sq _ hq.1 hq.2
   rw [S.chart_y_fn _ ⟨hy.1.le,hy.2.le⟩] at hg
-  rw [S.chartDy_eq_gradY y hy a b,real_inner_smul_left,real_inner_smul_right]
+  have hdy : S.chartDy y a b=(1/(S.c_mer*(1-y^2))) •
+      ((WithLp.equiv 2 (Fin 4→ℝ)).symm fun j => pderiv4 j S.y_fn (S.chart y a b)) :=
+    S.chartDy_eq_gradY y hy a b
+  rw [hdy,real_inner_smul_left,real_inner_smul_right]
   have he : @inner ℝ Vec4 _
       ((WithLp.equiv 2 (Fin 4→ℝ)).symm fun j => pderiv4 j S.y_fn (S.chart y a b))
       ((WithLp.equiv 2 (Fin 4→ℝ)).symm fun j => pderiv4 j S.y_fn (S.chart y a b))=
       S.c_mer*(1-y^2) := by
-    simpa [PiLp.inner_apply,pow_two,mul_comm] using hg
+    simp only [PiLp.inner_apply,RCLike.inner_apply,conj_trivial]
+    convert hg using 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rfl
   rw [he]
   have hpos : 0<S.c_mer*(1-y^2) := mul_pos S.hc_mer (by nlinarith [mul_pos (show 0<1+y by linarith [hy.1]) (show 0<1-y by linarith [hy.2])])
   field_simp
@@ -93,8 +101,8 @@ lemma orbitNormProduct_eq_surfaceJac (S : CompactT2HorizonShell3) {y : ℝ}
   let E : Matrix (Fin 3) (Fin 3) ℝ := fun i j => @inner ℝ Vec4 _ (d i) (d j)
   have hdet : E.det=(S.surfJac y)^2 := by
     have hd := S.surfJac_belt_eq y hy a b
-    change (fun i j : Fin 3 => @inner ℝ Vec4 _ (![d 0,d 1,d 2] i) (![d 0,d 1,d 2] j) :
-      Matrix (Fin 3) (Fin 3) ℝ).det=(S.surfJac y)^2 at hd
+    change Matrix.det ((fun i j : Fin 3 => @inner ℝ Vec4 _ (![d 0,d 1,d 2] i) (![d 0,d 1,d 2] j)) :
+      Matrix (Fin 3) (Fin 3) ℝ)=(S.surfJac y)^2 at hd
     have he : (![d 0,d 1,d 2] : Fin 3→Vec4)=d := by ext i; fin_cases i <;> rfl
     simpa [he,E] using hd
   have hd0 : d 0=S.chartDy y a b := rfl
@@ -110,8 +118,11 @@ lemma orbitNormProduct_eq_surfaceJac (S : CompactT2HorizonShell3) {y : ℝ}
   simp only [E,h01,h02,h12,h10,h20,h21,zero_mul,mul_zero,add_zero,sub_zero] at hdet
   rw [hd0,hd1,hd2,chartDy_normSq S hy,real_inner_self_eq_norm_sq,real_inner_self_eq_norm_sq] at hdet
   have hpos : 0<S.c_mer*(1-y^2) := mul_pos S.hc_mer (by nlinarith [mul_pos (show 0<1+y by linarith [hy.1]) (show 0<1-y by linarith [hy.2])])
-  field_simp at hdet
-  linarith
+  have he : 1/(S.c_mer*(1-y^2))*‖orbitGenerator4 0 q‖^2*‖orbitGenerator4 1 q‖^2=
+      (‖orbitGenerator4 0 q‖^2*‖orbitGenerator4 1 q‖^2)/(S.c_mer*(1-y^2)) := by ring
+  rw [he] at hdet
+  have hdet' := (div_eq_iff hpos.ne').mp hdet
+  simpa [q,mul_comm,mul_left_comm,mul_assoc] using hdet'
 
 lemma orbitNormProduct_meridian (S : CompactT2HorizonShell3) {α : ℝ}
     (hα : α∈Icc (0:ℝ) Real.pi) :
@@ -121,6 +132,8 @@ lemma orbitNormProduct_meridian (S : CompactT2HorizonShell3) {α : ℝ}
       (fun α => ‖orbitGenerator4 0 (S.meridianArc α)‖^2*‖orbitGenerator4 1 (S.meridianArc α)‖^2)
       (fun α => S.c_mer*(Real.sin α)^2*(S.surfJac (Real.cos α))^2) (Ioo 0 Real.pi) := by
     intro t ht
+    change ‖orbitGenerator4 0 (S.meridianArc t)‖^2*‖orbitGenerator4 1 (S.meridianArc t)‖^2 =
+      S.c_mer*(Real.sin t)^2*(S.surfJac (Real.cos t))^2
     rw [S.meridianArc_eq_chart t ⟨ht.1.le,ht.2.le⟩]
     have hcos : Real.cos t∈Ioo (-1:ℝ) 1 := by
       constructor
@@ -142,7 +155,7 @@ lemma orbitGenerator_collapsed_at_endpoint (S : CompactT2HorizonShell3) {α : �
   have h := orbitNormProduct_meridian S hα
   rw [hs,zero_pow (by decide : 2≠0),mul_zero,zero_mul] at h
   rcases mul_eq_zero.mp h with h|h
-  · exact Or.inl (norm_eq_zero.mp (pow_eq_zero h))
-  · exact Or.inr (norm_eq_zero.mp (pow_eq_zero h))
+  · exact Or.inl (norm_eq_zero.mp (sq_eq_zero_iff.mp h))
+  · exact Or.inr (norm_eq_zero.mp (sq_eq_zero_iff.mp h))
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

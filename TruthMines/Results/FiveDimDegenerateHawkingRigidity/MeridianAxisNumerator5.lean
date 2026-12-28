@@ -43,8 +43,8 @@ lemma orbitGenerator4_at_collapsed_skew {S : CompactT2HorizonShell3} {g : Sym2Fi
   let a : ℝ := if i=0 then Real.pi/2 else 0
   let b : ℝ := if i=1 then Real.pi/2 else 0
   have hqR : rotT2_4 a b q=q := orbitGenerator4_fixed_rotation hz _
-  have hqa : (if i=0 then -(Real.pi/2) else 0)= -a := by simp [a]
-  have hqb : (if i=1 then -(Real.pi/2) else 0)= -b := by simp [b]
+  have hqa : (if i=0 then -(Real.pi/2) else 0)= -a := by by_cases h : i=0 <;> simp [a,h]
+  have hqb : (if i=1 then -(Real.pi/2) else 0)= -b := by by_cases h : i=1 <;> simp [b,h]
   have hvR : @inner ℝ Vec4 _ (S.gradR4 q) (rotT2_4 (-a) (-b) v)=0 := by
     have hq' : rotT2_4 (-a) (-b) q=q := by
       rw [←hqa,←hqb]; exact orbitGenerator4_fixed_rotation hz _
@@ -85,12 +85,16 @@ lemma meridianOrbitMixed_deriv_zero_at_collapsed
       funext t
       simp only [z,rotationCLM_apply]
       exact orbitGenerator4_quarter_difference i _
+    change HasDerivAt (fun t => z t) _ α
     rw [he]
     have hh := (((rotationCLM (if i=0 then Real.pi/2 else 0)
       (if i=1 then Real.pi/2 else 0)).hasFDerivAt.comp_hasDerivAt α hd).sub
         ((rotationCLM (if i=0 then -(Real.pi/2) else 0)
           (if i=1 then -(Real.pi/2) else 0)).hasFDerivAt.comp_hasDerivAt α hd)).const_smul (1/2:ℝ)
-    simpa only [rotationCLM_apply,←orbitGenerator4_quarter_difference,v] using hh
+    convert hh using 1
+    · rfl
+    · rw [orbitGenerator4_quarter_difference]
+      simp only [rotationCLM_apply,v]
   have haux (a b : Fin 4) :
       HasDerivAt (fun t => spatialG4 g (S.meridianArc t) a b*deriv S.meridianArc t a*z t b)
         (spatialG4 g q a b*v a*orbitGenerator4 i v b) α := by
@@ -101,10 +105,12 @@ lemma meridianOrbitMixed_deriv_zero_at_collapsed
     have hv : ContDiff ℝ (⊤ : ℕ∞) (fun t => deriv S.meridianArc t a) :=
       (proj4CLM a).contDiff.comp (contDiff_deriv_top S.smooth_meridianArc)
     have h₁ := ((hγ.mul hv).differentiable (by simp) α).hasDerivAt
-    have h₂ := (proj4CLM b).hasFDerivAt.comp_hasDerivAt α hzder
+    have h₂ : HasDerivAt (fun t => z t b) (orbitGenerator4 i v b) α :=
+      (proj4CLM b).hasFDerivAt.comp_hasDerivAt α hzder
     have hh := h₁.mul h₂
     have hz0 : z α b=0 := by simp [z,hz]
-    simpa [q,v,z,hz0,hz,add_comm] using hh
+    convert hh using 1
+    rw [hz0,mul_zero,zero_add]
   have hh := HasDerivAt.fun_sum (fun a (_ : a∈(univ:Finset (Fin 4))) =>
     HasDerivAt.fun_sum fun b (_ : b∈(univ:Finset (Fin 4))) => haux a b)
   have he : (fun t => meridianOrbitMixed5 S g t i)=
@@ -130,20 +136,24 @@ lemma meridianHorizontalNumerator_formula
     meridianHorizontalNumerator5 S g α 1=
       meridianOrbitGram5 S g α 0 0*meridianOrbitMixed5 S g α 1-
       meridianOrbitGram5 S g α 1 0*meridianOrbitMixed5 S g α 0 := by
-  simp [meridianHorizontalNumerator5,Matrix.mulVec,dotProduct,Matrix.adjugate_fin_two,Fin.sum_univ_two] <;> constructor <;> ring
+  simp [meridianHorizontalNumerator5,Matrix.mulVec,dotProduct,Matrix.adjugate_fin_two,Fin.sum_univ_two]
+  constructor
+  all_goals ring
 
 lemma meridianHorizontalNumerator_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
     (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) (i : Fin 2) :
     ContDiff ℝ (⊤ : ℕ∞) (fun α => meridianHorizontalNumerator5 S g α i) := by
   fin_cases i
-  · have he : (fun α => meridianHorizontalNumerator5 S g α 0)=
+  · change ContDiff ℝ (⊤ : ℕ∞) (fun α => meridianHorizontalNumerator5 S g α 0)
+    have he : (fun α => meridianHorizontalNumerator5 S g α 0)=
         fun α => meridianOrbitGram5 S g α 1 1*meridianOrbitMixed5 S g α 0-
           meridianOrbitGram5 S g α 0 1*meridianOrbitMixed5 S g α 1 :=
       funext fun α => (meridianHorizontalNumerator_formula S g α).1
     rw [he]
     exact ((meridianOrbitGram5_smooth hg 1 1).mul (meridianOrbitMixed5_smooth hg 0)).sub
       ((meridianOrbitGram5_smooth hg 0 1).mul (meridianOrbitMixed5_smooth hg 1))
-  · have he : (fun α => meridianHorizontalNumerator5 S g α 1)=
+  · change ContDiff ℝ (⊤ : ℕ∞) (fun α => meridianHorizontalNumerator5 S g α 1)
+    have he : (fun α => meridianHorizontalNumerator5 S g α 1)=
         fun α => meridianOrbitGram5 S g α 0 0*meridianOrbitMixed5 S g α 1-
           meridianOrbitGram5 S g α 1 0*meridianOrbitMixed5 S g α 0 :=
       funext fun α => (meridianHorizontalNumerator_formula S g α).2

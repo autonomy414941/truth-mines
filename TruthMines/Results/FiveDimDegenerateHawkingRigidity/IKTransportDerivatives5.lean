@@ -84,7 +84,7 @@ theorem covDeriv2_12_ricci_comm
     · refine Finset.sum_congr rfl fun lam _ => pderiv5_mul (hΓd lam d a) (hPd s l lam) e
   have hP_comm : pderiv5 μ (pderiv5 c (fun z => P z σ b α)) x =
       pderiv5 c (pderiv5 μ (fun z => P z σ b α)) x :=
-    pderiv5_comm_of_contDiffOn hOpen (hP σ b α) hx μ c
+    pderiv5_comm hOpen (hP σ b α) hx μ c
   have hΓ_sym : ∀ lam : Fin 5, christoffel5 g x lam μ c = christoffel5 g x lam c μ :=
     fun lam => christoffel5_symm hOpen hSymm hx lam μ c
   unfold covDeriv2_12_5 covDeriv13_5
