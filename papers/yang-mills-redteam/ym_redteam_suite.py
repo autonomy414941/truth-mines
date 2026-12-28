@@ -17870,8 +17870,9 @@ def _load_frontier_foils():
             run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit as _f55,
             run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit as _f56,
             run_foil57_gear3_diag1060_halfshifts_01515_gear1_mk_untwisted_weakcuts_and_gear2_cramerrao_dsym_audit as _f57,
+            run_foil58_gear3_replicas_1070_vertex_parseval_polar_gear1_mk_log_halfspace_loop_and_claim2_rat_psd_audit as _f58,
         )
-        return _f47, _f48, _f49, _f50, _f51, _f52, _f53, _f54, _f55, _f56, _f57
+        return _f47, _f48, _f49, _f50, _f51, _f52, _f53, _f54, _f55, _f56, _f57, _f58
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils", p)
@@ -17890,6 +17891,7 @@ def _load_frontier_foils():
             mod.run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit,
             mod.run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit,
             mod.run_foil57_gear3_diag1060_halfshifts_01515_gear1_mk_untwisted_weakcuts_and_gear2_cramerrao_dsym_audit,
+            mod.run_foil58_gear3_replicas_1070_vertex_parseval_polar_gear1_mk_log_halfspace_loop_and_claim2_rat_psd_audit,
         )
 
 
@@ -17905,6 +17907,7 @@ def _load_frontier_foils():
     run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit,
     run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit,
     run_foil57_gear3_diag1060_halfshifts_01515_gear1_mk_untwisted_weakcuts_and_gear2_cramerrao_dsym_audit,
+    run_foil58_gear3_replicas_1070_vertex_parseval_polar_gear1_mk_log_halfspace_loop_and_claim2_rat_psd_audit,
 ) = _load_frontier_foils()
 
 
@@ -17983,6 +17986,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil55 = run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit()
     foil56 = run_foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit()
     foil57 = run_foil57_gear3_diag1060_halfshifts_01515_gear1_mk_untwisted_weakcuts_and_gear2_cramerrao_dsym_audit()
+    foil58 = run_foil58_gear3_replicas_1070_vertex_parseval_polar_gear1_mk_log_halfspace_loop_and_claim2_rat_psd_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -19126,9 +19130,21 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f57_209["max_neutral_err"] < 1e-12 and f57_209["weakcuts_u1_64_and_mass32_arcs"][0] > 1.429 and f57_209["weakcuts_u1_64_and_mass32_arcs"][1] < 0.2639
     assert f57_210["p1_p2_cone_rows_and_l14_vs_cr"][:2] == [269, 1830] and max(f57_210["dsym_r_minus_l_repmult_equipart_errs"]) < 1e-12
     assert f57_210["dsym_shell_B6_minus_B4_and_B5"][0][2] > 0.0116 and f57_210["dsym_shell_B6_minus_B4_and_B5"][1][2] < 0.0053
+    # Foil 58 (RT-211..RT-215) Gear 3 replicas 1.070, vertex factor & dots Parseval, Gear 1 MK log depth/affine sign/halfspace/loop, polar audit & Claim 2 rational shell PSD
+    f58_211 = foil58["rt211_gear3_winding_replicas_and_1070_ball"]
+    f58_212 = foil58["rt212_gear3_vertex_factor_preinflation_and_dots_parseval"]
+    f58_213 = foil58["rt213_gear1_mk_shape_log_depth_and_affine_unbounded_sign"]
+    f58_214 = foil58["rt214_gear1_boundary_gaussian_curl_and_loop_kernel"]
+    f58_215 = foil58["rt215_gear3_polar_interval_audit_and_claim2_rational_shell_psd"]
+    assert f58_211["f2_ranks_and_orbits"] == [34, 36, 1120, 4300, 4172] and f58_211["p366_ub_and_supercrit_tau_foil"][0] < 0.00246
+    assert f58_211["p366_ub_and_supercrit_tau_foil"][1] < -0.19 and f58_211["b1070_log_err_and_pins"][0] < 8.2191e-9
+    assert f58_212["repeat_tails_82"][1] < 0.000209 and f58_212["parse21_ratio_888_and_site_budget"][0] < 1.004921
+    assert f58_213["h_star_and_two_loop_mk_coeff"] == ["-7/50", "1/60"] and f58_213["pm_min_u0_and_4ln2_minus_invalpha"][0] > 0.01056
+    assert abs(f58_214["gamma4_gamma5_endmean_kappa4"][0] - 0.5688747458) < 1e-9 and max(f58_214["schur_refl_trace_tree_errs"]) < 3e-11
+    assert f58_215["shell65_dim_b4_touches_norm_and_d00_err"][:2] == [1626, 0] and max(f58_215["shell65_eps0053_integer_gram_errs"]) < 0.25
 
     return {
-        "status": "ALL_57_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_58_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19187,6 +19203,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit": foil55,
         "foil56_gear1_allarity_whitney_helical_order5_and_claim2_true_orbit_hessian_audit": foil56,
         "foil57_gear3_diag1060_halfshifts_01515_gear1_mk_untwisted_weakcuts_and_gear2_cramerrao_dsym_audit": foil57,
+        "foil58_gear3_replicas_1070_vertex_parseval_polar_gear1_mk_log_halfspace_loop_and_claim2_rat_psd_audit": foil58,
     }
 
 
