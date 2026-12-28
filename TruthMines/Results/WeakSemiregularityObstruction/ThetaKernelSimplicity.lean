@@ -206,7 +206,7 @@ private theorem ppavClosedEnd0_minusPart (z : bundleEndDolbeaultClosed L E 0 0)
     intro c
     by_cases hc : a=c
     · subst c
-      simp 
+      simp
     · simp [hc]
   change (∑ c : Fin 4, ∑ d : Fin 4, if a=c ∧ b=d then
     (ContinuousAlternatingMap.alternatizeUncurryFin
@@ -3842,8 +3842,8 @@ private def ppavNegFiberPairD (n:Fin 6) (p:PV) (b:Fin 3→ℂ) (j:Fin 3) :
     (d5BlockSection n p×d5BlockSection n p)→ₛₗ[(starRingEnd ℂ).comp (d5CoeffValue p)]
       (ppavFixedRectSections (-(d5RectBlockDegree n))×ppavFixedRectSections (-(d5RectBlockDegree n))) :=
   {toFun:=fun x=>(ppavNegFiberD n p b j x.1,ppavNegFiberD n p b j x.2)
-   map_add':=fun x y=>Prod.ext (map_add _ _ _) (map_add _ _ _)
-   map_smul':=fun a x=>Prod.ext (map_smulₛₗ _ _ _) (map_smulₛₗ _ _ _)}
+   map_add':=fun _ _=>Prod.ext (map_add _ _ _) (map_add _ _ _)
+   map_smul':=fun _ _=>Prod.ext (map_smulₛₗ _ _ _) (map_smulₛₗ _ _ _)}
 
 private theorem ppavNegFiberPairD_deck (n:Fin 6) (p:PV) (b:Fin 3→ℂ) (j:Fin 3)
     (u₁ u₂:ppavFixedRectSections (-(d5RectBlockDegree n)))
@@ -4209,9 +4209,9 @@ private theorem ppavEndNormalized_deck (A:PV→MatA)
     apply mul_left_cancel₀ (d5RectGauge_ne m 0 w)
     apply mul_right_cancel₀ (d5RectGauge_ne m 0 v)
     calc
-      gm w*((gm w)⁻¹*Jm)*gm v=gm v*Jm:=by field_simp [hm₁,hm₂] <;> ring
+      gm w*((gm w)⁻¹*Jm)*gm v=gm v*Jm:=by field_simp [hm₁,hm₂]
       _=sm*gm w:=hM
-      _=gm w*(sm*(gm v)⁻¹)*gm v:=by field_simp [hm₁,hm₂] <;> ring
+      _=gm w*(sm*(gm v)⁻¹)*gm v:=by field_simp [hm₁,hm₂]
   change sn*(gn w*(gm w)⁻¹*A w i j)=sm*(gn v*(gm v)⁻¹*A v i j)
   calc
     _=(sn*gn w)*(gm w)⁻¹*A w i j:=by ring
@@ -4238,7 +4238,7 @@ private theorem ppavEndNormalized_periods (A:PV→MatA)
     congr 2
     simp [ppavEndDegree]
     ring
-    
+
 private def ppavEndSection (A:PV→MatA) (hs:∀ i j,ContDiff ℝ ∞ (fun v=>A v i j))
     (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
     (i j:Fin 10) : ppavFixedRectSections (ppavEndDegree i j) :=
@@ -4334,7 +4334,7 @@ private theorem ppavHolomorphicA_off_block (A:PV→MatA) (hs:∀ i j,ContDiff �
         rw [d5RectBlockDegree_flat n a (fun h=>ha (h.trans haxis.symm)),d5RectBlockDegree_flat m a ha,sub_self]
       have hbn:‖ppavEndWeight i j a‖=Real.pi:=by
         change ‖d5BlockWeight n a 0-d5BlockWeight m a 0‖=_
-        rcases hb with h|h <;> rw [h] <;> simp [norm_mul,Real.pi_pos.le]
+        rcases hb with h|h <;> rw [h] <;> simp
       apply ppavFixedRectD_kernel_flat _ _ a hd
       · rw [hbn];nlinarith [Real.pi_pos]
       · intro h
@@ -4501,7 +4501,7 @@ private theorem ppavBSection_closed (B:PV→MatB) (hs:∀ r s,ContDiff ℝ ∞ (
     (2*(Real.pi:ℂ)*((0:ℤ):ℂ)*(d5RectY v a:ℂ)+ppavBWeight r s a)*(ppavBGauge r s v*B v r s)=0
   rw [d5RectD_mul a ((ppavBGauge_smooth r s).differentiable (by simp) v)
     ((hs r s).differentiable (by simp) v),h,ppavBGauge_D]
-  simp only [Pi.zero_apply,Int.cast_zero,mul_zero,zero_add,add_zero]
+  simp only [Int.cast_zero,mul_zero,zero_add]
   ring
 
 private theorem ppavDistinctNodes_real (r s:Fin 6) (h:r≠s) :
@@ -4691,7 +4691,7 @@ private theorem ppavGBlock2_detect (r n:Fin 6) (hd:d5RectDegree n=2)
   have hG:g (v+ppavZCoord d5LatticeHalfY.val)≠0:=by
     have h₁:=congrArg (fun z:(PV→ℂ)×(PV→ℂ)=>z.1 v) (ppavGBlock2_deck r n hd d5LatticeHalfY)
     simp only [d5RectPairDeckFun,d5LatticeHalfY_coords.1,d5LatticeHalfY_coords.2,Pi.zero_apply,
-      zpow_zero,one_mul,Int.one_emod,show (1:ℤ)≠0 by decide,ite_false] at h₁
+      zpow_zero,one_mul,Int.one_emod] at h₁
     change d5RectDeckScalar n d5LatticeHalfY v*g (v+ppavZCoord d5LatticeHalfY.val)=f v at h₁
     intro h0
     rw [h0,mul_zero] at h₁
@@ -4802,15 +4802,15 @@ private theorem ppavConstantChain_scalar (A:MatA) (c:Fin 6→ℂ)
     rw [hj] at h₂
     rcases h₁ with ⟨hd,hi'⟩|⟨hd,hi'⟩ <;> rcases h₂ with ⟨hd',hj'⟩|⟨hd',hj'⟩
     · rw [hi',hj',ppavConstantChain_block4 A c hA hchain n n (Or.inl rfl) hd,hall]
-      simp [Matrix.one_apply]
+      simp
     · rw [hd] at hd';norm_num at hd'
     · rw [hd] at hd';norm_num at hd'
     · rcases hi' with hi'|hi' <;> rcases hj' with hj'|hj' <;> rw [hi',hj',ppavConstantChain_block2 A c hA hchain n n (Or.inl rfl) hd] <;>
-        simp [hall,Matrix.one_apply,(by decide : ∀ n:Fin 6,d5RowPairIndex n 0≠d5RowPairIndex n 1) n,
+        simp [hall,(by decide : ∀ n:Fin 6,d5RowPairIndex n 0≠d5RowPairIndex n 1) n,
           (by decide : ∀ n:Fin 6,d5RowPairIndex n 1≠d5RowPairIndex n 0) n]
   · rw [hA i j hij]
     have h:i≠j:=fun h=>hij (congrArg d5BlockLabel h)
-    simp [Matrix.one_apply,h]
+    simp [h]
 
 
 end HolomorphicBlockEndomorphisms
@@ -4851,13 +4851,599 @@ private theorem ppavCentralClosedEnd_scalar (z:Z₀) :
   refine ⟨B 0 0 0,ppavCentralCorrected_scalar_implies z W _ (fun v=>?_ )⟩
   exact (hAc v).trans hscalar
 
+/-- The actual four-dimensional quotient theta-kernel on the central
+threefold has only scalar holomorphic endomorphisms. -/
+theorem ppavCentralWitness_finrank_ext0 :
+    Module.finrank ℂ (BundleDolbeaultExt (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0)=1 :=
+  ppavFinrankExt0_of_scalar d5CentralLatticeSubmodule (ppavWitnessBundle 3 (le_refl 3)) ppavCentralClosedEnd_scalar
+
 end CentralSimplicity
 
 
 
 
 
+section TranslatedCentralSlices
 
+local notation "PV" => AbelianCover 3
+
+private def ppavShiftSlice {g:ℕ} (hg:3≤g) (e:AbelianCover g) (x:D5X 3) : D5X g :=
+  ppavTorusSlice hg x+QuotientAddGroup.mk e
+
+private theorem ppavShiftSlice_proj {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (x:D5X 3) :
+    ppavTorusProj hg (ppavShiftSlice hg e x)=x := by
+  unfold ppavShiftSlice
+  rw [map_add,ppavTorusProj_comp_slice]
+  change x+QuotientAddGroup.mk (ppavCoverProj g hg e)=x
+  rw [he,QuotientAddGroup.mk_zero,add_zero]
+
+private theorem ppavShiftSlice_cover {g:ℕ} (hg:3≤g) (e:AbelianCover g) (w:PV) :
+    ppavShiftSlice hg e (QuotientAddGroup.mk w)=QuotientAddGroup.mk (ppavSlicePad g w+e) := rfl
+
+private def ppavTranslatedCrossDisp {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3) :
+    (ppavPeriodData 3).L₀ := by
+  classical
+  exact if h : ppavShiftSlice hg e x ∈ ppavBaseSet hg i ∧ x ∈ ppavBaseSet (le_refl 3) j then
+    ⟨ppavChartLift (le_refl 3) j x - ppavChartLift hg i (ppavShiftSlice hg e x),
+      QuotientAddGroup.eq_iff_sub_mem.1
+        ((d5ChartLift3_mk j x h.2).trans
+          ((d5ChartLift_mk hg i (ppavShiftSlice hg e x) h.1).trans
+            (ppavShiftSlice_proj hg e he x)).symm)⟩
+  else 0
+
+private theorem ppavTranslatedCrossDisp_val {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j) :
+    (ppavTranslatedCrossDisp hg e he i j x).val = ppavChartLift (le_refl 3) j x -
+      ppavChartLift hg i (ppavShiftSlice hg e x) := by
+  have h : ppavShiftSlice hg e x ∈ ppavBaseSet hg i ∧ x ∈ ppavBaseSet (le_refl 3) j := ⟨hi,hj⟩
+  simp only [ppavTranslatedCrossDisp,dite_eq_left h]
+
+private def ppavTranslatedCrossTransition {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter (le_refl 3) j)
+    (ppavTranslatedCrossDisp hg e he i j x) (ppavChartLift hg i (ppavShiftSlice hg e x))
+
+private theorem ppavTranslatedCrossTransition_det {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j) :
+    (ppavTranslatedCrossTransition hg e he i j x).det ≠ 0 := by
+  unfold ppavTranslatedCrossTransition
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavShiftSlice hg e x))).det ≠ 0 := hi.2
+  rw [ppavTransitionMat_det_ratio _ _ _ _ hiDet,ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj]
+  rw [show ppavChartLift hg i (ppavShiftSlice hg e x) +
+      (ppavChartLift (le_refl 3) j x-ppavChartLift hg i (ppavShiftSlice hg e x)) =
+      ppavChartLift (le_refl 3) j x by abel]
+  exact div_ne_zero hj.2 hi.2
+
+private theorem ppavTranslatedCrossTransition_left {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i i' : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i)
+    (hi' : ppavShiftSlice hg e x ∈ ppavBaseSet hg i')
+    (hj : x ∈ ppavBaseSet (le_refl 3) j) :
+    ppavTranslatedCrossTransition hg e he i' j x *
+      ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter hg i')
+        (ppavDisp3 hg i i' (ppavShiftSlice hg e x)) (ppavChartLift hg i (ppavShiftSlice hg e x)) =
+    ppavTranslatedCrossTransition hg e he i j x := by
+  have hlift : ppavChartLift hg i (ppavShiftSlice hg e x) +
+      (ppavDisp3 hg i i' (ppavShiftSlice hg e x)).val =
+      ppavChartLift hg i' (ppavShiftSlice hg e x) := by
+    rw [d5Disp3_val _ _ _ _ hi hi']; abel
+  have hd : ppavDisp3 hg i i' (ppavShiftSlice hg e x) + ppavTranslatedCrossDisp hg e he i' j x =
+      ppavTranslatedCrossDisp hg e he i j x := by
+    apply Subtype.ext
+    change (ppavDisp3 hg i i' (ppavShiftSlice hg e x)).val + (ppavTranslatedCrossDisp hg e he i' j x).val =
+      (ppavTranslatedCrossDisp hg e he i j x).val
+    rw [d5Disp3_val _ _ _ _ hi hi',ppavTranslatedCrossDisp_val hg e he _ _ _ hi' hj,ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj]
+    abel
+  unfold ppavTranslatedCrossTransition
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavShiftSlice hg e x))).det ≠ 0 := hi.2
+  have hjDet : (ppavAugMatrix (ppavChartCenter hg i')
+    (ppavChartLift hg i (ppavShiftSlice hg e x) + (ppavDisp3 hg i i' (ppavShiftSlice hg e x)).val)).det ≠ 0 := by
+    rw [hlift]; exact hi'.2
+  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hiDet hjDet,hd]
+
+private theorem ppavTranslatedCrossTransition_right {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j j' x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i)
+    (hj : x ∈ ppavBaseSet (le_refl 3) j) (hj' : x ∈ ppavBaseSet (le_refl 3) j') :
+    ppavTransitionMat (ppavChartCenter (le_refl 3) j) (ppavChartCenter (le_refl 3) j')
+        (ppavDisp3 (le_refl 3) j j' x) (ppavChartLift (le_refl 3) j x) *
+      ppavTranslatedCrossTransition hg e he i j x = ppavTranslatedCrossTransition hg e he i j' x := by
+  have hlift : ppavChartLift hg i (ppavShiftSlice hg e x) + (ppavTranslatedCrossDisp hg e he i j x).val =
+      ppavChartLift (le_refl 3) j x := by
+    rw [ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj]; abel
+  have hd : ppavTranslatedCrossDisp hg e he i j x + ppavDisp3 (le_refl 3) j j' x =
+      ppavTranslatedCrossDisp hg e he i j' x := by
+    apply Subtype.ext
+    change (ppavTranslatedCrossDisp hg e he i j x).val + (ppavDisp3 (le_refl 3) j j' x).val =
+      (ppavTranslatedCrossDisp hg e he i j' x).val
+    rw [ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj,d5Disp3_val _ _ _ _ hj hj',ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj']
+    abel
+  unfold ppavTranslatedCrossTransition
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavShiftSlice hg e x))).det ≠ 0 := hi.2
+  have hjDet : (ppavAugMatrix (ppavChartCenter (le_refl 3) j)
+    (ppavChartLift hg i (ppavShiftSlice hg e x) + (ppavTranslatedCrossDisp hg e he i j x).val)).det ≠ 0 := by
+    rw [hlift]; exact hj.2
+  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hiDet hjDet,hd]
+
+private def ppavTranslatedSliceFiber {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (x : D5X 3) :
+    ppavWitnessBundle g hg (ppavShiftSlice hg e x) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x :=
+  Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x)
+
+private theorem ppavTranslatedSliceFiber_bij {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (x : D5X 3) :
+    Function.Bijective (ppavTranslatedSliceFiber hg e he x) := by
+  have hdet := ppavTranslatedCrossTransition_det hg e he (ppavShiftSlice hg e x) x x
+    (self_mem_ppavBaseSet hg _) (self_mem_ppavBaseSet (le_refl 3) _)
+  have hinj : Function.Injective (Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x)) := by
+    rw [← LinearMap.ker_eq_bot,Matrix.ker_toLin'_eq_bot_iff]
+    intro v hv
+    exact Matrix.eq_zero_of_mulVec_eq_zero hdet hv
+  change Function.Bijective (Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x))
+  exact ⟨hinj,LinearMap.injective_iff_surjective.mp hinj⟩
+
+/-- Matrix formula for the actual central-fiber map in arbitrary source and
+target bundle trivializations. -/
+private theorem ppavTranslatedSliceFiber_local {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j)
+    (v : ppavWitnessBundle g hg (ppavShiftSlice hg e x)) :
+    (trivializationAt (Fin 4 → ℂ) (ppavWitnessBundle 3 (le_refl 3)) j).continuousLinearMapAt ℂ x
+      (ppavTranslatedSliceFiber hg e he x v) =
+    ppavMatrixToCLM4 (ppavTranslatedCrossTransition hg e he i j x)
+      ((trivializationAt (Fin 4 → ℂ) (ppavWitnessBundle g hg) i).continuousLinearMapAt ℂ
+        (ppavShiftSlice hg e x) v) := by
+  rw [(ppavBundleCore 3 (le_refl 3)).trivializationAt_continuousLinearMapAt hj,
+    (ppavBundleCore g hg).trivializationAt_continuousLinearMapAt hi]
+  change ppavMatrixToCLM4
+    (ppavTransitionMat (ppavChartCenter (le_refl 3) x) (ppavChartCenter (le_refl 3) j)
+      (ppavDisp3 (le_refl 3) x j x) (ppavChartLift (le_refl 3) x x))
+    (Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x) v) =
+    ppavMatrixToCLM4 (ppavTranslatedCrossTransition hg e he i j x) (ppavMatrixToCLM4
+      (ppavTransitionMat (ppavChartCenter hg (ppavShiftSlice hg e x)) (ppavChartCenter hg i)
+        (ppavDisp3 hg (ppavShiftSlice hg e x) i (ppavShiftSlice hg e x))
+        (ppavChartLift hg (ppavShiftSlice hg e x) (ppavShiftSlice hg e x))) v)
+  let w : Fin 4 → ℂ := v
+  change ppavMatrixToCLM4 _ (Matrix.toLin' _ w) = ppavMatrixToCLM4 _ (ppavMatrixToCLM4 _ w)
+  simp only [ppavMatrixToCLM4_apply,Matrix.toLin'_apply,Matrix.mulVec_mulVec]
+  rw [ppavTranslatedCrossTransition_right hg e he _ _ _ _ (self_mem_ppavBaseSet hg _) (self_mem_ppavBaseSet (le_refl 3) _) hj,
+    ppavTranslatedCrossTransition_left hg e he _ _ _ _ (self_mem_ppavBaseSet hg _) hi hj]
+
+
+private theorem ppavShiftSlice_holomorphic {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) :
+    letI : ChartedSpace PV (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+    letI : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace (ppavPeriodData g).L₀
+    ContMDiff 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover g) ∞ (ppavShiftSlice hg e) := by
+  let _ : ChartedSpace PV (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+  let _ : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace (ppavPeriodData g).L₀
+  let _ : IsManifold 𝓘(ℂ,PV) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,PV) (⊤:ℕ∞ω) (D5X 3) := torus_isManifold (ppavPeriodData 3).L₀
+    IsManifold.of_le le_top
+  intro x₀
+  let c₀ := chartAt (AbelianCover 3) x₀
+  have hc₀ : ContMDiffOn 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover 3) ∞ c₀ c₀.source :=
+    @contMDiffOn_chart ℂ _ (AbelianCover 3) _ _ (AbelianCover 3) _
+      𝓘(ℂ, AbelianCover 3) (ComplexTorus (ppavPeriodData 3).L₀) _ _ ∞ x₀ _
+  have hmk : ContMDiff 𝓘(ℂ, AbelianCover g) 𝓘(ℂ, AbelianCover g) ∞
+      (QuotientAddGroup.mk (s := (ppavPeriodData g).L₀.toAddSubgroup)) :=
+    (torus_projection_analytic (ppavPeriodData g).L₀).of_le le_top
+  have hlin : ContMDiff 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover g) ∞ (fun w => ppavSlicePad g w+e) :=
+    ((ppavSlicePad g).contDiff.add contDiff_const).contMDiff
+  have hcomp : ContMDiffOn 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover g) ∞
+      (fun x => QuotientAddGroup.mk (ppavSlicePad g (c₀ x)+e)) c₀.source :=
+    ((hmk.comp hlin).contMDiffOn (s := Set.univ)).comp hc₀ (fun _ _ => trivial)
+  have hcongr : EqOn (fun x => QuotientAddGroup.mk (ppavSlicePad g (c₀ x)+e))
+      (ppavShiftSlice hg e) c₀.source := by
+    intro x hx
+    have hx_mk : QuotientAddGroup.mk (s := (ppavPeriodData 3).L₀.toAddSubgroup) (c₀ x) = x := by
+      have hsymm := congrFun (torus_chartAt_symm (ppavPeriodData 3).L₀ x₀) (c₀ x)
+      rw [← hsymm]
+      exact c₀.left_inv hx
+    conv_rhs => rw [← hx_mk]
+    exact (ppavShiftSlice_cover hg e (c₀ x)).symm
+  exact (hcomp.congr hcongr.symm).contMDiffAt
+    (c₀.open_source.mem_nhds (mem_chart_source (AbelianCover 3) x₀))
+
+
+set_option maxHeartbeats 1000000 in
+private theorem ppavTranslatedCrossTransition_contMDiffAt {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j)
+    (a b : Fin 4) :
+    letI : DiscreteTopology (ppavPeriodData 3).L₀ := (ppavPeriodData 3).fiberDiscrete 0
+    letI : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+    ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞ (fun x => ppavTranslatedCrossTransition hg e he i j x a b) x := by
+  let L := (ppavPeriodData 3).L₀
+  let Lg := (ppavPeriodData g).L₀
+  let _ : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : DiscreteTopology Lg := (ppavPeriodData g).fiberDiscrete 0
+  let _ : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace L
+  let _ : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace Lg
+  let _ : IsManifold 𝓘(ℂ,AbelianCover 3) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,AbelianCover 3) (⊤ : ℕ∞ω) (D5X 3) := torus_isManifold L
+    IsManifold.of_le le_top
+  let _ : IsManifold 𝓘(ℂ,AbelianCover g) ∞ (D5X g) :=
+    have : IsManifold 𝓘(ℂ,AbelianCover g) (⊤ : ℕ∞ω) (D5X g) := torus_isManifold Lg
+    IsManifold.of_le le_top
+  let V := (ppavShiftSlice hg e) ⁻¹' ppavBaseSet hg i ∩ ppavBaseSet (le_refl 3) j
+  have hopen : IsOpen V :=
+    ((isOpen_ppavBaseSet hg i).preimage (ppavShiftSlice_holomorphic hg e).continuous).inter
+      (isOpen_ppavBaseSet (le_refl 3) j)
+  let f := fun y : D5X 3 => ppavChartLift (le_refl 3) j y
+  let k := fun y : D5X 3 => ppavChartLift hg i (ppavShiftSlice hg e y)
+  have hf : ContinuousOn f V := by
+    unfold f ppavChartLift
+    apply (ppavCoverProj 3 (le_refl 3)).continuous.comp_continuousOn
+    exact (AppellHumbert.chart L j).continuousOn.mono (fun _ hy => hy.2.1)
+  have hk : ContinuousOn k V := by
+    unfold k ppavChartLift
+    apply (ppavCoverProj g hg).continuous.comp_continuousOn
+    exact (AppellHumbert.chart Lg i).continuousOn.comp (ppavShiftSlice_holomorphic hg e).continuous.continuousOn
+      (fun _ hy => hy.1.1)
+  have hdisp := eventually_eq_add_of_lattice_displacement (L := L) hopen hf hk
+    (fun y hy => by rw [← ppavTranslatedCrossDisp_val hg e he i j y hy.1 hy.2]; exact (ppavTranslatedCrossDisp hg e he i j y).property)
+    (show x ∈ V from ⟨hi,hj⟩)
+  have hde : ppavTranslatedCrossDisp hg e he i j =ᶠ[𝓝 x] fun _ => ppavTranslatedCrossDisp hg e he i j x := by
+    filter_upwards [hdisp,hopen.mem_nhds (show x ∈ V from ⟨hi,hj⟩)] with y h hy
+    have hyi : ppavShiftSlice hg e y ∈ ppavBaseSet hg i := hy.1
+    have hyj : y ∈ ppavBaseSet (le_refl 3) j := hy.2
+    have h1 : (ppavTranslatedCrossDisp hg e he i j y).val = f y-k y := ppavTranslatedCrossDisp_val hg e he i j y hyi hyj
+    have h2 : (ppavTranslatedCrossDisp hg e he i j x).val = f x-k x := ppavTranslatedCrossDisp_val hg e he i j x hi hj
+    have h3 : f y-k y=f x-k x := by rw [h]; abel
+    exact Subtype.ext (h1.trans (h3.trans h2.symm))
+  have hchart : ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,AbelianCover g) ∞
+      (fun y => AppellHumbert.chart Lg i (ppavShiftSlice hg e y)) x :=
+    ((contMDiffOn_chart (I := 𝓘(ℂ,AbelianCover g)) (n := ∞) (x := i)).contMDiffAt
+      ((AppellHumbert.chart Lg i).open_source.mem_nhds hi.1)).comp x
+        (ppavShiftSlice_holomorphic hg e).contMDiffAt
+  have htr := (contDiffAt_ppavTransitionCLM g hg (ppavChartCenter hg i)
+    (ppavChartCenter (le_refl 3) j) (ppavTranslatedCrossDisp hg e he i j x) hi.2).contMDiffAt.comp x hchart
+  have hv := htr.clm_apply (contMDiffAt_const (c := Pi.single b (1 : ℂ)))
+  have hentry := (ContinuousLinearMap.proj (R := ℂ) a).contMDiff.contMDiffAt.comp x hv
+  apply hentry.congr_of_eventuallyEq
+  filter_upwards [hde] with y hy
+  change ppavTranslatedCrossTransition hg e he i j y a b = (ppavMatrixToCLM4
+    (ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter (le_refl 3) j)
+      (ppavTranslatedCrossDisp hg e he i j x) (ppavChartLift hg i (ppavShiftSlice hg e y)))
+      (Pi.single b 1)) a
+  rw [ppavMatrixToCLM4_apply,← hy]
+  simp [ppavTranslatedCrossTransition,Matrix.mulVec, dotProduct,Pi.single_apply]
+
+
+
+
+private def ppavTranslatedSliceEquiv {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (x:D5X 3) :
+    ppavWitnessBundle g hg (ppavShiftSlice hg e x) ≃ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x :=
+  LinearEquiv.ofBijective (ppavTranslatedSliceFiber hg e he x) (ppavTranslatedSliceFiber_bij hg e he x)
+
+private def ppavTranslatedRaw {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    RawEndForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 :=
+  fun x=>AlternatingMap.constOfIsEmpty ℝ PV (Fin 0)
+    (((ppavTranslatedSliceEquiv hg e he x).toLinearMap.comp
+      ((z.val.val (ppavShiftSlice hg e x)) Fin.elim0)).comp
+        (ppavTranslatedSliceEquiv hg e he x).symm.toLinearMap)
+
+private def ppavTranslatedRawMatrix {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (w:PV) : Matrix (Fin 4) (Fin 4) ℂ :=
+  fun a b=>entryAlt (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) j a b (ppavTranslatedRaw hg e he z) w Fin.elim0
+
+private theorem ppavTranslatedRawMatrix_at {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (w:PV) :
+    ppavTranslatedRawMatrix hg e he z j w=
+      let x:D5X 3:=QuotientAddGroup.mk w
+      let t:=trivializationAt (Fin 4→ℂ) (ppavWitnessBundle 3 (le_refl 3)) j
+      LinearMap.toMatrix' (((t.continuousLinearMapAt ℂ x).toLinearMap.comp
+        (ppavTranslatedRaw hg e he z x Fin.elim0)).comp (t.symmL ℂ x).toLinearMap) := by
+  ext a b
+  rfl
+
+private theorem ppavTranslatedRawMatrix_local {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (i:D5X g) (j:D5X 3) (w:PV)
+    (hi:ppavShiftSlice hg e (QuotientAddGroup.mk w)∈ppavBaseSet hg i)
+    (hj:(QuotientAddGroup.mk w:D5X 3)∈ppavBaseSet (le_refl 3) j) :
+    ppavTranslatedRawMatrix hg e he z j w=
+      let K:=ppavTranslatedCrossTransition hg e he i j (QuotientAddGroup.mk w)
+      K*ppavNativeEndMatrix (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) z i (ppavSlicePad g w+e)*K⁻¹ := by
+  let x:D5X 3:=QuotientAddGroup.mk w
+  let y:=ppavShiftSlice hg e x
+  let Eg:=ppavWitnessBundle g hg
+  let E3:=ppavWitnessBundle 3 (le_refl 3)
+  let T:=ppavTranslatedSliceEquiv hg e he x
+  let ei:=trivializationAt (Fin 4→ℂ) Eg i
+  let ej:=trivializationAt (Fin 4→ℂ) E3 j
+  let K:=ppavTranslatedCrossTransition hg e he i j x
+  let H:=ppavTranslatedRawMatrix hg e he z j w
+  let M:=ppavNativeEndMatrix (ppavPeriodData g).L₀ Eg z i (ppavSlicePad g w+e)
+  let N:=z.val.val y Fin.elim0
+  have hxg:(QuotientAddGroup.mk (ppavSlicePad g w+e):D5X g)=y:=(ppavShiftSlice_cover hg e w).symm
+  have hK (v:Fin 4→ℂ):K*ᵥv=ej.continuousLinearMapAt ℂ x (T (ei.symmL ℂ y v)) := by
+    have h:=ppavTranslatedSliceFiber_local hg e he i j x hi hj (ei.symmL ℂ y v)
+    change ej.continuousLinearMapAt ℂ x (T (ei.symmL ℂ y v))=
+      ppavMatrixToCLM4 K (ei.continuousLinearMapAt ℂ y (ei.symmL ℂ y v)) at h
+    rw [ei.continuousLinearMapAt_symmL hi,ppavMatrixToCLM4_apply] at h
+    exact h.symm
+  have hH (v:Fin 4→ℂ):H*ᵥv=
+      ej.continuousLinearMapAt ℂ x (T (N (T.symm (ej.symmL ℂ x v)))) := by
+    unfold H
+    rw [ppavTranslatedRawMatrix_at,←Matrix.toLin'_apply,Matrix.toLin'_toMatrix']
+    rfl
+  have hM (v:Fin 4→ℂ):M*ᵥv=ei.continuousLinearMapAt ℂ y (N (ei.symmL ℂ y v)) := by
+    unfold M
+    rw [ppavNativeEndMatrix_at,←Matrix.toLin'_apply,Matrix.toLin'_toMatrix']
+    rw [hxg]
+    rfl
+  have hmat:H*K=K*M := by
+    apply Matrix.toLin'.injective
+    ext v a
+    simp only [Matrix.toLin'_mul,LinearMap.comp_apply,Matrix.toLin'_apply]
+    rw [hH,hK,ej.symmL_continuousLinearMapAt hj,T.symm_apply_apply,hK,hM,ei.symmL_continuousLinearMapAt hi]
+  have hdet:K.det≠0:=ppavTranslatedCrossTransition_det hg e he i j x hi hj
+  show H=K*M*K⁻¹
+  rw [←hmat,Matrix.mul_assoc,Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdet),Matrix.mul_one]
+
+
+private theorem ppavContDiffAt_matrix_det {M:PV→Matrix (Fin 4) (Fin 4) ℂ} {w:PV}
+    (hM:∀ a b,ContDiffAt ℂ ∞ (fun v=>M v a b) w) : ContDiffAt ℂ ∞ (fun v=>(M v).det) w := by
+  have he:(fun v=>(M v).det)=fun v=>∑ σ:Equiv.Perm (Fin 4),
+      (((Equiv.Perm.sign σ:ℤ):ℂ))*∏ i:Fin 4,M v (σ i) i:=by
+    funext v
+    rw [Matrix.det_apply]
+    apply Finset.sum_congr rfl
+    intro σ _
+    rw [Units.smul_def,zsmul_eq_mul]
+  rw [he]
+  refine ContDiffAt.sum fun σ _=>contDiffAt_const.mul ?_
+  have hprod (S:Finset (Fin 4)):ContDiffAt ℂ ∞ (fun v=>∏ i∈S,M v (σ i) i) w := by
+    induction S using Finset.induction_on with
+    | empty => simpa only [Finset.prod_empty] using contDiffAt_const
+    | insert i S hi ih =>
+      simp only [Finset.prod_insert hi]
+      exact (hM (σ i) i).mul ih
+  exact hprod Finset.univ
+
+private theorem ppavContDiffAt_matrix_inv {M:PV→Matrix (Fin 4) (Fin 4) ℂ} {w:PV}
+    (hM:∀ a b,ContDiffAt ℂ ∞ (fun v=>M v a b) w) (hd:(M w).det≠0)
+    (a b:Fin 4) : ContDiffAt ℂ ∞ (fun v=>(M v)⁻¹ a b) w := by
+  simp only [Matrix.inv_def,Ring.inverse_eq_inv,Matrix.smul_apply,smul_eq_mul]
+  refine ((ppavContDiffAt_matrix_det hM).inv hd).mul ?_
+  simp_rw [Matrix.adjugate_apply]
+  apply ppavContDiffAt_matrix_det
+  intro i j
+  by_cases h:i=b
+  · subst i
+    simp only [Matrix.updateRow_self]
+    exact contDiffAt_const
+  · simp only [Matrix.updateRow_ne h]
+    exact hM i j
+
+set_option maxHeartbeats 1200000 in
+private theorem ppavTranslatedRawMatrix_regular {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (w:PV) (hj:(QuotientAddGroup.mk w:D5X 3)∈ppavBaseSet (le_refl 3) j)
+    (a b:Fin 4) :
+    ContDiffAt ℝ ∞ (fun v=>ppavTranslatedRawMatrix hg e he z j v a b) w ∧
+      DifferentiableAt ℂ (fun v=>ppavTranslatedRawMatrix hg e he z j v a b) w := by
+  let L₃:=(ppavPeriodData 3).L₀
+  let Lg:=(ppavPeriodData g).L₀
+  let Eg:=ppavWitnessBundle g hg
+  let x:D5X 3:=QuotientAddGroup.mk w
+  let y:=ppavShiftSlice hg e x
+  let i:=y
+  let q₃:PV→D5X 3:=QuotientAddGroup.mk
+  let qg:AbelianCover g→D5X g:=QuotientAddGroup.mk
+  let W:=fun v:PV=>ppavSlicePad g v+e
+  let K:=fun v:PV=>ppavTranslatedCrossTransition hg e he i j (q₃ v)
+  let M:=fun v:PV=>ppavNativeEndMatrix Lg Eg z i (W v)
+  let _ : DiscreteTopology L₃ := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : DiscreteTopology Lg := (ppavPeriodData g).fiberDiscrete 0
+  let _ : ChartedSpace PV (D5X 3) := torusChartedSpace L₃
+  let _ : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace Lg
+  let _ : IsManifold 𝓘(ℂ,PV) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,PV) (⊤:ℕ∞ω) (D5X 3) := torus_isManifold L₃
+    IsManifold.of_le le_top
+  let _ : IsManifold 𝓘(ℂ,AbelianCover g) ∞ (D5X g) :=
+    have : IsManifold 𝓘(ℂ,AbelianCover g) (⊤:ℕ∞ω) (D5X g) := torus_isManifold Lg
+    IsManifold.of_le le_top
+  have hi:ppavShiftSlice hg e (q₃ w)∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg _
+  have hw:qg (W w)∈ppavBaseSet hg i:=by
+    change (QuotientAddGroup.mk (ppavSlicePad g w+e):D5X g)∈ppavBaseSet hg i
+    rw [←ppavShiftSlice_cover hg e]; exact hi
+  have hQ:ContMDiff 𝓘(ℂ,PV) 𝓘(ℂ,PV) ∞ q₃:=
+    (torus_projection_analytic L₃).of_le le_top
+  have hK (c d:Fin 4):ContDiffAt ℂ ∞ (fun v=>K v c d) w := by
+    exact contMDiffAt_iff_contDiffAt.mp
+      ((ppavTranslatedCrossTransition_contMDiffAt hg e he i j x hi hj c d).comp w hQ.contMDiffAt)
+  have hdet:(K w).det≠0:=ppavTranslatedCrossTransition_det hg e he i j x hi hj
+  have hKi (c d:Fin 4):ContDiffAt ℂ ∞ (fun v=>(K v)⁻¹ c d) w :=
+    ppavContDiffAt_matrix_inv hK hdet c d
+  have hMℝ (c d:Fin 4):ContDiffAt ℝ ∞ (fun v=>M v c d) w := by
+    have hmem : W w ∈ qg ⁻¹' ppavBaseSet hg i:=hw
+    have hopen:IsOpen (qg ⁻¹' ppavBaseSet hg i):=(isOpen_ppavBaseSet hg i).preimage QuotientAddGroup.continuous_mk
+    have h:=((z.val.property.1 i c d).contDiffAt (hopen.mem_nhds hmem))
+    change ContDiffAt ℝ ∞ (fun v=>entryAlt Lg Eg i c d z.val.val (W v) Fin.elim0) w
+    exact ((ppavAltZeroEval : Alt 0 (AbelianCover g)→L[ℂ]ℂ).restrictScalars ℝ).contDiff.contDiffAt.comp w
+      (h.comp w (((ppavSlicePad g).contDiff.restrict_scalars ℝ).add contDiff_const).contDiffAt)
+  have hMℂ (c d:Fin 4):DifferentiableAt ℂ (fun v=>M v c d) w :=
+    (differentiableAt_pi.mp (differentiableAt_pi.mp (ppavWitnessEnd_holomorphic hg z i (W w) hw) c) d).comp w
+      ((ppavSlicePad g).differentiableAt.add_const e)
+  have hEq:(fun v=>ppavTranslatedRawMatrix hg e he z j v a b)=ᶠ[𝓝 w] fun v=>(K v*M v*(K v)⁻¹) a b := by
+    have hcont:Continuous (fun v:PV=>ppavShiftSlice hg e (q₃ v)):=
+      (ppavShiftSlice_holomorphic hg e).continuous.comp QuotientAddGroup.continuous_mk
+    filter_upwards [((isOpen_ppavBaseSet hg i).preimage hcont).mem_nhds hi,
+      ((isOpen_ppavBaseSet (le_refl 3) j).preimage (show Continuous q₃ from QuotientAddGroup.continuous_mk)).mem_nhds hj] with v hv₁ hv₂
+    exact congrArg (fun A:Matrix (Fin 4) (Fin 4) ℂ=>A a b)
+      (ppavTranslatedRawMatrix_local hg e he z i j v hv₁ hv₂)
+  constructor
+  · apply ContDiffAt.congr_of_eventuallyEq _ hEq
+    simp only [Matrix.mul_apply]
+    refine ContDiffAt.sum fun c _=>?_
+    exact (ContDiffAt.sum fun d _=>((hK a d).restrict_scalars ℝ).mul (hMℝ d c)).mul ((hKi c b).restrict_scalars ℝ)
+  · apply DifferentiableAt.congr_of_eventuallyEq _ hEq
+    simp only [Matrix.mul_apply]
+    refine DifferentiableAt.fun_sum fun c _=>?_
+    exact (DifferentiableAt.fun_sum fun d _=>((hK a d).differentiableAt (by simp)).mul (hMℂ d c)).mul
+      ((hKi c b).differentiableAt (by simp))
+
+
+private def ppavAltZeroConst : ℂ→L[ℂ]Alt 0 PV :=
+  (show ℂ→ₗ[ℂ]Alt 0 PV from
+    {toFun:=ContinuousAlternatingMap.constOfIsEmpty ℝ PV (Fin 0)
+     map_add':=fun _ _=>rfl
+     map_smul':=fun _ _=>rfl}).mkContinuous 1 (by
+      intro c
+      change ‖ContinuousAlternatingMap.constOfIsEmpty ℝ PV (Fin 0) c‖ ≤ 1*‖c‖
+      simp)
+
+private theorem ppavTranslatedRaw_entry {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (a b:Fin 4) :
+    entryAlt (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) j a b (ppavTranslatedRaw hg e he z)=
+      fun w=>ppavAltZeroConst (ppavTranslatedRawMatrix hg e he z j w a b) := by
+  funext w
+  ext v
+  have h:v=Fin.elim0:=Subsingleton.elim _ _
+  subst v
+  rfl
+
+private theorem ppavTranslatedRaw_pure {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    ppavTranslatedRaw hg e he z∈BundleEndPureForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 := by
+  constructor
+  · intro j a b
+    rw [ppavTranslatedRaw_entry hg e he z j a b]
+    intro w hw
+    have h:ContDiffAt ℝ ∞ (fun w=>ppavTranslatedRawMatrix hg e he z j w a b) w:=
+      (ppavTranslatedRawMatrix_regular hg e he z j w hw a b).1
+    exact (((ppavAltZeroConst.restrictScalars ℝ).contDiff.contDiffAt).comp w h).contDiffWithinAt
+  · intro x v θ
+    have he:(fun j:Fin 0=>Complex.exp (θ*Complex.I) • v j)=v:=Subsingleton.elim _ _
+    simp [weight,ppavTranslatedRaw]
+
+private def ppavTranslatedRawPure {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    BundleEndPureForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 :=
+  ⟨ppavTranslatedRaw hg e he z,ppavTranslatedRaw_pure hg e he z⟩
+
+private theorem ppavTranslatedRaw_closed {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    ppavTranslatedRawPure hg e he z∈bundleEndDolbeaultClosed (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 := by
+  let L:=(ppavPeriodData 3).L₀
+  let E:=ppavWitnessBundle 3 (le_refl 3)
+  change bundleEndDolbeaultD L E 0 0 (ppavTranslatedRawPure hg e he z)=0
+  funext x
+  have hqx:(QuotientAddGroup.mk (Quotient.out x):D5X 3)=x:=Quotient.out_eq x
+  have hx:(QuotientAddGroup.mk (Quotient.out x):D5X 3)∈ppavBaseSet (le_refl 3) x:=by rw [hqx];exact self_mem_ppavBaseSet _ _
+  have hder (a b:Fin 4):DerivativeTypes.minusPart (fderiv ℝ
+      (entryAlt L E x a b (ppavTranslatedRaw hg e he z)) (Quotient.out x))=0 := by
+    have h:DifferentiableAt ℂ (entryAlt L E x a b (ppavTranslatedRaw hg e he z)) (Quotient.out x) := by
+      rw [ppavTranslatedRaw_entry]
+      exact ppavAltZeroConst.differentiableAt.comp _
+        (ppavTranslatedRawMatrix_regular hg e he z x (Quotient.out x) hx a b).2
+    rw [h.fderiv_restrictScalars ℝ]
+    apply ContinuousLinearMap.ext
+    intro v
+    let F:=fderiv ℂ (entryAlt L E x a b (ppavTranslatedRaw hg e he z)) (Quotient.out x)
+    simp only [DerivativeTypes.minusPart,smul_apply,add_apply,ContinuousLinearMap.comp_apply,Slots.J_apply]
+    change (1/2:ℂ) • (F v + Complex.I • F (Complex.I • v)) = 0
+    rw [F.map_smul,smul_smul,Complex.I_mul_I]
+    have hneg:(-1:ℂ) • F v = -(F v) := neg_one_smul ℂ (F v)
+    rw [hneg,add_neg_cancel,smul_zero]
+  change ∑ a:Fin 4,∑ b:Fin 4,
+    (elemEndLM L E x a b).compAlternatingMap
+      (ContinuousAlternatingMap.alternatizeUncurryFin
+        (DerivativeTypes.minusPart (fderiv ℝ (entryAlt L E x a b (ppavTranslatedRaw hg e he z))
+          (Quotient.out x)))).toAlternatingMap=0
+  have hz:ContinuousAlternatingMap.alternatizeUncurryFin (0:PV→L[ℝ]Alt 0 PV)=0:=by
+    ext v
+    simp [ContinuousAlternatingMap.alternatizeUncurryFin_apply]
+  simp [hder,hz]
+
+private def ppavTranslatedClosed {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    bundleEndDolbeaultClosed (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 :=
+  ⟨ppavTranslatedRawPure hg e he z,ppavTranslatedRaw_closed hg e he z⟩
+
+private theorem ppavTranslatedScalar_reflect {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (x:D5X 3) :
+    ∃ c:ℂ,z.val.val (ppavShiftSlice hg e x) Fin.elim0=c • LinearMap.id := by
+  obtain ⟨c,hc⟩:=ppavCentralClosedEnd_scalar (ppavTranslatedClosed hg e he z)
+  refine ⟨c,?_⟩
+  have H:=congrArg (fun f:RawEndForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0=>f x Fin.elim0) hc
+  let T:=ppavTranslatedSliceEquiv hg e he x
+  change (T.toLinearMap.comp (z.val.val (ppavShiftSlice hg e x) Fin.elim0)).comp T.symm.toLinearMap=c • LinearMap.id at H
+  ext v
+  have hv:=congrArg (fun F=>T.symm (F (T v))) H
+  change T.symm (T (z.val.val (ppavShiftSlice hg e x) Fin.elim0 (T.symm (T v))))=T.symm (c • T v) at hv
+  simpa using hv
+
+
+private theorem ppavWitnessPointwiseScalar {g:ℕ} (hg:3≤g)
+    (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) (x:D5X g) :
+    ∃ c:ℂ,z.val.val x Fin.elim0=c • LinearMap.id := by
+  obtain ⟨w,rfl⟩:=QuotientAddGroup.mk_surjective x
+  let v:=ppavCoverProj g hg w
+  let e:=w-ppavSlicePad g v
+  have he:ppavCoverProj g hg e=0:=by
+    unfold e
+    rw [map_sub,ppavCoverProj_comp_slicePad,sub_self]
+  have hx:ppavShiftSlice hg e (QuotientAddGroup.mk v)=QuotientAddGroup.mk w := by
+    rw [ppavShiftSlice_cover]
+    congr 1
+    unfold e
+    abel
+  rw [←hx]
+  exact ppavTranslatedScalar_reflect hg e he z (QuotientAddGroup.mk v)
+
+private theorem ppavWitnessClosedEnd_scalar {g:ℕ} (hg:3≤g)
+    (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    ∃ c:ℂ,z.val.val=ppavRawScalarEnd0 (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) c := by
+  let L:=(ppavPeriodData g).L₀
+  let E:=ppavWitnessBundle g hg
+  let Q:AbelianCover g→D5X g:=QuotientAddGroup.mk
+  let c:=fun x=>(ppavWitnessPointwiseScalar hg z x).choose
+  have hc (x:D5X g):z.val.val x Fin.elim0=c x • LinearMap.id:=
+    (ppavWitnessPointwiseScalar hg z x).choose_spec
+  have hentry (i:D5X g) (w:AbelianCover g) (hw:Q w∈ppavBaseSet hg i) :
+      ppavNativeEndMatrix L E z i w 0 0=c (Q w) := by
+    rw [ppavNativeEndMatrix_at]
+    let t:=trivializationAt (Fin 4→ℂ) E i
+    change (LinearMap.toMatrix' ((t.continuousLinearMapAt ℂ (Q w)).toLinearMap.comp
+      (z.val.val (Q w) Fin.elim0) |>.comp (t.symmL ℂ (Q w)).toLinearMap)) 0 0=_
+    rw [hc]
+    change (t.continuousLinearMapAt ℂ (Q w) ((c (Q w) • (LinearMap.id : E (Q w)→ₗ[ℂ]E (Q w)))
+      (t.symmL ℂ (Q w) (Pi.single 0 (1:ℂ))))) 0=_
+    rw [LinearMap.smul_apply,LinearMap.id_apply,map_smul,t.continuousLinearMapAt_symmL hw]
+    simp
+  have hhol:Differentiable ℂ (fun w=>c (Q w)):=by
+    intro w
+    let i:=Q w
+    have hi:Q w∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg i
+    have he:(fun v=>c (Q v))=ᶠ[𝓝 w]fun v=>ppavNativeEndMatrix L E z i v 0 0:=by
+      filter_upwards [((isOpen_ppavBaseSet hg i).preimage (show Continuous Q from QuotientAddGroup.continuous_mk)).mem_nhds hi] with v hv
+      exact (hentry i v hv).symm
+    exact (differentiableAt_pi.mp (differentiableAt_pi.mp (ppavWitnessEnd_holomorphic hg z i w hi) 0) 0).congr_of_eventuallyEq he
+  have hcont:Continuous c:=(QuotientAddGroup.isQuotientMap_mk L.toAddSubgroup).continuous_iff.2 hhol.continuous
+  have hb: Bornology.IsBounded (Set.range (fun w:AbelianCover g=>c (Q w))) :=
+    (isCompact_range hcont).isBounded.subset (by rintro _ ⟨w,rfl⟩;exact ⟨Q w,rfl⟩)
+  have hconst (x:D5X g):c x=c (Q 0) := by
+    obtain ⟨w,rfl⟩:=QuotientAddGroup.mk_surjective x
+    exact hhol.apply_eq_apply_of_bounded hb w 0
+  refine ⟨c (Q 0),?_⟩
+  funext x
+  ext v
+  change Fin 0→AbelianCover g at v
+  have hv:v=Fin.elim0:=Subsingleton.elim _ _
+  rw [hv,hc,hconst]
+  rfl
+
+/-- The actual Markman witness theta-kernel bundle in every dimension
+at least three is simple, in its native degree-zero Dolbeault Ext. -/
+theorem ppavWitnessBundle_finrank_ext0 {g:ℕ} (hg:3≤g) :
+    Module.finrank ℂ (BundleDolbeaultExt (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0)=1 :=
+  ppavFinrankExt0_of_scalar (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) (ppavWitnessClosedEnd_scalar hg)
+
+end TranslatedCentralSlices
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
