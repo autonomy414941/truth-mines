@@ -177,4 +177,3 @@ theorem integerSeparatedJet_cast (R : ℕ) (t : Fin Q) (j : ℕ) :
   ring
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

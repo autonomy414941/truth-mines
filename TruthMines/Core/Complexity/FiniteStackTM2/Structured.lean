@@ -226,4 +226,3 @@ theorem Exec.outputsInTime {p : Cmd K Γ} {input output : K}
   exact ⟨⟨⟨n + 1, hr⟩, le_rfl⟩⟩
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

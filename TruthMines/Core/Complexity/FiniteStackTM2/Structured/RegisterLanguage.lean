@@ -160,4 +160,3 @@ theorem RegExec.outputs {p : RegCmd S A} {M N : Registers S A} {t : ℕ}
   exact ⟨n+1, by omega, he.outputsInTime⟩
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

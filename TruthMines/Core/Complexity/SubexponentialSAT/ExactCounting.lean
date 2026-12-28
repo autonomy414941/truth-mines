@@ -76,4 +76,3 @@ theorem separatedCount_eq (R J : ℕ) (hJ : 0 < J)
     exact (countingPolynomial_natDegree F _ _ (placedBasis_natDegree L R)).trans_lt hdeg
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

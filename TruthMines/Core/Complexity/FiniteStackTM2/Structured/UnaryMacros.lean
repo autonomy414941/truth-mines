@@ -121,4 +121,3 @@ theorem subUnary_exec (src dst tmp scratch : K)
   simpa only [subUnary, show 8*m+3 = (5*m+2)+(3*m+1) by omega] using h
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

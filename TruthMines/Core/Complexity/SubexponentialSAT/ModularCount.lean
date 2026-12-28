@@ -114,4 +114,3 @@ theorem modularCount_eq {p : ℕ} [Fact p.Prime] (hp : Q ≤ p)
   simp
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

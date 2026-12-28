@@ -113,4 +113,3 @@ theorem integerPlacedBasis_map (R : ℕ) (i : I) (v : V) :
   ring
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

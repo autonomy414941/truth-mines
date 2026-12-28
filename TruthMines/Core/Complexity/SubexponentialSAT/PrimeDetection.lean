@@ -160,4 +160,3 @@ theorem exists_modular_zero_test (Q R k : ℕ) :
 end
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

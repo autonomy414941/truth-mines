@@ -117,4 +117,3 @@ theorem measurementEnumerationCount_le [Nonempty α] (R : ℕ) (hQ : 0 < Q) (hR 
     (mul_le_mul_of_nonneg_left hlog (by positivity))
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

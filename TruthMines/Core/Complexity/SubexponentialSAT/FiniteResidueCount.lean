@@ -61,4 +61,3 @@ theorem finiteResidueCount_eq {p : ℕ} [Fact p.Prime] (hp : Q ≤ p) (R J : ℕ
   exact residueCount_eq F L hp R J hJ hdeg
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

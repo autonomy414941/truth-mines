@@ -90,4 +90,3 @@ theorem nativeSAT_small_enumeration_plan (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
       exact ⟨x, (hcover (trueLiterals x)).mpr ⟨g.1, g.2, hx⟩⟩
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

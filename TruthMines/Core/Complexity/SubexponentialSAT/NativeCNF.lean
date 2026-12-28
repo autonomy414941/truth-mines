@@ -98,4 +98,3 @@ theorem familyIncidences_card (G : ClauseFamily (V × Bool)) (C : ℕ)
     _ = _ := by simp [Nat.mul_comm]
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

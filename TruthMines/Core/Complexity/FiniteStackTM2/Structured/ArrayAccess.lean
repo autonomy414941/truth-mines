@@ -82,4 +82,3 @@ theorem readCellAt_exec (r : Fin 6 ↪ K) (pre post : List ℕ) (a : ℕ)
   omega
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

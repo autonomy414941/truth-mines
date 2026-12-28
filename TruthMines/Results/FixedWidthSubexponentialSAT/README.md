@@ -67,14 +67,33 @@ For the sparsification component see Impagliazzo, Paturi and Zane,
 *Which Problems Have Strongly Exponential Complexity?* (JCSS 2001),
 especially the sparsification theorem,
 [primary paper](https://shivakintali.github.io/papers/ETH.pdf).
-The closest announced result and comparator formalization are
-[problem 378](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/378.md)
-and its
-[formal comparator](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/SubexponentialSAT.lean).
-They are reference material only, not dependencies of this proof.
-The precise scope here is the native repository's canonical binary CNF
-and Mathlib's actual finite-stack Turing machine time, for all fixed
-widths. No external Lean code was imported or copied.
+The closest verified public formalization is the
+[ETH package at commit 6bb031d7ecd6f25331359cd20e5d4333f389da9b](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth).
+Its README reports checked proofs of `MainResults.ethIsFalse` and
+`MainResults.mainTheorem`, depending only on the three standard Lean
+axioms, as well as an independent-kernel comparator check. Its
+counting theorem uses a genuine Mathlib finite-stack Turing machine
+and is stronger than a fixed-width SAT decision result. Its standard
+encoded-input formulation is promise-form on a canonically encoded
+formula with a unary variable-count header, every variable occurring,
+no repeated clauses, and explicit lower size bounds. The native
+statement here instead uses compact binary variable names, width in
+literal occurrences, repeated clauses, degenerate inputs, and total
+classification of malformed or over-width words. These are
+model/encoding differences, not a claim of new exponential-rate
+asymptotics or new priority for refuting ETH.
+
+The [announced problem 378](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/378.md)
+and its pinned
+[comparator statement](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/ComparatorChallenges/SubexponentialSAT.lean)
+are also relevant reference material. The latter is a statement file
+with an admitted proof and a different primitive-machine model; it
+is not the checked proof of the theorem in this package. None of these
+external Lean files is imported or copied. The comparison was checked
+at the stated pins on 2026-12-28, including the public README and
+challenge-statement descriptions. The previously published verified
+theorem rules out treating this independent formalization as a new
+external result.
 
 Verification of the complete package, rather than any individual
 stage, is the relevant acceptance condition.

@@ -112,4 +112,3 @@ theorem scaledCountingPolynomial_map (F : ClauseIncidenceSystem V E I)
   rw [show (Int.castRingHom ℚ) D = (D : ℚ) from rfl, he, scaledClauseProduct_eq]
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

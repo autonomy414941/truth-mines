@@ -176,4 +176,3 @@ theorem skipCells_exec (src idx : K) (hne : src ≠ idx)
           1+((2*a+2)+1)+(2*as.sum+4*as.length+1) by omega] using h
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

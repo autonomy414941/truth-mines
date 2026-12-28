@@ -159,4 +159,3 @@ theorem mulRegister_exec (M : Registers S A) (src multiplier dst counter : S)
   exact h
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

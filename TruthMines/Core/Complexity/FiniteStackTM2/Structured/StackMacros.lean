@@ -168,4 +168,3 @@ theorem copyStack_exec (src dst tmp : K) (hsd : src ≠ dst) (hst : src ≠ tmp)
   simpa only [copyStack, show 5 * (S src).length + 2 = (2 * (S src).length + 1) + (3 * (S src).length + 1) by omega] using h
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

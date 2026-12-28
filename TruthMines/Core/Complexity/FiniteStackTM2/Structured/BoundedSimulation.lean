@@ -215,4 +215,3 @@ theorem BoundedUnitExec.outputs {B : ℕ} {p : RegCmd S A} {M N : Registers S A}
   exact ⟨t, by omega, htm⟩
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

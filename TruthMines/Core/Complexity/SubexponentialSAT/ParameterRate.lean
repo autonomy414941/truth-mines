@@ -166,4 +166,3 @@ theorem separatedEnumeration_le_rate {s u B : ℕ} (hu : 2 ≤ u)
   ring_nf
   rfl
 end TruthMines.Core.Complexity.SubexponentialSAT
-

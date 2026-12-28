@@ -154,4 +154,3 @@ theorem exact_counting_small_enumerations (kv ke k : ℕ) (ε : ℝ) (hε : 0 < 
     exact mul_le_mul_of_nonneg_left hr.le (by positivity)
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

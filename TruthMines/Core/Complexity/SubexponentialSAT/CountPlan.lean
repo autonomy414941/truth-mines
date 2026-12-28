@@ -176,4 +176,3 @@ theorem exists_sparse_plan (k C : ℕ) (ε : ℝ) (hε : 0 < ε) :
           _ ≤ _ := by gcongr
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

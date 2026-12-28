@@ -111,4 +111,3 @@ theorem clearPolynomial_map (D : ℕ) (p : Polynomial ℚ)
   ring
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

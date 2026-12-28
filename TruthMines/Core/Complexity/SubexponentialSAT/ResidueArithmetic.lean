@@ -148,4 +148,3 @@ theorem residueCount_eq {p : ℕ} [Fact p.Prime] (hp : Q ≤ p)
     modularCount_eq F L hp R J hJ hdeg
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

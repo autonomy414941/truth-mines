@@ -250,4 +250,3 @@ theorem registerClearArray_exec (M : Registers S A) (a : A) :
   simpa [encodeCells] using clear_exec (arrayReg a) M.encoded
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-

@@ -158,4 +158,3 @@ theorem finiteNodePiece_eq (x : ι → K) (hx : Function.Injective x) {J : ℕ} 
     · rw [finiteNodePiece_jet_other x i k he, nodePiece_jet_other x i k he, sub_self]
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

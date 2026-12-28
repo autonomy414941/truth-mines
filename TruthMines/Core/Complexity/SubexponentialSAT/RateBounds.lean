@@ -124,4 +124,3 @@ theorem exists_small_exceptional_rate (r η : ℝ) (hη : 0 < η) (bound : ℕ) 
   exact ⟨u, hu, hr⟩
 
 end TruthMines.Core.Complexity.SubexponentialSAT
-

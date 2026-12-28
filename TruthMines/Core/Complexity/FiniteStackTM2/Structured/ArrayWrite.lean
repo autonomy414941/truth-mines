@@ -179,4 +179,3 @@ theorem writeCellAt_exec (r : Fin 6 ↪ K) (pre post : List ℕ) (old new : ℕ)
   omega
 
 end TruthMines.Core.Complexity.FiniteStackTM2.Structured
-
