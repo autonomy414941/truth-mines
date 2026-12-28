@@ -55,7 +55,7 @@ theorem leafDecide_run {d k C Q s R c B : ℕ} (G : ClauseFamily (Fin d×Bool)) 
     (hOcc : ∀ l : Fin d×Bool,(G.filter fun c => l∈c).card≤C)
     (M : Registers Scalar Buffer) (h : LeafSource (k:=k) G B M)
     (hB : LeafBounds d k C Q s R c (Fintype.card (LiteralIndex G)) B) (hPrime : PrimeScanLaw Q (2^s) R (2*C) c) :
-    ∃ N u,Run B (leafDecide k C Q s R c) M N u ∧ BoundedLanguage.Bounded B N ∧
+    ∃ N u,Run B (leafDecide k C Q s R c) M N u ∧ LeafSource (k:=k) G B N ∧
       N.scalar leafFound=(if ∃ x : Fin d→Bool,Covers G (trueLiterals x) then 1 else 0) ∧ LeafCostCase (k:=k) G C Q s R c u := by
   by_cases hd0 : d=0
   · subst d
@@ -96,9 +96,9 @@ theorem leafDecide_run {d k C Q s R c B : ℕ} (G : ClauseFamily (Fin d×Bool)) 
       have hInc : Fintype.card (LiteralIndex G)≤2*C*d := by simpa using familyIncidences_card G C hOcc
       obtain ⟨X,u,dv,de,L,hu,hX,hXb,hDV,hDE,hCG,hGroup,hFound⟩ := groupedDecide_run hd G hw hv he hM hD hInc W hWD hB.grouped hPrime
       let N := X.setScalar leafFound (X.scalar primeFound)
-      have hN : Run B (.set leafFound (.reg primeFound)) X N 2 := Run.set _ _ _ (hXb.scalar _)
+      have hN : Run B (.set leafFound (.reg primeFound)) X N 2 := Run.set _ _ _ (hXb.bounded.scalar _)
       refine ⟨N,1+(t+((largeLeafExpr k C Q s).slots+1+(1+(u+2)))),Run.ifTrue hTrue
-        (Run.seq hV (Run.seq hW (Run.ifTrue hRun (Run.seq hX hN)))),hN.bounded hXb,
+        (Run.seq hV (Run.seq hW (Run.ifTrue hRun (Run.seq hX hN)))),hXb.reframe (hN.bounded hXb.bounded) (LeafFrame.set _ (by decide)),
         by simp [N,hFound],LeafCostCase.grouped L hCG hDV hDE hM hGroup ?_⟩
       unfold leafOverhead
       omega
@@ -113,7 +113,7 @@ theorem leafDecide_run {d k C Q s R c B : ℕ} (G : ClauseFamily (Fin d×Bool)) 
       let N := X.setScalar leafFound (X.scalar fallbackFound)
       have hN : Run B (.set leafFound (.reg fallbackFound)) X N 2 := Run.set _ _ _ (hXD.leaf.bounded.scalar _)
       refine ⟨N,1+(t+((largeLeafExpr k C Q s).slots+1+(1+(u+2)))),Run.ifTrue hTrue
-        (Run.seq hV (Run.seq hW (Run.ifFalse hRun (Run.seq hX hN)))),hN.bounded hXD.leaf.bounded,
+        (Run.seq hV (Run.seq hW (Run.ifFalse hRun (Run.seq hX hN)))),hXD.leaf.reframe (hN.bounded hXD.leaf.bounded) (LeafFrame.set _ (by decide)),
         by simp [N,hFound],LeafCostCase.fallback ?_⟩
       unfold leafOverhead
       omega

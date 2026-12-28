@@ -92,7 +92,7 @@ theorem exists_leafDecide_rate (k C : ℕ) (ε : ℝ) (hε : 0<ε) :
         (_hOcc : ∀ l : Fin d×Bool,(G.filter fun c => l∈c).card≤C)
         (M : Registers Scalar Buffer),LeafSource (k:=k) G B M →
         leafCapacity k C (v^4) s (v^3) c d≤B →
-        ∃ N t,Run B (leafDecide k C (v^4) s (v^3) c) M N t ∧ BoundedLanguage.Bounded B N ∧
+        ∃ N t,Run B (leafDecide k C (v^4) s (v^3) c) M N t ∧ LeafSource (k:=k) G B N ∧
           N.scalar leafFound=(if ∃ x : Fin d→Bool,Covers G (trueLiterals x) then 1 else 0) ∧
           (t:ℝ)≤A*((B:ℝ)+1)^e*Real.exp (ε*d) := by
   obtain ⟨s,v,hv,a,ha,ha1,hRate⟩ := exists_small_enumerationRate (2*C) ε hε

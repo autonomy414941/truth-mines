@@ -24,7 +24,7 @@ def zeroLeafExpr (k : ℕ) : Expr Scalar Buffer :=
 def zeroLeaf (k : ℕ) : Stmt Scalar Buffer := .set leafFound (zeroLeafExpr k)
 
 theorem zeroLeaf_decides {k B : ℕ} (G : ClauseFamily (Fin 0×Bool)) (M : Registers Scalar Buffer) (h : LeafSource (k:=k) G B M) :
-    ∃ N,Run B (zeroLeaf k) M N ((zeroLeafExpr k).slots+1) ∧ BoundedLanguage.Bounded B N ∧
+    ∃ N,Run B (zeroLeaf k) M N ((zeroLeafExpr k).slots+1) ∧ LeafSource (k:=k) G B N ∧
       N.scalar leafFound=(if ∃ x : Fin 0→Bool,Covers G (trueLiterals x) then 1 else 0) := by
   have hAll (c : Finset (Fin 0×Bool)) : c=∅ := by ext i; exact Fin.elim0 i.1
   let code := clauseCode k (∅ : Finset (Fin (2*0)))
@@ -63,6 +63,6 @@ theorem zeroLeaf_decides {k B : ℕ} (G : ClauseFamily (Fin 0×Bool)) (M : Regis
     by_cases hG : (∅ : Finset (Fin 0×Bool))∈G <;> simp [hG]
   let N := M.setScalar leafFound ((zeroLeafExpr k).eval M)
   have hN : Run B (zeroLeaf k) M N ((zeroLeafExpr k).slots+1) := Run.set _ _ _ hG
-  exact ⟨N,hN,hN.bounded h.bounded,by simp [N,hVal]⟩
+  exact ⟨N,hN,h.reframe (hN.bounded h.bounded) (LeafFrame.set _ (by decide)),by simp [N,hVal]⟩
 
 end TruthMines.Core.Complexity.SubexponentialSAT.LeafRegisters

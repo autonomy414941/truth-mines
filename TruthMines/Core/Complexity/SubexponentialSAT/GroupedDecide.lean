@@ -56,7 +56,7 @@ theorem groupedDecide_run {d k Q s R c B kv ke K : ℕ} (hd : 0<d) (G : ClauseFa
     let J := interpolationOrder Q R (Fintype.card (LiteralIndex G))
     ∃ N u dv de,∃ C : Context d k Q (2^s) b,
       u≤groupedPrepareCost Q s R c d k dv de+primeScanCost C R (c*(d+1)) J ∧
-      Run B (groupedDecide Q s R c) M N u ∧ BoundedLanguage.Bounded B N ∧
+      Run B (groupedDecide Q s R c) M N u ∧ LeafSource (k:=k) G B N ∧
       2^dv≤2*(d+1) ∧ 2^de≤2*((clauseBase (2*d))^k+1) ∧ C.G=G ∧
       (∀ t : Fin Q,∀ a : Fin (2^s),Fintype.card (GroupVariables (fun v => C.L.varSchedule v t) a)*2^s≤2*d) ∧
       N.scalar primeFound=(if ∃ x : Fin d→Bool,Covers G (trueLiterals x) then 1 else 0) := by
@@ -67,7 +67,9 @@ theorem groupedDecide_run {d k Q s R c B kv ke K : ℕ} (hd : 0<d) (G : ClauseFa
     rw [hCG]
     exact interpolationOrder_degree hB.schedule.positiveQ
   obtain ⟨N,u,hu,hN,hND,_,hFound⟩ := hPrime C V hRaw hCI hVP hB.prime hCJ hCD
-  refine ⟨N,t+u,dv,de,C,by omega,Run.seq hV hN,hND.bounded,hDV,hDE,hCG,hGroup,?_⟩
+  have hLeaf : LeafSource (k:=k) G B N :=
+    ⟨hND.bounded,hND.variables',hND.literals,hND.factors,hND.span,hND.one',by simpa only [hCG] using hND.family'⟩
+  refine ⟨N,t+u,dv,de,C,by omega,Run.seq hV hN,hLeaf,hDV,hDE,hCG,hGroup,?_⟩
   rw [hFound,hCG]
   by_cases hx : ∃ x : Fin d→Bool,Covers G (trueLiterals x)
   · have hne := (countAssignments_nonzero_iff G).mpr hx
