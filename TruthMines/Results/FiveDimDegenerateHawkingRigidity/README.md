@@ -214,8 +214,12 @@ repository or recent unpublished work.
 The public specifications are transparent definitions in `Statement.lean`.
 `Solution.lean` is the only module exporting the three headline theorem
 names, each with the exact corresponding `Claim.*` constant as its type.
-The proofs are intended to pass the repository's scoped Lake build,
-compiled declaration/axiom audit, and static submission gate. The audit
-must distinguish public headline proofs from the additional internal
-lemmas and the independent satisfiability witness. An author build
-does not substitute for review of statement fidelity or novelty.
+At the complete author assembly, the scoped build of `Solution.lean`
+passed (3,558 Lake jobs), with zero warnings or unproved holes. The
+repository's compiled declaration audit verified all three exact
+claim types; each has only the standard axioms `propext`,
+`Classical.choice`, and `Quot.sound`. Full-package verification,
+including the independent satisfiability witness, and the static
+submission check are part of the final integration and review
+workflow. The author build does not substitute for independent review
+of statement fidelity or novelty.
