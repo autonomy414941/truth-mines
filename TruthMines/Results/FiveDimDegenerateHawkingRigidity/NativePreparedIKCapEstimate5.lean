@@ -15,7 +15,7 @@ open UnadaptedReslicing IKFive TensorPull5
 
 variable {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
 
-private lemma preparedCap_measurable5 (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) (r : ℝ) :
+lemma preparedCap_measurable5 (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) (r : ℝ) :
     MeasurableSet (nativeBundleCapRegion5 S g r) := by
   have hs := nativeSignedShell_open4 S
   have hr : ContinuousOn (fun X=>|calR4 S g X|) (nativeSignedShell4 S) :=
