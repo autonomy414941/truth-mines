@@ -45,12 +45,11 @@ private theorem index_injective : Function.Injective index := fun x y h =>
 /-- Sign of the normal coordinate after the given glide. -/
 def deckSign (g : Deck) : ℝ := (-1 : ℝ) ^ (index g).1
 
-private theorem deckSign_sq (g : Deck) : deckSign g ^ 2 = 1 := by
+theorem deckSign_sq (g : Deck) : deckSign g ^ 2 = 1 := by
   unfold deckSign
-  rw [← zpow_mul] 
-  have h : (-1 : ℝ)^((index g).1 * 2) = ((-1 : ℝ)^ (2 : ℤ)) ^ (index g).1 := by
-    rw [← zpow_mul, mul_comm]
-  rw [h]
+  rw [← zpow_natCast ((-1 : ℝ) ^ (index g).1) 2, ← zpow_mul]
+  change (-1 : ℝ) ^ ((index g).1 * (2:ℤ)) = 1
+  rw [mul_comm, zpow_mul]
   norm_num
 
 private theorem deckSign_mul (g h : Deck) :
@@ -76,8 +75,10 @@ def act (g : Deck) (p : V₄) : V₄ :=
 instance : MulAction Deck V₄ where
   smul := act
   one_smul p := by
+    change act 1 p = p
     ext i; fin_cases i <;> simp [act, deckSign_one]
   mul_smul g h p := by
+    change act (g*h) p = act g (act h p)
     ext i; fin_cases i <;>
       simp [act, deckSign_mul, add_div, mul_assoc, add_assoc, add_left_comm, add_comm]
 
@@ -89,10 +90,10 @@ theorem contDiff_act (g : Deck) : ContDiff ℝ ∞ (act g) := by
   apply contDiff_pi.2
   intro i
   fin_cases i
-  · exact (EuclideanSpace.proj (𝕜 := ℝ) 0).contDiff
-  · exact contDiff_const.mul (EuclideanSpace.proj (𝕜 := ℝ) 1).contDiff
-  · exact (EuclideanSpace.proj (𝕜 := ℝ) 2).contDiff.add contDiff_const
-  · exact (EuclideanSpace.proj (𝕜 := ℝ) 3).contDiff.add contDiff_const
+  · exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 4)).contDiff
+  · exact contDiff_const.mul (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 4)).contDiff
+  · exact (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 4)).contDiff.add contDiff_const
+  · exact (EuclideanSpace.proj (𝕜 := ℝ) (3 : Fin 4)).contDiff.add contDiff_const
 
 instance : ContinuousConstSMul Deck V₄ where
   continuous_const_smul g := (contDiff_act g).continuous
@@ -134,6 +135,8 @@ instance : ProperlyDiscontinuousSMul Deck V₄ where
     rintro g ⟨q,⟨p,hp,rfl⟩,hq⟩
     have hy := hLy _ hq
     have hz := hLz _ hq
+    change |(g • p : V₄) 2| ≤ Ly at hy
+    change |(g • p : V₄) 3| ≤ Lz at hz
     rw [smul_eq_act, act_y] at hy
     rw [smul_eq_act, act_z] at hz
     have hpy := abs_le.mp (hKy p hp)
@@ -155,7 +158,7 @@ abbrev Spacetime := MulAction.orbitRel.Quotient Deck V₄
 def π : V₄ → Spacetime := Quotient.mk _
 
 theorem π_covering : IsQuotientCoveringMap π Deck :=
-  MulAction.isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul
+  isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul
 
 theorem π_eq_iff {p q : V₄} : π p = π q ↔ ∃ g : Deck, act g q = p :=
   π_covering.apply_eq_iff_mem_orbit
@@ -178,6 +181,7 @@ private theorem localLift_eq_deck {X : Type*} [TopologicalSpace X]
   have h₂ : ∀ᶠ y in 𝓝 x, act g (h y) ∈ U.target := by
     apply (((contDiff_act g).continuous.continuousAt).comp
       (hh.continuousAt (hs.mem_nhds hx))).eventually
+    change U.target ∈ 𝓝 (act g (h x))
     rw [hg]
     exact U.open_target.mem_nhds H.self_mem_localInverseAt_target
   filter_upwards [hs.mem_nhds hx,h₁,h₂] with y hy hfy hgy
@@ -198,16 +202,19 @@ theorem chart_inverse (p : Spacetime) :
     ((chartAt V₄ p).symm : V₄ → Spacetime) = π :=
   atlas_inverse _ (chart_mem_atlas V₄ p)
 
-private theorem localTransition (e f : OpenPartialHomeomorph Spacetime V₄)
+theorem localTransition (e f : OpenPartialHomeomorph Spacetime V₄)
     (he : e ∈ atlas V₄ Spacetime) (hf : f ∈ atlas V₄ Spacetime)
     {x : V₄} (hx : x ∈ (e.symm.trans f).source) :
     ∃ g : Deck, (e.symm.trans f : V₄ → V₄) =ᶠ[𝓝 x] act g := by
-  obtain ⟨g,hg⟩ := localLift_eq_deck (e.symm.trans f).open_source
-    (e.symm.trans f).continuousOn continuous_id.continuousOn (fun y hy => ?_) hx
-  · exact ⟨g,hg⟩
-  · change π (f (e.symm y)) = π y
+  have hEq : ∀ y ∈ (e.symm.trans f).source, π ((e.symm.trans f) y) = π (id y) := by
+    intro y hy
+    change π (f (e.symm y)) = π y
     rw [← congrFun (atlas_inverse f hf) (f (e.symm y)),
-      ← congrFun (atlas_inverse e he) y, f.left_inv hy.2]
+      ← congrFun (atlas_inverse e he) y]
+    exact f.left_inv (show e.symm y ∈ f.source from hy.2)
+  obtain ⟨g,hg⟩ := localLift_eq_deck (e.symm.trans f).open_source
+    (e.symm.trans f).continuousOn continuous_id.continuousOn hEq hx
+  exact ⟨g,hg⟩
 
 instance : IsManifold I ∞ Spacetime := by
   apply isManifold_of_contDiffOn
@@ -230,11 +237,13 @@ theorem projection_smooth : ContMDiff I I ∞ π := by
   change ContDiffOn ℝ ∞ (e ∘ π) U
   have hU : IsOpen U := e.open_source.preimage π_covering.continuous
   intro x hx
+  have heq : ∀ z ∈ U, π ((e ∘ π) z) = π (id z) := by
+    intro z hz
+    change π (e (π z)) = π z
+    rw [← congrFun (chart_inverse y) (e (π z)), e.left_inv hz]
   obtain ⟨g,hg⟩ := localLift_eq_deck hU
     (e.continuousOn.comp π_covering.continuous.continuousOn (fun _ hz => hz))
-    continuous_id.continuousOn (fun z hz => ?_) hx
-  · exact ((contDiff_act g).contDiffAt.congr_of_eventuallyEq hg).contDiffWithinAt
-  · change π (e (π z)) = π z
-    rw [← congrFun (chart_inverse y) (e (π z)), e.left_inv hz]
+    continuous_id.continuousOn heq hx
+  exact ((contDiff_act g).contDiffAt.congr_of_eventuallyEq hg).contDiffWithinAt
 
 end TruthMines.Results.TrappedSurfaceVisibility.TwistedFlat

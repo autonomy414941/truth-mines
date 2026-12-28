@@ -29,7 +29,7 @@ private theorem productCoordinates_basis (i : Fin 4) :
   ext j
   simp [productCoordinates_apply, TruthMines.BlackHoleUniqueness.basisVec4,
     TruthMines.DegenerateErgoregionKillingExtension.basisVec4,
-    EuclideanSpace.single_apply]
+    PiLp.single_apply]
 
 private theorem pderiv_transport (f : (Fin 4 → ℝ) → ℝ) (x : V₄) (i : Fin 4) :
     TruthMines.BlackHoleUniqueness.pderiv4 i (f ∘ productCoordinates) x =
@@ -99,48 +99,34 @@ theorem coordinateVacuum :
 private theorem formComparison (A : Matrix (Fin 4) (Fin 4) ℝ) :
     TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel.matrixPair4 A =
       TruthMines.Results.StationaryKillingPrehorizonExclusion.matrixBilinCLM4 A := by
-  let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
-  have hb (i : Fin 4) : b i = TruthMines.BlackHoleUniqueness.basisVec4 i :=
-    EuclideanSpace.basisFun_apply (Fin 4) ℝ i
-  have hpair (i j : Fin 4) :
-      TruthMines.Results.StationaryKillingPrehorizonExclusion.matrixBilinCLM4 A (b i) (b j) =
-        A i j := by
-    rw [TruthMines.Results.StationaryKillingPrehorizonExclusion.matrixBilinCLM4_apply,
-      hb i, hb j]
-    unfold TruthMines.Results.RotatingDegenerateHawkingRigidity.bilinForm4
-    simp [TruthMines.BlackHoleUniqueness.basisVec4, EuclideanSpace.single_apply, eq_comm]
-  apply ContinuousLinearMap.coe_injective
-  funext u
-  rw [← b.sum_repr u]
-  simp only [map_sum, map_smul]
-  apply Finset.sum_congr rfl
-  intro i _
-  congr 1
-  apply ContinuousLinearMap.coe_injective
-  funext v
-  rw [← b.sum_repr v]
-  simp only [map_sum, map_smul]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [hb i, hb j, TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel.matrixPair4_on_basis,
-    ← hb i, ← hb j, hpair]
+  ext u v
+  rw [TruthMines.BlackHoleUniqueness.ManifoldVacuum.matrixPair4_eq_bilinForm4,
+    TruthMines.Results.StationaryKillingPrehorizonExclusion.matrixBilinCLM4_apply]
+  rfl
+
+private theorem metric_eq_of_forms (g h : LorentzianMetric I domain)
+    (he : g.form = h.form) : g = h := by
+  cases g with
+  | mk G hG =>
+    cases h with
+    | mk H hH =>
+      cases G
+      cases H
+      congr
+      all_goals assumption
 
 private theorem metricComparison :
     metric =
-      TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel.lorentzianOfComponents domain
+      TruthMines.BlackHoleUniqueness.ManifoldVacuum.lorentzianOfComponents domain
         metricMatrix metricMatrix_smooth signatureForVacuum := by
-  let G := TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel.lorentzianOfComponents domain
+  let G := TruthMines.BlackHoleUniqueness.ManifoldVacuum.lorentzianOfComponents domain
     metricMatrix metricMatrix_smooth signatureForVacuum
   have h : metric.form = G.form := by
     funext x
     change TruthMines.Results.StationaryKillingPrehorizonExclusion.matrixBilinCLM4 (metricMatrix x.1) =
       TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel.matrixPair4 (metricMatrix x.1)
     exact (formComparison _).symm
-  change metric = G
-  cases metric
-  cases G
-  congr
-  all_goals assumption
+  exact metric_eq_of_forms metric G h
 
 /-- The native Lorentzian metric used in the witness is genuinely vacuum. -/
 theorem isVacuum : metric.IsVacuum := by

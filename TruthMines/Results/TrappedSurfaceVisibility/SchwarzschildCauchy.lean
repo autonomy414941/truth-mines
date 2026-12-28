@@ -26,9 +26,9 @@ open TruthMines.Core.Geometry.Lorentzian.GeodesicExponential
 
 namespace TruthMines.Results.TrappedSurfaceVisibility.Schwarzschild
 
-local notation "I" => 𝓘(ℝ,V₄)
+local notation "I₄" => 𝓘(ℝ,V₄)
 
-private def axis (i : Fin 4) : V₄ →L[ℝ] ℝ := EuclideanSpace.proj i
+local notation "axis" => TruthMines.Results.StationaryKillingPrehorizonExclusion.vec4CoordCLM
 
 theorem radius_continuous : Continuous radius :=
   Real.continuous_sqrt.comp radiusSq_smooth.continuous
@@ -37,10 +37,18 @@ theorem radius_hasFDerivAt {x : V₄} (hx : x ∈ domain) :
     HasFDerivAt radius (radialCovector x) x := by
   have hR : HasFDerivAt radiusSq (∑ i : Fin 3, (2*x i.succ) • axis i.succ) x := by
     unfold radiusSq
-    apply HasFDerivAt.sum
-    intro i _
-    have h := (axis i.succ).hasFDerivAt.pow 2
-    simpa [axis, pow_succ, mul_comm] using h
+    have h := HasFDerivAt.sum (x := x) (u := Finset.univ)
+      (A := fun i : Fin 3 => fun y : V₄ => (axis i.succ y)^2)
+      (A' := fun i : Fin 3 => (2*x i.succ) • axis i.succ)
+      (fun i _ => by
+        have h := ((axis i.succ).hasFDerivAt (x := x)).pow 2
+        simpa [TruthMines.Results.StationaryKillingPrehorizonExclusion.vec4CoordCLM, pow_succ, mul_comm] using h)
+    have he : (∑ i : Fin 3, fun y : V₄ => (axis i.succ y)^2) =
+        (fun y : V₄ => ∑ i : Fin 3, (y i.succ)^2) := by
+      funext y
+      simp [Finset.sum_apply,TruthMines.Results.StationaryKillingPrehorizonExclusion.vec4CoordCLM]
+    rw [he] at h
+    exact h
   have h := hR.sqrt (show radiusSq x ≠ 0 from ne_of_gt hx)
   apply h.congr_fderiv
   ext v
@@ -53,7 +61,6 @@ theorem radius_hasFDerivAt {x : V₄} (hx : x ∈ domain) :
     radialDir x i * v i.succ
   unfold radialDir
   field_simp [(radius_pos hx).ne']
-  ring
 
 /-- A global time function whose zero level crosses the future horizon. -/
 def sectionTime (x : V₄) : ℝ := x 0 - Real.log (radius x)/2
@@ -62,13 +69,15 @@ theorem sectionTime_hasFDerivAt {x : V₄} (hx : x ∈ domain) :
     HasFDerivAt sectionTime (axis 0 - (1/(2*radius x)) • radialCovector x) x := by
   have hf := (axis 0).hasFDerivAt.sub
     ((radius_hasFDerivAt hx).log (radius_pos hx).ne' |>.const_smul (1/2:ℝ))
-  apply (hf.congr_fderiv ?_).congr_of_eventuallyEq
-  · ext v
-    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
-    field_simp [(radius_pos hx).ne']
-  · exact Filter.Eventually.of_forall fun y => by
-      change y 0 - Real.log (radius y)/2 = y 0 - (1/2) * Real.log (radius y)
-      ring
+  have hfun : (⇑(axis 0) - (1/2:ℝ) • fun y => Real.log (radius y)) = sectionTime := by
+    funext y
+    change y 0 - (1/2)*Real.log (radius y) = y 0 - Real.log (radius y)/2
+    ring
+  rw [hfun] at hf
+  apply hf.congr_fderiv
+  ext v
+  simp only [_root_.sub_apply,_root_.smul_apply,smul_eq_mul]
+  field_simp [(radius_pos hx).ne']
 
 theorem sectionTime_continuousOn : ContinuousOn sectionTime domain := fun x hx =>
   (sectionTime_hasFDerivAt hx).continuousAt.continuousWithinAt
@@ -92,6 +101,8 @@ private theorem sectionTime_speed {x v : V₄} (hx : x ∈ domain)
   change v 0 / 2 ≤ v 0 - (1/(2*radius x)) * radialCovector x v
   have h := (div_le_iff₀ (show 0 < 2*radius x by positivity)).2
     (show radialCovector x v ≤ (v 0/2)*(2*radius x) by linarith)
+  rw [div_eq_inv_mul] at h
+  rw [one_div]
   linarith
 
 private theorem coord_speed {x v : V₄} (hx : x ∈ domain)
@@ -128,7 +139,7 @@ private theorem deriv_lt_piece {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
   · exact ⟨hab.le,le_rfl⟩
   · exact hab
 
-private theorem piece_times {p q : domain} (c : SmoothCurvePiece I p q)
+private theorem piece_times {p q : domain} (c : SmoothCurvePiece I₄ p q)
     (hc : c.IsFutureCausal orientation) :
     p.1 0 < q.1 0 ∧
     (q.1 0-p.1 0)/2 ≤ sectionTime q.1-sectionTime p.1 ∧
@@ -142,7 +153,7 @@ private theorem piece_times {p q : domain} (c : SmoothCurvePiece I p q)
   have hv (s) (hs : s ∈ Icc c.start c.finish) :
       metricForm (u s) (w s) (w s) ≤ 0 ∧ 0 < w s 0 := by
     have h := (futureCausal_nonzero_iff (c.curve s)
-      (curveVelocity (I:=I) c.curve s)).1 (hc s hs)
+      (curveVelocity (I := I₄) c.curve s)).1 (hc s hs)
     rw [TruthMines.Results.StationaryKillingPrehorizonExclusion.openSpacetime4_curveVelocity_eq_deriv
       domain (c.smooth s hs)] at h
     exact h
@@ -152,7 +163,7 @@ private theorem piece_times {p q : domain} (c : SmoothCurvePiece I p q)
   have hsec (s) (hs : s ∈ Icc c.start c.finish) :
       HasDerivAt (fun t => sectionTime (u t))
         ((axis 0 - (1/(2*radius (u s))) • radialCovector (u s)) (w s)) s :=
-    (sectionTime_hasFDerivAt (c.curve s).2).comp_hasDerivAt s (hd s hs)
+    (sectionTime_hasFDerivAt (x := u s) (c.curve s).2).comp_hasDerivAt s (hd s hs)
   have ht := deriv_lt_piece c.ordered (fun s => w s 0) (hcoord 0)
     (fun s hs => (hv s hs).2)
   have hm := deriv_le_piece c.ordered _
@@ -170,9 +181,12 @@ private theorem piece_times {p q : domain} (c : SmoothCurvePiece I p q)
       (fun s hs => by
         have h := abs_le.mp (coord_speed (c.curve s).2 (hv s hs).2.le (hv s hs).1 i)
         linarith)
+    simp only [Pi.add_apply] at hplus
+    simp only [Pi.sub_apply] at hminus
     exact abs_le.mpr ⟨by linarith,by linarith⟩
   have hu1 : u c.start = p.1 := congrArg Subtype.val c.start_eq
   have hu2 : u c.finish = q.1 := congrArg Subtype.val c.finish_eq
+  simp only [Pi.sub_apply] at hm
   rw [hu1,hu2] at ht hm hb
   exact ⟨ht,by linarith,hb⟩
 
@@ -204,7 +218,7 @@ theorem causal_norm {p q : domain} (h : orientation.Causal p q) :
   have hs := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => hsq i)
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_ofNat] at hs
-  simpa only [PiLp.sub_apply, Real.norm_eq_abs, sq_abs, mul_pow] using hs
+  simpa only [PiLp.sub_apply, Real.norm_eq_abs, sq_abs, mul_pow, show (2:ℝ)^2 = 4 by norm_num] using hs
 
 theorem sectionTime_mono {p q : domain} (h : orientation.Causal p q) :
     sectionTime p.1 ≤ sectionTime q.1 := by
@@ -230,7 +244,7 @@ private theorem compact_enclosure (center : V₄) (B lo hi : ℝ) :
   let K₀ : Set V₄ := Metric.closedBall center B ∩ {x | e ≤ radius x}
   have o : IsCompact K₀ :=
     (isCompact_closedBall center B).of_isClosed_subset
-      (isClosed_closedBall.inter (isClosed_le continuous_const radius_continuous)) inter_subset_left
+      (Metric.isClosed_closedBall.inter (isClosed_le continuous_const radius_continuous)) inter_subset_left
   have sub : K₀ ⊆ domain := by
     intro x hx
     have he := Real.exp_pos (2*(lo-hi))
@@ -286,9 +300,9 @@ private theorem timed_curve_chronological {J : Set ℝ} (oJ : IsOpen J) (ord : J
     {γ : ℝ → domain} (hf : orientation.IsFutureTimelikeCurveOn J γ)
     {s t : ℝ} (hs : s ∈ J) (ht : t ∈ J) (hst : s < t) :
     orientation.Chronological (γ s) (γ t) := by
-  have sm : ∀ r ∈ Icc s t, ContMDiffAt 𝓘(ℝ,ℝ) I ∞ γ r := fun r hr =>
+  have sm : ∀ r ∈ Icc s t, ContMDiffAt 𝓘(ℝ,ℝ) I₄ ∞ γ r := fun r hr =>
     hf.1.contMDiffAt (oJ.mem_nhds (ord.out hs ht hr))
-  let c : SmoothCurvePiece I (γ s) (γ t) :=
+  let c : SmoothCurvePiece I₄ (γ s) (γ t) :=
     ⟨s,t,hst,γ,rfl,rfl,sm⟩
   exact Relation.TransGen.single ⟨c, hf.mono (ord.out hs ht)⟩
 

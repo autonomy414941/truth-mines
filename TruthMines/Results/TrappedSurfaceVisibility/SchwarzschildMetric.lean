@@ -60,7 +60,7 @@ theorem radius_pos {x : V₄} (hx : x ∈ domain) : 0 < radius x :=
 theorem radius_smooth {x : V₄} (hx : x ∈ domain) : ContDiffAt ℝ ∞ radius x :=
   radiusSq_smooth.contDiffAt.sqrt (ne_of_gt hx)
 
-private def coord (i : Fin 4) : V₄ →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) i
+local notation "coord" => TruthMines.Results.StationaryKillingPrehorizonExclusion.vec4CoordCLM
 
 /-- Cartesian unit radial coordinates on the punctured spatial domain. -/
 def radialDir (x : V₄) (i : Fin 3) : ℝ := x i.succ / radius x
@@ -80,7 +80,7 @@ def radialCovector (x : V₄) : V₄ →L[ℝ] ℝ :=
 
 theorem radialCovector_apply (x v : V₄) :
     radialCovector x v = ∑ i : Fin 3, radialDir x i * v i.succ := by
-  simp [radialCovector, coord, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
+  simp [radialCovector, TruthMines.Results.StationaryKillingPrehorizonExclusion.vec4CoordCLM, _root_.sum_apply, _root_.smul_apply,
     PiLp.proj_apply, smul_eq_mul]
 
 /-- The genuine ingoing Kerr–Schild covector dt+dr and metric eta+r^{-1}(dt+dr)^2. -/
@@ -93,9 +93,9 @@ theorem metricForm_eval (x u v : V₄) :
     metricForm x u v =
       -(u 0 * v 0) + (∑ i : Fin 3, u i.succ * v i.succ) +
         (radius x)⁻¹ * (u 0 + radialCovector x u) * (v 0 + radialCovector x v) := by
-  simp only [metricForm, ContinuousLinearMap.add_apply, ContinuousLinearMap.neg_apply,
-    ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.smulRight_apply, coord, PiLp.proj_apply, smul_eq_mul]
+  simp only [metricForm, _root_.add_apply, _root_.neg_apply,
+    _root_.sum_apply, _root_.smul_apply,
+    ContinuousLinearMap.smulRight_apply, TruthMines.Results.StationaryKillingPrehorizonExclusion.vec4CoordCLM, PiLp.proj_apply, smul_eq_mul]
   ring
 
 /-- Future time normal (not unit length): the normal to t=constant,
@@ -132,13 +132,13 @@ theorem metricForm_timeNormal {x : V₄} (hx : x ∈ domain) (v : V₄) :
     ring
   rw [hs]
   have hr : radius x ≠ 0 := (radius_pos hx).ne'
-  have hr1 : radius x + 1 ≠ 0 := by positivity
+  have hr1 : radius x + 1 ≠ 0 := by linarith [radius_pos hx]
   field_simp [hr, hr1] <;> ring
 
 theorem metricForm_timeNormal_neg {x : V₄} (hx : x ∈ domain) :
     metricForm x (timeNormal x) (timeNormal x) < 0 := by
   rw [metricForm_timeNormal hx, timeNormal_zero, mul_one, neg_lt_zero]
-  exact div_pos (radius_pos hx) (by positivity)
+  exact div_pos (radius_pos hx) (by linarith [radius_pos hx])
 
 theorem metricForm_spatial_pos {x : V₄} (hx : x ∈ domain) {v : V₄}
     (hv0 : v 0 = 0) (hv : v ≠ 0) : 0 < metricForm x v v := by
@@ -258,7 +258,6 @@ def metricMatrix : V₄ → Matrix (Fin 4) (Fin 4) ℝ :=
 private theorem legacy_profile {x : V₄} (hx : x ∈ domain) :
     kerrSchildProfile4 (1/2) 0 (productCoordinates x) = (radius x)⁻¹ := by
   rw [kerrSchildProfile4]
-  dsimp only
   rw [legacy_radius]
   have h := (radius_pos hx).ne'
   field_simp [h]
@@ -273,7 +272,7 @@ private theorem legacy_null_succ {x : V₄} (hx : x ∈ domain) (i : Fin 3) :
   fin_cases i <;>
     simp [kerrSchildNullCov4, TruthMines.DegenerateErgoregionKillingExtension.mkVec4,
       legacy_radius, productCoordinates_apply, radialDir] <;>
-    field_simp [hr] <;> ring
+    field_simp [hr]
 
 private theorem legacy_null_pair {x : V₄} (hx : x ∈ domain) (v : V₄) :
     (∑ i : Fin 4, kerrSchildNullCov4 0 (productCoordinates x) i * v i) =
@@ -294,24 +293,22 @@ theorem matrixForm_eq {x : V₄} (hx : x ∈ domain) (u v : V₄) :
   have hflat :
       (∑ i : Fin 4, ∑ j : Fin 4, minkowskiMat4 i j * u i * v j) =
         -(u 0 * v 0) + ∑ i : Fin 3, u i.succ * v i.succ := by
-    simp only [minkowskiMat4, Matrix.diagonal_apply]
-    simp_rw [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
-    rw [Fin.sum_univ_succ]
-    simp only [Matrix.cons_val_zero, neg_mul, one_mul]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro i _
-    fin_cases i <;> rfl
+    simp [Fin.sum_univ_four, Fin.sum_univ_three, minkowskiMat4]
+    ring
   rw [hflat]
   congr 1
   rw [← legacy_null_pair hx u, ← legacy_null_pair hx v]
-  rw [Finset.mul_sum]
-  simp_rw [Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  ring
+  calc
+    _ = ∑ i : Fin 4, ((radius x)⁻¹ *
+        (kerrSchildNullCov4 0 (productCoordinates x) i * u i)) *
+          (∑ j : Fin 4, kerrSchildNullCov4 0 (productCoordinates x) j * v j) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      ring
+    _ = _ := by rw [← Finset.sum_mul, ← Finset.mul_sum]
 
 theorem metricMatrix_smooth (i j : Fin 4) :
     ContDiffOn ℝ ∞ (fun x => metricMatrix x i j) domain :=
@@ -339,12 +336,12 @@ theorem metricMatrix_signature :
       (metricMatrix x) v v
     rw [matrixForm_eq hx]
     apply metricForm_spatial_pos hx
-    · simp [v, EuclideanSpace.single_apply]
+    · simp [v, PiLp.single_apply]
     · intro hz
       have ha := congrArg (fun y : V₄ => y 1) hz
       have hb := congrArg (fun y : V₄ => y 2) hz
       have hc := congrArg (fun y : V₄ => y 3) hz
-      simp [v, EuclideanSpace.single_apply] at ha hb hc
+      simp [v, PiLp.single_apply] at ha hb hc
       rcases hn with h|h|h <;> contradiction
 
 /-- Reuse the established native metric constructor on the full open
@@ -365,21 +362,20 @@ private theorem dTime (i : Fin 4) (x : V₄) :
       if i = 0 then 1 else 0 := by
   unfold TruthMines.Results.RotatingDegenerateHawkingRigidity.pderiv4
   rw [show (fun z : V₄ => z 0) = coord 0 from rfl, ContinuousLinearMap.fderiv]
-  simp [coord, TruthMines.Results.RotatingDegenerateHawkingRigidity.basisVec4,
-    EuclideanSpace.single_apply, eq_comm]
+  simp [TruthMines.Results.StationaryKillingPrehorizonExclusion.vec4CoordCLM, TruthMines.Results.RotatingDegenerateHawkingRigidity.basisVec4,
+    PiLp.single_apply, eq_comm]
 
 theorem time_temporal {x : V₄} (hx : x ∈ domain) :
     TruthMines.Results.RotatingDegenerateHawkingRigidity.gradNormSq4
       metricMatrix (fun z => z 0) x < 0 := by
   unfold TruthMines.Results.RotatingDegenerateHawkingRigidity.gradNormSq4
   simp only [dTime, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   change (kerrSchildKerrMetric4 (1/2) 0 (productCoordinates x))⁻¹ 0 0 < 0
   rw [TruthMines.DegenerateErgoregionKillingExtension.inv_kerrSchildKerrMetric4 (legacy_domain hx)]
-  simp [kerrSchildInvMat4, kerrSchildNullVec4,
-    TruthMines.DegenerateErgoregionKillingExtension.mkVec4, minkowskiMat4, legacy_profile hx]
-  have h := inv_pos.mpr (radius_pos hx)
-  linarith
+  change -1 - kerrSchildProfile4 (1/2) 0 (productCoordinates x) * (-1) * (-1) < 0
+  rw [legacy_profile hx]
+  linarith [inv_pos.mpr (radius_pos hx)]
 
 /-- Orient the spacetime with the globally temporal Cartesian time coordinate;
 the stationary coordinate vector itself is not timelike inside the horizon. -/
@@ -395,13 +391,12 @@ theorem futureCausal_nonzero_iff (p : domain) (v : V₄) :
   have h := TruthMines.Results.StationaryKillingPrehorizonExclusion.futureCausalAt_iff_quad_and_dirDeriv
     domain.isOpen metricMatrix_smooth metricMatrix_signature
     (coord 0).contDiff.contDiffOn (fun _ hx => time_temporal hx) p v
-  change (metric.FutureCausalAt (orientation.field p) v ∧ v ≠ 0) ↔
-    metricForm p.1 v v ≤ 0 ∧ 0 < v 0
-  rw [h]
+  dsimp only at h
+  refine h.trans ?_
   unfold TruthMines.Results.RotatingDegenerateHawkingRigidity.quadForm4
   rw [matrixForm_eq p.2]
   rw [TruthMines.Results.StationaryKillingPrehorizonExclusion.dirDeriv4_eq_fderiv_apply]
-  rw [show (fun z : V₄ => z 0) = coord 0 from rfl, ContinuousLinearMap.fderiv]
+  rw [ContinuousLinearMap.fderiv]
   rfl
 
 theorem stronglyCausal : orientation.StronglyCausal :=
