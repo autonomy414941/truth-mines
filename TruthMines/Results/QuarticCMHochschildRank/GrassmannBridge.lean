@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.QuarticCMHochschildRank.Basic
+public import TruthMines.Results.QuarticCMHochschildRank.Basic
 
 /-!
 # Explicit Grassmann Bitmask Model and Even-Form Centrality for `DolbeaultCohomology`

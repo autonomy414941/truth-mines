@@ -1,10 +1,11 @@
-import TruthMines.TolerantTverberg.FarkasSeparation
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.ZMod.Basic
+module
+
+public import TruthMines.Results.TolerantTverberg.FarkasSeparation
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-
 /-!
 # Planar Pentagon Lower Bound (`N(2, 3, 1) ≥ 12`)
 
@@ -19,6 +20,8 @@ a rotated copy of one explicit chord-triple Farkas certificate.
 -/
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace TruthMines.TolerantTverberg
 

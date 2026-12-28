@@ -1,7 +1,8 @@
-import TruthMines.TolerantTverberg.Defs
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Tactic.Linarith
+module
 
+public import TruthMines.Results.TolerantTverberg.Defs
+public import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Tactic.Linarith
 /-!
 # Hyperplane-and-Apex Lifting for Tolerant Tverberg Lower Bounds
 
@@ -14,6 +15,8 @@ Tverberg partition.
 -/
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace TruthMines.TolerantTverberg
 

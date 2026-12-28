@@ -1,10 +1,10 @@
 module
 
-public import TruthMines.QuarticCMHochschildRank.Basic
-public import TruthMines.QuarticCMHochschildRank.MatrixModel
-public import TruthMines.QuarticCMHochschildRank.WeightBridge
-public import TruthMines.QuarticCMHochschildRank.Elimination
-public import TruthMines.QuarticCMHochschildRank.Witness
+public import TruthMines.Results.QuarticCMHochschildRank.Basic
+public import TruthMines.Results.QuarticCMHochschildRank.MatrixModel
+public import TruthMines.Results.QuarticCMHochschildRank.WeightBridge
+public import TruthMines.Results.QuarticCMHochschildRank.Elimination
+public import TruthMines.Results.QuarticCMHochschildRank.Witness
 
 /-!
 # Codimension-Two Chern–Hankel Identities Force Maximal Hochschild Contraction Rank `112`

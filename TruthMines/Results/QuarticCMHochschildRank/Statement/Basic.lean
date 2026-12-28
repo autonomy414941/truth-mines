@@ -77,22 +77,12 @@ abbrev liftHolDual (ξ : Module.Dual K (HolCotangent K d)) :
     Module.Dual K (CotangentSpace K d) :=
   liftFstDual ξ
 
-@[simp]
-lemma liftHolDual_apply (ξ : Module.Dual K (HolCotangent K d)) (v : CotangentSpace K d) :
-    liftHolDual ξ v = ξ v.1 := rfl
-
 /-- Action of a degree-1 Hochschild generator `(ξ, η) ∈ H^0(T_A) ⊕ H^{0,1}(A)` on
 `DolbeaultCohomology K d`: interior contraction by `ξ` along `H^{1,0}` plus left exterior wedge
 multiplication by `(0, η)` along `H^{0,1}`. -/
 abbrev hochschildGenOp :
     HochschildGen K d →ₗ[K] Module.End K (DolbeaultCohomology K d) :=
   coordHochschildGenOp
-
-/-- Every degree-1 Hochschild generator `(ξ, η)` squares to `0` as an endomorphism of
-`DolbeaultCohomology K d`. -/
-theorem hochschildGenOp_sq_zero (p : HochschildGen K d) :
-    hochschildGenOp p * hochschildGenOp p = 0 :=
-  coordHochschildGenOp_sq_zero p
 
 /-- Canonical HKR `K`-algebra action `HH^*(A) →ₐ[K] End_K(H^*(A))`. -/
 abbrev hochschildAction :

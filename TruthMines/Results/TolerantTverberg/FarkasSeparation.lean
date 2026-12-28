@@ -1,10 +1,12 @@
-import TruthMines.TolerantTverberg.Defs
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Pi
+module
+
+public import TruthMines.Results.TolerantTverberg.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-
 /-!
 # Farkas Separation, Perturbation Stability, and Face-Killing Certificates
 
@@ -21,6 +23,8 @@ bounds:
 -/
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace TruthMines.TolerantTverberg
 
@@ -614,7 +618,7 @@ theorem exists_finset_witness_of_indexed_blocked {dim parts tol count : ℕ}
               (1 + (∑ part : Fin parts, |(fn part).coeff ⟨0, hDim⟩|) * (count : ℝ)) := by
         have hLt := hDeltaLtRadius color
         dsimp [colorRadius] at hLt
-        rw [dif_pos hFarkas] at hLt
+        rw [dite_eq_left hFarkas] at hLt
         exact hLt
       let lowerPerturbed : Fin parts → ℝ := fun part =>
         lower part - |(fn part).coeff ⟨0, hDim⟩| * (count : ℝ) * delta

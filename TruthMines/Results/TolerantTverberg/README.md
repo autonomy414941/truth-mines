@@ -29,7 +29,7 @@ This strictly improves:
 ## Proof architecture
 
 1. **Definitions and Monotonicity (`Defs.lean`)**:
-   - Imports the shared definitions of `HasTolerantTverbergPartition` and `tolerantTverbergThreshold`. [Tolerant partitions](../Core/Geometry/TolerantPartition.lean)
+   - Imports the shared definitions of `HasTolerantTverbergPartition` and `tolerantTverbergThreshold`. [Tolerant partitions](../../Core/Geometry/TolerantPartition.lean)
    - Proves subset monotonicity (`hasTolerantTverbergPartition_mono`) and the witness-to-threshold bridge (`card_gt_of_no_tolerant_tverberg_partition`, `tolerantTverbergThreshold_ge_of_witness`).
 2. **Farkas Separation and Perturbation Stability (`FarkasSeparation.lean`)**:
    - Defines `AffineFunctional`, `FarkasSeparation`, and `IndexedMultisetBlocked`, proving `not_nonempty_iInter_convexHull_of_farkas`.
@@ -54,6 +54,7 @@ This strictly improves:
 - `PentagonLowerBound.lean`: `pentagonVertex`, `pentagonVertexSep`, `pentagonEdgeSep`, `farkas_pentagon_chord_canonical`, `farkas_pentagon_chord_rotated`, `indexedMultisetBlocked_pentagon`, `exists_planar_pentagon_witness`.
 - `HyperplaneLifting.lean`: `liftBasePoint`, `liftApexPoint`, `exists_lifted_witness`.
 - `Main.lean`: `exists_no_planar_tolerant_tverberg_partition`, `exists_no_tolerant_tverberg_partition`, `tolerant_tverberg_threshold_lower_bound`, `tolerantTverbergThreshold_ge`, flagship instances, and strict prior-art comparison theorems.
+- `Statement.lean` / `Solution.lean`: declare and prove the 11 headline `Claim.*` propositions from `Main.lean`.
 - `Questions.lean`: registers `UniversalTolerantTverbergLowerBound` and `PlanarTripleUnitTolerantTverbergLowerBound` (proved) alongside open follow-up questions.
 
 ## Verification commands
@@ -61,6 +62,6 @@ This strictly improves:
 Run these commands from the repository root:
 
 ```bash
-lake build TruthMines.TolerantTverberg.Main TruthMines.TolerantTverberg.Questions
-python3 -B tools/verify_lean.py --compiled --json TruthMines/TolerantTverberg/*.lean
+lake build TruthMines.Results.TolerantTverberg.Statement TruthMines.Results.TolerantTverberg.Solution TruthMines.Results.TolerantTverberg.Questions
+python3 -B tools/verify_lean.py --compiled --json TruthMines/Results/TolerantTverberg/*.lean
 ```

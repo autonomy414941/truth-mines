@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.QuarticCMHochschildRank.PlaceRelations
+public import TruthMines.Results.QuarticCMHochschildRank.PlaceRelations
 
 /-!
 # Injectivity and Algebra Homomorphism Properties of `twoPlaceEmbed`
