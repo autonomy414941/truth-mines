@@ -8,9 +8,9 @@ tolerance. Upper bounds computed by rounding are checked explicitly.
 
 ## Matching the Lean statement
 
-[GridChecks.lean](../../TruthMines/MetricVoting/GroupScores/GridChecks.lean)
+[GridChecks.lean](../../TruthMines/Results/MetricVoting/GroupScores/GridChecks.lean)
 gives the external specification `Tables.GridChecks` and proves that
-it implies the [analytic tests](../../TruthMines/MetricVoting/GroupScores/Certificate.lean).
+it implies the [analytic tests](../../TruthMines/Results/MetricVoting/GroupScores/Certificate.lean).
 Take $L=\lambda$, scalar mesh `m` of step $1/240$, finest size mesh `M`
 of step $1/1920$, and the functions defined below. A knot is an integer
 multiple of the step. An edge joins equal or adjacent knots in $[0,1]$.
@@ -18,10 +18,10 @@ multiple of the step. An edge joins equal or adjacent knots in $[0,1]$.
 | Lean field | Witness or test in the verifier |
 |---|---|
 | `pieces`, `density`, `fine`, `ends` | Linear interpolation, exact primitives, exterior convention |
-| [`shape`](../../TruthMines/MetricVoting/GroupScores/Shape.lean) | `readScore` and the endpoints and monotonicity of `small` |
-| [`pairs`](../../TruthMines/MetricVoting/GroupScores/QuadraticTests.lean) | `scalar` |
-| [`triples`](../../TruthMines/MetricVoting/GroupScores/CubicTests.lean) | `small` |
-| [`boxes`](../../TruthMines/MetricVoting/GroupScores/PartitionGrid.lean) | `boxes`, `Mesh`, `Cert` and `Check` |
+| [`shape`](../../TruthMines/Results/MetricVoting/GroupScores/Shape.lean) | `readScore` and the endpoints and monotonicity of `small` |
+| [`pairs`](../../TruthMines/Results/MetricVoting/GroupScores/QuadraticTests.lean) | `scalar` |
+| [`triples`](../../TruthMines/Results/MetricVoting/GroupScores/CubicTests.lean) | `small` |
+| [`boxes`](../../TruthMines/Results/MetricVoting/GroupScores/PartitionGrid.lean) | `boxes`, `Mesh`, `Cert` and `Check` |
 
 The remaining external work is the numerical verification and this
 identification of tables, scales and finite loops. The kernel proof starts
@@ -55,8 +55,8 @@ checked whenever $A$ is nonnegative at the right endpoint. Monotonicity
 of $A$ makes this sufficient, including equal arguments since $A(0)<0$.
 The prefix test (9) is checked at the knots up to and including $1/5$.
 
-[Cells.lean](../../TruthMines/MetricVoting/GroupScores/Cells.lean) and
-[Slopes.lean](../../TruthMines/MetricVoting/GroupScores/Slopes.lean)
+[Cells.lean](../../TruthMines/Results/MetricVoting/GroupScores/Cells.lean) and
+[Slopes.lean](../../TruthMines/Results/MetricVoting/GroupScores/Slopes.lean)
 derive continuity, monotonicity and increment bounds from the local
 formulas. For example, $A-(5/52)X$ is nondecreasing and nonpositive at 1.
 Thus $X\ge(52/5)A$ throughout the unit interval. The primitives with
@@ -77,7 +77,7 @@ subdivisions used for (13) below. All other data, including $h$, are derived.
 
 ## Passing from cells to grid points
 
-[Rounding.lean](../../TruthMines/MetricVoting/GroupScores/Rounding.lean)
+[Rounding.lean](../../TruthMines/Results/MetricVoting/GroupScores/Rounding.lean)
 uses a common shift $t\in[0,1)$ at step $\delta$. Put
 
 $$
@@ -93,7 +93,7 @@ difference stays between the same consecutive knots, and is fixed if
 itself a knot. In particular ordering and bounds at knots are preserved.
 
 For (4) and (8) use inputs $0,q,b,b-z$.
-[ScalarGrid.lean](../../TruthMines/MetricVoting/GroupScores/ScalarGrid.lean)
+[ScalarGrid.lean](../../TruthMines/Results/MetricVoting/GroupScores/ScalarGrid.lean)
 takes the rounded $q,b$ directly and the rounded $z$ equal to
 $B_t(b)-B_t(b-z)$. The new $y$ is $B_t(q)-B_t(b-z)$.
 This preserves $0\le q\le b\le z\le1$ and the threshold $b\ge3/4$
@@ -109,7 +109,7 @@ $$
 
 Its mean on two independent copies is $F$ at their common mean by
 the trapezoid identity. This is proved in
-[Interpolation.lean](../../TruthMines/MetricVoting/GroupScores/Interpolation.lean).
+[Interpolation.lean](../../TruthMines/Results/MetricVoting/GroupScores/Interpolation.lean).
 The checks include all tuples of grid points satisfying the constraints
 and differing by at most one mesh unit in every piecewise argument.
 Repetitions are essential.
@@ -210,7 +210,7 @@ $h(1-\sum a_i/r)$, since $h$ is nondecreasing. Either choice bounds
 constraint and checks this same affine extra on the enlarged region.
 
 This supplies the `fee` test of
-[SizeBox.lean](../../TruthMines/MetricVoting/GroupScores/SizeBox.lean).
+[SizeBox.lean](../../TruthMines/Results/MetricVoting/GroupScores/SizeBox.lean).
 For a chord it suffices to check scalar knots and the two ends of its
 interval, since the difference with $h$ is linear between them. The
 constant extension takes care of intervals beyond $1/4$.
@@ -218,8 +218,8 @@ constant extension takes care of intervals beyond $1/4$.
 ### Geometry within a terminal box
 
 The following argument is in
-[Slot.lean](../../TruthMines/MetricVoting/GroupScores/Slot.lean) and
-[LayoutDraw.lean](../../TruthMines/MetricVoting/GroupScores/LayoutDraw.lean).
+[Slot.lean](../../TruthMines/Results/MetricVoting/GroupScores/Slot.lean) and
+[LayoutDraw.lean](../../TruthMines/Results/MetricVoting/GroupScores/LayoutDraw.lean).
 Fix the order in (12), let $\theta_i=1-z_i$ and put
 $p_i=p_i'$, $e_i=p_i+\ell_i$, $D=\sum_i\ell_i$.
 At most one $\theta_i$ is positive. Split at $\rho=e_i$ for this leader
@@ -297,7 +297,7 @@ uses $4\cdot\mathrm{unit}$, which equals $(r/n)^2\cdot 2NU$ and permits
 exact linear interpolation at the refined grid points. The partition
 comparison uses $20\cdot10^{11}\cdot\mathrm{unit}$.
 
-[BoxInterpolation.lean](../../TruthMines/MetricVoting/GroupScores/BoxInterpolation.lean)
+[BoxInterpolation.lean](../../TruthMines/Results/MetricVoting/GroupScores/BoxInterpolation.lean)
 uses the above mean of grid configurations, called vertices below. First freeze
 $w=w_i$ at the point. In (12), replace $-Q(y)$ by $R(y)$ and
 $C_K(x+\ell)$ by $\widehat C_K(x+\ell)$. These replacements increase the
@@ -314,12 +314,12 @@ $$
 
 Since $w$ is affine in sizes, changing the frozen weight to the actual
 vertex weights costs at most the absolute covariance of $w$ and $P$.
-[Averages.lean](../../TruthMines/MetricVoting/GroupScores/Averages.lean)
+[Averages.lean](../../TruthMines/Results/MetricVoting/GroupScores/Averages.lean)
 bounds variance by a quarter of the squared range by centering at the
 midpoint. Applying the nonnegativity of a mean square to rescaled,
 centered variables gives the covariance bound $L_i\,\mathrm{range}(P)/4$.
 
-[Variations.lean](../../TruthMines/MetricVoting/GroupScores/Variations.lean)
+[Variations.lean](../../TruthMines/Results/MetricVoting/GroupScores/Variations.lean)
 proves that the following bounds evaluated at **each** vertex control the
 range over **all** vertices in the draw. For a table $f$, let
 $\Delta(f,j)$ be the largest absolute difference from either neighbor,
