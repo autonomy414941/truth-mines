@@ -82,7 +82,7 @@ theorem frameIdealZ_sq (z : Fin 2) : frameIdealZ z*frameIdealZ z=1 := by
     fin_cases i <;> fin_cases j <;>
       norm_num [frameIdealZ,ABNBellLabel.pauliMat,Matrix.mul_apply,Fin.sum_univ_two]
 
-private theorem frameIdealZ_apply (z x y : Fin 2) :
+theorem frameIdealZ_apply (z x y : Fin 2) :
     frameIdealZ z x y=if x=y then framePhaseOnBit z y else 0 := by
   fin_cases z <;> fin_cases x <;> fin_cases y <;> simp [frameIdealZ,framePhaseOnBit,ABNBellLabel.pauliMat]
 
