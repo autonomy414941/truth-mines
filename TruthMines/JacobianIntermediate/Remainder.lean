@@ -1,5 +1,5 @@
 import TruthMines.JacobianIntermediate.Seeing
-import TruthMines.JacobianConsecutive.Across
+import TruthMines.Results.JacobianConsecutive.Across
 
 /-!
 # A remainder forced to descend through a root

@@ -1,4 +1,4 @@
-import TruthMines.JacobianConsecutive.Tools
+import TruthMines.Results.JacobianConsecutive.Tools
 import Mathlib.RingTheory.Localization.FractionRing
 
 /-!

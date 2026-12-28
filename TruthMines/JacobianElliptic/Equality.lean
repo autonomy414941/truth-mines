@@ -1,5 +1,5 @@
 import TruthMines.JacobianElliptic.Level
-import TruthMines.JacobianConsecutive.Linked
+import TruthMines.Results.JacobianConsecutive.Linked
 
 /-!
 # Equal powers with unequal orders force the Jacobian weight

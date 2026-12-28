@@ -1,6 +1,6 @@
 import TruthMines.JacobianIntermediate.Lift
 import TruthMines.JacobianIntermediate.Progress
-import TruthMines.JacobianConsecutive.Stop
+import TruthMines.Results.JacobianConsecutive.Stop
 
 /-!
 # Seeing a factor of the fiber at a pole of the other component

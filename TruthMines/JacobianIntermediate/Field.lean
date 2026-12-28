@@ -1,4 +1,4 @@
-import TruthMines.JacobianConjecture.Defs
+import TruthMines.Results.JacobianConjecture.Defs
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.MvPolynomial.Basic

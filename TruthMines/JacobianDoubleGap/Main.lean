@@ -1,5 +1,5 @@
 import TruthMines.JacobianDoubleGap.Input
-import TruthMines.JacobianDegreeSparsity.Main
+import TruthMines.Results.JacobianDegreeSparsity.Main
 
 /-!
 # Total degrees just above a ratio of two

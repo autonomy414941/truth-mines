@@ -1,5 +1,5 @@
 import TruthMines.JacobianIntermediate.Term
-import TruthMines.JacobianConsecutive.Determinant
+import TruthMines.Results.JacobianConsecutive.Determinant
 
 /-!
 # Two orders on a transverse projective line

@@ -1,5 +1,5 @@
 import TruthMines.JacobianDoubleGap.Hamiltonian
-import TruthMines.JacobianConsecutive.Ratio
+import TruthMines.Results.JacobianConsecutive.Ratio
 
 /-!
 # The first and second derivatives with respect to the first component

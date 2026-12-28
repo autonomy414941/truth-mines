@@ -1,4 +1,4 @@
-import TruthMines.JacobianConsecutive.Orders
+import TruthMines.Results.JacobianConsecutive.Orders
 
 /-!
 # An apparent pole away from the basic face must cancel

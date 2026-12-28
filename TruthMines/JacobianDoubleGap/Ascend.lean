@@ -1,5 +1,5 @@
 import TruthMines.JacobianDoubleGap.Defects
-import TruthMines.JacobianConsecutive.Across
+import TruthMines.Results.JacobianConsecutive.Across
 
 /-!
 # Lifting a numerator bound from the children of a strict face

@@ -1,5 +1,5 @@
-import TruthMines.JacobianConsecutive.Crossing
-import TruthMines.JacobianConsecutive.Correct
+import TruthMines.Results.JacobianConsecutive.Crossing
+import TruthMines.Results.JacobianConsecutive.Correct
 import TruthMines.JacobianDoubleGap.Forms
 
 /-!
