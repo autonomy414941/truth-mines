@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaPow1
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaPow1
 
 /-!
 # Odd Weyl Power `cert_sb7` and Derivative Weight `wDhSigmaOk18`
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -2743,4 +2743,4 @@ lemma evalL2448_wDhSigma :
   push_cast
   ring
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

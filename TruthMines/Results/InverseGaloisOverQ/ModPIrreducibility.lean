@@ -40,7 +40,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -819,4 +819,4 @@ theorem irreducible_map_of_coprime_finrank
     exact IsUnit.map C (Ne.isUnit hc0_ne)
   exact Associated.irreducible ⟨hC_unit.unit, hgEC.symm⟩ hP_irr
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

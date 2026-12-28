@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.Ok18Poly
+public import TruthMines.Results.InverseGaloisOverQ.Ok18Poly
 
 /-!
 # Torus Automorphism `autDelta : M4896 ≃ₐ[ℚ] M4896` and Tower Extensionality
@@ -17,7 +17,7 @@ set_option maxRecDepth 200000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -757,4 +757,4 @@ theorem autDelta_bM : autDelta bM = bM := by
 theorem autDelta_yM : autDelta yM = algebraMap E144 M4896 deltaMultE * yM :=
   AdjoinRoot.lift_root eval_kummer_delta
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

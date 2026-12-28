@@ -6,8 +6,8 @@ public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.FieldTheory.Minpoly.Field
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.PowerBasis
-public import TruthMines.InverseGaloisOverQ.ModPIrreducibility
-public import TruthMines.InverseGaloisOverQ.UniformizerValuation
+public import TruthMines.Results.InverseGaloisOverQ.ModPIrreducibility
+public import TruthMines.Results.InverseGaloisOverQ.UniformizerValuation
 
 /-!
 # Certified Degree-18 Base Polynomial `f18` and Degree-17 Quotient `g17`
@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -554,4 +554,4 @@ theorem eval_map_g17_swap_eq_zero
   · exact absurd (sub_eq_zero.mp hsub).symm hne
   · exact hroot
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

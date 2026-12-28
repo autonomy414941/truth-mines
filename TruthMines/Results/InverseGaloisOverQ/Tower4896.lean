@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.Ok18Ring
+public import TruthMines.Results.InverseGaloisOverQ.Ok18Ring
 
 /-!
 # Explicit Degree-4896 Tower `ℚ ⊂ K18 ⊂ E144 ⊂ L2448 ⊂ M4896`
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -672,4 +672,4 @@ theorem eval_g17_bM : (g17.map (algebraMap K18 M4896)).eval bM = 0 := by
   rw [← hcomp, ← Polynomial.map_map, ← Polynomial.map_map, ← hg, bM,
     UniformizerValuation.eval_map_apply, hroot, map_zero]
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

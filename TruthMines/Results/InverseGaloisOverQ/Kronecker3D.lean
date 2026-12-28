@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.TowerPolyRing
+public import TruthMines.Results.InverseGaloisOverQ.TowerPolyRing
 
 /-!
 # Certified 3D Kronecker Polynomial Arithmetic Modulo `(f18, h8, g17)`
@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -1863,4 +1863,4 @@ theorem eval3D_rlMul3D {A B C : Poly3D} (h : rlMul3D A B = some C) :
       exact ⟨by omega, hC_q⟩
   · simp [hv] at h
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

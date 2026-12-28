@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaBeta1
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaBeta1
 
 /-!
 # Base Weyl Checkpoints Part 2 (`cert_sb6`, `cert_sb8`)
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -2615,4 +2615,4 @@ lemma cert_sb8 :
     cert2DSubCheckV8 15 cSb4Ok18 cSb4Ok18 cSb8Ok18 dlOk18 = true := by
   decide +kernel
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

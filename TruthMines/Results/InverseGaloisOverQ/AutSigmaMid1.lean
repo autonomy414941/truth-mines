@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaW2
-public import TruthMines.InverseGaloisOverQ.L2448Packed
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaW2
+public import TruthMines.Results.InverseGaloisOverQ.L2448Packed
 
 /-!
 # Weyl Kummer Intermediate Squares (`lhsL3Mid`, `rhsL3Mid`)
@@ -14,7 +14,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -6310,4 +6310,4 @@ lemma rhsL3MidOk18_eq : rhsL3MidOk18 = l2448RedPacked (ok18Kron2DFast 15 dlOk18 
   simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutTau
-public import TruthMines.InverseGaloisOverQ.SteinbergPresentation
+public import TruthMines.Results.InverseGaloisOverQ.AutTau
+public import TruthMines.Results.InverseGaloisOverQ.SteinbergPresentation
 
 /-!
 # Modular Valuation Tracking of the Steinberg Presentation on `M4896`
@@ -26,7 +26,7 @@ set_option maxHeartbeats 2000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -1151,4 +1151,4 @@ theorem m4896_galoisGroup_mulEquiv_sl2f17 :
   (isGalois_and_aut_mulEquiv_sl2f17 M4896
     (le_of_eq finrank_rat_M4896) sl2f17ToAutM4896 sl2f17ToAutM4896_neg_one_ne_one).2
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

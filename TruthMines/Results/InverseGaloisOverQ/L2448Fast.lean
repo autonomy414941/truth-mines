@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutDelta
+public import TruthMines.Results.InverseGaloisOverQ.AutDelta
 
 /-!
 # Certified V8 Fast `L2448` Arithmetic (`L2448Fast`)
@@ -19,7 +19,7 @@ set_option maxRecDepth 200000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -1463,4 +1463,4 @@ theorem cert2D_add_zero_of_addCheckV8 {A B C D : List (List (List ℤ))}
     (by decide) (by decide) (by decide) (by decide)] at h0
   simpa using h0
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

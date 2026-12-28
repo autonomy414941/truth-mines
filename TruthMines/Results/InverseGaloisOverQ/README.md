@@ -4,7 +4,7 @@ This package constructs an explicit degree-$4896$ Galois extension $M_{4896} / \
 
 $$\mathrm{IsGalois}\;\mathbb{Q}\;M_{4896} \qquad\text{and}\qquad (M_{4896} \simeq_{\mathbb{Q}} M_{4896}) \;\simeq_*\; \mathrm{SL}_2(\mathbb{F}_{17}),$$
 
-together with the root existential theorem `exists_galois_extension_rat_sl2f17` in [`TruthMines/InverseGaloisOverQ.lean`](../InverseGaloisOverQ.lean), stated purely in standard Mathlib types (`Field`, `Algebra ℚ`, `FiniteDimensional ℚ`, `IsGalois ℚ`, `AlgEquiv`, `MulEquiv`, `Matrix.SpecialLinearGroup (Fin 2) (ZMod 17)`). Every algebraic certificate, polynomial irreducibility proof, and automorphism identity is verified directly inside the Lean 4 kernel (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`).
+together with the pure-Mathlib existential theorem `Claim.exists_galois_extension_rat_sl2f17` in [`Statement.lean`](Statement.lean) and its proof `exists_galois_extension_rat_sl2f17` in [`Solution.lean`](Solution.lean), stated purely in standard Mathlib types (`Field`, `Algebra ℚ`, `FiniteDimensional ℚ`, `IsGalois ℚ`, `AlgEquiv`, `MulEquiv`, `Matrix.SpecialLinearGroup (Fin 2) (ZMod 17)`). Every algebraic certificate, polynomial irreducibility proof, and automorphism identity is verified directly inside the Lean 4 kernel (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`).
 
 ## Mathematical background and prior art
 
@@ -58,7 +58,8 @@ Rather than relying on unformalized class field theory, global Brauer reciprocit
 
 | File | Contents |
 | --- | --- |
-| [`../InverseGaloisOverQ.lean`](../InverseGaloisOverQ.lean) | Root export of `exists_galois_extension_rat_sl2f17`, `m4896_isGalois`, and `m4896_galoisGroup_mulEquiv_sl2f17` |
+| [`Statement.lean`](Statement.lean) | Pure-Mathlib claim `Claim.exists_galois_extension_rat_sl2f17` |
+| [`Solution.lean`](Solution.lean) | Proof export of `exists_galois_extension_rat_sl2f17` from `m4896_isGalois` and `m4896_galoisGroup_mulEquiv_sl2f17` |
 | [`SL2F17.lean`](SL2F17.lean) | Standard generators `matT`, `matS`, `matD` of `SL₂(𝔽₁₇)`, Bruhat normal-form generation, order $4896$, and injectivity criterion via central involution `matNegI` |
 | [`SteinbergPresentation.lean`](SteinbergPresentation.lean) | Purely algebraic construction of `mkHom : SL2F17 →* G` from any 7-relation Steinberg–Bruhat triple `(τ, σ, δ)` |
 | [`ModPIrreducibility.lean`](ModPIrreducibility.lean) | Kernel-verifiable Rabin modular irreducibility and two-prime degree-partition irreducibility criteria over `ℚ` |

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Tactic.IntervalCases
-public import TruthMines.InverseGaloisOverQ.SL2F17
+public import TruthMines.Results.InverseGaloisOverQ.SL2F17
 
 /-!
 # Finite 7-Relation Steinberg–Bruhat Presentation of `SL₂(𝔽₁₇)`
@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Matrix Matrix.SpecialLinearGroup
 
@@ -745,4 +745,4 @@ lemma mkHom_neg_one : P.mkHom (-1 : SL2F17) = P.δ ^ 8 := by
 
 end SL2F17Generators
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

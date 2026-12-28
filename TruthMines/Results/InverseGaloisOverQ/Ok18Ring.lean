@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.BasePolyF18
+public import TruthMines.Results.InverseGaloisOverQ.BasePolyF18
 
 /-!
 # Computable Ring of Integers `𝒪_{K18}` and Uniformizer Unit Inversion
@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -1643,4 +1643,4 @@ lemma φ_evalOk18Val {p : ℕ} [Fact (Nat.Prime p)]
   dsimp only [Function.comp_apply]
   rw [map_mul, map_evalIntPoly, V.φ_invOfMapNeZero, map_intCast]
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

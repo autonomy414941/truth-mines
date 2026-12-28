@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Matrix Matrix.SpecialLinearGroup
 
@@ -402,4 +402,4 @@ theorem isGalois_and_aut_mulEquiv_sl2f17
     (Fintype.bijective_iff_injective_and_card ρ).mpr ⟨hinj, by rw [card_sl2f17, hcard]⟩
   exact ⟨hgal, ⟨(MulEquiv.ofBijective ρ hbij).symm⟩⟩
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

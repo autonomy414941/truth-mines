@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaMid2
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaMid2
 
 /-!
 # Weyl Steinberg Generator `autSigma : M4896 ≃ₐ[ℚ] M4896` (`L3`)
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -2640,4 +2640,4 @@ theorem autSigma_yM : autSigma yM = algebraMap L2448 M4896 sigmaMultL * yM :=
   AdjoinRoot.lift_root eval_kummer_sigma
 
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

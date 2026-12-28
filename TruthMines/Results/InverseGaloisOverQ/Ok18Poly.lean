@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.Kronecker3D
+public import TruthMines.Results.InverseGaloisOverQ.Kronecker3D
 
 /-!
 # Certified Fast `𝒪_{K18}[β]` and `𝒪_{K18}[β, b]` Kronecker Arithmetic
@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -2596,4 +2596,4 @@ lemma evalL2448_dlOk18_ne_zero : evalL2448 dlOk18 ≠ 0 := by
   have hdl0 : dlVal = 0 := Subtype.ext h0
   exact hφ_ne (by rw [hdl0, map_zero])
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaMid1
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaMid1
 
 /-!
 # Weyl Kummer Intermediate Weights (`dhWdhL3`, `gamWgamL3`)
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -3859,4 +3859,4 @@ lemma gamWgamL3Ok18_eq : gamWgamL3Ok18 = l2448RedPacked (ok18Kron2DFast 15 [aGam
   simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaPow2
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaPow2
 
 /-!
 # Weyl Kummer Numerator Weight `wGamSigmaOk18`
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -5002,4 +5002,4 @@ lemma evalL2448_wGamSigma :
   simp only [sigmaE144_evalE144_cons, sigmaE144_evalE144_nil]
   ring
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

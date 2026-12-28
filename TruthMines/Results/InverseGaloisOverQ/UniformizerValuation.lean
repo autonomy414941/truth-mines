@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.ModPIrreducibility
+public import TruthMines.Results.InverseGaloisOverQ.ModPIrreducibility
 
 /-!
 # Inductive Uniformizer-`p` Valuation Subrings and Modular Irreducibility in Field Towers
@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -983,4 +983,4 @@ noncomputable def adjoinRootBaseHom {K : Type*} [Field K] [CharZero K]
 
 end UniformizerValuation
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

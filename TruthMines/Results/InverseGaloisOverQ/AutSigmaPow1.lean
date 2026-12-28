@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaBeta
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaBeta
 
 /-!
 # Odd Weyl Powers Part 1 (`cert_sb3`, `cert_sb5`)
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -2611,4 +2611,4 @@ lemma evalL2448_cSb5 : evalL2448 cSb5Ok18 = sigBetaL ^ 5 * evalL2448 dlOk18 := b
     _ = (sigBetaL ^ 5 * D) * D := by ring
 
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

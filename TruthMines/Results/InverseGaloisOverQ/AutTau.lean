@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutTau3
+public import TruthMines.Results.InverseGaloisOverQ.AutTau3
 
 /-!
 # Unipotent Steinberg Generator `autTau : M4896 ≃ₐ[ℚ] M4896` (`L1`)
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -212,4 +212,4 @@ theorem autTau_yM : autTau yM = yM :=
   AdjoinRoot.lift_root eval_kummer_tau
 
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

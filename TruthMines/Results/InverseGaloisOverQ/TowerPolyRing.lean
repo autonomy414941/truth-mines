@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.Tower4896
+public import TruthMines.Results.InverseGaloisOverQ.Tower4896
 
 /-!
 # Valuation Chain at `p₅ = 171713`, Simple-Root Uniqueness, and Kronecker Polynomial Arithmetic
@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -596,4 +596,4 @@ lemma φ_liftL2448ToM4896_val171713 (x : val171713_L2448.A) :
     val171713_M4896.φ (liftL2448ToM4896_val171713 x) = val171713_L2448.φ x :=
   UniformizerValuation.φ_adjoinRootBaseHomOfEq _ _ _ _ _ _ x
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

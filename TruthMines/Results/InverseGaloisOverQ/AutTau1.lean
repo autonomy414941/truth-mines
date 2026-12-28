@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigma
+public import TruthMines.Results.InverseGaloisOverQ.AutSigma
 
 /-!
 # AutTau Checkpoints Part 1 (`cert_tb2`, `cert_tb3`)
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -6877,4 +6877,4 @@ lemma cert_tb3 :
     cert2DSubCheckPacked 15 cTb2Ok18 cTaubOk18 cTb3Ok18 dlOk18 = true := by
   decide +kernel
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

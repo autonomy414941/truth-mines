@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.L2448Fast
+public import TruthMines.Results.InverseGaloisOverQ.L2448Fast
 
 /-!
 # Low-Memory Bit-Packed `L2448` Multiplication and Modular Reduction (`L2448Packed`)
@@ -17,7 +17,7 @@ set_option exponentiation.threshold 2048
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -2416,4 +2416,4 @@ theorem cert2D_add_zero_of_addCheckPacked {A B C D : List (List (List ℤ))}
     (by decide) (by decide) (by decide) (by decide)] at h0
   simpa using h0
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ

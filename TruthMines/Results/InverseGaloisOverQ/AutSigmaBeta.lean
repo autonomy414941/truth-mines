@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.InverseGaloisOverQ.AutSigmaBeta2
+public import TruthMines.Results.InverseGaloisOverQ.AutSigmaBeta2
 
 /-!
 # Base Weyl Automorphism `sigmaL2448 : L2448 →ₐ[ℚ] L2448` (`L2`)
@@ -13,7 +13,7 @@ set_option maxHeartbeats 10000000
 
 @[expose] public section
 
-namespace TruthMines.InverseGaloisOverQ
+namespace TruthMines.Results.InverseGaloisOverQ
 
 open Polynomial
 
@@ -160,4 +160,4 @@ lemma sigmaL2448_betaL : sigmaL2448 betaL = sigBetaL := by
   rw [sigmaL2448_algebraMap_E144, sigmaE144_betaE]
 
 
-end TruthMines.InverseGaloisOverQ
+end TruthMines.Results.InverseGaloisOverQ
