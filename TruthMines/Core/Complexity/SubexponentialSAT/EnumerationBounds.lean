@@ -22,7 +22,7 @@ open Finset Filter Real
 variable {V E I α : Type} [Fintype V] [Fintype E] [Fintype I] [Fintype α] [LinearOrder α]
 variable {Q B : ℕ} {var : I → V} {factor : I → E}
 
-noncomputable local instance (R : ℕ) : Fintype (GroupMeasurements α Q B R) := by
+noncomputable local instance groupingFintypeEnumerationBounds (R : ℕ) : Fintype (GroupMeasurements α Q B R) := by
   unfold GroupMeasurements
   infer_instance
 

@@ -22,7 +22,7 @@ variable {Q B : ℕ}
 variable (F : ClauseIncidenceSystem V E I)
 variable (L : IncidenceLayout F.variableOf F.clauseOf Q B α)
 
-noncomputable local instance (R : ℕ) : Fintype (GroupMeasurements α Q B R) := by
+noncomputable local instance groupingFintypeIntegerGrouped (R : ℕ) : Fintype (GroupMeasurements α Q B R) := by
   unfold GroupMeasurements
   infer_instance
 
