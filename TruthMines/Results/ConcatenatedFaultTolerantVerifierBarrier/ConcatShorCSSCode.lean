@@ -13,13 +13,13 @@ preserving `CSSOneLogicalCode`, `HasDualOneLogical`, multiplicative asymmetric q
 
 From the two `3`-qubit base repetition codes `innerGHZ3` (`(d_X, d_Z) = (3, 1)`) and
 `outerPhase3` (`(d_X, d_Z) = (1, 3)`), iterating `concatCSS` yields:
-1. `shor9CSSCode : CSSOneLogicalCode 9` with `HasTwoSidedCSSDistance shor9CSSCode 3`;
+1. `shor9CSSCode : CSSOneLogicalCode 9` with `HasAsymCSSDistance shor9CSSCode 3 3`;
 2. `concatShorCode L : CSSOneLogicalCode (9 ^ L)` with
-   `HasTwoSidedCSSDistance (concatShorCode L) (3 ^ L)`, matching `IsConcatShorCZ L` and
+   `HasAsymCSSDistance (concatShorCode L) (3 ^ L) (3 ^ L)`, matching `IsConcatShorCZ L` and
    `concatShorSign L` (`D_{concatShorSign L} |+_L⟩ = |-_L⟩`, `∑ i, c i = concatShorSign L c` for
    `c ∈ C_Z`); and
 3. `macroShorCode L : CSSOneLogicalCode (3 ^ L * 9 ^ L)` (`OuterRep(3^L) ∘ C_B^{⊗ L}`) with
-   `HasTwoSidedCSSDistance (macroShorCode L) (3 ^ L)` and `3^L`-fold product logical phase states.
+   `HasAsymCSSDistance (macroShorCode L) (3 ^ L) (9 ^ L)` and `3^L`-fold product logical phase states.
 -/
 
 @[expose] public section
@@ -35,13 +35,10 @@ noncomputable section
 open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 open TruthMines.Results.ABN24SuperpolynomialBarrier
 
-/-! ## 1. Asymmetric Distance, Dual Completeness, and Index Transport for `CSSOneLogicalCode` -/
+private theorem fin2_eq_of_add_eq_zero {a b : Fin 2} (h : a + b = 0) : a = b := by
+  fin_cases a <;> fin_cases b <;> revert h <;> decide
 
-theorem hasTwoSidedCSSDistance_of_asym {m d dX dZ : ℕ} {C : CSSOneLogicalCode m}
-    (h : HasAsymCSSDistance C dX dZ) (hX : d ≤ dX) (hZ : d ≤ dZ) :
-    HasTwoSidedCSSDistance C d :=
-  ⟨fun c hc1 hc2 => le_trans hX (h.1 c hc1 hc2),
-   fun w hw1 hw2 => le_trans hZ (h.2 w hw1 hw2)⟩
+/-! ## 1. Asymmetric Distance, Dual Completeness, and Index Transport for `CSSOneLogicalCode` -/
 
 /-- Dual `1`-logical-qubit completeness `C_X = C_Z^⊥ ⊔ (C_Z^⊥ + z̄_L)`. -/
 def HasDualOneLogical {m : ℕ} (C : CSSOneLogicalCode m) : Prop :=
@@ -747,9 +744,6 @@ theorem hasAsymCSSDistance_shor9CSSCode : HasAsymCSSDistance shor9CSSCode 3 3 :=
   have hre := hasAsymCSSDistance_reindexCSSCode fin9Equiv hmul
   simpa using hre
 
-theorem hasTwoSidedCSSDistance_shor9CSSCode : HasTwoSidedCSSDistance shor9CSSCode 3 :=
-  hasTwoSidedCSSDistance_of_asym hasAsymCSSDistance_shor9CSSCode le_rfl le_rfl
-
 /-- Arithmetic index equivalence `Fin (9 ^ (r + 1)) ≃ Fin (9 * 9 ^ r)`. -/
 def finNinePowSuccEquiv (r : ℕ) : Fin (9 ^ (r + 1)) ≃ Fin (9 * 9 ^ r) :=
   finCongr (by rw [Nat.pow_succ, Nat.mul_comm])
@@ -773,10 +767,6 @@ theorem hasAsymCSSDistance_concatShorCode :
       have hpow : 3 * 3 ^ r = 3 ^ (r + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
       unfold concatShorCode
       simpa only [hpow] using hre
-
-theorem hasTwoSidedCSSDistance_concatShorCode (L : ℕ) :
-    HasTwoSidedCSSDistance (concatShorCode L) (3 ^ L) :=
-  hasTwoSidedCSSDistance_of_asym (hasAsymCSSDistance_concatShorCode L) le_rfl le_rfl
 
 /-- Recursive `3^L`-qubit outer phase-repetition CSS code (`(d_X, d_Z) = (1, 3^L)`). -/
 def outerPhaseRepCode : ∀ L : ℕ, CSSOneLogicalCode (3 ^ L)
@@ -915,14 +905,6 @@ theorem hasAsymCSSDistance_flatPhaseRepCode (L : ℕ) :
 `OuterRep(3^L) ∘ C_B^{⊗ L}`. -/
 def macroShorCode (L : ℕ) : CSSOneLogicalCode (3 ^ L * 9 ^ L) :=
   concatCSS (flatPhaseRepCode L) (concatShorCode L)
-
-theorem hasTwoSidedCSSDistance_macroShorCode (L : ℕ) :
-    HasTwoSidedCSSDistance (macroShorCode L) (3 ^ L) := by
-  have hmul := hasAsymCSSDistance_concatCSS
-    (hasAsymCSSDistance_flatPhaseRepCode L) (hasAsymCSSDistance_concatShorCode L)
-  refine hasTwoSidedCSSDistance_of_asym hmul (by simp) ?_
-  have hpos : 1 ≤ 3 ^ L := Nat.one_le_pow L 3 (by decide)
-  exact Nat.le_mul_of_pos_left (3 ^ L) hpos
 
 /-- Minimum-weight logical-`X` representative predicate `c + C.xBar ∈ C.CXperp` with
 exact Hamming weight `dX`. -/

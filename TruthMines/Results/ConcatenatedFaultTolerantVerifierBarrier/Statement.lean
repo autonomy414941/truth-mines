@@ -70,15 +70,6 @@ structure CSSOneLogicalCode (m : ℕ) where
   hOneLogical : ∀ c : Qubits (Fin m),
     (∀ v ∈ CZperp, mod2Dot c v = 0) → (c ∈ CXperp ∨ c + xBar ∈ CXperp)
 
-/-- Two-sided CSS code distance lower bound `d` (`min(d_X, d_Z) ≥ d`):
-every non-trivial `X`-logical operator `c ∈ C_Z \ C_X^⊥` has Hamming weight `≥ d`, and every
-non-trivial `Z`-logical operator `w ∈ C_X \ C_Z^⊥` has Hamming weight `≥ d`. -/
-def HasTwoSidedCSSDistance {m : ℕ} (C : CSSOneLogicalCode m) (d : ℕ) : Prop :=
-  (∀ c : Qubits (Fin m),
-    (∀ v ∈ C.CZperp, mod2Dot c v = 0) → c ∉ C.CXperp → d ≤ hammingWeight c) ∧
-  (∀ w : Qubits (Fin m),
-    (∀ u ∈ C.CXperp, mod2Dot u w = 0) → w ∉ C.CZperp → d ≤ hammingWeight w)
-
 /-- Asymmetric CSS distance predicate: `X`-distance `≥ dX` and `Z`-distance `≥ dZ`. -/
 def HasAsymCSSDistance {m : ℕ} (C : CSSOneLogicalCode m) (dX dZ : ℕ) : Prop :=
   (∀ c : Qubits (Fin m),
@@ -139,20 +130,19 @@ def abnSingleInTerm {n D : ℕ} (hD : 0 < D) (j : Fin n) (δ : ℝ) : ABNMat n D
   let P1 : ABNMat n D := Matrix.diagonal fun x => if x.1 (ℓ0, j, 0) = 1 then 1 else 0
   abnLambda ℓ0 j δ * P1 * abnLambda ℓ0 j δ
 
-/-- Per-check kernel-exact norm-`1` Hermitian PSD rescaling (`0 ≤ Hresc ≤ I` and
-`ker(Hresc) = ker(H)`): models replacing each individual ungrouped `ABN24` check `H` of
-`abnHParent` by any kernel-preserving positive contraction—bounded above by its orthogonal range
-projector `Proj(Im(H))`—removing `ABN24`'s `O(δ^8)` prefactor while preserving the exact
-frustration-free ground-space kernel `ker(Hresc) = ker(H)` and excluding trivial zero checks
-(distinct from `BNZ26` §8.2 Eqs. 113–117, which additionally group checks and perturbations by
-graph vertices and edges). -/
+/-- Per-check kernel-exact Hermitian positive contraction, with
+operator norm at most one and exactly the original check's kernel.
+This includes the raw ABN24 checks (for 0 < δ ≤ 1) and their orthogonal
+range projectors. The latter remove local check weighting; a general
+positive contraction need not. This is individual, ungrouped check
+rescaling, distinct from the grouped checks of BNZ26 §8.2. -/
 def IsKernelNormOneRescaled {ι : Type} [Fintype ι]
     (H Hresc : Matrix ι ι ℂ) : Prop :=
   Hrescᴴ = Hresc ∧
   (∀ Φ : ι → ℂ, 0 ≤ expVal Hresc Φ ∧ expVal Hresc Φ ≤ ∑ x : ι, ‖Φ x‖ ^ 2) ∧
   (∀ Φ : ι → ℂ, H *ᵥ Φ = 0 ↔ Hresc *ᵥ Φ = 0)
 
-/-- Total parent Hamiltonian assembled from arbitrary kernel-exact norm-`1` rescaled initialization
+/-- Total parent Hamiltonian assembled from arbitrary kernel-preserving positive-contraction initialization
 and gate-propagation checks. -/
 def abnRescaledHParent {n D : ℕ} (a : ℕ) (layers : Fin D → List (ABNTwoQubitGate n))
     (hInResc : Fin n → ABNMat n D)

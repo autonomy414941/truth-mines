@@ -11,11 +11,9 @@ public import TruthMines.Results.ABN24SuperpolynomialBarrier.RotatedBellEnergy
 Establishes the full deformed-PEPS and Hamiltonian-kernel results for
 `Claim.abn24_concatenated_parent_gap_upper_bound`:
 1. Exact i.i.d. product Bell probability measure (`singleBellProb`) on `Fin D × Fin n → ABNBellLabel`
-   with pairwise-disjoint region factorization, union bounds, `≥ 2`-of-`k` squaring bounds, and
-   `3^L`-branch majority exponential tail bounds;
+   with pairwise-disjoint region factorization, union bounds, and `≥ 2`-of-`k` squaring bounds;
 2. General `ABN24` Bell-expanded vector families (`abnBellFamilyVec`) and shifted-EPR PEPS states
-   (`abnPEPSVec`), proving isometric inner-product preservation, universal `abnRegionBellProj` and
-   `abnHLow` bounds, frustration-free zero energy, and the converse injective-PEPS kernel theorem
+   (`abnPEPSVec`), proving isometric Bell-family inner-product preservation, frustration-free zero energy, and the converse injective-PEPS kernel theorem
    `0 < δ → expVal (abnHParent hD a layers δ) Φ = 0 → ∃ ξ, ABNInitValid a ξ ∧ Φ = abnPEPSVec layers δ ξ`;
 3. Exact kernel equivalence and L² kernel-difference energy bounds for
    arbitrary individual kernel-exact positive-contraction checks. These
@@ -508,72 +506,6 @@ theorem prob_atLeastTwo_of_disjoint_le {k m D : ℕ} (δ : ℝ)
       ≤ ∑ _ij ∈ Pairs, q ^ 2 := Finset.sum_le_sum hpair_le
     _ = (Pairs.card : ℝ) * q ^ 2 := by rw [Finset.sum_const, nsmul_eq_mul]
 
-/-- Majority-failure tail bound across `r` pairwise-disjoint independent events each of probability
-`≤ p` (`0 ≤ p ≤ 1`): `Pr[r ≤ 2 * #{i : E i P}] ≤ (2 : ℝ) ^ r * p ^ ((r + 1) / 2)`. -/
-theorem prob_majority_of_disjoint_le {r m D : ℕ} (δ : ℝ)
-    (S : Fin r → Finset (Fin D × Fin m))
-    (E : Fin r → (Fin D × Fin m → ABNBellLabel) → Prop) [∀ i P, Decidable (E i P)]
-    {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (hdisj : ∀ i j : Fin r, i ≠ j → Disjoint (S i) (S j))
-    (hdep : ∀ (i : Fin r) (P₁ P₂ : Fin D × Fin m → ABNBellLabel),
-      (∀ loc ∈ S i, P₁ loc = P₂ loc) → (E i P₁ ↔ E i P₂))
-    (hB : ∀ i : Fin r,
-      (∑ P : Fin D × Fin m → ABNBellLabel,
-        if E i P then (blockBellWeight δ P) ^ 2 else 0) ≤ p) :
-    (∑ P : Fin D × Fin m → ABNBellLabel,
-      if r ≤ 2 * (Finset.univ.filter fun i : Fin r => E i P).card then
-        (blockBellWeight δ P) ^ 2 else 0) ≤
-    (2 : ℝ) ^ r * p ^ ((r + 1) / 2) := by
-  let MajSets : Finset (Finset (Fin r)) := Finset.univ.filter fun T => (r + 1) / 2 ≤ T.card
-  have hpt : ∀ P : Fin D × Fin m → ABNBellLabel,
-      (if r ≤ 2 * (Finset.univ.filter fun i : Fin r => E i P).card then
-        (blockBellWeight δ P) ^ 2 else 0) ≤
-      ∑ T ∈ MajSets, if (∀ i ∈ T, E i P) then (blockBellWeight δ P) ^ 2 else 0 := by
-    intro P
-    set T₀ := Finset.univ.filter fun i : Fin r => E i P
-    split_ifs with hmaj
-    · have hm : T₀ ∈ MajSets := by
-        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-        omega
-      refine le_trans ?_
-        (Finset.single_le_sum (fun _ _ => by split_ifs; exact sq_nonneg _; exact le_refl 0) hm)
-      have hall : ∀ i ∈ T₀, E i P := fun i hi => (Finset.mem_filter.mp hi).2
-      split_ifs
-      · exact le_refl _
-    · exact Finset.sum_nonneg fun _ _ => by split_ifs; exact sq_nonneg _; exact le_refl 0
-  refine (Finset.sum_le_sum fun P _ => hpt P).trans ?_
-  rw [Finset.sum_comm]
-  have hT_le : ∀ T ∈ MajSets,
-      (∑ P : Fin D × Fin m → ABNBellLabel,
-        if ∀ i ∈ T, E i P then (blockBellWeight δ P) ^ 2 else 0) ≤ p ^ ((r + 1) / 2) := by
-    intro T hT
-    have hcard : (r + 1) / 2 ≤ T.card := (Finset.mem_filter.mp hT).2
-    have hpT := prob_all_disjoint_finset_le δ T S E (fun _ => p)
-      (fun i _ j _ hij => hdisj i j hij)
-      (fun i _ => hdep i)
-      (fun i _ => hB i)
-    rw [Finset.prod_const] at hpT
-    have hlhs_eq :
-        (∑ P : Fin D × Fin m → ABNBellLabel,
-          if ∀ i ∈ T, E i P then (blockBellWeight δ P) ^ 2 else 0) =
-        ∑ P : Fin D × Fin m → ABNBellLabel,
-          @ite ℝ (∀ i ∈ T, E i P) (Finset.decidableDforallFinset)
-            ((blockBellWeight δ P) ^ 2) 0 := by
-      refine Finset.sum_congr rfl fun P _ => by split_ifs <;> rfl
-    rw [hlhs_eq]
-    exact hpT.trans (pow_le_pow_of_le_one hp0 hp1 hcard)
-  calc
-    (∑ T ∈ MajSets, ∑ P, if ∀ i ∈ T, E i P then (blockBellWeight δ P) ^ 2 else 0)
-      ≤ ∑ _T ∈ MajSets, p ^ ((r + 1) / 2) := Finset.sum_le_sum hT_le
-    _ = (MajSets.card : ℝ) * p ^ ((r + 1) / 2) := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (2 : ℝ) ^ r * p ^ ((r + 1) / 2) := by
-        have hcard_le : MajSets.card ≤ 2 ^ r := by
-          calc MajSets.card ≤ (Finset.univ : Finset (Finset (Fin r))).card :=
-                Finset.card_le_card (Finset.subset_univ _)
-            _ = 2 ^ r := by rw [Finset.card_univ, Fintype.card_finset, Fintype.card_fin]
-        have hcast : (MajSets.card : ℝ) ≤ (2 : ℝ) ^ r := by exact_mod_cast hcard_le
-        exact mul_le_mul_of_nonneg_right hcast (pow_nonneg hp0 _)
-
 /-! ## 2. Bell-Expanded State Families (`abnBellFamilyVec`) and `IsKernelNormOneRescaled` Bounds -/
 
 /-- General `ABN24` state `∑_P blockBellWeight δ P · |Φ_P⟩_bulk ⊗ |ψ_P⟩_out` on `ABNSystem n D`. -/
@@ -678,233 +610,6 @@ theorem isUnitVec_abnBellFamilyVec {n D : ℕ} (δ : ℝ)
   simp_rw [hpt, mul_one]
   exact sum_blockBellWeight_sq n D δ
 
-/-- Universal `abnRegionBellProj` expectation on any unit-fiber Bell-expanded state family. -/
-theorem expVal_abnRegionBellProj_abnBellFamilyVec {n D : ℕ} (δ : ℝ)
-    {ψ : (Fin D × Fin n → ABNBellLabel) → (ABNOut n → ℂ)}
-    (hψ : ∀ P, IsUnitVec (ψ P))
-    (A : Finset (Fin D × Fin n)) (P₀ : A → ABNBellLabel) :
-    expVal (abnRegionBellProj A P₀) (abnBellFamilyVec δ ψ) =
-      ((δ ^ 2) ^ (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card) /
-        (1 + 3 * δ ^ 2) ^ A.card := by
-  have hfun : abnBellFamilyVec δ ψ =
-      ∑ Q : Fin D × Fin n → ABNBellLabel,
-        fun x : ABNSystem n D =>
-          ((blockBellWeight δ Q : ℝ) : ℂ) * (blockBulkBellVec Q x.1 * ψ Q x.2) := by
-    funext x
-    simp only [abnBellFamilyVec, Finset.sum_apply, mul_assoc]
-  have hmulVec :
-      abnRegionBellProj A P₀ *ᵥ abnBellFamilyVec δ ψ =
-        abnBellFamilyVec δ (fun Q y => if (∀ loc : A, Q loc.1 = P₀ loc) then ψ Q y else 0) := by
-    funext x
-    rw [hfun]
-    have hlin : ∀ (S : Finset (Fin D × Fin n → ABNBellLabel))
-        (g : (Fin D × Fin n → ABNBellLabel) → ABNVec n D),
-        (abnRegionBellProj A P₀ *ᵥ ∑ Q ∈ S, g Q) x =
-          ∑ Q ∈ S, (abnRegionBellProj A P₀ *ᵥ g Q) x := by
-      intro S g
-      induction S using Finset.induction_on with
-      | empty => simp
-      | @insert Q s hQ ih =>
-          rw [Finset.sum_insert hQ, Matrix.mulVec_add, Pi.add_apply, ih, Finset.sum_insert hQ]
-    rw [hlin]
-    unfold abnBellFamilyVec
-    refine Finset.sum_congr rfl fun Q _ => ?_
-    have hsmul : (fun z : ABNSystem n D =>
-        ((blockBellWeight δ Q : ℝ) : ℂ) * (blockBulkBellVec Q z.1 * ψ Q z.2)) =
-        ((blockBellWeight δ Q : ℝ) : ℂ) •
-          (fun z : ABNSystem n D => blockBulkBellVec Q z.1 * ψ Q z.2) := rfl
-    rw [hsmul, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, abnRegionBellProj_mulVec_bulkTerm]
-    dsimp only
-    split_ifs
-    · ring
-    · ring
-  unfold expVal
-  rw [hmulVec, dotProduct_abnBellFamilyVec, Complex.re_sum]
-  have hpt : ∀ P : Fin D × Fin n → ABNBellLabel,
-      ((((blockBellWeight δ P) ^ 2 : ℝ) : ℂ) *
-        (star (ψ P) ⬝ᵥ fun y => if ∀ loc : A, P loc.1 = P₀ loc then ψ P y else 0)).re =
-      if ∀ loc : A, P loc.1 = P₀ loc then (blockBellWeight δ P) ^ 2 else 0 := by
-    intro P
-    split_ifs with hA
-    · have hdot : (star (ψ P) ⬝ᵥ ψ P).re = 1 := by
-        have hu := hψ P
-        unfold IsUnitVec at hu
-        have hre : (star (ψ P) ⬝ᵥ ψ P).re = ∑ y : ABNOut n, ‖ψ P y‖ ^ 2 := by
-          simp only [dotProduct, Pi.star_apply, Complex.re_sum]
-          refine Finset.sum_congr rfl fun y _ => ?_
-          rw [mul_comm, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
-            Complex.ofReal_re]
-        rw [hre, hu]
-      have hfn : (fun y : ABNOut n => ψ P y) = ψ P := rfl
-      rw [hfn]
-      simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, hdot,
-        mul_one]
-    · have hfn : (fun _ : ABNOut n => (0 : ℂ)) = 0 := rfl
-      rw [hfn, dotProduct_zero, mul_zero, Complex.zero_re]
-  simp_rw [hpt]
-  exact sum_blockBellWeight_sq_region A P₀ δ
-
-/-- Universal `abnHLow` equality and `(8 / 9) ^ τ` bound across any two unit-fiber Bell-expanded
-state families. -/
-theorem expVal_abnHLow_abnBellFamilyVec {n D : ℕ} (δ : ℝ)
-    {ψ₁ ψ₂ : (Fin D × Fin n → ABNBellLabel) → (ABNOut n → ℂ)}
-    (hψ₁ : ∀ P, IsUnitVec (ψ₁ P)) (hψ₂ : ∀ P, IsUnitVec (ψ₂ P))
-    (regions : List (Finset (Fin D × Fin n))) (τ : ℕ) :
-    expVal (abnHLow regions τ) (abnBellFamilyVec δ ψ₁) =
-      expVal (abnHLow regions τ) (abnBellFamilyVec δ ψ₂) ∧
-    ((∀ A ∈ regions, 6 * δ ^ 2 * (A.card : ℝ) ≤ (τ : ℝ)) →
-      0 ≤ expVal (abnHLow regions τ) (abnBellFamilyVec δ ψ₁) ∧
-      expVal (abnHLow regions τ) (abnBellFamilyVec δ ψ₁) ≤ (8 / 9 : ℝ) ^ τ) := by
-  have hreg_eq : ∀ A : Finset (Fin D × Fin n),
-      expVal (abnRegionHighWeightProj A τ) (abnBellFamilyVec δ ψ₁) =
-        expVal (abnRegionHighWeightProj A τ) (abnBellFamilyVec δ ψ₂) := by
-    intro A
-    unfold abnRegionHighWeightProj
-    rw [expVal_sum, expVal_sum]
-    refine Finset.sum_congr rfl fun P₀ _ => ?_
-    split_ifs
-    · rw [expVal_abnRegionBellProj_abnBellFamilyVec δ hψ₁,
-          expVal_abnRegionBellProj_abnBellFamilyVec δ hψ₂]
-    · simp [expVal]
-  have heq_low : expVal (abnHLow regions τ) (abnBellFamilyVec δ ψ₁) =
-      expVal (abnHLow regions τ) (abnBellFamilyVec δ ψ₂) := by
-    unfold abnHLow
-    split_ifs with hlen
-    · simp [expVal]
-    · rw [expVal_real_smul, expVal_real_smul, expVal_list_sum, expVal_list_sum,
-        List.map_map, List.map_map]
-      congr 1
-      have hmap : regions.map
-          ((fun M => expVal M (abnBellFamilyVec δ ψ₁)) ∘ fun A => abnRegionHighWeightProj A τ) =
-        regions.map
-          ((fun M => expVal M (abnBellFamilyVec δ ψ₂)) ∘ fun A => abnRegionHighWeightProj A τ) := by
-        refine List.map_congr_left fun A _ => hreg_eq A
-      rw [hmap]
-  refine ⟨heq_low, fun hreg => ?_⟩
-  have hA_bound : ∀ A : Finset (Fin D × Fin n),
-      6 * δ ^ 2 * (A.card : ℝ) ≤ (τ : ℝ) →
-      0 ≤ expVal (abnRegionHighWeightProj A τ) (abnBellFamilyVec δ ψ₁) ∧
-      expVal (abnRegionHighWeightProj A τ) (abnBellFamilyVec δ ψ₁) ≤ (8 / 9 : ℝ) ^ τ := by
-    intro A hA
-    unfold abnRegionHighWeightProj
-    rw [expVal_sum]
-    have hpt : ∀ P₀ : A → ABNBellLabel,
-        expVal (if τ ≤ (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card then
-            abnRegionBellProj A P₀ else 0) (abnBellFamilyVec δ ψ₁) =
-        if τ ≤ (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card then
-          ((δ ^ 2) ^ (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card) /
-            (1 + 3 * δ ^ 2) ^ A.card
-        else 0 := by
-      intro P₀
-      split_ifs
-      · exact expVal_abnRegionBellProj_abnBellFamilyVec δ hψ₁ A P₀
-      · simp [expVal]
-    simp_rw [hpt]
-    refine ⟨Finset.sum_nonneg fun P₀ _ => by split_ifs <;> positivity, ?_⟩
-    have hle_tilt : ∀ P₀ : A → ABNBellLabel,
-        (if τ ≤ (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card then
-          ((δ ^ 2) ^ (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card) /
-            (1 + 3 * δ ^ 2) ^ A.card
-        else 0) ≤
-        ((1 / 2 : ℝ) ^ τ / (1 + 3 * δ ^ 2) ^ A.card) *
-          (2 * δ ^ 2) ^ (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card := by
-      intro P₀
-      set w := (Finset.univ.filter fun loc : A => P₀ loc ≠ .bI).card
-      split_ifs with hτ
-      · rw [mul_pow]
-        have h2 : (1 : ℝ) ≤ (1 / 2 : ℝ) ^ τ * (2 : ℝ) ^ w := by
-          have hpow : (2 : ℝ) ^ τ ≤ (2 : ℝ) ^ w := pow_le_pow_right₀ (by norm_num) hτ
-          have hinv : (1 / 2 : ℝ) ^ τ * (2 : ℝ) ^ τ = 1 := by rw [← mul_pow]; norm_num
-          calc (1 : ℝ) = (1 / 2 : ℝ) ^ τ * (2 : ℝ) ^ τ := hinv.symm
-            _ ≤ (1 / 2 : ℝ) ^ τ * (2 : ℝ) ^ w := by gcongr
-        have hbase : 0 ≤ (δ ^ 2) ^ w / (1 + 3 * δ ^ 2) ^ A.card := by positivity
-        calc (δ ^ 2) ^ w / (1 + 3 * δ ^ 2) ^ A.card
-            = 1 * ((δ ^ 2) ^ w / (1 + 3 * δ ^ 2) ^ A.card) := (one_mul _).symm
-          _ ≤ ((1 / 2 : ℝ) ^ τ * (2 : ℝ) ^ w) * ((δ ^ 2) ^ w / (1 + 3 * δ ^ 2) ^ A.card) :=
-              mul_le_mul_of_nonneg_right h2 hbase
-          _ = ((1 / 2 : ℝ) ^ τ / (1 + 3 * δ ^ 2) ^ A.card) * (2 ^ w * (δ ^ 2) ^ w) := by ring
-      · positivity
-    refine (Finset.sum_le_sum fun P₀ _ => hle_tilt P₀).trans ?_
-    rw [← Finset.mul_sum, sum_bell_pow_card (2 * δ ^ 2), Fintype.card_coe]
-    have h16 : 1 + 3 * (2 * δ ^ 2) = 1 + 6 * δ ^ 2 := by ring
-    rw [h16]
-    have hratio_le : (1 + 6 * δ ^ 2) / (1 + 3 * δ ^ 2) ≤ Real.exp (3 * δ ^ 2) := by
-      have hden : 0 < 1 + 3 * δ ^ 2 := by positivity
-      have h1 : (1 + 6 * δ ^ 2) / (1 + 3 * δ ^ 2) ≤ 1 + 3 * δ ^ 2 := by
-        rw [div_le_iff₀ hden]; nlinarith [sq_nonneg (δ ^ 2)]
-      have h2 : 1 + 3 * δ ^ 2 ≤ Real.exp (3 * δ ^ 2) := by
-        have := Real.add_one_le_exp (3 * δ ^ 2); linarith
-      exact h1.trans h2
-    have hpow_le : ((1 + 6 * δ ^ 2) ^ A.card) / ((1 + 3 * δ ^ 2) ^ A.card) ≤
-        (16 / 9 : ℝ) ^ τ := by
-      rw [← div_pow]
-      have hnn : 0 ≤ (1 + 6 * δ ^ 2) / (1 + 3 * δ ^ 2) := by positivity
-      calc ((1 + 6 * δ ^ 2) / (1 + 3 * δ ^ 2)) ^ A.card
-          ≤ (Real.exp (3 * δ ^ 2)) ^ A.card := pow_le_pow_left₀ hnn hratio_le A.card
-        _ = Real.exp ((A.card : ℝ) * (3 * δ ^ 2)) := by rw [← Real.exp_nat_mul]
-        _ ≤ Real.exp ((τ : ℝ) * (1 / 2)) := by apply Real.exp_le_exp.mpr; linarith
-        _ = (Real.exp (1 / 2)) ^ τ := by rw [Real.exp_nat_mul]
-        _ ≤ (16 / 9 : ℝ) ^ τ :=
-            pow_le_pow_left₀ (Real.exp_pos _).le exp_half_le_sixteen_ninths τ
-    calc ((1 / 2 : ℝ) ^ τ / (1 + 3 * δ ^ 2) ^ A.card) * (1 + 6 * δ ^ 2) ^ A.card
-        = (1 / 2 : ℝ) ^ τ * (((1 + 6 * δ ^ 2) ^ A.card) / ((1 + 3 * δ ^ 2) ^ A.card)) := by ring
-      _ ≤ (1 / 2 : ℝ) ^ τ * (16 / 9 : ℝ) ^ τ := by gcongr
-      _ = (8 / 9 : ℝ) ^ τ := by rw [← mul_pow]; norm_num
-  have hlist_gen : ∀ (L : List (Finset (Fin D × Fin n))),
-      (∀ A ∈ L, 6 * δ ^ 2 * (A.card : ℝ) ≤ (τ : ℝ)) →
-      0 ≤ (L.map (fun A =>
-            expVal (abnRegionHighWeightProj A τ) (abnBellFamilyVec δ ψ₁))).sum ∧
-      (L.map (fun A =>
-        expVal (abnRegionHighWeightProj A τ) (abnBellFamilyVec δ ψ₁))).sum ≤
-        (L.length : ℝ) * (8 / 9 : ℝ) ^ τ := by
-    intro L
-    induction L with
-    | nil => intro _; simp
-    | cons A As ih =>
-        intro hL
-        have hA := hA_bound A (hL A List.mem_cons_self)
-        have ih' := ih (fun C hC => hL C (List.mem_cons_of_mem A hC))
-        simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
-        refine ⟨by linarith [hA.1, ih'.1], by linarith [hA.2, ih'.2]⟩
-  unfold abnHLow
-  split_ifs with hlen
-  · have hz : expVal (0 : ABNMat n D) (abnBellFamilyVec δ ψ₁) = 0 := by simp [expVal]
-    rw [hz]
-    exact ⟨le_refl 0, by positivity⟩
-  · rw [expVal_real_smul, expVal_list_sum, List.map_map]
-    have hpos_len : (0 : ℝ) < (regions.length : ℝ) := by
-      exact_mod_cast Nat.pos_of_ne_zero hlen
-    have hlist := hlist_gen regions hreg
-    refine ⟨mul_nonneg (by positivity) hlist.1, ?_⟩
-    calc (1 / (regions.length : ℝ)) *
-          (regions.map (fun A =>
-            expVal (abnRegionHighWeightProj A τ) (abnBellFamilyVec δ ψ₁))).sum
-        ≤ (1 / (regions.length : ℝ)) * ((regions.length : ℝ) * (8 / 9 : ℝ) ^ τ) :=
-          mul_le_mul_of_nonneg_left hlist.2 (by positivity)
-      _ = (8 / 9 : ℝ) ^ τ := by field_simp [hpos_len.ne']
-
-/-- Exact Bell-channel expectation decomposition for any lifted output-column diagonal observable
-`I_bulk ⊗ diag(d)`. -/
-theorem expVal_outDiagonal_abnBellFamilyVec {n D : ℕ} (δ : ℝ)
-    (d : ABNOut n → ℂ)
-    (ψ : (Fin D × Fin n → ABNBellLabel) → (ABNOut n → ℂ)) :
-    expVal (Matrix.diagonal (fun x : ABNSystem n D => d x.2)) (abnBellFamilyVec δ ψ) =
-      ∑ P : Fin D × Fin n → ABNBellLabel,
-        (blockBellWeight δ P) ^ 2 * expVal (Matrix.diagonal d) (ψ P) := by
-  have hmul :
-      Matrix.diagonal (fun x : ABNSystem n D => d x.2) *ᵥ abnBellFamilyVec δ ψ =
-        abnBellFamilyVec δ (fun P y => d y * ψ P y) := by
-    funext x
-    simp only [Matrix.mulVec_diagonal, abnBellFamilyVec, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun P _ => by ring
-  unfold expVal
-  rw [hmul, dotProduct_abnBellFamilyVec, Complex.re_sum]
-  refine Finset.sum_congr rfl fun P _ => ?_
-  have hd : Matrix.diagonal d *ᵥ ψ P = fun y => d y * ψ P y := by
-    funext y; simp [Matrix.mulVec_diagonal]
-  rw [hd]
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-
 private theorem star_dotProduct_mulVec_adj {ι : Type} [Fintype ι]
     (M : Matrix ι ι ℂ) (u w : ι → ℂ) :
     star (star u ⬝ᵥ (M *ᵥ w)) = star w ⬝ᵥ (Mᴴ *ᵥ u) := by
@@ -998,22 +703,6 @@ theorem expVal_le_norm_sub_sq_of_isKernelNormOneRescaled {ι : Type} [Fintype ι
   exact (hBnd (Ψ - Ψ_ker)).2
 
 /-! ## 3. `abnBellProj` Algebra, Self-Rescaling, `abnCustomPEPSVec`, and Injective-PEPS Kernel -/
-
-private theorem if_pos {c : Prop} [Decidable c] {α : Sort*} {t e : α} (hc : c) :
-    (if c then t else e) = t := by
-  simp [hc]
-
-private theorem if_neg {c : Prop} [Decidable c] {α : Sort*} {t e : α} (hnc : ¬ c) :
-    (if c then t else e) = e := by
-  simp [hnc]
-
-private theorem dif_pos {c : Prop} [Decidable c] {α : Sort*} {t : c → α} {e : ¬ c → α} (hc : c) :
-    dite c t e = t hc := by
-  simp [hc]
-
-private theorem dif_neg {c : Prop} [Decidable c] {α : Sort*} {t : c → α} {e : ¬ c → α} (hnc : ¬ c) :
-    dite c t e = e hnc := by
-  simp [hnc]
 
 private theorem sum_univ_of_injective_support {α β : Type} [Fintype α] [Fintype β] [DecidableEq β]
     {g : α → β} (hg : Function.Injective g) (f : β → ℂ)
@@ -1410,25 +1099,6 @@ theorem isUnitVec_abnCustomPrefix {n D : ℕ}
       apply isUnitVec_mulVec_unitary (bellPauliStringOp_mem_unitaryGroup _)
       exact isUnitVec_abnCustomPrefix hW P s (Nat.le_of_succ_le hs) hξ
 
-theorem dotProduct_abnCustomPrefix {n D : ℕ}
-    {W : Fin D → Matrix (ABNOut n) (ABNOut n) ℂ}
-    (hW : ∀ ℓ : Fin D, W ℓ ∈ Matrix.unitaryGroup (ABNOut n) ℂ)
-    (P : Fin D × Fin n → ABNBellLabel) :
-    ∀ (s : ℕ) (hs : s ≤ D) (ξ₁ ξ₂ : ABNOut n → ℂ),
-      star (abnCustomPrefix W P s hs ξ₁) ⬝ᵥ abnCustomPrefix W P s hs ξ₂ = star ξ₁ ⬝ᵥ ξ₂
-  | 0, _, _, _ => rfl
-  | s + 1, hs, ξ₁, ξ₂ => by
-      have hdot_u : ∀ {M : Matrix (ABNOut n) (ABNOut n) ℂ},
-          M ∈ Matrix.unitaryGroup (ABNOut n) ℂ →
-          ∀ u v : ABNOut n → ℂ, star (M *ᵥ u) ⬝ᵥ (M *ᵥ v) = star u ⬝ᵥ v := by
-        intro M hM u v
-        have hu : Mᴴ * M = 1 := Matrix.mem_unitaryGroup_iff'.mp hM
-        rw [Matrix.star_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul, hu,
-          Matrix.vecMul_one]
-      unfold abnCustomPrefix
-      rw [hdot_u (hW ⟨s, hs⟩), hdot_u (bellPauliStringOp_mem_unitaryGroup _)]
-      exact dotProduct_abnCustomPrefix hW P s (Nat.le_of_succ_le hs) ξ₁ ξ₂
-
 theorem abnLayerUnitary_mem_unitaryGroup {n : ℕ} {L : List (ABNTwoQubitGate n)}
     (hL : IsWirePartitionLayer L) :
     abnLayerUnitary L ∈ Matrix.unitaryGroup (ABNOut n) ℂ := by
@@ -1436,20 +1106,6 @@ theorem abnLayerUnitary_mem_unitaryGroup {n : ℕ} {L : List (ABNTwoQubitGate n)
   refine list_prod_mem_unitaryGroup _ fun M hM => ?_
   rcases List.mem_map.mp hM with ⟨g, hg, rfl⟩
   exact abnGateUnitary_mem_unitaryGroup g (hL.1 g hg)
-
-theorem dotProduct_abnPEPSVec {n D : ℕ}
-    {layers : Fin D → List (ABNTwoQubitGate n)}
-    (hpart : ∀ ℓ : Fin D, IsWirePartitionLayer (layers ℓ))
-    (δ : ℝ) (ξ₁ ξ₂ : ABNOut n → ℂ) :
-    star (abnPEPSVec layers δ ξ₁) ⬝ᵥ abnPEPSVec layers δ ξ₂ = star ξ₁ ⬝ᵥ ξ₂ := by
-  unfold abnPEPSVec abnCustomPEPSVec
-  rw [dotProduct_abnBellFamilyVec]
-  have hW : ∀ ℓ : Fin D, abnLayerUnitary (layers ℓ) ∈ Matrix.unitaryGroup (ABNOut n) ℂ :=
-    fun ℓ => abnLayerUnitary_mem_unitaryGroup (hpart ℓ)
-  simp_rw [dotProduct_abnCustomPrefix hW, ← Finset.sum_mul]
-  have hsum : (∑ P : Fin D × Fin n → ABNBellLabel, (((blockBellWeight δ P) ^ 2 : ℝ) : ℂ)) = 1 := by
-    exact_mod_cast sum_blockBellWeight_sq n D δ
-  rw [hsum, one_mul]
 
 theorem isUnitVec_abnPEPSVec {n D : ℕ}
     {layers : Fin D → List (ABNTwoQubitGate n)}

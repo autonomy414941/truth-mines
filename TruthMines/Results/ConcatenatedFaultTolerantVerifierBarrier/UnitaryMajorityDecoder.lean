@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ShorCSSCode
+public import TruthMines.Results.ABN24SuperpolynomialBarrier.AdversarialTraceSeparation
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Statement
 
 /-!
 # Zero-Ancilla Pure `2`-Qubit Unitary `MAJ_3^{⊗ s}` Tree Decoder and Disjoint-Gate Padding
@@ -33,6 +34,10 @@ noncomputable section
 
 open TruthMines.Core.OperatorTheory.ManyBody.Kitaev
 open TruthMines.Results.ABN24SuperpolynomialBarrier
+
+/-- The root index of a ternary majority tree. -/
+def shorRowZero (s : ℕ) : Fin (3 ^ s) :=
+  ⟨0, Nat.pos_of_ne_zero (pow_ne_zero s (by decide))⟩
 
 /-! ## 1. Boolean `MAJ_3` and `s`-Level Ternary Majority Tree `maj3Tree` -/
 

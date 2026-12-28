@@ -26,15 +26,6 @@ def ftConcatCutSign {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     if concatShorSign L (fun i =>
       x (ftConcatDataWire hqD b (finProdFinEquiv (br, i)))) = 0 then 1 else -1
 
-theorem norm_ftConcatCutSign {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (x : ABNOut (2 ^ D)) : ‖ftConcatCutSign hqD x‖ = 1 := by
-  unfold ftConcatCutSign
-  rw [norm_prod]
-  refine Finset.prod_eq_one fun b _ => ?_
-  rw [norm_prod]
-  refine Finset.prod_eq_one fun br _ => ?_
-  split_ifs <;> simp
-
 /-- The same logical coset cut on only one genuine circuit block. -/
 def ftConcatCutSignOne {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (b : Fin (ftConcatR D L)) (x : ABNOut (2 ^ D)) : ℂ :=
@@ -80,14 +71,6 @@ theorem isUnitVec_abnBasisKet {n : ℕ} (x : ABNOut n) :
     simp [abnBasisKet, h]
   · simp
 
-theorem dotProduct_abnBasisKet_of_ne {n : ℕ} {x y : ABNOut n} (h : x ≠ y) :
-    star (abnBasisKet x) ⬝ᵥ abnBasisKet y = 0 := by
-  unfold dotProduct
-  refine Finset.sum_eq_zero fun z _ => ?_
-  by_cases hz : z = x
-  · subst z; simp [Pi.star_apply, abnBasisKet, h]
-  · simp [Pi.star_apply, abnBasisKet, hz]
-
 /-- The signed history uses no changed initial witness or Bell distribution. -/
 def ftConcatSignedPsi {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (s : ABNOut (2^D)→ℂ) (δ : ℝ) : ABNVec (2^D) D :=
@@ -115,21 +98,6 @@ theorem ftConcatSlice_globalInitBasisBits {D L : ℕ} (hqD : ftConcatBlockExp L 
       mkStrideDataWitBits (Nat.zero_add L) (fun _ _ => 0) (witBasis b) := by
   change (ftConcatOutEquiv hqD (globalInitBasisBits hqD witBasis)) b = _
   exact congrFun ((ftConcatOutEquiv hqD).apply_symm_apply _) b
-
-theorem globalInitBasisBits_wit {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (w : Fin (ftConcatR D L) → Qubits (Fin (ftConcatCodeLen L)))
-    (b : Fin (ftConcatR D L)) (i : Fin (ftConcatCodeLen L)) :
-    globalInitBasisBits hqD w (ftConcatWitWire hqD b i) = w b i := by
-  have hs := congrFun (ftConcatSlice_globalInitBasisBits hqD w b) (localConcatWitIdx L i)
-  dsimp [ftConcatSlice, ftConcatWitWire] at hs ⊢
-  rw [hs, mkStrideDataWitBits_wit]
-
-theorem globalInitBasisBits_injective {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) :
-    Function.Injective (globalInitBasisBits hqD) := by
-  intro u v h
-  funext b i
-  have hh := congrFun h (ftConcatWitWire hqD b i)
-  simpa only [globalInitBasisBits_wit] using hh
 
 theorem globalInitBasisBits_anc {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (w : Fin (ftConcatR D L) → Qubits (Fin (ftConcatCodeLen L)))
@@ -180,13 +148,6 @@ theorem expVal_ftConcatNoBasisPEPS_zero {D L : ℕ} (hD : 0 < D) (hqD : ftConcat
   expVal_abnHParent_abnPEPSVec_eq_zero hD (ftConcatAncCount D L)
     (isWirePartitionLayer_ftConcatVerifierLayersL false D L) hδ
     (globalInitBasisBits_initValid hqD w)
-
-theorem ftConcatNoBasisPEPS_orthogonal {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (δ : ℝ)
-    {w v : Fin (ftConcatR D L) → Qubits (Fin (ftConcatCodeLen L))} (h : w ≠ v) :
-    star (ftConcatNoBasisPEPS hqD δ w) ⬝ᵥ ftConcatNoBasisPEPS hqD δ v = 0 := by
-  unfold ftConcatNoBasisPEPS
-  rw [dotProduct_abnPEPSVec (isWirePartitionLayer_ftConcatVerifierLayersL false D L)]
-  exact dotProduct_abnBasisKet_of_ne ((globalInitBasisBits_injective hqD).ne h)
 
 end
 
