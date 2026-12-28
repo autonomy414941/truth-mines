@@ -81,8 +81,10 @@ statement starts with explicit local spaces and measures.
   the $Z$'s, by $r^2$. The exterior-square roots absorb that factor,
   while the roots of $\pi_i\times\pi_i^\vee$ are unchanged.
 * Use the positive line character on the top radical and its
-  inverse on the Whittaker side. The formal period uses this
-  consistent pair throughout. In `Kernel.lean`, `total_phase`
+  inverse on the Whittaker side. The literal printed pairing of
+  two positive characters would give $\psi(x)\psi(x)=\psi(2x)$
+  rather than $\psi(x)\psi(-x)=1$ on the top radical. The formal
+  period uses the opposite pair consistently throughout. In `Kernel.lean`, `total_phase`
   and `Lifts.kernel_value` combine the Whittaker shear and last
   additive factors into one oscillator: with the physical character
   written $\psi$ it is $\psi(-\lambda(d+\sum_i c_i y_i))$.
@@ -122,7 +124,7 @@ The argument of the physical section is the translate of the base
 point with matrices $\mathrm{diag}(1,B_i)^{-1}g_i$, paired columns
 $B_i^{-1}e_1$ and tensor $\tau^{-1}v_0\cdot(B_i)_i$.
 The character in (4.1.2) becomes $1/\tau$, hence the multiplier in
-(4.2.2) is $S^{t+D}$. The character (5.2.1) is
+(4.2.1) is $S^{t+D}$. The character (5.2.1) is
 
 $$
 |\nu|^{A}\prod_i|\det B_i|^{-C_i/2}
@@ -207,10 +209,13 @@ the row orders, inverse pivot product and $d/[c]$. This matches the
 logarithmic size estimates used in the proof of [G, Lemma 4.3];
 it equals one on compact unit data. The literal expression
 $1+\max$ in [G, §2.1], however, grows exponentially in valuation
-depth, not polynomially. No comparison by taking powers can convert
+depth, not polynomially. This display appears to omit a logarithm:
+[G, Lemma 4.3] uses $1+l\log q$ and the companion
+[Getz–Gu–Hsu, §2.3](https://arxiv.org/abs/2608.09446v2) explicitly
+uses a logarithmic size. No comparison by taking powers can convert
 our logarithmic bound to the literal exponential height. The claim
-therefore proves the logarithmic-height version only, not the
-literally stronger printed desideratum (4). In our normalization
+therefore proves the logarithmic-height version of (4), not the
+literally stronger printed desideratum. In our normalization
 each of the five height factors is bounded on supported frames by
 $1+M\log q$, where $M=\sum_i(T_i+\kappa_i)$; the rapid bound has
 constant one above a residue threshold depending only on the power.
@@ -323,7 +328,9 @@ $$
    `physical_minimum`, transfers the resulting Pythagorean identity
    to the actual physical norm and proves equality rigidity by
    `extension_unique`. Minimality is a concrete normalization
-   among all realizing sections, not an identification with the
+   among exactly the smooth, compact-invariant, integrally supported,
+   line-character-equivariant sections with the normalized periods
+   specified in the claim, not an identification with the
    Fourier-fixed basic function posited in [G].
 
 The exact Euler-product expression by itself might be produced by a
@@ -361,17 +368,23 @@ and the distinction between the naive and actual basic function in
 §1.4. Their approximate local section does not give the exact period
 with correction factor one. The closest related fiber transform
 construction is [Getz–Gu–Hsu, arXiv:2608.09446v2](https://arxiv.org/abs/2608.09446v2),
-(11.0.2) and Lemmas 11.3–11.4. The latter give support/decay
-and exact zeta integrals for the basic functions on individual
-affine bundles (Rankin–Selberg and standard factors). They do not
+(11.0.2), Lemmas 11.3–11.4 and Corollary 11.5. The lemmas give
+support/decay and exact zeta integrals for the basic functions on
+individual affine bundles (Rankin–Selberg and standard factors),
+and the corollary proves that they lie in the corresponding
+Schwartz space and are fixed by the single-fiber Fourier transform.
+They do not
 give the coupled 27-root tensor factor with the joint integral
 support constraints. The combined-fiber compatibility is also
 part of the remaining program in [G, §11.3]. Here the external
 delta is the exact full-product period with all those local
 support constraints and the proved logarithmic-height estimate;
-the square-norm minimum provides a normalization and the abstract
-spherical unitary action is a companion property, not a separate
-claim of external novelty. A full transform on the
+the square-norm minimum provides a normalization. The abstract
+spherical unitary action is a property of that same physical
+section in the spherical cyclic space, addressing a limited aspect
+of the program's Hilbert-space question. The general Gram-matrix
+construction is not a proof of the period or a separate claimed
+external result. A full transform on the
 general Schwartz space and a global functorial transfer are not
 asserted.
 
@@ -382,7 +395,7 @@ asserted.
 | `physicalSupport`, `physicalSmooth`, `physicalCompact`, `physicalRadical` | Explicit integral coordinate support, local constancy, compact action and line character; compare §§3.5–3.8 and 4.2, with the stated coordinate comparison. |
 | `physicalRapid` | Uniform rapid estimate in the logarithmic normalization above, related to (4) but not the literal exponential height in §2.1. |
 | `realizes`, `groupFormula`, `regular`, `descends`, shell sums | The exact local zeta period with the (7nA) factors, motivated by (8); inverse central character replaces the inconsistent printed dual input. The absolute and oscillatory convergence cones are separately stated. |
-| Norm and equality rigidity | An additional minimal-norm normalization of the possible realizing sections. |
+| Norm and equality rigidity | Minimal-norm normalization among the smooth, compact-invariant, integrally supported, line-character-equivariant sections with the prescribed periods. |
 | `unitaryModel` | Abstract spherical unitary action and involution; it does not prove the Schwartz-space Fourier-transform requirements (1)–(3). |
 
 The link with the algebraic source varieties is deliberately
