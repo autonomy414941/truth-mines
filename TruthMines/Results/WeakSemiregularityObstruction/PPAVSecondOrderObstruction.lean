@@ -44175,5 +44175,633 @@ private theorem d5CentralFamilyTranslate_inverse {U:Set PV} (hU:IsOpen U)
 
 end ActualCentralFamilyTranslation
 
+section ActualNormalPeriodMarkings
+
+local notation "PV" => AbelianCover 3
+private def d5SquareRealMark : Fin 3→Fin 3→ℤ :=
+  ![![2,-2,1],![0,2,-1],![0,0,1]]
+
+private def d5SquareImagMark : Fin 3→Fin 3→ℤ :=
+  ![![1,0,0],![1,1,0],![0,1,2]]
+
+private theorem d5SquareRealPeriod (j:Fin 3):
+    d5MovingDualPeriodB 0 (d5SquareRealMark j) 0=Pi.single j 1:=by
+  funext i
+  fin_cases j <;> fin_cases i <;>
+    norm_num [d5MovingDualPeriodB,d5SquareRealMark,ppavTwoPInt,ppavTwoQInt,Matrix.mulVec,dotProduct,
+      Fin.sum_univ_three,Matrix.one_apply,Pi.smul_apply,smul_eq_mul,Pi.add_apply,Pi.single_apply]
+
+private theorem d5SquareImagPeriod (j:Fin 3):
+    d5MovingDualPeriodB 0 0 (d5SquareImagMark j)=Pi.single j Complex.I:=by
+  funext i
+  fin_cases j <;> fin_cases i <;>
+    norm_num [d5MovingDualPeriodB,d5SquareImagMark,ppavTwoPInt,ppavTwoQInt,Matrix.mulVec,dotProduct,
+      Fin.sum_univ_three,Matrix.one_apply,Pi.smul_apply,smul_eq_mul,Pi.add_apply,Pi.single_apply] <;> ring
+
+private theorem d5SquareRealVelocity:d5DualPeriodVelocity 0=0:=by
+  funext i
+  simp [d5DualPeriodVelocity,Matrix.mulVec,dotProduct]
+
+private theorem d5SquareImagVelocity (j:Fin 3) (r:Fin 3):
+    d5DualPeriodVelocity (d5SquareImagMark j) r=d5NormalizedVelocity r j:=by
+  fin_cases j <;> fin_cases r <;>
+    norm_num [d5DualPeriodVelocity,d5SquareImagMark,ppavTwoQInt,d5NormalizedVelocity,
+      Matrix.mulVec,dotProduct,Fin.sum_univ_three,Pi.smul_apply,smul_eq_mul]
+
+private theorem d5SquareImagVelocity_active (j:Fin 3):
+    d5DualPeriodVelocity (d5SquareImagMark j) j=0:=by
+  rw [d5SquareImagVelocity]
+  fin_cases j <;> rfl
+
+private def d5GluedImagMark (n:Fin 6):Fin 3→ℤ:=
+  if n=5 then ![1,1,1] else 0
+
+private def d5CrossingRealMark (n:Fin 6):Fin 3→ℤ:=
+  ![![1,-2,1],![0,1,-1],![-1,1,0],![1,-2,1],![0,1,-1],![-1,1,0]] n
+
+/-- The exact normalized lattice shifts for the six central glued points
+and the six additional half-period crossings. The latter differ from the
+former only by a real dual period, hence have the same moving velocity. -/
+private theorem d5GluedPeriod_mark (n:Fin 6):
+    d5ProbePointB n (d5NodePlusParameter n)-d5ProbePointB (d5NodeNext n) (d5NodeNextParameter n)=
+      d5MovingDualPeriodB 0 0 (d5GluedImagMark n):=by
+  funext r
+  fin_cases n <;> fin_cases r <;>
+    norm_num [d5ProbePointB,d5NodePlusParameter,d5NodeNextParameter,d5NodePlusU,d5NodePlusV,
+      d5NodeNextU,d5NodeNextV,d5NodeNext,d5GluedImagMark,d5MovingDualPeriodB,
+      ppavTwoPInt,ppavTwoQInt,Matrix.mulVec,dotProduct,Fin.sum_univ_three,Matrix.one_apply,
+      Pi.smul_apply,smul_eq_mul,Pi.add_apply,Pi.sub_apply] <;> ring
+
+private theorem d5CrossingPeriod_mark (n:Fin 6):
+    d5ProbePointB n (d5NodePlusParameter n+1/2)-d5ProbePointB (d5NodeNext n) (d5NodeNextParameter n+1/2)=
+      d5MovingDualPeriodB 0 (d5CrossingRealMark n) (d5GluedImagMark n):=by
+  funext r
+  fin_cases n <;> fin_cases r <;>
+    norm_num [d5ProbePointB,d5NodePlusParameter,d5NodeNextParameter,d5NodePlusU,d5NodePlusV,
+      d5NodeNextU,d5NodeNextV,d5NodeNext,d5GluedImagMark,d5CrossingRealMark,d5MovingDualPeriodB,
+      ppavTwoPInt,ppavTwoQInt,Matrix.mulVec,dotProduct,Fin.sum_univ_three,Matrix.one_apply,
+      Pi.smul_apply,smul_eq_mul,Pi.add_apply,Pi.sub_apply] <;> ring
+
+end ActualNormalPeriodMarkings
+
+
+section ActualCentralTranslationAlgebra
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "CD" => D.toCentralCechFrameData
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxHeartbeats 200000
+
+omit [Fintype I] in
+private theorem d5CentralFamilyTranslate_add {U:Set PV} (hU:IsOpen U)
+    {f g:PV→I→PV→Fin 4→d5JetRing}
+    (hf:d5CentralDualJetFamilyOK CD U f) (hg:d5CentralDualJetFamilyOK CD U g)
+    (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5CentralFamilyTranslate D a b (f+g) p=
+      d5CentralFamilyTranslate D a b f p+d5CentralFamilyTranslate D a b g p:=by
+  let F:=d5ActualDualJetMoving D f
+  let G:=d5ActualDualJetMoving D g
+  have e:d5ActualDualJetMoving D (f+g)=F+G:=
+    funext (d5ActualDualJetMoving_add D f g)
+  unfold d5CentralFamilyTranslate
+  rw [e]
+  have ht:=d5MovingFamilyTranslate_add D a b hU (d5ActualDualJetMoving_OK D hU hf)
+    (d5ActualDualJetMoving_OK D hU hg) p hp
+  exact (d5ActualDualJetCentralize_local D _ _ p ht).trans
+    (d5ActualDualJetCentralize_add D _ _ p)
+
+omit [Fintype I] in
+private theorem d5CentralFamilyTranslate_zero (p:PV):
+    d5CentralFamilyTranslate D a b (0:PV→I→PV→Fin 4→d5JetRing) p=0:=by
+  have hZ:d5CentralDualJetFamilyOK CD (Set.univ:Set PV) (0:PV→I→PV→Fin 4→d5JetRing):=
+    (d5OpenCentralJetFamily.zero CD Set.univ).ok
+  have h:=d5CentralFamilyTranslate_add D a b isOpen_univ hZ hZ p (Set.mem_univ _)
+  have h':d5CentralFamilyTranslate D a b (0:PV→I→PV→Fin 4→d5JetRing) p=
+      d5CentralFamilyTranslate D a b 0 p+d5CentralFamilyTranslate D a b 0 p:=by simpa only [add_zero] using h
+  exact add_left_cancel (a:=d5CentralFamilyTranslate D a b (0:PV→I→PV→Fin 4→d5JetRing) p)
+    (h'.symm.trans (add_zero _).symm)
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.translate_neg {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily CD U) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    ((F.neg CD hU).translate D a b hU).f p= -((F.translate D a b hU).f p):=by
+  have h:=d5CentralFamilyTranslate_add D a b hU (F.neg CD hU).ok F.ok p hp
+  have e:(F.neg CD hU).f+F.f=0:=neg_add_cancel F.f
+  rw [e,d5CentralFamilyTranslate_zero D a b p] at h
+  apply eq_neg_of_add_eq_zero_left
+  exact h.symm
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.translate_sub {U:Set PV} (hU:IsOpen U)
+    (F G:d5OpenCentralJetFamily CD U) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    ((F.sub CD hU G).translate D a b hU).f p=
+      (F.translate D a b hU).f p-(G.translate D a b hU).f p:=by
+  change d5CentralFamilyTranslate D a b (F.f+(G.neg CD hU).f) p=_
+  rw [d5CentralFamilyTranslate_add D a b hU F.ok (G.neg CD hU).ok p hp]
+  rw [sub_eq_add_neg]
+  exact congrArg (fun z=>(F.translate D a b hU).f p+z)
+    (d5OpenCentralJetFamily.translate_neg D a b hU G p hp)
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.translate_normDeriv {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily CD U) (j:Fin 3) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    ((F.normDeriv D hU j).translate D a b hU).f p=
+      ((F.translate D a b hU).normDeriv D (d5ParamShiftDomain_open s hU) j).f p:=by
+  fin_cases j
+  · exact d5CentralFamilyTranslate_D D a b hU F.ok 0 p hp
+  · change d5CentralFamilyTranslate D a b ((F.deriv D hU 0).f+(F.deriv D hU 1).f) p=_
+    rw [d5CentralFamilyTranslate_add D a b hU (F.deriv D hU 0).ok (F.deriv D hU 1).ok p hp]
+    change d5CentralFamilyTranslate D a b (d5ConjugatedRelativeJetFun D 0 F.f) p+
+      d5CentralFamilyTranslate D a b (d5ConjugatedRelativeJetFun D 1 F.f) p=_
+    rw [d5CentralFamilyTranslate_D D a b hU F.ok 0 p hp,
+      d5CentralFamilyTranslate_D D a b hU F.ok 1 p hp]
+    rfl
+  · let F₁:=F.deriv D hU 1
+    let F₂:=F.deriv D hU 2
+    change d5CentralFamilyTranslate D a b ((F₁.f+F₂.f)+F₂.f) p=_
+    change d5CentralFamilyTranslate D a b ((F₁.add CD hU F₂).f+F₂.f) p=_
+    rw [d5CentralFamilyTranslate_add D a b hU (F₁.add CD hU F₂).ok F₂.ok p hp]
+    change d5CentralFamilyTranslate D a b (F₁.f+F₂.f) p+d5CentralFamilyTranslate D a b F₂.f p=_
+    rw [d5CentralFamilyTranslate_add D a b hU F₁.ok F₂.ok p hp]
+    change d5CentralFamilyTranslate D a b (d5ConjugatedRelativeJetFun D 1 F.f) p+
+      d5CentralFamilyTranslate D a b (d5ConjugatedRelativeJetFun D 2 F.f) p+
+      d5CentralFamilyTranslate D a b (d5ConjugatedRelativeJetFun D 2 F.f) p=_
+    rw [d5CentralFamilyTranslate_D D a b hU F.ok 1 p hp,
+      d5CentralFamilyTranslate_D D a b hU F.ok 2 p hp]
+    rfl
+
+omit [Fintype I] in
+private theorem d5CentralFamilyTranslate_scalar {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing}
+    (hf:d5CentralDualJetFamilyOK CD U f)
+    (c:PV→d5JetRing) (hc:∀ _w:PV,d5JetCRSmooth (U×ˢ(Set.univ:Set PV)) (fun q=>c q.1))
+    (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5CentralFamilyTranslate D a b (fun q=>c q • f q) p=
+      d5JetParamTranslate v (fun q:PV×PV=>c q.1) (p+s,0) • d5CentralFamilyTranslate D a b f p:=by
+  let F:=d5ActualDualJetMoving D f
+  let c':PV→d5JetRing:=fun q=>d5JetParamTranslate v (fun u:PV×PV=>c u.1) (q+s,0)
+  have he:d5ActualDualJetMoving D (fun q=>c q • f q)=fun q=>c q • F q:=
+    funext (d5ActualDualJetMoving_smul D f c)
+  unfold d5CentralFamilyTranslate
+  rw [he]
+  have h:=d5MovingFamilyTranslate_scalar D a b hU (d5ActualDualJetMoving_OK D hU hf) c hc p hp
+  exact (d5ActualDualJetCentralize_local D _ (fun q=>c' q • d5MovingFamilyTranslate a b F q) p h).trans
+    (d5ActualDualJetCentralize_smul D (d5MovingFamilyTranslate a b F) c' p)
+
+end ActualCentralTranslationAlgebra
+
+section ActualRelativeTranslation
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "CD" => D.toCentralCechFrameData
+local notation "s" => d5MovingDualPeriodB 0 a b
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxHeartbeats 200000
+
+private def d5RelativeFamilyTriple.translate {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D (d5ParamShiftDomain s U):=
+  (F.1.translate D a b hU,F.2.1.translate D a b hU,F.2.2.translate D a b hU)
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.translate_diff1 {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    let T:=(F.diff1 D hU).translate D a b hU
+    let E:=(F.translate D a b hU).diff1 D (d5ParamShiftDomain_open s hU)
+    T.1.f p=E.1.f p ∧ T.2.1.f p=E.2.1.f p ∧ T.2.2.f p=E.2.2.f p:=by
+  dsimp [d5RelativeFamilyTriple.translate,d5RelativeFamilyTriple.diff1]
+  constructor
+  · rw [d5OpenCentralJetFamily.translate_sub D a b hU _ _ p hp,
+      d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp,
+      d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp]
+    simp only [d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add,d5OpenCentralJetFamily.neg,Pi.add_apply,Pi.neg_apply,sub_eq_add_neg]
+  · constructor
+    · rw [d5OpenCentralJetFamily.translate_sub D a b hU _ _ p hp,
+        d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp,
+        d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp]
+      simp only [d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add,d5OpenCentralJetFamily.neg,Pi.add_apply,Pi.neg_apply,sub_eq_add_neg]
+    · rw [d5OpenCentralJetFamily.translate_sub D a b hU _ _ p hp,
+        d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp,
+        d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp]
+      simp only [d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add,d5OpenCentralJetFamily.neg,Pi.add_apply,Pi.neg_apply,sub_eq_add_neg]
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.translate_diff2 {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    ((F.diff2 D hU).translate D a b hU).f p=
+      ((F.translate D a b hU).diff2 D (d5ParamShiftDomain_open s hU)).f p:=by
+  unfold d5RelativeFamilyTriple.diff2
+  let G:=(F.2.2.normDeriv D hU 0).sub CD hU (F.2.1.normDeriv D hU 1)
+  let H:=F.1.normDeriv D hU 2
+  have he:=d5CentralFamilyTranslate_add D a b hU G.ok H.ok p hp
+  change d5CentralFamilyTranslate D a b (G.f+H.f) p=_
+  rw [he]
+  change (G.translate D a b hU).f p+(H.translate D a b hU).f p=_
+  unfold G H
+  rw [d5OpenCentralJetFamily.translate_sub D a b hU _ _ p hp,
+    d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp,
+    d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp,
+    d5OpenCentralJetFamily.translate_normDeriv D a b hU _ _ p hp]
+  simp only [d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add,d5OpenCentralJetFamily.neg,Pi.add_apply,Pi.neg_apply,sub_eq_add_neg,d5RelativeFamilyTriple.translate]
+
+omit [Fintype I] in
+private theorem d5RelativeFamilyTriple.Closed.translate {U:Set PV} (hU:IsOpen U)
+    (F:d5RelativeFamilyTriple D U) (hF:F.Closed D hU):
+    (F.translate D a b hU).Closed D (d5ParamShiftDomain_open s hU):=by
+  intro q hq
+  rw [←d5RelativeFamilyTriple.translate_diff2 D a b hU F q hq]
+  change d5CentralFamilyTranslate D a b (F.diff2 D hU).f q=0
+  exact (d5CentralFamilyTranslate_congr D a b hU (F.diff2 D hU).ok
+    (d5OpenCentralJetFamily.zero CD U).ok hF q hq).trans
+    (d5CentralFamilyTranslate_zero D a b q)
+
+end ActualRelativeTranslation
+
+
+section ActualTranslationClassEquality
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "CD" => D.toCentralCechFrameData
+local notation "s" => d5MovingDualPeriodB 0 a b
+set_option maxHeartbeats 3200000
+set_option synthInstance.maxHeartbeats 250000
+
+private theorem d5RelativeFamilyTriple.translate_restrict_germ {U V:Set PV} (hU:IsOpen U)
+    (hV:IsOpen V) (hVU:V⊆U) (F:d5RelativeFamilyTriple D U)
+    (p:PV) (hp:p∈d5ParamShiftDomain s V):
+    ((F.restrict D hVU).translate D a b hV).germAt D (d5ParamShiftDomain_open s hV) p hp=
+      (F.translate D a b hU).germAt D (d5ParamShiftDomain_open s hU) p (hVU hp):=by
+  let h:d5ParamShiftDomain s V⊆d5ParamShiftDomain s U:=fun _ h=>hVU h
+  have he:(F.restrict D hVU).translate D a b hV=
+      (F.translate D a b hU).restrict D h:=by rfl
+  rw [he,d5RelativeFamilyTriple.restrict_germ]
+
+/-- A genuine local cohomology relation is preserved under a moving dual
+period: lift its boundary to a family, translate the family and the
+boundary, and use the commuting relative Koszul differential. -/
+private theorem d5RelativeFamilyTriple.translate_class_eq {U:Set PV} (hU:IsOpen U)
+    (A B:d5RelativeFamilyTriple D U) (hA:A.Closed D hU) (hB:B.Closed D hU)
+    (q:PV) (hq:q∈d5ParamShiftDomain s U)
+    (he:A.classAt D hU hA (q+s) hq=B.classAt D hU hB (q+s) hq):
+    (A.translate D a b hU).classAt D (d5ParamShiftDomain_open s hU)
+      (hA.translate D a b hU A) q hq=
+      (B.translate D a b hU).classAt D (d5ParamShiftDomain_open s hU)
+      (hB.translate D a b hU B) q hq:=by
+  let p:=q+s
+  obtain ⟨u,hu⟩:=(d5RelativeFamilyTriple.class_eq_iff_boundary D hU A B hA hB p hq).mp he
+  obtain ⟨V,hV,hpV,T,hT⟩:=d5RelativeFamilyTriple.rep D p u
+  let W:=U∩V
+  let hW:=hU.inter hV
+  let hpW:p∈W:=⟨hq,hpV⟩
+  let hWU:W⊆U:=Set.inter_subset_left
+  let hWV:W⊆V:=Set.inter_subset_right
+  let Aw:=A.restrict D hWU
+  let Bw:=B.restrict D hWU
+  let Tw:=T.restrict D hWV
+  let G:=Tw.diff1 D hW
+  let H:=Aw.sub D hW Bw
+  have hGH:G.germAt D hW p hpW=H.germAt D hW p hpW:=by
+    dsimp [G,H]
+    rw [d5RelativeFamilyTriple.diff1_germ,d5RelativeFamilyTriple.sub_germ]
+    simp only [Tw,Aw,Bw,d5RelativeFamilyTriple.restrict_germ D hU,
+      d5RelativeFamilyTriple.restrict_germ D hV,hT,hu]
+  obtain ⟨E,hE,hpE,hEW,hEq⟩:=d5RelativeFamilyTriple.germEquality_near D hW G H p hpW hGH
+  let W':=d5ParamShiftDomain s W
+  let E':=d5ParamShiftDomain s E
+  let hW':=d5ParamShiftDomain_open s hW
+  let hE':=d5ParamShiftDomain_open s hE
+  let hE'W':E'⊆W':=fun _ h=>hEW h
+  let A':=Aw.translate D a b hW
+  let B':=Bw.translate D a b hW
+  let T':=Tw.translate D a b hW
+  let G':=T'.diff1 D hW'
+  let H':=A'.sub D hW' B'
+  have hlocal (z:PV) (hz:z∈E'):
+      G'.1.f z=H'.1.f z∧G'.2.1.f z=H'.2.1.f z∧G'.2.2.f z=H'.2.2.f z:=by
+    have hh:=d5RelativeFamilyTriple.translate_diff1 D a b hW Tw z (hE'W' hz)
+    have e₀:=d5CentralFamilyTranslate_congr D a b hE (G.1.restrict CD hEW).ok
+      (H.1.restrict CD hEW).ok (fun x hx=>(hEq x hx).1) z hz
+    have e₁:=d5CentralFamilyTranslate_congr D a b hE (G.2.1.restrict CD hEW).ok
+      (H.2.1.restrict CD hEW).ok (fun x hx=>(hEq x hx).2.1) z hz
+    have e₂:=d5CentralFamilyTranslate_congr D a b hE (G.2.2.restrict CD hEW).ok
+      (H.2.2.restrict CD hEW).ok (fun x hx=>(hEq x hx).2.2) z hz
+    change (G.1.translate D a b hW).f z=(H.1.translate D a b hW).f z at e₀
+    change (G.2.1.translate D a b hW).f z=(H.2.1.translate D a b hW).f z at e₁
+    change (G.2.2.translate D a b hW).f z=(H.2.2.translate D a b hW).f z at e₂
+    have e₀':(H.1.translate D a b hW).f z=H'.1.f z:=by
+      simpa only [H,H',A',B',d5RelativeFamilyTriple.sub,d5RelativeFamilyTriple.translate,d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add,d5OpenCentralJetFamily.neg,Pi.add_apply,Pi.neg_apply,sub_eq_add_neg] using
+        d5OpenCentralJetFamily.translate_sub D a b hW Aw.1 Bw.1 z (hE'W' hz)
+    have e₁':(H.2.1.translate D a b hW).f z=H'.2.1.f z:=by
+      simpa only [H,H',A',B',d5RelativeFamilyTriple.sub,d5RelativeFamilyTriple.translate,d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add,d5OpenCentralJetFamily.neg,Pi.add_apply,Pi.neg_apply,sub_eq_add_neg] using
+        d5OpenCentralJetFamily.translate_sub D a b hW Aw.2.1 Bw.2.1 z (hE'W' hz)
+    have e₂':(H.2.2.translate D a b hW).f z=H'.2.2.f z:=by
+      simpa only [H,H',A',B',d5RelativeFamilyTriple.sub,d5RelativeFamilyTriple.translate,d5OpenCentralJetFamily.sub,d5OpenCentralJetFamily.add,d5OpenCentralJetFamily.neg,Pi.add_apply,Pi.neg_apply,sub_eq_add_neg] using
+        d5OpenCentralJetFamily.translate_sub D a b hW Aw.2.2 Bw.2.2 z (hE'W' hz)
+    exact ⟨hh.1.symm.trans (e₀.trans e₀'),hh.2.1.symm.trans (e₁.trans e₁'),
+      hh.2.2.symm.trans (e₂.trans e₂')⟩
+  have hqE:q∈E':=hpE
+  have hqW:q∈W':=hpW
+  have hG'H':(G'.restrict D hE'W').germAt D hE' q hqE=
+      (H'.restrict D hE'W').germAt D hE' q hqE:=
+    d5RelativeFamilyTriple.germEquality_of_local D hE' _ _ q hqE hlocal
+  rw [d5RelativeFamilyTriple.restrict_germ D hW',d5RelativeFamilyTriple.restrict_germ D hW'] at hG'H'
+  change (T'.diff1 D hW').germAt D hW' q (hE'W' hqE)=
+    (A'.sub D hW' B').germAt D hW' q (hE'W' hqE) at hG'H'
+  rw [d5RelativeFamilyTriple.diff1_germ,d5RelativeFamilyTriple.sub_germ] at hG'H'
+  have hAg:=d5RelativeFamilyTriple.translate_restrict_germ D a b hU hW hWU A q hpW
+  have hBg:=d5RelativeFamilyTriple.translate_restrict_germ D a b hU hW hWU B q hpW
+  change A'.germAt D hW' q hqW=(A.translate D a b hU).germAt D (d5ParamShiftDomain_open s hU) q hq at hAg
+  change B'.germAt D hW' q hqW=(B.translate D a b hU).germAt D (d5ParamShiftDomain_open s hU) q hq at hBg
+  rw [hAg,hBg] at hG'H'
+  exact (d5RelativeFamilyTriple.class_eq_iff_boundary D (d5ParamShiftDomain_open s hU)
+    (A.translate D a b hU) (B.translate D a b hU) (hA.translate D a b hU A)
+    (hB.translate D a b hU B) q hq).mpr ⟨T'.germAt D hW' q hqW,hG'H'⟩
+
+private theorem d5RelativeFamilyTriple.translate_inverse_germ {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
+    let W:=d5ParamShiftDomain s U
+    let hW:=d5ParamShiftDomain_open s hU
+    let s':=d5MovingDualPeriodB 0 (-a) (-b)
+    let W':=d5ParamShiftDomain s' W
+    let hW':=d5ParamShiftDomain_open s' hW
+    let hp':p∈W':=by
+      change p+s'+s∈U
+      rwa [show s' = -s from d5MovingDualPeriod_neg a b 0,neg_add_cancel_right]
+    ((A.translate D a b hU).translate D (-a) (-b) hW).germAt D hW' p hp'=A.germAt D hU p hp:=by
+  dsimp only
+  let W:=d5ParamShiftDomain s U
+  let hW:=d5ParamShiftDomain_open s hU
+  let s':=d5MovingDualPeriodB 0 (-a) (-b)
+  let W':=d5ParamShiftDomain s' W
+  let hW':=d5ParamShiftDomain_open s' hW
+  let hU' : U⊆W':=fun r hr=>by
+    change r+s'+s∈U
+    rwa [show s' = -s from d5MovingDualPeriod_neg a b 0,neg_add_cancel_right]
+  let A':=(A.translate D a b hU).translate D (-a) (-b) hW
+  have h:=d5RelativeFamilyTriple.germEquality_of_local D hU (A'.restrict D hU') A p hp
+    (fun q hq=>⟨d5CentralFamilyTranslate_inverse D a b hU A.1.ok q hq,
+      d5CentralFamilyTranslate_inverse D a b hU A.2.1.ok q hq,
+      d5CentralFamilyTranslate_inverse D a b hU A.2.2.ok q hq⟩)
+  rw [d5RelativeFamilyTriple.restrict_germ D hW'] at h
+  exact h
+
+end ActualTranslationClassEquality
+
+
+section ActualFamilyPairRelations
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1600000
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private def d5CubicCoeffFamily.smul {U:Set PV} (F:d5CubicCoeffFamily U)
+    (hU:IsOpen U) (A:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
+  A.cubic D hU F.smooth₀ F.smooth₁ F.smooth₂
+
+private theorem d5CubicCoeffFamily.smul_closed {U:Set PV} (F:d5CubicCoeffFamily U)
+    (hU:IsOpen U) (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU):
+    (F.smul D hU A).Closed D hU:=
+  hA.cubic D hU F.smooth₀ F.smooth₁ F.smooth₂ A
+
+private theorem d5CubicCoeffFamily.smul_class {U:Set PV} (F:d5CubicCoeffFamily U)
+    (hU:IsOpen U) (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU)
+    (p:PV) (hp:p∈U):
+    (F.smul D hU A).classAt D hU (F.smul_closed D hU A hA) p hp=
+      F.at hU p hp • A.classAt D hU hA p hp:=
+  d5RelativeFamilyTriple.classAt_cubic D hU F.smooth₀ F.smooth₁ F.smooth₂ A hA p hp
+
+end ActualFamilyPairRelations
+
+
+section ActualCubicScalarFamilyFunctions
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5CentralCechFrameData I)
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxHeartbeats 200000
+
+private def d5CubicCoeffFamily.jet {U:Set PV} (F:d5CubicCoeffFamily U) (q:PV):d5JetRing:=
+  d5JetPack (F.c₀ q,F.c₁ q,F.c₂ q)
+
+private theorem d5CubicCoeffFamily.jet_CR {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U):
+    d5JetCRSmooth (U×ˢ(Set.univ:Set PV)) (fun q=>F.jet q.1):=
+  d5JetCR_pack (d5CR_parameter_scalar hU F.smooth₀)
+    (d5CR_parameter_scalar hU F.smooth₁) (d5CR_parameter_scalar hU F.smooth₂)
+
+private def d5OpenCentralJetFamily.cubic {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (A:d5OpenCentralJetFamily D U):d5OpenCentralJetFamily D U:=
+  ((A.scale D hU F.smooth₀).add D hU ((A.scale D hU F.smooth₁).shift D)).add D hU
+    (((A.scale D hU F.smooth₂).shift D).shift D)
+
+omit [Fintype I] in
+private theorem d5OpenCentralJetFamily.cubic_f {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (A:d5OpenCentralJetFamily D U):
+    (A.cubic D hU F).f=fun q=>F.jet q • A.f q:=by
+  funext q i w k
+  unfold d5OpenCentralJetFamily.cubic
+  simp only [d5OpenCentralJetFamily.add,Pi.add_apply,d5OpenCentralJetFamily.shift_f,
+    d5OpenCentralJetFamily.scale_f,Pi.smul_apply,smul_eq_mul,d5CubicCoeffFamily.jet,d5JetPack_eq]
+  ring
+
+end ActualCubicScalarFamilyFunctions
+
+section ActualTranslatedCubicRelations
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "CD" => D.toCentralCechFrameData
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+set_option maxHeartbeats 2700000
+set_option synthInstance.maxHeartbeats 220000
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private theorem d5RelativeFamilyTriple.translate_cubic_compat {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (G:d5CubicCoeffFamily (d5ParamShiftDomain s U))
+    (A:d5RelativeFamilyTriple D U) (q:PV) (hq:q∈d5ParamShiftDomain s U)
+    (hscalar:∀ q∈d5ParamShiftDomain s U,
+      d5JetParamTranslate v (fun r:PV×PV=>F.jet r.1) (q+s,0)=G.jet q):
+    ((F.smul D hU A).translate D a b hU).germAt D (d5ParamShiftDomain_open s hU) q hq=
+      (G.smul D (d5ParamShiftDomain_open s hU) (A.translate D a b hU)).germAt D
+        (d5ParamShiftDomain_open s hU) q hq:=by
+  let hW:=d5ParamShiftDomain_open s hU
+  apply d5RelativeFamilyTriple.germEquality_of_local
+  intro p hp
+  have h (B:d5OpenCentralJetFamily CD U):
+      ((B.cubic CD hU F).translate D a b hU).f p=
+        ((B.translate D a b hU).cubic CD hW G).f p:=by
+    change d5CentralFamilyTranslate D a b (B.cubic CD hU F).f p=
+      ((B.translate D a b hU).cubic CD hW G).f p
+    rw [d5OpenCentralJetFamily.cubic_f,d5OpenCentralJetFamily.cubic_f]
+    rw [d5CentralFamilyTranslate_scalar D a b hU B.ok F.jet (fun _=>F.jet_CR hU) p hp,hscalar p hp]
+    rfl
+  exact ⟨h A.1,h A.2.1,h A.2.2⟩
+
+private theorem d5RelativeFamilyTriple.translate_zero_germ {U:Set PV} (hU:IsOpen U)
+    (q:PV) (hq:q∈d5ParamShiftDomain s U):
+    ((d5RelativeFamilyTriple.zero D U).translate D a b hU).germAt D
+      (d5ParamShiftDomain_open s hU) q hq=0:=by
+  let W:=d5ParamShiftDomain s U
+  let hW:=d5ParamShiftDomain_open s hU
+  have h:=d5RelativeFamilyTriple.germEquality_of_local D hW
+    ((d5RelativeFamilyTriple.zero D U).translate D a b hU) (d5RelativeFamilyTriple.zero D W) q hq
+    (fun r hr=>⟨d5CentralFamilyTranslate_zero D a b r,d5CentralFamilyTranslate_zero D a b r,
+      d5CentralFamilyTranslate_zero D a b r⟩)
+  exact h.trans (d5RelativeFamilyTriple.zero_germ D hW q hq)
+
+private theorem d5CubicCoeffFamily.translate_annihilator {U:Set PV} (hU:IsOpen U)
+    (F:d5CubicCoeffFamily U) (G:d5CubicCoeffFamily (d5ParamShiftDomain s U))
+    (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU) (q:PV) (hq:q∈d5ParamShiftDomain s U)
+    (hscalar:∀ q∈d5ParamShiftDomain s U,
+      d5JetParamTranslate v (fun r:PV×PV=>F.jet r.1) (q+s,0)=G.jet q)
+    (hAnn:F.at hU (q+s) hq • A.classAt D hU hA (q+s) hq=0):
+    G.at (d5ParamShiftDomain_open s hU) q hq •
+      (A.translate D a b hU).classAt D (d5ParamShiftDomain_open s hU)
+        (hA.translate D a b hU A) q hq=0:=by
+  let W:=d5ParamShiftDomain s U
+  let hW:=d5ParamShiftDomain_open s hU
+  let FA:=F.smul D hU A
+  let hFA:=F.smul_closed D hU A hA
+  let Z:=d5RelativeFamilyTriple.zero D U
+  let hZ:=d5RelativeFamilyTriple.zero_closed D hU
+  have he:FA.classAt D hU hFA (q+s) hq=Z.classAt D hU hZ (q+s) hq:=
+    (d5CubicCoeffFamily.smul_class D F hU A hA (q+s) hq).trans
+      (hAnn.trans (d5RelativeFamilyTriple.zero_class D hU (q+s) hq).symm)
+  have he' :=d5RelativeFamilyTriple.translate_class_eq D a b hU FA Z hFA hZ q hq he
+  have hg:=d5RelativeFamilyTriple.translate_cubic_compat D a b hU F G A q hq hscalar
+  have hz:=d5RelativeFamilyTriple.translate_zero_germ D a b hU q hq
+  let A':=A.translate D a b hU
+  let hA':=hA.translate D a b hU A
+  let GA:=G.smul D hW A'
+  let hGA:=G.smul_closed D hW A' hA'
+  have eGA:(FA.translate D a b hU).classAt D hW (hFA.translate D a b hU FA) q hq=
+    GA.classAt D hW hGA q hq:=by
+    unfold d5RelativeFamilyTriple.classAt
+    apply congrArg Submodule.Quotient.mk
+    apply Subtype.ext
+    exact hg
+  have eZ:(Z.translate D a b hU).classAt D hW (hZ.translate D a b hU Z) q hq=0:=by
+    unfold d5RelativeFamilyTriple.classAt
+    have hsub:(⟨(Z.translate D a b hU).germAt D hW q hq,by
+        rw [←d5RelativeKoszul2_Toeplitz D q]
+        exact (hZ.translate D a b hU Z).germ D hW _ q hq⟩:
+        LinearMap.ker (d5TripleDiff _ _ _))=0:=Subtype.ext hz
+    rw [hsub]
+    rfl
+  exact (d5CubicCoeffFamily.smul_class D G hW A' hA' q hq).symm.trans
+    (eGA.symm.trans (he'.trans eZ))
+
+end ActualTranslatedCubicRelations
+
+
+section ActualTranslatedReductionNonzero
+
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "CD" => D.toCentralCechFrameData
+local notation "s" => d5MovingDualPeriodB 0 a b
+set_option maxHeartbeats 2400000
+set_option synthInstance.maxHeartbeats 200000
+private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
+  d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
+
+private def d5CubicCoeffFamily.topParam (U:Set PV):d5CubicCoeffFamily U:=
+  ⟨0,0,1,⟨contDiffOn_const,differentiableOn_const 0⟩,
+    ⟨contDiffOn_const,differentiableOn_const 0⟩,⟨contDiffOn_const,differentiableOn_const 1⟩⟩
+
+private theorem d5CubicCoeffFamily.topParam_at {U:Set PV} (hU:IsOpen U) (p:PV) (hp:p∈U):
+    (d5CubicCoeffFamily.topParam U).at hU p hp=d5CubicParam (RR p)^2:=by
+  unfold d5CubicCoeffFamily.topParam d5CubicCoeffFamily.at d5CubicAt
+  have h0:d5CoeffAt hU (a:=(0:PV→ℂ)) ⟨contDiffOn_const,differentiableOn_const 0⟩ p hp=0:=rfl
+  have h1:d5CoeffAt hU (a:=(1:PV→ℂ)) ⟨contDiffOn_const,differentiableOn_const 1⟩ p hp=1:=rfl
+  simp only [h0,h1,map_zero,map_one,mul_zero,add_zero,mul_one,zero_add]
+
+private theorem d5CubicCoeffFamily.topParam_jet {U:Set PV} (p:PV):
+    (d5CubicCoeffFamily.topParam U).jet p=d5JetT^2:=by
+  simp [d5CubicCoeffFamily.topParam,d5CubicCoeffFamily.jet,d5JetPack_eq]
+
+private theorem d5JetParamTranslate_const (v:PV) (c:d5JetRing) (q:PV×PV):
+    d5JetParamTranslate v (fun _=>c) q=c:=by
+  have hd (a:ℂ):d5ParamDir v (fun _:PV×PV=>a)=(fun _=>0):=by
+    funext x
+    simp only [d5ParamDir,fderiv_const_apply,_root_.zero_apply]
+  simp only [d5JetParamTranslate,hd,add_zero,mul_zero]
+  exact d5JetPack_unpack c
+
+/-- The moving-period map preserves the nonzero central class of a
+relative cohomology family. It follows from actual invertibility of
+the translated cochains and the injective top inclusion. -/
+private theorem d5RelativeFamilyTriple.translate_reduction_ne {U:Set PV} (hU:IsOpen U)
+    (A:d5RelativeFamilyTriple D U) (hA:A.Closed D hU) (q:PV) (hq:q∈d5ParamShiftDomain s U)
+    (hne:d5ActualRelativeReduction D (q+s) (A.classAt D hU hA (q+s) hq)≠0):
+    d5ActualRelativeReduction D q ((A.translate D a b hU).classAt D
+      (d5ParamShiftDomain_open s hU) (hA.translate D a b hU A) q hq)≠0:=by
+  let p:=q+s
+  let W:=d5ParamShiftDomain s U
+  let hW:=d5ParamShiftDomain_open s hU
+  let C:=A.translate D a b hU
+  let hC:=hA.translate D a b hU A
+  let s':=d5MovingDualPeriodB 0 (-a) (-b)
+  let W':=d5ParamShiftDomain s' W
+  let hW':=d5ParamShiftDomain_open s' hW
+  have hps:p+s'=q:=by
+    change q+s+s'=q
+    rw [show s' = -s from d5MovingDualPeriod_neg a b 0,add_neg_cancel_right]
+  let hp':p∈W':=by change p+s'∈W;rw [hps];exact hq
+  intro hz
+  have hz':d5ActualRelativeCentralReduce D q (C.classAt D hW hC q hq)=0:=
+    (d5ActualRelativeCentralReduce_zero_iff D q _).mpr hz
+  have hann:d5CubicParam (RR q)^2 • C.classAt D hW hC q hq=0:=
+    (d5ActualRelativeTop_reduce D q _).symm.trans
+      ((congrArg (d5ActualRelativeTop D q) hz').trans (map_zero _))
+  let F:=d5CubicCoeffFamily.topParam W
+  let G:=d5CubicCoeffFamily.topParam W'
+  have he (x:PV) (hx:x∈W) (h:x=q):F.at hW x hx • C.classAt D hW hC x hx=0:=by
+    subst x
+    change (d5CubicCoeffFamily.topParam W).at hW q hx • C.classAt D hW hC q hx=0
+    rw [d5CubicCoeffFamily.topParam_at]
+    exact hann
+  have hAnn:F.at hW (p+s') hp' • C.classAt D hW hC (p+s') hp'=0:=he _ hp' hps
+  have hscalar:∀ r∈W',d5JetParamTranslate (d5DualPeriodVelocity (-b))
+      (fun z:PV×PV=>F.jet z.1) (r+s',0)=G.jet r:=by
+    intro r hr
+    have e:(fun z:PV×PV=>F.jet z.1)=fun _=>d5JetT^2:=
+      funext (fun z=>d5CubicCoeffFamily.topParam_jet z.1)
+    rw [e,d5JetParamTranslate_const,d5CubicCoeffFamily.topParam_jet]
+  have htop:=d5CubicCoeffFamily.translate_annihilator D (-a) (-b) hW F G C hC p hp' hscalar hAnn
+  rw [d5CubicCoeffFamily.topParam_at] at htop
+  have hG:=d5RelativeFamilyTriple.translate_inverse_germ D a b hU A p hq
+  have hc':(C.translate D (-a) (-b) hW).classAt D hW'
+      (hC.translate D (-a) (-b) hW C) p hp'=A.classAt D hU hA p hq:=by
+    unfold d5RelativeFamilyTriple.classAt
+    apply congrArg Submodule.Quotient.mk
+    exact Subtype.ext hG
+  have ht:d5CubicParam (RR p)^2 • A.classAt D hU hA p hq=0:=
+    (congrArg (fun z:d5ActualRelativeH2 D p=>d5CubicParam (RR p)^2 • z) hc').symm.trans htop
+  have hred:d5ActualRelativeCentralReduce D p (A.classAt D hU hA p hq)=0:=
+    (d5ActualRelativeTop_injective D p) ((d5ActualRelativeTop_reduce D p _).trans (ht.trans (map_zero _).symm))
+  exact hne ((d5ActualRelativeCentralReduce_zero_iff D p _).mp hred)
+
+end ActualTranslatedReductionNonzero
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
