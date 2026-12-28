@@ -1,4 +1,5 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidencePositiveRaw
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceCohomology
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawRepresentatives
@@ -21,12 +22,6 @@ local notation "PV" => AbelianCover 3
 local notation "LL" => d5CentralLattice
 local notation "M" => ppavFixedRectSections
 local notation "D" => ppavFixedRectD
-
-private abbrev ppavPosDeck (F:PV→MidMat 6 10):Prop :=
-  ∀ v:PV,∀ L:LL,F (v+ppavZCoord L.val)*ppavJE10 L v=ppavJ6 L*F v
-
-private abbrev ppavNegDeck (F:PV→MidMat 10 6):Prop :=
-  ∀ v:PV,∀ L:LL,F (v+ppavZCoord L.val)*ppavJ6 L=ppavJE10 L v*F v
 
 private def ppavPosNorm (F:PV→MidMat 6 10) (r:Fin 6) (i:Fin 10) (v:PV):ℂ :=
   (ppavNegativeGauge r i v)⁻¹*F v r i
@@ -79,14 +74,14 @@ private theorem ppavPosNorm_periods (F:PV→MidMat 6 10) (hF:ppavPosDeck F) (r:F
   have h:=ppavPosNorm_row F hF r
   constructor
   · intro j v
-    rw [←ppavPositiveRawRow_rep (ppavPosNorm F) r _ i,
-      d5RectRepresentative_real_shift h,ppavPositiveRawRow_rep]
+    simpa only [ppavPositiveRawRow_rep] using d5RectRepresentative_real_shift h j v i
   · intro j v
-    rw [←ppavPositiveRawRow_rep (ppavPosNorm F) r _ i,
-      d5RectRepresentative_imag_shift h,ppavPositiveRawRow_rep]
+    have hh:=d5RectRepresentative_imag_shift h j v i
+    simp only [ppavPositiveRawRow_rep] at hh
     by_cases h:j=d5ProbeDir (d5BlockLabel i)
-    · simp [d5RectBlockDegree,h]
-    · simp [d5RectBlockDegree,h,d5AxisPhase]
+    · simpa [d5RectBlockDegree,h] using hh
+    · simpa [d5RectBlockDegree,h,d5AxisPhase] using hh
+
 
 private theorem ppavPosNorm_D (F:PV→MidMat 6 10) (hF:ppavMidSmooth F)
     (r:Fin 6) (i:Fin 10) (a:Fin 3) (v:PV):
@@ -150,9 +145,10 @@ private theorem ppavNegBlock4_fixed (F:PV→MidMat 10 6) (hS:ppavMidSmooth F) (h
   apply Subtype.ext;funext v
   rw [ppavRectNegativeScalarDeck_value]
   have h:=d5CentralRow_block1_deck _ _ (ppavMetricDualRow_deck F hE r (d5NodePointB r)) n hd L v
-  simp_rw [←show ∀ w,conj (ppavNegativeNormalized F r (d5RowStart n) w)=
-      d5RectRepresentative (d5NodePointB r) (ppavMetricDualRow F r (d5NodePointB r)) w (d5RowStart n) from
-        fun w=>by rw [ppavNegativeNormalized_eq_dual,Complex.conj_conj]] at h
+  have he(w:PV):d5RectRepresentative (d5NodePointB r) (ppavMetricDualRow F r (d5NodePointB r)) w
+      (d5RowStart n)=conj (ppavNegativeNormalized F r (d5RowStart n) w):=by
+    rw [ppavNegativeNormalized_eq_dual,Complex.conj_conj]
+  rw [he,he] at h
   have hh:=congrArg conj h
   simpa only [map_mul,Complex.conj_conj] using hh
 

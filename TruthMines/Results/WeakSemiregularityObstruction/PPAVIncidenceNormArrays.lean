@@ -1,4 +1,5 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormBridge
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormRepresentatives
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceMiddleForms
@@ -17,16 +18,6 @@ noncomputable section
 local notation "PV" => AbelianCover 3
 local notation "M" => ppavFixedRectSections
 local notation "D" => ppavFixedRectD
-
-private abbrev ppavRawClosed1 {m n:ℕ} (F:Fin 3→PV→MidMat m n):Prop :=
-  ∀ a b v,ppavRectMatrixD a (F b) v=ppavRectMatrixD b (F a) v
-
-private abbrev ppavRawClosed2 {m n:ℕ} (F:Fin 3→Fin 3→PV→MidMat m n):Prop :=
-  ∀ a b c v,ppavRectMatrixD a (F b c) v-ppavRectMatrixD b (F a c) v+
-    ppavRectMatrixD c (F a b) v=0
-
-private abbrev ppavRawAlt2 {m n:ℕ} (F:Fin 3→Fin 3→PV→MidMat m n):Prop :=
-  (∀ a v,F a a v=0) ∧ ∀ a b v,F a b v= -F b a v
 
 private def ppavPosNorm1
     (F:Fin 3→PV→MidMat 6 10) (hS:∀ a,ppavMidSmooth (F a)) (hE:∀ a,ppavPosDeck (F a))

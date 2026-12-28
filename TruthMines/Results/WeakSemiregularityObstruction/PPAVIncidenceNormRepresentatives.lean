@@ -1,4 +1,5 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormBridge
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidencePositiveRaw
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceCohomology

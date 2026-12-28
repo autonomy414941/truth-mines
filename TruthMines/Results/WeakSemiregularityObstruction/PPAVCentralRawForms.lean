@@ -3,8 +3,10 @@ import all TruthMines.Results.WeakSemiregularityObstruction.PPAVRawCoordinates
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVMiddleCohomology
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTwoTermComplex
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVNativeMatrixBridge
-import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormArrays
-import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormBridge
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceMiddleTools
+import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstruction
 
 /-!
 # Central raw degree-one and degree-two arrays in the true native complex
@@ -47,7 +49,7 @@ private theorem ttRawOf1_alt {m n:ℕ} (F:Fin 3→PV→MidMat m n):ttRawAlternat
   · intro j h
     exact False.elim (h (fun _ _ _=>Subsingleton.elim _ _))
   · intro j σ v
-    have h:σ=1:=Subsingleton.elim _ _
+    have h:σ=1:=(by decide : ∀ σ:Equiv.Perm (Fin 1),σ=1) σ
     subst σ
     simp [ttRawOf1]
 
@@ -168,6 +170,34 @@ private theorem ttRawSection2_extract (C:HolomorphicCocycle L₀ (Fin m)) (E:Hol
     (hd:ttRawDeck C E (ttRawOf2 F)):
     ttRawExtract (ttRawSection2 C E F hs ha hd).val=ttRawOf2 F:=
   ttRawRealize_extract _ (ttRawOf2_alt F ha)
+
+private theorem ttRawSection1_closed (C:HolomorphicCocycle L₀ (Fin m)) (E:HolomorphicCocycle L₀ (Fin n))
+    (F:Fin 3→PV→MidMat m n) (hs:∀ a,ppavMidSmooth (F a))
+    (hd:ttRawDeck C E (ttRawOf1 F)) (hc:ppavRawClosed1 F):
+    ttDifferential C E 1 (ttRawSection1 C E F hs hd)=0:=by
+  apply Subtype.ext
+  change ttD (ttRawRealize (ttRawOf1 F))=0
+  have hzero:ttRawD (ttRawOf1 F)=0:=by
+    funext j v
+    rw [ttRawD_of1,hc,sub_self]
+  have he:=ttRawRealize_D_eq (ttRawOf1 F) (ttRawOf1_alt F) (fun j=>hs (j 0))
+  rw [hzero] at he
+  have hz:ttRawRealize (0:ttRaw m n 2)=0:=(ttRawRealizeLM m n 2).map_zero
+  rw [hz] at he
+  exact (smul_eq_zero.mp he).resolve_left (by simp : Δ≠0)
+
+private theorem ttRawTo1_closed (C:HolomorphicCocycle L₀ (Fin m)) (E:HolomorphicCocycle L₀ (Fin n))
+    (F:ttSections C E 1) (hF:ttDifferential C E 1 F=0):
+    ppavRawClosed1 (ttRawTo1 (ttRawExtract F.val)):=by
+  intro a b v
+  have hD:ttD F.val=0:=congrArg Subtype.val hF
+  have h:=ttRawExtract_D_eq F.val F.property.1
+  rw [hD,smul_zero] at h
+  have hz:ttRawExtract (0:ttForm 3 m n 2)=0:=(ttRawExtractLM m n 2).map_zero
+  rw [hz] at h
+  have he:=congrFun (congrFun h.symm (![a,b])) v
+  rw [←ttRawOf1_to1 (ttRawExtract F.val),ttRawD_of1] at he
+  exact sub_eq_zero.mp he
 
 private theorem ttRawSection2_closed (C:HolomorphicCocycle L₀ (Fin m)) (E:HolomorphicCocycle L₀ (Fin n))
     (F:Fin 3→Fin 3→PV→MidMat m n) (hs:∀ a b,ppavMidSmooth (F a b)) (ha:ppavRawAlt2 F)

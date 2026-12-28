@@ -1,4 +1,5 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceHomFamilies
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormReduction
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceMiddleForms
@@ -16,6 +17,20 @@ open Set Filter Complex
 open scoped ContDiff ComplexConjugate Topology Matrix
 noncomputable section
 local notation "PV" => AbelianCover 3
+
+private theorem ppavPosClass1_smooth (c d:IncCoord) (a:Fin 3):ppavMidSmooth (ppavPosClass1 c d a):=
+  ppavIncSum_smooth _ _ (fun t=>ppavMidGTarget_smooth _ _)
+private theorem ppavPosClass1_deck (c d:IncCoord) (a:Fin 3):ppavPosDeck (ppavPosClass1 c d a):=
+  ppavIncSum_pos_deck _ _ (fun t=>ppavMidGTarget_deck _ _)
+private theorem ppavPosClass1_D (c d:IncCoord) (a b:Fin 3) (v:PV):
+    ppavRectMatrixD b (ppavPosClass1 c d a) v=0:=by
+  unfold ppavPosClass1
+  rw [ppavIncSum_D _ _ (fun t=>ppavMidGTarget_smooth _ _)]
+  apply Finset.sum_eq_zero;intro t _
+  rw [ppavMidGTarget_D,smul_zero]
+private theorem ppavPosClass1_closed (c d:IncCoord):ppavRawClosed1 (ppavPosClass1 c d):=by
+  intro a b v
+  rw [ppavPosClass1_D,ppavPosClass1_D]
 
 private theorem ppavPosClass2_D (c:IncCoord) (a b e:Fin 3) (v:PV):
     ppavRectMatrixD e (ppavPosClass2 c a b) v=0:=by

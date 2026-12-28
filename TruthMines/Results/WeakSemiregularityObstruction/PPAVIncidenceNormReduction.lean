@@ -1,4 +1,5 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormAssembly
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormArrays
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormBridge

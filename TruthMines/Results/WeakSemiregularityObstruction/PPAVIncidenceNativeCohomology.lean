@@ -1,4 +1,5 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVCentralRawForms
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawHomRepresentatives
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceHomFamilyClosed
