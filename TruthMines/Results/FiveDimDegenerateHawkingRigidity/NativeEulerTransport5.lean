@@ -11,6 +11,7 @@ open scoped ContDiff BigOperators InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
+open UnadaptedReslicing
 
 lemma nativeContDiff_of_tsupport4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {U : Set Vec4} (hu : IsOpen U) {f : Vec4→E} {n : ℕ∞}
@@ -52,12 +53,13 @@ lemma nativeEulerDerivative_zero_off4 {E : Type*} [NormedAddCommGroup E] [Normed
     (S : CompactT2HorizonShell3) {f : Vec4→E} {x : Vec4} (hx : x∉tsupport f) :
     nativeEulerDerivative4 S f x=0 := by
   unfold nativeEulerDerivative4
-  rw [fderiv_of_notMem_tsupport ℝ hx,ContinuousLinearMap.zero_apply]
+  rw [fderiv_of_notMem_tsupport ℝ hx,_root_.zero_apply]
 
 lemma nativeEulerDerivative_continuousOn4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S : CompactT2HorizonShell3) {f : Vec4→E} (hf : ContDiffOn ℝ 1 f (nativeSignedShell4 S)) :
     ContinuousOn (nativeEulerDerivative4 S f) (nativeSignedShell4 S) := by
-  exact ((hf.fderiv_of_isOpen (nativeSignedShell_open4 S) (by norm_num : 0+1≤(1:ℕ∞))).continuousOn).clm_apply
+  have h : ContDiffOn ℝ 0 (fderiv ℝ f) (nativeSignedShell4 S) := hf.fderiv_of_isOpen (nativeSignedShell_open4 S) (by simp)
+  exact h.continuousOn.clm_apply
     ((S.smooth_r.smul S.contDiffOn_gradR4).continuousOn.mono fun _ h=>h.1)
 
 /-- Local product rule for the genuine divergence-free Euler radial
@@ -92,7 +94,8 @@ theorem nativeEulerTransport_energy4
     (∫ x,nativeLogDensity4 S x*(lam x)^2*‖v x‖^2)≤
       ∫ x,nativeLogDensity4 S x*‖nativeEulerDerivative4 S v x+lam x • v x‖^2 := by
   let U:=nativeSignedShell4 S
-  let D:=nativeEulerDerivative4 S
+  let D := @nativeEulerDerivative4 E _ _ S
+  let Dlam := @nativeEulerDerivative4 ℝ _ _ S
   let μ:=nativeLogDensity4 S
   let p:=fun x=>lam x*⟪v x,v x⟫_ℝ
   let F:=fun x=>p x • nativeEulerRadial4 S x
@@ -114,16 +117,21 @@ theorem nativeEulerTransport_energy4
       ((tsupport_smul_subset_right μ F).trans (hFs.trans hs))
   have hfluxC : Continuous flux := by
     unfold flux nativeDivergence4
-    exact continuous_finset_sum _ fun i _=>
-      (((((proj4CLM i).contDiff.comp hfluxDiff).fderiv (by norm_num : 0+1≤(1:ℕ∞))).continuous).clm_apply continuous_const)
+    apply continuous_finsetSum
+    intro i _
+    have h : ContDiff ℝ 0 (fderiv ℝ (fun z=>(μ z • F z) i)) :=
+      ((proj4CLM i).contDiff.comp hfluxDiff).fderiv_right (by simp)
+    exact h.continuous.clm_apply continuous_const
   have hfluxSup : tsupport flux⊆tsupport v := nativeTsupport_of_zero_off4 fun x hx=>by
     unfold flux nativeDivergence4
     apply Finset.sum_eq_zero
     intro i _
     have hnt : x∉tsupport (fun z=>(μ z • F z) i) := by
       intro h
-      exact hx (hFs (tsupport_smul_subset_right μ F (tsupport_comp_subset (g:=fun w : Vec4=>w i) rfl (fun z=>μ z • F z) h)))
-    rw [fderiv_of_notMem_tsupport ℝ hnt,ContinuousLinearMap.zero_apply]
+      exact hx ((nativeTsupport_of_zero_off4 (f:=v) (g:=fun z=>(μ z • F z) i) fun z hz=>by
+        have hfz := image_eq_zero_of_notMem_tsupport (fun hp=>hz (hFs hp))
+        rw [hfz,smul_zero]; rfl) h)
+    rw [fderiv_of_notMem_tsupport ℝ hnt,_root_.zero_apply]
   have hLc : Continuous L := nativeContinuous_of_tsupport4 hu
     ((hμ.continuousOn.mul (hl.continuousOn.pow 2)).mul (hv.continuousOn.norm.pow 2))
     ((nativeTsupport_of_zero_off4 (f:=v) (g:=L) fun x hx=>by simp [L,image_eq_zero_of_notMem_tsupport hx]).trans hs)
@@ -143,14 +151,14 @@ theorem nativeEulerTransport_energy4
     · have hpx := (hp.contDiffAt (hu.mem_nhds hx)).differentiableAt (by norm_num)
       have hvx := (hv.contDiffAt (hu.mem_nhds hx)).differentiableAt (by norm_num)
       have hlx := (hl.contDiffAt (hu.mem_nhds hx)).differentiableAt (by norm_num)
-      have he : flux x=μ x*(D lam x*⟪v x,v x⟫_ℝ+2*lam x*⟪v x,D v x⟫_ℝ) := by
+      have he : flux x=μ x*(Dlam lam x*⟪v x,v x⟫_ℝ+2*lam x*⟪v x,D v x⟫_ℝ) := by
         unfold flux F
         rw [nativeLogDensity_radial_flux4 S hx hpx]
         congr 1
-        unfold D p nativeEulerDerivative4
+        unfold D Dlam p nativeEulerDerivative4
         have h := (hlx.hasFDerivAt.fun_mul (hvx.hasFDerivAt.inner ℝ hvx.hasFDerivAt)).fderiv
         rw [h]
-        simp only [_root_.add_apply,_root_.smul_apply,smul_eq_mul]
+        simp only [_root_.add_apply,_root_.smul_apply,smul_eq_mul,ContinuousLinearMap.comp_apply,ContinuousLinearMap.prod_apply,fderivInnerCLM_apply]
         rw [real_inner_comm ((fderiv ℝ v x) (nativeEulerRadial4 S x)) (v x)]
         ring
       have hP : 0≤μ x := (nativeLogDensity_pos4 S hx).le
@@ -160,7 +168,7 @@ theorem nativeEulerTransport_energy4
       simp only [inner_add_left,inner_add_right,real_inner_smul_left,real_inner_smul_right]
       rw [real_inner_comm (D v x) (v x)]
       have h₁ : 0≤μ x*⟪D v x,D v x⟫_ℝ := mul_nonneg hP real_inner_self_nonneg
-      have h₂ : μ x*(D lam x*⟪v x,v x⟫_ℝ)≤0 := mul_nonpos_of_nonneg_of_nonpos hP
+      have h₂ : μ x*(Dlam lam x*⟪v x,v x⟫_ℝ)≤0 := mul_nonpos_of_nonneg_of_nonpos hP
         (mul_nonpos_of_nonpos_of_nonneg (hd x hx) real_inner_self_nonneg)
       nlinarith only [h₁,h₂]
     · have hnt : x∉tsupport v := fun h=>hx (hs h)
@@ -168,6 +176,7 @@ theorem nativeEulerTransport_energy4
       have hflux := image_eq_zero_of_notMem_tsupport (fun h=>hnt (hfluxSup h))
       simp [L,R,D,nativeEulerDerivative_zero_off4 S hnt,hv0,hflux]
   have hI := integral_mono hLi (hRi.sub hfi) hpoint
+  change (∫ x,L x)≤∫ x,R x-flux x at hI
   rw [integral_sub hRi hfi,hflux0,sub_zero] at hI
   exact hI
 

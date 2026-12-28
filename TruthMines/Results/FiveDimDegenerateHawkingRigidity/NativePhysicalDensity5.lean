@@ -12,7 +12,7 @@ open scoped ContDiff BigOperators Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing
+open UnadaptedReslicing IKFive
 
 lemma rotT2Matrix5_transpose_neg5 (a b : ℝ) :
     (rotT2Matrix5 a b).transpose=rotT2Matrix5 (-a) (-b) := by
@@ -80,7 +80,10 @@ lemma nativeMetricDensity_drift_flat5
   rw [show (fun t=>nativeMetricDensity5 g (stationaryFlow5 Ω₁ Ω₂ t x))=fun _=>nativeMetricDensity5 g x from
     funext fun t=>nativeMetricDensity_stationaryFlow5 D t hx] at h
   have hz:=h.unique (hasDerivAt_const (0:ℝ) _)
-  change fderiv ℝ (nativeMetricDensity5 g) x (basisVec5 0+nativeTorusVector5 Ω₁ Ω₂ x)=0 at hz
+  have hZ : stationaryGen5 Ω₁ Ω₂ x=basisVec5 0+nativeTorusVector5 Ω₁ Ω₂ x := by
+    unfold stationaryGen5 horizonNullGen5 nativeTorusVector5
+    abel
+  rw [hZ] at hz
   rw [map_add] at hz
   change -1*fderiv ℝ (nativeMetricDensity5 g) x (basisVec5 0)=_
   linarith
@@ -99,7 +102,9 @@ lemma stationaryChartJac_det_timeZero5 (Ω₁ Ω₂ : ℝ) {x : Vec5} (ht : x 0=
     rw [hJ,stationaryChart_deriv_spatial_zero5 Ω₁ Ω₂ ht j]
     simp [basisVec5,EuclideanSpace.single]
   have h1 : J 0 0=1 := by
-    rw [hJ,stationaryChart5_push_time,stationaryChart_time_zero5 Ω₁ Ω₂ ht]
+    rw [hJ]
+    change (fderiv ℝ (stationaryChart5 Ω₁ Ω₂) x (horizonNullGen5 x)) 0=1
+    rw [stationaryChart5_push_time,stationaryChart_time_zero5 Ω₁ Ω₂ ht]
     simp [stationaryGen5,horizonNullGen5,torusGen1_5,torusGen2_5,basisVec5,EuclideanSpace.single]
   have hI : J.submatrix Fin.succ Fin.succ=1 := by
     ext i j
@@ -125,7 +130,7 @@ lemma nativePhysicalDensityCorrection_identity4
     {S : CompactT2HorizonShell3} {g : Sym2Field5} (Ω₁ Ω₂ : ℝ)
     {X : Vec4} (hx : X∈nativeSignedShell4 S) :
     nativeMetricDensity5 (stationaryChartMetric5 Ω₁ Ω₂ g) (embed4_5 0 X)/collingFactor4 S g X=
-      |calR4 S g X|*nativeLogDensity4 S X*nativePhysicalDensityCorrection4 S g X := by
+      |calR4 S g X| * nativeLogDensity4 S X*nativePhysicalDensityCorrection4 S g X := by
   rw [nativeMetricDensity_stationary_timeZero5 g Ω₁ Ω₂ (embed4_5_zero _ _)]
   unfold calR4 nativeLogDensity4 nativePhysicalDensityCorrection4
   rw [abs_div,abs_of_pos (collingFactor4_pos S g X),abs_mul]

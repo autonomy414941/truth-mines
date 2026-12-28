@@ -109,7 +109,13 @@ lemma nativeMovingScalarHessian5 {U : Set Vec5} (hu : IsOpen U) (g : Sym2Field5)
     refine Finset.sum_congr rfl fun a _=>?_
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun b _=>Finset.sum_congr rfl fun k _=>by ring
-  rw [h₁,h₂]
+  rw [h₁]
+  simp only [Finset.mul_sum,Finset.sum_mul]
+  rw [h₂]
+  have h3 : (∑ a : Fin 5,∑ b : Fin 5,B x a i*(B x b j*pderiv5 a (pderiv5 b f) x))=
+      ∑ a : Fin 5,∑ b : Fin 5,B x a i*B x b j*pderiv5 a (pderiv5 b f) x :=
+    Finset.sum_congr rfl fun a _=>Finset.sum_congr rfl fun b _=>by ring
+  rw [h3]
   ring
 
 /-- Contraction of the actual noncoordinate scalar Hessian is

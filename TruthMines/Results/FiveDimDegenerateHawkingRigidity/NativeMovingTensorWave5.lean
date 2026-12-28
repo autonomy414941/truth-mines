@@ -71,6 +71,20 @@ lemma frameTensor_trace_slot5 {n : ℕ} (M B : Matrix (Fin 5) (Fin 5) ℝ)
       simp_rw [frameTensor_weighted_sum5]
       rfl
 
+lemma movingFrameCovDerivative_congr_nhds5 {n : ℕ} (g B : Sym2Field5)
+    {t u : Vec5→Fin 5→(Fin n→Fin 5)→ℝ} {x : Vec5}
+    (h : ∀ k i,(fun z=>t z k i)=ᶠ[𝓝 x] fun z=>u z k i)
+    (k : Fin 5) (i : Fin (n+1)→Fin 5) :
+    movingFrameCovDerivative5 g B t x k i=movingFrameCovDerivative5 g B u x k i := by
+  have hp : t x=u x := funext fun r=>funext fun j=>(h r j).eq_of_nhds
+  have hd : (fun r j=>frameDirectional5 B (fun z=>t z r j) x (i 0))=
+      fun r j=>frameDirectional5 B (fun z=>u z r j) x (i 0) := by
+    funext r j
+    unfold frameDirectional5
+    exact Finset.sum_congr rfl fun a _=>by rw [pderiv5_congr_nhds (h r j) a]
+  unfold movingFrameCovDerivative5
+  rw [hp,hd]
+
 /-- The twice-differentiated moving components contract to exactly
 the native tensor wave. No tensorial field equation is inserted as
 an assumption. -/
@@ -94,12 +108,9 @@ theorem nativeMovingTensorWave_eq5 {n : ℕ}
           fun z=>V z p j := by
       filter_upwards [hu.mem_nhds hx] with z hz
       exact movingFrameCovDerivative_eq5 hu g hB hdB hT hz p j
-    have hpoint (p : Fin 5) (j : Fin (n+1)→Fin 5) :
-        movingFrameCovDerivative5 g B (fun z=>frameTensor (B z) (T z)) x p j=V x p j := (he p j).eq_of_nhds
     calc
-      _ = movingFrameCovDerivative5 g B V x k (Fin.cons a (Fin.cons b i)) := by
-        unfold movingFrameCovDerivative5 covariantSlot frameDirectional5
-        simp_rw [hpoint,pderiv5_congr_nhds (he _ _) _]
+      _ = movingFrameCovDerivative5 g B V x k (Fin.cons a (Fin.cons b i)) :=
+        movingFrameCovDerivative_congr_nhds5 g B he k _
       _ = _ := movingFrameCovDerivative_eq5 hu g hB hdB (nativeTensorDerivative_smooth5 hu hg hdg hT) hx k _
   simp_rw [hEq]
   rw [frameTensor_trace_slot5]
@@ -118,18 +129,32 @@ lemma movingFrameCovDerivative_cons5 {n : ℕ} (g B : Sym2Field5)
   simp only [Fin.cons_zero,Fin.tail_cons]
   ring
 
+lemma movingFrameCovDerivative_twoSlots5 {n : ℕ} (g B : Sym2Field5)
+    (u : Vec5→Fin 5→(Fin (n+1)→Fin 5)→ℝ) (x : Vec5) (a b k : Fin 5) (i : Fin n→Fin 5) :
+    movingFrameCovDerivative5 g B u x k (Fin.cons a (Fin.cons b i))=
+      frameDirectional5 B (fun z=>u z k (Fin.cons b i)) x a+
+      frameSlotAction5 (movingFrameConnection5 g B x a) (fun r j=>u x r (Fin.cons b j)) k i-
+      ∑ s : Fin 5,movingFrameConnection5 g B x a s b*u x k (Fin.cons s i) := by
+  rw [movingFrameCovDerivative_cons5]
+  unfold frameSlotAction5
+  let C : Fin 5→Fin 5→ℝ := fun j l=>movingFrameConnection5 g B x a j l
+  let bi : Fin (n+1)→Fin 5 := Fin.cons b i
+  let f : Fin (n+1)→ℝ := fun j=>∑ s : Fin 5,C s (bi j)*u x k (Function.update bi j s)
+  change _+((∑ s,C k s*u x s (Fin.cons b i))-∑ j,f j)=_
+  rw [Fin.sum_univ_succ f]
+  simp only [f,bi,Fin.cons_zero,Fin.update_cons_zero,←Fin.cons_update,Fin.cons_succ]
+  change _ = _ + ((∑ s,C k s*u x s (Fin.cons b i))-
+    ∑ j : Fin n,∑ s,C s (i j)*u x k (Fin.cons b (Function.update i j s)))-
+    ∑ s,C s b*u x k (Fin.cons s i)
+  ring
+
 lemma movingFrameSecondDerivative_cons5 {n : ℕ} (g B : Sym2Field5)
     (t : Vec5→Fin 5→(Fin n→Fin 5)→ℝ) (x : Vec5) (a b k : Fin 5) (i : Fin n→Fin 5) :
     let D:=fun z r j c=>movingFrameCovDerivative5 g B t z r (Fin.cons c j)
     movingFrameCovDerivative5 g B (movingFrameCovDerivative5 g B t) x k (Fin.cons a (Fin.cons b i))=
       frameDirectional5 B (fun z=>D z k i b) x a+
       frameSlotAction5 (movingFrameConnection5 g B x a) (fun r j=>D x r j b) k i-
-      ∑ s : Fin 5,movingFrameConnection5 g B x a s b*D x k i s := by
-  intro D
-  unfold movingFrameCovDerivative5 covariantSlot frameSlotAction5
-  simp only [Fin.cons_zero,Fin.tail_cons,Fin.sum_univ_succ,Fin.update_cons_zero,←Fin.cons_update,Fin.cons_succ]
-  unfold D movingFrameCovDerivative5 covariantSlot
-  simp only [Fin.cons_zero,Fin.tail_cons]
-  ring
+      ∑ s : Fin 5,movingFrameConnection5 g B x a s b*D x k i s :=
+  movingFrameCovDerivative_twoSlots5 g B (movingFrameCovDerivative5 g B t) x a b k i
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

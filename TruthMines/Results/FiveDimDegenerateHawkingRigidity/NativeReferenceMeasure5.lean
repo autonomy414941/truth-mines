@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing
+open UnadaptedReslicing IKFive
 
 lemma nativeReferenceChange_det_spatial5 (S : CompactT2HorizonShell3) (x : Vec5) :
     (nativeReferenceChangeMatrix5 S x).det=(nativeSpatialReferenceMatrix4 S (proj4 x)).det := by
@@ -40,8 +40,7 @@ lemma nativeReferenceChange_det_rotation5 (S : CompactT2HorizonShell3) (a b : �
   have hR : R.det≠0 := by
     unfold R
     rw [←nativeRotation_jacobian5]
-    have h : jacobianMat5 (rotT2_5 a b) x=rotT2Matrix5 a b := by
-      simpa only [mul_one] using jacobianMat5_rotT2_5_eq_matrix a b 1 x
+    have h : jacobianMat5 (rotT2_5 a b) x=rotT2Matrix5 a b := jacobianMat5_rotT2_5_eq_matrix a b x
     rw [h]
     have h1 : rotT2Matrix5 a b*rotT2Matrix5 (-a) (-b)=1 := by
       rw [←rotT2Matrix5_add,add_neg_cancel,add_neg_cancel,rotT2Matrix5_zero]
@@ -121,6 +120,25 @@ lemma nativeLogDensity_torus_div_zero4 (S : CompactT2HorizonShell3) (a b : ℝ)
     · exact he b 2
   rw [nativeDivergence_density_mul4 hμ hd,nativeLogDensity_drift_zero4 S a b hX,nativeTorusGen_div_zero4,mul_zero,add_zero]
 
+lemma nativeWeightedFlux_smooth4 (S : CompactT2HorizonShell3) (F : Vec4→Vec4)
+    (hF : ContDiffOn ℝ 1 F (nativeSignedShell4 S)) (hs : tsupport F⊆nativeSignedShell4 S) :
+    ContDiff ℝ 1 (fun z=>nativeLogDensity4 S z • F z) := by
+  let G : Vec4→Vec4:=fun z=>nativeLogDensity4 S z • F z
+  have hgOn : ContDiffOn ℝ 1 G (nativeSignedShell4 S) :=
+    ((nativeLogDensity_smooth4 S).of_le (by simp : (1:ℕ∞)≤∞)).smul hF
+  rw [contDiff_iff_contDiffAt]
+  intro X
+  by_cases hx : X∈nativeSignedShell4 S
+  · exact hgOn.contDiffAt ((nativeSignedShell_open4 S).mem_nhds hx)
+  · have ht : X∉tsupport G := fun ht=>hx (hs (tsupport_smul_subset_right (nativeLogDensity4 S) F ht))
+    exact (contDiffAt_const (c:=(0:Vec4))).congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.mp ht)
+
+lemma nativeDivergence_integral_zero4 (G : Vec4→Vec4) (hg : ContDiff ℝ 1 G)
+    (hc : HasCompactSupport G) :
+    (∫ X : EuclideanSpace ℝ (Fin 4),nativeDivergence4 G X ∂volume)=0 := by
+  unfold nativeDivergence4 basisVec4
+  exact ManifoldDivergence.integral_divergence_eq_zero_of_hasCompactSupport G hg hc
+
 /-- Flux cancellation on the actual full regular shell. It uses the
 ambient Euclidean divergence theorem and a support inside the
 nonzero signed shell, so no boundary contribution from a coordinate
@@ -128,18 +146,9 @@ axis or from the horizon is tacitly discarded. -/
 theorem nativeLogDensity_integrated_flux4 (S : CompactT2HorizonShell3) (F : Vec4→Vec4)
     (hF : ContDiffOn ℝ 1 F (nativeSignedShell4 S))
     (hc : HasCompactSupport F) (hs : tsupport F⊆nativeSignedShell4 S) :
-    ∫ X,nativeDivergence4 (fun z=>nativeLogDensity4 S z • F z) X=0 := by
-  let G:=fun z=>nativeLogDensity4 S z • F z
-  have hgOn : ContDiffOn ℝ 1 G (nativeSignedShell4 S) :=
-    ((nativeLogDensity_smooth4 S).of_le (by simp : (1:ℕ∞)≤∞)).smul hF
-  have hG : ContDiff ℝ 1 G := by
-    rw [contDiff_iff_contDiffAt]
-    intro X
-    by_cases hx : X∈nativeSignedShell4 S
-    · exact hgOn.contDiffAt ((nativeSignedShell_open4 S).mem_nhds hx)
-    · have ht : X∉tsupport G := fun ht=>hx (hs (tsupport_smul_subset_right (nativeLogDensity4 S) F ht))
-      exact (contDiffAt_const (c:=(0:Vec4))).congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.mp ht)
-  have hGc : HasCompactSupport G := hc.smul_left
-  exact ManifoldDivergence.integral_divergence_eq_zero_of_hasCompactSupport G hG hGc
+    (∫ X : EuclideanSpace ℝ (Fin 4),nativeDivergence4 (fun z=>nativeLogDensity4 S z • F z) X ∂volume)=0 := by
+  have hGc : HasCompactSupport (fun z=>nativeLogDensity4 S z • F z) :=
+    HasCompactSupport.smul_left (f:=nativeLogDensity4 S) hc
+  exact nativeDivergence_integral_zero4 _ (nativeWeightedFlux_smooth4 S F hF hs) hGc
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

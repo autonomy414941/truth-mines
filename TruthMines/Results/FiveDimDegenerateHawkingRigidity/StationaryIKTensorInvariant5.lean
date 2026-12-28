@@ -39,7 +39,7 @@ lemma riemann5_time_invariant5 {S : CompactT2HorizonShell3} {g : Sym2Field5}
     (hgi : ∀ s : ℝ,∀ x∈S.collarDomain5,g (x+s • basisVec5 0)=g x)
     (s : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (a b i j : Fin 5) :
     riemann5 g (x+s • basisVec5 0) a b i j=riemann5 g x a b i j := by
-  have hΓ (a b c : Fin 5) := Coordinate.smooth_christoffel basisVec5 S.isOpen_collarDomain5 hg.smooth
+  have hΓ (a b c : Fin 5) : ContDiffOn ℝ ∞ (fun z=>christoffel5 g z a b c) S.collarDomain5 := Coordinate.smooth_christoffel basisVec5 S.isOpen_collarDomain5 hg.smooth
     (fun z hz=>(hg.lorentzian z hz).det_neg.ne) a b c
   have hd (p q r i : Fin 5) := pderiv5_time_invariant (hΓ p q r)
     (fun t z hz=>christoffel5_time_invariant hg.smooth hgi t z hz p q r) s x hx i
@@ -53,7 +53,7 @@ lemma lieDerivRiemann_time_invariant5 {S : CompactT2HorizonShell3} {g : Sym2Fiel
     (hZi : ∀ s : ℝ,∀ x∈S.collarDomain5,Z (x+s • basisVec5 0)=Z x)
     (s : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (a b i j : Fin 5) :
     lieDerivRiemann5 Z g (x+s • basisVec5 0) a b i j=lieDerivRiemann5 Z g x a b i j := by
-  have hΓ (a b c : Fin 5) := Coordinate.smooth_christoffel basisVec5 S.isOpen_collarDomain5 hg.smooth
+  have hΓ (a b c : Fin 5) : ContDiffOn ℝ ∞ (fun z=>christoffel5 g z a b c) S.collarDomain5 := Coordinate.smooth_christoffel basisVec5 S.isOpen_collarDomain5 hg.smooth
     (fun z hz=>(hg.lorentzian z hz).det_neg.ne) a b c
   have hR (a b i j : Fin 5) : ContDiffOn ℝ ∞ (fun z=>riemann5 g z a b i j) S.collarDomain5 := by
     unfold riemann5 Coordinate.riemann
@@ -107,6 +107,7 @@ theorem stationaryIK_tensors_time_invariant5
     simp only [P.stationary_metric s x hx,covDerivSym2_time_invariant5 P.vacuum.smooth P.stationary_metric hπ hπi s hx,
       covDerivSym2_time_invariant5 P.vacuum.smooth P.stationary_metric (fun i j=>(P.aux_flat i j).1) hAi s hx]
   · intro i j k l
+    change ikModifiedCurvature5 g Z P.aux (x+s • basisVec5 0) i j k l=ikModifiedCurvature5 g Z P.aux x i j k l
     unfold ikModifiedCurvature5
     simp only [lieDerivRiemann_time_invariant5 P.vacuum P.stationary_metric hZ hZi s hx,
       hBi s x hx,riemann5_time_invariant5 P.vacuum P.stationary_metric s hx]
