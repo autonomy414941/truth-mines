@@ -36539,6 +36539,7 @@ private theorem d5CechRelativeOp_shift (D:d5ActualExtensionJetData I) (p:PV) (j:
   exact d5ConjugatedRelativeJetFun_smul D j A.U_open
     (d5CentralDualJetFamily_pack _ A.a_ok A.b_ok A.c_ok) _ q hq
 
+omit [Fintype I] in
 private theorem d5CechRelativeOp_comm (D:d5ActualExtensionJetData I) (p:PV) (j k:Fin 3)
     (x:d5CechTripleSection D.toCentralCechFrameData p):
     d5CechRelativeOp D p j (d5CechRelativeOp D p k x)=d5CechRelativeOp D p k (d5CechRelativeOp D p j x) :=by
@@ -36779,6 +36780,7 @@ private def d5RelativeNormalized (j:Fin 3):J→ₗ[RR p]J:=
 
 local notation "N" => d5RelativeNormalized D p
 
+omit [Fintype I] in
 private theorem d5RelativeNormalized_shift (j:Fin 3) (x:J):
     N j (d5TripleShift (R:=RR p) x)=d5TripleShift (R:=RR p) (N j x):=by
   fin_cases j <;> simp [d5RelativeNormalized,d5CechRelativeOp_shift,map_add]
@@ -38823,6 +38825,7 @@ private def d5OpenCentralJetFamily.deriv {U:Set PV} (hU:IsOpen U)
   ⟨d5ConjugatedRelativeJetFun D j F.f,d5ActualDualJetCentralize_OK D hU
     (d5ActualDualJetD_OK D hU j (d5ActualDualJetMoving_OK D hU F.ok))⟩
 
+omit [Fintype I] in
 private theorem d5OpenCentralJetFamily.deriv_germ {U:Set PV} (hU:IsOpen U)
     (F:d5OpenCentralJetFamily CD U) (j:Fin 3) (p:PV) (hp:p∈U):
     (F.deriv D hU j).germAt CD hU p hp=d5CechRelativeOp D p j (F.germAt CD hU p hp):=by
@@ -38917,6 +38920,7 @@ private def d5OpenCentralJetFamily.sub {U:Set PV} (hU:IsOpen U)
     (F G:d5OpenCentralJetFamily D U):d5OpenCentralJetFamily D U:=
   F.add D hU (G.neg D hU)
 
+omit [Fintype I] in
 private theorem d5OpenCentralJetFamily.sub_germ {U:Set PV} (hU:IsOpen U)
     (F G:d5OpenCentralJetFamily D U) (p:PV) (hp:p∈U):
     (F.sub D hU G).germAt D hU p hp=F.germAt D hU p hp-G.germAt D hU p hp:=by
@@ -39142,6 +39146,7 @@ private def d5RelativeFamilyTriple.scale {U:Set PV} (hU:IsOpen U)
     {a:PV→ℂ} (ha:d5CoeffSmooth U a) (F:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
   (F.1.scale CD hU ha,F.2.1.scale CD hU ha,F.2.2.scale CD hU ha)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.scale_germ {U:Set PV} (hU:IsOpen U)
     {a:PV→ℂ} (ha:d5CoeffSmooth U a) (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
     (F.scale D hU ha).germAt D hU p hp=d5CoeffAt hU ha p hp • F.germAt D hU p hp:=by
@@ -39153,6 +39158,7 @@ private def d5RelativeFamilyTriple.shift {U:Set PV}
     (F:d5RelativeFamilyTriple D U):d5RelativeFamilyTriple D U:=
   (F.1.shift CD,F.2.1.shift CD,F.2.2.shift CD)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.shift_germ {U:Set PV} (hU:IsOpen U)
     (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
     (F.shift D).germAt D hU p hp=d5TripleShift (R:=RR p) (F.germAt D hU p hp):=by
@@ -44433,6 +44439,7 @@ local notation "s" => d5MovingDualPeriodB 0 a b
 set_option maxHeartbeats 3200000
 set_option synthInstance.maxHeartbeats 250000
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.translate_restrict_germ {U V:Set PV} (hU:IsOpen U)
     (hV:IsOpen V) (hVU:V⊆U) (F:d5RelativeFamilyTriple D U)
     (p:PV) (hp:p∈d5ParamShiftDomain s V):
@@ -44524,6 +44531,7 @@ private theorem d5RelativeFamilyTriple.translate_class_eq {U:Set PV} (hU:IsOpen 
     (A.translate D a b hU) (B.translate D a b hU) (hA.translate D a b hU A)
     (hB.translate D a b hU B) q hq).mpr ⟨T'.germAt D hW' q hqW,hG'H'⟩
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.translate_inverse_germ {U:Set PV} (hU:IsOpen U)
     (A:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U):
     let W:=d5ParamShiftDomain s U
@@ -44633,6 +44641,7 @@ set_option synthInstance.maxHeartbeats 220000
 private local instance (p:PV):Module (d5CubicRing (RR p)) (d5ActualRelativeH2 D p):=
   d5JetCohomModule _ _ _ _ _ _ (d5ActualJetSq12 D p)
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.translate_cubic_compat {U:Set PV} (hU:IsOpen U)
     (F:d5CubicCoeffFamily U) (G:d5CubicCoeffFamily (d5ParamShiftDomain s U))
     (A:d5RelativeFamilyTriple D U) (q:PV) (hq:q∈d5ParamShiftDomain s U)
@@ -44654,6 +44663,7 @@ private theorem d5RelativeFamilyTriple.translate_cubic_compat {U:Set PV} (hU:IsO
     rfl
   exact ⟨h A.1,h A.2.1,h A.2.2⟩
 
+omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.translate_zero_germ {U:Set PV} (hU:IsOpen U)
     (q:PV) (hq:q∈d5ParamShiftDomain s U):
     ((d5RelativeFamilyTriple.zero D U).translate D a b hU).germAt D
@@ -46851,7 +46861,7 @@ end ActualFinalNormalContradiction
 /-- For every dimension at least three, the actual PPAV witness vector
 bundle cannot extend even as a projectively twisted holomorphic bundle
 over any open neighbourhood of the central fiber. -/
-theorem ppavSecondOrderObstruction (g:ℕ) (hg:3≤g) (U:Set ℂ)
+public theorem ppavSecondOrderObstruction (g:ℕ) (hg:3≤g) (U:Set ℂ)
     (hU:IsOpen U) (h0:(0:ℂ)∈U):
     ¬ ExtendsAsHolomorphicBundle (ppavPeriodData g) (ppavAnalyticTotalSpace g)
       (ppavWitnessBundle g hg) U hU h0 ∧
