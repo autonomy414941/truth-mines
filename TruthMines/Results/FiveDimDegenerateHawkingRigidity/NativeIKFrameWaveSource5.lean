@@ -23,7 +23,7 @@ def ikTensorField14_5
     Vec5 → IKTensor5 4 :=
   fun x k i => T x (i 0) k (i 1) (i 2) (i 3)
 
-private lemma nativeIKDerivative13_eq5 (g : Sym2Field5) (T : Tensor13Field5)
+lemma nativeIKDerivative13_eq5 (g : Sym2Field5) (T : Tensor13Field5)
     (x : Vec5) (k : Fin 5) (i : Fin 4 → Fin 5) :
     nativeTensorDerivative5 g (ikTensorField13_5 T) x k i =
       covDeriv13_5 g T x (i 0) k (i 1) (i 2) (i 3) := by
