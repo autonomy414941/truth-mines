@@ -24424,5 +24424,1745 @@ private theorem d5FlatSmallMean_fixed_iff (r:Fin 6) (p:PV) (m:Fin 3→ℤ×ℤ)
 
 end ActualFlatInvariantChainRetraction
 
+
+end
+end TruthMines.Results.WeakSemiregularityObstruction
+end
+
+namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open Complex Set Filter Bundle
+open scoped BigOperators ContDiff Manifold Matrix Topology
+open TruthMines.Core.Geometry.Hodge
+
+noncomputable section
+
+-- positive-shifted-chain
+section ActualPositiveShiftedChainModel
+
+local notation "PV" => AbelianCover 3
+
+private def d5BlockShiftWeight (b:Fin 3→PV→ℂ) (k l:Fin 3) (mk ml:ℤ×ℤ) :=
+  d5RectShiftWeight (d5RectShiftWeight b k mk) l ml
+
+private theorem d5BlockShiftWeight_smooth {U:Set PV} (b:Fin 3→PV→ℂ)
+    (k l:Fin 3) (mk ml:ℤ×ℤ) (hb:∀ i,d5CoeffSmooth U (b i)) :
+    ∀ i,d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml i) :=
+  fun i=>d5RectShiftWeight_smooth _ _ _ _ (d5RectShiftWeight_smooth _ _ _ _ (hb i))
+
+private def d5PositiveKernelInclusion (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (hk:d k=0) (hl:d l=0) (hjk:j≠k) (hjl:j≠l)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:d5CoeffSmooth U (b j)) :
+    LinearMap.ker (d5RectDoubleGermD d b p j k l hk hl hjk hjl U hU hp hb)→ₗ[d5CoeffGerm p]
+      ↥(d5RectSectionGerm d p) :=
+  (d5RectDoubleFixed d p k l hk hl).subtype.comp
+      (LinearMap.ker (d5RectDoubleGermD d b p j k l hk hl hjk hjl U hU hp hb)).subtype
+
+private theorem d5PositiveKernelInclusion_injective (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (hk:d k=0) (hl:d l=0) (hjk:j≠k) (hjl:j≠l)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:d5CoeffSmooth U (b j)) :
+    Function.Injective (d5PositiveKernelInclusion d b p j k l hk hl hjk hjl U hU hp hb) :=
+  Subtype.val_injective.comp Subtype.val_injective
+
+private def d5PositiveKernelCharacterInclusion (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (hk:d k=0) (hl:d l=0) (hjk:j≠k) (hjl:j≠l) (mk ml:ℤ×ℤ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml j)) :
+    LinearMap.ker (d5RectDoubleGermD d (d5BlockShiftWeight b k l mk ml) p j k l hk hl hjk hjl U hU hp hb)→ₗ[d5CoeffGerm p]
+      ↥(d5RectSectionGerm d p) :=
+  (d5RectTwoCharacters d p k l mk ml).toLinearMap.comp
+    (d5PositiveKernelInclusion d (d5BlockShiftWeight b k l mk ml) p j k l hk hl hjk hjl U hU hp hb)
+
+private theorem d5PositiveKernelCharacterInclusion_injective (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (hk:d k=0) (hl:d l=0) (hjk:j≠k) (hjl:j≠l) (mk ml:ℤ×ℤ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml j)) :
+    Function.Injective (d5PositiveKernelCharacterInclusion d b p j k l hk hl hjk hjl mk ml U hU hp hb) :=
+  (d5RectTwoCharacters d p k l mk ml).injective.comp
+    (d5PositiveKernelInclusion_injective d (d5BlockShiftWeight b k l mk ml) p j k l hk hl hjk hjl U hU hp hb)
+
+set_option maxHeartbeats 600000 in
+private def d5RectPositiveShiftedChainRetraction (d:Fin 3→ℤ) (b:Fin 3→PV→ℂ) (p:PV)
+    (j k l:Fin 3) (hk:d k=0) (hl:d l=0) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l)
+    (hd:0<d j) (hflat:∀ i,i≠j→d i=0) (mk ml:ℤ×ℤ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i))
+    (hbk:∀ q∈U,‖d5BlockShiftWeight b k l mk ml k q‖<3*Real.pi/2)
+    (hbl:∀ q∈U,‖d5BlockShiftWeight b k l mk ml l q‖<3*Real.pi/2) :
+    let X:=d5RectGermD d b j p U hU hp (hb j)
+    let Y:=d5RectGermD d b k p U hU hp (hb k)
+    let Z:=d5RectGermD d b l p U hU hp (hb l)
+    let b':=d5BlockShiftWeight b k l mk ml
+    let hb':=d5BlockShiftWeight_smooth b k l mk ml hb
+    let M₂:=d5RectDoubleFixed d p k l hk hl
+    letI : AddCommGroup ↥M₂ := Submodule.addCommGroup M₂
+    letI : Module (d5CoeffGerm p) ↥M₂ := Submodule.module M₂
+    let D:=d5RectDoubleGermD d b' p j k l hk hl hjk hjl U hU hp (hb' j)
+    let K:=LinearMap.ker D
+    letI : AddCommGroup ↥K := Submodule.addCommGroup K
+    letI : Module (d5CoeffGerm p) ↥K := Submodule.module K
+    let C:Submodule (d5CoeffGerm p) ↥M₂:=⊥
+    letI : AddCommGroup ↥C := Submodule.addCommGroup C
+    letI : Module (d5CoeffGerm p) ↥C := Submodule.module C
+    let Bk:=d5RectCoeffScalar p U hU hp (b' k) (hb' k)
+    let Bl:=d5RectCoeffScalar p U hU hp (b' l) (hb' l)
+    let I:=d5PositiveKernelCharacterInclusion d b p j k l hk hl hjk hjl mk ml U hU hp (hb' j)
+    { E:d5ThreeTermRetraction (d5OpKoszul1 X Y Z) (d5OpKoszul2 X Y Z)
+        (d5ScalarPairDiff (K:=↥K) Bk Bl)
+        (0:↥K→ₗ[d5CoeffGerm p]↥C) //
+      (∀ v,E.i₁ v=(0,I v.1,I v.2)) ∧ ∀ v,E.i₂ v=(0,0,I v) } := by
+  dsimp only
+  let b₁:=d5RectShiftWeight b k mk
+  let hb₁:∀ i,d5CoeffSmooth U (b₁ i):=fun i=>d5RectShiftWeight_smooth b k mk i (hb i)
+  let b':=d5BlockShiftWeight b k l mk ml
+  let hb':=d5BlockShiftWeight_smooth b k l mk ml hb
+  let R₀:=d5RectCharacterRetraction d b p j k l k mk U hU hp hb
+  let R₁:=d5RectCharacterRetraction d b₁ p j k l l ml U hU hp hb₁
+  let M₂:=d5RectDoubleFixed d p k l hk hl
+  letI : AddCommGroup ↥M₂ := Submodule.addCommGroup M₂
+  letI : Module (d5CoeffGerm p) ↥M₂ := Submodule.module M₂
+  let K:=LinearMap.ker (d5RectDoubleGermD d b' p j k l hk hl hjk hjl U hU hp (hb' j))
+  letI : AddCommGroup ↥K := Submodule.addCommGroup K
+  letI : Module (d5CoeffGerm p) ↥K := Submodule.module K
+  let C:Submodule (d5CoeffGerm p) ↥M₂:=⊥
+  letI : AddCommGroup ↥C := Submodule.addCommGroup C
+  letI : Module (d5CoeffGerm p) ↥C := Submodule.module C
+  let F:=d5RectPositiveChainRetraction d b' p j k l hk hl hjk hjl hkl hd hflat U hU hp hb' hbk hbl
+  refine ⟨R₀.trans (R₁.trans F.val),?_,?_⟩
+  · intro v
+    change d5TripleMap (d5RectGermCharacterEquiv d k mk p).toLinearMap
+      (d5TripleMap (d5RectGermCharacterEquiv d l ml p).toLinearMap (F.val.i₁ v))=_
+    rw [F.property.1]
+    apply Prod.ext
+    · change d5RectGermCharacterEquiv d k mk p (d5RectGermCharacterEquiv d l ml p 0)=0
+      rw [map_zero,map_zero]
+    · rfl
+  · intro v
+    change d5TripleMap (d5RectGermCharacterEquiv d k mk p).toLinearMap
+      (d5TripleMap (d5RectGermCharacterEquiv d l ml p).toLinearMap (F.val.i₂ v))=_
+    rw [F.property.2]
+    apply Prod.ext
+    · change d5RectGermCharacterEquiv d k mk p (d5RectGermCharacterEquiv d l ml p 0)=0
+      rw [map_zero,map_zero]
+    · apply Prod.ext
+      · change d5RectGermCharacterEquiv d k mk p (d5RectGermCharacterEquiv d l ml p 0)=0
+        rw [map_zero,map_zero]
+      · rfl
+
+private def d5RectSmallKernelDeck (n:Fin 6) (p:PV) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hk₀:d5RectBlockDegree n k=0) (hl₀:d5RectBlockDegree n l=0)
+    (b:Fin 3→PV→ℂ) (mk ml:ℤ×ℤ) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml (d5ProbeDir n))) (L:d5CentralLattice) :=
+  let M₂:=d5RectDoubleFixed (d5RectBlockDegree n) p k l hk₀ hl₀
+  letI : AddCommGroup ↥M₂ := Submodule.addCommGroup M₂
+  letI : Module (d5CoeffGerm p) ↥M₂ := Submodule.module M₂
+  let D:=d5RectDoubleGermD (d5RectBlockDegree n) (d5BlockShiftWeight b k l mk ml) p
+    (d5ProbeDir n) k l hk₀ hl₀ hk hl U hU hp hb
+  let K:=LinearMap.ker D
+  letI : AddCommGroup ↥K := Submodule.addCommGroup K
+  letI : Module (d5CoeffGerm p) ↥K := Submodule.module K
+  let T:=d5RectDoubleDeck n L p k l hk hl hk₀ hl₀
+  let A:LinearMap.ker D→ₗ[d5CoeffGerm p]LinearMap.ker D :=
+    (T.comp (LinearMap.ker D).subtype).codRestrict _ (fun x=>d5RectDoubleDeck_preserves_kernel n L p
+      k l hk hl hk₀ hl₀ (d5BlockShiftWeight b k l mk ml) U hU hp hb x.val x.property)
+  d5RectConstScalar p (d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L) • A
+
+private theorem d5RectSmallKernelDeck_inclusion (n:Fin 6) (p:PV) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hk₀:d5RectBlockDegree n k=0) (hl₀:d5RectBlockDegree n l=0)
+    (b:Fin 3→PV→ℂ) (mk ml:ℤ×ℤ) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml (d5ProbeDir n))) (L:d5CentralLattice) :
+    let D:=d5RectDoubleGermD (d5RectBlockDegree n) (d5BlockShiftWeight b k l mk ml) p
+      (d5ProbeDir n) k l hk₀ hl₀ hk hl U hU hp hb
+    let I:=d5PositiveKernelCharacterInclusion (d5RectBlockDegree n) b p (d5ProbeDir n) k l hk₀ hl₀ hk hl mk ml U hU hp hb
+    ∀ x:LinearMap.ker D,d5RectGermDeck n L p (I x)=
+      I (d5RectSmallKernelDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L x) := by
+  dsimp only
+  intro x
+  rw [show d5PositiveKernelCharacterInclusion (d5RectBlockDegree n) b p (d5ProbeDir n) k l hk₀ hl₀ hk hl mk ml U hU hp hb x=
+      d5RectTwoCharacters (d5RectBlockDegree n) p k l mk ml x.val.val from rfl,
+    d5RectTwoCharacters_deck]
+  change _=d5RectTwoCharacters (d5RectBlockDegree n) p k l mk ml
+    (d5RectConstScalar p (d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L) •
+      d5RectGermDeck n L p x.val.val)
+  rw [map_smul]
+
+end ActualPositiveShiftedChainModel
+-- small-kernel-coefficients
+section ActualSmallKernelCoefficientActions
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5RectDegree_pos (n:Fin 6) : 0<d5RectDegree n := by
+  fin_cases n <;> norm_num [d5RectDegree]
+
+private theorem d5RectBlockDegree_flat (n:Fin 6) (i:Fin 3) (hi:i≠d5ProbeDir n) : d5RectBlockDegree n i=0 := by
+  simp [d5RectBlockDegree,hi]
+
+private def d5FunctionReindex {R I J:Type} [CommRing R] (e:I≃J) : (J→R)≃ₗ[R](I→R) where
+  toFun a:=a ∘ e
+  invFun a:=a ∘ e.symm
+  map_add' _ _:=rfl
+  map_smul' _ _:=rfl
+  left_inv a:=by funext j; exact congrArg a (e.apply_symm_apply j)
+  right_inv a:=by funext i; exact congrArg a (e.symm_apply_apply i)
+
+private def d5SmallKernelCoefficients (n:Fin 6) (p:PV) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (hk₀:d5RectBlockDegree n k=0) (hl₀:d5RectBlockDegree n l=0)
+    (b:Fin 3→PV→ℂ) (mk ml:ℤ×ℤ) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml (d5ProbeDir n))) :=
+  (d5RectDoublePositiveKernelEquiv (d5RectBlockDegree n) (d5BlockShiftWeight b k l mk ml) p
+    (d5ProbeDir n) k l hk₀ hl₀ hk hl hkl (by rw [d5RectBlockDegree_active]; exact d5RectDegree_pos n)
+    (d5RectBlockDegree_flat n) U hU hp hb).trans
+    (d5FunctionReindex (R:=d5CoeffGerm p) (finCongr (congrArg Int.toNat (d5RectBlockDegree_active n).symm)))
+
+private theorem d5RectSmallKernelDeck_real_coeff (n:Fin 6) (p:PV) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (hk₀:d5RectBlockDegree n k=0) (hl₀:d5RectBlockDegree n l=0)
+    (b:Fin 3→PV→ℂ) (mk ml:ℤ×ℤ) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml (d5ProbeDir n))) (L:d5CentralLattice)
+    (hS:ppavLatticeS L=0) :
+    let D:=d5RectDoubleGermD (d5RectBlockDegree n) (d5BlockShiftWeight b k l mk ml) p
+      (d5ProbeDir n) k l hk₀ hl₀ hk hl U hU hp hb
+    let C:=d5SmallKernelCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb
+    let T:=d5RectSmallKernelDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L
+    ∀ (x:LinearMap.ker D) (r:Fin (d5RectDegree n).toNat),
+      C (T x) r=d5RectConstScalar p (d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L*
+        (d5RectDeckConstant n L*(-1:ℂ)^((r.val:ℤ)*ppavLatticeM L (d5ProbeDir n))))*C x r := by
+  dsimp only
+  intro x r
+  let e:Fin (d5RectDegree n).toNat≃Fin (d5RectBlockDegree n (d5ProbeDir n)).toNat:=
+    finCongr (congrArg Int.toNat (d5RectBlockDegree_active n).symm)
+  let C:=d5RectDoubleCoeff (d5RectBlockDegree n) p (d5ProbeDir n) k l hk₀ hl₀
+  let a:=d5RectConstScalar p (d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L)
+  change C (a • d5RectDoubleDeck n L p k l hk hl hk₀ hl₀ x.val) (e r)=
+    d5RectConstScalar p (d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L*
+      (d5RectDeckConstant n L*(-1:ℂ)^((r.val:ℤ)*ppavLatticeM L (d5ProbeDir n))))*C x.val (e r)
+  rw [map_smul,Pi.smul_apply,smul_eq_mul,d5RectGermDeck_realCoeff n L p k l hk hl hkl hk₀ hl₀ x.val hS]
+  rw [d5RectConstScalar_mul,←mul_assoc]
+  rfl
+
+private theorem d5RectSmallKernelDeck_imag_coeff (n:Fin 6) (p:PV) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (hk₀:d5RectBlockDegree n k=0) (hl₀:d5RectBlockDegree n l=0)
+    (b:Fin 3→PV→ℂ) (mk ml:ℤ×ℤ) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml (d5ProbeDir n))) (L:d5CentralLattice)
+    (hM:ppavLatticeM L=0) (hS:ppavLatticeS L=fun _=>1) :
+    let D:=d5RectDoubleGermD (d5RectBlockDegree n) (d5BlockShiftWeight b k l mk ml) p
+      (d5ProbeDir n) k l hk₀ hl₀ hk hl U hU hp hb
+    let C:=d5SmallKernelCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb
+    let T:=d5RectSmallKernelDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L
+    let a:=fun r:Fin (d5RectDegree n).toNat=>d5RectConstScalar p
+      (d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L)*
+      d5RectCoeffScalar p U hU hp
+        (fun q=>d5HalfImagWeight (d5RectDegree n) (d5RectDegree_pos n) (d5BlockShiftWeight b k l mk ml (d5ProbeDir n) q) r)
+        (d5HalfImagWeight_coeffSmooth n (d5RectDegree_pos n) (d5BlockShiftWeight b k l mk ml (d5ProbeDir n)) U hb r)
+    ∀ (x:LinearMap.ker D) (r:Fin (d5RectDegree n).toNat),
+      C (T x) r=a r*C x (d5HalfImagResidue (d5RectDegree n) (d5RectDegree_pos n) r) := by
+  dsimp only
+  intro x r
+  let e:Fin (d5RectDegree n).toNat≃Fin (d5RectBlockDegree n (d5ProbeDir n)).toNat:=
+    finCongr (congrArg Int.toNat (d5RectBlockDegree_active n).symm)
+  let C:=d5RectDoubleCoeff (d5RectBlockDegree n) p (d5ProbeDir n) k l hk₀ hl₀
+  let a:=d5RectConstScalar p (d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L)
+  change C (a • d5RectDoubleDeck n L p k l hk hl hk₀ hl₀ x.val) (e r)=_
+  rw [map_smul,Pi.smul_apply,smul_eq_mul]
+  have h:=d5RectGermDeck_imagCoeff n L p k l hk hl hkl hk₀ hl₀ (d5RectDegree_pos n)
+    (d5BlockShiftWeight b k l mk ml) U hU hp hb x.val x.property hM hS r
+  dsimp only at h
+  rw [h,←mul_assoc]
+  rfl
+
+end ActualSmallKernelCoefficientActions
+-- four-deck-model
+section ActualFourDeckModel
+
+variable {R M:Type} [CommRing R] [AddCommGroup M] [Module R M]
+local notation "LL" => d5CentralLattice
+
+private theorem d5GaussianDeck_pair_fixed_iff (c:R) (hc:c+c=1) (T:LL→M→ₗ[R]M)
+    (h0:∀ x,T 0 x=x) (hadd:∀ l k x,T l (T k x)=T (l+k) x)
+    (hX:∀ j x,T (d5LatticeEvenX j) x=x) (hY:∀ j x,T (d5LatticeEvenY j) x=x)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) (x:M) :
+    d5GaussianDeckMean c T x=x↔
+      T (d5RealPair k l hkl) x=x ∧ T (d5RealPair j k hjk) x=x ∧ T d5LatticeHalfY x=x := by
+  rw [d5GaussianDeckMean_fixed_iff c hc T h0 hadd hX hY]
+  constructor
+  · intro h
+    exact ⟨h _,h _,h _⟩
+  · rintro ⟨hP,hQ,hI⟩ L
+    exact d5LatticePairGenerators (d5DeckStabilizer T h0 hadd x) (fun i=>hX i x) (fun i=>hY i x)
+      j k l hjk hjl hkl hP hQ hI L
+
+private theorem d5GaussianFourDeck_weights (T:LL→M→ₗ[R]M)
+    (h0:∀ x,T 0 x=x) (hadd:∀ l k x,T l (T k x)=T (l+k) x)
+    (hX:∀ j x,T (d5LatticeEvenX j) x=x) (hY:∀ j x,T (d5LatticeEvenY j) x=x)
+    (E:M≃ₗ[R](Fin 4→R)) (a:Fin 4→R)
+    (h:∀ x,E (T d5LatticeHalfY x)=d5FourHalfSwap a (E x)) :
+    ∀ i,a i*a (i+2)=1 := by
+  apply d5FourHalfSwap_involution_weights
+  intro v
+  obtain ⟨x,rfl⟩:=E.surjective v
+  rw [←h,←h,d5Deck_involution T h0 hadd hX hY]
+
+/-- Once the transverse sign is trivial, the two other original
+half-periods act as coefficient parity and the actual weighted
+half-swap. Their common fixed module has rank one, over the actual
+coefficient ring without specialization to the parameter point. -/
+private def d5GaussianFourDeckFixedLine (c:R) (hc:c+c=1) (T:LL→M→ₗ[R]M)
+    (h0:∀ x,T 0 x=x) (hadd:∀ l k x,T l (T k x)=T (l+k) x)
+    (hX:∀ j x,T (d5LatticeEvenX j) x=x) (hY:∀ j x,T (d5LatticeEvenY j) x=x)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l)
+    (E:M≃ₗ[R](Fin 4→R)) (e:Bool) (a:Fin 4→R)
+    (hP:∀ x,T (d5RealPair k l hkl) x=x)
+    (hQ:∀ x,E (T (d5RealPair j k hjk) x)=d5FourParity e (E x))
+    (hI:∀ x,E (T d5LatticeHalfY x)=d5FourHalfSwap a (E x)) :
+    ↥(d5FixedSubmodule (d5GaussianDeckMean c T))≃ₗ[R]R := by
+  let P:=d5FixedSubmodule (d5GaussianDeckMean c T)
+  let Q:=d5FixedSubmodule (d5FourParity e)⊓d5FixedSubmodule (d5FourHalfSwap a)
+  have he (x:M):x∈P↔E x∈Q:=by
+    change d5GaussianDeckMean c T x=x↔d5FourParity e (E x)=E x ∧ d5FourHalfSwap a (E x)=E x
+    rw [d5GaussianDeck_pair_fixed_iff c hc T h0 hadd hX hY j k l hjk hjl hkl,hP,←hQ,←hI]
+    simp only [true_and]
+    exact and_congr (E.injective.eq_iff).symm (E.injective.eq_iff).symm
+  let F:P≃ₗ[R]Q:=
+    {toFun:=fun x=>⟨E x.val,(he x.val).mp x.property⟩
+     invFun:=fun x=>⟨E.symm x.val,(he _).mpr (by rw [E.apply_symm_apply];exact x.property)⟩
+     map_add':=fun x y=>Subtype.ext (map_add E x.val y.val)
+     map_smul':=fun c x=>Subtype.ext (map_smul E c x.val)
+     left_inv:=fun x=>Subtype.ext (E.symm_apply_apply x.val)
+     right_inv:=fun x=>Subtype.ext (E.apply_symm_apply x.val)}
+  exact F.trans (d5FourDeckFixedEquiv c hc e a (d5GaussianFourDeck_weights T h0 hadd hX hY E a hI))
+
+private theorem d5GaussianFourDeckFixed_zero (c:R) (hc:c+c=1) (T:LL→M→ₗ[R]M)
+    (h0:∀ x,T 0 x=x) (hadd:∀ l k x,T l (T k x)=T (l+k) x)
+    (hX:∀ j x,T (d5LatticeEvenX j) x=x) (hY:∀ j x,T (d5LatticeEvenY j) x=x)
+    (L:LL) (h:∀ x,T L x= -x) :
+    Subsingleton ↥(d5FixedSubmodule (d5GaussianDeckMean c T)) := by
+  have hzero (x:↥(d5FixedSubmodule (d5GaussianDeckMean c T))):x=0:=by
+    apply Subtype.ext
+    have he: -x.val=x.val:=(h x.val).symm.trans
+      ((d5GaussianDeckMean_fixed_iff c hc T h0 hadd hX hY x.val).mp x.property L)
+    have hsum:(c+c) • x.val=0:=by
+      rw [add_smul]
+      have hneg:c • x.val= -(c • x.val):=by rw [←smul_neg,he]
+      calc
+        c • x.val+c • x.val= -(c • x.val)+c • x.val:=congrArg (·+c • x.val) hneg
+        _=0:=neg_add_cancel _
+    rw [hc,one_smul] at hsum
+    exact hsum
+  exact ⟨fun x y=>(hzero x).trans (hzero y).symm⟩
+
+end ActualFourDeckModel
+-- pair-kernel-deck-model
+section PairKernelDeckModel
+
+variable {R K M:Type} [CommRing R] [AddCommGroup K] [Module R K] [AddCommGroup M] [Module R M]
+
+private def d5PairSignedDeck (swap:Bool) (s:R) (T:K→ₗ[R]K) : (K×K)→ₗ[R](K×K) where
+  toFun x:=if swap then (s • T x.2,T x.1) else (T x.1,s • T x.2)
+  map_add' x y:=by cases swap <;> simp [map_add,smul_add]
+  map_smul' a x:=by cases swap <;> simp [map_smul,smul_smul,mul_comm]
+
+private theorem d5PairSignedDeck_natural (swap:Bool) (s:R) (T:K→ₗ[R]K) (U:M→ₗ[R]M)
+    (I:K→ₗ[R]M) (h:∀ x,U (I x)=I (T x)) (x:K×K) :
+    d5PairSignedDeck swap s U (I x.1,I x.2)=(I (d5PairSignedDeck swap s T x).1,I (d5PairSignedDeck swap s T x).2) := by
+  cases swap <;> simp [d5PairSignedDeck,h,map_smul]
+
+/-- The genuine two-row half-period action, with its sign before
+the row permutation, becomes the same four-coefficient parity
+as the degree-four scalar block. The row ordering is essential. -/
+private theorem d5PairSigned_real_model (T:K→ₗ[R]K) (E:K≃ₗ[R](Fin 2→R)) (e:Bool)
+    (h:∀ x r,E (T x) r=(if e then -1 else 1)*(-1:R)^r.val*E x r) (x:K×K) :
+    d5PairCoefficientFlatten ((E.prodCongr E) (d5PairSignedDeck false (-1:R) T x))=
+      d5FourParity e (d5PairCoefficientFlatten ((E.prodCongr E) x)) := by
+  funext i
+  fin_cases i
+  · change E (T x.1) 0=(if e then -1 else 1)*(-1:R)^(0:ℕ)*E x.1 0
+    exact h x.1 0
+  · change E (T x.1) 1=(if e then -1 else 1)*(-1:R)^(1:ℕ)*E x.1 1
+    exact h x.1 1
+  · change E ((-1:R) • T x.2) 1=(if e then -1 else 1)*(-1:R)^(2:ℕ)*E x.2 1
+    rw [map_smul,Pi.smul_apply,smul_eq_mul,h]
+    cases e <;> norm_num
+  · change E ((-1:R) • T x.2) 0=(if e then -1 else 1)*(-1:R)^(3:ℕ)*E x.2 0
+    rw [map_smul,Pi.smul_apply,smul_eq_mul,h]
+    cases e <;> norm_num
+
+private theorem d5PairSigned_imag_model (T:K→ₗ[R]K) (E:K≃ₗ[R](Fin 2→R)) (a:Fin 2→R)
+    (h:∀ x r,E (T x) r=a r*E x (r+1)) (x:K×K) :
+    d5PairCoefficientFlatten ((E.prodCongr E) (d5PairSignedDeck true 1 T x))=
+      d5FourHalfSwap ![a 0,a 1,a 1,a 0] (d5PairCoefficientFlatten ((E.prodCongr E) x)) := by
+  funext i
+  fin_cases i
+  · change E ((1:R) • T x.2) 0=a 0*E x.2 1
+    rw [one_smul]
+    exact h x.2 0
+  · change E ((1:R) • T x.2) 1=a 1*E x.2 0
+    rw [one_smul]
+    exact h x.2 1
+  · change E (T x.1) 1=a 1*E x.1 0
+    exact h x.1 1
+  · change E (T x.1) 0=a 0*E x.1 1
+    exact h x.1 0
+
+private theorem d5PairSigned_transverse_model (T:K→ₗ[R]K) (s:R) (h:∀ x,T x=s • x) (x:K×K) :
+    d5PairSignedDeck false 1 T x=s • x := by
+  apply Prod.ext
+  · exact h x.1
+  · change (1:R) • T x.2=s • x.2
+    rw [one_smul,h]
+
+end PairKernelDeckModel
+-- pair-chain-duplication
+section PairChainDuplication
+
+variable {R A B C A' B' C':Type} [CommRing R]
+  [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
+  [AddCommGroup A'] [Module R A'] [AddCommGroup B'] [Module R B'] [AddCommGroup C'] [Module R C']
+
+private def d5DuplicateMap (L:A→ₗ[R]B) : (A×A)→ₗ[R](B×B) where
+  toFun v:=(L v.1,L v.2)
+  map_add' _ _:=by simp
+  map_smul' _ _:=by simp
+
+private def d5ThreeTermRetraction.duplicate {f:A→ₗ[R]B} {g:B→ₗ[R]C}
+    {f':A'→ₗ[R]B'} {g':B'→ₗ[R]C'} (T:d5ThreeTermRetraction f g f' g') :
+    d5ThreeTermRetraction (d5DuplicateMap f) (d5DuplicateMap g) (d5DuplicateMap f') (d5DuplicateMap g') where
+  p₁:=d5DuplicateMap T.p₁
+  p₂:=d5DuplicateMap T.p₂
+  p₃:=d5DuplicateMap T.p₃
+  i₁:=d5DuplicateMap T.i₁
+  i₂:=d5DuplicateMap T.i₂
+  i₃:=d5DuplicateMap T.i₃
+  H₂:=d5DuplicateMap T.H₂
+  H₃:=d5DuplicateMap T.H₃
+  pf x:=Prod.ext (T.pf x.1) (T.pf x.2)
+  pg x:=Prod.ext (T.pg x.1) (T.pg x.2)
+  if_ x:=Prod.ext (T.if_ x.1) (T.if_ x.2)
+  ig x:=Prod.ext (T.ig x.1) (T.ig x.2)
+  ret₁ x:=Prod.ext (T.ret₁ x.1) (T.ret₁ x.2)
+  ret₂ x:=Prod.ext (T.ret₂ x.1) (T.ret₂ x.2)
+  ret₃ x:=Prod.ext (T.ret₃ x.1) (T.ret₃ x.2)
+  hom₂ x:=Prod.ext (T.hom₂ x.1) (T.hom₂ x.2)
+  hom₃ x:=Prod.ext (T.hom₃ x.1) (T.hom₃ x.2)
+
+private def d5TriplePairShuffle : ((A×A×A)×(A×A×A))≃ₗ[R]((A×A)×(A×A)×(A×A)) where
+  toFun x:=((x.1.1,x.2.1),(x.1.2.1,x.2.2.1),(x.1.2.2,x.2.2.2))
+  invFun x:=((x.1.1,x.2.1.1,x.2.2.1),(x.1.2,x.2.1.2,x.2.2.2))
+  map_add' _ _:=rfl
+  map_smul' _ _:=rfl
+  left_inv _:=rfl
+  right_inv _:=rfl
+
+private def d5PairPairShuffle : ((A×A)×(A×A))≃ₗ[R]((A×A)×(A×A)) where
+  toFun x:=((x.1.1,x.2.1),(x.1.2,x.2.2))
+  invFun x:=((x.1.1,x.2.1),(x.1.2,x.2.2))
+  map_add' _ _:=rfl
+  map_smul' _ _:=rfl
+  left_inv _:=rfl
+  right_inv _:=rfl
+
+private def d5KoszulPairShuffle (X Y Z:A→ₗ[R]A) :
+    d5ThreeTermRetraction (d5OpKoszul1 (d5PairMap X) (d5PairMap Y) (d5PairMap Z))
+      (d5OpKoszul2 (d5PairMap X) (d5PairMap Y) (d5PairMap Z))
+      (d5DuplicateMap (d5OpKoszul1 X Y Z)) (d5DuplicateMap (d5OpKoszul2 X Y Z)) :=
+  d5ThreeTermRetraction.ofEquiv _ _ _ _ d5TriplePairShuffle d5TriplePairShuffle
+    (LinearEquiv.refl R (A×A)) (fun _=>rfl) (fun _=>rfl)
+
+private def d5ScalarPairShuffle (a b:R) :
+    d5ThreeTermRetraction (d5DuplicateMap (d5ScalarPairDiff (K:=A) a b))
+      (d5DuplicateMap (0:A→ₗ[R]B))
+      (d5ScalarPairDiff (K:=A×A) a b) (0:(A×A)→ₗ[R](B×B)) :=
+  d5ThreeTermRetraction.ofEquiv _ _ _ _ d5PairPairShuffle (LinearEquiv.refl R (A×A))
+    (LinearEquiv.refl R (B×B)) (fun _=>rfl) (fun _=>rfl)
+
+end PairChainDuplication
+-- positive-invariant-chain
+section GenericPositiveInvariantChain
+
+variable {R M K C:Type} [CommRing R] [AddCommGroup M] [Module R M]
+  [AddCommGroup K] [Module R K] [AddCommGroup C] [Module R C] [Subsingleton C]
+local notation "LL" => d5CentralLattice
+
+private def d5PositiveActualFixedD1 (X Y Z:M→ₗ[R]M) (c:R) (T:LL→M→ₗ[R]M)
+    (hx:∀ l x,T l (X x)=X (T l x)) (hy:∀ l x,T l (Y x)=Y (T l x)) (hz:∀ l x,T l (Z x)=Z (T l x)) :=
+  let P:=d5GaussianDeckMean c T
+  let P':=d5GaussianDeckTripleMean c T
+  d5FixedBetween P' P' (d5OpKoszul1 X Y Z)
+    (fun x=>((d5OpKoszul_natural X Y Z X Y Z P
+      (fun v=>(d5GaussianDeckMean_comm c T X hx v).symm)
+      (fun v=>(d5GaussianDeckMean_comm c T Y hy v).symm)
+      (fun v=>(d5GaussianDeckMean_comm c T Z hz v).symm)).2.1 x).symm)
+
+private def d5PositiveActualFixedD2 (X Y Z:M→ₗ[R]M) (c:R) (T:LL→M→ₗ[R]M)
+    (hx:∀ l x,T l (X x)=X (T l x)) (hy:∀ l x,T l (Y x)=Y (T l x)) (hz:∀ l x,T l (Z x)=Z (T l x)) :=
+  let P:=d5GaussianDeckMean c T
+  let P':=d5GaussianDeckTripleMean c T
+  d5FixedBetween P' P (d5OpKoszul2 X Y Z)
+    (fun x=>((d5OpKoszul_natural X Y Z X Y Z P
+      (fun v=>(d5GaussianDeckMean_comm c T X hx v).symm)
+      (fun v=>(d5GaussianDeckMean_comm c T Y hy v).symm)
+      (fun v=>(d5GaussianDeckMean_comm c T Z hz v).symm)).2.2 x).symm)
+
+private def d5PositiveSmallFixedD1 (a b c:R) (V:LL→K→ₗ[R]K) :=
+  let Q:=d5GaussianDeckMean c V
+  let Q':=d5DuplicateMap Q
+  d5FixedBetween Q' Q (d5ScalarPairDiff a b) (fun x=>by
+    change Q (a • x.2-b • x.1)=a • Q x.2-b • Q x.1
+    rw [map_sub,map_smul,map_smul])
+
+private def d5PositiveSmallFixedD2 (c:R) (V:LL→K→ₗ[R]K) :=
+  d5FixedBetween (d5GaussianDeckMean c V) (0:C→ₗ[R]C) (0:K→ₗ[R]C) (fun _=>by simp)
+
+private def d5PositiveInvariantChain (X Y Z:M→ₗ[R]M) (a b c:R) (hc:c+c=1)
+    (T:LL→M→ₗ[R]M) (V:LL→K→ₗ[R]K)
+    (h0:∀ x,T 0 x=x) (hadd:∀ l k x,T l (T k x)=T (l+k) x)
+    (hX:∀ j x,T (d5LatticeEvenX j) x=x) (hY:∀ j x,T (d5LatticeEvenY j) x=x)
+    (hx:∀ l x,T l (X x)=X (T l x)) (hy:∀ l x,T l (Y x)=Y (T l x)) (hz:∀ l x,T l (Z x)=Z (T l x))
+    (I:K→ₗ[R]M) (hIinj:Function.Injective I) (hI:∀ l x,T l (I x)=I (V l x))
+    (S:d5ThreeTermRetraction (d5OpKoszul1 X Y Z) (d5OpKoszul2 X Y Z)
+      (d5ScalarPairDiff a b) (0:K→ₗ[R]C))
+    (hi₁:∀ x:K×K,S.i₁ x=(0,I x.1,I x.2)) (hi₂:∀ x:K,S.i₂ x=(0,0,I x)) :
+    let P:=d5GaussianDeckMean c T
+    let P':=d5GaussianDeckTripleMean c T
+    let Q:=d5GaussianDeckMean c V
+    let Q':=d5DuplicateMap Q
+    letI : AddCommGroup ↥(d5FixedSubmodule P') := Submodule.addCommGroup _
+    letI : AddCommGroup ↥(d5FixedSubmodule P) := Submodule.addCommGroup _
+    letI : AddCommGroup ↥(d5FixedSubmodule Q') := Submodule.addCommGroup _
+    letI : AddCommGroup ↥(d5FixedSubmodule Q) := Submodule.addCommGroup _
+    letI : AddCommGroup ↥(d5FixedSubmodule (0:C→ₗ[R]C)) := Submodule.addCommGroup _
+    letI : Module R ↥(d5FixedSubmodule P') := Submodule.module _
+    letI : Module R ↥(d5FixedSubmodule P) := Submodule.module _
+    letI : Module R ↥(d5FixedSubmodule Q') := Submodule.module _
+    letI : Module R ↥(d5FixedSubmodule Q) := Submodule.module _
+    letI : Module R ↥(d5FixedSubmodule (0:C→ₗ[R]C)) := Submodule.module _
+    { E:d5ThreeTermRetraction (d5PositiveActualFixedD1 X Y Z c T hx hy hz)
+      (d5PositiveActualFixedD2 X Y Z c T hx hy hz) (d5PositiveSmallFixedD1 a b c V)
+      (d5PositiveSmallFixedD2 (C:=C) c V) //
+      (∀ v,(E.i₁ v).val=(0,I v.val.1,I v.val.2))∧∀ v,(E.i₂ v).val=(0,0,I v.val) } := by
+  dsimp only
+  let P:=d5GaussianDeckMean c T
+  let P':=d5GaussianDeckTripleMean c T
+  let Q:=d5GaussianDeckMean c V
+  let Q':=d5DuplicateMap Q
+  have laws:=d5GaussianDeck_laws_of_inclusion T V I hIinj hI h0 hadd hX hY
+  have hP:=d5GaussianDeckMean_idem c hc T h0 hadd hX hY
+  have hP':=d5GaussianDeckTripleMean_idem c hc T h0 hadd hX hY
+  have hQ:=d5GaussianDeckMean_idem c hc V laws.1 laws.2.1 laws.2.2.1 laws.2.2.2
+  have hQ' (x:K×K):Q' (Q' x)=Q' x:=Prod.ext (hQ x.1) (hQ x.2)
+  have hQI (x:K):P (I x)=I (Q x):=d5GaussianDeckMean_inclusion c T V I hI x
+  have hI1 (x:K×K):P' (S.i₁ x)=S.i₁ (Q' x):=by
+    rw [hi₁,hi₁]
+    apply Prod.ext
+    · exact map_zero P
+    · exact Prod.ext (hQI x.1) (hQI x.2)
+  have hI2 (x:K):P' (S.i₂ x)=S.i₂ (Q x):=by
+    rw [hi₂,hi₂]
+    exact Prod.ext (map_zero P) (Prod.ext (map_zero P) (hQI x))
+  have hI3 (x:C):P (S.i₃ x)=S.i₃ 0:=by rw [Subsingleton.elim x 0]; simp
+  have hPDX (x:M):X (P x)=P (X x):=(d5GaussianDeckMean_comm c T X hx x).symm
+  have hPDY (x:M):Y (P x)=P (Y x):=(d5GaussianDeckMean_comm c T Y hy x).symm
+  have hPDZ (x:M):Z (P x)=P (Z x):=(d5GaussianDeckMean_comm c T Z hz x).symm
+  have hn:=d5OpKoszul_natural X Y Z X Y Z P hPDX hPDY hPDZ
+  let E:=S.fixed P' P' P Q' Q 0 hP' hP' hP hQ' hQ (fun _=>rfl)
+    (fun x=>(hn.2.1 x).symm) (fun x=>(hn.2.2 x).symm)
+    (fun x=>by change Q (a • x.2-b • x.1)=a • Q x.2-b • Q x.1;rw [map_sub,map_smul,map_smul])
+    (fun _=>by simp) hI1 hI2 hI3
+  refine ⟨E,?_,?_⟩
+  · intro v
+    exact hi₁ v.val
+  · intro v
+    exact hi₂ v.val
+
+end GenericPositiveInvariantChain
+-- acyclic-chain-and-product
+section AcyclicChainReduction
+
+variable {R A B C:Type} [CommRing R] [AddCommGroup A] [Module R A]
+  [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
+
+private def d5ThreeTermRetraction.toZero (f:A→ₗ[R]B) (g:B→ₗ[R]C)
+    (H₂:B→ₗ[R]A) (H₃:C→ₗ[R]B)
+    (hh₂:∀ x,f (H₂ x)+H₃ (g x)=x) (hh₃:∀ x,g (H₃ x)=x) :
+    d5ThreeTermRetraction f g
+      (0:↥(⊥:Submodule R A)→ₗ[R]↥(⊥:Submodule R B))
+      (0:↥(⊥:Submodule R B)→ₗ[R]↥(⊥:Submodule R C)) where
+  p₁:=0
+  p₂:=0
+  p₃:=0
+  i₁:=0
+  i₂:=0
+  i₃:=0
+  H₂:=H₂
+  H₃:=H₃
+  pf _:=rfl
+  pg _:=rfl
+  if_ _:=by simp
+  ig _:=by simp
+  ret₁ x:=Subsingleton.elim _ _
+  ret₂ x:=Subsingleton.elim _ _
+  ret₃ x:=Subsingleton.elim _ _
+  hom₂ x:=by simpa using hh₂ x
+  hom₃ x:=by simpa using hh₃ x
+
+private def d5ThreeTermRetraction.subsingleton (f:A→ₗ[R]B) (g:B→ₗ[R]C)
+    (hB:Subsingleton B) (hC:Subsingleton C) :=
+  d5ThreeTermRetraction.toZero f g 0 0 (fun _=>hB.elim _ _) (fun _=>hC.elim _ _)
+
+end AcyclicChainReduction
+
+section ScalarUnitRetractions
+
+variable {R:Type} [CommRing R]
+
+private def d5ScalarPairUnitRetraction (x y:R) (h:IsUnit x∨IsUnit y) :
+    d5ThreeTermRetraction (d5KoszulPair1 x y) (0:R→ₗ[R]↥(⊥:Submodule R R))
+      (0:↥(⊥:Submodule R (R×R))→ₗ[R]↥(⊥:Submodule R R))
+      (0:↥(⊥:Submodule R R)→ₗ[R]↥(⊥:Submodule R ↥(⊥:Submodule R R))) := by
+  classical
+  by_cases hx:IsUnit x
+  · let u:Rˣ:=Classical.choose hx
+    have hu:(u:R)=x:=Classical.choose_spec hx
+    rw [←hu]
+    let S:R→ₗ[R](R×R):=(0:R→ₗ[R]R).prod (d5ScalarOp (↑u⁻¹))
+    apply d5ThreeTermRetraction.toZero _ _ S 0
+    · intro v
+      change (u:R)*(↑u⁻¹*v)-y*0+0=v
+      rw [←mul_assoc,Units.mul_inv,one_mul,mul_zero,sub_zero,add_zero]
+    · intro v
+      exact Subsingleton.elim _ _
+  · have hy:=h.resolve_left hx
+    let u:Rˣ:=Classical.choose hy
+    have hu:(u:R)=y:=Classical.choose_spec hy
+    rw [←hu]
+    let S:R→ₗ[R](R×R):=(d5ScalarOp (-(↑u⁻¹:R))).prod (0:R→ₗ[R]R)
+    apply d5ThreeTermRetraction.toZero _ _ S 0
+    · intro v
+      change x*0-(u:R)*(-(↑u⁻¹:R)*v)+0=v
+      rw [neg_mul,mul_neg,←mul_assoc,Units.mul_inv,one_mul,mul_zero,zero_sub,neg_neg,add_zero]
+    · intro v
+      exact Subsingleton.elim _ _
+
+private theorem d5ScalarOp_unit_inverse (u:Rˣ) (x:R) :
+    d5ScalarOp (↑u⁻¹:R) (d5ScalarOp (u:R) x)=x ∧
+    d5ScalarOp (u:R) (d5ScalarOp (↑u⁻¹:R) x)=x := by
+  constructor <;> change _*(_*x)=x
+  · rw [←mul_assoc,Units.inv_mul,one_mul]
+  · rw [←mul_assoc,Units.mul_inv,one_mul]
+
+private def d5ScalarTripleUnitRetraction (x y z:R) (h:IsUnit x∨IsUnit y∨IsUnit z) :
+    d5ThreeTermRetraction (d5KoszulTriple1 x y z) (d5KoszulTriple2 x y z)
+      (0:↥(⊥:Submodule R (R×R×R))→ₗ[R]↥(⊥:Submodule R (R×R×R)))
+      (0:↥(⊥:Submodule R (R×R×R))→ₗ[R]↥(⊥:Submodule R R)) := by
+  classical
+  by_cases hx:IsUnit x
+  · let u:Rˣ:=Classical.choose hx
+    have hu:(u:R)=x:=Classical.choose_spec hx
+    rw [←hu]
+    let S:=d5ScalarOp (↑u⁻¹:R)
+    have hi₁ (a:R):S (d5ScalarOp (u:R) a)=a-0:=by rw [sub_zero];exact (d5ScalarOp_unit_inverse u a).1
+    have hi₂ (a:R):d5ScalarOp (u:R) (S a)=a-0:=by rw [sub_zero];exact (d5ScalarOp_unit_inverse u a).2
+    have h:=d5OpKoszul_homotopy (d5ScalarOp (u:R)) (d5ScalarOp y) (d5ScalarOp z) S
+      (0:R→ₗ[R]R) 0 hi₁ hi₂ (d5ScalarOp_comm _ _) (d5ScalarOp_comm _ _)
+    apply d5ThreeTermRetraction.toZero _ _ (d5OpKoszulH2 S) (d5OpKoszulH3 S)
+    · intro v
+      have he:=h.2.2.1 v
+      have hz:d5OpKoszulP2 (0:R→ₗ[R]R) 0 v=0:=rfl
+      rw [hz,sub_zero,add_comm] at he
+      exact he
+    · intro v
+      have he:=h.2.2.2 v
+      rw [LinearMap.zero_apply,sub_zero] at he
+      exact he
+  · by_cases hy:IsUnit y
+    · let u:Rˣ:=Classical.choose hy
+      have hu:(u:R)=y:=Classical.choose_spec hy
+      rw [←hu]
+      let S:=d5ScalarOp (↑u⁻¹:R)
+      have hi₁ (a:R):S (d5ScalarOp (u:R) a)=a-0:=by rw [sub_zero];exact (d5ScalarOp_unit_inverse u a).1
+      have hi₂ (a:R):d5ScalarOp (u:R) (S a)=a-0:=by rw [sub_zero];exact (d5ScalarOp_unit_inverse u a).2
+      have h:=d5KoszulFlatHomotopyY (d5ScalarOp x) (d5ScalarOp (u:R)) (d5ScalarOp z) S
+        (0:R→ₗ[R]R) hi₁ hi₂ (d5ScalarOp_comm _ _) (d5ScalarOp_comm _ _)
+      apply d5ThreeTermRetraction.toZero _ _ (d5KoszulH2Y S) (d5KoszulH3Y S)
+      · intro v
+        have he:=h.1 v
+        have hz:d5TripleMap (0:R→ₗ[R]R) v=0:=rfl
+        rw [hz,sub_zero,add_comm] at he
+        exact he
+      · intro v
+        have he:=h.2 v
+        rw [LinearMap.zero_apply,sub_zero] at he
+        exact he
+    · have hz:=(h.resolve_left hx).resolve_left hy
+      let u:Rˣ:=Classical.choose hz
+      have hu:(u:R)=z:=Classical.choose_spec hz
+      rw [←hu]
+      let S:=d5ScalarOp (↑u⁻¹:R)
+      have hi₁ (a:R):S (d5ScalarOp (u:R) a)=a-0:=by rw [sub_zero];exact (d5ScalarOp_unit_inverse u a).1
+      have hi₂ (a:R):d5ScalarOp (u:R) (S a)=a-0:=by rw [sub_zero];exact (d5ScalarOp_unit_inverse u a).2
+      have h:=d5KoszulFlatHomotopyZ (d5ScalarOp x) (d5ScalarOp y) (d5ScalarOp (u:R)) S
+        (0:R→ₗ[R]R) hi₁ hi₂ (d5ScalarOp_comm _ _) (d5ScalarOp_comm _ _)
+      apply d5ThreeTermRetraction.toZero _ _ (d5KoszulH2Z S) (d5KoszulH3Z S)
+      · intro v
+        have he:=h.1 v
+        have hz:d5TripleMap (0:R→ₗ[R]R) v=0:=rfl
+        rw [hz,sub_zero,add_comm] at he
+        exact he
+      · intro v
+        have he:=h.2 v
+        rw [LinearMap.zero_apply,sub_zero] at he
+        exact he
+
+end ScalarUnitRetractions
+
+section PointwiseChainProduct
+
+variable {R ι:Type} [CommRing R]
+  {A B C A' B' C':ι→Type}
+  [∀ i,AddCommGroup (A i)] [∀ i,Module R (A i)]
+  [∀ i,AddCommGroup (B i)] [∀ i,Module R (B i)]
+  [∀ i,AddCommGroup (C i)] [∀ i,Module R (C i)]
+  [∀ i,AddCommGroup (A' i)] [∀ i,Module R (A' i)]
+  [∀ i,AddCommGroup (B' i)] [∀ i,Module R (B' i)]
+  [∀ i,AddCommGroup (C' i)] [∀ i,Module R (C' i)]
+
+private def d5PiLinear (L:∀ i,A i→ₗ[R]B i) : (∀ i,A i)→ₗ[R](∀ i,B i) where
+  toFun x i:=L i (x i)
+  map_add' a b:=funext (fun i=>map_add (L i) (a i) (b i))
+  map_smul' c a:=funext (fun i=>map_smul (L i) c (a i))
+
+private def d5ThreeTermRetraction.pi (f:∀ i,A i→ₗ[R]B i) (g:∀ i,B i→ₗ[R]C i)
+    (f':∀ i,A' i→ₗ[R]B' i) (g':∀ i,B' i→ₗ[R]C' i)
+    (T:∀ i,d5ThreeTermRetraction (f i) (g i) (f' i) (g' i)) :
+    d5ThreeTermRetraction (d5PiLinear f) (d5PiLinear g) (d5PiLinear f') (d5PiLinear g') where
+  p₁:=d5PiLinear (fun i=>(T i).p₁)
+  p₂:=d5PiLinear (fun i=>(T i).p₂)
+  p₃:=d5PiLinear (fun i=>(T i).p₃)
+  i₁:=d5PiLinear (fun i=>(T i).i₁)
+  i₂:=d5PiLinear (fun i=>(T i).i₂)
+  i₃:=d5PiLinear (fun i=>(T i).i₃)
+  H₂:=d5PiLinear (fun i=>(T i).H₂)
+  H₃:=d5PiLinear (fun i=>(T i).H₃)
+  pf x:=funext (fun i=>(T i).pf (x i))
+  pg x:=funext (fun i=>(T i).pg (x i))
+  if_ x:=funext (fun i=>(T i).if_ (x i))
+  ig x:=funext (fun i=>(T i).ig (x i))
+  ret₁ x:=funext (fun i=>(T i).ret₁ (x i))
+  ret₂ x:=funext (fun i=>(T i).ret₂ (x i))
+  ret₃ x:=funext (fun i=>(T i).ret₃ (x i))
+  hom₂ x:=funext (fun i=>(T i).hom₂ (x i))
+  hom₃ x:=funext (fun i=>(T i).hom₃ (x i))
+
+end PointwiseChainProduct
+-- normal-weierstrass-derivative
+section ActualNormalWeierstrassDerivative
+
+/-- Derivatives of a genuine meromorphic normal displacement are
+elliptic and have the canonical Weierstrass double pole. The
+regular part extends analytically over each actual lattice point. -/
+private theorem d5Normal_weierstrassDerivative (L:PeriodPair) (f g:ℂ→ℂ) (lam:ℂ)
+    (c:L.lattice→ℂ) (hper:∀ z (l:L.lattice),f (z+l.val)=f z+c l)
+    (ha:AnalyticOnNhd ℂ f (L.lattice:Set ℂ)ᶜ) (hg:AnalyticAt ℂ g 0)
+    (hp:∀ᶠ z in 𝓝 0,z≠0→f z=lam/z+g z) :
+    ∃ C:ℂ,∀ x,x∉L.lattice→deriv f x= -lam*L.weierstrassP x+C := by
+  classical
+  have hderivLocal:∀ᶠ z in 𝓝 0,z≠0→deriv f z= -lam/z^2+deriv g z:=by
+    obtain ⟨V,hV,hVo,hV0⟩:=mem_nhds_iff.mp hp
+    have hgD:∀ᶠ z in 𝓝 0,DifferentiableAt ℂ g z:=hg.eventually_analyticAt.mono (fun z hz=>hz.differentiableAt)
+    filter_upwards [hVo.mem_nhds hV0,hgD] with z hzV hgz hz
+    have he:f=ᶠ[𝓝 z](fun w=>lam/w+g w):=by
+      filter_upwards [hVo.mem_nhds hzV,isOpen_compl_singleton.mem_nhds hz] with w hwV hw
+      exact hV hwV hw
+    have hF:HasDerivAt (fun w:ℂ=>lam/w+g w) (-lam/z^2+deriv g z) z:=by
+      have hI:HasDerivAt (fun w:ℂ=>w⁻¹) (-(z^2)⁻¹) z:=hasDerivAt_inv hz
+      have h₁:=hI.const_mul lam
+      have h₂:=h₁.add hgz.hasDerivAt
+      convert h₂ using 1
+      · funext w
+        simp [div_eq_mul_inv]
+      · rw [div_eq_mul_inv]
+        ring
+    exact he.deriv_eq.trans hF.deriv
+  let G:=fun z=>deriv g z+lam*L.weierstrassPExcept 0 z
+  let F:=fun z=>if z∈L.lattice then G 0 else deriv f z+lam*L.weierstrassP z
+  have hGloc:F=ᶠ[𝓝 0]G:=by
+    filter_upwards [hderivLocal,L.compl_lattice_sdiff_singleton_mem_nhds (0:ℂ)] with z hz havoid
+    by_cases h:z=0
+    · subst z
+      simp [F]
+    · have hn:z∉L.lattice:=fun hz=>havoid ⟨hz,by simpa using h⟩
+      have hp₀:=L.weierstrassPExcept_def (0:L.lattice) z
+      simp only [ZeroMemClass.coe_zero,sub_zero,one_div,sub_zero] at hp₀
+      simp only [F,ite_eq_right hn,G,hz h,hp₀,div_eq_mul_inv]
+      ring
+  have hG0:AnalyticAt ℂ G 0:=
+    hg.deriv.add (analyticAt_const.mul (L.analyticAt_weierstrassPExcept 0))
+  have hF0:AnalyticAt ℂ F 0:=hG0.congr (hGloc.mono (fun z hz=>hz.symm))
+  have hFper (z w:ℂ) (hw:w∈L.lattice):F (z+w)=F z:=by
+    let l:L.lattice:=⟨w,hw⟩
+    have hm:z+w∈L.lattice↔z∈L.lattice:=
+      ⟨fun h=>by simpa using L.lattice.sub_mem h hw,fun h=>L.lattice.add_mem h hw⟩
+    simp only [F,hm]
+    split_ifs with hz
+    · rfl
+    · have hp':(fun x=>f (x+w))=(fun x=>f x+c l):=funext (fun x=>hper x l)
+      have hzw:z+w∉L.lattice:=fun h=>hz (hm.mp h)
+      have hD:deriv f (z+w)=deriv f z:=by
+        have h₁:=((ha (z+w) hzw).differentiableAt.hasDerivAt.comp z ((hasDerivAt_id z).add_const w)).deriv
+        have h₂:=((ha z hz).differentiableAt.hasDerivAt.add_const (c l)).deriv
+        change deriv (fun x=>f (x+w)) z=deriv f (z+w)*1 at h₁
+        rw [hp'] at h₁
+        simpa using h₁.symm.trans h₂
+      rw [hD,L.weierstrassP_add_coe z l]
+  have hF (z:ℂ):AnalyticAt ℂ F z:=by
+    by_cases hz:z∈L.lattice
+    · have hs:AnalyticAt ℂ (fun y:ℂ=>y-z) z:=by fun_prop
+      apply ((show AnalyticAt ℂ F (z-z) by simpa using hF0).comp (f := fun y:ℂ=>y-z) hs).congr
+      exact Filter.Eventually.of_forall (fun y=>by simpa using (hFper (y-z) z hz).symm)
+    · apply ((ha z hz).deriv.add ((analyticAt_const (v:=lam)).mul (L.analyticOnNhd_weierstrassP z hz))).congr
+      filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz] with y hy
+      simp [F,show y∉L.lattice from hy]
+  have hD: Differentiable ℂ F:=fun z=>(hF z).differentiableAt
+  have hC:=IsZLattice.isCompact_range_of_periodic L.lattice F hD.continuous hFper
+  refine ⟨F 0,fun x hx=>?_⟩
+  have he:=hD.apply_eq_apply_of_bounded hC.isBounded x 0
+  change (if x∈L.lattice then G 0 else deriv f x+lam*L.weierstrassP x)=F 0 at he
+  rw [ite_eq_right hx] at he
+  linear_combination he
+
+/-- The two zero first-order XY smoothings have equal second-order
+residues from both branches. Once the six extra-crossing terms have
+been eliminated, the two residue sums compare the derivatives of
+normal sections with the same pole and quasiperiods at the two
+actual square-elliptic chord lengths. These cannot agree. -/
+private theorem d5TwoNormalChord_contradiction (lam:ℂ) (hlam:lam≠0)
+    (f₁ f₂ g₁ g₂:ℂ→ℂ) (c:ppavSquarePeriodPair.lattice→ℂ)
+    (hper₁:∀ z (l:ppavSquarePeriodPair.lattice),f₁ (z+l.val)=f₁ z+c l)
+    (hper₂:∀ z (l:ppavSquarePeriodPair.lattice),f₂ (z+l.val)=f₂ z+c l)
+    (ha₁:AnalyticOnNhd ℂ f₁ (ppavSquarePeriodPair.lattice:Set ℂ)ᶜ)
+    (ha₂:AnalyticOnNhd ℂ f₂ (ppavSquarePeriodPair.lattice:Set ℂ)ᶜ)
+    (hg₁:AnalyticAt ℂ g₁ 0) (hg₂:AnalyticAt ℂ g₂ 0)
+    (hp₁:∀ᶠ z in 𝓝 0,z≠0→f₁ z=lam/z+g₁ z)
+    (hp₂:∀ᶠ z in 𝓝 0,z≠0→f₂ z=lam/z+g₂ z)
+    (r:ℂ) (h₁:r+lam*deriv f₁ (1/4)=0) (h₂:r+lam*deriv f₂ (Complex.I/2-1/4)=0) : False := by
+  let L:=ppavSquarePeriodPair
+  have hchord:Complex.I/2-1/4∉L.lattice:=by
+    intro h
+    apply d5Square_re_notMem (x:=1/4) (by norm_num) (by norm_num) (-1/2)
+    convert L.lattice.neg_mem h using 1
+    push_cast
+    ring
+  obtain ⟨C,hC⟩:=d5Normal_weierstrassDerivative L f₁ g₁ lam c hper₁ ha₁ hg₁ hp₁
+  have he:=d5NormalSamePole_derivative L f₁ f₂ g₁ g₂ lam c hper₁ hper₂ ha₁ ha₂ hg₁ hg₂ hp₁ hp₂
+    (Complex.I/2-1/4) hchord
+  rw [←he,hC _ hchord] at h₂
+  rw [hC _ d5Square_quarter_ne] at h₁
+  have hh:lam^2*(L.weierstrassP (1/4)-L.weierstrassP (Complex.I/2-1/4))=0:=by
+    linear_combination h₂-h₁
+  have hh':L.weierstrassP (1/4)-L.weierstrassP (Complex.I/2-1/4)=0:=
+    (mul_eq_zero.mp hh).resolve_left (pow_ne_zero _ hlam)
+  rw [ppavSquareWeierstrass_chord_difference] at hh'
+  exact (mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast (Real.sqrt_pos.2 (by norm_num: (0:ℝ)<2)).ne'))
+    d5Square_e_ne) hh'
+
+end ActualNormalWeierstrassDerivative
+-- moving-theta-gauge
+section ActualMovingThetaGauge
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+private def d5ThetaCrossReal (t:ℂ) (v w:PV) : ℂ :=
+  ∑ i:Fin 3,∑ j:Fin 3,(d5QCoord i v:ℂ)*
+    (ppavOmega 3 t i j-ppavOmega 3 0 i j)*(d5QCoord j w:ℂ)
+
+private theorem d5ThetaCrossReal_symm (t:ℂ) (v w:PV) :
+    d5ThetaCrossReal t v w=d5ThetaCrossReal t w v := by
+  unfold d5ThetaCrossReal
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i hi
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [(ppavOmega_isSymm 3 t).apply j i,(ppavOmega_isSymm 3 0).apply j i]
+  ring
+
+private theorem d5ThetaCrossReal_add_left (t:ℂ) (v w z:PV) :
+    d5ThetaCrossReal t (v+w) z=d5ThetaCrossReal t v z+d5ThetaCrossReal t w z := by
+  simp only [d5ThetaCrossReal,map_add,Complex.ofReal_add,add_mul,Finset.sum_add_distrib]
+
+private theorem d5ThetaCrossReal_add_right (t:ℂ) (v w z:PV) :
+    d5ThetaCrossReal t v (w+z)=d5ThetaCrossReal t v w+d5ThetaCrossReal t v z := by
+  simp only [d5ThetaCrossReal,map_add,Complex.ofReal_add,mul_add,Finset.sum_add_distrib]
+
+private theorem d5ThetaCrossReal_lattice (t:ℂ) (l k:LL) :
+    d5ThetaCrossReal t l.val k.val=d5ThetaCross t l k := by
+  simp [d5ThetaCrossReal,d5ThetaCross,d5QCoord_lattice]
+
+private theorem d5GMTransport_delta (t:ℂ) (w:PV) (i:Fin 3) :
+    ppavGMTransport 3 t w i-w i=
+      ∑ j:Fin 3,(d5QCoord j w:ℂ)*(ppavOmega 3 t i j-ppavOmega 3 0 i j) := by
+  have h0 (t':ℂ):ppavGMTransport 3 t' w i=((w i).re:ℂ)+
+      ∑ j:Fin 3,(d5QCoord j w:ℂ)*ppavOmega 3 t' i j:=by
+    rw [ppavGMTransport_apply]
+    rfl
+  have hzero:=h0 0
+  rw [ppavGMTransport_zero] at hzero
+  calc
+    _=(((w i).re:ℂ)+∑ j:Fin 3,(d5QCoord j w:ℂ)*ppavOmega 3 t i j)-
+      (((w i).re:ℂ)+∑ j:Fin 3,(d5QCoord j w:ℂ)*ppavOmega 3 0 i j):=
+      congrArg₂ (·-·) (h0 t) hzero
+    _=_:=by simp only [mul_sub,Finset.sum_sub_distrib];ring
+
+/-- Smooth real Gauss-Manin gauge of the actual moving theta line.
+The central Picard twist is untouched, while the symmetric quadratic
+term transforms by precisely the change of the marked theta automorphy. -/
+private def d5MovingThetaGauge (t:ℂ) (w:PV) : ℂ :=
+  Complex.exp (-(Real.pi:ℂ)*Complex.I*d5ThetaCrossReal t w w)
+
+private theorem d5MovingThetaGauge_ne (t:ℂ) (w:PV) : d5MovingThetaGauge t w≠0 := Complex.exp_ne_zero _
+
+private theorem d5MovingThetaGauge_zero (w:PV) : d5MovingThetaGauge 0 w=1 := by
+  simp [d5MovingThetaGauge,d5ThetaCrossReal]
+
+private theorem d5MovingThetaGauge_lattice (t:ℂ) (l:LL) (w:PV) :
+    d5FamilyTheta t l (ppavGMTransport 3 t w)*d5MovingThetaGauge t w=
+      d5MovingThetaGauge t (w+l.val)*ppavJTheta l (ppavZCoord w) := by
+  have hGM:ppavGMTransport 3 t w=w+(ppavGMTransport 3 t w-w):=by abel
+  have hE:(∑ j:Fin 3,(ppavLatticeQ l j:ℂ)*(ppavGMTransport 3 t w-w) j)=
+      d5ThetaCrossReal t l.val w:=by
+    simp only [Pi.sub_apply,d5GMTransport_delta,d5ThetaCrossReal,d5QCoord_lattice,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    apply Finset.sum_congr rfl
+    intro j hj
+    push_cast
+    ring
+  unfold d5FamilyTheta d5MovingThetaGauge
+  rw [hGM,d5Theta_translate,hE,show ∀ a b c d:ℂ,a*b*c*d=a*(b*(c*d)) by intros;ring]
+  rw [←Complex.exp_add,←Complex.exp_add]
+  rw [mul_comm (Complex.exp _) (ppavJTheta l (ppavZCoord w))]
+  congr 2
+  rw [d5ThetaCrossReal_add_left,d5ThetaCrossReal_add_right,d5ThetaCrossReal_add_right,
+    d5ThetaCrossReal_lattice,d5ThetaCrossReal_symm t w l.val]
+  ring
+
+private theorem d5MovingThetaGauge_smooth {S:Set (ℂ×PV)} (hS: S⊆(ppavPeriodData 3).base×ˢ(Set.univ:Set PV)) :
+    ContDiffOn ℝ ∞ (fun q:ℂ×PV=>d5MovingThetaGauge q.1 q.2) S := by
+  unfold d5MovingThetaGauge
+  apply ContDiffOn.cexp
+  apply contDiffOn_const.mul
+  unfold d5ThetaCrossReal
+  apply ContDiffOn.sum
+  intro i hi
+  apply ContDiffOn.sum
+  intro j hj
+  have h₁:ContDiffOn ℝ ∞ (fun q:ℂ×PV=>(d5QCoord i q.2:ℂ)) S:=
+    ((Complex.ofRealCLM.contDiff.comp (d5QCoord i).contDiff).comp contDiff_snd).contDiffOn
+  have h₂:ContDiffOn ℝ ∞ (fun q:ℂ×PV=>(d5QCoord j q.2:ℂ)) S:=
+    ((Complex.ofRealCLM.contDiff.comp (d5QCoord j).contDiff).comp contDiff_snd).contDiffOn
+  have hΩ:ContDiffOn ℝ ∞ (fun q:ℂ×PV=>ppavOmega 3 q.1 i j-ppavOmega 3 0 i j) S:=
+    (((ppavOmega_holomorphic 3 i j).restrict_scalars ℝ).comp contDiffOn_fst (fun q hq=>(hS hq).1)).sub contDiffOn_const
+  exact (h₁.mul hΩ).mul h₂
+
+end ActualMovingThetaGauge
+-- native-jet-toeplitz
+section NativeJetToeplitz
+
+variable {R A B:Type} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
+
+private def d5JetInclusion0 : A→ₗ[R]d5Triple A :=
+  (LinearMap.id:A→ₗ[R]A).prod (0:A→ₗ[R](A×A))
+
+private def d5JetProj0 : d5Triple B→ₗ[R]B := LinearMap.fst R B (B×B)
+private def d5JetProj1 : d5Triple B→ₗ[R]B :=
+  (LinearMap.fst R B B).comp (LinearMap.snd R B (B×B))
+private def d5JetProj2 : d5Triple B→ₗ[R]B :=
+  (LinearMap.snd R B B).comp (LinearMap.snd R B (B×B))
+
+private def d5JetOperatorCoeff0 (T:d5Triple A→ₗ[R]d5Triple B) : A→ₗ[R]B :=
+  d5JetProj0.comp (T.comp d5JetInclusion0)
+private def d5JetOperatorCoeff1 (T:d5Triple A→ₗ[R]d5Triple B) : A→ₗ[R]B :=
+  d5JetProj1.comp (T.comp d5JetInclusion0)
+private def d5JetOperatorCoeff2 (T:d5Triple A→ₗ[R]d5Triple B) : A→ₗ[R]B :=
+  d5JetProj2.comp (T.comp d5JetInclusion0)
+
+/-- Every genuine linear map of the central-trivialized third-order
+jets which commutes with multiplication by t has the native
+Toeplitz Taylor form. No independent coefficients of degree
+greater than two or a flatness hypothesis are inserted. -/
+private theorem d5TripleDiff_of_commute (T:d5Triple A→ₗ[R]d5Triple B)
+    (h:∀ v,T (d5TripleShift (R:=R) v)=d5TripleShift (R:=R) (T v)) :
+    T=d5TripleDiff (d5JetOperatorCoeff0 T) (d5JetOperatorCoeff1 T) (d5JetOperatorCoeff2 T) := by
+  apply LinearMap.ext
+  intro v
+  have hv:v=(v.1,0,0)+d5TripleShift (R:=R) (v.2.1,0,0)+d5TripleShift (R:=R) (d5TripleShift (R:=R) (v.2.2,0,0)):=by
+    apply Prod.ext
+    · simp [d5TripleShift]
+    · apply Prod.ext <;> simp [d5TripleShift]
+  conv_lhs=>rw [hv,map_add,map_add,h,h,h]
+  apply Prod.ext
+  · change (T (v.1,0,0)).1+0+0=(T (v.1,0,0)).1
+    rw [add_zero,add_zero]
+  · apply Prod.ext
+    · change (T (v.1,0,0)).2.1+(T (v.2.1,0,0)).1+0=(T (v.1,0,0)).2.1+(T (v.2.1,0,0)).1
+      rw [add_zero]
+    · rfl
+
+private theorem d5TripleDiff_coeff_add (S T:d5Triple A→ₗ[R]d5Triple B) :
+    d5JetOperatorCoeff0 (S+T)=d5JetOperatorCoeff0 S+d5JetOperatorCoeff0 T ∧
+    d5JetOperatorCoeff1 (S+T)=d5JetOperatorCoeff1 S+d5JetOperatorCoeff1 T ∧
+    d5JetOperatorCoeff2 (S+T)=d5JetOperatorCoeff2 S+d5JetOperatorCoeff2 T := ⟨rfl,rfl,rfl⟩
+
+end NativeJetToeplitz
+-- actual-block-fixed-model
+section ActualPositiveDeckFixedModel
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+private theorem d5MinusOne_zpow_sign (a:ℤ) : (-1:ℂ)^a=1 ∨ (-1:ℂ)^a= -1 := by
+  by_cases h:a%2=0
+  · exact Or.inl ((d5MinusOne_zpow_eq_one a).mpr h)
+  · right
+    rw [show a=2*(a/2)+1 by omega,zpow_add₀ (by norm_num:(-1:ℂ)≠0),zpow_mul]
+    norm_num
+
+private def d5BlockSign (n:Fin 6) (k l:Fin 3) (mk ml:ℤ×ℤ) (L:LL) : ℂ :=
+  d5RectDeckConstant n L*d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L
+
+private theorem d5BlockSign_values (n:Fin 6) (k l:Fin 3) (mk ml:ℤ×ℤ) (L:LL) :
+    d5BlockSign n k l mk ml L=1∨d5BlockSign n k l mk ml L= -1 := by
+  unfold d5BlockSign
+  rw [d5RectDeckConstant_simple,d5DeckCharacterFactor_sign,d5DeckCharacterFactor_sign]
+  split
+  · rw [←zpow_add₀ (by norm_num:(-1:ℂ)≠0),←zpow_add₀ (by norm_num:(-1:ℂ)≠0)]
+    exact d5MinusOne_zpow_sign _
+  · rw [one_mul,←zpow_add₀ (by norm_num:(-1:ℂ)≠0)]
+    exact d5MinusOne_zpow_sign _
+
+private theorem d5BlockSign_reorder (n:Fin 6) (k l:Fin 3) (mk ml:ℤ×ℤ) (L:LL) (t:ℂ) :
+    d5DeckCharacterFactor k mk L*d5DeckCharacterFactor l ml L*(d5RectDeckConstant n L*t)=
+      d5BlockSign n k l mk ml L*t := by unfold d5BlockSign;ring
+
+private theorem d5BlockSign_bool (n:Fin 6) (k l:Fin 3) (mk ml:ℤ×ℤ) (L:LL) :
+    d5BlockSign n k l mk ml L=(if decide (d5BlockSign n k l mk ml L≠1) then -1 else 1) := by
+  rcases d5BlockSign_values n k l mk ml L with h|h <;> simp [h]
+
+private theorem d5FourResidue_shift (n:Fin 6) (hd:d5RectDegree n=4) (r:Fin 4) :
+    d5HalfImagResidue (d5RectDegree n) (d5RectDegree_pos n)
+      (finCongr (by rw [hd]; rfl) r)=finCongr (by rw [hd]; rfl) (r+2) := by
+  apply Fin.ext
+  have e:=d5HalfImagResidue_cast (d5RectDegree n) (d5RectDegree_pos n)
+    (finCongr (by rw [hd]; rfl) r)
+  change ((d5HalfImagResidue (d5RectDegree n) (d5RectDegree_pos n) _).val:ℤ)=
+    ((r.val:ℤ)-d5RectDegree n/2)%d5RectDegree n at e
+  have h:(((r+2:Fin 4).val:ℕ):ℤ)=((r.val:ℤ)-d5RectDegree n/2)%d5RectDegree n:=by
+    rw [hd]
+    fin_cases r <;> decide
+  exact_mod_cast e.trans h.symm
+
+private theorem d5TwoResidue_shift (n:Fin 6) (hd:d5RectDegree n=2) (r:Fin 2) :
+    d5HalfImagResidue (d5RectDegree n) (d5RectDegree_pos n)
+      (finCongr (by rw [hd]; rfl) r)=finCongr (by rw [hd]; rfl) (r+1) := by
+  apply Fin.ext
+  have e:=d5HalfImagResidue_cast (d5RectDegree n) (d5RectDegree_pos n)
+    (finCongr (by rw [hd]; rfl) r)
+  change ((d5HalfImagResidue (d5RectDegree n) (d5RectDegree_pos n) _).val:ℤ)=
+    ((r.val:ℤ)-d5RectDegree n/2)%d5RectDegree n at e
+  have h:(((r+1:Fin 2).val:ℕ):ℤ)=((r.val:ℤ)-d5RectDegree n/2)%d5RectDegree n:=by
+    rw [hd]
+    fin_cases r <;> decide
+  exact_mod_cast e.trans h.symm
+
+section
+variable (n:Fin 6) (p:PV) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (hk₀:d5RectBlockDegree n k=0) (hl₀:d5RectBlockDegree n l=0)
+    (b:Fin 3→PV→ℂ) (mk ml:ℤ×ℤ) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:d5CoeffSmooth U (d5BlockShiftWeight b k l mk ml (d5ProbeDir n)))
+
+local notation "R" => d5CoeffGerm p
+local notation "d" => d5RectBlockDegree n
+local notation "j" => d5ProbeDir n
+local notation "M₂" => d5RectDoubleFixed d p k l hk₀ hl₀
+local notation "D" => d5RectDoubleGermD d (d5BlockShiftWeight b k l mk ml) p j k l hk₀ hl₀ hk hl U hU hp hb
+local notation "K" => LinearMap.ker D
+local notation "E" => d5SmallKernelCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb
+local notation "T" => d5RectSmallKernelDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb
+local notation "J" => d5PositiveKernelCharacterInclusion d b p j k l hk₀ hl₀ hk hl mk ml U hU hp hb
+local notation "P" => d5RealPair k l hkl
+local notation "Q" => d5RealPair j k hk
+local notation "c" => d5RectHalfScalar p
+local notation "sgn" => d5BlockSign n k l mk ml
+local notation "e" => decide (d5BlockSign n k l mk ml Q≠1)
+
+private local instance : AddCommGroup ↥M₂ := Submodule.addCommGroup M₂
+private local instance : Module R ↥M₂ := Submodule.module M₂
+private local instance : AddCommGroup ↥K := Submodule.addCommGroup K
+private local instance : Module R ↥K := Submodule.module K
+
+private theorem d5ActualPositiveKernelInclusion_inj : Function.Injective J :=
+  d5PositiveKernelCharacterInclusion_injective d b p j k l hk₀ hl₀ hk hl mk ml U hU hp hb
+
+set_option maxHeartbeats 600000 in
+private theorem d5ActualSmallKernel_transverse (x:↥K) :
+    T P x=d5RectConstScalar p (sgn P) • x := by
+  apply (E).injective
+  funext r
+  rw [d5RectSmallKernelDeck_real_coeff n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb P (d5RealPair_coords k l hkl).2]
+  have hM:ppavLatticeM P j=0:=by rw [d5RealPair_M];simp [hk,hl]
+  rw [hM,mul_zero,zpow_zero,mul_one]
+  have hr:=congrFun (map_smul (E) (d5RectConstScalar p (sgn P)) x) r
+  change E (d5RectConstScalar p (sgn P) • x) r=d5RectConstScalar p (sgn P)*E x r at hr
+  rw [hr]
+  have he:d5DeckCharacterFactor k mk P*d5DeckCharacterFactor l ml P*d5RectDeckConstant n P=sgn P:=by unfold d5BlockSign;ring
+  rw [he]
+
+private def d5ActualRankCoefficients {q:ℕ} (hd:d5RectDegree n=Int.ofNat q) : ↥K≃ₗ[R](Fin q→R) :=
+  (E).trans (d5FunctionReindex (finCongr (by rw [hd];rfl)))
+
+set_option maxHeartbeats 600000 in
+private theorem d5ActualSmallKernel_active {q:ℕ} (hd:d5RectDegree n=Int.ofNat q) (x:↥K) (r:Fin q) :
+    d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd (T Q x) r=
+      (if e then -1 else 1)*(-1:R)^r.val*
+        d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd x r := by
+  change E (T Q x) (finCongr (by rw [hd];rfl) r)=_
+  rw [d5RectSmallKernelDeck_real_coeff n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb Q (d5RealPair_coords j k hk).2]
+  have hM:ppavLatticeM Q j=1:=by rw [d5RealPair_M];simp [hk]
+  rw [hM,mul_one,zpow_natCast,d5BlockSign_reorder]
+  change (d5RectConstScalarHom p) (sgn Q*(-1:ℂ)^r.val)*_=
+    (if e then -1 else 1)*(-1:R)^r.val*E x (finCongr (by rw [hd];rfl) r)
+  have hS:(d5RectConstScalarHom p) (sgn Q*(-1:ℂ)^r.val)=
+      (if e then -1 else 1)*(-1:R)^r.val:=by
+    rw [map_mul,map_pow,map_neg,map_one]
+    rcases d5BlockSign_values n k l mk ml Q with h|h <;> norm_num [h]
+  rw [hS]
+
+private def d5ActualImagWeight (r:Fin (d5RectDegree n).toNat) : R :=
+  d5RectConstScalar p (d5DeckCharacterFactor k mk d5LatticeHalfY*d5DeckCharacterFactor l ml d5LatticeHalfY)*
+    d5RectCoeffScalar p U hU hp
+      (fun q=>d5HalfImagWeight (d5RectDegree n) (d5RectDegree_pos n) (d5BlockShiftWeight b k l mk ml j q) r)
+      (d5HalfImagWeight_coeffSmooth n (d5RectDegree_pos n) (d5BlockShiftWeight b k l mk ml j) U hb r)
+
+local notation "a" => d5ActualImagWeight n p k l b mk ml U hU hp hb
+
+private theorem d5ActualSmallKernel_imag4 (hd:d5RectDegree n=4) (x:↥K) :
+    d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd (T d5LatticeHalfY x)=
+      d5FourHalfSwap (fun r=>a (finCongr (by rw [hd];rfl) r))
+        (d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd x) := by
+  funext r
+  change E (T d5LatticeHalfY x) (finCongr (by rw [hd];rfl) r)=
+    a (finCongr (by rw [hd];rfl) r)*E x (finCongr (by rw [hd];rfl) (r+2))
+  rw [d5RectSmallKernelDeck_imag_coeff n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb d5LatticeHalfY
+    d5LatticeHalfY_coords.1 d5LatticeHalfY_coords.2,d5FourResidue_shift n hd]
+  rfl
+
+private theorem d5ActualSmallKernel_imag2 (hd:d5RectDegree n=2) (x:↥K) (r:Fin 2) :
+    d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd (T d5LatticeHalfY x) r=
+      a (finCongr (by rw [hd];rfl) r)*
+        d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd x (r+1) := by
+  change E (T d5LatticeHalfY x) (finCongr (by rw [hd];rfl) r)=
+    a (finCongr (by rw [hd];rfl) r)*E x (finCongr (by rw [hd];rfl) (r+1))
+  rw [d5RectSmallKernelDeck_imag_coeff n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb d5LatticeHalfY
+    d5LatticeHalfY_coords.1 d5LatticeHalfY_coords.2,d5TwoResidue_shift n hd]
+  rfl
+
+private theorem d5ActualSmallKernel_law4 (hd:d5RectDegree n=4) :
+    (∀ x:↥K,T 0 x=x) ∧ (∀ L L' (x:↥K),T L (T L' x)=T (L+L') x) ∧
+      (∀ i (x:↥K), T (d5LatticeEvenX i) x=x) ∧ (∀ i (x:↥K), T (d5LatticeEvenY i) x=x) :=
+  d5GaussianDeck_laws_of_inclusion (fun L=>d5RectGermDeck n L p) T J
+    (d5ActualPositiveKernelInclusion_inj n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb)
+    (fun L=>d5RectSmallKernelDeck_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L)
+    (d5RectGermDeck_zero n p) (fun L L'=>d5RectGermDeck_add_degree4 hd L L' p)
+    (fun i=>d5RectGermDeck_evenX n i p) (fun i=>d5RectGermDeck_evenY n i p)
+
+private def d5ActualFixedLine4 (hd:d5RectDegree n=4) (hs:sgn P=1) :
+    ↥(d5FixedSubmodule (d5GaussianDeckMean c T))≃ₗ[R]R := by
+  let E₄:=d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd
+  have laws:=d5ActualSmallKernel_law4 n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb hd
+  apply d5GaussianFourDeckFixedLine c (d5RectHalfScalar_add p) T laws.1 laws.2.1 laws.2.2.1 laws.2.2.2
+    j k l hk hl hkl E₄ e (fun r=>a (finCongr (by rw [hd];rfl) r))
+  · intro x
+    rw [d5ActualSmallKernel_transverse n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb x,hs,
+      d5RectConstScalar_one,one_smul]
+  · intro x
+    funext r
+    exact d5ActualSmallKernel_active n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd x r
+  · exact d5ActualSmallKernel_imag4 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd
+
+private theorem d5ActualFixedZero4 (hd:d5RectDegree n=4) (hs:sgn P≠1) :
+    Subsingleton ↥(d5FixedSubmodule (d5GaussianDeckMean c T)) := by
+  have hsign:sgn P= -1:=(d5BlockSign_values n k l mk ml P).resolve_left hs
+  have laws:=d5ActualSmallKernel_law4 n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb hd
+  apply d5GaussianFourDeckFixed_zero c (d5RectHalfScalar_add p) T laws.1 laws.2.1 laws.2.2.1 laws.2.2.2 P
+  intro x
+  rw [d5ActualSmallKernel_transverse n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb x,hsign]
+  change (d5RectConstScalarHom p) (-1) • x = -x
+  rw [map_neg,map_one,neg_smul,one_smul]
+
+private def d5ActualSmallPairDeck (L:LL) : (↥K×↥K)→ₗ[R](↥K×↥K) :=
+  d5PairSignedDeck (decide (ppavLatticeS L j%2≠0)) (d5RectParity n L p) (T L)
+
+local notation "V" => d5ActualSmallPairDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb
+
+set_option maxHeartbeats 600000 in
+private theorem d5ActualSmallPair_inclusion (L:LL) (x:↥K×↥K) :
+    d5RectPairDeck n L p (d5DuplicateMap J x)=d5DuplicateMap J (V L x) := by
+  by_cases h:ppavLatticeS L j%2=0
+  · simp only [d5DuplicateMap,d5RectPairDeck,h,ite_true,LinearMap.coe_mk,AddHom.coe_mk,
+      d5ActualSmallPairDeck,ne_eq,not_true_eq_false,decide_false,d5PairSignedDeck,Bool.false_eq_true,ite_false]
+    apply Prod.ext
+    · exact d5RectSmallKernelDeck_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L x.1
+    · rw [map_smul, d5RectSmallKernelDeck_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L x.2]
+  · simp only [d5DuplicateMap,d5RectPairDeck,h,ite_false,LinearMap.coe_mk,AddHom.coe_mk,
+      d5ActualSmallPairDeck,decide_eq_true h,d5PairSignedDeck,ite_true]
+    apply Prod.ext
+    · rw [map_smul, d5RectSmallKernelDeck_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L x.2]
+    · exact d5RectSmallKernelDeck_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb L x.1
+
+private theorem d5ActualSmallKernel_law2 (hd:d5RectDegree n=2) :
+    (∀ x:↥K×↥K,V 0 x=x) ∧ (∀ L L' (x:↥K×↥K),V L (V L' x)=V (L+L') x) ∧
+      (∀ i (x:↥K×↥K), V (d5LatticeEvenX i) x=x) ∧ (∀ i (x:↥K×↥K), V (d5LatticeEvenY i) x=x) := by
+  have hi:=d5ActualPositiveKernelInclusion_inj n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb
+  have hj:Function.Injective (d5DuplicateMap J):=fun x y h=>Prod.ext
+    (hi (congrArg Prod.fst h)) (hi (congrArg Prod.snd h))
+  exact d5GaussianDeck_laws_of_inclusion (fun L=>d5RectPairDeck n L p) V (d5DuplicateMap J) hj
+    (d5ActualSmallPair_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb)
+    (d5RectPairDeck_zero n p) (fun L L'=>d5RectPairDeck_add hd L L' p)
+    (fun i=>d5RectPairDeck_evenX n i p) (fun i=>d5RectPairDeck_evenY n i p)
+
+private theorem d5ActualSmallPair_transverse (x:↥K×↥K) :
+    V P x=d5RectConstScalar p (sgn P) • x := by
+  have hM:ppavLatticeM P j=0:=by rw [d5RealPair_M];simp [hk,hl]
+  have hS:ppavLatticeS P j=0:=congrFun (d5RealPair_coords k l hkl).2 j
+  unfold d5ActualSmallPairDeck d5RectParity
+  simp only [hM,hS,Int.zero_emod,ne_eq,not_true_eq_false,decide_false,zpow_zero,d5RectConstScalar_one]
+  exact d5PairSigned_transverse_model (T P) _ (d5ActualSmallKernel_transverse n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb) x
+
+set_option maxHeartbeats 600000 in
+private theorem d5ActualSmallPair_active (hd:d5RectDegree n=2) (x:↥K×↥K) :
+    let E₂:=d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd
+    let F:=(E₂.prodCongr E₂).trans d5PairCoefficientFlatten
+    F (V Q x)=d5FourParity e (F x) := by
+  dsimp only
+  have hM:ppavLatticeM Q j=1:=by rw [d5RealPair_M];simp [hk]
+  have hS:ppavLatticeS Q j=0:=congrFun (d5RealPair_coords j k hk).2 j
+  unfold d5ActualSmallPairDeck d5RectParity
+  simp only [hM,hS,Int.zero_emod,ne_eq,not_true_eq_false,decide_false,zpow_one]
+  change _ = _
+  have hneg:d5RectConstScalar p (-1:ℂ)= -1:=by
+    change (d5RectConstScalarHom p) (-1) = -1
+    rw [map_neg,map_one]
+  rw [hneg]
+  exact d5PairSigned_real_model _ _ e (d5ActualSmallKernel_active n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd) x
+
+private theorem d5ActualSmallPair_imag (hd:d5RectDegree n=2) (x:↥K×↥K) :
+    let E₂:=d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd
+    let F:=(E₂.prodCongr E₂).trans d5PairCoefficientFlatten
+    let a₂:=fun r:Fin 2=>a (finCongr (by rw [hd];rfl) r)
+    F (V d5LatticeHalfY x)=d5FourHalfSwap ![a₂ 0,a₂ 1,a₂ 1,a₂ 0] (F x) := by
+  dsimp only
+  unfold d5ActualSmallPairDeck d5RectParity
+  have hs:ppavLatticeS d5LatticeHalfY j%2≠0:=by rw [d5LatticeHalfY_coords.2]; norm_num
+  simp only [d5LatticeHalfY_coords.1,Pi.zero_apply,decide_eq_true hs,zpow_zero,d5RectConstScalar_one]
+  exact d5PairSigned_imag_model _ _ _ (d5ActualSmallKernel_imag2 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd) x
+
+private def d5ActualFixedLine2 (hd:d5RectDegree n=2) (hs:sgn P=1) :
+    ↥(d5FixedSubmodule (d5GaussianDeckMean c V))≃ₗ[R]R := by
+  let E₂:=d5ActualRankCoefficients n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd
+  let F:=(E₂.prodCongr E₂).trans d5PairCoefficientFlatten
+  let a₂:=fun r:Fin 2=>a (finCongr (by rw [hd];rfl) r)
+  have laws:=d5ActualSmallKernel_law2 n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb hd
+  apply d5GaussianFourDeckFixedLine c (d5RectHalfScalar_add p) V laws.1 laws.2.1 laws.2.2.1 laws.2.2.2
+    j k l hk hl hkl F e ![a₂ 0,a₂ 1,a₂ 1,a₂ 0]
+  · intro x
+    rw [d5ActualSmallPair_transverse n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb x,hs,
+      d5RectConstScalar_one,one_smul]
+  · exact d5ActualSmallPair_active n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd
+  · exact d5ActualSmallPair_imag n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hd
+
+set_option maxHeartbeats 600000 in
+private theorem d5ActualFixedZero2 (hd:d5RectDegree n=2) (hs:sgn P≠1) :
+    Subsingleton ↥(d5FixedSubmodule (d5GaussianDeckMean c V)) := by
+  have hsign:sgn P= -1:=(d5BlockSign_values n k l mk ml P).resolve_left hs
+  have laws:=d5ActualSmallKernel_law2 n p k l hk hl hk₀ hl₀ b mk ml U hU hp hb hd
+  apply d5GaussianFourDeckFixed_zero c (d5RectHalfScalar_add p) V laws.1 laws.2.1 laws.2.2.1 laws.2.2.2 P
+  intro x
+  rw [d5ActualSmallPair_transverse n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb x,hsign]
+  change (d5RectConstScalarHom p) (-1) • x = -x
+  rw [map_neg,map_one,neg_smul,one_smul]
+
+end
+
+end ActualPositiveDeckFixedModel
+
+section FixedScalarChain
+
+variable {R K C:Type} [CommRing R] [AddCommGroup K] [Module R K]
+  [AddCommGroup C] [Module R C] [Subsingleton C]
+
+private def d5FixedPairEquiv (P:K→ₗ[R]K) :
+    (↥(d5FixedSubmodule P)×↥(d5FixedSubmodule P))≃ₗ[R]↥(d5FixedSubmodule (d5DuplicateMap P)) where
+  toFun x:=⟨(x.1.val,x.2.val),Prod.ext x.1.property x.2.property⟩
+  invFun x:=(⟨x.val.1,congrArg Prod.fst x.property⟩,⟨x.val.2,congrArg Prod.snd x.property⟩)
+  left_inv _:=rfl
+  right_inv _:=rfl
+  map_add' _ _:=rfl
+  map_smul' _ _:=rfl
+
+private def d5FixedTripleEquiv (P:K→ₗ[R]K) :
+    d5Triple ↥(d5FixedSubmodule P)≃ₗ[R]↥(d5FixedSubmodule (d5TripleMap P)) where
+  toFun x:=⟨(x.1.val,x.2.1.val,x.2.2.val),Prod.ext x.1.property (Prod.ext x.2.1.property x.2.2.property)⟩
+  invFun x:=(⟨x.val.1,congrArg Prod.fst x.property⟩,
+    ⟨x.val.2.1,congrArg (fun w:K×K×K=>w.2.1) x.property⟩,⟨x.val.2.2,congrArg (fun w:K×K×K=>w.2.2) x.property⟩)
+  left_inv _:=rfl
+  right_inv _:=rfl
+  map_add' _ _:=rfl
+  map_smul' _ _:=rfl
+
+private def d5UniqueZeroEquiv {A B:Type} [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
+    [Subsingleton A] [Subsingleton B] : A≃ₗ[R]B where
+  toFun _:=0
+  invFun _:=0
+  left_inv _:=Subsingleton.elim _ _
+  right_inv _:=Subsingleton.elim _ _
+  map_add' _ _:=by simp
+  map_smul' _ _:=by simp
+
+private theorem d5FixedTriple_subsingleton (P:K→ₗ[R]K) (h:Subsingleton ↥(d5FixedSubmodule P)) :
+    Subsingleton ↥(d5FixedSubmodule (d5TripleMap P)) := by
+  let :=h
+  exact (d5FixedTripleEquiv P).symm.injective.subsingleton
+
+private theorem d5FixedPair_subsingleton (P:K→ₗ[R]K) (h:Subsingleton ↥(d5FixedSubmodule P)) :
+    Subsingleton ↥(d5FixedSubmodule (d5DuplicateMap P)) := by
+  let :=h
+  exact (d5FixedPairEquiv P).symm.injective.subsingleton
+
+private def d5FixedPairD (P:K→ₗ[R]K) (a b:R) :=
+  d5FixedBetween (d5DuplicateMap P) P (d5ScalarPairDiff a b) (fun x=>by
+    change P (a • x.2-b • x.1)=a • P x.2-b • P x.1
+    rw [map_sub,map_smul,map_smul])
+
+private def d5FixedPairDzero (P:K→ₗ[R]K) :=
+  d5FixedBetween P (0:C→ₗ[R]C) (0:K→ₗ[R]C) (fun _=>by simp)
+
+/-- Identify the actual fixed pair chain with a curve Koszul chain on
+the affine transverse coordinates using its original fixed line. -/
+private def d5FixedPairLineRetraction (P:K→ₗ[R]K) (a b:R)
+    (E:↥(d5FixedSubmodule P)≃ₗ[R]R) :
+    d5ThreeTermRetraction (d5FixedPairD P a b) (d5FixedPairDzero (C:=C) P)
+      (d5KoszulPair1 a b) (0:R→ₗ[R]↥(⊥:Submodule R R)) := by
+  let e₁: (R×R)≃ₗ[R]↥(d5FixedSubmodule (d5DuplicateMap P)):=
+    (E.symm.prodCongr E.symm).trans (d5FixedPairEquiv P)
+  letI : Subsingleton ↥(d5FixedSubmodule (0:C→ₗ[R]C)) :=
+    Subtype.val_injective.subsingleton
+  let e₃: ↥(⊥:Submodule R R)≃ₗ[R]↥(d5FixedSubmodule (0:C→ₗ[R]C)):=d5UniqueZeroEquiv
+  apply d5ThreeTermRetraction.ofEquiv _ _ _ _ e₁ E.symm e₃
+  · intro x
+    apply Subtype.ext
+    have h:=map_sub E.symm (a • x.2) (b • x.1)
+    rw [map_smul,map_smul] at h
+    exact congrArg Subtype.val h.symm
+  · intro x
+    exact Subsingleton.elim _ _
+
+private def d5FixedTripleD1 (P:K→ₗ[R]K) (a b c:R) :=
+  d5FixedBetween (d5TripleMap P) (d5TripleMap P)
+    (d5OpKoszul1 (a • LinearMap.id) (b • LinearMap.id) (c • LinearMap.id)) (fun x=>by
+      apply Prod.ext
+      · change P (a • x.2.1-b • x.1)=a • P x.2.1-b • P x.1
+        rw [map_sub,map_smul,map_smul]
+      · apply Prod.ext
+        · change P (a • x.2.2-c • x.1)=a • P x.2.2-c • P x.1
+          rw [map_sub,map_smul,map_smul]
+        · change P (b • x.2.2-c • x.2.1)=b • P x.2.2-c • P x.2.1
+          rw [map_sub,map_smul,map_smul])
+
+private def d5FixedTripleD2 (P:K→ₗ[R]K) (a b c:R) :=
+  d5FixedBetween (d5TripleMap P) P
+    (d5OpKoszul2 (a • LinearMap.id) (b • LinearMap.id) (c • LinearMap.id)) (fun x=>by
+      change P (a • x.2.2-b • x.2.1+c • x.1)=a • P x.2.2-b • P x.2.1+c • P x.1
+      rw [map_add,map_sub,map_smul,map_smul,map_smul])
+
+private def d5FixedTripleLineRetraction (P:K→ₗ[R]K) (a b c:R)
+    (E:↥(d5FixedSubmodule P)≃ₗ[R]R) :
+    d5ThreeTermRetraction (d5FixedTripleD1 P a b c) (d5FixedTripleD2 P a b c)
+      (d5KoszulTriple1 a b c) (d5KoszulTriple2 a b c) := by
+  let e: (R×R×R)≃ₗ[R]↥(d5FixedSubmodule (d5TripleMap P)):=
+    (d5TripleEquiv E.symm).trans (d5FixedTripleEquiv P)
+  apply d5ThreeTermRetraction.ofEquiv _ _ _ _ e e E.symm
+  · intro x
+    apply Subtype.ext
+    apply Prod.ext
+    · have h:=map_sub E.symm (a • x.2.1) (b • x.1)
+      rw [map_smul,map_smul] at h
+      exact congrArg Subtype.val h.symm
+    · apply Prod.ext
+      · have h:=map_sub E.symm (a • x.2.2) (c • x.1)
+        rw [map_smul,map_smul] at h
+        exact congrArg Subtype.val h.symm
+      · have h:=map_sub E.symm (b • x.2.2) (c • x.2.1)
+        rw [map_smul,map_smul] at h
+        exact congrArg Subtype.val h.symm
+  · intro x
+    apply Subtype.ext
+    have h:=map_add E.symm (a • x.2.2-b • x.2.1) (c • x.1)
+    rw [map_sub,map_smul,map_smul,map_smul] at h
+    exact congrArg Subtype.val h.symm
+
+end FixedScalarChain
+
+section PairedPositiveRetraction
+
+variable {R M K C:Type} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup K] [Module R K]
+  [AddCommGroup C] [Module R C]
+
+private def d5PairedPositiveRetraction (X Y Z:M→ₗ[R]M) (a b:R)
+    (F:d5ThreeTermRetraction (d5OpKoszul1 X Y Z) (d5OpKoszul2 X Y Z)
+      (d5ScalarPairDiff (K:=K) a b) (0:K→ₗ[R]C)) :=
+  (d5KoszulPairShuffle X Y Z).trans (F.duplicate.trans (d5ScalarPairShuffle (A:=K) (B:=C) a b))
+
+private theorem d5PairedPositiveRetraction_i1 (X Y Z:M→ₗ[R]M) (a b:R)
+    (F:d5ThreeTermRetraction (d5OpKoszul1 X Y Z) (d5OpKoszul2 X Y Z)
+      (d5ScalarPairDiff (K:=K) a b) (0:K→ₗ[R]C))
+    (I:K→ₗ[R]M) (h:∀ x,F.i₁ x=(0,I x.1,I x.2)) (x:(K×K)×(K×K)) :
+    (d5PairedPositiveRetraction X Y Z a b F).i₁ x=(0,d5DuplicateMap I x.1,d5DuplicateMap I x.2) := by
+  change d5TriplePairShuffle (R:=R) (F.i₁ (x.1.1,x.2.1),F.i₁ (x.1.2,x.2.2))=_
+  rw [h,h]
+  rfl
+
+private theorem d5PairedPositiveRetraction_i2 (X Y Z:M→ₗ[R]M) (a b:R)
+    (F:d5ThreeTermRetraction (d5OpKoszul1 X Y Z) (d5OpKoszul2 X Y Z)
+      (d5ScalarPairDiff (K:=K) a b) (0:K→ₗ[R]C))
+    (I:K→ₗ[R]M) (h:∀ x,F.i₂ x=(0,0,I x)) (x:K×K) :
+    (d5PairedPositiveRetraction X Y Z a b F).i₂ x=(0,0,d5DuplicateMap I x) := by
+  change d5TriplePairShuffle (R:=R) (F.i₂ x.1,F.i₂ x.2)=_
+  rw [h,h]
+  rfl
+
+end PairedPositiveRetraction
+
+section ZeroTargetReduction
+variable {R A B C A' B' C':Type} [CommRing R] [AddCommGroup A] [Module R A]
+    [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
+    [AddCommGroup A'] [Module R A'] [AddCommGroup B'] [Module R B'] [AddCommGroup C'] [Module R C']
+
+private def d5ThreeTermRetraction.eraseTarget {f:A→ₗ[R]B} {g:B→ₗ[R]C}
+    {f':A'→ₗ[R]B'} {g':B'→ₗ[R]C'} (S:d5ThreeTermRetraction f g f' g')
+    (hB:Subsingleton B') (hC:Subsingleton C') :=
+  d5ThreeTermRetraction.toZero f g S.H₂ S.H₃
+    (fun x=>by have hh:=S.hom₂ x; rw [hB.elim (S.p₂ x) 0,map_zero,sub_zero] at hh; exact hh)
+    (fun x=>by have hh:=S.hom₃ x; rw [hC.elim (S.p₃ x) 0,map_zero,sub_zero] at hh; exact hh)
+
+end ZeroTargetReduction
+
+section ZeroFixedPositive
+variable {R A B C K D:Type} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
+  [AddCommGroup C] [Module R C] [AddCommGroup K] [Module R K] [AddCommGroup D] [Module R D] [Subsingleton D]
+
+private def d5EraseFixedPairTarget (P:K→ₗ[R]K) (a b:R) {f:A→ₗ[R]B} {g:B→ₗ[R]C}
+    (S:d5ThreeTermRetraction f g (d5FixedPairD P a b) (d5FixedPairDzero (C:=D) P))
+    (h:Subsingleton ↥(d5FixedSubmodule P)) :=
+  S.eraseTarget h (Subtype.val_injective.subsingleton)
+
+end ZeroFixedPositive
+
+section ActualPositiveInvariantModel
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+section
+variable (n:Fin 6) (p:PV) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (hk₀:d5RectBlockDegree n k=0) (hl₀:d5RectBlockDegree n l=0)
+    (b:Fin 3→PV→ℂ) (mk ml:ℤ×ℤ) (U:Set PV) (hU:IsOpen U) (hp:p∈U)
+    (hb:∀ i,d5CoeffSmooth U (b i))
+    (hbk:∀ q∈U,‖d5BlockShiftWeight b k l mk ml k q‖<3*Real.pi/2)
+    (hbl:∀ q∈U,‖d5BlockShiftWeight b k l mk ml l q‖<3*Real.pi/2)
+
+local notation "R" => d5CoeffGerm p
+local notation "d" => d5RectBlockDegree n
+local notation "j" => d5ProbeDir n
+local notation "b'" => d5BlockShiftWeight b k l mk ml
+local notation "hb'" => d5BlockShiftWeight_smooth b k l mk ml hb
+local notation "M" => d5BlockSection n p
+local notation "M₂" => d5RectDoubleFixed d p k l hk₀ hl₀
+local notation "D" => d5RectDoubleGermD d b' p j k l hk₀ hl₀ hk hl U hU hp (hb' j)
+local notation "K" => LinearMap.ker D
+local notation "C" => (⊥:Submodule R ↥M₂)
+local notation "T" => fun L=>d5RectGermDeck n L p
+local notation "V" => d5RectSmallKernelDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp (hb' j)
+local notation "J" => d5PositiveKernelCharacterInclusion d b p j k l hk₀ hl₀ hk hl mk ml U hU hp (hb' j)
+local notation "c" => d5RectHalfScalar p
+local notation "X" => d5RectGermD d b j p U hU hp (hb j)
+local notation "Y" => d5RectGermD d b k p U hU hp (hb k)
+local notation "Z" => d5RectGermD d b l p U hU hp (hb l)
+local notation "a" => d5RectCoeffScalar p U hU hp (b' k) (hb' k)
+local notation "v" => d5RectCoeffScalar p U hU hp (b' l) (hb' l)
+
+private local instance : AddCommGroup ↥M₂ := Submodule.addCommGroup M₂
+private local instance : Module R ↥M₂ := Submodule.module M₂
+private local instance : AddCommGroup ↥K := Submodule.addCommGroup K
+private local instance : Module R ↥K := Submodule.module K
+private local instance : AddCommGroup ↥C := Submodule.addCommGroup C
+private local instance : Module R ↥C := Submodule.module C
+
+private theorem d5ActualDeck_comm (i:Fin 3) (L:LL) (x:M) :
+    T L (d5RectGermD d b i p U hU hp (hb i) x)=d5RectGermD d b i p U hU hp (hb i) (T L x):=
+  (d5RectGermDeck_comm n L b i p U hU hp (hb i) x).symm
+
+private def d5ActualPositive4_retract (hd:d5RectDegree n=4) :=
+  d5PositiveInvariantChain X Y Z a v c (d5RectHalfScalar_add p) T V
+    (d5RectGermDeck_zero n p) (fun L L'=>d5RectGermDeck_add_degree4 hd L L' p)
+    (fun i=>d5RectGermDeck_evenX n i p) (fun i=>d5RectGermDeck_evenY n i p)
+    (d5ActualDeck_comm n p b U hU hp hb j)
+    (d5ActualDeck_comm n p b U hU hp hb k)
+    (d5ActualDeck_comm n p b U hU hp hb l)
+    J (d5PositiveKernelCharacterInclusion_injective d b p j k l hk₀ hl₀ hk hl mk ml U hU hp (hb' j))
+    (d5RectSmallKernelDeck_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp (hb' j))
+    (d5RectPositiveShiftedChainRetraction d b p j k l hk₀ hl₀ hk hl hkl
+      (by rw [d5RectBlockDegree_active];exact d5RectDegree_pos n)
+      (d5RectBlockDegree_flat n) mk ml U hU hp hb hbk hbl).val
+    (d5RectPositiveShiftedChainRetraction d b p j k l hk₀ hl₀ hk hl hkl
+      (by rw [d5RectBlockDegree_active];exact d5RectDegree_pos n)
+      (d5RectBlockDegree_flat n) mk ml U hU hp hb hbk hbl).property.1
+    (d5RectPositiveShiftedChainRetraction d b p j k l hk₀ hl₀ hk hl hkl
+      (by rw [d5RectBlockDegree_active];exact d5RectDegree_pos n)
+      (d5RectBlockDegree_flat n) mk ml U hU hp hb hbk hbl).property.2
+
+private theorem d5ActualPairDeck_comm (i:Fin 3) (L:LL) (x:M×M) :
+    d5RectPairDeck n L p (d5PairMap (d5RectGermD d b i p U hU hp (hb i)) x)=
+      d5PairMap (d5RectGermD d b i p U hU hp (hb i)) (d5RectPairDeck n L p x) := by
+  by_cases h:ppavLatticeS L j%2=0 <;> simp [d5RectPairDeck,d5PairMap,h,map_smul,
+    d5ActualDeck_comm n p b U hU hp hb i]
+
+private def d5ActualPositivePairRect_retract :=
+  let F:=d5RectPositiveShiftedChainRetraction d b p j k l hk₀ hl₀ hk hl hkl
+    (by rw [d5RectBlockDegree_active];exact d5RectDegree_pos n)
+    (d5RectBlockDegree_flat n) mk ml U hU hp hb hbk hbl
+  d5PairedPositiveRetraction X Y Z a v F.val
+
+private theorem d5ActualPositivePairRect_i1 (x:(↥K×↥K)×(↥K×↥K)) :
+    (d5ActualPositivePairRect_retract n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl).i₁ x=
+      (0,d5DuplicateMap J x.1,d5DuplicateMap J x.2) := by
+  let F:=d5RectPositiveShiftedChainRetraction d b p j k l hk₀ hl₀ hk hl hkl
+    (by rw [d5RectBlockDegree_active];exact d5RectDegree_pos n)
+    (d5RectBlockDegree_flat n) mk ml U hU hp hb hbk hbl
+  exact d5PairedPositiveRetraction_i1 X Y Z a v F.val J F.property.1 x
+
+private theorem d5ActualPositivePairRect_i2 (x:↥K×↥K) :
+    (d5ActualPositivePairRect_retract n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl).i₂ x=
+      (0,0,d5DuplicateMap J x) := by
+  let F:=d5RectPositiveShiftedChainRetraction d b p j k l hk₀ hl₀ hk hl hkl
+    (by rw [d5RectBlockDegree_active];exact d5RectDegree_pos n)
+    (d5RectBlockDegree_flat n) mk ml U hU hp hb hbk hbl
+  exact d5PairedPositiveRetraction_i2 X Y Z a v F.val J F.property.2 x
+
+private def d5ActualPositive2_retract (hd:d5RectDegree n=2) :=
+  let I:=d5DuplicateMap J
+  d5PositiveInvariantChain (d5PairMap X) (d5PairMap Y) (d5PairMap Z) a v c
+    (d5RectHalfScalar_add p) (fun L=>d5RectPairDeck n L p)
+    (d5ActualSmallPairDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp (hb' j))
+    (d5RectPairDeck_zero n p) (fun L L'=>d5RectPairDeck_add hd L L' p)
+    (fun i=>d5RectPairDeck_evenX n i p) (fun i=>d5RectPairDeck_evenY n i p)
+    (d5ActualPairDeck_comm n p b U hU hp hb j)
+    (d5ActualPairDeck_comm n p b U hU hp hb k)
+    (d5ActualPairDeck_comm n p b U hU hp hb l)
+    I (fun _x _y h=>Prod.ext
+      ((d5PositiveKernelCharacterInclusion_injective d b p j k l hk₀ hl₀ hk hl mk ml U hU hp (hb' j)) (congrArg Prod.fst h))
+      ((d5PositiveKernelCharacterInclusion_injective d b p j k l hk₀ hl₀ hk hl mk ml U hU hp (hb' j)) (congrArg Prod.snd h)))
+    (d5ActualSmallPair_inclusion n p k l hk hl hk₀ hl₀ b mk ml U hU hp (hb' j))
+    (d5ActualPositivePairRect_retract n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl)
+    (d5ActualPositivePairRect_i1 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl)
+    (d5ActualPositivePairRect_i2 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl)
+
+private def d5ActualPositive4_line (hd:d5RectDegree n=4)
+    (hs:d5BlockSign n k l mk ml (d5RealPair k l hkl)=1) :=
+  let F:=d5ActualPositive4_retract n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl hd
+  let E:=d5ActualFixedLine4 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp (hb' j) hd hs
+  let Q:=d5GaussianDeckMean c V
+  F.val.trans (d5FixedPairLineRetraction («C»:=↥C) Q a v E)
+
+private def d5ActualPositive2_line (hd:d5RectDegree n=2)
+    (hs:d5BlockSign n k l mk ml (d5RealPair k l hkl)=1) :=
+  let F:=d5ActualPositive2_retract n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl hd
+  let E:=d5ActualFixedLine2 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp (hb' j) hd hs
+  let Q:=d5GaussianDeckMean c (d5ActualSmallPairDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp (hb' j))
+  F.val.trans (d5FixedPairLineRetraction («C»:=↥C×↥C) Q a v E)
+
+private def d5ActualPositive4_zero (hd:d5RectDegree n=4)
+    (hs:d5BlockSign n k l mk ml (d5RealPair k l hkl)≠1) :=
+  let F:=d5ActualPositive4_retract n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl hd
+  let hz:=d5ActualFixedZero4 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp (hb' j) hd hs
+  d5EraseFixedPairTarget («D»:=↥C) (d5GaussianDeckMean c V) a v F.val hz
+
+private def d5ActualPositive2_zero (hd:d5RectDegree n=2)
+    (hs:d5BlockSign n k l mk ml (d5RealPair k l hkl)≠1) :=
+  let F:=d5ActualPositive2_retract n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp hb hbk hbl hd
+  let W:=d5ActualSmallPairDeck n p k l hk hl hk₀ hl₀ b mk ml U hU hp (hb' j)
+  let hz:=d5ActualFixedZero2 n p k l hk hl hkl hk₀ hl₀ b mk ml U hU hp (hb' j) hd hs
+  d5EraseFixedPairTarget («D»:=↥C×↥C) (d5GaussianDeckMean c W) a v F.val hz
+
+
+end
+
+end ActualPositiveInvariantModel
+
+section ActualFlatOriginalRepresentation
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "d₀" => (fun _:Fin 3=>(0:ℤ))
+
+private def d5FlatOriginalMean (p:PV) :=
+  d5GaussianDeckMean (d5RectHalfScalar p) (d5FlatGermDeck p)
+
+private theorem d5FlatOriginal_fixed (p:PV) (g:↥(d5FixedSubmodule (d5FlatOriginalMean p))) (L:LL) :
+    d5FlatGermDeck p L g.val=g.val :=
+  (d5GaussianDeckMean_fixed_iff (d5RectHalfScalar p) (d5RectHalfScalar_add p) (d5FlatGermDeck p)
+    (d5FlatGermDeck_zero p) (d5FlatGermDeck_add p) (fun j=>d5FlatGermDeck_evenX p j)
+    (fun j=>d5FlatGermDeck_evenY p j) g.val).mp g.property L
+
+/-- A representative on one neighborhood, periodic on the entire
+original lattice. Only the three additional generators require new
+germ equalities; the six rectangular periods already hold uniformly. -/
+private theorem d5FlatOriginal_rep (p:PV) (g:↥(d5FixedSubmodule (d5FlatOriginalMean p))) :
+    ∃ f:PV→PV→ℂ,(f:Germ (𝓝 p) (PV→ℂ))=g.val.val ∧
+      ∃ U:Set PV,IsOpen U ∧ p∈U ∧ d5RectFamilyOK U d₀ (fun x=>f x.1 x.2) ∧
+      ∀ q∈U,∀ (L:LL) z,f q (z+ppavZCoord L.val)=f q z := by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=g.val.property
+  have hL (L:LL):∀ᶠ q in 𝓝 p,∀ z,f q (z+ppavZCoord L.val)=f q z:=by
+    have h:=congrArg Subtype.val (d5FlatOriginal_fixed p g L)
+    change d5RectGermMap p (d5FlatDeckTranslate L) (fun f g q h z=>h _) g.val.val=g.val.val at h
+    rw [←hf] at h
+    change ((fun q z=>f q (z+ppavZCoord L.val)):Germ (𝓝 p) (PV→ℂ))=f at h
+    filter_upwards [Germ.coe_eq.mp h] with q hq z
+    exact congrFun hq z
+  have hev:=((hL d5LatticeHalfX0).and (hL d5LatticeHalfX1)).and
+    ((hL d5LatticeHalfY).and (hU.mem_nhds hp))
+  obtain ⟨V,hV,hVo,hVp⟩:=mem_nhds_iff.mp hev
+  have hVU:V⊆U:=fun q hq=>(hV hq).2.2
+  refine ⟨f,hf,V,hVo,hVp,d5RectFamilyOK_mono hF hVU,?_⟩
+  intro q hq L
+  let H:AddSubgroup LL:=
+    {carrier:={L|∀ z,f q (z+ppavZCoord L.val)=f q z}
+     zero_mem':=by intro z;simp
+     add_mem':=by
+       intro x y hx hy z
+       change f q (z+ppavZCoord (x+y).val)=f q z
+       rw [d5RectLatticeShift_add,←add_assoc,hy,hx]
+     neg_mem':=by
+       intro x hx z
+       have h:=hx (z+ppavZCoord (-x).val)
+       have hh:ppavZCoord (-x).val+ppavZCoord x.val=0:=by rw [←d5RectLatticeShift_add,neg_add_cancel];simp
+       rw [add_assoc,hh,add_zero] at h
+       exact h.symm}
+  have hX (i:Fin 3):d5LatticeEvenX i∈H:=by
+    intro z
+    rw [d5LatticeEvenX_shift]
+    exact (hF.2 q (hVU hq)).1 i z
+  have hY (i:Fin 3):d5LatticeEvenY i∈H:=by
+    intro z
+    rw [d5LatticeEvenY_shift]
+    simpa [d5AxisPhase] using (hF.2 q (hVU hq)).2 i z
+  exact d5LatticeAll_mem H hX hY (hV hq).1.1 (hV hq).1.2 (hV hq).2.1 L
+
+private theorem d5FlatOriginal_mk (p:PV) {f:PV→PV→ℂ} {U:Set PV}
+    (hU:IsOpen U) (hp:p∈U) (hf:d5RectFamilyOK U d₀ (fun x=>f x.1 x.2))
+    (hper:∀ q∈U,∀ (L:LL) z,f q (z+ppavZCoord L.val)=f q z) :
+    let g:d5FlatSection p:=⟨(f:Germ (𝓝 p) (PV→ℂ)),⟨f,rfl,U,hU,hp,hf⟩⟩
+    d5FlatOriginalMean p g=g := by
+  dsimp only
+  apply (d5GaussianDeckMean_fixed_iff (d5RectHalfScalar p) (d5RectHalfScalar_add p) (d5FlatGermDeck p)
+    (d5FlatGermDeck_zero p) (d5FlatGermDeck_add p) (fun j=>d5FlatGermDeck_evenX p j)
+    (fun j=>d5FlatGermDeck_evenY p j) _).mpr
+  intro L
+  apply Subtype.ext
+  change ((fun q z=>f q (z+ppavZCoord L.val)):Germ (𝓝 p) (PV→ℂ))=f
+  apply Germ.coe_eq.mpr
+  filter_upwards [hU.mem_nhds hp] with q hq
+  funext z
+  exact hper q hq L z
+
+end ActualFlatOriginalRepresentation
+
+section ActualFlatScalarModel
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+private theorem d5FlatSmallDeck_sign_trivial (p:PV) (m:Fin 3→ℤ×ℤ)
+    (h:∀ L:LL,(∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)=1) (L:LL) (x:d5CoeffGerm p) :
+    d5FlatSmallDeck p m L x=x := by
+  change d5RectConstScalar p (∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)*x=x
+  rw [h,d5RectConstScalar_one,one_mul]
+
+private def d5FlatSmallFixedLine (p:PV) (m:Fin 3→ℤ×ℤ)
+    (h:∀ L:LL,(∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)=1) :
+    ↥(d5FixedSubmodule (d5GaussianDeckMean (d5RectHalfScalar p) (d5FlatSmallDeck p m)))≃ₗ[d5CoeffGerm p]d5CoeffGerm p where
+  toFun x:=x.val
+  invFun x:=⟨x,(d5GaussianDeckMean_fixed_iff (d5RectHalfScalar p) (d5RectHalfScalar_add p) _
+    (d5FlatSmallDeck_laws p m).1 (d5FlatSmallDeck_laws p m).2.1
+    (d5FlatSmallDeck_laws p m).2.2.1 (d5FlatSmallDeck_laws p m).2.2.2 x).mpr
+      (fun L=>d5FlatSmallDeck_sign_trivial p m h L x)⟩
+  left_inv _:=rfl
+  right_inv _:=rfl
+  map_add' _ _:=rfl
+  map_smul' _ _:=rfl
+
+private theorem d5FlatSmallFixedZero (p:PV) (m:Fin 3→ℤ×ℤ)
+    (h:¬∀ L:LL,(∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)=1) :
+    Subsingleton ↥(d5FixedSubmodule (d5GaussianDeckMean (d5RectHalfScalar p) (d5FlatSmallDeck p m))) := by
+  push Not at h
+  obtain ⟨L,hL⟩:=h
+  have hneg: (∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)= -1:=(d5FlatDeck_sign_or m L).resolve_left hL
+  obtain ⟨h0,hadd,hX,hY⟩:=d5FlatSmallDeck_laws p m
+  apply d5GaussianFourDeckFixed_zero (d5RectHalfScalar p) (d5RectHalfScalar_add p) _
+    h0 hadd hX hY L
+  intro x
+  change (d5RectConstScalarHom p) (∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)*x= -x
+  rw [hneg,map_neg,map_one,neg_one_mul]
+
+private theorem d5GaussianDeckTripleMean_eq (p:PV) (m:Fin 3→ℤ×ℤ) :
+    d5GaussianDeckTripleMean (d5RectHalfScalar p) (d5FlatSmallDeck p m)=
+      d5TripleMap (d5GaussianDeckMean (d5RectHalfScalar p) (d5FlatSmallDeck p m)) := rfl
+
+private def d5ActualFlat_line (b:Fin 3→PV→ℂ) (p:PV) (m:Fin 3→ℤ×ℤ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i))
+    (hsmall:∀ i,∀ q∈U,‖d5FlatShiftWeight b m i q‖<3*Real.pi/2)
+    (h:∀ L:LL,(∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)=1) :=
+  let S:=d5FlatInvariantChainRetraction b p m U hU hp hb hsmall
+  let B:=fun i:Fin 3=>d5RectCoeffScalar p U hU hp (d5FlatShiftWeight b m i) (d5FlatShiftWeight_smooth b m hb i)
+  let Q:=d5GaussianDeckMean (d5RectHalfScalar p) (d5FlatSmallDeck p m)
+  S.trans (d5FixedTripleLineRetraction Q (B 0) (B 1) (B 2) (d5FlatSmallFixedLine p m h))
+
+private def d5ActualFlat_zero (b:Fin 3→PV→ℂ) (p:PV) (m:Fin 3→ℤ×ℤ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i))
+    (hsmall:∀ i,∀ q∈U,‖d5FlatShiftWeight b m i q‖<3*Real.pi/2)
+    (h:¬∀ L:LL,(∏ i:Fin 3,d5DeckCharacterFactor i (m i) L)=1) :=
+  let S:=d5FlatInvariantChainRetraction b p m U hU hp hb hsmall
+  let B:=fun i:Fin 3=>d5RectCoeffScalar p U hU hp (d5FlatShiftWeight b m i) (d5FlatShiftWeight_smooth b m hb i)
+  let Q:=d5GaussianDeckMean (d5RectHalfScalar p) (d5FlatSmallDeck p m)
+  let hC:=d5FlatSmallFixedZero p m h
+  let hB:=d5FixedTriple_subsingleton Q hC
+  S.trans (d5ThreeTermRetraction.subsingleton (d5FixedTripleD1 Q (B 0) (B 1) (B 2))
+    (d5FixedTripleD2 Q (B 0) (B 1) (B 2)) hB hC)
+
+private theorem d5FlatShiftWeight_apply (b:Fin 3→PV→ℂ) (m:Fin 3→ℤ×ℤ) (i:Fin 3) (q:PV) :
+    d5FlatShiftWeight b m i q=b i q+d5DoubleModeLinear (m i) := by
+  fin_cases i <;> simp [d5FlatShiftWeight,d5RectShiftWeight]
+
+private theorem d5ShiftedBlockWeight_left (b:Fin 3→PV→ℂ) (k l:Fin 3) (hkl:k≠l) (mk ml:ℤ×ℤ) (q:PV) :
+    d5BlockShiftWeight b k l mk ml k q=b k q+d5DoubleModeLinear mk := by
+  simp [d5BlockShiftWeight,d5RectShiftWeight,hkl]
+
+private theorem d5ShiftedBlockWeight_right (b:Fin 3→PV→ℂ) (k l:Fin 3) (hkl:k≠l) (mk ml:ℤ×ℤ) (q:PV) :
+    d5BlockShiftWeight b k l mk ml l q=b l q+d5DoubleModeLinear ml := by
+  simp [d5BlockShiftWeight,d5RectShiftWeight,Ne.symm hkl]
+
+end ActualFlatScalarModel
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
