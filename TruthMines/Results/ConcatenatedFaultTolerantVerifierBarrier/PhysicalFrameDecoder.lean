@@ -69,7 +69,7 @@ theorem frameMajorityStep_product (ts : List (Fin 9 × Fin 9 × Fin 9))
   simp only [he,←Matrix.mulVec_mulVec,frameMajorityOperator_ket]
   exact seven_step_maj3_mulVec_abnBasisKet ts ht x
 
-private theorem wirePatch_single_update {n : ℕ} (i : Fin n) (x : ABNOut n) (z : ABNOut 1) :
+theorem wirePatch_single_update {n : ℕ} (i : Fin n) (x : ABNOut n) (z : ABNOut 1) :
     wirePatch (registerSingle i) x z=Function.update x i (z 0) := by
   funext j
   by_cases hj : j=i
@@ -88,7 +88,7 @@ private theorem wireSingleOperator_mulVec_sum {n : ℕ} (i : Fin n)
   simp only [wirePatch_single_update,singleQubitOperator,Matrix.of_apply,wireSlice]
   rfl
 
-private theorem wireSingleOperator_mulVec_col {n : ℕ} (i : Fin n)
+theorem wireSingleOperator_mulVec_col {n : ℕ} (i : Fin n)
     (A : Matrix (Fin 2) (Fin 2) ℂ) (B : Matrix (ABNOut n) (ABNOut n) ℂ) (x y : ABNOut n) :
     (wireSingleOperator i A*B) x y =
       ∑ z : ABNOut 1, A (x i) (z 0)*B (Function.update x i (z 0)) y := by
