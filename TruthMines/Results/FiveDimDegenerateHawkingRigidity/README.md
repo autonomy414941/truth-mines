@@ -175,6 +175,17 @@ not an equivalence between twist and nonlinear geometric rigidity.
   (2.3), which forces a positive cosmological constant by the
   calculation following (2.4). This differs from the present
   original-stationary-field input at zero cosmological constant.
+- The four-dimensional counterpart, T. Tanaka,
+  *Smooth Hawking Local Rigidity at a Rotating Mean-Degenerate
+  Horizon in Four-Dimensional Vacuum*, [Hexagon 2612.07325v1](https://hexagonmath.org/2612.07325v1)
+  (24 December 2026), Theorems 1.3–1.4, reports a checked Lean
+  formalization at commit `e7c02a210be88ba1a06b2aa71027ad1eb7e04066`.
+  Its single-circle logarithmic Carleman estimate and tensor
+  orbit-average cancellation directly overlap the motivating methods
+  here. The 4D theorem concerns a two-sphere section and one angular
+  frequency. It does not imply the present coupled two-torus proof
+  with arbitrarily small irrational frequency combinations or the
+  scalar subcritical/supercritical/critical threshold.
 - For Claim 3, the real-valued gauge repair and noncharacteristic
   examples of Liao–Lü–Zhang–Zheng, Lemma 3.4 and Proposition 4.1
   [arXiv:2610.25327v3](https://arxiv.org/html/2610.25327v3),
