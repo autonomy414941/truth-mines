@@ -53,8 +53,8 @@ theorem opposite_time (hh : 0 ≤ h) (ht : h < t)
     ((tendsto_id (x := 𝓝 t)).const_sub h))
 
 theorem Matches.boundary (p : A.Matches B h F) (q : B.Matches A h G) (hh : 0 ≤ h)
-    (l : EndData A.toSide h B.toSide F G a b)
-    (r : EndData B.toSide h A.toSide G F c d) (hc : A.central h B) :
+    (l : EndData A.toSide h B.toSide F G a b A.α)
+    (r : EndData B.toSide h A.toSide G F c d B.α) (hc : A.central h B) :
     A.Boundary h B a b := by
   refine ⟨hc,l.tip_mem,l.horizon_mem,l.bounds,l.positive,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · intro i hi
@@ -88,12 +88,12 @@ end Chain
 
 variable {F G : ℝ → Mat} {A B : Side} {h u v w z : ℝ}
 
-theorem EndData.parts (l : EndData A h B F G u v) (r : EndData B h A G F w z)
+theorem EndData.parts {α γ : ℝ} (l : EndData A h B F G u v α) (r : EndData B h A G F w z γ)
     (hh : 0 ≤ h) (p : Expansion (A.poles h B) h A.offset F)
     (hm : MinorOrder (A.poles h B) h F) :
-    ∃ d : Slots, ∀ e : Slots, (d.join e A h).Matches (e.join d B h) h F := by
+    ∃ d : Slots, ∀ (e : Slots) (a b : Angles), (d.join e A h a).Matches (e.join d B h b) h F := by
   obtain ⟨d,hd,hD,hR⟩ := p.slots l r hh hm
-  refine ⟨d,fun e x hx => ?_⟩
+  refine ⟨d,fun e a b x hx => ?_⟩
   change x ∉ A.poles h B at hx
   rw [Slots.joined e A hd]
   ext i j

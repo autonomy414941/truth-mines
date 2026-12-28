@@ -87,9 +87,11 @@ def affine (offset x : ℝ) : Mat := !![1,0,0; 0,offset-x,0; 0,0,0]
 /-- Axis data in one of the two outward frames. The simple and double
 pole coefficients are unrestricted apart from the trace signs. The
 last four conditions use the constant rows of the junction matrix
-and the period of the collapsing generator (LT (28)–(30)). -/
+and the period of the collapsing generator (LT (28)–(30)).
+The optional parameter α is the angle on the first finite
+axis in units of 2π. The original claim uses α = 1. -/
 structure EndData (A : Side) (h : ℝ) (B : Side)
-    (F G : ℝ → Mat) (jFree jAxis : ℝ) : Prop where
+    (F G : ℝ → Mat) (jFree jAxis : ℝ) (α : ℝ := 1) : Prop where
   tip_mem : A.tip ∈ A.sites
   horizon_mem : h ∈ A.sites
   bounds : ∀ i ∈ A.sites, h ≤ i ∧ i ≤ A.tip
@@ -111,7 +113,7 @@ structure EndData (A : Side) (h : ℝ) (B : Side)
   angle : h < A.tip → Tendsto (fun x => test (F x) ⟨0,-1,A.f⟩ ⟨0,-1,A.f⟩)
     (𝓝[≠] A.tip) (𝓝 0)
   period : h < A.tip → Tendsto (fun x => (x-A.tip)*F x 2 2)
-    (𝓝[≠] A.tip) (𝓝 (1/A.lapse A.tip))
+    (𝓝[≠] A.tip) (𝓝 (1/(α*A.lapse A.tip)))
 
 /-- Swap the two angular positions and conjugate by diag(-1,1,-1).
 This puts the matrix of the right end in the inverse frame of the left. -/
@@ -131,10 +133,10 @@ variable (e : Rods)
 
 /-- The two end matrices are paired in the same spectral coordinate.
 For determinant −1 the inverse is the negative adjugate. -/
-structure System (F G : ℝ → Mat) (J₁ J₂ : ℝ) : Prop where
+structure System (F G : ℝ → Mat) (J₁ J₂ : ℝ) (α : ℝ := 1) (γ : ℝ := 1) : Prop where
   length : 0 ≤ e.h
-  left : EndData e.A e.h e.B F G J₁ J₂
-  right : EndData e.B e.h e.A G F J₂ (-J₁)
+  left : EndData e.A e.h e.B F G J₁ J₂ α
+  right : EndData e.B e.h e.A G F J₂ (-J₁) γ
   orientation : e.h < e.B.tip → e.h < e.A.tip ∧ e.B.lapse e.B.tip ≤ e.A.lapse e.A.tip
   matrices : ∀ x ∉ e.A.poles e.h e.B, (F x).det = -1 ∧
     toInverse (G (e.h-x)) = -(F x).adjugate
@@ -146,12 +148,14 @@ def neighbour (F : ℝ → Mat) (x : ℝ) : ℝ :=
   test (F x) v v
 
 /-- Elementary flatness at the two ends of the first finite axis.
-The second test applies only when that endpoint is also a corner. -/
-structure Balance (F : ℝ → Mat) : Prop where
+The second test applies only when that endpoint is also a corner.
+The defaults prescribe smooth axes. In the conical variant α and β
+are the first and second angle fractions from this end. -/
+structure Balance (F : ℝ → Mat) (α : ℝ := 1) (β : ℝ := 1) : Prop where
   first : Tendsto (fun x => e.neighbour F x/(e.A.tip-x))
-    (𝓝[≠] e.A.tip) (𝓝 (1/e.A.lapse e.A.tip))
+    (𝓝[≠] e.A.tip) (𝓝 (α/e.A.lapse e.A.tip))
   next : ∀ t ∈ e.A.sites.erase e.A.tip, (∀ i ∈ e.A.sites.erase e.A.tip, i ≤ t) → e.h < t →
-    Tendsto (fun x => (x-t)*e.neighbour F x) (𝓝[≠] t) (𝓝 ((e.A.tip-t)^2/e.A.lapse t))
+    Tendsto (fun x => (x-t)*e.neighbour F x) (𝓝[≠] t) (𝓝 (α*(e.A.tip-t)^2/(β*e.A.lapse t)))
 
 end Rods
 

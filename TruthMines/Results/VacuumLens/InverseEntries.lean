@@ -53,7 +53,7 @@ theorem Spectral.inverse_02 (p : e.Spectral j₁ j₂) :
 theorem Spectral.inverse_22 (p : e.Spectral j₁ j₂) :
     (∑ j ∈ e.B.sites, e.z' j^2) +
       (∑ i ∈ e.A.inside.erase e.h, e.z i^2) - e.z e.h^2 =
-        -1 + (1-(e.n:ℝ)^2)*e.A.r := by
+        -1 + (e.A.α^2-(e.n:ℝ)^2)*e.A.r/e.A.α := by
   let u := e.B.entry e.h e.A e.A.dual e.A.dual
   have h₀ : u.far e.A.tip=0 := by
     have h := p.regular_left.opposite_tip
@@ -86,12 +86,13 @@ theorem Spectral.inverse_22 (p : e.Spectral j₁ j₂) :
     ring
   have ht := (u.derivative (opposite_away p.length p.separated) hl hr).deriv
   have hd : deriv (u.eval e.B.sites e.A.sites e.h) (e.h-e.A.tip) =
-      ((e.n:ℝ)^2-1)*e.A.r := p.inverse_angle
+      ((e.n:ℝ)^2-e.A.α^2)*e.A.r/e.A.α := p.inverse_angle
   rw [ht,p.regular_left.split,← add_sum_erase e.A.inside _ p.regular_left.horizon_inside,
       h₀,h₁,h₂,h₃,show u.slope = -1 by simp [u,Chain.entry,Chain.dual]] at hd
   have he : -u.extra*(2*(e.h-e.A.tip)-e.h)/((e.h-e.A.tip)*(e.h-e.A.tip-e.h))^2 =
       -2*(e.baseZ' e.h-e.baseZ e.h)*e.adjustZ := p.central_inverse_norm
-  rw [he] at hd
+  rw [he, show ((e.n:ℝ)^2-e.A.α^2)*e.A.r/e.A.α =
+    -((e.A.α^2-(e.n:ℝ)^2)*e.A.r/e.A.α) by ring] at hd
   simp only [neg_zero,zero_div] at hd
   unfold z'
   rw [shift_sq p.right.horizon_mem e.baseZ', show e.z e.h=e.baseZ e.h+e.adjustZ by simp [z]]
