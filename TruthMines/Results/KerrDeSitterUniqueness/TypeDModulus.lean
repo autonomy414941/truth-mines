@@ -113,7 +113,9 @@ theorem typeD_weyl_modulus (S:Space)(P:ReducedConformalRouthianPackage S)
     have EF:dzConformal S.μ (fun q=>(ff q:ℂ)) p=
         (ff p:ℂ)*(6*dzConformal S.μ (fun q=>(S.a q:ℂ)) p):=by
       unfold ff
-      rw [dzConformal_exp_ofReal S.μ ((differentiableAt_const (c:=(6:ℝ))).mul da)]
+      have hd:DifferentiableAt ℝ (fun q:OrbitPlane=>6*S.a q) p:=
+        (differentiableAt_const (6:ℝ)).fun_mul da
+      rw [dzConformal_exp_ofReal S.μ hd]
       rw [show (fun q=>((6*S.a q:ℝ):ℂ))=(fun q=>(6:ℂ)*(S.a q:ℂ)) by
         funext q;push_cast;norm_num]
       rw [dzConformal_const_mul S.μ 6 (ComplexDiffAt.ofReal da)]

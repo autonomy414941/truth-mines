@@ -71,7 +71,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
 
 /-! ### 1. Pure Complex-Ring Algebraic Identities for `(B1)`, `(B2)`, and Complex Weyl Bochner -/
 
-private theorem coulombShear_conj_cross_eq
+theorem coulombShear_conj_cross_eq
     (μ : ℝ) (U V Y lam : OrbitPlane → ℝ) (p : OrbitPlane) :
     coulombShearA μ U V Y lam p * starRingEnd ℂ (coulombShearC μ U V Y lam p) =
       (wirtingerRatioGrad μ U V p) ^ 2 + (wirtingerTwist μ V Y p) ^ 2 ∧
@@ -106,7 +106,7 @@ private theorem coulombShear_conj_cross_eq
           rw [hexpC, one_mul]
           linear_combination -(jb ^ 2) * Complex.I_mul_I
 
-private theorem coulombWeylNp_unfold_dzA
+theorem coulombWeylNp_unfold_dzA
     (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) :
     dzConformal μ (coulombShearA μ U V Y lam) p =
       (2 * dzConformal μ (fun q => (a q : ℂ)) p -
@@ -124,7 +124,7 @@ private theorem coulombWeylNp_unfold_dzA
         coulombBoostDrift μ V Y lam p -
         wirtingerAreaGrad μ U V p) * coulombShearA μ U V Y lam p) * hexpC
 
-private theorem coulombWeylNm_unfold_dbarC
+theorem coulombWeylNm_unfold_dbarC
     (μ : ℝ) (U V a Y lam : OrbitPlane → ℝ) (p : OrbitPlane) :
     dbarConformal μ (coulombShearC μ U V Y lam) p =
       (2 * dbarConformal μ (fun q => (a q : ℂ)) p +

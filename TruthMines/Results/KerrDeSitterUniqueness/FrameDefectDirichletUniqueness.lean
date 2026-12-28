@@ -501,13 +501,13 @@ theorem dbarConformal_dzConformal_eq_dzConformal_dbarConformal
 
 /-! ### 2. Exact Einstein-to-Wirtinger Reduction (`(B3)–(B5)`, Theorems 5(1) & 6, and `∂̄_μ S_z`) -/
 
-private theorem diffAt_div_fd {f g : OrbitPlane → ℝ} {p : OrbitPlane}
+theorem diffAt_div_fd {f g : OrbitPlane → ℝ} {p : OrbitPlane}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) (hne : g p ≠ 0) :
     DifferentiableAt ℝ (fun q => f q / g q) p := by
   simp_rw [div_eq_mul_inv]
   exact hf.fun_mul ((hasDerivAt_inv hne).comp_hasFDerivAt p hg.hasFDerivAt).differentiableAt
 
-private theorem dir_div_fd (v : OrbitPlane) {f g : OrbitPlane → ℝ} {p : OrbitPlane}
+theorem dir_div_fd (v : OrbitPlane) {f g : OrbitPlane → ℝ} {p : OrbitPlane}
     (hf : DifferentiableAt ℝ f p) (hg : DifferentiableAt ℝ g p) (hne : g p ≠ 0) :
     directional v (fun q => f q / g q) p =
       (directional v f p * g p - f p * directional v g p) / (g p) ^ 2 := by
