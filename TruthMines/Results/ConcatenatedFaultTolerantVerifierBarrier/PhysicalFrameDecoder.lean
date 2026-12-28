@@ -17,7 +17,7 @@ def allFrameLift {L lv r : ℕ} (hlv : lv+1+r=L)
     (A : Matrix (ABNOut 9) (ABNOut 9) ℂ) : Matrix (ABNOut (ftConcatM L)) (ABNOut (ftConcatM L)) ℂ :=
   ((shorFrameList L lv).map fun bp => wireLift (frameWireEmbedding hlv bp) A).prod
 
-private theorem listProd_map_right_comm {α M : Type*} [Monoid M] (A : α → M) (b : M) :
+theorem listProd_map_right_comm {α M : Type*} [Monoid M] (A : α → M) (b : M) :
     ∀ (xs : List α), (∀ x∈xs, A x*b=b*A x) →
     (xs.map A).prod*b=b*(xs.map A).prod
   | [], _ => by simp
@@ -26,7 +26,7 @@ private theorem listProd_map_right_comm {α M : Type*} [Monoid M] (A : α → M)
     rw [listProd_map_right_comm A b xs (fun y hy => h y (List.mem_cons_of_mem x hy)),
       ←mul_assoc,h x List.mem_cons_self,mul_assoc]
 
-private theorem listProd_map_mul {α M : Type*} [Monoid M] (A B : α → M) :
+theorem listProd_map_mul {α M : Type*} [Monoid M] (A B : α → M) :
     ∀ (xs : List α), xs.Nodup → (∀ x y, x≠y → A x*B y=B y*A x) →
     (xs.map A).prod*(xs.map B).prod=(xs.map fun x => A x*B x).prod
   | [], _, _ => by simp
