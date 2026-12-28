@@ -131,7 +131,7 @@ private lemma cyl_to_box (v : ℝ → ℝ → ℝ) :
 zero mode is the componentwise mean of the literal tensor pullback. -/
 theorem nativeBundleOrbitPointwise5
     {S : CompactT2HorizonShell3} {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z => F z i j k l) S.collarDomain5)
     {x : Vec5} (hx : x ∈ S.collarDomain5)
     {Ω₁ Ω₂ ε c τ ρ : ℝ}
     (hcap : ∀ m₁ m₂ : ℤ, (m₁ ≠ 0 ∨ m₂ ≠ 0) →
@@ -153,8 +153,8 @@ theorem nativeBundleOrbitPointwise5
       (i : OrbitTensorIndex5) : Continuous (Function.uncurry (v G i)) :=
     continuous_torusPull13_5 hG hx _ _ _ _
   have hL (a b : ℝ) (i : OrbitTensorIndex5) : Continuous (Function.uncurry (v (L a b) i)) :=
-    hc _ (fun p q r s => (lieDeriv13_smooth5 S.isOpen_collarDomain5 hF
-      (contDiff_torusLinGen5 a b).contDiffOn p q r s).continuousOn) i
+    hc _ (fun p q r s => (lieDeriv13_continuous5 S.isOpen_collarDomain5 hF
+      (contDiff_torusLinGen5 a b).contDiffOn p q r s)) i
   have hcont (i : OrbitTensorIndex5) : Continuous (Function.uncurry (v F i)) :=
     hc F (fun p q r s => (hF p q r s).continuousOn) i
   have hp (i : OrbitTensorIndex5) :

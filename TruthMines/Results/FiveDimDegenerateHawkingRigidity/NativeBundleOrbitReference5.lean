@@ -103,17 +103,17 @@ private lemma nativeOrbitLie_eq_slot5 (F : Tensor13Field5) (a b : ℝ)
   ring
 
 private lemma nativeOrbitLie_pack5 {F : Tensor13Field5} {S : CompactT2HorizonShell3}
-    (hF : ∀ i j k l, ContDiffOn ℝ ∞ (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     {X : Vec4} (hX : X∈S.U_shell) (a b : ℝ) :
     let u := fun z=>packNativeTensor5 (ikTensorField13_5 F (embed4_5 0 z))
     packNativeTensor5 (ikTensorField13_5 (lieDeriv13_5 (torusLinGen5 a b) F) (embed4_5 0 X)) =
       fderiv ℝ u X (stationaryTorusGen4 a b X) -
         nativeTensorSlotCLM5 (nativeRotationGenerator5 a b) (u X) := by
   intro u
-  have hu : ContDiffOn ℝ ∞ u S.U_shell := by
-    apply nativePackedTensor_smooth5
-    intro i v
-    exact (hF i (v 0) (v 1) (v 2)).comp embedSection_smooth.contDiffOn (embedSection_maps S)
+  have hu : ContDiffOn ℝ (1 : ℕ∞) u S.U_shell := by
+    refine contDiffOn_piLp' 2 fun p=>?_
+    exact (hF p.1 (p.2 0) (p.2 1) (p.2 2)).comp
+      (((embedSection_smooth : ContDiff ℝ ∞ (embed4_5 0)).of_le (by simp)).contDiffOn) (embedSection_maps S)
   have hdiff := (hu.contDiffAt (S.isOpen_shell.mem_nhds hX)).differentiableAt (by simp)
   ext p
   rcases p with ⟨i,v⟩
@@ -138,7 +138,7 @@ theorem nativeOrbitLie_reference5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ ∞ (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     {X : Vec4} (hX : X∈S.U_shell) (a b : ℝ) :
     let u := fun z=>packNativeTensor5 (ikTensorField13_5 F (embed4_5 0 z))
     packNativeTensor5 (ikTensorField13_5 (lieDeriv13_5 (torusLinGen5 a b) F) (embed4_5 0 X)) =
@@ -157,7 +157,7 @@ stationary torus Lie derivative divided by the signed calibrated radius. -/
 theorem nativeOrbitLie_stationary_eq5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ ∞ (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     {X : Vec4} (hX : X∈nativeSignedShell4 S) :
     let u := fun z=>packNativeTensor5 (ikTensorField13_5 F (embed4_5 0 z))
     packNativeTensor5 (ikTensorField13_5 (lieDeriv13_5 (torusLinGen5 Ω₁ Ω₂) F) (embed4_5 0 X)) =
@@ -175,7 +175,7 @@ theorem nativeOrbitLie_reference_norm_le5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ ∞ (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     {X : Vec4} (hX : X∈S.U_shell) (a b : ℝ) :
     let u := fun z=>packNativeTensor5 (ikTensorField13_5 F (embed4_5 0 z))
     ‖packNativeTensor5 (ikTensorField13_5 (lieDeriv13_5 (torusLinGen5 a b) F) (embed4_5 0 X))‖ ≤
@@ -196,7 +196,7 @@ theorem nativeOrbitLie_reference_uniform5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) (a b : ℝ) :
     ∃ C : ℝ, 0≤C ∧ ∀ (F : Tensor13Field5),
-      (∀ i j k l, ContDiffOn ℝ ∞ (fun z=>F z i j k l) S.collarDomain5) →
+      (∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5) →
       ∀ X∈S.U_shell,
       let u := fun z=>packNativeTensor5 (ikTensorField13_5 F (embed4_5 0 z))
       ‖packNativeTensor5 (ikTensorField13_5 (lieDeriv13_5 (torusLinGen5 a b) F) (embed4_5 0 X))‖ ≤

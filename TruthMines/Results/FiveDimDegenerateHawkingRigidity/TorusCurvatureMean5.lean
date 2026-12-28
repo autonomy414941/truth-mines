@@ -56,9 +56,28 @@ lemma lieDeriv13_smooth5
     (ContDiffOn.sum fun m _=>(hF i j m l).mul (contDiffOn_pderiv5_of_isOpen hU (hZ' m) k))).add
     (ContDiffOn.sum fun m _=>(hF i j k m).mul (contDiffOn_pderiv5_of_isOpen hU (hZ' m) l))
 
+/-- A genuine once continuously differentiable tensor suffices for
+the continuity of its torus Lie derivative. -/
+lemma lieDeriv13_continuous5
+    {U : Set Vec5} (hU : IsOpen U) {F : Tensor13Field5}
+    (hF : ∀ i j k l,ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) U)
+    {Z : VecField5} (hZ : ContDiffOn ℝ (⊤ : ℕ∞) Z U) (i j k l : Fin 5) :
+    ContinuousOn (fun z=>lieDeriv13_5 Z F z i j k l) U := by
+  have hZ' := smoothComponent5 hZ
+  have hp (a b c d μ : Fin 5) : ContinuousOn (pderiv5 μ (fun z=>F z a b c d)) U := by
+    have hd : ContDiffOn ℝ (0 : ℕ∞) (fderiv ℝ (fun z=>F z a b c d)) U :=
+      (hF a b c d).fderiv_of_isOpen hU (by simp)
+    exact (hd.clm_apply contDiffOn_const).continuousOn
+  unfold lieDeriv13_5
+  exact ((((continuousOn_finsetSum _ fun m _=>(hZ' m).continuousOn.mul (hp i j k l m)).sub
+    (continuousOn_finsetSum _ fun m _=>(hF m j k l).continuousOn.mul (contDiffOn_pderiv5_of_isOpen hU (hZ' i) m).continuousOn)).add
+    (continuousOn_finsetSum _ fun m _=>(hF i m k l).continuousOn.mul (contDiffOn_pderiv5_of_isOpen hU (hZ' m) j).continuousOn)).add
+    (continuousOn_finsetSum _ fun m _=>(hF i j m l).continuousOn.mul (contDiffOn_pderiv5_of_isOpen hU (hZ' m) k).continuousOn)).add
+    (continuousOn_finsetSum _ fun m _=>(hF i j k m).continuousOn.mul (contDiffOn_pderiv5_of_isOpen hU (hZ' m) l).continuousOn)
+
 lemma torusPull13_partial_left
     {S : CompactT2HorizonShell3} {F : Tensor13Field5}
-    (hF : ∀ i j k l,ContDiffOn ℝ (⊤ : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l,ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     (c d : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
     HasDerivAt (fun z=>torusPull13_5 z d F x i j k l)
       (torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 1 0) F) x i j k l) c := by
@@ -73,7 +92,7 @@ lemma torusPull13_partial_left
 
 lemma torusPull13_partial_right
     {S : CompactT2HorizonShell3} {F : Tensor13Field5}
-    (hF : ∀ i j k l,ContDiffOn ℝ (⊤ : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l,ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     (c d : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
     HasDerivAt (fun z=>torusPull13_5 c z F x i j k l)
       (torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 0 1) F) x i j k l) d := by
@@ -100,7 +119,7 @@ lemma box_integral_swap5 {f : ℝ→ℝ→ℝ} (hf : Continuous (Function.uncurr
 
 lemma torusPull13_axis_means_zero
     {S : CompactT2HorizonShell3} {F : Tensor13Field5}
-    (hF : ∀ i j k l,ContDiffOn ℝ (⊤ : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l,ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
     UnadaptedReslicing.boxAverage (fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 1 0) F) x i j k l)=0 ∧
     UnadaptedReslicing.boxAverage (fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 0 1) F) x i j k l)=0 := by
@@ -108,11 +127,11 @@ lemma torusPull13_axis_means_zero
   let f₁ := fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 1 0) F) x i j k l
   let f₂ := fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 0 1) F) x i j k l
   have hc₁ : Continuous (Function.uncurry f₁) :=
-    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_smooth5 S.isOpen_collarDomain5 hF
-      (contDiff_torusLinGen5 1 0).contDiffOn p q r s).continuousOn) hx i j k l
+    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_continuous5 S.isOpen_collarDomain5 hF
+      (contDiff_torusLinGen5 1 0).contDiffOn p q r s)) hx i j k l
   have hc₂ : Continuous (Function.uncurry f₂) :=
-    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_smooth5 S.isOpen_collarDomain5 hF
-      (contDiff_torusLinGen5 0 1).contDiffOn p q r s).continuousOn) hx i j k l
+    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_continuous5 S.isOpen_collarDomain5 hF
+      (contDiff_torusLinGen5 0 1).contDiffOn p q r s)) hx i j k l
   have hz₁ (d : ℝ) : (∫ c in (0:ℝ)..(2*Real.pi), f₁ c d)=0 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun c _=>torusPull13_partial_left hF c d hx i j k l)
@@ -191,17 +210,17 @@ lemma boxAverage_linear5 {f g : ℝ→ℝ→ℝ} (hf : Continuous (Function.uncu
 generator, not merely for a coordinate scalar or one axial action. -/
 theorem boxAverage_torusPull_lieDeriv13_zero
     {S : CompactT2HorizonShell3} {F : Tensor13Field5}
-    (hF : ∀ i j k l,ContDiffOn ℝ (⊤ : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l,ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     (a b : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
     UnadaptedReslicing.boxAverage (fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 a b) F) x i j k l)=0 := by
   let f := fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 1 0) F) x i j k l
   let g := fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 0 1) F) x i j k l
   have hf : Continuous (Function.uncurry f) :=
-    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_smooth5 S.isOpen_collarDomain5 hF
-      (contDiff_torusLinGen5 1 0).contDiffOn p q r s).continuousOn) hx i j k l
+    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_continuous5 S.isOpen_collarDomain5 hF
+      (contDiff_torusLinGen5 1 0).contDiffOn p q r s)) hx i j k l
   have hg : Continuous (Function.uncurry g) :=
-    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_smooth5 S.isOpen_collarDomain5 hF
-      (contDiff_torusLinGen5 0 1).contDiffOn p q r s).continuousOn) hx i j k l
+    continuous_torusPull13_5 (fun p q r s=>(lieDeriv13_continuous5 S.isOpen_collarDomain5 hF
+      (contDiff_torusLinGen5 0 1).contDiffOn p q r s)) hx i j k l
   have hz := torusPull13_axis_means_zero hF hx i j k l
   rw [show (fun c d=>torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 a b) F) x i j k l)=
     (fun c d=>a*f c d+b*g c d) from funext fun c=>funext fun d=>torusPull13_lie_linear5 F a b c d x i j k l,

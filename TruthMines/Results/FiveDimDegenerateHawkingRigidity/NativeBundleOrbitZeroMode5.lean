@@ -41,7 +41,7 @@ theorem nativeOrbitModified_mean_eq5
     (w : Vec5 → ℝ)
     (hw : ∀ a b z, z ∈ S.collarDomain5 → w (rotT2_5 a b z) = w z)
     (c d : ℝ) {R : Tensor13Field5} (M : Vec5 → Fin 5 → Fin 5 → ℝ)
-    (hR : ∀ i j k l, ContDiffOn ℝ ∞ (fun z => R z i j k l) S.collarDomain5)
+    (hR : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z => R z i j k l) S.collarDomain5)
     (hQ : ∀ i j k l, ContinuousOn (fun z => nativeOrbitWeighted13_5 S g Ω₁ Ω₂ w
       (lieDeriv13_5 (torusLinGen5 c d) R) z i j k l) S.collarDomain5)
     (hH : ∀ i j k l, ContinuousOn (fun z => nativeOrbitWeighted13_5 S g Ω₁ Ω₂ w
@@ -108,7 +108,7 @@ theorem nativeOrbitModified_mean_integral_le5
     (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
     (w : Vec5→ℝ) (hw : ∀ a b z, z∈S.collarDomain5 → w (rotT2_5 a b z)=w z)
     (c d : ℝ) {R : Tensor13Field5} (M : Vec5→Fin 5→Fin 5→ℝ)
-    (hR : ∀ i j k l, ContDiffOn ℝ ∞ (fun z=>R z i j k l) S.collarDomain5)
+    (hR : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>R z i j k l) S.collarDomain5)
     (hQ : ∀ i j k l, ContinuousOn (fun z=>nativeOrbitWeighted13_5 S g Ω₁ Ω₂ w
       (lieDeriv13_5 (torusLinGen5 c d) R) z i j k l) S.collarDomain5)
     (hH : ∀ i j k l, ContinuousOn (fun z=>nativeOrbitWeighted13_5 S g Ω₁ Ω₂ w
