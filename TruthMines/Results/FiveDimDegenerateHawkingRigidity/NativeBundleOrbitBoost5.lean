@@ -140,8 +140,8 @@ theorem nativeFrame_lieDeriv13_eq5
     (hB : ∀ a b x, x∈S.collarDomain5 →
       B (rotT2_5 a b x)*rotT2Matrix5 a b=rotT2Matrix5 a b*B x)
     {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ ∞ (fun z=>F z i j k l) S.collarDomain5)
-    (hG : ∀ i j k l, ContDiffOn ℝ ∞ (fun z=>nativeFrame13At5 (B z) F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
+    (hG : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>nativeFrame13At5 (B z) F z i j k l) S.collarDomain5)
     (a b : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
     lieDeriv13_5 (torusLinGen5 a b) (fun z=>nativeFrame13At5 (B z) F z) x i j k l =
       nativeFrame13At5 (B x) (lieDeriv13_5 (torusLinGen5 a b) F) x i j k l := by
@@ -193,7 +193,7 @@ theorem nativeFrame_weighted_lie_mean_zero5
     (hB : ∀ a b x, x∈S.collarDomain5 →
       Bf (rotT2_5 a b x)*rotT2Matrix5 a b=rotT2Matrix5 a b*Bf x)
     {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ ∞ (fun z => F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z => F z i j k l) S.collarDomain5)
     (w : Vec5 → ℝ)
     (hw : ∀ a b z, z ∈ S.collarDomain5 → w (rotT2_5 a b z) = w z)
     (c d : ℝ) {x : Vec5} (hx : x ∈ S.collarDomain5) (i j k l : Fin 5) :
@@ -221,8 +221,8 @@ theorem nativeFrame_weighted_lie_mean_zero5
     boxAverage_const_mul_orbit5]
   simp_rw [nativeFrame13At_apply5]
   have hL : ∀ p q r s, ContinuousOn (fun z => L z p q r s) S.collarDomain5 :=
-    fun p q r s => (lieDeriv13_smooth5 S.isOpen_collarDomain5 hF
-      (contDiff_torusLinGen5 c d).contDiffOn p q r s).continuousOn
+    fun p q r s => (lieDeriv13_continuous5 S.isOpen_collarDomain5 hF
+      (contDiff_torusLinGen5 c d).contDiffOn p q r s)
   let f (p q r s : Fin 5) (a b : ℝ) :=
     (B⁻¹ i p * B q j * B r k * B s l) * torusPull13_5 a b L x p q r s
   have hf (p q r s : Fin 5) : Continuous (Function.uncurry (f p q r s)) :=

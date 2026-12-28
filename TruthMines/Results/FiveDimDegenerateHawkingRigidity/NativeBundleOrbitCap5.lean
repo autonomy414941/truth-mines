@@ -321,7 +321,7 @@ theorem nativeBundleOrbitCap5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ωa Ωb : ℝ}
     (D : FiveDimMeridianOrthogonalHorizonData S g Ωa Ωb)
     {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z => F z i j k l) S.collarDomain5)
     {K : Set Vec4} (hK : IsCompact K) (hKS : K ⊆ nativeSignedShell4 S)
     (hInv : ∀ a b X, X ∈ K → rotT2_4 a b X ∈ K)
     {Ω₁ Ω₂ ε c τ ρcap : ℝ}
@@ -368,8 +368,8 @@ theorem nativeBundleOrbitCap5
     (orbitTensorSq_section_continuousOn5 (fun i j k l => (hF i j k l).continuousOn)).mono hJS
   have hLE (a b : ℝ) : ContinuousOn (E (L a b)) J :=
     (orbitTensorSq_section_continuousOn5 (fun p q r s =>
-      (lieDeriv13_smooth5 S.isOpen_collarDomain5 hF
-        (contDiff_torusLinGen5 a b).contDiffOn p q r s).continuousOn)).mono hJS
+      (lieDeriv13_continuous5 S.isOpen_collarDomain5 hF
+        (contDiff_torusLinGen5 a b).contDiffOn p q r s))).mono hJS
   have hμ : ContinuousOn μ J := (nativeLogDensity_smooth4 S).continuousOn.mono (hJK.trans hKS)
   have hζ : ContinuousOn (fun X => 1/(ρ X)^2) J := by
     apply continuousOn_const.div ((hρ.mono hJK).pow 2)

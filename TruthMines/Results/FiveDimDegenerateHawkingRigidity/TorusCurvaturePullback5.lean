@@ -180,7 +180,7 @@ lemma torusGen5_differential_skew (a b : ℝ) (x : Vec5) (i j : Fin 5) :
 upper index produces the minus sign by the skew rotation generator. -/
 lemma hasDerivAt_torusPull13_5_zero
     {S : CompactT2HorizonShell3} {F : Tensor13Field5}
-    (hF : ∀ i j k l,ContDiffOn ℝ (⊤ : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l,ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     (a b : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
     HasDerivAt (fun t=>torusPull13_5 (a*t) (b*t) F x i j k l)
       (lieDeriv13_5 (torusLinGen5 a b) F x i j k l) 0 := by
@@ -232,7 +232,7 @@ lemma hasDerivAt_torusPull13_5_zero
 same tensorial pullback of the infinitesimal action. -/
 lemma hasDerivAt_torusPull13_5_shift
     {S : CompactT2HorizonShell3} {F : Tensor13Field5}
-    (hF : ∀ i j k l,ContDiffOn ℝ (⊤ : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
+    (hF : ∀ i j k l,ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
     (a b c d : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
     HasDerivAt (fun t=>torusPull13_5 (a*t+c) (b*t+d) F x i j k l)
       (torusPull13_5 c d (lieDeriv13_5 (torusLinGen5 a b) F) x i j k l) 0 := by
