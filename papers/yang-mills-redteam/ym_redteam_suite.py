@@ -17863,8 +17863,9 @@ def _load_frontier_foils():
             run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit as _f48,
             run_foil49_gear1_uncut104_spoke_access_and_gear3_wilson115_gap041_lineforest_audit as _f49,
             run_foil50_gear1_twodiv_doubleflux_gear3_spectator144_joint11519_and_gear2_m0418_audit as _f50,
+            run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit as _f51,
         )
-        return _f47, _f48, _f49, _f50
+        return _f47, _f48, _f49, _f50, _f51
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils", p)
@@ -17876,6 +17877,7 @@ def _load_frontier_foils():
             mod.run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit,
             mod.run_foil49_gear1_uncut104_spoke_access_and_gear3_wilson115_gap041_lineforest_audit,
             mod.run_foil50_gear1_twodiv_doubleflux_gear3_spectator144_joint11519_and_gear2_m0418_audit,
+            mod.run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit,
         )
 
 
@@ -17884,11 +17886,12 @@ def _load_frontier_foils():
     run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit,
     run_foil49_gear1_uncut104_spoke_access_and_gear3_wilson115_gap041_lineforest_audit,
     run_foil50_gear1_twodiv_doubleflux_gear3_spectator144_joint11519_and_gear2_m0418_audit,
+    run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit,
 ) = _load_frontier_foils()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 50 red-team foil engines (RT-1 through RT-175) and verifies every invariant assertion."""
+    """Executes all 51 red-team foil engines (RT-1 through RT-180) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -17955,6 +17958,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil48 = run_foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit()
     foil49 = run_foil49_gear1_uncut104_spoke_access_and_gear3_wilson115_gap041_lineforest_audit()
     foil50 = run_foil50_gear1_twodiv_doubleflux_gear3_spectator144_joint11519_and_gear2_m0418_audit()
+    foil51 = run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -18998,8 +19002,25 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f50_174["ext_room_105"] > 0.00225
     assert f50_175["max_sos_ratio"] <= 2.0 / 3.0 + 1e-9 and f50_175["m0418_total_ratio"] < 1.0
 
+    # Foil 51 (RT-176..RT-180) invariant checks
+    f51_176 = foil51["rt176_square_doubletwist_5pi4_24"]
+    f51_177 = foil51["rt177_quarter_power_transition"]
+    f51_178 = foil51["rt178_inherited_fisher_and_bhattacharyya"]
+    f51_179 = foil51["rt179_diagonal_unrestricted_exterior"]
+    f51_180 = foil51["rt180_gear2_dyadic_spline_m0430"]
+    assert abs(f51_176["landau_norm4_sq"] - 1.180340599) < 1e-7
+    assert f51_176["lbfgs_ang45_balanced_two_plane"]["10"][1] > f51_176["lbfgs_ang0_single_plane"]["10"][1]
+    assert abs(f51_176["richardson_ang0_ang45_vs_5pi4_24"][1] - 20.29356) < 0.005
+    assert f51_177["root_x_star_bracket"] == [0.086533967246, 0.086533967247]
+    assert 1.84375557 < f51_177["crit_L_over_beta_quarter"][0] < 1.84375558
+    assert f51_178["bhattacharyya_flip_denom"] == 190000 and f51_178["fisher_kappas"]["unit"] > 1.0 / 95000.0
+    assert f51_179["anchored_cyclic_max_ratio"] <= 1.0
+    assert f51_179["empty_odd_p_105_111"][0] <= 0.001681220 and f51_179["empty_odd_p_105_111"][1] <= 0.002382602
+    assert f51_179["diag_rooms"]["1.050"] > 0.0070 and f51_179["diag_rooms"]["1.100"] > 0.0019
+    assert f51_180["m0430_total_ratio"] < 1.0 and f51_180["kstar_and_max_phase_ratio"][1] <= 0.375
+
     return {
-        "status": "ALL_50_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_51_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19051,6 +19072,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil48_gear1_alldepth_and_b47_gear3_portchains_12links_and_gear2_d415_audit": foil48,
         "foil49_gear1_uncut104_spoke_access_and_gear3_wilson115_gap041_lineforest_audit": foil49,
         "foil50_gear1_twodiv_doubleflux_gear3_spectator144_joint11519_and_gear2_m0418_audit": foil50,
+        "foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit": foil51,
     }
 
 
