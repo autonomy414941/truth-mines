@@ -127,10 +127,6 @@ def restrictRadius (S : CompactT2HorizonShell3) (r₁ : ℝ)
     obtain ⟨q, hqU, hq0, hp1, hp2⟩ := S.principal_orbit_exists
     exact ⟨q, ⟨hqU, by rw [hq0, abs_zero]; exact hr₁_pos⟩, hq0, hp1, hp2⟩
 
-@[simp] lemma restrictRadius_collarDomain5 (S : CompactT2HorizonShell3) (r₁ : ℝ)
-    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ S.r₀) :
-    (S.restrictRadius r₁ hr₁_pos hr₁_le).collarDomain5 = S.subcollarSet5 r₁ := rfl
-
 @[simp] lemma restrictRadius_horizonSet5 (S : CompactT2HorizonShell3) (r₁ : ℝ)
     (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ S.r₀) :
     (S.restrictRadius r₁ hr₁_pos hr₁_le).horizonSet5 = S.horizonSet5 := by

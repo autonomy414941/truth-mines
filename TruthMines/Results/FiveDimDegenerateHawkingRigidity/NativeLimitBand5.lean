@@ -69,16 +69,6 @@ fixed transition width one. -/
 def nativeLogCutoff5 (a : ℝ) (N : ℕ) (t : ℝ) : ℝ :=
   Real.smoothTransition (t+(N:ℝ)) * (1-Real.smoothTransition (t-a))
 
-lemma nativeLogCutoff_bounds5 (a : ℝ) (N : ℕ) (t : ℝ) :
-    0≤nativeLogCutoff5 a N t ∧ nativeLogCutoff5 a N t≤1 := by
-  unfold nativeLogCutoff5
-  have h₁:=Real.smoothTransition.nonneg (t+(N:ℝ))
-  have h₂:=Real.smoothTransition.le_one (t+(N:ℝ))
-  have h₃:=Real.smoothTransition.nonneg (t-a)
-  have h₄:=Real.smoothTransition.le_one (t-a)
-  exact ⟨mul_nonneg h₁ (sub_nonneg.mpr h₄),
-    (mul_le_mul h₂ (show 1-Real.smoothTransition (t-a)≤1 by linarith) (sub_nonneg.mpr h₄) zero_le_one).trans_eq (one_mul 1)⟩
-
 lemma nativeLogCutoff_one5 {a t : ℝ} {N : ℕ}
     (hinner : 1-(N:ℝ)≤t) (houter : t≤a) : nativeLogCutoff5 a N t=1 := by
   unfold nativeLogCutoff5

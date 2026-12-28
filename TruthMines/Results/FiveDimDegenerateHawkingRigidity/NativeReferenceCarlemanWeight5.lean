@@ -77,19 +77,6 @@ lemma nativeReferenceNormal_direction4
   rw [ContinuousLinearMap.comp_apply,hd,ContinuousLinearMap.id_apply] at h'
   exact h.symm.trans h'
 
-lemma nativeReferenceNormal_spin4 {n : ℕ}
-    (S : CompactT2HorizonShell3) (g : Sym2Field5) (a b : ℝ) (X : Vec4) :
-    nativeBundleMultiplierSpin4 (nativeReferenceSpin4 (n:=n) S g a b) (nativeReferenceNormal4 S) X=0 := by
-  unfold nativeBundleMultiplierSpin4
-  rw [Fin.sum_univ_succ,nativeReferenceNormal_zero4]
-  simp only [nativeReferenceSpin_succ4,zero_smul,zero_add]
-  refine Finset.sum_eq_zero fun j _=>?_
-  change nativeReferenceNormal4 S j.succ X • (0:NativeTensorFibre5 n→L[ℝ]NativeTensorFibre5 n)=0
-  ext v k
-  simp only [_root_.smul_apply,_root_.zero_apply,PiLp.smul_apply,smul_eq_mul]
-  change nativeReferenceNormal4 S j.succ X*0=0
-  ring
-
 def nativeCalibratedLog4 (S : CompactT2HorizonShell3) (g : Sym2Field5) (X : Vec4) : ℝ :=
   Real.log (calR4 S g X)
 

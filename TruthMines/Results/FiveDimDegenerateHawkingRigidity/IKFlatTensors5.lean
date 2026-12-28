@@ -45,17 +45,6 @@ lemma flat_covDeriv12_5 (hU : IsOpen U) (hH : H⊆U)
     (AmbientFlat5.sum hU hH univ fun l _=>AmbientFlat5.mul_left hU hH (hΓ l a j) (hf i l k))).sub hU hH
     (AmbientFlat5.sum hU hH univ fun l _=>AmbientFlat5.mul_left hU hH (hΓ l a k) (hf i j l))
 
-lemma flat_covDeriv13_5 (hU : IsOpen U) (hH : H⊆U)
-    (hΓ : ∀ s a b,ContDiffOn ℝ (⊤ : ℕ∞) (fun z=>christoffel5 g z s a b) U)
-    {T : Vec5→Fin 5→Fin 5→Fin 5→Fin 5→ℝ}
-    (hf : ∀ i j k l,AmbientFlat5 U H (fun z=>T z i j k l)) (a i j k l : Fin 5) :
-    AmbientFlat5 U H (fun z=>covDeriv13_5 g T z a i j k l) := by
-  exact (((( (hf i j k l).pderiv hU a).add hU hH
-    (AmbientFlat5.sum hU hH univ fun m _=>AmbientFlat5.mul_left hU hH (hΓ i a m) (hf m j k l))).sub hU hH
-    (AmbientFlat5.sum hU hH univ fun m _=>AmbientFlat5.mul_left hU hH (hΓ m a j) (hf i m k l))).sub hU hH
-    (AmbientFlat5.sum hU hH univ fun m _=>AmbientFlat5.mul_left hU hH (hΓ m a k) (hf i j m l))).sub hU hH
-    (AmbientFlat5.sum hU hH univ fun m _=>AmbientFlat5.mul_left hU hH (hΓ m a l) (hf i j k m))
-
 /-- All the actual tensors entering the coupled IK wave-transport
 system are flat, from the deformation and auxiliary initial jets. -/
 theorem ik_tensors_flat5 (hU : IsOpen U) (hH : H⊆U)

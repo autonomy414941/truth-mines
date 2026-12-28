@@ -64,11 +64,6 @@ theorem add (hU : ∀ n, IsOpen (U n)) (hw : ∀ n, 0≤w n)
 theorem neg (hf : WeightedSymbol U w f) : WeightedSymbol U w (fun n z => -f n z) :=
   ⟨fun n => (hf.1 n).neg,JetBound.neg hf.2⟩
 
-theorem sub (hU : ∀ n, IsOpen (U n)) (hw : ∀ n, 0≤w n)
-    (hf : WeightedSymbol U w f) (hg : WeightedSymbol U w g) :
-    WeightedSymbol U w (fun n z => f n z-g n z) := by
-  simpa only [sub_eq_add_neg] using add hU hw hf hg.neg
-
 theorem mul {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] {f g : ℕ→E→A}
     (hU : ∀ n, IsOpen (U n)) (hw : ∀ n, 0≤w n) (hv : ∀ n, 0≤v n)
     (hf : WeightedSymbol U w f) (hg : WeightedSymbol U v g) :

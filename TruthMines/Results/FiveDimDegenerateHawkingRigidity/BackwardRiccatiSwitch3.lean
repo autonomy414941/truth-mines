@@ -59,16 +59,6 @@ theorem rightRamp_one (C : NativeModeChain M) (n : ℕ) {t : ℝ}
   unfold rightRamp
   rw [Real.smoothTransition.zero_of_nonpos (by rw [sub_nonpos,div_le_iff₀ C.h_pos]; linarith),sub_zero]
 
-theorem ramps_smooth (C : NativeModeChain M) (n : ℕ) :
-    ContDiff ℝ (⊤ : ℕ∞) (C.leftRamp n) ∧ ContDiff ℝ (⊤ : ℕ∞) (C.rightRamp n) := by
-  exact ⟨Real.smoothTransition.contDiff.comp
-    (((contDiff_const.mul (contDiff_id.sub contDiff_const)).div_const _).add contDiff_const),
-    contDiff_const.sub (Real.smoothTransition.contDiff.comp
-      (((contDiff_const.mul (contDiff_id.sub contDiff_const)).div_const _).sub contDiff_const))⟩
-
-theorem cut_smooth (C : NativeModeChain M) (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (C.cut n) :=
-  (C.ramps_smooth n).1.mul (C.ramps_smooth n).2
-
 theorem cut_zero_left (C : NativeModeChain M) (n : ℕ) {t : ℝ}
     (ht : t≤C.t n-C.L-3*C.h/4) : C.cut n t=0 := by
   simp [cut,C.leftRamp_zero n ht]
@@ -83,32 +73,6 @@ theorem cut_one (C : NativeModeChain M) (n : ℕ) {t : ℝ}
 
 def cutWave (C : NativeModeChain M) (n : ℕ) (z : Vec3) : ℝ :=
   C.cut n (-Real.log (z 0))*(C.aligned n).wave z
-
-/-- Each compactly supported time-band contribution is smooth even though
-the exact radial mode itself is only required to be smooth inside its
-larger Riccati interval. -/
-theorem cutWave_smooth (C : NativeModeChain M) (n : ℕ) {z : Vec3} (hr : 0<z 0) :
-    ContDiffAt ℝ (⊤ : ℕ∞) (C.cutWave n) z := by
-  let t := -Real.log (z 0)
-  have hproj : ContDiffAt ℝ (⊤ : ℕ∞) (fun w : Vec3 => w 0) z :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).contDiff.contDiffAt
-  have hl : ContDiffAt ℝ (⊤ : ℕ∞) (fun r => -Real.log r) (z 0) := (Real.contDiffAt_log.mpr hr.ne').neg
-  have hlog : ContDiffAt ℝ (⊤ : ℕ∞) (fun w : Vec3 => -Real.log (w 0)) z :=
-    ContDiffAt.comp (f := fun w : Vec3 => w 0) (g := fun r : ℝ => -Real.log r) z hl hproj
-  by_cases ht : t∈Ioo (C.t n-C.L-C.h) (C.t n+C.h)
-  · exact ((C.cut_smooth n).contDiffAt.comp z hlog).mul ((C.aligned n).wave_smooth hr ht)
-  · have hc := hlog.continuousAt
-    apply (contDiffAt_const (c := (0:ℝ))).congr_of_eventuallyEq
-    rcases le_or_gt t (C.t n-C.L-C.h) with h|h
-    · have hh : t<C.t n-C.L-3*C.h/4 := by linarith [C.h_pos]
-      filter_upwards [hc.tendsto.eventually (gt_mem_nhds hh)] with w hw
-      simp [cutWave,C.cut_zero_left n hw.le]
-    · have h' : C.t n+C.h≤t := by
-        by_contra hlt
-        exact ht ⟨h,lt_of_not_ge hlt⟩
-      have hh : C.t n+3*C.h/4<t := by linarith [C.h_pos]
-      filter_upwards [hc.tendsto.eventually (lt_mem_nhds hh)] with w hw
-      simp [cutWave,C.cut_zero_right n hw.le]
 
 /-- Locally finite sum of the exact modes with the actual transition
 cutoffs. On each cylinder interval only three indices can occur in
@@ -155,22 +119,6 @@ theorem switchSum_eq_three (C : NativeModeChain M) (n : ℕ) {z : Vec3}
   apply tsum_eq_sum
   intro j hj
   simp [cutWave,C.cut_support_three n j ht hj]
-
-theorem switchSum_smooth (C : NativeModeChain M) {z : Vec3} (hr : 0<z 0)
-    (ht : C.t 0≤ -Real.log (z 0)) :
-    ContDiffAt ℝ (⊤ : ℕ∞) C.switchSum z := by
-  obtain ⟨n,hn1,hn2⟩ := C.time_exists_cell ht
-  have ht' : -Real.log (z 0)∈Ioo (C.t n-C.h/4) (C.t (n+1)+C.h/4) :=
-    ⟨by linarith [C.h_pos],by linarith [C.h_pos]⟩
-  have hproj : Continuous (fun w : Vec3 => w 0) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (0:Fin 3)).continuous
-  have hl : ContinuousAt (fun r => -Real.log r) (z 0) := (Real.continuousAt_log hr.ne').neg
-  have hlog : ContinuousAt (fun w : Vec3 => -Real.log (w 0)) z :=
-    ContinuousAt.comp (f := fun w : Vec3 => w 0) (g := fun r : ℝ => -Real.log r) hl hproj.continuousAt
-  have heq : C.switchSum=ᶠ[𝓝 z] fun w => ∑ j∈({n,n+1,n+2}:Finset ℕ), C.cutWave j w := by
-    filter_upwards [hlog.tendsto.eventually (isOpen_Ioo.mem_nhds ht')] with w hw
-    exact C.switchSum_eq_three n hw
-  exact (ContDiffAt.sum fun j _ => C.cutWave_smooth j hr).congr_of_eventuallyEq heq
 
 theorem switchSum_periodic (C : NativeModeChain M) : IsPeriodicT2_3 C.switchSum := by
   intro r φ₁ φ₂

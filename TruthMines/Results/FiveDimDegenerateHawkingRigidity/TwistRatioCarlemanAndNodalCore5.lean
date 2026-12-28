@@ -8,38 +8,15 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 
 /-!
-# Twist-Ratio (`ℬ = 1`) Saturated Carleman Core, Division-Free Nodal Singularity Removal, and Gaussian-Null Meridian Drift Cancellation
+# Scalar saturated Carleman and nodal identities
 
-Machine-checked core differential and algebraic identities linking the three analytic pillars of
-`TruthMines.Results.FiveDimDegenerateHawkingRigidity`:
-
-1. **Subcritical (`ℬ < 1`) Saturated Carleman Parameter Window, Exact Cylinder Commutator Identity,
-   and Record-Minimizer Plateau Coercivity (`subcritical_carleman_parameter_window`,
-   `saturated_carleman_commutator_hasDerivAt`, `saturated_carleman_exponential_bulk_coercivity`,
-   `saturated_carleman_plateau_coercivity`)**:
-   * For every `0 ≤ b_* < 1`, explicit `(δ, κ, σ)` (`δ = 1 + b_*²`, `κ = (2 + δ) / 8`,
-     `σ = 1 + 1 / (2 κ)`) satisfy `0 < δ < 4 κ < 2`, `4 b_*² < δ (4 - δ)`, `2 < σ`, and `κ σ < 1`.
-   * Exact 1D cylinder (`t = -log r`) `HasDerivAt` identity for `(S + A)² - δ l v S`
-     (`S v = v'' + (l² + D² - Q) v`, `A v = -2 l v' - l' v`) with explicit boundary flux derivative
-     and strictly positive-definite bulk quadratic form `(4 κ - δ) l² + (4 - δ) D² - 4 D B_m + δ Q`
-     on the exponential zone (`l' = κ l`, `D' = D - B_m`, `Q' = 0`) and on the saturated plateau
-     (`l ≡ Λ`, `t ≥ σ log Λ`) along the `DiophantineSubsequence` continued-fraction / record-jump
-     sequence.
-2. **Supercritical (`ℬ > 1`) Decay-Rate Reversal Window & Division-Free Nodal-Singularity-Removal
-   Operator Identity (`applyP0_mul`, `applyP0_sq`, `nodal_singularity_removal_applyP0_identity`,
-   `supercritical_twist_decay_reversal_window`)**:
-   * Exact 3D Leibniz / carré-du-champ formula for `DegenerateHorizonModelOpData.applyP0`.
-   * Division-by-`F`-free real smooth potential `W` for `U = A F (1 + H₁ F)` satisfying
-     `M.applyP0 U z + W z * U z = 0` identically across all nodal zeros `{F = 0}`.
-   * Nonempty backward-Riccati switching decay-reversal window `e^{L₀} √(q - β²(1 - e^{-L₀})²) < √q`
-     whenever `0 < q < β²` (`1 < ℬ²`).
-3. **Coordinate-Free `IsSubcriticalTwistHorizon5` Cauchy–Schwarz Equivalence & Gaussian-Null
-   Meridian Colling-Weight Drift Cancellation (`subcriticalTwist_cauchy_schwarz_identity`,
-   `colling_meridian_weight_cancels_first_order_drift`)**:
-   * Exact algebraic equivalence `(β̃(s))² - F₂ |s|_{γ̃}² = (C_Col² |s|_{γ̃}² / Γ_Col) (1 - ℬ²)`,
-     showing `IsSubcriticalTwistHorizon5` implies `|s|_{γ̃}² > 0`, `C_Col² > 0`, and `ℬ² < 1`.
-   * Exact `HasDerivAt` conjugation `(W_{uu}, W_{ua}) = (Γ_Col w_{uu}, √Γ_Col w_{ua})` cancelling
-     all `O(1)` non-self-adjoint meridian `b₀(y) = ∂_y log Γ_Col` connection drift terms at `r = 0`.
+Provides the strict subcritical parameter window, cylinder commutator
+and exponential bulk coercivity, used in the full scalar
+RecordMinimizerSaturatedCarleman3 proof. For the supercritical construction
+it gives the actual operator product/carré-du-champ formulas,
+division-free nodal identity, and backward-Riccati decay reversal.
+The full plateau estimates and native geometric principal/drift
+calculations are developed in their respective consuming proof modules.
 -/
 
 @[expose] public section
@@ -274,36 +251,6 @@ theorem saturated_carleman_exponential_bulk_coercivity
   have hinner_nn : 0 ≤ (4 - δ - c_D) * D ^ 2 - 4 * D * B_m + (δ - c_Q) * Q :=
     nonneg_of_mul_nonneg_right hquad_pos h2pos
   linarith
-
-/-- **Saturated Plateau Coercivity (`l ≡ Λ`, `t ≥ σ log Λ`)**:
-on the plateau `l = Λ` where `(4 - δ) D² - 4 D B_m + δ Q ≥ c_D D² + c_Q Q` (`0 ≤ Q`),
-every mode satisfying either the high-frequency bound `Q ≥ (3 δ / c_Q) Λ²` or the low-frequency
-record-minimizer drift bound `D ^ 2 ≥ (3 δ / c_D) Λ²` obeys
-`(δ / 2) * Λ ^ 2 + (c_D / 2) * D ^ 2 + (c_Q / 2) * Q ≤ (4 - δ) * D ^ 2 - 4 * D * B_m + δ * Q - δ * Λ ^ 2`. -/
-theorem saturated_carleman_plateau_coercivity
-    {δ c_D c_Q Λ D B_m Q : ℝ}
-    (hcD : 0 < c_D) (hcQ : 0 < c_Q) (hQ_nn : 0 ≤ Q)
-    (hcoerc : c_D * D ^ 2 + c_Q * Q ≤ (4 - δ) * D ^ 2 - 4 * D * B_m + δ * Q)
-    (hmode : (3 * δ / c_Q) * Λ ^ 2 ≤ Q ∨ (3 * δ / c_D) * Λ ^ 2 ≤ D ^ 2) :
-    (δ / 2) * Λ ^ 2 + (c_D / 2) * D ^ 2 + (c_Q / 2) * Q ≤
-      (4 - δ) * D ^ 2 - 4 * D * B_m + δ * Q - δ * Λ ^ 2 := by
-  have hD2 : 0 ≤ c_D * D ^ 2 := mul_nonneg hcD.le (sq_nonneg D)
-  have hQ2 : 0 ≤ c_Q * Q := mul_nonneg hcQ.le hQ_nn
-  rcases hmode with hhi | hlo
-  · have hQ_mul : 3 * δ * Λ ^ 2 ≤ c_Q * Q := by
-      have h1 := mul_le_mul_of_nonneg_left hhi hcQ.le
-      have h2 : c_Q * (3 * δ / c_Q * Λ ^ 2) = 3 * δ * Λ ^ 2 := by
-        field_simp [hcQ.ne']
-      linarith
-    linarith
-  · have hD_mul : 3 * δ * Λ ^ 2 ≤ c_D * D ^ 2 := by
-      have h1 := mul_le_mul_of_nonneg_left hlo hcD.le
-      have h2 : c_D * (3 * δ / c_D * Λ ^ 2) = 3 * δ * Λ ^ 2 := by
-        field_simp [hcD.ne']
-      linarith
-    linarith
-
-/-! ### 2. Supercritical (`ℬ > 1`) Decay-Reversal Window & Division-Free Nodal Singularity Removal -/
 
 namespace DegenerateHorizonModelOpData
 
@@ -626,100 +573,6 @@ theorem supercritical_twist_decay_reversal_window {q β : ℝ}
   have hE_lt_ρ : Real.exp L₀ < ρ := by dsimp [ρ]; linarith
   have hρ_lt_quot : ρ < Real.sqrt q / k_neg := by dsimp [ρ]; linarith
   exact ⟨L₀, ρ, hL₀_pos, hrad_pos, hE_lt_ρ, (lt_div_iff₀ hk_pos).mp hρ_lt_quot⟩
-
-/-! ### 3. Coordinate-Free `IsSubcriticalTwistHorizon5` Identity & Meridian Drift Cancellation -/
-
-/-- **Coordinate-Free Cauchy–Schwarz Equivalence for `IsSubcriticalTwistHorizon5`**:
-On any adapted (`α̃ ≡ 0`) Colling-calibrated horizon cross-section where
-`F₂ = -C_Col² / Γ_Col + |W_Col|² / Γ_Col²` and `β̃(s) = Γ_Col⁻¹ ⟨W_Col, s⟩`, we have
-`(β̃(s))² - F₂ |s|² = (C_Col² |s|² / Γ_Col) - (|W_Col|² |s|² - ⟨W_Col, s⟩²) / Γ_Col²`;
-hence Cauchy–Schwarz `0 ≤ |W_Col|² |s|² - ⟨W_Col, s⟩²` and the strict subcritical inequality
-`F₂ |s|² < (β̃(s))²` automatically imply `0 < |s|²`, `0 < C_Col²`, and
-`(|W_Col|² |s|² - ⟨W_Col, s⟩²) / (C_Col² Γ_Col |s|²) < 1` (`ℬ(q)² < 1`). -/
-theorem subcriticalTwist_cauchy_schwarz_identity
-    {Γ_Col C_Col w_norm_sq s_norm_sq ws_inner : ℝ}
-    (hΓ_pos : 0 < Γ_Col)
-    (hs_nn : 0 ≤ s_norm_sq)
-    (hcs : ws_inner ^ 2 ≤ w_norm_sq * s_norm_sq) :
-    let F₂ : ℝ := -C_Col ^ 2 / Γ_Col + w_norm_sq / Γ_Col ^ 2
-    let βs : ℝ := ws_inner / Γ_Col
-    βs ^ 2 - F₂ * s_norm_sq =
-      C_Col ^ 2 * s_norm_sq / Γ_Col -
-        (w_norm_sq * s_norm_sq - ws_inner ^ 2) / Γ_Col ^ 2 ∧
-    (F₂ * s_norm_sq < βs ^ 2 →
-      0 < s_norm_sq ∧
-      0 < C_Col ^ 2 ∧
-      (w_norm_sq * s_norm_sq - ws_inner ^ 2) / (C_Col ^ 2 * Γ_Col * s_norm_sq) < 1) := by
-  intro F₂ βs
-  have hid :
-      βs ^ 2 - F₂ * s_norm_sq =
-        C_Col ^ 2 * s_norm_sq / Γ_Col -
-          (w_norm_sq * s_norm_sq - ws_inner ^ 2) / Γ_Col ^ 2 := by
-    dsimp [F₂, βs]
-    field_simp [hΓ_pos.ne']
-    ring
-  refine ⟨hid, fun hsub => ?_⟩
-  have hdiff_pos : 0 < βs ^ 2 - F₂ * s_norm_sq := by linarith
-  rw [hid] at hdiff_pos
-  have hcs_div_nn : 0 ≤ (w_norm_sq * s_norm_sq - ws_inner ^ 2) / Γ_Col ^ 2 :=
-    div_nonneg (by linarith) (sq_nonneg Γ_Col)
-  have hmain_pos : 0 < C_Col ^ 2 * s_norm_sq / Γ_Col := by linarith
-  have hprod_pos : 0 < C_Col ^ 2 * s_norm_sq := by
-    have hm := mul_pos hmain_pos hΓ_pos
-    rwa [div_mul_cancel₀ _ hΓ_pos.ne'] at hm
-  have hs_pos : 0 < s_norm_sq := by
-    rcases eq_or_lt_of_le hs_nn with hs0 | hs_gt
-    · rw [← hs0, mul_zero] at hprod_pos
-      exact False.elim (lt_irrefl 0 hprod_pos)
-    · exact hs_gt
-  have hC_pos : 0 < C_Col ^ 2 := pos_of_mul_pos_left hprod_pos hs_nn
-  refine ⟨hs_pos, hC_pos, ?_⟩
-  have hden_pos : 0 < C_Col ^ 2 * Γ_Col * s_norm_sq := by positivity
-  rw [div_lt_one hden_pos]
-  have hmul_Γ2 := mul_lt_mul_of_pos_right hdiff_pos (sq_pos_of_pos hΓ_pos)
-  rw [zero_mul, sub_mul, div_mul_cancel₀ _ (pow_ne_zero 2 hΓ_pos.ne')] at hmul_Γ2
-  have h1 : C_Col ^ 2 * s_norm_sq / Γ_Col * Γ_Col ^ 2 = C_Col ^ 2 * Γ_Col * s_norm_sq := by
-    field_simp [hΓ_pos.ne']
-  linarith
-
-/-- **Gaussian-Null Nilpotent Meridian Weight Drift Cancellation (`r = 0`)**:
-Along the meridian `y` where `Γ_Col(y) > 0` satisfies `Γ_Col'(y) = b₀(y) Γ_Col(y)`,
-conjugating `(W_uu, W_ua) = (Γ_Col · w_uu, √Γ_Col · w_ua)` cancels the `O(1)` non-self-adjoint
-horizon Christoffel connection drifts `-b₀ W_uu` and `-(1/2) b₀ W_ua` identically:
-`d/dy(Γ_Col w_uu) - b₀ (Γ_Col w_uu) = Γ_Col w_uu'` and
-`d/dy(√Γ_Col w_ua) - (1 / 2) b₀ (√Γ_Col w_ua) = √Γ_Col w_ua'`. -/
-theorem colling_meridian_weight_cancels_first_order_drift
-    {Γ_Col w_uu w_ua : ℝ → ℝ} {b₀ w_uu' w_ua' y : ℝ}
-    (hΓ_pos : 0 < Γ_Col y)
-    (hΓ : HasDerivAt Γ_Col (b₀ * Γ_Col y) y)
-    (hw_uu : HasDerivAt w_uu w_uu' y)
-    (hw_ua : HasDerivAt w_ua w_ua' y) :
-    let dW_uu : ℝ := b₀ * (Γ_Col y * w_uu y) + Γ_Col y * w_uu'
-    let dW_ua : ℝ := (1 / 2 : ℝ) * b₀ * (Real.sqrt (Γ_Col y) * w_ua y) +
-      Real.sqrt (Γ_Col y) * w_ua'
-    HasDerivAt (fun u => Γ_Col u * w_uu u) dW_uu y ∧
-    dW_uu - b₀ * (Γ_Col y * w_uu y) = Γ_Col y * w_uu' ∧
-    HasDerivAt (fun u => Real.sqrt (Γ_Col u) * w_ua u) dW_ua y ∧
-    dW_ua - (1 / 2 : ℝ) * b₀ * (Real.sqrt (Γ_Col y) * w_ua y) =
-      Real.sqrt (Γ_Col y) * w_ua' := by
-  intro dW_uu dW_ua
-  have hd_uu : HasDerivAt (fun u => Γ_Col u * w_uu u) dW_uu y := by
-    convert hΓ.mul hw_uu using 1
-    dsimp [dW_uu]; ring
-  have hd_sqrt : HasDerivAt (fun u => Real.sqrt (Γ_Col u))
-      ((1 / 2 : ℝ) * b₀ * Real.sqrt (Γ_Col y)) y := by
-    have hs := hΓ.sqrt hΓ_pos.ne'
-    refine hs.congr_deriv ?_
-    have hsq_pos : 0 < Real.sqrt (Γ_Col y) := Real.sqrt_pos.mpr hΓ_pos
-    apply mul_right_cancel₀ (mul_ne_zero two_ne_zero hsq_pos.ne')
-    rw [div_mul_cancel₀ _ (mul_ne_zero two_ne_zero hsq_pos.ne')]
-    have hsq_eq : Real.sqrt (Γ_Col y) * Real.sqrt (Γ_Col y) = Γ_Col y :=
-      Real.mul_self_sqrt hΓ_pos.le
-    linear_combination -b₀ * hsq_eq
-  have hd_ua : HasDerivAt (fun u => Real.sqrt (Γ_Col u) * w_ua u) dW_ua y := by
-    convert hd_sqrt.mul hw_ua using 1
-    dsimp [dW_ua]; ring
-  refine ⟨hd_uu, by dsimp [dW_uu]; ring, hd_ua, by dsimp [dW_ua]; ring⟩
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
 

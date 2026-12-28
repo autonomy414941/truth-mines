@@ -15,9 +15,6 @@ open TruthMines.Core.Geometry.Lorentzian
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open UnadaptedReslicing TensorPull5 IKFive IKTransportExpr5
 
-abbrev nativePreparedIKChart5 {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (_P : StationaryIKPreparation5 S (stationaryChartMetric5 Ω₁ Ω₂ g) Ω₁ Ω₂) := stationaryChartMetric5 Ω₁ Ω₂ g
-
 def nativePreparedW5 {S : CompactT2HorizonShell3} {G : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (P : StationaryIKPreparation5 S G Ω₁ Ω₂) : Vec5→IKTensor5 3 :=
   ikTensorField13_5 (ikModifiedCurvature5 G (torusLinGen5 Ω₁ Ω₂) P.aux)

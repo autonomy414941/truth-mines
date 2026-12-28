@@ -87,19 +87,5 @@ theorem nativePhysicalDensityCorrection_drift_flat5
   intro x hx
   exact (nativePhysicalDensityCorrection_drift4 D hx).symm
 
-lemma nativePhysicalDensityCorrection_inv_compact4
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) :
-    ∃ C≥0,∀ X∈S.U_shell,|S.r_fn X|<S.r₀/2→|(nativePhysicalDensityCorrection4 S g X)⁻¹|≤C := by
-  have h : ContDiffOn ℝ ∞ (fun x=> (nativePhysicalDensityCorrection4 S g (proj4 x))⁻¹) S.collarDomain5 :=
-    (((nativePhysicalDensityCorrection_smooth4 D).inv fun _ hx=>(nativePhysicalDensityCorrection_pos4 D hx).ne').comp
-      contDiff_proj4.contDiffOn fun _ hx=>hx)
-  obtain ⟨C,hC,hb⟩:=nativeZeroTime_compact_bound5 S h.continuousOn
-  refine ⟨C,hC,fun X hx hr=>?_⟩
-  have he : embed4_5 0 X∈S.subcollarSet5 (S.r₀/2) := by
-    change proj4 (embed4_5 0 X)∈S.U_shell ∧ |S.r_fn (proj4 (embed4_5 0 X))|<_
-    simp only [proj4_embed4_5]; exact ⟨hx,hr⟩
-  simpa only [proj4_embed4_5] using hb (embed4_5 0 X) he (embed4_5_zero _ _)
-
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
 

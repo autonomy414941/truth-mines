@@ -132,35 +132,6 @@ theorem nativeFrame_torusPull13_eq5
   rw [←frameTensor_torusPull13_eq5] at h
   exact congrFun (congrFun h i) ![j,k,l]
 
-/-- Infinitesimal version of the full frame equivariance. The
-localized transformed field can be smooth across the horizon even
-though the unweighted frame is singular there. -/
-theorem nativeFrame_lieDeriv13_eq5
-    {S : CompactT2HorizonShell3} (B : Vec5 → Matrix (Fin 5) (Fin 5) ℝ)
-    (hB : ∀ a b x, x∈S.collarDomain5 →
-      B (rotT2_5 a b x)*rotT2Matrix5 a b=rotT2Matrix5 a b*B x)
-    {F : Tensor13Field5}
-    (hF : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>F z i j k l) S.collarDomain5)
-    (hG : ∀ i j k l, ContDiffOn ℝ (1 : ℕ∞) (fun z=>nativeFrame13At5 (B z) F z i j k l) S.collarDomain5)
-    (a b : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) (i j k l : Fin 5) :
-    lieDeriv13_5 (torusLinGen5 a b) (fun z=>nativeFrame13At5 (B z) F z) x i j k l =
-      nativeFrame13At5 (B x) (lieDeriv13_5 (torusLinGen5 a b) F) x i j k l := by
-  have h := hasDerivAt_torusPull13_5_zero hG a b hx i j k l
-  have he : (fun t : ℝ=>torusPull13_5 (a*t) (b*t)
-      (fun z=>nativeFrame13At5 (B z) F z) x i j k l) =
-      fun t=>nativeFrame13At5 (B x) (torusPull13_5 (a*t) (b*t) F) x i j k l :=
-    funext fun t=>nativeFrame_torusPull13_eq5 B hB F _ _ hx i j k l
-  rw [he] at h
-  simp_rw [nativeFrame13At_apply5] at h
-  have h' := HasDerivAt.fun_sum (u:=(univ : Finset (Fin 5))) fun p _=>
-    HasDerivAt.fun_sum (u:=(univ : Finset (Fin 5))) fun q _=>
-      HasDerivAt.fun_sum (u:=(univ : Finset (Fin 5))) fun r _=>
-        HasDerivAt.fun_sum (u:=(univ : Finset (Fin 5))) fun s _=>
-          (hasDerivAt_torusPull13_5_zero hF a b hx p q r s).const_mul
-            ((B x)⁻¹ i p*B x q j*B x r k*B x s l)
-  rw [nativeFrame13At_apply5]
-  exact h.unique h'
-
 private lemma boxAverage_sum_zero5 {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ → ℝ)
     (hf : ∀ i ∈ s, Continuous (Function.uncurry (f i)))
     (hz : ∀ i ∈ s, boxAverage (f i) = 0) :

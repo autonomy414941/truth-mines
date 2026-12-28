@@ -23,13 +23,6 @@ lemma nativePreparedWeightedSection_tsupport4 {E : Type*} [NormedAddCommGroup E]
     (nativeLimitCutoff4_support5 D a N hsmall)
   simp [nativePreparedWeight4,image_eq_zero_of_notMem_tsupport hx]
 
-lemma nativePreparedWeightedSection_hasCompactSupport4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
-    (δ η τ t₀ a : ℝ) (N : ℕ) (u : Vec4→E)
-    (hsmall : ∀ X∈S.U_shell,|calR4 S g X|≤Real.exp (a+1)→X∈compactNativeShell S) :
-    HasCompactSupport (fun X=>nativePreparedWeight4 S g δ η τ t₀ a N X • u X) :=
-  (nativeLimitBand_compact5 D _ _).of_isClosed_subset (isClosed_tsupport _) (nativePreparedWeightedSection_tsupport4 D δ η τ t₀ a N u hsmall)
-
 lemma nativeWeightedYSource_tsupport4 (P : NativePreparedIK5 S g Ω₁ Ω₂)
     (δ η τ t₀ a : ℝ) (N : ℕ) {n : ℕ} (q : IKTransportEquation5 n) :
     tsupport (nativeWeightedYSource4 P δ η τ t₀ a N q)⊆
@@ -143,15 +136,6 @@ lemma nativeWeightedCompact_integrable4 {K : Set Vec4} (hK : IsCompact K) (hKS :
     Integrable (fun X=>nativeLogDensity4 S X*f X) :=
   nativeIntegrable_of_compact_shell_support4 S hK hKS ((nativeLogDensity_smooth4 S).continuousOn.mul hf)
     (fun X hx=>by rw [hzero X hx,mul_zero])
-
-lemma nativeWeightedIntegral_signed_eq4 {f : Vec4→ℝ} (h : ∀ X∉nativeSignedShell4 S,f X=0) :
-    (∫ X,f X) = ∫ X in nativeSignedShell4 S,f X := by
-  rw [←integral_indicator (nativeSignedShell_open4 S).measurableSet]
-  congr 1
-  funext X
-  by_cases hx:X∈nativeSignedShell4 S
-  · simp [hx]
-  · simp [hx,h X hx]
 
 /-- Transition energy extended by zero outside the actual punctured
 shell. This prevents evaluating a singular radial coordinate at the

@@ -86,19 +86,5 @@ lemma nativeMultiplierRate_deriv4
   simp only [map_smul,smul_eq_mul,nativeCappedRate_deriv4 D hx,Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _=>by ring
 
-lemma nativeMultiplierConjugation_deriv4
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
-    {H : Sym2Field5} {X : Vec4} (hx : X∈nativeSignedShell4 S) (δ η τ t₀ : ℝ) :
-    let W:=nativeBundleMultiplierBase4 (nativeReferenceBase4 S g Ω₁ Ω₂) (nativeMultiplierCoefficient4 S H)
-    fderiv ℝ (nativeCappedConjugation4 S g δ η τ t₀) X (W X)=
-      nativeCappedConjugation4 S g δ η τ t₀ X*nativeCappedRate4 S g δ η τ X*
-        nativeMultiplierRadial4 S H X := by
-  intro W
-  unfold W nativeBundleMultiplierBase4 nativeMultiplierRadial4
-  rw [map_sum]
-  simp only [map_smul,smul_eq_mul,nativeCappedConjugation_deriv4 D hx,Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _=>by ring
-
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
 

@@ -78,12 +78,6 @@ lemma stationaryChart5_radius (S : CompactT2HorizonShell3) (Ω₁ Ω₂ : ℝ)
   unfold stationaryChart5
   rw [proj4_embed4_5,S.rot_invariant_r _ _ _ hx]
 
-lemma stationaryChart5_meridian (S : CompactT2HorizonShell3) (Ω₁ Ω₂ : ℝ)
-    {x : Vec5} (hx : x∈S.collarDomain5) :
-    S.y_fn (proj4 (stationaryChart5 Ω₁ Ω₂ x))=S.y_fn (proj4 x) := by
-  unfold stationaryChart5
-  rw [proj4_embed4_5,S.rot_invariant_y _ _ _ hx]
-
 lemma stationaryChart5_translation (Ω₁ Ω₂ s : ℝ) (x : Vec5) :
     stationaryChart5 Ω₁ Ω₂ (x+s • basisVec5 0)=
       stationaryFlow5 Ω₁ Ω₂ s (stationaryChart5 Ω₁ Ω₂ x) := by

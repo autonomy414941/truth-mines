@@ -1030,11 +1030,6 @@ lemma DegenerateHorizonModelOpData.hasDerivAt_cylPhase (M : DegenerateHorizonMod
   have hca : ContinuousAt (M.cylDrift m₁ m₂) t := (hcal t ht.le).continuousAt
   exact intervalIntegral.integral_hasDerivAt_right hint hmeas hca
 
-lemma DegenerateHorizonModelOpData.cylPhase_self (M : DegenerateHorizonModelOpData)
-    (T_cut : ℝ) (m₁ m₂ : ℤ) :
-    M.cylPhase T_cut m₁ m₂ T_cut = 0 := by
-  unfold DegenerateHorizonModelOpData.cylPhase; simp
-
 /-- Complex phase-and-Carleman conjugated Fourier mode
 `w_m(t) = exp(Ψ(t) - i Θ_m(t)) û_m(t)` and its first two `t`-derivatives. -/
 def phaseConjFactor (M : DegenerateHorizonModelOpData) (Ψ : ℝ → ℝ) (T_cut : ℝ)

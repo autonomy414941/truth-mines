@@ -85,12 +85,6 @@ theorem unitRadial_norm (F : NativeExactMode M m a b A) (r : ℝ) :
 theorem unitWave_periodic (F : NativeExactMode M m a b A) : IsPeriodicT2_3 F.unitWave :=
   nativeWave_periodic m _
 
-theorem unitWave_smooth (F : NativeExactMode M m a b A) {z : Vec3}
-    (hr : 0<z 0) (ht : -Real.log (z 0)∈Ioo a b) : ContDiffAt ℝ (⊤ : ℕ∞) F.unitWave z := by
-  apply nativeWave_contDiffAt m
-  have hl : ContDiffAt ℝ (⊤ : ℕ∞) (fun r => -Real.log r) (z 0) := (Real.contDiffAt_log.mpr hr.ne').neg
-  exact (F.unitPhase_smooth.contDiffAt (isOpen_Ioo.mem_nhds ht)).comp (z 0) hl
-
 theorem unitWave_norm_phase (F : NativeExactMode M m a b A) (z : Vec3) :
     ‖F.unitRadial (z 0)*phaseFactor m z‖=1 := by
   rw [norm_mul,F.unitRadial_norm,phaseFactor_norm,one_mul]

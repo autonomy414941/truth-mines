@@ -38,11 +38,6 @@ lemma lowerWeight_update_left (J : ι→ι→ℝ) (i j : κ→ι) (t : κ) (s : 
   exact Finset.prod_congr rfl fun v hv=>by rw [Function.update_of_ne (Finset.ne_of_mem_erase hv)]
 
 omit [Fintype ι] [DecidableEq ι] in
-lemma omitWeight_update_right (J : ι→ι→ℝ) (i j : κ→ι) (t : κ) (s : ι) :
-    omitWeight J i (Function.update j t s) t=omitWeight J i j t := by
-  unfold omitWeight
-  exact Finset.prod_congr rfl fun v hv=>by rw [Function.update_of_ne (Finset.ne_of_mem_erase hv)]
-
 /-- Exchanging the distinguished lower slot and one summation index
 is an involutive reindexing. This avoids any dimension-dependent
 expansion of the tensor covariant derivative. -/

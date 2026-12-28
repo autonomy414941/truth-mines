@@ -11,21 +11,14 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# 2-Torus Kronecker Density and Liouville-Safe 2D Parseval Frequency Split
+# Kronecker density and two-torus Fourier identities
 
-Provides two foundational `T² = (ℝ / 2πℤ)²` tools for 5D smooth (`C^∞`) degenerate Hawking rigidity:
-
-1. **Kronecker `T²` Density (`constant_on_torus2_of_orbit_const`)**:
-   when `Ω₁ ≠ 0` and `Irrational (Ω₂ / Ω₁)`, every continuous `(2π, 2π)`-periodic function
-   `f : ℝ → ℝ → ℝ` constant along the single line `τ ↦ (τ Ω₁, τ Ω₂)` is constant on all of `ℝ × ℝ`.
-   This promotes `ℒ_{Ω₁ Z₁ + Ω₂ Z₂} g = 0` to full `T²` Killing symmetry `ℒ_{Z₁} g = ℒ_{Z₂} g = 0`.
-2. **2D Iterated Fourier Parseval & Liouville-Safe Carleman Frequency Split
-   (`torus2_carleman_frequency_split`)**:
-   combines iterated 1D `fourierCoeffOn` Parseval on `[0, 2π]²` with
-   `exists_subsequence_carleman_parameter_5d` so that at record-jump parameters `(Q, τ)`, every
-   zero-mean `C¹` `(2π, 2π)`-periodic profile `v` satisfies the real physical-space inequality
-   `C_err τ² ∬ v² ≤ (τ / s²) ∬ (Ω₁ v₁ + Ω₂ v₂)² + τ³ √s ∬ v² + (2 C_err / M_high) ∬ (v₁² + v₂²)`
-   without introducing Fourier truncation commutators into the variable-coefficient wave PDE.
+Proves density of the irrational rotation orbit and constancy of periodic
+continuous functions invariant along it. The two-variable Fourier
+coefficients satisfy iterated Parseval (with summability), derivative and
+linear-combination identities for the actual torus analysis. The retained
+native bundle energy and arithmetic cap use these coefficient identities;
+the cap estimate itself is proved in the native bundle modules.
 -/
 
 @[expose] public section
@@ -141,7 +134,7 @@ theorem constant_on_torus2_of_orbit_const {Ω₁ Ω₂ : ℝ}
   rw [hval, Real.dist_eq, abs_sub_comm] at hdist_lt
   exact lt_irrefl δ₀ hdist_lt
 
-/-! ### 2. Iterated 2D Fourier Coefficients on `[0, 2π]²`, Parseval, and Frequency Split -/
+/-! ### 2. Iterated Fourier coefficients, summability and Parseval -/
 
 lemma hasDerivAt_parametric_int_complex {F F' : ℝ → ℝ → ℂ}
     (hF : Continuous (Function.uncurry F))
@@ -210,16 +203,6 @@ private lemma memLp_two_of_continuous {g : ℝ → ℂ} (hg : Continuous g) :
     ⟨by simp [ENNReal.mul_lt_top]⟩
   exact MemLp.of_bound hg.aestronglyMeasurable C
     (ae_restrict_of_forall_mem measurableSet_Ioc fun x hx => hC x (Ioc_subset_Icc_self hx))
-
-lemma tsum_sq_fourierRowY {f : ℝ → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) (x : ℝ) :
-    (∑' m₂ : ℤ, ‖fourierRowY f m₂ x‖ ^ 2) =
-      (2 * Real.pi)⁻¹ * ∫ y in (0 : ℝ)..(2 * Real.pi), (f x y) ^ 2 := by
-  have hc : Continuous (fun y : ℝ => (f x y : ℂ)) :=
-    Complex.continuous_ofReal.comp (hf.comp (continuous_const.prodMk continuous_id))
-  have hts := tsum_sq_fourierCoeffOn hab_two_pi (memLp_two_of_continuous hc)
-  unfold fourierRowY
-  rw [hts]
-  simp only [sub_zero, smul_eq_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs]
 
 /-- **Iterated 2D Parseval Identity and Summability on `[0, 2π]²`**. -/
 theorem summable_and_tsum_sq_torus2FourierCoeff {f : ℝ → ℝ → ℝ}
@@ -307,11 +290,6 @@ theorem summable_and_tsum_sq_torus2FourierCoeff {f : ℝ → ℝ → ℝ}
     ∫ x in (0 : ℝ)..(2 * Real.pi), ((2 * Real.pi)⁻¹ * ∫ y in (0 : ℝ)..(2 * Real.pi), (f x y) ^ 2)) = _
   rw [intervalIntegral.integral_const_mul]
   field_simp [h2pi.ne']
-
-theorem tsum_sq_torus2FourierCoeff {f : ℝ → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) :
-    (2 * Real.pi) ^ 2 * (∑' m₂ : ℤ, ∑' m₁ : ℤ, ‖torus2FourierCoeff f m₁ m₂‖ ^ 2) =
-      ∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), (f x y) ^ 2 :=
-  (summable_and_tsum_sq_torus2FourierCoeff hf).2.2
 
 /-- 1D periodic Fourier derivative identity on `[0, 2π]`: if `g` is `C¹` with `g (2π) = g 0`,
 then `fourierCoeffOn hab_two_pi g' n = (I * n) * fourierCoeffOn hab_two_pi g n` for ALL `n : ℤ`. -/
@@ -458,187 +436,5 @@ lemma torus2FourierCoeff_linComb {v₁ v₂ : ℝ → ℝ → ℝ}
   rw [hint_eq2, intervalIntegral.integral_add r1_int r2_int,
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
   ring
-
-lemma torus2FourierCoeff_zero_zero_of_mean_zero {v : ℝ → ℝ → ℝ}
-    (hmean : (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), v x y) = 0) :
-    torus2FourierCoeff v 0 0 = 0 := by
-  unfold torus2FourierCoeff
-  rw [fourierCoeffOn_eq_integral]
-  simp only [sub_zero, neg_zero, fourier_zero, one_smul, Complex.real_smul]
-  have hrow0 : (fun x : ℝ => fourierRowY v 0 x) =
-      fun x : ℝ => ((1 / (2 * Real.pi) : ℝ) : ℂ) *
-        ((∫ y in (0 : ℝ)..(2 * Real.pi), v x y : ℝ) : ℂ) := by
-    ext x
-    rw [fourierRowY_eq_integral]
-    simp only [neg_zero, fourier_zero, one_mul]
-    rw [← intervalIntegral.integral_ofReal]
-  have houter :
-      (∫ x in (0 : ℝ)..(2 * Real.pi), ((∫ y in (0 : ℝ)..(2 * Real.pi), v x y : ℝ) : ℂ)) =
-        ((∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), v x y : ℝ) : ℂ) :=
-    intervalIntegral.integral_ofReal
-  rw [hrow0, intervalIntegral.integral_const_mul, houter, hmean]
-  simp
-
-/-- **Liouville-Safe 2D Physical-Space Torus Carleman Frequency Split**:
-At any `(Q, τ)` produced by `exists_subsequence_carleman_parameter_5d` (`Ω₁ ≠ 0`,
-`Irrational (Ω₂ / Ω₁)`), **every** `C¹` `(2π, 2π)`-periodic zero-mean profile `v : ℝ → ℝ → ℝ`
-and **every** radial scale `s > 0` satisfy:
-`C_err * τ² ∬ v² ≤ (τ / s²) ∬ (Ω₁ v₁ + Ω₂ v₂)² + τ³ √s ∬ v² + (2 C_err / M_high) ∬ (v₁² + v₂²)`. -/
-theorem torus2_carleman_frequency_split
-    {Ω₁ Ω₂ M_high C_err : ℝ} {Q : ℕ} {τ : ℝ}
-    (hM : 0 < M_high) (hC : 0 < C_err) (hτ : 0 ≤ τ)
-    (hlow : ∀ (m₁ m₂ : ℤ), (m₁ ≠ 0 ∨ m₂ ≠ 0) → m₁.natAbs + m₂.natAbs ≤ Q →
-      ∀ s : ℝ, 0 < s →
-        C_err * τ ^ 2 ≤
-          τ * ((m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂) ^ 2 / s ^ 2 + τ ^ 3 * Real.sqrt s)
-    (hhigh : ∀ (m₁ m₂ : ℤ), Q < m₁.natAbs + m₂.natAbs →
-      (M_high / 2) * τ ^ 2 < (m₁ : ℝ) ^ 2 + (m₂ : ℝ) ^ 2)
-    {v v₁ v₂ : ℝ → ℝ → ℝ}
-    (hv : Continuous (Function.uncurry v))
-    (hv₁ : Continuous (Function.uncurry v₁))
-    (hv₂ : Continuous (Function.uncurry v₂))
-    (hderiv1 : ∀ x y : ℝ, HasDerivAt (fun z => v z y) (v₁ x y) x)
-    (hderiv2 : ∀ x y : ℝ, HasDerivAt (fun z => v x z) (v₂ x y) y)
-    (hper1 : ∀ y : ℝ, v (2 * Real.pi) y = v 0 y)
-    (hper2 : ∀ x : ℝ, v x (2 * Real.pi) = v x 0)
-    (hmean : (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), v x y) = 0)
-    {s : ℝ} (hs : 0 < s) :
-    C_err * τ ^ 2 *
-        (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), (v x y) ^ 2) ≤
-      (τ / s ^ 2) *
-        (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi),
-          (Ω₁ * v₁ x y + Ω₂ * v₂ x y) ^ 2) +
-      (τ ^ 3 * Real.sqrt s) *
-        (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), (v x y) ^ 2) +
-      (2 * C_err / M_high) *
-        (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi),
-          ((v₁ x y) ^ 2 + (v₂ x y) ^ 2)) := by
-  -- Express every double integral via tsum_sq_torus2FourierCoeff!
-  let vω : ℝ → ℝ → ℝ := fun x y => Ω₁ * v₁ x y + Ω₂ * v₂ x y
-  have hvω : Continuous (Function.uncurry vω) :=
-    (continuous_const.mul hv₁).add (continuous_const.mul hv₂)
-  have hp_v := (tsum_sq_torus2FourierCoeff hv).symm
-  have hp_v1 := (tsum_sq_torus2FourierCoeff hv₁).symm
-  have hp_v2 := (tsum_sq_torus2FourierCoeff hv₂).symm
-  have hp_vω := (tsum_sq_torus2FourierCoeff hvω).symm
-  have hsum_v12 :
-      (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi),
-        ((v₁ x y) ^ 2 + (v₂ x y) ^ 2)) =
-        (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), (v₁ x y) ^ 2) +
-        (∫ x in (0 : ℝ)..(2 * Real.pi), ∫ y in (0 : ℝ)..(2 * Real.pi), (v₂ x y) ^ 2) := by
-    have hin : ∀ x : ℝ,
-        (∫ y in (0 : ℝ)..(2 * Real.pi), ((v₁ x y) ^ 2 + (v₂ x y) ^ 2)) =
-          (∫ y in (0 : ℝ)..(2 * Real.pi), (v₁ x y) ^ 2) +
-            (∫ y in (0 : ℝ)..(2 * Real.pi), (v₂ x y) ^ 2) := fun x =>
-      intervalIntegral.integral_add
-        (((hv₁.comp (continuous_const.prodMk continuous_id)).pow 2).intervalIntegrable _ _)
-        (((hv₂.comp (continuous_const.prodMk continuous_id)).pow 2).intervalIntegrable _ _)
-    simp_rw [hin]
-    exact intervalIntegral.integral_add
-      ((intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (hv₁.pow 2) 0 (2 * Real.pi)).intervalIntegrable _ _)
-      ((intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (hv₂.pow 2) 0 (2 * Real.pi)).intervalIntegrable _ _)
-  rw [hsum_v12, hp_v, hp_vω, hp_v1, hp_v2]
-  -- Pointwise mode-by-mode inequality for all (m₁, m₂) ∈ ℤ × ℤ:
-  have hmode : ∀ m₁ m₂ : ℤ,
-      C_err * τ ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 ≤
-        (τ / s ^ 2) * ‖torus2FourierCoeff vω m₁ m₂‖ ^ 2 +
-          (τ ^ 3 * Real.sqrt s) * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 +
-          (2 * C_err / M_high) *
-            (‖torus2FourierCoeff v₁ m₁ m₂‖ ^ 2 + ‖torus2FourierCoeff v₂ m₁ m₂‖ ^ 2) := by
-    intro m₁ m₂
-    have hd1 := torus2FourierCoeff_deriv1 hv hv₁ hderiv1 hper1 m₁ m₂
-    have hd2 := torus2FourierCoeff_deriv2 hv₂ hderiv2 hper2 m₁ m₂
-    have hdω : torus2FourierCoeff vω m₁ m₂ =
-        (Complex.I * (((m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂ : ℝ) : ℂ)) *
-          torus2FourierCoeff v m₁ m₂ := by
-      dsimp [vω]
-      rw [torus2FourierCoeff_linComb hv₁ hv₂ Ω₁ Ω₂ m₁ m₂, hd1, hd2]
-      push_cast; ring
-    have hn1 : ‖torus2FourierCoeff v₁ m₁ m₂‖ ^ 2 = (m₁ : ℝ) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 := by
-      have hnm : ‖(m₁ : ℂ)‖ = |(m₁ : ℝ)| := by simp
-      rw [hd1, norm_mul, norm_mul, Complex.norm_I, one_mul, hnm, mul_pow, sq_abs]
-    have hn2 : ‖torus2FourierCoeff v₂ m₁ m₂‖ ^ 2 = (m₂ : ℝ) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 := by
-      have hnm : ‖(m₂ : ℂ)‖ = |(m₂ : ℝ)| := by simp
-      rw [hd2, norm_mul, norm_mul, Complex.norm_I, one_mul, hnm, mul_pow, sq_abs]
-    have hnω : ‖torus2FourierCoeff vω m₁ m₂‖ ^ 2 =
-        ((m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 := by
-      rw [hdω, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
-          Real.norm_eq_abs, mul_pow, sq_abs]
-    rw [hn1, hn2, hnω]
-    by_cases hzero : m₁ = 0 ∧ m₂ = 0
-    · rcases hzero with ⟨rfl, rfl⟩
-      rw [torus2FourierCoeff_zero_zero_of_mean_zero hmean, norm_zero]
-      simp
-    · have hne : m₁ ≠ 0 ∨ m₂ ≠ 0 := by tauto
-      by_cases hle : m₁.natAbs + m₂.natAbs ≤ Q
-      · have hl := hlow m₁ m₂ hne hle s hs
-        have h1 : C_err * τ ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 ≤
-            (τ * ((m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂) ^ 2 / s ^ 2 + τ ^ 3 * Real.sqrt s) *
-              ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 :=
-          mul_le_mul_of_nonneg_right hl (sq_nonneg _)
-        have hnn : 0 ≤ (2 * C_err / M_high) *
-            ((m₁ : ℝ) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 +
-             (m₂ : ℝ) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) := by positivity
-        linarith [show (τ * ((m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂) ^ 2 / s ^ 2 + τ ^ 3 * Real.sqrt s) *
-            ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 =
-          (τ / s ^ 2) * (((m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) +
-            (τ ^ 3 * Real.sqrt s) * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 by ring]
-      · have hgt : Q < m₁.natAbs + m₂.natAbs := not_le.mp hle
-        have hh := hhigh m₁ m₂ hgt
-        have hcoef : C_err * τ ^ 2 ≤ (2 * C_err / M_high) * ((m₁ : ℝ) ^ 2 + (m₂ : ℝ) ^ 2) := by
-          have h1 := mul_le_mul_of_nonneg_left hh.le (by positivity : 0 ≤ 2 * C_err / M_high)
-          have h2 : (2 * C_err / M_high) * ((M_high / 2) * τ ^ 2) = C_err * τ ^ 2 := by
-            field_simp [hM.ne']
-          rwa [h2] at h1
-        have hmul := mul_le_mul_of_nonneg_right hcoef (sq_nonneg ‖torus2FourierCoeff v m₁ m₂‖)
-        have hnn1 : 0 ≤ (τ / s ^ 2) *
-            (((m₁ : ℝ) * Ω₁ + (m₂ : ℝ) * Ω₂) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) +
-          (τ ^ 3 * Real.sqrt s) * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 := by positivity
-        linarith [show (2 * C_err / M_high) * ((m₁ : ℝ) ^ 2 + (m₂ : ℝ) ^ 2) *
-            ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 =
-          (2 * C_err / M_high) *
-            ((m₁ : ℝ) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2 +
-             (m₂ : ℝ) ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) by ring]
-  obtain ⟨hs1_v, hs2_v, _⟩ := summable_and_tsum_sq_torus2FourierCoeff hv
-  obtain ⟨hs1_v1, hs2_v1, _⟩ := summable_and_tsum_sq_torus2FourierCoeff hv₁
-  obtain ⟨hs1_v2, hs2_v2, _⟩ := summable_and_tsum_sq_torus2FourierCoeff hv₂
-  obtain ⟨hs1_vω, hs2_vω, _⟩ := summable_and_tsum_sq_torus2FourierCoeff hvω
-  have hrow_ineq : ∀ m₂ : ℤ,
-      C_err * τ ^ 2 * (∑' m₁ : ℤ, ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) ≤
-        (τ / s ^ 2) * (∑' m₁ : ℤ, ‖torus2FourierCoeff vω m₁ m₂‖ ^ 2) +
-        (τ ^ 3 * Real.sqrt s) * (∑' m₁ : ℤ, ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) +
-        (2 * C_err / M_high) *
-          ((∑' m₁ : ℤ, ‖torus2FourierCoeff v₁ m₁ m₂‖ ^ 2) +
-           (∑' m₁ : ℤ, ‖torus2FourierCoeff v₂ m₁ m₂‖ ^ 2)) := by
-    intro m₂
-    have hL : Summable (fun m₁ : ℤ => C_err * τ ^ 2 * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) :=
-      (hs1_v m₂).mul_left _
-    have hR1 : Summable (fun m₁ : ℤ => (τ / s ^ 2) * ‖torus2FourierCoeff vω m₁ m₂‖ ^ 2) :=
-      (hs1_vω m₂).mul_left _
-    have hR2 : Summable (fun m₁ : ℤ => (τ ^ 3 * Real.sqrt s) * ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) :=
-      (hs1_v m₂).mul_left _
-    have hR3 : Summable (fun m₁ : ℤ => (2 * C_err / M_high) *
-        (‖torus2FourierCoeff v₁ m₁ m₂‖ ^ 2 + ‖torus2FourierCoeff v₂ m₁ m₂‖ ^ 2)) :=
-      ((hs1_v1 m₂).add (hs1_v2 m₂)).mul_left _
-    have hts := hL.tsum_le_tsum (fun m₁ => hmode m₁ m₂) ((hR1.add hR2).add hR3)
-    rw [tsum_mul_left, ((hR1.add hR2)).tsum_add hR3, hR1.tsum_add hR2,
-        tsum_mul_left, tsum_mul_left, tsum_mul_left, (hs1_v1 m₂).tsum_add (hs1_v2 m₂)] at hts
-    exact hts
-  have hL2 : Summable (fun m₂ : ℤ => C_err * τ ^ 2 * ∑' m₁ : ℤ, ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) :=
-    hs2_v.mul_left _
-  have hR2_1 : Summable (fun m₂ : ℤ => (τ / s ^ 2) * ∑' m₁ : ℤ, ‖torus2FourierCoeff vω m₁ m₂‖ ^ 2) :=
-    hs2_vω.mul_left _
-  have hR2_2 : Summable (fun m₂ : ℤ => (τ ^ 3 * Real.sqrt s) * ∑' m₁ : ℤ, ‖torus2FourierCoeff v m₁ m₂‖ ^ 2) :=
-    hs2_v.mul_left _
-  have hR2_3 : Summable (fun m₂ : ℤ => (2 * C_err / M_high) *
-      ((∑' m₁ : ℤ, ‖torus2FourierCoeff v₁ m₁ m₂‖ ^ 2) +
-       (∑' m₁ : ℤ, ‖torus2FourierCoeff v₂ m₁ m₂‖ ^ 2))) :=
-    (hs2_v1.add hs2_v2).mul_left _
-  have hts2 := hL2.tsum_le_tsum hrow_ineq ((hR2_1.add hR2_2).add hR2_3)
-  rw [tsum_mul_left, (hR2_1.add hR2_2).tsum_add hR2_3, hR2_1.tsum_add hR2_2,
-      tsum_mul_left, tsum_mul_left, tsum_mul_left, hs2_v1.tsum_add hs2_v2] at hts2
-  have h2pi2 : 0 ≤ (2 * Real.pi) ^ 2 := sq_nonneg _
-  have hfin := mul_le_mul_of_nonneg_left hts2 h2pi2
-  linarith
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

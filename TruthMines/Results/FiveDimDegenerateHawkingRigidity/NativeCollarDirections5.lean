@@ -102,21 +102,4 @@ lemma nativeCollarCoordinates_boost_deriv5
   change fderiv ℝ (nativeCollarCoordinates4 S g) X = _ at h
   rw [h,ContinuousLinearMap.prod_apply,calR4_boost_deriv5 D hX,retractSection_boost_deriv5 hX]
 
-/-- The singular temporal component and the smooth angular component
-of a stationary scalar's differential are the actual calibrated
-coordinate derivatives. The only angular coordinate change is the
-smooth differential of the global section retraction. -/
-lemma nativeCollarScalar_boost_deriv5
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) {X : Vec4} (hX : X∈S.U_shell)
-    {F : ℝ×Vec4→ℝ} (hF : DifferentiableAt ℝ F (nativeCollarCoordinates4 S g X)) (w : Vec4) :
-    fderiv ℝ (F ∘ nativeCollarCoordinates4 S g) X
-      (calibratedBoostSpatial4 S X (collingFactor4 S g X) (calR4 S g X)
-        (fderiv ℝ (collingFactor4 S g) X) w)=
-      fderiv ℝ F (nativeCollarCoordinates4 S g X)
-        (calR4 S g X*⟪S.gradR4 X,w⟫_ℝ,fderiv ℝ (retractSection S) X w) := by
-  rw [fderiv_comp X hF (((nativeCollarCoordinates_smooth5 D).contDiffAt
-    (S.isOpen_shell.mem_nhds hX)).differentiableAt (by simp)),ContinuousLinearMap.comp_apply,
-    nativeCollarCoordinates_boost_deriv5 D hX]
-
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

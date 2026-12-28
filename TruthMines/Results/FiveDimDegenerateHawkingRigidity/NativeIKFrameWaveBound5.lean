@@ -174,10 +174,6 @@ theorem ikFrameWaveRHS_abs_le5 (d : IKFrameWaveData5) {C D : ℝ}
 def ikFrameTensorEnergy5 {n : ℕ} (T : IKTensor5 n) : ℝ :=
   ∑ k : Fin 5, ∑ i : Fin n → Fin 5, (T k i)^2
 
-def ikFrameDeformationEnergy5 (d : IKFrameWaveData5) : ℝ :=
-  ikFrameTensorEnergy5 d.B + ikFrameTensorEnergy5 d.dB +
-    ikFrameTensorEnergy5 d.P + ikFrameTensorEnergy5 d.dP + ikFrameTensorEnergy5 d.W
-
 lemma ikFrameTensorEnergy_nonneg5 {n : ℕ} (T : IKTensor5 n) :
     0 ≤ ikFrameTensorEnergy5 T :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -193,51 +189,5 @@ lemma ikFrameTensor_component_le_sqrt5 {n : ℕ} (T : IKTensor5 n)
   apply (sq_le_sq₀ (abs_nonneg _) (Real.sqrt_nonneg E)).mp
   rw [sq_abs,Real.sq_sqrt hE0]
   exact h1.trans (h2.trans hE)
-
-/-- Direct Frobenius control, uniformly with respect to the invertible
-frame as long as its actual transformed background coefficients are bounded. -/
-theorem ikFrameWaveRHS_energy_le5 (d : IKFrameWaveData5) {C : ℝ}
-    (hC : 1 ≤ C)
-    (hG : ∀ p q, |d.invMetric p q| ≤ C) (hR : ∀ k i, |d.R k i| ≤ C)
-    (hdR : ∀ k i, |d.dR k i| ≤ C) (hddR : ∀ k i, |d.ddR k i| ≤ C) :
-    ikFrameTensorEnergy5 (ikFrameWaveRHS5 d) ≤
-      625*(100000:ℝ)^2*C^6*ikFrameDeformationEnergy5 d := by
-  let E := ikFrameDeformationEnergy5 d
-  have hnB := ikFrameTensorEnergy_nonneg5 d.B
-  have hndB := ikFrameTensorEnergy_nonneg5 d.dB
-  have hnP := ikFrameTensorEnergy_nonneg5 d.P
-  have hndP := ikFrameTensorEnergy_nonneg5 d.dP
-  have hnW := ikFrameTensorEnergy_nonneg5 d.W
-  have hE : 0 ≤ E := by unfold E ikFrameDeformationEnergy5; linarith only [hnB,hndB,hnP,hndP,hnW]
-  have hB : ikFrameTensorEnergy5 d.B ≤ E := by unfold E ikFrameDeformationEnergy5; linarith only [hnB,hndB,hnP,hndP,hnW]
-  have hdB : ikFrameTensorEnergy5 d.dB ≤ E := by unfold E ikFrameDeformationEnergy5; linarith only [hnB,hndB,hnP,hndP,hnW]
-  have hP : ikFrameTensorEnergy5 d.P ≤ E := by unfold E ikFrameDeformationEnergy5; linarith only [hnB,hndB,hnP,hndP,hnW]
-  have hdP : ikFrameTensorEnergy5 d.dP ≤ E := by unfold E ikFrameDeformationEnergy5; linarith only [hnB,hndB,hnP,hndP,hnW]
-  have hW : ikFrameTensorEnergy5 d.W ≤ E := by unfold E ikFrameDeformationEnergy5; linarith only [hnB,hndB,hnP,hndP,hnW]
-  have hC0 : 0 ≤ C := by linarith
-  have hbound (k : Fin 5) (i : Fin 3 → Fin 5) :
-      |ikFrameWaveRHS5 d k i| ≤ 100000*C^3*Real.sqrt E :=
-    ikFrameWaveRHS_abs_le5 d hC (Real.sqrt_nonneg E) hG hR hdR hddR
-      (ikFrameTensor_component_le_sqrt5 d.B hB)
-      (ikFrameTensor_component_le_sqrt5 d.dB hdB)
-      (ikFrameTensor_component_le_sqrt5 d.P hP)
-      (ikFrameTensor_component_le_sqrt5 d.dP hdP)
-      (ikFrameTensor_component_le_sqrt5 d.W hW) k i
-  have hsq (k : Fin 5) (i : Fin 3 → Fin 5) :
-      (ikFrameWaveRHS5 d k i)^2 ≤ (100000*C^3*Real.sqrt E)^2 := by
-    have hn : 0 ≤ 100000*C^3*Real.sqrt E := by positivity
-    have ht := (sq_le_sq₀ (abs_nonneg _) hn).mpr (hbound k i)
-    simpa only [sq_abs] using ht
-  unfold ikFrameTensorEnergy5
-  calc
-    _ ≤ ∑ _ : Fin 5, ∑ _ : Fin 3 → Fin 5, (100000*C^3*Real.sqrt E)^2 :=
-      Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun i _ => hsq k i
-    _ = 625*(100000*C^3*Real.sqrt E)^2 := by
-      simp
-      ring
-    _ = _ := by
-      rw [mul_pow,mul_pow,Real.sq_sqrt hE]
-      unfold E
-      ring
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

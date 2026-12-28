@@ -56,15 +56,6 @@ theorem selectPatch_some (C : NativeModeChain M) {t : ℝ} {p : Bool×ℕ}
     exact congrArg some (Prod.ext hh.1 hh.2)
   next h => exact False.elim (h ⟨p,hp⟩)
 
-theorem selectPatch_mem (C : NativeModeChain M) {t : ℝ} {p : Bool×ℕ}
-    (hp : C.selectPatch t=some p) : t∈C.patchBand p.1 p.2 := by
-  unfold selectPatch at hp
-  split at hp
-  next h =>
-    have hh : h.choose=p := Option.some.inj hp
-    simpa only [hh] using h.choose_spec
-  next h => contradiction
-
 def assembledU (C : NativeModeChain M) (z : Vec3) : ℝ :=
   if 0<z 0 then
     match C.selectPatch (-Real.log (z 0)) with

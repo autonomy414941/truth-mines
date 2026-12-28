@@ -351,25 +351,6 @@ theorem nativeLimitCutoff4_euler_deriv5
   change HasFDerivAt (fun Y=>nativeLogCutoff5 a N (nativeCalibratedLog4 S g Y)) _ X at h
   rw [h.fderiv,_root_.smul_apply,smul_eq_mul,nativeLimitCalibratedLog_euler5 D hx,mul_one]
 
-theorem nativeLimitCutoff4_euler_deriv2_5
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
-    (a : ℝ) (N : ℕ) {X : Vec4} (hx : X∈nativeSignedShell4 S) :
-    nativeEulerDerivative4 S (nativeEulerDerivative4 S (nativeLimitCutoff4 S g a N)) X=
-      deriv (deriv (nativeLogCutoff5 a N)) (nativeCalibratedLog4 S g X) := by
-  have he : nativeEulerDerivative4 S (nativeLimitCutoff4 S g a N) =ᶠ[𝓝 X]
-      (fun Y=>deriv (nativeLogCutoff5 a N) (nativeCalibratedLog4 S g Y)) := by
-    filter_upwards [(nativeSignedShell_open4 S).mem_nhds hx] with Y hY
-    exact nativeLimitCutoff4_euler_deriv5 D a N hY
-  unfold nativeEulerDerivative4
-  have hχ : ContDiff ℝ ∞ (deriv (nativeLogCutoff5 a N)) :=
-    (contDiff_infty_iff_deriv.mp (nativeLogCutoff_smooth5 a N)).2
-  have h := ((hχ.contDiffAt (x:=nativeCalibratedLog4 S g X)).differentiableAt (by simp)).hasDerivAt.comp_hasFDerivAt X
-    (nativeCalibratedLog_diff4 D hx).hasFDerivAt
-  change fderiv ℝ (nativeEulerDerivative4 S (nativeLimitCutoff4 S g a N)) X (nativeEulerRadial4 S X)=_
-  change HasFDerivAt (fun Y=>deriv (nativeLogCutoff5 a N) (nativeCalibratedLog4 S g Y)) _ X at h
-  rw [he.fderiv_eq,h.fderiv,_root_.smul_apply,smul_eq_mul,nativeLimitCalibratedLog_euler5 D hx,mul_one]
-
 /-- Exact derivative in each genuine reference direction. -/
 theorem nativeLimitCutoff4_reference_deriv5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
@@ -382,23 +363,5 @@ theorem nativeLimitCutoff4_reference_deriv5
   have h := hχ.hasDerivAt.comp_hasFDerivAt X (nativeCalibratedLog_diff4 D hx).hasFDerivAt
   change HasFDerivAt (fun Y=>nativeLogCutoff5 a N (nativeCalibratedLog4 S g Y)) _ X at h
   rw [h.fderiv,_root_.smul_apply,smul_eq_mul,nativeCalibratedLog_deriv4 D hx]
-
-/-- Axial cutoff derivatives vanish exactly, not by a smallness
-estimate. This holds on the full signed shell including both axes. -/
-theorem nativeLimitCutoff4_torus_deriv_zero5
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
-    (a b c : ℝ) (N : ℕ) {X : Vec4} (hx : X∈nativeSignedShell4 S) :
-    fderiv ℝ (nativeLimitCutoff4 S g a N) X (stationaryTorusGen4 b c X)=0 := by
-  rw [(nativeLimitCutoff4_eventuallyEq5 hx a N).fderiv_eq]
-  have hχ := ((nativeLogCutoff_smooth5 a N).contDiffAt (x:=nativeCalibratedLog4 S g X)).differentiableAt (by simp)
-  have h := hχ.hasDerivAt.comp_hasFDerivAt X (nativeCalibratedLog_diff4 D hx).hasFDerivAt
-  have hr : calR4 S g X≠0:=div_ne_zero hx.2 (collingFactor4_pos S g X).ne'
-  have hρ:=((contDiffOn_calR4 D).contDiffAt (S.isOpen_shell.mem_nhds hx.1)).differentiableAt (by simp)
-  have hd : HasFDerivAt (nativeCalibratedLog4 S g) _ X :=
-    (Real.hasDerivAt_log hr).comp_hasFDerivAt X hρ.hasFDerivAt
-  change HasFDerivAt (fun Y=>nativeLogCutoff5 a N (nativeCalibratedLog4 S g Y)) _ X at h
-  rw [h.fderiv,_root_.smul_apply,smul_eq_mul,hd.fderiv,_root_.smul_apply,smul_eq_mul,
-    calR4_drift_zero5 D b c hx.1,mul_zero,mul_zero]
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

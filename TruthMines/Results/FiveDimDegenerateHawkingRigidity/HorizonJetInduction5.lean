@@ -6,26 +6,16 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.DiophantineSubsequence
 
 /-!
-# All-Order 5D Horizon Jet Induction, 3D Dunajski–Lucietti–Colling Equation, and Kronecker Jet Promotion
+# All-order horizon jets in the given affine chart
 
-Establishes without real analyticity (`C^ω`) and without any Diophantine hypothesis on
-`(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}`:
-
-1. **5D Iterated Partial-Derivative & `u`-Jet Algebra (`iterPderiv5`, `IsHorFlatUpTo`, `IsUFlatUpTo`)**:
-   ring closure, order-addition product laws, and a Cramer-free matrix-inverse jet transfer law
-   (`∂_0 (G⁻¹) = - G⁻¹ (∂_0 G) G⁻¹`).
-2. **Universal Bounded-Affinity Jet Upgrade & Simultaneous `E_{ab}(y) = 0` Derivation**:
-   any `helixShift5`-invariant and `(2π, 2π)`-periodic smooth function on `collarBeltBox5 S` is
-   uniformly bounded along `u ∈ ℝ` on `{r = 0}`, so `∂_0² K|_{r=0} = 0` forces `∂_0 K|_{r=0} = 0`
-   for **every** `(Ω₁, Ω₂) ∈ ℝ²`. Applied to `Ric_{AB}|_{r=0} = 0` (`A, B ∈ {2, 3, 4}`), this
-   simultaneously yields the intrinsic 3D Dunajski–Lucietti–Colling Einstein-twist equation
-   `E_{ab}(y) = 0` on `(-1, 1)` and base order-1 `u`-flatness `IsUFlatUpTo V_reg 1`.
-3. **All-Order Inductive Closure (`m' + 1 → m' + 2`) & Ambient/Kronecker Horizon Jet Promotion**:
-   inductive upgrades via `Ric_{1B} = 0`, `Ric_{01} = 0`, and `Ric_{AB} = 0` establish
-   `IsUFlatUpTo (collarBeltRegSet5 S g) m (G · α β)` for all `m : ℕ`, transferring to all-order
-   ambient jet vanishing of `ℒ_K g` on `S.horizonSet5` (and, when `Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)`,
-   all-order ambient jet vanishing of both `ℒ_{Z₁} g` and `ℒ_{Z₂} g` on `S.horizonSet5` via
-   Kronecker torus density).
+For the prescribed smooth stationary mean-degenerate vacuum collar, the
+iterated coordinate derivative algebra and actual Ricci equations give
+the Dunajski–Lucietti–Colling horizon equations and bounded-affinity jet
+induction. The resulting all-order ambient vanishing of the Lie
+derivative along the horizon generator, together with the retained
+rotation-pullback differentiation calculus, supplies the subsequent
+native geometry. No separate all-order two-torus jet promotion theorem
+is retained here.
 -/
 
 @[expose] public section
@@ -268,12 +258,6 @@ lemma IsHorFlatUpTo.neg {V : Set Vec5} (hOpen : IsOpen V) {m : ℕ}
     IsHorFlatUpTo V m (fun w => -f w) := by
   refine ⟨hf.1.neg, fun L hL z hz hz1 => ?_⟩
   rw [iterPderiv5_neg hOpen hf.1 L hz, hf.2 L hL z hz hz1, neg_zero]
-
-lemma IsHorFlatUpTo.sub {V : Set Vec5} (hOpen : IsOpen V) {m : ℕ}
-    {f₁ f₂ : Vec5 → ℝ} (h₁ : IsHorFlatUpTo V m f₁) (h₂ : IsHorFlatUpTo V m f₂) :
-    IsHorFlatUpTo V m (fun w => f₁ w - f₂ w) := by
-  refine ⟨h₁.1.sub h₂.1, fun L hL z hz hz1 => ?_⟩
-  rw [iterPderiv5_sub hOpen h₁.1 h₂.1 L hz, h₁.2 L hL z hz hz1, h₂.2 L hL z hz hz1, sub_self]
 
 lemma IsHorFlatUpTo.const_mul {V : Set Vec5} (hOpen : IsOpen V) (c : ℝ) {m : ℕ}
     {f : Vec5 → ℝ} (hf : IsHorFlatUpTo V m f) :
@@ -3076,7 +3060,7 @@ theorem collarBeltMetric5_isUFlatUpTo_all
   | zero => exact (hbase1 μ ν).mono_nat (Nat.zero_le 1)
   | succ m' => exact hpos m' μ ν
 
-/-! ### 4. Ambient All-Order `K`-Jet Vanishing and Kronecker `(Z₁, Z₂)` Jet Promotion on `H` -/
+/-! ### 4. Ambient all-order K-jet vanishing and rotation-pullback calculus -/
 
 lemma lieDerivMetric5_horizonNullGen5_eq (g : Sym2Field5) (x : Vec5) (μ ν : Fin 5) :
     lieDerivMetric5 horizonNullGen5 g x μ ν = pderiv5 0 (fun z => g z μ ν) x := by
@@ -3119,17 +3103,6 @@ lemma jacobianMat5_collarBeltChart5_det_ne_zero_of_reg {S : CompactT2HorizonShel
       g (collarBeltChart5 S w) * jacobianMat5 (collarBeltChart5 S) w).det ≠ 0 := hw.2
   rw [Matrix.det_mul] at hdet
   exact right_ne_zero_of_mul hdet
-
-lemma proj4_rotT2_5 (θ₁ θ₂ : ℝ) (z : Vec5) :
-    proj4 (rotT2_5 θ₁ θ₂ z) = rotT2_4 θ₁ θ₂ (proj4 z) := by
-  ext i; fin_cases i <;> simp [rotT2_5, proj4, embed4_5, mkVec4, mkVec5]
-
-lemma mapsTo_rotT2_5_collarDomain5 (S : CompactT2HorizonShell3) (θ₁ θ₂ : ℝ) :
-    MapsTo (rotT2_5 θ₁ θ₂) S.collarDomain5 S.collarDomain5 := by
-  intro z hz
-  change proj4 (rotT2_5 θ₁ θ₂ z) ∈ S.U_shell
-  rw [proj4_rotT2_5]
-  exact S.rot_invariant_shell θ₁ θ₂ hz
 
 lemma pderiv5_zero_jacobianMat5_collarBeltChart5 (S : CompactT2HorizonShell3)
     {w : Vec5} (hw : w ∈ collarBeltBox5 S) (μ α : Fin 5) :
@@ -3358,46 +3331,6 @@ theorem ambient_lieDeriv_K_jet_zero_on_horizon
     exact (hbelt_all μ ν L 0).2 [] (by simp) z_t hz_reg hz1
   exact tendsto_nhds_unique hlim (tendsto_const_nhds.congr' hev_zero.symm)
 
-/-- All-order ambient jet constancy of `g` along `u` on `S.horizonSet5`. -/
-lemma iterPderiv5_metric_add_u_on_horizon
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
-    {y₀ : Vec5} (hy₀ : y₀ ∈ S.horizonSet5) (s : ℝ) (ρ τ : Fin 5) (N : List (Fin 5)) :
-    iterPderiv5 N (fun z => g z ρ τ) (y₀ + s • basisVec5 0) =
-      iterPderiv5 N (fun z => g z ρ τ) y₀ := by
-  have hOpenDom : IsOpen S.collarDomain5 := S.isOpen_collarDomain5
-  have hN_sm : ContDiffOn ℝ (⊤ : ℕ∞) (iterPderiv5 N (fun z => g z ρ τ)) S.collarDomain5 :=
-    contDiffOn_iterPderiv5 hOpenDom (D.vacuum.smooth ρ τ) N
-  have hy_t : ∀ t : ℝ, y₀ + t • basisVec5 0 ∈ S.horizonSet5 := fun t => by
-    have hpr : proj4 (y₀ + t • basisVec5 0) = proj4 y₀ := by
-      ext i; fin_cases i <;> simp [proj4, mkVec4, basisVec5, EuclideanSpace.single]
-    simpa [CompactT2HorizonShell3.horizonSet5, hpr] using hy₀
-  let φ : ℝ → ℝ := fun t => iterPderiv5 N (fun z => g z ρ τ) (y₀ + t • basisVec5 0)
-  have hd0 : ∀ t : ℝ, HasDerivAt φ 0 t := by
-    intro t
-    have hdf : DifferentiableAt ℝ (iterPderiv5 N (fun z => g z ρ τ)) (y₀ + t • basisVec5 0) :=
-      (hN_sm.contDiffAt (hOpenDom.mem_nhds (hy_t t).1)).differentiableAt (by simp)
-    have hγ : HasDerivAt (fun r : ℝ => y₀ + r • basisVec5 0) (basisVec5 0) t := by
-      have h1 := (hasDerivAt_id t).smul_const (basisVec5 0)
-      rw [one_smul] at h1
-      simpa using h1.const_add y₀
-    have hc : HasDerivAt φ (pderiv5 0 (iterPderiv5 N (fun z => g z ρ τ)) (y₀ + t • basisVec5 0)) t :=
-      hdf.hasFDerivAt.comp_hasDerivAt t hγ
-    have hz : pderiv5 0 (iterPderiv5 N (fun z => g z ρ τ)) (y₀ + t • basisVec5 0) = 0 := by
-      change iterPderiv5 (0 :: N) (fun z => g z ρ τ) (y₀ + t • basisVec5 0) = 0
-      rw [iterPderiv5_perm hOpenDom (D.vacuum.smooth ρ τ)
-        (List.perm_append_singleton 0 N).symm (hy_t t).1,
-        iterPderiv5_append]
-      have hK := ambient_lieDeriv_K_jet_zero_on_horizon D (y₀ + t • basisVec5 0) (hy_t t) ρ τ N
-      have hfn : (fun z => lieDerivMetric5 horizonNullGen5 g z ρ τ) =
-          pderiv5 0 (fun z => g z ρ τ) := by
-        ext z; exact lieDerivMetric5_horizonNullGen5_eq g z ρ τ
-      rwa [hfn] at hK
-    rwa [hz] at hc
-  have hconst := is_const_of_deriv_eq_zero
-    (fun t => (hd0 t).differentiableAt) (fun t => (hd0 t).deriv) s 0
-  simpa [φ] using hconst
-
 /-- Explicit constant `5 × 5` rotation matrix of `rotT2_5 θ₁ θ₂` on `ℝ⁵`. -/
 def rotT2Matrix5 (θ₁ θ₂ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   !![1, 0, 0, 0, 0;
@@ -3409,12 +3342,6 @@ def rotT2Matrix5 (θ₁ θ₂ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
 lemma jacobianMat5_rotT2_5_eq_matrix (θ₁ θ₂ : ℝ) (x : Vec5) :
     jacobianMat5 (rotT2_5 θ₁ θ₂) x = rotT2Matrix5 θ₁ θ₂ := by
   simpa [rotT2Matrix5, mul_one] using jacobianMat5_rotT2_5_eq θ₁ θ₂ 1 x
-
-/-- Recursive jet pushforward of a scalar field under the constant linear orthogonal map
-`rotT2_5 θ₁ θ₂`. -/
-def rotJetSum5 (θ₁ θ₂ : ℝ) : List (Fin 5) → (Vec5 → ℝ) → Vec5 → ℝ
-  | [], h, y => h y
-  | α :: L, h, y => ∑ σ : Fin 5, rotT2Matrix5 θ₁ θ₂ σ α * pderiv5 σ (rotJetSum5 θ₁ θ₂ L h) y
 
 lemma contDiff_rotT2Matrix5_entry (ρ α : Fin 5) :
     ContDiff ℝ (⊤ : ℕ∞) (fun θ : ℝ × ℝ => rotT2Matrix5 θ.1 θ.2 ρ α) := by
@@ -3429,95 +3356,6 @@ lemma contDiff_rotT2Matrix5_entry (ρ α : Fin 5) :
     | exact Real.contDiff_cos.comp contDiff_snd
     | exact Real.contDiff_sin.comp contDiff_snd
     | exact (Real.contDiff_sin.comp contDiff_snd).neg
-
-lemma contDiffOn_rotJetSum5 (S : CompactT2HorizonShell3) (θ₁ θ₂ : ℝ) :
-    ∀ (L : List (Fin 5)) {h : Vec5 → ℝ},
-      ContDiffOn ℝ (⊤ : ℕ∞) h S.collarDomain5 →
-      ContDiffOn ℝ (⊤ : ℕ∞) (rotJetSum5 θ₁ θ₂ L h) S.collarDomain5
-  | [], _, hh => hh
-  | _α :: L, _, hh =>
-    ContDiffOn.sum fun σ _ =>
-      contDiffOn_const.mul
-        (contDiffOn_pderiv5_of_isOpen S.isOpen_collarDomain5
-          (contDiffOn_rotJetSum5 S θ₁ θ₂ L hh) σ)
-
-lemma iterPderiv5_comp_rotT2_5_eq (S : CompactT2HorizonShell3) (θ₁ θ₂ : ℝ)
-    {h : Vec5 → ℝ} (hh : ContDiffOn ℝ (⊤ : ℕ∞) h S.collarDomain5) :
-    ∀ (L : List (Fin 5)) {x : Vec5}, x ∈ S.collarDomain5 →
-      iterPderiv5 L (fun z => h (rotT2_5 θ₁ θ₂ z)) x =
-        rotJetSum5 θ₁ θ₂ L h (rotT2_5 θ₁ θ₂ x)
-  | [], _, _ => rfl
-  | α :: L, x, hx => by
-    have hOpen : IsOpen S.collarDomain5 := S.isOpen_collarDomain5
-    have hmaps : MapsTo (rotT2_5 θ₁ θ₂) S.collarDomain5 S.collarDomain5 :=
-      mapsTo_rotT2_5_collarDomain5 S θ₁ θ₂
-    have hev : iterPderiv5 L (fun z => h (rotT2_5 θ₁ θ₂ z)) =ᶠ[𝓝 x]
-        fun z => rotJetSum5 θ₁ θ₂ L h (rotT2_5 θ₁ θ₂ z) := by
-      filter_upwards [hOpen.mem_nhds hx] with z hz using
-        iterPderiv5_comp_rotT2_5_eq S θ₁ θ₂ hh L hz
-    simp only [iterPderiv5]
-    rw [pderiv5_congr_nhds hev α]
-    let F := rotJetSum5 θ₁ θ₂ L h
-    have hF_sm : ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5 :=
-      contDiffOn_rotJetSum5 S θ₁ θ₂ L hh
-    have hdF : DifferentiableAt ℝ F (rotT2_5 θ₁ θ₂ x) :=
-      (hF_sm.contDiffAt (hOpen.mem_nhds (hmaps hx))).differentiableAt (by simp)
-    have hdr : DifferentiableAt ℝ (rotT2_5 θ₁ θ₂) x :=
-      ((contDiff_rotT2_5.comp (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))).contDiffAt).differentiableAt
-        (by simp)
-    have hcomp : pderiv5 α (fun z => F (rotT2_5 θ₁ θ₂ z)) x =
-        (fderiv ℝ F (rotT2_5 θ₁ θ₂ x)) ((fderiv ℝ (rotT2_5 θ₁ θ₂) x) (basisVec5 α)) := by
-      unfold pderiv5 Coordinate.partialAlong
-      change (fderiv ℝ (F ∘ rotT2_5 θ₁ θ₂) x) (basisVec5 α) = _
-      rw [(hdF.hasFDerivAt.comp x hdr.hasFDerivAt).fderiv]
-      rfl
-    have hv_coord : ∀ σ : Fin 5,
-        ((fderiv ℝ (rotT2_5 θ₁ θ₂) x) (basisVec5 α)) σ = rotT2Matrix5 θ₁ θ₂ σ α := by
-      intro σ
-      rw [← jacobianMat5_rotT2_5_eq_matrix θ₁ θ₂ x]
-      unfold jacobianMat5 Coordinate.jacobian Coordinate.partialAlong
-      change ((fderiv ℝ (rotT2_5 θ₁ θ₂) x) (basisVec5 α)) σ =
-        (fderiv ℝ (proj5CLM σ ∘ rotT2_5 θ₁ θ₂) x) (basisVec5 α)
-      rw [((proj5CLM σ).hasFDerivAt.comp x hdr.hasFDerivAt).fderiv]
-      rfl
-    rw [hcomp, vec5_eq_sum_basis ((fderiv ℝ (rotT2_5 θ₁ θ₂) x) (basisVec5 α)), map_sum]
-    change ∑ σ : Fin 5, _ = ∑ σ : Fin 5, rotT2Matrix5 θ₁ θ₂ σ α * pderiv5 σ F (rotT2_5 θ₁ θ₂ x)
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [map_smul, smul_eq_mul, hv_coord σ]
-    rfl
-
-lemma rotJetSum5_congr_jets (S : CompactT2HorizonShell3) (θ₁ θ₂ : ℝ)
-    {h₁ h₂ : Vec5 → ℝ}
-    (hh₁ : ContDiffOn ℝ (⊤ : ℕ∞) h₁ S.collarDomain5)
-    (hh₂ : ContDiffOn ℝ (⊤ : ℕ∞) h₂ S.collarDomain5)
-    {y₀ : Vec5} (hy₀ : y₀ ∈ S.collarDomain5)
-    (hjets : ∀ N : List (Fin 5), iterPderiv5 N h₁ y₀ = iterPderiv5 N h₂ y₀) :
-    ∀ (L M : List (Fin 5)),
-      iterPderiv5 M (rotJetSum5 θ₁ θ₂ L h₁) y₀ =
-        iterPderiv5 M (rotJetSum5 θ₁ θ₂ L h₂) y₀
-  | [], M => hjets M
-  | α :: L, M => by
-    have hOpen : IsOpen S.collarDomain5 := S.isOpen_collarDomain5
-    have hF1 := contDiffOn_rotJetSum5 S θ₁ θ₂ L hh₁
-    have hF2 := contDiffOn_rotJetSum5 S θ₁ θ₂ L hh₂
-    change iterPderiv5 M (fun y => ∑ σ : Fin 5,
-        rotT2Matrix5 θ₁ θ₂ σ α * pderiv5 σ (rotJetSum5 θ₁ θ₂ L h₁) y) y₀ =
-      iterPderiv5 M (fun y => ∑ σ : Fin 5,
-        rotT2Matrix5 θ₁ θ₂ σ α * pderiv5 σ (rotJetSum5 θ₁ θ₂ L h₂) y) y₀
-    rw [iterPderiv5_sum Finset.univ hOpen
-          (fun σ _ => contDiffOn_const.mul (contDiffOn_pderiv5_of_isOpen hOpen hF1 σ)) M hy₀,
-        iterPderiv5_sum Finset.univ hOpen
-          (fun σ _ => contDiffOn_const.mul (contDiffOn_pderiv5_of_isOpen hOpen hF2 σ)) M hy₀]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [iterPderiv5_const_mul hOpen _ (contDiffOn_pderiv5_of_isOpen hOpen hF1 σ) M hy₀,
-        iterPderiv5_const_mul hOpen _ (contDiffOn_pderiv5_of_isOpen hOpen hF2 σ) M hy₀]
-    have hrw1 : iterPderiv5 M (pderiv5 σ (rotJetSum5 θ₁ θ₂ L h₁)) y₀ =
-        iterPderiv5 (M ++ [σ]) (rotJetSum5 θ₁ θ₂ L h₁) y₀ := by
-      rw [iterPderiv5_append]; rfl
-    have hrw2 : iterPderiv5 M (pderiv5 σ (rotJetSum5 θ₁ θ₂ L h₂)) y₀ =
-        iterPderiv5 (M ++ [σ]) (rotJetSum5 θ₁ θ₂ L h₂) y₀ := by
-      rw [iterPderiv5_append]; rfl
-    rw [hrw1, hrw2, rotJetSum5_congr_jets S θ₁ θ₂ hh₁ hh₂ hy₀ hjets L (M ++ [σ])]
 
 /-- Parametric coordinate basis on `ℝ × Vec5` for commuting `∂_t` (`none`) with `∂_{x, α}` (`some α`). -/
 def paramBasis5 : Option (Fin 5) → ℝ × Vec5
@@ -3592,33 +3430,6 @@ lemma contDiffOn_and_partial_none_iterPderiv5 {V : Set Vec5} (hOpen : IsOpen V)
         iterPderiv5 L' (fun z => Coordinate.partialAlong paramBasis5 none P (t, z)) := by
       filter_upwards [hOpen.mem_nhds hx] with z hz using hQ_comm t z hz
     simpa [iterPderiv5] using pderiv5_congr_nhds hev2 α
-
-lemma contDiffOn_two_param_iterPderiv5 {V : Set Vec5} (hOpen : IsOpen V)
-    {P : (ℝ × ℝ) × Vec5 → ℝ} (hP : ContDiffOn ℝ (⊤ : ℕ∞) P (Set.univ ×ˢ V)) :
-    ∀ L : List (Fin 5),
-      ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun p : (ℝ × ℝ) × Vec5 => iterPderiv5 L (fun z => P (p.1, z)) p.2) (Set.univ ×ˢ V)
-  | [] => hP
-  | α :: L' => by
-    have hOpenW : IsOpen ((Set.univ : Set (ℝ × ℝ)) ×ˢ V) := isOpen_univ.prod hOpen
-    have hQ_sm := contDiffOn_two_param_iterPderiv5 hOpen hP L'
-    let Q : (ℝ × ℝ) × Vec5 → ℝ := fun p => iterPderiv5 L' (fun z => P (p.1, z)) p.2
-    have hQα_sm : ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun p : (ℝ × ℝ) × Vec5 => (fderiv ℝ Q p) ((0 : ℝ × ℝ), basisVec5 α))
-        (Set.univ ×ˢ V) :=
-      (hQ_sm.fderiv_of_isOpen hOpenW (by simp)).clm_apply
-        (contDiffOn_const (c := ((0 : ℝ × ℝ), basisVec5 α)))
-    refine hQα_sm.congr fun ⟨θ, x⟩ hp => ?_
-    have hdQ : DifferentiableAt ℝ Q (θ, x) :=
-      (hQ_sm.contDiffAt (hOpenW.mem_nhds hp)).differentiableAt (by simp)
-    have hinj : HasFDerivAt (fun z : Vec5 => (θ, z))
-        (ContinuousLinearMap.inr ℝ (ℝ × ℝ) Vec5) x :=
-      (hasFDerivAt_const θ x).prodMk (hasFDerivAt_id x)
-    simp only [iterPderiv5, pderiv5, Coordinate.partialAlong]
-    change (fderiv ℝ (Q ∘ fun z : Vec5 => (θ, z)) x) (basisVec5 α) =
-      (fderiv ℝ Q (θ, x)) ((0 : ℝ × ℝ), basisVec5 α)
-    rw [(hdQ.hasFDerivAt.comp x hinj).fderiv]
-    rfl
 
 lemma hasDerivAt_pullbackSym2_rotT2_5_zero (S : CompactT2HorizonShell3) {g : Sym2Field5}
     (hg : ∀ μ ν : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => g z μ ν) S.collarDomain5)
@@ -3732,220 +3543,5 @@ lemma hasDerivAt_pullbackSym2_rotT2_5_zero (S : CompactT2HorizonShell3) {g : Sym
     rw [hsplit]
     simp
   rwa [hval] at hsum_d
-
-/-- **Irrational-Ratio Kronecker All-Order `(Z₁, Z₂)` Ambient Horizon Jet Promotion**:
-whenever `Ω₁ ≠ 0` and `Irrational (Ω₂ / Ω₁)` (including arbitrary transcendental Liouville ratios),
-Kronecker `T²` density promotes `IsKillingField5 T g` + all-order horizon `K`-jet vanishing to
-all-order ambient horizon jet vanishing of **both** `ℒ_{Z₁} g` and `ℒ_{Z₂} g` across all of
-`S.horizonSet5`. -/
-theorem ambient_lieDeriv_Z1_Z2_jet_zero_on_horizon_of_irrational
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
-    (hΩ₁ : Ω₁ ≠ 0) (hIrr : Irrational (Ω₂ / Ω₁)) :
-    ∀ x₀ ∈ S.horizonSet5, ∀ μ ν : Fin 5, ∀ L : List (Fin 5),
-      iterPderiv5 L (fun z => lieDerivMetric5 torusGen1_5 g z μ ν) x₀ = 0 ∧
-      iterPderiv5 L (fun z => lieDerivMetric5 torusGen2_5 g z μ ν) x₀ = 0 := by
-  have hOpenDom : IsOpen S.collarDomain5 := S.isOpen_collarDomain5
-  have hcomb : ∀ (c₁ c₂ : ℝ), ∀ x₀ ∈ S.horizonSet5, ∀ μ ν : Fin 5, ∀ L : List (Fin 5),
-      iterPderiv5 L
-        (fun z => lieDerivMetric5 (fun u => c₁ • torusGen1_5 u + c₂ • torusGen2_5 u) g z μ ν) x₀ = 0 := by
-    intro c₁ c₂ x₀ hx₀ μ ν L
-    let F : ℝ → ℝ → ℝ := fun θ₁ θ₂ =>
-      iterPderiv5 L (fun z => pullbackSym2_5 (rotT2_5 θ₁ θ₂) g z μ ν) x₀
-    -- 1. Smoothness (hence continuity) of `Function.uncurry F`:
-    let P₂ : (ℝ × ℝ) × Vec5 → ℝ := fun p =>
-      pullbackSym2_5 (rotT2_5 p.1.1 p.1.2) g p.2 μ ν
-    have hP₂_sm : ContDiffOn ℝ (⊤ : ℕ∞) P₂ (Set.univ ×ˢ S.collarDomain5) := by
-      have hfn : P₂ = fun p : (ℝ × ℝ) × Vec5 =>
-          ∑ ρ : Fin 5, ∑ τ : Fin 5,
-            g (rotT2_5 p.1.1 p.1.2 p.2) ρ τ *
-              rotT2Matrix5 p.1.1 p.1.2 ρ μ *
-              rotT2Matrix5 p.1.1 p.1.2 τ ν := by
-        ext p
-        dsimp only [P₂]
-        unfold pullbackSym2_5
-        rw [Coordinate.pullback_entry, jacobianMat5_rotT2_5_eq_matrix]
-      rw [hfn]
-      have hrot_map : MapsTo (fun p : (ℝ × ℝ) × Vec5 => rotT2_5 p.1.1 p.1.2 p.2)
-          ((Set.univ : Set (ℝ × ℝ)) ×ˢ S.collarDomain5) S.collarDomain5 := by
-        rintro ⟨⟨θ₁, θ₂⟩, z⟩ ⟨_, hz⟩
-        exact mapsTo_rotT2_5_collarDomain5 S θ₁ θ₂ hz
-      have hrot_sm : ContDiff ℝ (⊤ : ℕ∞) (fun p : (ℝ × ℝ) × Vec5 => rotT2_5 p.1.1 p.1.2 p.2) :=
-        contDiff_rotT2_5.comp
-          ((contDiff_fst.comp contDiff_fst).prodMk ((contDiff_snd.comp contDiff_fst).prodMk contDiff_snd))
-      have hg_comp : ∀ ρ τ : Fin 5,
-          ContDiffOn ℝ (⊤ : ℕ∞) (fun p : (ℝ × ℝ) × Vec5 => g (rotT2_5 p.1.1 p.1.2 p.2) ρ τ)
-            ((Set.univ : Set (ℝ × ℝ)) ×ˢ S.collarDomain5) :=
-        fun ρ τ => (D.vacuum.smooth ρ τ).comp hrot_sm.contDiffOn hrot_map
-      have hR_comp : ∀ ρ α : Fin 5,
-          ContDiffOn ℝ (⊤ : ℕ∞) (fun p : (ℝ × ℝ) × Vec5 => rotT2Matrix5 p.1.1 p.1.2 ρ α)
-            ((Set.univ : Set (ℝ × ℝ)) ×ˢ S.collarDomain5) :=
-        fun ρ α => ((contDiff_rotT2Matrix5_entry ρ α).comp contDiff_fst).contDiffOn
-      exact ContDiffOn.sum fun ρ _ => ContDiffOn.sum fun τ _ =>
-        ((hg_comp ρ τ).mul (hR_comp ρ μ)).mul (hR_comp τ ν)
-    have hPL_sm := contDiffOn_two_param_iterPderiv5 hOpenDom hP₂_sm L
-    have hF_cont : Continuous (Function.uncurry F) := by
-      have hinj_cont : Continuous (fun θ : ℝ × ℝ => (θ, x₀)) :=
-        continuous_id.prodMk continuous_const
-      have hmaps_x0 : MapsTo (fun θ : ℝ × ℝ => (θ, x₀))
-          (Set.univ : Set (ℝ × ℝ)) ((Set.univ : Set (ℝ × ℝ)) ×ˢ S.collarDomain5) :=
-        fun _ _ => ⟨trivial, hx₀.1⟩
-      have hcomp_eq : Function.uncurry F =
-          (fun p : (ℝ × ℝ) × Vec5 => iterPderiv5 L (fun z => P₂ (p.1, z)) p.2) ∘
-            (fun θ : ℝ × ℝ => (θ, x₀)) := rfl
-      rw [hcomp_eq]
-      exact continuousOn_univ.mp (hPL_sm.continuousOn.comp hinj_cont.continuousOn hmaps_x0)
-    -- 2. `(2π, 2π)`-periodicity of `F`:
-    have hF_per1 : ∀ θ₁ θ₂ : ℝ, F (θ₁ + 2 * Real.pi) θ₂ = F θ₁ θ₂ := by
-      intro θ₁ θ₂
-      have hr : rotT2_5 (θ₁ + 2 * Real.pi) θ₂ = rotT2_5 θ₁ θ₂ := by
-        funext z; simp [rotT2_5, rotT2_4, Real.cos_add_two_pi, Real.sin_add_two_pi]
-      dsimp [F]; rw [hr]
-    have hF_per2 : ∀ θ₁ θ₂ : ℝ, F θ₁ (θ₂ + 2 * Real.pi) = F θ₁ θ₂ := by
-      intro θ₁ θ₂
-      have hr : rotT2_5 θ₁ (θ₂ + 2 * Real.pi) = rotT2_5 θ₁ θ₂ := by
-        funext z; simp [rotT2_5, rotT2_4, Real.cos_add_two_pi, Real.sin_add_two_pi]
-      dsimp [F]; rw [hr]
-    -- 3. Orbit constancy `F (s * Ω₁) (s * Ω₂) = F 0 0`:
-    have hF_orb : ∀ s : ℝ, F (s * Ω₁) (s * Ω₂) = F 0 0 := by
-      intro s
-      have hiso := pullbackSym2_5_stationaryFlow5_eq S hOpenDom D.vacuum.smooth D.killing_T s
-      have hpb_eq : ∀ z ∈ S.collarDomain5,
-          g z μ ν = pullbackSym2_5 (rotT2_5 (s * Ω₁) (s * Ω₂))
-            (fun y => g (y + s • basisVec5 0)) z μ ν := by
-        intro z hz
-        rw [← congr_fun (congr_fun (hiso z hz) μ) ν]
-        unfold pullbackSym2_5
-        rw [jacobianMat5_stationaryFlow5_eq Ω₁ Ω₂ s z]
-        have hm : Ω₁ * s = s * Ω₁ ∧ Ω₂ * s = s * Ω₂ := ⟨mul_comm _ _, mul_comm _ _⟩
-        rw [hm.1, hm.2]
-        have hfl : stationaryFlow5 Ω₁ Ω₂ s z =
-            rotT2_5 (s * Ω₁) (s * Ω₂) z + s • basisVec5 0 := by
-          ext σ
-          fin_cases σ <;> simp [stationaryFlow5, rotT2_5, embed4_5, mkVec5, basisVec5, EuclideanSpace.single]
-        rw [hfl]
-      have hF00 : F 0 0 = iterPderiv5 L (fun z => g z μ ν) x₀ := by
-        dsimp [F]
-        refine iterPderiv5_congr_nhds L ?_
-        filter_upwards [hOpenDom.mem_nhds hx₀.1] with z _
-        have hJ0 : jacobianMat5 (rotT2_5 0 0) z = 1 := by
-          rw [jacobianMat5_rotT2_5_eq_matrix 0 0 z]
-          ext σ α; fin_cases σ <;> fin_cases α <;> simp [rotT2Matrix5]
-        unfold pullbackSym2_5
-        rw [hJ0, rotT2_5_zero]; simp
-      rw [hF00]
-      have hev_pb : (fun z => g z μ ν) =ᶠ[𝓝 x₀]
-          fun z => pullbackSym2_5 (rotT2_5 (s * Ω₁) (s * Ω₂))
-            (fun y => g (y + s • basisVec5 0)) z μ ν := by
-        filter_upwards [hOpenDom.mem_nhds hx₀.1] with z hz using hpb_eq z hz
-      rw [iterPderiv5_congr_nhds L hev_pb]
-      -- Compare `g (· + s • basisVec5 0)` and `g` after `rotT2_5 (s * Ω₁) (s * Ω₂)`:
-      let y₀ := rotT2_5 (s * Ω₁) (s * Ω₂) x₀
-      have hy₀_hor : y₀ ∈ S.horizonSet5 := by
-        refine ⟨mapsTo_rotT2_5_collarDomain5 S (s * Ω₁) (s * Ω₂) hx₀.1, ?_⟩
-        rw [proj4_rotT2_5, S.rot_invariant_r (s * Ω₁) (s * Ω₂) (proj4 x₀) hx₀.1, hx₀.2]
-      have hg_sh_sm : ∀ ρ τ : Fin 5,
-          ContDiffOn ℝ (⊤ : ℕ∞) (fun y => g (y + s • basisVec5 0) ρ τ) S.collarDomain5 := by
-        intro ρ τ
-        have hm : MapsTo (fun y : Vec5 => y + s • basisVec5 0) S.collarDomain5 S.collarDomain5 := by
-          intro y hy
-          have hpr : proj4 (y + s • basisVec5 0) = proj4 y := by
-            ext i; fin_cases i <;> simp [proj4, mkVec4, basisVec5, EuclideanSpace.single]
-          change proj4 (y + s • basisVec5 0) ∈ S.U_shell
-          rwa [hpr]
-        exact (D.vacuum.smooth ρ τ).comp (contDiff_id.add contDiff_const).contDiffOn hm
-      have hexp : ∀ (T : Sym2Field5),
-          (∀ ρ τ : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => T y ρ τ) S.collarDomain5) →
-          iterPderiv5 L (fun z => pullbackSym2_5 (rotT2_5 (s * Ω₁) (s * Ω₂)) T z μ ν) x₀ =
-          ∑ ρ : Fin 5, ∑ τ : Fin 5,
-            (rotT2Matrix5 (s * Ω₁) (s * Ω₂) ρ μ * rotT2Matrix5 (s * Ω₁) (s * Ω₂) τ ν) *
-              rotJetSum5 (s * Ω₁) (s * Ω₂) L (fun y => T y ρ τ) y₀ := by
-        intro T hT
-        have hrot_map : MapsTo (rotT2_5 (s * Ω₁) (s * Ω₂)) S.collarDomain5 S.collarDomain5 :=
-          mapsTo_rotT2_5_collarDomain5 S (s * Ω₁) (s * Ω₂)
-        have hrot_sm : ContDiff ℝ (⊤ : ℕ∞) (rotT2_5 (s * Ω₁) (s * Ω₂)) :=
-          contDiff_rotT2_5.comp (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))
-        have hTr : ∀ ρ τ : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞)
-            (fun z => T (rotT2_5 (s * Ω₁) (s * Ω₂) z) ρ τ) S.collarDomain5 :=
-          fun ρ τ => (hT ρ τ).comp hrot_sm.contDiffOn hrot_map
-        have hfn : (fun z => pullbackSym2_5 (rotT2_5 (s * Ω₁) (s * Ω₂)) T z μ ν) =
-            fun z => ∑ ρ : Fin 5, ∑ τ : Fin 5,
-              (rotT2Matrix5 (s * Ω₁) (s * Ω₂) ρ μ * rotT2Matrix5 (s * Ω₁) (s * Ω₂) τ ν) *
-                T (rotT2_5 (s * Ω₁) (s * Ω₂) z) ρ τ := by
-          ext z
-          unfold pullbackSym2_5
-          rw [Coordinate.pullback_entry, jacobianMat5_rotT2_5_eq_matrix]
-          exact Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun τ _ => by ring
-        rw [hfn,
-            iterPderiv5_sum Finset.univ hOpenDom
-              (fun ρ _ => ContDiffOn.sum fun τ _ => contDiffOn_const.mul (hTr ρ τ)) L hx₀.1]
-        refine Finset.sum_congr rfl fun ρ _ => ?_
-        rw [iterPderiv5_sum Finset.univ hOpenDom
-              (fun τ _ => contDiffOn_const.mul (hTr ρ τ)) L hx₀.1]
-        refine Finset.sum_congr rfl fun τ _ => ?_
-        rw [iterPderiv5_const_mul hOpenDom _ (hTr ρ τ) L hx₀.1,
-            iterPderiv5_comp_rotT2_5_eq S (s * Ω₁) (s * Ω₂) (hT ρ τ) L hx₀.1]
-      rw [hexp (fun y => g (y + s • basisVec5 0)) hg_sh_sm]
-      dsimp [F]
-      rw [hexp g D.vacuum.smooth]
-      refine Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun τ _ => ?_
-      congr 1
-      refine (rotJetSum5_congr_jets S (s * Ω₁) (s * Ω₂) (hg_sh_sm ρ τ) (D.vacuum.smooth ρ τ)
-        hy₀_hor.1 (fun N => ?_) L []).symm
-      have hys_dom : y₀ + s • basisVec5 0 ∈ S.collarDomain5 := by
-        have hpr : proj4 (y₀ + s • basisVec5 0) = proj4 y₀ := by
-          ext i; fin_cases i <;> simp [proj4, mkVec4, basisVec5, EuclideanSpace.single]
-        change proj4 (y₀ + s • basisVec5 0) ∈ S.U_shell
-        rw [hpr]; exact hy₀_hor.1
-      rw [iterPderiv5_comp_translate hOpenDom (s • basisVec5 0) (D.vacuum.smooth ρ τ) N hys_dom]
-      exact iterPderiv5_metric_add_u_on_horizon D hy₀_hor s ρ τ N
-    -- 4. Kronecker density implies `F θ₁ θ₂ = F 0 0` for all `(θ₁, θ₂) ∈ ℝ²`:
-    have hF_const : ∀ θ₁ θ₂ : ℝ, F θ₁ θ₂ = F 0 0 :=
-      constant_on_torus2_of_orbit_const hΩ₁ hIrr hF_cont hF_per1 hF_per2 hF_orb
-    -- 5. Differentiate `t ↦ F (c₁ * t) (c₂ * t)` at `t = 0`:
-    have hOpenW1 : IsOpen ((Set.univ : Set ℝ) ×ˢ S.collarDomain5) := isOpen_univ.prod hOpenDom
-    let P₁ : ℝ × Vec5 → ℝ := fun p => P₂ ((c₁ * p.1, c₂ * p.1), p.2)
-    have hP₁_sm : ContDiffOn ℝ (⊤ : ℕ∞) P₁ ((Set.univ : Set ℝ) ×ˢ S.collarDomain5) :=
-      hP₂_sm.comp
-        (((contDiff_const.mul contDiff_fst).prodMk (contDiff_const.mul contDiff_fst)).prodMk
-          contDiff_snd).contDiffOn
-        (fun ⟨_, z⟩ ⟨_, hz⟩ => ⟨trivial, hz⟩)
-    obtain ⟨hP₁L_sm, hP₁L_comm⟩ := contDiffOn_and_partial_none_iterPderiv5 hOpenDom hP₁_sm L
-    have hd_F_zero : HasDerivAt (fun t : ℝ => F (c₁ * t) (c₂ * t)) 0 0 := by
-      have hfn : (fun t : ℝ => F (c₁ * t) (c₂ * t)) = fun _ => F 0 0 :=
-        funext fun t => hF_const (c₁ * t) (c₂ * t)
-      rw [hfn]; exact hasDerivAt_const (0 : ℝ) (F 0 0)
-    have hd_F_actual : HasDerivAt (fun t : ℝ => F (c₁ * t) (c₂ * t))
-        (Coordinate.partialAlong paramBasis5 none
-          (fun p : ℝ × Vec5 => iterPderiv5 L (fun z => P₁ (p.1, z)) p.2) (0, x₀)) 0 := by
-      have hmem0 : ((0 : ℝ), x₀) ∈ (Set.univ : Set ℝ) ×ˢ S.collarDomain5 := ⟨trivial, hx₀.1⟩
-      have hd_at : DifferentiableAt ℝ
-          (fun p : ℝ × Vec5 => iterPderiv5 L (fun z => P₁ (p.1, z)) p.2) (0, x₀) :=
-        (hP₁L_sm.contDiffAt (hOpenW1.mem_nhds hmem0)).differentiableAt (by simp)
-      exact hasDerivAt_partialAlong_paramBasis5_none hd_at
-    have hzero_lhs : Coordinate.partialAlong paramBasis5 none
-        (fun p : ℝ × Vec5 => iterPderiv5 L (fun z => P₁ (p.1, z)) p.2) (0, x₀) = 0 :=
-      hd_F_actual.unique hd_F_zero
-    rw [hP₁L_comm 0 x₀ hx₀.1] at hzero_lhs
-    have hev_lie : (fun z => Coordinate.partialAlong paramBasis5 none P₁ (0, z)) =ᶠ[𝓝 x₀]
-        fun z => lieDerivMetric5 (fun u => c₁ • torusGen1_5 u + c₂ • torusGen2_5 u) g z μ ν := by
-      filter_upwards [hOpenDom.mem_nhds hx₀.1] with z hz
-      have hmemz : ((0 : ℝ), z) ∈ (Set.univ : Set ℝ) ×ˢ S.collarDomain5 := ⟨trivial, hz⟩
-      have hdP₁ : DifferentiableAt ℝ P₁ (0, z) :=
-        (hP₁_sm.contDiffAt (hOpenW1.mem_nhds hmemz)).differentiableAt (by simp)
-      exact (hasDerivAt_partialAlong_paramBasis5_none hdP₁).unique
-        (hasDerivAt_pullbackSym2_rotT2_5_zero S D.vacuum.smooth c₁ c₂ hz μ ν)
-    rw [← iterPderiv5_congr_nhds L hev_lie]
-    exact hzero_lhs
-  intro x₀ hx₀ μ ν L
-  constructor
-  · have h1 := hcomb 1 0 x₀ hx₀ μ ν L
-    have hfn : (fun u : Vec5 => (1 : ℝ) • torusGen1_5 u + (0 : ℝ) • torusGen2_5 u) = torusGen1_5 := by
-      ext u σ; simp
-    rwa [hfn] at h1
-  · have h2 := hcomb 0 1 x₀ hx₀ μ ν L
-    have hfn : (fun u : Vec5 => (0 : ℝ) • torusGen1_5 u + (1 : ℝ) • torusGen2_5 u) = torusGen2_5 := by
-      ext u σ; simp
-    rwa [hfn] at h2
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

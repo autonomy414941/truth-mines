@@ -69,29 +69,4 @@ theorem stationary_generator_metric_relation5
   simp only [Matrix.one_apply,Fin.sum_univ_five] at hz ⊢
   fin_cases i <;> fin_cases j <;> simp [basisVec5,EuclideanSpace.single] at hz ⊢ <;> linear_combination hz
 
-/-- In the actual boost coefficient, the apparently singular torus
-Lie derivative is flat to every radial order. -/
-theorem nativeBoostMetricExtension_torusLie_flat5
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
-    {A : Vec5→ℝ} {B : Fin 4→Vec5→ℝ}
-    (hAs : ContDiffOn ℝ ∞ A S.collarDomain5) (hBs : ∀ i,ContDiffOn ℝ ∞ (B i) S.collarDomain5)
-    (hA : ∀ z∈S.collarDomain5,g z 0 0=(calR5 S g z)^2*A z)
-    (hB : ∀ i z,z∈S.collarDomain5→
-      bilinForm5 (g z) (horizonNullGen5 z) (boostTangentVec5 S i z)=calR5 S g z*B i z)
-    (i j : Fin 5) :
-    AmbientFlat5 S.collarDomain5 S.horizonSet5
-      (fun x=>lieDerivMetric5 (fun z=>Ω₁ • torusGen1_5 z+Ω₂ • torusGen2_5 z)
-        (nativeBoostMetricExtension5 S g A B) x i j) := by
-  have hf := (nativeBoostMetricExtension_timeFlat5 D hAs hBs hA hB i j).flat
-  have hN := hf.mul_left S.isOpen_collarDomain5 (fun _ h=>h.1) (contDiffOn_const (c:=(-1:ℝ)))
-  apply hN.congr_on S.isOpen_collarDomain5 (fun _ h=>h.1)
-  intro z hz
-  have he := stationary_generator_metric_relation5 (nativeBoostMetricExtension_smooth5 D hAs hBs)
-    (fun t z hz=>nativeBoostMetricExtension_stationary5 D hAs hBs hA hB t hz) hz i j
-  change -1*pderiv5 0 (fun x=>nativeBoostMetricExtension5 S g A B x i j) z=
-    lieDerivMetric5 (fun x=>Ω₁ • torusGen1_5 x+Ω₂ • torusGen2_5 x) (nativeBoostMetricExtension5 S g A B) z i j
-  rw [he]
-  ring
-
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

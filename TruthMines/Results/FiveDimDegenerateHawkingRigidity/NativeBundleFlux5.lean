@@ -109,52 +109,6 @@ theorem nativeBundleDivergence_inner4 {ι E : Type*} [Fintype ι]
   unfold nativeBundleDivergence4
   simp only [sum_inner,inner_add_left,real_inner_smul_left,Finset.sum_add_distrib,←Finset.mul_sum,p]
 
-/-- Compactly supported flux can be integrated over the full signed
-shell without a coordinate-axis boundary. This form is directly
-usable in the pointwise Rellich identity for the actual tensor
-operator. -/
-theorem nativeBundleDivergence_integrated_inner4 {ι E : Type*} [Fintype ι]
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (S : CompactT2HorizonShell3) (X : ι→Vec4→Vec4) (A : ι→Vec4→E→L[ℝ]E)
-    (F : ι→Vec4→E) (v : Vec4→E)
-    (hX : ∀ i,ContDiffOn ℝ 1 (X i) (nativeSignedShell4 S))
-    (hF : ∀ i,ContDiffOn ℝ 1 (F i) (nativeSignedShell4 S))
-    (hv : ContDiffOn ℝ 1 v (nativeSignedShell4 S))
-    (hc : HasCompactSupport v) (hs : tsupport v⊆nativeSignedShell4 S)
-    (hA : ∀ x∈nativeSignedShell4 S,∀ i (p q : E),⟪A i x p,q⟫_ℝ+⟪p,A i x q⟫_ℝ=0)
-    (hOff : ∀ x∉tsupport v,∀ i,nativeBundleDirectional4 (X i) (A i) v x=0) :
-    (∫ x,nativeLogDensity4 S x*(⟪nativeBundleDivergence4 (nativeLogDensity4 S) X A F x,v x⟫_ℝ+
-      ∑ i,⟪F i x,nativeBundleDirectional4 (X i) (A i) v x⟫_ℝ))=0 := by
-  let U:=nativeSignedShell4 S
-  let μ:=nativeLogDensity4 S
-  let G:=fun z=>∑ i,⟪F i z,v z⟫_ℝ • X i z
-  have hG : ContDiffOn ℝ 1 G U := ContDiffOn.sum fun i _=>((hF i).inner ℝ hv).smul (hX i)
-  have hGs : tsupport G⊆tsupport v := nativeTsupport_of_zero_off4 fun x hx=>by
-    simp [G,image_eq_zero_of_notMem_tsupport hx]
-  have hGc : HasCompactSupport G := nativeCompactSupport_of_tsupport4 hc hGs
-  have hz := nativeLogDensity_integrated_flux4 S G hG hGc (hGs.trans hs)
-  have he (x : Vec4) : nativeDivergence4 (fun z=>μ z • G z) x=
-      μ x*(⟪nativeBundleDivergence4 μ X A F x,v x⟫_ℝ+
-        ∑ i,⟪F i x,nativeBundleDirectional4 (X i) (A i) v x⟫_ℝ) := by
-    by_cases hx : x∈U
-    · have hu := (nativeSignedShell_open4 S).mem_nhds hx
-      exact nativeBundleDivergence_inner4 μ X A F v
-        (((nativeLogDensity_smooth4 S).contDiffAt hu).differentiableAt (by simp))
-        (fun i=>((hX i).contDiffAt hu).differentiableAt (by simp))
-        (fun i=>((hF i).contDiffAt hu).differentiableAt (by simp))
-        ((hv.contDiffAt hu).differentiableAt (by simp))
-        (nativeLogDensity_pos4 S hx).ne' (hA x hx)
-    · have hn : x∉tsupport v := fun h=>hx (hs h)
-      have h0 (i : Fin 4) : x∉tsupport (fun z=>(μ z • G z) i) := by
-        intro h
-        exact hn ((nativeTsupport_of_zero_off4 (f:=v) (g:=fun z=>(μ z • G z) i)
-          fun z hz=>by have he:=image_eq_zero_of_notMem_tsupport (fun hp=>hz (hGs hp)); rw [he,smul_zero]; rfl) h)
-      unfold nativeDivergence4
-      simp only [fderiv_of_notMem_tsupport ℝ (h0 _),_root_.zero_apply,Finset.sum_const_zero,
-        image_eq_zero_of_notMem_tsupport hn,inner_zero_right,hOff x hn,add_zero,mul_zero]
-  change (∫ x,nativeDivergence4 (fun z=>μ z • G z) x)=0 at hz
-  simpa only [he] using hz
-
 lemma nativeBundleDirectional_zero_off4 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (X : Vec4→Vec4) (A : Vec4→E→L[ℝ]E) {f : Vec4→E} {x : Vec4} (hx : x∉tsupport f) :
     nativeBundleDirectional4 X A f x=0 := by

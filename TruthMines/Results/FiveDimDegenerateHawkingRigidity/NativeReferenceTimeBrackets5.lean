@@ -73,29 +73,6 @@ lemma nativeCalR_euler_deriv4
   rw [he,ContinuousLinearMap.prod_apply] at h
   exact congrArg Prod.fst h
 
-lemma nativeEulerRadial_torus_commute4
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂) {X : Vec4} (hx : X∈S.U_shell) (a b : ℝ) :
-    VectorField.lieBracket ℝ (nativeEulerRadial4 S) (stationaryTorusGen4 a b) X=0 := by
-  have h0 : DifferentiableAt ℝ (nativeEulerRadial4 S) X := ((S.smooth_r.smul S.contDiffOn_gradR4).contDiffAt (S.isOpen_shell.mem_nhds hx)).differentiableAt (by simp)
-  have h1 := (stationaryTorusGen4_smooth5 a b).differentiable (by simp) X
-  have h2 : DifferentiableAt ℝ nativeProductEuler4 (nativeCollarCoordinates4 S g X) :=
-    (differentiableAt_fst.prodMk (differentiableAt_const (0:Vec4)))
-  have h3 : DifferentiableAt ℝ (nativeProductTorus4 a b) (nativeCollarCoordinates4 S g X) :=
-    (differentiableAt_const (0:ℝ)).prodMk (((stationaryTorusGen4_smooth5 a b).differentiable (by simp) _).comp _ differentiableAt_snd)
-  have hbr (p:ℝ×Vec4) : VectorField.lieBracket ℝ nativeProductEuler4 (nativeProductTorus4 a b) p=0 := by
-    unfold VectorField.lieBracket
-    rw [nativeProductEuler_deriv4,nativeProductTorus_deriv4]
-    ext i <;> simp [nativeProductEuler4,nativeProductTorus4,stationaryTorusGen4,mkVec4]
-    fin_cases i <;> rfl
-  have he := nativeRelatedLieBracket5 S.isOpen_shell (nativeCollarCoordinates_smooth5 D) hx h0 h1 h2 h3
-    (fun _ hz=>nativeEulerRadial_push4 D hz) (fun _ hz=>nativeCollarCoordinates_drift5 D hz a b)
-  rw [hbr] at he
-  have h := DFunLike.congr_fun (nativeCalibratedRay_deriv_left_inverse4 D hx)
-    (VectorField.lieBracket ℝ (nativeEulerRadial4 S) (stationaryTorusGen4 a b) X)
-  rw [ContinuousLinearMap.comp_apply,he,map_zero,ContinuousLinearMap.id_apply] at h
-  exact h.symm
-
 /-- The singular temporal reference direction and the angular frame
 have exactly the rotation commutator plus the bounded normal
 coefficient. The genuine stationary tensor spin action is part

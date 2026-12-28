@@ -1004,11 +1004,11 @@ lemma isDegenerateKillingHorizon5_of_killing_K
       hp0_g, hp_g00]
     simp [horizonNullGen5, basisVec5, EuclideanSpace.single]
 
-/-- **Universal Exit-Packaging Theorem**:
-Once `IsKillingField5 horizonNullGen5 g (subcollarDomain5 S r₁)` (`0 < r₁ ≤ S.r₀`) is established
-for `D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂`, the subcollar `U = subcollarDomain5 S r₁`
-satisfies the complete conclusion of `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity` across
-both rational resonances and arbitrary irrational rotation ratios. -/
+/-- Selected local geometric exit predicates from an actual Killing horizon
+generator in the given collar. This supplies a rational one-circle alternative
+and conditional irrational two-circle conclusions. Its type does not include
+every joint faithfulness, commutation or other clause of the exact Claim 2;
+the final original-metric packaging proves those extra conditions separately. -/
 theorem hawking_rigidity_conclusion_of_killing_K
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ r₁ : ℝ}
     (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)

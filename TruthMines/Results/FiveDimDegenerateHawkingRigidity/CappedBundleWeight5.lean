@@ -96,17 +96,6 @@ lemma cappedLambda5_deriv (δ η τ t : ℝ) :
     simp
     ring
 
-lemma cappedLambda5_constant {δ η τ t : ℝ} (ht : t≤capLogRadius5 η τ) :
-    cappedLambda5 δ η τ t=τ := by
-  unfold cappedLambda5
-  rw [capTransitionIntegral5_zero (sub_nonpos.mpr ht),mul_zero,Real.exp_zero,mul_one]
-
-lemma cappedLambda5_log_deriv_outer {δ η τ t : ℝ}
-    (ht : capLogRadius5 η τ+1≤t) :
-    HasDerivAt (cappedLambda5 δ η τ) (-δ*cappedLambda5 δ η τ t) t := by
-  have h := cappedLambda5_deriv δ η τ t
-  rwa [capSlope5_one (by linarith),mul_one] at h
-
 lemma cappedLambda5_uniform_lower {δ η τ t t₀ : ℝ}
     (hδ : 0≤δ) (hτ : 0<τ) (hcap : capLogRadius5 η τ≤t₀) (ht : t≤t₀) :
     τ*Real.exp (-δ*(t₀-capLogRadius5 η τ))≤cappedLambda5 δ η τ t := by

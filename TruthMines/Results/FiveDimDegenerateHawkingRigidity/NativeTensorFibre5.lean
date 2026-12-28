@@ -26,9 +26,6 @@ def unpackNativeTensor5 {n : ℕ} (v : NativeTensorFibre5 n) : Fin 5→(Fin n→
 lemma packNativeTensor_apply5 {n : ℕ} (T : Fin 5→(Fin n→Fin 5)→ℝ) (p : NativeTensorIndex5 n) :
     packNativeTensor5 T p=T p.1 p.2 := rfl
 
-lemma unpackNativeTensor_pack5 {n : ℕ} (T : Fin 5→(Fin n→Fin 5)→ℝ) :
-    unpackNativeTensor5 (packNativeTensor5 T)=T := rfl
-
 lemma nativeTensorFibre_inner5 {n : ℕ} (u v : NativeTensorFibre5 n) :
     ⟪u,v⟫_ℝ=∑ k : Fin 5,∑ i : Fin n→Fin 5,u (k,i)*v (k,i) := by
   rw [PiLp.inner_apply,Fintype.sum_prod_type]

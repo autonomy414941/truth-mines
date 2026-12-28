@@ -13,14 +13,6 @@ open TruthMines.Core.Geometry.Lorentzian
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open UnadaptedReslicing
 
-lemma stationaryChartJac_entry5 (a b : ℝ) (x : Vec5) (i j : Fin 5) :
-    jacobianMat5 (stationaryChart5 a b) x i j=(fderiv ℝ (stationaryChart5 a b) x (basisVec5 j)) i := by
-  have hd : DifferentiableAt ℝ (stationaryChart5 a b) x := (stationaryChart5_smooth a b).contDiffAt.differentiableAt (by simp)
-  unfold jacobianMat5 Coordinate.jacobian Coordinate.partialAlong
-  change fderiv ℝ ((proj5CLM i : Vec5→ℝ) ∘ stationaryChart5 a b) x (basisVec5 j)=_
-  rw [fderiv_comp x (proj5CLM i).differentiableAt hd,ContinuousLinearMap.comp_apply,ContinuousLinearMap.fderiv]
-  rfl
-
 lemma stationaryChartJac_timeZero_action5 (a b : ℝ) {x : Vec5} (ht : x 0=0) (w : Vec5) :
     fderiv ℝ (stationaryChart5 a b) x w=
       embed4_5 (w 0) (proj4 w+w 0 • stationaryTorusGen4 a b (proj4 x)) := by

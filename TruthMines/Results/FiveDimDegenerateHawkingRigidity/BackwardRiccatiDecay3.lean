@@ -55,10 +55,6 @@ theorem switchWeight_decay (C : NativeModeChain M) {B P : ℝ} (hP : 0<P) :
     Tendsto (fun n : ℕ => B*P^n*C.switchWeight n) atTop (𝓝 0) :=
   C.weighted_decay hP (div_pos (mul_pos C.κ_pos C.h_pos) (by norm_num))
 
-theorem amplitudeWeight_decay (C : NativeModeChain M) {B P : ℝ} (hP : 0<P) :
-    Tendsto (fun n : ℕ => B*P^n*C.amplitudeWeight n) atTop (𝓝 0) :=
-  C.weighted_decay hP (div_pos (mul_pos C.κ_pos C.L_pos) (mul_pos (by norm_num) (pow_pos (by linarith [C.ρ_gt]) 2)))
-
 theorem switchWeight_le_one (C : NativeModeChain M) (n : ℕ) : C.switchWeight n≤1 := by
   apply Real.exp_le_one_iff.mpr
   exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr
@@ -72,34 +68,6 @@ theorem amplitudeWeight_succ_le (C : NativeModeChain M) (n : ℕ) :
   · rw [C.scale_succ n]
     exact le_mul_of_one_le_left (C.scale_pos n).le C.ρ_gt.le
   · exact neg_nonpos.mpr (div_nonneg (mul_nonneg C.κ_pos.le C.L_pos.le) (by positivity))
-
-/-- Eventually any moderate prefactor times an exponentially decaying
-native-mode weight is bounded by the square of physical radius throughout
-the moving band. -/
-theorem weight_radial_flat (C : NativeModeChain M) {B P c : ℝ} (hP : 0<P) (hc : 0<c) :
-    ∃ N : ℕ, ∀ n≥N, ∀ r∈C.radialBand n, B*P^n*Real.exp (-c*C.S n)≤r^2 := by
-  have hP' : 0<P*Real.exp (2*C.L) := mul_pos hP (Real.exp_pos _)
-  have ht := C.weighted_decay (B := B*Real.exp (2*(C.t 0+C.h))) hP' hc
-  obtain ⟨N,hN⟩ := eventually_atTop.mp ((tendsto_order.mp ht).2 1 zero_lt_one)
-  refine ⟨N,fun n hn r hr => ?_⟩
-  have h := hN n hn
-  rw [mul_pow,← Real.exp_nat_mul] at h
-  have hx : Real.exp (2*(C.t 0+C.h))*Real.exp ((n:ℝ)*(2*C.L))=Real.exp (2*(C.t n+C.h)) := by
-    rw [← Real.exp_add,C.time_eq n]
-    congr 1
-    ring
-  have h' : (B*P^n*Real.exp (-c*C.S n))*Real.exp (2*(C.t n+C.h))<1 := by
-    rw [←hx]
-    linarith only [show (B*Real.exp (2*(C.t 0+C.h))*(P^n*Real.exp ((n:ℝ)*(2*C.L)))*Real.exp (-c*C.S n)) =
-      (B*P^n*Real.exp (-c*C.S n))*(Real.exp (2*(C.t 0+C.h))*Real.exp ((n:ℝ)*(2*C.L))) by ring,h]
-  have h'' := (lt_div_iff₀ (Real.exp_pos (2*(C.t n+C.h)))).mpr h'
-  have hE : 1/Real.exp (2*(C.t n+C.h))=(Real.exp (-(C.t n+C.h)))^2 := by
-    rw [one_div,← Real.exp_neg,← Real.exp_nat_mul]
-    congr 1
-    push_cast
-    ring
-  rw [hE] at h''
-  exact h''.le.trans (pow_le_pow_left₀ (Real.exp_pos _).le hr.1.le _)
 
 end NativeModeChain
 

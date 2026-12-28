@@ -22,8 +22,6 @@ def auxEntryCLM5 (i j : Fin 5) : AuxMat5→L[ℝ] ℝ :=
   (ContinuousLinearMap.proj j : (Fin 5→ℝ)→L[ℝ] ℝ).comp
     (ContinuousLinearMap.proj i : AuxMat5→L[ℝ] (Fin 5→ℝ))
 
-@[simp] lemma auxEntryCLM5_apply (i j : Fin 5) (A : AuxMat5) : auxEntryCLM5 i j A=A i j := rfl
-
 def auxLinearRHS5 (B G : Vec4→AuxMat5) (q : Vec4) (A : AuxMat5) : AuxMat5 :=
   fun i j => (∑ k : Fin 5,B q k i*A k j)+(∑ k : Fin 5,B q k j*A i k)+G q i j
 

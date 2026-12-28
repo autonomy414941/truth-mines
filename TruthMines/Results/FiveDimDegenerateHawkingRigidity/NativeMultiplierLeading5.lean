@@ -24,9 +24,6 @@ def nativeMultiplierCoefficientError4 (S : CompactT2HorizonShell3) (g : Sym2Fiel
     (H : Sym2Field5) (i : Fin 5) (X : Vec4) : ℝ :=
   nativeMultiplierCoefficient4 S H i X-nativeLeadingCoefficient4 S g i X
 
-lemma nativeLeadingCoefficient_zero4 (S : CompactT2HorizonShell3) (g : Sym2Field5) (X : Vec4) :
-    nativeLeadingCoefficient4 S g 0 X=(collingPosConst5 S g)⁻¹ := rfl
-
 lemma nativeLeadingCoefficient_succ4 (S : CompactT2HorizonShell3) (g : Sym2Field5) (i : Fin 4) (X : Vec4) :
     nativeLeadingCoefficient4 S g i.succ X=
       nativeReferenceNormal4 S i.succ X-(collingPosConst5 S g)⁻¹*(calibratedDrift4 S g (retractSection S X)) i := by

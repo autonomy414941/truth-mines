@@ -70,11 +70,6 @@ lemma raise_lower {A : Matrix (Fin 5) (Fin 5) ℝ} (h : A.det ≠ 0)
   change v i = ((A⁻¹).mulVec (A.mulVec v)) i
   rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A (isUnit_iff_ne_zero.mpr h), Matrix.one_mulVec]
 
-lemma contDiffOn_matrix5_det {U : Set Vec5} {M : Vec5 → Matrix (Fin 5) (Fin 5) ℝ}
-    (hM : ∀ μ ν : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => M x μ ν) U) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (M x).det) U := by
-  exact Coordinate.smooth_det hM
-
 lemma contDiffOn_matrix5_inv {U : Set Vec5} {M : Vec5 → Matrix (Fin 5) (Fin 5) ℝ}
     (hM : ∀ μ ν : Fin 5, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => M x μ ν) U)
     (hdet : ∀ x ∈ U, (M x).det ≠ 0) (σ ρ : Fin 5) :

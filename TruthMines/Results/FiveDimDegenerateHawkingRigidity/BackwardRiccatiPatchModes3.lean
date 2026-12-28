@@ -45,12 +45,6 @@ theorem patchBand_sub_major (C : NativeModeChain M) (right : Bool) (n : ℕ) :
   · exact C.patchBand_sub false n
   · exact C.patchBand_sub_succ true n
 
-theorem patchBand_sub_minor (C : NativeModeChain M) (right : Bool) (n : ℕ) :
-    C.patchBand right n⊆C.timeBand (minorIndex right n) := by
-  cases right
-  · exact C.patchBand_sub_succ false n
-  · exact C.patchBand_sub true n
-
 def patchTube (C : NativeModeChain M) (right : Bool) (n : ℕ) : Set Vec3 :=
   nativeTube (C.patchBand right) n
 
@@ -164,13 +158,6 @@ theorem patchRamp_symbol (C : NativeModeChain M) (right : Bool) :
     congr 2
     ring
   · rfl
-
-theorem patchRamp_val (C : NativeModeChain M) (right : Bool) (n : ℕ) (z : Vec3) :
-    C.patchRamp right n z∈Icc (0:ℝ) 1 := by
-  cases right
-  · exact ⟨Real.smoothTransition.nonneg _,Real.smoothTransition.le_one _⟩
-  · exact ⟨sub_nonneg.mpr (Real.smoothTransition.le_one _),
-      by have h := Real.smoothTransition.nonneg (4*(-Real.log (z 0)-C.t n)/C.h-2); simpa [patchRamp,rightRamp] using h⟩
 
 theorem patchProfile_symbol (C : NativeModeChain M) (right : Bool) :
     SmoothSymbol (C.patchTube right) (C.patchProfile right) :=
