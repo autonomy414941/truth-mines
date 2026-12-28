@@ -46303,5 +46303,569 @@ private theorem d5ActualCrossing_strict_from_first
 
 end ActualSixCrossingSeparations
 
+section ActualSecondRemovableLocal
+
+private theorem d5Punctured_deriv_local (f g:ℂ→ℂ) (a:ℂ)
+    (h:∀ᶠ x in 𝓝 (0:ℂ),x≠0→f (a+x)=g x):
+    ∀ᶠ x in 𝓝 (0:ℂ),x≠0→deriv f (a+x)=deriv g x:=by
+  obtain ⟨U,hU,hUopen,hU0⟩:=mem_nhds_iff.mp h
+  filter_upwards [hUopen.mem_nhds hU0] with x hx hne
+  have he:(fun y:ℂ=>f (a+y))=ᶠ[𝓝 x]g:=by
+    filter_upwards [hUopen.mem_nhds hx,isOpen_compl_singleton.mem_nhds (show x∈({0}:Set ℂ)ᶜ from hne)] with y hy hny
+    exact hU hy hny
+  exact (deriv_comp_const_add f a x).symm.trans he.deriv_eq
+
+private theorem d5Second_removable_formula (f g h H U V:ℂ→ℂ) (a v:ℂ)
+    (hh:AnalyticAt ℂ h 0) (hH:AnalyticAt ℂ H 0) (hU:AnalyticAt ℂ U 0) (hV:AnalyticAt ℂ V 0)
+    (hzero:U 0*H 0=0)
+    (hFirst:∀ᶠ x in 𝓝 (0:ℂ),x≠0→f (a+x)=h x)
+    (hSecond:∀ᶠ x in 𝓝 (0:ℂ),x≠0→g (a+x)-v*deriv f (a+x)=V x+U x*H x/x):
+    ∃ G:ℂ→ℂ,AnalyticAt ℂ G 0∧∀ᶠ x in 𝓝 (0:ℂ),x≠0→g (a+x)=G x:=by
+  obtain ⟨G,hG,hG'⟩:=d5TransverseResidue hH hU hV
+  have hDeriv:=d5Punctured_deriv_local f h a hFirst
+  refine ⟨fun x=>G x+v*deriv h x,hG.add ((show AnalyticAt ℂ (fun _:ℂ=>v) 0 from analyticAt_const).mul hh.deriv),?_⟩
+  filter_upwards [hG',hSecond,hDeriv] with x hx hx' hdx hne
+  have he:=hx hne
+  have he':=hx' hne
+  rw [hzero,zero_mul,zero_add] at he
+  rw [he,hdx hne] at he'
+  linear_combination he'
+
+end ActualSecondRemovableLocal
+
+section ActualSecondCrossingRemovable
+
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (n:Fin 6)
+local notation "m" => d5NodeNext n
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "a" => d5NodePlusParameter n+1/2
+local notation "b" => d5NodeNextParameter n+1/2
+local notation "p" => d5ProbePointB n (d5NodePlusParameter n+1/2)
+local notation "v" => d5DualPeriodVelocity (d5GluedImagMark n)
+local notation "A" => d5ChosenCrossing D n
+set_option maxHeartbeats 2400000
+
+/-- Strict first-order separation removes every second-order pole at
+the extra transverse crossing. Both branches and both normal components
+are included, and tangential period reparameterization is accounted for. -/
+private theorem d5SecondCrossing_removable
+    (hstrict:(A).f (1,0,0) 0 (p i,p j)≠(A).f (1,1,1) 0 (p i,p j)):
+    (∀ r, r=j∨r=k→∃ G:ℂ→ℂ,AnalyticAt ℂ G 0∧∀ᶠ x in 𝓝 (0:ℂ),x≠0→
+      d5BranchNormalSecond D n r (a+x)=G x)∧
+    (∀ r,r=i∨r=k→∃ G:ℂ→ℂ,AnalyticAt ℂ G 0∧∀ᶠ y in 𝓝 (0:ℂ),y≠0→
+      d5BranchNormalSecond D m r (b+y)=G y):=by
+  have hA:=Classical.choose_spec (d5CrossingActualBranchJets D n)
+  obtain ⟨hL₀,hL₁⟩:=hA.1 hstrict
+  let RV (l:Fin 2 × (Fin 2 × Fin 2)) (c:Fin 3):ℂ→ℂ:=fun x=>(A).f l c (p i+x,p j)
+  let RD (l:Fin 2 × (Fin 2 × Fin 2)):ℂ→ℂ:=fun x=>deriv (fun z=>(A).f l 0 (p i+x,z)) (p j)
+  let LV (l:Fin 2 × (Fin 2 × Fin 2)) (c:Fin 3):ℂ→ℂ:=fun y=>(A).f l c (p i,p j+y)
+  let LD (l:Fin 2 × (Fin 2 × Fin 2)):ℂ→ℂ:=fun y=>deriv (fun z=>(A).f l 0 (z,p j+y)) (p i)
+  have hRV (l:Fin 2 × (Fin 2 × Fin 2)) (c:Fin 3):AnalyticAt ℂ (RV l c) 0:=
+    (d5PlaneAxis_analytic_right (A).W_open ((A).f_smooth l c) (p i,p j) (A).pW).1
+  have hRD (l:Fin 2 × (Fin 2 × Fin 2)):AnalyticAt ℂ (RD l) 0:=
+    (d5PlaneAxis_analytic_right (A).W_open ((A).f_smooth l 0) (p i,p j) (A).pW).2
+  have hLV (l:Fin 2 × (Fin 2 × Fin 2)) (c:Fin 3):AnalyticAt ℂ (LV l c) 0:=
+    (d5PlaneAxis_analytic_left (A).W_open ((A).f_smooth l c) (p i,p j) (A).pW).1
+  have hLD (l:Fin 2 × (Fin 2 × Fin 2)):AnalyticAt ℂ (LD l) 0:=
+    (d5PlaneAxis_analytic_left (A).W_open ((A).f_smooth l 0) (p i,p j) (A).pW).2
+  constructor
+  · intro r hr
+    rcases hr with rfl|rfl
+    · let V:ℂ→ℂ:=fun x=>RV (0,0,0) 1 x+RD (0,0,0) x*RV (0,0,0) 0 x
+      have hV:AnalyticAt ℂ V 0:=(hRV _ _).add ((hRD _).mul (hRV _ _))
+      have hzero:RV (0,1,0) 0 0*RV (0,0,1) 0 0=0:=
+        mul_eq_zero.mpr (Or.inr (by simpa only [RV,add_zero,d5ChosenCrossing] using hL₀))
+      exact d5Second_removable_formula (d5BranchNormalFirst D n j) (d5BranchNormalSecond D n j)
+        (RV (0,0,0) 0) (RV (0,0,1) 0) (RV (0,1,0) 0) V a 0
+        (hRV _ _) (hRV _ _) (hRV _ _) hV hzero
+        (hA.2.2.2.1.mono fun x hx hne=>(hx hne).1)
+        (hA.2.2.2.1.mono fun x hx hne=>by simpa only [zero_mul,sub_zero,V,RV,RD,d5ChosenCrossing] using (hx hne).2.2.1)
+    · let V:ℂ→ℂ:=fun x=>RV (1,0,0) 1 x+RD (1,0,0) x*RV (0,0,0) 0 x
+      have hV:AnalyticAt ℂ V 0:=(hRV _ _).add ((hRD _).mul (hRV _ _))
+      have hzero:RV (1,1,0) 0 0*RV (0,0,1) 0 0=0:=
+        mul_eq_zero.mpr (Or.inr (by simpa only [RV,add_zero,d5ChosenCrossing] using hL₀))
+      exact d5Second_removable_formula (d5BranchNormalFirst D n k) (d5BranchNormalSecond D n k)
+        (RV (1,0,0) 0) (RV (0,0,1) 0) (RV (1,1,0) 0) V a 0
+        (hRV _ _) (hRV _ _) (hRV _ _) hV hzero
+        (hA.2.2.2.1.mono fun x hx hne=>(hx hne).2.1)
+        (hA.2.2.2.1.mono fun x hx hne=>by simpa only [zero_mul,sub_zero,V,RV,RD,d5ChosenCrossing] using (hx hne).2.2.2)
+  · intro r hr
+    rcases hr with rfl|rfl
+    · let V:ℂ→ℂ:=fun x=>LV (0,1,1) 1 x+LD (0,1,1) x*LV (0,1,1) 0 x
+      let g:ℂ→ℂ:=fun x=>LV (0,1,1) 0 x-v i
+      have hV:AnalyticAt ℂ V 0:=(hLV _ _).add ((hLD _).mul (hLV _ _))
+      have hg:AnalyticAt ℂ g 0:=(hLV _ _).sub analyticAt_const
+      have hzero:LV (0,0,1) 0 0*LV (0,1,0) 0 0=0:=
+        mul_eq_zero.mpr (Or.inr (by simpa only [LV,add_zero,d5ChosenCrossing] using hL₁))
+      exact d5Second_removable_formula (d5BranchNormalFirst D m i) (d5BranchNormalSecond D m i)
+        g (LV (0,1,0) 0) (LV (0,0,1) 0) V b (v j)
+        hg (hLV _ _) (hLV _ _) hV hzero
+        (hA.2.2.2.2.mono fun y hy hne=>eq_sub_of_add_eq ((hy hne).1))
+        (hA.2.2.2.2.mono fun y hy hne=>(hy hne).2.2.1)
+    · let V:ℂ→ℂ:=fun x=>LV (1,1,1) 1 x+LD (1,1,1) x*LV (0,1,1) 0 x
+      let g:ℂ→ℂ:=fun x=>LV (1,1,1) 0 x-v k
+      have hV:AnalyticAt ℂ V 0:=(hLV _ _).add ((hLD _).mul (hLV _ _))
+      have hg:AnalyticAt ℂ g 0:=(hLV _ _).sub analyticAt_const
+      have hzero:LV (1,0,1) 0 0*LV (0,1,0) 0 0=0:=
+        mul_eq_zero.mpr (Or.inr (by simpa only [LV,add_zero,d5ChosenCrossing] using hL₁))
+      exact d5Second_removable_formula (d5BranchNormalFirst D m k) (d5BranchNormalSecond D m k)
+        g (LV (0,1,0) 0) (LV (1,0,1) 0) V b (v j)
+        hg (hLV _ _) (hLV _ _) hV hzero
+        (hA.2.2.2.2.mono fun y hy hne=>eq_sub_of_add_eq ((hy hne).2.1))
+        (hA.2.2.2.2.mono fun y hy hne=>(hy hne).2.2.2)
+
+end ActualSecondCrossingRemovable
+
+
+section ActualSecondNodalResidues
+
+local notation "L" => ppavSquarePeriodPair
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (n:Fin 6)
+local notation "m" => d5NodeNext n
+local notation "i" => d5ProbeDir n
+local notation "j" => d5CyclicDirNext i
+local notation "k" => d5CyclicDirNext j
+local notation "a" => d5NodePlusParameter n
+local notation "b" => d5NodeNextParameter n
+local notation "p" => d5ProbePointB n a
+local notation "v" => d5DualPeriodVelocity (d5GluedImagMark n)
+local notation "A" => d5ChosenNode D n
+set_option maxHeartbeats 2100000
+
+private theorem d5FirstNormalComplete_deriv_at (r:Fin 3) (F:d5FirstNormalComplete D n r)
+    (w:ℂ) (hw:w-d5NormalPoleCenter n r∉ppavSquarePeriodPair.lattice)
+    (g:ℂ→ℂ) (hg:AnalyticAt ℂ g 0)
+    (he:∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalFirst D n r (w+x)=g x):
+    deriv F.F w=deriv g 0:=by
+  have hv:=d5FirstNormalComplete_value_at D n r F w hw g hg he
+  have hT:Tendsto (fun x:ℂ=>w+x) (𝓝 0) (𝓝 w):=by
+    have h:ContinuousAt (fun x:ℂ=>w+x) (0:ℂ):=by fun_prop
+    simpa only [add_zero] using h.tendsto
+  have hEq:(fun x:ℂ=>F.F (w+x))=ᶠ[𝓝 0]g:=by
+    filter_upwards [hT.eventually (d5BranchExceptional_isolated n w),he] with x hx hxe
+    by_cases h:x=0
+    · subst x;simpa only [add_zero] using hv
+    · exact (F.agrees (w+x) (hx (fun e=>h (add_left_cancel (e.trans (add_zero _).symm))))).trans (hxe h)
+  exact (show deriv F.F w=deriv (fun x=>F.F (w+x)) 0 from by rw [deriv_comp_const_add,add_zero]).trans
+    hEq.deriv_eq
+
+private theorem d5Second_simple_formula (f g h H U V:ℂ→ℂ) (a₀ v₀:ℂ)
+    (hh:AnalyticAt ℂ h 0) (hH:AnalyticAt ℂ H 0) (hU:AnalyticAt ℂ U 0) (hV:AnalyticAt ℂ V 0)
+    (hFirst:∀ᶠ x in 𝓝 (0:ℂ),x≠0→f (a₀+x)=h x)
+    (hSecond:∀ᶠ x in 𝓝 (0:ℂ),x≠0→g (a₀+x)-v₀*deriv f (a₀+x)=V x+U x*H x/x):
+    ∃ G:ℂ→ℂ,AnalyticAt ℂ G 0∧∀ᶠ x in 𝓝 (0:ℂ),x≠0→g (a₀+x)=(U 0*H 0)*x⁻¹+G x:=by
+  obtain ⟨G,hG,hG'⟩:=d5TransverseResidue hH hU hV
+  have hDeriv:=d5Punctured_deriv_local f h a₀ hFirst
+  refine ⟨fun x=>G x+v₀*deriv h x,hG.add ((show AnalyticAt ℂ (fun _:ℂ=>v₀) 0 from analyticAt_const).mul hh.deriv),?_⟩
+  filter_upwards [hG',hSecond,hDeriv] with x hx hx' hdx hne
+  have he:=hx hne
+  have he':=hx' hne
+  rw [he,hdx hne] at he'
+  linear_combination he'
+
+private theorem d5SecondNode_transverse_right (F:d5FirstNormalComplete D m k):
+    ∃ G:ℂ→ℂ,AnalyticAt ℂ G 0∧∀ᶠ x in 𝓝 (0:ℂ),x≠0→
+      d5BranchNormalSecond D n k (a+x)=
+        (d5ActualNodeSmoothingFirst D n*deriv F.F b)*x⁻¹+G x:=by
+  have hA:=Classical.choose_spec (d5GluedNode_actual_jets D n)
+  let H:ℂ→ℂ:=fun x=>(A).f 0 (p i+x,p j)
+  let U:ℂ→ℂ:=fun x=>deriv (fun z=>(A).f 2 (p i+x,z)) (p j)
+  let V:ℂ→ℂ:=fun x=>(A).f 3 (p i+x,p j)
+  have hH:AnalyticAt ℂ H 0:=(d5PlaneAxis_analytic_right (A).W_open ((A).f_smooth 0) (p i,p j) (A).pW).1
+  have hU:AnalyticAt ℂ U 0:=(d5PlaneAxis_analytic_right (A).W_open ((A).f_smooth 2) (p i,p j) (A).pW).2
+  have hV:AnalyticAt ℂ V 0:=(d5PlaneAxis_analytic_right (A).W_open ((A).f_smooth 3) (p i,p j) (A).pW).1
+  have hF:=d5First_incoming_transverse D n
+  have hnon:b-d5NormalPoleCenter m k∉ppavSquarePeriodPair.lattice:=by
+    rw [d5NodeThirdPole_left n]
+    exact (d5NodeChords_nonperiod n).2.2.1
+  have hDeriv:=d5FirstNormalComplete_deriv_at D m k F b hnon _ hF.1 hF.2
+  have hU0:U 0=deriv F.F b:=by
+    rw [hDeriv]
+    simp only [U,add_zero]
+    have e:=deriv_comp_const_add (fun z:ℂ=>(A).f 2 (p i,z)) (p j) 0
+    simpa only [deriv_sub_const,add_zero] using e.symm
+  obtain ⟨G,hG,hE⟩:=d5TransverseResidue hH hU hV
+  refine ⟨G,hG,?_⟩
+  filter_upwards [hA.1,hE] with x hx he hne
+  have hEq:=he hne
+  have h:= (hx hne).2.2.2
+  change d5BranchNormalSecond D n k (a+x)=V x+U x*H x/x at h
+  rw [hEq,hU0] at h
+  have hH0:H 0=d5ActualNodeSmoothingFirst D n:=by simp [H,d5ActualNodeSmoothingFirst]
+  rw [hH0,mul_comm (deriv F.F b)] at h
+  exact h
+
+private theorem d5SecondNode_transverse_left (F:d5FirstNormalComplete D n k):
+    ∃ G:ℂ→ℂ,AnalyticAt ℂ G 0∧∀ᶠ y in 𝓝 (0:ℂ),y≠0→
+      d5BranchNormalSecond D m k (b+y)=
+        (d5ActualNodeSmoothingFirst D n*deriv F.F a)*y⁻¹+G y:=by
+  have hA:=Classical.choose_spec (d5GluedNode_actual_jets D n)
+  let H:ℂ→ℂ:=fun y=>(A).f 0 (p i,p j+y)
+  let U:ℂ→ℂ:=fun y=>deriv (fun z=>(A).f 2 (z,p j+y)) (p i)
+  let V:ℂ→ℂ:=fun y=>(A).f 3 (p i,p j+y)
+  have hH:AnalyticAt ℂ H 0:=(d5PlaneAxis_analytic_left (A).W_open ((A).f_smooth 0) (p i,p j) (A).pW).1
+  have hU:AnalyticAt ℂ U 0:=(d5PlaneAxis_analytic_left (A).W_open ((A).f_smooth 2) (p i,p j) (A).pW).2
+  have hV:AnalyticAt ℂ V 0:=(d5PlaneAxis_analytic_left (A).W_open ((A).f_smooth 3) (p i,p j) (A).pW).1
+  have hF:=d5First_outgoing_transverse D n
+  have hnon:a-d5NormalPoleCenter n k∉ppavSquarePeriodPair.lattice:=by
+    rw [d5NodeThirdPole_right n]
+    exact (d5NodeChords_nonperiod n).1
+  have hDeriv:=d5FirstNormalComplete_deriv_at D n k F a hnon _ hF.1 hF.2
+  have hU0:U 0=deriv F.F a:=by
+    rw [hDeriv]
+    simp only [U,add_zero]
+    have e:=deriv_comp_const_add (fun z:ℂ=>(A).f 2 (z,p j)) (p i) 0
+    simpa only [add_zero] using e.symm
+  have hg:=d5First_incoming_transverse D n
+  obtain ⟨G,hG,hE⟩:=d5Second_simple_formula (d5BranchNormalFirst D m k) (d5BranchNormalSecond D m k)
+    _ H U V b (v j) hg.1 hH hU hV hg.2
+    (hA.2.mono fun y hy hne=>(hy hne).2.2.2)
+  refine ⟨G,hG,?_⟩
+  have hH0:H 0=d5ActualNodeSmoothingFirst D n:=by simp [H,d5ActualNodeSmoothingFirst]
+  simpa only [hU0,hH0,mul_comm (deriv F.F a)] using hE
+
+private theorem d5SecondNode_zero_smoothing (hzero:d5ActualNodeSmoothingFirst D n=0) (hv:v=0):
+    ∃ ρ:ℂ,∃ gx gy:ℂ→ℂ,AnalyticAt ℂ gx 0∧AnalyticAt ℂ gy 0∧
+      (∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalSecond D n j (a+x)=ρ*x⁻¹+gx x)∧
+      (∀ᶠ y in 𝓝 (0:ℂ),y≠0→d5BranchNormalSecond D m i (b+y)=ρ*y⁻¹+gy y):=by
+  have hA:=Classical.choose_spec (d5GluedNode_actual_jets D n)
+  let Hx:ℂ→ℂ:=fun x=>(A).f 0 (p i+x,p j)
+  let Hy:ℂ→ℂ:=fun y=>(A).f 0 (p i,p j+y)
+  let Ux:ℂ→ℂ:=fun x=>deriv (fun z=>(A).f 0 (p i+x,z)) (p j)
+  let Uy:ℂ→ℂ:=fun y=>deriv (fun z=>(A).f 0 (z,p j+y)) (p i)
+  let Gx:ℂ→ℂ:=fun x=>(A).f 1 (p i+x,p j)
+  let Gy:ℂ→ℂ:=fun y=>(A).f 1 (p i,p j+y)
+  obtain ⟨hhx,hux⟩:=d5PlaneAxis_analytic_right (A).W_open ((A).f_smooth 0) (p i,p j) (A).pW
+  obtain ⟨hhy,huy⟩:=d5PlaneAxis_analytic_left (A).W_open ((A).f_smooth 0) (p i,p j) (A).pW
+  have hgx:AnalyticAt ℂ Gx 0:=(d5PlaneAxis_analytic_right (A).W_open ((A).f_smooth 1) (p i,p j) (A).pW).1
+  have hgy:AnalyticAt ℂ Gy 0:=(d5PlaneAxis_analytic_left (A).W_open ((A).f_smooth 1) (p i,p j) (A).pW).1
+  have h0:Hx 0=0:=by simpa [Hx,d5ActualNodeSmoothingFirst] using hzero
+  have h1:Hy 0=0:=by simpa [Hy,d5ActualNodeSmoothingFirst] using hzero
+  have hxy:Ux 0=deriv Hy 0:=by
+    unfold Ux Hy
+    have e:=deriv_comp_const_add (fun z:ℂ=>(A).f 0 (p i,z)) (p j) 0
+    simpa only [add_zero] using e.symm
+  have hyx:Uy 0=deriv Hx 0:=by
+    unfold Uy Hx
+    have e:=deriv_comp_const_add (fun z:ℂ=>(A).f 0 (z,p j)) (p i) 0
+    simpa only [add_zero] using e.symm
+  have hG:Gx 0=Gy 0:=by simp [Gx,Gy]
+  obtain ⟨ρ,gx,gy,hgx,hgy,hEx,hEy⟩:=d5ZeroFirstSmoothing_commonResidue Hx Hy Ux Uy Gx Gy
+    hhx hhy hux huy hgx hgy h0 h1 hxy hyx hG
+  refine ⟨ρ,gx,gy,hgx,hgy,?_,?_⟩
+  · filter_upwards [hA.1,hEx] with x hx hxe hne
+    exact (hx hne).2.1.trans (hxe hne)
+  · filter_upwards [hA.2,hEy] with y hy hye hne
+    have h:= (hy hne).2.1
+    have hvj:v j=0:=congrFun hv j
+    change d5BranchNormalSecond D m i (b+y)-v j*deriv (d5BranchNormalFirst D m i) (b+y)=Uy y*Hy y/y^2+Gy y/y at h
+    rw [hvj,zero_mul,sub_zero] at h
+    exact h.trans (hye hne)
+
+end ActualSecondNodalResidues
+
+
+section ActualSecondResidueSums
+
+local notation "L" => ppavSquarePeriodPair
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (n:Fin 6) (r:Fin 3)
+local notation "j" => d5CyclicDirNext (d5ProbeDir n)
+local notation "k" => d5CyclicDirNext j
+local notation "m" => d5NodePrev n
+local notation "out" => d5NodePlusParameter n
+local notation "inc" => d5NodeInParameter n
+set_option maxHeartbeats 2800000
+
+private theorem d5SecondNormal_residue_sum
+    (hr:r=j∨r=k)
+    (hstrict:(d5ChosenCrossing D n).f (1,0,0) 0
+      ((d5ProbePointB n (out+1/2)) (d5ProbeDir n),(d5ProbePointB n (out+1/2)) j)≠
+      (d5ChosenCrossing D n).f (1,1,1) 0
+      ((d5ProbePointB n (out+1/2)) (d5ProbeDir n),(d5ProbePointB n (out+1/2)) j))
+    (hstrict':(d5ChosenCrossing D m).f (1,0,0) 0
+      ((d5ProbePointB m (d5NodePlusParameter m+1/2)) (d5ProbeDir m),
+        (d5ProbePointB m (d5NodePlusParameter m+1/2)) (d5CyclicDirNext (d5ProbeDir m)))≠
+      (d5ChosenCrossing D m).f (1,1,1) 0
+      ((d5ProbePointB m (d5NodePlusParameter m+1/2)) (d5ProbeDir m),
+        (d5ProbePointB m (d5NodePlusParameter m+1/2)) (d5CyclicDirNext (d5ProbeDir m))))
+    (ρ σ:ℂ) (g₀ g₁:ℂ→ℂ) (hg₀:AnalyticAt ℂ g₀ 0) (hg₁:AnalyticAt ℂ g₁ 0)
+    (h₀:∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalSecond D n r (out+x)=ρ*x⁻¹+g₀ x)
+    (h₁:∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalSecond D n r (inc+x)=σ*x⁻¹+g₁ x)
+    (a c:ℝ) (hneq:out≠inc)
+    (hi₀:a < (out).re∧(out).re<a+1∧c < (out).im∧(out).im<c+1)
+    (hi₁:a < (inc).re∧(inc).re<a+1∧c < (inc).im∧(inc).im<c+1):
+    ρ+σ=0:=by
+  let E:Set ℂ:={w|d5BranchExceptional n w}
+  let P:Set ℂ:={w| w-out∈ppavSquarePeriodPair.lattice∨w-inc∈ppavSquarePeriodPair.lattice}
+  let f:=d5BranchNormalSecond D n r
+  have hr':r=d5ActualTransverseK n∨r=d5ActualTransverseL n:=(d5Normal_transverse_iff n r).mpr hr
+  have hPE:P⊆E:=by
+    intro w hw
+    apply (d5BranchExceptional_centres n w).mpr
+    rcases hw with hw|hw
+    · exact ⟨0,by simpa [d5BranchCenters] using hw⟩
+    · exact ⟨1,by simpa [d5BranchCenters] using hw⟩
+  have hreg:AnalyticOnNhd ℂ f Eᶜ:=by
+    intro w hw
+    obtain ⟨U,g₁,g₂,hU,hwU,hX,hg₁,hg₂,hg⟩:=d5BranchNormal_local D n r hr' w hw
+    exact (hg₂.2.analyticAt (hU.mem_nhds hwU)).congr
+      (Filter.mem_of_superset (hU.mem_nhds hwU) (fun z hz=>(hg z hz).2.symm))
+  have hE:∀ z l:ℂ,l∈ppavSquarePeriodPair.lattice→(z+l∈E↔z∈E):=fun z l hl=>d5BranchExceptional_period n z l hl
+  have hP:∀ z l:ℂ,l∈ppavSquarePeriodPair.lattice→(z+l∈P↔z∈P):=by
+    intro z l hl
+    have h (w:ℂ):z+l-w∈ppavSquarePeriodPair.lattice↔z-w∈ppavSquarePeriodPair.lattice:=by
+      rw [show z+l-w=z-w+l by ring]
+      exact ⟨fun h=>by simpa only [add_sub_cancel_right] using ppavSquarePeriodPair.lattice.sub_mem h hl,
+        fun h=>ppavSquarePeriodPair.lattice.add_mem h hl⟩
+    simp only [P,Set.mem_ofPred_eq,h]
+  have hper₀:∀ z,z∉E→f (z+1)=f z+0:=fun z hz=>by
+    simpa only [add_zero] using (d5BranchNormal_period_one D n z hz r hr').2
+  have hper₁:∀ z,z∉E→f (z+Complex.I)=f z+0:=fun z hz=>by
+    simpa only [add_zero] using (d5BranchNormal_period_I D n z hz r hr').2
+  obtain ⟨R,_⟩:=d5SecondCrossing_removable D n hstrict
+  obtain ⟨_,R'⟩:=d5SecondCrossing_removable D m hstrict'
+  obtain ⟨g,hg,hgR⟩:=R r hr
+  have hrr:r=d5ProbeDir m∨r=d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir m)):=by
+    rw [d5NodeDir_prev_third n,d5NodeDir_prev n]
+    exact hr.symm
+  obtain ⟨g',hg',hgL⟩:=R' r hrr
+  rw [d5NodeDir_prev_next n] at hgL
+  have hrem:∀ w∈E,w∉P→∃ G:ℂ→ℂ,AnalyticAt ℂ G w∧∀ᶠ z in 𝓝 w,z≠w→f z=G z:=by
+    intro w hw hp
+    obtain ⟨e,he⟩:=(d5BranchExceptional_centres n w).mp hw
+    fin_cases e
+    · exact False.elim (hp (Or.inl (by simpa [d5BranchCenters] using he)))
+    · exact False.elim (hp (Or.inr (by simpa [d5BranchCenters] using he)))
+    · have hh:w-(out+1/2)∈ppavSquarePeriodPair.lattice:=by simpa [d5BranchCenters] using he
+      obtain ⟨G,hG,hEq⟩:=d5SquareLocal_transport E f 0 0 (d5BranchExceptional_isolated n) hE hper₀ hper₁
+        (out+1/2) w hh 0 0 g hg (by simpa only [zero_mul,zero_add] using hgR)
+      exact ⟨G,hG,by simpa only [zero_mul,zero_add] using hEq⟩
+    · have hh:w-(inc+1/2)∈ppavSquarePeriodPair.lattice:=by simpa [d5BranchCenters] using he
+      obtain ⟨G,hG,hEq⟩:=d5SquareLocal_transport E f 0 0 (d5BranchExceptional_isolated n) hE hper₀ hper₁
+        (inc+1/2) w hh 0 0 g' hg' (by simpa only [d5NodeInParameter,zero_mul,zero_add] using hgL)
+      exact ⟨G,hG,by simpa only [zero_mul,zero_add] using hEq⟩
+  have hone:(1:ℂ)∈ppavSquarePeriodPair.lattice:=ppavSquarePeriodPair.ω₁_mem_lattice
+  have hI:Complex.I∈ppavSquarePeriodPair.lattice:=d5Square_mem.mpr ⟨0,1,by simp⟩
+  obtain ⟨F,hF,hAn,hpunct,hF₀,hF₁⟩:=d5SquareMeromorphic_complete E P hPE f 0 0
+    (d5BranchExceptional_isolated n) hreg hrem (fun z=>hE z 1 hone) (fun z=>hE z _ hI)
+    (fun z=>hP z 1 hone) (fun z=>hP z _ hI) hper₀ hper₁
+  let q:Fin 2→ℂ:=![out,inc]
+  let res:Fin 2→ℂ:=![ρ,σ]
+  let G:Fin 2→ℂ→ℂ:=![fun z=>g₀ (z-out),fun z=>g₁ (z-inc)]
+  have hq:Function.Injective q:=by
+    intro x y h
+    fin_cases x <;> fin_cases y <;> simp_all [q]
+  have hi:∀ x,a<(q x).re∧(q x).re<a+1∧c<(q x).im∧(q x).im<c+1:=by
+    intro x
+    fin_cases x
+    · exact hi₀
+    · exact hi₁
+  have hg:∀ x,AnalyticAt ℂ (G x) (q x):=by
+    intro x
+    fin_cases x
+    · exact AnalyticAt.comp (f:=fun z:ℂ=>z-out) (g:=g₀) (x:=out) (by simpa using hg₀) (analyticAt_id.sub analyticAt_const)
+    · exact AnalyticAt.comp (f:=fun z:ℂ=>z-inc) (g:=g₁) (x:=inc) (by simpa using hg₁) (analyticAt_id.sub analyticAt_const)
+  have hlocal:∀ x,∀ᶠ z in 𝓝 (q x),z≠q x→F z=res x*(z-q x)⁻¹+0*(z-q x)⁻¹^2+G x z:=by
+    intro x
+    fin_cases x
+    · have hT:Tendsto (fun z:ℂ=>z-out) (𝓝 out) (𝓝 0):=by
+        have h:ContinuousAt (fun z:ℂ=>z-out) out:=by fun_prop
+        simpa only [sub_self] using h.tendsto
+      filter_upwards [hT.eventually h₀,hpunct out] with z hz hFz hne
+      have he:=hz (sub_ne_zero.mpr hne)
+      rw [show out+(z-out)=z by ring] at he
+      change F z=ρ*(z-out)⁻¹+0*(z-out)⁻¹^2+g₀ (z-out)
+      simpa only [zero_mul,add_zero] using (hFz hne).trans he
+    · have hT:Tendsto (fun z:ℂ=>z-inc) (𝓝 inc) (𝓝 0):=by
+        have h:ContinuousAt (fun z:ℂ=>z-inc) inc:=by fun_prop
+        simpa only [sub_self] using h.tendsto
+      filter_upwards [hT.eventually h₁,hpunct inc] with z hz hFz hne
+      have he:=hz (sub_ne_zero.mpr hne)
+      rw [show inc+(z-inc)=z by ring] at he
+      change F z=σ*(z-inc)⁻¹+0*(z-inc)⁻¹^2+g₁ (z-inc)
+      simpa only [zero_mul,add_zero] using (hFz hne).trans he
+  have hAn':AnalyticOnNhd ℂ F {z:ℂ|∃ x:Fin 2,z-q x∈ppavSquarePeriodPair.lattice}ᶜ:=by
+    intro z hz
+    apply hAn z
+    rintro (h|h)
+    · exact hz ⟨0,h⟩
+    · exact hz ⟨1,h⟩
+  have hh:=d5SquareMeromorphic_residue_sum a c q hq hi F res (fun _=>0) G 0 0 hAn' hg hlocal hF₀ hF₁
+  simpa [res,Fin.sum_univ_two] using hh
+
+end ActualSecondResidueSums
+
+
+section ActualFinalNormalContradiction
+
+local notation "L" => ppavSquarePeriodPair
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I)
+set_option maxHeartbeats 3500000
+set_option synthInstance.maxHeartbeats 200000
+
+private def d5FirstNormalAll (n:Fin 6) (r:Fin 3)
+    (hr:r=d5CyclicDirNext (d5ProbeDir n)∨r=d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n))):
+    d5FirstNormalComplete D n r:=
+  Classical.choice (d5FirstNormalComplete_exists D n r hr)
+
+private theorem d5FirstNormal_shifted_properties (n:Fin 6) (r:Fin 3)
+    (A:d5FirstNormalComplete D n r):
+    let f:ℂ→ℂ:=fun z=>A.F (d5NormalPoleCenter n r+z)
+    let c:ppavSquarePeriodPair.lattice→ℂ:=fun l=>d5SquareJump 0 (d5NormalizedVelocity r (d5ProbeDir n)) l.val
+    (∀ z (l:ppavSquarePeriodPair.lattice),f (z+l.val)=f z+c l)∧
+    AnalyticOnNhd ℂ f (ppavSquarePeriodPair.lattice:Set ℂ)ᶜ∧
+    (∀ᶠ z:ℂ in 𝓝 0,z≠0→f z=d5NormalPoleResidue D n r/z+A.regular_part z):=by
+  let p:=d5NormalPoleCenter n r
+  let f:ℂ→ℂ:=fun z=>A.F (p+z)
+  let c:ppavSquarePeriodPair.lattice→ℂ:=fun l=>d5SquareJump 0 (d5NormalizedVelocity r (d5ProbeDir n)) l.val
+  refine ⟨?_,?_,?_⟩
+  · intro z l
+    have h:=d5SquareQuasiPeriod_all A.F 0 (d5NormalizedVelocity r (d5ProbeDir n))
+      (fun w=>by rw [A.real_period,add_zero]) A.imag_period (p+z) l
+    simpa only [f,c,add_assoc] using h
+  · intro z hz
+    have hz':z∉ppavSquarePeriodPair.lattice:=hz
+    have hp:p+z-p∉ppavSquarePeriodPair.lattice:=by simpa only [add_sub_cancel_left] using hz'
+    exact (A.holomorphic (p+z) hp).comp (analyticAt_const.add analyticAt_id)
+  · exact A.local_pole.mono (fun z hz hne=>by simpa only [div_eq_mul_inv] using hz hne)
+
+include D in
+/-- The genuine relative cohomology of an SL₄ continuation cannot exist.
+All six extra crossings have been eliminated before the two second-order
+node-smoothing residue equations are compared. -/
+private theorem d5ActualExtensionJetData_impossible:False:=by
+  let lam:ℂ:= -(1:ℂ)/(2*(Real.pi:ℂ)*Complex.I)
+  have hlam:lam≠0:=div_ne_zero (neg_ne_zero.mpr one_ne_zero)
+    (mul_ne_zero (mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)) Complex.I_ne_zero)
+  let F0Y:=d5FirstNormalAll D 0 1 (by left;decide)
+  let F1Z:=d5FirstNormalAll D 1 2 (by left;decide)
+  let F5X:=d5FirstNormalAll D 5 0 (by left;decide)
+  let F2X:=d5FirstNormalAll D 2 0 (by left;decide)
+  let F5Y:=d5FirstNormalAll D 5 1 (by right;decide)
+  have hstrict (n:Fin 6):=
+    d5ActualCrossing_strict_from_first D n
+      (d5FirstNormalAll D n (d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n))) (Or.inr rfl))
+      (d5FirstNormalAll D (d5NodeNext n) (d5CyclicDirNext (d5CyclicDirNext (d5ProbeDir n)))
+        (Or.inl (by rw [d5ActualProbeDir_next])))
+  have hZ:d5ActualNodeSmoothingFirst D 0=0:=by
+    have h:=d5FirstNormalComplete_residue D 0 1 F0Y
+    norm_num [d5NormalPoleResidue,d5NormalizedVelocity,d5ProbeDir,d5CyclicDirNext] at h
+    exact h
+  have hN1:d5ActualNodeSmoothingFirst D 1=lam:=by
+    have h:=d5FirstNormalComplete_residue D 1 2 F1Z
+    simpa [d5NormalPoleResidue,d5NormalizedVelocity,d5ProbeDir,d5CyclicDirNext,lam] using h
+  have hN5:d5ActualNodeSmoothingFirst D 5=lam:=by
+    have h:=d5FirstNormalComplete_residue D 5 0 F5X
+    simpa [d5NormalPoleResidue,d5NormalizedVelocity,d5ProbeDir,d5CyclicDirNext,lam] using h
+  have hv:d5DualPeriodVelocity (d5GluedImagMark 0)=0:=by
+    rw [show d5GluedImagMark 0=0 by simp [d5GluedImagMark],d5SquareRealVelocity]
+  obtain ⟨ρ,gx,gy,hgx,hgy,hRight,hLeft⟩:=d5SecondNode_zero_smoothing D 0 hZ hv
+  obtain ⟨g₅,hg₅,hIn0⟩:=d5SecondNode_transverse_left D 5 F5Y
+  obtain ⟨g₂,hg₂,hOut1⟩:=d5SecondNode_transverse_right D 1 F2X
+  rw [hN5] at hIn0
+  rw [hN1] at hOut1
+  have e0:∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalSecond D 0 1 (d5NodePlusParameter 0+x)=ρ*x⁻¹+gx x:=hRight
+  have e1:∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalSecond D 0 1 (d5NodeInParameter 0+x)=
+      (lam*deriv F5Y.F (d5NodePlusParameter 5))*x⁻¹+g₅ x:=hIn0
+  have e2:∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalSecond D 1 0 (d5NodePlusParameter 1+x)=
+      (lam*deriv F2X.F (d5NodeNextParameter 1))*x⁻¹+g₂ x:=hOut1
+  have e3:∀ᶠ x in 𝓝 (0:ℂ),x≠0→d5BranchNormalSecond D 1 0 (d5NodeInParameter 1+x)=ρ*x⁻¹+gy x:=hLeft
+  have hrect (n:Fin 6):=hstrict n
+  have hneq0:d5NodePlusParameter 0≠d5NodeInParameter 0:=by
+    intro h
+    have he:=congrArg Complex.re h
+    norm_num [d5NodePlusParameter,d5NodeInParameter,d5NodePrev,d5NodeNextParameter,
+      d5NodePlusU,d5NodePlusV,d5NodeNextU,d5NodeNextV,Complex.add_re,Complex.mul_re,Complex.div_re] at he
+  have hneq1:d5NodePlusParameter 1≠d5NodeInParameter 1:=by
+    intro h
+    have he:=congrArg Complex.re h
+    norm_num [d5NodePlusParameter,d5NodeInParameter,d5NodePrev,d5NodeNextParameter,
+      d5NodePlusU,d5NodePlusV,d5NodeNextU,d5NodeNextV,Complex.add_re,Complex.mul_re,Complex.div_re] at he
+  have hSum0:=d5SecondNormal_residue_sum D 0 1 (Or.inl rfl) (hrect 0) (hrect 5)
+    ρ (lam*deriv F5Y.F (d5NodePlusParameter 5)) gx g₅ hgx hg₅ e0 e1
+    (-1/4) (-3/4) hneq0
+    (by norm_num [d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.add_re,Complex.add_im,
+      Complex.mul_re,Complex.mul_im,Complex.div_re,Complex.div_im])
+    (by norm_num [d5NodeInParameter,d5NodePrev,d5NodeNextParameter,d5NodeNextU,d5NodeNextV,
+      Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,Complex.div_re,Complex.div_im])
+  have hSum1:=d5SecondNormal_residue_sum D 1 0 (Or.inr rfl) (hrect 1) (hrect 0)
+    (lam*deriv F2X.F (d5NodeNextParameter 1)) ρ g₂ gy hg₂ hgy e2 e3
+    (-1/4) (-1/2) hneq1
+    (by norm_num [d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.add_re,Complex.add_im,
+      Complex.mul_re,Complex.mul_im,Complex.div_re,Complex.div_im])
+    (by norm_num [d5NodeInParameter,d5NodePrev,d5NodeNextParameter,d5NodeNextU,d5NodeNextV,
+      Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,Complex.div_re,Complex.div_im])
+  let f₂:ℂ→ℂ:=fun z=>F2X.F (d5NormalPoleCenter 2 0+z)
+  let f₅:ℂ→ℂ:=fun z=>F5Y.F (d5NormalPoleCenter 5 1+z)
+  let c:ppavSquarePeriodPair.lattice→ℂ:=fun l=>d5SquareJump 0 1 l.val
+  have hProps₂:=d5FirstNormal_shifted_properties D 2 0 F2X
+  have hProps₅:=d5FirstNormal_shifted_properties D 5 1 F5Y
+  have hpe₂:∀ z (l:ppavSquarePeriodPair.lattice),f₂ (z+l.val)=f₂ z+c l:=by
+    simpa [f₂,c,d5NormalizedVelocity,d5ProbeDir] using hProps₂.1
+  have hpe₅:∀ z (l:ppavSquarePeriodPair.lattice),f₅ (z+l.val)=f₅ z+c l:=by
+    simpa [f₅,c,d5NormalizedVelocity,d5ProbeDir] using hProps₅.1
+  have hl₂:d5NormalPoleResidue D 2 0=lam:=by
+    simpa [lam,d5NormalizedVelocity,d5ProbeDir] using d5FirstNormalComplete_residue D 2 0 F2X
+  have hl₅:d5NormalPoleResidue D 5 1=lam:=by
+    simpa [lam,d5NormalizedVelocity,d5ProbeDir] using d5FirstNormalComplete_residue D 5 1 F5Y
+  have hp₂:∀ᶠ z in 𝓝 (0:ℂ),z≠0→f₂ z=lam/z+F2X.regular_part z:=by
+    simpa only [f₂,hl₂] using hProps₂.2.2
+  have hp₅:∀ᶠ z in 𝓝 (0:ℂ),z≠0→f₅ z=lam/z+F5Y.regular_part z:=by
+    simpa only [f₅,hl₅] using hProps₅.2.2
+  have hd₂:deriv f₂ (-(1/4:ℂ))=deriv F2X.F (d5NodeNextParameter 1):=by
+    unfold f₂
+    rw [deriv_comp_const_add]
+    congr 1
+    norm_num [d5NormalPoleCenter,d5NormalPoleIndex,d5BranchCenters,d5ProbeDir,d5CyclicDirNext,
+      d5NodePlusParameter,d5NodePlusU,d5NodePlusV,d5NodeNextParameter,d5NodeNextU,d5NodeNextV]
+  have hd₅:deriv f₅ (Complex.I/2-1/4)=deriv F5Y.F (d5NodePlusParameter 5):=by
+    unfold f₅
+    rw [deriv_comp_const_add]
+    congr 1
+    norm_num [d5NormalPoleCenter,d5NormalPoleIndex,d5BranchCenters,d5ProbeDir,d5CyclicDirNext,
+      d5NodeInParameter,d5NodePrev,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,
+      d5NodeNextParameter,d5NodeNextU,d5NodeNextV]
+    ring
+  obtain ⟨K,hK⟩:=d5Normal_weierstrassDerivative L f₂ F2X.regular_part lam c hpe₂ hProps₂.2.1
+    F2X.regular_analytic hp₂
+  have hneg:-(1/4:ℂ)∉ppavSquarePeriodPair.lattice:=fun h=>d5Square_quarter_ne (by simpa using ppavSquarePeriodPair.lattice.neg_mem h)
+  have hEV:deriv f₂ (-(1/4:ℂ))=deriv f₂ (1/4):=by
+    rw [hK _ hneg,hK _ d5Square_quarter_ne,ppavSquarePeriodPair.weierstrassP_neg]
+  have heq₂:ρ+lam*deriv f₂ (1/4)=0:=by
+    rw [←hEV,hd₂]
+    linear_combination hSum1
+  have hEq₅:ρ+lam*deriv f₅ (Complex.I/2-1/4)=0:=by
+    rw [hd₅]
+    exact hSum0
+  exact d5TwoNormalChord_contradiction lam hlam f₂ f₅ F2X.regular_part F5Y.regular_part c
+    hpe₂ hpe₅ hProps₂.2.1 hProps₅.2.1 F2X.regular_analytic F5Y.regular_analytic hp₂ hp₅ ρ heq₂ hEq₅
+
+end ActualFinalNormalContradiction
+
+/-- For every dimension at least three, the actual PPAV witness vector
+bundle cannot extend even as a projectively twisted holomorphic bundle
+over any open neighbourhood of the central fiber. -/
+theorem ppavSecondOrderObstruction (g:ℕ) (hg:3≤g) (U:Set ℂ)
+    (hU:IsOpen U) (h0:(0:ℂ)∈U):
+    ¬ ExtendsAsHolomorphicBundle (ppavPeriodData g) (ppavAnalyticTotalSpace g)
+      (ppavWitnessBundle g hg) U hU h0 ∧
+    ¬ ExtendsAsTwistedHolomorphicBundle (ppavPeriodData g) (ppavAnalyticTotalSpace g)
+      (ppavWitnessBundle g hg) U:=by
+  have hn:¬ExtendsAsTwistedHolomorphicBundle (ppavPeriodData g) (ppavAnalyticTotalSpace g)
+      (ppavWitnessBundle g hg) U:=by
+    intro he
+    have h3:=ppavTwisted_extension_slice g hg U he
+    obtain ⟨U',hsub,hU',h0',hC⟩:=d5Twisted_to_SL4Cech U h0 h3
+    obtain ⟨I,hI,⟨D⟩⟩:=d5ActualExtensionJetData_exists h0' hC
+    let _:=hI
+    exact d5ActualExtensionJetData_impossible D
+  exact ⟨fun h=>hn (ppavOrdinary_extension_imp_twisted g hg U hU h0 h),hn⟩
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
