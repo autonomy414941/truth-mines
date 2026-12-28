@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.MeridianShearAngularDeriv5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExitPackaging5
 
 @[expose] public noncomputable section
 
@@ -12,75 +13,62 @@ open TruthMines.Core.Geometry.Lorentzian
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open UnadaptedReslicing
 
-/-- The true extension of the horizon torus generator, fixed on every
-radial level by the global ambient circle actions. -/
-def nativeTorusField5 (Ω₁ Ω₂ : ℝ) (x : Vec5) : Vec5 :=
-  embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ (proj4 x))
+/-- Existing torus generator written in the native ambient spatial coordinates. -/
+lemma torusLinGen5_eq_embed (Ω₁ Ω₂ : ℝ) (x : Vec5) :
+    torusLinGen5 Ω₁ Ω₂ x=embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ (proj4 x)) := by
+  ext i
+  fin_cases i <;> simp [torusLinGen5,torusGen1_5,torusGen2_5,stationaryTorusGen4,proj4,mkVec4,mkVec5,embed4_5]
 
-lemma nativeTorusField5_smooth (Ω₁ Ω₂ : ℝ) :
-    ContDiff ℝ (⊤ : ℕ∞) (nativeTorusField5 Ω₁ Ω₂) := by
-  let e := PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 5=>ℝ)
-  have h : ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec5 => fun i => nativeTorusField5 Ω₁ Ω₂ x i) := by
-    apply contDiff_pi.mpr
-    intro i
-    fin_cases i
-    · exact contDiff_const
-    · exact (contDiff_const.mul (proj5CLM 2).contDiff).neg
-    · exact contDiff_const.mul (proj5CLM 1).contDiff
-    · exact (contDiff_const.mul (proj5CLM 4).contDiff).neg
-    · exact contDiff_const.mul (proj5CLM 3).contDiff
-  exact e.symm.contDiff.comp h
-
-lemma nativeTorusField5_deriv (Ω₁ Ω₂ : ℝ) (x v : Vec5) :
-    fderiv ℝ (nativeTorusField5 Ω₁ Ω₂) x v=nativeTorusField5 Ω₁ Ω₂ v := by
-  have hd := (nativeTorusField5_smooth Ω₁ Ω₂).differentiable (by simp) x
+lemma torusLinGen5_deriv (Ω₁ Ω₂ : ℝ) (x v : Vec5) :
+    fderiv ℝ (torusLinGen5 Ω₁ Ω₂) x v=torusLinGen5 Ω₁ Ω₂ v := by
+  have hd := (contDiff_torusLinGen5 Ω₁ Ω₂).differentiable (by simp) x
   ext i
   have he := DFunLike.congr_fun
     ((proj5CLM i).hasFDerivAt.comp x hd.hasFDerivAt).fderiv v
-  change fderiv ℝ (fun z => nativeTorusField5 Ω₁ Ω₂ z i) x v=
-    fderiv ℝ (nativeTorusField5 Ω₁ Ω₂) x v i at he
+  change fderiv ℝ (fun z => torusLinGen5 Ω₁ Ω₂ z i) x v=
+    fderiv ℝ (torusLinGen5 Ω₁ Ω₂) x v i at he
   rw [←he]
   fin_cases i <;>
-    simp [nativeTorusField5,stationaryTorusGen4,proj4,mkVec4,embed4_5,mkVec5,
+    simp [torusLinGen5_eq_embed,stationaryTorusGen4,proj4,mkVec4,embed4_5,mkVec5,
       fderiv_const_mul,fderiv_neg,ContinuousLinearMap.fderiv,proj5CLM]
 
-lemma nativeTorusField5_radial_deriv_tangent (S : CompactT2HorizonShell3) (Ω₁ Ω₂ : ℝ) (x : Vec5) :
+lemma torusLinGen5_radial_deriv_tangent (S : CompactT2HorizonShell3) (Ω₁ Ω₂ : ℝ) (x : Vec5) :
     @inner ℝ Vec4 _ (S.gradR4 (proj4 x))
-      (proj4 (fderiv ℝ (nativeTorusField5 Ω₁ Ω₂) x (S.radialDir5 x)))=0 := by
-  rw [nativeTorusField5_deriv,nativeTorusField5,proj4_embed4_5,CompactT2HorizonShell3.radialDir5,proj4_embed4_5]
+      (proj4 (fderiv ℝ (torusLinGen5 Ω₁ Ω₂) x (S.radialDir5 x)))=0 := by
+  rw [torusLinGen5_deriv,torusLinGen5_eq_embed,proj4_embed4_5,CompactT2HorizonShell3.radialDir5,proj4_embed4_5]
   simp [stationaryTorusGen4,PiLp.inner_apply,Fin.sum_univ_four,mkVec4]
   ring
 
 def torusTwistPairScalar (g : Sym2Field5) (Ω₁ Ω₂ : ℝ) (x : Vec5) : ℝ :=
-  bilinForm5 (g x) (horizonNullGen5 x) (nativeTorusField5 Ω₁ Ω₂ x)
+  bilinForm5 (g x) (horizonNullGen5 x) (torusLinGen5 Ω₁ Ω₂ x)
 
 lemma torusTwistPairScalar_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
     (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) (Ω₁ Ω₂ : ℝ) :
     ContDiffOn ℝ (⊤ : ℕ∞) (torusTwistPairScalar g Ω₁ Ω₂) S.collarDomain5 := by
-  have he : torusTwistPairScalar g Ω₁ Ω₂=fun x => ∑ i : Fin 5,g x 0 i*nativeTorusField5 Ω₁ Ω₂ x i := by
+  have he : torusTwistPairScalar g Ω₁ Ω₂=fun x => ∑ i : Fin 5,g x 0 i*torusLinGen5 Ω₁ Ω₂ x i := by
     funext x
     simp [torusTwistPairScalar,bilinForm5,horizonNullGen5,basisVec5,EuclideanSpace.single,Fin.sum_univ_five]
   rw [he]
   exact ContDiffOn.sum fun i _ => (hg.smooth 0 i).mul
-    (((proj5CLM i).contDiff.comp (nativeTorusField5_smooth Ω₁ Ω₂)).contDiffOn)
+    (((proj5CLM i).contDiff.comp (contDiff_torusLinGen5 Ω₁ Ω₂)).contDiffOn)
 
 lemma horizon_twist_torus_eq_radialScalar
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) {x : Vec5} (hx : x∈S.horizonSet5) :
-    S.horizonTwistForm5 g x (nativeTorusField5 Ω₁ Ω₂ x)=
+    S.horizonTwistForm5 g x (torusLinGen5 Ω₁ Ω₂ x)=
       -S.radialDeriv5 (torusTwistPairScalar g Ω₁ Ω₂) x := by
-  let s := nativeTorusField5 Ω₁ Ω₂
+  let s := torusLinGen5 Ω₁ Ω₂
   let L := S.radialDir5 x
   let w := fderiv ℝ s x L
   have hz : bilinForm5 (g x) (horizonNullGen5 x) w=0 := by
     apply D.horizon_null_normal _ hx
     · unfold w s
-      rw [nativeTorusField5_deriv]
-      simp [nativeTorusField5,embed4_5,mkVec5]
-    · exact nativeTorusField5_radial_deriv_tangent S Ω₁ Ω₂ x
+      rw [torusLinGen5_deriv]
+      simp [torusLinGen5_eq_embed,embed4_5,mkVec5]
+    · exact torusLinGen5_radial_deriv_tangent S Ω₁ Ω₂ x
   have hcomp (i : Fin 5) : fderiv ℝ (fun z => s z i) x L=w i := by
     rw [show (fun z => s z i)=(proj5CLM i) ∘ s from rfl,fderiv_comp x (proj5CLM i).differentiableAt
-      ((nativeTorusField5_smooth Ω₁ Ω₂).differentiable (by simp) x),ContinuousLinearMap.comp_apply,
+      ((contDiff_torusLinGen5 Ω₁ Ω₂).differentiable (by simp) x),ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.fderiv]
     rfl
   have he : torusTwistPairScalar g Ω₁ Ω₂=fun z => ∑ i : Fin 5,g z 0 i*s z i := by
@@ -92,7 +80,7 @@ lemma horizon_twist_torus_eq_radialScalar
         fderiv ℝ (fun z => g z 0 i*s z i) x L =
           fderiv ℝ (fun z => g z 0 i) x L*s x i+g x 0 i*w i := by
       have hdg := ((D.vacuum.smooth 0 i).contDiffAt (S.isOpen_collarDomain5.mem_nhds hx.1)).differentiableAt (by simp)
-      have hds := ((proj5CLM i).contDiff.comp (nativeTorusField5_smooth Ω₁ Ω₂)).differentiable (by simp) x
+      have hds := ((proj5CLM i).contDiff.comp (contDiff_torusLinGen5 Ω₁ Ω₂)).differentiable (by simp) x
       rw [fderiv_mul hdg hds,ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
         ContinuousLinearMap.smul_apply,hcomp]
       simp [mul_comm,add_comm]
@@ -110,7 +98,7 @@ lemma horizon_twist_torus_eq_radialScalar
     rfl
   · intro i _
     exact (((D.vacuum.smooth 0 i).contDiffAt (S.isOpen_collarDomain5.mem_nhds hx.1)).differentiableAt (by simp)).mul
-      (((proj5CLM i).contDiff.comp (nativeTorusField5_smooth Ω₁ Ω₂)).differentiable (by simp) x)
+      (((proj5CLM i).contDiff.comp (contDiff_torusLinGen5 Ω₁ Ω₂)).differentiable (by simp) x)
 
 namespace MeridianShear5
 
@@ -120,8 +108,8 @@ lemma metric_torus_twist {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) (hΩ₁ : Ω₁≠0) (hIrr : Irrational (Ω₂/Ω₁))
     (hκ : ∀ x∈S.horizonSet5,S.horizonSurfaceGravity5 g x=0)
     {x : Vec5} (hx : x∈S.horizonSet5) :
-    S.horizonTwistForm5 (Q.metric g) x (nativeTorusField5 Ω₁ Ω₂ x)=
-      S.horizonTwistForm5 g (Q.forward x) (nativeTorusField5 Ω₁ Ω₂ (Q.forward x)) := by
+    S.horizonTwistForm5 (Q.metric g) x (torusLinGen5 Ω₁ Ω₂ x)=
+      S.horizonTwistForm5 g (Q.forward x) (torusLinGen5 Ω₁ Ω₂ (Q.forward x)) := by
   have D' := Q.metric_jet_data D hΩ₁ hIrr hκ
   rw [horizon_twist_torus_eq_radialScalar D' hx,
     horizon_twist_torus_eq_radialScalar D (Q.forward_horizon hx)]
@@ -129,7 +117,8 @@ lemma metric_torus_twist {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
   apply Q.radialDeriv5_pullback_scalar (torusTwistPairScalar_smooth D.vacuum Ω₁ Ω₂) _ hx.1
   intro z hz
   have hd := ((Q.forward_smooth.contDiffAt (S.isOpen_collarDomain5.mem_nhds hz)).differentiableAt (by simp))
-  unfold torusTwistPairScalar metric nativeTorusField5
+  unfold torusTwistPairScalar metric
+  simp_rw [torusLinGen5_eq_embed]
   rw [bilinForm5_pullback hd,Q.forward_deriv_K hz,Q.forward_deriv_torusLin Ω₁ Ω₂ hz]
 
 lemma metric_subcritical {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
@@ -146,16 +135,17 @@ lemma metric_subcritical {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     have hy0 : y 0=0 := by simp [y,x,embed4_5,mkVec5]
     rw [←hy0,embed4_5_proj4]
   have hs := hsub (proj4 y) hy
-  rw [hye] at hs
+  rw [hye,←torusLinGen5_eq_embed Ω₁ Ω₂ y] at hs
   have hd := ((Q.forward_smooth.contDiffAt (S.isOpen_collarDomain5.mem_nhds hx.1)).differentiableAt (by simp))
-  have hQ : quadForm5 (Q.metric g x) (nativeTorusField5 Ω₁ Ω₂ x)=
-      quadForm5 (g y) (nativeTorusField5 Ω₁ Ω₂ y) := by
-    unfold quadForm5 metric nativeTorusField5 y
+  have hQ : quadForm5 (Q.metric g x) (torusLinGen5 Ω₁ Ω₂ x)=
+      quadForm5 (g y) (torusLinGen5 Ω₁ Ω₂ y) := by
+    unfold quadForm5 metric y
+    simp_rw [torusLinGen5_eq_embed]
     rw [bilinForm5_pullback hd,Q.forward_deriv_torusLin Ω₁ Ω₂ hx.1,Q.forward_deriv_torusLin Ω₁ Ω₂ hx.1]
-  change S.horizonLapseQuad5 g y*quadForm5 (g y) (nativeTorusField5 Ω₁ Ω₂ y)<
-    (S.horizonTwistForm5 g y (nativeTorusField5 Ω₁ Ω₂ y))^2 at hs
-  have he : nativeTorusField5 Ω₁ Ω₂ x=embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ q) := by
-    unfold nativeTorusField5 x; rw [proj4_embed4_5]
+  change S.horizonLapseQuad5 g y*quadForm5 (g y) (torusLinGen5 Ω₁ Ω₂ y)<
+    (S.horizonTwistForm5 g y (torusLinGen5 Ω₁ Ω₂ y))^2 at hs
+  have he : torusLinGen5 Ω₁ Ω₂ x=embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ q) := by
+    rw [torusLinGen5_eq_embed]; unfold x; rw [proj4_embed4_5]
   rw [←he,Q.metric_lapseQuad D.vacuum hx.1,hQ,Q.metric_torus_twist D hΩ₁ hIrr hκ hx]
   exact hs
 

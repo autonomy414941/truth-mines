@@ -55,7 +55,8 @@ lemma capTransitionIntegral5_zero {s : ℝ} (hs : s≤0) :
     rw [uIcc_of_le hs]
     intro a ha
     exact capSlope5_zero ha.2
-  rw [he]\n  simp
+  rw [he]
+  simp
 
 lemma capTransitionIntegral5_bounds {s : ℝ} (hs : 0≤s) :
     0≤capTransitionIntegral5 s ∧ capTransitionIntegral5 s≤s := by
@@ -92,7 +93,7 @@ lemma cappedLambda5_deriv (δ η τ t : ℝ) :
   convert he using 1
   · rfl
   · unfold cappedLambda5
-    simp [Function.comp_def]
+    simp
     ring
 
 lemma cappedLambda5_constant {δ η τ t : ℝ} (ht : t≤capLogRadius5 η τ) :
@@ -143,7 +144,7 @@ lemma cappedPhase5_difference_lower {δ η τ t₀ a b : ℝ}
     linarith only [hsum]
   rw [he]
   have hconst : (∫ _ in a..b,τ*Real.exp (-δ*(t₀-capLogRadius5 η τ)))=
-      (b-a)*(τ*Real.exp (-δ*(t₀-capLogRadius5 η τ))) := by simp
+      (b-a)*(τ*Real.exp (-δ*(t₀-capLogRadius5 η τ))) := by simp; ring
   rw [←hconst]
   apply integral_mono_on hab (continuous_const.intervalIntegrable _ _) (hcont.intervalIntegrable _ _)
   intro t ht

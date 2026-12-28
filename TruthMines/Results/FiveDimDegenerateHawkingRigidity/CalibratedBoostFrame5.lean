@@ -101,14 +101,16 @@ lemma calibratedBoostVector5_isInverse (S : CompactT2HorizonShell3)
   constructor
   · intro w
     unfold calibratedUnboostVector5 calibratedBoostVector5
-    simp only [proj4_embed4_5,embed4_5_zero,hL]
+    simp only [proj4_embed4_5,embed4_5_zero]
+    rw [hL (proj4 w)]
     have htime : calR4 S g (proj4 x)*(w 0/calR4 S g (proj4 x))=w 0 := by
       field_simp
     rw [htime]
     exact embed4_5_proj4 w
   · intro w
     unfold calibratedUnboostVector5 calibratedBoostVector5
-    simp only [proj4_embed4_5,embed4_5_zero,hR]
+    simp only [proj4_embed4_5,embed4_5_zero]
+    rw [hR (proj4 w)]
     have htime : (calR4 S g (proj4 x)*w 0)/calR4 S g (proj4 x)=w 0 := by
       field_simp
     rw [htime]

@@ -37,7 +37,10 @@ lemma meridianArc_deriv_eq_chartDy (S : CompactT2HorizonShell3) {α : ℝ}
   have hh := hd.hasFDerivAt.comp_hasDerivAt α hγ
   have hcomp : HasDerivAt (fun t => S.chart (Real.cos t) 0 0)
       ((-Real.sin α) • sectionChartTangent S z 0) α := by
-    simpa [z,sectionChartPoint,sectionChartTangent,map_smul] using hh
+    change HasDerivAt (fun t=>S.chart (Real.cos t) 0 0)
+      ((fderiv ℝ (sectionChartPoint S) z) ((-Real.sin α) • basisVec3 0)) α at hh
+    rw [map_smul] at hh
+    exact hh
   have hev : S.meridianArc=ᶠ[𝓝 α] fun t => S.chart (Real.cos t) 0 0 := by
     filter_upwards [Ioo_mem_nhds hα.1 hα.2] with t ht
     exact S.meridianArc_eq_chart t ⟨ht.1.le,ht.2.le⟩
@@ -81,6 +84,8 @@ theorem meridianShear_orthogonal_at_zeroAngles
   have hdet : 0<H.det := by
     apply lt_of_lt_of_le _ (angular_det_lower D hc hb α)
     rw [orbitNormProduct_meridian S ⟨hα.1.le,hα.2.le⟩,Real.cos_arccos hy.1.le hy.2.le]
+    have hcm := S.hc_mer
+    have hp := S.surfJac_pos y ⟨hy.1.le,hy.2.le⟩
     positivity
   have hdetEq : H.det=H 0 0*H 1 1-H 0 1*H 1 0 := Matrix.det_fin_two _
   have hL₀ : L 0=-(H 1 1*C 0-H 0 1*C 1)/H.det := by
@@ -102,6 +107,16 @@ theorem meridianShear_orthogonal_at_zeroAngles
     ←hH,←hH]
   change C j+L 0*H 0 j+L 1*H 1 j=0
   rw [hL₀,hL₁]
-  fin_cases j <;> field_simp [hdet.ne'] <;> rw [hdetEq,hSym] <;> ring
+  fin_cases j
+  · change C 0+(-(H 1 1*C 0-H 0 1*C 1)/H.det)*H 0 0+
+      (-(H 0 0*C 1-H 1 0*C 0)/H.det)*H 1 0=0
+    field_simp [hdet.ne']
+    rw [hdetEq,hSym]
+    ring
+  · change C 1+(-(H 1 1*C 0-H 0 1*C 1)/H.det)*H 0 1+
+      (-(H 0 0*C 1-H 1 0*C 0)/H.det)*H 1 1=0
+    field_simp [hdet.ne']
+    rw [hdetEq,hSym]
+    ring
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

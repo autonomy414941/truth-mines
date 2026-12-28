@@ -52,13 +52,19 @@ lemma forward_deriv_K {x : Vec5} (hx : x∈S.collarDomain5) :
     · simpa [γ,embed4_5,mkVec5,basisVec5,EuclideanSpace.single] using
         (hasDerivAt_id (0:ℝ)).const_add (x 0)
     all_goals simp [γ,embed4_5,mkVec5,basisVec5,EuclideanSpace.single]
+    all_goals exact hasDerivAt_const _ _
   have h0 : γ 0=x := by simp [γ,embed4_5_proj4]
   have hd := ((Q.forward_smooth.contDiffAt (S.isOpen_collarDomain5.mem_nhds hx)).differentiableAt (by simp))
   have hd' : DifferentiableAt ℝ Q.forward (γ 0) := by rwa [h0]
   have hh := hd'.hasFDerivAt.comp_hasDerivAt 0 hγ
   have he : (Q.forward ∘ γ)=fun t => embed4_5 (Q.forward x 0+t) (proj4 (Q.forward x)) := by
     funext t
-    simp [γ,forward,proj4_embed4_5,embed4_5,mkVec5]
+    change Q.forward (γ t)=_
+    unfold γ
+    rw [show Q.forward x 0=x 0 from Q.forward_time x,Q.forward_proj]
+    unfold forward
+    rw [proj4_embed4_5]
+    simp [embed4_5_zero]
   have hr : HasDerivAt (fun t : ℝ => embed4_5 (Q.forward x 0+t) (proj4 (Q.forward x)))
       (basisVec5 0) 0 := by
     apply hasDerivAt_vec5_of_coords
@@ -66,6 +72,7 @@ lemma forward_deriv_K {x : Vec5} (hx : x∈S.collarDomain5) :
     · simpa [embed4_5,mkVec5,basisVec5,EuclideanSpace.single] using
         (hasDerivAt_id (0:ℝ)).const_add (Q.forward x 0)
     all_goals simp [embed4_5,mkVec5,basisVec5,EuclideanSpace.single]
+    all_goals exact hasDerivAt_const _ _
   rw [he,h0] at hh
   exact hh.unique hr
 
@@ -75,9 +82,14 @@ lemma ray_at_time_deriv (u : ℝ) (q : Vec4) (r : ℝ) :
   intro i
   fin_cases i
   · exact hasDerivAt_const _ _
-  all_goals
-    change HasDerivAt (fun t : ℝ => q _+t*S.gradR4 q _) (S.gradR4 q _) r
-    exact ((hasDerivAt_id r).mul_const _).const_add _
+  · change HasDerivAt (fun t : ℝ=>q 0+t*S.gradR4 q 0) (S.gradR4 q 0) r
+    simpa using ((hasDerivAt_id r).mul_const (S.gradR4 q 0)).const_add (q 0)
+  · change HasDerivAt (fun t : ℝ=>q 1+t*S.gradR4 q 1) (S.gradR4 q 1) r
+    simpa using ((hasDerivAt_id r).mul_const (S.gradR4 q 1)).const_add (q 1)
+  · change HasDerivAt (fun t : ℝ=>q 2+t*S.gradR4 q 2) (S.gradR4 q 2) r
+    simpa using ((hasDerivAt_id r).mul_const (S.gradR4 q 2)).const_add (q 2)
+  · change HasDerivAt (fun t : ℝ=>q 3+t*S.gradR4 q 3) (S.gradR4 q 3) r
+    simpa using ((hasDerivAt_id r).mul_const (S.gradR4 q 3)).const_add (q 3)
 
 /-- The real radial null field is preserved everywhere because the
 meridian invariant is constant on the tubular Euclidean rays. -/
@@ -117,12 +129,16 @@ lemma forward_deriv_radial {x : Vec5} (hx : x∈S.collarDomain5) :
   have hγr : S.radialDir5 x=embed4_5 0 (S.gradR4 q) := by
     rw [←hγ0]
     unfold γ CompactT2HorizonShell3.radialDir5
-    rw [proj4_embed4_5,S.gradR4_ray_eq hq.1 hq.2 hr]
+    rw [proj4_embed4_5]
+    unfold radialRay
+    rw [S.gradR4_ray_eq hq.1 hq.2 hr]
   have hδ0 : Q.forward x=δ r := by rw [←hγ0]; exact he r hr
   have hδr : S.radialDir5 (Q.forward x)=embed4_5 0 (S.gradR4 q') := by
     rw [hδ0]
     unfold δ CompactT2HorizonShell3.radialDir5
-    rw [proj4_embed4_5,S.gradR4_ray_eq hq'.1 hq'.2 hr]
+    rw [proj4_embed4_5]
+    unfold radialRay
+    rw [S.gradR4_ray_eq hq'.1 hq'.2 hr]
   rw [hγ0] at h
   rwa [hγr,hδr]
 

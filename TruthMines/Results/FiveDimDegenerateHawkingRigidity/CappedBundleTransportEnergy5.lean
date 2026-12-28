@@ -29,7 +29,7 @@ theorem radial_transport_energy_of_nonincreasing_rate
   let dF := fun t => dlam t*⟪v t,v t⟫_ℝ+2*lam t*⟪v t,dv t⟫_ℝ
   have hdF : ∀ t∈Icc a b,HasDerivAt F (dF t) t := by
     intro t ht
-    have h := (hld t ht).mul ((hvd t ht).inner (hvd t ht))
+    have h := (hld t ht).mul ((hvd t ht).inner ℝ (hvd t ht))
     convert h using 1
     dsimp [dF]
     rw [real_inner_comm (dv t) (v t)]
@@ -37,7 +37,8 @@ theorem radial_transport_energy_of_nonincreasing_rate
   have hc : Continuous dF := by
     unfold dF
     fun_prop
-  have hint := integral_eq_sub_of_hasDerivAt hdF (hc.intervalIntegrable _ _)
+  have hD : ∀ t∈uIcc a b,HasDerivAt F (dF t) t := by rwa [uIcc_of_le hab]
+  have hint := integral_eq_sub_of_hasDerivAt hD (hc.intervalIntegrable _ _)
   have hdiv : (∫ t in a..b,dF t)=0 := by
     simpa [F,ha,hb] using hint
   let L := fun t => (lam t)^2*‖v t‖^2
@@ -52,8 +53,9 @@ theorem radial_transport_energy_of_nonincreasing_rate
     have huv : 0≤⟪dv t,dv t⟫_ℝ := by rw [real_inner_self_eq_norm_sq]; positivity
     have hu : 0≤⟪v t,v t⟫_ℝ := by rw [real_inner_self_eq_norm_sq]; positivity
     nlinarith only [huv,mul_nonpos_of_nonpos_of_nonneg (hle t ht) hu]
-  have hm := integral_mono_on hab (hL.intervalIntegrable _ _) ((hR.sub hc).intervalIntegrable _ _) hp
-  rw [integral_sub (hR.intervalIntegrable _ _) (hc.intervalIntegrable _ _),hdiv,sub_zero] at hm
+  have hm := integral_mono_on (μ:=volume) hab (hL.intervalIntegrable _ _) ((hR.sub hc).intervalIntegrable _ _) hp
+  change (∫ t in a..b,L t)≤∫ t in a..b,R t-dF t at hm
+  rw [integral_sub (μ:=volume) (hR.intervalIntegrable _ _) (hc.intervalIntegrable _ _),hdiv,sub_zero] at hm
   exact hm
 
 /-- The capped logarithmic radial weight satisfies the above domination

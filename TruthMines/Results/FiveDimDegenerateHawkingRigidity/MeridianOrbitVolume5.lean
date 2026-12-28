@@ -84,7 +84,8 @@ lemma chartDy_normSq (S : CompactT2HorizonShell3) {y : ℝ} (hy : y∈Ioo (-1:�
     simp only [PiLp.inner_apply,RCLike.inner_apply,conj_trivial]
     convert hg using 1
     refine Finset.sum_congr rfl fun i _ => ?_
-    rfl
+    change pderiv4 i S.y_fn (S.chart y a b)*pderiv4 i S.y_fn (S.chart y a b)=_
+    ring
   rw [he]
   have hpos : 0<S.c_mer*(1-y^2) := mul_pos S.hc_mer (by nlinarith [mul_pos (show 0<1+y by linarith [hy.1]) (show 0<1-y by linarith [hy.2])])
   field_simp

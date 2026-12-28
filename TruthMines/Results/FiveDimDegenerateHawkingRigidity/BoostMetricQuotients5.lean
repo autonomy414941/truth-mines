@@ -82,7 +82,7 @@ theorem exists_smooth_boost_metric_quotients5
       intro k hk x hx
       have : k=0 := by omega
       subst k
-      exact D.horizon_null_normal _ hx (boostTangentVec5_time_zero S i x)
+      exact D.horizon_null_normal _ hx (boostTangentVec5 S i x) (boostTangentVec5_time_zero S i x)
         (boostTangentVec5_normal_zero S i hx.1)
     obtain ⟨B,hB,hBeq⟩ := exists_smooth_calR5_pow_quotient D 1 hF hFflat
     exact ⟨B,hB,fun x hx => by simpa only [pow_one] using hBeq x hx⟩

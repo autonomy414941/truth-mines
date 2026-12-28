@@ -66,14 +66,16 @@ lemma forward_smooth : ContDiffOn ℝ (⊤ : ℕ∞) Q.forward S.collarDomain5 :
 
 lemma reversed_forward {x : Vec5} (hx : x∈S.collarDomain5) :
     Q.reversed.forward (Q.forward x)=x := by
-  unfold forward reversed
-  rw [Q.forward_y hx,Q.forward_y hx,Q.forward_time,Q.forward_proj,rotT2_4_comp]
+  change embed4_5 (Q.forward x 0) (rotT2_4 (-(Q.χ₁ (S.y_fn (proj4 (Q.forward x)))))
+    (-(Q.χ₂ (S.y_fn (proj4 (Q.forward x))))) (proj4 (Q.forward x)))=x
+  rw [Q.forward_time,Q.forward_y hx,Q.forward_proj,rotT2_4_comp]
   simp [rotT2_4_zero,embed4_5_proj4]
 
 lemma forward_reversed {x : Vec5} (hx : x∈S.collarDomain5) :
     Q.forward (Q.reversed.forward x)=x := by
-  unfold forward reversed
-  rw [Q.reversed.forward_y hx,Q.reversed.forward_y hx,Q.reversed.forward_time,Q.reversed.forward_proj,rotT2_4_comp]
+  change embed4_5 (Q.reversed.forward x 0) (rotT2_4 (Q.χ₁ (S.y_fn (proj4 (Q.reversed.forward x))))
+    (Q.χ₂ (S.y_fn (proj4 (Q.reversed.forward x)))) (proj4 (Q.reversed.forward x)))=x
+  rw [Q.reversed.forward_time,Q.reversed.forward_y hx,Q.reversed.forward_proj,rotT2_4_comp]
   simp [reversed,rotT2_4_zero,embed4_5_proj4]
 
 lemma forward_commutes_rot (a b : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) :

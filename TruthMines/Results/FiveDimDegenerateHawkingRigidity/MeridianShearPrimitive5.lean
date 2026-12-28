@@ -38,13 +38,15 @@ theorem exists_meridianAnglePrimitive {L : ℝ→ℝ}
   intro n
   cases n with
   | zero =>
+    change ContDiffOn ℝ 0 χ (Icc (-1:ℝ) 1)
     rw [contDiffOn_zero]
-    exact (fun y => (hd y).differentiableAt).continuous.continuousOn
+    have hh : Differentiable ℝ χ := fun y=>(hd y).differentiableAt
+    exact hh.continuous.continuousOn
   | succ n =>
     change ContDiffOn ℝ ((n : WithTop ℕ∞)+1) χ (Icc (-1:ℝ) 1)
     rw [contDiffOn_succ_iff_derivWithin (uniqueDiffOn_Icc (by norm_num : (-1:ℝ)<1))]
     refine ⟨fun y hy => (hχ y hy).differentiableAt.differentiableWithinAt,by simp,?_⟩
-    refine (hL.of_le (by simp : (n:WithTop ℕ∞)≤⊤)).congr fun y hy => ?_
+    refine (hL.of_le (by simp : (n:WithTop ℕ∞)≤(⊤ : ℕ∞))).congr fun y hy => ?_
     exact (hχ y hy).hasDerivWithinAt.derivWithin ((uniqueDiffOn_Icc (by norm_num : (-1:ℝ)<1)) y hy)
 
 /-- Both actual shear angles exist and have exactly the required

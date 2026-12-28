@@ -54,7 +54,10 @@ lemma meridianPoleAngle_sqrt_eq_arccos (lower : Bool) {y : ℝ}
     have h₁ : 0<1+y := by linarith [hy.1]
     have h₂ : 0<1-y := by linarith [hy.2]
     cases lower <;> simp [meridianPoleSquare] <;> field_simp [h₁.ne',h₂.ne'] <;> ring
-  rw [←hc,Real.arccos_cos hθ.1.le hθ.2.le]
+  calc
+    _ = Real.arccos (Real.cos (meridianPoleAngle lower (Real.sqrt (meridianPoleSquare lower y)))) :=
+      (Real.arccos_cos hθ.1.le hθ.2.le).symm
+    _ = _ := by rw [hc]
 
 /-- Smooth global meridian coefficient extending the actual
 horizontalizing shear on every principal orbit. -/
@@ -86,21 +89,27 @@ theorem exists_smooth_meridianShear
     refine hp.congr fun y hy => ?_
     by_cases h : 0≤y
     · simp [L,h]
-    · rw [show L y=Lm y from if_neg h,hmeq y ⟨hy.1,by linarith⟩,hpeq y ⟨hy.1,by linarith⟩]
+    · rw [show L y=Lm y from ite_eq_right h,hmeq y ⟨hy.1,by linarith⟩,hpeq y ⟨hy.1,by linarith⟩]
   have hLm : ContDiffOn ℝ (⊤ : ℕ∞) L (Ico (-1:ℝ) 1) := by
     refine hm.congr fun y hy => ?_
     by_cases h : 0≤y
-    · rw [show L y=Lp y from if_pos h,hmeq y ⟨by linarith,hy.2⟩,hpeq y ⟨by linarith,hy.2⟩]
+    · rw [show L y=Lp y from ite_eq_left h,hmeq y ⟨by linarith,hy.2⟩,hpeq y ⟨by linarith,hy.2⟩]
     · simp [L,h]
   refine ⟨L,?_,fun y hy => by by_cases h : 0≤y <;> simp [L,h,hpeq y hy,hmeq y hy]⟩
   intro y hy
   by_cases h : -1<y
   · have hh := hLp y ⟨h,hy.2⟩
-    have he : Ioc (-1:ℝ) 1=Icc (-1:ℝ) 1∩Ioi (-1:ℝ) := by ext t; simp; tauto
+    have he : Ioc (-1:ℝ) 1=Icc (-1:ℝ) 1∩Ioi (-1:ℝ) := by
+      ext t
+      change (-1<t ∧ t≤1) ↔ ((-1≤t ∧ t≤1) ∧ -1<t)
+      exact ⟨fun h=>⟨⟨h.1.le,h.2⟩,h.1⟩,fun h=>⟨h.2,h.1.2⟩⟩
     rw [he] at hh
     exact (contDiffWithinAt_inter (isOpen_Ioi.mem_nhds h)).mp hh
   · have hh := hLm y ⟨hy.1,by linarith [hy.1,hy.2]⟩
-    have he : Ico (-1:ℝ) 1=Icc (-1:ℝ) 1∩Iio (1:ℝ) := by ext t; simp; tauto
+    have he : Ico (-1:ℝ) 1=Icc (-1:ℝ) 1∩Iio (1:ℝ) := by
+      ext t
+      change (-1≤t ∧ t<1) ↔ ((-1≤t ∧ t≤1) ∧ t<1)
+      exact ⟨fun h=>⟨⟨h.1,h.2.le⟩,h.2⟩,fun h=>⟨h.1.1,h.2⟩⟩
     rw [he] at hh
     exact (contDiffWithinAt_inter (isOpen_Iio.mem_nhds (by linarith [hy.1,hy.2] : y<1))).mp hh
 

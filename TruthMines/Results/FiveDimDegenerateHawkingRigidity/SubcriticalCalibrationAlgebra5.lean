@@ -52,16 +52,16 @@ lemma horizonTwist_torus_belt
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) {y : ℝ} (hy : y∈Ioo (-1:ℝ) 1) :
     S.horizonTwistForm5 g (embed4_5 0 (S.chart y 0 0))
-      (nativeTorusField5 Ω₁ Ω₂ (embed4_5 0 (S.chart y 0 0))) =
+      (torusLinGen5 Ω₁ Ω₂ (embed4_5 0 (S.chart y 0 0))) =
       Ω₁*horizonTwist3 S g (mkVec3 y 0 0) 1+Ω₂*horizonTwist3 S g (mkVec3 y 0 0) 2 := by
   let x := embed4_5 0 (S.chart y 0 0)
   have hx : x∈S.collarDomain5 := embedSection_maps S (S.chart_mem_section y ⟨hy.1.le,hy.2.le⟩ 0 0).1
   have h₁ := chartTorus_derivative_eq S hy 0 0 0
   have h₂ := chartTorus_derivative_eq S hy 0 0 1
-  have he : nativeTorusField5 Ω₁ Ω₂ x=
+  have he : torusLinGen5 Ω₁ Ω₂ x=
       Ω₁ • embed4_5 0 (orbitGenerator4 0 (proj4 x))+Ω₂ • embed4_5 0 (orbitGenerator4 1 (proj4 x)) := by
     rw [orbitGenerator4_coord,orbitGenerator4_coord]
-    ext i; fin_cases i <;> simp [nativeTorusField5,stationaryTorusGen4,mkVec4,embed4_5,mkVec5]
+    ext i; fin_cases i <;> simp [torusLinGen5_eq_embed,stationaryTorusGen4,mkVec4,embed4_5,mkVec5]
   have htw (a b : Vec5) (c d : ℝ) :
       S.horizonTwistForm5 g x (c • a+d • b)=c*S.horizonTwistForm5 g x a+d*S.horizonTwistForm5 g x b := by
     simp_rw [horizonTwistForm_coeff D.vacuum hx]

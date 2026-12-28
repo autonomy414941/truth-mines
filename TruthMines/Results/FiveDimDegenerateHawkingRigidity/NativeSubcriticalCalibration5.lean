@@ -19,13 +19,12 @@ lemma torusPairing_belt
     let z := mkVec3 y 0 0
     let x := embed4_5 0 (S.chart y 0 0)
     let γ := S.sectionChartMetric3 g z
-    bilinForm5 (g x) (nativeTorusField5 a b x) (nativeTorusField5 c d x)=
+    bilinForm5 (g x) (torusLinGen5 a b x) (torusLinGen5 c d x)=
       a*c*γ 1 1+a*d*γ 1 2+b*c*γ 2 1+b*d*γ 2 2 := by
   intro z x γ
   obtain ⟨h₁,h₂⟩ := chart_pderiv3_one_two_eq_torusGen S hy 0 0 0
-  have hlin (p q : ℝ) : nativeTorusField5 p q x=p • torusGen1_5 x+q • torusGen2_5 x := by
-    ext i
-    fin_cases i <;> simp [nativeTorusField5,stationaryTorusGen4,torusGen1_5,torusGen2_5,proj4,mkVec4,mkVec5,embed4_5]
+  have hlin (p q : ℝ) : torusLinGen5 p q x=p • torusGen1_5 x+q • torusGen2_5 x := by
+    rfl
   have h11 : γ 1 1=bilinForm5 (g x) (torusGen1_5 x) (torusGen1_5 x) := by
     unfold γ z x CompactT2HorizonShell3.sectionChartMetric3
     simp only [mkVec3_apply_zero,mkVec3_apply_one,mkVec3_apply_two,h₁]
@@ -93,16 +92,20 @@ theorem collingPosConst5_pos_of_subcritical
       (γ 1 2*Ω₂*Ω₁+γ 2 2*Ω₂*Ω₂)=γ 1 1*Ω₁^2+2*γ 1 2*Ω₁*Ω₂+γ 2 2*Ω₂^2 by ring]
   have hq := S.chart_mem_section y ⟨hy.1.le,hy.2.le⟩ 0 0
   have hs := hsub q hq
-  change F*quadForm5 (g x) (nativeTorusField5 Ω₁ Ω₂ x)<
-    (S.horizonTwistForm5 g x (nativeTorusField5 Ω₁ Ω₂ x))^2 at hs
-  have hquad : quadForm5 (g x) (nativeTorusField5 Ω₁ Ω₂ x)=Gs := by
+  have he : torusLinGen5 Ω₁ Ω₂ x=embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ q) := by
+    rw [torusLinGen5_eq_embed]
+    exact congrArg (fun v => embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ v)) (proj4_embed4_5 0 q)
+  rw [←he] at hs
+  change F*quadForm5 (g x) (torusLinGen5 Ω₁ Ω₂ x)<
+    (S.horizonTwistForm5 g x (torusLinGen5 Ω₁ Ω₂ x))^2 at hs
+  have hquad : quadForm5 (g x) (torusLinGen5 Ω₁ Ω₂ x)=Gs := by
     unfold quadForm5
     rw [torusPairing_belt hy Ω₁ Ω₂ Ω₁ Ω₂]
     change Ω₁*Ω₁*γ 1 1+Ω₁*Ω₂*γ 1 2+Ω₂*Ω₁*γ 2 1+Ω₂*Ω₂*γ 2 2=Gs
     rw [h21]
     dsimp [Gs]
     ring
-  have htw : S.horizonTwistForm5 g x (nativeTorusField5 Ω₁ Ω₂ x)=Ω₁*p+Ω₂*t :=
+  have htw : S.horizonTwistForm5 g x (torusLinGen5 Ω₁ Ω₂ x)=Ω₁*p+Ω₂*t :=
     horizonTwist_torus_belt D.toFiveDimJetHorizonCollarData hy
   rw [hquad,htw] at hs
   have hc := torusQuadratic_cauchy (p:=p) (q:=t) (x:=Ω₁) (y:=Ω₂) hden

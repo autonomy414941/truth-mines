@@ -33,7 +33,7 @@ theorem exists_meridianPoleShear
   have he : e∈Icc (0:ℝ) Real.pi := by cases lower <;> simp [e,Real.pi_pos.le]
   have hsin : Real.sin e=0 := by cases lower <;> simp [e]
   have hcol := orbitGenerator_collapsed_at_endpoint S he hsin
-  have hc₀ : c₀-e=e := by cases lower <;> simp [e,c₀] <;> ring
+  have hc₀ : c₀-e=e := by cases lower <;> simp [e,c₀]; ring
   have hN := meridianHorizontalNumerator_smooth D.vacuum i
   have hN0 := meridianHorizontalNumerator_deriv_zero_of_reflection D href hc₀ hcol i
   have hDet : ContDiff ℝ (⊤ : ℕ∞) (fun α => (H α).det) := by
@@ -50,18 +50,24 @@ theorem exists_meridianPoleShear
     exact meridianHorizontalNumerator_reflect D href (Θ t) i
   have hD0 : (H (Θ 0)).det=0 := by rw [hΘ0]; exact meridianOrbitGram_det_zero_of_collapsed hcol
   have hNd : deriv (fun t => N (Θ t)) 0=0 := by
-    rw [deriv_comp (0:ℝ) (hN.differentiable (by simp) _) (hΘ.differentiable (by simp) _),hΘ0,hN0,zero_mul]
+    change deriv (N ∘ Θ) 0=0
+    rw [deriv_comp (0:ℝ) (hN.differentiable (by simp) _) (hΘ.differentiable (by simp) _)]
+    change deriv N (Θ 0)*deriv Θ 0=0
+    rw [hΘ0,hN0,zero_mul]
   obtain ⟨Fd,hFd,hFde,hFdf⟩ := smooth_even_factor_square (hDet.comp hΘ) hEven hD0
   obtain ⟨Fn,hFn,hFne,hFnf⟩ := smooth_odd_factor_cube (hN.comp hΘ) hOdd hNd
+  change ∀ t,(H (Θ t)).det=t^2*Fd t at hFdf
+  change ∀ t,N (Θ t)=t^3*Fn t at hFnf
   obtain ⟨c,hc,hb⟩ := sectionMetric_uniform_lower D
   let B := fun t : ℝ => c^2*(S.c_mer*4/(1+t^2)^2*(S.surfJac (Real.cos (Θ t)))^2)
   have hB : Continuous B := by
     unfold B
     exact continuous_const.mul ((continuous_const.div ((continuous_const.add (continuous_id.pow 2)).pow 2)
-      fun _ => by positivity).mul ((S.cont_surfJac.comp (Real.continuous_cos.comp hΘ.continuous)).pow 2))
+      fun t => by change (1+t^2)^2≠0; exact pow_ne_zero 2 (ne_of_gt (by nlinarith [sq_nonneg t]))).mul ((S.cont_surfJac.comp (Real.continuous_cos.comp hΘ.continuous)).pow 2))
   have hBpos (t : ℝ) : 0<B t := by
     have hp := S.surfJac_pos (Real.cos (Θ t)) ⟨Real.neg_one_le_cos _,Real.cos_le_one _⟩
     unfold B
+    have hcmer := S.hc_mer
     positivity
   have hBd : ∀ t∈Ioi (0:ℝ), B t≤Fd t := by
     intro t ht
@@ -87,7 +93,7 @@ theorem exists_meridianPoleShear
     by_cases ht : 0≤t
     · exact (hBpos t).trans_le (hBd' t ht)
     · rw [←hFde t]
-      exact (hBpos (-t)).trans_le (hBd' (-t) (by linarith))
+      exact (hBpos (-t)).trans_le (hBd' (-t) (neg_nonneg.mpr (le_of_not_ge ht)))
   let f := fun t => (1+t^2)*Fn t/(2*Fd t)
   have hf : ContDiff ℝ (⊤ : ℕ∞) f :=
     ((contDiff_const.add (contDiff_id.pow 2)).mul hFn).div (contDiff_const.mul hFd)
@@ -99,6 +105,5 @@ theorem exists_meridianPoleShear
     rw [hFnf,hFdf,show Real.sin (Θ t)=2*t/(1+t^2) from sin_meridianPoleAngle lower t]
     unfold f
     field_simp [(hFdpos t).ne',ht.ne']
-    <;> ring
 
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
