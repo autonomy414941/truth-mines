@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.ConcatShorBridge
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatShorBridge
 
 /-!
 # Compositional CSS Code Concatenation and Macroscopic `[[3^L · 9^L, 1, 3^L]]` Shor Codes
@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -1814,4 +1814,4 @@ theorem prod_bitSign_mul_cssLogicalPhase_zero (L : ℕ) (c : Qubits (Fin (9 ^ L)
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

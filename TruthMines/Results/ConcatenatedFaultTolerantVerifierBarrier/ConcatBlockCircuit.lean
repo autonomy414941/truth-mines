@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.ConcatShorCSSCode
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatShorCSSCode
 
 /-!
 # Macro-Distance Concatenated-Shor + Non-Clifford Magic-Witness Verifier Circuit
@@ -41,7 +41,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -1330,4 +1330,4 @@ theorem ftConcatVerifierLayersL_nonClifford_witness {D L : ℕ}
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.AdversarialTraceSeparation
-public import TruthMines.Results.FaultTolerantVerifierBarrier.Statement
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Statement
 
 /-!
 # Two-Dimensional `3^s × 2^k` Shor Binary CSS Quantum Error-Correcting Code
@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -744,4 +744,4 @@ theorem cssLogicalPhase_shorCSSCode (s k : ℕ) (z : Fin 2)
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.ConcatStageProofs
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatStageProofs
 
 /-!
 # Full Multi-Level Single-Block and Global `2^D`-Wire Noiseless Circuit Evolution
@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -1961,4 +1961,4 @@ theorem abnCircuitRangeApply_ftConcatVerifierLayersL_full_true_magic_support {D 
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

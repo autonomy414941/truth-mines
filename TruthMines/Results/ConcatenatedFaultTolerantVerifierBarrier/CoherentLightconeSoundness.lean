@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.ConcatGlobalEvolution
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatGlobalEvolution
 
 /-!
 # Coherent Branch-Lightcone Soundness and Matched-Rate Adversarial NO Rejection
@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -1857,4 +1857,4 @@ theorem traceDistance_abnOutputState_gt_nine_tenths_concat {D L : ℕ}
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.ConcatBlockCircuit
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatBlockCircuit
 
 /-!
 # Exact Noiseless Forward Encoding, Magic-Witness Coupling, and Coherent `MAJ_3` Decoding
@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -1052,4 +1052,4 @@ theorem condMat_magicRefl1Q_mulVec_magicEigenVec (c s : Fin 2) :
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

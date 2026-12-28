@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.ConcatNoiselessEvolution
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ConcatNoiselessEvolution
 
 /-!
 # Multi-Level Concatenated `E'_B` / `Dec16` Stage Proofs and Global `2^D`-Wire Lifting
@@ -23,7 +23,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -1476,4 +1476,4 @@ theorem shorDecLevel_mulVec_localStridePhaseState {L lv r : ℕ}
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

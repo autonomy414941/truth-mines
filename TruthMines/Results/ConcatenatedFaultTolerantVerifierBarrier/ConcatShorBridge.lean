@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.UnitaryMajorityDecoder
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.UnitaryMajorityDecoder
 
 /-!
 # Concatenated `[[9, 1, 3]]` Shor Sign Algebra, Non-Clifford Reflection, and `MAJ_3` Decoder Bridge
@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -333,4 +333,4 @@ theorem isWirePartitionLayer_shor9DecodeStepLayer {m : ℕ} (hm : Even m)
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

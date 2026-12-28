@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.ShorCSSCode
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.ShorCSSCode
 
 /-!
 # Zero-Ancilla Pure `2`-Qubit Unitary `MAJ_3^{⊗ s}` Tree Decoder and Disjoint-Gate Padding
@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -1747,4 +1747,4 @@ theorem abnCircuitRangeApply_maj3Tree {m s : ℕ} {leaf : Fin (3 ^ s) → Fin m}
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

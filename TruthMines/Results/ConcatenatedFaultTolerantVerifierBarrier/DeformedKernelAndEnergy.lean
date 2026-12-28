@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FaultTolerantVerifierBarrier.CoherentLightconeSoundness
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.CoherentLightconeSoundness
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.FrustrationFreeGroundState
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.BulkBellDistribution
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.RotatedBellEnergy
@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix ComplexOrder
 
-namespace TruthMines.Results.FaultTolerantVerifierBarrier
+namespace TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
 noncomputable section
 
@@ -4518,5 +4518,5 @@ theorem abnRescaledHParent_nonneg_and_ker {n D : ℕ} (hD : 0 < D) (a : ℕ)
 
 end
 
-end TruthMines.Results.FaultTolerantVerifierBarrier
+end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
 
