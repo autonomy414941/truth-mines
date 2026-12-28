@@ -380,7 +380,7 @@ A gauge-invariant continuous function represents a physical vector.
 [`LocalWilson/StrictTransfer.lean`](LocalWilson/StrictTransfer.lean) uses
 the one-link specialization of the same kernel to prove injectivity on
 completed spaces of gauge-invariant windows satisfying local Wilson
-resampling. The [infinite-volume application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
+resampling. The [infinite-volume application](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
 derives the resampling identity from the original periodic laws.
 
 [`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
@@ -573,14 +573,14 @@ and Phase Transitions*, Theorems 8.7 and 8.20). No gauge structure is used, so
 other lattice models can use the same file. The underlying estimate
 `FiniteRangeInteraction.exists_resampling` holds for Banach-valued functions and
 for averages inside a set of sites, uniformly in the coordinates outside it. The
-[strong-coupling area law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
+[strong-coupling area law](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
 applies it to one layer of parallel links at a time, with the rectangular loops on
 `ℤ⁴` of [`InfiniteWilsonLoop.lean`](InfiniteWilsonLoop.lean).
 
 [`LocalObservables.lean`](LocalObservables.lean) proves that continuous
 gauge-invariant observables of finitely many links are uniformly dense among
 those of a bounded time window, for any compact metrizable gauge group. The
-[strong-coupling Wilson gap](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
+[strong-coupling Wilson gap](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
 combines the two.
 
 ## Ranked-forest gauge fixing and periodic one-axis coarsening
@@ -921,7 +921,7 @@ the product of square roots of its link-representation dimensions; see
 [`BoundarySchwingerFamily.lean`](BoundarySchwingerFamily.lean) sample the existing
 time-zero field algebra with genuine Schwartz tests. They give an exact
 reflected integral and finite positive-time-window approximation; the
-[Wilson comparison](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
+[Wilson comparison](../../../Results/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
 uses the original thermodynamic Wilson law.
 
 ### Wilson gradient flow
