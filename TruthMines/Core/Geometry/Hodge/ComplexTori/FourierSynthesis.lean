@@ -141,7 +141,7 @@ theorem smooth_series_nat (n : ℕ) :
         exact weighted_derivative_summable l a k (h (k+1) (Nat.succ_le_succ hk))
       · exact hasFDerivAt_series l a hre h0 h1
 
-theorem smooth_series (l : ι → E →L[ℝ] ℂ) (a : ι → F)
+public theorem smooth_series (l : ι → E →L[ℝ] ℂ) (a : ι → F)
     (hre : ∀ i x, (l i x).re = 0)
     (h : ∀ n : ℕ, Summable fun i => ‖l i‖ ^ n * ‖a i‖) :
     ContDiff ℝ ∞ (fun x => ∑' i, term (l i) (a i) x) :=
@@ -150,7 +150,7 @@ theorem smooth_series (l : ι → E →L[ℝ] ℂ) (a : ι → F)
 -- Both the bounded contraction (r=0) and the differential symbol (r=1)
 -- preserve the class of rapidly summable coefficient sequences.
 omit [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F] [CompleteSpace F] in
-theorem periodic_series (l : ι → E →L[ℝ] ℂ) (a : ι → F) (v : E)
+public theorem periodic_series (l : ι → E →L[ℝ] ℂ) (a : ι → F) (v : E)
     (hv : ∀ i, Complex.exp (l i v) = 1) :
     ∀ x : E, (∑' i, term (l i) (a i) (x + v)) = ∑' i, term (l i) (a i) x := by
   intro x
@@ -322,11 +322,11 @@ public theorem weighted_phase_summable {F : Type*} [NormedAddCommGroup F] {a : (
         (norm_nonneg _)
     _ = _ := by rw [mul_pow, mul_assoc]
 
-theorem character_cover_modeLinear (m : ι → ℤ) (x : E) :
+public theorem character_cover_modeLinear (m : ι → ℤ) (x : E) :
     mFourier m (fourierCoordinateEquiv L b (proj L x)) = Complex.exp (modeLinear L b m x) := by
   simpa only [torusShift, one_smul, modeLinear_eq_weight] using character_shift_exp L b m x 1
 
-theorem exp_modeLinear_lattice (m : ι → ℤ) (v : E) (hv : v ∈ L) :
+public theorem exp_modeLinear_lattice (m : ι → ℤ) (v : E) (hv : v ∈ L) :
     Complex.exp (modeLinear L b m v) = 1 := by
   have hz : proj L v = 0 := by
     change (QuotientAddGroup.mk' L.toAddSubgroup) v = 0
