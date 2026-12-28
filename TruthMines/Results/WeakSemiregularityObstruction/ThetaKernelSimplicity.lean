@@ -206,7 +206,7 @@ private theorem ppavClosedEnd0_minusPart (z : bundleEndDolbeaultClosed L E 0 0)
     intro c
     by_cases hc : a=c
     · subst c
-      simp 
+      simp
     · simp [hc]
   change (∑ c : Fin 4, ∑ d : Fin 4, if a=c ∧ b=d then
     (ContinuousAlternatingMap.alternatizeUncurryFin
@@ -2916,6 +2916,68 @@ private theorem ppavAxisDual_traceMean (d:Fin 3→ℤ) (b:Fin 3→ℂ) (j k l:Fi
 
 
 
+private theorem ppavDoubleModeLinear_neg (m:ℤ×ℤ) :
+    d5DoubleModeLinear (-m)= -d5DoubleModeLinear m := by
+  rcases m with ⟨m,n⟩
+  simp [d5DoubleModeLinear]
+  ring
+
+private theorem ppavShiftWeight_neg (b:Fin 3→ℂ) (j:Fin 3) (m:ℤ×ℤ) :
+    ppavShiftWeight (-b) j (-m)= -ppavShiftWeight b j m := by
+  funext i
+  by_cases h:i=j <;> simp [ppavShiftWeight,h,ppavDoubleModeLinear_neg,add_comm]
+
+private theorem ppavTraceProduct_shift (d:Fin 3→ℤ) (j:Fin 3) (m:ℤ×ℤ)
+    (h:ppavFixedRectSections (-d)) (u:ppavFixedRectSections d) :
+    ppavTraceProduct d (ppavFixedChar (-d) j (-m) h) u=
+      ppavTraceProduct d h (ppavFixedChar d j (-m) u) := by
+  apply Subtype.ext
+  funext v
+  change (d5RectCharacter j (-m) v*h.val v)*u.val v=
+    h.val v*(d5RectCharacter j (-m) v*u.val v)
+  ring
+
+/-- Negative fixed-fiber exactness follows from annihilation against every
+genuine positive holomorphic dual on the resonant two-transverse shifts.
+The active Gaussian moments are detected by the exact square-integral
+identity, while nonresonant transverse modes have an explicit inverse. -/
+private theorem ppavFixedRect_negative_exact_of_dual (d:Fin 3→ℤ) (b:Fin 3→ℂ)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) (hdj:d j<0)
+    (hdk:d k=0) (hdl:d l=0)
+    (u:Fin 3→ppavFixedRectSections d)
+    (hu:∀ i q,ppavFixedRectD d b i (u q)=ppavFixedRectD d b q (u i))
+    (hdual:∀ mk ml:ℤ×ℤ,
+      let b':=ppavShiftWeight (ppavShiftWeight b k mk) l ml
+      b' k=0→b' l=0→
+      ∀ h:ppavFixedRectSections (-d),(∀ i,ppavFixedRectD (-d) (-b) i h=0)→
+        ppavTraceMean j k l (ppavTraceProduct d h (u j))=0) :
+    ∃ w:ppavFixedRectSections d,∀ i,ppavFixedRectD d b i w=u i := by
+  apply ppavFixedRect_transverse_reduce d b j k l hkl hdk hdl u hu
+  intro mk ml b' bK bL
+  let b₁:=ppavShiftWeight b k mk
+  let b₂:=ppavShiftWeight b₁ l ml
+  let u₁ i:=ppavFixedChar d k (-mk) (u i)
+  let u₂ i:=ppavFixedChar d l (-ml) (u₁ i)
+  have hc₁:=ppavFixedChar_closed d b k mk u hu
+  have hc₂:=ppavFixedChar_closed d b₁ l ml u₁ hc₁
+  apply ppavFixedRect_negative_exact d b₂ j k l hjk hjl hkl hdj hdk hdl bK bL u₂ hc₂
+  intro r
+  obtain ⟨H,hH,hm⟩:=ppavAxisDual_traceMean d b₂ j k l hjk hjl hkl hdj hdk hdl bK bL r (u₂ j)
+  let H₁:=ppavFixedChar (-d) l (-ml) H
+  let H₀:=ppavFixedChar (-d) k (-mk) H₁
+  have hH₁ (i:Fin 3):ppavFixedRectD (-d) (-b₁) i H₁=0 := by
+    change ppavFixedRectD (-d) (-b₁) i (ppavFixedChar (-d) l (-ml) H)=0
+    rw [ppavFixedChar_D,ppavShiftWeight_neg]
+    exact (congrArg (ppavFixedChar (-d) l (-ml)) (hH i)).trans (map_zero _)
+  have hH₀ (i:Fin 3):ppavFixedRectD (-d) (-b) i H₀=0 := by
+    change ppavFixedRectD (-d) (-b) i (ppavFixedChar (-d) k (-mk) H₁)=0
+    rw [ppavFixedChar_D,ppavShiftWeight_neg,hH₁,map_zero]
+  rw [←hm]
+  have he:=hdual mk ml bK bL H₀ hH₀
+  change ppavTraceMean j k l (ppavTraceProduct d (ppavFixedChar (-d) k (-mk)
+    (ppavFixedChar (-d) l (-ml) H)) (u j))=0 at he
+  rwa [ppavTraceProduct_shift,ppavTraceProduct_shift] at he
+
 end RectangularDualPairing
 
 section GenuineTracePairingEvaluation
@@ -3269,7 +3331,7 @@ private theorem ppavG0_off_incidence (r:Fin 6) (i:Fin 10)
     (h₁:d5BlockLabel i≠r) (h₂:d5BlockLabel i≠d5NodeNext r) (v:PV) :
     ppavG0 v r i=0 := by
   fin_cases r <;> fin_cases i <;>
-    first | contradiction | exact (h₁ (by decide)).elim | exact (h₂ (by decide)).elim | rfl
+    first | contradiction | rfl
 
 private theorem ppavActualTraceTerm_off_incidence (z:Z₀) (r:Fin 6) (a:Fin 3) (i:Fin 10)
     (h₁:d5BlockLabel i≠r) (h₂:d5BlockLabel i≠d5NodeNext r) :
@@ -3324,12 +3386,2064 @@ private theorem ppavActualTraceTerm_rest_zero (z:Z₀) (r n:Fin 6)
     · rw [ppavActualTraceTerm_off_incidence z r _ i h₁ h₂,map_zero]
 
 
+private theorem ppavActualTraceTerm_filter_zero (z:Z₀) (r n:Fin 6)
+    (hn:n=r∨n=d5NodeNext r)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    (∑ i∈Finset.univ.filter (fun i:Fin 10=>d5BlockLabel i=n),
+      ppavTraceMean j k l (ppavActualTraceTerm z r (d5ProbeDir n) i))=0 := by
+  have h:=congrArg (ppavTraceMean j k l) (ppavActualTraceTerm_sum z r (d5ProbeDir n))
+  rw [map_sum,map_zero] at h
+  rw [Finset.sum_filter]
+  convert h using 1
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases hi:d5BlockLabel i=n
+  · simp [hi]
+  · simp [hi,ppavActualTraceTerm_rest_zero z r n hn i hi j k l hjk hjl hkl]
+
+private theorem ppavBlockFilter4 (n:Fin 6) (hd:d5RectDegree n=4) :
+    Finset.univ.filter (fun i:Fin 10=>d5BlockLabel i=n)={d5RowStart n} := by
+  ext i
+  simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_singleton]
+  constructor
+  · intro hi
+    have h:=ppavBlockLabel_index i
+    rcases h with ⟨_,h⟩|⟨h',_⟩
+    · rwa [hi] at h
+    · rw [hi,hd] at h';norm_num at h'
+  · intro h
+    rw [h,d5RowStart_label]
+
+private theorem ppavBlockFilter2 (n:Fin 6) (hd:d5RectDegree n=2) :
+    Finset.univ.filter (fun i:Fin 10=>d5BlockLabel i=n)={d5RowPairIndex n 0,d5RowPairIndex n 1} := by
+  ext i
+  simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert,Finset.mem_singleton]
+  constructor
+  · intro hi
+    have h:=ppavBlockLabel_index i
+    rcases h with ⟨h',_⟩|⟨_,h⟩
+    · rw [hi,hd] at h';norm_num at h'
+    · rwa [hi] at h
+  · rintro (h|h) <;> rw [h,d5RowPairIndex_label n hd]
+
+private theorem ppavActualTraceTerm4_zero (z:Z₀) (r n:Fin 6)
+    (hn:n=r∨n=d5NodeNext r) (hd:d5RectDegree n=4)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    ppavTraceMean j k l (ppavActualTraceTerm z r (d5ProbeDir n) (d5RowStart n))=0 := by
+  simpa only [ppavBlockFilter4 n hd,Finset.sum_singleton] using ppavActualTraceTerm_filter_zero z r n hn j k l hjk hjl hkl
+
+private theorem ppavActualTraceTerm2_zero (z:Z₀) (r n:Fin 6)
+    (hn:n=r∨n=d5NodeNext r) (hd:d5RectDegree n=2)
+    (j k l:Fin 3) (hjk:j≠k) (hjl:j≠l) (hkl:k≠l) :
+    ppavTraceMean j k l (ppavActualTraceTerm z r (d5ProbeDir n) (d5RowPairIndex n 0))+
+      ppavTraceMean j k l (ppavActualTraceTerm z r (d5ProbeDir n) (d5RowPairIndex n 1))=0 := by
+  have he:d5RowPairIndex n 0≠d5RowPairIndex n 1 := by fin_cases n <;> decide
+  simpa only [ppavBlockFilter2 n hd,Finset.sum_pair he] using ppavActualTraceTerm_filter_zero z r n hn j k l hjk hjl hkl
+
+private theorem ppavGermLift_D_zero (d:Fin 3→ℤ) (p:PV) (b:Fin 3→PV→ℂ)
+    (U:Set PV) (hU:IsOpen U) (hp:p∈U) (hb:∀ i,d5CoeffSmooth U (b i))
+    (f:ppavFixedRectSections d) (hf:∀ i,ppavFixedRectD d (fun j=>b j p) i f=0)
+    (i:Fin 3) :
+    d5RectValue d p (d5RectGermD d b i p U hU hp (hb i) (ppavRectLiftGerm d p f))=0 := by
+  have h:=ppavRectFiberSection_D d p b U hU hp hb i (ppavRectLiftGerm d p f)
+  rw [ppavRectLiftGerm_value,hf i] at h
+  exact congrArg Subtype.val h
+
+private theorem ppavGBlock4_fixed (r n:Fin 6) (hd:d5RectDegree n=4) :
+    let p:=d5NodePointB r
+    let f:=ppavRectLiftGerm (d5RectBlockDegree n) p (ppavGBlock r n (d5RowStart n) (d5RowStart_label n))
+    d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectGermDeck n L p) f=f := by
+  let p:=d5NodePointB r
+  let f:=ppavGBlock r n (d5RowStart n) (d5RowStart_label n)
+  exact d5ActualBlock4Original_mk n p hd isOpen_univ (Set.mem_univ p)
+    (f:=fun _=>f.val) (d5RectConstantFamily_OK _ f.property.1 f.property.2)
+    (fun _ _ L v=>ppavGBlock4_deck r n hd L v)
+
+private theorem ppavGBlock2_fixed (r n:Fin 6) (hd:d5RectDegree n=2) :
+    let p:=d5NodePointB r
+    let f:=ppavRectLiftGerm (d5RectBlockDegree n) p (ppavGBlock r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0))
+    let g:=ppavRectLiftGerm (d5RectBlockDegree n) p (ppavGBlock r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1))
+    d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectPairDeck n L p) (f,g)=(f,g) := by
+  let p:=d5NodePointB r
+  let f:=ppavGBlock r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0)
+  let g:=ppavGBlock r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1)
+  exact d5ActualPairOriginal_mk n p hd isOpen_univ (Set.mem_univ p)
+    (f:=fun _=>f.val) (g:=fun _=>g.val)
+    (d5RectConstantFamily_OK _ f.property.1 f.property.2)
+    (d5RectConstantFamily_OK _ g.property.1 g.property.2)
+    (fun _ _ L=>ppavGBlock2_deck r n hd L)
+
+private theorem ppavGNormalized_nonzero (r n:Fin 6) (hn:n=r∨n=d5NodeNext r) :
+    ppavGNormalized r (d5RowStart n)≠0 := by
+  obtain ⟨v,hv⟩:=d5G0_incident_row_nonzero r n hn
+  intro h
+  have ht:=ppavGNormalized_product r (d5RowStart n) v
+  rw [h,Pi.zero_apply,mul_zero] at ht
+  exact hv ht.symm
+
+
+private theorem ppavTraceEval_value_smul (d:Fin 3→ℤ) (p:PV) (j k l:Fin 3)
+    (u:ppavFixedRectSections (-d)) (x y:↥(d5RectSectionGerm d p)) (a:ℂ)
+    (h:d5RectValue d p x=a • d5RectValue d p y) :
+    ppavTraceEval d p j k l u x=a*ppavTraceEval d p j k l u y := by
+  have he:ppavRectFiberSection d p x=a • ppavRectFiberSection d p y:=Subtype.ext h
+  change ((ppavTraceMean j k l).comp (ppavTraceProductLinear d u)) (ppavRectFiberSection d p x)=_
+  rw [he,map_smul]
+  rfl
+
+private theorem ppavTraceEval_value_zero (d:Fin 3→ℤ) (p:PV) (j k l:Fin 3)
+    (u:ppavFixedRectSections (-d)) (x:↥(d5RectSectionGerm d p))
+    (h:d5RectValue d p x=0) :
+    ppavTraceEval d p j k l u x=0 := by
+  have he:ppavRectFiberSection d p x=0:=Subtype.ext h
+  change ((ppavTraceMean j k l).comp (ppavTraceProductLinear d u)) (ppavRectFiberSection d p x)=_
+  rw [he,map_zero]
+
+private theorem ppavTraceEvalPair_value_smul (n:Fin 6) (p:PV) (j k l:Fin 3)
+    (u v:ppavFixedRectSections (-(d5RectBlockDegree n))) (x y:d5BlockSection n p×d5BlockSection n p)
+    (a:ℂ) (h:d5RectPairValue n p x=a • d5RectPairValue n p y) :
+    ppavTraceEvalPair n p j k l u v x=a*ppavTraceEvalPair n p j k l u v y := by
+  change ppavTraceEval _ p j k l u x.1+ppavTraceEval _ p j k l v x.2=
+    a*(ppavTraceEval _ p j k l u y.1+ppavTraceEval _ p j k l v y.2)
+  rw [ppavTraceEval_value_smul _ _ _ _ _ u x.1 y.1 a (congrArg Prod.fst h),
+    ppavTraceEval_value_smul _ _ _ _ _ v x.2 y.2 a (congrArg Prod.snd h),mul_add]
+
+private theorem ppavTraceEvalPair_value_zero (n:Fin 6) (p:PV) (j k l:Fin 3)
+    (u v:ppavFixedRectSections (-(d5RectBlockDegree n))) (x:d5BlockSection n p×d5BlockSection n p)
+    (h:d5RectPairValue n p x=0) :
+    ppavTraceEvalPair n p j k l u v x=0 := by
+  change ppavTraceEval _ p j k l u x.1+ppavTraceEval _ p j k l v x.2=0
+  rw [ppavTraceEval_value_zero _ _ _ _ _ u x.1 (congrArg Prod.fst h),
+    ppavTraceEval_value_zero _ _ _ _ _ v x.2 (congrArg Prod.snd h),add_zero]
+
+private theorem ppavNonincidentSign (r n:Fin 6) (k l:Fin 3)
+    (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (mk ml:ℤ×ℤ)
+    (hK:d5BlockWeight n k (d5NodePointB r)+d5DoubleModeLinear mk=0)
+    (hL:d5BlockWeight n l (d5NodePointB r)+d5DoubleModeLinear ml=0)
+    (hn:¬(n=r∨n=d5NodeNext r)) :
+    d5BlockSign n k l mk ml (d5RealPair k l hkl)≠1 := by
+  intro hs
+  have hsk:‖d5BlockWeight n k (d5NodePointB r)+d5DoubleModeLinear mk‖<3*Real.pi/2:=by rw [hK,norm_zero];positivity
+  have hsl:‖d5BlockWeight n l (d5NodePointB r)+d5DoubleModeLinear ml‖<3*Real.pi/2:=by rw [hL,norm_zero];positivity
+  have hSup: d5ActualCurveSupport n (d5NodePointB r):=
+    (d5ProbeSupport_small_iff n (d5NodePointB r) k l hk hl hkl mk ml hsk hsl).mpr ⟨hK,hL,hs⟩
+  have hNode:d5ActualNodeSupport r (d5NodePointB r):=by
+    unfold d5ActualNodeSupport
+    rw [sub_self]
+    exact d5NormalizedDualPeriod_zero
+  exact hn ((d5ActualNode_support_iff r n _ hNode).mp hSup)
+
+private theorem ppavMeanClosed4 (n:Fin 6) (p:PV) (i:Fin 3)
+    (x:d5BlockSection n p) (hx:d5RectValue (d5RectBlockDegree n) p (d5BlockGermD n p i x)=0) :
+    d5RectValue (d5RectBlockDegree n) p
+      (d5BlockGermD n p i (d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectGermDeck n L p) x))=0 := by
+  rw [←d5GaussianDeckMean_comm _ _ _ (d5BlockGermD_deck n p i)]
+  have h:=d5RectValue_deckMean_congr n p (y:=0) (x:=d5BlockGermD n p i x) (hx.trans (d5RectValue_zero _ _).symm)
+  rwa [map_zero,d5RectValue_zero] at h
+
+private theorem ppavMeanClosed2 (n:Fin 6) (p:PV) (i:Fin 3)
+    (x:d5BlockSection n p×d5BlockSection n p) (hx:d5RectPairValue n p (d5BlockPairD n p i x)=0) :
+    d5RectPairValue n p (d5BlockPairD n p i (d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectPairDeck n L p) x))=0 := by
+  rw [←d5GaussianDeckMean_comm _ _ _ (d5BlockPairD_deck n p i)]
+  have h:=d5RectPairValue_deckMean_congr n p (y:=0) (x:=d5BlockPairD n p i x) hx
+  rw [map_zero] at h
+  exact h
+
+
+set_option maxHeartbeats 1800000 in
+private theorem ppavActualBlockDual_zero4 (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=4)
+    (k l:Fin 3) (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (mk ml:ℤ×ℤ)
+    (hK:d5BlockWeight n k (d5NodePointB r)+d5DoubleModeLinear mk=0)
+    (hL:d5BlockWeight n l (d5NodePointB r)+d5DoubleModeLinear ml=0)
+    (h:ppavFixedRectSections (d5RectBlockDegree n))
+    (hh:∀ i,ppavFixedRectD (d5RectBlockDegree n) (fun j=>d5BlockWeight n j (d5NodePointB r)) i h=0) :
+    ppavTraceMean (d5ProbeDir n) k l (ppavTraceProduct (d5RectBlockDegree n) (ppavUBlock z r n (d5RowStart n) (d5RowStart_label n) (d5ProbeDir n)) h)=0 := by
+  let p:=d5NodePointB r
+  let d:=d5RectBlockDegree n
+  let T:=(fun L=>d5RectGermDeck n L p)
+  let Q:=d5GaussianDeckMean (d5RectHalfScalar p) T
+  let x₀:d5BlockSection n p:=ppavRectLiftGerm d p h
+  let y₀:d5BlockSection n p:=ppavRectLiftGerm d p (ppavGBlock r n (d5RowStart n) (d5RowStart_label n))
+  let x:↥(d5FixedSubmodule Q):=⟨Q x₀,d5GaussianDeckMean_idem _ (d5RectHalfScalar_add p) T
+    (d5RectGermDeck_zero n p) (fun L L'=>d5RectGermDeck_add_degree4 hd L L' p)
+    (fun i=>d5RectGermDeck_evenX n i p) (fun i=>d5RectGermDeck_evenY n i p) x₀⟩
+  let y:↥(d5FixedSubmodule Q):=⟨y₀,ppavGBlock4_fixed r n hd⟩
+  have hx₀ (i:Fin 3):d5RectValue d p (d5BlockGermD n p i x₀)=0:=
+    ppavGermLift_D_zero d p (d5BlockWeight n) Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) h hh i
+  have hx (i:Fin 3):d5RectValue d p (d5BlockGermD n p i x.val)=0:=
+    ppavMeanClosed4 n p i x₀ (hx₀ i)
+  have hy (i:Fin 3):d5RectValue d p (d5BlockGermD n p i y.val)=0:=
+    ppavGermLift_D_zero d p (d5BlockWeight n) Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) _ (ppavGBlock_closed r n (d5RowStart n) (d5RowStart_label n)) i
+  have hk':d5BlockShiftWeight (d5BlockWeight n) k l mk ml k p=0 :=
+    (d5ShiftedBlockWeight_left _ _ _ hkl _ _ _).trans hK
+  have hl':d5BlockShiftWeight (d5BlockWeight n) k l mk ml l p=0 :=
+    (d5ShiftedBlockWeight_right _ _ _ hkl _ _ _).trans hL
+  have hLine:=ppavActualPositive4_fibers n p k l hk hl hkl
+    (d5RectBlockDegree_flat n k (Ne.symm hk)) (d5RectBlockDegree_flat n l (Ne.symm hl))
+    (d5BlockWeight n) mk ml Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) hd hk' hl' x y hx hy
+  let u:=ppavUBlock z r n (d5RowStart n) (d5RowStart_label n) (d5ProbeDir n)
+  let F:=ppavTraceEval d p (d5ProbeDir n) k l u
+  have hF:F x.val=F x₀:=
+    ppavTraceEval_average p F T (ppavTraceEval_deck4 n p _ _ _ hk hl hkl u (ppavUBlock4_deck z r n hd (d5ProbeDir n))) x₀
+  suffices he:F x.val=0 by
+    rw [hF] at he
+    exact he
+  by_cases hn:n=r∨n=d5NodeNext r
+  · have hyNe:d5RectValue d p y.val≠0 := by exact ppavGNormalized_nonzero r n hn
+    obtain ⟨a,ha⟩:=hLine.2 hyNe
+    have he:= ppavTraceEval_value_smul d p (d5ProbeDir n) k l u x.val y.val a ha
+    change F x.val=a*F y.val at he
+    rw [he]
+    have hz:F y.val=0:=by
+      exact ppavActualTraceTerm4_zero z r n hn hd _ _ _ hk hl hkl
+    rw [hz,mul_zero]
+  · exact ppavTraceEval_value_zero d p _ _ _ u _ (hLine.1 (ppavNonincidentSign r n k l hk hl hkl mk ml hK hL hn))
+
+set_option maxHeartbeats 1800000 in
+private theorem ppavActualBlockDual_zero2 (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=2)
+    (k l:Fin 3) (hk:d5ProbeDir n≠k) (hl:d5ProbeDir n≠l) (hkl:k≠l)
+    (mk ml:ℤ×ℤ)
+    (hK:d5BlockWeight n k (d5NodePointB r)+d5DoubleModeLinear mk=0)
+    (hL:d5BlockWeight n l (d5NodePointB r)+d5DoubleModeLinear ml=0)
+    (h h₂:ppavFixedRectSections (d5RectBlockDegree n))
+    (hh:∀ i,ppavFixedRectD (d5RectBlockDegree n) (fun j=>d5BlockWeight n j (d5NodePointB r)) i h=0)
+    (hh₂:∀ i,ppavFixedRectD (d5RectBlockDegree n) (fun j=>d5BlockWeight n j (d5NodePointB r)) i h₂=0) :
+    ppavTraceMean (d5ProbeDir n) k l (ppavTraceProduct (d5RectBlockDegree n) (ppavUBlock z r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0) (d5ProbeDir n)) h)+ppavTraceMean (d5ProbeDir n) k l (ppavTraceProduct (d5RectBlockDegree n) (ppavUBlock z r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1) (d5ProbeDir n)) h₂)=0 := by
+  let p:=d5NodePointB r
+  let d:=d5RectBlockDegree n
+  let T:=(fun L=>d5RectPairDeck n L p)
+  let Q:=d5GaussianDeckMean (d5RectHalfScalar p) T
+  let x₀:d5BlockSection n p×d5BlockSection n p:=(ppavRectLiftGerm d p h,ppavRectLiftGerm d p h₂)
+  let y₀:d5BlockSection n p×d5BlockSection n p:=(ppavRectLiftGerm d p (ppavGBlock r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0)),ppavRectLiftGerm d p (ppavGBlock r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1)))
+  let x:↥(d5FixedSubmodule Q):=⟨Q x₀,d5GaussianDeckMean_idem _ (d5RectHalfScalar_add p) T
+    (d5RectPairDeck_zero n p) (fun L L'=>d5RectPairDeck_add hd L L' p)
+    (fun i=>d5RectPairDeck_evenX n i p) (fun i=>d5RectPairDeck_evenY n i p) x₀⟩
+  let y:↥(d5FixedSubmodule Q):=⟨y₀,ppavGBlock2_fixed r n hd⟩
+  have hx₀ (i:Fin 3):d5RectPairValue n p (d5BlockPairD n p i x₀)=0:=
+    Prod.ext (ppavGermLift_D_zero d p (d5BlockWeight n) Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) h hh i) (ppavGermLift_D_zero d p (d5BlockWeight n) Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) h₂ hh₂ i)
+  have hx (i:Fin 3):d5RectPairValue n p (d5BlockPairD n p i x.val)=0:=
+    ppavMeanClosed2 n p i x₀ (hx₀ i)
+  have hy (i:Fin 3):d5RectPairValue n p (d5BlockPairD n p i y.val)=0:=
+    Prod.ext (ppavGermLift_D_zero d p (d5BlockWeight n) Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) _ (ppavGBlock_closed r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0)) i) (ppavGermLift_D_zero d p (d5BlockWeight n) Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) _ (ppavGBlock_closed r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1)) i)
+  have hk':d5BlockShiftWeight (d5BlockWeight n) k l mk ml k p=0 :=
+    (d5ShiftedBlockWeight_left _ _ _ hkl _ _ _).trans hK
+  have hl':d5BlockShiftWeight (d5BlockWeight n) k l mk ml l p=0 :=
+    (d5ShiftedBlockWeight_right _ _ _ hkl _ _ _).trans hL
+  have hLine:=ppavActualPositive2_fibers n p k l hk hl hkl
+    (d5RectBlockDegree_flat n k (Ne.symm hk)) (d5RectBlockDegree_flat n l (Ne.symm hl))
+    (d5BlockWeight n) mk ml Set.univ isOpen_univ (Set.mem_univ p) (d5BlockWeight_smooth n) hd hk' hl' x y hx hy
+  let u:=ppavUBlock z r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0) (d5ProbeDir n)
+  let u₂:=ppavUBlock z r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1) (d5ProbeDir n)
+  let F:=ppavTraceEvalPair n p (d5ProbeDir n) k l u u₂
+  have hF:F x.val=F x₀:=
+    ppavTraceEval_average p F T (ppavTraceEvalPair_deck n p _ _ _ hk hl hkl u u₂ (ppavUBlock2_deck z r n hd (d5ProbeDir n))) x₀
+  suffices he:F x.val=0 by
+    rw [hF] at he
+    exact he
+  by_cases hn:n=r∨n=d5NodeNext r
+  · have hyNe:d5RectPairValue n p y.val≠0 := by exact fun he=>ppavGNormalized_nonzero r n hn (congrArg Prod.fst he)
+    obtain ⟨a,ha⟩:=hLine.2 hyNe
+    have he:= ppavTraceEvalPair_value_smul n p (d5ProbeDir n) k l u u₂ x.val y.val a ha
+    change F x.val=a*F y.val at he
+    rw [he]
+    have hz:F y.val=0:=by
+      exact ppavActualTraceTerm2_zero z r n hn hd _ _ _ hk hl hkl
+    rw [hz,mul_zero]
+  · exact ppavTraceEvalPair_value_zero n p _ _ _ u u₂ _ (hLine.1 (ppavNonincidentSign r n k l hk hl hkl mk ml hK hL hn))
+
+
+private def ppavRectNegNeg (d:Fin 3→ℤ) (f:ppavFixedRectSections (-(-d))) :
+    ppavFixedRectSections d :=
+  ⟨f.val,f.property.1,by simpa only [neg_neg] using f.property.2⟩
+
+private theorem ppavRectNegNeg_closed (d:Fin 3→ℤ) (b:Fin 3→ℂ)
+    (f:ppavFixedRectSections (-(-d))) (h:∀ i,ppavFixedRectD (-(-d)) (-(-b)) i f=0) :
+    ∀ i,ppavFixedRectD d b i (ppavRectNegNeg d f)=0 := by
+  intro i
+  apply Subtype.ext
+  funext v
+  have hv:=congrArg (fun f:ppavFixedRectSections (-(-d))=>f.val v) (h i)
+  rw [ppavFixedRectD_apply] at hv
+  change d5RectD i f.val v + _ * f.val v=0
+  change _=0 at hv
+  simpa only [neg_neg] using hv
+
+private theorem ppavRectNegNeg_product (d:Fin 3→ℤ) (h:ppavFixedRectSections (-(-d)))
+    (u:ppavFixedRectSections (-d)) :
+    ppavTraceProduct (-d) h u=ppavTraceProduct d u (ppavRectNegNeg d h) :=
+  Subtype.ext (funext fun v=>mul_comm (h.val v) (u.val v))
+
+set_option maxHeartbeats 1600000 in
+private theorem ppavActualNegativeBlock_exact (z:Z₀) (r n:Fin 6) (i:Fin 10) (hi:d5BlockLabel i=n) :
+    ∃ w:ppavFixedRectSections (-(d5RectBlockDegree n)),
+    ∀ a,ppavFixedRectD (-(d5RectBlockDegree n)) (-(fun j=>d5BlockWeight n j (d5NodePointB r))) a w=
+      ppavUBlock z r n i hi a := by
+  let j:=d5ProbeDir n
+  let k:=j+1
+  let l:=j+2
+  have hjk:j≠k:=(by decide : ∀ a:Fin 3,a≠a+1) j
+  have hjl:j≠l:=(by decide : ∀ a:Fin 3,a≠a+2) j
+  have hkl:k≠l:=(by decide : ∀ a:Fin 3,a+1≠a+2) j
+  let d:=d5RectBlockDegree n
+  let b:=fun j=>d5BlockWeight n j (d5NodePointB r)
+  let u:=ppavUBlock z r n i hi
+  have hd:(-d) j<0:=by
+    change -(d5RectBlockDegree n (d5ProbeDir n))<0
+    rw [d5RectBlockDegree_active]
+    exact neg_neg_of_pos (d5RectDegree_pos n)
+  have hk:(-d) k=0:=by simp [d,d5RectBlockDegree_flat n k (Ne.symm hjk)]
+  have hl:(-d) l=0:=by simp [d,d5RectBlockDegree_flat n l (Ne.symm hjl)]
+  apply ppavFixedRect_negative_exact_of_dual (-d) (-b) j k l hjk hjl hkl hd hk hl u
+    (ppavUBlock_closed z r n i hi)
+  intro mk ml b' bK bL H hH
+  let h:=ppavRectNegNeg d H
+  have hh:=ppavRectNegNeg_closed d b H hH
+  rw [ppavRectNegNeg_product]
+  have K: b k+d5DoubleModeLinear (-mk)=0 := by
+    change ppavShiftWeight (ppavShiftWeight (-b) k mk) l ml k=0 at bK
+    rw [ppavShiftWeight_other _ _ _ _ hkl,ppavShiftWeight_self] at bK
+    simp only [Pi.neg_apply] at bK
+    rw [ppavDoubleModeLinear_neg]
+    linear_combination -bK
+  have L: b l+d5DoubleModeLinear (-ml)=0 := by
+    change ppavShiftWeight (ppavShiftWeight (-b) k mk) l ml l=0 at bL
+    rw [ppavShiftWeight_self,ppavShiftWeight_other _ _ _ _ (Ne.symm hkl)] at bL
+    simp only [Pi.neg_apply] at bL
+    rw [ppavDoubleModeLinear_neg]
+    linear_combination -bL
+  have hs:=ppavBlockLabel_index i
+  rw [hi] at hs
+  rcases hs with ⟨hd',hi'⟩|⟨hd',hi'⟩
+  · subst i
+    exact ppavActualBlockDual_zero4 z r n hd' k l hjk hjl hkl (-mk) (-ml) K L h hh
+  · rcases hi' with hi'|hi'
+    · subst i
+      have he:=ppavActualBlockDual_zero2 z r n hd' k l hjk hjl hkl (-mk) (-ml) K L h 0 hh (fun a=>map_zero _)
+      have hzero: ppavTraceProduct d (ppavUBlock z r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd' 1) j) 0=0:=by
+        apply Subtype.ext;funext v;exact mul_zero _
+      rwa [hzero,map_zero,add_zero] at he
+    · subst i
+      have he:=ppavActualBlockDual_zero2 z r n hd' k l hjk hjl hkl (-mk) (-ml) K L 0 h (fun a=>map_zero _) hh
+      have hzero: ppavTraceProduct d (ppavUBlock z r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd' 0) j) 0=0:=by
+        apply Subtype.ext;funext v;exact mul_zero _
+      rwa [hzero,map_zero,zero_add] at he
+
+
 end ActualBlockTrace
 
+section NegativeDeckDescent
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "Z₀" => bundleEndDolbeaultClosed d5CentralLatticeSubmodule (ppavWitnessBundle 3 (le_refl 3)) 0 0
+
+private def ppavRectConj (d:Fin 3→ℤ) :
+    ppavFixedRectSections d→ₛₗ[starRingEnd ℂ]ppavFixedRectSections (-d) where
+  toFun f:=⟨fun v=>conj (f.val v),Complex.conjCLE.contDiff.comp f.property.1,by
+    constructor
+    · intro i v
+      change conj (f.val (v+Pi.single i (2:ℂ)))=conj (f.val v)
+      rw [f.property.2.1]
+    · intro i v
+      change conj (f.val (v+Pi.single i (2*Complex.I)))=_
+      rw [f.property.2.2,map_mul,ppavAxisPhase_conj]
+      rfl⟩
+  map_add' x y:=by apply Subtype.ext;funext v;exact map_add _ _ _
+  map_smul' a x:=by apply Subtype.ext;funext v;exact map_mul _ _ _
+
+private def ppavRectConjBack (d:Fin 3→ℤ) (f:ppavFixedRectSections (-d)) :
+    ppavFixedRectSections d :=
+  ppavRectNegNeg d (ppavRectConj (-d) f)
+
+private theorem ppavRectConjBack_inverse (d:Fin 3→ℤ) (f:ppavFixedRectSections (-d)) :
+    ppavRectConj d (ppavRectConjBack d f)=f :=
+  Subtype.ext (funext fun v=>Complex.conj_conj (f.val v))
+
+private theorem ppavNegDeckScalar_D (n:Fin 6) (L:LL) (j:Fin 3) (v:PV) :
+    d5RectD j (fun v=>conj (d5RectDeckScalar n L v)) v=
+      -(Real.pi:ℂ)*(d5RectBlockDegree n j:ℂ)*(ppavLatticeS L j:ℂ)*conj (d5RectDeckScalar n L v) := by
+  let s:=d5RectDeckScalar n L
+  have hs:ContDiff ℝ ∞ s:=d5RectDeckScalar_smooth n L
+  have h:=d5RectD_mul j ((Complex.conjCLE.contDiff.comp hs).differentiable (by simp) v)
+    (hs.differentiable (by simp) v)
+  change d5RectD j (fun v=>conj (s v)*s v) v=conj (s v)*d5RectD j s v+s v*d5RectD j (fun v=>conj (s v)) v at h
+  rw [show (fun v=>conj (s v)*s v)=fun _=>1 from funext (ppavRectDeckScalar_unit n L)] at h
+  change d5RectD j (fun _:PV=>1) v=_ at h
+  have h1:d5RectD j (fun _:PV=>1) v=0:=by simp [d5RectD]
+  rw [h1] at h
+  change 0=conj (s v)*d5RectD j s v+s v*d5RectD j (fun v=>conj (s v)) v at h
+  unfold s at h
+  rw [d5RectDeckScalar_D] at h
+  apply mul_right_cancel₀ (show d5RectDeckScalar n L v≠0 from by
+    intro h0
+    have h:=ppavRectDeckScalar_unit n L v
+    rw [h0,mul_zero] at h
+    exact zero_ne_one h)
+  linear_combination -h
+
+private theorem ppavNegDeck_D (n:Fin 6) (b:Fin 3→ℂ) (L:LL) (j:Fin 3)
+    (f:PV→ℂ) (hf:ContDiff ℝ ∞ f) (v:PV) :
+    d5RectD j (fun w=>conj (d5RectDeckScalar n L w)*f (w+ppavZCoord L.val)) v+
+      (2*(Real.pi:ℂ)*((-(d5RectBlockDegree n)) j:ℂ)*(d5RectY v j:ℂ)+b j)*
+        (conj (d5RectDeckScalar n L v)*f (v+ppavZCoord L.val))=
+    conj (d5RectDeckScalar n L v)*
+      (d5RectD j f (v+ppavZCoord L.val)+
+        (2*(Real.pi:ℂ)*((-(d5RectBlockDegree n)) j:ℂ)*(d5RectY (v+ppavZCoord L.val) j:ℂ)+b j)*
+          f (v+ppavZCoord L.val)) := by
+  have hS:ContDiff ℝ ∞ (fun w=>conj (d5RectDeckScalar n L w)):=
+    Complex.conjCLE.contDiff.comp (d5RectDeckScalar_smooth n L)
+  have hft:DifferentiableAt ℝ (fun w:PV=>f (w+ppavZCoord L.val)) v:=
+    (hf.differentiable (by simp) _).comp v (differentiableAt_id.add_const _)
+  rw [d5RectD_mul j (hS.differentiable (by simp) v) hft,
+    ppavNegDeckScalar_D,←d5RectD_translate j f v (ppavZCoord L.val) (hf.differentiable (by simp) _),
+    d5RectY_lattice]
+  simp only [Pi.neg_apply,Int.cast_neg,Complex.ofReal_add,Complex.ofReal_div,Complex.ofReal_intCast,Complex.ofReal_ofNat]
+  ring
+
+private def ppavNegFiberD (n:Fin 6) (p:PV) (b:Fin 3→ℂ) (j:Fin 3) :
+    d5BlockSection n p→ₛₗ[(starRingEnd ℂ).comp (d5CoeffValue p)]ppavFixedRectSections (-(d5RectBlockDegree n)) :=
+  {toFun:=fun x=>ppavFixedRectD (-(d5RectBlockDegree n)) b j
+      (ppavRectConj (d5RectBlockDegree n) (ppavRectFiberSection (d5RectBlockDegree n) p x))
+   map_add':=fun x y=>by rw [map_add,map_add,map_add]
+   map_smul':=fun a x=>by rw [map_smulₛₗ,map_smulₛₗ,map_smul];rfl}
+
+private theorem ppavNegFiberD_deck4 (n:Fin 6) (p:PV) (b:Fin 3→ℂ) (j:Fin 3)
+    (x:d5BlockSection n p) (L:LL) (v:PV) :
+    (ppavNegFiberD n p b j (d5RectGermDeck n L p x)).val v=
+      conj (d5RectDeckScalar n L v)*(ppavNegFiberD n p b j x).val (v+ppavZCoord L.val) := by
+  let f:=ppavRectConj (d5RectBlockDegree n) (ppavRectFiberSection (d5RectBlockDegree n) p x)
+  have he:(ppavRectConj (d5RectBlockDegree n) (ppavRectFiberSection _ p (d5RectGermDeck n L p x))).val=
+      (fun w=>conj (d5RectDeckScalar n L w)*f.val (w+ppavZCoord L.val)):=by
+    funext w
+    change conj (d5RectValue _ p (d5RectGermDeck n L p x) w)=conj (d5RectDeckScalar n L w)*conj (d5RectValue _ p x (w+ppavZCoord L.val))
+    rw [d5RectValue_deck,map_mul]
+  change d5RectD j (ppavRectConj (d5RectBlockDegree n) (ppavRectFiberSection _ p (d5RectGermDeck n L p x))).val v+_ * _=_
+  rw [he]
+  exact ppavNegDeck_D n b L j f.val f.property.1 v
+
+private theorem ppavNegFiberD_average {M X:Type} (p:PV)
+    [AddCommGroup M] [Module (d5CoeffGerm p) M] [AddCommGroup X] [Module ℂ X]
+    (F:M→ₛₗ[(starRingEnd ℂ).comp (d5CoeffValue p)]X) (T:LL→M→ₗ[d5CoeffGerm p]M)
+    (u:X) (hinv:∀ L x,F x=u→F (T L x)=u) (x:M) (hx:F x=u) :
+    F (d5GaussianDeckMean (d5RectHalfScalar p) T x)=u := by
+  have he (L:LL) (w:M) (hw:F w=u):F (d5InvolutionMean (d5RectHalfScalar p) (T L) w)=u:=by
+    rw [d5InvolutionMean_apply,map_smulₛₗ,map_add,hw,hinv L w hw]
+    change conj (d5CoeffValue p (d5RectHalfScalar p)) • (u+u)=u
+    rw [d5RectHalfScalar,d5RectValue_constScalar]
+    rw [show conj ((1/2:ℂ))=1/2 by simp only [map_div₀,map_one,map_ofNat],smul_add,←add_smul]
+    norm_num
+  rw [d5GaussianDeckMean,d5ThreeDeckMean]
+  exact he _ _ (he _ _ (he _ _ hx))
+
+
+private def ppavNegFiberPairD (n:Fin 6) (p:PV) (b:Fin 3→ℂ) (j:Fin 3) :
+    (d5BlockSection n p×d5BlockSection n p)→ₛₗ[(starRingEnd ℂ).comp (d5CoeffValue p)]
+      (ppavFixedRectSections (-(d5RectBlockDegree n))×ppavFixedRectSections (-(d5RectBlockDegree n))) :=
+  {toFun:=fun x=>(ppavNegFiberD n p b j x.1,ppavNegFiberD n p b j x.2)
+   map_add':=fun _ _=>Prod.ext (map_add _ _ _) (map_add _ _ _)
+   map_smul':=fun _ _=>Prod.ext (map_smulₛₗ _ _ _) (map_smulₛₗ _ _ _)}
+
+private theorem ppavNegFiberPairD_deck (n:Fin 6) (p:PV) (b:Fin 3→ℂ) (j:Fin 3)
+    (u₁ u₂:ppavFixedRectSections (-(d5RectBlockDegree n)))
+    (hu:∀ L:LL,d5RectPairDeckFun n L (fun v=>conj (u₁.val v)) (fun v=>conj (u₂.val v))=
+      ((fun v=>conj (u₁.val v)),(fun v=>conj (u₂.val v))))
+    (L:LL) (x:d5BlockSection n p×d5BlockSection n p)
+    (hx:ppavNegFiberPairD n p b j x=(u₁,u₂)) :
+    ppavNegFiberPairD n p b j (d5RectPairDeck n L p x)=(u₁,u₂) := by
+  have hx₁:ppavNegFiberD n p b j x.1=u₁:=congrArg Prod.fst hx
+  have hx₂:ppavNegFiberD n p b j x.2=u₂:=congrArg Prod.snd hx
+  apply Prod.ext <;> apply Subtype.ext <;> funext v
+  all_goals
+    have h₁:=congrArg (fun z:(PV→ℂ)×(PV→ℂ)=>conj (z.1 v)) (hu L)
+    have h₂:=congrArg (fun z:(PV→ℂ)×(PV→ℂ)=>conj (z.2 v)) (hu L)
+    unfold d5RectPairDeckFun at h₁ h₂
+    change (ppavNegFiberD n p b j _).val v=_
+    unfold d5RectPairDeck
+    by_cases h:ppavLatticeS L (d5ProbeDir n)%2=0
+    · simp only [h,ite_true,map_mul,Complex.conj_conj] at h₁ h₂
+      simp only [h,ite_true,LinearMap.coe_mk,AddHom.coe_mk]
+      first
+      | rw [ppavNegFiberD_deck4,hx₁];exact h₁
+      | rw [map_smulₛₗ,show d5RectParity n L p=d5RectConstScalar p ((-1:ℂ)^(ppavLatticeM L (d5ProbeDir n))) from rfl]
+        change conj (d5CoeffValue p (d5RectConstScalar p _))*(ppavNegFiberD n p b j _).val v=_
+        rw [d5RectValue_constScalar,ppavNegFiberD_deck4,hx₂];exact h₂
+    · simp only [h,ite_false,map_mul,Complex.conj_conj] at h₁ h₂
+      simp only [h,ite_false,LinearMap.coe_mk,AddHom.coe_mk]
+      first
+      | rw [map_smulₛₗ,show d5RectParity n L p=d5RectConstScalar p ((-1:ℂ)^(ppavLatticeM L (d5ProbeDir n))) from rfl]
+        change conj (d5CoeffValue p (d5RectConstScalar p _))*(ppavNegFiberD n p b j _).val v=_
+        rw [d5RectValue_constScalar,ppavNegFiberD_deck4,hx₂];exact h₁
+      | rw [ppavNegFiberD_deck4,hx₁];exact h₂
+
+private theorem ppavNegFiberD_lift (n:Fin 6) (p:PV) (b:Fin 3→ℂ) (j:Fin 3)
+    (w:ppavFixedRectSections (-(d5RectBlockDegree n))) :
+    ppavNegFiberD n p b j (ppavRectLiftGerm _ p (ppavRectConjBack _ w))=
+      ppavFixedRectD (-(d5RectBlockDegree n)) b j w := by
+  change ppavFixedRectD _ b j (ppavRectConj _ (ppavRectFiberSection _ p (ppavRectLiftGerm _ p (ppavRectConjBack _ w))))=_
+  rw [ppavRectLiftGerm_value,ppavRectConjBack_inverse]
+
+private theorem ppavActualNegative4_descend (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=4) :
+    ∃ w:ppavFixedRectSections (-(d5RectBlockDegree n)),
+      (∀ a,ppavFixedRectD (-(d5RectBlockDegree n)) (-(fun j=>d5BlockWeight n j (d5NodePointB r))) a w=
+        ppavUBlock z r n (d5RowStart n) (d5RowStart_label n) a) ∧
+      ∀ L:LL,∀ v,d5RectDeckScalar n L v*conj (w.val (v+ppavZCoord L.val))=conj (w.val v) := by
+  let p:=d5NodePointB r
+  let d:=d5RectBlockDegree n
+  let b:=-(fun j=>d5BlockWeight n j p)
+  let u:=ppavUBlock z r n (d5RowStart n) (d5RowStart_label n)
+  obtain ⟨w,hw⟩:=ppavActualNegativeBlock_exact z r n (d5RowStart n) (d5RowStart_label n)
+  let x₀:=ppavRectLiftGerm d p (ppavRectConjBack d w)
+  let T:=fun L=>d5RectGermDeck n L p
+  let Q:=d5GaussianDeckMean (d5RectHalfScalar p) T
+  let x:=Q x₀
+  let W:=ppavRectConj d (ppavRectFiberSection d p x)
+  refine ⟨W,?_,?_⟩
+  · intro a
+    let F:=ppavNegFiberD n p b a
+    have h₀:F x₀=u a:=(ppavNegFiberD_lift n p b a w).trans (hw a)
+    have hInv (L:LL) (y:d5BlockSection n p) (hy:F y=u a):F (T L y)=u a:=by
+      apply Subtype.ext
+      funext v
+      change (ppavNegFiberD n p b a (d5RectGermDeck n L p y)).val v=_
+      rw [ppavNegFiberD_deck4,hy]
+      have h:=congrArg conj (ppavUBlock4_deck z r n hd a L v)
+      simpa only [map_mul,Complex.conj_conj] using h
+    exact ppavNegFiberD_average p F T (u a) hInv x₀ h₀
+  · intro L v
+    have hQ:Q x=x:=d5GaussianDeckMean_idem _ (d5RectHalfScalar_add p) T
+      (d5RectGermDeck_zero n p) (fun L L'=>d5RectGermDeck_add_degree4 hd L L' p)
+      (fun i=>d5RectGermDeck_evenX n i p) (fun i=>d5RectGermDeck_evenY n i p) x₀
+    have hX:T L x=x:=(d5GaussianDeckMean_fixed_iff _ (d5RectHalfScalar_add p) T
+      (d5RectGermDeck_zero n p) (fun L L'=>d5RectGermDeck_add_degree4 hd L L' p)
+      (fun i=>d5RectGermDeck_evenX n i p) (fun i=>d5RectGermDeck_evenY n i p) x).mp hQ L
+    have h:=congrArg (fun x:d5BlockSection n p=>d5RectValue d p x v) hX
+    change d5RectValue d p (d5RectGermDeck n L p x) v=_ at h
+    rw [d5RectValue_deck] at h
+    change d5RectDeckScalar n L v*conj (conj (d5RectValue d p x (v+ppavZCoord L.val)))=
+      conj (conj (d5RectValue d p x v))
+    simpa only [Complex.conj_conj] using h
+
+private theorem ppavActualNegative2_descend (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=2) :
+    ∃ W₁ W₂:ppavFixedRectSections (-(d5RectBlockDegree n)),
+      (∀ a,ppavFixedRectD (-(d5RectBlockDegree n)) (-(fun j=>d5BlockWeight n j (d5NodePointB r))) a W₁=
+        ppavUBlock z r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0) a) ∧
+      (∀ a,ppavFixedRectD (-(d5RectBlockDegree n)) (-(fun j=>d5BlockWeight n j (d5NodePointB r))) a W₂=
+        ppavUBlock z r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1) a) ∧
+      ∀ L:LL,d5RectPairDeckFun n L (fun v=>conj (W₁.val v)) (fun v=>conj (W₂.val v))=
+        ((fun v=>conj (W₁.val v)),(fun v=>conj (W₂.val v))) := by
+  let p:=d5NodePointB r
+  let d:=d5RectBlockDegree n
+  let b:=-(fun j=>d5BlockWeight n j p)
+  let u:=ppavUBlock z r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0)
+  let v:=ppavUBlock z r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1)
+  obtain ⟨w,hw⟩:=ppavActualNegativeBlock_exact z r n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0)
+  obtain ⟨t,ht⟩:=ppavActualNegativeBlock_exact z r n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1)
+  let x₀:=(ppavRectLiftGerm d p (ppavRectConjBack d w),ppavRectLiftGerm d p (ppavRectConjBack d t))
+  let T:=fun L=>d5RectPairDeck n L p
+  let Q:=d5GaussianDeckMean (d5RectHalfScalar p) T
+  let x:=Q x₀
+  let W₁:=ppavRectConj d (ppavRectFiberSection d p x.1)
+  let W₂:=ppavRectConj d (ppavRectFiberSection d p x.2)
+  have hD (a:Fin 3):ppavNegFiberPairD n p b a x=(u a,v a):=by
+    let F:=ppavNegFiberPairD n p b a
+    have h₀:F x₀=(u a,v a):=Prod.ext ((ppavNegFiberD_lift n p b a w).trans (hw a))
+      ((ppavNegFiberD_lift n p b a t).trans (ht a))
+    exact ppavNegFiberD_average p F T (u a,v a)
+      (ppavNegFiberPairD_deck n p b a _ _ (ppavUBlock2_deck z r n hd a)) x₀ h₀
+  refine ⟨W₁,W₂,fun a=>congrArg Prod.fst (hD a),fun a=>congrArg Prod.snd (hD a),?_⟩
+  intro L
+  have hQ:Q x=x:=d5GaussianDeckMean_idem _ (d5RectHalfScalar_add p) T
+    (d5RectPairDeck_zero n p) (fun L L'=>d5RectPairDeck_add hd L L' p)
+    (fun i=>d5RectPairDeck_evenX n i p) (fun i=>d5RectPairDeck_evenY n i p) x₀
+  have hX:T L x=x:=(d5GaussianDeckMean_fixed_iff _ (d5RectHalfScalar_add p) T
+    (d5RectPairDeck_zero n p) (fun L L'=>d5RectPairDeck_add hd L L' p)
+    (fun i=>d5RectPairDeck_evenX n i p) (fun i=>d5RectPairDeck_evenY n i p) x).mp hQ L
+  have h:=ppavRectPairDeck_value n p L x
+  rw [show d5RectPairDeck n L p x=x from hX] at h
+  change d5RectPairDeckFun n L (fun v=>conj (conj (d5RectValue d p x.1 v))) (fun v=>conj (conj (d5RectValue d p x.2 v)))=
+    ((fun v=>conj (conj (d5RectValue d p x.1 v))),(fun v=>conj (conj (d5RectValue d p x.2 v))))
+  simpa only [Complex.conj_conj,d5RectPairValue] using h.symm
+
+
+
+private def ppavDesc4 (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=4) :=
+  (ppavActualNegative4_descend z r n hd).choose
+
+private def ppavDesc2₁ (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=2) :=
+  (ppavActualNegative2_descend z r n hd).choose
+private def ppavDesc2₂ (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=2) :=
+  (ppavActualNegative2_descend z r n hd).choose_spec.choose
+
+private def ppavDescVal (z:Z₀) (r:Fin 6) (i:Fin 10) : PV→ℂ :=
+  let n:=d5BlockLabel i
+  if hd:d5RectDegree n=4 then (ppavDesc4 z r n hd).val
+  else if i=d5RowPairIndex n 0 then
+    (ppavDesc2₁ z r n ((d5ActualCurve_degree_cases n).resolve_left hd)).val
+  else (ppavDesc2₂ z r n ((d5ActualCurve_degree_cases n).resolve_left hd)).val
+
+private theorem ppavDescVal4 (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=4) :
+    ppavDescVal z r (d5RowStart n)=(ppavDesc4 z r n hd).val := by
+  fin_cases n <;> norm_num [d5RectDegree] at hd <;> rfl
+
+private theorem ppavDescVal2₁ (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=2) :
+    ppavDescVal z r (d5RowPairIndex n 0)=(ppavDesc2₁ z r n hd).val := by
+  fin_cases n <;> norm_num [d5RectDegree] at hd <;> rfl
+
+private theorem ppavDescVal2₂ (z:Z₀) (r n:Fin 6) (hd:d5RectDegree n=2) :
+    ppavDescVal z r (d5RowPairIndex n 1)=(ppavDesc2₂ z r n hd).val := by
+  have h:d5RowPairIndex n 1≠d5RowPairIndex n 0:=by fin_cases n <;> decide
+  fin_cases n <;> norm_num [d5RectDegree] at hd <;> rfl
+
+private theorem ppavDescVal_smooth (z:Z₀) (r:Fin 6) (i:Fin 10) :
+    ContDiff ℝ ∞ (ppavDescVal z r i) := by
+  unfold ppavDescVal
+  dsimp only
+  split
+  · exact (ppavDesc4 z r _ _).property.1
+  · split
+    · exact (ppavDesc2₁ z r _ _).property.1
+    · exact (ppavDesc2₂ z r _ _).property.1
+
+private theorem ppavDescVal_D (z:Z₀) (r:Fin 6) (i:Fin 10) (a:Fin 3) (v:PV) :
+    d5RectD a (ppavDescVal z r i) v+
+      (2*(Real.pi:ℂ)*(ppavNegativeDegrees i a:ℂ)*(d5RectY v a:ℂ)+ppavNegativeShift r i a)*ppavDescVal z r i v=
+      ppavNegativeNormalized (ppavCentralNegativeOneForm z a) r i v := by
+  let n:=d5BlockLabel i
+  have h:=ppavBlockLabel_index i
+  change (d5RectDegree n=4 ∧ i=d5RowStart n)∨
+    (d5RectDegree n=2 ∧ (i=d5RowPairIndex n 0∨i=d5RowPairIndex n 1)) at h
+  have hi:d5BlockLabel i=n:=rfl
+  rw [ppavNegativeDegrees_eq,ppavNegativeShift_eq,hi]
+  rcases h with ⟨hd,h⟩|⟨hd,h⟩
+  · rw [h,ppavDescVal4 z r n hd]
+    exact congrArg (fun f:ppavFixedRectSections (-(d5RectBlockDegree n))=>f.val v)
+      ((ppavActualNegative4_descend z r n hd).choose_spec.1 a)
+  · rcases h with h|h
+    · rw [h,ppavDescVal2₁ z r n hd]
+      exact congrArg (fun f:ppavFixedRectSections (-(d5RectBlockDegree n))=>f.val v)
+        ((ppavActualNegative2_descend z r n hd).choose_spec.choose_spec.1 a)
+    · rw [h,ppavDescVal2₂ z r n hd]
+      exact congrArg (fun f:ppavFixedRectSections (-(d5RectBlockDegree n))=>f.val v)
+        ((ppavActualNegative2_descend z r n hd).choose_spec.choose_spec.2.1 a)
+
+private def ppavActualPrimitive (z:Z₀) (v:PV) : Matrix (Fin 10) (Fin 6) ℂ :=
+  fun i r=>(ppavNegativeGauge r i v)⁻¹*ppavDescVal z r i v
+
+private theorem ppavActualPrimitive_normalized (z:Z₀) (r:Fin 6) (i:Fin 10) :
+    ppavNegativeNormalized (ppavActualPrimitive z) r i=ppavDescVal z r i := by
+  funext v
+  change ppavNegativeGauge r i v*((ppavNegativeGauge r i v)⁻¹*ppavDescVal z r i v)=_
+  rw [←mul_assoc,mul_inv_cancel₀ (ppavNegativeGauge_ne r i v),one_mul]
+
+private theorem ppavActualPrimitive_smooth (z:Z₀) (i:Fin 10) (r:Fin 6) :
+    ContDiff ℝ ∞ (fun v=>ppavActualPrimitive z v i r) :=
+  ((ppavNegativeGauge_smooth r i).inv (ppavNegativeGauge_ne r i)).mul (ppavDescVal_smooth z r i)
+
+private theorem ppavActualPrimitive_D (z:Z₀) (a:Fin 3) (v:PV) :
+    ppavRectMatrixD a (ppavActualPrimitive z) v=ppavCentralNegativeOneForm z a v := by
+  ext i r
+  have h:=ppavNegativeNormalized_D (ppavActualPrimitive z) r i a v
+    ((ppavActualPrimitive_smooth z i r).differentiable (by simp) v)
+  rw [ppavActualPrimitive_normalized,ppavDescVal_D] at h
+  exact mul_left_cancel₀ (ppavNegativeGauge_ne r i v) h.symm
+
+private theorem ppavActualPrimitive_posRow (z:Z₀) (r:Fin 6) :
+    d5CentralDualRow (d5NodePointB r) (ppavMetricDualRow (ppavActualPrimitive z) r (d5NodePointB r)) := by
+  let p:=d5NodePointB r
+  let f:=ppavMetricDualRow (ppavActualPrimitive z) r p
+  have he (i:Fin 10) (v:PV):d5RectRepresentative p f v i=conj (ppavDescVal z r i v):=by
+    rw [←ppavActualPrimitive_normalized z r i,ppavNegativeNormalized_eq_dual,Complex.conj_conj]
+  apply (d5CentralDualRow_blocks_iff p f).mpr
+  constructor
+  · intro n hd L v
+    rw [he,he,ppavDescVal4 z r n hd]
+    exact (ppavActualNegative4_descend z r n hd).choose_spec.2 L v
+  · intro n hd L
+    simp_rw [he,ppavDescVal2₁ z r n hd,ppavDescVal2₂ z r n hd]
+    exact (ppavActualNegative2_descend z r n hd).choose_spec.choose_spec.2.2 L
+
+private theorem ppavMetricDualRow_deck_converse (W:PV→Matrix (Fin 10) (Fin 6) ℂ)
+    (hW:∀ r,d5CentralDualRow (d5NodePointB r) (ppavMetricDualRow W r (d5NodePointB r)))
+    (v:PV) (L:LL) :
+    ppavMetricDual W (v+ppavZCoord L.val)*ppavJE10 L v=ppavJ6 L*ppavMetricDual W v := by
+  ext r i
+  let p:=d5NodePointB r
+  let v':=v+ppavZCoord L.val
+  let lam:=d5FlatNodeGauge r p
+  let χ:=Complex.exp (-2*(Real.pi:ℂ)*Complex.I*∑ i:Fin 3,p i*(ppavLatticeS L i:ℂ))
+  let k:=Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r L)
+  have h:=hW r L v
+  change ((lam v')⁻¹ • ppavMetricDual W v' r) ᵥ* ppavJE10 L v=
+    χ • ((lam v)⁻¹ • ppavMetricDual W v r) at h
+  rw [Matrix.smul_vecMul,smul_smul] at h
+  have hh:=congrArg (fun f:Fin 10→ℂ=>lam v'*f i) h
+  simp only [Pi.smul_apply,smul_eq_mul] at hh
+  rw [←mul_assoc,mul_inv_cancel₀ (d5FlatNodeGauge_nonzero r p v'),one_mul] at hh
+  rw [ppavJ6,Matrix.diagonal_mul]
+  change (ppavMetricDual W v' r ᵥ* ppavJE10 L v) i=k*ppavMetricDual W v r i
+  rw [hh]
+  have hfac:=d5FlatNodeGauge_factor r p v L
+  have hexp : Complex.exp (-2*(Real.pi:ℂ)*Complex.I*(∑ i:Fin 3,p i*(ppavLatticeS L i:ℂ))+
+      2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r L)=χ*k⁻¹ := by
+    unfold χ k
+    rw [←Complex.exp_neg,←Complex.exp_add]
+    congr 1;ring
+  rw [hexp] at hfac
+  have hscalar:lam v'*(χ*(lam v)⁻¹)=k := by
+    change lam v'*(χ*k⁻¹)=lam v at hfac
+    have hk:k≠0:=Complex.exp_ne_zero _
+    have hfac':lam v'*χ=k*lam v:=by field_simp [hk] at hfac; exact hfac
+    rw [←mul_assoc,hfac',mul_assoc,mul_inv_cancel₀ (d5FlatNodeGauge_nonzero _ _ _),mul_one]
+  rw [←mul_assoc,hscalar]
+
+private theorem ppavMetricDual_deck_converse (W:PV→Matrix (Fin 10) (Fin 6) ℂ) (v:PV) (L:LL)
+    (h:ppavMetricDual W (v+ppavZCoord L.val)*ppavJE10 L v=ppavJ6 L*ppavMetricDual W v) :
+    W (v+ppavZCoord L.val)*ppavJ6 L=ppavJE10 L v*W v := by
+  let J:=ppavJE10 L v
+  let K:=ppavJ6 L
+  let v':=v+ppavZCoord L.val
+  have hM (u:PV):ppavMetricDual W u*ppavD10 u=(W u)ᴴ := by
+    rw [ppavMetricDual,Matrix.mul_assoc,ppavD10Inv_mul,Matrix.mul_one]
+  have he:=congrArg (fun M:Matrix (Fin 6) (Fin 10) ℂ=>M*ppavD10 v*Jᴴ) h
+  have hw:(W v')ᴴ=K*(W v)ᴴ*Jᴴ := by
+    calc
+      _=ppavMetricDual W v'*(J*ppavD10 v*Jᴴ):=by rw [show J*ppavD10 v*Jᴴ=ppavD10 v' from ppavJE10_mul_D10 L v,hM]
+      _=(ppavMetricDual W v'*J)*ppavD10 v*Jᴴ:=by simp only [Matrix.mul_assoc]
+      _=(K*ppavMetricDual W v)*ppavD10 v*Jᴴ:=he
+      _=_:=by rw [Matrix.mul_assoc K, hM]
+  have hC:=congrArg Matrix.conjTranspose hw
+  rw [Matrix.conjTranspose_conjTranspose,Matrix.conjTranspose_mul,Matrix.conjTranspose_mul,
+    Matrix.conjTranspose_conjTranspose,Matrix.conjTranspose_conjTranspose] at hC
+  change W v'*K=J*W v
+  rw [hC,Matrix.mul_assoc,Matrix.mul_assoc,ppavJ6_conjTranspose_mul,Matrix.mul_one]
+
+private theorem ppavActualPrimitive_deck (z:Z₀) (v:PV) (L:LL) :
+    ppavActualPrimitive z (v+ppavZCoord L.val)*ppavJ6 L=ppavJE10 L v*ppavActualPrimitive z v :=
+  ppavMetricDual_deck_converse _ _ _ (ppavMetricDualRow_deck_converse _
+    (ppavActualPrimitive_posRow z) v L)
+
+end NegativeDeckDescent
+
+section HolomorphicBlockEndomorphisms
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "MatA" => Matrix (Fin 10) (Fin 10) ℂ
+
+private def ppavEndDegree (i j:Fin 10) : Fin 3→ℤ :=
+  d5RectBlockDegree (d5BlockLabel j)-d5RectBlockDegree (d5BlockLabel i)
+
+private def ppavEndWeight (i j:Fin 10) : Fin 3→ℂ :=
+  fun a=>d5BlockWeight (d5BlockLabel j) a 0-d5BlockWeight (d5BlockLabel i) a 0
+
+private def ppavEndGauge (i j:Fin 10) (v:PV) : ℂ :=
+  d5RectGauge (d5BlockLabel j) 0 v*(d5RectGauge (d5BlockLabel i) 0 v)⁻¹
+
+private theorem ppavEndGauge_ne (i j:Fin 10) (v:PV) : ppavEndGauge i j v≠0 :=
+  mul_ne_zero (d5RectGauge_ne _ _ _) (inv_ne_zero (d5RectGauge_ne _ _ _))
+
+private theorem ppavEndGauge_smooth (i j:Fin 10) : ContDiff ℝ ∞ (ppavEndGauge i j) :=
+  (ppavRectGauge_smooth _ _).mul ((ppavRectGauge_smooth _ _).inv fun v=>d5RectGauge_ne _ _ v)
+
+private theorem ppavRectGauge_D_weight (n:Fin 6) (p v:PV) (a:Fin 3) :
+    d5RectD a (d5RectGauge n p) v=
+      -(2*(Real.pi:ℂ)*(d5RectBlockDegree n a:ℂ)*(d5RectY v a:ℂ)+d5BlockWeight n a p)*d5RectGauge n p v := by
+  rw [d5RectGauge_D]
+  unfold d5RectBlockDegree d5BlockWeight
+  split_ifs <;> push_cast <;> ring
+
+private theorem ppavEndGauge_D (i j:Fin 10) (a:Fin 3) (v:PV) :
+    d5RectD a (ppavEndGauge i j) v=
+      -(2*(Real.pi:ℂ)*(ppavEndDegree i j a:ℂ)*(d5RectY v a:ℂ)+ppavEndWeight i j a)*ppavEndGauge i j v := by
+  let gi:=d5RectGauge (d5BlockLabel i) 0
+  let gj:=d5RectGauge (d5BlockLabel j) 0
+  have he: (fun v=>ppavEndGauge i j v*gi v)=gj:=by
+    funext v
+    change gj v*(gi v)⁻¹*gi v=gj v
+    rw [mul_assoc,inv_mul_cancel₀ (d5RectGauge_ne _ _ _),mul_one]
+  have h:=d5RectD_mul a ((ppavEndGauge_smooth i j).differentiable (by simp) v)
+    ((ppavRectGauge_smooth (d5BlockLabel i) 0).differentiable (by simp) v)
+  rw [he] at h
+  change d5RectD a gj v=ppavEndGauge i j v*d5RectD a gi v+gi v*d5RectD a (ppavEndGauge i j) v at h
+  unfold gi gj at h
+  rw [ppavRectGauge_D_weight,ppavRectGauge_D_weight] at h
+  apply mul_right_cancel₀ (d5RectGauge_ne (d5BlockLabel i) 0 v)
+  have hex:=congrFun he v
+  unfold ppavEndDegree ppavEndWeight
+  simp only [Pi.sub_apply,Int.cast_sub]
+  change _ = _ at h
+  linear_combination -h + (2*(Real.pi:ℂ)*(d5RectBlockDegree (d5BlockLabel j) a:ℂ)*(d5RectY v a:ℂ)+d5BlockWeight (d5BlockLabel j) a 0)*hex
+
+private def ppavEndNormalized (A:PV→MatA) (i j:Fin 10) (v:PV) : ℂ :=
+  ppavEndGauge i j v*A v i j
+
+private theorem ppavEndNormalized_deck (A:PV→MatA)
+    (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
+    (i j:Fin 10) (v:PV) (L:LL)
+    (hm:∀ a,ppavLatticeM L a%2=0) (hs:∀ a,ppavLatticeS L a%2=0) :
+    d5RectDeckScalar (d5BlockLabel j) L v*ppavEndNormalized A i j (v+ppavZCoord L.val)=
+      d5RectDeckScalar (d5BlockLabel i) L v*ppavEndNormalized A i j v := by
+  let m:=d5BlockLabel i
+  let n:=d5BlockLabel j
+  let w:=v+ppavZCoord L.val
+  let gm:=d5RectGauge m 0
+  let gn:=d5RectGauge n 0
+  let Jm:=d5RectJ m L v
+  let Jn:=d5RectJ n L v
+  let sm:=d5RectDeckScalar m L v
+  let sn:=d5RectDeckScalar n L v
+  have hM:gm v*Jm=sm*gm w:=by
+    simpa [gm,Jm,sm,w] using d5RectDeckScalar_formula m 0 v L
+  have hN:gn v*Jn=sn*gn w:=by
+    simpa [gn,Jn,sn,w] using d5RectDeckScalar_formula n 0 v L
+  have hh:=hA v L
+  rw [d5RectJ_diagonal L v hm hs] at hh
+  have h:=congrArg (fun M:MatA=>M i j) hh
+  rw [Matrix.mul_diagonal,Matrix.diagonal_mul] at h
+  change A w i j*Jn=Jm*A v i j at h
+  have he:(gm w)⁻¹*Jm=sm*(gm v)⁻¹:=by
+    have hm₁:gm w≠0:=d5RectGauge_ne _ _ _
+    have hm₂:gm v≠0:=d5RectGauge_ne _ _ _
+    apply mul_left_cancel₀ (d5RectGauge_ne m 0 w)
+    apply mul_right_cancel₀ (d5RectGauge_ne m 0 v)
+    calc
+      gm w*((gm w)⁻¹*Jm)*gm v=gm v*Jm:=by field_simp [hm₁,hm₂]
+      _=sm*gm w:=hM
+      _=gm w*(sm*(gm v)⁻¹)*gm v:=by field_simp [hm₁,hm₂]
+  change sn*(gn w*(gm w)⁻¹*A w i j)=sm*(gn v*(gm v)⁻¹*A v i j)
+  calc
+    _=(sn*gn w)*(gm w)⁻¹*A w i j:=by ring
+    _=gn v*((gm w)⁻¹*(A w i j*Jn)):=by rw [←hN];ring
+    _=gn v*((gm w)⁻¹*Jm)*A v i j:=by rw [h];ring
+    _=_:=by rw [he];ring
+
+private theorem ppavEndNormalized_periods (A:PV→MatA)
+    (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
+    (i j:Fin 10) : d5RectPeriods (ppavEndDegree i j) (ppavEndNormalized A i j) := by
+  constructor
+  · intro a v
+    have h:=ppavEndNormalized_deck A hA i j v (d5LatticeEvenX a)
+      (fun k=>by rw [(d5LatticeEvenX_coords a).1];by_cases h:k=a <;> simp [h])
+      (fun k=>by rw [(d5LatticeEvenX_coords a).2];simp)
+    rwa [d5RectDeckScalar_evenX,d5RectDeckScalar_evenX,one_mul,one_mul,d5LatticeEvenX_shift] at h
+  · intro a v
+    have h:=ppavEndNormalized_deck A hA i j v (d5LatticeEvenY a)
+      (fun k=>by rw [(d5LatticeEvenY_coords a).1];simp)
+      (fun k=>by rw [(d5LatticeEvenY_coords a).2];by_cases h:k=a <;> simp [h])
+    rw [d5RectDeckScalar_evenY,d5RectDeckScalar_evenY,d5LatticeEvenY_shift] at h
+    apply mul_left_cancel₀ (show d5AxisPhase (-(d5RectBlockDegree (d5BlockLabel j) a)) (d5RectX v a)≠0 from Complex.exp_ne_zero _)
+    rw [h,←mul_assoc,d5AxisPhase_add]
+    congr 2
+    simp [ppavEndDegree]
+    ring
+
+private def ppavEndSection (A:PV→MatA) (hs:∀ i j,ContDiff ℝ ∞ (fun v=>A v i j))
+    (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
+    (i j:Fin 10) : ppavFixedRectSections (ppavEndDegree i j) :=
+  ⟨ppavEndNormalized A i j,(ppavEndGauge_smooth i j).mul (hs i j),ppavEndNormalized_periods A hA i j⟩
+
+private theorem ppavEndSection_closed (A:PV→MatA) (hs:∀ i j,ContDiff ℝ ∞ (fun v=>A v i j))
+    (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
+    (hD:∀ a v,ppavRectMatrixD a A v=0) (i j:Fin 10) (a:Fin 3) :
+    ppavFixedRectD (ppavEndDegree i j) (ppavEndWeight i j) a (ppavEndSection A hs hA i j)=0 := by
+  apply Subtype.ext
+  funext v
+  have h:d5RectD a (fun v=>A v i j) v=0:=congrArg (fun M:MatA=>M i j) (hD a v)
+  change d5RectD a (fun v=>ppavEndGauge i j v*A v i j) v+
+    (2*(Real.pi:ℂ)*(ppavEndDegree i j a:ℂ)*(d5RectY v a:ℂ)+ppavEndWeight i j a)*(ppavEndGauge i j v*A v i j)=0
+  rw [d5RectD_mul a ((ppavEndGauge_smooth i j).differentiable (by simp) v)
+    ((hs i j).differentiable (by simp) v),h,ppavEndGauge_D]
+  ring
+
+
+private theorem ppavFixedRectD_kernel_flat (d:Fin 3→ℤ) (b:Fin 3→ℂ) (a:Fin 3)
+    (hd:d a=0) (hb:‖b a‖<3*Real.pi/2) (hb₀:b a≠0)
+    (f:ppavFixedRectSections d) (hf:ppavFixedRectD d b a f=0) : f=0 := by
+  have h:ppavFixedRectS d a hd (b a) hb (ppavFixedRectD d b a f)=f-ppavFixedRectP d a hd f:=
+    (ppavFixedRect_flat_inverse d b a hd hb f).2
+  rw [hf,map_zero] at h
+  have he:f=ppavFixedRectP d a hd f:=sub_eq_zero.mp h.symm
+  have hz:=hf
+  rw [he,ppavFixedRectP_onMean,←he] at hz
+  exact (smul_eq_zero.mp hz).resolve_left hb₀
+
+private theorem ppavFixedRectD_kernel_constant (f:ppavFixedRectSections (0:Fin 3→ℤ))
+    (hf:∀ a,ppavFixedRectD 0 0 a f=0) :
+    ∃ c:ℂ,∀ v:PV,f.val v=c := by
+  have he (a:Fin 3):f=ppavFixedRectP 0 a rfl f := by
+    have h:ppavFixedRectS 0 a rfl 0 ppavZeroShiftSmall (ppavFixedRectD 0 0 a f)=f-ppavFixedRectP 0 a rfl f:=
+      (ppavFixedRect_flat_inverse 0 0 a rfl ppavZeroShiftSmall f).2
+    rw [hf,map_zero] at h
+    exact sub_eq_zero.mp h.symm
+  have h:=ppavTraceMean_allMean 0 1 2 (by decide) (by decide) (by decide) f
+  rw [←he 1,←he 2,←he 0] at h
+  exact ⟨ppavTraceMean 0 1 2 f,fun v=>congrArg (fun f:ppavFixedRectSections (0:Fin 3→ℤ)=>f.val v) h⟩
+
+private theorem ppavBlockDistinctFlatWeight (m n:Fin 6) (hne:m≠n) (haxis:d5ProbeDir m=d5ProbeDir n) :
+    ∃ a:Fin 3,a≠d5ProbeDir m ∧
+      ((d5BlockWeight n a 0-d5BlockWeight m a 0)=(Real.pi:ℂ)*Complex.I ∨
+        (d5BlockWeight n a 0-d5BlockWeight m a 0)=-(Real.pi:ℂ)*Complex.I) := by
+  fin_cases m <;> fin_cases n <;> norm_num [d5ProbeDir] at haxis <;> try contradiction
+  case «0».«3» =>
+    refine ⟨1,by decide,?_⟩
+    left
+    norm_num [d5BlockWeight,d5RectGaugeWeight,d5RectBaseReal,d5ProbePointB,d5ProbeDir]
+    ring
+  case «3».«0» =>
+    refine ⟨1,by decide,?_⟩
+    right
+    norm_num [d5BlockWeight,d5RectGaugeWeight,d5RectBaseReal,d5ProbePointB,d5ProbeDir]
+    ring
+  case «1».«4» =>
+    refine ⟨0,by decide,?_⟩
+    left
+    norm_num [d5BlockWeight,d5RectGaugeWeight,d5RectBaseReal,d5ProbePointB,d5ProbeDir]
+    ring
+  case «4».«1» =>
+    refine ⟨0,by decide,?_⟩
+    right
+    norm_num [d5BlockWeight,d5RectGaugeWeight,d5RectBaseReal,d5ProbePointB,d5ProbeDir]
+    ring
+  case «2».«5» =>
+    refine ⟨0,by decide,?_⟩
+    left
+    norm_num [d5BlockWeight,d5RectGaugeWeight,d5RectBaseReal,d5ProbePointB,d5ProbeDir]
+    ring
+  case «5».«2» =>
+    refine ⟨0,by decide,?_⟩
+    right
+    norm_num [d5BlockWeight,d5RectGaugeWeight,d5RectBaseReal,d5ProbePointB,d5ProbeDir]
+    ring
+
+private theorem ppavHolomorphicA_off_block (A:PV→MatA) (hs:∀ i j,ContDiff ℝ ∞ (fun v=>A v i j))
+    (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
+    (hD:∀ a v,ppavRectMatrixD a A v=0) (i j:Fin 10) (hij:d5BlockLabel i≠d5BlockLabel j) (v:PV) :
+    A v i j=0 := by
+  let m:=d5BlockLabel i
+  let n:=d5BlockLabel j
+  let f:=ppavEndSection A hs hA i j
+  have hf (a:Fin 3):ppavFixedRectD (ppavEndDegree i j) (ppavEndWeight i j) a f=0:=
+    ppavEndSection_closed A hs hA hD i j a
+  have hz:f=0:=by
+    by_cases haxis:d5ProbeDir m=d5ProbeDir n
+    · obtain ⟨a,ha,hb⟩:=ppavBlockDistinctFlatWeight m n hij haxis
+      have hd:ppavEndDegree i j a=0:=by
+        change d5RectBlockDegree n a-d5RectBlockDegree m a=0
+        rw [d5RectBlockDegree_flat n a (fun h=>ha (h.trans haxis.symm)),d5RectBlockDegree_flat m a ha,sub_self]
+      have hbn:‖ppavEndWeight i j a‖=Real.pi:=by
+        change ‖d5BlockWeight n a 0-d5BlockWeight m a 0‖=_
+        rcases hb with h|h <;> rw [h] <;> simp
+      apply ppavFixedRectD_kernel_flat _ _ a hd
+      · rw [hbn];nlinarith [Real.pi_pos]
+      · intro h
+        rw [h,norm_zero] at hbn
+        exact Real.pi_ne_zero hbn.symm
+      · exact hf a
+    · have hd:ppavEndDegree i j (d5ProbeDir m)<0:=by
+        change d5RectBlockDegree n (d5ProbeDir m)-d5RectBlockDegree m (d5ProbeDir m)<0
+        rw [d5RectBlockDegree_flat n _ haxis,d5RectBlockDegree_active,zero_sub]
+        exact neg_neg_of_pos (d5RectDegree_pos m)
+      exact ppavFixedRectD_kernel_negative _ _ _ hd f (hf _)
+  have he:=congrArg (fun f:ppavFixedRectSections (ppavEndDegree i j)=>f.val v) hz
+  change ppavEndGauge i j v*A v i j=0 at he
+  exact (mul_eq_zero.mp he).resolve_left (ppavEndGauge_ne i j v)
+
+private theorem ppavHolomorphicA_same_block_constant (A:PV→MatA)
+    (hs:∀ i j,ContDiff ℝ ∞ (fun v=>A v i j))
+    (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
+    (hD:∀ a v,ppavRectMatrixD a A v=0) (i j:Fin 10) (hij:d5BlockLabel i=d5BlockLabel j) :
+    ∀ v:PV,A v i j=A 0 i j := by
+  have hd:ppavEndDegree i j=0:=by simp [ppavEndDegree,hij]
+  have hb:ppavEndWeight i j=0:=by funext a;simp [ppavEndWeight,hij]
+  have hg:∀ v:PV,ppavEndGauge i j v=1:=by
+    intro v
+    unfold ppavEndGauge
+    rw [hij,mul_inv_cancel₀ (d5RectGauge_ne _ _ _)]
+  let f:ppavFixedRectSections (0:Fin 3→ℤ):=⟨fun v=>A v i j,hs i j,by
+    have ht:=ppavEndNormalized_periods A hA i j
+    rw [hd] at ht
+    rw [show ppavEndNormalized A i j=(fun v=>A v i j) from funext fun v=>by simp [ppavEndNormalized,hg]] at ht
+    exact ht⟩
+  have hf (a:Fin 3):ppavFixedRectD 0 0 a f=0:=by
+    apply Subtype.ext
+    funext v
+    change d5RectD a (fun v=>A v i j) v+_ * _=0
+    have h:d5RectD a (fun v=>A v i j) v=0:=congrArg (fun M:MatA=>M i j) (hD a v)
+    simp [h]
+  obtain ⟨c,hc⟩:=ppavFixedRectD_kernel_constant f hf
+  intro v
+  exact (hc v).trans (hc 0).symm
+
+private theorem ppavHolomorphicA_constant (A:PV→MatA)
+    (hs:∀ i j,ContDiff ℝ ∞ (fun v=>A v i j))
+    (hA:∀ (v:PV) (L:LL),A (v+ppavZCoord L.val)*ppavJE10 L v=ppavJE10 L v*A v)
+    (hD:∀ a v,ppavRectMatrixD a A v=0) :
+    ∀ v:PV,A v=A 0 := by
+  intro v
+  ext i j
+  by_cases h:d5BlockLabel i=d5BlockLabel j
+  · exact ppavHolomorphicA_same_block_constant A hs hA hD i j h v
+  · rw [ppavHolomorphicA_off_block A hs hA hD i j h v,ppavHolomorphicA_off_block A hs hA hD i j h 0]
+
+
+private theorem ppavFixedRectD_kernel_nonresonant (d:Fin 3→ℤ) (b:Fin 3→ℂ) (a:Fin 3)
+    (hd:d a=0) (h:∀ m:ℤ×ℤ,b a+d5DoubleModeLinear m≠0)
+    (f:ppavFixedRectSections d) (hf:ppavFixedRectD d b a f=0) : f=0 := by
+  obtain ⟨m,hm⟩:=d5FlatCharacter_small (b a)
+  let f':=ppavFixedChar d a (-m) f
+  let b':=ppavShiftWeight b a m
+  have hD:ppavFixedRectD d b' a f'=0:=by
+    apply ppavFixedChar_injective d a m
+    rw [map_zero,←ppavFixedChar_D,ppavFixedChar_inverse,hf]
+  have hb:‖b' a‖<3*Real.pi/2:=by
+    change ‖ppavShiftWeight b a m a‖<_
+    rw [ppavShiftWeight_self,add_comm]
+    exact hm
+  have hn:b' a≠0:=by change ppavShiftWeight b a m a≠0;rw [ppavShiftWeight_self];exact h m
+  have he:=ppavFixedRectD_kernel_flat d b' a hd hb hn f' hD
+  have hF:=ppavFixedChar_inverse d a m f
+  change ppavFixedChar d a m f'=f at hF
+  rw [he,map_zero] at hF
+  exact hF.symm
+
+local notation "MatB" => Matrix (Fin 6) (Fin 6) ℂ
+
+private def ppavBWeight (r s:Fin 6) : Fin 3→ℂ :=
+  fun a=>d5NodeFlatWeight s a 0-d5NodeFlatWeight r a 0
+
+private def ppavBGauge (r s:Fin 6) (v:PV) : ℂ :=
+  d5FlatNodeGauge s 0 v*(d5FlatNodeGauge r 0 v)⁻¹
+
+private theorem ppavBGauge_ne (r s:Fin 6) (v:PV) : ppavBGauge r s v≠0 :=
+  mul_ne_zero (d5FlatNodeGauge_nonzero _ _ _) (inv_ne_zero (d5FlatNodeGauge_nonzero _ _ _))
+
+private theorem ppavBGauge_smooth (r s:Fin 6) : ContDiff ℝ ∞ (ppavBGauge r s) :=
+  (d5FlatNodeGauge_smooth s 0).mul ((d5FlatNodeGauge_smooth r 0).inv (d5FlatNodeGauge_nonzero r 0))
+
+private theorem ppavBGauge_D (r s:Fin 6) (a:Fin 3) (v:PV) :
+    d5RectD a (ppavBGauge r s) v= -ppavBWeight r s a*ppavBGauge r s v := by
+  let gr:=d5FlatNodeGauge r 0
+  let gs:=d5FlatNodeGauge s 0
+  have he: (fun v=>ppavBGauge r s v*gr v)=gs:=by
+    funext v
+    change gs v*(gr v)⁻¹*gr v=gs v
+    rw [mul_assoc,inv_mul_cancel₀ (d5FlatNodeGauge_nonzero _ _ _),mul_one]
+  have h:=d5RectD_mul a ((ppavBGauge_smooth r s).differentiable (by simp) v)
+    ((d5FlatNodeGauge_smooth r 0).differentiable (by simp) v)
+  rw [he] at h
+  change d5RectD a gs v=ppavBGauge r s v*d5RectD a gr v+gr v*d5RectD a (ppavBGauge r s) v at h
+  unfold gr gs at h
+  rw [d5FlatNodeGauge_D,d5FlatNodeGauge_D] at h
+  apply mul_right_cancel₀ (d5FlatNodeGauge_nonzero r 0 v)
+  have hex:=congrFun he v
+  unfold ppavBWeight d5NodeFlatWeight
+  linear_combination -h - (4*(Real.pi:ℂ)*Complex.I*((0:PV) a-d5NodePointB s a))*hex
+
+private theorem ppavFlatNodeGauge_translation (r:Fin 6) (L:LL) (v:PV) :
+    d5FlatNodeGauge r 0 (v+ppavZCoord L.val)=
+      Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r L)*d5FlatNodeGauge r 0 v := by
+  have h:=d5FlatNodeGauge_factor r 0 v L
+  simp only [Pi.zero_apply,zero_mul,Finset.sum_const_zero,mul_zero,zero_add] at h
+  apply mul_right_cancel₀ (Complex.exp_ne_zero (2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r L))
+  rw [h,mul_right_comm,←Complex.exp_add]
+  simp
+
+private def ppavBNormalized (B:PV→MatB) (r s:Fin 6) (v:PV) : ℂ :=
+  ppavBGauge r s v*B v r s
+
+private theorem ppavBNormalized_translation (B:PV→MatB)
+    (hB:∀ (v:PV) (L:LL),B (v+ppavZCoord L.val)*ppavJ6 L=ppavJ6 L*B v)
+    (r s:Fin 6) (L:LL) (v:PV) :
+    ppavBNormalized B r s (v+ppavZCoord L.val)=ppavBNormalized B r s v := by
+  have h:=hB v L
+  rw [ppavJ6] at h
+  have he:=congrArg (fun M:MatB=>M r s) h
+  rw [Matrix.mul_diagonal,Matrix.diagonal_mul] at he
+  unfold ppavBNormalized ppavBGauge
+  rw [ppavFlatNodeGauge_translation,ppavFlatNodeGauge_translation,mul_inv,show
+    Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB s L)*d5FlatNodeGauge s 0 v*
+      ((Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r L))⁻¹*(d5FlatNodeGauge r 0 v)⁻¹)*
+      B (v+ppavZCoord L.val) r s =
+    d5FlatNodeGauge s 0 v*(d5FlatNodeGauge r 0 v)⁻¹*
+      ((Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r L))⁻¹*
+        (B (v+ppavZCoord L.val) r s*Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB s L))) by ring]
+  rw [he]
+  let kr:=Complex.exp (-2*(Real.pi:ℂ)*Complex.I*ppavNodeEB r L)
+  change _*(kr⁻¹*(kr*B v r s))=_
+  rw [←mul_assoc kr⁻¹,inv_mul_cancel₀ (Complex.exp_ne_zero _),one_mul]
+
+private theorem ppavBNormalized_periods (B:PV→MatB)
+    (hB:∀ (v:PV) (L:LL),B (v+ppavZCoord L.val)*ppavJ6 L=ppavJ6 L*B v)
+    (r s:Fin 6) : d5RectPeriods 0 (ppavBNormalized B r s) := by
+  constructor
+  · intro a v
+    simpa only [d5LatticeEvenX_shift] using ppavBNormalized_translation B hB r s (d5LatticeEvenX a) v
+  · intro a v
+    simpa [d5LatticeEvenY_shift,d5AxisPhase]
+      using ppavBNormalized_translation B hB r s (d5LatticeEvenY a) v
+
+private def ppavBSection (B:PV→MatB) (hs:∀ r s,ContDiff ℝ ∞ (fun v=>B v r s))
+    (hB:∀ (v:PV) (L:LL),B (v+ppavZCoord L.val)*ppavJ6 L=ppavJ6 L*B v)
+    (r s:Fin 6) : ppavFixedRectSections 0 :=
+  ⟨ppavBNormalized B r s,(ppavBGauge_smooth r s).mul (hs r s),ppavBNormalized_periods B hB r s⟩
+
+private theorem ppavBSection_closed (B:PV→MatB) (hs:∀ r s,ContDiff ℝ ∞ (fun v=>B v r s))
+    (hB:∀ (v:PV) (L:LL),B (v+ppavZCoord L.val)*ppavJ6 L=ppavJ6 L*B v)
+    (hD:∀ a v,ppavRectMatrixD a B v=0) (r s:Fin 6) (a:Fin 3) :
+    ppavFixedRectD 0 (ppavBWeight r s) a (ppavBSection B hs hB r s)=0 := by
+  apply Subtype.ext
+  funext v
+  have h:d5RectD a (fun v=>B v r s) v=0:=congrArg (fun M:MatB=>M r s) (hD a v)
+  rw [ppavFixedRectD_apply]
+  change d5RectD a (fun v=>ppavBGauge r s v*B v r s) v+
+    (2*(Real.pi:ℂ)*((0:ℤ):ℂ)*(d5RectY v a:ℂ)+ppavBWeight r s a)*(ppavBGauge r s v*B v r s)=0
+  rw [d5RectD_mul a ((ppavBGauge_smooth r s).differentiable (by simp) v)
+    ((hs r s).differentiable (by simp) v),h,ppavBGauge_D]
+  simp only [Int.cast_zero,mul_zero,zero_add]
+  ring
+
+private theorem ppavDistinctNodes_real (r s:Fin 6) (h:r≠s) :
+    ∃ a:Fin 3, (d5NodePointB s a-d5NodePointB r a).re=1/4∨
+      (d5NodePointB s a-d5NodePointB r a).re= -(1/4) := by
+  fin_cases r <;> fin_cases s <;> try contradiction
+  case «0».«1» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «0».«2» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «0».«3» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «0».«4» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «0».«5» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «1».«0» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «1».«2» =>
+    refine ⟨2,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «1».«3» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «1».«4» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «1».«5» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «2».«0» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «2».«1» =>
+    refine ⟨2,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «2».«3» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «2».«4» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «2».«5» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «3».«0» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «3».«1» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «3».«2» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «3».«4» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «3».«5» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «4».«0» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «4».«1» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «4».«2» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «4».«3» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «4».«5» =>
+    refine ⟨2,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «5».«0» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «5».«1» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «5».«2» =>
+    refine ⟨0,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «5».«3» =>
+    refine ⟨1,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+  case «5».«4» =>
+    refine ⟨2,?_⟩
+    norm_num [d5NodePointB,d5ProbePointB,d5NodePlusParameter,d5NodePlusU,d5NodePlusV,Complex.sub_re,Complex.add_re,Complex.mul_re]
+
+private theorem ppavDistinctNodes_nonresonant (r s:Fin 6) (h:r≠s) :
+    ∃ a:Fin 3,∀ m:ℤ×ℤ,ppavBWeight r s a+d5DoubleModeLinear m≠0 := by
+  obtain ⟨a,ha⟩:=ppavDistinctNodes_real r s h
+  refine ⟨a,fun m hm=>?_⟩
+  have he:ppavBWeight r s a=4*(Real.pi:ℂ)*Complex.I*(d5NodePointB s a-d5NodePointB r a):=by
+    unfold ppavBWeight d5NodeFlatWeight
+    ring
+  rw [he] at hm
+  have hi:=congrArg Complex.im hm
+  simp [d5DoubleModeLinear,Complex.mul_re,Complex.mul_im,Complex.add_im,Complex.sub_re] at hi
+  simp only [Complex.sub_re] at ha
+  have H:2*((d5NodePointB s a).re-(d5NodePointB r a).re)+(m.2:ℝ)=0 := by
+    apply mul_left_cancel₀ (show (2:ℝ)*Real.pi≠0 by positivity)
+    linear_combination hi
+  rcases ha with ha|ha
+  · have h':(2*m.2:ℤ)= -1:=by exact_mod_cast (show 2*(m.2:ℝ)= -1 by linarith)
+    omega
+  · have h':(2*m.2:ℤ)= 1:=by exact_mod_cast (show 2*(m.2:ℝ)= 1 by linarith)
+    omega
+
+private theorem ppavHolomorphicB_scalar_entries (B:PV→MatB)
+    (hs:∀ r s,ContDiff ℝ ∞ (fun v=>B v r s))
+    (hB:∀ (v:PV) (L:LL),B (v+ppavZCoord L.val)*ppavJ6 L=ppavJ6 L*B v)
+    (hD:∀ a v,ppavRectMatrixD a B v=0) :
+    ∀ v:PV,B v=Matrix.diagonal (fun r=>B 0 r r) := by
+  intro v
+  ext r s
+  by_cases h:r=s
+  · subst s
+    let f:=ppavBSection B hs hB r r
+    have hD' (a:Fin 3):ppavFixedRectD 0 0 a f=0:=by
+      have e:ppavBWeight r r=0:=by funext a;simp [ppavBWeight]
+      rw [←e]
+      exact ppavBSection_closed B hs hB hD r r a
+    obtain ⟨c,hc⟩:=ppavFixedRectD_kernel_constant f hD'
+    have hv (v:PV):f.val v=B v r r:=by
+      change ppavBGauge r r v*B v r r=_
+      unfold ppavBGauge
+      rw [mul_inv_cancel₀ (d5FlatNodeGauge_nonzero _ _ _),one_mul]
+    rw [←hv v,Matrix.diagonal_apply_eq,←hv 0,hc,hc]
+  · obtain ⟨a,ha⟩:=ppavDistinctNodes_nonresonant r s h
+    let f:=ppavBSection B hs hB r s
+    have hz:=ppavFixedRectD_kernel_nonresonant 0 (ppavBWeight r s) a rfl ha f (ppavBSection_closed B hs hB hD r s a)
+    have he:=congrArg (fun f:ppavFixedRectSections (0:Fin 3→ℤ)=>f.val v) hz
+    change ppavBGauge r s v*B v r s=0 at he
+    rw [(mul_eq_zero.mp he).resolve_left (ppavBGauge_ne r s v),Matrix.diagonal_apply_ne _ h]
+
+
+private theorem ppavGBlock2_detect (r n:Fin 6) (hd:d5RectDegree n=2)
+    (hn:n=r∨n=d5NodeNext r) (a b:ℂ)
+    (h:∀ v:PV,ppavGNormalized r (d5RowPairIndex n 0) v*a+
+      ppavGNormalized r (d5RowPairIndex n 1) v*b=0) : a=0∧b=0 := by
+  let j:=d5ProbeDir n
+  let k:=j+1
+  let hJ:(j:Fin 3)≠k:=(by decide : ∀ a:Fin 3,a≠a+1) j
+  let L:=d5RealPair j k hJ
+  let f:=ppavGNormalized r (d5RowPairIndex n 0)
+  let g:=ppavGNormalized r (d5RowPairIndex n 1)
+  have hM:ppavLatticeM L j=1:=by
+    rw [d5RealPair_M]
+    simp [hJ]
+  have hS:ppavLatticeS L j=0:=by rw [(d5RealPair_coords j k hJ).2];rfl
+  have hF (v:PV):f v*a-g v*b=0:=by
+    let w:=v+ppavZCoord L.val
+    let t:=d5RectDeckScalar n L v
+    have hdck:=ppavGBlock2_deck r n hd L
+    have h₁:=congrArg (fun z:(PV→ℂ)×(PV→ℂ)=>z.1 v) hdck
+    have h₂:=congrArg (fun z:(PV→ℂ)×(PV→ℂ)=>z.2 v) hdck
+    change d5RectPairDeckFun n L f g = (f,g) at hdck
+    simp only [d5RectPairDeckFun,show d5ProbeDir n=j from rfl,hM,hS,Int.zero_emod,ite_true,zpow_one] at h₁ h₂
+    change t*f w=f v at h₁
+    change -1*(t*g w)=g v at h₂
+    have hW:=h w
+    change f w*a+g w*b=0 at hW
+    linear_combination t*hW-a*h₁+b*h₂
+  obtain ⟨v,hv⟩:=d5G0_incident_row_nonzero r n hn
+  have hf:f v≠0:=by
+    intro h0
+    have hP:=ppavGNormalized_product r (d5RowStart n) v
+    have he:d5RowPairIndex n 0=d5RowStart n:=by rfl
+    change ppavGNormalized r (d5RowStart n) v=0 at h0
+    rw [h0,mul_zero] at hP
+    exact hv hP.symm
+  have ha:a=0:=by
+    apply mul_left_cancel₀ hf
+    rw [mul_zero]
+    have h₁:=h v
+    change f v*a+g v*b=0 at h₁
+    linear_combination (h₁+hF v)/2
+  have hG:g (v+ppavZCoord d5LatticeHalfY.val)≠0:=by
+    have h₁:=congrArg (fun z:(PV→ℂ)×(PV→ℂ)=>z.1 v) (ppavGBlock2_deck r n hd d5LatticeHalfY)
+    simp only [d5RectPairDeckFun,d5LatticeHalfY_coords.1,d5LatticeHalfY_coords.2,Pi.zero_apply,
+      zpow_zero,one_mul,Int.one_emod] at h₁
+    change d5RectDeckScalar n d5LatticeHalfY v*g (v+ppavZCoord d5LatticeHalfY.val)=f v at h₁
+    intro h0
+    rw [h0,mul_zero] at h₁
+    exact hf h₁.symm
+  refine ⟨ha,?_⟩
+  have hb:=h (v+ppavZCoord d5LatticeHalfY.val)
+  change f _*a+g _*b=0 at hb
+  rw [ha,mul_zero,zero_add] at hb
+  exact (mul_eq_zero.mp hb).resolve_left hG
+
+private theorem ppavGChain_block_sum (A:MatA) (r n:Fin 6) (j:Fin 10) (hj:d5BlockLabel j=n)
+    (hA:∀ i k,d5BlockLabel i≠d5BlockLabel k→A i k=0) (v:PV) :
+    (ppavG0 v*A) r j=∑ i∈Finset.univ.filter (fun i:Fin 10=>d5BlockLabel i=n),ppavG0 v r i*A i j := by
+  rw [Matrix.mul_apply,Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases hi:d5BlockLabel i=n
+  · simp [hi]
+  · simp [hi,hA i j (fun h=>hi (h.trans hj))]
+
+private theorem ppavConstantChain_block4 (A:MatA) (c:Fin 6→ℂ)
+    (hA:∀ i j,d5BlockLabel i≠d5BlockLabel j→A i j=0)
+    (hchain:∀ v:PV,ppavG0 v*A=Matrix.diagonal c*ppavG0 v)
+    (r n:Fin 6) (hn:n=r∨n=d5NodeNext r) (hd:d5RectDegree n=4) :
+    A (d5RowStart n) (d5RowStart n)=c r := by
+  obtain ⟨v,hv⟩:=d5G0_incident_row_nonzero r n hn
+  have h:=congrArg (fun M:Matrix (Fin 6) (Fin 10) ℂ=>M r (d5RowStart n)) (hchain v)
+  rw [ppavGChain_block_sum A r n _ (d5RowStart_label n) hA,ppavBlockFilter4 n hd,Finset.sum_singleton,Matrix.diagonal_mul] at h
+  apply mul_left_cancel₀ hv
+  rw [h]
+  ring
+
+private theorem ppavConstantChain_block2 (A:MatA) (c:Fin 6→ℂ)
+    (hA:∀ i j,d5BlockLabel i≠d5BlockLabel j→A i j=0)
+    (hchain:∀ v:PV,ppavG0 v*A=Matrix.diagonal c*ppavG0 v)
+    (r n:Fin 6) (hn:n=r∨n=d5NodeNext r) (hd:d5RectDegree n=2) :
+    ∀ i j:Fin 2,A (d5RowPairIndex n i) (d5RowPairIndex n j)=if i=j then c r else 0 := by
+  let i₀:=d5RowPairIndex n 0
+  let i₁:=d5RowPairIndex n 1
+  have hi:i₀≠i₁:=by fin_cases n <;> decide
+  have h (j:Fin 2) (v:PV):
+      ppavGNormalized r i₀ v*(A i₀ (d5RowPairIndex n j)-(if (0:Fin 2)=j then c r else 0))+
+      ppavGNormalized r i₁ v*(A i₁ (d5RowPairIndex n j)-(if (1:Fin 2)=j then c r else 0))=0 := by
+    have he:=congrArg (fun M:Matrix (Fin 6) (Fin 10) ℂ=>M r (d5RowPairIndex n j)) (hchain v)
+    rw [ppavGChain_block_sum A r n _ (d5RowPairIndex_label n hd j) hA,ppavBlockFilter2 n hd,
+      Finset.sum_pair hi,Matrix.diagonal_mul] at he
+    have h₀:=ppavGNormalized_product r i₀ v
+    have h₁:=ppavGNormalized_product r i₁ v
+    have hg:ppavNegativeGauge r i₀ v=ppavNegativeGauge r i₁ v:=by
+      unfold ppavNegativeGauge i₀ i₁
+      rw [d5RowPairIndex_label n hd 0,d5RowPairIndex_label n hd 1]
+    rw [←hg] at h₁
+    apply mul_left_cancel₀ (ppavNegativeGauge_ne r i₀ v)
+    rw [mul_zero,mul_add,←mul_assoc,←mul_assoc,h₀,h₁]
+    have hj:j=0∨j=1:=by fin_cases j <;> simp
+    rcases hj with hj|hj
+    · subst j
+      change ppavG0 v r i₀*(A i₀ i₀-(if (0:Fin 2)=0 then c r else 0))+ppavG0 v r i₁*(A i₁ i₀-(if (1:Fin 2)=0 then c r else 0))=0
+      simp only [ite_true,show (1:Fin 2)≠0 by decide,ite_false,sub_zero]
+      linear_combination he
+    · subst j
+      change ppavG0 v r i₀*(A i₀ i₁-(if (0:Fin 2)=1 then c r else 0))+ppavG0 v r i₁*(A i₁ i₁-(if (1:Fin 2)=1 then c r else 0))=0
+      simp only [ite_true,show (0:Fin 2)≠1 by decide,ite_false,sub_zero]
+      linear_combination he
+  intro i j
+  have hz:=ppavGBlock2_detect r n hd hn _ _ (h j)
+  fin_cases i
+  · exact sub_eq_zero.mp hz.1
+  · exact sub_eq_zero.mp hz.2
+
+private theorem ppavConstantChain_diag (A:MatA) (c:Fin 6→ℂ)
+    (hA:∀ i j,d5BlockLabel i≠d5BlockLabel j→A i j=0)
+    (hchain:∀ v:PV,ppavG0 v*A=Matrix.diagonal c*ppavG0 v) :
+    ∀ r n:Fin 6,n=r∨n=d5NodeNext r→A (d5RowStart n) (d5RowStart n)=c r := by
+  intro r n hn
+  rcases d5ActualCurve_degree_cases n with hd|hd
+  · exact ppavConstantChain_block4 A c hA hchain r n hn hd
+  · exact ppavConstantChain_block2 A c hA hchain r n hn hd 0 0
+
+private theorem ppavConstantChain_scalar (A:MatA) (c:Fin 6→ℂ)
+    (hA:∀ i j,d5BlockLabel i≠d5BlockLabel j→A i j=0)
+    (hchain:∀ v:PV,ppavG0 v*A=Matrix.diagonal c*ppavG0 v) :
+    A=c 0 • 1 := by
+  have hc (r:Fin 6):c r=c (d5NodeNext r):=
+    (ppavConstantChain_diag A c hA hchain r (d5NodeNext r) (Or.inr rfl)).symm.trans
+      (ppavConstantChain_diag A c hA hchain (d5NodeNext r) (d5NodeNext r) (Or.inl rfl))
+  have hall (r:Fin 6):c r=c 0:=by
+    have h₁:c 0=c 1:=hc 0
+    have h₂:c 1=c 2:=hc 1
+    have h₃:c 2=c 3:=hc 2
+    have h₄:c 3=c 4:=hc 3
+    have h₅:c 4=c 5:=hc 4
+    fin_cases r
+    · rfl
+    · exact h₁.symm
+    · exact h₂.symm.trans h₁.symm
+    · exact h₃.symm.trans (h₂.symm.trans h₁.symm)
+    · exact h₄.symm.trans (h₃.symm.trans (h₂.symm.trans h₁.symm))
+    · exact h₅.symm.trans (h₄.symm.trans (h₃.symm.trans (h₂.symm.trans h₁.symm)))
+  ext i j
+  by_cases hij:d5BlockLabel i=d5BlockLabel j
+  · let n:=d5BlockLabel i
+    have hi:d5BlockLabel i=n:=rfl
+    have hj:d5BlockLabel j=n:=hij.symm
+    have h₁:=ppavBlockLabel_index i
+    have h₂:=ppavBlockLabel_index j
+    rw [hi] at h₁
+    rw [hj] at h₂
+    rcases h₁ with ⟨hd,hi'⟩|⟨hd,hi'⟩ <;> rcases h₂ with ⟨hd',hj'⟩|⟨hd',hj'⟩
+    · rw [hi',hj',ppavConstantChain_block4 A c hA hchain n n (Or.inl rfl) hd,hall]
+      simp
+    · rw [hd] at hd';norm_num at hd'
+    · rw [hd] at hd';norm_num at hd'
+    · rcases hi' with hi'|hi' <;> rcases hj' with hj'|hj' <;> rw [hi',hj',ppavConstantChain_block2 A c hA hchain n n (Or.inl rfl) hd] <;>
+        simp [hall,(by decide : ∀ n:Fin 6,d5RowPairIndex n 0≠d5RowPairIndex n 1) n,
+          (by decide : ∀ n:Fin 6,d5RowPairIndex n 1≠d5RowPairIndex n 0) n]
+  · rw [hA i j hij]
+    have h:i≠j:=fun h=>hij (congrArg d5BlockLabel h)
+    simp [h]
+
+
+end HolomorphicBlockEndomorphisms
+
+section CentralSimplicity
+
+local notation "PV" => AbelianCover 3
+local notation "Z₀" => bundleEndDolbeaultClosed d5CentralLatticeSubmodule (ppavWitnessBundle 3 (le_refl 3)) 0 0
+
+private theorem ppavCentralClosedEnd_scalar (z:Z₀) :
+    ∃ c:ℂ,z.val.val=ppavRawScalarEnd0 d5CentralLatticeSubmodule (ppavWitnessBundle 3 (le_refl 3)) c := by
+  let W:=ppavActualPrimitive z
+  let A:=ppavCentralCorrectedA z W
+  let B:=ppavCentralCorrectedB W
+  have hsW:=ppavActualPrimitive_smooth z
+  have hAs (i j:Fin 10):ContDiff ℝ ∞ (fun v=>A v i j) := by
+    change ContDiff ℝ ∞ (fun v=>ppavCentralZEnd z v i j-(W v*ppavG0 v) i j)
+    refine (ppavCentralZEnd_smooth z i j).sub ?_
+    simp only [Matrix.mul_apply]
+    exact ContDiff.sum fun r _=>(hsW i r).mul ((contDiff_ppavG0_entry r j).restrict_scalars ℝ)
+  have hBs (i j:Fin 6):ContDiff ℝ ∞ (fun v=>B v i j) := by
+    change ContDiff ℝ ∞ (fun v=>-(ppavG0 v*W v) i j)
+    apply ContDiff.neg
+    simp only [Matrix.mul_apply]
+    exact ContDiff.sum fun r _=>((contDiff_ppavG0_entry i r).restrict_scalars ℝ).mul (hsW r j)
+  have hA:=fun v L=>(ppavCentralCorrected_deck z W (ppavActualPrimitive_deck z) v L).1
+  have hB:=fun v L=>(ppavCentralCorrected_deck z W (ppavActualPrimitive_deck z) v L).2
+  have hAD:=fun a v=>(ppavCentralCorrected_closed z W hsW (ppavActualPrimitive_D z) a v).1
+  have hBD:=fun a v=>(ppavCentralCorrected_closed z W hsW (ppavActualPrimitive_D z) a v).2
+  have hAc:∀ v:PV,A v=A 0:=ppavHolomorphicA_constant A hAs hA hAD
+  have hBc:∀ v:PV,B v=Matrix.diagonal (fun r=>B 0 r r):=ppavHolomorphicB_scalar_entries B hBs hB hBD
+  have hc (v:PV):ppavG0 v*A 0=Matrix.diagonal (fun r=>B 0 r r)*ppavG0 v := by
+    have h:=ppavCentralCorrected_chain z W v
+    change ppavG0 v*A v=B v*ppavG0 v at h
+    rwa [hAc,hBc] at h
+  have hscalar:=ppavConstantChain_scalar (A 0) (fun r=>B 0 r r)
+    (fun i j hij=>ppavHolomorphicA_off_block A hAs hA hAD i j hij 0) hc
+  refine ⟨B 0 0 0,ppavCentralCorrected_scalar_implies z W _ (fun v=>?_ )⟩
+  exact (hAc v).trans hscalar
+
+/-- The actual four-dimensional quotient theta-kernel on the central
+threefold has only scalar holomorphic endomorphisms. -/
+theorem ppavCentralWitness_finrank_ext0 :
+    Module.finrank ℂ (BundleDolbeaultExt (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0)=1 :=
+  ppavFinrankExt0_of_scalar d5CentralLatticeSubmodule (ppavWitnessBundle 3 (le_refl 3)) ppavCentralClosedEnd_scalar
+
+end CentralSimplicity
 
 
 
 
+
+section TranslatedCentralSlices
+
+local notation "PV" => AbelianCover 3
+
+private def ppavShiftSlice {g:ℕ} (hg:3≤g) (e:AbelianCover g) (x:D5X 3) : D5X g :=
+  ppavTorusSlice hg x+QuotientAddGroup.mk e
+
+private theorem ppavShiftSlice_proj {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (x:D5X 3) :
+    ppavTorusProj hg (ppavShiftSlice hg e x)=x := by
+  unfold ppavShiftSlice
+  rw [map_add,ppavTorusProj_comp_slice]
+  change x+QuotientAddGroup.mk (ppavCoverProj g hg e)=x
+  rw [he,QuotientAddGroup.mk_zero,add_zero]
+
+private theorem ppavShiftSlice_cover {g:ℕ} (hg:3≤g) (e:AbelianCover g) (w:PV) :
+    ppavShiftSlice hg e (QuotientAddGroup.mk w)=QuotientAddGroup.mk (ppavSlicePad g w+e) := rfl
+
+private def ppavTranslatedCrossDisp {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3) :
+    (ppavPeriodData 3).L₀ := by
+  classical
+  exact if h : ppavShiftSlice hg e x ∈ ppavBaseSet hg i ∧ x ∈ ppavBaseSet (le_refl 3) j then
+    ⟨ppavChartLift (le_refl 3) j x - ppavChartLift hg i (ppavShiftSlice hg e x),
+      QuotientAddGroup.eq_iff_sub_mem.1
+        ((d5ChartLift3_mk j x h.2).trans
+          ((d5ChartLift_mk hg i (ppavShiftSlice hg e x) h.1).trans
+            (ppavShiftSlice_proj hg e he x)).symm)⟩
+  else 0
+
+private theorem ppavTranslatedCrossDisp_val {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j) :
+    (ppavTranslatedCrossDisp hg e he i j x).val = ppavChartLift (le_refl 3) j x -
+      ppavChartLift hg i (ppavShiftSlice hg e x) := by
+  have h : ppavShiftSlice hg e x ∈ ppavBaseSet hg i ∧ x ∈ ppavBaseSet (le_refl 3) j := ⟨hi,hj⟩
+  simp only [ppavTranslatedCrossDisp,dite_eq_left h]
+
+private def ppavTranslatedCrossTransition {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3) :
+    Matrix (Fin 4) (Fin 4) ℂ :=
+  ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter (le_refl 3) j)
+    (ppavTranslatedCrossDisp hg e he i j x) (ppavChartLift hg i (ppavShiftSlice hg e x))
+
+private theorem ppavTranslatedCrossTransition_det {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j) :
+    (ppavTranslatedCrossTransition hg e he i j x).det ≠ 0 := by
+  unfold ppavTranslatedCrossTransition
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavShiftSlice hg e x))).det ≠ 0 := hi.2
+  rw [ppavTransitionMat_det_ratio _ _ _ _ hiDet,ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj]
+  rw [show ppavChartLift hg i (ppavShiftSlice hg e x) +
+      (ppavChartLift (le_refl 3) j x-ppavChartLift hg i (ppavShiftSlice hg e x)) =
+      ppavChartLift (le_refl 3) j x by abel]
+  exact div_ne_zero hj.2 hi.2
+
+private theorem ppavTranslatedCrossTransition_left {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i i' : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i)
+    (hi' : ppavShiftSlice hg e x ∈ ppavBaseSet hg i')
+    (hj : x ∈ ppavBaseSet (le_refl 3) j) :
+    ppavTranslatedCrossTransition hg e he i' j x *
+      ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter hg i')
+        (ppavDisp3 hg i i' (ppavShiftSlice hg e x)) (ppavChartLift hg i (ppavShiftSlice hg e x)) =
+    ppavTranslatedCrossTransition hg e he i j x := by
+  have hlift : ppavChartLift hg i (ppavShiftSlice hg e x) +
+      (ppavDisp3 hg i i' (ppavShiftSlice hg e x)).val =
+      ppavChartLift hg i' (ppavShiftSlice hg e x) := by
+    rw [d5Disp3_val _ _ _ _ hi hi']; abel
+  have hd : ppavDisp3 hg i i' (ppavShiftSlice hg e x) + ppavTranslatedCrossDisp hg e he i' j x =
+      ppavTranslatedCrossDisp hg e he i j x := by
+    apply Subtype.ext
+    change (ppavDisp3 hg i i' (ppavShiftSlice hg e x)).val + (ppavTranslatedCrossDisp hg e he i' j x).val =
+      (ppavTranslatedCrossDisp hg e he i j x).val
+    rw [d5Disp3_val _ _ _ _ hi hi',ppavTranslatedCrossDisp_val hg e he _ _ _ hi' hj,ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj]
+    abel
+  unfold ppavTranslatedCrossTransition
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavShiftSlice hg e x))).det ≠ 0 := hi.2
+  have hjDet : (ppavAugMatrix (ppavChartCenter hg i')
+    (ppavChartLift hg i (ppavShiftSlice hg e x) + (ppavDisp3 hg i i' (ppavShiftSlice hg e x)).val)).det ≠ 0 := by
+    rw [hlift]; exact hi'.2
+  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hiDet hjDet,hd]
+
+private theorem ppavTranslatedCrossTransition_right {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j j' x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i)
+    (hj : x ∈ ppavBaseSet (le_refl 3) j) (hj' : x ∈ ppavBaseSet (le_refl 3) j') :
+    ppavTransitionMat (ppavChartCenter (le_refl 3) j) (ppavChartCenter (le_refl 3) j')
+        (ppavDisp3 (le_refl 3) j j' x) (ppavChartLift (le_refl 3) j x) *
+      ppavTranslatedCrossTransition hg e he i j x = ppavTranslatedCrossTransition hg e he i j' x := by
+  have hlift : ppavChartLift hg i (ppavShiftSlice hg e x) + (ppavTranslatedCrossDisp hg e he i j x).val =
+      ppavChartLift (le_refl 3) j x := by
+    rw [ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj]; abel
+  have hd : ppavTranslatedCrossDisp hg e he i j x + ppavDisp3 (le_refl 3) j j' x =
+      ppavTranslatedCrossDisp hg e he i j' x := by
+    apply Subtype.ext
+    change (ppavTranslatedCrossDisp hg e he i j x).val + (ppavDisp3 (le_refl 3) j j' x).val =
+      (ppavTranslatedCrossDisp hg e he i j' x).val
+    rw [ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj,d5Disp3_val _ _ _ _ hj hj',ppavTranslatedCrossDisp_val hg e he _ _ _ hi hj']
+    abel
+  unfold ppavTranslatedCrossTransition
+  have hiDet : (ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i (ppavShiftSlice hg e x))).det ≠ 0 := hi.2
+  have hjDet : (ppavAugMatrix (ppavChartCenter (le_refl 3) j)
+    (ppavChartLift hg i (ppavShiftSlice hg e x) + (ppavTranslatedCrossDisp hg e he i j x).val)).det ≠ 0 := by
+    rw [hlift]; exact hj.2
+  rw [← hlift,d5Transition_comp _ _ _ _ _ _ hiDet hjDet,hd]
+
+private def ppavTranslatedSliceFiber {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (x : D5X 3) :
+    ppavWitnessBundle g hg (ppavShiftSlice hg e x) →ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x :=
+  Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x)
+
+private theorem ppavTranslatedSliceFiber_bij {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (x : D5X 3) :
+    Function.Bijective (ppavTranslatedSliceFiber hg e he x) := by
+  have hdet := ppavTranslatedCrossTransition_det hg e he (ppavShiftSlice hg e x) x x
+    (self_mem_ppavBaseSet hg _) (self_mem_ppavBaseSet (le_refl 3) _)
+  have hinj : Function.Injective (Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x)) := by
+    rw [← LinearMap.ker_eq_bot,Matrix.ker_toLin'_eq_bot_iff]
+    intro v hv
+    exact Matrix.eq_zero_of_mulVec_eq_zero hdet hv
+  change Function.Bijective (Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x))
+  exact ⟨hinj,LinearMap.injective_iff_surjective.mp hinj⟩
+
+/-- Matrix formula for the actual central-fiber map in arbitrary source and
+target bundle trivializations. -/
+private theorem ppavTranslatedSliceFiber_local {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j)
+    (v : ppavWitnessBundle g hg (ppavShiftSlice hg e x)) :
+    (trivializationAt (Fin 4 → ℂ) (ppavWitnessBundle 3 (le_refl 3)) j).continuousLinearMapAt ℂ x
+      (ppavTranslatedSliceFiber hg e he x v) =
+    ppavMatrixToCLM4 (ppavTranslatedCrossTransition hg e he i j x)
+      ((trivializationAt (Fin 4 → ℂ) (ppavWitnessBundle g hg) i).continuousLinearMapAt ℂ
+        (ppavShiftSlice hg e x) v) := by
+  rw [(ppavBundleCore 3 (le_refl 3)).trivializationAt_continuousLinearMapAt hj,
+    (ppavBundleCore g hg).trivializationAt_continuousLinearMapAt hi]
+  change ppavMatrixToCLM4
+    (ppavTransitionMat (ppavChartCenter (le_refl 3) x) (ppavChartCenter (le_refl 3) j)
+      (ppavDisp3 (le_refl 3) x j x) (ppavChartLift (le_refl 3) x x))
+    (Matrix.toLin' (ppavTranslatedCrossTransition hg e he (ppavShiftSlice hg e x) x x) v) =
+    ppavMatrixToCLM4 (ppavTranslatedCrossTransition hg e he i j x) (ppavMatrixToCLM4
+      (ppavTransitionMat (ppavChartCenter hg (ppavShiftSlice hg e x)) (ppavChartCenter hg i)
+        (ppavDisp3 hg (ppavShiftSlice hg e x) i (ppavShiftSlice hg e x))
+        (ppavChartLift hg (ppavShiftSlice hg e x) (ppavShiftSlice hg e x))) v)
+  let w : Fin 4 → ℂ := v
+  change ppavMatrixToCLM4 _ (Matrix.toLin' _ w) = ppavMatrixToCLM4 _ (ppavMatrixToCLM4 _ w)
+  simp only [ppavMatrixToCLM4_apply,Matrix.toLin'_apply,Matrix.mulVec_mulVec]
+  rw [ppavTranslatedCrossTransition_right hg e he _ _ _ _ (self_mem_ppavBaseSet hg _) (self_mem_ppavBaseSet (le_refl 3) _) hj,
+    ppavTranslatedCrossTransition_left hg e he _ _ _ _ (self_mem_ppavBaseSet hg _) hi hj]
+
+
+private theorem ppavShiftSlice_holomorphic {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) :
+    letI : ChartedSpace PV (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+    letI : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace (ppavPeriodData g).L₀
+    ContMDiff 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover g) ∞ (ppavShiftSlice hg e) := by
+  let _ : ChartedSpace PV (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+  let _ : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace (ppavPeriodData g).L₀
+  let _ : IsManifold 𝓘(ℂ,PV) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,PV) (⊤:ℕ∞ω) (D5X 3) := torus_isManifold (ppavPeriodData 3).L₀
+    IsManifold.of_le le_top
+  intro x₀
+  let c₀ := chartAt (AbelianCover 3) x₀
+  have hc₀ : ContMDiffOn 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover 3) ∞ c₀ c₀.source :=
+    @contMDiffOn_chart ℂ _ (AbelianCover 3) _ _ (AbelianCover 3) _
+      𝓘(ℂ, AbelianCover 3) (ComplexTorus (ppavPeriodData 3).L₀) _ _ ∞ x₀ _
+  have hmk : ContMDiff 𝓘(ℂ, AbelianCover g) 𝓘(ℂ, AbelianCover g) ∞
+      (QuotientAddGroup.mk (s := (ppavPeriodData g).L₀.toAddSubgroup)) :=
+    (torus_projection_analytic (ppavPeriodData g).L₀).of_le le_top
+  have hlin : ContMDiff 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover g) ∞ (fun w => ppavSlicePad g w+e) :=
+    ((ppavSlicePad g).contDiff.add contDiff_const).contMDiff
+  have hcomp : ContMDiffOn 𝓘(ℂ, AbelianCover 3) 𝓘(ℂ, AbelianCover g) ∞
+      (fun x => QuotientAddGroup.mk (ppavSlicePad g (c₀ x)+e)) c₀.source :=
+    ((hmk.comp hlin).contMDiffOn (s := Set.univ)).comp hc₀ (fun _ _ => trivial)
+  have hcongr : EqOn (fun x => QuotientAddGroup.mk (ppavSlicePad g (c₀ x)+e))
+      (ppavShiftSlice hg e) c₀.source := by
+    intro x hx
+    have hx_mk : QuotientAddGroup.mk (s := (ppavPeriodData 3).L₀.toAddSubgroup) (c₀ x) = x := by
+      have hsymm := congrFun (torus_chartAt_symm (ppavPeriodData 3).L₀ x₀) (c₀ x)
+      rw [← hsymm]
+      exact c₀.left_inv hx
+    conv_rhs => rw [← hx_mk]
+    exact (ppavShiftSlice_cover hg e (c₀ x)).symm
+  exact (hcomp.congr hcongr.symm).contMDiffAt
+    (c₀.open_source.mem_nhds (mem_chart_source (AbelianCover 3) x₀))
+
+
+set_option maxHeartbeats 1000000 in
+private theorem ppavTranslatedCrossTransition_contMDiffAt {g : ℕ} (hg : 3 ≤ g) (e:AbelianCover g) (he:ppavCoverProj g hg e=0) (i : D5X g) (j x : D5X 3)
+    (hi : ppavShiftSlice hg e x ∈ ppavBaseSet hg i) (hj : x ∈ ppavBaseSet (le_refl 3) j)
+    (a b : Fin 4) :
+    letI : DiscreteTopology (ppavPeriodData 3).L₀ := (ppavPeriodData 3).fiberDiscrete 0
+    letI : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace (ppavPeriodData 3).L₀
+    ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,ℂ) ∞ (fun x => ppavTranslatedCrossTransition hg e he i j x a b) x := by
+  let L := (ppavPeriodData 3).L₀
+  let Lg := (ppavPeriodData g).L₀
+  let _ : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : DiscreteTopology Lg := (ppavPeriodData g).fiberDiscrete 0
+  let _ : ChartedSpace (AbelianCover 3) (D5X 3) := torusChartedSpace L
+  let _ : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace Lg
+  let _ : IsManifold 𝓘(ℂ,AbelianCover 3) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,AbelianCover 3) (⊤ : ℕ∞ω) (D5X 3) := torus_isManifold L
+    IsManifold.of_le le_top
+  let _ : IsManifold 𝓘(ℂ,AbelianCover g) ∞ (D5X g) :=
+    have : IsManifold 𝓘(ℂ,AbelianCover g) (⊤ : ℕ∞ω) (D5X g) := torus_isManifold Lg
+    IsManifold.of_le le_top
+  let V := (ppavShiftSlice hg e) ⁻¹' ppavBaseSet hg i ∩ ppavBaseSet (le_refl 3) j
+  have hopen : IsOpen V :=
+    ((isOpen_ppavBaseSet hg i).preimage (ppavShiftSlice_holomorphic hg e).continuous).inter
+      (isOpen_ppavBaseSet (le_refl 3) j)
+  let f := fun y : D5X 3 => ppavChartLift (le_refl 3) j y
+  let k := fun y : D5X 3 => ppavChartLift hg i (ppavShiftSlice hg e y)
+  have hf : ContinuousOn f V := by
+    unfold f ppavChartLift
+    apply (ppavCoverProj 3 (le_refl 3)).continuous.comp_continuousOn
+    exact (AppellHumbert.chart L j).continuousOn.mono (fun _ hy => hy.2.1)
+  have hk : ContinuousOn k V := by
+    unfold k ppavChartLift
+    apply (ppavCoverProj g hg).continuous.comp_continuousOn
+    exact (AppellHumbert.chart Lg i).continuousOn.comp (ppavShiftSlice_holomorphic hg e).continuous.continuousOn
+      (fun _ hy => hy.1.1)
+  have hdisp := eventually_eq_add_of_lattice_displacement (L := L) hopen hf hk
+    (fun y hy => by rw [← ppavTranslatedCrossDisp_val hg e he i j y hy.1 hy.2]; exact (ppavTranslatedCrossDisp hg e he i j y).property)
+    (show x ∈ V from ⟨hi,hj⟩)
+  have hde : ppavTranslatedCrossDisp hg e he i j =ᶠ[𝓝 x] fun _ => ppavTranslatedCrossDisp hg e he i j x := by
+    filter_upwards [hdisp,hopen.mem_nhds (show x ∈ V from ⟨hi,hj⟩)] with y h hy
+    have hyi : ppavShiftSlice hg e y ∈ ppavBaseSet hg i := hy.1
+    have hyj : y ∈ ppavBaseSet (le_refl 3) j := hy.2
+    have h1 : (ppavTranslatedCrossDisp hg e he i j y).val = f y-k y := ppavTranslatedCrossDisp_val hg e he i j y hyi hyj
+    have h2 : (ppavTranslatedCrossDisp hg e he i j x).val = f x-k x := ppavTranslatedCrossDisp_val hg e he i j x hi hj
+    have h3 : f y-k y=f x-k x := by rw [h]; abel
+    exact Subtype.ext (h1.trans (h3.trans h2.symm))
+  have hchart : ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,AbelianCover g) ∞
+      (fun y => AppellHumbert.chart Lg i (ppavShiftSlice hg e y)) x :=
+    ((contMDiffOn_chart (I := 𝓘(ℂ,AbelianCover g)) (n := ∞) (x := i)).contMDiffAt
+      ((AppellHumbert.chart Lg i).open_source.mem_nhds hi.1)).comp x
+        (ppavShiftSlice_holomorphic hg e).contMDiffAt
+  have htr := (contDiffAt_ppavTransitionCLM g hg (ppavChartCenter hg i)
+    (ppavChartCenter (le_refl 3) j) (ppavTranslatedCrossDisp hg e he i j x) hi.2).contMDiffAt.comp x hchart
+  have hv := htr.clm_apply (contMDiffAt_const (c := Pi.single b (1 : ℂ)))
+  have hentry := (ContinuousLinearMap.proj (R := ℂ) a).contMDiff.contMDiffAt.comp x hv
+  apply hentry.congr_of_eventuallyEq
+  filter_upwards [hde] with y hy
+  change ppavTranslatedCrossTransition hg e he i j y a b = (ppavMatrixToCLM4
+    (ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter (le_refl 3) j)
+      (ppavTranslatedCrossDisp hg e he i j x) (ppavChartLift hg i (ppavShiftSlice hg e y)))
+      (Pi.single b 1)) a
+  rw [ppavMatrixToCLM4_apply,← hy]
+  simp [ppavTranslatedCrossTransition,Matrix.mulVec, dotProduct,Pi.single_apply]
+
+
+
+
+private def ppavTranslatedSliceEquiv {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (x:D5X 3) :
+    ppavWitnessBundle g hg (ppavShiftSlice hg e x) ≃ₗ[ℂ] ppavWitnessBundle 3 (le_refl 3) x :=
+  LinearEquiv.ofBijective (ppavTranslatedSliceFiber hg e he x) (ppavTranslatedSliceFiber_bij hg e he x)
+
+private def ppavTranslatedRaw {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    RawEndForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 :=
+  fun x=>AlternatingMap.constOfIsEmpty ℝ PV (Fin 0)
+    (((ppavTranslatedSliceEquiv hg e he x).toLinearMap.comp
+      ((z.val.val (ppavShiftSlice hg e x)) Fin.elim0)).comp
+        (ppavTranslatedSliceEquiv hg e he x).symm.toLinearMap)
+
+private def ppavTranslatedRawMatrix {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (w:PV) : Matrix (Fin 4) (Fin 4) ℂ :=
+  fun a b=>entryAlt (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) j a b (ppavTranslatedRaw hg e he z) w Fin.elim0
+
+private theorem ppavTranslatedRawMatrix_at {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (w:PV) :
+    ppavTranslatedRawMatrix hg e he z j w=
+      let x:D5X 3:=QuotientAddGroup.mk w
+      let t:=trivializationAt (Fin 4→ℂ) (ppavWitnessBundle 3 (le_refl 3)) j
+      LinearMap.toMatrix' (((t.continuousLinearMapAt ℂ x).toLinearMap.comp
+        (ppavTranslatedRaw hg e he z x Fin.elim0)).comp (t.symmL ℂ x).toLinearMap) := by
+  ext a b
+  rfl
+
+private theorem ppavTranslatedRawMatrix_local {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (i:D5X g) (j:D5X 3) (w:PV)
+    (hi:ppavShiftSlice hg e (QuotientAddGroup.mk w)∈ppavBaseSet hg i)
+    (hj:(QuotientAddGroup.mk w:D5X 3)∈ppavBaseSet (le_refl 3) j) :
+    ppavTranslatedRawMatrix hg e he z j w=
+      let K:=ppavTranslatedCrossTransition hg e he i j (QuotientAddGroup.mk w)
+      K*ppavNativeEndMatrix (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) z i (ppavSlicePad g w+e)*K⁻¹ := by
+  let x:D5X 3:=QuotientAddGroup.mk w
+  let y:=ppavShiftSlice hg e x
+  let Eg:=ppavWitnessBundle g hg
+  let E3:=ppavWitnessBundle 3 (le_refl 3)
+  let T:=ppavTranslatedSliceEquiv hg e he x
+  let ei:=trivializationAt (Fin 4→ℂ) Eg i
+  let ej:=trivializationAt (Fin 4→ℂ) E3 j
+  let K:=ppavTranslatedCrossTransition hg e he i j x
+  let H:=ppavTranslatedRawMatrix hg e he z j w
+  let M:=ppavNativeEndMatrix (ppavPeriodData g).L₀ Eg z i (ppavSlicePad g w+e)
+  let N:=z.val.val y Fin.elim0
+  have hxg:(QuotientAddGroup.mk (ppavSlicePad g w+e):D5X g)=y:=(ppavShiftSlice_cover hg e w).symm
+  have hK (v:Fin 4→ℂ):K*ᵥv=ej.continuousLinearMapAt ℂ x (T (ei.symmL ℂ y v)) := by
+    have h:=ppavTranslatedSliceFiber_local hg e he i j x hi hj (ei.symmL ℂ y v)
+    change ej.continuousLinearMapAt ℂ x (T (ei.symmL ℂ y v))=
+      ppavMatrixToCLM4 K (ei.continuousLinearMapAt ℂ y (ei.symmL ℂ y v)) at h
+    rw [ei.continuousLinearMapAt_symmL hi,ppavMatrixToCLM4_apply] at h
+    exact h.symm
+  have hH (v:Fin 4→ℂ):H*ᵥv=
+      ej.continuousLinearMapAt ℂ x (T (N (T.symm (ej.symmL ℂ x v)))) := by
+    unfold H
+    rw [ppavTranslatedRawMatrix_at,←Matrix.toLin'_apply,Matrix.toLin'_toMatrix']
+    rfl
+  have hM (v:Fin 4→ℂ):M*ᵥv=ei.continuousLinearMapAt ℂ y (N (ei.symmL ℂ y v)) := by
+    unfold M
+    rw [ppavNativeEndMatrix_at,←Matrix.toLin'_apply,Matrix.toLin'_toMatrix']
+    rw [hxg]
+    rfl
+  have hmat:H*K=K*M := by
+    apply Matrix.toLin'.injective
+    ext v a
+    simp only [Matrix.toLin'_mul,LinearMap.comp_apply,Matrix.toLin'_apply]
+    rw [hH,hK,ej.symmL_continuousLinearMapAt hj,T.symm_apply_apply,hK,hM,ei.symmL_continuousLinearMapAt hi]
+  have hdet:K.det≠0:=ppavTranslatedCrossTransition_det hg e he i j x hi hj
+  show H=K*M*K⁻¹
+  rw [←hmat,Matrix.mul_assoc,Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdet),Matrix.mul_one]
+
+
+private theorem ppavContDiffAt_matrix_det {M:PV→Matrix (Fin 4) (Fin 4) ℂ} {w:PV}
+    (hM:∀ a b,ContDiffAt ℂ ∞ (fun v=>M v a b) w) : ContDiffAt ℂ ∞ (fun v=>(M v).det) w := by
+  have he:(fun v=>(M v).det)=fun v=>∑ σ:Equiv.Perm (Fin 4),
+      (((Equiv.Perm.sign σ:ℤ):ℂ))*∏ i:Fin 4,M v (σ i) i:=by
+    funext v
+    rw [Matrix.det_apply]
+    apply Finset.sum_congr rfl
+    intro σ _
+    rw [Units.smul_def,zsmul_eq_mul]
+  rw [he]
+  refine ContDiffAt.sum fun σ _=>contDiffAt_const.mul ?_
+  have hprod (S:Finset (Fin 4)):ContDiffAt ℂ ∞ (fun v=>∏ i∈S,M v (σ i) i) w := by
+    induction S using Finset.induction_on with
+    | empty => simpa only [Finset.prod_empty] using contDiffAt_const
+    | insert i S hi ih =>
+      simp only [Finset.prod_insert hi]
+      exact (hM (σ i) i).mul ih
+  exact hprod Finset.univ
+
+private theorem ppavContDiffAt_matrix_inv {M:PV→Matrix (Fin 4) (Fin 4) ℂ} {w:PV}
+    (hM:∀ a b,ContDiffAt ℂ ∞ (fun v=>M v a b) w) (hd:(M w).det≠0)
+    (a b:Fin 4) : ContDiffAt ℂ ∞ (fun v=>(M v)⁻¹ a b) w := by
+  simp only [Matrix.inv_def,Ring.inverse_eq_inv,Matrix.smul_apply,smul_eq_mul]
+  refine ((ppavContDiffAt_matrix_det hM).inv hd).mul ?_
+  simp_rw [Matrix.adjugate_apply]
+  apply ppavContDiffAt_matrix_det
+  intro i j
+  by_cases h:i=b
+  · subst i
+    simp only [Matrix.updateRow_self]
+    exact contDiffAt_const
+  · simp only [Matrix.updateRow_ne h]
+    exact hM i j
+
+set_option maxHeartbeats 1200000 in
+private theorem ppavTranslatedRawMatrix_regular {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (w:PV) (hj:(QuotientAddGroup.mk w:D5X 3)∈ppavBaseSet (le_refl 3) j)
+    (a b:Fin 4) :
+    ContDiffAt ℝ ∞ (fun v=>ppavTranslatedRawMatrix hg e he z j v a b) w ∧
+      DifferentiableAt ℂ (fun v=>ppavTranslatedRawMatrix hg e he z j v a b) w := by
+  let L₃:=(ppavPeriodData 3).L₀
+  let Lg:=(ppavPeriodData g).L₀
+  let Eg:=ppavWitnessBundle g hg
+  let x:D5X 3:=QuotientAddGroup.mk w
+  let y:=ppavShiftSlice hg e x
+  let i:=y
+  let q₃:PV→D5X 3:=QuotientAddGroup.mk
+  let qg:AbelianCover g→D5X g:=QuotientAddGroup.mk
+  let W:=fun v:PV=>ppavSlicePad g v+e
+  let K:=fun v:PV=>ppavTranslatedCrossTransition hg e he i j (q₃ v)
+  let M:=fun v:PV=>ppavNativeEndMatrix Lg Eg z i (W v)
+  let _ : DiscreteTopology L₃ := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : DiscreteTopology Lg := (ppavPeriodData g).fiberDiscrete 0
+  let _ : ChartedSpace PV (D5X 3) := torusChartedSpace L₃
+  let _ : ChartedSpace (AbelianCover g) (D5X g) := torusChartedSpace Lg
+  let _ : IsManifold 𝓘(ℂ,PV) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,PV) (⊤:ℕ∞ω) (D5X 3) := torus_isManifold L₃
+    IsManifold.of_le le_top
+  let _ : IsManifold 𝓘(ℂ,AbelianCover g) ∞ (D5X g) :=
+    have : IsManifold 𝓘(ℂ,AbelianCover g) (⊤:ℕ∞ω) (D5X g) := torus_isManifold Lg
+    IsManifold.of_le le_top
+  have hi:ppavShiftSlice hg e (q₃ w)∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg _
+  have hw:qg (W w)∈ppavBaseSet hg i:=by
+    change (QuotientAddGroup.mk (ppavSlicePad g w+e):D5X g)∈ppavBaseSet hg i
+    rw [←ppavShiftSlice_cover hg e]; exact hi
+  have hQ:ContMDiff 𝓘(ℂ,PV) 𝓘(ℂ,PV) ∞ q₃:=
+    (torus_projection_analytic L₃).of_le le_top
+  have hK (c d:Fin 4):ContDiffAt ℂ ∞ (fun v=>K v c d) w := by
+    exact contMDiffAt_iff_contDiffAt.mp
+      ((ppavTranslatedCrossTransition_contMDiffAt hg e he i j x hi hj c d).comp w hQ.contMDiffAt)
+  have hdet:(K w).det≠0:=ppavTranslatedCrossTransition_det hg e he i j x hi hj
+  have hKi (c d:Fin 4):ContDiffAt ℂ ∞ (fun v=>(K v)⁻¹ c d) w :=
+    ppavContDiffAt_matrix_inv hK hdet c d
+  have hMℝ (c d:Fin 4):ContDiffAt ℝ ∞ (fun v=>M v c d) w := by
+    have hmem : W w ∈ qg ⁻¹' ppavBaseSet hg i:=hw
+    have hopen:IsOpen (qg ⁻¹' ppavBaseSet hg i):=(isOpen_ppavBaseSet hg i).preimage QuotientAddGroup.continuous_mk
+    have h:=((z.val.property.1 i c d).contDiffAt (hopen.mem_nhds hmem))
+    change ContDiffAt ℝ ∞ (fun v=>entryAlt Lg Eg i c d z.val.val (W v) Fin.elim0) w
+    exact ((ppavAltZeroEval : Alt 0 (AbelianCover g)→L[ℂ]ℂ).restrictScalars ℝ).contDiff.contDiffAt.comp w
+      (h.comp w (((ppavSlicePad g).contDiff.restrict_scalars ℝ).add contDiff_const).contDiffAt)
+  have hMℂ (c d:Fin 4):DifferentiableAt ℂ (fun v=>M v c d) w :=
+    (differentiableAt_pi.mp (differentiableAt_pi.mp (ppavWitnessEnd_holomorphic hg z i (W w) hw) c) d).comp w
+      ((ppavSlicePad g).differentiableAt.add_const e)
+  have hEq:(fun v=>ppavTranslatedRawMatrix hg e he z j v a b)=ᶠ[𝓝 w] fun v=>(K v*M v*(K v)⁻¹) a b := by
+    have hcont:Continuous (fun v:PV=>ppavShiftSlice hg e (q₃ v)):=
+      (ppavShiftSlice_holomorphic hg e).continuous.comp QuotientAddGroup.continuous_mk
+    filter_upwards [((isOpen_ppavBaseSet hg i).preimage hcont).mem_nhds hi,
+      ((isOpen_ppavBaseSet (le_refl 3) j).preimage (show Continuous q₃ from QuotientAddGroup.continuous_mk)).mem_nhds hj] with v hv₁ hv₂
+    exact congrArg (fun A:Matrix (Fin 4) (Fin 4) ℂ=>A a b)
+      (ppavTranslatedRawMatrix_local hg e he z i j v hv₁ hv₂)
+  constructor
+  · apply ContDiffAt.congr_of_eventuallyEq _ hEq
+    simp only [Matrix.mul_apply]
+    refine ContDiffAt.sum fun c _=>?_
+    exact (ContDiffAt.sum fun d _=>((hK a d).restrict_scalars ℝ).mul (hMℝ d c)).mul ((hKi c b).restrict_scalars ℝ)
+  · apply DifferentiableAt.congr_of_eventuallyEq _ hEq
+    simp only [Matrix.mul_apply]
+    refine DifferentiableAt.fun_sum fun c _=>?_
+    exact (DifferentiableAt.fun_sum fun d _=>((hK a d).differentiableAt (by simp)).mul (hMℂ d c)).mul
+      ((hKi c b).differentiableAt (by simp))
+
+
+private def ppavAltZeroConst : ℂ→L[ℂ]Alt 0 PV :=
+  (show ℂ→ₗ[ℂ]Alt 0 PV from
+    {toFun:=ContinuousAlternatingMap.constOfIsEmpty ℝ PV (Fin 0)
+     map_add':=fun _ _=>rfl
+     map_smul':=fun _ _=>rfl}).mkContinuous 1 (by
+      intro c
+      change ‖ContinuousAlternatingMap.constOfIsEmpty ℝ PV (Fin 0) c‖ ≤ 1*‖c‖
+      simp)
+
+private theorem ppavTranslatedRaw_entry {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (j:D5X 3) (a b:Fin 4) :
+    entryAlt (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) j a b (ppavTranslatedRaw hg e he z)=
+      fun w=>ppavAltZeroConst (ppavTranslatedRawMatrix hg e he z j w a b) := by
+  funext w
+  ext v
+  have h:v=Fin.elim0:=Subsingleton.elim _ _
+  subst v
+  rfl
+
+private theorem ppavTranslatedRaw_pure {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    ppavTranslatedRaw hg e he z∈BundleEndPureForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 := by
+  constructor
+  · intro j a b
+    rw [ppavTranslatedRaw_entry hg e he z j a b]
+    intro w hw
+    have h:ContDiffAt ℝ ∞ (fun w=>ppavTranslatedRawMatrix hg e he z j w a b) w:=
+      (ppavTranslatedRawMatrix_regular hg e he z j w hw a b).1
+    exact (((ppavAltZeroConst.restrictScalars ℝ).contDiff.contDiffAt).comp w h).contDiffWithinAt
+  · intro x v θ
+    have he:(fun j:Fin 0=>Complex.exp (θ*Complex.I) • v j)=v:=Subsingleton.elim _ _
+    simp [weight,ppavTranslatedRaw]
+
+private def ppavTranslatedRawPure {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    BundleEndPureForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 :=
+  ⟨ppavTranslatedRaw hg e he z,ppavTranslatedRaw_pure hg e he z⟩
+
+private theorem ppavTranslatedRaw_closed {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    ppavTranslatedRawPure hg e he z∈bundleEndDolbeaultClosed (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 := by
+  let L:=(ppavPeriodData 3).L₀
+  let E:=ppavWitnessBundle 3 (le_refl 3)
+  change bundleEndDolbeaultD L E 0 0 (ppavTranslatedRawPure hg e he z)=0
+  funext x
+  have hqx:(QuotientAddGroup.mk (Quotient.out x):D5X 3)=x:=Quotient.out_eq x
+  have hx:(QuotientAddGroup.mk (Quotient.out x):D5X 3)∈ppavBaseSet (le_refl 3) x:=by rw [hqx];exact self_mem_ppavBaseSet _ _
+  have hder (a b:Fin 4):DerivativeTypes.minusPart (fderiv ℝ
+      (entryAlt L E x a b (ppavTranslatedRaw hg e he z)) (Quotient.out x))=0 := by
+    have h:DifferentiableAt ℂ (entryAlt L E x a b (ppavTranslatedRaw hg e he z)) (Quotient.out x) := by
+      rw [ppavTranslatedRaw_entry]
+      exact ppavAltZeroConst.differentiableAt.comp _
+        (ppavTranslatedRawMatrix_regular hg e he z x (Quotient.out x) hx a b).2
+    rw [h.fderiv_restrictScalars ℝ]
+    apply ContinuousLinearMap.ext
+    intro v
+    let F:=fderiv ℂ (entryAlt L E x a b (ppavTranslatedRaw hg e he z)) (Quotient.out x)
+    simp only [DerivativeTypes.minusPart,smul_apply,add_apply,ContinuousLinearMap.comp_apply,Slots.J_apply]
+    change (1/2:ℂ) • (F v + Complex.I • F (Complex.I • v)) = 0
+    rw [F.map_smul,smul_smul,Complex.I_mul_I]
+    have hneg:(-1:ℂ) • F v = -(F v) := neg_one_smul ℂ (F v)
+    rw [hneg,add_neg_cancel,smul_zero]
+  change ∑ a:Fin 4,∑ b:Fin 4,
+    (elemEndLM L E x a b).compAlternatingMap
+      (ContinuousAlternatingMap.alternatizeUncurryFin
+        (DerivativeTypes.minusPart (fderiv ℝ (entryAlt L E x a b (ppavTranslatedRaw hg e he z))
+          (Quotient.out x)))).toAlternatingMap=0
+  have hz:ContinuousAlternatingMap.alternatizeUncurryFin (0:PV→L[ℝ]Alt 0 PV)=0:=by
+    ext v
+    simp [ContinuousAlternatingMap.alternatizeUncurryFin_apply]
+  simp [hder,hz]
+
+private def ppavTranslatedClosed {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    bundleEndDolbeaultClosed (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0 0 :=
+  ⟨ppavTranslatedRawPure hg e he z,ppavTranslatedRaw_closed hg e he z⟩
+
+private theorem ppavTranslatedScalar_reflect {g:ℕ} (hg:3≤g) (e:AbelianCover g)
+    (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
+    (x:D5X 3) :
+    ∃ c:ℂ,z.val.val (ppavShiftSlice hg e x) Fin.elim0=c • LinearMap.id := by
+  obtain ⟨c,hc⟩:=ppavCentralClosedEnd_scalar (ppavTranslatedClosed hg e he z)
+  refine ⟨c,?_⟩
+  have H:=congrArg (fun f:RawEndForm (ppavPeriodData 3).L₀ (ppavWitnessBundle 3 (le_refl 3)) 0=>f x Fin.elim0) hc
+  let T:=ppavTranslatedSliceEquiv hg e he x
+  change (T.toLinearMap.comp (z.val.val (ppavShiftSlice hg e x) Fin.elim0)).comp T.symm.toLinearMap=c • LinearMap.id at H
+  ext v
+  have hv:=congrArg (fun F=>T.symm (F (T v))) H
+  change T.symm (T (z.val.val (ppavShiftSlice hg e x) Fin.elim0 (T.symm (T v))))=T.symm (c • T v) at hv
+  simpa using hv
+
+
+private theorem ppavWitnessPointwiseScalar {g:ℕ} (hg:3≤g)
+    (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) (x:D5X g) :
+    ∃ c:ℂ,z.val.val x Fin.elim0=c • LinearMap.id := by
+  obtain ⟨w,rfl⟩:=QuotientAddGroup.mk_surjective x
+  let v:=ppavCoverProj g hg w
+  let e:=w-ppavSlicePad g v
+  have he:ppavCoverProj g hg e=0:=by
+    unfold e
+    rw [map_sub,ppavCoverProj_comp_slicePad,sub_self]
+  have hx:ppavShiftSlice hg e (QuotientAddGroup.mk v)=QuotientAddGroup.mk w := by
+    rw [ppavShiftSlice_cover]
+    congr 1
+    unfold e
+    abel
+  rw [←hx]
+  exact ppavTranslatedScalar_reflect hg e he z (QuotientAddGroup.mk v)
+
+private theorem ppavWitnessClosedEnd_scalar {g:ℕ} (hg:3≤g)
+    (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0) :
+    ∃ c:ℂ,z.val.val=ppavRawScalarEnd0 (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) c := by
+  let L:=(ppavPeriodData g).L₀
+  let E:=ppavWitnessBundle g hg
+  let Q:AbelianCover g→D5X g:=QuotientAddGroup.mk
+  let c:=fun x=>(ppavWitnessPointwiseScalar hg z x).choose
+  have hc (x:D5X g):z.val.val x Fin.elim0=c x • LinearMap.id:=
+    (ppavWitnessPointwiseScalar hg z x).choose_spec
+  have hentry (i:D5X g) (w:AbelianCover g) (hw:Q w∈ppavBaseSet hg i) :
+      ppavNativeEndMatrix L E z i w 0 0=c (Q w) := by
+    rw [ppavNativeEndMatrix_at]
+    let t:=trivializationAt (Fin 4→ℂ) E i
+    change (LinearMap.toMatrix' ((t.continuousLinearMapAt ℂ (Q w)).toLinearMap.comp
+      (z.val.val (Q w) Fin.elim0) |>.comp (t.symmL ℂ (Q w)).toLinearMap)) 0 0=_
+    rw [hc]
+    change (t.continuousLinearMapAt ℂ (Q w) ((c (Q w) • (LinearMap.id : E (Q w)→ₗ[ℂ]E (Q w)))
+      (t.symmL ℂ (Q w) (Pi.single 0 (1:ℂ))))) 0=_
+    rw [LinearMap.smul_apply,LinearMap.id_apply,map_smul,t.continuousLinearMapAt_symmL hw]
+    simp
+  have hhol:Differentiable ℂ (fun w=>c (Q w)):=by
+    intro w
+    let i:=Q w
+    have hi:Q w∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg i
+    have he:(fun v=>c (Q v))=ᶠ[𝓝 w]fun v=>ppavNativeEndMatrix L E z i v 0 0:=by
+      filter_upwards [((isOpen_ppavBaseSet hg i).preimage (show Continuous Q from QuotientAddGroup.continuous_mk)).mem_nhds hi] with v hv
+      exact (hentry i v hv).symm
+    exact (differentiableAt_pi.mp (differentiableAt_pi.mp (ppavWitnessEnd_holomorphic hg z i w hi) 0) 0).congr_of_eventuallyEq he
+  have hcont:Continuous c:=(QuotientAddGroup.isQuotientMap_mk L.toAddSubgroup).continuous_iff.2 hhol.continuous
+  have hb: Bornology.IsBounded (Set.range (fun w:AbelianCover g=>c (Q w))) :=
+    (isCompact_range hcont).isBounded.subset (by rintro _ ⟨w,rfl⟩;exact ⟨Q w,rfl⟩)
+  have hconst (x:D5X g):c x=c (Q 0) := by
+    obtain ⟨w,rfl⟩:=QuotientAddGroup.mk_surjective x
+    exact hhol.apply_eq_apply_of_bounded hb w 0
+  refine ⟨c (Q 0),?_⟩
+  funext x
+  ext v
+  change Fin 0→AbelianCover g at v
+  have hv:v=Fin.elim0:=Subsingleton.elim _ _
+  rw [hv,hc,hconst]
+  rfl
+
+/-- The actual Markman witness theta-kernel bundle in every dimension
+at least three is simple, in its native degree-zero Dolbeault Ext. -/
+theorem ppavWitnessBundle_finrank_ext0 {g:ℕ} (hg:3≤g) :
+    Module.finrank ℂ (BundleDolbeaultExt (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0)=1 :=
+  ppavFinrankExt0_of_scalar (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) (ppavWitnessClosedEnd_scalar hg)
+
+end TranslatedCentralSlices
 
 end
 end TruthMines.Results.WeakSemiregularityObstruction
