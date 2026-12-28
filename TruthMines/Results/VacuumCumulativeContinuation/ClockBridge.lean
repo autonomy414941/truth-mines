@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCumulativeContinuation.Statement.Window
-public import TruthMines.VacuumShrinkingEndContinuation.Defs
+public import TruthMines.Results.VacuumShrinkingEndContinuation.Defs
 
 /-! # Chart, curve and vacuum dictionary for the continuation theorem -/
 

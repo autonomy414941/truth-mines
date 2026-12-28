@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.VacuumCumulativeContinuation.NullCubic
 public import TruthMines.Results.VacuumCumulativeContinuation.WorkEstimate
-public import TruthMines.VacuumShrinkingEndContinuation.CollarReduction
+public import TruthMines.Results.VacuumShrinkingEndContinuation.CollarReduction
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity

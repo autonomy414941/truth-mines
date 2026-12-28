@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.Calculus4
+public import TruthMines.Results.BlackHoleUniqueness.Calculus4
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv

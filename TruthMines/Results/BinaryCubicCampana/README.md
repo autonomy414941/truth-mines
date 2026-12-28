@@ -121,7 +121,7 @@ already on `main`.
   powerful numbers*](https://arxiv.org/abs/2608.24512), Aug 2026, p. 2) noted that the $k = 2$
   asymptotic remained conjectural in the external literature—recording Heath-Brown's improved
   upper bound $O(B^{3/5 - \delta})$ for any $\delta < 3/1555$—while studying upper bounds in the
-  log-general-type range $k \ge 4$. In this repository, [`SquarefulTriples/SignedSecondary.lean`](../../SquarefulTriples/SignedSecondary.lean)
+  log-general-type range $k \ge 4$. In this repository, [`SquarefulTriples/SignedSecondary.lean`](../SquarefulTriples/SignedSecondary.lean)
   and [`SphericalPoints/Asymptotic.lean`](../SphericalPoints/Asymptotic.lean) prove power-saving
   asymptotics for ordered positive triples $u + v = w \le B$ with each summand separately
   squareful (or $(p, q, r)$-full). Here, for general split forms `squarefulPoints F B` counts

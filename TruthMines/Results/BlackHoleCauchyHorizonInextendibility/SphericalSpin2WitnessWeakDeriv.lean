@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.StrongCosmicCensorship.ReflectionExtension
+public import TruthMines.Results.StrongCosmicCensorship.ReflectionExtension
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.SphericalSpin2WitnessSpacetime
 
 /-!

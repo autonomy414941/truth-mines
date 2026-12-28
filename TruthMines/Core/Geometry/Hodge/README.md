@@ -307,7 +307,7 @@ forms), its pure-tangent restriction `pairHochschildAction_inl_inl` to
 `leftDualExteriorAction`, and the coordinate specialization
 `coordHochschildAction`, `coordHochschildContraction`, and
 `coordHochschildContractionRank` / `coordHochschildContractionRank2`
-(shared directly with `TruthMines.QuarticCMHochschildRank`).
+(shared directly with `TruthMines.Results.QuarticCMHochschildRank`).
 
 [ComplexTori/HochschildContraction.lean](ComplexTori/HochschildContraction.lean)
 lifts the smooth Dolbeault operations to the left `ℂ`-algebra action

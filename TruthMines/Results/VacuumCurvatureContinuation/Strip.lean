@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Profile
-import TruthMines.VacuumShrinkingEndContinuation.NormalFrameExtension
+import TruthMines.Results.VacuumShrinkingEndContinuation.NormalFrameExtension
 
 /-! # Extension off a compact subcone -/
 

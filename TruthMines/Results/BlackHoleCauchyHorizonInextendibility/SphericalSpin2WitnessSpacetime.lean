@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.OpenMetricRealization
+public import TruthMines.Results.BlackHoleUniqueness.OpenMetricRealization
 public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.SphericalCollarChart
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.SphericalSpin2WitnessBase

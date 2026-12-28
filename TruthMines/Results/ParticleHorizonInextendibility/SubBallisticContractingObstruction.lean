@@ -4,7 +4,7 @@ public import TruthMines.Results.ParticleHorizonInextendibility.Statement
 public import TruthMines.Results.ParticleHorizonInextendibility.SubBallisticContracting
 import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.UnderGraphComponentBoundary
 import TruthMines.Results.AsymptoticallyKasnerInextendibility.SliceLengthObstruction
-import TruthMines.StrongCosmicCensorship.BoundaryChart
+import TruthMines.Results.StrongCosmicCensorship.BoundaryChart
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!

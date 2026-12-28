@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.OpticalScreenCurrentTransfer
-import TruthMines.StrongCosmicCensorship.BoundaryChart
+import TruthMines.Results.StrongCosmicCensorship.BoundaryChart
 import Mathlib.Topology.Connected.PathConnected
 
 /-!

@@ -122,11 +122,11 @@ Write $H(t)=\sup|\nabla N|_{g+2N^\flat\otimes N^\flat}$ on the shrinking ball. T
 
 | Criterion | Integral near the tip | Additional geometry beyond the window |
 | --- | --- | --- |
-| [Weighted square](../../VacuumShrinkingEndContinuation/README.md) | Small logarithmic average of $\tau H^2$ | None |
+| [Weighted square](../VacuumShrinkingEndContinuation/README.md) | Small logarithmic average of $\tau H^2$ | None |
 | [Cumulative](../VacuumCumulativeContinuation/README.md) | $\int_{-R}^{-a}H\le C+\epsilon\log(R/a)$ for sufficiently small $\epsilon$ | None |
 | Present result | Finite integral of $\theta$ | Transported boost, causal axis and strict radial clearance |
 
-In the [Kasner model](../../VacuumShrinkingEndContinuation/ModelChecks.lean), let
+In the [Kasner model](../VacuumShrinkingEndContinuation/ModelChecks.lean), let
 $$
  g=-L^2 ds^2+A^2dx^2+B^2(dy^2+dz^2),
  \quad L=3e^{3s},\quad A=e^{-s},\quad B=e^{2s}.
@@ -149,7 +149,7 @@ Thus $H(t)\ge6b/t^2$. Its integral dominates $6b(1/a'-1)$ up to time $-a'$, and 
 
 ### A singular window at logarithmic cost
 
-Reverse Kasner time. Use $\tau>0$ decreasing to the future and $p=(-1,2,2)/3$ in $g=-d\tau^2+\sum_i\tau^{2p_i}dz_i^2$. The slice $\tau=1$ is Cauchy. The geodesic proof of maximality using the Kretschmann scalar in [ModelChecks](../../VacuumShrinkingEndContinuation/ModelChecks.lean) is independent of time orientation. Take $t=-\tau$ and $z_i=6\tau^{-p_i}x_i$. Then
+Reverse Kasner time. Use $\tau>0$ decreasing to the future and $p=(-1,2,2)/3$ in $g=-d\tau^2+\sum_i\tau^{2p_i}dz_i^2$. The slice $\tau=1$ is Cauchy. The geodesic proof of maximality using the Kretschmann scalar in [ModelChecks](../VacuumShrinkingEndContinuation/ModelChecks.lean) is independent of time orientation. Take $t=-\tau$ and $z_i=6\tau^{-p_i}x_i$. Then
 $$
  g=-dt^2+36\sum_i(dx_i+p_i x_i\,dt/\tau)^2.
 $$

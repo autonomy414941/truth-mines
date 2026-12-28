@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCumulativeContinuation.Bend
-public import TruthMines.VacuumShrinkingEndContinuation.NormalFrameExtension
+public import TruthMines.Results.VacuumShrinkingEndContinuation.NormalFrameExtension
 import Mathlib.Tactic.Ring
 
 /-! # Covariant tensor components and the connection on all slots -/
