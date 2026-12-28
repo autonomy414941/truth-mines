@@ -21,9 +21,8 @@ noncomputable section
 
 section TransverseKoszul
 
-variable {M : Type} [AddCommGroup M] [Module ℂ M]
-
-private theorem ppavKoszulSecondMean (X Y Z S P : M →ₗ[ℂ] M)
+private theorem ppavKoszulSecondMean {M : Type} [AddCommGroup M] [Module ℂ M]
+    (X Y Z S P : M →ₗ[ℂ] M)
     (hSY : ∀ x,S (Y x)=x-P x) (hYS : ∀ x,Y (S x)=x-P x)
     (hSX : ∀ x,S (X x)=X (S x)) (hSZ : ∀ x,S (Z x)=Z (S x)) :
     (∀ u:M×M×M,d5OpKoszul1 X Y Z u=0 →
@@ -64,7 +63,8 @@ private theorem ppavKoszulSecondMean (X Y Z S P : M →ₗ[ℂ] M)
         rw [map_zero,sub_zero,hYS]
         abel
 
-private theorem ppavKoszulThirdMean (X Y Z S P : M →ₗ[ℂ] M)
+private theorem ppavKoszulThirdMean {M : Type} [AddCommGroup M] [Module ℂ M]
+    (X Y Z S P : M →ₗ[ℂ] M)
     (hSZ : ∀ x,S (Z x)=x-P x) (hZS : ∀ x,Z (S x)=x-P x)
     (hSX : ∀ x,S (X x)=X (S x)) (hSY : ∀ x,S (Y x)=Y (S x)) :
     (∀ u:M×M×M,d5OpKoszul1 X Y Z u=0 →
