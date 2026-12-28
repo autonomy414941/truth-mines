@@ -43,7 +43,7 @@ and the [grid certificate specification](../../TruthMines/MetricVoting/GroupScor
 The proof covers the passage to real sizes and ranks, the
 [analytic inequalities](../../TruthMines/MetricVoting/GroupScores/Certificate.lean),
 lottery existence using the repository's
-[Brouwer theorem](../../TruthMines/PPWEigenvalueSumConjecture3D/BrouwerFixedPoint5D.lean),
+[Brouwer theorem](../../TruthMines/Results/PPWEigenvalueSumConjecture3D/BrouwerFixedPoint5D.lean),
 and the metric guarantee. The argument below starts with the analytic
 inequalities.
 
