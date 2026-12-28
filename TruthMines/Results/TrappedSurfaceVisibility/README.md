@@ -33,29 +33,37 @@ exterior region when no conformal completion is assumed:
   completion `M̃ = M ∪ ℐ^+` in which `I^-(ℐ^+, M̃) ∪ ℐ^+` is globally hyperbolic together with
   `i^0`-avoidance (compare I. P. Costa e Silva, J. L. Flores, and J. Herrera, `arXiv:1807.00152`,
   Corollary 5.9, for regular ample past-complete `c`-boundary null infinity).
-- **Physical-spacetime trapped-barrier non-visibility requires uniform-in-time order-one cylinders
-  and a globally hyperbolic domain of outer communications:** Without conformal completions,
-  Chruściel, Galloway, and Solis (`arXiv:0808.3233`, Proposition 3.3 & Theorem 6.4, pp. 4, 14)
-  proved non-visibility of compact weakly future trapped submanifolds in `⟨⟨M_ext⟩⟩ = I^-(M_ext) ∩
-  I^+(M_ext)` when `(M, g)` has asymptotic decay **uniform in time `t` to order one** (making full
-  closed spheres `{t = const, r = R}` both future and past inward-trapped for all `t`, which fails
-  in general for radiating vacuum metrics as noted in their Appendix A, p. 15, and fails whenever
-  transverse expansion vanishes as in Remark 3.2(2)) and **presupposes global hyperbolicity of the
-  domain of outer communications `⟨⟨M_ext⟩⟩`** (which already breaks whenever a naked singularity is
-  visible from `M_ext` or the controlled exterior covers only a bounded retarded-time window or a
-  single angular patch). Note also that on an exterior initial-data domain of dependence
-  `D^+(Σ \ B_R)` alone (such as D. Shen, `arXiv:2405.00735`, Theorem 3.3, or D. Shen and J. Wan,
-  `arXiv:2506.16117`, Proposition 6.4), invisibility of surfaces inside `D^+(B_1)` is immediate by
-  Cauchy domain-of-dependence causality; the nontrivial visibility regime lies past the reference
-  outgoing cone `C_0^+` where incoming sheets starting on `Σ \ B_{R'}` enter `I^+(B_R)`.
-- **Horizon / lightsheet cross-sectional area monotonicity vs. two-stage bulk causal-shadow bounds:**
-  Rough-horizon and lightsheet area monotonicity theorems — P. T. Chruściel, E. Delay,
-  G. J. Galloway, and R. Howard (*Ann. Henri Poincaré* **2** (2001), 109–178,
-  `arXiv:gr-qc/0001003`, Theorem 6.1, pp. 35–36), A. C. Wall (*Class. Quantum Grav.* **31** (2014),
-  225007, `arXiv:1211.3494`, Theorem 3, p. 6), and A. May, G. Penington, and J. Sorce (*JHEP*
-  **08** (2020) 132, `arXiv:1912.05649`, §3.2, pp. 15–20) — bound the area of a cross-section of
-  `∂J^+(S)` itself across generator collisions and caustics (`Area(Σ ∩ ∂J^+(S))`), which can vanish
-  even when `Σ ∩ I^+(S)` is large if all generators of `∂J^+(S)` focus and enter `I^+(S)` earlier.
+- **Physical-spacetime trapped barriers:** Chruściel, Galloway, and Solis
+  ([arXiv:0808.3233](https://arxiv.org/pdf/0808.3233), Proposition 3.3 and Theorem 6.4)
+  establish exterior non-visibility using uniform-in-time asymptotic decay to order one,
+  full inward-trapped coordinate spheres and global hyperbolicity of the domain of outer
+  communications. The hypotheses here are *different*, not claimed to be strictly weaker.
+  We assume global hyperbolicity of the physical spacetime, which in particular implies
+  global hyperbolicity of any open causally convex domain of outer communications. The
+  new exterior conclusion uses an incoming sheet family anchored on a Cauchy surface,
+  local angular control and a finite-window quantitative estimate, rather than a theorem
+  excluding visibility throughout a full exterior. On an exterior initial-data
+  domain of dependence alone, invisibility of a surface inside the complementary
+  initial-data domain is immediate from causality; the claim concerns the causal shadow
+  past that elementary regime.
+- **Horizon area control and null-sheet seams:** Chruściel–Delay–Galloway–Howard
+  ([arXiv:gr-qc/0001003](https://arxiv.org/pdf/gr-qc/0001003), Theorem 6.1) compare sections
+  of a single horizon, including the Alexandrov divergence and multiplicities on rough
+  horizons. Minguzzi ([arXiv:1406.5919](https://arxiv.org/pdf/1406.5919), Theorems 13–14)
+  treats finite-perimeter domains in a past horizon. Wall
+  ([arXiv:1211.3494](https://arxiv.org/pdf/1211.3494), Theorem 3) concerns generalized
+  entropy on a causal horizon. May–Penington–Sorce
+  ([arXiv:1912.05649](https://arxiv.org/pdf/1912.05649), Section 3.2, equations 3.19–3.22)
+  use an especially close two-stage null-membrane seam estimate with caustics and ridges,
+  where the second leg runs backwards on a particular causal horizon. These are substantive
+  prior ingredients. The precise statement here is a bulk shadow bound for an arbitrary
+  prescribed smooth incoming sheet starting outside the causal future of a weakly future
+  trapped source. Its proof independently handles transverse first-entry points on the
+  possibly nonsmooth source causal boundary, including the first focal endpoint, and
+  shows that a given source-normal ray cannot be counted twice. The second area transport
+  proceeds forward on the prescribed sheet and includes the *entire* causal shadow,
+  not a comparison between two regular cuts of the same horizon. It also yields the
+  quantitative finite-window estimate below.
 
 Working strictly in the **physical** globally hyperbolic four-dimensional spacetime `(M, g)` with
 no conformal completion, no affine-completeness assumption on generators of `∂J^+(S)`, and no
@@ -87,13 +95,18 @@ non-expanding forward projection along `N` to establish:
      `u_{+,n}` is finite);
    - For every fixed margin `Δu > 0`, eventually for all large `n`, every `u_p ∈ [u_{-,n}, u_{+,n}]`
      with `Δu ≤ u_{+,n} - u_p` satisfies `χ_n(u_p, R_n, 0) ∉ J^+(S)` — valid on local angular disks
-     `B₂(0, r_ang)` without global hyperbolicity of `⟨⟨M_ext⟩⟩` or full-sphere trapped barriers.
+     `B₂(0, r_ang)` without uniform-in-time full-sphere trapped barriers. These margins are in
+     the supplied chart parameters; the hypotheses do not prescribe a common physical
+     normalization of the retarded coordinate or affine completeness. This does not assert
+     weak cosmic censorship.
 3. **Connected-Sheet Sharp Attainment of the Factor `2` in 4D Pure Einstein Vacuum (`g.IsVacuum`):**
    A connected globally hyperbolic four-dimensional flat pure-vacuum (`g.IsVacuum`, `Ric(g) = 0`)
    quotient of `ℝ^{1,1} × 𝕋²` by the free isometric involution `(t, x, y, z) ~ (t, -x, y + 1/2, z)`,
    in which the connected compact marginal torus `S = {t = x = 0}` (`θ_±(S) = 0`) has half the
    covering torus area and the two mirror incoming sheets descend to **one connected** compact torus
-   sheet (`ConnectedSpace B₀`, `CompactSpace B₀`) achieving exact equality
+   sheet (`ConnectedSpace B₀`, `CompactSpace B₀`) on a nonorientable spacetime and with a one-sided spatial source, as
+   allowed by the claim. At initial normal distance a > 0, the end parameter 3a/4 puts the
+   entire end cut strictly in I⁺(S), attaining exact equality
    `Area(B_end ∩ J^+(S)) = 2 Area(S) > 0`.
 4. **Joint Curved 4D Pure Einstein Vacuum (`g.IsVacuum`, `Riem|_S ≠ 0`) Schwarzschild Witness:**
    A single connected globally hyperbolic four-dimensional pure-vacuum (`g.IsVacuum`) Cartesian
