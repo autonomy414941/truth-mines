@@ -42,9 +42,10 @@ normalized affine completeness of future null infinity is established here.
   Corollary 5.9, for regular ample past-complete `c`-boundary null infinity).
 - **Physical-spacetime trapped barriers:** Chruściel, Galloway, and Solis
   ([arXiv:0808.3233](https://arxiv.org/pdf/0808.3233), Proposition 3.3 and Theorem 6.4)
-  establish exterior non-visibility using uniform-in-time asymptotic decay to order one,
-  full inward-trapped coordinate spheres and global hyperbolicity of the domain of outer
-  communications. The hypotheses here are *different*, not claimed to be strictly weaker.
+  exclude compact weakly trapped submanifolds contained in their exterior domain, using
+  uniform-in-time asymptotic decay to order one, full inward-trapped coordinate spheres
+  and global hyperbolicity of the domain of outer communications. Their containment
+  conclusion is not a pointwise shadow estimate for an arbitrary source in the spacetime. The hypotheses here are *different*, not claimed to be strictly weaker.
   We assume global hyperbolicity of the physical spacetime, which in particular implies
   global hyperbolicity of any open causally convex domain of outer communications. The
   new exterior conclusion uses an incoming sheet family anchored on a Cauchy surface,
@@ -53,6 +54,12 @@ normalized affine completeness of future null infinity is established here.
   domain of dependence alone, invisibility of a surface inside the complementary
   initial-data domain is immediate from causality; the claim concerns the causal shadow
   past that elementary regime.
+- **Holographic trapped-surface non-visibility:** Engelhardt–Folkestad
+  ([arXiv:2012.11445](https://arxiv.org/pdf/2012.11445), Introduction and Sections 2–4)
+  derive trapped-surface confinement using the HRT prescription, causally propagating
+  boundary unitaries, and classical non-evaporation/null-energy hypotheses in a
+  holographic setting. The present purely Lorentzian area inequality assumes none of
+  those holographic inputs and is not a corresponding event-horizon confinement theorem.
 - **Boundary structure, representative area and two null sheets:** Akers–Bousso–Halpern–Remmen
   ([arXiv:1711.06689](https://arxiv.org/pdf/1711.06689), Theorem 1) characterize the future boundary
   of a compact acausal codimension-two source by orthogonal null generators with no earlier
@@ -72,8 +79,18 @@ normalized affine completeness of future null infinity is established here.
   finite-perimeter domains in a past horizon. May–Penington–Sorce
   ([arXiv:1912.05649](https://arxiv.org/pdf/1912.05649), Section 3.2, equations 3.18–3.22)
   use a close two-stage null-membrane seam estimate with caustics and ridges, where the
-  second leg runs backwards on a particular causal horizon. These are substantive prior
-  ingredients, not merely superficially related results.
+  second leg runs backwards on a particular causal horizon. Their equation 3.12 already
+  gives the area identity for regular generator sections; the direction alone is not a
+  novelty claim. Lima–Pasterski–Waddell
+  ([arXiv:2509.26264v2](https://arxiv.org/html/2509.26264v2), Section 3.2)
+  reverse focusing directions in a null membrane associated with entanglement-wedge
+  boundaries on a maximin slice. May–Sorce–Yoshida
+  ([arXiv:2210.00018v3](https://arxiv.org/html/2210.00018v3), Section 7)
+  correct the claimed higher-dimensional extension of the connected-wedge proof: the
+  component-counting argument for boundary-anchored HRRT surfaces fails in higher
+  dimensions. This is a limitation of that connected-wedge argument, not a claim that
+  smooth focusing identities themselves fail in four dimensions. These are substantive
+  prior ingredients, not merely superficially related results.
 
   The distinction is the bound for the entire shadow on a final spacelike cut of a
   separately prescribed smooth embedded achronal forward incoming null sheet with no
@@ -95,7 +112,9 @@ normalized affine completeness of future null infinity is established here.
 | Chruściel–Delay–Galloway–Howard, Theorem 6.1 | Area comparison with Alexandrov divergence and multiplicity on a single horizon between embedded achronal spacelike sections | Source-to-incoming-sheet first-arrival geometry rather than a comparison of sections of a single horizon |
 | Minguzzi, Theorems 13–14 | Past-horizon domains with finite perimeter | The forward projection bounds a bulk causal shadow, not only a horizon domain |
 | May–Penington–Sorce, Section 3.2 | Two-null-sheet seam and collisions; second leg backwards on a causal horizon | Arbitrary prescribed smooth embedded achronal forward second sheet with nonpositive initial expansion, including first-hit and source-normal multiplicity control |
-| Chruściel–Galloway–Solis, Theorems 6.1, 6.4 | Qualitative conformal or full-exterior non-visibility | Chart-relative quantitative finite-window bound under a supplied Cauchy-anchored family of incoming sheets; different, not proven weaker, hypotheses |
+| Lima–Pasterski–Waddell, Section 3.2 | Reversed focusing in a particular entanglement-wedge null membrane on a maximin slice | Arbitrary prescribed sheet with an irregular first-entry locus and no holographic assumptions |
+| Chruściel–Galloway–Solis, Theorems 6.1, 6.4 | Qualitative conformal or full-exterior non-visibility for trapped sources contained in the domain | Chart-relative quantitative finite-window bound for any compact weakly trapped source under a supplied Cauchy-anchored family of incoming sheets; different, not proven weaker, hypotheses |
+| Engelhardt–Folkestad, Sections 2–4 | Holographic trapped-surface confinement with HRT and non-evaporation assumptions | Purely geometric bulk area comparison, not a new global event-horizon non-visibility theorem |
 
 Working strictly in the **physical** globally hyperbolic four-dimensional spacetime `(M, g)` with
 no conformal completion, no affine-completeness assumption on generators of `∂J^+(S)`, and no
@@ -122,8 +141,8 @@ non-expanding forward projection along `N` to establish:
    to be compact — deriving both `start_outside` and disjointness from `S` for every compact weakly
    future trapped `2`-surface `S ⊂ M` without assuming anything about `J^+(S)`. Consequently:
    - Eventually in `n`, every causally visible point `χ_n(u_p, R_n, 0) ∈ J^+(S)` satisfies
-     `R_n * min (u_{+,n} - u_p) (c₀ R_n) ≤ C₀ Area(S)` with explicit universal constants
-     `c₀, C₀ > 0` (pinning any visible signal to within `O(Area(S) / R_n)` of `u_{+,n}` even when
+     `R_n * min (u_{+,n} - u_p) (c₀ R_n) ≤ C₀ Area(S)` with explicit constants
+     `c₀, C₀ > 0` depending only on the strip bounds and uniform in n and S (pinning any visible signal to within `O(Area(S) / R_n)` of `u_{+,n}` even when
      `u_{+,n}` is finite);
    - For every fixed margin `Δu > 0`, eventually for all large `n`, every `u_p ∈ [u_{-,n}, u_{+,n}]`
      with `Δu ≤ u_{+,n} - u_p` satisfies `χ_n(u_p, R_n, 0) ∉ J^+(S)` — valid on local angular disks
@@ -141,7 +160,11 @@ non-expanding forward projection along `N` to establish:
    entire end cut in the actual causal future J⁺(S), attaining exact equality
    `Area(B_end ∩ J^+(S)) = 2 Area(S) > 0`. The example is marginal and one-sided;
    optimality among strictly trapped sources or among two-sided sources with connected
-   generator base is not asserted.
+   generator base is not asserted. The elapsed time 3/4 exceeds the remaining normal
+   distance 1/4 in the flat covering description, so the final cut is in fact strictly
+   timelike reachable in the model. Its complete shadow can have positive area even
+   though it does not meet the causal boundary. The formal equality clause only
+   requires causal reachability.
 4. **Joint Curved 4D Pure Einstein Vacuum (`g.IsVacuum`, `Riem|_S ≠ 0`) Schwarzschild Witness:**
    A single connected globally hyperbolic four-dimensional pure-vacuum (`g.IsVacuum`) Cartesian
    Kerr–Schild Schwarzschild spacetime (`M = ℝ × (ℝ³ \ {0})`, `2m = 1`) with global spacelike Cauchy

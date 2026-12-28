@@ -32,8 +32,9 @@ null `v` (in particular, all four-dimensional pure Einstein vacuum developments 
    neither affine completeness of the generators of `∂J^+(S)` nor a conformal completion.
    The first-leg focusing and boundary-generator structure are related to Wall
    (arXiv:1211.3494, Theorem 3) and Akers–Bousso–Halpern–Remmen (arXiv:1711.06689,
-   Theorem 1); the second forward leg bounds the entire shadow on the separately prescribed
-   sheet, rather than only a representative on the source null congruence.
+   Theorem 1), and the single-horizon comparison of Chruściel–Delay–Galloway–Howard
+   (arXiv:gr-qc/0001003, Theorem 6.1). The second forward leg bounds the entire shadow on
+   the separately prescribed sheet, rather than only a representative on the source null congruence.
 2. **Cauchy-Anchored Quantitative Retardation-Width Deficit and Uniform-Margin Asymptotic Exterior
    Invisibility (`S`-Independent Exterior Family):**
    Given an achronal Cauchy surface `A_cauchy ⊂ M` (`Achronal T A_cauchy ∧ T.IsCauchyOn A_cauchy univ`)
@@ -52,11 +53,11 @@ null `v` (in particular, all four-dimensional pure Einstein vacuum developments 
    - For every fixed positive retarded-time margin `Δu > 0`, eventually for all sufficiently large
      `n`, every `u_p ∈ [u_{-,n}, u_{+,n}]` with `Δu ≤ u_{+,n} - u_p` satisfies
      `χ_n(u_p, R_n, 0) ∉ J^+(S)` — establishing physical-spacetime asymptotic non-visibility on
-     local angular patches without conformal completions, without an additional independent global
-     hyperbolicity hypothesis on a domain of outer communications `I^-(M_ext) ∩ I^+(M_ext)`, and without uniform-in-time
-     order-one spherical trapped barriers (contrast Hawking & Ellis Proposition 9.2.1, Claudel
-     `arXiv:gr-qc/0005031` Theorem 3.2, Chruściel–Delay–Galloway–Howard `arXiv:gr-qc/0001003`
-     Theorem 6.1, and Chruściel–Galloway–Solis `arXiv:0808.3233` Theorems 6.1 & 6.4).
+     local angular patches under the stated uniform metric bounds and escaping Cauchy footprints.
+     The hypotheses differ from the qualitative conformal/full-exterior non-visibility theorems
+     (Hawking & Ellis Proposition 9.2.1, Claudel arXiv:gr-qc/0005031 Theorem 3.2,
+     Chruściel–Galloway–Solis arXiv:0808.3233 Theorems 6.1 & 6.4). Global hyperbolicity
+     of the physical spacetime is assumed; strictly weaker hypotheses are not asserted.
      The strip parameters and margins are chart-relative; there is no prescribed common
      null-infinity normalization, and no theorem that radiating vacuum developments satisfy
      these exterior-family hypotheses.
@@ -354,11 +355,12 @@ def stripAreaConst (r_ang c_lapse c_met C_met : ℝ) : ℝ :=
 
 /-- An `S`-independent asymptotic sequence `(n : ℕ)` of physical exterior double-null strips
 `[u_{-,n}, u_{+,n}] × [R_n, 2 R_n] × closedBall(0, r_ang)` (`R_n → +∞`) with **uniform**
-asymptotically flat metric constants `(r_ang, c_lapse, c_met, C_met, C_shift)` across all `n`,
+local metric bounds `(r_ang, c_lapse, c_met, C_met, C_shift)` across all `n`,
 metric `-2 Ω_n² (du dv + dv du) + (γ_n)_{AB} (dϑ^A - b_n^A du)(dϑ^B - b_n^B du)`, and outer
 incoming cuts `{u = u_cut, v = 2 R_n}` covered by `CauchyIncomingNullSheet`s anchored on the
 initial Cauchy surface `A_cauchy` whose initial footprints on `A_cauchy` escape compact sets as
-`n → ∞` (spatial-infinity exhaustion on `A_cauchy`). -/
+`n → ∞`. The hypotheses do not prescribe convergence to a flat metric, a globally injective
+strip chart, or a common physical retarded-time normalization. -/
 structure CauchyExteriorStripFamily {M : Type*} [TopologicalSpace M] [ChartedSpace V₄ M]
     [IsManifold I₄ ∞ M] (g : LorentzianMetric I₄ M) (T : TimeOrientation g)
     (D : CovariantDerivative I₄ V₄ (TangentSpace I₄ : M → Type _))
