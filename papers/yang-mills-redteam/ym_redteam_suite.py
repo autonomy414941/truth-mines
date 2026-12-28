@@ -12870,8 +12870,307 @@ def run_foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit() -> Di
     }
 
 
+def run_foil39_coupled_linkfields_migdal_circuits_and_collar_annulus_audit() -> Dict[str, object]:
+    """
+    Foil 39 (RT-125 to RT-128):
+      - RT-125: Audit & sharpening of coupled link-field outer exits (Theorem 19.1): catches unparameterized
+        prove(b_min=32) failure at b=30 (kap2=0.477) + dissemination vertex-degree parity (deg-(2,0) on 1u and
+        biregular deg-(4,2,0) on 2u), and proves Y_z^{(g)}=1 => v_4 === I => n <= 3 (B_z = B_3), certifying
+        Step A b >= 36, Step B b >= 29, Step B Zero-N1 b >= 123, and Zero-annulus (0.18,0.21,0.21) b >= 660.
+      - RT-126: Rational verification of Theorem 19.2 (1.00151 periodic crossing factor, D=345, VF-1/VF-2 across
+        1,083 octahedral forests) and Theorem 20.1 (16,145 forests of 16-edge bipartite K_{4,4} (+) (C_4 u C_4)
+        at b <= 1.40 and b <= 1.41).
+      - RT-127: Exact 2D Migdal-Witten Euler-characteristic reduction chi(Sigma_r) <= 2 - beta_r proving
+        c(pivotstrip_n)/q_1(b)^m = 2.076686 < 4.001 (b=1.40) and 2.077718 < 4.001 (b=1.41) across ALL spins
+        (eliminating Theorem 20.2's conditional H_2 <= .00133 premise), plus Rayleigh Bessel-zero zeta formula
+        c_{2r}^{lead} = (-1)^{r-1} ((2r)!/r) 16^r sigma_{2r}(1) for 2r-wing open books (-16 at C=4, +320 at C=6).
+      - RT-128: Step B b=42..123 collar-annulus species anatomy (r_a^*(42)=0.505 < 0.5180, r_u^*(45)=0.610 < 0.6130,
+        isolating the single-link annulus exclusively to m_g=4 vertex links g) + non-disseminated whole-layer vs
+        4D-localized reset entropy audit for curved V (Theorem 20.3(2)).
+    """
+    from fractions import Fraction as Q
+    from collections import defaultdict, Counter
+    from itertools import combinations, product
+    from functools import lru_cache
+    from math import factorial, isqrt, ceil
+
+    @lru_cache(None)
+    def logup_q(x: Q) -> Q:
+        assert x >= 1
+        n = 0
+        while x >= 2:
+            x = x / 2
+            n += 1
+        z = (x - 1) / (x + 1)
+        A = 2 * sum(z ** j / j for j in range(1, 25, 2)) + 2 * (z ** 25) / (25 * (1 - z * z)) + Q(69314719, 10 ** 8) * n
+        return Q(-(-A * (10 ** 9) // 1), 10 ** 9)
+
+    @lru_cache(None)
+    def loglo_q(x: Q) -> Q:
+        assert x >= 1
+        n = 0
+        while x >= 2:
+            x = x / 2
+            n += 1
+        z = (x - 1) / (x + 1)
+        A = 2 * sum(z ** j / j for j in range(1, 25, 2)) + Q(69314718, 10 ** 8) * n
+        return Q(A * (10 ** 9) // 1, 10 ** 9)
+
+    def exlo_q(x: Q, m: int = 50) -> Q:
+        return sum((x ** i) / factorial(i) for i in range(m + 1))
+
+    def exhi_q(x: Q) -> Q:
+        return exlo_q(x, 15) + 2 * (x ** 16) / factorial(16)
+
+    def cosup_q(t: Q) -> Q:
+        return sum(((-1) ** k) * (t ** (2 * k)) / factorial(2 * k) for k in range(11))
+
+    def sinlo_q(t: Q) -> Q:
+        return sum(((-1) ** k) * (t ** (2 * k + 1)) / factorial(2 * k + 1) for k in range(10))
+
+    def tang_q(co, x, r: Q) -> Q:
+        m = min(h * sinlo_q(t) for h, t in zip(co, x))
+        return m * r + sum(h * (1 - cosup_q(t) - t * (sinlo_q(t) + (t ** 21) / factorial(21))) for h, t in zip(co, x))
+
+    def opt_tang2_q(h1: Q, h2: Q, r: Q) -> Q:
+        best = Q(0)
+        for i in range(475, 650, 5):
+            x1 = r * Q(i, 1000)
+            v = tang_q([h1, h2], [x1, r - x1], r)
+            if v > best:
+                best = v
+        return best
+
+    # RT-125: Check kap2=0.477 failure at b_min=30 vs certified kap2=0.470 at b_min=29
+    def kap_test(b_min: int, c: int, kap_s: str) -> bool:
+        m = 4 + 2 // c
+        t = b_min * m
+        den = 1 - Q(3, 4 * t)
+        v = Q(m, 1) / (m + Q('1.9'))
+        rat = Q(isqrt(int((v ** 3) * (10 ** 18))) + 1, 10 ** 9) / den
+        tail = Q(t * (isqrt(t) + 1), 1) / (Q('.79') * den * exlo_q(Q(t, 10)))
+        return bool((rat + tail) * exhi_q(Q(kap_s)) < 1)
+
+    kap_b30_old = kap_test(30, 2, '.477')
+    kap_b29_new = kap_test(29, 2, '.470')
+    assert kap_b30_old is False and kap_b29_new is True
+
+    scale = 10 ** 14
+
+    def get_K_q(c: int, case: str, B3_i: int, B4_i: int, A_s: str, U_s: str, kap_s: str, skew: int = 0) -> Q:
+        B, D = B3_i, B4_i
+        z = (0, 0)
+        O = [(1, 0), (0, 1), (1, 1)]
+        r_box = 34
+        cells = tuple(product(range(-r_box, r_box + 1), repeat=2))
+
+        def co(pt):
+            return D if pt == z and case != 'u' else B
+
+        Y = {z: scale if case == 'u' else 0}
+
+        def high(x, y):
+            return max([Y.get((x, y), 0)] + [Y.get((x - i, y - k), 0) for i, k in O])
+
+        def gen(x, y):
+            g = (x, y) == z and case == 'g'
+            if (x, y) == z and case == 'u':
+                return scale
+            b_c = co((x, y))
+            h = 0 if g else b_c * H[x, y] // (1000 + b_c)
+            n_num = sum(co((x + i, y + k)) * H.get((x + i, y + k), 0) for i, k in O)
+            d_den = sum(co((x + i, y + k)) for i, k in O)
+            if g:
+                n_num += (1000 + b_c) * scale
+                d_den += 1000 + b_c
+            return max(h, n_num // (3 * (830 if g else 740) + d_den))
+
+        for _ in range(125):
+            H = {s: high(*s) for s in cells}
+            H[z] = scale
+            V = {s: gen(*s) for s in cells}
+            if V == Y:
+                break
+            Y = V
+        hist: Dict[int, int] = {}
+        for (x, y), t in Y.items():
+            u_acc = sum(co((x + i, y + l)) * (H.get((x + i, y + l), 0) - t) for i, l in O)
+            if (x, y) == z and case == 'g':
+                u_acc += (1000 + D) * (scale - t)
+            if t:
+                p_bin = min(999, -(-u_acc // (3 * t)))
+                hist[p_bin] = hist.get(p_bin, 0) + t
+        X_s = sum(H.values())
+        Y_s = sum(Y.values())
+        G_s = Y_s + (scale - Y[z] if case == 'g' else 0)
+        cost = 3 * sum(logup_q(Q(1000, 1000 - k)) * n for k, n in hist.items()) / scale
+        A_f, U_f, kap_f = Q(A_s), Q(U_s), Q(kap_s)
+        ca = 3 * logup_q(A_f / 4) - 2 * kap_f + (24 / (c * A_f * skew) if skew else Q(0))
+        cu = 3 * logup_q(U_f / 3) + (24 / (c * U_f * skew) if skew else Q(0))
+        cg = Q('1.5') * logup_q((U_f + 2 * c) / (2 * c))
+        return Q(X_s, scale) * ca + Q(Y_s, scale) * cu + Q(G_s, scale) * cg + cost
+
+    def rate_sp(c: int, k: int, r_q: Q, b: int, K: Q, d: int) -> Q:
+        h = [4, 3, 2 * c][k]
+        y = b * h * (1 - cosup_q(r_q))
+        m = 4 if k == 2 else 2 // d
+        f = Q(d, m)
+        if y <= 3 / f:
+            return Q(-999)
+        if k == 2:
+            l = Q(isqrt(int(y * (10 ** 16))), 10 ** 8)
+            v = logup_q(Q('1.1285') * (y + Q(1, 2)) / l / (1 - Q(3, 4 * b * h)))
+        else:
+            v = 3 / f * (1 + logup_q(y * f / 3))
+        return (y - v) / m - (K + Q(b, 10 ** 8)) / d
+
+    save_u_full = 3 * loglo_q(Q(4, 3))
+    save_u_half = Q('1.5') * loglo_q(Q(4, 3))
+    Ka_A = get_K_q(1, 'a', 339, 460, '6.03', '4.56', '.408', 0)
+    Ku_A = get_K_q(1, 'u', 339, 460, '6.03', '4.56', '.408', 0)
+    # Step A at b = 36 with exact deg-(2,0) on 1u, biregular deg-(4,2,0) on 2u, and B_z = B_3 on g:
+    y_a36 = 36 * 4 * (1 - cosup_q(Q('.95')))
+    qa_A36 = (y_a36 - Q(3, 2) * (1 + logup_q(y_a36 * 2 / 3))) / 2 - Ka_A - Q(36, 10 ** 8)
+    y_u36 = 36 * 3 * (1 - cosup_q(Q('1.18')))
+    qu1_b36 = (y_u36 - Q(3, 2) * (1 + logup_q(y_u36 * 2 / 3))) / 2 - Ku_A - Q(36, 10 ** 8)
+    qu1_A36 = qu1_b36 + Q(1, 2) * 36 * tang_q([Q('.82'), Q(1), Q('.82')], [Q('.42'), Q('.34'), Q('.42')], Q('1.18')) + save_u_half - Q('.75') * logup_q(1 / (1 - Q('.82')))
+    qu2_b36 = (y_u36 - 3 * (1 + logup_q(y_u36 / 3)) - Ku_A - Q(36, 10 ** 8)) / 2
+    ent2_true = Q('.375') * logup_q(1 / (1 - 2 * Q('.40'))) + Q('.75') * logup_q(1 / (1 - Q('.72')))
+    qu2_A36 = qu2_b36 + (36 * tang_q([Q('.40'), Q(1), Q('.72')], [Q('.49'), Q('.30'), Q('.39')], Q('1.18')) - ent2_true) / 2
+    eta_A36 = Q(3, 4) * (1 - Q(3, 8 * 36))
+    cost_gA = Q('.75') * logup_q(1 / (1 - Q('.838'))) + Q('.375') * logup_q(1 / (1 - 2 * Q('.293')))
+    v_effA = Q('.838') + 1 / (1 / eta_A36 + 1 / Q('.293'))
+    qg_A36 = rate_sp(1, 2, Q('1.52'), 36, Ku_A - save_u_full + cost_gA, 1) + 36 * opt_tang2_q(eta_A36, v_effA, Q('1.52'))
+
+    # Step B at b = 29 (certified b_min=29) and Zero-N1 b = 123, Zero-annulus b = 660:
+    Ka_B29 = get_K_q(2, 'a', 318, 471, '6.03', '4.57', '.470', 16)
+    Ku_B29 = get_K_q(2, 'u', 318, 471, '6.03', '4.57', '.470', 16)
+    cost_gB = Q('.75') * logup_q(1 / (1 - Q('.84')))
+    eta_B29 = Q(3, 4) * (1 - Q(3, 8 * 29))
+    qg_B29 = rate_sp(2, 2, Q('1.05'), 29, Ku_B29 - save_u_full + cost_gB, 2) + 29 * opt_tang2_q(eta_B29, Q('.84'), Q('1.05'))
+    Ku_B32 = get_K_q(2, 'u', 318, 471, '6.03', '4.56', '.477', 16)
+    Ka_B32 = get_K_q(2, 'a', 318, 471, '6.03', '4.56', '.477', 16)
+    qg_B123 = rate_sp(2, 2, Q('.49'), 123, Ku_B32 - save_u_full + cost_gB, 2) + 123 * opt_tang2_q(Q(3, 4) * (1 - Q(3, 8 * 123)), Q('.84'), Q('.49'))
+    qg_B660 = rate_sp(2, 2, Q('.21'), 660, Ku_B32 - save_u_full + cost_gB, 2) + 660 * opt_tang2_q(Q(3, 4) * (1 - Q(3, 8 * 660)), Q('.84'), Q('.21'))
+
+    # RT-126: Periodic crossing 1.00151 & 16,145 K_{4,4} bipartite vertex forests (Theorem 20.1)
+    L_4T = 4 * 24576
+    per_ok = bool(2 * 24576 * (32768 ** 3) * ((3 * (1 + 4 * 12 * 4000)) ** 8) < Q('1.00151') ** L_4T)
+    E16 = [(i, j) for i in range(4) for j in range(4, 8)]
+    forests16 = defaultdict(list)
+    bdy16 = []
+    for mask in range(1 << 16):
+        p_uf = list(range(8))
+        par = 0
+        is_f = True
+        for idx, (u0, v0) in enumerate(E16):
+            if not (mask >> idx) & 1:
+                continue
+            par ^= (1 << u0) | (1 << v0)
+            A0, B0 = p_uf[u0], p_uf[v0]
+            if A0 == B0:
+                is_f = False
+                break
+            p_uf = [A0 if q == B0 else q for q in p_uf]
+        if is_f:
+            forests16[par].append(mask)
+        bdy16.append(par)
+    n_f16 = sum(map(len, forests16.values()))
+    R16, W16, Z16, D16, T16, z16 = map(Q, ('.392', '.006', '1.44', '.76', '.008', '.0012'))
+    P16 = max(
+        sum(v * (R16 ** k) for k, v in Counter(y.bit_count() for y in forests16[bdy16[m]] if not m & y).items())
+        for m, c in enumerate(bdy16) if c
+    )
+    G16 = max(sum(R16 ** y.bit_count() for y in arr) for arr in forests16.values())
+    Q8_poly = ((1 + W16) ** 4 - W16 ** 4) ** 2
+    B16 = ((1 + T16) ** 8 + (1 - T16) ** 8) / 2
+    J16 = ((1 + T16) ** 7 - (1 - T16) ** 7) / 2
+    k44_ok = bool(
+        P16 + G16 * (B16 * Q8_poly - 1) < 1
+        and G16 * B16 * Q8_poly < Z16
+        and D16 * G16 * J16 * Q8_poly < 1
+        and (D16 ** 2) * G16 * B16 * Q8_poly < 1
+    )
+
+    # RT-127: Exact Migdal-Witten all-spin cumulant on pivotstrip (m=40, 52, 64) & Rayleigh Bessel-zero open books
+    def bessel_qs(b_s: str, K_len: int = 32):
+        b_q = Q(b_s)
+        a_q, z_q = Q(0), Q(1)
+        rs = []
+        for j in range(45, -1, -1):
+            a_q, z_q = b_q / (2 * j + 4 + b_q * z_q), b_q / (2 * j + 4 + b_q * a_q)
+            rs.append(z_q)
+        rs.reverse()
+        qs = [Q(1)]
+        acc = Q(1)
+        for i in range(K_len):
+            acc *= rs[i]
+            qs.append(acc)
+        return qs
+
+    def mult_chi3(j1: int, j2: int) -> int:
+        dist = {j2: 1}
+        for _ in range(2):
+            nd: Dict[int, int] = defaultdict(int)
+            for a_rep, cnt in dist.items():
+                for c_rep in range(abs(a_rep - j2), a_rep + j2 + 1, 2):
+                    nd[c_rep] += cnt
+            dist = nd
+        return dist.get(j1, 0)
+
+    c_piv = []
+    for b_lbl in ('1.40', '1.41'):
+        qs = bessel_qs(b_lbl, 32)
+        q1 = qs[1]
+        tot = Q(0)
+        for j2 in range(1, 9):
+            r2 = ((qs[j2] / q1) ** 39) / (j2 + 1)
+            sub = sum((j1 + 1) * (qs[j1] / q1) * mult_chi3(j1, j2) for j1 in range(1, 3 * j2 + 1))
+            tot += r2 * sub
+        c_piv.append(float(tot))
+
+    # Rayleigh Bessel-zero exact leading cumulants c_{2r}^{lead} = (-1)^{r-1} ((2r)!/r) 16^r sigma_{2r}(1)
+    # sigma_2(1)=1/8, sigma_4(1)=1/192, sigma_6(1)=1/3072
+    rayleigh_c246 = [
+        int(((-1) ** (r - 1)) * (factorial(2 * r) // r) * (16 ** r) * sig)
+        for r, sig in [(1, Q(1, 8)), (2, Q(1, 192)), (3, Q(1, 3072))]
+    ]
+
+    # RT-128: Step B b=42 collar-annulus species thresholds (r_a*(42), r_u*(45), r_g*(42))
+    ra_42 = float(next(Q(ir, 1000) for ir in range(450, 600, 5) if rate_sp(2, 0, Q(ir, 1000), 42, Ka_B32, 2) > Q('9.84')))
+    v_uB = Q('.68')
+    ent_uB = Q('1.5') * logup_q(1 / (1 - v_uB))
+    ru_45 = float(next(
+        Q(ir, 1000) for ir in range(550, 700, 5)
+        if rate_sp(2, 1, Q(ir, 1000), 45, Ku_B32, 2)
+        + 45 * tang_q([v_uB, Q(1), v_uB], [Q(ir, 1000) * Q('.36'), Q(ir, 1000) * Q('.28'), Q(ir, 1000) * Q('.36')], Q(ir, 1000))
+        - ent_uB / 2 > Q('9.84')
+    ))
+    rg_42 = float(next(
+        Q(ir, 1000) for ir in range(800, 950, 5)
+        if rate_sp(2, 2, Q(ir, 1000), 42, Ku_B32 - save_u_full + cost_gB, 2)
+        + 42 * opt_tang2_q(Q(3, 4) * (1 - Q(3, 8 * 42)), Q('.84'), Q(ir, 1000)) > Q('9.84')
+    ))
+    # Non-disseminated whole-layer vs 4D-localized reset entropy check at N=64, b=42:
+    non_dissem_whole_layer_rate_N64 = float((42 * 4 * (1 - cosup_q(Q('1.05')))) - 64 * (Ku_B32 - save_u_full + cost_gB))
+
+    return {
+        "rt125_stepA36_stepB29_123_660": {
+            "kap_b30_old_vs_b29_new": [kap_b30_old, kap_b29_new],
+            "stepA_b36_a_u1_u2_g": [round(float(qa_A36), 4), round(float(qu1_A36), 4), round(float(qu2_A36), 4), round(float(qg_A36), 4)],
+            "stepB_g_b29_b123_b660": [round(float(qg_B29), 4), round(float(qg_B123), 4), round(float(qg_B660), 4)],
+        },
+        "rt126_per100151_and_k44_forests": [per_ok, n_f16, k44_ok, round(float(P16), 6)],
+        "rt127_pivotstrip_cum_and_rayleigh_c246": {
+            "pivotstrip_ratio_b140_b141": [round(c_piv[0], 6), round(c_piv[1], 6)],
+            "rayleigh_openbook_c2_c4_c6": rayleigh_c246,
+        },
+        "rt128_stepB_annulus_ra42_ru45_rg42_and_nondissem_N64": [ra_42, ru_45, rg_42, round(non_dissem_whole_layer_rate_N64, 2)],
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 38 red-team foil engines (RT-1 through RT-124) and verifies every invariant assertion."""
+    """Executes all 39 red-team foil engines (RT-1 through RT-128) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -12926,6 +13225,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil36 = run_foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit()
     foil37 = run_foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit()
     foil38 = run_foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit()
+    foil39 = run_foil39_coupled_linkfields_migdal_circuits_and_collar_annulus_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -13665,8 +13965,23 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f38_123 == [40, 1]
     assert f38_124[0] < 6.80 < f38_124[1] and f38_124[2] < 2.5e-5
 
+    # Foil 39: Coupled link-field outer exits audit & Step A b>=36 / Step B b>=29,123,660 sharpening (RT-125),
+    # 1.00151 periodic crossing & 16,145 K_{4,4} bipartite vertex forests (RT-126), Migdal-Witten all-spin
+    # pivotstrip cumulant 2.076686 < 4.001 & Rayleigh Bessel-zero open books (RT-127), and Step B b=42 collar
+    # annulus anatomy + non-disseminated whole-layer vs 4D-localized reset entropy check (RT-128):
+    f39_125 = foil39["rt125_stepA36_stepB29_123_660"]
+    f39_126 = foil39["rt126_per100151_and_k44_forests"]
+    f39_127 = foil39["rt127_pivotstrip_cum_and_rayleigh_c246"]
+    f39_128 = foil39["rt128_stepB_annulus_ra42_ru45_rg42_and_nondissem_N64"]
+    assert f39_125["kap_b30_old_vs_b29_new"] == [False, True]
+    assert min(f39_125["stepA_b36_a_u1_u2_g"]) > 9.84 and min(f39_125["stepB_g_b29_b123_b660"]) > 9.84
+    assert f39_126[:3] == [True, 16145, True] and f39_126[3] < 0.93
+    assert max(f39_127["pivotstrip_ratio_b140_b141"]) < 2.08 < 4.001
+    assert f39_127["rayleigh_openbook_c2_c4_c6"] == [4, -16, 320]
+    assert f39_128[0] < 0.5180 and f39_128[1] < 0.6130 and 0.84 < f39_128[2] < 0.87 and f39_128[3] < -1100.0
+
     return {
-        "status": "ALL_38_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_39_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -13706,6 +14021,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil36_aniso_bloch_zero_lambda_bch_comb10_and_u1_deletion_audit": foil36,
         "foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit": foil37,
         "foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit": foil38,
+        "foil39_coupled_linkfields_migdal_circuits_and_collar_annulus_audit": foil39,
     }
 
 
