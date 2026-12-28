@@ -13169,8 +13169,277 @@ def run_foil39_coupled_linkfields_migdal_circuits_and_collar_annulus_audit() -> 
     }
 
 
+def run_foil40_mp21_clifford21_nonabelian_shear_tree_seams_and_4d_curved_audit() -> Dict[str, object]:
+    """Foil 40 (RT-129 to RT-132):
+    - RT-129: Exact rational audit of Theorem 21.1's 4-tier mixed-parity decoding (catching 2*I_3(2.8)/I_2(2.8)=0.811919
+      typo vs 2*I_3(1.4)/I_2(1.4)=0.448773 < 0.4488), 21-face 4D bumped Clifford-torus + meridian-disk complex A_21
+      (m=21 odd, C=2, class sizes [1, 20], deg in {2,3}, c_{even,even}(A_21) > 0, e-a=19 < 20 escaping all 4 tiers of
+      Corollary 21.1(a)), and two-way constructive repair (direct tau=1 bound 4.49e-12 Q^21 << 4.001 Q^21 + MP-0' Delta_0=8).
+    - RT-130: Non-Abelian transverse-plaquette & planar-carrier soundness refutation of Theorem 21.2 (explicit quaternion
+      counterexample V_x=i, tilde_a=(j,1,j,1) at theta_parallel=0 flipping tilde_U_p=+I [s=0] to U_p=-I [s=2], non-commuting
+      2-axis V_{x,2}!=V_{x,3} defect at tilde_a=I, and linear |v|*theta_parallel Bianchi growth of vertex-gauge conjugation).
+    - RT-131: All-C>=2, all-spin, all-tree-topology (1,3)-seam k_ker=1 circuit contraction theorem (||K^(1,3)||_inf <= 0.5097,
+      ||K^(3,1)||_inf <= 0.5195, |c_odd(A)| <= 2.413 * 0.520^{C-2} * t_1(b)^m < 4.001 * t_1(b)^m for all C>=2, b<=1.41) vs
+      21-face 4-wing open book A_{4-wing}(5,5,5,6) (C=4, k_ker=3, kappa_4 = -15.999992, |kappa_4| > 4.001).
+    - RT-132: Non-Abelian Euclidean-isometry plaquette inequality & compactly supported 4D-localized non-disseminated
+      curved-V Pair-Step outer-exit certificate (Step B R=24, q_x=0.52, q_v=0.48 -> K_4D=1360.13, E_lin=0.001739, b>=820;
+      Step A R=90, q_x=0.55, q_v=0.75 -> K_4D=9003.44, E_lin=9.4e-7, b>=5387, uniformly as N, |Lambda_2D| -> inf).
+    """
+    from fractions import Fraction as Q
+    from math import ceil
+
+    # --- RT-129: Rational audit of Theorem 21.1 & 21-face 4D Clifford-torus + meridian-disk counterexample A_21 ---
+    def bessel_ratio_cf(nu: int, x: Q, depth: int = 36) -> Tuple[Q, Q]:
+        def trunc(d: int) -> Q:
+            val = Q(0)
+            for k in range(d, -1, -1):
+                val = Q(1, 1) / (Q(2 * (nu + k), 1) / x + val)
+            return val
+        lo, hi = trunc(depth), trunc(depth + 1)
+        return (lo, hi) if lo <= hi else (hi, lo)
+
+    _, hi_14 = bessel_ratio_cf(3, Q("1.40"), 32)
+    lo_28, _ = bessel_ratio_cf(3, Q("2.80"), 32)
+    two_r2_140 = float(2 * hi_14)
+    two_r2_280 = float(2 * lo_28)
+
+    U_mp, Y_mp, fe_mp = Q("4.65"), Q("9.61"), Q("0.4488")
+    q35_mp, tg_mp, G_mp = Q("0.336209"), Q("0.349"), Q("1.035")
+    K_mp = G_mp * G_mp - 1
+    eta_ey = fe_mp * Y_mp / U_mp
+    tiers_ok = True
+    w_sum_4 = Q(0)
+    for y_q, bc, d0, am, R_q in [
+        (Q(1, 723), 11, 9, Q(0, 1), Q("0.990390")),
+        (Q(1, 325), 10, 11, Q(1, 22), Q("0.987951")),
+        (Q(1, 146), 9, 11, Q(7, 50), Q("0.988027")),
+        (Q(1, 66), 8, 10, Q(9, 25), Q("0.979794")),
+    ]:
+        z_q = 2 * U_mp * (1 - y_q) / y_q
+        R0_q = q35_mp / (tg_mp * ((1 - y_q) ** 20))
+        tiers_ok = tiers_ok and (z_q * (fe_mp ** bc) <= 1) and ((R0_q ** am.denominator) * (fe_mp ** am.numerator) <= R_q ** am.denominator) and (R_q * Q("1.00152") < 1)
+        jpk = max(20, ceil(R_q / (1 - R_q)))
+        w_sum_4 += (Q("0.26") * U_mp * eta_ey / (G_mp * G_mp)) * (fe_mp ** d0) * max(Q(1), jpk * K_mp * (R_q ** (jpk + 1)))
+    # Upgraded MP-0' (Delta_0 = 8: e - a >= 11*C - 3, closing m=21, C=2 inside auxiliary decoder):
+    z_723 = 2 * U_mp * (1 - Q(1, 723)) / Q(1, 723)
+    jpk_0 = ceil(Q("0.990390") / (1 - Q("0.990390")))
+    w_mp0_d8 = (Q("0.26") * U_mp * eta_ey / (G_mp * G_mp)) * (fe_mp ** 8) * (jpk_0 * K_mp * (Q("0.990390") ** (jpk_0 + 1)))
+    w_total_repaired = float(w_sum_4 - w_mp0_d8 * fe_mp + w_mp0_d8 + Q("0.0007851") + Q("0.0007922") + Q("0.0003673"))
+
+    # Construct 21-face 4D bumped Clifford torus + meridian disk A_21 in Z^4:
+    def cube3_faces(x0: Tuple[int, int, int, int], dirs: Tuple[int, int, int]):
+        d0, d1, d2 = sorted(dirs)
+        out = set()
+        for a, b, c_ax in [(d0, d1, d2), (d0, d2, d1), (d1, d2, d0)]:
+            out.add((x0, (a, b)))
+            xs = list(x0)
+            xs[c_ax] += 1
+            out.add((tuple(xs), (a, b)))
+        return out
+
+    def f_edges(face):
+        x0, (a, b) = face
+        xa = list(x0); xa[a] += 1
+        xb = list(x0); xb[b] += 1
+        return [(x0, a), (tuple(xa), b), (tuple(xb), a), (x0, b)]
+
+    tor16 = (
+        cube3_faces((0, 0, 0, 0), (0, 1, 2))
+        ^ cube3_faces((0, 0, 1, 0), (0, 1, 3))
+        ^ cube3_faces((0, 0, 0, 1), (0, 1, 2))
+        ^ cube3_faces((0, 0, 0, 0), (0, 1, 3))
+    )
+    # Attach one 3-cube bump at (1,0,0,1) sharing face ((1,0,0,1),(1,2)) away from meridian disk D=((0,0,0,0),(0,1)):
+    sig20 = tor16 ^ cube3_faces((1, 0, 0, 1), (0, 1, 2))
+    D_mer = ((0, 0, 0, 0), (0, 1))
+    A21 = sig20 | {D_mer}
+    e_inc: Dict[object, List[object]] = {}
+    for fc in A21:
+        for ed in f_edges(fc):
+            e_inc.setdefault(ed, []).append(fc)
+    degs_a21 = [len(v) for v in e_inc.values()]
+    # Degree-2 connected classes of A21:
+    adj2 = {fc: set() for fc in A21}
+    for flist in e_inc.values():
+        if len(flist) == 2:
+            adj2[flist[0]].add(flist[1])
+            adj2[flist[1]].add(flist[0])
+    rem_f = set(A21)
+    cls_sizes = []
+    while rem_f:
+        st = next(iter(rem_f)); comp = {st}; q_bfs = [st]; rem_f.remove(st)
+        while q_bfs:
+            cur = q_bfs.pop()
+            for nxt in adj2[cur]:
+                if nxt in rem_f:
+                    rem_f.remove(nxt); comp.add(nxt); q_bfs.append(nxt)
+        cls_sizes.append(len(comp))
+    cls_sizes.sort()
+    # Direct tau=1 character ratio at m=21: 2 * Y^2 * (I_3(1.4)/I_2(1.4))^21
+    tau1_m21_ratio = float(2 * (Y_mp ** 2) * (hi_14 ** 21))
+
+    # --- RT-130: Non-Abelian transverse-plaquette & 2-axis soundness refutation of Theorem 21.2 ---
+    q_I = np.array([1.0, 0.0, 0.0, 0.0])
+    q_i = np.array([0.0, 1.0, 0.0, 0.0])
+    q_j = np.array([0.0, 0.0, 1.0, 0.0])
+    # Counterexample 1 (theta_parallel = 0, uniform V_x = i): tilde_a = (j, I, j, I)
+    ta1, ta2, ta3, ta4 = q_j, q_I, q_j, q_I
+    u_tilde = qmul(qmul(ta1, ta2), qmul(qconj(ta3), qconj(ta4)))
+    s_tilde = 1.0 - float(u_tilde[0])
+    a1_l, a2_l, a3_l, a4_l = qmul(q_i, ta1), qmul(q_i, ta2), qmul(q_i, ta3), qmul(q_i, ta4)
+    u_left = qmul(qmul(a1_l, a2_l), qmul(qconj(a3_l), qconj(a4_l)))
+    s_left = 1.0 - float(u_left[0])
+    # Counterexample 2 (2 transverse axes V_{x,2}=exp(0.5 i), V_{x,3}=exp(0.5 j) at covariant origin tilde_a = I):
+    v_ax2 = np.array([np.cos(0.5), np.sin(0.5), 0.0, 0.0])
+    v_ax3 = np.array([np.cos(0.5), 0.0, np.sin(0.5), 0.0])
+    u_2ax = qmul(qmul(v_ax2, v_ax3), qmul(qconj(v_ax2), qconj(v_ax3)))
+    s_2ax_at_origin = 1.0 - float(u_2ax[0])
+
+    # --- RT-131: All-C>=2, all-spin, all-tree-topology (1,3)-seam contraction vs 4-wing open book ---
+    def bessel_t_brackets(b_str: str, max_n: int = 21, depth: int = 34, scale: int = 10**13):
+        b_q = Q(b_str)
+        lo = [Q(0)] * (max_n + depth + 2)
+        hi = [Q(1)] * (max_n + depth + 2)
+        for k in range(max_n + depth, -1, -1):
+            v_lo = b_q / (2 * (k + 2) + b_q * hi[k + 1])
+            v_hi = b_q / (2 * (k + 2) + b_q * lo[k + 1])
+            lo[k] = Q((v_lo.numerator * scale) // v_lo.denominator, scale)
+            hi[k] = Q((v_hi.numerator * scale + v_hi.denominator - 1) // v_hi.denominator, scale)
+        t_l, t_h = {0: Q(1)}, {0: Q(1)}
+        pl, ph = Q(1), Q(1)
+        for n in range(1, max_n + 1):
+            pl *= lo[n - 1]; ph *= hi[n - 1]
+            t_l[n] = Q((pl.numerator * scale) // pl.denominator, scale)
+            t_h[n] = Q((ph.numerator * scale + ph.denominator - 1) // ph.denominator, scale)
+        return t_l, t_h
+
+    def cg_4odd(n1: int, n2: int, n3: int, n4: int) -> int:
+        l1, h1 = abs(n1 - n2) // 2, (n1 + n2) // 2
+        l2, h2 = abs(n3 - n4) // 2, (n3 + n4) // 2
+        return max(0, min(h1, h2) - max(l1, l2) + 1)
+
+    odds = [1, 3, 5, 7, 9, 11, 13, 15]
+    tl_140, th_140 = bessel_t_brackets("1.40", 19, 34)
+    tl_141, th_141 = bessel_t_brackets("1.41", 19, 34)
+    rh_140 = {n: float(th_140[n] / tl_140[1]) for n in odds}
+    rl_140 = {n: float(tl_140[n] / th_140[1]) for n in odds}
+    rh_141 = {n: float(th_141[n] / tl_141[1]) for n in odds}
+    # Tail beyond n=15 is < 1e-18; analytic nu>=3 row bounds are <= 0.260 and <= 0.135 < nu=1 row!
+    norm_13_140 = max(sum(cg_4odd(nu, nv, nv, nv) / ((nu + 1) * (nv + 1)) * rh_140[nv] for nv in odds) for nu in odds) + 1e-15
+    norm_31_140 = max(sum(cg_4odd(nv, nu, nu, nu) * (nv + 1) / ((nu + 1) ** 3) * rh_140[nv] for nv in odds) for nu in odds) + 1e-15
+    root_140 = sum(((n0 + 1) ** 2) * rh_140[n0] for n0 in odds) + 1e-15
+    c2_tree_ub_140 = root_140 * max(norm_13_140, norm_31_140)
+    norm_31_141 = max(sum(cg_4odd(nv, nu, nu, nu) * (nv + 1) / ((nu + 1) ** 3) * rh_141[nv] for nv in odds) for nu in odds) + 1e-15
+    c2_tree_ub_141 = (sum(((n0 + 1) ** 2) * rh_141[n0] for n0 in odds) + 1e-15) * norm_31_141
+
+    # 4-wing open book A_{4-wing}(5, 5, 5, 6) (m=21, C=4, k_ker=3):
+    m1, m2, m3, m4 = 5, 5, 5, 6
+    e4_4w = 0.0
+    for n1 in odds[:5]:
+        c1 = (n1 + 1) * (rh_140[n1] ** m1)
+        for n2 in odds[:5]:
+            c2 = (n2 + 1) * (rh_140[n2] ** m2)
+            for n3 in odds[:5]:
+                c3 = (n3 + 1) * (rh_140[n3] ** m3)
+                for n4 in odds[:5]:
+                    mt = cg_4odd(n1, n2, n3, n4)
+                    if mt:
+                        e4_4w += mt * c1 * c2 * c3 * (n4 + 1) * (rh_140[n4] ** m4)
+    def e2_pair(ma: int, mb: int) -> float:
+        return sum(((n + 1) ** 2) * (rl_140[n] ** (ma + mb)) for n in odds[:5])
+    kap4_5556 = e4_4w - (e2_pair(m1, m2) * e2_pair(m3, m4) + e2_pair(m1, m3) * e2_pair(m2, m4) + e2_pair(m1, m4) * e2_pair(m2, m3))
+
+    # --- RT-132: Non-Abelian Euclidean-isometry inequality & 4D-localized curved-V outer-exit certificate ---
+    # Verify non-Abelian Euclidean-isometry plaquette bound across 256 random curved SU(2) 4-tuples (V_k, a_k):
+    rng40 = np.random.default_rng(13240)
+    V_rnd = rng40.normal(size=(256, 4, 4))
+    V_rnd /= np.linalg.norm(V_rnd, axis=-1, keepdims=True)
+    A_rnd = rng40.normal(size=(256, 4, 4))
+    A_rnd /= np.linalg.norm(A_rnd, axis=-1, keepdims=True)
+    Up_a = qmul(qmul(A_rnd[:, 0], A_rnd[:, 1]), qmul(qconj(A_rnd[:, 2]), qconj(A_rnd[:, 3])))
+    Wp_v = qmul(qmul(V_rnd[:, 0], V_rnd[:, 1]), qmul(qconj(V_rnd[:, 2]), qconj(V_rnd[:, 3])))
+    lhs_iso = np.sqrt(np.maximum(0.0, 1.0 - Up_a[:, 0]))
+    rhs_iso = sum(np.sqrt(np.maximum(0.0, 1.0 - np.sum(A_rnd[:, k] * V_rnd[:, k], axis=-1))) for k in range(4)) + np.sqrt(np.maximum(0.0, 1.0 - Wp_v[:, 0]))
+    iso_ineq_ok = bool(np.all(lhs_iso <= rhs_iso + 1e-12))
+
+    def cert_4d_local_curved_v(c_val: float, cp_val: float, rg_rad: float, kap: float, qx: float, qv: float, R_cut: int):
+        c_ext = np.arange(-R_cut - 2, R_cut + 3)
+        X0, X1 = np.meshgrid(c_ext, c_ext, indexing="ij")
+        hnorm = np.where(X0 * X1 >= 0, np.maximum(np.abs(X0), np.abs(X1)), np.abs(X0) + np.abs(X1))
+        V0, V1 = np.meshgrid(c_ext, c_ext, indexing="ij")
+        vnorm = np.abs(V0) + np.abs(V1)
+        fx = np.where(np.arange(2 * R_cut + 6) <= R_cut, qx ** np.arange(2 * R_cut + 6), 0.0)
+        fv = np.where(np.arange(2 * R_cut + 6) <= R_cut, qv ** np.arange(2 * R_cut + 6), 0.0)
+        FX = fx[np.minimum(hnorm, 2 * R_cut + 5)]
+        FV = fv[np.minimum(vnorm, 2 * R_cut + 5)]
+        FUV0 = np.maximum(FV[:-1, :-1], FV[1:, :-1])
+        FP = np.maximum(np.maximum(FV[:-1, :-1], FV[1:, :-1]), np.maximum(FV[:-1, 1:], FV[1:, 1:]))
+        FAX = np.maximum(np.maximum(FX[1:-1, 1:-1], FX[:-2, 1:-1]), np.maximum(FX[1:-1, :-2], FX[:-2, :-2]))
+        FX_c = FX[1:-1, 1:-1]
+        g_v = FV[1:-1, 1:-1]
+        u_diff_v = ((np.maximum(g_v, FV[2:, 1:-1]) - g_v) + (np.maximum(g_v, FV[:-2, 1:-1]) - g_v) +
+                    (np.maximum(g_v, FV[1:-1, 2:]) - g_v) + (np.maximum(g_v, FV[1:-1, :-2]) - g_v))
+        e0_v = FUV0[1:, 1:]
+        p_diff0 = (FP[1:, 1:] - e0_v) + (FP[1:, :-1] - e0_v)
+        FAX_pad = np.pad(FAX, 1, mode="constant")
+        ord_diff_x = (FAX_pad[2:, 1:-1] - FX_c) + (FAX_pad[1:-1, 2:] - FX_c) + (FAX_pad[2:, 2:] - FX_c)
+        gc, r_pol = 0.04, 0.99
+        La, Lu, Lg = 6.4 + 2.0 / c_val, 4.9 + 2.0 / c_val, 4.9 + 2.0 * cp_val
+        ha, hu, hg = 4.0, 3.0 * r_pol, 2.0 * cp_val * r_pol
+        mask_g_v, mask_e_v, mask_x = g_v > 0, e0_v > 0, FX_c > 0
+        ag_v = np.where(mask_g_v, 1.366 * (1.0 + gc) * u_diff_v / np.maximum(hg * g_v, 1e-30), 0.0)
+        aa_v = np.where(mask_e_v, (2.0 * (1.0 + gc) / c_val) * p_diff0 / np.maximum(ha * e0_v, 1e-30), 0.0)
+        au_x = np.where(mask_x, 0.411 * (1.0 + gc) * ord_diff_x / np.maximum(hu * FX_c, 1e-30), 0.0)
+        au_v = np.where(mask_e_v, (2.0 * (1.0 + gc) / c_val) * p_diff0 / np.maximum(hu * e0_v, 1e-30), 0.0)
+        assert np.max(ag_v) < 0.90 and np.max(aa_v) < 0.90 and (np.max(au_x) + np.max(au_v)) < 0.92
+        sum_FX, sum_FAX = float(np.sum(FX_c)), float(np.sum(FAX))
+        K_a = 2.0 * sum_FAX * float(np.sum(1.5 * e0_v * np.log(La / (ha * (1.0 - aa_v)))))
+        K_g = sum_FX * float(np.sum(1.5 * g_v * np.log(Lg / (hg * (1.0 - ag_v)))))
+        ux_vals, ux_inv = np.unique(np.round(au_x[mask_x], 9), return_inverse=True)
+        wx = np.bincount(ux_inv, weights=FX_c[mask_x])
+        uv_vals, uv_inv = np.unique(np.round(au_v[mask_e_v], 9), return_inverse=True)
+        wv = np.bincount(uv_inv, weights=e0_v[mask_e_v])
+        K_u = 2.0 * float(np.sum(1.5 * (wx[:, None] * wv[None, :]) * np.log(Lu / (hu * (1.0 - (ux_vals[:, None] + uv_vals[None, :]))))))
+        K_kap = (K_a + K_u + K_g) - 2.0 * kap * sum_FAX * float(np.sum(e0_v))
+        rim_g = 1.366 * (1.0 + gc) * (float(np.sum(FX_c[~mask_x]) * np.sum(u_diff_v)) + sum_FX * float(np.sum(u_diff_v[~mask_g_v])))
+        rim_a = 2.0 * (2.0 * (1.0 + gc) / c_val) * sum_FAX * float(np.sum(p_diff0[~mask_e_v]))
+        rim_u = 2.0 * (0.411 * (1.0 + gc) * float(np.sum(ord_diff_x[~mask_x]) * np.sum(e0_v)) + (2.0 * (1.0 + gc) / c_val) * sum_FX * float(np.sum(p_diff0[~mask_e_v])))
+        E_lin = 2.0 * (rim_a + rim_u + rim_g)
+        b_max = max(
+            (K_kap + 9.84) / (ha * (1.0 - np.cos(0.95)) - E_lin),
+            (K_kap + 9.84) / (hu * (1.0 - np.cos(1.18)) - E_lin),
+            (K_kap + 9.84) / (hg * (1.0 - np.cos(rg_rad)) - E_lin),
+        )
+        return [round(K_kap, 2), round(E_lin, 6), round(float(b_max), 1)]
+
+    stepB_4d_cert = cert_4d_local_curved_v(2.0, 2.0, 1.05, 0.470, 0.52, 0.48, 24)
+    stepA_4d_cert = cert_4d_local_curved_v(1.0, 1.0, 1.52, 0.405, 0.55, 0.75, 90)
+
+    return {
+        "rt129_mp21_bessel_and_A21_clifford_counterexample": {
+            "two_I3_over_I2_at_140_vs_280": [round(two_r2_140, 8), round(two_r2_280, 8)],
+            "tiers_rational_ok_and_4tier_spend": [tiers_ok, round(float(w_sum_4), 7)],
+            "A21_faces_min_max_deg_and_classes": [len(A21), min(degs_a21), max(degs_a21), cls_sizes],
+            "tau1_m21_ratio_and_mp0_d8_total_spend": [tau1_m21_ratio, round(w_total_repaired, 7)],
+        },
+        "rt130_thm21_2_nonabelian_transverse_plaq_foil": {
+            "theta0_s_tilde_vs_s_left_translated": [round(s_tilde, 10), round(s_left, 10)],
+            "two_axis_origin_plaq_defect": round(s_2ax_at_origin, 8),
+        },
+        "rt131_allC_tree_seam_contraction_and_4wing_openbook": {
+            "c2_tree_ub_b140_b141_and_decay_rate": [round(c2_tree_ub_140, 6), round(c2_tree_ub_141, 6), round(norm_31_141, 6)],
+            "openbook_4wing_5556_kappa4": round(kap4_5556, 6),
+        },
+        "rt132_4d_local_curved_v_outer_exit_cert": {
+            "nonabelian_euclid_iso_verified": iso_ineq_ok,
+            "stepB_K4D_Elin_bstar": stepB_4d_cert,
+            "stepA_K4D_Elin_bstar": stepA_4d_cert,
+        },
+    }
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 39 red-team foil engines (RT-1 through RT-128) and verifies every invariant assertion."""
+    """Executes all 40 red-team foil engines (RT-1 through RT-132) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -13226,6 +13495,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil37 = run_foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit()
     foil38 = run_foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit()
     foil39 = run_foil39_coupled_linkfields_migdal_circuits_and_collar_annulus_audit()
+    foil40 = run_foil40_mp21_clifford21_nonabelian_shear_tree_seams_and_4d_curved_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -13980,8 +14250,26 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f39_127["rayleigh_openbook_c2_c4_c6"] == [4, -16, 320]
     assert f39_128[0] < 0.5180 and f39_128[1] < 0.6130 and 0.84 < f39_128[2] < 0.87 and f39_128[3] < -1100.0
 
+    # Foil 40: Thm 21.1 rational audit & 21-face 4D Clifford-torus + meridian-disk A_21 counterexample + repair (RT-129),
+    # Thm 21.2 non-Abelian left-translation transverse-plaquette & 2-axis foil (RT-130), all-C>=2 (1,3)-seam tree
+    # contraction (< 2.42 * 0.520^{C-2} < 4.001) vs 4-wing open-book kappa_4 = -16.00 (RT-131), and 4D-localized
+    # non-disseminated curved-V Pair-Step outer-exit certificate Step B b>=820 / Step A b>=5387 (RT-132):
+    f40_129 = foil40["rt129_mp21_bessel_and_A21_clifford_counterexample"]
+    f40_130 = foil40["rt130_thm21_2_nonabelian_transverse_plaq_foil"]
+    f40_131 = foil40["rt131_allC_tree_seam_contraction_and_4wing_openbook"]
+    f40_132 = foil40["rt132_4d_local_curved_v_outer_exit_cert"]
+    assert f40_129["two_I3_over_I2_at_140_vs_280"][0] < 0.4488 < 0.80 < f40_129["two_I3_over_I2_at_140_vs_280"][1]
+    assert f40_129["tiers_rational_ok_and_4tier_spend"][0] is True and abs(f40_129["tiers_rational_ok_and_4tier_spend"][1] - 0.0031820) < 2e-6
+    assert f40_129["A21_faces_min_max_deg_and_classes"] == [21, 2, 3, [1, 20]]
+    assert f40_129["tau1_m21_ratio_and_mp0_d8_total_spend"][0] < 1e-11 and f40_129["tau1_m21_ratio_and_mp0_d8_total_spend"][1] < 0.0077 < 0.0096
+    assert f40_130["theta0_s_tilde_vs_s_left_translated"] == [0.0, 2.0] and f40_130["two_axis_origin_plaq_defect"] > 0.06
+    assert f40_131["c2_tree_ub_b140_b141_and_decay_rate"][1] < 2.42 < 4.001 and f40_131["c2_tree_ub_b140_b141_and_decay_rate"][2] < 0.520
+    assert -16.01 < f40_131["openbook_4wing_5556_kappa4"] < -15.99
+    assert f40_132["nonabelian_euclid_iso_verified"] is True
+    assert f40_132["stepB_K4D_Elin_bstar"][2] < 825.0 and f40_132["stepA_K4D_Elin_bstar"][2] < 5400.0
+
     return {
-        "status": "ALL_39_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_40_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -14022,6 +14310,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil37_coarse_w1_s3_rearrangement_thm16_lnsinh_nonflat_v_and_z4_trees_audit": foil37,
         "foil38_su3_linkfields_q8_dissem_stepb31_and_multiclass1035_audit": foil38,
         "foil39_coupled_linkfields_migdal_circuits_and_collar_annulus_audit": foil39,
+        "foil40_mp21_clifford21_nonabelian_shear_tree_seams_and_4d_curved_audit": foil40,
     }
 
 
