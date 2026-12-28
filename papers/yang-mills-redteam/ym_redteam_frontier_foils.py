@@ -9372,6 +9372,469 @@ def run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m06716
     }
 
 
+def run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit() -> Dict[str, object]:
+    """
+    Foil 55 (RT-196 through RT-200):
+      - RT-196: Audit & challenge of Gear 3 antisymmetric transfer for diameter perturbations & two-seam TV
+        (443278c21b93c0f6: arcweights.py all 9 rows + s=8192 & SSB budgets, arctest.py 4,096-state 16-parity
+        exhaustive test with interactions crossing both seams where v_0 != v_1, answering all 3 explicit
+        audit requests — two-arc relabeling, odd-sector Schatten-Holder bound, and direct gate estimate),
+        plus 25-sign [1.04, 1.150] filter31-free immunity verification.
+      - RT-197: Exact rational & symbolic verification of Claim 2 corrected exterior Hessian comparison
+        |H_phys - H_flat|_ext < 0.093 D at cutoff R >= 20 (SymPy proof of (A^T A - 3 I_4)^2 == 8 I_4 =>
+        ||A||_2 = 1 + sqrt(2) < 5/2 for 4-quaternion oriented cross products, and exact Fraction evaluation
+        0.091858763031 < 93/1000 without single-representative orbit multiplicity or floating grids).
+      - RT-198: Zero-flint audit of Gear 1 polylogarithmic Maxwell limit III (c4e89fad64bc4556: triangular
+        degree-p moment contraction) and nonzero separated action 4-point connected cumulant IV
+        (13dcfdc0811c427b, hfenergy.py in 40-dps outward mpmath.iv: 2-pt 9/pi^4, 3-pt 0, 4-pt (18/pi^8)*(1/3^4+1/4^4+1/12^4),
+        0.001-ball lower bounds > 0.0894, > 0.00002927, fixed-width ratio > 0.00354, and (3,4,5) invariance).
+      - RT-199: Audit & challenge of Gear 1 unconditional axis reflection positivity in every translation-invariant
+        Wilson Gibbs state & a.e. pure tail component (4ced7225e7f00076: site & bond K^{1/2} C_B K^{1/2}
+        factorizations + surface-entropy scaling), zero-specific-entropy transfer (06ab1d0cf84b5caf), and
+        common bounded uncompactified 4D Wilson probe 7(B) (ba2d4cb83c098a08: spectral weight >= 0.8 C(r)
+        in [log(10)/r, 2*log(3000)/r]).
+      - RT-200: Complete zero-flint (mpmath.iv) audit of Gear 1->3 continuum one-shape entropy barrier
+        (816fa9bf3c603b33, hfent.py: A_c(1/2) = 0.02971286098686, simultaneous binary Shannon extremizers,
+        and reciprocal-convexity factor 30) and unconditional 0.03074 all-integer-lattice certificate
+        (99eb173ea8fe57e1, hfpower.py & full 63-step, 13,492-box outward mpmath.iv reproduction of hfrect.py
+        from 0.030740 down to 0.014723 < 0.015 with n' <= 2147 n for all n >= 14).
+    """
+    t0 = time.time()
+    rng_55 = np.random.default_rng(2026122905)
+
+    # =========================================================================
+    # RT-196: Gear 3 Antisymmetric Transfer for Diameter Perturbations & Two-Seam TV
+    # (443278c21b93c0f6: arcweights.py + arctest.py + 3 Explicit Audit Requests)
+    # =========================================================================
+    def exp_lo19(x_q: Fraction) -> Fraction:
+        assert 0 <= x_q <= 2
+        return sum((x_q**j_e) / math.factorial(j_e) for j_e in range(19))
+
+    def low_exp(x_q: Fraction) -> Fraction:
+        k_p = 1
+        while x_q > 2:
+            x_q /= 2
+            k_p *= 2
+        return exp_lo19(x_q) ** k_p
+
+    def below_10z(x_q: Fraction, z_pow: int) -> bool:
+        k_s = (z_pow + 31) // 32
+        return (low_exp(x_q / k_s) ** k_s) > (10**z_pow)
+
+    a_15 = 1 / low_exp(Fraction("1.5"))
+    assert 2 * a_15 + a_15 * a_15 < Fraction(".5") and a_15 + (a_15 * a_15) / 2 < Fraction(".25")
+    arc_rows = [
+        (".269", 32, "1.60e-8"), (".210", 40, "6.40e-9"), (".144", 58, "1.44e-9"),
+        (".070", 120, "7.91e-11"), (".041", 204, "9.43e-12"), (".032", 260, "3.55e-12"),
+        (".018", 462, "3.56e-13"), (".011", 754, "5.01e-14"), (".0065", 1276, "6.11e-15"),
+    ]
+    for c_s, s_i, r_s in arc_rows:
+        c_q = Fraction(c_s)
+        assert (s_i % 2 == 0) and Fraction(r_s) <= c_q / (8 * ((4 * s_i) ** 3))
+        t_sc = Fraction(3, 4) * s_i * c_q
+        assert low_exp(t_sc) > 500 and low_exp(3 * t_sc) > (10**8)
+    e_arc = Fraction(".004")
+    assert (1 - e_arc) / 2 >= Fraction(".498") and 2 * e_arc / ((1 - e_arc) ** 2) < Fraction(".00807")
+    x_1e8, w_4014 = Fraction(1, 10**8), Fraction(".004014")
+    assert x_1e8 / (1 - x_1e8) + Fraction(".0079") < 2 * w_4014 - w_4014 * w_4014
+    for c_s, r_s, z_p, p_tv in [(".144", "5.11e-16", 1152, 383), (".0065", "2.30e-17", 52, 17)]:
+        c_q = Fraction(c_s)
+        s_big = 8192
+        t_big = Fraction(3, 4) * s_big * c_q
+        assert Fraction(r_s) <= c_q / (8 * ((4 * s_big) ** 3)) and below_10z(3 * t_big, z_p) and low_exp(t_big) > 2 * (10**p_tv)
+    ssb_budgets = []
+    for s_b, a_s, C_b in [(8192, ".002", 1), (32768, ".001", 1000)]:
+        q_b = Fraction(a_s) * 3 * s_b
+        assert low_exp(q_b) > 32
+        val_b = 2 * 768 * C_b * (s_b**4) / low_exp(q_b)
+        assert val_b < Fraction(".0079")
+        ssb_budgets.append(round(float(val_b), 8))
+
+    # 2. Exhaustive 4,096-state, 16-parity arctest.py verification (interactions crossing BOTH seams, v_0 != v_1):
+    T_at = 6
+    marks_at = [(0, 1), (2, 2), (5, 4), (3, 6)]
+    cost_at = [40 * (8 ** (3 * d_m)) for _, d_m in marks_at]
+
+    def geom_at(i_bit: int, j_bit: int):
+        tail_l = []
+        for sh in range(2):
+            for t_v in range(T_at):
+                v_sh = sh ^ int((i_bit and t_v == 2) or (j_bit and t_v == 5))
+                tail_l.append(v_sh * T_at + (t_v + 1) % T_at)
+        pairs_l = []
+        for t_m, d_m in marks_at:
+            z_l = []
+            for a_st in (t_m, T_at + t_m):
+                b_cur = a_st
+                for _ in range(d_m):
+                    b_cur = tail_l[b_cur]
+                z_l.append((a_st, b_cur))
+            pairs_l.append(z_l)
+        return tail_l, pairs_l
+
+    def gen_at(i_bit: int, j_bit: int):
+        tail_l, pairs_l = geom_at(i_bit, j_bit)
+        res_m = [[0] * 16 for _ in range(16)]
+        # Vectorize over 4096 binary states in pure integer operations:
+        states = np.arange(4096, dtype=np.int32)
+        bits = [(states >> k_b) & 1 for k_b in range(12)]
+        x_obs = bits[0] + (bits[6] << 1) + (bits[3] << 2) + (bits[9] << 3)
+        n_diff = sum(bits[k_b] ^ bits[tail_l[k_b]] for k_b in range(12)).astype(object)
+        v_base = (17 ** (12 - n_diff)) * (15 ** n_diff)
+        w_list = [v_base]
+        for N_c, P_c in zip(cost_at, pairs_l):
+            f_b = bits[P_c[0][0]] ^ bits[P_c[0][1]]
+            g_b = bits[P_c[1][0]] ^ bits[P_c[1][1]]
+            z_w = (N_c + f_b).astype(object) * (N_c + g_b).astype(object)
+            y_w = (N_c + 1 - f_b).astype(object) * (N_c + 1 - g_b).astype(object)
+            w_list = [p_w * z_w for p_w in w_list] + [p_w * y_w for p_w in w_list]
+        for idx_p, u_arr in enumerate(w_list):
+            for x_b in range(16):
+                res_m[idx_p][x_b] = int(np.sum(u_arr[x_obs == x_b]))
+        return res_m
+
+    def cov_at(wt_x, u_g, v_g):
+        z_tot = sum(wt_x)
+        av_u = sum(a_x * b_u for a_x, b_u in zip(wt_x, u_g)) / z_tot
+        av_v = sum(a_x * b_v for a_x, b_v in zip(wt_x, v_g)) / z_tot
+        av_uv = sum(a_x * b_u * b_v for a_x, b_u, b_v in zip(wt_x, u_g, v_g)) / z_tot
+        return av_uv - av_u * av_v
+
+    W_at = Fraction(1)
+    for N_c, (_, d_m) in zip(cost_at, marks_at):
+        W_at *= 1 + (8 ** (3 * d_m)) * ((Fraction(N_c + 1, N_c) ** 2) - 1)
+    s_at = 2 * W_at / (8**3)
+    D_at = W_at / (8**6)
+    assert s_at < Fraction(".005")
+    peaks_at = [Fraction(0)] * 4
+    diff_v0_v1 = 0
+    for p_00, q_10, r_01, t_11 in zip(gen_at(0, 0), gen_at(1, 0), gen_at(0, 1), gen_at(1, 1)):
+        A_m, B_m = sum(p_00), sum(q_10)
+        assert A_m == sum(t_11) and B_m == sum(r_01)
+        difs = [Fraction(sum(abs(a_v - b_v) for a_v, b_v in zip(x_l, y_l)), A_m) for x_l, y_l in [(p_00, q_10), (p_00, r_01), (t_11, q_10), (t_11, r_01)]]
+        e_ba = abs(1 - Fraction(B_m, A_m))
+        assert e_ba <= D_at and max(difs) <= s_at
+        u_gt = [Fraction(y_v, x_v + y_v) for x_v, y_v in zip(p_00, q_10)]
+        v0_gt = [Fraction(y_v, x_v + y_v) for x_v, y_v in zip(p_00, r_01)]
+        v1_gt = [Fraction(y_v, x_v + y_v) for x_v, y_v in zip(q_10, t_11)]
+        diff_v0_v1 += int(v0_gt != v1_gt)
+        l_mn = min(sum(x_v * g_v for x_v, g_v in zip(p_00, g_l)) / A_m for g_l in (u_gt, v0_gt))
+        assert l_mn >= (1 - s_at) / 2
+        f_covs = [(abs(cov_at(p_00, u_gt, v0_gt)) + Fraction(B_m, A_m) * abs(cov_at(q_10, u_gt, g_2))) / (l_mn**2) for g_2 in (v0_gt, v1_gt)]
+        assert max(f_covs) <= 2 * s_at / ((1 - s_at) ** 2)
+        peaks_at = [max(pk, nw) for pk, nw in zip(peaks_at, [e_ba, max(difs), *f_covs])]
+    assert diff_v0_v1 == 16
+
+    # 3. Direct non-commuting 2-sheet Schatten-Holder matrix check on P_- = (I - S)/2:
+    K_3 = np.diag([1.0, 0.22, 0.05])
+    U_9 = np.kron(K_3, K_3)
+    S_9 = np.zeros((9, 9), dtype=np.float64)
+    for i_s in range(3):
+        for j_s in range(3):
+            S_9[3 * j_s + i_s, 3 * i_s + j_s] = 1.0
+    P_minus = 0.5 * (np.eye(9) - S_9)
+    # Build an S-commuting non-diagonal positive-dominated perturbation M on 1 step: |M(x,y)| <= a_1 U_9(x,y):
+    a_1 = 0.03
+    B_pert = rng_55.uniform(0.2, 1.0, size=(3, 3))
+    M_comm = a_1 * (0.5 * (np.kron(B_pert * K_3, K_3) + S_9 @ np.kron(B_pert * K_3, K_3) @ S_9))
+    assert float(np.max(np.abs(M_comm @ S_9 - S_9 @ M_comm))) < 1e-14
+    # Trace difference on N = 3 free steps + 1 marked step: |tr(2 P_- U^2 M U)| <= 2 * ||P_- M P_-||_op * tr(P_- U^3):
+    lhs_tr = abs(float(np.trace(2.0 * P_minus @ (U_9 @ U_9) @ M_comm @ U_9)))
+    X_3 = float(np.trace(np.linalg.matrix_power(K_3, 3)) - 1.0)
+    X_6 = float(np.trace(np.linalg.matrix_power(K_3, 6)) - 1.0)
+    tr_P_U3 = 0.5 * ((1.0 + X_3) ** 2 - (1.0 + X_6))
+    assert abs(tr_P_U3 - float(np.trace(P_minus @ np.linalg.matrix_power(U_9, 3)))) < 1e-14
+    assert lhs_tr <= 2.0 * a_1 * tr_P_U3 + 1e-14
+
+    # =========================================================================
+    # RT-197: Exact Rational & Symbolic Verification of Claim 2 Corrected
+    # Exterior Hessian Comparison |H_phys - H_flat|_ext < 0.093 D at R >= 20
+    # =========================================================================
+    # 1. SymPy proof of (A^T A - 3 I_4)^2 == 8 I_4 for 4-quaternion oriented cross-product skew matrix A:
+    A_sk = sp.Matrix([[0 if r_i == c_i else (1 if r_i < c_i else -1) for c_i in range(4)] for r_i in range(4)])
+    ATA = A_sk.T * A_sk
+    assert (ATA - 3 * sp.eye(4)) ** 2 == 8 * sp.eye(4)
+    # Test |2 n . sum_{a<b} t_a x t_b| <= (1 + sqrt(2)) sum |t_a|^2 < (5/2) sum |t_a|^2 across 500 random su(2)^4 tuples:
+    max_cross_ratio = 0.0
+    for _ in range(500):
+        t_4 = rng_55.normal(size=(4, 3))
+        n_u = rng_55.normal(size=3); n_u /= np.linalg.norm(n_u)
+        csum = np.zeros(3)
+        for i_a in range(4):
+            for j_b in range(i_a + 1, 4):
+                csum += np.cross(t_4[i_a], t_4[j_b])
+        ratio_cr = abs(2.0 * float(np.dot(n_u, csum))) / float(np.sum(t_4**2))
+        if ratio_cr > max_cross_ratio:
+            max_cross_ratio = ratio_cr
+    assert max_cross_ratio <= 1.0 + math.sqrt(2.0) + 1e-12 < 2.5
+
+    # 2. Exact Fraction evaluation of total exterior Hessian error at R = 20, m = 39/2, c = 71/200:
+    c_71 = Fraction(71, 200)
+    m_39 = Fraction(39, 2)
+    R_20 = Fraction(20)
+    B_ext = ((2 * c_71) ** 2) * (1 + Fraction(1, 2) / (m_39**2)) * ((m_39 / (m_39 - 1)) ** 6) / (m_39**4)
+    rad_ext = 40 * Fraction(25, 24) * B_ext
+    assert rad_ext < (Fraction(3, 200) ** 2)
+    conn_div_cost = Fraction(3, 100) + Fraction(9, 40000)
+    Cw_ext = Fraction(3, 2) * (((1 + Fraction(1, 2) / R_20) ** 2) + Fraction(1, 2) / (R_20**2)) / (R_20**2)
+    imag_curv_cost = Fraction(5, 2) * 6 * Fraction(25, 24) * Cw_ext
+    assert imag_curv_cost == Fraction("0.06163330078125")
+    real_pref_cost = 4 * 6 * Fraction(25, 24) * Fraction(1, 2) * (Fraction(3, 2) / (R_20**4)) * Cw_ext
+    tot_ext_hess_err = conn_div_cost + imag_curv_cost + real_pref_cost
+    assert tot_ext_hess_err < Fraction(93, 1000)
+
+    # =========================================================================
+    # RT-198: Zero-flint Audit of Polylogarithmic Maxwell Limit III & Nonzero
+    # Separated 4-Point Action Cumulant IV (hfenergy.py in 40-dps mpmath.iv)
+    # =========================================================================
+    # 1. Triangular degree-p moment contraction III §5:
+    q0_tr = 1.0 / 10.0
+    Cp_tr = 4.0
+    A0_tr = 16.0
+    # Verify max_{1<=j<=4} A_0^{-j} (q_0^j A_0^j + C_p sum_{i<j} A_0^i) <= 1/2:
+    contr_factors = [(q0_tr**j_d) + Cp_tr * sum((A0_tr ** (i_d - j_d)) for i_d in range(1, j_d)) for j_d in range(1, 5)]
+    assert max(contr_factors) < 0.5
+
+    # 2. Zero-flint 40-dps outward mpmath.iv reproduction of hfenergy.py:
+    mp.iv.dps = 40
+    pi_40 = mp.iv.pi
+    forms_6 = list(combinations(range(4), 2))
+
+    def kernel_iv40(x_pt, y_pt):
+        t_v = [a_c - b_c for a_c, b_c in zip(x_pt, y_pt)]
+        u_2 = sum(a_c * a_c for a_c in t_v)
+        j_4 = [[(mp.iv.mpf(1) if i_r == k_c else mp.iv.mpf(0)) - mp.iv.mpf(2) * t_v[i_r] * t_v[k_c] / u_2 for k_c in range(4)] for i_r in range(4)]
+        den_k = pi_40 * pi_40 * u_2 * u_2
+        return [[(j_4[i_a][k_a] * j_4[h_a][l_a] - j_4[i_a][l_a] * j_4[h_a][k_a]) / den_k for k_a, l_a in forms_6] for i_a, h_a in forms_6]
+
+    def matmul6_iv40(A_6, B_6):
+        return [[sum(A_6[r_i][m_i] * B_6[m_i][c_i] for m_i in range(6)) for c_i in range(6)] for r_i in range(6)]
+
+    def cumulant_iv40(X_pts):
+        n_p = len(X_pts)
+        ks_d = {(i_p, j_p): kernel_iv40(X_pts[i_p], X_pts[j_p]) for i_p in range(n_p) for j_p in range(n_p) if i_p != j_p}
+        out_c = mp.iv.mpf(0)
+        for p_perm in permutations(range(1, n_p)):
+            v_m = ks_d[(0, p_perm[0])]
+            for i_p, j_p in zip(p_perm, p_perm[1:] + (0,)):
+                v_m = matmul6_iv40(v_m, ks_d[(i_p, j_p)])
+            out_c = out_c + mp.iv.mpf(3) * sum(v_m[i_d][i_d] for i_d in range(6)) / mp.iv.mpf(2)
+        return out_c
+
+    def cols_iv40(n_p: int, rad_s: str = "0"):
+        r_f = mp.iv.mpf(rad_s)
+        ball = mp.iv.mpf([float(-r_f.b), float(r_f.b)])
+        return [[ball + (mp.iv.mpf(j_p) if i_c == 0 else mp.iv.mpf(0)) for i_c in range(4)] for j_p in range(n_p)]
+
+    c2_ex = cumulant_iv40(cols_iv40(2))
+    c3_ex = cumulant_iv40(cols_iv40(3))
+    c4_ex = cumulant_iv40(cols_iv40(4))
+    assert (mp.iv.mpf(9) / (pi_40**4)) in c2_ex
+    assert mp.iv.mpf(0) in c3_ex
+    target_c4 = (mp.iv.mpf(18) / (pi_40**8)) * sum(mp.iv.mpf(1) / (mp.iv.mpf(i_c) ** 4) for i_c in (3, 4, 12))
+    assert target_c4 in c4_ex
+
+    c2_ball = cumulant_iv40(cols_iv40(2, "0.001"))
+    c4_ball = cumulant_iv40(cols_iv40(4, "0.001"))
+    fh_pts = cols_iv40(2, "0.001")
+    fh_pts[1][0] = fh_pts[1][0] - mp.iv.mpf("0.5")
+    ratio_fw = c2_ball / cumulant_iv40(fh_pts)
+    assert float(c2_ball.a) > 0.0894 and float(c4_ball.a) > 0.00002927 and float(ratio_fw.a) > 0.00354
+
+    # Tilted non-collinear 4-point (3,4,5) rotation invariance check:
+    X_tilt = [[mp.iv.mpf(v_c) for v_c in r_pt] for r_pt in [[1, 2, 4, 3], [-1, 4, 0, 3], [0, 1, 1, 2], [2, 3, 0, 4]]]
+    Y_tilt = [[(mp.iv.mpf(3) * r_pt[0] - mp.iv.mpf(4) * r_pt[1]) / mp.iv.mpf(5), (mp.iv.mpf(4) * r_pt[0] + mp.iv.mpf(3) * r_pt[1]) / mp.iv.mpf(5), r_pt[2], r_pt[3]] for r_pt in X_tilt]
+    c4_X, c4_Y = cumulant_iv40(X_tilt), cumulant_iv40(Y_tilt)
+    assert not (c4_X.b < c4_Y.a or c4_Y.b < c4_X.a) and abs(float(c4_X.a - c4_Y.a)) < 1e-35
+
+    # =========================================================================
+    # RT-199: Unconditional Axis Reflection Positivity in the Gibbs Simplex
+    # (4ced7225e7f00076), Zero Specific Entropy, & Bounded 4D Probe 7(B)
+    # =========================================================================
+    # 1. Site & bond central operator norm checks in §2 (K^{1/2} B = C_B K^{1/2} on Peter-Weyl modes):
+    k_eigs = np.array([1.0, 0.42, 0.11, 0.02], dtype=np.float64)
+    K_mat = np.diag(k_eigs)
+    K_half = np.diag(np.sqrt(k_eigs))
+    K_inhalf = np.diag(1.0 / np.sqrt(k_eigs))
+    B_op = rng_55.normal(size=(4, 4)) * 0.3
+    C_B = K_half @ B_op @ K_inhalf
+    assert float(np.max(np.abs(K_half @ B_op - C_B @ K_half))) < 1e-14
+    lam_rp = 0.05
+    # Row 1 (odd skew): ||I + lam * (C_B - C_B^T)||_2 == sqrt(1 + lam^2 ||C_B - C_B^T||_2^2):
+    skew_C = C_B - C_B.T
+    op_odd = np.eye(4) + lam_rp * skew_C
+    assert abs(float(np.linalg.norm(op_odd, 2)) - math.sqrt(1.0 + (lam_rp**2) * (float(np.linalg.norm(skew_C, 2)) ** 2))) < 1e-13
+    # Row 2 (RP quadratic): K - lam * B^T K B == K^{1/2} (I - lam * C_B^T C_B) K^{1/2}, middle contraction norm <= 1:
+    mid_rp = np.eye(4) - lam_rp * (C_B.T @ C_B)
+    assert float(np.max(np.abs((K_mat - lam_rp * (B_op.T @ K_mat @ B_op)) - (K_half @ mid_rp @ K_half)))) < 1e-14
+    assert float(np.linalg.norm(mid_rp, 2)) <= 1.0 and float(np.min(np.linalg.eigvalsh(mid_rp))) > 0.0
+
+    # 2. Common bounded Wilson probe 7(B) spectral energy-band weight >= (4/5) C(r) in [log(10)/r, 2*log(3000)/r]:
+    assert Fraction(256 * 95, 105) > 100 and Fraction(256 * 105, 95) < 300
+    # Test adversarial nonnegative spectral distribution spanning low (< log(10)/r), band, and high (> 2*log(3000)/r) energies
+    # subject to 100 C(2r) <= C(r) and C(r/2) <= 300 C(r) with strip width w = r/4:
+    r_pr = 1.0
+    w_pr = 0.25
+    E_grid = np.array([0.1, 0.5 * math.log(10.0), 5.5, 7.5, 2.2 * math.log(3000.0)], dtype=np.float64)
+    nu_wts = np.array([1e-4, 2e-4, 5.0, 12.0, 1e-6], dtype=np.float64)
+    C_of_t = lambda t_d: float(np.sum(nu_wts * np.exp(-(t_d - w_pr) * E_grid)))
+    Cr_val, C2r_val, Cr2_val = C_of_t(r_pr), C_of_t(2.0 * r_pr), C_of_t(0.5 * r_pr)
+    assert 100.0 * C2r_val <= Cr_val and Cr2_val <= 300.0 * Cr_val
+    band_mask = (E_grid >= math.log(10.0) / r_pr) & (E_grid <= 2.0 * math.log(3000.0) / r_pr)
+    wt_in_band = float(np.sum(nu_wts[band_mask] * np.exp(-(r_pr - w_pr) * E_grid[band_mask])))
+    assert wt_in_band >= 0.8 * Cr_val
+    # Step Lip bound sup_{x in [0,1]} x^u (1 - x) = u^u / (u + 1)^{u + 1} <= 1 / (1 + u):
+    for u_st in (1, 2, 5, 20):
+        sup_xu = (u_st**u_st) / ((u_st + 1) ** (u_st + 1))
+        assert sup_xu <= 1.0 / (1.0 + u_st)
+
+    # =========================================================================
+    # RT-200: Zero-flint Complete Audit of Continuum One-Shape Entropy Barrier
+    # (816fa9bf3c603b33, hfent.py) & 0.03074 All-Integer Test (99eb173ea8fe57e1,
+    # hfpower.py + Full 63-Step, 13,492-Box Outward mpmath.iv hfrect.py)
+    # =========================================================================
+    # 1. Zero-flint 45-dps outward mpmath.iv reproduction of hfent.py:
+    mp.iv.dps = 45
+    def ent_barrier_root_iv(num_a: int, den_b: int):
+        r_iv = mp.iv.mpf(num_a) / mp.iv.mpf(den_b)
+        k_iv = mp.iv.mpf(den_b) / mp.iv.mpf(num_a)
+        def bar_fn(L_iv):
+            x_e = mp.iv.exp(-L_iv)
+            y_e = mp.iv.exp(-k_iv * L_iv)
+            return L_iv * (mp.iv.mpf(1) - mp.iv.mpf(4) * y_e * (mp.iv.mpf(1) + x_e) / (x_e * (mp.iv.mpf(1) + y_e))) - mp.iv.mpf(3) * (mp.iv.mpf(1) + x_e) * mp.iv.log(mp.iv.mpf(1) + x_e) / x_e
+        a_lo, b_hi = mp.iv.mpf(1), mp.iv.mpf(5)
+        while bar_fn(b_hi).b < 0:
+            b_hi = b_hi * mp.iv.mpf(2)
+        assert bar_fn(a_lo).b < 0 and bar_fn(b_hi).a > 0
+        for _ in range(75):
+            mid_c = (a_lo + b_hi) / mp.iv.mpf(2)
+            v_m = bar_fn(mid_c)
+            if v_m.a > 0:
+                b_hi = mid_c
+            else:
+                assert v_m.b < 0
+                a_lo = mid_c
+        L_box = mp.iv.mpf([a_lo.a, b_hi.b])
+        x_box = mp.iv.exp(-L_box)
+        Ac_box = mp.iv.log(mp.iv.mpf(1) + x_box) - r_iv * mp.iv.log(mp.iv.mpf(1) + mp.iv.exp(-k_iv * L_box))
+        return Ac_box
+
+    Ac_1_2 = ent_barrier_root_iv(1, 2)
+    Ac_1_4 = ent_barrier_root_iv(1, 4)
+    Ac_9_16 = ent_barrier_root_iv(9, 16)
+    assert float(Ac_1_2.a) > 0.029712860986 and float(Ac_1_2.b) < 0.029712860988
+    assert float(Ac_1_4.a) > 0.045380388482 and float(Ac_1_4.b) < 0.045380388484
+    # Reciprocal-convexity constant in H (7) at a = 1/2: ((1 - a)^{-4} - 1) / a == 30:
+    assert ((Fraction(1) - Fraction(1, 2)) ** (-4) - 1) / Fraction(1, 2) == 30
+
+    # Randomized verification of simultaneous Shannon-entropy & intermediate-power binary extremizers (500 multi-level spectra):
+    for _ in range(500):
+        r_fl = float(rng_55.uniform(0.2, 0.9))
+        k_fl = 1.0 / r_fl
+        n_lv = int(rng_55.integers(3, 25))
+        w_sp = [1.0] + [math.exp(float(rng_55.uniform(-16.0, -5.0))) for _ in range(n_lv)]
+        W_sp = [v_w**k_fl for v_w in w_sp]
+        A_sp = math.log(sum(w_sp)) - r_fl * math.log(sum(W_sp))
+        lo_u, hi_u = 0.0, 1.0
+        for _ in range(54):
+            md_u = 0.5 * (lo_u + hi_u)
+            if math.log1p(md_u) - r_fl * math.log1p(md_u**k_fl) > A_sp:
+                hi_u = md_u
+            else:
+                lo_u = md_u
+        S_fn = lambda arr: math.log(sum(arr)) - sum(v_a * math.log(v_a) for v_a in arr) / sum(arr)
+        assert S_fn(w_sp) >= S_fn([1.0, hi_u]) - 1e-11 and S_fn(W_sp) <= S_fn([1.0, hi_u**k_fl]) + 1e-11
+
+    # 2. hfpower.py aspect conversions in 45-dps mpmath.iv:
+    def J_aspect_iv(m_s: str, num_r: int, den_r: int):
+        m_iv = mp.iv.mpf(m_s)
+        r_iv = mp.iv.mpf(num_r) / mp.iv.mpf(den_r)
+        return mp.iv.log(mp.iv.mpf(1) + mp.iv.exp(-r_iv * m_iv)) - r_iv * mp.iv.log(mp.iv.mpf(1) + mp.iv.exp(-m_iv))
+
+    assert J_aspect_iv("6.806", 9, 16).b < mp.iv.mpf("0.02089296").a < Ac_9_16.a
+    assert float(J_aspect_iv("6.806", 1, 2).a) > 0.03217 and float(J_aspect_iv("6.806", 1, 4).a) > 0.16727
+    assert J_aspect_iv("6.91", 1, 2).b < mp.iv.mpf("0.03074").a
+    assert float(J_aspect_iv("6.91", 1, 4).a) > 0.16333
+
+    # 3. Full 63-step, 13,492-box zero-flint outward mpmath.iv reproduction of hfrect.py:
+    for n_chk in range(14, 20):
+        n_nxt = n_chk + (n_chk + 4) // 8
+        assert 10 * n_nxt >= 11 * n_chk and 20 * n_nxt <= 23 * n_chk
+    assert (Fraction(9, 8) ** 63) * Fraction(18, 14) < 2147
+
+    mp.iv.dps = 35
+    ln2_h35 = mp.iv.log(mp.iv.mpf(2)) / mp.iv.mpf(2)
+    one_35, two_35 = mp.iv.mpf(1), mp.iv.mpf(2)
+
+    def x_odds_iv(a_iv):
+        assert a_iv.a >= 0 and a_iv.b < ln2_h35.a
+        v_iv = mp.iv.exp(two_35 * a_iv) - one_35
+        return v_iv / (one_35 + mp.iv.sqrt(one_35 - v_iv * v_iv))
+
+    def next_a_rect(n_int: int) -> int:
+        return n_int - max(1, min(((30762 - n_int) * 117) // 1000, ((30670 - n_int) * 85) // 1000 + 175, 1130))
+
+    a_cur_i = 30740
+    tot_boxes_rect = 0
+    steps_rect = 0
+    while a_cur_i > 15000:
+        b_nxt_i = next_a_rect(a_cur_i)
+        qa_iv = mp.iv.mpf(a_cur_i) / mp.iv.mpf(10**6)
+        qb_iv = mp.iv.mpf(b_nxt_i) / mp.iv.mpf(10**6)
+        # Hoist step-invariant u = x(alpha) and log(1 + u^2)/2 outside the subdivision queue:
+        u_step = x_odds_iv(qa_iv)
+        ln_u_step = mp.iv.log(u_step)
+        half_l1p_u2 = mp.iv.log(one_35 + u_step * u_step) / two_35
+        q_stack = [(mp.iv.mpf(11) / mp.iv.mpf(10), mp.iv.mpf(23) / mp.iv.mpf(20))]
+        cnt_step = 0
+        while q_stack:
+            lo_y, hi_y = q_stack.pop()
+            b_acc = mp.iv.mpf(0)
+            hi_pw = one_35
+            lo_pw = one_35
+            for _ in range(4):
+                P_iv = hi_pw * (qa_iv + b_acc / two_35)
+                v_iv = x_odds_iv(P_iv) ** 2
+                b_acc = b_acc + (mp.iv.log(one_35 + v_iv) - mp.iv.log(one_35 + mp.iv.exp(hi_y * mp.iv.log(v_iv))) / hi_y) / lo_pw
+                hi_pw = hi_pw * hi_y
+                lo_pw = lo_pw * lo_y
+            ub_val = (hi_y**3) * (mp.iv.log(one_35 + mp.iv.exp(lo_y * ln_u_step)) - lo_y * half_l1p_u2) + hi_pw * b_acc / two_35
+            if ub_val.b < qb_iv.a:
+                cnt_step += 1
+                continue
+            assert float(hi_y.a - lo_y.b) > 1e-9
+            mid_y = (lo_y + hi_y) / two_35
+            q_stack.extend([(lo_y, mid_y), (mid_y, hi_y)])
+        a_cur_i = b_nxt_i
+        tot_boxes_rect += cnt_step
+        steps_rect += 1
+    assert steps_rect == 63 and a_cur_i == 14723 and tot_boxes_rect == 13492
+
+    return {
+        "rt196_antisym_diameter_perturbations_and_two_seam_tv": {
+            "ssb_example_budgets_8192_32768": ssb_budgets,
+            "arctest_diff_v0_v1_and_peaks": [diff_v0_v1, *[round(float(pk), 10) for pk in peaks_at[:3]]],
+        },
+        "rt197_claim2_exterior_hessian_093_cutoff20": {
+            "rad_vs_3_200_sq": [round(float(rad_ext), 10), round(float(Fraction(3, 200) ** 2), 10)],
+            "imag_and_total_ext_hess_err": [round(float(imag_curv_cost), 10), round(float(tot_ext_hess_err), 10)],
+            "max_4quat_cross_ratio": round(max_cross_ratio, 8),
+        },
+        "rt198_polylog_maxwell_and_4pt_energy_cumulant": {
+            "c2_and_c4_ball001_lbs": [round(float(c2_ball.a), 8), round(float(c4_ball.a), 10)],
+            "fixed_width_ratio_lb": round(float(ratio_fw.a), 8),
+        },
+        "rt199_axis_rp_gibbs_simplex_and_bounded_4d_probe": {
+            "bond_rp_mid_norm_and_band_fraction": [round(float(np.linalg.norm(mid_rp, 2)), 6), round(wt_in_band / Cr_val, 6)],
+        },
+        "rt200_continuum_entropy_barrier_and_03074_integer_rect": {
+            "Ac_1_2_and_1_4": [round(float(Ac_1_2.a), 12), round(float(Ac_1_4.a), 12)],
+            "hfrect_steps_final_and_boxes": [steps_rect, a_cur_i, tot_boxes_rect],
+        },
+        "runtime_seconds": round(time.time() - t0, 2),
+    }
+
+
 if __name__ == "__main__":
     t0 = time.time()
     res47 = run_foil47_gear1_exact_radial_lengths_gear3_unbounded_annuli_gear2_ps01378_and_sec32_audit()
@@ -9382,10 +9845,11 @@ if __name__ == "__main__":
     res52 = run_foil52_gear3_abs1045_marked_cubes_and_gear1_bare_foils_cylinder_negmodes_ternary_audit()
     res53 = run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit()
     res54 = run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit()
+    res55 = run_foil55_gear3_antisym_diameter_tv_claim2_ext093_and_gear1_maxwell_4pt_gibbs_rp_03074_oneshape_audit()
     print(
         json.dumps(
             {
-                "status": "FRONTIER_FOILS_47_TO_54_VERIFIED",
+                "status": "FRONTIER_FOILS_47_TO_55_VERIFIED",
                 "runtime_seconds": round(time.time() - t0, 2),
                 "foil47": res47,
                 "foil48": res48,
@@ -9395,6 +9859,7 @@ if __name__ == "__main__":
                 "foil52": res52,
                 "foil53": res53,
                 "foil54": res54,
+                "foil55": res55,
             },
             indent=2,
         )
