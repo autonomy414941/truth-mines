@@ -16,7 +16,7 @@ namespace TruthMines.Core.Complexity.SubexponentialSAT.ModularRegister
 
 open FiniteStackTM2.Structured BoundedLanguage RegisterBinary
 
-variable {p : ℕ} [Fact p.Prime]
+variable {p : ℕ} [NeZero p]
 
 theorem val_add_mod (x y : ZMod p) : (x.val+y.val)%p=(x+y).val := by
   have he : (((x.val+y.val : ℕ) : ZMod p))=x+y := by

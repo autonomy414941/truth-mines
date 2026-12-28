@@ -22,7 +22,7 @@ def negativeBit (z : ℤ) : ℕ := if z < 0 then 1 else 0
 def signedResidue (p : ℕ) (z : ℤ) : ℕ :=
   if z < 0 then (p-z.natAbs%p)%p else z.natAbs%p
 
-theorem signedResidue_eq {p : ℕ} [Fact p.Prime] (z : ℤ) :
+theorem signedResidue_eq {p : ℕ} [NeZero p] (z : ℤ) :
     signedResidue p z=(z : ZMod p).val := by
   cases z with
   | ofNat n => simp [signedResidue,ZMod.val_natCast]
@@ -44,7 +44,7 @@ def signedLookup {S A : Type} (magnitudes signs : A) (i : Expr S A) (p : S) : Ex
 
 variable {S A : Type}
 
-theorem signedLookup_eval {p : ℕ} [Fact p.Prime] {n : ℕ} (c : Fin n→ℤ)
+theorem signedLookup_eval {p : ℕ} [NeZero p] {n : ℕ} (c : Fin n→ℤ)
     (magnitudes signs : A) (i : Expr S A) (modulus : S) (M : Registers S A) (j : Fin n)
     (hI : i.eval M=j.val) (hp : M.scalar modulus=p)
     (hMag : ∀ j : Fin n,(M.array magnitudes)[j.val]?.getD 0=(c j).natAbs)
@@ -55,7 +55,7 @@ theorem signedLookup_eval {p : ℕ} [Fact p.Prime] {n : ℕ} (c : Fin n→ℤ)
   unfold signedResidue negativeBit
   split <;> simp
 
-theorem signedLookup_good {p : ℕ} [Fact p.Prime] {n : ℕ} (c : Fin n→ℤ)
+theorem signedLookup_good {p : ℕ} [NeZero p] {n : ℕ} (c : Fin n→ℤ)
     (magnitudes signs : A) (i : Expr S A) (modulus : S) (M : Registers S A) (j : Fin n)
     (B : ℕ) (hB : 2*p≤B) (hM : BoundedLanguage.Bounded B M) (hGood : i.Good B M)
     (hI : i.eval M=j.val) (hp : M.scalar modulus=p)
@@ -69,7 +69,7 @@ theorem signedLookup_good {p : ℕ} [Fact p.Prime] {n : ℕ} (c : Fin n→ℤ)
   have ha : a.eval M=(c j).natAbs%p := by simp [a,Expr.eval,Op.eval,hI,hp,hMag.value j]
   have hs : s.eval M=negativeBit (c j) := by simp [s,Expr.eval,hI,hSign.value j]
   have hsa : s.eval M≤1 := by rw [hs]; unfold negativeBit; split <;> omega
-  have hpa : a.eval M < p := by rw [ha]; exact Nat.mod_lt _ (Fact.out : p.Prime).pos
+  have hpa : a.eval M < p := by rw [ha]; exact Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne p))
   have hMagG : (Expr.lookup magnitudes i).Good B M := by
     refine ⟨hGood,?_,?_⟩
     · rw [hI,hMag.length]; exact j.isLt
@@ -79,7 +79,7 @@ theorem signedLookup_good {p : ℕ} [Fact p.Prime] {n : ℕ} (c : Fin n→ℤ)
       exact hM.cell _ _ (List.getElem_mem _)
   have haG : a.Good B M := by
     exact ⟨hMagG,hM.scalar _,by change a.eval M≤B; omega⟩
-  have hone : 1≤B := by have := (Fact.out : p.Prime).pos; omega
+  have hone : 1≤B := by have := (Nat.pos_of_ne_zero (NeZero.ne p)); omega
   have hsG : s.Good B M := ⟨hGood,by rw [hI,hSign.length]; exact j.isLt,by change s.eval M≤B; exact hsa.trans hone⟩
   have hb : b.eval M≤1 := Nat.sub_le _ _
   have hd : d.eval M≤p := by
