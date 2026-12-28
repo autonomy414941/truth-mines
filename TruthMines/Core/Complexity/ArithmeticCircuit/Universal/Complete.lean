@@ -145,12 +145,19 @@ noncomputable def universalFamily : Family.{u,0} K where
   vars n := (Budget.decode n).PublicVars
   poly n := (Budget.decode n).polynomial K
 
-/-- The universal family is genuinely in VNP over every field. -/
-theorem universalFamily_mem : VNP (universalFamily K) := by
-  refine ⟨fun n => (Budget.decode n).witnesses,
-    fun n => ((Budget.decode n).verifier K).eval, ?_, fun n => rfl⟩
-  exact ⟨Budget.verifierVarsBound, Budget.verifierDegreeBound K,
+/-- Before the Boolean sum, the universal verifier itself is a VP family. -/
+noncomputable def universalVPFamily : Family.{u,0} K :=
+  verifierFamily (universalFamily K) (fun n => (Budget.decode n).witnesses)
+    (fun n => ((Budget.decode n).verifier K).eval)
+
+theorem universalVPFamily_mem : VP (universalVPFamily K) :=
+  ⟨Budget.verifierVarsBound, Budget.verifierDegreeBound K,
     fun n => (Budget.decode n).verifier K, fun n => rfl, Budget.verifierSizeBound K⟩
+
+/-- The universal family is genuinely in VNP over every field. -/
+theorem universalFamily_mem : VNP (universalFamily K) :=
+  ⟨fun n => (Budget.decode n).witnesses, fun n => ((Budget.decode n).verifier K).eval,
+    universalVPFamily_mem K, fun n => rfl⟩
 
 variable {K}
 
@@ -160,19 +167,21 @@ private theorem specialize_project {V J : Type*} {d : ℕ}
     (a : Parameters V J d → K) (p : MvPolynomial (Vars V J d) K) :
     specialize a p = project (Sum.elim Sum.inl (fun t => Sum.inr (a t))) p := by
   rw [specialize, aeval_eq_bind₁, project]
-  rfl
+  have h : (Sum.elim X (fun p => MvPolynomial.C (a p))) =
+      (fun v : Vars V J d => Sum.elim X MvPolynomial.C
+        (Sum.elim Sum.inl (fun t => Sum.inr (a t)) v)) := by
+    funext v
+    cases v <;> rfl
+  rw [h]
 
-/-- One Boolean sum of a concrete verifier reduces to the universal family
-at exactly its resource index. This is a formal polynomial equality. -/
-theorem projects_at {V : Type v} [Fintype V] {r : ℕ}
+/-- The universal verifier specializes to the supplied verifier while leaving
+every witness indeterminate untouched. -/
+theorem verifier_projects_at {V : Type v} [Fintype V] {r : ℕ}
     (C₀ : ArithmeticCircuit K (V ⊕ Fin r)) :
     let b : Budget := ⟨Fintype.card V, r, C₀.size, C₀.eval.totalDegree⟩
-    ∃ σ : (universalFamily K).vars b.encode → V ⊕ K,
-      project σ ((universalFamily K).poly b.encode) = booleanSum C₀.eval := by
+    ∃ σ : b.PublicVars → V ⊕ K,
+      project (witnessProjection r σ) (b.verifier K).eval = C₀.eval := by
   let b : Budget := ⟨Fintype.card V, r, C₀.size, C₀.eval.totalDegree⟩
-  change ∃ σ : (Budget.decode b.encode).PublicVars → V ⊕ K,
-      project σ ((Budget.decode b.encode).polynomial K) = booleanSum C₀.eval
-  rw [Budget.decode_encode]
   let e : V ≃ Fin b.inputs := Fintype.equivFin V
   let forward : V ⊕ Fin r → b.InputVars ⊕ K :=
     Sum.elim (fun x => .inl (.inl (e x))) (fun z => .inl (.inr z))
@@ -187,27 +196,41 @@ theorem projects_at {V : Type v} [Fintype V] {r : ℕ}
   have ha : specialize a raw.eval = D.eval := specializes D hs hd
   let σ : b.PublicVars → V ⊕ K :=
     Sum.elim (fun x => .inl (e.symm x)) (fun p => .inr (a p))
+  let back : b.InputVars → (V ⊕ Fin r) ⊕ K :=
+    Sum.elim (fun x => .inl (.inl (e.symm x))) (fun z => .inl (.inr z))
   refine ⟨σ, ?_⟩
-  rw [Budget.polynomial, booleanSum, map_sum, booleanSum]
-  apply Finset.sum_congr rfl
-  intro z _
-  let back : b.InputVars → V ⊕ K :=
-    Sum.elim (fun x => .inl (e.symm x)) (fun j => .inr (if z j then 1 else 0))
   calc
     _ = project back (specialize a raw.eval) := by
-      rw [Budget.verifier, projectCircuit_eval, booleanEval, project_comp, project_comp,
-        specialize_project, project_comp]
-      congr 1
+      rw [Budget.verifier, projectCircuit_eval, project_comp, specialize_project, project_comp]
+      apply congrArg (fun π => project π raw.eval)
       funext x
       rcases x with (x | w) | p <;> rfl
     _ = project back D.eval := by rw [ha]
-    _ = booleanEval z C₀.eval := by
-      rw [D, projectCircuit_eval, project_comp, booleanEval]
-      congr 1
-      funext x
-      rcases x with x | j
-      · simp [forward, back]
-      · rfl
+    _ = C₀.eval := by
+      rw [D, projectCircuit_eval, project_comp]
+      trans project (fun x => Sum.inl x) C₀.eval
+      · apply congrArg (fun π => project π C₀.eval)
+        funext x
+        rcases x with x | j
+        · simp [forward, back]
+        · rfl
+      · rw [project_rename]
+        exact rename_id_apply _
+
+/-- One Boolean sum of a concrete verifier reduces to the universal family
+at exactly its resource index. This is a formal polynomial equality. -/
+theorem projects_at {V : Type v} [Fintype V] {r : ℕ}
+    (C₀ : ArithmeticCircuit K (V ⊕ Fin r)) :
+    let b : Budget := ⟨Fintype.card V, r, C₀.size, C₀.eval.totalDegree⟩
+    ∃ σ : (universalFamily K).vars b.encode → V ⊕ K,
+      project σ ((universalFamily K).poly b.encode) = booleanSum C₀.eval := by
+  let b : Budget := ⟨Fintype.card V, r, C₀.size, C₀.eval.totalDegree⟩
+  change ∃ σ : (Budget.decode b.encode).PublicVars → V ⊕ K,
+      project σ ((Budget.decode b.encode).polynomial K) = booleanSum C₀.eval
+  rw [Budget.decode_encode]
+  obtain ⟨σ, h⟩ := verifier_projects_at C₀
+  refine ⟨σ, ?_⟩
+  rw [Budget.polynomial, ← booleanSum_project, h]
 
 /-- Every VNP family is a polynomial projection of the universal VNP family,
 with no uniformity or characteristic assumptions beyond the standard class
@@ -218,20 +241,59 @@ theorem universalFamily_complete (f : Family.{u,v} K) (h : VNP f) :
   obtain ⟨r, g, hg, he⟩ := h
   obtain ⟨hvars, hd, C₀, hc, hs⟩ := hg
   have hr : PolyBound r := hvars.of_le fun n => by
-    simp [verifierFamily]
+    have hcard : Fintype.card (Fin (r n)) ≤ Fintype.card ((verifierFamily f r g).vars n) :=
+      Fintype.card_le_of_injective
+        (Sum.inr : Fin (r n) → (verifierFamily f r g).vars n) Sum.inr_injective
+    simpa only [Fintype.card_fin] using hcard
   let b (n : ℕ) : Budget := ⟨Fintype.card (f.vars n), r n, (C₀ n).size,
     (C₀ n).eval.totalDegree⟩
   have hd' : PolyBound (fun n => (C₀ n).eval.totalDegree) := hd.of_le fun n => by
-    rw [hc]
-    rfl
+    simp only [hc, le_refl]
   have hb : PolyBound (fun n => (b n).encode) :=
     hv.pair (hr.pair (hs.pair hd'))
   have one (n : ℕ) : ∃ σ : (universalFamily K).vars (b n).encode → f.vars n ⊕ K,
       project σ ((universalFamily K).poly (b n).encode) = f.poly n := by
-    rw [← he, ← hc]
+    have hc' : (C₀ n).eval = g n := hc n
+    rw [← he, ← hc']
     exact projects_at (C₀ n)
-  exact ⟨hv, fun n => (b n).encode, hb, fun n => Classical.choose (one n),
+  exact ⟨fun n => (b n).encode, hb, fun n => Classical.choose (one n),
     fun n => Classical.choose_spec (one n)⟩
+
+/-- The unsummed universal verifier is also complete for VP. -/
+theorem universalVPFamily_complete (f : Family.{u,v} K) (h : VP f) :
+    PProjects f (universalVPFamily K) := by
+  obtain ⟨hv, hd, C₀, hc, hs⟩ := h
+  let D (n : ℕ) : ArithmeticCircuit K (f.vars n ⊕ Fin 0) :=
+    projectCircuit (fun x : f.vars n => Sum.inl (Sum.inl x)) (C₀ n)
+  have hsize : PolyBound (fun n => (D n).size) := hs.of_le fun n => by simp [D]
+  have hdegree : PolyBound (fun n => (D n).eval.totalDegree) := hd.of_le fun n => by
+    simp only [D, projectCircuit_eval, ← hc]
+    exact project_degree _ _
+  let b (n : ℕ) : Budget := ⟨Fintype.card (f.vars n), 0, (D n).size, (D n).eval.totalDegree⟩
+  have hb : PolyBound (fun n => (b n).encode) :=
+    hv.pair ((PolyBound.const 0).pair (hsize.pair hdegree))
+  have one (n : ℕ) : ∃ σ : (universalVPFamily K).vars (b n).encode → f.vars n ⊕ K,
+      project σ ((universalVPFamily K).poly (b n).encode) = f.poly n := by
+    change ∃ σ : (Budget.decode (b n).encode).PublicVars ⊕ Fin (Budget.decode (b n).encode).witnesses
+        → f.vars n ⊕ K,
+      project σ ((Budget.decode (b n).encode).verifier K).eval = f.poly n
+    rw [Budget.decode_encode]
+    obtain ⟨σ, hσ⟩ := verifier_projects_at (D n)
+    let drop : f.vars n ⊕ Fin 0 → f.vars n ⊕ K := Sum.elim Sum.inl Fin.elim0
+    refine ⟨fun x => Sum.elim drop Sum.inr (witnessProjection 0 σ x), ?_⟩
+    rw [← project_comp, hσ]
+    simp only [D, projectCircuit_eval, project_comp]
+    change project (fun x => Sum.inl x) (C₀ n).eval = f.poly n
+    rw [project_rename, rename_id_apply, hc]
+  exact ⟨fun n => (b n).encode, hb, fun n => Classical.choose (one n),
+    fun n => Classical.choose_spec (one n)⟩
+
+theorem universalVPFamily_isComplete : VPComplete (universalVPFamily K) :=
+  ⟨universalVPFamily_mem K, universalVPFamily_complete⟩
+
+/-- Membership and hardness in the standard VNP-completeness predicate. -/
+theorem universalFamily_isComplete : VNPComplete (universalFamily K) :=
+  ⟨universalFamily_mem K, universalFamily_complete⟩
 
 /-- Valiant class equality is equivalent to polynomial-size exact circuits for
 the single universal VNP family. -/
@@ -241,6 +303,6 @@ theorem equality_iff_universal_VP :
   · intro h
     exact (h _).mpr (universalFamily_mem K)
   · intro h f
-    exact ⟨VP.inVNP, fun hf => VP.of_projection h (universalFamily_complete f hf)⟩
+    exact ⟨VP.inVNP, fun hf => VP.of_projection h (VNP.varBound hf) (universalFamily_complete f hf)⟩
 
 end TruthMines.Core.Complexity.DivisionFree.Universal

@@ -27,7 +27,7 @@ variable {K V : Type*} [CommRing K]
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-- Multiplication of homogeneous slices is the native graded-ring convolution. -/
-theorem component_mul (j : ℕ) (p q : MvPolynomial V K) :
+private theorem component_mul (j : ℕ) (p q : MvPolynomial V K) :
     homogeneousComponent j (p * q) =
       ∑ ab ∈ Finset.antidiagonal j,
         homogeneousComponent ab.1 p * homogeneousComponent ab.2 q := by

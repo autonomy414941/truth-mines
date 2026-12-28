@@ -70,6 +70,8 @@ private theorem eval_mulFold {W : Type*} (n : ℕ) (f : Fin n → W) :
   | succ n ih =>
       rw [eval_foldInputs_succ, GateOp.applyPoly, ih, Fin.prod_univ_castSucc]
 
+namespace Internal
+
 noncomputable def sumInputs (I : Type*) [Fintype I] :
     ArithmeticCircuit K I :=
   foldInputs .add 0 (Fintype.card I) (Fintype.equivFin I).symm
@@ -146,6 +148,7 @@ private theorem productCircuit_eval (k : Fin (d + 1)) (i : J) :
     ArithmeticCircuit.eval_toMulti, sumInputs_eval, map_sum, bind₁_X_right,
     MultiCircuit.eval_reindexOut, MultiCircuit.eval_piConst, termCircuit_eval]
 
+omit [Fintype V] in
 private theorem productCircuit_size (k : Fin (d + 1)) (i : J) :
     (productCircuit K V J d k i).size ≤ 4 * Fintype.card (Terms J d) := by
   simp only [productCircuit, MultiCircuit.size_toSingle, MultiCircuit.size_splice,
@@ -183,6 +186,10 @@ private theorem stageKernel_size (k : Fin (d + 1)) :
         · exact (productCircuit_size K V J d k o.1).trans (Nat.le_add_left _ _)
       · simp
     _ = _ := by simp
+
+end Internal
+
+open Internal
 
 /-- Zero-gate initial table with all constant slices present. -/
 noncomputable def initialTable : MultiCircuit K (Vars V J d) (Slots J d) :=

@@ -8,8 +8,8 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 Every table output is homogeneous in the original variables, while a
 positive slice of degree k has total degree at most 3k-1 including the
-coefficient parameters. In particular the universal graph does not smuggle
-exponential syntactic degree into those parameters.
+coefficient parameters. These are degrees of the evaluated formal
+polynomials, without requiring syntactic degree bounds on source circuits.
 -/
 
 @[expose] public section
@@ -30,14 +30,17 @@ def parameterWeight : Vars V J d → ℕ := Sum.elim (fun _ => 0) (fun _ => 1)
 
 def sliceBound (k : ℕ) : ℕ := if k = 0 then 1 else 3*k-1
 
+omit [Fintype V] [Fintype J] in
 private theorem xHom_input (x : V) :
     (X (.inl x) : MvPolynomial (Vars V J d) K).IsWeightedHomogeneous
-      (inputWeight V J d) 1 := isWeightedHomogeneous_X _ _
+      (inputWeight V J d) 1 := isWeightedHomogeneous_X K _ _
 
+omit [Fintype V] [Fintype J] in
 private theorem xHom_parameter (p : Parameters V J d) :
     (X (.inr p) : MvPolynomial (Vars V J d) K).IsWeightedHomogeneous
-      (inputWeight V J d) 0 := isWeightedHomogeneous_X _ _
+      (inputWeight V J d) 0 := isWeightedHomogeneous_X K _ _
 
+omit [Fintype V] [Fintype J] in
 private theorem initial_hom (o : Slots J d) :
     ((initialTable K V J d).eval o).IsWeightedHomogeneous
       (inputWeight V J d) o.2.val := by
@@ -48,6 +51,7 @@ private theorem initial_hom (o : Slots J d) :
     exact xHom_parameter K V J d _
   · exact isWeightedHomogeneous_zero _ _ _
 
+omit [Fintype V] [Fintype J] in
 private theorem initial_bound (o : Slots J d) :
     ((initialTable K V J d).eval o).totalDegree ≤ sliceBound o.2.val := by
   rw [initialTable_eval]
@@ -68,13 +72,10 @@ private theorem stage_hom (T : MultiCircuit K (Vars V J d) (Slots J d))
     split
     · rename_i hk
       rw [hk]
-      change (∑ x : V, X (linearVar V J d o.1 x) * X (.inl x)) ∈
-        weightedHomogeneousSubmodule K (inputWeight V J d) 1
-      apply Submodule.sum_mem
+      apply (weightedHomogeneousSubmodule K (inputWeight V J d) 1).sum_mem
       intro x _
       exact (xHom_parameter K V J d _).mul (xHom_input K V J d x)
-    · change (∑ t : Terms J d, _) ∈ weightedHomogeneousSubmodule K (inputWeight V J d) k.val
-      apply Submodule.sum_mem
+    · apply (weightedHomogeneousSubmodule K (inputWeight V J d) k.val).sum_mem
       intro t _
       split
       · rename_i ht
@@ -98,7 +99,7 @@ private theorem stage_bound (T : MultiCircuit K (Vars V J d) (Slots J d))
     rw [ho]
     split
     · rename_i h1
-      simp only [h1, sliceBound, one_ne_zero, if_false]
+      simp only [h1, sliceBound, one_ne_zero, ite_false]
       apply totalDegree_finsetSum_le
       intro x _
       exact (totalDegree_mul _ _).trans (by simp)
@@ -115,8 +116,8 @@ private theorem stage_bound (T : MultiCircuit K (Vars V J d) (Slots J d))
         have h1 := H (t.2.1, t.1)
         have h2 := H (t.2.2, complementDegree d k t.1)
         simp only [sliceBound, (Nat.ne_of_gt ht.1), (Nat.ne_of_gt hb),
-          if_false] at h1 h2
-        simp only [sliceBound, (Nat.ne_of_gt hk), if_false]
+          ite_false] at h1 h2
+        simp only [sliceBound, (Nat.ne_of_gt hk), ite_false]
         calc
           _ ≤ (X (productVar V J d k o.1 t) * T.eval (t.2.1, t.1)).totalDegree +
               (T.eval (t.2.2, complementDegree d k t.1)).totalDegree := totalDegree_mul _ _
@@ -126,7 +127,9 @@ private theorem stage_bound (T : MultiCircuit K (Vars V J d) (Slots J d))
               (T.eval (t.2.1, t.1))
             rw [totalDegree_X] at hx
             omega
-          _ ≤ 3*k.val-1 := by omega
+          _ ≤ 3*k.val-1 := by
+            have ha : 0 < t.1.val := ht.1
+            omega
       · simp
   · exact H o
 
@@ -174,18 +177,94 @@ theorem circuit_totalDegree (i : J) :
   have hk := Nat.le_of_lt_succ k.isLt
   exact h.trans (by unfold sliceBound; split <;> omega)
 
-/-- The auxiliary-parameter degree is at most the combined total degree. -/
+/-- The parameter degree of a single slot is one at degree zero and
+2k-1 at every positive input degree k. -/
+def parameterSliceDegree (k : ℕ) : ℕ := if k = 0 then 1 else 2*k-1
+
+omit [Fintype V] [Fintype J] in
+private theorem paramHom_input (x : V) :
+    (X (.inl x) : MvPolynomial (Vars V J d) K).IsWeightedHomogeneous
+      (parameterWeight V J d) 0 := isWeightedHomogeneous_X K _ _
+
+omit [Fintype V] [Fintype J] in
+private theorem paramHom_parameter (p : Parameters V J d) :
+    (X (.inr p) : MvPolynomial (Vars V J d) K).IsWeightedHomogeneous
+      (parameterWeight V J d) 1 := isWeightedHomogeneous_X K _ _
+
+omit [Fintype V] [Fintype J] in
+private theorem initial_paramHom (o : Slots J d) :
+    ((initialTable K V J d).eval o).IsWeightedHomogeneous
+      (parameterWeight V J d) (parameterSliceDegree o.2.val) := by
+  rw [initialTable_eval]
+  split
+  · rename_i h
+    rw [h]
+    exact paramHom_parameter K V J d _
+  · exact isWeightedHomogeneous_zero _ _ _
+
+private theorem stage_paramHom (T : MultiCircuit K (Vars V J d) (Slots J d))
+    (H : ∀ o, (T.eval o).IsWeightedHomogeneous (parameterWeight V J d)
+      (parameterSliceDegree o.2.val))
+    (k : Fin (d+1)) (o : Slots J d) :
+    ((stepTable K V J d T k).eval o).IsWeightedHomogeneous
+      (parameterWeight V J d) (parameterSliceDegree o.2.val) := by
+  rw [stepTable_eval]
+  split
+  · rename_i ho
+    rw [ho]
+    split
+    · rename_i hk
+      simp only [hk, parameterSliceDegree, one_ne_zero, ite_false]
+      apply (weightedHomogeneousSubmodule K (parameterWeight V J d) 1).sum_mem
+      intro x _
+      exact (paramHom_parameter K V J d _).mul (paramHom_input K V J d x)
+    · apply (weightedHomogeneousSubmodule K (parameterWeight V J d)
+        (parameterSliceDegree k.val)).sum_mem
+      intro t _
+      split
+      · rename_i ht
+        have ha : 0 < t.1.val := ht.1
+        have hb : 0 < (complementDegree d k t.1).val := by
+          change 0 < k.val - t.1.val
+          exact Nat.sub_pos_of_lt ht.2
+        have hk : 0 < k.val := ha.trans ht.2
+        have hsum : t.1.val + (complementDegree d k t.1).val = k.val := by
+          change t.1.val + (k.val - t.1.val) = k.val
+          exact Nat.add_sub_of_le ht.2.le
+        have hdeg : 1 + parameterSliceDegree t.1.val +
+            parameterSliceDegree (complementDegree d k t.1).val = parameterSliceDegree k.val := by
+          simp only [parameterSliceDegree, (Nat.ne_of_gt ha), (Nat.ne_of_gt hb),
+            (Nat.ne_of_gt hk), ite_false]
+          omega
+        rw [← hdeg]
+        exact ((paramHom_parameter K V J d _).mul (H (t.2.1, t.1))).mul
+          (H (t.2.2, complementDegree d k t.1))
+      · exact Submodule.zero_mem _
+  · exact H o
+
+theorem table_paramHom (n : ℕ) (o : Slots J d) :
+    ((table K V J d n).eval o).IsWeightedHomogeneous
+      (parameterWeight V J d) (parameterSliceDegree o.2.val) := by
+  induction n generalizing o with
+  | zero => exact initial_paramHom K V J d o
+  | succ n ih =>
+      rw [table]
+      split
+      · exact stage_paramHom K V J d _ ih _ o
+      · exact ih o
+
+/-- The auxiliary-parameter degree is at most max(1,2d-1). -/
 theorem circuit_parameterDegree (i : J) :
-    ((circuit K V J d i).eval).weightedTotalDegree (parameterWeight V J d) ≤ 3*d+1 := by
+    ((circuit K V J d i).eval).weightedTotalDegree (parameterWeight V J d) ≤ max 1 (2*d-1) := by
   unfold weightedTotalDegree
   apply Finset.sup_le
   intro a ha
-  have hd := le_totalDegree ha
-  have h : Finsupp.weight (parameterWeight V J d) a ≤ a.degree := by
-    rw [Finsupp.weight_eq_sum, Finsupp.degree_eq_sum]
-    apply Finset.sum_le_sum
-    intro x _
-    cases x <;> simp [parameterWeight]
-  exact h.trans (hd.trans (circuit_totalDegree K V J d i))
+  rw [mem_support_iff] at ha
+  rw [circuit_eval, coeff_sum] at ha
+  obtain ⟨k, _, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero ha
+  rw [table_paramHom K V J d d (i, k) hk]
+  have h := Nat.le_of_lt_succ k.isLt
+  unfold parameterSliceDegree
+  split <;> omega
 
 end TruthMines.Core.Complexity.DivisionFree.Universal

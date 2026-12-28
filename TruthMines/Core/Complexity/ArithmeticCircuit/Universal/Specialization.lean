@@ -36,25 +36,30 @@ noncomputable def targetSlot (C : ArithmeticCircuit K V) (s : ℕ) :
   | .inr (.inl i) => if h : i.val < C.size then evalDag C.dag ⟨i.val, h⟩ else 0
   | .inr (.inr _) => C.eval
 
+omit [Fintype V] in
 private theorem targetSlot_gate (C : ArithmeticCircuit K V) {s : ℕ}
     (hs : C.size ≤ s) (i : Fin C.size) :
     targetSlot C s (.inr (.inl (Fin.castLE hs i))) = evalDag C.dag i := by
   simp [targetSlot, i.isLt]
 
+omit [Fintype V] in
 private theorem component_const (j : ℕ) (hj : 0 < j) (c : K) :
     homogeneousComponent j (C c : MvPolynomial V K) = 0 := by
   rw [homogeneousComponent_of_mem (isHomogeneous_C V c)]
   simp [hj.ne']
 
+omit [Fintype V] in
 private theorem component_X_one (x : V) :
     homogeneousComponent 1 (X x : MvPolynomial V K) = X x :=
   homogeneousComponent_eq_self (isHomogeneous_X K x)
 
+omit [Fintype V] in
 private theorem component_X_high (j : ℕ) (hj : 1 < j) (x : V) :
     homogeneousComponent j (X x : MvPolynomial V K) = 0 := by
   rw [homogeneousComponent_of_mem (isHomogeneous_X K x)]
   simp [ne_of_gt hj]
 
+omit [Fintype V] in
 private theorem component_wire_slot (C : ArithmeticCircuit K V) {s j : ℕ}
     (hs : C.size ≤ s) (hj : 0 < j) (w : WireRef K V C.size) :
     homogeneousComponent j (evalWire C.dag w) = 0 ∨
@@ -70,6 +75,7 @@ private theorem component_wire_slot (C : ArithmeticCircuit K V) {s j : ℕ}
     rw [targetSlot_gate C hs]
     rfl
 
+omit [Fintype V] in
 /-- All target slots' linear slices lie in the span of the input variables. -/
 private theorem target_linear_mem (C : ArithmeticCircuit K V) (s : ℕ)
     (i : GateSlots V s) :
@@ -80,12 +86,16 @@ private theorem target_linear_mem (C : ArithmeticCircuit K V) (s : ℕ)
     exact Submodule.subset_span ⟨x, rfl⟩
   have hw := component_mem 1 (by omega) W C.dag hv
     (by intro a b ha hb hab; omega)
+  change homogeneousComponent _ (targetSlot C s i) ∈ W
   rcases i with x | (g | u)
   · exact hv x
-  · unfold targetSlot
+  · simp only [targetSlot]
     split
-    · exact hw (.inr (.inr _))
-    · simp [W]
+    · rename_i h
+      change homogeneousComponent _ (evalWire C.dag (.inr (.inr ⟨g.val, h⟩))) ∈ W
+      exact hw (.inr (.inr ⟨g.val, h⟩))
+    · rw [map_zero]
+      exact W.zero_mem
   · exact hw C.output
 
 /-- The coefficient-free product associated with a candidate positive split
@@ -97,6 +107,7 @@ noncomputable def targetProduct (C : ArithmeticCircuit K V) (s d : ℕ)
       homogeneousComponent (complementDegree d k t.1).val (targetSlot C s t.2.2)
   else 0
 
+omit [Fintype V] in
 private theorem target_product_mem (C : ArithmeticCircuit K V) {s : ℕ}
     (hs : C.size ≤ s) (d : ℕ) (k : Fin (d + 1)) (hk : 1 < k.val)
     (i : GateSlots V s) :
@@ -119,22 +130,32 @@ private theorem target_product_mem (C : ArithmeticCircuit K V) {s : ℕ}
       exact W.zero_mem
     rw [hi, hl]
     let a' : Fin (d + 1) := ⟨a, by omega⟩
-    have hg : validSplit d k a' := ⟨ha, by omega⟩
+    have hg : validSplit d k a' := by
+      change 0 < a ∧ a < k.val
+      omega
     have hrest : (complementDegree d k a').val = b := by
       change k.val - a = b
       omega
     refine Submodule.subset_span ⟨(a', i, l), ?_⟩
-    simp [targetProduct, hg, a', complementDegree, show k.val - a = b by omega]
+    change (if validSplit d k a' then
+      homogeneousComponent a (targetSlot C s i) *
+        homogeneousComponent (complementDegree d k a').val (targetSlot C s l)
+      else 0) = _
+    rw [ite_eq_left hg, hrest]
   have hw := component_mem k.val (by omega) W C.dag hv hp
+  change homogeneousComponent _ (targetSlot C s i) ∈ W
   rcases i with x | (g | u)
   · exact hv x
-  · unfold targetSlot
+  · simp only [targetSlot]
     split
-    · exact hw (.inr (.inr _))
-    · simp [W]
+    · rename_i h
+      change homogeneousComponent _ (evalWire C.dag (.inr (.inr ⟨g.val, h⟩))) ∈ W
+      exact hw (.inr (.inr ⟨g.val, h⟩))
+    · rw [map_zero]
+      exact W.zero_mem
   · exact hw C.output
 
-private theorem existsLinearCoeff (C : ArithmeticCircuit K V) (s : ℕ)
+theorem existsLinearCoeff (C : ArithmeticCircuit K V) (s : ℕ)
     (i : GateSlots V s) :
     ∃ a : V → K, (∑ x, MvPolynomial.C (a x) * X x) =
       homogeneousComponent 1 (targetSlot C s i) := by
@@ -142,7 +163,7 @@ private theorem existsLinearCoeff (C : ArithmeticCircuit K V) (s : ℕ)
     (target_linear_mem C s i)
   exact ⟨a, by simpa only [smul_eq_C_mul] using h⟩
 
-private theorem existsProductCoeff (C : ArithmeticCircuit K V) {s : ℕ}
+theorem existsProductCoeff (C : ArithmeticCircuit K V) {s : ℕ}
     (hs : C.size ≤ s) (d : ℕ) (k : Fin (d + 1)) (hk : 1 < k.val)
     (i : GateSlots V s) :
     ∃ a : Terms (GateSlots V s) d → K,
@@ -152,7 +173,7 @@ private theorem existsProductCoeff (C : ArithmeticCircuit K V) {s : ℕ}
     (target_product_mem C hs d k hk i)
   exact ⟨a, by simpa only [smul_eq_C_mul] using h⟩
 
-private noncomputable def linearCoeff (C : ArithmeticCircuit K V) (s : ℕ)
+noncomputable def linearCoeff (C : ArithmeticCircuit K V) (s : ℕ)
     (i : GateSlots V s) : V → K :=
   Classical.choose (existsLinearCoeff C s i)
 
@@ -162,7 +183,7 @@ private theorem linearCoeff_spec (C : ArithmeticCircuit K V) (s : ℕ)
       homogeneousComponent 1 (targetSlot C s i) :=
   Classical.choose_spec (existsLinearCoeff C s i)
 
-private noncomputable def productCoeff (C : ArithmeticCircuit K V) {s : ℕ}
+noncomputable def productCoeff (C : ArithmeticCircuit K V) {s : ℕ}
     (hs : C.size ≤ s) (d : ℕ) (k : Fin (d + 1)) (i : GateSlots V s) :
     Terms (GateSlots V s) d → K :=
   if hk : 1 < k.val then Classical.choose (existsProductCoeff C hs d k hk i)
@@ -173,7 +194,7 @@ private theorem productCoeff_spec (C : ArithmeticCircuit K V) {s : ℕ}
     (i : GateSlots V s) :
     ∑ t, MvPolynomial.C (productCoeff C hs d k i t) * targetProduct C s d k t =
       homogeneousComponent k.val (targetSlot C s i) := by
-  rw [productCoeff, dif_pos hk]
+  rw [productCoeff, dite_eq_left hk]
   exact Classical.choose_spec (existsProductCoeff C hs d k hk i)
 
 /-- A single assignment specializes every universal component in every slot. -/
@@ -211,18 +232,17 @@ theorem table_specializes (C : ArithmeticCircuit K V) {s : ℕ}
       have h0 : k.val = 0 := by omega
       simp [table, initialTable_eval, h0, constVar, parametersOf]
   | succ n ih =>
-      rw [table, dif_pos hn, stepTable_eval]
+      rw [table, dite_eq_left hn, stepTable_eval]
       have hnd : n ≤ d := by omega
       let j : Fin (d + 1) := ⟨n + 1, by omega⟩
       by_cases hkj : k = j
-      · subst k
-        rw [if_pos rfl]
+      · rw [ite_eq_left hkj, hkj]
         by_cases hj : j.val = 1
-        · rw [if_pos hj, hj]
+        · rw [ite_eq_left hj, hj]
           simp only [map_sum, map_mul, linearVar, specialize_X_param, parametersOf,
             specialize_X_input]
           exact linearCoeff_spec C s i
-        · rw [if_neg hj, map_sum]
+        · rw [ite_eq_right hj, map_sum]
           have hhigh : 1 < j.val := by
             change n + 1 ≠ 1 at hj
             change 1 < n + 1
@@ -231,7 +251,7 @@ theorem table_specializes (C : ArithmeticCircuit K V) {s : ℕ}
           apply Finset.sum_congr rfl
           intro t _
           by_cases ht : validSplit d j t.1
-          · rw [if_pos ht, targetProduct, if_pos ht, map_mul, map_mul]
+          · rw [ite_eq_left ht, targetProduct, ite_eq_left ht, map_mul, map_mul]
             have ha : t.1.val ≤ n := by
               have := ht.2
               change t.1.val < n + 1 at this
@@ -241,9 +261,9 @@ theorem table_specializes (C : ArithmeticCircuit K V) {s : ℕ}
               have := ht.1
               omega
             rw [ih hnd t.2.1 t.1 ha, ih hnd t.2.2 _ hb]
-            simp [productVar, parametersOf, mul_assoc]
-          · rw [if_neg ht, targetProduct, if_neg ht, map_zero, mul_zero]
-      · rw [if_neg hkj]
+            simp [productVar, parametersOf, mul_assoc]; rfl
+          · rw [ite_eq_right ht, targetProduct, ite_eq_right ht, map_zero, mul_zero]
+      · rw [ite_eq_right hkj]
         have hk' : k.val ≤ n := by
           have : k.val ≠ n + 1 := fun h => hkj (Fin.ext h)
           omega
@@ -260,14 +280,16 @@ theorem specializes (C : ArithmeticCircuit K V) {s d : ℕ}
   · apply Finset.sum_congr rfl
     intro k _
     exact table_specializes C hs d d le_rfl (outputSlot V s) k (Nat.le_of_lt_succ k.isLt)
-  rw [Fin.sum_univ_eq_sum_range]
-  rw [← sum_homogeneousComponent C.eval]
-  symm
-  apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hd))
-  intro k hk hn
-  have hlt : C.eval.totalDegree < k := by
-    simp only [Finset.mem_range] at hn
-    omega
-  exact homogeneousComponent_eq_zero _ _ hlt
+  rw [Fin.sum_univ_eq_sum_range (fun n => homogeneousComponent n C.eval) (d+1)]
+  calc
+    _ = ∑ i ∈ Finset.range (C.eval.totalDegree + 1), homogeneousComponent i C.eval := by
+      symm
+      apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hd))
+      intro k hk hn
+      have hlt : C.eval.totalDegree < k := by
+        simp only [Finset.mem_range] at hn
+        omega
+      exact homogeneousComponent_eq_zero _ _ hlt
+    _ = _ := sum_homogeneousComponent C.eval
 
 end TruthMines.Core.Complexity.DivisionFree.Universal

@@ -4,6 +4,8 @@ public import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Data.Nat.Pairing
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Valiant's exact arithmetic classes
@@ -35,7 +37,7 @@ theorem of_le {f g : ℕ → ℕ} (hg : PolyBound g) (h : ∀ n, f n ≤ g n) : 
 theorem const (c : ℕ) : PolyBound (fun _ => c) := by
   refine ⟨c, fun n => ?_⟩
   calc
-    c ≤ 2^c := (Nat.lt_two_pow_self c).le
+    c ≤ 2^c := (Nat.lt_two_pow_self (n := c)).le
     _ ≤ (n+2)^c := Nat.pow_le_pow_left (by omega) _
 
 theorem index : PolyBound id := ⟨1, by intro n; simp⟩
@@ -75,9 +77,28 @@ theorem pair {f g : ℕ → ℕ} (hf : PolyBound f) (hg : PolyBound g) :
     _ ≤ (f n + g n + 1)^2 := Nat.pow_le_pow_left (by omega) _
     _ = _ := pow_two _
 
+/-- This power-envelope convention is equivalent to a bound by an actual
+polynomial with natural coefficients. -/
+theorem iff_polynomial (f : ℕ → ℕ) :
+    PolyBound f ↔ ∃ p : Polynomial ℕ, ∀ n, f n ≤ p.eval n := by
+  constructor
+  · rintro ⟨e, he⟩
+    refine ⟨(Polynomial.X + Polynomial.C 2)^e, fun n => ?_⟩
+    simpa using he n
+  · rintro ⟨p, hp⟩
+    apply of_le (g := fun n => p.eval n) _ hp
+    clear hp
+    induction p using Polynomial.induction_on' with
+    | add p q ihp ihq =>
+      simpa only [Polynomial.eval_add] using ihp.add ihq
+    | monomial e c =>
+      have he : PolyBound (fun n => n^e) :=
+        ⟨e, fun n => Nat.pow_le_pow_left (by omega) _⟩
+      simpa only [Polynomial.eval_monomial] using (const c).mul he
+
 end PolyBound
 
-universe u v w
+universe u v w z
 variable {K : Type u} [Field K]
 
 /-- A polynomial family with finite, possibly varying variable types. -/
@@ -160,18 +181,31 @@ theorem project_comp {V W Z : Type*} (σ : V → W ⊕ K) (τ : W → Z ⊕ K)
     cases σ v <;> simp
   rw [h]
 
-/-- A polynomial projection reduction between families. Variable cardinality
-of the receiving family is required to be polynomial, as in the definition
-of a p-family; the index of the supplying family is polynomially bounded. -/
+/-- A standard p-projection reduction between families. Only the index
+function has a polynomial bound; a receiving family's variable bound is
+a separate premise when invoking closure of complexity classes. -/
 def PProjects (f : Family.{u,v} K) (g : Family.{u,w} K) : Prop :=
-  PolyBound (fun n => Fintype.card (f.vars n)) ∧
-    ∃ r : ℕ → ℕ, PolyBound r ∧
-      ∃ σ : ∀ n, g.vars (r n) → f.vars n ⊕ K,
-        ∀ n, project (σ n) (g.poly (r n)) = f.poly n
+  ∃ r : ℕ → ℕ, PolyBound r ∧
+    ∃ σ : ∀ n, g.vars (r n) → f.vars n ⊕ K,
+      ∀ n, project (σ n) (g.poly (r n)) = f.poly n
+
+theorem PProjects.refl (f : Family.{u,v} K) : PProjects f f := by
+  refine ⟨id, PolyBound.index, fun _ x => .inl x, fun n => ?_⟩
+  rw [project_rename]
+  exact rename_id_apply _
+
+theorem PProjects.trans {f : Family.{u,v} K} {g : Family.{u,w} K}
+    {h : Family.{u,z} K} (hfg : PProjects f g) (hgh : PProjects g h) : PProjects f h := by
+  obtain ⟨r, hr, σ, hs⟩ := hfg
+  obtain ⟨t, ht, τ, hτ⟩ := hgh
+  refine ⟨fun n => t (r n), ht.comp hr,
+    fun n x => Sum.elim (σ n) Sum.inr (τ (r n) x), fun n => ?_⟩
+  rw [← project_comp, hτ, hs]
 
 theorem VP.of_projection {f : Family.{u,v} K} {g : Family.{u,w} K}
-    (hg : VP g) (h : PProjects f g) : VP f := by
-  obtain ⟨hf, r, hr, σ, he⟩ := h
+    (hg : VP g) (hf : PolyBound (fun n => Fintype.card (f.vars n)))
+    (h : PProjects f g) : VP f := by
+  obtain ⟨r, hr, σ, he⟩ := h
   obtain ⟨_, hd, C₀, hc, hb⟩ := hg
   refine ⟨hf, (hd.comp hr).of_le (fun n => ?_), fun n => projectCircuit (σ n) (C₀ (r n)),
     fun n => ?_, (hb.comp hr).of_le (fun n => by simp)⟩
@@ -209,24 +243,81 @@ def VNP (f : Family K) : Prop :=
 theorem VNP.varBound {f : Family K} (h : VNP f) :
     PolyBound (fun n => Fintype.card (f.vars n)) := by
   obtain ⟨r, g, hv, he⟩ := h
-  exact hv.1.of_le fun n => by simp only [verifierFamily, Fintype.card_sum, Fintype.card_fin]; omega
+  exact hv.1.of_le fun n => Fintype.card_le_of_injective
+    (Sum.inl : f.vars n → f.vars n ⊕ Fin (r n)) Sum.inl_injective
 
 theorem VNP.degreeBound {f : Family K} (h : VNP f) :
     PolyBound (fun n => (f.poly n).totalDegree) := by
   obtain ⟨r, g, hv, he⟩ := h
   exact hv.2.1.of_le fun n => by rw [← he]; exact booleanSum_degree _
 
+/-- Extend an input projection while leaving each witness variable unchanged. -/
+def witnessProjection {V W : Type*} (r : ℕ) (σ : V → W ⊕ K) :
+    V ⊕ Fin r → (W ⊕ Fin r) ⊕ K :=
+  Sum.elim (fun x => Sum.elim (fun y => .inl (.inl y)) Sum.inr (σ x))
+    (fun z => .inl (.inr z))
+
+theorem booleanSum_project {V W : Type*} {r : ℕ} (σ : V → W ⊕ K)
+    (p : MvPolynomial (V ⊕ Fin r) K) :
+    booleanSum (project (witnessProjection r σ) p) = project σ (booleanSum p) := by
+  rw [booleanSum, booleanSum, map_sum]
+  apply Finset.sum_congr rfl
+  intro z _
+  rw [booleanEval, booleanEval, project_comp, project_comp]
+  apply congrArg (fun π => project π p)
+  funext x
+  rcases x with v | z'
+  · unfold witnessProjection
+    cases h : σ v <;> simp [h]
+  · rfl
+
+theorem VNP.of_projection {f : Family.{u,v} K} {g : Family.{u,w} K}
+    (hg : VNP g) (hf : PolyBound (fun n => Fintype.card (f.vars n)))
+    (h : PProjects f g) : VNP f := by
+  obtain ⟨m, hm, σ, he⟩ := h
+  obtain ⟨r, p, hv, hp⟩ := hg
+  let r' (n : ℕ) := r (m n)
+  let q (n : ℕ) := project (witnessProjection (r' n) (σ n)) (p (m n))
+  have hr : PolyBound r := hv.1.of_le fun n => by
+    have hc : Fintype.card (Fin (r n)) ≤ Fintype.card ((verifierFamily g r p).vars n) :=
+      Fintype.card_le_of_injective
+        (Sum.inr : Fin (r n) → (verifierFamily g r p).vars n) Sum.inr_injective
+    simpa only [Fintype.card_fin] using hc
+  have hrf : PolyBound r' := hr.comp hm
+  have hvars : PolyBound (fun n => Fintype.card ((verifierFamily f r' q).vars n)) := by
+    refine (hf.add hrf).of_le fun n => ?_
+    change Fintype.card (f.vars n ⊕ Fin (r' n)) ≤ Fintype.card (f.vars n) + r' n
+    rw [← Nat.card_eq_fintype_card, Nat.card_sum, Nat.card_eq_fintype_card,
+      Nat.card_eq_fintype_card, Fintype.card_fin]
+  refine ⟨r', q, VP.of_projection hv hvars
+    ⟨m, hm, fun n => witnessProjection (r' n) (σ n), fun n => rfl⟩, fun n => ?_⟩
+  change booleanSum (project (witnessProjection (r' n) (σ n)) (p (m n))) = f.poly n
+  rw [booleanSum_project, hp, he]
+
+/-- VP-completeness under the standard polynomial projections. -/
+def VPComplete (g : Family.{u,v} K) : Prop :=
+  VP g ∧ ∀ f : Family.{u,v} K, VP f → PProjects f g
+
+/-- VNP-completeness under the standard polynomial projections. -/
+def VNPComplete (g : Family.{u,v} K) : Prop :=
+  VNP g ∧ ∀ f : Family.{u,v} K, VNP f → PProjects f g
+
 theorem VP.inVNP {f : Family K} (h : VP f) : VNP f := by
   let g (n : ℕ) := rename (Sum.inl : f.vars n → f.vars n ⊕ Fin 0) (f.poly n)
-  refine ⟨fun _ => 0, g, VP.of_projection h ?_, fun n => ?_⟩
-  · refine ⟨h.1.of_le fun n => by simp [verifierFamily, Fintype.card_sum], id, PolyBound.index,
-      fun n x => .inl (.inl x), fun n => ?_⟩
-    exact project_rename _ _
+  refine ⟨fun _ => 0, g, VP.of_projection h ?_ ?_, fun n => ?_⟩
+  · exact h.1.of_le fun n => Fintype.card_le_of_injective
+      (Sum.elim id Fin.elim0 : f.vars n ⊕ Fin 0 → f.vars n)
+      (by intro x y hxy; rcases x with x | x
+          · rcases y with y | y
+            · exact congrArg Sum.inl hxy
+            · exact y.elim0
+          · exact x.elim0)
+  · exact ⟨id, PolyBound.index, fun n x => .inl (.inl x), fun n => project_rename _ _⟩
   · have hz : Unique (Fin 0 → Bool) := inferInstance
     simp only [booleanSum, Finset.univ_unique, Finset.sum_singleton, g, ← project_rename]
     rw [booleanEval, project_comp]
     change project (fun x : f.vars n => Sum.inl x) (f.poly n) = f.poly n
     rw [project_rename]
-    simp
+    exact rename_id_apply _
 
 end TruthMines.Core.Complexity.DivisionFree.Valiant
