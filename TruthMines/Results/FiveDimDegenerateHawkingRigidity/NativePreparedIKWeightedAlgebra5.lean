@@ -81,5 +81,32 @@ lemma nativeWeightedJet_energy_le5 {E : Type*} [NormedAddCommGroup E] [NormedSpa
   nlinarith only [hQ,hs,mul_nonneg (show 0≤20*K^2-3 by linarith) hsum,
     mul_nonneg (show (0:ℝ)≤1 by norm_num) (mul_nonneg (sq_nonneg l) (sq_nonneg ‖v‖)),hR]
 
+lemma nativeWeightedWave_parts_le5 {E : Type*} [NormedAddCommGroup E]
+    (u v w : E) {K L R S : ℝ} (hR : R≤S)
+    (hu : ‖u‖^2≤K*L*S) (hv : ‖v‖^2≤100*K^2*R) (hw : ‖w‖^2≤2*K^2*R) :
+    ‖u+v+w‖^2≤4*(K*L+102*K^2)*S := by
+  have ht:=nativeNorm_add_three_sq_le5 u v w
+  have hb:=mul_le_mul_of_nonneg_left hR (show 0≤102*K^2 by positivity)
+  have h := add_le_add (add_le_add hu hv) hw
+  nlinarith only [ht,h,hb]
+
+lemma nativeWeightedSource_constant_le5 {K L : ℝ} (hK : 1≤K) (hL : 1≤L) :
+    let C:=4*(K*L+102*K^2)+2*(K*L+1)+2*(K+1)+1
+    1≤C ∧ 4*(K*L+102*K^2)≤C ∧ 2*(K*L+1)≤C ∧ 2*(K+1)≤C := by
+  intro C
+  have h1 : 0≤4*(K*L+102*K^2):=by positivity
+  have h2 : 0≤2*(K*L+1):=by positivity
+  have h3 : 0≤2*(K+1):=by positivity
+  unfold C
+  exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+
+lemma nativeWeightedTransportParts_le5 {p a b K L S R : ℝ}
+    (h : p≤2*(a+b)) (ha : a≤K*L*S) (hb : b≤R) (hR : R≤S) :
+    p≤2*(K*L+1)*S := by linarith
+
+lemma nativeWeightedBParts_le5 {p a b K Y R : ℝ} (hK : 0≤K) (hY : 0≤Y) (hR : 0≤R)
+    (h : p≤2*(a+b)) (ha : a≤K*Y) (hb : b≤R) : p≤2*(K+1)*(Y+R) := by
+  nlinarith only [h,ha,hb,mul_nonneg hK hR,hY]
+
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity
 
