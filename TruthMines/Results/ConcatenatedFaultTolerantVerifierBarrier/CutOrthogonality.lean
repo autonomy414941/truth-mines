@@ -130,7 +130,7 @@ theorem dotProduct_ideal_prefix_encoded_one {D L : ℕ} (hqD : ftConcatBlockExp 
     dotProduct_rangeApply _ (isWirePartitionLayer_ftConcatVerifierLayersL false D L)]
   exact dotProduct_phaseInputBits_one_of_initValid hqD hξ
 
-private theorem abnCustomPrefix_congr {n D : ℕ} {W V : Fin D → Matrix (ABNOut n) (ABNOut n) ℂ}
+theorem abnCustomPrefix_congr {n D : ℕ} {W V : Fin D → Matrix (ABNOut n) (ABNOut n) ℂ}
     (P : Fin D × Fin n → ABNBellLabel) (t : ℕ) (ht : t ≤ D) (v : ABNOut n → ℂ)
     (h : ∀ i : Fin D, i.1 < t → W i = V i) :
     abnCustomPrefix W P t ht v = abnCustomPrefix V P t ht v := by
@@ -171,7 +171,7 @@ private theorem abnLayerUnitary_one_of_all {n : ℕ} (gs : List (ABNTwoQubitGate
     rw [abnGateUnitary_eq_one_of_U_eq_one (h g List.mem_cons_self),
       ih (fun g₀ hg => h g₀ (List.mem_cons_of_mem g hg)), mul_one]
 
-private theorem memLayer_unitary_eq_one {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+theorem memLayer_unitary_eq_one {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (hMem : 6*L+1 < D) :
     abnLayerUnitary (ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩) = 1 :=
   abnLayerUnitary_one_of_all _ (ftConcatVerifierLayersL_idle_mem hqD hMem)
@@ -185,7 +185,7 @@ private theorem ideal_prefix_mem_identity {D L : ℕ} (hqD : ftConcatBlockExp L 
   simp only [Nat.zero_add]
   rw [memLayer_unitary_eq_one hqD hMem, Matrix.one_mulVec]
 
-private theorem cut_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
+theorem cut_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (hMem : 6*L+1 < D) (P : Fin D × Fin (2^D) → ABNBellLabel)
     (ξ : ABNOut (2^D) → ℂ) :
     abnCustomPrefix (ftConcatCutLayers hqD) P (6*L+2) (by omega) ξ =
