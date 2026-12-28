@@ -92,14 +92,14 @@ theorem native_all_j_rotation_bound {g:PseudoRiemannianMetric I₀ X}
     have pD: p∈Dπ:=⟨Ioo_subset_Icc_self hp.1,Ioo_subset_Icc_self hp.2⟩
     have eq:=rod_distance_separates_regular hm C0 cont density pD aD hp.2
       (show finiteAreaDistance μ F Dπ p (0,0)=0 by rw [rod_distance_symmetric];exact hz)
-    exact hp.2.1.not_ge (by rw [eq];exact le_rfl)
+    exact hp.2.1.not_ge (by rw [eq])
   have negπ:0<upperRodDistance μ F p:=by
     by_contra! bad
     have hz:upperRodDistance μ F p=0:=le_antisymm bad ENNReal.toReal_nonneg
     have pD: p∈Dπ:=⟨Ioo_subset_Icc_self hp.1,Ioo_subset_Icc_self hp.2⟩
     have eq:=rod_distance_separates_regular hm C0 cont density pD bD hp.2
       (show finiteAreaDistance μ F Dπ p (0,Real.pi)=0 by rw [rod_distance_symmetric];exact hz)
-    exact hp.2.2.not_ge (by rw [eq];exact le_rfl)
+    exact hp.2.2.not_ge (by rw [eq])
   have d0:0<d:=lt_min neg0 negπ
   have R0:0<R:=mul_pos (by norm_num) d0
   have Rd:R<d:=by dsimp [R];linarith only [d0]
@@ -147,7 +147,9 @@ theorem native_all_j_rotation_bound {g:PseudoRiemannianMetric I₀ X}
   have O:IsOpen Ωπ:=isOpen_Ioo.prod isOpen_Ioo
   have OD:Ωπ⊆Dπ:=fun z hz=>⟨Ioo_subset_Icc_self hz.1,Ioo_subset_Icc_self hz.2⟩
   have Vlow(z:Plane)(hz:z∈Dπ):k*nearestRodDistance μ F z≤F.axial z:=by
-    have cl:closure Ωπ=Dπ:=by simp only [Ωπ,Dπ,closure_prod_eq,closure_Ioo Real.pi_pos.ne]
+    have cl:closure Ωπ=Dπ:=by
+      change closure (Ioo (0:ℝ) Real.pi×ˢIoo 0 Real.pi)=Icc 0 Real.pi×ˢIcc 0 Real.pi
+      simp only [closure_prod_eq,closure_Ioo Real.pi_pos.ne]
     letI:NeBot (𝓝[Ωπ] z):=mem_closure_iff_nhdsWithin_neBot.mp (by rw [cl];exact hz)
     have C:ContinuousOn (fun z=>k*nearestRodDistance μ F z) Dπ:=continuousOn_const.mul (nearestRodDistance_continuous μ F cont.continuousOn)
     exact le_of_tendsto_of_tendsto ((C z hz).tendsto.mono_left (nhdsWithin_mono z OD))
@@ -177,9 +179,11 @@ theorem native_all_j_rotation_bound {g:PseudoRiemannianMetric I₀ X}
       convert L using 1 <;> unfold R <;> ring
     have vq:F.axial q≤(50/47:ℝ)^4*F.axial p:=by
       have h: F.axial q*(47/50:ℝ)^4≤F.axial p:=(mul_le_mul_iff_of_pos_right (pow_pos d0 4)).mp L'
+      norm_num at h ⊢
       linarith only [h]
     have sq:=pow_le_pow_left₀ (pos q hy).le vq 2
     have hh:=mul_le_mul_of_nonneg_left sq B0
+    change |normalizedTwist F c₀ (-2) q|≤B*(F.axial q)^2 at H
     exact H.trans (by unfold K; nlinarith only [hh])
   have Ybd:=bernstein_on_area_ball hm hΛ.le C0 R0 S shiftEq every cont density kr (fun q hq=>pos q hq.2)
     edge0 edgeπ left right Vreg.contDiffOn ys.contDiffOn xreg yreg ηreg
@@ -208,14 +212,15 @@ theorem native_all_j_rotation_bound {g:PseudoRiemannianMetric I₀ X}
     have E:F.axial p* (7*K)=
         7*B*(50/47:ℝ)^8*(F.axial p)^3:=by unfold K;ring
     rw [E] at L
+    have L0:R*(F.axial p*Real.sqrt (spinSq μ F p))≤7*B*(50/47:ℝ)^8*(F.axial p)^3:=by
+      convert L using 1 <;> ring
     have L':R*(F.axial p*Real.sqrt (spinSq μ F p))≤
       7*B*(50/47:ℝ)^8*(2156^2*d/k):=
-      (by convert L using 1 <;> ring).trans
-        (mul_le_mul_of_nonneg_left vp3 (mul_nonneg (mul_nonneg (by norm_num) B0) (by norm_num)))
+      L0.trans (mul_le_mul_of_nonneg_left vp3 (mul_nonneg (mul_nonneg (by norm_num) B0) (by norm_num)))
     apply (mul_le_mul_iff_of_pos_left R0).mp
     refine L'.trans (le_of_eq ?_)
     unfold R B bernsteinConstant
-    field_simp [k0.ne',m0.ne'];ring
+    field_simp [k0.ne',m0.ne'] <;> ring
   have metric:F.axial p*Real.sqrt (spinSq μ F p)=
       Real.sqrt (rotationSq μ F p/Real.exp (2*F.conformal p)):=by
     have A:scale F.k p=(areaScale F p)⁻¹:=by unfold scale areaScale;rw [show (-2:ℝ)*F.k p=-(2*F.k p) by ring,Real.exp_neg]
@@ -223,7 +228,7 @@ theorem native_all_j_rotation_bound {g:PseudoRiemannianMetric I₀ X}
     have E:(F.axial p*Real.sqrt (spinSq μ F p))^2=
         (Real.sqrt (rotationSq μ F p/Real.exp (2*F.conformal p)))^2:=by
       rw [mul_pow,Real.sq_sqrt j0,Real.sq_sqrt (div_nonneg rot0 (Real.exp_nonneg _))]
-      unfold spinSq;rw [A,areaScale_eq F V0];field_simp [V0.ne',(Real.exp_pos (2*F.conformal p)).ne'];ring
+      unfold spinSq;rw [A,areaScale_eq F V0];field_simp [V0.ne',(Real.exp_pos (2*F.conformal p)).ne']
     exact le_antisymm
       ((sq_le_sq₀ (mul_nonneg V0.le (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)).mp E.le)
       ((sq_le_sq₀ (Real.sqrt_nonneg _) (mul_nonneg V0.le (Real.sqrt_nonneg _))).mp E.ge)

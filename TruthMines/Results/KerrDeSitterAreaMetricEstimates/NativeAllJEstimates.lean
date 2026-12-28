@@ -34,8 +34,8 @@ theorem meridian_integral_positive {F:Fields}{v a:Plane→ℝ}(vs:Continuous v)(
       (Real.continuous_exp.comp (as.comp (continuous_const.prodMk continuous_id)))
   apply intervalIntegral.integral_pos Real.pi_pos c.continuousOn
   · intro y hy;rw [E]
-    exact mul_nonneg (mul_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hy.1 hy.2) (vp _ ⟨hx,hy⟩).le) (Real.exp_nonneg _)
-  · refine ⟨Real.pi/2,⟨half_pos Real.pi_pos,half_lt_self Real.pi_pos⟩,?_⟩
+    exact mul_nonneg (mul_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hy.1.le hy.2) (vp _ ⟨hx,⟨hy.1.le,hy.2⟩⟩).le) (Real.exp_nonneg _)
+  · refine ⟨Real.pi/2,⟨by linarith [Real.pi_pos],by linarith [Real.pi_pos]⟩,?_⟩
     rw [E,Real.sin_pi_div_two,one_mul]
     exact mul_pos (vp _ ⟨hx,⟨(half_pos Real.pi_pos).le,(half_lt_self Real.pi_pos).le⟩⟩) (Real.exp_pos _)
 
@@ -86,9 +86,9 @@ theorem native_all_J_apriori {g:PseudoRiemannianMetric I₀ X}
   · rw [E];field_simp [Real.pi_pos.ne']
     exact area
   · intro p hp
-    obtain ⟨E0,L,U,B⟩:=native_all_j_area_metric_estimates hm hΛ S shiftEq every us vs as ys U V A
+    obtain ⟨E0,L,Vupper,B⟩:=native_all_j_area_metric_estimates hm hΛ S shiftEq every us vs as ys U V A
       (fun z hz=>(uvp z hz).2) vr ar yr strut0 strutπ hp
-    refine ⟨E0,L,U,B,?_⟩
+    refine ⟨E0,L,Vupper,B,?_⟩
     rw [E]
     exact native_all_j_rotation_bound hm hΛ m0 S shiftEq every us vs as ys ss U V A uvp ur vr ar yr sr strut0 strutπ Yaxis area hp
 
