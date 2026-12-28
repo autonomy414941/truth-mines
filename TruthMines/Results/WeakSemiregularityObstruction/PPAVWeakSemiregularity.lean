@@ -1728,14 +1728,14 @@ private theorem rawAtiyahHKREval_closed (κ : TorusHT2 L) :
 /-- The native Atiyah evaluation map, obtained by restricting the exact
 chain map in the statement to actual cycles and then passing to the
 specified quotient. -/
-private def canonicalAtiyahHKR :
+@[no_expose] def canonicalAtiyahHKR :
     TorusHT2 L →ₗ[ℂ] BundleDolbeaultExt L E₀ 2 :=
   (bundleEndDolbeaultExact L E₀ 0 2).mkQ.comp
     (((rawAtiyahHKREval L E₀ c).codRestrict (BundleEndPureForm L E₀ 0 2)
       (rawAtiyahHKREval_pure L E₀ c)).codRestrict (bundleEndDolbeaultClosed L E₀ 0 2)
       (rawAtiyahHKREval_closed L E₀ c))
 
-private theorem canonicalAtiyahHKR_isCanonical :
+theorem canonicalAtiyahHKR_isCanonical :
     IsCanonicalAtiyahHKR L E₀ c (canonicalAtiyahHKR L E₀ c) := by
   intro κ
   exact ⟨rawAtiyahHKREval_pure L E₀ c κ,
@@ -1976,7 +1976,7 @@ private def sigmaComponent (q : ℕ) :
       change (torusDolbeaultExact L q (q+2)).mkQ (sigmaOnCycles L E₀ c q u) = 0
       exact Submodule.Quotient.mk_eq_zero _ |>.2 (sigmaOnCycles_exact L E₀ c q u hu))
 
-private def canonicalSemiregularity :
+@[no_expose] def canonicalSemiregularity :
     BundleDolbeaultExt L E₀ 2 →ₗ[ℂ]
     ⨁ q : Fin (g-1), TorusDolbeaultCohomology L q.val (q.val+2) :=
   ∑ q : Fin (g-1),
@@ -1997,7 +1997,7 @@ private theorem canonicalSemiregularity_component (u : bundleEndDolbeaultClosed 
     rw [LinearMap.comp_apply, DirectSum.lof_eq_of, DirectSum.of_eq_of_ne _ _ _ (Ne.symm hi)]
   · simp
 
-private theorem canonicalSemiregularity_isCanonical :
+theorem canonicalSemiregularity_isCanonical :
     IsCanonicalSemiregularity L E₀ c (canonicalSemiregularity L E₀ c) := by
   intro u q
   let a := sigmaTraceForm L E₀ c q.val u.val.property
@@ -2032,7 +2032,7 @@ theorem exists_canonicalAtiyahHKR_semiregularity :
   ⟨canonicalAtiyahHKR L E₀ c, canonicalSemiregularity L E₀ c,
     canonicalAtiyahHKR_isCanonical L E₀ c, canonicalSemiregularity_isCanonical L E₀ c⟩
 
-private theorem canonicalAtiyahHKR_unique {ev : TorusHT2 L →ₗ[ℂ] BundleDolbeaultExt L E₀ 2}
+theorem canonicalAtiyahHKR_unique {ev : TorusHT2 L →ₗ[ℂ] BundleDolbeaultExt L E₀ 2}
     (h : IsCanonicalAtiyahHKR L E₀ c ev) : ev = canonicalAtiyahHKR L E₀ c := by
   apply LinearMap.ext
   intro κ
@@ -2040,7 +2040,7 @@ private theorem canonicalAtiyahHKR_unique {ev : TorusHT2 L →ₗ[ℂ] BundleDol
   obtain ⟨_,_,hk'⟩ := canonicalAtiyahHKR_isCanonical L E₀ c κ
   exact hk.trans hk'.symm
 
-private theorem canonicalSemiregularity_unique
+theorem canonicalSemiregularity_unique
     {σ : BundleDolbeaultExt L E₀ 2 →ₗ[ℂ]
       ⨁ q : Fin (g-1), TorusDolbeaultCohomology L q.val (q.val+2)}
     (h : IsCanonicalSemiregularity L E₀ c σ) : σ = canonicalSemiregularity L E₀ c := by
@@ -3532,7 +3532,7 @@ def d4MixedGen (β : torusPureCovectors (E := AbelianCover g) 0 1) (z : AbelianC
         exteriorPower.ιMulti ℂ 1 (fun _ => z)))
 
 /-- A bivector input, with the exact ordering of the frozen HKR map. -/
-private def d4BivectorGen (v : Fin 2 → AbelianCover g) : TorusHT2 L :=
+@[no_expose] def d4BivectorGen (v : Fin 2 → AbelianCover g) : TorusHT2 L :=
   DirectSum.lof ℂ {pq : ℕ × ℕ // pq.1+pq.2=2}
     (fun pq => TorusPolyvectorDolbeaultCohomology L pq.val.1 pq.val.2) ⟨(0,2),rfl⟩
     (torusPolyvectorDolbeaultTensorEquiv L 0 2
@@ -3922,7 +3922,7 @@ private theorem d4Generators_span (S : Submodule ℂ (TorusHT2 L))
         have h' := congrArg (torusDolbeaultEquiv L 0 0) he
         dsimp only [b] at h'
         rwa [LinearEquiv.apply_symm_apply,map_smul] at h'
-      rw [hβ,← TensorProduct.smul_tmul',map_smul,map_smul]
+      rw [hβ,← TensorProduct.smul_tmul',LinearEquiv.map_smul,map_smul]
       exact S.smul_mem _ (hb v)
     · have hq : q=1 := by omega
       subst q
@@ -3949,8 +3949,7 @@ private theorem d4Generators_span (S : Submodule ℂ (TorusHT2 L))
         (torusPolyvectorDolbeaultTensorEquiv L p q).toLinearMap
     obtain ⟨t,rfl⟩ := (torusPolyvectorDolbeaultTensorEquiv L p q).surjective x
     change J t ∈ S
-    refine TensorProduct.inductionOn t ?_ ?_ ?_
-    · rw [map_zero]; exact S.zero_mem
+    refine TensorProduct.inductionOn (motive := fun t => J t ∈ S) t ?_ ?_
     · intro β v
       let M := J.comp (TensorProduct.mk ℂ (TorusDolbeaultCohomology L 0 p)
         ↥(⋀[ℂ]^q (AbelianCover g)) β)
@@ -3965,7 +3964,7 @@ private theorem d4Generators_span (S : Submodule ℂ (TorusHT2 L))
       rw [map_add]
       exact S.add_mem ha hb
 
-private theorem d4Generators_linear_ext {X : Type} [AddCommGroup X] [Module ℂ X]
+theorem d4Generators_linear_ext {X : Type} [AddCommGroup X] [Module ℂ X]
     (F G : TorusHT2 L →ₗ[ℂ] X)
     (hs : ∀ β, F (d4ScalarGen L β) = G (d4ScalarGen L β))
     (hm : ∀ β z, F (d4MixedGen L β z) = G (d4MixedGen L β z))
@@ -3979,6 +3978,26 @@ private theorem d4Generators_linear_ext {X : Type} [AddCommGroup X] [Module ℂ 
   intro x
   have hx : x∈S := hS.symm ▸ (show x∈(⊤ : Submodule ℂ (TorusHT2 L)) from trivial)
   exact sub_eq_zero.1 (LinearMap.mem_ker.1 hx)
+
+
+private def d4OutputProjection (q : Fin (g-1)) :
+    (⨁ r : Fin (g-1), TorusDolbeaultCohomology L r.val (r.val+2)) →ₗ[ℂ]
+      CovectorExterior (AbelianCover g) where
+  toFun u := covHarmonic L q.val (q.val+2) (u q)
+  map_add' a b := by rw [DFinsupp.add_apply,covHarmonic_add]
+  map_smul' s a := by rw [DFinsupp.smul_apply,covHarmonic_smul]; rfl
+
+private def d4HochschildComponentGen (q : Fin (g-1)) :
+    TorusHT2 L →ₗ[ℂ] TorusDolbeaultCohomology L q.val (q.val+2) where
+  toFun κ := (torusHochschildAction L (torusPolyvectorDegreeEquiv L 2 κ).val
+    (traceTotalChern L E₀ c)) (q.val,q.val+2)
+  map_add' a b := by
+    simp only [LinearEquiv.map_add,Submodule.coe_add,map_add,LinearMap.add_apply,DFinsupp.add_apply]
+    rfl
+  map_smul' s a := by
+    simp only [LinearEquiv.map_smul,SetLike.val_smul,AlgHom.map_smul_of_tower,
+      LinearMap.smul_apply,DFinsupp.smul_apply,RingHom.id_apply]
+    rfl
 
 end SmoothTraceComparison
 
@@ -4006,7 +4025,7 @@ private def d4ThetaPure {g : ℕ} (hg : 3 ≤ g) :
 
 /-- The invariant antiholomorphic one-covector obtained by contracting the
 actual pulled-back theta form of the witness. -/
-private def d4ThetaInterior {g : ℕ} (hg : 3 ≤ g) (z : AbelianCover g) :
+@[no_expose] def d4ThetaInterior {g : ℕ} (hg : 3 ≤ g) (z : AbelianCover g) :
     torusPureCovectors (E := AbelianCover g) 0 1 :=
   pureInteriorCovector 0 1 z (d4ThetaPure hg)
 
@@ -4502,22 +4521,12 @@ private abbrev D4RankIndex (g : ℕ) := D4PairIndex g ⊕ D4MixedIndex g
 private def d4RankInput (s : D4RankIndex g) : TorusHT2 L₀ :=
   Sum.elim (d4ScalarRankInput hg) (d4MixedRankInput hg) s
 
-include hg in
-private def d4OutputProj (q : Fin (g-1)) :
-    (⨁ r : Fin (g-1), TorusDolbeaultCohomology L₀ r.val (r.val+2)) →ₗ[ℂ]
-      CovectorExterior (AbelianCover g) := by
-  let F : TorusDolbeaultCohomology L₀ q.val (q.val+2) →ₗ[ℂ] CovectorExterior (AbelianCover g) :=
-    { toFun := covHarmonic L₀ q.val (q.val+2)
-      map_add' := covHarmonic_add L₀ q.val (q.val+2)
-      map_smul' := covHarmonic_smul L₀ q.val (q.val+2) }
-  exact F.comp
-    (DirectSum.component ℂ (Fin (g-1)) (fun r => TorusDolbeaultCohomology L₀ r.val (r.val+2)) q)
 
 private def d4QZero : Fin (g-1) := ⟨0,by omega⟩
 private def d4QOne : Fin (g-1) := ⟨1,by omega⟩
 
 private theorem d4RankProj_scalar_zero (s : D4PairIndex g) :
-    d4OutputProj hg (d4QZero hg) (((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c)) (d4ScalarRankInput hg s)) =
+    d4OutputProjection L₀ (d4QZero hg) (((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c)) (d4ScalarRankInput hg s)) =
       (4 : ℂ) • covOf (d4PairCov hg s).val := by
   change covHarmonic L₀ 0 2 (canonicalSemiregularity L₀ V₀ c
     (canonicalAtiyahHKR L₀ V₀ c (d4ScalarGen L₀ (d4PairCov hg s))) (d4QZero hg)) = _
@@ -4526,7 +4535,7 @@ private theorem d4RankProj_scalar_zero (s : D4PairIndex g) :
   rw [d4TracePower_cov_zero,mul_smul_comm,mul_one]
 
 private theorem d4RankProj_mixed_zero (m : D4MixedIndex g) :
-    d4OutputProj hg (d4QZero hg) (((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c)) (d4MixedRankInput hg m)) = 0 := by
+    d4OutputProjection L₀ (d4QZero hg) (((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c)) (d4MixedRankInput hg m)) = 0 := by
   change covHarmonic L₀ 0 2 (canonicalSemiregularity L₀ V₀ c
     (canonicalAtiyahHKR L₀ V₀ c (d4MixedGen L₀ (d4AntiPure hg (d4MixedSecond hg m))
       ((4*Complex.I : ℂ) • d4ActiveDual g m.1))) (d4QZero hg)) = _
@@ -4535,7 +4544,7 @@ private theorem d4RankProj_mixed_zero (m : D4MixedIndex g) :
   rw [d4TracePower_cov_other hg c 1 (by omega) (by omega) (by omega),map_zero,mul_zero]
 
 private theorem d4RankProj_mixed_one (m : D4MixedIndex g) :
-    d4OutputProj hg (d4QOne hg) (((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c)) (d4MixedRankInput hg m)) =
+    d4OutputProjection L₀ (d4QOne hg) (((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c)) (d4MixedRankInput hg m)) =
       (4 : ℂ) • (covOf (d4PairCov hg (d4MixedPair hg m)).val * d4ThetaRing hg) := by
   let z := (4*Complex.I : ℂ) • d4ActiveDual g m.1
   let β := d4AntiPure hg (d4MixedSecond hg m)
@@ -4562,7 +4571,7 @@ private theorem d4Composite_rank_family_independent :
   classical
   rw [Fintype.linearIndependent_iff]
   intro a ha
-  have h₀ := congrArg (d4OutputProj hg (d4QZero hg)) ha
+  have h₀ := congrArg (d4OutputProjection L₀ (d4QZero hg)) ha
   simp only [map_sum,map_smul,map_zero,Fintype.sum_sum_type,d4RankInput,Sum.elim_inl,Sum.elim_inr,
     d4RankProj_scalar_zero,d4RankProj_mixed_zero,smul_zero,Finset.sum_const_zero,add_zero] at h₀
   have hs : (4:ℂ) • ∑ s : D4PairIndex g, a (.inl s) • covOf (d4PairCov hg s).val = 0 := by
@@ -4570,7 +4579,7 @@ private theorem d4Composite_rank_family_independent :
     simpa only [smul_comm (4:ℂ)] using h₀
   have hS := (Fintype.linearIndependent_iff.1 (d4PairCov_ring_independent hg))
     (fun s => a (.inl s)) ((smul_eq_zero.1 hs).resolve_left (by norm_num))
-  have h₁ := congrArg (d4OutputProj hg (d4QOne hg)) ha
+  have h₁ := congrArg (d4OutputProjection L₀ (d4QOne hg)) ha
   simp only [map_sum,map_smul,map_zero,Fintype.sum_sum_type,d4RankInput,Sum.elim_inl,Sum.elim_inr,
     hS,zero_smul,Finset.sum_const_zero,zero_add,d4RankProj_mixed_one] at h₁
   have hm : (4:ℂ) • ∑ m : D4MixedIndex g, a (.inr m) •
@@ -4596,10 +4605,10 @@ private theorem d4RankIndex_card :
   rw [he]
   rw [show n+3=n+2+1 by omega,Nat.choose_succ_succ' (n+2) 1,
     show n+2=n+1+1 by omega,Nat.choose_succ_succ' (n+1) 1,Nat.choose_succ_succ' n 1]
-  simp only [Nat.choose_one_right]
+  simp only [Nat.choose_one_right,show (1+1:ℕ)=2 from rfl]
   omega
 
-private theorem d4Composite_rank_lower :
+theorem d4Composite_rank_lower :
     6+6*(g-3)+Nat.choose (g-3) 2 ≤ Module.finrank ℂ (LinearMap.range (((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c)))) := by
   letI : Module.Finite ℂ (TorusHT2 L₀) :=
     Module.Finite.equiv (torusPolyvectorDegreeEquiv L₀ 2).symm
@@ -4663,7 +4672,7 @@ private theorem d4Theta_two_anti_five (u v : AbelianCover g) :
         (d4ThetaRing hg)^3 = 0 := by
   rw [pow_succ,← mul_assoc,d4Theta_two_anti_four hg u v,zero_mul]
 
-private def d4ThetaPair (u v : AbelianCover g) : torusPureCovectors (E := AbelianCover g) 0 2 :=
+@[no_expose] def d4ThetaPair (u v : AbelianCover g) : torusPureCovectors (E := AbelianCover g) 0 2 :=
   pureCovectorWedge 0 1 0 1 (d4ThetaInterior hg u) (d4ThetaInterior hg v)
 
 private theorem d4ThetaPair_ring (u v : AbelianCover g) :
@@ -4700,7 +4709,7 @@ variable (c : WeightedBundleCharts (E := AbelianCover g) (M := ComplexTorus L₀
 
 local notation "H" => fun p : ℕ => covHarmonic L₀ p p (tracePowerDolbeaultClass L₀ V₀ c p)
 local notation "Tθ" => d4ThetaRing hg
-local notation "Bθ" => fun z : AbelianCover g => covOf (d4ThetaInterior hg z).val
+local notation "Bθ" => fun z : AbelianCover g => covOf (Subtype.val (d4ThetaInterior hg z))
 
 /-- The double interior on the true harmonic Chern character is the
 difference of the two mixed actions minus the theta scalar action.
@@ -4756,25 +4765,17 @@ private theorem d4HarmonicPolynomial_identity (u v : AbelianCover g) (q : ℕ) :
       d4TracePower_cov_other hg c q (by omega) (by omega) (by omega)]
     simp
 
-private def d4HochschildComponent (q : Fin (g-1)) :
-    TorusHT2 L₀ →ₗ[ℂ] TorusDolbeaultCohomology L₀ q.val (q.val+2) :=
-  (DirectSum.component ℂ (ℕ × ℕ) (fun pq => TorusDolbeaultCohomology L₀ pq.1 pq.2)
-    (q.val,q.val+2)).comp
-    ((LinearMap.applyₗ (traceTotalChern L₀ V₀ c)).comp
-      ((torusHochschildAction L₀).toLinearMap.comp
-        ((⋀[ℂ]^2 (TorusHochschildGen (AbelianCover g))).subtype.comp
-          (torusPolyvectorDegreeEquiv L₀ 2).toLinearMap)))
 
 private theorem d4HochschildComponent_apply (q : Fin (g-1)) (κ : TorusHT2 L₀) :
-    d4HochschildComponent hg c q κ =
+    d4HochschildComponentGen L₀ V₀ c q κ =
       (torusHochschildAction L₀ (torusPolyvectorDegreeEquiv L₀ 2 κ).val
         (traceTotalChern L₀ V₀ c)) (q.val,q.val+2) := rfl
 
 private theorem d4HochschildComponent_bivector_relation (u v : AbelianCover g) (q : Fin (g-1)) :
-    d4HochschildComponent hg c q (d4BivectorGen L₀ ![u,v]) =
-      d4HochschildComponent hg c q (d4MixedGen L₀ (d4ThetaInterior hg u) v) -
-      d4HochschildComponent hg c q (d4MixedGen L₀ (d4ThetaInterior hg v) u) -
-      d4HochschildComponent hg c q (d4ScalarGen L₀ (d4ThetaPair hg u v)) := by
+    d4HochschildComponentGen L₀ V₀ c q (d4BivectorGen L₀ ![u,v]) =
+      d4HochschildComponentGen L₀ V₀ c q (d4MixedGen L₀ (d4ThetaInterior hg u) v) -
+      d4HochschildComponentGen L₀ V₀ c q (d4MixedGen L₀ (d4ThetaInterior hg v) u) -
+      d4HochschildComponentGen L₀ V₀ c q (d4ScalarGen L₀ (d4ThetaPair hg u v)) := by
   apply covHarmonic_injective (L := L₀) q.val (q.val+2)
   let F := covHarmonic L₀ q.val (q.val+2)
   have hsub (a b : TorusDolbeaultCohomology L₀ q.val (q.val+2)) :
@@ -4794,7 +4795,7 @@ private theorem d4HochschildComponent_bivector_relation (u v : AbelianCover g) (
 theta-twisted relation in the native Ext quotient. Together with the
 proved scalar/mixed chain comparison this implies the frozen
 Buchweitz–Flenner diagram on every HT² class. -/
-private theorem d4BF_of_bivector_relation
+theorem d4BF_of_bivector_relation
     (hb : ∀ u v : AbelianCover g,
       canonicalAtiyahHKR L₀ V₀ c (d4BivectorGen L₀ ![u,v]) =
         canonicalAtiyahHKR L₀ V₀ c (d4MixedGen L₀ (d4ThetaInterior hg u) v) -
@@ -4818,7 +4819,7 @@ private theorem d4BF_of_bivector_relation
   rw [hch,← d4HochschildComponent_apply]
   let F := (DirectSum.component ℂ (Fin (g-1)) (fun r => TorusDolbeaultCohomology L₀ r.val (r.val+2)) q).comp
       ((canonicalSemiregularity L₀ V₀ c).comp (canonicalAtiyahHKR L₀ V₀ c))
-  let G := d4HochschildComponent hg c q
+  let G := d4HochschildComponentGen L₀ V₀ c q
   change F κ = G κ
   have hs : ∀ β, F (d4ScalarGen L₀ β) = G (d4ScalarGen L₀ β) := by
     intro β
@@ -4841,9 +4842,193 @@ private theorem d4BF_of_bivector_relation
     exact (d4HochschildComponent_bivector_relation hg c (v 0) (v 1) q).symm
   rw [d4Generators_linear_ext L₀ F G hs hm hb']
 
+/-- Once the true bundle-complex proof gives the upper evaluation-rank
+bound, the theta relation, and a nonzero semiregularity kernel, our
+independent harmonic lower bound proves injectivity on the entire image
+and non-surjectivity of the Atiyah evaluation. -/
+theorem d4Complete_of_comparisons
+    (hb : ∀ u v : AbelianCover g,
+      canonicalAtiyahHKR L₀ V₀ c (d4BivectorGen L₀ ![u,v]) =
+        canonicalAtiyahHKR L₀ V₀ c (d4MixedGen L₀ (d4ThetaInterior hg u) v) -
+        canonicalAtiyahHKR L₀ V₀ c (d4MixedGen L₀ (d4ThetaInterior hg v) u) -
+        canonicalAtiyahHKR L₀ V₀ c (d4ScalarGen L₀ (d4ThetaPair hg u v)))
+    (hupper : Module.finrank ℂ (LinearMap.range (canonicalAtiyahHKR L₀ V₀ c)) ≤
+      6+6*(g-3)+Nat.choose (g-3) 2)
+    (hnon : ¬ Function.Injective (canonicalSemiregularity L₀ V₀ c)) :
+    ObeysBuchweitzFlenner L₀ V₀ (canonicalAtiyahHKR L₀ V₀ c) (canonicalSemiregularity L₀ V₀ c) ∧
+    Function.Injective ((canonicalSemiregularity L₀ V₀ c).domRestrict
+      (LinearMap.range (canonicalAtiyahHKR L₀ V₀ c))) ∧
+    (g=3 → Module.finrank ℂ (LinearMap.range (canonicalAtiyahHKR L₀ V₀ c)) = 6) ∧
+    ¬ Function.Surjective (canonicalAtiyahHKR L₀ V₀ c) ∧
+    ¬ Function.Injective (canonicalSemiregularity L₀ V₀ c) := by
+  let ev := canonicalAtiyahHKR L₀ V₀ c
+  let σ := canonicalSemiregularity L₀ V₀ c
+  let R := LinearMap.range ev
+  let T := σ.domRestrict R
+  letI : Module.Finite ℂ (TorusHT2 L₀) :=
+    Module.Finite.equiv (torusPolyvectorDegreeEquiv L₀ 2).symm
+  have he : LinearMap.range T = LinearMap.range (σ.comp ev) := by
+    ext x
+    constructor
+    · rintro ⟨⟨y,hy⟩,rfl⟩
+      obtain ⟨u,hu⟩ := hy
+      exact ⟨u,congrArg σ hu⟩
+    · rintro ⟨u,rfl⟩
+      exact ⟨⟨ev u,⟨u,rfl⟩⟩,rfl⟩
+  have hlo : 6+6*(g-3)+Nat.choose (g-3) 2 ≤ Module.finrank ℂ (LinearMap.range T) := by
+    rw [he]
+    exact d4Composite_rank_lower hg c
+  have hle := LinearMap.finrank_range_le T
+  have hup : Module.finrank ℂ R ≤ 6+6*(g-3)+Nat.choose (g-3) 2 := hupper
+  have hr : Module.finrank ℂ R = 6+6*(g-3)+Nat.choose (g-3) 2 := by omega
+  have hker : Module.finrank ℂ (LinearMap.ker T) = 0 := by
+    have h := LinearMap.finrank_range_add_finrank_ker T
+    omega
+  have hInj : Function.Injective T :=
+    LinearMap.ker_eq_bot.1 (Submodule.finrank_eq_zero.1 hker)
+  refine ⟨d4BF_of_bivector_relation hg c hb,hInj,?_,?_,hnon⟩
+  · intro hg3
+    rw [hr,hg3]
+    norm_num
+  · intro hsurj
+    apply hnon
+    intro a b hab
+    obtain ⟨u,rfl⟩ := hsurj a
+    obtain ⟨v,rfl⟩ := hsurj b
+    have heq : (⟨ev u,⟨u,rfl⟩⟩ : R) = (⟨ev v,⟨v,rfl⟩⟩ : R) := hInj hab
+    exact congrArg Subtype.val heq
+
 end D4BuchweitzFlenner
 
 end CovectorExteriorCalculus
+
+
+section D4CentralDimensions
+
+local notation "C₀" => PolarizedPeriodData.L₀ (ppavPeriodData 3)
+local instance : DiscreteTopology C₀ := (ppavPeriodData 3).fiberDiscrete 0
+local instance : IsZLattice ℝ C₀ := (ppavPeriodData 3).fiberLattice 0
+
+private local instance d4CentralDolbeaultFinite (p q : ℕ) :
+    Module.Finite ℂ (TorusDolbeaultCohomology C₀ p q) :=
+  Module.Finite.of_injective (torusTotalDolbeaultLof C₀ p q) (by
+    intro a b h
+    exact DirectSum.of_injective (p,q)
+      (by simpa only [torusTotalDolbeaultLof,DirectSum.lof_eq_of] using h))
+
+/-- If all holomorphic contractions of a pure (1,3) covector vanish,
+then every slot is antiholomorphic, incompatible with its Hodge weight
+unless the covector is zero. -/
+private theorem d4CentralInterior_detect
+    (a : torusPureCovectors (E := AbelianCover 3) 1 3)
+    (h : ∀ i : Fin 3, holomorphicInterior ((Pi.basisFun ℂ (Fin 3)) i) a.val = 0) : a = 0 := by
+  let F : AbelianCover 3 →ₗ[ℂ] Alt 3 (AbelianCover 3) :=
+    { toFun := fun z => holomorphicInterior z a.val
+      map_add' := fun x y => holomorphicInterior_add_vec x y a.val
+      map_smul' := fun c x => holomorphicInterior_smul_vec c x a.val }
+  have hF : F = 0 := (Pi.basisFun ℂ (Fin 3)).ext h
+  have hz (z : AbelianCover 3) : holomorphicInterior z a.val = 0 :=
+    LinearMap.congr_fun hF z
+  have hcons (z : AbelianCover 3) (v : Fin 3 → AbelianCover 3) :
+      a.val (Matrix.vecCons (Complex.I • z) v) =
+        -Complex.I * a.val (Matrix.vecCons z v) := by
+    have hh := congrArg (fun b : Alt 3 (AbelianCover 3) => b v) (hz z)
+    simp only [holomorphicInterior_eq, ContinuousAlternatingMap.smul_apply,
+      ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.curryLeft_apply_apply,
+      smul_eq_mul] at hh
+    have he := sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left (by norm_num))
+    change a.val (Matrix.vecCons z v) =
+      Complex.I * a.val (Matrix.vecCons (Complex.I • z) v) at he
+    calc
+      _ = -Complex.I * (Complex.I * a.val (Matrix.vecCons (Complex.I • z) v)) := by
+        rw [← mul_assoc, neg_mul, Complex.I_mul_I, neg_neg, one_mul]
+      _ = _ := by rw [← he]
+  have hslot (v : Fin 4 → AbelianCover 3) (i : Fin 4) :
+      a.val (Function.update v i (Complex.I • v i)) = -Complex.I * a.val v := by
+    rw [← Fin.insertNth_removeNth i (Complex.I • v i) v,
+      a.val.map_insertNth, hcons, ← smul_eq_mul,
+      smul_comm ((-1:ℤ)^(i:ℕ)) (-Complex.I), ← a.val.map_insertNth,
+      Fin.insertNth_self_removeNth]
+    rfl
+  have hk := (mem_torusPureCovectors_iff 1 3 _).mp a.property
+  apply Subtype.ext
+  ext v
+  have hv := congrArg (fun b : Alt 4 (AbelianCover 3) => b v) hk
+  change K a.val v = (weight 4 1 • a.val) v at hv
+  rw [K_apply] at hv
+  simp only [TorusHodge.Slots.J_apply] at hv
+  have hsum : (∑ i : Fin 4, a.val (Function.update v i (Complex.I • v i))) =
+      (4:ℂ) * (-Complex.I * a.val v) := by
+    calc
+      _ = ∑ _ : Fin 4, -Complex.I * a.val v :=
+        Finset.sum_congr rfl (fun i _ => hslot v i)
+      _ = _ := by simp [nsmul_eq_mul]
+  rw [hsum] at hv
+  simp only [ContinuousAlternatingMap.smul_apply,smul_eq_mul,weight] at hv
+  norm_num at hv
+  have hm : (-2 * Complex.I) * a.val v = 0 := by
+    linear_combination -hv
+  exact (mul_eq_zero.mp hm).resolve_left (mul_ne_zero (by norm_num) Complex.I_ne_zero)
+
+/-- The constant-form comparison identifies the actual (0,q) groups
+of the central three-dimensional torus with the q-th anti exterior power. -/
+theorem d4CentralAnti_finrank (q : ℕ) :
+    Module.finrank ℂ (TorusDolbeaultCohomology C₀ 0 q) = Nat.choose 3 q := by
+  have hd : Module.finrank ℂ (torusPureCovectors (E := AbelianCover 3) 0 1) = 3 := by
+    rw [← (coordAntiCovectorEquiv (Pi.basisFun ℂ (Fin 3))).finrank_eq]
+    simp [Module.finrank_pi]
+  letI : Module.Finite ℂ (torusPureCovectors (E := AbelianCover 3) 0 1) :=
+    Module.Finite.equiv (coordAntiCovectorEquiv (Pi.basisFun ℂ (Fin 3)))
+  rw [← (antiPowerToDolbeaultEquiv C₀ q).finrank_eq, exteriorPower.finrank_eq, hd]
+
+private def d4CentralInteriorMap :
+    torusPureCovectors (E := AbelianCover 3) 1 3 →ₗ[ℂ]
+      (Fin 3 → torusPureCovectors (E := AbelianCover 3) 0 3) where
+  toFun a i := ⟨holomorphicInterior ((Pi.basisFun ℂ (Fin 3)) i) a.val,
+    (mem_torusPureCovectors_iff 0 3 _).2
+      (holomorphicInterior_weight a.val 0
+        ((mem_torusPureCovectors_iff 1 3 _).1 a.property) _)⟩
+  map_add' a b := by
+    funext i
+    apply Subtype.ext
+    exact holomorphicInterior_add_form _ a.val b.val
+  map_smul' c a := by
+    funext i
+    apply Subtype.ext
+    exact holomorphicInterior_smul_form _ c a.val
+
+/-- The actual (1,3) group injects by holomorphic contraction into three
+copies of the actual (0,3) group, each of dimension one. -/
+theorem d4CentralMixed_finrank :
+    Module.finrank ℂ (TorusDolbeaultCohomology C₀ 1 3) ≤ 3 := by
+  have hdim : Module.finrank ℂ (torusPureCovectors (E := AbelianCover 3) 0 3) = 1 := by
+    rw [(torusDolbeaultEquiv C₀ 0 3).finrank_eq,d4CentralAnti_finrank]
+    norm_num
+  letI : Module.Finite ℂ (torusPureCovectors (E := AbelianCover 3) 0 3) :=
+    Module.Finite.equiv (torusDolbeaultEquiv C₀ 0 3).symm
+  have hi : Function.Injective d4CentralInteriorMap :=
+    (LinearMap.ker_eq_bot.1 (by
+      apply (Submodule.eq_bot_iff _).mpr
+      intro a ha
+      have hzero : d4CentralInteriorMap a = 0 := LinearMap.mem_ker.mp ha
+      exact d4CentralInterior_detect a (fun i => congrArg Subtype.val (congrFun hzero i))))
+  rw [← (torusDolbeaultEquiv C₀ 1 3).finrank_eq]
+  have h := LinearMap.finrank_le_finrank_of_injective hi
+  simpa [Module.finrank_pi_fintype, hdim] using h
+
+/-- The target of the genuine central bundle's semiregularity map has
+dimension at most six; no estimate on its Ext source is assumed. -/
+theorem d4CentralSigma_finrank :
+    Module.finrank ℂ (⨁ q : Fin (3-1), TorusDolbeaultCohomology C₀ q.val (q.val+2)) ≤ 6 := by
+  rw [Module.finrank_directSum, Fin.sum_univ_two]
+  change Module.finrank ℂ (TorusDolbeaultCohomology C₀ 0 2) +
+    Module.finrank ℂ (TorusDolbeaultCohomology C₀ 1 3) ≤ 6
+  rw [d4CentralAnti_finrank]
+  have h := d4CentralMixed_finrank
+  norm_num at *
+  omega
+
+end D4CentralDimensions
 
 section CyclePotentials
 
