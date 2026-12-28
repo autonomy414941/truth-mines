@@ -43,7 +43,7 @@ lemma horizonRetract5_maps (S : CompactT2HorizonShell3) :
   have he : proj4 (horizonRetract5 S x)=proj4 x-S.r_fn (proj4 x) • S.gradR4 (proj4 x) := by
     unfold horizonRetract5
     rw [←spatialProj45CLM_apply,map_sub,map_smul,spatialProj45CLM_apply,spatialProj45CLM_apply]
-    rfl
+    rw [CompactT2HorizonShell3.radialDir5,proj4_embed4_5]
   change proj4 (horizonRetract5 S x)∈S.U_shell ∧ S.r_fn (proj4 (horizonRetract5 S x))=0
   rw [he]
   exact S.retract_mem _ hx

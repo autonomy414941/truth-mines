@@ -31,6 +31,7 @@ lemma radialDeriv5_eq_fderiv (S : CompactT2HorizonShell3) {f : Vec5→ℝ} {x : 
   unfold CompactT2HorizonShell3.radialDeriv5 pderiv5 Coordinate.partialAlong
   conv_rhs => rw [vec5_eq_sum_proj_basis (S.radialDir5 x)]
   simp only [map_sum,map_smul,smul_eq_mul]
+  rfl
 
 lemma radialDeriv5_pullback_scalar {f F : Vec5→ℝ}
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f S.collarDomain5)
@@ -48,7 +49,7 @@ lemma metric_zero_zero {g : Sym2Field5} {x : Vec5} (hx : x∈S.collarDomain5) :
     Q.metric g x 0 0=g (Q.forward x) 0 0 := by
   have hd := ((Q.forward_smooth.contDiffAt (S.isOpen_collarDomain5.mem_nhds hx)).differentiableAt (by simp))
   have h := bilinForm5_pullback hd g (horizonNullGen5 x) (horizonNullGen5 x)
-  rw [Q.forward_deriv_K hx,Q.forward_deriv_K hx] at h
+  rw [Q.forward_deriv_K hx] at h
   simpa [metric,bilinForm5,horizonNullGen5,basisVec5,EuclideanSpace.single,Fin.sum_univ_five] using h
 
 lemma metric_surfaceGravity {g : Sym2Field5} (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5)
@@ -66,13 +67,14 @@ lemma metric_lapseQuad {g : Sym2Field5} (hg : SatisfiesEinsteinVacuum5 g S.colla
   rw [Q.radialDeriv5_pullback_scalar (contDiffOn_radialDeriv5 S (hg.smooth 0 0))
     (fun _ h => Q.radialDeriv5_pullback_scalar (hg.smooth 0 0)
       (fun _ h => Q.metric_zero_zero h) h) hx]
+  rfl
 
 lemma metric_generator_null {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) {x : Vec5} (hx : x∈S.horizonSet5) :
     quadForm5 (Q.metric g x) (horizonNullGen5 x)=0 := by
   have hd := ((Q.forward_smooth.contDiffAt (S.isOpen_collarDomain5.mem_nhds hx.1)).differentiableAt (by simp))
   unfold quadForm5 metric
-  rw [bilinForm5_pullback hd,Q.forward_deriv_K hx.1,Q.forward_deriv_K hx.1]
+  rw [bilinForm5_pullback hd,Q.forward_deriv_K hx.1]
   exact D.horizon_generator_null _ (Q.forward_horizon hx)
 
 lemma metric_null_normal {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
@@ -108,14 +110,18 @@ lemma metric_section_spacelike {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     apply hv
     have he : embed4_5 0 v=0 := Q.forward_deriv_injective hx.1 (by change w=fderiv ℝ Q.forward x 0; rw [hwz,map_zero])
     have h := congr_arg proj4 he
-    simpa [proj4_embed4_5,proj4,mkVec4] using h
+    rw [proj4_embed4_5] at h
+    rw [show proj4 (0:Vec5)=0 from by ext i; fin_cases i <;> rfl] at h
+    exact h
   have hd := ((Q.forward_smooth.contDiffAt (S.isOpen_collarDomain5.mem_nhds hx.1)).differentiableAt (by simp))
   unfold quadForm5 metric
   rw [bilinForm5_pullback hd]
   change 0<quadForm5 (g y) w
   have hye : embed4_5 0 (proj4 y)=y := by rw [←hy0,embed4_5_proj4]
   rw [hwe]
-  simpa only [hye] using D.section_spacelike _ hy _ hwt hwn
+  have h := D.section_spacelike (proj4 y) hy (proj4 w) hwt hwn
+  rw [hye] at h
+  exact h
 
 end MeridianShear5
 end TruthMines.Results.FiveDimDegenerateHawkingRigidity

@@ -30,8 +30,9 @@ lemma timeTranslate_maps (t : ℝ) : MapsTo (timeTranslate t) S.collarDomain5 S.
 lemma forward_commutes_timeTranslate (t : ℝ) (x : Vec5) :
     Q.forward (timeTranslate t x)=timeTranslate t (Q.forward x) := by
   rw [timeTranslate_eq_embed,timeTranslate_eq_embed]
+  rw [Q.forward_time,Q.forward_proj]
   unfold forward
-  simp [embed4_5,mkVec5,proj4_embed4_5]
+  rw [proj4_embed4_5,embed4_5_zero]
 
 lemma forward_deriv_timeTranslate (t : ℝ) {x : Vec5} (hx : x∈S.collarDomain5) :
     fderiv ℝ Q.forward (timeTranslate t x)=fderiv ℝ Q.forward x := by
@@ -99,7 +100,7 @@ lemma metric_nonexpanding {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
   have h := hl.unique hr
   change pderiv5 0 (fun z => bilinForm5 (Q.metric g z) (embed4_5 0 u) (embed4_5 0 v)) x=
     pderiv5 0 (fun z => bilinForm5 (g z) U V) y at h
-  rwa [h,hue,hve,D.non_expanding _ hy _ _ hu' hv']
+  rw [h,hue,hve,D.non_expanding _ hy _ _ hu' hv']
 
 /-- All input fields for the native jet theorem are preserved by an
 actual translation- and torus-equivariant meridian change. -/

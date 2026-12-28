@@ -32,6 +32,18 @@ lemma congr_on {U H : Set Vec5} (hU : IsOpen U) (hH : H⊆U) {f g : Vec5→ℝ}
   rw [iterPderiv5_congr_nhds L hev]
   exact hf.2 x hx L
 
+lemma add {U H : Set Vec5} (hU : IsOpen U) (hH : H⊆U) {f g : Vec5→ℝ}
+    (hf : AmbientFlat5 U H f) (hg : AmbientFlat5 U H g) :
+    AmbientFlat5 U H (fun z=>f z+g z) := by
+  refine ⟨hf.1.add hg.1,fun x hx L=>?_⟩
+  rw [iterPderiv5_add hU hf.1 hg.1 L (hH hx),hf.2 x hx L,hg.2 x hx L,add_zero]
+
+lemma sub {U H : Set Vec5} (hU : IsOpen U) (hH : H⊆U) {f g : Vec5→ℝ}
+    (hf : AmbientFlat5 U H f) (hg : AmbientFlat5 U H g) :
+    AmbientFlat5 U H (fun z=>f z-g z) := by
+  refine ⟨hf.1.sub hg.1,fun x hx L=>?_⟩
+  rw [iterPderiv5_sub hU hf.1 hg.1 L (hH hx),hf.2 x hx L,hg.2 x hx L,sub_self]
+
 lemma sum {ι : Type*} {U H : Set Vec5} (hU : IsOpen U) (hH : H⊆U)
     (s : Finset ι) {f : ι→Vec5→ℝ} (hf : ∀ i∈s,AmbientFlat5 U H (f i)) :
     AmbientFlat5 U H (fun z=>∑ i∈s,f i z) := by

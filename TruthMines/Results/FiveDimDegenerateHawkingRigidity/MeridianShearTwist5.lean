@@ -28,9 +28,12 @@ lemma torusLinGen5_deriv (Ω₁ Ω₂ : ℝ) (x v : Vec5) :
   change fderiv ℝ (fun z => torusLinGen5 Ω₁ Ω₂ z i) x v=
     fderiv ℝ (torusLinGen5 Ω₁ Ω₂) x v i at he
   rw [←he]
+  have hDF (c : ℝ) (j : Fin 5) :
+      fderiv ℝ (fun z : Vec5=>c*z j) x v=c*v j := by
+    have h := ((proj5CLM j).hasFDerivAt (x:=x)).const_mul c
+    exact DFunLike.congr_fun h.fderiv v
   fin_cases i <;>
-    simp [torusLinGen5_eq_embed,stationaryTorusGen4,proj4,mkVec4,embed4_5,mkVec5,
-      fderiv_const_mul,fderiv_neg,ContinuousLinearMap.fderiv,proj5CLM]
+    simp [torusLinGen5_eq_embed,stationaryTorusGen4,proj4,mkVec4,embed4_5,mkVec5,hDF]
 
 lemma torusLinGen5_radial_deriv_tangent (S : CompactT2HorizonShell3) (Ω₁ Ω₂ : ℝ) (x : Vec5) :
     @inner ℝ Vec4 _ (S.gradR4 (proj4 x))
@@ -75,17 +78,19 @@ lemma horizon_twist_torus_eq_radialScalar
     funext z
     simp [torusTwistPairScalar,s,bilinForm5,horizonNullGen5,basisVec5,EuclideanSpace.single,Fin.sum_univ_five]
   rw [MeridianShear5.radialDeriv5_eq_fderiv,he,fderiv_fun_sum]
-  · rw [ContinuousLinearMap.sum_apply]
+  · rw [_root_.sum_apply]
     have hterm (i : Fin 5) :
         fderiv ℝ (fun z => g z 0 i*s z i) x L =
           fderiv ℝ (fun z => g z 0 i) x L*s x i+g x 0 i*w i := by
       have hdg := ((D.vacuum.smooth 0 i).contDiffAt (S.isOpen_collarDomain5.mem_nhds hx.1)).differentiableAt (by simp)
       have hds := ((proj5CLM i).contDiff.comp (contDiff_torusLinGen5 Ω₁ Ω₂)).differentiable (by simp) x
-      rw [fderiv_mul hdg hds,ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
-        ContinuousLinearMap.smul_apply,hcomp]
-      simp [mul_comm,add_comm]
-    simp_rw [hterm]
-    rw [sum_add_distrib]
+      change DifferentiableAt ℝ (fun z=>s z i) x at hds
+      change fderiv ℝ ((fun z=>g z 0 i)*(fun z=>s z i)) x L=_
+      rw [fderiv_mul hdg hds,_root_.add_apply,_root_.smul_apply,
+        _root_.smul_apply,hcomp]
+      ring
+    change S.horizonTwistForm5 g x (s x)=-(∑ i : Fin 5,fderiv ℝ (fun z=>g z 0 i*s z i) x L)
+    rw [Finset.sum_congr rfl (fun i _=>hterm i),sum_add_distrib]
     have hw : ∑ i : Fin 5,g x 0 i*w i=0 := by
       simpa [bilinForm5,horizonNullGen5,basisVec5,EuclideanSpace.single,Fin.sum_univ_five] using hz
     rw [hw,add_zero,horizonTwistForm_coeff D.vacuum hx.1]
@@ -93,9 +98,11 @@ lemma horizon_twist_torus_eq_radialScalar
         fderiv ℝ (fun z => g z 0 i) x L=∑ j : Fin 5,L j*pderiv5 j (fun z => g z 0 i) x := by
       conv_lhs => rw [vec5_eq_sum_proj_basis L]
       simp [map_sum,map_smul,smul_eq_mul,pderiv5,Coordinate.partialAlong]
+      rfl
     simp_rw [hfd,Finset.sum_mul,Finset.mul_sum]
     rw [Finset.sum_comm]
-    rfl
+    congr 1
+    exact Finset.sum_congr rfl fun i _=>Finset.sum_congr rfl fun j _=>by ring
   · intro i _
     exact (((D.vacuum.smooth 0 i).contDiffAt (S.isOpen_collarDomain5.mem_nhds hx.1)).differentiableAt (by simp)).mul
       (((proj5CLM i).contDiff.comp (contDiff_torusLinGen5 Ω₁ Ω₂)).differentiable (by simp) x)
@@ -141,7 +148,7 @@ lemma metric_subcritical {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
       quadForm5 (g y) (torusLinGen5 Ω₁ Ω₂ y) := by
     unfold quadForm5 metric y
     simp_rw [torusLinGen5_eq_embed]
-    rw [bilinForm5_pullback hd,Q.forward_deriv_torusLin Ω₁ Ω₂ hx.1,Q.forward_deriv_torusLin Ω₁ Ω₂ hx.1]
+    rw [bilinForm5_pullback hd,Q.forward_deriv_torusLin Ω₁ Ω₂ hx.1]
   change S.horizonLapseQuad5 g y*quadForm5 (g y) (torusLinGen5 Ω₁ Ω₂ y)<
     (S.horizonTwistForm5 g y (torusLinGen5 Ω₁ Ω₂ y))^2 at hs
   have he : torusLinGen5 Ω₁ Ω₂ x=embed4_5 0 (stationaryTorusGen4 Ω₁ Ω₂ q) := by

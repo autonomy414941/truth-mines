@@ -3211,20 +3211,15 @@ lemma iterate_radialDeriv5_r_mul (S : CompactT2HorizonShell3) {G : Vec5 → ℝ}
       push_cast
       ring
 
-/-- **All-Order Global `C^∞` Calibrated Radial Hadamard Quotient Theorem**:
-if `F` is `C^∞` on `S.collarDomain5` and `(radialDeriv5 S)^[k] F = 0` on `S.horizonSet5` for all
-`k < m`, then `F(x) = (calR5 S g x)^m * Q(x)` for a globally `C^∞` function `Q` on
-`S.collarDomain5`. -/
-theorem exists_smooth_calR5_pow_quotient
-    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
-    (m : ℕ) :
+/-- All-order signed-distance Hadamard division on the actual tubular horizon. -/
+theorem exists_smooth_radial_pow_quotient
+    (S : CompactT2HorizonShell3) (m : ℕ) :
     ∀ {F : Vec5 → ℝ},
       ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5 →
       (∀ k < m, ∀ x ∈ S.horizonSet5, ((radialDeriv5 S)^[k] F) x = 0) →
       ∃ Q : Vec5 → ℝ,
         ContDiffOn ℝ (⊤ : ℕ∞) Q S.collarDomain5 ∧
-        ∀ x ∈ S.collarDomain5, F x = (calR5 S g x) ^ m * Q x := by
+        ∀ x ∈ S.collarDomain5, F x = (S.r_fn (proj4 x)) ^ m * Q x := by
   induction m with
   | zero =>
       intro F hF _
@@ -3261,14 +3256,34 @@ theorem exists_smooth_calR5_pow_quotient
         have hj1_ne : ((j + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero j)
         exact (mul_eq_zero.mp h0).resolve_left hj1_ne
       obtain ⟨Q_m, hQm_sm, hQm_eq⟩ := ih hQ₁_sm hQ₁_flat
-      refine ⟨fun x => collingFactor5 S g x * Q_m x,
-        (contDiffOn_collingFactor5 D).mul hQm_sm, fun x hx => ?_⟩
-      rw [hF_eq x hx, hQm_eq x hx]
-      have hr_eq : S.r_fn (proj4 x) = calR5 S g x * collingFactor5 S g x := by
-        unfold calR5 calR4 collingFactor5
-        exact (div_mul_cancel₀ _ (collingFactor4_pos S g (proj4 x)).ne').symm
-      rw [hr_eq]
+      refine ⟨Q_m, hQm_sm,fun x hx=>?_⟩
+      rw [hF_eq x hx,hQm_eq x hx,pow_succ]
       ring
+
+/-- **All-Order Global `C^∞` Calibrated Radial Hadamard Quotient Theorem**:
+if `F` is `C^∞` on `S.collarDomain5` and `(radialDeriv5 S)^[k] F = 0` on `S.horizonSet5` for all
+`k < m`, then `F(x) = (calR5 S g x)^m * Q(x)` for a globally `C^∞` function `Q` on
+`S.collarDomain5`. -/
+theorem exists_smooth_calR5_pow_quotient
+    {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
+    (D : FiveDimMeridianOrthogonalHorizonData S g Ω₁ Ω₂)
+    (m : ℕ) :
+    ∀ {F : Vec5 → ℝ},
+      ContDiffOn ℝ (⊤ : ℕ∞) F S.collarDomain5 →
+      (∀ k < m, ∀ x ∈ S.horizonSet5, ((radialDeriv5 S)^[k] F) x = 0) →
+      ∃ Q : Vec5 → ℝ,
+        ContDiffOn ℝ (⊤ : ℕ∞) Q S.collarDomain5 ∧
+        ∀ x ∈ S.collarDomain5, F x = (calR5 S g x) ^ m * Q x := by
+  intro F hF hflat
+  obtain ⟨Q,hQ,hEq⟩ := exists_smooth_radial_pow_quotient S m hF hflat
+  refine ⟨fun x=>collingFactor5 S g x^m*Q x,
+    ((contDiffOn_collingFactor5 D).pow m).mul hQ,fun x hx=>?_⟩
+  rw [hEq x hx]
+  have he : S.r_fn (proj4 x)=calR5 S g x*collingFactor5 S g x := by
+    unfold calR5 calR4 collingFactor5
+    exact (div_mul_cancel₀ _ (collingFactor4_pos S g (proj4 x)).ne').symm
+  rw [he,mul_pow]
+  ring
 
 /-- Lorentzian covariant gradient norm `|∇f|_g²(x) = ∑_{μ, ν} g^{μν}(x) ∂_μ f(x) ∂_ν f(x)`. -/
 def covGradNormSq5 (g : Sym2Field5) (f : Vec5 → ℝ) (x : Vec5) : ℝ :=

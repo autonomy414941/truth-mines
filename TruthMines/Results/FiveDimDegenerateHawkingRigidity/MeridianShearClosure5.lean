@@ -6,7 +6,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.MeridianShearT
 @[expose] public noncomputable section
 
 open Filter Finset Function Matrix Metric Real Set
-open scoped ContDiff Real Topology
+open scoped ContDiff InnerProductSpace Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
@@ -42,8 +42,12 @@ lemma meridianShear_orthogonal_allAngles
   have hq := S.chart_mem_section y ⟨hy.1.le,hy.2.le⟩ 0 0
   have hv : @inner ℝ Vec4 _ (S.gradR4 q) v=0 := by
     unfold v
-    simp [inner_add_right,real_inner_smul_right,chartDy_tangent S hy 0 0,
-      orbitGenerator4_tangent S hq]
+    rw [inner_add_right,inner_add_right,real_inner_smul_right,real_inner_smul_right]
+    change @inner ℝ Vec4 _ (S.gradR4 (S.chart y 0 0)) (S.chartDy y 0 0)+
+      L 0*⟪S.gradR4 (S.chart y 0 0),orbitGenerator4 0 (S.chart y 0 0)⟫_ℝ+
+      L 1*⟪S.gradR4 (S.chart y 0 0),orbitGenerator4 1 (S.chart y 0 0)⟫_ℝ=0
+    rw [chartDy_tangent S hy 0 0,orbitGenerator4_tangent S hq 0,orbitGenerator4_tangent S hq 1]
+    ring
   have he := D.section_metric_torus_invariant q hq a b v (orbitGenerator4 j q) hv
     (orbitGenerator4_tangent S hq j)
   have hzero : bilinForm5 (g (embed4_5 0 q)) (embed4_5 0 v) (embed4_5 0 (orbitGenerator4 j q))=0 :=
@@ -83,7 +87,7 @@ theorem metric_meridian_orthogonal
   have hx := embedSection_maps S (S.chart_mem_section y ⟨hy.1.le,hy.2.le⟩ a b).1
   have hd := ((Q.forward_smooth.contDiffAt (S.isOpen_collarDomain5.mem_nhds hx)).differentiableAt (by simp))
   have he : Q.forward x=embed4_5 0 q' := by
-    unfold Q.forward x q' a' b'
+    unfold MeridianShear5.forward x q' a' b'
     rw [proj4_embed4_5,S.chart_y_fn y ⟨hy.1.le,hy.2.le⟩,
       S.chart_equivariant]
     simp [embed4_5,mkVec5]

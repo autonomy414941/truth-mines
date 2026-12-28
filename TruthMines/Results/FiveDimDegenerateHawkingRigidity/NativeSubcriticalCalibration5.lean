@@ -73,7 +73,7 @@ theorem collingPosConst5_pos_of_subcritical
       t*(∑ j : Fin 3,γ⁻¹ 2 j*horizonTwist3 S g z j)=_
     change γ⁻¹=blockInv02Mat3 γ at hinv
     rw [hinv]
-    simp only [Fin.sum_univ_three,blockInv02Mat3,Fin.isValue,Fin.reduceEq,↓reduceIte,zero_mul,zero_add]
+    simp only [Fin.sum_univ_three,blockInv02Mat3,Fin.isValue,Fin.reduceEq,true_and,false_and,ite_true,ite_false,zero_mul,zero_add]
     rw [h21]
     change p*(γ 2 2/(γ 1 1*γ 2 2-γ 1 2*γ 1 2)*p+
       (-γ 1 2)/(γ 1 1*γ 2 2-γ 1 2*γ 1 2)*t)+
@@ -112,8 +112,9 @@ theorem collingPosConst5_pos_of_subcritical
   change (p*Ω₁+t*Ω₂)^2≤Gs*((γ 2 2*p^2-2*γ 1 2*p*t+γ 1 1*t^2)/den) at hc
   rw [←hβnorm] at hc
   have hlt : F<p*βup 1+t*βup 2 := by
-    apply (mul_lt_mul_left hGs).mp
-    nlinarith only [hs,hc,show (p*Ω₁+t*Ω₂)^2=(Ω₁*p+Ω₂*t)^2 by ring]
+    by_contra hn
+    have hn' := mul_le_mul_of_nonneg_right (le_of_not_gt hn) hGs.le
+    nlinarith only [hs,hc,hn',show (p*Ω₁+t*Ω₂)^2=(Ω₁*p+Ω₂*t)^2 by ring]
   have hF : F=(1/2:ℝ)*(divVec3 (S.sectionChartMetric3 g) (horizonTwistUpper3 S g) z+
       horizonTwist3 S g z 0*βup 0+p*βup 1+t*βup 2) := by
     have he := horizonLapseQuad_belt D.toFiveDimJetHorizonCollarData hy
