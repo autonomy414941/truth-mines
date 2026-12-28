@@ -17,7 +17,7 @@ open TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 
-private theorem orbit_symbol_diff (S : Space) {p : OrbitPlane} (hp : p∈Exterior)
+theorem orbit_symbol_diff (S : Space) {p : OrbitPlane} (hp : p∈Exterior)
     (a i j : CircularSlot) :
     DifferentiableAt ℝ (fun z=>orbitChristoffel (Q S) (G S) z a i j) p := by
   have iQ (i j : OrbitSlot) : DifferentiableAt ℝ (fun z => (Q S z)⁻¹ i j) p :=

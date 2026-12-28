@@ -111,34 +111,6 @@ theorem horizonAreaRight_eq_horizonAreaFromConformal
     (S : TwoHorizonStationaryAxisymmetricDeSitterSpacetime4) :
     S.horizonAreaRight = horizonAreaFromConformal 0 Real.pi Real.pi S.V S.a := rfl
 
-/-- Complete 2D reduced conformal-Einstein and dual-Routhian data package extracted by `D1` from
-`S : TwoHorizonStationaryAxisymmetricDeSitterSpacetime4` (`ricci4 S.metric4 = S.Λ • S.metric4`). -/
-structure ReducedConformalRouthianPackage
-    (S : TwoHorizonStationaryAxisymmetricDeSitterSpacetime4) where
-  J : ℝ
-  κ_b : ℝ
-  κ_c : ℝ
-  m_b : ℝ
-  m_c : ℝ
-  Y : OrbitPlane → ℝ
-  lam : OrbitPlane → ℝ
-  komar_const : ∀ x ∈ Ioo (0 : ℝ) Real.pi, S.komarAngularMomentumSlice x = J
-  twist_dy :
-    ∀ p ∈ Ioo (0 : ℝ) Real.pi ×ˢ Ioo (0 : ℝ) Real.pi,
-      dyConformal Y p = -(S.μ⁻¹ * (S.V p) ^ 3 / S.U p) * dxConformal S.drag p
-  twist_dx :
-    ∀ p ∈ Ioo (0 : ℝ) Real.pi ×ˢ Ioo (0 : ℝ) Real.pi,
-      S.μ⁻¹ * dxConformal Y p = ((S.V p) ^ 3 / S.U p) * dyConformal S.drag p
-  twist_axes :
-    ∀ x ∈ Icc (0 : ℝ) Real.pi, Y (x, 0) = -4 * J ∧ Y (x, Real.pi) = 4 * J
-  κ_b_pos : 0 < κ_b
-  κ_c_pos : 0 < κ_c
-  m_b_pos : 0 < m_b
-  m_c_pos : 0 < m_c
-  m_b_eq : m_b = κ_b * S.horizonAreaLeft / (4 * Real.pi)
-  m_c_eq : m_c = κ_c * S.horizonAreaRight / (4 * Real.pi)
-  smooth_conformal : SmoothTwoHorizonConformalEinstein S.μ S.Λ S.U S.V S.a Y lam
-
 /-- Global exterior Petrov Type-D predicate (`T₁ = T₂ = 0`, `E ≠ 0`, `N_± / E = -1`) bridging
 `D4` / `D6` to `D2`'s 4D equivariant Kerr–de Sitter / Kerr–Nariai metric classification. -/
 def SatisfiesPetrovTypeDOnExterior
