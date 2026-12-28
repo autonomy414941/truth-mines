@@ -17,13 +17,10 @@ Establishes the full deformed-PEPS and Hamiltonian-kernel results for
    (`abnPEPSVec`), proving isometric inner-product preservation, universal `abnRegionBellProj` and
    `abnHLow` bounds, frustration-free zero energy, and the converse injective-PEPS kernel theorem
    `0 < δ → expVal (abnHParent hD a layers δ) Φ = 0 → ∃ ξ, ABNInitValid a ξ ∧ Φ = abnPEPSVec layers δ ξ`;
-3. Exact kernel equivalence and `L²` kernel-difference energy bounds for arbitrary
-   `IsKernelNormOneRescaled` check rescalings `abnRescaledHParent` as well as `abnHParent`;
-4. Mid-circuit `concatShorSign` cut state `Ψ_no` at the idle memory slice `ℓMem = 6L + 1`, its
-   pointwise Bell-wise orthogonality to `ker(abnHParent false)`, and its recursive off-path
-   sibling-shielding `exp(-c_exp · L(D) · log D)` parent and rescaled-parent energy bounds; and
-5. Recursive `[[9^L, 1, 3^L]]` `Dec16` + `MAJ_3` fault-tree output soundness and completeness on
-   `Ψgs_yes_acc`, `Ψgs_yes_rej`, `Ψgs_no`, `ker(abnHParent false)`, and `Ψ_no`.
+3. Exact kernel equivalence and L² kernel-difference energy bounds for
+   arbitrary individual kernel-exact positive-contraction checks. These
+   results are used for the selected-block spectral cut, not to assert
+   a general verifier-soundness guarantee.
 -/
 
 @[expose] public section

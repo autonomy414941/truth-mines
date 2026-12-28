@@ -103,11 +103,6 @@ theorem ftConcatPhaseInputBitsBy_has_ancilla {D L : ℕ} (hqD : ftConcatBlockExp
   rw [mkStrideDataWitBits_zero_root,hb] at hS
   exact ⟨j,hj,by rw [hS];decide⟩
 
-theorem ftConcatPhaseInputBits_one_has_ancilla {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) :
-    ∃ j:Fin (2^D),j.1<ftConcatAncCount D L ∧ ftConcatPhaseInputBits hqD 1 j≠0 :=
-  ftConcatPhaseInputBitsBy_has_ancilla hqD (fun _=>1)
-    ⟨⟨0,by unfold ftConcatR;positivity⟩,rfl⟩
-
 theorem dotProduct_phaseInputBitsBy_of_initValid {D L : ℕ}
     (hqD : ftConcatBlockExp L ≤ D) (z:Fin (ftConcatR D L)→Fin 2) (hz:∃ b,z b=1)
     {ξ : ABNOut (2^D)→ℂ} (hξ:ABNInitValid (ftConcatAncCount D L) ξ) :
@@ -118,13 +113,6 @@ theorem dotProduct_phaseInputBitsBy_of_initValid {D L : ℕ}
   by_cases h:x=ftConcatPhaseInputBitsBy hqD z
   · subst x;simp [Pi.star_apply,abnBasisKet,hzero]
   · simp [abnBasisKet,h]
-
-theorem dotProduct_phaseInputBits_one_of_initValid {D L : ℕ}
-    (hqD : ftConcatBlockExp L ≤ D) {ξ : ABNOut (2^D)→ℂ}
-    (hξ:ABNInitValid (ftConcatAncCount D L) ξ) :
-    star ξ ⬝ᵥ abnBasisKet (ftConcatPhaseInputBits hqD 1)=0 :=
-  dotProduct_phaseInputBitsBy_of_initValid hqD (fun _=>1)
-    ⟨⟨0,by unfold ftConcatR;positivity⟩,rfl⟩ hξ
 
 private theorem dotProduct_unitary_mulVec {n : ℕ} {M : Matrix (ABNOut n) (ABNOut n) ℂ}
     (hM : M ∈ Matrix.unitaryGroup (ABNOut n) ℂ) (u v : ABNOut n → ℂ) :
@@ -156,13 +144,6 @@ theorem dotProduct_ideal_prefix_encodedBy {D L : ℕ} (hqD : ftConcatBlockExp L 
   rw [←abnCircuitRangeApply_phaseInputBitsBy hqD hMem false z,
     dotProduct_rangeApply _ (isWirePartitionLayer_ftConcatVerifierLayersL false D L)]
   exact dotProduct_phaseInputBitsBy_of_initValid hqD z hz hξ
-
-theorem dotProduct_ideal_prefix_encoded_one {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (hMem:6*L+1<D) {ξ:ABNOut (2^D)→ℂ} (hξ:ABNInitValid (ftConcatAncCount D L) ξ):
-    star (abnCircuitRangeApply (ftConcatVerifierLayersL false D L) 0 (6*L+1) ξ) ⬝ᵥ
-      ftConcatEncodedPhase hqD 1=0 :=
-  dotProduct_ideal_prefix_encodedBy hqD hMem (fun _=>1)
-    ⟨⟨0,by unfold ftConcatR;positivity⟩,rfl⟩ hξ
 
 theorem abnCustomPrefix_congr {n D : ℕ} {W V : Fin D → Matrix (ABNOut n) (ABNOut n) ℂ}
     (P : Fin D × Fin n → ABNBellLabel) (t : ℕ) (ht : t ≤ D) (v : ABNOut n → ℂ)
@@ -234,13 +215,6 @@ theorem signed_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     memLayer_unitary_eq_one hqD hMem, Matrix.one_mulVec]
   simp [ftConcatSignedLayers]
 
-theorem cut_prefix_mem {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (hMem:6*L+1<D) (P:Fin D × Fin (2^D)→ABNBellLabel) (ξ:ABNOut (2^D)→ℂ) :
-    abnCustomPrefix (ftConcatCutLayers hqD) P (6*L+2) (by omega) ξ =
-      ftConcatCutMat hqD *ᵥ abnCustomPrefix (fun ℓ=>
-        abnLayerUnitary (ftConcatVerifierLayersL false D L ℓ)) P (6*L+2) (by omega) ξ :=
-  signed_prefix_mem hqD hMem (ftConcatCutSign hqD) P ξ
-
 /-- Pointwise exact orthogonality at the cut for every fixed Bell path. -/
 theorem dotProduct_signed_mem_zero {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (hMem : 6*L+1 < D) (s:ABNOut (2^D)→ℂ)
@@ -273,15 +247,6 @@ theorem dotProduct_signed_mem_zero {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     dotProduct_ideal_prefix_encodedBy hqD hMem z hz hξ]
   simp
 
-theorem dotProduct_cut_mem_zero {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (hMem:6*L+1<D) (P:Fin D×Fin (2^D)→ABNBellLabel)
-    {ξ:ABNOut (2^D)→ℂ} (hξ:ABNInitValid (ftConcatAncCount D L) ξ) :
-    star (abnCustomPrefix (fun ℓ=>abnLayerUnitary (ftConcatVerifierLayersL false D L ℓ))
-      P (6*L+2) (by omega) ξ) ⬝ᵥ
-      abnCustomPrefix (ftConcatCutLayers hqD) P (6*L+2) (by omega) (abnBasisKet 0)=0 :=
-  dotProduct_signed_mem_zero hqD hMem (ftConcatCutSign hqD) (fun _=>1)
-    ⟨⟨0,by unfold ftConcatR;positivity⟩,rfl⟩ (ftConcatCutSign_displaced_phase hqD) P hξ
-
 /-- Exact zero inner product with every state in the actual NO parent
 kernel, including entangled, arbitrary populated witnesses. -/
 theorem ftConcatSignedPsi_orthogonal {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
@@ -303,15 +268,6 @@ theorem ftConcatSignedPsi_orthogonal {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D
     P ξ (abnBasisKet 0) (6*L+2) D (by omega) (le_refl _) (fun i hi _ => by
       unfold ftConcatSignedLayers; simp [show i.1 ≠ 6*L+1 by omega]),
     dotProduct_signed_mem_zero hqD hMem s z hz hs P hξ, mul_zero]
-
-/-- The original global sign is a specialization of the selected-phase argument. -/
-theorem ftConcatPsiNo_orthogonal {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
-    (hMem:6*L+1<D) (hD:0<D) {δ:ℝ} (hδ:0<δ)
-    {Φ:ABNVec (2^D) D}
-    (hΦ:expVal (abnHParent hD (ftConcatAncCount D L) (ftConcatVerifierLayersL false D L) δ) Φ=0):
-    star Φ ⬝ᵥ ftConcatPsiNo hqD δ=0 :=
-  ftConcatSignedPsi_orthogonal hqD hMem hD (ftConcatCutSign hqD) (fun _=>1)
-    ⟨⟨0,by unfold ftConcatR;positivity⟩,rfl⟩ (ftConcatCutSign_displaced_phase hqD) hδ hΦ
 
 /-- One active block gives full-kernel orthogonality, even if the
 other blocks have arbitrary entangled witness states. -/

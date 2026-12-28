@@ -146,17 +146,6 @@ private theorem signed_cut_kernel_prefix_eq_of_not_bad {D L : ℕ} (hqD : ftConc
         rw [Function.update_of_ne hn]
   exact hfinal D (le_refl _) (by omega)
 
-/-- The all-block comparator is the corresponding signed comparator. -/
-def ftConcatKernelLayers {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
-    (hMem:6*L+1<D) (g:ABNTwoQubitGate (2^D)) :
-    Fin D→Matrix (ABNOut (2^D)) (ABNOut (2^D)) ℂ :=
-  ftConcatSignedKernelLayers hqD (ftConcatCutSign hqD) hMem g
-
-theorem ftConcatKernelLayers_unitary {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
-    (hMem:6*L+1<D) (g:ABNTwoQubitGate (2^D)) (i:Fin D) :
-    ftConcatKernelLayers hqD hMem g i∈Matrix.unitaryGroup (ABNOut (2^D)) ℂ :=
-  ftConcatSignedKernelLayers_unitary hqD _ (norm_ftConcatCutSign hqD) hMem g i
-
 def ftConcatBadMemorySign {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
     (hMem:6*L+1<D) (g:ABNTwoQubitGate (2^D)) (P:Fin D×Fin (2^D)→ABNBellLabel):Prop :=
   ftConcatSignedBadMemorySign hqD (ftConcatCutSign hqD) hMem g P
@@ -255,27 +244,6 @@ theorem expVal_ftConcatSigned_init_rescaled_zero {D L : ℕ} (hqD : ftConcatBloc
   have hk := abnSingleInTerm_mulVec_abnCustomPEPSVec_eq_zero hD (ftConcatSignedLayers hqD s) hδ hinit hj
   have hzero : H *ᵥ ftConcatSignedPsi hqD s δ = 0 := (hH.2.2 _).1 hk
   unfold expVal; rw [hzero, dotProduct_zero, Complex.zero_re]
-
-/-- All-block memory estimate as the specialization used by the original cut. -/
-theorem expVal_ftConcatCut_memory_rescaled_le {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
-    (hMem:6*L+1<D) {δ:ℝ} (hδ:0<δ) (g:ABNTwoQubitGate (2^D))
-    (hg:g∈ftConcatVerifierLayersL false D L ⟨6*L+1,hMem⟩) (H:ABNMat (2^D) D)
-    (hH:IsKernelNormOneRescaled (abnGatePropTerm ⟨6*L+1,hMem⟩ g δ) H):
-    expVal H (ftConcatPsiNo hqD δ) ≤ 4*bellEventWeight δ (ftConcatBadMemorySign hqD hMem g) :=
-  expVal_ftConcatSigned_memory_rescaled_le hqD _ (norm_ftConcatCutSign hqD) hMem hδ g hg H hH
-
-theorem expVal_ftConcatCut_nonmemory_rescaled_zero {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
-    (hD:0<D) {δ:ℝ} (hδ:0<δ) (i:Fin D) (hi:i.1≠6*L+1) (g:ABNTwoQubitGate (2^D))
-    (hg:g∈ftConcatVerifierLayersL false D L i) (H:ABNMat (2^D) D)
-    (hH:IsKernelNormOneRescaled (abnGatePropTerm i g δ) H):
-    expVal H (ftConcatPsiNo hqD δ)=0 :=
-  expVal_ftConcatSigned_nonmemory_rescaled_zero hqD _ hD hδ i hi g hg H hH
-
-theorem expVal_ftConcatCut_init_rescaled_zero {D L : ℕ} (hqD:ftConcatBlockExp L≤D)
-    (hD:0<D) {δ:ℝ} (hδ:0<δ) (j:Fin (2^D)) (hj:j.1<ftConcatAncCount D L)
-    (H:ABNMat (2^D) D) (hH:IsKernelNormOneRescaled (abnSingleInTerm hD j δ) H):
-    expVal H (ftConcatPsiNo hqD δ)=0 :=
-  expVal_ftConcatSigned_init_rescaled_zero hqD _ hD hδ j hj H hH
 
 
 end

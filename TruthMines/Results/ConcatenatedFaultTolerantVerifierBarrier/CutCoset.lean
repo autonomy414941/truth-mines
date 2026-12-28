@@ -50,39 +50,6 @@ def ftConcatEncodedPhase {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) (z : Fin 2
     ABNOut (2^D)→ℂ :=
   ftConcatEncodedPhaseBy hqD (fun _=>z)
 
-theorem ftConcatCutSign_displaced_phase {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (x e : ABNOut (2 ^ D)) :
-    ftConcatCutSign hqD (x+e) * ftConcatEncodedPhase hqD 0 x =
-      ftConcatCutSign hqD e * ftConcatEncodedPhase hqD 1 x := by
-  unfold ftConcatEncodedPhase ftConcatEncodedPhaseBy embedBlockDataWitnessState
-  split_ifs
-  · let W : ℂ := ∏ b : Fin (ftConcatR D L),
-        abnBasisKet 0 (fun i : Fin (ftConcatCodeLen L) => x (ftConcatWitWire hqD b i))
-    change ftConcatCutSign hqD (x+e) *
-        ((∏ b : Fin (ftConcatR D L), cssLogicalPhase (macroShorCode L) 0
-          (fun i : Fin (3^L*9^L) => x (ftConcatDataWire hqD b i))) * W) =
-      ftConcatCutSign hqD e *
-        ((∏ b : Fin (ftConcatR D L), cssLogicalPhase (macroShorCode L) 1
-          (fun i : Fin (3^L*9^L) => x (ftConcatDataWire hqD b i))) * W)
-    have hphase (z : Fin 2) (b : Fin (ftConcatR D L)) :
-        cssLogicalPhase (macroShorCode L) z (fun i : Fin (3^L*9^L) =>
-          x (ftConcatDataWire hqD b i)) =
-          ∏ br : Fin (3 ^ L), cssLogicalPhase (concatShorCode L) z
-            (fun i => x (ftConcatDataWire hqD b (finProdFinEquiv (br,i)))) := by
-      exact cssLogicalPhase_macroShorCode L z _
-    simp_rw [hphase]
-    unfold ftConcatCutSign
-    -- Keep the common witness factor; combine signs and code amplitudes pointwise.
-    rw [← mul_assoc, ← mul_assoc]
-    congr 1
-    simp_rw [← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun b _ => ?_
-    refine Finset.prod_congr rfl fun br _ => ?_
-    exact concatShorSign_displaced_phase L
-      (fun i => x (ftConcatDataWire hqD b (finProdFinEquiv (br,i))))
-      (fun i => e (ftConcatDataWire hqD b (finProdFinEquiv (br,i))))
-  · simp
-
 /-- A cut on just one block changes precisely that block's encoded phase
 on every displaced coset. All other encoded blocks and witnesses are untouched. -/
 theorem ftConcatCutSignOne_displaced_phase {D L : ℕ}
@@ -207,13 +174,6 @@ theorem signedMat_bellEncodedPhase {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
       (s x * ftConcatEncodedPhase hqD 0 (x+e)) := by ring
     _ = _ := by rw [h]; ring
 
-/-- All-block cut, obtained by the same Bell comparison. -/
-theorem ftConcatCutMat_bellEncodedPhase {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
-    (Q : Fin (2 ^ D) → ABNBellLabel) :
-    ftConcatCutMat hqD *ᵥ (bellPauliStringOp Q *ᵥ ftConcatEncodedPhase hqD 0) =
-      ftConcatCutSign hqD (fun i => (Q i).xBit) •
-        (bellPauliStringOp Q *ᵥ ftConcatEncodedPhase hqD 1) :=
-  signedMat_bellEncodedPhase hqD _ (fun _=>1) (ftConcatCutSign_displaced_phase hqD) Q
 
 end
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier

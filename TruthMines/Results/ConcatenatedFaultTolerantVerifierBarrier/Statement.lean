@@ -142,7 +142,7 @@ def abnSingleInTerm {n D : ℕ} (hD : 0 < D) (j : Fin n) (δ : ℝ) : ABNMat n D
 `abnHParent` by any kernel-preserving positive contraction—bounded above by its orthogonal range
 projector `Proj(Im(H))`—removing `ABN24`'s `O(δ^8)` prefactor while preserving the exact
 frustration-free ground-space kernel `ker(Hresc) = ker(H)` and excluding trivial zero checks
-(distinct from `BNZ26` §8.2 Eqs. 109–113, which additionally group checks and perturbations by
+(distinct from `BNZ26` §8.2 Eqs. 113–117, which additionally group checks and perturbations by
 graph vertices and edges). -/
 def IsKernelNormOneRescaled {ι : Type} [Fintype ι]
     (H Hresc : Matrix ι ι ℂ) : Prop :=
@@ -250,6 +250,7 @@ structure EncodedSpectralCircuit (D L : ℕ) where
           (fun b v => if v = w b then 1 else 0)) = abnBasisKet y ∧
       (∀ b, y (accWire b) = z b) ∧ (∀ b i, y (repWire b i) = z b) ∧
       (∀ b i, y (witWire b i) = w b i)
+  idleMemory : ∀ g ∈ layers false ⟨6 * L + 1, by omega⟩, g.U = 1
   cancelNO : layers false ⟨6 * L + 3, by omega⟩ =
     layers false ⟨6 * L + 2, by omega⟩
   cancelNOAction : ∀ (d w : Fin R → (Qubits (Fin m) → ℂ)),
@@ -280,6 +281,54 @@ def HasPositiveEigenvalueLE {ι : Type} [Fintype ι] [DecidableEq ι]
   ∃ hH : H.PosSemidef, ∃ j : ι,
     0 < hH.isHermitian.eigenvalues j ∧ hH.isHermitian.eigenvalues j ≤ B
 
+/-- A selected-block logical-phase history, expressed in the native
+shifted-EPR Bell basis. The phase acts only on that block's data wires,
+changes its encoded phase on every displaced coset, and is inserted at
+the actual memory layer. The Bell-coordinate formula fixes the test
+state itself, so an unrelated excitation on spare wires cannot witness
+this predicate. -/
+def EncodedSpectralCircuit.SelectedPhaseExcitation {D L:ℕ}
+    (W:EncodedSpectralCircuit D L) (δ:ℝ) (ψ:ABNVec (2^D) D) : Prop :=
+  ∃ (b₀:Fin W.R) (s:ABNOut (2^D)→ℂ)
+    (F:(Fin D×Fin (2^D)→ABNBellLabel)→ℕ→(ABNOut (2^D)→ℂ)),
+    (∀ x,‖s x‖=1) ∧
+    (∀ x y,(∀ i:Fin W.m,x (W.dataWire b₀ i)=y (W.dataWire b₀ i))→s x=s y) ∧
+    (∀ x e,s (x+e) *
+        embedBlockDataWitnessState W.dataWire W.witWire (fun _=>cssLogicalPhase W.code 0)
+          (fun _=>abnBasisKet 0) x =
+      s e * embedBlockDataWitnessState W.dataWire W.witWire
+        (fun b=>cssLogicalPhase W.code (if b=b₀ then 1 else 0))
+        (fun _=>abnBasisKet 0) x) ∧
+    (∀ P,F P 0=abnBasisKet 0) ∧
+    (∀ (P:Fin D×Fin (2^D)→ABNBellLabel) (ℓ:Fin D),
+      F P (ℓ.1+1)=
+        (if ℓ.1=6*L+1 then Matrix.diagonal s
+          else abnLayerUnitary (W.layers false ℓ)) *ᵥ
+        ((Matrix.of fun x y:ABNOut (2^D)=>
+          ∏ j:Fin (2^D),((Real.sqrt 2:ℝ):ℂ)*(P (ℓ,j)).vec (y j,x j)) *ᵥ F P ℓ.1)) ∧
+    (∀ x:ABNSystem (2^D) D,
+      ψ x = ∑ P:Fin D×Fin (2^D)→ABNBellLabel,
+        ((((Real.sqrt (1+3*δ^2))⁻¹)^(D*(2^D)) *
+          δ^(Finset.univ.filter fun loc:Fin D×Fin (2^D)=>P loc≠.bI).card : ℝ):ℂ) *
+        (∏ loc:Fin D×Fin (2^D),(P loc).vec (x.1 (loc.1,loc.2,0),x.1 (loc.1,loc.2,1))) *
+        F P D x.2)
+
+/-- The very same selected encoded history is orthogonal to the whole
+parent kernel and has controlled energy before and after every permitted
+check rescaling. -/
+def EncodedSpectralCircuit.SelectedPhaseEnergyUpper {D L:ℕ}
+    (W:EncodedSpectralCircuit D L) (hD:0<D) (δ B:ℝ) : Prop :=
+  ∃ ψ:ABNVec (2^D) D,
+    W.SelectedPhaseExcitation δ ψ ∧ IsUnitVec ψ ∧
+    (∀ Φ:ABNVec (2^D) D,expVal (abnHParent hD W.a (W.layers false) δ) Φ=0→star Φ ⬝ᵥ ψ=0) ∧
+    expVal (abnHParent hD W.a (W.layers false) δ) ψ≤B ∧
+    ∀ (hInResc : Fin (2^D)→ABNMat (2^D) D)
+      (hGateResc : Fin D→ABNTwoQubitGate (2^D)→ABNMat (2^D) D),
+      (∀ j,j.1<W.a→IsKernelNormOneRescaled (abnSingleInTerm hD j δ) (hInResc j)) →
+      (∀ ℓ g,g∈W.layers false ℓ→IsKernelNormOneRescaled
+        (abnGatePropTerm ℓ g δ) (hGateResc ℓ g)) →
+      expVal (abnRescaledHParent W.a (W.layers false) hInResc hGateResc) ψ≤B
+
 /-- The positive gap bound for the actual unnormalized parent and for
 every permitted individually kernel-exact positive contraction rescaling. -/
 def EncodedSpectralCircuit.ParentGapUpper {D L : ℕ}
@@ -297,6 +346,11 @@ parent spectral-gap upper bound, with the affected block width rather than
 the global term count as prefactor. Both the macroscopic and the matched-rate
 regime assert existence of actual circuits, not just schedule arithmetic. -/
 def Claim.abn24_concatenated_parent_gap_upper_bound : Prop :=
+  (∀ (D L:ℕ),1≤L→29*L+6<D→
+    ∃ (hD:0<D) (W:EncodedSpectralCircuit D L),
+      ∀ δ:ℝ,0<δ→δ≤1→27*(D:ℝ)*δ^2≤1/144→
+        W.SelectedPhaseEnergyUpper hD δ ((W.M:ℝ)*(4*(135*(D:ℝ)*δ^2)^L)) ∧
+        W.ParentGapUpper hD δ ((W.M:ℝ)*(4*(135*(D:ℝ)*δ^2)^L))) ∧
   ∀ (C₀ κ:ℝ),0<C₀→1/2<κ→∀ δ:ℕ→ℝ,
     (∀ D:ℕ,1≤D→0<δ D ∧ δ D≤C₀*(D:ℝ)^(-κ)) →
     ∃ D₁:ℕ,65≤D₁ ∧

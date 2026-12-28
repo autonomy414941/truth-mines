@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ABN24SuperpolynomialBarrier.AdversarialTraceSeparation
-public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.VerifierExtensions
+public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Statement
 
 /-!
 # Two-Dimensional `3^s × 2^k` Shor Binary CSS Quantum Error-Correcting Code

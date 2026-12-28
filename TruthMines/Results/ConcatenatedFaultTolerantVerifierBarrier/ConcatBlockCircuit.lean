@@ -1222,10 +1222,9 @@ theorem isWirePartitionLayer_tileConcatBlocks {D L : ℕ} (hqD : ftConcatBlockEx
       rwa [List.count_eq_length_filter] at hcount
     exact hfilt _ b₀
 
-/-- Level-parameterized shared-skeleton YES/NO fault-tolerant CSS verifier circuit family
-`ftConcatVerifierLayersL : Bool → ∀ (D L : ℕ), Fin D → List (ABNTwoQubitGate (2 ^ D))` supporting
-arbitrary concatenation schedules `L(D)` (from `L(D) = Θ(log D)` polylog-overhead `1 / poly(D)`
-adversarial fault tolerance up to `L(D) = D / 32` polynomial-in-`n` distance). -/
+/-- Explicit shared-skeleton YES/NO two-qubit circuit family with
+concatenated CSS blocks and a level schedule L. The polynomial-block-width
+and macroscopic depth regimes are choices of this actual family. -/
 def ftConcatVerifierLayersL (inst : Bool) (D L : ℕ) (ℓ : Fin D) :
     List (ABNTwoQubitGate (2 ^ D)) :=
   if hqD : ftConcatBlockExp L ≤ D then
