@@ -183,4 +183,26 @@ theorem ξa_ge_log {z v:ℝ}(hz:0<z):log z≤ξa z v:=by
     log z≤d*(ha z v/R):=by linarith
     _=d/R*ha z v:=by ring
 
+theorem gamma_abs_mul (a:ℝ):gamma |a| * a=arsinh a:=by
+  rcases le_or_gt 0 a with h|h
+  · rw [abs_of_nonneg h]
+    by_cases z:a=0
+    · simp [z]
+    · rw [gamma_formula z]
+      field_simp [z]
+  · rw [abs_of_neg h,gamma_formula (neg_ne_zero.mpr h.ne),arsinh_neg]
+    field_simp [h.ne]
+
+theorem ξa_vertical {z:ℝ}(hz:0<z):ξa z 0=log z:=by
+  have a:ha z 0=sinh (log z):=by
+    rw [sinh_eq,exp_log hz,exp_neg,exp_log hz]
+    unfold ha hc
+    field_simp [hz.ne']
+    ring
+  have b:hb z 0=0:=by simp [hb]
+  have r:radius z 0=|ha z 0|:=by rw [radius,b];simp [sqrt_sq_eq_abs]
+  rw [ξa,r,gamma_abs_mul,a,arsinh_sinh]
+
+theorem ξb_vertical (z:ℝ):ξb z 0=0:=by simp [ξb,hb]
+
 end TruthMines.Results.KerrDeSitterUniqueness.UltracoldComparison.Hyperbolic

@@ -24,7 +24,7 @@ theorem fluxU_eq {y:ℝ}(hy:y∈Ioo 0 π):fluxU C y=W C y*refUrate C y:=by
   field_simp [(qA_pos C hy).ne',(P_pos _).ne']
   linear_combination c C*(A' (q C y)*P (q C y)-A (q C y)*P' (q C y))*w
 
-theorem refH_rate (hΛ:0<Λ){y:ℝ}(hy:y∈Ioo 0 π):
+theorem refH_rate (_hΛ:0<Λ){y:ℝ}(hy:y∈Ioo 0 π):
     HasDerivAt (refH C Λ) (refH C Λ y*refUrate C y) y:=by
   have da:HasDerivAt (fun y=>A (q C y)) (A' (q C y)*(-c C*W C y)) y:=
     (A_rate _).comp y (q_rate C y)
@@ -50,7 +50,7 @@ theorem refY_rate (y:ℝ):HasDerivAt (refY C Λ) (refH C Λ y*refj C y) y:=by
   convert d using 1
   unfold refH refj
   field_simp [(P_pos _).ne']
-  linear_combination 2*sqrt t*K Λ*c C*W C y*(primitive_identity (q C y))
+  linear_combination -sqrt t*K Λ*c C*W C y*(primitive_identity (q C y))
 
 theorem fluxU_axes : fluxU C 0=2*deriv (W C) 0 ∧ fluxU C π=2*deriv (W C) π:=by
   obtain ⟨d0,dπ⟩:=W_rates_axes C
@@ -76,7 +76,7 @@ theorem fluxU_smooth:ContDiff ℝ ∞ (fluxU C):=by
     fun_prop
   have h:=q_smooth C
   unfold fluxU A A' P'
-  apply ContDiff.const_mul
+  apply contDiff_const.mul
   exact (by
     apply ContDiff.sub (by fun_prop)
     exact ContDiff.div (by fun_prop) hd (fun y=>(P_pos _).ne'))
@@ -118,9 +118,10 @@ theorem fluxU_rate (hΛ:0<Λ)(y:ℝ):
   have t2:=sq_sqrt t_pos.le
   rw [A_second,refExp_sq C Λ hΛ]
   unfold refj r2
-  rw [mul_pow,mul_pow,mul_pow,t2,W_sq]
+  rw [div_pow,mul_pow,mul_pow,mul_pow,t2,W_sq]
+  simp only [Pi.mul_apply]
   field_simp [hΛ.ne',(P_pos _).ne']
-  linear_combination -(c C)^2*W C y*(euler_identity (q C y))
+  linear_combination (c C)^2*W C y*(euler_identity (q C y))
 
 theorem ref_energy_identity (hΛ:0<Λ){y:ℝ}(hy:y∈Ioo 0 π):
     (refUrate C y)^2+(refj C y)^2=
@@ -133,6 +134,7 @@ theorem ref_energy_identity (hΛ:0<Λ){y:ℝ}(hy:y∈Ioo 0 π):
   -- reduce the positive powers of W by its exact polynomial identity
   rw [show (W C y)^4=(A (q C y))^2 by rw [←w];ring]
   rw [show (sqrt t)^2=t from t2]
-  linear_combination (c C)^2*(A (q C y))^2*(k_identity (q C y))
+  rw [w]
+  linear_combination 4*(c C)^2*(A (q C y))^3*(k_identity (q C y))
 
 end TruthMines.Results.KerrDeSitterUniqueness.UltracoldComparison
