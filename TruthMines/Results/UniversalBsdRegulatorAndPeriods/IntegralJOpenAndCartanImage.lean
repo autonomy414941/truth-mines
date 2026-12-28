@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.DivisionPolynomialNewton
 public import TruthMines.Results.MultiplicativeBsdRegulator.NeronTateRegulatorTranscendence
 import TruthMines.Core.NumberTheory.Arith.CFT.Reciprocity
@@ -51,6 +52,8 @@ open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Results.MultiplicativeBsdRegulator
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.UniversalBsdRegulatorAndPeriods
 

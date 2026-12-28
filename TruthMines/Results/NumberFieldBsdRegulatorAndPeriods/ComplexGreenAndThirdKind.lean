@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldHeightsAndPeriods
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg

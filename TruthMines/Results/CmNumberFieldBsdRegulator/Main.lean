@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.CmNumberFieldBsdRegulator.CmOrbitBasisAndBashmakovSah
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.Invariants
 public import Mathlib.Algebra.Polynomial.SpecificDegree
@@ -58,6 +59,8 @@ open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods
 open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 open scoped Matrix BigOperators Polynomial
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.CmNumberFieldBsdRegulator
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
 public import TruthMines.Results.MultiplicativeBsdRegulator.ThetaAndThirdKindPeriods
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.GenusOne

@@ -382,7 +382,7 @@ Core 2-Selmer group is claimed.
 ## Tate curves and coordinate series
 
 [TateCurve/README.md](TateCurve/README.md) contains the shared integral Lambert coefficients,
-ultrametric Tate Weierstrass curve and unique $j$-inversion, explicit scaling and bilateral coordinate series.
+ultrametric Tate Weierstrass curve and unique $j$-inversion, explicit scaling and bilateral coordinate series, the short Weierstrass model, the Roquette–Tate zeta addition formula, and the exact Tate parameter point group law and kernel.
 The previously verified multiplicative arithmetic and complex period calculations import these directly.
 
 ## Néron–Tate heights and regulator lattices

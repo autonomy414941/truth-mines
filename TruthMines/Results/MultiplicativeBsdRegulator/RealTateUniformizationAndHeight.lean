@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ZetaAddition
 
 public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
 public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing

@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.AllRationalCmBsdRegulator.Statement
 import TruthMines.Results.AllRationalCmBsdRegulator.VeluAnalyticIdentification
 import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah
@@ -29,6 +30,8 @@ rational CM `j`-invariants over arbitrary algebraic number fields `K`:
 -/
 
 noncomputable section
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 
