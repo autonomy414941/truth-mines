@@ -43643,5 +43643,537 @@ private theorem d5JetParamTranslate_relativeD (v:PV) (j:Fin 3)
 
 end ActualParamVerticalCommutativity
 
+section ActualMovingDualGaugeJets
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+set_option quotPrecheck false
+local notation "S" => ((ppavPeriodData 3).base×ˢ(Set.univ:Set PV))
+
+private theorem d5MovingDualGauge_smooth (b:Fin 3→ℤ):
+    ContDiffOn ℝ ∞ (fun q:ℂ × PV=>d5MovingDualGauge q.1 b q.2) S:=by
+  unfold d5MovingDualGauge
+  apply ContDiffOn.cexp
+  apply contDiffOn_const.mul
+  apply ContDiffOn.sum
+  intro i hi
+  have h:(ContDiffOn ℝ ∞ (fun q:ℂ × PV=>ppavGMTransport 3 q.1 q.2 i) S):=
+    ((ContinuousLinearMap.proj (R:=ℂ) (φ:=fun _:Fin 3=>ℂ) i).restrictScalars ℝ).contDiff.comp_contDiffOn
+      d5GMTransport_smooth
+  exact contDiffOn_const.mul h
+
+private theorem d5MovingDualGauge_path (b:Fin 3→ℤ) (w:PV):
+    ContDiffOn ℂ ∞ (fun t=>d5MovingDualGauge t b w) (ppavPeriodData 3).base:=by
+  unfold d5MovingDualGauge
+  apply ContDiffOn.cexp
+  apply contDiffOn_const.mul
+  apply ContDiffOn.sum
+  intro i hi
+  have h:ContDiffOn ℂ ∞ (fun t=>ppavGMTransport 3 t w i) (ppavPeriodData 3).base:=
+    (ContinuousLinearMap.proj (R:=ℂ) (φ:=fun _:Fin 3=>ℂ) i).contDiff.comp_contDiffOn
+      (ppavGMTransport_const_holomorphic 3 w)
+  exact contDiffOn_const.mul h
+
+private def d5MovingDualGaugeJet (b:Fin 3→ℤ) (w:PV):d5JetRing:=
+  d5TaylorJet (fun t=>d5MovingDualGauge t b w)
+
+private theorem d5MovingDualGaugeJet_smooth (b:Fin 3→ℤ) (w:PV):
+    d5JetSmoothAt (d5MovingDualGaugeJet b) w:=by
+  let F:=fun q:ℂ × PV=>d5MovingDualGauge q.1 b q.2
+  have hF:d5SmoothRelativeJet F=d5MovingDualGaugeJet b:=
+    funext (d5SmoothRelativeJet_eq F (d5MovingDualGauge_smooth b) (d5MovingDualGauge_path b))
+  rw [←hF]
+  exact d5SmoothRelativeJet_smooth F (d5MovingDualGauge_smooth b) w
+
+private theorem d5MovingDualGaugeJet_closed (b:Fin 3→ℤ) (w:PV) (j:Fin 3):
+    d5JetRelativeD j (d5MovingDualGaugeJet b) w=0:=by
+  let F:=fun q:ℂ × PV=>d5MovingDualGauge q.1 b q.2
+  have hF:d5SmoothRelativeJet F=d5MovingDualGaugeJet b:=
+    funext (d5SmoothRelativeJet_eq F (d5MovingDualGauge_smooth b) (d5MovingDualGauge_path b))
+  rw [←hF]
+  exact d5SmoothRelativeJet_closed F (d5MovingDualGauge_smooth b)
+    (fun t _ w j=>d5MovingDualGauge_closed t b j w) w j
+
+private theorem d5MovingDualGaugeJet_inverse (b:Fin 3→ℤ) (w:PV):
+    d5MovingDualGaugeJet b w*d5MovingDualGaugeJet (-b) w=1:=by
+  have h0:(0:ℂ)∈(ppavPeriodData 3).base:=Metric.mem_ball_self ppavRadius_pos
+  have hC (a:Fin 3→ℤ):ContDiffAt ℂ 2 (fun t=>d5MovingDualGauge t a w) 0:=
+    ((d5MovingDualGauge_path a w).contDiffAt (Metric.isOpen_ball.mem_nhds h0)).of_le (by simp)
+  unfold d5MovingDualGaugeJet
+  rw [←d5TaylorJet_mul (hC b) (hC (-b))]
+  have he:(fun t=>d5MovingDualGauge t b w*d5MovingDualGauge t (-b) w)=(fun _:ℂ=>1):=by
+    funext t
+    unfold d5MovingDualGauge
+    simp only [Pi.neg_apply,Int.cast_neg,neg_mul,Finset.sum_neg_distrib,←Complex.exp_add]
+    rw [show ∀ a c:ℂ,-(a*c)+ -(a*(-c))=0 by intros;ring,Complex.exp_zero]
+  rw [he,d5TaylorJet_const,map_one]
+
+private def d5DualPeriodVelocity (b:Fin 3→ℤ):PV:=
+  (1/2:ℂ) • (d5NormalizedVelocity *ᵥ (fun i=>((ppavTwoQInt *ᵥ b) i:ℂ)))
+
+private theorem d5MovingDualPeriod_affine (a b:Fin 3→ℤ) (t:ℂ):
+    d5MovingDualPeriodB t a b=d5MovingDualPeriodB 0 a b+t • d5DualPeriodVelocity b:=by
+  unfold d5MovingDualPeriodB d5DualPeriodVelocity
+  simp only [zero_smul,add_zero,Matrix.add_mulVec,Matrix.smul_mulVec,smul_add]
+  rw [smul_comm (1/2:ℂ) t]
+  abel
+
+private theorem d5PoincareChar_period (a b:Fin 3→ℤ) (t:ℂ)
+    (ht:t∈(ppavPeriodData 3).base) (p:PV) (l:LL):
+    d5RectPoincareChar (p+d5MovingDualPeriodB t a b) l=
+      d5RectPoincareChar p l*
+        Complex.exp (-2*(Real.pi:ℂ)*Complex.I*
+          ∑ j:Fin 3,(ppavOmega 3 t *ᵥ (fun i=>(b i:ℂ))) j*(ppavLatticeQ l j:ℂ)):=by
+  let u:=d5MovingDualPeriodB t a b
+  have hm:(∑ i:Fin 3,u i*(ppavLatticeS l i:ℂ))=
+      ∑ j:Fin 3,((fun i=>(a i:ℂ))+ppavOmega 3 t *ᵥ (fun i=>(b i:ℂ))) j*
+        (ppavLatticeQ l j:ℂ):=by
+    rw [←d5MovingDualPeriodB_toA ht a b]
+    simp only [ppavLatticeS,Matrix.mulVec,dotProduct,Matrix.transpose_apply,Matrix.map_apply,
+      Int.cast_sum,Int.cast_mul,Finset.mul_sum,Finset.sum_mul]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i hi
+    apply Finset.sum_congr rfl
+    intro j hj
+    ring
+  have hz:Complex.exp (-2*(Real.pi:ℂ)*Complex.I*
+      ∑ j:Fin 3,(a j:ℂ)*(ppavLatticeQ l j:ℂ))=1:=by
+    rw [←show ((∑ j:Fin 3,a j*ppavLatticeQ l j:ℤ):ℂ)=
+      ∑ j:Fin 3,(a j:ℂ)*(ppavLatticeQ l j:ℂ) by push_cast; rfl]
+    rw [show -2*(Real.pi:ℂ)*Complex.I*((∑ j:Fin 3,a j*ppavLatticeQ l j:ℤ):ℂ)=
+      ((-(∑ j:Fin 3,a j*ppavLatticeQ l j:ℤ):ℤ):ℂ)*(2*(Real.pi:ℂ)*Complex.I) by push_cast;ring,
+      Complex.exp_int_mul_two_pi_mul_I]
+  unfold d5RectPoincareChar
+  simp only [Pi.add_apply,add_mul,Finset.sum_add_distrib]
+  rw [show ∀ x y:ℂ,(-2*(Real.pi:ℂ)*Complex.I)*(x+y)=
+    (-2*(Real.pi:ℂ)*Complex.I)*x+(-2*(Real.pi:ℂ)*Complex.I)*y by intro x y;ring,
+    Complex.exp_add,hm]
+  simp only [Pi.add_apply,add_mul,Finset.sum_add_distrib]
+  rw [mul_add,Complex.exp_add,hz,one_mul]
+
+/-- The dual-period displacement has the required exact holomorphic
+gauge on the original four-dimensional quotient family for all t. -/
+private theorem d5PoincareChar_moving_dual_gauge (a b:Fin 3→ℤ) (t:ℂ)
+    (ht:t∈(ppavPeriodData 3).base) (p w:PV) (l:LL):
+    d5RectPoincareChar (p+d5MovingDualPeriodB t a b) l*d5MovingDualGauge t b w=
+      d5RectPoincareChar p l*d5MovingDualGauge t b (w+l.val):=by
+  rw [d5PoincareChar_period a b t ht p l,d5MovingDualGauge_lattice]
+  ring
+
+end ActualMovingDualGaugeJets
+
+
+section ActualMovingFamilyTranslation
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+local notation "G" => d5MovingDualGaugeJet b
+local notation "G'" => d5MovingDualGaugeJet (-b)
+set_option maxHeartbeats 1600000
+
+private theorem d5PoincareChar_coeffSmooth (l:LL):
+    d5CoeffSmooth (Set.univ:Set PV) (fun p=>d5RectPoincareChar p l):=by
+  unfold d5RectPoincareChar
+  refine ⟨ContDiff.contDiffOn ?_,Differentiable.differentiableOn ?_⟩ <;>
+    fun_prop
+
+/-- The Taylor translation of the parameter character is the gauge
+ratio of the genuine moving torus. -/
+private theorem d5MovingPeriod_character_jet (p w:PV) (l:LL):
+    (d5JetParamTranslate v (fun q:PV×PV=>algebraMap ℂ d5JetRing
+      (d5RectPoincareChar q.1 l)) (p+s,w))*G w=
+      algebraMap ℂ d5JetRing (d5RectPoincareChar p l)*G (w+l.val):=by
+  have hC:=d5CR_parameter_scalar (V:=PV) isOpen_univ (d5PoincareChar_coeffSmooth l)
+  rw [d5JetParamTranslate_algebraMap_path v isOpen_univ isOpen_univ hC
+    (p+s) w (Set.mem_univ _) (Set.mem_univ _)]
+  have h0:(0:ℂ)∈(ppavPeriodData 3).base:=Metric.mem_ball_self ppavRadius_pos
+  have hA:=d5ParamPath_contDiff v isOpen_univ isOpen_univ hC (p+s) w (Set.mem_univ _) (Set.mem_univ _)
+  have hB (w:PV):ContDiffAt ℂ 2 (fun t=>d5MovingDualGauge t b w) 0:=
+    ((d5MovingDualGauge_path b w).contDiffAt (Metric.isOpen_ball.mem_nhds h0)).of_le (by simp)
+  unfold d5MovingDualGaugeJet
+  rw [←d5TaylorJet_mul hA (hB w),←d5TaylorJet_const (d5RectPoincareChar p l),←d5TaylorJet_mul contDiffAt_const (hB (w+l.val))]
+  apply d5TaylorJet_congr
+  filter_upwards [Metric.isOpen_ball.mem_nhds h0] with t ht
+  have h:=d5PoincareChar_moving_dual_gauge a b t ht p w l
+  rwa [d5MovingDualPeriod_affine,←add_assoc] at h
+
+private theorem d5MovingPeriod_gauge_jet (p w:PV) (l:LL):
+    G' (w+l.val) * d5JetParamTranslate v (fun q:PV×PV=>algebraMap ℂ d5JetRing
+      (d5RectPoincareChar q.1 l)) (p+s,w)=
+      algebraMap ℂ d5JetRing (d5RectPoincareChar p l)*G' w:=by
+  have h:=d5MovingPeriod_character_jet a b p w l
+  have h1:=d5MovingDualGaugeJet_inverse b w
+  have h2:=d5MovingDualGaugeJet_inverse b (w+l.val)
+  calc
+    _=G' (w+l.val)*d5JetParamTranslate v (fun q:PV×PV=>algebraMap ℂ d5JetRing
+      (d5RectPoincareChar q.1 l)) (p+s,w)*(G w*G' w):=by rw [h1,mul_one]
+    _=G' (w+l.val)*(d5JetParamTranslate v (fun q:PV×PV=>algebraMap ℂ d5JetRing
+      (d5RectPoincareChar q.1 l)) (p+s,w)*G w)*G' w:=by ring
+    _=_:=by
+      rw [h]
+      linear_combination (algebraMap ℂ d5JetRing (d5RectPoincareChar p l)*G' w)*h2
+
+private def d5MovingFamilyTranslate (f:PV→I→PV→Fin 4→d5JetRing):
+    PV→I→PV→Fin 4→d5JetRing :=
+  fun p i w k=>G' w*d5JetParamTranslate v (fun q=>f q.1 i q.2 k) (p+s,w)
+
+omit [Fintype I] in
+/-- The genuine deformed quotient row sheaf, with its actual Cech
+matrices and lattice automorphy, is equivariant under the moving dual
+period, including mixed second derivatives. -/
+private theorem d5MovingFamilyTranslate_OK {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing} (hf:d5ActualDualJetFamilyOK D U f):
+    d5ActualDualJetFamilyOK D (d5ParamShiftDomain s U) (d5MovingFamilyTranslate a b f):=by
+  let W:=d5ParamShiftDomain s U
+  have hW:IsOpen W:=d5ParamShiftDomain_open s hU
+  refine ⟨?_,?_,?_,?_⟩
+  · intro i k
+    let V:=d5ActualJetCoverSet D i
+    have hV:IsOpen V:=d5ActualJetCoverSet_open D i
+    have hA:d5JetCRSmooth (U×ˢV) (d5JetParamTranslate v (fun q=>f q.1 i q.2 k)):=
+      d5JetParamTranslate_smooth v (hU.prod hV) (hf.1 i k)
+    have hB:=d5JetCR_shift_parameter s hU hV hA
+    exact d5JetCR_mul (hW.prod hV)
+      (d5JetCR_fixed hW hV (fun w _=>d5MovingDualGaugeJet_smooth (-b) w)) hB
+  · intro p hp i w hw
+    funext k
+    have hz:=d5JetParamTranslate_slice_zero v hU (p+s) w hp
+      (f:=fun q=>f q.1 i q.2 k) (fun q hq=>congrFun (hf.2.1 q hq i w hw) k)
+    simp [d5MovingFamilyTranslate,hz]
+  · intro p hp i k w hw
+    let V:=d5ActualJetCoverSet D i∩d5ActualJetCoverSet D k
+    have hV:IsOpen V:=(d5ActualJetCoverSet_open D i).inter (d5ActualJetCoverSet_open D k)
+    let U' := U×ˢV
+    have hU':IsOpen U':=hU.prod hV
+    have hF (r:Fin 4):d5JetCRSmooth U' (fun q=>f q.1 i q.2 r):=
+      ⟨d5CR_mono (hf.1 i r).1 (fun _ h=>⟨h.1,h.2.1⟩),
+        d5CR_mono (hf.1 i r).2.1 (fun _ h=>⟨h.1,h.2.1⟩),
+        d5CR_mono (hf.1 i r).2.2 (fun _ h=>⟨h.1,h.2.1⟩)⟩
+    funext l
+    simp only [d5MovingFamilyTranslate,Matrix.vecMul,dotProduct]
+    have he:=d5JetParamTranslate_congr v hU'
+      (f:=fun q=>f q.1 k q.2 l) (g:=fun q=>∑ r:Fin 4,f q.1 i q.2 r*D.J i k q.2 r l)
+      (fun q hq=>congrFun (hf.2.2.1 q.1 hq.1 i k q.2 hq.2) l) (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩)
+    have hJ (r:Fin 4):d5JetCRSmooth U' (fun q=>D.J i k q.2 r l):=
+      d5JetCR_fixed hU hV (fun w hw=>D.J_smooth i k w hw r l)
+    rw [he,d5JetParamTranslate_sum Finset.univ v hU'
+      (fun r _=>d5JetCR_mul hU' (hF r) (hJ r)) (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r hr
+    rw [d5JetParamTranslate_mul v hU' (hF r) (hJ r) (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),
+      d5JetParamTranslate_fixed v hU hV (fun w hw=>D.J_smooth i k w hw r l) hp hw]
+    ring
+  · intro p hp i w l
+    by_cases hw:w∈d5ActualJetCoverSet D i
+    · let V:=d5ActualJetCoverSet D i
+      have hV:IsOpen V:=d5ActualJetCoverSet_open D i
+      have hw':w+l.val∈V:=(d5ActualJet_cover_shift D i w l).mpr hw
+      funext k
+      let F:=fun q:PV×PV=>f q.1 i q.2 k
+      let A:=fun q:PV×PV=>d5ThetaJet l q.2
+      let B:=fun q:PV×PV=>algebraMap ℂ d5JetRing (d5RectPoincareChar q.1 l)
+      have hA:d5JetCRSmooth (U×ˢV) A:=d5JetCR_fixed hU hV (fun w _=>d5ThetaJet_smooth l w)
+      have hB:d5JetCRSmooth (U×ˢV) B:=by
+        have hc:d5CoeffSmooth U (fun p=>d5RectPoincareChar p l):=
+          ⟨(d5PoincareChar_coeffSmooth l).1.mono (Set.subset_univ _),
+            (d5PoincareChar_coeffSmooth l).2.mono (Set.subset_univ _)⟩
+        have hc':d5CRSmooth (U×ˢV) (fun q:PV×PV=>d5RectPoincareChar q.1 l):=
+          d5CR_mono (d5CR_parameter_scalar (V:=PV) hU hc) (fun _ h=>⟨h.1,Set.mem_univ _⟩)
+        unfold B d5JetCRSmooth
+        simp only [d5JetUnpack_algMap]
+        exact ⟨hc',d5CR_const _ 0,d5CR_const _ 0⟩
+      have hF:d5JetCRSmooth (U×ˢV) F:=hf.1 i k
+      have he (q:PV×PV) (hq:q∈U×ˢV):F (q.1,q.2+l.val)=(A q*B q)*F q:=
+        congrFun (hf.2.2.2 q.1 hq.1 i q.2 l) k
+      change G' (w+l.val)*d5JetParamTranslate v F (p+s,w+l.val)=
+        (d5ThetaJet l w*algebraMap ℂ d5JetRing (d5RectPoincareChar p l))*
+          (G' w*d5JetParamTranslate v F (p+s,w))
+      rw [←d5JetParamTranslate_shift_fiber l.val v hU hV hF (p+s) w hp hw',
+        d5JetParamTranslate_congr v (hU.prod hV) he (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),
+        d5JetParamTranslate_mul v (hU.prod hV) (d5JetCR_mul (hU.prod hV) hA hB) hF (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),
+        d5JetParamTranslate_mul v (hU.prod hV) hA hB (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),
+        d5JetParamTranslate_fixed v hU hV (fun w _=>d5ThetaJet_smooth l w) hp hw]
+      rw [show G' (w+l.val)*(d5ThetaJet l w*d5JetParamTranslate v B (p+s,w)*
+        d5JetParamTranslate v F (p+s,w))=d5ThetaJet l w*
+          (G' (w+l.val)*d5JetParamTranslate v B (p+s,w))*d5JetParamTranslate v F (p+s,w) by ring,
+        d5MovingPeriod_gauge_jet a b p w l]
+      ring
+    · have hw':w+l.val∉d5ActualJetCoverSet D i:=fun h=>hw ((d5ActualJet_cover_shift D i w l).mp h)
+      funext k
+      have he:=d5JetParamTranslate_slice_zero v hU (p+s) w hp
+        (f:=fun q=>f q.1 i q.2 k) (fun q hq=>congrFun (hf.2.1 q hq i w hw) k)
+      have he':=d5JetParamTranslate_slice_zero v hU (p+s) (w+l.val) hp
+        (f:=fun q=>f q.1 i q.2 k) (fun q hq=>congrFun (hf.2.1 q hq i _ hw') k)
+      simp [d5MovingFamilyTranslate,he,he']
+
+end ActualMovingFamilyTranslation
+
+
+section ActualMovingFamilyTranslationOperators
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+local notation "G'" => d5MovingDualGaugeJet (-b)
+set_option maxHeartbeats 1800000
+
+omit [Fintype I] in
+private theorem d5MovingFamilyTranslate_D {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing} (hf:d5ActualDualJetFamilyOK D U f)
+    (j:Fin 3) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5ActualDualJetD D j (d5MovingFamilyTranslate a b f) p=
+      d5MovingFamilyTranslate a b (d5ActualDualJetD D j f) p:=by
+  funext i w k
+  let V:=d5ActualJetCoverSet D i
+  have hV:IsOpen V:=d5ActualJetCoverSet_open D i
+  by_cases hw:w∈V
+  · let F:=fun q:PV×PV=>f q.1 i q.2 k
+    have hF:d5JetCRSmooth (U×ˢV) F:=hf.1 i k
+    have hE:d5JetCRSmooth (U×ˢV) (d5JetParamTranslate v F):=
+      d5JetParamTranslate_smooth v (hU.prod hV) hF
+    have hslice:d5JetSmoothAt (fun z=>d5JetParamTranslate v F (p+s,z)) w:=
+      d5JetCR_slice hU hV hE (p+s) w hp hw
+    rw [d5ActualDualJetD,ite_eq_left hw]
+    change d5JetRelativeD j (fun z=>G' z*d5JetParamTranslate v F (p+s,z)) w=
+      G' w*d5JetParamTranslate v (fun q=>(d5ActualDualJetD D j f q.1 i q.2) k) (p+s,w)
+    rw [d5JetRelativeD_leibniz j (d5MovingDualGaugeJet_smooth (-b) w) hslice,
+      d5MovingDualGaugeJet_closed,mul_zero,add_zero]
+    have he (q:PV×PV) (hq:q∈U×ˢV):
+        (d5ActualDualJetD D j f q.1 i q.2) k=
+          d5JetRelativeD j (fun z=>F (q.1,z)) q.2:=by rw [d5ActualDualJetD,ite_eq_left hq.2];rfl
+    rw [d5JetParamTranslate_congr v (hU.prod hV) he (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),
+      d5JetParamTranslate_relativeD v j (hU.prod hV) hF (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩)]
+  · rw [d5ActualDualJetD,ite_eq_right hw]
+    change (0:d5JetRing)=G' w*d5JetParamTranslate v (fun q=>d5ActualDualJetD D j f q.1 i q.2 k) (p+s,w)
+    rw [d5JetParamTranslate_slice_zero v hU (p+s) w hp
+      (fun q _=>by rw [d5ActualDualJetD,ite_eq_right hw];rfl),mul_zero]
+
+omit [Fintype I] in
+private theorem d5MovingFamilyTranslate_add {U:Set PV} (hU:IsOpen U)
+    {f g:PV→I→PV→Fin 4→d5JetRing}
+    (hf:d5ActualDualJetFamilyOK D U f) (hg:d5ActualDualJetFamilyOK D U g)
+    (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5MovingFamilyTranslate a b (f+g) p=
+      d5MovingFamilyTranslate a b f p+d5MovingFamilyTranslate a b g p:=by
+  funext i w k
+  let V:=d5ActualJetCoverSet D i
+  by_cases hw:w∈V
+  · simp only [d5MovingFamilyTranslate,Pi.add_apply]
+    rw [d5JetParamTranslate_add v (hU.prod (d5ActualJetCoverSet_open D i))
+      (hf.1 i k) (hg.1 i k) (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),mul_add]
+  · have hf0 (q:PV) (hq:q∈U):f q i w k=0:=congrFun (hf.2.1 q hq i w hw) k
+    have hg0 (q:PV) (hq:q∈U):g q i w k=0:=congrFun (hg.2.1 q hq i w hw) k
+    simp only [d5MovingFamilyTranslate,Pi.add_apply]
+    rw [d5JetParamTranslate_slice_zero v hU (f:=fun q=>f q.1 i q.2 k) (p+s) w hp hf0,
+      d5JetParamTranslate_slice_zero v hU (f:=fun q=>g q.1 i q.2 k) (p+s) w hp hg0,
+      d5JetParamTranslate_slice_zero v hU (p+s) w hp (fun q hq=>by rw [hf0 q hq,hg0 q hq,zero_add]),
+      mul_zero,add_zero]
+
+omit [Fintype I] in
+private theorem d5MovingFamilyTranslate_scalar {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing} (hf:d5ActualDualJetFamilyOK D U f)
+    (c:PV→d5JetRing) (hc:∀ _w:PV,d5JetCRSmooth (U×ˢ(Set.univ:Set PV)) (fun q=>c q.1))
+    (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5MovingFamilyTranslate a b (fun q=>c q • f q) p=
+      d5JetParamTranslate v (fun q:PV×PV=>c q.1) (p+s,0) • d5MovingFamilyTranslate a b f p:=by
+  funext i w k
+  let V:=d5ActualJetCoverSet D i
+  by_cases hw:w∈V
+  · have hc':d5JetCRSmooth (U×ˢV) (fun q:PV×PV=>c q.1):=
+      ⟨d5CR_mono (hc w).1 (fun _ h=>⟨h.1,Set.mem_univ _⟩),
+        d5CR_mono (hc w).2.1 (fun _ h=>⟨h.1,Set.mem_univ _⟩),
+        d5CR_mono (hc w).2.2 (fun _ h=>⟨h.1,Set.mem_univ _⟩)⟩
+    have hEq:d5JetParamTranslate v (fun q:PV×PV=>c q.1) (p+s,w)=
+      d5JetParamTranslate v (fun q:PV×PV=>c q.1) (p+s,0):=by
+      have he:=d5JetParamTranslate_shift_fiber w v hU isOpen_univ (hc w) (p+s) 0 hp
+        (Set.mem_univ _)
+      simpa only [zero_add] using he.symm
+    simp only [d5MovingFamilyTranslate,Pi.smul_apply,smul_eq_mul]
+    rw [d5JetParamTranslate_mul v (hU.prod (d5ActualJetCoverSet_open D i)) hc' (hf.1 i k) (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩),hEq]
+    ring
+  · have hf0 (q:PV) (hq:q∈U):f q i w k=0:=congrFun (hf.2.1 q hq i w hw) k
+    simp only [d5MovingFamilyTranslate,Pi.smul_apply,smul_eq_mul]
+    rw [d5JetParamTranslate_slice_zero v hU (f:=fun q=>f q.1 i q.2 k) (p+s) w hp hf0,
+      d5JetParamTranslate_slice_zero v hU (p+s) w hp (fun q hq=>by rw [hf0 q hq,mul_zero]),
+      mul_zero,mul_zero]
+
+end ActualMovingFamilyTranslationOperators
+
+
+section ActualMovingFamilyInverse
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+local notation "G" => d5MovingDualGaugeJet b
+local notation "G'" => d5MovingDualGaugeJet (-b)
+set_option maxHeartbeats 1800000
+
+private theorem d5MovingDualPeriod_neg (t:ℂ):
+    d5MovingDualPeriodB t (-a) (-b)= -d5MovingDualPeriodB t a b:=by
+  unfold d5MovingDualPeriodB
+  simp only [Matrix.mulVec_neg,Pi.neg_apply,Int.cast_neg,←Pi.neg_def,←neg_add,smul_neg]
+
+private theorem d5DualPeriodVelocity_neg:
+    d5DualPeriodVelocity (-b)= -d5DualPeriodVelocity b:=by
+  unfold d5DualPeriodVelocity
+  simp only [Matrix.mulVec_neg,Pi.neg_apply,Int.cast_neg,←Pi.neg_def,smul_neg]
+
+omit [Fintype I] in
+private theorem d5MovingFamilyTranslate_inverse {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing} (hf:d5ActualDualJetFamilyOK D U f)
+    (p:PV) (hp:p∈U):
+    d5MovingFamilyTranslate (-a) (-b) (d5MovingFamilyTranslate a b f) p=f p:=by
+  let W:=d5ParamShiftDomain s U
+  let q:=p-s
+  have hq:q∈W:=by change p-s+s∈U;simpa
+  have hq':q+s=p:=sub_add_cancel _ _
+  have hW:IsOpen W:=d5ParamShiftDomain_open s hU
+  funext i w k
+  let V:=d5ActualJetCoverSet D i
+  have hV:IsOpen V:=d5ActualJetCoverSet_open D i
+  change d5MovingDualGaugeJet (-(-b)) w*
+    d5JetParamTranslate (d5DualPeriodVelocity (-b))
+      (fun z=>G' z.2*d5JetParamTranslate v (fun x=>f x.1 i x.2 k) (z.1+s,z.2))
+      (p+d5MovingDualPeriodB 0 (-a) (-b),w)=_
+  rw [neg_neg,d5DualPeriodVelocity_neg,d5MovingDualPeriod_neg,←sub_eq_add_neg]
+  by_cases hw:w∈V
+  · let F:=fun x:PV×PV=>f x.1 i x.2 k
+    have hF:d5JetCRSmooth (U×ˢV) F:=hf.1 i k
+    have hA:d5JetCRSmooth (W×ˢV) (fun z=>G' z.2):=
+      d5JetCR_fixed hW hV (fun z _=>d5MovingDualGaugeJet_smooth (-b) z)
+    have hB:d5JetCRSmooth (W×ˢV) (fun z=>d5JetParamTranslate v F (z.1+s,z.2)):=
+      d5JetCR_shift_parameter s hU hV (d5JetParamTranslate_smooth v (hU.prod hV) hF)
+    change G w*d5JetParamTranslate (-v)
+      (fun z=>G' z.2*d5JetParamTranslate v F (z.1+s,z.2)) (q,w)=_
+    rw [d5JetParamTranslate_mul (-v) (hW.prod hV) hA hB ⟨hq,hw⟩,
+      d5JetParamTranslate_fixed (-v) hW hV (fun z _=>d5MovingDualGaugeJet_smooth (-b) z) hq hw,
+      d5JetParamTranslate_shift s (-v) hU hV (d5JetParamTranslate_smooth v (hU.prod hV) hF) ⟨hq,hw⟩,
+      hq',d5JetParamTranslate_inverse v (hU.prod hV) hF ⟨hp,hw⟩,←mul_assoc,
+      d5MovingDualGaugeJet_inverse,one_mul]
+  · have hf0:∀ z∈U,f z i w k=0:=fun z hz=>congrFun (hf.2.1 z hz i w hw) k
+    have he:∀ z∈W,G' w*d5JetParamTranslate v (fun x=>f x.1 i x.2 k) (z+s,w)=0:=by
+      intro z hz
+      rw [d5JetParamTranslate_slice_zero v hU (z+s) w hz hf0,mul_zero]
+    change G w*d5JetParamTranslate (-v)
+      (fun z=>G' z.2*d5JetParamTranslate v (fun x=>f x.1 i x.2 k) (z.1+s,z.2)) (q,w)=_
+    rw [d5JetParamTranslate_slice_zero (-v) hW q w hq he,mul_zero,hf0 p hp]
+
+end ActualMovingFamilyInverse
+
+
+section ActualCentralFamilyTranslation
+
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+variable (D:d5ActualExtensionJetData I) (a b:Fin 3→ℤ)
+local notation "CD" => D.toCentralCechFrameData
+local notation "s" => d5MovingDualPeriodB 0 a b
+local notation "v" => d5DualPeriodVelocity b
+set_option synthInstance.maxHeartbeats 200000
+set_option maxHeartbeats 1800000
+
+omit [Fintype I] in
+private theorem d5MovingFamilyTranslate_congr {U:Set PV} (hU:IsOpen U)
+    {f g:PV→I→PV→Fin 4→d5JetRing}
+    (hf:d5ActualDualJetFamilyOK D U f) (hg:d5ActualDualJetFamilyOK D U g)
+    (h:∀ p∈U,f p=g p) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5MovingFamilyTranslate a b f p=d5MovingFamilyTranslate a b g p:=by
+  funext i w k
+  let V:=d5ActualJetCoverSet D i
+  by_cases hw:w∈V
+  · unfold d5MovingFamilyTranslate
+    rw [d5JetParamTranslate_congr v (hU.prod (d5ActualJetCoverSet_open D i))
+      (fun q hq=>congrFun (congrFun (congrFun (h q.1 hq.1) i) q.2) k) (show (p+s,w)∈U×ˢV from ⟨hp,hw⟩)]
+  · unfold d5MovingFamilyTranslate
+    rw [d5JetParamTranslate_slice_zero v hU (p+s) w hp (fun q hq=>congrFun (hf.2.1 q hq i w hw) k),
+      d5JetParamTranslate_slice_zero v hU (p+s) w hp (fun q hq=>congrFun (hg.2.1 q hq i w hw) k)]
+
+private def d5CentralFamilyTranslate (f:PV→I→PV→Fin 4→d5JetRing):PV→I→PV→Fin 4→d5JetRing:=
+  d5ActualDualJetCentralize D (d5MovingFamilyTranslate a b (d5ActualDualJetMoving D f))
+
+omit [Fintype I] in
+private theorem d5CentralFamilyTranslate_OK {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing} (hf:d5CentralDualJetFamilyOK CD U f):
+    d5CentralDualJetFamilyOK CD (d5ParamShiftDomain s U) (d5CentralFamilyTranslate D a b f):=
+  d5ActualDualJetCentralize_OK D (d5ParamShiftDomain_open s hU)
+    (d5MovingFamilyTranslate_OK D a b hU (d5ActualDualJetMoving_OK D hU hf))
+
+private def d5OpenCentralJetFamily.translate {U:Set PV} (hU:IsOpen U)
+    (F:d5OpenCentralJetFamily CD U):d5OpenCentralJetFamily CD (d5ParamShiftDomain s U):=
+  ⟨d5CentralFamilyTranslate D a b F.f,d5CentralFamilyTranslate_OK D a b hU F.ok⟩
+
+omit [Fintype I] in
+private theorem d5CentralFamilyTranslate_congr {U:Set PV} (hU:IsOpen U)
+    {f g:PV→I→PV→Fin 4→d5JetRing} (hf:d5CentralDualJetFamilyOK CD U f)
+    (hg:d5CentralDualJetFamilyOK CD U g) (h:∀ p∈U,f p=g p) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5CentralFamilyTranslate D a b f p=d5CentralFamilyTranslate D a b g p:=by
+  unfold d5CentralFamilyTranslate
+  apply d5ActualDualJetCentralize_local
+  exact d5MovingFamilyTranslate_congr D a b hU (d5ActualDualJetMoving_OK D hU hf)
+    (d5ActualDualJetMoving_OK D hU hg) (fun q hq=>by unfold d5ActualDualJetMoving;rw [h q hq]) p hp
+
+omit [Fintype I] in
+private theorem d5CentralFamilyTranslate_D {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing} (hf:d5CentralDualJetFamilyOK CD U f)
+    (j:Fin 3) (p:PV) (hp:p∈d5ParamShiftDomain s U):
+    d5CentralFamilyTranslate D a b (d5ConjugatedRelativeJetFun D j f) p=
+      d5ConjugatedRelativeJetFun D j (d5CentralFamilyTranslate D a b f) p:=by
+  let W:=d5ParamShiftDomain s U
+  let hW:=d5ParamShiftDomain_open s hU
+  let F:=d5ActualDualJetMoving D f
+  let hF:=d5ActualDualJetMoving_OK D hU hf
+  let G:=d5ActualDualJetD D j F
+  let hG:=d5ActualDualJetD_OK D hU j hF
+  let G':=d5ActualDualJetMoving D (d5ConjugatedRelativeJetFun D j f)
+  have hG':d5ActualDualJetFamilyOK D U G':=
+    d5ActualDualJetMoving_OK D hU (d5ConjugatedRelativeJetFun_OK D j hU hf)
+  let T:=d5MovingFamilyTranslate a b F
+  let hT:=d5MovingFamilyTranslate_OK D a b hU hF
+  have e1:d5MovingFamilyTranslate a b G' p=d5MovingFamilyTranslate a b G p:=
+    d5MovingFamilyTranslate_congr D a b hU hG' hG
+      (fun q hq=>d5ActualDualJetMoving_centralize D hG q hq) p hp
+  have e2:d5MovingFamilyTranslate a b G p=d5ActualDualJetD D j T p:=
+    (d5MovingFamilyTranslate_D D a b hU hF j p hp).symm
+  have e3:d5ActualDualJetD D j T p=
+      d5ActualDualJetD D j (d5ActualDualJetMoving D (d5ActualDualJetCentralize D T)) p:=
+    d5ActualDualJetD_local D j _ _ p (d5ActualDualJetMoving_centralize D hT p hp).symm
+  exact d5ActualDualJetCentralize_local D _ _ p (e1.trans (e2.trans e3))
+
+omit [Fintype I] in
+private theorem d5CentralFamilyTranslate_inverse {U:Set PV} (hU:IsOpen U)
+    {f:PV→I→PV→Fin 4→d5JetRing} (hf:d5CentralDualJetFamilyOK CD U f) (p:PV) (hp:p∈U):
+    d5CentralFamilyTranslate D (-a) (-b) (d5CentralFamilyTranslate D a b f) p=f p:=by
+  let W:=d5ParamShiftDomain s U
+  let hW:=d5ParamShiftDomain_open s hU
+  let F:=d5ActualDualJetMoving D f
+  let hF:=d5ActualDualJetMoving_OK D hU hf
+  let T:=d5MovingFamilyTranslate a b F
+  let hT:=d5MovingFamilyTranslate_OK D a b hU hF
+  let TT:=d5ActualDualJetMoving D (d5CentralFamilyTranslate D a b f)
+  have hTT:d5ActualDualJetFamilyOK D W TT:=
+    d5ActualDualJetMoving_OK D hW (d5CentralFamilyTranslate_OK D a b hU hf)
+  have hpW:p∈d5ParamShiftDomain (d5MovingDualPeriodB 0 (-a) (-b)) W:=by
+    unfold d5ParamShiftDomain W
+    change p+d5MovingDualPeriodB 0 (-a) (-b)+s∈U
+    rwa [d5MovingDualPeriod_neg,neg_add_cancel_right]
+  have e:d5MovingFamilyTranslate (-a) (-b) TT p=d5MovingFamilyTranslate (-a) (-b) T p:=
+    d5MovingFamilyTranslate_congr D (-a) (-b) hW hTT hT
+      (fun q hq=>d5ActualDualJetMoving_centralize D hT q hq) p hpW
+  exact (d5ActualDualJetCentralize_local D _ _ p
+    (e.trans (d5MovingFamilyTranslate_inverse D a b hU hF p hp))).trans
+    (d5ActualDualJetCentralize_moving D hf p hp)
+
+end ActualCentralFamilyTranslation
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
