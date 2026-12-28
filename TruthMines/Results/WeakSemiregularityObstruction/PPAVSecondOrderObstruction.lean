@@ -39016,9 +39016,9 @@ private theorem d5RelativeFamilyTriple.rep (p:PV) (v:d5Triple (d5Triple (CM p)))
     d5OpenCentralJetFamily.restrict_germ CD hW,hF,hG,hH]
   exact (d5TripleTranspose (R:=RR p)).apply_symm_apply v
 
+omit [Fintype I] in
 /-- A germ closed in degree two is represented by a genuinely closed
 family of cochains on some open neighbourhood. -/
-omit [Fintype I] in
 private theorem d5RelativeFamilyTriple.closed_near {U:Set PV} (hU:IsOpen U)
     (F:d5RelativeFamilyTriple D U) (p:PV) (hp:p∈U)
     (hc:d5RelativeKoszul2 D p (F.germAt D hU p hp)=0):
