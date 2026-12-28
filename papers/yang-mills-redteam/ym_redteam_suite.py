@@ -17866,8 +17866,9 @@ def _load_frontier_foils():
             run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit as _f51,
             run_foil52_gear3_abs1045_marked_cubes_and_gear1_bare_foils_cylinder_negmodes_ternary_audit as _f52,
             run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit as _f53,
+            run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit as _f54,
         )
-        return _f47, _f48, _f49, _f50, _f51, _f52, _f53
+        return _f47, _f48, _f49, _f50, _f51, _f52, _f53, _f54
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils", p)
@@ -17882,6 +17883,7 @@ def _load_frontier_foils():
             mod.run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit,
             mod.run_foil52_gear3_abs1045_marked_cubes_and_gear1_bare_foils_cylinder_negmodes_ternary_audit,
             mod.run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit,
+            mod.run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit,
         )
 
 
@@ -17893,11 +17895,12 @@ def _load_frontier_foils():
     run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit,
     run_foil52_gear3_abs1045_marked_cubes_and_gear1_bare_foils_cylinder_negmodes_ternary_audit,
     run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit,
+    run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit,
 ) = _load_frontier_foils()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
-    """Executes all 53 red-team foil engines (RT-1 through RT-190) and verifies every invariant assertion."""
+    """Executes all 54 red-team foil engines (RT-1 through RT-195) and verifies every invariant assertion."""
     t0 = time.time()
 
     # Unit self-checks: quaternion algebra, tree-kernel normalization, zero-action twist-eater
@@ -17967,6 +17970,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     foil51 = run_foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit()
     foil52 = run_foil52_gear3_abs1045_marked_cubes_and_gear1_bare_foils_cylinder_negmodes_ternary_audit()
     foil53 = run_foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit()
+    foil54 = run_foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit()
 
     # Invariant Red-Team Assertions:
     # Foil 1: 4D U(1) has nonzero charged dephasing (>0.14) AND negative Wilson-flow shift (<0)
@@ -19058,9 +19062,22 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f53_190["empty_odd_w_and_p_1050"][0] < 1.00973 and f53_190["empty_odd_w_and_p_1050"][1] <= 0.001271
     assert f53_190["J_31938_and_3208"][0] < 0.00427 and f53_190["J_31938_and_3208"][1] < 0.00481
     assert f53_190["M_over_g2_vs_K_1050"][0] < f53_190["M_over_g2_vs_K_1050"][1] and f53_190["sheet_parity_1050_log10"] < -25.67
+    # Foil 54 (RT-191..RT-195) spin-1 1.1529 & filter31 dual repair, Claim 2 orbit counterexample & Agmon-Hardy/BPST/Noether, Gear 2 M<=0.067161, and Gear 1 irregular weak window & (3,4,5) mesh checks
+    f54_191 = foil54["rt191_spin1_11529_and_filter31_repair"]
+    f54_192 = foil54["rt192_claim2_orbit_counterexample_and_agmon_bpst_noether"]
+    f54_193 = foil54["rt193_halfmesh_chiral_m067161"]
+    f54_194 = foil54["rt194_irregular_first_obs_and_weak_window_root"]
+    f54_195 = foil54["rt195_anisotropy_345_mesh_and_separated_insertions"]
+    assert f54_191["induced_edge_ie_exact_match"][0] == f54_191["induced_edge_ie_exact_match"][1]
+    assert f54_191["filter31_dual_zy_vs_ub"][0] <= f54_191["filter31_dual_zy_vs_ub"][1] and f54_191["terminal_law_D_115125_and_11529"][0] < 0.00942
+    assert abs(f54_192["central_inv_ad_diff"] - (-1.241299e-6)) < 2e-11 and f54_192["symmetrized_rl_invariance_err"] < 1e-13
+    assert f54_192["agmon_r_lt_7_reps_and_min_slack"] == [261, 20213] and f54_192["bpst_R20_curv_ub"] < 1.5
+    assert f54_193["cert_067161_vs_067162"][0] < 1.0 < f54_193["cert_067161_vs_067162"][1]
+    assert abs(f54_194["ragged_D_times_Herr_128_256"][0] - 0.935) < 1e-3 and abs(f54_194["tau_star_and_slope"][1] - 22.042892274000668) < 1e-11
+    assert f54_195["metric_weyl_vs_hodge_foil"][2] == 1.0 and f54_195["separated_contact_tail_log10"] < -50.0
 
     return {
-        "status": "ALL_53_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_54_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19115,6 +19132,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil51_gear1_doubletwist_5pi4_24_quarter_power_fisher_gear3_diag_ext_and_gear2_m0430_audit": foil51,
         "foil52_gear3_abs1045_marked_cubes_and_gear1_bare_foils_cylinder_negmodes_ternary_audit": foil52,
         "foil53_gear3_open_pins_interaction_ball_1050_and_gear1_all_periods_center_conv_strip_del_diag_audit": foil53,
+        "foil54_gear3_spin1_11529_filter31_repair_claim2_orbit_agmon_gear2_m067161_and_gear1_irregular_345_audit": foil54,
     }
 
 
