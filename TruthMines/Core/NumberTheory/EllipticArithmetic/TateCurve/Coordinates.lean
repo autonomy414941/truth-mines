@@ -1,17 +1,15 @@
 module
 
-public import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-public import TruthMines.Results.MultiplicativeBsdRegulator.PadicTateCurve
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Padic
 
 set_option autoImplicit false
 
 /-!
-# Canonical Tate Scaling Isomorphism, Analytic `(tateX, tateY, tateZeta)` Series, and Ultrametric Torsion Integrality
+# Canonical Tate Scaling Isomorphism, Analytic `(tateX, tateY, tateZeta)` Series, and Ultrametric Kernel Estimates
 
-Building directly on `TruthMines.Results.MultiplicativeBsdRegulator.PadicTateCurve`, this module constructs
+Building directly on `TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Padic`, this module constructs
 over any complete nonarchimedean (ultrametric) normed field `K` (`[CharZero K]`, covering `ℚ_[p]`
 and `ℂ_[p]` for **all** primes `p ≥ 2` without excluding `p = 2` or `p = 3`):
 
@@ -19,8 +17,9 @@ and `ℂ_[p]` for **all** primes `p ≥ 2` without excluding `p = 2` or `p = 3`)
    (`tateVariableChange_smul_eq`, `map_tateScalingSq`)**:
    - Proves `‖(tateWeierstrassCurve q).c₆‖ = 1` (`‖q‖ < 1`) and nonvanishing of `(tateWeierstrassCurve q).c₄`
      and `(tateWeierstrassCurve q).c₆`.
-   - For every elliptic curve `W / K` with multiplicative reduction `hW : 1 < ‖W.j‖`, defines the
-     canonical scaling square `tateScalingSq W hW ∈ Kˣ`, constructs the explicit
+   - For every elliptic curve `W / K` with `hW : 1 < ‖W.j‖` (the potentially multiplicative condition over local fields), defines the
+     canonical scaling square `tateScalingSq W hW : K` and proves its nonvanishing.
+     It constructs the explicit
      `WeierstrassCurve.VariableChange K` (`tateVariableChange W u`) for every square root
      `u² = tateScalingSq W hW`, and proves compatibility with isometric field embeddings
      (`map_tateScalingSq`).
@@ -33,11 +32,19 @@ and `ℂ_[p]` for **all** primes `p ≥ 2` without excluding `p = 2` or `p = 3`)
 3. **Roquette–Tate Kernel Truncation (`tateZetaKernel_sub_poly_eq`)**:
    - Establishes the finite geometric truncation identity `tateZetaKernel_sub_poly_eq` used in the
      Roquette–Tate logarithmic derivative and cubic curve identity engine.
+
+The coordinate kernels and the series definitions are also used over the
+complex numbers. Their algebraic inversion identities and the bilateral
+reindexing theorem under explicit summability hypotheses do not require
+an ultrametric norm. The convergence and norm estimates established here
+use the stated nonarchimedean hypotheses; the complex applications
+establish their own convergence.
+
 -/
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.MultiplicativeBsdRegulator
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 open Filter Topology
 open scoped BigOperators NNReal
@@ -93,7 +100,8 @@ theorem norm_tateWeierstrassCurve_c6 {q : K} (hq : ‖q‖ < 1) :
     refine lt_of_le_of_lt ((IsUltrametricDist.norm_add_le_max _ _).trans ?_) hq
     rw [norm_neg]
     exact max_le h72 h864
-  simpa only [norm_neg, norm_one] using ultrametric_norm_add_eq_left_of_lt hdiff
+  simpa only [norm_neg, norm_one] using
+    (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hdiff.ne').trans (max_eq_left hdiff.le)
 
 omit [CompleteSpace K] in
 theorem tateWeierstrassCurve_c6_ne_zero {q : K} (hq : ‖q‖ < 1) :
@@ -135,7 +143,9 @@ theorem weierstrass_c6_ne_zero_of_one_lt_norm [CharZero K] (W : WeierstrassCurve
 
 /-- Canonical squared Tate scaling parameter
 `γ_Tate(W) = (W.c₄ * E_{q_W}.c₆) / (W.c₆ * E_{q_W}.c₄) = -(W.c₄ * E₆(q_W)) / (W.c₆ * E₄(q_W)) ∈ K`
-for any elliptic curve `W / K` with multiplicative reduction `1 < ‖W.j‖`. -/
+for any elliptic curve `W / K` with `1 < ‖W.j‖`. This is the potentially
+multiplicative condition over local fields; the scaling gives a same-field
+variable change when its square root belongs to `K`. -/
 def tateScalingSq (W : WeierstrassCurve K) [W.IsElliptic] (hW : 1 < ‖W.j‖) : K :=
   (W.c₄ * (tateWeierstrassCurve (tatePeriodOf hW)).c₆) /
     (W.c₆ * (tateWeierstrassCurve (tatePeriodOf hW)).c₄)
@@ -379,12 +389,6 @@ theorem tateYKernel_inv_add_tateYKernel_add_tateXKernel (v : K) :
   field_simp [h1]
   ring
 
-omit [CompleteSpace K] in
-theorem norm_one_sub_eq_one_of_lt_one {v : K} (hv : ‖v‖ < 1) :
-    ‖(1 : K) - v‖ = 1 := by
-  simpa only [norm_one] using ultrametric_norm_sub_eq_left_of_lt (a := (1 : K)) (b := v)
-    (by simpa only [norm_one] using hv)
-
 omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem norm_tateZetaKernel_of_norm_one_sub {v : K} (h : ‖(1 : K) - v‖ = 1) :
     ‖tateZetaKernel v‖ = ‖v‖ := by
@@ -404,11 +408,6 @@ omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem norm_tateYKernel_inv_of_norm_one_sub {v : K} (h : ‖(1 : K) - v‖ = 1) :
     ‖tateYKernel v⁻¹‖ = ‖v‖ := by
   rw [tateYKernel_inv_eq, norm_neg, norm_div, norm_pow, h, one_pow, div_one]
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-theorem tsum_eq_zero_add_of_summable {f : ℕ → K} (hf : Summable (fun n ↦ f (n + 1))) :
-    (∑' n : ℕ, f n) = f 0 + ∑' n : ℕ, f (n + 1) :=
-  (HasSum.zero_add (f := f) hf.hasSum).tsum_eq
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem tendsto_norm_q_pow_succ_mul {q : K} (hq : ‖q‖ < 1) (w : K) :
@@ -458,8 +457,11 @@ theorem summable_tateYKernel_inv_shift {q : K} (hq : ‖q‖ < 1) (w : K) :
   filter_upwards [eventually_norm_q_pow_mul_lt_one hq w] with n hn
   rw [norm_tateYKernel_inv_of_norm_one_sub (norm_one_sub_eq_one_of_lt_one hn), norm_mul, norm_pow]
 
-/-- Bilateral `q`-orbit sum `F(u) + ∑_{n ≥ 1} (F(q^n u) + F(q^{-n} u))` represented via one-sided
-`ℕ`-series so ultrametric summability holds unconditionally for `‖q‖ < 1`. -/
+/-- Bilateral orbit expression `F(u) + ∑_{n ≥ 1} (F(q^n u) + F(q^{-n} u))`,
+represented by a one-sided `ℕ`-series. The preceding estimates prove
+summability for the Tate coordinate kernels in the ultrametric setting
+when `‖q‖ < 1`. For a general kernel `F`, the reindexing theorems
+below explicitly require summability of both shifted tails. -/
 def bilateralTateSum (F : K → K) (u q : K) : K :=
   F u + ∑' n : ℕ, (F (q ^ (n + 1) * u) + F (q ^ (n + 1) * u⁻¹)⁻¹)
 
@@ -476,7 +478,7 @@ theorem bilateralTateSum_q_mul {F : K → K} {u q : K} (hq0 : q ≠ 0)
     have hsum1 : Summable (fun n : ℕ ↦ F (q ^ (n + 1 + 1) * u)) := by
       rw [hpos_shift]
       exact hpos (q * u)
-    rw [tsum_eq_zero_add_of_summable (f := fun n : ℕ ↦ F (q ^ (n + 1) * u)) hsum1,
+    rw [tsum_eq_zero_add' (f := fun n : ℕ ↦ F (q ^ (n + 1) * u)) hsum1,
       zero_add, pow_one, hpos_shift]
   have hneg_shift : (fun n : ℕ ↦ F (q ^ (n + 1 + 1) * (q * u)⁻¹)⁻¹) =
       (fun n : ℕ ↦ F (q ^ (n + 1) * u⁻¹)⁻¹) := by
@@ -492,7 +494,7 @@ theorem bilateralTateSum_q_mul {F : K → K} {u q : K} (hq0 : q ≠ 0)
     have hsum2 : Summable (fun n : ℕ ↦ F (q ^ (n + 1 + 1) * (q * u)⁻¹)⁻¹) := by
       rw [hneg_shift]
       exact hneg u⁻¹
-    rw [tsum_eq_zero_add_of_summable (f := fun n : ℕ ↦ F (q ^ (n + 1) * (q * u)⁻¹)⁻¹) hsum2,
+    rw [tsum_eq_zero_add' (f := fun n : ℕ ↦ F (q ^ (n + 1) * (q * u)⁻¹)⁻¹) hsum2,
       hneg_zero, hneg_shift]
   rw [bilateralTateSum, bilateralTateSum,
     (hpos (q * u)).tsum_add (hneg (q * u)⁻¹), (hpos u).tsum_add (hneg u⁻¹),
@@ -608,9 +610,9 @@ theorem tateZeta_inv [CharZero K] {u q : K} (hq1 : ‖q‖ < 1) (hu0 : u ≠ 0) 
 
 end TateCoordinateAndQuasiPeriodSeries
 
-/-! ## Section 3: Ultrametric Root-of-Unity Separation and Uniform `E_q[N]` Torsion Integrality -/
+/-! ## Section 3: Ultrametric Binomial Estimate and Zeta Kernel Truncation -/
 
-section TorsionIntegrality
+section KernelEstimates
 
 variable {K : Type*} [NormedField K] [IsUltrametricDist K] [CompleteSpace K]
 
@@ -644,20 +646,6 @@ theorem norm_one_sub_pow_sub_linear_le (m : ℕ) {x : K} (hx : ‖x‖ ≤ 1) :
             (IsUltrametricDist.norm_natCast_le_one K m) (sq_nonneg ‖x‖)
         _ = ‖x‖ ^ 2 := one_mul _
 
-omit [CompleteSpace K] in
-/-- Ultrametric `Finset` triangle inequality: `‖∑ i ∈ s, f i‖ ≤ C` whenever `0 ≤ C` and
-`∀ i ∈ s, ‖f i‖ ≤ C`. -/
-theorem ultrametric_norm_sum_le {ι : Type*} (s : Finset ι) (f : ι → K) {C : ℝ} (hC : 0 ≤ C)
-    (hf : ∀ i ∈ s, ‖f i‖ ≤ C) : ‖∑ i ∈ s, f i‖ ≤ C := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using hC
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (IsUltrametricDist.norm_add_le_max _ _).trans
-      (max_le (hf a (Finset.mem_insert_self a s))
-        (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)))
-
 /-- Degree-`M` polynomial truncation `∑_{k = 1}^M v^k` of `tateZetaKernel v = v / (1 - v)`. -/
 def tateZetaKernelPoly (M : ℕ) (v : K) : K :=
   ∑ k ∈ Finset.range M, v ^ (k + 1)
@@ -672,8 +660,8 @@ theorem tateZetaKernel_sub_poly_eq {v : K} (hv1 : (1 : K) - v ≠ 0) (M : ℕ) :
     field_simp [hv1]
     ring
 
-end TorsionIntegrality
+end KernelEstimates
 
-end TruthMines.Results.MultiplicativeBsdRegulator
+end TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 end

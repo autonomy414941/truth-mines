@@ -198,11 +198,11 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
     BSD / subgroup regulators (including proving multiplicative $\operatorname{SL}_2(\mathbb F_\ell)$
     open image over $\mathbb Q$ from scratch in Lean without Faltings or Serre).
 
-## Architecture and proof outline (11 modules)
+## Architecture and proof outline (including shared Tate curve foundations)
 
 1. **$p$-adic Tate curve and Roquette–Tate torsion grid
-   ([`PadicTateCurve.lean`](PadicTateCurve.lean),
-   [`TateUniformizationAndTorsion.lean`](TateUniformizationAndTorsion.lean),
+   ([`Padic.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/Padic.lean),
+   [`Coordinates.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/Coordinates.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
    Constructs the analytic Tate curve $E_q$ ($0 < \|q\|_p < 1$), inverts the $j$-series for
    $\|j(W)\|_p > 1$ to obtain $q_W \in \mathbb Q_p^\times$, and establishes the odd-prime rank-$2$

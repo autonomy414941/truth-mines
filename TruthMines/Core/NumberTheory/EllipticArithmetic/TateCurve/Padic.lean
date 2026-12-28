@@ -17,7 +17,8 @@ Over any complete nonarchimedean (ultrametric) normed field `K` (including `ℚ_
 **all** primes `p ≥ 2`, with no exclusion of `p = 2` or `p = 3`), this module constructs the
 convergent `p`-adic Tate elliptic curve `E_q` (`0 < ‖q‖ < 1`) directly as a genuine Mathlib
 `WeierstrassCurve K` and establishes ultrametric Banach-contraction inversion of the `j`-series for
-every elliptic curve `E` with multiplicative reduction (`1 < ‖E.j‖`):
+every elliptic curve `E` with `1 < ‖E.j‖` (the potentially
+multiplicative condition over local fields):
 
 1. **Integral Tate Coefficient Divisibility (`twelve_dvd_five_cube_add_seven_fifth`)**:
    For every `n : ℕ`, `12 ∣ 5 * n³ + 7 * n⁵`, so both `a₄(q) = -5 s₃(q)` and
@@ -36,7 +37,7 @@ every elliptic curve `E` with multiplicative reduction (`1 < ‖E.j‖`):
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.MultiplicativeBsdRegulator
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 open Filter Topology
 open scoped BigOperators NNReal
@@ -78,33 +79,12 @@ section UltrametricHelpers
 
 variable {K : Type*} [NormedField K] [IsUltrametricDist K]
 
-/-- In any ultrametric normed field, every integer cast has norm `≤ 1`. -/
-theorem norm_intCast_le_one (m : ℤ) : ‖(m : K)‖ ≤ 1 := by
-  cases m with
-  | ofNat k =>
-    simpa only [Int.ofNat_eq_natCast, Int.cast_natCast] using
-      IsUltrametricDist.norm_natCast_le_one K k
-  | negSucc k =>
-    rw [Int.cast_negSucc, norm_neg]
-    exact IsUltrametricDist.norm_natCast_le_one K (k + 1)
-
-/-- Ultrametric isosceles principle: if `‖b‖ < ‖a‖`, then `‖a + b‖ = ‖a‖`. -/
-theorem ultrametric_norm_add_eq_left_of_lt {a b : K} (h : ‖b‖ < ‖a‖) :
-    ‖a + b‖ = ‖a‖ := by
-  apply le_antisymm
-  · exact (IsUltrametricDist.norm_add_le_max a b).trans_eq (max_eq_left h.le)
-  · have ha : ‖a‖ ≤ max ‖a + b‖ ‖-b‖ := by
-      simpa only [add_neg_cancel_right] using IsUltrametricDist.norm_add_le_max (a + b) (-b)
-    rw [norm_neg] at ha
-    rcases le_max_iff.mp ha with hab | hb
-    · exact hab
-    · exact (not_lt_of_ge hb h).elim
-
-/-- Ultrametric isosceles principle for subtraction: if `‖b‖ < ‖a‖`, then `‖a - b‖ = ‖a‖`. -/
-theorem ultrametric_norm_sub_eq_left_of_lt {a b : K} (h : ‖b‖ < ‖a‖) :
-    ‖a - b‖ = ‖a‖ := by
-  rw [sub_eq_add_neg]
-  exact ultrametric_norm_add_eq_left_of_lt ((norm_neg b).trans_lt h)
+/-- The unit difference of an element of norm less than one has norm one. -/
+theorem norm_one_sub_eq_one_of_lt_one {v : K} (hv : ‖v‖ < 1) :
+    ‖(1 : K) - v‖ = 1 := by
+  have h : ‖-v‖ < ‖(1 : K)‖ := by simpa only [norm_neg, norm_one] using hv
+  simpa only [sub_eq_add_neg, norm_one] using
+    (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm h.ne').trans (max_eq_left h.le)
 
 /-- For `‖q‖ < 1` and `n ≥ 1`, `‖1 - q ^ n‖ = 1` and `1 - q ^ n ≠ 0`. -/
 theorem norm_one_sub_pow_eq_one {q : K} (hq : ‖q‖ < 1) {n : ℕ} (hn : 1 ≤ n) :
@@ -112,8 +92,7 @@ theorem norm_one_sub_pow_eq_one {q : K} (hq : ‖q‖ < 1) {n : ℕ} (hn : 1 ≤
   have hpow : ‖q ^ n‖ < 1 := by
     rw [norm_pow]
     exact pow_lt_one₀ (norm_nonneg q) hq (by omega)
-  simpa only [norm_one] using ultrametric_norm_sub_eq_left_of_lt (a := (1 : K)) (b := q ^ n)
-    (by simpa only [norm_one] using hpow)
+  exact norm_one_sub_eq_one_of_lt_one hpow
 
 theorem one_sub_pow_ne_zero {q : K} (hq : ‖q‖ < 1) {n : ℕ} (hn : 1 ≤ n) :
     (1 : K) - q ^ n ≠ 0 := by
@@ -163,7 +142,7 @@ theorem norm_lambertTerm_le (c : ℕ → ℤ) {q : K} (hq : ‖q‖ < 1) {n : �
   have hne0 : n ≠ 0 := by omega
   simp only [lambertTerm, hne0, ↓reduceIte, norm_div, norm_mul, norm_pow,
     norm_one_sub_pow_eq_one hq hn, div_one]
-  exact mul_le_of_le_one_left (pow_nonneg (norm_nonneg q) n) (norm_intCast_le_one (c n))
+  exact mul_le_of_le_one_left (pow_nonneg (norm_nonneg q) n) (IsUltrametricDist.norm_intCast_le_one K (c n))
 
 theorem norm_lambertTerm_sub_le (c : ℕ → ℤ) {q₁ q₂ : K} {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) (hq₁ : ‖q₁‖ ≤ r) (hq₂ : ‖q₂‖ ≤ r) {n : ℕ} (hn : 1 ≤ n) :
@@ -182,7 +161,7 @@ theorem norm_lambertTerm_sub_le (c : ℕ → ℤ) {q₁ q₂ : K} {r : ℝ}
     norm_one_sub_pow_eq_one hlt₂ hn, mul_one, div_one]
   calc ‖(c n : K)‖ * ‖q₁ ^ n - q₂ ^ n‖
       ≤ 1 * (r ^ (n - 1) * ‖q₁ - q₂‖) :=
-        mul_le_mul (norm_intCast_le_one (c n)) (norm_pow_sub_pow_le hr0 hq₁ hq₂ hn)
+        mul_le_mul (IsUltrametricDist.norm_intCast_le_one K (c n)) (norm_pow_sub_pow_le hr0 hq₁ hq₂ hn)
           (norm_nonneg _) zero_le_one
     _ = r ^ (n - 1) * ‖q₁ - q₂‖ := one_mul _
 
@@ -310,10 +289,10 @@ theorem SubQuadraticLip.intCast_mul (m : ℤ) {f : K → K} (hf : SubQuadraticLi
     SubQuadraticLip (fun q ↦ (m : K) * f q) where
   norm_le hq := by
     rw [norm_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (norm_intCast_le_one m)).trans (hf.norm_le hq)
+    exact (mul_le_of_le_one_left (norm_nonneg _) (IsUltrametricDist.norm_intCast_le_one K m)).trans (hf.norm_le hq)
   lip_le {q₁ q₂ r} hr0 hr1 hq₁ hq₂ := by
     rw [← mul_sub, norm_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (norm_intCast_le_one m)).trans
+    exact (mul_le_of_le_one_left (norm_nonneg _) (IsUltrametricDist.norm_intCast_le_one K m)).trans
       (hf.lip_le hr0 hr1 hq₁ hq₂)
 
 theorem SubLinearLip.mul {f g : K → K} (hf : SubLinearLip f) (hg : SubLinearLip g) :
@@ -477,7 +456,8 @@ theorem norm_tateWeierstrassCurve_c4 {q : K} (hq : ‖q‖ < 1) :
           (norm_nonneg _) zero_le_one
       _ = ‖q‖ := one_mul _
       _ < 1 := hq
-  simpa only [norm_one] using ultrametric_norm_sub_eq_left_of_lt hlt
+  apply norm_one_sub_eq_one_of_lt_one
+  simpa only [norm_one] using hlt
 
 omit [CompleteSpace K] in
 theorem norm_tateWeierstrassCurve_c4_cube {q : K} (hq : ‖q‖ < 1) :
@@ -508,7 +488,7 @@ theorem lipschitz_tateWeierstrassCurve_c4_cube {q₁ q₂ : K} {r : ℝ}
         ring
     _ ≤ 1 * ‖tateA4 q₁ - tateA4 q₂‖ := by
         rw [norm_mul]
-        exact mul_le_mul_of_nonneg_right (norm_intCast_le_one (-48)) (norm_nonneg _)
+        exact mul_le_mul_of_nonneg_right (IsUltrametricDist.norm_intCast_le_one K (-48)) (norm_nonneg _)
     _ ≤ ‖q₁ - q₂‖ := by
         rw [one_mul]
         exact norm_lambertSeries_sub_le _ hr0 hr1 hq₁ hq₂
@@ -527,7 +507,7 @@ theorem subLinearLip_one_sub_tateC4_cube :
           ring
       _ ≤ 1 * ‖tateA4 q‖ := by
           rw [norm_mul]
-          exact mul_le_mul_of_nonneg_right (norm_intCast_le_one 48) (norm_nonneg _)
+          exact mul_le_mul_of_nonneg_right (IsUltrametricDist.norm_intCast_le_one K 48) (norm_nonneg _)
       _ ≤ ‖q‖ := by
           rw [one_mul]
           exact norm_lambertSeries_le _ hq
@@ -625,7 +605,7 @@ theorem norm_tateWeierstrassCurve_Δ {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ 
           exact mul_lt_of_lt_one_right hq0 hq1
   have hrew : (tateWeierstrassCurve q).Δ = q + ((tateWeierstrassCurve q).Δ - q) := by ring
   rw [hrew]
-  exact ultrametric_norm_add_eq_left_of_lt hlt
+  exact (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hlt.ne').trans (max_eq_left hlt.le)
 
 theorem tateWeierstrassCurve_Δ_ne_zero {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ < 1) :
     (tateWeierstrassCurve q).Δ ≠ 0 := by
@@ -758,7 +738,9 @@ theorem existsUnique_tatePeriod_of_one_lt_norm {J : K} (hJ : 1 < ‖J‖) :
           exact mul_lt_of_lt_one_right hr0 hr1
   have hq_norm : ‖q‖ = r := by
     rw [← hfix]
-    simpa only [Φ, norm_inv] using ultrametric_norm_sub_eq_left_of_lt hrem_lt
+    have hn : ‖-tateJInvRem q‖ < ‖J⁻¹‖ := by simpa only [norm_neg] using hrem_lt
+    simpa only [Φ, sub_eq_add_neg, norm_inv] using
+      (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hn.ne').trans (max_eq_left hn.le)
   have hq_pos : 0 < ‖q‖ := hq_norm.symm ▸ hr0
   have hseries : tateJInvSeries q = J⁻¹ := by
     have h1 : J⁻¹ - (tateJInvSeries q - q) = q := hfix
@@ -875,4 +857,4 @@ theorem padic_valuation_pos_of_norm_lt_one {q : ℚ_[p]} (hq0 : q ≠ 0) (hq1 : 
 
 end TatePeriodValuation
 
-end TruthMines.Results.MultiplicativeBsdRegulator
+end TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
