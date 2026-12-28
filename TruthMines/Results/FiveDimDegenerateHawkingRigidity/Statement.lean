@@ -659,7 +659,7 @@ end DegenerateHorizonModelOpData
 
 /-- **Headline Claim 2 — Smooth (`C^∞`) Diophantine-Free Off-Horizon 5D `T²` Local Horizon-Collar
 Hawking Rigidity in the Subcritical Twist Regime (`ℬ < 1`, `N = 2`)** (advancing S. Hollands and
-A. Ishibashi, *Commun. Math. Phys.* **291** (2009), 403–441, `arXiv:0809.2659`, Theorem 1 & §4
+A. Ishibashi, *Commun. Math. Phys.* **291** (2009), 443–471, `arXiv:0809.2659`, Theorem 1 & §4
 p. 19 in `C^∞` pure vacuum `Λ = 0` without real analyticity or Diophantine bounds; cf. Y. Zhou,
 `arXiv:2611.11495v2`, Theorem 1.1 under a `Λ > 0` spacelike-graph condition, W. Kamiński and
 A. Szereszewski, `arXiv:2608.30759v1`, Theorem 1 for intrinsic horizon rigidity, and

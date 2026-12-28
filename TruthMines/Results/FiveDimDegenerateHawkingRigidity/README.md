@@ -34,7 +34,7 @@ their flows, rather than asserting that the original coordinate
 rotations are Killing. In particular, the prior existence of affine reslicing does not guarantee its subcriticality.
 
 
-1. **Off-horizon rigidity under strict subcritical twist.**
+**Original Claim 2 — Off-horizon rigidity under strict subcritical twist.**
    `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity`
    assumes the existence of the specified adapted reslicing satisfying
    the strict native lapse–twist inequality. The conclusion is on the
@@ -43,7 +43,7 @@ rotations are Killing. In particular, the prior existence of affine reslicing do
    and two commuting, effective, periodic Killing flows with faithful
    torus action. There is no Diophantine exponent, real analyticity, or
    positive-cosmological-constant graph condition.
-2. **Scalar local continuation threshold.**
+**Original Claim 3 — Scalar local continuation threshold.**
    `Claim.sharp_twist_ratio_degenerate_horizon_unique_continuation_dichotomy`
    concerns the particular characteristic scalar operator with
    **quadratically vanishing radial second-derivative coefficient**
@@ -60,9 +60,15 @@ rotations are Killing. In particular, the prior existence of affine reslicing do
    failure for every critical model, nor uniqueness for rational
    subcritical slopes.
 
-The irrational hypothesis limits the range of the geometric statements.
-In particular, the physical asymptotically normalized extremal
-Myers–Perry family with equal angular velocities is outside that range.
+The irrational hypothesis limits the range of the geometric statement.
+In fact, the whole regular, asymptotically normalized extremal
+five-dimensional Myers–Perry family with two nonzero spins is outside
+that range: the standard horizon angular velocities are
+Ωₐ=a/(r₊²+a²), Ωᵦ=b/(r₊²+b²), and extremality gives r₊²=|ab|
+([arXiv:1310.5716, Appendix C](https://arxiv.org/pdf/1310.5716#page=31)).
+Consequently |Ωₐ|=|Ωᵦ| for both spins nonzero and their slope is ±1.
+This is a paper-level substitution into the usual physical family,
+not an additional formal claim.
 The strict twist condition also rules out a vanishing stationary angular
 generator on the section. The package does not establish applicability
 to a full asymptotically flat black-ring family, boosted Kerr string
@@ -215,6 +221,39 @@ in this submission.
   packaging. Thus the output is not a Killing field only for a
   near-horizon limit or a rescaled coordinate model.
 
+### Short geometric proof map
+
+1. `affineInput_jet_data` (`GivenAffineReslicing5.lean`) and
+   `jet_data_of_affine` supply the intrinsic horizon tensors and all-order jet input
+   in the given affine chart, with irrationality used for full torus invariance.
+2. `NativeHawkingClaim2Packaging5.lean` constructs and propagates the adapted
+   meridian shear, strict twist and stationary preparation on smaller collars.
+3. `nativeIKFrameWave_eq5` and the native curvature bounds identify the genuine
+   wave equation in the stationary moving frame.
+4. `nativeIKTransport_ordinary_energy_le5` and
+   `nativeStationaryBoost_uniform_transport_coefficients5` control all six
+   weighted transport equations; `nativeIKTransport_ordinary_B_energy_le5`
+   controls the separate deformation equation without paying the curvature term.
+5. `nativeHorizonRellichCoercivity5` uses the strict subcritical condition to
+   select the compact-section multiplier constants and positive lower bound.
+6. `nativePreparedIK_cap_estimate5` first fixes the curvature-dependent mean
+   coefficient independently of the small derivative/mass absorption coefficient,
+   then supplies an unbounded sequence of admissible cap parameters using
+   the irrational arithmetic. The orbit zero mode is controlled by the real B field.
+7. `nativeWeightedIK_cutoff_energy5` and `nativePreparedIK_carleman_estimates5`
+   combine the Rellich, wave, transport, zero-mode and cutoff estimates with
+   uniform constants.
+8. `nativeLimit_energy_vanishes5` removes the inner cutoff at fixed parameter
+   using the all-order smooth horizon flatness, then sends the phase parameter
+   to infinity on smaller positive-radius test bands.
+9. `nativePreparedIK_field_vanishes5` instantiates vanishing of the physical
+   deformation and curvature data; the exact stationary Killing and
+   shear inverse steps in `NativePreparedIKKilling5.lean` and
+   `NativeHawkingShearExit5.lean` remove the auxiliary frames.
+10. `nativeHawking_claim2_of_vanishing5` takes the true vanishing theorem and
+    yields the exact original-metric collar and all faithful torus-flow conclusions;
+    `Solution.lean` applies it directly.
+
 ### Core reuse and coordinate interfaces
 
 The frozen definitions `pderiv5`, `christoffel5`, `riemann5`,
@@ -245,7 +284,16 @@ would require a separate exact comparison. We retain the directly
 used coordinate lemmas here and do not claim these classical
 identities as independent new results. There is no parallel new
 Core definition; the public Result statement uses existing
-classical Coordinate primitives.
+classical Coordinate primitives. The intrinsic proof imports a chain
+of the earlier reslicing infrastructure that still supplies the
+genuinely used `metricPair_smooth` in `MeridianShearHorizonData5.lean`.
+In particular the terminal earlier quotient-twist transformation in
+`ReslicingQuotientTwist5.lean` is not invoked by the retained headline.
+Narrowing that chain would require relocating the shared geometric
+lemma and checking all resulting interfaces. We do not claim
+declaration-level minimality of the current import closure. The
+earlier affine-clock existence headline has been removed from the
+submission and its complete proof retained separately.
 
 ### Scalar threshold
 
@@ -266,6 +314,21 @@ operator. This term is not of the allowed form V₀ r∂ᵣ with smooth
 V₀. The point is the threshold under the *weighted* lower-order
 condition, not novelty of Petersen's quadratic radial counterexample.
 
+The model isolates the transverse part of the degenerate rotating-horizon
+principal symbol. At positive r, write t=log r, so r²∂ᵣ²=∂ₜ²−∂ₜ.
+On the real angular covectors proportional to e=(-Ω₂, Ω₁), the singular
+mixed term e⁻ᵗΩ·ξφ drops out. The remaining two-dimensional principal
+quadratic form at the boundary is
+`a(0) ξₜ² + 2 (b(0)·e) ξₜ λ + (eᵀ γInv(0) e) λ²`.
+Its determinant is `a(0)(eᵀ γInv(0) e) − (b(0)·e)²`.
+Thus the twist threshold is motivated by a canonical transverse
+symbol transition, rather than by a freely selected lower-order
+parameter. For irrational Ω the transverse *real* direction is not
+an exact nonzero integer Fourier direction. This is why both the
+subcritical arithmetic analysis and the rounded integer modes in
+the counterexample have to control near-resonances. It does not
+derive an equivalence between the model and every geometric horizon.
+
 The theorem joins
 `RecordMinimizerSaturatedCarleman3.lean`
 (`subcritical_model_unique_continuation3`) with the
@@ -277,22 +340,41 @@ The other two branches construct real Fourier-mode chains, with
 backward Riccati estimates and smooth repair of nodal transitions;
 the potential is shown smooth at the zeros and flat at the
 degenerate boundary. Nontriviality is proved arbitrarily near that
-boundary. `criticalModel3` and `criticalModel3_twist` in
+boundary. The known noncharacteristic annular counterexamples
+motivate this mechanism but do not by themselves establish the
+needed uniform control for the specified variable radial
+coefficient functions, rounded periodic frequencies and degenerate
+boundary. The construction here obtains a genuine mode chain for
+every supercritical coefficient set
+(`supercritical_native_chain`), uses `patchGood_exact` for the
+real nodal repair, `patchW_small_symbol` and
+`assembled_all_jets` for derivative estimates across every transition
+and throughout the infinite chain, then applies
+`smooth_flat_zero_extension` and `exists_flat_real_counterexample`
+to obtain an actual smooth real potential and solution, identically
+zero for r≤0 and nonzero arbitrarily close to the boundary.
+Summing local annular examples without those global matching and
+all-order uniform estimates would not prove this exact quantified
+statement. We do not claim that other methods could never be adapted
+to do so. `criticalModel3` and `criticalModel3_twist` in
 `BackwardRiccatiGap3.lean` supply the exact existential critical
 family for each nonzero angular-velocity pair. Its transverse drift
 is proportional to 1+r, so the squared ratio evaluated with the
 radial coefficients is exactly one at r=0 and exceeds one for
 r>0. This is the special boundary-critical member used in the proof;
-there is no classification of every critical model. The subcritical
-estimate is used in the native bundle development through
-`CappedTorusEnergy5.lean`; the supercritical and critical branches
-are separate scalar advances, not hypotheses of the geometric proof. This is a threshold for the specified singular operator,
+there is no classification of every critical model. The geometric proof reuses the capped Fourier and irrational-arithmetic
+estimates (including the explicit zero mode) through
+`CappedTorusEnergy5.lean`, not the complete scalar unique-continuation
+headline. The scalar continuation theorem and the supercritical and
+critical branches are assembled independently in
+`BackwardRiccatiNodalCounterexample3.lean`; none is a hypothesis
+of the geometric proof. This is a threshold for the specified singular operator,
 not an equivalence between twist and nonlinear geometric rigidity.
 
 ## Literature and mathematical delta
 
 - S. Hollands and A. Ishibashi, *Commun. Math. Phys.* **291**
-  (2009), 403–441, [arXiv:0809.2659](https://arxiv.org/abs/0809.2659),
+  (2009), 443–471 ([author publication record](https://orca.cardiff.ac.uk/id/eprint/13176/)), [arXiv:0809.2659](https://arxiv.org/abs/0809.2659),
   §2 equations (19), (22)–(30), Lemma 1, Theorems 1–2 and §4:
   equation (19) already has a smooth solution by elliptic
   regularity, but the second reslicing equation (22) is solved
@@ -429,7 +511,10 @@ irrational-torus continuation were revisited on 2026-12-28. The
 earlier specification received read-only feedback; this is not
 independent verification of the completed proof. No matching smooth off-horizon local five-dimensional theorem with these
 hypotheses, or exact scalar threshold, was identified in that scope.
-The overlapping smooth primitive and jet argument is credited explicitly above. The searches
+The overlapping smooth primitive and jet argument is credited explicitly above.
+The PC-3475 repository and its public review issues were rechecked
+on 28 December; the repository still ends at its 19 December proof
+commit and no smooth follow-up was identified in that scope. The searches
 are not exhaustive across every registry, personal proof
 repository or recent unpublished work.
 

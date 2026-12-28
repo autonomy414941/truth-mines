@@ -7,11 +7,12 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExitPackaging5
 /-!
 # Global Pole-Free 5D Extremal Myers–Perry Pure-Vacuum Horizon Collar Satisfiability Witness
 
-Establishes machine-verified non-vacuity and exit-fidelity (`REVIEW.md` Item 3) for
-`CompactT2HorizonShell3`, `FiveDimDegenerateHorizonCollarData`,
-`IsDegenerateKillingHorizon5`, `IsEffectivePeriodicKillingFlow5`, and
-`Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity` across **all** nonzero angular-velocity pairs
-`(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (both rational resonances and arbitrary irrational ratios) via the
+Establishes machine-verified satisfiability of the entry data and selected
+Killing-flow exit predicates for arbitrary nonzero angular-velocity pairs.
+The particular irrational pair `(1, sqrt 2)` satisfies the complete premises
+of Claim 2, by `claim2_premises_nonempty`. These facts concern the already
+symmetric near-horizon geometry, not the full asymptotically flat family or
+the complete Claim 2 conclusion for all pairs. The witness uses the
 exact 5D equal-spin (`a = b`) extremal Myers–Perry vacuum near-horizon collar geometry
 (Kunduri–Lucietti, `arXiv:0806.2051`, §2.2 eq. (4)) in global pole-free Cartesian coordinates on
 `ℝ_u × {X ∈ ℝ⁴ | 1/2 < ‖X‖ < 3/2} ⊂ ℝ⁵`.
@@ -3255,11 +3256,12 @@ theorem fiveDimDegenerateHorizonCollarData_nonempty :
    by simpa using irrational_sqrt_two,
    extremalMyersPerryCollar_horizonData (Or.inl one_ne_zero)⟩
 
-/-- **Exit-Fidelity Witness (`REVIEW.md` Item 3)**:
-for every nonzero angular-velocity pair `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` (both rational resonances and
-arbitrary irrational ratios), `(unitSphere3Shell, nhempMetric5, Ω₁, Ω₂)` satisfies the full
-conclusion of `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity` via
-`hawking_rigidity_conclusion_of_killing_K`. -/
+/-- Selected exit predicates for arbitrary nonzero angular-velocity pairs via
+`hawking_rigidity_conclusion_of_killing_K`: a rational one-circle alternative
+and conditional irrational two-circle conclusions. This theorem does not
+state all the joint faithfulness, commutation, or other clauses of Claim 2.
+The separate joint-premise witness and the complete Claim 2 theorem have
+their own exact types. -/
 theorem extremalMyersPerryCollar_hawking_rigidity_conclusion
     {Ω₁ Ω₂ : ℝ} (hΩ : Ω₁ ≠ 0 ∨ Ω₂ ≠ 0) :
     ∃ U : Set Vec5,
@@ -3293,7 +3295,7 @@ theorem extremalMyersPerryCollar_hawking_rigidity_conclusion
   intro x hx μ ν
   exact isKillingField5_horizonNullGen5_nhempMetric5 x hx.1 μ ν
 
-/-! ### 8. Non-Vacuity & Non-Redundancy Witnesses for Refactored Unadapted `Claim 1` & `Claim 2` -/
+/-! ### 8. Entry-Data and Joint Claim 2 Satisfiability Witnesses -/
 
 /-- Unadapted entry-data witness `FiveDimUnadaptedDegenerateHorizonData` on
 `(unitSphere3Shell, nhempMetric5, Ω₁, Ω₂)` for every `(Ω₁, Ω₂) ≠ (0, 0)`. -/
