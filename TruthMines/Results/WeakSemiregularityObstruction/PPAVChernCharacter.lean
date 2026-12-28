@@ -3380,8 +3380,17 @@ theorem ppavEtaEvenClass_sum {g : ℕ} (hg : 3 ≤ g) :
       torusSmoothDeRhamClass L₀ 2 (ppavEtaHodgeForm hg 2).covector =
     torusSmoothDeRhamClass L₀ 2 (ppavThetaHodgeForm hg).covector +
       torusSmoothDeRhamClass L₀ 2 (ppavThetaHodgeForm hg).covector
-  rw [← map_add, ← map_add, ← map_add, ← Fin.sum_univ_three,
-    ppavEtaHodgeForm_sum_covector, two_smul]
+  have he := ppavEtaHodgeForm_sum_covector hg
+  rw [Fin.sum_univ_three] at he
+  rw [← map_add, ← map_add, ← map_add, he]
+  have hc : (2 : ℝ) • (ppavThetaHodgeForm hg).covector =
+      (ppavThetaHodgeForm hg).covector + (ppavThetaHodgeForm hg).covector := by
+    ext v
+    simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.add_apply,
+      Complex.real_smul]
+    push_cast
+    ring
+  exact congrArg (torusSmoothDeRhamClass L₀ 2) hc
 
 theorem ppavThetaSubEta_evenClass {g : ℕ} (hg : 3 ≤ g) (d : Fin 3) :
     let L₀ := (ppavPeriodData g).L₀
@@ -3789,6 +3798,604 @@ theorem ppavScalarThetaSubEta_six_mul_chern {g : ℕ} (hg : 3 ≤ g) (d : Fin 3)
   dsimp only at h6
   rw [hch1, ppavThetaSubEta_evenClass hg d] at h6
   exact h6
+
+/-! ### 5. Exact scalar decomposition of both ambient bundles -/
+
+@[simp] theorem ppavNodeEBReal_zero (r : Fin 6) : ppavNodeEBReal r 0 = 0 := by
+  exact_mod_cast (ppavNodeEB_eq_ofReal r 0).symm.trans (ppavNodeEB_zero r)
+
+theorem ppavNodeEBReal_add (r : Fin 6) (l₁ l₂ : (ppavPeriodData 3).L₀) :
+    ppavNodeEBReal r (l₁ + l₂) = ppavNodeEBReal r l₁ + ppavNodeEBReal r l₂ := by
+  have h := ppavNodeEB_add r l₁ l₂
+  rw [ppavNodeEB_eq_ofReal,ppavNodeEB_eq_ofReal,ppavNodeEB_eq_ofReal] at h
+  exact_mod_cast h
+
+@[simp] theorem ppavPBaseEBReal_zero (r : Fin 6) : ppavPBaseEBReal r 0 = 0 := by
+  exact_mod_cast (ppavPBaseEB_eq_ofReal r 0).symm.trans (ppavPBaseEB_zero r)
+
+theorem ppavPBaseEBReal_add (r : Fin 6) (l₁ l₂ : (ppavPeriodData 3).L₀) :
+    ppavPBaseEBReal r (l₁ + l₂) = ppavPBaseEBReal r l₁ + ppavPBaseEBReal r l₂ := by
+  have h := ppavPBaseEB_add r l₁ l₂
+  rw [ppavPBaseEB_eq_ofReal,ppavPBaseEB_eq_ofReal,ppavPBaseEB_eq_ofReal] at h
+  exact_mod_cast h
+
+private def ppavUnitFin1 : Unit ≃ Fin 1 :=
+  { toFun := fun _ => 0
+    invFun := fun _ => ()
+    left_inv := fun _ => Subsingleton.elim _ _
+    right_inv := fun _ => Subsingleton.elim _ _ }
+
+def ppavUnit6Equiv : (((Unit ⊕ Unit) ⊕ Unit) ⊕ ((Unit ⊕ Unit) ⊕ Unit)) ≃ Fin 6 where
+  toFun
+    | .inl (.inl (.inl _)) => 0
+    | .inl (.inl (.inr _)) => 1
+    | .inl (.inr _) => 2
+    | .inr (.inl (.inl _)) => 3
+    | .inr (.inl (.inr _)) => 4
+    | .inr (.inr _) => 5
+  invFun := ![.inl (.inl (.inl ())), .inl (.inl (.inr ())), .inl (.inr ()),
+      .inr (.inl (.inl ())), .inr (.inl (.inr ())), .inr (.inr ())]
+  left_inv := by
+    rintro (((u|u)|u)|((u|u)|u)) <;> cases u <;> rfl
+  right_inv := by intro i; fin_cases i <;> rfl
+
+section ExactAmbientChernSums
+
+variable {g : ℕ} (hg : 3 ≤ g)
+local notation "L₀" => PolarizedPeriodData.L₀ (ppavPeriodData g)
+local instance : DiscreteTopology L₀ := (ppavPeriodData g).fiberDiscrete 0
+local instance : IsZLattice ℝ L₀ := (ppavPeriodData g).fiberLattice 0
+noncomputable local instance : ChartedSpace (AbelianCover g) (ComplexTorus L₀) := torusChartedSpace L₀
+local instance : IsManifold 𝓘(ℝ, AbelianCover g) ∞ (ComplexTorus L₀) := torus_isRealManifold L₀
+local instance : T2Space (ComplexTorus L₀) := (ppavPeriodData g).fiberT2 0
+local instance : CompactSpace (ComplexTorus L₀) := (ppavPeriodData g).fiberCompact 0
+local notation "EDeRham" => EvenSmoothDeRham (AbelianCover g) (ComplexTorus L₀)
+local notation "θ" => ppavThetaEvenClass hg
+
+private def ppavNodeLine (r : Fin 6) :=
+  ppavScalarThetaCocycle hg (ppavNodeEBReal r) (ppavNodeEBReal_zero r) (ppavNodeEBReal_add r)
+
+private def ppavComponentLine (r : Fin 6) :=
+  ppavScalarThetaCocycle hg (ppavPBaseEBReal r) (ppavPBaseEBReal_zero r) (ppavPBaseEBReal_add r)
+
+private def ppavNegativeComponentLine (r : Fin 6) (d : Fin 3) (α : ℝ) (s : Bool) :=
+  ppavScalarThetaSubEtaCocycle hg d (ppavPBaseEBReal r) (ppavPBaseEBReal_zero r)
+    (ppavPBaseEBReal_add r) α s
+
+private def ppavSixLines :=
+  (((ppavNodeLine hg 0).fromBlocks (ppavNodeLine hg 1)).fromBlocks (ppavNodeLine hg 2)).fromBlocks
+    (((ppavNodeLine hg 3).fromBlocks (ppavNodeLine hg 4)).fromBlocks (ppavNodeLine hg 5))
+
+private theorem ppavJ6_eq_lines (l : L₀) (w : AbelianCover g) :
+    (ppavCocycle6 hg).J l w = ((ppavSixLines hg).reindex ppavUnit6Equiv).J l w := by
+  ext a b
+  obtain ⟨a, rfl⟩ := ppavUnit6Equiv.surjective a
+  obtain ⟨b, rfl⟩ := ppavUnit6Equiv.surjective b
+  simp only [HolomorphicCocycle.reindex,Matrix.reindex_apply,Matrix.submatrix_apply,Equiv.symm_apply_apply]
+  rcases a with (((a|a)|a)|((a|a)|a)) <;> rcases b with (((b|b)|b)|((b|b)|b)) <;>
+    cases a <;> cases b <;>
+    simp [ppavCocycle6,ppavJTilde6,ppavJ6,ppavSixLines,ppavNodeLine,ppavScalarThetaCocycle,
+      HolomorphicCocycle.fromBlocks,HolomorphicCocycle.ofScalar,
+      ppavUnit6Equiv,ppavChiScalar,ppavNodeEB_eq_ofReal,Matrix.diagonal,Matrix.of_apply]
+
+theorem ppavCocycle6_six_mul_chern :
+    (6 : EDeRham) * bundleTotalChernCharacter (E := AbelianCover g) (M := ComplexTorus L₀)
+      (κ := Fin 6) (V := (ppavCocycle6 hg).Fiber) =
+      36 + 36 * θ + 18 * θ^2 + 6 * θ^3 := by
+  have he := cocycleBundle_chern_eq_of_gauge (ppavCocycle6 hg)
+    ((ppavSixLines hg).reindex ppavUnit6Equiv) (fun _ => 1) (fun _ => 1)
+    (fun _ _ => contDiff_const) (fun _ _ => contDiff_const)
+    (fun _ => Matrix.one_mul _) (fun _ => Matrix.one_mul _)
+    (fun l w => by rw [Matrix.one_mul,Matrix.mul_one,ppavJ6_eq_lines hg])
+  rw [he,cocycleBundle_chern_reindex]
+  unfold ppavSixLines
+  simp only [cocycleBundle_chern_fromBlocks,mul_add]
+  unfold ppavNodeLine
+  simp only [ppavScalarTheta_six_mul_chern]
+  ring
+
+private def ppavBlock1Line (r : Fin 6) (α : ℝ) :=
+  (ppavNegativeComponentLine hg r 0 α false).reindex ppavUnitFin1
+
+private def ppavUnit2Equiv : Unit ⊕ Unit ≃ Fin 2 where
+  toFun
+    | .inl _ => 0
+    | .inr _ => 1
+  invFun := ![.inl (), .inr ()]
+  left_inv := by rintro (u|u) <;> cases u <;> rfl
+  right_inv := by intro i; fin_cases i <;> rfl
+
+private def ppavBlock2Lines (r : Fin 6) (d : Fin 3) :=
+  ((ppavNegativeComponentLine hg r d 0 true).fromBlocks (ppavComponentLine hg r)).reindex ppavUnit2Equiv
+
+private def ppavAllBlockLines : HolomorphicCocycle L₀ PPAVBlockIdx10 :=
+  (((ppavBlock1Line hg 0 0).fromBlocks (ppavBlock2Lines hg 1 1)).fromBlocks
+    ((ppavBlock2Lines hg 2 2).fromBlocks (ppavBlock1Line hg 3 (1/2)))).fromBlocks
+    ((ppavBlock2Lines hg 4 1).fromBlocks (ppavBlock2Lines hg 5 2))
+
+private def ppavBlockGauge (inv : Bool) (d : Fin 3) (w : AbelianCover g) : Matrix (Fin 2) (Fin 2) ℂ :=
+  if inv then ppavPhi2Inv (ppavCoordZ hg d w) else ppavPhi2 (ppavCoordZ hg d w)
+
+private def ppavTenGauge (inv : Bool) (w : AbelianCover g) : Matrix PPAVBlockIdx10 PPAVBlockIdx10 ℂ :=
+  Matrix.fromBlocks
+    (Matrix.fromBlocks
+      (Matrix.fromBlocks 1 0 0 (ppavBlockGauge hg inv 1 w)) 0 0
+      (Matrix.fromBlocks (ppavBlockGauge hg inv 2 w) 0 0 1))
+    0 0
+    (Matrix.fromBlocks (ppavBlockGauge hg inv 1 w) 0 0 (ppavBlockGauge hg inv 2 w))
+
+private theorem ppavTenGauge_inverse (w : AbelianCover g) :
+    ppavTenGauge hg false w * ppavTenGauge hg true w = 1 ∧
+    ppavTenGauge hg true w * ppavTenGauge hg false w = 1 := by
+  constructor <;> simp [ppavTenGauge,ppavBlockGauge,Matrix.fromBlocks_multiply,Matrix.fromBlocks_one,
+    ppavPhi2_mul_phi2Inv,ppavPhi2Inv_mul_phi2]
+
+private theorem ppavTenGauge_smooth (inv : Bool) (a b : PPAVBlockIdx10) :
+    ContDiff ℝ ∞ (fun w : AbelianCover g => ppavTenGauge hg inv w a b) := by
+  rcases a with (((a|a)|(a|a))|(a|a)) <;> rcases b with (((b|b)|(b|b))|(b|b)) <;>
+    simp only [ppavTenGauge,Matrix.fromBlocks_apply₁₁,Matrix.fromBlocks_apply₁₂,
+      Matrix.fromBlocks_apply₂₁,Matrix.fromBlocks_apply₂₂,Matrix.zero_apply]
+  all_goals first | exact contDiff_const |
+    (cases inv <;> simp only [ppavBlockGauge,Bool.false_eq_true,ite_false,ite_true] <;>
+      first | exact (contDiff_ppavPhi2_entry _ _).comp ((ppavCoordZ hg _).restrictScalars ℝ).contDiff |
+        exact (contDiff_ppavPhi2Inv_entry _ _).comp ((ppavCoordZ hg _).restrictScalars ℝ).contDiff)
+
+private theorem ppavBlock1Line_J (r : Fin 6) (α : ℝ) (l : L₀) (w : AbelianCover g) :
+    (ppavBlock1Line hg r α).J l w =
+      ppavJTheta (ppavProjL0 hg l) (ppavZCoord (ppavCoverProj g hg w)) •
+        ppavBlock1 (ppavPBaseEB r (ppavProjL0 hg l)) (α : ℂ) (ppavCoordZ hg 0 w)
+          (ppavLatticeS (ppavProjL0 hg l) 0) := by
+  ext a b
+  fin_cases a
+  fin_cases b
+  simp [ppavBlock1Line,ppavNegativeComponentLine,ppavScalarThetaSubEtaCocycle,
+    HolomorphicCocycle.reindex,HolomorphicCocycle.ofScalar,ppavBlock1,ppavUnitFin1,
+    ppavPBaseEB_eq_ofReal,Matrix.smul_apply,Matrix.reindex_apply,Matrix.submatrix_apply,Matrix.of_apply]
+
+private theorem ppavBlock2Lines_J (r : Fin 6) (d : Fin 3) (l : L₀) (w : AbelianCover g) :
+    (ppavBlock2Lines hg r d).J l w =
+      ppavJTheta (ppavProjL0 hg l) (ppavZCoord (ppavCoverProj g hg w)) •
+        !![ppavPsiScalar (ppavPBaseEBReal r (ppavProjL0 hg l)) (ppavCoordZ hg d w)
+            (ppavLatticeM (ppavProjL0 hg l) d) (ppavLatticeS (ppavProjL0 hg l) d),0;
+          0,ppavChiScalar (ppavPBaseEBReal r (ppavProjL0 hg l))] := by
+  ext a b
+  obtain ⟨a, rfl⟩ := ppavUnit2Equiv.surjective a
+  obtain ⟨b, rfl⟩ := ppavUnit2Equiv.surjective b
+  simp only [ppavBlock2Lines,HolomorphicCocycle.reindex,Matrix.reindex_apply,Matrix.submatrix_apply,
+    Equiv.symm_apply_apply]
+  rcases a with (a|a) <;> rcases b with (b|b) <;> cases a <;> cases b <;>
+    simp [ppavNegativeComponentLine,ppavComponentLine,ppavScalarThetaSubEtaCocycle,
+      ppavScalarThetaCocycle,HolomorphicCocycle.fromBlocks,HolomorphicCocycle.ofScalar,ppavUnit2Equiv,
+      ppavPsiScalar,Matrix.smul_apply,Complex.ofReal_zero,mul_assoc,Matrix.of_apply]
+
+private theorem ppavBlock2_gauge (r : Fin 6) (d : Fin 3) (l : L₀) (w : AbelianCover g) :
+    ppavBlockGauge hg true d (w+l.val) *
+      (ppavJTheta (ppavProjL0 hg l) (ppavZCoord (ppavCoverProj g hg w)) •
+        ppavBlock2 (ppavPBaseEB r (ppavProjL0 hg l)) (ppavCoordZ hg d w)
+          (ppavLatticeM (ppavProjL0 hg l) d) (ppavLatticeS (ppavProjL0 hg l) d)) =
+      (ppavBlock2Lines hg r d).J l w * ppavBlockGauge hg true d w := by
+  rw [ppavBlock2Lines_J]
+  simp only [ppavBlockGauge,ite_true,Matrix.mul_smul,Matrix.smul_mul,
+    ppavPBaseEB_eq_ofReal,map_add,ppavCoordZ_L0]
+  congr 1
+  simpa only [add_assoc] using ppavPhi2Inv_intertwine_block2
+    (ppavPBaseEBReal r (ppavProjL0 hg l)) (ppavCoordZ hg d w)
+    (ppavLatticeM (ppavProjL0 hg l) d) (ppavLatticeS (ppavProjL0 hg l) d)
+
+-- The block-intertwining calculation and Chern sum use only the actual
+-- cocycles above. The diagonalization is smooth; it is not claimed holomorphic.
+
+
+
+private theorem ppavCocycle10_raw_J (l : L₀) (w : AbelianCover g) :
+    ((ppavCocycle10 hg).reindex ppavBlock10Equiv.symm).J l w =
+      ppavJTheta (ppavProjL0 hg l) (ppavZCoord (ppavCoverProj g hg w)) •
+        ppavJE10Raw (ppavProjL0 hg l) (ppavZCoord (ppavCoverProj g hg w)) := by
+  ext a b
+  simp [HolomorphicCocycle.reindex,ppavCocycle10,ppavJTilde10,ppavJE10,
+    Matrix.reindex_apply,Matrix.submatrix_apply,Matrix.smul_apply]
+
+private theorem ppavTenGauge_intertwine (l : L₀) (w : AbelianCover g) :
+    ppavTenGauge hg true (w+l.val) * ((ppavCocycle10 hg).reindex ppavBlock10Equiv.symm).J l w =
+      (ppavAllBlockLines hg).J l w * ppavTenGauge hg true w := by
+  rw [ppavCocycle10_raw_J]
+  simp only [ppavTenGauge,ppavJE10Raw,ppavAllBlockLines,HolomorphicCocycle.fromBlocks,
+    ← ppavCoordZ_apply]
+  simp only [Matrix.fromBlocks_smul,smul_zero,Matrix.fromBlocks_multiply,
+    Matrix.zero_mul,Matrix.mul_zero,add_zero,zero_add,Matrix.one_mul,Matrix.mul_one]
+  rw [ppavBlock1Line_J hg 0 0,ppavBlock1Line_J hg 3 (1/2)]
+  rw [ppavBlock2_gauge hg 1 1,ppavBlock2_gauge hg 2 2,
+    ppavBlock2_gauge hg 4 1,ppavBlock2_gauge hg 5 2]
+  simp only [ppavCoordZ_apply,ppavPBaseEB_eq_ofReal]
+  norm_num
+
+theorem ppavCocycle10_six_mul_chern :
+    (6 : EDeRham) * bundleTotalChernCharacter (E := AbelianCover g) (M := ComplexTorus L₀)
+      (κ := Fin 10) (V := (ppavCocycle10 hg).Fiber) =
+      60 + 36 * θ + 6 * θ^2 - 2 * θ^3 := by
+  rw [←cocycleBundle_chern_reindex (ppavCocycle10 hg) ppavBlock10Equiv.symm]
+  rw [cocycleBundle_chern_eq_of_gauge ((ppavCocycle10 hg).reindex ppavBlock10Equiv.symm)
+    (ppavAllBlockLines hg) (ppavTenGauge hg true) (ppavTenGauge hg false)
+    (ppavTenGauge_smooth hg true) (ppavTenGauge_smooth hg false)
+    (fun w => (ppavTenGauge_inverse hg w).1) (fun w => (ppavTenGauge_inverse hg w).2)
+    (ppavTenGauge_intertwine hg)]
+  unfold ppavAllBlockLines ppavBlock1Line ppavBlock2Lines
+  simp only [cocycleBundle_chern_fromBlocks,cocycleBundle_chern_reindex,mul_add]
+  unfold ppavNegativeComponentLine ppavComponentLine
+  simp only [ppavScalarThetaSubEta_six_mul_chern,ppavScalarTheta_six_mul_chern]
+  have e₀:=ppavEtaEvenClass_sq_eq_zero hg 0
+  have e₁:=ppavEtaEvenClass_sq_eq_zero hg 1
+  have e₂:=ppavEtaEvenClass_sq_eq_zero hg 2
+  have es:=ppavEtaEvenClass_sum hg
+  -- Each eta occurs twice; the only quadratic/cubic eta terms cancel.
+  linear_combination -(12+12*θ+6*θ^2)*es +
+    (6+6*θ-2*ppavEtaEvenClass hg 0)*e₀ +
+    (6+6*θ-2*ppavEtaEvenClass hg 1)*e₁ +
+    (6+6*θ-2*ppavEtaEvenClass hg 2)*e₂
+
+
+/-! ### 6. The exact witness Chern character, with all degrees and fibers -/
+
+local instance : IsManifold 𝓘(ℂ, AbelianCover g) ∞ (ComplexTorus L₀) :=
+  haveI : IsManifold 𝓘(ℂ, AbelianCover g) (⊤ : ℕ∞ω) (ComplexTorus L₀) := torus_isManifold L₀
+  IsManifold.of_le le_top
+
+local instance : ContMDiffVectorBundle ∞ (Fin 4 → ℂ) (ppavWitnessBundle g hg)
+    𝓘(ℂ, AbelianCover g) := ppavWitnessBundle_isHolomorphic g hg
+local instance : VectorBundle ℝ (Fin 4 → ℂ) (ppavWitnessBundle g hg) :=
+  nativeVectorBundleRealification (F := Fin 4 → ℂ) (V := ppavWitnessBundle g hg)
+local instance : ContMDiffVectorBundle ∞ (Fin 4 → ℂ) (ppavWitnessBundle g hg)
+    𝓘(ℝ, AbelianCover g) :=
+  nativeSmoothBundleRealification (E := AbelianCover g) (F := Fin 4 → ℂ)
+    (V := ppavWitnessBundle g hg)
+
+local notation "chTot" => bundleTotalChernCharacter
+    (E := AbelianCover g) (M := ComplexTorus L₀) (κ := Fin 4) (V := ppavWitnessBundle g hg)
+local notation "chComp" => bundleChernCharacterComponent
+    (E := AbelianCover g) (M := ComplexTorus L₀) (κ := Fin 4) (V := ppavWitnessBundle g hg)
+local notation "cθ" => ppavPulledThetaCovector hg
+local notation "γ" => fun p => LinearEquiv.symm (torusSmoothDeRhamEquiv L₀ (2*p)) (chComp p)
+
+private theorem ppavGrade_natCast_mul (m : ℕ) (a : EDeRham) (p : ℕ) :
+    (((m : ℕ) : EDeRham) * a) p = (m : ℝ) • a p := by
+  rw [← nsmul_eq_mul, DFinsupp.nsmul_apply, Nat.cast_smul_eq_nsmul]
+
+/-- The Chern character is a polynomial in the pulled-back principal theta, not
+merely its numerical Chern numbers. -/
+theorem ppavWitnessBundle_three_mul_chern :
+    (3 : EDeRham) * chTot = 12 - 6 * θ ^ 2 - 4 * θ ^ 3 := by
+  have hsplit := ppavWitnessBundle_add_chern6_eq_chern10 hg
+  have h6 := ppavCocycle6_six_mul_chern hg
+  have h10 := ppavCocycle10_six_mul_chern hg
+  have h : (6 : EDeRham) * chTot = 24 - 12 * θ ^ 2 - 8 * θ ^ 3 := by
+    linear_combination h10 - h6 - 6 * hsplit
+  have h' : (2 : EDeRham) * ((3 : EDeRham) * chTot) =
+      2 * (12 - 6 * θ ^ 2 - 4 * θ ^ 3) := by linear_combination h
+  apply DFinsupp.ext
+  intro p
+  have hp := congrArg (fun a : EDeRham => a p) h'
+  rw [show (2 : EDeRham) = ((2 : ℕ) : EDeRham) from rfl,
+    ppavGrade_natCast_mul, ppavGrade_natCast_mul] at hp
+  exact (smul_right_injective _ (by norm_num : (2 : ℝ) ≠ 0)) hp
+
+private theorem ppavThetaEvenClass_eq :
+    θ = DirectSum.of (EvenDeRhamGrade (AbelianCover g) (ComplexTorus L₀)) 1
+      (torusSmoothDeRhamClass L₀ 2 cθ) := by
+  dsimp only [ppavThetaEvenClass]
+  congr 1
+  change torusSmoothDeRhamClass L₀ 2 (ppavThetaHodgeForm hg).covector = _
+  rw [ppavThetaHodgeForm_covector]
+
+private theorem ppavChernComponent_eq (p : ℕ) :
+    (3 : ℝ) • chComp p =
+      (12 : ℝ) • ((1 : EDeRham) p) - (6 : ℝ) • (θ ^ 2) p -
+        (4 : ℝ) • (θ ^ 3) p := by
+  have h := congrArg (fun a : EDeRham => a p) (ppavWitnessBundle_three_mul_chern hg)
+  change ((3 : EDeRham) * chTot) p = (12 - 6*θ^2 - 4*θ^3 : EDeRham) p at h
+  rw [show (12 : EDeRham) = (12 : EDeRham) * (1 : EDeRham) from (mul_one _).symm,
+    show (3 : EDeRham) = ((3 : ℕ) : EDeRham) from rfl,
+    ppavGrade_natCast_mul, bundleTotalChernCharacter_apply,
+    DFinsupp.sub_apply, DFinsupp.sub_apply,
+    show (12 : EDeRham) = ((12 : ℕ) : EDeRham) from rfl, ppavGrade_natCast_mul,
+    show (6 : EDeRham) = ((6 : ℕ) : EDeRham) from rfl, ppavGrade_natCast_mul,
+    show (4 : EDeRham) = ((4 : ℕ) : EDeRham) from rfl, ppavGrade_natCast_mul] at h
+  exact h
+
+private theorem ppavThetaEvenClass_offDegree (n k : ℕ) (h : n ≠ k) :
+    (θ ^ k) n = 0 := by
+  rw [ppavThetaEvenClass_eq hg]
+  exact evenGrade_pow_eq_zero_of_ne _ k n h
+
+private theorem ppavOne_offDegree (n : ℕ) (h : n ≠ 0) : (1 : EDeRham) n = 0 := by
+  rw [evenSmoothDeRham_one]
+  exact DirectSum.of_eq_of_ne _ _ _ h
+
+theorem ppavWitnessBundle_chern1_eq_zero : chComp 1 = 0 := by
+  have h := ppavChernComponent_eq hg 1
+  rw [ppavOne_offDegree 1 (by omega), ppavThetaEvenClass_offDegree hg 1 2 (by omega),
+    ppavThetaEvenClass_offDegree hg 1 3 (by omega)] at h
+  simp only [smul_zero, sub_zero] at h
+  exact (smul_eq_zero.mp h).resolve_left (by norm_num)
+
+private theorem ppavChernCovector_eq_zero (p : ℕ) (h0 : p ≠ 0) (h2 : p ≠ 2) (h3 : p ≠ 3) :
+    γ p = 0 := by
+  have h := ppavChernComponent_eq hg p
+  rw [ppavOne_offDegree p h0, ppavThetaEvenClass_offDegree hg p 2 h2,
+    ppavThetaEvenClass_offDegree hg p 3 h3] at h
+  simp only [smul_zero, sub_zero] at h
+  have hc := (smul_eq_zero.mp h).resolve_left (by norm_num : (3 : ℝ) ≠ 0)
+  simp [hc]
+
+private theorem ppavChernCovector_two :
+    γ 2 = (-2 : ℝ) • wedgeCovector cθ cθ := by
+  have h := ppavChernComponent_eq hg 2
+  rw [ppavOne_offDegree 2 (by omega), ppavThetaEvenClass_offDegree hg 2 3 (by omega),
+    ppavThetaEvenClass_eq hg, (torusSmoothDeRhamClass_evenPow L₀ cθ).2.1] at h
+  apply (smul_right_injective _ (by norm_num : (3 : ℝ) ≠ 0))
+  have hclass : torusSmoothDeRhamClass L₀ 4 (wedgeCovector cθ cθ) =
+      torusSmoothDeRhamEquiv L₀ 4 (wedgeCovector cθ cθ) := rfl
+  rw [hclass] at h
+  have hv := congrArg (torusSmoothDeRhamEquiv L₀ 4).symm h
+  simp only [map_smul, smul_zero, zero_sub, sub_zero, map_neg,
+    LinearEquiv.symm_apply_apply] at hv
+  change (3 : ℝ) • γ 2 = (3 : ℝ) • ((-2 : ℝ) • wedgeCovector cθ cθ)
+  rw [smul_smul, show (3 : ℝ) * (-2) = -(6 : ℝ) by norm_num]
+  exact hv.trans (neg_smul (6 : ℝ) (wedgeCovector cθ cθ)).symm
+
+private theorem ppavChernCovector_three :
+    γ 3 = (-4 / 3 : ℝ) • wedgeCovector (wedgeCovector cθ cθ) cθ := by
+  have h := ppavChernComponent_eq hg 3
+  rw [ppavOne_offDegree 3 (by omega), ppavThetaEvenClass_offDegree hg 3 2 (by omega),
+    ppavThetaEvenClass_eq hg, (torusSmoothDeRhamClass_evenPow L₀ cθ).2.2.1] at h
+  apply (smul_right_injective _ (by norm_num : (3 : ℝ) ≠ 0))
+  have hclass : torusSmoothDeRhamClass L₀ 6 (wedgeCovector (wedgeCovector cθ cθ) cθ) =
+      torusSmoothDeRhamEquiv L₀ 6 (wedgeCovector (wedgeCovector cθ cθ) cθ) := rfl
+  rw [hclass] at h
+  have hv := congrArg (torusSmoothDeRhamEquiv L₀ 6).symm h
+  simp only [map_smul, smul_zero, zero_sub, sub_zero, map_neg,
+    LinearEquiv.symm_apply_apply] at hv
+  change (3 : ℝ) • γ 3 = (3 : ℝ) • ((-4 / 3 : ℝ) • wedgeCovector (wedgeCovector cθ cθ) cθ)
+  rw [smul_smul, show (3 : ℝ) * (-4 / 3) = -(4 : ℝ) by norm_num]
+  exact hv.trans (neg_smul (4 : ℝ) (wedgeCovector (wedgeCovector cθ cθ) cθ)).symm
+
+private theorem ppavChernCovector_zero :
+    γ 0 = ContinuousAlternatingMap.constOfIsEmpty ℝ (AbelianCover g) (Fin 0) (4 : ℂ) := by
+  have h := ppavChernComponent_eq hg 0
+  rw [ppavThetaEvenClass_offDegree hg 0 2 (by omega), ppavThetaEvenClass_offDegree hg 0 3 (by omega),
+    evenSmoothDeRham_one, DirectSum.of_eq_same] at h
+  have hconst : torusSmoothDeRhamEquiv L₀ 0
+      (ContinuousAlternatingMap.constOfIsEmpty ℝ (AbelianCover g) (Fin 0) (1 : ℂ)) =
+      deRhamConstant (E := AbelianCover g) (M := ComplexTorus L₀) 1 := by
+    rw [torusSmoothDeRhamEquiv_apply, deRhamConstant_eq_class]
+    congr 1
+    apply Subtype.ext
+    apply SmoothForm.ext
+    funext x
+    ext v
+    rw [Semiregularity.Torus.invariant_field, closedConstantZeroForm_val, constantZeroForm_apply]
+    rfl
+  have hv := congrArg (torusSmoothDeRhamEquiv L₀ 0).symm h
+  simp only [map_smul, smul_zero, sub_zero, ← hconst, LinearEquiv.symm_apply_apply] at hv
+  apply (smul_right_injective _ (by norm_num : (3 : ℝ) ≠ 0))
+  rw [show ContinuousAlternatingMap.constOfIsEmpty ℝ (AbelianCover g) (Fin 0) (4 : ℂ) =
+      (4 : ℝ) • ContinuousAlternatingMap.constOfIsEmpty ℝ (AbelianCover g) (Fin 0) 1 by
+      ext v; norm_num [ContinuousAlternatingMap.smul_apply, Complex.real_smul]]
+  change (3 : ℝ) • γ 0 = (3 : ℝ) • ((4 : ℝ) •
+      ContinuousAlternatingMap.constOfIsEmpty ℝ (AbelianCover g) (Fin 0) 1)
+  rw [smul_smul, show (3 : ℝ) * 4 = 12 by norm_num]
+  exact hv
+
+/-- The actual theta class at dimension three is the principal polarization. -/
+private theorem ppavThetaEvenClass_three :
+    ppavThetaEvenClass (le_refl 3) = principalThetaClass (ppavPeriodData 3) := by
+  let L3 := (ppavPeriodData 3).L₀
+  let _ : DiscreteTopology L3 := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : IsZLattice ℝ L3 := (ppavPeriodData 3).fiberLattice 0
+  let _ : ChartedSpace (AbelianCover 3) (ComplexTorus L3) := torusChartedSpace L3
+  let _ : IsManifold 𝓘(ℝ, AbelianCover 3) ∞ (ComplexTorus L3) := torus_isRealManifold L3
+  rw [ppavThetaEvenClass_eq]
+  unfold principalThetaClass
+  congr 1
+  change torusSmoothDeRhamClass (ppavPeriodData 3).L₀ 2 (ppavPulledThetaCovector (le_refl 3)) =
+    -torusSmoothDeRhamClass (ppavPeriodData 3).L₀ 2
+      (AppellHumbert.IntegralHodgeForm.ofRiemannForm ((ppavPeriodData 3).R 0)).covector
+  rw [← map_neg]
+  congr 1
+
+theorem ppavWitnessBundle_chern_threefold (hg3 : g = 3) :
+    (3 : EDeRham) * chTot =
+      12 - 6 * principalThetaClass (ppavPeriodData g) ^ 2 -
+        4 * principalThetaClass (ppavPeriodData g) ^ 3 := by
+  subst g
+  rw [ppavWitnessBundle_three_mul_chern, ppavThetaEvenClass_three]
+
+
+private def ppavRationalScalars : Subring ℂ := (⊤ : Subring ℚ).map (Rat.castHom ℂ)
+
+private theorem ppavRationalScalars_iff (z : ℂ) :
+    z ∈ ppavRationalScalars ↔ ∃ r : ℚ, z = (r : ℂ) := by
+  constructor
+  · rintro ⟨r, _, hr⟩
+    exact ⟨r, hr.symm⟩
+  · rintro ⟨r, rfl⟩
+    exact ⟨r, trivial, rfl⟩
+
+private theorem ppavTheta_rational (v : Fin 2 → L₀) :
+    cθ (fun i => (v i).val) ∈ ppavRationalScalars := by
+  have hv : (fun i => (v i).val) = ![(v 0).val, (v 1).val] := by
+    funext k
+    fin_cases k <;> rfl
+  rw [hv]
+  obtain ⟨r,hr⟩ := ppavPulledThetaCovector_int_on_L0 hg (v 0) (v 1)
+  exact (ppavRationalScalars_iff _).2 ⟨(r : ℚ), by simpa using hr⟩
+
+private theorem ppavWedge_rational {a b : ℕ} {A : Alt a (AbelianCover g)}
+    {B : Alt b (AbelianCover g)}
+    (hA : ∀ v : Fin a → L₀, A (fun i => (v i).val) ∈ ppavRationalScalars)
+    (hB : ∀ v : Fin b → L₀, B (fun i => (v i).val) ∈ ppavRationalScalars)
+    (v : Fin (a+b) → L₀) :
+    wedgeCovector A B (fun i => (v i).val) ∈ ppavRationalScalars := by
+  classical
+  change wedgeAlt A B (fun i => (v i).val) ∈ ppavRationalScalars
+  simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
+    AlternatingMap.domCoprod_apply, sum_apply, map_sum]
+  apply Subring.sum_mem
+  intro q _
+  induction q using Quotient.inductionOn' with
+  | _ σ =>
+    simp only [AlternatingMap.domCoprod.summand_mk'', smul_apply,
+      MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
+      LinearMap.mul'_apply, Function.comp_apply]
+    change Equiv.Perm.sign σ •
+      (A (fun i => (v (finSumFinEquiv (σ (Sum.inl i)))).val) *
+       B (fun i => (v (finSumFinEquiv (σ (Sum.inr i)))).val)) ∈ ppavRationalScalars
+    rw [Units.smul_def]
+    exact ppavRationalScalars.zsmul_mem
+      (ppavRationalScalars.mul_mem (hA _) (hB _)) _
+
+private theorem ppavRational_smul {a:ℕ} {A:Alt a (AbelianCover g)}
+    (r:ℚ) (hA : ∀ v : Fin a → L₀, A (fun i => (v i).val) ∈ ppavRationalScalars)
+    (v : Fin a → L₀) :
+    ((r : ℝ) • A) (fun i => (v i).val) ∈ ppavRationalScalars := by
+  rw [ContinuousAlternatingMap.smul_apply, Complex.real_smul]
+  exact ppavRationalScalars.mul_mem ((ppavRationalScalars_iff _).2 ⟨r,by norm_cast⟩) (hA v)
+
+private theorem ppavGamma_rational (p : ℕ) (v : Fin (2*p) → L₀) :
+    ∃ r : ℚ, γ p (fun i => (v i).val) = (r : ℂ) := by
+  apply (ppavRationalScalars_iff _).1
+  obtain rfl | rfl | rfl | rfl | hp4 : p = 0 ∨ p = 1 ∨ p = 2 ∨ p = 3 ∨ 4 ≤ p := by omega
+  · rw [ppavChernCovector_zero hg]
+    exact (ppavRationalScalars_iff _).2 ⟨4, by norm_num⟩
+  · rw [ppavChernCovector_eq_zero hg 1 (by omega) (by omega) (by omega)]
+    exact ppavRationalScalars.zero_mem
+  · rw [ppavChernCovector_two hg]
+    simpa using ppavRational_smul (-2) (ppavWedge_rational (ppavTheta_rational hg) (ppavTheta_rational hg)) v
+  · rw [ppavChernCovector_three hg]
+    simpa using ppavRational_smul (-4/3) (ppavWedge_rational
+      (ppavWedge_rational (ppavTheta_rational hg) (ppavTheta_rational hg)) (ppavTheta_rational hg)) v
+  · rw [ppavChernCovector_eq_zero hg p (by omega) (by omega) (by omega)]
+    exact ppavRationalScalars.zero_mem
+
+private theorem ppavWedge_pullback_rotate {a b : ℕ}
+    (A : Alt a (AbelianCover g)) (B : Alt b (AbelianCover g))
+    (T : AbelianCover g →L[ℝ] AbelianCover g)
+    (hA : ∀ v φ, (A.compContinuousLinearMap T) (rotateSlots v φ) = (A.compContinuousLinearMap T) v)
+    (hB : ∀ v φ, (B.compContinuousLinearMap T) (rotateSlots v φ) = (B.compContinuousLinearMap T) v) :
+    ∀ v φ, ((wedgeCovector A B).compContinuousLinearMap T) (rotateSlots v φ) =
+      ((wedgeCovector A B).compContinuousLinearMap T) v := by
+  rw [wedgeCovector_compContinuousLinearMap]
+  intro v φ
+  have h := wedgeCovector_rotation (A.compContinuousLinearMap T) (B.compContinuousLinearMap T)
+    φ 1 1 (fun w => (hA w φ).trans (one_mul _).symm)
+      (fun w => (hB w φ).trans (one_mul _).symm) v
+  simpa only [one_mul] using h
+
+private theorem ppavSmul_pullback_rotate {k : ℕ} (r : ℝ) (A : Alt k (AbelianCover g))
+    (T : AbelianCover g →L[ℝ] AbelianCover g)
+    (hA : ∀ v φ, (A.compContinuousLinearMap T) (rotateSlots v φ) = (A.compContinuousLinearMap T) v) :
+    ∀ v φ, ((r • A).compContinuousLinearMap T) (rotateSlots v φ) =
+      ((r • A).compContinuousLinearMap T) v := by
+  intro v φ
+  simpa only [ContinuousAlternatingMap.compContinuousLinearMap_apply,
+    ContinuousAlternatingMap.smul_apply] using congrArg (fun z : ℂ => r • z) (hA v φ)
+
+set_option maxRecDepth 1024 in
+private theorem ppavCubic_pullback_rotate (r : ℝ) (A : Alt 2 (AbelianCover g))
+    (T : AbelianCover g →L[ℝ] AbelianCover g)
+    (hA : ∀ v φ, (A.compContinuousLinearMap T) (rotateSlots v φ) = (A.compContinuousLinearMap T) v) :
+    ∀ (v : Fin 6 → AbelianCover g) φ,
+      ((r • wedgeCovector (wedgeCovector A A) A).compContinuousLinearMap T) (rotateSlots v φ) =
+      ((r • wedgeCovector (wedgeCovector A A) A).compContinuousLinearMap T) v := by
+  have h₂ := ppavWedge_pullback_rotate (g := g) (a := 2) (b := 2) A A T hA hA
+  generalize h₂eq : wedgeCovector A A = A₂ at h₂ ⊢
+  have h₃ := ppavWedge_pullback_rotate (g := g) (a := 4) (b := 2) A₂ A T h₂ hA
+  generalize h₃eq : wedgeCovector A₂ A = A₃ at h₃ ⊢
+  exact ppavSmul_pullback_rotate (g := g) (k := 6) r A₃ T h₃
+
+set_option maxRecDepth 1024 in
+private theorem ppavGamma_rotate (p:ℕ) {t:ℂ} (ht:t∈(ppavPeriodData g).base) :
+    ∀ (v:Fin (2*p)→AbelianCover g) (φ:ℝ),
+      (γ p).compContinuousLinearMap ((ppavPeriodData g).gmTransport t).symm.toContinuousLinearMap
+          (rotateSlots v φ) =
+      (γ p).compContinuousLinearMap ((ppavPeriodData g).gmTransport t).symm.toContinuousLinearMap v := by
+  let T := ((ppavPeriodData g).gmTransport t).symm.toContinuousLinearMap
+  have hA : ∀ (v:Fin 2→AbelianCover g) (φ:ℝ),
+      (cθ).compContinuousLinearMap T (rotateSlots v φ) = (cθ).compContinuousLinearMap T v :=
+    ppavPulledThetaCovector_gm_rotate hg ht
+  have h₂ := ppavWedge_pullback_rotate cθ cθ T hA hA
+  intro v φ
+  obtain rfl | rfl | rfl | rfl | hp4 : p = 0 ∨ p = 1 ∨ p = 2 ∨ p = 3 ∨ 4 ≤ p := by omega
+  · rw [ppavChernCovector_zero hg]
+    rfl
+  · rw [ppavChernCovector_eq_zero hg 1 (by omega) (by omega) (by omega)]
+    simp
+  · rw [ppavChernCovector_two hg]
+    exact ppavSmul_pullback_rotate (-2) (wedgeCovector cθ cθ) T h₂ v φ
+  · rw [ppavChernCovector_three hg]
+    have h := ppavCubic_pullback_rotate (g := g) (-4/3) cθ T hA
+    generalize hW : wedgeCovector (wedgeCovector cθ cθ) cθ = W at h ⊢
+    exact h v φ
+  · rw [ppavChernCovector_eq_zero hg p (by omega) (by omega) (by omega)]
+    simp
+
+/-- The lattice-rational Chern classes stay of type `(p,p)` on every actual
+fiber of the marked Gauss–Manin family. -/
+theorem ppavWitnessBundle_chern_rational_and_pure (p : ℕ) :
+    (∀ v : Fin (2*p) → L₀, ∃ r : ℚ, γ p (fun i => (v i).val) = (r : ℂ)) ∧
+    (∀ (t:ℂ) (_ht:t∈(ppavPeriodData g).base),
+      letI : DiscreteTopology (periodLattice ((ppavPeriodData g).Ω t)) :=
+        (ppavPeriodData g).fiberDiscrete t
+      letI : IsZLattice ℝ (periodLattice ((ppavPeriodData g).Ω t)) :=
+        (ppavPeriodData g).fiberLattice t
+      torusDeRhamEquiv (periodLattice ((ppavPeriodData g).Ω t)) (2*p)
+        ((γ p).compContinuousLinearMap ((ppavPeriodData g).gmTransport t).symm.toContinuousLinearMap) ∈
+      torusPureClasses (k := 2*p) (periodLattice ((ppavPeriodData g).Ω t)) p) := by
+  refine ⟨ppavGamma_rational hg p, ?_⟩
+  intro t ht
+  let _ : DiscreteTopology (periodLattice ((ppavPeriodData g).Ω t)) := (ppavPeriodData g).fiberDiscrete t
+  let _ : IsZLattice ℝ (periodLattice ((ppavPeriodData g).Ω t)) := (ppavPeriodData g).fiberLattice t
+  let a := (γ p).compContinuousLinearMap ((ppavPeriodData g).gmTransport t).symm.toContinuousLinearMap
+  apply (torusDeRham_type_iff_constant _ ⟨p,by omega⟩ _).2
+  rw [LinearEquiv.symm_apply_apply]
+  apply (hodgeWeight_iff_rotationCharacter a p).2
+  have hw : weight (2*p) p = 0 := by simp [weight]
+  simpa only [hw,smul_zero,Complex.exp_zero,one_mul] using ppavGamma_rotate hg p ht
+
+private theorem ppavAltDomCongr_rotate {a b:ℕ} (h:a=b) (A:Alt a (AbelianCover g))
+    (hA:∀ v φ,A (rotateSlots v φ)=A v) :
+    ∀ v φ,altDomCongr h A (rotateSlots v φ)=altDomCongr h A v := by
+  subst b
+  have heq : altDomCongr (rfl : a = a) A = A := by
+    apply ContinuousAlternatingMap.ext
+    intro v
+    change A.toAlternatingMap.domDomCongr (finCongr rfl) v = A v
+    rw [show finCongr (rfl : a = a) = Equiv.refl (Fin a) from rfl,
+      AlternatingMap.domDomCongr_refl]
+    rfl
+  simpa only [heq] using hA
+
+theorem ppavWitnessBundle_chernCovectorPure_pure (p:ℕ) :
+    torusDeRhamEquiv L₀ (p+p)
+      (chernCovectorPure L₀ (ppavWitnessBundle g hg) p) ∈
+        torusPureClasses (k := p+p) L₀ p := by
+  apply (torusDeRham_type_iff_constant _ ⟨p,by omega⟩ _).2
+  rw [LinearEquiv.symm_apply_apply]
+  apply (hodgeWeight_iff_rotationCharacter _ p).2
+  have hw : weight (p+p) p = 0 := by simp [weight]; ring
+  have ht : (0:ℂ) ∈ (ppavPeriodData g).base := Metric.mem_ball_self (ppavPeriodData g).ε_pos
+  have hr := ppavGamma_rotate hg p ht
+  rw [(ppavPeriodData g).gmTransport_zero] at hr
+  have hr' : ∀ v φ,γ p (rotateSlots v φ)=γ p v := by
+    intro v φ
+    have h := hr v φ
+    change γ p (fun i => (ContinuousLinearEquiv.refl ℝ (AbelianCover g)).symm (rotateSlots v φ i)) =
+      γ p (fun i => (ContinuousLinearEquiv.refl ℝ (AbelianCover g)).symm (v i)) at h
+    simpa only [ContinuousLinearEquiv.refl_symm,ContinuousLinearEquiv.refl_apply] using h
+  simp only [hw,smul_zero,Complex.exp_zero,one_mul]
+  exact ppavAltDomCongr_rotate (two_mul p) (γ p) hr'
+
+
+end ExactAmbientChernSums
 
 end
 

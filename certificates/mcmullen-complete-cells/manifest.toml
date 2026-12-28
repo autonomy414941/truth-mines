@@ -102,7 +102,7 @@ expect_stdout_contains = ["a minor is zero: not in general position"]
 
 [[claims]]
 id = "oriented-matroid-chirotopes"
-summary = "Verify Grassmann-Pluecker validity, circuit/cocircuit tope agreement, complete-cell counts, and exact biquadratic final-polynomial non-realizability certificates for all four rank-7/15 chirotopes and all eight rank-6/12 chirotopes."
+summary = "Verify Grassmann-Pluecker validity, circuit/cocircuit tope agreement, and complete-cell counts for all four rank-7/15 chirotopes and all eight rank-6/12 chirotopes, plus exact biquadratic final-polynomial non-realizability certificates for the four rank-7/15 chirotopes."
 tier = "standard"
 
 [[claims.inputs]]

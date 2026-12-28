@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DiagonalRamsey.Enclosure
+public import TruthMines.Results.DiagonalRamsey.Enclosure
 
 /-!
 # Symmetric three-color Schur–Gram correlation enclosure
@@ -24,8 +24,8 @@ noncomputable section
 namespace TruthMines.Results.ThreeColorDiagonalRamsey
 
 open Finset Real
-open TruthMines.DiagonalRamsey.Cert
-open TruthMines.DiagonalRamsey.Twin
+open TruthMines.Results.DiagonalRamsey.Cert
+open TruthMines.Results.DiagonalRamsey.Twin
 
 /-- Symmetric combination of the active-color move and six single-layer plus one
 all-negative unrestricted column perturbations. -/

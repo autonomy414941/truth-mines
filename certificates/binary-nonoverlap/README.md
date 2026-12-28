@@ -32,7 +32,7 @@ optimal constructions at finite lengths.
 For $2\le i\le n$ put $u_i=\sum_{j=1}^{i-1}\ell_j r_{i-j}$. A profile has
 $\ell_1=r_1=1$ and splits each $u_i$ for $i<n$ as $\ell_i+r_i$. The maximum
 of $u_n$ is exactly $S(n)$ by the two directions proved in
-[Basic.lean](../../TruthMines/NonOverlappingCodes/Basic.lean).
+[Basic.lean](../../TruthMines/Results/NonOverlappingCodes/Basic.lean).
 For each row the left counts are one on $1,2,3,4$ and the extra indices,
 zero elsewhere. The verifier computes every right count, checks
 nonnegativity and checks the final convolution against the displayed target.
@@ -105,7 +105,7 @@ $$
 
 ## Verification boundary and encoding
 
-[BinaryReduction.lean](../../TruthMines/NonOverlappingCodes/BinaryReduction.lean)
+[BinaryReduction.lean](../../TruthMines/Results/NonOverlappingCodes/BinaryReduction.lean)
 and its imports prove the implication from a witness and a tree to
 `maxNonOverlappingCard 2 n = M` in `FractionalBound.binary_exact`.
 This includes the split rule, both terminal tests and induction over

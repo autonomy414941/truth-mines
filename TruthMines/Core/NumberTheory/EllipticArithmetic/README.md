@@ -379,6 +379,12 @@ bad reduction, no finiteness of the whole Tate–Shafarevich group, and no
 identification of the descent image of `MordellWeil/SplitModel.lean` with the
 Core 2-Selmer group is claimed.
 
+## Tate curves and coordinate series
+
+[TateCurve/README.md](TateCurve/README.md) contains the shared integral Lambert coefficients,
+ultrametric Tate Weierstrass curve and unique $j$-inversion, explicit scaling and bilateral coordinate series.
+The previously verified multiplicative arithmetic and complex period calculations import these directly.
+
 ## Néron–Tate heights and regulator lattices
 
 [Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the
@@ -653,9 +659,13 @@ over `K` with short model `y² = x³ + A x + B`, and
 - `exists_quadraticTwist_baseChange`: every elliptic curve over `K` and
   every quadratic extension `L/K` admit such a model and such an `e`.
 
-The factorization `L(W/L, s) = L(W/K, s) · L(Wᵉ/K, s)`, the behaviour of the
-Tate–Shafarevich group, the torsion and the Tamagawa numbers under quadratic
-base change, and the value of `k` are not treated.
+The actual quadratic Euler identity with a finite analytic-unit correction
+and central-order additivity are proved in
+[BSD/QuadraticAnalyticDescent.lean](BSD/QuadraticAnalyticDescent.lean). The
+uncorrected equality at bad primes, the quadratic torsion and Tamagawa
+comparisons, the full strong-BSD quotient, and the value of `k` are not
+asserted here. The actual Sha splitting is in
+[Selmer/ShaBaseChange.lean](Selmer/ShaBaseChange.lean).
 
 ## Agreed boundary for the modular side
 
@@ -1426,4 +1436,5 @@ varieties, and higher-degree `H^i` (`i ≥ 2`) are not formalized here.
 [BSD/](BSD/README.md) links the model-independent BSD vocabulary to
 Weierstrass model invariance, restriction and quadratic splitting of the actual
 Tate–Shafarevich group, degree-two isogeny height and regulator identities,
-with the genuine arithmetic normalizations. No general conjecture is assumed or asserted.
+and quadratic central-order and weak BSD synthesis/cancellation, using
+the genuine arithmetic normalizations. No general conjecture is assumed or asserted.

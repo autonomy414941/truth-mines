@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.QuadraticCharPointCount
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
@@ -1359,30 +1360,14 @@ private theorem card_twoIsogenyCurve_point_eq_sum {F : Type*} [Field F] [Fintype
     (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) =
       1 + (Fintype.card F : ℤ) + ∑ x : F, quadraticChar F (x ^ 3 + a * x ^ 2 + b * x) := by
   classical
-  have hF : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
-  let E := (twoIsogenyCurve F a b).toAffine
-  let Carrier := Unit ⊕ (Σ x : F, {y : F // y ^ 2 = x ^ 3 + a * x ^ 2 + b * x})
-  have hequiv : E.Point ≃ Carrier :=
-    { toFun := fun P ↦ match P with
-        | 0 => Sum.inl ()
-        | Point.some x y hns =>
-            Sum.inr ⟨x, y, (twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mp hns⟩
-      invFun := fun c ↦ match c with
-        | Sum.inl () => 0
-        | Sum.inr ⟨x, y, hy⟩ =>
-            Point.some x y ((twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mpr hy)
-      left_inv := fun P ↦ by rcases P with _ | ⟨x, y, hns⟩ <;> rfl
-      right_inv := fun c ↦ by rcases c with ⟨⟨⟩⟩ | ⟨x, y, hy⟩ <;> rfl }
-  have hnat : Nat.card E.Point =
-      1 + ∑ x : F, Fintype.card {y : F // y ^ 2 = x ^ 3 + a * x ^ 2 + b * x} := by
-    rw [Nat.card_congr hequiv, Nat.card_eq_fintype_card, Fintype.card_sum,
-      Fintype.card_unique, Fintype.card_sigma]
-  have hZ := congrArg (Nat.cast (R := ℤ)) hnat
-  push_cast at hZ
-  rw [hZ]
-  simp_rw [card_sqrts_int hF, Finset.sum_add_distrib]
-  simp
-  ring
+  letI := twoIsogenyCurve_isElliptic h2 hb hdisc
+  have h := TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.trace_frobenius_eq_neg_sum_quadraticChar
+    (ringChar_ne_two_of_two_ne_zero h2) (twoIsogenyCurve F a b) rfl rfl
+  have h' : (Fintype.card F : ℤ) + 1 -
+      (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) =
+      -∑ x : F, quadraticChar F (x ^ 3 + a * x ^ 2 + b * x) := by
+    simpa only [twoIsogenyCurve,add_zero] using h
+  linarith only [h']
 
 /-- **Finite-field point-count equality across Vélu `2`-isogenies** (Silverman, GTM 106,
 Ch. V Exercise 5.4): over every finite field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and
@@ -1600,51 +1585,6 @@ variable (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
   [Finite (IsLocalRing.ResidueField R)]
   {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
 
-omit [Finite (IsLocalRing.ResidueField R)] in
-private theorem localPolynomial_of_integral_residue_delta_ne_zero
-    (I : WeierstrassCurve R)
-    (hΔ_res : IsLocalRing.residue R I.Δ ≠ 0) :
-    let q : ℤ := Nat.card (IsLocalRing.ResidueField R)
-    let a : ℤ := q + 1 - Nat.card (I.map (IsLocalRing.residue R)).toAffine.Point
-    (I.baseChange K).localPolynomial R = 1 - C a * X + C q * X ^ 2 := by
-  let v := valuation K (IsDiscreteValuationRing.maximalIdeal R)
-  let W : WeierstrassCurve K := I.baseChange K
-  have hIntW : WeierstrassCurve.IsIntegral R W := ⟨⟨I, rfl⟩⟩
-  have hΔ_not_mem : I.Δ ∉ (IsDiscreteValuationRing.maximalIdeal R).asIdeal := by
-    change I.Δ ∉ IsLocalRing.maximalIdeal R
-    intro hmem
-    exact hΔ_res (Ideal.Quotient.eq_zero_iff_mem.mpr hmem)
-  have hv_WΔ : v W.Δ = 1 := by
-    have hmapΔ : W.Δ = algebraMap R K I.Δ := WeierstrassCurve.map_Δ I (algebraMap R K)
-    rw [hmapΔ]
-    have hle : v (algebraMap R K I.Δ) ≤ 1 :=
-      IsDedekindDomain.HeightOneSpectrum.valuation_le_one _ I.Δ
-    have hnot_lt : ¬ v (algebraMap R K I.Δ) < 1 := by
-      rw [IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_mem]
-      exact hΔ_not_mem
-    exact le_antisymm hle (not_lt.mp hnot_lt)
-  have hΔ_ne : W.Δ ≠ 0 := (Valuation.ne_zero_iff v).mp (by rw [hv_WΔ]; exact one_ne_zero)
-  have hMinW : WeierstrassCurve.IsMinimal R W := by
-    refine ⟨⟨by dsimp only; rwa [one_smul], fun C hIntC _ ↦ ?_⟩⟩
-    have hv_le : v (C • W).Δ ≤ 1 := by
-      obtain ⟨d, hd⟩ := WeierstrassCurve.Δ_integral_of_isIntegral R (C • W)
-      rw [← hd]
-      exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one _ d
-    change (valuation_Δ_aux R (C • W)).1 ≤ (valuation_Δ_aux R ((1 : VariableChange K) • W)).1
-    rw [one_smul, valuation_Δ_aux_eq_of_isIntegral R (C • W),
-      valuation_Δ_aux_eq_of_isIntegral R W, hv_WΔ]
-    exact hv_le
-  have hgood : W.HasGoodReduction R :=
-    (WeierstrassCurve.hasGoodReduction_iff (R := R) (W := W)).mpr ⟨hMinW, hv_WΔ⟩
-  have hIM : W.integralModel R = I := by
-    apply WeierstrassCurve.map_injective (IsFractionRing.injective R K)
-    exact WeierstrassCurve.baseChange_integralModel_eq R W
-  have hred : W.reduction R = I.map (IsLocalRing.residue R) := by
-    unfold WeierstrassCurve.reduction
-    rw [hIM]
-  rw [RationalEuler.dvr_localPolynomial_eq_of_isMinimal R W hΔ_ne]
-  simp only [hgood, ↓reduceIte, hred]
-
 /-- **Local Hasse–Weil Euler polynomial invariance across Vélu `2`-isogenies at good odd primes**:
 over any discrete valuation ring `R` with finite residue field `F = ResidueField R` of
 characteristic `≠ 2`, if `a₀, b₀ ∈ R` satisfy `b̄₀ ≠ 0` and `ā₀² - 4 b̄₀ ≠ 0` in `F`, then
@@ -1687,8 +1627,8 @@ theorem localPolynomial_twoIsogeny_eq_of_good_odd {a₀ b₀ : R}
         (IsLocalRing.residue R a₀) (IsLocalRing.residue R b₀) := by
     ext <;> simp [I₂, twoIsogenyCurve, map_ofNat]
   rw [← hW₁, ← hW₂,
-    localPolynomial_of_integral_residue_delta_ne_zero R I₁ hΔ₁_res,
-    localPolynomial_of_integral_residue_delta_ne_zero R I₂ hΔ₂_res]
+    RationalEuler.localPolynomial_of_integral_residue_delta_ne_zero R I₁ hΔ₁_res,
+    RationalEuler.localPolynomial_of_integral_residue_delta_ne_zero R I₂ hΔ₂_res]
   simp only [hred₁, hred₂, card_twoIsogenyCodomain_point_eq h2 hb hdisc]
 
 end DVRTwoIsogenyLocalEulerFactor

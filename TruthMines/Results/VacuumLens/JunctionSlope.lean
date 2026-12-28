@@ -61,7 +61,7 @@ theorem Spectral.angular_direct (p : e.Spectral j₁ j₂) :
   ring
 
 theorem Spectral.angular_matrix (p : e.Spectral j₁ j₂) :
-    e.angularJet = !![e.slope11,e.slope12;e.slope12,-(1/e.A.r)] := by
+    e.angularJet = !![e.slope11,e.slope12;e.slope12,-(1/(e.A.α*e.A.r))] := by
   unfold angularJet
   rw [p.angular_direct,p.angular_mixed]
 

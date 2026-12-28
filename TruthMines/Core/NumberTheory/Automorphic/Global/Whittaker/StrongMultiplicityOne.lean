@@ -27,7 +27,8 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 local notation "G" => AdelicGL (n+1) K
 variable (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
 
-private abbrev IsMinimalCuspidal (χ : Multiplicative ℝ→*Circle)
+/-- Minimality of an actual closed cuspidal constituent under the adelic action. -/
+abbrev IsMinimalCuspidal (χ : Multiplicative ℝ→*Circle)
     (S : ClosedSubmodule ℂ (cuspHilbert μ)) : Prop :=
   ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
     IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) R→R≤S→R≠⊥→R=S
@@ -39,7 +40,8 @@ variable (hS : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) S)
 local notation "B" => boundedConstituent χ μ S
 local notation "π" => cuspidalSummandAction μ χ S hS
 
-private theorem boundedConstituent_centralLaw (ω : Idele K→*Circle)
+/-- The genuine central character acts pointwise on the bounded cuspidal representative. -/
+theorem boundedConstituent_centralLaw (ω : Idele K→*Circle)
     (hω : HasCentralAction (E:=S) π (scalarAdelicGL (n+1)) ω) (f : B) :
     ∀ t g,f.val.val (scalarAdelicGL (n+1) t*g)=(ω t:ℂ)*f.val.val g := by
   let F := boundedConstituentToActual χ μ S f
@@ -48,14 +50,16 @@ private theorem boundedConstituent_centralLaw (ω : Idele K→*Circle)
   intro t
   exact congrArg Subtype.val (hω t ⟨cuspidalPeterssonVector χ μ F,hF⟩)
 
-private theorem boundedConstituent_ne_zero_at_some_point (f : B)
+/-- A Whittaker-normalized cusp vector is nonzero at some actual adelic point. -/
+theorem boundedConstituent_ne_zero_at_some_point (f : B)
     (hf : boundedWhittakerAt μ χ S 1 f=1) : ∃ g,f.val.val g≠0 := by
   by_contra! h
   have he : f=0 := by apply Subtype.ext; apply Subtype.ext; ext g; exact h g
   rw [he,map_zero] at hf
   exact zero_ne_one hf
 
-private theorem boundedConstituent_petersson_ne_zero (f : B)
+/-- A Whittaker-normalized cusp vector has nonzero Petersson realization. -/
+theorem boundedConstituent_petersson_ne_zero (f : B)
     (hf : boundedWhittakerAt μ χ S 1 f=1) : boundedCuspToPetersson μ f.val≠0 := by
   intro hz
   let F := boundedConstituentToActual χ μ S f
@@ -71,7 +75,8 @@ private theorem boundedConstituent_petersson_ne_zero (f : B)
   rw [he,map_zero] at hf
   exact zero_ne_one hf
 
-private theorem unique_cuspConstituent_parameter
+/-- The unramified Satake parameter of an actual irreducible constituent is unique. -/
+theorem unique_cuspConstituent_parameter
     (hmin : IsMinimalCuspidal μ χ S)
     (v : FinPlace K) (a b : SatakeParameter (n+1))
     (ha : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) π v a) (hb : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) π v b) : a=b := by
