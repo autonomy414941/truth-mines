@@ -655,7 +655,7 @@ horizon belt point `z ∈ collarBeltRegSet5 S g` (`z 1 = 0`), without any Diopha
 `(Ω₁, Ω₂)`. -/
 lemma bounded_along_u_on_beltRegSet5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {F : Vec5 → ℝ}
     (hF_cont : ContinuousOn F (collarBeltRegSet5 S g))
     (hF_helix : ∀ w ∈ collarBeltRegSet5 S g, ∀ s : ℝ, F (w + helixShift5 Ω₁ Ω₂ s) = F w)
@@ -777,7 +777,7 @@ on `V = collarBeltRegSet5 S g`, if `f` is `helixShift5`-invariant and `(2π, 2π
 `IsUFlatUpTo V (m + 1) f` (applicable at both `m = 0` and `m = m' + 1`). -/
 lemma upgrade_of_pderiv0_pderiv1_flat_belt5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {m : ℕ} {f : Vec5 → ℝ}
     (hf_helix : ∀ w ∈ collarBeltRegSet5 S g, ∀ s : ℝ, f (w + helixShift5 Ω₁ Ω₂ s) = f w)
     (hf_per1 : ∀ w ∈ collarBeltRegSet5 S g, f (w + periodShift1_5) = f w)
@@ -903,7 +903,7 @@ lemma projBelt5_3_embedBelt3_5 (x : Vec3) :
 
 lemma embedBelt3_5_mem_collarBeltRegSet5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) :
     embedBelt3_5CLM x ∈ collarBeltRegSet5 S g ∧ (embedBelt3_5CLM x) 1 = 0 := by
   rw [embedBelt3_5CLM_eq_mkVec5]
@@ -1019,7 +1019,7 @@ lemma sectionChartMetric3_eq_collarBeltMetric5 (S : CompactT2HorizonShell3) (g :
 
 lemma sectionChartMetric3_eq_y
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) (a b : Fin 3) :
     S.sectionChartMetric3 g x a b = S.sectionChartMetric3 g (mkVec3 (x 0) 0 0) a b := by
   rw [sectionChartMetric3_eq_collarBeltMetric5 S g hx a b]
@@ -1029,7 +1029,7 @@ lemma sectionChartMetric3_eq_y
 
 lemma contDiffOn_sectionChartMetric3
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) (a b : Fin 3) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) (a b : Fin 3) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => S.sectionChartMetric3 g x a b) beltDomain3 := by
   have hm : MapsTo (⇑embedBelt3_5CLM) beltDomain3 (collarBeltBox5 S) :=
     fun _ hx => (embedBelt3_5_mem_collarBeltRegSet5 D hx).1.1
@@ -1039,7 +1039,7 @@ lemma contDiffOn_sectionChartMetric3
 
 lemma sectionChartMetric3_isSymm
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) :
     (S.sectionChartMetric3 g x).IsSymm := by
   ext a b
@@ -1053,7 +1053,7 @@ lemma sectionChartMetric3_isSymm
 
 lemma collarBeltMetric5_horizon_inv_spatial_eq
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {z : Vec5} (hz : z ∈ collarBeltRegSet5 S g) (hz1 : z 1 = 0) (a b : Fin 3) :
     (collarBeltMetric5 S g z)⁻¹ (spatialIdx5 a) (spatialIdx5 b) =
       (S.sectionChartMetric3 g (projBelt5_3 z))⁻¹ a b := by
@@ -1070,7 +1070,7 @@ lemma collarBeltMetric5_horizon_inv_spatial_eq
 
 lemma sectionChartMetric3_det_ne_zero
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) :
     (S.sectionChartMetric3 g x).det ≠ 0 := by
   obtain ⟨hw_reg, hw1⟩ := embedBelt3_5_mem_collarBeltRegSet5 D hx
@@ -1108,7 +1108,7 @@ lemma sectionChartMetric3_det_ne_zero
 
 lemma horizonTwist3_eq_neg_pderiv1_belt
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) (a : Fin 3) :
     horizonTwist3 S g x a =
       - pderiv5 1 (fun w => collarBeltMetric5 S g w 0 (spatialIdx5 a)) (embedBelt3_5CLM x) := by
@@ -1119,7 +1119,7 @@ lemma horizonTwist3_eq_neg_pderiv1_belt
 
 lemma contDiffOn_horizonTwist3
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) (a : Fin 3) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) (a : Fin 3) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => horizonTwist3 S g x a) beltDomain3 := by
   have hm : MapsTo (⇑embedBelt3_5CLM) beltDomain3 (collarBeltBox5 S) :=
     fun _ hx => (embedBelt3_5_mem_collarBeltRegSet5 D hx).1.1
@@ -1132,7 +1132,7 @@ lemma contDiffOn_horizonTwist3
 
 lemma christoffel5_horizon_spatial_eq_christoffel3
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {z : Vec5} (hz : z ∈ collarBeltRegSet5 S g) (hz1 : z 1 = 0) (e c d : Fin 3) :
     christoffel5 (collarBeltMetric5 S g) z (spatialIdx5 e) (spatialIdx5 c) (spatialIdx5 d) =
       christoffel3 (S.sectionChartMetric3 g) (projBelt5_3 z) e c d := by
@@ -1167,7 +1167,7 @@ lemma christoffel5_horizon_spatial_eq_christoffel3
 
 lemma contDiffOn_christoffel3_section
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) (e c d : Fin 3) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) (e c d : Fin 3) :
     ContDiffOn ℝ (⊤ : ℕ∞)
       (fun x => christoffel3 (S.sectionChartMetric3 g) x e c d) beltDomain3 :=
   Coordinate.smooth_christoffel basisVec3 isOpen_beltDomain3
@@ -1176,7 +1176,7 @@ lemma contDiffOn_christoffel3_section
 
 lemma pderiv5_one_collarBeltMetric5_spatial_zero_eq
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {z : Vec5} (hz : z ∈ collarBeltBox5 S) (hz1 : z 1 = 0) (a : Fin 3) :
     pderiv5 1 (fun w => collarBeltMetric5 S g w (spatialIdx5 a) 0) z =
       - horizonTwist3 S g (projBelt5_3 z) a := by
@@ -1191,7 +1191,7 @@ lemma pderiv5_one_collarBeltMetric5_spatial_zero_eq
 
 lemma pderiv5_one_inv_one_row_col_horizon
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {z : Vec5} (hz : z ∈ collarBeltRegSet5 S g) (hz1 : z 1 = 0) :
     pderiv5 1 (fun w => (collarBeltMetric5 S g w)⁻¹ 1 1) z = 0 ∧
     (∀ e : Fin 3,
@@ -1317,7 +1317,7 @@ on `{z ∈ collarBeltRegSet5 S g | z 1 = 0}`,
 where `E_{ab} = collingHorizonTensor3 S g` is the intrinsic 3D Dunajski–Lucietti–Colling tensor. -/
 theorem ricci5_collarBeltMetric5_horizon_spatial_spatial
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {z : Vec5} (hz : z ∈ collarBeltRegSet5 S g) (hz1 : z 1 = 0) (a b : Fin 3) :
     ricci5 (collarBeltMetric5 S g) z (spatialIdx5 a) (spatialIdx5 b) =
       - pderiv5 0 (pderiv5 1
@@ -1638,7 +1638,7 @@ theorem ricci5_collarBeltMetric5_horizon_spatial_spatial
 /-- `collingHorizonTensor3 S g x a b` depends ONLY on `y = x 0` across `beltDomain3`. -/
 lemma collingHorizonTensor3_eq_y
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {x : Vec3} (hx : x ∈ beltDomain3) (a b : Fin 3) :
     collingHorizonTensor3 S g x a b =
       collingHorizonTensor3 S g (mkVec3 (x 0) 0 0) a b := by
@@ -1709,7 +1709,7 @@ without any Diophantine hypothesis on `(Ω₁, Ω₂)`, bounded affinity along `
    `μ, ν : Fin 5`. -/
 theorem collingHorizonTensor3_eq_zero_and_base_uFlat1
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) :
     (∀ x ∈ beltDomain3, ∀ a b : Fin 3, collingHorizonTensor3 S g x a b = 0) ∧
     (∀ μ ν : Fin 5, IsUFlatUpTo (collarBeltRegSet5 S g) 1
       (fun w => collarBeltMetric5 S g w μ ν)) := by
@@ -1862,7 +1862,7 @@ using `Ric_{0, 1} = 0` and `∂_0 ∂_1 G_{CD}|_{r=0} = 0` (from `collingHorizon
 `∂_1² G_{00}(z) = div_{γ₃}(b^♯)(x) + |b|_{γ₃}²(x)` at every horizon belt point `z` (`z 1 = 0`). -/
 theorem pderiv5_one_sq_collarBeltMetric5_zero_zero_horizon
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {z : Vec5} (hz : z ∈ collarBeltRegSet5 S g) (hz1 : z 1 = 0) :
     pderiv5 1 (pderiv5 1 (fun w => collarBeltMetric5 S g w 0 0)) z =
       divVec3 (S.sectionChartMetric3 g) (horizonTwistUpper3 S g) (projBelt5_3 z) +
@@ -2162,7 +2162,7 @@ theorem pderiv5_one_sq_collarBeltMetric5_zero_zero_horizon
 
 lemma christoffel5_isUFlatUpTo_pred
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
     (hG : ∀ μ ν : Fin 5, IsUFlatUpTo (collarBeltRegSet5 S g) (m' + 1)
       (fun w => collarBeltMetric5 S g w μ ν)) :
     ∀ σ μ ν : Fin 5, IsUFlatUpTo (collarBeltRegSet5 S g) m'
@@ -2187,7 +2187,7 @@ lemma christoffel5_isUFlatUpTo_pred
 
 lemma collarBelt_uFlat_step1_zero_spatial
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
     (hG : ∀ μ ν : Fin 5, IsUFlatUpTo (collarBeltRegSet5 S g) (m' + 1)
       (fun w => collarBeltMetric5 S g w μ ν)) :
     ∀ b : Fin 3,
@@ -2314,7 +2314,7 @@ lemma collarBelt_uFlat_step1_zero_spatial
 
 lemma collarBelt_uFlat_step2_zero_zero
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
     (hG : ∀ μ ν : Fin 5, IsUFlatUpTo (collarBeltRegSet5 S g) (m' + 1)
       (fun w => collarBeltMetric5 S g w μ ν))
     (h0B : ∀ b : Fin 3,
@@ -2430,7 +2430,7 @@ lemma collarBelt_uFlat_step2_zero_zero
 
 lemma collarBelt_uFlat_step3_spatial_spatial
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) {m' : ℕ}
     (hG : ∀ μ ν : Fin 5, IsUFlatUpTo (collarBeltRegSet5 S g) (m' + 1)
       (fun w => collarBeltMetric5 S g w μ ν))
     (h0B : ∀ b : Fin 3,
@@ -3005,7 +3005,7 @@ for every `(Ω₁, Ω₂) ∈ ℝ² \ {(0, 0)}` and every transverse order `m : 
 `collarBeltMetric5 S g` satisfies `IsUFlatUpTo (collarBeltRegSet5 S g) m`. -/
 theorem collarBeltMetric5_isUFlatUpTo_all
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) :
     ∀ (m : ℕ) (μ ν : Fin 5),
       IsUFlatUpTo (collarBeltRegSet5 S g) m (fun w => collarBeltMetric5 S g w μ ν) := by
   have hbase1 := (collingHorizonTensor3_eq_zero_and_base_uFlat1 D).2
@@ -3164,7 +3164,7 @@ lemma pderiv5_zero_jacobianMat5_collarBeltChart5 (S : CompactT2HorizonShell3)
 
 lemma isHorFlatUpTo_all_pderiv5_zero_metric_comp_belt
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) :
     ∀ (m : ℕ) (μ ν : Fin 5),
       IsHorFlatUpTo (collarBeltRegSet5 S g) m
         (fun w => pderiv5 0 (fun z => g z μ ν) (collarBeltChart5 S w)) := by
@@ -3259,7 +3259,7 @@ lemma matrix_inv_cancel_linear_sum (J : Matrix (Fin 5) (Fin 5) ℝ) (hdet : J.de
 
 lemma isHorFlatUpTo_all_pderiv5_comp_belt
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {f : Vec5 → ℝ} (hf_sm : ContDiffOn ℝ (⊤ : ℕ∞) f S.collarDomain5)
     (hf_flat : ∀ m : ℕ, IsHorFlatUpTo (collarBeltRegSet5 S g) m
       (fun w => f (collarBeltChart5 S w)))
@@ -3298,7 +3298,7 @@ derivative `iterPderiv5 L (lieDerivMetric5 horizonNullGen5 g · μ ν)` vanishes
 entire compact-section horizon `S.horizonSet5` (including the axis poles `y = ±1`). -/
 theorem ambient_lieDeriv_K_jet_zero_on_horizon
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) :
     ∀ x ∈ S.horizonSet5, ∀ μ ν : Fin 5, ∀ L : List (Fin 5),
       iterPderiv5 L (fun z => lieDerivMetric5 horizonNullGen5 g z μ ν) x = 0 := by
   have hOpenDom : IsOpen S.collarDomain5 := S.isOpen_collarDomain5
@@ -3361,7 +3361,7 @@ theorem ambient_lieDeriv_K_jet_zero_on_horizon
 /-- All-order ambient jet constancy of `g` along `u` on `S.horizonSet5`. -/
 lemma iterPderiv5_metric_add_u_on_horizon
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     {y₀ : Vec5} (hy₀ : y₀ ∈ S.horizonSet5) (s : ℝ) (ρ τ : Fin 5) (N : List (Fin 5)) :
     iterPderiv5 N (fun z => g z ρ τ) (y₀ + s • basisVec5 0) =
       iterPderiv5 N (fun z => g z ρ τ) y₀ := by
@@ -3740,7 +3740,7 @@ all-order ambient horizon jet vanishing of **both** `ℒ_{Z₁} g` and `ℒ_{Z�
 `S.horizonSet5`. -/
 theorem ambient_lieDeriv_Z1_Z2_jet_zero_on_horizon_of_irrational
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     (hΩ₁ : Ω₁ ≠ 0) (hIrr : Irrational (Ω₂ / Ω₁)) :
     ∀ x₀ ∈ S.horizonSet5, ∀ μ ν : Fin 5, ∀ L : List (Fin 5),
       iterPderiv5 L (fun z => lieDerivMetric5 torusGen1_5 g z μ ν) x₀ = 0 ∧

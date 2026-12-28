@@ -9,7 +9,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 # Universal Exit-Packaging for Smooth 5D Degenerate Hawking Local Rigidity
 
 Proves `hawking_rigidity_conclusion_of_killing_K`: whenever a smooth (`C^∞`) 5D pure-vacuum
-mean-degenerate rotating horizon collar `D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂`
+mean-degenerate rotating horizon collar `D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂`
 admits a subcollar `U = {x ∈ S.collarDomain5 | |S.r_fn (proj4 x)| < r₁}` (`0 < r₁ ≤ S.r₀`) on
 which `K = horizonNullGen5` is Killing (`IsKillingField5 horizonNullGen5 g U`), `(U, S.horizonSet5)`
 satisfies the complete conclusion of `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity`:
@@ -821,7 +821,7 @@ lemma pderiv5_r_fn_proj4 (S : CompactT2HorizonShell3)
 
 lemma pderiv5_g00_eq_zero_on_horizonSet5
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂) :
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂) :
     ∀ x ∈ S.horizonSet5, ∀ μ : Fin 5, pderiv5 μ (fun z => g z 0 0) x = 0 := by
   have hOpenBox := isOpen_collarBeltBox5 S
   have hOpenDom := S.isOpen_collarDomain5
@@ -916,7 +916,7 @@ lemma pderiv5_g00_eq_zero_on_horizonSet5
 
 lemma isDegenerateKillingHorizon5_of_killing_K
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ r₁ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     (hr₁_pos : 0 < r₁)
     (hKill_K : IsKillingField5 horizonNullGen5 g (subcollarDomain5 S r₁)) :
     IsDegenerateKillingHorizon5 g horizonNullGen5 (subcollarDomain5 S r₁) S.horizonSet5 where
@@ -1006,12 +1006,12 @@ lemma isDegenerateKillingHorizon5_of_killing_K
 
 /-- **Universal Exit-Packaging Theorem**:
 Once `IsKillingField5 horizonNullGen5 g (subcollarDomain5 S r₁)` (`0 < r₁ ≤ S.r₀`) is established
-for `D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂`, the subcollar `U = subcollarDomain5 S r₁`
+for `D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂`, the subcollar `U = subcollarDomain5 S r₁`
 satisfies the complete conclusion of `Claim.smooth_five_dim_subcritical_twist_degenerate_hawking_rigidity` across
 both rational resonances and arbitrary irrational rotation ratios. -/
 theorem hawking_rigidity_conclusion_of_killing_K
     {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ r₁ : ℝ}
-    (D : FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂)
+    (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
     (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ S.r₀)
     (hKill_K : IsKillingField5 horizonNullGen5 g (subcollarDomain5 S r₁)) :
     ∃ U : Set Vec5,

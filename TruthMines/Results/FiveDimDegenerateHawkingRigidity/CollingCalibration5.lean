@@ -88,13 +88,13 @@ lemma sectionChartMetric3_symm_and_block_orth
   have horth := D.section_meridian_orth (x 0) hy 0 0
   obtain ⟨ht1, ht2⟩ := chart_pderiv3_one_two_eq_torusGen S hy 0 0 0
   have h01 : S.sectionChartMetric3 g x 0 1 = 0 := by
-    rw [sectionChartMetric3_eq_y D hx 0 1]
+    rw [sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hx 0 1]
     unfold CompactT2HorizonShell3.sectionChartMetric3
     dsimp only [mkVec3_apply_zero, mkVec3_apply_one, mkVec3_apply_two]
     rw [ht1]
     exact horth.1
   have h02 : S.sectionChartMetric3 g x 0 2 = 0 := by
-    rw [sectionChartMetric3_eq_y D hx 0 2]
+    rw [sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hx 0 2]
     unfold CompactT2HorizonShell3.sectionChartMetric3
     dsimp only [mkVec3_apply_zero, mkVec3_apply_one, mkVec3_apply_two]
     rw [ht2]
@@ -1051,13 +1051,13 @@ lemma christoffel3_sectionChartMetric3_eq_chrBlock02
   intro y γ₀ N dN H dH
   have hy : y ∈ Ioo (-1 : ℝ) 1 := hx
   have hγ₀_sm : ∀ p q : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => γ₀ u p q) (Ioo (-1 : ℝ) 1) :=
-    fun p q => contDiffOn_Ioo_mkVec3 (contDiffOn_sectionChartMetric3 D p q)
+    fun p q => contDiffOn_Ioo_mkVec3 (contDiffOn_sectionChartMetric3 D.toFiveDimJetHorizonCollarData p q)
   have hpd : ∀ p q : Fin 3,
       pderiv3 0 (fun z => S.sectionChartMetric3 g z p q) x = deriv (fun u => γ₀ u p q) y ∧
       pderiv3 1 (fun z => S.sectionChartMetric3 g z p q) x = 0 ∧
       pderiv3 2 (fun z => S.sectionChartMetric3 g z p q) x = 0 := fun p q =>
     pderiv3_of_fn_y ((hγ₀_sm p q).differentiableOn (by simp))
-      (fun z hz => sectionChartMetric3_eq_y D hz p q) hx
+      (fun z hz => sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hz p q) hx
   have hd_zero : ∀ u ∈ Ioo (-1 : ℝ) 1,
       γ₀ u 0 1 = 0 ∧ γ₀ u 0 2 = 0 ∧ γ₀ u 1 0 = 0 ∧ γ₀ u 2 0 = 0 := fun u hu => by
     obtain ⟨_, h1, h2, h3, h4⟩ := sectionChartMetric3_symm_and_block_orth D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)
@@ -1087,14 +1087,14 @@ lemma christoffel3_sectionChartMetric3_eq_chrBlock02
     sectionChartMetric3_block_pos_and_inv D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
   have h21_y : γ₀ y 2 1 = γ₀ y 1 2 := congr_fun (congr_fun hsym_y 1) 2
   have hγ_eq_y : S.sectionChartMetric3 g x = γ₀ y := by
-    ext p q; exact sectionChartMetric3_eq_y D hx p q
+    ext p q; exact sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hx p q
   have hHinv : ∀ i j : Fin 2, H⁻¹ i j = (γ₀ y)⁻¹ i.succ j.succ := by
     have hmat : H⁻¹ = Matrix.of fun i j => (γ₀ y)⁻¹ i.succ j.succ := by
       refine Matrix.inv_eq_right_inv ?_
       refine Matrix.ext fun i j => ?_
       have hm := congr_fun (congr_fun (Matrix.mul_nonsing_inv (γ₀ y)
         (isUnit_iff_ne_zero.mpr
-          (sectionChartMetric3_det_ne_zero D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) i.succ) j.succ
+          (sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) i.succ) j.succ
       rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
       have h_i0 : γ₀ y i.succ 0 = 0 := by fin_cases i <;> simp [(hd_zero y hy).2.2]
       rw [h_i0, zero_mul, zero_add] at hm
@@ -1222,7 +1222,7 @@ private lemma belt_1d_smooth_and_ode
       2 * collingInvariant5 S g y =
         (collingBeltFactor5 S g y / beltN5 S g y) * beltM5 S g y) := by
   have hγ₀_sm : ∀ p q : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => beltMetric0_5 S g u p q) (Ioo (-1 : ℝ) 1) :=
-    fun p q => contDiffOn_Ioo_mkVec3 (contDiffOn_sectionChartMetric3 D p q)
+    fun p q => contDiffOn_Ioo_mkVec3 (contDiffOn_sectionChartMetric3 D.toFiveDimJetHorizonCollarData p q)
   have hN_sm : ContDiffOn ℝ (⊤ : ℕ∞) (beltN5 S g) (Ioo (-1 : ℝ) 1) := hγ₀_sm 0 0
   have hd_Ioo : ∀ {φ : ℝ → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) φ (Ioo (-1 : ℝ) 1) →
       ContDiffOn ℝ (⊤ : ℕ∞) (deriv φ) (Ioo (-1 : ℝ) 1) := by
@@ -1254,7 +1254,7 @@ private lemma belt_1d_smooth_and_ode
       refine Matrix.inv_eq_right_inv (Matrix.ext fun p q => ?_)
       have hm := congr_fun (congr_fun (Matrix.mul_nonsing_inv (beltMetric0_5 S g u)
         (isUnit_iff_ne_zero.mpr
-          (sectionChartMetric3_det_ne_zero D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)))) p.succ) q.succ
+          (sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData (show mkVec3 u 0 0 ∈ beltDomain3 from hu)))) p.succ) q.succ
       rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
       obtain ⟨_, _, _, h10, h20⟩ :=
         sectionChartMetric3_symm_and_block_orth D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)
@@ -1271,9 +1271,9 @@ private lemma belt_1d_smooth_and_ode
     rw [hfn]
     exact contDiffOn_const.mul (ContDiffOn.sum fun l _ => (hHinv_sm i l).mul (hdH_sm l j))
   have hb0_sm : ContDiffOn ℝ (⊤ : ℕ∞) (beltB0_5 S g) (Ioo (-1 : ℝ) 1) :=
-    contDiffOn_Ioo_mkVec3 (contDiffOn_horizonTwist3 D 0)
+    contDiffOn_Ioo_mkVec3 (contDiffOn_horizonTwist3 D.toFiveDimJetHorizonCollarData 0)
   have hbtor_sm : ∀ i : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun u => beltBtor5 S g u i) (Ioo (-1 : ℝ) 1) :=
-    fun i => contDiffOn_Ioo_mkVec3 (contDiffOn_horizonTwist3 D i.succ)
+    fun i => contDiffOn_Ioo_mkVec3 (contDiffOn_horizonTwist3 D.toFiveDimJetHorizonCollarData i.succ)
   have hH_sym : ∀ u ∈ Ioo (-1 : ℝ) 1, beltH5 S g u 1 0 = beltH5 S g u 0 1 := fun u hu => by
     have hs := (sectionChartMetric3_symm_and_block_orth D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)).1
     exact congr_fun (congr_fun hs 1) 2
@@ -1301,7 +1301,7 @@ private lemma belt_1d_smooth_and_ode
     intro w hw
     have hw0 : w 0 ∈ Ioo (-1 : ℝ) 1 := hw
     have hγ_w : S.sectionChartMetric3 g w = beltMetric0_5 S g (w 0) := by
-      ext p q; exact sectionChartMetric3_eq_y D hw p q
+      ext p q; exact sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hw p q
     obtain ⟨_, _, _, _, _, hinv_w⟩ :=
       sectionChartMetric3_block_pos_and_inv D (show mkVec3 (w 0) 0 0 ∈ beltDomain3 from hw0)
     have hinv_off : (beltMetric0_5 S g (w 0))⁻¹ 0 1 = 0 ∧ (beltMetric0_5 S g (w 0))⁻¹ 0 2 = 0 ∧
@@ -1322,7 +1322,7 @@ private lemma belt_1d_smooth_and_ode
     · dsimp [beltBtorUp5, beltBtor5]
       rw [Fin.sum_univ_two, hHinv_eq_γ (w 0) hw0 1 0, hHinv_eq_γ (w 0) hw0 1 1]
       simp
-  have hcol0 := (collingHorizonTensor3_eq_zero_and_base_uFlat1 D).1
+  have hcol0 := (collingHorizonTensor3_eq_zero_and_base_uFlat1 D.toFiveDimJetHorizonCollarData).1
   refine ⟨hN_sm, hH_sm, hHinv_sm, hK_sm, hb0_sm, hbtor_sm, hH_det_pos, hH_sym, hHinv_sym,
     hdH_eq_2HK, fun y hy => ?_⟩
   let z := mkVec3 y 0 0
@@ -1477,7 +1477,7 @@ private lemma belt_1d_smooth_and_ode
     intro a
     have hsm_a : ContDiffOn ℝ (⊤ : ℕ∞)
         (fun u => horizonTwist3 S g (mkVec3 u 0 0) a) (Ioo (-1 : ℝ) 1) :=
-      contDiffOn_Ioo_mkVec3 (contDiffOn_horizonTwist3 D a)
+      contDiffOn_Ioo_mkVec3 (contDiffOn_horizonTwist3 D.toFiveDimJetHorizonCollarData a)
     exact pderiv3_of_fn_y (hsm_a.differentiableOn (by simp))
       (fun w _ => by simp [horizonTwist3, mkVec3]) hz
   have hchr_z : ∀ c a b : Fin 3,
@@ -2102,7 +2102,7 @@ theorem collingPosConst5_pos
         refine Matrix.inv_eq_right_inv (Matrix.ext fun p q => ?_)
         have hm := congr_fun (congr_fun (Matrix.mul_nonsing_inv (S.sectionChartMetric3 g (mkVec3 y 0 0))
           (isUnit_iff_ne_zero.mpr
-            (sectionChartMetric3_det_ne_zero D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) p.succ) q.succ
+            (sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) p.succ) q.succ
         rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
         obtain ⟨_, _, _, h10, h20⟩ :=
           sectionChartMetric3_symm_and_block_orth D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
@@ -2203,7 +2203,7 @@ theorem collingPosConst5_pos
           refine Matrix.inv_eq_right_inv (Matrix.ext fun p q => ?_)
           have hm := congr_fun (congr_fun (Matrix.mul_nonsing_inv (S.sectionChartMetric3 g (mkVec3 y 0 0))
             (isUnit_iff_ne_zero.mpr
-              (sectionChartMetric3_det_ne_zero D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) p.succ) q.succ
+              (sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData (show mkVec3 y 0 0 ∈ beltDomain3 from hy)))) p.succ) q.succ
           rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
           obtain ⟨_, _, _, h10, h20⟩ :=
             sectionChartMetric3_symm_and_block_orth D (show mkVec3 y 0 0 ∈ beltDomain3 from hy)
@@ -2314,7 +2314,7 @@ theorem collingPosConst5_pos
     · exact hbt1_z
   obtain ⟨z₀, hz₀_Ioo, a₀, b₀, hric_ne⟩ := D.section_non_ricci_flat
   have hz₀ : z₀ ∈ beltDomain3 := hz₀_Ioo
-  have hcol0 := (collingHorizonTensor3_eq_zero_and_base_uFlat1 D).1 z₀ hz₀ a₀ b₀
+  have hcol0 := (collingHorizonTensor3_eq_zero_and_base_uFlat1 D.toFiveDimJetHorizonCollarData).1 z₀ hz₀ a₀ b₀
   have hcov_zero : ∀ p q : Fin 3,
       covDerivCovec3 (S.sectionChartMetric3 g) (horizonTwist3 S g) z₀ p q = 0 := by
     intro p q
@@ -3558,8 +3558,8 @@ theorem calR5_covGradNormSq5_expansion
       have hγ0 : γ 0 = z := by simp [γ]
       rw [hγ0, pderiv5_one_comp_collarBeltChart5 S (contDiffOn_radialDeriv5 S hF_sm) hz.1]
     -- Evaluate `g1d 0`, `deriv g1d 0`, and `deriv (deriv g1d) 0`:
-    obtain ⟨_, hi11_0, hi1c_0, hic1_0, _⟩ := collarBeltMetric5_inv_horizon_entries D hz hz1
-    obtain ⟨hd_i11_0, hd_i1e_0, hd_ie1_0⟩ := pderiv5_one_inv_one_row_col_horizon D hz hz1
+    obtain ⟨_, hi11_0, hi1c_0, hic1_0, _⟩ := collarBeltMetric5_inv_horizon_entries D.toFiveDimJetHorizonCollarData hz hz1
+    obtain ⟨hd_i11_0, hd_i1e_0, hd_ie1_0⟩ := pderiv5_one_inv_one_row_col_horizon D.toFiveDimJetHorizonCollarData hz hz1
     have hγ0 : γ 0 = z := by simp [γ]
     have hg0 : g1d 0 = 0 := by
       dsimp [g1d]; rw [hγ0, hi11_0]; ring
@@ -3568,7 +3568,7 @@ theorem calR5_covGradNormSq5_expansion
         fun t => - G (γ t) 0 0 -
           ∑ c : Fin 3, G (γ t) 0 (spatialIdx5 c) * (G (γ t))⁻¹ (spatialIdx5 c) 1 := by
       filter_upwards [hγ_nhds] with t ht
-      rw [collarBeltMetric5_inv_eq D ht]
+      rw [collarBeltMetric5_inv_eq D.toFiveDimJetHorizonCollarData ht]
       simp only [Fin.sum_univ_three, gncBlockInvMat5, spatialIdx5, Fin.isValue]
       ring
     have hd1_i11 : ∀ {t : ℝ}, γ t ∈ collarBeltRegSet5 S g →
@@ -3607,7 +3607,7 @@ theorem calR5_covGradNormSq5_expansion
           (h1d_d (contDiffOn_pderiv5_of_isOpen hOpenReg (hinv_sm (spatialIdx5 c) 1) 1)
             hz0_reg))
       rw [(hd_p00.fun_sub hd_psum).deriv, hγ0,
-          pderiv5_one_sq_collarBeltMetric5_zero_zero_horizon D hz hz1]
+          pderiv5_one_sq_collarBeltMetric5_zero_zero_horizon D.toFiveDimJetHorizonCollarData hz hz1]
       have hterm_c : ∀ c : Fin 3,
           (pderiv5 1 (pderiv5 1 (fun w => G w 0 (spatialIdx5 c))) z * (G z)⁻¹ (spatialIdx5 c) 1 +
             pderiv5 1 (fun w => G w 0 (spatialIdx5 c)) z *
@@ -3620,11 +3620,11 @@ theorem calR5_covGradNormSq5_expansion
             horizonTwistUpper3 S g (projBelt5_3 z) c) := by
         intro c
         have hg0c : G z 0 (spatialIdx5 c) = 0 :=
-          (collarBeltMetric5_horizon_zero_entries D hz.1 hz1).2.1 c
+          (collarBeltMetric5_horizon_zero_entries D.toFiveDimJetHorizonCollarData hz.1 hz1).2.1 c
         have hpg0c : pderiv5 1 (fun w => G w 0 (spatialIdx5 c)) z =
             - horizonTwist3 S g (projBelt5_3 z) c := by
           dsimp only [G]
-          rw [pderiv5_one_collarBeltMetric5_zero_spatial_eq_y D hz.1 hz1 c]
+          rw [pderiv5_one_collarBeltMetric5_zero_spatial_eq_y D.toFiveDimJetHorizonCollarData hz.1 hz1 c]
           simp [horizonTwist3, projBelt5_3, mkVec3]
         rw [hic1_0 c, hg0c, hpg0c, hd_ie1_0 c]
         ring
@@ -3697,7 +3697,7 @@ theorem calR5_covGradNormSq5_expansion
       have hd12 : pderiv5 1 (fun w => (G w)⁻¹ 1 2) z =
           horizonTwistUpper3 S g (projBelt5_3 z) 0 := hd_i1e_0 0
       have hi22 : (G z)⁻¹ 2 2 = (S.sectionChartMetric3 g (projBelt5_3 z))⁻¹ 0 0 :=
-        collarBeltMetric5_horizon_inv_spatial_eq D hz hz1 0 0
+        collarBeltMetric5_horizon_inv_spatial_eq D.toFiveDimJetHorizonCollarData hz hz1 0 0
       rw [hd12, hi22]
       -- Express everything at `(mkVec3 y 0 0)` since `divVec3`, `horizonTwist3`, `horizonTwistUpper3`
       -- and `(sectionChartMetric3)⁻¹` depend only on `(projBelt5_3 z) 0 = y`:
@@ -3710,7 +3710,7 @@ theorem calR5_covGradNormSq5_expansion
         simp only [horizonTwist3, hpr0, hmk0]
       have hγ_inv_y : (S.sectionChartMetric3 g (projBelt5_3 z))⁻¹ =
           (S.sectionChartMetric3 g (mkVec3 y 0 0))⁻¹ := by
-        congr 1; ext a b; exact sectionChartMetric3_eq_y D hzb a b
+        congr 1; ext a b; exact sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hzb a b
       have hup_y : ∀ c : Fin 3,
           horizonTwistUpper3 S g (projBelt5_3 z) c =
             horizonTwistUpper3 S g (mkVec3 y 0 0) c := fun c => by
@@ -3727,9 +3727,9 @@ theorem calR5_covGradNormSq5_expansion
         have htwUp_sm : ∀ c : Fin 3,
             ContDiffOn ℝ (⊤ : ℕ∞) (fun u => horizonTwistUpper3 S g u c) beltDomain3 := fun c =>
           ContDiffOn.sum fun d _ =>
-            (Coordinate.smooth_inv (fun p q => contDiffOn_sectionChartMetric3 D p q)
-              (fun _ hu => sectionChartMetric3_det_ne_zero D hu) c d).mul
-              (contDiffOn_horizonTwist3 D d)
+            (Coordinate.smooth_inv (fun p q => contDiffOn_sectionChartMetric3 D.toFiveDimJetHorizonCollarData p q)
+              (fun _ hu => sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData hu) c d).mul
+              (contDiffOn_horizonTwist3 D.toFiveDimJetHorizonCollarData d)
         have hup_sm0 := contDiffOn_Ioo_mkVec3 (htwUp_sm 0)
         have hup_sm1 := contDiffOn_Ioo_mkVec3 (htwUp_sm 1)
         have hup_sm2 := contDiffOn_Ioo_mkVec3 (htwUp_sm 2)
@@ -3743,19 +3743,19 @@ theorem calR5_covGradNormSq5_expansion
               (fun u hu => by
                 unfold horizonTwistUpper3
                 have hi : (S.sectionChartMetric3 g u)⁻¹ = (S.sectionChartMetric3 g (mkVec3 (u 0) 0 0))⁻¹ := by
-                  congr 1; ext a b; exact sectionChartMetric3_eq_y D hu a b
+                  congr 1; ext a b; exact sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hu a b
                 rw [hi]; exact Finset.sum_congr rfl fun d _ => by simp [horizonTwist3, mkVec3]) hw).1
           · exact (pderiv3_of_fn_y (hup_sm1.differentiableOn (by simp))
               (fun u hu => by
                 unfold horizonTwistUpper3
                 have hi : (S.sectionChartMetric3 g u)⁻¹ = (S.sectionChartMetric3 g (mkVec3 (u 0) 0 0))⁻¹ := by
-                  congr 1; ext a b; exact sectionChartMetric3_eq_y D hu a b
+                  congr 1; ext a b; exact sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hu a b
                 rw [hi]; exact Finset.sum_congr rfl fun d _ => by simp [horizonTwist3, mkVec3]) hw).2.1
           · exact (pderiv3_of_fn_y (hup_sm2.differentiableOn (by simp))
               (fun u hu => by
                 unfold horizonTwistUpper3
                 have hi : (S.sectionChartMetric3 g u)⁻¹ = (S.sectionChartMetric3 g (mkVec3 (u 0) 0 0))⁻¹ := by
-                  congr 1; ext a b; exact sectionChartMetric3_eq_y D hu a b
+                  congr 1; ext a b; exact sectionChartMetric3_eq_y D.toFiveDimJetHorizonCollarData hu a b
                 rw [hi]; exact Finset.sum_congr rfl fun d _ => by simp [horizonTwist3, mkVec3]) hw).2.2
         unfold divVec3
         refine Finset.sum_congr rfl fun c _ => ?_
@@ -3814,7 +3814,7 @@ theorem calR5_covGradNormSq5_expansion
       let z_t := mkVec5 (x 0) 0 ((1 - t) * y) θ₁ θ₂
       have hz_box : z_t ∈ collarBeltBox5 S := ⟨by simpa [z_t] using hr0_b, hy_t⟩
       have hz_reg : z_t ∈ collarBeltRegSet5 S g :=
-        horizon_mem_collarBeltRegSet5 D hz_box (by simp [z_t])
+        horizon_mem_collarBeltRegSet5 D.toFiveDimJetHorizonCollarData hz_box (by simp [z_t])
       have hΦ_t : collarBeltChart5 S z_t = γ_t t := by simp [collarBeltChart5, z_t, γ_t]
       rw [Function.comp_apply, ← hΦ_t]
       exact hΨ_belt z_t hz_reg (by simp [z_t])
@@ -3866,7 +3866,7 @@ theorem collingCalibratedTorusTwist5_const
       refine Matrix.inv_eq_right_inv (Matrix.ext fun p q => ?_)
       have hm := congr_fun (congr_fun (Matrix.mul_nonsing_inv (beltMetric0_5 S g u)
         (isUnit_iff_ne_zero.mpr
-          (sectionChartMetric3_det_ne_zero D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)))) p.succ) q.succ
+          (sectionChartMetric3_det_ne_zero D.toFiveDimJetHorizonCollarData (show mkVec3 u 0 0 ∈ beltDomain3 from hu)))) p.succ) q.succ
       rw [Matrix.mul_apply, Fin.sum_univ_three] at hm
       obtain ⟨_, _, _, h10, h20⟩ :=
         sectionChartMetric3_symm_and_block_orth D (show mkVec3 u 0 0 ∈ beltDomain3 from hu)
