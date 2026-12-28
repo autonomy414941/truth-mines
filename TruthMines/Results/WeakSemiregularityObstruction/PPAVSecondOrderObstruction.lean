@@ -32074,5 +32074,2910 @@ private theorem d5CentralRowMult_parameter (r:Fin 6) (a:Fin 10) (p q z:PV) :
 end ActualNormalizedRowBridge
 
 
+
+
+section ActualUniversalCoverFrames
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+private abbrev d5CentralLatticeSubmodule := (ppavPeriodData 3).L₀
+private abbrev d5CoverQuotient : PV→D5X 3 :=
+  QuotientAddGroup.mk (s:=d5CentralLatticeSubmodule.toAddSubgroup)
+local notation "L₀" => d5CentralLatticeSubmodule
+local notation "Q₀" => d5CoverQuotient
+local notation "hg" => (le_refl 3)
+
+private def d5CoverDisp (i:D5X 3) (w:PV) : LL := by
+  classical
+  exact if h:Q₀ w∈ppavBaseSet hg i then
+    ⟨w-ppavChartLift hg i (Q₀ w),QuotientAddGroup.eq_iff_sub_mem.mp
+      (d5ChartLift3_mk i (Q₀ w) h).symm⟩
+  else 0
+
+private theorem d5CoverDisp_val (i:D5X 3) (w:PV) (h:Q₀ w∈ppavBaseSet hg i) :
+    (d5CoverDisp i w).val=w-ppavChartLift hg i (Q₀ w):=by
+  classical
+  simp only [d5CoverDisp,dite_eq_left h]
+
+private theorem d5CoverDisp_lift (i:D5X 3) (w:PV) (h:Q₀ w∈ppavBaseSet hg i) :
+    ppavChartLift hg i (Q₀ w)+(d5CoverDisp i w).val=w:=by
+  rw [d5CoverDisp_val i w h]
+  abel
+
+private theorem d5CoverQuotient_shift (w:PV) (l:LL) : Q₀ (w+l.val)=Q₀ w := by
+  change (QuotientAddGroup.mk' (L₀).toAddSubgroup) (w+l.val)=_
+  rw [map_add]
+  change Q₀ w+Q₀ l.val=Q₀ w
+  have he:(Q₀ l.val)=0:=(QuotientAddGroup.eq_zero_iff _).mpr l.property
+  rw [he,add_zero]
+
+private theorem d5CoverDisp_shift (i:D5X 3) (w:PV) (h:Q₀ w∈ppavBaseSet hg i) (l:LL) :
+    d5CoverDisp i (w+l.val)=d5CoverDisp i w+l:=by
+  apply Subtype.ext
+  change (d5CoverDisp i (w+l.val)).val=(d5CoverDisp i w).val+l.val
+  rw [d5CoverDisp_val i _ (by rwa [d5CoverQuotient_shift]),d5CoverDisp_val i w h,d5CoverQuotient_shift]
+  abel
+
+private theorem d5CoverDisp_comp (i j:D5X 3) (w:PV)
+    (hi:Q₀ w∈ppavBaseSet hg i) (hj:Q₀ w∈ppavBaseSet hg j) :
+    ppavDisp3 hg i j (Q₀ w)+d5CoverDisp j w=d5CoverDisp i w := by
+  apply Subtype.ext
+  change (ppavDisp3 hg i j (Q₀ w)).val+(d5CoverDisp j w).val=(d5CoverDisp i w).val
+  rw [d5Disp3_val _ _ _ _ hi hj,d5CoverDisp_val _ _ hi,d5CoverDisp_val _ _ hj]
+  abel
+
+private theorem d5CoverDisp_locallyConstant (i:D5X 3) (w:PV) (hi:Q₀ w∈ppavBaseSet hg i) :
+    d5CoverDisp i=ᶠ[𝓝 w]fun _=>d5CoverDisp i w := by
+  let _ : DiscreteTopology L₀ := (ppavPeriodData 3).fiberDiscrete 0
+  let V:=Q₀ ⁻¹' ppavBaseSet hg i
+  have hV:IsOpen V:=(isOpen_ppavBaseSet hg i).preimage QuotientAddGroup.continuous_mk
+  let f:=fun z:PV=>ppavChartLift hg i (Q₀ z)
+  have hf:ContinuousOn f V:=by
+    unfold f ppavChartLift
+    apply (ppavCoverProj 3 hg).continuous.comp_continuousOn
+    exact (AppellHumbert.chart L₀ i).continuousOn.comp
+      QuotientAddGroup.continuous_mk.continuousOn (fun _ hz=>hz.1)
+  have he:=eventually_eq_add_of_lattice_displacement (L:=L₀) (f:=id) (g:=f)
+    hV continuous_id.continuousOn hf
+    (fun z hz=>by
+      change z-ppavChartLift hg i (Q₀ z)∈L₀
+      rw [←d5CoverDisp_val i z hz];exact (d5CoverDisp i z).property)
+    (show w∈V from hi)
+  filter_upwards [he,hV.mem_nhds (show w∈V from hi)] with z hz hV'
+  apply Subtype.ext
+  rw [d5CoverDisp_val i z hV',d5CoverDisp_val i w hi]
+  change id z-f z=id w-f w
+  rw [hz]
+  abel
+
+private theorem d5CoverChartLift_holo (i:D5X 3) (w:PV) (hi:Q₀ w∈ppavBaseSet hg i) :
+    ContDiffAt ℂ ∞ (fun z=>ppavChartLift hg i (Q₀ z)) w := by
+  apply (contDiffAt_id.sub contDiffAt_const : ContDiffAt ℂ ∞
+    (fun z:PV=>z-(d5CoverDisp i w).val) w).congr_of_eventuallyEq
+  have hV := (isOpen_ppavBaseSet hg i).preimage (show Continuous d5CoverQuotient from QuotientAddGroup.continuous_mk)
+  filter_upwards [d5CoverDisp_locallyConstant i w hi,hV.mem_nhds hi] with z hz hzi
+  rw [←hz,d5CoverDisp_val i z hzi]
+  change ppavChartLift hg i (Q₀ z)=z-(z-ppavChartLift hg i (Q₀ z))
+  abel
+
+/-- The actual holomorphic kernel frame in the universal-cover ambient
+ten-dimensional bundle. The same matrix is obtained in every available
+Cramer chart. No inverse of a Gram matrix is used. -/
+private def d5CoverFrameAt (i:D5X 3) (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x)
+    (w:PV) : Matrix (Fin 10) (Fin 4) ℂ :=
+  ppavJTilde10 (d5CoverDisp i w) (ppavChartLift hg i (Q₀ w))*
+    (ppavLocalFrame (ppavChartCenter hg i) (ppavChartLift hg i (Q₀ w))*d5FrameMatAt i (Q₀ w) (f (Q₀ w)))
+
+private theorem d5LocalFrame_transition (i j x:D5X 3)
+    (hi:x∈ppavBaseSet hg i) (hj:x∈ppavBaseSet hg j) :
+    ppavLocalFrame (ppavChartCenter hg j) (ppavChartLift hg j x) *
+      ppavTransitionMat (ppavChartCenter hg i) (ppavChartCenter hg j)
+        (ppavDisp3 hg i j x) (ppavChartLift hg i x)=
+      ppavJTilde10 (ppavDisp3 hg i j x) (ppavChartLift hg i x)*
+        ppavLocalFrame (ppavChartCenter hg i) (ppavChartLift hg i x) := by
+  have he:ppavChartLift hg i x+(ppavDisp3 hg i j x).val=ppavChartLift hg j x:=by
+    rw [d5Disp3_val _ _ _ _ hi hj];abel
+  have hiDet:(ppavAugMatrix (ppavChartCenter hg i) (ppavChartLift hg i x)).det≠0:=hi.2
+  have hjDet:(ppavAugMatrix (ppavChartCenter hg j) (ppavChartLift hg j x)).det≠0:=hj.2
+  have hker:ppavG0 (ppavZCoord (ppavChartLift hg j x))*
+      (ppavJTilde10 (ppavDisp3 hg i j x) (ppavChartLift hg i x)*
+        ppavLocalFrame (ppavChartCenter hg i) (ppavChartLift hg i x))=0:=by
+    have hG:=ppavG0_intertwine (ppavDisp3 hg i j x) (ppavChartLift hg i x)
+    rw [he] at hG
+    rw [←Matrix.mul_assoc,hG,Matrix.mul_assoc,ppavG0_mul_localFrame hiDet,Matrix.mul_zero]
+  unfold ppavTransitionMat
+  rw [Matrix.mul_assoc,ppavLocalFrame_mul_botProj_mul hjDet hker]
+
+private theorem d5CoverFrameAt_eq (i j:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (w:PV)
+    (hi:Q₀ w∈ppavBaseSet hg i) (hj:Q₀ w∈ppavBaseSet hg j) :
+    d5CoverFrameAt i f w=d5CoverFrameAt j f w := by
+  let x:=Q₀ w
+  let k:=x
+  have hk:x∈ppavBaseSet hg k:=self_mem_ppavBaseSet hg x
+  have hK (i':D5X 3) (hi':x∈ppavBaseSet hg i') :
+      d5CoverFrameAt i' f w=d5CoverFrameAt k f w:=by
+    unfold d5CoverFrameAt
+    change ppavJTilde10 (d5CoverDisp i' w) (ppavChartLift hg i' x)*
+      (ppavLocalFrame (ppavChartCenter hg i') (ppavChartLift hg i' x)*d5FrameMatAt i' x (f x))=
+      ppavJTilde10 (d5CoverDisp k w) (ppavChartLift hg k x)*
+      (ppavLocalFrame (ppavChartCenter hg k) (ppavChartLift hg k x)*d5FrameMatAt k x (f x))
+    rw [d5FrameMatAt_formula i' x (f x) hi']
+    rw [←Matrix.mul_assoc (ppavLocalFrame (ppavChartCenter hg i') (ppavChartLift hg i' x))]
+    rw [d5LocalFrame_transition k i' x hk hi']
+    simp only [←Matrix.mul_assoc]
+    have he:ppavChartLift hg k x+(ppavDisp3 hg k i' x).val=ppavChartLift hg i' x:=by
+      rw [d5Disp3_val _ _ _ _ hk hi'];abel
+    have hJ:=ppavJTilde10_add (ppavDisp3 hg k i' x) (d5CoverDisp i' w) (ppavChartLift hg k x)
+    rw [he,d5CoverDisp_comp k i' w hk hi'] at hJ
+    rw [hJ]
+    rw [d5FrameMatAt_formula k x (f x) hk]
+    have h0:ppavDisp3 hg k k x=0:=by
+      apply Subtype.ext
+      rw [d5Disp3_val _ _ _ _ hk hk,sub_self]
+      rfl
+    rw [h0,ppavTransitionMat,ppavJTilde10_zero,Matrix.mul_one]
+    have hB:ppavBotProj (ppavChartCenter hg k)*ppavLocalFrame (ppavChartCenter hg x) (ppavChartLift hg x x)=1:=
+      ppavBotProj_mul_localFrame hk.2
+    rw [hB,Matrix.one_mul]
+  exact (hK i hi).trans (hK j hj).symm
+
+private def d5CoverFrame (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x)
+    (w:PV) : Matrix (Fin 10) (Fin 4) ℂ := d5CoverFrameAt (Q₀ w) f w
+
+private theorem d5CoverFrame_local (i:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (w:PV)
+    (hi:Q₀ w∈ppavBaseSet hg i) : d5CoverFrame f w=d5CoverFrameAt i f w:=
+  d5CoverFrameAt_eq _ i f w (self_mem_ppavBaseSet hg _) hi
+
+private theorem d5CoverFrame_deck
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (w:PV) (l:LL) :
+    d5CoverFrame f (w+l.val)=ppavJTilde10 l w*d5CoverFrame f w := by
+  let i:=Q₀ w
+  have hi:Q₀ w∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg _
+  rw [d5CoverFrame_local i f _ (by rwa [d5CoverQuotient_shift]),d5CoverFrame_local i f w hi]
+  unfold d5CoverFrameAt
+  rw [d5CoverDisp_shift i w hi,d5CoverQuotient_shift,←ppavJTilde10_add,d5CoverDisp_lift i w hi,
+    Matrix.mul_assoc]
+
+private theorem d5CoverFrame_kernel
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (w:PV) :
+    ppavG0 (ppavZCoord w)*d5CoverFrame f w=0:=by
+  unfold d5CoverFrame d5CoverFrameAt
+  let i:=Q₀ w
+  have hi:Q₀ w∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg _
+  have he:=d5CoverDisp_lift i w hi
+  change ppavG0 (ppavZCoord w)*(ppavJTilde10 _ _*(_*_))=0
+  have hG:=ppavG0_intertwine (d5CoverDisp i w) (ppavChartLift hg i (Q₀ w))
+  rw [he] at hG
+  rw [←Matrix.mul_assoc,hG]
+  have hB:ppavG0 (ppavZCoord (ppavChartLift hg i (Q₀ w)))*
+    ppavLocalFrame (ppavChartCenter hg i) (ppavChartLift hg i (Q₀ w))=0:=
+    ppavG0_mul_localFrame hi.2
+  change (ppavJTilde6 (d5CoverDisp i w) (ppavChartLift hg i (Q₀ w))*
+    ppavG0 (ppavZCoord (ppavChartLift hg i (Q₀ w))))*
+    (ppavLocalFrame (ppavChartCenter hg i) (ppavChartLift hg i (Q₀ w))*d5FrameMatAt i (Q₀ w) (f (Q₀ w)))=0
+  rw [Matrix.mul_assoc,←Matrix.mul_assoc (ppavG0 (ppavZCoord (ppavChartLift hg i (Q₀ w)))),hB,Matrix.zero_mul,Matrix.mul_zero]
+
+private theorem d5CoverFrame_holo
+    (W:Set (D5X 3)) (hW:IsOpen W)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x)
+    (hf:letI : DiscreteTopology L₀ := (ppavPeriodData 3).fiberDiscrete 0
+      letI : ChartedSpace PV (D5X 3) := torusChartedSpace L₀
+      ∀ i a b,ContMDiffOn 𝓘(ℂ,PV) 𝓘(ℂ,ℂ) ∞ (fun x=>d5FrameMatAt i x (f x) a b)
+        (W∩ppavBaseSet hg i))
+    (w:PV) (hw:Q₀ w∈W) (a:Fin 10) (b:Fin 4) :
+    ContDiffAt ℂ ∞ (fun z=>d5CoverFrame f z a b) w := by
+  let _ : DiscreteTopology L₀ := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : ChartedSpace PV (D5X 3) := torusChartedSpace L₀
+  let _ : IsManifold 𝓘(ℂ,PV) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,PV) (⊤ : ℕ∞ω) (D5X 3) := torus_isManifold L₀
+    IsManifold.of_le le_top
+  let i:=Q₀ w
+  have hi:Q₀ w∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg _
+  have he:=((isOpen_ppavBaseSet hg i).preimage QuotientAddGroup.continuous_mk).mem_nhds hi
+  have hdisp:=d5CoverDisp_locallyConstant i w hi
+  have hL:=d5CoverChartLift_holo i w hi
+  have hF (c d:Fin 4):ContDiffAt ℂ ∞ (fun z:PV=>d5FrameMatAt i (Q₀ z) (f (Q₀ z)) c d) w:=by
+    have h₁:ContMDiffAt 𝓘(ℂ,PV) 𝓘(ℂ,ℂ) ∞ (fun x=>d5FrameMatAt i x (f x) c d) (Q₀ w):=
+      (hf i c d).contMDiffAt ((hW.inter (isOpen_ppavBaseSet hg i)).mem_nhds ⟨hw,hi⟩)
+    have hq:ContMDiff 𝓘(ℂ,PV) 𝓘(ℂ,PV) ∞ Q₀:=(torus_projection_analytic L₀).of_le le_top
+    exact contMDiffAt_iff_contDiffAt.mp (h₁.comp w hq.contMDiffAt)
+  let J:=fun z:PV=>ppavJTilde10 (d5CoverDisp i w) (ppavChartLift hg i (Q₀ z))
+  let B:=fun z:PV=>ppavLocalFrame (ppavChartCenter hg i) (ppavChartLift hg i (Q₀ z))
+  let F:=fun z:PV=>d5FrameMatAt i (Q₀ z) (f (Q₀ z))
+  have hM:ContDiffAt ℂ ∞ (fun z=>(J z*(B z*F z)) a b) w:=by
+    simp only [Matrix.mul_apply]
+    apply ContDiffAt.sum
+    intro c hc
+    apply ContDiffAt.mul
+    · exact ((contDiff_ppavJTilde10_entry (d5CoverDisp i w) a c).contDiffAt.comp w hL)
+    · apply ContDiffAt.sum
+      intro d hd
+      exact ((contDiffAt_ppavLocalFrame_entry hi.2 c d).comp w hL).mul (hF d b)
+  apply hM.congr_of_eventuallyEq
+  filter_upwards [he,hdisp] with z hz hd
+  rw [d5CoverFrame_local i f z hz]
+  unfold d5CoverFrameAt J B F
+  rw [hd]
+
+end ActualUniversalCoverFrames
+
+
+section ActualGaussianCoverFrames
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "hg" => (le_refl 3)
+
+private def d5ZCoordInvMat : Matrix (Fin 3) (Fin 3) ℂ :=
+  !![1,0,0;-1,1,0;1/2,-1/2,1/2]
+
+private def d5ZCoordInv : PV→L[ℂ]PV :=
+  (Matrix.toLin' d5ZCoordInvMat).toContinuousLinearMap
+
+private theorem d5ZCoord_mul_inv : ppavTwoP*d5ZCoordInvMat=1:=by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [ppavTwoP,ppavTwoPInt,d5ZCoordInvMat,Matrix.mul_apply,Fin.sum_univ_three]
+
+private theorem d5ZCoord_inv_mul : d5ZCoordInvMat*ppavTwoP=1:=by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [ppavTwoP,ppavTwoPInt,d5ZCoordInvMat,Matrix.mul_apply,Fin.sum_univ_three]
+
+private theorem d5ZCoord_left_inv (w:PV) : d5ZCoordInv (ppavZCoord w)=w:=by
+  change d5ZCoordInvMat *ᵥ (ppavTwoP *ᵥ w)=_
+  rw [Matrix.mulVec_mulVec,d5ZCoord_inv_mul,Matrix.one_mulVec]
+
+private theorem d5ZCoord_right_inv (z:PV) : ppavZCoord (d5ZCoordInv z)=z:=by
+  change ppavTwoP *ᵥ (d5ZCoordInvMat *ᵥ z)=_
+  rw [Matrix.mulVec_mulVec,d5ZCoord_mul_inv,Matrix.one_mulVec]
+
+private theorem d5ZCoordInv_shift (z:PV) (l:LL) : d5ZCoordInv (z+ppavZCoord l.val)=d5ZCoordInv z+l.val:=by
+  rw [map_add,d5ZCoord_left_inv]
+
+private def d5CoverZFrame
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ] ppavWitnessBundle 3 hg x) (z:PV) : Matrix (Fin 10) (Fin 4) ℂ :=
+  d5CoverFrame f (d5ZCoordInv z)
+
+private theorem d5CoverZFrame_deck
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ] ppavWitnessBundle 3 hg x) (z:PV) (l:LL) :
+    d5CoverZFrame f (z+ppavZCoord l.val)=ppavJTheta l z • (ppavJE10 l z*d5CoverZFrame f z) := by
+  unfold d5CoverZFrame
+  rw [d5ZCoordInv_shift,d5CoverFrame_deck,ppavJTilde10,d5ZCoord_right_inv,Matrix.smul_mul]
+
+private theorem d5CoverZFrame_kernel
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ] ppavWitnessBundle 3 hg x) (z:PV) :
+    ppavG0 z*d5CoverZFrame f z=0:=by
+  have h:=d5CoverFrame_kernel f (d5ZCoordInv z)
+  rw [d5ZCoord_right_inv] at h
+  exact h
+
+private theorem d5CoverFrameAt_comp (i:D5X 3)
+    (f g:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ] ppavWitnessBundle 3 hg x) (w:PV)
+    (A:Matrix (Fin 4) (Fin 4) ℂ)
+    (h:g (⟦w⟧:D5X 3)=(f (⟦w⟧:D5X 3)).comp (Matrix.toLin' A)) :
+    d5CoverFrameAt i g w=d5CoverFrameAt i f w*A:=by
+  unfold d5CoverFrameAt d5FrameMatAt
+  rw [h,←LinearMap.comp_assoc,LinearMap.toMatrix'_comp,LinearMap.toMatrix'_toLin']
+  simp only [Matrix.mul_assoc]
+
+private theorem d5CoverZFrame_comp
+    (f g:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ] ppavWitnessBundle 3 hg x) (z:PV)
+    (A:Matrix (Fin 4) (Fin 4) ℂ)
+    (h:g (⟦d5ZCoordInv z⟧:D5X 3)=(f (⟦d5ZCoordInv z⟧:D5X 3)).comp (Matrix.toLin' A)) :
+    d5CoverZFrame g z=d5CoverZFrame f z*A:=
+  d5CoverFrameAt_comp _ f g _ A h
+
+/-- The actual quotient evaluation transforms contravariantly with the
+central holomorphic frame and covariantly with the omitted theta line.
+The Poincare character is the same holomorphic dual parameter used in
+the analytic rectangular resolutions. -/
+private theorem d5RawDualFrameEval_deck (p:PV)
+    (f:PV→Fin 10→ℂ) (hf:d5CentralDualRow p f)
+    (F:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (z:PV) (l:LL) :
+    f (z+ppavZCoord l.val) ᵥ* d5CoverZFrame F (z+ppavZCoord l.val)=
+      (ppavJTheta l z*d5RectPoincareChar p l) • (f z ᵥ* d5CoverZFrame F z):=by
+  rw [d5CoverZFrame_deck,Matrix.vecMul_smul,←Matrix.vecMul_vecMul,hf,
+    Matrix.smul_vecMul,smul_smul]
+  rfl
+
+private theorem d5RawDualFrameEval_comp
+    (f:PV→Fin 10→ℂ)
+    (F G:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (z:PV)
+    (A:Matrix (Fin 4) (Fin 4) ℂ)
+    (h:G (⟦d5ZCoordInv z⟧:D5X 3)=(F (⟦d5ZCoordInv z⟧:D5X 3)).comp (Matrix.toLin' A)) :
+    f z ᵥ* d5CoverZFrame G z=(f z ᵥ* d5CoverZFrame F z) ᵥ* A:=by
+  rw [d5CoverZFrame_comp F G z A h,Matrix.vecMul_vecMul]
+
+end ActualGaussianCoverFrames
+
+
+section ActualLocalQuotientLift
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "L" => d5CentralLatticeSubmodule
+local notation "Q₀" => d5CoverQuotient
+local notation "hg" => (le_refl 3)
+
+private theorem d5FrameMatAt_det_nonzero (i x:D5X 3)
+    (f:(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x)
+    (hi:x∈ppavBaseSet hg i) (hf:Function.Bijective f) :
+    (d5FrameMatAt i x f).det≠0:=by
+  have hn:=d5DetGauge_nonzero x f hf
+  rw [d5DetGauge_local i x f hi] at hn
+  exact fun h=>hn (by rw [h,zero_div])
+
+private def d5FrameMatInverse (A:Matrix (Fin 4) (Fin 4) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
+  A.det⁻¹ • A.adjugate
+
+private theorem d5FrameMatInverse_mul (A:Matrix (Fin 4) (Fin 4) ℂ) (h:A.det≠0) :
+    d5FrameMatInverse A*A=1:=by
+  rw [d5FrameMatInverse,Matrix.smul_mul,Matrix.adjugate_mul,smul_smul,inv_mul_cancel₀ h,one_smul]
+
+/-- The local lift is obtained from the Cramer chart and the genuine
+inverse chart/deck changes. It depends on the actual frame, but not on
+the holomorphic dual parameter or the section which will be lifted. -/
+private def d5CoverFrameLift (i:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (w:PV) : Matrix (Fin 4) (Fin 10) ℂ :=
+  d5FrameMatInverse (d5FrameMatAt i (Q₀ w) (f (Q₀ w)))*
+    (ppavBotProj (ppavChartCenter hg i)*ppavJTilde10 (-d5CoverDisp i w) w)
+
+private theorem d5CoverFrameLift_right (i:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (w:PV)
+    (hi:Q₀ w∈ppavBaseSet hg i) (hf:Function.Bijective (f (Q₀ w))) :
+    d5CoverFrameLift i f w*d5CoverFrame f w=1:=by
+  let l:=d5CoverDisp i w
+  let y:=ppavChartLift hg i (Q₀ w)
+  let B:=ppavLocalFrame (ppavChartCenter hg i) y
+  let P:=ppavBotProj (ppavChartCenter hg i)
+  let F:=d5FrameMatAt i (Q₀ w) (f (Q₀ w))
+  have hJ:ppavJTilde10 (-l) w*ppavJTilde10 l y=1:=by
+    have he:=ppavJTilde10_add l (-l) y
+    rw [show y+l.val=w from d5CoverDisp_lift i w hi,add_neg_cancel,ppavJTilde10_zero] at he
+    exact he
+  rw [d5CoverFrame_local i f w hi]
+  change (d5FrameMatInverse F*(P*ppavJTilde10 (-l) w))*
+    (ppavJTilde10 l y*(B*F))=1
+  calc
+    _=d5FrameMatInverse F*(P*((ppavJTilde10 (-l) w*ppavJTilde10 l y)*(B*F))):=by simp only [Matrix.mul_assoc]
+    _=d5FrameMatInverse F*(P*B)*F:=by rw [hJ,Matrix.one_mul];simp only [Matrix.mul_assoc]
+    _=d5FrameMatInverse F*F:=by
+      have hPB:P*B=1:=ppavBotProj_mul_localFrame hi.2
+      rw [hPB,Matrix.mul_one]
+    _=1:=d5FrameMatInverse_mul _ (d5FrameMatAt_det_nonzero _ _ _ hi hf)
+
+private theorem d5CoverFrameLift_deck (i:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (w:PV)
+    (hi:Q₀ w∈ppavBaseSet hg i) (l:LL) :
+    d5CoverFrameLift i f (w+l.val)=d5CoverFrameLift i f w*ppavJTilde10 (-l) (w+l.val) := by
+  unfold d5CoverFrameLift
+  rw [d5CoverQuotient_shift,d5CoverDisp_shift i w hi]
+  have he:=ppavJTilde10_add (-l) (-d5CoverDisp i w) (w+l.val)
+  rw [show w+l.val+(-l).val=w by change w+l.val-l.val=w;abel,
+    ←neg_add,add_comm l (d5CoverDisp i w)] at he
+  rw [←he]
+  simp only [Matrix.mul_assoc]
+
+private theorem d5ContDiffAt_finset_prod {I:Type} (s:Finset I)
+    {f:I→PV→ℂ} {w:PV} (hf:∀ i∈s,ContDiffAt ℂ ∞ (f i) w):
+    ContDiffAt ℂ ∞ (fun z=>∏ i∈s,f i z) w:=by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa only [Finset.prod_empty] using contDiffAt_const
+  | insert a s ha ih =>
+    simp only [Finset.prod_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).mul (ih (fun i hi=>hf i (Finset.mem_insert_of_mem hi)))
+
+private theorem d5ContDiffAt_matrix_det {n:ℕ} {M:PV→Matrix (Fin n) (Fin n) ℂ} {w:PV}
+    (hM:∀ i j,ContDiffAt ℂ ∞ (fun z=>M z i j) w):
+    ContDiffAt ℂ ∞ (fun z=>(M z).det) w:=by
+  have he:(fun z=>(M z).det)=fun z=>∑ σ:Equiv.Perm (Fin n),
+      (((Equiv.Perm.sign σ:ℤ):ℂ))*∏ i:Fin n,M z (σ i) i:=by
+    funext z
+    rw [Matrix.det_apply]
+    apply Finset.sum_congr rfl
+    intro σ hσ
+    rw [Units.smul_def,zsmul_eq_mul]
+  rw [he]
+  exact ContDiffAt.sum fun σ _=>contDiffAt_const.mul (d5ContDiffAt_finset_prod Finset.univ
+    (fun i _=>hM (σ i) i))
+
+private theorem d5ContDiffAt_matrix_adjugate {n:ℕ} {M:PV→Matrix (Fin n) (Fin n) ℂ} {w:PV}
+    (hM:∀ i j,ContDiffAt ℂ ∞ (fun z=>M z i j) w) (i j:Fin n):
+    ContDiffAt ℂ ∞ (fun z=>(M z).adjugate i j) w:=by
+  have he:(fun z=>(M z).adjugate i j)=fun z=>((M z).updateRow j (Pi.single i (1:ℂ))).det:=by
+    funext z
+    exact Matrix.adjugate_apply (M z) i j
+  rw [he]
+  apply d5ContDiffAt_matrix_det
+  intro a b
+  by_cases ha:a=j
+  · subst a
+    simp only [Matrix.updateRow_self]
+    exact contDiffAt_const
+  · simp only [Matrix.updateRow_ne ha]
+    exact hM a b
+
+set_option maxHeartbeats 900000 in
+private theorem d5CoverFrameLift_holo (i:D5X 3)
+    (W:Set (D5X 3)) (hW:IsOpen W)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x)
+    (hf:letI : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+      letI : ChartedSpace PV (D5X 3) := torusChartedSpace L
+      ∀ a b,ContMDiffOn 𝓘(ℂ,PV) 𝓘(ℂ,ℂ) ∞ (fun x=>d5FrameMatAt i x (f x) a b)
+        (W∩ppavBaseSet hg i))
+    (w:PV) (hw:Q₀ w∈W) (hi:Q₀ w∈ppavBaseSet hg i)
+    (hb:Function.Bijective (f (Q₀ w))) (a:Fin 4) (b:Fin 10):
+    ContDiffAt ℂ ∞ (fun z=>d5CoverFrameLift i f z a b) w := by
+  let _ : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : ChartedSpace PV (D5X 3) := torusChartedSpace L
+  let _ : IsManifold 𝓘(ℂ,PV) ∞ (D5X 3) :=
+    have : IsManifold 𝓘(ℂ,PV) (⊤ : ℕ∞ω) (D5X 3) := torus_isManifold L
+    IsManifold.of_le le_top
+  let F:=fun z:PV=>d5FrameMatAt i (Q₀ z) (f (Q₀ z))
+  have hF (a b:Fin 4):ContDiffAt ℂ ∞ (fun z=>F z a b) w:=by
+    have h₁:ContMDiffAt 𝓘(ℂ,PV) 𝓘(ℂ,ℂ) ∞ (fun x=>d5FrameMatAt i x (f x) a b) (Q₀ w):=
+      (hf a b).contMDiffAt ((hW.inter (isOpen_ppavBaseSet hg i)).mem_nhds ⟨hw,hi⟩)
+    have hq:ContMDiff 𝓘(ℂ,PV) 𝓘(ℂ,PV) ∞ Q₀:=(torus_projection_analytic L).of_le le_top
+    exact contMDiffAt_iff_contDiffAt.mp (h₁.comp w hq.contMDiffAt)
+  have hd:(F w).det≠0:=d5FrameMatAt_det_nonzero _ _ _ hi hb
+  have hI (a b:Fin 4):ContDiffAt ℂ ∞ (fun z=>d5FrameMatInverse (F z) a b) w:=by
+    unfold d5FrameMatInverse
+    simp only [Matrix.smul_apply,smul_eq_mul]
+    exact ((d5ContDiffAt_matrix_det hF).inv hd).mul (d5ContDiffAt_matrix_adjugate hF a b)
+  let P:=ppavBotProj (ppavChartCenter hg i)
+  let J:=fun z:PV=>ppavJTilde10 (-d5CoverDisp i w) z
+  have hM:ContDiffAt ℂ ∞ (fun z=>(d5FrameMatInverse (F z)*(P*J z)) a b) w:=by
+    simp only [Matrix.mul_apply]
+    apply ContDiffAt.sum
+    intro c hc
+    apply (hI a c).mul
+    apply ContDiffAt.sum
+    intro d hd'
+    exact contDiffAt_const.mul ((contDiff_ppavJTilde10_entry (-d5CoverDisp i w) d b).contDiffAt)
+  apply hM.congr_of_eventuallyEq
+  filter_upwards [d5CoverDisp_locallyConstant i w hi] with z hz
+  unfold d5CoverFrameLift F P J
+  rw [hz]
+
+private def d5CoverZFrameLift (i:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (z:PV) : Matrix (Fin 4) (Fin 10) ℂ :=
+  d5CoverFrameLift i f (d5ZCoordInv z)
+
+private theorem d5CoverZFrameLift_right (i:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (z:PV)
+    (hi:Q₀ (d5ZCoordInv z)∈ppavBaseSet hg i) (hf:Function.Bijective (f (Q₀ (d5ZCoordInv z)))) :
+    d5CoverZFrameLift i f z*d5CoverZFrame f z=1:=
+  d5CoverFrameLift_right i f (d5ZCoordInv z) hi hf
+
+private theorem d5CoverZFrameLift_deck (i:D5X 3)
+    (f:∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (z:PV)
+    (hi:Q₀ (d5ZCoordInv z)∈ppavBaseSet hg i) (l:LL) :
+    d5CoverZFrameLift i f (z+ppavZCoord l.val)*ppavJE10 l z=
+      (ppavJTheta l z)⁻¹ • d5CoverZFrameLift i f z := by
+  let w:=d5ZCoordInv z
+  have hJ:ppavJTilde10 (-l) (w+l.val)*ppavJTilde10 l w=1:=by
+    rw [ppavJTilde10_add,add_neg_cancel,ppavJTilde10_zero]
+  have hJ':ppavJTheta l z • (ppavJTilde10 (-l) (w+l.val)*ppavJE10 l z)=1:=by
+    rw [←Matrix.mul_smul,←d5ZCoord_right_inv z,←ppavJTilde10]
+    exact hJ
+  unfold d5CoverZFrameLift
+  rw [d5ZCoordInv_shift,d5CoverFrameLift_deck i f w hi l,Matrix.mul_assoc]
+  have he:ppavJTilde10 (-l) (w+l.val)*ppavJE10 l z=
+      (ppavJTheta l z)⁻¹ • (1:Matrix (Fin 10) (Fin 10) ℂ):=by
+    rw [←hJ',smul_smul,inv_mul_cancel₀ (ppavJTheta_ne_zero l z),one_smul]
+  rw [he,Matrix.mul_smul,Matrix.mul_one]
+
+end ActualLocalQuotientLift
+
+
+section ActualRawFamilyGerms
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+variable {I:Type} [Fintype I]
+
+private def d5DualRowAutomorphy (J:LL→PV→Matrix I I ℂ) (p:PV) (f:PV→I→ℂ) : Prop :=
+  ∀ l:LL,∀ z,f (z+ppavZCoord l.val) ᵥ* J l z=d5RectPoincareChar p l • f z
+
+private theorem d5DualRowAutomorphy_add (J:LL→PV→Matrix I I ℂ) (p:PV) {f g:PV→I→ℂ}
+    (hf:d5DualRowAutomorphy J p f) (hg:d5DualRowAutomorphy J p g) :
+    d5DualRowAutomorphy J p (fun z=>f z+g z) := by
+  intro l z
+  rw [Matrix.add_vecMul,hf,hg,smul_add]
+
+private theorem d5DualRowAutomorphy_smul (J:LL→PV→Matrix I I ℂ) (p:PV) {f:PV→I→ℂ}
+    (hf:d5DualRowAutomorphy J p f) (a:ℂ) : d5DualRowAutomorphy J p (fun z=>a • f z) := by
+  intro l z
+  rw [Matrix.smul_vecMul,hf,smul_comm]
+
+private def d5RawFamilyOK (U:Set PV) (J:LL→PV→Matrix I I ℂ) (f:PV→PV→I→ℂ) : Prop :=
+  (∀ i,d5CRSmooth (U×ˢ(Set.univ:Set PV)) (fun x=>f x.1 x.2 i)) ∧
+    (∀ p∈U,d5DualRowAutomorphy J p (f p))
+
+private theorem d5RawFamilyOK_mono {U V:Set PV} {J:LL→PV→Matrix I I ℂ} {f:PV→PV→I→ℂ}
+    (hf:d5RawFamilyOK V J f) (h:U⊆V) : d5RawFamilyOK U J f :=
+  ⟨fun i=>d5CR_mono (hf.1 i) (fun _ hx=>⟨h hx.1,hx.2⟩),fun p hp=>hf.2 p (h hp)⟩
+
+private theorem d5RawFamilyOK_add {U:Set PV} (hU:IsOpen U) {J:LL→PV→Matrix I I ℂ}
+    {f g:PV→PV→I→ℂ} (hf:d5RawFamilyOK U J f) (hg:d5RawFamilyOK U J g) :
+    d5RawFamilyOK U J (f+g) :=
+  ⟨fun i=>d5CR_add (hU.prod isOpen_univ) (hf.1 i) (hg.1 i),
+    fun p hp=>d5DualRowAutomorphy_add J p (hf.2 p hp) (hg.2 p hp)⟩
+
+private theorem d5RawFamilyOK_smul {U:Set PV} (hU:IsOpen U) {J:LL→PV→Matrix I I ℂ}
+    {f:PV→PV→I→ℂ} {a:PV→ℂ} (ha:d5CoeffSmooth U a) (hf:d5RawFamilyOK U J f) :
+    d5RawFamilyOK U J (fun p z=>a p • f p z) :=
+  ⟨fun i=>d5CR_mul (hU.prod isOpen_univ) (d5CR_parameter_scalar hU ha) (hf.1 i),
+    fun p hp=>d5DualRowAutomorphy_smul J p (hf.2 p hp) (a p)⟩
+
+private local instance d5RawGermAction (p:PV) : Module (d5CoeffGerm p) (Germ (𝓝 p) (PV→I→ℂ)) :=
+  Module.compHom _ (d5CoeffGermRing p).subtype
+
+private def d5RawSectionGerm (J:LL→PV→Matrix I I ℂ) (p:PV) :
+    Submodule (d5CoeffGerm p) (Germ (𝓝 p) (PV→I→ℂ)) where
+  carrier:={g|∃ f:PV→PV→I→ℂ,(f:Germ (𝓝 p) (PV→I→ℂ))=g ∧
+    ∃ U:Set PV,IsOpen U ∧ p∈U ∧ d5RawFamilyOK U J f}
+  zero_mem':=by
+    refine ⟨0,rfl,Set.univ,isOpen_univ,Set.mem_univ _,fun _=>d5CR_const _ 0,?_⟩
+    intro p hp l z
+    simp
+  add_mem':=by
+    rintro _ _ ⟨f,rfl,U,hU,hp,hf⟩ ⟨g,rfl,V,hV,hq,hg⟩
+    exact ⟨f+g,rfl,U∩V,hU.inter hV,⟨hp,hq⟩,d5RawFamilyOK_add (hU.inter hV)
+      (d5RawFamilyOK_mono hf Set.inter_subset_left) (d5RawFamilyOK_mono hg Set.inter_subset_right)⟩
+  smul_mem':=by
+    rintro a _ ⟨f,rfl,U,hU,hp,hf⟩
+    obtain ⟨b,hb,V,hV,hq,hb'⟩:=a.property
+    refine ⟨fun q z=>b q • f q z,?_,V∩U,hV.inter hU,⟨hq,hp⟩,
+      d5RawFamilyOK_smul (hV.inter hU)
+        ⟨hb'.1.mono Set.inter_subset_left,hb'.2.mono Set.inter_subset_left⟩
+        (d5RawFamilyOK_mono hf Set.inter_subset_right)⟩
+    change ((fun q z=>b q • f q z):Germ (𝓝 p) (PV→I→ℂ))=a.val • (f:Germ (𝓝 p) (PV→I→ℂ))
+    rw [←hb]
+    rfl
+
+/-- Componentwise maps of true vector-valued families descend to the
+holomorphic-parameter germ relation. -/
+private def d5RawGermMap {A B:Type} (p:PV) (F:(PV→A)→PV→B)
+    (hF:∀ (f g:PV→A) (q:PV),f q=g q→F f q=F g q) :
+    Germ (𝓝 p) A→Germ (𝓝 p) B :=
+  Germ.map' F (fun f g h=>h.mono (hF f g))
+
+private local instance d5RawScalarGermAction (p:PV) : Module (d5CoeffGerm p) (Germ (𝓝 p) (PV→ℂ)) :=
+  Module.compHom _ (d5CoeffGermRing p).subtype
+
+private def d5RawComponentGerm (p:PV) (i:I) :
+    Germ (𝓝 p) (PV→I→ℂ)→ₗ[d5CoeffGerm p] Germ (𝓝 p) (PV→ℂ) where
+  toFun:=d5RawGermMap p (fun f q z=>f q z i) (fun f g q he=>congrArg (fun x:PV→I→ℂ=>fun z=>x z i) he)
+  map_add':=fun f g=>Germ.inductionOn f fun _=>Germ.inductionOn g fun _=>rfl
+  map_smul':=by
+    intro a f
+    obtain ⟨b,hb,V,hV,hp,hb'⟩:=a.property
+    induction f using Germ.inductionOn with
+    | _ F =>
+      change d5RawGermMap p _ _ (a.val • (F:Germ (𝓝 p) (PV→I→ℂ)))=
+        a.val • (d5RawGermMap p _ _ (F:Germ (𝓝 p) (PV→I→ℂ)):Germ (𝓝 p) (PV→ℂ))
+      rw [←hb]
+      rfl
+
+private theorem d5RawComponentGerm_injective (p:PV) (f g:Germ (𝓝 p) (PV→I→ℂ))
+    (h:∀ i,d5RawComponentGerm p i f=d5RawComponentGerm p i g): f=g := by
+  induction f using Germ.inductionOn with
+  | _ f =>
+    induction g using Germ.inductionOn with
+    | _ g =>
+      have h' (i:I):∀ᶠ q in 𝓝 p,(fun z=>f q z i)=(fun z=>g q z i):=
+        Germ.coe_eq.mp (h i)
+      have h'' : ∀ᶠ q in 𝓝 p,∀ i,(fun z=>f q z i)=(fun z=>g q z i) :=
+        Filter.eventually_all.mpr h'
+      apply Germ.coe_eq.mpr
+      filter_upwards [h''] with q hq
+      funext z i
+      exact congrFun (hq i) z
+
+private abbrev d5RawDual10Germ (p:PV) := ↥(d5RawSectionGerm ppavJE10 p)
+private abbrev d5RawDual6Germ (p:PV) := ↥(d5RawSectionGerm (fun L _=>ppavJ6 L) p)
+
+end ActualRawFamilyGerms
+
+
+section ActualRawToNormalizedGerms
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "RF" => PV×PV→ℂ
+
+private theorem d5Raw10Family_automorphy {U:Set PV} {f:PV→PV→Fin 10→ℂ}
+    (hf:d5RawFamilyOK U ppavJE10 f) (p:PV) (hp:p∈U):d5CentralDualRow p (f p) :=
+  hf.2 p hp
+
+private theorem d5Raw6Family_automorphy {U:Set PV} {f:PV→PV→Fin 6→ℂ}
+    (hf:d5RawFamilyOK U (fun L _=>ppavJ6 L) f) (p:PV) (hp:p∈U):d5CentralDual6 p (f p) :=
+  hf.2 p hp
+
+private theorem d5Raw10Family_gauge {U:Set PV} (hU:IsOpen U) {f:PV→PV→Fin 10→ℂ}
+    (hf:d5RawFamilyOK U ppavJE10 f) (a:Fin 10) :
+    d5RectFamilyOK U (d5RectBlockDegree (d5BlockLabel a))
+      (fun x=>d5RectGauge (d5BlockLabel a) x.1 x.2*f x.1 x.2 a) := by
+  refine ⟨d5CR_mul (hU.prod isOpen_univ)
+    (d5CR_mono (d5RectGauge_cr (d5BlockLabel a)) (fun _ _=>by simp)) (hf.1 a),?_⟩
+  intro p hp
+  have hA:d5CentralDualRow p (f p):=d5Raw10Family_automorphy hf p hp
+  constructor
+  · intro j z
+    exact d5RectRepresentative_real_shift hA j z a
+  · intro j z
+    have he:=d5RectRepresentative_imag_shift hA j z a
+    by_cases hj:j=d5ProbeDir (d5BlockLabel a) <;> simpa [d5RectRepresentative,d5RectBlockDegree,hj,d5AxisPhase] using he
+
+private theorem d5Raw6Family_gauge {U:Set PV} (hU:IsOpen U) {f:PV→PV→Fin 6→ℂ}
+    (hf:d5RawFamilyOK U (fun L _=>ppavJ6 L) f) (r:Fin 6) :
+    d5RectFamilyOK U (fun _:Fin 3=>(0:ℤ))
+      (fun x=>d5FlatNodeGauge r x.1 x.2*f x.1 x.2 r) := by
+  refine ⟨d5CR_mul (hU.prod isOpen_univ)
+    (d5CR_mono (d5FlatNodeGauge_cr r) (fun _ _=>by simp)) (hf.1 r),?_⟩
+  intro p hp
+  have hA:=d5Raw6Family_automorphy hf p hp
+  constructor
+  · intro j z
+    exact (by simpa only [d5LatticeEvenX_shift] using
+      d5CentralDual6_periodic hA r (d5LatticeEvenX j) z)
+  · intro j z
+    simpa [d5LatticeEvenY_shift,d5AxisPhase] using
+      d5CentralDual6_periodic hA r (d5LatticeEvenY j) z
+
+private def d5RawGaugeComponent {I:Type} [Fintype I] (p:PV) (a:I) (G:RF) :
+    Germ (𝓝 p) (PV→I→ℂ)→Germ (𝓝 p) (PV→ℂ) :=
+  d5RawGermMap p (fun f q z=>G (q,z)*f q z a) (fun f g q h=>by rw [h])
+
+private theorem d5RawGaugeComponent_add {I:Type} [Fintype I] (p:PV) (a:I) (G:RF)
+    (f g:Germ (𝓝 p) (PV→I→ℂ)) :
+    d5RawGaugeComponent p a G (f+g)=d5RawGaugeComponent p a G f+d5RawGaugeComponent p a G g := by
+  induction f using Germ.inductionOn with
+  | _ f =>
+    induction g using Germ.inductionOn with
+    | _ g =>
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>mul_add _ _ _)
+
+private theorem d5RawGaugeComponent_smul {I:Type} [Fintype I] (p:PV) (a:I) (G:RF)
+    (c:d5CoeffGerm p) (f:Germ (𝓝 p) (PV→I→ℂ)) :
+    d5RawGaugeComponent p a G (c.val • f)=c.val • d5RawGaugeComponent p a G f := by
+  obtain ⟨b,hb,U,hU,hp,hB⟩:=c.property
+  rw [←hb]
+  induction f using Germ.inductionOn with
+  | _ f =>
+    apply Germ.coe_eq.mpr
+    exact Filter.Eventually.of_forall (fun q=>funext fun z=>by change G (q,z)*(b q*f q z a)=b q*(G (q,z)*f q z a);ring)
+
+private def d5Raw10Gauge (p:PV) (a:Fin 10) :
+    d5RawDual10Germ p→ₗ[d5CoeffGerm p]d5BlockSection (d5BlockLabel a) p where
+  toFun x:=⟨d5RawGaugeComponent p a (fun z=>d5RectGauge (d5BlockLabel a) z.1 z.2) x.val,by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    refine ⟨fun q z=>d5RectGauge (d5BlockLabel a) q z*f q z a,?_,U,hU,hp,d5Raw10Family_gauge hU hF a⟩
+    rw [←hf]
+    rfl⟩
+  map_add' x y:=by
+    apply Subtype.ext
+    simpa only [Submodule.coe_add] using d5RawGaugeComponent_add p a
+      (fun z=>d5RectGauge (d5BlockLabel a) z.1 z.2) x.val y.val
+  map_smul' c x:=by
+    apply Subtype.ext
+    change d5RawGaugeComponent p a (fun z=>d5RectGauge (d5BlockLabel a) z.1 z.2) (c.val • x.val)=
+      c.val • d5RawGaugeComponent p a (fun z=>d5RectGauge (d5BlockLabel a) z.1 z.2) x.val
+    exact d5RawGaugeComponent_smul p a _ c x.val
+
+private def d5Raw6Gauge (p:PV) (r:Fin 6) :
+    d5RawDual6Germ p→ₗ[d5CoeffGerm p]↥(d5FixedSubmodule (d5FlatOriginalMean p)) where
+  toFun x:=
+    let v:d5FlatSection p:=⟨d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2) x.val,by
+      obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+      refine ⟨fun q z=>d5FlatNodeGauge r q z*f q z r,?_,U,hU,hp,d5Raw6Family_gauge hU hF r⟩
+      rw [←hf]
+      rfl⟩
+    ⟨v,by
+      obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+      change d5FlatOriginalMean p v=v
+      have he:v=⟨((fun q z=>d5FlatNodeGauge r q z*f q z r):Germ (𝓝 p) (PV→ℂ)),
+        ⟨_,rfl,U,hU,hp,d5Raw6Family_gauge hU hF r⟩⟩:=by
+        apply Subtype.ext
+        change d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2) x.val=_
+        rw [←hf]
+        rfl
+      rw [he]
+      exact d5FlatOriginal_mk p hU hp (d5Raw6Family_gauge hU hF r)
+        (fun q hq L z=>d5CentralDual6_periodic (d5Raw6Family_automorphy hF q hq) r L z)⟩
+  map_add' x y:=by
+    apply Subtype.ext
+    apply Subtype.ext
+    simpa only [Submodule.coe_add] using d5RawGaugeComponent_add p r
+      (fun z=>d5FlatNodeGauge r z.1 z.2) x.val y.val
+  map_smul' c x:=by
+    apply Subtype.ext
+    apply Subtype.ext
+    simp only [RingHom.id_apply,Submodule.coe_smul]
+    change d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2) (c.val • x.val)=
+      c.val • d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2) x.val
+    exact d5RawGaugeComponent_smul p r _ c x.val
+
+end ActualRawToNormalizedGerms
+
+
+section ActualRawToFixedBlocks
+
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+private def d5Raw10GaugeAt (p:PV) (n:Fin 6) (a:Fin 10) (h:d5BlockLabel a=n) :
+    d5RawDual10Germ p→ₗ[d5CoeffGerm p]d5BlockSection n p :=
+  h ▸ d5Raw10Gauge p a
+
+private theorem d5Raw10GaugeAt_rep (p:PV) (n:Fin 6) (a:Fin 10) (h:d5BlockLabel a=n)
+    (x:d5RawDual10Germ p) (f:PV→PV→Fin 10→ℂ) (hf:(f:Germ (𝓝 p) (PV→Fin 10→ℂ))=x.val):
+    (d5Raw10GaugeAt p n a h x).val=
+      ((fun q z=>d5RectGauge n q z*f q z a):Germ (𝓝 p) (PV→ℂ)) := by
+  subst n
+  unfold d5Raw10GaugeAt
+  change d5RawGaugeComponent p a (fun z=>d5RectGauge (d5BlockLabel a) z.1 z.2) x.val=_
+  rw [←hf]
+  rfl
+
+private def d5Raw10Fixed4 (n:Fin 6) (p:PV) (hd:d5RectDegree n=4) :
+    d5RawDual10Germ p→ₗ[d5CoeffGerm p]↥(d5FixedSubmodule
+      (d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectGermDeck n L p))) :=
+  let F:=d5Raw10GaugeAt p n (d5RowStart n) (d5RowStart_label n)
+  F.codRestrict _ (fun x=>by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    let g:=fun q z=>d5RectGauge n q z*f q z (d5RowStart n)
+    have hg:d5RectFamilyOK U (d5RectBlockDegree n) (fun x=>g x.1 x.2):=by
+      simpa only [g,d5RowStart_label] using d5Raw10Family_gauge hU hF (d5RowStart n)
+    have hrep:F x=⟨(g:Germ (𝓝 p) (PV→ℂ)),⟨g,rfl,U,hU,hp,hg⟩⟩:=by
+      apply Subtype.ext
+      exact d5Raw10GaugeAt_rep p n (d5RowStart n) _ x f hf
+    change d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectGermDeck n L p) (F x)=F x
+    rw [hrep]
+    apply d5ActualBlock4Original_mk n p hd hU hp hg
+    intro q hq L z
+    have hA:=d5Raw10Family_automorphy hF q hq
+    simpa only [g,d5RectRepresentative,d5RowStart_label] using d5CentralRow_block1_deck q (f q) hA n hd L z)
+
+private def d5Raw10Fixed2 (n:Fin 6) (p:PV) (hd:d5RectDegree n=2) :
+    d5RawDual10Germ p→ₗ[d5CoeffGerm p]↥(d5FixedSubmodule
+      (d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectPairDeck n L p))) :=
+  let F₀:=d5Raw10GaugeAt p n (d5RowPairIndex n 0) (d5RowPairIndex_label n hd 0)
+  let F₁:=d5Raw10GaugeAt p n (d5RowPairIndex n 1) (d5RowPairIndex_label n hd 1)
+  (F₀.prod F₁).codRestrict _ (fun x=>by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    let g:=fun q z=>d5RectGauge n q z*f q z (d5RowPairIndex n 0)
+    let h:=fun q z=>d5RectGauge n q z*f q z (d5RowPairIndex n 1)
+    have hg:d5RectFamilyOK U (d5RectBlockDegree n) (fun x=>g x.1 x.2):=by
+      simpa only [g,d5RowPairIndex_label n hd] using d5Raw10Family_gauge hU hF (d5RowPairIndex n 0)
+    have hh:d5RectFamilyOK U (d5RectBlockDegree n) (fun x=>h x.1 x.2):=by
+      simpa only [h,d5RowPairIndex_label n hd] using d5Raw10Family_gauge hU hF (d5RowPairIndex n 1)
+    have hrep₀:F₀ x=⟨(g:Germ (𝓝 p) (PV→ℂ)),⟨g,rfl,U,hU,hp,hg⟩⟩:=by
+      apply Subtype.ext
+      exact d5Raw10GaugeAt_rep p n (d5RowPairIndex n 0) _ x f hf
+    have hrep₁:F₁ x=⟨(h:Germ (𝓝 p) (PV→ℂ)),⟨h,rfl,U,hU,hp,hh⟩⟩:=by
+      apply Subtype.ext
+      exact d5Raw10GaugeAt_rep p n (d5RowPairIndex n 1) _ x f hf
+    change d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectPairDeck n L p)
+      (F₀ x,F₁ x)=(F₀ x,F₁ x)
+    rw [hrep₀,hrep₁]
+    apply d5ActualPairOriginal_mk n p hd hU hp hg hh
+    intro q hq L
+    have hA:=d5Raw10Family_automorphy hF q hq
+    simpa only [g,h,d5RectRepresentative,d5RowPairIndex_label n hd] using
+      (d5CentralDualRow_blocks_iff q (f q)).mp hA |>.2 n hd L)
+
+private def d5ChainData.CTransport {R:Type} [CommRing R] {X Y:d5ChainData R}
+    (h:X=Y):X.C≃ₗ[R]Y.C:=h ▸ LinearEquiv.refl _ _
+
+private theorem d5ChainData.CTransport_apply {R:Type} [CommRing R] {X Y:d5ChainData R}
+    (h:X=Y) (v:X.C):d5ChainData.CTransport h v=cast (congrArg d5ChainData.C h) v:=by
+  subst Y
+  rfl
+
+private def d5Raw10Fixed (p:PV) (n:Fin 6) :
+    d5RawDual10Germ p→ₗ[d5CoeffGerm p](d5ActualCurveData n p).C :=
+  if hd:d5RectDegree n=4 then
+    (d5ChainData.CTransport (d5ActualCurveData_eq4 n p hd).symm).toLinearMap.comp (d5Raw10Fixed4 n p hd)
+  else
+    let h₂:=(d5ActualCurve_degree_cases n).resolve_left hd
+    (d5ChainData.CTransport (d5ActualCurveData_eq2 n p h₂).symm).toLinearMap.comp (d5Raw10Fixed2 n p h₂)
+
+private def d5Raw10FixedAll (p:PV) :
+    d5RawDual10Germ p→ₗ[d5CoeffGerm p](d5ActualSixPositive p).C :=
+  LinearMap.pi (d5Raw10Fixed p)
+
+private def d5Raw6FixedAll (p:PV) :
+    d5RawDual6Germ p→ₗ[d5CoeffGerm p](d5ActualSixFlat p).C :=
+  LinearMap.pi (d5Raw6Gauge p)
+
+/-- A genuine common representative for all six normalized scalar
+nodes, using the finite original lattice action. -/
+private theorem d5Raw6FixedAll_surjective (p:PV) : Function.Surjective (d5Raw6FixedAll p) := by
+  intro v
+  change (∀ r:Fin 6,↥(d5FixedSubmodule (d5FlatOriginalMean p))) at v
+  have h (r:Fin 6):=d5FlatOriginal_rep p (v r)
+  choose f hf U hU hp hF hper using h
+  let V:=⋂ r:Fin 6,U r
+  have hV:IsOpen V:=isOpen_iInter_of_finite hU
+  have hpV:p∈V:=Set.mem_iInter.mpr hp
+  let g:=fun q z (r:Fin 6)=>(d5FlatNodeGauge r q z)⁻¹*f r q z
+  have hG:d5RawFamilyOK V (fun L _=>ppavJ6 L) g:=by
+    refine ⟨?_,?_⟩
+    · intro r
+      have hN:=d5CR_inv (hV.prod isOpen_univ)
+        (d5CR_mono (d5FlatNodeGauge_cr r) (fun _ _=>by simp))
+        (fun x _=>d5FlatNodeGauge_nonzero r x.1 x.2)
+      exact d5CR_mul (hV.prod isOpen_univ) hN
+        (d5RectFamilyOK_mono (hF r) (fun q hq=>(Set.mem_iInter.mp hq) r)).1
+    · intro q hq
+      apply (d5CentralDual6_iff q (g q)).mpr
+      intro r L z
+      unfold g
+      rw [←mul_assoc,←mul_assoc,mul_inv_cancel₀ (d5FlatNodeGauge_nonzero r q _),
+        mul_inv_cancel₀ (d5FlatNodeGauge_nonzero r q _),one_mul,one_mul,hper r q ((Set.mem_iInter.mp hq) r)]
+  let x:d5RawDual6Germ p:=⟨(g:Germ (𝓝 p) (PV→Fin 6→ℂ)),⟨g,rfl,V,hV,hpV,hG⟩⟩
+  refine ⟨x,?_⟩
+  funext r
+  apply Subtype.ext
+  apply Subtype.ext
+  change d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2) x.val=(v r).val.val
+  rw [←hf r]
+  apply Germ.coe_eq.mpr
+  exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+    change d5FlatNodeGauge r q z*((d5FlatNodeGauge r q z)⁻¹*f r q z)=f r q z
+    rw [←mul_assoc,mul_inv_cancel₀ (d5FlatNodeGauge_nonzero r q z),one_mul])
+
+end ActualRawToFixedBlocks
+
+
+section ActualRawFixedBijections
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+private theorem d5RawGaugeComponent_cancel {I:Type} [Fintype I] (p:PV) (a:I) (G:PV×PV→ℂ)
+    (hG:∀ q z,G (q,z)≠0) (f g:Germ (𝓝 p) (PV→I→ℂ))
+    (h:d5RawGaugeComponent p a G f=d5RawGaugeComponent p a G g):
+    d5RawComponentGerm p a f=d5RawComponentGerm p a g := by
+  induction f using Germ.inductionOn with
+  | _ f =>
+    induction g using Germ.inductionOn with
+    | _ g =>
+      have he:∀ᶠ q in 𝓝 p,(fun z=>G (q,z)*f q z a)=(fun z=>G (q,z)*g q z a):=Germ.coe_eq.mp h
+      apply Germ.coe_eq.mpr
+      filter_upwards [he] with q hq
+      funext z
+      exact mul_left_cancel₀ (hG q z) (congrFun hq z)
+
+private theorem d5Raw6FixedAll_injective (p:PV) : Function.Injective (d5Raw6FixedAll p) := by
+  intro x y h
+  apply Subtype.ext
+  apply d5RawComponentGerm_injective p
+  intro r
+  apply d5RawGaugeComponent_cancel p r (fun z=>d5FlatNodeGauge r z.1 z.2)
+    (fun q z=>d5FlatNodeGauge_nonzero r q z)
+  exact congrArg (fun z:(d5ActualSixFlat p).C=>(z r).val.val) h
+
+private def d5Raw6FixedEquiv (p:PV) : d5RawDual6Germ p≃ₗ[d5CoeffGerm p](d5ActualSixFlat p).C :=
+  LinearEquiv.ofBijective (d5Raw6FixedAll p) ⟨d5Raw6FixedAll_injective p,d5Raw6FixedAll_surjective p⟩
+
+private theorem d5Cast_cancel {X Y:Type} (h:X=Y) (x:X):cast h.symm (cast h x)=x:=by
+  subst Y
+  rfl
+
+private theorem d5Raw10Fixed4_cast (n:Fin 6) (p:PV) (hd:d5RectDegree n=4)
+    (x:d5RawDual10Germ p) :
+    cast (congrArg d5ChainData.C (d5ActualCurveData_eq4 n p hd)) (d5Raw10Fixed p n x)=d5Raw10Fixed4 n p hd x:=by
+  unfold d5Raw10Fixed
+  rw [dite_eq_left hd]
+  change cast (congrArg d5ChainData.C (d5ActualCurveData_eq4 n p hd))
+    (d5ChainData.CTransport (d5ActualCurveData_eq4 n p hd).symm (d5Raw10Fixed4 n p hd x))=_
+  have he:=d5ChainData.CTransport_apply (X:=d5ActualCurveData4 n p) (Y:=d5ActualCurveData n p)
+    (d5ActualCurveData_eq4 n p hd).symm (d5Raw10Fixed4 n p hd x)
+  exact (congrArg (cast (congrArg d5ChainData.C (d5ActualCurveData_eq4 n p hd))) he).trans
+    (d5Cast_cancel (congrArg d5ChainData.C (d5ActualCurveData_eq4 n p hd).symm) (d5Raw10Fixed4 n p hd x))
+
+private theorem d5Raw10Fixed2_cast (n:Fin 6) (p:PV) (hd:d5RectDegree n=2)
+    (x:d5RawDual10Germ p) :
+    cast (congrArg d5ChainData.C (d5ActualCurveData_eq2 n p hd)) (d5Raw10Fixed p n x)=d5Raw10Fixed2 n p hd x:=by
+  unfold d5Raw10Fixed
+  rw [dite_eq_right (by omega:d5RectDegree n≠4)]
+  change cast (congrArg d5ChainData.C (d5ActualCurveData_eq2 n p hd))
+    (d5ChainData.CTransport (d5ActualCurveData_eq2 n p hd).symm (d5Raw10Fixed2 n p hd x))=_
+  have he:=d5ChainData.CTransport_apply (X:=d5ActualCurveData2 n p) (Y:=d5ActualCurveData n p)
+    (d5ActualCurveData_eq2 n p hd).symm (d5Raw10Fixed2 n p hd x)
+  exact (congrArg (cast (congrArg d5ChainData.C (d5ActualCurveData_eq2 n p hd))) he).trans
+    (d5Cast_cancel (congrArg d5ChainData.C (d5ActualCurveData_eq2 n p hd).symm) (d5Raw10Fixed2 n p hd x))
+
+private theorem d5Raw10GaugeAt_val (p:PV) (n:Fin 6) (a:Fin 10) (h:d5BlockLabel a=n)
+    (x:d5RawDual10Germ p) :
+    (d5Raw10GaugeAt p n a h x).val=d5RawGaugeComponent p a (fun z=>d5RectGauge n z.1 z.2) x.val := by
+  subst n
+  rfl
+
+private theorem d5Raw10FixedAll_injective (p:PV) : Function.Injective (d5Raw10FixedAll p) := by
+  intro x y h
+  apply Subtype.ext
+  apply d5RawComponentGerm_injective p
+  have h4 (n:Fin 6) (hd:d5RectDegree n=4) :
+      d5RawComponentGerm p (d5RowStart n) x.val=d5RawComponentGerm p (d5RowStart n) y.val:=by
+    apply d5RawGaugeComponent_cancel p (d5RowStart n) (fun z=>d5RectGauge n z.1 z.2)
+      (fun q z=>d5RectGauge_ne n q z)
+    have hc:=congrArg (fun z:(d5ActualSixPositive p).C=>cast
+      (congrArg d5ChainData.C (d5ActualCurveData_eq4 n p hd)) (z n)) h
+    change cast (congrArg d5ChainData.C (d5ActualCurveData_eq4 n p hd)) (d5Raw10Fixed p n x)=
+      cast (congrArg d5ChainData.C (d5ActualCurveData_eq4 n p hd)) (d5Raw10Fixed p n y) at hc
+    rw [d5Raw10Fixed4_cast n p hd,d5Raw10Fixed4_cast n p hd] at hc
+    have he:=congrArg (fun z=>z.val.val) hc
+    change (d5Raw10GaugeAt p n (d5RowStart n) _ x).val=
+      (d5Raw10GaugeAt p n (d5RowStart n) _ y).val at he
+    rw [d5Raw10GaugeAt_val,d5Raw10GaugeAt_val] at he
+    exact he
+  have h2 (n:Fin 6) (hd:d5RectDegree n=2) (i:Fin 2) :
+      d5RawComponentGerm p (d5RowPairIndex n i) x.val=d5RawComponentGerm p (d5RowPairIndex n i) y.val:=by
+    apply d5RawGaugeComponent_cancel p (d5RowPairIndex n i) (fun z=>d5RectGauge n z.1 z.2)
+      (fun q z=>d5RectGauge_ne n q z)
+    have hc:=congrArg (fun z:(d5ActualSixPositive p).C=>cast
+      (congrArg d5ChainData.C (d5ActualCurveData_eq2 n p hd)) (z n)) h
+    change cast (congrArg d5ChainData.C (d5ActualCurveData_eq2 n p hd)) (d5Raw10Fixed p n x)=
+      cast (congrArg d5ChainData.C (d5ActualCurveData_eq2 n p hd)) (d5Raw10Fixed p n y) at hc
+    rw [d5Raw10Fixed2_cast n p hd,d5Raw10Fixed2_cast n p hd] at hc
+    fin_cases i
+    · have he:=congrArg (fun z=>z.val.1.val) hc
+      change (d5Raw10GaugeAt p n (d5RowPairIndex n 0) _ x).val=
+        (d5Raw10GaugeAt p n (d5RowPairIndex n 0) _ y).val at he
+      rw [d5Raw10GaugeAt_val,d5Raw10GaugeAt_val] at he
+      exact he
+    · have he:=congrArg (fun z=>z.val.2.val) hc
+      change (d5Raw10GaugeAt p n (d5RowPairIndex n 1) _ x).val=
+        (d5Raw10GaugeAt p n (d5RowPairIndex n 1) _ y).val at he
+      rw [d5Raw10GaugeAt_val,d5Raw10GaugeAt_val] at he
+      exact he
+  intro a
+  fin_cases a
+  · exact h4 0 (by decide)
+  · exact h2 1 (by decide) 0
+  · exact h2 1 (by decide) 1
+  · exact h2 2 (by decide) 0
+  · exact h2 2 (by decide) 1
+  · exact h4 3 (by decide)
+  · exact h2 4 (by decide) 0
+  · exact h2 4 (by decide) 1
+  · exact h2 5 (by decide) 0
+  · exact h2 5 (by decide) 1
+
+end ActualRawFixedBijections
+
+
+section ActualRaw10Surjectivity
+local notation "PV" => AbelianCover 3
+
+set_option maxHeartbeats 1600000 in
+private theorem d5Raw10FixedAll_surjective (p:PV) : Function.Surjective (d5Raw10FixedAll p) := by
+  intro v
+  obtain ⟨f0,hf0,U0,hU0,hp0,hF0,hP0⟩:=d5ActualBlock4Original_rep 0 p (by decide) (v 0)
+  obtain ⟨f1a,f1b,hf1a,hf1b,U1,hU1,hp1,hF1a,hF1b,hP1⟩:=d5ActualPairOriginal_rep 1 p (by decide) (v 1)
+  obtain ⟨f2a,f2b,hf2a,hf2b,U2,hU2,hp2,hF2a,hF2b,hP2⟩:=d5ActualPairOriginal_rep 2 p (by decide) (v 2)
+  obtain ⟨f3,hf3,U3,hU3,hp3,hF3,hP3⟩:=d5ActualBlock4Original_rep 3 p (by decide) (v 3)
+  obtain ⟨f4a,f4b,hf4a,hf4b,U4,hU4,hp4,hF4a,hF4b,hP4⟩:=d5ActualPairOriginal_rep 4 p (by decide) (v 4)
+  obtain ⟨f5a,f5b,hf5a,hf5b,U5,hU5,hp5,hF5a,hF5b,hP5⟩:=d5ActualPairOriginal_rep 5 p (by decide) (v 5)
+  let V:=U0∩U1∩U2∩U3∩U4∩U5
+  have hV:IsOpen V:=hU0.inter hU1 |>.inter hU2 |>.inter hU3 |>.inter hU4 |>.inter hU5
+  have hpV:p∈V:=⟨⟨⟨⟨⟨hp0,hp1⟩,hp2⟩,hp3⟩,hp4⟩,hp5⟩
+  have hV0:V⊆U0:=fun _ h=>h.1.1.1.1.1
+  have hV1:V⊆U1:=fun _ h=>h.1.1.1.1.2
+  have hV2:V⊆U2:=fun _ h=>h.1.1.1.2
+  have hV3:V⊆U3:=fun _ h=>h.1.1.2
+  have hV4:V⊆U4:=fun _ h=>h.1.2
+  have hV5:V⊆U5:=fun _ h=>h.2
+  let F:=fun q z => ![f0 q z,f1a q z,f1b q z,f2a q z,f2b q z,f3 q z,f4a q z,f4b q z,f5a q z,f5b q z]
+  let g:=fun q z (a:Fin 10)=>(d5RectGauge (d5BlockLabel a) q z)⁻¹*F q z a
+  have hFC (a:Fin 10):d5CRSmooth (V×ˢ(Set.univ:Set PV)) (fun x=>F x.1 x.2 a):=by
+    fin_cases a
+    · exact (d5RectFamilyOK_mono hF0 hV0).1
+    · exact (d5RectFamilyOK_mono hF1a hV1).1
+    · exact (d5RectFamilyOK_mono hF1b hV1).1
+    · exact (d5RectFamilyOK_mono hF2a hV2).1
+    · exact (d5RectFamilyOK_mono hF2b hV2).1
+    · exact (d5RectFamilyOK_mono hF3 hV3).1
+    · exact (d5RectFamilyOK_mono hF4a hV4).1
+    · exact (d5RectFamilyOK_mono hF4b hV4).1
+    · exact (d5RectFamilyOK_mono hF5a hV5).1
+    · exact (d5RectFamilyOK_mono hF5b hV5).1
+  have hG:d5RawFamilyOK V ppavJE10 g:=by
+    refine ⟨?_,?_⟩
+    · intro a
+      exact d5CR_mul (hV.prod isOpen_univ)
+        (d5CR_inv (hV.prod isOpen_univ)
+          (d5CR_mono (d5RectGauge_cr (d5BlockLabel a)) (fun _ _=>by simp))
+          (fun x _=>d5RectGauge_ne _ x.1 x.2)) (hFC a)
+    · intro q hq
+      apply (d5CentralDualRow_blocks_iff q (g q)).mpr
+      have he:d5RectRepresentative q (g q)=F q:=by
+        funext z a
+        unfold d5RectRepresentative g
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul]
+      refine ⟨?_,?_⟩
+      · intro n hd L z
+        rw [he]
+        fin_cases n <;> norm_num [d5RectDegree] at hd
+        · exact hP0 q (hV0 hq) L z
+        · exact hP3 q (hV3 hq) L z
+      · intro n hd L
+        rw [he]
+        fin_cases n <;> norm_num [d5RectDegree] at hd
+        · exact hP1 q (hV1 hq) L
+        · exact hP2 q (hV2 hq) L
+        · exact hP4 q (hV4 hq) L
+        · exact hP5 q (hV5 hq) L
+  let x:d5RawDual10Germ p:=⟨(g:Germ (𝓝 p) (PV→Fin 10→ℂ)),⟨g,rfl,V,hV,hpV,hG⟩⟩
+  refine ⟨x,?_⟩
+  funext n
+  fin_cases n
+  · change d5Raw10Fixed4 0 p (by decide) x=v 0
+    apply Subtype.ext
+    apply Subtype.ext
+    change (d5Raw10GaugeAt p 0 (d5RowStart 0) _ x).val=_
+    rw [d5Raw10GaugeAt_val,←hf0]
+    apply Germ.coe_eq.mpr
+    exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+      change d5RectGauge 0 q z*((d5RectGauge 0 q z)⁻¹*f0 q z)=f0 q z
+      rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+  · change d5Raw10Fixed2 1 p (by decide) x=v 1
+    apply Subtype.ext
+    apply Prod.ext
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 1 (d5RowPairIndex 1 0) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf1a]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 1 q z*((d5RectGauge 1 q z)⁻¹*f1a q z)=f1a q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 1 (d5RowPairIndex 1 1) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf1b]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 1 q z*((d5RectGauge 1 q z)⁻¹*f1b q z)=f1b q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+  · change d5Raw10Fixed2 2 p (by decide) x=v 2
+    apply Subtype.ext
+    apply Prod.ext
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 2 (d5RowPairIndex 2 0) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf2a]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 2 q z*((d5RectGauge 2 q z)⁻¹*f2a q z)=f2a q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 2 (d5RowPairIndex 2 1) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf2b]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 2 q z*((d5RectGauge 2 q z)⁻¹*f2b q z)=f2b q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+  · change d5Raw10Fixed4 3 p (by decide) x=v 3
+    apply Subtype.ext
+    apply Subtype.ext
+    change (d5Raw10GaugeAt p 3 (d5RowStart 3) _ x).val=_
+    rw [d5Raw10GaugeAt_val,←hf3]
+    apply Germ.coe_eq.mpr
+    exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+      change d5RectGauge 3 q z*((d5RectGauge 3 q z)⁻¹*f3 q z)=f3 q z
+      rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+  · change d5Raw10Fixed2 4 p (by decide) x=v 4
+    apply Subtype.ext
+    apply Prod.ext
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 4 (d5RowPairIndex 4 0) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf4a]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 4 q z*((d5RectGauge 4 q z)⁻¹*f4a q z)=f4a q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 4 (d5RowPairIndex 4 1) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf4b]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 4 q z*((d5RectGauge 4 q z)⁻¹*f4b q z)=f4b q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+  · change d5Raw10Fixed2 5 p (by decide) x=v 5
+    apply Subtype.ext
+    apply Prod.ext
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 5 (d5RowPairIndex 5 0) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf5a]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 5 q z*((d5RectGauge 5 q z)⁻¹*f5a q z)=f5a q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+    · apply Subtype.ext
+      change (d5Raw10GaugeAt p 5 (d5RowPairIndex 5 1) _ x).val=_
+      rw [d5Raw10GaugeAt_val,←hf5b]
+      apply Germ.coe_eq.mpr
+      exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+        change d5RectGauge 5 q z*((d5RectGauge 5 q z)⁻¹*f5b q z)=f5b q z
+        rw [←mul_assoc,mul_inv_cancel₀ (d5RectGauge_ne _ _ _),one_mul])
+
+private def d5Raw10FixedEquiv (p:PV) : d5RawDual10Germ p≃ₗ[d5CoeffGerm p](d5ActualSixPositive p).C :=
+  LinearEquiv.ofBijective (d5Raw10FixedAll p) ⟨d5Raw10FixedAll_injective p,d5Raw10FixedAll_surjective p⟩
+
+end ActualRaw10Surjectivity
+
+
+section ActualRawDifferential
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+
+variable {I:Type} [Fintype I]
+
+private def d5RawD (j:Fin 3) (f:PV→PV→I→ℂ) : PV→PV→I→ℂ :=
+  fun q z a=>d5RectD j (fun w=>f q w a) z
+
+omit [Fintype I] in
+private theorem d5RawD_local (j:Fin 3) (f g:PV→PV→I→ℂ) (q:PV) (h:f q=g q):
+    d5RawD j f q=d5RawD j g q:=by unfold d5RawD;rw [h]
+
+omit [Fintype I] in
+private theorem d5RawD_cr (j:Fin 3) {U:Set PV} (hU:IsOpen U)
+    {f:PV→PV→I→ℂ} (hf:∀ a,d5CRSmooth (U×ˢ(Set.univ:Set PV)) (fun x=>f x.1 x.2 a)) :
+    ∀ a,d5CRSmooth (U×ˢ(Set.univ:Set PV)) (fun x=>d5RawD j f x.1 x.2 a) := by
+  intro a
+  have he:=d5RectFamilyD_cr hU (fun _:Fin 3=>(0:ℤ)) (fun (_:Fin 3) (_:PV)=>(0:ℂ)) j
+    ⟨contDiffOn_const,differentiableOn_const _⟩ (hf a)
+  apply d5CR_congr (hU.prod isOpen_univ) he
+  intro x hx
+  unfold d5RectFamilyD d5RawD
+  simp
+
+private theorem d5RawD_automorphy (J:LL→PV→Matrix I I ℂ)
+    (hJ:∀ L i k,ContDiff ℂ ∞ (fun z=>J L z i k))
+    (j:Fin 3) (p:PV) {f:PV→PV→I→ℂ}
+    (hf:∀ a,ContDiff ℝ ∞ (fun z=>f p z a))
+    (hA:d5DualRowAutomorphy J p (f p)) : d5DualRowAutomorphy J p (d5RawD j f p) := by
+  intro L z
+  funext a
+  simp only [d5RawD,Matrix.vecMul,dotProduct,Pi.smul_apply,smul_eq_mul]
+  have he:(fun w=>∑ r:I,f p (w+ppavZCoord L.val) r*J L w r a)=
+      (fun w=>d5RectPoincareChar p L*f p w a):=by
+    funext w
+    exact congrFun (hA L w) a
+  have hD:=congrArg (fun g:PV→ℂ=>d5RectD j g z) he
+  have hprod (r:I):DifferentiableAt ℝ (fun w=>f p (w+ppavZCoord L.val) r*J L w r a) z:=
+    (((hf r).differentiable (by simp)).differentiableAt.comp z
+      (differentiableAt_id.add (differentiableAt_const _))).mul
+      (((hJ L r a).restrict_scalars ℝ).differentiable (by simp) z)
+  rw [d5RectD_sum Finset.univ j _ (fun i _=>hprod i)] at hD
+  have hr (r:I):d5RectD j (fun w=>f p (w+ppavZCoord L.val) r*J L w r a) z=
+      d5RectD j (fun w=>f p w r) (z+ppavZCoord L.val)*J L z r a:=by
+    have hT:DifferentiableAt ℝ (fun w:PV=>f p (w+ppavZCoord L.val) r) z:=
+      (((hf r).differentiable (by simp)).differentiableAt.comp z
+        (differentiableAt_id.add (differentiableAt_const _)))
+    have hM:DifferentiableAt ℝ (fun w:PV=>J L w r a) z:=
+      ((hJ L r a).restrict_scalars ℝ).differentiable (by simp) z
+    rw [d5RectD_mul j hT hM,d5RectD_holomorphic j ((hJ L r a).differentiable (by simp) z),
+      mul_zero,zero_add,mul_comm,←d5RectD_translate j _ _ _ ((hf r).differentiable (by simp) _)]
+  simp_rw [hr] at hD
+  have hc:d5RectD j (fun w=>d5RectPoincareChar p L*f p w a) z=
+      d5RectPoincareChar p L*d5RectD j (fun w=>f p w a) z:=by
+    rw [d5RectD_mul j (differentiableAt_const _) ((hf a).differentiable (by simp) _)]
+    unfold d5RectD
+    simp only [fderiv_const_apply,_root_.zero_apply,mul_zero,sub_zero,add_zero]
+  exact hD.trans hc
+
+private theorem d5RawD_preserves (J:LL→PV→Matrix I I ℂ)
+    (hJ:∀ L i k,ContDiff ℂ ∞ (fun z=>J L z i k))
+    (j:Fin 3) {U:Set PV} (hU:IsOpen U) {f:PV→PV→I→ℂ} (hf:d5RawFamilyOK U J f) :
+    d5RawFamilyOK U J (d5RawD j f) :=
+  ⟨d5RawD_cr j hU hf.1,fun q hq=>d5RawD_automorphy J hJ j q
+    (fun a=>d5CR_slice_smooth (hf.1 a) hq) (hf.2 q hq)⟩
+
+private def d5RawGermD (p:PV) (J:LL→PV→Matrix I I ℂ)
+    (hJ:∀ L i k,ContDiff ℂ ∞ (fun z=>J L z i k)) (j:Fin 3) :
+    ↥(d5RawSectionGerm J p)→ₗ[d5CoeffGerm p]↥(d5RawSectionGerm J p) where
+  toFun x:=⟨d5RawGermMap p (d5RawD j) (d5RawD_local j) x.val,by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    refine ⟨d5RawD j f,?_,U,hU,hp,d5RawD_preserves J hJ j hU hF⟩
+    rw [←hf]
+    rfl⟩
+  map_add' x y:=by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    obtain ⟨g,hg,V,hV,hq,hG⟩:=y.property
+    apply Subtype.ext
+    simp only [Submodule.coe_add]
+    change d5RawGermMap p (d5RawD j) (d5RawD_local j) (x.val+y.val)=
+      d5RawGermMap p (d5RawD j) (d5RawD_local j) x.val+d5RawGermMap p (d5RawD j) (d5RawD_local j) y.val
+    rw [←hf,←hg]
+    apply Germ.coe_eq.mpr
+    filter_upwards [hU.mem_nhds hp,hV.mem_nhds hq] with q hu hv
+    funext z a
+    change d5RectD j (fun w=>f q w a+g q w a) z=
+      d5RectD j (fun w=>f q w a) z+d5RectD j (fun w=>g q w a) z
+    unfold d5RectD
+    rw [fderiv_fun_add ((d5CR_slice_smooth (hF.1 a) hu).differentiable (by simp) z)
+      ((d5CR_slice_smooth (hG.1 a) hv).differentiable (by simp) z)]
+    simp only [_root_.add_apply]
+    ring
+  map_smul' c x:=by
+    obtain ⟨b,hb,V,hV,hq,hB⟩:=c.property
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    apply Subtype.ext
+    simp only [Submodule.coe_smul,RingHom.id_apply]
+    change d5RawGermMap p (d5RawD j) (d5RawD_local j) (c.val • x.val)=c.val • d5RawGermMap p (d5RawD j) (d5RawD_local j) x.val
+    rw [←hb,←hf]
+    apply Germ.coe_eq.mpr
+    filter_upwards [hU.mem_nhds hp] with q hu
+    funext z a
+    change d5RectD j (fun w=>b q*f q w a) z=b q*d5RectD j (fun w=>f q w a) z
+    rw [d5RectD_mul j (differentiableAt_const _) ((d5CR_slice_smooth (hF.1 a) hu).differentiable (by simp) z)]
+    unfold d5RectD
+    simp
+
+private theorem d5JE10_entry_rect_holo (l:LL) (i k:Fin 10):
+    ContDiff ℂ ∞ (fun z=>ppavJE10 l z i k):=by
+  simpa only [Function.comp_def,d5ZCoord_right_inv] using
+    ((contDiff_ppavJE10_entry l i k).comp d5ZCoordInv.contDiff)
+
+private abbrev d5Raw10GermD (p:PV) (j:Fin 3) :=
+  d5RawGermD p ppavJE10 d5JE10_entry_rect_holo j
+private abbrev d5Raw6GermD (p:PV) (j:Fin 3) :=
+  d5RawGermD p (fun L _=>ppavJ6 L) (fun _ _ _=>contDiff_const) j
+
+end ActualRawDifferential
+
+
+section ActualRawRowMap
+local notation "PV" => AbelianCover 3
+
+private theorem d5CR_finset_sum {I:Type} (s:Finset I) {U:Set (PV×PV)} (hU:IsOpen U)
+    {f:I→PV×PV→ℂ} (hf:∀ i∈s,d5CRSmooth U (f i)) :
+    d5CRSmooth U (fun x=>∑ i∈s,f i x):=by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa only [Finset.sum_empty] using d5CR_const U 0
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact d5CR_add hU (hf a (Finset.mem_insert_self a s)) (ih (fun i hi=>hf i (Finset.mem_insert_of_mem hi)))
+
+private def d5RawRowMapFun (f:PV→PV→Fin 6→ℂ) : PV→PV→Fin 10→ℂ :=
+  fun q z=>f q z ᵥ* ppavG0 z
+
+private theorem d5RawRowMapFun_local (f g:PV→PV→Fin 6→ℂ) (q:PV) (h:f q=g q):
+    d5RawRowMapFun f q=d5RawRowMapFun g q:=by unfold d5RawRowMapFun;rw [h]
+
+private theorem d5RawRowMapFun_ok {U:Set PV} (hU:IsOpen U)
+    {f:PV→PV→Fin 6→ℂ} (hf:d5RawFamilyOK U (fun L _=>ppavJ6 L) f) :
+    d5RawFamilyOK U ppavJE10 (d5RawRowMapFun f) := by
+  refine ⟨?_,?_⟩
+  · intro a
+    change d5CRSmooth (U×ˢ(Set.univ:Set PV)) (fun x=>∑ r:Fin 6,f x.1 x.2 r*ppavG0 x.2 r a)
+    apply d5CR_finset_sum Finset.univ (hU.prod isOpen_univ)
+    intro r hr
+    have hG:d5CRSmooth (U×ˢ(Set.univ:Set PV)) (fun x:PV×PV=>ppavG0 x.2 r a):=by
+      have hA:ContDiff ℂ ∞ (fun z:PV=>ppavG0 z r a):=contDiff_ppavG0_entry r a
+      apply d5CR_of_fibers (hU.prod isOpen_univ)
+        ((hA.restrict_scalars ℝ).comp (contDiff_snd : ContDiff ℝ ∞ (Prod.snd:PV×PV→PV))).contDiffOn
+      intro x hx
+      change DifferentiableAt ℂ (fun _:PV=>ppavG0 x.2 r a) x.1
+      exact differentiableAt_const _
+    exact d5CR_mul (hU.prod isOpen_univ) (hf.1 r) hG
+  · intro q hq
+    exact d5CentralDual6_to10 (d5Raw6Family_automorphy hf q hq)
+
+private def d5RawRowMap (p:PV) : d5RawDual6Germ p→ₗ[d5CoeffGerm p]d5RawDual10Germ p where
+  toFun x:=⟨d5RawGermMap p d5RawRowMapFun (fun f g q he=>by unfold d5RawRowMapFun;rw [he]) x.val,by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    refine ⟨d5RawRowMapFun f,?_,U,hU,hp,d5RawRowMapFun_ok hU hF⟩
+    rw [←hf]
+    rfl⟩
+  map_add' x y:=by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    obtain ⟨g,hg,V,hV,hq,hG⟩:=y.property
+    apply Subtype.ext
+    simp only [Submodule.coe_add]
+    change d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local (x.val+y.val)=
+      d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local x.val+d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local y.val
+    rw [←hf,←hg]
+    apply Germ.coe_eq.mpr
+    exact Filter.Eventually.of_forall (fun q=>funext fun z=>Matrix.add_vecMul _ _ _)
+  map_smul' c x:=by
+    obtain ⟨b,hb,V,hV,hq,hB⟩:=c.property
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    apply Subtype.ext
+    simp only [Submodule.coe_smul,RingHom.id_apply]
+    change d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local (c.val • x.val)=c.val • d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local x.val
+    rw [←hb,←hf]
+    apply Germ.coe_eq.mpr
+    exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+      change (b q • f q z) ᵥ* ppavG0 z=b q • (f q z ᵥ* ppavG0 z)
+      exact Matrix.smul_vecMul _ _ _)
+
+private theorem d5RawRowMap_d (p:PV) (j:Fin 3) (x:d5RawDual6Germ p) :
+    d5Raw10GermD p j (d5RawRowMap p x)=d5RawRowMap p (d5Raw6GermD p j x) := by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+  apply Subtype.ext
+  change d5RawGermMap p (d5RawD j) (d5RawD_local j) (d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local x.val)=
+    d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local (d5RawGermMap p (d5RawD j) (d5RawD_local j) x.val)
+  rw [←hf]
+  apply Germ.coe_eq.mpr
+  filter_upwards [hU.mem_nhds hp] with q hq
+  funext z
+  exact d5CentralDual6_map_D j (f q) z (fun r=>(d5CR_slice_smooth (hF.1 r) hq).differentiable (by simp) z)
+
+private theorem d5RawRowMap_multiplier (p:PV) (x:d5RawDual6Germ p) (a:Fin 10) :
+    (d5Raw10Gauge p a (d5RawRowMap p x)).val=
+      (∑ r:Fin 6,d5CentralRowGerm p r a (d5Raw6Gauge p r x)).val := by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+  change d5RawGaugeComponent p a (fun z=>d5RectGauge (d5BlockLabel a) z.1 z.2) (d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local x.val)=_
+  rw [←hf]
+  have hrep (r:Fin 6):(d5Raw6Gauge p r x).val.val=
+      ((fun q z=>d5FlatNodeGauge r q z*f q z r):Germ (𝓝 p) (PV→ℂ)):=by
+    change d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2) x.val=_
+    rw [←hf]
+    rfl
+  rw [show (∑ r:Fin 6,d5CentralRowGerm p r a (d5Raw6Gauge p r x)).val=
+      ∑ r:Fin 6,(d5CentralRowGerm p r a (d5Raw6Gauge p r x)).val by
+        exact map_sum (Submodule.subtype (d5RectSectionGerm (d5RectBlockDegree (d5BlockLabel a)) p))
+          (fun r:Fin 6=>d5CentralRowGerm p r a (d5Raw6Gauge p r x)) Finset.univ]
+  have hM (r:Fin 6):(d5CentralRowGerm p r a (d5Raw6Gauge p r x)).val=
+      ((fun q z=>d5CentralRowMult r a (q,z)*(d5FlatNodeGauge r q z*f q z r)):Germ (𝓝 p) (PV→ℂ)):=by
+    change d5RectGermMap p (d5CentralRowApply r a) (d5CentralRowApply_local r a) (d5Raw6Gauge p r x).val.val=_
+    rw [hrep]
+    rfl
+  simp_rw [hM]
+  rw [←Germ.coe_sum]
+  apply Germ.coe_eq.mpr
+  exact Filter.Eventually.of_forall (fun q=>funext fun z=>by
+    change d5RectGauge (d5BlockLabel a) q z*((f q z) ᵥ* ppavG0 z) a=_
+    simp only [Matrix.vecMul,dotProduct,Finset.mul_sum,Finset.sum_apply]
+    apply Finset.sum_congr rfl
+    intro r hr
+    unfold d5CentralRowMult
+    have hN:=d5FlatNodeGauge_nonzero r q z
+    field_simp)
+
+end ActualRawRowMap
+
+
+section ActualRawGaugeDifferential
+local notation "PV" => AbelianCover 3
+
+private theorem d5Raw10GaugeAt_D (p:PV) (n:Fin 6) (a:Fin 10) (h:d5BlockLabel a=n)
+    (j:Fin 3) (x:d5RawDual10Germ p) :
+    d5Raw10GaugeAt p n a h (d5Raw10GermD p j x)=
+      d5BlockGermD n p j (d5Raw10GaugeAt p n a h x) := by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+  apply Subtype.ext
+  rw [d5Raw10GaugeAt_val]
+  change d5RawGaugeComponent p a (fun z=>d5RectGauge n z.1 z.2)
+    (d5RawGermMap p (d5RawD j) (d5RawD_local j) x.val)=
+    d5RectGermMap p (d5RectFamilyD (d5RectBlockDegree n) (d5BlockWeight n) j)
+      (d5RectFamilyD_local _ _ _) (d5Raw10GaugeAt p n a h x).val
+  rw [d5Raw10GaugeAt_rep p n a h x f hf,←hf]
+  apply Germ.coe_eq.mpr
+  filter_upwards [hU.mem_nhds hp] with q hq
+  funext z
+  exact (d5BlockRepresentative_D n q z j (f:=f q) a h
+    ((d5CR_slice_smooth (hF.1 a) hq).differentiable (by simp) z)).symm
+
+private theorem d5Raw6Gauge_val (p:PV) (r:Fin 6) (x:d5RawDual6Germ p) :
+    (d5Raw6Gauge p r x).val.val=d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2) x.val:=rfl
+
+private theorem d5Raw6Gauge_D (p:PV) (r:Fin 6) (j:Fin 3) (x:d5RawDual6Germ p) :
+    d5Raw6Gauge p r (d5Raw6GermD p j x)=d5FlatNodeGermD r j p (d5Raw6Gauge p r x):=by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+  apply Subtype.ext
+  apply Subtype.ext
+  rw [d5Raw6Gauge_val]
+  change d5RawGaugeComponent p r (fun z=>d5FlatNodeGauge r z.1 z.2)
+    (d5RawGermMap p (d5RawD j) (d5RawD_local j) x.val)=
+      d5RectGermMap p (d5RectFamilyD (fun _:Fin 3=>(0:ℤ)) (d5NodeFlatWeight r) j)
+        (d5RectFamilyD_local _ _ _) (d5Raw6Gauge p r x).val.val
+  rw [d5Raw6Gauge_val,←hf]
+  apply Germ.coe_eq.mpr
+  filter_upwards [hU.mem_nhds hp] with q hq
+  funext z
+  have he:=d5FlatNodeGauge_conjugates r q z j
+    (f:=fun w=>f q w r) ((d5CR_slice_smooth (hF.1 r) hq).differentiable (by simp) z)
+  simpa only [d5RawD,d5RectFamilyD,Int.cast_zero,mul_zero,zero_mul,zero_add] using he.symm
+
+end ActualRawGaugeDifferential
+
+
+section ActualCentralCechSections
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "L" => d5CentralLatticeSubmodule
+local notation "Q₀" => d5CoverQuotient
+local notation "hg₃" => (le_refl 3)
+
+/-- The actual finite central restrictions of the extension cover,
+with the given holomorphic frames of the original witness bundle.
+No independently chosen quotient complex is substituted. -/
+private structure d5CentralCechFrameData (I:Type) where
+  W : I→Set (D5X 3)
+  frames : I→∀ x:D5X 3,(Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg₃ x
+  M : I→I→D5X 3→Matrix (Fin 4) (Fin 4) ℂ
+  isOpen : ∀ i,IsOpen (W i)
+  cover : ∀ x,∃ i,x∈W i
+  frame_bij : ∀ i x,x∈W i→Function.Bijective (frames i x)
+  frame_holo : letI : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+    letI : ChartedSpace PV (D5X 3) := torusChartedSpace L
+    ∀ i k a b,ContMDiffOn 𝓘(ℂ,PV) 𝓘(ℂ,ℂ) ∞ (fun x=>d5FrameMatAt k x (frames i x) a b)
+      (W i∩ppavBaseSet hg₃ k)
+  frame_compat : ∀ i j x,x∈W i∩W j→frames j x=(frames i x).comp (Matrix.toLin' (M i j x))
+
+variable {I:Type} [Fintype I]
+
+private def d5CechCoverSet (D:d5CentralCechFrameData I) (i:I) : Set PV :=
+  (Q₀ ∘ d5ZCoordInv) ⁻¹' D.W i
+
+omit [Fintype I] in
+private theorem d5CechCoverSet_open (D:d5CentralCechFrameData I) (i:I):
+    IsOpen (d5CechCoverSet D i):=(D.isOpen i).preimage (QuotientAddGroup.continuous_mk.comp d5ZCoordInv.continuous)
+
+omit [Fintype I] in
+private theorem d5CechCoverSet_shift (D:d5CentralCechFrameData I) (i:I) (z:PV) (l:LL):
+    z+ppavZCoord l.val∈d5CechCoverSet D i ↔ z∈d5CechCoverSet D i:=by
+  change Q₀ (d5ZCoordInv (z+ppavZCoord l.val))∈D.W i ↔ Q₀ (d5ZCoordInv z)∈D.W i
+  rw [d5ZCoordInv_shift,d5CoverQuotient_shift]
+
+private def d5CechCentralFamilyOK (D:d5CentralCechFrameData I) (U:Set PV)
+    (f:PV→I→PV→Fin 4→ℂ) : Prop :=
+  (∀ i a,d5CRSmooth (U×ˢd5CechCoverSet D i) (fun x=>f x.1 i x.2 a)) ∧
+  (∀ p∈U,∀ i z,z∉d5CechCoverSet D i→f p i z=0) ∧
+  (∀ p∈U,∀ i j z,z∈d5CechCoverSet D i∩d5CechCoverSet D j→
+    f p j z=f p i z ᵥ* D.M i j (Q₀ (d5ZCoordInv z))) ∧
+  (∀ p∈U,∀ i z,∀ l:LL,f p i (z+ppavZCoord l.val)=
+    (ppavJTheta l z*d5RectPoincareChar p l) • f p i z)
+
+omit [Fintype I] in
+private theorem d5CechCentralFamilyOK_mono (D:d5CentralCechFrameData I) {U V:Set PV}
+    {f:PV→I→PV→Fin 4→ℂ} (h:U⊆V) (hf:d5CechCentralFamilyOK D V f) :
+    d5CechCentralFamilyOK D U f :=
+  ⟨fun i a=>d5CR_mono (hf.1 i a) (fun _ hx=>⟨h hx.1,hx.2⟩),
+    fun p hp=>hf.2.1 p (h hp),fun p hp=>hf.2.2.1 p (h hp),fun p hp=>hf.2.2.2 p (h hp)⟩
+
+omit [Fintype I] in
+private theorem d5CechCentralFamilyOK_add (D:d5CentralCechFrameData I)
+    {U:Set PV} (hU:IsOpen U) {f g:PV→I→PV→Fin 4→ℂ}
+    (hf:d5CechCentralFamilyOK D U f) (hg:d5CechCentralFamilyOK D U g) :
+    d5CechCentralFamilyOK D U (f+g):=by
+  refine ⟨fun i a=>d5CR_add (hU.prod (d5CechCoverSet_open D i)) (hf.1 i a) (hg.1 i a),?_,?_,?_⟩
+  · intro p hp i z hz
+    change f p i z+g p i z=0
+    rw [hf.2.1 p hp i z hz,hg.2.1 p hp i z hz,add_zero]
+  · intro p hp i j z hz
+    change f p j z+g p j z=(f p i z+g p i z) ᵥ* _
+    rw [Matrix.add_vecMul,hf.2.2.1 p hp i j z hz,hg.2.2.1 p hp i j z hz]
+  · intro p hp i z l
+    change f p i (z+ppavZCoord l.val)+g p i (z+ppavZCoord l.val)=_ • (f p i z+g p i z)
+    rw [hf.2.2.2 p hp i z l,hg.2.2.2 p hp i z l,smul_add]
+
+omit [Fintype I] in
+private theorem d5CechCentralFamilyOK_smul (D:d5CentralCechFrameData I)
+    {U:Set PV} (hU:IsOpen U) {f:PV→I→PV→Fin 4→ℂ} {a:PV→ℂ}
+    (ha:d5CoeffSmooth U a) (hf:d5CechCentralFamilyOK D U f) :
+    d5CechCentralFamilyOK D U (fun p=>a p • f p):=by
+  refine ⟨?_,?_,?_,?_⟩
+  · intro i b
+    exact d5CR_mul (hU.prod (d5CechCoverSet_open D i))
+      (d5CR_mono (d5CR_parameter_scalar (V:=PV) hU ha) (fun _ hx=>⟨hx.1,Set.mem_univ _⟩))
+      (hf.1 i b)
+  · intro p hp i z hz
+    change a p • f p i z=0
+    rw [hf.2.1 p hp i z hz,smul_zero]
+  · intro p hp i j z hz
+    change a p • f p j z=(a p • f p i z) ᵥ* _
+    rw [Matrix.smul_vecMul,hf.2.2.1 p hp i j z hz]
+  · intro p hp i z l
+    change a p • f p i (z+ppavZCoord l.val)=_ • (a p • f p i z)
+    rw [hf.2.2.2 p hp i z l,smul_comm]
+
+private local instance d5CechCentralGermAction (p:PV):
+    Module (d5CoeffGerm p) (Germ (𝓝 p) (I→PV→Fin 4→ℂ)):=
+  Module.compHom _ (d5CoeffGermRing p).subtype
+
+private def d5CechCentralSectionGerm (D:d5CentralCechFrameData I) (p:PV) :
+    Submodule (d5CoeffGerm p) (Germ (𝓝 p) (I→PV→Fin 4→ℂ)) where
+  carrier:={g|∃ f:PV→I→PV→Fin 4→ℂ,(f:Germ (𝓝 p) (I→PV→Fin 4→ℂ))=g ∧
+    ∃ U:Set PV,IsOpen U ∧ p∈U ∧ d5CechCentralFamilyOK D U f}
+  zero_mem':=by
+    refine ⟨0,rfl,Set.univ,isOpen_univ,Set.mem_univ _,fun _ _=>d5CR_const _ 0,?_⟩
+    simp
+  add_mem':=by
+    rintro _ _ ⟨f,rfl,U,hU,hp,hf⟩ ⟨g,rfl,V,hV,hq,hg⟩
+    exact ⟨f+g,rfl,U∩V,hU.inter hV,⟨hp,hq⟩,d5CechCentralFamilyOK_add D (hU.inter hV)
+      (d5CechCentralFamilyOK_mono D Set.inter_subset_left hf)
+      (d5CechCentralFamilyOK_mono D Set.inter_subset_right hg)⟩
+  smul_mem':=by
+    rintro a _ ⟨f,rfl,U,hU,hp,hf⟩
+    obtain ⟨b,hb,V,hV,hq,hb'⟩:=a.property
+    refine ⟨fun q=>b q • f q,?_,V∩U,hV.inter hU,⟨hq,hp⟩,
+      d5CechCentralFamilyOK_smul D (hV.inter hU)
+        ⟨hb'.1.mono Set.inter_subset_left,hb'.2.mono Set.inter_subset_left⟩
+        (d5CechCentralFamilyOK_mono D Set.inter_subset_right hf)⟩
+    change ((fun q=>b q • f q):Germ (𝓝 p) (I→PV→Fin 4→ℂ))=a.val • (f:Germ (𝓝 p) (I→PV→Fin 4→ℂ))
+    rw [←hb]
+    rfl
+
+private def d5CentralCechEvalFun (D:d5CentralCechFrameData I) (f:PV→PV→Fin 10→ℂ) :
+    PV→I→PV→Fin 4→ℂ := by
+  classical
+  exact fun p i z=>if z∈d5CechCoverSet D i then f p z ᵥ* d5CoverZFrame (D.frames i) z else 0
+
+omit [Fintype I] in
+private theorem d5CentralCechEvalFun_local (D:d5CentralCechFrameData I)
+    (f g:PV→PV→Fin 10→ℂ) (q:PV) (h:f q=g q):
+    d5CentralCechEvalFun D f q=d5CentralCechEvalFun D g q:=by unfold d5CentralCechEvalFun;rw [h]
+
+omit [Fintype I] in
+private theorem d5CentralCechEvalFun_ok (D:d5CentralCechFrameData I)
+    {U:Set PV} (hU:IsOpen U) {f:PV→PV→Fin 10→ℂ} (hf:d5RawFamilyOK U ppavJE10 f) :
+    d5CechCentralFamilyOK D U (d5CentralCechEvalFun D f):=by
+  refine ⟨?_,?_,?_,?_⟩
+  · intro i a
+    let V:=d5CechCoverSet D i
+    have hV:=d5CechCoverSet_open D i
+    have hH (r:Fin 10):d5CRSmooth (U×ˢV)
+        (fun x=>d5CoverZFrame (D.frames i) x.2 r a):=by
+      apply d5CR_of_fibers (hU.prod hV)
+      · intro x hx
+        have h₀:=d5CoverFrame_holo (D.W i) (D.isOpen i) (D.frames i) (D.frame_holo i)
+          (d5ZCoordInv x.2) hx.2 r a
+        unfold d5CoverZFrame
+        exact ((h₀.restrict_scalars ℝ).comp x
+          (((d5ZCoordInv.restrictScalars ℝ).contDiff.comp
+            (contDiff_snd : ContDiff ℝ ∞ (Prod.snd:PV×PV→PV))).contDiffAt)).contDiffWithinAt
+      · intro x hx
+        change DifferentiableAt ℂ (fun _:PV=>d5CoverZFrame (D.frames i) x.2 r a) x.1
+        exact differentiableAt_const _
+    have hS:d5CRSmooth (U×ˢV) (fun x=>∑ r:Fin 10,f x.1 x.2 r*d5CoverZFrame (D.frames i) x.2 r a):=
+      d5CR_finset_sum Finset.univ (hU.prod hV) (fun r _=>d5CR_mul (hU.prod hV)
+        (d5CR_mono (hf.1 r) (fun _ hx=>⟨hx.1,Set.mem_univ _⟩)) (hH r))
+    apply d5CR_congr (hU.prod hV) hS
+    intro x hx
+    change (∑ r:Fin 10,f x.1 x.2 r*d5CoverZFrame (D.frames i) x.2 r a)=
+      d5CentralCechEvalFun D f x.1 i x.2 a
+    unfold d5CentralCechEvalFun
+    rw [ite_eq_left hx.2]
+    rfl
+  · intro p hp i z hz
+    simp [d5CentralCechEvalFun,hz]
+  · intro p hp i j z hz
+    unfold d5CentralCechEvalFun
+    rw [ite_eq_left hz.1,ite_eq_left hz.2]
+    exact d5RawDualFrameEval_comp (f p) (D.frames i) (D.frames j) z _ (D.frame_compat i j _ hz)
+  · intro p hp i z l
+    unfold d5CentralCechEvalFun
+    rw [show z+ppavZCoord l.val∈d5CechCoverSet D i ↔ z∈d5CechCoverSet D i from d5CechCoverSet_shift D i z l]
+    by_cases h:z∈d5CechCoverSet D i
+    · rw [ite_eq_left h,ite_eq_left h]
+      exact d5RawDualFrameEval_deck p (f p) (d5Raw10Family_automorphy hf p hp) (D.frames i) z l
+    · rw [ite_eq_right h,ite_eq_right h,smul_zero]
+
+end ActualCentralCechSections
+
+
+section ActualCechPartitionLift
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "L" => d5CentralLatticeSubmodule
+local notation "Q₀" => d5CoverQuotient
+local notation "hg" => (le_refl 3)
+
+variable {I:Type} [Fintype I]
+
+private def d5CechLiftSet (D:d5CentralCechFrameData I) (i:I) (k:D5X 3) : Set PV :=
+  (Q₀ ∘ d5ZCoordInv)⁻¹'(D.W i∩ppavBaseSet hg k)
+
+omit [Fintype I] in
+private theorem d5CechLiftSet_open (D:d5CentralCechFrameData I) (i:I) (k:D5X 3):
+    IsOpen (d5CechLiftSet D i k):=((D.isOpen i).inter (isOpen_ppavBaseSet hg k)).preimage
+      (QuotientAddGroup.continuous_mk.comp d5ZCoordInv.continuous)
+
+omit [Fintype I] in
+private theorem d5CechLiftSet_shift (D:d5CentralCechFrameData I) (i:I) (k:D5X 3) (z:PV) (l:LL) :
+    z+ppavZCoord l.val∈d5CechLiftSet D i k ↔ z∈d5CechLiftSet D i k:=by
+  change Q₀ (d5ZCoordInv (z+ppavZCoord l.val))∈D.W i∩ppavBaseSet hg k ↔ Q₀ (d5ZCoordInv z)∈D.W i∩ppavBaseSet hg k
+  rw [d5ZCoordInv_shift,d5CoverQuotient_shift]
+
+private structure d5CechPartitionData (D:d5CentralCechFrameData I) (K:Type) [Fintype K] where
+  i : K→I
+  chart : K→D5X 3
+  χ : K→PV→ℂ
+  smooth : ∀ k,ContDiff ℝ ∞ (χ k)
+  periodic : ∀ k z (l:LL),χ k (z+ppavZCoord l.val)=χ k z
+  zero_off : ∀ k z,z∉d5CechLiftSet D (i k) (chart k)→χ k=ᶠ[𝓝 z] fun _=>0
+  sum_one : ∀ z,∑ k,χ k z=1
+
+omit [Fintype I] in
+private theorem d5CechPartitionData_exists (D:d5CentralCechFrameData I) :
+    ∃ (K:Type) (_:Fintype K),Nonempty (d5CechPartitionData D K):=by
+  classical
+  let _ : DiscreteTopology L := (ppavPeriodData 3).fiberDiscrete 0
+  let _ : ChartedSpace PV (D5X 3) := torusChartedSpace L
+  let _ : IsManifold 𝓘(ℝ,PV) ∞ (D5X 3) := torus_isRealManifold L
+  let _ : CompactSpace (D5X 3) := (ppavPeriodData 3).fiberCompact 0
+  let _ : T2Space (D5X 3) := (ppavPeriodData 3).fiberT2 0
+  choose i hi using D.cover
+  let V:=fun x:D5X 3=>D.W (i x) ∩ ppavBaseSet hg x
+  have hV (x:D5X 3):IsOpen (V x):=(D.isOpen (i x)).inter (isOpen_ppavBaseSet hg x)
+  have hcover:(Set.univ:Set (D5X 3))⊆⋃ x,V x:=by
+    intro x _
+    exact Set.mem_iUnion.mpr ⟨x,hi x,self_mem_ppavBaseSet hg x⟩
+  obtain ⟨K,hK⟩:=isCompact_univ.elim_finite_subcover V hV hcover
+  let J:Type:=↑K
+  have hJ:(Set.univ:Set (D5X 3))⊆⋃ j:J,V j.val:=by
+    intro x hx
+    obtain ⟨k,hk⟩:=Set.mem_iUnion.mp (hK hx)
+    obtain ⟨hkK,hkx⟩:=Set.mem_iUnion.mp hk
+    exact Set.mem_iUnion.mpr ⟨⟨k,hkK⟩,hkx⟩
+  obtain ⟨ρ,hρ⟩:=SmoothPartitionOfUnity.exists_isSubordinate
+    (I:=𝓘(ℝ,PV)) isClosed_univ (fun j:J=>V j.val) (fun j=>hV j.val) hJ
+  let χ:=fun j:J=>fun z:PV=>(ρ j (Q₀ (d5ZCoordInv z)):ℂ)
+  refine ⟨J,inferInstance,⟨⟨i ∘ Subtype.val,Subtype.val,χ,?_,?_,?_,?_⟩⟩⟩
+  · intro j
+    have hProj:ContMDiff 𝓘(ℝ,PV) 𝓘(ℝ,PV) ∞ Q₀:=torus_projection_smooth L
+    have hZ:ContDiff ℝ ∞ d5ZCoordInv:=(d5ZCoordInv.restrictScalars ℝ).contDiff
+    have h:=((ρ j).contMDiff.comp hProj).comp hZ.contMDiff
+    rw [contMDiff_iff_contDiff] at h
+    exact Complex.ofRealCLM.contDiff.comp h
+  · intro j z l
+    unfold χ
+    rw [d5ZCoordInv_shift,d5CoverQuotient_shift]
+  · intro j z hz
+    have hn:Q₀ (d5ZCoordInv z)∉tsupport (ρ j):=fun h=>hz (hρ j h)
+    have hq:Continuous (fun z:PV=>Q₀ (d5ZCoordInv z)):=QuotientAddGroup.continuous_mk.comp d5ZCoordInv.continuous
+    have he:∀ᶠ w in 𝓝 z,Q₀ (d5ZCoordInv w)∉tsupport (ρ j):=
+      hq.continuousAt.eventually_mem (isClosed_closure.isOpen_compl.mem_nhds hn)
+    filter_upwards [he] with w hw
+    have hzero:ρ j (Q₀ (d5ZCoordInv w))=0:=by
+      by_contra h
+      exact hw (subset_closure h)
+    simp [χ,hzero]
+  · intro z
+    unfold χ
+    rw [←Complex.ofReal_sum]
+    norm_cast
+    simpa only [finsum_eq_sum_of_fintype] using ρ.sum_eq_one (Set.mem_univ (Q₀ (d5ZCoordInv z)))
+
+variable {K:Type} [Fintype K]
+
+private def d5CechLiftTerm (D:d5CentralCechFrameData I) (P:d5CechPartitionData D K)
+    (s:PV→I→PV→Fin 4→ℂ) (k:K) (p z:PV) : Fin 10→ℂ :=
+  P.χ k z • (s p (P.i k) z ᵥ* d5CoverZFrameLift (P.chart k) (D.frames (P.i k)) z)
+
+private def d5CechLiftFun (D:d5CentralCechFrameData I) (P:d5CechPartitionData D K)
+    (s:PV→I→PV→Fin 4→ℂ) (p z:PV) : Fin 10→ℂ :=
+  ∑ k,d5CechLiftTerm D P s k p z
+
+omit [Fintype I] in
+private theorem d5CechLiftTerm_deck (D:d5CentralCechFrameData I) (P:d5CechPartitionData D K)
+    {U:Set PV} {s:PV→I→PV→Fin 4→ℂ} (hs:d5CechCentralFamilyOK D U s)
+    (p:PV) (hp:p∈U) (k:K) (z:PV) (l:LL) :
+    d5CechLiftTerm D P s k p (z+ppavZCoord l.val) ᵥ* ppavJE10 l z=
+      d5RectPoincareChar p l • d5CechLiftTerm D P s k p z:=by
+  by_cases hz:z∈d5CechLiftSet D (P.i k) (P.chart k)
+  · have hChart:Q₀ (d5ZCoordInv z)∈ppavBaseSet hg (P.chart k):=hz.2
+    unfold d5CechLiftTerm
+    rw [P.periodic,hs.2.2.2 p hp,Matrix.smul_vecMul,Matrix.smul_vecMul,Matrix.smul_vecMul,Matrix.vecMul_vecMul,
+      d5CoverZFrameLift_deck _ _ z hChart l,Matrix.vecMul_smul,smul_smul,smul_smul,smul_smul]
+    have hθ:=ppavJTheta_ne_zero l z
+    funext a
+    simp only [Pi.smul_apply,smul_eq_mul]
+    field_simp
+
+  · have he: P.χ k z=0:=(P.zero_off k z hz).self_of_nhds
+    simp [d5CechLiftTerm,P.periodic,he]
+
+omit [Fintype I] in
+private theorem d5CechLiftFun_deck (D:d5CentralCechFrameData I) (P:d5CechPartitionData D K)
+    {U:Set PV} {s:PV→I→PV→Fin 4→ℂ} (hs:d5CechCentralFamilyOK D U s) (p:PV) (hp:p∈U) :
+    d5CentralDualRow p (d5CechLiftFun D P s p):=by
+  intro l z
+  unfold d5CechLiftFun
+  rw [Matrix.sum_vecMul,Finset.smul_sum]
+  exact Finset.sum_congr rfl (fun k _=>d5CechLiftTerm_deck D P hs p hp k z l)
+
+omit [Fintype I] in
+private theorem d5CechLiftFun_eval (D:d5CentralCechFrameData I) (P:d5CechPartitionData D K)
+    {U:Set PV} {s:PV→I→PV→Fin 4→ℂ} (hs:d5CechCentralFamilyOK D U s)
+    (p:PV) (hp:p∈U) (i:I) (z:PV) :
+    d5CentralCechEvalFun D (d5CechLiftFun D P s) p i z=s p i z := by
+  unfold d5CentralCechEvalFun
+  by_cases hz:z∈d5CechCoverSet D i
+  · rw [ite_eq_left hz]
+    unfold d5CechLiftFun
+    rw [Matrix.sum_vecMul]
+    calc
+      _ = ∑ k,P.χ k z • s p i z := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        by_cases hK:z∈d5CechLiftSet D (P.i k) (P.chart k)
+        · have hC:Q₀ (d5ZCoordInv z)∈D.W (P.i k)∩D.W i:=⟨hK.1,hz⟩
+          have hE:=d5CoverZFrame_comp (D.frames (P.i k)) (D.frames i) z _
+            (D.frame_compat (P.i k) i _ hC)
+          unfold d5CechLiftTerm
+          rw [Matrix.smul_vecMul,Matrix.vecMul_vecMul,hE,←Matrix.mul_assoc,
+            d5CoverZFrameLift_right _ _ z hK.2 (D.frame_bij _ _ hK.1),Matrix.one_mul,
+            hs.2.2.1 p hp (P.i k) i z hC]
+        · have h0: P.χ k z=0:=(P.zero_off k z hK).self_of_nhds
+          simp [d5CechLiftTerm,h0]
+      _ = _ := by rw [←Finset.sum_smul,P.sum_one,one_smul]
+  · rw [ite_eq_right hz,hs.2.1 p hp i z hz]
+
+end ActualCechPartitionLift
+
+
+section ActualCechLiftSmooth
+local notation "PV" => AbelianCover 3
+local notation "Q₀" => d5CoverQuotient
+local notation "hg" => (le_refl 3)
+
+variable {I K:Type} [Fintype I] [Fintype K]
+
+private theorem d5CR_local_actual {S:Set (PV×PV)} {f:PV×PV→ℂ}
+    (h:∀ x∈S,∃ V:Set (PV×PV),IsOpen V∧x∈V∧d5CRSmooth V f):
+    d5CRSmooth S f:=by
+  constructor
+  · intro x hx
+    obtain ⟨V,hV,hxV,hFV⟩:=h x hx
+    exact (hFV.1.contDiffAt (hV.mem_nhds hxV)).contDiffWithinAt
+  · intro x hx v
+    obtain ⟨V,hV,hxV,hFV⟩:=h x hx
+    exact hFV.2 x hxV v
+
+omit [Fintype I] in
+private theorem d5CechLiftTerm_cr (D:d5CentralCechFrameData I) (P:d5CechPartitionData D K)
+    {U:Set PV} (hU:IsOpen U) {s:PV→I→PV→Fin 4→ℂ} (hs:d5CechCentralFamilyOK D U s)
+    (k:K) (a:Fin 10) :
+    d5CRSmooth (U×ˢ(Set.univ:Set PV)) (fun x=>d5CechLiftTerm D P s k x.1 x.2 a):=by
+  apply d5CR_local_actual
+  intro x hx
+  let V:=d5CechLiftSet D (P.i k) (P.chart k)
+  have hV:IsOpen V:=d5CechLiftSet_open D _ _
+  by_cases hz:x.2∈V
+  · refine ⟨U×ˢV,hU.prod hV,⟨hx.1,hz⟩,?_⟩
+    have hχ:d5CRSmooth (U×ˢV) (fun y=>P.χ k y.2):=
+      d5CR_of_fibers (hU.prod hV) ((P.smooth k).comp contDiff_snd).contDiffOn
+        (fun x hx=>by change DifferentiableAt ℂ (fun _:PV=>P.χ k x.2) x.1;exact differentiableAt_const _)
+    have hL (r:Fin 4):d5CRSmooth (U×ˢV)
+        (fun y=>d5CoverZFrameLift (P.chart k) (D.frames (P.i k)) y.2 r a):=by
+      apply d5CR_of_fibers (hU.prod hV)
+      · intro y hy
+        have hh:=d5CoverFrameLift_holo (P.chart k) (D.W (P.i k)) (D.isOpen (P.i k))
+          (D.frames (P.i k)) (D.frame_holo (P.i k) (P.chart k))
+          (d5ZCoordInv y.2) hy.2.1 hy.2.2 (D.frame_bij _ _ hy.2.1) r a
+        unfold d5CoverZFrameLift
+        exact ((hh.restrict_scalars ℝ).comp y
+          (((d5ZCoordInv.restrictScalars ℝ).contDiff.comp contDiff_snd).contDiffAt)).contDiffWithinAt
+      · intro y hy
+        change DifferentiableAt ℂ (fun _:PV=>d5CoverZFrameLift (P.chart k) (D.frames (P.i k)) y.2 r a) y.1
+        exact differentiableAt_const _
+    have he:d5CRSmooth (U×ˢV) (fun y=>∑ r:Fin 4,s y.1 (P.i k) y.2 r*
+        d5CoverZFrameLift (P.chart k) (D.frames (P.i k)) y.2 r a):=
+      d5CR_finset_sum Finset.univ (hU.prod hV) (fun r _=>d5CR_mul (hU.prod hV)
+        (d5CR_mono (hs.1 (P.i k) r) (fun _ hy=>⟨hy.1,hy.2.1⟩)) (hL r))
+    exact d5CR_mul (hU.prod hV) hχ he
+  · obtain ⟨V₀,hV₀,hVo,hVz⟩:=mem_nhds_iff.mp (P.zero_off k x.2 hz)
+    refine ⟨U×ˢV₀,hU.prod hVo,⟨hx.1,hVz⟩,?_⟩
+    apply d5CR_congr (hU.prod hVo) (d5CR_const _ 0)
+    intro y hy
+    have h0:P.χ k y.2=0:=hV₀ hy.2
+    simp [d5CechLiftTerm,h0]
+
+omit [Fintype I] in
+private theorem d5CechLiftFun_ok (D:d5CentralCechFrameData I) (P:d5CechPartitionData D K)
+    {U:Set PV} (hU:IsOpen U) {s:PV→I→PV→Fin 4→ℂ} (hs:d5CechCentralFamilyOK D U s):
+    d5RawFamilyOK U ppavJE10 (d5CechLiftFun D P s):=by
+  refine ⟨fun a=>?_,fun p hp=>d5CechLiftFun_deck D P hs p hp⟩
+  apply d5CR_congr (hU.prod isOpen_univ)
+    (d5CR_finset_sum Finset.univ (hU.prod isOpen_univ) (fun k _=>d5CechLiftTerm_cr D P hU hs k a))
+  intro x hx
+  exact (Finset.sum_apply _ _ _).symm
+
+end ActualCechLiftSmooth
+
+
+section ActualCechEvaluationGerm
+local notation "PV" => AbelianCover 3
+
+variable {I:Type} [Fintype I]
+
+private def d5CentralCechEval (D:d5CentralCechFrameData I) (p:PV):
+    d5RawDual10Germ p→ₗ[d5CoeffGerm p]↥(d5CechCentralSectionGerm D p) where
+  toFun x:=⟨d5RawGermMap p (d5CentralCechEvalFun D)
+    (d5CentralCechEvalFun_local D) x.val,by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    refine ⟨d5CentralCechEvalFun D f,?_,U,hU,hp,d5CentralCechEvalFun_ok D hU hF⟩
+    rw [←hf]
+    rfl⟩
+  map_add' x y:=by
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    obtain ⟨g,hg,V,hV,hq,hG⟩:=y.property
+    apply Subtype.ext
+    simp only [Submodule.coe_add]
+    change d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) (x.val+y.val)=
+      d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) x.val+d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) y.val
+    rw [←hf,←hg]
+    apply Germ.coe_eq.mpr
+    apply Filter.Eventually.of_forall
+    intro q
+    funext i z
+    change d5CentralCechEvalFun D (f+g) q i z=d5CentralCechEvalFun D f q i z+d5CentralCechEvalFun D g q i z
+    unfold d5CentralCechEvalFun
+    by_cases h:z∈d5CechCoverSet D i
+    · simp only [h,ite_true,Pi.add_apply,Matrix.add_vecMul]
+    · simp [h]
+  map_smul' a x:=by
+    obtain ⟨b,hb,V,hV,hq,hB⟩:=a.property
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    apply Subtype.ext
+    simp only [Submodule.coe_smul,RingHom.id_apply]
+    change d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) (a.val • x.val)=
+      a.val • d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) x.val
+    rw [←hb,←hf]
+    apply Germ.coe_eq.mpr
+    apply Filter.Eventually.of_forall
+    intro q
+    funext i z
+    change d5CentralCechEvalFun D (fun p=>b p • f p) q i z=b q • d5CentralCechEvalFun D f q i z
+    unfold d5CentralCechEvalFun
+    by_cases h:z∈d5CechCoverSet D i
+    · simp only [h,ite_true,Pi.smul_apply,Matrix.smul_vecMul]
+    · simp [h]
+
+omit [Fintype I] in
+private theorem d5CentralCechEval_surjective (D:d5CentralCechFrameData I) (p:PV) :
+    Function.Surjective (d5CentralCechEval D p):=by
+  intro x
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+  obtain ⟨K,hK,⟨P⟩⟩:=d5CechPartitionData_exists D
+  let g:=d5CechLiftFun D P f
+  let y:d5RawDual10Germ p:=⟨(g:Germ (𝓝 p) (PV→Fin 10→ℂ)),
+    ⟨g,rfl,U,hU,hp,d5CechLiftFun_ok D P hU hF⟩⟩
+  refine ⟨y,?_⟩
+  apply Subtype.ext
+  change d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) (g:Germ (𝓝 p) (PV→Fin 10→ℂ))=x.val
+  rw [←hf]
+  apply Germ.coe_eq.mpr
+  filter_upwards [hU.mem_nhds hp] with q hq
+  funext i z
+  exact d5CechLiftFun_eval D P hF q hq i z
+
+omit [Fintype I] in
+private theorem d5CentralCechEval_row_zero (D:d5CentralCechFrameData I) (p:PV) (v:d5RawDual6Germ p):
+    d5CentralCechEval D p (d5RawRowMap p v)=0:=by
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=v.property
+  apply Subtype.ext
+  change d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D)
+    (d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local v.val)=0
+  rw [←hf]
+  apply Germ.coe_eq.mpr
+  apply Filter.Eventually.of_forall
+  intro q
+  funext i z
+  change d5CentralCechEvalFun D (d5RawRowMapFun f) q i z=0
+  unfold d5CentralCechEvalFun d5RawRowMapFun
+  by_cases h:z∈d5CechCoverSet D i
+  · rw [ite_eq_left h,Matrix.vecMul_vecMul,d5CoverZFrame_kernel,Matrix.vecMul_zero]
+  · simp [h]
+
+end ActualCechEvaluationGerm
+
+
+section ActualCechKernelUnique
+local notation "PV" => AbelianCover 3
+local notation "Q₀" => d5CoverQuotient
+local notation "hg" => (le_refl 3)
+
+/-- Every column of the actual lifted frame lies in the original theta
+kernel, and the four independent columns exhaust that kernel. -/
+private theorem d5CoverZFrame_range (f:∀ x:D5X 3,
+    (Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (z:PV)
+    (hF:Function.Bijective (f (Q₀ (d5ZCoordInv z)))) :
+    LinearMap.range (Matrix.toLin' (d5CoverZFrame f z))=
+      LinearMap.ker (Matrix.toLin' (ppavG0 z)) := by
+  let i:=Q₀ (d5ZCoordInv z)
+  have hi:i∈ppavBaseSet hg i:=self_mem_ppavBaseSet hg _
+  let B:=d5CoverZFrame f z
+  let A:=d5CoverZFrameLift i f z
+  have hAB:A*B=1:=d5CoverZFrameLift_right i f z hi hF
+  have hinj:Function.Injective (Matrix.toLin' B):=by
+    intro u v huv
+    have he:=congrArg (fun w=>A *ᵥ w) huv
+    change A *ᵥ (B *ᵥ u)=A *ᵥ (B *ᵥ v) at he
+    simpa only [Matrix.mulVec_mulVec,hAB,Matrix.one_mulVec] using he
+  apply Submodule.eq_of_le_of_finrank_le
+  · rintro _ ⟨u,rfl⟩
+    change ppavG0 z *ᵥ (B *ᵥ u)=0
+    rw [Matrix.mulVec_mulVec,d5CoverZFrame_kernel,Matrix.zero_mulVec]
+  · rw [LinearMap.finrank_range_of_inj hinj,ppavG0_ker_finrank,Module.finrank_pi,Fintype.card_fin]
+
+private theorem d5CoverZFrame_eval_kernel (f:∀ x:D5X 3,
+    (Fin 4→ℂ)→ₗ[ℂ]ppavWitnessBundle 3 hg x) (z:PV)
+    (hF:Function.Bijective (f (Q₀ (d5ZCoordInv z)))) (v:Fin 10→ℂ)
+    (hv:v ᵥ* d5CoverZFrame f z=0) :
+    ∃! u:Fin 6→ℂ,u ᵥ* ppavG0 z=v:=by
+  let y:=d5ZCoordInv z
+  let B:=ppavLocalFrame y y
+  have hdet:=ppavAugMatrix_self_det_ne_zero y
+  have hker:ppavG0 z*B=0:=by
+    have h:=ppavG0_mul_localFrame hdet
+    rw [show ppavZCoord y=z from d5ZCoord_right_inv z] at h
+    exact h
+  have hB:v ᵥ* B=0:=by
+    funext a
+    let w:=fun r=>B r a
+    have hw: w∈LinearMap.ker (Matrix.toLin' (ppavG0 z)):=by
+      change ppavG0 z *ᵥ w=0
+      funext r
+      exact congrArg (fun M:Matrix (Fin 6) (Fin 4) ℂ=>M r a) hker
+    rw [←d5CoverZFrame_range f z hF] at hw
+    obtain ⟨u,hu⟩:=hw
+    change dotProduct v w=0
+    rw [←hu]
+    change dotProduct v (d5CoverZFrame f z *ᵥ u)=0
+    rw [Matrix.dotProduct_mulVec,hv,zero_dotProduct]
+  have he:∃! u:Fin 6→ℂ,u ᵥ* ppavG0 (ppavZCoord y)=v:=
+    ((d5CentralDualExact hdet).2.2 v).mp hB
+  rw [show ppavZCoord y=z from d5ZCoord_right_inv z] at he
+  exact he
+
+private theorem d5Raw10Kernel_uniq {I:Type} [Fintype I] (D:d5CentralCechFrameData I)
+    (f:PV→PV→Fin 10→ℂ) (p z:PV) (h:d5CentralCechEvalFun D f p=0):
+    ∃! u:Fin 6→ℂ,u ᵥ* ppavG0 z=f p z:=by
+  obtain ⟨i,hi⟩:=D.cover (Q₀ (d5ZCoordInv z))
+  have he:=congrFun (congrFun h i) z
+  change d5CentralCechEvalFun D f p i z=0 at he
+  rw [d5CentralCechEvalFun,ite_eq_left (show z∈d5CechCoverSet D i from hi)] at he
+  exact d5CoverZFrame_eval_kernel (D.frames i) z (D.frame_bij i _ hi) (f p z) he
+
+private theorem d5ActualG0_row_injective (z:PV) :
+    Function.Injective (fun v:Fin 6→ℂ=>v ᵥ* ppavG0 z):=by
+  have h:= (d5CentralDualExact (ppavAugMatrix_self_det_ne_zero (d5ZCoordInv z))).1
+  rw [d5ZCoord_right_inv] at h
+  exact h
+
+private def d5RawKernelLift {I:Type} [Fintype I] (D:d5CentralCechFrameData I)
+    (U:Set PV) (f:PV→PV→Fin 10→ℂ) (hf:∀ p∈U,d5CentralCechEvalFun D f p=0) (p z:PV):Fin 6→ℂ := by
+  classical
+  exact if hp:p∈U then Classical.choose (d5Raw10Kernel_uniq D f p z (hf p hp)) else 0
+
+private theorem d5RawKernelLift_eq {I:Type} [Fintype I] (D:d5CentralCechFrameData I)
+    (U:Set PV) (f:PV→PV→Fin 10→ℂ) (hf:∀ p∈U,d5CentralCechEvalFun D f p=0)
+    (p:PV) (hp:p∈U) (z:PV):
+    d5RawKernelLift D U f hf p z ᵥ* ppavG0 z=f p z:=by
+  unfold d5RawKernelLift
+  rw [dite_eq_left hp]
+  exact (Classical.choose_spec (d5Raw10Kernel_uniq D f p z (hf p hp))).1
+
+private theorem d5RawKernelLift_local {I:Type} [Fintype I] (D:d5CentralCechFrameData I)
+    (U:Set PV) (f:PV→PV→Fin 10→ℂ) (hf:∀ p∈U,d5CentralCechEvalFun D f p=0)
+    (p:PV) (hp:p∈U) (z y₀:PV)
+    (hd:(ppavAugMatrix y₀ (d5ZCoordInv z)).det≠0):
+    d5RawKernelLift D U f hf p z=f p z ᵥ* d5LocalTopInverse y₀ (d5ZCoordInv z):=by
+  rw [←d5RawKernelLift_eq D U f hf p hp z,Matrix.vecMul_vecMul]
+  have h:=d5G0_mul_topInverse hd
+  rw [d5ZCoord_right_inv] at h
+  rw [h,Matrix.vecMul_one]
+
+private theorem d5RawKernelLift_ok {I:Type} [Fintype I] (D:d5CentralCechFrameData I)
+    {U:Set PV} (hU:IsOpen U) {f:PV→PV→Fin 10→ℂ}
+    (hF:d5RawFamilyOK U ppavJE10 f) (hf:∀ p∈U,d5CentralCechEvalFun D f p=0):
+    d5RawFamilyOK U (fun L _=>ppavJ6 L) (d5RawKernelLift D U f hf):=by
+  refine ⟨?_,?_⟩
+  · intro a
+    apply d5CR_local_actual
+    intro x hx
+    let y₀:=d5ZCoordInv x.2
+    let V:={z:PV|(ppavAugMatrix y₀ (d5ZCoordInv z)).det≠0}
+    have hV:IsOpen V:=isOpen_compl_singleton (x:=(0:ℂ)) |>.preimage
+      ((contDiff_ppavAugMatrix_det y₀).continuous.comp d5ZCoordInv.continuous)
+    have hxV:x.2∈V:=ppavAugMatrix_self_det_ne_zero y₀
+    refine ⟨U×ˢV,hU.prod hV,⟨hx.1,hxV⟩,?_⟩
+    have hL (r:Fin 10):d5CRSmooth (U×ˢV)
+        (fun y=>d5LocalTopInverse y₀ (d5ZCoordInv y.2) r a):=by
+      apply d5CR_of_fibers (hU.prod hV)
+      · intro y hy
+        have hd:(ppavAugMatrix y₀ (d5ZCoordInv y.2)).det≠0:=hy.2
+        exact ((d5LocalTopInverse_holo hd r a).restrict_scalars ℝ).comp y
+          (((d5ZCoordInv.restrictScalars ℝ).contDiff.comp
+            (contDiff_snd : ContDiff ℝ ∞ (Prod.snd:PV×PV→PV))).contDiffAt) |>.contDiffWithinAt
+      · intro y hy
+        change DifferentiableAt ℂ (fun _:PV=>d5LocalTopInverse y₀ (d5ZCoordInv y.2) r a) y.1
+        exact differentiableAt_const _
+    have hG:d5CRSmooth (U×ˢV) (fun y=>∑ r:Fin 10,f y.1 y.2 r*
+        d5LocalTopInverse y₀ (d5ZCoordInv y.2) r a):=
+      d5CR_finset_sum Finset.univ (hU.prod hV) (fun r _=>d5CR_mul (hU.prod hV)
+        (d5CR_mono (hF.1 r) (fun _ hy=>⟨hy.1,Set.mem_univ _⟩)) (hL r))
+    apply d5CR_congr (hU.prod hV) hG
+    intro y hy
+    change (∑ r:Fin 10,f y.1 y.2 r*d5LocalTopInverse y₀ (d5ZCoordInv y.2) r a)=d5RawKernelLift D U f hf y.1 y.2 a
+    rw [d5RawKernelLift_local D U f hf y.1 hy.1 y.2 y₀ hy.2]
+    rfl
+  · intro p hp l z
+    change d5RawKernelLift D U f hf p (z+ppavZCoord l.val) ᵥ* ppavJ6 l=
+      d5RectPoincareChar p l • d5RawKernelLift D U f hf p z
+    apply d5ActualG0_row_injective z
+    change (d5RawKernelLift D U f hf p (z+ppavZCoord l.val) ᵥ* ppavJ6 l) ᵥ* ppavG0 z=
+      (d5RectPoincareChar p l • d5RawKernelLift D U f hf p z) ᵥ* ppavG0 z
+    rw [Matrix.vecMul_vecMul,←ppavG0_intertwine_JE10,←Matrix.vecMul_vecMul,
+      d5RawKernelLift_eq D U f hf p hp,Matrix.smul_vecMul,d5RawKernelLift_eq D U f hf p hp]
+    exact hF.2 p hp l z
+
+end ActualCechKernelUnique
+
+
+section ActualCechQuotientEquivalence
+local notation "PV" => AbelianCover 3
+
+variable {I:Type} [Fintype I]
+
+private theorem d5CentralCechEval_kernel (D:d5CentralCechFrameData I) (p:PV):
+    LinearMap.ker (d5CentralCechEval D p)=LinearMap.range (d5RawRowMap p):=by
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+    have h0:d5CentralCechEval D p x=0:=hx
+    have he:=congrArg Subtype.val h0
+    change d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) x.val=0 at he
+    rw [←hf] at he
+    have hE:∀ᶠ q in 𝓝 p,d5CentralCechEvalFun D f q=0:=Germ.coe_eq.mp he
+    have hEU:=hE.and (show ∀ᶠ q in 𝓝 p,q∈U from hU.mem_nhds hp)
+    obtain ⟨V,hV,hVo,hVp⟩:=mem_nhds_iff.mp hEU
+    have hVU:V⊆U:=fun _ h=>(hV h).2
+    let g:=d5RawKernelLift D V f (fun q hq=>(hV hq).1)
+    have hg:d5RawFamilyOK V (fun L _=>ppavJ6 L) g:=
+      d5RawKernelLift_ok D hVo (d5RawFamilyOK_mono hF hVU) _
+    let v:d5RawDual6Germ p:=⟨(g:Germ (𝓝 p) (PV→Fin 6→ℂ)),⟨g,rfl,V,hVo,hVp,hg⟩⟩
+    refine ⟨v,?_⟩
+    apply Subtype.ext
+    change d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local (g:Germ (𝓝 p) (PV→Fin 6→ℂ))=x.val
+    rw [←hf]
+    apply Germ.coe_eq.mpr
+    filter_upwards [hVo.mem_nhds hVp] with q hq
+    funext z
+    exact d5RawKernelLift_eq D V f _ q hq z
+  · rintro ⟨v,rfl⟩
+    exact d5CentralCechEval_row_zero D p v
+
+private theorem d5RawRowMap_injective (p:PV):Function.Injective (d5RawRowMap p):=by
+  intro x y h
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=x.property
+  obtain ⟨g,hg,V,hV,hq,hG⟩:=y.property
+  have he:=congrArg Subtype.val h
+  change d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local x.val=d5RawGermMap p d5RawRowMapFun d5RawRowMapFun_local y.val at he
+  rw [←hf,←hg] at he
+  have hE:∀ᶠ q in 𝓝 p,d5RawRowMapFun f q=d5RawRowMapFun g q:=Germ.coe_eq.mp he
+  apply Subtype.ext
+  rw [←hf,←hg]
+  apply Germ.coe_eq.mpr
+  filter_upwards [hE] with q hq
+  funext z
+  exact d5ActualG0_row_injective z (congrFun hq z)
+
+/-- Actual central quotient-section germs, obtained by the genuine
+local augmented-frame lifts and finite smooth partition. The only
+kernel is the original six-row image. -/
+private def d5CentralCechQuotientEquiv (D:d5CentralCechFrameData I) (p:PV):
+    (d5RawDual10Germ p⧸LinearMap.range (d5RawRowMap p))≃ₗ[d5CoeffGerm p]
+      ↥(d5CechCentralSectionGerm D p):=
+  (Submodule.quotEquivOfEq _ _ (d5CentralCechEval_kernel D p).symm).trans
+    (LinearMap.quotKerEquivOfSurjective (d5CentralCechEval D p) (d5CentralCechEval_surjective D p))
+
+end ActualCechQuotientEquivalence
+
+
+section ActualCentralChainTransport
+variable {R:Type} [CommRing R]
+
+private structure d5ChainData.Equiv (X Y:d5ChainData R) where
+  one : X.A≃ₗ[R]Y.A
+  two : X.B≃ₗ[R]Y.B
+  three : X.C≃ₗ[R]Y.C
+  one_comm : ∀ x,Y.F (one x)=two (X.F x)
+  two_comm : ∀ x,Y.G (two x)=three (X.G x)
+
+private def d5ChainData.Equiv.cohom {X Y:d5ChainData R} (e:X.Equiv Y)
+    (hX:∀ x,X.G (X.F x)=0) (hY:∀ y,Y.G (Y.F y)=0) :
+    d5CohomModule X.F X.G hX≃ₗ[R]d5CohomModule Y.F Y.G hY :=
+  d5CohomChainEquiv X.F X.G hX Y.F Y.G hY e.one e.two e.three
+    e.one_comm e.two_comm
+
+private def d5ChainData.Equiv.quotient {X Y X' Y':d5ChainData R}
+    (e:X.Equiv X') (f:Y.Equiv Y') (G:X.Hom Y) (H:X'.Hom Y')
+    (h₁:∀ x,f.one (G.one x)=H.one (e.one x))
+    (h₂:∀ x,f.two (G.two x)=H.two (e.two x))
+    (h₃:∀ x,f.three (G.three x)=H.three (e.three x)) :
+    G.quotient.Equiv H.quotient where
+  one:=d5CokernelEquivOfSquare _ _ e.one f.one h₁
+  two:=d5CokernelEquivOfSquare _ _ e.two f.two h₂
+  three:=d5CokernelEquivOfSquare _ _ e.three f.three h₃
+  one_comm:=by
+    intro x
+    obtain ⟨v,rfl⟩:=Submodule.Quotient.mk_surjective (LinearMap.range G.one) x
+    change Submodule.Quotient.mk (Y'.F (f.one v))=Submodule.Quotient.mk (f.two (Y.F v))
+    rw [f.one_comm]
+  two_comm:=by
+    intro x
+    obtain ⟨v,rfl⟩:=Submodule.Quotient.mk_surjective (LinearMap.range G.two) x
+    change Submodule.Quotient.mk (Y'.G (f.two v))=Submodule.Quotient.mk (f.three (Y.G v))
+    rw [f.two_comm]
+
+end ActualCentralChainTransport
+
+
+section ActualTripleQuotientTransport
+
+variable {R A B:Type} [CommRing R] [AddCommGroup A] [Module R A]
+  [AddCommGroup B] [Module R B]
+
+private theorem d5TripleQuotientMap_surjective (F:A→ₗ[R]B):
+    Function.Surjective (d5TripleMap (LinearMap.range F).mkQ):=by
+  rintro ⟨u,v,w⟩
+  obtain ⟨a,ha⟩:=Submodule.Quotient.mk_surjective (LinearMap.range F) u
+  obtain ⟨b,hb⟩:=Submodule.Quotient.mk_surjective (LinearMap.range F) v
+  obtain ⟨c,hc⟩:=Submodule.Quotient.mk_surjective (LinearMap.range F) w
+  exact ⟨(a,b,c),Prod.ext ha (Prod.ext hb hc)⟩
+
+private theorem d5TripleQuotientMap_ker (F:A→ₗ[R]B):
+    LinearMap.ker (d5TripleMap (LinearMap.range F).mkQ)=LinearMap.range (d5TripleMap F):=by
+  ext v
+  constructor
+  · intro h
+    change (Submodule.Quotient.mk v.1,Submodule.Quotient.mk v.2.1,Submodule.Quotient.mk v.2.2)=
+      (0,0,0) at h
+    obtain ⟨x,hx⟩:=(Submodule.Quotient.mk_eq_zero _).mp (congrArg Prod.fst h)
+    obtain ⟨y,hy⟩:=(Submodule.Quotient.mk_eq_zero _).mp (congrArg (fun v=>v.2.1) h)
+    obtain ⟨z,hz⟩:=(Submodule.Quotient.mk_eq_zero _).mp (congrArg (fun v=>v.2.2) h)
+    exact ⟨(x,y,z),Prod.ext hx (Prod.ext hy hz)⟩
+  · rintro ⟨⟨x,y,z⟩,rfl⟩
+    change (Submodule.Quotient.mk (F x),Submodule.Quotient.mk (F y),Submodule.Quotient.mk (F z))=(0,0,0)
+    exact Prod.ext ((Submodule.Quotient.mk_eq_zero _).mpr ⟨x,rfl⟩)
+      (Prod.ext ((Submodule.Quotient.mk_eq_zero _).mpr ⟨y,rfl⟩) ((Submodule.Quotient.mk_eq_zero _).mpr ⟨z,rfl⟩))
+
+private def d5TripleQuotientEquiv (F:A→ₗ[R]B):
+    ((B×B×B)⧸LinearMap.range (d5TripleMap F))≃ₗ[R]
+      ((B⧸LinearMap.range F)×(B⧸LinearMap.range F)×(B⧸LinearMap.range F)) :=
+  (Submodule.quotEquivOfEq _ _ (d5TripleQuotientMap_ker F).symm).trans
+    (LinearMap.quotKerEquivOfSurjective (d5TripleMap (LinearMap.range F).mkQ)
+      (d5TripleQuotientMap_surjective F))
+
+private theorem d5TripleQuotientEquiv_mk (F:A→ₗ[R]B) (v:B×B×B):
+    d5TripleQuotientEquiv F (Submodule.Quotient.mk v)=
+      (Submodule.Quotient.mk v.1,Submodule.Quotient.mk v.2.1,Submodule.Quotient.mk v.2.2):=rfl
+
+private def d5QuotientScalarOperator (F:A→ₗ[R]B) (P:A→ₗ[R]A) (Q:B→ₗ[R]B)
+    (h:∀ x,Q (F x)=F (P x)) : (B⧸LinearMap.range F)→ₗ[R](B⧸LinearMap.range F) :=
+  (LinearMap.range F).mapQ _ Q (fun v hv=>by
+    obtain ⟨x,rfl⟩:=hv
+    exact ⟨P x,(h x).symm⟩)
+
+private theorem d5QuotientScalarOperator_mk (F:A→ₗ[R]B) (P:A→ₗ[R]A) (Q:B→ₗ[R]B)
+    (h:∀ x,Q (F x)=F (P x)) (v:B) :
+    d5QuotientScalarOperator F P Q h (Submodule.Quotient.mk v)=Submodule.Quotient.mk (Q v):=rfl
+
+private def d5RawKoszulChain (X Y Z:B→ₗ[R]B) : d5ChainData R :=
+  d5ChainData.of (d5OpKoszul1 X Y Z) (d5OpKoszul2 X Y Z)
+
+private def d5RawKoszulHom (F:A→ₗ[R]B) (X Y Z:A→ₗ[R]A) (X' Y' Z':B→ₗ[R]B)
+    (hx:∀ a,X' (F a)=F (X a)) (hy:∀ a,Y' (F a)=F (Y a)) (hz:∀ a,Z' (F a)=F (Z a)) :
+    (d5RawKoszulChain X Y Z).Hom (d5RawKoszulChain X' Y' Z') where
+  one:=d5TripleMap F
+  two:=d5TripleMap F
+  three:=F
+  one_comm:=(d5OpKoszul_natural X Y Z X' Y' Z' F hx hy hz).2.1
+  two_comm:=(d5OpKoszul_natural X Y Z X' Y' Z' F hx hy hz).2.2
+
+end ActualTripleQuotientTransport
+
+
+section ActualOperatorCoordinates
+
+variable {R M:Type} [CommRing R] [AddCommGroup M] [Module R M]
+
+/-- A common coordinate system for all four degrees. It records the
+actual exterior differential, not just abstract isomorphic modules. -/
+private structure d5OperatorCoordinates (X:d5ChainData R) where
+  D : Fin 3→X.C→ₗ[R]X.C
+  E1 : (X.C×X.C×X.C)≃ₗ[R]X.A
+  E2 : (X.C×X.C×X.C)≃ₗ[R]X.B
+  commute₁ : ∀ x,X.F (E1 x)=E2 (d5OpKoszul1 (D 0) (D 1) (D 2) x)
+  commute₂ : ∀ x,X.G (E2 x)=d5OpKoszul2 (D 0) (D 1) (D 2) x
+
+private def d5OperatorCoordinates.fixed (P:M→ₗ[R]M) (D:Fin 3→M→ₗ[R]M)
+    (h:∀ j x,P (D j x)=D j (P x)) :
+    d5OperatorCoordinates (d5FixedKoszulChainData P (D 0) (D 1) (D 2) (h 0) (h 1) (h 2)) where
+  D j:=d5FixedRestrict P (D j) (h j)
+  E1:=d5FixedTripleEquiv P
+  E2:=d5FixedTripleEquiv P
+  commute₁ _:=rfl
+  commute₂ _:=rfl
+
+private theorem d5OperatorCoordinates.fixed_D0 (P:M→ₗ[R]M) (D:Fin 3→M→ₗ[R]M)
+    (h:∀ j x,P (D j x)=D j (P x)) (v:↥(d5FixedSubmodule P)) :
+    let E:=d5OperatorCoordinates.fixed P D h
+    d5FixedKoszulD0 P (D 0) (D 1) (D 2) (h 0) (h 1) (h 2) v=
+      E.E1 (d5OpKoszul0 (E.D 0) (E.D 1) (E.D 2) v):=rfl
+
+private def d5OperatorCoordinates.transport {X Y:d5ChainData R}
+    (E:d5OperatorCoordinates X) (h:X=Y) : d5OperatorCoordinates Y:=h ▸ E
+
+private theorem d5OperatorCoordinates.transport_D {X Y:d5ChainData R}
+    (E:d5OperatorCoordinates X) (h:X=Y) (j:Fin 3) (v:Y.C):
+    cast (congrArg d5ChainData.C h.symm) ((E.transport h).D j v)=
+      E.D j (cast (congrArg d5ChainData.C h.symm) v) := by
+  subst Y
+  rfl
+
+private def d5OperatorCoordinates.pi {I:Type} (X:I→d5ChainData R)
+    (E:∀ i,d5OperatorCoordinates (X i)) : d5OperatorCoordinates (d5ChainData.pi X) where
+  D j:=d5PiLinear (fun i=>(E i).D j)
+  E1:=
+    {toFun:=fun x i=>(E i).E1 (x.1 i,x.2.1 i,x.2.2 i)
+     invFun:=fun y=>(fun i=>((E i).E1.symm (y i)).1,fun i=>((E i).E1.symm (y i)).2.1,
+       fun i=>((E i).E1.symm (y i)).2.2)
+     left_inv:=fun x=>by
+       apply Prod.ext
+       · funext i; exact congrArg Prod.fst ((E i).E1.symm_apply_apply (x.1 i,x.2.1 i,x.2.2 i))
+       · apply Prod.ext
+         · funext i; exact congrArg (fun v=>v.2.1) ((E i).E1.symm_apply_apply (x.1 i,x.2.1 i,x.2.2 i))
+         · funext i; exact congrArg (fun v=>v.2.2) ((E i).E1.symm_apply_apply (x.1 i,x.2.1 i,x.2.2 i))
+     right_inv:=fun y=>funext (fun i=>(E i).E1.apply_symm_apply (y i))
+     map_add':=fun x y=>funext (fun i=>map_add (E i).E1 (x.1 i,x.2.1 i,x.2.2 i) (y.1 i,y.2.1 i,y.2.2 i))
+     map_smul':=fun a x=>funext (fun i=>map_smul (E i).E1 a (x.1 i,x.2.1 i,x.2.2 i))}
+  E2:=
+    {toFun:=fun x i=>(E i).E2 (x.1 i,x.2.1 i,x.2.2 i)
+     invFun:=fun y=>(fun i=>((E i).E2.symm (y i)).1,fun i=>((E i).E2.symm (y i)).2.1,
+       fun i=>((E i).E2.symm (y i)).2.2)
+     left_inv:=fun x=>by
+       apply Prod.ext
+       · funext i; exact congrArg Prod.fst ((E i).E2.symm_apply_apply (x.1 i,x.2.1 i,x.2.2 i))
+       · apply Prod.ext
+         · funext i; exact congrArg (fun v=>v.2.1) ((E i).E2.symm_apply_apply (x.1 i,x.2.1 i,x.2.2 i))
+         · funext i; exact congrArg (fun v=>v.2.2) ((E i).E2.symm_apply_apply (x.1 i,x.2.1 i,x.2.2 i))
+     right_inv:=fun y=>funext (fun i=>(E i).E2.apply_symm_apply (y i))
+     map_add':=fun x y=>funext (fun i=>map_add (E i).E2 (x.1 i,x.2.1 i,x.2.2 i) (y.1 i,y.2.1 i,y.2.2 i))
+     map_smul':=fun a x=>funext (fun i=>map_smul (E i).E2 a (x.1 i,x.2.1 i,x.2.2 i))}
+  commute₁ x:=by
+    funext i
+    exact (E i).commute₁ (x.1 i,x.2.1 i,x.2.2 i)
+  commute₂ x:=by
+    funext i
+    exact (E i).commute₂ (x.1 i,x.2.1 i,x.2.2 i)
+
+private def d5OperatorCoordinates.equiv {X:d5ChainData R} (E:d5OperatorCoordinates X)
+    {K:Type} [AddCommGroup K] [Module R K] (D:Fin 3→K→ₗ[R]K)
+    (e:K≃ₗ[R]X.C) (h:∀ j x,E.D j (e x)=e (D j x)) :
+    (d5RawKoszulChain (D 0) (D 1) (D 2)).Equiv X where
+  one:=(d5TripleEquiv e).trans E.E1
+  two:=(d5TripleEquiv e).trans E.E2
+  three:=e
+  one_comm x:=by
+    change X.F (E.E1 (d5TripleMap e.toLinearMap x))=
+      E.E2 (d5TripleMap e.toLinearMap (d5OpKoszul1 (D 0) (D 1) (D 2) x))
+    rw [E.commute₁]
+    exact congrArg E.E2 ((d5OpKoszul_natural _ _ _ _ _ _ e.toLinearMap (h 0) (h 1) (h 2)).2.1 x)
+  two_comm x:=by
+    change X.G (E.E2 (d5TripleMap e.toLinearMap x))=e (d5OpKoszul2 (D 0) (D 1) (D 2) x)
+    rw [E.commute₂]
+    exact (d5OpKoszul_natural _ _ _ _ _ _ e.toLinearMap (h 0) (h 1) (h 2)).2.2 x
+
+end ActualOperatorCoordinates
+
+section ActualCentralCoordinateSystems
+local notation "PV" => AbelianCover 3
+local notation "LL" => d5CentralLattice
+local notation "R" => d5CoeffGerm
+
+private def d5ActualNodeCoordinates (r:Fin 6) (p:PV) :
+    d5OperatorCoordinates (d5ActualNodeData r p) :=
+  let D:=fun j:Fin 3=>d5RectGermD (fun _:Fin 3=>(0:ℤ)) (d5NodeFlatWeight r) j p
+    Set.univ isOpen_univ (Set.mem_univ _) (d5NodeFlatWeight_smooth r j)
+  let hD:=fun j=>d5GaussianDeckMean_comm (d5RectHalfScalar p) (d5FlatGermDeck p) (D j)
+    (fun L x=>(d5FlatGermDeck_comm p L (d5NodeFlatWeight r) j Set.univ isOpen_univ
+      (Set.mem_univ _) (d5NodeFlatWeight_smooth r j) x).symm)
+  d5OperatorCoordinates.fixed (d5FlatOriginalMean p) D hD
+
+private def d5ActualCurve4Coordinates (n:Fin 6) (p:PV) : d5OperatorCoordinates (d5ActualCurveData4 n p) :=
+  let D:=fun j:Fin 3=>d5BlockGermD n p j
+  let T:=fun L=>d5RectGermDeck n L p
+  let h:=fun j=>d5GaussianDeckMean_comm (d5RectHalfScalar p) T (D j) (d5BlockGermD_deck n p j)
+  d5OperatorCoordinates.fixed (d5GaussianDeckMean (d5RectHalfScalar p) T) D h
+
+private def d5ActualCurve2Coordinates (n:Fin 6) (p:PV) : d5OperatorCoordinates (d5ActualCurveData2 n p) :=
+  let D:=fun j:Fin 3=>d5BlockPairD n p j
+  let T:=fun L=>d5RectPairDeck n L p
+  let h:=fun j=>d5GaussianDeckMean_comm (d5RectHalfScalar p) T (D j) (d5BlockPairD_deck n p j)
+  d5OperatorCoordinates.fixed (d5GaussianDeckMean (d5RectHalfScalar p) T) D h
+
+private def d5ActualCurveCoordinates (n:Fin 6) (p:PV) : d5OperatorCoordinates (d5ActualCurveData n p) :=
+  if hd:d5RectDegree n=4 then (d5ActualCurve4Coordinates n p).transport (d5ActualCurveData_eq4 n p hd).symm
+  else (d5ActualCurve2Coordinates n p).transport
+    (d5ActualCurveData_eq2 n p ((d5ActualCurve_degree_cases n).resolve_left hd)).symm
+
+private theorem d5Raw6Fixed_D (p:PV) (j:Fin 3) (x:d5RawDual6Germ p) :
+    (d5OperatorCoordinates.pi (fun r=>d5ActualNodeData r p) (fun r=>d5ActualNodeCoordinates r p)).D j
+       (d5Raw6FixedEquiv p x)=d5Raw6FixedEquiv p (d5Raw6GermD p j x):=by
+  funext r
+  change d5FlatNodeGermD r j p (d5Raw6Gauge p r x)=d5Raw6Gauge p r (d5Raw6GermD p j x)
+  exact (d5Raw6Gauge_D p r j x).symm
+
+private theorem d5Raw10Fixed_D (p:PV) (n:Fin 6) (j:Fin 3) (x:d5RawDual10Germ p):
+    (d5ActualCurveCoordinates n p).D j (d5Raw10Fixed p n x)=d5Raw10Fixed p n (d5Raw10GermD p j x) := by
+  by_cases hd:d5RectDegree n=4
+  · let e:=d5ActualCurveData_eq4 n p hd
+    apply (show Function.Injective (cast (congrArg d5ChainData.C e)) from fun a b h=>by
+      have he:=congrArg (cast (congrArg d5ChainData.C e.symm)) h
+      simpa only [cast_cast,cast_eq] using he)
+    unfold d5ActualCurveCoordinates
+    rw [dite_eq_left hd,d5OperatorCoordinates.transport_D]
+    rw [d5Raw10Fixed4_cast n p hd,d5Raw10Fixed4_cast n p hd]
+    apply Subtype.ext
+    exact (d5Raw10GaugeAt_D p n (d5RowStart n) (d5RowStart_label n) j x).symm
+  · let h₂:=(d5ActualCurve_degree_cases n).resolve_left hd
+    let e:=d5ActualCurveData_eq2 n p h₂
+    apply (show Function.Injective (cast (congrArg d5ChainData.C e)) from fun a b h=>by
+      have he:=congrArg (cast (congrArg d5ChainData.C e.symm)) h
+      simpa only [cast_cast,cast_eq] using he)
+    unfold d5ActualCurveCoordinates
+    rw [dite_eq_right hd,d5OperatorCoordinates.transport_D]
+    rw [d5Raw10Fixed2_cast n p h₂,d5Raw10Fixed2_cast n p h₂]
+    apply Subtype.ext
+    exact Prod.ext
+      (d5Raw10GaugeAt_D p n (d5RowPairIndex n 0) (d5RowPairIndex_label n h₂ 0) j x).symm
+      (d5Raw10GaugeAt_D p n (d5RowPairIndex n 1) (d5RowPairIndex_label n h₂ 1) j x).symm
+
+private abbrev d5RawSixChain (p:PV) :=
+  d5RawKoszulChain (d5Raw6GermD p 0) (d5Raw6GermD p 1) (d5Raw6GermD p 2)
+private abbrev d5RawTenChain (p:PV) :=
+  d5RawKoszulChain (d5Raw10GermD p 0) (d5Raw10GermD p 1) (d5Raw10GermD p 2)
+
+private def d5RawSixChainEquiv (p:PV) : (d5RawSixChain p).Equiv (d5ActualSixFlat p):=
+  (d5OperatorCoordinates.pi (fun r=>d5ActualNodeData r p) (fun r=>d5ActualNodeCoordinates r p)).equiv
+    (d5Raw6GermD p) (d5Raw6FixedEquiv p) (d5Raw6Fixed_D p)
+
+private def d5RawTenChainEquiv (p:PV) : (d5RawTenChain p).Equiv (d5ActualSixPositive p):=
+  (d5OperatorCoordinates.pi (fun n=>d5ActualCurveData n p) (fun n=>d5ActualCurveCoordinates n p)).equiv
+    (d5Raw10GermD p) (d5Raw10FixedEquiv p) (fun j x=>funext (fun n=>d5Raw10Fixed_D p n j x))
+
+private def d5RawSixTenHom (p:PV) : (d5RawSixChain p).Hom (d5RawTenChain p) :=
+  d5RawKoszulHom (d5RawRowMap p) _ _ _ _ _ _
+    (d5RawRowMap_d p 0) (d5RawRowMap_d p 1) (d5RawRowMap_d p 2)
+
+end ActualCentralCoordinateSystems
+
+
+section ActualOperatorRowComparison
+
+local notation "PV" => AbelianCover 3
+
+private theorem d5RawGaugeAt_row (p:PV) (n:Fin 6) (a:Fin 10) (ha:d5BlockLabel a=n)
+    (x:d5RawDual6Germ p):
+    d5Raw10GaugeAt p n a ha (d5RawRowMap p x)=
+      ∑ r:Fin 6,d5CentralRowAt p r n a ha (d5Raw6Gauge p r x) := by
+  subst n
+  apply Subtype.ext
+  change (d5Raw10Gauge p a (d5RawRowMap p x)).val=
+    (∑ r:Fin 6,d5CentralRowGerm p r a (d5Raw6Gauge p r x)).val
+  exact d5RawRowMap_multiplier p x a
+
+private theorem d5ChainData.Hom.cast_sum_three {R I:Type} [CommRing R] [Fintype I]
+    {X:I→d5ChainData R} {Y Y':d5ChainData R}
+    (e:Y=Y') (F:∀ i,(X i).Hom Y) (x:∀ i,(X i).C):
+    cast (congrArg d5ChainData.C e) (∑ i,(F i).three (x i))=
+      ∑ i,(cast (congrArg (fun T=>(X i).Hom T) e) (F i)).three (x i) := by
+  subst Y'
+  rfl
+
+private theorem d5RawRow_fixed (p:PV) (x:d5RawDual6Germ p):
+    d5Raw10FixedEquiv p (d5RawRowMap p x)=
+      (d5ActualSixRowHom p).three (d5Raw6FixedEquiv p x) := by
+  funext n
+  change d5Raw10Fixed p n (d5RawRowMap p x)=∑ r:Fin 6,(d5CentralG0Hom r n p).three (d5Raw6Gauge p r x)
+  by_cases hd:d5RectDegree n=4
+  · let e:=d5ActualCurveData_eq4 n p hd
+    apply (show Function.Injective (cast (congrArg d5ChainData.C e)) from fun a b h=>by
+      have he:=congrArg (cast (congrArg d5ChainData.C e.symm)) h
+      simpa only [cast_cast,cast_eq] using he)
+    rw [d5Raw10Fixed4_cast n p hd]
+    have hS:=d5ChainData.Hom.cast_sum_three (X:=fun r=>d5ActualNodeData r p) e
+      (fun r=>d5CentralG0Hom r n p) (fun r=>d5Raw6Gauge p r x)
+    simp_rw [d5CentralG0Hom4_cast _ n p hd] at hS
+    refine Eq.trans ?_ hS.symm
+    apply Subtype.ext
+    let P:=d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectGermDeck n L p)
+    let F:=fun r:Fin 6=>d5CentralG0Fixed1 n hd p r (d5Raw6Gauge p r x)
+    change d5Raw10GaugeAt p n (d5RowStart n) (d5RowStart_label n) (d5RawRowMap p x)=
+      (↑(∑ r:Fin 6,F r):d5BlockSection n p)
+    have hsum:=map_sum (Submodule.subtype (d5FixedSubmodule P)) F Finset.univ
+    exact (d5RawGaugeAt_row p n (d5RowStart n) (d5RowStart_label n) x).trans hsum.symm
+  · let h₂:=(d5ActualCurve_degree_cases n).resolve_left hd
+    let e:=d5ActualCurveData_eq2 n p h₂
+    apply (show Function.Injective (cast (congrArg d5ChainData.C e)) from fun a b h=>by
+      have he:=congrArg (cast (congrArg d5ChainData.C e.symm)) h
+      simpa only [cast_cast,cast_eq] using he)
+    rw [d5Raw10Fixed2_cast n p h₂]
+    have hS:=d5ChainData.Hom.cast_sum_three (X:=fun r=>d5ActualNodeData r p) e
+      (fun r=>d5CentralG0Hom r n p) (fun r=>d5Raw6Gauge p r x)
+    simp_rw [d5CentralG0Hom2_cast _ n p h₂] at hS
+    refine Eq.trans ?_ hS.symm
+    apply Subtype.ext
+    let P:=d5GaussianDeckMean (d5RectHalfScalar p) (fun L=>d5RectPairDeck n L p)
+    let F:=fun r:Fin 6=>d5CentralG0Fixed2 n h₂ p r (d5Raw6Gauge p r x)
+    change (d5Raw10GaugeAt p n (d5RowPairIndex n 0) (d5RowPairIndex_label n h₂ 0) (d5RawRowMap p x),
+      d5Raw10GaugeAt p n (d5RowPairIndex n 1) (d5RowPairIndex_label n h₂ 1) (d5RawRowMap p x))=
+      (↑(∑ r:Fin 6,F r):d5BlockSection n p×d5BlockSection n p)
+    have hsum:=map_sum (Submodule.subtype (d5FixedSubmodule P)) F Finset.univ
+    refine Eq.trans ?_ hsum.symm
+    change _=∑ r:Fin 6,d5CentralG0Row2 n h₂ p r (d5Raw6Gauge p r x)
+    apply Prod.ext
+    · rw [show (∑ r:Fin 6,d5CentralG0Row2 n h₂ p r (d5Raw6Gauge p r x)).1=
+        ∑ r:Fin 6,(d5CentralG0Row2 n h₂ p r (d5Raw6Gauge p r x)).1 by
+          exact map_sum (LinearMap.fst (d5CoeffGerm p) (d5BlockSection n p) (d5BlockSection n p))
+            (fun r:Fin 6=>d5CentralG0Row2 n h₂ p r (d5Raw6Gauge p r x)) Finset.univ]
+      exact d5RawGaugeAt_row p n (d5RowPairIndex n 0) (d5RowPairIndex_label n h₂ 0) x
+    · rw [show (∑ r:Fin 6,d5CentralG0Row2 n h₂ p r (d5Raw6Gauge p r x)).2=
+        ∑ r:Fin 6,(d5CentralG0Row2 n h₂ p r (d5Raw6Gauge p r x)).2 by
+          exact map_sum (LinearMap.snd (d5CoeffGerm p) (d5BlockSection n p) (d5BlockSection n p))
+            (fun r:Fin 6=>d5CentralG0Row2 n h₂ p r (d5Raw6Gauge p r x)) Finset.univ]
+      exact d5RawGaugeAt_row p n (d5RowPairIndex n 1) (d5RowPairIndex_label n h₂ 1) x
+
+private theorem d5OperatorCoordinates.transport_E1 {R:Type} [CommRing R]
+    {X Y:d5ChainData R} (E:d5OperatorCoordinates X) (h:X=Y) (x:Y.C×Y.C×Y.C) :
+    cast (congrArg d5ChainData.A h.symm) ((E.transport h).E1 x)=
+      E.E1 (cast (congrArg d5ChainData.C h.symm) x.1,
+        cast (congrArg d5ChainData.C h.symm) x.2.1,cast (congrArg d5ChainData.C h.symm) x.2.2):=by
+  subst Y
+  rfl
+
+private theorem d5OperatorCoordinates.transport_E2 {R:Type} [CommRing R]
+    {X Y:d5ChainData R} (E:d5OperatorCoordinates X) (h:X=Y) (x:Y.C×Y.C×Y.C) :
+    cast (congrArg d5ChainData.B h.symm) ((E.transport h).E2 x)=
+      E.E2 (cast (congrArg d5ChainData.C h.symm) x.1,
+        cast (congrArg d5ChainData.C h.symm) x.2.1,cast (congrArg d5ChainData.C h.symm) x.2.2):=by
+  subst Y
+  rfl
+
+private theorem d5CentralG0Hom_coord1 (r n:Fin 6) (p:PV)
+    (x:(d5ActualNodeData r p).C×(d5ActualNodeData r p).C×(d5ActualNodeData r p).C):
+    (d5CentralG0Hom r n p).one ((d5ActualNodeCoordinates r p).E1 x)=
+      (d5ActualCurveCoordinates n p).E1 (d5TripleMap (d5CentralG0Hom r n p).three x) := by
+  by_cases hd:d5RectDegree n=4
+  · let e:=d5ActualCurveData_eq4 n p hd
+    let H:=d5CentralG0Hom r n p
+    have he:cast (congrArg (fun T=>(d5ActualNodeData r p).Hom T) e) H=d5CentralG0Hom4 r n p hd:=
+      d5CentralG0Hom4_cast r n p hd
+    apply (show Function.Injective (cast (congrArg d5ChainData.A e)) from fun a b h=>by
+      have hh:=congrArg (cast (congrArg d5ChainData.A e.symm)) h
+      simpa only [cast_cast,cast_eq] using hh)
+    unfold d5ActualCurveCoordinates
+    rw [dite_eq_left hd,d5OperatorCoordinates.transport_E1]
+    rw [←d5ChainData.Hom.transportOne H e,he]
+    change _=(d5ActualCurve4Coordinates n p).E1
+      (cast (congrArg d5ChainData.C e) (H.three x.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.2))
+    simp_rw [←d5ChainData.Hom.transportThree H e,he]
+    rfl
+  · let h₂:=(d5ActualCurve_degree_cases n).resolve_left hd
+    let e:=d5ActualCurveData_eq2 n p h₂
+    let H:=d5CentralG0Hom r n p
+    have he:cast (congrArg (fun T=>(d5ActualNodeData r p).Hom T) e) H=d5CentralG0Hom2 r n p h₂:=
+      d5CentralG0Hom2_cast r n p h₂
+    apply (show Function.Injective (cast (congrArg d5ChainData.A e)) from fun a b h=>by
+      have hh:=congrArg (cast (congrArg d5ChainData.A e.symm)) h
+      simpa only [cast_cast,cast_eq] using hh)
+    unfold d5ActualCurveCoordinates
+    rw [dite_eq_right hd,d5OperatorCoordinates.transport_E1]
+    rw [←d5ChainData.Hom.transportOne H e,he]
+    change _=(d5ActualCurve2Coordinates n p).E1
+      (cast (congrArg d5ChainData.C e) (H.three x.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.2))
+    simp_rw [←d5ChainData.Hom.transportThree H e,he]
+    rfl
+
+private theorem d5CentralG0Hom_coord2 (r n:Fin 6) (p:PV)
+    (x:(d5ActualNodeData r p).C×(d5ActualNodeData r p).C×(d5ActualNodeData r p).C):
+    (d5CentralG0Hom r n p).two ((d5ActualNodeCoordinates r p).E2 x)=
+      (d5ActualCurveCoordinates n p).E2 (d5TripleMap (d5CentralG0Hom r n p).three x) := by
+  by_cases hd:d5RectDegree n=4
+  · let e:=d5ActualCurveData_eq4 n p hd
+    let H:=d5CentralG0Hom r n p
+    have he:cast (congrArg (fun T=>(d5ActualNodeData r p).Hom T) e) H=d5CentralG0Hom4 r n p hd:=
+      d5CentralG0Hom4_cast r n p hd
+    apply (show Function.Injective (cast (congrArg d5ChainData.B e)) from fun a b h=>by
+      have hh:=congrArg (cast (congrArg d5ChainData.B e.symm)) h
+      simpa only [cast_cast,cast_eq] using hh)
+    unfold d5ActualCurveCoordinates
+    rw [dite_eq_left hd,d5OperatorCoordinates.transport_E2]
+    rw [←d5ChainData.Hom.transportTwo H e,he]
+    change _=(d5ActualCurve4Coordinates n p).E2
+      (cast (congrArg d5ChainData.C e) (H.three x.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.2))
+    simp_rw [←d5ChainData.Hom.transportThree H e,he]
+    rfl
+  · let h₂:=(d5ActualCurve_degree_cases n).resolve_left hd
+    let e:=d5ActualCurveData_eq2 n p h₂
+    let H:=d5CentralG0Hom r n p
+    have he:cast (congrArg (fun T=>(d5ActualNodeData r p).Hom T) e) H=d5CentralG0Hom2 r n p h₂:=
+      d5CentralG0Hom2_cast r n p h₂
+    apply (show Function.Injective (cast (congrArg d5ChainData.B e)) from fun a b h=>by
+      have hh:=congrArg (cast (congrArg d5ChainData.B e.symm)) h
+      simpa only [cast_cast,cast_eq] using hh)
+    unfold d5ActualCurveCoordinates
+    rw [dite_eq_right hd,d5OperatorCoordinates.transport_E2]
+    rw [←d5ChainData.Hom.transportTwo H e,he]
+    change _=(d5ActualCurve2Coordinates n p).E2
+      (cast (congrArg d5ChainData.C e) (H.three x.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.1),
+        cast (congrArg d5ChainData.C e) (H.three x.2.2))
+    simp_rw [←d5ChainData.Hom.transportThree H e,he]
+    rfl
+
+end ActualOperatorRowComparison
+
+
+section ActualCentralKoszulComparison
+local notation "PV" => AbelianCover 3
+local notation "RR" => d5CoeffGerm
+
+private theorem d5TripleMap_sum {R B I:Type} [CommRing R] [AddCommGroup B] [Module R B] [Fintype I]
+    {A:I→Type} [∀ i,AddCommGroup (A i)] [∀ i,Module R (A i)]
+    (F:∀ i,A i→ₗ[R]B) (v:∀ i,A i×A i×A i):
+    (∑ i,d5TripleMap (F i) (v i))=
+      (∑ i,F i (v i).1,∑ i,F i (v i).2.1,∑ i,F i (v i).2.2):=by
+  apply Prod.ext
+  · exact map_sum (LinearMap.fst R B (B×B)) _ _
+  · apply Prod.ext
+    · exact map_sum ((LinearMap.fst R B B).comp (LinearMap.snd R B (B×B))) _ _
+    · exact map_sum ((LinearMap.snd R B B).comp (LinearMap.snd R B (B×B))) _ _
+
+private theorem d5RawRow_one (p:PV) (x:(d5RawSixChain p).A) :
+    (d5RawTenChainEquiv p).one ((d5RawSixTenHom p).one x)=
+      (d5ActualSixRowHom p).one ((d5RawSixChainEquiv p).one x) := by
+  funext n
+  let F:=fun r=>(d5CentralG0Hom r n p).three
+  let v:∀ r:Fin 6,(d5ActualNodeData r p).C×(d5ActualNodeData r p).C×(d5ActualNodeData r p).C:=
+    fun r=>(d5Raw6Gauge p r x.1,d5Raw6Gauge p r x.2.1,d5Raw6Gauge p r x.2.2)
+  let E:=d5ActualCurveCoordinates n p
+  change E.E1 (d5Raw10Fixed p n (d5RawRowMap p x.1),
+    d5Raw10Fixed p n (d5RawRowMap p x.2.1),d5Raw10Fixed p n (d5RawRowMap p x.2.2))=
+      ∑ r:Fin 6,(d5CentralG0Hom r n p).one ((d5ActualNodeCoordinates r p).E1 (v r))
+  rw [show d5Raw10Fixed p n (d5RawRowMap p x.1)=∑ r:Fin 6,F r (v r).1 from congrFun (d5RawRow_fixed p x.1) n,
+    show d5Raw10Fixed p n (d5RawRowMap p x.2.1)=∑ r:Fin 6,F r (v r).2.1 from congrFun (d5RawRow_fixed p x.2.1) n,
+    show d5Raw10Fixed p n (d5RawRowMap p x.2.2)=∑ r:Fin 6,F r (v r).2.2 from congrFun (d5RawRow_fixed p x.2.2) n]
+  rw [←d5TripleMap_sum F v,map_sum]
+  apply Finset.sum_congr rfl
+  intro r hr
+  exact (d5CentralG0Hom_coord1 r n p (v r)).symm
+
+private theorem d5RawRow_two (p:PV) (x:(d5RawSixChain p).B) :
+    (d5RawTenChainEquiv p).two ((d5RawSixTenHom p).two x)=
+      (d5ActualSixRowHom p).two ((d5RawSixChainEquiv p).two x) := by
+  funext n
+  let F:=fun r=>(d5CentralG0Hom r n p).three
+  let v:∀ r:Fin 6,(d5ActualNodeData r p).C×(d5ActualNodeData r p).C×(d5ActualNodeData r p).C:=
+    fun r=>(d5Raw6Gauge p r x.1,d5Raw6Gauge p r x.2.1,d5Raw6Gauge p r x.2.2)
+  let E:=d5ActualCurveCoordinates n p
+  change E.E2 (d5Raw10Fixed p n (d5RawRowMap p x.1),
+    d5Raw10Fixed p n (d5RawRowMap p x.2.1),d5Raw10Fixed p n (d5RawRowMap p x.2.2))=
+      ∑ r:Fin 6,(d5CentralG0Hom r n p).two ((d5ActualNodeCoordinates r p).E2 (v r))
+  rw [show d5Raw10Fixed p n (d5RawRowMap p x.1)=∑ r:Fin 6,F r (v r).1 from congrFun (d5RawRow_fixed p x.1) n,
+    show d5Raw10Fixed p n (d5RawRowMap p x.2.1)=∑ r:Fin 6,F r (v r).2.1 from congrFun (d5RawRow_fixed p x.2.1) n,
+    show d5Raw10Fixed p n (d5RawRowMap p x.2.2)=∑ r:Fin 6,F r (v r).2.2 from congrFun (d5RawRow_fixed p x.2.2) n]
+  rw [←d5TripleMap_sum F v,map_sum]
+  apply Finset.sum_congr rfl
+  intro r hr
+  exact (d5CentralG0Hom_coord2 r n p (v r)).symm
+
+private def d5RawQuotientComparison (p:PV) :
+    (d5RawSixTenHom p).quotient.Equiv (d5ActualSixRowHom p).quotient:=
+  (d5RawSixChainEquiv p).quotient (d5RawTenChainEquiv p) (d5RawSixTenHom p) (d5ActualSixRowHom p)
+    (d5RawRow_one p) (d5RawRow_two p) (d5RawRow_fixed p)
+
+private abbrev d5RawCentralQuotient (p:PV) :=
+  d5RawDual10Germ p⧸LinearMap.range (d5RawRowMap p)
+
+private def d5RawCentralD (p:PV) (j:Fin 3) :
+    d5RawCentralQuotient p→ₗ[RR p]d5RawCentralQuotient p:=
+  d5QuotientScalarOperator (d5RawRowMap p) (d5Raw6GermD p j) (d5Raw10GermD p j) (d5RawRowMap_d p j)
+
+private abbrev d5RawCentralKoszul (p:PV) :=
+  d5RawKoszulChain (d5RawCentralD p 0) (d5RawCentralD p 1) (d5RawCentralD p 2)
+
+private def d5RawCentralQuotientChainEquiv (p:PV) :
+    (d5RawSixTenHom p).quotient.Equiv (d5RawCentralKoszul p) where
+  one:=d5TripleQuotientEquiv (d5RawRowMap p)
+  two:=d5TripleQuotientEquiv (d5RawRowMap p)
+  three:=LinearEquiv.refl _ _
+  one_comm x:=by
+    obtain ⟨v,rfl⟩:=Submodule.Quotient.mk_surjective (LinearMap.range (d5RawSixTenHom p).one) x
+    rcases v with ⟨u,v,w⟩
+    change d5OpKoszul1 (d5RawCentralD p 0) (d5RawCentralD p 1) (d5RawCentralD p 2)
+      (Submodule.Quotient.mk u,Submodule.Quotient.mk v,Submodule.Quotient.mk w)=
+      (Submodule.Quotient.mk (d5Raw10GermD p 0 v-d5Raw10GermD p 1 u),
+        Submodule.Quotient.mk (d5Raw10GermD p 0 w-d5Raw10GermD p 2 u),
+        Submodule.Quotient.mk (d5Raw10GermD p 1 w-d5Raw10GermD p 2 v))
+    exact Prod.ext (Submodule.Quotient.mk_sub _).symm
+      (Prod.ext (Submodule.Quotient.mk_sub _).symm (Submodule.Quotient.mk_sub _).symm)
+  two_comm x:=by
+    obtain ⟨v,rfl⟩:=Submodule.Quotient.mk_surjective (LinearMap.range (d5RawSixTenHom p).two) x
+    rcases v with ⟨u,v,w⟩
+    change (Submodule.Quotient.mk (d5Raw10GermD p 0 w)-Submodule.Quotient.mk (d5Raw10GermD p 1 v)+
+      Submodule.Quotient.mk (d5Raw10GermD p 2 u):d5RawCentralQuotient p)=
+      Submodule.Quotient.mk (d5Raw10GermD p 0 w-d5Raw10GermD p 1 v+d5Raw10GermD p 2 u)
+    rw [Submodule.Quotient.mk_add,Submodule.Quotient.mk_sub]
+
+private def d5ChainData.Equiv.symm {R:Type} [CommRing R] {X Y:d5ChainData R} (E:X.Equiv Y):Y.Equiv X where
+  one:=E.one.symm
+  two:=E.two.symm
+  three:=E.three.symm
+  one_comm x:=by apply E.two.injective; rw [←E.one_comm,E.one.apply_symm_apply,E.two.apply_symm_apply]
+  two_comm x:=by apply E.three.injective; rw [←E.two_comm,E.two.apply_symm_apply,E.three.apply_symm_apply]
+
+private def d5ChainData.Equiv.trans {R:Type} [CommRing R] {X Y Z:d5ChainData R}
+    (E:X.Equiv Y) (F:Y.Equiv Z):X.Equiv Z where
+  one:=E.one.trans F.one
+  two:=E.two.trans F.two
+  three:=E.three.trans F.three
+  one_comm x:=by change Z.F (F.one (E.one x))=F.two (E.two (X.F x));rw [F.one_comm,E.one_comm]
+  two_comm x:=by change Z.G (F.two (E.two x))=F.three (E.three (X.G x));rw [F.two_comm,E.two_comm]
+
+private def d5RawCentralComparison (p:PV):(d5RawCentralKoszul p).Equiv (d5ActualSixRowHom p).quotient:=
+  (d5RawCentralQuotientChainEquiv p).symm.trans (d5RawQuotientComparison p)
+
+private theorem d5RawCentral_sq (p:PV) (v:(d5RawCentralKoszul p).A):
+    (d5RawCentralKoszul p).G ((d5RawCentralKoszul p).F v)=0 := by
+  let E:=d5RawCentralComparison p
+  apply E.three.injective
+  rw [←E.two_comm,←E.one_comm,map_zero]
+  exact (d5ActualSixRowHom p).quotient_sq (d5ActualSixPositive_sq p) _
+
+private theorem d5RawCentral_top (p:PV):Function.Surjective (d5RawCentralKoszul p).G:=by
+  intro v
+  let E:=d5RawCentralComparison p
+  obtain ⟨u,hu⟩:=d5ActualSixQuotient_top_surjective p (E.three v)
+  refine ⟨E.two.symm u,E.three.injective ?_⟩
+  rw [←E.two_comm,E.two.apply_symm_apply,hu]
+
+private abbrev d5RawCentralH2 (p:PV) :=
+  d5CohomModule (d5RawCentralKoszul p).F (d5RawCentralKoszul p).G (d5RawCentral_sq p)
+
+private def d5RawCentralH2Comparison (p:PV):d5RawCentralH2 p≃ₗ[RR p]d5ActualSixQuotientH2 p:=
+  (d5RawCentralComparison p).cohom (d5RawCentral_sq p)
+    ((d5ActualSixRowHom p).quotient_sq (d5ActualSixPositive_sq p))
+
+end ActualCentralKoszulComparison
+
+
+section ActualCentralKoszulDegreeZero
+local notation "PV" => AbelianCover 3
+
+private def d5OperatorCoordinates.D0 {R:Type} [CommRing R] {X:d5ChainData R}
+    (E:d5OperatorCoordinates X):X.C→ₗ[R]X.A:=
+  E.E1.toLinearMap.comp (d5OpKoszul0 (E.D 0) (E.D 1) (E.D 2))
+
+private theorem d5OperatorCoordinates.transport_D0 {R:Type} [CommRing R] {X Y:d5ChainData R}
+    (E:d5OperatorCoordinates X) (h:X=Y) (x:Y.C):
+    cast (congrArg d5ChainData.A h.symm) ((E.transport h).D0 x)=
+      E.D0 (cast (congrArg d5ChainData.C h.symm) x):=by
+  subst Y
+  rfl
+
+set_option maxHeartbeats 650000 in
+private theorem d5ActualCurveCoordinates_D0 (n:Fin 6) (p:PV) (x:(d5ActualCurveData n p).C):
+    (d5ActualCurveCoordinates n p).D0 x=(d5ActualCurveDegreeZero n p).val x :=by
+  by_cases hd:d5RectDegree n=4
+  · let e:=d5ActualCurveData_eq4 n p hd
+    let u:=cast (congrArg d5ChainData.C e) x
+    have hxu:x=cast (congrArg d5ChainData.C e.symm) u:=by
+      unfold u
+      rw [cast_cast,cast_eq]
+    rw [hxu]
+    unfold d5ActualCurveCoordinates d5ActualCurveDegreeZero
+    rw [dite_eq_left hd,dite_eq_left hd]
+    apply (show Function.Injective (cast (congrArg d5ChainData.A e)) from fun a b h=>by
+      have hh:=congrArg (cast (congrArg d5ChainData.A e.symm)) h
+      simpa only [cast_cast,cast_eq] using hh)
+    rw [d5OperatorCoordinates.transport_D0]
+    let D:(d5ActualCurveData4 n p).DegreeZero:=⟨d5ActualCurve4D0 n p,d5ActualCurve4D0_exact n p hd⟩
+    change _=cast (congrArg d5ChainData.A e) ((D.transport e.symm).val (cast (congrArg d5ChainData.C e.symm) u))
+    rw [d5ChainData.DegreeZero.transport_apply D e.symm,cast_cast,cast_eq,cast_cast,cast_eq]
+    rfl
+  · let h₂:=(d5ActualCurve_degree_cases n).resolve_left hd
+    let e:=d5ActualCurveData_eq2 n p h₂
+    let u:=cast (congrArg d5ChainData.C e) x
+    have hxu:x=cast (congrArg d5ChainData.C e.symm) u:=by
+      unfold u
+      rw [cast_cast,cast_eq]
+    rw [hxu]
+    unfold d5ActualCurveCoordinates d5ActualCurveDegreeZero
+    rw [dite_eq_right hd,dite_eq_right hd]
+    apply (show Function.Injective (cast (congrArg d5ChainData.A e)) from fun a b h=>by
+      have hh:=congrArg (cast (congrArg d5ChainData.A e.symm)) h
+      simpa only [cast_cast,cast_eq] using hh)
+    rw [d5OperatorCoordinates.transport_D0]
+    let D:(d5ActualCurveData2 n p).DegreeZero:=⟨d5ActualCurve2D0 n p,d5ActualCurve2D0_exact n p h₂⟩
+    change _=cast (congrArg d5ChainData.A e) ((D.transport e.symm).val (cast (congrArg d5ChainData.C e.symm) u))
+    rw [d5ChainData.DegreeZero.transport_apply D e.symm,cast_cast,cast_eq,cast_cast,cast_eq]
+    rfl
+
+set_option maxHeartbeats 600000 in
+private theorem d5RawTen_D0 (p:PV) (x:d5RawDual10Germ p):
+    (d5RawTenChainEquiv p).one (d5OpKoszul0 (d5Raw10GermD p 0) (d5Raw10GermD p 1) (d5Raw10GermD p 2) x)=
+      d5ActualSixPositiveD0 p ((d5RawTenChainEquiv p).three x):=by
+  funext n
+  let E:=d5ActualCurveCoordinates n p
+  change E.E1 (d5Raw10Fixed p n (d5Raw10GermD p 0 x),
+    d5Raw10Fixed p n (d5Raw10GermD p 1 x),d5Raw10Fixed p n (d5Raw10GermD p 2 x))=
+    (d5ActualCurveDegreeZero n p).val (d5Raw10Fixed p n x)
+  rw [←d5Raw10Fixed_D p n 0,←d5Raw10Fixed_D p n 1,←d5Raw10Fixed_D p n 2]
+  exact d5ActualCurveCoordinates_D0 n p _
+
+private theorem d5RawCentral_D0 (p:PV) (x:d5RawCentralQuotient p):
+    (d5RawCentralComparison p).one (d5OpKoszul0 (d5RawCentralD p 0) (d5RawCentralD p 1) (d5RawCentralD p 2) x)=
+      d5ActualSixQuotientD0 p ((d5RawCentralComparison p).three x):=by
+  obtain ⟨v,rfl⟩:=Submodule.Quotient.mk_surjective (LinearMap.range (d5RawRowMap p)) x
+  let Q:=(d5RawCentralQuotientChainEquiv p).one
+  let u:(d5RawTenChain p).A:=d5OpKoszul0 (d5Raw10GermD p 0) (d5Raw10GermD p 1) (d5Raw10GermD p 2) v
+  have hs:Q (Submodule.Quotient.mk u)=
+    d5OpKoszul0 (d5RawCentralD p 0) (d5RawCentralD p 1) (d5RawCentralD p 2) (Submodule.Quotient.mk v):=rfl
+  change (d5RawQuotientComparison p).one (Q.symm (_))=
+    d5ActualSixQuotientD0 p ((d5RawQuotientComparison p).three (Submodule.Quotient.mk v))
+  rw [←hs]
+  have hQ:=Q.symm_apply_apply (Submodule.Quotient.mk u)
+  rw [hQ]
+  change Submodule.Quotient.mk ((d5RawTenChainEquiv p).one u)=
+    Submodule.Quotient.mk (d5ActualSixPositiveD0 p ((d5RawTenChainEquiv p).three v))
+  exact congrArg Submodule.Quotient.mk (d5RawTen_D0 p v)
+
+private theorem d5RawCentral_bottom (p:PV) :
+    Function.Exact (d5OpKoszul0 (d5RawCentralD p 0) (d5RawCentralD p 1) (d5RawCentralD p 2))
+      (d5RawCentralKoszul p).F:=
+  let E:=d5RawCentralComparison p
+  d5ExactOfEquiv _ _ _ _ E.three E.one E.two (d5RawCentral_D0 p)
+    (fun v=>(E.one_comm v).symm) (d5ActualSixQuotientD0_exact p)
+
+end ActualCentralKoszulDegreeZero
+
+
+section ActualCechCentralDifferential
+local notation "PV" => AbelianCover 3
+variable {I:Type} [Fintype I]
+
+private def d5CechCentralD (D:d5CentralCechFrameData I) (p:PV) (j:Fin 3):
+    ↥(d5CechCentralSectionGerm D p)→ₗ[d5CoeffGerm p]↥(d5CechCentralSectionGerm D p) :=
+  let E:=d5CentralCechQuotientEquiv D p
+  E.toLinearMap.comp ((d5RawCentralD p j).comp E.symm.toLinearMap)
+
+private def d5CechCentralDFun (D:d5CentralCechFrameData I) (j:Fin 3) (f:PV→I→PV→Fin 4→ℂ):
+    PV→I→PV→Fin 4→ℂ := by
+  classical
+  exact fun p i z a=>if z∈d5CechCoverSet D i then d5RectD j (fun w=>f p i w a) z else 0
+
+omit [Fintype I] in
+private theorem d5CechCentralDFun_local (D:d5CentralCechFrameData I) (j:Fin 3)
+    (f g:PV→I→PV→Fin 4→ℂ) (q:PV) (h:f q=g q):
+    d5CechCentralDFun D j f q=d5CechCentralDFun D j g q:=by unfold d5CechCentralDFun;rw [h]
+
+omit [Fintype I] in
+private theorem d5CentralCechEvalFun_D (D:d5CentralCechFrameData I) (j:Fin 3) {U:Set PV}
+    {f:PV→PV→Fin 10→ℂ} (hf:d5RawFamilyOK U ppavJE10 f) (p:PV) (hp:p∈U):
+    d5CechCentralDFun D j (d5CentralCechEvalFun D f) p=d5CentralCechEvalFun D (d5RawD j f) p := by
+  funext i z a
+  unfold d5CechCentralDFun
+  by_cases hz:z∈d5CechCoverSet D i
+  · rw [ite_eq_left hz]
+    have he:(fun w=>d5CentralCechEvalFun D f p i w a)=ᶠ[𝓝 z]
+      (fun w=>∑ r:Fin 10,f p w r*d5CoverZFrame (D.frames i) w r a):=by
+      filter_upwards [(d5CechCoverSet_open D i).mem_nhds hz] with w hw
+      rw [d5CentralCechEvalFun,ite_eq_left hw]
+      rfl
+    have hD:d5RectD j (fun w=>d5CentralCechEvalFun D f p i w a) z=
+      d5RectD j (fun w=>∑ r:Fin 10,f p w r*d5CoverZFrame (D.frames i) w r a) z:=by
+        unfold d5RectD
+        rw [he.fderiv_eq]
+    rw [hD,d5CentralCechEvalFun,ite_eq_left hz]
+    have hg (r:Fin 10):ContDiffAt ℂ ∞ (fun w=>d5CoverZFrame (D.frames i) w r a) z:=
+      (d5CoverFrame_holo (D.W i) (D.isOpen i) (D.frames i) (D.frame_holo i)
+        (d5ZCoordInv z) hz r a).comp z (d5ZCoordInv.contDiff.contDiffAt)
+    have hs (r:Fin 10):DifferentiableAt ℝ (fun w=>f p w r) z:=
+      (d5CR_slice_smooth (hf.1 r) hp).differentiable (by simp) z
+    have hprod (r:Fin 10):DifferentiableAt ℝ (fun w:PV=>f p w r*d5CoverZFrame (D.frames i) w r a) z:=
+      (hs r).mul (((hg r).restrict_scalars ℝ).differentiableAt (by simp))
+    rw [d5RectD_sum Finset.univ j (fun r w=>f p w r*d5CoverZFrame (D.frames i) w r a) (fun r _=>hprod r)]
+    simp only [d5RawD,Matrix.vecMul,dotProduct]
+    apply Finset.sum_congr rfl
+    intro r hr
+    have hM:DifferentiableAt ℝ (fun w:PV=>d5CoverZFrame (D.frames i) w r a) z:=
+      ((hg r).restrict_scalars ℝ).differentiableAt (by simp)
+    rw [d5RectD_mul j (hs r) hM,
+      d5RectD_holomorphic j ((hg r).differentiableAt (by simp)),mul_zero,zero_add,mul_comm]
+  · simp [hz,d5CentralCechEvalFun]
+
+private theorem d5CentralCechQuotientEquiv_mk (D:d5CentralCechFrameData I) (p:PV) (x:d5RawDual10Germ p):
+    d5CentralCechQuotientEquiv D p (Submodule.Quotient.mk x)=d5CentralCechEval D p x:=rfl
+
+private theorem d5CechCentralD_eval (D:d5CentralCechFrameData I) (p:PV) (j:Fin 3) (x:d5RawDual10Germ p):
+    d5CechCentralD D p j (d5CentralCechEval D p x)=d5CentralCechEval D p (d5Raw10GermD p j x):=by
+  let E:=d5CentralCechQuotientEquiv D p
+  change E (d5RawCentralD p j (E.symm (d5CentralCechEval D p x)))=_
+  rw [←d5CentralCechQuotientEquiv_mk D p x,E.symm_apply_apply]
+  exact d5CentralCechQuotientEquiv_mk D p _
+
+/-- The conjugated operator on genuine Cech sections is the original
+pointwise local Dolbeault differential in every honest frame. -/
+private theorem d5CechCentralD_local (D:d5CentralCechFrameData I) (p:PV) (j:Fin 3)
+    (x:↥(d5CechCentralSectionGerm D p)):
+    (d5CechCentralD D p j x).val=
+      d5RawGermMap p (d5CechCentralDFun D j) (d5CechCentralDFun_local D j) x.val:=by
+  obtain ⟨v,rfl⟩:=d5CentralCechEval_surjective D p x
+  rw [d5CechCentralD_eval]
+  obtain ⟨f,hf,U,hU,hp,hF⟩:=v.property
+  change d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) (d5RawGermMap p (d5RawD j) (d5RawD_local j) v.val)=
+    d5RawGermMap p (d5CechCentralDFun D j) (d5CechCentralDFun_local D j) (d5RawGermMap p (d5CentralCechEvalFun D) (d5CentralCechEvalFun_local D) v.val)
+  rw [←hf]
+  apply Germ.coe_eq.mpr
+  filter_upwards [hU.mem_nhds hp] with q hq
+  exact (d5CentralCechEvalFun_D D j hF q hq).symm
+
+private abbrev d5CechCentralKoszul (D:d5CentralCechFrameData I) (p:PV):=
+  d5RawKoszulChain (d5CechCentralD D p 0) (d5CechCentralD D p 1) (d5CechCentralD D p 2)
+
+private def d5CechCentralKoszulEquiv (D:d5CentralCechFrameData I) (p:PV):
+    (d5RawCentralKoszul p).Equiv (d5CechCentralKoszul D p):=by
+  let E:=d5CentralCechQuotientEquiv D p
+  have h j (x:d5RawCentralQuotient p):d5CechCentralD D p j (E x)=E (d5RawCentralD p j x):=by
+    change E (d5RawCentralD p j (E.symm (E x)))=_
+    rw [E.symm_apply_apply]
+  let H:=d5OpKoszul_natural (d5RawCentralD p 0) (d5RawCentralD p 1) (d5RawCentralD p 2)
+    (d5CechCentralD D p 0) (d5CechCentralD D p 1) (d5CechCentralD D p 2) E.toLinearMap (h 0) (h 1) (h 2)
+  exact ⟨d5TripleEquiv E,d5TripleEquiv E,E,H.2.1,H.2.2⟩
+
+private theorem d5CechCentral_sq (D:d5CentralCechFrameData I) (p:PV)
+    (v:(d5CechCentralKoszul D p).A):
+    (d5CechCentralKoszul D p).G ((d5CechCentralKoszul D p).F v)=0 := by
+  let E:=d5CechCentralKoszulEquiv D p
+  obtain ⟨x,rfl⟩:=E.one.surjective v
+  rw [E.one_comm,E.two_comm,d5RawCentral_sq,map_zero]
+
+private theorem d5CechCentral_top (D:d5CentralCechFrameData I) (p:PV):
+    Function.Surjective (d5CechCentralKoszul D p).G:=by
+  intro v
+  let E:=d5CechCentralKoszulEquiv D p
+  obtain ⟨x,rfl⟩:=E.three.surjective v
+  obtain ⟨u,hu⟩:=d5RawCentral_top p x
+  exact ⟨E.two u,(E.two_comm u).trans (congrArg E.three hu)⟩
+
+private theorem d5CechCentral_bottom (D:d5CentralCechFrameData I) (p:PV):
+    Function.Exact (d5OpKoszul0 (d5CechCentralD D p 0) (d5CechCentralD D p 1) (d5CechCentralD D p 2))
+      (d5CechCentralKoszul D p).F:=by
+  let E:=d5CentralCechQuotientEquiv D p
+  have h j (x:d5RawCentralQuotient p):d5CechCentralD D p j (E x)=E (d5RawCentralD p j x):=by
+    change E (d5RawCentralD p j (E.symm (E x)))=_
+    rw [E.symm_apply_apply]
+  exact d5KoszulH1_equiv _ _ _ _ _ _ E (h 0) (h 1) (h 2) (d5RawCentral_bottom p)
+
+private abbrev d5CechCentralH2 (D:d5CentralCechFrameData I) (p:PV):=
+  d5CohomModule (d5CechCentralKoszul D p).F (d5CechCentralKoszul D p).G (d5CechCentral_sq D p)
+
+private def d5CechCentralH2Comparison (D:d5CentralCechFrameData I) (p:PV):
+    d5CechCentralH2 D p≃ₗ[d5CoeffGerm p]d5ActualSixQuotientH2 p:=
+  ((d5CechCentralKoszulEquiv D p).symm.cohom (d5CechCentral_sq D p) (d5RawCentral_sq p)).trans
+    (d5RawCentralH2Comparison p)
+
+end ActualCechCentralDifferential
+
 end
 end TruthMines.Results.WeakSemiregularityObstruction
