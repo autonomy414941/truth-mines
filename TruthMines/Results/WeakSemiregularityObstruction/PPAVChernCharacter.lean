@@ -3380,8 +3380,17 @@ theorem ppavEtaEvenClass_sum {g : ℕ} (hg : 3 ≤ g) :
       torusSmoothDeRhamClass L₀ 2 (ppavEtaHodgeForm hg 2).covector =
     torusSmoothDeRhamClass L₀ 2 (ppavThetaHodgeForm hg).covector +
       torusSmoothDeRhamClass L₀ 2 (ppavThetaHodgeForm hg).covector
-  rw [← map_add, ← map_add, ← map_add, ← Fin.sum_univ_three,
-    ppavEtaHodgeForm_sum_covector, two_smul]
+  have he := ppavEtaHodgeForm_sum_covector hg
+  rw [Fin.sum_univ_three] at he
+  rw [← map_add, ← map_add, ← map_add, he]
+  have hc : (2 : ℝ) • (ppavThetaHodgeForm hg).covector =
+      (ppavThetaHodgeForm hg).covector + (ppavThetaHodgeForm hg).covector := by
+    ext v
+    simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.add_apply,
+      Complex.real_smul]
+    push_cast
+    ring
+  exact congrArg (torusSmoothDeRhamClass L₀ 2) hc
 
 theorem ppavThetaSubEta_evenClass {g : ℕ} (hg : 3 ≤ g) (d : Fin 3) :
     let L₀ := (ppavPeriodData g).L₀
