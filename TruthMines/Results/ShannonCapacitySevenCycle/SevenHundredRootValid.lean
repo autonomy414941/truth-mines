@@ -1,0 +1,18 @@
+module
+
+public import TruthMines.Results.ShannonCapacitySevenCycle.GrammarSoundness
+public import TruthMines.Results.ShannonCapacitySevenCycle.SevenHundredRootData
+import TruthMines.Results.ShannonCapacitySevenCycle.SevenHundredRootCert
+import TruthMines.Results.ShannonCapacitySevenCycle.QuadragesimalMixedValid
+import TruthMines.Results.ShannonCapacitySevenCycle.SixHundredSixtyChainValid
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem sevenHundredRoot_valid : ValidShape 700 1 sevenHundredRootSizes sevenHundredRootSepByA :=
+  validShape_of_directProduct (by decide) quadragesimalMixed_valid sixHundredSixtyChain_valid sevenHundredRoot_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle

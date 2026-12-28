@@ -52,7 +52,7 @@ expect_stderr_contains = ["two terms may collide in a union"]
 id = "cross-decomposition-700"
 summary = "Cross-decomposition 700-coordinate packing (101,326 merged rectangles / 177,370 atomic 12-tuples) certifying Theta(C_7) > 3.258840783182449645800016987965."
 tier = "standard"
-lean_reduction = ["TruthMines.ShannonCapacitySevenCycle.MainTheorem"]
+lean_reduction = ["TruthMines.Results.ShannonCapacitySevenCycle.MainTheorem"]
 
 [[claims.inputs]]
 path = "physical-grammar.json.gz"

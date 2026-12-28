@@ -1,0 +1,18 @@
+module
+
+public import TruthMines.Results.ShannonCapacitySevenCycle.GrammarSoundness
+public import TruthMines.Results.ShannonCapacitySevenCycle.FiftyFiveCrossData
+import TruthMines.Results.ShannonCapacitySevenCycle.FiftyFiveCrossCert
+import TruthMines.Results.ShannonCapacitySevenCycle.DecicPrimaryValid
+import TruthMines.Results.ShannonCapacitySevenCycle.FortyFiveBridgeValid
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem fiftyFiveCross_valid : ValidShape 55 20 fiftyFiveCrossSizes fiftyFiveCrossSepByA :=
+  validShape_of_directProduct (by decide) fortyFiveBridge_valid decicPrimary_valid fiftyFiveCross_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle
