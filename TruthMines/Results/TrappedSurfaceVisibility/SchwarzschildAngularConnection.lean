@@ -82,12 +82,12 @@ theorem metricForm_pair_smooth {x : V₄} (hx : x ∈ domain) (u v : V₄) :
     (contDiffAt_const.add (h1.div hrad (radius_pos hx).ne'))).mul
     (contDiffAt_const.add (h2.div hrad (radius_pos hx).ne')))
 
-/-- Angular derivative of the metric tensor; the linear vanishing
-of dt+dr on the angular vector removes all other terms. -/
-theorem metricForm_angular_rate {x : V₄} (hx : x ∈ domain) (z w ν : V₄)
-    (hw0 : w 0=0) (hwR : radialCovector x w=0) :
+/-- Full Cartesian directional derivative of the actual metric. -/
+theorem metricForm_full_rate {x : V₄} (hx : x ∈ domain) (z w ν : V₄) :
     fderiv ℝ (fun y=>metricForm y w ν) x z =
-      (radius x)⁻¹ * (spatialDot z w/radius x) * (ν 0+radialCovector x ν) := by
+      -(radialCovector x z)/(radius x)^2*(w 0+radialCovector x w)*(ν 0+radialCovector x ν) +
+      (radius x)⁻¹*((spatialDot z w-radialCovector x z*radialCovector x w)/radius x)*(ν 0+radialCovector x ν) +
+      (radius x)⁻¹*(w 0+radialCovector x w)*((spatialDot z ν-radialCovector x z*radialCovector x ν)/radius x) := by
   have hline : HasDerivAt (fun s : ℝ=>x+s • z) z 0 := by
     simpa only [id_eq,one_smul] using ((hasDerivAt_id (0:ℝ)).smul_const z).const_add x
   have hD₀ : HasFDerivAt (fun y=>metricForm y w ν) (fderiv ℝ (fun y=>metricForm y w ν) x)
@@ -111,7 +111,18 @@ theorem metricForm_angular_rate {x : V₄} (hx : x ∈ domain) (z w ν : V₄)
     rfl
   rw [heq] at hD
   have hv := hD.unique h
-  simpa only [Pi.inv_apply,Pi.mul_apply,Pi.add_apply,zero_smul,add_zero,hw0,hwR,zero_add,mul_zero,zero_mul,sub_zero] using hv
+  simp only [Pi.inv_apply,Pi.mul_apply,Pi.add_apply,zero_smul,add_zero,zero_add] at hv
+  rw [hv]
+  field_simp [(radius_pos hx).ne']
+
+/-- Angular derivative of the metric tensor; the linear vanishing
+of dt+dr on the angular vector removes all other terms. -/
+theorem metricForm_angular_rate {x : V₄} (hx : x ∈ domain) (z w ν : V₄)
+    (hw0 : w 0=0) (hwR : radialCovector x w=0) :
+    fderiv ℝ (fun y=>metricForm y w ν) x z =
+      (radius x)⁻¹ * (spatialDot z w/radius x) * (ν 0+radialCovector x ν) := by
+  rw [metricForm_full_rate hx z w ν,hw0,hwR]
+  ring
 
 theorem coordinate_field (p q : domain) (u : V₄) :
     AtlasChart.field (chartAt V₄ p) u q=u := by
