@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumHarmonicContinuation.Statement
-public import TruthMines.VacuumShrinkingEndContinuation.PointwiseBootstrap
+public import TruthMines.Results.VacuumShrinkingEndContinuation.PointwiseBootstrap
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.VacuumHarmonicContinuation.InnerRates
 public import TruthMines.Results.VacuumCumulativeContinuation.Bridge
-import TruthMines.VacuumShrinkingEndContinuation.MaximalityTransfer
+import TruthMines.Results.VacuumShrinkingEndContinuation.MaximalityTransfer
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

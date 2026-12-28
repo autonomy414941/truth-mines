@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import TruthMines.DegenerateErgoregionKillingExtension.TwistAndErgosurface4
+public import TruthMines.Results.DegenerateErgoregionKillingExtension.TwistAndErgosurface4
 public import TruthMines.Results.SmoothExtremalKerrUniqueness.Defs
 
 /-!

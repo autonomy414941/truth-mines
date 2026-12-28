@@ -664,7 +664,7 @@ stability in a specified spherical scalar-field topology.
 Our question concerns a smooth **vacuum** interior.
 The [earlier directional result](../VacuumSimilarityRigidity/README.md)
 would require transverse control through the whole layer as input.
-The [shrinking-end theorem](../../VacuumShrinkingEndContinuation/README.md)
+The [shrinking-end theorem](../VacuumShrinkingEndContinuation/README.md)
 proves actual continuation assuming controlled ADM geometry and a
 small logarithmic mean square of the scaled slice maximum of normal
 deformation. A weighted $q^{1/4}|A|$ bound still allows an arbitrarily

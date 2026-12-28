@@ -19,7 +19,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import TruthMines.Core.Geometry.Lorentzian.AtlasReference
 public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.GlobalMaximum
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.Statement
-public import TruthMines.StrongCosmicCensorship.ReflectionExtension
+public import TruthMines.Results.StrongCosmicCensorship.ReflectionExtension
 
 /-!
 # Base Geometry and Raychaudhuri-Balanced Profiles for the Spherical Spin-`2` `W^{1,1}_loc` Witness
