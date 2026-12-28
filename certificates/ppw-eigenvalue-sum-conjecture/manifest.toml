@@ -7,10 +7,10 @@ id = "planar-ppw-barta-cover"
 summary = "Certifies PlanarPPWBartaCoverHolds across all 9 rational slabs covering h in [0, 1] (Slab 0 O(h^2)-divided disk regime [0, 36/200], Slabs 1-5 disk Barta slabs [36/200, 170/200], and Slabs 6-8 elongated ellipse Barta slabs [170/200, 200/200]) via independent C++20 IEEE-754 directed-rounding and 128-bit Python FLINT/Arb 2nd-order Taylor verifiers, discharging planar_ppw_eigenvalue_sum_conjecture and PlanarPaynePolyaWeinbergerDiskSumConjecture."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.PPWEigenvalueSumConjecture.CertificateData.PlanarPPWBartaCoverHolds",
-  "TruthMines.PPWEigenvalueSumConjecture.AnisotropicBartaReduction.anisotropic_barta_energy_le_of_certificate",
-  "TruthMines.PPWEigenvalueSumConjecture.Main.planar_ppw_eigenvalue_sum_conjecture",
-  "TruthMines.PPWEigenvalueSumConjecture.Main.planarPaynePolyaWeinbergerDiskSumConjecture_of_certificate",
+  "TruthMines.Results.PPWEigenvalueSumConjecture.CertificateData.PlanarPPWBartaCoverHolds",
+  "TruthMines.Results.PPWEigenvalueSumConjecture.AnisotropicBartaReduction.anisotropic_barta_energy_le_of_certificate",
+  "TruthMines.Results.PPWEigenvalueSumConjecture.Main.planar_ppw_eigenvalue_sum_conjecture",
+  "TruthMines.Results.PPWEigenvalueSumConjecture.Main.planarPaynePolyaWeinbergerDiskSumConjecture_of_certificate",
 ]
 
 [[claims.inputs]]

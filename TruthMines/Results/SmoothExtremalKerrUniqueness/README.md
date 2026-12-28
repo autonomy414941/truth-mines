@@ -4,7 +4,7 @@ Lean 4 formalization (`Statement.lean`, `Solution.lean`, and supporting proof mo
 smooth (`C^∞`, without real analyticity) uniqueness of 4D asymptotically flat stationary
 pure-vacuum (`Ric(g) = 0`, `Λ = 0`) rotating degenerate (`κ = 0`) black hole exteriors under
 orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing collar, building on
-`TruthMines.DegenerateErgoregionKillingExtension` and
+`TruthMines.Results.DegenerateErgoregionKillingExtension` and
 `TruthMines.Core.Geometry.Lorentzian.Ernst.{ErnstEquations,MazurDivergence}`.
 
 ## Closest Known Literature & Exact Mathematical Delta
@@ -46,7 +46,7 @@ orthogonal nontrapping (`NT`) and a two-sided smooth `2π`-periodic Killing coll
 ## Pure-`C^∞` Two-Stage Proof Architecture
 
 1. **Stage I — Pure-`C^∞` Global Exterior Rotational Symmetry (`GlobalSmoothExteriorAxisymmetry4`)**:
-   - Starts from `TruthMines.DegenerateErgoregionKillingExtension.degenerate_collar_ergoregion_killing_extension`,
+   - Starts from `TruthMines.Results.DegenerateErgoregionKillingExtension.degenerate_collar_ergoregion_killing_extension`,
      providing the smooth `2π`-periodic Killing extension `(G.Z, G.Φ)` across a connected open
      neighborhood `G.W_ext` of `S.closedErgoregion = {g(T, T) ≥ 0}` and local timelike Killing
      coverage `(V_p, K_p)` at every `p ∈ E`.

@@ -2,8 +2,8 @@
 module
 
 public import Mathlib.Analysis.Calculus.MeanValue
-public import TruthMines.DegenerateErgoregionKillingExtension.Calculus4
-public import TruthMines.DegenerateErgoregionKillingExtension.TwistPotentialAndCircularity4
+public import TruthMines.Results.DegenerateErgoregionKillingExtension.Calculus4
+public import TruthMines.Results.DegenerateErgoregionKillingExtension.TwistPotentialAndCircularity4
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.ClosedQuasiHorizonExclusion
 
 /-!

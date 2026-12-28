@@ -3,7 +3,7 @@
 Explicit independent-set packings in $C_7^{\boxtimes 700}$ built over the same physical building blocks (`physical-grammar.json.gz`) and three-rule grammar (`letter`, `product`, `mixed`), certifying strict 30-decimal-place lower bounds on the Shannon capacity $\Theta(C_7)$:
 
 - **Rectangle repacking (`rectangle-repacking-700`)**: `terminal-grammar.json.gz` (97,772 rectangles), verified by `verify_rectangle_code.py`, certifying $\Theta(C_7) > 3.258840763059353409471577589461$.
-- **Cross-decomposition packing (`cross-decomposition-700`)**: `cross-decomposition-grammar.json.gz` (101,326 merged suffix-DAG rectangles / 177,370 atomic 12-tuples), verified by `verify_cross_decomposition_code.py` and linked to the Lean reduction `TruthMines.ShannonCapacitySevenCycle.MainTheorem`, certifying $\Theta(C_7) > 3.258840783182449645800016987965$.
+- **Cross-decomposition packing (`cross-decomposition-700`)**: `cross-decomposition-grammar.json.gz` (101,326 merged suffix-DAG rectangles / 177,370 atomic 12-tuples), verified by `verify_cross_decomposition_code.py` and linked to the Lean reduction `TruthMines.Results.ShannonCapacitySevenCycle.MainTheorem`, certifying $\Theta(C_7) > 3.258840783182449645800016987965$.
 
 ## Contents
 
