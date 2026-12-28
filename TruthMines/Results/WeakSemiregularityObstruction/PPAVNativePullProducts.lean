@@ -146,16 +146,6 @@ private theorem ttNativePull_conj_mul (x : X) (M N : Matrix (Fin 4) (Fin 4) ℂ)
     _=ttPullU hg x*M*(ttPullV hg x*ttPullU hg x)*N*ttPullV hg x := by simp only [Matrix.mul_assoc]
     _=_ := by rw [ttPull_VU,Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
-private theorem ttNativePull_eval_mul {k l : ℕ} (η : RawEndForm L₃ E₃ k) (ξ : RawEndForm L₃ E₃ l)
-    (x : X) (u : Fin k→PV) (w : Fin l→PV) :
-    ttPullU hg x*(nativeEndMatrix L₃ E₃ (ttPullCentralPoint hg x) (ttPullCentralPoint hg x)
-        (η (ttPullCentralPoint hg x) (pr ∘ u))*
-      nativeEndMatrix L₃ E₃ (ttPullCentralPoint hg x) (ttPullCentralPoint hg x)
-        (ξ (ttPullCentralPoint hg x) (pr ∘ w)))*ttPullV hg x=
-      nativeEndMatrix L₀ E x x (ttNativePull hg η x u)*
-      nativeEndMatrix L₀ E x x (ttNativePull hg ξ x w) := by
-  rw [ttNativePull_eval hg η x u,ttNativePull_eval hg ξ x w,ttNativePull_conj_mul]
-
 private def ttConjLM (x : X) : Matrix (Fin 4) (Fin 4) ℂ→ₗ[ℂ]Matrix (Fin 4) (Fin 4) ℂ where
   toFun M := ttPullU hg x*M*ttPullV hg x
   map_add' M N := by rw [Matrix.mul_add,Matrix.add_mul]

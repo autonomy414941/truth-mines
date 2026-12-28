@@ -87,14 +87,6 @@ private theorem ttAddDiff {M : Type*} [AddCommGroup M] {a b c : M}
 private theorem ttDiffCancel {M : Type*} [AddCommGroup M] (a b c : M) :
     a-b=(a-c)-(b-c) := by abel
 
-private def ttNativePullLM (k : ℕ) : RawEndForm L₃ E₃ k→ₗ[ℂ]RawEndForm L₀ E k where
-  toFun := ttNativePull hg
-  map_add' := ttNativePull_linear_add hg
-  map_smul' a F := ttNativePull_linear_smul hg a F
-
-private theorem ttNativePullLM_apply {k : ℕ} (F : RawEndForm L₃ E₃ k) :
-    ttNativePullLM hg k F=ttNativePull hg F := rfl
-
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 1500000 in
 private theorem ttAtDiff_D {ι:Type} [Fintype ι] [DecidableEq ι] (c : d4WitnessCharts hg ι) (z : PV) :
