@@ -18,7 +18,7 @@ def frameLay5 {m n : ℕ}
     (T : IKTensor5 (m+1)) (U : IKTensor5 n) (k : Fin 5) (i : Fin (m+n) → Fin 5) : ℝ :=
   frameContractLayout5 p (q ∘ finSumFinEquiv) T U k i
 
-private lemma frameTensor_lay5 {m n : ℕ}
+theorem frameTensor_lay5 {m n : ℕ}
     (F : Matrix (Fin 5) (Fin 5) ℝ) (hF : F.det ≠ 0)
     (p : Fin (m+1) → Fin (m+1)) (q : Fin (m+n) → Fin (m+n))
     (hp : Function.Bijective p) (hq : Function.Bijective q)
@@ -28,7 +28,7 @@ private lemma frameTensor_lay5 {m n : ℕ}
   frameTensor_contractLayout5 F hF p hp (q ∘ finSumFinEquiv)
     (hq.comp finSumFinEquiv.bijective) T U k i
 
-private lemma frameLay_eval5 {m n : ℕ}
+theorem frameLay_eval5 {m n : ℕ}
     (p : Fin (m+1) → Fin (m+1)) (q : Fin (m+n) → Fin (m+n))
     (T : IKTensor5 (m+1)) (U : IKTensor5 n) (k : Fin 5) (i : Fin (m+n) → Fin 5)
     {a : Fin 5 → Fin (m+1) → Fin 5} {b : Fin n → Fin 5}
@@ -407,7 +407,7 @@ theorem ikFramePDR5_apply (P : IKTensor5 2) (R : IKTensor5 4) (k : Fin 5) (i : F
 private lemma abs_sub_two5 (a b : ℝ) : |a-b| ≤ |a|+|b| := by
   simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
 
-private lemma frameLay_abs_le5 {m n : ℕ}
+theorem frameLay_abs_le5 {m n : ℕ}
     (p : Fin (m+1) → Fin (m+1)) (q : Fin (m+n) → Fin (m+n))
     (T : IKTensor5 (m+1)) (U : IKTensor5 n) (k : Fin 5) (i : Fin (m+n) → Fin 5)
     {a b : ℝ} (ha : 0 ≤ a)
