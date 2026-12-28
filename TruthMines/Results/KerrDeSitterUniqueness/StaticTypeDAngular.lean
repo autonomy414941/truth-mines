@@ -17,8 +17,9 @@ open TruthMines.Results.KerrDeSitterUniqueness.RawCircular
 namespace TruthMines.Results.KerrDeSitterUniqueness.StaticTypeD
 open TypeD
 
-variable (S:Space)(P:ReducedConformalRouthianPackage S)(hJ:P.J=0)(hλ:P.lam=(fun _=>0))
+variable (S:Space)(P:ReducedConformalRouthianPackage S)(hJ:P.J=0)(hlam:P.lam=(fun _=>0))
 
+include hJ hlam in
 theorem angular_rigidity (T:Transport S P){c d k:ℝ}(k0:k≠0)
     (h:∀p∈Exterior,S.μ⁻¹*orbD 0 (R S) p= -c*R S p*S.U p ∧
       orbD 1 (R S) p= -d*R S p*S.V p)
@@ -28,7 +29,7 @@ theorem angular_rigidity (T:Transport S P){c d k:ℝ}(k0:k≠0)
   have Ks:ContDiff ℝ ∞ K:=(contDiff_const.mul ((R_smooth S).comp (contDiff_const.prodMk contDiff_id))).sub contDiff_const
   have K_eq(y:ℝ)(hy:y∈Ioo 0 Real.pi):K y=K2 S y:=by
     unfold K
-    linarith [curvature_sum S P hJ hλ T h e (Real.pi/2,y) ⟨mid_in.1,hy⟩]
+    linarith [curvature_sum S P hJ hlam T h e (Real.pi/2,y) ⟨mid_in.1,hy⟩]
   have g2(y:ℝ)(hy:y∈Ioo 0 Real.pi):deriv (deriv (g S)) y= -K y*g S y:=by
     rw [K_eq y hy]
     unfold K2
@@ -37,7 +38,7 @@ theorem angular_rigidity (T:Transport S P){c d k:ℝ}(k0:k≠0)
     have p:(Real.pi/2,y)∈Exterior:=⟨mid_in.1,hy⟩
     have D:=((sliceY_hasDeriv (R_smooth S) (Real.pi/2) y).const_mul (6*k)).sub_const (K1 S (Real.pi/2))
     have H:6*k*orbD 1 (R S) (Real.pi/2,y)= -6*k*d*g S y:=by
-      rw [(h _ p).2,←(norm_separation S P hJ hλ T _ p).2]
+      rw [(h _ p).2,←(norm_separation S P hJ hlam T _ p).2]
       ring
     rwa [H] at D
   let W:=fun y=>deriv (g S) y^2+K y*(g S y)^2
@@ -49,7 +50,7 @@ theorem angular_rigidity (T:Transport S P){c d k:ℝ}(k0:k≠0)
       rw [←g2 y hy]
       exact (ds.differentiable (by simp) y).hasDerivAt
     have f:HasDerivAt W _ y:=(b.pow 2).add ((Kd y hy).mul (a.pow 2))
-    convert f using 1 <;> ring
+    convert f using 1; ring
   have W0:W 0=1:=by unfold W;rw [(g_ends S).1,(g_end_rates S).1];norm_num
   have Wπ:W Real.pi=1:=by unfold W;rw [(g_ends S).2,(g_end_rates S).2];norm_num
   have hc:Continuous (fun y=>-6*k*d*(g S y)^3):=continuous_const.mul ((g_smooth S).continuous.pow 3)
@@ -76,16 +77,17 @@ theorem angular_rigidity (T:Transport S P){c d k:ℝ}(k0:k≠0)
   have hd:EqOn (deriv (g S)) (fun y=>A*Real.cos y) (Ioo 0 Real.pi):=by
     intro y hy
     have ev:g S=ᶠ[𝓝 y] fun z=>A*Real.sin z:=by
-      filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz using hA (Ioo_subset_Icc_self hz)
+      filter_upwards [isOpen_Ioo.mem_nhds hy] with z hz using hA z (Ioo_subset_Icc_self hz)
     rw [ev.deriv_eq,((Real.hasDerivAt_sin y).const_mul A).deriv]
   have hdc:EqOn (deriv (g S)) (fun y=>A*Real.cos y) (Icc 0 Real.pi):=
     hd.of_subset_closure ds.continuous.continuousOn (continuous_const.mul Real.continuous_cos).continuousOn
       Ioo_subset_Icc_self (by rw [closure_Ioo Real.pi_pos.ne])
   have A1:A=1:=by
     have E:=hdc (show (0:ℝ)∈Icc 0 Real.pi from ⟨le_rfl,Real.pi_pos.le⟩)
+    change deriv (g S) 0=A*Real.cos 0 at E
     rw [(g_end_rates S).1,Real.cos_zero,mul_one] at E
     exact E.symm
-  exact ⟨d0,fun y hy=>by simpa [A1] using hA hy⟩
+  exact ⟨d0,fun y hy=>by simpa [A1] using hA y hy⟩
 
 def radius (x:ℝ):ℝ:=Real.exp (S.a (x,Real.pi/2))
 theorem radius_smooth:ContDiff ℝ ∞ (radius S):=
@@ -104,6 +106,7 @@ theorem a_separated {c d:ℝ}
     (fun y hy=>(Z y hy).differentiableAt.differentiableWithinAt) (fun y hy=>(Z y hy).deriv)
   exact (hk p.2 hp.2).trans (hk (Real.pi/2) mid_in.2).symm
 
+include hJ hlam in
 theorem separated_metric (T:Transport S P){c d:ℝ}
     (h:∀p∈Exterior,S.μ⁻¹*orbD 0 (R S) p= -c*R S p*S.U p ∧
       orbD 1 (R S) p= -d*R S p*S.V p)(d0:d=0)
@@ -112,7 +115,7 @@ theorem separated_metric (T:Transport S P){c d:ℝ}
       S.U p=radius S p.1*f S p.1 ∧ S.V p=radius S p.1*Real.sin p.2:=by
   have a:=a_separated S h d0 p hp
   have es:Real.exp (S.a p)=radius S p.1:=by unfold radius; rw [a]
-  obtain ⟨u,v⟩:=norm_separation S P hJ hλ T p hp
+  obtain ⟨u,v⟩:=norm_separation S P hJ hlam T p hp
   refine ⟨es,?_,?_⟩
   · rw [←es,←u]
     unfold R

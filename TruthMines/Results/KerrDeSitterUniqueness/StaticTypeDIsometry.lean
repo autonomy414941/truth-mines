@@ -21,6 +21,7 @@ variable (P:ReducedConformalRouthianPackage S)(hJ:P.J=0)
 
 def shift:ℝ:=S.drag mid
 
+include A in
 theorem source_metric (q:Vec4)(hq:q∈exteriorRectDomain4):
     S.metric4 q=circularMetricSqMat4 ((lapse S (q 2))^2)
       ((radius S (q 2)*Real.sin (q 3))^2) (shift S) ((radius S (q 2))^2*S.μ^2)
@@ -32,6 +33,7 @@ theorem source_metric (q:Vec4)(hq:q∈exteriorRectDomain4):
   rw [A.U_eq p hp,A.V_eq p hp,A.shift_eq p hp,two_mul,Real.exp_add,A.exp_a p hp,←sq]
   rfl
 
+include A in
 theorem closed_area_density (p:OrbitPlane)(hp:p∈closedOrbitRect2):
     S.V p*Real.exp (S.a p)=(radius S p.1)^2*Real.sin p.2:=by
   have lhs:Continuous (fun p:OrbitPlane=>S.V p*Real.exp (S.a p)):=
@@ -41,11 +43,13 @@ theorem closed_area_density (p:OrbitPlane)(hp:p∈closedOrbitRect2):
   have e:EqOn (fun p:OrbitPlane=>S.V p*Real.exp (S.a p))
       (fun p:OrbitPlane=>(radius S p.1)^2*Real.sin p.2) Exterior:=by
     intro p hp
+    change S.V p*Real.exp (S.a p)=(radius S p.1)^2*Real.sin p.2
     rw [A.V_eq p hp,A.exp_a p hp]
     ring
   have cl:closure Exterior=closedOrbitRect2:=by unfold Exterior closedOrbitRect2; rw [closure_prod_eq,closure_Ioo Real.pi_pos.ne]
   exact e.of_subset_closure lhs.continuousOn rhs.continuousOn (cl ▸ subset_closure) (cl ▸ subset_rfl) hp
 
+include A in
 theorem areas : S.horizonAreaLeft=4*Real.pi*(radius S 0)^2 ∧
     S.horizonAreaRight=4*Real.pi*(radius S Real.pi)^2:=by
   have eval(x:ℝ)(hx:x∈Icc 0 Real.pi):
@@ -57,6 +61,7 @@ theorem areas : S.horizonAreaLeft=4*Real.pi*(radius S 0)^2 ∧
     ring
   exact ⟨eval 0 ⟨le_rfl,Real.pi_pos.le⟩,eval Real.pi ⟨Real.pi_pos.le,le_rfl⟩⟩
 
+include A hJ in
 theorem sds_area_invariants(c0:c≠0):
     S.horizonAreaLeft≠S.horizonAreaRight ∧
     min S.horizonAreaLeft S.horizonAreaRight=(sdsModel S A P hJ c0).blackHoleArea ∧
@@ -87,6 +92,7 @@ theorem sds_area_invariants(c0:c≠0):
     · have e:4*Real.pi*(radius S Real.pi)^2≤4*Real.pi*(radius S 0)^2:=mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
       rw [max_eq_left h,max_eq_left e];ring
 
+include A hJ in
 theorem sds_target (c0:c≠0)(q:Vec4)(hq:q∈exteriorRectDomain4):
     kerrDeSitterMetric4 (sdsModel S A P hJ c0)
       (coordMap |c|⁻¹ (shift S) (radius S) Real.cos q)=
@@ -113,8 +119,11 @@ theorem sds_target (c0:c≠0)(q:Vec4)(hq:q∈exteriorRectDomain4):
     ((r^2+0^2*co^2)/((1-co^2)*(1+S.Λ/3*0^2*co^2)))=_
   rw [D,trig]
   norm_num [kdsXiScalar]
-  congr 1 <;> field_simp [r0,l0,c0,si0] <;> ring
+  congr 1 <;> field_simp [r0,l0,c0,si0] <;> try ring
+  change 1=L^2*L⁻¹^2
+  field_simp [l0]
 
+include A hJ in
 theorem sds_pullback(c0:c≠0)(q:Vec4)(hq:q∈exteriorRectDomain4):
     pullbackSym2_4 (coordMap |c|⁻¹ (shift S) (radius S) Real.cos)
       (kerrDeSitterMetric4 (sdsModel S A P hJ c0)) q=S.metric4 q:=by
@@ -130,8 +139,9 @@ theorem sds_pullback(c0:c≠0)(q:Vec4)(hq:q∈exteriorRectDomain4):
   have abs0:|c|≠0:=abs_ne_zero.mpr c0
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pow_two] <;>
-    field_simp [c0,abs0,l0,s0] <;> nlinarith [sq_abs c]
+    field_simp [c0,abs0,l0,s0]; nlinarith [sq_abs c]
 
+include A hJ in
 theorem sds_isometry(c0:c≠0):
     Nonempty (IsEquivariantlyIsometricToKerrDeSitter4 S (sdsModel S A P hJ c0)):=by
   have H:=static_isometry S |c|⁻¹ (shift S) (rb S) (rc S) (inv_pos.mpr (abs_pos.mpr c0))
@@ -143,6 +153,7 @@ theorem sds_isometry(c0:c≠0):
   rw [e] at H
   exact H
 
+include A hJ in
 theorem nariai_area_invariants(c0:c=0):
     S.horizonAreaLeft=(staticNariaiModel S).horizonArea ∧ S.horizonAreaRight=(staticNariaiModel S).horizonArea:=by
   obtain ⟨L,R⟩:=areas S A
@@ -151,6 +162,7 @@ theorem nariai_area_invariants(c0:c=0):
   have e:=zero_radius_scale S A P hJ c0
   constructor <;> norm_num <;> field_simp [S.Λ_pos.ne'] <;> nlinarith
 
+include A hJ in
 theorem nariai_target (c0:c=0) (s B:ℝ)(q:Vec4)(hq:q∈exteriorRectDomain4):
     kerrNariaiMetric4 (staticNariaiModel S) (coordMap s B id Real.cos q)=
       circularMetricSqMat4 (S.Λ*(Real.sin (q 2))^2)
@@ -162,8 +174,10 @@ theorem nariai_target (c0:c=0) (s B:ℝ)(q:Vec4)(hq:q∈exteriorRectDomain4):
   have hs:Real.sin (q 3)≠0:=(Real.sin_pos_of_pos_of_lt_pi hq.2.1 hq.2.2).ne'
   unfold kerrNariaiMetric4
   norm_num [staticNariaiModel,coordMap,trig,hr]
-  congr 1 <;> field_simp [S.Λ_pos.ne',hs] <;> ring
+  congr 1 <;> field_simp [S.Λ_pos.ne',hs]
+  exact (zero_radius_scale S A P hJ c0).symm
 
+include A hJ in
 theorem nariai_pullback(c0:c=0){L:ℝ}(hL:∀x∈Icc 0 Real.pi,lapse S x=L*Real.sin x)
     (q:Vec4)(hq:q∈exteriorRectDomain4):
     pullbackSym2_4 (coordMap (L*radius S 0) (shift S) id Real.cos)
@@ -179,8 +193,10 @@ theorem nariai_pullback(c0:c=0){L:ℝ}(hL:∀x∈Icc 0 Real.pi,lapse S x=L*Real.
   simp only [mul_zero,zero_pow (by decide: (2:ℕ)≠0),add_zero,neg_zero]
   rw [cyclic_diagonal_matrix_pullback,Real.deriv_cos,deriv_id]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_two] <;> field_simp [hs] <;> nlinarith
+  fin_cases i <;> fin_cases j <;> simp [pow_two] <;> field_simp [hs]
+  linear_combination -(L^2*(Real.sin (q 2))^2)*hr
 
+include A hJ in
 theorem nariai_isometry(c0:c=0):
     Nonempty (IsEquivariantlyIsometricToKerrNariai4 S (staticNariaiModel S)):=by
   obtain ⟨_,L,L0,hL⟩:=zero_lapse_sine S A P hJ c0
