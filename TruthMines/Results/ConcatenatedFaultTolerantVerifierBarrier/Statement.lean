@@ -15,7 +15,7 @@ and per-check kernel-exact norm-`1` local check rescalings.
 
 1. **`ABN24` Theorems 4.3 & 4.16 and Open Question 1 (`arXiv:2309.16475v2` §§1, 2.5, 4, 6, 8):**
    - `ABN24` Theorem 4.3 (p. 13) proves that for depth `D = O(log n)` and `δ = O(D^{-0.51})`, any
-     state with parent energy density `≤ δ^{200 D} / (D + 1) = exp(-O(D log D))` is `(1/10)`-close
+     state with parent energy density `≤ δ^{200 D} / (D + 1)` is `(1/10)`-close
      in trace distance on the output column to a `(400 δ^2 D)`-noisy mixed state
      (`adv_{400 δ^2 D}(W)`, `Definition 4.2`), and Theorem 4.16 (p. 24) proves an unnormalized
      parent spectral-gap lower bound `γ ≥ δ^{16(D + 1)} / poly(n D)` for `2`-qubit circuits
@@ -63,13 +63,13 @@ and per-check kernel-exact norm-`1` local check rescalings.
      (`> 9 / 10` on both `accWire` and `repWire`, `traceDistance > 9 / 10`), while `Ψ_no(D)` flips
      `abnHOutSingleBit < 1 / 20` and `abnHOutBlockMaj ≤ exp(-c_exp · 3^{L(D)} · log D)` at parent
      and rescaled-parent energy density `≤ exp(-c_exp · L(D) · log D) = exp(-Ω(α (log D)^2))`.
-     (When `α > 2κ - 1`, `400 δ(D)^2 D` exceeds `1 / M(D)` and allows flipping all `R(D)` output
-     `accWire`s at the final timestep.)
+     (If additionally `δ(D) ≥ c₀ D^{-κ}` for a fixed `c₀ > 0`, then `α > 2κ - 1` permits
+     flipping all `R(D)` output `accWire`s at the final timestep. No such converse follows
+     merely from the one-sided upper bound on `δ(D)`.)
    - **Sub-polynomial and macroscopic spectral-gap regimes (`L(D) = ⌊D / (32 √(log₂ D))⌋` and
-     `L(D) = ⌊D / 32⌋`):** These schedules do **not** cover `ABN24`'s `400 δ^2 D` global noise
-     rate, but drive the **unnormalized** parent and rescaled-parent Rayleigh quotients on
-     `Ψ_no(D) ⊥ ker(abnHParent false)` (whose `2^{R(D) · 27^{L(D)}}`-dimensional ground space is
-     witnessed by the explicit orthonormal family `Ψgs_no D`) down to `exp(-Ω(D √(log D)))` and
+     `L(D) = ⌊D / 32⌋`):** These schedules do not guarantee the matched `ABN24` `400 δ^2 D` global noise
+     rate under the one-sided hypothesis, but drive the **unnormalized** parent and rescaled-parent Rayleigh quotients on
+     `Ψ_no(D) ⊥ ker(abnHParent false)` (with an explicit orthonormal family of `2^{R(D) · 27^{L(D)}}` NO ground states) down to `exp(-Ω(D √(log D)))` and
      `exp(-Ω(D log D))` respectively—matching `ABN24` Theorem 4.16's `exp(-O(κ D log D))` lower
      bound up to exponent constants whenever `c₀ D^{-κ} ≤ δ(D) ≤ C₀ D^{-κ}` (`c₀ > 0`).
 -/
