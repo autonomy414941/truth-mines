@@ -17,7 +17,7 @@ open Finset Sparsification
 def rectSign {d k : ℕ} (i : Fin ((clauseBase (2*d))^k*(2*d))) : Bool :=
   decide (i.val%(2*d)%2=1)
 
-theorem rectSign_incidence {d k : ℕ} (hd : 0 < d) (G : ClauseFamily (Fin d×Bool))
+theorem rectSign_bool_incidence {d k : ℕ} (hd : 0 < d) (G : ClauseFamily (Fin d×Bool))
     (hw : ∀ c∈G,c.card≤k) (i : LiteralIndex G) :
     rectSign (incidenceSlot (k:=k) hd G hw i).val=(familyIncidences G).positive i := by
   have hm : 0 < 2*d := by omega
@@ -80,7 +80,7 @@ theorem truthPrefix_full_iff {d k : ℕ} (hd : 0 < d) (G : ClauseFamily (Fin d×
     rw [hJ,hc] at hcf
     have hje := (factorCode G hw).injective hcf.symm
     have hVar := rectVariable_incidence hd G hw j
-    have hSign := rectSign_incidence hd G hw j
+    have hSign := rectSign_bool_incidence hd G hw j
     rw [hJ] at hVar hSign
     have hTruth := hpair.2
     have hbit : x ((familyIncidences G).variableOf j)=(familyIncidences G).positive j := by
@@ -97,7 +97,7 @@ theorem truthPrefix_full_iff {d k : ℕ} (hd : 0 < d) (G : ClauseFamily (Fin d×
     have hbit := (mem_filter.mp ht).2
     simp only [slotTruth,hactive,Bool.true_and,beq_iff_eq]
     change x (rectVariable hd (incidenceSlot (k:=k) hd G hw j).val)=rectSign (incidenceSlot (k:=k) hd G hw j).val
-    rw [rectVariable_incidence hd G hw j,rectSign_incidence hd G hw j]
+    rw [rectVariable_incidence hd G hw j,rectSign_bool_incidence hd G hw j]
     exact hbit
 
 theorem covers_iff_truthMarkers {d k : ℕ} (hd : 0 < d) (G : ClauseFamily (Fin d×Bool))

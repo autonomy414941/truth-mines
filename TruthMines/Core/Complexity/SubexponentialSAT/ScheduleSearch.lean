@@ -56,6 +56,16 @@ def scheduleCandidate (Q s : ℕ) : Stmt Scalar Buffer :=
 def scheduleCandidateCost (Q s d k dv de : ℕ) : ℕ :=
   tablesComputeCost Q s d k dv de+scheduleTestCost Q s+2
 
+structure SearchFrame (M N : Registers Scalar Buffer) : Prop where
+  scalar : ∀ x,prepStable x→x≠scheduleFound→(∀ j : Fin 9,seedRoles j≠x)→N.scalar x=M.scalar x
+  array : ∀ a,a∉tablesWritten→a≠seedBuffer→N.array a=M.array a
+
+theorem SearchFrame.trans {M N P : Registers Scalar Buffer} (h : SearchFrame M N) (h' : SearchFrame N P) : SearchFrame M P :=
+  ⟨fun x hs hf hc => (h'.scalar x hs hf hc).trans (h.scalar x hs hf hc),fun a ha hc => (h'.array a ha hc).trans (h.array a ha hc)⟩
+
+theorem SearchFrame.ofCursor {M N : Registers Scalar Buffer} (h : RadixMachine.SamePayload seedRoles seedBuffer M N) : SearchFrame M N :=
+  ⟨fun x _ _ hc => h.1 x hc,fun a _ hc => h.2 a hc.symm⟩
+
 theorem scheduleCandidate_run {d k Q s dv de b B : ℕ} (hd : 0<d) (G : ClauseFamily (Fin d×Bool))
     (hDv : d≤2^dv) (hDe : (clauseBase (2*d))^k≤2^de) (hB : ScheduleBounds d k Q s B)
     (hist : List (List ℕ)) (xs : List ℕ) (M : Registers Scalar Buffer)
@@ -63,12 +73,12 @@ theorem scheduleCandidate_run {d k Q s dv de b B : ℕ} (hd : 0<d) (G : ClauseFa
     (hReady : RadixMachine.Ready seedRoles seedBuffer seedTotalLen B 2 (seedPairLength Q s dv de) (seedPairLength Q s dv de) xs M) :
     ∃ N u,u≤scheduleCandidateCost Q s d k dv de ∧ Run B (scheduleCandidate Q s) M N u ∧
       RadixMachine.Ready seedRoles seedBuffer seedTotalLen B 2 (seedPairLength Q s dv de) (seedPairLength Q s dv de) xs N ∧
-      SearchState (Q:=Q) (s:=s) (b:=b) (B:=B) hd G hDv hDe (xs::hist) N := by
+      SearchState (Q:=Q) (s:=s) (b:=b) (B:=B) hd G hDv hDe (xs::hist) N ∧ SearchFrame M N := by
   by_cases hSeen : seenSeed (Q:=Q) (s:=s) (b:=b) hd G hDv hDe hist
   · have hTrue : 0<M.scalar scheduleFound := by simp [h.flag,hSeen]
     have hNew := (seenSeed_cons (Q:=Q) (s:=s) (b:=b) hd G hDv hDe xs hist).mpr (Or.inr hSeen)
     exact ⟨M,2,by unfold scheduleCandidateCost; omega,Run.ifTrue hTrue (Run.skip M),hReady,
-      ⟨h.source,by simp [h.flag,hSeen,hNew],fun _ => h.accepted hSeen⟩⟩
+      ⟨h.source,by simp [h.flag,hSeen,hNew],fun _ => h.accepted hSeen⟩,⟨fun _ _ _ _ => rfl,fun _ _ _ => rfl⟩⟩
   · have hFalse : M.scalar scheduleFound=0 := by simp [h.flag,hSeen]
     obtain ⟨V,t,ht,hV,hVD,hVF,hVT⟩ := tablesCompute_run hd G M h.source hB xs hReady.data.digits hReady.length hReady.data.valid
     obtain ⟨N,u,hu,hN,hND,hNT,hNF,hFound⟩ := scheduleTest_run hd G _ _ V hVD hB hVT
@@ -76,7 +86,7 @@ theorem scheduleCandidate_run {d k Q s dv de b B : ℕ} (hd : 0<d) (G : ClauseFa
     have hEquiv : seenSeed (Q:=Q) (s:=s) (b:=b) hd G hDv hDe (xs::hist) ↔ goodSeed (Q:=Q) (s:=s) (b:=b) hd G hDv hDe xs := by
       rw [seenSeed_cons]
       simp [hSeen]
-    refine ⟨N,1+(t+u),by unfold scheduleCandidateCost; omega,Run.ifFalse hFalse (Run.seq hV hN),hNReady,⟨hND,?_,?_⟩⟩
+    refine ⟨N,1+(t+u),by unfold scheduleCandidateCost; omega,Run.ifFalse hFalse (Run.seq hV hN),hNReady,⟨hND,?_,?_⟩,?_⟩
     · rw [hFound]
       by_cases hg : goodSeed (Q:=Q) (s:=s) (b:=b) hd G hDv hDe xs
       · have hNew := hEquiv.mpr hg
@@ -87,6 +97,8 @@ theorem scheduleCandidate_run {d k Q s dv de b B : ℕ} (hd : 0<d) (G : ClauseFa
         simp only [hNo,ite_false,hNew]
     · intro hNew
       exact ⟨_,_,hNT,hEquiv.mp hNew⟩
+    · exact ⟨fun x hs hf _ => (hNF.scalar x hs hf).trans (hVF.scalar x hs),
+        fun a ha _ => (congrFun hNF.array a).trans (hVF.array a ha)⟩
 
 def scheduleSearch (Q s : ℕ) : Stmt Scalar Buffer :=
   .seq (.set scheduleFound (.constant 0))
@@ -103,12 +115,12 @@ theorem scheduleSearch_run {d k Q s dv de b B : ℕ} (hd : 0<d) (G : ClauseFamil
     (hExist : ∃ xs∈validRadixWords 2 (seedPairLength Q s dv de) (seedPairLength Q s dv de),
       goodSeed (Q:=Q) (s:=s) (b:=b) hd G h.widths.vbound.le h.widths.ebound.le xs) :
     ∃ N u,u≤scheduleSearchCost Q s d k dv de ∧ Run B (scheduleSearch Q s) M N u ∧
-      ScheduleSource (k:=k) G Q s dv de b B N ∧ N.scalar scheduleFound=1 ∧
+      ScheduleSource (k:=k) G Q s dv de b B N ∧ SearchFrame M N ∧ N.scalar scheduleFound=1 ∧
       ∃ vs : Fin d→Fin Q→Fin (2^s),∃ es : Fin ((clauseBase (2*d))^k)→Fin Q→Fin (2^s),
         ScheduleTables hd (show 0<2^s by positivity) G vs es N ∧
         scheduleGood hd (show 0<2^s by positivity) G vs es b := by
   let len := seedPairLength Q s dv de
-  let P hist N := SearchState (Q:=Q) (s:=s) (b:=b) (B:=B) hd G h.widths.vbound.le h.widths.ebound.le hist N
+  let P hist N := SearchState (Q:=Q) (s:=s) (b:=b) (B:=B) hd G h.widths.vbound.le h.widths.ebound.le hist N ∧ SearchFrame M N
   let V := M.setScalar scheduleFound 0
   have hV : Run B (.set scheduleFound (.constant 0)) M V 2 := Run.set M _ _ (Nat.zero_le _)
   have hVD := h.setFound 0 (Nat.zero_le _)
@@ -116,20 +128,24 @@ theorem scheduleSearch_run {d k Q s dv de b B : ℕ} (hd : 0<d) (G : ClauseFamil
     (by decide) hB.boundTwo (by decide) (by decide) V hVD.widths.bounded hVD.widths.length hVD.widths.length
   have hWD := hVD.reframeCursor hWR.data.bounded hWF
   have hStart : P [] W := by
-    refine ⟨hWD,?_,?_⟩
+    refine ⟨⟨hWD,?_,?_⟩,?_⟩
     · rw [hWF.1 scheduleFound (by decide)]
       simp [V,seenSeed]
     · simp [seenSeed]
+    · exact (show SearchFrame M V from ⟨fun _ _ hf _ => Registers.scalar_set_ne _ hf _,fun _ _ _ => rfl⟩).trans (SearchFrame.ofCursor hWF)
   have hStable : ∀ hist V N,RadixMachine.SamePayload seedRoles seedBuffer V N → BoundedLanguage.Bounded B N → P hist V → P hist N := by
     intro hist V N hf hNb hVP
-    refine ⟨hVP.source.reframeCursor hNb hf,(hf.1 _ (by decide)).trans hVP.flag,?_⟩
+    refine ⟨⟨hVP.1.source.reframeCursor hNb hf,(hf.1 _ (by decide)).trans hVP.1.flag,?_⟩,hVP.2.trans (SearchFrame.ofCursor hf)⟩
     intro hs
-    obtain ⟨vs,es,hT,hGood⟩ := hVP.accepted hs
+    obtain ⟨vs,es,hT,hGood⟩ := hVP.1.accepted hs
     exact ⟨vs,es,hT.reframeCursor hf,hGood⟩
   have hBody : ∀ hist xs V,RadixMachine.Ready seedRoles seedBuffer seedTotalLen B 2 len len xs V→P hist V→
       ∃ N u,u≤scheduleCandidateCost Q s d k dv de ∧ Run B (scheduleCandidate Q s) V N u ∧
         RadixMachine.Ready seedRoles seedBuffer seedTotalLen B 2 len len xs N ∧ P (xs::hist) N :=
-    fun hist xs V hr hi => scheduleCandidate_run hd G h.widths.vbound.le h.widths.ebound.le hB hist xs V hi hr
+    by
+      intro hist xs V hr hi
+      obtain ⟨N,u,hu,hN,hNR,hND,hNF⟩ := scheduleCandidate_run hd G h.widths.vbound.le h.widths.ebound.le hB hist xs V hi.1 hr
+      exact ⟨N,u,hu,hN,hNR,⟨hND,hi.2.trans hNF⟩⟩
   have hLenB : len≤B := by dsimp only [len]; rw [← h.widths.length]; exact h.widths.bounded.scalar _
   obtain ⟨N,l,u,_,hList,hu,hN,_,hNP⟩ := RadixMachine.visitExpr_all_framed seedRoles seedBuffer seedTotalLen
     (by decide) B 2 len len (scheduleCandidateCost Q s d k dv de) (by decide) hLenB (scheduleCandidate Q s)
@@ -139,7 +155,7 @@ theorem scheduleSearch_run {d k Q s dv de b B : ℕ} (hd : 0<d) (G : ClauseFamil
     refine ⟨xs,?_ ,hg⟩
     rw [List.mem_reverse,←List.mem_toFinset,hList]
     exact hxs
-  refine ⟨N,2+(t+u),?_,Run.seq hV (Run.seq hW hN),hNP.source,by simp [hNP.flag,hSeen],hNP.accepted hSeen⟩
+  refine ⟨N,2+(t+u),?_,Run.seq hV (Run.seq hW hN),hNP.1.source,hNP.2,by simp [hNP.1.flag,hSeen],hNP.1.accepted hSeen⟩
   unfold scheduleSearchCost
   dsimp only
   dsimp only [len] at ht hu
