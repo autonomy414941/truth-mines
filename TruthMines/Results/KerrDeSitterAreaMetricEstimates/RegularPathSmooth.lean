@@ -150,7 +150,7 @@ theorem isometric_path_regular_acceleration (hμ:0<μ) {F:Fields} {D O:Set Plane
   refine ⟨sm,un,?_⟩
   rw [v.deriv]
   convert DDa using 1
-  apply Prod.ext <;> simp [smul_smul,Prod.smul_fst,Prod.smul_snd,smul_eq_mul] <;> field_simp [b0.ne'] <;> ring
+  apply Prod.ext <;> simp [smul_smul,Prod.smul_fst,Prod.smul_snd,smul_eq_mul] <;> field_simp [b0.ne']
 
 end ConformalNormalChart
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

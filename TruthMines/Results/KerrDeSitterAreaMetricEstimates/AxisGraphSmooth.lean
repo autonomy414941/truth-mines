@@ -65,7 +65,7 @@ def integratedGraphSource (G:Triple→ℝ) (x u:ℝ→ℝ) (y:ℝ):ℝ :=
 /-- Once the graph is C^n, the integral of its rescalings is also C^n
 on exactly the same symmetric interval. The entire compact strip
 maps back into that interval. -/
-theorem integratedGraphSource_regular (n:ℕ) {r:ℝ} (r0:0<r)
+theorem integratedGraphSource_regular (n:ℕ) {r:ℝ} (_r0:0<r)
     {x u:ℝ→ℝ} {G:Triple→ℝ} {Q:Set Triple}
     (hx:ContDiffOn ℝ n x (Ioo (-r) r)) (hu:ContDiffOn ℝ n u (Ioo (-r) r))
     (hG:ContDiffOn ℝ n G Q)

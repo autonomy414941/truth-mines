@@ -16,7 +16,7 @@ open scoped Topology ContDiff Matrix BigOperators
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical
-open Comparison Bochner
+open Comparison OrbitCovectors
 local notation "Plane" => (ℝ × ℝ)
 
 def conformalAcceleration (μ:ℝ)(b:Plane→ℝ)(p V:Plane):Plane:=
@@ -55,14 +55,14 @@ theorem normal_coordinate_geodesic_condition {μ:ℝ}(hm:μ≠0){b θ:Plane→�
     unfold conformalAcceleration
     rw [D]
     norm_num [Fin.sum_univ_two,horizontal_conformal_symbol hm hb,conformalSymbols,N,framePlane]
-    <;> field_simp [hm] <;> ring
+    field_simp [hm]; ring
   · change (fderiv ℝ (fun q=>(N q).2) p) (N p)+_ =0
     rw [Y,ContinuousLinearMap.comp_apply,A]
     change (conformalAcceleration μ b p (N p)).2+_=0
     unfold conformalAcceleration
     rw [D]
     norm_num [Fin.sum_univ_two,horizontal_conformal_symbol hm hb,conformalSymbols,N,framePlane]
-    <;> field_simp [hm] <;> ring
+    field_simp [hm]; ring
 
 /-- The actual family supplies a local optical turning law in the
 original area frame, and the same local angle represents its

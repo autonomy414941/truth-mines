@@ -19,7 +19,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical
-open Bochner
+open OrbitCovectors
 
 def frameD (T : OrbitPlane→CoV) (f:OrbitPlane→ℝ) (q:OrbitPlane) :=
   T q 0*orbitD 0 f q+T q 1*orbitD 1 f q

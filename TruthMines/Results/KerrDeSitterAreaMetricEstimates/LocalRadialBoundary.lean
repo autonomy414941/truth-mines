@@ -46,7 +46,7 @@ theorem reflected_normal_derivative_zero {a:Plane→ℝ} {edge y:ℝ}
 /-- On a small rectangular (max-norm ball) chart the linear normal
 bound is an actual derivative consequence of evenness. -/
 theorem reflection_derivative_bound {a:Plane→ℝ} (ha:ContDiff ℝ ∞ a)
-    {p:Plane} {r B:ℝ} (r0:0<r) (B0:0≤B)
+    {p:Plane} {r B:ℝ} (r0:0<r) (_B0:0≤B)
     (zero:∀y:ℝ,(p.1,y)∈ball p r → orbitD 0 a (p.1,y)=0)
     (second:∀z∈ball p r,‖fderiv ℝ (orbitD 0 a) z‖≤B) :
     ∀z∈ball p r,|orbitD 0 a z|≤B*|z.1-p.1| := by

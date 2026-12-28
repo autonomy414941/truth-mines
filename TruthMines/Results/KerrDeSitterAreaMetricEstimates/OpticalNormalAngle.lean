@@ -96,7 +96,7 @@ theorem smooth_optical_normal_angle {μ:ℝ}(hm:μ≠0){k:Plane→ℝ}{W:Plane�
     rw [hp.2]
     dsimp [b]
     calc (W p).1 = (Real.exp (-k p)*Real.exp (k p))*(W p).1:=by rw [exp,one_mul]
-         _ = _ :=by field_simp [hm] <;> ring
+         _ = _ :=by field_simp [hm]
   · change (W p).2=Real.exp (-k p)*Real.cos (θ p)
     rw [hp.1]
     dsimp [a];linear_combination -(W p).2*exp

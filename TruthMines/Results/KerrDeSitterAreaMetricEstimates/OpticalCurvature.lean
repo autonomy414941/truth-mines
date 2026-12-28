@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.TargetBochner
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.OrbitCovectors
 import Mathlib.Tactic
 
 /-! # The signed optical curvature tensor of the axisymmetric area metric
@@ -18,11 +18,33 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical
-open Bochner
+open OrbitCovectors
 local notation "I₀" => 𝓘(ℝ,SpacetimeModel)
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsManifold I₀ ∞ X]
 
 def rotateCov (μ : ℝ) (u : CoV) (i : OrbitSlot) := if i=0 then μ*u 1 else -μ⁻¹*u 0
+
+private theorem scaled_energy (μ : ℝ) (F : Fields) {p : OrbitPlane}
+    (dV : DifferentiableAt ℝ F.axial p) (v : 0<F.axial p) :
+    energy μ F p*Real.exp (2*F.k p)=
+      2*dot μ (d (logRadius F) p) (d (logRadius F) p)+
+      dot μ (rotationComponent F p) (rotationComponent F p)/2 := by
+  have dw : DifferentiableAt ℝ (logRadius F) p:=dV.log v.ne'
+  have der : HasDerivAt (fun z:ℝ=>2*z) 2 (logRadius F p) := by simpa using (hasDerivAt_id (logRadius F p)).const_mul (2:ℝ)
+  have dA (i : OrbitSlot) : orbitD i (Routhian.logAxial F.axial) p=2*orbitD i (logRadius F) p :=
+    dir_chain (v:=planarBasis i) dw der
+  have dt : conformalDot μ (Routhian.logAxial F.axial) (Routhian.logAxial F.axial) p =
+      4*conformalDot μ (logRadius F) (logRadius F) p := by
+    simp only [dot_forms,dot,d,dA]; ring
+  have eg : Real.exp (-(2*Routhian.logAxial F.axial p)) = ((F.axial p)^4)⁻¹ := by
+    unfold Routhian.logAxial
+    rw [show -(2*(2*Real.log (F.axial p)))= -Real.log ((F.axial p)^4) by rw [Real.log_pow]; push_cast; ring,
+      Real.exp_neg,Real.exp_log (pow_pos v 4)]
+  unfold energy areaScale
+  rw [dt,eg,dot_forms,dot_forms]
+  unfold rotationComponent dot d
+  field_simp [(Real.exp_pos (2*F.k p)).ne',v.ne']
+  ring
 
 private theorem rotate_square {μ : ℝ} (hm : μ≠0) (u : CoV) (i j : OrbitSlot) :
     flatBaseEntry μ i j*dot μ u u-u i*u j=rotateCov μ u i*rotateCov μ u j := by
@@ -58,15 +80,7 @@ theorem tensor_identity {g : PseudoRiemannianMetric I₀ X}
   have K:=area_gaussian_eq P.regular.isOpen S P.interior
   have kr : ContDiffAt ℝ 2 F.k y:=(S.Areg.contDiffAt N).add (V.log nv.ne')
   have R:=horizontal_area_Ricci hm P S (twist_of_isShift shiftEq P.interior) i j
-  have E:=energy_eq_components μ F (V.differentiableAt (by norm_num)) nv
-  have J : dot μ (rotationComponent F y) (rotationComponent F y)=rotationSq μ F y := by
-    unfold rotationSq rotationComponent; rw [dot_forms]; unfold dot d; ring
-  have H : gradSq μ F.k (logRadius F) y*Real.exp (2*F.k y)=dot μ (d (logRadius F) y) (d (logRadius F) y) := by
-    unfold gradSq scale;rw [show -(2:ℝ)*F.k y= -(2*F.k y) by ring,Real.exp_neg,dot_forms]
-    field_simp [(Real.exp_pos (2*F.k y)).ne']
-  have T : spinSq μ F y*Real.exp (2*F.k y)=dot μ (rotationComponent F y) (rotationComponent F y) := by
-    rw [J]; unfold spinSq scale;rw [show -(2:ℝ)*F.k y= -(2*F.k y) by ring,Real.exp_neg]
-    field_simp [(Real.exp_pos (2*F.k y)).ne']
+  have E:=scaled_energy μ F (V.differentiableAt (by norm_num)) nv
   dsimp only at R ⊢
   rw [baseRic_gaussian hm.ne' kr] at R
   change opticalTensor μ F y i j=_
@@ -74,11 +88,11 @@ theorem tensor_identity {g : PseudoRiemannianMetric I₀ X}
              2*d (logRadius F) y i*d (logRadius F) y j-rotationComponent F y i*rotationComponent F y j/2 := by
              unfold opticalTensor; linear_combination -R
        _ = _ := by
-         rw [K,E,conformalBase_entry]
+         rw [K,conformalBase_entry]
          have A:=rotate_square hm.ne' (d (logRadius F) y) i j
          have B:=rotate_square hm.ne' (rotationComponent F y) i j
          dsimp only [y] at *
-         linear_combination 2*flatBaseEntry μ i j*H+flatBaseEntry μ i j*T/2+2*A+B/2
+         linear_combination flatBaseEntry μ i j*E+2*A+B/2
 
 /-- In particular every horizontal tangent, regardless of its direction,
 has nonnegative optical curvature. -/

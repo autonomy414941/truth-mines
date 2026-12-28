@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.AreaHessian
-public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.RotationPotential
 import Mathlib.Tactic
 
 /-! # Curvature of the area metric with its actual circular density -/
@@ -18,6 +17,10 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsMan
 
 /-- Components of j = V⁻² dY, in the actual orbit coordinates. -/
 def rotationComponent (F : Fields) (p : OrbitPlane) (i : OrbitSlot) := orbitD i F.twist p/(F.axial p)^2
+
+/-- Flat conformal norm squared of the rotation one-form V⁻² dY. -/
+private def rotationSq (μ : ℝ) (F : Fields) (p : OrbitPlane) :=
+  conformalDot μ F.twist F.twist p/(F.axial p)^4
 
 private theorem star_complement {μ : ℝ} (hm : μ≠0) (F : Fields) {y : OrbitPlane}
     (hv : F.axial y≠0) (i j : OrbitSlot) :

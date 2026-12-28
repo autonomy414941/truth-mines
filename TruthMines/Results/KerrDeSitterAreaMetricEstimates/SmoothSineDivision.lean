@@ -128,7 +128,7 @@ theorem smooth_sin_quotient_x {f:Plane→ℝ}(hf:ContDiff ℝ ∞ f)
           have q:=Hp z
           rw [h,zero_mul] at q
           exact hzsin q
-        rw [smoothSinQuotientX,if_neg hzsin,Gp z,Hp z]
+        rw [smoothSinQuotientX,ite_eq_right hzsin,Gp z,Hp z]
         exact mul_div_mul_left _ _ x
     exact hreg.congr_of_eventuallyEq E
   · have c:ContDiffAt ℝ ∞ (fun z:Plane=>f z/Real.sin z.1) p:=
@@ -136,7 +136,7 @@ theorem smooth_sin_quotient_x {f:Plane→ℝ}(hf:ContDiff ℝ ∞ f)
     have E:smoothSinQuotientX f=ᶠ[𝓝 p] fun z=>f z/Real.sin z.1:=by
       filter_upwards [(Real.continuous_sin.comp continuous_fst).continuousAt.eventually_ne hp] with z hz
       change Real.sin z.1≠0 at hz
-      rw [smoothSinQuotientX,if_neg hz]
+      rw [smoothSinQuotientX,ite_eq_right hz]
     exact c.congr_of_eventuallyEq E
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

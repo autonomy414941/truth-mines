@@ -19,7 +19,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 
 theorem slope_bound_from_collapsed_endpoint {f g:ℝ→ℝ} {δ B:ℝ}
-    (δ0:0<δ) (B0:0≤B) (dg:∀s∈Ioo 0 δ,HasDerivAt f (g s) s)
+    (_δ0:0<δ) (_B0:0≤B) (dg:∀s∈Ioo 0 δ,HasDerivAt f (g s) s)
     (bound:∀s∈Ioo 0 δ,|g s|≤B)
     (lim:Tendsto f (𝓝[>] (0:ℝ)) (𝓝 0)) :
     ∀s∈Ioo 0 δ,|f s|≤B*s := by
@@ -45,9 +45,9 @@ theorem slope_bound_from_collapsed_endpoint {f g:ℝ→ℝ} {δ B:ℝ}
 Euler–Lagrange equation and the axis distance calibration. No
 longitudinal endpoint value is assumed. -/
 theorem axis_longitudinal_bound {μ c C B s y W x' y' P:ℝ}
-    (hm:0<μ) (c0:0<c) (C0:0<C) (B0:0≤B) (y0:0<y)
-    (s0:0<s) (dhi:s≤C*y^2/2) (wlo:c*y≤W)
-    (unit:W^2*(μ^2*x'^2+y'^2)=1)
+    (hm:0<μ) (c0:0<c) (_C0:0<C) (B0:0≤B) (y0:0<y)
+    (_s0:0<s) (dhi:s≤C*y^2/2) (wlo:c*y≤W)
+    (_unit:W^2*(μ^2*x'^2+y'^2)=1)
     (mom:P=W^2*μ^2*x') (Plim:|P|≤B*s) :
     |x'|≤B*C/(2*c^2*μ^2) := by
   have W0:0<W:=(mul_pos c0 y0).trans_le wlo
@@ -90,7 +90,7 @@ theorem axis_longitudinal_has_limit {x dx:ℝ→ℝ} {δ B:ℝ}
 /-- The unit-speed identity, density vanishing and bounded tangential
 velocity imply a fixed nonzero transverse speed near the endpoint. -/
 theorem axis_transverse_speed {μ W x' y' B:ℝ}
-    (w0:0<W) (B0:0≤B) (xb:|x'|≤B)
+    (w0:0<W) (_B0:0≤B) (xb:|x'|≤B)
     (unit:W^2*(μ^2*x'^2+y'^2)=1)
     (tiny:W* |μ| *B≤1/2) :
     1/2≤W* |y'| := by

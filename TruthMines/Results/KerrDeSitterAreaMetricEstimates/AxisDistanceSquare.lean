@@ -23,7 +23,7 @@ local notation "Plane" => (ℝ × ℝ)
 theorem axis_distance_squared_factor {r:ℝ}(r0:0<r)
     {H:Plane→ℝ}(hH:ContDiff ℝ ∞ H)(evenH:∀x y:ℝ,H (x,-y)=H (x,y))
     {X U η:ℝ→ℝ}(xs:ContDiffOn ℝ ∞ X (Ioo (-r) r))(us:ContDiffOn ℝ ∞ U (Ioo (-r) r))
-    (xeven:Function.Even X)(uodd:Function.Odd U)(u0:U 0=0)(H0:0<H (X 0,0))
+    (xeven:Function.Even X)(uodd:Function.Odd U)(u0:U 0=0)(_H0:0<H (X 0,0))
     (ηlim:Tendsto η (𝓝[>] (0:ℝ)) (𝓝 0))
     (jet:∀s∈Ioo 0 r,HasDerivAt η (s*H (X s,s)/Real.sqrt (1-U s^2)) s):
     ∃A:ℝ→ℝ,ContDiff ℝ ∞ A∧Function.Even A∧A 0=H (X 0,0)/2∧

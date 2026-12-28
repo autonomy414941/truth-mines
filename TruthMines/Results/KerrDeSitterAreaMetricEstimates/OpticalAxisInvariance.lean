@@ -41,7 +41,7 @@ theorem optical_axis_geodesic_stays {μ edge:ℝ}{b:Plane→ℝ}(bs:ContDiff ℝ
   have as:ContDiff ℝ ∞ a:=bs.comp (contDiff_snd.prodMk contDiff_fst)
   have eqD(q:Plane):orbitD 0 a (q.2,q.1)=orbitD 1 b q:=by
     have A:HasFDerivAt b (fderiv ℝ b q) q:=by
-      change HasFDerivAt b (fderiv ℝ b q) q;exact (bs.differentiable (by simp) q).hasFDerivAt
+      exact (bs.differentiable (by simp) q).hasFDerivAt
     have B:HasFDerivAt (fun z:Plane=>(z.2,z.1)) L (q.2,q.1):=L.hasFDerivAt
     have D:HasFDerivAt a ((fderiv ℝ b q).comp L) (q.2,q.1):=A.comp (q.2,q.1) B
     unfold orbitD

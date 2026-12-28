@@ -31,7 +31,7 @@ theorem finiteAreaDistance_triangle {μ : ℝ} {F : Fields} {D : Set Plane}
   rwa [ENNReal.toReal_add (N p q hp hq) (N q r hq hr)] at T
 
 theorem constantSpeed_subarc_distance {μ:ℝ} {F:Fields} {D:Set Plane}
-    (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
+    (_hD:Convex ℝ D) (_hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
     {γ:ℝ→Plane}
     (reg:∀ t∈Icc (0:ℝ) 1,ContDiffAt ℝ 1 γ t)
     (image:MapsTo γ (Icc 0 1) D) {m:ℝ} (hm:0≤m)

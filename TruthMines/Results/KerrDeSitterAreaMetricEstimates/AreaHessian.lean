@@ -140,4 +140,14 @@ theorem areaRic_transformation {μ : ℝ} (hm : μ≠0) {F : Fields} {p : OrbitP
   simp only [orbitRadius]
   field_simp [u.ne',v.ne']; ring
 
+theorem orbitD_linear (c : ℝ) {f g : OrbitPlane→ℝ} {p : OrbitPlane} (df : DifferentiableAt ℝ f p)
+    (dg : DifferentiableAt ℝ g p) (i : OrbitSlot) :
+    orbitD i (fun y=>c*f y+g y) p=c*orbitD i f p+orbitD i g p := by
+  let v:=planarBasis i
+  change directional v _ p=_
+  rw [directional_add_real v (a:=fun y=>c*f y) (b:=g) (df.const_mul c) dg,
+    directional_mul_real v (a:=fun _=>c) (b:=f) (differentiableAt_const c) df,directional_const]
+  change 0*f p+c*orbitD i f p+orbitD i g p=_
+  ring
+
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates

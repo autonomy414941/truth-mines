@@ -123,7 +123,7 @@ theorem twist_of_isShift {F : Fields} {μ : ℝ} {Ω : Set OrbitPlane}
       starRotation, orbitD, directional, planarBasis, dxConformal, dyConformal, Prolate.directions, Prolate.radial, Prolate.polar, div_eq_mul_inv,
       mul_inv_rev] <;> ring
 
-/-- R2. Einstein's horizontal equations give a genuine tensor identity,
+/-- Einstein's horizontal equations give a genuine tensor identity,
 even at nonzero rotation. -/
 theorem horizontalEinstein_constraint {g : PseudoRiemannianMetric I₀ X}
     {D : CovariantDerivative I₀ SpacetimeModel (TangentSpace I₀ : X → Type _)}

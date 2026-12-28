@@ -19,7 +19,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Optical
-open Bochner
+open OrbitCovectors
 local notation "I₀" => 𝓘(ℝ,SpacetimeModel)
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsManifold I₀ ∞ X]
 

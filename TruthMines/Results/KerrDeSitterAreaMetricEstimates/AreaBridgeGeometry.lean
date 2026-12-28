@@ -22,7 +22,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 local notation "Plane" => (ℝ × ℝ)
 
-theorem height_calibration {μ a b C:ℝ}{F:Fields}(ab:a≤b)(C0:0<C)
+theorem height_calibration {μ a b C:ℝ}{F:Fields}(_ab:a≤b)(C0:0<C)
     (cont:Continuous (completionDensity F))
     (density:∀p∈Icc a b×ˢIcc 0 Real.pi,Real.sin p.2≤C*|completionDensity F p|)
     {p q:Plane}(hp:p∈Icc a b×ˢIcc 0 Real.pi)(hq:q∈Icc a b×ˢIcc 0 Real.pi):
@@ -92,7 +92,7 @@ theorem interior_minimal_bridge {μ a b C:ℝ}{F:Fields}(hm:0<μ)(ab:a<b)(C0:0<C
   have hB:B∈D:=⟨hr,⟨Real.pi_pos.le,le_rfl⟩⟩
   have cal:=height_calibration (μ:=μ) ab.le C0 cont density hA hB
   have P:2≤C*L:=by
-    convert cal using 1 <;> norm_num [A,B]
+    convert cal using 1; norm_num [A,B]
   have L0:0<L:=by
     by_contra! no
     linarith only [P,mul_nonpos_of_nonneg_of_nonpos C0.le no]

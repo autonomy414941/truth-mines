@@ -16,7 +16,7 @@ open Set Filter Metric Function
 open scoped Topology ContDiff
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 
-theorem true_axis_transverse_inverse {r t₀:ℝ}(r0:0<r)(t0:t₀∈Ioo 0 r)
+theorem true_axis_transverse_inverse {r t₀:ℝ}(_r0:0<r)(t0:t₀∈Ioo 0 r)
     {y:ℝ→ℝ}(ys:ContDiffOn ℝ ∞ y (Ioo 0 r))
     (pos:∀t∈Ioo 0 r,0<y t)(speed:∀t∈Ioo 0 r,0<deriv y t)
     (lim:Tendsto y (𝓝[>] (0:ℝ)) (𝓝 0)):

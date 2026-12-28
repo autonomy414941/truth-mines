@@ -54,6 +54,6 @@ theorem horizontalRicci_split (g : PseudoRiemannianMetric I₀ X)
   rw [native_ricci_all_blocks g D hm ht hr c hc reg hp hy hrep hd]
   simp [Fintype.sum_sum_type,Fin.sum_univ_two,horizontalRic,horizontalΓ,baseΓ,cyclicShape,
     orbitD,orbitSlotDerivative,orbitBlockChristoffel,blockSymbol]
-  <;> ring
+
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates

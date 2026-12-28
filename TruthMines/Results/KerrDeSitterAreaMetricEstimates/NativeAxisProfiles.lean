@@ -231,7 +231,7 @@ theorem native_lower_axis_endpoint {μ L:ℝ}(hm:0<μ)(L0:0<L){F:Fields}{v a:Pla
   refine ⟨x₀,(Real.sqrt (A' 0))⁻¹,β,xin,inv_pos.mpr (Real.sqrt_pos.2 Ap),bs,?_,bdv,?_,eq⟩
   · rw [bz,xz]
   · rw [inv_pow,Real.sq_sqrt Ap.le,Az,xz]
-    simp only [H,nativeAxisDensityFactor,signedSineAxisFactor_zero,one_mul]
+    simp only [nativeAxisDensityFactor,signedSineAxisFactor_zero,one_mul]
     have vp0:0<v (x₀,0):=vp _ ⟨xmem,⟨le_rfl,Real.pi_pos.le⟩⟩
     field_simp [vp0.ne',Real.exp_ne_zero]
 

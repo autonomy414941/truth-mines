@@ -44,7 +44,7 @@ theorem horizontal_conformal_symbol {μ : ℝ} (hm : μ≠0) {a : OrbitPlane→�
   rw [sym2_inverse]
   have ne:Real.exp (2*a p)≠0:=(Real.exp_pos _).ne'
   fin_cases s <;> fin_cases i <;> fin_cases j <;>
-    simp [conformalSymbols,cof2,CircularNative.sym2] <;> field_simp [hm,ne] <;> ring
+    simp [conformalSymbols,cof2,CircularNative.sym2] <;> field_simp [hm,ne]
 
 private theorem dSymbols {μ : ℝ} {f g : OrbitPlane→ℝ} {p : OrbitPlane}
     (df : DifferentiableAt ℝ f p) (dg : DifferentiableAt ℝ g p) (k s i j : OrbitSlot) :
@@ -56,8 +56,8 @@ private theorem dSymbols {μ : ℝ} {f g : OrbitPlane→ℝ} {p : OrbitPlane}
     rw [directional_mul_real (planarBasis k) (a:=fun _=>t) (differentiableAt_const t) df,directional_const]
     change 0 * f p+t * orbitD k f p = _
     ring
-  fin_cases s <;> fin_cases i <;> fin_cases j <;> simp [conformalSymbols,h _ f df,h _ g dg,neg_mul,orbitD] <;>
-    first | rfl | exact h _ _ df | exact h _ _ dg
+  fin_cases s <;> fin_cases i <;> fin_cases j <;> simp [conformalSymbols,h _ f df,h _ g dg,neg_mul,orbitD]
+
 
 theorem orbitD_comm_of_C2 {a : OrbitPlane→ℝ} {p : OrbitPlane} (h : ContDiffAt ℝ 2 a p) (i j : OrbitSlot) :
     orbitD i (orbitD j a) p = orbitD j (orbitD i a) p := by

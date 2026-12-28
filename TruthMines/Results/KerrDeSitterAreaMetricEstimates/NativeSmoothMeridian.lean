@@ -144,10 +144,10 @@ theorem native_short_smooth_meridian {μ:ℝ}(hm:0<μ){F:Fields}{v a:Plane→ℝ
   have axπ':∀x y,a' (2*Real.pi-x,y)=a' (x,y):=fun x y=>axπ x (Real.pi-y)
   have vy0':∀x y,v' (x,-y)=v' (x,y):=by
     intro x y;change v (x,Real.pi-(-y))=v (x,Real.pi-y)
-    convert vyπ x (Real.pi-y) using 1 <;> ring
+    convert vyπ x (Real.pi-y) using 1; ring
   have ay0':∀x y,a' (x,-y)=a' (x,y):=by
     intro x y;change a (x,Real.pi-(-y))=a (x,Real.pi-y)
-    convert ayπ x (Real.pi-y) using 1 <;> ring
+    convert ayπ x (Real.pi-y) using 1; ring
   have src(t:ℝ)(ht:t∈Ioo 0 L):L-t∈Ioo 0 L:=⟨sub_pos.mpr ht.2,sub_lt_self _ ht.1⟩
   have inside':MapsTo γ' (Ioo 0 L) Ωπ:=by
     intro t ht

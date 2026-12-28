@@ -143,6 +143,6 @@ theorem reversed_reflected_geodesic {μ L c:ℝ}{F:Fields}{γ:ℝ→Plane}
     (μ⁻¹^2*orbitD 0 F'.k (verticalReflect c q),orbitD 1 F'.k (verticalReflect c q))=verticalReflectLinear A
   rw [dir,xdir,ydir]
   dsimp [A]
-  ext <;> simp [verticalReflectLinear_apply,smul_eq_mul] <;> ring
+  ext <;> simp; ring
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

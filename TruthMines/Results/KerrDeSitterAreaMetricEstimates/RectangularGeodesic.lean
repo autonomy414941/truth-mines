@@ -20,14 +20,14 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 local notation "Plane" => (ℝ × ℝ)
 
-theorem rectangular_local_radial_data {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
+theorem rectangular_local_radial_data {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(_cd:c<d)
     {F:Fields}
     (hF:ContinuousOn (completionDensity F) (Icc a b×ˢIcc c d))
     (kreg:ContDiffOn ℝ ∞ F.k ((univ:Set ℝ)×ˢIoo c d))
     (pos:∀z∈Icc a b×ˢIoo c d,0<F.axial z)
     (left:∀x y:ℝ,y∈Ioo c d→F.k (2*a-x,y)=F.k (x,y))
     (right:∀x y:ℝ,y∈Ioo c d→F.k (2*b-x,y)=F.k (x,y))
-    {p:Plane}(pD:p∈Icc a b×ˢIcc c d)(yreg:p.2∈Ioo c d):
+    {p:Plane}(_pD:p∈Icc a b×ˢIcc c d)(yreg:p.2∈Ioo c d):
     let D:=Icc a b×ˢIcc c d
     ∃(k:Plane→ℝ)(hk:ContDiff ℝ ∞ k)(O:Set Plane),
       IsOpen O∧p∈O∧EqOn k F.k O∧(∀q∈O∩D,0<F.axial q)∧
@@ -54,7 +54,7 @@ theorem rectangular_local_radial_data {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
       have half:∀z∈W,z∈D↔if true then q.1≤z.1 else z.1≤q.1:=by
         intro z hz
         have zy: z.2∈Ioo c d:=(OΩ hz.1).2
-        simp only [if_true,hL]
+        simp only [ite_true,hL]
         exact ⟨fun h=>h.1.1,fun h=>⟨⟨h,hz.2.le⟩,Ioo_subset_Icc_self zy⟩⟩
       have ev(y:ℝ)(hy:(q.1,y)∈W):
           (fun x:ℝ=>k (x,y))=ᶠ[𝓝 q.1] fun x=>k (2*q.1-x,y):=by
@@ -75,7 +75,7 @@ theorem rectangular_local_radial_data {μ a b c d:ℝ}(hm:0<μ)(ab:a<b)(cd:c<d)
         have half:∀z∈W,z∈D↔if false then q.1≤z.1 else z.1≤q.1:=by
           intro z hz
           have zy:z.2∈Ioo c d:=(OΩ hz.1).2
-          simp only [Bool.false_eq_true,if_false,hR]
+          simp only [Bool.false_eq_true,ite_false,hR]
           exact ⟨fun h=>h.1.2,fun h=>⟨⟨hz.2.le,h⟩,Ioo_subset_Icc_self zy⟩⟩
         have ev(y:ℝ)(hy:(q.1,y)∈W):
             (fun x:ℝ=>k (x,y))=ᶠ[𝓝 q.1] fun x=>k (2*q.1-x,y):=by

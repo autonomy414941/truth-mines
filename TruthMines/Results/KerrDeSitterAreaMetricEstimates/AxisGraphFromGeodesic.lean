@@ -22,7 +22,7 @@ namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 
 local notation "Plane" => (ℝ × ℝ)
 
-private theorem continuous_right_endpoint {f:ℝ→ℝ}{l r:ℝ}(r0:0<r)
+private theorem continuous_right_endpoint {f:ℝ→ℝ}{l r:ℝ}(_r0:0<r)
     (cf:ContinuousOn f (Ioo 0 r))(lim:Tendsto f (𝓝[>] (0:ℝ)) (𝓝 l))(value:f 0=l):
     ContinuousOn f (Ico 0 r):=by
   intro s hs
@@ -145,8 +145,8 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
   have ηright:=endpoint_parameter_right r0 (fun s hs=>(en s hs).1) ηlim
   let X0:=fun s:ℝ=>if s=0 then x₀ else x (η s)
   let U0:=fun s:ℝ=>if s=0 then 0 else μ*W (η s)*dx (η s)
-  have Xeq(s:ℝ)(hs:s∈J):X0 s=x (η s):=if_neg hs.1.ne'
-  have Ueq(s:ℝ)(hs:s∈J):U0 s=μ*W (η s)*dx (η s):=if_neg hs.1.ne'
+  have Xeq(s:ℝ)(hs:s∈J):X0 s=x (η s):=ite_eq_right hs.1.ne'
+  have Ueq(s:ℝ)(hs:s∈J):U0 s=μ*W (η s)*dx (η s):=ite_eq_right hs.1.ne'
   have pair(s:ℝ)(hs:s∈J):γ (η s)=(X0 s,s):=Prod.ext (Xeq s hs).symm (yin s hs)
   have hp(s:ℝ)(hs:s∈J):0<H (X0 s,s):=by rw [←pair s hs];exact Hpos _ (ee s hs)
   have w(s:ℝ)(hs:s∈J):W (η s)=s*H (X0 s,s):=by
@@ -204,7 +204,7 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
     field_simp [hs.1.ne',(hp s hs).ne',(slope _ (en s hs)).1.ne']
   have Xlim:Tendsto X0 (𝓝[>] (0:ℝ)) (𝓝 x₀):=
     (xlim.comp ηright).congr' ((show ∀ᶠ s in 𝓝[>] (0:ℝ),s∈Ioi 0 from self_mem_nhdsWithin).mono
-      fun s hs=> (if_neg hs.ne').symm)
+      fun s hs=> (ite_eq_right hs.ne').symm)
   let M:=B*C/(2*c^2*μ^2)*2*C
   have M0:0≤M:=by dsimp [M];positivity
   have ub(s:ℝ)(hs:s∈J):|U0 s|≤μ*M*s:=by
@@ -237,7 +237,7 @@ theorem actual_axis_graph {μ a b c C B δ:ℝ}(hm:0<μ)(δ0:0<δ)(c0:0<c)
     (fun s hs=>(uj s hs).continuousAt.continuousWithinAt) Ulim (by simp [U0])
   have positive(s:ℝ)(hs:s∈Ico 0 r):0<H (X0 s,s):=by
     rcases eq_or_lt_of_le hs.1 with h|h
-    · rw [←h];simp only [X0,if_pos rfl];exact axisPos x₀ x₀mem
+    · rw [←h];simp only [X0,ite_eq_left rfl];exact axisPos x₀ x₀mem
     · exact hp s ⟨h,hs.2⟩
   have small(s:ℝ)(hs:s∈Ico 0 r):|U0 s|<1:=by
     rcases eq_or_lt_of_le hs.1 with h|h

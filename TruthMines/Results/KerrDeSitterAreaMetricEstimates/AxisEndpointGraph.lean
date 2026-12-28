@@ -18,7 +18,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 local notation "Plane" => (ℝ × ℝ)
 
-theorem endpoint_transverse_positive {δ:ℝ} (δ0:0<δ)
+theorem endpoint_transverse_positive {δ:ℝ} (_δ0:0<δ)
     {y v:ℝ→ℝ} (d:∀s∈Ioo 0 δ,HasDerivAt y (v s) s)
     (vc:ContinuousOn v (Ioo 0 δ)) (nz:∀s∈Ioo 0 δ,v s≠0)
     (pos:∀s∈Ioo 0 δ,0<y s)

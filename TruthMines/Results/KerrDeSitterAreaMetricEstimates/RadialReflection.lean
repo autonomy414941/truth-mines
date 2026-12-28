@@ -137,13 +137,13 @@ theorem radial_arc_halfplane {v:Plane} (hv:v∈N.exp.source) (hv2:(2:ℝ)•v∈
       mul_nonneg (show 0≤(1+μ⁻¹^2)*C ^ 2*B by positivity) (abs_nonneg (u t))]
   cases left with
   | true =>
-    simp only [Bool.true_eq, if_true] at pSide qSide ⊢
+    simp only [ite_true] at pSide qSide ⊢
     have x0:0≤x 0:=by simpa only [x,γ,zero_smul,N.base,sub_nonneg] using pSide
     have x1:0≤x 1:=by simpa only [x,γ,one_smul,sub_nonneg] using qSide
     intro t ht
     exact sub_nonneg.mp (short_reflected_coordinate_nonnegative (by positivity) tiny dx du eqn x0 x1 t ht)
   | false =>
-    simp only [Bool.false_eq_true, if_false] at pSide qSide ⊢
+    simp only [Bool.false_eq_true, ite_false] at pSide qSide ⊢
     have x0:0≤ -x 0:=by simpa only [x,γ,zero_smul,N.base,neg_nonneg,sub_nonpos] using pSide
     have x1:0≤ -x 1:=by simpa only [x,γ,one_smul,neg_nonneg,sub_nonpos] using qSide
     have H:=short_reflected_coordinate_nonnegative (f:=fun t=>-x t) (u:=fun t=>-u t) (v:=fun t=>-z t)

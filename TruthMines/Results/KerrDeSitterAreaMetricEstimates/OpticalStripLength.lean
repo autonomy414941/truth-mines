@@ -22,7 +22,7 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
-open Optical Bochner
+open Optical OrbitCovectors
 local notation "Plane" => (ℝ × ℝ)
 local notation "I₀" => 𝓘(ℝ,SpacetimeModel)
 

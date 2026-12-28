@@ -142,7 +142,7 @@ theorem axis_distance_quadratic {μ : ℝ} {F : Fields} {D A : Set OrbitPlane}
     have regγ (t:ℝ) : ContDiffAt ℝ 1 γ t := contDiffAt_const.prodMk (contDiffAt_id.mul contDiffAt_const)
     have image : MapsTo γ (Icc 0 1) D := by
       intro t ht
-      have E:γ t=(1-t)•q+t•p := by ext <;> simp [γ,q] <;> ring
+      have E:γ t=(1-t)•q+t•p := by ext <;> simp [γ,q]; ring
       rw [E];exact hD hq hp (sub_nonneg.mpr ht.2) ht.1 (by ring)
     have dγ(t:ℝ):HasDerivAt γ (0,p.2) t := by
       have h : HasDerivAt (fun t:ℝ=>t*p.2) p.2 t := by simpa using (hasDerivAt_id t).mul_const p.2

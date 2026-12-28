@@ -80,7 +80,7 @@ theorem direction_flow_pair (μ:ℝ) (i:OrbitSlot) {φ v w:Plane→Plane} {b:Pla
   have D:orbitD i (fun q=>Real.exp (2*b (φ q))) z=
       Real.exp (2*b (φ z))* (2*directional (planeD i φ z) b (φ z)) := by
     have H:=dir_chain (v:=planarBasis i) bc (((hasDerivAt_id (b (φ z))).const_mul 2).exp)
-    simp only [id_eq,smul_eq_mul,one_mul] at H
+    simp only [id_eq] at H
     rw [show directional (planarBasis i) (fun q=>b (φ q)) z=orbitD i (fun q=>b (φ q)) z from rfl,e] at H
     change orbitD i (fun q=>Real.exp (2*b (φ q))) z=_ at H
     rw [H]
@@ -129,6 +129,6 @@ theorem geodesic_family_cross_pair {μ:ℝ} (hm:μ≠0) {φ:Plane→Plane}
   unfold flatPair
   simp only [Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
   field_simp [hm]
-  <;> ring
+  ring
 
 end TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison

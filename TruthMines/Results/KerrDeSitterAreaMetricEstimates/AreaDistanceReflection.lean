@@ -79,7 +79,7 @@ theorem reflected_areaDistance (c μ:ℝ)(F:Fields)(D:Set Plane)(p q:Plane):
   have H:=lower (reflectedAreaFields c F) (verticalReflect c '' D) (verticalReflect c p) (verticalReflect c q)
   rwa [reflected_areaFields_involutive,reflected_domain_involutive,verticalReflect_involutive c p,verticalReflect_involutive c q] at H
 
-theorem flip_rectangle (a b c:ℝ)(c0:0≤c):
+theorem flip_rectangle (a b c:ℝ)(_c0:0≤c):
     verticalReflect c '' (Icc a b×ˢIcc 0 c)=Icc a b×ˢIcc 0 c := by
   ext p
   constructor

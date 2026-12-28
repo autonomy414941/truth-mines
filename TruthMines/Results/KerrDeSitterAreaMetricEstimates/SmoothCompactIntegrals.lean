@@ -71,7 +71,7 @@ theorem compactIntegral_contDiffOn_nat (n:ℕ) {a b:ℝ} (hab:a≤b)
   | zero =>
     intro Y _ _ _ F hF
     apply contDiffOn_zero.2
-    letI:LocallyCompactSpace U:=hU.locallyCompactSpace
+    let:LocallyCompactSpace U:=hU.locallyCompactSpace
     let clamp:ℝ→ℝ:=fun t=>max a (min b t)
     have cc:Continuous clamp := continuous_const.max (continuous_const.min continuous_id)
     have cin(t:ℝ):clamp t∈Icc a b:=⟨le_max_left _ _,max_le hab (min_le_left _ _)⟩
@@ -80,7 +80,7 @@ theorem compactIntegral_contDiffOn_nat (n:ℕ) {a b:ℝ} (hab:a≤b)
       hF.continuousOn.comp_continuous (continuous_subtype_val.comp continuous_fst |>.prodMk (cc.comp continuous_snd))
         (fun z=>hI ⟨z.1.property,cin z.2⟩)
     have J:=continuous_parametric_integral_of_continuous C (isCompact_Icc (a:=a) (b:=b)) (μ:=volume)
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     convert J using 1
     funext x
     change (∫ t in a..b,F (x.val,t))=∫ t in Icc a b,F (x.val,clamp t)

@@ -32,7 +32,7 @@ theorem axis_normal_source_even {H:Plane→ℝ}(hH:ContDiff ℝ ∞ H)
   rw [eq] at D
   exact D.unique (d y)
 
-theorem axis_odd_continuous {r:ℝ}(r0:0<r){u:ℝ→ℝ}
+theorem axis_odd_continuous {r:ℝ}(_r0:0<r){u:ℝ→ℝ}
     (cu:ContinuousOn u (Ico 0 r))(u0:u 0=0):
     ContinuousOn (axisOddMomentum u) (Ioo (-r) r):=by
   have C:ContinuousOn (axisEvenGraph u) (Ioo (-r) r):=
@@ -101,7 +101,7 @@ theorem reflected_axis_graph_smooth {μ r:ℝ}(hm:μ≠0)(r0:0<r)
         filter_upwards [eventually_gt_nhds p] with t ht
         simp [X,axisEvenGraph,abs_of_pos ht]
       convert (dx y ⟨p,hy.2⟩).congr_of_eventuallyEq eq using 1
-      simp [X,U,axisGraphJet,axisEvenGraph,axisOddMomentum,abs_of_pos p,p.le]
+      simp [X,axisGraphJet,axisEvenGraph,axisOddMomentum,abs_of_pos p,p.le]
     · have n:y<0:=lt_of_le_of_ne (not_lt.mp p) yn
       have eq:X=ᶠ[𝓝 y] fun t=>x (-t):=by
         filter_upwards [eventually_lt_nhds n] with t ht
@@ -133,11 +133,11 @@ theorem reflected_axis_graph_smooth {μ r:ℝ}(hm:μ≠0)(r0:0<r)
         filter_upwards [eventually_gt_nhds p] with t ht
         simp [graphMomentum,X,U,axisEvenGraph,axisOddMomentum,abs_of_pos ht,ht.le]
       convert (mom y ⟨p,hy.2⟩).congr_of_eventuallyEq eq using 1
-      simp [graphSource,axisGraphJet,X,U,axisEvenGraph,axisOddMomentum,abs_of_pos p,p.le]
+      simp [graphSource,axisGraphJet,X,axisEvenGraph,axisOddMomentum,abs_of_pos p,p.le]
     · have n:y<0:=lt_of_le_of_ne (not_lt.mp p) yn
       have eq:graphMomentum H X U=ᶠ[𝓝 y] fun t=>graphMomentum H x u (-t):=by
         filter_upwards [eventually_lt_nhds n] with t ht
-        simp only [graphMomentum,X,U,axisEvenGraph,axisOddMomentum,abs_of_neg ht,not_le.mpr ht,if_false]
+        simp only [graphMomentum,X,U,axisEvenGraph,axisOddMomentum,abs_of_neg ht,not_le.mpr ht,ite_false]
         rw [even]
         ring
       have hn:-y∈Ioo 0 r:=⟨neg_pos.mpr n,by linarith only [hy.1]⟩
@@ -147,7 +147,7 @@ theorem reflected_axis_graph_smooth {μ r:ℝ}(hm:μ≠0)(r0:0<r)
       have A:HasDerivAt (fun t=>graphMomentum H x u (-t))
           ((-y*graphSource μ H (axisGraphJet x u (-y)))*(-1)) y:=(mom (-y) hn).comp y D
       convert A.congr_of_eventuallyEq eq using 1
-      simp only [graphSource,axisGraphJet,X,U,axisEvenGraph,axisOddMomentum,abs_of_neg n,not_le.mpr n,if_false,neg_sq]
+      simp only [graphSource,axisGraphJet,X,axisEvenGraph,axisOddMomentum,abs_of_neg n,not_le.mpr n,ite_false,neg_sq]
       rw [axis_normal_source_even hH even (x (-y)) y]
       ring
 

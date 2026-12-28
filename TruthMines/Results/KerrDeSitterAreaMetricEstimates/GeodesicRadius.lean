@@ -18,12 +18,12 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative
 open TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
-open Bochner
+open OrbitCovectors
 
 def curvePoint (x z : ℝ→ℝ) (s : ℝ) : OrbitPlane:=(x s,z s)
 
 def coords (a b : ℝ) : CoV:=![a,b]
-def eval2 (A : Bochner.Mat) (a b : ℝ) := ∑ i,∑ j, coords a b i*coords a b j*A i j
+def eval2 (A : OrbitCovectors.Mat) (a b : ℝ) := ∑ i,∑ j, coords a b i*coords a b j*A i j
 def scalarSpeed (f : OrbitPlane→ℝ) (q : OrbitPlane) (a b : ℝ) :=
   a*orbitD 0 f q+b*orbitD 1 f q
 

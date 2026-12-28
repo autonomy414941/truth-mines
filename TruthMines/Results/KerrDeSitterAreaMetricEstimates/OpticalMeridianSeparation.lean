@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Tactic
 
-/-! # All-angular-momentum optical meridian separation (Theorem 13)
+/-! # All-angular-momentum optical meridian separation
 
 Use the actual compact distance completion of the area metric. If a
 short minimizing meridian avoided both horizon lengths, take the point
@@ -108,7 +108,7 @@ private theorem parameter_jet {L:ℝ}(L0:0<L):
     simpa only [id_eq,mul_one] using ((((hasDerivAt_id t).const_mul c).sin).const_mul (Real.sqrt L))
   have dh:HasDerivAt h ((2:ℝ)*h₀ t*(Real.sqrt L*(Real.cos (c*t)*c))) t:=by
     convert dh₀.pow 2 using 1
-    simp [h]
+    simp
   change 0<deriv h t
   rw [dh.deriv]
   have C:0<Real.cos (c*t):=pos_of_mul_pos_right (h₁pos t ht) r0.le
@@ -116,7 +116,7 @@ private theorem parameter_jet {L:ℝ}(L0:0<L):
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace SpacetimeModel X] [IsManifold I₀ ∞ X]
 
-/-- Theorem 13: for arbitrary smooth positive reflected horizon and axis
+/-- For arbitrary smooth positive reflected horizon and axis
 profiles satisfying the actual cosmological Einstein metric and its reduced
 equations, the distance between the collapsed axes is at least the
 smaller horizon meridian length. -/
@@ -162,7 +162,7 @@ theorem optical_meridian_separation {g:PseudoRiemannianMetric I₀ X}
     rwa [E] at X
   have L0:0<L:=by
     have B:=height_calibration (μ:=μ) Real.pi_pos.le C0 WC density aD bD
-    have E:2≤C*L:=by convert B using 1 <;> norm_num
+    have E:2≤C*L:=by convert B using 1; norm_num
     by_contra! F
     linarith only [E,mul_nonpos_of_nonneg_of_nonpos C0.le F]
   have edge0(q:Plane)(_ :q∈Dπ)(hq:q.2=0):F.axial q=0:=by rw [V,hq,Real.sin_zero,zero_mul]
@@ -221,7 +221,7 @@ theorem optical_meridian_separation {g:PseudoRiemannianMetric I₀ X}
   have signw:0<σ*w:=by
     have wn:w≠0:=normalNZ
     by_cases h:0<w
-    · simpa [σ,h] using h
+    · simp [σ,h]
     · have hn:w<0:=lt_of_le_of_ne (not_lt.mp h) wn
       simpa [σ,h] using neg_pos.mpr hn
   obtain ⟨b,O,bs',Oo,Oim,Osub,beq,be0,beπ,be⟩:=compact_optical_profile_extension us as U A u0
@@ -288,7 +288,7 @@ theorem optical_meridian_separation {g:PseudoRiemannianMetric I₀ X}
     ring
   have Q:∀ᶠ t in 𝓝[>] (0:ℝ),rodTest (φ (s,0))<rodTest (φ (s,t)):=by
     filter_upwards [Dψ.tendsto_slope_zero_right.eventually (eventually_gt_nhds N),self_mem_nhdsWithin] with t ht t0
-    simp only [zero_add,sub_zero,smul_eq_mul] at ht
+    simp only [zero_add,smul_eq_mul] at ht
     by_contra! no
     exact (not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr t0.le) (sub_nonpos.mpr no))) ht
   have window:∀ᶠ t in 𝓝[>] (0:ℝ),t∈Ioo 0 δ:=

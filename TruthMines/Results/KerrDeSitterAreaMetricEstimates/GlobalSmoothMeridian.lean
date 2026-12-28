@@ -89,7 +89,7 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     simpa only [id_eq,mul_one] using H
   have dg(t:ℝ):HasDerivAt g ((2:ℝ)*h₀ t*(Real.sqrt L*(Real.cos (c*t)*c))) t:=by
     convert (dh₀ t).pow 2 using 1
-    simp [g]
+    simp
   have gp(t:ℝ)(ht:t∈Ioo 0 1):0<deriv g t:=by
     rw [(dg t).deriv]
     have R:0<Real.cos (c*t):=pos_of_mul_pos_right (h₁pos t ht) r0.le
@@ -123,7 +123,7 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     by_cases h:t≤0
     · simp [β,h]
     · change (if t≤0 then B₀ (h₀ t) else if 1≤t then B₁ (h₁ t) else γ (g t))=B₀ (h₀ t)
-      rw [if_neg h,if_neg (not_le.mpr (ht.trans_le (min_le_right _ _)))]
+      rw [ite_eq_right h,ite_eq_right (not_le.mpr (ht.trans_le (min_le_right _ _)))]
       exact E t ⟨not_le.mp h,ht.trans_le (min_le_left _ _)⟩
   have e1:β=ᶠ[𝓝 (1:ℝ)] fun t=>B₁ (h₁ t):=by
     obtain ⟨ε,ε0,E⟩:=left_event_interval E₁
@@ -133,7 +133,7 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     by_cases h:1≤t
     · simp [β,not_le.mpr z,h]
     · change (if t≤0 then B₀ (h₀ t) else if 1≤t then B₁ (h₁ t) else γ (g t))=B₁ (h₁ t)
-      rw [if_neg (not_le.mpr z),if_neg h]
+      rw [ite_eq_right (not_le.mpr z),ite_eq_right h]
       exact E t ⟨(le_max_right _ _).trans_lt ht,not_le.mp h⟩
   have inEq(t:ℝ)(ht:t∈Ioo 0 1):β t=γ (g t):=by simp [β,not_le.mpr ht.1,not_le.mpr ht.2]
   have eI(t:ℝ)(ht:t∈Ioo 0 1):β=ᶠ[𝓝 t] fun t=>γ (g t):=
@@ -165,13 +165,13 @@ theorem smooth_area_meridian {μ L:ℝ}(L0:0<L){F:Fields}{γ B₀ B₁:ℝ→Pla
     have H:=dB0.scomp_of_eq 0 (dh₀ 0) h₀0.symm
     have P:HasDerivAt β (0,u₀*(Real.sqrt L*c)) 0:=by
       convert H.congr_of_eventuallyEq e0 using 1
-      ext <;> simp [smul_eq_mul] <;> ring
+      ext <;> simp [smul_eq_mul]; ring
     exact P.deriv
   have db1:deriv β 1=(0,u₁*(Real.sqrt L*c)):=by
     have H:=dB1.scomp_of_eq 1 (dh₁ 1) h₁1.symm
     have P:HasDerivAt β (0,u₁*(Real.sqrt L*c)) 1:=by
       convert H.congr_of_eventuallyEq e1 using 1
-      ext <;> simp [smul_eq_mul,c,Real.sin_pi_div_two] <;> ring
+      ext <;> simp [smul_eq_mul,c,Real.sin_pi_div_two]; ring
     exact P.deriv
   have Bd(t:ℝ)(ht:t∈Ioo 0 1):deriv β t=deriv g t•deriv γ (g t):=
     ((((regular _ (gimg t ht)).differentiableAt (by simp)).hasDerivAt.scomp t

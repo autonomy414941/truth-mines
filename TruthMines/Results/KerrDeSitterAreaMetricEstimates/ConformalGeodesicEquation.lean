@@ -96,12 +96,12 @@ theorem native_conformal_connection_diagonal {μ:ℝ} (hm:μ≠0) (a:Plane→ℝ
   change W=_
   apply Prod.ext
   · simp only [B,pair_eval,show (planarBasis 0).1=1 from rfl,show (planarBasis 0).2=0 from rfl,
-      one_mul,mul_one,zero_mul,mul_zero,add_zero,zero_add,show directional (planarBasis 0) a q=orbitD 0 a q from rfl] at K0
+      mul_one,mul_zero,add_zero,show directional (planarBasis 0) a q=orbitD 0 a q from rfl] at K0
     simp only [Prod.fst_sub,Prod.smul_fst,smul_eq_mul]
     field_simp [hm,e] at K0 ⊢
     linear_combination K0
   · simp only [B,pair_eval,show (planarBasis 1).1=0 from rfl,show (planarBasis 1).2=1 from rfl,
-      one_mul,mul_one,zero_mul,mul_zero,add_zero,zero_add,show directional (planarBasis 1) a q=orbitD 1 a q from rfl] at K1
+      mul_one,mul_zero,zero_add,show directional (planarBasis 1) a q=orbitD 1 a q from rfl] at K1
     simp only [Prod.snd_sub,Prod.smul_snd,smul_eq_mul]
     field_simp [e] at K1
     linear_combination K1

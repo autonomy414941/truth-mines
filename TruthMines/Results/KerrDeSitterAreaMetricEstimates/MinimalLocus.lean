@@ -26,7 +26,7 @@ theorem minimalLocus_compact {μ:ℝ} {F:Fields} {D:Set Plane}
     (hD:Convex ℝ D) (hK:IsCompact D) (hF:ContinuousOn (completionDensity F) D)
     {a b:Plane}(ha:a∈D)(hb:b∈D) :
     IsCompact (minimalLocus μ F D a b) := by
-  letI:CompactSpace D:=isCompact_iff_compactSpace.mp hK
+  let:CompactSpace D:=isCompact_iff_compactSpace.mp hK
   have ac:Continuous (fun p:D=>finiteAreaDistance μ F D a p.val):=
     (continuous_finiteAreaDistance hD hK hF ha).comp_continuous continuous_subtype_val (fun p=>p.property)
   have bc:Continuous (fun p:D=>finiteAreaDistance μ F D b p.val):=

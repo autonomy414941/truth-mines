@@ -1,9 +1,8 @@
 module
 
-public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.TwistAxisQuartic
+public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.TwistAxisFactor
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.HorizonGraphVariation
 public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.HorizonSharpSpinIndex
-public import TruthMines.Results.KerrDeSitterAreaMetricEstimates.NativeAllJEstimates
 import Mathlib.Tactic
 
 /-! # Native horizon angular momentum inequality
@@ -22,6 +21,22 @@ namespace TruthMines.Results.KerrDeSitterAreaMetricEstimates.Comparison
 local notation "Plane" => (ℝ×ℝ)
 local notation "Dπ" => (Set.prod (Icc (0:ℝ) Real.pi) (Icc 0 Real.pi))
 local notation "Ωπ" => (Set.prod (Ioo (0:ℝ) Real.pi) (Ioo 0 Real.pi))
+
+theorem meridian_integral_positive {F:Fields}{v a:Plane→ℝ}(vs:Continuous v)(as:Continuous a)
+    (V:∀p:Plane,F.axial p=Real.sin p.2*v p)(A:F.conformal=a)
+    (vp:∀p∈Dπ,0<v p){x:ℝ}(hx:x∈Icc 0 Real.pi):
+    0<∫y in (0:ℝ)..Real.pi,completionDensity F (x,y):=by
+  have E(y:ℝ):completionDensity F (x,y)=Real.sin y*v (x,y)*Real.exp (a (x,y)):=by rw [completionDensity,V,A]
+  have c:Continuous (fun y=>completionDensity F (x,y)):=by
+    rw [funext E]
+    exact (Real.continuous_sin.mul (vs.comp (continuous_const.prodMk continuous_id))).mul
+      (Real.continuous_exp.comp (as.comp (continuous_const.prodMk continuous_id)))
+  apply intervalIntegral.integral_pos Real.pi_pos c.continuousOn
+  · intro y hy;rw [E]
+    exact mul_nonneg (mul_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi hy.1.le hy.2) (vp _ ⟨hx,⟨hy.1.le,hy.2⟩⟩).le) (Real.exp_nonneg _)
+  · refine ⟨Real.pi/2,⟨by linarith [Real.pi_pos],by linarith [Real.pi_pos]⟩,?_⟩
+    rw [E,Real.sin_pi_div_two,one_mul]
+    exact mul_pos (vp _ ⟨hx,⟨(half_pos Real.pi_pos).le,(half_lt_self Real.pi_pos).le⟩⟩) (Real.exp_pos _)
 
 private theorem pSmooth {f:Plane→ℝ}(fs:ContDiff ℝ ∞ f)(i:OrbitSlot):
     ContDiff ℝ ∞ (orbitD i f) := by
