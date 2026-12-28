@@ -1,4 +1,7 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstruction
+import all TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelSimplicity
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceMiddleTools
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVCentralRawForms
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawHomRepresentatives

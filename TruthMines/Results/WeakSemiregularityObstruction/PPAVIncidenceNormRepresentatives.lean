@@ -150,54 +150,5 @@ private theorem ppavNormNegative2_representatives (r n:Fin 6) (hd:d5RectDegree n
   · exact hu
   · exact hf
 
-private def ppavNegFields4 (r n:Fin 6) (f:M (-(d5RectBlockDegree n))):PositiveFields :=
-  fun s i v=>if s=r∧d5BlockLabel i=n then f.val v else 0
-
-private def ppavNegFields2 (r n:Fin 6) (f:M (-(d5RectBlockDegree n))×M (-(d5RectBlockDegree n))):PositiveFields :=
-  fun s i v=>if s=r∧d5BlockLabel i=n then if i=d5RowPairIndex n 0 then f.1.val v else f.2.val v else 0
-
-private theorem ppavNegFields4_blocks (r n:Fin 6) (hd:d5RectDegree n=4)
-    (f:M (-(d5RectBlockDegree n))) (hf:(ppavIncidenceNegative4 n (d5NodePointB r) hd).mean f=f):
-    ppavPositiveBlocks (fun s i v=>conj (ppavNegFields4 r n f s i v)):=by
-  constructor
-  · intro s t ht L v
-    by_cases h:s=r∧t=n
-    · rcases h with ⟨hs,htn⟩;subst s;subst t
-      simpa [ppavNegFields4,d5RowStart_label] using ppavIncidenceNegative4_fixed_value n (d5NodePointB r) hd f hf L v
-    · simp [ppavNegFields4,d5RowStart_label,h]
-  · intro s t ht L
-    have h:t≠n:=by intro h;subst t;rw [hd] at ht;norm_num at ht
-    have h0:(fun v=>conj (ppavNegFields4 r n f s (d5RowPairIndex t 0) v))=(fun _=>0):=by
-      funext v;simp [ppavNegFields4,d5RowPairIndex_label t ht 0,h]
-    have h1:(fun v=>conj (ppavNegFields4 r n f s (d5RowPairIndex t 1) v))=(fun _=>0):=by
-      funext v;simp [ppavNegFields4,d5RowPairIndex_label t ht 1,h]
-    rw [h0,h1]
-    unfold d5RectPairDeckFun;split <;> simp
-
-private theorem ppavNegFields2_blocks (r n:Fin 6) (hd:d5RectDegree n=2)
-    (f:M (-(d5RectBlockDegree n))×M (-(d5RectBlockDegree n)))
-    (hf:(ppavIncidenceNegative2 n (d5NodePointB r) hd).mean f=f):
-    ppavPositiveBlocks (fun s i v=>conj (ppavNegFields2 r n f s i v)):=by
-  constructor
-  · intro s t ht L v
-    have h:t≠n:=by intro h;subst t;rw [hd] at ht;norm_num at ht
-    simp [ppavNegFields2,d5RowStart_label,h]
-  · intro s t ht L
-    by_cases h:s=r∧t=n
-    · rcases h with ⟨hs,htn⟩;subst s;subst t
-      have hi:d5RowPairIndex n 1≠d5RowPairIndex n 0:=by fin_cases n <;> decide
-      have h0:(fun v=>conj (ppavNegFields2 r n f r (d5RowPairIndex n 0) v))=fun v=>conj (f.1.val v):=by
-        funext v;simp [ppavNegFields2,d5RowPairIndex_label n hd 0]
-      have h1:(fun v=>conj (ppavNegFields2 r n f r (d5RowPairIndex n 1) v))=fun v=>conj (f.2.val v):=by
-        funext v;simp [ppavNegFields2,d5RowPairIndex_label n hd 1,hi]
-      rw [h0,h1]
-      exact ppavIncidenceNegative2_fixed_value n (d5NodePointB r) hd f hf L
-    · have h0:(fun v=>conj (ppavNegFields2 r n f s (d5RowPairIndex t 0) v))=(fun _=>0):=by
-        funext v;simp [ppavNegFields2,d5RowPairIndex_label t ht 0,h]
-      have h1:(fun v=>conj (ppavNegFields2 r n f s (d5RowPairIndex t 1) v))=(fun _=>0):=by
-        funext v;simp [ppavNegFields2,d5RowPairIndex_label t ht 1,h]
-      rw [h0,h1]
-      unfold d5RectPairDeckFun;split <;> simp
-
 end
 end TruthMines.Results.WeakSemiregularityObstruction

@@ -1,4 +1,5 @@
 module
+import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceMiddleTools
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceRawTypes
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormAssembly
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVIncidenceNormArrays
@@ -22,7 +23,8 @@ local notation "PV" => AbelianCover 3
 local notation "M" => ppavFixedRectSections
 local notation "D" => ppavFixedRectD
 local notation "Deg" => d5RectBlockDegree
-local notation "Wt" => fun r n=>fun j=>d5BlockWeight n j (d5NodePointB r)
+private abbrev ppavNormWeight (r n:Fin 6):Fin 3→ℂ:=fun j=>d5BlockWeight n j (d5NodePointB r)
+local notation "Wt" => ppavNormWeight
 
 private def ppavPos1Coeff (j:Fin 3) (s t:ℂ) (a:Fin 3):ℂ:=ppavNormSelect j (0,s,t) a
 private def ppavPos2Coeff (j:Fin 3) (s:ℂ) (a b:Fin 3):ℂ:=ppavMidWedge (j+1) (j+2) a b*s
