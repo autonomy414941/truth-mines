@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ConvexMixedHodgeRiemann.Basic
+public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-!
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.ConvexMixedHodgeRiemann
+namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators DirectSum
 
@@ -125,36 +125,26 @@ theorem annIdeal_le_ker_cutDecompPre :
   have hu0 : cutPieceProj A L k (d k) = 0 := Subtype.ext hmk0
   rw [hu0, map_zero]
 
-/-- Helper lifting an `ℝ`-linear map `A.Carrier →ₗ[ℝ] M` vanishing on `annIdeal A L` to
-`A.Carrier ⧸ annIdeal A L` without `restrictScalars` quotient overhead. -/
-noncomputable def liftAnnQuot {M : Type*} [AddCommMonoid M] [Module ℝ M]
-    (f : A.Carrier →ₗ[ℝ] M) (hf : ∀ x ∈ annIdeal A L, f x = 0) :
-    (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] M where
+/-- Linear decomposition map of the quotient into the dependent direct sum
+of its graded pieces. The standard scalar-restricted `Submodule.liftQ` is used
+for the orientation below; here its additive-group target would require
+transport to the direct-sum monoid structure of the graded decomposition. -/
+noncomputable def cutDecomp :
+    (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] ⨁ k : ℕ, cutPiece A L k where
   toFun z :=
-    Quotient.liftOn' z f fun a b hab => by
+    Quotient.liftOn' z (cutDecompPre A L) fun a b hab => by
       have hmk : Ideal.Quotient.mk (annIdeal A L) a = Ideal.Quotient.mk (annIdeal A L) b :=
         Quotient.sound' hab
       have hsub : a - b ∈ annIdeal A L := by
         rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, hmk, sub_self]
       have ha : a = (a - b) + b := (sub_add_cancel a b).symm
       calc
-        f a = f ((a - b) + b) := congrArg f ha
-        _ = f (a - b) + f b := map_add f (a - b) b
-        _ = 0 + f b := by rw [hf (a - b) hsub]
-        _ = f b := zero_add (f b)
-  map_add' z₁ z₂ := Quotient.inductionOn₂' z₁ z₂ fun a b => map_add f a b
-  map_smul' c z := Quotient.inductionOn' z fun a => map_smul f c a
-
-@[simp]
-theorem liftAnnQuot_mk {M : Type*} [AddCommMonoid M] [Module ℝ M]
-    (f : A.Carrier →ₗ[ℝ] M) (hf : ∀ x ∈ annIdeal A L, f x = 0) (x : A.Carrier) :
-    liftAnnQuot A L f hf (cutMk A L x) = f x :=
-  rfl
-
-/-- Linear decomposition map `(A ⧸ annIdeal A L) →ₗ[ℝ] ⨁ k, cutPiece A L k`. -/
-noncomputable def cutDecomp :
-    (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] ⨁ k : ℕ, cutPiece A L k :=
-  liftAnnQuot A L (cutDecompPre A L) (annIdeal_le_ker_cutDecompPre A L)
+        cutDecompPre A L a = cutDecompPre A L ((a - b) + b) := congrArg (cutDecompPre A L) ha
+        _ = cutDecompPre A L (a - b) + cutDecompPre A L b := map_add (cutDecompPre A L) _ _
+        _ = 0 + cutDecompPre A L b := by rw [annIdeal_le_ker_cutDecompPre A L _ hsub]
+        _ = cutDecompPre A L b := zero_add _
+  map_add' z₁ z₂ := Quotient.inductionOn₂' z₁ z₂ fun a b => map_add (cutDecompPre A L) a b
+  map_smul' c z := Quotient.inductionOn' z fun a => map_smul (cutDecompPre A L) c a
 
 @[simp]
 theorem cutDecomp_mk (x : A.Carrier) :
@@ -224,11 +214,12 @@ noncomputable instance cutGradedAlgebra : GradedAlgebra (cutPiece A L) where
 
 /-- Orientation functional `[x] ↦ A.deg (L * x)` on `A ⧸ annIdeal A L`. -/
 noncomputable def cutDeg : (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] ℝ :=
-  liftAnnQuot A L (A.deg.comp (LinearMap.mulLeft ℝ (L : A.Carrier)))
-    (fun x hx => by
+  (((annIdeal A L).restrictScalars ℝ).liftQ (A.deg.comp (LinearMap.mulLeft ℝ (L : A.Carrier)))
+    (fun x hx => LinearMap.mem_ker.mpr (by
       simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
       have hx0 : (L : A.Carrier) * x = 0 := hx
-      rw [hx0, map_zero])
+      rw [hx0, map_zero]))).comp
+      (Submodule.Quotient.restrictScalarsEquiv ℝ (annIdeal A L)).symm.toLinearMap
 
 @[simp]
 theorem cutDeg_mk (x : A.Carrier) :
@@ -339,4 +330,4 @@ theorem isHyperplaneCutGPDA_cutGPDA (KA : Set (A.piece 1))
 
 end HyperplaneCut
 
-end TruthMines.Results.ConvexMixedHodgeRiemann
+end TruthMines.Core.Geometry.Hodge.GradedPoincareDuality

@@ -1,14 +1,17 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ConvexMixedHodgeRiemann.Constructions
+public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Constructions
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Connected.PathConnected
+public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Order.IntermediateValue
@@ -27,51 +30,26 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.ConvexMixedHodgeRiemann
+namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators
 
-section PosDefUpgrade
-
-/-- A symmetric, positive-semidefinite, nondegenerate `ℝ`-bilinear form is strictly positive
-definite on all nonzero vectors. -/
-theorem pos_of_psd_nondeg {V : Type*} [AddCommGroup V] [Module ℝ V]
-    (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
+/-- A local application of Mathlib's semidefinite kernel characterization,
+with nondegeneracy supplied by the primitive pairing. -/
+private theorem pos_of_psd_nondeg {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (B : LinearMap.BilinForm ℝ V)
     (hsym : ∀ u v : V, B u v = B v u)
     (hpsd : ∀ u : V, 0 ≤ B u u)
     (hnondeg : ∀ u : V, (∀ v : V, B u v = 0) → u = 0)
     (u : V) (hu : u ≠ 0) :
     0 < B u u := by
-  by_contra hnot
-  have hu0 : B u u = 0 := le_antisymm (not_lt.mp hnot) (hpsd u)
-  apply hu
-  refine hnondeg u fun v => ?_
-  have hden : 0 < B v v + 1 := by linarith [hpsd v]
-  let t : ℝ := -(B u v) / (B v v + 1)
-  have hexp : B (u + t • v) (u + t • v) = B u u + 2 * t * B u v + t ^ 2 * B v v := by
-    simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul,
-      hsym v u]
-    ring
-  have hineq : 0 ≤ 2 * t * B u v + t ^ 2 * (B v v + 1) := by
-    have h0 := hpsd (u + t • v)
-    rw [hexp, hu0, zero_add] at h0
-    have hle : t ^ 2 * B v v ≤ t ^ 2 * (B v v + 1) := by
-      nlinarith [sq_nonneg t]
-    linarith
-  have hcalc : 2 * t * B u v + t ^ 2 * (B v v + 1) = -((B u v) ^ 2) / (B v v + 1) := by
-    dsimp [t]
-    field_simp [ne_of_gt hden]
-    ring
-  rw [hcalc] at hineq
-  have hsq_le : (B u v) ^ 2 ≤ 0 := by
-    have hmul := mul_nonneg hineq (le_of_lt hden)
-    have hsimp : -((B u v) ^ 2) / (B v v + 1) * (B v v + 1) = -((B u v) ^ 2) :=
-      div_mul_cancel₀ (-((B u v) ^ 2)) (ne_of_gt hden)
-    rw [hsimp] at hmul
-    linarith
-  exact sq_eq_zero_iff.mp (le_antisymm hsq_le (sq_nonneg (B u v)))
-
-end PosDefUpgrade
+  apply lt_of_le_of_ne (hpsd u)
+  intro heq
+  have hsymB : B.IsSymm := ⟨hsym⟩
+  have hker : u ∈ LinearMap.ker B :=
+    (B.apply_apply_same_eq_zero_iff hpsd hsymB (x := u)).mp heq.symm
+  have hzero : B u = 0 := LinearMap.mem_ker.mp hker
+  exact hu (hnondeg u fun v => LinearMap.congr_fun hzero v)
 
 section CattaniHyperplaneDescent
 
@@ -100,18 +78,6 @@ theorem projPiece_of_mem {m : ℕ} (C : GradedPoincareDualityAlgebra m) (r : ℕ
   change DirectSum.decompose C.piece x r = ⟨x, hx⟩
   exact Subtype.ext (DirectSum.decompose_of_mem_same C.piece hx)
 
-/-- Linear map `C.piece k →ₗ[ℝ] C.piece (m - k)` given by multiplication by
-`P ∈ C.piece (m - 2 * k)`. -/
-def mulPieceMap {m : ℕ} (C : GradedPoincareDualityAlgebra m)
-    {k : ℕ} (hk : 2 * k ≤ m) (P : C.Carrier) (hP : P ∈ C.piece (m - 2 * k)) :
-    C.piece k →ₗ[ℝ] C.piece (m - k) where
-  toFun x := ⟨P * x.1, by
-    have hmul := SetLike.mul_mem_graded hP x.2
-    have hdeg : m - 2 * k + k = m - k := by omega
-    rwa [hdeg] at hmul⟩
-  map_add' x y := by ext; exact mul_add P x.1 y.1
-  map_smul' c x := by ext; exact mul_smul_comm c P x.1
-
 /-- Square matrix representation of `mulPieceMap C hk P hP`. -/
 noncomputable def mulPieceMatrix {m : ℕ} (C : GradedPoincareDualityAlgebra m)
     {k : ℕ} (hk : 2 * k ≤ m) (P : C.Carrier) (hP : P ∈ C.piece (m - 2 * k)) :
@@ -127,86 +93,28 @@ theorem isLefschetzMultiplier_iff_det_ne_zero {m : ℕ} (C : GradedPoincareDuali
   let b2 := finBasisTarget C k (by omega)
   let f := mulPieceMap C hk P hP
   let A := mulPieceMatrix C hk P hP
+  have hMV (x : C.piece k) : A.mulVec (b1.equivFun x) = b2.equivFun (f x) :=
+    LinearMap.toMatrix_mulVec_repr b1 b2 f x
+  rw [isLefschetzMultiplier_iff_inj C hk hP]
+  change (∀ x ∈ C.piece k, P * x = 0 → x = 0) ↔ A.det ≠ 0
+  rw [← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det,
+    ← Matrix.mulVec_injective_iff_isUnit]
   constructor
-  · intro hMult
-    have hbij : Function.Bijective f := by
-      refine ⟨?_, ?_⟩
-      · intro x y hxy
-        have hsub : P * (x.1 - y.1) = 0 := by
-          have hv : P * x.1 = P * y.1 := congrArg Subtype.val hxy
-          rw [mul_sub, hv, sub_self]
-        ext
-        exact sub_eq_zero.mp (hMult.2.1 (x.1 - y.1) (Submodule.sub_mem _ x.2 y.2) hsub)
-      · intro y
-        rcases hMult.2.2 y.1 y.2 with ⟨x, hx, hxy⟩
-        exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
-    let e : C.piece k ≃ₗ[ℝ] C.piece (m - k) := LinearEquiv.ofBijective f hbij
-    let B := LinearMap.toMatrix b2 b1 e.symm.toLinearMap
-    have hBA : B * A = 1 := by
-      change LinearMap.toMatrix b2 b1 e.symm.toLinearMap * LinearMap.toMatrix b1 b2 f = 1
-      rw [← LinearMap.toMatrix_comp]
-      have hcomp : e.symm.toLinearMap.comp f = LinearMap.id := by
-        ext x
-        exact congrArg Subtype.val (e.symm_apply_apply x)
-      rw [hcomp, LinearMap.toMatrix_id]
-    have hdet : B.det * A.det = 1 := by
-      rw [← Matrix.det_mul, hBA, Matrix.det_one]
-    intro h0
-    rw [h0, mul_zero] at hdet
-    exact zero_ne_one hdet
-  · intro hdet
-    rw [isLefschetzMultiplier_iff_inj C hk hP]
-    intro x hx hPx
-    have hfx : f ⟨x, hx⟩ = 0 := Subtype.ext hPx
-    let v : Fin (Module.finrank ℝ (C.piece k)) → ℝ := b1.equivFun ⟨x, hx⟩
-    have hAv : A.mulVec v = 0 := by
-      have h1 := LinearMap.toMatrix_mulVec_repr b1 b2 f ⟨x, hx⟩
-      change A.mulVec (b1.equivFun ⟨x, hx⟩) = b2.equivFun (f ⟨x, hx⟩) at h1
-      change A.mulVec v = 0
-      rw [h1, hfx, map_zero]
-    have hadj : (A.adjugate * A).mulVec v = 0 := by
-      rw [← Matrix.mulVec_mulVec, hAv, Matrix.mulVec_zero]
-    rw [Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec] at hadj
-    have hv0 : v = 0 := (smul_eq_zero.mp hadj).resolve_left hdet
-    have hx_sub : (⟨x, hx⟩ : C.piece k) = 0 := by
-      apply b1.equivFun.injective
-      rw [map_zero]
-      exact hv0
-    exact congrArg Subtype.val hx_sub
-
-/-- Continuity of `det` and `adjugate` for any matrix with continuous `ℝ`-valued entries. -/
-theorem continuous_det_of_entries {X : Type*} [TopologicalSpace X] {d : ℕ}
-    (M : X → Matrix (Fin d) (Fin d) ℝ)
-    (hM : ∀ i j : Fin d, Continuous fun x => M x i j) :
-    Continuous fun x => (M x).det := by
-  classical
-  have hform : (fun x => (M x).det) = fun x =>
-      ∑ σ : Equiv.Perm (Fin d), ((Equiv.Perm.sign σ : ℤ) : ℝ) * ∏ i : Fin d, M x (σ i) i := by
-    funext x
-    rw [Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Units.smul_def, zsmul_eq_mul]
-  rw [hform]
-  refine continuous_finsetSum _ fun σ _ => ?_
-  exact continuous_const.mul (continuous_finsetProd _ fun i _ => hM (σ i) i)
-
-theorem continuous_adjugate_entry_of_entries {X : Type*} [TopologicalSpace X] {d : ℕ}
-    (M : X → Matrix (Fin d) (Fin d) ℝ)
-    (hM : ∀ i j : Fin d, Continuous fun x => M x i j) (i j : Fin d) :
-    Continuous fun x => (M x).adjugate i j := by
-  classical
-  have hform : (fun x => (M x).adjugate i j) = fun x =>
-      (Matrix.updateRow (M x) j (Pi.single i 1)).det := by
-    funext x
-    rw [Matrix.adjugate_apply]
-  rw [hform]
-  refine continuous_det_of_entries _ fun r c => ?_
-  by_cases hrj : r = j
-  · subst hrj
-    simp only [Matrix.updateRow_self]
-    exact continuous_const
-  · simp only [Matrix.updateRow_ne hrj]
-    exact hM r c
+  · intro h
+    have hf : Function.Injective f := by
+      rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
+      intro x hx
+      exact Subtype.ext (h x.1 x.2 (congrArg Subtype.val (LinearMap.mem_ker.mp hx)))
+    intro u v huv
+    apply b1.equivFun.symm.injective
+    apply hf
+    apply b2.equivFun.injective
+    simpa only [← hMV, LinearEquiv.apply_symm_apply] using huv
+  · intro h x hx hx0
+    have hfx : f ⟨x, hx⟩ = 0 := Subtype.ext hx0
+    have hAx : A.mulVec (b1.equivFun ⟨x, hx⟩) = A.mulVec (b1.equivFun 0) := by
+      simp only [hMV, hfx, map_zero, Matrix.mulVec_zero]
+    exact congrArg Subtype.val (b1.equivFun.injective (h hAx))
 
 theorem continuous_mulPieceMatrix_entry {m : ℕ} (C : GradedPoincareDualityAlgebra m)
     {k : ℕ} (hk : 2 * k ≤ m)
@@ -294,8 +202,8 @@ theorem continuous_lefschetzDet_line {m : ℕ} (C : GradedPoincareDualityAlgebra
   unfold lefschetzDet
   by_cases hk : 2 * k ≤ m
   · simp only [hk, ↓reduceDIte]
-    exact continuous_det_of_entries _ fun i j =>
-      continuous_mulPieceMatrix_entry C hk M₀ M₁ a b ha hb i j
+    exact (continuous_matrix fun i j =>
+      continuous_mulPieceMatrix_entry C hk M₀ M₁ a b ha hb i j).matrix_det
   · simp only [hk, ↓reduceDIte]
     exact continuous_const
 
@@ -604,7 +512,7 @@ theorem continuousOn_primProjMap_coord {m : ℕ} (C : GradedPoincareDualityAlgeb
   have hA_det : Continuous fun s : ℝ =>
       (mulPieceMatrix C hk1 (((γ s : C.piece 1) : C.Carrier) ^ (m - 2 * (k - 1)))
         (pow_mem_piece_one C (γ s).2 _)).det :=
-    continuous_det_of_entries _ hA_entry
+    (continuous_matrix hA_entry).matrix_det
   have hγc : Continuous fun p : ℝ × (Fin dk → ℝ) => ((γ p.1 : C.piece 1) : C.Carrier) :=
     (((continuous_const.sub continuous_fst).smul continuous_const).add
       (continuous_fst.smul continuous_const))
@@ -661,7 +569,7 @@ theorem continuousOn_primProjMap_coord {m : ℕ} (C : GradedPoincareDualityAlgeb
       exact hdet_ne p.1 hp.1
     · refine continuous_finsetSum _ fun a _ =>
         (continuous_finsetSum _ fun b _ => ?_).smul continuous_const
-      exact ((continuous_adjugate_entry_of_entries _ hA_entry a b).comp
+      exact (((continuous_matrix hA_entry).matrix_adjugate.matrix_elem a b).comp
         continuous_fst).mul (hprim_coord b)
   have hEq_all : (fun p : ℝ × (Fin dk → ℝ) =>
       bk.equivFun (primProjMap C hk0 hk (γ p.1) (bk.equivFun.symm p.2)) i) =
@@ -970,7 +878,7 @@ theorem hr_along_hl_segment {m : ℕ} (C : GradedPoincareDualityAlgebra m)
         refine ⟨hs_star_I, fun z hzne hprim => ?_⟩
         let uz : ↥Pk := ⟨z, Subtype.ext hprim⟩
         have hu_ne : uz ≠ (0 : ↥Pk) := fun h0 => hzne (congrArg Subtype.val h0)
-        exact pos_of_psd_nondeg (V := ↥Pk) Qk hQk_sym hpsd hQk_nondeg uz hu_ne
+        exact pos_of_psd_nondeg Qk hQk_sym hpsd hQk_nondeg uz hu_ne
       push Not at hnot_psd
       rcases hnot_psd with ⟨u₁, hz₁_neg⟩
       let z₁ : C.piece k := u₁.1
@@ -1477,7 +1385,7 @@ theorem kahlerPackage_of_convex_hyperplaneCut {m : ℕ}
           exact h1
         have hA_det : Continuous fun η : ℝ =>
             (mulPieceMatrix C hk1 (Pprevη η) (hPprevη_mem η)).det :=
-          continuous_det_of_entries _ hA_entry
+          (continuous_matrix hA_entry).matrix_det
         have hpRaw_cont : Continuous pRaw :=
           continuous_const.add (continuous_id.smul htail_r1_cont)
         have hp_coord : ∀ b, Continuous fun η : ℝ => bt1.equivFun ⟨pRaw η, hpRaw_mem η⟩ b := by
@@ -1505,7 +1413,7 @@ theorem kahlerPackage_of_convex_hyperplaneCut {m : ℕ}
           refine ContinuousAt.smul (hA_det.continuousAt.inv₀ hdet0_ne) ?_
           refine Continuous.continuousAt (continuous_finsetSum _ fun a _ =>
             (continuous_finsetSum _ fun b _ => ?_).smul continuous_const)
-          exact (continuous_adjugate_entry_of_entries _ hA_entry a b).mul (hp_coord b)
+          exact ((continuous_matrix hA_entry).matrix_adjugate.matrix_elem a b).mul (hp_coord b)
         have hP_cont : Continuous Pprevη :=
           (continuous_const.add (continuous_id.smul continuous_const)).pow (m - 2 * (k - 1))
         exact continuousAt_const.mul
@@ -1571,4 +1479,4 @@ theorem kahlerPackage_of_convex_hyperplaneCut {m : ℕ}
 
 end CattaniHyperplaneDescent
 
-end TruthMines.Results.ConvexMixedHodgeRiemann
+end TruthMines.Core.Geometry.Hodge.GradedPoincareDuality

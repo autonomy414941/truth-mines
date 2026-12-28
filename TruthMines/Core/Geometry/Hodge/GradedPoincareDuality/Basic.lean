@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ConvexMixedHodgeRiemann.Statement
+public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Definitions
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 
@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.ConvexMixedHodgeRiemann
+namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators
 
@@ -63,35 +63,15 @@ theorem eq_smul_one_of_mem_piece_zero {x : A.Carrier} (hx : x ∈ A.piece 0) :
   rcases hx with ⟨c, rfl⟩
   exact ⟨c, rfl⟩
 
-theorem smul_one_eq_zero_iff (c : ℝ) :
-    (c • (1 : A.Carrier) = 0) ↔ c = 0 := by
-  constructor
-  · intro h
-    by_contra hc
-    have h1 : (1 : A.Carrier) = c⁻¹ • (c • (1 : A.Carrier)) := by
-      rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
-    rw [h, smul_zero] at h1
-    exact A.connected.2 h1
-  · rintro rfl
-    exact zero_smul ℝ (1 : A.Carrier)
-
 theorem pow_mem_piece_one {L : A.Carrier} (hL : L ∈ A.piece 1) (m : ℕ) :
     L ^ m ∈ A.piece m := by
   simpa using SetLike.pow_mem_graded m hL
 
 theorem prod_mem_piece_one {m : ℕ} (L : Fin m → A.piece 1) :
     (∏ i : Fin m, (L i : A.Carrier)) ∈ A.piece m := by
-  classical
-  have haux : ∀ (s : Finset (Fin m)),
-      (∏ i ∈ s, (L i : A.Carrier)) ∈ A.piece s.card := by
-    intro s
-    refine Finset.induction_on s ?_ ?_
-    · simpa using one_mem_piece_zero A
-    · intro a s ha ih
-      rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha]
-      have hmul := SetLike.mul_mem_graded (L a).2 ih
-      simpa [Nat.add_comm] using hmul
-  simpa using haux Finset.univ
+  simpa using (SetLike.prod_mem_graded A.piece
+    (fun _ : Fin m => (1 : ℕ)) (fun i => (L i : A.Carrier))
+    (F := Finset.univ) (fun i _ => (L i).2))
 
 /-- Left Poincaré pairing `A.piece k →ₗ[ℝ] Module.Dual ℝ (A.piece (n - k))`. -/
 def pairingLeft (k : ℕ) : A.piece k →ₗ[ℝ] Module.Dual ℝ (A.piece (n - k)) where
@@ -115,25 +95,8 @@ def pairingLeft (k : ℕ) : A.piece k →ₗ[ℝ] Module.Dual ℝ (A.piece (n - 
     rfl
 
 /-- Right Poincaré pairing `A.piece (n - k) →ₗ[ℝ] Module.Dual ℝ (A.piece k)`. -/
-def pairingRight (k : ℕ) : A.piece (n - k) →ₗ[ℝ] Module.Dual ℝ (A.piece k) where
-  toFun y :=
-    { toFun := fun x => A.deg ((x : A.Carrier) * (y : A.Carrier))
-      map_add' := fun x₁ x₂ => by
-        change A.deg (((x₁ : A.Carrier) + (x₂ : A.Carrier)) * (y : A.Carrier)) = _
-        rw [add_mul, map_add]
-      map_smul' := fun c x => by
-        change A.deg ((c • (x : A.Carrier)) * (y : A.Carrier)) = _
-        rw [smul_mul_assoc, map_smul, RingHom.id_apply] }
-  map_add' y₁ y₂ := by
-    ext x
-    change A.deg ((x : A.Carrier) * ((y₁ : A.Carrier) + (y₂ : A.Carrier))) = _
-    rw [mul_add, map_add]
-    rfl
-  map_smul' c y := by
-    ext x
-    change A.deg ((x : A.Carrier) * (c • (y : A.Carrier))) = _
-    rw [mul_smul_comm, map_smul]
-    rfl
+def pairingRight (k : ℕ) : A.piece (n - k) →ₗ[ℝ] Module.Dual ℝ (A.piece k) :=
+  (pairingLeft A k).flip
 
 theorem pairingLeft_injective {k : ℕ} (hk : k ≤ n) :
     Function.Injective (pairingLeft A k) := by
@@ -151,7 +114,7 @@ theorem pairingRight_injective {k : ℕ} (hk : k ≤ n) :
   ext
   refine A.poincare_duality.2 k hk y.1 y.2 fun x hx => ?_
   have hxy := LinearMap.congr_fun hy ⟨x, hx⟩
-  simpa [pairingRight] using hxy
+  simpa [pairingRight, pairingLeft] using hxy
 
 /-- Complementary homogeneous pieces of a graded Poincaré duality algebra have equal `finrank`. -/
 theorem finrank_piece_symm {k : ℕ} (hk : k ≤ n) :
@@ -168,6 +131,18 @@ theorem finrank_piece_symm {k : ℕ} (hk : k ≤ n) :
         LinearMap.finrank_le_finrank_of_injective (pairingRight_injective A hk)
       _ = Module.finrank ℝ (A.piece k) := Subspace.dual_finrank_eq
 
+/-- Linear map `C.piece k →ₗ[ℝ] C.piece (m - k)` given by multiplication by
+`P ∈ C.piece (m - 2 * k)`. -/
+def mulPieceMap {m : ℕ} (C : GradedPoincareDualityAlgebra m)
+    {k : ℕ} (hk : 2 * k ≤ m) (P : C.Carrier) (hP : P ∈ C.piece (m - 2 * k)) :
+    C.piece k →ₗ[ℝ] C.piece (m - k) where
+  toFun x := ⟨P * x.1, by
+    have hmul := SetLike.mul_mem_graded hP x.2
+    have hdeg : m - 2 * k + k = m - k := by omega
+    rwa [hdeg] at hmul⟩
+  map_add' x y := by ext; exact mul_add P x.1 y.1
+  map_smul' c x := by ext; exact mul_smul_comm c P x.1
+
 /-- For `2 * k ≤ n` and `P ∈ A.piece (n - 2 * k)`, `IsLefschetzMultiplier A k P` is equivalent
 to injectivity of multiplication by `P` on `A.piece k`. -/
 theorem isLefschetzMultiplier_iff_inj {k : ℕ} (hk : 2 * k ≤ n)
@@ -176,15 +151,9 @@ theorem isLefschetzMultiplier_iff_inj {k : ℕ} (hk : 2 * k ≤ n)
   constructor
   · exact fun h => h.2.1
   · intro hinj
-    have hmap : ∀ x ∈ A.piece k, P * x ∈ A.piece (n - k) := by
-      intro x hx
-      have hmul := SetLike.mul_mem_graded hP hx
-      have hdeg : n - 2 * k + k = n - k := by omega
-      rwa [hdeg] at hmul
-    let f : A.piece k →ₗ[ℝ] A.piece (n - k) :=
-      { toFun := fun x => ⟨P * x.1, hmap x.1 x.2⟩
-        map_add' := fun x₁ x₂ => by ext; exact mul_add P x₁.1 x₂.1
-        map_smul' := fun c x => by ext; exact mul_smul_comm c P x.1 }
+    let f := mulPieceMap A hk P hP
+    have hmap : ∀ x ∈ A.piece k, P * x ∈ A.piece (n - k) :=
+      fun x hx => (f ⟨x, hx⟩).2
     have hfinj : Function.Injective f := by
       intro x₁ x₂ hfx
       have hsub : P * (x₁.1 - x₂.1) = 0 := by
@@ -234,4 +203,4 @@ theorem deg_pow_pos_of_hodgeRiemann {K : Set (A.piece 1)}
 
 end BasicGPDA
 
-end TruthMines.Results.ConvexMixedHodgeRiemann
+end TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
