@@ -48,7 +48,7 @@ Haar cylinder family see [Ashtekar–Lewandowski, Theorem 2(a)–(b) and §3.3](
 
 The existing [balanced tube](../BalancedTubeBlockSpin.lean) resolves the
 one-axis midpoint coarse/detail disintegration. The open-box strip and
-path products in [TileMaxwellComparison](../../../../YangMills4DPlaquetteCorrelationLength/TileMaxwellComparison.lean)
+path products in [TileMaxwellComparison](../../../../Results/YangMills4DPlaquetteCorrelationLength/TileMaxwellComparison.lean)
 use a fixed tree gauge. Neither supplies the periodic, gauge-free
 rectangular boundary factorization or the projective family used here.
 

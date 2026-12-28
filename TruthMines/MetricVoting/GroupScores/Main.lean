@@ -1,4 +1,4 @@
-import TruthMines.PPWEigenvalueSumConjecture3D.BrouwerFixedPoint5D
+import TruthMines.Results.PPWEigenvalueSumConjecture3D.BrouwerFixedPoint5D
 import TruthMines.MetricVoting.GroupScores.Metric
 import TruthMines.MetricVoting.GroupScores.GridChecks
 
