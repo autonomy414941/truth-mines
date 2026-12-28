@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldHeightsAndPeriods
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
 public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
@@ -32,6 +34,8 @@ open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology Matrix BigOperators
 open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods (realPeriod)
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 

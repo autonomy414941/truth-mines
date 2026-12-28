@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+
 public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
 public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 
@@ -16,6 +18,8 @@ noncomputable section
 
 open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix Complex
 open scoped Real Topology Matrix
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 

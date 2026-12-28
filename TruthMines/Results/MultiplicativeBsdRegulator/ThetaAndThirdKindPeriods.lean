@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+
 public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
 public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
 public import Mathlib.Analysis.Calculus.LogDeriv
@@ -36,6 +38,8 @@ noncomputable section
 
 open Filter Topology Complex WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology ArithmeticFunction.sigma
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 

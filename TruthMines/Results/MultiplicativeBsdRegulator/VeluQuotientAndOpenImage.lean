@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.MultiplicativeBsdRegulator.PadicTateCurve
-public import TruthMines.Results.MultiplicativeBsdRegulator.TateUniformizationAndTorsion
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
 public import TruthMines.Results.MultiplicativeBsdRegulator.MultiplicativeBorelAndSl2
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Automorphism
 public import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
@@ -31,6 +30,8 @@ primes `ℓ` (`multiplicative_sl2_open_image`).
 noncomputable section
 
 open Filter Topology Polynomial WeierstrassCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
@@ -803,12 +804,7 @@ variable {K : Type*} [NormedField K] [IsUltrametricDist K]
 theorem ultrametric_norm_one_add_eq_one_of_lt {u : K} (h : ‖u‖ < 1) :
     ‖(1 : K) + u‖ = 1 := by
   have h1 : ‖u‖ < ‖(1 : K)‖ := by simpa using h
-  simpa using ultrametric_norm_add_eq_left_of_lt h1
-
-theorem ultrametric_norm_one_sub_eq_one_of_lt {u : K} (h : ‖u‖ < 1) :
-    ‖(1 : K) - u‖ = 1 := by
-  rw [sub_eq_add_neg]
-  exact ultrametric_norm_one_add_eq_one_of_lt (by simpa using h)
+  simpa using (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm h1.ne').trans (max_eq_left h1.le)
 
 theorem ultrametric_norm_y_le_one_of_norm_x_le_one {A B x y : K}
     (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1)
@@ -849,7 +845,8 @@ theorem ultrametric_norm_y_sq_eq_cube_of_one_lt {A B x y : K}
     exact hle.trans_lt hlt
   have hysq : ‖y‖ ^ 2 = ‖x‖ ^ 3 := by
     rw [← norm_pow, hcurve, add_assoc]
-    exact (ultrametric_norm_add_eq_left_of_lt hrem).trans (norm_pow x 3)
+    exact ((IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hrem.ne').trans
+      (max_eq_left hrem.le)).trans (norm_pow x 3)
   have hy_pos : 0 < ‖y‖ := by
     by_contra hy0
     have h0 : ‖y‖ = 0 := le_antisymm (not_lt.mp hy0) (norm_nonneg y)
@@ -961,7 +958,7 @@ theorem ultrametricFormalDisk_add [DecidableEq K] [CharZero K] {A B : K} {r : �
     have hrew : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) =
         1 - (A * z₁ * (w₂ + w₁) + B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) := by ring
     rw [hrew]
-    exact ultrametric_norm_one_sub_eq_one_of_lt hden_rem
+    exact norm_one_sub_eq_one_of_lt_one hden_rem
   have hden_lam_ne : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) ≠ 0 := by
     intro h0
     rw [h0, norm_zero] at hden_lam_norm
@@ -1013,7 +1010,7 @@ theorem ultrametricFormalDisk_add [DecidableEq K] [CharZero K] {A B : K} {r : �
         (pow_le_pow_left₀ (norm_nonneg nu) hnu_le 2).trans_eq (by ring)
       exact ((mul_le_mul hB hn2 (by positivity) zero_le_one).trans_eq (one_mul _)).trans_lt
         (hr_pow_lt (by omega : 1 ≤ 6))
-    have hn1 := ultrametric_norm_one_sub_eq_one_of_lt hrem
+    have hn1 := norm_one_sub_eq_one_of_lt_one hrem
     intro h0; rw [h0, norm_zero] at hn1; norm_num at hn1
   obtain ⟨herr_eq, hw3_eq, hne_zw⟩ :=
     shortPointZW_add_vieta h₁ h₂ hx₁_ne hx₂_ne hy₁_ne hy₂_ne hden_lam_ne hc3_ne hnu_unit_ne
@@ -3843,7 +3840,7 @@ theorem tendsto_tateS1Triangular {q : K} (hq1 : ‖q‖ < 1) :
       have hs : Summable (fun i : ℕ ↦ lambertTerm (fun n ↦ (n : ℤ) ^ 1) q (i + 1)) :=
         (summable_lambertTerm (fun n ↦ (n : ℤ) ^ 1) hq1).comp_injective
           (fun _ _ h ↦ Nat.succ.inj h)
-      rw [tsum_eq_zero_add_of_summable hs, lambertTerm_zero, zero_add]
+      rw [tsum_eq_zero_add' hs, lambertTerm_zero, zero_add]
       refine tsum_congr fun i ↦ ?_
       simp [lambertTerm, tateZetaKernel, mul_div_assoc]
     rw [hshift]
@@ -3861,7 +3858,7 @@ theorem tendsto_tateS1Triangular {q : K} (hq1 : ‖q‖ < 1) :
       ((tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg q) hq1).comp (tendsto_add_atTop_nat 1))
     intro N
     dsimp only [Function.comp_def]
-    refine ultrametric_norm_sum_le _ _ (pow_nonneg (norm_nonneg q) _) fun i _ ↦ ?_
+    refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (pow_nonneg (norm_nonneg q) _) fun i _ ↦ ?_
     have hpow_lt : ‖q ^ (N + 1 + i)‖ < 1 := by
       rw [norm_pow]
       exact pow_lt_one₀ (norm_nonneg q) hq1 (by omega)
@@ -3935,7 +3932,7 @@ theorem tendsto_tateZetaSelfRem_zero {u q : K} (hq1 : ‖q‖ < 1) :
             ∑ j ∈ Finset.range (2 * (i + 1)), tateZetaKernel (q ^ (N - i + j))‖
       ≤ 1 * (C * ‖q‖ ^ (N + 1)) := by
         refine mul_le_mul h2 ?_ (norm_nonneg _) zero_le_one
-        refine ultrametric_norm_sum_le _ _
+        refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg
           (mul_nonneg hC0 (pow_nonneg (norm_nonneg q) _)) fun i hi ↦ ?_
         have hlt : i < N := Finset.mem_range.mp hi
         rw [norm_mul]
@@ -3948,7 +3945,7 @@ theorem tendsto_tateZetaSelfRem_zero {u q : K} (hq1 : ‖q‖ < 1) :
               (mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg (norm_nonneg q) _))
         have hw_le : ‖∑ j ∈ Finset.range (2 * (i + 1)), tateZetaKernel (q ^ (N - i + j))‖ ≤
             ‖q‖ ^ (N - i) := by
-          refine ultrametric_norm_sum_le _ _
+          refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg
             (pow_nonneg (norm_nonneg q) _) fun j _ ↦ ?_
           have hq_lt : ‖q ^ (N - i + j)‖ < 1 := by
             rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq1 (by omega)
@@ -3981,10 +3978,10 @@ theorem tendsto_tateZetaCrossRem_zero {u₁ u₂ u₃ q : K} (hq1 : ‖q‖ < 1)
       (tendsto_add_atTop_nat 1)).const_mul (C * C) |> fun h ↦ by simpa only [mul_zero] using h)
   intro N
   dsimp only [Function.comp_def, tateZetaCrossRem]
-  refine ultrametric_norm_sum_le _ _
+  refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg
     (mul_nonneg hC_sq0 (pow_nonneg (norm_nonneg q) _)) fun i hi ↦ ?_
   have hlt : i < N := Finset.mem_range.mp hi
-  refine ultrametric_norm_sum_le _ _
+  refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg
     (mul_nonneg hC_sq0 (pow_nonneg (norm_nonneg q) _)) fun j _ ↦ ?_
   set a := i + 1
   set b := N - i + j
@@ -4280,7 +4277,7 @@ theorem tsum_powerSeries_eq_lambertSeries {P : ℕ → ℤ} {F : K → K}
     unfold lambertSeries
     have hs_lam : Summable (fun m : ℕ ↦ lambertTerm P q (m + 1)) :=
       (summable_lambertTerm P hq1).comp_injective (fun _ _ h ↦ Nat.succ.inj h)
-    rw [tsum_eq_zero_add_of_summable hs_lam]
+    rw [tsum_eq_zero_add' hs_lam]
     have h0 : lambertTerm P q 0 = 0 := lambertTerm_zero P q
     rw [h0, zero_add]
     refine tsum_congr fun m ↦ ?_
@@ -7110,7 +7107,7 @@ theorem sum_tateZeta_q_pow_mul {q : K} (hq0 : q ≠ 0) (hq1 : ‖q‖ < 1)
           ∑' n : ℕ, tateZetaKernel ((q ^ ℓ) ^ (n + 1) * (q ^ k * w))) := by
     have h0 : tateZetaKernel w + (∑' m : ℕ, tateZetaKernel (q ^ (m + 1) * w)) =
         ∑' m : ℕ, g_pos m := by
-      have hp := tsum_eq_zero_add_of_summable (f := g_pos) hg_pos_shift
+      have hp := tsum_eq_zero_add' (f := g_pos) hg_pos_shift
       simpa [g_pos] using hp.symm
     rw [h0, tsum_mod_split hg_pos_sum hℓ]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -7119,7 +7116,7 @@ theorem sum_tateZeta_q_pow_mul {q : K} (hq0 : q ≠ 0) (hq1 : ‖q‖ < 1)
           (fun n : ℕ ↦ tateZetaKernel ((q ^ ℓ) ^ (n + 1) * (q ^ k * w))) := by
         ext n; dsimp only [g_pos]; congr 1; rw [pow_add, pow_mul]; ring
       rw [heq]; exact summable_tateZetaKernel_shift hqℓ1 (q ^ k * w)
-    rw [tsum_eq_zero_add_of_summable (f := fun n ↦ g_pos (ℓ * n + k)) hsub_shift]
+    rw [tsum_eq_zero_add' (f := fun n ↦ g_pos (ℓ * n + k)) hsub_shift]
     dsimp only [g_pos]
     rw [Nat.mul_zero, zero_add]
     congr 1
@@ -9466,7 +9463,7 @@ theorem norm_one_add_pow_sub_one_eq {t : K} {k : ℕ} (hk : 1 ≤ k)
     exact hlin.trans_lt (mul_lt_mul_of_pos_right ht_lt_k ht_pos)
   have hsp : ((1 : K) + t) ^ k - 1 =
       (k : K) * t + (((1 : K) + t) ^ k - 1 - (k : K) * t) := by ring
-  rw [hsp, ultrametric_norm_add_eq_left_of_lt hlt, norm_mul]
+  rw [hsp, (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hlt.ne').trans (max_eq_left hlt.le), norm_mul]
 
 /-- Canonical `ℓ`-torsion grid homomorphism `(Fin 2 → ZMod ℓ) →+ E_short(q)(K)` sending
 `v ↦ tateShortPoint (ζ^(v 0).val * q_rt^(v 1).val)` for `ζ^ℓ = 1` and `q_rt^ℓ = q`. -/
@@ -10309,9 +10306,9 @@ theorem ultrametric_norm_veluDelta_le_one {K : Type*} [NormedField K] [IsUltrame
         (hadd1 (hadd1 (hpow1 3 ha1) (hmul1 hA ha1)) hB)
     exact hadd1 hU (hmul1 ha1 (hVx a ha))
   have hsumV : ‖veluSumV S A‖ ≤ 1 :=
-    ultrametric_norm_sum_le S (fun a ↦ veluVx A a) zero_le_one hVx
+    IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg zero_le_one hVx
   have hsumW : ‖veluSumW S A B‖ ≤ 1 :=
-    ultrametric_norm_sum_le S (fun a ↦ veluUx A B a + a * veluVx A a) zero_le_one hWx
+    IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg zero_le_one hWx
   have hvA : ‖veluA S A‖ ≤ 1 := by
     unfold veluA
     exact hsub1 hA (hmul1 (by exact_mod_cast hnat 5) hsumV)
@@ -11166,8 +11163,8 @@ private theorem adelic_velu_integer_contradiction
           _ = j_q (veluDelta S_μ_qb (A_Z : qbar) (B_Z : qbar)) := congrArg j_q hΔ_rat
       rw [hm, ← map_veluDelta, map_intCast, map_intCast]
     rw [hN_eq]
-    have hAq1 : ‖(A_Z : ℂ_[q_pr])‖ ≤ 1 := norm_intCast_le_one A_Z
-    have hBq1 : ‖(B_Z : ℂ_[q_pr])‖ ≤ 1 := norm_intCast_le_one B_Z
+    have hAq1 : ‖(A_Z : ℂ_[q_pr])‖ ≤ 1 := IsUltrametricDist.norm_intCast_le_one _ A_Z
+    have hBq1 : ‖(B_Z : ℂ_[q_pr])‖ ≤ 1 := IsUltrametricDist.norm_intCast_le_one _ B_Z
     refine ultrametric_norm_pow_six_mul_veluDelta_le_one _
       (Nat.cast_ne_zero.mpr hℓ.ne_zero)
       (IsUltrametricDist.norm_natCast_le_one ℂ_[q_pr] ℓ) hAq1 hBq1 ?_
