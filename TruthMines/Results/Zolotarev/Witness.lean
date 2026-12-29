@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
 open TruthMines.MomentSlicing hiding loss
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap

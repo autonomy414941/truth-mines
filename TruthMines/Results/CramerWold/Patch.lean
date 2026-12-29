@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.CramerWold
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 
@@ -37,11 +37,11 @@ lemma Patch.int (h : Patch a R f) (μ : Measure (Space d)) [IsFiniteMeasure μ] 
     Integrable f μ := h.cont.integrable_of_hasCompactSupport (supp h.outer)
 
 lemma Patch.turn (h : Patch a R f) (g : Orth d) :
-    Patch a R (fun x => f (EvenSlicing.turn g x)) where
-  lip x y := by simpa using h.lip (EvenSlicing.turn g x) (EvenSlicing.turn g y)
+    Patch a R (fun x => f (TruthMines.Core.Analysis.SlicedTransport.turn g x)) where
+  lip x y := by simpa using h.lip (TruthMines.Core.Analysis.SlicedTransport.turn g x) (TruthMines.Core.Analysis.SlicedTransport.turn g y)
   size x := h.size _
   outer x hx := h.outer _ (by simpa using hx)
-  inner x hx y hy := h.inner (EvenSlicing.turn g x) (by simpa using hx) _ (by simpa using hy)
+  inner x hx y hy := h.inner (TruthMines.Core.Analysis.SlicedTransport.turn g x) (by simpa using hx) _ (by simpa using hy)
 
 theorem Patch.approx (h : Patch a R f) (hs : Spectral μ ν D) (hR : 0 < R) (hu : 0 < u) :
     ∃ G : Space d → ℝ, Continuous G ∧ HasCompactSupport G ∧
@@ -61,7 +61,7 @@ theorem Patch.approx (h : Patch a R f) (hs : Spectral μ ν D) (hR : 0 < R) (hu 
   have hb : b.rOut ≤ 2*b.rIn := (show u^2 * R ≤ 2 * (u^2 * R/2) by linarith)
   have he : b.rOut = u^2 * R := rfl
   obtain ⟨g,hg⟩ := hs.choose (kernel b)
-  let F (x : Space d) := f (EvenSlicing.turn g x)
+  let F (x : Space d) := f (TruthMines.Core.Analysis.SlicedTransport.turn g x)
   have hF : Patch a R F := h.turn g
   have hc := (smooth_diff b hF.cont).continuous
   have hl := smooth_lip b hF.cont hF.lip

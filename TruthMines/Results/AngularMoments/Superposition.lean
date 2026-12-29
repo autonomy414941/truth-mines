@@ -15,6 +15,7 @@ noncomputable section
 
 namespace TruthMines.AngularMoments
 
+open TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.EvenSlicing hiding shift
 open TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace

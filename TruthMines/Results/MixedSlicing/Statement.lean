@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.CramerWold.Statement
 public import TruthMines.Results.CriticalFourierDisk.Statement
 
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.MixedSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.CramerWold
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.CramerWold
 
 def axis {d : ℕ} [NeZero d] (g : Orth d) := turn g (e0 d)
 
@@ -34,7 +34,7 @@ end TruthMines.MixedSlicing
 
 namespace TruthMines.Results.MixedSlicing
 
-open MeasureTheory Real TruthMines.EvenSlicing TruthMines.CriticalFourierDisk TruthMines.MixedSlicing
+open MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport TruthMines.CriticalFourierDisk TruthMines.MixedSlicing
 
 def Claim.endpoint : Prop :=
   ∀ (d : ℕ) [NeZero d], 2 < d →

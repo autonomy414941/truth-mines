@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.EvenSlicing.ProjectedTest
 public import TruthMines.Core.Analysis.TransportDual
 
@@ -16,6 +16,8 @@ open scoped ENNReal RealInnerProductSpace
 noncomputable section
 
 namespace TruthMines.EvenSlicing
+
+open TruthMines.Core.Analysis.SlicedTransport
 
 open TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual
 

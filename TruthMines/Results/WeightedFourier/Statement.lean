@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.SlicingSharpness.Statement
 public import TruthMines.Results.FourierTransport.Statement
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.WeightedFourier
 
-open TruthMines.EvenSlicing TruthMines.SlicingSharpness
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
 
 /-- The weight only enters for radii at least one. -/
 structure Profile where
@@ -52,7 +52,7 @@ end TruthMines.WeightedFourier
 
 namespace TruthMines.Results.WeightedFourier
 
-open MeasureTheory TruthMines.EvenSlicing TruthMines.SlicingSharpness
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
 open TruthMines.FourierTransport TruthMines.WeightedFourier
 
 def Claim.upper : Prop :=

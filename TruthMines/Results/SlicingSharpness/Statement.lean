@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.MomentSlicing.Statement
 
 /-!
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.SlicingSharpness
 
-open TruthMines.EvenSlicing
+open TruthMines.Core.Analysis.SlicedTransport
 
 def Inside {d : ℕ} (P : Measure (Space d)) (B : ℝ) := ∀ᵐ x ∂P, ‖x‖ ≤ B
 
@@ -27,7 +27,7 @@ end TruthMines.SlicingSharpness
 
 namespace TruthMines.Results.SlicingSharpness
 
-open Set MeasureTheory Real TruthMines.EvenSlicing TruthMines.MomentSlicing TruthMines.SlicingSharpness
+open Set MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing TruthMines.SlicingSharpness
 
 def Claim.critical_loss : Prop :=
   ∀ {d m : ℕ} [NeZero d] {V : Submodule ℝ (Space d)} {q : ℝ},
