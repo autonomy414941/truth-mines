@@ -104,7 +104,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 **Full entry-point maps and per-file tables live in [NumberTheory/README.md](NumberTheory/README.md).**
 
 * [Analytic/](NumberTheory/Analytic/README.md) — large sieve, Brun–Titchmarsh, prime exponential sums, Siegel–Walfisz / Bombieri–Vinogradov / Goldbach
-* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
+* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani, and [ArchimedeanWeil/](NumberTheory/Automorphic/ArchimedeanWeil/README.md) (archimedean Weil groups, representation classification, local factors, and Tate zeta integrals)
 * [EuclideanNumberFields/](NumberTheory/EuclideanNumberFields/README.md) — Motzkin–Samuel filtration, finite-unit classification, multidimensional torus / Wilson large sieve, Harper's criterion, and Weinberger–Lenstra classification (via ERH)
 * [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, formal-group Banach divisibility, local completion Kummer/Sha fidelity, modular curves & Manin symbols
   Includes [number-field BSD comparison](NumberTheory/EllipticArithmetic/BSD/README.md): model invariance, quadratic Sha splitting, and degree-two isogeny height/regulator comparisons.
