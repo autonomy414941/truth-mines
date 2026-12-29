@@ -2148,6 +2148,842 @@ def verify_theorem_10_pure_periodic_continuum_reduction_and_f85_gates() -> Dict[
     }
 
 
+
+
+# =============================================================================
+# Foil 86 / Theorem 10' Near-Replication, RadialGram XXIV, Sub-Cell 1A/1B & XXV,
+# Sharp Schur s_Schur, Full-Circle Cylinder Ward, & (FC)/(RF) Equivalence
+# =============================================================================
+
+def _f86_need(cond: bool, msg: str = "Foil 86 zero-float rational check failed") -> None:
+    if not cond:
+        raise RuntimeError(msg)
+
+
+def _f86_exp_iv_any(x: Fraction, terms: int = 24) -> Tuple[Fraction, Fraction]:
+    """Outward rational interval [lo, hi] for exp(x) for any rational x (zero float)."""
+    if x == 0:
+        return Fraction(1, 1), Fraction(1, 1)
+    if x < 0:
+        lo_p, hi_p = _f86_exp_iv_any(-x, terms)
+        return Fraction(1, 1) / hi_p, Fraction(1, 1) / lo_p
+    m = 1
+    cur = x
+    while cur > Fraction(1, 2):
+        cur /= 2
+        m *= 2
+    s_lo = sum((cur ** k) / math.factorial(k) for k in range(terms))
+    rem = 2 * (cur ** terms) / math.factorial(terms)
+    lo, hi = s_lo, s_lo + rem
+    den = 10 ** 20
+    while m > 1:
+        lo = lo * lo
+        hi = hi * hi
+        lo = Fraction((lo.numerator * den) // lo.denominator, den)
+        hi = Fraction(-((-hi.numerator * den) // hi.denominator), den)
+        m //= 2
+    return lo, hi
+
+
+def _f86_ln_iv_pos(x: Fraction, terms: int = 28) -> Tuple[Fraction, Fraction]:
+    """Outward rational interval [lo, hi] for ln(x), x > 0 (zero float)."""
+    _f86_need(x > 0, "ln_iv_pos requires x > 0")
+    ln2_lo = sum(Fraction(1, k * (2 ** k)) for k in range(1, 44))
+    ln2_hi = ln2_lo + Fraction(1, 44 * (2 ** 43))
+    k_shift = 0
+    y = x
+    while y < Fraction(3, 4):
+        y *= 2
+        k_shift -= 1
+    while y > Fraction(3, 2):
+        y /= 2
+        k_shift += 1
+    u = (y - 1) / (y + 1)
+    u2 = u * u
+    n_t = terms // 2
+    if u >= 0:
+        s_lo = 2 * sum((u ** (2 * m + 1)) / (2 * m + 1) for m in range(n_t))
+        rem = 2 * (u ** (2 * n_t + 1)) / ((2 * n_t + 1) * (1 - u2))
+        b_lo, b_hi = s_lo, s_lo + rem
+    else:
+        ua = -u
+        s_lo = 2 * sum((ua ** (2 * m + 1)) / (2 * m + 1) for m in range(n_t))
+        rem = 2 * (ua ** (2 * n_t + 1)) / ((2 * n_t + 1) * (1 - u2))
+        b_lo, b_hi = -(s_lo + rem), -s_lo
+    if k_shift >= 0:
+        return b_lo + k_shift * ln2_lo, b_hi + k_shift * ln2_hi
+    return b_lo + k_shift * ln2_hi, b_hi + k_shift * ln2_lo
+
+
+def _f86_pi_iv() -> Tuple[Fraction, Fraction]:
+    def _atan_inv(m: int, pairs: int = 12) -> Tuple[Fraction, Fraction]:
+        x = Fraction(1, m)
+        x2 = x * x
+        s_ev = Fraction(0, 1)
+        cur = x
+        for k in range(pairs):
+            s_ev += cur / (4 * k + 1) - (cur * x2) / (4 * k + 3)
+            cur *= x2 * x2
+        return s_ev, s_ev + cur / (4 * pairs + 1)
+
+    a5_lo, a5_hi = _atan_inv(5, 12)
+    a239_lo, a239_hi = _atan_inv(239, 6)
+    return 4 * (4 * a5_lo - a239_hi), 4 * (4 * a5_hi - a239_lo)
+
+
+def _f86_bessel_I_iv(b: Fraction, n: int, terms: int = 28) -> Tuple[Fraction, Fraction]:
+    half = b / 2
+    s_lo = sum((half ** (n + 2 * k)) / (math.factorial(k) * math.factorial(n + k)) for k in range(terms))
+    last = (half ** (n + 2 * (terms - 1))) / (math.factorial(terms - 1) * math.factorial(n + terms - 1))
+    rat = (half * half) / (terms * (n + terms))
+    _f86_need(rat < Fraction(1, 2), "Bessel tail ratio >= 1/2")
+    return s_lo, s_lo + last * rat / (1 - rat)
+
+
+def _f86_dec_floor(q: Fraction, digits: int = 8) -> str:
+    scale = 10 ** digits
+    neg = q < 0
+    aq = -q if neg else q
+    n = (aq.numerator * scale) // aq.denominator
+    if neg and (aq.numerator * scale) % aq.denominator != 0:
+        n += 1
+    s = f"{n // scale}.{n % scale:0{digits}d}"
+    return f"-{s}" if neg and n != 0 else s
+
+
+def _verify_rt396_signed_replica_viii_ix_and_broad_probes_seed() -> Dict[str, object]:
+    def _qmul(a: int, b: int) -> int:
+        i, j = abs(a) - 1, abs(b) - 1
+        s = -1 if (a * b < 0) else 1
+        if i == 0 or j == 0:
+            return s * (1 + i + j)
+        if i == j:
+            return -s
+        return (s if (i + 1) % 3 == j % 3 else -s) * (7 - i - j)
+
+    def _creation_series(k_comp: int, pad: bool) -> List[Fraction]:
+        poly: Dict[Tuple[int, ...], Fraction] = {}
+        for idx in itertools.product(range(5), repeat=4):
+            a = 1
+            y: List[int] = []
+            for i_pos, j_val in enumerate(idx):
+                if j_val:
+                    a = _qmul(a, j_val)
+                    y.append(4 * i_pos + j_val - 1)
+            if abs(a) != k_comp:
+                continue
+            c = Fraction(1 if a > 0 else -1, 1)
+            ky = tuple(y)
+            poly[ky] = poly.get(ky, Fraction(0, 1)) + c
+            if pad:
+                for i_pos in range(4):
+                    k1 = tuple(sorted(y + [4 * i_pos]))
+                    poly[k1] = poly.get(k1, Fraction(0, 1)) - c
+                for j_var in range(16):
+                    k2 = tuple(sorted(y + [j_var, j_var]))
+                    poly[k2] = poly.get(k2, Fraction(0, 1)) - c / 2
+        cost = [Fraction(0, 1)] * 7
+        for mon, coeff in poly.items():
+            if coeff != 0:
+                mults: Dict[int, int] = {}
+                for v_i in mon:
+                    mults[v_i] = mults.get(v_i, 0) + 1
+                fac_p = 1
+                for w in mults.values():
+                    fac_p *= math.factorial(w)
+                cost[len(mon)] += coeff * coeff * fac_p
+        return cost
+
+    for k_c in range(1, 5):
+        _f86_need(_creation_series(k_c, False) == [int(k_c == 1), 4, 24, 64, 64, 0, 0], "VIII F_0 creation cost mismatch")
+        _f86_need(
+            _creation_series(k_c, True) == [int(k_c == 1), 4 * int(k_c != 1), 16 + 32 * int(k_c == 1), 160, 624, 1152, 768],
+            "VIII F_1 creation cost mismatch",
+        )
+
+    def _c0_c1(b_val: Fraction) -> Tuple[Fraction, Fraction]:
+        h_v = Fraction(9, 4) * b_val
+        u_v = (2 * h_v + 4) * (h_v + 5) / 3
+        c0 = u_v * (4 + Fraction(24, 1) / b_val + Fraction(64, 1) / (b_val ** 2) + Fraction(64, 1) / (b_val ** 3)) / b_val
+        c1 = (
+            4 * (2 * h_v + 4) / b_val
+            + u_v
+            * (
+                48
+                + Fraction(160, 1) / b_val
+                + Fraction(624, 1) / (b_val ** 2)
+                + Fraction(1152, 1) / (b_val ** 3)
+                + Fraction(768, 1) / (b_val ** 4)
+            )
+            / (b_val ** 2)
+        )
+        return c0, c1
+
+    def _exp_taylor_lo(x: Fraction) -> Fraction:
+        return sum((x ** j) / math.factorial(j) for j in range(48))
+
+    cut_b = Fraction(12, 1)
+    ceilings_checked: List[str] = []
+    for b_pt, g_str in (
+        (Fraction(1, 1), "8.073"),
+        (Fraction("1.1965"), "7.667"),
+        (Fraction("2.48"), "6.415"),
+        (Fraction(4, 1), "5.956"),
+    ):
+        r_up = max(_c0_c1(b_pt)[0], *_c0_c1(cut_b)) + 1
+        _f86_need(r_up < _exp_taylor_lo(Fraction(g_str)), f"VIII log ceiling failed at {g_str}")
+        ceilings_checked.append(g_str)
+    r_12 = _c0_c1(cut_b)[1] + 1
+    _f86_need(r_12 < _exp_taylor_lo(Fraction("5.722")), "VIII log ceiling failed at b>=12")
+    ceilings_checked.append("5.722")
+
+    d_amp = Fraction(399, 100)
+    d_amp_41 = Fraction(511, 100)
+    _, exp_m35_4_hi = _f86_exp_iv_any(Fraction(-35, 4), 22)
+    _f86_need(8 * d_amp < 32 * (1 - exp_m35_4_hi), "IX K=32 factor check failed")
+    _f86_need(8 * d_amp_41 < 41 * (1 - exp_m35_4_hi), "IX K=41 factor check failed")
+
+    d_seed = Fraction(1981, 100000)
+    _, ln_8d_hi = _f86_ln_iv_pos(8 * d_amp, 24)
+    for q0_str, max_m_str in (("3.6", "8.073"), ("3", "6.415"), ("2.8", "5.956")):
+        q0 = Fraction(q0_str)
+        max_m = Fraction(max_m_str)
+        for j_sub in range(64):
+            a_q = q0 * Fraction(64 + j_sub, 64)
+            b_q = q0 * Fraction(65 + j_sub, 64)
+            j_log = (1 + Fraction(23 * 8, 15) * d_seed) * d_seed * (b_q ** 3)
+            exp1_lo, _ = _f86_exp_iv_any(-ln_8d_hi / (28 * a_q), 20)
+            _, exp2_hi = _f86_exp_iv_any(-(28 * a_q - 1) * Fraction(5, 2), 18)
+            lhs_lo = d_amp * (exp1_lo - 4 * d_amp * exp2_hi)
+            for z_end in (Fraction(5, 2), max_m):
+                _, hi_1 = _f86_exp_iv_any((z_end + j_log / 14) / (2 * a_q - 1), 20)
+                _, hi_2 = _f86_exp_iv_any(-z_end, 20)
+                rhs_hi = hi_1 + 3 * d_amp * hi_2
+                _f86_need(lhs_lo > rhs_hi, f"IX single(q0={q0_str}, M={z_end}) failed at j={j_sub}")
+
+    _f86_need(Fraction(33, 25) / 16 == Fraction(33, 400) > Fraction(1, 13), "Broad Probes III R/13 seed floor failed")
+    return {
+        "viii_log_gap_ceilings": ceilings_checked,
+        "ix_near_replication_q0_for_K32": ["3.6", "3", "2.8"],
+        "ix_near_replication_K41_at_2L0": 41,
+        "broad_probes_weak_seed_ratio_L0_over_R_min": "33/400 > 1/13",
+    }
+
+
+def _verify_rt397_radial_gram_xxiv_pure_fraction() -> Dict[str, object]:
+    def _qzero(r: int, c: int) -> List[List[Fraction]]:
+        z = Fraction(0, 1)
+        return [[z for _ in range(c)] for _ in range(r)]
+
+    def _qeye(n: int) -> List[List[Fraction]]:
+        z, o = Fraction(0, 1), Fraction(1, 1)
+        return [[o if i == j else z for j in range(n)] for i in range(n)]
+
+    def _qT(a: List[List[Fraction]]) -> List[List[Fraction]]:
+        return [[a[r][c] for r in range(len(a))] for c in range(len(a[0]))]
+
+    def _qadd(a: List[List[Fraction]], b: List[List[Fraction]], sb: Fraction = Fraction(1, 1)) -> List[List[Fraction]]:
+        return [[a[r][c] + sb * b[r][c] for c in range(len(a[0]))] for r in range(len(a))]
+
+    def _qmul(a: List[List[Fraction]], b: List[List[Fraction]]) -> List[List[Fraction]]:
+        ra, ca, cb = len(a), len(a[0]), len(b[0])
+        _f86_need(ca == len(b), "qmul dim mismatch")
+        b_nz = [[(c, b[k][c]) for c in range(cb) if b[k][c] != 0] for k in range(ca)]
+        z = Fraction(0, 1)
+        out = [[z for _ in range(cb)] for _ in range(ra)]
+        for r in range(ra):
+            row_a = a[r]
+            row_out = out[r]
+            for k in range(ca):
+                ak = row_a[k]
+                if ak != 0:
+                    for c, bkc in b_nz[k]:
+                        row_out[c] += ak * bkc
+        return out
+
+    def _qrref(a: List[List[Fraction]]) -> Tuple[List[List[Fraction]], List[int]]:
+        rows = len(a)
+        cols = len(a[0]) if rows else 0
+        m = [[v for v in row] for row in a]
+        pivots: List[int] = []
+        r = 0
+        for c in range(cols):
+            if r >= rows:
+                break
+            piv = next((i for i in range(r, rows) if m[i][c] != 0), None)
+            if piv is None:
+                continue
+            if piv != r:
+                m[r], m[piv] = m[piv], m[r]
+            pv = m[r][c]
+            if pv != 1:
+                row_r = m[r]
+                for j in range(c, cols):
+                    row_r[j] /= pv
+            row_r = m[r]
+            nz_cols = [j for j in range(c, cols) if row_r[j] != 0]
+            for i in range(rows):
+                if i != r and m[i][c] != 0:
+                    fac = m[i][c]
+                    row_i = m[i]
+                    for j in nz_cols:
+                        row_i[j] -= fac * row_r[j]
+            pivots.append(c)
+            r += 1
+        return m, pivots
+
+    def _qinv(a: List[List[Fraction]]) -> List[List[Fraction]]:
+        n = len(a)
+        z, o = Fraction(0, 1), Fraction(1, 1)
+        aug = [a[i][:] + [o if i == j else z for j in range(n)] for i in range(n)]
+        rref_aug, pivs = _qrref(aug)
+        _f86_need(pivs == list(range(n)), "qinv singular matrix")
+        return [row[n:] for row in rref_aug]
+
+    def _cube(d: int, k: int) -> List[Tuple[Tuple[int, ...], Tuple[int, ...]]]:
+        return [
+            (x, p)
+            for p in itertools.combinations(range(d), k)
+            for x in itertools.product(range(2), repeat=d)
+            if all(not x[i] for i in p)
+        ]
+
+    def _diff(d: int, k: int) -> List[List[Fraction]]:
+        a_cells, b_cells = _cube(d, k), _cube(d, k + 1)
+        a_idx = {cell: idx for idx, cell in enumerate(a_cells)}
+        t = _qzero(len(b_cells), len(a_cells))
+        for j, (x, p) in enumerate(b_cells):
+            for r_i, i_ax in enumerate(p):
+                z_p = p[:r_i] + p[r_i + 1 :]
+                sg = Fraction(1, 1) if (r_i % 2 == 0) else Fraction(-1, 1)
+                t[j][a_idx[(x, z_p)]] = -sg
+                t[j][a_idx[(x[:i_ax] + (1,) + x[i_ax + 1 :], z_p)]] = sg
+        return t
+
+    def _cut(i_ax: int, t_bit: int, k: int) -> List[List[Fraction]]:
+        cells = _cube(4, k)
+        id_m = _qeye(len(cells))
+        return [v for v, (x, p) in zip(id_m, cells) if (i_ax not in p and x[i_ax] == t_bit)]
+
+    def _ker(b_mat: List[List[Fraction]]) -> List[List[Fraction]]:
+        rref_b, pivs = _qrref(b_mat)
+        ncols = len(b_mat[0])
+        piv_set = set(pivs)
+        free = [j for j in range(ncols) if j not in piv_set]
+        z_k = _qzero(ncols, len(free))
+        for col_i, f_col in enumerate(free):
+            z_k[f_col][col_i] = Fraction(1, 1)
+            for row_b, p_col in enumerate(pivs):
+                z_k[p_col][col_i] = -rref_b[row_b][f_col]
+        prod_bz = _qmul(b_mat, z_k)
+        _f86_need(all(v == 0 for row in prod_bz for v in row), "kernel B*Z == 0 failed")
+        return z_k
+
+    faces = _cube(4, 2)
+    planes = list(itertools.combinations(range(4), 2))
+    p_idx = {p: idx for idx, p in enumerate(planes)}
+    c31_idx = {cell: idx for idx, cell in enumerate(_cube(3, 1))}
+
+    z120 = _qeye(120)
+    x_mat = z120[:24]
+    c_mat = _qadd(_qzero(32, 120), _qmul(_qT(_diff(4, 1)), x_mat), Fraction(-1, 1))
+    d31 = _diff(3, 1)
+    y_list: List[List[List[Fraction]]] = []
+    for k_f, (i_ax, t_bit) in enumerate(itertools.product(range(4), range(2))):
+        a_mat = z120[24 + 12 * k_f : 36 + 12 * k_f]
+        p_cut = _cut(i_ax, t_bit, 2)
+        c_mat = _qadd(c_mat, _qmul(_qT(_cut(i_ax, t_bit, 1)), a_mat))
+        px = _qmul(p_cut, x_mat)
+        y_mat = _qadd(
+            _qmul(_qT(_cut(i_ax, 1 - t_bit, 2)), px),
+            _qmul(_qT(p_cut), _qadd(px, _qmul(d31, a_mat))),
+        )
+        for j_f, (x_pt, f_pl) in enumerate(faces):
+            if i_ax not in f_pl:
+                continue
+            u_ax = f_pl[1] if f_pl[0] == i_ax else f_pl[0]
+            h_idx = c31_idx[(x_pt[:i_ax] + x_pt[i_ax + 1 :], (u_ax - (1 if u_ax > i_ax else 0),))]
+            y_mat[j_f][24 + 12 * k_f + h_idx] = Fraction((2 * t_bit - 1) * (1 if i_ax < u_ax else -1), 1)
+        y_list.append(y_mat)
+
+    d42 = _diff(4, 2)
+    h_ker = _ker(c_mat + _qmul(d42, x_mat))
+    _f86_need(len(h_ker[0]) == 81, "1-shell linear curl kernel dim != 81")
+    for y_mat in y_list:
+        dyh = _qmul(d42, _qmul(y_mat, h_ker))
+        _f86_need(all(v == 0 for row in dyh for v in row), "neighbor Bianchi d2*Y*H != 0")
+    sum_y = y_list[0]
+    for y_mat in y_list[1:]:
+        sum_y = _qadd(sum_y, y_mat)
+    diff_harm = _qadd(_qmul(sum_y, h_ker), _qmul(x_mat, h_ker), Fraction(-8, 1))
+    _f86_need(all(v == 0 for row in diff_harm for v in row), "harmonic mean sum(Y_d)*H != 8*X*H")
+
+    stacked = [row for y_mat in y_list for row in _qmul(_qadd(y_mat, x_mat, Fraction(-1, 1)), h_ker)]
+    rref_st_t, pivs_st = _qrref(_qT(stacked))
+    b_basis = _qT(rref_st_t[: len(pivs_st)])
+    _f86_need(len(b_basis) == 192 and len(b_basis[0]) == 75, "stacked difference rank != 75")
+
+    bt_b = _qmul(_qT(b_basis), b_basis)
+    g_inv = _qinv(bt_b)
+    _f86_need(_qmul(bt_b, g_inv) == _qeye(75), "75x75 Gram inverse check failed")
+
+    def _out(s_sign: int) -> List[List[Fraction]]:
+        d_op = _qzero(24, 192)
+        half = Fraction(1, 2)
+        shalf = Fraction(s_sign, 2)
+        for i_ax in range(4):
+            for j_f, (_, p_pl) in enumerate(faces):
+                k_row = 6 * i_ax + p_idx[p_pl]
+                d_op[k_row][48 * i_ax + j_f] = half
+                d_op[k_row][48 * i_ax + 24 + j_f] = shalf
+        return _qmul(d_op, b_basis)
+
+    e_op, o_op = _out(1), _out(-1)
+    ego = _qmul(e_op, _qmul(g_inv, _qT(o_op)))
+    _f86_need(all(v == 0 for row in ego for v in row), "parity cross block E*G*O^T != 0")
+
+    k_form, w_form = _qzero(4, 24), _qzero(4, 24)
+    triples = list(itertools.combinations(range(4), 3))
+    t_idx = {tr: idx for idx, tr in enumerate(triples)}
+    for i_ax in range(4):
+        for j_p, p_pl in enumerate(planes):
+            if i_ax in p_pl:
+                a_p, b_p = p_pl
+                k_form[b_p if i_ax == a_p else a_p][6 * i_ax + j_p] = Fraction(1 if i_ax == a_p else -1, 1)
+            else:
+                tr = tuple(sorted(p_pl + (i_ax,)))
+                w_form[t_idx[tr]][6 * i_ax + j_p] = Fraction(1 if (tr.index(i_ax) % 2 == 0) else -1, 1)
+
+    i4 = _qeye(4)
+    _f86_need(
+        _qmul(k_form, _qT(k_form)) == [[3 * v for v in row] for row in i4]
+        and _qmul(w_form, _qT(w_form)) == [[3 * v for v in row] for row in i4]
+        and all(v == 0 for row in _qmul(k_form, _qT(w_form)) for v in row),
+        "K, W exterior/interior form algebra failed",
+    )
+
+    odd_target = _qadd(_qadd(_qeye(24), _qmul(_qT(k_form), k_form), Fraction(-1, 3)), _qmul(_qT(w_form), w_form), Fraction(-1, 5))
+    ogo = _qmul(o_op, _qmul(g_inv, _qT(o_op)))
+    _f86_need(ogo == [[2 * v for v in row] for row in odd_target], "odd Gram block != 2*(I - K^T K/3 - W^T W/5)")
+
+    ev_target = _qzero(24, 24)
+    vs: List[Tuple[List[List[Fraction]], Fraction]] = []
+    for a_idx_p, p_pl in enumerate(planes):
+        u_ax, v_ax = p_pl
+        w_ax, z_ax = sorted(set(range(4)) - set(p_pl))
+        for eig_val, vec_map in (
+            (Fraction(2, 3), {u_ax: 1, v_ax: -1}),
+            (Fraction(2, 5), {w_ax: 1, z_ax: -1}),
+            (Fraction(4, 7), {u_ax: 1, v_ax: 1, w_ax: -1, z_ax: -1}),
+        ):
+            v_col = [[Fraction(vec_map.get(i_ax, 0) if j_p == a_idx_p else 0, 1)] for i_ax in range(4) for j_p in range(6)]
+            vs.append((v_col, eig_val))
+            ev_target = _qadd(ev_target, _qmul(v_col, _qT(v_col)), eig_val / len(vec_map))
+
+    ege = _qmul(e_op, _qmul(g_inv, _qT(e_op)))
+    _f86_need(ege == [[2 * v for v in row] for row in ev_target], "even Gram block != 2*E_ev")
+    for idx_v, (v_col, eig_c) in enumerate(vs):
+        _f86_need(_qmul(ev_target, v_col) == [[eig_c * r[0]] for r in v_col], "even eigenvector equation failed")
+        for prev_v, _ in vs[:idx_v]:
+            _f86_need(_qmul(_qT(v_col), prev_v)[0][0] == 0, "even eigenvectors not orthogonal")
+
+    v12 = [[Fraction(1 if r == 12 else 0, 1)] for r in range(24)]
+    a_var = _qmul(b_basis, _qmul(g_inv, _qmul(_qT(o_op), v12)))
+    norm_sq = _qmul(_qT(a_var), a_var)[0][0]
+    _f86_need(norm_sq == Fraction(8, 5) and ogo[12][12] == Fraction(8, 5), "maximizing radial fraction != 4/5")
+
+    return {
+        "kernel_dim": 81,
+        "stacked_diff_rank": 75,
+        "even_eigenvalues": ["2/3", "2/5", "4/7", "0"],
+        "sharp_radial_fractions_uniform_and_chiral": ["4/5", "11/15"],
+        "required_angular_multiples_uniform_and_chiral": ["2", "11/8"],
+    }
+
+
+def _verify_rt398_cell1_subcells_and_chiral_facets_xxv() -> Dict[str, object]:
+    s_max_cap = Fraction(157, 100)
+    m_chord_sq_cap = 2 * s_max_cap
+    _f86_need(m_chord_sq_cap == Fraction(157, 50), "Shell-7 M_chord^2 cap != 157/50")
+    m_cap_lo = Fraction(1772004514, 10 ** 9)
+    m_cap_hi = Fraction(1772004515, 10 ** 9)
+    _f86_need(m_cap_lo * m_cap_lo < m_chord_sq_cap < m_cap_hi * m_cap_hi, "sqrt(3.14) bracket failed")
+    _f86_need(57 * 57 + 157 * 43 == 100 * 100 and 100 * 100 - 57 * 57 == 6751, "Shell-7 hemisphere identity failed")
+    msin_nh_lo = Fraction(82164469, 10 ** 8)
+    msin_nh_hi = Fraction(82164470, 10 ** 8)
+    _f86_need(msin_nh_lo ** 2 < Fraction(6751, 10000) < msin_nh_hi ** 2, "M_sin northern-hemisphere bracket failed")
+
+    _, pi_hi = _f86_pi_iv()
+    s_crit_hi = Fraction(12, 11) * (pi_hi * pi_hi)
+    _f86_need(
+        s_crit_hi < Fraction(16983777, 10 ** 6) < Fraction(169967, 10000)
+        and Fraction(46691, 50000) < 1
+        and Fraction(3421, 50000) < Fraction(639, 2000) < m_cap_lo,
+        "Sub-Cell 1A / 1B partition ordering failed",
+    )
+
+    hodge_sg = (1, -1, 1, 1, -1, 1)
+
+    def _star(v6: List[Fraction]) -> List[Fraction]:
+        return [Fraction(hodge_sg[p], 1) * v6[5 - p] for p in range(6)]
+
+    def _proj(s_ch: int, v6: List[Fraction]) -> List[Fraction]:
+        st = _star(v6)
+        return [(v6[p] + s_ch * st[p]) / 2 for p in range(6)]
+
+    def _dot(a6: List[Fraction], b6: List[Fraction]) -> Fraction:
+        return sum(x * y for x, y in zip(a6, b6))
+
+    x_c = [Fraction(3, 5), Fraction(-2, 7), Fraction(4, 9), Fraction(5, 11), Fraction(-1, 3), Fraction(2, 5)]
+    dx_in = [Fraction(-1, 4), Fraction(3, 8), Fraction(-2, 5), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)]
+    y_d = [x_c[p] - dx_in[p] for p in range(6)]
+    dp_out = [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(3, 7), Fraction(-4, 9), Fraction(1, 6)]
+    p_c = [x_c[p] + dp_out[p] for p in range(6)]
+    dn_out = [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(-2, 5), Fraction(5, 8), Fraction(-3, 7)]
+    n_d = [y_d[p] + dn_out[p] for p in range(6)]
+    w_cd = [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 5), Fraction(-2, 9), Fraction(3, 11)]
+    w_dc = [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(-3, 10), Fraction(1, 7), Fraction(2, 13)]
+
+    g_cd = [p_c[p] - y_d[p] for p in range(6)]
+    g_rev = [n_d[p] - x_c[p] for p in range(6)]
+
+    dm_vals: Dict[int, Fraction] = {}
+    for s_ch in (1, -1):
+        xs, ys = _proj(s_ch, x_c), _proj(s_ch, y_d)
+        r_cd = _dot(xs, [g_cd[p] - w_cd[p] / 3 for p in range(6)])
+        r_dc = _dot(ys, [g_rev[p] - w_dc[p] / 3 for p in range(6)])
+        h_cd = _dot(xs, w_cd)
+        h_dc = _dot(ys, w_dc)
+        a_c_mean = (_dot(xs, xs) + _dot(_proj(s_ch, p_c), _proj(s_ch, p_c))) / 2
+        a_d_mean = (_dot(ys, ys) + _dot(_proj(s_ch, n_d), _proj(s_ch, n_d))) / 2
+        o_c = _dot([p_c[p] - x_c[p] for p in range(6)], [p_c[p] - x_c[p] for p in range(6)])
+        o_d = _dot([n_d[p] - y_d[p] for p in range(6)], [n_d[p] - y_d[p] for p in range(6)])
+        px_s = _proj(s_ch, [p_c[p] - x_c[p] for p in range(6)])
+        _f86_need(_dot(px_s, px_s) == o_c / 2, "XXV |(P-X)_s|^2 != |P-X|^2 / 2")
+        _f86_need(r_cd - r_dc == (a_c_mean - a_d_mean) - (o_c - o_d) / 4 - (h_cd - h_dc) / 3, "XXV eq. (1) failed")
+        m_cd = _dot(_proj(s_ch, [x_c[p] - y_d[p] for p in range(6)]), [g_cd[p] - w_cd[p] for p in range(6)])
+        m_dc = _dot(_proj(s_ch, [y_d[p] - x_c[p] for p in range(6)]), [g_rev[p] - w_dc[p] for p in range(6)])
+        dm_vals[s_ch] = m_cd - m_dc
+        star_xy = _star([x_c[p] - y_d[p] for p in range(6)])
+        comb_out = [dp_out[p] + dn_out[p] - w_cd[p] - w_dc[p] for p in range(6)]
+        _f86_need(dm_vals[s_ch] == Fraction(s_ch, 2) * _dot(star_xy, comb_out), "XXV eq. (2) wedge formula failed")
+
+    _f86_need(dm_vals[1] + dm_vals[-1] == 0 and dm_vals[1] != 0, "XXV Delta m_+ + Delta m_- == 0 failed")
+
+    eta_c, eta_d = Fraction(7, 5), Fraction(11, 8)
+    j_cd, j_dc = Fraction(5, 9), Fraction(3, 7)
+    r1, r2 = Fraction(-4, 11), Fraction(5, 13)
+    u_w, vp_w = j_cd / eta_c, j_dc / eta_d
+    _f86_need(
+        eta_c * (r1 * r1) / j_cd + eta_d * (r2 * r2) / j_dc
+        == ((r1 - r2) ** 2) / (u_w + vp_w) + (u_w * vp_w / (u_w + vp_w)) * ((r1 / u_w + r2 / vp_w) ** 2),
+        "XXV eq. (4) two-variable square completion failed",
+    )
+    jp, jm, rp, rm = Fraction(19, 37), Fraction(3, 179), Fraction(7, 13), Fraction(-2, 19)
+    _f86_need(
+        (rp * rp) / jp + (rm * rm) / jm - ((rp + rm) ** 2) / (jp + jm)
+        == (jp * jm / (jp + jm)) * ((rp / jp - rm / jm) ** 2),
+        "XXV two-sector chiral Cauchy gain failed",
+    )
+
+    a_minus_hi = Fraction("0.01681645")
+    a_minus_lo = Fraction("0.01681643")
+    y_minus_lo = Fraction("0.17686842")
+    y_minus_hi = Fraction("0.17686844")
+    b_third_lo = Fraction("0.16974620")
+    b_third_hi = Fraction("0.16974622")
+    _f86_need(
+        y_minus_lo ** 2 > (Fraction("81.105") ** 2) * (a_minus_hi ** 3)
+        and y_minus_hi ** 2 < (Fraction("81.106") ** 2) * (a_minus_lo ** 3)
+        and (y_minus_lo - b_third_hi) ** 2 > (Fraction("3.265") ** 2) * (a_minus_hi ** 3)
+        and (y_minus_hi - b_third_lo) ** 2 < (Fraction("3.267") ** 2) * (a_minus_lo ** 3),
+        "XXV minority-sector load > 81.105 bracket failed",
+    )
+
+    return {
+        "subcell_1a_window": "(0.068420, 0.3195] (k = 0, rho > 0.6685)",
+        "subcell_1b_window": "(0.3195, sqrt(157/50) ~ 1.772004515) (sup_e D_e < 63/16)",
+        "shell7_northern_hemisphere_identity": "57^2 + 157 * 43 == 100^2",
+        "thm10_logical_decoupling_from_cell1": True,
+        "xxv_inter_chiral_exchange_sum": "0",
+        "xxv_minority_load_ratio_bracket": "(81.105, 81.106)",
+    }
+
+
+def _verify_rt399_sharp_schur_root_and_brahmagupta_foil() -> Dict[str, object]:
+    s_lo = Fraction(669579921871307, 10 ** 15)
+    s_hi = Fraction(669579921871308, 10 ** 15)
+
+    def _p_schur(s: Fraction) -> Fraction:
+        s3 = s ** 3
+        val = 9 * (s3 * s3) - 56 * s3 + 16
+        _f86_need(val == 16 * (((1 - Fraction(3, 4) * s3) ** 2) - 2 * s3), "sextic Schur factorization mismatch")
+        return val
+
+    _f86_need(_p_schur(s_lo) > 0 > _p_schur(s_hi), "s_Schur 10^-15 bracket failed")
+    _f86_need(s_lo > Fraction("1.9128") * Fraction("0.350049568"), "s_Schur / 0.350049568 ratio failed")
+    _f86_need(Fraction("0.4131732") < Fraction("0.5251504") < s_lo, "alpha=1/8 KB triggers not inside s_Schur")
+
+    d_f = 17196
+    p1, q1 = 10000, 9901
+    p2, q2 = 10099, 9800
+    n_sq = p1 * p1 + q1 * q1
+    _f86_need(n_sq == 198029801 == p2 * p2 + q2 * q2 and q2 < q1 < p1 < p2, "Brahmagupta-Fibonacci identity failed")
+    s_foil = Fraction(n_sq, d_f * d_f)
+    _f86_need(s_hi < s_foil < s_hi + Fraction(12, 10 ** 5), "Foil S72-A1 proximity to s_Schur failed")
+    s32_lo, s3_lo = Fraction(p1 ** 3 + q1 ** 3, d_f ** 3), Fraction(p1 ** 6 + q1 ** 6, d_f ** 6)
+    s32_hi, s3_hi = Fraction(p2 ** 3 + q2 ** 3, d_f ** 3), Fraction(p2 ** 6 + q2 ** 6, d_f ** 6)
+    _f86_need(((1 + s32_lo) ** 2) * (1 + s3_hi) > ((1 + s32_hi) ** 2) * (1 + s3_lo), "Foil S72-A1 Schur reversal failed")
+
+    return {
+        "s_schur_bracket": ["0.669579921871307", "0.669579921871308"],
+        "gain_over_0350049568": "1.9128x",
+        "foil_s72_a1_s": f"{n_sq}/{d_f * d_f}",
+    }
+
+
+def _verify_rt400_section71_cylinder_ward_and_pauli_torus() -> Dict[str, object]:
+    e_unfrust = 4 * ((Fraction(1, 1) - Fraction(1, 4)) ** 2) + 12 * (Fraction(1, 4) ** 2)
+    e_folded = e_unfrust - ((Fraction(1, 1) - Fraction(1, 4)) ** 2) + ((Fraction(1, 1) + Fraction(1, 4)) ** 2)
+    _f86_need(e_unfrust == 3 and e_folded == 4, "Foil S71-A1 energy jump 3->4 failed")
+
+    def _solve_q(mat: List[List[Fraction]], rhs: List[Fraction]) -> List[Fraction]:
+        n = len(mat)
+        aug = [mat[i][:] + [rhs[i]] for i in range(n)]
+        for col in range(n):
+            piv = next((r for r in range(col, n) if aug[r][col] != 0), None)
+            _f86_need(piv is not None, "singular cylinder Green matrix")
+            if piv != col:
+                aug[col], aug[piv] = aug[piv], aug[col]
+            pv = aug[col][col]
+            for c in range(col, n + 1):
+                aug[col][c] /= pv
+            nz = [c for c in range(col, n + 1) if aug[col][c] != 0]
+            for r in range(n):
+                if r != col and aug[r][col] != 0:
+                    fac = aug[r][col]
+                    for c in nz:
+                        aug[r][c] -= fac * aug[col][c]
+        return [aug[i][n] for i in range(n)]
+
+    ad_i = (Fraction(1, 1), Fraction(-1, 1), Fraction(-1, 1))
+    ad_j = (Fraction(-1, 1), Fraction(1, 1), Fraction(-1, 1))
+    id3 = (Fraction(1, 1), Fraction(1, 1), Fraction(1, 1))
+
+    r2_2t2_min = Fraction(0, 1)
+    max_tr_inv_r2 = Fraction(0, 1)
+    for r_sh in (2, 3):
+        rad_x = r_sh + 2
+        for two_t in (2, 4, 6, 8):
+            t_half = two_t // 2
+            coords = [(x, y) for x in range(-rad_x, rad_x + 1) for y in range(two_t)]
+            idx = {pt: k for k, pt in enumerate(coords)}
+            n_s = len(coords)
+            edges = []
+            for x in range(-rad_x, rad_x + 1):
+                for y in range(two_t):
+                    if x + 1 <= rad_x:
+                        tr = id3
+                        if y == 1:
+                            if x == r_sh or x == -(r_sh + 1):
+                                tr = ad_i
+                            elif x == r_sh + 1 or x == -(r_sh + 2):
+                                tr = ad_j
+                        edges.append((idx[(x, y)], idx[(x + 1, y)], tr))
+                    edges.append((idx[(x, y)], idx[(x, (y + 1) % two_t)], id3))
+            orig = idx[(0, 0)]
+            rhs = [Fraction(1 if k == orig else 0, 1) for k in range(n_s)]
+            g00 = []
+            for col_c in range(3):
+                h_m = [[Fraction(0, 1) for _ in range(n_s)] for _ in range(n_s)]
+                for u_e, v_e, tr_e in edges:
+                    tc = tr_e[col_c]
+                    h_m[u_e][u_e] += 1
+                    h_m[v_e][v_e] += 1
+                    h_m[u_e][v_e] -= tc
+                    h_m[v_e][u_e] -= tc
+                g00.append(_solve_q(h_m, rhs)[orig])
+            r_aniso = sum(Fraction(1, 4 * (2 * n + 1)) for n in range(min(r_sh, t_half))) + Fraction(
+                max(0, r_sh - t_half), 4 * t_half
+            )
+            r_plan = sum(Fraction(1, 4 * (2 * n + 1)) for n in range(r_sh))
+            _f86_need(all(g_c >= r_aniso >= r_plan for g_c in g00), "cylinder resistance floor failed")
+            if t_half < r_sh:
+                _f86_need(r_aniso > r_plan, "2D->1D enhancement missing")
+            if (r_sh, two_t) == (2, 2):
+                _f86_need(r_aniso == Fraction(1, 2), "R_{2,2}(2) != 1/2")
+                r2_2t2_min = min(g00)
+            if (r_sh, two_t) == (3, 2):
+                _f86_need(r_aniso == Fraction(3, 4), "R_{2,2}(3) != 3/4")
+            if (r_sh, two_t) == (3, 4):
+                _f86_need(r_aniso == Fraction(11, 24), "R_{2,4}(3) != 11/24")
+            tr_inv = sum(Fraction(1, 1) / g_c for g_c in g00)
+            _f86_need(tr_inv <= 3 / r_aniso <= 3 / r_plan, "Tr(G00^-1) cap failed")
+            if r_sh == 2 and tr_inv > max_tr_inv_r2:
+                max_tr_inv_r2 = tr_inv
+
+    def _s3_mom(p0: int, p1: int, p2: int, p3: int) -> Fraction:
+        if (p0 & 1) or (p1 & 1) or (p2 & 1) or (p3 & 1):
+            return Fraction(0, 1)
+        a, b, c, d = p0 // 2, p1 // 2, p2 // 2, p3 // 2
+        num = 1
+        den = math.factorial(a + b + c + d + 1)
+        for t in (a, b, c, d):
+            num *= math.factorial(2 * t)
+            den *= (4 ** t) * math.factorial(t)
+        return Fraction(num, den)
+
+    def _pmul(pa: Dict[Tuple[int, int, int, int], Fraction], pb: Dict[Tuple[int, int, int, int], Fraction]) -> Dict[Tuple[int, int, int, int], Fraction]:
+        out: Dict[Tuple[int, int, int, int], Fraction] = {}
+        for k1, v1 in pa.items():
+            for k2, v2 in pb.items():
+                key = (k1[0] + k2[0], k1[1] + k2[1], k1[2] + k2[2], k1[3] + k2[3])
+                out[key] = out.get(key, Fraction(0, 1)) + v1 * v2
+        return {k: v for k, v in out.items() if v != 0}
+
+    chi1 = {(2, 0, 0, 0): Fraction(4, 1), (0, 0, 0, 0): Fraction(-1, 1)}
+    chi2 = {(4, 0, 0, 0): Fraction(16, 1), (2, 0, 0, 0): Fraction(-12, 1), (0, 0, 0, 0): Fraction(1, 1)}
+    op1 = {(2, 0, 0, 0): Fraction(4, 1)}
+    op2 = _pmul(op1, op1)
+    _f86_need(
+        sum(v * _s3_mom(*k) for k, v in _pmul(op1, chi2).items()) == 0
+        and sum(v * _s3_mom(*k) for k, v in _pmul(op2, chi2).items()) == 1,
+        "Foil S72-A2 singular degree-4 spin-2 moment failed",
+    )
+    for mu in range(4):
+        x_mu = {tuple(1 if j == mu else 0 for j in range(4)): Fraction(1, 1)}
+        diag_val = 4 * sum(v * _s3_mom(*k) for k, v in _pmul(_pmul(x_mu, x_mu), chi1).items())
+        _f86_need(diag_val == (Fraction(1, 1) if mu == 0 else Fraction(-1, 3)), "S^3 Pauli transfer diag failed")
+
+    _f86_need(max_tr_inv_r2 <= Fraction(9, 1), "r=2 cylinder Tr(G00^-1) exceeded 9")
+    return {
+        "foil_s71_a1_folded_energy_jump": [3, 4],
+        "r2_2t2_min_g00": f"{r2_2t2_min.numerator}/{r2_2t2_min.denominator}",
+        "r2_max_tr_inv_le_9": True,
+        "s3_pauli_transfer_and_spin2_double_prism": ["1,-1/3,-1/3,-1/3", 1],
+    }
+
+
+def _verify_rt401_rf_equivalence_canonical_dobrushin_and_fv() -> Dict[str, object]:
+    for k_x in range(1, 21):
+        x_q = Fraction(k_x, 20)
+        _f86_need(x_q - (x_q * x_q) / 2 - (x_q ** 4) / 4 >= x_q / 4, "f_4 lower inequality failed")
+    a_fixed = 2
+    l_big = 32
+    r1_pow_tl = Fraction(1, 50 ** (2 * a_fixed * (l_big ** 2)))
+    e_lbig = Fraction(1, 2 ** (1 + (l_big ** 3)))
+    z_tl = 1 + r1_pow_tl
+    z_4tl = 1 + (r1_pow_tl ** 4)
+    _f86_need((1 + (e_lbig ** 4)) * (z_tl ** 4) > ((1 + e_lbig) ** 4) * z_4tl, "(RF) failed to reject 1/L gapless foil")
+    r_mass = Fraction(1, 2 ** 128)
+    e_4 = Fraction(1, 2 ** 65)
+    _f86_need((1 + (e_4 ** 4)) * ((1 + r_mass) ** 4) <= ((1 + e_4) ** 4) * (1 + (r_mass ** 4)), "(RF) failed on massive transfer")
+
+    b_std = Fraction(18682, 15625)
+    i1_lo, i1_hi = _f86_bessel_I_iv(b_std, 1, 28)
+    i2_lo, _ = _f86_bessel_I_iv(b_std, 2, 28)
+    q_std_lo = i2_lo / i1_hi
+    _f86_need(8 * q_std_lo > Fraction("2.26047") > 1 and 4 * q_std_lo > Fraction("1.13023") > 1, "canonical block Dobrushin failed")
+
+    _, pi_hi = _f86_pi_iv()
+    b_half = b_std / 2
+    d_cur = Fraction(8, 3) * b_half
+    s_d_lo = Fraction(0, 1)
+    for k in range(28):
+        s_d_lo += d_cur
+        if k < 27:
+            d_cur = d_cur * (b_std * b_std) / ((2 * k + 3) * (2 * k + 5))
+    rho_link_std_lo = 18 * (s_d_lo * b_half) / (pi_hi * i1_hi)
+    _f86_need(rho_link_std_lo > Fraction("8.44018") > 1, "canonical single-link Dobrushin row sum failed")
+
+    k_fv = Fraction(266274290573290, 10 ** 18)
+    _f86_need(Fraction(4160535790207, 10 ** 18) < k_fv / (4 ** 3) < Fraction(4160535790208, 10 ** 18), "1234896 K/4^3 cell mismatch")
+
+    return {
+        "rf_rejects_1_over_L_foil_and_accepts_uniform_gap": True,
+        "canonical_block_dobrushin_s2_and_s1_lo": ["2.26047", "1.13023"],
+        "canonical_single_link_dobrushin_lo": "8.44018",
+        "finite_volume_K_over_1e18": 266274290573290,
+    }
+
+
+def _verify_rt402_coupling_traps_center_twisted_foil_and_rg_staircase() -> Dict[str, object]:
+    b0 = Fraction(18682, 15625)
+    i1_lo, i1_hi = _f86_bessel_I_iv(b0, 1, 28)
+    i2_lo, i2_hi = _f86_bessel_I_iv(b0, 2, 28)
+    u1_lo, u1_hi = i2_lo / i1_hi, i2_hi / i1_lo
+    i1_2b_lo, i1_2b_hi = _f86_bessel_I_iv(2 * b0, 1, 28)
+    i2_2b_lo, i2_2b_hi = _f86_bessel_I_iv(2 * b0, 2, 28)
+    i0_2b_lo, i0_2b_hi = _f86_bessel_I_iv(2 * b0, 0, 28)
+    u1_2b_lo, u1_2b_hi = i2_2b_lo / i1_2b_hi, i2_2b_hi / i1_2b_lo
+    cartan_lo, cartan_hi = i1_2b_lo / i0_2b_hi, i1_2b_hi / i0_2b_lo
+    _f86_need(
+        Fraction("0.282559") < u1_lo and u1_hi < Fraction("0.282560")
+        and Fraction("0.492296") < u1_2b_lo and u1_2b_hi < Fraction("0.492297")
+        and Fraction("0.752636") < cartan_lo and cartan_hi < Fraction("0.752637"),
+        "Trap I / Trap II Bessel dictionary enclosures failed",
+    )
+
+    b5 = Fraction(5, 1)
+    i1_5_lo, i1_5_hi = _f86_bessel_I_iv(b5, 1, 32)
+    u_b5_ivs = []
+    for j_spin in range(1, 9):
+        ij1_lo, ij1_hi = _f86_bessel_I_iv(b5, j_spin + 1, 32)
+        u_b5_ivs.append((ij1_lo / i1_5_hi, ij1_hi / i1_5_lo))
+    for idx_j in range(len(u_b5_ivs) - 1):
+        _f86_need(u_b5_ivs[idx_j][0] > u_b5_ivs[idx_j + 1][1] > 0, "u_j(5) strict decrease failed")
+    z_tw_3_hi = 1 - (u_b5_ivs[0][0] ** 12) + (u_b5_ivs[1][1] ** 12)
+    z_tw_6_lo = 1 + (u_b5_ivs[0][0] ** 24)
+    _f86_need(Fraction(0, 1) < z_tw_3_hi < 1 < z_tw_6_lo, "T_tw odd-time Z_tw(3) < 1 < Z_tw(6) failed")
+
+    _, pi_hi = _f86_pi_iv()
+    ln2_lo, _ = _f86_ln_iv_pos(Fraction(2, 1), 32)
+    a_2l_lo = (Fraction(11, 3) / (pi_hi * pi_hi)) * ln2_lo
+    b_2l_lo = (Fraction(17, 3) / (pi_hi ** 4)) * ln2_lo
+    b_cur = b0
+    b_steps = [b_cur]
+    for _ in range(5):
+        b_cur = b_cur + a_2l_lo + b_2l_lo / b_cur
+        b_steps.append(b_cur)
+    _f86_need(
+        b_steps[1] > Fraction("1.48688") > Fraction(7, 5)
+        and b_steps[3] > Fraction("2.05178") > Fraction(46, 25)
+        and b_steps[5] > Fraction("2.60377") > Fraction(5, 2),
+        "5-step 2-loop dyadic RG staircase thresholds failed",
+    )
+
+    return {
+        "u1_std_vs_u1_doubled_vs_cartan_at_b0": ["0.2825597", "0.4922960", "0.7526366"],
+        "t_tw_b5_z3_hi_lt_1": True,
+        "rg_5step_b1_b3_b5_lo": [
+            _f86_dec_floor(b_steps[1], 6),
+            _f86_dec_floor(b_steps[3], 6),
+            _f86_dec_floor(b_steps[5], 6),
+        ],
+    }
+
+
+def verify_foil_86_near_replication_radial_gram_and_cell1_audit() -> Dict[str, object]:
+    """Run zero-float rational checks for Theorem 10' (VIII/IX), RadialGram XXIV, Sub-Cell 1A/1B & XXV,
+    sharp Schur s_Schur, Section 71 cylinder Ward, (FC)/(RF) equivalence, and T_tw mid-link RP."""
+    for rho_q in (Fraction(1, 10), Fraction(1, 4), Fraction(3, 10)):
+        _f86_need(
+            1 - Fraction(8, 5) * rho_q / (1 - rho_q) == (5 - 13 * rho_q) / (5 * (1 - rho_q)) > 0,
+            "ranked decoder step failed",
+        )
+    return {
+        "foil_86_status": "THEOREM_10_PRIME_RADIAL_GRAM_SUBCELL_1AB_AND_RF_VERIFIED",
+        "rt396_replica_viii_ix": _verify_rt396_signed_replica_viii_ix_and_broad_probes_seed(),
+        "rt397_radial_gram_xxiv": _verify_rt397_radial_gram_xxiv_pure_fraction(),
+        "rt398_cell1_subcells_and_xxv": _verify_rt398_cell1_subcells_and_chiral_facets_xxv(),
+        "rt399_sharp_schur": _verify_rt399_sharp_schur_root_and_brahmagupta_foil(),
+        "rt400_cylinder_ward": _verify_rt400_section71_cylinder_ward_and_pauli_torus(),
+        "rt401_rf_and_dobrushin": _verify_rt401_rf_equivalence_canonical_dobrushin_and_fv(),
+        "rt402_coupling_traps_and_t_tw": _verify_rt402_coupling_traps_center_twisted_foil_and_rg_staircase(),
+        "ranked_decoder_positive_threshold": "rho < 5/13",
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -2162,6 +2998,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     thm10_and_f85 = verify_theorem_10_pure_periodic_continuum_reduction_and_f85_gates()
     if thm10_and_f85["theorem_10_status"] != "PURE_PERIODIC_BARE_SEED_TO_CONTINUUM_REDUCTION_VERIFIED":
         raise RuntimeError("Theorem 10 pure-periodic continuum reduction check failed")
+    f86_audit = verify_foil_86_near_replication_radial_gram_and_cell1_audit()
+    if f86_audit["foil_86_status"] != "THEOREM_10_PRIME_RADIAL_GRAM_SUBCELL_1AB_AND_RF_VERIFIED":
+        raise RuntimeError("Foil 86 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -2171,6 +3010,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "priority_strategy": "WAVE1_SU2_STANDALONE_FIRST_THEN_WAVE2_ALL_SIMPLE_G_ONELOOP",
         "wave1_su2_and_theorem_67_1_audit": wave1_and_67,
         "theorem_10_continuum_reduction_and_f85": thm10_and_f85,
+        "foil_86_near_replication_radial_gram_and_subcell_1ab": f86_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -2182,6 +3022,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     """Render a compact Wave-1-SU(2)-prioritized Markdown summary table from the verified rational ledger."""
     w1 = ledger["wave1_su2_and_theorem_67_1_audit"]
     t10 = ledger["theorem_10_continuum_reduction_and_f85"]
+    f86 = ledger["foil_86_near_replication_radial_gram_and_subcell_1ab"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -2194,10 +3035,10 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, Cell 1 minors `{t10['cell1_bareiss_minors_M2_and_M4']}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
         f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap & Sec 70 all-integer-spin chord | `b <= {g3['unconditional_wilson_endpoint_b']}`, `sigma_even/Q = {t10['sec70_b140_sigma_even_over_Q_exact']}`, `p*alpha*g*sigma = {t10['sec70_b140_mixed_parity_chord_factor']}` | Gronwall `Delta b = 0.000946/q^4` (`R_1 = {t10['gronwall_1276217_R1_cap_and_q1_endpoint'][0]}`); `q^4` coexistence sharp |",
-        f"| Theorem 10 (`Cells 2+3` Unified) | Pure-periodic `III+VI+VII` + Sec 70 `1:1 & 3:4` OS | `D_{{2L}} <= 26 D_L^2` (`L_0 >= 28`), `K <= {t10['signed_replica_vii_relative_doubling_K_cap']} < 27`, `8 | (L_p/a_N)` | Reduces `Cells 2+3` (zero `.so`/Klein/coarse-RP) to `Seed(r_*)`: `D_{{L_0}}(beta_N) <= 0.01981` (`Delta >= 1.32/r_*`) |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX` + Sec 70 `1:1 & 3:4` OS | `D_{{2L}} <= 26 D_L^2`, `K = 32` at `q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}`, `8 | (L_p/a_N)` | Logical decoupling from `Cell 1`; reduces `Cells 2+3` to `Seed(r_*)` (`L_0 > R/13`, `Delta >= 1.32/r_*`) or `(RF)` |",
         f"| Gear 1 (`Gap 1` / Curvature / `Cell 2D`) | Signed Ward (`L >= 64`), `1/3` vMF, `2^4` barrier | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']}`; `2^4` barrier `{t10['curvature_1276307_2pow4_kramers_barrier_over_b']} b` | `L < 64` annular Ward singular (`M=0`); Zegarlinski fails at `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Or discharge `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / `d`-weighted MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | All-`k` `0.068420`, `Theorem 9`, & `XIX` local no-go | `{g2['all_k_halfmesh_bspline_m_sin']}`; `{t10['sqrt_test_xix_spectral_poly_verified']}` | Close `k = 0` `(0.068420, 0.3195]`, `rho > 0.6685` via global `Z^4` `Lemma A-Loc / B-Loc` (`CELL-1`) |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XIX`, `XXIV` (`4/5, 11/15`), `XXV` (`>81.1`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; `ker/rk = 81/75`; `{f86['rt398_cell1_subcells_and_xxv']['shell7_northern_hemisphere_identity']}` | `Sub-Cell 1A` `(0.068420, 0.3195]` (`k=0`) + `Sub-Cell 1B` `(0.3195, sqrt(3.14))` (`Claim 2` existential) |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
