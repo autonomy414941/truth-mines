@@ -161,15 +161,17 @@ identity for the inverse and the constant Cartesian frame.
 
 ## 4. Scalar divergence estimate with the full metric
 
-For stationary components integrate over a spatial annulus with density
-√(−det g). Equivalently integrate on the time quotient. This removes
-endpoint terms in time. The four-dimensional spacetime theorem of #1870
-does not typecheck here. Reuse its multiplier and transport proof strategy
-(`LocalKillingCarleman4`, wave divergence and transport steps), taking
-the divergence on four **spatial** variables after dropping ∂t flux.
-Compactly supported currents extend by zero to a containing box.
-The Mathlib box divergence theorem takes n=3 in this reduction.
-There is no degeneracy, torus, or frequency assumption on the input.
+For stationary components integrate over the entire spatial section
+with density d=√(−det g). The four-dimensional spacetime theorem of
+#1870 gives a proof pattern for the multipliers. Here the spacetime
+divergence is five-dimensional. Stationarity kills the time flux
+derivative, leaving four spatial variables. Use the actual metric
+everywhere, without a degeneracy, torus or frequency assumption.
+
+The following results are in the `Multiplier` namespace. ScalarCalculus
+establishes the product and Hessian identities, using the derivative of
+the inverse metric and `nativeScalarWave_divergence5` from the merged
+five-dimensional development.
 
 Write R for the defining function (s or r), L=grad R, F=LR, H=Hess R.
 Let w be decreasing, σ=−w'/w, Y=σL, μ=σγ, ψ=μ−div Y,
@@ -185,15 +187,32 @@ and the ψ term contributes 2ψg(X,X)−(□ψ)v². This calculation
 differentiates the actual coefficients. Freezing the second-order
 operator and estimating its difference by first derivatives would fail.
 
+`wave_identity` proves that d times the pointwise difference of the
+two sides is the coordinate divergence of
+
+    d [(4Yv−2ψv)X + 2σ(Mv²−g(X,X))L + v² grad ψ].
+
+The term −4X(σ)XR is kept in that form until the weight is chosen.
+In ShellIntegration, `integrated_wave` and `integrated_transport`
+prove integrability and zero integral of the respective **differences**.
+They use the divergence theorem for a compactly supported C¹ spatial
+current on the time-zero slice. To split into individual integrals,
+verify termwise integrability from the cutoff and flatness argument
+below. The other inputs to supply are invariance of the time flux,
+C¹ regularity and compact support of the spatial zero extension, and
+that the complement of the slice lies in the closure of its interior.
+The latter follows for the two smooth boundary levels by transversality.
+Positive-side support may accumulate on the inner face.
+
 **Horizon.** Use R=s throughout this estimate. Thus L=grad s,
 F=s f, H=Hess s, N=∂s. These are the affine-tube quantities, distinct
 from Lρ,Fρ,Hρ,Nρ of Proof.md. Since ∂s g_vv=−2, f=2 at zero and
 Lf=O(s) because L is tangent there. Set w=s^{−λ}, σ=λ/s, γ=f/2.
-For X₀=L−FN the identity of Proof.md gives
+For X₀=L−FN use 2H(L,·)=dF, H(N,N)=0 and Ns=1. This gives
 
     H(X₀,X₀)=−s f²/2+O(s²),    H(X₀,N)=f/2+O(s).
 
-The second follows from 2H(L,·)=dF and H(N,N)=0. Choose a smooth
+Choose a smooth
 spacelike screen on levels by transporting ker ω. On this screen
 g(N,Z)=0, and g(X₀,N)=1, g(X₀,X₀)=−F. Write
 X=A X₀+B N+Z with B=Xs. Put x=f√s A, y=B/√s, z²=f g(Z,Z).
@@ -218,28 +237,58 @@ The last expression is smooth on the closed subtube. Choose λ>0
 with λ²≥4 sup |R₀|. The algebra in `scaled_potential` and
 `singular_potential` gives Q₀≥λ³/(4s²). Together these terms also
 control λ|w∂u|² by the product rule, uniformly as s decreases to zero.
+HorizonWeight checks `logPower_law`, `Horizon.splitting`,
+`Horizon.principal_eq`, `Horizon.potential_eq` and the smoothness of
+R₀. Given the identities for F, f and Lf above on a compact subset
+of the signed tube, `Horizon.compact_potential` chooses one positive
+width and an integer threshold for the cubic lower bound. The geometric
+screen bounds and their application to the principal form still need
+formalization.
 
-**Regular shell.** Take R=r, w=exp(λ exp(−βr)). On the subspace
-g(X,T)=XR=0 choose γ with −4H+2γg positive definite by the
-strict quadratic separation lemma. For a direct proof restrict to the
-Euclidean unit sphere there, take the convex hull of (g(X,X),−4H(X,X)).
-Its lowest point above abscissa zero, if any, is realized by one vector.
-Indeed, minimize the linear objective over positive semidefinite matrices of
-trace one with g-trace zero. An extreme minimizer has rank one since
-rank ≥2 admits a nonzero symmetric perturbation on its range preserving
-both constraints. Strict positivity on null vectors now gives strict
-separation from the nonpositive vertical ray. If the g-trace constraint
-is infeasible, g is definite and a large signed multiple suffices.
-Local constants patch by a spatial partition of unity by convexity.
-On the compact shell increase β to make the added 4β(Xr)²
-coercive on all stationary gradients and 4βF²−2γF−2LF positive.
-The rest of Q₀ is O(σ²+σ) for this fixed β. Then take λ large.
+**Regular shell.** Take R=r, w=exp(λ exp(−βr)), σ=λβ exp(−βr).
+The checked argument in Separation, RegularPrincipal and RegularSelection
+works on the full time-zero level. First add a multiple of the penalty
+P(X)=(Xr)²+g(X,T)² to −4H(X,X). By compactness on the null unit
+directions and `strictLevel`, the resulting A is positive on nonzero
+null vectors. For Qᵍ(X)=g(X,X), find t with A+t Qᵍ positive on the
+unit sphere. Any two directions admit a common t. For opposite signs
+Qᵍ(X)=g₁>0 and Qᵍ(Y)=−g₂<0 the two null directions X+uY occur at
+roots p>0 and n<0 with pn=−g₁/g₂. Add their A-values with weights
+−n,p to cancel the mixed term. This gives g₂A(X)+g₁A(Y)>0, exactly
+the strict overlap of the two half-lines. By compactness of the product
+of spheres a finite list of t's covers all pairs. Its least member
+satisfying all increasing constraints also satisfies every decreasing
+one. Indeed the largest member fitting any one decreasing constraint
+fits all increasing constraints by the pair property.
 
-**Closing the estimates.** For each transport component v=wbᵢ,
-expand ‖Dv+σ(DR)v‖². Its potential is
-σ²(DR)²−div(σ(DR)D), bounded below by cσ² for large λ since
-DR is uniformly positive
-and |σ′|/σ² tends uniformly to zero. At the horizon DR=1.
+Write γ=t/2. The admissible γ form a convex set, allowing the penalty
+coefficient to vary. Patch local constants smoothly on the section and
+extend along time lines. Increase the common penalty coefficient to
+4β so 4βF²−2γF−2LF is positive as well, possible since F>0.
+`regular_selection` supplies a neighborhood, one β>0 and a uniform
+positive principal bound for all stationary test gradients. The time
+part of the penalty vanishes there. Restrict to a compact subband,
+using stationarity and compactness of the level. For fixed γ,β put
+p=γ+βF−□r. With ψ=σp, RegularWeight proves
+
+    Q₀ = σ³(4βF²−2γF−2LF) + σ²(2βγF−2Lγ−2γ²)
+         + σ[−□p+2βLp−(β²F−β□r)p].
+
+`Regular.compact_potential` gives a uniform bound cλ³ for large
+integer λ. Together with the principal bound and boundedness of g
+on the compact section this also controls λ|w∂u|².
+
+**Transport and cutoff.** For each transport component v=wbᵢ put
+k=σ DR. Expand ‖Dv+kv‖². The potential is k²−div(kD), with the
+metric density understood. `transport_identity` uses current d v²kD.
+For σ=λa/h write k₀=a DR. TransportWeight proves
+
+    h²[k²−div(kD)] = λ² k₀² − λ[h div(k₀D)−k₀ Dh].
+
+The bracket is smooth on the closed tube. Use (a,h)=(1,s) with Ds=1
+or (β exp(−βr),1) with Dr>0. Compactness then gives one positive
+coefficient of λ² for large λ, as checked in `Transport.horizon`
+and `Transport.regular`.
 
 Choose a smooth cutoff χ depending **only** on s in the null tube
 and only on r in the regular band, one on the inner part, zero near
@@ -273,16 +322,17 @@ product flow on the signed tube, with isometry only on s≥0.
 
 ## 5. Handoff order
 
-1. Use the all-spin witness in ReferenceWitness.lean and the determinant
-   and inverse pairings of ReferenceRadial.lean. Implement the remaining
-   Hamiltonian and uniform geometric estimates of Proof.md with
-   Convexity.lean. Keep the coordinate bridge in VacuumBridge.lean.
-2. Implement the smooth null geometry and jet recursion in Sections 1–2.
-3. Implement the shared scalar divergence identity of §4, the uniform
-   estimates and the integration for both weights. Combine these with
-   the verified component bound of §3. Construct the two gauges and
-   discharge both Goal definitions in Continuation.lean, including the
-   `HorizonTube` output. Neither goal may enter the public assumptions.
+1. Use ReferenceWitness, ComparisonExterior and VacuumBridge unchanged.
+   Establish total geodesy in §1 to discharge `Comparison.horizonFlat`.
+   The parameter order in Proof.md §2 gives the two initial inequalities
+   without this step.
+2. Implement the smooth null tube and normal jet recursion of §§1–2.
+3. Use the scalar identities, integrated differences and potential bounds
+   in §4. Prove the remaining geometric horizon coercivity, support,
+   regularity and termwise bounds. Construct the gauges in §3, sum over
+   components and close the estimates. Discharge both Goal definitions
+   in Continuation.lean, including the `HorizonTube` output. Neither
+   goal may enter the public assumptions.
 4. Construct the lifted periodic germ, propagate by radial Killing jets,
    prove completeness and the exact kernel as in Proof.md. Use the Core
    KillingTransport CoordinateJet rate formulas after matching the
