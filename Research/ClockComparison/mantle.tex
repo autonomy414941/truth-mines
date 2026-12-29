@@ -1,0 +1,1005 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Shear on a past cone with the later region fixed},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Shear on a past cone\\[3pt] with the later region fixed\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Characteristic data, transverse waves and the second variation at a regular vertex\par}
+\bigskip
+
+\noindent
+The ability to excite shear on a cap of a past null cone and
+to cancel the motion of its vertex does not imply a positive
+mass left at the vertex or trapping farther in. We give three
+vacuum results relevant to this inference.
+
+\begin{enumerate}
+\item On a short smooth part of the boundary of a chronological
+past, one can prescribe the incoming shear in a parallel screen
+frame while preserving the entire later part of that past.
+This works for maximal developments, including when the past
+is defined by a curve with no endpoint. We specify the local
+hypothesis for spatial gluing.
+\item With the same later region fixed, transverse waves give
+arbitrarily high rank already in first variations of actual
+shear on the moving boundary. On the original slice their
+tangents can be concentrated to arbitrary algebraic accuracy
+in a prescribed interior ball reached by the rays.
+\item For regular vertices there is an exact compensation law.
+We realize unrestricted finite rank and positive quadratic
+cap energy with initial tangents supported \emph{exactly} in
+a deep interior ball in smooth complete asymptotically flat
+vacuum examples. On a whole inner interval of cuts the Hawking
+mass has zero second variation. The examples have no trapped
+surfaces.
+\end{enumerate}
+These statements separate perturbing the cone from controlling
+the data that enter the region inside it. They concern in
+particular the cap arguments of Sections 93--95 of the shared
+sector notes \cite{S}. They do not preclude an instability
+proof with additional control of the other responses.
+
+\section{The past and its later data}
+
+Let $(M,g)$ be the smooth maximal globally hyperbolic vacuum
+development of smooth complete asymptotically flat data on a
+Cauchy surface $X$, with the weighted smooth topology of
+\cite{P}. Thus on each end all derivatives of orders $j$ of
+$h-\delta,K$ are $O(r^{-1-j}),O(r^{-2-j})$, respectively,
+and the neighbourhoods use finitely many corresponding supremum
+seminorms and compact smooth seminorms. We use the sign
+$K=-\mathcal L_n h/2$ for future unit normal $n$.
+Let $T$ be a smooth Cauchy temporal function with $X=\{T=0\}$.
+Consider
+\[
+          P=I^-(q)\quad\text{or}\quad P=I^-(c)
+                 =\bigcup_\tau I^-(c(\tau)),
+\]
+where $c$ is a future timelike curve. Only a final portion of
+$c$ matters. Near $p\in\partial P\cap I^+(X)$ assume that
+$\partial P$ is a smooth null sheet $\mathcal H$, with $P$ on
+its past side. We work before the vertex in the first case,
+and with a final segment to the future of the local slab in
+the second case. We call the relevant smooth part of
+$\mathcal H$ a mantle. No structure of a singular endpoint
+is implicit in this word.
+
+Use two nearby levels $Y_-=\{T=t_-\}$ and $Y=\{T=t_+\}$ on
+opposite sides of $p$. Write $F=P\cap Y$. We use data unchanged
+on $F$. The following facts explain the meaning of preservation.
+
+\begin{lem}\label{late}
+If data on $Y$ are varied smoothly, sufficiently little at
+finite orders, with support in a fixed compact set, their
+developments contain the finite slab back to $X$, with $X$
+again Cauchy. On $X$ the changes are supported in a common
+compact set. For variations unchanged on $F$ there is a canonical
+isometry on $D(F)$ in the maximal developments. It identifies
+$P\cap J^+(Y)$ with $P'\cap J^+(Y)$ when defining $P'$ by the
+image of the marked final segment. For a point $q$, use a
+final timelike geodesic segment approaching $q$ and its
+regular limit in the second development. In particular $P'\cap Y=F$.
+\end{lem}
+
+\begin{proof}
+For the finite slab one uses the ordinary vacuum Cauchy theorem
+in wave map gauge relative to the background, with finite
+propagation. On a slightly larger closed slab the causal
+influence of the compact support is compact by the Cauchy
+property. A slightly wider metric equal to $g$ off a larger
+compact neighbourhood still has its influence there. This
+follows also by taking a limit of first escaping causal segments
+in that compact neighbourhood. Use local existence and stability
+on a finite cover through the slab, with the unmodified metric
+off the influence. The levels remain spacelike Cauchy by the
+cone bound. They remain Cauchy in the maximal development since
+each inextendible causal curve crosses the original Cauchy
+level and then crosses the other within the slab in the
+appropriate direction. Finite-parameter variations allow
+arbitrarily many fixed derivatives in a prescribed finite norm
+by increasing the input order. The same argument applies from
+$Y_-$ in both directions. In particular the induced data on
+$X$ can be taken arbitrarily close in the stated topology
+without any elliptic construction at infinity.
+
+We recall why $D(F)$ has the claimed maximality \cite{P}.
+For an open connected part of a Cauchy surface, its domain in
+the maximal development is itself the maximal development
+of those restricted data. Indeed embed the domain in the latter
+development and glue it to the full one on the overlap.
+A sequence in the overlap converging to an ordinary future point
+in the restricted development has its initial pasts eventually
+in one compact subset of the open part, by choosing a slightly
+later point. If it also converges in the full development, the
+limit has its initial past in the same compact subset. To see
+this for a null-related initial point, approximate it from
+strictly to the past of the initial surface, pass to the limit
+of the intersections with the surface, and use acausality.
+Thus both limits are paired. The same argument applies on
+the past side. The union is Hausdorff, and its initial surface
+is Cauchy by following any causal curve on either side toward
+the surface in a piece containing its point. Maximality and
+uniqueness imply the assertion. Apply this argument componentwise
+if necessary.
+
+Each point of the marked final segment before its endpoint
+has its initial past in $F$, by going slightly farther along
+the segment. For each of these points the entire past between it
+and $Y$ lies in $D(F)$ in both developments, by the segment
+property of domains of dependence. Taking the union proves
+the identification. For a single point $q$ use a timelike
+geodesic ending there, followed back to $Y$. By finite Cauchy
+stability through a slightly later level and smooth geodesic
+dependence, the geodesic with the same initial data has a
+regular limit $q'$ in the second development. Its open past
+is the union of the open pasts before that limit. Near the
+geodesic's endpoint the isometry also has a smooth local
+representative up to the tip from the inside. Use the
+exponential maps at a sufficiently late interior point and
+the corresponding frame map on a common small normal ball.
+For points in its chronological future still in $P$, the
+geodesics from the base stay inside $P$, so the representative
+agrees there with the isometry.
+\end{proof}
+
+If there is curvature blow-up along
+the marked curve, for example of a scalar invariant, the same
+blow-up occurs in the second development. The lemma asserts
+neither that an arbitrary curve stays inextendible in a new
+development nor that a selected boundary point remains globally
+earliest.
+
+\section{Free shear with a fixed later region}
+
+Fix an affine future parameter $u$ on the generators with
+angular labels $y$ and choose an orthonormal screen frame
+parallel modulo the generator. Put $B_{ab}$ equal to the
+trace-free part of $g(\nabla_{E_a}\partial_u,E_b)$.
+We compare parameters and frames by their values on a common
+later part of the sheet. Work on a small open angular disk.
+A KID means Killing initial data, a solution of the formal
+adjoint of the linearized vacuum constraints. For the local
+construction assume no nonzero local Killing fields in a
+neighbourhood of $p$, in the sense that no open subset there
+has a nonzero Killing field. In fact we need only a connected
+exterior correction domain with no KID in the buffer described
+below. There is no analogous assumption in Section~\ref{flat}.
+
+\begin{thm}\label{free}
+On a sufficiently short product cap about $p$ any sufficiently
+small smooth change of $B$ with support strictly inside the cap
+can be realized on the corresponding part of $\partial P'$ by
+complete smooth asymptotically flat vacuum data arbitrarily
+close to the original data as the prescribed change tends
+to zero. The data on $Y$ stay unchanged throughout $F$ and
+the later geometry of Lemma~\ref{late} is preserved. In
+particular one can prescribe any finite family
+\[
+              B_s=B+\sum_{\alpha=1}^m s_\alpha b_\alpha
+\]
+for small parameters, with arbitrary smooth compactly supported
+symmetric trace-free matrices $b_\alpha$. For each finite
+regularity target the families can have that many parameter
+derivatives in that norm.
+\end{thm}
+
+The claim uses the full freedom of the constraint equations.
+It does not impose compact support on the interior of $P\cap X$
+for the changes on the earlier surface $X$.
+
+\begin{proof}
+\hyp{Characteristic data.}
+Choose smooth local coordinates $u,v,y$ with the sheet
+$v=0$, its inside $v<0$, and $v$ the parameter along transverse
+future null geodesics from the sheet, orthogonal to the
+$u$ cuts. Thus $u=\text{constant}$ is null in these coordinates.
+Both $\partial_v T$ and $\partial_u T$ are positive on the sheet
+and in a smaller coordinate neighbourhood. Choose $u=0$
+on the cap through $p$, taking the central cut in a $T$ level,
+and take $t_\pm$ on opposite sides of that level. Use an
+angular margin and make the time interval sufficiently short.
+The prescribed changes are supported strictly between the two
+cuts on $v=0$, with a common earlier and later margin. One can
+take $u$ proportional to $T-T(p)$ to first order on the
+central cut, by affine rescaling on each generator.
+
+Take an inner longitudinal level $u=b$ strictly beyond
+the support and the $Y$ cut of the working disk. Keep the
+data on $\{u=b,v\le0\}$ from the background. Write the
+connecting angular vectors on the sheet in the parallel
+screen frame as the columns of a matrix $E$, with positive
+determinant, and set $a=(\det E)^{1/2}$. Solve backwards from
+the original end values of $a,a',E$ at $b$,
+\begin{equation}\label{prescribe}
+      a''=-\tfrac12\tr(B_s^2)a,\qquad
+      E'=\left(\frac{a'}a\Id+B_s\right)E,\qquad
+      \gamma_s=E^t E .
+\end{equation}
+These equations preserve $\det E=a^2$. For small perturbations
+$a$ stays positive uniformly on the short interval. The
+first equation is precisely affine vacuum Raychaudhuri.
+The second follows by commuting the angular connecting
+fields with the generator. Conversely in the metric just
+defined the frame with coordinate matrix $E^{-1}$ has zero
+screen covariant derivative along the generator since
+$\gamma_s^{-1}\gamma_s'/2=E^{-1}E'$. Thus the actual shear
+matrix in this frame is $B_s$. The free data agree with
+the background on the later margin and outside the angular
+support. They generally change \emph{earlier} on the sheet
+even where the assigned shear is unchanged.
+
+\hyp{A two-sided local vacuum metric.}
+Use the smooth characteristic existence and realization
+theorems of Chru\'sciel and Cong \cite[Theorem 2.1, Proposition
+6.1]{CC}. We specify which side is solved in each direction,
+since solving a wave equation in the exterior wedge with
+two prescribed faces would be unjustified. On $v\le0$ solve
+to the past from the sheet and the transverse branch at $b$.
+Use the affine choice on the sheet, the new angular metric
+and the original corner and transverse data. In Rendall's
+formulation the freely chosen conformal metric has its scale
+determined by the first equation of \eqref{prescribe}.
+All corner compatibility conditions are the original ones
+since the changes vanish on a neighbourhood there. The
+solution on the inside agrees with the background for $u$
+sufficiently late and off a slightly enlarged angular support,
+by characteristic uniqueness and finite speed.
+
+At a longitudinal level before the $Y_-$ cut take a transverse
+branch toward $v>0$. Supply its free data matching all the jets
+of the inside solution at the corner. Concretely extend the
+difference of the free conformal metric in logarithmic
+coordinates and the gauge data from the negative half interval
+by smooth half-line extension \cite{Seeley}. Use a fixed
+cutoff, and solve the scalar scale equation from the corner.
+This gives the original data when the variation is zero,
+with identical jets at the corner from either side. Solve
+\emph{forward} from that branch and the sheet for $v\ge0$.
+In the common adapted coordinates the hierarchy of transport
+equations on the sheet gives agreement of all transverse
+jets, as in the proof of \cite[Proposition 6.1]{CC}.
+This gives a smooth vacuum metric across the sheet with the
+required inside part. No change occurs near the angular sides.
+The arguments are local with angular margins, so a compact
+piece of a disk suffices.
+
+Here the intervals and the exterior width can be chosen before
+the small changes in a finite-parameter family. We use the local
+smooth characteristic Cauchy theorem, including stability on a
+smaller fixed domain, as in \cite[Section 6]{CC}. Equivalently
+use reduction to the spacelike Cauchy problem \cite{Rendall}
+on a short pair of branches. In this reduction the finite
+transverse jets for a prescribed Sobolev order are found by
+smooth transport equations; after extension and subtraction,
+the matched source can be extended by zero across the two
+faces to that order. Ordinary wave estimates then give
+finite-order dependence, also for a prescribed finite number
+of parameter derivatives by taking enough extra orders. The
+half-line extension above is continuous in the smooth topology.
+All these uses concern finite smooth parts of the original
+spacetime. No estimate near a singular endpoint is invoked.
+
+\hyp{The slab and exterior correction.}
+We detail the localization. Take the two $T$ levels at distances
+of order $\delta$ from $T(p)$ and the support in $|u|<c\delta$
+for small $c$. Work on a disk with fixed angular margin before
+taking $\delta$ small. The inner portion of the slab where
+the new solution can differ has $|u|+|v|\le C\delta$. Indeed
+$T(u,v,y)\le T(u,0,y)$ there, the perturbation vanishes for
+$u\ge c\delta$ on that side, and both displayed derivatives of
+$T$ have positive lower bounds. In particular the changed
+part there misses $Y$ by a margin. The characteristic
+construction may be taken on a fixed small larger rectangle
+about the central cut first, with transverse branches beyond
+these $O(\delta)$ intervals. On the angular and deeper interior
+sides of the relevant portion there is agreement with the old
+metric by uniqueness. This allows us to use the old metric
+elsewhere on the inside.
+
+On $Y_-$ take the induced data through a positive exterior
+collar of the sheet, and cut off to the old data farther out
+in that collar. The constraint defect is supported in a compact
+subset of a connected smooth buffer strictly on the $v>0$
+side. There is angular room there since the solution is
+unchanged near the angular edges. By the KID assumption the
+local constraint correction theorem \cite{CD,P} repairs this
+defect by a smooth correction supported in the closed buffer,
+flat at its boundary. More explicitly use the exponentially
+weighted inverse on the buffer for the constraint map with
+zero adjoint kernel, taking enough initial orders for the
+desired output norm. The defect is away from the boundary
+so its weighted norm is controlled by ordinary finite norms.
+This construction stays on the exterior side and gives the
+same finite-order parameter dependence by the implicit
+function theorem. It does not modify the sheet or the interior
+data on $Y_-$. We have obtained smooth vacuum data on the
+whole of $Y_-$.
+
+Solve the ordinary spacelike problem from $Y_-$ through the
+slab. On $v<0$ it agrees up to isometry with the prescribed
+interior solution. In fact a past causal curve from inside
+cannot cross the smooth null side to the exterior, and the
+angular and deeper sides are supplied with the unchanged
+metric as just explained. Use uniqueness on the open domains
+of dependence, or take successively smaller interior domains.
+The identification extends smoothly to the regular sheet
+on this finite slab. To see this explicitly, use normal
+geodesics from $Y_-$ on a sufficiently short slab. The
+identification in the interior is given by the same geodesic
+coordinates on both sides, whose smooth representatives exist
+on a larger neighbourhood by Cauchy stability. These choices
+of gauge can be cut off outside a larger coordinate patch.
+Consequently the data induced on $Y$ are the original ones
+on $F$, in the common identification. In choosing the
+representative of $Y$ use the old graph in these coordinates
+through the inside and the sheet, extended to a nearby
+spacelike graph outside. All changes are in a fixed compact
+part of the chosen patch and its small causal enlargement
+within the slab, by finite propagation. On the rest of $F$
+the data have not changed either.
+
+Finally the sheet obtained really bounds the past defined by
+the later data. By Lemma~\ref{late} its section on $Y$ bounds
+$F$ there. A small slab and a smaller angular patch ensure
+all future trajectories to $Y$ from the working cap stay
+in the larger patch. A point on or outside the sheet cannot
+reach $F$ by a future timelike curve, since the null side is
+one-way. A nearby inside point can go along its transverse
+generator to the sheet and then along the sheet to $Y$.
+The corner between distinct null directions gives a timelike
+relation to the final cut, hence also to points of $F$.
+This proves the desired local identification with $\partial P'$.
+Backward evolution to $X$ and Lemma~\ref{late} complete the proof.
+\end{proof}
+
+\section{Transverse waves in the kernel of later observations}
+
+There is a second construction that also shows where the
+high-frequency part of the earlier perturbation can be located.
+Return to the notation of Section 1. Use a small smooth mantle
+cap whose generators go to a regular cut on $Y$. Fix finitely
+many distinct points $p_i$ on different generators and, at
+each, a future null direction $k_i^\sharp$ transverse to the
+mantle. Normalize its covector by $k_i(L)=-1$ for the affine
+future sheet generator $L$. Its continuation to $Y$ is required
+to end in a relatively compact open subset of
+$Y\setminus\overline F$ admitting a KID-free correction domain
+there. One may use a common connected domain, or disjoint such
+domains. These conditions hold locally in the construction of
+Theorem~\ref{free} with $Y$ sufficiently close. Take the cap
+small enough that the rays meet its sheet up to $Y$ only at
+the specified central crossings. The backward continuations
+to $X$ lie strictly inside $P$ once past $p_i$, by push-up
+using a later point on the same generator. In particular
+their footprints on $X$ lie in $P\cap X$. Use any open set
+$U$ about these finitely many footprints. By taking nearby
+directions and points we can arrange that $U$ is a single
+small coordinate ball compactly contained in $P\cap X$.
+
+\begin{thm}\label{beam}
+Through the given data there are exact smooth vacuum families
+preserving $F$ and the later region, for which the evaluation
+of the affine incoming shear at the $p_i$ is a submersion onto
+the $2m$ independent components for $m$ points. Use the same
+affine labels and parallel frames from the cut on $Y$ to
+identify the evaluations. For arbitrarily high frequencies
+$\lambda$, the differential can be normalized to the identity
+with tangent data on $X\setminus U$ bounded by
+$O(\lambda^{-A})$ in any prescribed fixed finite norm, for
+any prescribed $A$. The changes on $X$ have common compact
+support. The small parameter range can depend on $\lambda$.
+\end{thm}
+
+\begin{proof}
+We use the finite-slab constrained beam construction in
+\cite[Section 5]{P}. We give the input and explain how the
+motion of the optical surface enters the observation.
+
+\subsection{Realization of a linearized wave}
+
+Take one of the transverse rays and suppress its index.
+Use screen representatives at the crossing perpendicular to
+$k^\sharp$ and $L$. Take a real trace-free symmetric matrix
+$E$ on their two-plane, extended by zero on the null pair.
+In wave gauge there are linearized solutions with leading term
+\begin{equation}\label{gb}
+     H_\lambda=\lambda^{-1}\operatorname{Im}
+             \left(e^{i\lambda\psi}\sum_{j=0}^J
+                              \lambda^{-j}A_j\right)
+\end{equation}
+up to a cut-off and an error $O(\lambda^{-A})$ at any
+prescribed finite order. Here $\psi(p)=0$, $d\psi(p)=k$,
+$A_0(p)=E$ and $\operatorname{Im}\psi$ bounds below a positive
+multiple of squared spatial distance to the ray on temporal
+slices in its tube. The tube on $Y$ is inside the indicated
+correction domain and on $X$ it is inside $U$.
+The error estimates allow arbitrarily large fixed $A$ by
+increasing the order of construction.
+
+For clarity, on the trace reversal $\bar H$ use the reduced
+linearized Einstein operator
+$\mathcal P=\Box_g+2\operatorname{Riem}(g)*$ and the divergence
+$C\bar H=\nabla^\mu\bar H_{\mu\nu}$. The linearized Bianchi
+identity gives $C\mathcal P=\Box_g C$. In the Gaussian beam
+construction the eikonal Hessian is obtained by transporting
+the positive complex graph of $i\Id$ under the real linearized
+Hamiltonian flow. Positivity of its imaginary Hermitian form
+precludes a vertical vector in the transported graph, so a
+caustic in the earlier extension of the ray does not cause
+a pole. Higher Taylor coefficients and amplitudes are obtained
+by transport. At the starting slice, choose the formal
+contractions of each amplitude to cancel the next term of
+$C\bar H$. Contraction of a symmetric tensor with a nonzero
+vector $K$ is surjective, with right inverse on one-forms $v$
+given by
+$\ell\otimes v+v\otimes\ell-v(K)\ell\otimes\ell$
+for $\ell(K)=1$. The divergence then propagates to the
+chosen order by the commutation identity. The leading central
+polarization is parallel up to a scalar, so the specified
+trace-free $E$ is possible. High Taylor order and Gaussian
+decay make both residuals arbitrarily small in fixed finite
+norms. See \cite{P} for the construction with a spacelike
+Cauchy slice at either end.
+
+On $Y$ the induced constraint defect at first order is
+$O(\lambda^{-A})$ by Gauss--Codazzi and the two residuals.
+Correct the finite-dimensional affine seeds by the localized
+constraint inverse in the given exterior domain. Its
+differential differs from the seed by a quantity controlled
+by the linearized defect at a fixed higher order. Prescribe
+the free wave gauge components and the remaining normal
+derivatives by the induced data and $C\bar H=0$ on $Y$.
+The constraints supply zero normal derivative of the gauge
+vector. Finite-slab linear wave estimates give the stated
+accuracy for the differential of the exact family in this
+gauge. At the nonlinear level choose lapse and shift on $Y$
+with these variations, unchanged near $F$. This is the same
+gauge fixing as solving the wave gauge equations for the
+remaining initial time derivatives. Alternatively absorb a
+pure gauge in the identification of $X$. On $Y$ the
+induced data stay unchanged on a neighbourhood of $F$ because
+the correction domain is compactly supported in the exterior.
+Hence Lemma~\ref{late} applies to the exact family.
+
+\subsection{Observation on the moving surface}
+
+We check the leading optical response directly. Let the mantle
+flow from the cut on $Y$ using its future affine tangent and
+the fixed screen frames there, followed backwards. It remains
+a smooth embedded local null sheet on a common smaller slab
+by smooth dependence and the background margins. It is the
+boundary of the corresponding past by the same local
+one-way argument as in Theorem~\ref{free}. Along each selected
+background generator the distance in a temporal slice to
+its associated beam centre is bounded below by $c|s-s_p|$
+near the transverse intersection, with $s$ the affine
+parameter. Off that interval on the remaining compact segment
+to $Y$ there is a positive separation. Thus
+\[
+   \int_{s_p}^{s_Y}
+       (|H_\lambda|+|\nabla H_\lambda|)\,ds=O(\lambda^{-1/2}).
+\]
+The variations of the generator position, tangent and
+parallel frame on this segment are $O(\lambda^{-1/2})$
+by their linearized ordinary differential equations with
+fixed final data. The estimates also hold along the other
+specified generators, with errors of arbitrarily high order
+when the beam misses their segments.
+
+In the parallel frame let $Q$ be the full affine optical
+matrix. Its equation is $Q'+Q^2=-\mathcal R$, where
+$\mathcal R_{ab}=g(R(E_a,L)L,E_b)$ in the convention
+$R(X,Y)=[\nabla_X,\nabla_Y]-\nabla_{[X,Y]}$. Its variation obeys
+\begin{equation}\label{ricc}
+       (\delta Q)'+ Q\delta Q+\delta Q Q=-\delta\mathcal R
+\end{equation}
+with zero final data. The background coefficients are smooth.
+Variations of the evaluation point and frame in
+$\delta\mathcal R$ cost $O(\lambda^{-1/2})$ in the integral.
+The principal curvature variation on the fixed segment is
+\[
+    \operatorname{Im}\big(\lambda e^{i\lambda\psi}D(s)\big),
+         \qquad D(s_p)=\tfrac12 k(L)^2 E .
+\]
+Indeed in normal coordinates at $p$ only
+$-\partial_L^2 H_{ab}/2$ survives at top order, because
+$k(E_a)=0$ and $E(L,\cdot)=0$. Replacing the representatives
+of the screen frame by their translates along $L$ does not
+change the tidal matrix. The residual terms are bounded by
+a Gaussian of fixed height plus arbitrarily high order
+errors. Their integral is $O(\lambda^{-1/2})$.
+
+Use variation of constants in \eqref{ricc}. Its propagator
+equals the identity at $s_p$. On a small segment there
+$\psi'=d\psi(L)$ is bounded away from zero. Integrating
+$\lambda e^{i\lambda\psi}$ by parts once gives at the lower
+limit the coefficient $-D(s_p)/(i k(L))$, with a remaining
+integral $O(\lambda^{-1/2})$ by the same Gaussian bound.
+The sign of the integral in the backward solution is positive.
+Consequently
+\[
+              \delta Q(s_p)=\tfrac12 k(L)E+O(\lambda^{-1/2}).
+\]
+This is already trace free at leading order. It includes the
+effect of moving the generators and is nonzero despite zero
+motion on the later region.
+
+Take two independent polarizations at each of the points.
+The differential matrix tends to an invertible block diagonal
+one since all other observed segments miss that beam. At
+large frequency change the parameters by its bounded inverse.
+The tangent estimate away from $U$ follows from \eqref{gb}
+and the finite-slab construction. In particular the same
+estimate applies to the weighted topology at the specified
+orders since all changes vanish outside a common compact set.
+This proves the theorem.
+\end{proof}
+
+\subsection{Finite observations of the vertex}
+
+The two theorems apply to the following rank argument. For any
+finite list of $l$ differentiable scalar observations, including
+coordinate motions, take more than $l$ independent shear
+directions. On their span there is a nonzero shear direction
+annihilated by all first differentials. If the observation
+map restricted to a finite family preserving the later region
+is a submersion, one can keep those observations exactly
+constant along a curved path with that tangent, by the
+implicit function theorem. Observations intrinsic to the
+marked later region are constant already. In the zero
+background shear case a nonzero first shear has strictly
+positive integrated squared norm on the cap, by continuity.
+Its leading quadratic energy is unaffected by a second-order
+correction of the path. In the nonzero case Theorem~\ref{free}
+even allows a first shear equal to the background times a
+nonnegative bump, giving a positive linear cross term in a
+fixed smooth measure.
+
+None of these rank or sign conclusions forces any change on
+the marked later region. For instance all closed surfaces
+strictly inside it have exactly their previous null expansions
+under the isometry. The past cones of interior proxy points,
+restricted to their parts after $Y$ and before the proxy points,
+also have their previous geometry. This holds simultaneously
+for all such points strictly inside the past. The initial
+support assertion of Theorem~\ref{beam} is an approximation
+at first order. The exact higher-order response on the earlier
+slice is important.
+
+\section{Regular vertices and a deep initial perturbation}\label{flat}
+
+For a smooth past light cone use luminosity cuts with metric
+$\gamma=r^2 h$ and area form $r^2\dd\mu_\sigma$, where
+$\sigma$ is the unit round metric in the angles of a vertex
+frame. Use the past outward $L=\partial_r$ in this section and
+the future outgoing $N$ normalized by $g(L,N)=2$. Define
+\[
+  S=\tfrac12 h^{-1}r\partial_r h,\quad b=\tfrac12\tr(S^2),
+  \quad U=\tfrac r2\theta_N,\qquad
+  \zeta_A=\tfrac12 g(\nabla_A L,N).
+\]
+Use the average $\av{\cdot}$ with respect to the round measure.
+Let $m(r)=r(1-\av{U})/2$ be the Hawking mass. The vacuum
+equations give the exact balance
+\begin{equation}\label{mass}
+  m'(r)=\tfrac12\av{bU+|\zeta|_h^2},\qquad
+  m(R)-\tfrac12\int_0^R\av{bU+|\zeta|_h^2}\dd r=0 .
+\end{equation}
+Indeed $r\partial_r U+(1+b)U=K_h-\Div_h\zeta-|\zeta|_h^2$
+by cross focusing and $r\nabla_LL=bL$ by Raychaudhuri.
+Take averages using Gauss--Bonnet. The last equality uses the
+regular vertex. These conventions and the derivation are also
+given in \cite{mass}. For a small perturbation of a fixed
+compact Minkowski cone, smooth vertex coordinates exist
+uniformly, $U>0$, and
+\[
+       h=\sigma+O(r^2),\quad S,\zeta=O(r^2),\qquad U=1+O(r^2).
+\]
+The estimates hold with fixed finite parameter derivatives
+for a smooth finite family. They follow by the Jacobi equation
+with initial values $0,\Id$, smooth parallel transport and
+$r=\lambda_{\rm aff}(1+O(\lambda_{\rm aff}^2))$.
+Use a fixed small margin on the compact cone away from the
+tip and normal coordinates at the tip. On the whole compact
+slab the cone remains free of cut points for small perturbations:
+the exponential parametrization on the annulus remains an
+embedding by compactness and initial injectivity, and on the
+small ball use the normal coordinates. There are no distant
+competing paths by the uniform speed bound and finite Cauchy
+stability on a larger compact region containing the causal
+past back to the relevant initial level. A cut before the
+chosen level would require conjugacy or a second null generator.
+
+If $s$ is a family parameter through Minkowski, use a dot at
+$s=0$ and write $[s^2]$ for the quadratic Taylor coefficient.
+Equation \eqref{mass} gives
+\begin{equation}\label{hess}
+     [s^2]m(R)=\frac12\int_0^R
+         \av{\tfrac12\tr(\dot S^2)+|\dot\zeta|_\sigma^2}\dd r .
+\end{equation}
+All second-order metric and vertex responses have dropped out
+of the right side. A smooth displacement of the top radius
+has no effect on this coefficient since $m$ and its first
+variation vanish identically in $r$ at the background. In the
+same way a first-order change of vertex or orthonormal frame
+adds zero to $\dot S,\dot\zeta$ in these vertex coordinates:
+each unperturbed cone is round with both fields zero.
+
+\begin{thm}\label{deep}
+Take a point $q=(T_0,0)$ in Minkowski space with $T_0>0$ and
+any open ball $U_0$ compactly contained in $|x|<T_0$ on the
+initial plane. There are smooth complete vacuum families
+through the flat data with the following properties.
+\begin{enumerate}
+\item Their first variations are supported in $U_0$. The
+incoming shear differential has arbitrarily high finite rank
+on a smooth cap strictly between the initial slice and $q$.
+The cap may be taken arbitrarily small about a corresponding
+radial crossing.
+\item There is $r_*>0$ such that on $0<r<r_*$,
+$[s^2]m(r)=0$ for every tangent to these families. In contrast,
+on a cut beyond the cap \eqref{hess} contains a strictly
+positive term for every tangent exciting nonzero shear there.
+\item One may impose any fixed finite number of linear
+conditions on the tangent and still obtain positive quadratic
+cap energy. For smooth observations of full differential
+rank on a finite parameter enlargement, one may fix the
+observations exactly by second and higher order corrections.
+The conclusions about the mass coefficients are unchanged.
+\item The developments of the small families are geodesically
+complete with no closed future trapped surfaces.
+\end{enumerate}
+Here the point may be marked by the same coordinates in a
+common finite evolution gauge, or varied smoothly. No singular
+vertex is asserted.
+\end{thm}
+
+\begin{proof}
+\subsection{Exact constraints}
+
+Take Euclidean symmetric trace-free divergence-free tensors
+$Q$ supported in $U_0$. For any finite-dimensional span of
+such tensors use the exact maximal data
+\[
+       h_Q=\phi_Q^4\delta,\quad K_Q=\phi_Q^{-2}Q,\qquad
+       \Delta\phi_Q=-\tfrac18|Q|^2\phi_Q^{-7},\quad
+                     \phi_Q\longrightarrow1 .
+\]
+Indeed use the contraction
+\[
+        \phi_Q=1+\frac1{32\pi}
+              \int\frac{|Q(y)|^2\phi_Q(y)^{-7}}{|x-y|}\dd y
+\]
+on a small closed supremum ball about one, first on a
+compact set containing the support and then by the formula
+on the whole space. Elliptic regularity gives smoothness
+and the implicit function theorem gives smooth dependence.
+The end is $1+c_Q/|x|+O(|x|^{-2})$ with all derivative
+bounds and $c_Q=O(\|Q\|^2)$ on each fixed parameter space.
+The metric is complete. The tangent data at zero are
+$(0,Q)$, with exact deep support. At quadratic order there
+is an exterior mass term. In fact for $sQ$ the ADM mass
+coefficient is $\int|Q|^2/(16\pi)$.
+
+These are small strongly asymptotically flat maximal data
+for the Minkowski stability theorem \cite{CK}. In particular
+the leading metric is isotropic with a constant mass and the
+remainder with derivatives is $O(|x|^{-2})$, while the second
+form is compactly supported. The required finitely many
+norms go to zero for each fixed finite collection of packets.
+Completeness and the Penrose singularity theorem imply the
+last claim. If one wants an open neighbourhood without trapping
+in the full weighted topology, the maximal-graph reduction
+of \cite{ext} also applies: sufficiently small data through
+high fixed order with $|\partial^j(h-\delta)|\le
+\epsilon\langle x\rangle^{-1-j}$ and
+$|\partial^j K|\le\epsilon\langle x\rangle^{-2-j}$ admit a
+maximal graph of growth $O(\epsilon\langle x\rangle^\beta)$
+for $0<\beta<1/2$. Its second form has decay
+$O(\epsilon\langle x\rangle^{-2+\beta})$ and its metric has
+$O(\epsilon\langle x\rangle^{-1})$ perturbation. The weighted
+curvature and second form norms of \cite{Bieri} are small,
+using $\int_1^\infty r^{-2+2\beta}\dd r<\infty$. The two
+Cauchy slices have the same maximal development.
+No estimates uniform in the frequencies of the packets
+are required for either application.
+
+\subsection{Vanishing of the inner response}
+
+The first metric variation in wave coordinates with unit initial
+lapse and zero shift is spatial, trace free and divergence free,
+with data $H(0)=0$, $\partial_t H(0)=-2Q$. Its components solve
+the ordinary flat wave equation. This follows directly from
+the linearized equations and gauge constraints. By the
+three-dimensional Kirchhoff formula it vanishes on the region
+\[
+            t>|x|+R_0,\qquad
+      \text{where }\supp Q\subset\{|x|<R_0\},\quad R_0<T_0 .
+\]
+Hence the entire vertex neighbourhood cut out by
+$2r<T_0-R_0$ has zero first variation on the cone. The first
+variations of the vertex fields $S,\zeta$ there vanish, since
+they depend only on the geodesics from the regular vertex
+to those cuts. This remains true under a smooth displacement
+of the marked vertex. Equation \eqref{hess} proves the claim
+on an inner interval.
+
+\subsection{A concrete high-rank source inside the ball}
+
+Let $\mathcal P_{ij}=\delta_{ij}\Delta-\partial_i\partial_j$
+on the initial plane. The local differential operator
+\begin{equation}\label{TT}
+ (\mathcal L A)_{ij}=
+       \mathcal P_{ik}\mathcal P_{jl}A_{kl}
+       -\tfrac12\mathcal P_{ij}\mathcal P_{kl}A_{kl}
+\end{equation}
+produces a tensor $Q$ as above from any compactly supported
+symmetric $A$. Indeed $\partial_i\mathcal P_{ij}=0$,
+$\mathcal P^2=\Delta\mathcal P$, and $\tr\mathcal P=2\Delta$.
+
+Choose a nonzero $x_0=c\omega\in U_0$ with $0<c<T_0$ and
+$|\omega|=1$. Let
+\[
+      t_*=(T_0-c)/2,\qquad r_*'=(T_0+c)/2,\qquad
+               p_*=(t_*,r_*'\omega).
+\]
+Use a small bump $\rho$ about zero equal to one near zero
+and a real trace-free symmetric matrix $E$ perpendicular to
+$\omega$. Put
+\[
+   Q_\lambda=\mathcal L\big(\lambda^{-4}
+           \rho(x-x_0)E\cos(\lambda\omega\cdot(x-x_0))\big).
+\]
+The symbol of \eqref{TT} at $\omega$ acts as the identity on
+$E$. Thus the leading tensor is
+$\rho(x-x_0)E\cos(\lambda\omega\cdot(x-x_0))$.
+
+We include the leading optical calculation since the first
+variation is now exactly supported on $U_0$ and has both
+wave directions. On the fixed slab the spatial metric
+variation has expansion
+\begin{align*}
+ H_\lambda={}&\lambda^{-1}\operatorname{Im}
+   \Big(e^{i\lambda(\omega\cdot(x-x_0)-t)}\rho(x-x_0-t\omega)E\\
+    &\hspace{70pt}
+      -e^{i\lambda(\omega\cdot(x-x_0)+t)}
+                                  \rho(x-x_0+t\omega)E\Big)
+                        +\text{lower orders}.
+\end{align*}
+The lower orders start at amplitude $\lambda^{-2}$ with
+the same phases, supported on the corresponding translated
+bumps up to a remainder arbitrarily small in fixed finite
+norms. For instance apply $-2\sin(t|D|)/|D|$ to the data,
+Fourier shift by $\lambda\omega$, and expand
+$|\lambda\omega+\eta|$ and its reciprocal for
+$|\eta|\le\lambda/2$. Taylor remainders after factoring out
+the phase are bounded by a fixed power of $1+|\eta|$ times
+the next inverse power of $\lambda$ on the compact time
+interval. The complementary frequency integral is rapidly
+decreasing by the smooth bump, using the bounded sine
+quotient near zero. Each coefficient is a differential
+operator on the translated bump.
+
+On the generator from $p_*$ to $q$ the second packet misses
+the whole segment if the bump radius is smaller than $2t_*$.
+The first packet has phase derivative $-2$ along the future
+affine generator $L=(1,-\omega)$ and phase zero at $p_*$.
+The background curvature is zero. Thus in \eqref{ricc}
+the variations of position and frame multiply zero. On a
+fixed later cut in the vanishing region the shear variation
+is zero. Its trace-free optical evolution back to $p_*$
+has scalar smooth propagator, equal to one at the lower
+limit. As before the leading curvature variation is the
+imaginary part of $\lambda$ times the phase exponential
+times $2\rho E$. Integration by parts at the crossing gives
+$-E+O(\lambda^{-1})$ for the affine shear variation. Here one
+integrates the smooth residual oscillatory amplitudes once
+more, since their supports have fixed size. Passage to the
+luminosity normalization $S$ multiplies the trace-free
+response by a fixed nonzero factor at the point. The
+variation of the scaling acts on zero background shear.
+
+Choose as many nearby nonparallel directions as desired
+with the same $c$ and footprints still in $U_0$. The two
+central packet lines for any one miss the compact segments
+from the other observation points to the vertex. Shrinking
+the bumps after choosing the finite list makes the off-point
+responses rapidly decreasing. Two polarizations at each
+point give full differential rank as in Theorem~\ref{beam}.
+In fact the lower bound on the cap norm need not decay
+with frequency. In a fixed small neighbourhood of each
+crossing the opposite packet still misses the segment to
+the vertex. In directions $\Omega$ near $\omega$ the
+phase derivative along the generator stays away from zero.
+The same integration by parts uniformly on the neighbourhood
+gives the leading shear as a smooth linear image of $E$ times
+\[
+          \cos\big(\lambda((r\Omega-x_0)\cdot\omega-T_0+r)\big)
+\]
+with error $O(\lambda^{-1})$. The linear image is injective
+with a uniform lower bound after shrinking, by the calculation
+at the central point. The squared cosine averages to $1/2$
+against smooth tests since its underlying phase has radial
+derivative $1+\Omega\cdot\omega$. Take disjoint neighbourhoods
+also missing the other packets' segments. Integrating there
+gives a uniform positive lower eigenvalue of the cap Gram
+matrix for the fixed finite list. The same argument gives
+a uniform upper bound on a sufficiently small common cap
+around the selected radial crossing, since all forward phases
+are transverse there and all opposite packets miss it.
+The scalar coefficients for a unit cap signal may therefore
+be kept bounded, including after imposing finitely many
+homogeneous linear equations on the parameter span.
+The allowed nonlinear parameter range may still shrink.
+
+Finally any fixed finite number of first-order equations
+leaves such a direction by dimension. When the indicated
+submersion is available, apply the implicit function theorem
+with second and higher order compensation along that
+direction. The support assertion refers to the tangent.
+The conclusions about the mass Hessian follow from
+\eqref{hess}, which depends only on that tangent.
+\end{proof}
+
+\section{An angular constraint on the change of the cone}
+
+Here is a complementary calculation requiring no regularity
+at a vertex. Let an affine generator with affine variable
+$l$ have positive screen area radius $a(l)$ for $0\le l<L$,
+with $a(L-)=0$ and shear matrix $B$. In vacuum one has
+\begin{equation}\label{aff}
+ a(0)+L a'(0)=\tfrac12\int_0^L(L-l)\tr(B(l)^2)a(l)\dd l .
+\end{equation}
+Indeed integrate the scalar equation in \eqref{prescribe}
+twice up to an interior endpoint, then use monotone
+convergence of the nonnegative right hand side. No endpoint
+derivative or integrable unweighted shear is needed.
+
+In particular on a background set of angles with vanishing
+shear along each entire generator, the left side is zero
+there. Consider a variation with a collapsing endpoint $L_s$
+still beyond a common compact cap. Assume smooth variations
+on the cap and $L_s\to L$ there, with a uniform margin.
+In any fixed nonnegative smooth angular measure on these
+angles, if the first shear variation has positive squared
+integral on the cap, then
+\[
+      \int \big(a_s(0)+L_s a_s'(0)\big)\dd\mu
+                      \ge c\,s^2
+\]
+for all sufficiently small nonzero $s$. This follows by
+restriction to the cap and the positive lower bound for $a_s$
+there. Thus even exact compensation of four spacetime
+coordinates cannot justify dropping the change of the data
+in \eqref{aff}. In a fixed outer normalization the affine
+length is itself a function of the angle. If the perturbed
+sheet ceases to be smooth before the proposed cut, the
+calculation only up to its first degeneration does not
+supply any closed trapped surface.
+
+Similarly at regular tips \eqref{hess} measures a nonoscillating
+contribution. If the $\dot S$ energy on a cap is normalized
+to one in the measure $\dd r\,\dd\mu_\sigma/(4\pi)$ and the
+matrix norm uses the trace of the square, then
+$[s^2]m(R)\ge1/4$ on an enclosing cut, independently of the
+frequency. Yet the entire residual in the second equality
+of \eqref{mass} vanishes. Two angular integrations by parts
+against a fixed smooth coefficient for an oscillatory part
+of a cut displacement do not estimate this contribution.
+Nor can one use positivity of the \emph{change} in the
+squared shear in isolation in the inward integration of
+\eqref{mass}, which subtracts the integral from the outer mass.
+
+\subsection{Scope}
+
+The obstruction is to inferring inner trapping from cap control,
+the rank of the shear response and small or zero motion of a
+marked vertex alone. For fixed regular proxy cones it persists
+in smooth vacuum data with exactly interior first variations,
+and at a smooth part of a general chronological past it persists
+even with the later interior spacetime fixed under the hypotheses
+of Sections 2--3. It does not settle what happens for a
+particular nonlinear prescription fixing additional outer data,
+nor does it construct an extendible example in the open
+trapped-surface-free sector. A proof using singular data at
+a limiting vertex needs a mechanism relating those data to
+the cap that rules out the compensations here.
+
+\begin{thebibliography}{10}
+\bibitem{CC} P. T. Chru\'sciel and W. Cong.
+\emph{Gluing variations}.
+\href{https://arxiv.org/abs/2302.06928}{arXiv:2302.06928}.
+\bibitem{Rendall} A. D. Rendall. Reduction of the characteristic
+initial value problem to the Cauchy problem and its applications
+to the Einstein equations. \emph{Proc. Roy. Soc. London A} 427
+(1990), 221--239.
+\bibitem{Seeley} R. T. Seeley. Extension of $C^\infty$ functions
+defined in a half space. \emph{Proc. Amer. Math. Soc.} 15 (1964),
+625--626.
+\bibitem{CD} P. T. Chru\'sciel and E. Delay.
+\emph{On mapping properties of the general relativistic constraints
+operator in weighted function spaces, with applications}.
+\href{https://arxiv.org/abs/gr-qc/0301073}{arXiv:gr-qc/0301073}.
+\bibitem{P} \emph{Limits of exterior perturbations in strong
+cosmic censorship}. See in particular the proof of the finite
+time variation lemma and the discussion of maximality in the
+companion draft \texttt{Research/CompactPast/analysis.tex}.
+\bibitem{mass} \emph{A signed mass excess without trapped cuts}.
+Companion draft, \texttt{trap.tex}, Sections 1--2.
+\bibitem{CK} D. Christodoulou and S. Klainerman.
+\emph{The Global Nonlinear Stability of the Minkowski Space}.
+Princeton University Press, 1993.
+\bibitem{Bieri} L. Bieri. \emph{An extension of the stability
+theorem of the Minkowski space in general relativity}.
+\href{https://arxiv.org/abs/0904.0620}{arXiv:0904.0620}.
+\bibitem{ext} \emph{Confinement to the causal future of a core}.
+Companion draft \texttt{exterior.tex}, maximal graph argument.
+\bibitem{S} \emph{General asymptotically flat Cauchy horizon
+instability sectors}, shared problem notes, part 2,
+Sections 93--95.
+\end{thebibliography}
+\end{document}
