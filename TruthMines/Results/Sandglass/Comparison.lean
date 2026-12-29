@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.Sandglass
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {I A B : Type} [Fintype I] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]

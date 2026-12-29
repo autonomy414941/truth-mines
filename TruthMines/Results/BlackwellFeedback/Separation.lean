@@ -86,13 +86,13 @@ theorem noFeedbackCapacity_le : noFeedbackCapacity ≤ log (3/2) / log 2 := by
   have hl := (div_lt_iff₀ (log_pos (by norm_num))).mp hlt
   linarith only [mul_lt_mul_of_pos_left hl hp,h₁,h₂,hc]
 
-open TruthMines.Sandglass.Grid
+open TruthMines.Core.InformationTheory.Grid
 
 /-- Fixed-length zero-error capacity increases by more than
 0.0122 bits per use in each direction with feedback. -/
 theorem feedback_gain : noFeedbackCapacity + 0.0122 < zeroErrorCapacity := by
   have hh := log_upper (n := 3) (d := 2) (x := 405465120) (by decide +kernel)
-  norm_num [Sandglass.Grid.val,scale] at hh
+  norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh
   have hu : log (3/2) / log 2 < 0.585 := by
     apply (div_lt_iff₀ (log_pos (by norm_num))).mpr
     linarith only [hh,lower_two]

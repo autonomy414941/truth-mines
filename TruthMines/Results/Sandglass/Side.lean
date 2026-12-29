@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Sandglass.Coordinates
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # Weighted families and the vacant coordinates
@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.Sandglass
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {I A B : Type}

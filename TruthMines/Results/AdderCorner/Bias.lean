@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Results.AdderCorner.Query
-public import TruthMines.Results.SandglassCoupling.Condition
-public import TruthMines.Results.RecoveringSets.Curvature
+public import TruthMines.Core.InformationTheory.FiniteConditional
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Entropy cost of bias in one conditional bit
@@ -18,7 +18,8 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Real TruthMines.Sandglass TruthMines.Sandglass.Antithetic
+open Finset Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ : Type} [Fintype Ω] (p : Law Ω) (b : Ω → Bool)
@@ -31,7 +32,7 @@ private theorem bit_bias (f : Bool → ℝ) (hf : ∀ i j, f i - f j ≤ L) :
       (f true + f false)/2 + t * log 2 + L^2/(8*t) := by
   let x := p.cell b false
   have hx : x ≤ 1 := by linarith only [split_cell p b,p.cell_nonneg b true]
-  have hh := RecoveringSets.quadratic (p.cell_nonneg b false) hx (y := 1/2)
+  have hh := binEntropy_quadratic_upper (p.cell_nonneg b false) hx (y := 1/2)
     (by norm_num) (by norm_num)
   rw [show (1:ℝ)-1/2 = 1/2 by norm_num,one_div,log_inv] at hh
   have hsq : (f false-f true)^2 ≤ L^2 := by
@@ -49,15 +50,15 @@ theorem conditional_bias [Fintype Γ] (o : Ω → Γ) (f : Γ → Bool → ℝ)
     p.mean (fun a ↦ f (o a) (b a)) + t * p.info (Law.join o b) ≤
       p.mean (fun a ↦ (f (o a) true + f (o a) false)/2) + t * p.info o +
         (t * log 2 + L^2/(8*t)) := by
-  have hc := p.code_cond o b (fun z ↦ (posterior p o z).cell b)
+  have hc := p.code_cond o b (fun z ↦ (Law.posterior p o z).cell b)
     (fun z _ ↦ Law.cell_nonneg ..)
-    (fun z ↦ ((posterior p o z).observe b).total.le)
-    (fun a ha ↦ Law.cell_pos _ _ (posterior_pos p o ha))
-  have hh := p.mono (fun a _ ↦ bit_bias (posterior p o (o a)) b ht (f (o a)) (hf (o a)))
+    (fun z ↦ ((Law.posterior p o z).observe b).total.le)
+    (fun a ha ↦ Law.cell_pos _ _ (Law.posterior_pos p o ha))
+  have hh := p.mono (fun a _ ↦ bit_bias (Law.posterior p o (o a)) b ht (f (o a)) (hf (o a)))
   rw [Law.add,Law.mul,Law.add,Law.add,Law.const,Law.const,
-    condition_eval p o (fun z a ↦ f z (b a))] at hh
+    Law.condition_eval p o (fun z a ↦ f z (b a))] at hh
   unfold Law.info at hh
-  rw [condition_eval p o (fun z a ↦ -log ((posterior p o z).cell b (b a)))] at hh
+  rw [Law.condition_eval p o (fun z a ↦ -log ((Law.posterior p o z).cell b (b a)))] at hh
   linarith only [hh,mul_le_mul_of_nonneg_left hc ht.le]
 
 end TruthMines.AdderCorner

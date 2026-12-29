@@ -17,7 +17,7 @@ namespace TruthMines.Results.BlackwellPayload
 open Finset Filter Real TruthMines.BMC TruthMines.BMC.Payload
 open scoped Classical
 
-open TruthMines.Sandglass.Grid
+open TruthMines.Core.InformationTheory.Grid
 
 private theorem mono_cubic {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
     x^3-x ≤ y^3-y := by
@@ -46,7 +46,7 @@ public theorem zero_error_lower : Claim.zero_error_lower := by
     linarith only [hc,mono_cubic hx h.le]
   have hl := log_lower (n := 15213796) (d := 10000000) (x := 419617540) (by decide +kernel)
   have hu := log_upper (n := 2) (d := 1) (x := 693147190) (by decide +kernel)
-  norm_num [Sandglass.Grid.val,scale] at hl hu
+  norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hl hu
   have hg := (log_le_iff_le_exp (by norm_num)).mpr hh
   norm_num at hg
   apply le_of_mul_le_mul_right _ log_two

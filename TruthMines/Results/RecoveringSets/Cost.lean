@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.RecoveringSets
 
 open Finset Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 open TruthMines.Sandglass
 open TruthMines.Sandglass.Antithetic
@@ -27,24 +28,24 @@ variable {Ω Γ : Type} [Fintype Ω] [Nonempty Ω]
 def energy {p : Law Ω} (s : Signal p) := s.cross s.u
 
 private theorem column (o : Ω → Γ) (b : Ω) :
-    ∑ a, (posterior (Law.uniform Ω) o (o a)).w b = 1 := by
+    ∑ a, (Law.posterior (Law.uniform Ω) o (o a)).w b = 1 := by
   let p := Law.uniform Ω
   have hp (x : Ω) : 0 < p.w x := by simp [p,Law.uniform]; positivity
-  refine Eq.trans ?_ (posterior p o (o b)).total
+  refine Eq.trans ?_ (Law.posterior p o (o b)).total
   apply sum_congr rfl
   intro a _
-  change (posterior p o (o a)).w b = _
+  change (Law.posterior p o (o a)).w b = _
   by_cases h : o a = o b
   · rw [h]
-    simp only [posterior,dite_eq_left (p.cell_pos o (hp b)),ite_eq_left h,ite_true]
+    simp only [Law.posterior,dite_eq_left (p.cell_pos o (hp b)),ite_eq_left h,ite_true]
     rfl
-  simp [posterior,p.cell_pos o (hp a),p.cell_pos o (hp b),h,Ne.symm h]
+  simp [Law.posterior,p.cell_pos o (hp a),p.cell_pos o (hp b),h,Ne.symm h]
 
 theorem loss [Fintype Γ] (q : Controlled (Law.uniform Ω)) (o : Ω → Γ)
-    (u : ∀ a : Ω, Signal (posterior (Law.uniform Ω) o (o a))) :
+    (u : ∀ a : Ω, Signal (Law.posterior (Law.uniform Ω) o (o a))) :
     q.joint.entropy - (q.step o u).joint.entropy ≤
       productMean q.joint (fun a ↦ energy (u a)) := by
-  let c (a : Ω) := posterior (Law.uniform Ω) o (o a)
+  let c (a : Ω) := Law.posterior (Law.uniform Ω) o (o a)
   let K (z w : Ω × Ω) := (c z.1).w w.1 * (c z.2).w w.2
   let D (z w : Ω × Ω) := 1 - (u z.1).u w.1 * (u z.2).u w.2
   let R (z : Ω × Ω) := (u z.1).joint (u z.2)

@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.SandglassCoupling.Node
-public import TruthMines.Results.Sandglass.Perspective
+public import Mathlib.Tactic.LinearCombination
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # Extending a nodal inequality along an edge
@@ -19,9 +20,10 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
-open Grid
+open TruthMines.Sandglass.Grid TruthMines.Core.InformationTheory.Grid
 
 structure Profile where
   x : ℝ
@@ -31,7 +33,7 @@ structure Profile where
   j : ℝ
 
 def Node.data (a : Node) : Profile :=
-  ⟨a.k.v.x,a.k.v.h,a.k.v.g,Grid.val a.m,Grid.val a.j⟩
+  ⟨a.k.v.x,a.k.v.h,a.k.v.g,TruthMines.Core.InformationTheory.Grid.val a.m,TruthMines.Core.InformationTheory.Grid.val a.j⟩
 
 namespace Profile
 
@@ -115,7 +117,7 @@ theorem interpolate {a b : Node} {l : Line} (ha : a.good = true) (hb : b.good = 
         (mul_le_mul_of_nonneg_left (Line.fitted hv (Node.knot hb)) ht)))
     unfold Line.eval
     change s*a.k.v.x+t*b.k.v.x = x at he
-    linear_combination -Grid.val l.z*hst + (Grid.val l.z-Grid.val l.o)*he
+    linear_combination -TruthMines.Core.InformationTheory.Grid.val l.z*hst + (TruthMines.Core.InformationTheory.Grid.val l.z-TruthMines.Core.InformationTheory.Grid.val l.o)*he
   have hG : d.g ≤ phi (odds*d.x) := by
     refine (add_le_add (mul_le_mul_of_nonneg_left (Knot.lower (Node.knot ha)) hs)
       (mul_le_mul_of_nonneg_left (Knot.lower (Node.knot hb)) ht)).trans ?_

@@ -1,9 +1,9 @@
 module
 
-public import TruthMines.Results.Sandglass.Log
-public import TruthMines.Results.Sandglass.Tangent
+public import TruthMines.Core.InformationTheory.DyadicLog
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 public import TruthMines.Results.Sandglass.Side
-public import TruthMines.Results.Sandglass.Edges
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # Checks on one endpoint and one entropy tangent
@@ -21,9 +21,12 @@ noncomputable section
 namespace TruthMines.Sandglass
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 namespace Grid
+
+open TruthMines.Core.InformationTheory.Grid
 
 structure Vertex where
   x : ℝ
@@ -39,7 +42,7 @@ structure Knot where
   z : ℕ
   o : ℕ
 
-def Knot.v (a : Knot) : Vertex := ⟨val a.x,val a.h,val a.g⟩
+def Knot.v (a : Knot) : Vertex := ⟨TruthMines.Core.InformationTheory.Grid.val a.x,TruthMines.Core.InformationTheory.Grid.val a.h,TruthMines.Core.InformationTheory.Grid.val a.g⟩
 
 def Knot.good (a : Knot) : Bool :=
   a.x.ble scale &&
@@ -49,37 +52,37 @@ def Knot.good (a : Knot) : Bool :=
     (7*scale*a.g).ble (7*scale*a.z + 13*a.x*a.o))
 
 theorem Knot.lower {a : Knot} (ha : a.good = true) : a.v.g ≤ phi (odds * a.v.x) := by
-  change val a.g ≤ phi (odds * val a.x)
+  change TruthMines.Core.InformationTheory.Grid.val a.g ≤ phi (odds * TruthMines.Core.InformationTheory.Grid.val a.x)
   rw [good,Bool.and_eq_true] at ha
   have hh := ha.2
   split at hh
   · rename_i hx
     rw [beq_iff_eq] at hx hh
-    simp [val,hx,hh]
+    simp [TruthMines.Core.InformationTheory.Grid.val,hx,hh]
   rename_i hx
   have hp : 0 < (a.x : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (by simpa using hx))
   simp only [Bool.and_eq_true,Nat.ble_eq] at hh
   obtain ⟨⟨hz,ho⟩,hg⟩ := hh
   have hs := scale_pos
-  have hz' : val a.z ≤ log (1+odds*val a.x) := by
+  have hz' : TruthMines.Core.InformationTheory.Grid.val a.z ≤ log (1+odds*TruthMines.Core.InformationTheory.Grid.val a.x) := by
     refine (log_lower hz).trans_eq (congrArg log ?_)
     push_cast
-    unfold odds val
+    unfold odds TruthMines.Core.InformationTheory.Grid.val
     field_simp
-  have ho' : val a.o ≤ log ((1+odds*val a.x)/(odds*val a.x)) := by
+  have ho' : TruthMines.Core.InformationTheory.Grid.val a.o ≤ log ((1+odds*TruthMines.Core.InformationTheory.Grid.val a.x)/(odds*TruthMines.Core.InformationTheory.Grid.val a.x)) := by
     refine (log_lower ho).trans_eq (congrArg log ?_)
     push_cast
-    unfold odds val
+    unfold odds TruthMines.Core.InformationTheory.Grid.val
     field_simp
-  have hpos : 0 < odds * val a.x := by
+  have hpos : 0 < odds * TruthMines.Core.InformationTheory.Grid.val a.x := by
     have := odds_pos
-    unfold val
+    unfold TruthMines.Core.InformationTheory.Grid.val
     positivity
   rw [log_div (by positivity) hpos.ne'] at ho'
   have hg' : 7*(scale : ℝ)*a.g ≤ 7*(scale : ℝ)*a.z + 13*(a.x : ℝ)*a.o := by
     exact_mod_cast hg
-  have he : val a.g ≤ val a.z + odds * val a.x * val a.o := by
-    unfold val odds
+  have he : TruthMines.Core.InformationTheory.Grid.val a.g ≤ TruthMines.Core.InformationTheory.Grid.val a.z + odds * TruthMines.Core.InformationTheory.Grid.val a.x * TruthMines.Core.InformationTheory.Grid.val a.o := by
+    unfold TruthMines.Core.InformationTheory.Grid.val odds
     field_simp
     linarith only [hg']
   unfold phi
@@ -93,7 +96,7 @@ structure Line where
 def Line.good (l : Line) : Bool :=
   upper scale (scale-l.p) l.z && upper scale l.p l.o
 
-def Line.eval (l : Line) (x : ℝ) := (1-x) * val l.z + x * val l.o
+def Line.eval (l : Line) (x : ℝ) := (1-x) * TruthMines.Core.InformationTheory.Grid.val l.z + x * TruthMines.Core.InformationTheory.Grid.val l.o
 
 def Line.fits (l : Line) (a : Knot) : Bool :=
   ((scale-a.x)*l.z + a.x*l.o).ble (scale*a.h)
@@ -108,7 +111,7 @@ theorem Line.fitted {l : Line} {a : Knot} (hl : l.fits a = true) (ha : a.good = 
     rw [← Nat.cast_sub ha']
     exact_mod_cast hl
   have hs := scale_pos
-  simp only [eval,Knot.v,val]
+  simp only [eval,Knot.v,TruthMines.Core.InformationTheory.Grid.val]
   field_simp
   linarith only [he]
 
@@ -125,18 +128,18 @@ theorem Line.majorant {l : Line} (hl : l.good = true) {x : ℝ} (hx : 0 ≤ x) (
   have hs := scale_pos
   have hps : l.p < scale := by omega
   have hp0 : 0 < (l.p : ℝ) := Nat.cast_pos.mpr hp
-  have hp' : val l.p < 1 := by rw [val,div_lt_iff₀ hs,one_mul]; exact_mod_cast hps
-  have hz' : -log (1-val l.p) ≤ val l.z := by
+  have hp' : TruthMines.Core.InformationTheory.Grid.val l.p < 1 := by rw [TruthMines.Core.InformationTheory.Grid.val,div_lt_iff₀ hs,one_mul]; exact_mod_cast hps
+  have hz' : -log (1-TruthMines.Core.InformationTheory.Grid.val l.p) ≤ TruthMines.Core.InformationTheory.Grid.val l.z := by
     rw [← log_inv]
     refine le_trans (le_of_eq (congrArg log ?_)) (log_upper hz)
-    rw [Nat.cast_sub hps.le,val,show 1-(l.p:ℝ)/scale = (scale-l.p : ℝ)/scale by
+    rw [Nat.cast_sub hps.le,TruthMines.Core.InformationTheory.Grid.val,show 1-(l.p:ℝ)/scale = (scale-l.p : ℝ)/scale by
       rw [sub_div,div_self hs.ne'],inv_div]
-  have ho' : -log (val l.p) ≤ val l.o := by
-    rw [← log_inv,val,inv_div]
+  have ho' : -log (TruthMines.Core.InformationTheory.Grid.val l.p) ≤ TruthMines.Core.InformationTheory.Grid.val l.o := by
+    rw [← log_inv,TruthMines.Core.InformationTheory.Grid.val,inv_div]
     exact log_upper ho
-  have ht := tangent hx hx1 (by unfold val; positivity : 0 < val l.p) hp'
+  have ht := binEntropy_tangent hx hx1 (by unfold TruthMines.Core.InformationTheory.Grid.val; positivity : 0 < TruthMines.Core.InformationTheory.Grid.val l.p) hp'
   unfold eval
-  linarith only [ht,sq_nonneg (x-val l.p),mul_le_mul_of_nonneg_left hz' (sub_nonneg.mpr hx1),
+  linarith only [ht,sq_nonneg (x-TruthMines.Core.InformationTheory.Grid.val l.p),mul_le_mul_of_nonneg_left hz' (sub_nonneg.mpr hx1),
     mul_le_mul_of_nonneg_left ho' hx]
 
 end Grid
