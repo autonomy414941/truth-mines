@@ -1,0 +1,960 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsfonts,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{153550}
+\definecolor{teal}{HTML}{00685E}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={An ordinary partition function test for four-dimensional Wilson area rates}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}FOUR-DIMENSIONAL WILSON THEORY}
+\fancyhead[R]{\small\color{ink}A thermal test for area rates}
+\fancyfoot[C]{\small\thepage}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\G}{\mathrm{SU}(N)}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf1}
+\newcommand{\la}{\lambda}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\fL}{\mathcal L}
+\newcommand{\ord}{\mathrm{ord}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\small\bfseries\color{teal} FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[7pt]
+{\LARGE\bfseries\color{ink} An ordinary partition function test\\[4pt]
+for Wilson loop area rates}\\[9pt]
+{\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
+\end{center}
+\begin{abstract}
+We give a sufficient condition for confinement in the four-dimensional
+periodic Wilson lattice theory. The input is a single ratio of two
+untwisted partition functions at the same coupling. It gives a positive
+area rate for every nonzero center character, including in the ordinary
+infinite-volume state. The proof enlarges two transverse periods at once,
+so that the transfer errors decay on the scale of a two-dimensional
+area. We also give bounds for winding flux on cubes and for the dependence
+of local observables on the periodic box. A projection argument
+gives area upper bounds for more general paths. For $\mathrm{SU}(2)$ the basic
+one-box implication for the fundamental representation and an explicit
+strong-coupling example admit formal verification.
+
+The test has \emph{not} been proved at a bounded physical length on a
+sequence of asymptotically free cutoffs. We specify the additional
+estimates which would give a continuum-first result, distinguishing a
+prescribed thermodynamic limit from a subsequential construction using
+only finite integrals.
+\end{abstract}
+
+\section{The test and its scope}
+
+Use normalized link Haar measures, $N\ge2$ and Wilson weight
+\[
+ w_\beta(g)=\exp\big[-\beta(1-\Re\Tr(g)/N)\big],\qquad \beta>0 .
+\]
+Write $Z(L_0,L_1,L_2,L_3)$ for the integral of the product over one
+positive orientation of each elementary plaquette on a periodic box.
+All sides are positive integers. We allow a period of one with its
+literal periodic link identifications. A single factor multiplying
+$w_\beta$ at every plaquette cancels from the test. Put
+\begin{equation}\label{eq:test}
+ \epsilon(n)=
+ \frac{Z(n,2n,2n,2n)^2}{Z(2n,2n,2n,2n)}-1,\qquad
+ b(h)=\frac{\log 8}{4h^2}.
+\end{equation}
+Let $W_\rho(r,t)$ denote the expectation of the normalized character
+of a contractible $r$ by $t$ rectangle in an irreducible representation
+$\rho$. Its $N$-ality is the integer $q$ modulo $N$ for which
+$\rho(\zeta I)=\zeta^q I$ with $\zeta=\exp(2\pi i/N)$.
+
+\begin{theorem}[One ordinary comparison]\label{thm:main}
+Suppose that one of the following tests holds at this coupling.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Input & Range & Effective side $h$\\
+\midrule
+$\epsilon(n)\le 1/65536$ & $n$ even & $n$\\
+$\epsilon(n)\le 47/2000$ & $n$ arbitrary & $2^{18}n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Then the following assertions hold.
+\begin{enumerate}
+\item The ordinary periodic laws have a unique local limit as the
+minimum period tends to infinity, with no restriction on aspect ratios.
+This refers only to limits with periodic boundary conditions.
+\item In this limit, for each nonzero $N$-ality,
+\begin{equation}\label{eq:W}
+ 0<W_\rho(r,t)\le \exp[-b(h)rt]\qquad (r,t\ge1).
+\end{equation}
+The joint and both iterated limits of $-\log W_\rho(r,t)/(rt)$
+as $r,t\to\infty$ exist, agree and are finite.
+\item In finite boxes the probability of nonzero electric flux in the
+$01$ plane is at most $8^{-4^k}/16$ on the tori
+\begin{equation}\label{eq:tori}
+ (u_k,u_k,v_k,v_k),\qquad
+ u_k=2^{k+1}h,\quad v_k=4^{k+1}h=u_k^2/h,\qquad k\ge0 .
+\end{equation}
+On cubes of side $L\to\infty$ the liminf of the negative logarithm of
+this probability divided by $L^2$ is at least $b(h)$ as well.
+\end{enumerate}
+\end{theorem}
+
+The constant in the second row is intentionally conservative. A passing
+side $h$ can always be used directly in the first row. Throughout,
+a statement for all nonzero $N$-alities concerns external sources in
+pure gauge theory, with no dynamical quark fields.
+
+\paragraph{Relation to preceding work.}
+The pressure defect, its quadratic estimate and the finite test for
+a transfer gap build on Daugherty, Ward and Ryan~\cite{DWR} and the
+related work of R\'emondi\`ere~\cite{Rem4}. The three-dimensional
+long-tube argument in the Sussman--Alp\"oge project~\cite[Section~19]{YM3},
+in particular Propositions~19.5 and~19.12, and the formal
+three-dimensional treatment in~\cite{Rem3} are important precedents.
+We spell out the two-long-direction recursion here in four dimensions.
+Sections~\ref{sec:sector} and~\ref{sec:W} use the transfer and
+electric-flux methods of~\cite{OS,Luscher,TY,Kanazawa}. The pressure
+test is much stronger than a bound on a single two-point correlator.
+We make no priority claim for these methods.
+
+\paragraph{Verification boundary.}
+The companion \texttt{Dyadic.lean} proves the ordinary dyadic estimates
+for $\G$, the flux recursion under stated inequalities, and the
+full implication to a lattice string tension for the fundamental
+$\mathrm{SU}(2)$ loop in the indicated family of thermodynamic states.
+The general $N$ sector argument, the estimates on arbitrary shapes and
+the uniqueness assertion below are mathematical proofs for review.
+Section~\ref{sec:code} lists the further formal statements.
+
+
+
+\section{What the untwisted comparison controls}\label{sec:ordinary}
+
+\subsection{Trace facts for the Wilson integral}
+Fix the three sides transverse to a time axis. Let $E$ and $V$ denote
+the sets of directed links (one positive orientation per direction)
+and vertices of a slice. Put $G=\G$. On $L^2(G^E)$ let $M$ multiply
+by the product of all spatial weights, and let $K$ have kernel
+$\prod_{e\in E}w_\beta(U_e V_e^{-1})$. Let $\Pi$ be the orthogonal
+projection to invariants under all vertex gauges. The time transfer
+operator is
+\[
+ S=M^{1/2}K\Pi M^{1/2}.
+\]
+The action on configurations is
+$(g\cdot U)_e=g_{s(e)} U_e g_{t(e)}^{-1}$, for source and target $s,t$.
+Both $K$ and $M$ commute with the gauge action. The kernel of $K\Pi$
+is the Haar average of $K(U,g\cdot V)$. The trace identity
+$Z(T)=\Tr S^T$ follows by integrating the temporal links $g$ independently
+at every time step. At length one, the first and last slice coincide.
+The two factors $M^{1/2}$ give exactly one spatial action per slice.
+
+For clarity, positivity and trace class follow from the nonnegative
+character expansion of $w_\beta$. In
+$\exp[(\beta/(2N))\chi_{D\oplus D^*}]$, with $D$ the defining
+representation, tensor powers have nonnegative integral multiplicities.
+The sum of their character bounds by dimensions converges to
+$\exp(\beta)$, by evaluation at the identity. The expansion, multiplied
+by $\exp(-\beta)$, is absolutely uniform. Each convolution coefficient
+is the corresponding character coefficient divided by dimension.
+In particular $K$ is positive trace class and so is $S$. The trace
+identities with continuous kernels follow by finite expansion and
+uniform and trace-norm convergence, including for length one.
+The top eigenvalue $\lambda_0$ is positive and simple, by strict
+pointwise positivity of the averaged kernel. For instance a real
+maximizer of the Rayleigh quotient cannot change sign, since taking
+absolute values would improve the quotient strictly. The eigenfunction
+of one sign has a strictly positive continuous representative.
+Two such eigenfunctions cannot be orthogonal.
+
+Write $F=\log Z$ and let $2_i L$ mean doubling just side $i$. Define
+\[
+ d_i(L)=2F(L)-F(2_i L),\qquad
+ D_i(L)=\e^{d_i(L)}-1,\qquad
+ G_i(L)=F(L)-L_i\log\lambda_0 .
+\]
+Here $\lambda_0$ refers to the chosen direction and the three fixed
+remaining sides. In particular,
+\begin{equation}\label{eq:basic}
+ 0\le G_i(L)\le d_i(L),\qquad
+ \sum_{\alpha>0}(\lambda_\alpha/\lambda_0)^{L_i}\le D_i(L).
+\end{equation}
+Indeed $Z(2T)\le\lambda_0^T Z(T)$. Also $F(T)/T$ is nonincreasing in
+$T$, by monotonicity of the sequence norms of the eigenvalues. These
+facts apply separately in every axis, since permutations of the axes
+preserve the ordinary Wilson integral.
+
+\subsection{Quadratic improvement and changes of other sides}
+
+For any nonnegative summable weights $z_\alpha$ write
+$s=\sum z_\alpha$, $t=\sum z_\alpha^2$, $u=\sum z_\alpha^4$.
+Then
+\begin{equation}\label{eq:trace}
+ 2(t^2-u)=4\sum_{\alpha<\gamma}z_\alpha^2z_\gamma^2
+       \le4\Big(\sum_{\alpha<\gamma}z_\alpha z_\gamma\Big)^2=(s^2-t)^2.
+\end{equation}
+Thus in the direction being measured, $D_i(L)\le x<\sqrt2$ gives
+\[
+ D_i(2_i L)\le H(x),\qquad H(x)=\frac{x^2}{2-x^2}.
+\]
+In another direction $j$ we have the exact identity
+\begin{equation}\label{eq:lat}
+ d_i(2_j L)=2d_i(L)+d_j(2_i L)-2d_j(L).
+\end{equation}
+The correction in the middle must be estimated. In particular if
+$L_i=t$ and $L_j=2t$, then $D_j(2_i L)=D_i(2_i L)$ by symmetry.
+It follows that $D_i(2_j L)\le A(x)$ with
+\begin{equation}\label{eq:A}
+ A(x)=(1+x)^2(1+H(x))-1=\frac{4x+3x^2}{2-x^2}.
+\end{equation}
+The same upper bound holds on increasing $L_j$ from $2t$ to
+\emph{any} integer $v\in[2t,4t]$. To see this, bound
+$F(t,v)\le vF(t,2t)/(2t)$ and
+$F(2t,v)\ge vF(2t,4t)/(4t)$ by monotonicity of $F$ per unit length.
+We omit the unchanged sides. Subtracting gives
+\[
+ d_i(t,v)\le\frac{v}{2t}\left(d_i(t,2t)+\frac{d_j(2t,2t)}2\right).
+\]
+The right side is at most $2\log(1+x)+\log(1+H(x))$.
+
+\begin{lemma}[Three extensions]\label{lem:ext}
+Suppose $D_i(t,L')\le x$ for all three remaining periods in $[2n,2t]$,
+where $t\ge n$. Then
+\begin{align}
+ \sup_{2n\le L'_j\le 4t} D_i(t,L') &\le A^{\circ 3}(x),\\
+ \sup_{2n\le L'_j\le 4t} D_i(2t,L') &\le H(A^{\circ 3}(x)).
+\end{align}
+Here $L'$ ranges over integer lengths and the bounds are used where
+the three intermediate arguments and final argument of $H$ are
+smaller than $\sqrt2$.
+\end{lemma}
+\begin{proof}
+Enlarge the first transverse range. When the first length already
+belongs to the old range there is nothing to prove, since $A(x)\ge x$.
+Otherwise start that axis at $2t$ and use the estimate just proved.
+Repeat for the second and third transverse coordinates, keeping the
+previously enlarged ranges throughout. The last step uses~\eqref{eq:trace}
+in direction $i$.
+\end{proof}
+
+Two useful rational bounds are
+\begin{align}
+ H(A^{\circ 3}(x))&\le 42.551 x^2 && (0\le x\le 0.0235),\label{eq:wide}\\
+ A(x)&\le 2.2 x && (0\le x\le 0.1),\nonumber\\
+ H(A^{\circ 3}(x))&\le64 x^2 && (0\le x\le1/64).\label{eq:narrow}
+\end{align}
+All decimal constants in inequalities are exact rationals. For
+\eqref{eq:wide} use successively $A^{\circ j}(x)\le c_j x$ for
+\[
+ c_0=1,\quad c_1=2.035813,\quad c_2=4.22256,\quad c_3=9.11854.
+\]
+The checks are $4c_j+3c_j^2 z\le c_{j+1}(2-c_j^2z^2)$ at $z=0.0235$
+for $0\le j<3$, and $c_3^2\le42.551(2-c_3^2z^2)$. For
+\eqref{eq:narrow} use $H(y)\le0.51 y^2$ up to $y=3/16$ and
+$0.51(2.2)^6<64$.
+
+At $t=n$ the transverse range is the singleton $2n$. With the wider
+test, iteration of~\eqref{eq:wide} bounds the defects at $t=2^a n$ by
+\[
+ \frac{1}{42.551}\,(0.9999485)^{2^a}.
+\]
+The bound at $a=18$ is less than $1/65536$. For example
+$(1+m(1-r))r^m\le1$ for $0\le r\le1$ by induction. Take $m=32768$,
+$r=0.9999485$ and use $r^m<0.38$ before raising to the eighth power.
+Consequently we may start with $\epsilon(h)\le1/65536$ for the even
+side $h$ in Theorem~\ref{thm:main}. Iterating~\eqref{eq:narrow} gives
+\begin{equation}\label{eq:E}
+  D_i(2^a h,L')\le E_a=\frac1{64}\,1024^{-2^a}
+   \qquad(2h\le L'_j\le 2^{a+1}h).
+\end{equation}
+
+
+
+\subsection{Lengths outside the dyadic sequence}\label{sec:unique}
+
+Here and below $c,C$ denote strictly positive numerical constants that
+may change from line to line. For fixed transverse lengths $d_i(T)$
+is nonincreasing in the time length. Indeed
+$\sum_\alpha\lambda_\alpha^T$ is log convex on $T\ge1$ by H\"older.
+Thus the increment $F(2T+2)-F(2T)$ is at least
+$2(F(T+1)-F(T))$. Given $2^a h\le T\le 2^{a+1}h$, first extend
+the three transverse ranges in~\eqref{eq:E} and then use this
+monotonicity. This proves
+\begin{equation}\label{eq:near}
+  d_i(T,L')\le C\e^{-cT/h}
+   \qquad\text{if }T\ge h,\qquad 2h\le L'_j\le2T.
+\end{equation}
+For longer transverse sides there is a useful polynomial loss,
+\begin{equation}\label{eq:long}
+ d_i(T,L')\le 8 C\e^{-cT/h}
+       \prod_{j\ne i}\max\{1,L_j/(2T)\}
+ \qquad(T\ge h,\ L'_j\ge2h).
+\end{equation}
+In fact if a period $v$ in direction $j$ exceeds $2T$, bound
+$F(T,v)$ by $vF(T,2T)/(2T)$ and $F(2T,v)$ below by $v$ times the
+logarithm of the top transfer eigenvalue in direction $j$ with the
+other side fixed at $2T$. This gives
+\[
+  d_i(T,v)\le\frac{v}{2T}\big[d_i(T,2T)+G_j(2T,2T)\big].
+\]
+Both terms, using $G_j\le d_j$, have at least one fewer oversized
+transverse period relative to their own direction. The exponential and
+the remaining factors in~\eqref{eq:long} do not increase. Induction on
+the number of oversized periods proves the claim.
+
+\begin{corollary}[Gap and the periodic state]\label{cor:limit}
+Each fixed spatial section with all periods at least $2h$ has
+$\lambda_1/\lambda_0\le\e^{-c/h}$. For any bounded local observable $f$
+supported in a fixed region, all periodic expectations tend to one
+limit as the minimum period tends to infinity.
+\end{corollary}
+\begin{proof}
+The gap follows by raising the ratio to a large power $T$ and applying
+\eqref{eq:basic} and~\eqref{eq:near}. To compare local observations,
+choose $m$ large enough that in every direction the support lies in $m$
+consecutive slabs. We may translate the support away from the cut.
+In a time interval of length $m$ insert $f$ and integrate over all
+internal links with the same halves of the spatial boundary action.
+The resulting operator $B$ on the full slice space has kernel dominated
+in absolute value by $\|f\|_\infty$ times the kernel of $S^m$, by
+positivity of the original integration weights. This bound gives
+$\|B\|\le\|f\|_\infty\lambda_0^m$ by applying the scalar kernel to
+the absolute value of a test vector. The ordinary expectation is
+$\Tr(B S^{T-m})/Z(T)$ for $T>m$. In particular it differs from
+$\langle e_0,B e_0\rangle/\lambda_0^m$, with normalized top vector $e_0$,
+by at most
+\[
+  2\|f\|_\infty\sum_{\alpha>0}
+    (\lambda_\alpha/\lambda_0)^{T-m}.
+\]
+The bound includes the change in the denominator. The main term does
+not depend on $T$. The estimate also works without gauge invariance
+of $f$, since the intervening slab operators are on the full space.
+
+Start from a cube of side $R\ge\max(4m,4h,4)$ and grow it toward
+any prescribed target with minimum side at least $R$. At stage $a$
+put each length equal to the smaller of its target value and $R_a$,
+where $R_0=R$ and $R_{a+1}=\lfloor3R_a/2\rfloor$. To pass between stages
+change the axes one at a time. Every changed coordinate has both old
+and new values at least $R_a$, and all remaining sides are at most
+$3R_a/2\le 2(R_a-m)$. Thus~\eqref{eq:near} bounds the change at this
+stage by $C\|f\|_\infty\e^{-cR_a/h}$. The sum tends to zero as
+$R\to\infty$, uniformly over the target, since $R_{a+1}\ge5R_a/4$.
+This proves the Cauchy assertion. Compactness of the configuration
+product and density of continuous cylinders give the periodic limit
+law. No boundary condition other than periodic was compared.
+\end{proof}
+
+\section{Electric probabilities and the long directions}\label{sec:sector}
+
+\subsection{Two transfer descriptions}
+
+Use coordinates $0,1$ for the short plane and $2,3$ for the transverse
+axes. Insert a center element $\zeta^u$ on every $01$ plaquette based
+at one prescribed pair of $0,1$ coordinates. Denote this integral by
+$Z[u]$ and write $Z=Z[0]$. Define
+\[
+  X_j=\frac1{NZ}\sum_{u=0}^{N-1}\zeta^{-ju}Z[u],\qquad
+  p=1-X_0,\qquad R_u=Z[u]/Z .
+\]
+The following properties matter for the argument, including when
+$N$ is not prime.
+\begin{enumerate}
+\item In direction $0$, a center change on the cut multiplies every
+positive $1$-link on the spatial sheet by the same center element.
+It preserves spatial plaquette weights, commutes with the Gauss
+projection and commutes with the full transfer. Changing the outgoing
+slice of the closing temporal edge by this operation produces precisely
+the indicated $01$ mark. Thus $Z[u]=\Tr(S^{L_0}J^u)$ where $J$ is this
+unitary cut operation, with its sign fixed by the orientation convention.
+The $X_j$ are the normalized traces in its eigenspaces. In particular
+they are nonnegative and sum to one. In direction $1$ the same formulas
+hold up to reversing the charge, since plaquette orientation reverses.
+\item Each $R_u$ is in $(0,1]$. Positivity follows from the original
+weight, and the upper bound follows by the triangle inequality for
+the spectral sum. Also $X_j\le X_0$ by the triangle inequality for the
+Fourier sum of the positive $Z[u]$.
+\item In either transverse direction the twist instead changes a
+spatial plaquette weight at each time. It gives a positive multiplier
+$M_u$ in place of $M$ and leaves the kinetic and gauge parts unchanged.
+Hence $Z[u]$ is itself a positive transfer trace along each of these
+two axes. In particular it is log convex in each transverse length.
+\end{enumerate}
+
+Denote by $D_i$ the ordinary defect at the current box.
+For either short direction $i$ one has
+\begin{equation}\label{eq:short}
+ 0\le p\le D_i,\qquad p(2_i L)\le (1+D_i)p(L)^2.
+\end{equation}
+Indeed $(1+D_i)^{-1}\le\sum_j X_j^2\le X_0$. Restrict the same
+trace-square upper bound to the sum of all sectors other than zero
+to obtain the second inequality. For a transverse length $s$ and
+integer $v\ge 2s$, write $\alpha=v/s-1$. Log convexity and
+$Z[u](s)\le Z(s)$ imply
+\[
+ Z[u](v)\ge Z[u](2s)^\alpha Z(s)^{1-\alpha}.
+\]
+Dividing by $Z(v)\le Z(2s)^{v/(2s)}$ gives
+\[
+ R_u(v)\ge R_u(2s)^\alpha
+    \exp[-(\alpha-1)d_i(s)/2].
+\]
+Using $1-r^\alpha\le\alpha(1-r)$ on $[0,1]$ and averaging over $u$
+now proves
+\begin{equation}\label{eq:trans}
+ p(v)\le\alpha p(2s)+(\alpha-1)d_i(s)/2,\qquad
+ p(4s)\le3p(2s)+D_i(s).
+\end{equation}
+Only the last bound is needed for the basic recursion. The error
+uses the \emph{half-length} of the side before extension.
+
+\subsection{The two-long-side recursion}\label{sec:long}
+
+For this subsection use exponent coordinates. Denote $D_0$ at
+$(2^a h,2^b h,2^c h,2^d h)$ by $D(a,b,c,d)$. Then
+\[
+  D(a,b,c,d)\le E_a\quad(1\le b,c,d\le a+1).
+\]
+With one of $b,c,d$ allowed to equal $a+2$, the bound increases
+to $2.2 E_a$. Both statements follow from~\eqref{eq:E} and~\eqref{eq:A}.
+We need two transverse coordinates as large as $2a$. In fact
+\begin{equation}\label{eq:elong}
+ D(a,b,a+1+j,a+1+j)\le 16^j E_a\le 1/64,\quad
+ 1\le b\le a+1,\quad 0\le j\le a.
+\end{equation}
+For the induction, suppose the left side at $j$ is at most $x=16^j E_a$.
+Set $c=a+1+j$. In increasing one long side the extra defect in
+\eqref{eq:lat} is $D(c,a+1,b,c)$, bounded by $E_c\le x$.
+When increasing the other it is $D(c,a+1,b,c+1)$ and has the same
+bound. If both contributing defects are at most $y\le1/4$, the
+result is at most $(1+y)^3-1\le4y$. Use $y=x$ and then $y=4x$.
+The claimed numerical bound follows from $16^a\le1024^{2^a}$.
+
+Let $p_k$ be the probability on~\eqref{eq:tori}.
+In exponent coordinates the short sides are $a=k+1$ and the long
+sides $2a$. Double the two short sides first. The two ordinary
+defects in~\eqref{eq:short} are bounded by~\eqref{eq:elong} with
+$b=a$ and $b=a+1$. Consequently the probability becomes at most
+$8p_k^4$. Next double both transverse sides, then double both again.
+For the first pair put $c=2a-1$. The half-length errors in~\eqref{eq:trans}
+are bounded by $E_c$ and $2.2E_c$ respectively, since the other long
+exponent is first $c+1$ and then $c+2$, and both new short exponents
+are $a+1\le c+1$. Each pair therefore sends a bound $y$ to at most
+$9y+6E_c$. For the second pair use $c+1$ in place of $c$. This proves
+\begin{equation}\label{eq:pstep}
+ p_{k+1}\le648p_k^4+60E_{2k+1}.
+\end{equation}
+The error is of area order because $2^{2k+1}=2\cdot 4^k$.
+Since $p_0\le E_1$, induction yields
+\begin{equation}\label{eq:flux}
+ p_k\le \frac1{16}\,8^{-4^k}=\frac1{16}\exp[-b(h)u_k^2].
+\end{equation}
+Indeed at $m=4^k$ one has $E_{2k+1}=64^{-1}(256^{-1}8^{-4})^m$,
+and $648/16^4+60/(64\cdot256)<1/16$.
+
+
+
+\subsection{From these tori to cubes}
+
+Take $v=v_k\le L<4v_k$ and $u=u_k$. Starting from $(u,u,v,v)$,
+increase the long sides in turn to $L$. In~\eqref{eq:trans} take
+$s=v/2$ and $\alpha\le 7$. The first half-length defect is at most
+$E_{2k+1}$. For the next one the fourth side is now $L$. The proof of
+\eqref{eq:long} with this single oversized length bounds it by
+$(L/v)(E_{2k+1}+E_{2k+2})$. Indeed the two capped defects have
+measured lengths $v/2$ and $v$, and all other lengths in the range
+of~\eqref{eq:E}. Hence
+\begin{equation}\label{eq:cubestart}
+  p(u,u,L,L)\le C\exp[-b(h)u^2] .
+\end{equation}
+
+For a short direction with current period $t$, extend it to
+$t'\ge t$ at fixed other lengths. The nonzero sector trace satisfies
+$Z_{\ne0}(t')\le Z_{\ne0}(t)^{t'/t}$ by monotonicity of sequence
+norms. Since $Z(t')\ge\lambda_0^{t'}$,
+\begin{equation}\label{eq:increase}
+ p(t')\le\left(p(t)\e^{G_i(t)}\right)^{t'/t}.
+\end{equation}
+Apply this first to $u\mapsto L$ in one short coordinate and then in
+the other. In both steps $G_i(u)\le C(1+L/u)^3\e^{-cu/h}=o(1)$ by
+\eqref{eq:long}, because $L<4u^2/h$. Taking logarithms and dividing
+by $L^2$ proves the claimed liminf. If a sector probability vanishes
+we read its negative log as $+\infty$.
+
+\section{From winding flux to contractible loops}\label{sec:W}
+
+We give the finite inequality we use, to specify its prefactor and
+where each power of the area enters. Let $T,L$ be the periods in the
+measured plane. Let $d=\dim\rho$ and $q\ne0$ be its center charge.
+In the original, unmodified law,
+\begin{equation}\label{eq:finiteW}
+ 0\le W_\rho(r,t)\le (2d^2)^{t/T}\,p^{rt/(LT)}
+ \quad(1\le r\le L/2,\quad 1\le t<T).
+\end{equation}
+This is a transfer version of the Tomboulis--Yaffe type comparison
+for the total nonzero sector. Compare also~\cite[Theorem~2]{Kanazawa}.
+
+\begin{proof}
+First use time transfer. Put static charges $\rho,\bar\rho$ at
+the two sites distance $r$ apart on one slice. Extend $K,M$ by the
+identity on the source space, and project to joint invariants under
+the vertex action and the two source factors. Denote the resulting
+transfer by $S_r$. For a spatial connector with holonomy $U_\gamma$
+let $B$ multiply a scalar invariant function by
+$d^{-1/2}\rho(U_\gamma)$ viewed as a vector in
+$V_\rho\otimes\bar V_\rho$. Covariance places the image in the
+joint invariant space. The Hilbert--Schmidt norm of the vector is one,
+so $B$ is an isometry. Expanding temporal Haar integrations gives
+\[
+ W_\rho(r,t)=
+ \frac{\Tr(S^{T-t} B^* S_r^t B)}{\Tr S^T},\qquad
+ \frac{\Tr S_r^T}{\Tr S^T}
+    =\E\big[\chi_\rho(P_0)\overline{\chi_\rho(P_r)}\big]=:G(r).
+\]
+Here $P_x$ winds around the full time period at spatial coordinate $x$.
+In the first identity the two source indices multiply successively along
+the open time interval. Pairing the endpoint matrices closes the two
+spatial connectors and contributes $1/d$. In the second, the traces
+over the separate indices close both temporal lines without a dimension
+factor. Equivalently each projection inserts a vertex integration
+with the endpoint factors $\rho(g_x)$ and $\bar\rho(g_y)$. The factors
+$M^{1/2}$ at a boundary commute with connector multiplication.
+Positivity of the two transfers gives the lower bound zero.
+Schatten H\"older with exponents $T/(T-t),T/t$ gives $W_\rho\le G(r)^{t/T}$.
+
+Use transfer in direction $1$ for $G$. Multiplication by the trace of
+a winding temporal holonomy has norm at most $d$ and changes electric
+sector $j$ to $j+q$ up to charge convention, since the holonomy crosses
+the cut once. In the trace with this multiplication and its adjoint
+the two powers have lengths $L-r$ in sector $j$ and $r$ in sector
+$j+q$. Apply Schatten H\"older on these two spaces, then sum. With
+$\theta=r/L$ this yields
+\[
+  G(r)\le d^2\sum_j X_j^{1-\theta} X_{j+q}^\theta
+       \le d^2\big(p^\theta+p^{1-\theta}\big).
+\]
+For the second inequality isolate $j=0$ and use scalar H\"older on the
+remaining sum. Since $\theta\le1/2$ we have~\eqref{eq:finiteW}.
+\end{proof}
+
+Use~\eqref{eq:finiteW} and~\eqref{eq:flux} for fixed $r,t$.
+The prefactor tends to one and the remaining term is bounded by
+$\exp[-b(h)rt]$. This proves the upper bound in~\eqref{eq:W}, first
+on our sequence and hence by Corollary~\ref{cor:limit} in the
+periodic limit.
+
+\paragraph{Positivity and existence of the rate.}
+We include the complementary lower bound to rule out infinite
+tension. See also~\cite[Section~5.1]{tube} for periodic cubes. In a time-like plaquette of $W_\rho(1,1)$ replace one
+kinetic weight by $w_\beta\chi_\rho/d$. The expansion in characters
+still has nonnegative coefficients and its trivial coefficient $c_\rho$
+is positive. Indeed some tensor power of $D\oplus D^*$ contains
+$\bar\rho$ by the highest-weight description of $\G$. Subtracting
+the constant $c_\rho$ leaves a positive convolution operator.
+All other kinetic factors are positive operators as well, and the
+tensor product still commutes with the vertex gauges. Multiplying
+on both sides by $M^{1/2}$ and tracing against $S^{T-1}$ preserves
+the operator comparison. Replacing that one weight by $1$ only
+increases the ordinary positive integral because $w_\beta\le1$.
+Consequently $W_\rho(1,1)\ge c_\rho>0$ on every sufficiently large torus.
+The sign needed here is positivity of convolution after subtraction.
+The character itself may change sign.
+
+For each fixed $r$, the first trace formula above, expanded in two
+eigenbases, is a sum of nonnegative terms of the form
+$\lambda_i^{T-t}\lambda_j'{}^t |B_{ji}|^2/Z$. At $t=0$ the value
+is one since $B^*B=I$. Cauchy--Schwarz gives log convexity in $t$
+and the same holds in $r$ by exchanging directions. In the limit this
+implies $W_\rho(r,t)\ge c_\rho^{rt}$ by iteration from one.
+Thus $-\log W_\rho(r,t)/(rt)$ is nonincreasing in each positive
+integer argument and bounded below by $b(h)$. Its joint and iterated
+limits are the common infimum, proving Theorem~\ref{thm:main}.
+
+
+\subsection{General paths and a choice of projection in each layer}
+\label{sec:paths}
+
+The method of~\cite[Proposition~19.12(c)]{YM3} extends to the
+four-dimensional theory and to all center characters as follows.
+Fix a finite oriented closed lattice path $C$ having at least one
+step parallel to a chosen time axis. Erase spatial steps in its
+cyclic direction word and let $c$ be the number of changes from
+a negative to a positive time step. There are $c$ changes of the
+opposite kind. A time crossing of layer $j$ goes between heights
+$j$ and $j+1$ at some spatial position $z$. Give it sign $\eta=1$
+when upward and $-1$ when downward. Count repeated crossings
+with their multiplicities. For each of the three remaining axes
+$i$, set
+\[
+  a_{ji}=\#\left\{s\in\Z:
+       q\!\!\sum_{\substack{\text{crossings of }j\\ z_i\le s}}
+                       \eta\ne0 \pmod N\right\},
+  \qquad \mathcal A(C)=\sum_j\max_i a_{ji}.
+\]
+There are only finitely many terms since every layer has net crossing
+zero. The count in a given plane is its projected winding area,
+retaining exactly cells on which the center character of the winding
+is nontrivial. Different layers may use different axes.
+
+\begin{corollary}\label{cor:path}
+Under the test in Theorem~\ref{thm:main}, in the periodic limit,
+\[
+ \left|\E\,\chi_\rho(U_C)/d\right|
+                \le d^{c-1}\exp[-b(h)\mathcal A(C)] .
+\]
+For a simple closed path in a coordinate plane we can use the
+enclosed area and either in-plane time direction. In particular,
+a path with just one ascending and one descending part has no
+dimension loss.
+\end{corollary}
+\begin{proof}
+Embed the fixed path in a cube of large side $L$, without crossing its
+periodic cuts. In time layer $j$ put a source at each crossing,
+using $\rho$ for upward and $\bar\rho$ for downward passages.
+Let $S_j$ be the transfer with those sources, $m_j$ their number,
+and $G_j^*=\Tr S_j^L/Z$. With no sources use $S_j=S$, $G_j^*=1$.
+
+At a slice, each spatial segment joining consecutive time steps
+acts on the corresponding color indices by the unitary transporter
+or its dual. For steps of like sign this has operator norm one
+between the two factors at that slice. For unlike signs the two
+indices are on the same side of the slice. They form a vector or
+covector with coefficients the entries of a unitary matrix,
+of norm $\sqrt d$. Include empty segments in this convention.
+The tensor product, after a permutation of factors, thus has norm
+bounded by the product of these norms, pointwise in the slice
+field. Its multiplication operator has the same bound, and compression
+to the invariant spaces can only decrease it.
+On expanding the time-link integrals, the trace of this cyclic product
+of slice maps and $S_j$ contracts exactly the color indices of $C$.
+Using the $1/d$ from the normalized character and Schatten H\"older
+with exponent $L$ for every transfer gives
+\[
+     \left|\E_L\,\chi_\rho(U_C)/d\right|
+                      \le d^{c-1}\prod_j (G_j^*)^{1/L}.
+\]
+
+For any one layer, $G_j^*$ is the ordinary mean of the product
+of $m_j$ time-winding characters with the indicated signs.
+Transfer in spatial direction $i$. At a coordinate shared by several
+sources, multiply their characters together. This multiplication has
+norm at most $d$ per source and shifts the sector by the sum of the
+signed charges there. Thus on each unit interval the sector is
+the initial sector plus the cumulative shift, up to a common sign
+convention. Applying Schatten H\"older to the $L$ transfer factors
+in the resulting trace, separately for each initial sector $l$, gives
+\[
+  G_j^*\le d^{m_j}\sum_{l\in\Z/N\Z}\prod_{s=0}^{L-1}
+                X_{l+q\sum_{z_i\le s}\eta}^{1/L}.
+\]
+For $l=0$ exactly $a_{ji}$ of the factors have nonzero sector.
+For $l\ne0$ at least $L-a_{ji}\ge a_{ji}$ do when $L$ is large.
+Therefore $G_j^*\le N d^{m_j}p^{a_{ji}/L}$, with $p$ for the relevant
+plane of the cube. This scalar estimate permits a separate choice
+of maximizing axis in each layer. Apply it only on the finitely
+many nonempty layers. All factors $(N d^{m_j})^{1/L}$ tend to one.
+The cubic flux bound and periodic convergence give the result.
+For a simple planar path, every interior cell has winding $1$ or $-1$,
+so that no interior cell is lost for $q\ne0$.
+\end{proof}
+
+For example, if each layer has two crossings at $z,z'$,
+the contribution to $\mathcal A$ is $\|z-z'\|_\infty$.
+For a planar contour traversed several times the reduction modulo
+$N$ is necessary. A bound on an absolute mean alone gives
+no strict positivity or asymptotic equality for arbitrary paths.
+
+\section{A passing box at strong coupling}\label{sec:strong}
+
+\begin{proposition}\label{prop:small}
+For every $N\ge2$ and $0<\beta\le N/80$, the second test of
+Theorem~\ref{thm:main} holds at $n=1$.
+\end{proposition}
+\begin{proof}
+Take spatial periods $2,2,2$. There are eight vertices and 24 links.
+Write the one-step kernel between configurations $U,V$ as
+\[
+ S(U,V)=\sqrt{m(U)m(V)}\,\Phi(U,V),\qquad
+ \Phi=\int\exp\Big(\beta\sum_e Y_e\Big)\prod_x\diff g_x ,
+\]
+where $m$ is the product of spatial weights times $\e^{-24\beta}$ and
+\[
+   Y_e=N^{-1}\Re\Tr(g_{s(e)} V_e g_{t(e)}^{-1}U_e^{-1}).
+\]
+Each $Y_e$ has the distribution of $Y=N^{-1}\Re\Tr g$ under Haar
+probability and has mean zero. Jensen's inequality gives $\Phi\ge1$.
+Partition the directed links into six matchings by direction and
+the coordinate of the source along that direction. Each matching
+uses all eight vertices once. The four variables in a matching are
+independent. Convexity of the exponential applied to the average
+of the six matching sums multiplied by $6\beta$ gives
+\[
+  \Phi\le \big(\E\e^{6\beta Y}\big)^4 .
+\]
+
+For $N=2$, $Y$ is symmetric, $|Y|\le1$ and $\E Y^2=1/4$ by character
+orthogonality. Use $\cosh x\le\e^{x^2/2}$ from the power series. Since
+$0\le u=18\beta^2Y^2\le(9/800)Y^2$, we have
+\[
+ \cosh(6\beta Y)\le\e^u\le 1+\frac{u}{1-u}
+                  \le1+\frac9{791}Y^2,\qquad
+ \E\e^{6\beta Y}\le \frac{3173}{3164}.
+\]
+
+For $N\ge3$ put $X=\Re\Tr g$ and $z=6\beta/N\le3/40$.
+We have $\E X^2=1/2$ by center invariance and orthogonality.
+Also $\E|\Tr g|^{2j}\le j!$. Indeed the integral is unchanged on
+passing to the unitary group by averaging a common scalar phase.
+It is the dimension of the commutant on the $j$-fold tensor power,
+spanned by the permutations by Schur--Weyl duality.
+Cauchy--Schwarz now gives
+$\E|X|^m\le(\lfloor m/2\rfloor!\lceil m/2\rceil!)^{1/2}\le m!/2$
+for $m\ge3$. Thus
+\[
+  \E\e^{zX}\le 1+z^2/4+\frac{z^3}{2(1-z)}
+       \le1+z^2/2\le3173/3164 .
+\]
+For all $N$ it follows that $Z(1)\le(3173/3164)^4\int m$ and
+$Z(2)\ge(\int m)^2$, suppressing the spatial periods. Therefore
+$\epsilon(1)\le(3173/3164)^8-1<47/2000$.
+\end{proof}
+
+This verifies nonvacuity at fixed coupling. Strong-coupling
+area laws have long been known~\cite{OS,TY}. The estimate obtained
+by using $h=2^{18}$ is very small. We make no claim of improving
+the strong-coupling range or the rate of earlier results.
+
+\begin{proposition}[A restriction at weak coupling]\label{prop:obstruct}
+For $\beta\ge 2N^2$ a passing side $h$ as in
+Theorem~\ref{thm:main} must satisfy
+\[
+          \beta\log 8\le 8N^2 h^2 .
+\]
+\end{proposition}
+\begin{proof}
+The elementary Wilson plaquette bound in the companion
+\texttt{GaussianKernel.lean} gives
+$1-W_D(1,1)\le N^2/\beta$ on the even tori~\eqref{eq:tori}.
+Pass to the periodic limit. Since $-\log(1-x)\le2x$ for $0\le x\le1/2$,
+we have $b(h)\le-\log W_D(1,1)\le 2N^2/\beta$.
+\end{proof}
+
+In particular testing boxes of a fixed lattice size cannot suffice
+along $\beta\to\infty$. The companion manuscript \emph{A cubic upper
+bound for four-dimensional Wilson string tension}, if independently
+verified, would strengthen the necessary growth to $h\ge c_N\beta^{3/2}$.
+The present paper does not rely on that improvement.
+
+\section{Cutoffs and the two limit procedures}\label{sec:code}
+
+Throughout this section $a>0$ is the lattice spacing and $a\to0$.
+A finite limit for a log cost corresponds to a strictly positive
+renormalized rectangular mean. A positive area coefficient here means
+that for the limiting log costs
+\begin{equation}\label{eq:rate}
+ \lim_{x,y\to\infty}\frac{A(x,y)}{xy}
+ =\lim_{x\to\infty}\frac1x\lim_{y\to\infty}\frac{A(x,y)}y
+ =\lim_{y\to\infty}\frac1y\lim_{x\to\infty}\frac{A(x,y)}x
+ =\tau\in(0,\infty).
+\end{equation}
+Adding a fixed affine function of the two lengths preserves the rate.
+This specifies a logarithmic asymptotic. It does not specify a leading
+multiplicative constant for the unlogged mean.
+
+\subsection{Thermodynamic states first}
+
+Use any periodic thermodynamic state at each cutoff, with its own
+coupling $\beta>0$. Fix $\rho$ of nonzero $N$-ality.
+Write $A_a(n,t)=-\log W_\rho(n,t)$ in this state and
+\[
+ u_a(t)=\lim_{n\to\infty} A_a(n,t)/n,\qquad
+ v_a(n)=\lim_{t\to\infty} A_a(n,t)/t.
+\]
+For each cutoff, the positivity and separate concavity argument
+of Section~\ref{sec:W} applies without passing the test, with
+lower bound zero on the tension.
+
+\begin{corollary}\label{cor:th}
+Assume for a fixed $r>0$ that at all $x,y\ge r$ and for all roundings
+$an\to x$, $at\to y$,
+\[
+          A_a(n,t)-d_a n-e_a t-c_a\to A(x,y)\in\R .
+\]
+Let $ap_a,aq_a\to r$ for two sequences of integers. Suppose
+\begin{equation}\label{eq:anchors}
+ d_a-Ma\le u_a(q_a),\qquad e_a-Ma\le v_a(p_a)
+\end{equation}
+for a fixed $M\ge0$. If along a subsequence
+Theorem~\ref{thm:main} applies with $ah\le B$ for some $B>0$, then
+\eqref{eq:rate} holds with $\tau\ge(\log8)/(4B^2)$.
+\end{corollary}
+
+\begin{proof}
+Set $\sigma_a=\inf_{n,t\ge1}A_a(n,t)/(nt)$. By separate concavity
+$u_a,v_a$ are concave, each with limiting slope $\sigma_a$.
+All differences of a concave sequence are at least its limiting slope.
+Starting at $(p_a,q_a)$, move $i$ steps in the first direction and
+then $j$ steps in the second. Equations~\eqref{eq:anchors} give
+\[
+ A_a(p_a+i,q_a+j)-A_a(p_a,q_a)-d_ai-e_aj
+              \ge \sigma_a ij-Ma(i+j).
+\]
+Take $ai\to X$, $aj\to Y$ and pass along the favorable subsequence,
+on which $\sigma_a/a^2\ge(\log8)/(4B^2)=:s$ by the periodic uniqueness
+and area conclusions of Theorem~\ref{thm:main}. It follows that
+\[
+ C(X,Y)=A(r+X,r+Y)-A(r,r)+M(X+Y)\ge sXY
+                  \qquad (X,Y\ge0).
+\]
+Separate concavity passes by rounding the endpoints and an intermediate
+point on each chord. Since both axes of $C$ are nonnegative,
+$C(X,Y)/(XY)$ is nonincreasing in both positive variables.
+It has finite common joint and iterated limits at least $s$.
+Undo the shift and affine correction to obtain~\eqref{eq:rate}.
+In particular no limit in which a static source is moved to infinity
+at fixed cutoff was interchanged with the continuum limit.
+\end{proof}
+
+\subsection{A subsequence from finite integrals}
+
+Here use the fundamental representation of $\mathrm{SU}(2)$, with
+$\beta\ge8$, positive integer $p=1/a$ and an even passing side $h$
+for the first row in Theorem~\ref{thm:main}. Suppose
+\begin{equation}\label{eq:phys}
+             2sa^2\le b(h)\qquad\text{with fixed }s>0.
+\end{equation}
+For each cutoff choose integers $\ell,k$ with $R=p+\ell$ such that
+\begin{equation}\label{eq:size}
+  \ell\ge2p,\qquad \log4+2pR\le s(a\ell)^2,\qquad 2R\le u_k.
+\end{equation}
+These choices are possible by first increasing $\ell$, then $k$.
+They imply $a\ell\to\infty$. All periods in~\eqref{eq:tori}
+then diverge in physical units. This time use the finite log cost
+$A_a$ on exactly that torus. Subtract the affine function matching it
+at $(q,q),(R,q),(q,R)$, namely put
+\begin{align}
+ B_q(n,t)={}&A_a(n,t)-A_a(q,q)
+    -\frac{n-q}{R-q}\big[A_a(R,q)-A_a(q,q)\big]\nonumber\\
+ &\hspace{35mm}
+    -\frac{t-q}{R-q}\big[A_a(q,R)-A_a(q,q)\big].\label{eq:secant}
+\end{align}
+
+\begin{corollary}\label{cor:finite}
+Suppose in addition that for a single finite $C\ge0$,
+\begin{equation}\label{eq:inner}
+                  B_q(2q,2q)\le C,\qquad 1\le q\le p,
+\end{equation}
+at every cutoff. Then there is a common subsequence on which
+$B_p(n,t)\to A(x,y)\in\R$ whenever $an\to x$, $at\to y$, at every
+$x,y>0$. The limit satisfies~\eqref{eq:rate} with $s\le\tau\le C$,
+and $A(x,y)\ge s(x-1)(y-1)$ for $x,y>1$.
+\end{corollary}
+\begin{proof}
+The finite bound~\eqref{eq:finiteW} with $d=2$ and $R/u_k\le1/2$
+costs at most $\log 4$ outside the flux power. Therefore
+$A_a(R,R)\ge b(h)R^2-\log4$ by~\eqref{eq:flux}.
+The one-plaquette bound and separate concavity on this finite torus
+give $A_a(n,t)\le (8/\beta)nt\le nt$ for $n,t\le R$.
+Consequently
+\begin{align*}
+ B_p(R,R)&=A_a(R,R)-A_a(R,p)-A_a(p,R)+A_a(p,p)\\
+          &\ge b(h)R^2-\log4-2pR\ge s(a\ell)^2 .
+\end{align*}
+Together with~\eqref{eq:inner} these are exactly the lower and upper
+hypotheses of the full-range compactness theorem in~\cite{scale}
+(also \texttt{all\_sizes\_torus} in \texttt{Continuum.lean}).
+It applies to the entire square of side $R$ and yields the assertion.
+\end{proof}
+
+\paragraph{Formal statements.}
+We use \texttt{join\_area.py} to combine four files, namely
+\texttt{GaussianKernel.lean}, \texttt{Continuum.lean},
+\texttt{Dyadic.lean} and \texttt{SmallBox.lean}, consolidating imports
+and adding the applications in namespace \texttt{WilsonScreening}.
+For the fundamental $\mathrm{SU}(2)$ loop the following statements have
+been checked in the compact-group model.
+\begin{itemize}
+\item \texttt{Dyadic.one\_box} and \texttt{Dyadic.one\_box\_wide}
+give existence of an even periodic thermodynamic limit with the asserted
+bound. \texttt{Dyadic.OnTori.tension} applies to any subsequential
+limit along~\eqref{eq:tori}.
+\item \texttt{strong\_example} uses Proposition~\ref{prop:small}
+for $N=2$. The weak-coupling checks are
+\texttt{pressure\_obstruction} for the smaller threshold and
+\texttt{wide\_obstruction} for the larger one, both as in
+Proposition~\ref{prop:obstruct}.
+\item \texttt{thermal\_limit} gives the joint and one iterated bound
+in Corollary~\ref{cor:th} for even periodic limits, explicitly requiring
+that on the favorable subsequence the states be obtained along the
+tested tori. The mathematical argument for general periodic uniqueness
+is separate.
+\item \texttt{finite\_thermal\_area} gives
+Corollary~\ref{cor:finite}, with both iterated limits.
+\end{itemize}
+
+\paragraph{Open input.}
+For ordinary four-dimensional Yang--Mills theory one still needs a
+passing test with bounded $ah$ along the physical weak-coupling
+trajectory. One also needs the renormalization input, either a
+fixed-contour limit with the bounds~\eqref{eq:anchors} or, on the
+finite route, the upper tests~\eqref{eq:inner} and identification
+of the extracted functions with the continuum theory. In particular
+a weak-coupling result at fixed small twisted transverse size,
+as studied in~\cite{smalltorus}, addresses a different limit.
+The continuum arguments here apply to rectangles. The estimate for
+other paths in Section~\ref{sec:paths} is at fixed cutoff.
+
+\begin{thebibliography}{99}
+\bibitem{DWR} B.~W.~Daugherty, G.~Ward and S.~Ryan,
+\emph{A partition-function finite-size criterion for Wilson lattice
+gauge theory}, \href{https://doi.org/10.5281/zenodo.25452048}{Zenodo
+25452048}, Theorem E.
+\bibitem{Rem4} K.~R\'emondi\`ere, \emph{A scalar finite-volume
+criterion for a continuum mass gap in SU(2) lattice gauge theory},
+\href{https://doi.org/10.5281/zenodo.24287758}{Zenodo 24287758},
+note v1.3.2.
+\bibitem{YM3} Yang--Mills project of E.~Sussman and L.~Alp\"oge,
+\emph{Curvature observables, dynamics, and conditional confinement
+in three-dimensional lattice Yang--Mills theory},
+\href{https://github.com/ethanwsussman/Yang--Mills-LLM-experiment/blob/main/YM3/YM3_II.pdf}{YM3 II}, Section~19, working manuscript.
+\bibitem{Rem3} K.~R\'emondi\`ere, \emph{Finite-size criteria for SU(2)
+lattice Yang--Mills theory in three dimensions},
+\href{https://doi.org/10.5281/zenodo.25628350}{Zenodo 25628350},
+formal proofs.
+\bibitem{OS} K.~Osterwalder and E.~Seiler, \emph{Gauge field theories
+on a lattice}, \href{https://doi.org/10.1016/0003-4916(78)90039-8}{Ann.
+Phys. 110 (1978), 440--471}.
+\bibitem{Luscher} M.~L\"uscher, \emph{Construction of a selfadjoint, strictly
+positive transfer matrix for Euclidean lattice gauge theories},
+\href{https://doi.org/10.1007/BF01614090}{Commun. Math. Phys. 54 (1977), 283--292}.
+\bibitem{TY} E.~T.~Tomboulis and L.~G.~Yaffe, \emph{Finite temperature
+SU(2) lattice gauge theory}, \href{https://doi.org/10.1007/BF01206134}{Commun.
+Math. Phys. 100 (1985), 313--341}, Appendix I.B.
+\bibitem{Kanazawa} T.~Kanazawa, \emph{Generalizing the Tomboulis--Yaffe
+inequality to SU($N$) lattice gauge theories and general classical spin
+systems}, \href{https://arxiv.org/abs/0808.3442v3}{arXiv:0808.3442v3}.
+\bibitem{tube} L.~Eriksson, \emph{Exact four-plaquette tube floor,
+reflection-positive variational upper bounds, and certified two-sided
+enclosures for the glueball mass gap, string tension, and mass-to-tension
+ratio}, \href{https://airr.science/papers/ARR-2026-7Q0QKC6WC58YMAN6/ARR-2026-7Q0QKC6WC58YMAN6-v2.pdf}{ARR-2026-7Q0QKC6WC58YMAN6}, version 2, Section 5.1.
+\bibitem{scale} Companion manuscript, \emph{A scale for Wilson rectangles
+and convergence at every positive length}, \texttt{ScaleSetting.tex},
+Theorem~1.1 and Section~2.
+\bibitem{smalltorus} K.~R\'emondi\`ere, \emph{The string tension of SU(2)
+lattice gauge theory on a small twisted torus times a plane},
+\href{https://doi.org/10.5281/zenodo.25749159}{Zenodo 25749159}.
+\end{thebibliography}
+\end{document}
