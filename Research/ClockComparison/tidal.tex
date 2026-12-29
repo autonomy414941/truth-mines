@@ -1,0 +1,878 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Tidal forces at a continuous exit with square-integrable connection},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Tidal forces at a continuous exit\\[3pt] with square-integrable connection\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A quadratic light-cone estimate from the vacuum side\par}
+\bigskip
+
+\newcommand{\defc}{\mathfrak d}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Jc}{\mathcal J}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lie}{\mathcal L}
+\newcommand{\ang}{\mathbb S^{n-1}}
+\newcommand{\trf}{\mathrm{tf}}
+
+\noindent
+We obtain an intrinsic necessary condition for an arbitrary
+$\W$ extension of a smooth vacuum spacetime. On almost
+every arriving ray the tidal matrix in a parallel frame
+has a square-integrable primitive up to the exit. This
+applies to both massive and massless probes. In particular
+the transverse Jacobi fields extend in one-dimensional
+$H^1$ and there is a final segment free of conjugate pairs.
+No preferred optical foliation, symmetry, limiting expansion
+or field equation beyond the original spacetime is used.
+
+The issue is that a transverse derivative of an $L^2$
+connection need not have a trace on a curve. We compare
+the area of past cones with the affine upper bound, averaging
+over the vertices as well as the directions. The first
+variation of the discrepancy depends only on linearized
+Ricci. The vacuum equation then gives a bound quadratic in
+the first derivatives of the metric. This order is needed
+to sum over all scales without a modulus of continuity.
+
+\section{The obstruction}\label{intro}
+
+Let $M$ be smooth, globally hyperbolic and Ricci flat in
+dimension four, with smooth spacelike Cauchy surface $S$.
+Suppose there is a smooth open isometric embedding into a
+continuous Lorentzian manifold with metric in $W^{1,2}_{\rm loc}$,
+and a smooth future timelike exit. Use a first-exit box,
+with a Lipschitz graph $t=f(y)$ and smooth original side
+$t<f(y)$ above $S$, as in \cite{Sel,Kerr,Sbi}. Work away
+from the other faces. Ordinary initial phase volume is
+$\dd^3 x\dd^3p$ on $T^*S$, omitting zero for null probes.
+We use unit timelike velocities and arbitrary nonzero future
+null velocities. An arrival is called regular in this chart
+if position tends to the graph and spatial momentum has a
+finite limit, nonzero in the null case.
+
+For a unit timelike geodesic take the orthogonal three-space
+to its velocity $k$. For a null geodesic take the quotient
+$k^\perp/\R k$. In either case use a parallel orthonormal
+basis $E_i$ of this positive definite space and the tidal
+matrix
+\[
+      \TT_{ij}=g(R(E_i,k)k,E_j)
+\]
+with Jacobi equation $X''+\TT X=0$. A fixed parallel rotation
+and a constant affine change have no effect on the finiteness
+assertions.
+
+\begin{thm}\label{main}
+In either mass shell, almost every regular arrival with
+respect to initial phase volume satisfies, on some last
+interval of affine parameter $s<T$,
+\begin{equation}\label{obstruction}
+        \int_{s_0}^{T}
+          \left|\int_{s_0}^s \TT(u)\dd u\right|^2\dd s<\infty .
+\end{equation}
+The lifetime $T$ is finite. All screen Jacobi solutions have
+finite limits and square-integrable derivatives. There are
+no conjugate pairs in a sufficiently short final interval.
+A Jacobi matrix with vertex in that final interval has
+nonsingular limiting value if its initial derivative is
+invertible.
+
+The regular arrivals fill almost every transverse endpoint
+phase in the box. In particular there is a positive-volume
+set of incomplete geodesics satisfying \eqref{obstruction}
+for each mass.
+\end{thm}
+
+Consequently inextendibility follows if in \emph{either}
+mass shell almost every future incomplete geodesic fails
+\eqref{obstruction}. It is enough also that almost every such
+geodesic has conjugate pairs arbitrarily far along its finite
+lifetime. The theorem does not assert that these conditions
+are generic in the vacuum initial data. This is an obstruction
+on trajectories in the given spacetime. It does not require
+putting the extension or the original metric near the end in
+double-null coordinates. The use of a primitive allows unbounded total
+variation as illustrated in Section~\ref{sharp}.
+
+\section{An averaged area estimate}\label{average}
+
+The estimate is local in a smooth region. We give it in
+$n+1$ dimensions, $n\ge 2$, and put $m=n-1$. Use time and
+space coordinates $q=(t,y)$ in which $g$ is uniformly close
+to Minkowski $\eta$. For now let $g=\eta+h$ be smooth and
+equal to $\eta$ outside a compact set. Set
+\[
+             \EE=\int_{\R^{1+n}}(|h|^2+|\partial h|^2)\dd q .
+\]
+All norms of coordinate arrays here are ordinary Euclidean
+ones. Write
+\[
+          g=-N^2\dd t^2+a_{ij}(\dd y^i+B^i\dd t)
+                                   (\dd y^j+B^j\dd t),
+ \qquad \dd\mu(q)=\sqrt{\det a(q)}\,\dd q .
+\]
+Start past null rays at $q$ with initial energy one relative
+to the future unit normal to the time slices. Identify the
+sky with $\ang$ by $a(q)^{-1/2}$. At $g=\eta$ the past tangent
+is $V_\omega=(-1,\omega)$. At time drop $s>0$ write
+$\lambda_s$ for affine length from $q$, and $\Jc_s$ for
+the area density relative to $\dd\omega$ of the cross
+section of the exponential cone at this time drop. Set
+$\Jc_s=0$ for a ray with a conjugate point up to and
+including this cut. We keep the density with multiplicity
+otherwise, even if two rays have crossed. Only intervals
+in the Ricci-flat part are used when defining the deficit
+\begin{equation}\label{deficit}
+                    \defc_s=1-\Jc_s/\lambda_s^m .
+\end{equation}
+Indeed before conjugacy $\Jc_s=A(\lambda_s)^m$, where
+\begin{equation}\label{ray}
+ A(0)=0,\quad A'(0)=1,\qquad
+           A''=-m^{-1}|\widehat Q|^2 A
+\end{equation}
+in the vacuum region, by Raychaudhuri for the optical matrix
+$Q$ of this cone. A change in affine length with the angular
+label contributes only a multiple of the null tangent to
+the angular field, so it has no effect on the induced area.
+Thus $0\le\defc_s\le1$.
+
+\begin{thm}\label{area}
+Let $\chi$ be a smooth nonnegative cutoff of compact support
+in spacetime. Fix $s$ in a compact subinterval of $(0,\infty)$.
+Assume $g$ is Ricci flat on a neighbourhood of all the past
+cones to time drop $s$ from $\supp\chi$, including also the
+straight background cones. If $\|h\|_\infty$ is sufficiently
+small then
+\begin{equation}\label{areaest}
+       \int\chi(q)\int_{\ang}\defc_s(q,\omega)\dd\omega\dd\mu(q)
+                      \le C\EE .
+\end{equation}
+The constants use only dimension, the range of $s$ and
+fixed bounds on the cutoff and its first derivatives.
+\end{thm}
+
+In the applications the metric is cut off only outside a
+truncated cone with a margin. The smooth metric used for the
+estimate is a convenient auxiliary metric. It is unrelated to
+any continuation of the vacuum equation through the exit.
+
+\subsection{Upper comparison by null phase volume}\label{sky}
+
+Write $q_u$ for the point along the ray at time drop $u$,
+$e_u$ for its normal energy with $e_0=1$, and $\omega_u$
+for its current spatial unit direction in the above
+identification. Put $b_u=\partial_u\lambda_u=N(q_u)/e_u$.
+With $V_u=\partial_u q_u$ the geodesic equation gives
+\begin{equation}\label{speed}
+    \partial_u\log b_u=-\Gamma^0(V_u,V_u)=:G_u,\quad
+    |\partial_u\log e_u|+|\partial_u V_u|
+                                      \le C|\partial g|(q_u).
+\end{equation}
+All coordinate speeds are bounded. For fixed $u$ the
+change of variables on positions and directions is
+\begin{equation}\label{jac}
+     \dd\mu(q_u)\dd\omega_u=e_u^{-n}\dd\mu(q)\dd\omega .
+\end{equation}
+In fact spatial cotangent volume on each time plane is
+preserved by the time-dependent null Hamiltonian.
+In normal polar variables it is
+$\sqrt{\det a}\dd^ny\,E^{n-1}\dd E\dd\omega$.
+The position and angular map are independent of the input
+energy $E$, and the output energy is $Ee_u$. This proves
+\eqref{jac}, also integrating over the translated time.
+The global smooth auxiliary metric gives complete flows
+on bounded coordinate-time intervals.
+
+Write $d\beta=\dd\mu(q)\dd\omega$ and
+$I_u=\int_0^u |\partial g|(q_v)\dd v$.
+Call a segment good through $u$ when $I_u\le1$.
+For fixed $u\le s$ both the input and the output measure
+of the bad segments are $\le C\EE$. To see the input bound
+stop at the first time the integral reaches one. Up to this
+stop the energies and their inverses are bounded. Thus
+by Cauchy--Schwarz and \eqref{jac}
+\begin{equation}\label{stop}
+       \int \min(I_u,1)^2\dd\beta
+                          \le C\int|\partial g|^2\dd q .
+\end{equation}
+For the output use the same proof following the rays
+backwards from the current section with current energy
+normalized to one. The integral $I_u$ is defined in
+coordinate time and unchanged by this normalization.
+In particular
+\[
+  \int_{\{I_u>1\}}b_u^m\dd\beta\le C\EE
+\]
+by $e_u^{-m}\le 1+e_u^{-n}$. This last estimate controls
+even extreme redshifts.
+
+Define
+\[
+ P(g)=\int\chi\,\lambda_s^m\dd\beta,\quad
+ G^{(1)}(h;z,\omega)=
+       -(\Gamma^0)'_\eta(h)_z(V_\omega,V_\omega).
+\]
+By convexity $\lambda_s^m\le s^{m-1}\int_0^s b_u^m\dd u$.
+Integrate $b_u^m$ only up to the stop, with the preceding
+bound for the bad final values. Since the stopped values
+are nonnegative, this gives
+\begin{align}
+ P(g)&\le s^m\int\chi N^m\dd\beta
+     +m s^{m-1}\int_0^s(s-u)
+         \int_{I_u\le1}\chi(q)b_u^m G_u\dd\beta\dd u
+     +C\EE .\label{P}
+\end{align}
+In the last integral change variables to
+$(z,\omega')=(q_u,\omega_u)$. The new weight from $b_u^m$
+and the Jacobian is $N(z)^m e_u$ since $n-m=1$.
+Uniformly for $0\le u\le s$,
+\begin{equation}\label{linP}
+ \int_{I_u\le1}\chi(q)b_u^m G_u\dd\beta
+    = \int \chi(z-u V_{\omega'})G^{(1)}(h;z,\omega')
+                              \dd z\dd\omega'+O(\EE).
+\end{equation}
+Indeed on the good set
+\[
+ |e_u-1|+|q-(z-uV_{\omega'})|
+                    \le C(I_u+|h(z)|).
+\]
+Use \eqref{speed} and $V_u=V_{\omega'}+O(|h(z)|)$.
+The pointwise error after change of variables is bounded by
+$C(I_u+|h(z)|)|\partial g|(z)$, including the output volume
+density. Its integral is $O(\EE)$ by \eqref{stop} and
+bounded change of measure on the good set. The omitted
+part of the linear integral is $O(\EE)$ by the bad output
+bound and Cauchy--Schwarz.
+
+Taylor expansion in the first term of \eqref{P} now yields
+\begin{equation}\label{linup}
+                    P(g)\le P(\eta)+P'_\eta(h)+C\EE .
+\end{equation}
+To identify the linear coefficient directly, differentiate
+the right side before truncation at $\eta$ on a fixed smooth
+path $\eta+\epsilon h$. For sufficiently small $\epsilon$
+there are no stops, \eqref{linP} gives precisely the linear
+term and the convexity inequality is an equality to first
+order since $b_u\equiv1$ at $\epsilon=0$. No uniform bound
+on a second derivative of geodesic flow is used.
+
+
+\subsection{Lower comparison by radial paths}
+
+Let $\Omega$ be the spatial section of $I^-(q)$ at time
+$t-s$ in the auxiliary metric. This is a bounded open set.
+Its boundary is covered by the images of the null rays
+from $q$ with no earlier conjugacy. Indeed the time planes
+are Cauchy by bounded speeds and smoothness. A boundary
+point is causally related by closedness and cannot be
+chronologically related. The resulting null geodesic has
+no earlier conjugacy by the index theorem. At conjugacy
+exactly on the cut the area density of the cut vanishes,
+so those images have zero $m$-area by the area formula.
+Consequently
+\begin{equation}\label{per}
+      \int\Jc_s(q,\omega)\dd\omega
+         \ \ge\ {\cal H}^{m}_{a}(\partial\Omega)
+         \ \ge\ {\rm Per}_{a}(\Omega) .
+\end{equation}
+Here the surface metric is measured on the lower plane.
+In the last step we use the standard finite-perimeter
+criterion from finite Hausdorff measure of the topological
+boundary, and containment of the reduced boundary there.
+There is no assumption on the injectivity radius.
+
+For each Euclidean unit vector $\omega$ take the past
+\emph{radial path} $(t-u,y+\rho(u)\omega)$, where
+\begin{equation}\label{rad}
+    \rho(0)=0,\qquad
+    \rho'(u)=c\big(g(t-u,y+\rho(u)\omega),\omega\big)
+\end{equation}
+and $c$ is the positive solution of
+$g((-1,c\omega),(-1,c\omega))=0$. This smooth speed is
+close to one. Let $R=\rho(s)$, $p=(t-s,y+R\omega)$.
+The open radial body with radius $R(q,\omega)$ about $y$
+is contained in $\Omega$. In fact multiplying the right
+side of \eqref{rad} by any constant in $[0,1)$ gives
+timelike paths and continuity up to multiplier one fills
+all intermediate radii.
+
+On the lower plane use $z$ relative to $y$ and the unit
+vector field $X=z/|z|_{a(t-s,y+z)}$. On the fixed bounded
+range of radii that can occur,
+\[
+          \Div_a X=\frac{m}{|z|_a}+O(|\partial g|)
+                                   \ \ge\ -C|\partial g|^2 .
+\]
+For the equality differentiate first with the matrix held
+constant. The other terms have the indicated size. The
+inequality follows by completing a square, using $m>0$.
+Thus the flux out of $\Omega$ dominates the flux out of
+the radial body up to $C\int_{\Omega}|\partial g|^2\dd^nz$.
+Use Gauss--Green, excising a ball of radius tending to
+zero about $y$, whose flux vanishes. The flux out of the
+radial body is exactly
+\begin{equation}\label{radflux}
+              \int_{\ang} R^m
+                    \frac{\sqrt{\det a(p)}}{|\omega|_{a(p)}}
+                                  \dd\omega .
+\end{equation}
+Indeed in the contraction of the spatial volume form with
+$X$, every term containing an angular derivative of $R$
+drops out. Denote the integral of \eqref{radflux} against
+$\chi\dd\mu$ by $B(g)$. Since $\Omega$ lies in a ball of
+fixed radius about $y$, integration in $q$ controls the
+error by $C\EE$ by Fubini. From $|X|_a=1$ and \eqref{per}
+we obtain
+\begin{equation}\label{low}
+               \int \chi\,\Jc_s\dd\beta\ge B(g)-C\EE .
+\end{equation}
+
+We claim
+\begin{equation}\label{linlow}
+                 B(g)= B(\eta)+B'_\eta(h)+O(\EE).
+\end{equation}
+There is a difficulty if the radial paths compress, since
+evaluation on them could lose an $L^2$ estimate. Use the
+one-dimensional Hardy--Littlewood maximal operator $M_\omega$
+along spatial lines parallel to $\omega$, at fixed time.
+Write $z_u=q+uV_\omega$,
+\[
+        H=\int_0^s |h(z_u)|\dd u,\quad
+        D=\int_0^s (M_\omega|\partial h|)(z_u)\dd u ,
+        \quad D_s=(M_\omega|\partial h|)(z_s).
+\]
+The squared $L^2(\dd q\dd\omega)$ norms of $H,D,D_s$,
+$|h(z_s)|$ and $|h(q)|$ are bounded by $C\EE$, by
+translation, Fubini and the ordinary maximal inequality on
+a line. Discard $D>1$ at cost $C\EE$, since the integrands
+and their flat first variations are bounded. On $D\le1$
+we have
+\begin{align*}
+ |h(t-u,y+\rho\omega)-h(z_u)|
+         &\le 2|\rho-u|(M_\omega|\partial h|)(z_u),\\
+ \sup_{0\le u\le s}|\rho(u)-u|&\le CH .
+\end{align*}
+The second inequality follows from the first and
+\eqref{rad} by Gronwall. Use Lipschitz continuity of $c$
+to replace evaluation on the path by evaluation at $z_u$,
+then Taylor expand there. This gives
+\[
+  \left|R-s-\int_0^s c'_\eta(h(z_u),\omega)\dd u\right|
+           \le C\left(HD+\int_0^s |h(z_u)|^2\dd u\right).
+\]
+At the endpoint replacement of $h(p)$ by $h(z_s)$ has
+error at most $CHD_s$. Expanding \eqref{radflux}, including
+the initial volume density in the integral for $B$, now
+gives \eqref{linlow}. All products of two first-order
+errors are integrable with bound $C\EE$.
+
+\subsection{Cancellation by the equation}
+
+It remains to identify the difference of the two linear
+forms in \eqref{linup} and \eqref{linlow}. We claim that
+\begin{align}
+ P'_\eta(h)-B'_\eta(h)
+   &=s^{m-1}\int\chi(q)\int_{\ang}\int_0^s
+    (s-u)u\,\Ric'_\eta(h)_{q+uV_\omega}(V_\omega,V_\omega)
+                         \dd u\dd\omega\dd q .\label{cancel}
+\end{align}
+Here and only for computing the derivative, use the smooth
+family $\eta+\epsilon h$ for a fixed $h$, with no vacuum
+restriction. For small enough $|\epsilon|$ depending on $h$
+there is no conjugacy on the cones in question. The first
+area variation of the true cut equals that of the integrated
+radial flux. To see this, differentiate the null-speed
+identity at each time drop, first for the true rays and
+then for the radial paths with the same unperturbed direction.
+Both spatial velocity variations have component
+$-h_{z_u}(V_\omega,V_\omega)/2$ along $\omega$.
+Thus the spatial endpoints have equal radial variation.
+The difference of their tangential variations contributes
+only an integrated divergence on the round sphere, and
+the metric variation is the same. On the radial cut the
+flux of the unit vector $X$ and the area agree to first
+order since at $\epsilon=0$ it is the unit normal.
+
+For the true cut, the equation for $A$ has an additional
+term $-m^{-1}\Ric(k,k) A$, with $k$ the affine tangent.
+The shear vanishes at $\epsilon=0$. Integrating the
+linearized equation twice, using $A(\lambda)=\lambda$ at
+zero perturbation and the fixed initial conditions, yields
+\eqref{cancel}. The derivative of the affine endpoint is
+the same in the two terms $\lambda_s^m$ and $A(\lambda_s)^m$
+and cancels. The variation of the initial volume in their
+difference also cancels.
+
+Change variables $z=q+u V_\omega$ in \eqref{cancel}.
+The resulting test tensor against linearized Ricci is
+smooth and compactly supported, with its first derivatives
+bounded in terms of the cutoff. On its support $\Ric(g)=0$,
+so in coordinates
+\begin{equation}\label{vac}
+           \Ric'_\eta(h)=
+       \partial\, O(|h|\,|\partial h|)+O(|\partial h|^2).
+\end{equation}
+Indeed write Ricci as a difference of derivatives of
+Christoffels plus their quadratic terms and subtract the
+constant-coefficient linear part of the Christoffels.
+The first term in \eqref{vac} denotes derivatives of
+arrays bounded as indicated. Integration by parts shows
+that \eqref{cancel} has absolute value at most $C\EE$.
+
+Since $P(\eta)=B(\eta)$, combining \eqref{linup},
+\eqref{low}, \eqref{linlow} and \eqref{cancel} proves
+\[
+        \int\chi\,\lambda_s^m\defc_s\dd\beta\le C\EE .
+\]
+On $I_s\le1$ the affine lengths are bounded below uniformly.
+On its complement use $\defc_s\le1$ and \eqref{stop}.
+This proves Theorem~\ref{area}.\hfill$\square$
+
+\section{From area to summability at the boundary}
+
+Use an exit box as in Section~\ref{intro}, now in arbitrary
+dimension $n+1$. The only properties needed are a Lipschitz
+graph with causal conormal almost everywhere, an open strip
+below it in $I^+(S)$ with smooth metric, continuous up to the
+graph with square-integrable first derivatives, and escape
+from every compact subset of $M$ on approach to that graph.
+For clarity, the causal conormal condition follows from the
+first-exit property even at the continuous regularity here.
+A strictly timelike graph chord in a fixed inner cone in a
+small box could be followed, ending slightly below its higher
+end, by a timelike path from the bottom passing through the
+lower graph point. Interpolate spatially with the vertical
+through the final point, beginning sufficiently far below
+both ends that the first leg to the graph point stays in the
+inner cone. At the first contact of this homotopy with the
+graph, the preceding paths would lie between two fixed interior
+points while approaching the graph. This contradicts compact
+causal diamonds and escape. The inner cones may exhaust the
+timelike cone at each point. In particular, after normalization
+and restriction so that $g$ is sufficiently close to $\eta$,
+the Lipschitz constant is at most $1+\eps$. Here one can use
+affine changes preserving the time coordinate, by choosing a
+spatial frame and removing the shift at the centre, and scaling
+space or time by a constant.
+
+\subsection{Uniform estimate in a layer}
+
+Set $d(q)=f(y)-t$. Fix $0<c_0<C_0<\infty$, and take $L=8$.
+Make the box small in normalized coordinates so that the
+speed bound and graph slope bound are $1+\eps$ with
+$((1+\eps)^2-1)L<c_0/8$. We can require any additional
+smallness by continuity. In a smaller box set
+$U_r=\{c_0r\le d\le C_0r\}$. For small $r>0$,
+\begin{equation}\label{layer}
+ \int_{U_r}\int_{\ang}\defc_{Lr}\dd\omega\dd\mu
+   \le Cr^2\int_{\{c_0r/2\le d\le C_1r\}}|\partial g|^2\dd q ,
+\end{equation}
+where the right side uses the larger box and $C_1$
+depends on $C_0,c_0,L$. A ray's deficit is evaluated using
+just its segment inside the original spacetime.
+
+Here are localization details. Cover $U_r$ by balls with
+centres there and radii $\delta r$ with centres separated
+by $\delta r$, where $\delta$ is sufficiently small in
+terms of $c_0,L$. From each centre take the solid Euclidean
+past cone of speed $1+\eps$ and time drop $Lr$. Its
+$10\delta r$-neighbourhood stays in the indicated wider
+layer, since along the solid cone the depth can decrease
+by at most $((1+\eps)^2-1)Lr$. These enlarged convex sets
+have bounded overlap. Choose the speed bound with slack,
+including the cones of every metric sufficiently close to
+$\eta$ under consideration.
+
+Rescale each set by $r$, keeping the matrix of metric
+coefficients (equivalently also multiply the pulled-back
+metric by $r^{-2}$). Subtract the mean constant matrix
+on the enlarged set. By the Poincar\'e inequality the
+squared $H^1$ norm of the difference is bounded by
+$Cr^{2-(n+1)}$ times the original derivative energy there.
+Multiply this difference by a fixed smooth cutoff to the
+enlarged set, equal to one with room around the solid cones
+from twice the pole ball, and add back the constant metric.
+A uniformly bounded linear change, preserving time planes
+with a possible constant rescaling, takes the constant
+metric to $\eta$. Both true and background cones for a
+smooth pole cutoff to twice the ball remain in the region
+of agreement. The constant change and cutoff cost only
+a uniform factor in the norm. The sky measure uses the
+unit normal to the time planes, and the ratio defining
+$\defc$ is unchanged by constant rescaling with the
+corresponding unit normalization. Theorem~\ref{area} now
+gives \eqref{layer} after scaling back and summing.
+
+\subsection{Counting arriving probes}
+
+We include the phase identity of \cite{Sel} to specify
+the quantifiers at a rough boundary. Write $\nu$ for the
+initial phase volume and $s$ for affine time from $S$.
+In the smooth strip write the covector as $P=(-H,p)$
+on the future mass shell of mass $0$ or $1$. Let
+\[
+    a_* =g^{0\alpha}P_\alpha,\qquad
+        v=H_p,\qquad F=-H_y .
+\]
+On compact momentum subsets (avoiding zero at mass zero)
+$a_*$ is uniformly positive and bounded, $v$ continuous,
+and $|F|\le C|\partial g|$. Write $\mathcal R$ for the
+set of regular arrivals and $e$ for their endpoint map to
+$(y,p)$ on the graph. Then
+\begin{equation}\label{ephase}
+  e_\#(\nu|_{\mathcal R})=(1-Df(y)\cdot v(f(y),y,p))\dd y\dd p .
+\end{equation}
+All sets and maps here are measurable by smooth flow up to
+finite interior times, using countable compact exhaustion
+and Cauchy criteria for limits.
+
+In fact on the future shell over the strip we have the
+exact change of variables
+\begin{equation}\label{flow}
+       \dd\nu\dd s=a_*^{-1}\dd t\dd y\dd p .
+\end{equation}
+Disintegrate cotangent volume by $g^{-1}(P,P)/2$ and use
+Liouville invariance. Contraction with the affine generator
+on a time section gives the canonical spatial cotangent
+volume, also in coordinates adapted to $S$. Every point
+of this shell has just one initial seed and affine time by
+the Cauchy property. This does not require the chart time
+to be a global time on $M$.
+
+For a smooth test $w(t,y,p)$ compactly supported away
+from the sides, bottom and forbidden momenta, extend
+its restriction below the graph by zero to the remaining
+source shell. This is smooth by escape. Its affine derivative
+is $a_*(\partial_t+v\cdot\partial_y+F\cdot\partial_p)w$
+in the strip. This derivative is integrable by \eqref{flow},
+so almost every seed has a terminal observable. A nonzero
+limit forces a final portion in the given compact coordinate
+and momentum ranges up to the graph. By \eqref{flow} and
+integrability of $|\partial g|$ the momentum has a limit
+there almost surely, and position converges by bounded speed.
+An interior limit is impossible by continuation. Thus the
+nonzero observable comes from a regular endpoint.
+Conversely the observable at a regular endpoint is just
+the trace of the smooth test. Integrate its derivative over
+all lifetimes, using the vanishing initial value. By
+\eqref{flow} the result equals
+\[
+     \int_{t<f(y)}
+       (\partial_t+v\cdot\partial_y+F\cdot\partial_p)w
+                                       \dd t\dd y\dd p .
+\]
+The spatial and momentum divergence terms cancel by the
+Hamiltonian equations. Integrating first up to $f-\epsilon$
+and passing to the limit by continuity of $v$ gives
+\eqref{ephase}. In particular there is no trace assumption
+on $F$. The density is positive almost everywhere since the
+conormal is causal and the only possible zero at a given
+differentiability point is the tangent null direction.
+The image covers almost every endpoint phase, for example
+by exhausting regular arrivals up to a null set by compact
+sets of continuity of the endpoint map. The lifetime is
+finite by positivity of $a_*$ near the limit.
+
+\subsection{Summing with a free pole on the ray}
+
+For the moment work on the null shell. At almost every
+regular arrival the graph is differentiable at $y_*$ and,
+writing $t_*=f(y_*)$, we have
+\[
+ d(q(t))=(1-Df(y_*)\cdot v_*)(t_*-t)+o(t_*-t)
+\]
+with positive coefficient. This follows from \eqref{ephase}
+and convergence of the coordinate velocity. We may use
+a countable family of the smaller boxes above, compact
+momentum ranges and bounds $c_0,C_0$ such that for
+$r=2^{-j}$, all sufficiently large $j$ and
+\[
+                      r/8\le t_*-t\le r/4 ,
+\]
+the ray is in $U_r$ with momentum in the chosen range.
+Indeed normalize at each scale of smallness using a
+countable cover of the graph by boxes with metric variation
+tending to zero. Affine normalizations preserving time can
+be chosen with uniformly bounded inverses and with bounded
+scale factors on compact subboxes. The coefficient of
+transversality stays bounded below for each fixed transverse
+endpoint in this procedure. Equivalently the graph defining
+function changes to first order by a positive factor bounded
+above and below, by the spacelike nature of the time slices
+and continuity of their normal.
+
+Use at each event the past ray reversing the given
+direction. Integrate $\defc_{Lr}$ over all initial seeds
+and their time spent in $U_r$ in this momentum range, with
+positive coordinate time element $\dd t=a_*\dd s$.
+By \eqref{flow}, normal polar coordinates in momentum,
+and \eqref{layer}, the result is bounded by
+\[
+           Cr^2 \int_{\{c_0 r/2\le d\le C_1r\}}
+                                             |\partial g|^2\dd q .
+\]
+The integral counts every visit, with no choice of a
+branch of the geodesic flow at the exit. Divide by $r^2$
+and sum over $j$. The widened layers have bounded overlap.
+Hence by Fubini for almost every regular arrival
+\begin{equation}\label{sump}
+   \sum_{j\ge j_0}r^{-2}
+          \int_{t_*-r/4}^{t_*-r/8}\defc_{Lr}\dd t<\infty ,
+                          \qquad r=2^{-j}.
+\end{equation}
+Choose one pole on each of these intervals, with deficit
+$D_j$ at most twice the mean (zero if the mean vanishes).
+We have obtained
+\begin{equation}\label{sumD}
+                         \sum_j D_j/r<\infty .
+\end{equation}
+
+\section{An intrinsic one-dimensional estimate}\label{ode}
+
+Choose affine distance $u$ increasing to the past from the
+endpoint, scaled so that $u/(t_*-t)\to1$. This is possible
+by regular arrival. Use the same parallel screen basis
+throughout the final open interval. For all large $j$ the
+pole in \eqref{sumD} lies at $u_j\in[r/10,r/3]$, and the
+far end of the segment is at $u\in[7r,10r]$. There is
+no conjugacy to this pole on the segment since $D_j<1$.
+The normalized deficit is independent of constant energy
+rescaling of the ray when the Jacobi initial derivative
+is normalized to the identity in that parameter. Use
+$\lambda=u-u_j$ with the normalization $A'(0)=1$.
+If $\ell$ is the final value of $\lambda$ then
+$A(\ell)/\ell=(1-D_j)^{1/m}$. Concavity gives
+\[
+       (1-D_j)^{1/m}\lambda\le A(\lambda)\le\lambda ,
+\quad
+ \int_0^\ell(\ell-\lambda)|\widehat Q|^2 A\dd\lambda
+     =m(\ell-A(\ell))\le m\ell D_j .
+\]
+On $I_j=[r/2,3r]$ in $u$ both $A$ and $\ell-\lambda$
+are bounded below by fixed positive multiples of $r$.
+Also $-A/(\ell-\lambda)\le A'\le 1$. Thus with
+$\theta_j=\tr Q$ and $\sigma_j=\widehat Q$ there,
+\begin{equation}\label{Qbounds}
+   |\theta_j|\le C/r,\qquad
+   E_j:=\int_{I_j}|\sigma_j|^2\dd u\le C D_j/r,\qquad
+                                      \sum_j E_j<\infty .
+\end{equation}
+
+The Riccati equation and $\tr\TT=0$ give
+\[
+      \TT=-\sigma_j'-(Q^2)^{\tf},\qquad
+  \int_{I_j}|(Q^2)^{\tf}|\dd u
+   \le C\left(r^{-1/2}\sqrt{E_j}+E_j\right).
+\]
+Indeed the square of the scalar part has no trace-free
+component. There is therefore a primitive $B_j$ of $\TT$
+on $I_j$ with
+\begin{equation}\label{localp}
+         \norm{B_j}_{L^2(I_j)}\le C\sqrt{E_j} .
+\end{equation}
+Take $-\sigma_j$ minus the integral of $(Q^2)^{\tf}$
+from $r/2$. We used $rE_j\le C$.
+
+Take a single primitive $\mathcal A$ on the open interval
+and write $\mathcal A=B_j+C_j$ on $I_j$, with $C_j$ a
+constant matrix. By \eqref{localp} on the overlap of
+length $r$,
+\[
+    |C_{j+1}-C_j|\le Cr^{-1/2}(\sqrt{E_j}+\sqrt{E_{j+1}}).
+\]
+Consequently $\sqrt{2^{-j}}\,|C_j|$ belongs to $\ell^2$.
+Indeed its value at the next index is at most $2^{-1/2}$
+times the preceding one plus an $\ell^2$ sequence. Iterate
+and use the summable geometric convolution. The intervals
+cover a final portion, so summing \eqref{localp} together
+with this constant bound proves \eqref{obstruction}.
+
+\subsection{Jacobi limits and index}
+
+Use a symmetric primitive $\mathcal A$ and put
+$Z=X'+\mathcal A X$ for any screen Jacobi field.
+The system
+\begin{equation}\label{aug}
+          X'= Z-\mathcal A X,\qquad
+          Z'=\mathcal A Z-\mathcal A^2 X
+\end{equation}
+has integrable coefficients up to the endpoint. The
+fundamental matrix and its inverse have limits by the
+integral equation. In particular $X$ has a trace and
+$X'\in L^2$. On any terminal subinterval of length $b$
+on which a solution vanishes at both ends, even if one
+of them is the limiting endpoint, we have
+\[
+ \int |X'|^2=-2\int\ip{X'}{\mathcal A X}
+       \le 2\sqrt b\,\norm{\mathcal A}_{2}\int |X'|^2 .
+\]
+For the equality integrate $(X\cdot Z)'$ using \eqref{aug}.
+Take the final interval so short that the factor on the
+right is less than one for every subinterval. Then only
+the zero solution can vanish twice. This proves the
+Jacobi assertions, including the limiting nondegeneracy.
+For null rays the screen test agrees with the conjugate
+point test, since components along the tangent impose
+no additional obstruction and an orthogonal Jacobi
+field with zero screen is an affine multiple of the
+tangent.
+
+\subsection{Timelike arrivals}
+
+Use the product with a flat circle, with metric
+$g+\dd z^2$ on the original side and the same product on
+the extension. It is Ricci flat on the original side.
+$S\times\mathbb S^1$ is Cauchy, since a causal projection
+to $M$ with a finite interior endpoint would have finite
+length on the last part in a local time chart, hence also
+finite vertical variation and a product endpoint. Null
+geodesics with nonzero constant circle momentum $p_z$
+project to timelike geodesics of mass $|p_z|$. Their
+maximal intervals agree. Regular arrivals correspond on
+each final product chart. The screen is canonically the
+three-space perpendicular to the projected velocity,
+by taking representatives with zero vertical component.
+This identification commutes with parallel transport
+and sends the tidal matrix to the projected one in the
+same affine parameter. In the initial phase coordinates
+the spatial momentum in $M$ is $|p_z|$ times that of a
+unit-mass seed. Apply the proved null result on the product
+and use Fubini, for instance with $1<p_z<2$. The affine
+normalization factor is harmless. This completes the proof
+of Theorem~\ref{main}.\hfill$\square$
+
+\section{Sharpness and scope}\label{sharp}
+
+The exponent two cannot be increased on the basis of
+local vacuum and the regularity of the extension. For
+$0<u<\delta<\ee^{-2}$ use a Rosen plane wave
+\[
+   -2\dd u\dd v+a(u)^2
+                \left(\ee^{2H(u)}\dd x^2+\ee^{-2H(u)}\dd y^2\right),
+ \qquad H'=\frac1{\sqrt u\,|\log u|},\quad H(0)=0 ,
+\]
+where $a''=-a(H')^2$, $a(0)=1$, $a'(0)=0$.
+This integral equation has a positive $C^1$ solution for
+small $\delta$, smooth inside, since $(H')^2$ is integrable.
+The two scale factors $a_\pm=a\ee^{\pm H}$ have
+$a_+''/a_++a_-''/a_-=0$, exactly the vacuum equation.
+The metric extends continuously in $W^{1,2}$ across zero
+by reflection of these factors. Choose time orientation
+toward decreasing $u$.
+
+On each crossing probe $k^u$ is constant and nonzero.
+The two unit spatial vectors $a_\pm^{-1}\partial_{x_\pm}$
+with $x_+=x$, $x_-=y$, made perpendicular to $k$ by
+adding appropriate multiples of $\partial_v$, are parallel.
+Indeed their uncorrected derivatives are multiples of the
+parallel field $\partial_v$, and the correction cancels by
+orthogonality to $k$. On these vectors the diagonal tidal
+entries are
+\[
+      -(k^u)^2 a_\pm''/a_\pm
+      =\mp(k^u)^2\big(H''+2(a'/a)H'\big).
+\]
+They have primitives equal to a nonzero constant times
+$H'$ plus bounded functions. These belong to $L^2$ and
+to no $L^p$ for $p>2$. The curvature itself need not be
+integrable. The smooth slab $0<u<\delta$ with all $v,x,y\in\R$
+is globally hyperbolic. The null coordinates are monotone
+on causal paths, so a causal diamond stays in a closed
+interior subslab, where one may smoothly continue the
+uniformly positive spatial factors to all $u$ with uniform
+bounds, making $-(u+v)$ a Cauchy time. The slab is causally
+convex in that continuation. No asymptotically flat realization
+of the example is needed.
+
+\hyp{Scope.}
+Theorem~\ref{main} imposes a condition on an entire
+positive-volume family of observers. Neither large
+curvature in a prescribed coordinate gauge nor failure
+along a single exceptional generator contradicts it.
+Even flat spacetimes may have finite-lifetime exits.
+The missing global issue is to determine what the
+constraints and nonlinear evolution force on such families
+for generic asymptotically flat data, including data with
+a compact initial past for the exit.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity}, companion research draft
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{on selection},
+Sections 2, 6 and 7, first-exit boxes and phase flux.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered},
+in particular the chart and phase arguments of Section 3.
+\bibitem{Sbi} J.~Sbierski, \emph{On the proof of the
+$C^0$-inextendibility of the Schwarzschild spacetime},
+\href{https://arxiv.org/abs/1711.11380}{arXiv:1711.11380}.
+\end{thebibliography}
+\end{document}
