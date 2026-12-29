@@ -1,6 +1,6 @@
 # Integral weight-two Manin symbols
 
-Foundation track: [elliptic-iwasawa](../../../FOUNDATIONS.md). The main
+Foundation track: [Core/README.md](../../../README.md) (formerly `elliptic-iwasawa`). The main
 result is the weight-two, integer-coefficient case of the classical Manin
 presentation, including the subgroup relations, on Mathlib's actual cusp
 points and representation coinvariants.

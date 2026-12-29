@@ -130,7 +130,7 @@ For the general bound, [Coppersmith et al., §2.1 and Proposition 2.1(i)](https:
 record Kleiman's factorial divisor and the Rees–Smyth divisor
 $p^{j+1}$ for a prime $p$ and a positive integer $j$ with $jp<n$.
 At $n=11$ these two results together give lower bounds 8 and 4 at 2 and 3.
-The [search record](../../../experiments/prouhet-tarry-escott-divisibility/prior-work.md)
+The search record (previously in the removed `experiments/prouhet-tarry-escott-divisibility` directory)
 also lists Giraudin's subsequent work on symmetric solutions at sizes 13 and 15.
 The [Formal Conjectures contribution](https://github.com/google-deepmind/formal-conjectures/pull/8203)
 in that search treats existence of ideal pairs. Its Prouhet–Tarry–Escott

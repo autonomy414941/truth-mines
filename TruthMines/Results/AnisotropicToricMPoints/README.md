@@ -247,7 +247,7 @@ $\sum_{i \in R} n_i / m_i = 1$.
   exponent $\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B}' / G)$ predicted by
   Moerman's Theorem 1.7 (witnessed concretely in higher Picard rank by
   [`blownUpP3_cyclotomic5_logFano_jump_witness`](Main.lean)).
-* **Streeter (2022), Batyrev and Tschinkel (1995), and `TruthMines.NormFormCampanaManin` — beyond
+* **Streeter (2022), Batyrev and Tschinkel (1995), and `TruthMines.Results.NormFormCampanaManin` — beyond
   rational points ($m_i = 1$) and Picard-rank-$1$ norm-form projective space $\mathbb{P}_K^{d-1}$:**
   [Victor Batyrev and Yuri Tschinkel, *IMRN* (1995), 591–635 (`alg-geom/9411009`)](https://arxiv.org/abs/alg-geom/9411009)
   treated rational points ($m_i = 1$) on smooth compactifications of anisotropic tori, while

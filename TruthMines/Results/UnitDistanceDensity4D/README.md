@@ -1,4 +1,4 @@
-# Upper Density of Unit-Distance-Avoiding Sets in $\mathbb{R}^4$ (`TruthMines.UnitDistanceDensity4D`)
+# Upper Density of Unit-Distance-Avoiding Sets in $\mathbb{R}^4$ (`TruthMines.Results.UnitDistanceDensity4D`)
 
 Let $m_1(\mathbb{R}^4)$ be the supremum of centered-cube upper densities over all Lebesgue-measurable sets avoiding distance one. The Lean proof gives
 
@@ -47,7 +47,7 @@ All headline results are exported by `TruthMines/Results/UnitDistanceDensity4D/M
 The earlier rational certificate also verifies the sharper bound when its `constant` field is set to `447209/5000000`. All 129 nonzero-radius coefficients agree exactly with the Lean certificate. The independent Arb checker covers $[0,4096]$ with 4,363 intervals and proves positivity beyond 4,096. The independent Arb checker reference (`experiments/four-d-unit-distance-density/README.md`) is no longer present in the repository.
 
 ```bash
-lake build TruthMines.UnitDistanceDensity4D.Questions
+lake build TruthMines.Results.UnitDistanceDensity4D.Questions
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Results/UnitDistanceDensity4D/*.lean
 python3 -E -B tools/check_submission.py --diff main
 ```

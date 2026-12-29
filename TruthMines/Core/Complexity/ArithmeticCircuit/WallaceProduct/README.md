@@ -1,6 +1,6 @@
 # Wallace's forward product of two supplied unsigned words
 
-This is [Track 7, `circuit-and-proof-complexity`, item 2](../../../FOUNDATIONS.md#7-complexity-classes-circuits--lower-bound-tools-circuit-and-proof-complexity).
+This is [Core/README.md](../../../README.md) (formerly Track 7, `circuit-and-proof-complexity`, item 2).
 [The proved `suppliedWallaceProduct` theorem](Theorem.lean) formalizes the
 ordinary carry-save product from [C. S. Wallace, *A Suggestion for a Fast
 Multiplier*, IEEE TC EC-13 (1964), pp. 14–15](https://www.ece.ucdavis.edu/~vojin/CLASSES/EPFL/Papers/1_Wallace_mult.pdf).

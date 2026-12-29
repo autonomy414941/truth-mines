@@ -22,7 +22,7 @@ the clamped plate problem ($\Delta^2 u = \Gamma u$ in $H^2_0(\Omega)$):
    $1.79639 < \sup_\Omega \Lambda_2/\Lambda_1 \le 1.982$ and
    $4.33108 < \sup_\Omega \Gamma_2/\Gamma_1 \le 5.002$.
 2. **All-dimension closed-form algebraic bounds for $n \ge 2$** (`AllDimensions.lean`, accompanying
-   [`experiments/buckling-plate-ratio-all-dimensions`](../../../experiments/buckling-plate-ratio-all-dimensions/README.md)
+   `experiments/buckling-plate-ratio-all-dimensions` (removed from the repository)
    and [`hexagon:2612.00376v1`](https://hexagonmath.org/2612.00376v1)):
    $$\frac{\Lambda_2}{\Lambda_1} \le 1 + \frac{4(n + 4)^2}{(n + 2)\bigl(\sqrt{n(n + 2)} + 2\sqrt{2}\bigr)^2}
      = 1 + \frac{4(n + 4)^2}{(n + 2)\bigl(n^2 + 2n + 8 + 4\sqrt{2n(n + 2)}\bigr)},$$

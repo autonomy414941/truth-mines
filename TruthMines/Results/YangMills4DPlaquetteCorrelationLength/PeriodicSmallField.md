@@ -4,7 +4,7 @@ For the native periodic Wilson theory in four dimensions and every `N ≥ 2`,
 [`exists_periodic_wilson_mixed_gaussian_comparison`](PeriodicSmallFieldReference.lean)
 is the downstream entry point. It compares the actual cutoff Wilson integral
 against one reference integral, with no unspecified measure, action, or precision.
-This is a [Track 5, item 3](../../Core/FOUNDATIONS.md) finite-lattice
+This is a [Core/README.md](../../Core/README.md) (formerly Track 5, item 3) finite-lattice
 small-field integration tool for constructive gauge theory.
 
 Take a measurable coordinate window `D` inside the product of chart balls of radius

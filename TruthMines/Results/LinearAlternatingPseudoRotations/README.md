@@ -19,7 +19,7 @@ This package (`TruthMines/Results/LinearAlternatingPseudoRotations/Main.lean`) k
 For the upper bound, `cgg_lemma_6_1` and `cgg_lemma_6_2` restrict irrational-ratio matched pairs inside $\mathcal{W}_z$ to avoid parallel rays and cross-sign positive multiples of $z$, forcing an outermost label $z \in \mathcal{U}$ to leave at least two unmatched positive labels (`|X| ≥ |Y| + 1`), then ruling out $|X| = |Y| + 1$ and $|X| = |Y| + 2$ by counting negative half-labels paired across the second-largest element of $\mathcal{U}$.
 
 For the lower bound, `nonAltPts` and `altPts` place $Y = \{2 + 2j\sqrt{2} \mid j \in J\}$ on a central block $J = [a, a + q - 1]$ above the odd endpoint $M \in \{n - 1, n - 2\}$, augment the second row by $J$ and $M + J$ (plus $M$ when $n$ is odd), and delete the $2q$ parallel-ray holes $H = \{k/2 \mid k \in \text{upperIdx},\ k \text{ even}\}$ from $\{0, \dots, M\}$ on the first row. `survFirstRowIdx_card_ge_q` and `twoRow_hasUnitOrDoubleMatchedPairs` verify `q` pairwise disjoint $\{1, 2\}$-matched pairs for every interior and near-endpoint target.
-[Experiment and analytic proof](../../experiments/linear-alternating-counts-in-formal-pseudo-rotations/README.md)
+Experiment and analytic proof (previously in the removed `experiments/linear-alternating-counts-in-formal-pseudo-rotations` directory)
 
 [`Statement.lean`](Statement.lean) declares the transparent definitions and all five closed `Claim.*` propositions (including `Claim.linearlyManyNonAlternatingLabelsSuffice`, settled with $C = 15$), proved in 1-to-1 bijection in [`Solution.lean`](Solution.lean). The optimal linear coefficient and realization by actual Reeb flows stay open.
 

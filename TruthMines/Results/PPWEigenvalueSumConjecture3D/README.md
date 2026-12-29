@@ -36,11 +36,11 @@ all bounded open sets $\Omega \subset \mathbb{R}^3$ goes back to Payne, Pólya, 
   $\lambda_2 / \lambda_1 \le K_3$ with Yang's quadratic trace inequality yields
   $(\lambda_2 + \lambda_3 + \lambda_4)/\lambda_1 \le 6.78676$ ($\le 6.74881$ under
   $\lambda_4 / \lambda_2 < K_3$).
-* **Repository 3D baseline (`TruthMines.ThreeDimDirichletEigenvalueRatios`, `MainBounds3D.lean`):**
+* **Repository 3D baseline (`TruthMines.Results.ThreeDimDirichletEigenvalueRatios`, `MainBounds3D.lean`):**
   Proved $(\lambda_2 + \lambda_3 + \lambda_4)/\lambda_1 < 167/25 = 6.68$ conditionally under
   $\lambda_2 / \lambda_1 \le 41/20$, leaving a gap of $> 0.54$ above the sharp ball constant
   $3 K_3 \approx 6.1372455$.
-* **Planar 2D conjecture (`TruthMines.PPWEigenvalueSumConjecture`):** Settled the two-dimensional
+* **Planar 2D conjecture (`TruthMines.Results.PPWEigenvalueSumConjecture`):** Settled the two-dimensional
   conjecture $(\lambda_2 + \lambda_3)/\lambda_1 \le 2 j_{1,1}^2 / j_{0,1}^2$ along the 1D
   anisotropy interval $h \in [0, 1)$. In three dimensions, the ordered anisotropy parameters
   $0 < a_1 \le a_2 \le a_3$ with $a_1 + a_2 + a_3 = 3$ form a **two-dimensional simplex** with two

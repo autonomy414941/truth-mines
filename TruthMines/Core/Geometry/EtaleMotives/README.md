@@ -1,7 +1,7 @@
 # Étale cohomology, algebraic cycles, and integral Chow groups
 
 Maintainer-approved Core foundation track: `padic-hodge-and-motives`
-(Track 12, items 2–3 in [FOUNDATIONS.md](../../FOUNDATIONS.md)).
+(Track 12, items 2–3 in [Core/README.md](../../README.md)).
 
 ## Scope
 

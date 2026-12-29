@@ -82,7 +82,7 @@ modulo the 9 rational positivity obligations `hCert : PlanarPPWBartaCoverHolds` 
   from above—the opposite inequality direction from an upper bound on their **arithmetic sum**
   $(\lambda_2 + \lambda_3)/\lambda_1$ (allowing $\lambda_3/\lambda_1 \to \infty$ whenever
   $\lambda_2/\lambda_1 \to 1^+$). Even when combined with Ashbaugh–Benguria ($\lambda_2/\lambda_1 \le K_2$)
-  and Yang-type nonlinear moment SDP certificates (`TruthMines.DirichletEigenvalueRatioBounds`), it
+  and Yang-type nonlinear moment SDP certificates (`TruthMines.Results.DirichletEigenvalueRatioBounds`), it
   yields only $(\lambda_2 + \lambda_3)/\lambda_1 < 5.2549$, leaving a gap of $0.1774$ above
   $2 K_2 \approx 5.077468$.
 
@@ -103,5 +103,5 @@ modulo the 9 rational positivity obligations `hCert : PlanarPPWBartaCoverHolds` 
 | Marcellini (1980) | $\approx 5.458$ | None |
 | Ashbaugh–Benguria (1993/1996) | $< 5.388$ | $\lambda_2 / \lambda_1 \le K_2$ |
 | Chen–Zheng (*J. Diff. Eq.* 2011) | $5.3507$ | $\lambda_2 / \lambda_1 \le K_2$ |
-| `TruthMines.DirichletEigenvalueRatioBounds` (2026) | $< 5.2742$ ($< 5.2549$ with `arXiv:2607.01135`) | $\lambda_2 / \lambda_1 \le K_2$ (+ reciprocal-gap) |
+| `TruthMines.Results.DirichletEigenvalueRatioBounds` (2026) | $< 5.2742$ ($< 5.2549$ with `arXiv:2607.01135`) | $\lambda_2 / \lambda_1 \le K_2$ (+ reciprocal-gap) |
 | **This package (`planar_ppw_eigenvalue_sum_conjecture`)** | **$2 j_{1,1}^2 / j_{0,1}^2 \approx 5.0774679342$ (sharp)** | **None** ($0 < \lambda_1 \le \lambda_2 \le \lambda_3$; modulo `hCert : PlanarPPWBartaCoverHolds`) |

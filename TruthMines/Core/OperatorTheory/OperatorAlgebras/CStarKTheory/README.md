@@ -1,7 +1,7 @@
 # C*-Algebra K-Theory (`K₀` and `K₁`)
 
 Foundation package for Track 11 (`operator-algebras-ktheory`), item 2 in
-[TruthMines/Core/FOUNDATIONS.md](../../../FOUNDATIONS.md), developing `K₀` and `K₁` for unital
+[TruthMines/Core/README.md](../../../README.md), developing `K₀` and `K₁` for unital
 and general (possibly non-unital) complex C*-algebras under the namespace
 `TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory`.
 

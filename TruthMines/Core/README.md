@@ -8,7 +8,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Subject layout**: Place shared modules in one of the approved subject directories enforced in `tools/check_submission.py` (the 24 Mathlib mathematical top-level domains plus 6 Truth Mines extensions: `Automata`, `Complexity`, `Distributed`, `GameTheory`, `OperatorTheory`, `Verification`).
 * **Existing home wins**: When a concept already has a `TruthMines/Core/` subtree, extend it in place rather than starting a parallel copy in another subject directory; relocate only via a Consolidation PR moving the whole subtree.
-* **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/` (`TruthMines/KroneckerSDP/` is a documented sibling package).
+* **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/` (`TruthMines/Results/KroneckerSDP/` is a documented sibling package).
 * **Lean 4.35 `module` isolation**: Begin with `module`, use narrow `public import`s (never `import Mathlib`), and export via `@[expose] public section`.
 * **Dependency direction**: Never import problem-specific packages outside `TruthMines/Core/`.
 * **No compatibility shims**: Migrate callers directly instead of keeping re-export shims.
@@ -139,7 +139,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Zero-Mathlib stream & interval engines (+ soundness)**: [PureKernelStreamEngine](Verification/PureKernelStreamEngine.lean) / [Soundness](Verification/PureKernelStreamSoundness.lean), [SignedKernelEngine](Verification/SignedKernelEngine.lean) / [Soundness](Verification/SignedKernelSoundness.lean), [IntervalChainEngine](Verification/IntervalChainEngine.lean) / [Soundness](Verification/IntervalChainSoundness.lean), [IntervalBnB](Verification/IntervalBnB.lean)
 * **Fixed-point trig / Bessel & radial dual LP checkers (+ soundness)**: [KernelFixedPoint](Verification/KernelFixedPoint.lean) / [TrigHornerSoundness](Verification/TrigHornerSoundness.lean), [BesselFixedPoint](Verification/BesselFixedPoint.lean) / [BesselIntervalSoundness](Verification/BesselIntervalSoundness.lean), [SphericalBesselChecker](Verification/SphericalBesselChecker.lean) / [Horner](Verification/SphericalBesselHorner.lean) / [DualLP](Verification/SphericalDualLP.lean)
 * **Graph certificates**: [PureKernelGraphCert](Verification/PureKernelGraphCert.lean), [DegreeDiameterCertificate](Verification/DegreeDiameterCertificate.lean)
-* [../KroneckerSDP/README.md](../KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
+* [../Results/KroneckerSDP/README.md](../Results/KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 

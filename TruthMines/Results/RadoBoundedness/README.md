@@ -693,13 +693,13 @@ eleven-colour bounds and check the declarations in all changed proof files.
 
 ```sh
 lake build TruthMines.Results.RadoBoundedness.CoprimePairMinimum \
-  TruthMines.Results.RadoBoundedness.Colours11 TruthMines.RadoBoundedness.TwoScale11 \
-  TruthMines.Results.RadoBoundedness.SharedDivisor TruthMines.RadoBoundedness.TernarySignatureTables \
-  TruthMines.Results.RadoBoundedness.AbcObstruction TruthMines.RadoBoundedness.DiagonalResidues \
-  TruthMines.Results.RadoBoundedness.SingletonCompensation TruthMines.RadoBoundedness.SparseAngularDigits \
-  TruthMines.Results.RadoBoundedness.SubsetSumRadical TruthMines.RadoBoundedness.TernarySquareSieve \
-  TruthMines.Results.RadoBoundedness.DyadicUnitCosets TruthMines.RadoBoundedness.PairGcdHeight \
-  TruthMines.Results.RadoBoundedness.ThreeSharedPrimes TruthMines.RadoBoundedness.SeventhPowerPairGcd
+  TruthMines.Results.RadoBoundedness.Colours11 TruthMines.Results.RadoBoundedness.TwoScale11 \
+  TruthMines.Results.RadoBoundedness.SharedDivisor TruthMines.Results.RadoBoundedness.TernarySignatureTables \
+  TruthMines.Results.RadoBoundedness.AbcObstruction TruthMines.Results.RadoBoundedness.DiagonalResidues \
+  TruthMines.Results.RadoBoundedness.SingletonCompensation TruthMines.Results.RadoBoundedness.SparseAngularDigits \
+  TruthMines.Results.RadoBoundedness.SubsetSumRadical TruthMines.Results.RadoBoundedness.TernarySquareSieve \
+  TruthMines.Results.RadoBoundedness.DyadicUnitCosets TruthMines.Results.RadoBoundedness.PairGcdHeight \
+  TruthMines.Results.RadoBoundedness.ThreeSharedPrimes TruthMines.Results.RadoBoundedness.SeventhPowerPairGcd
 git diff --name-only main...HEAD -- TruthMines/Results/RadoBoundedness | \
   rg '[.]lean$' | xargs python3 tools/verify_lean.py --compiled
 python3 tools/check_submission.py --diff main

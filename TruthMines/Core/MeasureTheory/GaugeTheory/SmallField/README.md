@@ -3,7 +3,7 @@
 This development proves a single normal-form theorem for the small-field Wilson
 action on the existing periodic four-torus. It does not introduce
 another lattice, colour space, unitary group, Haar measure, or Wilson
-action. The development is under [Track 5, item 3](../../../FOUNDATIONS.md).
+action. The development is under [Core/README.md](../../../README.md) (formerly Track 5, item 3).
 
 ## Main statement and current scope
 

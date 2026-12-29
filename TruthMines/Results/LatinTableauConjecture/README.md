@@ -20,7 +20,7 @@ $\alpha_k(a^p,b^q)=\min(pa+qb,\ p(a-b)+kb,\ ka,\ kp+qb,\ k(p+b),\ k(p+q))$.
 `block_lemma` reduces a tableau of a shape cut into rectangular blocks to per-colour block
 counts with row and column budgets, and `koenig_matrix_decomp` (König's edge-colouring theorem
 for bipartite multigraphs, proved from Hall's theorem) realizes the counts.
-[Experiment and analytic proof](../../experiments/latin-tableau-conjecture/README.md)
+Experiment and analytic proof (previously in the removed `experiments/latin-tableau-conjecture` directory)
 
 ## Verification
 

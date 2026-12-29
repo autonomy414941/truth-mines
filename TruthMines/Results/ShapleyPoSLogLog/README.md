@@ -2,7 +2,7 @@
 
 ## Problem and Prior Art
 
-In an undirected Shapley network design game (`TruthMines.ShapleyNetworkDesignPoS.ShapleyNetworkGame`,
+In an undirected Shapley network design game (`TruthMines.Results.ShapleyNetworkDesignPoS.ShapleyNetworkGame`,
 Anshelevich et al., *FOCS* 2004 / *SIAM J. Comput.* 2008), each of $n$ players connects an
 arbitrary source–destination terminal pair $(s_i, t_i)$ by a simple path in a finite simple
 undirected graph with nonnegative edge costs, splitting each used edge's cost equally among the
@@ -24,7 +24,7 @@ Kawase and Makino (*Theor. Comput. Sci.* 482 (2013),
 `https://doi.org/10.1016/j.tcs.2013.02.031`; technical report METR 2011-38, Theorem 18) proved an
 $\Omega(\sqrt{\log \log n})$ lower bound in the number of players, and Huang and Yuan
 (`arXiv:2612.04364`, §6) reported that bound and highlighted the gap to $O(\log \log n)$.
-This repository's merged PR #724 (`TruthMines.BroadcastPotential.potentialOptimal_lower`)
+This repository's merged PR #724 (`TruthMines.Results.BroadcastPotential.potentialOptimal_lower`)
 subsequently raised the potential-optimal lower bound to $\Omega(\log \log n / \log \log \log n)$
 on the same `ShapleyNetworkGame` interface. For the ordinary price of stability over all pure Nash
 equilibria, the best known lower bound for general terminal pairs remains a constant.
@@ -47,7 +47,7 @@ general undirected `ShapleyNetworkGame` with $n$ players and arbitrary terminal 
 
 This improves Mamageishvili's $O((\log \log n)^2)$ bound for general undirected Shapley network
 design games to $O(\log \log n)$, matching this repository's potential-minimizer lower bound
-(`TruthMines.BroadcastPotential.potentialOptimal_lower`, PR #724) up to a $\log \log \log n$ factor.
+(`TruthMines.Results.BroadcastPotential.potentialOptimal_lower`, PR #724) up to a $\log \log \log n$ factor.
 
 ## Proof Architecture
 

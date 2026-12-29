@@ -1,4 +1,4 @@
-# Six-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.UnitDistanceDensity6D`)
+# Six-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.Results.UnitDistanceDensity6D`)
 
 Pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proof of a strict upper-bound improvement on the maximum centered-cube upper density $m_1(\mathbb{R}^6)$ of Lebesgue-measurable unit-distance-avoiding subsets of $\mathbb{R}^6$, together with the corresponding measurable chromatic number lower bound $\chi_m(\mathbb{R}^6) \ge 55$:
 
@@ -12,7 +12,7 @@ $$m_1(\mathbb{R}^6) \le \frac{911}{50000} = 0.01822 < \frac{1}{54} \approx 0.018
 | DeCorte–de Oliveira Filho–Vallentin (2022) | $0.04503250$ | $\ge 23$ | Spherical-average LP + subgraph cuts |
 | James Davies (Oct 8, 2026, `arXiv:2610.12301`) | $0.019296807$ | $\chi(\mathbb{R}^6) = \chi_m(\mathbb{R}^6) \ge 52$ | Rational Cayley obstruction + LP |
 | Carson Crocker (Oct 18, 2026, Zenodo `10.5281/zenodo.23452776`) | $\frac{185945219961}{10^{13}} \approx 0.018594522$ | $\ge 54$ | Unformalized C/Arb ball-arithmetic LP |
-| **This formalization (`TruthMines.UnitDistanceDensity6D`)** | **$\frac{911}{50000} = 0.01822$** | **$\ge 55$** | **2D planar hypermetric cuts + two-rung radial ladder, pure-kernel Lean 4 (`decide +kernel`)** |
+| **This formalization (`TruthMines.Results.UnitDistanceDensity6D`)** | **$\frac{911}{50000} = 0.01822$** | **$\ge 55$** | **2D planar hypermetric cuts + two-rung radial ladder, pure-kernel Lean 4 (`decide +kernel`)** |
 
 *(Lower bound reference: placing open balls of radius $1/2$ at the centers of the $E_6$ root-lattice sphere packing gives $m_1(\mathbb{R}^6) \ge 2^{-6}\Delta_6(E_6) = \frac{\pi^3}{5376\sqrt{3}} \approx 0.0033326$.)*
 

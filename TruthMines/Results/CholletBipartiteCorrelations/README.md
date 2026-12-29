@@ -1,7 +1,7 @@
 # Strong self-conjugate permanent inequality for bipartite supports
 
 This directory formalizes
-[`experiments/chollet-bipartite-correlations`](../../../experiments/chollet-bipartite-correlations/README.md)
+`experiments/chollet-bipartite-correlations` (removed from the repository)
 in Lean 4 over Mathlib's `Matrix.permanent`, `Matrix.PosSemidef`, `Matrix.hadamard`, and
 `SimpleGraph.IsBipartite`.
 

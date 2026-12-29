@@ -29,7 +29,7 @@ This proves uniform convergence in the setting of
 [Glazyrin–Park, Conjecture 5.1](https://arxiv.org/pdf/1901.06096#page=9).
 Glazyrin–Park's Theorem 4.2 gives the planar interval up to $1.3$ for all quotients.
 The earlier [fixed-dimension estimate](Main.lean) required $N>16384d^4$ and had
-dimension-dependent constants. See the [literature comparison](../../experiments/repeated-frame-minimizers/sources.md)
+dimension-dependent constants. See the literature comparison (previously in the removed `experiments/repeated-frame-minimizers` directory)
 for the divisible case, $N=d+1$, and earlier planar results and claims.
 
 ### What remains of quotient dependence
@@ -70,7 +70,7 @@ axes with a balanced basis.
 
 ## Earlier fixed-dimension estimates
 
-The original formalization of [the experiment](../../experiments/repeated-frame-minimizers/README.md)
+The original formalization of the experiment (previously in the removed `experiments/repeated-frame-minimizers` directory)
 also gives a quantitative energy improvement from a simplex construction.
 
 > Fix `𝔽 = ℝ` or `ℂ`, `d ≥ 2`, and `N = k d + r` with `0 ≤ r < d`. For `X = (x_i)_{i=1}^N` on the unit sphere of `𝔽^d`, put

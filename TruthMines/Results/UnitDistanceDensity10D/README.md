@@ -1,4 +1,4 @@
-# Ten-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.UnitDistanceDensity10D`)
+# Ten-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.Results.UnitDistanceDensity10D`)
 
 Pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proof of a strict upper-bound improvement on the maximum centered-cube upper density $m_1(\mathbb{R}^{10})$ of Lebesgue-measurable unit-distance-avoiding subsets of $\mathbb{R}^{10}$, together with the corresponding measurable chromatic number lower bound $\chi_m(\mathbb{R}^{10}) \ge 760$:
 
@@ -12,7 +12,7 @@ $$m_1(\mathbb{R}^{10}) \le \frac{527}{400000} = 0.0013175 < \frac{1}{759} \appro
 | Bachoc–Passuello–Thiery (2015, `arXiv:1401.6140`) | $0.0121426$ | $\ge 83$ | Spherical-average SDP + $K_3$ constraints |
 | James Davies (Oct 8, 2026, `arXiv:2610.12301`) | $0.0013718654$ | $\chi(\mathbb{R}^{10}) = \chi_m(\mathbb{R}^{10}) \ge 729$ | Rational Cayley obstruction + LP |
 | Carson Crocker (Oct 18, 2026, Zenodo `10.5281/zenodo.23452776`) | $\frac{6619951203}{5 \times 10^{12}} \approx 0.0013239902$ | $\ge 756$ | Unformalized C/Arb ball-arithmetic LP (4 radial rungs) |
-| **This formalization (`TruthMines.UnitDistanceDensity10D`)** | **$\frac{527}{400000} = 0.0013175$** | **$\ge 760$** | **Four-rung Bessel scale-derivative ladder $(\Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 8 dyadic hypermetric cuts, pure-kernel Lean 4 (`decide +kernel`)** |
+| **This formalization (`TruthMines.Results.UnitDistanceDensity10D`)** | **$\frac{527}{400000} = 0.0013175$** | **$\ge 760$** | **Four-rung Bessel scale-derivative ladder $(\Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 8 dyadic hypermetric cuts, pure-kernel Lean 4 (`decide +kernel`)** |
 
 *(Lower bound reference: placing open balls of radius $1/2$ at the centers of M. R. Best's 1980 non-lattice binary-code packing $P_{10c}$ of center density $5/128$ gives $m_1(\mathbb{R}^{10}) \ge 2^{-10}\Delta_{10}(P_{10c}) = \frac{\pi^5}{3145728} \approx 0.00009728$.)*
 

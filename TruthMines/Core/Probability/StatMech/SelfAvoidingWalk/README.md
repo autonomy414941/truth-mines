@@ -4,7 +4,7 @@
 
 This directory covers a part of Target 3 (*Critical scaling limits & Loewner evolution*) of the
 approved `lattice-statmech-critical` foundation track in
-[`FOUNDATIONS.md`](../../../FOUNDATIONS.md): Smirnov's parafermionic observable, one of the
+[`Core/README.md`](../../../README.md): Smirnov's parafermionic observable, one of the
 "classical 2D critical observables" of that target. The declarations are in
 `TruthMines.Core.Probability.StatMech.SelfAvoidingWalk`, a part of the namespace of the track. The
 theorems are classical, and no new result is claimed.

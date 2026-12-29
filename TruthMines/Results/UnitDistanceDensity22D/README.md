@@ -20,7 +20,7 @@ This strictly improves both Carson Crocker's October 18, 2026 record ($m_1(\math
 | L. I. Bogolyubsky & A. M. Raigorodskii (2019) | Finite unit-distance subgraph independence ratio (*Math. Notes* **105**, 180–203; $\alpha$, distinct from $m_1$) | $\alpha(\mathbb{R}^{22}) \le 0.00722395$ | $\chi(\mathbb{R}^{22}) \ge 139$ |
 | J. Davies (Oct 8, 2026) | Shell-derivative spectral LP (`arXiv:2610.12301`, Table 1) | $\le 3.3140690 \times 10^{-7}$ | $\chi(\mathbb{R}^{22}) = \chi_m(\mathbb{R}^{22}) \ge 3{,}017{,}439$ |
 | C. Crocker (Oct 18, 2026) | Small-scale triangle-inequality cuts + shell-derivative LP (`doi:10.5281/zenodo.23452776`, Table 2 & `cert_R22.json`) | $\le \dfrac{1643609}{5 \times 10^{12}} = 3.287218 \times 10^{-7}$ | $\ge 3{,}042{,}087$ |
-| **This package (`TruthMines.UnitDistanceDensity22D`)** | **11-rung even spherical Bessel ladder $(\Omega_{22}, \Omega_{20}, \dots, \Omega_4, J_2)$ + 2 dyadic collinear $b=(1,-1,1)$ hypermetric cuts (`(1/128, 3/128)` and `(1/64, 1/64)`), pure-kernel verified** | **$\le \dfrac{327}{1{,}000{,}000{,}000} = 3.27 \times 10^{-7}$** | **$\ge 3{,}058{,}104$** |
+| **This package (`TruthMines.Results.UnitDistanceDensity22D`)** | **11-rung even spherical Bessel ladder $(\Omega_{22}, \Omega_{20}, \dots, \Omega_4, J_2)$ + 2 dyadic collinear $b=(1,-1,1)$ hypermetric cuts (`(1/128, 3/128)` and `(1/64, 1/64)`), pure-kernel verified** | **$\le \dfrac{327}{1{,}000{,}000{,}000} = 3.27 \times 10^{-7}$** | **$\ge 3{,}058{,}104$** |
 
 ## Proof Architecture
 

@@ -3,7 +3,7 @@
 ## Scope and track alignment
 
 This directory belongs to Target 3 (*Critical scaling limits & Loewner evolution*) of the approved
-`lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../../FOUNDATIONS.md). Its
+`lattice-statmech-critical` foundation track in [`Core/README.md`](../../../README.md). Its
 declarations are in `TruthMines.Core.Probability.StatMech.TriangularLattice`, a part of the
 namespace of the track, because the bond percolation files use some of the same short names. It
 proves Cardy's formula for site percolation at `p = 1 / 2` on the triangular lattice, for the

@@ -4,7 +4,7 @@
 
 This directory covers continuous pair potentials in Target 2 (*DLR Gibbs measures & cluster
 expansions*) of the approved `lattice-statmech-critical` foundation track in
-[`FOUNDATIONS.md`](../../../FOUNDATIONS.md), under the namespace
+[`Core/README.md`](../../../README.md), under the namespace
 `TruthMines.Core.Probability.StatMech.ContinuousGas`: the theorem of Penrose and Ruelle on the
 convergence of Mayer's expansion for classical gases with a stable and regular pair potential, with
 the pressure and the correlation functions in infinite volume, and its application to potentials of

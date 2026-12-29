@@ -1,4 +1,4 @@
-# Sixteen-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.UnitDistanceDensity16D`)
+# Sixteen-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.Results.UnitDistanceDensity16D`)
 
 Pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proof of a strict upper-bound improvement on the maximum centered-cube upper density $m_1(\mathbb{R}^{16})$ of Lebesgue-measurable unit-distance-avoiding subsets of $\mathbb{R}^{16}$ (the Barnes–Wall lattice dimension $d = 16$), together with the corresponding measurable chromatic number lower bound $\chi_m(\mathbb{R}^{16}) \ge 45046$:
 
@@ -11,7 +11,7 @@ $$m_1(\mathbb{R}^{16}) \le \frac{111}{5000000} = 0.0000222 < \frac{1}{45045} \ap
 | Larman–Rogers (1972) / Frankl–Wilson (1981) | Explicit finite configurations | $\chi(\mathbb{R}^{16}) \ge 137$ | Finite intersection-avoiding hypergraph |
 | James Davies (Oct 8, 2026, `arXiv:2610.12301`) | $0.000024066521$ | $\chi(\mathbb{R}^{16}) = \chi_m(\mathbb{R}^{16}) \ge 41552$ | Rational Cayley obstruction + LP |
 | Carson Crocker (Oct 18, 2026, Zenodo `10.5281/zenodo.23452776`, Section 4) | $\frac{223081451}{10^{13}} = 0.0000223081451$ | $\ge 44827$ | Unformalized Arb ball-arithmetic LP (`cert_R16.json`, 3 symmetric midpoint cuts; checker C not run to completion) |
-| **This formalization (`TruthMines.UnitDistanceDensity16D`)** | **$\frac{111}{5000000} = 0.0000222$** | **$\ge 45046$** | **Seven-rung Bessel scale-derivative ladder $(\Omega_{16}, \Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 3 asymmetric/symmetric dyadic hypermetric cuts across 9 rational radii, pure-kernel Lean 4 (`decide +kernel`)** |
+| **This formalization (`TruthMines.Results.UnitDistanceDensity16D`)** | **$\frac{111}{5000000} = 0.0000222$** | **$\ge 45046$** | **Seven-rung Bessel scale-derivative ladder $(\Omega_{16}, \Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 3 asymmetric/symmetric dyadic hypermetric cuts across 9 rational radii, pure-kernel Lean 4 (`decide +kernel`)** |
 
 *(Lower bound reference: placing open balls of radius $1/2$ at the centers of the 16D Barnes–Wall lattice sphere packing $\Lambda_{16}$ of packing density $\Delta_{16}(\Lambda_{16}) = \pi^8 / (16 \cdot 8!) = \pi^8 / 645120 \approx 0.0147082$ gives $m_1(\mathbb{R}^{16}) \ge 2^{-16}\Delta_{16}(\Lambda_{16}) = \frac{\pi^8}{42278584320} \approx 2.24429 \times 10^{-7}$.)*
 

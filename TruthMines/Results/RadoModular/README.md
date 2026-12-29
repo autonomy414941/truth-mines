@@ -43,7 +43,7 @@ than the smaller of the least indices of `x` and `y`, which contradicts the pari
 
 The mathematics, the programs that check small cases, and the reduction of the original question
 for `x + y = c z` to a question about a compact group are in
-[experiments/rado-modular-analogue](../../../experiments/rado-modular-analogue/SHIFT-MODEL.md).
+`experiments/rado-modular-analogue` (removed from the repository).
 For `b₁ = b₂ = 1` that file gives `p + 4` colours; the Lean statement has `3 p - 2`.
 
 ## Prior work
@@ -51,5 +51,5 @@ For `b₁ = b₂ = 1` that file gives `p + 4` colours; the Lean statement has `3
 A search on 2026-12-01 (arXiv, OpenAlex, GitHub, formal-conjectures, Palomar, lefttosolve) for the
 modular statement and for a finite-field or fixed-characteristic form found the two partial results
 on the modular statement recorded in
-[the experiment's prior-work report](../../../experiments/rado-modular-analogue/prior-work.md) and
+the experiment's prior-work report (previously in the removed `experiments/rado-modular-analogue` directory) and
 nothing on fixed characteristic. A search that finds nothing does not prove novelty.

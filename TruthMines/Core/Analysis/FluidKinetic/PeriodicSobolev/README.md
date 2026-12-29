@@ -1,7 +1,7 @@
 # Periodic Sobolev Spaces and Leray–Helmholtz Projection
 
 Shared Foundation infrastructure (namespace `TruthMines.Core.Analysis.FluidKinetic`) for Track 10
-(`fluid-kinetic-pde`, item 1) of [FOUNDATIONS.md](../../../FOUNDATIONS.md), built directly on
+(`fluid-kinetic-pde`, item 1) of [Core/README.md](../../../README.md), built directly on
 Mathlib's `AddCircleMulti` (`UnitAddTorus`, `mFourierCoeff`), `Lp`, `lp`, `CompactOperator`, and
 `SmoothSeries`, together with `TruthMines.Core.EuclideanPeriodization` (`Space`, `torusProj`, and
 scoped `UnitAddCircle` Haar/probability measure instances), `TruthMines.Core.TorusSpectralDual`

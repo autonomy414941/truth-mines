@@ -191,7 +191,7 @@ From the repository root, run the following with the normal project dependencies
 ~~~bash
 lake build TruthMines.Results.SpherePackingArc.Main
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-    TruthMines/SpherePackingArc/*.lean TruthMines/SpherePackingArc/PengWu/*.lean
+    TruthMines/Results/SpherePackingArc/*.lean TruthMines/Results/SpherePackingArc/PengWu/*.lean
 ~~~
 
 The final declarations are `SpherePackingArc.unrestricted` and `SpherePackingArc.strict_exponent`. The latter depends on the former. To inspect them in Lean after building the target, use the following commands in a separate Lean file.

@@ -13,7 +13,7 @@ Dirichlet Laplacian spectrum `S : DirichletFirst3Spectrum Ω`.
 ## Relationship to Prior Art ([`PRIOR_ART.md`](PRIOR_ART.md))
 
 See [`PRIOR_ART.md`](PRIOR_ART.md) for the complete historical progression (Payne–Pólya–Weinberger
-1955/1956 $\le 6$ through Chen–Zheng 2011 $\le 5.3507$ and `TruthMines.DirichletEigenvalueRatioBounds`
+1955/1956 $\le 6$ through Chen–Zheng 2011 $\le 5.3507$ and `TruthMines.Results.DirichletEigenvalueRatioBounds`
 $< 5.2742$) and detailed comparison against adjacent 2026 preprints:
 
 * **Consecutive eigenvalue ratios — Huang–Song–Zhou–Zou (`arXiv:2611.40467`, *"On the planar

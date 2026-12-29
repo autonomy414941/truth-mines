@@ -1,4 +1,4 @@
-# Eighteen-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.UnitDistanceDensity18D`)
+# Eighteen-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.Results.UnitDistanceDensity18D`)
 
 Pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proof of a strict upper-bound improvement on the maximum centered-cube upper density $m_1(\mathbb{R}^{18})$ of Lebesgue-measurable unit-distance-avoiding subsets of $\mathbb{R}^{18}$, together with the corresponding measurable chromatic number lower bound $\chi_m(\mathbb{R}^{18}) \ge 181160$:
 
@@ -11,7 +11,7 @@ $$m_1(\mathbb{R}^{18}) \le \frac{69}{12500000} = 0.00000552 < \frac{1}{181159} \
 | Bachoc–Passuello–Thiery (2015, `arXiv:1401.6140`) | $0.00084949$ | $\chi_m(\mathbb{R}^{18}) \ge 1178$ | Spectral Bessel LP without finite-point cuts |
 | James Davies (Oct 8, 2026, `arXiv:2610.12301`) | $5.6103486 \times 10^{-6}$ | $\chi(\mathbb{R}^{18}) = \chi_m(\mathbb{R}^{18}) \ge 178243$ | Rational Cayley obstruction + LP |
 | Carson Crocker (Oct 18, 2026, Zenodo `10.5281/zenodo.23452776`, Table 2) | $\frac{13866697}{25 \cdot 10^{11}} = 0.0000055466788$ | $\ge 180289$ | Unformalized numerical certificate (`cert_R18.json`, 1 symmetric midpoint cut; heuristic checkers A & B only — rigorous Arb interval checker C not run) |
-| **This formalization (`TruthMines.UnitDistanceDensity18D`)** | **$\frac{69}{12500000} = 0.00000552$** | **$\ge 181160$** | **Eight-rung Bessel scale-derivative ladder $(\Omega_{18}, \Omega_{16}, \Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 3 symmetric/asymmetric dyadic hypermetric cuts across 8 rational radii, $2^{37}$-scale pure-kernel Lean 4 (`decide +kernel`)** |
+| **This formalization (`TruthMines.Results.UnitDistanceDensity18D`)** | **$\frac{69}{12500000} = 0.00000552$** | **$\ge 181160$** | **Eight-rung Bessel scale-derivative ladder $(\Omega_{18}, \Omega_{16}, \Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 3 symmetric/asymmetric dyadic hypermetric cuts across 8 rational radii, $2^{37}$-scale pure-kernel Lean 4 (`decide +kernel`)** |
 
 *(Lower bound reference: placing open balls of radius $1/2$ at the centers of the 18D Conway–Sloane laminated lattice sphere packing $\Lambda_{18}$ of center density $\delta(\Lambda_{18}) = 1 / (8\sqrt{3})$ and packing density $\Delta_{18}(\Lambda_{18}) = \frac{\pi^9}{9! \cdot 8\sqrt{3}} = \frac{\pi^9}{2903040\sqrt{3}} \approx 0.0059283$ gives $m_1(\mathbb{R}^{18}) \ge 2^{-18}\Delta_{18}(\Lambda_{18}) = \frac{\pi^9}{761012879360\sqrt{3}} \approx 2.26146 \times 10^{-8}$.)*
 

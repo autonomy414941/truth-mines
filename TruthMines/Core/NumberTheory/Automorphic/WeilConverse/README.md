@@ -1,7 +1,7 @@
 # Weil's primitive-twist converse theorem
 
 **Theorem.** This foundation for the approved
-[GL(n) automorphic, converse-theorem stage](../../../FOUNDATIONS.md) proves
+[Core/README.md](../../../README.md) (formerly GL(n) automorphic, converse-theorem stage) proves
 `weil_primitive_twist_converse : WeilPrimitiveTwistConverse` in
 [`Theorem.lean`](Theorem.lean), with the full statement in [`Basic.lean`](Basic.lean).
 This classical theorem concerns arbitrary level $N$ over
