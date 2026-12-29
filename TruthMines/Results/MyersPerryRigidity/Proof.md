@@ -1,76 +1,126 @@
-# Smooth rigidity near rotating five-dimensional Myers–Perry
+# Smooth rigidity near a fixed rotating subextremal five-dimensional Myers–Perry exterior
 
-## Scope and comparison
+## Statement and scope
 
-[Solution.lean](Solution.lean) proves `smoothRigidity`, the assertion
-`Claim.smoothRigidity` from [Statement.lean](Statement.lean).
-Fix a,b with 0<a²+b² and a²b²<1. There exists one ε>0
-such that every smooth stationary vacuum metric in the comparison
-class with null boundary r=1 has a smooth isometric circle action
-on **all of r>1**, commuting with time translations. The lifted
-action has common period group exactly ℤ. Individual points may
-have larger stabilizers.
+For every a,b with 0<a²+b² and a²b²<1, sufficiently close smooth
+stationary vacuum metrics in a fixed stationary chart admit an
+effective isometric circle action on **all of r>1**, commuting with
+time translations. The tolerance ε>0 may depend on the pair. The
+vacuum metric must be defined on both sides of the null surface
+r=1. The action is asserted on the open exterior.
 
-Here `StationaryVacuum` requires a time-translation invariant open
-domain containing r≥1. The metric is smooth, stationary, symmetric
-and Ricci flat on that domain. Negative determinant and positivity
-on the four-dimensional spatial subspace imply Lorentz signature.
-The single boundary condition is g⁻¹(dr,dr)=0 at r=1.
+[Solution.lean](Solution.lean) proves `smoothRigidity` with the exact
+type `Claim.smoothRigidity` from [Statement.lean](Statement.lean).
 
-The bounds are absolute componentwise differences in the given
-coordinates, all strictly less than ε. They compare the metric
-for r≥1, its first derivatives through r=2+μ and its second
-derivatives through r=2, where μ=(1+a²)(1+b²). The choice of ε
-precedes the perturbed metric, its domain and all collar widths.
-`reference_witness` proves joint satisfiability with g equal to
-the reference and U={r>0} for every positive tolerance.
+* `StationaryVacuum` requires a time-translation invariant open domain
+  containing r≥1 and a smooth, stationary, symmetric Ricci-flat metric
+  on it. Negative determinant and positivity on the four-dimensional
+  spatial subspace give Lorentz signature. The boundary condition
+  is g⁻¹(dr,dr)=0 at r=1.
+* `Close` requires absolute componentwise differences strictly below ε.
+  It tests the metric on r≥1, its first derivatives through r=2+μ
+  and its second derivatives through r=2, where μ=(1+a²)(1+b²).
+  The choice of ε precedes g, its domain and every collar width.
+  For every ε>0, `reference_nearby` gives a neighborhood of the
+  target spin pair in which both metric predicates hold.
+* `Rotation` requires a smooth real action with common kernel exactly
+  ℤ. Individual points may have larger stabilizers. The action is
+  effective even modulo time translations. Indeed, F(t,x)=shift(s,x)
+  would imply F(nt,x)=shift(ns,x) for every natural n. The left side
+  has bounded time coordinate by continuity and periodicity, so s=0.
+  The asserted circle acts on r>1. Extension to r=1, periodicity
+  of the normalized horizon generator and a decomposition of T into
+  that generator and rotations lie outside the public claim.
 
-Fix the scale by setting the outer radius to one. The comparison
-assumes a single stationary chart covering the whole exterior and a
-two-sided neighborhood of the horizon, taking T to time translation
-and the horizon to r=1. Pull the action back through that chart.
-The result applies in particular to asymptotically flat vacuum black
-holes admitting such a comparison.
-It requires no definition of infinity or global causal characterization of
-the null cylinder. It gives no classification or existence of nonsymmetric
-perturbations. Smallness is relative to each fixed rotating subextremal
-member, with no uniformity at extremality or zero spin.
+Set the outer radius to one. The comparison assumes a single chart
+covering the whole exterior and a two-sided neighborhood of the
+horizon, taking T to time translation and the horizon to r=1.
+For an asymptotically flat vacuum black hole admitting such a
+comparison, pull the action back through that chart. The theorem
+does not construct the chart or characterize the null surface as
+an event horizon. The result leaves classification and the
+existence of nonsymmetric perturbations open. There is no uniformity
+asserted at extremality or zero spin. General smooth higher-dimensional
+rigidity remains open.
+
+### Where to check the proof
+
+| Step | Lean entry point | Role |
+| --- | --- | --- |
+| Reference family | [ReferenceWitness](ReferenceWitness.lean) · `reference_nearby` | Classical metric, verified through the axes and on the unbounded end |
+| Uniform comparison | [ReferenceLimit](ReferenceLimit.lean) · `Ref.divided_limit`, [RadialGeometry](RadialGeometry.lean) · `Comparison.full_geometry` | Perturbative step on collapsing cones |
+| Total geodesy | [RadialGeometry](RadialGeometry.lean) · `Comparison.total_geodesy` | Optical identity and stationary flux in the given chart |
+| Horizon jets | [JetCorner](JetCorner.lean) · `Tube.Affine.Factor.recursion`, [NormalReduction](NormalReduction.lean) · `normalJets` | Nondegenerate transport in ambient coordinates |
+| Exterior germ | [ShellCarleman](ShellCarleman.lean) · `Multiplier.Horizon.carleman`, [HorizonGerm](HorizonGerm.lean) · `germ_of_gauge` | Singular estimate on the whole section |
+| Period selection | [PeriodicConstruction](PeriodicConstruction.lean) · `periodicGerm` | Correct near returns on the real time cover |
+| Regular continuation | [RegularShell](RegularShell.lean) · `shell` | Strict conditional extension adapted to full bands |
+| Global action | [CompleteFlow](CompleteFlow.lean) · `Flow.complete`, [PeriodPropagation](PeriodPropagation.lean) · `Rigid.Preserves.global_identity`, [Solution](Solution.lean) · `smoothRigidity` | Preserve the exact period without radial invariance |
+
+[Analysis.md](Analysis.md) gives the horizon and continuation proofs.
+The intermediate goals in the code have proofs inside this package.
 
 ### Relation to higher-dimensional Hawking rigidity
 
-The external question is whether the rotational symmetry theorem
-for stationary black holes in higher dimensions holds for smooth
-metrics without analyticity. See the discussion for Einstein gravity
-in [Hollands–Ishibashi–Reall, pp. 25–26](https://arxiv.org/pdf/2212.06554#page=26).
-This result treats a perturbative five-dimensional class.
-[Hollands–Ishibashi–Wald, Thm 2](https://arxiv.org/abs/gr-qc/0605106)
-use analyticity for higher-dimensional exterior rigidity.
-[Alexakis–Ionescu–Klainerman](https://arxiv.org/abs/0904.0982)
-treat perturbations of four-dimensional Kerr. The recent manuscripts by
-[Radu](https://arxiv.org/abs/2609.23872),
+Does rotational symmetry persist for smooth stationary black holes in
+higher dimensions without analyticity? See the discussion for Einstein
+gravity in [Hollands–Ishibashi–Reall, pp. 25–26](https://arxiv.org/pdf/2212.06554#page=26).
+Here is the comparison of hypotheses relevant to that question.
+
+| Result | Setting | Geometric input | Conclusion |
+| --- | --- | --- | --- |
+| [Hollands–Ishibashi–Wald, Thm 2](https://arxiv.org/pdf/gr-qc/0605106#page=15) | Analytic, higher dimensions | Asymptotically flat, rotating analytic horizon, compact section, nonzero surface gravity | Commuting periodic fields on horizon and exterior, with generator decomposition |
+| [Petersen, Thm 1.23 and Remark 1.24](https://arxiv.org/pdf/1903.09135#page=11) | Smooth, arbitrary dimension | Asymptotically flat, Assumption 1.20, surface gravity normalizable to a nonzero constant | Killing generator near the event horizon |
+| [Ionescu–Klainerman, Thm 2.4](https://arxiv.org/pdf/1501.01587#page=6) | Smooth, general dimension | Existing commuting Killing field on one side, strict T-null convexity | Local extension preserving commutation |
+| [Alexakis–Ionescu–Klainerman, Main Theorem](https://arxiv.org/abs/0904.0982) | Smooth, four dimensions | Asymptotically flat, global regularity, bifurcate horizon, small Mars–Simon tensor | Exterior Kerr isometry |
+| Here | Smooth, five dimensions | Stationary chart, two-sided vacuum, null cylinder, comparison to a fixed rotating subextremal member | One effective isometric circle on the entire open exterior |
+
+**Why a fixed shell leaves a gap.** Compactness on each shell
+1+δ≤r≤R allows a comparison tolerance depending on δ. The width
+of a given metric's Killing collar is known only after choosing the
+metric. Its width may be smaller than δ, and shrinking δ afterwards
+could invalidate that tolerance. At r=1 the undivided Hessian
+vanishes on tangents and the null test cone collapses to a line.
+The proof factors r−1 for the reference before restricting
+to the moving cones. On their limiting line the divided value is
+−2(1−a²b²)²(X⁰/μ)². Total geodesy and radial derivative control
+recover the same factor in the perturbation error. This gives one
+tolerance for every level, independently of the eventual collar
+width. Section 2 gives the order of choices.
+
+**Local inputs.** Petersen already gives local smooth rigidity in
+arbitrary dimension, and his Lemma 3.1 supplies total geodesy in that
+setting. Here the metric has no prescribed falloff at infinity.
+The hypotheses supply neither the global causal conditions of his
+Assumption 1.20 nor the identification of the cylinder as an event
+horizon. Even after proving normalization we cannot simply invoke
+that theorem. The stationary flux and the construction of the
+exterior germ in [Analysis.md](Analysis.md) give a self-contained
+route under the stated chart hypotheses. The classical local
+mechanism and the conditional extension theorem are background.
+
+**Exact backgrounds.** [Novo](https://arxiv.org/abs/2411.02511)
+studies radial binding. [Peters, Thm 1.2](https://arxiv.org/abs/2610.33812)
+studies normally hyperbolic trapping for the exact subextremal family.
+[Page 8](https://arxiv.org/pdf/2610.33812#page=8) explains an obstacle
+to perturbing the Price law result. Our estimate concerns null
+directions orthogonal to T. It implies no decay or stability theorem
+for general trapping. Theorem 1(a) of a
+[public submission](https://github.com/OpenRSI-Foundation/physics-commons/issues/12721)
+concerns zero-energy null vectors also orthogonal to a rotation Z
+on exact Myers–Perry. It includes linear mode results and was open
+with changes requested and no checker on 2026-12-29. Our
+`strictLevel` tests **all nonzero** null vectors with g(X,T)=0 and dr(X)=0
+without any given rotation or extra angular orthogonality. We claim
+no novelty for an exact-family sign in isolation.
+
+The comparison above concerns statements. The recent manuscripts by
+[Radu on nontrapping](https://arxiv.org/abs/2609.23872),
+[Radu on small ADM angular momentum](https://arxiv.org/abs/2610.09729),
 [Huang, Li, Li and Zhu](https://arxiv.org/abs/2611.16853) and
-[Alexakis](https://arxiv.org/abs/2612.32747) concern four dimensions.
-[Petersen, Thm 1.23 and Remark 1.24](https://arxiv.org/pdf/1903.09135#page=11)
-already gives smooth local event-horizon rigidity in arbitrary dimension
-under additional global hypotheses and normalizable nonzero surface
-gravity. His Lemma 3.1 gives total geodesy.
-[Ionescu–Klainerman, Thm 2.4](https://arxiv.org/abs/1501.01587)
-give smooth conditional continuation in general dimension.
-
-For geodesics of the exact family compare
-[Novo](https://arxiv.org/abs/2411.02511) on radial binding and
-[Peters, Thm 1.2](https://arxiv.org/abs/2610.33812) on normally
-hyperbolic trapping. A [public submission on stationary zero-energy
-orbits](https://github.com/OpenRSI-Foundation/physics-commons/issues/12721)
-also treats the exact family. It was open with changes requested and
-no checker as of 2026-12-29. We claim no novelty for the exact sign
-in isolation or for the local rigidity mechanism.
-
-The step that connects local and global rigidity here is uniform
-persistence of the strict stationary turning sign on moving null
-cones all the way down to their collapse at the horizon. The
-symmetry is selected near the horizon before continuation. The
-proof uses neither asymptotic mass nor derivative bounds at infinity.
+[Alexakis](https://arxiv.org/abs/2612.32747) concern four-dimensional
+black hole rigidity. The five-dimensional example on
+[Alexakis, p. 69](https://arxiv.org/pdf/2612.32747#page=69) uses
+dimensional reduction. We have not independently verified those proofs.
 
 ## 1. Reference and strict radial sign
 
@@ -89,8 +139,8 @@ rank-one update of the flat form, give regular signature through the axes.
 [ReferenceWitness.lean](ReferenceWitness.lean) proves satisfiability.
 `reference_stationaryVacuum` gives all ten fields for
 `reference a b` on {r>0} for every real a,b. `reference_witness` adds
-the exact `Close` hypothesis for every positive tolerance. The proof
-does not use subextremality. Here is the route through the modules.
+the exact `Close` hypothesis for every positive tolerance.
+Subextremality is unnecessary for these checks.
 
 * ReferenceData proves the Cartesian identities, including Dᵢr=nᵢ
   (zero for i=0), and completes squares separately in each plane.
@@ -121,6 +171,38 @@ does not use subextremality. Here is the route through the modules.
 The separate exact check in `checks/reference.py` works in (t,r,z,φ,ψ),
 calls z `s`, and checks all 25 ordered contractions over ℤ[r,z,a,b].
 It is independent of the Lean proof.
+
+### The comparison class contains different metrics
+
+The self-comparison `reference_witness` follows from a stronger
+statement. For **every** pair a,b and ε>0, `reference_nearby`
+gives `StationaryVacuum` on r>0 and the exact `Close` predicate
+with target a,b for all pairs in a neighborhood of a,b. The shell
+endpoints stay fixed at the target values.
+
+[ReferenceFamily.lean](ReferenceFamily.lean) proves the uniformity.
+Use w=1/r and the spatial direction n with zero time component.
+The entries are smooth functions of (w,n,a,b) even at w=0. Indeed,
+r dn is polynomial in n, the spin form has a factor w, and
+
+    μ/Σ = μ w² / (1+w²(a²|n₃₄|²+b²|n₁₂|²)).
+
+The two coefficients of the quadratic terms in r dn are 1+a²w²
+and 1+b²w². For a Cartesian partial ∂ᵢ the derivatives of w and
+the spatial components of n are −nᵢw² and w(δᵢⱼ−nᵢnⱼ). Thus
+the same smooth representation applies to first and second partials.
+Take a common parameter neighborhood by compactness of [0,1]×S³
+and finiteness of the indices. This suffices even on the axes.
+
+For instance, increase |a| slightly, holding b fixed. For a rotating
+subextremal pair both strict spin inequalities persist. At the
+exterior point 2e₁ one has
+
+    g₀₀ = −1 + (1+a²)(1+b²)/(4+b²),
+
+so the new metric differs already there. This exhibits different
+members of the comparison class without assuming a branch of new
+black hole solutions.
 
 ### Cartesian sign, including the axes
 
@@ -224,7 +306,8 @@ metric-dependent germ. A common bound follows from continuity on
 compact metric data near the reference. For dr(Y)=0, |Y|≤C₂√ρ
 and tangential Hessian of operator norm ≤C₁ρ, one has
 
-    |2Hρ(Xρ,Y)+Hρ(Y,Y)| ≤ C₁(2M C₂+C₂²)ρ√ρ,    0≤ρ≤1.
+    C⋆ = C₁(2M C₂+C₂²),
+    |2Hρ(Xρ,Y)+Hρ(Y,Y)| ≤ C⋆ ρ√ρ,    0≤ρ≤1.
 
 Indeed |Xρ|≤M, dr(Xρ)=0 and ρ≤√ρ in this range.
 In particular the factor M cannot be dropped. The checked divided
@@ -382,7 +465,10 @@ uniqueness theorem for the glued fields is needed.
 ### From a global field to a global action
 
 The proof of `globalize` in Globalization.lean uses
-`Flow.global_action`. Here are the estimates and the order of dependence.
+`Flow.global_action`. The essential point is to use the period
+from `periodicGerm` twice. The invariant inner region prevents
+escape through r=1 and later detects the common kernel of the
+complete action. Here are the estimates and the order of dependence.
 
 1. Along any trajectory of Z in the exterior, both Z and T solve
    the variational equation. Killing gives constant g(Z,Z) and
