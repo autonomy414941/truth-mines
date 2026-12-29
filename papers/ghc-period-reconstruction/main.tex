@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Reconstructing complete intersections from two periods},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Reconstruction from two pole orders}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[9pt]
+{\LARGE\bfseries\color{ink}Reconstructing complete intersections\\[3pt]from two pole orders}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+\begin{abstract}
+Let a primitive rational Hodge class on a smooth hypersurface
+have a complete intersection period ideal. We give a criterion
+for it to be proportional to the primitive class of a complete
+intersection cycle. It is enough, and necessary, that the next
+period functional kill the cube of the ideal. On a hypersurface
+of even dimension at least four and degree at least three,
+apart from cubic fourfolds, this is equivalent to the lifting
+of every first-order tangent direction on the Hodge locus to
+order two. In the same range the cycle is recovered whenever
+the Hodge locus is smooth as a scheme at the given point. We
+also obtain an obstruction at positive Hodge level. The proof
+uses the conormal module, pole reduction and a determinant of
+degree zero. An example on the Fermat cubic fourfold separates
+the two criteria.
+\end{abstract}
+
+\section{The two tests}\label{s:test}
+
+Write $v=m+2$, $S=\C[x_1,\ldots,x_v]$, $S_j=0$ for $j<0$,
+and let $X=(F=0)\subset\PP^{m+1}$ be smooth of degree $d\ge3$.
+Take $1\le c\le m/2$ and put
+\[
+       N=(c+1)d-v,\qquad N\ge d .
+\]
+Thus the Hodge condition at step $c$ on primitive middle
+cohomology is a genuine restriction. For a nonzero rational
+primitive class $\gamma$ with Hodge components only in indices
+$p,q\ge c$, write
+\begin{equation}\label{e:periods}
+ \phi(P)=\int_\Gamma\frac{P\Omega}{F^{c+1}}\quad(P\in S_N),
+ \qquad
+ \psi(Q)=(c+1)\int_\Gamma\frac{Q\Omega}{F^{c+2}}
+                                    \quad(Q\in S_{N+d}).
+\end{equation}
+Here $\Gamma$ is the tube of a cycle Poincar\'e dual to $\gamma$
+and $\Omega$ is the contraction of the coordinate volume form
+with the radial vector field. Extend both functionals by zero
+in all other degrees. The normalization by $c+1$ will be useful.
+Assume $\phi\ne0$, automatic for a nonzero primitive Hodge
+class when $m=2c$. This condition selects classes meeting the
+edge $p=c$ in general. Define
+\[
+ I=\Ann\phi=\{g\in S:\phi(gP)=0\text{ for all }P\in S\},
+                  \qquad R=S/I .
+\]
+Here and below products of ideals are ordinary ideal products.
+
+\begin{thm}[Reconstruction]\label{t:main}
+Suppose $I$ is a complete intersection ideal. The following
+are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\psi(I^3)=0$.
+\item $m=2c$ and $F\in I^2$.
+\item $m=2c$ and there is a homogeneous regular sequence
+$G_1,H_1,\ldots,G_{c+1},H_{c+1}$ generating $I$, with
+$\deg G_i+\deg H_i=d$, such that
+\[
+                 F=\sum_{i=1}^{c+1}G_i H_i .
+\]
+\item $m=2c$ and $\gamma$ is a nonzero rational multiple of
+the primitive class of a $c$-dimensional complete intersection
+in $\PP^{2c+1}$ contained in $X$, of degrees less than $d$.
+\end{enumerate}
+In (iii) the cycle in (iv) may be taken to be
+$V(G_1,\ldots,G_{c+1})$. Its cohomology supplies support
+in codimension $c$ for $\gamma$, with a linear section to
+remove the ambient term.
+\end{thm}
+
+On a small simply connected open in the space of smooth
+equations, transport $\gamma$ flatly. Let $\mathcal L_c(\gamma)$
+be the analytic scheme where the transport lies in the Hodge
+filtration $F^c$. Use its period equations, including the scheme
+structure. At $m=2c$ this is the local Hodge locus. By a lift
+to order two of $P$ we mean a solution $F+tP+t^2Q$ modulo
+$t^3$ to all these equations.
+
+\begin{thm}[Second-order criterion]\label{t:jets}
+In Theorem~\ref{t:main}, if
+\begin{equation}\label{e:range}
+                      (c-1)d\ge m ,
+\end{equation}
+the four conditions are also equivalent to each of the following.
+\begin{enumerate}[label=\textup{(\roman*)},start=5]
+\item Every $P$ in the Zariski tangent space of
+$\mathcal L_c(\gamma)$ lifts to order two.
+\item $\mathcal L_c(\gamma)$ is smooth at $F$.
+\end{enumerate}
+\end{thm}
+
+\begin{cor}\label{c:ghc}
+Let $m=2c\ge4$ and $d\ge3$, excluding $(m,d)=(4,3)$.
+Every rational Hodge class with nonzero primitive part whose
+period ideal is a complete intersection and whose Hodge locus
+is smooth at the given point is algebraic. Smoothness can be
+replaced by (v). For cubic fourfolds use (i) for reconstruction
+as a single primitive complete intersection class.
+\end{cor}
+
+\begin{proof}
+The numerical conditions $N\ge d$ and \eqref{e:range} both hold
+in the stated range. Apply the theorems to the primitive part
+and add back the ambient class.
+\end{proof}
+
+For $m>2c$ under \eqref{e:range}, the hypotheses on $\phi$
+and $I$ force failure of (v). This applies, for example, at
+step two on a quintic fivefold. One can take a rational vector
+of a sub-Hodge structure in that step whose projection to the
+edge is nonzero. This conclusion is about the variation of
+the indicated vector. The corrected generalized Hodge conjecture
+concerns rational sub-Hodge structures, and a flat rational vector
+in a Hodge filtration step alone does not supply one.
+
+\paragraph{Context.}
+Reconstruction from periods was developed by Movasati and
+Sert\"oz \cite{MS}. The period ideal and deformation theory of
+a \emph{given} complete intersection cycle are classical by now.
+See Villaflor Loyola \cite{Vill}, Kloosterman
+\cite[Theorem 1.1]{Kloosterman}, and for curves also
+Cifani--Pirola--Schlesinger \cite{CPS}. Maclean \cite{Maclean}
+developed the quadratic invariant of the Noether--Lefschetz
+locus. Higher period ideals and their derivatives occur in
+Otwinowska \cite[Section 2, Proposition 1]{Otw}. The role of
+second order for fake linear cycles is treated by Duque Franco
+and Villaflor Loyola \cite{Fake}. Our direction starts with
+a class, a regular sequence for its period ideal and a test
+on the next pole order or on the period scheme. No algebraic
+cycle for the class is assumed.
+
+\section{Periods and the tangent scheme}\label{s:tangent}
+
+By Griffiths' theorem \cite{Griffiths}, vanishing of the
+periods against all numerators of pole order $c$ is the
+condition of lying in $F^c$ on the primitive part. Indeed the
+residues span $F^{m-c+1}$, and lower poles are included by
+multiplication by powers of the equation. Flat transport
+therefore gives local defining equations
+\[
+          \int_{\Gamma_{F'}}\frac{A\Omega}{(F')^c}=0,
+                      \qquad A\in S_{N-d}.
+\]
+One can use a fixed compact tube locally to differentiate.
+The tangent space is
+\begin{equation}\label{e:tangent}
+         T_F\mathcal L_c(\gamma)=I_d .
+\end{equation}
+The perfect pairings
+$R_i\times R_{N-i}\to\C$ given by $\phi$ follow directly
+from its annihilator. In particular $R$ is Artin Gorenstein
+of socle degree $N$.
+
+Write $F_k=\partial F/\partial x_k$ and $J_F=(F_1,\ldots,F_v)$.
+The two pole reduction identities we need are
+\begin{equation}\label{e:reduction}
+          J_F\subset I,\qquad
+          \psi(F_k P)=\phi(\partial_k P)\quad(P\in S).
+\end{equation}
+The second is the Griffiths exact-form identity at numerator
+degree $N+1$ for $P$, and both sides are zero for the other
+homogeneous degrees. The first follows by the same reduction
+to pole $c$, whose periods vanish. Since the partials have
+no common projective zero, the ideal $I$ is primary to the
+homogeneous maximal ideal.
+
+Let $g=(g_i)_{i=1}^v$ be a column of homogeneous regular
+generators of $I$ with degrees $e_i$. The Hilbert series
+and the absence of base points give
+\begin{equation}\label{e:sum}
+       \sum_i e_i=N+v=(c+1)d,\qquad 1\le e_i\le d-1 .
+\end{equation}
+For the upper bound, even the generators of degree at most
+$d-1$ have no common projective zero, so there must be at
+least $v$ of them. Moreover we can choose every generator of
+degree $d-1$ to be a constant linear combination of the partials.
+Indeed they span the space of such generators modulo the lower
+degree ones, since otherwise the partials would all be in an
+ideal generated by fewer than $v$ positive-degree forms.
+
+\begin{lem}\label{l:cube}
+Under \eqref{e:range}, condition (v) implies (i).
+\end{lem}
+\begin{proof}
+Expanding the defining equations to order two gives, for each
+$P\in I_d$, an equality
+\[
+        \psi(P^2 A)=2\phi(Q A)\qquad(A\in S_{N-d})
+\]
+for some $Q\in S_d$. When $A\in I_{N-d}$ the right side is zero.
+Polarizing in $P$ gives
+\[
+                  \psi(I_d I_d I_{N-d})=0 .
+\]
+We have $N-d\ge d-2$ by \eqref{e:range}. A product of three
+generators of degrees at most $d-2$, times an arbitrary
+polynomial to degree $N+d$, is a sum of terms in the displayed
+space: distribute the remaining monomials to fill degrees
+$d,d,N-d$. If a generator of degree $d-1$ occurs, use the
+adapted generators from \eqref{e:sum} and \eqref{e:reduction}.
+The derivative of a multiple of the other two generators belongs
+to $I$, giving zero. These cases exhaust $(I^3)_{N+d}$.
+\end{proof}
+
+\section{The conormal pairing and the degree obstruction}
+
+We now assume (i). The functional $\psi$ induces a symmetric
+$R$-bilinear pairing on $I/I^2$ of degree $-d$:
+\begin{equation}\label{e:B}
+ \phi\bigl(B(u,w)P\bigr)=\psi(uwP)\qquad(u,w\in I,\ P\in S).
+\end{equation}
+Indeed the right side factors through $R$ as a functional of
+$P$, and is unchanged by adding elements of $I^2$ to either input.
+The perfect pairing on $R$ proves existence, uniqueness,
+bilinearity and the degree assertion. No regular sequence is
+needed for this construction. For $u\in I$, reduction gives
+\begin{equation}\label{e:key}
+ B(u,F_k)=\partial_k u\bmod I,
+\end{equation}
+since the term $u\partial_k P$ vanishes against $\phi$.
+In particular the class of $F$ in $I/I^2$ pairs to zero with
+the whole module, by the Euler identities for $F$ and $u$.
+
+In the regular sequence case $I/I^2$ is free with basis the
+classes of $g_i$. Write $F_k=\sum_j A_{jk} g_j$ with homogeneous
+coefficients and put $\Jg_{ik}=\partial_k g_i$.
+Represent the pairing in this basis by a symmetric matrix $H$
+of homogeneous polynomials, zero for negative degrees. Then
+\begin{equation}\label{e:HA}
+    \deg H_{ij}=e_i+e_j-d,\qquad
+             \Jg=H A\pmod I .
+\end{equation}
+In a degree expression a zero entry is allowed in any degree.
+The determinant of $\Jg$ is nonzero in $R$. One elementary
+justification is as follows. The entries
+$(\partial_k g_i)/e_i$ express $g_i$ in terms of the $x_k$
+by Euler's identity. The resulting map between the Koszul
+resolutions of $S/I$ and $S/(x_1,\ldots,x_v)$ lifts the quotient.
+On top Ext into $S$ it sends $1$ to the determinant of that
+matrix modulo $I$, forgetting shifts. This map on Ext is
+injective: every finite-length graded module supported at the
+origin has Ext into $S$ vanishing below $v$, by a composition
+series and the Koszul resolution of the residue field. Apply
+this to the kernel of the quotient. Multiplication by
+$\prod e_i$ now gives the assertion.
+
+It follows that $\det H$ is nonzero modulo $I$. Each permutation
+term has degree
+\begin{equation}\label{e:weight}
+             2\sum_i e_i-vd=(2c-m)d .
+\end{equation}
+Since $2c\le m$, this proves $2c=m$. The determinant is a
+nonzero constant and $B$ is perfect. Its radical contains the
+class of $F$, so $F\in I^2$. This proves (i) implies (ii).
+It gives at once the stated obstruction away from the diagonal.
+
+\section{Splitting the equation}
+
+The following algebraic step also makes the criterion (ii)
+usable without computing $\psi$.
+
+\begin{lem}\label{l:split}
+Assume $v$ is even, $\sum_i e_i=vd/2$ and $F\in I^2$ is a
+smooth degree-$d$ equation. Then the degrees are paired by
+$e\leftrightarrow d-e$, and the generators can be changed
+homogeneously to yield the expression in (iii).
+\end{lem}
+\begin{proof}
+Write
+\begin{equation}\label{e:K}
+           F=\tfrac12 g^\trp K g,\qquad
+      K=K^\trp,\qquad \deg K_{ij}=d-e_i-e_j .
+\end{equation}
+First for every integer $k>d/2$ we have
+\begin{equation}\label{e:hall}
+         \#\{i:e_i\ge k\}\ \le\ \#\{i:e_i\le d-k\}.
+\end{equation}
+Indeed set all $g_i$ of degree less than $k$ equal to zero.
+Then $F$ vanishes and its gradient is a linear combination
+of the gradients of the $g_i$ of degrees at most $d-k$, with
+coefficients of positive degrees. If the inequality failed
+we could set these coefficients also equal to zero and obtain
+a projective point by the height bound, contradicting smoothness.
+For the sorted list \eqref{e:hall} gives
+$e_i+e_{v+1-i}\le d$ for all $i$: if the larger of the two
+exceeds $d/2$ use it as $k$. The sum forces all the equalities.
+
+Let $K_0$ consist of the constant terms of $K$. For $k>d/2$
+the constant block between degrees $k$ and $d-k$ is square.
+If it is singular, make a constant change among degree-$k$
+generators so one of them pairs to zero with the entire
+degree-$(d-k)$ block. Keep just this generator and the ones
+of degree greater than $k$, setting all the others equal
+to zero. On that locus $F=0$ and the gradient is a combination
+only of gradients in degrees strictly less than $d-k$.
+There are as many of those as there are generators of degree
+greater than $k$. The same height argument again gives a
+singular point. For degree $d/2$, if present, a radical
+vector of the symmetric constant block would give the identical
+contradiction by keeping it and all higher degrees. Thus $K_0$
+is nonsingular.
+
+The entries of $U=K_0^{-1}(K-K_0)$ have degrees $e_i-e_j$
+and vanish unless $e_i>e_j$. Hence $U$ is nilpotent and is
+self-adjoint for $K_0$. The finite binomial expansion
+$P=(1+U)^{1/2}$ gives $P^\trp K_0P=K$, and $Pg$ is a change
+of generators preserving the degrees. Constant changes in
+each pair of complementary degrees now put the form in
+hyperbolic pairs. The middle block has even dimension and
+splits too, over $\C$. Absorb nonzero constants in the
+generators. The new generators form a regular sequence
+since they are a homogeneous system of parameters of $S$.
+\end{proof}
+
+This proves (ii) implies (iii). The smoothness hypothesis
+in the splitting lemma belongs to the hypersurface. The
+complete intersection cut out by one half of the generators
+may be singular.
+
+\section{The cycle and the converse}
+
+Consider any homogeneous presentation
+\[
+         F=\sum_{i=1}^{c+1}G_iH_i,\qquad
+              \deg G_i=a_i,\quad 0<a_i<d,\qquad m=2c .
+\]
+The $G_i,H_i$ have no common projective zero by smoothness,
+so form a regular sequence. Let $Z=V(G_1,\ldots,G_{c+1})$,
+$D=\prod_i a_i$, and let $h$ be the hyperplane class on $X$.
+Its primitive class
+$\eta=[Z]-(D/d)h^c$ is nonzero. Indeed $Z\subset X$ is a
+regular immersion and its normal bundle fits into
+\[
+ 0\longrightarrow N_{Z/X}\longrightarrow
+ \bigoplus_i\cO_Z(a_i)\xrightarrow{\ (H_i)\ }
+ \cO_Z(d)\longrightarrow0 .
+\]
+Some $H_i$ is a unit locally after trivializing at each point
+of $Z$, giving both assertions. The self-intersection formula
+therefore gives
+\begin{equation}\label{e:square}
+ \int_X\eta^2
+ =D\,[z^c]\frac{\prod_i(1+a_i z)}{1+dz}-\frac{D^2}{d}
+ =\frac{(-1)^c}{d}\prod_i a_i(d-a_i)\ne0 .
+\end{equation}
+For the last equality evaluate $\prod_i(1+a_i z)$ at $-1/d$.
+
+The ideal of the period of $\eta$ is exactly
+$I'=(G_i,H_i)_i$. To see this, vary the entries of the
+presentation freely. Near the starting point the cycles remain
+a flat family of complete intersections on smooth hypersurfaces,
+and their cohomology classes are the flat transports. The image
+of the derivative of the sum of products is $I'_d$.
+Equation~\eqref{e:tangent} puts $I'_d$ in the annihilator for
+$\eta$. Since $N\ge d$ and $I'$ is generated in degrees below
+$d$, this puts $I'$ itself in that annihilator. The quotient
+$S/I'$ has socle degree $N$ and perfect multiplication pairings
+by the regular sequence. Its degree-$N$ component is
+one-dimensional, and $\eta$ has nonzero period by
+\eqref{e:square} and the primitive residue pairing.
+This proves equality.
+
+Under (iii) it follows that $\eta$ and $\gamma$ give proportional
+periods on $S_N$. The primitive $(c,c)$ classes are determined
+by these periods by Griffiths' theorem and nondegeneracy.
+Both classes are rational, so the proportionality is rational.
+This proves (iv). Conversely for (iv) we can write $F$ in the
+ideal generated by the defining equations, since a projective
+complete intersection of positive dimension is defined by the
+saturated regular sequence ideal. We get the above presentation,
+and the calculation proves (iii).
+
+We verify (i) directly for (iv), including the cases outside
+\eqref{e:range}. Use the adapted generators of $I$ in
+\eqref{e:sum}, and consider a multiple of a product of three
+of them of total degree $N+d$. A factor of degree $d-1$ is
+handled by pole reduction as in Lemma~\ref{l:cube}.
+For the other products use $N=(c+1)(d-2)\ge2(d-2)$.
+We can split the multiple into terms of the form
+\[
+               g_i g_j A\cdot P,\qquad
+       \deg A=N-e_i-e_j,\qquad P\in I_d .
+\]
+Realize $P$ as the derivative of a family of presentations,
+since $I'_d=I_d$. Along this family lift $g_i,g_j$ as
+linear combinations with fixed polynomial coefficients of
+the moving generators of the appropriate degrees. Differentiate
+the identity $\phi_t(g_i(t)g_j(t)A)=0$ for the transported class.
+Each derivative of a generator leaves the other in the
+annihilator. The derivative of the period gives precisely
+$-\psi(g_i g_j A P)$, proving (i).
+
+Finally the image of the family of presentations contains an
+analytic submanifold through $F$ of dimension $\dim I_d$,
+by taking a slice on which the derivative is injective.
+It lies in the period scheme whose tangent has that dimension.
+Thus this scheme is smooth at $F$ by the implicit function
+theorem, recovering the smoothness assertion of
+\cite[Theorem 1.1]{Kloosterman}. Smoothness implies (v), and
+Lemma~\ref{l:cube} proves its sufficiency under
+\eqref{e:range}. The two theorems follow.
+\hfill$\square$
+
+\section{A check at the cubic fourfold boundary}
+
+On $X=(\sum_{i=0}^5 x_i^3=0)$ let
+\[
+ \Pi=V(x_0+x_1,x_2+x_3,x_4+x_5),\qquad
+ \sigma(x_0,x_1,\ldots)=(\zeta x_0,x_1,\ldots),
+\]
+where $\zeta$ is a primitive cube root of unity. Write
+$\gamma=[\Pi]_{\prim}+2[\sigma\Pi]_{\prim}$.
+The resulting phenomenon is related to the fake linear cycles
+of \cite{Fake} and to the linear combinations in \cite{Linear}.
+Use $c=2$, $N=3$. The preceding calculation for $\Pi$
+gives the three displayed linear equations and the squares
+of $x_1,x_3,x_5$ for its ideal. Its period on cubics takes,
+up to a fixed nonzero constant, the coefficient of $x_1x_3x_5$
+after substituting $x_{2i}=-x_{2i+1}$. The second plane gives
+the same formula after replacing $x_0$ by $\zeta x_0$ and
+multiplying by $\zeta$, the determinant factor of $\Omega$.
+Only one variable from each pair can contribute. The combined
+coefficient vector on the first pair is
+\[
+        (-(1+2\zeta^2),1+2\zeta)=(1+2\zeta,1+2\zeta).
+\]
+Hence the period is nonzero and
+\begin{equation}\label{e:fake}
+       I=(x_0-x_1,x_2+x_3,x_4+x_5,x_1^2,x_3^2,x_5^2).
+\end{equation}
+The period scheme is a single equation, since $N-d=0$, and
+its derivative is nonzero by \eqref{e:tangent}. In particular
+(v) and (vi) hold. But the restriction of $F$ to the plane
+defined by $I_1$ is $2x_1^3$, which is nonzero. In a cubic
+presentation (iii) each pair has a linear entry, and these
+three entries would define exactly this plane on $X$.
+The failure is detected by the next pole order:
+\[
+ \psi\big((x_0-x_1)^3 x_1 x_3 x_5\big)
+   =\tfrac13\phi\big((3x_0-x_1)x_3x_5\big)
+   =\tfrac23\phi(x_1x_3x_5)\ne0.
+\]
+This uses \eqref{e:reduction} term by term.
+The class is algebraic by construction. The example concerns
+recovery as a \emph{single} primitive complete intersection
+class. It does not contradict either Hodge conjecture.
+
+\section{Application to the corrected support problem}
+
+Let $M^c$ denote the largest rational sub-Hodge structure with
+both indices at least $c$ and $N^c$ the geometric coniveau
+filtration. At $m=2c$, the step $M^c$ is exactly the rational
+$(c,c)$ classes, and $N^c$ is the span of algebraic classes
+by the support theorem. Thus a rational spanning set of primitive
+classes passing Theorem~\ref{t:main} gives the equality at
+this step. The cycle is determined constructively once the
+ideal, its generators and the factorization in its square
+are given. The polynomial calculations in
+\texttt{check\_reconstruction.py} check the splitting identities,
+the exceptional cubic and numerical examples. They are
+independent of the proof.
+
+There is no assumption that all period ideals are complete
+intersections, nor that all their period schemes are smooth.
+The cubic example gives a warning against inferring the
+divisibility in (ii) from the first period alone. For $m>2c$
+the determinant obstruction only rules out a particular
+combination of properties of a varying vector. It does not
+supply a support for the remaining sub-Hodge structures.
+
+\begin{thebibliography}{10}
+\bibitem{CPS} M. G. Cifani, G. P. Pirola and E. Schlesinger,
+\emph{Reconstructing curves from their Hodge classes},
+Theorems 1.1 and 1.2. \arx{2104.05576}.
+\bibitem{Fake} J. Duque Franco and R. Villaflor Loyola,
+\emph{On fake linear cycles inside Fermat varieties},
+Theorems 1.1--1.2 and Section 6. \arx{2112.14818}.
+\bibitem{Griffiths} P. Griffiths,
+\emph{On the periods of certain rational integrals, I, II},
+Ann. of Math. 90 (1969), 460--495 and 496--541.
+\bibitem{Kloosterman} R. Kloosterman,
+\emph{Variational Hodge conjecture for complete intersections on
+hypersurfaces in projective space}, Theorem 1.1.
+\arx{2104.14845}. \doilink{10.4171/RSMUP/110}.
+\bibitem{Linear} R. Kloosterman,
+\emph{Hodge loci associated with linear subspaces intersecting
+in codimension one}, Section 1. \arx{2401.10775}.
+\bibitem{Maclean} C. Maclean,
+\emph{A second-order invariant of the Noether--Lefschetz locus
+and two applications}, Asian J. Math. 9 (2005), 373--400.
+\bibitem{MS} H. Movasati and E. C. Sert\"oz,
+\emph{On reconstructing subvarieties from their periods},
+Section 2. \arx{1908.03221}.
+\bibitem{Otw} A. Otwinowska,
+\emph{Sur les vari\'et\'es de Hodge des hypersurfaces},
+Sections 1--3. \arx{math/0401092}.
+\bibitem{Vill} R. Villaflor Loyola,
+\emph{Periods of complete intersection algebraic cycles}.
+\arx{1812.03964}.
+\end{thebibliography}
+\end{document}
