@@ -1,0 +1,68 @@
+\paragraph{A vortex inequality without an area fraction.}
+We check the claim in \cite{Foss}, Theorem 9.4, with the twist specified
+immediately before Theorem 2.5 there. On an even four-torus of periods at
+least four, let $Z_+$ be the Wilson partition function and $Z_-$ its
+modification by the nontrivial $\mathrm{SU}(2)$ center element on the
+$(0,3)$ plaquettes at a fixed pair of coordinates $(x_0,x_3)$, with
+$x_1,x_2$ arbitrary. Set $R_v=Z_-/Z_+$. Take the normalized fundamental
+loop $W$ on one $(0,3)$ plaquette, which can be on this stack.
+Equation (95) would give
+\[
+ W\le \frac{1-R_v}{1+R_v}.
+\]
+This fails even for a fixed torus. Drop the common constant in the action
+and write $h_p=\tr(U_p)/2$. At zero coupling any one plaquette holonomy
+has Haar distribution and every two distinct plaquettes have an unmatched
+link. Thus $\int h_p=0$, $\int h_p h_q=0$ for $p\ne q$, and
+$\int h_p^2=1/4$ by character orthogonality and reality. Both partition
+functions have derivative zero at zero coupling, whereas $W'(0)=1/4$.
+All integrands have convergent Taylor series under the finite-volume
+integral, so the proposed right-hand side is $O(\beta^2)$ while
+$W=\beta/4+O(\beta^2)$.
+
+There is also a failure at \emph{any} fixed $\beta>0$. Hold the other
+periods fixed and send $L_3\to\infty$. Transfer in direction 3 gives
+\[
+ R_v=\frac{\tr(U_z S^{L_3}P)}{\tr(S^{L_3}P)},
+\]
+where $U_z$ flips the 0-links on one temporal layer of the slice.
+Indeed the only uncancelled flips occur in the kinetic weights across
+the closing seam. The spatial weights and gauge projection commute with
+$U_z$. The unprojected $S$ has a strictly positive continuous kernel,
+so its top eigenvalue is simple with a strictly positive eigenfunction.
+This follows also from the Rayleigh quotient: taking absolute values
+strictly improves any real sign-changing competitor, and two nonnegative
+top eigenfunctions cannot be orthogonal. By invariance and simplicity
+the normalized positive eigenfunction is fixed by all gauge transformations
+and $U_z$. Trace class therefore gives $R_v\to1$.
+But $W\ge zq_D>0$ by the one-plaquette argument of
+Lemma~\ref{lem:nonvan}. Flux inequalities involving the ratio of the loop
+area to a whole plane area in the \emph{exponent}, as in
+\cite{TY,Kanazawa}, do not give the disputed assertion.
+
+There is a separate scaling obstruction. With the definition
+$S_K=4^{-K}\sigma_{\rm lat}(a_K)$ printed above (96), that inequality
+and its strict deficit hypothesis force
+$\sigma_{\rm lat}(a_K)\ge16^K(S_0-\Delta_{\sigma,0})$.
+In fact $\sigma_{\rm lat}\to0$ as $\beta\to\infty$ for the fundamental
+loop. To see uniformity, put $H=\sum_p(1-\re\tr(U_p)/N)$ and let $V$
+be the number of vertices. For every $\varepsilon>0$ a single identity
+neighborhood of Haar mass $b>0$ on each link ensures $H\le6\varepsilon V$.
+Jensen's inequality in the Wilson measure gives
+\[
+ \beta\langle H\rangle\le-\log\int e^{-\beta H}dU
+            \le6\beta\varepsilon V-4V\log b .
+\]
+Every orientation contributes a nonnegative summand at each base, with
+constant expectation by translation invariance. Hence
+$1-W(1,1)\le 6\varepsilon-4\log b/\beta$ in each orientation.
+Now $0\le\sigma_{\rm lat}\le-\log W(1,1)$.
+
+The arithmetic statements associated with \cite{Foss} have a different
+scope. In the
+\href{https://github.com/wirkung-research/ym4d-all13/blob/64d401c108761c6111abc75f9bb364caf9726df8/proofs/Ym4dConfinementAreaLawAndAltPathsCore.lean\#L325-L332}{integer chain, lines 325--332},
+the input named \texttt{hMP} supplies the first inequality in
+cross-multiplied form. Lines 202--209 and 526--530 take the recurrence and
+defect bound as inputs. The above objections concern the instantiation
+with Wilson observables, independently of the validity of any conditional
+arithmetic deductions.

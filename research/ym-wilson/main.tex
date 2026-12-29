@@ -55,7 +55,7 @@ energy agree within each $N$-ality class. With spatial volume sent to
 infinity first, the thermal decay rates obey $\gamma_{mk}\le m\gamma_k$
 without any clustering hypothesis, reducing a sufficient positivity test
 to one class of order $p$ per prime divisor $p$ of $N$. We specify a one-sided implication
-for renormalized rectangles, and test two published or posted arguments
+for renormalized rectangles, and test several published or posted arguments
 for continuum confinement. Positivity of the nonzero-class slopes in the
 weak-coupling continuum limit remains open.
 \end{abstract}
@@ -600,21 +600,24 @@ contributions cannot change the limiting coefficient.
 \paragraph{An absolute error at one scale.}
 Consider $s>0$, $0<\delta<1$, $x,y\ge0$, and
 \[
- W_0=e^{-sxy},\qquad H=e^{-xy/(1+x+y)},\qquad
+\begin{gathered}
+ W_0=e^{-sxy},\qquad H=e^{-x(1-e^{-y})-y(1-e^{-x})},\\
  W_1=(1-\delta)W_0+\delta H,\qquad W_j=W_1\quad(j\ge1).
+\end{gathered}
 \]
 All these functions are symmetric, are one on degenerate rectangles,
 and are Laplace transforms of positive measures of mass one separately
 in either side. For $H$ at fixed $x$ expand
 \[
  H=e^{-x}\sum_{n\ge0}
-       \frac{[x(1+x)]^n}{n!(1+x+y)^n}.
+       \frac{x^n}{n!}\,e^{-(n+1-e^{-x})y}.
 \]
-For $n>0$, $(1+x+y)^{-n}$ is the Laplace transform of
-$t^{n-1}e^{-(1+x)t}/(n-1)!$, and the constant term is an atom at zero.
+At $x>0$ even the bottom energy $1-e^{-x}$ is strictly positive.
+For $x,y\ge1$, $H\le e^{-(1-e^{-1})(x+y)}$, so both components have
+an exponential perimeter upper bound in this range.
 The functions thus pass all one-coordinate Hankel positivity tests.
 They obey $W_{j+1}\le W_j+\delta\id_{\{j=0\}}$ with a summable error.
-But $0\le-\log W_1/(xy)\le1/(1+x+y)-\log(\delta)/(xy)\to0$.
+But $0\le-\log W_1/(xy)\le1/x+1/y-\log(\delta)/(xy)\to0$.
 
 This tests the specific passage in \cite{FS}, arXiv version 1,
 Proposition 6.5, (6.61)--(6.65). Even with a constant $r>0$,
@@ -643,6 +646,8 @@ For a fixed nonzero smooth compactly supported real $\phi$, let
 $\phi_\varepsilon(x)=\varepsilon^{-4}\phi(x/\varepsilon)$ and test against
 $\varepsilon^{-1}\phi(x/\varepsilon)$. The latter has bounded $H^1$ norm,
 the former has fixed $L^1$ norm, and the pairing grows as $\varepsilon^{-1}$.
+
+\input{foss}
 
 \paragraph{Order of limits.}
 For $L\to\infty$ the kernel
@@ -683,5 +688,13 @@ convergence and continuum gap persistence in Yang--Mills theory},
 \bibitem{Farinelli} S.~Farinelli, \emph{Four dimensional quantum Yang--Mills
 theory for weak coupling strength: mass gap implies quark confinement},
 \href{https://arxiv.org/abs/2406.16881v2}{arXiv:2406.16881v2}.
+\bibitem{Kanazawa} T.~Kanazawa, \emph{Generalizing the Tomboulis--Yaffe
+inequality to SU($N$) lattice gauge theories and general classical spin
+systems}, \href{https://arxiv.org/abs/0808.3442v3}{arXiv:0808.3442v3},
+Theorem 2.
+\bibitem{Foss} D.~T.~Foss, \emph{Constructive existence and positive mass
+gap of four-dimensional quantum Yang--Mills theory across all compact
+simple Lie groups}, \href{https://doi.org/10.5281/zenodo.25553051}{Zenodo
+25553051} (2026), pp.~43--45.
 \end{thebibliography}
 \end{document}
