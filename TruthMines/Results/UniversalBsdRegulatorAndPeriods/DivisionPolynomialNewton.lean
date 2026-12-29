@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
@@ -1336,9 +1337,6 @@ theorem exists_common_shortDen_clearing_multiple_all (A B : ℤ)
     exact (shortDenPrimeSubgroup A B q').nsmul_mem
       ((shortDenPrimeSubgroup A B q').add_mem (hM_mem q' hq' hdvd i) (hM_mem q' hq' hdvd j)) 2
 
-local instance instNeZeroEllLvl (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-
 /-- Unconditional existence of a compatible `ℓ^{n+1}`-torsion basis tower `Ψ_ref` on **every**
 integral short Weierstrass elliptic curve `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)`
 (`[(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]`, including rank-`0` curves), together with
@@ -1711,9 +1709,6 @@ end AnalyticTorsionTowerAndWeilDet
 section FormalDiskAndOrdinaryCriterion
 
 open scoped TruthMines.Core.NumberTheory.Arith.Local
-
-local instance instNeZeroEllLvl2 (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
 
 local instance instDecidableEqQpbar2 (p : ℕ) [Fact p.Prime] : DecidableEq (Qpbar p) :=
   Classical.decEq _
@@ -5721,9 +5716,6 @@ theorem shortWeierstrass_divPoly_eval_qbar
 end AnalyticDivisionPolynomialBridge
 
 section SupersingularInertiaAndMatrixSpan
-
-local instance instNeZeroEllLvl3 (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
 
 private lemma poly_prod_X_sub_C_dvd_of_roots {F : Type*} [Field F]
     (S : Finset F) :
