@@ -156,11 +156,11 @@ theorem algebraicIndependent_cm_shortIntegral_periods_and_regulator_proof
     intro a hfin
     obtain ⟨k, hk_pos, hk0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hfin
     let g_a : Fin R_CM ⊕ Fin R_CM → ℤ := Pi.single (.inl a) (k : ℤ)
-    have hsum : ∑ s : Fin R_CM ⊕ Fin R_CM, g_a s • cmDouble φ_L B_pts s = 0 := by
+    have hsum : ∑ s : Fin R_CM ⊕ Fin R_CM, g_a s • (Sum.elim B_pts (φ_L ∘ B_pts)) s = 0 := by
       rw [Finset.sum_eq_single (.inl a)
         (fun s _ hsa ↦ by simp [g_a, Pi.single_eq_of_ne hsa])
         (fun hnot ↦ (hnot (Finset.mem_univ _)).elim)]
-      simpa [g_a, cmDouble, natCast_zsmul] using hk0
+      simpa [g_a, Function.comp_apply, natCast_zsmul] using hk0
     have ha0 := Fintype.linearIndependent_iff.mp hB_double g_a hsum (.inl a)
     simp [g_a] at ha0; omega
   have hB_ne0 : ∀ a : Fin R_CM, B_pts a ≠ 0 := fun a h0 ↦
