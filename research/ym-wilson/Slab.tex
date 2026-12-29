@@ -1,0 +1,1135 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{173758}
+\definecolor{teal}{HTML}{006759}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={A finite slab test and a large-rank area bound for Wilson theory}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{FOUR-DIMENSIONAL WILSON THEORY}}
+\fancyhead[R]{\small\textcolor{ink}{Research draft}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2.5em}
+\newcommand{\G}{\mathrm{SU}(N)}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\id}{\mathbf1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\small\color{teal}\bfseries FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[6pt]
+{\LARGE\color{ink}\bfseries A finite slab test and a large-rank\\[3pt]
+area bound for Wilson theory}\\[8pt]
+{\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
+\end{center}
+\begin{abstract}
+For the four-dimensional Wilson action with weight
+$\exp((\beta/N)\sum_p\re\tr U_p)$ we give a proof that for
+$N\ge40000$ and $0<\beta/N^2\le1/10$ every irreducible representation
+of nonzero $N$-ality has lattice string tension at least $\log(3/2)$.
+The result is at fixed cutoff in every periodic thermodynamic limit.
+We first give a finite sufficient test on a block in one slab of
+arbitrary thickness. It bounds both ordinary Wilson rectangles and
+individual electric fluxes. For the large-rank application we use
+a one-step slab. A matrix square completion gives a one-site
+Poincar\'e inequality beyond the pointwise curvature threshold.
+A marked insertion identity for traces then controls the response
+to a changed neighbor. The final finite arithmetic iteration uses
+rational upper bounds. The test also gives the scaling required
+of a family of thicker slabs to obtain a positive physical lower
+bound. We have not verified it along a continuum trajectory.
+\end{abstract}
+
+\section{Statement and comparison}
+
+Use positively oriented links in $\G$, $N\ge2$, inverse links in
+the reverse direction and one factor
+$\exp((\beta/N)\re\tr U_p)$ per unoriented unit plaquette with
+product Haar probability. Put $u=\beta/N^2$. Fix an irreducible
+unitary representation $\rho$ of dimension $d$ and central
+character $k\in\Z/N\Z$. Write $\zeta=e^{2\pi i/N}$, so that
+$\rho(\zeta I)=\zeta^k I$. In a periodic thermodynamic limit at
+fixed $\beta>0$, let $W_\rho(a,t)$ be the expected normalized
+character of an integral coordinate rectangle with positive sides
+$a,t$. All four periods go to infinity. Set
+$\sigma_\rho=\lim_{a,t\to\infty}(-\log W_\rho(a,t))/(at)$.
+At positive coupling this limit exists and is nonnegative. We
+recall the rectangle argument below.
+
+\begin{theorem}\label{thm:main}
+Suppose $N\ge40000$, $0<u\le1/10$. For every $k\ne0$ and
+every such representation in every periodic limit,
+\[
+              0<W_\rho(a,t)\le (2/3)^{at}
+              \qquad(a,t\ge1).
+\]
+In particular $\sigma_\rho\ge\log(3/2)$.
+For the Fourier probabilities $X_j$ of electric flux in
+Section~\ref{sec:flux}, every nonzero class satisfies
+\[
+        \liminf\frac{-\log X_j}{LT}\ge\log(3/2)
+\]
+when the two periods $L,T$ of the twisted plane and the two
+transverse periods $A,B$ tend to infinity with $\log(AB)=o(L)$.
+\end{theorem}
+
+The numerical threshold is a sufficient condition. It is not
+a prediction for a transition. It stays bounded in the variable
+$u$ and does not approach weak coupling at fixed rank.
+
+\paragraph{Related work.}
+Durhuus and Fr\"ohlich \cite{df} used height-one slabs with a
+spin system in arbitrary horizontal fields. Chatterjee
+\cite{cha}, Theorems 2.2 and 2.4, treats slabs of arbitrary
+thickness, distinguishing unbroken center symmetry from an
+exponential correlation assumption in arbitrary boxes. Cao,
+Nissim and Sheffield \cite{cns}, Theorem 1.6 and Proposition 3.2,
+obtain an area law for $u<1/24$ in four dimensions by a curvature
+estimate on the spin system. Eriksson \cite{slab}, Theorem 1.1
+and equations (17)--(19), gives a channel factorization and a
+bipartite decimation improvement. The decimation condition there
+uses $6u<1/2$ and in particular does not extend to $u=1/10$.
+We use neither that decimation nor a mass gap of the unconditioned
+theory to infer an area law. Our local test is of Dobrushin--Shlosman
+type \cite{ds}. A direct calculation of the response of a single
+spin, with arbitrary neighboring fields, is enough for
+Theorem~\ref{thm:main}. The word computations for one-site
+conditional laws in \cite{word} concern a related mass-gap problem.
+Here an integrated curvature estimate supplies the input even at
+$6u>1/2$, and marking a single occurrence makes a short recursion
+possible. Proofs below do not rely on numerical claims in those
+preprints.
+
+\section{A finite block of a slab}\label{sec:block}
+
+Fix a time height $m\ge1$. Hold all spatial links at times
+$0,m$ fixed, with arbitrary values at both times. A spin at
+$x\in\Z^3$ comprises all $m$ positive time links based above $x$
+at times $0,\ldots,m-1$ and the positive spatial links based
+above $x$ at times $1,\ldots,m-1$. Group these spins into disjoint
+cubes of side $\ell$ with corners in $\ell\Z^3$. Index the
+resulting block variables by $\Z^3$. All interactions have
+diameter at most one in the block sup norm. A global center
+operation $Z$ multiplies the time links at time zero by $\zeta$.
+It preserves every plaquette of the slab, including those meeting
+the prescribed top and bottom.
+
+Use a bounded continuous metric $\mathrm d$ on a block, dominating
+a positive multiple of the Euclidean product distance. We also
+allow the discrete metric, using the original Borel structure.
+For positive weights $w_x$ on a finite set $D$, write
+$\mathcal W_{D,w}$ for minimum expected cost of a coupling for
+$\sum_{x\in D}w_x\mathrm d(\omega_x,\omega'_x)$.
+Write $\partial D$ for the exterior one-block shell.
+Let $S=\{0,\ldots,s-1\}^3$, where $s\ge1$.
+Denote by $\mu_S^\eta$ the slab conditional law on $S$ with
+exterior spins $\eta$ on $\partial S$. The fixed horizontal fields
+are suppressed from this notation.
+
+For $y\in\partial S$ and $\theta\in\R^3$ let
+\begin{equation}\label{eq:by}
+ b_y(\theta)=
+  \sup\frac{\mathcal W_{S,w}(\mu_S^\eta,\mu_S^{\eta'})}
+                 {\mathrm d(\eta_y,\eta'_y)},\qquad
+       w_x=e^{\theta\cdot(x-y)}.
+\end{equation}
+The supremum is over exterior pairs differing only at $y$ and
+over the fixed horizontal fields, which are the same in both laws.
+Only a finite neighborhood enters. For one application below
+we will use a slightly stronger version. Write $b_y^{\rm cut}$
+for the maximum of the same coefficients taken also on the
+nonempty intersections $S'$ of $S$ with a half-space perpendicular
+to $e_1=(1,0,0)$, on either side of a cut between layers. Keep
+the location $y$ relative to the original $S$, use zero if
+$y\notin\partial S'$, and take arbitrary common exterior values
+on the newly frozen blocks. Include $S$ itself in the maximum.
+For $s=1$ there is no difference.
+
+Suppose
+that for some $\lambda>0$
+\begin{equation}\label{eq:test}
+     q=\frac1{s^3}\max_{\theta=\pm\lambda e_1}
+                          \sum_{y\in\partial S} b_y(\theta)<1 .
+\end{equation}
+For example, using the discrete metric one can bound
+$b_y(0)$ by $|D_y|+s^3\epsilon_y$ if the marginal on
+$S\setminus D_y$ has total variation distance at most
+$\epsilon_y$ for the indicated boundary changes. Couple that
+marginal maximally, then condition on it. A test at zero with
+strict slack in \eqref{eq:test} gives a test for some positive
+$\lambda$ by $b_y(\theta)\le e^{s|\theta|_1}b_y(0)$.
+
+\begin{theorem}[Slab criterion]\label{thm:test}
+Under \eqref{eq:test}, for every $k\ne0$ and every periodic
+thermodynamic limit,
+\[
+             \sigma_\rho\ge\frac{\lambda}{m\ell},
+       \qquad W_\rho(a,t)\le
+                   \exp\!\left(-\frac{\lambda}{m\ell}at\right)
+\]
+in the plane spanned by time and direction 1. For the electric
+statement of Theorem~\ref{thm:main} the same lower bound
+$\lambda/(m\ell)$ holds for periods $L,A,B$ divisible by $\ell$
+if \eqref{eq:test} holds with $b^{\rm cut}$ in place of $b$.
+\end{theorem}
+
+\subsection{A weighted comparison}
+
+Take any finite rectangular block region $\Lambda$ of a slab and
+two exterior conditions, with identical fixed horizontal fields.
+Let $\pi$ be an optimal coupling for positive weights $w_x$, and
+let $p_x=\mathbb E_\pi\mathrm d(\omega_x,\omega'_x)$ in $\Lambda$,
+extended to the shell as the distance of the boundary conditions.
+We allow periodic transverse directions when their block counts
+are greater than $2s+2$. Suppose that for each $y$ in the region
+or its shell we can choose a vector $\theta_y$ with
+\[
+ \frac{w_x}{w_y}\le e^{\theta_y\cdot(x-y)}
+   \quad\text{for }x\in S+z,\ y\in\partial(S+z),\ S+z\subset\Lambda,
+ \qquad
+ \sum_{v\in\partial S}b_v(\theta_y)\le q' s^3,\qquad q'<1.
+\]
+Displacements are taken locally if a direction is periodic.
+Then
+\begin{equation}\label{eq:compare}
+ (1-q')\sum_{x\in\Lambda} w_x p_x
+ \le\sum_{x\in\Lambda\setminus\Lambda_*} w_x p_x+
+                   q'\sum_{y\in\partial\Lambda} w_y p_y ,
+\end{equation}
+where $\Lambda_*$ consists of all sites contained in the full
+$s^3$ translates of $S$ inside $\Lambda$.
+
+To prove this, take one such translate $D=S+z$.
+Conditional on the exteriors, the cost of coupling the two
+conditional laws on $D$ is at most
+$\sum_{y\in\partial D} w_y b_{y-z}(\theta_y)\mathrm d(\omega_y,\omega'_y)$,
+by changing one boundary block at a time and using the triangle
+inequality. Since $\pi$ was optimal on the whole region, we get
+\begin{equation}\label{eq:resample}
+     \sum_{x\in D}w_x p_x
+               \le\sum_{y\in\partial D} w_y b_{y-z}(\theta_y)p_y .
+\end{equation}
+One can justify this without selecting a family of optimal couplings.
+For each one-Lipschitz test on the entire region, integrate the
+difference of its conditional means against $\pi$. The bound is
+the unchanged exterior cost plus the stated conditional bound.
+Take the supremum and use transport duality. For the discrete
+metric use first the continuous metrics $\min(1,n|x-y|)$ on each
+compact block space, with $|x-y|$ Euclidean distance, on the
+whole-region side of this duality. Their transport costs increase
+to the discrete cost by compactness of the coupling set and monotone
+convergence. An optimum exists also in that case by lower
+semicontinuity. This proves \eqref{eq:resample}. Sum it over
+translates. Each inside block in $\Lambda_*$ occurs $s^3$ times,
+and each boundary change contributes at most $q's^3$ times its
+weighted distance. This proves \eqref{eq:compare}.
+
+In the cylinder $\{1,\ldots,n-1\}$ times a transverse torus,
+$n>2s+2$, there is a useful variant. Use the cut coefficients and
+sum over all translates that intersect the cylinder, resampling
+their intersections with it. Every interior $x$ then occurs exactly
+$s^3$ times. A boundary change at another interior block lies in
+the shell of the original translate if it influences the
+resampled set from outside it. The changes at the two exterior ends
+can be bounded just by $C\sum_{\partial\Lambda}w_y p_y$ with
+a finite constant because only boundedly many truncated shapes and relative
+positions occur. The coefficients for changes on a new face are
+finite also when it lies inside the original translate, by
+smoothness and positivity on the compact finite block, or by
+total variation for the discrete metric. More explicitly, changing
+one frozen block by distance $d_0$ changes the log density by at most
+$C d_0$ uniformly, including normalization. Maximal coupling
+bounds the transport cost by the diameter times the resulting
+total variation. Thus for $\theta=\pm\lambda e_1$, $w_x=e^{\theta\cdot x}$
+and $q_{\rm cut}<1$ in the cut version of \eqref{eq:test},
+\begin{equation}\label{eq:ends}
+    \sum_{x\in\Lambda}w_x p_x
+           \le C\sum_{y\in\partial\Lambda}w_y p_y ,
+\end{equation}
+with $C$ independent of the cylinder lengths. Constants in all
+mixing estimates may depend on the parameters of the test and on
+the rank and coupling.
+
+\subsection{Rectangles}
+
+For \eqref{eq:test} without cuts choose $\eta_0>0$ so small that
+$q'=e^{2s\eta_0}q<1$. In \eqref{eq:compare} take
+\[
+ w_x=\exp\!\left(-\lambda|x_1|-\eta_0(|x_2|+|x_3|)\right).
+\]
+The logarithm has a supporting plane from above at each $y$
+with first slope $\pm\lambda$ and other slopes $\pm\eta_0$.
+Here either choice is possible at zero. This gives the required
+vectors $\theta_y$. The two transverse factors cost at most
+$e^{2s\eta_0}$. On the box of block radii
+$r,\lceil\lambda r/\eta_0\rceil,\lceil\lambda r/\eta_0\rceil$
+centered at zero this proves
+\[
+                       p_0\le C(1+r)^2 e^{-\lambda r}.
+\]
+Indeed the weights on the shell and the inner boundary strip
+of thickness $s$ are at most $C e^{-\lambda r}$.
+
+Change all exterior spins by the global center operation $Z$.
+The two conditional distributions are images of each other by
+$Z$ in the box. If $L_m$ denotes the central vertical transporter
+through these $m$ layers, $\rho(L_m)$ is Lipschitz in the central
+block and is multiplied by $\zeta^k$. Therefore for any lateral
+and horizontal boundary data
+\begin{equation}\label{eq:line}
+             \|\mathbb E\rho(L_m)\|
+        \le C_\rho(1+r)^2 e^{-\lambda r}\qquad(k\ne0)
+\end{equation}
+by dividing the difference by $|1-\zeta^k|$. This is an estimate
+of the entire matrix in operator norm.
+
+Place one vertical side of an $a$ by $t$ rectangle on this line,
+with $r=\lfloor a/\ell\rfloor-2$ for $a$ sufficiently large.
+Condition on spatial links at the horizontal cuts of consecutive
+height-$m$ slabs and on everything outside the chosen free
+blocks, also fixing the leftover portion of height less than $m$.
+The other three sides are fixed, and the slab interiors are
+conditionally independent by the plaquette form of the action.
+The expectation of the ordered product on the first side is the
+ordered product of its expectations. The remaining matrices are
+unitary. Taking the real normalized trace gives
+\begin{equation}\label{eq:slabrect}
+   |W_\rho(a,t)|\le
+    \big(C_\rho(1+r)^2 e^{-\lambda r}\big)^{\lfloor t/m\rfloor}.
+\end{equation}
+This argument applies on every torus large enough for the indicated
+finite box and hence in every periodic limit. It also bounds the
+absolute value in an arbitrary infinite-volume Gibbs state.
+As $a,t\to\infty$ it gives a liminf for the cost per area of at
+least $\lambda/(m\ell)$.
+
+For completeness, in a periodic limit the rectangle means are
+nonnegative and log convex separately in the two integer sides,
+including side zero, where the value is one. This is the usual
+Wilson transfer argument \cite{os}. In either orientation the
+kinetic kernel is a product of
+$\exp((\beta/N)\re\tr(UV^*))$, positive semidefinite by the
+exponential series of a real Gram kernel. Sandwich it between
+the two halves of the spatial Boltzmann factor. In the sector of
+a static pair use the orthogonal gauge average with the conjugate
+endpoint matrices. This commutes with the sandwiched operator
+tensored with the identity because a simultaneous vertex
+transformation preserves the kernel. In temporal gauge the ordinary
+and pair transfers are these two positive compressions. To see
+this, integrate the links between consecutive slices as the
+vertex transformations on one of the slices. The two vertical
+Wilson factors are precisely the endpoint action in that average.
+If the period of the direction is $P$, insertion of a horizontal
+transporter $M$ and its adjoint gives the trace of
+$T_0^{P-t} M^* T_{\rm pair}^t M$, divided by the ordinary trace,
+with normalized matrix inner product for the pair. In eigenbases
+this is a sum of nonnegative multiples of $x^{P-t}y^t$, so
+Cauchy--Schwarz gives log convexity on nonwrapping sides.
+Equivalently one can take the Hilbert--Schmidt norms of the split
+products. The comparison at $t=0$ uses $M^*M=I$ on the vacuum
+space. At fixed sides these inequalities pass to the limit.
+
+Here is a justification of strict positivity for every fixed
+irreducible, including at arbitrarily small positive coupling.
+The one-plaquette mean in any representation is bounded below
+uniformly in large tori by a positive constant. We supply the
+local argument in Section~\ref{sec:floor}. Consequently, by
+successive log convexity from the unit axes,
+$W_\rho(a,t)\ge W_\rho(1,1)^{at}>0$. The quotient
+$-\log W_\rho(a,t)/(at)$ decreases separately by the same two
+convexities, so its joint limit is its infimum. This proves the
+rectangle part of Theorem~\ref{thm:test}, including the assertion
+for each finite $a,t$ in the limiting state.
+
+\paragraph{The initial plaquette.}\label{sec:floor}
+Delete the weight of one plaquette $p$ touching time links.
+In this modified law $\mathbb E\chi_\xi(U_p)\ge0$ for every
+irreducible character. Indeed the corresponding kinetic link
+factor on one step of the unprojected transfer is now the kernel
+$\chi_\xi(UV^*)$, which is positive by the matrix coefficient
+formula. The other factors, spatial half weights and gauge
+projection preserve positivity of this step as an operator.
+Its trace against the ordinary transfer to the remaining power
+is nonnegative. For the opposite orientation use the dual
+representation. Restore the weight by expanding
+$\chi_\rho(g)\exp((\beta/N)\re\tr g)$. All character coefficients
+are nonnegative by tensor multiplication and the exponential
+series, which converges absolutely even with characters replaced
+by dimensions. The constant coefficient is strictly positive
+since some tensor product of the fundamental and its dual contains
+the dual of $\rho$, by the highest weight classification or
+Peter--Weyl and Stone--Weierstrass. Dividing by $d$ and the
+restoring normalization, bounded above by $e^\beta$, proves
+the uniform positive floor.
+
+\section{A twisted slab and a single electric component}\label{sec:flux}
+
+Use a spatial torus with periods $L,A,B$ and time period $T$,
+where $L$ is the first spatial period. Twist the $01$ plaquettes
+at a fixed pair of time and first coordinates through all
+transverse sites by replacing $U_p$ by $\zeta^h U_p$ consistently.
+Write $Z(h)$ for the partition function and put
+\[
+     \widehat Z_j=N^{-1}\sum_{h=0}^{N-1}\zeta^{-jh}Z(h),\qquad
+     X_j=\widehat Z_j/Z(0).
+\]
+Positivity follows by inserting a projection into the transfer trace.
+The transformation
+multiplying all the 1-links through a spatial cut by $\zeta$ is
+a unitary of order $N$ commuting with transfer and the vertex
+projection. Closing with its $h$-th power gives the twist, and
+Fourier averaging inserts an orthogonal projection (up to reversing
+the sign of $j$). Character lines winding across the cut produce
+all characters of this action, and the Wilson transfer is
+injective on the invariant space by positivity of every irreducible
+coefficient of the kinetic kernel as above. In particular $X_j>0$.
+
+\subsection{Insensitivity to a twist with horizontal fields fixed}
+
+Use first a height-$m$ slab with the top and bottom spatial links
+fixed arbitrarily. Denote its partition function with a twist at
+the first step by $K(h)$, leaving weights of plaquettes inside
+the two fixed planes aside. Suppose the spatial periods are
+multiples of $\ell$. Write $n=L/\ell$ and assume all three
+block counts exceed $2s+2$. We show
+\begin{equation}\label{eq:twistslab}
+       |\log K(h)-\log K(0)|\le C AB e^{-\lambda n}
+                  \quad\text{for all }h .
+\end{equation}
+Constants are independent of the horizontal fields.
+
+Represent the block spins of a whole transverse section by one
+column variable. Cut open the cycle in direction 1 at column zero,
+with copies $a,b$ of this column at positions $0,n$. Let
+$K_*(a,b)$ be the integral over columns $1,\ldots,n-1$,
+retaining the one-column weights of column zero only on the
+left copy. Every interaction is internal to one or two adjacent
+columns. Thus with the notation $Z$ also for the one-column center
+operation,
+\[
+ K(h)=\int K_*(a,Z^{\pm h}a)\,da,\qquad
+ K_*(Za,Zb)=K_*(a,b).
+\]
+Here the seam lies between the last and first columns. The sign
+depends on the orientation, since changing the time links in the
+right copy affects just the crossing plaquettes at time zero.
+
+For boundary choices $(a,b)$ and $(a,b')$, \eqref{eq:ends}
+with $w_x=e^{-\lambda x_1}$ bounds the sum of expected coupled
+block distances at column 1 by $C AB e^{-\lambda n}$.
+Vary $a$ to $a'$ along componentwise group geodesics in unit
+time. Every link speed is bounded by a constant depending on $N$
+alone. Differentiating $\log K_*$ gives the conditional expectation
+of the derivative of the log weights touching the first copy.
+The terms depending only on $a$ cancel in a difference between
+$b,b'$. The remaining derivative is Lipschitz in the sum of
+block distances at column 1, with constant independent of $A,B$,
+since each plaquette has bounded mixed derivatives by compactness,
+and a given block meets a fixed finite number of the terms.
+The same is true with the discrete metric by bounded oscillation.
+Integration gives
+\[
+ \left|\log\frac{K_*(a,b')}{K_*(a,b)}
+           -\log\frac{K_*(a',b')}{K_*(a',b)}\right|
+                         \le C AB e^{-\lambda n}.
+\]
+Set $b'=Z^h b$ and average the second term over
+$a'=Z^{jh}a$, $0\le j<N$. By simultaneous center invariance
+this average telescopes to zero. Taking $b=a$ and integrating
+the resulting multiplicative bounds proves \eqref{eq:twistslab}.
+
+\subsection{Composition across time}
+
+Partition time into $q=\lfloor T/m\rfloor$ slabs of height $m$ and
+a remaining slab if needed. Keep the spatial fields at all interfaces
+as integration variables, with their own positive weights. With
+these fields fixed, denote the slab partition functions by $K_i(h_i)$
+and their Fourier coefficients, using the same convention as for
+$\widehat Z_j$, by $\widehat K_{i,j}$. Twists $h_i$ at the indicated
+steps give, after integrating the interfaces, $Z(\sum_i h_i)$.
+Indeed moving a twist in time by a single step multiplies the
+crossing 1-links at the intervening time by a common center element.
+All spatial plaquettes are unchanged. Iteration moves and combines
+the stacks. Thus, writing $d\nu$ for the positive interface measure,
+\begin{equation}\label{eq:comp}
+                  \widehat Z_j=\int\prod_i\widehat K_{i,j}\,d\nu .
+\end{equation}
+This follows also by Fourier averaging \emph{independently} over
+all $h_i$ after inserting $\zeta^{-j\sum_i h_i}$.
+Each residue of the sum has the same number of preimages.
+
+Let $\delta=C AB e^{-\lambda n}$. For each full slab and
+$j\ne0$, subtract $K_i(0)$ before Fourier averaging and use
+\eqref{eq:twistslab} to get
+\[
+              |\widehat K_{i,j}|
+                    \le e^\delta(e^\delta-1)\widehat K_{i,0}.
+\]
+For a remainder use $|\widehat K_{i,j}|\le\widehat K_{i,0}$.
+By \eqref{eq:comp} and $Z(0)\ge\widehat Z_0$,
+\begin{equation}\label{eq:allX}
+             X_j\le\big[e^\delta(e^\delta-1)\big]^q .
+\end{equation}
+If $\log(AB)=o(L)$ then $\delta\to0$. Dividing the negative log
+by $LT$ gives the lower limit $\lambda/(m\ell)$ as claimed.
+The possible complex phases of individual slab coefficients do
+not enter. This finishes the proof of Theorem~\ref{thm:test}.
+
+\paragraph{Use of the test in physical units.}
+For example, let $p_j$ lattice links span one physical unit along
+a trajectory with fixed $N$. If \eqref{eq:test} holds at each of
+a subsequence of cutoffs with $\lambda_j p_j^2/(m_j\ell_j)\ge s_0>0$,
+the lattice tensions along that subsequence are at least
+$s_0/p_j^2$. As shown explicitly at the end of this paper, a
+single upper bound on an anchored doubling cost then suffices
+for a subsequential continuum area bound. This test requires no
+rate of convergence in the thermodynamic limit because the slab
+bound is used first at each cutoff.
+
+\section{A one-site spectral estimate past the pointwise curvature bound}
+\label{sec:curv}
+
+We give details of the one-site estimates used to verify the slab
+condition. The ordinary pointwise Bakry--\'Emery estimate in this
+problem degenerates at $t=1/2$. The argument below completes a
+square with a matrix-valued coefficient in the integrated Bochner
+formula. We will use the resulting Poincar\'e inequality, without
+requiring a pointwise positive curvature bound or a heat-flow
+gradient estimate.
+
+Use $\tau=\tr/N$ for normalized trace. Write $|A|_2^2=\tau(A^*A)$,
+$|A|_1=\tau|A|$, $\|A\|$ for operator norm and $|A|_{\rm F}$
+for \emph{unnormalized} Frobenius norm. The Riemannian metric uses
+$|\cdot|_{\rm F}$. For $0\le t\le3/5$ consider the probability
+on a fixed-determinant copy of $\G$ given by
+\begin{equation}\label{eq:field}
+   d\mu(U)=Z^{-1}e^{F(U)}dU,\qquad
+   F=N t\re\tr(UD),\qquad 0\le D\le I
+\end{equation}
+with $D$ real diagonal and $dU$ normalized Haar on that copy.
+Singular value decomposition reduces any external matrix of
+operator norm at most $Nt$ to this case, changing only the fixed
+determinant. All formulas for $\nabla,\Delta$ use the induced
+bi-invariant metric. Write $\mathcal L=\Delta+\nabla_{\nabla F}$
+for the symmetric generator, with the second term acting by
+directional differentiation on functions.
+
+\begin{theorem}\label{thm:gap}
+For $N\ge100$ and the full range of \eqref{eq:field}, every smooth
+real $g$ satisfies
+\begin{equation}\label{eq:poin}
+       \var_\mu(g)\le \frac{40}{N}\int|\nabla g|^2\,d\mu .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Identify a tangent vector $iP U$ with a traceless Hermitian matrix $P$.
+If $\{E_a\}$ is a trace-orthonormal basis of these matrices
+($\tr E_a E_b=\delta_{ab}$), write $\partial_a$ for the right-invariant
+derivative in $iE_a U$. The Levi-Civita connection in this
+frame is
+\[
+         \nabla_a P=\partial_a P-\tfrac i2[E_a,P].
+\]
+This follows from the half-bracket formula for invariant fields,
+with the minus sign for a right-invariant frame. It extends to an
+inner-product and product preserving connection on all matrices.
+Write
+\[
+   tUD=H+iJ,\qquad H=H^*,\ J=J^*,\qquad h=\tau H,\quad j=\tau J .
+\]
+In particular $H^2+J^2\le t^2 I$ by averaging the products in both
+orders. Along a geodesic the Hessian of $F$ in direction $P$ is
+$-N\tr(P^2H)$. The Ricci tensor equals $N/2$ times the metric,
+by the negative quarter Killing form formula or the completeness
+relation $\sum_a E_a X E_a=\tr(X)I-X/N$. The integrated weighted
+Bochner identity thus gives, with $P$ representing $\nabla g$,
+\begin{equation}\label{eq:boch}
+ \int(\mathcal Lg)^2\,d\mu=
+ \int\left[\sum_a|\nabla_a P|_{\rm F}^2+
+         N\tr P^2/2+N\tr(P^2H)\right]d\mu .
+\end{equation}
+It also follows by integrating
+$\mathcal L|\nabla g|^2/2-\langle\nabla g,\nabla\mathcal Lg\rangle$
+and commuting covariant derivatives.
+
+For matrices let $\mathcal L^\nabla=\sum_a\nabla_a^2+\nabla_{\nabla F}$.
+Directly,
+\[
+ \nabla_a H=-\{E_a,J\}/2,\qquad
+ \nabla_a J=\{E_a,H\}/2,\qquad \nabla F\ \leftrightarrow\ -N(J-jI),
+\]
+where $\{\ ,\ \}$ denotes the anticommutator. Hence, writing
+$r_0=N^{-2}$,
+\begin{align}
+ N^{-1}\mathcal L^\nabla H
+    &=-(1/2-r_0)H-h I/2+J^2-jJ,\nonumber\\
+ N^{-1}\mathcal L h
+    &=-(1-r_0)h+\tau J^2-j^2.                     \label{eq:driftH}
+\end{align}
+For example the second derivative sum in the first line is
+$-\sum_a\{E_a,\{E_a,H\}\}/4$.
+
+Take real $c=10/9$, $d=17/50$ and $W=c(H-dhI)$.
+Integration by parts for this metric connection yields
+\[
+ \int\tr(P^2\mathcal L^\nabla W)\,d\mu
+       =-2\int\sum_a\tr\big((\nabla_a P)\{P,\nabla_a W\}/2\big)\,d\mu .
+\]
+Adding this zero identity to \eqref{eq:boch} and completing squares
+therefore bounds the right side of \eqref{eq:boch} from below by
+the integral of $N$ times
+\begin{equation}\label{eq:point}
+ \tfrac12\tr P^2+\tr\big(P^2(H+N^{-1}\mathcal L^\nabla W)\big)
+             -N^{-1}\sum_a|\{P,\nabla_a W\}/2|_{\rm F}^2.
+\end{equation}
+We bound this expression pointwise with $\tr P^2=1$ by homogeneity.
+
+Here are the details of the quadratic term. Set
+$B=\tr(P^2J^2)$, $C=\tr(P^2J)$, $b=\tau J^2$. Enlarge the sum in
+the negative term to a full Hermitian basis by adding the same
+algebraic square for $I/\sqrt N$. For that full basis set
+$D_a=\{E_a,J\}/2$, $s_a=\tau(E_aJ)$. Then
+\[
+ \frac1N\sum_a\left|\{P,D_a-ds_a I\}/2\right|_{\rm F}^2
+ =\frac{B+2jC+b}{8}+\frac{(\tr PJ)^2}{4N}
+                       +r_0(d^2 b-2d B).
+\]
+Indeed $\sum_a D_a^2=N(J^2+2jJ+b I)/4$,
+$\sum_a\tr(P D_a P D_a)=(\tr PJ)^2/2$ since $\tr P=0$,
+$\sum_a s_a D_a=J^2/N$ and $\sum_a s_a^2=b/N$.
+These are applications of $\sum_a E_a X E_a=\tr(X)I$ for the
+full basis. Multiply the displayed square by $c^2$ for $W$.
+
+Put $S=b-j^2$, $T=C-j$, $D_*=\tr(P^2(J-jI)^2)$.
+Bessel's inequality on $P(J-jI)$ against $P,I/\sqrt N$ gives
+\[
+                 D_*\ge T^2+(\tr PJ)^2/N .
+\]
+Use this inequality and discard the favorable $2c^2 d r_0 B$.
+With $w=1-c(1/2-r_0)>0$, \eqref{eq:point} is at least
+\begin{align*}
+ &\tfrac12+w\tr(P^2 H)-c(1/2-d(1-r_0))h\\
+ &\quad +(c-3c^2/8)D_*+(c^2/4)T^2+(c-c^2/2)jT\\
+ &\quad -(cd+c^2/8)S-c^2 j^2/2-c^2 d^2 r_0 b .
+\end{align*}
+Use $t_0=3/5$. Since $\tr(P^2 H)\ge-\sqrt{t_0^2-B}
+\ge-t_0+B/(2t_0)$ and $B=D_*+2jT+j^2$, set $k=w/(2t_0)$
+and replace $D_*$ by $T^2$ in the resulting positive coefficient.
+Minimizing the quadratic in $T$ gives the lower bound
+\[
+ \tfrac12-wt_0-c(1/2-d(1-r_0))h
+                  -\mu_* j^2-\nu_* S-c^2 d^2 r_0 b ,
+\]
+where
+\[
+ \mu_*=\frac{c^2}2-k+
+   \frac{(c-c^2/2+2k)^2}{4(c-c^2/8+k)},\qquad
+ \nu_*=cd+c^2/8.
+\]
+With $z=\max(\mu_*,\nu_*)+c^2d^2r_0$ and
+$b=j^2+S\le t_0^2-h^2$, it is enough to check
+\begin{equation}\label{eq:curvcheck}
+    \tfrac12-wt_0-z t_0^2-
+        \frac{c^2(1/2-d(1-r_0))^2}{4z}\ \ge\ \frac1{40}.
+\end{equation}
+Indeed $w\le0.4446$, $0.3703\le k\le0.3705$,
+$0.532\le z\le0.535$ and $0<c(1/2-d(1-r_0))\le0.178$
+by direct substitution of $0\le r_0\le10^{-4}$. Thus the left
+side is at least $0.5-0.4446(0.6)-0.535(0.36)-0.178^2/(4\cdot0.532)
+>0.025$.
+Consequently \eqref{eq:boch} is at least
+$(N/40)\int|\nabla g|^2d\mu$. Apply this to the first nonconstant
+eigenfunction of $-\mathcal L$ on the compact connected manifold
+to obtain \eqref{eq:poin}.
+\end{proof}
+
+\section{A marked occurrence in the trace identity}\label{sec:marked}
+
+Here we estimate the response of the one-site law to a change of
+an arbitrary external matrix. Our use of integration by parts for
+words, including combining gradient terms of two consecutive
+orders, is related to Eriksson \cite{word}, especially Sections 3,
+6 and 7. We use a different system. We always differentiate at one
+marked occurrence rather than averaging over the cyclic word.
+This keeps the other letters equal to the external matrix. The two
+singleton terms of the differentiated recursion combine with one
+contraction to give a single operator of norm at most one. We give
+the derivation, including the error terms used at finite rank.
+
+Write $B=UD$, $r=t/2$, $b_k=\tau B^k$, $v=\Im b_1$ and
+\[
+      w_k(E)=\tau\big(UE B^{k-1}\big),\qquad k\ge1 .
+\]
+Use complex bilinear covariance, with the usual variance
+$\var X=\mathbb E|X-\mathbb E X|^2$ for complex $X$. Write $\langle X\rangle$
+for expectation in \eqref{eq:field}. For a real $f$ with
+$|\nabla f|\le1$ put $Y=\sum_a(\partial_a f)iE_a$, so $Y$ is
+traceless skew-Hermitian with $|Y|_{\rm F}\le1$. Set
+\[
+    C_k(E)=N^{3/2}\operatorname{Cov}(f,w_k(E)),\qquad
+    G_k(E)=\sqrt N\left\langle\tau(Y U E B^{k-1})\right\rangle .
+\]
+The letter $E$ can be any complex matrix. It need not commute with
+the external field.
+
+\begin{lemma}\label{lem:marked}
+For $k\ge1$ define
+\begin{align}
+ \Phi_k(E)={}&(1-k/N^2)w_k(E)+
+     \sum_{j=1}^{k-1}w_j(E)b_{k-j}
+    +r w_{k+1}(E)-r w_{k-1}(D^2 E)-i t v w_k(E),       \label{eq:word}
+\end{align}
+where the contraction $w_{k-1}(D^2 E)$ for $k=1$ denotes
+the constant $\tau(DE)$. Then
+\[
+       \langle\Phi_k(E)\rangle=0,\qquad
+       N^{3/2}\operatorname{Cov}(f,\Phi_k(E))=G_k(E).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $X_a=iE_a$. Integrate
+$\sum_a\partial_a(f\,\tau(X_a U E B^{k-1})\,e^F)$ against Haar
+and divide by $N$ and the normalization. A derivative hitting the
+marked $U$ contributes $-(1-1/N^2)w_k$. Each other occurrence
+contributes $-w_j(E)b_{k-j}+w_k(E)/N^2$ for the split after $j$
+letters, by
+$\sum_a X_a M X_a=-\tr(M)I+M/N$.
+The field derivative gives left multiplication by
+$-t(B-B^*)/2+itv I$. Its $B^*$ term cancels the first $U$,
+giving precisely the contraction in \eqref{eq:word} by cyclicity.
+The derivative of $f$ contributes $N^{-1}\tau(Y U E B^{k-1})$.
+First taking $f=1$ and then general $f$ proves the assertions.
+For any other word with letters $A_1,\ldots,A_k$ in place of
+$E,D,\ldots,D$, the same proof splits after the $j$-th letter,
+inserts $D$ at the end and for $k\ge2$ merges $A_k,D,A_1$
+to $A_k D A_1$ in the contraction.
+\end{proof}
+
+\subsection{Small mean phase and product errors}
+
+Uniformly over the determinant coset,
+\begin{equation}\label{eq:meanphase}
+                       |\langle v\rangle|\le \pi/N .
+\end{equation}
+Write $U=e^{i\theta}V$ with $V\in\G$. The function
+$\theta\mapsto\langle v\rangle_\theta$ is periodic of period
+$2\pi/N$, odd by conjugation, and vanishes at $0$ and $\pi/N$.
+Its derivative is
+$\langle\re b_1\rangle_\theta-N^2 t\var_\theta v\le1$.
+On each interval between consecutive listed zeros or their
+translates, compare to the left zero for an upper bound and the
+right zero for a lower bound.
+
+For $|E|_2\le1$, $|w_k(E)|\le1$. The sum of the squared norms of
+its real and imaginary gradients is at most $k^2/N$. Indeed each
+of the $k$ derivatives has coefficients $\tau(X_a M)$ for a cyclic
+product with $|M|_2\le1$, so the bound follows from complex
+orthogonality and the triangle inequality. Consequently
+\begin{equation}\label{eq:vars}
+   \var w_k(E)\le 40 k^2/N^2,\qquad |C_k(E)|\le40 k .
+\end{equation}
+The variance is at most $40 k^2/N$ for a word with one letter of
+normalized trace norm at most one or with two letters of normalized
+Hilbert--Schmidt norm at most one, all remaining letters being
+contractions. For these products $|M|_1\le1$ and $|M|_2\le\sqrt N$.
+In particular a split into lengths $i,j$ introduces a mean
+factorization error at most $40ij/N^2$ for a single letter of
+$|\cdot|_2$ norm at most one. For the other two kinds of word this
+error is at most $40ij/N^{3/2}$, because on splitting there is
+either an ordinary arc, or a single Hilbert--Schmidt letter in
+each arc. These bounds apply also to a product with $v$ as an arc
+of length one.
+
+For the covariance of a product with $f$ use, with
+$X^\circ=X-\langle X\rangle$,
+\begin{align*}
+ \operatorname{Cov}(f,XY)
+    &=\langle X\rangle\operatorname{Cov}(f,Y)
+         +\langle Y\rangle\operatorname{Cov}(f,X)
+         +\operatorname{Cov}(f,X^\circ Y^\circ).
+\end{align*}
+For single Hilbert--Schmidt words of lengths $i,j$ as in
+\eqref{eq:vars}, including $v$,
+\begin{equation}\label{eq:mixederr}
+  N^{3/2}|\operatorname{Cov}(f,X^\circ Y^\circ)|
+       \le 510 i j/N .
+\end{equation}
+In fact the $L^2$ norm of the gradient of the product is at most
+$2\sqrt{40}ij/N^{3/2}$ by the gradient and variance bounds.
+Apply \eqref{eq:poin} to $f$ and the product and then
+Cauchy--Schwarz. The constant uses $80\sqrt{40}<510$.
+
+\subsection{Bounds for the means}
+
+Use $m_k$ for the supremum of $|\langle w_k(E)\rangle|$ over
+$|E|_2\le1$, and $y_k$ for the analogous quantity over $|E|_1\le1$.
+Use $z_k$, $k\ge2$, for the supremum of
+$|\langle\tau(U E U E' B^{k-2})\rangle|$ for
+$|E|_2,|E'|_2\le1$. All three are at most one.
+For fixed $N$ take the suprema also over the coset, $D$ and
+$0\le t\le3/5$. In numerical upper bounds write $R=3/10$,
+$T_0=3/5$ for upper bounds on $r,t$ and set
+\[
+ d_k=\frac{k}{N^2}+\frac{2}{N},\quad
+ J_k=\sum_{j=1}^{k-1} j(k-j)=\frac{k^3-k}{6},\qquad
+ a_k=\frac{40(J_k+k)}{N^2},\quad
+ a'_k=\frac{40(J_k+k)}{N^{3/2}} .
+\]
+The $d_k$ term includes the mean phase since $t\pi<2$.
+For the linear word the error functional
+$e(E)=\langle w_1(E)\rangle-r\tau(DE)$ has norm at most
+\begin{equation}\label{eq:em}
+ \epsilon=R m_2+d_1 m_1+a_1,\qquad
+ \epsilon'=R y_2+d_1 y_1+a'_1
+\end{equation}
+on the two respective unit balls. In particular
+$\|\langle U\rangle-r D\|\le\epsilon'$ by trace duality.
+
+\begin{lemma}\label{lem:mrec}
+The following bounds hold, counting empty sums as zero.
+\begin{align}
+ m_1&\le R+\epsilon,\nonumber\\
+ m_2&\le R m_3+\tfrac{39}{100}R^2+
+        R\epsilon+\epsilon m_1+d_2m_2+a_2,\nonumber\\
+ m_k&\le Rm_{k+1}+(R+2\epsilon)m_{k-1}+
+         \sum_{j=2}^{k-2} m_j m_{k-j}+d_km_k+a_k
+                                                    &&(k\ge3),\label{eq:mrec}\\
+ y_1&\le R+\epsilon',\nonumber\\
+ y_k&\le R y_{k+1}+(R+\epsilon)y_{k-1}
+        +\sum_{j=1}^{k-2}y_j m_{k-j}+d_k y_k+a'_k
+                                                    &&(k\ge2),\label{eq:yrec}\\
+ z_2&\le R z_3+R^2+R\epsilon'+(2R+\epsilon)\epsilon+
+                          d_2 z_2+a'_2,\nonumber\\
+ z_k&\le R z_{k+1}+(R+\epsilon)z_{k-1}+m_1m_{k-1}
+       +\sum_{j=2}^{k-2}z_j m_{k-j}+d_k z_k+a'_k
+                                                    &&(k\ge3).\label{eq:zrec}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Put $p=\tau D^2$ and use the operators
+\[
+       \mathcal B_0 E=D^2 E-\tau(DE)D,\qquad
+       \mathcal B E=\mathcal B_0 E-p E .
+\]
+For the normalized Hilbert--Schmidt inner product
+$0\le\mathcal B_0\le1$ by $|\tau(DE)|^2\le|DE|_2^2$.
+Thus both operators are contractions. In the mean of \eqref{eq:word}
+replace each product by its two means with the errors just proved,
+and move all terms except the $w_k$ term to the right. For $k\ge3$
+the contraction combined with the two singleton splits gives
+$r\langle w_{k-1}(\mathcal B E)\rangle$ up to an error
+$2\epsilon m_{k-1}$. At $k=2$ the one split gives
+$r\langle w_1(\mathcal B_0 E)\rangle$ up to $\epsilon m_1$.
+Its leading term is bounded by
+$r^2 |D^3-pD|_2\le (39/100)r^2$. To check the last inequality
+let $x$ be uniform on the diagonal entries of $D^2$. Then
+$\mathbb E[x(x-p)^2]\le4/27$. For $p\le1/2$ use
+$x(x-p)^2\le x(1-p)^2$ and $p(1-p)^2\le4/27$. For $p\ge1/2$
+the excess over $x(1-p)^2$ equals $x(1-x)(2p-1-x)$ and is bounded
+above by $(1-x)(2p-1)^2/4$. This gives $(1-p)/4\le1/8$ after
+taking the expectation and adding $p(1-p)^2$. This proves the $m$ inequalities.
+
+For $y_k$ combine only the singleton at the end, using
+$\|D^2-pI\|\le1$. For $z_k$, $k\ge3$, the last letter is again
+$D$, giving the same combination. The first split now has one of
+the two distinguished letters on each arc. At $k=2$ combine
+the contraction $r\langle w_1(E'D E)\rangle$ with the split of
+the two letters. Here $|E'D E|_1\le1$. The main term is
+$r^2(\tau(DE'DE)-\tau(DE')\tau(DE))$, of modulus at most $r^2$
+by subtracting the two orthogonal projections onto scalar matrices
+and applying Cauchy--Schwarz. This proves the remaining inequalities.
+\end{proof}
+
+\subsection{Covariances and a two-term gradient estimate}
+
+For $|E|_2\le1$ let $l_k$ bound $|C_k(E)|$ uniformly in $f,D,t$
+and the coset. We can take these to be the actual suprema, initially
+bounded by $40 k$. The estimates remain valid if the condition on
+$f$ is enlarged to $\langle|\nabla f|^2\rangle\le1$. We use that
+enlargement in the following argument. Define
+\begin{align}
+ P_k&=d_k l_k+\frac{510(J_k+k)}N+T_0 m_k l_1+V_k,\nonumber\\
+ V_1&=0,\qquad
+ V_k=(R+2\epsilon)l_{k-1}+2\sum_{j=2}^{k-1} m_j l_{k-j}
+                         \quad(k\ge2).                 \label{eq:pk}
+\end{align}
+We claim
+\begin{equation}\label{eq:lrec}
+  \begin{gathered}
+ l_k\le q_k+P_k+R P_{k+1}+R^2l_{k+2},\\
+ q_k=\begin{cases}
+       \sqrt{(Q^2+z_2+2Rz_3+R^2)/2},&k=1,\\
+       Q,&k>1,
+     \end{cases}
+ \quad Q=\sqrt{1+R^2+2R\epsilon'} .
+  \end{gathered}
+\end{equation}
+To prove this, expand the covariance identity of
+Lemma~\ref{lem:marked} and apply \eqref{eq:mixederr}.
+The two singleton contributions proportional to $\langle w_1(E)\rangle$
+and $\langle b_1\rangle$ combine with the contraction to give
+$r C_{k-1}(\mathcal B E)$ up to $2\epsilon l_{k-1}$ in absolute value.
+This time the combination holds even for $k=2$, since the two
+terms are the two parts of the derivative of the same product.
+Each remaining contribution from a mean of a split arc of length
+$j$ is bounded by $m_j l_{k-j}$. The phase term has a mean part
+bounded by $2 l_k/N$, and the covariance with $v$ costs at most
+$T_0 m_k l_1$. Thus
+\[
+             |C_k(E)-G_k(E)+r C_{k+1}(E)|\le P_k .
+\]
+Use this at both $k$ and $k+1$, before taking absolute values
+of the gradient terms. It remains to bound $G_k-rG_{k+1}$.
+
+Put $M=U E B^{k-1}(I-rB)$. The difference is
+$\sqrt N\langle \tau(YM)\rangle$. Moving $I-r B$ past $B^{k-1}$
+and using $\|B\|\le1$, we have
+\[
+ \langle|M|_2^2\rangle\le
+ \langle |E(I-r B)|_2^2\rangle\le Q^2 .
+\]
+Indeed $\langle B\rangle$ differs from $rD^2$ in operator norm by
+at most $\epsilon'$ and $BB^*\le I$. This proves the bound for
+$k>1$ by Cauchy--Schwarz. At $k=1$ multiply $E$ by a phase making
+the gradient term real and use the orthogonal projection to
+skew-Hermitian matrices. The corresponding squared norm of $M$ is
+$(|M|_2^2-\re\tau M^2)/2$. Expanding $M^2$ yields
+$|\langle\tau M^2\rangle|\le z_2+2Rz_3+R^2$, since the last word
+has two Hilbert--Schmidt letters and the rest are contractions.
+This proves \eqref{eq:lrec}.
+
+\subsection{A rational upper iteration}\label{sec:cert}
+
+For $N\ge40000$ we claim
+\begin{equation}\label{eq:L1}
+                   l_1<8/5 .
+\end{equation}
+Here is a short finite arithmetic certificate. Use $N=40000$
+in the right sides as all error coefficients decrease. The
+operation $[x]=10^{-8}\lceil10^8x\rceil$ rounds upward.
+\begin{enumerate}
+ \item Start all $m,y,z$ at one and keep their entries of
+ order 14 fixed. Perform 70 simultaneous replacements at orders
+ 1 through 13 (2 through 13 for $z$). Compute $\epsilon,\epsilon'$
+ from the old entries using \eqref{eq:em}. For each inequality
+ in Lemma~\ref{lem:mrec} replace the left side by the smaller
+ of its old value and the rounded-up right side with the old entries.
+ \item Recompute $\epsilon,\epsilon'$ from these bounds.
+ We get $\epsilon\le0.015150$, $\epsilon'\le0.038411$,
+ $z_2\le0.13217$ and $z_3\le0.07102$.
+ Thus $Q\le1.056$ and $q_1\le0.831$ by squaring. Use these last
+ two rational constants for the gradient terms.
+ \item Start $l_k=40k$ for $1\le k\le14$. Make 70 simultaneous
+ replacements from \eqref{eq:lrec} for $1\le k\le12$, leaving
+ orders 13 and 14 fixed. In each replacement evaluate $P$ using
+ the old entries. Take the smaller of the old value and the
+ rounded-up right side.
+\end{enumerate}
+The first four orders of the calculation give the integer
+numerators below with common denominator $10^8$.
+\[
+\begin{array}{c|rrrr}
+ k&m_k&y_k&z_k&l_k\\\hline
+ 1&31514958&33841046&\text{--}&159009206\\
+ 2&5044597&12796179&13216747&229707551\\
+ 3&2008038&7096825&7101154&291202999\\
+ 4&1138977&4510382&4474144&356739414
+\end{array}
+\]
+The file \texttt{slab\_certificate.py} gives the full rational
+calculation and checks \eqref{eq:curvcheck}. All right sides used
+in the iteration are nondecreasing in the bounds fed into them.
+Thus induction from the trivial bounds proves that every entry is
+a valid upper bound, independent of any convergence or choice of
+fixed point. The first entry proves \eqref{eq:L1}.
+
+\begin{corollary}\label{cor:linear}
+Write $\mu_A(dU)\propto e^{\re\tr(UA)}\,dU$ on $\G$.
+For $N\ge40000$, $\|A\|,\|A'\|\le 3N/5$,
+\[
+             W_1(\mu_A,\mu_{A'})\le \frac{8}{5N}|A-A'|_{\rm F}
+\]
+for the chordal Frobenius distance.
+\end{corollary}
+\begin{proof}
+Interpolate the matrix on a straight segment. The derivative of
+a smooth one-Lipschitz test is, after integration, its covariance
+with the real linear statistic of coefficient $A'-A$. After
+singular value decomposition at each interpolation point, unitary
+changes of variables preserve Lipschitz constants and the two
+matrix norms. By \eqref{eq:L1}, since
+$|A-A'|_2=|A-A'|_{\rm F}/\sqrt N$, the absolute derivative is at
+most $8|A-A'|_{\rm F}/(5N)$. Integrate along the segment.
+General Lipschitz functions can be uniformly approximated by
+convolution with smooth approximate identities without increasing
+the chordal Lipschitz constant. Now apply Kantorovich duality.
+\end{proof}
+
+\section{Application to the slab test}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use $m=\ell=s=1$ with chordal Frobenius distance. A free spin is
+a single time link. The conditional law at a site given all
+the other spins has the form of Corollary~\ref{cor:linear}.
+Indeed each of the six incident plaquettes contributes one
+unitary matrix to $A$ with multiplier $\beta/N=Nu$, by cyclicity
+and taking adjoints for the opposite orientation. Thus
+$\|A\|\le6Nu\le3N/5$. Changing one neighbor by distance $d_0$
+changes $A$ in Frobenius norm by $Nu d_0$. Only the six nearest
+neighbors contribute, so the left side of \eqref{eq:test} is
+at most
+\[
+          \frac85 u(4+2\cosh\lambda).
+\]
+At $u=1/10$ and $\lambda=\log(3/2)$ this is $74/75<1$.
+The cut condition is identical since $s=1$.
+Theorem~\ref{thm:test} proves both conclusions.
+\end{proof}
+
+\begin{remark}
+The same proof gives $\sigma_\rho\ge
+\operatorname{arcosh}(5/(16u)-2)$ for $0<u\le1/10$ in this
+rank range by taking the supremum over the strict tests.
+None of the estimates needs the dimension of $\rho$ to be bounded
+as $N$ grows. The convergence to the large rectangle rate may
+depend on $N$ and $\rho$.
+\end{remark}
+
+For comparison in smaller ranks the same one-step test with
+the discrete metric gives the following elementary estimate.
+Changing a neighbor changes the local log weight by a function
+of oscillation at most $4\beta$. The total variation distance
+between the two normalized laws is at most $\tanh\beta$.
+Indeed if the likelihood ratio lies in $[a,b]$, $a\le1\le b$,
+the mean of its positive excess over one is at most
+$(1-a)(b-1)/(b-a)$ by the chord bound. For $b/a\le e^{4\beta}$
+the maximum is $\tanh\beta$. Thus for every $N\ge2$ and
+$0<\tanh\beta<1/6$,
+\[
+    \sigma_\rho\ \ge\
+       \operatorname{arcosh}\!\left(\frac{1}{2\tanh\beta}-2\right)
+                                 \quad (k\ne0),
+\]
+with the same bound for the electric liminf. The usual
+differential estimate gives another comparison. If $6u<1/2$,
+then $\mathrm{Ric}-\mathrm{Hess}\,F\ge N(1/2-6u)$ in a one-step
+conditional law. The integrated Bochner formula gives the
+corresponding Poincar\'e inequality. Cauchy--Schwarz on the
+covariance of two Lipschitz functions bounds the neighbor
+coefficient by $u/(1/2-6u)$. This proves the test for $u<1/24$,
+reproducing the range of \cite{cns}.
+
+\section{A conditional consequence at physical lengths}\label{sec:phys}
+
+Consider a fixed $N$ and $\rho$, $k\ne0$. At each positive
+coupling $\beta_j$ choose a periodic limit and let $p_j\to\infty$
+be integer numbers of links per physical length unit.
+Write $A(a,t)=-\log W_\rho(a,t)$, temporarily suppressing $j$.
+Let $v(t)$ be the limiting slope in $a$ at fixed $t$ and $w(a)$
+the limiting slope in $t$ at fixed $a$. They exist by concavity
+and nonnegativity, and are themselves concave and nonnegative
+on the nonnegative integers. In each case the limiting slope
+of these slopes is $\sigma_\rho$. At $p=p_j$ put
+\[
+ B(i,h)=A(p+i,p+h)-A(p,p)-v(p)i-w(p)h,\qquad D_p=B(p,p).
+\]
+The subtraction is an affine function of the two side lengths.
+It includes a common corner constant.
+
+\begin{corollary}\label{cor:phys}
+Assume along a subsequence that the finite tests \eqref{eq:test}
+hold with $\lambda_j p_j^2/(m_j\ell_j)\ge s_0>0$ and that
+$D_{p_j}\le C_0<\infty$. There is a further common subsequence
+on which $B_j(a-p_j,t-p_j)$ has a finite locally uniform limit
+$\mathcal A(x,y)$ for arbitrary rounding $a/p_j\to x>1$,
+$t/p_j\to y>1$. It satisfies
+\[
+   \mathcal A(x,y)\ge s_0(x-1)(y-1),\qquad
+   s_0\le\lim_{x,y\to\infty}\frac{\mathcal A(x,y)}{xy}\le C_0 .
+\]
+Both iterated limits of the same quotient agree with the joint limit.
+\end{corollary}
+
+\begin{proof}
+Every finite increment of a concave sequence is bounded below by the
+increment at its limiting slope. Thus an increment of $i$ by one in
+$B$ is at least $v(p+h)-v(p)\ge \sigma_\rho h$, and similarly in
+the other variable. Since $B(0,0)=0$ this gives $B(i,h)\ge
+s_0 i h/p^2$ by Theorem~\ref{thm:test}. The array is nonnegative,
+increasing and separately concave. Hence $B(i,h)/(ih)$ decreases
+in each positive index and
+\[
+        B(i,h)\le C_0\max(1,i/p)\max(1,h/p).
+\]
+Extract limits $g(U,V)$ simultaneously on the floor meshes at all
+positive rational offsets $U,V$. For arbitrary offsets tending
+to $X=x-1>0$ and $Y=y-1>0$, choose positive rational $U<X$ and
+$V<Y$. By monotonicity and decreasing quotients the liminf is
+at least $g(U,V)$ and the limsup is at most $XY g(U,V)/(UV)$.
+Letting $U,V$ increase to $X,Y$ gives convergence, independent
+of rounding, to the supremum over rational pairs below $X,Y$.
+The same two comparisons imply continuity and then local uniform
+convergence by compactness. The limiting quotient in offset
+coordinates decreases separately, with infimum between $s_0$
+and its value at $(1,1)$ in those coordinates. This proves all
+three limits after shifting back, since the offset to side ratios
+tend to one.
+\end{proof}
+
+In the companion file \texttt{Continuum.lean}, the theorem
+\texttt{compactness\_of\_doubling} treats the corresponding
+fundamental-representation compactness implication for actual
+even periodic limits with a lower bound on the rescaled lattice
+tension. The slab test, spectral estimates and weak-coupling
+hypotheses here are separate. A proof of the area law in
+continuum Yang--Mills theory would still have to establish the
+needed estimates on a continuum trajectory, identify the limiting
+Wilson observables and address the choice of continuum state and
+renormalization. Theorem~\ref{thm:main} by itself does not do so.
+
+\begin{thebibliography}{9}
+\bibitem{df} B.~Durhuus and J.~Fr\"ohlich,
+A connection between $\nu$-dimensional Yang--Mills theory and
+$(\nu-1)$-dimensional, non-linear $\sigma$-models,
+\emph{Commun. Math. Phys.} \textbf{75} (1980), 103--151.
+\bibitem{os} K.~Osterwalder and E.~Seiler,
+Gauge field theories on a lattice,
+\emph{Ann. Phys.} \textbf{110} (1978), 440--471.
+\bibitem{ds} R.~L.~Dobrushin and S.~B.~Shlosman,
+Constructive criterion for the uniqueness of Gibbs field,
+in \emph{Statistical Physics and Dynamical Systems} (1985), 347--370.
+\bibitem{cha} S.~Chatterjee,
+A probabilistic mechanism for quark confinement,
+\href{https://arxiv.org/abs/2006.16229}{arXiv:2006.16229}.
+\bibitem{cns} S.~Cao, R.~Nissim and S.~Sheffield,
+Dynamical approach to area law for lattice Yang--Mills,
+\href{https://arxiv.org/abs/2509.04688}{arXiv:2509.04688}.
+\bibitem{slab} L.~Eriksson,
+Uniform-in-$N$ string tensions, slab-channel trace factorization,
+and expanded 't Hooft area-law regimes via bipartite decimation
+in lattice Yang--Mills theory,
+\href{https://airr.science/papers/ARR-2026-2HNVQEFKMQ8HCRHM/}{ARR-2026-2HNVQEFKMQ8HCRHM},
+v1, 20 December 2026.
+\bibitem{word} L.~Eriksson,
+Mass gaps up to the curvature wall in 4D lattice Yang--Mills
+theory. Geometric bounds for long words and exact supersolutions,
+\href{https://airr.science/papers/ARR-2026-22W59MYHPA8PKTY5/}{ARR-2026-22W59MYHPA8PKTY5},
+v1, 26 December 2026.
+\end{thebibliography}
+\end{document}
