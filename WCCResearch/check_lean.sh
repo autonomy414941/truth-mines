@@ -18,14 +18,18 @@ fi
 lake build TruthMines.Core.Geometry.Lorentzian.MGHD.Development \
   TruthMines.Core.Geometry.Lorentzian.GeodesicFlow.Maximal \
   TruthMines.Core.Geometry.Lorentzian.Hypersurface.ChartData \
-  TruthMines.Core.Geometry.Lorentzian.Hypersurface.CovariantSecondTensor
+  TruthMines.Core.Geometry.Lorentzian.Hypersurface.CovariantSecondTensor \
+  TruthMines.Core.Geometry.Lorentzian.MGHD.CausalCompactness \
+  TruthMines.Results.VacuumTrappedSurfaces.MaximalVacuumDevelopment
 lake env lean -R "$inp" -o "$out/$spec.olean" "$inp/$spec.lean"
 
 modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDeltaEmbedding Christoffel
   ConnectionLimits SecondLimits RicciLimits FixedContractions ConstraintLimits DataBaire FlatDatum
   TailSpaces TailClass AffineTrials OpenTrials TrialsByEnd RoundCuts ReferenceRule
   DisjointBase OpenFibers FiberCategory TailProjection TailCategory BaireHull
-  PolishWitness ReferencePatches NestedTrials SparseTrials TrialGame AffineGame TailNorm JetLifting)
+  PolishWitness ReferencePatches NestedTrials SparseTrials TrialGame AffineGame TailNorm JetLifting
+  DefiningJets DomainTopology ShapeSpace ShapeCuts FrontTransfer NativeWitness AllReferences
+  BorelWitness ResidualReports LetterTrials RectangleTrials CertificateGame SingleSample)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -146,6 +150,59 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms tailClose_basis
 #print axioms eventually_tailClose
 #print axioms exactLift_iff_jetGluing
+#print axioms Domains.scalar_polish
+#print axioms Domains.coherent
+#print axioms Domains.actual_closed
+#print axioms Domains.smooth_polish
+#print axioms Domains.connected_by_dense
+#print axioms Domains.connected_gdelta
+#print axioms Domains.valid_gdelta
+#print axioms Domains.shape_polish
+#print axioms Domains.domain_boundary
+#print axioms Domains.dual_spec
+#print axioms Domains.unit_unique
+#print axioms Domains.has_shape
+#print axioms Domains.shape_represents
+#print axioms Domains.transfer_reference
+#print axioms Domains.observed_iff
+#print axioms Domains.censored_iff_observed
+#print axioms Domains.fixed_represents
+#print axioms Domains.claim_iff_observed
+#print axioms Domains.censored_baire
+#print axioms Domains.claim_iff_fixed_table
+#print axioms Transfer.future
+#print axioms Transfer.lateral_eq
+#print axioms Transfer.push_phase
+#print axioms Transfer.phase_trajectory
+#print axioms Transfer.on_lateral
+#print axioms Transfer.trial_of_embedding
+#print axioms Transfer.complete_of_embedding
+#print axioms native_exists
+#print axioms trial_to_maximal
+#print axioms verified_iff_witness
+#print axioms complete_to_censored
+#print axioms censored_iff_oneDevelopment
+#print axioms censored_iff_oneReference
+#print axioms claim_iff_native
+#print axioms solvable_iff
+#print axioms claim_iff_labels
+#print axioms claim_iff_rectangles
+#print axioms record_continuous
+#print axioms record_injective
+#print axioms matches_iff
+#print axioms claim_iff_single_sample
+#print axioms Slices.coded_iInter
+#print axioms Slices.coded_iUnion
+#print axioms Slices.borel_coded
+#print axioms Slices.projection_borel
+#print axioms Slices.hits_baire
+#print axioms Slices.residual_persistent
+#print axioms Slices.Persistent.lift
+#print axioms Slices.Labels.residual_of_play
+#print axioms Slices.Labels.cannot_lose
+#print axioms Slices.Labels.play_iff_residual
+#print axioms Slices.rectangle_labels
+#print axioms Slices.Labels.pullback
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
