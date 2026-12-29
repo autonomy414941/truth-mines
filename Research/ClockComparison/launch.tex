@@ -1,0 +1,1005 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={An initial-data test for large blueshift on single incoming fronts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Large blueshift on a single incoming front\\[3pt] and perturbations of vacuum initial data\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A phase-volume exclusion in the all-order asymptotically flat topology\par}
+\bigskip
+
+\newcommand{\sord}{\mathsf S}
+\newcommand{\AF}{\mathscr X}
+\newcommand{\Riem}{\mathrm{Rm}}
+\newcommand{\ts}{\mathsf T}
+\newcommand{\Kc}{\mathcal K}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\rad}{\partial_r}
+\newcommand{\alp}{\alpha}
+\newcommand{\del}{\delta}
+\newcommand{\ang}{\mathbb S^2}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\defb}{\mathfrak b}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\lie}{\mathcal L}
+\newcommand{\ve}{\varepsilon}
+
+\noindent
+We give a generic obstruction to a weak future exit fed
+by smooth first arrivals from large spheres on an initial
+end. The excluded geometry is specified separately on
+individual incoming null fronts. Between the fronts
+there is no requirement on the exterior evolution, on
+settling to a stationary state, or even on a common optical
+coordinate system. The perturbations are smooth exact
+vacuum data. Their effect is tested on timelike geodesics
+in their own maximal developments.
+
+The proof uses a characteristic development of exponentially
+small prescribed width, with change of lapse potentially
+much larger than the reciprocal width. It uses no geometric
+optics approximation to a solution on the far side of
+the first ray. The point of the width is that its exponent
+can be taken arbitrarily small for the prescribed finite
+number of initial derivatives. A short second initial
+characteristic is freely varied, and an outward solution
+of the constraints realizes the change in initial data.
+A comparison of tidal forces then contradicts continuity
+in measure at residual data.
+
+This gives one route from actual data to a symmetry-free
+inextendibility test. It does not show that an unrestricted
+weak exit gives the fronts or the gains required below.
+
+\section{Initial data and fronts}
+
+Fix a smooth connected Hausdorff second-countable
+three-manifold $S$ with a compact core and a positive
+finite number of asymptotically flat ends. Use the data
+space $\AF$ in \cite{Claim}. The spatial metric $h_0$
+and second fundamental form $K_0$ are smooth complete
+vacuum data with
+\[
+     |\partial^k(h_0-\Id)|=O(r^{-1-k}),\qquad
+     |\partial^k K_0|=O(r^{-2-k})\qquad(k\ge0)
+\]
+on each end in fixed Cartesian coordinates. Use the
+topology of all the corresponding weighted suprema for
+differences and the ordinary compact smooth seminorms.
+Write $M_d$ for the maximal globally hyperbolic vacuum
+development of data $d$. A timelike seed is a spatial
+covector on $S$, specifying a unique future unit velocity.
+Use canonical cotangent volume $\nu$. For a seed $\zeta$
+let $T$ be its full future proper lifetime and put
+\begin{equation}\label{E}
+ E(d,\zeta)=T+\int_0^T |H(s)|^2\dd s,\qquad
+ H(s)=\int_0^s\TT(t)\dd t,\quad
+ \TT_{ij}=g(R(E_i,U)U,E_j)
+\end{equation}
+in an orthonormal parallel frame of $U^\perp$, $U$ the
+geodesic velocity. The norm is Frobenius. This quantity
+can be infinite. Two results we use are as follows.
+\begin{enumerate}
+\item There is a dense $G_\delta$ subset $\Gd$ of
+$\AF$ at each point of which $E$ is continuous in
+measure on compact seed sets, with values in the
+extended half-line, under arbitrary convergence in
+$\AF$ \cite[Section 5]{Cuts}. In brief, $E$ is lower
+semicontinuous in data and seed by finite Cauchy
+stability. Impose scalar continuity on the integrals
+of $E/(1+E)$ over a countable compact exhaustion. At
+these residual points the negative discrepancy tends
+pointwise to zero and both signs tend to zero in $L^1$.
+\item At any smooth future timelike exit in a $\W$
+extension, almost every regularly arriving seed satisfies
+$E<\infty$ and the regular arrivals have positive phase
+volume \cite{Tidal}. Regular means position tends to the
+first-exit graph with finite limiting spatial momentum
+in the exit chart. No field equation or symmetry is
+imposed on the extension.
+\end{enumerate}
+
+\subsection{Geometry tested on the initial side}
+
+Choose one fixed end. Consider $R\to\infty$ and a
+parameter $L\to\infty$ with $\log R=o(L)$. Along this
+sequence write $X=\sord$ or $|X|\le\sord$ to mean an
+upper bound of class $\sord$, that is a bound
+$C_\eta\exp(\eta L)$ for every fixed $\eta>0$.
+Different occurrences allow different bounds.
+Use ordinary angular coordinates $x$ on a disk of
+directions on the initial sphere $r=R$, in fixed sphere
+charts. Use nested disks compactly contained one in the
+next, with coordinate margins having reciprocals of
+class $\sord$. These may depend on the index. All
+angular estimates below are uniform over the indicated
+disk, with order fixed before taking a limit.
+
+Send out the inward future null normals on this sphere
+with initial affine normalization
+\[
+                  k=|dr|_{h_0} n-\nabla^{h_0} r ,
+\]
+where $n$ is the future unit normal to $S$. Use the
+affine parameter $\lambda$ equal to zero on $S$.
+Specify a smooth function $s_*(x)$ on a disk, with
+$c R\le s_*\le C R$ for fixed positive constants and
+all its derivatives of class $\sord$. Parametrize the
+front $\cN$ by
+\begin{equation}\label{normal}
+ u_E=L^{-1}\log(1+R^{-1}),\qquad
+ \lambda=s_*(x)(1-\ee^{-L(u-u_E)}),\qquad u_E\le u\le1 .
+\end{equation}
+Thus $N=\partial_u$ on this sheet satisfies
+\[
+             N=\ee^{-Lu}A_* k,\qquad
+                      A_*=L s_*(x)\ee^{Lu_E}.
+\]
+Let $e_A$ be the angular coordinate vectors at fixed
+$u$. Assume
+\begin{enumerate}
+\item[(F1)] The front is a smooth embedded portion of
+the first boundary of dependence of
+$\cU=S\setminus\{r\ge R\text{ in this end}\}$.
+More precisely it is a smooth noncut portion of
+$\partial D^+(\cU)$ on the future side of $S$, with
+the earlier side in $D^+(\cU)$ and the specified
+sphere as its edge on $S$. Work with an open margin
+where needed, or restrict to the interior of the given
+ranges.
+\item[(F2)] The screen
+$\gamma_{AB}=g(e_A,e_B)$ has bounds of class $\sord$
+for all fixed derivatives in $u,x$. Its inverse
+determinant at $u=1$ has a bound of class $\sord$.
+\end{enumerate}
+In (F1) the smooth first boundary has locally the usual
+meaning. The past of a point on it reaches the initial
+end up to radius $R$, the maximizing inward normal is
+unique and without focal point, and the radial optical
+function is smooth there. Equivalently one can take the
+smooth optical description as part of (F1). Global
+topology outside the marked portion is unrestricted.
+One can also use finitely many disjoint disks, with the
+same bounds and positive intervening margins whose
+reciprocals are of class $\sord$.
+
+At a timelike hit write
+\[
+   q=-g(k,U),\qquad h=-g(N,U)=\ee^{-Lu}A_*q,\qquad
+                       p_A=g(e_A,U).
+\]
+The hit conditions in the theorem are
+\begin{align}
+  q&\ge\ee^{c_1 L},\qquad
+         \ee^{-Lu}\frac{1+|p|_\gamma^2}{h^2}\le\sord,
+                          \qquad c_1>0\text{ fixed},       \label{hit}\\
+ x&\text{ in an inner disk},\qquad
+              u<1,\quad (1-u)^{-1}\le\sord .              \label{margin}
+\end{align}
+As $L$ varies these inequalities are required uniformly
+on the sets of seeds tested. The tilt condition allows
+large angular momenta. The condition measures inclination
+relative to the given cuts, and is not a bound on the
+boost in an extension chart.
+
+\begin{thm}\label{main}
+For every $d\in\Gd$ and every sequence of fronts
+satisfying (F1)--(F2), on every compact timelike seed set
+the volume of any measurable sets of hits satisfying
+\eqref{hit}--\eqref{margin} with $E(d,\zeta)\le M$
+tends to zero for each fixed finite $M$.
+Consequently in any $\W$ extension the same vanishing
+holds on the regularly arriving part of a compact seed
+set without the bound on $E$.
+\end{thm}
+
+One does not have to specify the fronts or the hit sets
+before constructing the dense $G_\delta$. For instance,
+if a weak exit at such a datum would force a positive
+fraction of some compact set of regular arrivals to
+cross such fronts at arbitrarily large indices, there is
+no such exit. Infinite occurrence for individual observers
+without a lower bound for the fractions at common indices
+is a different condition.
+
+The result concerns smooth single fronts with two-sided
+screen area control. The much more specific near-Kerr
+theorem \cite{Kerr} constructs and classifies its comparison
+geometry and uses full packet and holonomy arguments.
+Here we have an alternative initial-data argument with
+geometric hypotheses on one front at a time. In particular
+there is no assumption of polynomial growth bounds for all
+spacetime jets in a whole intervening region.
+
+\section{Preparing a pulse before the initial cut}
+
+Suppose a sequence as in Theorem~\ref{main} has been
+given. Fix temporarily
+\[
+   0<\alpha<\beta<c_1/2,\qquad
+            w=\ee^{-\alpha L},\quad \delta=\ee^{-\beta L}.
+\]
+The choice of $\alpha$ will depend on the number of
+initial derivatives one wishes to keep small. Use the
+optical label $v$ with $v=r-R$ on $S$, with $-\nabla v=k$
+along the initial inward normals. Write $z=v/w$.
+Near the front choose the second optical function $u$
+with the values \eqref{normal} along it. Along each
+transverse generator of $u$ keep the angular labels
+$x$ fixed. Then on the front and a sufficiently small
+neighbourhood for each index,
+\begin{equation}\label{g}
+ g=-2a\du\dd z+\gamma_{AB}
+             (\dd x^A-b^A\du)(\dd x^B-b^B\du),\qquad
+             a=w\ee^{-Lu}A,\quad b|_{z=0}=0,\quad A|_{z=0}=A_* .
+\end{equation}
+The construction uses $v$ from the initial local optical
+solution and then geodesic transport near the noncut
+front, and the optical equation for $u$ with data on
+$v=0$. This latter equation is noncharacteristic for
+the prescribed transverse branch since the derivative
+of $u$ along the front generator is nonzero.
+We require no uniform transverse width for this
+coordinate construction deep inside the development.
+
+\subsection{A short past extension of the front}
+
+To prescribe a pulse in a \emph{future} characteristic
+problem and read off data on a spacelike belt, start the
+front slightly to the past of $S$. Extend \eqref{normal}
+to $u=0$, which has $\lambda=-s_*/R$. We record the
+bounds used in this step to keep the width issue local.
+
+In a fixed rescaled annulus around the initial sphere
+the data in coordinates divided by $R$, with metric
+rescaled by $R^{-2}$, tend smoothly to flat data.
+Finite-time local stability gives smooth bounded
+geometry on a fixed smaller annulus in both time
+directions, in coordinates adapted to the slice. This
+uses only the local Cauchy theorem, for example by
+restricting wave-gauge evolution to an interior domain
+on which the constraints propagate. The optical
+function $v/R$ with its prescribed data is smooth on
+a smaller common region containing the sphere, since
+in the limit these short normal segments are uniformly
+transverse and embedded without caustics. Returning to
+physical coordinates costs at most fixed powers of
+$R$ in any fixed jet. Thus the affine past segment of
+bounded length exists there. The initial affine
+expansion is $-2/R+O(R^{-2})$ and stays negative on
+the added past portion by the same rescaled smooth
+estimate. In this estimate angularly varying affine
+length does not change the screen at that length,
+since the added tangent component is null normal.
+The expansion in the $u$ normalization has the same
+sign.
+
+On $0\le u\le u_E$ the derivative $\partial_u\lambda$
+and its reciprocal, and all fixed derivatives of
+\eqref{normal}, have bounds of class $\sord$. In
+particular all screen and inverse bounds there are
+of class $\sord$. On a smaller angular disk the
+transverse optical construction of $u,x$ in the
+coordinates $(u,v,x)$ also has bounds of class $\sord$
+through all fixed orders on a neighbourhood with
+reciprocal width of class $\sord$ along this short
+portion. For detail one may first use the coordinates
+$(\lambda,v,x_{\rm in})$ obtained by the inward rays
+from $S$ with their initial labels. Their jets and
+inverse jets cost fixed powers of $R$ on the added
+portion and a bounded physical interval beyond it.
+The initial values for $u$ on $v=0$ are
+$u_E-L^{-1}\log(1-\lambda/s_*)$. The outgoing conormal
+is obtained from this first jet by solving the null
+quadratic, which is linear in the missing derivative,
+with denominator a nonzero multiple of
+$\partial_\lambda u$. Its inverse has a bound of class
+$\sord$. The outgoing rays are geodesics of bounded
+rescaled geometry with initial velocities of class
+$\sord$ and $v$-speed normalized to one. On a sufficiently
+short interval, with reciprocal length of class $\sord$,
+their spatial and momentum variations and all fixed
+derivatives have bounds of class $\sord$: choose the
+interval using the low differential bounds so that
+the time integral of the Lipschitz coefficient is
+bounded, then differentiate successively. In initial
+label coordinates the map at fixed $v$ is $C^1$ close
+to the identity by shortening with the same type of
+bounds. This also gives the claimed inverse estimates
+and common domain on inner disks. In particular this
+part of the coordinate construction covers $0\le v\le w$.
+
+Consequently the corner and short face $u=0,0\le z\le1$
+satisfy the data assumptions of \cite{Thin}, including
+the factor $w$ on derivatives in $z$. The original
+spacelike hypersurface over this belt is given by
+\[
+                u=u_S(v,x)=u_E+O(w\sord) ,
+\]
+with bounds of class $\sord$ on unscaled derivatives
+and all needed coordinate conversions. This follows
+also from transversality of the inward field to $S$.
+In particular $u_S>0$. On $S$ the coordinate $v$
+is exactly $r-R$.
+
+\subsection{Two characteristic solutions}
+
+Apply the disk version of the two theorems of \cite{Thin}
+to the data just prepared. The first solution uses
+unchanged data on both faces. For the second keep the
+whole long face and corner data, and change the
+conformal class on the short face. Use a real smooth
+function $\psi$ supported in $(1/8,1/3)$ and nonzero,
+and a symmetric trace-free tensor $S_0$ on the corner
+equal in length to one on an intermediate disk containing
+the hit labels. Take it supported strictly inside the
+outer disk. One can construct it from a local orthonormal
+coframe of the corner metric and a cutoff, all fixed
+derivatives of class $\sord$. Use the free pulse
+construction of \cite[Section 5]{Thin}, with amplitude
+$\delta$ and this profile, solving the scalar constraint
+for the area and leaving the short-face lapse unchanged.
+For multiple disjoint disks use these constructions
+separately with uniform margins. They need agree with
+the original fields near the lateral edges only at the
+initial belt.
+
+For the resulting solutions write
+\[
+  N=\partial_u+b,\quad Z_1=\partial_z,\quad
+  2\chi_0=(\partial_u+\lie_b)\gamma,\quad
+  2\chi_1=\partial_z\gamma,\quad
+  \ell_0=N\log a,\quad \ell_1=\partial_z\log a,
+\]
+\[
+  \xi_0+\xi_1=d_x\log a,\qquad
+             \xi_1-\xi_0=a^{-1}\gamma(\partial_z b,\cdot).
+\]
+The letter $\Delta$ denotes perturbed minus unchanged
+in these coordinates. The following bounds hold with
+all fixed derivatives throughout the two characteristic
+solutions on interior disks:
+\begin{align}
+ &\gamma^{\pm1}, A^{\pm1},\chi_0,\xi_i=\sord,\qquad
+          b,\chi_1,\ell_1,\ell_0+L=w\sord ,               \label{bd}\\
+ &\Delta(\gamma,A,\chi_i,\ell_i,\xi_i)=\delta\sord,
+               \qquad \Delta b=w\delta\sord ,            \label{dbd}\\
+ &\Delta\chi_1
+           =\delta\psi'(z)S_u(x)+w\delta\sord,\quad
+               S_u(x)=\ts(u,x)S_0(x).                   \label{pr}
+\end{align}
+Here $\ts$ is the common long-face propagator, with
+inverse and derivatives of class $\sord$. In particular
+$|S_u|_{\gamma(u,0)}\ge1$ on the indicated labels by
+the area formula in \cite{Thin} and negative expansion.
+Writing $X=\lambda\sord$ in such bounds means only an
+upper estimate, also for a signed tensor. The two
+solutions agree near $z=0$ by characteristic uniqueness,
+and with the original solution wherever its thin
+characteristic collar is already defined with the same
+past data. In particular the first agrees with the
+original near the initial belt. Along any compact
+interior portion of the front, a sufficiently narrow
+collar agrees with the original by local uniqueness
+along the initial hypersurfaces, for each individual
+index. The constructed width $w$ for the whole solution
+comes from \cite{Thin}.
+
+\section{Realization and the maximal development}
+
+\subsection{Exact data in an arbitrary finite neighbourhood}
+
+On the spacelike belt $u=u_S(v,x)$ take the data induced
+by the second solution, pulled back using the original
+initial parametrization. The lapse in coordinates with
+$v$ in place of $z$ has inverse of class $\sord$ here,
+since $Lu_S=o(L)$ and $A^{-1}$ has this bound.
+For each fixed $m$ the difference of the induced data
+from the original data in Cartesian components through
+$m$ derivatives is bounded by
+\begin{equation}\label{cost}
+                         \delta w^{-C_m}\sord .
+\end{equation}
+Here $C_m$ is finite and independent of both exponents.
+Indeed changing $z$ to $v$ costs $w^{-1}$ per derivative,
+and the coefficient of $\du\dd v$ is
+$-\ee^{-Lu} A$ in bilinear components. All remaining
+coordinate changes have fixed jets of class $\sord$.
+The normal and second fundamental form are algebraic
+in the first metric jet and the first two jets of the
+immersion with denominators controlled by nondegeneracy
+and spacelikeness. The unperturbed induced metric is
+uniformly Euclidean in Cartesian components. Hence
+spacelikeness persists and the stated bound follows
+by finitely many product rules, taking $\alpha$ small
+enough for the fixed orders in question. The same
+type of estimate holds for any finite rescaled symbol
+seminorm on this belt since $R$ is of class $\sord$.
+
+The change vanishes for $v\le w/8$ and near the
+angular sides by finite propagation and the angular
+displacement estimate in \cite{Thin}. Thus one may
+extend it by zero across those sides. Interpolate
+smoothly back to the old data between $v=3w/4$
+and $v=7w/8$. This changes only the finite exponents
+in \eqref{cost}. The pair is now smooth, solves the
+constraints on $r<R+3w/4$, and equals the original
+pair outside the belt. Its residual in the constraints
+is supported on the interpolation region. Polarizations
+and cutoffs for disjoint angular disks can be used
+in the same pair, since the bounds in fixed orders are
+uniform and reciprocal separation is of class $\sord$.
+
+We include details of the exterior correction to rule
+out dependence on a small eigenvalue of a gluing
+operator in this thin annulus. Rescale by
+$R'=R+3w/4$ with Cartesian coordinates $x'=x_{\rm cart}/R'$,
+leaving the metric components unchanged under the
+combined coordinate and constant homothety and
+multiplying second form components by $R'$. Use the
+usual Hamiltonian and momentum constraints, the latter
+with unit factor. Write the pair as $(\Id,0)+B$.
+Outside a ball of radius $1/2$ the rescaled original
+perturbation is of size $O(1/R')$ at each fixed order,
+with weights $1,2$ on the two fields. Cut to zero at
+smaller radii, and use the interpolated change on top.
+For nonnegative integer $m$ use the annular
+$C^{m+2,1/2},C^{m+1,1/2}$ norms of weights $1,2$,
+meaning the suprema on unit-size rescaled annuli
+multiplied by the corresponding powers of the radius,
+and the ordinary norms on the bounded part. Take
+$\alpha$ sufficiently small that \eqref{cost}, using
+additional orders to bound the H\"older norms, gives
+a change $o(R'^{-1})$ there. Denote by $e$ the
+constraint residual on the exterior, extended by zero
+on the inside. This is smooth of size $o(R'^{-1})$
+in the weight-four $C^{m,1/2}$ norm, since its support
+is on a bounded annulus and the original constraints
+hold there.
+
+Let $\mathcal C(B)=P B+\mathcal Q(B)$ be the rescaled
+constraint map at the flat pair. The linear part is
+\[
+ P(H,K)=(\partial_i\partial_j\bar H_{ij},\
+          \partial_j\bar K_{ij}),\qquad
+             \bar X=X-\Id\tr X .
+\]
+There is a bounded right inverse $\mathcal T$ from
+the indicated weight-four source norm to the pair
+norm preserving vanishing inside the unit ball. We
+recall the construction \cite{MOT,CP}. Partition the
+source angularly into cones of opening less than
+$\pi/2$. On each use a smooth kernel density $\rho$
+of integral one supported in the same angular cone.
+With $\theta=z/|z|$ for the displacement variable,
+take
+\[
+ D_{ij}=\rho(\theta)z_i z_j/|z|^3,\quad
+ U_i=\rho(\theta)z_i/|z|^3,\quad
+ V_{ij,k}=U_i\delta_{jk}+U_j\delta_{ik}-\partial_k D_{ij}.
+\]
+One has $\partial_j D_{ij}=U_i$, $\partial_iU_i=\delta_0$
+and $\partial_j V_{ij,k}=\delta_{ik}\delta_0$, by
+differentiation off zero and flux at zero. Convolve
+with $D,V$ and undo trace reversal. Each displacement
+increases the radius. For a kernel of degree $q-3$,
+$q=2,1$, sources below half the output radius $r$ cost
+$O(r^{q-3})$ in rescaled derivatives by the integrable
+weight four. For comparable radii rescale to unit
+annuli. The derivative of order $q$ is a point mass
+plus a principal value kernel of degree $-3$ and zero
+angular mean. The usual H\"older estimate after
+subtracting the source value gains $q$ derivatives,
+with rescaling factor $r^{q-4}$. These bounds also
+hold for derivatives of the smooth angular densities.
+
+Solve on sources supported outside the protected ball
+\[
+        f=-e-\big(\mathcal Q(B+\mathcal T f)
+                                      -\mathcal Q(B)\big).
+\]
+This is a contraction for large $R$ in the given
+finite norm. The nonlinear terms are smooth products
+with at least two fields and total weight at least
+four, with an additional unit per derivative. Explicit types are
+$H\partial^2H,(\partial H)^2,K^2,H\partial K,
+\partial H\,K$ with coefficients smooth in the small
+metric change. Thus the correction $\mathcal T f$
+is $o(R'^{-1})$ and the new pair is exact. Indeed
+the extended background on the inner part is used
+only in the difference equation, and the correction
+is zero there.
+
+Smoothness with all symbol bounds follows by conjugating
+this contraction by rotations and dilations close to
+the identity as in \cite{CP}. For precision, work
+for the conjugate equation with the ball of radius
+$1/2$ protected. The same support estimates hold and
+the operators vary smoothly in the finite Banach norms,
+since only the angular partition, homogeneous kernels,
+and constant derivative matrices are changed. The
+given smooth symbols have smooth pullback orbits in
+those spaces by Taylor expansion with extra orders.
+Uniqueness of the small fixed point and the implicit
+function theorem make the pulled-back correction a
+smooth orbit there. Rotations and dilations span the
+rescaled derivative directions away from zero. This
+gives every symbol order, including across the unit
+sphere. Undo scaling. The correction in the desired
+original finite seminorms tends to zero since the
+rescaling back costs a factor $R'$ with the stated
+weights. The metric is complete by uniform equivalence
+to the original and all other ends and any fixed compact
+part are unchanged eventually.
+
+We have constructed exact data $d'$ as close as desired
+in any fixed finite orders, matching the second solution
+on the inner belt and leaving $r<R$ and the other
+initial points of $\cU$ unchanged. This construction
+allows a separate $\alpha$ for each finite order.
+
+\subsection{Why the signals are in the developments}
+
+We give the domain argument. A local characteristic
+solution alone would not justify measuring the change
+along geodesics of the maximal development.
+
+Keep the future of the belt in each solution up to
+$u<1,\ 0\le z<2/3$, over an intermediate open angular
+disk with sides narrowed slightly towards the future.
+For example require
+\[
+            |x-x_c|<r_c-w^{1/4}(u+z)
+\]
+in disk coordinates with suitable centre $x_c$ and
+radius $r_c$. This still includes the desired interior
+region. Indeed every causal segment satisfies
+\[
+       |\dd x|\le \sqrt w\,\sord\,(|\du|+|\dd z|),
+\]
+and $u,z$ are nondecreasing to the future. This proves
+the strict inward property of the sides to the past.
+By the future of the belt here we mean $u\ge u_S(wz,x)$.
+At the initial graph the future cones point strictly
+into that side, by spacelikeness and the direction of
+$N$. A past curve in the retained part has to reach
+the belt or the front. Otherwise, parametrizing by
+$u+z$, it has a limit by the same estimate, within
+all strict lateral and upper bounds and with $u>0$,
+so it can be continued. The argument includes limits
+at the intersection of belt and front.
+
+Take $D^+_{M_d}(\cU)$, including $\cU$, and adjoin
+the retained half-open slabs on their respective
+$z=0$ faces. The front points themselves are added
+only once. They are not in $D^+(\cU)$ since a past
+generator comes from the edge $r=R$. Condition (F1)
+and the agreement for positive sufficiently small $z$
+give smooth local charts across each seam from the
+original spacetime. This gives a Hausdorff manifold
+with spacelike initial boundary. More explicitly the
+seam points and points on the old side have distinct
+representatives in $M_d$, where small chart portions
+separate them. Distinct seams have distinct representatives
+by uniqueness of the maximizing normal. The neighbourhood
+on the slab side at a seam can be taken arbitrarily
+thin, so there is no separation issue with a point at
+positive $z$. All identifications in these charts use
+the smooth noncut region only. This construction has
+the usual countable base by taking coordinate subcovers
+on the sides and on the seams.
+
+On reaching the front, a past causal curve either runs
+down a generator or goes into the old region. It
+cannot pass back into $z>0$. This follows from the
+local optical function, and on the open old side from
+the past-set property of $D^+(\cU)$ above $S$. A
+past curve in the old region stays there back to its
+initial surface, by the Cauchy property in $M_d$ and
+$J^-(y)\cap S\subset\cU$ there. Thus every past
+inextendible curve from above reaches the initial
+boundary. This boundary identifies with the open
+subset $V\subset S$ consisting of $\cU$, the marked
+seams on $S$, and the open belts out to the retained
+edges. The data on $V$ are precisely the restrictions
+of $d,d'$ respectively.
+
+One may add a small open past collar to this boundary.
+For example in the normal Gaussian collar on the future
+side, smooth Cauchy existence and uniqueness on relatively
+compact initial patches extend the metric across the
+slice, agreeing as germs on overlaps. Shrink the collar
+by a positive variable amount to realize these germs
+on it, using a locally finite cover. With a smooth
+reference Riemannian metric on $V$ the tangential speeds
+in the collar at unit normal time speed are locally
+bounded. Take the reference metric to be the induced
+metric, giving a uniform bound two after shrinking,
+and choose the thickness positive with spatial gradient
+of norm less than $1/4$, below a quarter of the distance
+to the missing spatial boundary. Such a minorant follows
+by a locally finite sum of positive bumps on the cover
+with suitably small $C^1$ norms. Then a future curve in
+the past collar reaches the initial surface. Equivalently
+one uses small relatively compact initial balls and
+thickness less than a quarter of their available radius
+at each point. This deals also with a noncompact
+initial surface. We obtain a globally hyperbolic
+development on $V$ in each case.
+
+We use the local maximality fact of
+\cite[Lemma 2.2]{Germs}, see also \cite{CP}. For an
+open part $V$ of full initial data, its domain of
+dependence in the maximal development is itself the
+maximal development of the restricted data. Recall the
+argument. Embed that domain into the maximal development
+of the restriction, and glue the latter to the full
+development along it. A converging sequence at a
+potential double point has, on the future side, all late
+initial pasts contained in a common compact subset of
+$V$, using a point strictly above the limit in the
+restricted development. The pasts are the same on both
+sides by the segment property of domains of dependence.
+This compact bound passes to the limit in the full
+development. Indeed approach any initial past point by
+points slightly to its past, join them chronologically
+to late sequence points and take limits of the initial
+intersections. Acausality forces the intersections to
+limit on the original initial point. Hence the limit is
+still in the common domain. The past side works the
+same way. Thus the union is Hausdorff. Its full initial
+surface is Cauchy, by following causal curves back in
+either piece from the future, and forward from the past.
+Maximality and uniqueness imply the fact. Apply it here,
+componentwise if necessary, to embed both constructions
+into the respective full maximal developments.
+
+In particular every timelike observer reaching a marked
+hit has exactly the same geodesic up to and including
+the hit in both constructions. Indeed every earlier
+point between its initial point and the hit lies in
+$D^+(\cU)$, as otherwise the hit would have an initial
+timelike past point at radius $\ge R$. Uniqueness of the
+isometries with the prescribed initial embedding fixes
+the identification. The continuation through positive
+$z$ can now be calculated in the two slabs.
+
+\section{An observer crossing the pulse}
+
+We now compare two timelike tidal integrals on different
+solutions. We do not assume a bound on the maximum
+of the background tide in a parallel frame. A bound
+on its primitive in $L^2$ will suffice.
+
+\subsection{Controlling the trajectory}
+
+Use $z$ as parameter. Let the subscript $*$ on a
+geodesic quantity denote its common value at the hit,
+and put
+\[
+   P=p/h,\qquad Z=h^{-1},\qquad
+   D=(Z^2+|P|_\gamma^2)/2,\qquad J=\ee^{Lu_*/2}.
+\]
+The letter $J$ along a trajectory is a fixed number.
+By normalization
+\begin{equation}\label{vel}
+ G=\frac{\dd}{\dd z}=Z_1+aDN+aP^\sharp,\qquad
+ U=\frac{h}{a}G,\qquad
+ \frac{h_*}{a_*}=\frac{q_*}{w}.
+\end{equation}
+Here $a_*$ denotes the full lapse at the hit. Write
+$\Gamma$ for the angular connection. The equations are
+\begin{align}
+   u'&=aD,\qquad (x^A)'=a(P^A+D b^A),                      \notag\\
+   B'&=a\big((\xi_0-\xi_1)\cdot P-\chi_0(P,P)+\ell_0 D\big),
+                      \qquad B=\log(h/h_*),              \label{transport}\\
+   P_A'&=a\big(\Gamma^C_{AB}P^B P_C-
+              D(\partial_A\log a+(\partial_A b^C)P_C)\big)
+                 -B'P_A,\qquad Z'=-B'Z.                \notag
+\end{align}
+In $\chi_0(P,P)$ raise both arguments. In fact
+\[
+ \nabla_{Z_1}N=a\xi_1^\sharp,\quad \nabla_N N=\ell_0 N,\quad
+ \nabla_{e_A}N=(\chi_0)_A{}^B e_B+(\xi_0)_A N .
+\]
+Differentiating $-g(N,U)$ gives $B'$. The angular
+equation follows by differentiating $g(e_A,U)$ or by
+Hamilton's equations with Hamiltonian
+$-(p_u+b\cdot p)p_z/a+|p|_\gamma^2/2$.
+
+On the interval $0\le z\le1/2$ in each solution we claim
+\begin{align}
+   u-u_*,\ x-x_*,\ B,\ (P-P_*)/J,\ (Z-Z_*)/J&=w\sord ,
+                                                               \label{move}\\
+   \Delta(u,x,B,P/J,Z/J)&=w\delta\sord ,                       \label{move2}\\
+   \rho=\frac{h/a}{q_*/w}=1+w\sord,\qquad
+                                  \Delta\rho&=\delta\sord .    \label{speed}
+\end{align}
+Here $\Delta$ now compares along the two paths at equal
+$z$. The bounds \eqref{hit} give initial $P/J,Z/J$ of
+class $\sord$. As long as $|u-u_*|\le1/L$ we have
+$a=wJ^{-2}$ times a positive factor with
+size, reciprocal and derivatives of class $\sord$. In
+\eqref{transport} for the scaled variables every term
+on the right and every first derivative in the scaled
+unknowns has a factor $w$ and remaining size of class
+$\sord$, when the scaled momenta have that size. For
+example $aD(\partial_A b^C)P_C/J=w^2\sord$ at worst.
+Use a bootstrap within one unit of the initial scaled
+momenta. The resulting $w\sord$ change stays strictly
+within all bootstrap bounds and within the margins
+\eqref{margin}. The geodesics stay above the initial
+graph and the slabs include this segment. This proves
+\eqref{move}. At fixed arguments the differences of
+the right sides have the further factor $\delta$ by
+\eqref{dbd}. Integration gives \eqref{move2}. Finally
+$\rho=\exp(B+L(u-u_*)) A_*(x_*)/A(u,z,x)$, which proves
+\eqref{speed} by \eqref{bd}--\eqref{dbd} and the shift
+bound. No upper bound for $q_*$ has been used.
+
+\subsection{Screen in the observer rest space}
+
+The vectors
+\[
+                  F_A=e_A+P_A N,\qquad Y=ZN-U
+\]
+belong to $U^\perp$, with Gram matrix
+$\operatorname{diag}(\gamma,1)$. In this positive
+definite space
+\begin{equation}\label{f}
+                    |F_A|\le\sord,\qquad
+                    |\nabla_G F_A|\le w\sord .
+\end{equation}
+The derivative lies in the rest space by the geodesic
+equation. Its $Y$ component is
+$-Za((\xi_1)_A+\chi_0(P,e_A))$. The component paired
+with $F_B$ is
+\begin{align*}
+ &(\chi_1)_{AB}-a(\xi_1)_A P_B
+       +a D\big((\chi_0)_{AB}-\gamma_{CB}\partial_A b^C\big)\\
+ &\hspace{5mm}
+      +aP^C(\gamma_{DB}\Gamma^D_{CA}-(\chi_0)_{CA}P_B)
+                 +aP_A\big((\xi_1)_B+\chi_0(P,e_B)\big).
+\end{align*}
+These formulas follow from the connection above and
+\[
+ \nabla_{e_A} Z_1=(\chi_1)_A{}^B e_B+(\xi_1)_A Z_1,\qquad
+ \nabla_{e_A} e_B=\Gamma^C_{AB}e_C+
+       a^{-1}\big((\chi_1)_{AB} N+(\chi_0)_{AB} Z_1\big).
+\]
+They give \eqref{f} even when the vectors have large
+components in the coordinate frame.
+
+\subsection{Tidal comparison}
+
+Use $R(X,Y)=\nabla_X\nabla_Y-\nabla_Y\nabla_X-
+\nabla_{[X,Y]}$ and put $R_{ij\,kl}=g(R(i,j)l,k)$
+with $0,1$ denoting $N,Z_1$. Define
+$C_{AB}=g(R(F_A,G)G,F_B)$. We have uniformly
+\begin{align}
+ C_{AB}&=w\sord ,\qquad
+ \Delta C_{AB}=-\delta \psi''(z)(S_{u_*})_{AB}(x_*)
+                                    +w\delta\sord .       \label{tid}
+\end{align}
+Here it matters that there is no large inverse lapse
+error when changing positions.
+
+To verify this, the bivector $G\wedge F_A$ has coefficients
+in the four groups $1B,10,BC,0B$ respectively
+\[
+ \delta_A^B,\qquad P_A,\qquad
+      a(P^\sharp\wedge e_A)^{BC},\qquad
+                  a(D\delta_A^B-P_A P^B).
+\]
+They are bounded by class $\sord$ times $1,J,w/J,w$.
+The differences are bounded by the same factors times
+$\delta\sord$. The curvature bounds, omitting factors
+of class $\sord$, are
+\[
+\begin{array}{c|cccc}
+       &1B&10&BC&0B\\ \hline
+ 1A& w &a&1&1\\
+ 10& a &a&1&a\\
+ DE& 1 &1&1/a&1\\
+ 0A& 1 &a&1&1
+\end{array}
+\]
+with an extra factor $\delta$ for differences. In the
+upper left entry that difference bound is $\delta\sord$
+instead of $w\delta\sord$. In the table one can use
+$w/J^2$ for $a$. Here are details. For either repeated
+null direction $i$ the pure screen tide is
+\[
+    R_{iA\,iB}=-(\lie_i\chi_i)_{AB}
+                    +\ell_i(\chi_i)_{AB}+(\chi_i^2)_{AB},
+\]
+where $\lie_0=\partial_u+\lie_b$ and $\lie_1=\partial_z$.
+In a component with three or four null arguments use
+$\nabla_i i=\ell_i i$ and
+$\nabla_i j=a\xi_i^\sharp$ for $j\ne i$. Thus
+$R(i,j)i$ has screen projection of size $a\sord$,
+with its pairing with $j$ also of size $a\sord$,
+since $[i,j]$ is angular of size $a\sord$. This gives
+all the entries containing $a$ in the numerator.
+For one or two null arguments, compute $R(X,Y)i$
+and pair with an angular field or another null field.
+The differentiated first derivatives of $i$ have
+coefficients of class $\sord$ except for normal
+components from differentiating an angular vector
+in an angular direction. Those terms lose at most
+$a^{-1}$, cancelled on pairing with a null field
+and absent on pairing with an angular field. Bracket coefficients
+are of class $\sord$. For purely angular
+arguments the Gauss identity costs at most one
+$a^{-1}$. These computations are sums of products
+of the controlled fields and derivatives after the
+indicated factors of $a$ have been removed. Thus
+\eqref{bd}--\eqref{dbd} give the difference estimates
+at fixed arguments, also for one extra derivative.
+Evaluating at the two positions preserves them by
+\eqref{move2}, using $\partial_u\log a=-L+\sord$.
+In the upper left corner the main variation comes
+only from $-\partial_z\chi_1$ by \eqref{pr}. The
+arguments in $S_u$ may be frozen by \eqref{move}.
+Every other entry after the bivector coefficients
+are included costs at most $w\sord$, with difference
+$w\delta\sord$. This proves \eqref{tid}.
+
+In either development form the two by two matrix
+\[
+     I_{AB}=\int \psi''(z)g(R(F_A,U)U,F_B)\dd s
+         =\frac{q_*}{w}\int_0^{1/2}\psi''(z)\rho C_{AB}\dd z
+\]
+over the crossing. Hence
+\begin{equation}\label{lower}
+  \Delta I=\frac{q_*}{w}\delta
+     \left(-S_{u_*}(x_*)\int_0^{1/2}(\psi'')^2\dd z+w\sord\right).
+\end{equation}
+The norm of the matrix in parentheses in the common hit
+screen is bounded below uniformly for large $L$.
+On the other hand in a parallel rest frame each entry
+of $I$ pairs $H'$ from \eqref{E} with the corresponding
+entries of $\psi'' F_A\otimes F_B$. By \eqref{f}
+the $z$ derivatives of this compactly supported test
+have bounds of class $\sord$. Their $s$ derivatives
+have $L^2(\dd s)$ norms bounded by
+$\sqrt{q_*/w}\,\sord$ by \eqref{speed}. Integrating by
+parts and converting the two by two matrix norm gives
+\[
+       |I|_{\gamma_*}\le\sqrt{q_*/w}\,\sord\,
+                     \left(\int_{\text{crossing}}|H|^2\dd s\right)^{1/2}.
+\]
+In particular if $E(d,\zeta)\le M$, we obtain on the
+second geodesic for all large indices
+\begin{equation}\label{diverge}
+   E(d',\zeta)\ \ge\ (q_*/w)\delta^2\,\ee^{-o(L)}
+                 \ \ge\ \exp((c_1+\alpha-2\beta)L-o(L)).
+\end{equation}
+This measures the effect of the incoming pulse without
+cancellation by pre-existing tidal forces, even very
+large rapidly varying ones.
+
+\section{Generic conclusion}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Suppose the hit volumes stay above some positive number
+on a subsequence. Keep $\beta$ fixed in $(0,c_1/2)$.
+At step $m$ choose $0<\alpha_m<\beta$ small enough for
+all the estimates for the first $m$ initial seminorms
+above, including the extra orders for the exterior
+correction. With this exponent fixed take a sufficiently
+late index of the subsequence, strictly later than all
+previous ones, to obtain distance at most $1/m$ in
+these seminorms and $E(d'_m,\zeta)>M+1$ on the entire
+hit set by \eqref{diverge}. No uniform interchange of
+the orders and the width parameter is needed. Then
+$d'_m\to d$ in $\AF$. The discrepancy from $E(d,\zeta)$
+on a fixed positive volume contradicts continuity in
+measure at $d$, for example using the gap between
+$M/(1+M)$ and $(M+1)/(M+2)$. The version for regular
+arrivals follows by first truncating $E$ and then
+using almost-everywhere finiteness.
+\end{proof}
+
+It remains necessary to justify the geometry of the
+fronts and the common-index observer fractions in an
+unrestricted approach to the boundary. Control of the
+initial past radius alone does not provide (F2). The
+argument also does not reach an exit whose entire
+initial past stays in a compact set.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Claim} \emph{Strong cosmic censorship in four-dimensional
+vacuum gravity}, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\bibitem{Cuts} \emph{Terminal segments without cuts at a weak exit},
+companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/35466d557b4666206faa6523cfd128f9b25b3c74/Research/ClockComparison/cuts.tex}{Section 5}.
+\bibitem{Tidal} \emph{Tidal forces at a continuous exit with
+square-integrable connection}, companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/tidal.tex}{Sections 2--4}.
+\bibitem{Thin} \emph{A narrow characteristic development from one long vacuum front},
+companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/14737b579808b87706f181b25b637917c642e1d5/Research/ClockComparison/thin.tex}{characteristic estimates}.
+\bibitem{CP} \emph{Limits of exterior perturbations in strong cosmic censorship},
+companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/14737b579808b87706f181b25b637917c642e1d5/Research/CompactPast/analysis.tex}{local maximality and exterior correction}.
+\bibitem{Germs} D. Iarochkin, A. Mamleev, A. Solganik and E. Yurov,
+\emph{Finitely many vacuum germs cannot exclude a singularity-free universe},
+preprint, version 2 (2026). \href{https://doi.org/10.5281/zenodo.25561119}{doi:10.5281/zenodo.25561119}.
+\bibitem{MOT} Y. Mao, S.-J. Oh and Z. Tao,
+\emph{Initial data gluing in the asymptotically flat regime via solution
+operators with prescribed support properties}.
+\href{https://arxiv.org/abs/2308.13031}{arXiv:2308.13031},
+Lemma 2.5 and Remark 2.6.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\end{thebibliography}
+\end{document}
