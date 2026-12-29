@@ -134,3 +134,30 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    coarse `SO(3)` Neumann fiber gap `2` (`||T_cond||_op <= 15625/18682 < 1`), and proves that
    at `L >= 64` the eighth-aspect pure-Lean signed Ward budget exceeds `Cell 2D`'s 6-mode
    constant-physical-box RG step (`Foil S73-A3b`, `1.64976x` over half-aspect `m_4`) by `> 19.85x`.
+17. **`su2-helical-budget-and-nonseparating-torus-patches-140`**: Exact rational certificate
+   reconciling the `(5, 9, 11, 12)` helical stream pressure upper bounds (`20` distinct step/pair/diff
+   offsets, `111` open-end cuts, `452,984,832` active-link states, `P_N < 0.001852, 0.001936, 0.002872`)
+   with the shared-even-surface ranked decoder (`SW + MM = (.010127, .672991)`), expanding the
+   sufficient `[0, 1.40]` residual SV derivative budget `5.018x` from `0.0239` to `> 0.11995`;
+   constructs the 26-face non-separating torus+domino witness `Foil S74-A1` (`O_24 uplus P_2`,
+   failing `MM` Condition 3 with `c_1 = 3 Q^24 q_2^2` and `c_{h>=2} = 0`), proves the all-spin
+   handle commutator identity `(1/(2t)) 1_{1 <= h <= 2t-1}`, and bounds all `f >= 2` non-separating
+   patches on 4D product and polycube-ring tori (`m_1 >= 24`) to `< 0.0000010` (`< 0.00084%` of
+   `0.11995`).
+18. **`su2-branched-odd-theta-books-and-mixed-surplus-140`**: Exact rational certificate for
+   branched odd supports (`E_4(O) + E_6(O) >= 1`) with even decorations at `b <= 1.40`: constructs
+   the 21-face 4-cap branched-odd + spin-1 equator theta-complex `Foil S74-A2` (`O_20 uplus {p_*}`
+   in `Z^4`, `E_4(O_20) = 4`), certifies its sign-reversed connected cumulant `c_{h=1} = -144 Q^20 q_2 < 0`
+   alongside `c_{h=2} = +80 Q^20 q_4 > 0` and exact vanishing `c_{h>=3} == 0`, proves `> 9.58x`
+   (`1.22^4`), `> 11.25x` (`1.27^4`), and `> 65.17x` (`1.97^4`) seam-surplus absorption over all
+   integer spins, and bounds all 4D 4-branch polycube theta-books (`m_tot >= 21`, all `h >= 1`) to
+   `< 10^(-7)` negative and `< 0.00000150` derivative SV charge (`< 0.00126%` of `0.11995`).
+19. **`su2-zero-flint-theorem10-prime-and-staticfree-junction`**: Pure-stdlib zero-`flint`
+   `fractions.Fraction` / `RatInterval` certificate for `Signed Replica VIII + IX` (`Theorem 10'`):
+   verifies the 16-variable 4-link quaternionic creation series `[1, 4, 24, 64, 64, 0, 0]` and
+   `[1, 0, 48, 160, 624, 1152, 768]`, neutral log-gap ceilings `< 8.073, 7.668, 7.667, 6.415, 5.956, 5.722`,
+   all `192` single-step intervals and all `41 + 612 = 653` rectangular `(Q, w)` cover leaves
+   proving `F_p(b; 2L, L) <= 32 F_p(b; L, L)` for all integers `L >= 3.6 L_0` (`b >= 1`), `3 L_0`
+   (`b >= 2.48`), `2.8 L_0` (`b >= 4`) (`1024x` smaller than `3072 L_0`), proves 4-doubling
+   (`h = 8 L_0`, `32,768x` smaller than `2^18 L_0`) discharge of the `1/65536` winding/static-potential
+   purity test (`< 1.89e-6 < 1/65536`), and certifies mid-link RP necessity `Foil S74-A3`.
