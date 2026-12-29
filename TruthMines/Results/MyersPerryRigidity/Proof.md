@@ -4,10 +4,10 @@
 
 This is a proof blueprint for `Claim.smoothRigidity`. The public claim
 is open in Lean. The checked theorem `rigidity_of_gauges` in
-Globalization.lean gives the exact reduction to three geometric and
-flow constructions. The reference witness, comparison on the moving
+Globalization.lean gives the exact reduction to two constructions at
+the horizon. The reference witness, comparison on the moving
 cones, both coupled estimates in a stationary gauge, period normalization
-and regular continuation through the whole exterior are proved in Lean. See
+and global extension of a periodic germ to an exterior circle are proved in Lean. See
 Analysis.md §5 for the outstanding obligations.
 
 Fix the scale by setting the outer radius to one. Work in any stationary
@@ -341,39 +341,53 @@ uniqueness theorem for the glued fields is needed.
 
 ### From a global field to a global action
 
-The following step is still open as `GlobalizeGoal`.
+The proof of `globalize` in Globalization.lean uses
+`Flow.global_action`. Here are the estimates and the order of dependence.
 
-For the resulting field Z, g(Z,Z) and g(Z,T) are constant on each
-integral curve. Far out, uniform C⁰ closeness to Minkowski bounds the
-Euclidean speed there by these constants via the positive form
-g − 2 T♭⊗T♭/g(T,T). Indeed choose the far radius so the reference
-differs from Minkowski by <1/8 in operator norm. The perturbed
-difference is then <1/4. Decompose a velocity as aT+Y with Y
-g-orthogonal to T. Then |Y⁰|≤|Y|/4, g(Y,Y)≥5|Y|²/8 and
-−g(T,T)≥3/4, giving a uniform lower bound for the reflected form.
-The component error ≤1/40 costs at most 5/40 in operator norm.
-On bounded radial intervals down to the horizon, stationarity and
-the smooth signed germ bound speed. Any finite endpoint has a limit
-by this speed bound. At the horizon, tangency and uniqueness for the
-signed extension would keep a trajectory ending there on the horizon,
-a contradiction. Otherwise restart in the open exterior. This proves
-completeness in both directions.
+1. Along any trajectory of Z in the exterior, both Z and T solve
+   the variational equation. Killing gives constant g(Z,Z) and
+   g(Z,T) by differentiating the pairings. This is
+   `Flow.control_constant` for the combination below. Only an open
+   interval of existence is used.
+2. Put E_g(v)=g(v,v)−2v⁰g(v,T). For r≥4μ, `Far.lower` gives
+   E_ref(v)≥3|v|²/4. Indeed put t=dr(v), dᵢ=dnᵢ(v), S=spin(v).
+   The mass term contributes μ/σ·((t−S)²−(v⁰)²). For the first
+   plane the expression
+   (n₁²+n₂²)t²−2ta(n₁d₂−n₂d₁)+(r²+a²)(d₁²+d₂²)
+   is at least three quarters of
+   (n₁²+n₂²)t²+r²(d₁²+d₂²). The difference times four is the sum
+   of (n₁t−4ad₂)², (n₂t+4ad₁)² and (r²−12a²)(d₁²+d₂²).
+   Use the same bound for the second plane, μ/σ≤1/4 and
+   |v|²=(v⁰)²+t²+r²Σdᵢ². The public error ε≤1/40 costs at most
+   |v|²/8 in the quadratic term and |v|²/4 in the mixed term.
+   Thus `Far.coercive` gives E_g(v)≥3|v|²/8. Completing the square
+   in v⁰ gives the uniform bound `Far.speed`
 
-Glue smooth local ODE flows along finite trajectory segments. The
-compact invariant set theorem in HorizonFoundation.lean can be used
-on compact quotients where applicable. The entire exterior need not
-be compact. Uniqueness gives the group law and commutation with time.
-Differentiation along the flow gives isometry. On the invariant region
-of `PeriodicGerm` the global flow agrees for all times with the given
-trajectories by uniqueness. Thus the time-one isometry is the identity
-there. To propagate the identity, use the nonempty set where its value
-and first derivative agree with the identity. This is relatively closed
-and is open by local geodesic uniqueness. In coordinates, differentiate
-the pullback equation and use the three cyclic permutations to get
-the transformation law for Christoffel symbols, then use
-`affine_maps_agree_of_first_jet` in Core/Geometry/Lorentzian/AffineGermRigidity.lean.
-The exterior is connected. The group law gives every integer period
-and restriction to the invariant region rules out every other period.
+       |Z|² ≤ 8g(Z,Z) + 32 g(Z,T)².
+
+3. Within the invariant region of `PeriodicGerm` there is already a
+   complete flow of Z. A trajectory starting outside cannot meet that
+   region, by uniqueness backwards or forwards to its starting time.
+   Hence r≥1+η on it for the η in `PeriodicGerm.covers`. On the
+   remaining interval [1+η,4μ] stationarity and compactness at time
+   zero bound speed. So on every bounded time interval the trajectory
+   stays in a compact ball intersected with r≥1+η. Uniform local
+   existence there and gluing on both ends give `Flow.complete`.
+   No compactness assumption on the exterior or radial invariance
+   of the rotation is needed.
+4. `Flow.Solves.joint` uses the shared smooth dependence theorem.
+   Uniqueness gives addition, commutation with T and agreement on
+   the invariant region. `Flow.Solves.isometry` gives the pullback
+   identity. For each integer time the map is the identity on a full
+   inner band. Differentiate the pullback identity using
+   `Coordinate.christoffel_pullback`, then apply
+   `AffineGerm.affine_maps_agree_of_first_jet`. The set where the
+   map and its derivative agree with the identity is open and relatively
+   closed. Every x belongs to a connected ray {(s/r(x))x | s>1}
+   meeting the band. This proves `Rigid.Preserves.global_identity`.
+   Restriction to the invariant region rules out any other common
+   period. `Flow.Solves.rotation` transfers all seven clauses of
+   `Rotation` to the public coordinates.
 
 ## Implementation order and failure tests
 

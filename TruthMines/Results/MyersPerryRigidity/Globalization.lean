@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.MyersPerryRigidity.GlobalAction
 public import TruthMines.Results.MyersPerryRigidity.RegularShell
 public import TruthMines.Results.MyersPerryRigidity.HorizonGerm
 import Mathlib.Order.Zorn
@@ -55,9 +56,13 @@ def GlobalizeGoal : Prop :=
     ∀ P : PeriodicGerm (g ∘ coords), ∀ Z, StationaryKilling (g ∘ coords) outside Z →
       EqOn Z P.field (band 1 (1+P.width)) → ∃ F, Rotation g F
 
+theorem globalize : GlobalizeGoal := by
+  intro a b ε _ hε g G h hd P Z hz he
+  exact Flow.global_action h hd hε hz P he
+
 /-- Combine the component theorems. These inputs are internal to the proof. -/
-theorem rigidity_of_goals (germ : ExteriorGermGoal) (periodic : PeriodicGermGoal)
-    (shell : ShellGoal) (globalize : GlobalizeGoal) : Claim.smoothRigidity := by
+theorem rigidity_of_goals (germ : ExteriorGermGoal) (periodic : PeriodicGermGoal) :
+    Claim.smoothRigidity := by
   intro a b hs hab
   obtain ⟨ε,he,hε,hc⟩ := Comparison.full_geometry a b hs hab
   refine ⟨ε,he,fun g U h hd => ?_⟩
@@ -66,10 +71,9 @@ theorem rigidity_of_goals (germ : ExteriorGermGoal) (periodic : PeriodicGermGoal
   obtain ⟨P⟩ := periodic g U h hp δ hδ hb V hV hT hk tube
   obtain ⟨Z,hZ,hZP⟩ := Sweep.global_field P (Sweep.from_shell h shell hr)
   exact globalize a b ε he hε g U h hd P Z hZ hZP
-/-- The stationary vacuum estimates and full regular-shell construction
-are discharged. The horizon construction and two flow steps remain. -/
-theorem rigidity_of_gauges (nullGauge : NullGaugeGoal) (periodic : PeriodicGermGoal)
-    (globalize : GlobalizeGoal) : Claim.smoothRigidity :=
-  rigidity_of_goals (germ_of_gauge nullGauge) periodic shell globalize
+/-- The remaining inputs are both local to the horizon. -/
+theorem rigidity_of_gauges (nullGauge : NullGaugeGoal) (periodic : PeriodicGermGoal) :
+    Claim.smoothRigidity :=
+  rigidity_of_goals (germ_of_gauge nullGauge) periodic
 
 end TruthMines.Results.MyersPerryRigidity

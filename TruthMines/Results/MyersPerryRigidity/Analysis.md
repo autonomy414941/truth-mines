@@ -517,7 +517,8 @@ The conclusions are Killing on smaller full strips.
 Start with `rigidity_of_gauges` in Globalization.lean. It applies
 `germ_of_gauge`, `shell` and `rigidity_of_goals`, including
 `Comparison.full_geometry` for the entire radial comparison and
-`Sweep.global_field` for gluing. Its arguments are internal proof
+`Sweep.global_field` for gluing and `globalize` for the complete
+isometric action in Proof.md §4. Its arguments are internal proof
 obligations. None may enter the public hypotheses.
 
 1. **Null gauge.** Prove `NullGaugeGoal` in HorizonGerm.lean. Start at
@@ -529,8 +530,9 @@ obligations. None may enter the public hypotheses.
    winding and lift in Proof.md §3. Use PeriodKernel.lean for the
    lattice subtraction and exact kernel. This is where the field fed
    into continuation is selected.
-3. **Global action.** Complete `GlobalizeGoal` from the global field
-   and agreement on the initial band by Proof.md §4. Use the resulting
-   three proofs in Solution.lean for the sole public theorem
-   `smoothRigidity : Claim.smoothRigidity`. Audit the declarations and
-   repeat the prior-art check before proposing a merge.
+
+With these proofs the body for the sole public theorem
+`smoothRigidity : Claim.smoothRigidity` is
+`rigidity_of_gauges nullGauge periodic`. The two arguments must be
+proved unconditionally. Audit the declarations and repeat the
+prior-art check before proposing a merge.
