@@ -17923,6 +17923,24 @@ def _load_frontier_foils():
 ) = _load_frontier_foils()
 
 
+def _load_frontier_foils2():
+    import importlib.util
+    import pathlib
+    try:
+        from ym_redteam_frontier_foils2 import run_frontier_foils_63 as _f63
+        return _f63
+    except ImportError:
+        p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
+        spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
+        mod = importlib.util.module_from_spec(spec)
+        assert spec is not None and spec.loader is not None
+        spec.loader.exec_module(mod)
+        return mod.run_frontier_foils_63
+
+
+run_frontier_foils_63 = _load_frontier_foils2()
+
+
 def run_full_redteam_suite() -> Dict[str, object]:
     """Executes all 55 red-team foil engines (RT-1 through RT-200) and verifies every invariant assertion."""
     t0 = time.time()
@@ -19208,8 +19226,19 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f62_237["cell_plaqs_106_and_staro200_top"] == [106, 6486] and f62_237["eta_allowances_rho4_and_9pi2_22"][0] == 3.35
     assert f62_238["cover_4d_su2_deg_depth_nodes_margin"][:3] == [108, 19, 1761] and f62_238["stein_div_err_and_asym_zeros_L3_L4"][0] < 1e-6
 
+    foil63 = run_frontier_foils_63()
+    assert foil63["rt239_gear1_intrinsic_22link_rotations_13742"]["varied_links_and_exterior_faces_per_side"] == [22, 100]
+    assert foil63["rt239_gear1_intrinsic_22link_rotations_13742"]["cost_rat_and_cap"][0] < 1.3742
+    assert foil63["rt240_gear1_hybrid_slices_spatial_erasures_and_two_link_criterion"]["sparse_z4_coeff_exact_vs_375"][0] < 375.0
+    assert max(foil63["rt241_gear1_three_slices_single_heat_passive_dissipation"]["circle_duhamel_and_Bs_errs"]) < 1e-12
+    assert foil63["rt242_gear1_q4_perfect_face_deletion_girth6_and_vstar_monotone"]["max_dep_deg_and_girths_L4_L6"] == [77, 4, 6]
+    assert foil63["rt243_gear1_two_fractional_cuts_sharp_diagonal_and_parity_peak"]["K_diag_rayleigh_err_and_theta_crit"][1] < 1e-11
+    assert foil63["rt244_gear1_diagonal_midpoint_flux_and_positive_separators"]["ibp_err_and_binary_10000_half_rate"][0] < 1e-10
+    assert foil63["rt245_gear1_subprob_and_inv_poly_sampling"]["max_subprob_gap"] < 1e-13
+    assert foil63["rt246_gear3_combined_1182433_extension_dots_s4_to_s32_and_core_deriv"]["dots_scales_118_1181_1182_118238_1182433"] == [4, 6, 9, 21, 32]
+
     return {
-        "status": "ALL_62_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_63_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19273,6 +19302,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil60_gear1_u1_285_184_cyl_vertex_pairs_39_diag_vmf_skew_jumps_and_suffix_fisher_audit": foil60,
         "foil61_gear3_reflected_0182_wilson118_gear1_unmod_score_exchange_hit_and_gear2_hemisphere_soliton_audit": foil61,
         "foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit": foil62,
+        "foil63_gear1_22link_hybrid_3slices_q4girth6_fractional_cuts_positive_separators_invpoly_and_gear3_1182433_audit": foil63,
     }
 
 

@@ -12,7 +12,7 @@ from fractions import Fraction, Fraction as Q
 from functools import lru_cache
 from numpy.polynomial.hermite_e import hermegauss
 from scipy.optimize import minimize, linprog, brentq
-from scipy.special import softmax, log_ndtr
+from scipy.special import softmax, log_ndtr, ive
 from itertools import combinations, permutations, product
 import mpmath as mp
 import sympy as sp
