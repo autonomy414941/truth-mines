@@ -1,0 +1,335 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Proper time at weak exits and the two-way case},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Proper time at weak exits and the two-way case\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Eliminating the observer tube from the boundary equation\par}
+\medskip
+
+A weak future exit can admit long excursions. The local portion
+of a timelike curve can have short proper time while the same
+endpoints admit paths of arbitrarily large length as one endpoint
+approaches the exit. We derive a characteristic boundary equation
+in the two-way case. Two different notions of long paths are
+needed for its two signs. Neither requires tracking a null ray to
+an exterior observer.
+
+\section{A distribution for future access}
+Take a smooth globally hyperbolic spacetime $M$ of dimension four.
+Use signature $(-,+,+,+)$ and assume $\Ric(e,e)\ge0$ for timelike
+vectors. Denote Lorentzian distance by $d$, with zero assigned to
+noncausal pairs. Let $\mathcal O$ be an embedded strip
+$t<f(y)$ in a bounded box of a smooth extension manifold. Assume
+the metric $G$ on the box is continuous, nondegenerate and locally
+$H^1$, with $\partial_t$ future timelike and $\dd t$ temporal.
+Assume a Lipschitz upper graph and escape from compact subsets of
+$M$ at the graph. Only the smooth original metric in $M$ is
+assumed to satisfy the convergence condition.
+
+For any subset $B\subset M$ put
+\[
+ D_B^+(p)=\sup_{z\in B}d(p,z),\qquad
+ \mathcal P_B=\{p\in M:D_B^+(p)=\infty\},
+ \qquad \tau(p)=\sup_{x\in S}d(x,p)
+\]
+where $S$ is a smooth spacelike Cauchy surface below the strip.
+Take the supremum over the empty set to be zero. The function
+$\tau$ is finite by compactness of the past on $S$. Use the
+indicator of the strip $\chi$, and extend functions multiplied by
+$\chi$ by zero in the rest of the box. Write
+$\langle\Box h,\phi\rangle=\int h\Box\phi\dd\mu$ for bounded $h$,
+where $\dd\mu$ is the metric volume and $\phi$ a smooth compactly
+supported test. The expression makes sense since $\Box\phi$ is
+locally square integrable.
+
+\begin{thm}\label{long}
+For every $B$, in distributions on the full box,
+\begin{equation}\label{past}
+             \Box(\chi\,\mathbf1_{\mathcal P_B})\ge0 .
+\end{equation}
+In particular, if every point in the strip admits future paths of
+arbitrarily large proper length, $\Box\chi\ge0$. Independently, if
+$\tau\to\infty$ on approach to the graph locally uniformly, then
+$\Box\chi\le0$. With both conditions,
+\begin{equation}\label{balance}
+ \Box\chi=0,\qquad
+ G^{-1}(\dd t-\dd f,\dd t-\dd f)=0\quad\text{a.e. on the graph}.
+\end{equation}
+Either sign on $\Box\chi$ already gives the nullity assertion.
+\end{thm}
+
+\begin{proof}
+For a finite nonempty subset $B_n$ put $D_n=\max_{z\in B_n}d(\cdot,z)$.
+On $D_n>0$ this function is locally semiconvex and has unit
+timelike gradient a.e. The distance comparison, including at
+changes of maximizing point, is
+\begin{equation}\label{dist}
+             \Box D_n\ge-3/D_n .
+\end{equation}
+The same comparison holds for $\tau$ on $\tau>0$.
+We recall the argument to specify what happens at cuts. Near any
+point of positive distance the maximizing segments lie in a
+compact diamond with lengths bounded below. Parameterized on the
+unit interval, their velocities stay bounded. In fact for a smooth
+temporal function $T$ there, $|\dot\gamma|_{\rm aux}\le C\dot T$
+and $|d\log\dot T/dT|\le C$ by the Hessian bound on $T$. The
+integral of $\dot T$ is bounded as well. The same compactness
+applies with an endpoint on $S$, by the Cauchy property. Varying
+a short terminal or initial piece inside a convex normal
+neighbourhood gives smooth lower supports with locally uniform
+first and second derivative bounds. The gradient at differentiability
+is the corresponding unit covector.
+
+At an Alexandrov point vary the moving endpoint in three orthogonal
+unit spacelike directions perpendicular to the optimizer, keeping
+the opposite endpoint fixed. Parallel fields with coefficient
+linear from one to zero give the trace lower bound
+$-3/L+\int_0^L (1-s/L)^2\Ric(e,e)\dd s$ for length $L$.
+The time-direction Hessian vanishes a.e. by the eikonal equation.
+The singular Hessian matrix is positive semidefinite. The BV
+chain rule for the unit mass equation annihilates this matrix on
+the vector dual to the precise gradient or the mean of the two
+traces at a jump. That vector is timelike since the orientation
+is common. Thus its Lorentzian trace is nonnegative, proving
+\eqref{dist}. Either endpoint orientation works.
+
+Choose a smooth nondecreasing $H$ equal to zero below $1$ and to
+one above $2$. One has throughout the smooth spacetime
+\begin{equation}\label{plateau}
+       \Box H(D_n/L)\ge
+       -\frac{C_H}{L^2}\,\mathbf1_{\{L\le D_n\le2L\}},
+             \qquad C_H=3\|H'\|_\infty+\|H''\|_\infty .
+\end{equation}
+Indeed the chain rule on positive distances gives
+$H'\Box D_n/L-H''/L^2$, and the function vanishes on a
+neighbourhood of the zero locus. For any fixed compact support
+in the box the portion with $D_n\ge L$ stays away from the
+upper graph. Otherwise a sequence approaching the graph lies
+between a compact lower cut under the support and the finite set
+$B_n$ in the development, contradicting compactness of the
+diamond. Thus the same bound applies to $\chi H(D_n/L)$ on the
+box by inserting a further interior cutoff.
+
+Choose increasing finite subsets with union dense in $B$, which
+is possible by second countability. Distance is continuous, so
+$D_n\uparrow D_B^+$. Pass first to this limit in the tested
+inequality, bounding the negative error by $C_H/L^2$, then let
+$L\to\infty$. Dominated convergence proves \eqref{past}.
+In the other direction use $\chi(1-H(\tau/L))$, which stays off
+the graph by the assumed divergence of $\tau$. Its wave operator
+is bounded above by $C_H/L^2$. As $L\to\infty$ the function
+converges to $\chi$, proving the second sign.
+
+For either sign, $\Box\chi$ is a locally finite measure. In
+coordinates let $l=\dd t-f_i\dd y^i$, $W=\sqrt{-\det G}$.
+Integration on the Lipschitz subgraph yields
+\[
+ \langle\Box\chi,\phi\rangle=\int W(f,y)G^{-1}(l,\dd\phi)(f,y)\dd y .
+\]
+The continuous $H^1$ flux has its usual continuous trace. Test
+with $\epsilon\zeta(y)\rho((t-f_\epsilon)/\epsilon)$ for
+$\rho'(0)=1$, smooth compactly supported $\rho,\zeta$, and
+mollifications with $\|f-f_\epsilon\|_\infty=o(\epsilon)$ and
+uniformly bounded slopes converging a.e. to $Df$. The measure
+pairing tends to zero, so $G^{-1}(l,l)=0$ a.e.
+\end{proof}
+
+\section{A two-way criterion}
+We spell out a version involving genuine curves in the development.
+The chronological past of a future curve is the union of the
+chronological pasts of its points. Two such curves are called
+cofinal here if they have the same chronological past.
+\begin{cor}\label{cof}
+Suppose the terminal verticals of a strip all have the same
+chronological past as a future curve $\beta$ of infinite proper
+length. Then \eqref{balance} holds, with no reference to a tube.
+For any two points $p,q$ on the same terminal vertical with $p$
+fixed and $q$ tending to its endpoint, $d(p,q)\to\infty$.
+\end{cor}
+\begin{proof}
+Every interior point precedes some point of $\beta$ chronologically.
+Thereafter as much proper time as desired is available. For any
+chosen length, a point of the vertical after that segment of
+$\beta$ exists by the other past inclusion. All later points of
+that vertical are also after the segment. This proves the
+distance assertion and divergence of $\tau$ on each vertical.
+Divergence is uniform on compact parts of the graph, since
+$\tau$ is continuous in the interior and nondecreasing up
+verticals. For each threshold cover the compact spatial set by
+neighbourhoods with an interior height where the threshold is
+already exceeded, and take a finite subcover.
+Theorem~\ref{long} applies with $B=M$.
+\end{proof}
+
+One way to verify cofinality is to exhibit a connected exterior
+system in which a future curve of infinite proper length can be
+reached from every point in the strip, and each vertical can
+receive signals from arbitrarily late points of that very curve.
+Cosmological time tending to infinity alone does not provide this.
+Nor does a sequence of emitters escaping to a distant part of
+the initial surface imply a return path.
+
+\subsection{Area equation with rough coefficients}
+Write spatial indices as $i,j$, and put
+\[
+  A^{ij}=W G^{ij},\qquad B^i=-W G^{it}.
+\]
+Below, a subscript $f$ denotes restriction to the graph. Under
+\eqref{balance}, the trace identity in the proof gives
+\[
+          \partial_i(A_f^{ij}\partial_j f+B_f^i)=0 .
+\]
+Indeed $G^{-1}l$ is tangent to the graph, and the test pairs
+only with the spatial derivative of its restriction. The matrix
+$A_f$ is uniformly positive definite on compact portions since
+the coordinate vertical is timelike. In particular
+$f\in H^{3/2}_{\rm loc}$ on the spatial domain. To see this,
+the coefficients are $H^{1/2}_{\rm loc}$ by the Lipschitz
+trace theorem. Take spatial differences with increment $h$ and
+test against $\zeta^2\delta_h f$ for an interior cutoff. With
+$D f$ bounded one obtains
+\[
+ \int\zeta^2|D\delta_h f|^2
+ \le C_\zeta |h|^2+C_\zeta\int_{\supp\zeta}
+               (|\delta_h A_f|^2+|\delta_h B_f|^2).
+\]
+Integrate against $|h|^{-4}\dd h$ at small $h$. This is the
+same regularity as in the two-optical-clock argument, obtained
+here from proper times alone.
+
+\section{A weighted defect test}
+Whenever $\tau>0$ consider the positive distance-comparison
+measure $\sigma=\Box\tau+3/\tau$. If both hypotheses in
+Theorem~\ref{long} hold, then on smaller boxes
+\begin{equation}\label{defect}
+                 -\Box(\chi\,\tau^{-2})
+                        \ \ge\ 2\chi\,\tau^{-3}\sigma .
+\end{equation}
+The right side means extension of the interior measure by zero.
+In particular it is locally finite even when the box meets the
+graph.
+
+\begin{proof}
+Fix a compactly supported nonnegative test in the box and choose
+$C>\sup\tau^{-2}$ on the part of a neighbourhood of its support
+in the strip. This is finite using a compact lower cut. On the
+smooth side $K(\tau)=C-\tau^{-2}>0$ satisfies
+\[
+ \Box K=2\tau^{-3}(\Box\tau+3/\tau)
+\]
+by the unit eikonal equation and the chain rule. Use the
+approximating future functions $H(D_n/L)$ with $B=M$ from
+Theorem~\ref{long}. In the product with $K$ the gradient
+cross term is nonnegative, since the two gradients point in
+opposite causal directions. Thus
+\[
+ \Box(\chi H(D_n/L)K)
+ \ \ge\ 2\chi H(D_n/L)\tau^{-3}\sigma-C C_H/L^2
+\]
+on the test region. Pass to the limit first in $n$, then in $L$.
+Every point here has infinite future proper-time supremum.
+Use dominated convergence on the test integral and Fatou's
+lemma for the positive measure. Finally $\Box\chi=0$ gives
+\eqref{defect}.
+\end{proof}
+
+For a cutoff equal to one on a smaller box and supported in $K_0$,
+Cauchy--Schwarz bounds the integral of the defect there by
+$\frac12\|\tau^{-2}\|_{L^2(K_0\cap\mathcal O)}
+\|\Box\phi\|_{L^2(K_0)}$. The formula controls the full
+comparison measure, including its singular part.
+
+\section{Local and global lengths}
+A consequence of Corollary~\ref{cof} is a necessary failure
+of timelike homotopy with fixed endpoints. Take a smaller
+neighbourhood of a terminal point and a short terminal vertical
+through it such that the range of its $t$ coordinate times a
+uniform chart speed bound is less than the distance from that
+vertical to the lateral sides of the original chart. All timelike
+paths homotopic through timelike paths to a subsegment with fixed
+endpoints remain in that chart. In fact any first contact with
+the sides would violate the speed bound, and a contact with the
+upper graph inside the development is impossible by escape. The
+time coordinate is strictly increasing while in the strip. A
+compact homotopy image cannot accumulate at the escaping graph.
+These observations give the open and closed argument for
+remaining in the chart. All such paths have proper length at
+most a fixed constant times the coordinate duration. In contrast,
+Corollary~\ref{cof} supplies paths with the same endpoints and
+arbitrarily large lengths as the upper endpoint tends to the
+graph. Their classes must differ for all sufficiently late
+endpoints.
+
+This statement is compatible with the separate deformation result
+between two exterior cuts. That result moves the endpoints and does
+not identify the two fixed-endpoint classes. An ordinary homotopy
+can also pass through spacelike curves. For examples concerning causal and timelike classes see arXiv:1505.02376 and arXiv:2008.00265. For the use of
+future one-connectedness in low-regularity inextendibility see
+J.~Sbierski, arXiv:1711.11380. The proper-time comparison used
+here is the classical index estimate, also important in the
+Busemann-function approach to cosmological splitting. The
+two-sided timelike completeness and compact Cauchy surface of
+arXiv:2612.26184 are not assumed here.
+\end{document}

@@ -1,0 +1,375 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Averaged trapping thresholds on flat vacuum null sheets},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\sech}{\operatorname{sech}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Averaged trapping thresholds\\[3pt] on flat vacuum null sheets\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A luminosity foliation from an untrapped exterior to a focal segment\par}
+\medskip
+
+The ratio $2m_H/r$ can become arbitrarily large on spherical
+luminosity cuts of an achronal null sheet in Minkowski spacetime.
+The foliation is regular for every positive radius, its outer
+cuts are untrapped, and the integrated dimensionless shear diverges
+at the zero-area end. We give an explicit family and identify
+the extra angular equation needed to turn an averaged criterion
+into a trapping argument.
+
+\section{Statement}
+Work in flat spacetime with metric $-\dd t^2+|\dd x|^2$. For a
+spacelike sphere $S_r$ with area $4\pi r^2$ take null normals
+$L_{\rm in}, L_{\rm out}$ both future with scalar product $-2$.
+Use $\chi(X,Y)=g(\nabla_X L,Y)$ for the null second form and
+$\theta$ for its trace in the induced metric. Set
+\[
+ m_H(S_r)=\frac r2\left(1+\frac{1}{16\pi}
+              \int_{S_r}\theta_{\rm in}\theta_{\rm out}\dd A\right),
+ \qquad c(r)=\frac{1}{16\pi}\int_{S_r}|\widehat\chi_{\rm in}|^2\dd A .
+\]
+A hat means trace-free part. Fix the boost by taking $L_{\rm in}$
+to be minus the derivative in $r$ along a past-outgoing generator.
+In a luminosity foliation $\theta_{\rm in}=-2/r$ pointwise.
+
+\begin{thm}\label{flat}
+For any $B>1$ there is a smooth embedded achronal null sheet
+in Minkowski spacetime with a smooth spherical luminosity
+foliation $\{S_r:0<r<\infty\}$ such that
+\begin{enumerate}
+\item both principal curvatures for $L_{\rm in}$ are negative,
+and $\theta_{\rm out}>0$ everywhere for all sufficiently large $r$,
+\item $2m_H(S_1)>B$, and there is a finite $r_*>1$ with
+$2m_H(S_{r_*})/r_*=1$ on which $\theta_{\rm out}$ takes both signs,
+\item $c(r)\to 1/2$ as $r\downarrow0$, so for any fixed $r_2>0$
+\[
+        \mathcal I(r;r_2)=
+             \exp\!\left(\int_r^{r_2}2c(\rho)\frac{\dd\rho}{\rho}\right)
+                            \longrightarrow+\infty .
+\]
+\end{enumerate}
+The zero-area limit is an arc with spatial projection a
+line segment. No closed spacelike surface in this spacetime can
+have one null expansion identically zero and the other strictly
+negative.
+\end{thm}
+Here a closed surface is compact without boundary.
+This tests the sufficiency of an average plus integrated shear
+on an entire sheet. A cone with all generators meeting at a
+single spacetime point is a different geometric problem.
+
+\section{Construction in support coordinates}
+Let $n\in\Sph$, $z=n_3=\cos\theta$, and let $\nabla,\Delta$
+in this section refer to the round metric. Fix $k>0$. Determine
+a smooth scalar $p=p(z)$ by
+\[
+   p_{zz}=2(2+\tanh(kz)),\qquad p(0)=p_z(0)=0 .
+\]
+Define
+\begin{align}
+ A &=\tfrac12(1-z^2)p_{zz},\quad D=\sqrt{r^2+A^2},\quad
+ s=D-\tfrac12\Delta p,\nonumber\\
+ X(r,n)&=(p-s,\ \nabla p+s n),\qquad L=(-1,n).\label{map}
+\end{align}
+The vector $L$ is past null. One has $X_r=(r/D)L$. Let
+$Q=sI+\nabla^2 p$ act on the round tangent plane. Its eigenvalues
+in an orthonormal meridian and parallel frame are
+\[
+                     l=D+A,\qquad m=D-A,\qquad lm=r^2 .
+\]
+Writing $d=\nabla(s-p)$, the angular differential is
+$X_* e=(0,Qe)+\ip de L$. Thus the sphere metric is $Q^2$ in
+round notation, with area element $r^2\dd\Omega$. All positive
+radii are regular. The normalized ingoing normal $-(r/D)L$
+has principal curvatures $-r/(Dl)$ and $-r/(Dm)$, hence
+\[
+ \theta_{\rm in}=-2/r,\qquad
+ |\widehat\chi_{\rm in}|^2=2A^2/(D^2r^2),\qquad
+ c(r)=\tfrac12\av{A^2/D^2}
+\]
+where brackets denote round mean. This proves the third assertion
+by dominated convergence.
+
+\subsection{Global embedding}
+The spatial part of \eqref{map} is $x=p_z e_3+m n$, since
+$\Delta p/2=A-zp_z$. For any other $n'$ with last component $z'$
+we have
+\[
+    p(z')-n'\cdot x-\big(p(z)-n\cdot x\big)
+       \ge m(1-n'\cdot n)
+\]
+by convexity of $p$. Consequently the time coordinate is
+$\min_{n'}(p(n')-n'\cdot x)$ with unique minimizer $n$. This
+is a globally $1$-Lipschitz function of $x$, proving achronality.
+The spatial point determines $n$ continuously by compactness and
+uniqueness, and then determines $m$ and $r$ continuously. This
+also proves the embedding assertion. As $r\downarrow0$ the
+points limit to $(p-zp_z,p_z e_3)$, whose derivative in $z$
+is $p_{zz}(-z,e_3)$. The arc is spacelike in its interior,
+with null limiting tangents at its endpoints.
+
+\section{The two expansions and the high-gradient contribution}
+For the reciprocal normal first use
+\[
+ w=Q^{-1}d,\qquad L_*=(1,n)-2(0,w)-|w|^2 L,\qquad
+ J=\tr Q^{-1}=2D/r^2 .
+\]
+One verifies $g(L_*,L)=2$, $g(L_*,L_*)=0$ and orthogonality
+to both angular variations. The outgoing normal is $(D/r)L_*$.
+Differentiating and tracing in $Q^2$ gives
+\begin{equation}\label{out}
+ \theta_*=(1-|w|^2)J-2\tr(Q^{-1}\nabla w)+2\ip w{Q^{-1}w},
+ \qquad \theta_{\rm out}=(D/r)\theta_* .
+\end{equation}
+For the last term, the normal component in the Euclidean
+derivative of the tangent vector $w$ in direction $e$ is
+$-\ip we n$. Its pairing in \eqref{map} yields
+$2\ip we\,\ip d{e'}$ before taking the trace. All terms with a
+derivative of $|w|^2$ vanish by orthogonality to $L$. At fixed
+$k$ the large-$r$ estimates $Q=rI+O_k(1)$,
+$w=O_k(1/r)$ with their first angular derivatives give
+$\theta_{\rm out}=2/r+O_k(r^{-2})$.
+
+Use the round identity
+\[
+        \diver Q^{-1}=\frac{\nabla(s-p)}{r^2}.
+\]
+Indeed $r^2 Q^{-1}=(\tr Q)I-Q$ and the Ricci tensor of the
+unit sphere is its metric. Integrating the derivative term in
+\eqref{out} with weight $J$, and using $Q+r^2Q^{-1}=2D I$,
+gives
+\begin{align}
+ 1-\frac{2m_H(S_r)}{r}
+    &=\av{r^2 J\theta_*/4}\nonumber\\
+    &=\av{\frac{D^2}{r^2}(1+|w|^2)+\ip w{Q^{-1}\nabla D}}.\label{mean}
+\end{align}
+Thus even in flat space the variable weight $J$ matters. All
+these identities have been on closed smooth cuts.
+
+\subsection{Growth at a fixed area radius}
+Write a prime for $\partial_\theta$ and identify $w$ with its
+meridional component. Then
+\[
+   w=\frac{D'-A'-2\cot\theta\,A}{l},\qquad D'=\frac A D A'.
+\]
+Indeed $\partial_\theta(p+\Delta p/2)=A'+2\cot\theta\,A$.
+The coefficient of $(A')^2$ in the last mean integrand of
+\eqref{mean} is
+\begin{equation}\label{coef}
+ B_r(A)=\frac{D-A}{(D+A)^2}
+                   \left(\frac1{D+A}-\frac{A}{D^2}\right).
+\end{equation}
+The remaining terms at $r=1$ have integrals uniformly bounded
+in $k$. The quantities $D,l,l^{-1}$ and $\cot\theta\,A$ are
+bounded there, and $\int |A'|\dd\Omega$ stays bounded by the
+bounded variation of $2+\tanh(kz)$.
+
+Set $x=kz$. In $A_z=-2z(2+\tanh(kz))+(1-z^2)k\sech^2(kz)$
+only the square of the last term contributes to the leading
+order. Since $(A')^2=(1-z^2)A_z^2$, dominated convergence gives
+\[
+  \lim_{k\to\infty}\frac{1-2m_H(S_1)}{k}
+   =\frac12\int_{\R} B_1(2+\tanh x)\sech^4 x\dd x<0 .
+\]
+Indeed $B_1(A)<0$ for $A\ge1$, as
+$A(D+A)-D^2=AD-1>0$. This proves unboundedness. For a fixed
+large $k$, the outer expansion is positive at large $r$,
+so continuity supplies a finite $r_*$ with ratio one.
+
+For any spacelike closed surface the ambient Minkowski coordinate
+Laplacian vector of its embedding is its mean curvature vector,
+equal to
+$(\theta_{\rm out}L_{\rm in}+\theta_{\rm in}L_{\rm out})/2$.
+If $\theta_{\rm out}=0$ identically with $\theta_{\rm in}<0$,
+its time component is strictly negative everywhere, impossible
+since its integral is zero. At $r_*$ the round mean of
+$\theta_{\rm out}$ vanishes by the constant incoming expansion.
+It must therefore have both signs. This proves
+Theorem~\ref{flat}.
+
+\subsection{The endpoint and the weighted mass}
+The behavior at zero is also explicit. For fixed $k$ the
+function $A=(1-z^2)y$ with $1\le y\le3$ has
+$|A'|\le C_k\sin\theta$. Thus $|w|\le C_k/\sin\theta$
+and $D|w|\le C_k\sin\theta$. Off the poles $w\to-\cot\theta$.
+In \eqref{mean}, $r^2\ip w{Q^{-1}\nabla D}\to0$ in $L^1$
+since $r^2/l=D-A\le r$ and $|D'|\le C_k\sin\theta$. Hence
+\begin{equation}\label{rm}
+ \lim_{r\downarrow0}r m_H(S_r)
+       =-\tfrac12\av{A^2/\sin^2\theta}<0 .
+\end{equation}
+Moreover
+$1-2c(r)=\av{r^2/(r^2+A^2)}=O(r)$
+by comparison with the integral using $A\ge 1-|z|$.
+It follows that $r\mathcal I(r;r_2)$ has a finite strictly
+positive limit. In this example the limiting weighted mass
+is \emph{negative}. Thus the example does not assert a
+positive critical excess. It disproves the inference from a
+mean threshold crossing to a closed marginal surface.
+
+In general, whenever an equation
+\[
+        m_H'(r)+2c(r)m_H(r)/r=F(r)
+\]
+holds, its exact integrated form is
+\[
+    m_H(r_2)-\int_r^{r_2}\frac{F(\rho)}{\mathcal I(\rho;r_2)}
+                         \dd\rho
+            =\frac{m_H(r)}{\mathcal I(r;r_2)}.
+\]
+A family with bounded mass at zero and divergent integrating
+factor has identically zero limiting difference. Varying just
+the top mass in this expression while holding the rest fixed
+requires a separate argument about the perturbed null data.
+
+\section{The angular equation}
+Consider now a general smooth null hypersurface with a luminosity
+foliation. Write $L=\partial_r$ past outward,
+$N$ future outward, $g(L,N)=2$ and
+\[
+  \gamma=r^2 h,\qquad \partial_r\dd\mu_h=0,\qquad
+  \chi=\tfrac12\partial_r\gamma,\quad
+  \zeta_A=\tfrac12g(\nabla_A L,N),\quad \nabla_L L=\omega L .
+\]
+Here $\chi$ refers to the past direction, $\tr\chi=2/r$,
+and $-\chi$ is the normalized incoming second form. Define
+\[
+          u=\tfrac r2\tr\chi_N,\qquad b=r\omega .
+\]
+In vacuum $b=r^2|\widehat\chi|_\gamma^2/2\ge0$ by the
+nonaffine Raychaudhuri equation. The same sign holds under
+null convergence.
+
+\begin{lem}\label{graph}
+Let $r=R(x)=\exp f(x)$ be a cut (in fixed length units).
+Use the same incoming $-L$ and the corresponding future outward
+normal on the new cut. Then the new outgoing expansion obeys
+\begin{equation}\label{ell}
+   \frac R2\theta_{\rm out}[f]=
+   u_f-\Delta_{h_f}f-2\zeta_f\cdot_{h_f} Df
+                        -b_f|Df|_{h_f}^2 .
+\end{equation}
+Subscripts $f$ denote evaluation at $r=R(x)$. The Laplacian is
+for the \emph{pulled back} metric $h_f(x)$, including its
+dependence on $R(x)$. It has the sign of the Euclidean sum of
+second derivatives.
+\end{lem}
+
+\begin{proof}
+Write $e_A$ for angular coordinate vectors, $E_A=e_A+R_A L$,
+and denote by $\nabla^\gamma R$ the angular gradient on the
+constant-$r$ cut evaluated at $R$. The outgoing null normal is
+\[
+             N'=N-2\nabla^\gamma R-|\nabla^\gamma R|^2 L .
+\]
+Use $\nabla_A L=\chi_A{}^B e_B+\zeta_A L=\nabla_L e_A$.
+Contracting $-g(N',\nabla_{E_A}E_B)$ with $\gamma^{AB}$
+yields
+\begin{align*}
+ \theta_{\rm out}[f]
+   ={}&\tr\chi_N-2\Delta_{\gamma(r)}R
+          -4\zeta\cdot_\gamma D R\\
+     &+(2/r-2\omega)|D R|^2_\gamma
+          +4\widehat\chi(\nabla^\gamma R,\nabla^\gamma R).
+\end{align*}
+In this expression each operator still freezes $r$ before
+differentiation. If $S=(r/2)h^{-1}\partial_r h$, the shear term
+after multiplication by $R/2$ becomes
+$2h(S\nabla^h f,\nabla^h f)$. Since the area density of $h$ is
+independent of $r$,
+\[
+ \Delta_{h_f}f=(\Delta_{h(r)} f)|_{r=R}
+                       -2h(S\nabla^h f,\nabla^h f)|_{r=R}.
+\]
+The gradient square from differentiating the exponential cancels
+the $2/r$ term. This proves \eqref{ell}.
+\end{proof}
+
+In particular the normalized incoming expansion of a graph is
+still $-2/R$ pointwise. A negative right hand side in
+\eqref{ell} produces a genuinely trapped cut. The sphere mean
+of $u$ on a constant cut is $1-2m_H/r$. Neither its vanishing nor
+its sign solves the angular equation.
+
+\subsection{Relation to earlier geometry}
+For support coordinates and normal graphs on Minkowski null sheets
+see M.~Mars and A.~Soria, arXiv:1203.2872 and 1307.5294.
+For the null Penrose inequality and the role of the foliation see
+arXiv:1511.06242. The graph method for concentrating a trapped
+surface on an angular patch is central to
+S.~Klainerman, J.~Luk and I.~Rodnianski, arXiv:1302.5951, and
+to the anisotropic apparent-horizon analysis in arXiv:2010.12524.
+Here the example tests loss of the expansion sign before the
+mean threshold in a prescribed luminosity foliation. It does not
+contradict a monotonicity theorem on cuts where that sign
+continues to hold.
+
+\paragraph{Scope.}
+This entire sheet lives in the maximal flat development. It does
+not represent a new spacetime boundary, and in particular has no
+singular point vertex. The coefficient $k$ can be arbitrarily
+large without changing the spacetime. The sample values reported
+by the companion code come from both \eqref{out} and \eqref{mean},
+using the angular variable $kz$ in the narrow transition.
+\end{document}
