@@ -253,27 +253,47 @@ The latter follows for the two smooth boundary levels by transversality.
 Positive-side support may accumulate on the inner face.
 
 **Horizon.** Use R=s throughout this estimate. Thus L=grad s,
-F=s f, H=Hess s, N=∂s. These are the affine-tube quantities, distinct
-from Lρ,Fρ,Hρ,Nρ of Proof.md. Since ∂s g_vv=−2, f=2 at zero and
-Lf=O(s) because L is tangent there. Set w=s^{−λ}, σ=λ/s, γ=f/2.
-For X₀=L−FN use 2H(L,·)=dF, H(N,N)=0 and Ns=1. This gives
+F=s f and H=Hess s for the signed affine parameter s. These are
+distinct from Lρ,Fρ,Hρ in Proof.md. On the face L=V because both
+pair to one with N and annihilate the horizon tangents on lowering.
+Consequently ∇_L L=V there by tangential differentiation. The smooth
+factorization of F follows by division in the s coordinate. Since
+2∇_L L=grad F, unit gravity gives f=2 on the entire face, so Lf=0
+there. In HorizonFace, `face_of_normalized` derives all the geometric
+inputs `onFace` from the signed defining function, smooth factorization,
+nonzero time component and normalization. In particular the tangential
+Hessian vanishes by the change of defining function from r−1 and
+`Comparison.total_geodesy`.
 
-    H(X₀,X₀)=−s f²/2+O(s²),    H(X₀,N)=f/2+O(s).
+Set w=s^{−λ}, σ=λ/s, γ=f/2. Here is the exact rescaling proved in
+HorizonScaling, HorizonMargin and HorizonPrincipal. For s>0 small put
 
-Choose a smooth
-spacelike screen on levels by transporting ker ω. On this screen
-g(N,Z)=0, and g(X₀,N)=1, g(X₀,X₀)=−F. Write
-X=A X₀+B N+Z with B=Xs. Put x=f√s A, y=B/√s, z²=f g(Z,Z).
-By total geodesy, H restricted to level tangents is O(s). Hence
+    τ=√s,   A=X⁰/L⁰,   Z=X−A L,   α=τA,   b=Xs/τ.
 
-    Q/σ = x²−2xy+4y²+z² + E,     |E| ≤ C√s (x²+y²+z²).
+Then Z⁰=0, Zs=τ(b−fα), τX=αL+τZ.
+Insert 2H(L,·)=dF and g(L,·)=ds to obtain
 
-For example the X₀,Z term is O(s)|A||Z| and the N,Z term is
-O(1)|B||Z|. Compactness on a closed subtube gives common bounds
-on the smooth remainders, the frame and its inverse in finitely many
-local frames, and the screen lower bound. Restrict to s≤1, f≥1,
-4Lf≤f², then shrink so C√s≤1/4. By `singular_block_error` this
-gives Q≥cλ|∂v|², since σ=λ/s and the frame is uniformly invertible.
+    Q/σ = (fα)²−2fαb+4b²−2α² Lf + f g(Z,Z)−4τ α Zf−4H(Z,Z).
+
+This expression extends continuously in the point and in the triple
+(Z,α,b), subject to the two closed constraints on Z. On s=0, Z is
+tangent and spatial. The last two terms vanish, as does Lf. The
+remaining form is strictly positive on nonzero triples by
+`singular_block` and spatial positivity.
+
+For explicit quantifier order take a compact part K of the **signed**
+tube. On nonempty K times the unit sphere of triples, let B denote the
+right-hand side above, with √s set to zero for s<0. Take the minimum
+of the continuous function
+
+    max(|s|, min(|L⁰|, max(|Z⁰|, |Zs−τ(b−fα)|, B/(1+|αL+τZ|²)))).
+
+It is positive, including where the constraints have no solutions.
+Choose a positive lower bound c. Where 0<s<c this ensures L⁰≠0. On constrained unit
+triples it gives B≥c|αL+τZ|², and homogeneity removes the unit
+restriction. Thus Q≥cλ|X|² uniformly on that side, including for
+nonstationary test gradients. This argument requires no moving
+screen frame or asymptotic differentiation of the metric.
 
 Put p=3f/2−□s. The full potential simplifies to
 
@@ -289,9 +309,12 @@ HorizonWeight checks `logPower_law`, `Horizon.splitting`,
 `Horizon.principal_eq`, `Horizon.potential_eq` and the smoothness of
 R₀. Given the identities for F, f and Lf above on a compact subset
 of the signed tube, `Horizon.compact_potential` chooses one positive
-width and an integer threshold for the cubic lower bound. The geometric
-screen bounds and their application to the principal form still need
-formalization.
+width and an integer threshold for the cubic lower bound.
+`Horizon.wave_lower` combines this with `compact_principal` to give
+both pointwise lower bounds with the same width and threshold. To
+compare gradients in the integrals, use the bounded matrix g to
+lower the vector X. In w du=dv+σv ds the extra term is controlled
+by λ³v²/s² since ds is bounded.
 
 **Regular shell.** Take R=r, w=exp(λ exp(−βr)), σ=λβ exp(−βr).
 The checked argument in Separation, RegularPrincipal and RegularSelection
@@ -378,8 +401,8 @@ product flow on the signed tube, with isometry only on s≥0.
 2. Starting at “Unit surface gravity” in §1, implement the normalized
    generator, smooth null tube and normal jet recursion of §§1–2.
 3. Use the scalar identities, integrated differences and potential bounds
-   in §4. Prove the remaining geometric horizon coercivity, support,
-   regularity and termwise bounds. Construct the gauges in §3, sum over
+   in §4. Supply the support,
+   regularity and termwise bounds, and apply the coercivity estimates. Construct the gauges in §3, sum over
    components and close the estimates. Discharge both Goal definitions
    in Continuation.lean, including the `HorizonTube` output. Neither
    goal may enter the public assumptions.
