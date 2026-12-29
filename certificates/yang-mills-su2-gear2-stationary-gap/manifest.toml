@@ -1,0 +1,124 @@
+schema_version = 1
+family = "yang-mills-su2-gear2-stationary-gap"
+description = "Zero-float rational, integer-box, Bareiss-Gram, and multivariate Z-polynomial certificates for the 4D pure SU(2) classical Z^4 stationary Wilson action gap S_def(U) > 12*pi^2/11 (all-k M_chord <= 0.068420, Lane-Emden 0.0865 bridge, Color-Triple M_CT(rho) curve past 2/3, minority-chiral 't Hooft quartic absorption through 0.3195, and flint-free Polar-Schur-Kato-Hodge audits)."
+
+[[claims]]
+id = "su2-gear2-riesz-sobolev-and-cup-repair"
+summary = "Certify sharp discrete l^4(Z^4) Fourier-Riesz Sobolev constant C_Sob(Z^4) < 257/1000, universal non-flat stationary action floor S_def(U) > 8/25 across (0, 2], (Z/4Z)^4 single-corner cup witness U_wit, and repaired 16-corner RMS zero-spline all-k chiral off-shell cube gap."
+tier = "standard"
+
+[[claims.inputs]]
+path = "README.md"
+sha256 = "525941cd1d6cb7f80f034957da078e13ac7813e07b192e8caf98f70f196f3518"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3355f73923940fb1e288fd49fb5834b5830951bf2f454586d5a82bc056f542c5"
+
+[[claims.checks]]
+name = "verify-pass1-riesz-sobolev"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass1-riesz-sobolev"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 1] Zero-float Fourier-Riesz discrete l^4 Sobolev certified", "< 257/1000 = 0.2570", "S_def(U) > 8/25 = 0.320000"]
+
+[[claims.checks]]
+name = "verify-pass2-cup-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass2-cup-repair"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 2] Single-corner cup witness U_wit verified", "16-corner RMS M_chord <= 0.02185"]
+
+[[claims.checks]]
+name = "reject-tightened-csob-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass1-riesz-sobolev", "--csob-cap-override", "0.2500"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: C_Sob(Z^4) cap check failed"]
+
+[[claims]]
+id = "su2-gear2-halfmesh-m06842-and-lane-emden-0865"
+summary = "Certify 16-corner non-Abelian Lane-Emden IV-V residual d_Phi_b > 0 through M_chord <= 0.0865 and unconditional sympy-free Half-Mesh I+II+III all-topology chiral L^3 closure through chord cap M_chord(U) <= 0.068420."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3355f73923940fb1e288fd49fb5834b5830951bf2f454586d5a82bc056f542c5"
+
+[[claims.checks]]
+name = "verify-pass3-lane-emden"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass3-lane-emden"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 3] Non-Abelian 144-component 16-corner Lane-Emden IV-V Kuhn-Green bridge certified", "d_Phi_b(0.0865)=+0.00049 > 0"]
+
+[[claims.checks]]
+name = "verify-pass4-halfmesh-06842"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass4-halfmesh-06842"]
+timeout_seconds = 300
+expect_stdout_contains = ["[PASS 4] Sympy-free Half-Mesh I+II+III all-topology chiral L^3 stationary gap certified to M_chord(U) <= 0.068420", "< 1 at bin"]
+
+[[claims.checks]]
+name = "reject-overreached-halfmesh-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass4-halfmesh-06842", "--halfmesh-cap-override", "0.070000"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Half-Mesh III anisotropy"]
+
+[[claims]]
+id = "su2-gear2-quadratic-green-and-chiral-thooft-03195"
+summary = "Certify quadratic-spline 1/6 massive-Green Color-Triple exclusions past rho = 2/3, concave dual off-shell barrier Lambda_dual < 1, chiral cubic + Cartan-hook Z-identities, pointwise own-end cliff cancellation l_C^0 + s_C, and 2,000-cell minority-chiral 't Hooft quartic absorption >= 1.0900 > 1 through m = 0.3195."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3355f73923940fb1e288fd49fb5834b5830951bf2f454586d5a82bc056f542c5"
+
+[[claims.checks]]
+name = "verify-pass5-quadratic-green"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass5-quadratic-green"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 5] Square-Root Test III-IV & oneshot patch audit certified", "16-corner RMS chiral gap M_chord <= 0.02478"]
+
+[[claims.checks]]
+name = "verify-pass6-chiral-kato-thooft"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass6-chiral-kato-thooft"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 6] Chiral cubic + Cartan-hook Z-identities", "min_ratio = 1.09015 >= 1.0900 > 1"]
+
+[[claims.checks]]
+name = "reject-inflated-thooft-margin"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass6-chiral-kato-thooft", "--thooft-margin-override", "1.1500"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Minority-chiral 't Hooft quartic margin failed"]
+
+[[claims]]
+id = "su2-gear2-polar-schur-kato-and-cap-audit"
+summary = "Certify flint-free rational XV 32-link facet Schur identity & 9-cube polar/own-end no-gos (< 4/25, < 39/100, > 227/5, p=1/4), zero-free dF != 0 Kato-Hodge counterexample (< 65/100), PolyZ edge-paired Polar-Kato-Hodge & zero-cube 1/eps cancellation identities, and 7-point M_CT(rho) curve."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "3355f73923940fb1e288fd49fb5834b5830951bf2f454586d5a82bc056f542c5"
+
+[[claims.checks]]
+name = "verify-pass7-polar-schur-kato-audit"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass7-polar-schur-kato-audit"]
+timeout_seconds = 120
+expect_stdout_contains = ["[PASS 7] Flint-free XV Schur 32x32 & ranks [11, 9, 14]", "Q_lin <=", "< 0.6500", "7-point M_CT(rho) curve"]
+
+[[claims.checks]]
+name = "reject-tightened-schur-polar-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pass7-polar-schur-kato-audit", "--schur-polar-cap-override", "0.1500"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Schur witness polar ratio cap check failed"]
