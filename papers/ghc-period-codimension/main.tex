@@ -1,0 +1,1001 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric coniveau on large components of period loci},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Coniveau and codimension of period loci}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Fh}{\mathrm F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\degr}{\operatorname{deg}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sm}{\mathrm{sm}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Geometric coniveau on large components\\[3pt]of period loci}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+For a degree $d$ hypersurface of dimension $m$, a primitive flat
+class staying in a positive step of the Hodge filtration along a
+locus of codimension at most $\epsilon_m d^{m-b+2}$ has geometric
+coniveau at least $b$, for $1\le b\le m/2$ and $d$ large.
+Here $\epsilon_m>0$ depends only on $m$. In even dimension
+$2n\ge4$, this proves algebraicity of rational Hodge classes on
+components of codimension at most $\epsilon_{2n}d^{n+3}$. In
+smaller codimension we obtain the degree estimate of Otwinowska
+for projective space with a linear size hypothesis. We impose
+no generic reducedness condition on the period scheme. The main
+estimate propagates a bound on the codimension of the actual
+tangent space through a bounded number of pole orders. The proof
+also gives a criterion using only the actual tangent space in
+degrees strictly below $d/2$.
+\end{abstract}
+
+\section{Results}
+
+Let $S=\C[x_1,\ldots,x_v]$, $v=m+2$, $m\ge2$, and let $X_F$
+be a smooth hypersurface in $\PP^{m+1}$ of degree $d$. Take a
+primitive class $\gamma\in\HH^m(X_F,\C)$, and consider the germ
+at $F$ of equations $G$ such that the flat transport satisfies
+\begin{equation}\label{e:filt}
+          \gamma_G\in \Fh^c\HH^m(X_G,\C),\qquad
+                    1\le c\le\lfloor m/2\rfloor .
+\end{equation}
+Here $\Fh^\bullet$ is the decreasing Hodge filtration. Let $B$
+be any reduced irreducible analytic subgerm through $F$ satisfying
+\eqref{e:filt}, and set $\rho=\codim_{S_d}B$. In particular one
+can take any irreducible component of the locus through $F$, with
+its reduced structure. The codimension is unchanged on passing
+from projective parameters to their affine cone away from zero.
+
+Denote by $\NN^b$ the geometric coniveau filtration, defined
+by the kernel of restriction off some algebraic subset of
+codimension at least $b$. We use the complexification of this
+rational filtration for complex vectors. We write $M^b$ for the
+largest rational sub-Hodge structure all of whose indices are at
+least $b$, as in Grothendieck's correction \cite{Groth}. In
+general membership of a rational vector in $\Fh^b$ does not
+imply membership in $M^b$.
+
+\begin{thm}[Coniveau from codimension]\label{t:main}
+There exist $\epsilon_m>0$ and $d_m$ depending only on $m$
+such that for $d\ge d_m$ the following hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For $1\le b\le\lceil m/2\rceil$,
+\[
+            \rho\le\epsilon_m d^{m-b+2}
+           \quad\Longrightarrow\quad \gamma\in\NN^b .
+\]
+\item If $m=2n+1$ and $\gamma\ne0$, then
+$\rho>\epsilon_m d^{n+2}$.
+\item If $m=2n$ and $\rho\le\epsilon_m d^{n+2}$, then
+$\gamma$ is a complex linear combination of algebraic classes.
+For $\gamma$ rational of type $(n,n)$ and $n\ge2$,
+the larger bound $\rho\le\epsilon_m d^{n+3}$ suffices for
+algebraicity over $\Q$.
+\end{enumerate}
+\end{thm}
+
+In particular, in dimension four the last bound is a fixed
+positive fraction of the dimension of the parameter space.
+No numerical claim that it covers all components is intended.
+In any dimension, if each member of a rational basis of the
+primitive part of $M^c$ lies on a germ as above satisfying (i)
+for $b=c$, the corrected generalized Hodge conjecture holds in
+that degree and step. This uses the unconditional inclusion
+$\NN^c\subset M^c$ and the algebraicity of the ambient middle
+summand. Distinct germs may be used for different vectors.
+
+Here is a more precise result in smaller codimension. We use
+total degree, counting distinct irreducible components of a
+reduced variety once. The conclusion concerns the span of
+their primitive classes.
+\begin{thm}[A linear size hypothesis]\label{t:small}
+For every $\eta>0$ there is a constant $C=C(m,\eta)$
+with the following property. Suppose $\gamma\ne0$, $L\ge1$,
+and
+\[
+           \rho\le L\,\frac{d^c}{c!},\qquad d\ge CL .
+\]
+Then $m=2c$ and there is a reduced pure $c$-dimensional
+subvariety of $X_F$ of degree at most $(1+\eta)L$ whose
+component classes, projected to primitive cohomology, span a
+space containing $\gamma$. One can use rational coefficients
+if $\gamma$ is rational.
+\end{thm}
+
+Otwinowska \cite[Theorem 1, Sections 0.3.4 and 2]{Otw} obtains
+this degree conclusion for hypersurfaces in general smooth
+polarized ambient varieties with a higher power of $L$ in
+the size hypothesis, and discusses a linear bound. We use
+projective space throughout. There are three differences in
+the argument here. First, we estimate each higher period
+ideal directly in degree proportional to $d$. Second, only
+finitely many of these ideals are needed to find a support.
+Third, the last estimate on degree comes from comparison with
+an auxiliary Artinian complete intersection once a weaker
+degree bound is available. We do not require a regularity
+bound for the radical of the initial period ideal. In comparing
+with \cite[Proposition 1.3 and Corollary 1.6]{BM}, distinguish
+the existence of a low degree subvariety from generation of the
+given class by its components. See \cite[Theorem 4.2]{BM2} for
+a related statement with a quasi-smooth intersection hypothesis.
+
+For clarity we give the period-to-support argument in full,
+including the monodromy input behind the finite test in
+\cite{Support}. We then prove Theorem~\ref{t:small} and the
+weaker version of Theorem~\ref{t:main}(i) with exponent
+$m-b+1$ without using estimates on large subvarieties of a
+smooth hypersurface. Gaining the last power of $d$ uses the
+partial degrees of Walsh \cite{Walsh} and a conormal argument.
+Section~\ref{s:tangent} gives a separate tangent criterion.
+
+\section{Finite detection of support}\label{s:finite}
+
+It suffices in this paper to work with $d\ge2v$ and
+$1\le a\le d/2$. Write
+\[
+   N=(c+1)d-v,\qquad L_j=N+jd,\qquad
+   K=\left\lfloor\frac{(v-c)d-v}{d-a}\right\rfloor .
+\]
+In particular $N\ge d+a$ and $N\ge3a$. For $j\ge0$ let
+\[
+    \phi_j(P)=\int_{\Gamma}\frac{P\Omega}{F^{c+1+j}},
+      \qquad P\in S_{L_j},\qquad I_j=\Ann\phi_j .
+\]
+Here $\Gamma$ is the tube of a cycle Poincar\'e dual to $\gamma$,
+$\Omega$ is contraction of the coordinate volume form with
+the radial field, and we extend $\phi_j$ by zero in all other
+degrees. The ideal $I_j$ consists of all $g$ with
+$\phi_j(gP)=0$ for every $P$. In particular $I_j\subset I_{j-1}$
+for $j\ge1$, by multiplying the numerator by $F$.
+
+\begin{prop}\label{p:period}
+Take $E\subset S_a$ any linear subspace and set
+$Z=X_F\cap V(E)$. The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Modulo the ambient class, $\gamma$ is supported on $Z$.
+\item Condition \eqref{e:filt} holds near $F$ in
+$F+E S_{d-a}$.
+\item $E^k\subset I_{k-1}$ for $1\le k\le K$, with products
+denoting their linear span.
+\end{enumerate}
+In particular $E=(I_{K-1})_a$ gives a support modulo ambient.
+\end{prop}
+
+\begin{proof}
+A class supported on $Z$ comes from $\HH_m(Z)$ by duality.
+The inclusions of $Z$ in the smooth fibers give a flat image,
+as is seen by trivializing topologically along a path. Ambient
+classes are flat too. The global invariant subspace has constant
+Hodge structure by the fixed part theorem \cite{Deligne},
+proving (i) implies (ii).
+
+For the converse, first fix a nonzero $h\in E$ and a smooth
+equation $G$ in the affine system. Consider the projective
+closure of the image of
+\[
+             x\longmapsto [G(x):h(x)\nu_{d-a}(x)],
+\]
+where $\nu_p$ lists degree-$p$ monomials. This irreducible
+variety is nondegenerate since $G$ is irreducible and $a<d$.
+Outside the vertex of the Veronese cone this is the graph
+$G=z h$ in the total space of $\cO(d-a)$. Indeed the graph
+off $h=0$ is dense by dimension, and its equation is generically
+reduced. A singularity there requires $G=h=0$ and
+$\dd G=z\,\dd h$. On the reduced projective dependence locus
+$G=h=0$, $\dd h\wedge\dd G=0$, write
+$\dd h=\lambda\,\dd G$. This is possible regularly since
+$\dd G$ is nowhere zero on $X_G$, and $\lambda$ is a section
+of $\cO(a-d)$. It vanishes on all positive-dimensional
+components by negativity. Hence there are only finitely many
+possible points with $\lambda\ne0$, each giving at most one
+$z$. This proves the isolated singularity hypothesis, without
+any transversality assumption on $h$.
+
+The hyperplanes avoiding the vertex give exactly the family
+$G+h S_{d-a}$ via the graph, including over the base.
+By \cite[Theorem 3.1 and Corollary 3.7]{DGF}, the orthogonal
+complement of the invariants is irreducible when nonzero.
+This holds over $\C$ as well: the standard vanishing cycles
+span the complement and form one monodromy orbit up to sign.
+By Picard--Lefschetz any invariant subspace pairing nontrivially
+with one contains the whole orbit. Restricting to hyperplanes
+missing the vertex does not change the monodromy image by
+surjectivity on fundamental groups for a dense Zariski open
+in a smooth complex base.
+
+This moving part is not contained in $\Fh^c$. In fact the
+derivative of the primitive $(m,0)$ piece along $hQ$ is,
+up to a nonzero scalar, multiplication by $hQ$ from degree
+$d-v$ to degree $2d-v$ in the Jacobian ring
+$S/J_G$ \cite{Griffiths,CG}. The partials form a regular
+sequence with socle degree $v(d-2)$. Since $a<d-1$,
+$h$ is nonzero in this ring. As $2d-v\le v(d-2)$, perfect
+multiplication shows some such derivative is nonzero. Indeed
+$S_{d-v}S_{d-a}=S_{2d-v-a}$. If the moving part were in
+$\Fh^c$, its rationality would exclude type $(m,0)$, which
+would then lie entirely in the constant fixed part. This
+contradicts the derivative just obtained.
+
+On the universal cover of the smooth locus of the affine
+system, (ii) holds everywhere by analytic continuation.
+In each subsystem $G+h S_{d-a}$ a nonzero difference of
+a translate of the transported vector and the vector itself
+would generate the moving part, inside $\Fh^c$. Thus the
+transport is fixed on each such subsystem. This implies
+invariance on the whole system. Indeed its fundamental group
+is generated by meridians about smooth points of the reduced
+discriminant joined to the base by paths, by transversality
+of filling discs to a stratification. Some direction $hQ$
+is transverse at each such point since these products span
+the directions. Its small circle gives the required meridian
+within a subsystem. The path is arbitrary.
+
+By the global invariant cycle theorem \cite{Deligne} one can
+now lift the vector to a smooth projective compactification
+of the smooth part of the incidence family. Use the open
+part consisting of the smooth fibers together with the
+incidence over $\PP^{m+1}\setminus V(E)$. The latter is a
+Zariski locally trivial affine bundle by evaluation, so this
+union is smooth. Over that bundle the lift belongs to weight
+at most $m$. Thus it is pulled back from an ambient class,
+since the lowest weight in degree $m$ on the complement of
+$V(E)$ comes from $\PP^{m+1}$ by \cite{Deligne}. Restriction
+to $X_F\setminus Z$ proves (i). For $E=0$ the assertion is
+immediate.
+
+Finally, by Griffiths' residue theorem the equations for
+\eqref{e:filt} are the zero periods at pole $c$ on $S_{N-d}$.
+They include lower poles by multiplication by the equation.
+Differentiation with a locally fixed tube gives, up to a
+nonzero scalar, at order $k$ in our system the values
+\[
+           \phi_{k-1}\bigl(E^k S_{N-d+k(d-a)}\bigr).
+\]
+Suppose all smaller orders vanish. Pole reduction
+\[
+  (c+j)\phi_j((\partial_i F)P)=\phi_{j-1}(\partial_i P)
+                     \qquad (j\ge1)
+\]
+shows that the functional $g^k\phi_{k-1}$, for $g\in E$
+and $k>K$, is annihilated by $J_F$: at least $k-1$ factors
+of $g$ remain on differentiating. Its degree
+$N-d+k(d-a)$ exceeds $v(d-2)$, so it vanishes.
+Polarization and induction give all remaining derivatives.
+Analyticity proves the equivalence of (ii) and (iii).
+\end{proof}
+
+\section{Propagating a codimension bound}\label{s:rank}
+
+Write $s_j=\dim S_j=\binom{j+v-1}{v-1}$ for $j\ge0$,
+and $s_j=0$ for $j<0$.
+
+\begin{lem}[Products of spaces of forms]\label{l:product}
+For $U_i\subset S_{a_i}$, $\sum_i a_i\le D$, put
+$U=(\prod_i U_i)S_{D-\sum_i a_i}$. Then
+\[
+   \frac{\codim_{S_D}U}{s_D}
+         \le \sum_i\frac{\codim_{S_{a_i}} U_i}{s_{a_i}} .
+\]
+\end{lem}
+
+\begin{proof}
+Use a monomial order and take the distinct leading monomials
+in echelon bases. Their products, including a remainder of
+the prescribed degree, are leading monomials in $U$. To count
+which monomials they cover, choose a monomial of degree $D$
+uniformly, permute its $D$ letters uniformly, and cut the word
+into blocks of lengths $a_i$ and a remainder. Each block is a
+uniform monomial of its degree when order is forgotten. Indeed,
+for a specified submultiset $\beta$ of size $e$ the probability
+is
+\[
+ \frac{\displaystyle\sum_{|\alpha|=D}
+                     \prod_{i=1}^v\binom{\alpha_i}{\beta_i}}
+      {s_D\binom{D}{e}}
+ =\frac{\binom{D+v-1}{D-e}}{s_D\binom{D}{e}}
+ =\frac1{s_e}.
+\]
+For the sum use the coefficient of $z^{D-e}$ in
+$\prod_i(1-z)^{-\beta_i-1}$. The probability of missing a
+leading monomial in at least one prescribed block is at most
+the displayed sum of fractions. Every uncovered monomial
+requires such a miss.
+\end{proof}
+
+At a smooth point of $B$ write $T$ for its actual affine
+tangent space. We work at a general point where the ranks
+involved in the finitely many ideals below are locally constant,
+and use $F$ also for the equation there. For
+$h_j(e)=\dim S_e/(I_j)_e$ the multiplication pairing gives
+$h_j(e)=h_j(L_j-e)$. This also holds for a zero functional.
+Set
+\begin{equation}\label{e:rec}
+  C_0=\frac{s_{N-a}}{s_d},\qquad
+  C_j=s_{L_j-a}\left(\frac1{s_d}+\frac{2C_{j-1}}{s_a}\right)
+          \quad(j\ge1).
+\end{equation}
+
+\begin{prop}[Rank bound]\label{p:rank}
+With $d\ge2v$ and $1\le a\le d/2$,
+\[
+         h_j(a)\le C_j\rho\qquad (0\le j<K).
+\]
+Hence at a general point $\gamma$ is supported modulo ambient
+classes on $X_F\cap Y$ for
+\[
+              Y=V((I_{K-1})_a),\qquad
+       \dim S_a/I(Y)_a\le C_{K-1}\rho .
+\]
+Here $I(Y)$ is the homogeneous vanishing ideal of the reduced
+set. For fixed $0<\tau\le1/2$ and $a=\lfloor\tau d\rfloor$,
+$C_{K-1}$ is bounded in terms of $m$ and $\tau$ for $d$
+large.
+\end{prop}
+
+\begin{proof}
+The first derivative of \eqref{e:filt} gives $T\subset(I_0)_d$.
+As $N-a\ge d$, Lemma~\ref{l:product} bounds
+$h_0(N-a)$ by $C_0\rho$. For $j\ge1$ the differentiation rule
+of \cite[Proposition 1]{Otw} gives
+\begin{equation}\label{e:differ}
+     T\, (I_{j-1})_a\, (I_{j-1})_a
+                        \ \subset\ I_j .
+\end{equation}
+Indeed lift $g\in (I_{j-1})_a$ to a local section of the kernel
+bundle. Differentiate $\phi_{j-1}(gR)=0$ along $D\in T$, using
+a fixed numerator $R$ divisible by a second element $h$ of
+the kernel at the point. The term from differentiating $g$
+then vanishes, leaving $\phi_j(DgR)=0$. This uses the actual
+tangent even when the filtration equations are generically
+nonreduced. Now $L_j-a\ge d+2a$ since $N\ge3a$. Apply
+Lemma~\ref{l:product} to \eqref{e:differ} in degree $L_j-a$
+and use symmetry again. This proves \eqref{e:rec} as a bound.
+
+Proposition~\ref{p:period} proves support, and
+$(I_{K-1})_a\subset I(Y)_a$. Finally $K\le2(v-c)$.
+All ratios $s_{L_j-a}/s_a$ and $s_{L_j-a}/s_d$ in the bounded
+recursion have bounds depending only on $m,\tau$ for large $d$.
+\end{proof}
+
+\begin{lem}[Dimension and degree]\label{l:hilbert}
+If a projective set $Y$ has
+\[
+     \dim S_a/I(Y)_a < \binom{a+t+1}{t+1},
+\]
+then $\dim Y\le t$. If the reduced union $W$ of its components
+of dimension $t$ has degree $D>0$, then
+\begin{equation}\label{e:deg}
+  \dim S_a/I(Y)_a\ \ge\
+       \binom{a+t+1}{t+1}-\binom{a-D+t+1}{t+1}
+      =\sum_{i=0}^{\min(D,a+1)-1}\binom{a-i+t}{t},
+\end{equation}
+with the second binomial taken as zero when $a<D$.
+\end{lem}
+
+\begin{proof}
+Use linear Noether normalization for the first assertion. For
+the second, project $W$ generally to $\PP^{t+1}$. This gives
+a hypersurface of degree $D$. Indeed projection is finite and
+generically one-to-one, with distinct components having
+distinct images. A center misses $W$ by dimension, and from
+a fixed general point on each component the union of the lines
+joining it to another point has dimension at most $t+1$, so a
+general center misses it as well. Use the identity map in
+ambient dimension $t+1$. The homogeneous coordinate ring of
+the image injects into that of $W$, giving \eqref{e:deg}.
+\end{proof}
+
+For fixed $0<\tau\le1/2$ and $a=\lfloor\tau d\rfloor$, it
+follows that there are constants $\epsilon>0$ and $A>0$
+depending only on $m,\tau$ such that for $d$ large and
+$0\le t\le m$,
+\begin{equation}\label{e:coarse}
+ \rho\le\epsilon d^{t+1}
+  \quad\Longrightarrow\quad
+ \dim Y\le t,\qquad
+      \deg Y_{(t)}\le A\,\rho/d^t .
+\end{equation}
+Here $Y_{(t)}$ is the reduced union in the lemma. Indeed the
+first $\lfloor a/2\rfloor$ terms of \eqref{e:deg} would already
+exceed $C_{K-1}\rho$ on choosing $\epsilon$ sufficiently small.
+Each remaining term needed when $D<a/2$ is bounded below by
+a constant times $d^t$.
+
+\subsection{Passing to all points of the germ}\label{s:limit}
+
+We record two details about specialization. A bound on support
+dimension at general points as above extends to $F$. For fixed
+$d$ the supports $X_G\cap Y_G$ vary in finitely many families
+of finite type, by the Grassmannians of subspaces of $S_a$.
+To carry an ambient class in even dimension, adjoin a proper
+linear section of dimension $m/2$ if necessary. One can always
+use a general such section on a countable converging sequence
+and at the limit. The unions are again bounded, for instance
+by taking products of ideals. By flattening stratification
+there are only finitely many Hilbert polynomials. Pass to a
+subsequence with one polynomial and use projectivity of the
+Hilbert scheme to obtain a limit support in $X_F$ with the
+same dimension bound. Any singular cycle in the complement
+of the limit has compact image and in a local trivialization
+misses all sufficiently near supports of the subsequence. Its
+pairing with the class therefore vanishes. This proves the
+claimed kernel of restriction by the universal coefficient
+theorem. In odd dimension the ambient term is absent. If the
+non-ambient part is forced to vanish at general points, the
+same holds everywhere by flatness and primitivity.
+
+For an upper bound on the sum of degrees of cycles spanning a
+given primitive vector, one can argue as follows. Take a small
+simply connected ball of smooth equations and an irreducible
+representative of the germ. Use products of relative projective
+Hilbert schemes of tuples of subschemes of dimension $m/2$
+with positive degrees of bounded sum. There are countably
+many choices of Hilbert polynomials. The fundamental classes
+of the top-dimensional cycles, with multiplicities, give flat
+sections over each connected component of the parameter spaces
+over the ball. This is the usual constancy of the class in
+a flat family, or follows by specialization over curves and
+local triviality of the smooth target \cite{Fulton}. Over a
+ball one may thus retain just those connected components on
+which the specified vector belongs to the span of the primitive
+classes. Components are closed and countable in number, and
+their images are closed analytic by properness. If these images
+cover a nonempty open in the irreducible representative, the
+Baire theorem and the identity principle show that one image
+contains the representative. Its special fiber suffices:
+passing to distinct reduced components of the fundamental
+cycles can only decrease the total degree. This argument also
+works for complex coefficients.
+
+In particular \eqref{e:coarse} with $t=m-b$ already gives
+the implication of Theorem~\ref{t:main}(i) with exponent
+$m-b+1$, using only the results so far.
+
+\section{The sharp leading degree estimate}\label{s:linear}
+
+Suppose $m=2c$. In this section put $r=c+1$, so $v=2r$
+and $N=r(d-2)$. For any primitive $(c,c)$ class the first
+period $\phi_0$ determines the class by the residue theorem
+and nondegeneracy of the pairing on type $(c,c)$. At a point
+of a germ as above, $h_0(d)\le\rho$ whenever the germ is smooth
+there.
+
+\begin{lem}\label{l:compare}
+Suppose a nonzero $\gamma$ is a linear combination of the
+primitive classes of distinct integral $c$-folds
+$W_1,\ldots,W_s\subset X_F$, with nonzero coefficients and
+nonzero individual primitive classes. Let $W$ be their reduced
+union, $D=\deg W$ and $u=r(D-1)$. If
+\begin{equation}\label{e:large}
+                     d\ge 4(r+1)D+2v ,
+\end{equation}
+then
+\begin{equation}\label{e:estimate}
+     h_0(d)\ \ge\
+       D\binom{d-D+c+1}{c}
+       -rD\binom{u+1+c}{c}.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Write $I=I_0$, and write $I^{(i)}$ for the annihilator of the
+first period of the primitive class of $W_i$. These are proper
+ideals with socle degree $N$. By Proposition~\ref{p:period},
+\begin{equation}\label{e:individual}
+   I(W_i)_e\subset I^{(i)}_e,\qquad I(W)_e\subset I_e
+                          \quad(1\le e\le d/2).
+\end{equation}
+Indeed a cycle supported on $W_i$ persists modulo ambient on
+the system fixing the zero set of any such equation in $X_F$,
+and the first derivative gives membership. The Jacobian ideal
+$J_F$ is in each annihilator by reduction to pole $c$.
+
+We recall elementary facts on the equations of $W$. Forms of
+degree $D$ through $W$ cut it out set-theoretically and generate
+its conormal space at a general point of each component.
+For the first assertion, given a point outside $W$, projection
+to $\PP^{c+1}$ from a general center separates the point from
+$W$ by the same join dimension count as in
+Lemma~\ref{l:hilbert}. Pull back the equation of the image.
+For the second, fix a smooth point $y$ on just one component
+and a vector outside its tangent space. A general center
+misses both the closure of the union of secants through $y$
+and the projective span of the tangent space with that extra
+direction, each of dimension at most $c+1$. The image is
+smooth at the image of $y$, since the projection is immersive
+there with a singleton fiber and is proper. The pulled-back
+equation has differential nonzero on the chosen direction.
+Thus these differentials span. The argument applies to each
+subunion with its own degree, and one can raise degrees by
+multiplying by forms nonzero at the point.
+
+We claim
+\begin{equation}\label{e:equal}
+                            I_D=I(W)_D .
+\end{equation}
+Suppose $P\in I_D$ does not vanish on $W_i$. Take $Q$
+of degree $D-\deg W_i$ through all other components, nonzero
+generically on $W_i$, using $1$ if there are no others.
+Then $PQ\in I^{(i)}$ by linearity of the period and
+\eqref{e:individual}, since the coefficient of $W_i$ is nonzero.
+The equations of $W_i$ of degree at most $2D$, together with
+$PQ$, cut a set of dimension at most $c-1$. So the degree-$2D$
+piece of $I^{(i)}$ cuts a set of dimension at most $c-1$.
+Choose $r+1=v-c$ general members and then $c$ general linear
+combinations of the partials. They form a regular sequence:
+at each stage avoid the components of the preceding intersection,
+using base point freeness of the partials in the last stages.
+Its Artinian quotient has socle degree
+\[
+            (r+1)(2D-1)+c(d-2)< N .
+\]
+This contradicts the nonzero period of degree $N$ annihilated
+by all these elements. This proves \eqref{e:equal}.
+
+Now choose $r$ general $G_i\in I(W)_D$. They define a
+complete intersection of pure dimension $c$, generically reduced
+along each $W_i$ by conormal generation. Complete this to an
+Artinian complete intersection by $r$ general combinations
+$P_i$ of the partials. Set
+\[
+                  J'=(G_1,\ldots,G_r),\qquad
+                  J=J'+(P_1,\ldots,P_r)\subset I .
+\]
+The socle degree of $S/J$ is $N+u$. Perfect multiplication
+pairings give a homogeneous $A\in S_u$ such that
+\begin{equation}\label{e:colon}
+                             I=J:A .
+\end{equation}
+Indeed choose a trace in the top degree. The functional on
+degree $N$ has the form $R\mapsto\operatorname{tr}(AR)$, and
+a polynomial kills that functional under all multiplications
+exactly when its product with $A$ is zero in $S/J$.
+
+As $u+D<d-1$, we have $A I(W)_D\subset J'_{{u+D}}$.
+Thus $A$ vanishes in the local ring of the complete intersection
+$J'$ at every generic point outside $W$, including any
+nonreduced structure there. We claim $A$ is generically
+nonzero on each $W_i$. Otherwise take a degree-$D$ separator
+$Q$ vanishing on all the other components of $W$. Then $AQ$
+is zero at all generic points of $J'$ by generic reducedness
+along $W$ and the preceding vanishing elsewhere. A complete
+intersection is unmixed, so $AQ\in J'$. By \eqref{e:colon},
+$Q\in I_D$, contradicting \eqref{e:equal}.
+
+Consequently multiplication by $A$ is injective on $S/I(W)$.
+For any $R\in I_d$ we have, on $W$,
+\[
+                   AR=\sum_{i=1}^r P_i B_i,\qquad
+                               B_i\in S_{u+1}.
+\]
+With $H_W(e)=\dim S_e/I(W)_e$, this gives
+$h_0(d)\ge H_W(d)-rH_W(u+1)$, by bounding the dimension of
+the restrictions of $I_d$. Equation~\eqref{e:deg} bounds
+$H_W(d)$ below by $D\binom{d-D+c+1}{c}$. The standard upper
+bound $H_W(e)\le D\binom{e+c}{c}$ follows by bounding
+$h^0(\cO_W(e))$ by successive general hyperplane sections
+and summing from degree zero. The sections are reduced and
+pure by Bertini and negative twists on positive-dimensional
+reduced pure sections have no sections. For dimension zero
+use length. This proves \eqref{e:estimate}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:small}]
+Take $a=\lfloor d/2\rfloor$ in \eqref{e:coarse} with $t=c$.
+The smallness hypothesis there holds if $C$ is large enough.
+At a general point we get support modulo ambient in dimension
+at most $c$. For $m>2c$ this forces $\gamma=0$, a contradiction,
+since $\HH_m$ of the support vanishes and the class is primitive.
+Thus $m=2c$. Only components of dimension $c$ of $Y$ contained
+in $X_F$ can contribute to $\HH_{2c}(X_F\cap Y)$, which is
+spanned by their fundamental classes. Discard unused components
+and zero primitive classes. By \eqref{e:coarse} the total degree
+$D$ of those left is at most $A L/c!$. Increase $C$ so that
+\eqref{e:large} holds. Lemma~\ref{l:compare} gives
+\[
+ \frac{L d^c}{c!}\ \ge\ \rho\ \ge\ h_0(d)\
+ \ge\ \frac{D d^c}{c!}
+         \left(\left(1-\frac Dd\right)^c
+             -r\left(\frac{rD}{d}\right)^c\right).
+\]
+Here $u+1+c=rD$. The parenthesis is at least $(1+\eta)^{-1}$
+if $C$ is sufficiently large, proving the desired degree bound.
+Use Section~\ref{s:limit} at special points. The rational
+coefficient assertion follows by rational linear algebra.
+\end{proof}
+
+\section{When a component can lie in the hypersurface}\label{s:walsh}
+
+We need an estimate uniform in the singularities and the
+multiplicity of a presentation. We give the details since
+having low-degree equations set-theoretically does not
+immediately give low-degree generators of the conormal space.
+For the condition involving global generation of the ideal
+sheaf, compare \cite[(0.1), (1.4)]{OS}. Here we only know
+that a given integral set is one component of a base locus.
+
+\begin{lem}\label{l:deflate}
+For each $p$ there is a constant $B_p$ with the following
+property. If an integral $W\subset\PP^p$ of codimension
+$k\ge1$ is an irreducible component of the common zero set of
+forms of degrees at most $a$, then there are $k$ homogeneous
+forms through $W$ of degrees at most $B_p a$ with independent
+differentials at its general point.
+\end{lem}
+
+\begin{proof}
+Pass to a general affine chart. Write $P$ for the prime of
+$W$ there. For $1\le i\le k$, let $\delta_i$ be the least
+degree bound for equations through $W$ whose common zero
+set has no component containing $W$ of dimension greater
+than $p-i$. In particular $\delta_i\le a$.
+By the partial degree estimates of Walsh
+\cite[Lemma 5.3 and Theorem 5.5]{Walsh}, there are $k$
+polynomials $f_i$ of degrees $\delta_i$ cutting $W$ as an
+irreducible component and
+\[
+                     \prod_i\delta_i\le M_p\deg W
+\]
+for a constant $M_p$ depending only on $p$. These statements
+use the maximum dimension of a component containing $W$.
+Additional components elsewhere are allowed.
+
+In the regular local ring $R=\C[z_1,\ldots,z_p]_P$, the ideal
+$J=(f_i)$ is primary for the maximal ideal and has colength at
+most $M_p$. Indeed its local complete intersection multiplicity
+times $\deg W$ is bounded by the product of the degrees by
+B\'ezout with multiplicities. Equivalently, intersect the
+successive divisors retaining only the components containing
+$W$ at each stage. They meet properly at the next step near
+the generic point since the $f_i$ form a system of parameters
+there. Their total degrees increase by at most the degree of
+the next divisor. At $W$ the resulting coefficient is the
+local length, by the regular sequence intersection formula
+\cite{Fulton}.
+
+We use a local version of Jacobian deflation, compare
+\cite[Propositions 3.2, 3.5 and Section 3.2]{HMS}. At any
+step let $f_i$ now denote the current list. Let $e$ be the
+rank of its Jacobian over the residue field of $R$. If
+$e<k$, choose an invertible $e$-row, $e$-column minor over
+that field. The cofactor vectors, obtained by appending one
+more column in turn to these $e$ rows, span the kernel of
+the Jacobian over the residue field. For $e=0$ take coordinate
+vectors. Since $W$ is generically smooth in characteristic
+zero, one such vector is not tangent to $W$. Its polynomial
+entries define a derivation $\partial$ of $R$ with
+$\partial P\not\subset PR$ and $\partial f_i\in PR$ for
+all $i$. Adjoin the $\partial f_i$ to the list.
+
+This strictly decreases the colength. Otherwise $\partial$
+would preserve $J$. For $g\in P$ with $\partial g$ a unit,
+take $l>0$ with $g^l\in J$. Reducing $\partial^l(g^l)$
+modulo $PR$ gives $l!(\partial g)^l\ne0$, a contradiction.
+Each step increases the degree bound by a factor at most
+$e+1\le p$, and the number of steps is bounded by $M_p$.
+At rank $k$ choose $k$ rows and homogenize the corresponding
+polynomials. Their differentials are independent at the generic
+point in the chart, as required. This also gives the generic
+Jacobian rank property discussed after Theorem 1.4 of
+\cite{WalshII} over $\C$, on taking $a=\delta_k$.
+\end{proof}
+
+\begin{prop}\label{p:inside}
+Let $W\subset\PP^p$ be as in Lemma~\ref{l:deflate}, of
+dimension $t=p-k\ge k$. If a smooth degree-$d$ hypersurface
+contains $W$, then
+\[
+                          d-1\le 2k B_p a .
+\]
+\end{prop}
+
+\begin{proof}
+On the smooth locus of $W$ take the space of linear forms
+annihilating the affine tangent to its cone. These are
+$k$-planes in $(\C^{p+1})^\vee$. Resolve the closure of the
+graph of this map to the Grassmannian, obtaining a smooth
+projective $\widetilde W$. Write $\cE$ for the pullback of
+the tautological subbundle, $H$ for the pullback of the
+projective hyperplane, and $P_0=c_1(\det\cE^\vee)$.
+Both divisor classes are nef. By Lemma~\ref{l:deflate} the
+Pl\"ucker map on a dense open is given by minors of gradients
+of $k$ homogeneous equations, of a common degree
+$q\le k B_p a$. Thus $qH-P_0$ is effective. Indeed the wedge
+of the gradients gives a nonzero section of
+$\det\cE\otimes\cO(qH)$: membership in the subbundle extends
+from the dense open by closedness.
+
+Put $e_i=\int_{\widetilde W}c_i(\cE^\vee)H^{t-i}$ for
+$0\le i\le k$. Then
+\[
+         0\le e_i\le\int_{\widetilde W}P_0^iH^{t-i}
+                        \le q^i\deg W .
+\]
+For the first two inequalities use Schubert calculus:
+$c_i$ of the dual tautological subbundle is the column class,
+and the power of the Pl\"ucker class is a positive sum of
+Schubert classes including that column, by Pieri's rule.
+Their degrees after pullback against $H^{t-i}$ are nonnegative
+by moving a representative by a general linear transformation,
+or by pushforward and intersection on the Grassmannian.
+The last inequality follows successively by nefness and the
+effectivity of $qH-P_0$.
+
+The gradient of the smooth hypersurface is a nowhere-zero
+section of $\cE\otimes\cO((d-1)H)$: it belongs to the
+subbundle on the smooth locus of $W$ and hence everywhere.
+Its top Chern class vanishes. Intersecting with $H^{t-k}$
+gives
+\[
+             0=\sum_{i=0}^k (-1)^i(d-1)^{k-i}e_i,\qquad
+             e_0=\deg W .
+\]
+If $d-1>2q$ the sum of the absolute values of all terms
+after the first is smaller than that first term by a geometric
+series, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Set $p=m+1$ and choose $\tau>0$ with
+$\tau\le1/2$ and $2p B_p\tau<1/2$. Use
+$a=\lfloor\tau d\rfloor$ and $t=m-b+1$ in
+\eqref{e:coarse}, enlarging $d_m$ and decreasing
+$\epsilon_m$ as necessary. Every component of $Y$ of
+dimension $t$ has codimension $b\le t$ in projective space,
+so cannot be contained in $X_F$ by Proposition~\ref{p:inside}.
+All smaller components already have dimension at most $m-b$.
+Thus $\dim(X_F\cap Y)\le m-b$. The ambient part, if present,
+is carried by a linear section of dimension $m/2\le m-b$.
+Apply Section~\ref{s:limit} to conclude (i).
+
+For odd $m=2n+1$ take $b=n+1$. A support of dimension
+at most $n$ has $\HH_m=0$, proving (ii). For even $m=2n$
+take $b=n$: top homology on a support of dimension at most
+$n$ gives algebraicity. Finally take $b=n-1$ for a rational
+$(n,n)$ class. By strictness of weights the image in
+$\HH_m(X_F)$ of the homology of a proper support is already
+supplied by resolutions of its irreducible components, since
+the weight $-m$ part is so supplied \cite{DeligneIII}. Thus
+the class lies in the sum of Gysin images from smooth projective
+varieties of dimension $m-e$ with $e\ge n-1$. Use a splitting
+of polarizable rational Hodge structures onto this image to
+lift the class to rational Hodge classes in degrees $2n-2e$,
+at most two, with the corresponding twists. Degree zero and
+Lefschetz $(1,1)$ give algebraicity. Push down the cycles.
+\end{proof}
+
+\section{The tangent criterion below half degree}\label{s:tangent}
+
+Here we allow $d\ge3$ with $N=(c+1)d-v\ge d$. For each
+$1\le a<d/2$, at a smooth point of $B$ put
+\[
+            E_a(T)=\{g\in S_a:g S_{d-a}\subset T\}.
+\]
+
+\begin{thm}\label{t:tangent}
+At a general point of $B$, $\gamma$ is supported modulo
+ambient classes on $X_F\cap V(E_a(T))$. If $B$ is a component
+of the filtration locus with its reduced structure, at a
+general point one has, for every $g\in S_a$,
+\[
+  g\in E_a(T)\quad\Longleftrightarrow\quad
+  \gamma\text{ is supported on }X_F\cap V(g)
+                         \text{ modulo ambient classes}.
+\]
+In particular the degree-$a$ forms vanishing on
+$X_F\cap V(E_a(T))$ are exactly $E_a(T)$ in this case.
+\end{thm}
+
+\begin{proof}
+First, the equivalence of (i) and (ii) of
+Proposition~\ref{p:period} remains valid for equations of
+every degree $1\le e<d$ in this range. Here are the
+adjustments to its proof, as in \cite{Support}. Put
+$j=\lfloor(m+1)/d\rfloor<c$. Use the top primitive piece of
+type $(m-j,j)$, with starting Jacobian degree
+$u=(j+1)d-v\ge0$. Then $u+d\le v(d-2)$ since
+$(m-j)d\ge v$ by $j<c\le m/2$ and $cd\ge v$.
+The same argument works for a fixed $h\in S_e$ as soon as
+$h\notin J_G$ somewhere in $G+h S_{d-e}$. This is automatic
+if $e\le d-2$.
+
+If $e=d-1$ and $h$ were always a partial combination,
+write $h=D_{w(G)}G$ with $D_w$ a constant directional
+derivative. The partials are independent by smoothness, so
+$w$ varies holomorphically locally. Differentiate along
+$hQ$ for $Q\in S_1$ to get
+$(D_w h)S_1\subset(J_G)_{d-1}$. If $D_w h\ne0$ this is
+equality by dimension, contradicting the absence of base
+points for the partials. If $D_w h=0$, take $w$ as the
+first coordinate direction. Then $G=x_1h+G_0$, with $h,G_0$
+independent of $x_1$, is singular at the first coordinate
+point since $d\ge3$. This proves the extension.
+
+On the smooth locus of $B$ consider its affine Gauss map
+$\mathcal G:F\mapsto T_FB$ to a Grassmannian. Work on an
+open subset where this map has constant rank and the spaces
+$E_a(T)$ have constant dimension. For any
+$D=g h Q$ with $g,h\in E_a(T)$ and $Q\in S_{d-2a}$,
+lift $g,h$ to local holomorphic sections of their kernel bundle.
+This gives a tangent field extending $D$. Its derivative along
+any $V\in T$ still lies in $T$, since each term contains
+one unchanged factor $g$ or $h$. Hence
+$\dd\mathcal G(V)(D)=0$ in $S_d/T$. The second fundamental
+form is symmetric by equality of mixed partials of a local
+parametrization. Thus
+\[
+                  E_a(T)^2 S_{d-2a}\subset\ker\dd\mathcal G .
+\]
+On the local fiber of $\mathcal G$ this left hand side is a
+\emph{fixed} vector space, tangent at each point of the fiber
+by the constant rank theorem. Integrating the constant vector
+fields shows that $F+E_a(T)^2 S_{d-2a}$ lies locally in the
+fiber. The extended support criterion with $e=2a<d$ gives
+support on $X_F\cap V(E_a(T)^2)=X_F\cap V(E_a(T))$.
+
+For the converse, work away from the other local components.
+If $X_F\cap V(g)$ carries the class modulo ambient, then
+$F+g S_{d-a}$ lies locally in the locus of \eqref{e:filt},
+hence in the unique reduced branch. Taking tangents gives
+$g\in E_a(T)$. The last assertion follows by enlarging
+the support.
+\end{proof}
+
+When the period scheme is generically reduced along a
+component, $T=(I_0)_d$ at a general point and
+$E_a(T)=(I_0)_a$ by $N\ge d$. More generally the criterion
+uses the actual tangent without a reducedness condition on
+the scheme. For example, for a fourfold hypersurface with
+$c=2$, $d\ge5$, the presence of a nonzero quadric in
+$E_2(T)$ at a general point already implies algebraicity
+for a rational class, also at special points by
+Section~\ref{s:limit}. A quadric appearing only at a rank
+jump need not satisfy the hypothesis.
+
+\paragraph{Limits of the results.}
+The argument gives no upper bound on the codimension of an
+arbitrary filtration locus sufficient for
+Theorem~\ref{t:main}, and it does not force low degree
+equations in every tangent space. In particular, the
+generalized Hodge conjecture for all smooth projective
+varieties and even the ordinary Hodge conjecture for all
+hypersurfaces remain outside the conclusions. The finite
+calculations in \texttt{check\_codimension.py} test algebraic
+and numerical steps independently of the geometric proof.
+
+\begin{thebibliography}{12}
+\bibitem{BM} U. Bruzzo and W. D. Montoya,
+\emph{An asymptotic description of the Noether--Lefschetz
+components in toric varieties}. \arx{1905.01570}.
+\bibitem{BM2} U. Bruzzo and W. D. Montoya,
+\emph{On the Hodge conjecture for quasi-smooth intersections
+in toric varieties}. \arx{2102.01050}.
+\bibitem{CG} J. Carlson and P. Griffiths,
+\emph{Infinitesimal variations of Hodge structure and the global
+Torelli problem}, Journ\'ees de G\'eom\'etrie Alg\'ebrique
+d'Angers (1979), 51--76, Sijthoff \& Noordhoff, 1980.
+\bibitem{Deligne} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}{Corollaries
+3.2.17 and 4.1.2, Theorem 4.2.6}.
+\bibitem{DeligneIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Section 8}.
+\bibitem{DGF} V. Di Gennaro and D. Franco,
+\emph{Monodromy of a family of hypersurfaces},
+Theorems 1.1, 3.1 and Corollary 3.7. \arx{0803.1627}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection Theory}, 2nd ed.,
+Springer, 1998, Chapters 6, 8, 10 and 14.
+\bibitem{Griffiths} P. Griffiths,
+\emph{On the periods of certain rational integrals, I, II},
+Ann. of Math. 90 (1969), 460--495 and 496--541.
+\bibitem{Groth} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HMS} J. D. Hauenstein, B. Mourrain and A. Szanto,
+\emph{On deflation and multiplicity structure}.
+\arx{1601.00611}.
+\bibitem{Otw} A. Otwinowska,
+\emph{Sur les vari\'et\'es de Hodge des hypersurfaces}.
+\arx{math/0401092}.
+\bibitem{OS} A. Otwinowska and M. Saito,
+\emph{Monodromy of a family of hypersurfaces containing
+a given subvariety}. \arx{math/0404469}.
+\bibitem{Support} \emph{Geometric support from low degree period
+equations}, companion research note, 29 December 2026,
+Theorem 1.1 and Section 3.
+\bibitem{Walsh} M. N. Walsh, \emph{The polynomial method over
+varieties}, Section 5. \arx{1811.07865}.
+\bibitem{WalshII} M. N. Walsh, \emph{Concentration estimates for
+algebraic intersections}, introduction, discussion following
+Theorem 1.4. \arx{1906.05843}.
+\end{thebibliography}
+\end{document}
