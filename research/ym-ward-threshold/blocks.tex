@@ -1,0 +1,736 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Boundary influence for Wilson blocks}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily BOUNDARY INFLUENCE}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE VI}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Boundary influence for Wilson blocks\par}
+\vspace{1.2em}
+\noindent
+One possible way to prove a transfer gap is to resample blocks
+with arbitrary exterior links. We give the sufficient condition,
+then prove a restriction on the block size, for the original
+four-dimensional Wilson weight. If the inverse coupling is $b$,
+every successful block must have side at least $c b^{1/4}$
+for large $b$. In the proof, disjoint patches on one face
+produce distinguishable curvature in a common interior region.
+A comparison with a scalar harmonic function works even when
+the detailed gauge configuration is far from Abelian.
+We also give sharp volume growth of the influence at very large
+$b$. Neither result determines the influence at a physical scale.
+
+\section{The block test}\label{setup}
+
+Let $G$ be a nontrivial compact connected Lie group with a
+faithful finite-dimensional unitary representation $R$. Put
+\[
+    \ell(q)=1-\frac{\re\Tr R(q)}{\dim R},\qquad
+    (X,Y)=-\frac{\Tr(R_*X\,R_*Y)}{\dim R}.
+\]
+The inner product defines a bi-invariant metric. Write $r(q)$
+for distance to the identity. Thus $\ell(q)\asymp r(q)^2$
+globally. Use positive coordinate links, with inversion for
+backwards transport, and the plaquette weight $e^{-b\ell(U_p)}$
+relative to probability Haar measure. Take
+\[
+   N=n+1,\quad I=\{1,\ldots,n\}^4,\qquad
+   B=\{\text{links with at least one endpoint in }I\},
+   \qquad m=N n^3.
+\]
+There are $m$ links in $B$ in each direction. The conditional
+law $\mu^\eta_B$ for exterior links $\eta$ uses the action
+$A=\sum_{p:p\cap B\ne\varnothing}\ell(U_p)$.
+Equivalently we sum over plaquettes of $[0,N]^4$ having
+at least one vertex in $I$. For a link $e\notin B$ let
+\begin{equation}\label{rho}
+ a_B(e)=\sup_{\eta=\eta'\ {\rm off}\ e}
+  W_{d_B}(\mu^\eta_B,\mu^{\eta'}_B),\qquad
+ d_B(U,V)=\sum_{i\in B} \unit_{\{U_i\ne V_i\}},\qquad
+ \rho_n=\frac1m\sum_{e\notin B,\ e\parallel 1} a_B(e).
+\end{equation}
+Here $W$ is minimum expected cost over all couplings.
+The cost is lower semicontinuous on the compact space.
+By translations and permutations, for any link $e_0$,
+\[
+  m\rho_n=\sum_{x:e_0\notin x+B}a_{x+B}(e_0).
+\]
+Indeed, translating $e_0$ back by $x$ ranges once over its
+direction class. In particular a construction changing many
+parallel exterior links and forcing cost $D$ gives $\rho_n\ge D/m$.
+The number of changed exterior links cannot replace $m$ in this
+denominator. We will sum over disjoint sets of such links.
+
+\begin{theorem}[Propagation]\label{criterion}
+If $\rho_n<1$, the infinite-volume Gibbs law is unique and
+exhibits exponential clustering. Its temporal transfer gap,
+and those of all sufficiently large periodic spatial tori in
+the infinite time vacuum, are at least
+\begin{equation}\label{rate}
+            \frac{\log(1/\rho_n)}{n+3}
+\end{equation}
+in lattice units, with the infinite interpretation at zero.
+\end{theorem}
+\begin{proof}
+On a sufficiently large four-torus let $K_D$ resample a translate
+$D$ of $B$. Write $\delta_e h$ for the supremum change of a
+bounded local function $h$ on changing only $e$. A coupling
+followed by telescoping gives $\delta_e K_Dh=0$ for $e\in D$
+and, otherwise,
+\[
+    \delta_e K_Dh\le \delta_e h+
+                a_D(e)\max_{i\in D}\delta_i h.
+\]
+Run $h_s=\exp(s\mathcal L)h$ with
+$\mathcal L=m^{-1}\sum_D(K_D-1)$.
+For a nonnegative $1$-Lipschitz lattice distance function $d$
+on the bases of links, set $M(s)=\max_e e^{\theta d(e)}\delta_e h_s$.
+There are exactly $m$ blocks containing each link. If $a_D(e)>0$,
+the base of any link of $D$ lies within $\ell^\infty$ distance
+$n+3$ of that of $e$. Taking the upper right derivative using
+$1+\epsilon\mathcal L$ therefore gives
+\[
+  D^+M(s)\le-\big(1-\rho_n e^{\theta(n+3)}\big)M(s).
+\]
+Use $d$ equal to distance to the support of $h$ and any positive
+$\theta$ strictly below \eqref{rate}. The bound implies uniform
+convergence to the mean on each fixed torus. Orthogonal projection
+and reversibility give, for real functions,
+\[
+  \operatorname{Cov}(h,g)
+    =\frac1m\int_0^\infty\sum_D
+        \E\big[(1-K_D)h_s\,(1-K_D)g\big]\dd s.
+\]
+Only blocks meeting the support of $g$ occur, and
+$|(1-K_D)h_s|\le\sum_{i\in D}\delta_i h_s$.
+This proves clustering at exponent $\theta$ with a constant
+independent of the enclosing torus for fixed supports.
+
+Here is a boundary argument for uniqueness. In a large finite
+box of free variables with fixed outside data, use only those
+translates wholly in the box. Couple Gibbs laws with two different
+boundaries. If $p_i$ denotes disagreement probability, an update
+of $D$ can be coupled to make the sum of new $p_i$ over $D$
+at most $\sum_{e\notin D}a_D(e)p_e$. This follows by gluing
+couplings along single-link changes. The coupling may be selected
+measurably by the compact-section argument given below. Minimize $\sum_{i} w_i p_i$ over
+couplings on the free links, where $w_i=\exp(-\theta d_\infty(i,S))$
+for a fixed local set $S$. Each update preserves both marginals.
+Minimality and summation over $D$ give
+\[
+ \sum_i \frac{\#\{D\ni i\}}{m}\,w_i p_i
+     \le e^{\theta(n+3)}\rho_n
+        \sum_{e\ \mathrm{in\ or\ adjacent\ to\ the\ box}} w_e p_e .
+\]
+Outside disagreements are bounded by one. The strip with missing
+updates and the exterior contribution have exponentially small
+total weight as the box grows. Thus $\sum_{i\in S}p_i\to0$
+uniformly. Disintegration proves uniqueness.
+To see the selection step, the two kernels are weakly continuous
+in their finite boundary parameters. The graph of couplings
+with these marginals and cost at most the telescoped upper bound
+is Borel with nonempty compact sections. The compact-section
+uniformization theorem gives the required measurable choice.
+
+Finally take infinite time first. The transfer is positive
+semidefinite by the character expansion of the joining weights
+(the exponential has a nonnegative series in $R$ and $\bar R$),
+gauge projection and symmetric splitting. In finite space it
+has a strictly positive kernel and a simple Perron eigenvalue.
+For a centered slice vector generated by a bounded observable,
+the normalized transfer autocorrelation is a moment of a
+positive measure on $[0,1]$. Decay at exponent $\theta$ excludes
+support above $e^{-\theta}$. The prefactor can depend on the
+spatial volume. Bounded slice functions acting on the positive
+vacuum give a dense set there. In infinite volume apply the
+clustering bound to reflected, separated bounded local words,
+which give a dense set in the reflection Hilbert space.
+Take $\theta$ up to the stated endpoint.
+\end{proof}
+
+\section{An obstruction with growing blocks}
+
+\begin{theorem}[Many separate changes]\label{growth}
+There are constants $c,C>0$ and $n_0$ depending only on the
+group and representation such that, for $n\ge n_0$ and $b\ge C n^4$,
+\[
+       \rho_n(b)\ \ge\ c\min\left(n^2,\frac{\sqrt b}{n^2}\right).
+\]
+For each fixed $n\ge1$,
+$\liminf_{b\to\infty}\rho_n(b)\ge6n^2/(n+1)$.
+Consequently $\rho_n(b)<1$ at large $b$ requires $n\ge c' b^{1/4}$.
+\end{theorem}
+
+Let $t$ denote coordinate 1 and $y$ the other three coordinates.
+Put $J=\{1,\ldots,n\}^3$ and join nearest neighbors in
+$[0,N]^3$ with at least one end in $J$. Write $\partial J$
+for their ends outside $J$. Use a unit Lie algebra vector $X$
+maximizing $\Tr((R_*X)^4)$. For some $\alpha>0$ the uniform Taylor bounds are
+\begin{equation}\label{rad}
+ \ell(q)\ge P(r(q))-C r(q)^6,\qquad
+ \ell(\exp(vX))=P(v)+O(|v|^6),\qquad
+ P(v)=v^2/2-\alpha v^4
+\end{equation}
+near the identity. Indeed odd real parts vanish, the quadratic
+term is the metric and the unit sphere is compact.
+
+Prescribe values $0\le f(z)\le\eta$ on $\partial J$, for a
+small fixed $\eta>0$, and extend harmonically to $J$. Fix
+outside longitudinal links $(t,z)\to(t+1,z)$ to
+$\exp(f(z)X/N)$ for $z\in\partial J$. All other exterior links
+are identity. Extend the same rule to $y\in J$ and take the
+other links identity to get a trial configuration of action
+\[
+ A_0=N\sum_{y\sim z}\ell(\exp(g_{yz}X)),\qquad
+ g_{yz}=(f(y)-f(z))/N,
+\]
+counting edges once. For a mixed plaquette $p=(t,yz)$ put
+$g_p=g_{yz}$ and $r_p=r(U_p)$. In sums over mixed plaquettes
+we may orient $yz$ either way, consistently along each column.
+
+\begin{lemma}[Concentration at prescribed magnitudes]\label{cal}
+For all such data and $b\ge1$, writing only mixed faces in
+the sums,
+\[
+ \E\sum_p(r_p-|g_p|)^2
+       \le C\left(\frac{N^4}{b}+\sum_p |g_p|^6\right).
+\]
+\end{lemma}
+\begin{proof}
+Choose $a>0$ so that the radius $3a$ is within the injectivity
+radius, $0<\eta<a/4$. Let $h(q)$ be distance to $\exp(-aX)$,
+minus $a$, clipped to $[0,\eta]$. It is $1$-Lipschitz and
+$h(\exp(vX))=v$ for $0\le v\le\eta$.
+Let $P_{t,y}$ be the longitudinal product to height $t$ from
+height zero, $H_y=P_{N,y}$, and $D_t$ the transverse transport
+from $y$ to $z$ at height $t$. Both $D_0,D_N$ equal identity.
+The path
+\[
+    V_t=P_{t,y}D_t P_{t,z}^{-1}H_z
+\]
+runs from $H_z$ to $H_y$, with $d(V_t,V_{t+1})=r_p$.
+Write $\Delta_p=h(V_{t+1})-h(V_t)$. Summation by parts gives
+the exact identity
+\begin{equation}\label{sbp}
+    \sum_p g_p\Delta_p =
+     \frac1N\sum_{y\sim z}(f(y)-f(z))(h(H_y)-h(H_z))
+       =\frac1N\sum_{y\sim z}(f(y)-f(z))^2
+       =\sum_p g_p^2 .
+\end{equation}
+The middle equality uses $h(H_z)=f(z)$ on $\partial J$
+and harmonicity in $J$.
+
+By \eqref{rad}, for $w=|g_p|$, $r=r_p$ and either sign of $g_p$,
+\begin{align}
+ \ell(U_p)-g_p\Delta_p
+ &\ge \ell(\exp(wX))-w^2-C w^6 + c D_p, \label{point}\\
+ D_p&=(r-w)^2+w(r-|\Delta_p|).\nonumber
+\end{align}
+To see this, for small $r,w$ the lower polynomial in
+\eqref{rad} is strongly convex and has derivative $w+O(w^3)$
+at $w$. Absorb the linear error by half the quadratic remainder
+and $Cw^6$. Away from the identity use compactness, shrinking
+$\eta$ once. Thus $A\ge A_0-C\sum_p|g_p|^6+c\sum_p D_p$,
+and unmixed plaquettes retain their full cost.
+
+We give the integration detail needed to avoid a volume times
+$\log b$ loss. Put $d=\dim G$. Uniformly in either fixed endpoint
+$V$, integrating the other endpoint $V'$ against Haar,
+\begin{equation}\label{cap}
+   \int_G e^{-c b[(r-w)^2+w(r-|h(V')-h(V)|)]}\dd V'
+                \le C_c b^{-d/2},\qquad r=d(V,V').
+\end{equation}
+Here and below the distance is distinguished from dimension
+by its arguments. It suffices to take $r<a/4$ and $w<a/8$,
+since the complement in $r$ costs exponentially. When $h$
+does not change, the cost dominates $r^2$ up to a constant.
+Otherwise the entire short minimizing geodesic lies in a
+compact annulus of smooth radial distance $u$ from $\exp(-aX)$.
+Its unit-speed derivative $p$ satisfies
+$|p'|\le C(1-p^2)$ since the Hessian annihilates $\grad u$.
+The two functions $1\pm p$ are therefore bounded below along
+the segment by constant multiples of their initial values.
+In polar coordinates $V'=\exp_V(r\omega)$ we obtain
+\[
+      r-|h(V')-h(V)|\ge c' r(1-|\langle\omega,\grad u(V)\rangle|).
+\]
+Consequently the cost dominates the smaller squared Euclidean
+distance of $r\omega$ to $\pm w\grad u(V)$. The bounded volume
+density in normal coordinates proves \eqref{cap}, including
+dimension one.
+
+Gauge transform at interior vertices so that the first $n$
+longitudinal links of each column equal identity. Successive
+Haar changes leave independent Haar variables $H_y$ and all
+free transverse links for the reference measure. This uses
+$n^4$ gauge variables. Set $D=4m-n^4$. Retain the penalties
+$D_p$ only on the following $D$ faces in the integral.
+\begin{enumerate}[leftmargin=*]
+\item For each transverse edge $yz$, take $t=0,\ldots,n-1$.
+      Given all $H$, the path values $V_1,\ldots,V_n$ for
+      each edge are independent Haar under the reference
+      law. The initial point is $H_z$.
+\item For $t=n$ take the edges of a forest orienting each
+      $y\in J$ toward its parent $z$ one step closer to the
+      boundary in coordinate 2. The endpoint $V_N=H_y$ is
+      the new variable. The preceding point $V_n$ must be
+      independent of that new variable.
+\end{enumerate}
+In the second step choose the indicated orientation already
+in the first step. Reveal each $H_y$ in parent-first order.
+For its forest edge, reveal the intermediate points starting
+from the known $H_z$ \emph{before} revealing $H_y$.
+These intermediate Haar laws depend on no unrevealed variable,
+by the conditional independence just established. This supplies
+a triangular order of all variables. Integrating backwards
+and using \eqref{cap} at each stage costs at most
+$(C b^{-d/2})^D$. The same bound holds with $c$ halved.
+
+For the partition function lower bound, take independent
+radius $b^{-1/2}$ balls at all free variables of the gauge-fixed
+trial. Their product mass is at least $(c' b^{-d/2})^D$.
+In exponential coordinates the perturbations are symmetric.
+Smoothness on the compact group bounds the increase in expected
+action by $C N^4/b$, since each plaquette uses at most four
+variables. Jensen's inequality gives the lower bound
+$(c' b^{-d/2})^D\exp(-b A_0-C N^4)$.
+Combining both estimates bounds
+$\log \E \exp(c b\sum_p D_p/2)$ by
+$C N^4+C b\sum_p |g_p|^6$. This proves the lemma.
+\end{proof}
+
+\begin{lemma}[Transmission from a patch]\label{patch}
+Take a square of $M$ sites in the central half of the face
+$y_2=0$, with boundary value $\eta$ on that patch and zero
+elsewhere. At least $c N^4$ mixed $12$-plaquettes wholly
+inside the block have
+$|g_p|\ge c\eta M/N^4$, uniformly for large $n$.
+\end{lemma}
+\begin{proof}
+Use coordinates $(j,i,k)$ for $(y_2,y_3,y_4)$.
+Expand the boundary data in the sine basis
+$\sin(\pi p i/N)\sin(\pi q k/N)$, $1\le p,q<N$.
+The coefficients $c_{pq}$ satisfy
+$|c_{pq}|\le4\eta M/N^2$ and $c_{11}\ge c\eta M/N^2$.
+The multiplier at depth $j$ is
+\[
+ \frac{\sinh((N-j)\lambda)}{\sinh(N\lambda)},\qquad
+ \cosh\lambda=1+2\sin^2(\pi p/2N)+2\sin^2(\pi q/2N).
+\]
+For $N/3\le j\le2N/3$ the successive difference has absolute
+value bounded by
+$C(p+q)e^{-c(p+q)}/N$ since $\lambda\asymp(p+q)/N$.
+For $p=q=1$ it is also bounded below by $c/N$.
+Thus each layer difference has maximum at most
+$C\eta M/N^3$, and by orthogonality its mean square is
+at least $c(\eta M/N^3)^2$. A fixed proportion attain
+a fixed multiple of that root mean square. Include all
+interior $t$ and divide by $N$ to get the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{growth}]
+Pack $K$ disjoint squares of size $M\asymp N^2/K$ on the
+indicated face, for $1\le K\le c_0 N^2$. Each square is
+one separate experiment, compared with identity exterior.
+Harmonic extension minimizes squared differences, so by
+comparison with zero in the interior
+\[
+   \sum_p |g_p|^6\le(\eta/N)^4
+         \frac1N\sum_{y\sim z}(f(y)-f(z))^2
+             \le C\eta^6 M/N^5 .
+\]
+For any coupling, Lemmas~\ref{cal} and \ref{patch} bound
+the expected fraction among the indicated plaquettes with
+identical holonomy by
+\[
+ C\frac{N^4/b+\eta^6 M/N^5}{\eta^2 M^2/N^4}
+   \ \le\ C'\left(\frac{K^2 N^4}{b}+\frac{K}{N^3}\right).
+\]
+Indeed equality requires one of the two magnitude deviations
+to be at least half the prescribed difference. Fix $\eta$.
+Choose $K$ comparable to
+$\min(N^2,\sqrt b/N^2)$ with sufficiently small constant,
+using at least one square and taking $b\ge C n^4$.
+For large $n$ this fraction is at most $1/2$. Different
+plaquette holonomies require at least one different link,
+and a link lies in at most two $12$-plaquettes.
+Each experiment thus forces mean Hamming cost at least
+$cN^4$. Each uses a separate set of exterior links, all in
+direction 1. Telescoping and summing gives $\rho_n\ge c'K$.
+
+For fixed $n$, set the boundary value $\eta$ on a single
+$z\in\partial J$ and zero elsewhere. In the limit of large $b$
+the law concentrates at global minima by compactness and full
+support. At such a minimum put $v(y)=h(H_y)$.
+For each column pair, with
+$w=|v(y)-v(z)|/N\le\eta/N$, the proof of \eqref{point} and
+$\sum_t r_p\ge Nw$ give
+\[
+       A\ \ge\ \frac1{2N}\sum_{y\sim z}(v(y)-v(z))^2-O_n(\eta^4).
+\]
+The trial gives the opposite bound with $f$ in place of $v$.
+By Dirichlet orthogonality $v=f+O_n(\eta^2)$ pointwise.
+All values of $f/\eta$ in $J$ are positive by the maximum
+principle. For sufficiently small $\eta$ every column therefore
+has nonidentity holonomy at all minima. With zero exterior
+data every minimizing column has identity holonomy, by the
+same plaquette paths. Compact separation forces $n^3-o(1)$
+disagreements in expectation on disjoint columns. Sum over
+the $6n^2$ choices of $z$ and divide by $m$. This also handles
+$n=1$. The growing and fixed size estimates together give the
+stated necessary condition.
+\end{proof}
+
+\section{The order of the full boundary area}
+
+\begin{theorem}[Single exterior links]\label{single}
+For $n$ sufficiently large and $b\ge C N^{10}$,
+\[
+                     c n^3\le \rho_n(b)\le C' n^3 .
+\]
+\end{theorem}
+The upper bound follows by counting exterior links touching
+the action and using $|B|=4m$. To reach this order we need an
+extensive cost from each of order $n^3$ separate exterior
+links. A scalar calculation will now be used for a different
+purpose, to determine a transverse curvature component of the
+linear Dirichlet solution.
+
+\subsection{A relative Maxwell calculation}
+
+Take a direction-1 exterior edge $e$ at $(t,0,u,v)$ with
+$N/4\le t,u,v\le N/3$, and prescribe $\exp(\tau X)$ on $e$
+and identity on all other exterior links. Here $X$ is a unit
+Lie algebra vector and $\tau>0$. On the grid $[0,N]^4$ use
+the relative cubical complex. A $k$-cell has interval indices
+$0,\ldots,N-1$ in its $k$ axes and vertex indices
+$1,\ldots,N-1$ in all others. In particular the 1-cells are
+$B$, and the 2-cells are exactly the action plaquettes.
+Use counting norms and the relative coboundary $\mathrm d$
+(extend by zero on the boundary) with adjoint $\delta$.
+Write $s$ for the contribution to the interior curl of the
+fixed exterior log, a single $12$-plaquette of magnitude $\tau$.
+Minimize $\|\mathrm d a+s\|_2^2$ over interior algebra-valued
+1-cochains. Let $a_0$ denote the solution with $\delta a_0=0$
+and $F_0=\mathrm d a_0+s$.
+
+For clarity let $D$ be the path incidence from interior vertices
+to intervals with zero endpoints, $D_D=D^*D$, $D_N=DD^*$.
+On each component of the relative complex the Hodge Laplacian
+is the sum of $D_N$ in interval factors and $D_D$ in the rest.
+This follows by expanding $\mathrm d\delta+\delta\mathrm d$,
+as the mixed terms cancel by commutation on different factors.
+On 1- and 2-cells it is invertible. Orthogonal projection off
+gradients thus gives existence and uniqueness in this gauge.
+All entries of $a_0,F_0$ are along $X$, and
+$\|F_0\|_2,\|\mathrm d a_0\|_2\le\tau$.
+
+\begin{lemma}\label{maxlin}
+For all sufficiently large $N$, on at least $c N^4$
+interior $13$-plaquettes, $|F_0|\ge c\tau/N^4$.
+\end{lemma}
+\begin{proof}
+By $\delta F_0=0$ and $\mathrm d F_0=\mathrm d s$,
+$\Delta F_0=\delta\mathrm d s$. The $13$ component of the
+right side is, up to sign,
+$\tau X$ times
+$\delta_t\otimes\delta_1\otimes(D\delta_u)\otimes\delta_v$
+where subscripts now denote point masses. This comes from
+the $123$ component through the adjoint in direction 2.
+Intertwining the third incidence with its two path Laplacians,
+$F_{0,13}/(\pm\tau X)$ in scalar notation is
+\begin{equation}\label{kernel}
+ \int_0^\infty
+   K^N_s(i,t)\,K^D_s(j,1)
+   \big(K^D_s(k+1,u)-K^D_s(k,u)\big)
+      K^D_s(l,v)\dd s ,
+\end{equation}
+where the two kernels are $e^{-sD_N}$ and $e^{-sD_D}$
+and the Dirichlet kernel vanishes at the endpoints.
+For $2N/3\le k\le3N/4$ the difference is nonpositive at
+every time. Reflect the tail $k+1,\ldots,N$ across $k+1/2$
+and subtract its values from the reflected values. Initially
+the differences are nonnegative, and so is the difference at
+$N$. They obey the heat equation with the outside neighbor at $k+1$ replaced
+by the negative of the value there, from antisymmetry across the reflecting line.
+Positivity of the finite heat semigroup proves the sign.
+All other factors in \eqref{kernel} are nonnegative.
+
+Restrict $i,j,l$ to the middle third. On
+$T N^2\le s\le(T+1)N^2$ with fixed sufficiently large $T$,
+the four factors in absolute value are bounded below by
+constants times $N^{-1},N^{-2},N^{-2},N^{-1}$, respectively.
+Indeed the eigenvalues are $4\sin^2(p\pi/2N)$, with normalized
+sines at the Dirichlet vertices and cosines at the Neumann
+half indices, including the Neumann constant. Keep the constant
+or the first sine. The first difference of the first sine on
+the specified interval has magnitude at least $c/N$ before
+normalization. The higher sines at vertex 1 or their first
+differences are bounded by $C p/N$. Relative to the leading
+term the tails are bounded by
+$C\sum_{p\ge2} p e^{-(4p^2-\pi^2)T}$ for the Dirichlet factors
+and $C\sum_{p\ge1}e^{-4p^2 T}$ for the Neumann factor.
+This proves the lower bounds and hence the lemma.
+\end{proof}
+
+\subsection{A small-action chart with the exterior held fixed}
+
+All constants in this subsection are independent of side length.
+For coclosed 1-cochains we will use the bound
+\begin{equation}\label{sob}
+        \|a\|_4\le C\|\mathrm d a\|_2\qquad(\delta a=0).
+\end{equation}
+For each component the relative Hodge identity controls all
+ordinary differences, with zero ends in each transverse
+direction and free ends in the longitudinal direction.
+Reflect at the free ends and cut off over the next $N$ steps.
+The additional $\ell^2$ difference cost in norm is at most
+$C\|a\|_2/N$, controlled by one transverse Poincar\'e inequality.
+Zero extension then gives the usual four-dimensional inequality
+on the grid. For instance multilinear interpolation bounds the
+$L^2$ gradient by the difference norm and controls the vertex
+$\ell^4$ norm from below in $L^4$ by finite dimensional norm
+equivalence on each unit cube. Apply the Euclidean Sobolev inequality.
+
+\begin{lemma}\label{coul}
+For $N^2(A+\tau^2)\le c_0$ sufficiently small, an interior
+gauge fixing the exterior yields interior links $\exp(a)$ with
+$\delta a=0$ and $\|a\|_2\le C N\sqrt{A+\tau^2}$.
+\end{lemma}
+\begin{proof}
+First straighten columns as in Lemma~\ref{cal}, leaving
+$H_y$ on the last link. The plaquette paths and
+Cauchy--Schwarz show
+\[
+   \sum_{y\sim z} d(H_y,H_z)^2\le C N A,\quad
+   \max_y r(H_y)\le C N\sqrt A+\tau,\quad
+   \sum_{y\in J}r(H_y)^2\le C(N^3 A+N^2\tau^2).
+\]
+For the last estimate telescope along direction 2 from the
+face with zero data. The first two use all mixed faces, also
+adjacent to the changed edge. In this gauge the sum of squared
+distances of transverse free links to identity is
+$\le C(N^2 A+N\tau^2)$ since the partial plaquette path from $H_z$
+to $V_t$ controls $P_{t,y}D_tP_{t,z}^{-1}$. Interior prefixes
+are identity and the single nontrivial exterior prefix costs
+at most $\tau$ each time.
+
+Now redistribute each interior $H_y$ evenly along its column
+by interior gauges given by powers $\exp(\pm t\log(H_y)/N)$.
+The new longitudinal cost in squared distances is
+$N^{-1}\sum_y r(H_y)^2$. The maps $q\mapsto\exp(t\log q/N)$
+are uniformly Lipschitz on the small normal ball. By the triangle inequality, the
+new transverse sum is at most twice the previous sum plus
+$CN\sum_{y\sim z}d(H_y,H_z)^2+CN\tau^2$. Here we
+use identity gauge at the exterior site.
+This gives the claimed small squared-distance bound before
+the divergence condition. Minimize that sum over interior
+gauges. All links at a minimum are in the normal ball for
+small enough $c_0$. The first variation at an interior vertex
+is the signed sum of the incident logarithms, since the
+radial derivative of half squared distance is the logarithm
+in either trivialization. This proves $\delta a=0$.
+\end{proof}
+
+For interior logs $a$ in the chart let $F(a)$ be the plaquette
+logarithms with the fixed exterior logs included. In particular
+$F(a_0)=F_0$ by commutation. Write $A_0=\sum_p\ell(\exp F_{0,p})$
+in this section.
+
+\begin{lemma}[Comparison with the Abelian trial]\label{strong}
+In the preceding regime, with $c_0$ sufficiently small,
+\[
+ \begin{split}
+    A &\ge A_0+c\|\mathrm d(a-a_0)\|_2^2-C\tau^6,\\
+    \left(\sum_p(r_p-|F_{0,p}|)^2\right)^{1/2}
+                      &\le C\|\mathrm d(a-a_0)\|_2 .
+ \end{split}
+\]
+\end{lemma}
+\begin{proof}
+Along the log segment $a_s=a_0+s(a-a_0)$, write $h=a-a_0$.
+The $\ell^4$ norm of all links including the exterior data
+is at most a small $\epsilon$ by Lemma~\ref{coul} and
+\eqref{sob} at $a_0$. Also $\|\mathrm d a_s\|_2\le C\epsilon$
+by the $\ell^2$ bound at $a$ and the Maxwell estimate at $a_0$.
+Uniform Taylor bounds for the logarithm of a four-factor product
+give
+\[
+ \|F(a_s)\|_2\le C\epsilon,\quad
+ \|\partial_s F(a_s)-\mathrm d h\|_2
+             \le C\epsilon\|h\|_4,\quad
+ \|\partial_s^2 F(a_s)\|_2\le C\|h\|_4^2.
+\]
+Indeed at a plaquette the errors in the linear and derivative
+expansions are bounded by a constant times the square of
+the incident log sum in absolute values, or its product
+with the incident variation sum. Use bounded incidence and
+H\"older. The potential in log coordinates has Hessian
+$1+O(|F|^2)$ and gradient $F+O(|F|^3)$. Thus by \eqref{sob}
+the action has second derivative at least
+$\frac12\|\mathrm d h\|_2^2$ along the segment.
+At $s=0$ the first derivative is $O(\tau^3)\|\mathrm d h\|_2$.
+For its linear part, all factors commute with $X$ and
+$\langle X,\partial_s F_p(a_s)|_0\rangle
+=\langle X,(\mathrm d h)_p\rangle$. In the integral derivative
+of each exponential the adjoint actions fix $X$, as do the
+product transports and the inverse derivative for the logarithm.
+Hence that part vanishes by $\delta F_0=0$. The rest follows
+from $\|F_0\|_2\le\tau$ and the derivative estimate.
+Taylor's formula and completing the square prove the first
+claim. Integrate the derivative bound and use the reverse
+triangle inequality for the second.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{single}]
+First the portion with $A+\tau^2>c_0/N^2$ has probability
+bounded by $\exp(CN^4-c b/N^2)$ if $\tau=\lambda/N$ and
+$\lambda>0$ is sufficiently small. Indeed $A_0\le C\tau^2$,
+and the trial lower bound from Lemma~\ref{cal} applies.
+For the upper bound use half the exponential for the tail and
+integrate the other half on the same independent plaquettes
+as in that lemma, now using just $\ell\ge c r^2$.
+Neither argument needs a distributed boundary value.
+
+For the remainder, the map from small coclosed logs and
+interior gauges to the original links is smooth, with
+Jacobian at most $C^{N^4}$ for Euclidean volume on the subspace
+and product probability Haar volumes. Indeed the operator norm
+of the derivative is bounded uniformly by bounded incidence,
+bounded exponential derivatives and bi-invariance.
+The dimensions match since the gradient on interior vertices
+is injective, and normalization of volume supplies only a fixed
+factor per variable. By Lemma~\ref{coul} this map covers the
+region. Counting multiplicity in the area formula gives an
+upper bound. No uniqueness of the gauge is needed. On the
+coclosed subspace
+\[
+  \int\exp(-c b\|\mathrm d(a-a_0)\|_2^2)\dd a
+                    \le (C b^{-d/2})^{4m-n^4}.
+\]
+In fact for one real component the product of the nonzero
+eigenvalues of $\mathrm d^*\mathrm d$ on all relative
+1-cochains is a positive integer by the characteristic
+polynomial. Its kernel is exactly the gradients by the
+Hodge identity. The product is thus the determinant on the
+coclosed subspace and is at least one.
+
+Put $R^2=\sum_p(r_p-|F_{0,p}|)^2$ over all action faces.
+Using half the coercive term in Lemma~\ref{strong} for the
+Gaussian integral just evaluated, and dividing by the
+trial lower bound, gives
+\begin{equation}\label{tail}
+    \PP(R\ge x)\le e^{CN^4-c b/N^2}
+               + e^{CN^4+Cb\tau^6-c b x^2}.
+\end{equation}
+This also holds with zero exterior and $\tau=0$.
+Use $x=\epsilon\lambda/N^3$ in both experiments. For fixed
+small $\epsilon$, take $\lambda$ sufficiently small that
+$C\lambda^6<c\epsilon^2\lambda^2/2$, then $b\ge C' N^{10}$
+with $C'$ sufficiently large. Both exceptional probabilities
+are below $1/10$ for large $N$. On joint success, of the
+$c N^4$ faces in Lemma~\ref{maxlin} at most $C\epsilon^2 N^4$
+can have matching holonomies, by the squared error bound.
+Thus any coupling costs at least $c' N^4$ in expectation
+for sufficiently small $\epsilon$. Sum over the order $N^3$
+single-edge choices and use \eqref{rho}.
+\end{proof}
+
+\section{Scope}
+
+The calibrated estimate controls fluctuations of distances
+of plaquette products. It neither forces individual links to
+be near identity in the original gauge nor asserts exponential
+decay with distance from the boundary. The two obstructions
+concern a worst-case test. A weak lower bound on its required
+side length gives no upper bound on the actual correlation
+length of the vacuum. In particular this leaves open the test
+at exponentially growing physical scales.
+If $h_b$ is the length of one lattice edge, \eqref{rate} alone
+gives a uniform physical lower bound precisely when
+$\log(1/\rho_n)\ge c\,h_b(n+3)$ for some fixed $c>0$.
+
+\section{Independent checks}
+
+The program \texttt{blockcheck.py} uses Python, NumPy and
+SciPy. It forms the relative matrices from cells, checks both
+Hodge Laplacians entry by entry and compares the $13$ response
+to an independent sine and cosine inverse. Through $n=7$ the
+maximum observed absolute residual is below $2\cdot10^{-12}$.
+For larger sides it tests the heat sign and the finite
+macroscopic contribution in \eqref{kernel} through $N=1536$.
+A pure exterior gauge has zero response. Sixteen disjoint
+patches per size test the calibrated construction, including
+summation by parts with a random interior perturbation. Direct
+quaternion multiplication tests 682 noncommuting steps.
+High-precision scalar comparisons resolve the order-six loss
+in \eqref{point}. In the $\SU(2)$ normalization
+\[
+ \sqrt{1-w^2}-\cos w + w(\arcsin w-w)
+             = w^6/72+O(w^8).
+\]
+A Euclidean integral check exhibits the loss from dropping
+the angular term in \eqref{cap}. Finally, noncommuting
+variations at Abelian data test the projected first derivative.
+There are negative Hessians on single faces with unrestricted
+zero-curl variations. The global coercivity uses the divergence
+condition, relative boundary and \eqref{sob} together.
+
+The companion \texttt{BlockCalibration.lean} proves the finite
+harmonic cancellation for an incidence matrix, preservation of
+the angular loss, summation of the calibration inequalities,
+disjoint-patch accounting and the squared cost of matching.
+The Lie group estimates, analytic inequalities and probabilistic
+theorems are paper proofs. Neither those finite identities nor
+the program certifies the block condition at a physical scale.
+
+\end{document}
