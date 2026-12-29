@@ -273,8 +273,10 @@ product flow on the signed tube, with isometry only on s≥0.
 
 ## 5. Handoff order
 
-1. Prove the reference identities and geometric estimates in Proof.md,
-   using Convexity.lean. Keep the coordinate bridge in VacuumBridge.lean.
+1. Use the all-spin witness in ReferenceWitness.lean and the determinant
+   and inverse pairings of ReferenceRadial.lean. Implement the remaining
+   Hamiltonian and uniform geometric estimates of Proof.md with
+   Convexity.lean. Keep the coordinate bridge in VacuumBridge.lean.
 2. Implement the smooth null geometry and jet recursion in Sections 1–2.
 3. Implement the shared scalar divergence identity of §4, the uniform
    estimates and the integration for both weights. Combine these with

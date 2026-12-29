@@ -3,7 +3,8 @@
 ## Scope and comparison
 
 This is a proof blueprint for `Claim.smoothRigidity`. The public claim
-is open in Lean. The component estimates, transfer of ambient flatness,
+is open in Lean. The all-spin reference witness, component estimates,
+transfer of ambient flatness,
 parts of the coercivity argument and consequences of the product action
 are checked. See Analysis.md for the analytic details and remaining work.
 
@@ -44,28 +45,41 @@ The spatial part at dt = 0 is positive by completing the square in the
 flat part dr²−2 dr spin + A|dn₁₂|²+B|dn₃₄|², since a²z/A+b²c/B < 1.
 The mass term is positive semidefinite. These formulas, or the Cartesian
 rank-one update of the flat form, give regular signature through the axes.
-For a direct witness take U = {r > 0} and g = reference a b.
-The map (t,x) ↦ (t,x₁−a n₂,x₂+a n₁,x₃−b n₄,x₄+b n₃) has
-Jacobian determinant Σ/r² by the rank-one determinant lemma.
-Its flat pullback is the mass-zero part by expansion, with the displayed
-minus sign on dr spin. The mass covector pulls back from (1,n) and is null.
-Hence det g = −Σ²/r⁴ in Cartesian coordinates. The restriction to dt=0
-is positive by invertibility and the positive mass term. Smoothness,
-symmetry, openness, coverage and both time invariances follow directly
-since r,Σ>0. On 0<z<1 the round-coordinate metric used in
-`checks/reference.py` follows by |dn₁₂|² = dz²/(4z)+z dφ² and its
-counterpart for c. The check forms G/D and its inverse H/E, verifies
-their product, the determinant, F = Δ/(uΣ) and g^{tr}=μ/Σ, then contracts
-all 25 ordered Ricci entries after clearing denominators in ℤ[r,z,a,b] (the script calls z `s`).
-All denominators are nonzero on this chart even at Δ=0. Smooth Cartesian
-curvature and F extend the zero and radial identities across the axes by
-density. Thus the null and vacuum fields hold, and the difference and its
-derivatives vanish identically for every positive tolerance. This witnesses
-all ten fields by argument and exact computation. The script is an audit
-aid, outside the Lean trust boundary. In Lean target
-`∀ a b, StationaryVacuum (reference a b) {x | 0 < r x}` internally,
-using the witness's inverse and curvature computations in the reference
-development. Preserve the one public claim.
+The satisfiability witness is proved in ReferenceWitness.lean.
+`reference_stationaryVacuum` gives all ten fields for
+`reference a b` on {r>0} for every real a,b. `reference_witness` adds
+the exact `Close` hypothesis for every positive tolerance. The proof
+does not use subextremality. Here is the route through the modules.
+
+* ReferenceData proves the Cartesian identities, including Dᵢr=nᵢ
+  (zero for i=0), and completes squares separately in each plane.
+  ReferenceChart maps (v,R,z,φ,ψ) to (v−R,Rn) for R>0 and 0<z<1.
+  The Jacobian determinant is R³/2. Polar representation in each
+  plane followed by continuity from 0<z<1 gives density at both axes.
+* ReferenceMetric and ReferencePullback identify the actual Cartesian
+  pullback with the ingoing metric. The angular terms use
+  |dn₁₂|² = dz²/(4z)+z dφ² and its counterpart for c. The determinant
+  is −uΣ²/4, including Δ=0. ReferenceRadial transfers determinant and
+  inverse pairings back by the Jacobian and continuity. In Cartesian
+  coordinates `Ref.det`, `Ref.radial` and `Ref.time_radial` give
+
+      det g = −Σ²/r⁴,    Fρ = g⁻¹(dr,dr) = Δ/(uΣ),    g⁻¹(dt,dr) = μ/Σ.
+
+  Use these lemmas directly in §2. Nullness at r=1 is `Ref.null`.
+* ReferenceJet keeps each coefficient with proved Σ-scaled partials in
+  R,z. For the curvature computation the mass m is independent of a,b.
+  Use h=m/Σ² and d=4RzcΣ. ReferenceConnection and ReferenceLowered
+  verify the table C=dΓ by lowering its first index. Its trace is
+  d ∂log(RΣ). ReferenceRicci proves the vanishing of the polynomial
+  contractions for the upper triangle and the interchange of indices.
+  ReferenceVacuum identifies the contraction with d² Ric in the
+  repository's index order. The merged
+  `ricci5_eq_zero_of_dense_chart_pullback` transfers this to the axes.
+  No inverse spin or inverse horizon polynomial enters the proof.
+
+The separate exact check in `checks/reference.py` works in (t,r,z,φ,ψ),
+calls z `s`, and checks all 25 ordered contractions over ℤ[r,z,a,b].
+It is independent of the Lean proof.
 
 The underlying separation is classical
 [Frolov–Stojković, (3.11)–(3.19)](https://arxiv.org/abs/gr-qc/0301016).
