@@ -50,7 +50,7 @@ theorem square_mul_radical (e : ℕ) (x r : sq e) (hr : r∈maximalIdeal (sq e))
 variable (A : AugAlg)
 
 /-- The augmentation functional itself. -/
-def augmentationFunctional : canonicalModule A := (canonicalQEquiv A).symm A.ε.toLinearMap
+def augmentationFunctional : rationalDualModule A := (canonicalQEquiv A).symm A.ε.toLinearMap
 
 @[simp] theorem eval_augmentation (x : A) : canEval A (augmentationFunctional A) x = A.ε x := by
   simp [canEval,augmentationFunctional]
@@ -65,10 +65,10 @@ theorem augmentation_ne_zero : augmentationFunctional A ≠ 0 := by
 /-- The maximal-ideal multiple of the canonical dual of a nontrivial
 square-zero algebra is the one-dimensional span of the augmentation. -/
 theorem square_radical_dual (e : ℕ) (he : 0<e) :
-    (((maximalIdeal (sq e)) • (⊤ : Submodule (sq e) ((rationalRestriction (sq e)).obj (canonicalModule (sq e))))).restrictScalars ℚ) =
-      Submodule.span ℚ {(show (rationalRestriction (sq e)).obj (canonicalModule (sq e)) from augmentationFunctional (sq e))} := by
+    (((maximalIdeal (sq e)) • (⊤ : Submodule (sq e) ((rationalRestriction (sq e)).obj (rationalDualModule (sq e))))).restrictScalars ℚ) =
+      Submodule.span ℚ {(show (rationalRestriction (sq e)).obj (rationalDualModule (sq e)) from augmentationFunctional (sq e))} := by
   let A := sq e
-  let M := (rationalRestriction A).obj (canonicalModule A)
+  let M := (rationalRestriction A).obj (rationalDualModule A)
   change ((maximalIdeal A • (⊤ : Submodule A M)).restrictScalars ℚ) =
     Submodule.span ℚ {(show M from augmentationFunctional A)}
   apply le_antisymm
@@ -97,7 +97,7 @@ theorem square_radical_dual (e : ℕ) (he : 0<e) :
       { toFun := fun x => x.snd i
         map_add' := by intros; rfl
         map_smul' := by intros; rfl }
-    let f : canonicalModule A := (canonicalQEquiv A).symm φ
+    let f : rationalDualModule A := (canonicalQEquiv A).symm φ
     have hr : r∈maximalIdeal A := by rw [← A.ker_eq]; rfl
     have hf : canEval A f r = 1 := by simp [canEval,f,φ,r]
     have heq : r • f = augmentationFunctional A := by
@@ -112,18 +112,18 @@ theorem square_radical_dual (e : ℕ) (he : 0<e) :
     exact Submodule.smul_mem_smul hr (Submodule.mem_top (x:=(show M from f)))
 
 theorem square_canonical_rank_zero (e : ℕ) (he : 0<e) :
-    canonicalBetti (sq e) 0 = e := by
+    rationalDualBetti (sq e) 0 = e := by
   let A := sq e
-  have h := coverRank_plus_radical A (canonicalModule A)
+  have h := coverRank_plus_radical A (rationalDualModule A)
   rw [canonical_qdim,square_dim] at h
-  have hd : qdim A (ModuleCat.of A (↥(maximalIdeal A • (⊤ : Submodule A (canonicalModule A))))) = 1 := by
-    change Module.finrank ℚ (((maximalIdeal A) • (⊤ : Submodule A ((rationalRestriction A).obj (canonicalModule A)))).restrictScalars ℚ) = 1
+  have hd : qdim A (ModuleCat.of A (↥(maximalIdeal A • (⊤ : Submodule A (rationalDualModule A))))) = 1 := by
+    change Module.finrank ℚ (((maximalIdeal A) • (⊤ : Submodule A ((rationalRestriction A).obj (rationalDualModule A)))).restrictScalars ℚ) = 1
     rw [square_radical_dual e he]
-    exact finrank_span_singleton (show (show (rationalRestriction A).obj (canonicalModule A) from
+    exact finrank_span_singleton (show (show (rationalRestriction A).obj (rationalDualModule A) from
       augmentationFunctional A) ≠ 0 from augmentation_ne_zero A)
   rw [hd] at h
   rw [canonicalBetti_rank]
-  change coverRank A (canonicalModule A) = e
+  change coverRank A (rationalDualModule A) = e
   omega
 
 /-- Minimality places the image of every next syzygy in the radical of
@@ -183,12 +183,12 @@ theorem square_rank_step (e : ℕ) (X : FiniteMod (sq e)) (n : ℕ) :
   omega
 
 theorem square_canonical_rank_one (e : ℕ) (he : 0<e) :
-    canonicalBetti (sq e) 1 = e^2-1 := by
+    rationalDualBetti (sq e) 1 = e^2-1 := by
   let X := canonicalFiniteMod (sq e)
   have hr : X.rank 0 = e := (canonicalBetti_rank (sq e) 0).symm.trans (square_canonical_rank_zero e he)
   have h := qdim_cover (sq e) X
   rw [qdim_free,square_dim,hr,← square_next_rank_dim] at h
-  change X.rank 1 + qdim (sq e) (canonicalModule (sq e)) = _ at h
+  change X.rank 1 + qdim (sq e) (rationalDualModule (sq e)) = _ at h
   rw [canonical_qdim,square_dim] at h
   rw [canonicalBetti_rank]
   change X.rank 1 = e^2-1
@@ -196,7 +196,7 @@ theorem square_canonical_rank_one (e : ℕ) (he : 0<e) :
   omega
 
 theorem square_canonical_rank_succ (e : ℕ) (he : 0<e) (n : ℕ) :
-    canonicalBetti (sq e) (n+1) = (e^2-1)*e^n := by
+    rationalDualBetti (sq e) (n+1) = (e^2-1)*e^n := by
   induction n with
   | zero => simpa using square_canonical_rank_one e he
   | succ n ih =>
@@ -204,7 +204,7 @@ theorem square_canonical_rank_succ (e : ℕ) (he : 0<e) (n : ℕ) :
     ac_rfl
 
 theorem square_series (e : ℕ) (he : 0<e) :
-    PowerSeries.mk (fun n => (canonicalBetti (sq e) n:ℚ)) = squareSeries e := by
+    PowerSeries.mk (fun n => (rationalDualBetti (sq e) n:ℚ)) = squareSeries e := by
   ext n
   cases n with
   | zero => simp [square_canonical_rank_zero e he,squareSeries_zero]

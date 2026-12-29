@@ -21,7 +21,7 @@ private theorem sum_pos_of_nonempty (v : List ℕ) (hv : 0 < v.length) (hp : ∀
     omega
 
 private theorem family_type_gt_one (v : List ℕ) (hv : 0 < v.length) (hp : ∀ i ∈ v, 0 < i) :
-    1 < canonicalBetti (AugAlg.family v) 0 := by
+    1 < rationalDualBetti (AugAlg.family v) 0 := by
   have h := congrArg (PowerSeries.coeff 0) (family_series v)
   rw [PowerSeries.coeff_mk,productSeries_zero] at h
   have hvsum := sum_pos_of_nonempty v hv hp

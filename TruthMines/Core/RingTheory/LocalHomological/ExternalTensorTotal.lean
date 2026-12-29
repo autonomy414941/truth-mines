@@ -47,9 +47,6 @@ variable (K : ChainComplex (ModuleCat R) ℕ) (L : ChainComplex (ModuleCat S) �
 
 abbrev extBlocks (n : ℕ) (p : degIndex n) := extObj R S (K.X p.1.1) (L.X p.1.2)
 
-abbrev qBlocks (n : ℕ) (p : degIndex n) :=
-  (rationalRestriction R).obj (K.X p.1.1) ⊗ (rationalRestriction S).obj (L.X p.1.2)
-
 /-- Restriction of scalars commutes with the finite degreewise coproduct
 of the external total complex. -/
 def totalTermRestrictionIso (n : ℕ) :

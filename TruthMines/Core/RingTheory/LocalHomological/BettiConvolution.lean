@@ -84,18 +84,18 @@ theorem tensor_bettiLength (n : ℕ) :
 /-- The ordinary canonical Betti series is multiplicative for genuine
 finite-dimensional augmented local tensor product algebras. -/
 theorem canonicalBetti_tensor (n : ℕ) :
-    canonicalBetti (A.tensor B) n =
-      ∑ p ∈ Finset.antidiagonal n, canonicalBetti A p.1 * canonicalBetti B p.2 := by
+    rationalDualBetti (A.tensor B) n =
+      ∑ p ∈ Finset.antidiagonal n, rationalDualBetti A p.1 * rationalDualBetti B p.2 := by
   let C := A.tensor B
   let F := (Tor (ModuleCat C) n).obj (ModuleCat.of C (ResidueField C))
   let e := F.mapIso (extCanonicalIso A B)
-  have hLen : bettiLength C (canonicalModule C) n =
-      bettiLength C (extObj A B (canonicalModule A) (canonicalModule B)) n :=
+  have hLen : bettiLength C (rationalDualModule C) n =
+      bettiLength C (extObj A B (rationalDualModule A) (rationalDualModule B)) n :=
     e.toLinearEquiv.length_eq.symm
-  change (bettiLength C (canonicalModule C) n).toNat = _
+  change (bettiLength C (rationalDualModule C) n).toNat = _
   rw [hLen]
   have h := tensor_bettiLength A B (canonicalFiniteMod A) (canonicalFiniteMod B) n
-  change bettiLength C (extObj A B (canonicalModule A) (canonicalModule B)) n =
+  change bettiLength C (extObj A B (rationalDualModule A) (rationalDualModule B)) n =
       ((∑ p ∈ Finset.antidiagonal n, (canonicalFiniteMod A).rank p.1 *
         (canonicalFiniteMod B).rank p.2 : ℕ) : ℕ∞) at h
   rw [h]

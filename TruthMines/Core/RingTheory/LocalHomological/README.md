@@ -8,6 +8,18 @@ For a commutative Noetherian local ring and a finite module, the modules in this
 
 This is a consolidation of the corresponding established constructions from `Results.LocalBettiGrowth`. Existing result modules use the same mathematical constructions and claim definitions through direct Core imports or thin compatibility imports and abbreviations. The earlier minimal-resolution API retains the prior explicit compatibility boundary; the newly moved internal proof modules use their canonical Core import paths. Definitional aliases may require explicit unfolding in a proof. No new result or weakened verification is claimed.
 
+## Tensor products of augmented local rational algebras
+
+The adopted canonical Betti-prefix result also uses the general native tensor-resolution machinery directly:
+
+- `AugmentedRationalAlgebra` constructs the finite-dimensional augmented local rational algebras, proves their local/Noetherian structures and identifies the tensor product augmentation and nilpotence.
+- `CanonicalModule`, `RationalRestriction` and `RationalCanonicalModule` identify the actual coextension-of-scalars canonical module with the rational dual, its residue field and minimal-resolution ranks.
+- `ExternalTensor`, `ExternalTensorTotal` and `ExternalTensorModules` construct the genuine external tensor bifunctor of modules over distinct rational algebras using the existing tensor-algebra module and native tensor symmetry, compare its total complexes with rational restriction, and give the free and canonical-dual tensor isomorphisms.
+- `TensorHomotopy` shares the native signed-tensor homotopy equivalence with the existing `ResolutionComplex` cochain proof, and `TensorResolution` constructs the actual minimal projective tensor resolution; `BettiConvolution` proves `tensor_bettiLength` and `canonicalBetti_tensor`, the all-degree native Tor convolution (equivalently multiplication of the canonical Poincaré series).
+
+The square-zero family and the reciprocal-moment counterexample belong to the Result package. No new mathematical claim or weakened verification is involved.
+
+
 ## Connective complexes, Koszul length and local Betti growth
 
 The existing native growth argument is also shared here:
@@ -17,14 +29,3 @@ The existing native growth argument is also shared here:
 - `WeightedMean`, `GeometricWeights`, `GeometricMoments`, `RateMean`, `ShiftEnvelope`, `BettiMean`, `ProfileRecurrence`, `Iteration` and `GrowthBound` supply the positive normalized averages and combinatorial iteration of the native Betti argument.
 
 The established general theorem `uniformPolynomialMultiplicity` in `GrowthBound` gives, for each commutative Noetherian local ring, a uniform polynomial exponent for every finite module after removing an exponential upper rate. This is the already adopted proof of Avramov, *Infinite Free Resolutions*, Problem 4.3.7; the Result package now invokes exactly this Core theorem. No additional theorem or weakening is claimed. The existing complexity–codepth and curvature-spectrum results use the shared complex, length and averaging machinery directly. The original MinimalCover and MinimalResolution Result modules remain as import/name compatibility shims for users of the earlier adopted package. The geometric averages are grouped here with their concrete local Betti-growth consumers. The actual coordinate covector, contraction identity and indexed Koszul complex are reused from the existing Core HKR API.
-
-## Tensor products of augmented local rational algebras
-
-The adopted canonical Betti-prefix result also uses the general native tensor-resolution machinery directly:
-
-- `AugmentedRationalAlgebra` constructs the finite-dimensional augmented local rational algebras, proves their local/Noetherian structures and identifies the tensor product augmentation and nilpotence.
-- `CanonicalModule`, `RationalRestriction` and `RationalCanonicalModule` identify the actual coextension-of-scalars canonical module with the rational dual, its residue field and minimal-resolution ranks.
-- `ExternalTensor`, `ExternalTensorTotal` and `ExternalTensorModules` construct the genuine external tensor bifunctor of modules over distinct rational algebras using the existing tensor-algebra module and native tensor symmetry, compare its total complexes with rational restriction, and give the free and canonical-dual tensor isomorphisms.
-- `TensorResolution` constructs the actual minimal projective tensor resolution; `BettiConvolution` proves `tensor_bettiLength` and `canonicalBetti_tensor`, the all-degree native Tor convolution (equivalently multiplication of the canonical Poincaré series).
-
-The square-zero family and the reciprocal-moment counterexample belong to the Result package. No new mathematical claim or weakened verification is involved.

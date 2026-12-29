@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensor
 public import TruthMines.Core.RingTheory.LocalHomological.RationalCanonicalModule
+public import Mathlib.LinearAlgebra.DirectSum.Finsupp
+public import Mathlib.LinearAlgebra.Contraction
 
 @[expose] public noncomputable section
 
@@ -13,7 +15,9 @@ set_option backward.defeqAttrib.useBackward true
 open _root_.CategoryTheory ModuleCat Module IsLocalRing AugAlg
 open scoped TensorProduct
 
-variable (A B : AugAlg)
+section Free
+
+variable (A B : Type) [CommRing A] [CommRing B] [Algebra ℚ A] [Algebra ℚ B]
 
 /-- External tensor products of finite free modules are the actual free
 modules on the product of the index sets. -/
@@ -45,14 +49,18 @@ def extFreeIso (ι κ : Type) :
     simp only [Equiv.toFun_as_coe,LinearEquiv.coe_toEquiv,RingHom.id_apply] at ha hb
     simp [add_smul,map_add,ha,hb]
 
+end Free
+
+variable (A B : AugAlg)
+
 /-- The ordinary dual of a finite-dimensional tensor product, with its
 standard multiplication action, is the external tensor of the duals. -/
-def extCanonicalIso : extObj A B (canonicalModule A) (canonicalModule B) ≅
-    canonicalModule (A.tensor B) := by
+def extCanonicalIso : extObj A B (rationalDualModule A) (rationalDualModule B) ≅
+    rationalDualModule (A.tensor B) := by
   let e := (TensorProduct.congr (canonicalQEquiv A) (canonicalQEquiv B)).trans
     ((TensorProduct.dualDistribEquiv ℚ A B).trans (canonicalQEquiv (A.tensor B)).symm)
-  refine LinearEquiv.toModuleIso (?_ : extObj A B (canonicalModule A) (canonicalModule B) ≃ₗ[A ⊗[ℚ] B]
-    canonicalModule (A.tensor B))
+  refine LinearEquiv.toModuleIso (?_ : extObj A B (rationalDualModule A) (rationalDualModule B) ≃ₗ[A ⊗[ℚ] B]
+    rationalDualModule (A.tensor B))
   refine { e.toEquiv with map_add' := e.map_add, map_smul' := ?_ }
   intro c z
   induction c using TensorProduct.induction_on with
@@ -153,7 +161,7 @@ theorem extMap_right_radical {M M' : ModuleCat A} {N N' : ModuleCat B}
     exact Submodule.add_mem _ hz hw
 
 /-- Vanishing after reduction modulo the maximal ideal. -/
-theorem radical_map_residue_zero (R : AugAlg) {M N : ModuleCat R} (f : M ⟶ N)
+theorem radical_map_residue_zero (R : Type) [CommRing R] [IsLocalRing R] {M N : ModuleCat R} (f : M ⟶ N)
     (hf : ∀ x, f x ∈ maximalIdeal R • (⊤ : Submodule R N)) :
     (FiniteMod.residueTensor (R:=R)).map f = 0 := by
   apply ModuleCat.hom_ext

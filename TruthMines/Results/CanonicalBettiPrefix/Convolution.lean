@@ -15,13 +15,13 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
 private theorem trivial_series : PowerSeries.mk (fun n =>
-    (canonicalBetti TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial n:ℚ)) = 1 := by
+    (rationalDualBetti TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial n:ℚ)) = 1 := by
   ext n
   cases n with
   | zero =>
-    have h : canonicalBetti TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial 0 = 1 := by
+    have h : rationalDualBetti TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial 0 = 1 := by
       rw [canonicalBetti_rank]
-      change coverRank TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial (canonicalModule TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial) = 1
+      change coverRank TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial (rationalDualModule TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial) = 1
       rw [coverRank_eq_qdim_of_annihilated]
       · simpa [TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial] using canonical_qdim TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial
       · intro r hr m
@@ -30,8 +30,8 @@ private theorem trivial_series : PowerSeries.mk (fun n =>
         simp [hz]
     simp [h]
   | succ n =>
-    have h : canonicalBetti TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial (n+1) = 0 := by
-      let M : ModuleCat ℚ := canonicalModule TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial
+    have h : rationalDualBetti TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial (n+1) = 0 := by
+      let M : ModuleCat ℚ := rationalDualModule TruthMines.Core.RingTheory.LocalHomological.AugAlg.trivial
       haveI : Module.Free ℚ M := Module.Free.of_divisionRing ℚ M
       haveI : Module.Projective ℚ M := Module.Projective.of_free
       haveI : CategoryTheory.Projective M := ModuleCat.projective_of_categoryTheory_projective M
@@ -49,7 +49,7 @@ private theorem trivial_series : PowerSeries.mk (fun n =>
 /-- The formal product is exactly the actual native-Tor generating
 series of the constructed algebra, not a numerical proxy. -/
 theorem family_series (v : List ℕ) :
-    PowerSeries.mk (fun n => (canonicalBetti (AugAlg.family v) n:ℚ)) = productSeries v := by
+    PowerSeries.mk (fun n => (rationalDualBetti (AugAlg.family v) n:ℚ)) = productSeries v := by
   induction v with
   | nil => simpa [AugAlg.family,productSeries] using trivial_series
   | cons i v ih =>

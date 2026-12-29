@@ -36,8 +36,6 @@ theorem ε_surjective : Function.Surjective A.ε := by
   intro t
   exact ⟨algebraMap ℚ A t,A.ε.commutes t⟩
 
-theorem scalar_mapped (x : ℚ) : A.ε (algebraMap ℚ A x) = x := A.ε.commutes x
-
 instance : Nontrivial A := A.ε_surjective.nontrivial
 
 theorem unit_of_nonzero {x : A} (hx : A.ε x ≠ 0) : IsUnit x := by

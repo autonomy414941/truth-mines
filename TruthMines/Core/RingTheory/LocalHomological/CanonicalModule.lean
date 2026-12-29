@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Core.RingTheory.LocalHomological.Betti
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 @[expose] public noncomputable section
 
@@ -13,11 +12,13 @@ namespace TruthMines.Core.RingTheory.LocalHomological
 module action `(r • φ)(x) = φ(x*r)`. For a finite-dimensional local
 rational algebra with rational residue field, this is the canonical
 module (the ordinary Matlis dual of the algebra). -/
-def canonicalModule (R : Type) [CommRing R] [Algebra ℚ R] : ModuleCat R :=
+def rationalDualModule (R : Type) [CommRing R] [Algebra ℚ R] : ModuleCat R :=
   (ModuleCat.coextendScalars (algebraMap ℚ R)).obj (ModuleCat.of ℚ ℚ)
 
-/-- The actual local Tor Betti number of the canonical module. -/
-def canonicalBetti (R : Type) [CommRing R] [Algebra ℚ R] [IsLocalRing R]
-    (n : ℕ) : ℕ := betti R (canonicalModule R) n
+/-- The actual local Tor Betti number of the rational coextension dual;
+for finite-dimensional local rational algebras with residue ℚ this is the
+canonical-module Betti number. -/
+def rationalDualBetti (R : Type) [CommRing R] [Algebra ℚ R] [IsLocalRing R]
+    (n : ℕ) : ℕ := betti R (rationalDualModule R) n
 
 end TruthMines.Core.RingTheory.LocalHomological

@@ -22,7 +22,7 @@ variable (R : Type) [CommRing R] [Algebra ℚ R]
 
 /-- Identify the canonical module, after rational restriction, with the
 usual linear dual of the algebra. The R-action remains native coextension. -/
-def canonicalQEquiv : (rationalRestriction R).obj (canonicalModule R) ≃ₗ[ℚ] Module.Dual ℚ R where
+def canonicalQEquiv : (rationalRestriction R).obj (rationalDualModule R) ≃ₗ[ℚ] Module.Dual ℚ R where
   toFun f := (CoextendScalars.equiv (algebraMap ℚ R) (ModuleCat.of ℚ ℚ) f).comp
     (restrictionLinearEquiv R R).symm.toLinearMap
   invFun f := (CoextendScalars.equiv (algebraMap ℚ R) (ModuleCat.of ℚ ℚ)).symm
@@ -45,13 +45,13 @@ def canonicalQEquiv : (rationalRestriction R).obj (canonicalModule R) ≃ₗ[ℚ
 abbrev qdim (M : ModuleCat R) : ℕ := Module.finrank ℚ ((rationalRestriction R).obj M)
 
 theorem canonical_qdim [FiniteDimensional ℚ R] :
-    qdim R (canonicalModule R) = Module.finrank ℚ R :=
+    qdim R (rationalDualModule R) = Module.finrank ℚ R :=
   (canonicalQEquiv R).finrank_eq.trans (Subspace.dual_finrank_eq)
 
-instance canonicalFinite [FiniteDimensional ℚ R] : Module.Finite R (canonicalModule R) := by
-  letI : Module.Finite ℚ ((rationalRestriction R).obj (canonicalModule R)) :=
+instance canonicalFinite [FiniteDimensional ℚ R] : Module.Finite R (rationalDualModule R) := by
+  letI : Module.Finite ℚ ((rationalRestriction R).obj (rationalDualModule R)) :=
     (Module.Finite.equiv_iff (canonicalQEquiv R)).mpr inferInstance
-  exact Module.Finite.of_restrictScalars_finite ℚ R ((rationalRestriction R).obj (canonicalModule R))
+  exact Module.Finite.of_restrictScalars_finite ℚ R ((rationalRestriction R).obj (rationalDualModule R))
 
 variable (A : AugAlg)
 
@@ -65,22 +65,13 @@ def residueQEquiv : ResidueField A ≃ₐ[ℚ] ℚ :=
   (Ideal.quotientEquivAlgOfEq ℚ A.ker_eq.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective A.ε_surjective)
 
-@[simp] theorem residueQEquiv_residue (x : A) :
-    residueQEquiv A (residue A x) = A.ε x := by rfl
-
 /-- Free rank computes actual residue-head dimension by the existing
 minimal-resolution and length comparison. -/
-def canonicalFiniteMod : FiniteMod A := FiniteMod.mk (canonicalModule A) inferInstance
+def canonicalFiniteMod : FiniteMod A := FiniteMod.mk (rationalDualModule A) inferInstance
 
 theorem canonicalBetti_rank (n : ℕ) :
-    canonicalBetti A n = (canonicalFiniteMod A).rank n :=
+    rationalDualBetti A n = (canonicalFiniteMod A).rank n :=
   (canonicalFiniteMod A).betti_eq_rank n
-
-theorem canonical_bettiLength_finite (n : ℕ) :
-    bettiLength A (canonicalModule A) n ≠ ⊤ := by
-  change bettiLength A (canonicalFiniteMod A).obj n ≠ ⊤
-  rw [(canonicalFiniteMod A).bettiLength_eq_rank n]
-  simp
 
 /-- Rational dimension of the native finite free term. -/
 theorem qdim_free (X : FiniteMod A) :
@@ -123,18 +114,18 @@ theorem coverRank_plus_radical (M : ModuleCat A) [Module.Finite A M] :
   exact hcodim ▸ h
 
 /-- Evaluate the actual canonical module as a rational functional. -/
-def canEval (f : canonicalModule A) (x : A) : ℚ := canonicalQEquiv A f x
+def canEval (f : rationalDualModule A) (x : A) : ℚ := canonicalQEquiv A f x
 
-theorem canEval_smul (r : A) (f : canonicalModule A) (x : A) :
+theorem canEval_smul (r : A) (f : rationalDualModule A) (x : A) :
     canEval A (r • f) x = canEval A f (x*r) := rfl
 
-theorem canEval_qsmul (c : ℚ) (f : (rationalRestriction A).obj (canonicalModule A)) (x : A) :
+theorem canEval_qsmul (c : ℚ) (f : (rationalRestriction A).obj (rationalDualModule A)) (x : A) :
     canEval A (c • f) x = c * canEval A f x := by
   unfold canEval
   rw [map_smul]
   rfl
 
-theorem canonical_ext {f g : canonicalModule A} (h : ∀ x, canEval A f x = canEval A g x) : f=g :=
+theorem canonical_ext {f g : rationalDualModule A} (h : ∀ x, canEval A f x = canEval A g x) : f=g :=
   (canonicalQEquiv A).injective (LinearMap.ext h)
 
 end TruthMines.Core.RingTheory.LocalHomological

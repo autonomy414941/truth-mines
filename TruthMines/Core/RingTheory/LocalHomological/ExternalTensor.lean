@@ -4,9 +4,6 @@ public import TruthMines.Core.RingTheory.LocalHomological.RationalRestriction
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Module.TransferInstance
 public import Mathlib.RingTheory.TensorProduct.Basic
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-public import Mathlib.LinearAlgebra.DirectSum.Finsupp
-public import Mathlib.LinearAlgebra.Contraction
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 
 @[expose] public noncomputable section

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.CanonicalModule
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 @[expose] public noncomputable section
 
@@ -20,8 +21,8 @@ def Claim.noDetermination : Prop :=
     (ε : R →ₐ[ℚ] ℚ) (η : S →ₐ[ℚ] ℚ),
     RingHom.ker ε.toRingHom = IsLocalRing.maximalIdeal R ∧
     RingHom.ker η.toRingHom = IsLocalRing.maximalIdeal S ∧
-    1 < canonicalBetti R 0 ∧ 1 < canonicalBetti S 0 ∧
-    (∀ i ≤ N, canonicalBetti R i = canonicalBetti S i) ∧
-    canonicalBetti R (N+1) ≠ canonicalBetti S (N+1)
+    1 < rationalDualBetti R 0 ∧ 1 < rationalDualBetti S 0 ∧
+    (∀ i ≤ N, rationalDualBetti R i = rationalDualBetti S i) ∧
+    rationalDualBetti R (N+1) ≠ rationalDualBetti S (N+1)
 
 end TruthMines.Results.CanonicalBettiPrefix
