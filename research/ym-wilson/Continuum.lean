@@ -23,10 +23,11 @@ electric flux, with the same limiting state, through the two ordered limits.
 No continuum construction or positive weak-coupling rate is assumed to follow
 from reflection positivity alone.
 
-The last two sections replace continuum convergence by two scalar tests
-on five rectangular means per cutoff. The first version starts with even
-periodic limits. The last one uses only finite Wilson torus integrals.
-No positive weak-coupling value of the tested mixed difference is proved.
+Two scalar tests on five rectangular means per cutoff replace a
+convergence hypothesis. A further scale-selection result on the finite
+torus covers all strictly positive physical side lengths on a single
+subsequence and gives both iterated limits and the joint rate. No
+positive weak-coupling value of the tested mixed difference is proved.
 -/
 
 @[expose] public section
@@ -1262,6 +1263,53 @@ private theorem Window.limit {f : ℕ → ℕ → ℕ → ℝ} {L : ℕ → ℕ}
   · filter_upwards [hl',ht'] with j hi hk
     exact envelope_ge le_rfl le_rfl hi hk
 
+private theorem Window.bounds {f : ℕ → ℕ → ℕ → ℝ} {L : ℕ → ℕ}
+    {a' : ℕ → ℝ} {s : ℝ} {F : ℝ → ℝ → ℝ}
+    (h : ∀ j, Window (L j) (f j)) (hpos : ∀ j, 0 < L j)
+    (ha' : ∀ j, 0 < a' j) (hz' : Tendsto a' atTop (𝓝 0))
+    (hm : Tendsto (fun j => a' j * L j) atTop atTop)
+    (hlow : ∀ j, s * (a' j * L j)^2 ≤ f j (L j) (L j))
+    (hlim : ∀ x y, 0 < x → 0 < y → ∀ l t : ℕ → ℕ,
+      Tendsto (fun j => a' j * l j) atTop (𝓝 x) →
+      Tendsto (fun j => a' j * t j) atTop (𝓝 y) →
+      Tendsto (fun j => f j (l j) (t j)) atTop (𝓝 (F x y))) :
+    SlopeBounds F s := by
+  let grid (j : ℕ) (x : ℝ) := ⌊x/a' j⌋₊
+  have hgrid (x : ℝ) (hx : 0 < x) :
+      Tendsto (fun j => a' j * grid j x) atTop (𝓝 x) := mesh_limit ha' hz' x hx
+  refine ⟨fun x y hx hy => ?_, ?_, ?_⟩
+  · have gh := hgrid x hx
+    have gk := hgrid y hy
+    apply le_of_tendsto_of_tendsto ((gk.const_mul s).mul gh) (hlim x y hx hy _ _ gh gk)
+    filter_upwards [(window_fits ha' hm gh).1,(window_fits ha' hm gk).1] with j hi hk
+    exact (h _).floor_area (hpos _) (hlow _) hi hk
+  · intro x x' y hx hxx hy
+    rcases hxx.eq_or_lt with rfl | hxx
+    · exact le_rfl
+    have gx := hgrid x hx
+    have gx' := hgrid x' (hx.trans hxx)
+    have gy := hgrid y hy
+    apply le_of_tendsto_of_tendsto ((hlim _ _ (hx.trans hxx) hy _ _ gx' gy).mul gx)
+      ((hlim _ _ hx hy _ _ gx gy).mul gx')
+    filter_upwards [gx.eventually_lt gx' hxx,(window_fits ha' hm gx').1,
+      (window_fits ha' hm gy).1] with j hj hj' hk
+    have hi := Nat.cast_le.mp (le_of_mul_le_mul_left hj.le (ha' j))
+    have hu := (h _).left_cross (hpos _) hi hj' hk
+    linarith only [mul_le_mul_of_nonneg_left hu (ha' j).le]
+  · intro x y y' hx hy hyy
+    rcases hyy.eq_or_lt with rfl | hyy
+    · exact le_rfl
+    have gx := hgrid x hx
+    have gy := hgrid y hy
+    have gy' := hgrid y' (hy.trans hyy)
+    apply le_of_tendsto_of_tendsto ((hlim _ _ hx (hy.trans hyy) _ _ gx gy').mul gy)
+      ((hlim _ _ hx hy _ _ gx gy).mul gy')
+    filter_upwards [gy.eventually_lt gy' hyy,(window_fits ha' hm gy').1,
+      (window_fits ha' hm gx).1] with j hj hj' hk
+    have hi := Nat.cast_le.mp (le_of_mul_le_mul_left hj.le (ha' j))
+    have hu := (h _).swap.left_cross (hpos _) hi hj' hk
+    linarith only [mul_le_mul_of_nonneg_left hu (ha' j).le]
+
 private theorem Window.compact {f : ℕ → ℕ → ℕ → ℝ} {p L : ℕ → ℕ}
     {a : ℕ → ℝ} {s C : ℝ} (h : ∀ j, Window (L j) (f j))
     (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
@@ -1296,42 +1344,8 @@ private theorem Window.compact {f : ℕ → ℕ → ℕ → ℝ} {p L : ℕ → 
       Tendsto (fun j => f (φ j) (l j) (t j)) atTop (𝓝 (F x y)) :=
     Window.limit (f := f ∘ φ) (L := L ∘ φ) (fun j => h (φ j)) (fun j => hpos _)
       ha' hm hl ht' (hF x y hx hy l t hl ht')
-  let grid (j : ℕ) (x : ℝ) := ⌊x/a' j⌋₊
-  have hgrid (x : ℝ) (hx : 0 < x) :
-      Tendsto (fun j => a' j * grid j x) atTop (𝓝 x) := mesh_limit ha' hz' x hx
-  have hs : SlopeBounds F s := by
-    refine ⟨fun x y hx hy => ?_, ?_, ?_⟩
-    · have gh := hgrid x hx
-      have gk := hgrid y hy
-      apply le_of_tendsto_of_tendsto ((gk.const_mul s).mul gh) (hlim x y hx hy _ _ gh gk)
-      filter_upwards [(window_fits ha' hm gh).1,(window_fits ha' hm gk).1] with j hi hk
-      exact (h _).floor_area (hpos _) (hlow _) hi hk
-    · intro x x' y hx hxx hy
-      rcases hxx.eq_or_lt with rfl | hxx
-      · exact le_rfl
-      have gx := hgrid x hx
-      have gx' := hgrid x' (hx.trans hxx)
-      have gy := hgrid y hy
-      apply le_of_tendsto_of_tendsto ((hlim _ _ (hx.trans hxx) hy _ _ gx' gy).mul gx)
-        ((hlim _ _ hx hy _ _ gx gy).mul gx')
-      filter_upwards [gx.eventually_lt gx' hxx,(window_fits ha' hm gx').1,
-        (window_fits ha' hm gy).1] with j hj hj' hk
-      have hi := Nat.cast_le.mp (le_of_mul_le_mul_left hj.le (ha' j))
-      have hu := (h _).left_cross (hpos _) hi hj' hk
-      linarith only [mul_le_mul_of_nonneg_left hu (ha' j).le]
-    · intro x y y' hx hy hyy
-      rcases hyy.eq_or_lt with rfl | hyy
-      · exact le_rfl
-      have gx := hgrid x hx
-      have gy := hgrid y hy
-      have gy' := hgrid y' (hy.trans hyy)
-      apply le_of_tendsto_of_tendsto ((hlim _ _ hx (hy.trans hyy) _ _ gx gy').mul gy)
-        ((hlim _ _ hx hy _ _ gx gy).mul gy')
-      filter_upwards [gy.eventually_lt gy' hyy,(window_fits ha' hm gy').1,
-        (window_fits ha' hm gx).1] with j hj hj' hk
-      have hi := Nat.cast_le.mp (le_of_mul_le_mul_left hj.le (ha' j))
-      have hu := (h _).swap.left_cross (hpos _) hi hj' hk
-      linarith only [mul_le_mul_of_nonneg_left hu (ha' j).le]
+  have hs : SlopeBounds F s := Window.bounds (f := f ∘ φ) (L := L ∘ φ)
+    (fun j => h _) (fun j => hpos _) ha' hz' hm (fun j => hlow _) hlim
   obtain ⟨τ,hτ,hr⟩ := ratio_limit hs
   have h1 : Tendsto (fun j => a' j * p (φ j)) atTop (𝓝 1) :=
     tendsto_const_nhds.congr fun j => (hp (φ j)).symm
@@ -1720,7 +1734,8 @@ private theorem plane_limit {g : ℕ → ℝ → ℝ} {u v w : ℕ → ℝ}
     (hg : ∀ x, r < x → Tendsto (fun j => g j x) atTop (𝓝 x))
     (h : ∀ x y, r < x → r < y →
       Tendsto (fun j => u j * g j x + v j * g j y + w j) atTop (𝓝 (A x y))) :
-    ∃ d e c : ℝ, ∀ x y, r < x → r < y → A x y = d*x + e*y + c := by
+    ∃ d e c : ℝ, Tendsto u atTop (𝓝 d) ∧ Tendsto v atTop (𝓝 e) ∧ Tendsto w atTop (𝓝 c) ∧
+      ∀ x y, r < x → r < y → A x y = d*x + e*y + c := by
   let s := r + 1
   let t := s + 1
   have hs : r < s := by unfold s; linarith
@@ -1751,7 +1766,7 @@ private theorem plane_limit {g : ℕ → ℝ → ℝ} {u v w : ℕ → ℝ}
     apply (hss.sub ((hu.mul (hg s hs)).add (hv.mul (hg s hs)))).congr'
     filter_upwards with j
     ring
-  exact ⟨d, e, c, fun x y hx hy => tendsto_nhds_unique (h x y hx hy)
+  exact ⟨d, e, c, hu, hv, hw, fun x y hx hy => tendsto_nhds_unique (h x y hx hy)
     (((hu.mul (hg x hx)).add (hv.mul (hg y hy))).add hw)⟩
 
 /-- No finite continuum limit with affine side and corner counterterms can
@@ -1790,7 +1805,679 @@ theorem flat_of_scaled_doubling {P : ℕ → ProbabilityMeasure (InfiniteGaugeCo
     unfold renormalized referenceRenormalized u v w l t g
     field_simp
     ring
-  obtain ⟨U,V,W,h⟩ := plane_limit hg hf
+  obtain ⟨U,V,W,_,_,_,h⟩ := plane_limit hg hf
   exact ⟨⟨U,V,W,h⟩, flat_rate h⟩
 end Flat
+
+/-! ## Changing the reference width and covering the positive quadrant -/
+
+/-- Subtracting an area term preserves separate concavity. -/
+private def subtractArea (A : ℕ → ℕ → ℝ) (c : ℝ) (x y : ℕ) : ℝ :=
+  A x y - c*x*y
+
+private theorem ConcaveTo.subtract {A : ℕ → ℕ → ℝ} {R : ℕ}
+    (h : ConcaveTo A R) (c : ℝ) : ConcaveTo (subtractArea A c) R := by
+  constructor
+  · intro y hy x hx
+    simp only [subtractArea, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one]
+    linarith only [h.1 y hy x hx]
+  · intro x hx y hy
+    simp only [subtractArea, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one]
+    linarith only [h.2 x hx y hy]
+
+private theorem mixed_subtract (A : ℕ → ℕ → ℝ) (c : ℝ) (p L : ℕ) :
+    mixedCost (subtractArea A c) p L = mixedCost A p L - c * (L:ℝ)^2 := by
+  simp only [mixedCost, subtractArea, Nat.cast_add]
+  ring
+
+private theorem inner_subtract (A : ℕ → ℕ → ℝ) (c : ℝ) (p : ℕ) {L : ℕ} (hL : 0 < L) :
+    innerCost (subtractArea A c) p L = innerCost A p L - c * (p:ℝ)^2 := by
+  have hn : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
+  simp only [innerCost, subtractArea, Nat.cast_add]
+  field_simp
+  ring
+
+private theorem mixed_secant (A : ℕ → ℕ → ℝ) (p L q H : ℕ) :
+    mixedCost (secantCost A q H) p L = mixedCost A p L := by
+  simp only [mixedCost, secantCost, Nat.cast_add]
+  ring
+
+private theorem Window.bound {f : ℕ → ℕ → ℝ} {L q : ℕ} (h : Window L f)
+    (hq : 0 < q) (hL : 2*q ≤ L) {i k : ℕ} (hi : i ≤ L) (hk : k ≤ L) :
+    f i k ≤ 4 * f q q * (((q:ℝ)+i)/q * (((q:ℝ)+k)/q)) := by
+  have hL' : 0 < L := by omega
+  have hq' : 0 < (q:ℝ) := by exact_mod_cast hq
+  apply (envelope_ge (f := f) le_rfl le_rfl hi hk).trans
+  convert (h.growth hL').control (inv_mul_cancel₀ hq'.ne') (h.test hL' hL) i k using 1
+  field_simp
+
+private theorem smaller_corner {A : ℕ → ℕ → ℝ} {p q L : ℕ}
+    (hc : ConcaveTo A (p+L)) (hq : 0 < q) (hp : q ≤ p) (hL : 2*p ≤ L)
+    (hzero : mixedCost A q (p-q+L) = 0) :
+    mixedCost A p L ≤ 4 * ((p:ℝ)/q)^2 * innerCost A q (p-q+L) := by
+  let H := p-q+L
+  have he : q+H = p+L := by unfold H; omega
+  have hH : 0 < H := by unfold H; omega
+  have hc' : ConcaveTo A (q+H) := he.symm ▸ hc
+  have hw := secant_window hc' hH hzero.ge
+  have hd : p-q ≤ H := Nat.le_add_right _ _
+  have h1 := hw.nonneg hH hd le_rfl
+  have h2 := hw.nonneg hH le_rfl hd
+  have hz := (secant_outer A q hH).trans hzero
+  have hu := hw.bound hq (by unfold H; omega) hd hd
+  rw [secant_inner, Nat.cast_sub hp, add_sub_cancel] at hu
+  have e : q+(p-q) = p := by omega
+  simp only [shiftedSecant, e, he] at h1 h2 hz hu
+  rw [← mixed_secant A p L q H]
+  change mixedCost (secantCost A q H) p L ≤ 4 * ((p:ℝ)/q)^2 * innerCost A q H
+  unfold mixedCost
+  linarith only [h1,h2,hz,hu]
+
+/-- Transfer of a corner bound to a smaller choice of reference q.
+The far corner p+L is kept fixed. No sign is assumed at q. -/
+theorem change_reference {A : ℕ → ℕ → ℝ} {p q L : ℕ}
+    (hc : ConcaveTo A (p+L)) (hq : 0 < q) (hp : q ≤ p) (hL : 2*p ≤ L) :
+    mixedCost A p L ≤ 4 * ((p:ℝ)/q)^2 * innerCost A q (p-q+L) +
+      ((L:ℝ)^2 - 4*(p:ℝ)^2) * (mixedCost A q (p-q+L) / ((p-q+L:ℕ):ℝ)^2) := by
+  let H := p-q+L
+  let c := mixedCost A q H / (H:ℝ)^2
+  have hH : 0 < H := by unfold H; omega
+  have hh : 0 < (H:ℝ) := by exact_mod_cast hH
+  have hzero : mixedCost (subtractArea A c) q H = 0 := by
+    rw [mixed_subtract]
+    exact sub_eq_zero.mpr (div_mul_cancel₀ _ (by positivity : (H:ℝ)^2 ≠ 0)).symm
+  have hu := smaller_corner (hc.subtract c) hq hp hL hzero
+  rw [mixed_subtract, inner_subtract A c q hH] at hu
+  have hq' : (q:ℝ) ≠ 0 := by exact_mod_cast hq.ne'
+  change mixedCost A p L ≤ 4 * ((p:ℝ)/q)^2 * innerCost A q H +
+      ((L:ℝ)^2 - 4*(p:ℝ)^2) * c
+  rw [← sub_le_iff_le_add]
+  calc
+    _ = mixedCost A p L - c * (L:ℝ)^2 + 4*(p:ℝ)^2*c := by ring
+    _ ≤ 4 * ((p:ℝ)/q)^2 * (innerCost A q H - c*(q:ℝ)^2) + 4*(p:ℝ)^2*c :=
+      add_le_add_left hu _
+    _ = _ := by field_simp; ring
+
+private structure ScaleData (B : ℕ → ℕ → ℕ → ℝ) (a : ℕ → ℝ) (p L : ℕ → ℕ)
+    (s C : ℝ) : Prop where
+  concave : ∀ j, ConcaveTo (B j) (p j + L j)
+  pos : ∀ j, 0 < a j
+  zero : Tendsto a atTop (𝓝 0)
+  ref : ∀ j, a j * p j = 1
+  large : ∀ j, 2 * p j ≤ L j
+  far : Tendsto (fun j => a j * L j) atTop atTop
+  spos : 0 < s
+  Cpos : 0 ≤ C
+  lower : ∀ j, s * (a j * L j)^2 ≤ mixedCost (B j) (p j) (L j)
+  upper : ∀ j q, 0 < q → q ≤ p j → innerCost (B j) q (p j-q+L j) ≤ C
+
+section Scale
+
+variable {B : ℕ → ℕ → ℕ → ℝ} {a : ℕ → ℝ} {p L : ℕ → ℕ} {s C : ℝ}
+
+private theorem ScaleData.length (h : ScaleData B a p L s C) (j : ℕ) : 0 < L j := by
+  have h0 : p j ≠ 0 := fun h0 => by simpa [h0] using h.ref j
+  have := h.large j
+  omega
+
+private theorem ScaleData.reference (h : ScaleData B a p L s C)
+    {q : ℕ → ℕ} {d : ℝ} (hd : 0 < d) (hle : ∀ j, q j ≤ p j)
+    (hq : Tendsto (fun j => a j * q j) atTop (𝓝 d)) :
+    ∀ᶠ j in atTop, 0 < q j ∧ q j ≤ p j ∧ (p j:ℝ)/q j ≤ 2/d ∧
+      0 ≤ mixedCost (B j) (q j) (p j-q j+L j) := by
+  have hdiv := (tendsto_const_nhds (x := (1:ℝ))).div hq hd.ne'
+  have hdiv' : (1:ℝ)/d < 2/d := div_lt_div_of_pos_right (by norm_num) hd
+  have hmul : Tendsto (fun j => s * (a j * L j)^2) atTop atTop := by
+    simp only [pow_two]
+    exact Tendsto.const_mul_atTop h.spos (h.far.atTop_mul_atTop₀ h.far)
+  filter_upwards [hq.eventually_const_lt hd,
+    hdiv.eventually_lt_const hdiv', hmul.eventually_gt_atTop (4 * (2/d)^2 * C)]
+    with j hq0 hq2 hq3
+  have ha := h.pos j
+  have hp := h.ref j
+  have hqj : 0 < q j := by
+    by_contra! hx
+    simp [Nat.eq_zero_of_le_zero hx] at hq0
+  have hqp := hle j
+  have hratio : (p j:ℝ)/q j ≤ 2/d := by
+    change (1:ℝ)/(a j*q j) < 2/d at hq2
+    rw [← hp, mul_div_mul_left _ _ ha.ne'] at hq2
+    exact hq2.le
+  refine ⟨hqj,hqp,hratio,?_⟩
+  by_contra! hneg
+  have hL : 2*(p j:ℝ) ≤ L j := by exact_mod_cast h.large j
+  have hcoe : 0 ≤ (L j:ℝ)^2 - 4*(p j:ℝ)^2 := by
+    linarith only [pow_le_pow_left₀ (by positivity) hL 2]
+  have hk := mul_nonpos_of_nonneg_of_nonpos hcoe
+    (div_nonpos_of_nonpos_of_nonneg hneg.le (by positivity : 0 ≤ ((p j-q j+L j:ℕ):ℝ)^2))
+  have hu := change_reference (h.concave j) hqj hqp (h.large j)
+  have ht := mul_le_mul_of_nonneg_left (h.upper j _ hqj hqp)
+    (by positivity : (0:ℝ) ≤ 4*((p j:ℝ)/q j)^2)
+  have hv := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hratio 2) h.Cpos
+  linarith only [hu,ht,hv,hk,hq3,h.lower j]
+
+private theorem zero_window (L : ℕ) : Window L (fun _ _ => 0) := by
+  constructor
+  · intro k hk i j l hi hj hl
+    simp
+  · intro i hi k j l hk hj hl
+    simp
+  all_goals simp
+
+private theorem ScaleData.makeWindow (h : ScaleData B a p L s C)
+    {q : ℕ → ℕ} {d : ℝ} (hd : 0 < d) (hle : ∀ j, q j ≤ p j)
+    (hq : Tendsto (fun j => a j * q j) atTop (𝓝 d)) :
+    ∃ f : ℕ → ℕ → ℕ → ℝ,
+      (∀ j, Window (p j-q j+L j) (f j)) ∧
+      (∀ j, f j (p j) (p j) ≤ 4*C*(1+2/d)^2) ∧
+      ∀ᶠ j in atTop, f j = shiftedSecant (B j) (q j) (p j-q j+L j) := by
+  classical
+  let H j := p j-q j+L j
+  let P j := 0 < q j ∧ q j ≤ p j ∧ (p j:ℝ)/q j ≤ 2/d ∧
+    0 ≤ mixedCost (B j) (q j) (H j)
+  let f j := if P j then shiftedSecant (B j) (q j) (H j) else fun _ _ => 0
+  have hw (j : ℕ) : Window (H j) (f j) := by
+    have hpos := h.length j
+    by_cases hj : P j
+    · simp only [f, ite_eq_left hj]
+      have he : q j + H j = p j + L j := by unfold H; have := hj.2.1; omega
+      exact secant_window (he.symm ▸ h.concave j) (by unfold H; omega) hj.2.2.2
+    · simp only [f, ite_eq_right hj]
+      exact zero_window _
+  refine ⟨f,hw,?_,?_⟩
+  · intro j
+    have hC := h.Cpos
+    by_cases hj : P j
+    · have hL := h.large j
+      have hqp := hj.2.1
+      have hp : p j ≤ H j := by unfold H; omega
+      have hqj := hj.1
+      have hqpos : (q j:ℝ) ≠ 0 := by exact_mod_cast hqj.ne'
+      have h1 : f j (q j) (q j) ≤ C := by
+        simp only [f, ite_eq_left hj, secant_inner]
+        exact h.upper j _ hqj hqp
+      have h2 : ((q j:ℝ)+p j)/q j ≤ 1+2/d := by
+        rw [add_div, div_self hqpos]
+        exact add_le_add_right hj.2.2.1 _
+      apply ((hw j).bound hqj (by unfold H; omega) hp hp).trans
+      rw [← pow_two]
+      exact mul_le_mul (mul_le_mul_of_nonneg_left h1 (by norm_num))
+        (pow_le_pow_left₀ (by positivity) h2 2) (by positivity) (by positivity)
+    · simp only [f, ite_eq_right hj]
+      positivity
+  · filter_upwards [h.reference hd hle hq] with j hj
+    exact ite_eq_left (show P j from hj)
+
+/-- Countably many reference lengths can be used on the same
+subsequence. The common observation grid is set by p, which need not
+be the reference of any of the windows. -/
+private theorem simultaneous_window {f : ℕ → ℕ → ℕ → ℕ → ℝ}
+    {H : ℕ → ℕ → ℕ} {D : ℕ → ℝ}
+    (hw : ∀ m j, Window (H m j) (f m j)) (ha : ∀ j, 0 < a j)
+    (hz : Tendsto a atTop (𝓝 0)) (hp : ∀ j, a j * p j = 1)
+    (hL : ∀ m j, 2*p j ≤ H m j)
+    (hmax : ∀ m, Tendsto (fun j => a j * H m j) atTop atTop)
+    (hd : ∀ m j, f m j (p j) (p j) ≤ D m) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ m, ∃ F : ℝ → ℝ → ℝ,
+      ∀ x y, 0 < x → 0 < y → ∀ l t : ℕ → ℕ,
+      Tendsto (fun j => a (φ j) * l j) atTop (𝓝 x) →
+      Tendsto (fun j => a (φ j) * t j) atTop (𝓝 y) →
+      Tendsto (fun j => f m (φ j) (l j) (t j)) atTop (𝓝 (F x y)) := by
+  have hpos (m j : ℕ) : 0 < H m j := by
+    have h0 : p j ≠ 0 := fun h0 => by simpa [h0] using hp j
+    have := hL m j
+    omega
+  let b m j := envelope (f m j) (H m j)
+  have hg (m j : ℕ) : Growth (b m j) := (hw m j).growth (hpos m j)
+  have hu (m j : ℕ) : b m j (p j) (p j) ≤ 4*D m :=
+    ((hw m j).test (hpos m j) (hL m j)).trans
+      (mul_le_mul_of_nonneg_left (hd m j) (by norm_num))
+  have hdp (m : ℕ) : 0 ≤ 4 * D m := ((hg m 0).nonneg _ _).trans (hu m 0)
+  let V (r : ℕ × TestSide × TestSide) := 4 * D r.1 *
+    ((1 + side r.2.1) * (1 + side r.2.2))
+  let z (j : ℕ) (r : ℕ × TestSide × TestSide) :=
+    b r.1 j (stepIndex (a j) r.2.1) (stepIndex (a j) r.2.2)
+  have hbound (j : ℕ) (q : TestSide) : a j * stepIndex (a j) q ≤ side q := by
+    rw [mul_comm]
+    exact (le_div_iff₀ (ha j)).mp (Nat.floor_le (div_pos (side_pos q) (ha j)).le)
+  have hmem (j : ℕ) : z j ∈ Set.univ.pi (fun r => Set.Icc 0 (V r)) := by
+    intro r _
+    have hge := (ha j).le
+    refine ⟨(hg _ _).nonneg _ _,((hg r.1 j).control (hp j) (hu r.1 j) _ _).trans ?_⟩
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul (add_le_add_right (hbound j r.2.1) _) (add_le_add_right (hbound j r.2.2) _)
+        (by positivity) (add_nonneg zero_le_one (side_pos _).le)) (hdp r.1)
+  have hs : IsCompact (Set.univ.pi (fun r => Set.Icc 0 (V r))) :=
+    isCompact_univ_pi fun _ => isCompact_Icc
+  obtain ⟨g,hg',φ,hφ,ht⟩ := hs.isSeqCompact hmem
+  refine ⟨φ,hφ,?_⟩
+  intro m
+  have ha' (j : ℕ) : 0 < (a ∘ φ) j := ha _
+  have hz' : Tendsto (a ∘ φ) atTop (𝓝 0) := hz.comp hφ.tendsto_atTop
+  have hm := (hmax m).comp hφ.tendsto_atTop
+  obtain ⟨F,hF⟩ := extend_tests (f := b m ∘ φ) (g := fun q => g (m,q))
+    (fun j => hg m _) ha' hz' (hdp m) (fun q => hg' (m,q) (Set.mem_univ _))
+    (fun q => tendsto_pi_nhds.mp ht (m,q))
+  refine ⟨F,?_⟩
+  intro x y hx hy l t hl ht'
+  exact Window.limit (f := f m ∘ φ) (L := H m ∘ φ)
+    (fun j => hw m _) (fun j => hpos m _) ha' hm hl ht' (hF x y hx hy l t hl ht')
+
+/-- Convergence under any physical rounding beyond a threshold d.
+All variables here are full lengths, including the reference. -/
+def Beyond (B : ℕ → ℕ → ℕ → ℝ) (a : ℕ → ℝ) (p L : ℕ → ℕ)
+    (d : ℝ) (F : ℝ → ℝ → ℝ) : Prop :=
+  ∀ x y, d < x → d < y → ∀ l t : ℕ → ℕ,
+    Tendsto (fun j => a j * l j) atTop (𝓝 x) →
+    Tendsto (fun j => a j * t j) atTop (𝓝 y) →
+    Tendsto (fun j => secantCost (B j) (p j) (L j) (l j) (t j))
+      atTop (𝓝 (F x y))
+
+private theorem limit_offset {q l : ℕ → ℕ} {d x : ℝ}
+    (ha : ∀ j, 0 < a j) (hq : Tendsto (fun j => a j * q j) atTop (𝓝 d))
+    (hx : d < x) (hl : Tendsto (fun j => a j * l j) atTop (𝓝 x)) :
+    (∀ᶠ j in atTop, q j ≤ l j) ∧
+    Tendsto (fun j => a j * ((l j-q j:ℕ):ℝ)) atTop (𝓝 (x-d)) := by
+  have h0 := (hq.eventually_lt hl hx).mono
+    (fun j h => Nat.cast_le.mp (le_of_mul_le_mul_left h.le (ha j)))
+  refine ⟨h0,(hl.sub hq).congr' ?_⟩
+  filter_upwards [h0] with j hj
+  rw [Nat.cast_sub hj, mul_sub]
+
+private theorem beyond_of_window {f : ℕ → ℕ → ℕ → ℝ} {F : ℝ → ℝ → ℝ} {d : ℝ}
+    (ha : ∀ j, 0 < a j) (hq : Tendsto (fun j => a j * p j) atTop (𝓝 d))
+    (he : ∀ᶠ j in atTop, f j = shiftedSecant (B j) (p j) (L j))
+    (hF : ∀ x y, 0 < x → 0 < y → ∀ l t : ℕ → ℕ,
+      Tendsto (fun j => a j * l j) atTop (𝓝 x) →
+      Tendsto (fun j => a j * t j) atTop (𝓝 y) →
+      Tendsto (fun j => f j (l j) (t j)) atTop (𝓝 (F x y))) :
+    Beyond B a p L d (fun x y => F (x-d) (y-d)) := by
+  intro x y hx hy l t hl ht
+  obtain ⟨hl0,hl1⟩ := limit_offset ha hq hx hl
+  obtain ⟨ht0,ht1⟩ := limit_offset ha hq hy ht
+  apply (hF _ _ (sub_pos.mpr hx) (sub_pos.mpr hy) _ _ hl1 ht1).congr'
+  filter_upwards [hl0,ht0,he] with j hj hk hu
+  simp only [hu, shiftedSecant, Nat.add_sub_of_le hj, Nat.add_sub_of_le hk]
+
+private def scale (m : ℕ) : ℝ := 1 / ((m:ℝ)+1)
+
+private theorem scale_pos (m : ℕ) : 0 < scale m := by unfold scale; positivity
+
+private theorem scale_le (m : ℕ) : scale m ≤ 1 := by
+  unfold scale
+  rw [div_le_iff₀ (by positivity)]
+  simp
+
+private theorem scale_zero : Tendsto scale atTop (𝓝 0) :=
+  tendsto_one_div_add_atTop_nhds_zero_nat
+
+private theorem ScaleData.gather (h : ScaleData B a p L s C) :
+    ∃ (φ : ℕ → ℕ) (F : ℕ → ℝ → ℝ → ℝ),
+      StrictMono φ ∧
+      Beyond (B ∘ φ) (a ∘ φ) (p ∘ φ) (L ∘ φ) 1 (fun x y => F 0 (x-1) (y-1)) ∧
+      SlopeBounds (F 0) s ∧ F 0 1 1 ≤ C ∧
+      ∀ m, SlopeBounds (F m) 0 ∧ ∃ q H : ℕ → ℕ,
+        Beyond (B ∘ φ) (a ∘ φ) q H (scale m)
+          (fun x y => F m (x-scale m) (y-scale m)) := by
+  let q (m j : ℕ) := ⌊scale m / a j⌋₊
+  let H (m j : ℕ) := p j - q m j + L j
+  have hq (m : ℕ) : Tendsto (fun j => a j * q m j) atTop (𝓝 (scale m)) :=
+    mesh_limit h.pos h.zero _ (scale_pos m)
+  have hle (m j : ℕ) : q m j ≤ p j := by
+    have ht : a j * q m j ≤ scale m := by
+      rw [mul_comm]
+      exact (le_div_iff₀ (h.pos j)).mp (Nat.floor_le (div_pos (scale_pos m) (h.pos j)).le)
+    exact Nat.cast_le.mp (le_of_mul_le_mul_left ((ht.trans (scale_le m)).trans
+      (h.ref j).ge) (h.pos j))
+  have hq0 (j : ℕ) : q 0 j = p j := by
+    have hh : (1 : ℝ)/a j = p j := by
+      rw [div_eq_iff (h.pos j).ne', mul_comm]
+      exact (h.ref j).symm
+    simp [q,scale,hh]
+  choose f hw hu he using fun m : ℕ => h.makeWindow (scale_pos m) (hle m) (hq m)
+  have hlen (m j : ℕ) : 2*p j ≤ H m j :=
+    (h.large j).trans (Nat.le_add_left _ _)
+  have hpos (m j : ℕ) : 0 < H m j :=
+    (h.length j).trans_le (Nat.le_add_left _ _)
+  have hmax (m : ℕ) : Tendsto (fun j => a j * H m j) atTop atTop :=
+    tendsto_atTop_mono (fun j => mul_le_mul_of_nonneg_left
+      (Nat.cast_le.mpr (Nat.le_add_left _ _)) (h.pos j).le) h.far
+  obtain ⟨φ,hφ,hF⟩ := simultaneous_window (H := H) hw h.pos h.zero h.ref hlen hmax hu
+  choose F ht using hF
+  have ha' (j : ℕ) : 0 < (a ∘ φ) j := h.pos _
+  have hz' : Tendsto (a ∘ φ) atTop (𝓝 0) := h.zero.comp hφ.tendsto_atTop
+  have h0 : ∀ᶠ j in atTop, (f 0 ∘ φ) j =
+      shiftedSecant ((B ∘ φ) j) ((p ∘ φ) j) ((L ∘ φ) j) := by
+    filter_upwards [hφ.tendsto_atTop.eventually (he 0)] with j hj
+    simpa only [Function.comp_apply,hq0,Nat.sub_self,zero_add] using hj
+  have h1 : Tendsto (fun j => (a ∘ φ) j * (p ∘ φ) j) atTop (𝓝 1) :=
+    tendsto_const_nhds.congr fun j => (h.ref (φ j)).symm
+  have hsec := beyond_of_window (B := B ∘ φ) (L := L ∘ φ) (p := p ∘ φ)
+    (f := f 0 ∘ φ) ha' h1 h0 (ht 0)
+  refine ⟨φ,F,hφ,hsec,?_,?_,?_⟩
+  · have hw' (j : ℕ) : Window ((L ∘ φ) j)
+        (shiftedSecant ((B ∘ φ) j) ((p ∘ φ) j) ((L ∘ φ) j)) :=
+      secant_window (h.concave _) (h.length _)
+        ((mul_nonneg h.spos.le (sq_nonneg _)).trans (h.lower _))
+    apply Window.bounds hw' (fun _ => h.length _) ha' hz' (h.far.comp hφ.tendsto_atTop)
+    · intro j
+      simp only [Function.comp_apply]
+      rw [secant_outer _ _ (h.length (φ j))]
+      exact h.lower _
+    · intro x y hx hy l t hl ht'
+      apply (ht 0 x y hx hy l t hl ht').congr'
+      filter_upwards [h0] with j hj
+      rw [← hj]
+      rfl
+  · apply le_of_tendsto (ht 0 1 1 zero_lt_one zero_lt_one (p ∘ φ) (p ∘ φ) h1 h1)
+    filter_upwards [h0] with j hj
+    change (f 0 ∘ φ) j ((p ∘ φ) j) ((p ∘ φ) j) ≤ C
+    rw [hj, secant_inner]
+    have hne : p (φ j) ≠ 0 := fun h0 => by simpa [h0] using h.ref (φ j)
+    simpa only [Function.comp_apply,Nat.sub_self,zero_add] using
+      h.upper (φ j) (p (φ j)) (Nat.pos_of_ne_zero hne) le_rfl
+  · intro m
+    refine ⟨?_,q m ∘ φ,H m ∘ φ,?_⟩
+    · apply Window.bounds (f := f m ∘ φ) (L := H m ∘ φ) (fun j => hw m _)
+        (fun j => hpos m _) ha' hz' ((hmax m).comp hφ.tendsto_atTop) _ (ht m)
+      intro j
+      rw [zero_mul]
+      exact (hw m (φ j)).corner
+    · apply beyond_of_window (f := f m ∘ φ) ha' ((hq m).comp hφ.tendsto_atTop) _ (ht m)
+      exact hφ.tendsto_atTop.eventually (he m)
+
+private theorem two_planes (B : ℕ → ℕ → ℕ → ℝ) (a : ℕ → ℝ)
+    (p L q H : ℕ → ℕ) (ha : ∀ j, 0 < a j) :
+    ∃ u v w : ℕ → ℝ, ∀ j i k,
+      secantCost (B j) (p j) (L j) i k - secantCost (B j) (q j) (H j) i k =
+      u j * (a j*i) + v j * (a j*k) + w j := by
+  let first (j x t : ℕ) := (B j (x+t) x - B j x x)/t
+  let second (j x t : ℕ) := (B j x (x+t) - B j x x)/t
+  let corner (j x t : ℕ) := (first j x t + second j x t)*x - B j x x
+  refine ⟨fun j => (first j (q j) (H j) - first j (p j) (L j))/a j,
+    fun j => (second j (q j) (H j) - second j (p j) (L j))/a j,
+    fun j => corner j (p j) (L j) - corner j (q j) (H j), ?_⟩
+  intro j i k
+  have hc (x y : ℝ) : x/a j * (a j*y) = x*y := by
+    rw [← mul_assoc, div_mul_cancel₀ _ (ha j).ne']
+  rw [hc,hc]
+  simp only [corner, first, second, secantCost]
+  ring
+
+private theorem Beyond.extend {F G : ℝ → ℝ → ℝ} {q H : ℕ → ℕ} {d : ℝ}
+    (hF : Beyond B a p L 1 F) (hG : Beyond B a q H d G)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0)) (hd : d ≤ 1) :
+    ∃ u v w : ℝ, Beyond B a p L d (fun x y => G x y + (u*x + v*y + w)) := by
+  let grid j (x : ℝ) := ⌊x/a j⌋₊
+  let g j (x : ℝ) := a j * grid j x
+  have hg (x : ℝ) (hx : 1 < x) : Tendsto (fun j => g j x) atTop (𝓝 x) :=
+    mesh_limit ha hz x (zero_lt_one.trans hx)
+  obtain ⟨u,v,w,he⟩ := two_planes B a p L q H ha
+  have hlim (x y : ℝ) (hx : 1 < x) (hy : 1 < y) :
+      Tendsto (fun j => u j * g j x + v j * g j y + w j) atTop (𝓝 (F x y - G x y)) := by
+    have ht := (hF x y hx hy _ _ (hg x hx) (hg y hy)).sub
+      (hG x y (hd.trans_lt hx) (hd.trans_lt hy) _ _ (hg x hx) (hg y hy))
+    exact ht.congr fun j => he j _ _
+  obtain ⟨U,V,W,hu,hv,hw,_⟩ :=
+    plane_limit (A := fun x y => F x y - G x y) (u := u) (v := v) (w := w) hg hlim
+  refine ⟨U,V,W,?_⟩
+  intro x y hx hy l t hl ht
+  apply ((hG x y hx hy l t hl ht).add (((hu.mul hl).add (hv.mul ht)).add hw)).congr'
+  filter_upwards with j
+  rw [← he j (l j) (t j)]
+  ring
+
+private theorem Beyond.agree {F G : ℝ → ℝ → ℝ} {d r : ℝ}
+    (hF : Beyond B a p L d F) (hG : Beyond B a p L r G)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
+    (hdx : d < x) (hdy : d < y) (hrx : r < x) (hry : r < y) :
+    F x y = G x y :=
+  tendsto_nhds_unique (hF x y hdx hdy _ _ (mesh_limit ha hz x hx) (mesh_limit ha hz y hy))
+    (hG x y hrx hry _ _ (mesh_limit ha hz x hx) (mesh_limit ha hz y hy))
+
+private theorem SlopeBounds.swap {F : ℝ → ℝ → ℝ} (h : SlopeBounds F s) :
+    SlopeBounds (fun x y => F y x) s := by
+  refine ⟨?_, fun x x' y hx hxx hy => h.2.2 y x x' hy hx hxx,
+    fun x y y' hx hy hyy => h.2.1 y y' x hy hyy hx⟩
+  intro x y hx hy
+  rw [mul_right_comm]
+  exact h.1 y x hy hx
+
+private theorem SlopeBounds.both {F : ℝ → ℝ → ℝ} {τ : ℝ}
+    (h : SlopeBounds F s) (hr : Rate F τ) : Rate (fun x y => F y x) τ := by
+  obtain ⟨τ',_,ht⟩ := ratio_limit h.swap
+  have h1 := hr.1.comp tendsto_atTop_diagonal
+  have h2 := ht.1.comp tendsto_atTop_diagonal
+  have he : τ = τ' := tendsto_nhds_unique h1 h2
+  exact he.symm ▸ ht
+
+private theorem fill_rate {A F : ℝ → ℝ → ℝ} {τ : ℝ}
+    (ht : Rate F τ)
+    (he : ∀ x y, 1 < x → 1 < y → A x y = F (x-1) (y-1))
+    (hm : ∀ m, ∃ (G : ℝ → ℝ → ℝ) (u v w : ℝ), SlopeBounds G 0 ∧
+      ∀ x y, scale m < x → scale m < y →
+      A x y = G (x-scale m) (y-scale m) + (u*x + v*y + w)) :
+    PhysicalRate A 0 τ := by
+  have hr : PhysicalRate (fun x y => F (x-1) (y-1)) 1 τ := by
+    apply shift_rate
+    simpa using ht
+  obtain ⟨hj,V,hv,hτ⟩ := hr
+  have hfixed (x : ℝ) : ∃ z, 0 < x →
+      Tendsto (fun y => A x y / y) atTop (𝓝 z) := by
+    by_cases hx : 0 < x
+    · obtain ⟨m,hxm⟩ := (scale_zero.eventually_lt_const hx).exists
+      obtain ⟨G,u,v,w,hG,hA⟩ := hm m
+      obtain ⟨t,_,hgr⟩ := ratio_limit hG
+      have hgr' : PhysicalRate (fun x y => G (x-scale m) (y-scale m)) (scale m) t := by
+        apply shift_rate
+        simpa using hgr
+      obtain ⟨_,U,hu,_⟩ := hgr'
+      refine ⟨U x + v,fun _ => ?_⟩
+      have hz : Tendsto (fun y => (u*x+w)/y) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop tendsto_id
+      have hb := ((hu x hxm).add hz).add_const v
+      rw [add_zero] at hb
+      apply hb.congr'
+      filter_upwards [eventually_gt_atTop (scale m)] with y hy
+      have hne := (lt_trans (scale_pos m) hy).ne'
+      rw [hA x y hxm hy]
+      field_simp
+      ring
+    · exact ⟨0,fun h => (hx h).elim⟩
+  choose U hu using hfixed
+  refine ⟨hj.congr' ?_,U,hu,hτ.congr' ?_⟩
+  · filter_upwards [eventually_ge_atTop ((2,2) : ℝ × ℝ)] with z hz
+    rw [he z.1 z.2 (lt_of_lt_of_le (by norm_num) hz.1) (lt_of_lt_of_le (by norm_num) hz.2)]
+  · filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    have hh : Tendsto (fun y => A x y / y) atTop (𝓝 (V x)) := by
+      apply (hv x hx).congr'
+      filter_upwards [eventually_gt_atTop (1 : ℝ)] with y hy
+      rw [he x y hx hy]
+    rw [tendsto_nhds_unique hh (hu x (zero_lt_one.trans hx))]
+
+/-- At each cutoff use the same far side p+L. A single mixed lower
+bound there, and upper tests up to p, give convergence at every positive
+physical size in one fixed affine scheme. Both iterated coefficients
+and the joint one agree. -/
+theorem all_sizes_of_inner
+    (hc : ∀ j, ConcaveTo (B j) (p j + L j))
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : ∀ j, a j * p j = 1) (hL : ∀ j, 2 * p j ≤ L j)
+    (hmax : Tendsto (fun j => a j * L j) atTop atTop)
+    (hs : 0 < s) (hC : 0 ≤ C)
+    (hlow : ∀ j, s * (a j * L j)^2 ≤ mixedCost (B j) (p j) (L j))
+    (hup : ∀ j q, 0 < q → q ≤ p j → innerCost (B j) q (p j-q+L j) ≤ C) :
+    ∃ (φ : ℕ → ℕ) (A : ℝ → ℝ → ℝ) (τ : ℝ), StrictMono φ ∧
+      Beyond (B ∘ φ) (a ∘ φ) (p ∘ φ) (L ∘ φ) 0 A ∧
+      0 < τ ∧ s ≤ τ ∧ τ ≤ C ∧ PhysicalRate A 0 τ ∧ PhysicalRate (fun x y => A y x) 0 τ ∧
+      ∀ x y, 1 < x → 1 < y → s * (x-1) * (y-1) ≤ A x y := by
+  have h : ScaleData B a p L s C := ⟨hc,ha,hz,hp,hL,hmax,hs,hC,hlow,hup⟩
+  obtain ⟨φ,F,hφ,hsec,hb,h1,hg⟩ := h.gather
+  have ha' (j : ℕ) : 0 < (a ∘ φ) j := ha _
+  have hz' : Tendsto (a ∘ φ) atTop (𝓝 0) := hz.comp hφ.tendsto_atTop
+  have hsmall (m : ℕ) : ∃ u v w : ℝ,
+      Beyond (B ∘ φ) (a ∘ φ) (p ∘ φ) (L ∘ φ) (scale m)
+        (fun x y => F m (x-scale m) (y-scale m) + (u*x + v*y + w)) := by
+    obtain ⟨q,H,hq⟩ := (hg m).2
+    exact hsec.extend hq ha' hz' (scale_le m)
+  choose u v w hu using hsmall
+  have hchoice (x y : ℝ) : ∃ m, 0 < x → 0 < y → scale m < x ∧ scale m < y := by
+    by_cases hx : 0 < x
+    · by_cases hy : 0 < y
+      · obtain ⟨m,hm⟩ := (scale_zero.eventually_lt_const (lt_min hx hy)).exists
+        exact ⟨m,fun _ _ => lt_min_iff.mp hm⟩
+      · exact ⟨0,fun _ h => (hy h).elim⟩
+    · exact ⟨0,fun h => (hx h).elim⟩
+  choose m hm using hchoice
+  let J (k : ℕ) (x y : ℝ) := F k (x-scale k) (y-scale k) + (u k*x + v k*y + w k)
+  let A (x y : ℝ) := J (m x y) x y
+  have hA : Beyond (B ∘ φ) (a ∘ φ) (p ∘ φ) (L ∘ φ) 0 A := by
+    intro x y hx hy
+    exact hu _ x y (hm x y hx hy).1 (hm x y hx hy).2
+  have he (x y : ℝ) (hx : 1 < x) (hy : 1 < y) :
+      A x y = F 0 (x-1) (y-1) :=
+    hA.agree hsec ha' hz' (zero_lt_one.trans hx) (zero_lt_one.trans hy)
+      (zero_lt_one.trans hx) (zero_lt_one.trans hy) hx hy
+  have he' (k : ℕ) (x y : ℝ) (hx : scale k < x) (hy : scale k < y) :
+      A x y = J k x y :=
+    hA.agree (hu k) ha' hz' ((scale_pos k).trans hx) ((scale_pos k).trans hy)
+      ((scale_pos k).trans hx) ((scale_pos k).trans hy) hx hy
+  obtain ⟨τ,hτ,hr⟩ := ratio_limit hb
+  refine ⟨φ,A,τ,hφ,hA,hs.trans_le hτ,hτ,(rate_bound_one hb hr).trans h1,
+    fill_rate hr he ?_,fill_rate (hb.both hr) (fun x y hx hy => he y x hy hx) ?_,?_⟩
+  · exact fun k => ⟨F k,u k,v k,w k,(hg k).1,he' k⟩
+  · intro k
+    refine ⟨fun x y => F k y x,v k,u k,w k,(hg k).1.swap,?_⟩
+    intro x y hx hy
+    rw [he' k y x hy hx]
+    unfold J
+    ring
+  · intro x y hx hy
+    rw [he x y hx hy, mul_right_comm]
+    exact hb.1 _ _ (sub_pos.mpr hx) (sub_pos.mpr hy)
+
+end Scale
+
+/-- The upper tests through the reference and a single outer lower test
+give the full positive quadrant for the fundamental Wilson loop in even
+periodic limit states. -/
+theorem all_sizes_wilson {N : ℕ} [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)} {β a : ℕ → ℝ}
+    {p L : ℕ → ℕ} {s C : ℝ}
+    (hP : ∀ j, IsEvenPeriodicLimit N (β j) (P j)) (hβ : ∀ j, 0 < β j)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : ∀ j, a j * p j = 1) (hL : ∀ j, 2 * p j ≤ L j)
+    (hmax : Tendsto (fun j => a j * L j) atTop atTop)
+    (hs : 0 < s) (hC : 0 ≤ C)
+    (hlow : ∀ j, s * (a j * L j)^2 ≤ mixedCost (cost (P j) μ ν) (p j) (L j))
+    (hup : ∀ j q, 0 < q → q ≤ p j →
+      innerCost (cost (P j) μ ν) q (p j-q+L j) ≤ C) :
+    ∃ (φ : ℕ → ℕ) (A : ℝ → ℝ → ℝ) (τ : ℝ), StrictMono φ ∧
+      Beyond (fun j => cost (P (φ j)) μ ν) (a ∘ φ) (p ∘ φ) (L ∘ φ) 0 A ∧
+      0 < τ ∧ s ≤ τ ∧ τ ≤ C ∧ PhysicalRate A 0 τ ∧ PhysicalRate (fun x y => A y x) 0 τ ∧
+      ∀ x y, 1 < x → 1 < y → s * (x-1) * (y-1) ≤ A x y := by
+  refine all_sizes_of_inner (B := fun j => cost (P j) μ ν) (fun j => ?_)
+    ha hz hp hL hmax hs hC hlow hup
+  constructor
+  · exact fun y _ x _ => cost_concave (hP j) (hβ j) hμν y x
+  · intro x _ y _
+    simp only [cost_swap (P := P j) (μ := μ) (ν := ν)]
+    exact cost_concave (hP j) (hβ j) hμν.symm x y
+
+/-- The same theorem with only finite Wilson integrals. All thresholds
+are tested within the two in-plane periods, with no wrapping. -/
+theorem all_sizes_torus (N : ℕ) [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {Q : ℕ → Fin 4 → ℕ} [∀ j i, NeZero (Q j i)]
+    {β a : ℕ → ℝ} {p L : ℕ → ℕ} {s C : ℝ}
+    (he : ∀ j, Even (Q j μ)) (he' : ∀ j, Even (Q j ν))
+    (hm : ∀ j, p j + L j < Q j μ) (hn : ∀ j, p j + L j < Q j ν)
+    (hβ : ∀ j, 0 < β j) (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : ∀ j, a j * p j = 1) (hL : ∀ j, 2 * p j ≤ L j)
+    (hmax : Tendsto (fun j => a j * L j) atTop atTop)
+    (hs : 0 < s) (hC : 0 ≤ C)
+    (hlow : ∀ j, s * (a j * L j)^2 ≤ mixedCost (boxCost N (Q j) (β j) μ ν) (p j) (L j))
+    (hup : ∀ j q, 0 < q → q ≤ p j →
+      innerCost (boxCost N (Q j) (β j) μ ν) q (p j-q+L j) ≤ C) :
+    ∃ (φ : ℕ → ℕ) (A : ℝ → ℝ → ℝ) (τ : ℝ), StrictMono φ ∧
+      Beyond (fun j => boxCost N (Q (φ j)) (β (φ j)) μ ν) (a ∘ φ) (p ∘ φ) (L ∘ φ) 0 A ∧
+      0 < τ ∧ s ≤ τ ∧ τ ≤ C ∧ PhysicalRate A 0 τ ∧ PhysicalRate (fun x y => A y x) 0 τ ∧
+      ∀ x y, 1 < x → 1 < y → s * (x-1) * (y-1) ≤ A x y := by
+  refine all_sizes_of_inner (B := fun j => boxCost N (Q j) (β j) μ ν) (fun j => ?_)
+    ha hz hp hL hmax hs hC hlow hup
+  have h1 : p j ≠ 0 := fun h0 => by simpa [h0] using hp j
+  have h2 := hL j
+  have h3 := hm j
+  exact boxCost_concave N hμν (hβ j) (he j) (he' j) (by omega) (hm j) (hn j)
+
+/-! ## Selecting a scale by the first failed inner test -/
+
+open Classical in
+/-- Prefix widths with a uniform inner-cost bound and room for the doubled square. -/
+def accepted (A : ℕ → ℕ → ℝ) (R : ℕ) (C : ℝ) : Finset ℕ :=
+  (Finset.range (R+1)).filter (fun p => 3*p ≤ R ∧
+    ∀ q : ℕ, 0 < q → q ≤ p → innerCost A q (R-q) ≤ C)
+
+theorem accepted_nonempty (A : ℕ → ℕ → ℝ) (R : ℕ) (C : ℝ) :
+    (accepted A R C).Nonempty := by
+  refine ⟨0,?_⟩
+  simp only [accepted, Finset.mem_filter, Finset.mem_range]
+  exact ⟨by omega,by omega,fun q h h' => by omega⟩
+
+/-- Largest p with 3p ≤ R before any strictly excessive inner cost.
+The choice zero is allowed when even the first test fails. -/
+def selectedWidth (A : ℕ → ℕ → ℝ) (R : ℕ) (C : ℝ) : ℕ :=
+  (accepted A R C).max' (accepted_nonempty A R C)
+
+theorem selectedWidth_spec (A : ℕ → ℕ → ℝ) (R : ℕ) (C : ℝ) (k : ℕ) :
+    k ≤ selectedWidth A R C ↔ 3*k ≤ R ∧
+      ∀ q : ℕ, 0 < q → q ≤ k → innerCost A q (R-q) ≤ C := by
+  have hm : selectedWidth A R C ∈ accepted A R C := Finset.max'_mem _ _
+  simp only [accepted, Finset.mem_filter, Finset.mem_range] at hm
+  constructor
+  · intro hk
+    exact ⟨by omega, fun q h h' => hm.2.2 q h (h'.trans hk)⟩
+  · intro hk
+    apply Finset.le_max'
+    simp only [accepted, Finset.mem_filter, Finset.mem_range]
+    exact ⟨by omega,hk⟩
+
+/-- A threshold chosen from finite Wilson data automatically enforces
+the upper hypotheses. The one remaining cost inequality is at the far
+corner. The lattice scale and the physical outer side must both grow. -/
+theorem selected_torus (N : ℕ) [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {Q : ℕ → Fin 4 → ℕ} [∀ j i, NeZero (Q j i)]
+    {β a : ℕ → ℝ} {p R : ℕ → ℕ} {s C : ℝ}
+    (he : ∀ j, Even (Q j μ)) (he' : ∀ j, Even (Q j ν))
+    (hm : ∀ j, R j < Q j μ) (hn : ∀ j, R j < Q j ν)
+    (hβ : ∀ j, 0 < β j) (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : ∀ j, a j * p j = 1)
+    (hsel : ∀ j, p j = selectedWidth (boxCost N (Q j) (β j) μ ν) (R j) C)
+    (hmax : Tendsto (fun j => a j * ((R j-p j:ℕ):ℝ)) atTop atTop)
+    (hs : 0 < s) (hC : 0 ≤ C)
+    (hlow : ∀ j, s * (a j * ((R j-p j:ℕ):ℝ))^2 ≤
+      mixedCost (boxCost N (Q j) (β j) μ ν) (p j) (R j-p j)) :
+    ∃ (φ : ℕ → ℕ) (A : ℝ → ℝ → ℝ) (τ : ℝ), StrictMono φ ∧
+      Beyond (fun j => boxCost N (Q (φ j)) (β (φ j)) μ ν) (a ∘ φ) (p ∘ φ)
+        (fun j => R (φ j)-p (φ j)) 0 A ∧
+      0 < τ ∧ s ≤ τ ∧ τ ≤ C ∧ PhysicalRate A 0 τ ∧ PhysicalRate (fun x y => A y x) 0 τ ∧
+      ∀ x y, 1 < x → 1 < y → s * (x-1) * (y-1) ≤ A x y := by
+  have hh (j : ℕ) := (selectedWidth_spec _ _ _ _).mp (hsel j).le
+  refine all_sizes_torus N hμν (L := fun j => R j-p j) he he' ?_ ?_
+    hβ ha hz hp ?_ hmax hs hC hlow ?_
+  · intro j
+    have := (hh j).1
+    have := hm j
+    omega
+  · intro j
+    have := (hh j).1
+    have := hn j
+    omega
+  · intro j
+    have := (hh j).1
+    omega
+  · intro j q hq hqp
+    have h := (hh j).1
+    rw [show p j-q+(R j-p j) = R j-q by omega]
+    exact (hh j).2 q hq hqp
 end WilsonScreening
