@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ComplexTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
@@ -2327,67 +2328,17 @@ theorem div_nsmul_divPt (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S)
 def torsionHom (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S) (m : ℕ) [NeZero m] :
     (Fin 2 → ZMod m) →+
       torsionAddSubgroup
-        (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar) m where
-  toFun v := ⟨D.divPt2 m ((v 0).val : ℤ) ((v 1).val : ℤ) - D.divPt2 m 0 0, by
-    change m • (D.divPt2 m ((v 0).val : ℤ) ((v 1).val : ℤ) - D.divPt2 m 0 0) = 0
-    apply qbarToComplexPoint_injective A B
-    rw [map_zero, map_nsmul, map_sub, D.qbarToComplexPoint_divPt2, D.qbarToComplexPoint_divPt2]
-    change m • ((ellipticParamAddHom hω₁ τ hA_τ hB_τ) _ -
-        (ellipticParamAddHom hω₁ τ hA_τ hB_τ) _) = 0
-    rw [← map_sub, ← map_nsmul]
-    change ellipticParamPoint hω₁ τ hA_τ hB_τ _ = 0
-    rw [ellipticParamPoint_eq_zero_iff]
-    have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m)
-    refine ⟨((v 0).val : ℤ), ((v 1).val : ℤ), ?_⟩
-    rw [nsmul_eq_mul]
-    field_simp [hm_ne]; ring⟩
-  map_zero' := by
-    apply Subtype.ext
-    change D.divPt2 m ((0 : ZMod m).val : ℤ) ((0 : ZMod m).val : ℤ) - D.divPt2 m 0 0 = 0
-    simp
-  map_add' v w := by
-    apply Subtype.ext
-    apply qbarToComplexPoint_injective A B
-    change qbarToComplexPoint A B (D.divPt2 m (((v + w) 0).val : ℤ) (((v + w) 1).val : ℤ) -
-        D.divPt2 m 0 0) =
-      qbarToComplexPoint A B ((D.divPt2 m ((v 0).val : ℤ) ((v 1).val : ℤ) - D.divPt2 m 0 0) +
-        (D.divPt2 m ((w 0).val : ℤ) ((w 1).val : ℤ) - D.divPt2 m 0 0))
-    simp only [map_add, map_sub, D.qbarToComplexPoint_divPt2]
-    let φ := ellipticParamAddHom hω₁ τ hA_τ hB_τ
-    change φ _ - φ _ = (φ _ - φ _) + (φ _ - φ _)
-    rw [← map_sub, ← map_sub, ← map_sub, ← map_add, ← sub_eq_zero, ← map_sub]
-    change ellipticParamPoint hω₁ τ hA_τ hB_τ _ = 0
-    rw [ellipticParamPoint_eq_zero_iff]
-    have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m)
-    have hmod : ∀ j : Fin 2, ∃ qj : ℤ,
-        (((v + w) j).val : ℤ) - ((v j).val : ℤ) - ((w j).val : ℤ) = (m : ℤ) * qj := by
-      intro j
-      have hdvd : (m : ℤ) ∣ (((v + w) j).val : ℤ) - (((v j).val : ℤ) + ((w j).val : ℤ)) := by
-        refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mp ?_
-        push_cast; simp [Pi.add_apply]
-      obtain ⟨qj, hqj⟩ := hdvd
-      exact ⟨qj, by linarith⟩
-    obtain ⟨q₀, hq₀⟩ := hmod 0
-    obtain ⟨q₁, hq₁⟩ := hmod 1
-    refine ⟨q₀, q₁, ?_⟩
-    have hq₀C : ((((v + w) 0).val : ℤ) : ℂ) - (((v 0).val : ℤ) : ℂ) - (((w 0).val : ℤ) : ℂ) =
-        (m : ℂ) * (q₀ : ℂ) := by exact_mod_cast hq₀
-    have hq₁C : ((((v + w) 1).val : ℤ) : ℂ) - (((v 1).val : ℤ) : ℂ) - (((w 1).val : ℤ) : ℂ) =
-        (m : ℂ) * (q₁ : ℂ) := by exact_mod_cast hq₁
-    field_simp [hm_ne]
-    linear_combination (ω₁ : ℂ) * hq₀C + ((ω₁ : ℂ) * (τ : ℂ)) * hq₁C
+        (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar) m :=
+  torsionHomOfTranslatedDivision (hω₁ := hω₁) (τ := τ) (hA_τ := hA_τ) (hB_τ := hB_τ) (f := qbarToComplexPoint A B) (hf := qbarToComplexPoint_injective A B)
+    m (2 * (D.z_S : ℂ)) (D.divPt2 m) (D.qbarToComplexPoint_divPt2 m)
 
 theorem qbarToComplexPoint_torsionHom (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S)
     (m : ℕ) [NeZero m] (v : Fin 2 → ZMod m) :
     qbarToComplexPoint A B (D.torsionHom m v).1 =
       ellipticParamPoint hω₁ τ hA_τ hB_τ
-        ((((v 0).val : ℂ) * (ω₁ : ℂ) + ((v 1).val : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))) / (m : ℂ)) := by
-  change qbarToComplexPoint A B (D.divPt2 m ((v 0).val : ℤ) ((v 1).val : ℤ) - D.divPt2 m 0 0) = _
-  rw [map_sub, D.qbarToComplexPoint_divPt2, D.qbarToComplexPoint_divPt2]
-  change (ellipticParamAddHom hω₁ τ hA_τ hB_τ) _ - (ellipticParamAddHom hω₁ τ hA_τ hB_τ) _ =
-    (ellipticParamAddHom hω₁ τ hA_τ hB_τ) _
-  rw [← map_sub]
-  congr 1; push_cast; ring
+        ((((v 0).val : ℂ) * (ω₁ : ℂ) + ((v 1).val : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))) / (m : ℂ)) :=
+  map_torsionHomOfTranslatedDivision (hω₁ := hω₁) (τ := τ) (hA_τ := hA_τ) (hB_τ := hB_τ) (f := qbarToComplexPoint A B) (hf := qbarToComplexPoint_injective A B)
+    m (2 * (D.z_S : ℂ)) (D.divPt2 m) (D.qbarToComplexPoint_divPt2 m) v
 
 theorem torsionHom_eq {L' : IntermediateField ℚ ℂ} [NumberField L']
     {S' : (shortWeierstrassCurve (A : L') (B : L')).toAffine.Point}
@@ -2403,138 +2354,42 @@ theorem torsionHom_eq {L' : IntermediateField ℚ ℂ} [NumberField L']
 
 theorem torsionHom_injective (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S)
     (m : ℕ) [NeZero m] :
-    Function.Injective (D.torsionHom m) := by
-  rw [injective_iff_map_eq_zero]
-  intro v hv0
-  have h0C : qbarToComplexPoint A B (D.torsionHom m v).1 = 0 := by
-    rw [hv0]; exact map_zero (qbarToComplexPoint A B)
-  rw [D.qbarToComplexPoint_torsionHom, ellipticParamPoint_eq_zero_iff] at h0C
-  obtain ⟨k₁, k₂, hk⟩ := h0C
-  have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m)
-  have hmul : ((v 0).val : ℂ) * (ω₁ : ℂ) + ((v 1).val : ℂ) * ((ω₁ : ℂ) * (τ : ℂ)) =
-      (m : ℂ) * ((k₁ : ℂ) * (ω₁ : ℂ) + (k₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))) := by
-    have hk' := (div_eq_iff hm_ne).mp hk
-    linear_combination hk'
-  have him := congrArg Complex.im hmul
-  simp only [Complex.add_im, Complex.mul_im, Complex.natCast_im, Complex.natCast_re,
-    Complex.intCast_im, Complex.intCast_re, Complex.ofReal_im, Complex.ofReal_re,
-    mul_zero, zero_mul, add_zero, zero_add] at him
-  have hω₂_im : ω₁ * (τ : ℂ).im ≠ 0 := (mul_pos hω₁ τ.im_pos).ne'
-  have hv₁_R : ((v 1).val : ℝ) = (m : ℝ) * (k₂ : ℝ) :=
-    mul_right_cancel₀ hω₂_im (by linarith)
-  have hv₁_Z : ((v 1).val : ℤ) = (m : ℤ) * k₂ := by exact_mod_cast hv₁_R
-  have hv₁_C : ((v 1).val : ℂ) = (m : ℂ) * (k₂ : ℂ) := by exact_mod_cast hv₁_Z
-  have hv₀_C : ((v 0).val : ℂ) * (ω₁ : ℂ) = (m : ℂ) * (k₁ : ℂ) * (ω₁ : ℂ) := by
-    linear_combination hmul - ((ω₁ : ℂ) * (τ : ℂ)) * hv₁_C
-  have hv₀_Z : ((v 0).val : ℤ) = (m : ℤ) * k₁ := by
-    have hC := mul_right_cancel₀ (Complex.ofReal_ne_zero.mpr hω₁.ne') hv₀_C
-    exact_mod_cast hC
-  ext j
-  fin_cases j <;> dsimp
-  · rw [← ZMod.natCast_zmod_val (v 0)]
-    have : (((v 0).val : ℤ) : ZMod m) = 0 :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mpr ⟨k₁, hv₀_Z⟩
-    simpa using this
-  · rw [← ZMod.natCast_zmod_val (v 1)]
-    have : (((v 1).val : ℤ) : ZMod m) = 0 :=
-      (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mpr ⟨k₂, hv₁_Z⟩
-    simpa using this
+    Function.Injective (D.torsionHom m) :=
+  torsionHom_injective_of_complexImage (hω₁ := hω₁) (τ := τ) (hA_τ := hA_τ) (hB_τ := hB_τ) (f := qbarToComplexPoint A B) m (D.torsionHom m)
+    (D.qbarToComplexPoint_torsionHom m)
 
 theorem div_nsmul_torsionHom (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S)
     {m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂] (hdvd : m₁ ∣ m₂) (v : Fin 2 → ZMod m₂) :
     (m₂ / m₁) • (D.torsionHom m₂ v).1 =
-      (D.torsionHom m₁ (fun j ↦ (v j).cast)).1 := by
-  apply qbarToComplexPoint_injective A B
-  rw [map_nsmul, D.qbarToComplexPoint_torsionHom, D.qbarToComplexPoint_torsionHom,
-    ← ellipticParamPoint_nsmul]
-  let φ := ellipticParamAddHom hω₁ τ hA_τ hB_τ
-  change φ _ = φ _
-  rw [← sub_eq_zero, ← map_sub]
-  change ellipticParamPoint hω₁ τ hA_τ hB_τ _ = 0
-  rw [ellipticParamPoint_eq_zero_iff]
-  have hm₁ : (m₁ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m₁)
-  have hm₂ : (m₂ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m₂)
-  have hmod : ∀ j : Fin 2, ∃ qj : ℤ,
-      ((v j).val : ℤ) - (((v j).cast : ZMod m₁).val : ℤ) = (m₁ : ℤ) * qj := by
-    intro j
-    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ m₁).mp ?_
-    push_cast
-    rw [ZMod.natCast_zmod_val, ZMod.cast_eq_val, ZMod.natCast_val, sub_self]
-  obtain ⟨q₀, hq₀⟩ := hmod 0
-  obtain ⟨q₁, hq₁⟩ := hmod 1
-  refine ⟨q₀, q₁, ?_⟩
-  have hq₀C : ((v 0).val : ℂ) - (((v 0).cast : ZMod m₁).val : ℂ) = (m₁ : ℂ) * (q₀ : ℂ) := by
-    exact_mod_cast hq₀
-  have hq₁C : ((v 1).val : ℂ) - (((v 1).cast : ZMod m₁).val : ℂ) = (m₁ : ℂ) * (q₁ : ℂ) := by
-    exact_mod_cast hq₁
-  rw [Nat.cast_div hdvd hm₁]
-  field_simp [hm₁, hm₂]
-  linear_combination (ω₁ : ℂ) * hq₀C + ((ω₁ : ℂ) * (τ : ℂ)) * hq₁C
+      (D.torsionHom m₁ (fun j ↦ (v j).cast)).1 :=
+  div_nsmul_torsionHom_of_complexImage (hω₁ := hω₁) (τ := τ) (hA_τ := hA_τ) (hB_τ := hB_τ) (f := qbarToComplexPoint A B) (hf := qbarToComplexPoint_injective A B)
+    (D.torsionHom m₁) (D.torsionHom m₂) (D.qbarToComplexPoint_torsionHom m₁)
+    (D.qbarToComplexPoint_torsionHom m₂) hdvd v
 
 theorem torsionHom_mul_quot (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S)
     {m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂] (hdvd : m₁ ∣ m₂) (u : Fin 2 → ZMod m₁) :
     (D.torsionHom m₂
         (fun j ↦ ((m₂ / m₁ : ℕ) : ZMod m₂) * ((u j).val : ZMod m₂))).1 =
-      (D.torsionHom m₁ u).1 := by
-  have hsmul : (fun j : Fin 2 ↦ ((m₂ / m₁ : ℕ) : ZMod m₂) * ((u j).val : ZMod m₂)) =
-      (m₂ / m₁) • (fun j : Fin 2 ↦ ((u j).val : ZMod m₂)) := by
-    ext j; simp [Pi.smul_apply, nsmul_eq_mul]
-  rw [hsmul, map_nsmul, AddSubgroup.coe_nsmul, D.div_nsmul_torsionHom hdvd]
-  congr 2
-  ext j
-  rw [ZMod.cast_natCast hdvd, ZMod.natCast_zmod_val]
+      (D.torsionHom m₁ u).1 :=
+  torsionHom_mul_quot_of_div (D.torsionHom m₁) (D.torsionHom m₂) hdvd
+    (D.div_nsmul_torsionHom hdvd) u
 
 theorem divPt2_eq_add_torsionHom (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S)
     (m : ℕ) [NeZero m] (a₁ a₂ : ℤ) :
     D.divPt2 m a₁ a₂ =
-      D.divPt2 m 0 0 + (D.torsionHom m ![(a₁ : ZMod m), (a₂ : ZMod m)]).1 := by
-  apply qbarToComplexPoint_injective A B
-  rw [map_add, D.qbarToComplexPoint_divPt2, D.qbarToComplexPoint_divPt2,
-    D.qbarToComplexPoint_torsionHom]
-  let φ := ellipticParamAddHom hω₁ τ hA_τ hB_τ
-  change φ _ = φ _ + φ _
-  rw [← map_add, ← sub_eq_zero, ← map_sub]
-  change ellipticParamPoint hω₁ τ hA_τ hB_τ _ = 0
-  rw [ellipticParamPoint_eq_zero_iff]
-  have hm : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m)
-  obtain ⟨q₀, hq₀⟩ : (m : ℤ) ∣ a₁ - ((a₁ : ZMod m).val : ℤ) := by
-    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mp ?_
-    push_cast; simp
-  obtain ⟨q₁, hq₁⟩ : (m : ℤ) ∣ a₂ - ((a₂ : ZMod m).val : ℤ) := by
-    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mp ?_
-    push_cast; simp
-  refine ⟨q₀, q₁, ?_⟩
-  have hq₀C : (a₁ : ℂ) - ((a₁ : ZMod m).val : ℂ) = (m : ℂ) * (q₀ : ℂ) := by exact_mod_cast hq₀
-  have hq₁C : (a₂ : ℂ) - ((a₂ : ZMod m).val : ℂ) = (m : ℂ) * (q₁ : ℂ) := by exact_mod_cast hq₁
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-  field_simp [hm]
-  linear_combination (ω₁ : ℂ) * hq₀C + ((ω₁ : ℂ) * (τ : ℂ)) * hq₁C
+      D.divPt2 m 0 0 + (D.torsionHom m ![(a₁ : ZMod m), (a₂ : ZMod m)]).1 :=
+  translatedDivision_eq_add_torsionHom_of_complexImage (hω₁ := hω₁) (τ := τ) (hA_τ := hA_τ) (hB_τ := hB_τ) (f := qbarToComplexPoint A B) (hf := qbarToComplexPoint_injective A B)
+    m (2 * (D.z_S : ℂ)) (D.divPt2 m) (D.qbarToComplexPoint_divPt2 m)
+    (D.torsionHom m) (D.qbarToComplexPoint_torsionHom m) a₁ a₂
 
 theorem divPt3_eq_add_torsionHom (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S)
     (m : ℕ) [NeZero m] (a₁ a₂ : ℤ) :
     D.divPt3 m a₁ a₂ =
-      D.divPt3 m 0 0 + (D.torsionHom m ![(a₁ : ZMod m), (a₂ : ZMod m)]).1 := by
-  apply qbarToComplexPoint_injective A B
-  rw [map_add, D.qbarToComplexPoint_divPt3, D.qbarToComplexPoint_divPt3,
-    D.qbarToComplexPoint_torsionHom]
-  let φ := ellipticParamAddHom hω₁ τ hA_τ hB_τ
-  change φ _ = φ _ + φ _
-  rw [← map_add, ← sub_eq_zero, ← map_sub]
-  change ellipticParamPoint hω₁ τ hA_τ hB_τ _ = 0
-  rw [ellipticParamPoint_eq_zero_iff]
-  have hm : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne m)
-  obtain ⟨q₀, hq₀⟩ : (m : ℤ) ∣ a₁ - ((a₁ : ZMod m).val : ℤ) := by
-    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mp ?_
-    push_cast; simp
-  obtain ⟨q₁, hq₁⟩ : (m : ℤ) ∣ a₂ - ((a₂ : ZMod m).val : ℤ) := by
-    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).mp ?_
-    push_cast; simp
-  refine ⟨q₀, q₁, ?_⟩
-  have hq₀C : (a₁ : ℂ) - ((a₁ : ZMod m).val : ℂ) = (m : ℂ) * (q₀ : ℂ) := by exact_mod_cast hq₀
-  have hq₁C : (a₂ : ℂ) - ((a₂ : ZMod m).val : ℂ) = (m : ℂ) * (q₁ : ℂ) := by exact_mod_cast hq₁
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-  field_simp [hm]
-  linear_combination (ω₁ : ℂ) * hq₀C + ((ω₁ : ℂ) * (τ : ℂ)) * hq₁C
+      D.divPt3 m 0 0 + (D.torsionHom m ![(a₁ : ZMod m), (a₂ : ZMod m)]).1 :=
+  translatedDivision_eq_add_torsionHom_of_complexImage (hω₁ := hω₁) (τ := τ) (hA_τ := hA_τ) (hB_τ := hB_τ) (f := qbarToComplexPoint A B) (hf := qbarToComplexPoint_injective A B)
+    m (3 * (D.z_S : ℂ)) (D.divPt3 m) (D.qbarToComplexPoint_divPt3 m)
+    (D.torsionHom m) (D.qbarToComplexPoint_torsionHom m) a₁ a₂
+
 
 /-- Residue-`1` contractible loop around `+S` on `puncturedEllipticCoverNF L A B D.x_S`. -/
 theorem exists_residue_one_loop (D : AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ S) :
