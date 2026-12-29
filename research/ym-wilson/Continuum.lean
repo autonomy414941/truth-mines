@@ -2480,4 +2480,115 @@ theorem selected_torus (N : ℕ) [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
     have h := (hh j).1
     rw [show p j-q+(R j-p j) = R j-q by omega]
     exact (hh j).2 q hq hqp
+
+/-! ## A quantitative lower bound on the number of links per unit -/
+
+private theorem cost_from_unit {A : ℕ → ℕ → ℝ} {R : ℕ}
+    (hc : ConcaveTo A R) (h0 : ∀ n, A 0 n = 0) (h1 : ∀ n, A n 0 = 0)
+    {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (hmR : m ≤ R) (hnR : n ≤ R) :
+    A m n ≤ A 1 1 * m * n := by
+  have h := chords_of_local (hc.1 n hnR) 0 1 m (by omega) hm hmR
+  have h' := chords_of_local (hc.2 1 (by omega)) 0 1 n (by omega) hn hnR
+  simp only [h0,h1,Nat.cast_zero,Nat.cast_one,sub_zero,zero_mul,zero_add,mul_one] at h h'
+  linarith only [h,mul_le_mul_of_nonneg_right h' (Nat.cast_nonneg m : (0:ℝ) ≤ m)]
+
+private theorem initial_test {A : ℕ → ℕ → ℝ} {R q : ℕ}
+    (hc : ConcaveTo A R) (h0 : ∀ n, A 0 n = 0) (h1 : ∀ n, A n 0 = 0)
+    (hp : ∀ m n, m ≤ R → n ≤ R → 0 ≤ A m n)
+    (hq : 0 < q) (hR : 3*q ≤ R) :
+    innerCost A q (R-q) ≤ 4 * (q:ℝ)^2 * A 1 1 := by
+  have ht := cost_from_unit hc h0 h1 (by omega : 0 < q+q) (by omega : 0 < q+q)
+    (by omega) (by omega)
+  have hr : 2*(q:ℝ) ≤ ((R-q:ℕ):ℝ) := by exact_mod_cast (by omega : 2*q ≤ R-q)
+  have hl : 0 < ((R-q:ℕ):ℝ) := by exact_mod_cast (by omega : 0 < R-q)
+  have hu : -(A q q) ≤ (A R q + A q R - 2*A q q)*q/((R-q:ℕ):ℝ) := by
+    rw [le_div_iff₀ hl]
+    linarith only [mul_le_mul_of_nonneg_left hr (hp q q (by omega) (by omega)),
+      mul_nonneg (hp R q le_rfl (by omega)) (Nat.cast_nonneg q : (0:ℝ) ≤ q),
+      mul_nonneg (hp q R (by omega) le_rfl) (Nat.cast_nonneg q : (0:ℝ) ≤ q)]
+  unfold innerCost
+  rw [Nat.add_sub_of_le (by omega : q ≤ R)]
+  push_cast at ht
+  linarith only [ht,hu]
+
+private theorem log_cost_bound {u x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 1/2) (hu : 1-x ≤ u) :
+    -Real.log u ≤ 2*x := by
+  have hpos : 0 < u := by linarith
+  rw [← Real.log_inv]
+  apply (Real.log_le_sub_one_of_pos (inv_pos.mpr hpos)).trans
+  rw [sub_le_iff_le_add, inv_eq_one_div, div_le_iff₀ hpos]
+  linarith only [mul_nonneg (sub_nonneg.mpr hx) hx0,
+    mul_le_mul_of_nonneg_left hu (show 0 ≤ 2*x+1 by positivity)]
+
+section Width
+
+variable {N : ℕ} [NeZero N] {Q : Fin 4 → ℕ} [∀ i, NeZero (Q i)]
+  {β : ℝ} {μ ν : Fin 4}
+
+theorem boxMean_le_one (m n : ℕ) : boxMean N Q β μ ν m n ≤ 1 := by
+  have hn : (0:ℝ) < N := by exact_mod_cast NeZero.pos N
+  let tr (U : GaugeConfig N Q) := (rectangleHolonomy U 0 μ ν m n).1.trace.re
+  have htr : Continuous tr := by
+    have hc : Continuous (fun U : GaugeConfig N Q => rectangleHolonomy U 0 μ ν m n) :=
+      (((continuous_straightHolonomy μ m 0).mul (continuous_straightHolonomy ν n _)).mul
+        (continuous_straightHolonomy μ m _).inv).mul (continuous_straightHolonomy ν n 0).inv
+    exact Complex.continuous_re.comp (continuous_subtype_val.comp hc).matrix_trace
+  have hw : Continuous (boltzmannWeight (N := N) (L := Q) β) := continuous_boltzmannWeight β
+  rw [boxMean, div_le_iff₀ hn, one_mul, wilsonExpectation,
+    div_le_iff₀ (partitionFunction_pos N Q β), partitionFunction, ← integral_const_mul]
+  apply integral_mono
+    ((htr.mul hw).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    ((continuous_const.mul hw).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  intro U
+  exact mul_le_mul_of_nonneg_right (le_trans (le_abs_self _) (abs_re_trace_le_dim_of_mem_unitaryGroup
+    (Matrix.specialUnitaryGroup_le_unitaryGroup (rectangleHolonomy U 0 μ ν m n).2)))
+    (Real.exp_pos _).le
+
+/-- Explicit inclusion of all sufficiently short widths, using only a
+one-plaquette lower bound (proved separately by the Gaussian kernel). -/
+theorem selectedWidth_lower (hμν : μ ≠ ν) (hβ : 0 < β)
+    (he : Even (Q μ)) (he' : Even (Q ν)) (h4 : 4 ≤ Q μ)
+    {R k : ℕ} {C : ℝ} (hm : R < Q μ) (hn : R < Q ν)
+    (hweak : 2*(N:ℝ)^2 ≤ β) (hfloor : 1 - (N:ℝ)^2 / β ≤ boxMean N Q β μ ν 1 1)
+    (hk : 3*k ≤ R) (hs : 8*(k:ℝ)^2*N^2 ≤ C*β) :
+    k ≤ selectedWidth (boxCost N Q β μ ν) R C := by
+  refine (selectedWidth_spec _ _ _ _).mpr ⟨hk,?_⟩
+  intro q hq hqk
+  have hl : boxCost N Q β μ ν 1 1 ≤ 2*((N:ℝ)^2/β) :=
+    log_cost_bound (by positivity) ((div_le_iff₀ hβ).mpr (by linarith)) hfloor
+  have hh : ∀ m n, m ≤ R → n ≤ R → 0 ≤ boxCost N Q β μ ν m n := by
+    intro m n hm' hn'
+    exact neg_nonneg.mpr (Real.log_nonpos
+      (boxMean_pos hμν hβ he he' h4 (hm'.trans_lt hm) (hn'.trans_lt hn)).le
+      (boxMean_le_one _ _))
+  refine (initial_test (boxCost_concave N hμν hβ he he' h4 hm hn)
+    (by intro n; rw [boxCost, boxMean_axis, Real.log_one, neg_zero])
+    (by intro n; rw [boxCost, boxMean_swap, boxMean_axis, Real.log_one, neg_zero])
+    hh hq (by omega)).trans ?_
+  apply (mul_le_mul_of_nonneg_left hl (by positivity : 0 ≤ 4*(q:ℝ)^2)).trans
+  rw [← mul_div_assoc, ← mul_div_assoc, div_le_iff₀ hβ]
+  calc
+    _ = 8*(q:ℝ)^2*N^2 := by ring
+    _ ≤ 8*(k:ℝ)^2*N^2 := by gcongr
+    _ ≤ _ := hs
+
+end Width
+
+theorem selectedWidth_tendsto (N : ℕ) [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {Q : ℕ → Fin 4 → ℕ} [∀ j i, NeZero (Q j i)]
+    {β : ℕ → ℝ} {R : ℕ → ℕ} {C : ℝ}
+    (he : ∀ j, Even (Q j μ)) (he' : ∀ j, Even (Q j ν))
+    (hm : ∀ j, R j < Q j μ) (hn : ∀ j, R j < Q j ν)
+    (hβ : Tendsto β atTop atTop) (hR : Tendsto R atTop atTop) (hC : 0 < C)
+    (hfloor : ∀ j, 4 ≤ Q j μ → 0 < β j →
+      1 - (N:ℝ)^2 / β j ≤ boxMean N (Q j) (β j) μ ν 1 1) :
+    Tendsto (fun j => selectedWidth (boxCost N (Q j) (β j) μ ν) (R j) C) atTop atTop := by
+  apply tendsto_atTop.mpr
+  intro k
+  filter_upwards [hβ.eventually_gt_atTop 0, hβ.eventually_ge_atTop (2*(N:ℝ)^2),
+    hβ.eventually_ge_atTop (8*(k:ℝ)^2*N^2/C), hR.eventually_ge_atTop (3*k),
+    hR.eventually_ge_atTop 4] with j hb hw hs hk h4
+  have h4' : 4 ≤ Q j μ := h4.trans (hm j).le
+  exact selectedWidth_lower hμν hb (he j) (he' j) h4' (hm j) (hn j) hw
+    (hfloor j h4' hb) hk (by rw [mul_comm C]; exact (div_le_iff₀ hC).mp hs)
 end WilsonScreening
