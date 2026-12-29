@@ -3,11 +3,12 @@
 ## Scope and comparison
 
 This is a proof blueprint for `Claim.smoothRigidity`. The public claim
-is open in Lean. Checked parts include the reference vacuum witness,
-total geodesy, the strict sign and perturbation estimates below,
-the component bounds,
-the stationary integral identities, multiplier choices and parts of
-the torus construction. See Analysis.md for the remaining work.
+is open in Lean. The checked theorem `rigidity_of_goals` in
+Globalization.lean gives the exact reduction to four geometric and
+flow constructions. The reference witness, comparison on the moving
+cones, both coupled estimates in a stationary gauge, period normalization
+and continuation from compatible bands are proved in Lean. See
+Analysis.md §5 for the outstanding obligations.
 
 Fix the scale by setting the outer radius to one. Work in any stationary
 identification of a two-sided neighborhood of the horizon and the whole
@@ -19,18 +20,35 @@ the null cylinder. It gives no classification or existence of nonsymmetric
 perturbations. Smallness is relative to each fixed rotating subextremal
 member, with no uniformity at extremality or zero spin.
 
-[Hollands–Ishibashi–Wald](https://arxiv.org/abs/gr-qc/0605106) use analyticity
-for higher-dimensional exterior rigidity. [Alexakis–Ionescu–Klainerman](https://arxiv.org/abs/0904.0982)
-treat perturbations of four-dimensional Kerr. [Radu](https://arxiv.org/abs/2609.23872)
-and [Alexakis](https://arxiv.org/abs/2612.32747) concern four dimensions.
-[Petersen](https://arxiv.org/abs/1903.09135) treats extension at compact Cauchy
-horizons. [Ionescu–Klainerman, Thm 2.4](https://arxiv.org/abs/1501.01587)
-give smooth conditional continuation in general dimension. The proposed
-advance is the strict zero-energy turning sign throughout the rotating
-subextremal family, uniform persistence even as the tangent null cone
-collapses, and the resulting **global effective circle**. The symmetry
-is selected near the horizon before continuation. No asymptotic mass or
-control of derivatives at infinity is used.
+[Hollands–Ishibashi–Wald, Thm 2](https://arxiv.org/abs/gr-qc/0605106)
+use analyticity for higher-dimensional exterior rigidity.
+[Alexakis–Ionescu–Klainerman](https://arxiv.org/abs/0904.0982)
+treat perturbations of four-dimensional Kerr. The recent manuscripts by
+[Radu](https://arxiv.org/abs/2609.23872),
+[Huang, Li, Li and Zhu](https://arxiv.org/abs/2611.16853) and
+[Alexakis](https://arxiv.org/abs/2612.32747) concern four dimensions.
+[Petersen, Thm 1.23 and Remark 1.24](https://arxiv.org/pdf/1903.09135#page=11)
+already gives smooth local event-horizon rigidity in arbitrary dimension
+under additional global hypotheses and normalizable nonzero surface
+gravity. His Lemma 3.1 gives total geodesy.
+[Ionescu–Klainerman, Thm 2.4](https://arxiv.org/abs/1501.01587)
+give smooth conditional continuation in general dimension.
+
+For geodesics of the exact family compare
+[Novo](https://arxiv.org/abs/2411.02511) on radial binding and
+[Peters, Thm 1.2](https://arxiv.org/abs/2610.33812) on normally
+hyperbolic trapping. A [public submission](https://github.com/OpenRSI-Foundation/physics-commons/issues/12721)
+on stationary zero-energy null orbits on the exact family was awaiting
+review with no checker as of 2026-12-29. We claim no novelty for the
+exact sign in isolation or for the local rigidity mechanism.
+
+The target is **one global effective exterior circle** for all
+sufficiently close smooth metrics at each fixed rotating subextremal
+spin pair. The key comparison is uniform persistence of the strict
+stationary turning sign on moving null cones all the way down to
+their collapse at the horizon. The symmetry is selected near the
+horizon before continuation. No asymptotic mass or control of
+derivatives at infinity is used.
 
 ## 1. Reference and strict radial sign
 
@@ -86,9 +104,7 @@ It is independent of the Lean proof.
 
 The direct proof uses no angular chart. For comparison, geodesic separation
 is classical [Frolov–Stojković, (3.11)–(3.19)](https://arxiv.org/abs/gr-qc/0301016).
-The radial polynomial in Convexity.lean is an independent check on the
-turning sign. The following proof also gives the uniform limiting sign
-needed in §2.
+The following identity gives the uniform limiting sign needed in §2.
 
 Write ρ=r−1, Lρ=grad r, Fρ=g(Lρ,Lρ), Hρ=Hess r and Nρ=∂r at
 fixed t and n. Here Nρ=(0,n). For the reference and any level tangent
@@ -209,29 +225,84 @@ remove the time component and use spatial positivity. The added square
 detects the remaining radical. Thus both flows act isometrically on the
 compact Riemannian time quotient S¹×S³ of the horizon.
 
-Their closure in this isometry group is a compact connected abelian
-Lie group, hence a torus. Its dimension is at least two because V is
-null and nonzero while g(T,T)>0 somewhere. The torus acts smoothly by
-the same product formula on the quotient tube. The compact Riemannian
-isometry group theorem gives smooth evaluation and convergence in C¹
-on the horizon. Thus on every fixed closed subinterval of the tube the
-pullback identity passes to the closure on s≥0. This step uses no
-compactness theorem for Lorentzian isometry groups.
+### The missing Lie group and lift step
 
-The time winding of evaluation of torus loops at a point is a homomorphism
-from its integral lattice to ℤ, independent of point. The T loop has
-winding one. Choose a nonzero primitive lattice vector in the kernel.
-The lattice splits as ℤe_T ⊕ ker(w), hence a primitive kernel vector
-is primitive in the full lattice. Lift its real flow starting at the
-identity. At time one this is a deck translation with locally constant
-integer displacement, constant on the connected tube and zero on the
-horizon by winding. Conversely any time fixing the open exterior tube
-fixes the horizon by continuity, hence is integral by primitivity and
-faithfulness downstairs.
-The lifted flow commutes with T since the bracket lifts, with no
-rationality assumption on the original generators.
+The target here is `PeriodicGermGoal` in PeriodicGerm.lean. Let G be
+the closure on the compact Riemannian horizon quotient of the group
+generated by T and V. It is connected and abelian. More is needed to
+select a circle. The compact Riemannian isometry group theorem and
+closed subgroup theorem suffice. Here is an alternative proof plan in
+finite-dimensional coordinates to specify the Lie group input.
 
-As an independent check, one may instead use the compact Cauchy
+1. Fix a point and an orthonormal frame there. An isometry h is
+   determined by its value and derivative there. Indeed
+   h(expₓ u)=exp_{hx}(dhₓ u). Propagate this formula and its derivative
+   along finite chains of normal neighborhoods. A uniform normal radius
+   exists by compactness. A finite choice of chains covers the quotient.
+   On each final chart the evaluation formula therefore extends smoothly
+   as a function of nearby frame data and the chart point. A convergent
+   sequence of image frames gives smooth convergence on these charts,
+   with agreement on overlaps by passage to the limit. Apply the same
+   argument to a subsequence of the inverses. The two limits are inverse
+   isometries. Compactness of the frame bundle now gives compactness of G,
+   and composition of nearby elements in frame coordinates has a smooth
+   extension to nearby data. Only evaluation on G must agree with the
+   group operation.
+2. In frame coordinates centered at the identity, take W to be the set
+   of velocities there of smooth one-parameter subgroups in G. Products
+   and rescaling give a vector space by commutativity. Take a basis of
+   these velocities and multiply the corresponding flows to obtain a
+   homomorphism E from W with derivative the inclusion. Project the frame
+   coordinates of E(−w)h onto W. The derivative in w at zero and h=id
+   is −I. The implicit function theorem, using the preceding smooth
+   extension, gives a small w killing this projection for every nearby h.
+3. Suppose there are nonidentity elements hᵢ approaching the identity
+   with frame data in W⊥.
+   Divide the data by their norms δᵢ and pass to a unit limit v in W⊥.
+   By the smooth chart formulas the displacements (hᵢ−id)/δᵢ in local
+   coordinates converge in C¹ to a smooth vector field with induced
+   frame velocity v. The coordinate changes give the vector law by
+   differentiation at the identity. Its flow belongs to G. Indeed one
+   step of size δᵢ has uniform distance o(δᵢ) from hᵢ. Iterating for
+   floor(t/δᵢ) steps at each fixed t≥0 gives error o(1) by the triangle
+   inequality since hᵢ is an isometry. Use compactness of G and uniqueness
+   of the pointwise limit, then inversion for t<0. This puts v in W,
+   a contradiction.
+4. Hence E has open image, all of G by connectedness. The same implicit
+   function argument makes E open near zero with a smooth local inverse
+   on G. Its kernel Λ is discrete and spans W since the quotient is
+   compact (otherwise a nonzero linear functional descends to a surjection
+   onto ℝ). The T and V velocities are independent since V is null,
+   nonzero and g(T,T)>0 somewhere. The time velocity e_T belongs to Λ.
+
+The group acts on the quotient tube by the same product formula, fixing
+s. By C¹ convergence on the horizon, the pullback identity passes to
+the closure on every closed exterior subtube. No compactness of a
+Lorentzian isometry group is invoked. For u in Λ, lift the flow of
+E(tu) to the time cover starting at the identity. Equivalently integrate
+the lifted stationary vector field, complete by compactness downstairs
+and path lifting. At time one it is an integer deck shift w(u) constant
+on the connected tube. The lifted flows commute, by the bracket or
+uniqueness of lifts along paths. Thus w is additive with w(e_T)=1.
+
+Choose an independent lattice vector v. The checked lemma
+`Lift.zero_winding` gives a nonzero u with w(u)=0 by subtracting
+w(v)e_T. This lifted field has time-one flow equal to the identity.
+It acts nontrivially even on an arbitrarily thin invariant positive
+product subtube, since triviality there for all times would imply
+triviality on the horizon quotient by continuity, contradicting
+discreteness of Λ. Restrict the smooth signed field to a radial band,
+then take such a subtube inside its positive half, still covering a
+smaller radial band. `Lift.normalize` proves its common period kernel
+is cyclic using closedness and nontriviality of the action.
+`Lift.of_period` rescales the field and flow to give `PeriodicGerm`
+with kernel exactly ℤ. No primitive vector or rational relation
+between the original flow frequencies is required. Fixed points on
+the singly spinning axis do not affect the common kernel.
+
+### Check on the causal alternative
+
+As an independent check, consider the compact Cauchy
 horizon approach of [Petersen, Thms 1.2 and 1.4](https://arxiv.org/abs/1903.09135)
 and [Hounnonkpe–Minguzzi, Cor. 2](https://arxiv.org/abs/2506.20004).
 In the small time quotient, inner levels are spacelike. Monotonicity of
@@ -245,17 +316,24 @@ the development. The direct proof above uses no inner evolution.
 
 ## 4. Continue and integrate
 
-Extend the germ's Killing first jet along each fixed (t,n) radial line
-by the linear Killing transport equation. This gives a single smooth
-stationary candidate at every finite radius. If the supremum of radii
-through which it is Killing is finite, the regular level there satisfies
-strict T-null convexity from Sections 1–2, with known side r smaller.
-Use the argument for `ShellGoal` in Analysis.md, the stationary full-shell
-version of [Ionescu–Klainerman, Thm 2.4](https://arxiv.org/abs/1501.01587). On the known side the transported pair
-is the actual first jet, by uniqueness from the original band. Thus
-the first jet of the shell extension agrees with the pair at a smaller
-radius and stays equal by radial ODE uniqueness. This extends the
-candidate past the supremum, a contradiction.
+The field to extend is the one selected in §3. It need not generate
+the original V-flow or preserve r. Given `ShellGoal`, BandGluing
+and Globalization prove this entire continuation step. Form a maximal
+family of stationary Killing fields on full bands 1<r<R which agree
+on every overlap and which includes the selected germ. The union
+of a chain is again compatible. Glue pointwise, using openness for
+the local differential identities and the full time lines for
+stationarity. If the upper endpoints have finite supremum S, this
+gives a field on 1<r<S. Choose 1<l<S and use `ShellGoal` at S to
+extend the restriction l<r<S. Agreement gives a larger member
+compatible with the whole family, a contradiction. Thus the glued
+field is defined on all of r>1. This is `Sweep.global_field`.
+No uniform lower bound for the extension widths or separate
+uniqueness theorem for the glued fields is needed.
+
+### From a global field to a global action
+
+The following step is still open as `GlobalizeGoal`.
 
 For the resulting field Z, g(Z,Z) and g(Z,T) are constant on each
 integral curve. Far out, uniform C⁰ closeness to Minkowski bounds the
@@ -264,15 +342,30 @@ g − 2 T♭⊗T♭/g(T,T). Indeed choose the far radius so the reference
 differs from Minkowski by <1/8 in operator norm. The perturbed
 difference is then <1/4. Decompose a velocity as aT+Y with Y
 g-orthogonal to T. Then |Y⁰|≤|Y|/4, g(Y,Y)≥5|Y|²/8 and
-−g(T,T)≥3/4, giving a uniform lower bound for the reflected form. On bounded radial intervals down to the horizon,
-stationarity and smooth collar extension bound speed. No trajectory
-hits the horizon in finite time by tangency and uniqueness. Thus Z
-is complete. On a sufficiently small common product sub-tube lying
-inside the initial radial band, the global flow agrees for all times
-with the periodic germ by uniqueness and invariance of that sub-tube.
-The time-one isometry is the identity there and
-therefore everywhere by connectedness and geodesic uniqueness. No
-smaller positive period works on the collar. This completes the proposed argument for the claim.
+−g(T,T)≥3/4, giving a uniform lower bound for the reflected form.
+The component error ≤1/40 costs at most 5/40 in operator norm.
+On bounded radial intervals down to the horizon, stationarity and
+the smooth signed germ bound speed. Any finite endpoint has a limit
+by this speed bound. At the horizon, tangency and uniqueness for the
+signed extension would keep a trajectory ending there on the horizon,
+a contradiction. Otherwise restart in the open exterior. This proves
+completeness in both directions.
+
+Glue smooth local ODE flows along finite trajectory segments. The
+compact invariant set theorem in HorizonFoundation.lean can be used
+on compact quotients where applicable. The entire exterior need not
+be compact. Uniqueness gives the group law and commutation with time.
+Differentiation along the flow gives isometry. On the invariant region
+of `PeriodicGerm` the global flow agrees for all times with the given
+trajectories by uniqueness. Thus the time-one isometry is the identity
+there. To propagate the identity, use the nonempty set where its value
+and first derivative agree with the identity. This is relatively closed
+and is open by local geodesic uniqueness. In coordinates, differentiate
+the pullback equation and use the three cyclic permutations to get
+the transformation law for Christoffel symbols, then use
+`affine_maps_agree_of_first_jet` in Core/Geometry/Lorentzian/AffineGermRigidity.lean.
+The exterior is connected. The group law gives every integer period
+and restriction to the invariant region rules out every other period.
 
 ## Implementation order and failure tests
 

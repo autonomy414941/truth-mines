@@ -1,9 +1,11 @@
 # Exterior construction and implementation plan
 
-The two internal definitions `ExteriorGermGoal` and `ShellGoal` in
-Continuation.lean are proof obligations. This text gives the argument.
-The public statement is unchanged. All analysis below uses g itself,
-including in the second-order part of each estimate.
+The public statement is unchanged. All analysis uses g itself,
+including in the second-order part of each estimate. Sections 1–2
+distinguish the proved horizon geometry from the remaining construction
+of the normalized field and its flat jets. Sections 3–4 give the checked
+continuation argument once the geometric gauges are built. Section 5
+lists the obligations in the conditional reduction.
 
 ## 1. Normalize without a compact Cauchy problem
 
@@ -108,8 +110,13 @@ formula with integral remainder supplies such functions for each
 finite order. Tangential derivatives preserve the order. Each normal
 derivative costs at most one power when the exponent is positive.
 
-1. Write π=s^m(h+sR_m) with m≥1 and extend the leading horizon tensor h
-   constantly in s. All its s slots vanish. The Ricci variation in π
+Use the signed product to identify the tangent bundles of its slices
+with the horizon tangent bundle. The coefficient h=(∂s^m π)|₀/m! on
+these tangential slots is a **global stationary tensor**. Changes
+between product charts on the base are independent of s. Set the s
+slots of h to zero, as they are for π, and extend constantly in s.
+
+1. Write π=s^m(h+sR_m) with m≥1. The Ricci variation in π
    vanishes by naturality. For m≥2 the coefficient of s^{m−2} in
    twice the si equation is m(m−1)h_vi. Only the twice normally
    differentiated term in g^{αβ}∂α∂s π_βi contributes, since π_s*=0
@@ -136,12 +143,24 @@ derivative costs at most one power when the exponent is positive.
    invariant volume density or with Γ^D_vA=0 by ∇_A V=ω_A V.
    The other possibilities C^D_sA and C^D_sB pair with Γ^s_DB and
    Γ^s_DA respectively, zero by total geodesy. Thus the order m−1
-   coefficient is −m(∂v+m)h_AB.
+   coefficient of the **undoubled** AB variation is −m(∂v+m)h_AB.
 4. Hence (Lie_V+m)h=0 on the horizon, including the slots involving V
-   by step 1. Its pullback grows exponentially in backward flow time
-   unless zero. The flow is isometric for q+ω² on the compact horizon,
-   so the pullbacks have uniformly bounded norm. This upgrades the
-   order by one and proves flatness by induction.
+   by step 1. Use the positive invariant form q+ω². Then
+   V(|h|²)=−2m|h|². A maximum on the compact time-zero section is a
+   maximum on the full horizon by stationarity. There the left side
+   vanishes, hence h=0 everywhere. This upgrades the order by one.
+   For any finite ambient derivative order choose a strictly higher
+   power. In Cartesian components the signed changes of coordinates
+   preserve this divisibility. Apply `iterPderiv5_radial_pow_zero`
+   from NativeBoostFlatQuotients5.
+
+The independent symbolic test `checks/jet.py` uses a general null
+gauge at a point, with arbitrary angular derivatives of ω including
+nonzero dω. It checks the mixed and angular coefficients at m=1,2
+and symbolic m, retaining the v slots until their elimination. The
+negative control keeps a tangential derivative of a mixed coefficient.
+It contributes 2m times that derivative in the doubled diagonal
+equation. This test cannot replace the geometric induction.
 
 Compare [Petersen–Rácz, Lemma 2.10](https://arxiv.org/abs/1809.02580)
 for the transport recurrence. Reuse the finite-order calculus from
@@ -179,11 +198,13 @@ Continuation.lean proves, in componentwise sum norms,
 
 Here □ is the scalar wave operator of g applied componentwise and
 D denotes ordinary differentiation along the affine field (called L
-in `Gauge`). The Lean compact set can be the lift of a closed subtube
-over one time period. Its translates satisfy the same estimate by
-stationarity of coefficients, solutions and derivatives. Establish
-this by differentiating shift identities on open sets, including the
-identity for the inverse and the constant Cartesian frame.
+in `Gauge`). Use a compact set containing the time-zero section of the strip.
+Stationarity of Z, the affine field and the auxiliary form must be
+proved by the construction. It is separate from `Gauge`. Given these
+three properties, `Gauge.stationaryFields` propagates them to the
+actual slots, using differentiation of translations on open sets in
+TimeInvariance. The same calculus supplies time flux invariance and
+stationarity of test gradients.
 
 * `StationaryVacuum.toIK` supplies the vacuum and signature input.
   `Gauge.modifiedWave` applies the merged modified curvature wave
@@ -200,12 +221,17 @@ identity for the inverse and the constant Cartesian frame.
   are flatness of π and of the auxiliary form on a subset of S.
   For the null construction transfer the smooth divisibilities of §2 to
   Cartesian ambient derivatives by the chain rule. The ODE with zero
-  data then gives all jets of the auxiliary form recursively. Regular
+  data gives all jets of the auxiliary form as proved in
+  `Gauge.auxiliary_flat`. First A=s q by integration along the rays.
+  If A=sʲ q for j≥1, the ODE gives DA=sʲ P since π is flat.
+  Multiply the differentiated factorization by s and use Ds=1 to
+  get A=s^{j+1}(P−Dq)/j even at zero. Apply the same ambient power
+  lemma as in §2. Regular
   fields vanish on the known side. `Gauge.smoothFields` supplies
   smoothness even without flatness data.
 * `Gauge.killing_of_B_zero` returns Killing once B vanishes. The
-  identities require an affine geodesic field. Fixed Cartesian rays are
-  reserved for the subsequent Killing transport.
+  identities require an affine geodesic field. The fixed rays used
+  for the radial comparison do not give that field.
 
 ## 4. Scalar divergence estimate with the full metric
 
@@ -244,12 +270,9 @@ The term −4X(σ)XR is kept in that form until the weight is chosen.
 In ShellIntegration, `integrated_wave` and `integrated_transport`
 prove integrability and zero integral of the respective **differences**.
 They use the divergence theorem for a compactly supported C¹ spatial
-current on the time-zero slice. To split into individual integrals,
-verify termwise integrability from the cutoff and flatness argument
-below. The other inputs to supply are invariance of the time flux,
-C¹ regularity and compact support of the spatial zero extension, and
-that the complement of the slice lies in the closure of its interior.
-The latter follows for the two smooth boundary levels by transversality.
+current on the time-zero slice. For integrable lower energies
+we use pointwise domination by the weighted source minus the signed
+difference. The support, stationarity and boundary checks are below.
 Positive-side support may accumulate on the inner face.
 
 **Horizon.** Use R=s throughout this estimate. Thus L=grad s,
@@ -361,54 +384,118 @@ or (β exp(−βr),1) with Dr>0. Compactness then gives one positive
 coefficient of λ² for large λ, as checked in `Transport.horizon`
 and `Transport.regular`.
 
-Choose a smooth cutoff χ depending **only** on s in the null tube
-and only on r in the regular band, one on the inner part, zero near
-the outer boundary. Apply the equations to χW and χb **before**
-conjugating. Commutators contain only fixed coefficients times W,∂W,b
-on the outer transition region. In the regular band all fields already
-vanish on an inner neighborhood. At the horizon use integers λ=n.
-Every smooth flat field equals s^n times another smooth flat field
-by integral division. Extend the weighted fields by zero at and below
-s=0. This also works for their derivatives and the finitely many
-extra negative powers in each current, separately for each n.
-Integrate these smooth extended currents over the whole compact
-section. No limit through a moving inner cutoff or angular cutoff
-is required. Only the PDE and estimates on s>0 are used.
+### Cutoffs, currents and absorption
 
-Sum over all slots, with W-energy the squared weighted norms of χW
-and ∂(χW) and B-energy that of χb. Cauchy–Schwarz for the finite sums
-in `Gauge.compactEstimate` gives a constant independent of n. Divide
-both energies and the inequality by the maximum squared weight on the
-outer transition. Monotonicity bounds the normalized transition error
-by a fixed integral of W,∂W,b. The normalized energies dominate the
-unweighted energy E on the fixed inner part. After adjusting fixed
-constants this gives for all sufficiently large n
+The following steps are checked. Use integers λ=n>0 in both estimates.
+Fix the signed tube, metric, stationary gauge and the compact K first.
+In the horizon case take a compact part containing every time-zero
+slice point of 0<s<t for some t>0. For the regular estimate first
+choose γ and β at the level, then place the compact part of the
+geodesic tube in their neighborhood. Take a closed subband with
+positive outward Dr and inner edge in the open known region.
+All constants from `Gauge.compactEstimate` and the cost of lowering
+gradients refer to this fixed K. `Horizon.wave_lower` and the
+transport estimate give a common width δ and an initial threshold
+on K independently of n. For the regular shell use the lower bounds
+on K itself.
 
-    E ≤ Wₙ+Bₙ,     n Wₙ+n² Bₙ ≤ C(Wₙ+Bₙ)+err.
+Write U₀ for the full open strip q<R<r₊, with R the defining
+function and D the affine field. At the horizon take q=0,
+r₊=min(t,δ), p=r₊/2. At a regular target level choose q below
+the target, p above it, and r₊>p, all within the chosen band with
+a known neighborhood of the lower edge. The inner strip I is q<R<p.
+With a=(p+r₊)/2, take χ equal to the smooth transition from zero
+to one evaluated at (a−R)/(a−p). It is one throughout I and zero
+near the upper edge. There is no angular cutoff. Apply the equations
+to the cutoff fields (χW,χb) before conjugation.
 
-Use `absorb` and `inner_energy_zero_nat`. Smoothness gives pointwise
-vanishing. For the regular target glue by agreement on the known side.
-For the germ restrict the original tube as in Proof.md §3. Keep the
-product flow on the signed tube, with isometry only on s≥0.
+1. On a regular strip the cutoff fields vanish near both edges.
+   At the null face, use `NormalRays.of_product` to form the path
+   P(x,t) from the base point to x at signed parameter t s(x). For
+   a smooth u set Mⱼ(u)(x)=∫₀¹(1−t)ʲu(P(x,t))dt. Smoothness follows
+   locally by the shared parametric interval integral theorem. FlatDivision
+   proves u=s M₀(Du) for u zero at the face and
+   s M_{j+1}(Du)=(j+1) Mⱼ(u) under the same initial condition.
+   For flat u repeat with Dᵏu to get every power (`NormalRays.powers`).
+   These are identities on the signed tube.
+2. Write a cutoff component u=s^{n+3}qₙ for smooth qₙ. Then
+   v=s³qₙ on s>0, grad v has order two, σ, M and ψ have order
+   at least −1 and grad ψ at least −2. The wave and transport
+   currents have orders at least three and five respectively.
+   Weighted squared sources have orders at least two and four.
+   SmoothPowers and CurrentPowers prove the power bookkeeping.
+   For each n extend the currents from the positive side by zero,
+   using (s³+|s|³)/2 times smooth factors. This is C¹ with zero
+   derivative on the face. ZeroExtension and ShellTests handle
+   compact support in the time-zero slice. No uniform bound for qₙ
+   is needed. `strip.regular` handles the boundary. A stationary
+   defining function with DR>0 has nonzero spatial differential.
+   Failure of adjacent strict exterior points would give a local
+   extremum on the slice.
+3. `Horizon.carleman` and `Regular.carleman` use the integrated
+   identities. If J is a signed defect with zero integral, S the
+   nonnegative integrable weighted source and E the nonnegative lower
+   energy density, one has 0≤E≤S−J. Thus E is integrable and
+   ∫E≤∫S by `estimate_of_balance`. Dropping squares pointwise avoids
+   separate integrals of singular squares. The finite slot sums are
+   in SystemEnergy. In the following integrals include d and integrate
+   over the time-zero slice.
+4. Let z be the sum of absolute values of the cutoff wave slots, their
+   first derivatives and the cutoff transport slots. Write S₀ for the
+   sum of squares of the unweighted scalar wave and transport sources
+   of those same fields. This is a fixed smooth function on the signed
+   patch. On I, χ=1 and `Gauge.compactEstimate` gives S₀≤C z² after
+   squaring. Bound the square of the cost of converting grad v and v
+   to w du=dv+σv dR by D₀>0 on K. This uses only the metric, dR
+   and fixed finite dimensions.
+5. Given any k>0 use `choose_integer` above all thresholds so the
+   three coefficients of |grad v|², wave v² and transport v² dominate
+   (k+C)D₀ and the wave v² coefficient also dominates (k+C)D₀ σ².
+   This is possible by the linear, cubic and quadratic bounds and the
+   matching s powers in the singular case. For their summed energy E,
+   `size_square` gives (k+C)w² z²≤E. Put ℓ=w(p)². Monotonicity yields
+
+       k ℓ z² + w² S₀ ≤ E               on I,
+                 w² S₀ ≤ E + ℓ S₀        on U₀ outside I.
+
+   Integrate with ∫E≤∫w²S₀ and cancel ℓ>0. Thus
+   k∫_I z²≤∫_{U₀} S₀ for every k>0 with the same finite right side.
+   Continuity and positive density imply z=0 on the inner slice.
+   This is `Components.vanish`. Stationarity and `Gauge.killing_of_B_zero`
+   give Killing throughout I. There is no bound on differentiated
+   transition errors depending on n to establish.
+
+`Gauge.regular` in GaugeContinuation.lean uses the open known side
+with A=0. `Gauge.null_collar` in NullContinuation.lean uses flatness
+of π, the initial value A=0, normalized face data and the signed rays.
+The conclusions are Killing on smaller full strips. Isometry on a
+closed exterior tube follows by integrating the field and continuity
+as described in Proof.md §3.
 
 ## 5. Handoff order
 
-1. Use `Comparison.full_geometry` in RadialGeometry.lean for all
-   radial levels, total geodesy, the rotation point and the two
-   initial inequalities. It depends only on the public assumptions.
-   ReferenceWitness and VacuumBridge handle the example and the
-   connection to the five-dimensional coordinates.
-2. Starting at “Unit surface gravity” in §1, implement the normalized
-   generator, smooth null tube and normal jet recursion of §§1–2.
-3. Use the scalar identities, integrated differences and potential bounds
-   in §4. Supply the support,
-   regularity and termwise bounds, and apply the coercivity estimates. Construct the gauges in §3, sum over
-   components and close the estimates. Discharge both Goal definitions
-   in Continuation.lean, including the `HorizonTube` output. Neither
-   goal may enter the public assumptions.
-4. Construct the lifted periodic germ, propagate by radial Killing jets,
-   prove completeness and the exact kernel as in Proof.md. Use the Core
-   KillingTransport CoordinateJet rate formulas after matching the
-   coordinate conventions. Finish Solution.lean with the sole public
-   theorem `smoothRigidity : Claim.smoothRigidity`. Audit all artifacts
-   and repeat the prior-art check before proposing a merge.
+Start with `rigidity_of_goals` in Globalization.lean. It uses
+`Comparison.full_geometry` for the entire radial comparison and
+`Sweep.global_field` for gluing. The four arguments are internal
+proof obligations. None may enter the public hypotheses.
+
+1. **Regular gauge.** Supply the stationary geodesic and Jacobi
+   construction of §3, with agreement and A=0 on the known side.
+   Apply `regular_selection` on the compact time-zero level and
+   `Gauge.regular`, then join to the original field for `ShellGoal`.
+2. **Null gauge.** Start at “Unit surface gravity” in §1. Construct
+   the normalized generator, signed geodesic product and smooth
+   stationary fields. Formalize the leading tensor recursion of §2
+   and convert it to ambient flatness. Apply `Gauge.null_collar`,
+   using `Horizon.face_of_normalized` and `NormalRays.of_product`.
+   Keep the smooth signed product chart and the positive-side isometry
+   when restricting to `HorizonTube` for `ExteriorGermGoal`.
+3. **Periodic germ.** Prove `PeriodicGermGoal` by the compact closure,
+   winding and lift in Proof.md §3. Use PeriodKernel.lean for the
+   lattice subtraction and exact kernel. This is where the field fed
+   into continuation is selected.
+4. **Global action.** Complete `GlobalizeGoal` from the global field
+   and agreement on the initial band by Proof.md §4. Use the resulting
+   four proofs in Solution.lean for the sole public theorem
+   `smoothRigidity : Claim.smoothRigidity`. Audit the declarations and
+   repeat the prior-art check before proposing a merge.
