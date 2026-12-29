@@ -24,3 +24,18 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    larger non-perturbative single-step coupling advances than `0.050 L^(-4)`, positive right-hand
    non-perturbative collars from `b_0 = 1.195`, `3.5785x` target relaxation for the spectrally
    augmented multi-scale functional `Q_tilde_N`, and `Foil S68-A2` (`K`-scale crossover plateau).
+4. **`su2-pure-lean-f1-f2-and-ward-budgets`**: Outward-rounded rational-interval certificate
+   closing Stage-1 Audit Findings `F1` and `F2` with zero C++ dependency (`w_Lean = 0.004975`):
+   all integer finite cubes `4q <= L <= 6q` have physical transfer gap `>= 1.044838 / q >> 0.00552 / q`
+   at `eps_dots = 0.02919142` (and `>= 0.151674 / q` through `eps = 0.072`) via `y = 3/2`
+   coordinate monotonicity; pure-Lean short-aspect signed Green-projected Ward step-scaling
+   budgets expand up to `6.806x` inductive and `44.110x` terminal vs the `m_4 / (48 L^4)` junction
+   ledger at `alpha = 1/8`; and fixed-`b` spatial doubling from any even `L >= 28` eliminates the
+   `[0, b]` strong-coupling integral (`Foil S69-A1`: `1 - I_2(1)/I_1(1) > 0.753`) while landing on
+   `(4L)^3 x L` (`4 | 4L`, `F_2 < 0.08725 < f_2(eps_{dots,1/4})`).
+5. **`su2-multicomponent-and-mixed-parity-140`**: Exact rational certificate for multi-component
+   binary matroids (`r >= 2`) and mixed-parity spin assignments through `b = 1.40`: inter-component
+   cut girth `>= 4` forces singular surplus `Delta(A) - sum_i Delta(A_i) >= 2r >= 4` and incidence
+   weight multiplier `>= 1.27^(2r) >= 2.60144641`, `3 R_2(1.40) / Q(1.40) < 0.673160 < 1`, and
+   the constructive 11-face two-cube mixed-parity witness `A_11` (`Foil S69-A2`) has 4 degree-3
+   odd-boundary links on `d(p_*)` with strictly nonzero cumulant `12 Q(1.40)^10 R_2(1.40) > 1.13174e-5`.
