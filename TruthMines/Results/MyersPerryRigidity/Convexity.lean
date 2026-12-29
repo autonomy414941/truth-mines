@@ -39,26 +39,55 @@ theorem uniform_shell {c C : ℝ} (hc : 0 < c) (hC : 0 < C) :
   have he : H ≤ -(c/2)*ρ := by nlinarith [mul_le_mul_of_nonneg_right hb hρ.le]
   exact ⟨he, he.trans_lt (mul_neg_of_neg_of_pos (by linarith) hρ)⟩
 
-/-- Outer compact levels carry timelike tangential integral curves. -/
-theorem outer_timelike {F NN : ℝ} (hF : 0 < F) (h : F*NN < 1) :
-    -F + F^2*NN < 0 := by nlinarith [mul_lt_mul_of_pos_left h hF]
+/-- Here nx and ny are the Euclidean norms of X = grad ρ − F ∂ρ and
+of the screen part. No unit normalization of X is available. -/
+theorem mixed_error {ρ nx ny M C₁ C₂ hxy hyy : ℝ}
+    (hr : 0 < ρ) (hr₁ : ρ ≤ 1)
+    (h₁ : 0 ≤ C₁)
+    (hx : nx ≤ M) (hy : ny ≤ C₂*Real.sqrt ρ) (hxn : 0 ≤ nx) (hyn : 0 ≤ ny)
+    (hmix : |hxy| ≤ C₁*ρ*nx*ny) (hdiag : |hyy| ≤ C₁*ρ*ny^2) :
+    2*hxy + hyy ≤ C₁*(2*M*C₂+C₂^2)*ρ*Real.sqrt ρ := by
+  have hxs := hxn.trans hx
+  have hsr : Real.sqrt ρ ≤ 1 := Real.sqrt_le_iff.mpr ⟨by norm_num, by simpa using hr₁⟩
+  have hsq : ny^2 ≤ C₂^2*Real.sqrt ρ := by
+    calc
+      ny^2 ≤ (C₂*Real.sqrt ρ)^2 := pow_le_pow_left₀ hyn hy 2
+      _ ≤ C₂^2*Real.sqrt ρ := by
+        rw [mul_pow]
+        exact mul_le_mul_of_nonneg_left (by nlinarith [Real.sqrt_nonneg ρ] : Real.sqrt ρ ^ 2 ≤ Real.sqrt ρ) (sq_nonneg _)
+  have hmix' := ((le_abs_self _).trans hmix).trans (mul_le_mul
+    (mul_le_mul_of_nonneg_left hx (by positivity : 0 ≤ C₁*ρ)) hy hyn (by positivity))
+  have hdiag' := ((le_abs_self _).trans hdiag).trans
+    (mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ C₁*ρ))
+  linarith
 
-/-- Scaled radial block of the log-weight commutator, before perturbation.
-Here x = f √ρ A, y = B / √ρ and z² is the weighted screen norm. -/
+/-- Scaled radial block of the singular commutator before perturbation.
+Here x = f √s A, y = B / √s and z² is the weighted screen norm. -/
 theorem singular_block (x y z : ℝ) :
     (x^2+y^2+z^2)/2 ≤ x^2 - 2*x*y + 4*y^2 + z^2 := by
   nlinarith [sq_nonneg (x-2*y), sq_nonneg y, sq_nonneg z]
 
-/-- Leading potential after setting F=ρf, μ=σ f/2 and σ=λ/ρ. -/
-theorem singular_potential {ρ f Lf : ℝ} (hr : 0 < ρ) (h : 4*Lf ≤ f^2) :
-    ρ*f^2/2 ≤ 4*(ρ*f)^2/ρ - f*(ρ*f) - 2*(ρ*f*f + ρ*Lf) := by
-  rw [show 4*(ρ*f)^2/ρ = 4*ρ*f^2 by
-    apply (div_eq_iff hr.ne').mpr
-    ring]
-  nlinarith [mul_le_mul_of_nonneg_left h hr.le]
+theorem singular_block_error {x y z s C err : ℝ} (hs : C*Real.sqrt s ≤ 1/4)
+    (he : |err| ≤ C*Real.sqrt s*(x^2+y^2+z^2)) :
+    (x^2+y^2+z^2)/4 ≤ x^2 - 2*x*y + 4*y^2 + z^2 + err := by
+  have h := mul_le_mul_of_nonneg_right hs (by positivity : 0 ≤ x^2+y^2+z^2)
+  linarith [neg_le_abs err, singular_block x y z]
 
+/-- The exact log-weight potential multiplied by s². The middle term
+on the left is −2s²Y(M). The smooth remainder R is s²□(p/s). -/
+theorem scaled_potential (lam f Lf R : ℝ) :
+    -lam*R - 2*lam^2*(lam+1/2)*(Lf-f^2) - lam^2*(lam+1/2)*f^2 =
+      lam^2*(lam+1/2)*(f^2-2*Lf) - lam*R := by ring
+
+theorem singular_potential {lam f Lf R : ℝ} (hl : 0 ≤ lam) (hf : 1 ≤ f)
+    (hd : 4*Lf ≤ f^2) (hr : 4*|R| ≤ lam^2) :
+    lam^3/4 ≤ lam^2*(lam+1/2)*(f^2-2*Lf) - lam*R := by
+  have h : 1/2 ≤ f^2-2*Lf := by nlinarith
+  have hb := mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ lam^2*(lam+1/2))
+  have he : 4*R ≤ lam^2 := by linarith [le_abs_self R]
+  nlinarith [mul_le_mul_of_nonneg_left he hl, sq_nonneg lam]
 /-- After summing the scalar wave and transport inequalities, absorb the
-bounded first-order coupling uniformly in the two cutoff surfaces. -/
+bounded first-order coupling uniformly in the Carleman parameter. -/
 theorem absorb {W B lam C err : ℝ} (hw : 0 ≤ W) (hb : 0 ≤ B) (hc : 0 ≤ C)
     (hl : 2*C + 1 ≤ lam) (h : lam*W + lam^2*B ≤ C*(W+B) + err) :
     lam*(W+B) ≤ 2*err := by
@@ -69,19 +98,27 @@ theorem absorb {W B lam C err : ℝ} (hw : 0 ≤ W) (hb : 0 ≤ B) (hc : 0 ≤ C
 /-- Divide the integrated estimate by the maximum squared weight on the
 cutoff support. Any unweighted energy on an inner band then vanishes.
 This only uses monotonicity of the weight and arbitrarily large parameters. -/
-theorem inner_energy_zero {E C err threshold : ℝ} (he : 0 ≤ E) (hc : 0 ≤ C)
-    (estimate : ∀ lam : ℝ, threshold ≤ lam →
+theorem inner_energy_zero {E C err : ℝ} (he : 0 ≤ E) (hc : 0 ≤ C)
+    (estimate : ∀ threshold : ℝ, ∃ lam : ℝ, threshold ≤ lam ∧
       ∃ W B : ℝ, 0 ≤ W ∧ 0 ≤ B ∧ E ≤ W + B ∧
         lam*W + lam^2*B ≤ C*(W+B) + err) : E = 0 := by
   by_contra h
   have hp := lt_of_le_of_ne he (Ne.symm h)
-  let lam := max threshold (max (2*C+1) (2*err/E+1))
-  obtain ⟨W,B,hw,hb,hi,hs⟩ := estimate lam (le_max_left _ _)
-  have hl : 2*C+1 ≤ lam := le_trans (le_max_left _ _) (le_max_right _ _)
+  obtain ⟨lam,hth,W,B,hw,hb,hi,hs⟩ := estimate (max (2*C+1) (2*err/E+1))
+  have hl : 2*C+1 ≤ lam := le_trans (le_max_left _ _) hth
   have ha := absorb hw hb hc hl hs
-  have ht : 2*err/E < lam := lt_of_lt_of_le (lt_add_one _)
-    (le_trans (le_max_right _ _) (le_max_right _ _))
+  have ht : 2*err/E < lam := lt_of_lt_of_le (lt_add_one _) (le_trans (le_max_right _ _) hth)
   exact (not_le.mpr ((div_lt_iff₀ hp).mp ht))
     ((mul_le_mul_of_nonneg_left hi (by linarith : 0 ≤ lam)).trans ha)
+
+/-- Integer powers suffice. This permits smooth division of flat fields
+by s^n followed by extension by zero at the horizon. -/
+theorem inner_energy_zero_nat {E C err : ℝ} {n₀ : ℕ} (he : 0 ≤ E) (hc : 0 ≤ C)
+    (estimate : ∀ n : ℕ, n₀ ≤ n → ∃ W B : ℝ, 0 ≤ W ∧ 0 ≤ B ∧ E ≤ W + B ∧
+        (n : ℝ)*W + (n : ℝ)^2*B ≤ C*(W+B) + err) : E = 0 := by
+  refine inner_energy_zero (err := err) he hc fun t => ?_
+  obtain ⟨n,hn⟩ := exists_nat_gt (max t (n₀ : ℝ))
+  have hl : (n₀ : ℝ) ≤ n := le_trans (le_max_right _ _) hn.le
+  exact ⟨n, (le_max_left _ _).trans hn.le, estimate n (by exact_mod_cast hl)⟩
 
 end TruthMines.Results.MyersPerryRigidity

@@ -1,4 +1,5 @@
 module
+public import TruthMines.Results.MyersPerryRigidity.HorizonTube
 public import TruthMines.Results.MyersPerryRigidity.ScalarOperators
 
 /-! The two Goal definitions are open proof targets. Neither is a field of
@@ -10,18 +11,13 @@ open scoped ContDiff
 open Set
 namespace TruthMines.Results.MyersPerryRigidity
 
-def radius (x : Vec5) : ℝ := r (coords x)
-def band (l u : ℝ) : Set Vec5 := {x | l < radius x ∧ radius x < u}
-def stationaryOn (Z : VecField5) (S : Set Vec5) : Prop :=
-  ∀ x ∈ S, ∀ t : ℝ, Z (x + t • basisVec5 0) = Z x
-
 def normal (m : Sym2Field5) (x : Vec5) : Vec5 :=
   (WithLp.equiv 2 (Fin 5 → ℝ)).symm fun i =>
     ∑ j, (m x)⁻¹ i j * pderiv5 j radius x
 
-/-- Only the field is extended smoothly to the other side. Killing is
-required solely on the exterior. Positive radial derivative of F fixes
-the nondegenerate side. -/
+/-- The normal-geodesic construction retains the common product tube for
+the torus step. Only the field and coordinates extend smoothly to the
+other side. The metric is preserved on the exterior up to the horizon. -/
 def ExteriorGermGoal : Prop :=
   ∀ (g : MetricField) (U : Set E), StationaryVacuum g U →
     let m := g ∘ coords
@@ -33,6 +29,7 @@ def ExteriorGermGoal : Prop :=
       ∃ V : VecField5, ContDiffOn ℝ ∞ V (band (1-δ) (1+δ)) ∧
         stationaryOn V (band (1-δ) (1+δ)) ∧
         IsKillingField5 V m (band 1 (1+δ)) ∧
+        Nonempty (HorizonTube m V δ) ∧
         ∀ x, radius x = 1 → (∃ h : ℝ, 0 < h ∧ V x = h • L x) ∧
           covDerivVec5 m V V x = V x
 
@@ -96,7 +93,6 @@ theorem Gauge.killing_of_B_zero (h : StationaryVacuum g U) (hs : S ⊆ coords �
     (fun y hy => (v.lorentzian y (hs hy)).det_neg.ne) (hv hx) (d.skew x (hv hx))
   rw [t.1 i j]
   simp [hb x hx]
-
 
 variable {K : Set Vec5} {w : Vec5 → ℝ}
 
