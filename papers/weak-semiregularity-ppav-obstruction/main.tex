@@ -1,0 +1,690 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={An Ordinary Simple Rank-Four Counterexample to Weak Semiregularity on Principally Polarized Abelian Varieties},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\HH}{\mathfrak{H}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\HT}{\mathrm{HT}}
+\newcommand{\HHoch}{\mathrm{HH}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\dbar}{\bar{\partial}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\RePart}{\operatorname{Re}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{An Ordinary Simple Rank-Four Counterexample to Weak Semiregularity on Principally Polarized Abelian Varieties}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed (submitted by Toru Tanaka as sponsor/contributor under CC~BY~4.0).
+The complete Lean~4 formalization of Theorem~\ref{thm:main} lives in the Truth Mines repository under {\small\texttt{TruthMines/\allowbreak Results/\allowbreak WeakSemiregularityObstruction/}} at pinned commit \lean{37833f9b195c3dd08fe282682e7a7ab1adbca6df} on toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 82 package modules (88{,}112 lines) within a 239-module transitive repository closure (129{,}239 lines), compiled cleanly with zero errors and zero {\small\texttt{sorry}} placeholders and audited with sole axiom dependencies {\small\texttt{[propext, Classical.choice, Quot.sound]}}. See Section~\ref{sec:formalization} for exact module correspondence, verification counts, and the specification and verification trust boundary.}}
+
+\begin{abstract}
+In connection with the deformation theory of secant sheaves and Hodge Weil classes on abelian varieties, Markman~\cite[Question~11.4]{Markman2026ICM} asked whether the Buchweitz--Flenner semiregularity theorem~\cite[Theorem~5.1]{BuchweitzFlenner2003} remains valid under the weaker hypothesis that the semiregularity map $\sigma_E : \Ext^2(E,E) \to \bigoplus_{q \ge 0} H^{q,q+2}(Y_0)$ restricts injectively to the image of the Hochschild--Atiyah evaluation map $\ev_E : \HT^2(Y_0) \to \Ext^2(E,E)$, including for twisted extensions. We answer this deformation question in the negative for every complex dimension $g \ge 3$ by constructing an explicit one-parameter proper holomorphic family $\pi : \cY_g \to B$ of principally polarized abelian $g$-folds over the disk $B = \{t \in \CC : |t| < 1/8\}$ together with an untwisted, simple ($\dim_\CC \End_{\OO}(E_0) = 1$), rank-$4$ holomorphic vector bundle $E_0 \to Y_0$ on the central fiber with $\ch_1(E_0) = 0$. At $g = 3$, the central fiber is an explicit principally polarized abelian threefold $(T^3/K)^\vee$ built from the Gaussian elliptic curve $T = \CC/(\ZZ + i\ZZ)$; the bundle $E_0$ is constructed directly as the holomorphic kernel of a globally surjective $6 \times 10$ Jacobi-theta morphism (motivated by the twisted Fourier--Mukai transform of a multidegree-$(1,2,2,1,2,2)$ line bundle on an abstract six-component elliptic nodal cycle), and its total Chern character satisfies $3\ch(E_0) = 12 - 6\theta^2 - 4\theta^3 \in \QQ[\theta]$. For $g > 3$, $E_0$ is pulled back along the product projection $Y_0(g) \to Y_0(3)$. Every Chern character component $\ch_p(E_0)$ is rational on the central period lattice and stays of pure Hodge type $(p,p)$ under Gauss--Manin transport across all of $B$. Using intrinsic Dolbeault cohomology and Karoubi-normalized Chern--Atiyah curvature forms of any finite weighted chart presentation, we prove that $\sigma_{E_0}(\ev_{E_0}(\kappa)) = \kappa \mathbin{\lrcorner} \ch(E_0)$, that $\sigma_{E_0}$ is injective on $\im(\ev_{E_0})$ (with $\dim_\CC \im(\ev_{E_0}) = 6$ at $g = 3$, and $6 + 6(g-3) + \binom{g-3}{2}$ in general), and that $\ev_{E_0}$ is not surjective while $\sigma_{E_0}$ is not injective on $\Ext^2(E_0,E_0)$. Nevertheless, over no open neighborhood $0 \in U \subseteq B$ does $E_0$ extend either as an untwisted holomorphic rank-$4$ vector bundle or as a \v{C}ech $\theta$-twisted holomorphic $\GL_4(\CC)$-bundle over $\pi^{-1}(U)$: any such extension induces a determinant-normalized $\SL_4(\CC)$ second-order jet whose two zero first-order node-smoothing residue sums force $\wp_{\ZZ+i\ZZ}(1/4) = \wp_{\ZZ+i\ZZ}(i/2 - 1/4)$, contradicting the exact square-lattice Weierstrass identity $\wp_{\ZZ+i\ZZ}(1/4) - \wp_{\ZZ+i\ZZ}(i/2 - 1/4) = 2\sqrt{2}\,\wp_{\ZZ+i\ZZ}(1/2) \neq 0$. The main theorem is machine-checked in Lean~4 against Mathlib.
+\end{abstract}
+
+\section{Introduction and Main Result}\label{sec:intro}
+
+Let $\pi : \cY \to B$ be a smooth proper holomorphic family of projective complex manifolds over a smooth analytic base $B$ with central fiber $Y_0 = \pi^{-1}(0)$, and let $E_0$ be a coherent sheaf (or holomorphic vector bundle) on $Y_0$ whose Chern character $\ch(E_0)$ remains of Hodge type $(p,p)$ under flat Gauss--Manin transport across $B$. Following Bloch's classical semiregularity theorem for local complete intersection subvarieties~\cite{Bloch1972}, Buchweitz and Flenner~\cite[Definition~4.1 and Theorem~5.1]{BuchweitzFlenner2003} (cited in~\cite[Theorem~2.1]{Markman2026ICM}) constructed the semiregularity map
+\[
+\sigma^{\mathrm{BF}}_{E_0} : \Ext^2(E_0, E_0) \longrightarrow \bigoplus_{q=0}^{\dim Y_0 - 2} H^{q,q+2}(Y_0), \qquad \sigma^{\mathrm{BF}}_{E_0,q}(u) = \frac{(-1)^q}{q!}\Tr\bigl(\mathrm{At}(E_0)^q \wedge u\bigr),
+\]
+where $\mathrm{At}(E_0)$ denotes the jet-theoretic Atiyah class, and proved that if $\sigma^{\mathrm{BF}}_{E_0}$ is injective on all of $\Ext^2(E_0,E_0)$ (\emph{full semiregularity}) and $\ch(E_0)$ stays of Hodge type over $B$, then $E_0$ extends to a flat coherent sheaf over $\pi^{-1}(U)$ for some open analytic neighborhood $U \subseteq B$ of $0$. Working in Dolbeault cohomology with the Karoubi-normalized Chern curvature $A_c = (2\pi i)^{-1} F_c$ (which rescales $-\mathrm{At}(E_0)$ by a common nonzero scalar; see Section~\ref{sec:weak-dolbeault}), the component maps take the sign-free form $\sigma_{E_0,q}(u) = \frac{1}{q!}\Tr(A_c^q \wedge u)$, differing from $\sigma^{\mathrm{BF}}_{E_0,q}$ by a nonzero scalar in each bidegree $(q,q+2)$ and therefore having identical kernel and injectivity properties.
+
+In his program connecting secant sheaves and Hodge Weil classes on abelian varieties~\cite{Markman2026ICM}, Markman studied the compatibility of $\sigma_{E_0}$ with the Hochschild--Kostant--Rosenberg (HKR) polyvector cohomology
+\[
+\HT^2(Y_0) = H^{0,2}(Y_0) \oplus H^{0,1}(Y_0, T^{1,0}Y_0) \oplus H^{0,0}\bigl(Y_0, \textstyle\bigwedge^2 T^{1,0}Y_0\bigr) \cong \HHoch^2(Y_0)
+\]
+and the canonical Chern--Atiyah evaluation map $\ev_{E_0} : \HT^2(Y_0) \to \Ext^2(E_0,E_0)$. By Buchweitz--Flenner~\cite[Proposition~6.2.1 and Corollary~6.3.2]{BuchweitzFlenner2008} (see also~\cite[Theorem~A]{Huang2020}), the composition $\sigma_{E_0} \circ \ev_{E_0}$ agrees with interior contraction against $\ch(E_0)$. Markman observed~\cite[Lemma~11.3]{Markman2026ICM} that if $\ker(\ev_{E_0})$ equals the annihilator of $\ch(E_0)$ in $\HT^2(Y_0)$ and $\ev_{E_0}$ is surjective, then $\sigma_{E_0}$ is injective; he then posed the following open question~\cite[Question~11.4, p.~20 of arXiv:2509.23403v2]{Markman2026ICM}:
+\begin{quote}
+\emph{Is the surjectivity of $\ev_E$ needed in Lemma~11.3? Does the Semi-regularity Theorem~2.1 hold under the weaker assumption that $\sigma_E$ restricts to the image of $\ev_E$ as an injective map (considering also twisted sheaves as we did in Section~2)?}
+\end{quote}
+The condition that $\sigma_{E_0}$ is injective on $\im(\ev_{E_0})$---equivalently, that $\ker(\ev_{E_0})$ equals the annihilator of $\ch(E_0)$ in $\HT^2(Y_0)$---is naturally termed \emph{weak semiregularity}.
+
+\subsection{Main theorem}
+
+We answer the deformation half of Markman's Question~11.4 in the negative in every complex dimension $g \ge 3$, directly on principally polarized abelian varieties and with an ordinary (untwisted), simple, rank-$4$ holomorphic vector bundle $E_0$ of vanishing first Chern class.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+For every integer $g \ge 3$, there exist:
+\begin{itemize}
+\item a holomorphic one-parameter Siegel period family $\Omega_g : B \to \HH_g$ over an open disk $B = \{t \in \CC : |t| < \varepsilon\}$ ($\varepsilon > 0$; explicitly realized with $\varepsilon = 1/8$ in Section~\ref{sec:family}), equipped with horizontal Gauss--Manin parallel transport and a principal marking (integral principal Riemann form $R_t$ on every fiber lattice $L_t = \ZZ^g + \Omega_g(t)\ZZ^g$), together with a Hausdorff complex manifold realization $\pi : \cY_g \to B$ whose projection $\pi$ is proper holomorphic and whose fibers $\iota_t : Y_t = \CC^g / L_t \hookrightarrow \cY_g$ are principally polarized projective complex abelian $g$-folds; and
+\item an untwisted holomorphic rank-$4$ vector bundle $E_0 \to Y_0$ on the central fiber $Y_0 = \CC^g/L_0$,
+\end{itemize}
+satisfying all of the following properties:
+\begin{enumerate}
+\item \emph{Simplicity and Chern character.} $E_0$ is simple, with $\dim_\CC \Ext^0(E_0,E_0) = 1$ in the intrinsic smooth Dolbeault model $H^{0,0}_{\dbar}(Y_0, \End(E_0))$, and satisfies $\ch_1(E_0) = 0$. When $g = 3$, letting $\theta \in H^2_{\mathrm{dR}}(Y_0, \CC)$ denote the Karoubi-normalized first Chern class of the ample principal polarization $\Theta$, the total Chern character of $E_0$ in the even smooth de Rham ring satisfies
+\begin{equation}\label{eq:main-ch}
+3\ch(E_0) = 12 - 6\theta^2 - 4\theta^3, \qquad\text{i.e.,}\qquad \ch(E_0) = 4 - 2\theta^2 - \frac{4}{3}\theta^3 \in \QQ[\theta].
+\end{equation}
+\item \emph{Rationality and horizontal $(p,p)$-purity.} For every $p \ge 0$, the translation-invariant harmonic $(2p)$-form representing $\ch_p(E_0)$ takes rational values on $L_0^{2p}$, and its flat Gauss--Manin transport to $Y_t$ lies in the pure Hodge subspace $H^{p,p}(Y_t)$ for every $t \in B$.
+\item \emph{Weak semiregularity without full semiregularity.} $E_0$ admits a finite weighted bundle chart presentation. Moreover, for \emph{every} finite weighted chart presentation $c$ of $E_0$, the canonical Dolbeault Atiyah--HKR evaluation $\ev_{E_0} : \HT^2(Y_0) \to \Ext^2(E_0,E_0)$ and Buchweitz--Flenner semiregularity map $\sigma_{E_0} : \Ext^2(E_0,E_0) \to \bigoplus_{q=0}^{g-2} H^{q,q+2}_{\dbar}(Y_0)$ induced by the Karoubi-normalized Chern curvature $(2\pi i)^{-1} F_c$ exist and satisfy:
+\begin{enumerate}
+\item Buchweitz--Flenner commutativity: $\sigma_{E_0}(\ev_{E_0}(\kappa))_q = (\kappa \mathbin{\lrcorner} \ch(E_0))_{q,q+2}$ for all $\kappa \in \HT^2(Y_0)$ and $0 \le q \le g-2$;
+\item weak semiregularity: the restriction $\sigma_{E_0}|_{\im(\ev_{E_0})}$ is injective, with $\dim_\CC \im(\ev_{E_0}) = 6$ when $g = 3$;
+\item failure of surjectivity and full semiregularity: $\ev_{E_0}$ is not surjective, and $\sigma_{E_0}$ fails to be injective on $\Ext^2(E_0,E_0)$.
+\end{enumerate}
+\item \emph{Analytic untwisted and twisted non-extension.} For \emph{every} open neighborhood $U \subseteq B$ of $0$:
+\begin{enumerate}
+\item $E_0$ does not extend to an untwisted holomorphic rank-$4$ vector bundle $\cE \to \pi^{-1}(U)$ whose pullback along $\iota_0 : Y_0 \hookrightarrow \pi^{-1}(U)$ is holomorphically isomorphic to $E_0$; and
+\item $E_0$ does not extend to a \v{C}ech $\theta$-twisted holomorphic $\GL_4(\CC)$-bundle $(W_\alpha, \Phi_{\alpha\beta}, \theta_{\alpha\beta\gamma})$ over $\pi^{-1}(U)$ for \emph{any} open cover $\{W_\alpha\}$ of $\pi^{-1}(U)$, any nowhere-vanishing holomorphic scalar $2$-cocycle $\theta_{\alpha\beta\gamma} \in \OO^\times(W_\alpha \cap W_\beta \cap W_\gamma)$ satisfying $\Phi_{\alpha\beta}\Phi_{\beta\gamma} = \theta_{\alpha\beta\gamma}\Phi_{\alpha\gamma}$, and any holomorphic central untwisting $1$-cochain $\psi_{\alpha\beta} \in \OO^\times(\iota_0^{-1}(W_\alpha \cap W_\beta))$ with local holomorphic frames $\mathrm{frame}_\alpha$ of $E_0$ satisfying $\mathrm{frame}_\beta = \mathrm{frame}_\alpha \circ (\psi_{\alpha\beta}\,\Phi_{\alpha\beta}|_{Y_0})$ on $\iota_0^{-1}(W_\alpha \cap W_\beta)$.
+\end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+For our explicit witness family (Sections~\ref{sec:family}--\ref{sec:weak}), the proof in addition establishes $\varepsilon = 1/8$, the exact pulled-back polynomial identity $3\ch(E_0(g)) = 12 - 6\theta_g^2 - 4\theta_g^3$ for all $g \ge 3$, triviality of the determinant cocycle on $Y_0(3)$, and the exact evaluation rank $\dim_\CC \im(\ev_{E_0(g)}) = 6 + 6(g-3) + \binom{g-3}{2}$ for all $g \ge 3$ (see Section~\ref{sec:formalization} for the boundary between these explicit witness theorems and the existential top-level formal claim).
+
+\subsection{Scope, flat coherent extensions, and relation to prior work}
+
+Several clarifications locate Theorem~\ref{thm:main} precisely within the literature:
+
+\begin{remark}[Flat coherent and twisted coherent extensions]\label{rem:flat-coherent}
+Theorem~\ref{thm:main}(4) directly rules out untwisted holomorphic vector-bundle extensions and \v{C}ech $\theta$-twisted holomorphic $\GL_4(\CC)$-extensions (in particular ruling out $\mu_r$-gerbe, Azumaya, and projective $\PGL_4$-bundle extensions whenever they are presented by such local holomorphic $\GL_4(\CC)$-lifts and central identifications, as in~\cite[\S 2]{Markman2026ICM}). In the standard complex-analytic framework (compare~\cite[\S 7]{BuchweitzFlenner2003}), if a $U$-flat coherent (or $\theta$-twisted $U$-flat coherent) analytic sheaf $\cE$ on $\pi^{-1}(U)$ restricts to the locally free bundle $E_0$ on $Y_0$, then lifting local bases of $E_0$ yields surjections from free modules whose kernels vanish modulo $t$ by flatness, hence vanish locally by Nakayama's lemma; properness of $\pi$ and compactness of $Y_0$ then shrink $U$ to an open neighborhood $0 \in U' \subseteq U$ on which $\cE$ is locally free of rank~$4$. This standard Nakayama reduction is contextual; the machine-checked theorem proves the locally free and \v{C}ech-twisted locally free non-extension statements directly without asserting a statement about non-flat coherent sheaves.
+\end{remark}
+
+\begin{remark}[Comparison with contemporary and prior work]\label{rem:prior-art}
+We do not claim the first negative answer to Markman's Question~11.4 in its broad formulation, nor do we address the first half of Question~11.4 regarding Lemma~11.3 in the abstract beyond exhibiting that on our witness $E_0$ both surjectivity of $\ev_{E_0}$ and injectivity of $\sigma_{E_0}$ fail simultaneously (alongside Markman's own remark on Proposition~11.1(4) in~\cite[\S 11.4]{Markman2026ICM}).
+\begin{itemize}
+\item The contemporary preprint~\cite{rStation51} constructs (Theorem~A) a twisted bundle of rank $120N^2 - 1800$ in an algebraic family of non-principally polarized abelian eightfolds of polarization type $(1,1,1,1,15,15,15,15)$ and (Theorem~B) an ordinary bundle on a projective-space bundle over an abelian eightfold, with a first-order lift and no second-order lift. Its \S 7.6 explicitly notes the subtlety of producing ordinary examples on abelian varieties themselves.
+\item The companion preprint~\cite{rStation50} constructs an ordinary rank-$2$ weakly semiregular bundle on polarized abelian fourfolds that \emph{does} extend along the indicated polarized deformations.
+\item Perry~\cite{Perry2026} establishes a semiregularity theorem under the distinct hypothesis of \emph{equivariant} semiregularity for noncommutative varieties.
+\end{itemize}
+Our contribution is a distinct, sharp point in dimension, rank, polarization, and twisting scope: an \emph{ordinary} (untwisted), \emph{simple}, \emph{rank-$4$} holomorphic vector bundle directly on \emph{principally polarized} abelian varieties in \emph{every} dimension $g \ge 3$ (starting at the minimal non-surface dimension $g = 3$), with unconditional analytic non-extension even into arbitrary $\OO^\times$-twisted holomorphic $\GL_4(\CC)$-bundles, with the full analytic Theorem~\ref{thm:main} formally verified in Lean~4. Note that our family is constructed analytically via symmetric Siegel period matrices and principal Riemann forms (whose fibers are projective by the classical Riemann criterion~\cite[Ch.~4]{BirkenhakeLange2004}); we do not formalize a separate algebraic-scheme family construction, and for $g > 3$ the bundle is a product pullback from $g = 3$ whose Chern character lies in the divisor subring $\QQ[\pr_3^*\theta]$ rather than testing Markman's~\S 12 Weil-class secant objects.
+\end{remark}
+
+\subsection{Overview of the proof}
+
+The construction starts at $g = 3$ on an explicit principally polarized abelian threefold $Y_0 = (T^3/K)^\vee$, where $T = \CC/(\ZZ + i\ZZ)$ is the square elliptic curve and $K \subset T^3$ is a subgroup of order~$8$. Geometrically, $E_0$ is motivated by the twisted Fourier--Mukai transform $\Phi_\cP(\nu_*\cL) \otimes \Theta$~\cite{Mukai1981} of a multidegree-$(1,2,2,1,2,2)$ line bundle $\cL$ on an abstract six-component nodal cycle $C$ mapped into $T^3/K$ by a partial normalization $\nu : C \to T^3/K$. Rather than invoking derived Fourier--Mukai machinery as a black box, we construct $E_0$ directly on $Y_0$ as the holomorphic kernel of an explicit $6 \times 10$ entire Jacobi-theta matrix $G_0(z)$ intertwining explicit automorphy cocycles $\widetilde{J}_{10}$ and $\widetilde{J}_6$ (Section~\ref{sec:bundle}).
+
+Section~\ref{sec:family} sets up the affine-linear Siegel period family $\Omega_g(t) = (i Y_{A,0} + t V_A) \oplus i I_{g-3}$ on $B = \{|t| < 1/8\}$ and its analytic total space $\cY_g$. Section~\ref{sec:bundle} proves global surjectivity of $G_0(z)$, determinant triviality, and simplicity $\dim_\CC \Ext^0(E_0,E_0) = 1$. Section~\ref{sec:chern} exhibits an explicit $C^\infty$ splitting $E_0 \oplus \widetilde{\cF}_6 \simeq_{C^\infty} \widetilde{\cE}_{10}$ and a smooth $2 \times 2$ level-$2$ theta gauge $\Phi_2$ diagonalizing the four rank-$2$ blocks of $\widetilde{\cE}_{10}$, yielding $3\ch(E_0) = 12 - 6\theta_g^2 - 4\theta_g^3$, lattice rationality, and horizontal $(p,p)$-purity across $B$. Section~\ref{sec:weak} proves weak semiregularity for every weighted chart presentation via an exact rank sandwich
+\[
+\rk(\sigma_{E_0} \circ \ev_{E_0}) \ge 6 + 6(g-3) + \binom{g-3}{2} \ge \rk(\ev_{E_0}),
+\]
+and proves non-injectivity of $\sigma_{E_0}$ via a $48 > 12 + 24 + 6 = 42$ dimension count in the degree-$2$ two-term incidence complex at $g = 3$ followed by pullback to $g \ge 3$. Finally, Section~\ref{sec:obstruction} reduces any untwisted or \v{C}ech-twisted extension over $\pi^{-1}(U)$ to $g = 3$, normalizes it via a refined contractible-overlap cover and $\mu_4$-phase adjustment to strict $\SL_4(\CC)$ second-order jet data, transforms the velocity $V_A$ to the normalized dual velocity $S = (2P)V_A(2Q)^{-1}$, eliminates all six auxiliary non-glued crossings, and extracts two second-order node-smoothing residue sums on $T$ that force $\wp_{\ZZ+i\ZZ}(1/4) = \wp_{\ZZ+i\ZZ}(i/2 - 1/4)$, contradicting $\wp_{\ZZ+i\ZZ}(1/4) - \wp_{\ZZ+i\ZZ}(i/2 - 1/4) = 2\sqrt{2}\,\wp_{\ZZ+i\ZZ}(1/2) \neq 0$. Section~\ref{sec:formalization} documents the Lean~4 formalization and verification audit.
+
+\section{The Siegel Period Family and Analytic Total Space}\label{sec:family}
+
+We first construct the one-parameter family of principally polarized abelian $g$-folds ($g \ge 3$) over the open disk $B = \{t \in \CC : |t| < 1/8\}$.
+
+\subsection{Explicit Siegel period curve}
+
+Define the real symmetric $3 \times 3$ matrices
+\begin{equation}\label{eq:Y0-V}
+Y_{A,0} := \begin{pmatrix} 2 & -2 & 1 \\ -2 & 4 & -2 \\ 1 & -2 & 3/2 \end{pmatrix},
+\qquad
+Y_{A,0}^{-1} = \begin{pmatrix} 1 & 1/2 & 0 \\ 1/2 & 1 & 1 \\ 0 & 1 & 2 \end{pmatrix},
+\qquad
+V_A := \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 1 & 0 & 0 \end{pmatrix}.
+\end{equation}
+For $g \ge 3$ and $t \in B = \{t \in \CC : |t| < 1/8\}$, define the affine-linear symmetric $g \times g$ period matrix
+\begin{equation}\label{eq:Omega-g}
+\Omega_3(t) := i Y_{A,0} + t V_A, \qquad \Omega_g(t) := \Omega_3(t) \oplus i I_{g-3} \in \mathrm{Sym}_g(\CC)
+\end{equation}
+(extending piecewise outside $B$ by the central value $\Omega_g(0)$ when a total function on $\CC$ is convenient).
+
+\begin{lemma}[Siegel upper half-space membership]\label{lem:siegel}
+For every $g \ge 3$ and every $t \in B = \{t \in \CC : |t| < 1/8\}$, the matrix $\Omega_g(t)$ is symmetric and $\ImPart \Omega_g(t)$ is positive definite; hence $\Omega_g(t) \in \HH_g$.
+\end{lemma}
+
+\begin{proof}
+Symmetry is immediate from $Y_{A,0}^\top = Y_{A,0}$ and $V_A^\top = V_A$. Writing $s := \ImPart(t)$, we have $|s| \le |t| < 1/8$ and $\ImPart \Omega_3(t) = Y_{A,0} + s V_A$. For any $x = (x_0,x_1,x_2) \in \RR^3$, expanding the quadratic form gives
+\[
+x^\top (Y_{A,0} + s V_A) x = 2x_0^2 - 4x_0 x_1 + 4x_1^2 + 2(1+s)x_0 x_2 - 4x_1 x_2 + \frac{3}{2}x_2^2.
+\]
+Completing squares in $x_1$ and $x_0$ yields
+\[
+x^\top (Y_{A,0} + s V_A) x = 4\Bigl(x_1 - \frac{x_0 + x_2}{2}\Bigr)^2 + \Bigl(x_0 + s x_2\Bigr)^2 + \Bigl(\frac{1}{2} - s^2\Bigr) x_2^2.
+\]
+Since $|s| < 1/8$, we have $\frac{1}{2} - s^2 > \frac{1}{2} - \frac{1}{64} = \frac{31}{64} > 0$, so the quadratic form vanishes only at $x_2 = 0$, $x_0 = 0$, $x_1 = 0$. Taking the direct sum with $I_{g-3}$ shows $\ImPart \Omega_g(t) > 0$.
+\end{proof}
+
+\subsection{Principal marking, Gauss--Manin transport, and analytic total space}
+
+For each $t \in B$, let $L_t := \ZZ^g + \Omega_g(t)\ZZ^g \subset \CC^g$ be the full-rank period lattice with basis $a_i(t) = e_i$ and $b_j(t) = \Omega_g(t) e_j$ ($0 \le i,j < g$), and let $Y_t := \CC^g / L_t$ be the corresponding compact complex torus. By Lemma~\ref{lem:siegel} and the classical Riemann period relations~\cite[Ch.~4]{BirkenhakeLange2004}, the alternating form $R_t$ on $\CC^g$ characterized on the symplectic basis $\{a_i(t), b_j(t)\}$ by $R_t(a_i(t), a_j(t)) = R_t(b_i(t), b_j(t)) = 0$ and $R_t(a_i(t), b_j(t)) = \delta_{ij}$ is a principal Riemann form on $L_t$, making each fiber $Y_t$ a principally polarized projective abelian $g$-fold. Under the Karoubi Chern--Weil normalization used throughout this paper, the ample principal polarization $\Theta$ on $Y_0$ has first Chern class $\theta = -[R_0]$ in smooth de Rham cohomology.
+
+For every $t \in B$, there is a unique $\RR$-linear isomorphism $T_t : \CC^g \xrightarrow{\sim} \CC^g$ (flat Gauss--Manin parallel transport) satisfying
+\[
+T_t(e_i) = e_i, \qquad T_t(\Omega_g(0) e_j) = \Omega_g(t) e_j \qquad (0 \le i,j < g).
+\]
+By construction $T_0 = \mathrm{id}_{\CC^g}$, $T_t(L_0) = L_t$, and $R_t(u, v) = R_0(T_t^{-1} u, T_t^{-1} v)$ for all $u,v \in \CC^g$, so the principal polarization class is horizontal throughout $B$.
+
+The quotient $\cY_g := (B \times \CC^g) / \sim$, where $(t_1, z_1) \sim (t_2, z_2)$ iff $t_1 = t_2$ and $z_1 - z_2 \in L_{t_1}$, inherits a canonical Hausdorff $(g+1)$-dimensional complex manifold structure with universal covering quotient $q : B \times \CC^g \to \cY_g$, proper holomorphic projection $\pi : \cY_g \to B$, and holomorphic fiber embeddings $\iota_t : Y_t \hookrightarrow \cY_g$ satisfying $\iota_t(z + L_t) = q(t, z)$. For every $g \ge 3$, projection onto the first three coordinates yields a holomorphic morphism $\pr_3 : Y_0(g) \to Y_0(3)$ on central fibers, while the zero-section inclusion $(t, z_0, z_1, z_2) \mapsto (t, z_0, z_1, z_2, 0, \dots, 0)$ induces a holomorphic embedding $\sigma_3 : \cY_3 \hookrightarrow \cY_g$ over $B$.
+
+\subsection{The Gaussian lattice coordinates at \texorpdfstring{$g = 3$}{g = 3}}
+
+At the central fiber $t = 0$ and $g = 3$, introduce the integral matrices
+\begin{equation}\label{eq:2P-2Q}
+2P := \begin{pmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 0 & 1 & 2 \end{pmatrix},
+\qquad
+2Q := P^{-\top} = \begin{pmatrix} 2 & -2 & 1 \\ 0 & 2 & -1 \\ 0 & 0 & 1 \end{pmatrix}.
+\end{equation}
+Direct multiplication confirms $(2P) Y_{A,0} = 2Q$ and $(2P)^\top (2P) = 2 Y_{A,0}^{-1}$, i.e., $Y_{A,0} = \frac{1}{2} P^{-1} P^{-\top}$. Under the $\CC$-linear change of coordinates $z = (2P)y$ on $\CC^3$, any lattice vector $\ell = p + i Y_{A,0} q \in L_0(3)$ ($p,q \in \ZZ^3$) maps to
+\begin{equation}\label{eq:z-lattice}
+(2P)\ell = m(\ell) + i\, s(\ell) \in \ZZ[i]^3, \qquad m(\ell) := (2P)p \in \ZZ^3, \quad s(\ell) := (2Q)q \in \ZZ^3.
+\end{equation}
+Because $\det(2P) = 2$ and $\det(2Q) = 4$, the lattice $(2P)L_0(3)$ has index $8$ inside $\ZZ[i]^3$, identifying $Y_0(3)$ as an $8$-fold isogenous cover of $T^3 = \CC^3/\ZZ[i]^3$ (dually, $Y_0(3) = (T^3/K)^\vee$ for the corresponding order-$8$ subgroup $K \subset T^3$). Because $(2P)^\top (2Q) = 2 I_3$, the symplectic pairing satisfies
+\begin{equation}\label{eq:symplectic-ms}
+\sum_{d=0}^2 \bigl(\ImPart z_d(u)\,\RePart z_d(v) - \RePart z_d(u)\,\ImPart z_d(v)\bigr) = -2 R_0^{(3)}(u, v) \qquad (u,v \in \CC^3).
+\end{equation}
+Matching the Karoubi sign convention $\theta_g := \pr_3^*\theta = -[\pr_3^* R_0^{(3)}]$, let $\eta_d \in H^2_{\mathrm{dR}}(Y_0(g), \CC)$ ($d \in \{0,1,2\}$) be the de Rham class of the negative standard area $2$-form
+\[
+\omega_d(u, v) := \ImPart z_d(\pr_3 u)\,\RePart z_d(\pr_3 v) - \RePart z_d(\pr_3 u)\,\ImPart z_d(\pr_3 v) = -dx_d \wedge dy_d
+\]
+pulled back along $z_d = ((2P)\pr_3(y))_d$. Since each $\omega_d$ factors through $\CC$ (real dimension~$2$), we have $\eta_d^2 = 0$, and~\eqref{eq:symplectic-ms} gives the exact Karoubi-consistent relation
+\begin{equation}\label{eq:eta-sum}
+\eta_0 + \eta_1 + \eta_2 = 2\theta_g.
+\end{equation}
+
+\section{The Rank-Four Jacobi-Theta Kernel Bundle and Simplicity}\label{sec:bundle}
+
+\subsection{Jacobi theta functions and the \texorpdfstring{$6 \times 10$}{6 x 10} nodal evaluation matrix}
+
+For real $a > 0$ and $w \in \CC$, define the standard one-dimensional theta series
+\[
+\vartheta_a(w) := \sum_{k \in \ZZ} \exp\bigl(-a\pi k^2 + 2\pi i k w\bigr),
+\]
+and set $\theta_3(w) := \vartheta_1(w)$, $\theta_{3,2i}(w) := \vartheta_2(w)$, and
+\[
+\theta_1(w) := \exp\Bigl(-\frac{\pi}{4} + \pi i w\Bigr)\,\theta_3\!\Bigl(w + \frac{1 + i}{2}\Bigr)
+\]
+(which vanishes precisely on $\ZZ + i\ZZ$ and fixes the constant phase relative to classical Jacobi notation). Define the level-$1$ and level-$2$ curve-component theta sections
+\begin{align*}
+H^{(1)}(u, w) &:= \theta_3(u + w), \\
+H^{(2)}_0(u, w) &:= \theta_{3,2i}(2u + w), \\
+H^{(2)}_1(u, w) &:= \exp\Bigl(-\frac{\pi}{2} + 2\pi i\Bigl(u + \frac{w}{2}\Bigr)\Bigr)\,\theta_{3,2i}(2u + w + i),
+\end{align*}
+and for $u_0, u_1 \in \RR$, $\alpha, w \in \CC$, the exponential-phase evaluations
+\begin{align*}
+\mathcal{E}^{(1)}(u_0, u_1, \alpha; w) &:= e^{2\pi i u_1 w}\, H^{(1)}(u_0 + i u_1 + \alpha, w), \\
+\mathcal{E}^{(2)}_a(u_0, u_1; w) &:= e^{2\pi i u_1 w}\, H^{(2)}_a(u_0 + i u_1, w) \qquad (a \in \{0,1\}).
+\end{align*}
+
+As geometric motivation, consider an \emph{abstract} six-component nodal cycle $C = \bigcup_{n=0}^5 C_n$ formed by gluing six copies of the square elliptic curve $T$ exclusively at six marked nodes $p_0, \dots, p_5$ (with $C_n$ meeting $C_{n+1 \bmod 6}$ at $p_n$), mapped into the dual threefold $T^3/K$ by a partial-normalization morphism $\nu : C \to T^3/K$ sending the six components to translates of coordinate elliptic curves directed along axes $(0,1,2,0,1,2)$ (whose image in $T^3/K$ also acquires six additional unglued geometric crossings). Equipping $C$ with a line bundle $\cL$ of multidegree $(1,2,2,1,2,2)$, the normalization sequence $0 \to \nu_*\cL \to \bigoplus_{n=0}^5 (\nu|_{C_n})_*(\cL|_{C_n}) \to \bigoplus_{r=0}^5 \CC_{p_r} \to 0$ motivates, via the Fourier--Mukai transform $\Phi_\cP$~\cite{Mukai1981} followed by a twist by $\Theta$, a surjective bundle map $\widetilde{\cE}_{10} \to \widetilde{\cF}_6$ on $Y_0(3)$ whose kernel has rank~$4$. Our proof does not assume this derived Fourier--Mukai identification; instead we construct $E_0$ directly on $Y_0(3)$ as the kernel of an explicit $6 \times 10$ holomorphic theta matrix.
+
+Concretely, define the $6 \times 10$ entire holomorphic matrix $G_0(z)$ ($z = (z_0, z_1, z_2) \in \CC^3$) whose nonzero entries in rows $r \in \{0,\dots,5\}$ and columns $c \in \{0,\dots,9\}$ (grouped into blocks $[0]$, $[1,2]$, $[3,4]$, $[5]$, $[6,7]$, $[8,9]$) are:
+\begin{align*}
+\text{Row } 0:\quad & G_{0,0} = \mathcal{E}^{(1)}(0,0,0; z_0), \quad G_{0,1+a} = -\mathcal{E}^{(2)}_a(0,0; z_1), \\
+\text{Row } 1:\quad & G_{1,1+a} = \mathcal{E}^{(2)}_a(\tfrac{1}{4},0; z_1), \quad G_{1,3+a} = -\mathcal{E}^{(2)}_a(0,0; z_2), \\
+\text{Row } 2:\quad & G_{2,3+a} = \mathcal{E}^{(2)}_a(\tfrac{1}{4},0; z_2), \quad G_{2,5} = -\mathcal{E}^{(1)}(0,0,\tfrac{1}{2}; z_0), \\
+\text{Row } 3:\quad & G_{3,5} = \mathcal{E}^{(1)}(\tfrac{1}{4},0,\tfrac{1}{2}; z_0), \quad G_{3,6+a} = -\mathcal{E}^{(2)}_a(\tfrac{1}{4},0; z_1), \\
+\text{Row } 4:\quad & G_{4,6+a} = \mathcal{E}^{(2)}_a(0,\tfrac{1}{2}; z_1), \quad G_{4,8+a} = -\mathcal{E}^{(2)}_a(\tfrac{1}{4},0; z_2), \\
+\text{Row } 5:\quad & G_{5,8+a} = \mathcal{E}^{(2)}_a(0,\tfrac{1}{2}; z_2), \quad G_{5,0} = -\mathcal{E}^{(1)}(\tfrac{1}{4},-\tfrac{1}{2},0; z_0),
+\end{align*}
+where $a$ ranges over $\{0,1\}$.
+
+\begin{proposition}[Global surjectivity of $G_0$]\label{prop:G0-surj}
+For every $z \in \CC^3$, the linear map $G_0(z) : \CC^{10} \to \CC^6$ is surjective, and therefore $\dim_\CC \ker G_0(z) = 4$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+It suffices to show that $G_0(z)G_0(z)^*$ is invertible, i.e., that $c^\top G_0(z) = 0$ forces $c = (c_0,\dots,c_5) = 0$. Five exact Cauchy-product bilinear identities for $\vartheta_1, \vartheta_2, \vartheta_{1/2}$ establish: (i) the level-$2$ determinant identity
+\begin{equation}\label{eq:theta-wronskian}
+H^{(2)}_0(u_1, w) H^{(2)}_1(u_2, w) - H^{(2)}_1(u_1, w) H^{(2)}_0(u_2, w) = -\theta_1(u_1 + u_2 + w)\,\theta_1(u_1 - u_2),
+\end{equation}
+and (ii) that neither the pair $(\theta_1(w), \theta_1(w + i/2))$ nor the pair $(\theta_3(w), \theta_1(w))$ vanishes simultaneously for any $w \in \CC$.
+
+The proof proceeds in two stages. First, the four $2 \times 2$ level-$2$ column blocks $[1,2], [3,4], [6,7], [8,9]$ impose linear relations coupling $(c_0,c_1)$, $(c_1,c_2)$, $(c_3,c_4)$, and $(c_4,c_5)$: since $H^{(2)}_0(u,w)$ and $H^{(2)}_1(u,w)$ never vanish simultaneously, $c_0 = 0 \Leftrightarrow c_1 = 0 \Leftrightarrow c_2 = 0$ and $c_3 = 0 \Leftrightarrow c_4 = 0 \Leftrightarrow c_5 = 0$. Moreover,~\eqref{eq:theta-wronskian} applied to the two $z_1$-blocks gives
+\[
+c_0\,\theta_1\bigl(z_1 + \tfrac{1}{4}\bigr)\,\theta_1\bigl(\tfrac{1}{4}\bigr) = 0,
+\qquad
+c_3\,\theta_1\bigl(z_1 + \tfrac{1}{4} + \tfrac{i}{2}\bigr)\,\theta_1\bigl(\tfrac{i}{2} - \tfrac{1}{4}\bigr) = 0.
+\]
+Since $\theta_1(1/4) \neq 0$, $\theta_1(i/2 - 1/4) \neq 0$, and $\theta_1(z_1 + 1/4)$ and $\theta_1(z_1 + 1/4 + i/2)$ cannot vanish simultaneously, either $(c_0,c_1,c_2) = (0,0,0)$ or $(c_3,c_4,c_5) = (0,0,0)$.
+
+Second, suppose $(c_0,c_1,c_2) = (0,0,0)$ (the complementary case $(c_3,c_4,c_5) = (0,0,0)$ is symmetric). Then columns $0$ and $5$ of $c^\top G_0(z) = 0$ reduce to $c_5 \mathcal{E}^{(1)}(\tfrac{1}{4}, -\tfrac{1}{2}, 0; z_0) = 0$ and $c_3 \mathcal{E}^{(1)}(\tfrac{1}{4}, 0, \tfrac{1}{2}; z_0) = 0$. Putting $\zeta := z_0 - \tfrac{1}{4}$, quasi-periodicity of $\theta_3$ identifies the vanishing of $\theta_3(z_0 + \tfrac{3}{4})$ with $\theta_3(\zeta) = 0$ and the vanishing of $\theta_3(z_0 + \tfrac{1}{4} - \tfrac{i}{2})$ with $\theta_1(\zeta) = 0$. Because $\theta_3(\zeta)$ and $\theta_1(\zeta)$ cannot both vanish, either $c_3 = 0$ or $c_5 = 0$, and the equivalence chain $c_3 = 0 \Leftrightarrow c_4 = 0 \Leftrightarrow c_5 = 0$ yields $c = 0$.
+\end{proof}
+
+\subsection{Automorphy cocycles, determinant triviality, and bundle construction}
+
+For $\ell \in L_0(3)$ with integer coordinates $p = p(\ell)$, $q = q(\ell)$, $m = (2P)p$, $s = (2Q)q$, define the linear phases $\beta^{\mathrm{base}}_n(\ell)$ and $\beta^{\mathrm{node}}_r(\ell)$ ($n,r \in \{0,\dots,5\}$) by
+\begin{align*}
+\beta^{\mathrm{base}}_0 &= 0, & \beta^{\mathrm{base}}_1 &= 0, & \beta^{\mathrm{base}}_2 &= \tfrac{1}{4} s_1, \\
+\beta^{\mathrm{base}}_3 &= \tfrac{1}{4}(s_1 + s_2), & \beta^{\mathrm{base}}_4 &= \tfrac{1}{4}(s_0 + s_2), & \beta^{\mathrm{base}}_5 &= \tfrac{1}{4} s_0 - \tfrac{1}{2} m_1,
+\end{align*}
+and
+\begin{align*}
+\beta^{\mathrm{node}}_0 &= 0, & \beta^{\mathrm{node}}_1 &= \tfrac{1}{4} s_1, & \beta^{\mathrm{node}}_2 &= \tfrac{1}{4}(s_1 + s_2), \\
+\beta^{\mathrm{node}}_3 &= \tfrac{1}{4}(s_0 + s_1 + s_2), & \beta^{\mathrm{node}}_4 &= \tfrac{1}{4}(s_0 + s_2) - \tfrac{1}{2} m_1, & \beta^{\mathrm{node}}_5 &= \tfrac{1}{4} s_0 - \tfrac{1}{2}(m_1 + m_2).
+\end{align*}
+Set $J_6(\ell) := \operatorname{diag}_{0 \le r \le 5}\bigl(e^{-2\pi i \beta^{\mathrm{node}}_r(\ell)}\bigr)$, and form the block-diagonal $10 \times 10$ automorphy cocycle $J_{E,10}(\ell, z) = \operatorname{diag}(B_0, B_1, B_2, B_3, B_4, B_5)$ where:
+\begin{itemize}
+\item the $1 \times 1$ level-$1$ blocks $B_0$ ($\alpha = 0$) and $B_3$ ($\alpha = 1/2$) act by
+\[
+B_n(\ell, z_0) = \exp\bigl(-2\pi i \beta^{\mathrm{base}}_n(\ell) - \pi s_0^2 + 2\pi i s_0(\alpha + z_0)\bigr);
+\]
+\item the $2 \times 2$ level-$2$ blocks $B_1, B_4$ ($d = 1$) and $B_2, B_5$ ($d = 2$) act by
+\[
+B_n(\ell, z_d) = \exp\Bigl(-2\pi i \beta^{\mathrm{base}}_n(\ell) - \frac{\pi}{2} s_d^2 + \pi i s_d z_d\Bigr)
+\begin{pmatrix} 1 & 0 \\ 0 & (-1)^{m_d} \end{pmatrix}
+\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}^{s_d \bmod 2}.
+\]
+\end{itemize}
+Finally, define the scalar ample-theta factor (incorporating the exact flat fourth-root character trivializing $\det E_0$)
+\begin{equation}\label{eq:JTheta}
+J_\Theta(\ell, z) := \exp\Bigl(2\pi i\Bigl(-\frac{1}{8} p_1 - \frac{1}{8} q_0 - \frac{1}{8} q_1 - \frac{1}{16} q_2\Bigr) + \frac{\pi}{2}\sum_{d=0}^2 s_d^2 - \pi i \sum_{d=0}^2 s_d z_d\Bigr),
+\end{equation}
+and set
+\[
+\widetilde{J}_{10}(\ell, y) := J_\Theta(\ell, 2Py)\, J_{E,10}(\ell, 2Py), \qquad \widetilde{J}_6(\ell, y) := J_\Theta(\ell, 2Py)\, J_6(\ell).
+\]
+
+\begin{proposition}[Automorphy intertwining and determinant triviality]\label{prop:intertwine}
+Both $\widetilde{J}_{10}$ and $\widetilde{J}_6$ are holomorphic $1$-cocycles for $L_0(3)$ on $\CC^3$. For every $\ell \in L_0(3)$ and $y \in \CC^3$,
+\begin{equation}\label{eq:intertwine}
+G_0\bigl(2P(y + \ell)\bigr)\,\widetilde{J}_{10}(\ell, y) = \widetilde{J}_6(\ell, y)\, G_0(2Py),
+\qquad
+\det \widetilde{J}_{10}(\ell, y) = \det \widetilde{J}_6(\ell, y).
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Each theta quasi-periodicity identity under $z_d \mapsto z_d + m_d + i s_d$ matches the corresponding block of $J_{E,10}$ against the diagonal phase of $J_6$ (with the $e^{2\pi i u_1 w}$ prefactors reconciling the difference between $\beta^{\mathrm{node}}_r$ and $\beta^{\mathrm{base}}_n$). Multiplying both sides by the scalar factor $J_\Theta$ yields the first identity of~\eqref{eq:intertwine}. Computing determinants, the exponential quadratic-linear factors in $s_d$ and $z_d$ cancel identically: $\widetilde{J}_{10}$ acquires $10 \cdot \frac{\pi}{2}\sum_d s_d^2 - 2\pi s_0^2 - 4 \cdot \frac{\pi}{2}(s_1^2 + s_2^2) = 3\pi\sum_d s_d^2$, matching $6 \cdot \frac{\pi}{2}\sum_d s_d^2$ from $\widetilde{J}_6$, the level-$2$ matrix sign factors occur twice in each direction $d \in \{1,2\}$ and cancel, and the flat phase $-\frac{1}{8}p_1 - \frac{1}{8}q_0 - \frac{1}{8}q_1 - \frac{1}{16}q_2$ in $J_\Theta$ reduces the residual determinant ratio to $\exp(-2\pi i(p_1 + p_2 + q_1)) = 1$.
+\end{proof}
+
+By Propositions~\ref{prop:G0-surj} and~\ref{prop:intertwine}, the family of four-dimensional kernels $\ker G_0(2Py) \subset \CC^{10}$ is invariant under $\widetilde{J}_{10}$ and descends to a genuine untwisted holomorphic rank-$4$ vector bundle $E_0(3) \to Y_0(3)$ sitting in a holomorphic short exact sequence
+\begin{equation}\label{eq:ses}
+0 \longrightarrow E_0(3) \longrightarrow \widetilde{\cE}_{10} \xrightarrow{\;\;G_0\;\;} \widetilde{\cF}_6 \longrightarrow 0,
+\end{equation}
+where local holomorphic frames of $E_0(3)$ are produced around each point by completing $G_0(z)$ to an invertible $10 \times 10$ holomorphic matrix and extracting the last four columns of its inverse. For every $g \ge 3$, we define $E_0 = E_0(g) := \pr_3^* E_0(3)$ on $Y_0(g)$.
+
+\subsection{Simplicity of \texorpdfstring{$E_0$}{E0}}
+
+\begin{theorem}[Simplicity]\label{thm:simplicity}
+For every $g \ge 3$, $\dim_\CC \Ext^0(E_0(g), E_0(g)) = 1$; that is, every global holomorphic endomorphism of $E_0(g)$ is a constant scalar multiple of the identity.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For $g > 3$, restricting any global holomorphic endomorphism $\phi \in \Ext^0(E_0(g), E_0(g))$ to the translated $3$-dimensional slices $\{y_0\} \times Y_0(3)$ reduces the problem to $g = 3$: if every slice restriction is scalar, then $\phi$ is a global holomorphic function on the compact torus $Y_0(g)$ times $\mathrm{id}_{E_0}$, hence constant.
+
+At $g = 3$, let $Z : \CC^3 \to \mathrm{Mat}_{10 \times 10}(\CC)$ be the smooth equivariant extension $\phi \circ P_{\ker}$ of a global holomorphic endomorphism $\phi$ of $E_0(3)$ via the smooth kernel projector $P_{\ker}$ of Section~\ref{sec:chern}, so $G_0 Z = 0$ and $\dbar Z$ vanishes on $\ker G_0$ and hence factors as $(\dbar Z) = \alpha\, G_0$ for a $\dbar$-closed smooth $(0,1)$-form $\alpha$ valued in $\Hom(\widetilde{\cF}_6, \widetilde{\cE}_{10})$. Differentiating $G_0 Z = 0$ and using global surjectivity of $G_0$ gives $G_0 \alpha = 0$. Negative-axis oscillator Fourier analysis along the coordinate elliptic curves detects the obstruction to solving the $\dbar$-equation on $\widetilde{\cF}_6^\vee \otimes \widetilde{\cE}_{10}$ through pairings with holomorphic dual sections on the resonant transverse modes; note that $H^{0,1}_{\dbar}(Y_0(3), \widetilde{\cF}_6^\vee \otimes \widetilde{\cE}_{10})$ is itself nonzero (for instance, its $(0,0)$-block pulls back a degree-$(-1)$ line bundle from $T$), so exactness must be proved for the specific form $\alpha$ rather than as a blanket cohomology vanishing. For the particular $(0,1)$-form $\alpha$ arising from $Z$, the trace-pairing identities force all of these resonant dual obstructions to vanish; the nonresonant modes admit explicit inverses, and deck averaging then produces a smooth automorphy-equivariant primitive $W : \CC^3 \to \mathrm{Mat}_{10 \times 6}(\CC)$ intertwining $J_6$ and $J_{E,10}$ with $\dbar W = \alpha$. Setting
+\[
+A := Z - W G_0, \qquad B := -G_0 W,
+\]
+we obtain $\dbar A = \alpha G_0 - \alpha G_0 = 0$, $\dbar B = -G_0 \alpha = 0$, and $G_0 A = -G_0 W G_0 = B G_0$, so $(A, B)$ is a globally \emph{holomorphic}, automorphy-equivariant ($\widetilde{J}_{10}$ and $\widetilde{J}_6$) chain lift agreeing with $\phi$ on $\ker G_0$. Rectangular trace-pairing analysis on the fixed-character shifts then constrains $A$ and $B$ to constant scalar multiples of the identity on each of the six curve blocks and six node lines. Because the six-component cycle is connected, $A = c I_{10}$ and $B = c I_6$ for a single constant $c \in \CC$, so $\phi = c\,\mathrm{id}_{E_0}$.
+\end{proof}
+
+\section{Exact Chern Character, Rationality, and Horizontal Purity}\label{sec:chern}
+
+We compute the total Chern character $\ch(E_0(g))$ in the smooth de Rham ring of $Y_0(g)$ directly from the holomorphic presentation~\eqref{eq:ses} via an explicit $C^\infty$ splitting and smooth diagonalization.
+
+\subsection{Smooth Hermitian splitting and level-2 diagonalization}
+
+For each $z \in \CC^3$, equip the untwisted rank-$10$ bundle $\cE_{10}$ with the smooth positive-definite diagonal inverse Hermitian metric $D_{10}^{-1}(z)$ matching the automorphy growth of the six blocks of $J_{E,10}$ (the common positive scalar metric factor associated with the twist $J_\Theta$ cancels identically in the right inverse below). Since $G_0(z)$ is globally surjective (Proposition~\ref{prop:G0-surj}), the matrix $H_6(z) := G_0(z) D_{10}^{-1}(z) G_0(z)^*$ is positive definite everywhere, and
+\[
+R(z) := D_{10}^{-1}(z) G_0(z)^* H_6(z)^{-1}, \qquad P_{\ker}(z) := I_{10} - R(z) G_0(z)
+\]
+define an equivariant smooth right inverse and smooth kernel projector intertwining $\widetilde{J}_{10}$ and $\widetilde{J}_6$. This gives a $C^\infty$ vector bundle isomorphism $E_0(g) \oplus \pr_3^*\widetilde{\cF}_6 \simeq_{C^\infty} \pr_3^*\widetilde{\cE}_{10}$, and therefore by additivity of the Chern--Weil total Chern character across split exact sequences,
+\begin{equation}\label{eq:ch-add}
+\ch\bigl(E_0(g)\bigr) + \ch\bigl(\pr_3^*\widetilde{\cF}_6\bigr) = \ch\bigl(\pr_3^*\widetilde{\cE}_{10}\bigr).
+\end{equation}
+
+To evaluate $\ch(\pr_3^*\widetilde{\cE}_{10})$ without invoking abstract splitting principles, observe first that the two $1 \times 1$ level-$1$ blocks $J_\Theta \cdot B_0$ and $J_\Theta \cdot B_3$ are already Appell--Humbert line bundles of Karoubi-normalized first Chern class $\theta_g - \eta_0$. For the four $2 \times 2$ level-$2$ blocks $J_\Theta \cdot B_n$ ($n \in \{1,2,4,5\}$, direction $d \in \{1,2\}$), set $v_a(w) := H^{(2)}_a(0, w)$ ($a \in \{0,1\}$) and $N(w) := |v_0(w)|^2 + |v_1(w)|^2$. Since $v_0$ and $v_1$ have no common zero on $\CC$, we have $N(w) > 0$ everywhere, and the smooth $2 \times 2$ matrix
+\begin{equation}\label{eq:Phi2}
+\Phi_2(w) := \begin{pmatrix} -v_1(w) & \overline{v_0(w)} / N(w) \\ v_0(w) & \overline{v_1(w)} / N(w) \end{pmatrix},
+\qquad \det \Phi_2(w) = -1,
+\end{equation}
+satisfies $\Phi_2(w)^{-1} = \begin{pmatrix} -\overline{v_1(w)}/N(w) & \overline{v_0(w)}/N(w) \\ v_0(w) & v_1(w) \end{pmatrix}$. Direct calculation with the level-$2$ theta shift laws shows that the shifted smooth gauge transformation
+\[
+\Phi_2(z_d + m_d + i s_d)^{-1}\,\bigl(J_\Theta(\ell, z)\, B_n(\ell, z_d)\bigr)\,\Phi_2(z_d)
+\]
+diagonalizes each $2 \times 2$ block ($n \in \{1,2,4,5\}$) into a direct sum of two Appell--Humbert line bundles with Karoubi-normalized first Chern classes $\theta_g - \eta_d$ and $\theta_g$.
+
+\subsection{Exact polynomial formula, rationality, and horizontal purity}
+
+\begin{theorem}[Chern character, rationality, and horizontal $(p,p)$-purity]\label{thm:chern}
+For every $g \ge 3$, let $\theta_g := \pr_3^*\theta$ be the pulled-back principal polarization class in the even smooth de Rham ring of $Y_0(g)$. Then:
+\begin{enumerate}
+\item $3\ch(E_0(g)) = 12 - 6\theta_g^2 - 4\theta_g^3$, and in particular $\ch_1(E_0(g)) = 0$ and $\ch_p(E_0(g)) = 0$ for $p \ge 4$. At $g = 3$, $\theta_3 = \theta$, giving~\eqref{eq:main-ch} (equivalently, $\ch(E_0(3))\,e^{-\theta} = 4 - 4\theta$).
+\item For every $p \ge 0$, the translation-invariant harmonic $(2p)$-form representing $\ch_p(E_0(g))$ takes rational values on $L_0(g)^{2p}$, and its Gauss--Manin transport to $Y_t(g)$ belongs to the pure Hodge subspace $H^{p,p}(Y_t(g))$ for all $t \in B$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because every Chern form in~\eqref{eq:ch-add} pulls back from the complex threefold $Y_0(3)$ (of real dimension $6$), any $2n$-form with $n \ge 4$ vanishes identically by the pigeonhole principle. Consequently, for any line bundle $L$ pulled back from $Y_0(3)$ with first Chern class $x = c_1(L)$, the exponential Chern character satisfies $6\ch(L) = 6 + 6x + 3x^2 + x^3$.
+
+By definition, $\pr_3^*\widetilde{\cF}_6$ is a direct sum of $6$ Appell--Humbert line bundles, each of first Chern class $\theta_g$ (the diagonal entries of $J_6$ are flat unitary characters), whence
+\[
+6\ch\bigl(\pr_3^*\widetilde{\cF}_6\bigr) = 6\bigl(6 + 6\theta_g + 3\theta_g^2 + \theta_g^3\bigr) = 36 + 36\theta_g + 18\theta_g^2 + 6\theta_g^3.
+\]
+Under the smooth block-diagonal gauge $\operatorname{diag}(1, \Phi_2(z_1), \Phi_2(z_2), 1, \Phi_2(z_1), \Phi_2(z_2))$, the rank-$10$ bundle $\pr_3^*\widetilde{\cE}_{10}$ splits smoothly into $2$ line bundles of class $\theta_g - \eta_0$ (from the level-$1$ blocks $B_0, B_3$) together with $4$ line bundles of class $\theta_g$, $2$ of class $\theta_g - \eta_1$, and $2$ of class $\theta_g - \eta_2$ (from the four level-$2$ blocks $B_1, B_2, B_4, B_5$). Using $\eta_d^2 = 0$ (so $(\theta_g - \eta_d)^2 = \theta_g^2 - 2\theta_g\eta_d$ and $(\theta_g - \eta_d)^3 = \theta_g^3 - 3\theta_g^2\eta_d$) and the identity $\eta_0 + \eta_1 + \eta_2 = 2\theta_g$ from~\eqref{eq:eta-sum}, we compute
+\begin{align*}
+6\ch\bigl(\pr_3^*\widetilde{\cE}_{10}\bigr)
+&= 4\bigl(6 + 6\theta_g + 3\theta_g^2 + \theta_g^3\bigr)
+  + 2\sum_{d=0}^2\Bigl(6 + 6(\theta_g - \eta_d) + 3(\theta_g^2 - 2\theta_g\eta_d) + (\theta_g^3 - 3\theta_g^2\eta_d)\Bigr) \\
+&= (24 + 36) + (24 + 36 - 24)\theta_g + (12 + 18 - 24)\theta_g^2 + (4 + 6 - 12)\theta_g^3 \\
+&= 60 + 36\theta_g + 6\theta_g^2 - 2\theta_g^3.
+\end{align*}
+Subtracting via~\eqref{eq:ch-add} gives $6\ch(E_0(g)) = 24 - 12\theta_g^2 - 8\theta_g^3$, and dividing by $2$ yields $3\ch(E_0(g)) = 12 - 6\theta_g^2 - 4\theta_g^3$. In particular, $\ch_1(E_0(g)) = 0$, and since $\theta_g^4 = 0$, multiplying by $e^{-\theta_g} = 1 - \theta_g + \frac{1}{2}\theta_g^2 - \frac{1}{6}\theta_g^3$ checks $\ch(E_0(g))e^{-\theta_g} = 4 - 4\theta_g$.
+
+For part~(2), the harmonic $2$-form representing $\theta_g$ is $-\pr_3^* R_0^{(3)}$, which is $\ZZ$-valued on $L_0(g)^2$ and remains of pure Hodge type $(1,1)$ under the block-diagonal Gauss--Manin transport $T_t$ because $R_t^{(3)}$ is a Riemann form on $L_t(3)$ for every $t \in B$ (Section~\ref{sec:family}). Since $\ch_p(E_0(g))$ is a $\QQ$-multiple of $\theta_g^p$ for $p \in \{0,2,3\}$ and zero otherwise, every $\ch_p(E_0(g))$ is $\QQ$-valued on $L_0(g)^{2p}$ and its Gauss--Manin transport lies in $H^{p,p}(Y_t(g))$ for all $t \in B$.
+\end{proof}
+
+\section{Native Atiyah--HKR Evaluation and Weak Semiregularity}\label{sec:weak}
+
+\subsection{Intrinsic Dolbeault setup and comparison with categorical maps}\label{sec:weak-dolbeault}
+
+On any complex torus $Y_0 = \CC^g/L_0$ equipped with a rank-$4$ holomorphic vector bundle $E_0$, the intrinsic smooth Dolbeault complex of $\End(E_0)$-valued $(0,q)$-forms defines
+\[
+\Ext^k(E_0,E_0) := H^{0,k}_{\dbar}(Y_0, \End(E_0)).
+\]
+Given any finite weighted bundle chart presentation $c$ of $E_0$ (a finite cover of holomorphic local trivializations paired with a smooth partition of unity, yielding a smooth Hermitian Chern connection with projected curvature $F_c$), let $A_c := (2\pi i)^{-1} F_c$ denote the Karoubi-normalized $(1,1)$-curvature form valued in $\End(E_0)$.
+
+Decomposing the degree-$2$ polyvector cohomology as
+\[
+\HT^2(Y_0) = H^{0,2}(Y_0) \;\oplus\; \bigl(H^{0,1}(Y_0) \otimes \CC^g\bigr) \;\oplus\; \bigl(H^{0,0}(Y_0) \otimes \textstyle\bigwedge^2 \CC^g\bigr),
+\]
+the chain-level Atiyah--HKR evaluation sends:
+\begin{itemize}
+\item a $(0,2)$-class $\alpha \in H^{0,2}(Y_0)$ to $\alpha \cdot \mathrm{id}_{E_0}$,
+\item a mixed class $\beta \otimes v \in H^{0,1}(Y_0) \otimes \CC^g$ to $\beta \wedge \iota_v^{1,0} A_c$,
+\item a bivector $u \wedge v \in \bigwedge^2 \CC^g$ to $\frac{1}{2}\bigl(\iota_u^{1,0} A_c \wedge \iota_v^{1,0} A_c - \iota_v^{1,0} A_c \wedge \iota_u^{1,0} A_c\bigr)$.
+\end{itemize}
+Likewise, for each $0 \le q \le g-2$, the chain-level $q$-th semiregularity trace sends a $\dbar$-closed $(0,2)$-endomorphism form $u$ to $(q!)^{-1}\Tr(A_c^q \wedge u)$, defining a $(q, q+2)$-form on $Y_0$.
+
+\begin{remark}[Comparison with categorical HKR and Buchweitz--Flenner conventions]\label{rem:hkr-compare}
+For a locally free holomorphic bundle on a complex torus $Y_0$, the holomorphic tangent bundle $T_{Y_0}$ is trivial, so the Todd class correction in HKR is trivial. By~\cite[Theorem~A and \S\S 1.3--1.5]{Huang2020}, the categorical Hochschild evaluation $\HHoch^2(Y_0) \to \Ext^2(E_0,E_0)$ is identified via HKR with contraction against $\exp(\mathrm{At}(E_0))$. Because the Karoubi-normalized curvature class $[A_c] = [(2\pi i)^{-1} F_c]$ differs from the jet-sequence Atiyah class $\mathrm{At}(E_0)$ by a common nonzero scalar $\mu$ (incorporating the curvature/jet sign convention), our three $\HT^2(Y_0)$ evaluation components differ from the unnormalized categorical components by the invertible factors $(1, \mu, \mu^2)$ (together with a Koszul sign on bivectors under reversed contraction order), leaving $\im(\ev_{E_0}) \subseteq \Ext^2(E_0,E_0)$ unchanged. Likewise, relative to Buchweitz--Flenner's $\frac{(-1)^q}{q!}\Tr(\mathrm{At}(E_0)^q \wedge u)$~\cite[Definition~4.1]{BuchweitzFlenner2003}, each target bidegree $(q,q+2)$ of $\sigma_{E_0}$ is rescaled by a nonzero constant, preserving both $\ker(\sigma_{E_0})$ and injectivity of $\sigma_{E_0}|_{\im(\ev_{E_0})}$. The formal proof works directly inside the explicit Dolbeault and exterior-algebra models without assuming a general derived-diagonal HKR equivalence.
+\end{remark}
+
+For $E_0(g)$ and any finite weighted chart presentation $c$, these chain maps preserve $\dbar$-closedness and $\dbar$-exactness and therefore descend to canonical $\CC$-linear maps
+\[
+\ev_{E_0} : \HT^2(Y_0) \longrightarrow \Ext^2(E_0,E_0),
+\qquad
+\sigma_{E_0} : \Ext^2(E_0,E_0) \longrightarrow \bigoplus_{q=0}^{g-2} H^{q,q+2}_{\dbar}(Y_0),
+\]
+obeying Buchweitz--Flenner commutativity~\cite[Proposition~6.2.1 and Corollary~6.3.2]{BuchweitzFlenner2008}:
+\begin{equation}\label{eq:bf-comm}
+\sigma_{E_0}\bigl(\ev_{E_0}(\kappa)\bigr)_q = \bigl(\kappa \mathbin{\lrcorner} \ch(E_0)\bigr)_{q,q+2} \qquad \bigl(\kappa \in \HT^2(Y_0),\; 0 \le q \le g-2\bigr).
+\end{equation}
+Existence of at least one finite weighted chart presentation of $E_0(g)$ follows from compactness of $Y_0(g)$ and the holomorphic kernel atlas of Section~\ref{sec:bundle}.
+
+\subsection{Exact rank sandwich and weak semiregularity}
+
+To prove that $\sigma_{E_0}$ is injective on $\im(\ev_{E_0})$ for every $g \ge 3$, we match a lower bound on $\rk(\sigma_{E_0} \circ \ev_{E_0})$ against an identical upper bound on $\rk(\ev_{E_0})$.
+
+\begin{proposition}[Composite rank lower bound]\label{prop:rank-lower}
+For every $g \ge 3$ and every finite weighted chart presentation $c$ of $E_0(g)$,
+\begin{equation}\label{eq:rank-lower}
+\dim_\CC \im\bigl(\sigma_{E_0} \circ \ev_{E_0}\bigr) \ge 6 + 6(g-3) + \binom{g-3}{2} = \binom{g}{2} + 3(g-2).
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+By~\eqref{eq:bf-comm} and Theorem~\ref{thm:chern}, $\sigma_{E_0} \circ \ev_{E_0}$ is computed explicitly by contracting $\HT^2(Y_0)$ against $\ch(E_0) = 4 - 2\theta_g^2 - \frac{4}{3}\theta_g^3$:
+\begin{itemize}
+\item On the scalar summand $H^{0,2}(Y_0)$ (dimension $\binom{g}{2} = 3 + 3(g-3) + \binom{g-3}{2}$), the $q = 0$ component acts by multiplication by $\ch_0(E_0) = 4 \neq 0$, giving $\binom{g}{2}$ linearly independent outputs in $H^{0,2}(Y_0)$.
+\item On the mixed summand $H^{0,1}(Y_0) \otimes \CC^g$, the $q = 0$ component contracts against $\ch_1(E_0) = 0$ and therefore vanishes identically, while the $q = 1$ component contracts against $\ch_2(E_0) = -2\theta_g^2$, sending $\beta \otimes v$ to $-4\beta \wedge (\iota_v^{1,0}\theta_g) \wedge \theta_g \in H^{1,3}(Y_0)$. Choosing the $3$ skew pairs of basis elements inside the $3$-dimensional factor together with the $3(g-3)$ pairs combining a transverse $(0,1)$-covector from $\CC^{g-3}$ with a tangent vector from $\CC^3$ produces $3 + 3(g-3) = 3(g-2)$ linearly independent outputs in $H^{1,3}(Y_0)$ whose $q = 0$ components vanish.
+\end{itemize}
+Summing the two independent families gives $\binom{g}{2} + 3(g-2) = 6 + 6(g-3) + \binom{g-3}{2}$.
+\end{proof}
+
+\begin{proposition}[Evaluation relations and rank upper bound]\label{prop:rank-upper}
+For every $g \ge 3$ and every finite weighted chart presentation $c$ of $E_0(g)$, the canonical Atiyah--HKR evaluation $\ev_{E_0}$ satisfies three exact families of linear relations in $\Ext^2(E_0,E_0)$:
+\begin{enumerate}
+\item \emph{Bivector reduction:} for all $u,v \in \CC^g$,
+\[
+\ev_{E_0}(u \wedge v) = \ev_{E_0}\bigl((\iota_u^{1,0}\theta_g) \otimes v\bigr) - \ev_{E_0}\bigl((\iota_v^{1,0}\theta_g) \otimes u\bigr) - \ev_{E_0}\bigl(\iota_u^{1,0}\theta_g \wedge \iota_v^{1,0}\theta_g\bigr);
+\]
+\item \emph{Skew-symmetry on the three-dimensional factor:} for all $u,v \in \CC^g$,
+\[
+\ev_{E_0}\bigl((\iota_u^{1,0}\theta_g) \otimes v\bigr) + \ev_{E_0}\bigl((\iota_v^{1,0}\theta_g) \otimes u\bigr) = 0;
+\]
+\item \emph{Transverse annihilation:} for all $z \in \ker(\pr_3 : \CC^g \to \CC^3)$ and all $\beta \in H^{0,1}(Y_0)$, $\ev_{E_0}(\beta \otimes z) = 0$.
+\end{enumerate}
+Consequently,
+\begin{equation}\label{eq:rank-upper}
+\dim_\CC \im(\ev_{E_0}) \le 6 + 6(g-3) + \binom{g-3}{2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Because $E_0(g) = \pr_3^* E_0(3)$, the curvature class is pulled back from $Y_0(3)$, yielding~(3) directly (via chart-independence of $\ev_{E_0}$ and comparison with a pulled-back weighted chart system). Relations~(1) and~(2) express the exact curvature symmetry of the theta-twisted kernel bundle $E_0(3)$: twisting by $\Theta$ shifts the curvature by $\theta_g \cdot \mathrm{id}_{E_0}$, while the untwisted two-term presentation $[\cE_{10} \to \cF_6]$ has vanishing symmetrized Kodaira--Spencer contraction along $\operatorname{Sym}^2(\CC^3) \subset H^{0,1}(Y_0(3), T^{1,0}Y_0(3))$. Checking these identities in the native two-term Dolbeault complex of~\eqref{eq:ses} and transferring to arbitrary weighted charts $c$ establishes~(1)--(3).
+
+These relations eliminate the entire bivector summand in favor of the mixed and scalar summands, annihilate the $g(g-3)$ transverse mixed directions, and kill the $6$-dimensional symmetric part of the $3 \times 3$ central mixed block, leaving at most $\binom{g}{2} + 3 + 3(g-3) = 6 + 6(g-3) + \binom{g-3}{2}$ generators for $\im(\ev_{E_0})$.
+\end{proof}
+
+Combining Propositions~\ref{prop:rank-lower} and~\ref{prop:rank-upper} immediately gives
+\[
+\dim_\CC \im(\sigma_{E_0} \circ \ev_{E_0}) = \dim_\CC \im(\ev_{E_0}) = 6 + 6(g-3) + \binom{g-3}{2},
+\]
+so $\sigma_{E_0}|_{\im(\ev_{E_0})}$ is injective for every $g \ge 3$, with $\dim_\CC \im(\ev_{E_0}) = 6$ when $g = 3$.
+
+\subsection{Failure of full semiregularity and non-surjectivity of \texorpdfstring{$\ev_{E_0}$}{ev}}
+
+\begin{proposition}[Non-injectivity of $\sigma_{E_0}$ and non-surjectivity of $\ev_{E_0}$]\label{prop:noninj}
+For every $g \ge 3$ and every finite weighted chart presentation $c$ of $E_0(g)$, $\sigma_{E_0}$ is not injective on $\Ext^2(E_0(g), E_0(g))$ and $\ev_{E_0}$ is not surjective.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+First take $g = 3$. Via the resolution~\eqref{eq:ses}, $\Ext^2(E_0(3), E_0(3))$ is canonically isomorphic to the second cohomology $H^2_{\mathrm{tot}}$ of the total Dolbeault endomorphism complex of $[\widetilde{\cE}_{10} \to \widetilde{\cF}_6]$. Inside the middle diagonal $(0,2)$-cohomology $H_{\mathrm{mid}} := H^{0,2}_{\dbar}(Y_0(3), \End(\widetilde{\cE}_{10})) \oplus H^{0,2}_{\dbar}(Y_0(3), \End(\widetilde{\cF}_6))$, a middle class lifts to a total degree-$2$ cocycle precisely when its outgoing obstruction class in $H^{0,2}_{\dbar}(Y_0(3), \widetilde{\cE}_{10}^\vee \otimes \widetilde{\cF}_6)$ vanishes. We control all four vector spaces explicitly:
+\begin{itemize}
+\item Explicit finite spanning representatives in the incidence complex establish the outgoing obstruction bound $\dim_\CC H^{0,2}_{\dbar}(Y_0(3), \widetilde{\cE}_{10}^\vee \otimes \widetilde{\cF}_6) \le 12$ and the incoming coboundary bound $\dim_\CC H^{0,2}_{\dbar}(Y_0(3), \widetilde{\cF}_6^\vee \otimes \widetilde{\cE}_{10}) \le 24$.
+\item The codomain of $\sigma_{E_0(3)}$ is $H^{0,2}_{\dbar}(Y_0(3)) \oplus H^{1,3}_{\dbar}(Y_0(3))$, which has dimension $\binom{3}{2} + \binom{3}{1}\binom{3}{3} = 3 + 3 = 6$.
+\item On the other hand, an explicit family of $48$ diagonal and edge trace-detector classes ($6 \times 3 = 18$ diagonal blocks on $\widetilde{\cE}_{10}$, $6 \times 3 = 18$ on $\widetilde{\cF}_6$, and $6 \times 2 = 12$ adjacent edge blocks) gives a linear injection $e : V \hookrightarrow H_{\mathrm{mid}}$ from a $48$-dimensional vector space $V \cong \CC^{48}$.
+\end{itemize}
+Let $f : V \to H^{0,2}_{\dbar}(Y_0(3), \widetilde{\cE}_{10}^\vee \otimes \widetilde{\cF}_6)$ denote the outgoing obstruction map composed with $e$; then $\dim_\CC \ker f \ge 48 - 12 = 36$. Choosing a $\CC$-linear right inverse of the Dolbeault differential onto its image defines a linear lift $z : \ker f \to H^2_{\mathrm{tot}} \cong \Ext^2(E_0(3), E_0(3))$. If a lifted class satisfies $z(x) = 0$ in total cohomology, then its middle cohomology class $e(x) \in H_{\mathrm{mid}}$ necessarily belongs to the image of the incoming coboundary map from $H^{0,2}_{\dbar}(Y_0(3), \widetilde{\cF}_6^\vee \otimes \widetilde{\cE}_{10})$ (shifted in total degree). Because $e$ is injective, this bounds $\dim_\CC \ker z \le 24$, whence $\dim_\CC \im z \ge 36 - 24 = 12$. Composing with $\sigma_{E_0(3)}$ into its $6$-dimensional target therefore gives $\dim_\CC \ker(\sigma_{E_0(3)}|_{\im z}) \ge 12 - 6 = 6 > 0$, producing a nonzero class $[\eta] \in \Ext^2(E_0(3), E_0(3))$ with $\sigma_{E_0(3)}([\eta]) = 0$.
+
+For any $g \ge 3$, pulling back the representative $\eta$ along $\pr_3 : Y_0(g) \to Y_0(3)$ yields a $\dbar$-closed $(0,2)$-endomorphism form $\pr_3^*\eta$ on $E_0(g)$ that remains non-exact (restricting back to the zero-section fiber $Y_0(3) \hookrightarrow Y_0(g)$ recovers $\eta$) while its semiregularity traces $\sigma_{E_0(g),q}([\pr_3^*\eta])$ vanish in every bidegree $(q,q+2)$ by curvature-trace pullback and exactness transfer from $Y_0(3)$. Thus $\ker(\sigma_{E_0(g)}) \neq 0$. Since $\sigma_{E_0(g)}$ is injective on $\im(\ev_{E_0(g)})$, no nonzero element of $\ker(\sigma_{E_0(g)})$ can lie in $\im(\ev_{E_0(g)})$, so $\ev_{E_0(g)}$ cannot be surjective.
+\end{proof}
+
+\section{Second-Order Obstruction to Untwisted and Twisted Extensions}\label{sec:obstruction}
+
+We now prove Theorem~\ref{thm:main}(4): over no open neighborhood $U \subseteq B$ of $0$ does $E_0(g)$ extend either as an untwisted holomorphic rank-$4$ vector bundle or as a \v{C}ech $\theta$-twisted holomorphic $\GL_4(\CC)$-bundle over $\pi^{-1}(U)$.
+
+\subsection{Reduction to \texorpdfstring{$g = 3$}{g = 3} and strict \texorpdfstring{$\SL_4(\CC)$}{SL4(C)} second-order jet data}
+
+First, any untwisted holomorphic rank-$4$ vector bundle extension $\cE \to \pi^{-1}(U)$ restricts via its local holomorphic trivializations to a \v{C}ech-twisted extension with trivial scalar cocycle $\theta_{\alpha\beta\gamma} \equiv 1$ and $\psi_{\alpha\beta} \equiv 1$. Second, for $g > 3$, pulling back any \v{C}ech-twisted extension on $\pi_g^{-1}(U) \subset \cY_g$ along the holomorphic zero-section slice $\sigma_3 : \cY_3 \hookrightarrow \cY_g$ yields a \v{C}ech-twisted extension of $E_0(3)$ on $\pi_3^{-1}(U) \subset \cY_3$. It therefore suffices to rule out \v{C}ech-twisted extensions at $g = 3$.
+
+Suppose for contradiction that $(W_\alpha, \Phi_{\alpha\beta}, \theta_{\alpha\beta\gamma}, \psi_{\alpha\beta}, \mathrm{frame}_\alpha)$ is a \v{C}ech-twisted rank-$4$ holomorphic extension of $E_0(3)$ over $\pi_3^{-1}(U)$ ($0 \in U \subseteq B$). Because $\det E_0(3)$ is trivialized by Proposition~\ref{prop:intertwine}, we first refine the open cover over a shrunk open disk $0 \in U' \subseteq U$ by a finite family of sufficiently small product balls $O_\alpha \cong U' \times V_\alpha$ in the Gauss--Manin trivialization such that:
+\begin{enumerate}
+\item every nonempty central double intersection $V_\alpha \cap V_\beta$ and every nonempty total-space triple intersection $O_\alpha \cap O_\beta \cap O_\gamma$ is contractible (in particular connected and simply connected);
+\item every nonempty triple intersection $O_\alpha \cap O_\beta \cap O_\gamma$ meets the central fiber $Y_0(3)$; and
+\item the central frames are rescaled on $V_\alpha$ by nowhere-vanishing holomorphic scalars $\rho_\alpha$ ($\mathrm{frame}'_\alpha := \rho_\alpha\,\mathrm{frame}_\alpha$) to have unit determinant relative to the global determinant trivialization of $E_0(3)$, which replaces $\psi_{\alpha\beta}$ by $\psi'_{\alpha\beta} := (\rho_\beta / \rho_\alpha)\,\psi_{\alpha\beta}$ (denoted again by $\psi_{\alpha\beta}$ below).
+\end{enumerate}
+Since each $O_\alpha \cap O_\beta$ is simply connected and $\det(\Phi_{\alpha\beta})$ is nowhere vanishing, we extract a holomorphic fourth root $s_{\alpha\beta}$ with $s_{\alpha\beta}^4 = \det(\Phi_{\alpha\beta})^{-1}$. Taking determinants in $\Phi_{\alpha\beta}\Phi_{\beta\gamma} = \theta_{\alpha\beta\gamma}\Phi_{\alpha\gamma}$ shows that the rescaled transition matrices $s_{\alpha\beta}\Phi_{\alpha\beta}$ have determinant~$1$ and satisfy a $\mu_4$-valued cocycle identity on each connected triple intersection $O_\alpha \cap O_\beta \cap O_\gamma$. On each connected central double intersection $V_\alpha \cap V_\beta$, the central frame compatibility forces $s_{\alpha\beta}|_{Y_0} \cdot \psi_{\alpha\beta}^{-1}$ to be a constant fourth root of unity $\mathrm{phase}_{\alpha\beta}^{-1} \in \mu_4$. Setting $M_{\alpha\beta} := (\mathrm{phase}_{\alpha\beta}\, s_{\alpha\beta})\,\Phi_{\alpha\beta}$, the constant $\mu_4$-cocycle evaluates to $1$ on the central fiber and hence identically on every nonempty connected triple intersection $O_\alpha \cap O_\beta \cap O_\gamma$ (since each meets $Y_0(3)$). Thus $M_{\alpha\beta}$ is a \emph{strict} holomorphic $\SL_4(\CC)$-cocycle over $\pi_3^{-1}(U')$ matching the central frames of $E_0(3)$ with $\psi \equiv 1$. Passing to $2$-jets in $t$ (over the Artinian ring $\CC[t]/(t^3)$) yields strict $\SL_4(\CC[t]/(t^3))$ transition jets $J_{\alpha\beta}$ compatible with the Gauss--Manin cover coordinates.
+
+\subsection{Normalized dual velocity, first-order normal sections, and auxiliary crossings}
+
+Using $A := 2P$ and $B := 2Q$ from~\eqref{eq:2P-2Q} (satisfying $A^\top B = 2 I_3$), introduce the normalized dual coordinate $b := (B^\top)^{-1} y = \frac{1}{2} A y$ (so $B^\top b = y$, differing by the factor $1/2$ from the coordinate $z = A y$ of Section~\ref{sec:family}). In this dual coordinate, the symmetric period velocity $V_A = E_{0,2} + E_{2,0}$ transforms to the \emph{normalized dual period velocity matrix}
+\begin{equation}\label{eq:S-vel}
+S := A V_A B^{-1} = \frac{1}{2} A V_A A^\top = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 1 \\ 1 & 1 & 0 \end{pmatrix},
+\end{equation}
+so that the moving dual periods take the normalized form $b(t) = \frac{1}{2}\bigl(m + (i I_3 + t S) s\bigr)$. Note that $S_{02} = S_{20} = S_{12} = S_{21} = 1$, while $S_{01} = S_{10} = 0$: at first order, the $z$-direction ($d=2$) couples to \emph{both} the $x$-direction ($d=0$) and the $y$-direction ($d=1$), whereas the $(x,y)$-pairing is uncoupled.
+
+Expressing the $2$-jet cocycle $J_{\alpha\beta}$ in the moving dual gauge and applying the relative two-term resolution (extending the six-component nodal evaluation functionals along $\CC[t]/(t^3)$ via local cubic/Koszul presentations on each component and node) extracts, for each component $n \in \{0,\dots,5\}$ (directed along axis $d(n) \in \{0,1,2\}$) and each transverse direction $r \in \{0,1,2\} \setminus \{d(n)\}$, a first-order normal displacement section $F_{n,r}$ on the square elliptic curve $T = \CC/(\ZZ + i\ZZ)$.
+
+Each $F_{n,r}$ is holomorphic away from the translates of its single node pole along $C_n$, where it has at most a simple pole, and satisfies additive quasi-periodicity
+\[
+F_{n,r}(z + 1) = F_{n,r}(z), \qquad F_{n,r}(z + i) = F_{n,r}(z) + S_{r,d(n)}.
+\]
+Integrating around a fundamental parallelogram of $\Lambda := \ZZ + i\ZZ$ determines the pole residue by the residue theorem:
+\[
+\Res F_{n,r} = -\frac{S_{r,d(n)}}{2\pi i} = \lambda\, S_{r,d(n)}, \qquad \lambda := -\frac{1}{2\pi i} \neq 0.
+\]
+Consequently, the six first-order node-smoothing parameters $(s_0^{(1)}, \dots, s_5^{(1)})$ at the six glued nodes $p_0, \dots, p_5$ (coupling adjacent axes $(0,1),(1,2),(2,0),(0,1),(1,2),(2,0)$) are completely fixed:
+\begin{equation}\label{eq:first-smooth}
+\bigl(s_0^{(1)}, s_1^{(1)}, s_2^{(1)}, s_3^{(1)}, s_4^{(1)}, s_5^{(1)}\bigr) = (0, \lambda, \lambda, 0, \lambda, \lambda).
+\end{equation}
+In particular, $s_0^{(1)} = 0$ while $s_1^{(1)} = s_5^{(1)} = \lambda \neq 0$.
+
+Furthermore, the image of the six components in $T^3/K$ exhibits six \emph{auxiliary} (non-glued) geometric crossings where no row relation exists in $G_0$. On the square lattice $\Lambda = \ZZ + i\ZZ$ with $e_1 := \wp_\Lambda(1/2) > 0$ (proved in Lemma~\ref{lem:weierstrass}), every first-order normal section $F$ with simple pole at $p$ obeys the half-period difference formula
+\[
+F\!\Bigl(z + \frac{1}{2}\Bigr) - F(z) = \Res(F)\,\Delta(z - p), \qquad \Delta(z) := \frac{\wp_\Lambda'(z)}{2\bigl(\wp_\Lambda(z) - e_1\bigr)},
+\]
+where $\Delta(1/4) = -(1+\sqrt{2})\sqrt{e_1}$ and $\Delta(i/2 - 1/4) = (\sqrt{2}-1)\sqrt{e_1}$ (with sum $-2\sqrt{e_1}$). Evaluating the first-order normal displacement differences between the two branches at each of the six auxiliary crossings via this half-period identity yields the six explicit nonzero values
+\begin{equation}\label{eq:six-crossings}
+\lambda\sqrt{e_1}\,\bigl(-2,\; -1 - \sqrt{2},\; -1 - \sqrt{2},\; -2,\; \sqrt{2} - 1,\; \sqrt{2} - 1\bigr).
+\end{equation}
+At each auxiliary crossing, the distinct first-order transverse displacements $h_0 \neq h_1$ force the off-diagonal leading coefficients to vanish by the local commutation relations $(h_0 - h_1) L_{01} = (h_1 - h_0) L_{10} = 0$. The potentially singular second-order terms therefore have the form $U(x)H(x)/x$ with $U, H$ holomorphic and $U(0)H(0) = 0$; they extend holomorphically across the crossing and contribute zero residue to the second-order normal equations.
+
+\subsection{Second-order node-smoothing residues and Weierstrass chord contradiction}
+
+With all six auxiliary crossings eliminated, we examine the second-order normal sections along the two branches $C_0$ (axis $x$) and $C_1$ (axis $y$) meeting at the node $p_0$, where $s_0^{(1)} = 0$ and $S_{01} = 0$. Because both the first-order smoothing and the $(x,y)$-period velocity vanish at $p_0$, the second-order node smoothing at $p_0$ contributes an identical simple-pole residue $\rho \in \CC$ to both second-order normal equations (the $y$-normal on $C_0$ and the $x$-normal on $C_1$).
+
+Evaluating the global residue sum on $T = \CC/\Lambda$ for each of these two second-order normal sections (whose only non-removable poles occur at the two glued nodes on each branch: $\{p_0, p_5\}$ on $C_0$ and $\{p_0, p_1\}$ on $C_1$) expresses the second-order transverse contributions at $p_5$ and $p_1$ in terms of the first-order normal derivatives $F_{5,1}'$ and $F_{2,0}'$ weighted by $s_5^{(1)} = \lambda$ and $s_1^{(1)} = \lambda$. Shifting each first-order normal section so that its simple pole of residue $\lambda$ lies at the origin $0 \in \CC$, we obtain two functions $f_2, f_5 : \CC \setminus \Lambda \to \CC$ that are \emph{holomorphic on all of $\CC \setminus \Lambda$} and share:
+\begin{itemize}
+\item the exact same lattice quasi-periodicity $f_j(z + \omega) = f_j(z) + c(\omega)$ for all $\omega \in \Lambda$ (with $c(1) = 0$ and $c(i) = 1$, since $S_{02} = S_{12} = 1$),
+\item the exact same simple pole $f_j(z) = \lambda/z + g_j(z)$ near $0$ with $g_j$ holomorphic at $0$,
+\end{itemize}
+and obey the two second-order residue-sum equations
+\begin{equation}\label{eq:two-chord-raw}
+\rho + \lambda f_2'\!\Bigl(-\frac{1}{4}\Bigr) = 0,
+\qquad
+\rho + \lambda f_5'\!\Bigl(\frac{i}{2} - \frac{1}{4}\Bigr) = 0.
+\end{equation}
+
+\begin{lemma}[Square-lattice Weierstrass chord contradiction]\label{lem:weierstrass}
+Let $\Lambda := \ZZ + i\ZZ$ and let $\wp_\Lambda$ be the Weierstrass $\wp$-function of $\Lambda$, with half-period value $e_1 := \wp_\Lambda(1/2)$. Then:
+\begin{enumerate}
+\item Any function $f$ that is holomorphic on $\CC \setminus \Lambda$, satisfies $f(z + \omega) = f(z) + c(\omega)$ ($\omega \in \Lambda$), and has the local expansion $f(z) = \lambda/z + g(z)$ near $0$ with $g$ holomorphic at $0$, has derivative $f'(z) = -\lambda \wp_\Lambda(z) + K$ on $\CC \setminus \Lambda$ for a constant $K \in \CC$. In particular $f_2' = f_5'$ on $\CC \setminus \Lambda$ and $f_2'(-1/4) = f_2'(1/4)$.
+\item On the square lattice $\Lambda = \ZZ + i\ZZ$, we have $e_1 > 0$ and
+\begin{equation}\label{eq:wp-chord}
+\wp_\Lambda\!\Bigl(\frac{1}{4}\Bigr) = (1 + \sqrt{2})\,e_1,
+\qquad
+\wp_\Lambda\!\Bigl(\frac{1}{4}\Bigr) - \wp_\Lambda\!\Bigl(\frac{i}{2} - \frac{1}{4}\Bigr) = 2\sqrt{2}\,e_1 \neq 0.
+\end{equation}
+\end{enumerate}
+Consequently, no pair $(f_2, f_5)$ satisfying the hypotheses above and no scalar $\rho \in \CC$ can satisfy~\eqref{eq:two-chord-raw} when $\lambda \neq 0$.
+\end{lemma}
+
+\begin{proof}
+Since $f(z + \omega) = f(z) + c(\omega)$ for constant $c(\omega)$, the derivative $f'$ is doubly periodic for $\Lambda$, holomorphic on $\CC \setminus \Lambda$, and has principal part $-\lambda/z^2$ at $0$. Hence $f'(z) + \lambda\wp_\Lambda(z)$ extends to an entire doubly periodic function and is therefore a constant $K$. Likewise $f_2 - f_5$ is doubly periodic, holomorphic on $\CC \setminus \Lambda$, and removable at $0$, hence constant, so $f_2' = f_5'$ everywhere on $\CC \setminus \Lambda$. Since $\wp_\Lambda$ is even, $f_2'(-1/4) = f_2'(1/4)$, converting~\eqref{eq:two-chord-raw} into $\rho + \lambda f_2'(1/4) = 0$ and $\rho + \lambda f_5'(i/2 - 1/4) = 0$.
+
+On the square lattice $\Lambda = i\Lambda$, the four-fold symmetry $\wp_\Lambda(iz) = -\wp_\Lambda(z)$ gives $e_2 := \wp_\Lambda(i/2) = -e_1$ and $e_3 := \wp_\Lambda((1+i)/2) = 0$, whence $g_3(\Lambda) = 0$ and $g_2(\Lambda) = 4e_1^2$. Since $\Lambda = \overline{\Lambda}$, $\wp_\Lambda$ is continuous and real-valued on the real interval $(0,1/2)$, with $\lim_{t \to 0^+} \wp_\Lambda(t) = +\infty$ and $\wp_\Lambda(1/2) = e_1$. If $e_1 < 0$, then $\wp_\Lambda(i/2) = -e_1 > 0$, so by the intermediate value theorem there would exist $t \in (0,1/2)$ with $\wp_\Lambda(t) = -e_1 = \wp_\Lambda(i/2)$, contradicting the fact that $\wp_\Lambda(z) = \wp_\Lambda(w)$ holds only for $z \equiv \pm w \pmod{\Lambda}$. Since distinct half-periods take distinct $\wp_\Lambda$-values, $e_1 \neq e_3 = 0$, hence $e_1 > 0$. Moreover, the zeros of $\wp_\Lambda'$ occur solely at the three half-periods, so $\wp_\Lambda' < 0$ on $(0,1/2)$ and therefore $\wp_\Lambda(1/4) > e_1 > 0$. Setting $x := \wp_\Lambda(1/4)$, the real half-period addition identity yields $(x - e_1)^2 = 2e_1^2$, so $x > e_1 > 0$ selects the positive root $x = (1 + \sqrt{2})e_1$. The imaginary half-period addition identity $(\wp_\Lambda(z) + e_1)(\wp_\Lambda(z + i/2) + e_1) = 2e_1^2$ at $z = -1/4$ (using evenness $\wp_\Lambda(-1/4) = x$) then yields $\wp_\Lambda(i/2 - 1/4) = -e_1 + 2e_1^2/(x + e_1) = (1 - \sqrt{2})e_1$, giving~\eqref{eq:wp-chord}.
+
+Subtracting the two equations in~\eqref{eq:two-chord-raw} and substituting $f_2'(-1/4) = f_2'(1/4) = -\lambda\wp_\Lambda(1/4) + K$ and $f_5'(i/2 - 1/4) = -\lambda\wp_\Lambda(i/2 - 1/4) + K$ yields
+\[
+\lambda^2\Bigl(\wp_\Lambda\!\Bigl(\frac{1}{4}\Bigr) - \wp_\Lambda\!\Bigl(\frac{i}{2} - \frac{1}{4}\Bigr)\Bigr) = 0,
+\]
+contradicting $\lambda = -(2\pi i)^{-1} \neq 0$ and~\eqref{eq:wp-chord}.
+\end{proof}
+
+This contradiction completes the proof of Theorem~\ref{thm:main}(4), and hence of Theorem~\ref{thm:main}.
+
+\section{Lean 4 Formalization and Verification}\label{sec:formalization}
+
+\begingroup
+\setlength{\emergencystretch}{1.2em}
+
+Theorem~\ref{thm:main} is completely machine-checked in Lean~4 against Mathlib in the Truth Mines repository at pinned commit
+\begin{quote}
+\raggedright
+\url{https://github.com/tomato414941/truth-mines/tree/37833f9b195c3dd08fe282682e7a7ab1adbca6df}
+\end{quote}
+under toolchain \lean{leanprover/lean4:v4.35.0} and Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}. The entry point is the public theorem
+\begin{quote}
+\raggedright
+{\small\texttt{TruthMines.\allowbreak Results.\allowbreak WeakSemiregularityObstruction.\allowbreak markmanQuestion11\_4Disproof}}
+\end{quote}
+in {\small\texttt{Solution.lean}}, whose type is the proposition
+\begin{quote}
+\raggedright
+{\small\texttt{TruthMines.\allowbreak Results.\allowbreak WeakSemiregularityObstruction.\allowbreak Claim.\allowbreak markmanQuestion11\_4Disproof}}
+\end{quote}
+defined in {\small\texttt{Statement.lean}}.
+
+\subsection{Module organization and transitive dependency closure}
+
+The dedicated package {\small\texttt{TruthMines/\allowbreak Results/\allowbreak WeakSemiregularityObstruction/}} consists of 82 Lean~4 modules totaling 88{,}112 lines (all 82 modules lie in the transitive import closure of {\small\texttt{Solution.lean}}). Together with 157 shared repository modules (153 under {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Geometry/\allowbreak Hodge/}} and 4 under {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Analysis/}}), the full transitive repository closure of {\small\texttt{Solution.lean}} spans 239 Lean~4 modules totaling 129{,}239 lines. Table~\ref{tab:modules} summarizes the architectural layers and their correspondence with Sections~\ref{sec:intro}--\ref{sec:obstruction}.
+
+\begin{table}[t]
+\centering
+\caption{Architectural summary of the 82 Lean~4 modules in {\small\texttt{TruthMines/\allowbreak Results/\allowbreak Weak\allowbreak Semiregularity\allowbreak Obstruction/}} at pinned commit \lean{37833f9b195c3dd08fe282682e7a7ab1adbca6df}.}
+\label{tab:modules}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.8cm} r r >{\raggedright\arraybackslash}p{7.4cm} @{}}
+\toprule
+Layer / key modules & Files & Lines & Mathematical role \\
+\midrule
+{\small\texttt{Statement.lean}}, {\small\texttt{Solution.lean}} & 2 & 1{,}134 & Frozen claim, intrinsic Dolbeault/Atiyah--HKR/semiregularity definitions, final assembly (\S\ref{sec:intro}) \\
+{\small\texttt{PPAVPeriodFamily.lean}} & 1 & 2{,}017 & Siegel period curve $\Omega_g(t)$ ($\varepsilon = 1/8$), principal marking, Gauss--Manin transport, analytic total space $\cY_g$ (\S\ref{sec:family}) \\
+{\small\texttt{ThetaKernelBundle.lean}}, {\small\texttt{ThetaKernelSimplicity.lean}} & 2 & 8{,}888 & Jacobi theta series, $6 \times 10$ matrix $G_0$, two-stage surjectivity, cocycles $\widetilde{J}_{10},\widetilde{J}_6$, determinant identity, rank-$4$ bundle $E_0$, simplicity (\S\ref{sec:bundle}) \\
+{\small\texttt{PPAVChernCharacter.lean}} & 1 & 4{,}363 & $C^\infty$ splitting, $\Phi_2$ gauge diagonalization, $3\ch(E_0(g)) = 12 - 6\theta_g^2 - 4\theta_g^3$, rationality and horizontal $(p,p)$-purity (\S\ref{sec:chern}) \\
+{\small\texttt{PPAVWeak\allowbreak Semiregularity.lean}}, {\small\texttt{PPAVD4Final.lean}}, {\small\texttt{PPAVIncidence*.lean}}, {\small\texttt{PPAV*.lean}} & 75 & 25{,}282 & Native Dolbeault $\ev_{E_0}$ and $\sigma_{E_0}$, Buchweitz--Flenner commutativity, rank sandwich, $48 > 42$ degree-$2$ incidence kernel witness and pullback (\S\ref{sec:weak}) \\
+{\small\texttt{PPAVSecondOrder\allowbreak Obstruction.lean}} & 1 & 46{,}428 & Slice to $g=3$, contractible-overlap $\mu_4$-untwisting to $\SL_4$, velocity $S$, crossing elimination, Weierstrass chord contradiction (\S\ref{sec:obstruction}) \\
+\midrule
+\textbf{Package total} & \textbf{82} & \textbf{88{,}112} & Full {\small\texttt{TruthMines}} closure: 239 files, 129{,}239 lines \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compiled build, axiom audit, and trust boundary}
+
+Building the entry point via
+\begin{quote}
+\raggedright
+{\small\texttt{lake build TruthMines.\allowbreak Results.\allowbreak WeakSemiregularityObstruction.\allowbreak Solution}}
+\end{quote}
+at pinned commit \lean{37833f9b195c3dd08fe282682e7a7ab1adbca6df} completes cleanly with zero errors and zero {\small\texttt{sorry}} placeholders. Running {\small\texttt{\#print axioms}} on the entry point confirms that the theorem depends solely on the three standard Lean~4 foundational axioms:
+\begin{quote}
+\raggedright
+{\small\texttt{[propext, Classical.choice, Quot.sound]}}
+\end{quote}
+with no custom axioms, no {\small\texttt{sorryAx}}, and no external computational certificates.
+
+The formal trust boundary consists of the Lean~4 kernel, Mathlib, and the definitions in {\small\texttt{Statement.lean}} (together with their imported Hodge/Chern--Weil definitions in {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Geometry/\allowbreak Hodge/}}). In particular:
+\begin{itemize}
+\item \emph{Frozen claim vs.\ internal witness theorems.} The top-level proposition {\small\texttt{Claim.\allowbreak markman\allowbreak Question11\_4\allowbreak Disproof}} exports an existential family over some disk $\{|t| < \varepsilon\}$ ($\varepsilon > 0$), the $g = 3$ Chern polynomial $3\ch(E_0) = 12 - 6\theta^2 - 4\theta^3$, and the $g = 3$ evaluation rank $\dim_\CC \im(\ev_{E_0}) = 6$. The explicit radius $\varepsilon = 1/8$ ({\small\texttt{ppavRadius}}), the determinant identity $\det \widetilde{J}_{10} = \det \widetilde{J}_6$ ({\small\texttt{ppavJTilde10\_\allowbreak det\_\allowbreak eq\_\allowbreak ppavJTilde6\_\allowbreak det}}), the general-$g$ Chern polynomial $3\ch(E_0(g)) = 12 - 6\theta_g^2 - 4\theta_g^3$ ({\small\texttt{ppavWitnessBundle\_\allowbreak three\_\allowbreak mul\_\allowbreak chern}}), the general-$g$ evaluation rank $6 + 6(g-3) + \binom{g-3}{2}$ ({\small\texttt{d4Composite\_\allowbreak rank\_\allowbreak lower}} and {\small\texttt{d4Composite\_\allowbreak rank\_\allowbreak upper\_\allowbreak of\_\allowbreak relations}}), and the explicit residue normalization $\lambda = -(2\pi i)^{-1}$ ({\small\texttt{d5Actual\allowbreak Extension\allowbreak JetData\_\allowbreak impossible}}) are proved as internal theorems on the explicit witness inside the same compiled package.
+\item \emph{Analytic vs.\ algebraic and coherent-sheaf interpretations.} Projectivity of every fiber $Y_t$ is encoded by the explicit symmetric Siegel period matrix $\Omega_g(t) \in \HH_g$ and principal Riemann form $R_t$ (the classical Riemann criterion); no separate algebraic-scheme family construction is formalized. Similarly, non-extension is formalized directly for untwisted holomorphic rank-$4$ vector bundles ({\small\texttt{ExtendsAs\allowbreak HolomorphicBundle}}) and \v{C}ech $\theta$-twisted holomorphic $\GL_4(\CC)$-bundles ({\small\texttt{ExtendsAs\allowbreak Twisted\allowbreak HolomorphicBundle}}) over every open neighborhood $0 \in U \subseteq B$; the extension of this conclusion to $U$-flat coherent sheaves follows from Nakayama's lemma and properness as noted in Remark~\ref{rem:flat-coherent}, outside the literal Lean statement, and the comparison between our Dolbeault Atiyah--HKR maps and derived-diagonal HKR is contextual as noted in Remark~\ref{rem:hkr-compare}.
+\end{itemize}
+
+\endgroup
+
+\FloatBarrier
+\begingroup
+\sloppy
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+
+\end{document}
