@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Algebra.BigOperators.Field
 public import TruthMines.Results.Composition.Histograms
 
 /-!

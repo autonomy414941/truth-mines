@@ -16,6 +16,7 @@ open Finset Function Real
 open scoped Classical
 
 open TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory.Law (iid iid_pos iid_entropy iid_variance variance)
 
 variable {q L M n m : ℕ} {Z W : Type}
 

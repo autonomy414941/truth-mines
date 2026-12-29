@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SidonNoise.Collision
 public import TruthMines.Core.InformationTheory.ExponentialPacking
+public import TruthMines.Core.InformationTheory.FiniteProductInformation
 
 /-!
 # Lower-bounding output entropy from the collision estimate
@@ -17,6 +18,7 @@ open Finset Function Real
 open scoped Classical
 
 open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.ExponentialPacking
+open TruthMines.Core.InformationTheory.Law (fluct variance)
 
 variable {A Z Y : Type} [Fintype A] [Fintype Z] [Nonempty A] {f : Z → A → Y}
 
@@ -39,14 +41,6 @@ theorem Sparse.info (hf : Sparse f) (p : Law Z) :
   change _ ≤ (Law.uniform A).mean (fun a ↦ -log (g a))
   rw [Law.neg]
   linarith
-
-def fluct (p : Law Z) (z : Z) := log (p.w z) + p.entropy
-
-def variance (p : Law Z) := p.mean (fun z ↦ fluct p z ^ 2)
-
-theorem fluct_mean (p : Law Z) : p.mean (fluct p) = 0 := by
-  unfold fluct
-  rw [Law.add, Law.const, Law.entropy, Law.neg, add_neg_cancel]
 
 theorem mean_abs_le (p : Law Z) (g : Z → ℝ) :
     p.mean (fun z ↦ |g z|) ≤ √(p.mean (fun z ↦ g z ^ 2)) := by

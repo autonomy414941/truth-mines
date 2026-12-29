@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.Analysis.PolynomialExponentialDecay
 public import TruthMines.Results.CompositionVandermonde.Statement
 import TruthMines.Results.CompositionVandermonde.Asymptotic
 
@@ -29,7 +30,7 @@ public theorem even_compositional_vandermonde_rate : Claim.even_compositional_va
     dsimp [K]
     positivity
   apply eventually_atTop.1
-  filter_upwards [BinarySidon.exponential_decay 0 (mul_pos hs0 (sub_pos.mpr hr))
+  filter_upwards [TruthMines.Core.Analysis.eventually_pow_add_one_mul_exp_neg_le 0 (mul_pos hs0 (sub_pos.mpr hr))
     (inv_pos.mpr hK)] with n hn
   intro A _ f hf
   by_cases hsmall : (Fintype.card A : ℝ) ≤ exp ((n : ℝ) * R)
@@ -137,7 +138,7 @@ public theorem odd_compositional_vandermonde_rate : Claim.odd_compositional_vand
     dsimp [K]
     positivity
   apply eventually_atTop.1
-  filter_upwards [BinarySidon.exponential_decay 0 (mul_pos hs0 (sub_pos.mpr hr))
+  filter_upwards [TruthMines.Core.Analysis.eventually_pow_add_one_mul_exp_neg_le 0 (mul_pos hs0 (sub_pos.mpr hr))
     (inv_pos.mpr hK)] with n hn
   intro A _ f hf
   by_cases hsmall : (Fintype.card A : ℝ) ≤ exp ((n : ℝ) * R)

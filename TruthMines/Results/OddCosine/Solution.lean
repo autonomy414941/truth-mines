@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.OddCosine.Statement
 import TruthMines.Results.OddCosine.Budget
-import TruthMines.Results.BinarySidon.Typical
+import TruthMines.Core.Analysis.PolynomialExponentialDecay
 import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
@@ -192,7 +192,7 @@ public theorem odd_cosine_rate : Claim.odd_cosine_rate := by
   have hK0 : 0 < K0 := mul_pos hL (cost_pos hs 1)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast (show 0 < s by omega)
   apply eventually_atTop.1
-  filter_upwards [BinarySidon.exponential_decay s (mul_pos hs0 (sub_pos.mpr hr))
+  filter_upwards [TruthMines.Core.Analysis.eventually_pow_add_one_mul_exp_neg_le s (mul_pos hs0 (sub_pos.mpr hr))
     (inv_pos.mpr hK0)] with n hn
   intro A _ f hf
   by_cases hm : (Fintype.card A : ℝ) ≤ exp ((n : ℝ) * oddCosineBound s)
