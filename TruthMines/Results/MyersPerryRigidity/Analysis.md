@@ -2,8 +2,8 @@
 
 The public statement is unchanged. All analysis uses g itself,
 including in the second-order part of each estimate. Sections 1–2
-distinguish the proved horizon geometry from the remaining construction
-of the transverse gauge and the flat jets. Sections 3–4 give the checked
+distinguish the proved horizon geometry and signed gauge from the
+remaining higher jet recursion. Sections 3–4 give the checked
 regular continuation theorem and the null estimate in its gauge. Section 5
 lists the obligations in the conditional reduction.
 
@@ -138,19 +138,45 @@ result is a stationary field Z and a `NormalFlow` in
 acceleration there. Below we use V also for the product extension
 where no distinction is needed.
 
-In the tube coordinate
-s, g_ss=0, g_sA=ω_A by the geodesic equation. Consequently π=Lie_V g
-satisfies π_sμ=0 exactly. This uses no integrability of ker ω.
+Let L=∂s. Transport any horizon field X by the same product rule.
+Then [L,X]=[L,Z]=0 and also [L,[Z,X]]=0. The geodesic equation
+and metric compatibility give g(L,L)=0 and L g(L,X)=0. At s=0
+we have g(L,X)=ω(X), so the same formula holds in the product.
+This proves g(L,Z)=1 and
+
+    π(L,X) = Z g(L,X) − g(L,[Z,X]) = 0,     π = Lie_Z g.
+
+Here we used Lie_V ω=0 and propagated the bracket itself. Also
+π(L,L)=0, and on the face π(X,Y)=0 by total geodesy. These are
+`Adapted.all_cross` and `Adapted.initial`. On the face
+
+    L g(Z,X) = π(L,X) + X g(Z,L) − 2g(∇_X Z,L)
+             = −2ω(X)
+
+by metric compatibility, [L,X]=0 and ∇_X Z=ω(X)Z. Thus
+
+    L(π(Z,X)) = Z L g(Z,X) − L g(Z,[Z,X]) = −2π(L,X) = 0
+
+at zero (`Adapted.first_mixed`). No integrability of ker ω or
+commuting frame on the sphere is used.
+
+For the auxiliary form solve the skew equation of `Gauge.ode`
+
+    (∇_L A)ᵢⱼ = (∇ⱼL)ᵏ πᵢₖ − (∇ᵢL)ᵏ πⱼₖ,    A|₀=0.
+
+Flow the coupled system from the compact time-zero section and
+translate. Its spatial component agrees with the signed chart by
+uniqueness. Applying uniqueness to the negative transpose gives
+skew symmetry on the same strip (`Tube.Affine.stationary_gauge`).
 
 ## 2. All exterior jets
 
-In a flow box put V=∂ᵥ, take three commuting section coordinates A,B
-and choose the section horizontal at the base point. Extend by s.
+The following independent calculation of the higher coefficients
+uses a flow box with Z=∂ᵥ. Take three commuting section coordinates
+A,B and choose the section horizontal at the base point. Extend by s.
 At s=0 the section metric is v-independent, g_vA=g_vv=0 and
-g_sv=1. The identity for the connection gives
-∂s g_vi = −2ω_i for every tangential i since ∂v g_si=∂i g_sv=0.
-Thus π_vi has vanishing first jet. The null gauge and total geodesy
-give π=0 at zero. These statements hold along the entire flow box.
+g_sv=1. The identities just proved give ∂s g_vi=−2ω_i and
+∂s π_vi=0 for every tangential i along the entire flow box.
 
 Use the following coefficient argument. All O(s^j) terms stand for
 s^j times smooth functions on a **whole** product flow box. Taylor's
@@ -562,24 +588,18 @@ The conclusions are Killing on smaller full strips.
 
 ## 5. Handoff order
 
-The checked endpoint is `rigidity_of_nullGauge : NullGaugeGoal →
-Claim.smoothRigidity` in Globalization.lean. It uses `germ_of_gauge`
-and `rigidity_of_germ`. The latter combines `Comparison.full_geometry`,
-`periodicGerm` (the complete construction on the time cover in
-Proof.md §3), `shell`, `Sweep.global_field` and `globalize`. These
-are internal steps. No germ, gauge or group is supplied by the user.
+The checked endpoint is `rigidity_of_normalJets : NormalJetsGoal →
+Claim.smoothRigidity` in NormalReduction.lean. It constructs the
+gauge using §1. Then `rigidity_of_nullGauge` in Globalization.lean
+uses `germ_of_gauge` and `rigidity_of_germ`. The latter combines
+`Comparison.full_geometry`, `periodicGerm` (the complete construction
+on the time cover in Proof.md §3), `shell`, `Sweep.global_field` and
+`globalize`. No germ, gauge or group is supplied by the user.
 
-The remaining construction is `NullGaugeGoal` in HorizonGerm.lean.
-
-1. Start with `Surface.normalized` and `Surface.Seed.product` in §1.
-   Verify the transverse component of the deformation on the signed
-   tube and solve the auxiliary transport equation with zero data on
-   the face. No exterior isometry is needed here.
-2. Prove the tensor recursion of §2 and convert this to flatness
-   in Cartesian components for the deformation. Only the value
-   of the auxiliary form is required on the face. Its higher jets
-   are handled by `Gauge.auxiliary_flat`.
-3. With an unconditional `nullGauge : NullGaugeGoal`, the body of the
-   sole public theorem `smoothRigidity : Claim.smoothRigidity` is
-   `rigidity_of_nullGauge nullGauge`. Audit the declarations and
-   repeat the prior-art check before proposing a merge.
+The remaining assertion `NormalJetsGoal` is the recursion in §2
+and its conversion to Cartesian flatness for π. Only the value of A
+is required on the face. Its higher jets are handled by
+`Gauge.auxiliary_flat`. With an unconditional `normalJets : NormalJetsGoal`,
+the body of the sole public theorem `smoothRigidity : Claim.smoothRigidity`
+is `rigidity_of_normalJets normalJets`. Audit the declarations and
+repeat the prior-art check before proposing a merge.

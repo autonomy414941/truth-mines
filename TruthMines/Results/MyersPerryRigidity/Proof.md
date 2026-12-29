@@ -3,11 +3,11 @@
 ## Scope and comparison
 
 This is a proof blueprint for `Claim.smoothRigidity`. The public claim
-is open in Lean. The checked theorem `rigidity_of_nullGauge` in
-Globalization.lean reduces it to the construction of a normalized
-signed product with flat deformation jets at the horizon. The reference
+is open in Lean. The checked theorem `rigidity_of_normalJets` in
+NormalReduction.lean reduces it to flatness of the deformation
+of the transported generator on the signed tube. The reference
 witness, comparison on the moving cones, normalization of the generator,
-construction of the signed geodesic product, both coupled estimates in
+construction of the signed gauge, both coupled estimates in
 stationary gauges, selection of a periodic germ and global extension
 to an exterior circle are proved in Lean. See Analysis.md §5 for the
 remaining work.
