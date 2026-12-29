@@ -14034,6 +14034,573 @@ def run_frontier_foils_80() -> Dict[str, Any]:
     }
 
 
+
+def _verify_rt356_discrete_lane_emden_bspline_tail_and_q1_crossover() -> Dict[str, Any]:
+    """RT-356: Bridge B Theorem 7 (B4 heat-kernel identity, rational exterior tail, LP convexity & Q1 Kwong-Weinstein crossover to m <= 81/200 = 0.405)."""
+    from fractions import Fraction
+    from scipy.fft import dstn, idstn
+    from scipy.optimize import linprog
+    from scipy.special import erfc
+
+    gl_x, gl_w = np.polynomial.legendre.leggauss(24)
+    s_gl = 0.5 * (gl_x + 1.0)
+    w_gl = 0.5 * gl_w * (1.0 - s_gl)
+
+    def I1_exact(n: int, t: float) -> float:
+        na = abs(int(n))
+        if t < 0.05:
+            return float(np.sum(w_gl * (np.exp(-t * ((na + s_gl) ** 2)) + np.exp(-t * ((na - s_gl) ** 2)))))
+        st = math.sqrt(t)
+        if na == 0:
+            return math.sqrt(math.pi / t) * math.erf(st) - (1.0 - math.exp(-t)) / t
+        e_m, e_0, e_p = erfc(st * (na - 1)), erfc(st * na), erfc(st * (na + 1))
+        t1 = 0.5 * math.sqrt(math.pi / t) * (-(na + 1) * e_p + 2 * na * e_0 - (na - 1) * e_m)
+        t2 = (math.exp(-t * ((na + 1) ** 2)) - 2.0 * math.exp(-t * na * na) + math.exp(-t * ((na - 1) ** 2))) / (2.0 * t)
+        return max(0.0, t1 + t2)
+
+    def B4_val(s: float) -> float:
+        a = abs(s)
+        if a >= 2.0:
+            return 0.0
+        return (((2.0 - a) ** 3) / 6.0) if a >= 1.0 else ((4.0 - 6.0 * a * a + 3.0 * (a ** 3)) / 6.0)
+
+    max_b4_err = 0.0
+    for n_t in (0, 1, 2, 4):
+        for t_v in (0.02, 0.4, 2.5):
+            lhs = 2.0 * I1_exact(n_t, t_v) - I1_exact(n_t + 1, t_v) - I1_exact(n_t - 1, t_v)
+            rhs = 0.0
+            for a_i, b_i in ((-2.0, -1.0), (-1.0, 0.0), (0.0, 1.0), (1.0, 2.0)):
+                s_pts = 0.5 * (b_i - a_i) * gl_x + 0.5 * (b_i + a_i)
+                w_pts = 0.5 * (b_i - a_i) * gl_w
+                b_arr = np.array([B4_val(float(sv)) for sv in s_pts])
+                u_pts = n_t + s_pts
+                rhs += float(np.sum(w_pts * b_arr * 2.0 * t_v * (1.0 - 2.0 * t_v * u_pts * u_pts) * np.exp(-t_v * u_pts * u_pts)))
+            max_b4_err = max(max_b4_err, abs(lhs - rhs))
+    assert max_b4_err < 1e-14
+
+    def E_tail_rational(k_s: int) -> Fraction:
+        r1 = Fraction(k_s, 1) - Fraction(3, 2)
+        r2 = Fraction(k_s, 1) - Fraction(9, 4)
+        p4 = 4 * (Fraction(1, 2) / (r1 ** 2) + Fraction(1, 1) / (r1 ** 3) + Fraction(3, 4) / (r1 ** 4) + Fraction(1, 5) / (r1 ** 5))
+        p6 = 7 * (Fraction(1, 4) / (r2 ** 4) + Fraction(21, 20) / (r2 ** 5) + Fraction(49, 32) / (r2 ** 6) + Fraction(49, 64) / (r2 ** 7))
+        return p4 + p6
+
+    tg, wg = np.polynomial.legendre.leggauss(96)
+    t1_q, wt1_q = 0.5 * (tg + 1.0), 0.5 * wg
+    u2_q = 0.5 * (tg + 1.0)
+    t2_q, wt2_q = 1.0 / (u2_q ** 2), 0.5 * wg * (2.0 / (u2_q ** 3))
+    t_all = np.concatenate([t1_q, t2_q])
+    w_all = np.concatenate([wt1_q, wt2_q]) / (4.0 * math.pi * math.pi)
+
+    K_sum = 18
+    I1_tab = np.array([[I1_exact(n_i, float(tv)) for tv in t_all] for n_i in range(K_sum + 3)])
+    ext_orbits = list(itertools.combinations_with_replacement(range(K_sum + 2), 4))
+    arr_ext = np.array(ext_orbits, dtype=int)
+    ext_V = (I1_tab[arr_ext[:, 0]] * I1_tab[arr_ext[:, 1]] * I1_tab[arr_ext[:, 2]] * I1_tab[arr_ext[:, 3]]) @ w_all
+    v_dict = {c: float(vv) for c, vv in zip(ext_orbits, ext_V)}
+
+    def mult_of(comb):
+        cnt = Counter(comb)
+        perms = 24
+        for c_v in cnt.values():
+            perms //= math.factorial(c_v)
+        return perms * (1 << sum(1 for x in comb if x > 0))
+
+    def T_lookup(c):
+        s_v = 8.0 * v_dict[c]
+        for j in range(4):
+            zp = tuple(sorted(abs(c[k] + (1 if k == j else 0)) for k in range(4)))
+            zm = tuple(sorted(abs(c[k] - (1 if k == j else 0)) for k in range(4)))
+            s_v -= v_dict[zp] + v_dict[zm]
+        return s_v
+
+    K_P, K_box = 7, 8
+    p_orbits = list(itertools.combinations_with_replacement(range(K_P + 1), 4))
+    box_orbits = [c for c in itertools.combinations_with_replacement(range(K_box + 1), 4) if c != (0, 0, 0, 0)]
+    shell_orbits = [c for c in itertools.combinations_with_replacement(range(K_sum + 1), 4) if c[-1] > K_box]
+    shell_pos_sum = sum(mult_of(c) * max(0.0, T_lookup(c)) for c in shell_orbits)
+    total_ext_bound = shell_pos_sum + float(E_tail_rational(K_sum))
+    assert total_ext_bound < 0.011
+
+    p_idx = {c: i for i, c in enumerate(p_orbits)}
+    p_mult = np.array([mult_of(c) for c in p_orbits], dtype=float)
+    box_mult = np.array([mult_of(c) for c in box_orbits], dtype=float)
+    box_T = np.array([T_lookup(c) for c in box_orbits], dtype=float)
+    L_mat = np.zeros((len(box_orbits), len(p_orbits)))
+    M_mat = np.zeros((len(box_orbits), len(p_orbits)))
+    for i, z in enumerate(box_orbits):
+        if z in p_idx:
+            L_mat[i, p_idx[z]] += 8.0
+            M_mat[i, p_idx[z]] = 1.0
+        for d_ax in range(4):
+            for s_sg in (-1, 1):
+                zn = list(z)
+                zn[d_ax] += s_sg
+                czn = tuple(sorted(abs(x) for x in zn))
+                if czn in p_idx:
+                    L_mat[i, p_idx[czn]] -= 1.0
+
+    Np, Nb = len(p_orbits), len(box_orbits)
+    c0_sq = 32.0 / 3.0
+    Sc = 12.0 * (math.pi ** 2) / 11.0
+    lp_floors = []
+    for m_lo, m_hi in ((0.0, 0.256), (0.0, 0.14), (0.14, 0.272)):
+        c_obj = np.zeros(Np + 2 * Nb + 1)
+        c_obj[-1] = 1.0
+        r1 = np.concatenate([m_lo * p_mult, box_mult, np.zeros(Nb), [-1.0]])
+        r2 = np.concatenate([m_hi * p_mult, np.zeros(Nb), box_mult, [-1.0]])
+        b1 = np.hstack([L_mat - m_lo * M_mat, -np.eye(Nb), np.zeros((Nb, Nb)), np.zeros((Nb, 1))])
+        b2 = np.hstack([L_mat - m_hi * M_mat, np.zeros((Nb, Nb)), -np.eye(Nb), np.zeros((Nb, 1))])
+        res = linprog(c_obj, A_ub=np.vstack([r1, r2, b1, b2]), b_ub=np.concatenate([[0.0, 0.0], -box_T, -box_T]), bounds=(0, None), method="highs")
+        assert res.success
+        P_vec = np.round(res.x[:Np] * 1000000) / 1000000.0
+        d_lo = float(m_lo * (p_mult @ P_vec) + np.sum(box_mult * np.maximum(0.0, box_T + (L_mat - m_lo * M_mat) @ P_vec))) + total_ext_bound
+        d_hi = float(m_hi * (p_mult @ P_vec) + np.sum(box_mult * np.maximum(0.0, box_T + (L_mat - m_hi * M_mat) @ P_vec))) + total_ext_bound
+        fl = (221.43909 / c0_sq) * ((1.0 - max(d_lo, d_hi)) ** 4)
+        assert fl > Sc
+        lp_floors.append(round(fl, 4))
+
+    C_kw_hi = Fraction(7418323, 100000000)
+    pi_hi = Fraction(314159266, 100000000)
+    Sc_rat_hi = Fraction(12, 11) * (pi_hi ** 2)
+
+    def q1_kw_floor_rat(m_rat: Fraction) -> Fraction:
+        return Fraction(3, 32) * ((1 - m_rat / 2) ** 2) / (C_kw_hi ** 2)
+
+    fl_0405 = q1_kw_floor_rat(Fraction(81, 200))
+    fl_0544 = q1_kw_floor_rat(Fraction(68, 125))
+    assert fl_0405 > Sc_rat_hi and float(fl_0544) > 9.028
+
+    R_box = 6
+    N_box = 2 * R_box + 1
+    g_pts = np.arange(-R_box, R_box + 1, dtype=float)
+    r2_box = g_pts[:, None, None, None] ** 2 + g_pts[None, :, None, None] ** 2 + g_pts[None, None, :, None] ** 2 + g_pts[None, None, None, :] ** 2
+    v_it = np.exp(-0.2 * r2_box)
+    lam1 = 2.0 - 2.0 * np.cos(math.pi * np.arange(1, N_box + 1, dtype=float) / (N_box + 1.0))
+    lam4 = lam1[:, None, None, None] + lam1[None, :, None, None] + lam1[None, None, :, None] + lam1[None, None, None, :]
+    for _ in range(75):
+        v_inv = idstn(dstn(v_it * v_it, type=1, norm="ortho") / lam4, type=1, norm="ortho")
+        mx_v = float(v_inv.max())
+        v_it = v_inv / mx_v
+    w_sub = (1.0 / mx_v) * v_it
+    lw_res = float(np.max(np.abs(idstn(dstn(w_sub, type=1, norm="ortho") * lam4, type=1, norm="ortho") - w_sub * w_sub)))
+    sub_mass_r6 = float(np.sum(w_sub * w_sub)) / c0_sq
+    assert lw_res < 1e-13 and float(w_sub.max()) > 0.58 and sub_mass_r6 > 20.21
+
+    return {
+        "b4_spline_heat_identity_max_err": max_b4_err,
+        "exterior_tail_bound_ksum18": round(total_ext_bound, 6),
+        "convex_lp_floors_0256_0140_0272": lp_floors,
+        "q1_kw_crossover_floors_m0405_and_m0544": [round(float(fl_0405), 4), round(float(fl_0544), 4)],
+        "dirichlet_r6_subsolution_m_and_chiral_mass": [round(float(w_sub.max()), 6), round(sub_mass_r6, 4)],
+    }
+
+
+def _verify_rt357_chiral_k0_lemma_p_155_168_kato_and_saddles() -> Dict[str, Any]:
+    """RT-357: Audit of chiral-k0-weitzenbock-lane-emden-and-refined-kato-obstruction.md & verify_chiral_k0_weitzenbock_lane_emden_and_refined_kato.py."""
+    from fractions import Fraction
+    from scipy.optimize import brentq
+
+    D = np.array([1.0, -1.0, -1.0, -1.0])
+    dot = lambda a, b: (a * b).sum(-1)
+    qmul = lambda a, b: np.concatenate([a[..., :1] * b[..., :1] - dot(a[..., 1:], b[..., 1:])[..., None], a[..., :1] * b[..., 1:] + b[..., :1] * a[..., 1:] + np.cross(a[..., 1:], b[..., 1:])], -1)
+    qexp = lambda v: np.concatenate([np.cos(np.linalg.norm(v, axis=-1, keepdims=True)), np.sinc(np.linalg.norm(v, axis=-1, keepdims=True) / np.pi) * v], -1)
+
+    rng = np.random.default_rng(5)
+    L = 4
+    sh = lambda f, a, s: np.roll(f, -s, a)
+    lk = lambda U, a, s: U[a] if s > 0 else D * np.roll(U[a], 1, a)
+    loop = lambda U, a, s, b, t: qmul(qmul(lk(U, a, s), sh(lk(U, b, t), a, s)), D * qmul(lk(U, b, t), sh(lk(U, a, s), b, t)))
+    tr = lambda U, f, a, s: qmul(qmul(lk(U, a, s), sh(f, a, s)), D * lk(U, a, s))
+    T3 = lambda U, v, a, s: tr(U, np.concatenate([0.0 * v[..., :1], v], -1), a, s)[..., 1:]
+    pl = list(itertools.combinations(range(4), 2))
+    star = {0: (5, 1), 5: (0, 1), 1: (4, -1), 4: (1, -1), 2: (3, 1), 3: (2, 1)}
+
+    U = qexp(0.25 * rng.normal(size=(4,) + (L,) * 4 + (3,)))
+    EL = lambda n: sum(loop(U, r, s, n, 1) for r in range(4) if r != n for s in (1, -1))[..., 1:]
+    f01 = loop(U, 0, 1, 1, 1)[..., 1:]
+    lap = sum(T3(U, f01, l, s) - f01 for l in range(4) for s in (1, -1))
+    be = sum((tr(U, loop(U, 0, 1, 1, 1), r, s) + tr(U, loop(U, 1, 1, r, s), 0, 1) + tr(U, loop(U, r, s, 0, 1), 1, 1) - loop(U, 0, 1, 1, 1) - loop(U, 1, 1, r, s) - loop(U, r, s, 0, 1))[..., 1:] for r in (2, 3) for s in (1, -1))
+    lemma_p_res = float(np.abs(lap - be - (T3(U, EL(1), 0, 1) - EL(1)) + (T3(U, EL(0), 1, 1) - EL(0))).max())
+    assert lemma_p_res < 1e-13
+
+    sg = list(itertools.product((1, -1), repeat=4))
+    W = {(a, b, s, t): s * t * loop(U, a, s, b, t)[..., 1:] for a, b in pl for s in (1, -1) for t in (1, -1)}
+    F_all = np.stack([np.stack([W[a, b, s[a], s[b]] for a, b in pl]) for s in sg])
+    Fs = np.stack([star[k][1] * F_all[:, star[k][0]] for k in range(6)], 1)
+    Fp, Fm = (F_all + Fs) / 2.0, (F_all - Fs) / 2.0
+    cubic = lambda Fld: sum(-12.0 * dot(Fld[pl.index((b, c))] if b < c else -Fld[pl.index((c, b))], np.cross(Fld[pl.index((c, a))] if c < a else -Fld[pl.index((a, c))], Fld[pl.index((a, b))] if a < b else -Fld[pl.index((b, a))])) for a, b, c in itertools.combinations(range(4), 3))
+    split_res = float(np.abs(sum(cubic(np.moveaxis(G, 1, 0)) for G in (Fp, Fm)) - cubic(np.moveaxis(F_all, 1, 0))).max())
+    assert split_res < 1e-13
+
+    ev = lambda r, y: y[0]
+    ev.terminal = True
+    sol = solve_ivp(lambda r, y: [y[1], -3.0 * y[1] / r - y[0] * abs(y[0]), 2.0 * (math.pi ** 2) * (r ** 3) * (y[0] ** 2)], (1e-7, 50.0), [1.0 - 1e-14 / 8.0, -1e-7 / 4.0, 0.0], events=ev, rtol=1e-12, atol=1e-14)
+    xi_1, m0 = float(sol.t[-1]), float(sol.y[2, -1])
+    c0 = 4.0 * math.sqrt(2.0 / 3.0)
+    assert abs(xi_1 - 6.3465110) < 1e-6 and abs(m0 / (c0 ** 2) - 20.759915) < 1e-5 and float(sol.y[1, -1]) < -0.01
+
+    a_w = Fraction(1, 5)
+    kato_ratio = (Fraction(3, 8) * (1 + a_w ** 2) + (1 + (a_w - 2) ** 2 + (1 - 2 * a_w) ** 2 + a_w ** 2) / 4) / (1 + (1 - a_w) ** 2 + a_w ** 2)
+    assert kato_ratio == Fraction(155, 168)
+
+    r6, C_GN, Sc = math.sqrt(6.0), 0.0748109, 12.0 * (math.pi ** 2) / 11.0
+    def q4_m(M_v):
+        w = 1.0 - M_v * M_v / 4.0
+        d = M_v / w + (M_v / 3.0) * (w ** -1.5)
+        e = d + 2.0 * M_v * (w ** -0.5)
+        return (8.0 / 3.0) * (11.0 / 12.0 + 0.75 * (2.0 * d + d * d + 2.0 * e + e * e))
+    Theta = lambda M_v, c_v: c0 * (C_GN * math.sqrt(Sc * (1.0 + c_v)) + 7.0 * r6 / 8.0 * M_v) + (q4_m(M_v) * r6 * M_v + c0 * M_v * M_v / 2.0) * (C_GN * math.sqrt(2.0 * Sc) + r6 * M_v / 2.0)
+    m_c = float(brentq(lambda mv: Theta(mv, 0.210715) - 1.0, 1e-4, 0.1))
+    m_0 = float(brentq(lambda mv: Theta(mv, 0.0) - 1.0, 1e-4, 0.1))
+    assert abs(m_c - 0.01255) < 2e-5 and abs(m_0 - 0.02064) < 2e-5 and (0.0266 / m_c) > 2.11
+
+    return {
+        "lemma_p_and_chiral_split_residuals": [lemma_p_res, split_res],
+        "lane_emden_xi1_m0_and_chiral_continuum_floor": [round(xi_1, 7), round(m0, 5), round(m0 / (c0 ** 2), 6)],
+        "refined_kato_witness_and_thmA_vs_thm6_roots": [str(kato_ratio), round(m_c, 5), round(m_0, 5), 0.0266],
+    }
+
+
+def _verify_rt358_s63_electric_splitting_47x_thresholds_and_casimir_foil() -> Dict[str, Any]:
+    """RT-358: Audit of Section 63 (47.49x zero-momentum thresholds, P>>0 p=pi Foil S63-A1, rho<1/2 Foil S63-A2, & 4D Casimir Foil S63-A3)."""
+    from fractions import Fraction
+
+    pi_lo = Fraction(314159265, 100000000)
+    assert 1 - Fraction(8, 1) / (pi_lo ** 2) > Fraction(189, 1000)
+
+    def step_upper_rat(q_f: Fraction) -> Fraction:
+        sqrt_lo = 1 - q_f / 2 - (q_f ** 2) / 2
+        d_hi = 2 * (1 - sqrt_lo)
+        sc = 10 ** 8
+        s_hi = Fraction(math.isqrt(d_hi.numerator * d_hi.denominator * sc * sc) + 1, d_hi.denominator * sc)
+        assert s_hi ** 2 >= d_hi
+        return (4 * q_f) / (1 - (4 * s_hi + 2 * d_hi))
+
+    a1, a2, a3, a4 = Fraction(189, 1000), Fraction(1, 56), Fraction(1, 300), Fraction(1, 1380)
+    assert step_upper_rat(a2) < a1 and step_upper_rat(a3) < a2 and step_upper_rat(a4) < a3
+    gain_i4 = a4 / Fraction(1, 65536)
+    assert gain_i4 == Fraction(16384, 345) and float(gain_i4) > 47.489
+    for k_m in range(5, 9):
+        assert step_upper_rat(Fraction(1, 1380 * (5 ** (k_m - 4)))) < Fraction(1, 1380 * (5 ** (k_m - 5)))
+
+    basis = [(s1, s2, x) for s1 in (-1, 1) for s2 in (-1, 1) for x in (0, 1)]
+    eigs = {(0, 0, 0): Fraction(1, 1), (0, 0, 1): Fraction(1, 10), (1, 0, 0): Fraction(3, 5), (1, 0, 1): Fraction(3, 10), (0, 1, 0): Fraction(3, 5), (0, 1, 1): Fraction(3, 10), (1, 1, 0): Fraction(2, 5), (1, 1, 1): Fraction(1, 2)}
+    P8 = np.zeros((8, 8))
+    for i, (s1, s2, x) in enumerate(basis):
+        for j, (t1, t2, y) in enumerate(basis):
+            P8[i, j] = float(sum(lam * (s1 ** e1) * (s2 ** e2) * ((-1) ** (k * x)) * (t1 ** e1) * (t2 ** e2) * ((-1) ** (k * y)) for (e1, e2, k), lam in eigs.items())) / 8.0
+    assert float(np.min(P8)) >= 0.025 - 1e-15 and float(np.min(np.linalg.eigvalsh(P8))) >= 0.1 - 1e-14
+
+    for L_t in (16, 128):
+        mm = L_t ** 3 - 1
+        lp = (0.02 / mm) ** (2.0 / L_t)
+        assert abs(1.0 + mm * (lp ** (L_t // 2)) - 1.02) < 1e-12
+
+    mu0 = 0.5
+    w0 = 2.0 * math.asinh(mu0 / 2.0)
+    C_exact = 2.0 * ((math.sinh(w0) / (2.0 * math.pi)) ** 1.5)
+    sc_L = {}
+    for Lc in (32, 40):
+        l_ev = 2.0 - 2.0 * np.cos(2.0 * np.pi * np.arange(Lc) / Lc)
+        l_od = 2.0 - 2.0 * np.cos(np.pi * (2 * np.arange(Lc) + 1) / Lc)
+        om_ev = 2.0 * np.arcsinh(0.5 * np.sqrt(mu0 ** 2 + l_ev[:, None, None] + l_ev[None, :, None] + l_ev[None, None, :]))
+        om_od = 2.0 * np.arcsinh(0.5 * np.sqrt(mu0 ** 2 + l_od[:, None, None] + l_ev[None, :, None] + l_ev[None, None, :]))
+        sc_L[Lc] = float(0.5 * Lc * np.sum(om_od - om_ev)) / ((Lc ** 1.5) * math.exp(-Lc * w0))
+    c_rich = 5.0 * sc_L[40] - 4.0 * sc_L[32]
+    casimir_err = abs(c_rich / C_exact - 1.0)
+    assert casimir_err < 0.015
+
+    return {
+        "gain_i4_exact_and_float": [str(gain_i4), round(float(gain_i4), 4)],
+        "foil_s63_a1_min_entry_and_eig": [round(float(np.min(P8)), 4), round(float(np.min(np.linalg.eigvalsh(P8))), 4)],
+        "casimir_richardson_vs_exact_and_rel_err": [round(c_rich, 6), round(C_exact, 6), round(casimir_err, 6)],
+    }
+
+
+def _verify_rt359_s64_and_circle_cone_xiii_xiv_phase_doubling_orlicz() -> Dict[str, Any]:
+    """RT-359: Audit of Section 64 & Circle Cone XIII-XIV (tightened brackets, 22-step femto-torus Foil S64-A1, 1/4 non-staggered floor + Foil S64-A2, & Psi_{1/3} Orlicz Foil S64-A3)."""
+    from fractions import Fraction
+
+    pi_lo, pi_hi = Fraction(314159265, 100000000), Fraction(314159266, 100000000)
+    u_x = Fraction(9089, 10000) / (2 + Fraction(9089, 10000))
+    log1p_hi = 2 * sum((u_x ** (2 * k + 1)) / (2 * k + 1) for k in range(10)) + 2 * (u_x ** 21) / (21 * (1 - u_x ** 2))
+    assert Fraction(9089, 10000) + (Fraction(2, 1) / (pi_lo ** 2)) * log1p_hi < Fraction(104, 100)
+    step_hi = (1 + Fraction(2, 1) / ((pi_lo ** 2) * (1 + Fraction(6489, 10000)))) * Fraction(260, 1000)
+    assert step_hi < Fraction(2920, 10000)
+    alpha_lo, alpha_hi = Fraction(11, 3) / (pi_hi ** 2), Fraction(11, 3) / (pi_lo ** 2)
+    assert alpha_lo - Fraction(5, 60) / (pi_lo ** 4) > Fraction(3706, 10000)
+    assert alpha_hi * (1 + Fraction(2, 1) / ((pi_lo ** 2) * (1 + Fraction(9089, 10000)))) < Fraction(4110, 10000)
+
+    alpha_f, kappa_f = 11.0 / (3.0 * (math.pi ** 2)), 51.0 / 121.0
+    P_fun = lambda B_v: B_v / alpha_f - kappa_f * math.log(B_v)
+    s_crit = P_fun(4.0)
+    n_foil = int(math.ceil(5.0 * math.exp(0.5 * (math.pi ** 2) * (5.0 - 0.40))))
+    def inv_P(s_t):
+        lo_b, hi_b = 1.5, 50.0
+        for _ in range(70):
+            mid = 0.5 * (lo_b + hi_b)
+            lo_b, hi_b = (mid, hi_b) if P_fun(mid) < s_t else (lo_b, mid)
+        return 0.5 * (lo_b + hi_b)
+    def b_obs_f(n_a, B_v):
+        if P_fun(B_v) <= s_crit - 1.0:
+            return 0.0
+        Q_v = -math.log(0.5 * (n_a ** 2) * (B_v ** 2) * math.exp(-(math.pi ** 2) * B_v)) / (math.pi ** 2)
+        z_v = math.exp(-(math.pi ** 2) * Q_v)
+        X_v = (-math.log(math.tanh(z_v)) / (math.pi ** 2)) if z_v > 1e-12 else Q_v
+        return X_v + (2.0 / (math.pi ** 2)) * math.log(1.0 + X_v)
+
+    s_bare = P_fun(12.0)
+    steps_ok = 0
+    for j in range(1, 35):
+        sj = s_bare - j * math.log(2.0)
+        bj, bnx = b_obs_f(n_foil, inv_P(sj)), b_obs_f(n_foil, inv_P(sj - math.log(2.0)))
+        if bj >= 1.04:
+            assert 0.254 < bj - bnx < 0.292
+            steps_ok += 1
+        else:
+            assert sj > s_crit
+            break
+    assert steps_ok == 22 and b_obs_f(1, 3.0) == 0.0
+
+    rng = np.random.default_rng(8259)
+    z = rng.normal(size=4000) + 1j * rng.normal(size=4000)
+    w = rng.normal(size=4000) + 1j * rng.normal(size=4000)
+    z[:50] = 0.0j
+    for k_p in (-5, -2, 2, 3, 7):
+        fk_z = np.abs(z) * np.exp(1j * k_p * np.angle(z))
+        fk_w = np.abs(w) * np.exp(1j * k_p * np.angle(w))
+        assert np.all(np.abs(fk_z - fk_w) ** 2 + (k_p * k_p - 1) * ((np.abs(z) - np.abs(w)) ** 2) <= (k_p * k_p) * (np.abs(z - w) ** 2) + 1e-10)
+
+    L_ev = 122
+    eps_l = 1.0 / (L_ev ** 4)
+    ratio_122 = (0.5 * (1.0 - 3.0 * eps_l) * (1.0 - math.cos(math.pi / L_ev)) + eps_l) / (0.5 * (1.0 - 3.0 * eps_l) * (1.0 - math.cos(2.0 * math.pi / L_ev)) + eps_l)
+    assert 0.25 < ratio_122 < 0.2501
+
+    rho_inf = np.array([[0.5, 0.5], [0.5, 0.5]])
+    rho_T = np.array([[0.5, 0.2], [0.2, 0.5]])
+    assert np.linalg.matrix_rank(rho_inf) == 1 and np.linalg.matrix_rank(rho_T) == 2 and np.allclose(np.diag(rho_inf), np.diag(rho_T))
+    js = np.arange(1, 129, dtype=float)
+    log_rn = (js ** 3) * np.log(2.0 + js)
+    orlicz_val = (1.0 - float(np.sum(0.5 * np.exp(-js)))) + float(np.sum(0.5 * np.exp(-js) * np.exp(0.4 * ((log_rn / np.log(2.0 + log_rn)) ** (1.0 / 3.0)))))
+    assert orlicz_val < 2.0
+
+    return {
+        "femto_torus_steps_and_iso_b": [steps_ok, 0.0],
+        "even_torus_L122_ratio_to_quarter": round(ratio_122, 6),
+        "stretched_orlicz_psi_third_moment": round(orlicz_val, 6),
+    }
+
+
+def _verify_rt360_scalar_action_spatial_slice_i_to_iv() -> Dict[str, Any]:
+    """RT-360: Audit of Scalar Action from a Spatial Slice I-IV (averaged-path SU(2) frames, cone buffers, log recovery, & 32nd-moment reset)."""
+    from fractions import Fraction
+
+    rng = np.random.default_rng(51501)
+    d, m = 3, 2
+    cells = m ** d
+    I2 = np.eye(2, dtype=complex)
+    gen = [1j * np.diag([1, -1]), np.array([[0.0, 1.0], [-1.0, 0.0]]), np.array([[0.0, 1j], [1j, 0.0]])]
+    def rand_su2(e=1.0):
+        a = rng.normal(size=3) * e
+        u = float(np.linalg.norm(a))
+        return math.cos(u) * I2 + float(np.sinc(u / math.pi)) * sum(x * y for x, y in zip(a, gen))
+    verts = list(itertools.product(range(m), repeat=d))
+    o, t_sh = (0, 0, 0), (m, 0, 0)
+    add = lambda x, y: tuple(a + b for a, b in zip(x, y))
+    inc = lambda x, k, s=1: tuple(u + s * (i == k) for i, u in enumerate(x))
+    pts = [add(x, s) for s in (o, t_sh) for x in verts]
+    links = [(x, k) for x in pts for k in range(d) if inc(x, k) in pts]
+    U0 = {lk: rand_su2(0.003) for lk in links}
+    orders = list(itertools.permutations(range(d)))
+    def word(U_d, x, y, ord_p):
+        W = I2
+        for k in ord_p:
+            while x[k] < y[k]:
+                W = W @ U_d[x, k]; x = inc(x, k, 1)
+            while x[k] > y[k]:
+                x = inc(x, k, -1); W = W @ U_d[x, k].conj().T
+        return W
+    def frames(U_d, s):
+        R = [add(x, s) for x in verts]
+        Lm = np.block([[sum(word(U_d, x, y, ord_p) for ord_p in orders) / (cells * len(orders)) for y in R] for x in R])
+        w_e, V_e = np.linalg.eigh(Lm)
+        assert float(w_e[-2]) > 0.94 and float(np.max(np.abs(w_e[:-2]))) < 0.35
+        v0 = np.vstack([I2] * cells) / math.sqrt(cells)
+        p = V_e[:, -2:] @ (V_e[:, -2:].conj().T @ v0)
+        p *= math.sqrt(2 * cells) / float(np.linalg.norm(p))
+        return p.reshape(cells, 2, 2)
+    def aligned(U_d):
+        p, q = frames(U_d, o), frames(U_d, t_sh)
+        C_w = np.array([word(U_d, x, add(x, t_sh), (0,)) for x in verts])
+        w_m = np.sum(p.conj().swapaxes(-1, -2) @ C_w @ q, axis=0) / cells
+        return w_m * math.sqrt(2.0) / float(np.linalg.norm(w_m))
+
+    A0 = aligned(U0)
+    G_g = {x: rand_su2(1.0) for x in pts}
+    U_g = {(x, k): G_g[x] @ U_v @ G_g[inc(x, k)].conj().T for (x, k), U_v in U0.items()}
+    for s in (o, t_sh):
+        p, q = frames(U0, s), frames(U_g, s)
+        v_t = np.array([G_g[add(x, s)] for x in verts]) @ p
+        h_u = np.sum(v_t.conj().swapaxes(-1, -2) @ q, axis=0) / cells
+        A0 = (h_u.conj().T @ A0) if s == o else (A0 @ h_u)
+    cov_err = float(np.linalg.norm(aligned(U_g) - A0))
+    assert cov_err < 1e-9
+    for m_s in (2, 3, 4):
+        assert (2 * sum(i * i for i in range(1, m_s)) + m_s * m_s) * (m_s ** 2) / (m_s ** 6) <= (1.0 / m_s) + 1e-12
+
+    for D_c in (2, 8, 128):
+        for s_c in (1, 57):
+            assert sum(Fraction(s_c + j, D_c ** j) for j in range(60)) <= 4 * s_c
+    for eps_r in (Fraction(1, 500), Fraction(1, 10000)):
+        zeta = eps_r / 8
+        assert 4 * (Fraction(1, 2) / (2 - zeta)) - 1 - eps_r < -eps_r / 2
+    for C0 in (1, 64):
+        A_e = C0 + 12
+        J_e = 16 * (A_e + 4)
+        eps_b = Fraction(1, 1000 * (1 + A_e + J_e * (C0 + 4)))
+        S_e = -Fraction(1, 2) + eps_b * A_e
+        bad_e = 3 * eps_b + 32 * (S_e + Fraction(1, 3))
+        assert bad_e / 2 < S_e - eps_b * (Fraction(1, 4) * J_e + 4) and 1 - Fraction(8, 5) - Fraction(4, 3) < -Fraction(4, 3) - Fraction(1, 4)
+    ct_no_sing = sum(all(tup.count(i) != 1 for i in set(tup)) for tup in itertools.product(range(4), repeat=6))
+    assert ct_no_sing <= (6 ** 6) * (4 ** 3)
+
+    return {
+        "su2_frame_gauge_covariance_err": cov_err,
+        "nonsingleton_6tuple_count_n4": ct_no_sing,
+    }
+
+
+def _verify_rt361_scalar_action_spatial_slice_v_to_vii() -> Dict[str, Any]:
+    """RT-361: Audit of Scalar Action V-VII (curl decimation composition, Hodge orthogonality, non-scalar decay, & (-7/25, 24/25) double-angle rotation)."""
+    from fractions import Fraction
+
+    rng = np.random.default_rng(7505)
+    step = lambda a, i, s=1: np.roll(a, -s, axis=i)
+    d_curl = lambda a: np.stack([step(a[..., j, :], i) - a[..., j, :] - step(a[..., i, :], j) + a[..., i, :] for i, j in itertools.combinations(range(3), 2)], -2)
+    def dec(a, m_d):
+        f = a
+        for i in range(3):
+            f = sum(step(f, i, j) for j in range(m_d)) / m_d
+        ch = np.stack([sum(step(f[..., i, :], i, j) for j in range(m_d)) for i in range(3)], -2)
+        ar = np.stack([sum(step(step(step(f[..., j, :], i) - f[..., j, :] - step(f[..., i, :], j) + f[..., i, :], i, j1), j, j2) for j1 in range(m_d) for j2 in range(m_d)) for i, j in itertools.combinations(range(3), 2)], -2)
+        sl = (slice(None, None, m_d),) * 3
+        return ch[sl], ar[sl]
+
+    a_f = rng.normal(size=(12, 12, 12, 3, 3))
+    b2, c2 = dec(a_f, 2)
+    b6_seq, c6_seq = dec(b2, 3)
+    b6_dir, c6_dir = dec(a_f, 6)
+    comp_err = max(float(np.max(np.abs(b6_seq - b6_dir))), float(np.max(np.abs(d_curl(b6_dir) - c6_dir))), float(np.max(np.abs(c6_seq - c6_dir))))
+    assert comp_err < 1e-12
+
+    entries = list(itertools.combinations(range(4), 2))
+    T_proj = np.diag([float(j < 3) * 2.0 for _, j in entries])
+    star_m = np.zeros_like(T_proj)
+    for i, ab in enumerate(entries):
+        for j, cd in enumerate(entries):
+            if len(set(ab + cd)) == 4:
+                star_m[i, j] = round(float(np.linalg.det(np.eye(4)[list(ab + cd)])))
+    assert np.allclose(star_m @ star_m, np.eye(6)) and np.allclose((T_proj - np.eye(6)) @ star_m + star_m @ (T_proj - np.eye(6)), 0.0)
+
+    r_dec = (math.log(2.0) * 9.0) * (11.0 / (3.0 * math.pi * math.pi))
+    b_f, b_s = 90.0, 90.0 + 1000 * r_dec
+    mid = int((b_s - math.sqrt(b_f * b_s)) / r_dec)
+    v_mid = math.exp(math.fsum(math.log(1.0 - r_dec / (b_s - j * r_dec)) for j in range(mid)))
+    assert v_mid <= math.sqrt(b_f / b_s) + r_dec / b_s + 1e-11
+
+    for x_d in range(-24, 24):
+        u_d, v_d = x_d, -x_d - 1
+        for L_d in (2, 4, 3):
+            assert (u_d % L_d) + (v_d % L_d) == L_d - 1
+            u_d //= L_d; v_d //= L_d
+            assert -v_d - 1 == u_d
+
+    O_r = ((Fraction(3, 5), -Fraction(4, 5)), (Fraction(4, 5), Fraction(3, 5)))
+    T_r = ((Fraction(1, 1), Fraction(0, 1)), (Fraction(0, 1), -Fraction(1, 1)))
+    mm = lambda A, B: tuple(tuple(sum(a * b for a, b in zip(r, c)) for c in zip(*B)) for r in A)
+    R_rot = mm(mm(mm(T_r, tuple(zip(*O_r))), T_r), O_r)
+    assert R_rot == mm(O_r, O_r) and R_rot[0][0] == -Fraction(7, 25) and R_rot[1][0] == Fraction(24, 25)
+
+    return {
+        "curl_decimation_composition_err": comp_err,
+        "nonscalar_mid_decay_and_double_angle": [round(v_mid, 6), ["-7/25", "24/25"]],
+    }
+
+
+def _verify_rt362_elongated_descent_i_to_vii_and_controls() -> Dict[str, Any]:
+    """RT-362: Audit of Elongated Descent I-VII (step & derivative bounds, Bernstein absorption, anisotropic U(1) C_n > 0, & 5D holonomy floor)."""
+    from fractions import Fraction
+
+    pi_lo, pi_hi = Fraction(314159, 100000), Fraction(22, 7)
+    h_lo, h_hi = Fraction(69314, 100000), Fraction(69315, 100000)
+    assert Fraction(255, 1000) < 11 * h_lo / (3 * (pi_hi ** 2)) and 11 * h_hi / (3 * (pi_lo ** 2)) < Fraction(259, 1000)
+    lo_s = (1 - Fraction(4, 200 ** 2)) * Fraction(254, 1000)
+    hi_s = (1 + 2 / ((pi_lo ** 2) * Fraction(154, 100))) * Fraction(260, 1000)
+    assert lo_s > Fraction(253, 1000) and hi_s < Fraction(295, 1000)
+
+    d_m, p_m = 4, 6
+    assert 1 + (2 - Fraction(d_m, p_m)) - d_m * (Fraction(1, 2) - Fraction(1, p_m)) == 1 and 1 - Fraction(4, p_m) == Fraction(1, 3)
+    for C_b in (1, 128):
+        mesh = Fraction(1, 1600 * C_b)
+        deg = int(1 / (4 * C_b * mesh))
+        th = C_b * mesh * deg
+        assert (2 + th) / (1 - th) <= 3
+
+    A_cat = 2.0 * 0.915965594177219 / 3.0
+    def d_ep(u):
+        if u <= 0.25:
+            t = sum(math.exp(-j * j / (4.0 * u)) for j in range(1, 12))
+            v = sum(j * j / (4.0 * u) * math.exp(-j * j / (4.0 * u)) for j in range(1, 12))
+            return ((1.0 + 2.0 * t) * v - t * (1.0 + t)) / (math.pi * u * u)
+        t = sum(math.exp(-4.0 * (math.pi ** 2) * j * j * u) for j in range(1, 12))
+        v = sum(4.0 * (math.pi ** 2) * j * j * math.exp(-4.0 * (math.pi ** 2) * j * j * u) for j in range(1, 12))
+        return 1.0 / (4.0 * math.pi * u * u) - 4.0 * (1.0 + 2.0 * t) * v
+    def D_ep(u):
+        if u <= 0.25:
+            t = sum(math.exp(-j * j / (4.0 * u)) for j in range(1, 12))
+            return t * (1.0 + t) / (math.pi * u)
+        t = sum(math.exp(-4.0 * (math.pi ** 2) * j * j * u) for j in range(1, 12))
+        return ((1.0 + 2.0 * t) ** 2) - 1.0 / (4.0 * math.pi * u)
+
+    a1_val = 0.0 - quad(lambda tv: d_ep(tv) * D_ep(tv), 0.0, math.inf, epsabs=1e-11)[0]
+    a2_val = (1.0 - (2.0 ** -4)) * A_cat - quad(lambda tv: d_ep(tv) * D_ep(4.0 * tv), 0.0, math.inf, epsabs=1e-11)[0] / 4.0
+    assert abs(a1_val + 0.5) < 1e-9 and a2_val > (1.0 - 1.0 / 16.0) * 4.0 / (math.pi ** 2) - 0.25 > 0.0
+
+    return {
+        "u1_anisotropic_a1_and_a2": [round(a1_val, 6), round(a2_val, 6)],
+        "elongated_step_rational_bounds": [round(float(lo_s), 5), round(float(hi_s), 5)],
+    }
+
+
+def _verify_rt363_statement_lean_gate_and_k0_saddle_ceiling() -> Dict[str, Any]:
+    """RT-363: Cross-gear Statement.lean gate & non-flat k=0 stationary lattice saddle ceiling audit."""
+    Sc = 12.0 * (math.pi ** 2) / 11.0
+    k0_saddles = [18.253, 18.311, 18.774]
+    continuum_lane_emden_floor = 221.43909175155151 / (32.0 / 3.0)
+    assert Sc < min(k0_saddles) < continuum_lane_emden_floor
+    return {
+        "critical_threshold_12pi2_over_11": round(Sc, 6),
+        "lowest_nonflat_k0_lattice_saddle": min(k0_saddles),
+        "continuum_lane_emden_chiral_floor": round(continuum_lane_emden_floor, 6),
+        "problem_level_statement_lean_locked": False,
+    }
+
+
+def run_frontier_foils_81() -> Dict[str, Any]:
+    """Execute Foil 81 (`RT-356`..`RT-363`)."""
+    return {
+        "rt356_discrete_lane_emden_bspline_tail_and_q1_crossover": _verify_rt356_discrete_lane_emden_bspline_tail_and_q1_crossover(),
+        "rt357_chiral_k0_lemma_p_155_168_kato_and_saddles": _verify_rt357_chiral_k0_lemma_p_155_168_kato_and_saddles(),
+        "rt358_s63_electric_splitting_47x_thresholds_and_casimir_foil": _verify_rt358_s63_electric_splitting_47x_thresholds_and_casimir_foil(),
+        "rt359_s64_and_circle_cone_xiii_xiv_phase_doubling_orlicz": _verify_rt359_s64_and_circle_cone_xiii_xiv_phase_doubling_orlicz(),
+        "rt360_scalar_action_spatial_slice_i_to_iv": _verify_rt360_scalar_action_spatial_slice_i_to_iv(),
+        "rt361_scalar_action_spatial_slice_v_to_vii": _verify_rt361_scalar_action_spatial_slice_v_to_vii(),
+        "rt362_elongated_descent_i_to_vii_and_controls": _verify_rt362_elongated_descent_i_to_vii_and_controls(),
+        "rt363_statement_lean_gate_and_k0_saddle_ceiling": _verify_rt363_statement_lean_gate_and_k0_saddle_ceiling(),
+    }
+
+
 if __name__ == "__main__":
     import json
     print(json.dumps({
@@ -14055,4 +14622,5 @@ if __name__ == "__main__":
         "foil78": run_frontier_foils_78(),
         "foil79": run_frontier_foils_79(),
         "foil80": run_frontier_foils_80(),
+        "foil81": run_frontier_foils_81(),
     }, indent=2))
