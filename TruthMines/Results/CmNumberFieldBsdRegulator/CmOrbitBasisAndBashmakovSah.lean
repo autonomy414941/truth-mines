@@ -10,6 +10,8 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoord
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.CmNumberFieldBsdRegulator.RealPeriodBaseAndCmAutomorphisms
 
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FixedPointCorrection
+
 /-!
 # `F_CM`-Orbit Basis Extraction and Cartan-Field Bashmakov–Sah Isolation Over `GK L`
 
@@ -1014,97 +1016,13 @@ theorem bashmakov_sah_cm_target_exists_nf
       rw [nsmul_add, ← mul_nsmul', mul_comm, mul_nsmul', hℓ_T₁, smul_zero, add_zero, hℓ_Pcd]
     have hR₀_GK_fixed : ∀ g : GK L,
         Point.map (W' := E.toAffine) (g : GQ).toAlgHom R₀ = R₀ := by
-      intro g
-      set h_g : GK L := g * σ_n * g⁻¹ * σ_n⁻¹
-      have hh_g_mem : h_g ∈ H_sub n := by
-        change galoisTorsionRep (Ψ_an n) (h_g : GQ) = 1
-        apply Units.ext
-        dsimp [h_g]
-        rw [map_mul, map_mul, map_mul, map_inv, map_inv,
-          Units.val_mul, Units.val_mul, Units.val_mul]
-        have hinv_σ : ((galoisTorsionRep (Ψ_an n) (σ_n : GQ))⁻¹).val = -1 := by
-          have hsq : galoisTorsionRep (Ψ_an n) (σ_n : GQ) *
-              galoisTorsionRep (Ψ_an n) (σ_n : GQ) = 1 :=
-            Units.ext (by rw [Units.val_mul, hσ_n_negI_n, neg_mul_neg, one_mul, Units.val_one])
-          rw [inv_eq_of_mul_eq_one_right hsq, hσ_n_negI_n]
-        rw [hσ_n_negI_n, hinv_σ]
-        simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_one, neg_neg]
-        rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-      have hmul_rel : g * σ_n = h_g * (σ_n * g) := by dsimp [h_g]; group
-      have hact_comp : ∀ (u v : GK L) (P : (Affine.baseChange E.toAffine qbar).Point),
-          Point.map (W' := E.toAffine) ((u * v : GK L) : GQ).toAlgHom P =
-            Point.map (u : GQ).toAlgHom (Point.map (v : GQ).toAlgHom P) := by
-        intro u v P
-        cases P with
-        | zero =>
-          change Point.map ((u * v : GK L) : GQ).toAlgHom 0 =
-            Point.map (u : GQ).toAlgHom (Point.map (v : GQ).toAlgHom 0)
-          rw [Point.map_zero, Point.map_zero, Point.map_zero]
-        | some x y hns => rw [Point.map_some, Point.map_some, Point.map_some]; rfl
-      set U_g := Point.map (W' := E.toAffine) (g : GQ).toAlgHom P_cd - P_cd
-      have hUg_tors : U_g ∈ torsionAddSubgroup (Affine.baseChange E.toAffine qbar) ℓ :=
-        hPcd_shift_tors g
-      have hg_Pcd : Point.map (W' := E.toAffine) (g : GQ).toAlgHom P_cd = P_cd + U_g := by
-        dsimp [U_g]; abel
-      have hσn_g_Pcd : Point.map (W' := E.toAffine) ((g * σ_n : GK L) : GQ).toAlgHom P_cd =
-          P_cd + T₁ - U_g := by
-        rw [hmul_rel, hact_comp h_g (σ_n * g), hact_comp σ_n g, hg_Pcd, map_add,
-          hσ_n_act_tors0 U_g hUg_tors]
-        have hσ_Pcd : Point.map (W' := E.toAffine) (σ_n : GQ).toAlgHom P_cd = P_cd + T₁ := by
-          dsimp [T₁]; abel
-        rw [hσ_Pcd, map_add, map_add, hPcd_H_fixed hh_g_mem,
-          hH_fix_tors 0 (hH_le_0 n hh_g_mem) T₁ hT₁_tors, map_neg,
-          hH_fix_tors 0 (hH_le_0 n hh_g_mem) U_g hUg_tors]
-        abel
-      have hg_T₁ : Point.map (W' := E.toAffine) (g : GQ).toAlgHom T₁ = T₁ - (2 : ℕ) • U_g := by
-        change Point.map (W' := E.toAffine) (g : GQ).toAlgHom
-          (Point.map (σ_n : GQ).toAlgHom P_cd - P_cd) = T₁ - (2 : ℕ) • U_g
-        rw [map_sub, ← hact_comp g σ_n P_cd, hσn_g_Pcd, hg_Pcd, two_nsmul]
-        abel
-      have hT₁_split : T₁ = (T₁ - (2 : ℕ) • U_g) + (2 : ℕ) • U_g := by abel
-      have hm_T₁ : m_half • T₁ =
-          m_half • (T₁ - (2 : ℕ) • U_g) + (ℓ + 1) • U_g := by
-        conv_lhs => rhs; rw [hT₁_split]
-        rw [nsmul_add, ← mul_nsmul', mul_comm m_half 2, hm_half_eq]
-      have hℓ_Ug : ℓ • U_g = 0 := hUg_tors
-      rw [add_nsmul, one_nsmul, hℓ_Ug, zero_add] at hm_T₁
-      dsimp [R₀]
-      rw [map_add, map_nsmul, hg_Pcd, hg_T₁, hm_T₁]
-      abel
+      exact correctedPoint_fixed (Ψ_an n) σ_n P_cd hσ_n_negI_n
+        hPcd_shift_tors hPcd_H_fixed
+        (fun hh T hT ↦ hH_fix_tors 0 (hH_le_0 n hh) T hT)
+        hσ_n_act_tors0 hm_half_eq
     obtain ⟨R_L, hR_L⟩ : ∃ R_L : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point,
         toQbarPointNF L A B R_L = R₀ := by
-      cases hR₀ : R₀ with
-      | zero => exact ⟨0, map_zero _⟩
-      | some x_qb y_qb hns_qb =>
-        have hx_fix : ∀ g ∈ GK L, g x_qb = x_qb := by
-          intro g hg
-          have hpt := hR₀_GK_fixed ⟨g, hg⟩
-          rw [hR₀, Point.map_some, Point.some.injEq] at hpt
-          exact hpt.1
-        have hy_fix : ∀ g ∈ GK L, g y_qb = y_qb := by
-          intro g hg
-          have hpt := hR₀_GK_fixed ⟨g, hg⟩
-          rw [hR₀, Point.map_some, Point.some.injEq] at hpt
-          exact hpt.2
-        have hx_L : (x_qb : ℂ) ∈ L := (forall_GK_apply_eq_iff L).mp hx_fix
-        have hy_L : (y_qb : ℂ) ∈ L := (forall_GK_apply_eq_iff L).mp hy_fix
-        let xL : L := ⟨(x_qb : ℂ), hx_L⟩
-        let yL : L := ⟨(y_qb : ℂ), hy_L⟩
-        have hxL_incl : inclQbar L xL = x_qb := Subtype.ext rfl
-        have hyL_incl : inclQbar L yL = y_qb := Subtype.ext rfl
-        have hns_bc : (Affine.baseChange E.toAffine L).Nonsingular xL yL := by
-          apply (E.toAffine.baseChange_nonsingular (f := inclQbar L)
-            (inclQbar L).injective xL yL).mp
-          rwa [hxL_incl, hyL_incl]
-        let eqv := affineCurveEqPointEquiv (by
-          ext <;> simp [E, Affine.baseChange, shortWeierstrassCurve] :
-            Affine.baseChange E.toAffine L =
-              (shortWeierstrassCurve (A : L) (B : L)).toAffine)
-        refine ⟨eqv (Point.some xL yL hns_bc), ?_⟩
-        dsimp [toQbarPointNF]
-        change Point.map (inclQbar L) (eqv.symm (eqv (Point.some xL yL hns_bc))) = _
-        rw [eqv.symm_apply_apply, Point.map_some]
-        congr 1
+      exact exists_toQbarPointNF_of_GK_fixed L A B R₀ hR₀_GK_fixed
     have hrel_L :
         ∑ a : Fin R_CM, ((c a).val • B_pts a + (d a).val • φ_L (B_pts a)) = ℓ • R_L := by
       apply toQbarPointNF_injective L A B
