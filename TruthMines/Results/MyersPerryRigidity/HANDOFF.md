@@ -131,3 +131,22 @@ Relevant primary work: [Hollands–Ishibashi–Wald](https://arxiv.org/abs/gr-qc
 (4D perturbative rigidity). The #1868 merged degenerate 5D
 theorem has different hypotheses and scope. Repeat the complete
 prior-art and witness review before any eventual Ready PR.
+
+## Verification checkpoint
+
+The handoff was rebased onto upstream main
+`058dcb1e1e76f00d748730895adb84798885f838`.
+The original scope came from `8bce3269572a35a76dcb0db66f35794b01f60e10`;
+Statement.lean keeps its exact original blob
+`1ef734aa20be52b3f8f0a9c65d30a159249073a5`.
+
+At source pin `d2b5877b732b07e1ded1c05e555b1736b5cc039f`,
+all eight selected Lean modules built (3268 jobs), and the compiled
+audit passed all eight files and 41 theorem reports, all with only
+`[propext, Classical.choice, Quot.sound]`. The exact free-chart
+reference audit was rerun successfully (determinant, inverse, radial
+data, all 25 Ricci components). It is external mathematical evidence,
+not a kernel proof of ReferenceVacuumGoal. The static submission
+gate has exactly one error and no warnings: missing Solution.lean,
+as expected for this explicitly incomplete architecture. No submission
+gate is waived, and no Ready PR is opened.
