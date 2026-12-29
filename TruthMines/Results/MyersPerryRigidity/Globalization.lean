@@ -1,5 +1,6 @@
 module
-public import TruthMines.Results.MyersPerryRigidity.BandGluing
+public import TruthMines.Results.MyersPerryRigidity.RegularBand
+public import TruthMines.Results.MyersPerryRigidity.HorizonGerm
 import Mathlib.Order.Zorn
 import Mathlib.Tactic.Linarith
 
@@ -66,5 +67,11 @@ theorem rigidity_of_goals (germ : ExteriorGermGoal) (periodic : PeriodicGermGoal
   obtain ⟨P⟩ := periodic g U h hp δ hδ hb V hV hT hk tube
   obtain ⟨Z,hZ,hZP⟩ := Sweep.global_field P (Sweep.from_shell h shell hr)
   exact globalize a b ε he hε g U h hd P Z hZ hZP
+
+/-- Handoff after both Carleman estimates. Only the geometry of the
+two gauges and the two flow constructions remain here. -/
+theorem rigidity_of_gauges (nullGauge : NullGaugeGoal) (periodic : PeriodicGermGoal)
+    (regularGauge : RegularGaugeGoal) (globalize : GlobalizeGoal) : Claim.smoothRigidity :=
+  rigidity_of_goals (germ_of_gauge nullGauge) periodic (shell_of_gauge regularGauge) globalize
 
 end TruthMines.Results.MyersPerryRigidity
