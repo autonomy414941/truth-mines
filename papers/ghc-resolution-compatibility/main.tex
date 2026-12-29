@@ -1,0 +1,768 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Incompatible cycle lifts on two small resolutions},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Incompatible cycle lifts}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Fh}{\mathrm F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\degr}{\operatorname{deg}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\At}{\operatorname{At}}
+\newcommand{\amb}{\mathrm{amb}}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\diag}{\Delta}
+\newcommand{\pd}{\operatorname{pd}}
+\newcommand{\td}{\widetilde}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\DR}{\mathcal R}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Bst}{\mathsf B}
+\newcommand{\Step}{\mathsf S}
+\newcommand{\evn}{\mathrm{even}}
+\newcommand{\opCH}{\mathrm A_{\mathrm{op}}}
+\newcommand{\extCH}{\mathrm A_{\mathrm{ext}}}
+\newcommand{\wideCH}{\mathrm A_{\mathrm{wide}}}
+\newcommand{\hh}{\mathcal{H}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Sg}{\operatorname{Sing}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\smr}{\mathrm{sm}}
+\newcommand{\HHg}{\mathsf H}
+\newcommand{\CHo}{\mathrm{CH}_0}
+\newcommand{\homol}{\mathrm{hom}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Incompatible cycle lifts on\\[3pt]two small resolutions}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+For every $p\ge2$ we construct rational normal projective
+$(p+2)$-folds with smooth singular locus of dimension $p-1$
+and transverse ordinary threefold nodes. Each has two
+smooth projective small resolutions with Tate cohomology
+and injective cycle class maps. Every Hodge class lifts to
+a cycle on every resolution, yet the extended operational
+cycle class map of Dan and Kaur can have any prescribed
+finite cokernel dimension. For $p\ge3$ the relevant
+ordinary cohomology is itself pure. For $p=2$ we also
+obtain normal projective fourfolds with only one isolated
+singularity and unbounded cokernel. We describe the
+effect of restricting the morphisms in the inverse limit.
+These are examples about singular varieties. They do not
+contradict the smooth rational or generalized Hodge conjecture.
+\end{abstract}
+
+\section{What is required of a lift?}
+
+All schemes used for cohomology are complex projective
+varieties unless explicitly stated otherwise. Cohomology,
+Chow groups, operational Chow groups and cycle classes
+use rational coefficients. Write
+\[
+ \HHg^p(Y)=\Hdg(\Gr^W_{2p} H^{2p}(Y))
+       =(\Gr^W_{2p} H^{2p}(Y,\Q))\cap
+                            F^p(\Gr^W_{2p} H^{2p}(Y,\C)).
+\]
+We use the cohomological convention of
+\cite[Section 2]{DK}, distinguishing the top weight
+from the full cohomology of a singular variety. A resolution
+$f:R\to Y$ of an integral $Y$ is proper birational from a
+smooth variety and is an isomorphism over the smooth locus.
+Let $Z=\Sg Y$ and $F_f=f^{-1}(Z)_{\mathrm{red}}$.
+
+For $p>\dim Z$, the part of $H^{2p}(R)$ that comes from
+$\Gr^W_{2p} H^{2p}(Y)$ is exactly the kernel of restriction
+to $F_f$, with this pullback injective. In fact the proper
+modification square gives an exact sequence
+\begin{equation}\label{e:exact}
+ H^{2p-1}(F_f)\longrightarrow H^{2p}(Y)
+      \longrightarrow H^{2p}(R)\longrightarrow H^{2p}(F_f).
+\end{equation}
+Use the long exact sequences of the two pairs, or proper
+descent, and $H^{2p}(Z)=0$. The first term has weights at
+most $2p-1$, while the third is pure \cite{Del}. This proves
+the assertion by strictness. Put
+\[
+     C_f^p=\{x\in\CH^p(R):\cl(x)|_{F_f}=0\}.
+\]
+There is therefore a natural map $C_f^p\to\HHg^p(Y)$.
+Here and below a class on a smooth source restricts in
+ordinary cohomology.
+
+Following \cite[Definition 3.2 and Theorem 3.4]{DK}, let
+\[
+    \extCH^p(Y)=\varprojlim_f C_f^p,\qquad
+    \cl_{\mathrm{ext}}:\extCH^p(Y)\longrightarrow\HHg^p(Y).
+\]
+The condition on a family is $x_{f'}=g^*x_f$ for every
+morphism of resolutions $g:R'\to R$ over $Y$. The full
+system admits common refinements by graph closure and
+resolution outside the smooth locus. Thus evaluation at any
+one object is injective on the limit, since $g_*g^*=1$,
+and the Hodge class obtained is independent of the object.
+The ordinary operational group $\opCH^p(Y)$ maps into this
+limit, with cycle class the Bloch--Gillet--Soul\'e map
+\cite{BGS}. For comparison, the group $C_f^p$ for a single
+resolution only imposes a cohomological restriction condition
+there.
+
+\begin{thm}\label{t:main}
+For every $p\ge2$ and $m\ge1$ there exists an integral normal
+rational projective variety $Y$ of dimension $p+2$ with the
+following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Its singular locus is smooth connected of dimension
+$p-1$, with transverse equation $tz=ab$. It is Gorenstein
+terminal. There are two projective small resolutions $R_\pm$
+with cohomology spanned by cycles and with cycle class maps
+injective in every codimension.
+\item The pullback of every even cohomology class of $Y$
+to every smooth projective variety over $Y$ is algebraic.
+Odd cohomology pulls back to zero. In particular
+$C_f^p\to\HHg^p(Y)$ is surjective on every resolution.
+\item The natural inclusion
+$\opCH^p(Y)\to\extCH^p(Y)$ is an isomorphism, and
+\[
+             \dim_\Q\coker\cl_{\mathrm{ext}}=m .
+\]
+If $p\ge3$, $H^{2p}(Y)$ is pure of type $(p,p)$.
+\end{enumerate}
+\end{thm}
+
+\begin{thm}\label{t:point}
+There are integral normal rational projective fourfolds
+with precisely one singular point satisfying Theorem~\ref{t:main}(ii) and
+$\opCH^2(Y)=\extCH^2(Y)$ with unbounded cokernel dimension.
+They too admit two smooth projective small resolutions
+with cohomology spanned by cycles and injective cycle class
+maps.
+\end{thm}
+
+Dan and Kaur \cite[Theorem 4.4]{DK} give failure for the
+ordinary operational map in codimension one, using a
+non-torsion line bundle on an exceptional curve. Their
+extended map is surjective in codimension one for isolated
+singularities. They raise the higher codimension issue in
+Section 5. Theorems~\ref{t:main} and \ref{t:point} give a
+negative answer for the inverse limit in Definition 3.2.
+The Chow obstruction in our examples uses the principle
+of incompatible restrictions familiar from Bloch's example
+\cite{Jan,ACK}. Here the two restrictions occur on different
+resolutions of the same integral variety. Their common
+refinement is essential, since on each resolution separately
+the required cohomology classes are algebraic.
+
+\section{An obstruction on the exceptional locus}
+
+We first give a criterion which will apply also after
+contracting the singular locus. Suppose $Y$ has two
+resolutions $f_\pm:R_\pm\to Y$ and the following data:
+\begin{itemize}
+\item $F_\pm=f_\pm^{-1}(\Sg Y)_{\mathrm{red}}$ are
+projective line bundles $q_\pm:F_\pm\to S$ over the same
+smooth connected $(p-1)$-fold $S$. The map from $F_\pm$
+to $Y$ factors through a common map from $S$ to $\Sg Y$.
+We allow the latter map to be constant.
+\item There is a smooth common refinement $R_0$ carrying
+a copy of $F_+\times_S F_-$ on which the two maps to
+$R_\pm$ are the respective projections followed by the
+inclusions.
+\item $\dim\Sg Y<p$ and $\CH^p(R_+)\to H^{2p}(R_+)$ is
+injective with image all of $H^{2p}(R_+)$.
+\end{itemize}
+
+Write $j_\pm:F_\pm\to R_\pm$ for the inclusions, and define
+\[
+             \rho=q_{+*}j_+^*:
+                    \CH^p(R_+)\longrightarrow\CHo(S).
+\]
+Here $\CHo(S)^0$ denotes the degree-zero subgroup.
+
+\begin{prop}\label{p:ob}
+Under these hypotheses $\opCH^p(Y)=\extCH^p(Y)$ and
+\[
+  \coker\cl_{\mathrm{ext}}\ \simeq\
+                    \im(\rho)\cap\CHo(S)^0.
+\]
+\end{prop}
+
+\begin{proof}
+The projective bundle formula shows that
+$q_{+*}:\CH^p(F_+)\to\CHo(S)$ is an isomorphism since
+$\CH^p(S)=0$. Let $(x_f)$ be a compatible family, and
+write $x_\pm$ for its two values. On the fiber product
+with projections $p_+,p_-$, compatibility on $R_0$
+implies
+\[
+                 p_+^*j_+^*x_+=p_-^*j_-^*x_-.
+\]
+Push down by $p_-$. The right hand side gives zero by
+relative dimension one. The left hand side gives
+$q_-^*q_{+*}j_+^*x_+$ by flat base change, and $q_-^*$
+is injective. Hence $\rho(x_+)=0$.
+
+For the converse use the exact sequence of operational
+Chow groups for an envelope square
+\cite{Kimura,DK}:
+\[
+ 0\longrightarrow\opCH^p(Y)\longrightarrow
+  \CH^p(R_+)\oplus\opCH^p(\Sg Y)\longrightarrow\opCH^p(F_+).
+\]
+Here $R_+\sqcup\Sg Y\to Y$ is an envelope, and the last
+map is the difference of restrictions. One can see the
+kernel description by pulling back to pairs of points of
+the envelope over $Y$. They lie on the diagonal or over
+$\Sg Y$, where equality of the two restrictions gives
+descent. The singular locus is given its reduced structure.
+Its operational group in degree $p$ is zero by dimension,
+and $F_+$ is smooth. Thus $\ker\rho$ is exactly the image
+of $\opCH^p(Y)$. Pull back operational classes to all
+resolutions and use injectivity of evaluation at $R_+$.
+This proves the equality of the two groups.
+
+In contrast, by \eqref{e:exact} and the cycle class
+isomorphism on $R_+$, the target $\HHg^p(Y)$ identifies
+with the kernel of $\deg\circ\rho$ in $\CH^p(R_+)$.
+Indeed a zero-cycle on the connected smooth projective
+$F_+$ vanishes in cohomology exactly when its degree is
+zero. Quotienting by $\ker\rho$ gives the result.
+\end{proof}
+
+\begin{lem}\label{l:all}
+If a smooth projective resolution of $Y$ has cohomology
+spanned by cycles, then the pullback of any cohomology
+class from $Y$ to a smooth projective variety over $Y$
+is algebraic in even degrees and zero in odd degrees.
+Consequently every map $C_f^p\to\HHg^p(Y)$ is surjective
+when $\dim\Sg Y<p$.
+\end{lem}
+
+\begin{proof}
+For a map $T\to Y$ from a connected smooth projective $T$,
+choose a closed point over the generic point of $T$ in
+the pullback of the resolution. Close up and resolve.
+This gives a generically finite surjection $T'\to T$ of
+smooth projective varieties and a map $T'$ to the given
+resolution. Pullback to $T'$ proves the assertion there.
+Push forward and divide by the degree. For a resolution
+one may equivalently use a smooth common refinement,
+pull the cycle up and push down. This also works for a
+proper resolution not assumed projective by taking a
+projective common refinement. By \eqref{e:exact} the
+cohomology class obtained restricts to zero on its
+exceptional locus, as required.
+\end{proof}
+
+\section{Two orders of blowing up}\label{s:orders}
+
+Let $W$ be smooth projective of dimension $p+2$, $T$
+a smooth divisor, and $A,B$ smooth divisors in $T$
+meeting transversely along a smooth connected $S$.
+Put
+\[
+ Y=\Bl_{A\cup B}W,\qquad
+ R_+=\Bl_{B'}(\Bl_A W),\qquad
+ R_-=\Bl_{A'}(\Bl_B W),
+\]
+where primes denote strict transforms. Since $S$ is a
+Cartier divisor in $A$ and in $B$, these transforms are
+isomorphic to $A,B$, respectively.
+
+\begin{lem}\label{l:flop}
+The variety $Y$ has singular locus identified with $S$,
+transversely an ordinary threefold node. The two indicated
+iterated blowups are smooth projective small resolutions.
+Their exceptional loci over $S$ are
+\[
+ F_+=\PP_S(N_{A/W}|_S),\qquad
+ F_-=\PP_S(N_{B/W}|_S),
+\]
+with the convention of lines. Blowing up $S$ in $Y$
+gives a common refinement with exceptional divisor
+$F_+\times_S F_-$.
+\end{lem}
+
+\begin{proof}
+Away from $S$ the orders agree. Locally along $S$ use
+smooth coordinates $t,a,b$ transverse to $S$, with
+$T=(t=0)$, $A=(t=a=0)$ and $B=(t=b=0)$. The ideal of
+the union is $(t,ab)$. The two blowup charts are
+\[
+                         tz=ab,\qquad t=abv .
+\]
+The second is smooth and the first has singular locus
+$t=z=a=b=0$, one point over each point of $S$. These
+points give a copy of $S$. The hypersurface is normal
+by Serre's criterion and is Gorenstein.
+
+For $R_+$ first blow up $(t,a)$. On the chart $a=tu$
+there is no second center and $z=ub$. On the other chart
+$t=av$ the strict transform $B'$ is $(v,b)$. Its blowup
+has one chart $b=vw$ with $z=w$ and the other $v=bw$
+with $t=abw$. These charts give the morphism to $Y$ and
+exhibit its only nontrivial fibers as projective lines over
+$S$. The exceptional locus is the strict transform of
+$\PP_S(N_{A/W}|_S)$, unchanged because the second center
+meets it in a Cartier section. The other order exchanges
+$a$ and $b$. Both exceptional loci have codimension two.
+
+At the node write the rank-one matrix
+$\left(\begin{smallmatrix}t&b\\a&z\end{smallmatrix}\right)$.
+The two resolutions record its column and row directions.
+Blowing up the zero matrix gives the total space of the
+tautological line on its projectivized rank-one locus,
+a smooth quadric $\PP^1\times\PP^1$, locally over $S$.
+Both direction maps extend, with the two projections on
+the exceptional quadric. Equivalently on the chart $a=tu$
+of $R_+$ this is the blowup of $(t,b)$, and likewise on
+the other chart. These descriptions glue by equality
+over the common dense open. The induced exceptional map
+to $F_+\times_S F_-$ is locally an isomorphism and hence an
+isomorphism. Finally the discrepancy on blowing up the
+node locus is $3-2=1$ by adjunction in the smooth ambient
+chart of transverse dimension four. This is a log
+resolution with positive discrepancy, proving terminality.
+\end{proof}
+
+\begin{lem}\label{l:rho}
+For these two resolutions,
+\[
+ \im(\rho)=
+    \im\bigl(\CH^{p-1}(A)\longrightarrow\CHo(S)\bigr)
+        +\im\bigl(\CH^{p-1}(B)\longrightarrow\CHo(S)\bigr).
+\]
+\end{lem}
+
+\begin{proof}
+The codimension-two blowup formula \cite{Fulton} supplies
+three summands of $\CH^p(R_+)$, from $\CH^p(W)$,
+$\CH^{p-1}(A)$ and $\CH^{p-1}(B')$. The first restricts
+to zero on $F_+$ since the map to $W$ factors there through
+$S$. For the second, write $j_A$ for the first exceptional
+inclusion with projection $q_A$. Pull back
+$j_{A*}q_A^*D$ to $R_+$. Restriction to $F_+$ gives
+$-\zeta q_+^*(D|_S)$ with
+$\zeta=c_1(\cO_{F_+}(1))$, by the normal bundle of the
+first exceptional divisor. Push down to get $-D|_S$.
+The third summand is given by the second exceptional
+divisor. It meets $F_+$ transversely along the section
+over $S$, as is seen in the chart $t=av,\ b=vw$ where
+$F_+$ is $(a,w)$ and the divisor is $v=0$. Its contribution
+after pushforward is $D'|_S$ for $D'\in\CH^{p-1}(B')$.
+\end{proof}
+
+\section{Prescribing the cokernel}\label{s:gaps}
+
+Let $A_0$ be a smooth rational $p$-fold with cycle class
+isomorphisms onto all even cohomology and zero odd
+cohomology. Let $S\subset A_0$ be a smooth connected
+divisor. Set
+\[
+ T=\PP_{A_0}(\cO\oplus\cO(S)),\qquad W=T\times\PP^1
+\]
+and use a fiber to view $T$ as a divisor of $W$. In the
+total space of $\cO(S)$ in $T$ take the zero section
+$A$ and the graph $B$ of the section cutting out $S$.
+Both are closed in $T$ since $A_0$ is projective. They
+meet transversely along $S$. This realizes
+Section~\ref{s:orders} with $A\simeq B\simeq A_0$,
+and the two restriction maps of Lemma~\ref{l:rho}
+are the same map. The hypotheses on the cycle class map
+are preserved by the projective bundle and blowup formulas
+for Chow groups and cohomology \cite{Fulton,Manin}, using
+the identical algebraic maps in both formulas. Hence both
+$R_\pm$ have cohomology spanned by cycles and injective
+cycle class maps. All the varieties $W,Y,R_\pm$ are
+rational. It remains to compute
+\[
+ \im\bigl(\CH^{p-1}(A_0)\to\CHo(S)\bigr)\cap\CHo(S)^0 .
+\]
+
+\subsection{Curves in codimension two}
+
+Let $C\subset\PP^2$ be a smooth plane cubic, $H$ the
+hyperplane class, and choose $m$ distinct points $x_i$
+on $C$ whose classes in
+$\CHo(C)/\Q(H|_C)$ are independent. This is possible
+since the degree-zero group is the group of complex
+points of an elliptic curve tensored with $\Q$. Its torsion
+is countable, so it has infinite rational dimension. Take
+$A_0$ to be the blowup of $\PP^2$ at these points with
+$S$ the strict transform, isomorphic to $C$. The Picard
+group over $\Q$ is generated by the pullback of $H$ and
+the exceptional divisors. Their restrictions are $H|_C$
+and the individual $[x_i]$. Thus the image has dimension
+$m+1$ and the degree-zero part dimension $m$.
+
+\subsection{Surfaces in higher codimension}
+
+Let $C\subset\PP^3$ be a smooth quartic surface. We use
+that $\CHo(C)/\Q(H|_C)^2$ has infinite dimension over
+$\Q$. This follows from Mumford's theorem \cite{Mumford}.
+Here is also the decomposition of the diagonal argument
+for the required consequence \cite{BS}. If finitely many
+points generated $\CHo(C)$, take a countable algebraically
+closed field of definition $k$ for them and the surface.
+Embed $k(C)$ in $\C$ over $k$. The resulting generic point
+is rationally equivalent over $\C$, with rational
+coefficients, to a combination of those fixed points. This
+relation holds already over $k(C)$ with rational coefficients.
+Indeed the curves, rational functions and equalities
+describing the relation spread over an integral variety of
+finite type over $k(C)$. After shrinking, specialize to a
+closed point of this base, and apply the norm divided by
+the degree of its residue field. Equivalently use
+specialization of Chow groups on the constant smooth
+projective family over a smooth open. Closing the relation
+over the first factor and using localization gives over
+$\C$
+\[
+                       [\diag_C]=C\times\eta+Z
+                                  \quad\text{in }\CH^2(C^2)
+\]
+for a zero-cycle $\eta$ and $Z$ over a proper closed
+subset of the first factor. The right hand side acts by
+zero on $H^{2,0}(C)$: the supported term restricts the
+two-form through a variety of dimension at most one, as
+one sees on resolutions of its component cycles. The
+left acts by the identity, impossible since $K_C=\cO_C$.
+This proves the assertion.
+
+Choose distinct points $x_1,\ldots,x_m\in C$ independent
+modulo $\Q (H|_C)^2$. Put $P=\Bl_{\{x_i\}}\PP^3$ and let
+$C'$ be the strict transform of $C$, the blowup at the
+chosen points. Take
+\[
+              A_0=P\times\PP^{p-3},\qquad
+              S=C'\times\PP^{p-3}.
+\]
+Under the pushforward isomorphisms
+$\CHo(S)\simeq\CHo(C')\simeq\CHo(C)$ the restriction
+image from $A_0$ is spanned by
+\[
+                       (H|_C)^2,\quad -[x_i]\quad(1\le i\le m).
+\]
+In fact only the coefficient of the top power of the
+projective space class contributes, and its coefficients
+on $P$ lie in $\CH^2(P)$. The latter is spanned by $H^2$
+and the squares of the exceptional divisors. Restrict to
+$C'$ and use the self-intersection $-1$ of each exceptional
+curve. Hence the degree-zero part again has dimension $m$.
+The blowup and projective bundle formulas also give
+$H^{\mathrm{odd}}(S)=0$ and $H^{2p-1}(F_+)=0$. Thus
+\eqref{e:exact} makes $H^{2p}(Y)$ itself pure, and all of it
+is of type $(p,p)$.
+
+Together with Proposition~\ref{p:ob}, Lemma~\ref{l:all}
+and Lemma~\ref{l:flop}, these computations prove
+Theorem~\ref{t:main}.
+
+\section{Contraction to one singular point}\label{s:contract}
+
+We prove Theorem~\ref{t:point}. Start with the preceding
+$p=2$ example, using $m$ points as above. The singular
+locus $S$ of $Y$ is a smooth elliptic curve. Fix a very
+ample class $H_Y$ on $Y$. Take a large $d$ with
+$\cI_S((d-1)H_Y)$ globally generated and choose a section
+$g$ of $dH_Y$ cutting a reduced nonempty set $D$ on $S$.
+Write
+\[
+       \pi:\widehat Y=\Bl_D Y\longrightarrow Y,\qquad
+       \widehat S=\text{strict transform of }S .
+\]
+Here $D$ as center has ideal $(g,\cI_S)$.
+
+\paragraph{Local model after the blowup.}
+At each point of $D$, use $g$ as the parameter along $S$
+in the transverse equation $tz=ab$. This is permissible
+since its differential along $S$ is nonzero. In the $g$
+chart of the blowup replace $t,z,a,b$ by $g$ times new
+coordinates. The strict equation in the new coordinates
+is again $t'z'=a'b'$. In each other chart one of these
+four homogeneous coordinates is one and the equation
+is smooth. Thus $\widehat Y$ is normal, its singular locus
+is $\widehat S\simeq S$, and it has the same transverse
+nodes as before.
+
+Blow up $R_\pm$ along the disjoint unions of projective
+lines $q_\pm^{-1}(D)$, obtaining $\widehat R_\pm$. They
+are small resolutions of $\widehat Y$. To verify this,
+on the chart $a=tu,\ z=bu$ of $R_+$ the pulled-back
+ideal of $D$ is $(t,b,g)$. Its $g$ chart gives exactly
+$a'=t'u,\ z'=b'u$. Its $t$ and $b$ charts map
+isomorphically over the corresponding charts of
+$\widehat Y$, since there the recorded column direction
+is known. The complementary column chart covers the
+remaining nonzero directions. The row construction is
+identical. The exceptional loci over $\widehat S$ are
+the strict transforms of $F_\pm$, isomorphic to $F_\pm$
+since $q_\pm^{-1}(D)$ is Cartier there. The column and
+row directions on the new node agree with the previous
+ones on the punctured base. As before
+$\Bl_{\widehat S}\widehat Y$ gives a smooth common
+refinement with exceptional product over $\widehat S$.
+The additional blowups on $\widehat R_\pm$ have smooth
+centers with only Tate cohomology and injective cycle class
+maps, so these properties persist.
+
+\paragraph{A contraction that is an isomorphism elsewhere.}
+The degree-$d$ system generated by $g$ and the sections
+of $\cI_S(dH_Y)$ gives a morphism on $\widehat Y$
+after removing the exceptional divisor. Its fiber over
+$[1:0:\cdots:0]$ is set-theoretically $\widehat S$. Indeed
+off $D$ the other sections vanish precisely on $S$, and
+over $D$ their initial forms generate all transverse
+coordinates. In the $g$ chart they vanish precisely along
+the new singular locus.
+
+For clarity, this morphism is a closed embedding locally
+over the complement of that point in the image. Choose
+among the coordinates all products $s_i h_j$, where the
+$s_i$ generate $\cI_S((d-1)H_Y)$ and the $h_j$ give the
+original projective embedding. On a chart where one
+$s_i h_j$ is nonzero after removing the common factor,
+the ratios $(s_i h_k)/(s_i h_j)$ recover the point of $Y$,
+including over $D$. The full list of projective coordinates
+then recovers the point of the blowup as well: the graph
+with the projection to $Y$ is a closed immersion by the
+Rees algebra description for the ideal generated by
+$g$ and these products. These local inverses agree.
+Normalize the projective image and call it $Y_0$.
+The map from $\widehat Y$ factors through this normalization.
+It is onto by properness and birationality, and the connected
+curve $\widehat S$ still maps to a single point because
+normalization is finite. Away from that point it is an
+isomorphism.
+
+The composite maps $\widehat R_\pm\to Y_0$ are small,
+with exceptional loci exactly $F_\pm$, now over a point.
+That point is singular: a projective birational morphism
+from a smooth variety to a smooth variety cannot have a
+nonempty exceptional locus of codimension at least two.
+Indeed a relatively ample divisor would coincide with
+the pullback of its Cartier pushforward off that locus,
+hence everywhere by smoothness, contradicting positivity
+on the contracted curves. In particular the common
+refinement above is still a resolution in the required
+category.
+
+Apply Proposition~\ref{p:ob} with the same elliptic
+curve $S$ as parameter for the fiber product. Pullbacks
+of the old classes of $R_+$ have unchanged restriction
+to $F_+$, so the new degree-zero image has dimension at
+least $m$. Lemma~\ref{l:all} applies again. This proves
+Theorem~\ref{t:point}. We make no purity assertion about
+the full $H^4(Y_0)$.
+
+\section{Restricting the comparison morphisms}\label{s:wide}
+
+Definition 5.1 of \cite{DK} also considers the subcategory
+$\Res_{\mathrm{wide}}(Y)$ with all the same objects, and
+only arrows $g:R'\to R$ for which
+\[
+   g^*:\CH^p(R)_{\homol}\longrightarrow\CH^p(R')_{\homol}
+\]
+is surjective. Here the subscript means homologically
+trivial. Write $\wideCH^p(Y)$ for the inverse limit of
+$C_f^p$ over these arrows. We record a distinction about
+the cycle class map in this version.
+
+\begin{prop}\label{p:wide}
+For the examples in either theorem the two small resolutions
+are in different connected components of
+$\Res_{\mathrm{wide}}(Y)$. There is a family in the
+restricted inverse limit whose two evaluations give
+different Hodge classes on $Y$.
+\end{prop}
+
+\begin{proof}
+Embed each $\CH^p(R)$ into the direct limit under pullback
+to finer smooth resolutions, using \emph{all} refinements
+for this ambient group. This is possible since common
+refinements exist and all the pullbacks are injective.
+In these embeddings $C_{f'}^p$ contains $C_f^p$ for a
+refinement. In the present examples all $C_f^p$ surject
+onto the same Hodge group. For a wide arrow the pullback
+$C_f^p\to C_{f'}^p$ is therefore an isomorphism. Indeed
+lift the desired Hodge class at the source and then lift
+the homologically trivial difference by the defining
+condition. Thus within a connected component all the
+$C_f^p$ are the very same subgroup of the ambient group.
+
+If $R_+,R_-$ were connected in this subcategory, the
+unique cycle lifts of any Hodge class on these two
+resolutions would be equal after common refinement.
+Already their pullbacks to $R_0$ would then be equal by
+injectivity. This contradicts the obstruction calculation
+for a lift with nonzero $\rho$. The same proof works with
+the hatted resolutions in Section~\ref{s:contract}.
+Now assign such a lift on the whole component of the
+first object by the subgroup identification, and zero on
+every other component. This is a compatible family in the
+restricted limit with unequal Hodge evaluations.
+\end{proof}
+
+More generally if every $C_f^p\to\HHg^p(Y)$ is surjective,
+the same direct limit argument identifies the restricted
+inverse limit with a product of groups, one per connected
+component. Each component maps onto the common Hodge
+group. Thus one may choose a component for evaluation,
+or take the subgroup of the product where all evaluated
+Hodge classes agree. On this latter subgroup evaluation is
+well-defined and still surjective, by choosing lifts component
+by component. Proposition~\ref{p:wide} shows why a map on
+the unrestricted product cannot be defined by \emph{arbitrary}
+object evaluation independently of that choice. This
+qualifies the comparison with \cite[Theorem 5.2]{DK}.
+It does not rule out maps extending the ordinary cycle
+class map after a choice.
+
+\section{Scope for geometric coniveau}
+
+For smooth projective varieties the top coniveau step
+$\NN^p H^{2p}$ is the span of cycle classes. This follows
+by resolving supports and strictness of weights
+\cite[Corollary 8.2.8]{Del}. Hence the corrected generalized
+Hodge conjecture at this degree is the ordinary rational
+Hodge conjecture. In the examples every Hodge class here
+has algebraic pullbacks to \emph{all} smooth projective
+sources. In particular each such pullback has the expected
+geometric coniveau, and the two explicit small resolutions
+satisfy the corrected conjecture in all degrees since their
+cohomology is spanned by algebraic cycles. Failure occurs
+at the additional demand for compatible Chow lifts. This
+exhibits a precise obstacle to imposing such a demand in
+a proof by singular degeneration.
+
+The geometric arguments are written proofs.
+The script \texttt{check\_restrictions.py} checks
+the node charts, the signs in the restriction matrix, and
+the dimensions predicted by the two blowups in finite
+ranges. These tests do not check rational equivalence of
+cycles or certify the geometric results.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
+\bibitem{ACK} D. Arapura, X. Chen and S.-J. Kang,
+\emph{The smooth center of the cohomology of a singular
+variety}, Sections 1 and 5.3. \arx{1301.3057}.
+\bibitem{BGS} S. Bloch, H. Gillet and C. Soul\'e,
+\emph{Non-Archimedean Arakelov theory}, J. Algebraic Geom.
+4 (1995), Appendix A.
+\bibitem{BS} S. Bloch and V. Srinivas, \emph{Remarks on
+correspondences and algebraic cycles}, Amer. J. Math.
+105 (1983), 1235--1253.
+\bibitem{DK} A. Dan and I. Kaur, \emph{Extended operational
+Chow group and Lefschetz $(1,1)$-theorem}, Sections 2--5,
+especially Definition 3.2, Theorem 4.4, Definition 5.1 and
+Theorem 5.2. \arx{2506.13220v2}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}
+{Sections 7--8}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection Theory},
+2nd ed., Springer, 1998, Sections 6.7 and 17.3.
+\bibitem{Jan} U. Jannsen, \emph{Mixed Motives and Algebraic
+K-Theory}, Lecture Notes in Mathematics 1400, Springer,
+1990, Appendix A by S. Bloch.
+\bibitem{Kimura} S. Kimura, \emph{Fractional intersection
+and bivariant theory}, Comm. Algebra 20 (1992), 285--302.
+\bibitem{Manin} Y. I. Manin, \emph{Correspondences, motifs
+and monoidal transformations}, Math. USSR-Sb. 6 (1968),
+439--470.
+\bibitem{Mumford} D. Mumford, \emph{Rational equivalence of
+$0$-cycles on surfaces}, J. Math. Kyoto Univ. 9 (1969),
+195--204.
+\end{thebibliography}
+\end{document}
