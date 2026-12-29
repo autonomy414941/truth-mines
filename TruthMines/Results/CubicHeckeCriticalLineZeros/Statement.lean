@@ -18,7 +18,8 @@ trivial on archimedean signs `±1` at the real places with pure `|·|^{i κ_w}` 
 
 * `Claim.cubicHeckeNonlinearTwist` bounds the sharp-cutoff nonlinear additive twist
   `nonlinearTwistSum ψ α N = ∑_{1 ≤ n ≤ N} a_ψ(n) exp(2π i α n^{2/3})` (`α ≠ 0`) by
-  `C · N^{81/98 + ε}` (`C > 0` depending on `K, ψ, α, ε`).
+  `C · N^{122/147 + ε}` (`122 / 147 = 5 / 6 - 1 / 294 < 5 / 6`, with `C > 0` depending on
+  `K, ψ, α, ε`).
 * `Claim.cubicHeckeCriticalLineOddZeros` states that for every nontrivial `ψ ≠ 1`, `ψ.L` has
   infinitely many zeros `1 / 2 + i t` (`t > 0`) of odd analytic multiplicity on `Re(s) = 1 / 2`.
 -/
@@ -63,14 +64,15 @@ def IsOddCriticalLineZero (f : ℂ → ℂ) (t : ℝ) : Prop :=
   f (1 / 2 + (t : ℂ) * Complex.I) = 0 ∧
     Odd (analyticOrderNatAt f (1 / 2 + (t : ℂ) * Complex.I))
 
-/-- Nonlinear additive twist bound (`N^{81/98 + ε}`, `81 / 98 < 5 / 6`) at exponent `β = 2 / 3` for
-normalized spherical (unramified at infinity) Hecke Größencharaktere `ψ : SphericalGrossenchar K` of
-totally real cubic number fields `K` (`[IsTotallyReal K]`, `Module.finrank ℚ K = 3`). -/
+/-- Nonlinear additive twist bound (`N^{122/147 + ε}`, `122 / 147 = 5 / 6 - 1 / 294 < 5 / 6`) at
+exponent `β = 2 / 3` for normalized spherical (unramified at infinity) Hecke Größencharaktere
+`ψ : SphericalGrossenchar K` of totally real cubic number fields `K` (`[IsTotallyReal K]`,
+`Module.finrank ℚ K = 3`). -/
 def Claim.cubicHeckeNonlinearTwist : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] [IsTotallyReal K], Module.finrank ℚ K = 3 →
     ∀ (ψ : SphericalGrossenchar K) (α ε : ℝ), α ≠ 0 → 0 < ε →
       ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 1 ≤ N →
-        ‖nonlinearTwistSum ψ α N‖ ≤ C * (N : ℝ) ^ ((81 : ℝ) / 98 + ε)
+        ‖nonlinearTwistSum ψ α N‖ ≤ C * (N : ℝ) ^ ((122 : ℝ) / 147 + ε)
 
 /-- Infinitude of odd-order zeros on `Re(s) = 1 / 2` for `ψ.L`, across totally real cubic number
 fields `K` (`[IsTotallyReal K]`, `Module.finrank ℚ K = 3`) and nontrivial normalized spherical
