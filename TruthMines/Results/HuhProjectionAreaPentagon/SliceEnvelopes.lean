@@ -26,6 +26,7 @@ def suffix (f : ℝ → ℝ) (a y : ℝ) : ℝ := f (max y a)
 namespace UnitPeak
 
 variable {f : ℝ → ℝ} {a : ℝ} (h : UnitPeak f a)
+include h
 
 theorem mono_left : MonotoneOn f (Icc 0 a) := by
   intro x hx y hy hxy
@@ -113,6 +114,7 @@ theorem prefix_le_peak {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : prefix f a x ≤
 theorem suffix_le_peak {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : suffix f a x ≤ f a :=
   h.peak_max _ (Icc_subset_Icc h.peak_mem.1 le_rfl (h.max_mem hx))
 
+omit h in
 theorem prefix_add_suffix (x : ℝ) : prefix f a x + suffix f a x = f x + f a := by
   unfold prefix suffix
   rcases le_total x a with hxa | hax

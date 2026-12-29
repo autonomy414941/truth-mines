@@ -32,6 +32,7 @@ noncomputable def stripWidth (P : Set (ℝ × ℝ)) (y : ℝ) : ℝ := stripHi P
 namespace FullStrip
 
 variable {P : Set (ℝ × ℝ)} (hP : FullStrip P)
+include hP
 
 theorem mem_fst {p : ℝ × ℝ} (hp : p ∈ P) : p.1 ∈ Icc (0 : ℝ) 1 := by
   rw [← hP.fst_image]
@@ -56,7 +57,7 @@ theorem slice_compact (y : ℝ) : IsCompact (stripSlice P y) :=
 
 theorem slice_convex (y : ℝ) : Convex ℝ (stripSlice P y) := by
   intro a ha b hb r s hr hs hrs
-  have h := hP.convex ha hb hr hs hrs
+  have h := hP.convex (show (y,a) ∈ P from ha) (show (y,b) ∈ P from hb) hr hs hrs
   change (r * y + s * y, r * a + s * b) ∈ P at h
   rw [← add_mul, hrs, one_mul] at h
   exact h
@@ -103,14 +104,16 @@ theorem slice_empty {y : ℝ} (hy : y ∉ Icc (0 : ℝ) 1) : stripSlice P y = �
 theorem lo_convex : ConvexOn ℝ (Icc (0 : ℝ) 1) (stripLo P) := by
   refine ⟨convex_Icc 0 1, ?_⟩
   intro y hy z hz a b ha hb hab
-  have h := hP.convex (hP.lo_mem hy) (hP.lo_mem hz) ha hb hab
-  exact hP.lo_le h
+  have h := hP.convex (show (y,stripLo P y) ∈ P from hP.lo_mem hy)
+    (show (z,stripLo P z) ∈ P from hP.lo_mem hz) ha hb hab
+  exact hP.lo_le (show (a • stripLo P y + b • stripLo P z) ∈ stripSlice P (a • y + b • z) from h)
 
 theorem hi_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) (stripHi P) := by
   refine ⟨convex_Icc 0 1, ?_⟩
   intro y hy z hz a b ha hb hab
-  have h := hP.convex (hP.hi_mem hy) (hP.hi_mem hz) ha hb hab
-  exact hP.le_hi h
+  have h := hP.convex (show (y,stripHi P y) ∈ P from hP.hi_mem hy)
+    (show (z,stripHi P z) ∈ P from hP.hi_mem hz) ha hb hab
+  exact hP.le_hi (show (a • stripHi P y + b • stripHi P z) ∈ stripSlice P (a • y + b • z) from h)
 
 theorem width_concave : ConcaveOn ℝ (Icc (0 : ℝ) 1) (stripWidth P) :=
   hP.hi_concave.sub hP.lo_convex
@@ -171,6 +174,7 @@ private theorem concave_usc_continuous {f : ℝ → ℝ}
   intro x hx
   by_cases he : x = 0 ∨ x = 1
   · have hgx : g x = f x := by rcases he with rfl | rfl <;> simp [g]
+    change LowerSemicontinuousWithinAt f (Icc (0 : ℝ) 1) x
     rw [lowerSemicontinuousWithinAt_iff]
     intro r hr
     have hgl : LowerSemicontinuousWithinAt g (Icc (0 : ℝ) 1) x :=
@@ -187,6 +191,7 @@ private theorem concave_usc_continuous {f : ℝ → ℝ}
 namespace FullStrip
 
 variable {P : Set (ℝ × ℝ)} (hP : FullStrip P)
+include hP
 
 theorem hi_continuous : ContinuousOn (stripHi P) (Icc (0 : ℝ) 1) :=
   concave_usc_continuous hP.hi_concave hP.hi_usc
