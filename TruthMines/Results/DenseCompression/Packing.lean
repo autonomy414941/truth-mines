@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.DenseCompression.Sparsity
-public import TruthMines.Results.TripleRendezvous.Packing
+public import TruthMines.Core.Combinatorics.FiniteRelationPacking
 
 /-!
 # Packing large images in a sparse graph
@@ -15,7 +15,7 @@ of size proportional to m.
 
 @[expose] public section
 
-open Finset TruthMines.Results.TripleRendezvous
+open Finset TruthMines.Core.Combinatorics.FiniteRelationPacking
 open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting

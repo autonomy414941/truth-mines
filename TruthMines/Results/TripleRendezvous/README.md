@@ -233,7 +233,7 @@ $|u|\le 2P$ satisfies two bounds, with $e=2r$.
    points of $X$. Since $x$ is doubled in this smaller image, any edge from
    $x$ to another point of it would yield a triple by time $T$.
 
-[ReachablePairs.lean](ReachablePairs.lean) counts only the edges $G$ of
+[The shared reachable merge relation](../../Core/Automata/ReachablePairs/Basic.lean) counts only the edges $G$ of
 $E_t$ whose endpoints lie together in some $Rw$, allowing **arbitrary**
 length for $w$. A doubled output and another point of $R$ need more than
 $t$ steps to meet. Following a shortest merger gives an edge of $G$ at
@@ -263,7 +263,7 @@ Each such $y$ has at least $h$ neighbors in $X$ by the same argument.
 Thus disagreement forces at least $h^2$ cross edges of $E_t$.
 
 Choose $b$ with $bh^2\ge 4n^2$ and require $2b^2e\le n$.
-[Packing.lean](Packing.lean) bounds by $K=b^b$ the size of any family of
+[FiniteRelationPacking.lean](../../Core/Combinatorics/FiniteRelationPacking.lean) bounds by $K=b^b$ the size of any family of
 short images pairwise separated by at least $h^2$ cross edges of $E_{t+P}$.
 At each step retain the sets containing a common vertex of degree greater
 than $n/b$ in the remaining ground set, then delete its neighbors. The
@@ -288,7 +288,7 @@ $$2t\le |G|\le d^2+(6e+4h+3Ke)n.\qquad (2)$$
 
 #### Balance and reduction
 
-[Balance.lean](Balance.lean) chooses $h/n$ small first, then $b$ and $K$,
+[The shared scale selection](../../Core/Automata/ReachablePairs/Scales.lean) chooses $h/n$ small first, then $b$ and $K$,
 then $e/n$ sufficiently small in terms of these constants. With four times
 (2) added to (1), the terms in $d^2$ cancel and the leading left side is
 $12T$. The choice of scale costs only a uniform linear error for each

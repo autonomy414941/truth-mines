@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Core.Automata.Compression
-public import TruthMines.Results.TripleRendezvous.ReachablePairs
+public import TruthMines.Core.Automata.ReachablePairs.Basic
 
 /-!
 # Growing independent sets by avoiding a distinguished state
@@ -16,7 +16,7 @@ This gives a lower bound on the rank of *every* short word.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs Finset
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 

@@ -35,7 +35,7 @@ lemma tripled_omits (h : NoFour A T) (ht : u.length+B ≤ T)
   obtain ⟨p,hp,hp'⟩ := A.mem_image.mp him
   have hh := card_pos.mpr (show (univ.filter fun q => A.eval q u = y).Nonempty from
     ⟨p,mem_filter.mpr ⟨hp,hp'⟩⟩)
-  have := (SetRendezvous.combine (w := u) hne he).trans
+  have := (ReachablePairs.merged_fiber_count (w := u) hne he).trans
     (h (u++w) (by rw [List.length_append]; omega) _)
   omega
 

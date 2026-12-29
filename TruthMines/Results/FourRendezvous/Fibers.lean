@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.FourRendezvous.Rectangles
-public import TruthMines.Results.SetRendezvous.Capacity
+public import TruthMines.Core.Automata.ReachablePairs.Basic
 
 /-!
 # Rectangles from the sizes of fibers
@@ -67,7 +67,7 @@ private lemma NoFour.rectangle (h : NoFour A T) (hR : A.image univ w ⊆ R)
   refine ⟨(layer_subset hi).trans hR, (layer_subset hj).trans hR,
     ⟨x,layer_mem.mpr (by omega)⟩, ⟨x,layer_mem.mpr (by omega)⟩, ?_⟩
   rintro a ha b hb ⟨hne,u,hu,he⟩
-  have := (SetRendezvous.combine (w := w) hne he).trans
+  have := (ReachablePairs.merged_fiber_count (w := w) hne he).trans
     (h (w ++ u) (by rw [List.length_append]; omega) _)
   have := layer_mem.mp ha
   have := layer_mem.mp hb

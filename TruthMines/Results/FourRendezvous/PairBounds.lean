@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.FourRendezvous.Degree
-public import TruthMines.Results.CompressWithAnother.Reachable
+public import TruthMines.Core.Automata.ReachablePairs.Bounds
 
 /-!
 # Two pair counts for a slow rectangle
@@ -15,8 +15,7 @@ the slow degree of every vertex of the whole automaton.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
-  TruthMines.Results.CompressWithAnother
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting

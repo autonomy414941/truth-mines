@@ -1,8 +1,9 @@
 module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
-public import TruthMines.Results.CompressWithAnother.Closure
-public import TruthMines.Results.TripleRendezvous.ReachablePairs
+public import TruthMines.Core.Automata.ReachablePairs.Closure
+public import TruthMines.Core.Automata.ReachablePairs.Basic
+public import TruthMines.Core.Combinatorics.FiniteRelationPacking
 
 /-!
 # Covering all reachable pairs by closures
@@ -16,12 +17,12 @@ cover the images of `R` under arbitrary words.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.Core.Combinatorics.FiniteRelationPacking Finset
 open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-namespace TruthMines.Results.CompressWithAnother
+namespace TruthMines.Core.Automata.ReachablePairs
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
   {R : Finset Q} {t P h b e k : ℕ}
@@ -166,4 +167,4 @@ lemma square_estimate {n m c : ℕ} (hn : 2 ≤ n) (hc : m + c = n)
   change 2*t ≤ c^2 + (3*h + 9*e + 6 + b^b*e)*n
   linarith only [hu, hsqr]
 
-end TruthMines.Results.CompressWithAnother
+end TruthMines.Core.Automata.ReachablePairs

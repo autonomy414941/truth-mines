@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Density
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
-public import TruthMines.Results.CompressWithAnother.Reachable
+public import TruthMines.Core.Automata.ReachablePairs.Bounds
 public import TruthMines.Results.DenseCompression.Packing
 
 /-!
@@ -17,8 +17,7 @@ only in the defect of the original set.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
-  TruthMines.Results.CompressWithAnother
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 open scoped Classical
 
 

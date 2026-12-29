@@ -22,7 +22,7 @@ meets every other marked pair. Repeat after unmarking both orientations.
 open TruthMines.Core.Automata TruthMines.Core.Combinatorics.FiniteRelationCounting Finset
 open scoped Classical
 
-namespace TruthMines.Results.CompressWithAnother
+namespace TruthMines.Core.Automata.ReachablePairs
 
 variable {Q J : Type*} [DecidableEq Q] {r d : ℕ} {S : Finset (Q × Q)}
 
@@ -189,18 +189,4 @@ lemma generated_count_of_cost (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y 
   have := card_le_card (inter_subset_right (s₁ := S) (s₂ := T))
   omega
 
-/-- Specialize the seed cost to a uniform degree bound. -/
-lemma generated_count (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y x)
-    {I : Finset J} {X U : J → Finset Q} {e : ℕ}
-    (hdeg : ∀ j ∈ I, ∀ x ∈ X j, #(bipartiteAbove E (X j) x) ≤ e)
-    (hg : ∀ j ∈ I, Generated E d (X j) (U j))
-    (he : ∀ p ∈ S, E p.1 p.2)
-    (hcover : ∀ p ∈ S, ∃ j ∈ I, p.1 ∈ U j ∧ p.2 ∈ U j) :
-    S.card ≤ (Fintype.card Q - d + 2)^2 + I.card * e * Fintype.card Q := by
-  rw [mul_assoc I.card]
-  apply generated_count_of_cost hi hs _ hg he hcover
-  intro j hj
-  rw [mul_comm e]
-  exact (count_le_of_degree (hdeg j hj)).trans (Nat.mul_le_mul_right _ (card_le_univ _))
-
-end TruthMines.Results.CompressWithAnother
+end TruthMines.Core.Automata.ReachablePairs

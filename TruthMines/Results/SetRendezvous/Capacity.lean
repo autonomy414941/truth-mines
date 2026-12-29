@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
-public import TruthMines.Results.TripleRendezvous.ReachablePairs
+public import TruthMines.Core.Automata.ReachablePairs.Basic
 
 /-!
 # Growing a fiber using two merge graphs at once
@@ -17,7 +17,7 @@ to reach `y` can be different in every row.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs Finset
 open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
@@ -68,23 +68,6 @@ lemma merged_all (hsync : A.IsSynchronizing) {t : ℕ}
   have := slow_bound hsync t
   omega
 
-/-- Merging two destinations combines the whole of both fibers. -/
-lemma combine {w v : List α} {x y : Q} (hne : x ≠ y)
-    (he : A.eval x v = A.eval y v) :
-    #{q | A.eval q w = x} + #{q | A.eval q w = y} ≤
-      #{q | A.eval q (w ++ v) = A.eval x v} := by
-  have hd : Disjoint (univ.filter fun q => A.eval q w = x)
-      (univ.filter fun q => A.eval q w = y) :=
-    disjoint_left.mpr fun _ hx hy => hne ((mem_filter.mp hx).2.symm.trans (mem_filter.mp hy).2)
-  rw [← card_union_of_disjoint hd]
-  apply card_le_card
-  intro q hq
-  refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-  rw [A.eval_append]
-  rcases mem_union.mp hq with h | h
-  · rw [(mem_filter.mp h).2]
-  · rw [(mem_filter.mp h).2, he]
-
 /-- Count the mass outside the destination `y` after steering a given fiber there. -/
 private lemma row_bound (hsync : A.IsSynchronizing)
     {s : ℕ} {t : ℕ → ℕ} {w : List α} {y : Q}
@@ -111,7 +94,7 @@ private lemma row_bound (hsync : A.IsSynchronizing)
   have hcap (i : ℕ) (hi : 1 ≤ i) (hi' : i ≤ 3) (hm : A.AreMergedWithin (t i) y z) :
       #{q | A.eval q w = z} < i := by
     obtain ⟨_, v, hv, heq⟩ := hm
-    have h := (combine (w := w) he heq).trans_lt (hfail i hi hi' v hv _)
+    have h := (merged_fiber_count (w := w) he heq).trans_lt (hfail i hi hi' v hv _)
     omega
   have hc := hcap 3 (by decide) le_rfl (merged_all hsync h3 he)
   simp only [Slow, he, ne_eq, not_false_eq_true, true_and, ite_false]

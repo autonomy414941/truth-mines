@@ -21,7 +21,7 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-namespace TruthMines.Results.TripleRendezvous
+namespace TruthMines.Core.Combinatorics.FiniteRelationPacking
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] {E : Q → Q → Prop}
   {b e : ℕ} {V X Y : Finset Q}
@@ -161,4 +161,45 @@ lemma packing_bound {X : I → Finset Q}
   packing_aux hn hb herr b le_rfl S univ (by rw [card_univ])
     (by intro i _; simp) hd hsep
 
-end TruthMines.Results.TripleRendezvous
+section Representatives
+
+variable {ι : Type*}
+
+/-- A uniform bound on pairwise separated finite subfamilies gives a
+finite representative cover for the original reflexive symmetric relation. -/
+lemma exists_representatives (P : ι → Prop) (B : ι → ι → Prop) {K : ℕ}
+    (hrefl : ∀ i, P i → B i i)
+    (hsymm : ∀ i j, P i → P j → B i j → B j i)
+    (hbound : ∀ S : Finset ι, (∀ i ∈ S, P i) →
+      (∀ i ∈ S, ∀ j ∈ S, i ≠ j → ¬ B i j) → S.card ≤ K) :
+    ∃ S : Finset ι, S.card ≤ K ∧ (∀ i ∈ S, P i) ∧ ∀ i, P i → ∃ j ∈ S, B i j := by
+  by_contra hn
+  have grow (k : ℕ) : ∃ S : Finset ι, S.card = k ∧ (∀ i ∈ S, P i) ∧
+      ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ¬ B i j := by
+    induction k with
+    | zero => exact ⟨∅, by simp⟩
+    | succ k ih =>
+      obtain ⟨S, hsize, hs, hsep⟩ := ih
+      have hbad : ¬ ∀ i, P i → ∃ j ∈ S, B i j :=
+        fun h => hn ⟨S, hbound S hs hsep, hs, h⟩
+      push Not at hbad
+      obtain ⟨i, hi, hnone⟩ := hbad
+      have hiS : i ∉ S := fun h => hnone i h (hrefl i hi)
+      refine ⟨insert i S, by rw [card_insert_of_notMem hiS, hsize], ?_, ?_⟩
+      · intro j hj
+        rcases mem_insert.mp hj with rfl | hj
+        · exact hi
+        · exact hs _ hj
+      · intro j hj l hl hjl
+        rcases mem_insert.mp hj with rfl | hjS <;> rcases mem_insert.mp hl with rfl | hlS
+        · exact False.elim (hjl rfl)
+        · exact hnone _ hlS
+        · exact fun h => hnone _ hjS (hsymm _ _ (hs _ hjS) hi h)
+        · exact hsep _ hjS _ hlS hjl
+  obtain ⟨S, hc, hp, hs⟩ := grow (K+1)
+  have := hbound S hp hs
+  omega
+
+end Representatives
+
+end TruthMines.Core.Combinatorics.FiniteRelationPacking
