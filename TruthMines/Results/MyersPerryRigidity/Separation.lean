@@ -237,7 +237,7 @@ theorem separate {P : Vec5 → ℝ} (ha : Continuous A) (hq : Continuous Q)
     simp [hx,hzero]
   · exact from_unit ld x hx _ (hmin (hu x hx))
 
-private theorem metric_lines (M : Matrix I I ℝ) : OnLines (quadForm5 M) := by
+theorem metric_lines (M : Matrix I I ℝ) : OnLines (quadForm5 M) := by
   intro x y
   refine ⟨(bilinForm5 M x y + bilinForm5 M y x)/2, fun t => ?_⟩
   unfold quadForm5 bilinForm5
@@ -252,7 +252,7 @@ def tangentPenalty (m : Sym2Field5) (x X : Vec5) : ℝ :=
 def radialHess (m : Sym2Field5) (x X : Vec5) : ℝ :=
   ∑ i, ∑ j, X i * X j * Hess m radius x i j
 
-private theorem penalty_lines (m : Sym2Field5) (x : Vec5) :
+theorem penalty_lines (m : Sym2Field5) (x : Vec5) :
     OnLines (tangentPenalty m x) := by
   let T := fun v => bilinForm5 (m x) v (basisVec5 0)
   intro u v
@@ -269,7 +269,7 @@ private theorem penalty_lines (m : Sym2Field5) (x : Vec5) :
   rw [ht]
   ring
 
-private theorem hess_lines (m : Sym2Field5) (x : Vec5) :
+theorem hess_lines (m : Sym2Field5) (x : Vec5) :
     OnLines (fun X => -4*radialHess m x X) := by
   intro u v
   refine ⟨∑ i, ∑ j, -2*(u i*v j + v i*u j)*Hess m radius x i j, fun t => ?_⟩
