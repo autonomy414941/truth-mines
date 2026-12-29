@@ -325,8 +325,3 @@ theorem half_threshold {ν : Measure ℝ} {w : ℝ → ℝ} {M C : ℝ} {d : ℕ
   exact fun hE => he.elim (hwpos E hE.1).ne' (not_le.mpr hE.2)
 
 end WardFilter
-
-#print axioms WardFilter.plateau_le
-#print axioms WardFilter.plateau_gap
-#print axioms WardFilter.exclude_low
-#print axioms WardFilter.half_threshold

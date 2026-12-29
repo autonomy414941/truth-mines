@@ -1,0 +1,878 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={What one momentum density can and cannot tell us about a mass gap}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily MOMENTUM DENSITY AND THE MASS GAP}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}What one momentum density can and cannot\\[3pt] tell us about a mass gap\par}
+\vspace{1.2em}
+\noindent
+In a relativistic vacuum theory let $m$ be the lower edge of the positive energy
+spectrum and let $M$ be the lower edge seen by the vacuum two-point function
+of the local momentum density $T_{01}$. A local translation Ward identity
+and the Wightman axioms give
+\[
+                 \boxed{\qquad \tfrac12 M \ \le\ m\ \le\ M .\qquad}
+\]
+A free massive scalar attains the factor $1/2$. This reduces the gap question
+in a given vacuum phase to the large-distance behavior of a single Euclidean
+two-point function. It does not require a particle pole, scattering states,
+a global limit of partial charges, or cyclicity of the stress tensor.
+\par\medskip
+\noindent
+A positive lower bound in four-dimensional pure Yang--Mills, as required
+by \cite{JW}, remains open.
+The second part describes the limits of obtaining it by extrapolation from
+short distances. We give counterexamples in local relativistic theories,
+including examples with translation-generating stress tensors. They do
+not obey the full Wilson and asymptotic-freedom requirements of Yang--Mills.
+The accompanying Lean file proves the real-variable inequalities in the
+argument. The field-theory arguments here are mathematical proofs on paper.
+
+\section{The observable and the target}
+Use metric $(+---)$ and translations
+$U(a)=\exp(\ii H a^0-\ii\bm P\cdot\bm a)$.
+Take a bosonic Wightman field system on $\R^{1+3}$ in a vacuum representation
+with forward spectrum, a unique translation-invariant unit vacuum $\Om$
+up to phase, and dense field words. We use the usual tempered fields
+on a common invariant word domain, with adjoints in the system and
+finite-dimensional covariance matrices for each field multiplet. Write
+$P_H$ for the spectral resolution of $H$ and
+\[
+     m=\inf(\spc H\cap(0,\infty)),\qquad \inf\varnothing=+\infty .
+\]
+For a nontrivial theory $m$ is finite, since $P_H(\{0\})$ is the vacuum
+projection by the cone condition and uniqueness.
+
+Assume a Hermitian local density $J$ with the following action, up to
+an overall choice of sign. For compactly supported field words $B$, real
+$h\in C^\infty_c(\R)$ of integral one, and a real $c\in C^\infty_c(\R^3)$
+equal to one on a neighborhood of their causal reach at times in $\supp h$,
+\begin{equation}\label{ward}
+  \ii[J(h\otimes c),B]=
+   \left.\frac{\mathrm d}{\mathrm ds}\right|_{s=0}
+      U(se_1)B U(-se_1).
+\end{equation}
+The causal reach includes every spatial point causally related at the stated
+time to any insertion support. Equality on compact word matrix elements
+suffices. We use spacelike commutativity also when the charge is spacelike
+to all of a word. The intended choice is $J=T_{01}$ with the sign of
+\eqref{ward}. Subtract its constant expectation.
+
+Let $\rho_J$ be the positive energy-momentum measure of the centered
+two-point function, with constants absorbed so that for real tests $f$,
+\[
+  \norm{P_H(D)J(f)\Om}^2
+    =\int_{p^0\in D}|\widehat f(p)|^2\dd\rho_J(p).
+\]
+This follows from spectral positivity and translation covariance, or
+the Bochner--Schwartz theorem followed by uniqueness of Fourier transforms.
+The measure is tempered, supported in the forward cone and has no atom
+at zero. Put $M=\inf\{p^0:p\in\supp\rho_J\}$, allowing the value zero.
+At zero spatial displacement and strictly positive Euclidean time use
+\begin{equation}\label{CJ}
+      C_J(t)=\int e^{-tp^0}\dd\rho_J(p),\qquad t>0 .
+\end{equation}
+Thus the sign is the one giving squared norms. With the continuation
+$T_{01}^{M}=\ii\Phi_{T^{E}_{41}}$ of \cite[Prop.~46.4]{CYM}, this is
+the \emph{negative} connected Euclidean $T^E_{41}$ two-point function
+on the time axis. No coincident product or spatial zero-momentum
+projection occurs here.
+
+\begin{theorem}\label{main}
+Under the stated hypotheses, for any nontrivial vacuum theory
+$\rho_J\ne0$ and $M/2\le m\le M$. Moreover
+\[
+ M=\lim_{t\to\infty}-\frac{\log C_J(t)}{t}.
+\]
+A bound $C_J(t_k)\le A(1+t_k)^d e^{-\gamma t_k}$ for even one
+unbounded sequence $t_k\to\infty$ with fixed $\gamma>0$ gives
+$m\ge\gamma/2$. The constants may depend on the theory.
+\end{theorem}
+
+Temperedness and the cone give finiteness in \eqref{CJ}. If the measure is
+nonzero, the upper bound $C_J(t)\le C_J(1)e^{-(t-1)M}$ for $t\ge1$
+and the lower bound from any band $[0,M+\epsilon]$ give the displayed limit.
+Also $m\le M$ by the spectral resolution. The opposite bound is the issue.
+
+\section{A finite time interval and a signed spectral measure}\label{filter}
+\begin{lemma}\label{cheb}
+Let $\eta$ be a real finite signed Borel measure on $[0,\infty)$,
+and suppose $\int \cos(t\omega)\dd\eta(\omega)=c$ for every
+$|t|\le L$. For $L,b\ge0$,
+\begin{equation}\label{plateau}
+ |c|\le |\eta|([0,b))+\sech(Lb)|\eta|([b,\infty)).
+\end{equation}
+The factor on the high frequencies is best possible.
+\end{lemma}
+
+\begin{proof}
+Let $T_n$ be the Chebyshev polynomial of the first kind. Set
+$\delta=L/n$ and $K_n(\omega)=T_n(\cosh(b\delta)\cos(\delta\omega))$
+for $n\ge1$. This is a linear combination of cosines with times
+$j\delta$, $0\le j\le n$. Its integral is
+$cK_n(0)=c\cosh(bL)$. Everywhere $|K_n|\le\cosh(bL)$ by the formulae
+for $T_n$ on $[-1,1]$ and at $\pm\cosh u$. Whenever
+$b\le\omega$ and $\delta\omega\le\pi/2$ one has
+\[
+ 0\le\cosh(b\delta)\cos(\delta\omega)
+      \le\cosh(\delta\omega)\cos(\delta\omega)\le1.
+\]
+Indeed $(\cosh x\cos x)''=-2\sinh x\sin x\le0$ there and the derivative
+at zero vanishes. Thus $|K_n|\le1$ on that band. Bound the integrand
+by this two-level majorant and apply dominated convergence to the
+\emph{majorant}. Each fixed high frequency eventually belongs to the band.
+This proves \eqref{plateau}, including the endpoint $b$.
+A single fixed mesh would alias arbitrarily high frequencies to zero.
+
+For sharpness take $b,L>0$, $p=bL$, and atoms at
+$\omega_j=(b^2+\pi^2 j^2/L^2)^{1/2}$, $j\ge0$, of masses
+\[
+ a_0=\frac{\sinh p}{p},\qquad
+ a_j=\frac{2(-1)^j p\sinh p}{p^2+\pi^2j^2}\quad (j\ge1).
+\]
+These are the cosine coefficients of the even $2L$-periodic extension
+of $\cosh(bx)$ from $[-L,L]$, by integration. The series converges
+absolutely. Evaluation at $x=L$ gives $\sum_j|a_j|=\cosh p$.
+The solution of $u_{tt}-u_{xx}+b^2u=0$ with these periodic data and
+zero velocity is
+$\sum_j a_j\cos(\omega_jt)\cos(\pi jx/L)$. In $|x|+|t|<L$
+it equals the stationary solution $\cosh(bx)$ by finite propagation.
+For clarity, the data are locally $H^1$ and the energy density of the
+difference is $(v_t^2+v_x^2+b^2v^2)/2$ with flux $-v_tv_x$ of no
+larger absolute value. Integrating over shrinking intervals and
+approximating in the energy norm gives the assertion. Continuity gives
+the endpoints at $x=0$. Thus $c=1$ attains equality. For $bL=0$ one
+atom at $b$ suffices.
+\end{proof}
+
+\noindent
+In \texttt{WardFilter.lean}, \texttt{plateau\_le} and
+\texttt{plateau\_gap} formalize the inequalities using an integrable
+real density against a positive measure. The sharpness example above
+is separate. The distinction between a signed cross measure and a positive
+autocorrelation measure is essential in the application.
+
+\section{From the local charge to the full spectrum}\label{proof}
+\subsection{Translating just one cluster}
+Fix compactly smeared word polynomials $A,B$, possibly with complex
+coefficients, supported in $|x^0|+\norm{\bm x}\le a$. Write $B_R$ for
+the spatial translate by $Re_1$ and $F(R)=\vev{A B_R}$.
+Fix a real time test $h$ of integral one supported in $[-s,s]$.
+Choose $r>2a+2s+3$ and set $R=2n+r$ for $n\in\N$, $n\ge1$.
+Let $c_n$ be one on the ball of radius $n+s+a+1$ centered at $R\bm e_1$,
+zero outside the ball with radius one larger, with a fixed smooth radial
+transition. Put $Q_n=J(h\otimes c_n)$ and $Q_n(u)=U(ue_0)Q_n U(-ue_0)$.
+
+For $|u|\le n$, the shifted time support lies in $[-n-s,n+s]$.
+The ball on which $c_n=1$ covers the causal reach of $B_R$ there.
+Every point of the charge support is spacelike to the supports of $A$,
+since its spatial distance from the origin exceeds $n+s+a$.
+Consequently \eqref{ward} and locality give
+\begin{equation}\label{constant}
+       F'(2n+r)=\ii\vev{[Q_n(u),A B_R]},\qquad |u|\le n .
+\end{equation}
+This is an equality for a continuum of time shifts of a fixed test.
+
+Take the real part and average the values at $u,-u$. If $X=A B_R$ and
+$q=Q_n\Om$, the result is the cosine transform of the real signed measure
+\[
+ \eta_n(D)=\operatorname{Re}\left(\ii\left[
+    \langle P_H(D)q,X\Om\rangle-
+    \langle X^*\Om,P_H(D)q\rangle\right]\right).
+\]
+Our inner product is linear in the second variable. The support is in
+$[b,\infty)$ for every lower bound $b\ge0$ on the energies of $\rho_J$,
+even when $\rho_J=0$. Orthogonality for disjoint spectral projections
+and Cauchy--Schwarz give
+\begin{equation}\label{var}
+ \norm{\eta_n}_{\TV}\le\norm q\left(\norm{X\Om}+\norm{X^*\Om}\right)
+                     \le D n^d .
+\end{equation}
+Indeed the squared norms are fixed tempered distributions on tensor
+products of tests. The supports grow or move by $O(n)$, and every fixed
+derivative of the translated tests and the spatial cutoffs is uniformly
+bounded. Each finite set of Schwartz seminorms therefore grows at most
+polynomially. No domain assertion about an unsmeared charge enters
+this estimate. Lemma~\ref{cheb} now yields
+\begin{equation}\label{derivative}
+ |\operatorname{Re} F'(2n+r)|\le D n^d\sech(nb).
+\end{equation}
+
+\subsection{Positive Laplace transforms from spacelike word pairs}
+A spatial clustering assertion by itself would leave a reconstruction
+step. We choose the word pairs so their spatial derivative already has
+a positive spectral representation. We recall the tube argument in
+detail to specify the set of vectors this covers.
+
+Use the open right wedge $W=\{x:x^1>|x^0|\}$ and the boost
+$B(z)$ acting on the first two coordinates by
+$(t,x)\mapsto(t\cosh z+x\sinh z,x\cosh z+t\sinh z)$.
+Write $D=B(\ii\pi/2)$, so $D(t,x,y)=(\ii x,\ii t,y)$ for transverse
+$y\in\R^2$. Take the convention in which imaginary consecutive
+increments of the Wightman function are in the open future cone $V_+$.
+Choose a right word with real argument tuple $x$ satisfying
+\begin{equation}\label{jost}
+       x_1\in W,\qquad x_{j+1}-x_j\in W\quad(1\le j<k).
+\end{equation}
+Use product tests in compact rectangles inside this domain.
+For the left word reverse the tuple and apply $j(t,x,y)=(-t,-x,y)$.
+The left tests are the correspondingly reflected complex conjugates.
+Insert the translation $Re_1$ on the right word only. All consecutive
+increments of the resulting full real tuple lie in $W$ for $R\ge0$.
+
+We use the basic tube analyticity consequence of Wightman positivity
+and spectral support \cite{SW}. For clarity, vacuum word vectors
+$\Psi(z_1,\ldots,z_k)$ exist holomorphically when the imaginary part of
+$z_1$ and those of the subsequent increments lie in $V_+$. Their
+overlaps are the analytic Wightman functions of reversed, adjointed,
+complex-conjugate arguments followed by the right arguments.
+One construction takes the Hilbert-valued distribution of vacuum
+words in increment variables. Its norm on tests is controlled by the
+tempered $2k$-point function. Translation covariance inserts one
+forward-spectrum translation per increment, giving Fourier support in
+the product of forward cones, equivalently by testing against exterior
+words. To define the vector by Fourier--Laplace evaluation in those cones,
+multiply the exponential by a smooth cutoff equal to one near the
+support, with its unbounded part in a slightly enlarged cone where
+the damping is strict. This gives Schwartz functions locally in the
+imaginary variables, including all derivatives. The boundary recovers
+the original distribution. Applying the construction on both sides
+of an inner product gives the overlap formula. In particular an
+additional $\ii R e_0$ on all the right arguments inserts $e^{-RH}$.
+
+Here only a single complex boost is needed. Under a real boost use
+the simultaneous label transformation that leaves the correlation
+unchanged. Each such matrix is an exponential in the rapidity and
+has an entire invertible extension. For a consecutive increment
+$z=x+\ii y$ in the tube with $x\in W$, the imaginary part of
+$B(\ii\theta)z$ is
+\[
+  (y^0\cos\theta+x^1\sin\theta,\;
+   y^1\cos\theta+x^0\sin\theta,\; y_\perp).
+\]
+For $0\le\theta\le\pi/2$ its time component minus spatial norm is at least
+\[
+ (y^0-\norm{\bm y})\cos\theta
+ +(x^1-|x^0|)\sin\theta-(1-\cos\theta)\norm{y_\perp}.
+\]
+This is strictly positive for sufficiently small $y\in V_+$, uniformly
+on a compact subset of the real wedge. Real boost covariance extends
+along this path by holomorphy. The endpoint is interior even at $y=0$.
+Thus the real distribution on these rectangles is represented by the
+boosted analytic function with the transformed labels. This also proves
+the required continuation at the central increment between the words.
+
+Choose the labels on the left so that \emph{after} the boost they are
+the reversed adjoints of the transformed right labels. This is possible
+by invertibility on each multiplet and closure under adjoints.
+In particular we make no assumption that the complex boost is unitary.
+Since $Djx=\overline{Dx}$ and $D e_1=\ii e_0$, the vacuum overlap
+identity gives exactly
+\begin{equation}\label{positive}
+ F(R)=\langle v,e^{-RH}v\rangle,\qquad
+ -F'(2n+r)=\int_{[0,\infty)} E e^{-rE} e^{-2nE}\dd\nu_v(E),
+ \qquad \nu_v(S)=\norm{P_H(S)v}^2 ,
+\end{equation}
+where $v$ is the right vacuum word at $Dx$ with transformed labels,
+integrated against the chosen tests. The derivative is justified by
+the boundedness of $E e^{-r E}$ for $E\ge0$. The left polynomial $A$
+used in \eqref{constant} is fixed and independent of $R$.
+
+These individual $v$ have dense linear span together with the vacuum.
+In fact, orthogonality to all of them makes the scalar product with
+every analytic word vanish on $D$ applied to the real open set
+\eqref{jost}, by continuity and the freedom to vary the product tests.
+This is an open patch of a totally real subspace of full real dimension
+in the tube. The ordinary identity theorem in local complex coordinates
+(after $D^{-1}$, one coordinate at a time) gives vanishing throughout
+the connected tube. Taking distributional boundaries and using cyclicity
+proves density. This argument does not identify the set of one-field
+vectors with the physical space.
+
+\subsection{Excluding low energies}
+If $\nu_v((0,b/2))>0$, some $a'<b/2$ has
+$q_v=\int_{(0,a']} E e^{-rE}\dd\nu_v(E)>0$. Equations
+\eqref{derivative} and \eqref{positive} imply
+\[
+           q_v e^{-2na'}\le 2D n^d e^{-nb},
+\]
+which is impossible even on an unbounded subsequence. Thus
+$P_H((0,b/2))$ annihilates a total set, so it vanishes. If $\rho_J=0$
+one could take $b$ arbitrarily large, contradicting nontriviality.
+Otherwise take $b=M$. This completes the proof of Theorem~\ref{main}.
+The real-variable exclusion is \texttt{exclude\_low} and
+\texttt{half\_threshold} in the Lean file. Their hypotheses include
+the integral identities and polynomial bound, which were derived
+above from the field assumptions.
+
+In a Lorentz-covariant theory this energy bound also excludes
+invariant masses below $b/2$ off the vacuum. Any nonzero forward
+lightlike momentum can be boosted to arbitrarily small positive energy,
+and a timelike momentum can be boosted to rest. The joint spectrum
+is invariant under these boosts.
+
+\paragraph{Sharpness and two pitfalls.}
+For a real free scalar of mass $\mu>0$, the full spectrum starts above
+the vacuum at $\mu$. The normal-ordered momentum density
+$J=:\!\partial_0\phi\,\partial_1\phi\!:$, up to sign, creates two
+quanta from the vacuum. Its pair amplitude is proportional to
+$E_p q_1+E_q p_1$, nonzero on open sets with energies arbitrarily near
+$2\mu$. Thus $M=2\mu$. A projection to exactly zero spatial momentum
+sets this amplitude to zero. A trace measurement can also miss a massless
+sector. Tensor a massive theory with a massless conformal free scalar using its
+improved traceless flat-space stress. The connected trace sees just the
+massive sector, while the actual momentum density sees both.
+
+\paragraph{Link to four-dimensional Yang--Mills.}
+The relevant inputs are the Wightman phase and the local real-time
+action \eqref{ward}. They are stated together in \cite[Thm.~4.2(4)
+and Prop.~46.4]{CYM}. The same local charge formula appears in
+\cite[(16.13)]{HY}. The application here is conditional on these inputs
+in the phase in question. No independent
+replay of that construction is asserted. Its ultraviolet stress
+normalization alone supplies no positive $b$ in \eqref{derivative}.
+The argument does not automatically cover an unrelated limit of
+additional cutoff observables for which the same translation action
+has not been proved.
+
+\section{What finite measurements and ultraviolet data leave open}\label{obstructions}
+
+Here we test the inference from ultraviolet information to a gap, keeping
+locality, energy positivity and the local action of stress. The examples
+are free scalar theories. Their field content is different from that of a
+gauge theory. The comparison is between the \emph{two examples} in each
+statement.
+
+For the normal-ordered canonical stress tensor of a real free scalar of
+mass squared $s\ge0$, a \emph{reading} means one component of a connected
+Euclidean stress correlation of fixed finite order at fixed pairwise distinct
+points, or any finite spatial or time derivative there. Finite real linear
+combinations are allowed. For $n$ insertions write the dimensionless
+short-distance data as $\lambda^{4n} S_n(\lambda x_1,\ldots,\lambda x_n)$.
+We study dilations of all the insertion points together, uniformly over
+compact sets of pairwise distinct shapes, with any fixed number of
+derivatives in shape and in $\lambda\partial_\lambda$.
+These tests do not prescribe a full operator product expansion with
+arbitrary external states.
+
+\begin{theorem}\label{finiteexample}
+Given finitely many readings there are two finite systems of independent
+real free scalars in four dimensions, with the same number of species.
+Both have a unique vacuum and a local stress tensor implementing translations.
+One has a mass gap and one is gapless. Their specified readings agree exactly.
+For each fixed $n$ their dimensionless stress correlations differ by
+$o((\log(1/\lambda))^{-A})$ for every $A>0$. For any prescribed finite
+integer $N\ge0$ one can in addition make the normalized difference
+$O(\lambda^{2N+1})$, allowing the number of species to depend on $N$.
+\end{theorem}
+
+\begin{theorem}\label{tower}
+For any finite list of readings there are two countable systems with the
+same properties and with a difference smaller than every power of $\lambda$
+for every fixed $n$. This holds even without the dimensionless prefactor.
+The price is an unbounded number of species in the ultraviolet. The counting
+function can be chosen eventually below any given nondecreasing unbounded
+function of mass squared. In these examples the normalized short-distance
+momentum-density two-point function diverges.
+\end{theorem}
+
+Here and below the quantified agreement concerns stress correlation
+functions away from diagonals. One can restrict each theory to the cyclic
+subspace of the total stress tensor. The dichotomy of gapped versus
+gapless then still holds. We prove these assertions by moving positive
+masses. Every species contributes its full stress tensor with unit weight.
+
+\subsection{One species}
+For $x\ne0$ and $s>0$ the Euclidean scalar kernel is
+\begin{equation}\label{scalar}
+ D_s(x)=\frac{\sqrt{s}}{4\pi^2 |x|}K_1(\sqrt{s}|x|),\qquad
+ D_0(x)=\frac{1}{4\pi^2|x|^2}.
+\end{equation}
+This follows by the Gaussian heat integral for $(p^2+s)^{-1}$.
+The Euclidean tensor is the normal-ordered version of
+$\partial_a\phi\,\partial_b\phi
+-\delta_{ab}((\partial\phi)^2+s\phi^2)/2$.
+Wick's rule at separated points has no self-contractions.
+In each connected term rescaling yields
+\begin{equation}\label{shape}
+   \lambda^{4n} S_{n,s}^{\rm conn}(\lambda x)=H_n(\lambda^2s,x).
+\end{equation}
+Each insertion has two field factors of dimension one each and either
+two derivatives or the mass squared. Thus $H_n$ is a finite sum of products
+of derivatives of \eqref{scalar} at the indicated shapes times nonnegative
+integer powers of $z=\lambda^2s$.
+
+The integer-order expansion of $K_1$ at zero and its large-argument
+asymptotic \cite{DLMF} give, for every $N$,
+\begin{equation}\label{expansion}
+ H_n(z,x)=h_0(x)+
+  \sum_{j=1}^N\sum_{k=0}^j h_{jk}(x)z^j(\log z)^k+R_N(z,x),
+ \qquad |R_N|+|z\partial_z R_N|\le C_N z^{N+1/2}.
+\end{equation}
+The bound holds on the \emph{whole} half-line and after any fixed number
+of the stated derivatives, with correspondingly changed constants.
+At small $z$, each factor in \eqref{scalar} has one massless term plus
+an analytic series and $\log z$ times an analytic series, both remaining
+series starting at $z^1$. The series and shape derivatives converge
+locally uniformly after the logarithm is factored out. Hence the power of
+the logarithm at degree $j$ is at most $j$. At large $z$ the exact terms
+and derivatives decrease as a polynomial times $e^{-c\sqrt z}$, since
+all distances on the shape set are bounded below. The subtracted polynomial
+with logarithms obeys the asserted bound there too. The convention for
+$s^j(\log s)^k$ at zero, $j\ge1$, is zero.
+
+In particular any list of readings is a vector $F(s)\in\R^d$ continuous on
+$[0,\infty)$, smooth on $(0,\infty)$ and rapidly decreasing at infinity.
+Independent species add their connected functions since every connected
+Wick diagram has a single species. Agreement of the connected data at
+all required sublists ensures agreement of the full data by the moment
+and cumulant formula. The statements for short distances pass to full
+functions by the same formula and the polynomial bounds proved below.
+
+\subsection{Matching finitely many readings}
+We record a useful elementary observation for any such finite-dimensional
+$F$, for which continuity at zero and continuous differentiability at
+positive arguments suffice. Put
+$V=\operatorname{span}\{F'(s):s>0\}$. Every difference $F(a)-F(b)$ lies
+in $V$, including when one endpoint is zero, by applying linear functionals
+annihilating $V$. Choose positive $a_i$ with $F'(a_i)$ a basis of $V$.
+By the inverse function theorem the map
+\[
+    (t_i)\longmapsto \sum_i(F(a_i+t_i)-F(a_i))
+\]
+has a local continuous inverse $t(u)$ at $u=0$ in $V$ with $t(0)=0$.
+Shrink the parameter ball so all shifted masses squared remain positive.
+Zero-dimensional $V$ just means that there is nothing to adjust.
+For small $\epsilon>0$, compare a zero mass with mass squared $\epsilon$.
+The discrepancy $F(0)-F(\epsilon)$ is canceled by taking
+$u=F(\epsilon)-F(0)$ and adjoining one shifted and one unshifted species,
+respectively, for each $i$.
+
+For Theorem~\ref{finiteexample}, append to the list the functions
+$s^j(\log s)^k$ for $1\le j\le N$, $0\le k\le j$. They meet these same
+local hypotheses. The resulting lists have equal cardinality, so the
+constant terms cancel. Expanding $\log(\lambda^2s)$ gives cancellation
+through degree $N$ in \eqref{expansion}. The finite sum of remainders is
+$O(\lambda^{2N+1})$. In particular agreement to every inverse-logarithmic
+order is compatible with opposite gap status and finite leading
+short-distance coefficients.
+
+\subsection{Canceling all orders using sparse higher masses}
+We next keep only the requested readings in $F$. Use the initial lists
+above, now letting $u$ vary on a closed ball of radius $\delta>0$
+inside the inverse chart, with $\norm{F(0)-F(\epsilon)}<\delta/3$.
+Their signed discrepancy is $F(0)-F(\epsilon)+u$. Call the massless
+side the plus list and the strictly massive side the minus list.
+All signed sums below subtract the latter from the former.
+
+At step $N\ge1$ suppose the moments $s^j(\log s)^k$ agree for
+$1\le j<N$ and $0\le k\le j$. Write $S_{j,k}(u)$ for their current
+signed sums, including also degree $N$. There are $D_N=N(N+3)/2$
+rows through degree $N$. For $G_N(x)=(x^j(\log x)^k)_{j,k}$ with these
+rows choose $D_N$ distinct nodes $b_i\in(1,2)$. The map
+\[
+       (\Delta_i)\longmapsto\sum_i (G_N(b_i+\Delta_i)-G_N(b_i))
+\]
+has invertible derivative at zero. In the coordinate $y=\log x$ the
+derivative rows, evaluated at $\log b_i$, are invertible triangular
+combinations of $e^{(j-1)y} y^k$. A nonzero combination of these $D_N$
+functions has at most $D_N-1$ distinct real zeros. To see this, divide
+by the exponential with smallest exponent and differentiate. Its
+polynomial block loses one dimension and all other blocks retain
+their degrees. Induction and Rolle's theorem give the count, including
+the case of constant quotient. Linear independence also follows by
+taking the largest exponent and letting $y$ tend to infinity.
+
+Take a common $L_N$ large and append the paired masses squared
+$L_N(b_i+\Delta_i)$ and $L_N b_i$. In the chart the desired displacement
+in coordinate $(j,k)$ is
+\begin{equation}\label{target}
+ -L_N^{-j}\sum_{\ell=0}^k \binom{k}{\ell}(-\log L_N)^{k-\ell}
+                                  S_{j,\ell}(u).
+\end{equation}
+Indeed this is the old discrepancy with reversed sign in the basis
+$(s/L_N)^j(\log(s/L_N))^k$. Only the degree $N$ block can be nonzero.
+The old finite sums are continuous and bounded on the parameter ball.
+Consequently \eqref{target} is uniformly
+$O_N(L_N^{-N}(1+\log L_N)^N)$. The local inverse supplies continuous
+shifts with
+\begin{equation}\label{tiny}
+    |\Delta_i|\le L_N^{-N+1/2},\qquad 1<b_i+\Delta_i<2
+\end{equation}
+once $L_N$ is sufficiently large. All desired moment cancellations
+now hold exactly through degree $N$.
+
+Choose $L_N>2L_{N-1}$ beyond the initial masses, with $L_N\ge 2^{N^2}$.
+Require the prescribed unbounded counting envelope to exceed the total
+number of species through stage $N$ at $L_N$, starting after a finite
+initial segment. Also require the norm of this stage's change in the
+finite readings to be below $\delta 2^{-N}/3$, uniformly in $u$. This
+last choice is possible because $F(s)\to0$ at infinity. These are
+finitely many compatible conditions at each step. The higher-mass
+changes in readings sum uniformly to a continuous function $D(u)$
+taking values in $V$ with norm at most $\delta/3$. Brouwer's fixed
+point theorem applied on the parameter ball to
+\[
+              u\longmapsto F(\epsilon)-F(0)-D(u)
+\]
+makes the readings agree exactly. This includes the zero-dimensional
+case. The common choices of scales before the fixed point are important.
+
+For each fixed $j,k$ the paired moment differences converge absolutely
+because the tail is bounded by a constant times
+$\sum_N D_N L_N^{j-N+1/2}(1+\log L_N)^k$, by \eqref{tiny}.
+Each signed moment thus vanishes, since its partial sums vanish from
+its own stage onward. The individual positive moments need not exist.
+For a fixed expansion order $K$, subtract \eqref{expansion} in each
+pair at $z=\lambda^2s$. For the remainder pair, the bound on $z\partial_z$
+and the mean value theorem in $\log s$ give
+\[
+  \left|R_K(\lambda^2 L_N(b_i+\Delta_i),x)
+              -R_K(\lambda^2 L_N b_i,x)\right|
+      \le C_K \lambda^{2K+1} L_N^{K+1/2}|\Delta_i|.
+\]
+After summing, the constant is finite by \eqref{tiny}. Initial pairs,
+including the zero mass, satisfy the same power bound individually.
+This proves the flat difference for connected functions, with the stated
+derivatives, for all $K$. Each individual rescaled sum grows at most
+polynomially in $\lambda^{-1}$, since its kernel is uniformly bounded
+near zero and decreases rapidly at infinity and the masses have
+polynomial counting growth. This proves the full correlation assertion.
+
+
+\subsection{Construction and the Ward identity for the towers}
+Here are details ensuring the examples really have a local stress tensor.
+Use symmetric Fock space over the orthogonal sum of mass shells, one per
+species, with one-particle measures
+$\dd^3p/((2\pi)^3 2E_p)$, $E_p=(|\bm p|^2+s)^{1/2}$. Work first with
+finitely many particle sectors in the domain of every power of $1+H$.
+For a Schwartz test $f$, the sum of normal-ordered stresses smeared
+with $f$ is well-defined there and preserves this domain. We detail
+why the infinite sum causes no hidden charge or product divergence.
+
+The pair-creation kernel on each species is a finite sum of terms
+bounded by $C(1+E_p+E_q)^2|\widehat f(p+q)|$ on the positive shells,
+and similarly for the adjoint term. These kernels have square-integrable
+sum with arbitrarily many powers of $1+E_p+E_q$. Indeed the time component
+of $p+q$ is $E_p+E_q$, which controls both momenta and the mass.
+The shell measure is bounded by a constant times $\dd^3p/|\bm p|$
+even at zero mass, locally integrable in three spatial dimensions.
+Schwartz decay pays any fixed number of powers and the polynomial
+species count. On a fixed particle sector the resulting creation
+and contraction maps have the corresponding energy-weighted bounds
+by Cauchy--Schwarz and symmetrization.
+
+The number-preserving part is diagonal in species with kernel bounded
+by $C(1+E_p+E_q)^2|\widehat f(p-q)|$.
+The inequality $|E_p-E_q|\le|\bm p-\bm q|$ and Schwartz decay show
+that conjugating the kernel on the left by $(1+E_p)^k$ and on the
+right by $(1+E_q)^{-k-2}$ leaves a bound
+$C_k(1+|\bm p-\bm q|)^{-5}$. Its integrals in each variable against
+the shell measure are uniformly bounded by splitting $|\bm p|<1$
+from its complement, and likewise for $\bm q$. Schur's test gives
+a uniform bound on the direct sum. The same proof works with the
+spectator energy added to both weights. Thus partial sums converge
+strongly on the stated domain in every energy seminorm by direct-sum
+tail convergence. All constants use finitely many Schwartz seminorms.
+This proves convergence of finite products as well, by telescoping
+on the fixed particle sectors. The individual free scalar fields
+have the same domain property by their one-particle creation
+and contraction formulae.
+
+The finite sums are local, covariant and conserved free-field Wick
+polynomials. Their distributional identities pass to the limit by
+the preceding bounds. For a single species the field commutator is a
+c-number supported in the closed light cone. We can compute the local
+Ward identity before taking any limit of spatial charges. For a compact
+test of $\phi(y)$ and bounded time interval containing both its time
+support and $\supp h$, enlarge the spatial cutoff to be one near its
+causal reach at \emph{every} time of the interval. Locality makes this
+replacement harmless in the smeared commutator. Conservation then makes
+\[
+    \ii\int c(\bm x)[T_{01}(u,\bm x),\phi(y)]\dd^3x
+\]
+independent of $u$ on the interval, in distributions. Indeed the
+spatial derivative after integration by parts is supported where
+the commutator vanishes. For this computation the free commutator is
+a sum of fields multiplied by the Pauli--Jordan solution or its first
+derivatives. As distributions in $\bm x-\bm y$ its Cauchy data at
+$u=y^0$ are well-defined. In the independent variables $x,x-y$ the
+undifferentiated field distribution in $x$ and the commutator in $x-y$
+form a tensor product. At equal times only
+$[\partial_0\phi(u,\bm x),\phi(u,\bm y)]=-\ii\delta(\bm x-\bm y)$
+contributes. This gives $\partial_1\phi(y)$, with the matching sign
+in \eqref{ward}. Integrating against $h$ preserves the identity.
+
+The derivation rule also applies to the normal products. For instance,
+smear the two-field product with a smooth approximate identity in the
+relative coordinate and subtract its vacuum contraction before taking
+the coincidence limit. Both factors remain in the prescribed
+neighborhood. A simultaneous translation differentiates only the center
+test and leaves the subtracted contraction invariant. In momentum
+space the extra bounded Fourier multipliers tend to one. The preceding
+kernel estimates give convergence on each energy-smooth finite-particle
+sector by dominated convergence for the pair terms, and for the
+one-particle kernels first on compact momentum tests and then by the
+uniform Schur bound. Thus \eqref{ward} holds for
+finite-species stress words, and the product estimates above pass
+this smeared commutator to the total stress. In particular the sum is
+a local generator, with no normalization by the number of species.
+
+The individual fields generate a dense vacuum domain. In each tower
+only the vacuum is translation-invariant, since every positive particle
+sector has strictly positive energy almost everywhere, even for a
+massless species. The massive list has positive minimum mass and the
+massless list has modes down to zero. The two-particle argument following
+\eqref{positive} works separately for each species, whose contributions
+are mutually orthogonal. It also detects the gap distinction on the
+cyclic stress subspaces. Finally, at separation $t>0$ on the time axis,
+in the positive sign convention \eqref{CJ}, a single species gives
+\begin{equation}\label{freeC}
+  C_s(t)=D_s''(t)\frac{-D'_s(t)}{t},\qquad
+  t^8 C_s(t)\ \longrightarrow\ \frac{12}{(4\pi^2)^2}\quad(t\downarrow0),
+\end{equation}
+where primes denote radial derivatives. Indeed the mixed derivatives
+vanish on the axis and the tangential second derivative is $D'_s(t)/t$.
+Every contribution is nonnegative. Taking arbitrarily long finite
+partial sums proves the ultraviolet divergence for either tower.
+This proves Theorems~\ref{finiteexample} and~\ref{tower}.
+
+\section{A separate obstruction at the level of two-point data}\label{mellin}
+One can keep a finite leading coefficient and a difference flat to
+every power at the level of transverse, positive spectral data. Here
+we deliberately drop the charge action \eqref{ward}. The following
+construction describes exactly the information lost in doing so.
+
+\begin{prop}\label{two}
+There are two nonnegative bounded densities on $s>0$, equal to $1$
+up to rapidly decreasing errors at infinity, one supported away from
+zero and the other positive near zero, whose difference integrates
+to zero against all $s^j(\log s)^k$ for $j\ge0$ and $k=0,1$.
+They can in addition give identical integrals against any prescribed
+finite list of continuous functions on $[0,\infty)$ rapidly decreasing
+at infinity.
+\end{prop}
+\begin{proof}
+Take $q>1$ and
+\[
+ A(z)=\prod_{j=0}^\infty(1-zq^{-j})^2=\sum_{k\ge0} a_k z^k.
+\]
+The product is locally uniformly convergent and entire, with double
+zeros at $q^j$, $j\ge0$, and $A(1/q)>0$. Write $D_l$ for pushforward
+by $s\mapsto ls$. For bounded integrable $g$ of bounded support on
+$[0,\infty)$ put
+\[
+  \mathcal Dg=\sum_{k\ge0}a_k D_{q^k}(g(s)\dd s).
+\]
+The density $\sum_k a_k q^{-k}g(s/q^k)$ is bounded and decreases faster
+than any power at infinity in absolute value. All absolute power and
+logarithm moments used here are finite since
+$\sum_k |a_k|(1+k)q^{jk}<\infty$. Its Mellin moments near any
+nonnegative integer $j$ factor as
+$A(q^z)\int s^z g(s)\dd s$. Evaluation and differentiation give the
+two cancellations.
+
+For the extra readings form the linear map $B(g)$ of integrals of the
+given functions against $\mathcal Dg$. It is bounded in $L^1$ by
+$\sum|a_k|$ times their sup norms. Its image is finite dimensional.
+Bounded seeds supported in compact subsets of $(0,\infty)$ already
+span that image, by truncation at zero and finite-dimensional closedness.
+Take finitely many such seeds spanning it. Choose $a>0$ smaller than
+every one of their lower endpoints. Start with $1_{(0,a)}$ and add
+a linear combination of those seeds giving $B(g)=0$. For $0<s<a$
+the resulting density $\sigma$ of $\mathcal Dg$ equals $A(1/q)>0$.
+The pair $1_{[a,\infty)}$ and $1_{[a,\infty)}+\eta\sigma$ for
+sufficiently small $\eta>0$ has the required properties.
+\end{proof}
+
+For instance set $P_{\mu\nu}=p_\mu p_\nu-g_{\mu\nu}p^2$ and use the
+spin-two numerator
+\[
+  \Pi_{\mu\nu,\rho\sigma}=
+   \tfrac12(P_{\mu\rho}P_{\nu\sigma}+P_{\mu\sigma}P_{\nu\rho})
+                      -\tfrac13 P_{\mu\nu}P_{\rho\sigma}.
+\]
+Against either density take the integral of
+$\theta(p^0)\delta(p^2-s)\Pi$ over $\dd s$. This is a positive matrix
+measure because in the rest frame it is $s^2$ times the orthogonal projection
+onto spatial traceless symmetric tensors, and congruence preserves
+positivity. It is transverse and traceless. Its commutator is a
+polynomial differential operator on a superposition of causal free
+commutators. Thus it is realized by a local generalized free tensor
+on symmetric Fock space. The $01,01$ component detects every positive
+mass band of nonzero measure by using nonzero boosts, even though
+it vanishes in the rest frame.
+
+At Euclidean separation these correlators are fixed fourth derivatives
+with the appropriate tensor continuation of
+$\int D_s(x)\rho(s)\dd s$. Before differentiation the constant spectral
+density gives a finite nonzero multiple of $|x|^{-4}$ by \eqref{scalar}
+and scaling. Removing a bounded low interval gives a lower-order term.
+For the difference, the expansion of $D_s(\lambda x)$ contains only
+logarithmic powers zero and one. The global remainder bound used in
+\eqref{expansion} applies after removing its dimension factor
+$\lambda^{-2}$. The absolute moments of $\sigma$ permit integration
+at every order, so every coefficient of the difference vanishes.
+Fixed derivatives preserve flatness. The extra tests in
+Proposition~\ref{two} include separated Euclidean two-point
+measurements. A common bounded high-energy background bounded below
+away from zero above $a$ could replace the constant one, for instance
+one with logarithmic corrections.
+
+These generalized free tensors cannot implement \eqref{ward} on their
+own nontrivial field algebra. Their smeared commutator with a linear
+field is scalar, while a spatial derivative of that field is not.
+The two-point examples therefore do not strengthen Theorem~\ref{tower}
+to finite ultraviolet normalization \emph{with} the Ward action.
+
+\section{The outstanding Wilson estimate}
+For the intended phase one possible target is the existence of fixed
+$D,d,\gamma>0$ and $t_k\uparrow\infty$ such that the centered,
+Ward-normalized shear correlation satisfies
+\[
+   0\le -S^{\mathrm{conn}}_{41,41}(t_k e_4,0)
+         \le D (1+t_k)^d e^{-\gamma t_k}.
+\]
+The times are in physical units in the \emph{same} infinite-volume
+continuum vacuum phase. A construction at fixed volume, followed by
+a subsequential limit and a phase choice, must justify passage to this
+quantity. A lower bound for an unconstrained lattice observable at
+fixed cutoff or a nonzero ultraviolet two-point coefficient does
+not yield the displayed upper bound. The examples above show exactly
+why neither generic spectral positivity nor certain short-distance
+and finite-data inputs suffice. They leave open an argument using the
+specific non-Abelian dynamics of the Wilson measure. They place no
+obstruction on existence or a mass gap for Yang--Mills itself.
+
+\appendix
+\section{A reproducible choice of scales and independent checks}\label{computable}
+The inverse charts in the proof of Theorem~\ref{tower} can be
+made quantitative. Here are explicit scales for the case where no
+extra finite readings are prescribed, starting with the pair $0,1$.
+Write $D=D_N$, $m_j=j+1$, $h=\log(2)/(D+1)$, $z_j=e^{(j-1)h}$, and take
+$b_i=e^{ih}$ for integers $1\le i\le D$. Let $J$ be the Jacobian of the
+shift map at zero. Its entry in row $(j,k)$ and column $i$ is
+$z_j^i\big(j(ih)^k+k(ih)^{k-1}\big)$, omitting the second term if $k=0$.
+Then
+\[
+ |\det J|=
+ \left(\prod_{j=1}^N j^{m_j} h^{\binom{m_j}2} z_j^{\binom{m_j+1}2}
+                  \prod_{k=0}^{m_j-1} k!\right)
+ \prod_{\ell<j}(z_j-z_\ell)^{m_\ell m_j}.
+\]
+Indeed the change from the $k$th derivative of $z^{i-1}$ at $z_j$
+to each block is triangular with diagonal $j h^k z_j^{k+1}$.
+The remaining determinant follows by taking distinct nodes in each block
+of an ordinary Vandermonde matrix, dividing by the within-block
+Vandermonde factors and letting each block coalesce. Taylor expansion
+gives the derivative rows divided by $k!$.
+
+Since $z_j-z_\ell\ge h$ for $j>\ell$ and $h>1/(2(D+1))$, the determinant
+is at least $(2(D+1))^{-\binom D2}$. The entries are at most $N2^N$
+in modulus. Cofactor expansion gives the first bound below and direct
+differentiation on $[1,2]$ gives the second,
+\[
+ \norm{J^{-1}}_\infty\le
+ A=D!\,(N2^N)^{D-1}(2(D+1))^{\binom D2},\qquad
+ \max_{j,k}\sup_{1\le x\le2}
+       \left|\frac{d^2}{dx^2}x^j(\log x)^k\right|\le B=8N^2 2^N .
+\]
+Here the matrix norm is the maximum absolute row sum.
+For $L=2^K$ let $r=L^{-N+1/2}$. On the $\ell^\infty$ ball of radius $r$
+the map $\Delta\mapsto J^{-1}(v-\mathcal R(\Delta))$ is a self-map
+with Lipschitz constant at most $1/2$ if
+\[
+       4(D+1)r\le1,\qquad 2ADB r\le1,\qquad
+       2A\norm v_\infty\le r .
+\]
+Here $v$ is \eqref{target} and $\mathcal R$ the nonlinear part of the
+shift map. Indeed the nodes are more than $1/(2(D+1))$ from the endpoints,
+and the derivative of the nonlinear part has row sums at most $DBr$.
+This proves the existence of the required shifts by contraction.
+
+Suppose there are $S$ old species per list and the previous exponent is
+$K_0$ (initially zero). Choose an even $K\ge N^2$ with $K>K_0+1$.
+Since all previous positive squared masses lie in $[1,2^{1+K_0}]$,
+\[
+   \norm v_\infty\le 2S\,2^{N(1+K_0-K)} K^N .
+\]
+This uses the exact lower-degree cancellations. The last contraction
+condition therefore follows from
+\[
+ \lceil\log_2(4AS)\rceil+N(1+K_0+\lceil\log_2 K\rceil)\le K/2 .
+\]
+Doubling $K$ from two until these integer tests pass terminates at
+every stage. The first three exponents are $32,512,4096$.
+
+\paragraph{Scope of the computations.}
+The standalone \texttt{verify.py} compares this determinant with rational
+elimination, checks the integer bounds through 20 stages, and separately
+solves the first nonlinear correction at high precision. It tests the
+sharpness measure with the omitted tail bounded by
+$2p\sinh(p)/(\pi^2 n)$ after index $n$, checks real and complex kinematics,
+recomputes \eqref{freeC} by independent positive shell integrals,
+and tests the double zeros and the spin-two identities. Its numerical
+finite-reading example compares three scalar species on each side at
+$t=1,2$, with a mismatch at $t=4$. The exact existence statements
+come from the arguments above. These computations do not probe a
+four-dimensional gauge measure.
+
+\begin{thebibliography}{9}
+\bibitem{JW}
+A.~Jaffe and E.~Witten, \emph{Quantum Yang--Mills Theory},
+\href{https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf}{Clay Mathematics Institute}, \S4, p.~6.
+\bibitem{SW}
+R.~F.~Streater and A.~S.~Wightman, \emph{PCT, Spin and Statistics, and
+All That}, Princeton University Press, 2000, Chs.~2--3.
+\bibitem{CYM}
+\emph{Continuum Yang--Mills Theory}, submission dated November 15,
+2026, \href{https://github.com/yang-mills-group/OpenAI-informal-20261115/blob/main/continuum-yang-mills-theory.pdf}{manuscript},
+Thm.~4.2 and Prop.~46.4, pp.~396--399. See also
+\href{https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf}{the November assessment}
+for the scope of the earlier formal submission.
+\bibitem{HY}
+\href{https://github.com/hairer/humanise-yang-mills/blob/main/manuscript/HumanizeYM_v3/monograph.pdf}{\emph{Humanise Yang--Mills}, v3 manuscript},
+Ch.~16, (16.13), p.~253.
+\bibitem{DLMF}
+NIST Digital Library of Mathematical Functions,
+\href{https://dlmf.nist.gov/10.31}{\S10.31} and
+\href{https://dlmf.nist.gov/10.40}{\S10.40}, modified Bessel functions.
+\end{thebibliography}
+\end{document}
