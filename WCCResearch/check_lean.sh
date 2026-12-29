@@ -23,7 +23,9 @@ lake env lean -R "$inp" -o "$out/$spec.olean" "$inp/$spec.lean"
 
 modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDeltaEmbedding Christoffel
   ConnectionLimits SecondLimits RicciLimits FixedContractions ConstraintLimits DataBaire FlatDatum
-  TailSpaces TailClass AffineTrials OpenTrials TrialsByEnd RoundCuts ReferenceRule)
+  TailSpaces TailClass AffineTrials OpenTrials TrialsByEnd RoundCuts ReferenceRule
+  DisjointBase OpenFibers FiberCategory TailProjection TailCategory BaireHull
+  PolishWitness ReferencePatches NestedTrials SparseTrials TrialGame AffineGame TailNorm JetLifting)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -82,6 +84,68 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms claim_iff_rule
 #print axioms claim_iff_rule_byEnd
 #print axioms claim_iff_achieved_byEnd
+#print axioms Slices.piece_basis
+#print axioms Slices.candidates_countable
+#print axioms Slices.dense_on_fibers
+#print axioms Slices.residual_on_fibers
+#print axioms Slices.residual_iff_fibers
+#print axioms vanishing_closed
+#print axioms factor_eq
+#print axioms continuous_tailMap
+#print axioms tailMap_eq
+#print axioms classMap_eq
+#print axioms classMap_fiber_polish
+#print axioms classMap_open
+#print axioms dense_sameEnd_in_class
+#print axioms tailRange_baire
+#print axioms residual_iff_patch
+#print axioms residual_iff_classes
+#print axioms claim_iff_classes
+#print axioms claim_of_menu_on_classes
+#print axioms Slices.merge_on_pieces
+#print axioms Slices.residual_largeAt
+#print axioms Slices.largeAt_le_baire
+#print axioms Slices.nested_witness
+#print axioms Slices.refine_at
+#print axioms Slices.make_witness
+#print axioms Slices.projection_gdelta
+#print axioms Slices.meetsAll_baire
+#print axioms Slices.meetsAll_where
+#print axioms Slices.patches_iff
+#print axioms meetsAll_censored
+#print axioms meetsAll_eq_censored
+#print axioms censored_baire_of_menu
+#print axioms allTests_by_class
+#print axioms nested_iff_allTests
+#print axioms claim_of_nested_classes
+#print axioms claim_iff_nested_classes
+#print axioms models_exist
+#print axioms samples_exist
+#print axioms residual_of_samples
+#print axioms claim_of_samples
+#print axioms claim_iff_samples
+#print axioms Slices.can_reply
+#print axioms Slices.survive_moves
+#print axioms Slices.survive_success
+#print axioms Slices.loses_in_failure
+#print axioms Slices.not_blocked_iff
+#print axioms Slices.pointTable_iff
+#print axioms atlas_exists
+#print axioms playable_iff_allTests
+#print axioms claim_of_playable
+#print axioms claim_iff_playable
+#print axioms losing_patch
+#print axioms eventual_of_factor_lt
+#print axioms factor_le_of_eventual
+#print axioms factor_lt_iff
+#print axioms jetBound_iff
+#print axioms tail_lt_iff
+#print axioms tailClose_iff
+#print axioms embedded_nhds
+#print axioms jetBall_basis
+#print axioms tailClose_basis
+#print axioms eventually_tailClose
+#print axioms exactLift_iff_jetGluing
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
