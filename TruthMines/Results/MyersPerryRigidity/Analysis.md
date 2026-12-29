@@ -1,8 +1,9 @@
 # Exterior construction and implementation plan
 
 The two internal definitions `ExteriorGermGoal` and `ShellGoal` in
-Continuation.lean are proof obligations. This text gives the argument.
-The public statement is unchanged. All analysis below uses g itself,
+Continuation.lean remain proof obligations. This text gives the proposed
+argument, not a completed Lean solution. HandoffGoals.lean records the
+other exact internal interfaces. The public statement is unchanged. All analysis below uses g itself,
 including in the second-order part of each estimate.
 
 ## 1. Normalize without a compact Cauchy problem
@@ -53,12 +54,16 @@ g_sv=1. The identity for the connection gives
 Thus π_vi has vanishing first jet. The null gauge and total geodesy
 give π=0 at zero. These statements hold along the entire flow box.
 
-Suppose π=s^m h+O(s^{m+1}) for m≥1, with h tangential and independent
-of s. Linearize Ricci in π, which is zero by naturality. For m≥2 the
+At each finite Taylor induction step write π=s^m(h+s R) for m≥1,
+with a smooth tensor remainder R (the integral Taylor remainder), h
+tangential and independent of s in the product chart. The exact gauge
+π_sμ=0 is retained for the whole tensor. This smooth remainder, not a
+pointwise big-O bound, permits the differentiations below. Linearize Ricci in π, which is zero by naturality. For m≥2 the
 coefficient at s^{m−2} in twice the si equation is m(m−1)h_vi.
 Indeed only the twice normal differentiated term survives since π_s*=0
-and g^{sj}=V^j at zero. This forces h_vi=0, already known for m=1.
-Do this before using the AB equation.
+and g^{sj}=V^j at zero. This forces h_vi=0, already known for m=1. Prove it on the full
+flow box, hence h(V,·)=0 as a tensor, before differentiating tangentially
+or using the AB equation at the horizontal base point.
 
 For reproducibility let C=δΓ. At a horizontal base point
 g^{ss}=2s+O(s²), g^{sA}=O(s), g^{sv}=1+O(s).
@@ -112,7 +117,11 @@ b=(B,Bdot,P,∇B,∇Bdot,∇P). On a precompact tube modulo time,
 Here □ acts componentwise. To implement this inequality, apply
 `StationaryVacuum.toIK` on the ambient domain. Restrict its smoothness
 and signature using the tube inclusion as in `Gauge.transverseIdentities`.
-Use the following merged results from #1868.
+Use the following merged results from #1868. ContinuationIK.lean
+connects the actual vacuum input and Gauge directly to the frame wave
+identity, all six transport equations and propagation of flat initial
+tensors. Its definitions and derivative-slot layout are those of #1868,
+not a duplicate abstract tensor PDE.
 
 * `IKModifiedCurvatureWave5.ionescu_klainerman_modified_curvature_wave_equation`
   in namespace IKFive (file prefix shown) has only B,∇B,P,∇P,W
@@ -126,8 +135,9 @@ Use the following merged results from #1868.
   just ∇W. Bound finite contractions by Cauchy–Schwarz on the compact
   closure. There are 625 wave and 1050 transport components.
 * Vanishing of B gives Killing by `Gauge.killing_of_B_zero`. On the
-  null tube W and b are flat by the jet argument and the variation
-  of curvature formula. On the regular tube they vanish on the
+  null tube, once the jet argument and the auxiliary ODE give true
+  ambient flatness, `Gauge.flatTensors` supplies flatness of B, Bdot,
+  P and W; ambient differentiation then gives the derivative slots of b. On the regular tube they vanish on the
   known side. Do not feed nongeodesic Cartesian rays into these rules.
 
 ## 4. Scalar divergence estimate with the full metric
@@ -141,6 +151,11 @@ the divergence on four **spatial** variables after dropping ∂t flux.
 Compactly supported currents extend by zero to a containing box.
 The Mathlib box divergence theorem takes n=3 in this reduction.
 There is no degeneracy, torus, or frequency assumption on the input.
+For the horizon estimate the spatial integration covers the whole
+compact section. Cutoffs depend only on the signed affine coordinate
+s; do not claim local angular uniqueness. The compactness of the
+section is used for the bounded backward-growth argument, a uniform
+normal tube and uniform coefficient constants.
 
 Write R for the defining function (ρ or r), L=grad R, F=LR, H=Hess R.
 Let w be decreasing, σ=−w'/w, Y=σL, μ=σγ, ψ=μ−div Y,
@@ -175,9 +190,21 @@ and shrink once. In Q₀ the cubic contribution is
 
     σ³ [4F²/t − f F − 2 LF] = σ³ t(f²−2Lf).
 
-It is positive by `singular_potential`. The rest is bounded by
-C(λ²+λ)/t² because μ,ψ are λ/t times smooth functions, Lt=O(t)
-and □(a/t)=O(t⁻²) for smooth a by F=O(t). Hence Q controls
+It is positive by `singular_potential`. For the actual lower-order
+terms, write p=3f/2−□s. Then ψ=λp/s and M=λ(λ+1/2) f/s.
+The genuine product/quotient rule gives
+
+    s²□(p/s)=s□p−2Lp+(2f−□s)p.
+
+Consequently
+
+    Q₀ = λ²(λ+1/2)(f²−2Lf)/s² − λ□(p/s).
+
+The scalar expansion is checked by `null_potential_expansion` in
+ConvexityAudit.lean. The geometric quotient identity and actual
+coefficient bounds are still to be formalized. With s=R and Lt=O(t),
+□(a/t)=O(t⁻²) for smooth a by F=O(t), the indicated remainder is
+bounded by C(λ²+λ)/t². Hence Q controls
 λ|∂v|² and Q₀ controls λ³v²/t² for large λ. This also controls
 λ|w∂u|² by the product rule.
 
@@ -203,14 +230,20 @@ expand ‖Dv+σ(DR)v‖². Its potential is
 DR is uniformly positive. Sum the inequalities on fields cut off at
 a fixed outer subband. At the horizon first cut off below t=ε,
 then send ε to zero for each fixed λ by infinite-order flatness,
-including the two cutoff derivatives. In the regular case the fields
+including the two cutoff derivatives.
+An alternative to be checked is to take arbitrarily large integer λ
+and extend each weighted flat field through the horizon by zero. That
+would require a justified smooth weighted extension and the energy
+argument on a cofinal parameter set; it is not part of the present
+verified portion. In the regular case the fields
 already vanish on the inner subband. With W-energy including first
 derivatives and transport energy of order zero, `absorb` removes the
 bounded coupling. Divide all energies by the maximum squared weight
 on the outer cutoff support. The remaining error is bounded independently
 of λ and the normalized energies dominate the unweighted energy on
 each inner band. Apply `inner_energy_zero` with arbitrarily large λ. Smoothness gives pointwise vanishing.
-This proves both targets on paper. For the regular target glue by
+This is the intended analytic closure of both targets, not a
+formal certificate. For the regular target glue by
 agreement on the known side. For the germ restrict the signed tube
 to a uniform radial collar by compactness.
 

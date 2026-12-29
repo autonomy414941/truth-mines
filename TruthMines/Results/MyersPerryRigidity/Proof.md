@@ -2,10 +2,11 @@
 
 ## Scope and comparison
 
-This is a proof blueprint for `Claim.smoothRigidity`. The claim remains open in Lean. The coordinate and vacuum bridge, selected
-scalar inequalities and two implications for the five-dimensional transport
-system are kernel checked. See Analysis.md for the analytic proof plan and
-the exact boundaries of the remaining work.
+This is a proof blueprint for `Claim.smoothRigidity`. The claim remains open in Lean. The coordinate and vacuum bridge, selected scalar identities and the
+actual five-dimensional IK equation instantiations are the verified
+portion of the handoff. The remaining geometric/analytic targets are
+listed in Continuation.lean and HandoffGoals.lean. See Analysis.md and
+HANDOFF.md for the exact boundaries; there is no completed Solution.
 
 Fix the scale by setting the outer radius to one. Work in any stationary
 identification of a two-sided neighborhood of the horizon and the whole
@@ -122,6 +123,12 @@ unit future causal vectors near zero). By Petersen Thm 1.2 it is totally
 geodesic. In particular H = Hess ρ vanishes on pairs of tangent vectors
 there. This is a consequence of vacuum and compactification.
 
+For the direct one-sided route the total geodesy in the preceding
+argument is instead obtained by the stationary Raychaudhuri and
+first-variation argument of Analysis.md §1; the Cauchy-development
+paragraphs are an alternative check, not a dependency of the direct
+formalization. The scalar `outer_timelike` is retained for that check.
+
 Take N = ∂ρ at fixed t,n and X = L−FN tangent to levels. For H use
 2H(L,·) = dF. Exactly,
 
@@ -157,7 +164,11 @@ Here is a quantitative order for the choices.
    the reference, avoiding equicontinuity of second derivatives.
    Take C₁≥1 bounding the radial derivative of PHP in operator norm,
    and C₂≥1 in the screen estimate above from the spatial lower bound
-   and bounded f,N,g. Set C*=C₁(2C₂+C₂²).
+   and bounded f,N,g. Fix M≥1 bounding |X| on this comparison ball
+   and shell (X=L−FN). For 0≤ρ≤1, z=√ρ and y=|Y|≤C₂z,
+   the mixed term is at most 2C₁ρMy and the screen term at most C₁ρy².
+   Set C*=C₁(2MC₂+C₂²); the scalar estimate is
+   `mixed_hessian_bound` in ConvexityAudit.lean.
 3. Fix δ=min(d,(c₀/(2C*))²). The full Hessian is ≤−c₀ρ/2 on
    (0,δ]. Now select ε≤ε₀ for the compact complement [1+δ,2+μ],
    preserving both F>0 and the strict sign, and for the far end
@@ -172,8 +183,11 @@ width nor symmetry of the perturbation beyond stationarity.
 
 ## 3. Produce a periodic germ
 
-The following is a literature cross-check. The direct route for the Lean
-implementation is Sections 1–3 of Analysis.md. It uses no inner evolution.
+The following is an alternative literature cross-check, not a
+kernel-checked construction. The direct route for the Lean implementation
+is Sections 1–3 of Analysis.md. It uses no inner evolution and requires
+only an exterior Killing germ. Smooth extension of the field to a signed
+collar does not assert that it is Killing on the negative side.
 
 
 On the compact horizon ∇_L L = (f/2)L. The complete L-flow has finite
@@ -193,8 +207,8 @@ geodesy. Both flows preserve the Riemannian metric q + ω⊗ω, where q is
 the induced degenerate metric and ω(V) = 1. Their connected closure in
 the compact Riemannian isometry group is a torus of dimension at least
 two since g(T,T) > 0 somewhere on the horizon by the rotating reference
-and smallness. This torus acts isometrically on a common spacetime
-collar. Indeed the unique null transverse vector pairing to 1 with V
+and smallness. For the exterior-only route it suffices that this torus acts
+isometrically on the exterior part of a common signed product collar. Indeed the unique null transverse vector pairing to 1 with V
 and orthogonal to ker ω is preserved by the generating flows. Its
 geodesic collar identifies both local flows with product flows, complete
 on that collar by compactness of the horizon. The flows have the form
@@ -202,7 +216,10 @@ on that collar by compactness of the horizon. The flows have the form
 preserve the initial transverse vector and the connection. Thus the
 whole closure acts by this same formula, smoothly by the compact
 Riemannian isometry group theorem. Pass to limits in the pullback
-identity in C¹ on this common tube. The sign of s is preserved.
+identity in C¹ on the exterior part of this common tube. The sign of s
+is preserved. The signed product is a common invariant neighborhood,
+not necessarily a radial band. The internal `PeriodicCollar` and
+`TorusLiftGoal` interfaces in HandoffGoals.lean record this distinction.
 
 The time winding of evaluation of torus loops at a point is a homomorphism
 from its integral lattice to ℤ, independent of point. The T loop has
@@ -224,7 +241,7 @@ by the linear Killing transport equation. This gives a single smooth
 stationary candidate at every finite radius. If the supremum of radii
 through which it is Killing is finite, the regular level there satisfies
 strict T-null convexity from Sections 1–2, with known side r smaller.
-Use ShellGoal as proved on paper in Analysis.md, the stationary full-shell
+Use ShellGoal, whose proof strategy (not yet kernel-verified) is in Analysis.md, the stationary full-shell
 version of [Ionescu–Klainerman, Thm 2.4](https://arxiv.org/abs/1501.01587). Each extension equals the candidate by radial ODE
 uniqueness from a smaller radius. Compactness modulo T gives a common
 increment, a contradiction.
@@ -259,3 +276,8 @@ fails. With no null boundary F/ρ can diverge. A trapped zero-energy
 orbit confined to a compact radial interval would contradict the strict
 turning sign at a minimum on its normalized invariant closure. No such
 sign is asserted for arbitrary rings or arbitrary smooth exteriors.
+The one-sided local Kerr modifications in [Ionescu–Klainerman,
+Theorem 2.22](https://arxiv.org/abs/1501.01587) prohibit replacing
+the full-shell horizon argument by chartwise uniqueness with angular
+cutoffs. Use a compact whole spatial section modulo time translation;
+only the signed affine variable s is cut off.
