@@ -24,8 +24,8 @@ noncomputable def gridProductDelta (n : ℕ) (e f : ℝ → ℝ) (j : ℕ) : ℝ
 
 theorem sum_gridProductDelta {n : ℕ} (hn : 0 < n) (e f : ℝ → ℝ) :
     (∑ j ∈ Finset.range n, gridProductDelta n e f j) = e 1*f 1-e 0*f 0 := by
-  unfold gridProductDelta
-  rw [Finset.sum_range_sub,gridPoint_last hn,gridPoint_zero]
+  simpa only [gridProductDelta,Nat.Ico_zero_eq_range,gridPoint_last hn,gridPoint_zero] using
+    sum_Ico_sub (fun j => e (gridPoint n j)*f (gridPoint n j)) (Nat.zero_le n)
 
 noncomputable def gridTrapezoidMass (n : ℕ) (f : ℝ → ℝ) : ℝ :=
   ∑ j ∈ Finset.range n, (gridPoint n (j+1)-gridPoint n j)*gridAverage n f j
@@ -107,9 +107,10 @@ private theorem averaged_area_bound (B : Set (ℝ × ℝ × ℝ))
 private theorem sum_backward_steps {P : Set (ℝ × ℝ)} (E : StripEnvelope P)
     {n : ℕ} (hn : 0 < n) :
     (∑ j ∈ Finset.range n, -gridDelta n E.backward j) ≤ 1 := by
-  unfold gridDelta
-  rw [← Finset.sum_neg_distrib,Finset.sum_range_sub,gridPoint_last hn,
-    gridPoint_zero,E.backward_one,E.backward_zero]
+  have ht : (∑ j ∈ Finset.range n, gridDelta n E.backward j) = E.backward 1-E.backward 0 := by
+    simpa only [gridDelta,Nat.Ico_zero_eq_range,gridPoint_last hn,gridPoint_zero] using
+      sum_Ico_sub (fun j => E.backward (gridPoint n j)) (Nat.zero_le n)
+  rw [Finset.sum_neg_distrib,ht,E.backward_one,E.backward_zero]
   linarith [E.source.width_nonneg (y := 1) ⟨zero_le_one,le_rfl⟩]
 
 private theorem arbitrarily_small_forward_steps {P Q : Set (ℝ × ℝ)}
