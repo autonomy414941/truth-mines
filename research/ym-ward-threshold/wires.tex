@@ -159,7 +159,11 @@ plaquette and using absolute continuity. Retain
            x\text{ a grid vertex in a sampled cell},\ 1\le i\le4\right).
 \end{equation}
 These real entries are invariant under site gauges and arbitrary
-link sign changes. The stencil lies within $B_{j+k+1}$.
+link sign changes. The exceptional sets just excluded are null
+but their neighborhoods matter for differentiation. The angular
+derivative at the second frame vector has infinite squared
+integral, as proved in Section 3 of \texttt{channel.tex}.
+The exact conditioning here needs only measurable frames. The stencil lies within $B_{j+k+1}$.
 Even on the whole grid only $N/r^3$ fine links would be used
 and there are at most $N/r^4$ matrix readings.
 
@@ -1006,6 +1010,28 @@ and noise accumulated along individual paths do not supply
 this estimate. Even a heat estimate for these choices of
 parameters would still require the continuum, nontriviality
 and uniform gap arguments appropriate to the target theory.
+
+\paragraph{The physical normalization.}
+The projected trace here cannot be used silently in the
+axis-exchange lemma of \texttt{window.tex}. The new experiment
+in \texttt{channel.tex} uses the full group on each path
+with independent Gaussian noise at precision of order
+$r^3\sqrt{b\log b}$. It supplies the analogue of \eqref{sand}
+for the unprojected periodic law with an explicit error
+$e^{-c b^{7/4}}$. For that law use a cube with $u=L/2$
+and even $u$. Under the two-loop scale hypothesis
+$h_b\asymp b^{51/121}\exp(-3\pi^2 b/11)$, forcing heat excess
+below every $e^{-Tb}$ on $u\asymp\exp(3\pi^2 b/11)$ would
+send the physical gap to infinity by the rectangular theorem.
+The consequence would be vanishing centered correlations for
+bounded-norm separated probes. A test at $u\sim b^\sigma/h_b$
+with $1<\sigma<7/4$ can instead ask for a sum of log gains
+at least $m h_b u$ with $m>0$. Its precise posterior version,
+the converse forced by non-collapse and a moving observation
+boundary are given in Sections 6 and 7 of that paper.
+They identify the needed scale-dependent input on the
+marginal law. Neither the exact conditioning here nor the
+noisy recovery estimate proves that input.
 
 \section{Checks and counterexamples}
 

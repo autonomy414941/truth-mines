@@ -1,0 +1,1041 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Noisy Wilson transports and the physical rate}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily NOISY WILSON TRANSPORTS}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE VIII}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Noisy Wilson transports and the physical rate\par}
+\vspace{1.2em}
+\noindent
+A Wilson transport on an open path depends on the endpoint
+gauges. Its noisy observation still defines a gauge-invariant
+information experiment. We use this fact to remove both a
+local frame singularity and a mismatch of electric sectors
+between an observation theorem and a periodic replica test.
+
+\medskip
+\noindent
+The first theorem proves recovery of the information needed
+for the \emph{full} trace. It works for a compact connected
+group with a faithful Wilson representation, on a sparse grid
+and at finite Gaussian precision. The second part derives the
+remaining physical-rate inequalities from posterior moments.
+These inequalities need dynamical estimates on the actual
+measure. We give necessary restrictions on such estimates,
+including counterexamples to a prior-covariance test, and
+distinguish conditional mode calculations from Wilson theorems.
+
+\section{An unprojected noisy experiment}\label{experiment}
+
+Fix a nontrivial compact connected Lie group $G$ and a faithful
+finite-dimensional unitary representation $R$. Use the real
+Euclidean space of complex matrices with inner product
+$\langle A,B\rangle=\re\Tr(A^*B)/\dim R$, so that $|R(g)|=1$.
+Use its induced bi-invariant metric on $G$ and probability
+Haar reference. Put
+\[
+      V(g)=1-\langle 1,R(g)\rangle=\tfrac12|R(g)-1|^2 .
+\]
+The law is proportional to $\prod_p\exp(-b V(U_p))$ with
+ordinary periodic closing. We use the positive transfer and
+notation of \texttt{window.tex}. The normalization per plaquette
+does not affect a normalized heat trace.
+
+Here are the geometry and scales. Choose integers $L,u,d,r$,
+write $u=2Md$, and assume
+\begin{gather}
+  d\mid L,\quad 2r\mid d,\quad b^2\le d\le b^{C_1},
+  \qquad k=\lceil b^2\rceil,\qquad L/d\ge4,\qquad
+            N=4uL^3\le e^{C_0 b},\label{geo}\\
+    1\le r\le c_*(b/\log b)^{1/8},\qquad
+    H=A r^3\sqrt{b\log b} .\label{param}
+\end{gather}
+Fix $C_0>0,C_1>2$. A state numbered $i$ contains the $d$
+successive vertex times beginning at $id$ and all links internal
+to the slab. Let $B_j$ be the interval of states $-j$ through
+$j$, including their intervening links. Let $A_0$ denote the
+state at $M$. These variables may use the actual links. Site
+gauges are integrated with no sheet or translation projection.
+Write
+\[
+      h_j= I(A_0;B_j), \qquad
+      \psi(u)=\log\frac{\Tr P^u}{\lambda_0^u}
+                    =\log(1+x_L(u)).
+\]
+Assume $j\ge0$, $j+k+2\le M/2$ when observing the two collars.
+
+Tile the torus by cells of $d$ vertices per axis. In the states
+$j+1\le|i|\le j+k$ sample cells independently at rate
+$p\ge159/160$, independently of the field, giving the mask $J$.
+On the spacing-$r$ grid take each positive straight path of
+length $r$ starting at a grid vertex of a sampled cell. For
+each such path $e$, with ordered product $U(e)$, use
+\begin{equation}\label{signal}
+       C_e=R(U(e)),\qquad Y_{e,h}=\sqrt h\, C_e+G_e .
+\end{equation}
+The $G_e$ are independent standard real Gaussian vectors in
+the indicated inner product. Use the whole representation,
+including the sign for fundamental $\SU(2)$. Let $Y_h$ denote
+the list, and write $F_j(h)=I(A_0;Y_h\mid J)$. The outputs
+transform by orthogonal actions on the matrix spaces.
+The Gaussian and product Haar laws respect these actions.
+Equivalently the likelihood of a fixed observation can be
+averaged over its endpoint gauges in computations involving
+gauge-invariant variables. No gauge choice is necessary in the
+experiment itself.
+
+\begin{theorem}[Noisy recovery]\label{recovery}
+For sufficiently large $A$, sufficiently small $c_*$ and all
+sufficiently large $b$, there is $\delta_b\le e^{-c b^{7/4}}$
+such that
+\begin{align}
+ I(A_0;B_j\mid Y_H,J)&\le\delta_b,\label{cond}\\
+ \psi(u)\le h_0\le h_j&\le F_j(H)+\delta_b,\qquad
+                    F_j(2H)\le h_{j+k+1}\le C b N .\label{sand}
+\end{align}
+Constants may depend on $G,R,C_0,C_1$ and the fixed precision
+factor $A$. On the full grid at most $N/r^3$ fine links and
+$N/r^4$ matrix observations are used.
+\end{theorem}
+
+At one step the single-site prior mean carries no information
+about a remote gauge-invariant event for a representation without
+fixed vectors. In particular the result does not require a
+positive first derivative of $F_j$ at zero. The upper precision
+$H$ equals a fixed multiple of $\sqrt{b\log b}$ for fixed $r$.
+
+\paragraph{Endpoint bounds.}
+Opposite spatial slices inside $A_0,B_0$ have joint density
+$K(x,y)^2/Z$ relative to slice Haar variables, where $K=P^{u/2}$
+and $Z=\Tr P^u$. The kernel is nonnegative. For the common
+marginal density $p_0$ the affinity with the product law is
+$\langle \sqrt{p_0},K\sqrt{p_0}\rangle/\sqrt Z$.
+This is at most $\lambda_0^{u/2}/\sqrt Z$ and, by Jensen,
+at least the exponential of minus half the slice information.
+This proves the lower bound on $h_0$. The log density of $A_0$
+relative to its Haar law conditional on all other links is
+bounded in absolute value by $C b N$ by bounded plaquette
+oscillation. The same bounds persist under mixing. All
+observations use links inside $B_{j+k+1}$ and independent
+noise. Data processing and the chain rule reduce
+\eqref{sand} to \eqref{cond}.
+
+\section{Proof of noisy recovery}\label{noisy}
+
+We detail the changes needed from the exact-adjoint proof
+in \texttt{wires.tex}. We use its elementary free-box line
+bound, positive face splitting and covariance lemma. Their
+inputs and dimension dependence are given below.
+
+\subsection{Tails in the actual law}
+
+For distinct prescribed plaquettes $p_1,\ldots,p_l$ and
+$\zeta=K\sqrt{\log b/b}$, we have
+\begin{equation}\label{tail}
+  \PP\big\{|R(U_{p_i})-1|>\zeta,\ 1\le i\le l\big\}
+                  \le b^{-D l}
+\end{equation}
+for arbitrary fixed $D$ on choosing $K$ sufficiently large.
+Here is an all-group proof. The kernel for a joining link is
+convolution by $w_b=\exp(-bV)$. Each $w_\beta$ is positive
+definite by the representation expansion. In that expansion
+$w_{b/2}$ has trivial coefficient $z=\int w_{b/2}\ge c b^{-\dim G/2}$
+by a small normal ball. The product
+$w_{b/2}(w_{b/2}-z)$ is positive definite. Hence as convolution
+operators $w_{b/2}\le z^{-1} w_b$. The comparison loses only
+a fixed power of $b$.
+
+Keep at least $l/6$ of the faces in one orientation and slice
+the torus in one direction of that orientation. Lower their
+couplings to $b/2$. In each time step use the preceding positive
+operator order for the tensor product of joining kernels.
+Temporal averaging is a gauge projection commuting with those
+kernels, and the spatial weights enter by congruence. Thus the
+Schatten norm with exponent equal to the period is increased
+by at most $z^{-1}$ per modified face, by eigenvalue monotonicity.
+Schatten H\"older over all steps gives this comparison for
+the partition functions. The ratio equals the exponential
+moment of $(b/4)\sum |R(U_p)-1|^2$ on the retained faces.
+Markov's inequality proves \eqref{tail}.
+
+Independently, for any specified $l$ distinct grid edges the
+probability of $|G_e|>K_1\sqrt{\log b}$ on all of them is
+$\le b^{-D l}$ for sufficiently large $K_1$. We can generate
+noise on the entire grid regardless of $J$. The two tail
+estimates are unconditional on $Y_H$, as needed below.
+
+\subsection{References, weak pins and convexity}
+
+Choose the ordered coordinate tree inside each block of $r^4$
+vertices rooted at a grid point. The first $r-1$ links of each
+grid path are tree links. Call its last link distinguished.
+Use the \emph{full} group to set every tree link to identity,
+holding the roots fixed. This is an invertible product Haar
+change with the removed gauges retained as independent reference
+variables, by successive left and right multiplications.
+A distinguished link now equals its exact grid product.
+Measurements use none of the removed gauges.
+
+From a measured $Y_{e,H}/\sqrt H$ choose a nearest $R(W)$, using
+any measurable selection. Use that $W$ as reference for all
+crossings of the same pair of blocks. For unsampled interfaces
+fix identity reference, and use identity also within blocks.
+Write the actual link as $\exp(z)W$ in a small chart when
+near its reference. Use the raw group variable when held
+outside the chart. In particular no additional sign is attached
+to the logarithm.
+
+If fine plaquette chords in the required neighborhood are
+at most $\zeta$ and the corresponding noise norms are at most
+$K_1\sqrt{\log b}$, the chart test passes with
+\begin{equation}\label{eta}
+     \eta=C_2(r^2\zeta+\xi),\qquad
+                 \xi=K_1\sqrt{\log b/H}.
+\end{equation}
+Precisely, the logs have length at most $\eta$, reference
+plaquette chords are at most $\eta$, and the normalized
+observation is within $\xi$ of its nearest reference.
+For an interior link slide the last step past the later
+segments of the two tree paths. For a crossing slide the
+resulting straight run past the earlier segments as well.
+These comparisons cost at most $3r+3r^2$ plaquette chords,
+by invariance on both sides. The measured product is within
+$2\xi$ of its reference. Reference plaquettes are identity or
+a coarse rectangle up to cyclic base and orientation. Tile it
+by $r^2$ squares and use the four observation errors.
+All paths lie within $10r$ in sup distance. For $r=1$ the
+tree is empty and only the observation estimate is needed
+for the link. Choose $K,K_1$ first, then $A$ large and
+$c_*$ small. The parameters ensure
+\[
+      \eta^2/\zeta\le C(r^4\zeta+K_1^2/(AKr^3))\ll1 .
+\]
+
+For clarity let $\mathcal D_p a$ be the linearized first
+variation of the represented face product at the references
+for variation $a$ in the Lie algebra. Let $\mathcal P$ consist
+of faces inside one block or a neighboring pair, and $\mathcal E$
+be the distinguished links. For variations zero on tree links,
+\begin{equation}\label{pin}
+   \sum_e |a_e|^2
+   \le C r^4\sum_{p\in\mathcal P}|\mathcal D_p a|^2
+               + C r^3\sum_{e\in\mathcal E}|a_e|^2 .
+\end{equation}
+Indeed on each indicated pair a constant change of frame in
+one block makes the reference flat with all links identity.
+The Lie algebra is Euclidean, so Section 2 of \texttt{wires.tex}
+applies componentwise. Interior links obey the $r^4$ bound
+by the same tree slides. For a crossing, the closed path
+formed from two ordered tree paths, this crossing and the
+distinguished straight path has circulation equal to the
+difference of the two crossing variations after isometries.
+The squared circulation costs $Cr$ times the curl sum on
+that pair by the free-box line bound. For recall, remove a
+gradient and apply the product Hodge identity to the
+divergence-free remainder. Transverse point evaluation on
+three-dimensional slices costs the sum of transverse squared
+differences plus $r^{-2}$ times the squared norm by the
+product cosine expansion. The longitudinal endpoint term
+controls the latter. Cauchy--Schwarz along each segment gives
+the factor $r$. Sum over $r^3$ crossings per pair and use
+bounded overlap. This proves \eqref{pin}. For $r=1$ all
+links are distinguished.
+
+On a face satisfying the chart and reference tests, use a
+smooth majorant $V_p^*\ge V(U_p)$ equal to it when the actual
+chord is at most $\zeta$, with
+\begin{equation}\label{hess}
+    (V_p^*)''[a,a]\ge
+         \tfrac12|\mathcal D_p a|^2-C\zeta\sum_{e\in p}|a_e|^2,
+    \qquad |\nabla V_p^*|+\|(V_p^*)''\|\le C .
+\end{equation}
+Here is the construction in matrix coordinates. Write
+$R(U_p)-1=L+Q$ with $L$ affine at zero and $|Q|\le C_3\eta^2$.
+For a smooth radial cutoff $\chi(L)$ equal to one through
+$2\zeta$ and zero past $3\zeta$, use
+\[
+ V_p^*=\tfrac12|L|^2+\chi(L)\langle L,Q\rangle
+       +C_3\eta^2(1-\chi(L))\sqrt{\zeta^2+|L|^2}
+       +\tfrac12|Q|^2 .
+\]
+The last three terms contribute to the second variation in
+absolute value at most
+$C[(\eta^2/\zeta)|\mathcal D_pa|^2+
+\eta|\mathcal D_pa||a|+(\eta^2+\zeta)|a|^2]$,
+where $|a|$ is the norm on the four links. Use the scaled
+cutoff, the product rule and bounded derivatives of the
+exponential on the small chart. This proves \eqref{hess}.
+As in the positive split of \texttt{wires.tex}, use the exact
+sum of nonnegative weights
+$e^{-bV_p^*}+(e^{-bV(U_p)}-e^{-bV_p^*})$ with a binary label.
+A second label requires a large chord. No restriction is
+placed on an untested plaquette.
+
+On a good measured distinguished link, the negative log
+likelihood up to constants is
+\[
+        -H\langle Y_{e,H}/\sqrt H, R(\exp(z) W)\rangle .
+\]
+Its Hessian on the entire ball is at least $H/2$ as a
+quadratic form. Indeed at $z=0$ and normalized data $R(W)$
+the Hessian is $H$ times the identity, and all errors are
+$O(H(\eta+\xi))$. The log Haar Jacobian has bounded Hessian.
+For a free variation extended by zero on held coordinates,
+suppose that all incident faces use the first label and their
+arguments satisfy the chart tests, and every free distinguished
+link is well measured. By \eqref{pin} and \eqref{hess} the
+negative log density on the product of free balls satisfies
+\begin{align}
+ \mathcal W''[a,a]
+ &\ge c b\sum_{p\in\mathcal P}|\mathcal D_p a|^2
+           +cH\sum_{e\in\mathcal E}|a_e|^2
+                        -C(1+b\zeta)\|a\|^2\nonumber\\
+ &\ge c'\min(b/r^4,H/r^3)\|a\|^2
+                  \ge c''\sqrt{b\log b}\,\|a\|^2 .\label{mu}
+\end{align}
+The constants in \eqref{param} are chosen to absorb the loss.
+This explains the precision factor $r^3$. Off-diagonal link
+Hessian entries are bounded by $C b$ and vanish unless the
+links share a face.
+
+\subsection{The two conditional samples}
+
+At given $J,Y_H$ draw two conditionally independent configurations
+including the remote state. Sample the face labels separately.
+In each marginal before conditioning on $Y_H$ one has the
+original Wilson experiment with independent Gaussian noise.
+Use the following common list.
+
+\begin{itemize}[leftmargin=*]
+ \item Seed with all central states $B_j$, the two outside
+ states at $\pm(j+k+1)$, and all erased cells. Identify the
+ central states to one terminal, and both outside states to a
+ second terminal. Work only on $B_{j+k+1}$.
+ \item Test links and faces at their tails or positive bases
+ where a $10r$ neighborhood avoids the $d/16$ neighborhood of
+ the seeds. Test the link chart balls, reference bounds,
+ normalized data bounds for distinguished links and the first
+ label on faces. Include on each face its incident chart tests.
+ Record the union of the failures of the two copies, without
+ recording which copy failed. Add the cells of failed tests
+ to the bad list.
+ \item Join bad cells at sup distance one in cell units.
+\end{itemize}
+
+For $l$ prescribed test-failure cells choose at least $l/81$
+mutually nonadjacent cells. Each requires a witness within
+$10r$, either a large plaquette chord or a noise tail. At
+least a quarter of the selected cells use the same copy and
+type of witness. Witnesses at such separated anchors are
+distinct. Sum over the subsets, copies, types and $O(d^4)$
+possible witness positions per cell. By \eqref{tail} and the
+Gaussian bound, for each fixed mask the probability of the
+specified failures is at most $b^{-10l}$ on increasing the
+fixed constants. A path joining the terminals uses at least
+$k$ distinct bad collar cells. Sum over simple paths and the
+choices of erased cells along a path. The probability of a
+connection is at most
+\[
+          C N\sum_{l\ge k}\big(80(1-p+b^{-10})\big)^l
+                                      \le e^{-c b^2}.
+\]
+This is an averaged estimate. A uniform assertion at fixed
+observation data would be stronger.
+
+For a separated list enlarge the connected components by $d/4$
+in fine sup distance. Hold all unknowns there, keeping $A_0$
+with the outside component. The remaining nontree links are
+free. Distinct enlarged components are separated by at least
+$d/2-O(1)$. Skipped tests are within $d/16+10r$ of the seeds,
+and every failed test lies inside one enlarged component with
+its full support. Thus every free distinguished variable has
+a good pin. All faces touching free links have the first label
+in both samples and the product chart constraints required in
+\eqref{mu}. The restrictions from passing tests on free links
+are just their separate balls. In particular the positive
+split avoids intersecting these balls with additional plaquette
+sublevel sets.
+
+Here the full representation simplifies the disintegration.
+The unnormalized observation likelihood factors on individual
+distinguished links. Passing tests use a unique small group
+chart, with all signs retained. There is no remaining constraint
+on the product of signs along a winding cycle. The removed
+interior tree gauges, if needed for raw observations of $B_j$,
+are independent Haar variables in their own component.
+The exterior weight after integration outside the working
+interval depends on its two outer states and $A_0$ only.
+It is invariant under site gauges of the working interval
+by a change of the exterior integration variables. The state
+boundaries align with tree blocks. Consequently every
+two-sample restriction apart from the explicitly retained
+free-link density is internal to a single enlarged component.
+All arguments use ordinary positive likelihoods and finitely
+many masks and lists.
+
+\subsection{Integration and the rate}
+
+The covariance estimate of Section 6 of \texttt{wires.tex},
+with lower Hessian $\mu=c\sqrt{b\log b}$ and mixed bound $Cb$,
+gives for functions supported on sets at graph distance $D$
+in the free links
+\[
+   |\operatorname{Cov}(f,g)|
+       \le C\mu^{-1} e^{-c D\sqrt{\mu/b}}
+               \|\nabla f\|_{L^2}\|\nabla g\|_{L^2}.
+\]
+The graph joins links on a common face. To recall the dependence
+on the constants, solve the centered Poisson equation for the
+gradient diffusion of the free density, differentiate and test
+with the squared weight $\exp(2\theta\,\mathrm{dist}(\cdot,
+\supp f))$. Symmetrization changes the Hessian form by at most
+$Cb(\cosh\theta-1)$ in operator norm, by bounded degree.
+Choose $\theta=c\sqrt{\mu/b}$. The product-ball extension by
+smooth projections and convex penalties in the cited proof
+uses no dimension-specific property of the chart. Its
+block-diagonal terms do not affect the distance estimate.
+
+Join the allowed adjacent held logs along line segments.
+Only the retained first-label potentials enter the free
+integral. The mixed derivative of its logarithm between
+distinct held components is a covariance of their derivatives,
+since no face meets both. The gradients have polynomial bounds
+in $b,N$ by \eqref{hess}. Integrate the mixed derivative to get
+a bound $\operatorname{poly}(b,N)e^{-c d(\log b/b)^{1/4}}$
+on each rectangular difference. Telescope at reference values
+in the separate supports. Up to the sum over pairs of these
+bounds, the log integral is a sum of one-component functions
+and a constant. A uniform log error $a$ costs at most
+$e^{2a}-1$ in total variation on normalization. This applies
+to the joined two-sample law, with separate free integrals.
+
+Consequently, conditional on a separated list the outside
+and central components differ from a product distribution by
+at most $\exp(-c b^{7/4})$ in total variation. The list is
+symmetric between samples, so the two central marginals
+coincide. The laws of $(A_0^1,B_j^1)$ and $(A_0^1,B_j^2)$
+therefore differ by at most that order, by comparison first
+with the product of their actual marginals. Forget the list
+and add the connection bound. Before recording it the two
+samples were independent given $Y_H,J$. This proves joint
+versus product comparison in mean conditional total variation.
+The absolute log likelihood ratio is at most $C b N$ by the
+endpoint observation above. Symmetrized relative entropy is
+bounded by twice that log bound times total variation.
+Absorb the polynomial factors and $e^{O(b)}$ into the rates.
+This proves Theorem~\ref{recovery}.
+
+\section{Frames and gauge symmetry}\label{frame}
+
+The distinction between exact observability, a smooth signal
+and a useful precision is substantive.
+
+\begin{prop}[A logarithmic divergence]
+For fundamental $\SU(2)$ consider the local two-plaquette frame
+construction in \texttt{wires.tex}, on a grid with at least
+four steps in each direction. The framed adjoint reading on
+a positive step has infinite expected squared link-gradient
+norm at every finite $b$. The same holds for the corresponding
+fine-grid reading at $r=1$.
+\end{prop}
+\begin{proof}
+At the terminal vertex let $v_1,v_2$ denote the axial vectors of
+the skew parts of the adjoint plaquettes in planes $12,13$.
+Vary the direction-3 edge shifted forward from that vertex
+by one grid step in direction 1. This edge is exclusive to
+its $13$ face and affects neither the initial frame nor the
+transport. One fine step on that coarse edge suffices.
+
+In a chart where the second adjoint face is close to identity,
+its axial vector is a smooth local coordinate with invertible
+derivative. Indeed the double cover is locally nonsingular
+and the derivative of the skew part at identity is the
+identity on skew matrices up to normalization. Condition on
+all the other links. There is an open set of choices where
+the unaffected frame is regular and the first vector at
+the varying end is nonzero. The conditional density in the
+chart is bounded below on compact subcharts, since the
+Wilson density is strictly positive and continuous. The
+component of $v_2$ along $v_1$ can range in a small interval
+and the perpendicular component in a disk about zero.
+At radius $s$ the normalized second direction has derivative
+of size $1/s$ along the unit angular direction. Multiplication
+on either side by fixed orthogonal matrices preserves the
+Frobenius norm. The resulting lower integral contains
+$\int_0^\delta s^{-2}s\dd s=\infty$.
+A fixed multiplicative normalization cannot change this.
+\end{proof}
+
+For comparison, put $B_v=(v_1,v_2,v_1\times v_2)$ without
+orthogonalizing and read the two endpoint Grams and
+$B_v^\T D_e B_w$ for the adjoint transport $D_e$.
+These are bounded smooth polynomials of the adjoint entries.
+Off the null set of degeneracies, use
+$B_v=F_v T_v$ with $T_v$ upper triangular with positive diagonal.
+The endpoint Grams give $T_v,T_w$ by Cholesky factorization,
+so exact readings recover $F_v^\T D_e F_w$.
+This observation also allows augmenting the exact data in
+\texttt{wires.tex} by the Grams. The extra constraints
+involve only observed adjoints except within $O(r)$ of
+seeds, where they disintegrate internally as in its Section 5.
+No uniform inverse bound at nonzero noise follows. Flat
+configurations in particular have zero axial vectors.
+
+For \eqref{signal} all link derivatives are bounded and the
+squared norm over the path is at most $C r$. In a representation
+without fixed vectors, conditional on $A_0$ the mean of each
+reading is zero by independent endpoint gauges. Distinct
+unoriented edges have zero cross covariance even conditional
+on $A_0$, using a gauge at an unshared endpoint. These facts
+hold for every $b$. Thus a hypothesis that needs a nonzero
+mean difference at precision zero would miss the entire
+experiment. Prior covariance alone misses information in
+cycles as well. We use an integral over positive precision.
+
+\section{What the posterior identities imply}\label{posterior}
+
+Consider any finite list of bounded real vector signals $C_i$
+with independent Gaussian channels at precisions $h_i$. Allow
+independent masks as above, equivalently setting erased signals
+to zero and including the mask in the conditioning. Write
+$Y$ for all data, and use
+\[
+\begin{gathered}
+ m=\E(C\mid Y,J),\quad m_A=\E(C\mid Y,J,A_0),\quad
+ d_i=(m_A-m)_i,\\
+ S=\operatorname{Cov}(C\mid Y,J),\qquad
+ S_A=\operatorname{Cov}(C\mid Y,J,A_0).
+\end{gathered}
+\]
+Here $d_i$ is a vector, distinct from the cell size $d$.
+Define
+\begin{align}
+ F&=I(A_0;Y\mid J),\qquad V_i=\E |d_i|^2,\qquad V=\sum_i V_i,\\
+ Q_{ij}&=2\E\langle d_i,S_{ij}d_j\rangle
+               -\E\|(S_A-S)_{ij}\|_{\HS}^2
+       =\E\|S_{ij}\|_{\HS}^2-\E\|(S_A)_{ij}\|_{\HS}^2 .
+                                                   \label{signed}
+\end{align}
+The equality uses
+$\E(S_A\mid Y,J)=S-\E(dd^\T\mid Y,J)$ with $d=(d_i)_i$
+in this identity only. Then
+\begin{equation}\label{identity}
+            \partial_{h_i}F=V_i/2,\qquad
+            -\partial_{h_j}V_i=Q_{ij}.
+\end{equation}
+
+Here is a derivation. Increase precision in just channel $j$
+using Brownian observation $W_s=s C_j+B_s$ and keep all
+other channels as side information. For any bounded test $U$
+of the signals, the conditional expectation at precision $s$
+is the ratio of integrals of $U$ and $1$ weighted by
+$\exp(\langle W_s,C_j\rangle-s|C_j|^2/2)$ against the
+conditional prior. The endpoint is sufficient by the Brownian
+bridge decomposition. It\^o differentiation of the ratio gives
+diffusion coefficient $\operatorname{Cov}(U,C_j\mid\text{data})$
+against the innovation $\dd W_s-m_j\dd s$. The innovation
+is a martingale by conditioning the drift, with identity
+quadratic variation. Apply this first in the ordinary filtration,
+then adding $A_0$ at the start. Orthogonality gives
+$V_i=\E|m_{A,i}|^2-\E|m_i|^2$ and It\^o isometry gives the
+second identity. The log likelihood normalization in the
+ratio has differential
+$\langle m_j,\dd W_s\rangle-|m_j|^2\dd s/2$.
+Subtract its version without $A_0$ from the one with $A_0$
+and take expectation to get the first identity. Boundedness
+justifies these finite-precision derivatives, including the
+right limits at zero.
+
+\subsection{A pointwise obstruction}
+
+For common $h$ we have $F'=V/2$ and $-V'=\sum Q_{ij}$.
+Use a symmetric mask of near pairs with at most $n_\ell$
+neighbors per row, including each diagonal. Define
+\[
+     \Phi=\int_0^{2H}
+                \frac{(\sum_{\rm far}Q_{ij})_+}{V(h)}\dd h .
+\]
+For inputs of norm at most one the near part of $S$ has
+operator norm at most $n_\ell$, by the block Schur bound.
+Thus on positive intervals
+\begin{equation}\label{spike}
+  \log\frac{V(v)}{V(w)}\le
+         \Phi+2 n_\ell(w-v),\qquad 0\le v<w\le2H .
+\end{equation}
+Indeed discard the nonpositive near square in \eqref{signed}.
+If the signal has any information at common positive precision,
+$V$ is positive throughout $h>0$. Otherwise equality of
+posterior means almost surely at some positive $h$ gives
+equality of gradients of the log output densities with and
+without $A_0$, by differentiating the Gaussian convolution.
+They are smooth and strictly positive, so normalization makes
+them equal. Gaussian convolution is injective on finite laws
+by the characteristic function. Thus the conditional signal
+laws would coincide at almost every mask, giving no information
+at any precision. The zero-information case can always be
+treated separately.
+
+At fixed grid spacing with $H=O(\sqrt{b\log b})$, near pairs
+within grid distance $\ell$ give $n_\ell=O((1+\ell)^4)$.
+The near budget is $o(b)$ when
+$\ell=o((b/\log b)^{1/8})$. For growing $r$ the corresponding
+sufficient condition is $r^3(1+\ell)^4=o(\sqrt{b/\log b})$.
+This checks the masking convention explicitly.
+
+\subsection{An entry-free integral comparison}
+
+Define $N(h)=\sum Q_{ij}/V(h)$. For nonzero information put
+\[
+    \mathcal L_H=\log\frac{F(H)}{F(2H)-F(H)},\qquad
+    \mu_H(\dd h)=\frac{V(h)\dd h}{2F(H)}\quad(0<h<H).
+\]
+\begin{theorem}[Two precisions]\label{two}
+The exact loss and a sufficient comparison are
+\begin{align}
+ e^{-\mathcal L_H}
+   &=\int \exp\left(-\int_h^{h+H}N(v)\dd v\right)
+                                                \mu_H(\dd h),
+                                                       \label{tilt}\\
+ \mathcal L_H
+   &\le D_{\rm KL}(\nu\Vert\mu_H)
+               +\int\int_h^{h+H}N(v)\dd v\,\nu(\dd h)
+        \quad(\nu\ll\mu_H).\label{KL}
+\end{align}
+Equality holds for the law proportional to $V(h+H)\dd h$.
+In particular $\mathcal L_H\le\Phi+2H n_\ell$.
+If instead
+\begin{equation}\label{screen}
+             N(h)\le\frac{\mu}{1+h\mu}
+                    +\frac{\nu_0}{1+h\nu_0}\quad(0<h<2H)
+\end{equation}
+for constants $0\le\nu_0\le\mu$, then
+\begin{equation}\label{onepower}
+       \frac{F(2H)}{F(H)}\ge 1+\frac1{1+2H\mu}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The integral in the exponent is the log ratio
+$\log(V(h)/V(h+H))$. Integrate against $\mu_H$.
+The nonnegative relative entropy to the stated equality law
+proves \eqref{KL} whenever the right side is defined. The
+coarse bound follows from \eqref{spike}. Under \eqref{screen},
+$V(h)(1+h\mu)^2$ is nondecreasing. Hence the ratio of
+integrals of $V$ on $[H,2H]$ and $[0,H]$ is at least the
+same ratio for $(1+h\mu)^{-2}$. Elementary integration gives
+\eqref{onepower}. This also covers $\mu=0$.
+\end{proof}
+More generally for a positive comparison profile $P(h)$, if
+$\int_v^w(N+(\log P)')\le C$ for almost all $0<v<H<w<2H$,
+then
+\[
+ \frac{F(2H)}{F(H)}-1\ge e^{-C}
+                  \frac{\int_H^{2H}P}{\int_0^H P}.
+\]
+Multiply $V(w)P(v)\ge e^{-C}V(v)P(w)$ and integrate.
+This version allows a posterior turn-on and local failures
+of a pointwise upper bound.
+
+\section{Three obstructions to an inference from kinematics}
+
+\subsection{Continuous susceptibility and a conditional calculation}
+
+For a normalized real Gaussian mode of variance $\mu$ with
+conditional variance $\nu_0<\mu$ given a jointly Gaussian label,
+completing the square and using total variance give
+\begin{equation}\label{mode}
+ V(h)=\frac{\mu-\nu_0}{(1+h\mu)(1+h\nu_0)},\qquad
+ N(h)=\frac{\mu}{1+h\mu}+\frac{\nu_0}{1+h\nu_0}.
+\end{equation}
+For $\nu_0/\mu$ fixed in $(0,1)$ and $H\mu\to\infty$,
+\[
+    \log(V(0)/V(2H))=2\log(H\mu)+O(1),\qquad
+    \mathcal L_H=\log(H\mu)+O(1).
+\]
+For the second formula use
+$F(h)=\frac12\log((1+h\mu)/(1+h\nu_0))$.
+One power of susceptibility is saved in the integral.
+The orders differ even with perfectly regular Gaussian priors.
+
+The far part can also realize the first order of magnitude.
+Distribute the mode uniformly over $M$ coordinates, so their
+joint covariance is $\mu\,ee^\T$ with
+$e=M^{-1/2}(1,\ldots,1)$. Let $\alpha$ be the fraction of
+ordered pairs in the far mask. By \eqref{signed} each pair
+has exactly $1/M^2$ of the total numerator. Thus
+$\Phi=\alpha\log(V(0)/V(2H))$. This gives the coefficient
+$2a$ on dividing by $b$ when $\alpha\to1$,
+$\log\mu=a b+o(b)$ and $\log H=o(b)$. One may keep the
+individual variances bounded by taking $M\ge\mu$.
+
+For a synchronized-frame model one sometimes uses a delayed
+clock
+$\Lambda(h)=\int_{h_c}^h c_0 m(v)^4\dd v$ above a synchronization
+threshold $h_c$. Precisely, suppose the actual positive
+far rate $(\sum_{\rm far}Q_{ij})_+/V$ on $[h_c,2H]$
+dominates
+\[
+      \Lambda'(h)\left(\frac{\mu}{1+\Lambda(h)\mu}
+             +\frac{\nu_0}{1+\Lambda(h)\nu_0}\right)-e(h),
+ \qquad \int_{h_c}^{2H}|e(h)|\dd h=o(b).
+\]
+Then $\Phi\ge\log(1+\Lambda(2H)\mu)+
+\log(1+\Lambda(2H)\nu_0)-o(b)$ by the chain rule.
+In particular with $\log\Lambda(2H)=o(b)$ and
+$\log\mu,\log\nu_0=a b+o(b)$ this is at least $2ab-o(b)$.
+Equality at that order requires an upper bound as well.
+The synchronization threshold, the mode variances and the
+dominance of this rate in the full posterior are separate
+hypotheses. The stochastic identities prove none of them for
+the Wilson measure. A lower bound on the largest covariance
+eigenvalue alone also fails to locate $d$ in that mode.
+For instance add an independent mode of arbitrary variance
+orthogonal to the only mode seen by the label.
+
+In particular a proposed policy
+$\xi(b)\le L^{1-\gamma/a}$ with $L=e^{ab+o(b)}$ requires
+$\limsup b^{-1}\log\xi(b)\le a-\gamma$.
+If one assumes $\xi(b)\asymp b^{-51/121}e^{\kappa b}$
+with $\kappa=3\pi^2/11$ for $\SU(2)$, this leaves no fixed
+$\gamma>0$ at $a=\kappa$ even though $L/\xi(b)$ can diverge.
+A two-factor mode with $\log\mu\sim\log\nu_0\sim\kappa b$
+would require $2\kappa\le a-\gamma$ for the pointwise
+budget $\Phi\le(a-\gamma)b$ under the dominance hypothesis.
+These are implications of stated models and scales. A running
+length or a mass gap has not been deduced from a choice of
+channel.
+
+\subsection{Repeated discrete observations}
+
+Let $X_1,\ldots,X_L$ be independent fair signs, $L\ge2$.
+Observe each sign on $M$ separate tracks with independent
+Gaussian noises. Let the binary label be $\prod X_i$ passed
+through an independent sign of mean $.95$. Then $V(0)=0$.
+For one track the unconditioned posterior has diagonal
+covariance, so the two terms of \eqref{signed} give $\Phi=0$
+when the near mask includes the diagonal.
+
+\begin{prop}[The repeated-track loss is unbounded]\label{rep}
+With $T=2H$, $h_*=6\log L/M<T$, for large $L$,
+\[
+ \Phi \ \ge\ MT/2-\log L-\log\log L-O(1)-2T n_\ell .
+\]
+\end{prop}
+\begin{proof}
+The sign of the sum on each track family has error at most
+$\exp(-Mh_*/2)$, so the recovered parity errs with probability
+at most $L^{-2}$. Binary conditional entropy gives
+$F(h_*)\ge \log 2-H_2(.025+L^{-2})$,
+where $H_2$ is binary entropy in nats. Somewhere up to $h_*$
+we therefore have $V\ge c M/\log L$. On the other hand
+$V(T)$ is at most the mean square error of estimating the
+full signal, which by the same sign test is at most
+$4LM\exp(-MT/2)$. Apply \eqref{spike}.
+\end{proof}
+Thus a bounded spike for these repeated observations is
+incompatible with the exact identity. An unweighted integral
+of a rapidly decaying binary variance misses the division
+by $V$. For a flat discrete torus with additional readings
+one must specify which signs are repeated, what is gauged
+away and what the label observes. The proposition concerns
+the explicit repeated-sign law. It does not turn a gauge
+orbit into a list of independent copies of a sign.
+
+\subsection{Small signal per site}
+
+Replacing a matrix by an invariant trace can erase the
+target exactly. Local contractible traces are constant on
+flat connections with varying spatial holonomy. In the
+other direction, small single-site signal-to-noise ratio
+does not imply small total information. For one fair bit
+$A_0$, $M$ copies of $C_i=A_0/b$ with independent noises
+allow error at most $e^{-Mh/(2b^2)}$. This vanishes at
+$h=1$ and $M=b^3$ through integers, while every individual
+signal-to-noise ratio tends to zero. An estimate of the
+full conditional law is needed in both directions.
+
+\section{A physical test and its reverse}\label{physical}
+
+We use the full measure and quantities from
+Theorem~\ref{recovery}, with $u$ even and $L\ge2u$.
+Take rows $j=0,k+1,2(k+1),\ldots$ in the allowed range.
+For any subset $\mathcal J$ of these rows put
+\begin{equation}\label{sumgain}
+     G_b=\sum_{j\in\mathcal J}\log(F_j(2H)/F_j(H)) .
+\end{equation}
+An identically uninformative row gives $h_j\le\delta_b$
+and the early heat bound directly. Otherwise every summand
+is well-defined and nonnegative, and is
+$\log(1+e^{-\mathcal L_{H,j}})$ by \eqref{tilt}.
+\begin{theorem}[Rate test]\label{rate}
+At the fixed cutoff,
+\begin{equation}\label{bound}
+        \psi(u)\le C b N e^{-G_b}
+                       +|\mathcal J|\delta_b .
+\end{equation}
+Let $h_b$ denote lattice spacing, assume
+$b\ll h_b u\ll b^{7/4}$, where both ratios tend to zero,
+and let $m>0$ be fixed. If $G_b\ge m h_bu$ for all
+sufficiently large $b$, then the liminf of the full physical
+transfer gaps in the thermodynamic periodic vacua is at
+least $m$. This holds also on all periodic spatial cubes
+of side at least $L$ at each cutoff in the liminf.
+\end{theorem}
+\begin{proof}
+For an included row use
+$h_j\le (F_j(H)/F_j(2H))h_{j+k+1}+\delta_b$.
+Use monotonicity across skipped rows and the last bound of
+\eqref{sand}. This proves \eqref{bound}. Since $\log N=O(b)$,
+the assumptions give $x_L(u)=e^{\psi(u)}-1\le
+\exp(-(m-o(1))h_b u)$. Apply the rectangular theorem of
+\texttt{window.tex}. In particular the divided negative
+logarithm retains the full exponent.
+\end{proof}
+
+For the matching hypothesis used in that paper one may choose
+$u\sim b^\sigma/h_b$, $1<\sigma<7/4$, rounded to a multiple
+of $2d$, and $L=2u$. This is still within \eqref{geo} for
+large enough $C_0$. The following are two ways to read
+Theorem~\ref{rate}.
+\begin{enumerate}[leftmargin=*]
+ \item If $\mathcal J$ has a fixed positive proportion of
+ the possible rows, it suffices to prove, uniformly there,
+ \[
+     e^{-\mathcal L_{H,j}}\ge c\,(k+1)d\,h_b
+ \]
+ with a fixed $c>0$, for some positive gap. Indeed there are
+ order $u/((k+1)d)$ rows, and $\log(1+v)\ge v/2$ for
+ $0\le v\le1$. By Theorem~\ref{two} one possible sufficient
+ condition is the signed rate comparison \eqref{screen} with
+ $1+2H\mu\le C/((k+1)d\,h_b)$. This quantifies the polynomial
+ factors as well as the exponential one. The actual Wilson
+ posterior comparison is open.
+ \item Conversely suppose there is a nonvanishing
+ thermodynamic vacuum correlation of a pair with bounded
+ norms across a fixed positive physical interval. The converse
+ in \texttt{window.tex} gives $x_L(u)\ge c e^{-C h_bu}$
+ whether or not the trigger holds, since outside it $x>.02$.
+ Then \eqref{bound} implies
+ \[
+              G_b\le C' h_bu+O(b)
+              \qquad(h_b u=o(b^{7/4})).
+ \]
+ In particular a bound $\mathcal L_{H,j}\le(a-\gamma)b$
+ on a fixed fraction of rows for $u=\exp(ab+o(b))$
+ and fixed $\gamma>0$ would force physical collapse whenever
+ $h_b u=o(b^{7/4})$. In fact for the nonvanishing pair, on taking all
+ rows, the fraction with $\mathcal L_{H,j}<(a-\gamma)b$
+ is at most $\exp(-\gamma b+o(b))$ for each $0<\gamma<a$.
+ This follows by charging at least $e^{-(a-\gamma)b}/2$
+ per such row. The same conclusion for $\Phi_j$ holds with
+ an additional $o(b)$ in the exponent when the near cost is
+ $o(b)$, by Theorem~\ref{two}.
+\end{enumerate}
+Here collapse means vanishing centered correlations across
+every positive physical interval for bounded-norm vectors.
+It is compatible with a divergent lower bound on the gap.
+This argument uses neither a postulated synchronized mode
+nor a weak-coupling calculation of its variance. It concerns
+the full signed experiment, with the non-collapse hypothesis
+made explicit.
+
+\section{A moving observation boundary}\label{front}
+
+Changing precision in a long collar is only one experiment.
+In a massive model the useful extra information can be confined
+to a small region near the exposed end. We give a second test
+that charges one spatial layer of measurements at a time.
+It uses no near-versus-far cutoff and no assumed information
+at precision zero.
+
+Take mask rate one. From the full grid retain as potential
+observations all paths with initial vertex time at distance
+$n_i\le u/4$ from zero, with ordinary cyclic distance.
+Take a nondecreasing $C^2$ profile $\chi$ equal to zero on
+$(-\infty,0]$ and one on $[1,\infty)$. At real parameter $s$
+set
+\[
+   h_i(s)=H\chi((s-n_i)/w),\qquad
+   \mathcal F(s)=I(A_0;Y(h(s))),\quad
+   J(s)=\sum_i h_i'(s)V_i(s),
+\]
+where $1\le w\le d$ and $J$ here denotes a function, with the
+mask fixed. Put $s_0=(k+3)d$ and choose $s_1$ between
+$u/8$ and $u/4$ with $s_1>s_0$, for $u\gg kd$.
+At $s_0$ the two collars for $j=0$ have full precision.
+Thus $\psi(u)\le\mathcal F(s_0)+\delta_b$ and
+$\mathcal F(s_1)\le C b N$. By \eqref{identity},
+\begin{align}
+   2\mathcal F'(s)&=J(s),\qquad J(0)=0,\\
+   J'(s)&=\sum_i h_i''(s)V_i(s)-
+          \sum_{i,l}h_i'(s)h_l'(s) Q_{il}(s)=:B(s).
+                                                        \label{front2}
+\end{align}
+The last sums involve posterior means and covariances only
+at the moving layers, conditioned on the entire data already
+taken. In particular they allow arbitrarily long spatial
+correlations. The derivative of the profile is part of this
+test.
+
+\begin{prop}[A signed layer condition]\label{layer}
+Let $D=s_1-s_0$ and $\lambda>0$. Either of the following
+conditions suffices for $\psi(u)\le C bN e^{-\lambda D}
++\delta_b$.
+\begin{align}
+ \int_0^{s_0}\!\int_0^D e^{-\lambda v}
+     (B(t+v)-\lambda J(t+v))\dd v\dd t&\ge0,
+                                                       \label{frontcost}\\
+ \int_{s}^{s+\Delta}J(t)\dd t
+       &\ge(e^{\lambda\Delta}-1)\int_0^sJ(t)\dd t
+                                                        \label{relgain}
+\end{align}
+where in \eqref{relgain} the inequality is required on each
+successive interval of a partition from $s_0$ through $s_1$
+with left end $s$ and length $\Delta$. In particular a step
+may be just $r$ lattice units. In the physical regime of
+Theorem~\ref{rate}, $\lambda\ge c h_b$ then suffices for a
+positive uniform gap.
+\end{prop}
+\begin{proof}
+Integrate \eqref{front2} with the exponential factor. Condition
+\eqref{frontcost} says
+$e^{-\lambda D}\int_D^{D+s_0}J\ge\int_0^{s_0}J$.
+Since $\mathcal F(0)=0$, this gives the result by nonnegativity.
+Alternatively \eqref{relgain} telescopes on $\mathcal F$.
+Then $D\ge c'u$ at large $b$, so apply the same physical
+comparison as in Theorem~\ref{rate}.
+\end{proof}
+
+Condition \eqref{frontcost} is an exact comparison of integrals.
+A stronger local sufficient test is $B(s)\ge\lambda J(s)$
+throughout. Neither is claimed for the interacting measure.
+An advantage of \eqref{relgain} is that it tests a rate per
+distance moved, without multiplying the desired rate by the
+entire initial recovery width.
+
+\paragraph{Comparison with a massive Markov chain.}
+For a concrete check take a stationary variance-one Gaussian
+chain $X_{j+1}=\beta X_j+\sqrt{1-\beta^2}G_{j+1}$,
+$0<\beta<1$, observed toward a label $X_T$.
+At step $j<T$ use the noisy data $X_0,\ldots,X_j$ at
+precision $H$, with independent noise. Put
+$p_j=\operatorname{Var}(\E(X_j\mid\text{data}))$.
+By stationarity and adding a past observation, $p_{j+1}\ge p_j$.
+The information is
+\[
+         F_j=-\tfrac12\log(1-\beta^{2(T-j)}p_j).
+\]
+Thus $F_{j+1}\ge\beta^{-2} F_j$ by convexity of $-\log(1-v)$.
+This verifies the one-sided version of \eqref{relgain} at
+integer steps, with a unit profile transition between
+successive observation times. In contrast, at a fixed end
+and distance with $\beta^{2(T-j)}\le1/2$, doubling precision
+gives relative gain at most $C/H$ since $p_j\ge H/(1+H)$.
+An even simpler saturation occurs for noiselessly repeated
+copies of the end value in independent noises. With $M$ copies
+$p=MH/(1+MH)$ and the gain is at most $C/(MH)$.
+Long collars and large precision can reduce the fractional
+gain of a second reading.
+
+\newpage
+\section{What this leaves open}
+
+Theorem~\ref{recovery} is an estimate for the actual Wilson
+measure. The physical conclusions require either control of
+the integrated gains on that measure or a different input to
+the periodic or arbitrary-boundary criterion. A short-range
+prior covariance of the gauge-dependent readings is automatic.
+Screening of their posterior dependence on remote data is
+a dynamical issue. A synchronization calculation must retain
+the prior, the information about the label and the scale
+of the entire experiment. Finally any gap on this lattice
+trajectory still requires a nontrivial, rotation-covariant
+local field limit for continuum Yang--Mills.
+
+\paragraph{Independent checks.}
+The standalone program \texttt{channelcheck.py} tests
+\eqref{pin} on free block pairs for $1\le r\le4$, including
+the missing-pin null vector constant on all $r^3$ crossings.
+It tests the likelihood Hessian in the fundamental representations
+of $\SU(2)$, $\SU(3)$ and $\SU(4)$, center sensitivity, the
+singular angular derivative, regular Gram reconstruction and
+the $\SU(2)$ character comparison. Independent two-dimensional
+Gaussian quadrature with four non-Gaussian input states
+checks both derivatives in \eqref{identity}, both formulas in
+\eqref{signed} and the moving weights in \eqref{front2},
+including a negative off-diagonal $Q_{ij}$. Further checks
+cover the single-mode integral, the parity lower bound
+and the Gaussian-chain test.
+
+The file \texttt{SignedResponse.lean} verifies the finite
+covariance cancellation, weighted-sum comparison, elementary
+profile ratio, propagation with a common contraction and
+additive errors, and \eqref{relgain} on a finite partition.
+The analytic estimates, including passage to infinite volume,
+are paper proofs.
+
+\paragraph{Context.}
+For the information identities see D.~Guo, S.~Shamai and
+S.~Verd\'u, \emph{Mutual information and minimum mean-square
+error in Gaussian channels}, IEEE Trans.\ Inform.\ Theory
+51 (2005), 1261--1282, and D.~P.~Palomar and S.~Verd\'u,
+\emph{Gradient of mutual information in linear vector Gaussian
+channels}, ibid.\ 52 (2006), 141--154. We gave a
+side-information proof to keep track of all signs and of the
+precision convention. The two-plaquette obstruction, the
+far-pair question and the proposed synchronized-mode test
+were raised in the project audit of conditional information
+and posterior covariance screening. The comparisons above
+separate consequences of the identities from proposed
+dynamical inputs.
+
+\end{document}
