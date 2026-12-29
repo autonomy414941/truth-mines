@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.CanonicalBettiPrefix.TotalRestriction
 public import TruthMines.Results.CanonicalBettiPrefix.TensorModules
+public import TruthMines.Core.RingTheory.LocalHomological.TensorHomotopy
 
 @[expose] public noncomputable section
 
@@ -16,47 +17,10 @@ open scoped TensorProduct
 
 abbrev qChain := ChainComplex (ModuleCat ℚ) ℕ
 abbrev qTensorComplex (K L : qChain) :=
-  mapBifunctor K L (curriedTensor (ModuleCat ℚ)) (.down ℕ)
+  HomologicalComplex.tensorObj K L
 abbrev qTensorMap {K K' L L' : qChain} (f : K ⟶ K') (g : L ⟶ L') :
     qTensorComplex K L ⟶ qTensorComplex K' L' :=
-  mapBifunctorMap f g (curriedTensor (ModuleCat ℚ)) (.down ℕ)
-
-theorem qTensorMap_id (K L : qChain) : qTensorMap (𝟙 K) (𝟙 L) = 𝟙 _ := by
-  ext n : 1
-  apply mapBifunctor.hom_ext
-  intro i j h
-  simp [qTensorMap]
-
-theorem qTensorMap_comp {K₁ K₂ K₃ L₁ L₂ L₃ : qChain}
-    (f : K₁ ⟶ K₂) (g : K₂ ⟶ K₃) (u : L₁ ⟶ L₂) (v : L₂ ⟶ L₃) :
-    qTensorMap f u ≫ qTensorMap g v = qTensorMap (f ≫ g) (u ≫ v) := by
-  ext n : 1
-  apply mapBifunctor.hom_ext
-  intro i j h
-  simp only [qTensorMap,HomologicalComplex.comp_f,Category.assoc,ι_mapBifunctorMap_assoc,
-    ι_mapBifunctorMap,Functor.map_comp,NatTrans.comp_app]
-  rw [← Category.assoc, ← NatTrans.naturality, Category.assoc]
-  simp [Category.assoc]
-  rw [whisker_exchange_assoc (f.f i) (u.f j),whisker_exchange_assoc (g.f i) (u.f j)]
-
-/-- The tensor of homotopy equivalences of rational complexes is again
-a homotopy equivalence, using the genuine total-complex homotopies. -/
-def qTensorHomotopyEquiv {K K' L L' : qChain} (f : HomotopyEquiv K K')
-    (g : HomotopyEquiv L L') : HomotopyEquiv (qTensorComplex K L) (qTensorComplex K' L') where
-  hom := qTensorMap f.hom g.hom
-  inv := qTensorMap f.inv g.inv
-  homotopyHomInvId :=
-    (Homotopy.ofEq (qTensorMap_comp f.hom f.inv g.hom g.inv)).trans
-      ((mapBifunctorMapHomotopy₁ f.homotopyHomInvId (g.hom ≫ g.inv)
-        (curriedTensor (ModuleCat ℚ)) (.down ℕ)).trans
-        ((mapBifunctorMapHomotopy₂ (𝟙 K) g.homotopyHomInvId (curriedTensor (ModuleCat ℚ))
-          (.down ℕ)).trans (Homotopy.ofEq (qTensorMap_id K L))))
-  homotopyInvHomId :=
-    (Homotopy.ofEq (qTensorMap_comp f.inv f.hom g.inv g.hom)).trans
-      ((mapBifunctorMapHomotopy₁ f.homotopyInvHomId (g.inv ≫ g.hom)
-        (curriedTensor (ModuleCat ℚ)) (.down ℕ)).trans
-        ((mapBifunctorMapHomotopy₂ (𝟙 K') g.homotopyInvHomId (curriedTensor (ModuleCat ℚ))
-          (.down ℕ)).trans (Homotopy.ofEq (qTensorMap_id K' L'))))
+  HomologicalComplex.tensorHom f g
 
 /-- External totalization takes quasi-isomorphisms of bounded-below
 complexes to quasi-isomorphisms. The base field, not the two Artinian
@@ -72,7 +36,7 @@ theorem extTotal_quasiIso {R S : Type} [CommRing R] [CommRing S]
   obtain ⟨eg,hg⟩ := hg
   have hq : QuasiIso (qTensorMap ((resComplex R).map f) ((resComplex S).map g)) :=
     homotopyEquivalences_le_quasiIso _ _ _
-      ⟨qTensorHomotopyEquiv ef eg,by simp [qTensorHomotopyEquiv,hf,hg]⟩
+      ⟨nativeTensorHomotopyEquiv ef eg,by simp [nativeTensorHomotopyEquiv,qTensorMap,hf,hg]⟩
   letI := hq
   have hnat := extTotalRestriction_natural f g
   have hmap : QuasiIso (((resComplex (R ⊗[ℚ] S)).map
