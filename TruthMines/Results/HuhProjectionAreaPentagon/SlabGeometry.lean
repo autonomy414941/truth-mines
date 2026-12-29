@@ -16,7 +16,7 @@ Lebesgue area with no smoothness assumption on the body.
 @[expose] public section
 
 open Set Finset MeasureTheory
-open scoped BigOperators
+open scoped BigOperators ENNReal
 
 namespace TruthMines.Results.HuhProjectionAreaPentagon
 
@@ -38,7 +38,6 @@ theorem slab_encloses {s y t x : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ I
   have hh := E.upper_peak.le_forward hs ht hsy hyt
   have hxl := E.source.lo_le (show x ∈ stripSlice P y from hx)
   have hxh := E.source.le_hi (show x ∈ stripSlice P y from hx)
-  dsimp at hl
   constructor <;> simp only [slabLo, slabHi] <;> linarith
 
 theorem slice_subset_slab {s y t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1)
@@ -153,7 +152,7 @@ private theorem chain_backward_cover {α : Type*} (R U : ℕ → Set α) (n : �
     simp only [Set.mem_union,Set.mem_iUnion,Finset.mem_range,exists_prop]
     have hprev : (p ∈ R n ∨ ∃ j < n, p ∈ U j \ R (j+1)) ∨ p ∈ U n := by
       by_cases hj' : j < n
-      · have he := ih (fun k hk => hnext k (Nat.lt.step hk))
+      · have he := ih (fun k hk => hnext k (Nat.lt_succ_of_lt hk))
           (show p ∈ ⋃ k ∈ Finset.range n, U k by
             simp only [Set.mem_iUnion,Finset.mem_range,exists_prop]; exact ⟨j,hj',hpj⟩)
         left
@@ -165,7 +164,7 @@ private theorem chain_backward_cover {α : Type*} (R U : ℕ → Set α) (n : �
     · right
       rcases hprev with (hpR | ⟨k,hk,hpk⟩) | hpnU
       · exact ⟨n,Nat.lt_succ_self _,hnext n (Nat.lt_succ_self _) hpR,hpn⟩
-      · exact ⟨k,Nat.lt.step hk,hpk⟩
+      · exact ⟨k,Nat.lt_succ_of_lt hk,hpk⟩
       · exact ⟨n,Nat.lt_succ_self _,hpnU,hpn⟩
 
 private theorem grid_has_slab {n : ℕ} (hn : 0 < n) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
