@@ -19,6 +19,7 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition Parametric TruthMines.BlackHoleUniqueness
+open TruthMines.Core.Analysis.ODE.Volterra (primitive time time_cont coe_time)
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {P : Patch} {s : ℕ} {a : X→ℝ} {f : Field X}
@@ -30,9 +31,9 @@ theorem Rep.rayIntegral (hf : Rep P s f) (ha : ContDiff ℝ ∞ a)
     (ha₀ : a 0∈Ioo P.lo P.hi) :
     Rep P s (rayIntegral a f) := by
   obtain ⟨U,hU,h⟩ := hf
-  let W (q : X×ℝ) := evaluate (F:=H s) last (primitive (sample ha hU q))
+  let W (q : X×ℝ) := evaluate (F:=H s) (1 : unitInterval) (primitive (sample ha hU q))
   have hW : ContDiff ℝ ∞ W :=
-    (evaluate (F:=H s) last).contDiff.comp ((primitive (Y:=H s)).contDiff.comp (sample_smooth ha hU))
+    (evaluate (F:=H s) (1 : unitInterval)).contDiff.comp ((primitive (Y:=H s)).contDiff.comp (sample_smooth ha hU))
   refine ⟨W,hW,near_iff.mpr ?_⟩
   filter_upwards [near_iff.mp h,ha.continuous.continuousAt.eventually (isOpen_Ioo.mem_nhds ha₀)]
     with x hx hax

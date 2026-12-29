@@ -282,47 +282,6 @@ public theorem TorusSmoothForm.dTypeMinus_castForm {k₁ k₂ : ℕ} (h : k₁ =
   cases h
   rfl
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem wedgeAlt_eval_congr_smul {k l : ℕ} (z : ℂ) (a' a : Alt k E) (b' b : Alt l E)
-    (h : ∀ (u : Fin k → E) (w : Fin l → E), a' u * b' w = z * (a u * b w)) :
-    wedgeCovector a' b' = z • wedgeCovector a b := by
-  classical
-  apply ContinuousAlternatingMap.ext
-  intro v
-  change wedgeAlt a' b' v = z * wedgeAlt a b v
-  simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
-    AlternatingMap.domCoprod_apply, _root_.sum_apply, map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro q _
-  induction q using Quotient.inductionOn' with
-  | _ σ =>
-    simp only [AlternatingMap.domCoprod.summand_mk'', _root_.smul_apply,
-      MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
-      LinearMap.mul'_apply, Function.comp_apply]
-    change (Equiv.Perm.sign σ : ℤ) •
-        (a' (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
-          b' (fun i => v (finSumFinEquiv (σ (Sum.inr i))))) =
-      z * ((Equiv.Perm.sign σ : ℤ) •
-        (a (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
-          b (fun i => v (finSumFinEquiv (σ (Sum.inr i))))))
-    rw [h]
-    simp only [zsmul_eq_mul]
-    ring
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem wedgeCovector_complex_smul_left {k l : ℕ} (z : ℂ) (a : Alt k E) (b : Alt l E) :
-    wedgeCovector (z • a) b = z • wedgeCovector a b :=
-  wedgeAlt_eval_congr_smul z (z • a) a b b fun u w => by
-    change (z * a u) * b w = z * (a u * b w)
-    exact mul_assoc z (a u) (b w)
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem wedgeCovector_complex_smul_right {k l : ℕ} (z : ℂ) (a : Alt k E) (b : Alt l E) :
-    wedgeCovector a (z • b) = z • wedgeCovector a b :=
-  wedgeAlt_eval_congr_smul z a a (z • b) b fun u w => by
-    change a u * (z * b w) = z * (a u * b w)
-    exact mul_left_comm (a u) z (b w)
-
 private theorem K_cast {k l : ℕ} (h : k = l) (p : ℕ) (a : Alt k E)
     (ha : K a = weight k p • a) :
     K (cast (congrArg (fun n => Alt n E) h) a) =
@@ -463,7 +422,7 @@ public theorem TorusSmoothForm.wedge_smul_left {k l : ℕ} (z : ℂ) (a : TorusS
   apply TorusSmoothForm.ext_of_lift
   funext x
   simp only [TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_smul, Pi.smul_apply,
-    wedgeCovector_complex_smul_left]
+    wedgeCovector_csmul_left]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 public theorem TorusSmoothForm.wedge_smul_right {k l : ℕ} (z : ℂ) (a : TorusSmoothForm L k)
@@ -472,7 +431,7 @@ public theorem TorusSmoothForm.wedge_smul_right {k l : ℕ} (z : ℂ) (a : Torus
   apply TorusSmoothForm.ext_of_lift
   funext x
   simp only [TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_smul, Pi.smul_apply,
-    wedgeCovector_complex_smul_right]
+    wedgeCovector_csmul_right]
 
 public theorem TorusSmoothForm.wedge_mem_pure {k₁ k₂ p₁ p₂ : ℕ}
     {a : TorusSmoothForm L k₁} {b : TorusSmoothForm L k₂}
@@ -1142,6 +1101,20 @@ public theorem torusDeRhamCup_class (k l : ℕ) (c₁ : Alt k E) (c₂ : Alt l E
   congr 1
   apply Subtype.ext
   exact TorusSmoothForm.wedge_constant L c₁ c₂
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- The native smooth de Rham cup product computed using the unique
+translation-invariant representatives of both classes. -/
+public theorem torusDeRhamCup_eq_equiv [IsZLattice ℝ L] (k l : ℕ)
+    (a : TorusDeRhamCohomology L k) (b : TorusDeRhamCohomology L l) :
+    torusDeRhamCup L k l a b =
+      torusDeRhamEquiv L (k + l)
+        (wedgeCovector ((torusDeRhamEquiv L k).symm a) ((torusDeRhamEquiv L l).symm b)) := by
+  obtain ⟨u, rfl⟩ := (torusDeRhamEquiv L k).surjective a
+  obtain ⟨v, rfl⟩ := (torusDeRhamEquiv L l).surjective b
+  rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply,
+    torusDeRhamEquiv_apply, torusDeRhamEquiv_apply, torusDeRhamEquiv_apply,
+    torusDeRhamCup_class]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 @[simp]

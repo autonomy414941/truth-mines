@@ -104,7 +104,7 @@ structure Expansion (s : Finset ℝ) (h b : ℝ) (F : ℝ → Mat) where
     affine b x i j + (∑ a ∈ s, R a i j/(x-a)) + D i j/x^2
 
 theorem EndData.expand {A B : Side} {h u v : ℝ} {F G : ℝ → Mat}
-    (p : EndData A h B F G u v) (hz : h ∈ B.sites) :
+    {α : ℝ} (p : EndData A h B F G u v α) (hz : h ∈ B.sites) :
     Nonempty (Expansion (A.poles h B) h A.offset F) := by
   have ht (i j : Fin 3) :=
     ((p.rational i j).sub (Clears.part _ _ _ i j)).fractions

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.Statement
+public import TruthMines.Core.RingTheory.LocalHomological.Betti
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Order.Filter.ENNReal
 public import Mathlib.Order.LiminfLimsup
@@ -11,7 +11,7 @@ public import Mathlib.Data.Set.Card
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
 open CategoryTheory Filter
-open LocalBettiGrowth
+open TruthMines.Core.RingTheory.LocalHomological
 open scoped ENNReal
 
 universe u

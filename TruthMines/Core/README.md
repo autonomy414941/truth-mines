@@ -30,6 +30,8 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
 * **Special functions & radial kernels**: [BesselKernels](Analysis/BesselKernels.lean) ($J_n, \Omega_4$), [BesselEnvelopes](Analysis/BesselEnvelopes.lean) (WKB / Pohlke decay), [HarmonicTensors](Analysis/HarmonicTensors.lean) (Gegenbauer PSD features), [BetaIntegral](Analysis/BetaIntegral.lean), [RadialDecay](Analysis/RadialDecay.lean), [CompactTests](Analysis/CompactTests.lean) (directional IBP)
+* [MatrixSmoothness/](Analysis/MatrixSmoothness/README.md) — componentwise determinants and nonsingular inverse entries, in normed and manifold charts
+* **Local vanishing and Taylor estimates**: [VanishingOrder](Analysis/VanishingOrder.lean) (native Big-O powers, radial and Euler bounds), [FlatTaylor](Analysis/FlatTaylor.lean) (zero jets and quantitative Taylor estimates)
 * **Optimal transport & inequalities**: [TransportDual](Analysis/TransportDual.lean), [TransportGauge](Analysis/TransportGauge.lean), [TransportPlans](Analysis/TransportPlans.lean), [ReverseMinkowski](Analysis/ReverseMinkowski.lean), [WeightedVariance](Analysis/WeightedVariance.lean), [ExponentialGap](Analysis/ExponentialGap.lean) *(Apache-2.0)*
 
 ### Automata
@@ -93,6 +95,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### MeasureTheory
 
 * [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, block and explicit single-link heat-bath, spin dual, Wilson flow, Dobrushin
+* **Integration**: [CompactKernelDerivative](MeasureTheory/CompactKernelDerivative.lean) *(Apache-2.0; extracted from existing sphere-moment library)* — compact parameter differentiation with integrable signed weights.
 * **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [HaarAutomorphism](MeasureTheory/HaarAutomorphism.lean) (involutive group automorphisms preserve Haar), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [GeneralWeilIntegration](MeasureTheory/GeneralWeilIntegration.lean) (closed unimodular-subgroup Weil quotients), [WeilDoubleCoset](MeasureTheory/WeilDoubleCoset.lean) (supported compact-open double-coset masses), [WeilTransport](MeasureTheory/WeilTransport.lean) (exact conjugation and Haar transport), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
 
 ### NumberTheory

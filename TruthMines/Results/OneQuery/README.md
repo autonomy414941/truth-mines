@@ -1,6 +1,6 @@
 # Relative two-query collapse and strict one-bit advice
 
-The target is [Buhrman and Fortnow, *Two Queries*, Section 6](https://lance.fortnow.com/papers/files/queries.pdf#page=9), Questions 3 and 1 in relativized worlds. See [the argument and references](../../../one-query/Proof.md). The main theorem is [`twoQueries`](Solution.lean) (specified as `Claim.twoQueries` in [Statement.lean](Statement.lean)).
+The target is [Buhrman and Fortnow, *Two Queries*, Section 6](https://lance.fortnow.com/papers/files/queries.pdf#page=9), Questions 3 and 1 in relativized worlds. See [the argument and references](Proof.md). The main theorem is [`twoQueries`](Solution.lean) (specified as `Claim.twoQueries` in [Statement.lean](Statement.lean)).
 
 ## Checked statement
 
@@ -21,7 +21,7 @@ All the following conclusions share the single hypothesis `TwoToOne A` at the sa
 | [Select](Select.lean), [Records](Records.lean), [Strict](Strict.lean) | Select a canonical gap with a presence flag. If records for all its bits cannot be supplied, the same tape usually works for every input. A separate decoder verifies the guard of the one-sided test. |
 | [Certified](Certified.lean), [Moment](Moment.lean), [BoundedError](BoundedError.lean) | Eliminate the certificate under a BPP inclusion and prove bounded error lies in PH by a shift argument using integer moments. |
 
-The [manuscript](../../../one-query/Proof.md) uses a complete circuit language and padding for readability. In Lean, `decoder` takes two arbitrary NP tests at the same scale, with independent input and witness shapes. This permits a direct application to the desired target and removes all size comparisons between the different encodings. The selected advice may be any fixed canonical choice. Lean prefers a set bit if the current prefix admits such an extension. The manuscript uses the lexicographically first gap. Only uniqueness, PH definability and validity matter.
+The [manuscript](Proof.md) uses a complete circuit language and padding for readability. In Lean, `decoder` takes two arbitrary NP tests at the same scale, with independent input and witness shapes. This permits a direct application to the desired target and removes all size comparisons between the different encodings. The selected advice may be any fixed canonical choice. Lean prefers a set bit if the current prefix admits such an extension. The manuscript uses the lexicographically first gap. Only uniqueness, PH definability and validity matter.
 
 ## Program model
 

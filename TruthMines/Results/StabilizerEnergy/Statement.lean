@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.InformationTheory.FiniteEntropy
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.BinaryWeyl
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -23,34 +24,16 @@ open Finset TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
 namespace TruthMines.Results.StabilizerEnergy
+
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
 noncomputable section
 
-abbrev Bits (n : ℕ) := Fin n → ZMod 2
-abbrev Word (n : ℕ) := Bits n × Bits n
 abbrev Block (n : ℕ) := AddSubgroup (Word n)
-abbrev Vec (n : ℕ) := EuclideanSpace ℂ (Bits n)
-abbrev Op (n : ℕ) := Module.End ℂ (Vec n)
 
 variable {n m : ℕ}
 
-def pairing (a b : Bits n) : ZMod 2 := ∑ j, a j * b j
-
 /-- Symplectic orthogonality. -/
-def Compatible (p q : Word n) : Prop := pairing p.2 q.1 = pairing q.2 p.1
-
-/-- The real representative Z^b X^a. The phase of the representative
-does not affect its eigenspaces. -/
-def pauli (p : Word n) : Op n where
-  toFun v := WithLp.toLp 2 fun x =>
-    (if pairing p.2 x = 0 then (1 : ℂ) else -1) * v (x + p.1)
-  map_add' v w := by
-    apply PiLp.ext
-    intro x
-    exact mul_add _ _ _
-  map_smul' c v := by
-    apply PiLp.ext
-    intro x
-    exact mul_left_comm _ c _
+def Compatible (p q : Word n) : Prop := dotProduct p.2 q.1 = dotProduct q.2 p.1
 
 /-- Joint unit eigenvector of a maximal commuting Pauli system. -/
 def Stabilizer (v : Vec n) : Prop :=

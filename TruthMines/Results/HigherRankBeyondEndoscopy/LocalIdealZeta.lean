@@ -24,6 +24,8 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
 
@@ -33,28 +35,10 @@ open scoped BigOperators Classical Polynomial
 def geomStepSeries (j : ℕ) : PowerSeries ℂ :=
   PowerSeries.mk (fun k => if j ∣ k then (1 : ℂ) else 0)
 
-private lemma coeff_X_pow_mul_series (j k : ℕ) (G : PowerSeries ℂ) :
-    PowerSeries.coeff k ((PowerSeries.X : PowerSeries ℂ) ^ j * G) =
-      if j ≤ k then PowerSeries.coeff (k - j) G else 0 := by
-  induction j generalizing k with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', mul_assoc]
-    cases k with
-    | zero =>
-      simp [PowerSeries.coeff_zero_eq_constantCoeff]
-    | succ k =>
-      rw [PowerSeries.coeff_succ_X_mul, ih k]
-      by_cases hmk : m ≤ k
-      · have h1 : m + 1 ≤ k + 1 := by omega
-        simp only [hmk, h1, ↓reduceIte, Nat.succ_sub_succ_eq_sub]
-      · have h1 : ¬ m + 1 ≤ k + 1 := by omega
-        simp only [hmk, h1, ↓reduceIte]
-
 theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
     (1 - (PowerSeries.X : PowerSeries ℂ) ^ j) * geomStepSeries j = 1 := by
   ext k
-  rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul_series]
+  rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
   cases k with
   | zero =>
     have hnot : ¬ j ≤ 0 := by omega
@@ -436,7 +420,7 @@ private lemma hasSum_one_sub_X_pow_mul (F : PowerSeries ℂ) {x S : ℂ} (j : �
         PowerSeries.coeff k F * x ^ k -
           (if j ≤ k then x ^ j * (PowerSeries.coeff (k - j) F * x ^ (k - j)) else 0) := by
     intro k
-    rw [sub_mul, one_mul, map_sub, sub_mul, coeff_X_pow_mul_series]
+    rw [sub_mul, one_mul, map_sub, sub_mul, PowerSeries.coeff_X_pow_mul']
     congr 1
     split_ifs with hjk
     · calc

@@ -14,14 +14,14 @@ namespace TruthMines.Results.StabilizerBarrier
 
 open Finset
 open scoped InnerProductSpace Classical ComplexConjugate
-open TruthMines.Results.StabilizerEnergy
-  (spin pauli Compatible spin_move spin_apply phase pairing)
+open TruthMines.Results.StabilizerEnergy (Compatible)
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl (spin pauli spin_move spin_apply phase phase_ne)
 
 variable {n m : ℕ} {Ω : Type} [Fintype Ω]
 
 theorem disjoint_word {S T : Wires n} (h : Disjoint S T) {p q : Label n}
     (hp : p ∈ supported S) (hq : q ∈ supported T) : Compatible p q := by
-  unfold Compatible pairing
+  unfold Compatible dotProduct
   refine sum_congr rfl fun i _ => ?_
   by_cases hi : i ∈ S
   · obtain ⟨hx,hz⟩ := hq i (Finset.disjoint_left.mp h hi)
@@ -30,7 +30,7 @@ theorem disjoint_word {S T : Wires n} (h : Disjoint S T) {p q : Label n}
     simp [hx,hz]
 
 theorem spin_commutes {S T : Wires n} (h : Disjoint S T) {p : Label n}
-    (hp : p ∈ supported S) {A : StabilizerEnergy.Op n} (ha : A ∈ onWires T) :
+    (hp : p ∈ supported S) {A : TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Op n} (ha : A ∈ onWires T) :
     Commute (spin p) A := by
   unfold onWires at ha
   induction ha using Submodule.span_induction with
@@ -49,7 +49,7 @@ theorem spin_commutes {S T : Wires n} (h : Disjoint S T) {p : Label n}
     rw [Module.End.mul_apply,Module.End.mul_apply,LinearMap.smul_apply,
       LinearMap.smul_apply,map_smul,← Module.End.mul_apply,hb.eq,Module.End.mul_apply]
 
-theorem in_frame (V : Input n ≃ₗᵢ[ℂ] Vec Ω) {S : Wires n} {A : StabilizerEnergy.Op n}
+theorem in_frame (V : Input n ≃ₗᵢ[ℂ] Vec Ω) {S : Wires n} {A : TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Op n}
     (ha : A ∈ onWires S) :
     through V A ∈ Submodule.span ℂ ((qubits V).W '' supported S) := by
   unfold onWires at ha

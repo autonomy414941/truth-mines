@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.StabilizerBarrier.Character
+public import TruthMines.Results.StabilizerBarrier.System
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.BinaryWeylComparison
 import Mathlib.Tactic.Ring
 
 /-!
@@ -15,9 +16,9 @@ namespace TruthMines.Results.StabilizerBarrier
 
 open Finset
 open scoped InnerProductSpace Classical ComplexConjugate
-open TruthMines.Results.StabilizerEnergy
-  (Stabilizer spin Definite pauli Compatible spin_inner spin_sq spin_flip spin_commute
-   spin_apply phase)
+open TruthMines.Results.StabilizerEnergy (Stabilizer Compatible)
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl (spin Definite pauli spin_inner spin_sq spin_flip spin_commute
+  spin_apply phase spin_link)
 
 variable {n : ℕ} {Ω Λ Γ : Type} [Fintype Ω] [Fintype Λ] [Fintype Γ]
 

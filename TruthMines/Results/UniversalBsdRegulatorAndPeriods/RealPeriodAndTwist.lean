@@ -1,7 +1,10 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
+
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.Statement.Defs
-public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
+public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PeriodScaling
 
@@ -18,7 +21,7 @@ Develops the archimedean period layer for arbitrary elliptic curves `W : Weierst
   `Ω_{E/ℚ}` when `W` is a global minimal Weierstrass model).
 * `realPeriod_variableChange`: exact scaling `realPeriod (C • W) = |((C.u : ℚ) : ℝ)| * realPeriod W`
   under any `C : VariableChange ℚ`.
-* `exists_real_tate_uniformization_params_all`: removes the `A ≠ 0` and `B ≠ 0` (`j ∉ {0, 1728}`)
+* The shared Core `exists_real_tate_uniformization_params_all` removes the `A ≠ 0` and `B ≠ 0` (`j ∉ {0, 1728}`)
   restrictions from `exists_real_tate_uniformization_params`, establishing real-`q` Tate period
   parameters `(τ, q_r, ω₁)` for **every** integral short Weierstrass elliptic curve
   `y² = x³ + A x + B` (`4 A³ + 27 B² ≠ 0`, including CM curves with `j = 0` and `j = 1728`).
@@ -39,6 +42,9 @@ open UpperHalfPlane hiding I
 open ModularForm EisensteinSeries SlashInvariantForm SlashInvariantFormClass
 open scoped Real Topology Matrix ModularGroup MatrixGroups ModularForm
 open TruthMines.Results.MultiplicativeBsdRegulator
+open TruthMines.Core.NumberTheory.EllipticArithmetic
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.UniversalBsdRegulatorAndPeriods
 
@@ -78,324 +84,6 @@ theorem realPeriod_variableChange (C : VariableChange ℚ) (W : WeierstrassCurve
   simpa [φ, B, VariableChange.map, realPeriod, realPosLocus, realCubic,
     WeierstrassCurve.Ψ₂Sq] using h
 
-/-! ## Section 2: Complete Real-`q` Tate Period Existence for All `A, B ∈ ℤ` (`4 A³ + 27 B² ≠ 0`) -/
-
-/-- Order-`3` element `M₃ = !![0, -1; 1, -1] ∈ SL(2, ℤ)` fixing `1/2 + i √3 / 2`. -/
-def orderThreeSL2 : SL(2, ℤ) :=
-  ⟨!![0, -1; 1, -1], by decide⟩
-
-theorem orderThreeSL2_fix_rho :
-    orderThreeSL2 • tauNegRay (Real.sqrt 3 / 2) (by positivity) =
-      tauNegRay (Real.sqrt 3 / 2) (by positivity) := by
-  set tPos : ℝ := Real.sqrt 3 / 2
-  ext
-  rw [UpperHalfPlane.specialLinearGroup_apply]
-  have ha : (orderThreeSL2.1 0 0 : ℝ) = 0 := by simp [orderThreeSL2]
-  have hb : (orderThreeSL2.1 0 1 : ℝ) = -1 := by simp [orderThreeSL2]
-  have hc : (orderThreeSL2.1 1 0 : ℝ) = 1 := by simp [orderThreeSL2]
-  have hd : (orderThreeSL2.1 1 1 : ℝ) = -1 := by simp [orderThreeSL2]
-  change (((orderThreeSL2.1 0 0 : ℝ) : ℂ) * ((1 / 2 : ℂ) + I * (tPos : ℂ)) +
-      ((orderThreeSL2.1 0 1 : ℝ) : ℂ)) /
-    (((orderThreeSL2.1 1 0 : ℝ) : ℂ) * ((1 / 2 : ℂ) + I * (tPos : ℂ)) +
-      ((orderThreeSL2.1 1 1 : ℝ) : ℂ)) =
-    (1 / 2 : ℂ) + I * (tPos : ℂ)
-  rw [ha, hb, hc, hd]
-  have hsq3 : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by
-    have hr : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-    exact_mod_cast hr
-  have ht_sq : (tPos : ℂ) ^ 2 = (3 / 4 : ℂ) := by
-    dsimp [tPos]
-    push_cast
-    rw [div_pow, hsq3]
-    norm_num
-  have htPos_pos : 0 < tPos := by dsimp [tPos]; positivity
-  have hden : ((1 : ℝ) : ℂ) * ((1 / 2 : ℂ) + I * (tPos : ℂ)) + ((-1 : ℝ) : ℂ) ≠ 0 := by
-    have hsimp : ((1 : ℝ) : ℂ) * ((1 / 2 : ℂ) + I * (tPos : ℂ)) + ((-1 : ℝ) : ℂ) =
-        (-1 / 2 : ℂ) + I * (tPos : ℂ) := by push_cast; ring
-    rw [hsimp]
-    intro h0
-    have him := congrArg Complex.im h0
-    simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.zero_im] at him
-    norm_num at him
-    linarith
-  rw [div_eq_iff hden]
-  push_cast
-  calc 0 * ((1 / 2 : ℂ) + I * (tPos : ℂ)) + -1
-      = (-1 / 4 : ℂ) - (3 / 4 : ℂ) := by norm_num
-    _ = (-1 / 4 : ℂ) - (tPos : ℂ) ^ 2 := by rw [ht_sq]
-    _ = (-1 / 4 : ℂ) + (I ^ 2) * (tPos : ℂ) ^ 2 := by rw [Complex.I_sq]; ring
-    _ = ((1 / 2 : ℂ) + I * (tPos : ℂ)) * (1 * ((1 / 2 : ℂ) + I * (tPos : ℂ)) + -1) := by ring
-
-/-- **Unrestricted Real-`q` Tate Period Existence (`j ∈ ℚ` arbitrary, including `j = 0, 1728`)**:
-For **every** `A, B : ℤ` with `4 A³ + 27 B² ≠ 0` (including `A = 0` and `B = 0`), there exist
-`τ : ℍ`, `q_r : ℝ` (`0 < |q_r| < 1`, `cexp (2 π i τ) = q_r`), and `ω₁ : ℝ` (`0 < ω₁`) such that
-for `λ = 2 π i / ω₁`,
-`λ ^ 4 * tateShortA (q_r : ℂ) = (A : ℂ)` and `λ ^ 6 * tateShortB (q_r : ℂ) = (B : ℂ)`. -/
-theorem exists_real_tate_uniformization_params_all (A B : ℤ)
-    (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) :
-    ∃ (τ : ℍ) (q_r ω₁ : ℝ),
-      0 < |q_r| ∧ |q_r| < 1 ∧ 0 < ω₁ ∧
-      cexp (2 * Real.pi * I * (τ : ℂ)) = (q_r : ℂ) ∧
-      ((2 * Real.pi * I / (ω₁ : ℂ)) ^ 4) * tateShortA (q_r : ℂ) = (A : ℂ) ∧
-      ((2 * Real.pi * I / (ω₁ : ℂ)) ^ 6) * tateShortB (q_r : ℂ) = (B : ℂ) := by
-  by_cases hA : A = 0
-  · -- `A = 0` (`j = 0`, `B ≠ 0`): use `τPos = 1/2 + i √3/2` and `τNeg = 1/2 + i/(2√3)` on `tauNegRay`.
-    have hB : B ≠ 0 := by
-      intro hB0; apply hΔ; rw [hA, hB0]; norm_num
-    have hB_r : (B : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hB
-    let tPos : ℝ := Real.sqrt 3 / 2
-    have htPos : 0 < tPos := by dsimp [tPos]; positivity
-    let τPos : ℍ := tauNegRay tPos htPos
-    let tNeg : ℝ := (4 * tPos)⁻¹
-    have htNeg : 0 < tNeg := inv_pos.mpr (by positivity)
-    let τNeg : ℍ := tauNegRay tNeg htNeg
-    have hslash : ∀ {k : ℤ} (F : ModularForm 𝒮ℒ k) (γ : SL(2, ℤ)) (z : ℍ),
-        F (γ • z) = ((γ 1 0 : ℂ) * (z : ℂ) + (γ 1 1 : ℂ)) ^ k * F z :=
-      fun F γ z ↦ (slash_action_eq'_iff _ (⇑F) γ z).mp (congrFun (F.slash_action_eq' _ ⟨γ, rfl⟩) z)
-    have hE4_pos0 : E₄ τPos = 0 := by
-      have he := hslash E₄ orderThreeSL2 τPos
-      rw [show orderThreeSL2 • τPos = τPos from orderThreeSL2_fix_rho] at he
-      have hc : (orderThreeSL2 1 0 : ℂ) = 1 := by simp [orderThreeSL2]
-      have hd : (orderThreeSL2 1 1 : ℂ) = -1 := by simp [orderThreeSL2]
-      rw [hc, hd] at he
-      set w : ℂ := 1 * (τPos : ℂ) + (-1 : ℂ)
-      have hw_val : w = (-1 / 2 : ℂ) + I * (tPos : ℂ) := by
-        dsimp [w, τPos, tauNegRay]; ring
-      have hsq3 : (Real.sqrt 3 : ℂ) ^ 2 = 3 := by
-        have hr : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-        exact_mod_cast hr
-      have ht_sq : (tPos : ℂ) ^ 2 = (3 / 4 : ℂ) := by
-        dsimp [tPos]; push_cast; rw [div_pow, hsq3]; norm_num
-      have hw3 : w ^ 3 = 1 := by
-        rw [hw_val]
-        calc ((-1 / 2 : ℂ) + I * (tPos : ℂ)) ^ 3
-            = -1 / 8 + (3 / 4 : ℂ) * I * (tPos : ℂ) -
-                (3 / 2 : ℂ) * (I ^ 2) * (tPos : ℂ) ^ 2 +
-                (I ^ 2) * I * ((tPos : ℂ) ^ 2 * (tPos : ℂ)) := by ring
-          _ = 1 := by rw [Complex.I_sq, ht_sq]; ring
-      have hw4 : w ^ (4 : ℤ) = w := by
-        rw [zpow_ofNat]
-        calc w ^ 4 = w ^ 3 * w := by ring
-          _ = w := by rw [hw3, one_mul]
-      rw [hw4] at he
-      have hw_ne1 : w - 1 ≠ 0 := by
-        intro h0
-        have hre := congrArg Complex.re h0
-        rw [hw_val] at hre
-        simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im,
-          Complex.ofReal_re, Complex.ofReal_im, Complex.one_re] at hre
-        norm_num at hre
-      have hmul0 : (w - 1) * E₄ τPos = 0 := by linear_combination -he
-      exact (mul_eq_zero.mp hmul0).resolve_left hw_ne1
-    have hM2 := halfLineSL2_tauNegRay tPos htPos
-    have hE4_neg0 : E₄ τNeg = 0 := by
-      have he := hslash E₄ halfLineSL2 τPos
-      rw [hM2, hE4_pos0, mul_zero] at he
-      exact he
-    have hE6_neg_rel : (E₆ τNeg).re = -64 * tPos ^ 6 * (E₆ τPos).re := by
-      have he := hslash E₆ halfLineSL2 τPos
-      rw [hM2] at he
-      have hc : (halfLineSL2 1 0 : ℂ) = 2 := by simp [halfLineSL2]
-      have hd : (halfLineSL2 1 1 : ℂ) = -1 := by simp [halfLineSL2]
-      have hlin : (halfLineSL2 1 0 : ℂ) * (τPos : ℂ) + (halfLineSL2 1 1 : ℂ) = 2 * I * (tPos : ℂ) := by
-        rw [hc, hd]; change (2 : ℂ) * ((1 / 2 : ℂ) + I * (tPos : ℂ)) + (-1 : ℂ) = 2 * I * (tPos : ℂ); ring
-      rw [hlin] at he
-      have hp6 : (2 * I * (tPos : ℂ)) ^ (6 : ℤ) = ((-64 * tPos ^ 6 : ℝ) : ℂ) := by
-        rw [zpow_ofNat]; push_cast
-        have hI6 : I ^ 6 = -1 := by
-          calc I ^ 6 = I ^ 4 * I ^ 2 := by ring
-            _ = -1 := by rw [Complex.I_pow_four, Complex.I_sq]; ring
-        linear_combination (64 : ℂ) * (tPos : ℂ) ^ 6 * hI6
-      rw [hp6] at he
-      have hq_abs : ∀ {t : ℝ}, 0 < t → |-Real.exp (-2 * Real.pi * t)| < 1 ∧
-          -Real.exp (-2 * Real.pi * t) ≠ 0 := by
-        intro t ht
-        rw [abs_neg, abs_of_pos (Real.exp_pos _)]
-        exact ⟨Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos]),
-          neg_ne_zero.mpr (Real.exp_ne_zero _)⟩
-      obtain ⟨_, hE6_re, _, _, _, _⟩ := real_E4_E6_discriminant_of_real_q τPos
-        (cexp_tauNegRay tPos htPos) (hq_abs htPos).1 (hq_abs htPos).2
-      rw [hE6_re] at he
-      have he_cast : E₆ τNeg = (((-64 * tPos ^ 6 * (E₆ τPos).re : ℝ)) : ℂ) := by
-        rw [he]; norm_cast
-      exact Complex.ofReal_injective ((real_E4_E6_discriminant_of_real_q τNeg
-        (cexp_tauNegRay tNeg htNeg) (hq_abs htNeg).1 (hq_abs htNeg).2).2.1.symm.trans he_cast)
-    have hq_neg_props : ∀ {t : ℝ} (ht : 0 < t),
-        0 < |-Real.exp (-2 * Real.pi * t)| ∧ |-Real.exp (-2 * Real.pi * t)| < 1 ∧
-        -Real.exp (-2 * Real.pi * t) < 0 := by
-      intro t ht
-      rw [abs_neg, abs_of_pos (Real.exp_pos _)]
-      exact ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos]),
-        neg_lt_zero.mpr (Real.exp_pos _)⟩
-    have hE6_pos_ne0 : (E₆ τPos).re ≠ 0 := by
-      obtain ⟨_, _, hΔ_re, hΔ_rel, _, _⟩ := real_E4_E6_discriminant_of_real_q τPos
-        (cexp_tauNegRay tPos htPos) (hq_neg_props htPos).2.1 (hq_neg_props htPos).2.2.ne
-      intro h0
-      have hE4_re0 : (E₄ τPos).re = 0 := by rw [hE4_pos0]; simp
-      rw [hE4_re0, h0] at hΔ_rel
-      norm_num at hΔ_rel
-      apply ModularForm.discriminant_ne_zero τPos
-      rw [hΔ_re, hΔ_rel, Complex.ofReal_zero]
-    have hex_τ : ∃ (τ : ℍ) (q_r : ℝ),
-        0 < |q_r| ∧ |q_r| < 1 ∧ cexp (2 * Real.pi * I * (τ : ℂ)) = (q_r : ℂ) ∧
-        E₄ τ = 0 ∧ 0 < -(E₆ τ).re * (B : ℝ) := by
-      rcases lt_or_gt_of_ne (mul_ne_zero (neg_ne_zero.mpr hE6_pos_ne0) hB_r) with hneg | hpos
-      · refine ⟨τNeg, -Real.exp (-2 * Real.pi * tNeg), (hq_neg_props htNeg).1, (hq_neg_props htNeg).2.1,
-          cexp_tauNegRay tNeg htNeg, hE4_neg0, ?_⟩
-        rw [hE6_neg_rel]
-        have ht6 : 0 < 64 * tPos ^ 6 := by positivity
-        nlinarith
-      · exact ⟨τPos, -Real.exp (-2 * Real.pi * tPos), (hq_neg_props htPos).1, (hq_neg_props htPos).2.1,
-          cexp_tauNegRay tPos htPos, hE4_pos0, hpos⟩
-    obtain ⟨τ, q_r, hq0, hq1, hq_eq, hE4_0, hE6B_pos⟩ := hex_τ
-    obtain ⟨_, hE6_re, _, _, _, _⟩ :=
-      real_E4_E6_discriminant_of_real_q τ hq_eq hq1 (abs_pos.mp hq0)
-    have hratio_pos : 0 < -(E₆ τ).re / (864 * (B : ℝ)) := by
-      have h1 : 0 < (-(E₆ τ).re * (B : ℝ)) / (864 * (B : ℝ) ^ 2) :=
-        div_pos hE6B_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero hB_r))
-      convert h1 using 1; field_simp [hB_r]
-    set r₀ : ℝ := (-(E₆ τ).re / (864 * (B : ℝ))) ^ ((1 / 6 : ℝ))
-    have hr₀_pos : 0 < r₀ := Real.rpow_pos_of_pos hratio_pos _
-    have hr₀_pow6 : r₀ ^ 6 = -(E₆ τ).re / (864 * (B : ℝ)) := by
-      dsimp [r₀]; rw [← Real.rpow_natCast, ← Real.rpow_mul hratio_pos.le]; norm_num
-    set ω₁ : ℝ := 2 * Real.pi * r₀
-    have hω₁_pos : 0 < ω₁ := mul_pos (mul_pos two_pos Real.pi_pos) hr₀_pos
-    have hlam_base : 2 * (Real.pi : ℂ) * I / (ω₁ : ℂ) = I / (r₀ : ℂ) := by
-      dsimp [ω₁]
-      have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-      have hr0c : (r₀ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr₀_pos.ne'
-      push_cast; field_simp [hpi, hr0c]
-    refine ⟨τ, q_r, ω₁, hq0, hq1, hω₁_pos, hq_eq, ?_, ?_⟩
-    · rw [← hq_eq, (E4_eq_tateE4_and_tateShortA τ).2, hE4_0, hA]; simp
-    · rw [← hq_eq, (E6_eq_tateE6_and_tateShortB τ).2, hE6_re]
-      have hlam6 : (2 * (Real.pi : ℂ) * I / (ω₁ : ℂ)) ^ 6 = ((-(r₀ ^ 6)⁻¹ : ℝ) : ℂ) := by
-        rw [hlam_base, div_pow]
-        have hI6 : I ^ 6 = -1 := by
-          calc I ^ 6 = I ^ 4 * I ^ 2 := by ring
-            _ = -1 := by rw [Complex.I_pow_four, Complex.I_sq]; ring
-        rw [hI6]; push_cast; ring
-      rw [hlam6]
-      have hE6_ne0 : (E₆ τ).re ≠ 0 := fun h0 ↦ by simp [h0] at hE6B_pos
-      have hB_calc : (-(r₀ ^ 6)⁻¹ : ℝ) * ((E₆ τ).re / 864) = (B : ℝ) := by
-        rw [hr₀_pow6]; field_simp [hB_r, hE6_ne0]
-      have hc : ((-(r₀ ^ 6)⁻¹ : ℝ) : ℂ) * (((E₆ τ).re : ℂ) / 864) =
-          (((-(r₀ ^ 6)⁻¹ : ℝ) * ((E₆ τ).re / 864) : ℝ) : ℂ) := by push_cast; ring
-      rw [hc, hB_calc]; norm_cast
-  · by_cases hB : B = 0
-    · -- `B = 0` (`j = 1728`, `A ≠ 0`): use `tauPosRay 1` (`A < 0`) or `tauNegRay (1/2)` (`A > 0`).
-      have hA_r : (A : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hA
-      have hslash : ∀ {k : ℤ} (F : ModularForm 𝒮ℒ k) (γ : SL(2, ℤ)) (z : ℍ),
-          F (γ • z) = ((γ 1 0 : ℂ) * (z : ℂ) + (γ 1 1 : ℂ)) ^ k * F z :=
-        fun F γ z ↦ (slash_action_eq'_iff _ (⇑F) γ z).mp (congrFun (F.slash_action_eq' _ ⟨γ, rfl⟩) z)
-      have hI6 : I ^ (6 : ℤ) = -1 := by
-        rw [zpow_ofNat]
-        calc I ^ 6 = I ^ 4 * I ^ 2 := by ring
-          _ = -1 := by rw [Complex.I_pow_four, Complex.I_sq]; ring
-      have hex_τ : ∃ (τ : ℍ) (q_r : ℝ),
-          0 < |q_r| ∧ |q_r| < 1 ∧ cexp (2 * Real.pi * I * (τ : ℂ)) = (q_r : ℂ) ∧
-          E₆ τ = 0 ∧ 0 < -(E₄ τ).re * (A : ℝ) := by
-        rcases lt_or_gt_of_ne hA_r with hA_lt | hA_gt
-        · let τ₁ : ℍ := tauPosRay 1 zero_lt_one
-          let q₁ : ℝ := Real.exp (-2 * Real.pi * 1)
-          have hq₁_pos : 0 < q₁ := Real.exp_pos _
-          have hq₁_lt1 : |q₁| < 1 := by
-            rw [abs_of_pos hq₁_pos]
-            exact Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos])
-          have hE6_1 : E₆ τ₁ = 0 := by
-            have he := hslash E₆ ModularGroup.S τ₁
-            have hS1 : ModularGroup.S • τ₁ = τ₁ := by
-              have hs := modular_S_tauPosRay 1 zero_lt_one
-              have hinv : tauPosRay (1 : ℝ)⁻¹ (inv_pos.mpr zero_lt_one) = τ₁ := by
-                ext; simp [τ₁, tauPosRay]
-              exact hs.trans hinv
-            rw [hS1] at he
-            have hlin : (ModularGroup.S 1 0 : ℂ) * (τ₁ : ℂ) + (ModularGroup.S 1 1 : ℂ) = I := by
-              simp [ModularGroup.S, τ₁, tauPosRay]
-            rw [hlin, hI6] at he
-            linear_combination (1 / 2 : ℂ) * he
-          obtain ⟨_, _, _, hΔ_rel, hΔ_pos, _⟩ := real_E4_E6_discriminant_of_real_q τ₁
-            (cexp_tauPosRay 1 zero_lt_one) hq₁_lt1 hq₁_pos.ne'
-          have hE6_re0 : (E₆ τ₁).re = 0 := by rw [hE6_1]; simp
-          have hΔ1_pos : 0 < (ModularForm.discriminant τ₁).re := hΔ_pos hq₁_pos
-          rw [hE6_re0] at hΔ_rel
-          have hcube_pos : 0 < (E₄ τ₁).re ^ 3 := by linarith
-          have hE4_pos : 0 < (E₄ τ₁).re := by
-            by_contra hnot
-            have hle : (E₄ τ₁).re ≤ 0 := not_lt.mp hnot
-            have : (E₄ τ₁).re ^ 3 ≤ 0 := Odd.pow_nonpos (by decide) hle
-            linarith
-          exact ⟨τ₁, q₁, by rwa [abs_of_pos hq₁_pos], hq₁_lt1, cexp_tauPosRay 1 zero_lt_one,
-            hE6_1, by nlinarith⟩
-        · let τ₂ : ℍ := tauNegRay (1 / 2) (by norm_num)
-          let q₂ : ℝ := -Real.exp (-2 * Real.pi * (1 / 2))
-          have hq₂_neg : q₂ < 0 := neg_lt_zero.mpr (Real.exp_pos _)
-          have hq₂_abs0 : 0 < |q₂| := abs_pos.mpr hq₂_neg.ne
-          have hq₂_lt1 : |q₂| < 1 := by
-            dsimp [q₂]; rw [abs_neg, abs_of_pos (Real.exp_pos _)]
-            exact Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos])
-          have hE6_2 : E₆ τ₂ = 0 := by
-            have he := hslash E₆ halfLineSL2 τ₂
-            have hM2 : halfLineSL2 • τ₂ = τ₂ := by
-              have hm := halfLineSL2_tauNegRay (1 / 2) (by norm_num)
-              have hsame : tauNegRay ((4 * (1 / 2 : ℝ))⁻¹) (by positivity) = τ₂ := by
-                ext; change (1 / 2 : ℂ) + I * ((((4 * (1 / 2 : ℝ))⁻¹) : ℝ) : ℂ) =
-                  (1 / 2 : ℂ) + I * (((1 / 2 : ℝ) : ℝ) : ℂ)
-                norm_num
-              exact hm.trans hsame
-            rw [hM2] at he
-            have hc : (halfLineSL2 1 0 : ℂ) = 2 := by simp [halfLineSL2]
-            have hd : (halfLineSL2 1 1 : ℂ) = -1 := by simp [halfLineSL2]
-            have hτ₂_coe : (τ₂ : ℂ) = (1 / 2 : ℂ) + I * (((1 / 2 : ℝ) : ℝ) : ℂ) := rfl
-            have hlin : (halfLineSL2 1 0 : ℂ) * (τ₂ : ℂ) + (halfLineSL2 1 1 : ℂ) = I := by
-              rw [hc, hd, hτ₂_coe]; push_cast; ring
-            rw [hlin, hI6] at he
-            linear_combination (1 / 2 : ℂ) * he
-          obtain ⟨_, _, _, hΔ_rel, _, hΔ_neg⟩ := real_E4_E6_discriminant_of_real_q τ₂
-            (cexp_tauNegRay (1 / 2) (by norm_num)) hq₂_lt1 hq₂_neg.ne
-          have hE6_re0 : (E₆ τ₂).re = 0 := by rw [hE6_2]; simp
-          have hΔ2_neg : (ModularForm.discriminant τ₂).re < 0 := hΔ_neg hq₂_neg
-          rw [hE6_re0] at hΔ_rel
-          have hcube_neg : (E₄ τ₂).re ^ 3 < 0 := by linarith
-          have hE4_neg : (E₄ τ₂).re < 0 := by
-            by_contra hnot
-            have hge : 0 ≤ (E₄ τ₂).re := not_lt.mp hnot
-            have : 0 ≤ (E₄ τ₂).re ^ 3 := pow_nonneg hge 3
-            linarith
-          exact ⟨τ₂, q₂, hq₂_abs0, hq₂_lt1, cexp_tauNegRay (1 / 2) (by norm_num),
-            hE6_2, by nlinarith⟩
-      obtain ⟨τ, q_r, hq0, hq1, hq_eq, hE6_0, hE4A_pos⟩ := hex_τ
-      obtain ⟨hE4_re, _, _, _, _, _⟩ :=
-        real_E4_E6_discriminant_of_real_q τ hq_eq hq1 (abs_pos.mp hq0)
-      have hratio_pos : 0 < -(E₄ τ).re / (48 * (A : ℝ)) := by
-        have h1 : 0 < (-(E₄ τ).re * (A : ℝ)) / (48 * (A : ℝ) ^ 2) :=
-          div_pos hE4A_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero hA_r))
-        convert h1 using 1; field_simp [hA_r]
-      set r₀ : ℝ := (-(E₄ τ).re / (48 * (A : ℝ))) ^ ((1 / 4 : ℝ))
-      have hr₀_pos : 0 < r₀ := Real.rpow_pos_of_pos hratio_pos _
-      have hr₀_pow4 : r₀ ^ 4 = -(E₄ τ).re / (48 * (A : ℝ)) := by
-        dsimp [r₀]; rw [← Real.rpow_natCast, ← Real.rpow_mul hratio_pos.le]; norm_num
-      set ω₁ : ℝ := 2 * Real.pi * r₀
-      have hω₁_pos : 0 < ω₁ := mul_pos (mul_pos two_pos Real.pi_pos) hr₀_pos
-      have hlam_base : 2 * (Real.pi : ℂ) * I / (ω₁ : ℂ) = I / (r₀ : ℂ) := by
-        dsimp [ω₁]
-        have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-        have hr0c : (r₀ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr₀_pos.ne'
-        push_cast; field_simp [hpi, hr0c]
-      refine ⟨τ, q_r, ω₁, hq0, hq1, hω₁_pos, hq_eq, ?_, ?_⟩
-      · rw [← hq_eq, (E4_eq_tateE4_and_tateShortA τ).2, hE4_re]
-        have hlam4 : (2 * (Real.pi : ℂ) * I / (ω₁ : ℂ)) ^ 4 = (((r₀ ^ 4)⁻¹ : ℝ) : ℂ) := by
-          rw [hlam_base, div_pow, Complex.I_pow_four]; push_cast; ring
-        rw [hlam4]
-        have hE4_ne0 : (E₄ τ).re ≠ 0 := fun h0 ↦ by simp [h0] at hE4A_pos
-        have hA_calc : (r₀ ^ 4)⁻¹ * (-(E₄ τ).re / 48) = (A : ℝ) := by
-          rw [hr₀_pow4]; field_simp [hA_r, hE4_ne0]
-        have hc : (((r₀ ^ 4)⁻¹ : ℝ) : ℂ) * (-((E₄ τ).re : ℂ) / 48) =
-            ((((r₀ ^ 4)⁻¹ : ℝ) * (-(E₄ τ).re / 48) : ℝ) : ℂ) := by push_cast; ring
-        rw [hc, hA_calc]; norm_cast
-      · rw [← hq_eq, (E6_eq_tateE6_and_tateShortB τ).2, hE6_0, hB]; simp
-    · exact exists_real_tate_uniformization_params A B hΔ hA hB
-
 /-! ## Section 3: Exact Evaluation `Ω_E = [E(ℝ) : E(ℝ)⁰] · ω₁` -/
 
 theorem realCubic_shortWeierstrass (A B : ℤ) (x : ℝ) :
@@ -409,12 +97,12 @@ theorem realCubic_shortWeierstrass (A B : ℤ) (x : ℝ) :
 
 private theorem XE_eq_implies_add_or_sub_mem_periodLattice
     {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z w : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hw : w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
+    {z w : ℂ} (hz : z ∉ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
+    (hw : w ∉ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
     (hEq : XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z =
       XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) w) :
-    z + w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) ∨
-      z - w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
+    z + w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) ∨
+      z - w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) := by
   by_contra hnot
   push Not at hnot
   obtain ⟨hadd, hsub⟩ := hnot
@@ -640,7 +328,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       (if 4 * A ^ 3 + 27 * B ^ 2 < 0 then (2 : ℝ) else 1) * ω₁ := by
   let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
+  set Λ := TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
   have hq_ne0 : q_r ≠ 0 := abs_pos.mp hq0
   have hqC1 : ‖(q_r : ℂ)‖ < 1 := by simpa [Complex.norm_real] using hq1
   have hA_τ : scaleLam ω₁ ^ 4 * tateShortA q = (A : ℂ) := by
@@ -769,7 +457,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
     · exact him_half_not_int (by
         have him : (-(z₁ - z₂)).im = ω₁ * (τ : ℂ).im / 2 := by
           dsimp [z₁, z₂]; simp [Complex.div_ofNat_im, Complex.mul_im]
-        exact him) (neg_mem_periodLattice h)
+        exact him) (Λ.neg_mem h)
   have he₁_ne_e₃ : e₁_C ≠ e₃_C := by
     intro heq
     rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ hz₁_not_Λ hz₃_not_Λ heq with h | h
@@ -777,16 +465,16 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
         (by dsimp [z₁, z₃]; simp [Complex.div_ofNat_im, Complex.add_im, Complex.mul_im]) h
     · exact him_half_not_int (by
         dsimp [z₁, z₃]; simp [Complex.div_ofNat_im, Complex.add_im, Complex.mul_im])
-        (neg_mem_periodLattice h)
+        (Λ.neg_mem h)
   have he₂_ne_e₃ : e₂_C ≠ e₃_C := by
     intro heq
     rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ hz₂_not_Λ hz₃_not_Λ heq with h | h
     · have hsub : (z₂ + z₃) - (ω₁ : ℂ) * (τ : ℂ) ∈ Λ :=
-        sub_mem_periodLattice h ⟨0, 1, by simp⟩
+        Λ.sub_mem h ⟨0, 1, by simp⟩
       have heq_z : (z₂ + z₃) - (ω₁ : ℂ) * (τ : ℂ) = z₁ := by dsimp [z₁, z₂, z₃]; ring
       rw [heq_z] at hsub
       exact hz₁_not_Λ hsub
-    · have hneg : z₃ - z₂ ∈ Λ := by simpa using neg_mem_periodLattice h
+    · have hneg : z₃ - z₂ ∈ Λ := by simpa using Λ.neg_mem h
       have heq_z : z₃ - z₂ = z₁ := by dsimp [z₁, z₂, z₃]; ring
       rw [heq_z] at hneg
       exact hz₁_not_Λ hneg
@@ -802,10 +490,10 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
     have hmem_2 : ∀ {u : ℂ}, u ∉ Λ → 2 * u ∈ Λ → XE ω₁ q w = XE ω₁ q u → False := by
       intro u hu h2u hXeq
       rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ hw hu hXeq with h | h
-      · have h1 := sub_mem_periodLattice (add_mem_periodLattice h h) h2u
+      · have h1 := Λ.sub_mem (Λ.add_mem h h) h2u
         have hid : (w + u) + (w + u) - 2 * u = 2 * w := by ring
         rw [hid] at h1; exact h2w h1
-      · have h1 := add_mem_periodLattice (add_mem_periodLattice h h) h2u
+      · have h1 := Λ.add_mem (Λ.add_mem h h) h2u
         have hid : (w - u) + (w - u) + 2 * u = 2 * w := by ring
         rw [hid] at h1; exact h2w h1
     rcases mul_eq_zero.mp hc with h12 | h3
@@ -868,7 +556,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       exact hreal_not_Λ (add_pos ht₁.1 ht₂.1) (by
         rcases lt_or_gt_of_ne hne with hlt | hgt <;> linarith [ht₁.2, ht₂.2]) hadd
     · rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have hneg := neg_mem_periodLattice hsub
+      · have hneg := Λ.neg_mem hsub
         have hc : -((t₁ : ℂ) - (t₂ : ℂ)) = ((t₂ - t₁ : ℝ) : ℂ) := by push_cast; ring
         rw [hc] at hneg
         exact hreal_not_Λ (by linarith) (by linarith [ht₁.1, ht₂.2]) hneg
@@ -1051,7 +739,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       ⟨1 - k_re, 1, by dsimp [z_mid]; push_cast; linear_combination h2c_mid⟩
     have h2z_mid_not_Λ : ∀ {t : ℝ}, t ∈ s₁ → 2 * z_mid t ∉ Λ := by
       intro t ht hmem
-      have hsub : 2 * z_mid t - 2 * z_mid 0 ∈ Λ := sub_mem_periodLattice hmem h2z_mid_0_Λ
+      have hsub : 2 * z_mid t - 2 * z_mid 0 ∈ Λ := Λ.sub_mem hmem h2z_mid_0_Λ
       have heq : 2 * z_mid t - 2 * z_mid 0 = ((2 * t : ℝ) : ℂ) := by
         dsimp [z_mid]; push_cast; ring
       rw [heq] at hsub
@@ -1080,7 +768,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ
         (hz_mid_not_Λ t₁) (hz_mid_not_Λ t₂) heqC with hadd | hsub
       · have hdiff : (z_mid t₁ + z_mid t₂) - 2 * z_mid 0 ∈ Λ :=
-          sub_mem_periodLattice hadd h2z_mid_0_Λ
+          Λ.sub_mem hadd h2z_mid_0_Λ
         have hc : (z_mid t₁ + z_mid t₂) - 2 * z_mid 0 = ((t₁ + t₂ : ℝ) : ℂ) := by
           dsimp [z_mid]; push_cast; ring
         rw [hc] at hdiff
@@ -1090,7 +778,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
           rcases lt_or_gt_of_ne hne with hlt | hgt <;> linarith [ht₁.2, ht₂.2]
         exact hreal_not_Λ hpos_sum hlt_sum hdiff
       · rcases lt_or_gt_of_ne hne with hlt | hgt
-        · have hneg := neg_mem_periodLattice hsub
+        · have hneg := Λ.neg_mem hsub
           have hc : -(z_mid t₁ - z_mid t₂) = ((t₂ - t₁ : ℝ) : ℂ) := by
             dsimp [z_mid]; push_cast; ring
           rw [hc] at hneg

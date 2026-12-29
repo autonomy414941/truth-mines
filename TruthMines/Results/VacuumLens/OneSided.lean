@@ -109,13 +109,17 @@ theorem Cut.only_one (p : e.Cut) (hb : e.B.sites = {e.h}) :
   have hd := div_pos (p.length.trans_lt p.left.separated) hr
   have hN : 0 < 1/e.A.r-1 := sub_pos.mpr ((lt_div_iff₀ hr).mpr
     (by simpa using p.left.lapse_lt p.far p.length))
-  have hNs : (∑ i ∈ e.A.inside, e.k i^2)-e.k' e.h^2 ≤ 1/e.A.r-1 := by
+  have hNs : (∑ i ∈ e.A.inside, e.k i^2)-e.k' e.h^2 ≤ e.A.α/e.A.r-1 := by
     have h₁ := p.derivatives.1
     simp only [slope11,Chain.corners,hb,erase_singleton,sum_empty] at h₁
     linarith only [h₁]
-  obtain ⟨hu,hl,hp⟩ := p.projections hm ht h hN hNs
-  have low := lowerSpin hN p.width_pos ht' p.inner_nonneg
-    (div_pos ht' (p.left.positive _ hi)) hd (p.one_side_scale hb) hu hl hp
+  obtain ⟨hn,hu,hl,hp⟩ := p.projections hm ht h hNs
+  have scale := coneScale hr (p.left.lapse_lt p.far p.length).le e.A.α_pos e.A.α_le
+    hN hn p.left.u_nonneg (P := e.A.p^2) rfl
+    (by rw [sub_mul,one_div,inv_mul_cancel₀ hr.ne',one_mul]; linarith)
+    (by rw [div_eq_mul_one_div e.A.α]; linarith) (p.one_side_scale hb)
+  have low := lowerCone hn p.coneWidth_pos ht' p.inner_nonneg
+    (div_pos ht' (p.left.positive _ hi)) hd e.A.α_pos scale hu hl hp
   exfalso
   exact (not_lt_of_ge (low.trans (p.one_side_spin hb)))
     (mul_lt_mul_of_pos_left (p.energy_lt hb hi) hd)

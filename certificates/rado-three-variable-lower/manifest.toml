@@ -6,7 +6,7 @@ description = "Soundly machine-verified four-colour avoidance certificates for 3
 id = "four-colour-avoidance-le-20"
 summary = "Exhaustive p-adic (3,063) and logarithmic (90) four-colouring certificates settling 3,153 of 3,181 non-regular primitive equations ax + by = cz with coefficients <= 20."
 tier = "standard"
-lean_reduction = ["TruthMines.RadoBoundedness.FourColours.Main"]
+lean_reduction = ["TruthMines.Results.RadoBoundedness.FourColours.Main"]
 
 [[claims.inputs]]
 path = "certificates.jsonl"

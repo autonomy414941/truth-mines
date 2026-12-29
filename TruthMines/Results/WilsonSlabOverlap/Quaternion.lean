@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.WilsonSlabOverlap.Statement
-public import TruthMines.WilsonWeakCoupling.Chord
+public import TruthMines.Results.WilsonWeakCoupling.Chord
 
 @[expose] public section
 

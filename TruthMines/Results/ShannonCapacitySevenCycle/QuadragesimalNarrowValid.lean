@@ -1,0 +1,18 @@
+module
+
+public import TruthMines.Results.ShannonCapacitySevenCycle.GrammarSoundness
+public import TruthMines.Results.ShannonCapacitySevenCycle.QuadragesimalNarrowData
+import TruthMines.Results.ShannonCapacitySevenCycle.QuadragesimalNarrowCert
+import TruthMines.Results.ShannonCapacitySevenCycle.MidThirtyFiveTowerValid
+import TruthMines.Results.ShannonCapacitySevenCycle.QuinticPowerValid
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem quadragesimalNarrow_valid : ValidShape 40 19 quadragesimalNarrowSizes quadragesimalNarrowSepByA :=
+  validShape_of_directProduct (by decide) midThirtyFiveTower_valid quinticPower_valid quadragesimalNarrow_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle

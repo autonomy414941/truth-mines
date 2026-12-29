@@ -9,12 +9,6 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.35.0"
 
-[[require]]
-name = "six-vs-seven"
-git = "https://github.com/ObuchiYuki/quadratic-mc-gap"
-rev = "ec22ac162020a7700d32292a7115a87e0177fcd1"
-subDir = "lean"
-
 [[lean_lib]]
 name = "TruthMines"
 globs = ["TruthMines.+"]

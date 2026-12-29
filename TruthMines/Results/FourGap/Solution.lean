@@ -4,7 +4,7 @@ public import TruthMines.Results.FourGap.Statement
 import TruthMines.Results.FourGap.Upper
 import TruthMines.Results.FourGap.Numbers
 import TruthMines.Results.TripleGap.Lower
-import TruthMines.Results.BinarySidon.Typical
+import TruthMines.Core.Analysis.PolynomialExponentialDecay
 
 /-!
 # An upper rate of 0.3994026 bits for binary four-subset-sum designs
@@ -97,7 +97,7 @@ public theorem four_design_rate : Claim.four_design_rate := by
   let K := L * factorCost 1
   have hk : 0 < K := mul_pos L_pos (cost_pos _)
   apply eventually_atTop.1
-  filter_upwards [BinarySidon.exponential_decay 2 (mul_pos (by norm_num : (0 : ℝ) < 2)
+  filter_upwards [TruthMines.Core.Analysis.eventually_pow_add_one_mul_exp_neg_le 2 (mul_pos (by norm_num : (0 : ℝ) < 2)
     (sub_pos.mpr slack)) (inv_pos.mpr hk)] with n hn
   intro A _ f hf
   by_cases hm : (Fintype.card A : ℝ) ≤ exp (n * exponent)

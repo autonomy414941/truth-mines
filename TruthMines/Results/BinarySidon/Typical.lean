@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.BinarySidon.ProductLaw
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Concentration and counting of words of typical information
@@ -51,8 +50,8 @@ theorem typical_count (hp : p ∈ Set.Ioo (0:ℝ) 1) (n : ℕ) :
       _ = ∑ _x ∈ S, exp (-(n:ℝ) * (binEntropy p + tol)) := by simp
       _ ≤ ∑ x ∈ S, prob p x := sum_le_sum fun _ hx ↦ (typical_bounds hp (mem_filter.mp hx).2).1
       _ ≤ ∑ x : Word n, prob p x := sum_le_sum_of_subset_of_nonneg
-        (subset_univ _) (fun x _ _ ↦ (prob_pos hp x).le)
-      _ = _ := prob_total p n
+        (subset_univ _) (fun x _ _ ↦ (wordLaw p ⟨hp.1.le, hp.2.le⟩ n).nonneg x)
+      _ = _ := (wordLaw p ⟨hp.1.le, hp.2.le⟩ n).total
   rw [neg_mul, exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _), one_mul] at he
   exact he
 
@@ -79,16 +78,5 @@ theorem loss_small (hp : p ∈ Set.Ioo (0:ℝ) 1) {a : ℝ} (ha : 0 < a) :
   apply le_of_mul_le_mul_right _ (sq_pos_of_pos (mul_pos hn0 ht))
   refine (loss_bound hp n).trans ?_
   exact (mul_le_mul_of_nonneg_left he hn0.le).trans_eq (by ring)
-
-theorem exponential_decay (k : ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ∀ᶠ n : ℕ in atTop, ((n:ℝ)+1)^k * exp (-(n:ℝ)*a) ≤ b := by
-  have hh : Tendsto (fun n : ℕ ↦ (n:ℝ)+1) atTop atTop :=
-    tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
-  have h := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (k:ℝ) a ha).comp hh).mul_const (exp a)
-  rw [zero_mul] at h
-  filter_upwards [h.eventually (gt_mem_nhds hb)] with n hn
-  simp only [comp_apply, rpow_natCast, mul_assoc, ← exp_add] at hn
-  rw [show -(n:ℝ) * a = -a * ((n:ℝ)+1) + a by ring]
-  exact le_of_lt hn
 
 end TruthMines.Results.BinarySidon

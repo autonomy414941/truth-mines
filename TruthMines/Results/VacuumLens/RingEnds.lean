@@ -58,13 +58,13 @@ at angular velocities (3/5,0) before reflection. -/
 private theorem left_conditions :
     disc.Boundary (16/41) outer 0 (-(125/123)) := by
   apply Chain.verify_end <;> norm_num [ringData,disc,outer,Chain.central,Chain.puncture,Chain.corners,Chain.own,Chain.opp,Chain.entry,
-    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.form,Entry.eval,Entry.first,Entry.second,
+    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.α,Angles.smooth,Chain.form,Entry.eval,Entry.first,Entry.second,
     clock,free,axis,angular]
 
 private theorem right_conditions :
     outer.Boundary (16/41) disc (-(125/123)) (-0) := by
   apply Chain.verify_end <;> norm_num [ringData,disc,outer,Chain.central,Chain.puncture,Chain.corners,Chain.own,Chain.opp,Chain.entry,
-    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.form,Entry.eval,Entry.first,Entry.second,
+    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.α,Angles.smooth,Chain.form,Entry.eval,Entry.first,Entry.second,
     clock,free,axis,angular]
 
 private theorem inverse_pair (X : ℝ) (hx : X ≠ 0)

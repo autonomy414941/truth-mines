@@ -4,7 +4,7 @@ public import TruthMines.Results.LinearQuantumGV.PhysicalGates
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV
 
-open Finset Matrix TruthMines.Core TruthMines.Results.UnboundedAncillaMagicHamiltonians
+open Finset Matrix TruthMines.Core TruthMines.Core.InformationTheory.Quantum
 
 private def ZeroChecks {n : ℕ} (k : ℕ) (x : QubitBasis n) : Prop :=
   ∀ i : Fin n, k ≤ i.val → x i = false

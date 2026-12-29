@@ -12,6 +12,8 @@ public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TruthMines.Results.NormFormCampanaManin.ToricPoisson
+public import TruthMines.Results.NormFormCampanaManin.OrbitGrossencharTransfer
+public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Convexity
 
 /-!
 # Weyl-Chamber Archimedean Transforms, Mackey Euler Regularization, and Leading-Term Positivity

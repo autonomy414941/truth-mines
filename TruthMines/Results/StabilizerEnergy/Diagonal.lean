@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.StabilizerEnergy.Pauli
+public import TruthMines.Results.StabilizerEnergy.Dephase
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.BinaryWeyl
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 @[expose] public section
@@ -11,6 +12,8 @@ open Finset TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
 namespace TruthMines.Results.StabilizerEnergy
+
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
 noncomputable section
 
 variable {n m : ℕ}
@@ -86,7 +89,7 @@ theorem refine_all (T : Finset (Word n)) (H : Op n)
     intro q hq
     rcases mem_insert.mp hq with rfl | hq
     · exact outcome_definite hw
-    · exact (htu q hq).keep (hc p (mem_insert_self ..) q (mem_insert_of_mem hq)) hw
+    · exact Definite.keep (htu q hq) (hc p (mem_insert_self ..) q (mem_insert_of_mem hq)) hw
 
 theorem diagonalize (T : Finset (Word n)) (H : Op n)
     (ht : ∀ p, p ∈ T ↔ ∀ q ∈ T, Compatible p q)

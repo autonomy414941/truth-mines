@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.GraphMean.Edges
+public import TruthMines.Results.AverageTrace.Unbiased
 
 /-!
 # How vertex deletion acts on the edge generating function
@@ -41,12 +42,6 @@ lemma cm_right (z : ℂ) (f : Vertices → ℂ) : cm P (fun x => f x*z) = cm P f
 
 lemma cm_real (f : Vertices → ℝ) : cm P (fun x => (f x:ℂ)) = (P.E f:ℂ) := by
   apply Complex.ext <;> simp [cm]
-
-lemma cm_cons (p : Parameter) (a : ℕ) (x : Vertices) (f : Vertices → ℂ) :
-    cm (trace p (a::x)) f =
-      p.d * cm (trace p x) f + rate p * cm (trace p x) (fun u => f (a::u)) := by
-  apply Complex.ext <;> simp only [cm,trace_cons,Complex.add_re,Complex.add_im,
-    Complex.re_ofReal_mul,Complex.im_ofReal_mul]
 
 def channel (p : Parameter) (z : ℂ) := (p.d:ℂ) + rate p*z
 

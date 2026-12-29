@@ -1,9 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
 public import TruthMines.Results.AllRationalCmBsdRegulator.HeegnerKernelCert163
-public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
-public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.DivisionPolynomialNewton
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.ComplexGreenAndThirdKind
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldCoverAndPeriodFrame

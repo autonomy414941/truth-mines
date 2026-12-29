@@ -3,9 +3,9 @@ module
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.OpticalScreenCurrentTransfer
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.CollarTidalBridge
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.UnderGraphComponentBoundary
-public import TruthMines.StrongCosmicCensorship.CauchyHorizonScreenCurrentBase
-public import TruthMines.StrongCosmicCensorship.CauchyHorizonScreenCurrentLift
-public import TruthMines.StrongCosmicCensorship.CauchyHorizonScreenCurrentFlux
+public import TruthMines.Results.StrongCosmicCensorship.CauchyHorizonScreenCurrentBase
+public import TruthMines.Results.StrongCosmicCensorship.CauchyHorizonScreenCurrentLift
+public import TruthMines.Results.StrongCosmicCensorship.CauchyHorizonScreenCurrentFlux
 
 /-!
 # Chart Transition Diffeomorphism, Koszul Log-Lapse Identities & `b_v dv` Screen-Current Divergence

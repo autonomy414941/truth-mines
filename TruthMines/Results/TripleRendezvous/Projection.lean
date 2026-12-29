@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.TripleRendezvous.Agreement
 
 /-!
@@ -17,6 +18,8 @@ that agree on it. All other edges inject into ordered pairs of double fibers.
 open Finset
 open scoped Classical
 
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] {G E : Q → Q → Prop}
@@ -28,19 +31,19 @@ private def repeated (G : Q → Q → Prop) (m : Q → Q) (x y : Q) : Prop :=
 
 private lemma repeated_bound (hm : Function.Involutive m)
     (hs : ∀ x : Q, ∃ X, x ∈ X ∧ Sparse G m e X) :
-    #(edges (repeated G m) univ univ) ≤ Fintype.card Q * (3 * e) := by
+    #(Rel.interedges (repeated G m) univ univ) ≤ Fintype.card Q * (3 * e) := by
   rw [← card_univ]
   apply count_le_of_degree
   intro x _
   obtain ⟨X, hx, hX⟩ := hs x
-  let N := neighbors G X x
-  have hsub : neighbors (repeated G m) univ x ⊆ missed m X ∪ N ∪ N.image m := by
+  let N := bipartiteAbove G X x
+  have hsub : bipartiteAbove (repeated G m) univ x ⊆ missed m X ∪ N ∪ N.image m := by
     intro y hy
-    obtain ⟨_, hxy, hxm⟩ := mem_neighbors.mp hy
+    obtain ⟨_, hxy, hxm⟩ := (mem_bipartiteAbove _).mp hy
     by_cases h : y ∈ X
-    · exact mem_union.mpr (.inl (mem_union.mpr (.inr (mem_neighbors.mpr ⟨h, hxy⟩))))
+    · exact mem_union.mpr (.inl (mem_union.mpr (.inr ((mem_bipartiteAbove _).mpr ⟨h, hxy⟩))))
     by_cases h' : m y ∈ X
-    · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, mem_neighbors.mpr ⟨h', hxm⟩, hm y⟩))
+    · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, (mem_bipartiteAbove _).mpr ⟨h', hxm⟩, hm y⟩))
     exact mem_union.mpr (.inl (mem_union.mpr (.inl (mem_missed.mpr ⟨h,h'⟩))))
   have hN : N.card ≤ e := hX.deg x hx
   have hu := (card_le_card hsub).trans ((card_union_le _ _).trans
@@ -54,15 +57,15 @@ private def single (G : Q → Q → Prop) (m : Q → Q) (x y : Q) : Prop :=
 omit [DecidableEq Q] in
 private lemma single_bound (hf : ∀ x y, f x = f y → y = x ∨ y = m x)
     (hb : ∀ x, m x ≠ x → f x ∈ B) :
-    #(edges (single G m) univ univ) ≤ B.card ^ 2 := by
+    #(Rel.interedges (single G m) univ univ) ≤ B.card ^ 2 := by
   rw [pow_two, ← card_product]
   apply card_le_card_of_injOn (fun z => (f z.1, f z.2))
   · rintro ⟨x, y⟩ hxy
-    obtain ⟨_, _, he, h₁, h₂, _⟩ := mem_edges.mp hxy
+    obtain ⟨_, _, he, h₁, h₂, _⟩ := Rel.mk_mem_interedges_iff.mp hxy
     exact mem_product.mpr ⟨hb x (fun h => h₂ (by rwa [h])), hb y (fun h => h₁ (by rwa [h]))⟩
   · rintro ⟨x, y⟩ hxy ⟨u, v⟩ huv heq
-    obtain ⟨_, _, _, h₁, h₂, h₃⟩ := mem_edges.mp hxy
-    have he := (mem_edges.mp huv).2.2.1
+    obtain ⟨_, _, _, h₁, h₂, h₃⟩ := Rel.mk_mem_interedges_iff.mp hxy
+    have he := (Rel.mk_mem_interedges_iff.mp huv).2.2.1
     obtain ⟨hx, hy⟩ := Prod.mk.inj heq
     rcases hf x u hx with rfl | rfl <;> rcases hf y v hy with rfl | rfl
     · rfl
@@ -75,13 +78,13 @@ lemma projection_bound (hG : ∀ ⦃x y⦄, G x y → G y x)
     (hf : ∀ x y, f x = f y → y = x ∨ y = m x)
     (hb : ∀ x, m x ≠ x → f x ∈ B)
     (hs : ∀ x : Q, ∃ X, x ∈ X ∧ Sparse G m e X) :
-    #(edges G univ univ) ≤ B.card ^ 2 + 6 * e * Fintype.card Q +
-      #(edges (complementary G m) univ univ) := by
+    #(Rel.interedges G univ univ) ≤ B.card ^ 2 + 6 * e * Fintype.card Q +
+      #(Rel.interedges (complementary G m) univ univ) := by
   let R := repeated G m
   let T := fun x y => R y x
   let D := complementary G m
-  have h₁ : #(edges G univ univ) ≤ #(edges (single G m) univ univ) +
-      #(edges (fun x y => R x y ∨ T x y ∨ D x y) univ univ) := by
+  have h₁ : #(Rel.interedges G univ univ) ≤ #(Rel.interedges (single G m) univ univ) +
+      #(Rel.interedges (fun x y => R x y ∨ T x y ∨ D x y) univ univ) := by
     apply count_or_le
     intro x y he
     by_cases h : G x (m y)
@@ -95,7 +98,7 @@ lemma projection_bound (hG : ∀ ⦃x y⦄, G x y → G y x)
     (E := fun x y => R x y ∨ T x y ∨ D x y) R (fun x y => T x y ∨ D x y) (fun _ _ => id)
   have h₃ := count_or_le (X := univ) (Y := univ)
     (E := fun x y => T x y ∨ D x y) T D (fun _ _ => id)
-  have h₄ : #(edges T univ univ) = #(edges R univ univ) := count_flip R _ _
+  have h₄ : #(Rel.interedges T univ univ) = #(Rel.interedges R univ univ) := count_flip R _ _
   have h₅ := repeated_bound hm hs
   have h₆ := single_bound (G := G) hf hb
   dsimp [R, T, D] at *
@@ -106,9 +109,9 @@ vertices in missed fibers. -/
 private lemma container_count (hG : ∀ x y, G x y → E x y)
     (hag : Agree m C U U)
     (hs : U.Nonempty → ∃ X ⊆ U, Sparse E m e X) :
-    #(edges (complementary G m) (C ∩ U) (C ∩ U)) ≤ 3 * e * Fintype.card Q := by
+    #(Rel.interedges (complementary G m) (C ∩ U) (C ∩ U)) ≤ 3 * e * Fintype.card Q := by
   rcases eq_empty_or_nonempty U with he | hu
-  · simp [he, edges]
+  · simp [he, Rel.interedges]
   obtain ⟨X, hx, hX⟩ := hs hu
   have hsub : (C ∩ U) \ X ⊆ missed m X := by
     intro x h
@@ -117,15 +120,15 @@ private lemma container_count (hG : ∀ x y, G x y → E x y)
     exact mem_missed.mpr ⟨hn, fun hm => hag x hxc hxu (hx hm)⟩
   have he := (card_le_card hsub).trans hX.miss
   let D := complementary G m
-  have hle : #(edges D X X) ≤ Fintype.card Q * e := by
-    have h := edges_mono (E := D) (F := E) (fun x y hh => hG _ _ hh.1)
+  have hle : #(Rel.interedges D X X) ≤ Fintype.card Q * e := by
+    have h := interedges_mono_rel (E := D) (F := E) (fun x y hh => hG _ _ hh.1)
       (Subset.refl X) (Subset.refl X)
     exact (card_le_card h).trans ((count_le_of_degree hX.deg).trans
       (Nat.mul_le_mul_right _ (card_le_univ X)))
-  have h₁ := (count_le D ((C ∩ U) \ X) (C ∩ U)).trans (Nat.mul_le_mul he (card_le_univ _))
-  have h₂ := (count_le D (C ∩ U) ((C ∩ U) \ X)).trans (Nat.mul_le_mul (card_le_univ _) he)
+  have h₁ := (Rel.card_interedges_le_mul D ((C ∩ U) \ X) (C ∩ U)).trans (Nat.mul_le_mul he (card_le_univ _))
+  have h₂ := (Rel.card_interedges_le_mul D (C ∩ U) ((C ∩ U) \ X)).trans (Nat.mul_le_mul (card_le_univ _) he)
   have := count_cut D (C ∩ U) (C ∩ U) X X
-  change #(edges D (C ∩ U) (C ∩ U)) ≤ _
+  change #(Rel.interedges D (C ∩ U) (C ∩ U)) ≤ _
   linarith
 
 lemma complementary_core_bound (hG : ∀ x y, G x y → E x y)
@@ -133,13 +136,13 @@ lemma complementary_core_bound (hG : ∀ x y, G x y → E x y)
     (hcover : ∀ x y, G x y → ∃ j ∈ J, x ∈ U j ∧ y ∈ U j)
     (hU : ∀ j ∈ J, Agree m C (U j) (U j) ∧
       ((U j).Nonempty → ∃ X ⊆ U j, Sparse E m e X)) :
-    #(edges (complementary G m) C C) ≤ J.card * (3 * e * Fintype.card Q) := by
-  let F (j : I) := edges (complementary G m) (C ∩ U j) (C ∩ U j)
-  have hsub : edges (complementary G m) C C ⊆ J.biUnion F := by
+    #(Rel.interedges (complementary G m) C C) ≤ J.card * (3 * e * Fintype.card Q) := by
+  let F (j : I) := Rel.interedges (complementary G m) (C ∩ U j) (C ∩ U j)
+  have hsub : Rel.interedges (complementary G m) C C ⊆ J.biUnion F := by
     rintro ⟨x, y⟩ hxy
-    obtain ⟨hx, hy, he⟩ := mem_edges.mp hxy
+    obtain ⟨hx, hy, he⟩ := Rel.mk_mem_interedges_iff.mp hxy
     obtain ⟨j, hj, hxj, hyj⟩ := hcover _ _ he.1
-    exact mem_biUnion.mpr ⟨j, hj, mem_edges.mpr
+    exact mem_biUnion.mpr ⟨j, hj, Rel.mk_mem_interedges_iff.mpr
       ⟨mem_inter.mpr ⟨hx,hxj⟩, mem_inter.mpr ⟨hy,hyj⟩, he⟩⟩
   refine ((card_le_card hsub).trans card_biUnion_le).trans ?_
   have hcnt : ∀ j ∈ J, (F j).card ≤ 3 * e * Fintype.card Q :=

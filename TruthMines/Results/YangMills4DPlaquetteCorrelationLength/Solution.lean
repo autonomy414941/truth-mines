@@ -1,0 +1,39 @@
+module
+
+public import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.Statement
+import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.Main
+import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Decay
+import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.SpacetimeCoefficients
+import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.StrongCoupling
+
+/-!
+# Proofs for 4D Periodic `SU(N)` Plaquette Correlation Length and Infinite-Volume Transfer
+-/
+
+set_option autoImplicit false
+
+namespace TruthMines.Results.YangMills4DPlaquetteCorrelationLength
+
+public theorem plaquetteAxialCorrelator_pos_and_decayRate_le :
+    Claim.plaquetteAxialCorrelator_pos_and_decayRate_le :=
+  @TruthMines.YangMills4DPlaquetteCorrelationLength.plaquetteAxialCorrelator_pos_and_decayRate_le
+
+public theorem plaquetteAxialDecayRate_uniform_tendsto_zero :
+    Claim.plaquetteAxialDecayRate_uniform_tendsto_zero :=
+  @TruthMines.YangMills4DPlaquetteCorrelationLength.plaquetteAxialDecayRate_uniform_tendsto_zero
+
+public theorem plaquetteAxialCorrelationLengthENN_uniform_tendsto_top :
+    Claim.plaquetteAxialCorrelationLengthENN_uniform_tendsto_top :=
+  @TruthMines.YangMills4DPlaquetteCorrelationLength.plaquetteAxialCorrelationLengthENN_uniform_tendsto_top
+
+public theorem nonstationary_rate : Claim.nonstationary_rate :=
+  @TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.nonstationary_rate
+
+public theorem exists_wilson_joint_calculus : Claim.exists_wilson_joint_calculus :=
+  @TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.exists_wilson_joint_calculus
+
+public theorem wilson_strong_coupling_vacuum_spectrum :
+    Claim.wilson_strong_coupling_vacuum_spectrum :=
+  @TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.wilson_strong_coupling_vacuum_spectrum
+
+end TruthMines.Results.YangMills4DPlaquetteCorrelationLength

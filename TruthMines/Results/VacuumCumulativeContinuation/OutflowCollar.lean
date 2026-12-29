@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VacuumShrinkingEndContinuation.CollarReduction
+public import TruthMines.Results.VacuumShrinkingEndContinuation.CollarReduction
 
 /-! # Strict outflow with pointwise control on the enlarged chart -/
 

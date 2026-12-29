@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.Defs
-public import TruthMines.BlackHoleUniqueness.TwiceContractedBianchi
+public import TruthMines.Results.BlackHoleUniqueness.TwiceContractedBianchi
 
 /-!
 # Double-null metrics, curvature and finite jets

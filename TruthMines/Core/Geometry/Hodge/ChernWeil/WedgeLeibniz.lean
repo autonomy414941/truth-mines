@@ -107,9 +107,9 @@ private theorem alternatize_wedge_left {k l : ℕ} (D : E →L[ℝ] Cov E k) (b 
   exact wedgeOne_assoc (realOneCovector (c i)) (basis i) b v
 
 omit [FiniteDimensional ℝ E] in
-private theorem wedge_cast_right_eval {k l l' : ℕ} (h : l = l') (a : Cov E k) (b : Cov E l)
-    (v : Fin (k + l') → E) :
-    wedgeCovector a (cast (congrArg (Cov E) h) b) v =
+public theorem wedge_cast_right_eval {k l l' : ℕ} (h : l = l')
+    (a : E [⋀^Fin k]→L[ℝ] ℂ) (b : E [⋀^Fin l]→L[ℝ] ℂ) (v : Fin (k + l') → E) :
+    wedgeCovector a (cast (congrArg (fun m => E [⋀^Fin m]→L[ℝ] ℂ) h) b) v =
       wedgeCovector a b (v ∘ finCongr (congrArg (k + ·) h)) := by
   cases h
   rfl

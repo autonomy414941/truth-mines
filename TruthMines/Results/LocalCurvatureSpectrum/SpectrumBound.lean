@@ -8,8 +8,8 @@ public import Mathlib.Data.Finset.Sort
 
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
-open LocalBettiGrowth CategoryTheory Finset
-open LocalBettiGrowth.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Finset
+open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 
 universe u
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
@@ -27,18 +27,6 @@ theorem rates_one_le (ms : List (RatedModule R)) : ∀ r∈rates ms, 1 ≤ r := 
 namespace MaximalGenerators
 
 variable (G : MaximalGenerators R)
-
-theorem baseUnitBound (i : ℕ) : G.baseTheory.value i (unitCpx R) ≤ (G.koszulTotal:ℝ) := by
-  change G.length (unitCpx R) (i:ℤ) ≤ _
-  by_cases hi : i ≤ G.e
-  · unfold LocalBettiGrowth.MaximalGenerators.length LocalBettiGrowth.MaximalGenerators.koszulTotal
-    let z : ℕ → ℕ := fun j =>
-      (Module.length R ((tensor G.complex.obj (unitCpx R).obj).homology (-(j:ℤ)))).toNat
-    have hz : z i ≤ ∑ j∈range (G.e+1), z j :=
-      single_le_sum (fun j _ => Nat.zero_le (z j)) (mem_range.mpr (by omega))
-    exact_mod_cast hz
-  · rw [G.baseSingle_vanish _ _ (by omega)]
-    positivity
 
 /-- The geometric convolution with heterogeneous rates has a uniform
 free-unit upper bound in terms of complete homogeneous coefficients. -/
@@ -62,7 +50,7 @@ theorem rateTheory_upper (ms : List (RatedModule R)) (hn : ms≠[]) (i : ℕ) :
           intro j hj
           have hj' : j ≤ i := Nat.le_of_lt_succ (mem_range.mp hj)
           rw [← Nat.cast_sub hj']
-          exact mul_le_mul (pow_le_pow_right₀ M.one_le hj') (baseUnitBound G (i-j))
+          exact mul_le_mul (pow_le_pow_right₀ M.one_le hj') (G.baseUnitBound (i-j))
             (G.baseTheory.nonneg _ _) (pow_nonneg M.rate_pos.le _)
         _ = _ := by simp [nsmul_eq_mul]; ring
     · change _ ≤ (G.koszulTotal:ℝ)*((i+1:ℕ):ℝ)*homogeneous (M.r::rates ms) i
@@ -120,7 +108,7 @@ theorem count_rates (ms : List (RatedModule R)) (hs : ms.Pairwise (fun M N => M.
   by_cases hn : ms=[]
   · simp [hn]
   let F := rateTheory G ms
-  let k := LocalBettiGrowth.MaximalGenerators.residueModule R
+  let k := TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators.residueModule R
   let H := homogeneous (rates ms)
   have hrates := rates_one_le ms
   have hne : rates ms≠[] := by simpa using hn

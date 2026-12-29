@@ -11,7 +11,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open HomologicalComplex ComplexShape ModuleCat Module LocalBettiGrowth IsLocalRing
+open HomologicalComplex ComplexShape ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing
 open scoped TensorProduct
 
 abbrev qChain := ChainComplex (ModuleCat ℚ) ℕ

@@ -40,9 +40,10 @@ theorem letter_swap (a b : Letter) (i j : Bit) :
 theorem local_basis (i j k l : Bit) :
     (∑ a, star (letter a k l) / 2 * letter a i j) =
       (if k = i then 1 else 0 : ℂ) * (if l = j then 1 else 0) := by
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    norm_num [Fin.sum_univ_four, letter, Core.pauliMatrix, Complex.star_def] <;>
-    ring_nf <;> norm_num [Complex.I_sq]
+  simp_rw [div_mul_eq_mul_div, ← Finset.sum_div]
+  change (∑ a : Fin 4, star (Core.pauliMatrix a k l) * Core.pauliMatrix a i j) / 2 = _
+  rw [Core.pauliMatrix_complete_entry]
+  by_cases hk : k = i <;> by_cases hl : l = j <;> norm_num [hk, hl]
 
 variable {ι : Type*} [Fintype ι]
 

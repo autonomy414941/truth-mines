@@ -74,7 +74,7 @@ private theorem reverse_pair {F G : Mat} (hd : F.det = -1)
 namespace Rods.System
 variable {e : Rods} {u v : ℝ}
 
-theorem left_order (p : e.System F G u v)
+theorem left_order {α γ : ℝ} (p : e.System F G u v α γ)
     (q : Expansion (e.B.poles e.h e.A) e.h b G) : MinorOrder (e.A.poles e.h e.B) e.h F := by
   intro a ha i j
   have hs := q.opposite (Side.flip.mpr ha)
@@ -85,7 +85,7 @@ theorem left_order (p : e.System F G u v)
   filter_upwards [avoid_near (e.A.poles e.h e.B) a] with x hx
   simp only [(p.matrices x hx).2,Matrix.neg_apply,neg_neg]
 
-theorem right_order (p : e.System F G u v)
+theorem right_order {α γ : ℝ} (p : e.System F G u v α γ)
     (q : Expansion (e.A.poles e.h e.B) e.h b F) : MinorOrder (e.B.poles e.h e.A) e.h G := by
   intro a ha i j
   have hs := q.opposite (Side.flip.mpr ha)

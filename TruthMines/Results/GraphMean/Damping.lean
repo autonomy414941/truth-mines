@@ -68,7 +68,8 @@ lemma far_patch (h : Window n s) (P Q : Pattern (width s))
       (n:ℝ)^2 * exp (-(attenuation p*(s:ℝ)^2)) := by
   rw [expand_patch h.room,expand_patch h.room,← sum_sub_distrib]
   trans (univ : Finset (Square (width s))).card * exp (-(attenuation p*(s:ℝ)^2))
-  · apply sum_norm_const
+  · refine (norm_sum_le_of_le _ (n := fun _ => exp (-(attenuation p*(s:ℝ)^2))) ?_).trans
+      (by simp [nsmul_eq_mul])
     intro x _
     rw [← sub_mul,← sub_mul,← sub_mul,← Complex.ofReal_sub,norm_mul,norm_mul,norm_mul,
       Complex.norm_real,Real.norm_eq_abs,norm_pow,norm_pow,norm_pow,mul_assoc,mul_assoc,

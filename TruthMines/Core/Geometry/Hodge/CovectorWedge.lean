@@ -8,6 +8,7 @@ public import Mathlib.LinearAlgebra.Alternating.DomCoprod
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Tactic.Ring
 
 /-!
 # Exterior products of real continuous covectors
@@ -128,11 +129,86 @@ theorem wedgeCovector_smul_right {k l : ℕ} (r : ℝ) (a : E [⋀^Fin k]→L[�
   simp only [wedgeCovector_alg, ← wedgeAltTensor_apply, ContinuousAlternatingMap.toAlternatingMap_smul,
     TensorProduct.tmul_smul, map_smul]
 
+private theorem wedgeAlt_eval_congr_smul {W : Type*} [TopologicalSpace W] [AddCommGroup W]
+    [Module ℝ W] {k l : ℕ} (z : ℂ)
+    (a' a : W [⋀^Fin k]→L[ℝ] ℂ) (b' b : W [⋀^Fin l]→L[ℝ] ℂ)
+    (h : ∀ (u : Fin k → W) (w : Fin l → W), a' u * b' w = z * (a u * b w)) :
+    wedgeCovector a' b' = z • wedgeCovector a b := by
+  classical
+  ext v
+  change wedgeAlt a' b' v = z * wedgeAlt a b v
+  simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
+    AlternatingMap.domCoprod_apply, _root_.sum_apply, map_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  induction q using Quotient.inductionOn' with
+  | _ σ =>
+    simp only [AlternatingMap.domCoprod.summand_mk'', _root_.smul_apply,
+      MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
+      LinearMap.mul'_apply, Function.comp_apply]
+    change (Equiv.Perm.sign σ : ℤ) •
+        (a' (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
+          b' (fun i => v (finSumFinEquiv (σ (Sum.inr i))))) =
+      z * ((Equiv.Perm.sign σ : ℤ) •
+        (a (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
+          b (fun i => v (finSumFinEquiv (σ (Sum.inr i))))))
+    rw [h]
+    simp only [zsmul_eq_mul]
+    ring
+
+theorem wedgeCovector_csmul_left {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {k l : ℕ} (c : ℂ) (a : W [⋀^Fin k]→L[ℝ] ℂ) (b : W [⋀^Fin l]→L[ℝ] ℂ) :
+    wedgeCovector (c • a) b = c • wedgeCovector a b :=
+  wedgeAlt_eval_congr_smul c (c • a) a b b fun u w => by
+    change (c * a u) * b w = c * (a u * b w)
+    exact mul_assoc c (a u) (b w)
+
+theorem wedgeCovector_csmul_right {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {k l : ℕ} (c : ℂ) (a : W [⋀^Fin k]→L[ℝ] ℂ) (b : W [⋀^Fin l]→L[ℝ] ℂ) :
+    wedgeCovector a (c • b) = c • wedgeCovector a b :=
+  wedgeAlt_eval_congr_smul c a a (c • b) b fun u w => by
+    change a u * (c * b w) = c * (a u * b w)
+    exact mul_left_comm (a u) c (b w)
+
 /-- The native covector wedge, bundled as a real-bilinear operation. -/
 def wedgeCovectorBilinear (k l : ℕ) :
     (E [⋀^Fin k]→L[ℝ] ℂ) →ₗ[ℝ] (E [⋀^Fin l]→L[ℝ] ℂ) →ₗ[ℝ] (E [⋀^Fin (k + l)]→L[ℝ] ℂ) :=
   LinearMap.mk₂ ℝ wedgeCovector wedgeCovector_add_left wedgeCovector_smul_left
     wedgeCovector_add_right wedgeCovector_smul_right
+
+theorem covector_cast_add {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ : ℕ} (h : m₁ = m₂) (a b : W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (a + b) =
+      cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a +
+        cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) b := by
+  subst h; rfl
+
+theorem covector_cast_csmul {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ : ℕ} (h : m₁ = m₂) (c : ℂ) (a : W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (c • a) =
+      c • cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a := by
+  subst h; rfl
+
+theorem covector_cast_zero {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ : ℕ} (h : m₁ = m₂) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (0 : W [⋀^Fin m₁]→L[ℝ] ℂ) = 0 := by
+  subst h; rfl
+
+theorem covector_cast_sum {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {ι : Type*} {m₁ m₂ : ℕ} (h : m₁ = m₂) (s : Finset ι) (f : ι → W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (∑ i ∈ s, f i) =
+      ∑ i ∈ s, cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (f i) := by
+  subst h; rfl
+
+theorem covector_cast_cast {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ m₃ : ℕ} (h₁ : m₁ = m₂) (h₂ : m₂ = m₃) (a : W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h₂)
+      (cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h₁) a) =
+      cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) (h₁.trans h₂)) a := by
+  subst h₁; subst h₂; rfl
+
+theorem covector_cast_self {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m : ℕ} (h : m = m) (a : W [⋀^Fin m]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a = a := rfl
 
 end TopologicalCovectors
 

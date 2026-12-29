@@ -47,7 +47,7 @@ theorem Signs.limit (p : A.Signs B h) (hc : A.central h B)
   simpa [he,expansion,Expansion.top,weight] using ht
 
 theorem Boundary.data (p : A.Boundary h B j k) (q : B.Boundary h A u v) (hh : 0 ≤ h)
-    (hp : A.Signs B h) : EndData A.toSide h B.toSide (A.matrix h B) (B.matrix h A) j k := by
+    (hp : A.Signs B h) : EndData A.toSide h B.toSide (A.matrix h B) (B.matrix h A) j k A.α := by
   let d := expansion p.pole
   refine ⟨p.tip_mem,p.horizon_mem,p.bounds,p.positive,?_,d.clears (Side.zero q.horizon_mem),
     fun _ ha => hp.limit p.pole ha,d.infinity,p.mass,p.spin_free,p.spin_axis,p.axis,
@@ -74,11 +74,13 @@ end Chain
 namespace Exterior
 variable {e : Exterior}
 
-theorem recover (p : e.Admissible) (l : e.A.Signs e.B e.h) (r : e.B.Signs e.A e.h) :
+theorem recover (p : e.Admissible) (l : e.A.Signs e.B e.h) (r : e.B.Signs e.A e.h)
+    (ha : e.A.α = 1) (hb : e.B.α = 1) (hc : e.A.δ = 1) :
     e.rods.Admissible := by
   obtain ⟨hl,hr,hn,⟨j,k,s⟩,b⟩ := p
   refine ⟨hl,hr,hn,e.A.matrix e.h e.B,e.B.matrix e.h e.A,j,k,⟨s.length,
-    s.left.data s.right s.length l,s.right.data s.left s.length r,s.orientation,?_⟩,?_⟩
+    by simpa only [ha,rods,Angles.smooth] using s.left.data s.right s.length l,
+    by simpa only [hb,rods,Angles.smooth] using s.right.data s.left s.length r,s.orientation,?_⟩,?_⟩
   · intro x hx
     obtain ⟨ha,hb⟩ := Side.off.mp hx
     exact s.matrices x ha hb
@@ -86,7 +88,9 @@ theorem recover (p : e.Admissible) (l : e.A.Signs e.B e.h) (r : e.B.Signs e.A e.
     have he : e.rods.neighbour (e.A.matrix e.h e.B) = e.neighbour := by
       funext X
       simp only [rods,Rods.neighbour,neighbour,Chain.matrix_test]
-    exact ⟨by rw [he]; exact (b ht).first,by rw [he]; exact (b ht).next⟩
+    have ht' : e.rods.Balance (e.A.matrix e.h e.B) e.A.α e.A.δ :=
+      ⟨by rw [he]; exact (b ht).first,by rw [he]; exact (b ht).next⟩
+    rwa [ha,hc] at ht'
 
 end Exterior
 

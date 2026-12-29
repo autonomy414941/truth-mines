@@ -27,8 +27,15 @@ variable {e : Exterior}
 /-- The slope in the e₁ direction and the mixed angular derivative.
 Use the determinant in the unit rotation frame at the junction. -/
 theorem Cut.derivatives (p : e.Cut) :
-    e.slope11 = 1/e.A.r ∧ e.slope12 = 0 := by
-  simpa [p.direction] using p.junction.jet
+    e.slope11 = e.A.α/e.A.r ∧ e.slope12 = 0 := by
+  have ha := e.A.α_pos
+  have hr := p.left.pos
+  obtain ⟨h,k⟩ := p.junction.jet
+  constructor
+  · rw [h,p.direction]
+    simp only [Int.cast_zero,zero_pow (by decide : 2 ≠ 0),sub_zero]
+    field_simp
+  · simp [k,p.direction]
 
 @[expose] noncomputable def innerEnergy (e : Exterior) :=
   e.A.energyOn e.A.inside
@@ -37,15 +44,37 @@ theorem Cut.derivatives (p : e.Cut) :
 @[expose] noncomputable def capacity (e : Exterior) :=
   1/e.A.r - 1 - e.B.r*e.slope^2
 
-theorem Cut.inner_time (p : e.Cut) :
-    e.width*(e.B.jump^2-∑ i ∈ e.A.inside, e.A.time i^2) = 1 := by
+/-- A deficit increases the time coordinate removed in the first projection.
+The actual norm is bounded by capacity with an additional angular loss. -/
+@[expose] noncomputable def coneWidth (e : Exterior) :=
+  e.A.α*e.A.r/(e.A.p^2+e.A.α*e.A.r)
+
+@[expose] noncomputable def coneNorm (e : Exterior) :=
+  e.A.α/e.A.r - 1 - e.B.r*e.slope^2
+
+theorem Cut.coneWidth_pos (p : e.Cut) : 0 < e.coneWidth := by
+  have := p.left.pos
+  have := e.A.α_pos
+  unfold coneWidth
+  positivity
+
+theorem Cut.width_bound (p : e.Cut) : e.coneWidth ≤ e.width := by
   have hr := p.left.pos
+  have ha := e.A.α_pos
   have hu := p.left.one_u
-  rw [p.left.time_coeff]
-  unfold Chain.timeNorm width
-  rw [p.left.split,p.left.time_sq]
+  unfold coneWidth width
   field_simp
   unfold Chain.u
+  linarith only [mul_le_of_le_one_right (sq_nonneg e.A.p) e.A.α_le]
+
+theorem Cut.inner_time (p : e.Cut) :
+    e.coneWidth*(e.B.jump^2-∑ i ∈ e.A.inside, e.A.time i^2) = 1 := by
+  have hr := p.left.pos
+  have ha := e.A.α_pos
+  rw [p.left.time_coeff]
+  unfold Chain.timeNorm coneWidth
+  rw [p.left.split,p.left.time_sq]
+  field_simp
   ring
 
 theorem Cut.inner_orthogonal (p : e.Cut) :
@@ -66,21 +95,28 @@ theorem Cut.inner_orthogonal (p : e.Cut) :
   linarith only [h,congrArg (e.A.p * ·) hv]
 
 theorem Regular.tip_cost (p : e.Regular) :
-    e.k' e.B.tip^2 = e.B.r*e.slope^2 := by
+    e.B.r*e.slope^2 ≤ e.k' e.B.tip^2 := by
   have h : e.k' e.B.tip = -e.slope*e.B.oppAxis e.B.tip := by
     simp only [k',baseK',p.right.separated.ne',ite_false,add_zero,slope,D]
     rw [p.right.opposite_tip]
     ring
-  rw [h,mul_pow,neg_sq,p.right.opp_sq,mul_comm]
+  rw [h,mul_pow,neg_sq,mul_comm]
+  exact mul_le_mul_of_nonneg_left p.right.opp_sq (sq_nonneg _)
 
 theorem Regular.inner_norm (p : e.Regular) :
-    (∑ i ∈ e.A.inside, e.k i^2) - e.k' e.h^2 ≤ e.capacity := by
+    (∑ i ∈ e.A.inside, e.k i^2) - e.k' e.h^2 ≤ e.coneNorm := by
   have h : e.k' e.B.tip^2 ≤ ∑ j ∈ e.B.corners e.h, e.k' j^2 :=
     single_le_sum (f := fun j => e.k' j ^ 2) (fun _ _ => sq_nonneg _) p.right.tip_corner
   have hs := p.derivatives.1
   unfold slope11 at hs
-  unfold capacity
+  unfold coneNorm
   linarith only [p.tip_cost, h, hs]
+
+theorem Regular.norm_loss (p : e.Regular) :
+    e.coneNorm+(1-e.A.α) ≤ e.A.α*e.capacity := by
+  unfold coneNorm capacity
+  linarith only [mul_le_of_le_one_left
+    (mul_nonneg p.right.pos.le (sq_nonneg e.slope)) e.A.α_le,div_eq_mul_one_div e.A.α e.A.r]
 
 private theorem Cut.central_cancel (p : e.Cut) :
     e.A.lead.t*(e.k e.h-e.k' e.h) =
@@ -128,14 +164,16 @@ theorem Cut.width_pos (p : e.Cut) : 0 < e.width := by
   exact div_pos p.left.pos (by linarith)
 
 theorem Cut.inner_energy (p : e.Cut) :
-    e.A.energy = e.A.tip*e.A.p^2/e.A.r+e.innerEnergy := by
+    e.A.tip*e.A.p^2/e.A.r+e.innerEnergy ≤ e.A.energy := by
   unfold Chain.energy innerEnergy Chain.energyOn
-  rw [p.left.split,p.left.time_sq,mul_div_assoc,add_assoc]
+  rw [p.left.split,mul_div_assoc,add_assoc]
+  exact add_le_add_left (mul_le_mul_of_nonneg_left p.left.time_lower
+    (p.length.trans p.left.separated.le)) _
 
 theorem Regular.inner_bound (p : e.Regular)
     {t : ℝ} (ht : ∀ i ∈ e.A.inside, i ≤ t) :
-    e.B.spin^2 ≤ e.capacity*(e.innerEnergy*(t+e.width*e.innerEnergy)) := by
-  exact timeCoefficient p.width_pos p.inner_time p.inner_orthogonal
+    e.B.spin^2 ≤ e.coneNorm*(e.innerEnergy*(t+e.coneWidth*e.innerEnergy)) := by
+  exact timeCoefficient p.coneWidth_pos p.inner_time p.inner_orthogonal
     (p.left.timed_time p.left.horizon_inside) p.inner_moment
     (p.left.timed_bound p.length p.left.horizon_inside (erase_subset _ _) ht) p.inner_norm
 

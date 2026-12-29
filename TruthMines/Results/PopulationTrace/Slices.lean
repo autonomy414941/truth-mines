@@ -34,10 +34,7 @@ def indicator (q : Query) : Signal := fun x => (feature q x : ℂ)
 lemma piece_const (p : Parameter) (N i : ℕ) (U : Pattern) (c : ℂ) :
     piece p N i U (fun _ => c) = c • indicator (N,U) := by
   funext x
-  have he := inv_geometric p 1 c (x.take i)
-  rw [show weighted 1 (fun _ : Bits => c) = fun _ => c by funext x; simp [weighted],
-    inverse_one,one_pow,one_mul] at he
-  simp only [piece,he,Pi.smul_apply,smul_eq_mul,indicator,feature,flag]
+  simp only [piece, inv_const, Pi.smul_apply, smul_eq_mul, indicator, feature, flag]
   split <;> simp
 
 lemma piece_mix (p : Parameter) (N i : ℕ) (U : Pattern) (f g : Signal) (α β : ℂ) :

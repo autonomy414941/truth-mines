@@ -7,10 +7,10 @@ id = "vacuum-mots-core-and-profile"
 summary = "Construct the two chains in VacuumIntervalCertificate and check all local defects, signed Jacobian bounds, face inequalities, and core and graph queries."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.VacuumApparentHorizonPenrose.PolynomialEnclosure.Enclosure.Covered.sound",
-  "TruthMines.VacuumApparentHorizonPenrose.IntervalQueries.VacuumIntervalCertificate",
-  "TruthMines.VacuumApparentHorizonPenrose.Main.exists_vacuum_counterexample_with_local_frontier",
-  "TruthMines.VacuumApparentHorizonPenrose.Main.exists_pure_vacuum_outermost_mots_violating_penrose_inequality",
+  "TruthMines.Results.VacuumApparentHorizonPenrose.PolynomialEnclosure.Enclosure.Covered.sound",
+  "TruthMines.Results.VacuumApparentHorizonPenrose.IntervalQueries.VacuumIntervalCertificate",
+  "TruthMines.Results.VacuumApparentHorizonPenrose.Main.exists_vacuum_counterexample_with_local_frontier",
+  "TruthMines.Results.VacuumApparentHorizonPenrose.Main.exists_pure_vacuum_outermost_mots_violating_penrose_inequality",
 ]
 
 [[claims.inputs]]

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumSimilarityRigidity.DirectionalEstimate
-public import TruthMines.BlackHoleUniqueness.ManifoldBelRobinsonConservation
+public import TruthMines.Results.BlackHoleUniqueness.ManifoldBelRobinsonConservation
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 /-! # Smoothness of raised coordinate covectors -/

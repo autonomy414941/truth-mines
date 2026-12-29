@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Density
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import TruthMines.Results.CompressWithAnother.Reachable
 public import TruthMines.Results.DenseCompression.Packing
 
@@ -18,6 +20,7 @@ only in the defect of the original set.
 open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
   TruthMines.Results.CompressWithAnother
 open scoped Classical
+
 
 namespace TruthMines.Results.DenseCompression
 
@@ -48,7 +51,7 @@ private lemma stable_word [Nonempty Q] (hsync : A.IsSynchronizing)
 
 private lemma many_reachable (hsync : A.IsSynchronizing) (hs : A.IsMergeIndependent T S)
     (hcard : 1 < S.card) {v : List α} (hv : v.length+t ≤ T) :
-    2*t ≤ #(edges (Reachable A (A.image univ v) t) univ univ) := by
+    2*t ≤ #(Rel.interedges (Reachable A (A.image univ v) t) univ univ) := by
   obtain ⟨he, hi⟩ := A.isMergeIndependent_image_shift hs hv
   obtain ⟨x, hx, y, hy, hne⟩ := one_lt_card.mp (show 1 < #(A.image S v) by omega)
   have hsub := A.image_subset_image (subset_univ S) v
@@ -70,7 +73,7 @@ private lemma pair_budget (hsc : A.IsStronglyConnected) (hsync : A.IsSynchronizi
     2*t ≤ (Fintype.card Q - #(A.image univ v) + (h+3*e+2))^2 + b^b*(2*m*e) := by
   let R := A.image univ v
   have bound (s : ℕ) (ht : s+m ≤ T) :
-      #(edges (A.AreMergedWithin s) univ univ) ≤ 2*m*m :=
+      #(Rel.interedges (A.AreMergedWithin s) univ univ) ≤ 2*m*m :=
     few_internal hm (A.isMergeIndependent_mono (by omega) hs)
       (fun x _ => degree_bound hsc hm (by omega) hs ht x)
   have hlarge (u : List α) (hu : u.length ≤ P) : Fintype.card Q ≤ #(A.image R u) + m := by
@@ -84,7 +87,7 @@ private lemma pair_budget (hsc : A.IsStronglyConnected) (hsync : A.IsSynchronizi
     unfold R
     omega
   have hd (u : List α) (hu : u.length ≤ P) : ∀ x ∈ A.image R u,
-      #(neighbors (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
     unfold R
     rw [← A.image_append, he]
     apply stable_degree hsc (bound (T-m) (by omega)) hk hnk hpk
@@ -94,7 +97,7 @@ private lemma pair_budget (hsc : A.IsStronglyConnected) (hsync : A.IsSynchronizi
     rw [A.image_append]
     exact A.card_image_le _ _
   have hcost (u : List α) (hu : u.length ≤ P) :
-      #(edges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R u)) ≤ 2*m*e :=
+      #(Rel.interedges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R u)) ≤ 2*m*e :=
     few_internal hm (A.isMergeIndependent_mono (by omega) hs) (hd u hu)
   have hR : R.Nonempty :=
     A.image_nonempty ((card_pos.mp (show 0 < S.card by omega)).mono (subset_univ S)) v

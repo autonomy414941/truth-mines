@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.SeparatedDerivative
+public import Mathlib.Topology.UnitInterval
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import Mathlib.Topology.Order.ProjIcc
@@ -20,15 +21,13 @@ namespace TruthMines.SubextremalKerrHorizonGluing.Parametric
 
 open scoped BoundedContinuousFunction
 
-abbrev Window := Set.Icc (0:ℝ) 1
-abbrev Path (Y : Type*) [PseudoMetricSpace Y] := (↥Window →ᵇ Y)
 
 variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-def evaluate (t : Window) : Path F →L[ℝ] F := BoundedContinuousFunction.evalCLM ℝ t
+def evaluate (t : unitInterval) : (↥unitInterval →ᵇ F) →L[ℝ] F := BoundedContinuousFunction.evalCLM ℝ t
 
-def assembleAt (A : Path (E →L[ℝ] F)) : E →L[ℝ] Path F :=
+def assembleAt (A : (↥unitInterval →ᵇ (E →L[ℝ] F))) : E →L[ℝ] (↥unitInterval →ᵇ F) :=
   LinearMap.mkContinuous
     { toFun := fun x => BoundedContinuousFunction.mkOfCompact ⟨fun t => A t x, A.continuous.clm_apply continuous_const⟩
       map_add' := by intro x y; ext; simp
@@ -37,9 +36,9 @@ def assembleAt (A : Path (E →L[ℝ] F)) : E →L[ℝ] Path F :=
       (BoundedContinuousFunction.norm_le (by positivity)).mpr fun t =>
         (A t).le_opNorm x |>.trans (mul_le_mul_of_nonneg_right (A.norm_coe_le_norm t) (norm_nonneg x))
 
-def assemble : Path (E →L[ℝ] F) →L[ℝ] E →L[ℝ] Path F :=
+def assemble : (↥unitInterval →ᵇ (E →L[ℝ] F)) →L[ℝ] E →L[ℝ] (↥unitInterval →ᵇ F) :=
   LinearMap.mkContinuous
-    { toFun := fun A : Path (E →L[ℝ] F) => assembleAt A
+    { toFun := fun A : (↥unitInterval →ᵇ (E →L[ℝ] F)) => assembleAt A
       map_add' := by intro A B; ext; rfl
       map_smul' := by intro c A; ext; rfl }
     1 fun A => by
@@ -51,21 +50,21 @@ def assemble : Path (E →L[ℝ] F) →L[ℝ] E →L[ℝ] Path F :=
       exact (A t).le_opNorm x |>.trans
         (mul_le_mul_of_nonneg_right (A.norm_coe_le_norm t) (norm_nonneg x))
 
-def compactPaths {f : E × ℝ → F} (hf : Continuous f) : C(E, C(↥Window,F)) :=
-  (⟨fun p : E × ↥Window => f (p.1,p.2), hf.comp
+def compactPaths {f : E × ℝ → F} (hf : Continuous f) : C(E, C(↥unitInterval,F)) :=
+  (⟨fun p : E × ↥unitInterval => f (p.1,p.2), hf.comp
     (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))⟩ :
-    C(E × ↥Window,F)).curry
+    C(E × ↥unitInterval,F)).curry
 
-def paths {f : E × ℝ → F} (hf : Continuous f) : E → Path F :=
+def paths {f : E × ℝ → F} (hf : Continuous f) : E → (↥unitInterval →ᵇ F) :=
   fun x => BoundedContinuousFunction.mkOfCompact (compactPaths hf x)
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 lemma paths_continuous {f : E × ℝ → F} (hf : Continuous f) : Continuous (paths hf) :=
-  (ContinuousMap.isUniformInducing_equivBoundedOfCompact ↥Window F).uniformContinuous.continuous.comp
+  (ContinuousMap.isUniformInducing_equivBoundedOfCompact ↥unitInterval F).uniformContinuous.continuous.comp
     (compactPaths hf).continuous
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
-@[simp] lemma paths_apply {f : E × ℝ → F} (hf : Continuous f) (x : E) (t : Window) :
+@[simp] lemma paths_apply {f : E × ℝ → F} (hf : Continuous f) (x : E) (t : unitInterval) :
     paths hf x t = f (x,t) := rfl
 
 def first (f : E × ℝ → F) (q : E × ℝ) :=

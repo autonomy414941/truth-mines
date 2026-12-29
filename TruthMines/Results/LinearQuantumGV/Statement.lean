@@ -4,13 +4,13 @@ public import Mathlib.InformationTheory.Hamming
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Log
-public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.Statement
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.Basic
 
 @[expose] public section
 
 namespace TruthMines.Results.LinearQuantumGV
 
-open TruthMines.Results.UnboundedAncillaMagicHamiltonians
+open TruthMines.Core.InformationTheory.Quantum
 open Matrix
 
 abbrev Bit := ZMod 2
@@ -19,7 +19,7 @@ abbrev PauliLabel (n : ℕ) := Word n × Word n
 
 /-- Unsigned Pauli coordinates: identity, X, Y, Z. -/
 def pauliIndex (x z : Bit) : Fin 4 :=
-  if x = 0 then (if z = 0 then 0 else 3) else (if z = 0 then 1 else 2)
+  sympPairToPauli (x,z)
 
 /-- Actual tensor product Hermitian Pauli matrix in the standard computational basis. -/
 def pauliMatrixOfLabel {n : ℕ} (p : PauliLabel n) :

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumHarmonicContinuation.TraceStep
-public import TruthMines.VacuumShrinkingEndContinuation.ChartPullback
+public import TruthMines.Results.VacuumShrinkingEndContinuation.ChartPullback
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

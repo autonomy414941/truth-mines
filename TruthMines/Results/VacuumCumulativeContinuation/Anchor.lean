@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VacuumShrinkingEndContinuation.NormalChartCoverage
+public import TruthMines.Results.VacuumShrinkingEndContinuation.NormalChartCoverage
 
 /-! # Normal geodesic anchor from three first-moment consequences -/
 

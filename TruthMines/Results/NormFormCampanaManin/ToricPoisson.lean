@@ -15,7 +15,8 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Measure
 public import TruthMines.Results.NormFormCampanaManin.NormTorusHeight
 public import TruthMines.Results.NormFormCampanaManin.OrbitExponent
-public import TruthMines.Results.NormFormCampanaManin.SphericalGrossenchar
+public import TruthMines.Results.NormFormCampanaManin.OrbitGrossencharTransfer
+public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Local
 
 /-!
 # Cocompact Toric Quotient `G_T = V_T × D_T`, Character Lift, and Adelic Toric Poisson Summation

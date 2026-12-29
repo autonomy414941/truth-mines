@@ -16,6 +16,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Finset
 
 def scale (i : ℕ) : ℝ := (1/256)^i

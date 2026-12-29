@@ -309,6 +309,7 @@ class LratCheckerPolicyTest(unittest.TestCase):
 class LeanStaticCheckTest(unittest.TestCase):
     def test_strips_nested_comments_strings_and_char_literals_preserving_lines(self) -> None:
         source = (
+            "module\n"
             "import Mathlib.Data.Real.Basic\n"
             "-- sorry native_decide import Mathlib\n"
             "/- outer sorry\n"
@@ -321,10 +322,11 @@ class LeanStaticCheckTest(unittest.TestCase):
         )
         stripped = cs.strip_lean_comments_and_strings(source)
         self.assertEqual(len(stripped.splitlines()), len(source.splitlines()))
-        self.assertEqual(cs.check_lean_static_text(source, "TruthMines/Demo/Basic.lean"), [])
+        self.assertEqual(cs.check_lean_static_text(source, "TruthMines/Results/Demo/Basic.lean"), [])
 
     def test_detects_broad_imports_sorry_native_decide_axiom_and_suppression_directives(self) -> None:
         source = (
+            "module\n"
             "import Mathlib\n"
             "import FormalConjecturesUtil\n"
             "-- set_option warn . sorry false\n"
@@ -334,17 +336,17 @@ class LeanStaticCheckTest(unittest.TestCase):
             "theorem t1 : True := by sorry\n"
             "theorem t2 : 1 = 1 := by native_decide\n"
         )
-        findings = cs.check_lean_static_text(source, "TruthMines/Bad/Proof.lean")
+        findings = cs.check_lean_static_text(source, "TruthMines/Results/Bad/Proof.lean")
         by_line = {(f.line, f.message) for f in findings}
 
-        self.assertTrue(any(line == 1 and "Mathlib" in msg for line, msg in by_line))
-        self.assertTrue(any(line == 2 and "FormalConjecturesUtil" in msg for line, msg in by_line))
-        self.assertTrue(any(line == 3 and "warn.sorry" in msg for line, msg in by_line))
-        self.assertTrue(any(line == 4 and "guard_msgs" in msg for line, msg in by_line))
-        self.assertTrue(any(line == 5 and "skipKernelTC" in msg for line, msg in by_line))
-        self.assertTrue(any(line == 6 and "axiom" in msg for line, msg in by_line))
-        self.assertTrue(any(line == 7 and "sorry" in msg for line, msg in by_line))
-        self.assertTrue(any(line == 8 and "native_decide" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 2 and "Mathlib" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 3 and "FormalConjecturesUtil" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 4 and "warn.sorry" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 5 and "guard_msgs" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 6 and "skipKernelTC" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 7 and "axiom" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 8 and "sorry" in msg for line, msg in by_line))
+        self.assertTrue(any(line == 9 and "native_decide" in msg for line, msg in by_line))
 
     def test_excludes_lean_files_under_tools(self) -> None:
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -359,20 +361,30 @@ class LeanStaticCheckTest(unittest.TestCase):
 
     def test_detects_missing_and_malformed_local_truthmines_imports_direct_and_transitive(self) -> None:
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        pkg_dir = root / "TruthMines" / "Pkg"
+        pkg_dir = root / "TruthMines" / "Results" / "Pkg"
         pkg_dir.mkdir(parents=True)
 
+        (pkg_dir / "Statement.lean").write_text(
+            "module\n@[expose] public section\nnamespace TruthMines.Results.Pkg\n"
+            "def Claim.c : Prop := True\nend TruthMines.Results.Pkg\n",
+            encoding="utf-8",
+        )
+        (pkg_dir / "Solution.lean").write_text(
+            "module\npublic import TruthMines.Results.Pkg.Statement\nnamespace TruthMines.Results.Pkg\n"
+            "public theorem c : Claim.c := trivial\nend TruthMines.Results.Pkg\n",
+            encoding="utf-8",
+        )
         existing = pkg_dir / "Existing.lean"
-        existing.write_text("theorem helper : True := trivial\n", encoding="utf-8")
+        existing.write_text("module\npublic theorem helper : True := trivial\n", encoding="utf-8")
 
         good = pkg_dir / "Good.lean"
         good.write_text(
             "module\n"
-            "-- import TruthMines.Pkg.CommentedOut\n"
-            "/- outer /- nested import TruthMines.Pkg.NestedComment -/ -/\n"
-            "public import TruthMines.Pkg.Existing\n"
+            "-- import TruthMines.Results.Pkg.CommentedOut\n"
+            "/- outer /- nested import TruthMines.Results.Pkg.NestedComment -/ -/\n"
+            "public import TruthMines.Results.Pkg.Existing\n"
             "import Mathlib.Data.Real.Basic\n"
-            'def note : String := "import TruthMines.Pkg.InString"\n'
+            'def note : String := "import TruthMines.Results.Pkg.InString"\n'
             "theorem ok : True := helper\n",
             encoding="utf-8",
         )
@@ -381,72 +393,76 @@ class LeanStaticCheckTest(unittest.TestCase):
         direct_bad = pkg_dir / "DirectBad.lean"
         direct_bad.write_text(
             "module\n"
-            "public import TruthMines.Pkg.Existing\n"
-            "public import TruthMines.Pkg.MissingDirect\n"
-            "import all TruthMines.Pkg.MissingAll\n"
+            "public import TruthMines.Results.Pkg.Existing\n"
+            "public import TruthMines.Results.Pkg.MissingDirect\n"
+            "import all TruthMines.Results.Pkg.MissingAll\n"
             "import TruthMines..Malformed\n"
             "import TruthMines\n"
             "theorem body : True := trivial\n"
             "-- body line below is not a header\n"
-            "import TruthMines.Pkg.AfterBody\n",
+            "import TruthMines.Results.Pkg.AfterBody\n",
             encoding="utf-8",
         )
         direct_findings = cs.check_lean_static(root, [direct_bad])
         self.assertEqual(
             [(f.path, f.line) for f in direct_findings],
             [
-                ("TruthMines/Pkg/DirectBad.lean", 3),
-                ("TruthMines/Pkg/DirectBad.lean", 4),
-                ("TruthMines/Pkg/DirectBad.lean", 5),
-                ("TruthMines/Pkg/DirectBad.lean", 6),
+                ("TruthMines/Results/Pkg/DirectBad.lean", 3),
+                ("TruthMines/Results/Pkg/DirectBad.lean", 4),
+                ("TruthMines/Results/Pkg/DirectBad.lean", 5),
+                ("TruthMines/Results/Pkg/DirectBad.lean", 6),
             ],
         )
-        self.assertIn("TruthMines/Pkg/MissingDirect.lean", direct_findings[0].message)
-        self.assertIn("TruthMines/Pkg/MissingAll.lean", direct_findings[1].message)
+        self.assertIn("TruthMines/Results/Pkg/MissingDirect.lean", direct_findings[0].message)
+        self.assertIn("TruthMines/Results/Pkg/MissingAll.lean", direct_findings[1].message)
         self.assertIn("Malformed local import", direct_findings[2].message)
         self.assertIn("TruthMines.lean", direct_findings[3].message)
 
         # Transitive check: Mid.lean imports a missing module; checking only Entry.lean catches it.
         mid = pkg_dir / "Mid.lean"
         mid.write_text(
-            "import TruthMines.Pkg.Existing\n"
-            "import TruthMines.Pkg.MissingTransitive\n"
+            "module\n"
+            "import TruthMines.Results.Pkg.Existing\n"
+            "import TruthMines.Results.Pkg.MissingTransitive\n"
             "theorem mid_ok : True := helper\n",
             encoding="utf-8",
         )
         entry = pkg_dir / "Entry.lean"
         entry.write_text(
-            "import TruthMines.Pkg.Mid\n"
+            "module\n"
+            "import TruthMines.Results.Pkg.Mid\n"
             "theorem entry_ok : True := mid_ok\n",
             encoding="utf-8",
         )
-        code, out, err = run_cli(["--root", str(root), "--json", "TruthMines/Pkg/Entry.lean"])
+        code, out, err = run_cli(["--root", str(root), "--json", "TruthMines/Results/Pkg/Entry.lean"])
         self.assertEqual(code, 1, err)
         payload = json.loads(out)
         self.assertFalse(payload["passed"])
         self.assertEqual(
             [(f["check"], f["path"], f["line"]) for f in payload["findings"]],
-            [("lean_static", "TruthMines/Pkg/Mid.lean", 2)],
+            [("lean_static", "TruthMines/Results/Pkg/Mid.lean", 3)],
         )
-        self.assertIn("TruthMines/Pkg/MissingTransitive.lean", payload["findings"][0]["message"])
+        self.assertIn("TruthMines/Results/Pkg/MissingTransitive.lean", payload["findings"][0]["message"])
 
     def test_detects_print_axioms_and_ignores_comments_or_strings(self) -> None:
         clean = (
+            "module\n"
             "import Mathlib.Data.Real.Basic\n"
             "-- #print axioms commentedOut\n"
             "/- #print axioms inBlockComment -/\n"
             'def note : String := "#print axioms inString"\n'
             "theorem ok : True := trivial\n"
         )
-        self.assertEqual(cs.check_lean_static_text(clean, "TruthMines/Demo/Clean.lean"), [])
+        self.assertEqual(cs.check_lean_static_text(clean, "TruthMines/Results/Demo/Clean.lean"), [])
 
         noisy = (
+            "module\n"
             "import Mathlib.Data.Real.Basic\n"
             "theorem ok : True := trivial\n"
             "  #print axioms ok\n"
         )
-        findings = cs.check_lean_static_text(noisy, "TruthMines/Demo/Noisy.lean")
-        self.assertEqual([(f.line, f.severity) for f in findings], [(3, "error")])
+        findings = cs.check_lean_static_text(noisy, "TruthMines/Results/Demo/Noisy.lean")
+        self.assertEqual([(f.line, f.severity) for f in findings], [(4, "error")])
         self.assertIn("#print axioms", findings[0].message)
 
     def test_enforces_core_layout_module_header_and_no_upward_imports(self) -> None:
@@ -496,13 +512,14 @@ class LeanStaticCheckTest(unittest.TestCase):
         self.assertIn("TruthMines.SomeProblem.Main", upward_findings[0].message)
         self.assertIn("Upward import `TruthMines`", upward_findings[1].message)
 
-        # Non-Core files are not required to have `module` and may import non-Core packages.
-        non_core = (
-            "import TruthMines.Demo.Helper\n"
+        # Results proof files with `module` may import both Results and Core modules.
+        results_proof = (
+            "module\n"
+            "import TruthMines.Results.Demo.Helper\n"
             "import TruthMines.Core.Algebra.Helper\n"
             "theorem demo_ok : True := trivial\n"
         )
-        self.assertEqual(cs.check_lean_static_text(non_core, "TruthMines/Demo/Basic.lean"), [])
+        self.assertEqual(cs.check_lean_static_text(results_proof, "TruthMines/Results/Demo/Basic.lean"), [])
 
     def test_enforces_core_subject_allowlist_and_forward_only_namespace(self) -> None:
         rogue = (
@@ -892,9 +909,7 @@ class GitDiffAndCliTest(unittest.TestCase):
         code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
         self.assertEqual(code, 0, err or out)
 
-    def test_top_level_package_block_and_module_ratchet(self) -> None:
-        self._write_file("TruthMines/OldPkg/Basic.lean", "theorem old_thm : True := trivial\n")
-        self._write_file("TruthMines/OldPkg/Modern.lean", "module\npublic theorem mod_thm : True := trivial\n")
+    def test_top_level_package_block_and_unconditional_module_requirement(self) -> None:
         self._write_file(
             "TruthMines/Results/R1/Statement.lean",
             "module\n@[expose] public section\nnamespace TruthMines.Results.R1\ndef Claim.c : Prop := True\nend TruthMines.Results.R1\n",
@@ -904,95 +919,60 @@ class GitDiffAndCliTest(unittest.TestCase):
             "module\npublic import TruthMines.Results.R1.Statement\nnamespace TruthMines.Results.R1\n"
             "public theorem c : Claim.c := trivial\nend TruthMines.Results.R1\n",
         )
-        self._git_commit("Base packages")
+        self._git_commit("Base Results package")
 
-        # 1. Existing legacy package can add new files; any brand-new top-level package is blocked.
-        extra_old = self._write_file("TruthMines/OldPkg/Extra.lean", "theorem e : True := trivial\n")
-        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
-        self.assertEqual(code, 0, err or out)
-        extra_old.unlink()
-
-        brand_new = self._write_file("TruthMines/BrandNew/Main.lean", "theorem bn : True := trivial\n")
-        brand_new_file = self._write_file("TruthMines/BrandNewSingle.lean", "theorem bns : True := trivial\n")
-        former_transition = self._write_file("TruthMines/CycleColoring/Main.lean", "theorem g : True := trivial\n")
-        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
-        self.assertEqual(code, 1)
-        paths_blocked = {f["path"] for f in json.loads(out)["findings"] if "New top-level package" in f["message"]}
-        self.assertEqual(
-            paths_blocked,
-            {
-                "TruthMines/BrandNew/Main.lean",
-                "TruthMines/BrandNewSingle.lean",
-                "TruthMines/CycleColoring/Main.lean",
-            },
-        )
+        # 1. Any top-level Lean file or package outside Core/ and Results/ is unconditionally rejected.
+        brand_new = self._write_file("TruthMines/BrandNew/Main.lean", "module\npublic theorem bn : True := trivial\n")
+        brand_new_file = self._write_file("TruthMines/BrandNewSingle.lean", "module\npublic theorem bns : True := trivial\n")
+        for cli_args in (
+            ["--root", str(self.root), "--diff", "HEAD", "--json"],
+            ["--root", str(self.root), "TruthMines/BrandNew/Main.lean", "TruthMines/BrandNewSingle.lean", "--json"],
+        ):
+            code, out, _ = run_cli(cli_args)
+            self.assertEqual(code, 1)
+            paths_blocked = {
+                f["path"]
+                for f in json.loads(out)["findings"]
+                if "outside `TruthMines/Core/` and `TruthMines/Results/` is disallowed" in f["message"]
+            }
+            self.assertEqual(
+                paths_blocked,
+                {"TruthMines/BrandNew/Main.lean", "TruthMines/BrandNewSingle.lean"},
+            )
         brand_new.unlink()
         brand_new_file.unlink()
-        former_transition.unlink()
 
-        # 2. Proof-side module ratchet under Results/<Pkg>/:
-        #    (a) Omitting module with no legacy non-module dep -> ERROR.
+        # 2. Every Lean file under TruthMines/Results/<Pkg>/ must start with `module` (unconditional error, 0 warnings).
         self._write_file(
-            "TruthMines/Results/Ratchet/Statement.lean",
-            "module\n@[expose] public section\nnamespace TruthMines.Results.Ratchet\ndef Claim.c : Prop := True\nend TruthMines.Results.Ratchet\n",
+            "TruthMines/Results/NoMod/Statement.lean",
+            "@[expose] public section\nnamespace TruthMines.Results.NoMod\ndef Claim.c : Prop := True\nend TruthMines.Results.NoMod\n",
         )
         self._write_file(
-            "TruthMines/Results/Ratchet/Proof.lean",
-            "import TruthMines.Results.Ratchet.Statement\nimport TruthMines.OldPkg.Modern\n"
-            "namespace TruthMines.Results.Ratchet\ntheorem h : True := trivial\nend TruthMines.Results.Ratchet\n",
+            "TruthMines/Results/NoMod/Proof.lean",
+            "import TruthMines.Results.NoMod.Statement\nnamespace TruthMines.Results.NoMod\ntheorem h : True := trivial\nend TruthMines.Results.NoMod\n",
         )
         self._write_file(
-            "TruthMines/Results/Ratchet/Solution.lean",
-            "import TruthMines.Results.Ratchet.Statement\nimport TruthMines.Results.Ratchet.Proof\n"
-            "namespace TruthMines.Results.Ratchet\ntheorem c : Claim.c := h\nend TruthMines.Results.Ratchet\n",
+            "TruthMines/Results/NoMod/Solution.lean",
+            "import TruthMines.Results.NoMod.Statement\nimport TruthMines.Results.NoMod.Proof\n"
+            "namespace TruthMines.Results.NoMod\ntheorem c : Claim.c := h\nend TruthMines.Results.NoMod\n",
         )
         code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
         self.assertEqual(code, 1)
         payload = json.loads(out)
-        err_paths = {f["path"] for f in payload["findings"] if f["severity"] == "error"}
-        self.assertEqual(
-            err_paths,
-            {"TruthMines/Results/Ratchet/Proof.lean", "TruthMines/Results/Ratchet/Solution.lean"},
-        )
-
-        #    (b) Omitting module when transitively importing legacy non-module OldPkg/Basic -> PASS with WARNING.
-        self._write_file(
-            "TruthMines/Results/Ratchet/Proof.lean",
-            "import TruthMines.Results.Ratchet.Statement\nimport TruthMines.OldPkg.Basic\n"
-            "namespace TruthMines.Results.Ratchet\ntheorem h : True := old_thm\nend TruthMines.Results.Ratchet\n",
-        )
-        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
-        self.assertEqual(code, 0, err or out)
-        payload = json.loads(out)
-        self.assertEqual(payload["error_count"], 0)
-        self.assertEqual(payload["warning_count"], 2)
-        self.assertTrue(all("TruthMines/OldPkg/Basic.lean" in f["message"] for f in payload["findings"]))
-
-        # Clean up Ratchet.
-        for p in sorted((self.root / "TruthMines" / "Results" / "Ratchet").rglob("*.lean")):
-            p.unlink()
-
-        # 3. Global anti-regression: removing `module` from an existing file (legacy or Results) is always an ERROR.
-        self._write_file("TruthMines/OldPkg/Modern.lean", "theorem mod_thm : True := trivial\n")
-        self._write_file(
-            "TruthMines/Results/R1/Solution.lean",
-            "import TruthMines.Results.R1.Statement\nimport TruthMines.OldPkg.Basic\n"
-            "namespace TruthMines.Results.R1\ntheorem c : Claim.c := old_thm\nend TruthMines.Results.R1\n",
-        )
-        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
-        self.assertEqual(code, 1)
-        payload = json.loads(out)
-        anti_reg = {
+        self.assertEqual(payload["warning_count"], 0)
+        err_paths = {
             f["path"]
             for f in payload["findings"]
-            if f["severity"] == "error" and "Cannot remove `module` header" in f["message"]
+            if f["severity"] == "error" and "must start with a `module` header" in f["message"]
         }
         self.assertEqual(
-            anti_reg,
-            {"TruthMines/OldPkg/Modern.lean", "TruthMines/Results/R1/Solution.lean"},
+            err_paths,
+            {
+                "TruthMines/Results/NoMod/Statement.lean",
+                "TruthMines/Results/NoMod/Proof.lean",
+                "TruthMines/Results/NoMod/Solution.lean",
+            },
         )
-        # And R1/Solution.lean must NOT emit a conflicting ratchet warning alongside the anti-regression error.
-        self.assertEqual(payload["warning_count"], 0)
 
     def test_diff_deletion_only_and_empty_diff_handling(self) -> None:
         doc = self._write_file("docs/obsolete.md", "# Obsolete\n")

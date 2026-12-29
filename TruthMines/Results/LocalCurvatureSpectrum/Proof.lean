@@ -6,7 +6,7 @@ public import TruthMines.Results.LocalCurvatureSpectrum.SpectrumBound
 
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
-open LocalBettiGrowth CategoryTheory
+open TruthMines.Core.RingTheory.LocalHomological CategoryTheory
 open TruthMines.Results.LocalCurvatureSpectrum.MaximalGenerators
 open scoped ENNReal
 
@@ -16,7 +16,7 @@ universe u
 has length at most the ring-only bound. Sorting gives exactly the
 strict order required by the descending-positive-mean proof. -/
 theorem finiteSubset_bound {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
-    (G : LocalBettiGrowth.MaximalGenerators R) (t : Finset ℝ≥0∞)
+    (G : TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators R) (t : Finset ℝ≥0∞)
     (ht : (t:Set ℝ≥0∞) ⊆ curvatureSpectrum R \ ({0,⊤}:Set ℝ≥0∞)) :
     t.card≤curvatureBound G := by
   classical

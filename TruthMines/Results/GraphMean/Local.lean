@@ -67,7 +67,8 @@ lemma local_collision (h : Window n s) :
   obtain ⟨β,hβ,rfl⟩ := normalize h.radius_pos hv
   rw [taylor,taylor,← sum_sub_distrib]
   trans (univ : Finset (Square (width s))).card * exp (-(2*(s:ℝ)^2))
-  · apply sum_norm_const
+  · refine (norm_sum_le_of_le _ (n := fun _ => exp (-(2*(s:ℝ)^2))) ?_).trans
+      (by simp [nsmul_eq_mul])
     intro x _
     rw [← sub_mul,← sub_mul,← Complex.ofReal_sub,norm_mul,norm_mul,Complex.norm_real,
       Real.norm_eq_abs,norm_pow,norm_pow]

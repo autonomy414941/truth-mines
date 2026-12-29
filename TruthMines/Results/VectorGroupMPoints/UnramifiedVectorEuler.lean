@@ -7,7 +7,7 @@ public import TruthMines.Results.VectorGroupMPoints.Statement
 public import TruthMines.Results.VectorGroupMPoints.VectorGroupAdeles
 public import TruthMines.Results.VectorGroupMPoints.ArchimedeanFubiniStudy
 import TruthMines.Core.NumberTheory.Arith.Prime.Summable
-import TruthMines.Results.NormFormCampanaManin.SphericalGrossenchar
+import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Convexity
 
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
@@ -32,7 +32,6 @@ with rapid archimedean vertical-strip decay to produce the meromorphic regulariz
 open Filter Finset MeasureTheory Set Topology
 open scoped Classical BigOperators ENNReal NNReal NumberField
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.NormFormCampanaManin
 
 @[expose] public noncomputable section
 

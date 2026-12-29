@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
 public import TruthMines.Results.LowComplexityNumbers.Separation
 public import TruthMines.Results.IndependentBases.Rescale
 
@@ -48,8 +49,7 @@ private theorem height_bound {q : ℚ} (hq : |(q:ℝ)| ≤ 2) (hd : q.den ∣ r.
   rw [← Int.cast_abs,← Int.natCast_natAbs] at hq
   have he : q.num.natAbs ≤ 2 * q.den := by exact_mod_cast hq
   have hm : max q.num.natAbs q.den ≤ 2 * max r.num.natAbs r.den := by omega
-  rw [height_eq,height_eq,Module.finrank_self,Nat.cast_one,div_one,div_one,
-    Rat.logHeight₁_eq_log_max,Rat.logHeight₁_eq_log_max,← log_mul (by positivity) (by positivity)]
+  rw [height_rat_eq_log_max,height_rat_eq_log_max,← log_mul (by positivity) (by positivity)]
   exact log_le_log (by positivity) (by exact_mod_cast hm)
 
 theorem shadow_height (ha : 1 < a) (hD : 0 < D) (hr : |x - (r:ℝ)| ≤ scale (-D) n) :

@@ -54,7 +54,6 @@ from check_submission import _extract_lean_header_imports_from_lines  # noqa: E4
 LOCAL_ROOT = "TruthMines"
 SMOKE_FILE = "TruthMines/Core/NumberTheory/ModPow.lean"
 SMOKE_CACHE_IMPORT = "Mathlib.Init"
-SIX_VS_SEVEN_ROOT = "SixVsSeven"
 DOWNSTREAM_PREFIX = "downstream "
 DEFAULT_MAX_SHARDS = 8
 SHARD_TARGET_WEIGHT = 35
@@ -236,7 +235,6 @@ class UpstreamImports:
 
     local_files: int
     cache_imports: tuple[str, ...]
-    needs_six_vs_seven: bool
     missing: tuple[str, ...]
 
 
@@ -247,7 +245,6 @@ def upstream_imports(root: Path, rel_paths: Iterable[str], deleted_modules: Iter
     visited: set[str] = set()
     cache_imports: set[str] = set()
     missing: set[str] = set()
-    needs_six_vs_seven = False
     while queue:
         rel_path = queue.popleft()
         if rel_path in visited or not (root / rel_path).is_file():
@@ -265,11 +262,9 @@ def upstream_imports(root: Path, rel_paths: Iterable[str], deleted_modules: Iter
                     missing.add(f"{rel_path}: missing local import `{module}` (expected `{dep}`)")
                 elif dep not in visited:
                     queue.append(dep)
-            elif top == SIX_VS_SEVEN_ROOT:
-                needs_six_vs_seven = True
             elif top in MATHLIB_CACHE_ROOTS:
                 cache_imports.add(module)
-    return UpstreamImports(len(visited), tuple(sorted(cache_imports)), needs_six_vs_seven, tuple(sorted(missing)))
+    return UpstreamImports(len(visited), tuple(sorted(cache_imports)), tuple(sorted(missing)))
 
 
 def build_groups(rel_paths: Iterable[str], prefix: str = "") -> list[tuple[str, list[str]]]:
@@ -327,7 +322,6 @@ class LeanTargets:
             "build_groups": [{"label": label, "modules": modules} for label, modules in self.build_groups()],
             "upstream_local_files": self.upstream.local_files,
             "cache_imports": list(self.upstream.cache_imports),
-            "needs_six_vs_seven": self.upstream.needs_six_vs_seven,
             "missing_imports": list(self.upstream.missing),
         }
 
@@ -675,7 +669,6 @@ def build_stage_plan(
             "soft_deadline_minutes": 300,
             "upstream_local_files": upstream.local_files,
             "cache_imports": list(upstream.cache_imports),
-            "needs_six_vs_seven": upstream.needs_six_vs_seven,
             "missing_imports": list(upstream.missing),
         }
 
@@ -713,7 +706,6 @@ def build_stage_plan(
             "soft_deadline_minutes": 300,
             "upstream_local_files": upstream.local_files,
             "cache_imports": list(upstream.cache_imports),
-            "needs_six_vs_seven": upstream.needs_six_vs_seven,
             "missing_imports": list(upstream.missing),
         }
 
@@ -759,7 +751,6 @@ def build_stage_plan(
         "soft_deadline_minutes": 330,
         "upstream_local_files": targets.upstream.local_files,
         "cache_imports": list(targets.upstream.cache_imports),
-        "needs_six_vs_seven": targets.upstream.needs_six_vs_seven,
         "missing_imports": list(targets.upstream.missing),
     }
 
@@ -810,7 +801,7 @@ def select_shard(
     if shard_count == 1:
         return targets
 
-    empty_upstream = UpstreamImports(0, (), False, ())
+    empty_upstream = UpstreamImports(0, (), ())
     groups = targets.build_groups()
     if not groups:
         if shard_index == 0:
@@ -904,8 +895,7 @@ def format_summary(targets: LeanTargets) -> str:
     lines = [
         f"Lean targets: {len(targets.changed)} changed, {len(targets.downstream)} downstream "
         f"(smoke_only={targets.smoke_only}, deleted_modules={len(targets.deleted_modules)})",
-        f"Upstream closure: {up.local_files} local file(s), {len(up.cache_imports)} Mathlib cache import(s), "
-        f"six_vs_seven={up.needs_six_vs_seven}",
+        f"Upstream closure: {up.local_files} local file(s), {len(up.cache_imports)} Mathlib cache import(s)",
     ]
     other = [p for p in targets.changed if module_name(p) is None]
     if other:
@@ -924,8 +914,7 @@ def format_stage_summary(plan: dict[str, object]) -> str:
     lines = [
         f"DAG stage={plan['stage']}: {len(plan['changed'])} changed, {len(plan['downstream'])} downstream, "  # type: ignore[arg-type]
         f"restore={len(plan['restore_modules'])}, export={len(plan['export_modules'])}, run_verify={plan['run_verify']}",  # type: ignore[arg-type]
-        f"Upstream closure: {plan['upstream_local_files']} local file(s), {len(plan['cache_imports'])} Mathlib cache import(s), "  # type: ignore[arg-type]
-        f"six_vs_seven={plan['needs_six_vs_seven']}",
+        f"Upstream closure: {plan['upstream_local_files']} local file(s), {len(plan['cache_imports'])} Mathlib cache import(s)",  # type: ignore[arg-type]
         f"Build groups: {len(groups)}",
     ]
     for idx, group in enumerate(groups, start=1):

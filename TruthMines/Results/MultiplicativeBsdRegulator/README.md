@@ -198,11 +198,15 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
     BSD / subgroup regulators (including proving multiplicative $\operatorname{SL}_2(\mathbb F_\ell)$
     open image over $\mathbb Q$ from scratch in Lean without Faltings or Serre).
 
-## Architecture and proof outline (11 modules)
+## Architecture and proof outline (including shared Tate curve foundations)
 
 1. **$p$-adic Tate curve and Roquette–Tate torsion grid
-   ([`PadicTateCurve.lean`](PadicTateCurve.lean),
-   [`TateUniformizationAndTorsion.lean`](TateUniformizationAndTorsion.lean),
+   ([`Padic.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/Padic.lean),
+   [`Coordinates.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/Coordinates.lean),
+   [`ShortModel.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ShortModel.lean),
+   [`ZetaAddition.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ZetaAddition.lean),
+   [`GroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/GroupLaw.lean),
+   [`OddVeluCoordinates.lean`](../../Core/NumberTheory/EllipticArithmetic/OddVeluCoordinates.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
    Constructs the analytic Tate curve $E_q$ ($0 < \|q\|_p < 1$), inverts the $j$-series for
    $\|j(W)\|_p > 1$ to obtain $q_W \in \mathbb Q_p^\times$, and establishes the odd-prime rank-$2$
@@ -220,7 +224,9 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
 3. **Canonical heights, real-`q` uniformization, Jacobi theta, and third-kind period identity
    ([`CanonicalHeightFoundations.lean`](CanonicalHeightFoundations.lean),
    [`RealTateUniformizationAndHeight.lean`](RealTateUniformizationAndHeight.lean),
-   [`ThetaAndThirdKindPeriods.lean`](ThetaAndThirdKindPeriods.lean),
+   [`RealUniformization.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/RealUniformization.lean),
+   [`ComplexGroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ComplexGroupLaw.lean),
+   [`ThetaSigma.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ThetaSigma.lean),
    [`ArchimedeanHeightAndPeriods.lean`](ArchimedeanHeightAndPeriods.lean)).**
    * *Zero-cancellation denominator formula:* Passing via [`shortIntegralChange`](VeluQuotientAndOpenImage.lean)
      to $E : y^2 = x^3 + A x + B$ ($A, B \in \mathbb Z$) and scaling by a common positive integer

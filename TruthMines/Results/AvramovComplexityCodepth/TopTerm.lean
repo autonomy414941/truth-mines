@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AvramovComplexityCodepth.ProductCuts
-public import TruthMines.Results.LocalBettiGrowth.Iteration
+public import TruthMines.Core.RingTheory.LocalHomological.Iteration
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 @[expose] public noncomputable section
@@ -12,8 +12,8 @@ namespace TruthMines.Results.AvramovComplexityCodepth
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
-open TruthMines.Results.LocalBettiGrowth
-open TruthMines.Results.LocalBettiGrowth.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological
+open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 open TruthMines.Core.CategoryTheory
 open scoped TensorProduct Pointwise
 

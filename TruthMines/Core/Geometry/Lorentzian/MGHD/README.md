@@ -6,20 +6,20 @@ Hyperbolic Development Theorem** (1969) in Lean 4 on top of
 
 > **Unconditional 4D statement:** See `choquet_bruhat_geroch_mghd` (existence and
 > uniqueness) and `choquet_bruhat_geroch_mghd_extends` (universal extension property,
-> Sbierski Theorem 2.8) in `TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment`,
+> Sbierski Theorem 2.8) in `TruthMines.Results.VacuumTrappedSurfaces.MaximalVacuumDevelopment`,
 > which discharge the `HarmonicVacuumWaveSystem` and `CommonSubdev` hypotheses of
 > `mghd_unique` directly from the existing 4D vacuum PDE infrastructure (placed
 > outside `TruthMines/Core/` because those PDE modules live in
-> `TruthMines/BlackHoleUniqueness/` and `TruthMines/VacuumTrappedSurfaces/`).
+> `TruthMines/Results/BlackHoleUniqueness/` and `TruthMines/Results/VacuumTrappedSurfaces/`).
 
 ## Headline Results
 
-### Unconditional 4D instantiation (`TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment`)
+### Unconditional 4D instantiation (`TruthMines.Results.VacuumTrappedSurfaces.MaximalVacuumDevelopment`)
 
 Connecting `MGHD` directly to the ten-component harmonic-gauge vacuum reduction
-in `TruthMines.BlackHoleUniqueness.TenComponentHarmonicWave`, local uniqueness in
-`TruthMines.VacuumTrappedSurfaces.CommonCauchyDevelopment`, and whole-slice vacuum
-existence in `TruthMines.VacuumTrappedSurfaces.WholeInitialCauchyDevelopment` gives:
+in `TruthMines.Results.BlackHoleUniqueness.TenComponentHarmonicWave`, local uniqueness in
+`TruthMines.Results.VacuumTrappedSurfaces.CommonCauchyDevelopment`, and whole-slice vacuum
+existence in `TruthMines.Results.VacuumTrappedSurfaces.WholeInitialCauchyDevelopment` gives:
 
 - `choquet_bruhat_geroch_mghd`
 - `choquet_bruhat_geroch_mghd_exists`

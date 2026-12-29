@@ -6,89 +6,54 @@ module
 public import TruthMines.Core.NumberTheory.SingleFold.FiniteGeneration
 
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.GroupTheory.IndexNSmul
+public import TruthMines.Core.GroupTheory.NaturalMultiples
 
 @[expose] public section
 
 namespace TruthMines.Core.NumberTheory
 
 namespace SingleFold.AbstractRank
+open TruthMines.Core.GroupTheory.NaturalMultiples
 
 universe u v w
 
 variable (A : Type u) [AddCommGroup A]
 
-def doubleRange : AddSubgroup A := (nsmulAddMonoidHom (α:=A) 2).range
 
 def doubleKernel : AddSubgroup A := (nsmulAddMonoidHom (α:=A) 2).ker
 
-lemma mem_doubleRange (x : A) : x ∈ doubleRange A ↔ ∃ y, (2:ℕ) • y=x := Iff.rfl
 lemma mem_doubleKernel (x : A) : x ∈ doubleKernel A ↔ (2:ℕ) • x=0 := Iff.rfl
 
 lemma index_le_of_cover (F : Finset A) (hF : ∀ P, ∃ R ∈ F, ∃ Q, P=R+(2:ℕ) • Q) :
-    (doubleRange A).index ≤ F.card := by
-  have hs : Function.Surjective (fun R : F => (QuotientAddGroup.mk R.val : A ⧸ doubleRange A)) := by
+    (Multiple 2 A).index ≤ F.card := by
+  have hs : Function.Surjective (fun R : F => (QuotientAddGroup.mk R.val : A ⧸ Multiple 2 A)) := by
     intro x
     obtain ⟨P,rfl⟩ := QuotientAddGroup.mk_surjective x
     obtain ⟨R,hR,Q,hQ⟩ := hF P
     refine ⟨⟨R,hR⟩,?_⟩
     apply QuotientAddGroup.eq.mpr
-    change -R+P ∈ doubleRange A
+    change -R+P ∈ Multiple 2 A
     refine ⟨Q,?_⟩
     simp only [nsmulAddMonoidHom_apply]
     rw [hQ]
     abel
   simpa [AddSubgroup.index, Nat.card_eq_fintype_card] using Nat.card_le_card_of_surjective _ hs
 
-lemma doubleRange_prod (B : Type v) [AddCommGroup B] :
-    doubleRange (A×B)=(doubleRange A).prod (doubleRange B) := by
-  ext x
-  constructor
-  · rintro ⟨y,rfl⟩
-    exact ⟨⟨y.1,rfl⟩,⟨y.2,rfl⟩⟩
-  · rintro ⟨⟨a,ha⟩,⟨b,hb⟩⟩
-    exact ⟨(a,b),Prod.ext ha hb⟩
+lemma free_index (n : ℕ) : (Multiple 2 (Fin n → ℤ)).index = 2^n := by
+  change (nsmulAddMonoidHom (α := Fin n → ℤ) 2).range.index = 2^n
+  rw [AddSubgroup.index_range_nsmul, Module.finrank_fin_fun]
 
-lemma doubleRange_pi (ι : Type v) :
-    doubleRange (ι → A)=AddSubgroup.pi Set.univ (fun _ => doubleRange A) := by
-  classical
-  ext x
-  constructor
-  · rintro ⟨y,rfl⟩
-    intro i _
-    exact ⟨y i,rfl⟩
-  · intro h
-    have hh : ∀ i, ∃ y, (2:ℕ) • y=x i := fun i => h i (Set.mem_univ i)
-    choose y hy using hh
-    exact ⟨y,funext hy⟩
-
-lemma doubleRange_int : doubleRange ℤ = AddSubgroup.zmultiples (2:ℤ) := by
-  exact Int.range_nsmulAddMonoidHom 2
-
-lemma free_index (n : ℕ) : (doubleRange (Fin n → ℤ)).index = 2^n := by
-  rw [doubleRange_pi,AddSubgroup.index_pi]
-  simp [doubleRange_int,Int.index_zmultiples]
-
-lemma finite_index_eq_kernel [Finite A] : (doubleRange A).index = Nat.card (doubleKernel A) :=
+lemma finite_index_eq_kernel [Finite A] : (Multiple 2 A).index = Nat.card (doubleKernel A) :=
   AddSubgroup.index_range
 
 variable {A}
 
-lemma doubleRange_map {B : Type v} [AddCommGroup B] (f : A ≃+ B) :
-    (doubleRange A).map f.toAddMonoidHom=doubleRange B := by
-  ext x
-  constructor
-  · rintro ⟨y,⟨z,hz⟩,rfl⟩
-    refine ⟨f z,?_⟩
-    change (2:ℕ) • f z=f y
-    rw [←map_nsmul,f.injective.eq_iff]
-    exact hz
-  · rintro ⟨y,rfl⟩
-    refine ⟨(2:ℕ) • f.symm y,⟨f.symm y,rfl⟩,?_⟩
-    simp
-
 lemma doubleRange_index_equiv {B : Type v} [AddCommGroup B] (f : A ≃+ B) :
-    (doubleRange A).index=(doubleRange B).index := by
-  rw [←doubleRange_map f]
+    (Multiple 2 A).index=(Multiple 2 B).index := by
+  have h : (Multiple 2 A).map f.toAddMonoidHom = Multiple 2 B :=
+    f.map_range_nsmulAddMonoidHom 2
+  rw [← h]
   exact (AddSubgroup.index_map_equiv _ f).symm
 
 noncomputable def doubleKernel_equiv {B : Type v} [AddCommGroup B] (f : A ≃+ B) :
@@ -126,15 +91,15 @@ noncomputable def doubleKernel_free_prod_equiv (ι : Type v) (T : Type w) [AddCo
 
 lemma index_rank_formula {T : Type w} [AddCommGroup T] [Finite T] (n : ℕ)
     (f : A ≃+ (Fin n → ℤ)×T) :
-    (doubleRange A).index = 2^n * Nat.card (doubleKernel A) := by
-  rw [doubleRange_index_equiv f,doubleRange_prod,AddSubgroup.index_prod,free_index,
+    (Multiple 2 A).index = 2^n * Nat.card (doubleKernel A) := by
+  rw [doubleRange_index_equiv f,multiple_prod,AddSubgroup.index_prod,free_index,
     finite_index_eq_kernel]
   congr 1
   exact (Nat.card_congr ((doubleKernel_equiv f).trans
     (doubleKernel_free_prod_equiv (Fin n) T))).symm
 
 theorem exists_rank_le_one [AddGroup.FG A]
-    (hindex : (doubleRange A).index ≤ 8) (hker : 4 ≤ Nat.card (doubleKernel A)) :
+    (hindex : (Multiple 2 A).index ≤ 8) (hker : 4 ≤ Nat.card (doubleKernel A)) :
     ∃ (n : ℕ) (T : Type) (_ : AddCommGroup T) (_ : Finite T),
       n ≤ 1 ∧ Nonempty (A ≃+ (Fin n → ℤ) × T) := by
   classical

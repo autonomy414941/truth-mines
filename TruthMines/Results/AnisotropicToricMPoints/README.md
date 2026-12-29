@@ -334,7 +334,7 @@ $\sum_{i \in R} n_i / m_i = 1$.
    $\{0\} \cup W_1$) and pulling back each $G$-orbit $\mathcal{O} = G \cdot n_0 \in W_1 / G$ along
    the Mackey cocharacter transfer $\tilde{\Phi}_{n_0} : \mathbb{I}_{E^{\operatorname{Stab}_G(n_0)}} \to T(\mathbb{A}_K)$
    regularizes the Euler product by $\prod_{\mathcal{O} \in W_1 / G} L(s, \chi \circ \tilde{\Phi}_{\mathcal{O}})$
-   via [`NormFormCampanaManin.SphericalGrossenchar`](../NormFormCampanaManin/SphericalGrossenchar.lean).
+   via [shared spherical Größencharakter theory](../../Core/NumberTheory/Arith/Thesis/SphericalGrossenchar/README.md).
    Because $M^G = \{0\}$, the diagonal norm ray $\mathbb{R}_{>0} \hookrightarrow \mathbb{I}_{F_{\mathcal{O}}}$
    lies in $\ker(\tilde{\Phi}_{\mathcal{O}})$ (preventing shifted poles on $\operatorname{Re}(s) = 1$).
    Moreover, the maximal-pole characters $V_{T, \mathcal{M}} = \{\chi : \forall \mathcal{O} \in W_1 / G,\; \chi \circ \tilde{\Phi}_{\mathcal{O}} \equiv 1\}$

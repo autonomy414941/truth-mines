@@ -22,7 +22,7 @@ namespace Exterior
 variable {e : Exterior}
 
 theorem transfer (p : e.A.Matches e.B e.h F) (q : e.B.Matches e.A e.h G)
-    (s : e.rods.System F G j k) (ha : e.A.central e.h e.B) (hb : e.B.central e.h e.A) :
+    (s : e.rods.System F G j k e.A.α e.B.α) (ha : e.A.central e.h e.B) (hb : e.B.central e.h e.A) :
     e.Source j k := by
   refine ⟨s.length,p.boundary q s.length s.left s.right ha,
     q.boundary p s.length s.right s.left hb,s.orientation,?_⟩
@@ -33,7 +33,7 @@ theorem transfer (p : e.A.Matches e.B e.h F) (q : e.B.Matches e.A e.h G)
   rw [p x he,q _ (mt Side.flip.mp he)] at hm
   exact hm
 
-theorem period (p : e.A.Matches e.B e.h F) (b : e.rods.Balance F) :
+theorem period (p : e.A.Matches e.B e.h F) (b : e.rods.Balance F e.A.α e.A.δ) :
     e.Balance := by
   have he (a : ℝ) : e.rods.neighbour F =ᶠ[𝓝[≠] a] e.neighbour := by
     filter_upwards [p.near a] with x hx
@@ -49,20 +49,22 @@ theorem period (p : e.A.Matches e.B e.h F) (b : e.rods.Balance F) :
 
 end Exterior
 
-theorem Rods.Admissible.cases {r : Rods} (p : r.Admissible) :
+/-- With these angle fractions, the outer residues increase and the
+second residue can decrease. The proof uses the full inverse pair. -/
+theorem Rods.Admissible.cases {r : Rods} {a b : Angles} (p : r.Admissible a b) :
     r.diagram = ([(0,1)], [(1,0)], 1) ∨
     r.diagram = ([(0,1),(1,0)], [(1,0)], 0) := by
-  obtain ⟨hl,hr,hn,F,G,j,k,s,b⟩ := p
+  obtain ⟨hl,hr,hn,F,G,j,k,s,bal⟩ := p
   obtain ⟨l⟩ := s.left.expand s.right.horizon_mem
   obtain ⟨u⟩ := s.right.expand s.left.horizon_mem
   obtain ⟨d,hd⟩ := s.left.parts s.right s.length l (s.left_order u)
   obtain ⟨c,hc⟩ := s.right.parts s.left s.length u (s.right_order l)
-  let e : Exterior := ⟨r.h,d.join c r.A r.h,c.join d r.B r.h,r.n⟩
+  let e : Exterior := ⟨r.h,d.join c r.A r.h a,c.join d r.B r.h b,r.n⟩
   have he : e.Admissible := by
     refine ⟨hl,hr,hn,⟨j,k,?_⟩,?_⟩
-    · exact Exterior.transfer (e := e) (hd c) (hc d) s
-        (d.centered c _ _ _) (c.centered d _ _ _)
-    · exact fun ht => Exterior.period (e := e) (hd c) (b ht)
+    · exact Exterior.transfer (e := e) (hd c a b) (hc d b a) s
+        (d.centered c _ _ _ a b) (c.centered d _ _ _ b a)
+    · exact fun ht => Exterior.period (e := e) (hd c a b) (bal ht)
   exact he.cases
 
 end TruthMines.Results.VacuumLens

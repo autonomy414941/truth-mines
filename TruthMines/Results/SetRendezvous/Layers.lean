@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.SetRendezvous.Capacity
 
 /-!
@@ -13,8 +14,10 @@ destination. Each unit has its own pair-distance constraint. Reserve
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.SetRendezvous.Column
 
@@ -73,7 +76,7 @@ private lemma layer_sum (hsync : A.IsSynchronizing) (s h i : ℕ) :
   rw [sum_comm]
   have hh := slow_bound hsync (time (Fintype.card Q) s h i)
   rw [count_rows] at hh
-  simp only [neighbors, card_filter] at hh
+  simp only [bipartiteAbove, card_filter] at hh
   exact hh.trans (Nat.sub_le_sub_right (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) _)
 
 /-- The extra charge for the starting fiber pays for twice its size

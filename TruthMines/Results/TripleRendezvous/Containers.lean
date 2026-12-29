@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Density
 public import TruthMines.Core.Automata.MergeGraph
 public import TruthMines.Results.TripleRendezvous.Agreement
 public import TruthMines.Results.TripleRendezvous.Packing
@@ -25,6 +26,7 @@ relation records choices within pairs of states.
 open TruthMines.Core.Automata
 open Finset
 open scoped Classical
+
 
 namespace TruthMines.Results.TripleRendezvous
 
@@ -99,15 +101,15 @@ variable (A : Automaton Q α)
 
 omit [Fintype Q] in
 private lemma cross_pullback (X Y : Finset Q) {t P : ℕ} {u : List α} (hu : u.length ≤ P) :
-    #(edges (A.AreMergedWithin t) (A.image X u) (A.image Y u)) ≤
-    #(edges (A.AreMergedWithin (t+P)) X Y) := by
+    #(Rel.interedges (A.AreMergedWithin t) (A.image X u) (A.image Y u)) ≤
+    #(Rel.interedges (A.AreMergedWithin (t+P)) X Y) := by
   let f := fun z : Q × Q => (A.eval z.1 u, A.eval z.2 u)
   refine le_trans (card_le_card ?_) (card_image_le (f := f))
   rintro ⟨x, y⟩ hxy
-  obtain ⟨hx, hy, hne, w, hw, he⟩ := mem_edges.mp hxy
+  obtain ⟨hx, hy, hne, w, hw, he⟩ := Rel.mk_mem_interedges_iff.mp hxy
   obtain ⟨a, ha, rfl⟩ := A.mem_image.mp hx
   obtain ⟨b, hb, rfl⟩ := A.mem_image.mp hy
-  exact mem_image.mpr ⟨(a,b), mem_edges.mpr ⟨ha, hb, fun h => hne (by rw [h]),
+  exact mem_image.mpr ⟨(a,b), Rel.mk_mem_interedges_iff.mpr ⟨ha, hb, fun h => hne (by rw [h]),
     u ++ w, by rw [List.length_append]; omega, by simpa using he⟩, rfl⟩
 
 /-- Two words have the same record if their images agree after each common

@@ -6,7 +6,7 @@ description = "Sharp randomized metric distortion for five candidates with full 
 id = "five-mixed"
 summary = "Certify the mixed systems of Five.Certificate by exhaustive ranking and ray enumeration and exact bisection proofs at 1329/2500."
 tier = "heavy"
-lean_reduction = ["TruthMines.MetricVoting.Five.Sharp"]
+lean_reduction = ["TruthMines.Results.MetricVoting.Five.Sharp"]
 
 [[claims.inputs]]
 path = "catalogue.hpp"

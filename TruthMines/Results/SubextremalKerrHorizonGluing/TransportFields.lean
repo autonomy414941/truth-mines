@@ -81,6 +81,7 @@ end MatrixFlow
 section ObservedFlow
 
 open Parametric
+open TruthMines.Core.Analysis.ODE.Volterra (Path source time time_cont source_spec)
 variable {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
     {n : ℕ}
 
@@ -90,7 +91,7 @@ def observe (L : Y →L[ℝ] (Fin n → ℝ)) (u : Path Y) : Path (Fin n → ℝ
   BoundedContinuousFunction.mkOfCompact ⟨fun t => L (u t), L.continuous.comp u.continuous⟩
 
 lemma observe_equation (L : Y →L[ℝ] (Fin n → ℝ))
-    (A : Path (Y →L[ℝ] Y)) (F : Path Y) (y : Y) (t : Window) (i : Fin n) :
+    (A : Path (Y →L[ℝ] Y)) (F : Path Y) (y : Y) (t : unitInterval) (i : Fin n) :
     let u := source A F y
     observe L u t i = L y i +
       ∫ r : ℝ in 0..(t:ℝ), L (A (time r) (u (time r)) + F (time r)) i := by
@@ -110,15 +111,14 @@ variable {lo hi a : ℝ} {B : Vec4 → EndVec n} {G : Vec4 → Fin n → ℝ}
 theorem solve_of_source (L : Y →L[ℝ] (Fin n → ℝ))
     (A : Path (Y →L[ℝ] Y)) (F : Path Y) (y : Y) {z : Vec4} (hz : z ∈ cylH4 lo hi)
     (hy : L y = I (initSlice4 a z))
-    (he : ∀ (t : Window) (w : Y), L (A t w + F t) =
+    (he : ∀ (t : unitInterval) (w : Y), L (A t w + F t) =
       (z 1 - a) • (B (rayToZ4 a t z) (L w) + G (rayToZ4 a t z))) :
-    solveLinearVODE ha hB hG I z = L (source A F y last) := by
+    solveLinearVODE ha hB hG I z = L (source A F y (1 : unitInterval)) := by
   let u := source A F y
-  have h := eq_linODESolCurve_of_integral ha hB hG I (adaptiveLambda_pos ha hB z) hz
-    (norm_linODEOp_adaptiveLambda_lt_one ha hB z) (observe L u)
-  have hu : observe L u =
-      linODESolCurve ha hB hG I (adaptiveLambda ha hB z) (adaptiveLambda_pos ha hB z) z := by
-    apply h
+  have hu : observe L u = source
+      ((z 1 - a) • rayMapI01 lo hi a ha B hB z)
+      ((z 1 - a) • rayMapI01 lo hi a ha G hG z) (I (initSlice4 a z)) := by
+    apply eq_source_of_chart_integral ha hB hG I hz
     intro t i
     unfold u
     rw [observe_equation L A F y, hy, ← intervalIntegral.integral_const_mul]

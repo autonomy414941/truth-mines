@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.CanonicalBettiPrefix.Algebras
-public import TruthMines.Results.LocalBettiGrowth.MinimalResolution
+public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
@@ -13,7 +13,7 @@ namespace TruthMines.Results.CanonicalBettiPrefix
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory ModuleCat Module IsLocalRing LocalBettiGrowth
+open CategoryTheory ModuleCat Module IsLocalRing TruthMines.Core.RingTheory.LocalHomological
 open scoped TensorProduct
 
 abbrev rationalRestriction (R : Type) [CommRing R] [Algebra ℚ R] : ModuleCat R ⥤ ModuleCat ℚ :=
@@ -89,20 +89,16 @@ def residueQEquiv : ResidueField A ≃ₐ[ℚ] ℚ :=
 
 /-- Free rank computes actual residue-head dimension by the existing
 minimal-resolution and length comparison. -/
-def canonicalFiniteMod : FiniteMod A := ⟨canonicalModule A,inferInstance⟩
+def canonicalFiniteMod : FiniteMod A := FiniteMod.mk (canonicalModule A) inferInstance
 
 theorem canonicalBetti_rank (n : ℕ) :
-    canonicalBetti A n = (canonicalFiniteMod A).rank n := by
-  change (Module.length A (((Tor (ModuleCat A) n).obj (ModuleCat.of A (ResidueField A))).obj
-    (canonicalFiniteMod A).obj)).toNat = _
-  rw [(canonicalFiniteMod A).tor_length]
-  rfl
+    canonicalBetti A n = (canonicalFiniteMod A).rank n :=
+  (canonicalFiniteMod A).betti_eq_rank n
 
 theorem canonical_bettiLength_finite (n : ℕ) :
     bettiLength A (canonicalModule A) n ≠ ⊤ := by
-  change Module.length A (((Tor (ModuleCat A) n).obj (ModuleCat.of A (ResidueField A))).obj
-    (canonicalFiniteMod A).obj) ≠ ⊤
-  rw [(canonicalFiniteMod A).tor_length]
+  change bettiLength A (canonicalFiniteMod A).obj n ≠ ⊤
+  rw [(canonicalFiniteMod A).bettiLength_eq_rank n]
   simp
 
 /-- Rational dimension of the native finite free term. -/

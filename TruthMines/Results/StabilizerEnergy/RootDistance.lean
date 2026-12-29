@@ -16,6 +16,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.StabilizerEnergy
 
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
+
 open Finset TruthMines.Core.InformationTheory
 open scoped InnerProductSpace Classical ComplexConjugate
 

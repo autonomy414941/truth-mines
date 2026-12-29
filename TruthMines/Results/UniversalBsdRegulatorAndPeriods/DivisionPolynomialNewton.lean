@@ -1,5 +1,13 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
+
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
 public import TruthMines.Core.NumberTheory.Arith.Local.Frob
@@ -20,7 +28,7 @@ Weierstrass elliptic curves `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` (`4 
 
 * `AnalyticPointData.analyticTorsionEquiv` & `padicTorsionMat`: unconditional `ℓ^{n+1}`-torsion
   isomorphisms `(Fin 2 → ZMod (ellLvl ℓ n)) ≃+ E(qbar)[ellLvl ℓ n]`, complex-conjugation reflection
-  matrix `!![1, k₂; 0, -1]`, and `ℓ`-adic matrix representation `GQ →* GL (Fin 2) ℤ_[ℓ]`.
+  matrix `!![1, k₂; 0, -1]`, and compatible `ℓ`-adic Galois matrices with identity and multiplication laws.
 * `GHom_topLeft_and_det_eq_cycQ` & `exists_compatible_torsion_tower_and_det_ellLvl`: general `4 × 4`
   Betti-to-de Rham period-frame Galois action for arbitrary `σ ∈ GK K_gauss` and exact Weil
   determinant identity `(galoisTorsionRep Ψ_n σ).val.det = (modCyc (ellLvl ℓ n) σ).val` at every
@@ -50,6 +58,10 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Results.MultiplicativeBsdRegulator
 
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
+
 namespace TruthMines.Results.UniversalBsdRegulatorAndPeriods
 
 /-! ## Section 1: Universal Analytic Torsion Tower, Complex Conjugation, and Weil Determinant -/
@@ -63,40 +75,6 @@ local instance instFreeLineDPN : FreeLine := FreeLine.assembled
 local instance instProGaloisDPN : ProGalois := ProGalois.assembled
 local instance instCoverReadyQualDPN : CoverReadyQual := CoverReadyQual.assembled
 attribute [local instance] analyticCurve
-
-/-- Surjectivity of `ellipticParamPoint hω₁ τ hA hB` onto all complex affine points of
-`shortWeierstrassCurve A B`. -/
-theorem ellipticParamPoint_surjective {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    [(shortWeierstrassCurve A B).IsElliptic]
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    (P : (shortWeierstrassCurve A B).toAffine.Point) :
-    ∃ z : ℂ, ellipticParamPoint hω₁ τ hA hB z = P := by
-  cases P with
-  | zero =>
-    exact ⟨0, (ellipticParamPoint_eq_zero_iff hω₁ τ hA hB 0).mpr (zero_mem_periodLattice _ _)⟩
-  | some x₀ y₀ hns₀ =>
-    set q := cexp (2 * Real.pi * I * (τ : ℂ))
-    set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-    have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-    obtain ⟨z, hz_not, hXz⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
-    have hYz_sq : YE ω₁ q z ^ 2 = y₀ ^ 2 := by
-      rw [YE_sq_eq_cubic hω₁ τ hA hB hz_not, hXz, shortCurve_eq_of_affine hns₀.1]
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hYz_sq with hY | hYneg
-    · refine ⟨z, ?_⟩
-      obtain ⟨_, hpt⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA hB hz_not
-      rw [hpt]
-      dsimp [q] at hY
-      simp [hXz, hY]
-    · have hnz_not : -z ∉ Λ := fun hmem ↦ hz_not (by simpa using neg_mem_periodLattice hmem)
-      refine ⟨-z, ?_⟩
-      obtain ⟨_, hpt⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA hB hnz_not
-      rw [hpt]
-      have hXn : XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (-z) = x₀ := by rw [XE_neg, hXz]
-      have hYn : YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (-z) = y₀ := by
-        dsimp [q] at hq1 hYneg
-        rw [YE_neg ω₁ hq1 z, hYneg, neg_neg]
-      simp [hXn, hYn]
 
 /-- Unconditional bijectivity of `D.torsionHom m` for every `m ≥ 1` (`[NeZero m]`). -/
 theorem torsionHom_bijective
@@ -115,8 +93,8 @@ theorem torsionHom_bijective
     rw [← map_nsmul, hP, map_zero]
   obtain ⟨z, hz⟩ := ellipticParamPoint_surjective hω₁ τ hA_τ hB_τ (qbarToComplexPoint A B P)
   have hmz_Λ : (m : ℂ) * z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ m z, hz]
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((m : ℂ) * z)).mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ m z, hz]
     exact hPC_tors
   obtain ⟨a₁, a₂, hmz_eq⟩ := hmz_Λ
   let v : Fin 2 → ZMod m := ![(a₁ : ZMod m), (a₂ : ZMod m)]
@@ -187,40 +165,8 @@ theorem analyticTorsionEquiv_compat
     (galoisTorsionRep (analyticTorsionEquiv D ℓ (n + 1)) σ).val.map
       (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
     (galoisTorsionRep (analyticTorsionEquiv D ℓ n) σ).val := by
-  have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-  have : NeZero (ellLvl ℓ (n + 1)) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) (n + 1)⟩
-  let Ψ_an := analyticTorsionEquiv D ℓ
-  let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-  have hℓ_pos : 0 < ℓ := Nat.pos_of_ne_zero (NeZero.ne ℓ)
-  have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-  have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-    Nat.mul_div_right ℓ (ellLvl_pos hℓ_pos n)
-  ext a b
-  set col_b := (galoisTorsionRep (Ψ_an (n + 1)) σ).val.mulVec (Pi.single b 1)
-  have hpt_hi : Point.map σ.toAlgHom (Ψ_an (n + 1) (Pi.single b 1)).1 =
-      (Ψ_an (n + 1) col_b).1 :=
-    (galoisTorsionRep_mulVec_iff (Ψ_an (n + 1)) σ (Pi.single b 1) col_b).mp rfl
-  have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
-  rw [← map_nsmul] at hpt_lo
-  have hlhs : ℓ • (Ψ_an (n + 1) (Pi.single b 1)).1 = (Ψ_an n (Pi.single b 1)).1 := by
-    have h1 := D.div_nsmul_torsionHom hdvd (Pi.single b (1 : ZMod (ellLvl ℓ (n + 1))))
-    rw [hquot] at h1
-    refine h1.trans (congrArg Subtype.val (congrArg (D.torsionHom (ellLvl ℓ n)) ?_))
-    ext j; by_cases hj : j = b <;> simp [hj]
-  have hrhs : ℓ • (Ψ_an (n + 1) col_b).1 = (Ψ_an n (fun j ↦ φ (col_b j))).1 := by
-    have h1 := D.div_nsmul_torsionHom hdvd col_b
-    rwa [hquot] at h1
-  rw [hlhs, hrhs] at hpt_lo
-  have hmv_lo := (galoisTorsionRep_mulVec_iff (Ψ_an n) σ (Pi.single b 1)
-    (fun j ↦ φ (col_b j))).mpr hpt_lo
-  have ha := congrFun hmv_lo a
-  rw [Matrix.mulVec_single_one] at ha
-  have hcol_a : col_b a = (galoisTorsionRep (Ψ_an (n + 1)) σ).val a b := by
-    dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
-  change φ ((galoisTorsionRep (Ψ_an (n + 1)) σ).val a b) =
-    (galoisTorsionRep (Ψ_an n) σ).val a b
-  rw [← hcol_a]
-  exact ha.symm
+  exact galoisTorsionRep_map_ellLvl_of_nsmul (analyticTorsionEquiv D ℓ) n
+    (fun v ↦ D.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v) σ
 
 /-- Explicit action of standard complex conjugation `conjQ : GQ` on `D.analyticTorsionEquiv ℓ n`
 whenever `cexp (2 * π * I * τ) = q_r ∈ ℝ \ {0}` (`|q_r| < 1`): there exists `k₂ : ℤ` (`2 * τ.re = k₂`)
@@ -449,142 +395,6 @@ theorem galoisTorsionRep_conjQ
       linear_combination (ω₁ : ℂ) * hq₀C + ((ω₁ : ℂ) * (τ : ℂ)) * hq₁C
   ext a b
   simpa [Ψ, R_mat, Matrix.mulVec_single_one] using congrFun (hcol b) a
-
-theorem exists_padicInt_of_ellLvl_seq {ℓ : ℕ} [hℓ : Fact ℓ.Prime] [NeZero ℓ]
-    (x : ∀ n : ℕ, ZMod (ellLvl ℓ n))
-    (hx : ∀ n : ℕ, ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n)) (x (n + 1)) = x n) :
-    ∃ z : ℤ_[ℓ], ∀ n : ℕ, toZModEllLvl ℓ n z = x n := by
-  let p_ℓ : Nat.Primes := ⟨ℓ, hℓ.out⟩
-  let s (n : ℕ) : Set ℤ_[ℓ] := {z | toZModEllLvl ℓ n z = x n}
-  have hc (n : ℕ) : IsClosed (s n) := by
-    have hcont : Continuous (toZModEllLvl ℓ n) := by
-      have heq : (toZModEllLvl ℓ n : ℤ_[ℓ] → ZMod (ellLvl ℓ n)) =
-          fun z ↦ ZHat.mod (ellLvl ℓ n) (Function.update (0 : ZHat) p_ℓ z) := by
-        ext z
-        have hcomp := DFunLike.congr_fun (toZModEllLvl_comp_proj ℓ n)
-          (Function.update (0 : ZHat) p_ℓ z)
-        have hproj : ZHat.proj p_ℓ (Function.update (0 : ZHat) p_ℓ z) = z := by
-          change Function.update (0 : ZHat) p_ℓ z p_ℓ = z
-          exact @Function.update_self Nat.Primes (fun p ↦ ℤ_[p.1]) _ p_ℓ z (0 : ZHat)
-        change toZModEllLvl ℓ n (ZHat.proj p_ℓ (Function.update (0 : ZHat) p_ℓ z)) = _ at hcomp
-        rwa [hproj] at hcomp
-      have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-      rw [heq]
-      exact (ZHat.continuous_mod (ellLvl ℓ n)).comp (continuous_const.update p_ℓ continuous_id)
-    exact isClosed_eq hcont continuous_const
-  have hne (n : ℕ) : (s n).Nonempty :=
-    ⟨((x n).val : ℤ_[ℓ]), by simp [s]⟩
-  have hd (n : ℕ) : s (n + 1) ⊆ s n := by
-    intro z hz
-    dsimp [s] at hz ⊢
-    rw [← hx n, ← hz]
-    have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-    have : NeZero (ellLvl ℓ (n + 1)) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) (n + 1)⟩
-    let y : ZHat := Function.update (0 : ZHat) p_ℓ z
-    have hproj : ZHat.proj p_ℓ y = z :=
-      @Function.update_self Nat.Primes (fun p ↦ ℤ_[p.1]) _ p_ℓ z (0 : ZHat)
-    have hy1 : toZModEllLvl ℓ (n + 1) z = ZHat.mod (ellLvl ℓ (n + 1)) y := by
-      have h1 := DFunLike.congr_fun (toZModEllLvl_comp_proj ℓ (n + 1)) y
-      change toZModEllLvl ℓ (n + 1) (ZHat.proj p_ℓ y) = _ at h1
-      rwa [hproj] at h1
-    have hy0 : toZModEllLvl ℓ n z = ZHat.mod (ellLvl ℓ n) y := by
-      have h0 := DFunLike.congr_fun (toZModEllLvl_comp_proj ℓ n) y
-      change toZModEllLvl ℓ n (ZHat.proj p_ℓ y) = _ at h0
-      rwa [hproj] at h0
-    rw [hy1, hy0, ZMod.castHom_apply]
-    exact (ZHat.cast_mod (ellLvl_dvd_succ ℓ n) y).symm
-  exact IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
-    s hd hne (hc 0).isCompact hc |> fun ⟨z, hz⟩ ↦ ⟨z, Set.mem_iInter.mp hz⟩
-
-/-- Projective-limit `ℓ`-adic torsion matrix `padicTorsionMat Ψ_an hcompat σ : Matrix (Fin 2) (Fin 2) ℤ_[ℓ]`
-built from any compatible `ℓ^{n+1}`-torsion basis tower `Ψ_an`. -/
-def padicTorsionMat
-    {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (Ψ_an : ∀ n : ℕ,
-      (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
-        torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
-    (hcompat : ∀ (σ : GQ) (n : ℕ),
-      (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
-        (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_an n) σ).val)
-    (σ : GQ) : Matrix (Fin 2) (Fin 2) ℤ_[ℓ] :=
-  fun i j ↦
-    (exists_padicInt_of_ellLvl_seq
-      (fun n ↦
-        haveI : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-        (galoisTorsionRep (Ψ_an n) σ).val i j)
-      (fun n ↦ congrFun (congrFun (hcompat σ n) i) j)).choose
-
-@[simp]
-theorem toZModEllLvl_padicTorsionMat
-    {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (Ψ_an : ∀ n : ℕ,
-      (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
-        torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
-    (hcompat : ∀ (σ : GQ) (n : ℕ),
-      (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
-        (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_an n) σ).val)
-    (σ : GQ) (n : ℕ) (i j : Fin 2) :
-    have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-    toZModEllLvl ℓ n (padicTorsionMat Ψ_an hcompat σ i j) =
-      (galoisTorsionRep (Ψ_an n) σ).val i j := by
-  dsimp [padicTorsionMat]
-  exact (exists_padicInt_of_ellLvl_seq
-    (fun m ↦
-      have : NeZero (ellLvl ℓ m) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) m⟩
-      (galoisTorsionRep (Ψ_an m) σ).val i j)
-    (fun m ↦ congrFun (congrFun (hcompat σ m) i) j)).choose_spec n
-
-theorem padicTorsionMat_map_toZModEllLvl
-    {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (Ψ_an : ∀ n : ℕ,
-      (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
-        torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
-    (hcompat : ∀ (σ : GQ) (n : ℕ),
-      (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
-        (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_an n) σ).val)
-    (σ : GQ) (n : ℕ) :
-    have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-    (padicTorsionMat Ψ_an hcompat σ).map (toZModEllLvl ℓ n) =
-      (galoisTorsionRep (Ψ_an n) σ).val := by
-  ext i j
-  exact toZModEllLvl_padicTorsionMat Ψ_an hcompat σ n i j
-
-@[simp]
-theorem padicTorsionMat_one
-    {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (Ψ_an : ∀ n : ℕ,
-      (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
-        torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
-    (hcompat : ∀ (σ : GQ) (n : ℕ),
-      (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
-        (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_an n) σ).val) :
-    padicTorsionMat Ψ_an hcompat 1 = 1 := by
-  refine Matrix.ext fun i j ↦ padicInt_ext_of_toZModEllLvl (ℓ := ℓ) fun n ↦ ?_
-  have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-  rw [toZModEllLvl_padicTorsionMat, map_one, Units.val_one]
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem padicTorsionMat_mul
-    {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (Ψ_an : ∀ n : ℕ,
-      (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
-        torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
-    (hcompat : ∀ (σ : GQ) (n : ℕ),
-      (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
-        (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_an n) σ).val)
-    (σ τ_g : GQ) :
-    padicTorsionMat Ψ_an hcompat (σ * τ_g) =
-      padicTorsionMat Ψ_an hcompat σ * padicTorsionMat Ψ_an hcompat τ_g := by
-  refine Matrix.ext fun i j ↦ padicInt_ext_of_toZModEllLvl (ℓ := ℓ) fun n ↦ ?_
-  have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-  rw [toZModEllLvl_padicTorsionMat, map_mul, Units.val_mul]
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, map_add, map_mul,
-    toZModEllLvl_padicTorsionMat]
 
 /-- General affine monodromy action of arbitrary `σ : GK K_gauss` on `EF.cVec M (.of q_path)`:
 without assuming `σ` fixes `M`-torsion, `EF.cVec M (ProPath.galK D.pt2 D.pt3 σ (.of q_path)) =
@@ -1328,9 +1138,6 @@ theorem exists_common_shortDen_clearing_multiple_all (A B : ℤ)
     exact (shortDenPrimeSubgroup A B q').nsmul_mem
       ((shortDenPrimeSubgroup A B q').add_mem (hM_mem q' hq' hdvd i) (hM_mem q' hq' hdvd j)) 2
 
-local instance instNeZeroEllLvl (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-
 /-- Unconditional existence of a compatible `ℓ^{n+1}`-torsion basis tower `Ψ_ref` on **every**
 integral short Weierstrass elliptic curve `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)`
 (`[(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]`, including rank-`0` curves), together with
@@ -1493,81 +1300,26 @@ theorem exists_compatible_torsion_tower_and_det_ellLvl
   let Ψ_ref (n : ℕ) : (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
       torsionAddSubgroup (Affine.baseChange E.toAffine qbar) (ellLvl ℓ n) :=
     (Ψ_d n).trans (torsMap n)
+  have hΨ_ref_div : ∀ (n : ℕ) (v : Fin 2 → ZMod (ellLvl ℓ (n + 1))),
+      (ellLvl ℓ (n + 1) / ellLvl ℓ n) • (Ψ_ref (n + 1) v).1 =
+        (Ψ_ref n (fun j ↦ (v j).cast)).1 := by
+    intro n v
+    change (ellLvl ℓ (n + 1) / ellLvl ℓ n) • ptMap (Ψ_d (n + 1) v).1 =
+      ptMap (Ψ_d n (fun j ↦ (v j).cast)).1
+    rw [← map_nsmul]
+    exact congrArg ptMap (D_d.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v)
   have hΨ_ref_step : ∀ (n : ℕ) (b : Fin 2),
       ℓ • (Ψ_ref (n + 1) (Pi.single b 1)).1 = (Ψ_ref n (Pi.single b 1)).1 := by
     intro n b
-    have hℓ_pos : 0 < ℓ := Nat.pos_of_ne_zero (NeZero.ne ℓ)
-    have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-    have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-      Nat.mul_div_right ℓ (ellLvl_pos hℓ_pos n)
-    change ℓ • ptMap (Ψ_d (n + 1) (Pi.single b 1)).1 = ptMap (Ψ_d n (Pi.single b 1)).1
-    rw [← map_nsmul]
-    refine congrArg ptMap ?_
-    have h1 := D_d.div_nsmul_torsionHom hdvd (Pi.single b (1 : ZMod (ellLvl ℓ (n + 1))))
-    rw [hquot] at h1
-    refine h1.trans (congrArg Subtype.val (congrArg (D_d.torsionHom (ellLvl ℓ n)) ?_))
+    have h := hΨ_ref_div n (Pi.single b 1)
+    rw [Nat.mul_div_right ℓ (ellLvl_pos (Nat.pos_of_ne_zero (NeZero.ne ℓ)) n)] at h
+    refine h.trans (congrArg Subtype.val (congrArg (Ψ_ref n) ?_))
     ext j; by_cases hj : j = b <;> simp [hj]
   have hΨ_ref_compat : ∀ (σ : GQ) (n : ℕ),
       (galoisTorsionRep (Ψ_ref (n + 1)) σ).val.map
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_ref n) σ).val := by
-    intro σ n
-    have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-    have : NeZero (ellLvl ℓ (n + 1)) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) (n + 1)⟩
-    let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-    ext a b
-    set col_b := (galoisTorsionRep (Ψ_ref (n + 1)) σ).val.mulVec (Pi.single b 1)
-    have hpt_hi : Point.map σ.toAlgHom (Ψ_ref (n + 1) (Pi.single b 1)).1 =
-        (Ψ_ref (n + 1) col_b).1 :=
-      (galoisTorsionRep_mulVec_iff (Ψ_ref (n + 1)) σ (Pi.single b 1) col_b).mp rfl
-    have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
-    rw [← map_nsmul, hΨ_ref_step n b] at hpt_lo
-    have hrhs : ℓ • (Ψ_ref (n + 1) col_b).1 = (Ψ_ref n (fun j ↦ φ (col_b j))).1 := by
-      have hv_hi : col_b = col_b 0 • Pi.single 0 1 + col_b 1 • Pi.single 1 1 := by
-        ext j; fin_cases j <;> simp
-      have hv_lo : (fun j ↦ φ (col_b j)) =
-          φ (col_b 0) • Pi.single 0 1 + φ (col_b 1) • Pi.single 1 1 := by
-        ext j; fin_cases j <;> simp
-      conv_lhs => rw [hv_hi]
-      rw [map_add, AddSubgroup.coe_add, nsmul_add,
-        show col_b 0 • (Pi.single (0 : Fin 2) (1 : ZMod (ellLvl ℓ (n + 1)))) =
-          (col_b 0).val • Pi.single 0 1 by ext j; simp [nsmul_eq_mul],
-        show col_b 1 • (Pi.single (1 : Fin 2) (1 : ZMod (ellLvl ℓ (n + 1)))) =
-          (col_b 1).val • Pi.single 1 1 by ext j; simp [nsmul_eq_mul],
-        map_nsmul, map_nsmul, AddSubgroup.coe_nsmul, AddSubgroup.coe_nsmul,
-        smul_comm ℓ (col_b 0).val, smul_comm ℓ (col_b 1).val,
-        hΨ_ref_step n 0, hΨ_ref_step n 1]
-      conv_rhs => rw [hv_lo]
-      rw [map_add, AddSubgroup.coe_add,
-        show φ (col_b 0) • (Pi.single (0 : Fin 2) (1 : ZMod (ellLvl ℓ n))) =
-          ((col_b 0).val : ZMod (ellLvl ℓ n)) • Pi.single 0 1 by
-            ext j; simp [φ, ZMod.castHom_apply],
-        show φ (col_b 1) • (Pi.single (1 : Fin 2) (1 : ZMod (ellLvl ℓ n))) =
-          ((col_b 1).val : ZMod (ellLvl ℓ n)) • Pi.single 1 1 by
-            ext j; simp [φ, ZMod.castHom_apply]]
-      have hns : ∀ (m : ℕ),
-          (Ψ_ref n ((m : ZMod (ellLvl ℓ n)) • Pi.single 0 1)).1 =
-            m • (Ψ_ref n (Pi.single 0 1)).1 ∧
-          (Ψ_ref n ((m : ZMod (ellLvl ℓ n)) • Pi.single 1 1)).1 =
-            m • (Ψ_ref n (Pi.single 1 1)).1 := by
-        intro m
-        induction m with
-        | zero => simp
-        | succ m ih =>
-          have ih' := ih
-          simp only [Nat.cast_add, Nat.cast_one, add_smul, one_smul, map_add,
-            AddSubgroup.coe_add, ih'.1, ih'.2, and_self]
-      rw [(hns (col_b 0).val).1, (hns (col_b 1).val).2]
-    rw [hrhs] at hpt_lo
-    have hmv_lo := (galoisTorsionRep_mulVec_iff (Ψ_ref n) σ (Pi.single b 1)
-      (fun j ↦ φ (col_b j))).mpr hpt_lo
-    have ha := congrFun hmv_lo a
-    rw [Matrix.mulVec_single_one] at ha
-    have hcol_a : col_b a = (galoisTorsionRep (Ψ_ref (n + 1)) σ).val a b := by
-      dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
-    change φ ((galoisTorsionRep (Ψ_ref (n + 1)) σ).val a b) =
-      (galoisTorsionRep (Ψ_ref n) σ).val a b
-    rw [← hcol_a]; exact ha.symm
+      (galoisTorsionRep (Ψ_ref n) σ).val :=
+    fun σ n ↦ galoisTorsionRep_map_ellLvl_of_nsmul Ψ_ref n (hΨ_ref_div n) σ
   refine ⟨⟨Ψ_ref, hΨ_ref_step, hΨ_ref_compat⟩, fun n Ψ_n σ ↦ ?_⟩
   have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
   have hσ_u : σ u_qb = u_qb ∨ σ u_qb = -u_qb :=
@@ -1644,28 +1396,7 @@ theorem exists_compatible_torsion_tower_and_det_ellLvl
     (Ψ_ref n).trans Ψ_n.symm
   let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod (ellLvl ℓ n)) := addEquivToGL e_chg
   have hconj : (galoisTorsionRep Ψ_n σ).val =
-      C_gl.val * (galoisTorsionRep (Ψ_ref n) σ).val * (C_gl⁻¹).val := by
-    ext a b
-    have hmv : (galoisTorsionRep Ψ_n σ).val.mulVec (Pi.single b 1) =
-        (C_gl.val * (galoisTorsionRep (Ψ_ref n) σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-      have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-        addEndToMatrix_mulVec e_chg.symm.toAddMonoidHom (Pi.single b 1)
-      rw [hC_inv]
-      set w₀ := e_chg.symm (Pi.single b 1)
-      have hΨref_w₀ : (Ψ_ref n w₀).1 = (Ψ_n (Pi.single b 1)).1 := by
-        dsimp [w₀, e_chg]; rw [(Ψ_ref n).apply_symm_apply]
-      set w₁ := (galoisTorsionRep (Ψ_ref n) σ).val.mulVec w₀
-      have hw₁ : Point.map σ.toAlgHom (Ψ_ref n w₀).1 = (Ψ_ref n w₁).1 :=
-        (galoisTorsionRep_mulVec_iff (Ψ_ref n) σ w₀ w₁).mp rfl
-      have hC_w₁ : C_gl.val.mulVec w₁ = Ψ_n.symm (Ψ_ref n w₁) :=
-        addEndToMatrix_mulVec e_chg.toAddMonoidHom w₁
-      rw [hC_w₁]
-      apply (galoisTorsionRep_mulVec_iff Ψ_n σ (Pi.single b 1) _).mpr
-      rw [Ψ_n.apply_symm_apply]
-      change Point.map σ.toAlgHom (Ψ_n (Pi.single b 1)).1 = (Ψ_ref n w₁).1
-      rwa [← hΨref_w₀]
-    simpa [Matrix.mulVec_single_one] using congrFun hmv a
+      C_gl.val * (galoisTorsionRep (Ψ_ref n) σ).val * (C_gl⁻¹).val := galoisTorsionRep_changeBasis (Ψ_ref n) Ψ_n σ
   rw [hconj, Matrix.det_mul, Matrix.det_mul, mul_comm (C_gl.val.det), mul_assoc,
     ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one,
     mul_one, hdet_ref]
@@ -1709,28 +1440,7 @@ theorem det_and_trace_padicTorsionMat
       (Ψ₂ n).trans (Ψ₁ n).symm
     let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod (ellLvl ℓ n)) := addEquivToGL e_chg
     have hconj : (galoisTorsionRep (Ψ₁ n) σ).val =
-        C_gl.val * (galoisTorsionRep (Ψ₂ n) σ).val * (C_gl⁻¹).val := by
-      ext a b
-      have hmv : (galoisTorsionRep (Ψ₁ n) σ).val.mulVec (Pi.single b 1) =
-          (C_gl.val * (galoisTorsionRep (Ψ₂ n) σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-        rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-        have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-          addEndToMatrix_mulVec e_chg.symm.toAddMonoidHom (Pi.single b 1)
-        rw [hC_inv]
-        set w₀ := e_chg.symm (Pi.single b 1)
-        have hΨ2_w₀ : (Ψ₂ n w₀).1 = (Ψ₁ n (Pi.single b 1)).1 := by
-          dsimp [w₀, e_chg]; rw [(Ψ₂ n).apply_symm_apply]
-        set w₁ := (galoisTorsionRep (Ψ₂ n) σ).val.mulVec w₀
-        have hw₁ : Point.map σ.toAlgHom (Ψ₂ n w₀).1 = (Ψ₂ n w₁).1 :=
-          (galoisTorsionRep_mulVec_iff (Ψ₂ n) σ w₀ w₁).mp rfl
-        have hC_w₁ : C_gl.val.mulVec w₁ = (Ψ₁ n).symm (Ψ₂ n w₁) :=
-          addEndToMatrix_mulVec e_chg.toAddMonoidHom w₁
-        rw [hC_w₁]
-        apply (galoisTorsionRep_mulVec_iff (Ψ₁ n) σ (Pi.single b 1) _).mpr
-        rw [(Ψ₁ n).apply_symm_apply]
-        change Point.map σ.toAlgHom (Ψ₁ n (Pi.single b 1)).1 = (Ψ₂ n w₁).1
-        rwa [← hΨ2_w₀]
-      simpa [Matrix.mulVec_single_one] using congrFun hmv a
+        C_gl.val * (galoisTorsionRep (Ψ₂ n) σ).val * (C_gl⁻¹).val := galoisTorsionRep_changeBasis (Ψ₂ n) (Ψ₁ n) σ
     have htr : (galoisTorsionRep (Ψ₁ n) σ).val.trace = (galoisTorsionRep (Ψ₂ n) σ).val.trace := by
       rw [hconj, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Units.val_mul,
         inv_mul_cancel, Units.val_one, Matrix.one_mul]
@@ -1745,9 +1455,6 @@ end AnalyticTorsionTowerAndWeilDet
 section FormalDiskAndOrdinaryCriterion
 
 open scoped TruthMines.Core.NumberTheory.Arith.Local
-
-local instance instNeZeroEllLvl2 (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
 
 local instance instDecidableEqQpbar2 (p : ℕ) [Fact p.Prime] : DecidableEq (Qpbar p) :=
   Classical.decEq _
@@ -2900,19 +2607,6 @@ theorem ringHomPointMap_injective {F K : Type*} [Field F] [DecidableEq F] [Field
     rw [Point.some.injEq]
     exact ⟨f.injective h.1, f.injective h.2⟩
 
-private lemma padicInt_isUnit_of_toZModEllLvl_ne_zero {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    {x : ℤ_[ℓ]} (hx : toZModEllLvl ℓ 0 x ≠ 0) : IsUnit x := by
-  by_contra hnu
-  apply hx
-  unfold toZModEllLvl
-  rw [RingHom.comp_apply]
-  have hmem1 : x ∈ RingHom.ker (PadicInt.toZModPow 1 : ℤ_[ℓ] →+* ZMod (ℓ ^ 1)) := by
-    rw [PadicInt.ker_toZModPow, pow_one, ← PadicInt.maximalIdeal_eq_span_p,
-      IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-    exact hnu
-  rw [RingHom.mem_ker] at hmem1
-  simp [hmem1]
-
 private lemma norm_intCast_qpbar_eq_one_of_not_dvd {p : ℕ} [Fact p.Prime] {z : ℤ}
     (hz : ¬ (p : ℤ) ∣ z) : ‖(z : Qpbar p)‖ = 1 := by
   have hp : p.Prime := Fact.out
@@ -3119,24 +2813,6 @@ private lemma mat2Adj_unip_conj {R : Type*} [CommRing R] (b : R) (M : Matrix (Fi
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
       ite_true, ite_false, (by decide : (1 : Fin 2) ≠ 0),
       h10, h11] <;> ring
-
-private lemma zmod_castHom_toZModEllLvl (ℓ : ℕ) [hℓ : Fact ℓ.Prime] [NeZero ℓ] (n : ℕ) (x : ℤ_[ℓ]) :
-    ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n)) (toZModEllLvl ℓ (n + 1) x) =
-      toZModEllLvl ℓ n x := by
-  let p_ℓ : Nat.Primes := ⟨ℓ, hℓ.out⟩
-  let y : ZHat := Function.update (0 : ZHat) p_ℓ x
-  have hproj : ZHat.proj p_ℓ y = x :=
-    @Function.update_self Nat.Primes (fun p ↦ ℤ_[p.1]) _ p_ℓ x (0 : ZHat)
-  have hy1 : toZModEllLvl ℓ (n + 1) x = ZHat.mod (ellLvl ℓ (n + 1)) y := by
-    have h1 := DFunLike.congr_fun (toZModEllLvl_comp_proj ℓ (n + 1)) y
-    change toZModEllLvl ℓ (n + 1) (ZHat.proj p_ℓ y) = _ at h1
-    rwa [hproj] at h1
-  have hy0 : toZModEllLvl ℓ n x = ZHat.mod (ellLvl ℓ n) y := by
-    have h0 := DFunLike.congr_fun (toZModEllLvl_comp_proj ℓ n) y
-    change toZModEllLvl ℓ n (ZHat.proj p_ℓ y) = _ at h0
-    rwa [hproj] at h0
-  rw [hy1, hy0, ZMod.castHom_apply]
-  exact ZHat.cast_mod (ellLvl_dvd_succ ℓ n) y
 
 private def mat2UnitsEquiv {R : Type*} [CommRing R] (C : Matrix (Fin 2) (Fin 2) R)
     (u : Rˣ) (hu : (u : R) = C.det) :
@@ -4617,20 +4293,8 @@ theorem irreducible_ordinary_criterion
     exact ⟨γ_hyp, hγ_GK, hγ_mod1, hγ_det1, hγ_tr_ne2,
       padicTorsionMat_trace_ne_neg_two_of_mod_one hℓ5 Ψ_ord hcompat hγ_mod1⟩
   · push Not at hbc0
-    have hbc_dvd : ∃ b'_c : ℤ_[ℓ], b_c = (ℓ : ℤ_[ℓ]) * b'_c := by
-      have hker : b_c ∈ RingHom.ker (PadicInt.toZModPow 1 : ℤ_[ℓ] →+* ZMod (ℓ ^ 1)) := by
-        rw [RingHom.mem_ker]
-        have h0' : ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0)) (ZMod (ellLvl ℓ 0))
-            (PadicInt.toZModPow 1 b_c) = 0 := hbc0
-        have hinj : Function.Injective
-            (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0)) (ZMod (ellLvl ℓ 0))) := by
-          intro x y hxy
-          have hback := congrArg (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0).symm) (ZMod (ℓ ^ 1))) hxy
-          simpa only [← RingHom.comp_apply, ZMod.castHom_comp, ZMod.castHom_self,
-            RingHom.id_apply] using hback
-        exact hinj (h0'.trans (map_zero _).symm)
-      rw [PadicInt.ker_toZModPow 1, pow_one, Ideal.mem_span_singleton] at hker
-      exact hker
+    have hbc_dvd : (ℓ : ℤ_[ℓ]) ∣ b_c := by
+      simpa only [Nat.zero_add, pow_one] using (toZModEllLvl_eq_zero_iff_dvd ℓ 0 b_c).mp hbc0
     obtain ⟨b'_c, hb'_c⟩ := hbc_dvd
     have : IsDomain (ZMod (ellLvl ℓ 0)) := inferInstanceAs (IsDomain (ZMod ℓ))
     obtain ⟨σ_S, hM10, hM_quad⟩ :=
@@ -5756,9 +5420,6 @@ end AnalyticDivisionPolynomialBridge
 
 section SupersingularInertiaAndMatrixSpan
 
-local instance instNeZeroEllLvl3 (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-
 private lemma poly_prod_X_sub_C_dvd_of_roots {F : Type*} [Field F]
     (S : Finset F) :
     ∀ {g : Polynomial F}, (∀ r ∈ S, g.eval r = 0) →
@@ -5807,23 +5468,6 @@ private lemma poly_eq_C_leadingCoeff_mul_prod_of_roots {F : Type*} [Field F]
       Polynomial.leadingCoeff_C]
   calc f = P_S * Polynomial.C (q.coeff 0) := by rw [hfq, ← hq_C]
     _ = Polynomial.C f.leadingCoeff * P_S := by rw [hlead, mul_comm]
-
-private lemma padicInt_toZModEllLvl_eq_zero_iff_dvd {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (m : ℕ) (x : ℤ_[ℓ]) :
-    toZModEllLvl ℓ m x = 0 ↔ (ℓ : ℤ_[ℓ]) ^ (m + 1) ∣ x := by
-  have hinj : Function.Injective
-      (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ m)) (ZMod (ellLvl ℓ m))) := by
-    intro a b hab
-    have hback := congrArg
-      (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ m).symm) (ZMod (ℓ ^ (m + 1)))) hab
-    simpa only [← RingHom.comp_apply, ZMod.castHom_comp, ZMod.castHom_self,
-      RingHom.id_apply] using hback
-  unfold toZModEllLvl
-  rw [RingHom.comp_apply]
-  have hiff : ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ m)) (ZMod (ellLvl ℓ m))
-      (PadicInt.toZModPow (m + 1) x) = 0 ↔ PadicInt.toZModPow (m + 1) x = 0 :=
-    ⟨fun h ↦ hinj (h.trans (map_zero _).symm), fun h ↦ by rw [h, map_zero]⟩
-  rw [hiff, ← RingHom.mem_ker, PadicInt.ker_toZModPow (m + 1), Ideal.mem_span_singleton]
 
 private lemma mat2_nilpotent_conj_trace_identity {R : Type*} [CommRing R]
     (N T : Matrix (Fin 2) (Fin 2) R) (htr : N.trace = 0) (hdet : N.det = 0) :
@@ -6426,7 +6070,7 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
       (ℓ : ℤ_[ℓ]) ^ r ∣ (M₁ - 1) i j := by
     intro i j
     have : NeZero (ellLvl ℓ r₀) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) r₀⟩
-    rw [show r = r₀ + 1 from rfl, ← padicInt_toZModEllLvl_eq_zero_iff_dvd r₀,
+    rw [show r = r₀ + 1 from rfl, ← toZModEllLvl_eq_zero_iff_dvd ℓ r₀,
       Matrix.sub_apply, map_sub, ← hM₁_def,
       toZModEllLvl_padicTorsionMat Ψ hcompat γ₁ r₀ i j, hr₀_eq1]
     fin_cases i <;> fin_cases j <;> simp
@@ -6450,13 +6094,13 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
     have h0_ij : toZModEllLvl ℓ 0 (B i j) = 0 := by
       have := congrFun (congrFun (hB_bar_def.trans hB0) i) j
       simpa using this
-    obtain ⟨b', hb'⟩ := (padicInt_toZModEllLvl_eq_zero_iff_dvd 0 (B i j)).mp h0_ij
+    obtain ⟨b', hb'⟩ := (toZModEllLvl_eq_zero_iff_dvd ℓ 0 (B i j)).mp h0_ij
     rw [pow_one] at hb'
     have hdvd_r1 : (ℓ : ℤ_[ℓ]) ^ (r + 1) ∣ (M₁ - 1) i j := by
       refine ⟨b', ?_⟩
       rw [hB_entry i j, hb', pow_succ]; ring
     have hmod_r0 : toZModEllLvl ℓ r ((M₁ - 1) i j) = 0 :=
-      (padicInt_toZModEllLvl_eq_zero_iff_dvd r ((M₁ - 1) i j)).mpr hdvd_r1
+      (toZModEllLvl_eq_zero_iff_dvd ℓ r ((M₁ - 1) i j)).mpr hdvd_r1
     rw [Matrix.sub_apply, map_sub, sub_eq_zero] at hmod_r0
     rw [hmod_r0]
     fin_cases i <;> fin_cases j <;> simp
@@ -6470,7 +6114,7 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
         toZModEllLvl_padicTorsionMat Ψ hcompat γ₁ 4,
         ← Matrix.det_fin_two, hγ₁_det4, sub_self]
     have hdvd5 : (ℓ : ℤ_[ℓ]) ^ 5 ∣ (M₁.det - 1) :=
-      (padicInt_toZModEllLvl_eq_zero_iff_dvd 4 (M₁.det - 1)).mp hdet4_mod
+      (toZModEllLvl_eq_zero_iff_dvd ℓ 4 (M₁.det - 1)).mp hdet4_mod
     have hdvd_r1_det : (ℓ : ℤ_[ℓ]) ^ (r + 1) ∣ (M₁.det - 1) :=
       (pow_dvd_pow (ℓ : ℤ_[ℓ]) (by omega : r + 1 ≤ 5)).trans hdvd5
     have hdet_exp : M₁.det - 1 =
@@ -6491,7 +6135,7 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
       apply mul_left_cancel₀ (pow_ne_zero r hℓ_ne0_zp)
       rw [hq_tr, pow_succ, pow_one]; ring
     have htr_mod0 : toZModEllLvl ℓ 0 B.trace = 0 :=
-      (padicInt_toZModEllLvl_eq_zero_iff_dvd 0 B.trace).mpr htr_dvd1
+      (toZModEllLvl_eq_zero_iff_dvd ℓ 0 B.trace).mpr htr_dvd1
     rw [← hB_bar_def]
     simpa [Matrix.trace_fin_two] using htr_mod0
   have hex_nc_mat : ∃ E : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ 0)),

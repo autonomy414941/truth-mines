@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 lemma add_dist {d : ℕ} (x z : Space d) : dist x (x+z) = ‖z‖ := by
   rw [dist_comm, dist_eq_norm, add_sub_cancel_left]
 

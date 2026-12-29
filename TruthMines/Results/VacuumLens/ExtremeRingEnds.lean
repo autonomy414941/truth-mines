@@ -58,13 +58,13 @@ The unreflected angular velocities are (3/5,-41/15). -/
 private theorem left_conditions :
     disc.Boundary 0 outer (-3/20) (-59/60) := by
   apply Chain.verify_end <;> norm_num [ringData,disc,outer,Chain.central,Chain.puncture,Chain.corners,Chain.own,Chain.opp,Chain.entry,
-    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.form,Entry.eval,Entry.first,Entry.second,
+    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.α,Angles.smooth,Chain.form,Entry.eval,Entry.first,Entry.second,
     clock,free,axis,angular]
 
 private theorem right_conditions :
     outer.Boundary 0 disc (-59/60) (-(-3/20)) := by
   apply Chain.verify_end <;> norm_num [ringData,disc,outer,Chain.central,Chain.puncture,Chain.corners,Chain.own,Chain.opp,Chain.entry,
-    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.form,Entry.eval,Entry.first,Entry.second,
+    Chain.rowT,Chain.rowF,Chain.dual,Chain.r,Chain.α,Angles.smooth,Chain.form,Entry.eval,Entry.first,Entry.second,
     clock,free,axis,angular]
 
 private theorem inverse_pair (X : ℝ) (hx : X ≠ 0)

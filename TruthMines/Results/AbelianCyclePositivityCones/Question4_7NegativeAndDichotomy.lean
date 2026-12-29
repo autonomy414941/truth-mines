@@ -31,6 +31,8 @@ This file completes the resolution of Question 4.7 of Max Rempel
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+
 open TruthMines.Core.Geometry.Hodge
 
 /-! ### 1. Dual codimension-`k` witness `betaStar4` (`3 ≤ k ≤ g`) -/

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.StabilizerEnergy.Statement
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.BinaryWeyl
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -31,8 +32,8 @@ namespace TruthMines.Results.StabilizerBarrier
 open Finset
 open scoped InnerProductSpace Classical
 
-abbrev Label (n : ℕ) := StabilizerEnergy.Word n
-abbrev Input (n : ℕ) := StabilizerEnergy.Vec n
+abbrev Label (n : ℕ) := TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Word n
+abbrev Input (n : ℕ) := TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Vec n
 abbrev Vec (Ω : Type) [Fintype Ω] := EuclideanSpace ℂ Ω
 abbrev Op (Ω : Type) [Fintype Ω] := Module.End ℂ (Vec Ω)
 abbrev Sector (ρ ν : Type) := (Fin 3 × ρ) ⊕ ν
@@ -61,8 +62,8 @@ def supported (S : Wires n) : Set (Label n) :=
   {p | ∀ j, j ∉ S → p.1 j = 0 ∧ p.2 j = 0}
 
 /-- All operators on the stated qubits, tensored with identity elsewhere. -/
-def onWires (S : Wires n) : Submodule ℂ (StabilizerEnergy.Op n) :=
-  Submodule.span ℂ (StabilizerEnergy.pauli '' supported S)
+def onWires (S : Wires n) : Submodule ℂ (TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Op n) :=
+  Submodule.span ℂ (TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.pauli '' supported S)
 
 def cone (R : Fin n → Wires n) (S : Wires n) : Wires n := S.biUnion R
 
@@ -86,8 +87,8 @@ def copy (a : Fin 3) (v : Vec ρ) : Vec (Sector ρ ν) :=
 
 /-- A retained operator may act arbitrarily on discarded qubits.
 On the retained outputs outside S it must commute with all single-site Paulis. -/
-def actsWithin (O S : Wires n) (A : StabilizerEnergy.Op n) : Prop :=
-  ∀ j ∈ O, j ∉ S → ∀ p ∈ supported {j}, Commute A (StabilizerEnergy.pauli p)
+def actsWithin (O S : Wires n) (A : TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Op n) : Prop :=
+  ∀ j ∈ O, j ∉ S → ∀ p ∈ supported {j}, Commute A (TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.pauli p)
 
 /-- The spectral basis V is common to all effects. Its left summand carries a
 protected trit for every operator acting on at most r retained outputs. The

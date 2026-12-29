@@ -47,7 +47,7 @@ $$
 `TruthMines.Core.Geometry.Lorentzian.Ernst.WeylNative`) connects Core's
 native intrinsic circular Ricci reduction (`CircularRicci.lean`) directly
 to the scalar Ernst equations and Mazur divergence identity with no
-`TruthMines.BlackHoleUniqueness` dependency:
+`TruthMines.Results.BlackHoleUniqueness` dependency:
 
 - `weylOrbitBlock`, `weylGramBlock`, `weylMetricMatrix`,
   `weylMetricMatrix_lorentzian_signature` (a ZAMO signature `(−, +, +, +)`
@@ -74,8 +74,8 @@ Killing action, nor derivation of rod-endpoint estimates from global
 spacetime regularity is claimed here.
 
 **Downstream entry.**
-`TruthMines.BlackHoleUniqueness.WeylMazur.vacuum_axial_weyl_mazur`
-in [IntrinsicWeylMazur.lean](../../../../BlackHoleUniqueness/IntrinsicWeylMazur.lean)
+`TruthMines.Results.BlackHoleUniqueness.WeylMazur.vacuum_axial_weyl_mazur`
+in [IntrinsicWeylMazur.lean](../../../../Results/BlackHoleUniqueness/IntrinsicWeylMazur.lean)
 returns the exact divergence identity, its sign, and the explicit
 relative trace in one statement. `VacuumAxialChartOn.of_intrinsic_chart`
 uses the existing chart-germ characterization of intrinsic Ricci

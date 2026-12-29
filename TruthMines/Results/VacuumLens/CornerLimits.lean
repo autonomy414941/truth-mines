@@ -53,7 +53,7 @@ theorem Source.fa (p : e.Source j k) (ht : e.h < e.A.tip) :
   (p.angle_row ht axis).continuousAt.continuousWithinAt
 
 theorem Source.aa (p : e.Source j k) (ht : e.h < e.A.tip) :
-    Tendsto (fun X => (e.A.tip-X)*e.aa X) (𝓝[≠] e.A.tip) (𝓝 (-(1/e.A.r))) := by
+    Tendsto (fun X => (e.A.tip-X)*e.aa X) (𝓝[≠] e.A.tip) (𝓝 (-(1/(e.A.α*e.A.r)))) := by
   refine (p.left.period ht).neg.congr' ?_
   exact Eventually.of_forall fun X => by unfold Exterior.aa; ring
 
@@ -68,7 +68,7 @@ theorem Source.ff_slope (p : e.Source j k) (ht : e.h < e.A.tip) :
   left_slope (p.angle_row ht _) (punctured_value (p.angle_row ht _) (p.left.angle ht))
 
 theorem Source.primitive (p : e.Source j k) (ht : e.h < e.A.tip) (hb : e.Balance) :
-    -deriv e.ff e.A.tip + 2*e.n*e.fa e.A.tip + (e.n:ℝ)^2*(-(1/e.A.r)) = 1/e.A.r := by
+    -deriv e.ff e.A.tip + 2*e.n*e.fa e.A.tip + (e.n:ℝ)^2*(-(1/(e.A.α*e.A.r))) = e.A.α/e.A.r := by
   have hl := ((p.ff_slope ht).add ((p.fa ht).const_mul (2*(e.n:ℝ)))).add
     ((p.aa ht).const_mul ((e.n:ℝ)^2))
   refine tendsto_nhds_unique (hl.congr' ?_) hb.first
@@ -92,6 +92,7 @@ theorem Source.determinant (p : e.Source j k) (ht : e.h < e.A.tip) :
     field_simp)) tendsto_const_nhds
   simp only [zero_mul,sub_zero,mul_zero,add_zero] at he
   have hr : 0 < e.A.r := p.left.positive _ (mem_erase.mpr ⟨ht.ne',p.left.tip_mem⟩)
+  have ha := e.A.α_pos
   simp [angularJet,Matrix.det_fin_two]
   unfold Exterior.ff Exterior.fa at he
   field_simp at he ⊢
@@ -99,20 +100,22 @@ theorem Source.determinant (p : e.Source j k) (ht : e.h < e.A.tip) :
 
 open TruthMines.Core.Geometry.Lorentzian.Ernst
 
-/-- The two unit periods and the determinant force the entire angular jet. -/
+/-- The reciprocal ratios of angle fractions and the determinant force the entire angular jet. -/
 theorem Source.jet (p : e.Source j k) (ht : e.h < e.A.tip) (hb : e.Balance) :
-    -deriv e.ff e.A.tip = (1-(e.n:ℝ)^2)/e.A.r ∧ e.fa e.A.tip = e.n/e.A.r := by
+    -deriv e.ff e.A.tip = (e.A.α^2-(e.n:ℝ)^2)/(e.A.α*e.A.r) ∧
+      e.fa e.A.tip = e.n/(e.A.α*e.A.r) := by
   have hr : 0 < e.A.r := p.left.positive _ (mem_erase.mpr ⟨ht.ne',p.left.tip_mem⟩)
   have hd := p.determinant ht
-  have hv := neg_det_scaled_killing_gram 1 1 (-deriv e.ff e.A.tip) (e.fa e.A.tip) (-(1/e.A.r))
+  have hv := neg_det_scaled_killing_gram 1 1 (-deriv e.ff e.A.tip) (e.fa e.A.tip) (-(1/(e.A.α*e.A.r)))
   simp only [one_pow,one_mul] at hv
   change -e.angularJet.det = _ at hv
   rw [hv] at hd
   have hp := p.primitive ht hb
+  have ha := e.A.α_pos
   field_simp at hd hp
-  have hm : e.A.r*e.fa e.A.tip-e.n=0 := by
+  have hm : e.A.α*e.A.r*e.fa e.A.tip-e.n=0 := by
     apply sq_eq_zero_iff.mp
-    linarith only [hd,hp]
+    linarith only [congrArg (e.A.α * ·) hd,hp]
   constructor
   · field_simp
     linarith only [hp,congrArg (fun x : ℝ => e.n*x) hm]

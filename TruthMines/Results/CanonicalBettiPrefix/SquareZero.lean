@@ -12,7 +12,7 @@ namespace TruthMines.Results.CanonicalBettiPrefix
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory ModuleCat Module IsLocalRing LocalBettiGrowth
+open CategoryTheory ModuleCat Module IsLocalRing TruthMines.Core.RingTheory.LocalHomological
 open scoped TensorProduct
 
 abbrev sq (e : ℕ) := AugAlg.square e
