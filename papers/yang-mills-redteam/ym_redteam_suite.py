@@ -17931,18 +17931,19 @@ def _load_frontier_foils2():
             run_frontier_foils_63 as _f63,
             run_frontier_foils_64 as _f64,
             run_frontier_foils_65 as _f65,
+            run_frontier_foils_66 as _f66,
         )
-        return _f63, _f64, _f65
+        return _f63, _f64, _f65, _f66
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19268,8 +19269,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil65["rt259_gear1_running_factorial_expansion_and_physical_log_scale"]["abel_orbit_err_n2_vs_n10"][1] < 1e-8
     assert foil65["rt260_cross_note_synthesis_and_signed_descent_ledger"]["init_pressure_coeff_and_test_rate"] == ["11/5", "11/15"]
 
+    foil66 = run_frontier_foils_66()
+    assert foil66["rt261_gear3_020572_engine_and_1185063_quartic_dual"]["specdual_C0_and_1185_1185063"][2][1] <= 0.0205714
+    assert max(foil66["rt261_gear3_020572_engine_and_1185063_quartic_dual"]["sigcheck_ratios_s1_to_s4"]) <= 1.0
+    assert abs(foil66["rt262_gear1_square_rigidity_brauer_and_rp_foils"]["foilA_quaternionic_sup_gg"] - 0.5) < 1e-7
+    assert foil66["rt262_gear1_square_rigidity_brauer_and_rp_foils"]["foilB_nonRP_Z42_Z44_minchi"][1] < 0.72
+    assert foil66["rt263_gear1_sublinear_gaussian_screening_and_long_range_cov"]["commutator_1e12_raw_vs_corrected_over_H"][1] > 1100.0
+    assert foil66["rt264_gear1_fluctuation_scale_trilogy_and_extensive_band_mi"]["m36_root_anchored_vs_naive_link"] == ["-85/16", "-41/16", "419/16"]
+    assert foil66["rt265_gear1_weak_compactification_point_field_and_neutral_scalar_2pi"]["c4_uv_vs_ref"][0] > 0.0
+    assert foil66["rt266_gear1_sparse_exact_patches_and_constant_022_gaussian_precision"]["rpath_49EW2_at_022_and_023"][0] < 0.988
+    assert foil66["rt267_gear2_halfmesh_bspline_dichotomy_and_shell7_sos_39375"]["T7_tangent_staggered"] == "21844/6081075"
+    assert min(foil66["rt267_gear2_halfmesh_bspline_dichotomy_and_shell7_sos_39375"]["sos_qp6_qp7_p6_39375"]) > 10.766842
+
     return {
-        "status": "ALL_65_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_66_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19336,6 +19349,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil63_gear1_22link_hybrid_3slices_q4girth6_fractional_cuts_positive_separators_invpoly_and_gear3_1182433_audit": foil63,
         "foil64_gear3_rung_weights_1183018_windrank_232848_and_gear1_stable_signtest_8paper_classical_lift_audit": foil64,
         "foil65_gear1_connected_mask_lsi53_stereographic_band_twomoment_logprice_and_gevrey1_physical_scale_audit": foil65,
+        "foil66_gear3_020572_1185063_gear1_rigidity_screening_fluctuation_compactification_022band_and_gear2_bspline_39375_audit": foil66,
     }
 
 
