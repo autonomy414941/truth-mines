@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.PPAVPeriodFamily
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbert
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleChernOperations
 public import Mathlib.Analysis.Complex.CauchyIntegral
@@ -39,6 +40,8 @@ Constructs the untwisted rank-`4` native holomorphic vector bundle
 @[expose] public section
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology
@@ -2944,48 +2947,6 @@ theorem ppavJTilde10_det_eq_ppavJTilde6_det (l : (ppavPeriodData 3).L₀) (y : A
 
 /-! ### 5. Augmented `10 × 10` inverse-column local kernel frames and `ppavWitnessBundle g hg` -/
 
-theorem contDiff_finset_prod {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (s : Finset ι) {f : ι → E → ℂ} (hf : ∀ i ∈ s, ContDiff ℂ ∞ (f i)) :
-    ContDiff ℂ ∞ (fun y => ∏ i ∈ s, f i y) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa only [Finset.prod_empty] using contDiff_const
-  | insert a s ha ih =>
-    simp only [Finset.prod_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
-
-theorem contDiff_matrix_det {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {M : E → Matrix (Fin n) (Fin n) ℂ}
-    (hM : ∀ i j, ContDiff ℂ ∞ (fun y => M y i j)) :
-    ContDiff ℂ ∞ (fun y => (M y).det) := by
-  have hrewrite : (fun y => (M y).det) =
-      fun y => ∑ σ : Equiv.Perm (Fin n),
-        (((Equiv.Perm.sign σ : ℤ) : ℂ)) * ∏ i : Fin n, M y (σ i) i := by
-    funext y
-    rw [Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Units.smul_def, zsmul_eq_mul]
-  rw [hrewrite]
-  exact ContDiff.sum fun σ _ =>
-    contDiff_const.mul (contDiff_finset_prod Finset.univ fun i _ => hM (σ i) i)
-
-theorem contDiff_matrix_adjugate {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {M : E → Matrix (Fin n) (Fin n) ℂ}
-    (hM : ∀ i j, ContDiff ℂ ∞ (fun y => M y i j)) (i j : Fin n) :
-    ContDiff ℂ ∞ (fun y => (M y).adjugate i j) := by
-  have hrewrite : (fun y => (M y).adjugate i j) =
-      fun y => ((M y).updateRow j (Pi.single i (1 : ℂ))).det := by
-    funext y; exact Matrix.adjugate_apply (M y) i j
-  rw [hrewrite]
-  refine contDiff_matrix_det fun k l => ?_
-  by_cases hk : k = j
-  · subst hk
-    simp only [Matrix.updateRow_self]
-    exact contDiff_const
-  · simp only [Matrix.updateRow_ne hk]
-    exact hM k l
-
 /-- Fixed-index equivalence `Fin 6 ⊕ Fin 4 ≃ Fin 10` splitting the `6` rows of `ppavG0` and
 the `4` rows of `ppavBotProj`. -/
 def ppavAugEquiv : Fin 6 ⊕ Fin 4 ≃ Fin 10 := finSumFinEquiv
@@ -3028,7 +2989,7 @@ theorem contDiff_ppavAugMatrix_entry (y₀ : AbelianCover 3) (i j : Fin 10) :
 
 theorem contDiff_ppavAugMatrix_det (y₀ : AbelianCover 3) :
     ContDiff ℂ ∞ (fun y : AbelianCover 3 => (ppavAugMatrix y₀ y).det) :=
-  contDiff_matrix_det (contDiff_ppavAugMatrix_entry y₀)
+  contDiff_det (contDiff_ppavAugMatrix_entry y₀)
 
 theorem ppavAugMatrix_self_injective (y₀ : AbelianCover 3) :
     Function.Injective (Matrix.toLin' (ppavAugMatrix y₀ y₀)) := by
@@ -3205,10 +3166,10 @@ theorem ppavLocalFrame_mul_botProj_mul {m : ℕ} {y₀ y : AbelianCover 3}
 theorem contDiffAt_ppavLocalFrame_entry {y₀ y : AbelianCover 3}
     (hdet : (ppavAugMatrix y₀ y).det ≠ 0) (k : Fin 10) (a : Fin 4) :
     ContDiffAt ℂ ∞ (fun w : AbelianCover 3 => ppavLocalFrame y₀ w k a) y := by
-  unfold ppavLocalFrame
-  exact ((contDiff_ppavAugMatrix_det y₀).contDiffAt.inv hdet).mul
-    ((contDiff_matrix_adjugate (contDiff_ppavAugMatrix_entry y₀) k
-      (ppavAugEquiv (Sum.inr a))).contDiffAt)
+  simpa only [ppavLocalFrame, Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply,
+    smul_eq_mul] using
+    (contDiffAt_inv_entry (fun i j => (contDiff_ppavAugMatrix_entry y₀ i j).contDiffAt)
+      hdet k (ppavAugEquiv (Sum.inr a)))
 
 /-- Standard elementary matrix unit `(Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ)` sending `v` to `v b • e_a`. -/
 def ppavBasisCLM4 (a b : Fin 4) : (Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ) :=

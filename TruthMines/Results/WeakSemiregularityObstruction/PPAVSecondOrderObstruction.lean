@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
+import TruthMines.Core.Analysis.MatrixSmoothness.Manifold
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.LefschetzWedge
 public import Mathlib.Analysis.Complex.RealDeriv
@@ -53,6 +54,8 @@ frames and the two automorphy cocycles constructed in `ThetaKernelBundle`.
 @[expose] public section
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology
@@ -325,24 +328,6 @@ private theorem d5ForwardEntry_holomorphic (b : X → Y)
   rw [hsFrame y hy₁]
   exact congrFun (f.continuousLinearMapAt_apply_of_mem ℂ hy₂ _) i
 
-private theorem d5Det_contMDiffAt {k : ℕ} {M : X → Matrix (Fin k) (Fin k) ℂ}
-    {x : X} (hm : ∀ i j, ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ (fun y => M y i j) x) :
-    ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ (fun y => (M y).det) x := by
-  simp only [Matrix.det_apply']
-  exact ContMDiffAt.sum fun σ _ => contMDiffAt_const.mul (ContMDiffAt.prod fun i _ => hm (σ i) i)
-
-private theorem d5Adj_contMDiffAt {k : ℕ} {M : X → Matrix (Fin k) (Fin k) ℂ}
-    {x : X} (hm : ∀ i j, ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ (fun y => M y i j) x) (i j : Fin k) :
-    ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ (fun y => (M y).adjugate i j) x := by
-  simp only [Matrix.adjugate_apply]
-  apply d5Det_contMDiffAt
-  intro a b
-  by_cases hab : a = j
-  · subst a
-    simp only [Matrix.updateRow_self]
-    exact contMDiffAt_const
-  · simpa only [Matrix.updateRow_ne hab] using hm a b
-
 private theorem d5FrameForward_det_ne (b : X → Y) (φ : ∀ x, V x ≃ₗ[ℂ] W (b x))
     (e : Trivialization (Fin 4 → ℂ) (π (Fin 4 → ℂ) V)) [MemTrivializationAtlas e]
     (f : Trivialization (Fin 4 → ℂ) (π (Fin 4 → ℂ) W)) [MemTrivializationAtlas f]
@@ -353,24 +338,6 @@ private theorem d5FrameForward_det_ne (b : X → Y) (φ : ∀ x, V x ≃ₗ[ℂ]
   intro h0
   rw [h0,zero_mul] at h
   exact zero_ne_one h
-
-private theorem d5FrameInverse_entry (b : X → Y) (φ : ∀ x, V x ≃ₗ[ℂ] W (b x))
-    (e : Trivialization (Fin 4 → ℂ) (π (Fin 4 → ℂ) V)) [MemTrivializationAtlas e]
-    (f : Trivialization (Fin 4 → ℂ) (π (Fin 4 → ℂ) W)) [MemTrivializationAtlas f]
-    {x : X} (he : x ∈ e.baseSet) (hf : b x ∈ f.baseSet) (i j : Fin 4) :
-    d5FrameInverse b φ e f x i j =
-      (d5FrameForward b φ e f x).det⁻¹ * (d5FrameForward b φ e f x).adjugate i j := by
-  let P := d5FrameForward b φ e f x
-  let Q := d5FrameInverse b φ e f x
-  have hpq : P * Q = 1 := d5FrameForward_mul_inverse b φ e f he hf
-  have hdet : P.det ≠ 0 := d5FrameForward_det_ne b φ e f he hf
-  have h := congrArg (fun D => P.adjugate * D) hpq
-  rw [← Matrix.mul_assoc,Matrix.adjugate_mul,Matrix.smul_mul,Matrix.one_mul,Matrix.mul_one] at h
-  have h' := congrArg (fun D => D i j) h
-  simp only [Matrix.smul_apply,smul_eq_mul] at h'
-  change Q i j = P.det⁻¹ * P.adjugate i j
-  rw [← h']
-  exact (inv_mul_cancel_left₀ hdet _).symm
 
 private theorem d5InverseEntry_holomorphic (b : X → Y)
     (hb : ContMDiff 𝓘(ℂ,E) 𝓘(ℂ,E') ∞ b)
@@ -384,13 +351,12 @@ private theorem d5InverseEntry_holomorphic (b : X → Y)
     {x : X} (he : x ∈ e.baseSet) (hf : b x ∈ f.baseSet) (i j : Fin 4) :
     ContMDiffAt 𝓘(ℂ,E) 𝓘(ℂ,ℂ) ∞ (fun y => d5FrameInverse b φ e f y i j) x := by
   have hm := d5ForwardEntry_holomorphic b hb φ hφ e f he hf
-  have hdet := d5Det_contMDiffAt hm
-  have hadj := d5Adj_contMDiffAt hm i j
   have h0 := d5FrameForward_det_ne b φ e f he hf
-  refine ((hdet.inv₀ h0).mul hadj).congr_of_eventuallyEq ?_
+  refine (contMDiffAt_inv_entry hm h0 i j).congr_of_eventuallyEq ?_
   filter_upwards [e.open_baseSet.mem_nhds he,
     (f.open_baseSet.preimage hb.continuous).mem_nhds hf] with y hy₁ hy₂
-  exact d5FrameInverse_entry b φ e f hy₁ hy₂ i j
+  exact congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ => A i j)
+    (Matrix.inv_eq_right_inv (d5FrameForward_mul_inverse b φ e f hy₁ hy₂)).symm
 
 end NativeBundleFrames
 
@@ -2309,7 +2275,7 @@ private theorem d5DetGauge_holo (V : Set (D5X 3)) (hV : IsOpen V)
   let i := x
   have hi := self_mem_ppavBaseSet (le_refl 3) i
   have hlocal := (hV.inter (isOpen_ppavBaseSet (le_refl 3) i)).mem_nhds ⟨hx,hi⟩
-  have hn := d5Det_contMDiffAt (fun a b => (hframes i a b).contMDiffAt hlocal)
+  have hn := contMDiffAt_det (fun a b => (hframes i a b).contMDiffAt hlocal)
   have hch : ContMDiffAt 𝓘(ℂ,AbelianCover 3) 𝓘(ℂ,AbelianCover 3) ∞
       (AppellHumbert.chart L i) x :=
     (contMDiffOn_chart (I := 𝓘(ℂ,AbelianCover 3)) (n := ∞) (x := i)).contMDiffAt
@@ -2537,7 +2503,7 @@ private theorem d5Twisted_to_SL4Cech (U : Set ℂ) (h0 : (0:ℂ)∈U)
   have hPdetHolo (α β : J) : ContMDiffOn 𝓘(ℂ,ℂ×AbelianCover 3) 𝓘(ℂ,ℂ) ∞
       (fun y=>(P α β y).det) (O α∩O β) := by
     intro y hy
-    exact (d5Det_contMDiffAt (fun k l=>(hPentry α β k l).contMDiffAt
+    exact (contMDiffAt_det (fun k l=>(hPentry α β k l).contMDiffAt
       (((hO α).inter (hO β)).mem_nhds hy))).contMDiffWithinAt
   have hpairRoot (α β : J) : ∃ s : Y→ℂ, ContinuousOn s (O α∩O β) ∧
       ∀ y∈O α∩O β, s y^4=(P α β y).det⁻¹ := by
@@ -10612,10 +10578,11 @@ private theorem d5CentralDualExact {yi y:AbelianCover 3} (hd:(ppavAugMatrix yi y
 
 private theorem d5LocalTopInverse_holo {yi y:AbelianCover 3} (hd:(ppavAugMatrix yi y).det≠0)
     (a:Fin 10) (r:Fin 6) :
-    ContDiffAt ℂ ∞ (fun w=>d5LocalTopInverse yi w a r) y :=
-  ((contDiff_ppavAugMatrix_det yi).contDiffAt.inv hd).mul
-    ((contDiff_matrix_adjugate (contDiff_ppavAugMatrix_entry yi) a
-      (ppavAugEquiv (Sum.inl r))).contDiffAt)
+    ContDiffAt ℂ ∞ (fun w=>d5LocalTopInverse yi w a r) y := by
+  simpa only [d5LocalTopInverse, Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply,
+    smul_eq_mul] using
+    (contDiffAt_inv_entry (fun i j => (contDiff_ppavAugMatrix_entry yi i j).contDiffAt)
+      hd a (ppavAugEquiv (Sum.inl r)))
 
 end ActualCentralDualExactSequence
 
@@ -24032,6 +23999,8 @@ end
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
+open TruthMines.Core.Analysis.MatrixSmoothness
+
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology
 open TruthMines.Core.Geometry.Hodge
@@ -32057,46 +32026,6 @@ private theorem d5CoverFrameLift_deck (i:D5X 3)
   rw [←he]
   simp only [Matrix.mul_assoc]
 
-private theorem d5ContDiffAt_finset_prod {I:Type} (s:Finset I)
-    {f:I→PV→ℂ} {w:PV} (hf:∀ i∈s,ContDiffAt ℂ ∞ (f i) w):
-    ContDiffAt ℂ ∞ (fun z=>∏ i∈s,f i z) w:=by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa only [Finset.prod_empty] using contDiffAt_const
-  | insert a s ha ih =>
-    simp only [Finset.prod_insert ha]
-    exact (hf a (Finset.mem_insert_self a s)).mul (ih (fun i hi=>hf i (Finset.mem_insert_of_mem hi)))
-
-private theorem d5ContDiffAt_matrix_det {n:ℕ} {M:PV→Matrix (Fin n) (Fin n) ℂ} {w:PV}
-    (hM:∀ i j,ContDiffAt ℂ ∞ (fun z=>M z i j) w):
-    ContDiffAt ℂ ∞ (fun z=>(M z).det) w:=by
-  have he:(fun z=>(M z).det)=fun z=>∑ σ:Equiv.Perm (Fin n),
-      (((Equiv.Perm.sign σ:ℤ):ℂ))*∏ i:Fin n,M z (σ i) i:=by
-    funext z
-    rw [Matrix.det_apply]
-    apply Finset.sum_congr rfl
-    intro σ hσ
-    rw [Units.smul_def,zsmul_eq_mul]
-  rw [he]
-  exact ContDiffAt.sum fun σ _=>contDiffAt_const.mul (d5ContDiffAt_finset_prod Finset.univ
-    (fun i _=>hM (σ i) i))
-
-private theorem d5ContDiffAt_matrix_adjugate {n:ℕ} {M:PV→Matrix (Fin n) (Fin n) ℂ} {w:PV}
-    (hM:∀ i j,ContDiffAt ℂ ∞ (fun z=>M z i j) w) (i j:Fin n):
-    ContDiffAt ℂ ∞ (fun z=>(M z).adjugate i j) w:=by
-  have he:(fun z=>(M z).adjugate i j)=fun z=>((M z).updateRow j (Pi.single i (1:ℂ))).det:=by
-    funext z
-    exact Matrix.adjugate_apply (M z) i j
-  rw [he]
-  apply d5ContDiffAt_matrix_det
-  intro a b
-  by_cases ha:a=j
-  · subst a
-    simp only [Matrix.updateRow_self]
-    exact contDiffAt_const
-  · simp only [Matrix.updateRow_ne ha]
-    exact hM a b
-
 set_option maxHeartbeats 900000 in
 private theorem d5CoverFrameLift_holo (i:D5X 3)
     (W:Set (D5X 3)) (hW:IsOpen W)
@@ -32121,9 +32050,8 @@ private theorem d5CoverFrameLift_holo (i:D5X 3)
     exact contMDiffAt_iff_contDiffAt.mp (h₁.comp w hq.contMDiffAt)
   have hd:(F w).det≠0:=d5FrameMatAt_det_nonzero _ _ _ hi hb
   have hI (a b:Fin 4):ContDiffAt ℂ ∞ (fun z=>d5FrameMatInverse (F z) a b) w:=by
-    unfold d5FrameMatInverse
-    simp only [Matrix.smul_apply,smul_eq_mul]
-    exact ((d5ContDiffAt_matrix_det hF).inv hd).mul (d5ContDiffAt_matrix_adjugate hF a b)
+    simpa only [d5FrameMatInverse, Matrix.inv_def, Ring.inverse_eq_inv'] using
+      (contDiffAt_inv_entry hF hd a b)
   let P:=ppavBotProj (ppavChartCenter hg i)
   let J:=fun z:PV=>ppavJTilde10 (-d5CoverDisp i w) z
   have hM:ContDiffAt ℂ ∞ (fun z=>(d5FrameMatInverse (F z)*(P*J z)) a b) w:=by

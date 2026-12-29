@@ -1,5 +1,6 @@
 module
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstruction
 public import TruthMines.Results.WeakSemiregularityObstruction.PPAVChernCharacter
 
@@ -12,6 +13,8 @@ The analytic comparison is made with the actual two-term theta presentation.
 
 @[expose] public section
 namespace TruthMines.Results.WeakSemiregularityObstruction
+
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Bundle Set Filter Complex
 open TruthMines.Core.Geometry.Hodge
@@ -5182,40 +5185,6 @@ private theorem ppavTranslatedRawMatrix_local {g:ℕ} (hg:3≤g) (e:AbelianCover
   rw [←hmat,Matrix.mul_assoc,Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdet),Matrix.mul_one]
 
 
-private theorem ppavContDiffAt_matrix_det {M:PV→Matrix (Fin 4) (Fin 4) ℂ} {w:PV}
-    (hM:∀ a b,ContDiffAt ℂ ∞ (fun v=>M v a b) w) : ContDiffAt ℂ ∞ (fun v=>(M v).det) w := by
-  have he:(fun v=>(M v).det)=fun v=>∑ σ:Equiv.Perm (Fin 4),
-      (((Equiv.Perm.sign σ:ℤ):ℂ))*∏ i:Fin 4,M v (σ i) i:=by
-    funext v
-    rw [Matrix.det_apply]
-    apply Finset.sum_congr rfl
-    intro σ _
-    rw [Units.smul_def,zsmul_eq_mul]
-  rw [he]
-  refine ContDiffAt.sum fun σ _=>contDiffAt_const.mul ?_
-  have hprod (S:Finset (Fin 4)):ContDiffAt ℂ ∞ (fun v=>∏ i∈S,M v (σ i) i) w := by
-    induction S using Finset.induction_on with
-    | empty => simpa only [Finset.prod_empty] using contDiffAt_const
-    | insert i S hi ih =>
-      simp only [Finset.prod_insert hi]
-      exact (hM (σ i) i).mul ih
-  exact hprod Finset.univ
-
-private theorem ppavContDiffAt_matrix_inv {M:PV→Matrix (Fin 4) (Fin 4) ℂ} {w:PV}
-    (hM:∀ a b,ContDiffAt ℂ ∞ (fun v=>M v a b) w) (hd:(M w).det≠0)
-    (a b:Fin 4) : ContDiffAt ℂ ∞ (fun v=>(M v)⁻¹ a b) w := by
-  simp only [Matrix.inv_def,Ring.inverse_eq_inv,Matrix.smul_apply,smul_eq_mul]
-  refine ((ppavContDiffAt_matrix_det hM).inv hd).mul ?_
-  simp_rw [Matrix.adjugate_apply]
-  apply ppavContDiffAt_matrix_det
-  intro i j
-  by_cases h:i=b
-  · subst i
-    simp only [Matrix.updateRow_self]
-    exact contDiffAt_const
-  · simp only [Matrix.updateRow_ne h]
-    exact hM i j
-
 set_option maxHeartbeats 1200000 in
 private theorem ppavTranslatedRawMatrix_regular {g:ℕ} (hg:3≤g) (e:AbelianCover g)
     (he:ppavCoverProj g hg e=0) (z:bundleEndDolbeaultClosed (ppavPeriodData g).L₀ (ppavWitnessBundle g hg) 0 0)
@@ -5255,7 +5224,7 @@ private theorem ppavTranslatedRawMatrix_regular {g:ℕ} (hg:3≤g) (e:AbelianCov
       ((ppavTranslatedCrossTransition_contMDiffAt hg e he i j x hi hj c d).comp w hQ.contMDiffAt)
   have hdet:(K w).det≠0:=ppavTranslatedCrossTransition_det hg e he i j x hi hj
   have hKi (c d:Fin 4):ContDiffAt ℂ ∞ (fun v=>(K v)⁻¹ c d) w :=
-    ppavContDiffAt_matrix_inv hK hdet c d
+    contDiffAt_inv_entry hK hdet c d
   have hMℝ (c d:Fin 4):ContDiffAt ℝ ∞ (fun v=>M v c d) w := by
     have hmem : W w ∈ qg ⁻¹' ppavBaseSet hg i:=hw
     have hopen:IsOpen (qg ⁻¹' ppavBaseSet hg i):=(isOpen_ppavBaseSet hg i).preimage QuotientAddGroup.continuous_mk
