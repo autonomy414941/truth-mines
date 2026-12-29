@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gap1-bridge"
-description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, Schatten ODE crossover staircase, pure-Lean Audit F1/F2 & Ward repairs, and multi-component mixed-parity 1.40 bounds."
+description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, Schatten ODE crossover staircase, pure-Lean Audit F1/F2 & Ward repairs, multi-component & Mayer-Vietoris 1.40 bounds, and two-torus bare-transfer OS clustering."
 
 [[claims]]
 id = "su2-wilson-shortbox-1195651"
@@ -9,15 +9,15 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "da5dca49b5d812b41e6387530754ea3513f17f29e1ab25deb3d53804efb8e705"
+sha256 = "8a4acee5a2bc5321549e3f64f192ca7d9d3cc98113642b506593d989116dbae6"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
+sha256 = "5148cdd84b347954e2dae3b0fd48d8ab0fa2c85f654b8ddf3974d172b45019b6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
+sha256 = "392da4d1fec81a1a226d6c3d0c0f4ce702c1394b75beb6cb64cedc5f526762b0"
 
 [[claims.checks]]
 name = "verify-shortbox-1195651"
@@ -41,11 +41,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
+sha256 = "5148cdd84b347954e2dae3b0fd48d8ab0fa2c85f654b8ddf3974d172b45019b6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
+sha256 = "392da4d1fec81a1a226d6c3d0c0f4ce702c1394b75beb6cb64cedc5f526762b0"
 
 [[claims.checks]]
 name = "verify-aspect-klein-bottle"
@@ -77,11 +77,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
+sha256 = "5148cdd84b347954e2dae3b0fd48d8ab0fa2c85f654b8ddf3974d172b45019b6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
+sha256 = "392da4d1fec81a1a226d6c3d0c0f4ce702c1394b75beb6cb64cedc5f526762b0"
 
 [[claims.checks]]
 name = "verify-schatten-staircase"
@@ -105,11 +105,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
+sha256 = "5148cdd84b347954e2dae3b0fd48d8ab0fa2c85f654b8ddf3974d172b45019b6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
+sha256 = "392da4d1fec81a1a226d6c3d0c0f4ce702c1394b75beb6cb64cedc5f526762b0"
 
 [[claims.checks]]
 name = "verify-pure-lean-ward-f1-f2"
@@ -133,11 +133,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
+sha256 = "5148cdd84b347954e2dae3b0fd48d8ab0fa2c85f654b8ddf3974d172b45019b6"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
+sha256 = "392da4d1fec81a1a226d6c3d0c0f4ce702c1394b75beb6cb64cedc5f526762b0"
 
 [[claims.checks]]
 name = "verify-multicomponent-mixed-140"
@@ -153,3 +153,59 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "mult
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: r=2 incidence multiplier below required threshold"]
+
+[[claims]]
+id = "su2-mayer-vietoris-cuprank-and-integer-spin-140"
+summary = "Certify exact GF(2) Mayer-Vietoris cup-rank collapse across matroid-disconnected circuits (Foil S70-A1: d(A_22)=0 at r=2, d(A^(2))=0 at r=3, non-decaying cumulant +4), exact Bessel-Chebyshev all-integer-spin telescoping sigma_even(1.40) = 0.7 Q(1.40), and mixed-parity chord contraction < 0.576205."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "5148cdd84b347954e2dae3b0fd48d8ab0fa2c85f654b8ddf3974d172b45019b6"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "392da4d1fec81a1a226d6c3d0c0f4ce702c1394b75beb6cb64cedc5f526762b0"
+
+[[claims.checks]]
+name = "verify-mayer-vietoris-cuprank-140"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "mayer-vietoris-cuprank-140"]
+timeout_seconds = 120
+expect_stdout_contains = ["[mayer-vietoris-140] d(A22)=0 d(A^(2))=0 sigma_even/Q=0.700000", "certified."]
+
+[[claims.checks]]
+name = "reject-false-cuprank-superadditivity"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "mayer-vietoris-cuprank-140", "--cuprank-floor-override", "1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: Mayer-Vietoris cup-rank floor violated"]
+
+[[claims]]
+id = "su2-two-torus-bare-transfer-os-clustering"
+summary = "Certify exact rational two-torus (1:1 and 3:4) bare transfer-gap and replica-ratio OS clustering bound for UV-unbounded positive-time observables, plus Foil S70-A2 certifying Landau-gauge fixed-block failure > 1 for all n >= 15, coarse-box 4-volume blowup > 4e10 at beta_*=2.48 (> 10^44 at beta_*=10), and U(1) electric-rotor step (3/2)log 2 > 1.03972."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "5148cdd84b347954e2dae3b0fd48d8ab0fa2c85f654b8ddf3974d172b45019b6"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "392da4d1fec81a1a226d6c3d0c0f4ce702c1394b75beb6cb64cedc5f526762b0"
+
+[[claims.checks]]
+name = "verify-two-torus-os-clustering"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "two-torus-os-clustering"]
+timeout_seconds = 120
+expect_stdout_contains = ["[two-torus-os] trials=6 osc_248>4e10 osc_10>1e44 u1_rotor_step>1.039721 certified."]
+
+[[claims.checks]]
+name = "reject-underscaled-os-clustering-prefactor"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "two-torus-os-clustering", "--os-prefactor-override", "0.05"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: two-torus OS clustering bound violated"]

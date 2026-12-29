@@ -386,5 +386,12 @@
   },
   "multicomponent_140": {
     "r2_incidence_gain_lo": "2.601446"
+  },
+  "mayer_vietoris_140": {
+    "a22_cuprank_floor": 0,
+    "mixed_chord_factor_hi": "0.576205"
+  },
+  "two_torus_os": {
+    "u1_rotor_step_lo": "1.039720"
   }
 }

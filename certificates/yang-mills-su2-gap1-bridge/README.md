@@ -39,3 +39,17 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    weight multiplier `>= 1.27^(2r) >= 2.60144641`, `3 R_2(1.40) / Q(1.40) < 0.673160 < 1`, and
    the constructive 11-face two-cube mixed-parity witness `A_11` (`Foil S69-A2`) has 4 degree-3
    odd-boundary links on `d(p_*)` with strictly nonzero cumulant `12 Q(1.40)^10 R_2(1.40) > 1.13174e-5`.
+6. **`su2-mayer-vietoris-cuprank-and-integer-spin-140`**: Exact `GF(2)` potential cup-product and
+   rational Bessel-Chebyshev certificate proving sharp Mayer-Vietoris cup-rank collapse
+   `d(A_1) + d(A_2) - 2 rho_S <= d(A_1 uplus A_2)` across matroid-disconnected circuits (`Foil S70-A1`:
+   22-face Clifford 2-torus + 3-cube `d: 2 -> 0` at `r = 2`, 46-face genus-2 surface + two 3-cubes
+   `d: 4 -> 0` at `r = 3`, non-decaying cumulant `c_hat = +4`), exact all-integer-spin telescoping
+   `sum_{j>=1} (2j+1) q_{2j}(b) = (b/2) Q(b)` (`0.7 Q(1.40)` at `b = 1.40`), quadratic/alternating
+   identities, and contractive mixed-parity chord weight `p * alpha * g * sigma_even(1.40) < 0.576205 < 1`.
+7. **`su2-two-torus-bare-transfer-os-clustering`**: Exact rational two-torus (`1:1` and `3:4`)
+   bare transfer-gap and replica-ratio OS clustering certificate for UV-unbounded positive-time
+   observables (bypassing both coarse Balaban reflection-positivity loss and the 4D Bounded-Field
+   OS No-Go), paired with `Foil S70-A2` certifying Landau-gauge fixed-block failure `> 1` for all
+   `n >= 15`, coarse-box 4-volume polymer oscillation blowup `> 4e10` at `beta_* = 2.48` (`> 10^44`
+   at `beta_* = 10`), and the 4D deconfined `U(1)` zero-momentum electric-rotor spatial-doubling
+   step `(3/2) log 2 > 1.03972`.

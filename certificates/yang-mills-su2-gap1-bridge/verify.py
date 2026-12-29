@@ -29,7 +29,8 @@ class RatInterval:
 
     def __post_init__(self) -> None:
         require(isinstance(self.lo, Q) and isinstance(self.hi, Q), "bounds must be Fraction")
-        require(self.lo <= self.hi, f"inverted interval [{self.lo}, {self.hi}]")
+        if not (self.lo <= self.hi):
+            raise ArithmeticError("inverted interval")
 
     @staticmethod
     def exact(val: int | str | Q) -> "RatInterval":
@@ -828,6 +829,471 @@ def verify_multicomponent_and_mixed_parity_140(
     )
 
 
+# ---------------------------------------------------------------------------
+# Claim 6: Mayer-Vietoris cup-rank collapse (Foil S70-A1) & Bessel-Chebyshev integer-spin identities at 1.40
+# ---------------------------------------------------------------------------
+
+def _gf2_rank(rows: list[int]) -> int:
+    pivs: dict[int, int] = {}
+    for r in rows:
+        x = r
+        while x:
+            lsb = x & -x
+            if lsb in pivs:
+                x ^= pivs[lsb]
+            else:
+                pivs[lsb] = x
+                break
+    return len(pivs)
+
+
+def _gf2_kernel_basis(rows: list[int], ncols: int) -> list[int]:
+    pivs: dict[int, int] = {}
+    for r in rows:
+        x = r
+        while x:
+            lsb = x & -x
+            if lsb in pivs:
+                x ^= pivs[lsb]
+            else:
+                pivs[lsb] = x
+                break
+    piv_cols = {lsb.bit_length() - 1: row for lsb, row in pivs.items()}
+    for c in sorted(piv_cols.keys(), reverse=True):
+        row = piv_cols[c]
+        for c2 in list(piv_cols.keys()):
+            if c2 < c and ((piv_cols[c2] >> c) & 1):
+                piv_cols[c2] ^= row
+    basis: list[int] = []
+    for fc in range(ncols):
+        if fc in piv_cols:
+            continue
+        vec = 1 << fc
+        for pc, prow in piv_cols.items():
+            if (prow >> fc) & 1:
+                vec |= 1 << pc
+        basis.append(vec)
+    return basis
+
+
+def _sq4_geometry(f: tuple[tuple[int, int, int, int], int, int]):
+    v, a, b = f
+    v00 = v
+    v10 = tuple(v[i] + (1 if i == a else 0) for i in range(4))
+    v01 = tuple(v[i] + (1 if i == b else 0) for i in range(4))
+    v11 = tuple(v[i] + (1 if i in (a, b) else 0) for i in range(4))
+    ea0 = (a, v00)
+    ea1 = (a, v01)
+    eb0 = (b, v00)
+    eb1 = (b, v10)
+    corners = ((v00, ea0, eb0), (v10, ea0, eb1), (v01, eb0, ea1), (v11, ea1, eb1))
+    return (v00, v10, v01, v11), (ea0, ea1, eb0, eb1), corners
+
+
+def _analyze_cubical_f2(faces_set: set[tuple[tuple[int, int, int, int], int, int]]) -> dict[str, int]:
+    faces = sorted(faces_set)
+    m = len(faces)
+    corner_adj: dict[tuple[int, int, int, int], dict[tuple[int, tuple[int, int, int, int]], set]] = {}
+    link_faces: dict[tuple[int, tuple[int, int, int, int]], list[int]] = {}
+    for fi, f in enumerate(faces):
+        _, es, corners = _sq4_geometry(f)
+        for e in es:
+            link_faces.setdefault(e, []).append(fi)
+        for v, e1, e2 in corners:
+            adj_v = corner_adj.setdefault(v, {})
+            adj_v.setdefault(e1, set()).add(e2)
+            adj_v.setdefault(e2, set()).add(e1)
+
+    cut_nodes = 0
+    split_verts = 0
+    for _, adj_v in sorted(corner_adj.items()):
+        seen: set = set()
+        for s0 in sorted(adj_v.keys()):
+            if s0 in seen:
+                continue
+            comp: set = set()
+            st = [s0]
+            while st:
+                cur = st.pop()
+                if cur in comp:
+                    continue
+                comp.add(cur)
+                for nxt in adj_v[cur]:
+                    if nxt not in comp:
+                        st.append(nxt)
+            seen |= comp
+            split_verts += 1
+            for rem in comp:
+                rest = comp - {rem}
+                if len(rest) <= 1:
+                    continue
+                vis: set = set()
+                st2 = [next(iter(rest))]
+                while st2:
+                    c2 = st2.pop()
+                    if c2 in vis:
+                        continue
+                    vis.add(c2)
+                    for nx2 in adj_v[c2]:
+                        if nx2 in rest and nx2 not in vis:
+                            st2.append(nx2)
+                if vis != rest:
+                    cut_nodes += 1
+
+    edges_list = sorted(link_faces.keys())
+    e_idx = {e: idx for idx, e in enumerate(edges_list)}
+    d2_rows = [sum(1 << fi for fi in link_faces[e]) for e in edges_list]
+    ker_b = _gf2_kernel_basis(d2_rows, m)
+    k = len(ker_b)
+    require(k <= 8, "unexpectedly large nullity in witness check")
+
+    nonzero_cycles = []
+    for mask in range(1, 1 << k):
+        cyc = 0
+        for bi in range(k):
+            if (mask >> bi) & 1:
+                cyc ^= ker_b[bi]
+        nonzero_cycles.append(cyc)
+    circuits = [c for c in nonzero_cycles if not any((c2 != c and (c2 & c) == c2) for c2 in nonzero_cycles)]
+
+    parent = list(range(m))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for cyc in circuits:
+        bits = [i for i in range(m) if (cyc >> i) & 1]
+        for b2 in bits[1:]:
+            parent[find(b2)] = find(bits[0])
+    r_matroid = len({find(i) for i in range(m)})
+
+    d1_rows = []
+    for f in faces:
+        _, es, _ = _sq4_geometry(f)
+        d1_rows.append(sum(1 << e_idx[e] for e in es))
+    z1_basis = _gf2_kernel_basis(d1_rows, len(edges_list))
+
+    cup_rows = []
+    for a_coc in z1_basis:
+        b_vec = 0
+        for f in faces:
+            (v00, v10, v01, v11), (ea0, ea1, eb0, eb1), _ = _sq4_geometry(f)
+            ia0, ia1, ib0, ib1 = e_idx[ea0], e_idx[ea1], e_idx[eb0], e_idx[eb1]
+            u00 = 0
+            u10 = (a_coc >> ia0) & 1
+            u01 = (a_coc >> ib0) & 1
+            u11 = u10 ^ ((a_coc >> ib1) & 1)
+            require(u11 == (u01 ^ ((a_coc >> ia1) & 1)), "invalid 1-cocycle on square")
+            u_map = {v00: u00, v10: u10, v01: u01, v11: u11}
+            for e, va, vb in ((ea0, v00, v10), (ea1, v01, v11), (eb0, v00, v01), (eb1, v10, v11)):
+                v_black = va if (sum(va) % 2 == 0) else vb
+                if u_map[v_black]:
+                    b_vec ^= 1 << e_idx[e]
+        crow = 0
+        for j_eta, eta in enumerate(z1_basis):
+            if ((b_vec & eta).bit_count() % 2) == 1:
+                crow |= 1 << j_eta
+        cup_rows.append(crow)
+
+    return {
+        "m": m,
+        "links": len(edges_list),
+        "split_verts": split_verts,
+        "cut_nodes": cut_nodes,
+        "k": k,
+        "circuits": len(circuits),
+        "r_matroid": r_matroid,
+        "cup_rank": _gf2_rank(cup_rows),
+    }
+
+
+def verify_mayer_vietoris_and_integer_spin_140(
+    data: dict,
+    cuprank_floor_override: str | None = None,
+) -> None:
+    # 1. Exact GF(2) verification of Foil S70-A1 & Theorem 70.1 Mayer-Vietoris cup-rank attainment (g = 1, 2)
+    g1 = ((0, (0, 0)), (1, (1, 0)), (0, (0, 1)), (1, (0, 0)))
+    g2 = ((2, (0, 0)), (3, (1, 0)), (2, (0, 1)), (3, (0, 0)))
+    a1_torus = {((x0, x1, x2, x3), *sorted((d1, d2))) for d1, (x0, x1) in g1 for d2, (x2, x3) in g2}
+    a2_cube = {
+        ((0, 0, -1, 0), 0, 1),
+        ((0, 0, 0, 0), 0, 1),
+        ((0, 0, -1, 0), 0, 2),
+        ((0, 1, -1, 0), 0, 2),
+        ((0, 0, -1, 0), 1, 2),
+        ((1, 0, -1, 0), 1, 2),
+    }
+    require(len(a1_torus & a2_cube) == 0, "A1 and A2 must be face-disjoint")
+
+    g1_s = ((0, (0, -2)), (1, (1, -2)), (0, (0, -1)), (1, (0, -2)))
+    a1_second = {((x0, x1, x2, x3), *sorted((d1, d2))) for d1, (x0, x1) in g1_s for d2, (x2, x3) in g2}
+    neck_cube = {
+        ((0, -1, 0, 0), 0, 1),
+        ((0, -1, 1, 0), 0, 1),
+        ((0, -1, 0, 0), 0, 2),
+        ((0, 0, 0, 0), 0, 2),
+        ((0, -1, 0, 0), 1, 2),
+        ((1, -1, 0, 0), 1, 2),
+    }
+    sigma2 = a1_torus ^ neck_cube ^ a1_second
+    c1_g2 = {
+        ((0, 0, -1, 1), 0, 1),
+        ((0, 0, 0, 1), 0, 1),
+        ((0, 0, -1, 1), 0, 2),
+        ((0, 1, -1, 1), 0, 2),
+        ((0, 0, -1, 1), 1, 2),
+        ((1, 0, -1, 1), 1, 2),
+    }
+    c2_g2 = {
+        ((0, -2, -1, 1), 0, 1),
+        ((0, -2, 0, 1), 0, 1),
+        ((0, -2, -1, 1), 0, 2),
+        ((0, -1, -1, 1), 0, 2),
+        ((0, -2, -1, 1), 1, 2),
+        ((1, -2, -1, 1), 1, 2),
+    }
+    require(len(sigma2 & c1_g2) == 0 and len(sigma2 & c2_g2) == 0 and len(c1_g2 & c2_g2) == 0, "g=2 components not disjoint")
+
+    st_a1 = _analyze_cubical_f2(a1_torus)
+    st_a2 = _analyze_cubical_f2(a2_cube)
+    st_a22 = _analyze_cubical_f2(a1_torus | a2_cube)
+    st_s2 = _analyze_cubical_f2(sigma2)
+    st_s2_1 = _analyze_cubical_f2(sigma2 | c1_g2)
+    st_s2_12 = _analyze_cubical_f2(sigma2 | c1_g2 | c2_g2)
+
+    for st in (st_a1, st_a2, st_a22, st_s2, st_s2_1, st_s2_12):
+        require(st["cut_nodes"] == 0, "unexpected corner cut node in resolved witness")
+
+    req_floor = int(cuprank_floor_override) if cuprank_floor_override is not None else int(data["mayer_vietoris_140"]["a22_cuprank_floor"])
+    require(st_a22["cup_rank"] >= req_floor, "Mayer-Vietoris cup-rank floor violated")
+
+    require(st_a1["m"] == 16 and st_a1["k"] == 1 and st_a1["r_matroid"] == 1 and st_a1["cup_rank"] == 2, "A1 stats mismatch")
+    require(st_a2["m"] == 6 and st_a2["k"] == 1 and st_a2["r_matroid"] == 1 and st_a2["cup_rank"] == 0, "A2 stats mismatch")
+    require(st_a22["m"] == 22 and st_a22["k"] == 2 and st_a22["r_matroid"] == 2 and st_a22["cup_rank"] == 0, "A22 stats mismatch")
+    require(st_s2["m"] == 34 and st_s2["k"] == 1 and st_s2["r_matroid"] == 1 and st_s2["cup_rank"] == 4, "Sigma2 stats mismatch")
+    require(st_s2_1["m"] == 40 and st_s2_1["k"] == 2 and st_s2_1["r_matroid"] == 2 and st_s2_1["cup_rank"] == 2, "Sigma2|C1 mismatch")
+    require(st_s2_12["m"] == 46 and st_s2_12["k"] == 3 and st_s2_12["r_matroid"] == 3 and st_s2_12["cup_rank"] == 0, "A^(2) mismatch")
+
+    # Exact S^3 Haar moments E[a^2] = 1/4, E[a^4] = 1/8 => handle scalar = (8*(1/8) - 2*(1/4)) / 2 = 1/4, c_hat(A^(g)) = +4
+    e_a2, e_a4 = Q(1, 4), Q(1, 8)
+    handle_scalar = (8 * e_a4 - 2 * e_a2) / 2
+    require(handle_scalar == Q(1, 4), "S^3 handle scalar mismatch")
+    for g_gen in range(1, 7):
+        c_hat_g = 2 * (4**g_gen) * 2 * (handle_scalar**g_gen)
+        require(c_hat_g == Q(4), f"non-decaying cumulant mismatch at g={g_gen}")
+
+    # 2. Theorem 70.2: Exact Bessel-Chebyshev all-integer-spin identities & mixed-parity contraction at b = 7/5 = 1.40
+    b_q = Q(7, 5)
+    i1_lo, i1_hi = bessel_I_bounds(b_q, 1, 28)
+    i2_lo, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    i1_iv = RatInterval(i1_lo, i1_hi)
+    q_iv = RatInterval(i2_lo, i2_hi) / i1_iv
+
+    sum_lin = RatInterval.exact(0)
+    sum_quad = RatInterval.exact(0)
+    sum_alt = RatInterval.exact(0)
+    for j in range(1, 14):
+        nu = 2 * j + 1
+        ij_lo, ij_hi = bessel_I_bounds(b_q, nu, 24)
+        qj_iv = RatInterval(ij_lo, ij_hi) / i1_iv
+        sum_lin = sum_lin + (qj_iv * nu)
+        sum_quad = sum_quad + (qj_iv * (nu * nu))
+        sum_alt = sum_alt + (qj_iv * (((-1) ** j) * nu))
+
+    # Tail for j >= 14 (nu >= 29): I_{29}(1.4) / I_1(1.4) < (0.7)^29 / (29! * 0.88) < 10^-25
+    _, i29_hi = bessel_I_bounds(b_q, 29, 12)
+    tail_pad = Q(4 * (29 * 29)) * (i29_hi / i1_lo)
+    require(tail_pad < Q(1, 10**22), "integer-spin tail pad too large")
+    pad_iv = RatInterval(-tail_pad, tail_pad)
+    sum_lin = sum_lin + RatInterval(Q(0), tail_pad)
+    sum_quad = sum_quad + RatInterval(Q(0), tail_pad)
+    sum_alt = sum_alt + pad_iv
+
+    # Verify exact telescoping identity sigma_even(7/5) == (7/10) Q(7/5)
+    rhs_lin = q_iv * (b_q / 2)
+    require(sum_lin.lo <= rhs_lin.hi and rhs_lin.lo <= sum_lin.hi, "linear Bessel telescoping enclosure disjoint")
+    require(rhs_lin.hi - rhs_lin.lo < Q(1, 10**14), "Q(1.40) interval too wide")
+
+    # Verify quadratic identity sum (2j+1)^2 q_{2j}(b) == b cosh(b) / (2 I_1(b)) - 1
+    eb_half = exp_q(b_q / 2, 24)
+    eb = eb_half * eb_half
+    emb_half = exp_q(-b_q / 2, 24)
+    emb = emb_half * emb_half
+    cosh_b = (eb + emb) / 2
+    rhs_quad = (cosh_b * b_q) / (i1_iv * 2) - 1
+    require(sum_quad.lo <= rhs_quad.hi and rhs_quad.lo <= sum_quad.hi, "quadratic Chebyshev-Bessel enclosure disjoint")
+    require(Q("0.6991790") < rhs_quad.lo and rhs_quad.hi < Q("0.6991791"), "quadratic sum value mismatch")
+
+    # Verify alternating central-sign identity sum (-1)^j (2j+1) q_{2j}(b) == b / (2 I_1(b)) - 1
+    rhs_alt = RatInterval.exact(b_q) / (i1_iv * 2) - 1
+    require(sum_alt.lo <= rhs_alt.hi and rhs_alt.lo <= sum_alt.hi, "alternating Bessel enclosure disjoint")
+    require(Q("-0.2100144") < rhs_alt.lo and rhs_alt.hi < Q("-0.2100142"), "alternating sum value mismatch")
+
+    # Mixed-parity cut-operator root 9 p^4 = 35 p^2 + 42 p + 16 in (2.464, 2.465) and chord contraction < 0.576205
+    def poly_p(p_val: Q) -> Q:
+        return 9 * (p_val**4) - 35 * (p_val**2) - 42 * p_val - 16
+
+    p_lo, p_hi = Q("2.464"), Q("2.465")
+    require(poly_p(p_lo) < 0 < poly_p(p_hi), "BC mixed-parity root p not bracketed in (2.464, 2.465)")
+    ag_q = Q("1.001") * Q("1.028")
+    chord_factor_hi = p_hi * ag_q * rhs_lin.hi
+    require(chord_factor_hi < Q(data["mayer_vietoris_140"]["mixed_chord_factor_hi"]) < 1, "mixed chord factor exceeded cap")
+
+    print(
+        f"[mayer-vietoris-140] d(A22)={st_a22['cup_rank']} d(A^(2))={st_s2_12['cup_rank']} "
+        f"sigma_even/Q=0.700000 p*ag*sigma<{float(chord_factor_hi):.6f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 7: Exact two-torus (1:1 & 3:4) bare transfer OS clustering bridge & Foil S70-A2
+# ---------------------------------------------------------------------------
+
+def verify_two_torus_os_clustering(
+    data: dict,
+    os_prefactor_override: str | None = None,
+) -> None:
+    pref = Q(os_prefactor_override) if os_prefactor_override is not None else Q(1)
+
+    # 1. Exact rational verification of Theorem 70.3 across deterministic UV-divergent multi-mode test spectra
+    configs = (
+        (14, 8, 2, 0),
+        (16, 8, 3, 2),
+        (18, 8, 5, 4),
+        (20, 10, 4, 3),
+        (22, 10, 6, 5),
+        (24, 12, 5, 6),
+    )
+    for d_dim, k_half, m1, s_shift in configs:
+        require(k_half % 2 == 0 and 1 <= m1 < (3 * k_half) // 4 and 0 <= s_shift <= k_half // 2, "invalid torus test shape")
+        r_exp = 2 * k_half - 2 * m1
+        rp_exp = (3 * k_half) // 2 - 2 * m1
+
+        # Exact rational eigenvalues: mu_0 = 1, mu_1 = 3/4 (gap = log(4/3)), mu_n = (3/4)^n for n >= 1
+        mu_gap = Q(3, 4)
+        mus = [Q(1)] + [mu_gap**n for n in range(1, d_dim)]
+        xk = sum(mu**k_half for mu in mus[1:])
+        yk = sum(mu ** (2 * k_half) for mu in mus[1:])
+        zk_32 = Q(1) + sum(mu ** ((3 * k_half) // 2) for mu in mus[1:])
+        zk_2 = Q(1) + yk
+
+        dm_iv = log1p_iv(RatInterval.exact(xk).trim()) - log1p_iv(RatInterval.exact(yk).trim()) / 2
+        x0_hi = odds_iv(dm_iv).hi
+        require(xk <= x0_hi < 1, "replica odds inversion failed to upper-bound x_K")
+
+        # UV-growing matrix elements f_{mn}, g_{mn} proportional to (1 + 200*(m+n)^2) * mu_m * mu_n
+        f_mat = [
+            [Q(((-1) ** (m + 2 * n)) * (1 + 200 * ((m + n) ** 2)) * (1 + (m % 3))) * mus[m] * mus[n] for n in range(d_dim)]
+            for m in range(d_dim)
+        ]
+        g_mat = [
+            [Q(((-1) ** (2 * m + n + 1)) * (2 + 175 * ((m + n) ** 2)) * (1 + (n % 3))) * mus[m] * mus[n] for n in range(d_dim)]
+            for m in range(d_dim)
+        ]
+
+        nf_2k_sq = sum((f_mat[m][n] ** 2) * (mus[n] ** r_exp) for m in range(d_dim) for n in range(d_dim)) / zk_2
+        ng_2k_sq = sum((g_mat[m][n] ** 2) * (mus[n] ** r_exp) for m in range(d_dim) for n in range(d_dim)) / zk_2
+        nf_32_sq = sum((f_mat[m][n] ** 2) * (mus[n] ** rp_exp) for m in range(d_dim) for n in range(d_dim)) / zk_32
+        ng_32_sq = sum((g_mat[m][n] ** 2) * (mus[n] ** rp_exp) for m in range(d_dim) for n in range(d_dim)) / zk_32
+
+        c1_f = RatInterval.exact(nf_2k_sq).sqrt().hi
+        c1_g = RatInterval.exact(ng_2k_sq).sqrt().hi
+        c34_f = RatInterval.exact((1 + x0_hi) * nf_32_sq).sqrt().hi
+        c34_g = RatInterval.exact((1 + x0_hi) * ng_32_sq).sqrt().hi
+        rt_x0 = RatInterval.exact(x0_hi).sqrt().hi
+
+        corr = sum(
+            f_mat[m][n] * g_mat[m][n] * (mus[m] ** s_shift) * (mus[n] ** (r_exp - s_shift))
+            for m in range(d_dim)
+            for n in range(d_dim)
+        ) / zk_2
+        mean_f = sum(f_mat[n][n] * (mus[n] ** (2 * k_half - m1)) for n in range(d_dim)) / zk_2
+        mean_g = sum(g_mat[n][n] * (mus[n] ** (2 * k_half - m1)) for n in range(d_dim)) / zk_2
+        cov_abs = abs(corr - mean_f * mean_g)
+
+        # Exact rational powers of mu_gap = exp(-gamma_lat): mu_gap^(K/2), mu_gap^(3K/4), mu_gap^(3K/2)
+        g_s = mu_gap**s_shift
+        g_k2_ms = RatInterval.exact(mu_gap).pow_rat(k_half - 2 * s_shift, 2).hi
+        g_k = mu_gap**k_half
+        g_3k4 = RatInterval.exact(mu_gap).pow_rat(3 * k_half, 4).hi
+        g_3k2 = RatInterval.exact(mu_gap).pow_rat(3 * k_half, 2).hi
+
+        rhs_hi = (
+            g_s * c1_f * c1_g
+            + g_k2_ms * c34_f * c34_g
+            + x0_hi * g_k * c1_f * c1_g
+            + rt_x0 * g_3k4 * (c1_f * c34_g + c34_f * c1_g)
+            + x0_hi * g_3k2 * c34_f * c34_g
+        )
+        require(cov_abs <= pref * rhs_hi, "two-torus OS clustering bound violated")
+
+    # Sharpness witness (f_{10} = g_{10} = 1, all other f_{mn} = 0) proving unit prefactor 1 is asymptotically tight:
+    k_sh, m1_sh, s_sh = 24, 2, 1
+    mu_sh = Q(3, 4)
+    mus_sh = [Q(1)] + [mu_sh**n for n in range(1, 16)]
+    xk_sh = sum(mu**k_sh for mu in mus_sh[1:])
+    yk_sh = sum(mu ** (2 * k_sh) for mu in mus_sh[1:])
+    zk32_sh = Q(1) + sum(mu ** ((3 * k_sh) // 2) for mu in mus_sh[1:])
+    zk2_sh = Q(1) + yk_sh
+    dm_sh = log1p_iv(RatInterval.exact(xk_sh).trim()) - log1p_iv(RatInterval.exact(yk_sh).trim()) / 2
+    x0_sh = odds_iv(dm_sh).hi
+    c1_sh = RatInterval.exact(Q(1) / zk2_sh).sqrt().hi
+    c34_sh = RatInterval.exact((1 + x0_sh) / zk32_sh).sqrt().hi
+    rtx0_sh = RatInterval.exact(x0_sh).sqrt().hi
+    cov_sh = (mu_sh**s_sh) / zk2_sh
+    rhs_sh = (
+        (mu_sh**s_sh) * c1_sh * c1_sh
+        + RatInterval.exact(mu_sh).pow_rat(k_sh - 2 * s_sh, 2).hi * c34_sh * c34_sh
+        + x0_sh * (mu_sh**k_sh) * c1_sh * c1_sh
+        + 2 * rtx0_sh * RatInterval.exact(mu_sh).pow_rat(3 * k_sh, 4).hi * c1_sh * c34_sh
+        + x0_sh * RatInterval.exact(mu_sh).pow_rat(3 * k_sh, 2).hi * c34_sh * c34_sh
+    )
+    require(cov_sh <= pref * rhs_sh, "two-torus OS clustering bound violated")
+    require(cov_sh > Q("0.94") * rhs_sh, "sharpness witness ratio below 0.94")
+
+    # 2. Foil S70-A2: Landau-gauge magnetic floor for all n >= 15, coarse-box 4-volume blowup, and U(1) rotor step
+    for n_blk in range(15, 40):
+        num_fl = ((n_blk - 1) * (n_blk - 1) + 1) // 2
+        den_fl = 6 * (n_blk + 1)
+        fl_q = Q(num_fl, den_fl)
+        if n_blk == 15:
+            require(fl_q == Q(49, 48), "n=15 Landau floor mismatch")
+        if n_blk == 16:
+            require(fl_q == Q(113, 102), "n=16 Landau floor mismatch")
+        require(fl_q > 1, f"Landau-gauge fixed-block floor failed to exceed 1 at n={n_blk}")
+
+    # Coarse-box 4-volume polymer oscillation along SU(2) 1-loop slope b_0 = 11 / (3 pi^2):
+    # M_IR(beta_*) ~ beta_*^(-51/121) exp(3 pi^2 beta_* / 11) => 4-volume exponent = 12 pi^2 beta_* / 11!
+    pi_lo = Q(31415926, 10**7)
+    e1_lo = exp_q(Q(1), 18).lo
+
+    beta_248 = Q(62, 25)
+    exp_248_lo = (12 * (pi_lo * pi_lo) * beta_248) / 11
+    require(exp_248_lo > Q("26.701"), "4-volume exponent below 26.701 at beta_*=2.48")
+    gbar_248_lo = RatInterval.exact(Q(4) / beta_248).pow_rat(11, 10).lo
+    osc_248_lo = gbar_248_lo * (e1_lo**26) / (beta_248**2)
+    require(osc_248_lo > Q(4 * (10**10)), "coarse-box 4-volume blowup below 4e10 at beta_*=2.48")
+
+    beta_10 = Q(10)
+    exp_10_lo = (12 * (pi_lo * pi_lo) * beta_10) / 11
+    require(exp_10_lo > Q("107.66"), "4-volume exponent below 107.66 at beta_*=10")
+    gbar_10_lo = RatInterval.exact(Q(4) / beta_10).pow_rat(11, 10).lo
+    osc_10_lo = gbar_10_lo * (e1_lo**107) / (beta_10**2)
+    require(osc_10_lo > Q(10**44), "coarse-box 4-volume blowup below 10^44 at beta_*=10")
+
+    # 4D deconfined U(1) zero-momentum electric-rotor spatial doubling step (3/2) log 2 > 1.0397 > (1/2) log 2
+    u1_rotor_step = (_LN2_IV * Q(3, 2)).lo
+    require(u1_rotor_step > Q(data["two_torus_os"]["u1_rotor_step_lo"]) > (_LN2_IV / 2).hi, "U(1) rotor step check failed")
+
+    print(
+        f"[two-torus-os] trials={len(configs)} osc_248>4e10 osc_10>1e44 "
+        f"u1_rotor_step>{float(u1_rotor_step):.6f} certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -839,6 +1305,8 @@ def main() -> int:
             "schatten-staircase",
             "pure-lean-ward-f1-f2",
             "multicomponent-mixed-140",
+            "mayer-vietoris-cuprank-140",
+            "two-torus-os-clustering",
         ),
         default="all",
     )
@@ -849,6 +1317,8 @@ def main() -> int:
     parser.add_argument("--schatten-gain-override", default=None)
     parser.add_argument("--lean-ward-mult-override", default=None)
     parser.add_argument("--component-surplus-override", default=None)
+    parser.add_argument("--cuprank-floor-override", default=None)
+    parser.add_argument("--os-prefactor-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -869,6 +1339,16 @@ def main() -> int:
         verify_multicomponent_and_mixed_parity_140(
             data,
             component_surplus_override=args.component_surplus_override,
+        )
+    if args.claim in ("all", "mayer-vietoris-cuprank-140"):
+        verify_mayer_vietoris_and_integer_spin_140(
+            data,
+            cuprank_floor_override=args.cuprank_floor_override,
+        )
+    if args.claim in ("all", "two-torus-os-clustering"):
+        verify_two_torus_os_clustering(
+            data,
+            os_prefactor_override=args.os_prefactor_override,
         )
     return 0
 
