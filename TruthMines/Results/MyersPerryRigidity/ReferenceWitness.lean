@@ -1,15 +1,14 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ReferenceVacuum
-public import TruthMines.Results.MyersPerryRigidity.ReferenceRadial
+public import TruthMines.Results.MyersPerryRigidity.ReferenceFamily
 
 /-! Joint satisfiability of the metric hypotheses for every spin pair. -/
 
 @[expose] public noncomputable section
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open scoped ContDiff
-open Set
+open Set Filter Topology
 namespace TruthMines.Results.MyersPerryRigidity
-
 
 open TruthMines.Core.Geometry.Lorentzian
 
@@ -39,13 +38,16 @@ theorem reference_stationaryVacuum (a b : ℝ) :
     simpa only [ricci_coords, ContinuousLinearEquiv.apply_symm_apply] using hv
   null _ hx := Ref.null a b hx
 
+/-- A full parameter neighborhood consists of actual comparison metrics,
+even when one spin is zero. -/
+theorem reference_nearby (a b : ℝ) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ q : ℝ × ℝ in 𝓝 (a,b), StationaryVacuum (reference q.1 q.2) {x | 0 < r x} ∧
+      Close (reference q.1 q.2) (reference a b) (2+(1+a^2)*(1+b^2)) ε :=
+  (Ref.family_close a b he).mono fun _ h => ⟨reference_stationaryVacuum _ _,h⟩
+
 theorem reference_witness (a b : ℝ) {ε : ℝ} (he : 0 < ε) :
     StationaryVacuum (reference a b) {x | 0 < r x} ∧
-      Close (reference a b) (reference a b) (2+(1+a^2)*(1+b^2)) ε := by
-  refine ⟨reference_stationaryVacuum a b, ?_⟩
-  intro x _ i j
-  have hd (k : I) : D k (fun _ => 0) = fun _ => 0 := by
-    funext w
-    simp [D, Coordinate.partialAlong]
-  simp [hd, he]
+      Close (reference a b) (reference a b) (2+(1+a^2)*(1+b^2)) ε :=
+  (reference_nearby a b he).self_of_nhds
+
 end TruthMines.Results.MyersPerryRigidity

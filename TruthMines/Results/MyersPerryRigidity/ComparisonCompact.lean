@@ -1,13 +1,5 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ComparisonClose
-import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-! Compact time sections and uniform control of values and radial rates. -/
 
@@ -17,29 +9,10 @@ open scoped ContDiff
 open Set
 namespace TruthMines.Results.MyersPerryRigidity
 
-
 open TruthMines.Core.Geometry.Lorentzian Filter Topology Matrix
 namespace Comparison
 
 variable {g g₀ : MetricField} {U U₀ : Set E} {x X : E} {R ε δ : ℝ}
-
-def slice (R : ℝ) : Set E := {x | x 0 = 0} ∩ r ⁻¹' Icc 1 R
-
-theorem compact_slice (R : ℝ) : IsCompact (slice R) := by
-  have hc : IsClosed (slice R) :=
-    (isClosed_eq (by fun_prop) continuous_const).inter (isClosed_Icc.preimage Ref.continuous_r)
-  refine (isCompact_closedBall (0:E) R).of_isClosed_subset hc ?_
-  intro x hx
-  have hr : 1 ≤ r x := hx.2.1
-  have ht : x 0 = 0 := hx.1
-  rw [Metric.mem_closedBall,dist_zero_right]
-  apply le_trans _ (show r x ≤ R from hx.2.2)
-  refine (pi_norm_le_iff_of_nonneg (by linarith : 0 ≤ r x)).mpr fun i => ?_
-  simp only [Real.norm_eq_abs]
-  have he := Ref.r_sq x
-  fin_cases i <;> simp only [Fin.isValue,Fin.reduceFinMk,ht] <;>
-    rw [abs_le] <;> constructor <;> nlinarith [sq_nonneg (x 1),sq_nonneg (x 2),sq_nonneg (x 3),
-      sq_nonneg (x 4)]
 
 def shell (R : ℝ) := slice R ×ˢ Metric.closedBall (0:E) 1
 
