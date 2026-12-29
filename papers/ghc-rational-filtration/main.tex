@@ -1,0 +1,997 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Rational vectors and geometric support on higher Kummer varieties},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Rational vectors and geometric support}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\Hg}{\operatorname{Hg}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\Fil}{\operatorname{Fil}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\bvec}{\boldsymbol b}
+\newcommand{\tvec}{\boldsymbol t}
+\newcommand{\bx}{\boldsymbol x}
+\newcommand{\bJ}{\boldsymbol 1}
+\newcommand{\pathn}{\mathsf P}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\order}{\operatorname{ord}}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\hol}{\mathrm{hol}}
+\newcommand{\Vol}{\mathrm{Vol}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[9pt]
+{\LARGE\bfseries\color{ink}Rational vectors and geometric support\\[2pt]on higher Kummer varieties}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+\begin{abstract}
+We quantify the difference between Grothendieck's formulation of the
+generalized Hodge conjecture and its original rational-vector test.
+On odd-dimensional Cynk--Hulek varieties from pairwise nonisogenous
+non-CM elliptic curves the entire middle space has zero geometric and
+Hodge coniveau in every positive step. We compute the rational vectors
+in the Hodge filtration for two sets of periods. Their dimensions count
+bounded walks, with different boundary conditions in the two cases.
+At step one the dimensions are $2^n-4$ and $2^n-2n$, respectively.
+Both are sharp, the second for transcendental periods. The second
+construction can also avoid any prescribed countable union of proper
+closed sets in the moduli of ordered elliptic curves. The corrected
+conjecture holds on all powers of these varieties. For an arbitrary
+smooth projective $X$ we give an exact transfer formula for its
+corrected defect to products with the moving examples.
+\end{abstract}
+
+\section{The size of the correction}\label{sec:question}
+
+For a pure rational Hodge structure $H$ write
+\[
+ R^cH=H\cap F^cH_\C,\qquad
+ M^cH=\sum_{\substack{U\subseteq H\text{ rational sub-Hodge}\\
+              U^{p,q}=0\ \text{if }\min(p,q)<c}} U.
+\]
+The embedding of $H$ in $H_\C$ is $x\mapsto 1\otimes x$.
+For the Betti cohomology $H^m(X)=H^m(X,\Q)$ of a smooth complex
+projective variety, set
+\[
+ N^cH^m(X)=\sum_{\codim_X Z\ge c}
+       \ker\bigl(H^m(X)\longrightarrow H^m(X\setminus Z)\bigr),
+\]
+where $Z$ runs over closed algebraic subsets. On any rational Hodge
+summand we use intersection with the ambient filtrations. Always
+$N^c\subseteq M^c\subseteq R^c$ by the Hodge theory of supports.
+Grothendieck's correction \cite{Gro} asks for the first inclusion to
+be an equality. The second is strict in his example, analyzed further by
+Portelli \cite{Por}. Except for diagonal weights, a rational vector can
+satisfy both Hodge index bounds and still generate a much larger Hodge
+structure. We measure precisely how much larger in the cases below.
+
+Let $E(u)=\C/(\Z+\Z u)$ for $\im u>0$. Given $n$ elliptic curves $E_i$,
+let $Y=Y(E_1,\ldots,E_n)$ be the iterated Cynk--Hulek resolution
+\cite[Proposition 2.2 and Corollary 2.3]{CH} of the quotient of
+$\prod E_i$ by the even sign changes. We take odd $n\ge3$ in the next
+two theorems.
+
+\begin{thm}\label{thm:walks}
+Assume the $E_i$ are non-CM and pairwise nonisogenous. Then
+$\dim H^n(Y)=2^n$ and, for every $c\ge1$,
+\[
+                  N^cH^n(Y)=M^cH^n(Y)=0 .
+\]
+The corrected generalized Hodge conjecture holds in every degree on every
+power of $Y$. For $1\le c\le(n-1)/2$ write $a=n-2c$.
+
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item If $E_\nu=E(\ii(\nu+\sqrt2))$, with $\ii^2=-1$ and index $1\le \nu\le n$,
+then $\dim R^cH^n(Y)$ is the number of walks of $n$ unit steps $\pm1$
+starting at $0$ and staying in $[-a,a]$.
+\item If $E_\nu=E(z+\nu\ii)$ for $z$ transcendental in the upper half-plane,
+then $\dim R^cH^n(Y)$ is the number of walks of $n$ unit steps starting
+at $0$ and staying in $[0,a]$, counted with multiplicity $h+1$ at final
+height $h$. The tuple of $j$-invariants can be chosen outside any given
+countable union of proper closed algebraic subsets of $\C^n$.
+\end{enumerate}
+In both examples, for $c>n/2$ one has $R^cH^n(Y)=0$.
+\end{thm}
+
+\begin{thm}[Sharp first step]\label{thm:sharp}
+Among the varieties of Theorem~\ref{thm:walks} the largest possible
+dimension of $R^1H^n(Y)$ is $2^n-4$. If every period ratio is
+transcendental, the largest is $2^n-2n$. Examples \textup{(A)} and
+\textup{(B)} attain the two bounds. At the opposite end,
+$c=(n-1)/2$, the two examples have respective dimensions
+$2^{(n+1)/2}$ and $2$.
+\end{thm}
+
+Thus the original test can pick up almost the entire middle cohomology
+even when no nonzero vector in that group has a proper algebraic
+support. For instance the rows below are dimensions of $R^cH^7$
+for the sevenfolds, computed along with the true filtration.
+\[
+ \begin{array}{lrrrr}
+ \toprule
+   &c=0& c=1& c=2 & c=3\\
+ \midrule
+ R^c\text{ in (A)}&128&124&96&16\\
+ R^c\text{ in (B)}&128&114&58&2\\
+ M^c=N^c\text{ in both}&128&0&0&0\\
+ \bottomrule
+ \end{array}
+\]
+In Section~\ref{sec:transfer} we show that these examples can carry
+the full corrected defect of an arbitrary $X$ on a specified product
+summand. The results do not resolve the conjecture for general $X$.
+
+\paragraph{Inputs and scope.}
+The quotient and its middle cohomology are due to Cynk--Hulek.
+The support argument for powers uses classical invariant theory for
+elliptic curves, as in the general framework of \cite{Vial}. The
+truncated tensor rule is the familiar $\mathfrak{sl}_2$ fusion rule.
+We recall a proof to specify exactly which finite-dimensional kernel
+it counts. The determinants in that proof are related to those of
+Castravet--Tevelev \cite{CT} and Sturmfels--Xu \cite{SX}. The point
+of the computations is to identify the two \emph{rational-vector}
+tests with different truncations, including a two-translate calculation
+in Section~\ref{sec:trans}. The geometric support computation is
+independent of the dimensions of those rational kernels.
+
+\section{The actual support filtration}\label{sec:support}
+
+Put $U_i=H^1(E_i)$, $T=\bigotimes_i U_i$. We record the geometry to
+track the correspondences on powers as well as the abstract Hodge
+structures.
+
+\begin{lem}\label{lem:CH}
+The iterated resolution has a residual involution. Its invariant
+cohomology is spanned by algebraic classes. Its anti-invariant
+cohomology is $T$ in degree $n$ and zero in all other degrees.
+Both the identification with $T$ and its inverse are induced by rational
+algebraic correspondences of degree zero.
+\end{lem}
+\begin{proof}
+For a single elliptic curve take negation. Inductively suppose that
+$(Y',\sigma)$ has the stated properties and its fixed locus $D$ is a
+smooth divisor, possibly disconnected, with algebraic cohomology. Blow up
+$Y'\times E$ along $D\times E[2]$, then take the quotient by
+$\sigma\times[-1]$. Transversely to the center the action is
+$(u,v)\mapsto(-u,-v)$. In a blowup chart $(u,v/u)$ the lifted action
+negates the first coordinate and fixes the second. The quotient is smooth,
+and the other chart gives the same conclusion. This is the construction in
+\cite{CH}. The new involution comes from $1\times[-1]$. Its fixed
+divisor consists of the images of the two disjoint strict transforms
+of $D\times E$ and $Y'\times E[2]$. Indeed on the exceptional projective
+line there are just the two coordinate fixed points. The images are
+$D\times(E/[-1])$ and $(Y'/\sigma)\times E[2]$. They have algebraic
+cohomology by the induction hypothesis and the quotient formula.
+
+For clarity, rational cohomology of a finite quotient is the invariant
+part, by the finite pushforward and averaging. In the smooth quotients
+used here, pullback and pushforward divided by the degree give inverse
+maps on that part. The blowup contributes the cohomology of the center
+shifted by $(1,1)$. It is algebraic and invariant under both actions
+since they fix the center and its exceptional hyperplane class.
+The rest of the quotient cohomology is the sum of the invariant tensor
+invariant and the anti-invariant tensor anti-invariant. Exactly the
+second of these is anti-invariant for the new involution. This proves
+the induction. All operations used for this part are pullbacks,
+pushforwards in equal dimensions, and involution projectors, hence are
+induced by degree-zero correspondences. This also recovers
+\cite[Lemma 2.4]{CH} for odd $n$.
+\end{proof}
+
+\begin{lem}\label{lem:hg}
+For pairwise nonisogenous non-CM elliptic curves the Hodge group
+of the direct sum of the $U_i$ is $\prod_i\SL(U_i)$.
+Consequently $\bigotimes_i\Sym^{b_i}U_i$ is simple, with least Hodge
+index zero, for any nonnegative integers $b_i$.
+\end{lem}
+\begin{proof}
+The Hodge group is the smallest rational algebraic group containing
+the Hodge circle. It is connected and lies in the product of the
+special linear groups by the pairings. It is reductive by polarizability.
+On each factor its connected image contains the circle. A proper
+connected reductive subgroup of $\SL_2$ containing this circle is a
+torus. Its centralizer on the rational plane would have dimension two,
+contradicting $\End_{\rm HS}(U_i)=\Q$. Here weight-one rational Hodge
+maps are maps of complex tori up to isogeny, as follows by clearing
+denominators on the lattices and using the complex structures.
+
+The Lie algebra of a subdirect product of simple Lie algebras is a
+product of diagonal blocks, by successive use of Goursat's lemma.
+A block joining two factors would identify the standard modules over
+$\C$, since every automorphism of $\mathfrak{sl}_2(\C)$ is inner.
+The space of intertwiners is cut out by rational linear equations, so
+would contain a nonzero rational Hodge map. This would give an isogeny.
+All blocks are therefore singletons. External tensor products of the
+standard symmetric powers are absolutely irreducible for this product,
+and the all-holomorphic tensor is nonzero.
+\end{proof}
+
+For a non-CM check, recall that a period ratio has complex multiplication
+exactly when it is imaginary quadratic. Two ratios $u,v$ of isogenous
+elliptic curves are related by an element of $\mathrm{GL}_2^+(\Q)$,
+so $1,u,v,uv$ are linearly dependent over $\Q$. Conversely, such a
+dependence between nonreal ratios gives a fractional linear relation,
+whose determinant must be positive for two points of the upper
+half-plane. In (A) each period square is irrational and each period ratio has degree
+four. Two distinct ratios span $\Q\ii+\Q\ii\sqrt2$ over $\Q$ and
+their product is real irrational. In (B) a relation would give an
+identity of polynomials in $z$ over $\Q(\ii)$, which comparison of
+coefficients rules out. Thus the stated hypotheses hold.
+
+\begin{prop}\label{prop:all}
+For every finite product of the varieties in Lemma~\ref{lem:CH} made
+from a fixed collection as in Lemma~\ref{lem:hg}, allowing repetitions,
+one has $M^c=N^c$ for all degrees and all steps.
+\end{prop}
+\begin{proof}
+On each elliptic factor the projectors for $H^0,H^1,H^2$ are
+algebraic using a point and the diagonal. In a tensor power of $U_i$
+the Clebsch--Gordan decomposition gives copies of
+$\Sym^{b_i}U_i(-s_i)$ for $b_i+2s_i$ slots. Their sum is spanned
+by inserting $s_i$ disjoint copies of the inverse pairing in all
+positions, with symmetric tensors on the remaining slots. Indeed the
+first fundamental theorem for $\SL_2$ spans the intertwining maps
+by pairings. A pairing between two symmetric input positions vanishes,
+and the remaining pairings give exactly these insertions. Equivalently
+one can iterate $U_i\otimes\Sym^bU_i=\Sym^{b+1}U_i\oplus
+\Sym^{b-1}U_i(-1)$ for $b>0$. The inverse pairing is, up to sign,
+the $H^1\otimes H^1$ part of the diagonal on $E_i^2$, obtained by
+subtracting the two point rulings. It is supported in codimension one.
+
+Each resulting summand, including any fixed algebraic factors of type
+$(u,u)$, is simple with least index $u+\sum_i s_i$ by
+Lemma~\ref{lem:hg}. It is supported in that codimension by external
+product. In a direct sum, $M^c$ is the sum of the steps on each
+summand, by projection and inclusion. This proves the assertion for
+products of elliptic curves. Apply Lemma~\ref{lem:CH} in each new
+factor. The cohomology splits as algebraic classes and the indicated
+tensor. The maps from the elliptic products are correspondences,
+which preserve coniveau with the degree shift \cite{AK}. Thus the
+same support bound holds on every resulting simple summand. The
+opposite inclusion always holds by the Hodge theory of supports.
+\end{proof}
+
+For odd $n$, $H^n(Y)=T$ and the assertions about $M,N$ in
+Theorem~\ref{thm:walks} follow. We turn to the rational-vector
+filtration.
+
+\section{Jets and a finite-dimensional fusion calculation}\label{sec:fusion}
+
+We compute more generally on the Hodge structures
+\[
+       H(\bvec)=\bigotimes_{i=1}^r\Sym^{b_i}U_i,\qquad
+       N=\sum_{i=1}^r b_i
+\]
+with $b_i\ge1$. In these formulas $N$ without a superscript denotes
+weight. This extension also treats the symmetric-power factors in
+Proposition~\ref{prop:all}. Take $1\le c\le N/2$ and put $a=N-2c$.
+If $2c>N$, rationality and conjugation already imply $R^c=0$.
+
+\begin{lem}[Jet condition]\label{lem:jet}
+For ratios $\tau_i$ identify a rational tensor with a polynomial
+$P(x_1,\ldots,x_r)$ over $\Q$ of degree at most $b_i$ in each variable.
+In suitable rational coordinates,
+\[
+         P\in R^cH(\bvec)\quad\Longleftrightarrow\quad
+         \order_{(\tau_1,\ldots,\tau_r)} P\ge c .
+\]
+At infinity the order is taken in the line bundle of multidegree $\bvec$
+on $(\PP^1)^r$.
+\end{lem}
+\begin{proof}
+In a rational basis the holomorphic one-form has coordinates
+$(1,\tau_i)$. View a symmetric tensor as a polynomial on the dual.
+Use the affine chart evaluating the two basis vectors as $x_i$ and
+$-1$. The holomorphic vector is then $x_i-\tau_i$. Taking the second
+basis vector as a complement, the Hodge filtration consists of sums
+of monomials with at least $c$ holomorphic factors in total. These
+give exactly the asserted order of vanishing. The use of a complement
+is legitimate because this is the decreasing filtration.
+\end{proof}
+
+For a level $L\ge0$ let $\pathn_L(\bvec;h)$ denote the number of
+sequences $0=p_0,p_1,\ldots,p_r=h$ in $[0,L]\cap\Z$ such that every
+step from $p$ to $q$ with label $b=b_i$ satisfies
+\begin{equation}\label{eq:step}
+ |p-b|\le q\le \min(p+b,\,2L-p-b),\qquad p+b+q\equiv0\pmod{2}.
+\end{equation}
+A label larger than $L$ is impossible. Zero labels are harmless.
+For $b=1$ these are ordinary unit steps with two barriers.
+
+On the complex space of polynomials of the prescribed multidegree
+bounds let
+\[
+ e_i=\partial_{x_i},\qquad f_i=b_ix_i-x_i^2\partial_{x_i},
+ \qquad h_i=b_i-2x_i\partial_{x_i}.
+\]
+The triples are commuting $\mathfrak{sl}_2$ actions. Denote their
+diagonal sums by $E,F,H_0$. The weight of a homogeneous polynomial
+of degree $k$ is $N-2k$. For distinct complex numbers $t_i$ put
+$T_{\tvec}=\sum_i t_i e_i$ and
+\begin{equation}\label{eq:CB}
+ \cK_{L,h}(\tvec)=
+ \left\{v:H_0v=hv,\ Ev=0,\ T_{\tvec}^{L-h+1}v=0\right\},
+ \qquad 0\le h\le L .
+\end{equation}
+
+\begin{lem}[Fusion rule]\label{lem:fusion}
+One has $\dim\cK_{L,h}(\tvec)=\pathn_L(\bvec;h)$.
+For a Zariski open dense set of $\tvec$ the kernel has a basis of
+products of $L$ determinants of the following form. For a subset
+$I$ of size $2k$ or $2k+1$, use rows indexed by $i\in I$ and columns
+\begin{equation}\label{eq:det}
+ \begin{array}{ll}
+  1,t_i,\ldots,t_i^{k-1}\ ;\ x_i,x_it_i,\ldots,x_it_i^{k-1}
+       & (|I|=2k),\\
+  1,t_i,\ldots,t_i^k\ ;\ x_i,x_it_i,\ldots,x_it_i^{k-1}
+       & (|I|=2k+1).
+ \end{array}
+\end{equation}
+Write $D_I$ for this determinant, with zero-length blocks omitted and
+$D_\varnothing=1$. There are $h$ odd subsets in each product and each
+index $i$ belongs to $b_i$ subsets, with repetitions of subsets allowed.
+\end{lem}
+
+This is the genus-zero $\mathfrak{sl}_2$ conformal block calculation.
+See \cite[Section 2]{Var} for the kernel and differential equation,
+\cite[Section 3.2]{AGS} for factorization and fusion, and
+\cite[Theorem 1.1]{CT} for related determinants. We include the
+argument, since we will also deform its products.
+
+\begin{proof}
+We first note that the kernel vanishes if some $b_i>L$. Adjoin a
+variable $y$ with bound $L-h$ and set
+\[
+       Q(\bx,y)=v(\bx-y\tvec).
+\]
+It has degree at most $L-h$ in $y$ by \eqref{eq:CB}. It is invariant
+under translations by $(\bJ,0)$ and $(\tvec,1)$, where $\bJ$ is
+the vector of ones. If $v\ne0$, the restriction to $x_i=0$ is nonzero
+by the first invariance. On the remaining variables it is killed by
+the directional derivative with coefficients $t_j-t_i$ for $j\ne i$
+and $1$ for $y$. All coefficients are nonzero, so rescaling makes
+this the raising operator. Its nonzero homogeneous kernel vectors have
+nonnegative weight. Since $2\deg v=N-h$, this implies
+$N-h\le N-b_i+L-h$, as required.
+
+Next the dimension is constant for distinct $t_i$. Put
+\[
+ \Omega_{ij}=e_if_j+f_ie_j+\tfrac12 h_i h_j,\qquad
+ A_i=\frac1{L+2}\sum_{j\ne i}\frac{\Omega_{ij}}{t_i-t_j}.
+\]
+These commute with the diagonal action. Along variation of $t_i$
+solve $\partial_{t_i}v=A_i v$. For $T=T_{\tvec}$ one has
+\[
+ [T,(L+2)A_i]=h_iE-e_iH_0-2e_i.
+\]
+Indeed $[e_i,\Omega_{ij}]=h_i e_j-e_i h_j$ and the commutator
+with $e_j$ is its negative. On a highest vector of weight $h$,
+expanding $[T^s,A_i]$ and using that $T^qv$ has weight $h+2q$ and is
+killed by $E$ gives
+\[
+ [T^s,A_i]v=-\frac{s(h+s+1)}{L+2}e_iT^{s-1}v .
+\]
+For $s=L-h+1$ this cancels the derivative of $T^s$. Thus $T^sv$
+satisfies the same linear differential equation. Uniqueness and
+reversible transport preserve the kernel. One can move between
+configurations along paths moving one point at a time, using
+auxiliary distinct positions as necessary.
+
+To obtain the sharp bound from a collision, we first prove the
+symmetry
+\begin{equation}\label{eq:flip}
+        (b_1,b_2)\longmapsto (L-b_1,L-b_2)
+\end{equation}
+of the dimension, for $0\le b_i\le L$. We may assume
+$k=(N-h)/2$ is integral, since otherwise both kernels are zero.
+The polynomials $Q$ above are precisely the polynomials of degree $k$,
+homogeneous with individual bounds $(b_1,\dots,b_r,L-h)$, invariant
+by the indicated translation plane. This follows by translating
+$y$ to zero. The two columns at any pair of indices of the matrix with
+rows $(\bJ,0),(\tvec,1)$ are independent.
+
+Use a basis of this plane which is the identity on the first two
+coordinates, and write the remaining entries of its rows as $u,v$.
+Every $u_i,v_i$ is nonzero. Restrict $Q$ to $x_1=x_2=0$, writing
+the result as $P(X)$ on the remaining variables of bounds $m_i$ and
+total bound $B=\sum m_i$. The inverse is
+$Q=P(X-x_1u-x_2v)$. The two missing degree bounds say
+\[
+     E_u^{b_1+1}P=E_v^{b_2+1}P=0,\qquad E_u=\sum u_i e_i .
+\]
+Apply the involution $P(X)\mapsto \prod X_i^{m_i}P((1/X_i)_i)$.
+The new degree is $B-k$ and $E_u$ becomes $\sum u_i f_i$.
+This is the lowering operator paired with $E_{1/u}$, with reciprocals
+taken coordinatewise. In weight $\eta=2k-B=b_1+b_2-L$,
+a vector killed by the $(b_1+1)$-st power of this lowering operator
+is exactly one killed by $E_{1/u}^{b_1-\eta+1}$. Indeed in a string of
+highest weight $m$ the distances to the bottom and top are
+$(m+\eta)/2$ and $(m-\eta)/2$, respectively. Apply the same argument
+to $v$. The two resulting directions $1/u,1/v$ are carried to $v,u$
+by the common diagonal scaling with entries $u_iv_i$.
+The bounds on the directions $u,v$ are therefore $L-b_1,L-b_2$,
+and $B-k=k+L-b_1-b_2$ is the required new degree. All steps are
+invertible. This proves \eqref{eq:flip}, including empty degree
+spaces.
+
+For the upper bound proceed by induction on the number of factors.
+The single-factor case is immediate. If $b_1+b_2>L$, first apply
+\eqref{eq:flip}. Thus the first two current labels have sum at most
+$L$. Let $t_1$ and $t_2$ coalesce away from the other points. A
+kernel dimension can only go up at the limit, since its equations
+are polynomial. At coincidence the pair enters $T$ through its
+diagonal raising operator. Clebsch--Gordan replaces it by one copy
+of each factor of weight $q$ running by twos from $|b_1-b_2|$ to
+$\min(b_1+b_2,2L-b_1-b_2)$, in terms of the original labels.
+By induction, summing the resulting bounds gives the paths
+\eqref{eq:step} according to their second height $q$.
+
+For the reverse bound keep $L$ initially empty subsets. At step $i$
+put $i$ into $b_i$ distinct subsets so as to change the number of
+odd subsets from $p$ to $q$. The numbers chosen among the odd and
+even subsets must be $(p+b_i-q)/2$ and $(q+b_i-p)/2$. Their feasibility
+is exactly \eqref{eq:step}. Choose one such allocation for each path.
+The product of its determinants \eqref{eq:det} has weight $h$ and
+is killed by $E$, by adding columns. On an odd determinant $T$ acts
+by zero, and on an even determinant $T^2$ acts by zero, since at most
+one shifted column is outside the span of the plain columns.
+Leibniz's rule proves membership in \eqref{eq:CB}.
+
+To see independence for general $\tvec$, substitute $t_i=s^i$ and
+take the leading coefficient in $s$ of each product. Within a
+determinant, consecutive indices in increasing order are paired,
+leaving the last index unpaired for odd size. Indeed the highest
+exponent assigns the powers of $t_i$ in increasing order to the
+ordered rows, with the two choices for each repeated power.
+The leading coefficient is up to sign the product of the differences
+$x_j-x_i$ for these pairs $i<j$. In the order $x_r>\cdots>x_1$
+the leading monomial of the resulting product has exponent of $x_i$
+equal to $(p_{i-1}+b_i-p_i)/2$, the number of pairs closed there.
+These exponents recover the entire path. Thus the leading coefficient
+vectors are independent. Some maximal minor of the products is a
+nonzero polynomial, by its top coefficient after the substitution.
+This proves the lower bound generically, and constancy gives the
+dimension everywhere. For $L=0$ only zero labels are possible and
+the empty product works.
+\end{proof}
+
+\section{Four conjugate points}\label{sec:four}
+
+\begin{prop}\label{prop:four}
+In case \textup{(A)}, $\dim R^cH(\bvec)$ equals the number of
+paths with steps \eqref{eq:step} at level $2a$, starting at $a$,
+using the labels $b_1,\ldots,b_r$ and with arbitrary endpoint.
+\end{prop}
+\begin{proof}
+The period field $K=\Q(\ii,\sqrt2)$ has four embeddings. Expanding
+the jet equations of Lemma~\ref{lem:jet} in a rational basis of $K$ and
+extending scalars to $\C$ is equivalent to imposing the order $c$
+condition at all four conjugate points. This follows from
+$K\otimes_\Q\C=\prod_{\sigma:K\hookrightarrow\C}\C$. The resulting
+complex dimension is the rational dimension sought.
+
+In coordinate $\nu$ the four values are $u_\nu,-u_\nu,v_\nu,-v_\nu$ with
+$u_\nu=\ii(\nu+\sqrt2)$ and $v_\nu=\ii(\nu-\sqrt2)$. Send them to
+$0,\infty,1,s_\nu$ by the fractional linear map
+\[
+       x\longmapsto -\frac{\nu}{\sqrt2}\frac{x-u_\nu}{x+u_\nu},
+                   \qquad s_\nu=\nu^2/2 .
+\]
+The $s_\nu$ are all distinct
+and avoid $0,1,\infty$. These changes of coordinates preserve
+multidegrees and vanishing orders. The four points have become
+$\boldsymbol 0,\boldsymbol\infty,\bJ,\boldsymbol s$.
+
+At $\boldsymbol\infty$ a monomial of total degree $m$ has order
+$N-m$ under simultaneous inversion with the line-bundle factors.
+Hence the polynomials have total degree at most $d=N-c$. Homogenize
+to degree $d$ with an extra variable $X_0$. Write $e_0,\ldots,e_r$
+for the coordinate vectors in $\C^{r+1}$. Consider the $r+3$
+columns
+\[
+        A=\big[(1,\bJ)\ \big|\ e_1\ \big|\ \cdots\ \big|\ e_r\
+                            \big|\ e_0\ \big|\ (1,\boldsymbol s)\big].
+\]
+Any $r+1$ are independent, by the distinctness of
+$1,s_1,\ldots,s_r$ and their nonvanishing. The individual bounds
+give directional degree at most $b_i$ along $e_i$. At the remaining
+three columns vanishing to order $c$ means directional degree
+at most $d-c=a$. Indeed in coordinates taking the column to a
+coordinate vector the exponent of that variable is at most $d-c$.
+
+Consequently substitution $X=A y$ identifies the desired space with
+the homogeneous polynomials of degree $d$ in $r+3$ variables,
+invariant by translation by $\ker A$, with bounds
+\[
+                    (a,b_1,\ldots,b_r,a,a).
+\]
+Surjectivity follows by factoring any invariant polynomial through
+$A$ via a linear right inverse. The correspondence of individual
+degree bounds with directional degrees follows by differentiating
+the substitution and using surjectivity of $A$.
+
+The two rows of a basis of $\ker A$ have pairwise independent columns,
+by complementary minors. Choose a first row without zero entries and
+rescale variables to make all its entries $1$. The second row now has
+distinct entries. The two infinitesimal invariance conditions are
+therefore $E=0$ and $T_{\tvec}=0$. The weight of a polynomial of
+degree $d$ is $N+3a-2d=2a$. This is precisely \eqref{eq:CB} for
+$L=h=2a$. Lemma~\ref{lem:fusion} counts paths from zero to $2a$
+with the displayed labels. The first step is forced to $a$. The
+height after the next $r$ steps is even, since $N\equiv a\bmod 2$.
+Every such height has exactly one completion using the final
+labels $a,a$, through height $a$. This proves the proposition.
+\end{proof}
+
+For $b_i=1$ we translate heights by $-a$ and obtain (A) of
+Theorem~\ref{thm:walks}. For comparison with multigraded dimension
+formulas, put $p(x)=\prod_i(1+x+\cdots+x^{b_i})$. If some
+$b_i>2a$, the answer is zero. Otherwise it is
+\begin{equation}\label{eq:coef}
+ [x^{N-c}]\frac{p(x)}{1-x}
+                  \frac{(1-x^{a+1})^2}{1+x^{a+1}}.
+\end{equation}
+Here is an elementary check of the coefficient form. Put $A_0=a+1$
+and center the interval at zero. Extend functions of integer height
+to be odd under reflection across $A_0$ and $-A_0$, with zero at the
+walls. On these functions the step operator with label $b\le 2a$
+is convolution by $\{-b,-b+2,\ldots,b\}$. In fact, for an endpoint
+$y\in[-a,a]$ and start $x$ there is a direct contribution precisely
+when $|y-x|\le b$ with the correct parity. Its reflections in the
+two walls subtract it if $2A_0-|x+y|\le b$. At most one reflection
+can contribute, and its occurrence implies a direct contribution.
+All further images are beyond reach. The remaining condition
+$|x+y|\le2a-b$ with the direct bound and parity is exactly
+\eqref{eq:step} in centered coordinates.
+
+Convolve the extended constant function $1$ on the interval and
+evaluate at $0$. Unrestricted displacements $2k-N$ have multiplicity
+$[x^k]p(x)$ and avoid the walls and their translates, by parity.
+The signs alternate past $A_0,3A_0,5A_0,\ldots$ and their negatives.
+By symmetry the result is
+\[
+ p(1)-4\sum_{j\ge0}(-1)^j
+              \sum_{k=0}^{c-1-jA_0}[x^k]p(x).
+\]
+Expansion of $(1-X)^2/(1+X)=1-3X+4X^2-4X^3+\cdots$, with
+$X=x^{A_0}$ and $[x^k]p=[x^{N-k}]p$, gives \eqref{eq:coef}.
+
+\section{Two translated diagonals}\label{sec:trans}
+
+\begin{prop}\label{prop:trans}
+In case \textup{(B)}, more generally for ratios $z+t_i\ii$ in
+the upper half-plane with distinct rational $t_i$ and $z$
+transcendental,
+\[
+          \dim R^cH(\bvec)=\sum_{h=0}^a(h+1)\pathn_a(\bvec;h).
+\]
+\end{prop}
+\begin{proof}
+The jet conditions at $z\bJ+\ii\tvec$ are polynomial equations in
+$z$ over $\Q(\ii)$ on rational coefficients. Since $z$ is
+transcendental, all coefficients in $z$ must vanish. As in
+Section~\ref{sec:four}, extending this rational system to $\C$
+gives the jet conditions along both translated diagonals
+$w\bJ\pm\ii\tvec$, with $w$ arbitrary. Write $T=T_{\tvec}$ for the
+operator in \eqref{eq:CB}.
+
+\smallskip
+\noindent\emph{The diagonal.}
+Let $\cU$ be the space of polynomials vanishing to order at least
+$c$ along $w\bJ$. The finite diagonal is dense in the projective
+one, and the orders are understood for sections, so $\cU$ is stable
+under the diagonal $\SL_2$. It is exactly the sum of the irreducible
+strings of highest weight at most $a$. In fact the order at the
+origin says that all homogeneous terms have degree at least $c$,
+equivalently weight at most $a$. An entire string satisfies that
+condition if and only if its highest weight is at most $a$. Vanishing
+at the other finite diagonal points is obtained by simultaneous
+translation. The complex space to be counted is therefore
+\[
+     \cW=\{P:\exp(\ii T)P,\ \exp(-\ii T)P\in\cU\}.
+\]
+Both exponentials are finite sums. This intersection is $E$-stable,
+since $E$ commutes with $T$. It need not be an $\SL_2$-submodule.
+
+\smallskip
+\noindent\emph{Upper bound.}
+For any $p\ge0$ set
+\[
+       B_p=E^p(\cW\cap\ker E^{p+1})\subset\cW\cap\ker E.
+\]
+By the filtration by kernels of powers of $E$ we have
+$\dim\cW=\sum_{p\ge0}\dim B_p$. A nonzero $v\in B_p$ is a sum
+of highest vectors of weights at least $p$, by the individual
+$\mathfrak{sl}_2$ strings. Let $h$ be its \emph{least} occurring
+weight and $v_h$ the component there. The operators $\exp(\pm\ii T)$
+preserve this component at the bottom of the weight expansion.
+Hence $p\le h\le a$, with $a-h$ even. We claim
+\[
+                           T^{a-h+1}v_h=0.
+\]
+To see it, take the component of weight $h'=2a-h+2$ of
+$\exp(sT)v$ as a vector-valued polynomial in $s$. Its degree is at
+most $a-h+1$. At $s=\pm\ii$ its derivatives of orders
+$0,\ldots,(a-h)/2$ vanish. Indeed these derivatives come from
+weights $h'-2q>a$ of $\exp(\pm\ii T)v$, absent in $\cU$.
+The total required multiplicity $a-h+2$ exceeds the degree.
+The polynomial vanishes identically, so its leading coefficient
+$T^{a-h+1}v_h/(a-h+1)!$ vanishes. The argument also covers a
+weight $h'$ outside the representation.
+
+Filtering $B_p$ by least weight, its quotient at $h$ thus injects
+into $\cK_{a,h}(\tvec)$. Consequently
+\begin{equation}\label{eq:upper}
+ \dim\cW\le\sum_{p\ge0}\sum_{h=p}^{a}
+                 \dim\cK_{a,h}(\tvec)
+       =\sum_{h=0}^a(h+1)\pathn_a(\bvec;h).
+\end{equation}
+
+\smallskip
+\noindent\emph{Producing all the lower strings.}
+It suffices to give the lower bound for general distinct complex
+$t_i$. Indeed $\cW$ is the kernel of a matrix polynomial in these
+parameters, so the lower bound then holds everywhere. Use the
+determinant products of Lemma~\ref{lem:fusion} at $L=a$. Each
+has $h$ odd blocks and $a-h$ even blocks, the latter number even.
+Within a block $I$ the polynomial space has bounds one on its
+indices. Denote its three operators by $E_I,F_I,T_I$, taking the
+corresponding sums just on $I$.
+
+For an even block of size $2k$, $D_I$ has weight zero and is
+killed by $E_I$, so it belongs to a trivial string. The polynomial
+$T_I D_I$ is killed by $E_I$ and has weight two if nonzero, and
+$T_I^2D_I=0$. Replace half of the even blocks by
+$\exp(\ii T_I)D_I$ and the other half by $\exp(-\ii T_I)D_I$.
+After either global translation, half remain unchanged from $D_I$
+and vanish to order at least $k$ along the diagonal. The others
+vanish to order at least $k-1$ by the weight bound. For the empty
+block the latter lower bound is simply vacuous.
+
+For an odd block of size $2k+1$, $D_I$ is a highest vector of weight
+one with $T_ID_I=0$. We can use either $D_I$ or
+\begin{equation}\label{eq:deform}
+             Z_I=F_ID_I+\tfrac12 T_I^2 F_ID_I.
+\end{equation}
+Indeed $T_I^3F_ID_I=0$ by the third iterated commutator
+$[T_I,[T_I,[T_I,F_I]]]=0$. It follows that
+\[
+         \exp(\pm\ii T_I) Z_I=F_ID_I\pm\ii T_IF_ID_I .
+\]
+The second term, when nonzero, has weight one and is killed by
+$E_I$ since $E_IF_ID_I=D_I$. Both alternatives therefore vanish
+to order at least $k$ along each required translate.
+
+These operations are compatible with multiplication, including
+overlapping subsets, since differentiation and the diagonal Lie
+actions obey the product rule with the bounds added. The product
+has order on either translate at least
+\[
+       \sum_I\lfloor |I|/2\rfloor-\frac{a-h}{2}
+                         =\frac{N-a}{2}=c .
+\]
+For an original product $v$ and $0\le q\le h$ sum over all choices
+of $q$ odd blocks to be replaced by $Z_I$. The highest homogeneous
+part of this sum is $F^qv/q!$. Indeed the original even determinants
+are killed by $F_I$ and the odd ones by $F_I^2$. All corrections
+to the indicated homogeneous part have smaller degree.
+The vectors $F^qv$ so obtained are independent by the ordinary
+$\mathfrak{sl}_2$ decomposition, since the $v$ are independent
+highest vectors in each weight. Comparing top degrees proves
+independence of the deformed sums. This attains \eqref{eq:upper}
+and proves the proposition.
+\end{proof}
+
+This proves the dimension assertion in (B) by taking all $b_i=1$.
+For $a=1$ the only admissible path in (B) alternates between zero
+and one and ends at one. For (A) a walk in $[-1,1]$ has a free
+choice at each odd step and is forced back at each even step.
+This proves the last assertions of Theorem~\ref{thm:sharp}.
+
+\section{Optimality, general position and growth}\label{sec:opt}
+
+\begin{proof}[Proof of the first-step bounds in Theorem~\ref{thm:sharp}]
+By Lemma~\ref{lem:jet} the codimension of $R^1$ is
+\[
+        d_n=\dim_\Q \prod_{i=1}^n\langle1,\tau_i\rangle_\Q ,
+\]
+where products of subspaces denote the span of all products in
+$\C$. Already $d_2=4$ for nonisogenous curves. The remaining
+factors contain $1$. In (A) all products lie in a quartic field,
+so equality persists.
+
+Suppose all periods are transcendental. We prove $d_m\ge 2m$
+for each initial segment by induction from $d_1=2$. Write $V$
+for the preceding product space of dimension $d=d_{m-1}$,
+$t=\tau_m$. Then $d_m=\dim(V+tV)\ge d+1$. Otherwise $V$ is
+stable under multiplication by $t$, impossible by transcendence.
+
+If $\dim(V+tV)=d+1$, then
+\[
+                 V=u\langle1,t,\ldots,t^{d-1}\rangle_\Q
+\]
+for some nonzero $u$. To prove this, put
+$V_j=\{v\in V:v,tv,\ldots,t^jv\in V\}$. Then $V_1$ has
+codimension one and $V_j=V_{j-1}\cap t^{-1}V_{j-1}$.
+Multiplication by $t$ gives injections
+$V_{j-1}/V_j\hookrightarrow V_{j-2}/V_{j-1}$ for $j\ge2$.
+The dimensions therefore drop by at most one, and strictly while
+the spaces are nonzero. Any nonzero $u\in V_{d-1}$ works.
+
+In this case every $\tau_i$, $i<m$, is a rational function
+$f_i(t)/g_i(t)$ over $\Q$ because both $1$ and $\tau_i$ belong
+to $V$. Choose coprime numerators and denominators. Their degrees
+$e_i=\max(\deg f_i,\deg g_i)$ are at least two by nonisogeny and
+transcendence. Multiply $V$ by $G=\prod_{i<m} g_i(t)$.
+This gives a polynomial space with greatest common divisor one,
+since one can choose independently $f_i$ or $g_i$ to avoid any
+given irreducible factor. Its maximum degree is $\sum e_i$.
+On the other hand its progression description is
+$Gu\langle1,t,\ldots,t^{d-1}\rangle_\Q$. Since $Gu$ is itself a
+polynomial, the greatest common divisor condition makes it a
+nonzero constant. Thus $d-1=\sum e_i\ge 2(m-1)$, which gives
+$d_m=d+1\ge2m$. If the dimension increases by at least two the
+induction is immediate.
+
+In (B) all products belong to $\Q(\ii)[z]_{\le n}$. Their leading
+coefficient in degree $n$ is rational and the imaginary part in
+degree $n-1$ is determined by this coefficient, since only the full
+product has degree $n$ and all shorter products are monic.
+These two independent rational constraints give $d_n\le2n$.
+This proves sharpness.
+\end{proof}
+
+\begin{prop}[Avoiding algebraic exceptional sets]\label{prop:ax}
+For any collection of countably many proper closed algebraic subsets
+of $\C^n$, the tuple of $j$-invariants in (B) avoids their union for
+all but countably many $z$ in the upper half-plane.
+\end{prop}
+\begin{proof}
+The line of period tuples $z\mapsto(z+\ii,z+2\ii,\ldots,z+n\ii)$
+is algebraic before taking the modular function. No coordinate is
+constant and no pair is related identically by a fractional linear
+transformation over $\Q$. The latter would have to be translation
+by a nonzero purely imaginary constant. Thus its modular image lies
+in no proper weakly special subvariety. Indeed a modular polynomial
+relation would give a rational fractional linear relation on a
+nonempty open set, using the countable list of such transformations
+and the identity theorem. The modular Ax--Schanuel theorem
+\cite[Theorem 1.1]{PT} implies that this modular image is Zariski
+dense. Explicitly, the graph over the line has dimension one,
+and its algebraic closure in the product of the line with $\C^n$
+must have dimension at least $n+1$. The inverse image of each
+proper algebraic subset is therefore discrete, hence countable.
+We can also exclude the countably many algebraic $z$.
+\end{proof}
+
+The proposition proves the remaining assertion of
+Theorem~\ref{thm:walks}. It is an existence statement after prescribing
+the exceptional sets. It does not say that (B) is a Zariski open
+or very general condition on the entire moduli space.
+
+\begin{cor}\label{cor:limit}
+For either construction and $c=c(n)\ge1$ satisfying
+$(n-2c)/\sqrt n\longrightarrow+\infty$ along odd $n$, one has
+\[
+               \frac{\dim R^cH^n(Y)}{2^n}\longrightarrow1,
+                  \qquad M^cH^n(Y)=N^cH^n(Y)=0.
+\]
+\end{cor}
+\begin{proof}
+For (A) the lost fraction is at most $n/(a+1)^2$ by the maximal
+inequality for the simple symmetric walk. For (B), on the
+nonnegative integers start at $0$ and use transition probabilities
+$(h+2)/(2h+2)$ to $h+1$ and $h/(2h+2)$ to $h-1$. A path of length
+$n$ ending at $h$ has probability $(h+1)/2^n$ by telescoping.
+Thus the desired fraction is its survival probability below the
+first forbidden height $a+1$. If $S_k$ denotes this chain,
+$(S_k+1)^2-3k$ is a martingale by direct substitution, also at
+zero. Stopping at the first forbidden height or time $n$ gives a
+lost fraction at most $(1+3n)/(a+2)^2$.
+\end{proof}
+
+\section{Transfer of the corrected defect}\label{sec:transfer}
+
+Write $\cD_j^c(X)=M^cH^j(X)/N^cH^j(X)$. We use the support theorem
+for a very general hypersurface from the companion manuscript
+\cite{Support}, in the case of a plane cubic. This part of the argument
+uses only the elliptic case, also covered by the curve result
+\cite[Theorem 3]{HenC}. Neither support result is needed for
+Theorems~\ref{thm:walks} and~\ref{thm:sharp}.
+
+\begin{thm}\label{thm:relative}
+Fix a smooth complex projective variety $X$. In (B) one can choose
+$z$ so that for all $j,c$ the summand
+$A=H^j(X)\otimes H^n(Y)$ of $H^{j+n}(X\times Y)$ satisfies
+\[
+ \begin{aligned}
+ M^c A&=M^cH^j(X)\otimes H^n(Y),\\
+ N^c A&=N^cH^j(X)\otimes H^n(Y),\\
+ (M^c A)/(N^c A)&\simeq \cD_j^c(X)\otimes H^n(Y).
+ \end{aligned}
+\]
+The first two equalities also hold with $H^n(Y)$ replaced by
+$H(\bvec)$ in the corresponding product of elliptic powers.
+The same $z$ works simultaneously for all odd $n\ge3$ and all
+positive $\bvec$, with the periods taken in their displayed order.
+\end{thm}
+
+\begin{proof}
+For a very general elliptic curve $E$, relative to any fixed smooth
+projective $S$, the companion theorem in dimension one gives, for
+$P=M,N$,
+\[
+ P^c(H^j(S)\otimes\Sym^b H^1(E))
+        =P^cH^j(S)\otimes\Sym^bH^1(E)
+\]
+inside the cohomology of $S\times E^b$. Indeed the least index is
+zero and the isotropic-line span for an alternating plane is the
+symmetric power. A very general plane cubic suffices here. The
+statement depends only on the elliptic curve up to isomorphism, and
+holds for all but countably many $j$-invariants. To see this last
+point, any fiber of the $j$-map on the smooth cubic parameter space
+that contains no good point is covered by countably many proper
+closed exceptional sets. A component of maximal dimension must be
+contained in one such closed set, by uncountability. A fixed proper
+closed subset can contain a fiber component of full generic fiber
+dimension over only finitely many values, by the fiber dimension
+theorem.
+
+Choose elliptic curves successively, each very general relative to
+$X$ times all the preceding powers. At the last step intersect the
+displayed formula with the preceding tensor summands. Intersections
+commute with tensoring over a field. Repeating gives the formula for
+this one tuple and every $\bvec$.
+
+To obtain the assertion at a jointly very general tuple, work over
+a product of smooth modular curves with full level structure of
+level at least three. Use the universal families and form the products
+with the constant $X$. The transport lemma of \cite[Section 2]{Support}
+says that for either filtration at a very general starting point the
+whole step is carried into that step at \emph{any} smooth endpoint.
+For $N$ this follows by spreading the supports on relative Hilbert
+schemes and taking limits. For $M$ it follows by applying the Hodge
+locus theorem to the rational orthogonal projectors.
+The tensor summands are flat for transport, and the prescribed
+right-hand sides are flat because $X$ is constant. Thus transport
+to the successively chosen tuple gives the upper inclusions.
+The reverse inclusions always hold by external products. Each
+connected component of the level base covers the moduli of elliptic
+curves, and the maps on the open modular curves are finite. The
+exceptional sets descend into a countable union of proper closed sets
+of $\C^n$. We may take the union over all powers, degrees and steps.
+
+By Proposition~\ref{prop:ax}, only countably many $z$ have to be
+excluded for each length $n$. Exclude their union for all lengths.
+Finally apply the degree-zero correspondences of
+Lemma~\ref{lem:CH}, with the identity on $X$. In both directions
+they preserve the filtrations on the indicated subspaces.
+The quotient formula follows by exactness over $\Q$.
+\end{proof}
+
+\begin{cor}\label{cor:end}
+For fixed $j,c$ with $c\ge1$ and $H^j(X)\ne0$, along this sequence
+of odd-dimensional $Y$ one has
+\[
+ \frac{\dim R^c A}{\dim A}\longrightarrow1,\qquad
+ \frac{\dim M^c A-\dim N^c A}{\dim A}
+       =\frac{\dim\cD_j^c(X)}{\dim H^j(X)} .
+\]
+In particular vanishing of the limit inferior of the second fraction
+for all $X,j,c$ is equivalent to the corrected generalized Hodge
+conjecture.
+\end{cor}
+\begin{proof}
+The first limit follows from Corollary~\ref{cor:limit} since
+$H^j(X)\otimes R^c H^n(Y)\subseteq R^c A$ by effectivity.
+The identity is Theorem~\ref{thm:relative}.
+\end{proof}
+
+In this corollary all equality questions are on the specified
+summands. The large rational-vector fraction gives no lower bound on
+the dimension of a Hodge substructure supported in codimension $c$.
+The missing geometric implication for arbitrary $X$ remains precisely
+$M^cH^j(X)\subseteq N^cH^j(X)$.
+
+\paragraph{Reproducible finite checks.}
+The accompanying \texttt{check\_dimensions.py} uses integer row
+reduction on the jets of Lemma~\ref{lem:jet} in the original period
+coordinates. In (A) it uses the basis
+$1,\sqrt2,\ii,\ii\sqrt2$, and in (B) the coefficients of $z^s,\ii z^s$.
+It compares the ranks with the path counts and, in (A), with
+\eqref{eq:coef}. The checks are independent of the geometric support
+argument.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}\small
+\bibitem{AGS} V. Alexeev, A. Gibney and D. Swinarski,
+\emph{Conformal blocks divisors on $\overline M_{0,n}$ from
+$\mathfrak{sl}_2$}, Section 3.2. \arx{1011.6659}.
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{CT} A.-M. Castravet and J. Tevelev,
+\emph{Hilbert's 14th problem and Cox rings}, Theorem 1.1.
+\arx{math/0505337}.
+\bibitem{CH} S. Cynk and K. Hulek,
+\emph{Construction and examples of higher-dimensional modular
+Calabi--Yau manifolds}, Section 2. \arx{math/0509424}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft,
+17 December 2026. \doilink{10.5281/zenodo.25314967}.
+\bibitem{PT} J. Pila and J. Tsimerman,
+\emph{Ax--Schanuel for the $j$-function}, Theorem 1.1.
+\arx{1412.8255}.
+\bibitem{Por} D. Portelli,
+\emph{On Grothendieck's counterexample to the Generalized Hodge
+Conjecture}, Rend. Istit. Mat. Univ. Trieste 46 (2014), 237--254.
+\href{https://rendiconti.dmi.units.it/volumi/46/012.pdf}{Article}.
+\bibitem{SX} B. Sturmfels and Z. Xu, \emph{Sagbi bases of Cox--Nagata
+rings}, Section 7. \arx{0803.0892}.
+\bibitem{Var} A. Varchenko,
+\emph{A Selberg integral type formula for an $\mathfrak{sl}_2$
+one-dimensional space of conformal blocks}, Section 2. \arx{0810.3355}.
+\bibitem{Vial} C. Vial, \emph{Generic cycles, Lefschetz representations,
+and the generalized Hodge and Bloch conjectures for abelian varieties}.
+\arx{1803.00857}.
+\bibitem{Support} \emph{Geometric coniveau on products with powers of a
+hypersurface}, companion manuscript, Sections 1--2 and 6, 29 December
+2026, \nolinkurl{papers/ghc-hypersurface-support/main.tex}.
+\end{thebibliography}
+\end{document}
