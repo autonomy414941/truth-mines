@@ -1,0 +1,708 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={The cylinder pairing for two incident lines},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}The cylinder pairing for two lines}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Fh}{\mathrm F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\degr}{\operatorname{deg}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\At}{\operatorname{At}}
+\newcommand{\amb}{\mathrm{amb}}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\diag}{\Delta}
+\newcommand{\pd}{\operatorname{pd}}
+\newcommand{\td}{\widetilde}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\DR}{\mathcal R}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Bst}{\mathsf B}
+\newcommand{\Step}{\mathsf S}
+\newcommand{\evn}{\mathrm{even}}
+\newcommand{\opCH}{\mathrm A_{\mathrm{op}}}
+\newcommand{\extCH}{\mathrm A_{\mathrm{ext}}}
+\newcommand{\wideCH}{\mathrm A_{\mathrm{wide}}}
+\newcommand{\hh}{\mathcal{H}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Sg}{\operatorname{Sing}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\smr}{\mathrm{sm}}
+\newcommand{\HHg}{\mathsf H}
+\newcommand{\CHo}{\mathrm{CH}_0}
+\newcommand{\homol}{\mathrm{hom}}
+\newcommand{\radc}{\mathsf{Rad}}
+\newcommand{\suppoff}{\mathsf{S}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Vb}{\operatorname{Tot}}
+\newcommand{\hyp}{\mathbb H}
+\newcommand{\weight}{\mathrm W}
+\newcommand{\cone}{\operatorname{Cone}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Exc}{\operatorname{Exc}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\mult}{\mathrm{mult}}
+\newcommand{\kk}{\mathcal K}
+\newcommand{\opcl}{\mathrm{cl}_{\mathrm{op}}}
+\newcommand{\algtr}{\mathrm{alg}}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\Sl}{\mathfrak S}
+\newcommand{\dif}{\mathcal D}
+\newcommand{\spc}{\mathrm{sp}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}The cylinder pairing for two incident lines}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+On a general Fano complete intersection consider two lines in
+a plane through a point, allowing the flat limit of a double line.
+We determine the cone of mixed Hodge--Riemann integrals on the two
+primitive cylinder classes obtained by imposing effective conditions
+from the ambient parameter space. It has four extremal rays, with
+a sharp bound for the negative mixed term determined by the degrees.
+For a quintic in $\PP^{10}$ this bound is one quarter of the smaller
+diagonal term. For a $(2,4)$ it is $47/209$. The proof uses a
+degeneration under the triangular group, two projective bundle
+integrations and a coefficient formula for every Schubert condition.
+\end{abstract}
+
+\section{The statement}
+Work over $\C$ with rational cohomology, extended to $\C$ for
+pairings. Take a general complete intersection $X$ of multidegree
+$\mathbf d=(d_1,\ldots,d_r)$ in $\PP^n=\PP(E)$, where
+$r\ge1$ and $d_i\ge2$. Assume
+\[
+ s=\sum d_i,\quad c=n-s\ge2,\quad m=n-r>4,\quad
+ w=m-2,\quad V=H^m(X)_{\prim}\ne0 .
+\]
+Write $F$ for its variety of lines, $g$ for the Pl\"ucker class
+and $U:V\to H^w(F)$ for pullback to the universal line followed
+by integration over the line. We use the projective convention of
+lines in a vector bundle.
+
+Let $Y$ parametrize $(x,\ell_1,\ell_2,\Pi)$ in $\PP^n$ with
+$x\in\ell_i\subset\Pi$, where $\Pi$ is a plane. Equivalently
+\[
+ Y=\mathop{\rm Fl}(1,2,3;E)
+       \times_{\mathop{\rm Fl}(1,3;E)}\mathop{\rm Fl}(1,2,3;E).
+\]
+The divisor $\ell_1+\ell_2$ in $\Pi$ is a plane conic, double
+when the two lines coincide. Denote by $Y_X$ the locus where this
+scheme is contained in $X$. The rank imposed by the $i$th equation
+is $2d_i+1$, by the plane conic resolution, including on the
+diagonal. Thus $Y_X$ is a smooth zero locus for general equations,
+of dimension $3n-2-2s-r=w+2c$ if nonempty. Its two maps to $F$
+are denoted by $\rho_i$.
+
+For a nonzero primitive class $\alpha$ of pure type put
+$\eta=U(\alpha)$ and $\eta_i=\rho_i^*\eta$. For $P$ an effective
+cycle class of codimension $2c$ on $Y$ put
+\begin{equation}\label{eq:gram}
+ G(P)_{ij}=\frac{\displaystyle
+    \int_{Y_X} P\,\eta_i\smile\overline{\eta_j}}
+  {\displaystyle\int_F g^c\eta\smile\overline\eta},
+ \qquad G(P)=\begin{pmatrix} A&B\\ \overline B&C\end{pmatrix}.
+\end{equation}
+The common Hodge--Riemann sign cancels. The denominator is nonzero
+as recalled below. We use the real cone generated by effective
+cycles. The class $P$ is taken on the ambient space, with its
+restriction understood in \eqref{eq:gram}. For fixed geometric
+conditions one can equally take a resolution before imposing the
+general equations.
+
+Define the following numbers and polynomials, with a truncation involving $c$.
+\begin{align*}
+ h&=s-r,\qquad \delta=\prod_i d_i!,\qquad e=\prod_i d_i,\\
+ D(x)&=e\prod_i\prod_{j=1}^{d_i-1}(d_i-j+jx)=\sum D_a x^a,
+ & M(x)&=\prod_i\prod_{j=1}^{d_i-1}(1+jx)=\sum M_a x^a .
+\end{align*}
+In particular $D_0=D_h=\delta=M(1)$ and $M_h=\delta/e$.
+Coefficients outside the displayed degrees are zero. Put
+\[
+ K=\min\left(\left\{\delta,\frac{D_1}{\delta-1}\right\}
+           \cup\{e:\ h\le c+1\}\right),\qquad
+ \theta=\frac{1}{K-1}.
+\]
+Thus $e$ is included in the minimum precisely if $h\le c+1$.
+
+\begin{thm}\label{t:cone}
+The matrices \eqref{eq:gram} are real, independent of $\alpha$,
+and fill precisely the cone
+\begin{equation}\label{eq:cone}
+                 -\theta\min(A,C)\le B\le\min(A,C),
+                 \qquad A,C\ge0.
+\end{equation}
+Here $0<\theta\le1$. The four extremal rays are represented by
+the two coordinate projections and
+\[
+       \begin{pmatrix}1&1\\1&1\end{pmatrix},
+       \qquad
+       \begin{pmatrix}1&-\theta\\-\theta&1\end{pmatrix}.
+\]
+All are attained by irreducible effective ambient conditions.
+For a hypersurface of degree $d$ with $c\ge d-2$, the answer is
+$\theta=1/(d-1)$.
+\end{thm}
+
+In particular no linear combination of the two classes gives
+a strictly negative Hodge--Riemann integral on any such condition.
+For $\theta<1$, a matrix with both diagonal terms positive is
+singular only if $A=B=C$. For a quintic in $\PP^{10}$ one has
+$(\delta,D_1,e)=(120,770,5)$ and $\theta=1/4$.
+For a $(2,4)$ there one has $(48,256,8)$ and $\theta=47/209$.
+The statement about the cone is stronger than positive
+semidefiniteness since it controls the mixed term by the smaller
+diagonal, even when the two diagonals differ greatly.
+
+\subsection*{Motivation from geometric coniveau}
+In Voisin's method \cite[Theorem 3.1]{Voisin} a negative integral
+on the cylinder over an effective parameter of dimension $w$
+forces a nonzero restriction to a hyperplane section. Uniform
+strict negativity on pure types would give injectivity and, by
+duality, support of $V$ in codimension two on $X$. This is the
+step sought by the generalized Hodge conjecture when $V$ has
+Hodge coniveau two. The theorem rules out that sign for both the
+sum and the difference of the two cylinders and for every weighted
+combination in this construction. It concerns ambient conditions
+on the specified space of pairs. It imposes no condition on an
+arbitrary subvariety of $Y_X$.
+
+\section{Primitive classes and effective tests}
+We first record a vanishing argument also useful for a mixed term
+that cannot be eliminated by a tautological relation.
+
+\begin{lem}\label{l:prim}
+For a smooth projective parameter space $R$ of lines or of the
+plane conics above, fixed before choosing the equations, let $W$
+be the parameter of members contained in $X$. Assume pure dimension
+for $R$ and fix a polarization on it. On a nonempty general $W$
+the pullback of any of the indicated line cylinders is primitive
+in degree $w$ if $\dim W\ge w$. The same conclusion holds for
+$F$ with the Pl\"ucker polarization. On $F$ the cylinder is
+injective.
+\end{lem}
+
+\begin{proof}
+The vector space $J$ of tuples of equations maps surjectively to
+their restrictions to the line or the conic on each fiber over
+$R$. Let $\cK$ be its kernel bundle. The universal product of $X$
+and $W$ is given by
+\[
+  \mathcal P=\{(y,b,f)\in\PP^n\times\cK:f(y)=0\}.
+\]
+Off the curve incidence $\Sigma$ in $\PP^n\times R$ it is a
+vector bundle, because every equation can be evaluated freely off
+the curve. Indeed a plane conic is cut out by linear forms and
+a quadric, and $d_i\ge2$. The codimension of $\Sigma$ is $n-1$.
+On $X\times W$ its inverse image has codimension $m-1$.
+
+For $j<w$ any monodromy-equivariant map $V\to H^j(W)$ gives
+an invariant tensor in $V\otimes H^j(W)$ by the primitive pairing.
+By global invariant cycles \cite[Corollary 4.1.2]{DelII} it lifts
+to a degree $m+j$ class on a smooth projective compactification
+of the smooth family over an open of $J$. Take a resolution of
+a compactification of $\mathcal P$ preserving both this family
+and the vector bundle open. The restriction there comes from
+$\PP^n\times R$ by homotopy invariance and purity, since
+$m+j<2(m-1)\le2(n-1)-2$. Subtract this ambient class on the
+fiber. The remainder is supported on the curve incidence, hence
+is zero by the same purity bound. The ambient class has trivial
+primitive projection. This gives vanishing of the equivariant
+maps. All the constructions apply component by component.
+
+Let $b_0=\dim W\ge w$ and $L$ be the polarization. Cup an
+equivariant cylinder with $L^{b_0-w+1}$ and then invert the hard
+Lefschetz isomorphism $L^{b_0-w+2}$ from degree $w-2$. We obtain
+a forbidden equivariant map. This proves primitivity. On $F$ use
+the full Grassmannian for $R$. Here $\dim F=2n-2-s-r=w+c$ and
+injectivity follows from the cylinder theorem
+\cite{Shim90,Shimada}, in the case of lines. In
+\cite[Theorem 7.2]{Shimada} retain the full degree list and
+take $\lambda=1$. The required dimension of the zero-plane
+problem is $c\ge0$, and $m>2$. Dualize the surjectivity onto
+vanishing homology.
+\end{proof}
+
+Consequently Hodge--Riemann gives the nonzero denominator in
+\eqref{eq:gram}. It also gives positive semidefiniteness for a
+fixed effective condition. Indeed resolve it and use generic
+smoothness for the universal kernel bundle, then the projection
+formula. For the theorem it is enough to impose a finite set of
+conditions, so all uses of generality are simultaneous.
+
+\begin{lem}\label{l:borel}
+The effective cone on $Y$ is generated by the pullbacks of Schubert
+varieties under either flag projection and the pushforwards of
+Schubert varieties of the diagonal
+$\Delta=\{\ell_1=\ell_2\}\simeq\mathop{\rm Fl}(1,2,3;E)$.
+\end{lem}
+
+\begin{proof}
+Degenerate an effective cycle under the upper triangular group on
+the projective Chow variety to a fixed point by the Borel fixed
+point theorem. This preserves its cohomology class and gives a
+nonnegative sum of invariant irreducible cycles. The analogous
+flag argument is recalled in \cite[Section 2.1]{KM}.
+Project to $\mathop{\rm Fl}(1,3;E)$. Over a coordinate representative
+of each Schubert cell the stabilizer induces the full triangular
+group on the two-dimensional quotient $\Pi/x$ in vector notation.
+On $\PP^1\times\PP^1$ this acts by simultaneous affine
+transformations, fixing infinity in each factor. Its orbit closures
+are the whole product, either ruling at infinity, their intersection
+and the diagonal. There are finitely many orbits in total. Taking
+closures over the base cell gives the stated pullbacks when at most
+one coordinate is prescribed. For both coordinates fixed or on
+the diagonal we get the stated pushforwards. Pullback here preserves
+irreducibility because the flag projections are projective bundles.
+\end{proof}
+
+\section{Integration over the first line}
+Write the same letters for the corresponding vector subspaces.
+Put
+\[
+ a=c_1(x^*),\quad b=c_1((\ell_1/x)^*),\quad
+ z=c_1((\Pi/\ell_1)^*),\quad t=c_1((\ell_2/x)^*).
+\]
+On the first flag $a+b=g$, $ab=v=c_2(S_2^*)$. On $Y$ the
+diagonal class is $t-z$, the vanishing of the natural map
+$\ell_2/x\to\Pi/\ell_1$. Switching the two flags exchanges
+$b,t$ and takes $z$ to $b+z-t$.
+
+\begin{lem}\label{l:taut}
+On the universal first line, with evaluation $e_1$, we have
+\[
+                e_1^*\alpha=-b\eta,\qquad ab\eta=0.
+\]
+In particular on $Y_X$ one has $b\eta_1=t\eta_2$ and
+$ab\eta_1=at\eta_2=0$. The two classes agree on $\Delta\cap Y_X$.
+\end{lem}
+\begin{proof}
+By the projective bundle formula $e_1^*\alpha=a\eta+\eta'$
+with $\eta'$ pulled back from $F$. Multiplication by $a$ kills
+this class by primitivity. Comparing coefficients in
+$a^2-ga+v=0$ gives $\eta'=-g\eta$ and $v\eta=0$. Evaluation at
+the same point on the second line gives the other assertions.
+\end{proof}
+
+Over $F$ choose successively $x,\Pi,\ell_2$. The residual
+conditions on this tower of projective bundles are sections of
+the bundle with top Chern class
+\begin{equation}\label{eq:Lambda}
+ \Lambda(a,t,z)=\prod_i\prod_{j=0}^{d_i-1}
+                  (z+ja+(d_i-1-j)t).
+\end{equation}
+Indeed the kernel of restriction of the conic to $\ell_1$
+in degree $d_i$ is the space on $\ell_2$ of degree $d_i-1$
+tensored by $(\Pi/\ell_1)^*$. This follows by dividing by the
+linear equation of $\ell_1$ on the plane and remains true on
+$\Delta$. The section is regular by the dimension calculation
+and smoothness for general equations.
+
+For a homogeneous polynomial $P(a,b,t,z)$ of degree $2c$,
+integrate first in $t$, whose two roots are $z,b$. The
+pushforward of $\Lambda P$ is
+\begin{equation}\label{eq:diff}
+        \frac{(\Lambda P)|_{t=z}-(\Lambda P)|_{t=b}}{z-b}.
+\end{equation}
+The next pushforward, in $z$, uses the Segre classes of $E/\ell_1$.
+Modulo $v$ it takes $z^{n-2}$ to $1$, $z^{n-1}$ to $-g$,
+and all other powers to zero. Working modulo $v$ is legitimate
+for $A$ by Lemma~\ref{l:taut}. The last pushforward in $a$ divides
+the alternating difference by $a-b$. The result on $F$ is
+homogeneous of degree $c$, so we can read off the coefficient of
+$g^c$ by setting $g=1$. In sum, take $([z^{n-2}]-[z^{n-1}])$
+of \eqref{eq:diff} at $(a,b)=(1,0)$ minus the same at $(0,1)$.
+This is $A(P)$, and switching the flags gives $C(P)$.
+The four evaluations of $\Lambda$ are
+\[
+\begin{array}{c|cc}
+ (a,b)&t=z&t=b\\ \hline
+ (1,0)& z^sD(1/z)&z^s M(1/z)\\
+ (0,1)& z^s\delta&z^s M(1/z).
+\end{array}
+\]
+
+For brevity put $\dif_j=[z^j]-[z^{j+1}]$ and suppress the argument
+$1/z$ of $D,M$ in coefficient extractions. For a polynomial
+$P(a,b,z)$ from the first flag set
+\[
+ P_+=P(1,0,z),\quad P_-=P(0,1,z),\quad
+ R=\frac{P(a,b,z)-P(a,z,b)}{b-z}.
+\]
+It follows that
+\begin{align}
+ A(P)&=\dif_{c-1}\bigl(P_+(D-M)\bigr)
+             -[z^{c-1}]\bigl(P_-(\delta-M)\bigr),\label{eq:A}\\
+ C(P)-A(P)&=\dif_{c-2}\bigl(R_+D-R_-\delta\bigr).
+                                                   \label{eq:C}
+\end{align}
+Indeed at $b=1$ the difference operator cancels the denominator
+$z-1$, while at $b=0$ division by $z$ shifts the two coefficients.
+For \eqref{eq:C}, the two terms at $t=b$ agree and cancel.
+For a class $(t-z)P(a,b,z)$ with $\deg P=2c-1$ all three entries
+are
+\begin{equation}\label{eq:diag}
+                 \dif_{c-2}\bigl((P_+-P_-)M\bigr),
+\end{equation}
+since only $t=b$ contributes and the two lines coincide there
+on the actual diagonal.
+
+\section{The mixed entry}
+A priori $B$ in \eqref{eq:gram} need not be real. We compute it
+before using any Schubert expansion.
+
+\begin{prop}\label{p:B}
+For a degree $2c$ class $P(a,b,z)$ on the first flag,
+\begin{equation}\label{eq:B}
+  B(P)=-\dif_{c-1}(P_+ M)+[z^{c-1}](P_- M)-\delta[z^c]P_- .
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Let $\widetilde P=P(a,b,t)$. The difference $P-\widetilde P$
+is divisible by $t-z$. The diagonal on $Y_X$ is the zero of
+the same relative equation, with the expected codimension for
+general $X$, by the conic restriction calculation on $\Delta$.
+Thus $B-A$ has the same value on $P$ and $\widetilde P$.
+For $\widetilde P$ the term at $t=b$ has $z$-degree at most
+$s<n-1$ before division in \eqref{eq:diff}, so
+\[
+             A(\widetilde P)=
+             \dif_{c-1}(P_+D)-\delta[z^{c-1}]P_- .
+\]
+
+We claim $B(\widetilde P)=-\delta[z^c]P_-$. Consider
+$a^i b^j t^k$, $i+j+k=2c$. If $i>0$ and $j+k>0$, the mixed
+term vanishes by Lemma~\ref{l:taut}. The monomial $a^{2c}$
+has both diagonal entries zero by \eqref{eq:diff} and symmetry.
+It is an effective condition obtained by restricting the point to a
+general linear subspace. The ambient inverse image is smooth since
+$Y$ is a bundle over the point space. Hence by Lemma~\ref{l:prim}
+the matrix is positive semidefinite, which kills its mixed term.
+When $i=0$ and $k>0$ the relation $t\eta_2=b\eta_1$ gives
+\[
+       B(b^j t^k)=A(b^{j+1}t^{k-1})
+                 =-\delta\,\mathbf 1_{\{k=c\}}.
+\]
+For the second equality only $(a,b)=(0,1)$ at $t=z$
+contributes and the exponent is $s+k-1$. Finally
+$B(b^{2c})=C(b^{2c-1}t)=A(bt^{2c-1})=0$ since $c\ge2$.
+This proves the claim. Substituting in
+$B(P)=A(P)-A(\widetilde P)+B(\widetilde P)$ gives \eqref{eq:B}.
+\end{proof}
+
+\section{The coefficient table}\label{s:table}
+Index a Schubert polynomial on the first flag by its Lehmer code
+$(i,j,k,0,\ldots)$, so $0\le i\le n$, $0\le j\le n-1$,
+$0\le k\le n-2$. Our convention uses the dual line roots $a,b,z$
+in that order. Define
+\[
+ H_{u,v}(z)=
+ \begin{cases}
+    z^u+z^{u+1}+\cdots+z^v&u\le v,\\
+    z^v&u>v.
+ \end{cases}
+\]
+
+\begin{lem}\label{l:special}
+For $P=\Sl_{i,j,k}$ one has
+\[
+ \begin{array}{c|cc}
+       &P_+&P_-\\ \hline
+ i=0&H_{j,k}&H_{j,k}\\
+ i>0,\ j=0&H_{i-1,k}&0\\
+ i,j>0&0&0
+ \end{array}
+ \qquad
+ R=\begin{cases}\Sl_{i,k,j-1}& j>k,\\0&j\le k.\end{cases}
+\]
+\end{lem}
+
+\begin{proof}
+Putting the first variable equal to zero gives zero for $i>0$,
+and the Schubert polynomial of the shortened code for $i=0$.
+For example this follows from the reduced pipe dream formula
+\cite[Lemma 1.4.5 and Corollary 2.1.3]{KM}. Terms surviving at
+zero have no crossing in row one, so their words involve no
+first simple reflection. Deleting that row shifts the simple
+reflection indices down by one and gives all reduced pipe dreams
+for the shortened permutation when the original fixes $1$.
+For a two-entry code $(u,v)$ with $u\ge v$ the dominant formula
+is the monomial $x_1^u x_2^v$. For $u<v$ apply the first divided
+difference to the dominant code $(v+1,u)$. Evaluation at $(1,z)$
+gives $H_{u,v}$ in both cases.
+
+A descent at position $1$ occurs precisely when $i>j$, and
+then the divided difference is $\Sl_{j,i-1,k}$. Without that
+descent $P_+=P_-$. With it the difference $P_+-P_-$ is the
+evaluation of $\Sl_{j,i-1,k}$ at $(1,0,z)$, which equals its
+evaluation at $(0,1,z)$ since $j\le i-1$. This proves the
+first table. The divided difference at position $2$ gives $R$.
+\end{proof}
+
+Put $T_p=\sum_{a\ge p} M_a$ for $p\ge0$.
+For a pullback of a Schubert class of codimension $2c$ put
+$p=k-c+1$. The following is the full table. The other pullback
+interchanges $A,C$.
+\begin{equation}\label{eq:table}
+\begin{array}{l|ccc}
+ (i,j,k),\quad i+j+k=2c&A&B&C\\ \hline
+ i=0,\ j\le k&D_p-T_p&-T_p&D_p-T_p\\
+ j=0,\ 0<i\le c+1&D_p-M_p&-M_p&D_p-M_p\\
+ i=0,\ j>k&0&0&D_{j-c+1}\\
+ i,j>0,\ k=0,\ j\ge c&0&0&D_{j-c+1}-D_{i-c}\\
+ i,j>0,\ k=0,\ j=c-1&0&0&\delta\\
+ \text{all other cases}&0&0&0
+\end{array}
+\end{equation}
+For a diagonal Schubert cycle of code $(i,j,k)$ with
+$i+j+k=2c-1$ every entry has value
+\begin{equation}\label{eq:tabd}
+ \begin{cases}
+  M_{c+1-i}-\mathbf 1_{\{i=c\}}&j=0,\ 1\le i\le c,\\
+  1&j=0,\ i=c+1,\\
+  0&\text{otherwise}.
+ \end{cases}
+\end{equation}
+
+\begin{proof}[Verification of the tables]
+For any sequence $L_a$ vanishing outside $[0,h]$, write
+$L=\sum L_a z^{-a}$. The telescoping identity
+\[
+          \dif_b\bigl((z^u+\cdots+z^v)L\bigr)
+                        =L_{v-b}-L_{u-b-1}\qquad(u\le v)
+\]
+suffices. In the first row of \eqref{eq:table}, $j\le c\le k$.
+When $j<c$, in \eqref{eq:A} the first term gives $D_p-M_p$
+and the subtracted term gives $\delta-\sum_{a=0}^p M_a$.
+In \eqref{eq:B} these give $-M_p+\sum_{a=0}^pM_a-\delta$.
+When $j=c$, in \eqref{eq:A} both the first and the subtracted term
+decrease by $\delta-1$ from these expressions. In \eqref{eq:B}
+the first increases by $1$ and the second decreases by $1$.
+Thus the same row applies in both cases, using $M(1)=\delta$.
+Here $R=0$. In the second row only $P_+$ contributes. For
+$i\le c$ telescope from $i-1$ to $k$, and for $i=c+1$ take the
+single monomial $z^{c-1}$. Beyond $c+1$ the exponent is too small.
+When $i=0$ and $j>k$, one has $P_+=P_-=z^k$ with $k\le c-1$,
+giving $A=B=0$, including cancellation at $k=c-1$. In
+\eqref{eq:C} telescope $R_+=R_-=H_{k,j-1}$ against $D-\delta$
+to get $D_{j-c+1}$.
+
+When $i,j>0$ only $R$ can contribute. This requires $k=0$,
+and then $R_+=H_{i-1,j-1}$, $R_-=0$. If $j\ge c$ use
+the interval formula with $b=c-2$, and otherwise use the single
+monomial $z^{j-1}$, giving the last rows.
+For \eqref{eq:tabd} the difference $P_+-P_-$ in \eqref{eq:diag}
+is nonzero only if $i>0$ and $j=0$. The interval formula then
+gives $M_{c+1-i}-M_{i-c}$ when $i\le c$. For $i>c$ only
+$k=c-2$ gives a nonzero term.
+\end{proof}
+
+\section{Proof of the cone theorem}
+The coefficients of $D$ are symmetric, by exchanging $j$ with
+$d_i-j$ inside each degree. All its roots are negative real.
+By Newton's inequalities the coefficients are log concave,
+so for $1\le p\le h-1$ one has $D_p\ge D_1$. Also
+\[
+              D_1/\delta=\sum_i\sum_{j=1}^{d_i-1}
+                                 \frac{j}{d_i-j}\ge h
+\]
+by pairing reciprocal terms. If $h=1$ there is a single quadric
+and $K=2$. Otherwise these observations give $K\ge2$ as well.
+
+In the first row of \eqref{eq:table} one has $1\le p\le c+1$.
+In the second $0\le p\le c$. For $1\le p\le h-1$,
+\[
+       D_p\ \ge\ D_1\ \ge\ K(\delta-1)
+                 \ \ge\ K T_p\ \ge\ K M_p .
+\]
+At $p=h$ when present we have $D_h=eM_h=eT_h$.
+Above $h$ the entries are zero. At $p=0$ in the second row,
+$D_0=\delta\ge K M_0$. Thus each row with negative mixed term
+has $A=C\ge (K-1)(-B)$. The one-axis entries are nonnegative.
+In the fourth row this follows since $i<c$ gives $D_{i-c}=0$
+and $i=c$ gives $D_1-D_0\ge0$. All diagonal entries
+\eqref{eq:tabd} are nonnegative since $M_1\ge1$. This proves
+containment by Lemma~\ref{l:borel} and the reality of the entries.
+
+To see sharpness, the two pullbacks for $(c+1,c-1,0)$ give
+the two axes with nonzero entry $\delta$. The diagonal with
+$(c+1,0,c-2)$ gives the all-ones matrix. For the negative ray
+choose a minimizing expression in $K$ and use the following codes
+on the first flag.
+\[
+\begin{array}{c|c|c}
+ \text{expression}&(i,j,k)&(A,B,C)\\\hline
+ \delta&(c+1,0,c-1)&(\delta-1,-1,\delta-1)\\
+ D_1/(\delta-1)&(0,c,c)&(D_1-\delta+1,1-\delta,D_1-\delta+1)\\
+ e&(0,c+1-h,c+h-1)&(\delta-M_h,-M_h,\delta-M_h)
+\end{array}
+\]
+The last line is used only if $h\le c+1$ and is admissible
+since $c+h-1=n-r-1\le n-2$. The other codes satisfy the bounds
+as $s\ge2$. All are irreducible Schubert conditions or their
+projective bundle pullbacks. Any matrix satisfying \eqref{eq:cone}
+is a nonnegative sum of the four matrices. For $B\ge0$ subtract
+$B$ times the all-ones matrix. For $B<0$ subtract $-B/\theta$
+times the negative generator. The remainder is a sum of two axis terms.
+The four rays are extremal by equality in the corresponding
+linear inequalities.
+
+For one degree $d$ and $c\ge d-2$, $h=d-1\le c+1$ and $e=d$.
+For $d=2,3$ direct substitution gives $K=d$. For $d\ge4$,
+\[
+ D_1/\delta=d\sum_{j=1}^{d-1}1/j-(d-1)\ge d.
+\]
+Indeed the harmonic sum is at least $2-1/d$ at $d=4$, and
+the added term at each step exceeds the increase on the right.
+As $\delta=d!\ge d$ this gives $K=d$ and proves the last
+assertion of Theorem~\ref{t:cone}. \hfill$\square$
+
+\clearpage
+\section{Examples and exact checks}
+Here are the first-row computations from \eqref{eq:table} for
+the two examples in $\PP^{10}$. For both we have $h=4$, so only
+$1\le p\le4$ contributes. For the quintic the coefficient lists
+of $D$ and $M$ in increasing order are $(120,770,1345,770,120)$
+and $(1,10,35,50,24)$. For the intersection of a quadric and a
+quartic they are $(48,256,416,256,48)$ and $(1,7,17,17,6)$.
+In each row $C=A$ and $\ell_2$ is free in the ambient conditions
+over the first flag.
+\[
+ \begin{array}{c|rrr|rrr}
+   &\multicolumn{3}{c|}{(5)}&\multicolumn{3}{c}{(2,4)}\\
+ p&(i,j,k)&A&B&(i,j,k)&A&B\\\hline
+ 1&(0,5,5)&651&-119&(0,4,4)&209&-47\\
+ 2&(0,4,6)&1236&-109&(0,3,5)&376&-40\\
+ 3&(0,3,7)&696&-74&(0,2,6)&233&-23\\
+ 4&(0,2,8)&96&-24&(0,1,7)&42&-6
+ \end{array}
+\]
+Thus the largest value of $-B/A$ in the first example occurs at
+the last index and in the second at the first. Keeping both
+ends in the minimum defining $K$ is essential.
+The companion \texttt{check\_pairs.py} computes the matrices by
+two routes. One expands Schubert polynomials by the transition
+recurrence and uses \eqref{eq:Lambda} and \eqref{eq:diff}
+monomial by monomial, reducing the mixed entry by the diagonal
+and the two tautological relations. The other uses
+\eqref{eq:table} and \eqref{eq:tabd}. With one to four degrees
+in $\{2,\ldots,7\}$ in nondecreasing order, $2\le c\le8$ and
+$m>4$, the two outputs agree on $198\,738$ matrices for $1\,459$
+sets of parameters. These are arithmetic tests, including lists
+even when $V=0$. Each list also realizes the predicted extremal
+slopes in the table. No finite enumeration is used in the proof.
+
+\begin{thebibliography}{9}
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollary 4.1.2}.
+\bibitem{KM} A. Knutson and E. Miller,
+\emph{Gr\"obner geometry of Schubert polynomials},
+Sections 1.1, 1.4 and 2.1. \arx{math/0110058}.
+\bibitem{Shim90} I. Shimada, \emph{On the cylinder homomorphisms of
+Fano complete intersections}. \doilink{10.2969/jmsj/04240719}.
+\bibitem{Shimada} I. Shimada,
+\emph{Vanishing cycles, the generalized Hodge conjecture and
+Gr\"obner bases}, Theorem 7.2. \arx{math/0311180}.
+\doilink{10.4064/bc65-0-15}.
+\bibitem{Voisin} C. Voisin, \emph{Coniveau 2 complete intersections
+and effective cones}. \arx{0809.0870}.
+\doilink{10.1007/s00039-009-0036-0}.
+\end{thebibliography}
+\end{document}
