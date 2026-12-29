@@ -1,0 +1,518 @@
+module
+
+public import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.StringTension
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+
+/-!
+# A renormalized large-rectangle limit from two anchored static energies
+
+For the actual fundamental Wilson means of even periodic limits on the
+four-dimensional lattice, compare the continuum-first coefficient with
+the rescaled fixed-cutoff string tensions. A lower anchor at one reference
+width in each orientation suffices. There is no uniform-in-area convergence
+hypothesis. The physical assumptions are explicit in the last theorem.
+
+This file does not construct continuum loops or prove positivity of the
+rescaled fixed-cutoff tension.
+-/
+
+@[expose] public section
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.YangMills4DPlaquetteCorrelationLength
+open TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
+open Filter MeasureTheory Topology
+
+noncomputable section
+
+namespace WilsonScreening
+
+/-- Every finite increment of a concave sequence dominates the increment
+at its limiting slope. The initial value can have either sign. -/
+theorem increment_ge {f : ℕ → ℝ} {v : ℝ}
+    (hc : ∀ i, f i + f (i + 2) ≤ 2 * f (i + 1))
+    (hv : Tendsto (fun i : ℕ => f i / i) atTop (𝓝 v)) (i k : ℕ) :
+    v * k ≤ f (i + k) - f i := by
+  have ha : Antitone (fun j : ℕ => f (j + 1) - f j) := by
+    apply antitone_nat_of_succ_le
+    intro j
+    linarith [hc j]
+  have hd (j : ℕ) : v ≤ f (j + 1) - f j := by
+    let s := f (j + 1) - f j
+    have h (l : ℕ) : f (j + l) ≤ f j + s * l := by
+      induction l with
+      | zero => simp
+      | succ l ih =>
+        have hle : f (j + l + 1) - f (j + l) ≤ s := ha (Nat.le_add_right j l)
+        rw [← Nat.add_assoc j l 1, Nat.cast_succ]
+        linarith
+    have ht : Tendsto (fun n : ℕ => (f j - s * j) / n) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+    have hu : v ≤ 0 + s := by
+      apply le_of_tendsto_of_tendsto hv (ht.add_const s)
+      filter_upwards [eventually_ge_atTop j, eventually_ge_atTop 1] with n hj hn
+      obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le hj
+      have hp : 0 < ((j + l : ℕ) : ℝ) := by exact_mod_cast hn
+      rw [div_le_iff₀ hp, add_mul, div_mul_cancel₀ _ hp.ne', Nat.cast_add]
+      linarith [h l]
+    simpa [s] using hu
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [← Nat.add_assoc i k 1, Nat.cast_succ]
+    linarith [hd (i + k)]
+
+/-- Anchored quotient comparison without assuming that the value at zero
+vanishes. -/
+theorem quotient_cross {f : ℕ → ℝ} (h0 : 0 ≤ f 0)
+    (hc : ∀ i, f i + f (i + 2) ≤ 2 * f (i + 1))
+    {i j : ℕ} (hij : i ≤ j) : f j * i ≤ f i * j := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hij
+  clear hij
+  have hstep (l : ℕ) : (f (l+1) - f l) * l ≤ f l := by
+    induction l with
+    | zero => simpa using h0
+    | succ l ih =>
+      have h1 : f (l+2) - f (l+1) ≤ f (l+1) - f l := by linarith [hc l]
+      rw [Nat.cast_succ]
+      nlinarith [mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg l : (0 : ℝ) ≤ l)]
+  have ha : Antitone (fun l : ℕ => f (l + 1) - f l) := by
+    apply antitone_nat_of_succ_le
+    intro l
+    linarith [hc l]
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    have hle : f (i+j+1) - f (i+j) ≤ f (i+1) - f i := ha (Nat.le_add_right i j)
+    rw [Nat.add_succ, Nat.cast_succ]
+    nlinarith [hstep i, mul_le_mul_of_nonneg_right hle (Nat.cast_nonneg i : (0 : ℝ) ≤ i)]
+
+section Lattice
+
+variable {N : ℕ} [NeZero N] {P : ProbabilityMeasure (InfiniteGaugeConfig N)}
+    {β : ℝ} {μ ν : Fin 4}
+
+/-- The first axis is the time axis for this definition. -/
+def cost (P : ProbabilityMeasure (InfiniteGaugeConfig N)) (μ ν : Fin 4) (x y : ℕ) : ℝ :=
+  -Real.log (wilsonLoopMean P 0 μ ν x y)
+
+omit [NeZero N] in
+theorem cost_swap (x y : ℕ) : cost P μ ν x y = cost P ν μ y x := by
+  unfold cost
+  rw [wilsonLoopMean_swap]
+
+theorem cost_concave (hP : IsEvenPeriodicLimit N β P) (hβ : 0 < β)
+    (hμν : μ ≠ ν) (y x : ℕ) :
+    cost P μ ν x y + cost P μ ν (x + 2) y ≤ 2 * cost P μ ν (x + 1) y := by
+  have hp := wilsonLoopMean_pos hP hβ 0 hμν
+  have h := Real.log_le_log (pow_pos (hp (x+1) y) 2)
+    (wilsonLoopMean_sq_le hP hβ.le 0 hμν x y)
+  rw [Real.log_pow, Real.log_mul (hp x y).ne' (hp (x+2) y).ne'] at h
+  norm_num at h
+  unfold cost
+  linarith
+
+/-- Subtract the value at the base rectangle and two arbitrary link terms.
+A corner renormalization cancels in this difference. -/
+def anchored (P : ProbabilityMeasure (InfiniteGaugeConfig N)) (μ ν : Fin 4)
+    (p q : ℕ) (d e : ℝ) (x y : ℕ) : ℝ :=
+  cost P μ ν (p + x) (q + y) - cost P μ ν p q - d * x - e * y
+
+omit [NeZero N] in
+theorem anchored_swap (p q : ℕ) (d e : ℝ) (x y : ℕ) :
+    anchored P μ ν p q d e x y = anchored P ν μ q p e d y x := by
+  unfold anchored
+  rw [cost_swap (P := P) (μ := μ) (ν := ν) (p+x), cost_swap (P := P) (μ := μ) (ν := ν) p]
+  ring
+
+theorem anchored_concave (hP : IsEvenPeriodicLimit N β P) (hβ : 0 < β)
+    (hμν : μ ≠ ν) (p q : ℕ) (d e : ℝ) (y x : ℕ) :
+    anchored P μ ν p q d e x y + anchored P μ ν p q d e (x + 2) y ≤
+      2 * anchored P μ ν p q d e (x + 1) y := by
+  unfold anchored
+  rw [← Nat.add_assoc p x 2, ← Nat.add_assoc p x 1]
+  push_cast
+  linarith [cost_concave hP hβ hμν (q+y) (p+x)]
+
+/-- A fixed-cutoff inequality at every pair of offsets. -/
+theorem anchored_lower (hP : IsEvenPeriodicLimit N β P) (hβ : 0 < β)
+    (hμν : μ ≠ ν) {p q : ℕ} {d e : ℝ}
+    (hd : d ≤ staticPotential P μ ν q) (he : e ≤ staticPotential P ν μ p)
+    (x y : ℕ) :
+    stringTension P μ ν * y * x ≤ anchored P μ ν p q d e x y := by
+  have hv := increment_ge (staticPotential_concave hP hβ hμν)
+    (tendsto_staticPotential_div hP hβ hμν) q y
+  have h1 := increment_ge (cost_concave hP hβ hμν (q+y))
+    (tendsto_staticPotential hP hβ hμν 0 (q+y)) p x
+  have h2 := increment_ge (cost_concave hP hβ hμν.symm p)
+    (tendsto_staticPotential hP hβ hμν.symm 0 p) q y
+  rw [cost_swap (P := P) (μ := ν) (ν := μ) (q+y),
+      cost_swap (P := P) (μ := ν) (ν := μ) q] at h2
+  unfold anchored
+  have hd' : stringTension P μ ν * y + d ≤ staticPotential P μ ν (q+y) := by linarith
+  nlinarith only [h1, h2,
+    mul_le_mul_of_nonneg_right hd' (Nat.cast_nonneg x : (0 : ℝ) ≤ x),
+    mul_le_mul_of_nonneg_right he (Nat.cast_nonneg y : (0 : ℝ) ≤ y)]
+
+end Lattice
+
+/-- The lower bound and both cross-multiplied slopes of a continuum cost
+measured at positive offsets from a reference rectangle. -/
+def SlopeBounds (A : ℝ → ℝ → ℝ) (s : ℝ) : Prop :=
+  (∀ x y, 0 < x → 0 < y → s * y * x ≤ A x y) ∧
+  (∀ x x' y, 0 < x → x ≤ x' → 0 < y → A x' y * x ≤ A x y * x') ∧
+  (∀ x y y', 0 < x → 0 < y → y ≤ y' → A x y' * y ≤ A x y * y')
+
+theorem scaled_bounds {f : ℕ → ℕ → ℕ → ℝ} {a s : ℕ → ℝ}
+    {σ : ℝ} {A : ℝ → ℝ → ℝ} {grid : ℕ → ℝ → ℕ}
+    (ha : ∀ j, 0 < a j) (hs : Tendsto s atTop (𝓝 σ))
+    (hgrid : ∀ x, 0 < x → Tendsto (fun j => a j * grid j x) atTop (𝓝 x))
+    (hlim : ∀ x y, 0 < x → 0 < y →
+      Tendsto (fun j => f j (grid j x) (grid j y)) atTop (𝓝 (A x y)))
+    (hl : ∀ j x y, s j * (a j * y) * (a j * x) ≤ f j x y)
+    (hlx : ∀ j x x' y, x ≤ x' → f j x' y * x ≤ f j x y * x')
+    (hly : ∀ j x y y', y ≤ y' → f j x y' * y ≤ f j x y * y') :
+    SlopeBounds A σ := by
+  have hmono {x x' : ℝ} (hx : 0 < x) (hxx : x ≤ x') :
+      ∀ᶠ j in atTop, grid j x ≤ grid j x' := by
+    rcases hxx.eq_or_lt with h | h
+    · subst x'
+      exact Eventually.of_forall fun _ => le_rfl
+    filter_upwards [(hgrid x hx).eventually_lt (hgrid x' (hx.trans h)) h] with j hj
+    have h' : (grid j x : ℝ) < grid j x' := (mul_lt_mul_iff_right₀ (ha j)).mp hj
+    exact_mod_cast h'.le
+  refine ⟨fun x y hx hy => ?_, fun x x' y hx hxx hy => ?_, fun x y y' hx hy hyy => ?_⟩
+  · exact le_of_tendsto_of_tendsto ((hs.mul (hgrid y hy)).mul (hgrid x hx))
+      (hlim x y hx hy) (Eventually.of_forall fun j => hl j _ _)
+  · apply le_of_tendsto_of_tendsto
+      ((hlim x' y (hx.trans_le hxx) hy).mul (hgrid x hx))
+      ((hlim x y hx hy).mul (hgrid x' (hx.trans_le hxx)))
+    filter_upwards [hmono hx hxx] with j hj
+    have h := mul_le_mul_of_nonneg_left (hlx j _ _ (grid j y) hj) (ha j).le
+    linarith only [h]
+  · apply le_of_tendsto_of_tendsto
+      ((hlim x y' hx (hy.trans_le hyy)).mul (hgrid y hy))
+      ((hlim x y hx hy).mul (hgrid y' (hy.trans_le hyy)))
+    filter_upwards [hmono hy hyy] with j hj
+    have h := mul_le_mul_of_nonneg_left (hly j (grid j x) _ _ hj) (ha j).le
+    linarith only [h]
+
+/-- The continuum coefficient exists jointly and is obtained by the long-time
+limit first as well. The variables are physical offsets from the reference. -/
+def Rate (A : ℝ → ℝ → ℝ) (τ : ℝ) : Prop :=
+  Tendsto (fun p : ℝ × ℝ => A p.1 p.2 / (p.1 * p.2)) atTop (𝓝 τ) ∧
+  ∃ V : ℝ → ℝ, (∀ x, 0 < x → Tendsto (fun y => A x y / y) atTop (𝓝 (V x))) ∧
+    Tendsto (fun x => V x / x) atTop (𝓝 τ)
+
+private theorem ratio_limit {A : ℝ → ℝ → ℝ} {σ : ℝ} (h : SlopeBounds A σ) :
+    ∃ τ, σ ≤ τ ∧ Rate A τ := by
+  let g : ℝ × ℝ → ℝ := fun p =>
+    A (max 1 p.1) (max 1 p.2) / (max 1 p.1 * max 1 p.2)
+  have hp (x : ℝ) : 0 < max 1 x := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  have hg : Antitone g := by
+    rintro ⟨x,y⟩ ⟨x',y'⟩ ⟨hx,hy⟩
+    change x ≤ x' at hx
+    change y ≤ y' at hy
+    have h1 := h.2.1 _ _ _ (hp x) (max_le_max (le_refl (1 : ℝ)) hx) (hp y')
+    have h2 := h.2.2 _ _ _ (hp x) (hp y) (max_le_max (le_refl (1 : ℝ)) hy)
+    apply le_trans (b := A (max 1 x) (max 1 y') / (max 1 x * max 1 y'))
+    · apply (div_le_div_iff₀ (mul_pos (hp x') (hp y')) (mul_pos (hp x) (hp y'))).mpr
+      linarith only [mul_le_mul_of_nonneg_right h1 (hp y').le]
+    · apply (div_le_div_iff₀ (mul_pos (hp x) (hp y')) (mul_pos (hp x) (hp y))).mpr
+      linarith only [mul_le_mul_of_nonneg_right h2 (hp x).le]
+  have hl (p : ℝ × ℝ) : σ ≤ g p := by
+    apply (le_div_iff₀ (mul_pos (hp p.1) (hp p.2))).mpr
+    linarith only [h.1 _ _ (hp p.1) (hp p.2)]
+  have hb : BddBelow (Set.range g) := ⟨σ, Set.forall_mem_range.mpr hl⟩
+  have ht := tendsto_atTop_ciInf hg hb
+  have hr (x y : ℝ) (hx : 1 ≤ x) (hy : 1 ≤ y) :
+      g (x,y) = A x y / (x*y) := by simp [g, max_eq_right hx, max_eq_right hy]
+  refine ⟨⨅ p, g p, le_ciInf hl, ht.congr' ?_, ?_⟩
+  · filter_upwards [eventually_ge_atTop ((1,1) : ℝ × ℝ)] with p hpi
+    exact hr _ _ hpi.1 hpi.2
+  let v : ℝ → ℝ := fun x => ⨅ y : ℝ, A x (max 1 y) / max 1 y
+  have hv (x : ℝ) (hx : 0 < x) :
+      Tendsto (fun y => A x y / y) atTop (𝓝 (v x)) := by
+    let f : ℝ → ℝ := fun y => A x (max 1 y) / max 1 y
+    have hfa : Antitone f := by
+      intro y y' hy
+      exact (div_le_div_iff₀ (hp y') (hp y)).mpr
+        (h.2.2 _ _ _ hx (hp y) (max_le_max (le_refl (1 : ℝ)) hy))
+    have hfb : BddBelow (Set.range f) := by
+      refine ⟨σ * x, Set.forall_mem_range.mpr fun y => (le_div_iff₀ (hp y)).mpr ?_⟩
+      linarith only [h.1 _ _ hx (hp y)]
+    apply (tendsto_atTop_ciInf hfa hfb).congr'
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with y hy
+    simp [f, max_eq_right hy]
+  refine ⟨v, hv, ?_⟩
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (ht.comp tendsto_atTop_diagonal)
+  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    have hx' : 0 < x := zero_lt_one.trans_le hx
+    apply ge_of_tendsto ((hv x hx').div_const x)
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with y hy
+    rw [div_div, mul_comm y x, ← hr x y hx hy]
+    exact ciInf_le hb _
+  · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    have hx' : 0 < x := zero_lt_one.trans_le hx
+    apply le_of_tendsto ((hv x hx').div_const x)
+    filter_upwards [eventually_ge_atTop x] with y hy
+    rw [div_div, mul_comm y x, ← hr x y hx (hx.trans hy)]
+    exact hg (show (x,x) ≤ (x,y) from ⟨le_rfl, hy⟩)
+
+
+/-- Removing a constant and a linear correction does not change the
+area coefficient. The long-time energy is shifted by a constant. -/
+theorem rate_affine {A : ℝ → ℝ → ℝ} {τ c u w : ℝ}
+    (h : Rate (fun x y => A x y - c + (u*x+w*y)) τ) : Rate A τ := by
+  obtain ⟨hj,V,hv,ht⟩ := h
+  have h1 : Tendsto (fun p : ℝ × ℝ => p.1) atTop atTop := by
+    rw [← prod_atTop_atTop_eq]
+    exact tendsto_fst
+  have h2 : Tendsto (fun p : ℝ × ℝ => p.2) atTop atTop := by
+    rw [← prod_atTop_atTop_eq]
+    exact tendsto_snd
+  have h3 : Tendsto (fun p : ℝ × ℝ => c / p.1 / p.2) atTop (𝓝 0) :=
+    (tendsto_const_nhds.div_atTop h1).div_atTop h2
+  have hu : Tendsto (fun p : ℝ × ℝ => u / p.2) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop h2
+  have hw : Tendsto (fun p : ℝ × ℝ => w / p.1) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop h1
+  refine ⟨?_, fun x => V x - w, fun x hx => ?_, ?_⟩
+  · have hk := (((hj.add h3).sub hu).sub hw)
+    rw [add_zero, sub_zero, sub_zero] at hk
+    apply hk.congr'
+    filter_upwards [eventually_ge_atTop ((1,1) : ℝ × ℝ)] with p hp
+    have hx : 0 < p.1 := zero_lt_one.trans_le hp.1
+    have hy : 0 < p.2 := zero_lt_one.trans_le hp.2
+    field_simp
+    ring
+  · have hb : Tendsto (fun y : ℝ => (c - u*x) / y) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hk := ((hv x hx).add hb).sub_const w
+    rw [add_zero] at hk
+    apply hk.congr'
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
+    field_simp
+    ring
+  · have hw' : Tendsto (fun x : ℝ => w / x) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hk := ht.sub hw'
+    rw [sub_zero] at hk
+    exact hk.congr fun x => (sub_div (V x) w x).symm
+
+/-- Subtract arbitrary per-link contributions and a constant, such as
+the four right-angle counterterms. -/
+def renormalized {N : ℕ} [NeZero N] (P : ProbabilityMeasure (InfiniteGaugeConfig N))
+    (μ ν : Fin 4) (d e c : ℝ) (x y : ℕ) : ℝ :=
+  cost P μ ν x y - d*x - e*y - c
+
+/-- For every rank and every sequence of actual even periodic limits at
+positive (possibly varying) coupling, physical tension lower bounds survive
+the continuum-first limit if two anchored energies stay bounded below.
+
+The offsets x and y are physical lengths beyond the reference rectangle.
+The lattice hypotheses are imposed before the large-rectangle limit.
+The same sampling grid can be used on both axes without any divisibility
+among successive meshes. -/
+theorem wilson_renormalized_rate
+    {N : ℕ} [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)} {β a d e c s : ℕ → ℝ}
+    {p q : ℕ → ℕ} {grid : ℕ → ℝ → ℕ} {A : ℝ → ℝ → ℝ} {σ M : ℝ}
+    (hP : ∀ j, IsEvenPeriodicLimit N (β j) (P j)) (hβ : ∀ j, 0 < β j)
+    (ha : ∀ j, 0 < a j)
+    (hgrid : ∀ x, 0 < x → Tendsto (fun j => a j * grid j x) atTop (𝓝 x))
+    (hl : ∀ j, s j * a j ^ 2 ≤ stringTension (P j) μ ν)
+    (hs : Tendsto s atTop (𝓝 σ))
+    (hd : ∀ j, d j - M*a j ≤ staticPotential (P j) μ ν (q j))
+    (he : ∀ j, e j - M*a j ≤ staticPotential (P j) ν μ (p j))
+    (hbase : Tendsto (fun j => renormalized (P j) μ ν (d j) (e j) (c j) (p j) (q j))
+        atTop (𝓝 (A 0 0)))
+    (hlm : ∀ x y, 0 < x → 0 < y → Tendsto (fun j =>
+      renormalized (P j) μ ν (d j) (e j) (c j) (p j + grid j x) (q j + grid j y))
+      atTop (𝓝 (A x y))) :
+    (∀ x y, 0 < x → 0 < y → σ * y * x ≤ A x y - A 0 0 + (M*x+M*y)) ∧
+    ∃ τ, σ ≤ τ ∧ Rate A τ := by
+  let f (j : ℕ) := anchored (P j) μ ν (p j) (q j) (d j - M*a j) (e j - M*a j)
+  let F (x y : ℝ) := A x y - A 0 0 + (M*x+M*y)
+  have hm (j x y : ℕ) : stringTension (P j) μ ν * y * x ≤ f j x y :=
+    anchored_lower (hP j) (hβ j) hμν (hd j) (he j) x y
+  have hb : SlopeBounds F σ := by
+    refine scaled_bounds (f := f) ha hs hgrid (fun x y hx hy => ?_)
+      (fun j x y => ?_) (fun j x x' y hxx => ?_) (fun j x y y' hyy => ?_)
+    · have hk := ((hlm x y hx hy).sub hbase).add
+        (((hgrid x hx).const_mul M).add ((hgrid y hy).const_mul M))
+      apply hk.congr
+      intro j
+      simp only [renormalized, f, anchored, Nat.cast_add]
+      ring
+    · apply le_trans _ (hm j x y)
+      have h := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (hl j) (Nat.cast_nonneg y : (0 : ℝ) ≤ y))
+        (Nat.cast_nonneg x : (0 : ℝ) ≤ x)
+      linarith only [h]
+    · have h0 : 0 ≤ f j 0 y := by simpa using hm j 0 y
+      exact quotient_cross (f := fun n => f j n y) h0
+        (anchored_concave (hP j) (hβ j) hμν _ _ _ _ y) hxx
+    · have h0 : 0 ≤ f j x 0 := by simpa using hm j x 0
+      apply quotient_cross (f := f j x) h0 _ hyy
+      intro n
+      simp only [f, anchored_swap (P := P j) (μ := μ) (ν := ν)]
+      exact anchored_concave (hP j) (hβ j) hμν.symm _ _ _ _ x n
+  obtain ⟨τ,hτσ,hτ⟩ := ratio_limit hb
+  exact ⟨hb.1, τ, hτσ, rate_affine (c := A 0 0) (u := M) (w := M) hτ⟩
+
+
+
+/-- Floor sampling requires no commensurability of physical lengths. -/
+theorem mesh_limit {a : ℕ → ℝ} (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (x : ℝ) (hx : 0 < x) :
+    Tendsto (fun j => a j * (⌊x / a j⌋₊ : ℝ)) atTop (𝓝 x) := by
+  have h : Tendsto (fun j => x - a j) atTop (𝓝 x) := by
+    simpa using (tendsto_const_nhds (x := x)).sub hz
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le h tendsto_const_nhds (fun j => ?_) (fun j => ?_)
+  · have hlt := (div_lt_iff₀ (ha j)).mp (Nat.lt_floor_add_one (x / a j))
+    linarith
+  · rw [mul_comm]
+    exact (le_div_iff₀ (ha j)).mp (Nat.floor_le (div_pos hx (ha j)).le)
+
+/-- Full physical coordinates with an arbitrary reference side length. -/
+def PhysicalRate (A : ℝ → ℝ → ℝ) (r τ : ℝ) : Prop :=
+  Tendsto (fun p : ℝ × ℝ => A p.1 p.2 / (p.1 * p.2)) atTop (𝓝 τ) ∧
+  ∃ V : ℝ → ℝ, (∀ x, r < x → Tendsto (fun y => A x y / y) atTop (𝓝 (V x))) ∧
+    Tendsto (fun x => V x / x) atTop (𝓝 τ)
+
+private theorem shift_one (r : ℝ) :
+    Tendsto (fun t : ℝ => (t-r)/t) atTop (𝓝 1) := by
+  have h : Tendsto (fun t : ℝ => r / t) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_id
+  have h' := (tendsto_const_nhds (x := (1 : ℝ))).sub h
+  rw [sub_zero] at h'
+  apply h'.congr'
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+  rw [sub_div, div_self ht.ne']
+
+private theorem shift_rate {r τ : ℝ} {A : ℝ → ℝ → ℝ}
+    (h : Rate (fun x y => A (r+x) (r+y)) τ) : PhysicalRate A r τ := by
+  obtain ⟨hj,V,hv,ht⟩ := h
+  have hs : Tendsto (fun t : ℝ => t-r) atTop atTop := by
+    simpa only [sub_eq_add_neg, id_eq] using tendsto_atTop_add_const_right atTop (-r) tendsto_id
+  have aux {f : ℝ → ℝ} {b : ℝ}
+      (hf : Tendsto (fun t : ℝ => f (r+t) / t) atTop (𝓝 b)) :
+      Tendsto (fun t : ℝ => f t / t) atTop (𝓝 b) := by
+    have h' := (hf.comp hs).mul (shift_one r)
+    rw [mul_one] at h'
+    apply h'.congr'
+    filter_upwards [eventually_gt_atTop r] with t ht'
+    simp only [Function.comp_apply]
+    rw [show r+(t-r) = t by ring, ← mul_div_assoc, div_mul_cancel₀ _ (sub_pos.mpr ht').ne']
+  refine ⟨?_, fun x => V (x-r), fun x hx => ?_, ?_⟩
+  · have h1 : Tendsto (fun p : ℝ × ℝ => p.1) atTop atTop := by
+      rw [← prod_atTop_atTop_eq]
+      exact tendsto_fst
+    have h2 : Tendsto (fun p : ℝ × ℝ => p.2) atTop atTop := by
+      rw [← prod_atTop_atTop_eq]
+      exact tendsto_snd
+    have hp : Tendsto (fun p : ℝ × ℝ => (p.1-r,p.2-r)) atTop atTop := by
+      apply tendsto_atTop.2
+      intro q
+      filter_upwards [eventually_ge_atTop (q.1+r,q.2+r)] with p hq
+      exact ⟨le_sub_iff_add_le.mpr hq.1, le_sub_iff_add_le.mpr hq.2⟩
+    have hk := ((hj.comp hp).mul ((shift_one r).comp h1)).mul ((shift_one r).comp h2)
+    rw [mul_one, mul_one] at hk
+    apply hk.congr'
+    filter_upwards [eventually_ge_atTop (r+1,r+1)] with p hpr
+    have hx : 0 < p.1-r := sub_pos.mpr ((lt_add_one r).trans_le hpr.1)
+    have hy : 0 < p.2-r := sub_pos.mpr ((lt_add_one r).trans_le hpr.2)
+    simp only [Function.comp_apply]
+    rw [show r+(p.1-r) = p.1 by ring, show r+(p.2-r) = p.2 by ring]
+    rw [mul_assoc, div_mul_div_comm, ← mul_div_assoc, div_mul_cancel₀ _ (mul_pos hx hy).ne']
+  · apply aux
+    simpa only [show r+(x-r) = x by ring] using hv (x-r) (sub_pos.mpr hx)
+  · apply aux (f := fun x => V (x-r))
+    simpa using ht
+
+/-- A physical continuum limit of the renormalized log of the actual loop.
+The index is the cutoff. Both side lengths may be rounded arbitrarily. -/
+def PhysicalLimit {N : ℕ} [NeZero N] (P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (μ ν : Fin 4) (a d e c : ℕ → ℝ) (r : ℝ) (A : ℝ → ℝ → ℝ) : Prop :=
+  ∀ x y, r ≤ x → r ≤ y → ∀ l t : ℕ → ℕ,
+    Tendsto (fun j => a j * l j) atTop (𝓝 x) →
+    Tendsto (fun j => a j * t j) atTop (𝓝 y) →
+    Tendsto (fun j => renormalized (P j) μ ν (d j) (e j) (c j) (l j) (t j))
+      atTop (𝓝 (A x y))
+
+/-- Existence and a limsup comparison. The second conclusion says exactly
+that every number strictly above the continuum rate eventually bounds
+all rescaled lattice rates from above. No convergence or positive lower
+bound of the latter is required as a hypothesis. -/
+theorem physical_rate_dominates_lattice
+    {N : ℕ} [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)} {β a d e c : ℕ → ℝ}
+    {p q : ℕ → ℕ} {A : ℝ → ℝ → ℝ} {r M : ℝ}
+    (hP : ∀ j, IsEvenPeriodicLimit N (β j) (P j)) (hβ : ∀ j, 0 < β j)
+    (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : Tendsto (fun j => a j * p j) atTop (𝓝 r))
+    (hq : Tendsto (fun j => a j * q j) atTop (𝓝 r))
+    (hd : ∀ j, d j - M*a j ≤ staticPotential (P j) μ ν (q j))
+    (he : ∀ j, e j - M*a j ≤ staticPotential (P j) ν μ (p j))
+    (hA : PhysicalLimit P μ ν a d e c r A) :
+    ∃ τ, 0 ≤ τ ∧ PhysicalRate A r τ ∧
+    ∀ b : ℝ, τ < b → ∀ᶠ j in atTop, stringTension (P j) μ ν / a j ^ 2 < b := by
+  let grid (j : ℕ) (x : ℝ) := ⌊x / a j⌋₊
+  let F (x y : ℝ) := A (r+x) (r+y)
+  have hg (x : ℝ) (hx : 0 < x) : Tendsto (fun j => a j * grid j x) atTop (𝓝 x) :=
+    mesh_limit ha hz x hx
+  have h0 : Tendsto (fun j => renormalized (P j) μ ν (d j) (e j) (c j) (p j) (q j))
+        atTop (𝓝 (F 0 0)) := by
+    simpa [F] using hA r r le_rfl le_rfl p q hp hq
+  have hlm (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
+      Tendsto (fun j =>
+        renormalized (P j) μ ν (d j) (e j) (c j) (p j + grid j x) (q j + grid j y))
+        atTop (𝓝 (F x y)) := by
+    apply hA _ _ (le_add_of_nonneg_right hx.le) (le_add_of_nonneg_right hy.le)
+    · simpa only [Nat.cast_add, mul_add] using hp.add (hg x hx)
+    · simpa only [Nat.cast_add, mul_add] using hq.add (hg y hy)
+  have hl (j : ℕ) : (0 : ℝ) * a j ^ 2 ≤ stringTension (P j) μ ν := by
+    rw [zero_mul]
+    exact (stringTension_mem_Icc (hP j) (hβ j) hμν).1
+  obtain ⟨_,τ,hτ,hF⟩ := wilson_renormalized_rate (s := fun _ => 0) (A := F)
+    hμν hP hβ ha hg hl tendsto_const_nhds hd he h0 hlm
+  refine ⟨τ,hτ,shift_rate hF,fun b hb => ?_⟩
+  let B (x : ℝ) := F x x - F 0 0 + (M*x+M*x)
+  have hlim : Tendsto (fun x => B x / (x*x)) atTop (𝓝 τ) := by
+    have hm : Tendsto (fun x : ℝ => M / x) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hc : Tendsto (fun x : ℝ => F 0 0 / (x*x)) atTop (𝓝 0) := by
+      simp only [← div_div]
+      exact (tendsto_const_nhds.div_atTop tendsto_id).div_atTop tendsto_id
+    have hh := ((hF.1.comp tendsto_atTop_diagonal).sub hc).add (hm.add hm)
+    rw [sub_zero, zero_add, add_zero] at hh
+    apply hh.congr'
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    simp only [B, Function.comp_apply]
+    field_simp
+  obtain ⟨x,hx,hxb⟩ := ((eventually_gt_atTop (0 : ℝ)).and
+    (hlim.eventually_lt tendsto_const_nhds hb)).exists
+  have hb' := (div_lt_iff₀ (mul_pos hx hx)).mp hxb
+  have hbnd := (hlm x x hx hx).sub h0
+  have hM := (hg x hx).const_mul M
+  have hlt := (hbnd.add (hM.add hM)).eventually_lt
+    (((hg x hx).mul (hg x hx)).const_mul b) hb'
+  filter_upwards [hlt] with j hj
+  let n := grid j x
+  have hu := anchored_lower (hP j) (hβ j) hμν (hd j) (he j) n n
+  have hlt' : stringTension (P j) μ ν * n * n < b * (a j * n * (a j * n)) := by
+    apply lt_of_le_of_lt hu
+    simp only [renormalized, Nat.cast_add] at hj
+    unfold anchored n
+    linarith only [hj]
+  apply (div_lt_iff₀ (pow_pos (ha j) 2)).mpr
+  by_contra! hge
+  have hh := mul_le_mul_of_nonneg_right hge (sq_nonneg (n : ℝ))
+  linarith only [hh, hlt']
+
+end WilsonScreening
