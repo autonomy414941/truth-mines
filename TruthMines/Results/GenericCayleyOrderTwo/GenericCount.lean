@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GenericCayleyOrderTwo.Primary
+public import TruthMines.Results.GenericCayleyOrderTwo.IntegralCritical
 public import TruthMines.Results.GenericCayleyOrderTwo.FiniteCritical
 import Mathlib.Data.Fintype.Card
 
@@ -10,6 +10,8 @@ interpretation of the corrected-fold correspondence. -/
 @[expose] public section
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
+open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
+open TruthMines.Core.GroupTheory.NaturalMultiples
 open scoped Classical BigOperators
 
 /-- Split the unrestricted finite divisor group by its degree. -/
