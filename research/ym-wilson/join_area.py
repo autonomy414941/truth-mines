@@ -5,7 +5,7 @@ From the checkout root, run:
     lake lean .lake/WilsonArea.lean
 
 The inserted bridge uses the same underlying box sequence in its upper
-and lower bounds. Only the four source files are read.
+and lower bounds. Only the five source files are read.
 """
 
 from pathlib import Path
@@ -15,7 +15,8 @@ def combined_source() -> str:
     root = Path(__file__).resolve().parent
     headers = {}
     bodies = []
-    for name in ("Dyadic.lean", "SmallBox.lean", "GaussianKernel.lean", "Continuum.lean"):
+    for name in ("Dyadic.lean", "SmallBox.lean", "GaussianKernel.lean", "Continuum.lean",
+                 "StaticFree.lean"):
         head, body = (root / name).read_text(encoding="utf-8").split("/-!", 1)
         for line in head.splitlines():
             if not line or line == "module":
@@ -25,7 +26,7 @@ def combined_source() -> str:
             if not key.startswith("import "):
                 raise ValueError(f"Unexpected import in {name}")
             headers[key] = public or headers.get(key, False)
-        close = "" if name == "Dyadic.lean" else "\nend\nend"
+        close = "" if name in ("Dyadic.lean", "StaticFree.lean") else "\nend\nend"
         bodies.append("/-!" + body.rstrip() + close + "\n")
     imports = "\n".join(("public " if flag else "") + key for key, flag in headers.items())
     return "module\n\n" + imports + "\n\n" + "\n".join(bodies) + BRIDGE
@@ -37,7 +38,8 @@ BRIDGE = r"""
 
 The only lower test is a ratio of ordinary partition functions. An
 independent upper test is needed for renormalized loop compactness.
-No uniform interchange of limits or convergence of cutoff states is used. The final two results verify a strong-coupling example.
+No uniform interchange of limits or convergence of cutoff states is used. The bridge also covers a strong-coupling example
+and the ordered static free-energy differences.
 -/
 
 @[expose] public section
@@ -289,6 +291,92 @@ theorem strong_example {β : ℝ} (hb : 0 < β) (ht : β ≤ 1/40) :
       (∀ x i j, |wilsonLoopMean P x 1 0 i j| ≤ Real.exp (-(rate (WilsonScreening.Dyadic.side 1 18)*(i*j)))) ∧
       0 < rate (WilsonScreening.Dyadic.side 1 18) ∧ rate (WilsonScreening.Dyadic.side 1 18) ≤ stringTension P 1 0 :=
   one_box_wide (n := 1) hb (small_box_passes hb.le ht)
+
+namespace Polyakov
+
+variable {n : ℕ} [NeZero n] {β : ℝ}
+
+/-- Hold time fixed and send all three spatial lengths to infinity. -/
+theorem cylinder_bounds (he : Even n) (hβ : 0 < β) (hs : small (ordinary 2 n β))
+    (k : ℕ) : SpatialBounds (fun m => poly n k m β) β (rate n) (circumference n k) := by
+  have hl := cylinder_large n k (by decide : (0 : Fin 4) ≠ 1)
+  have h2 (m : ℕ) (i : Fin 4) : 2 ≤ cylinder n k m i := by
+    obtain ⟨j,hj⟩ := cylinder_even he k m i
+    have := NeZero.pos (cylinder n k m i)
+    omega
+  constructor
+  · intro r
+    filter_upwards [hl.eventually (eventually_ge_atTop (r+4))] with m hm
+    exact poly_floor (h2 m) hβ (cylinder_even he k m 0) (by omega)
+      (cylinder_even he k m 1) r (by omega)
+  · intro r
+    filter_upwards [hl.eventually (eventually_ge_atTop (2*r))] with m hm
+    exact (le_abs_self _).trans (poly_upper he hβ.le hs k m r hm)
+  · intro r
+    filter_upwards [hl.eventually (eventually_ge_atTop (2*(r+2)))] with m hm
+    obtain ⟨M,hM⟩ := cylinder_even he k m 0
+    rw [← two_mul] at hM
+    exact correlation_logConvex hM (by omega) hβ.le 1 (by decide) 0 r (by omega)
+
+/-- At any passing cutoff and dyadic circumference there exists a spatial
+limit. In every such limit, every finite difference is bounded below by
+the same linear force, with no additive loss. -/
+theorem fixed_time (he : Even n) (hβ : 0 < β) (hs : small (ordinary 2 n β))
+    (k : ℕ) :
+    (∃ g, SpatialLimit (fun m => poly n k m β) g) ∧
+      ∀ g, SpatialLimit (fun m => poly n k m β) g →
+        (∀ p, 0 < g p) ∧ ∀ p r, g (p+r) ≤
+          Real.exp (-(rate n * (circumference n k:ℝ))) ^ r * g p := by
+  have h := cylinder_bounds he hβ hs k
+  exact ⟨h.exists_limit hβ, fun g hg => ⟨(h.profile hβ hg).pos,(h.profile hβ hg).ratio⟩⟩
+
+structure Run where
+  a : ℕ → ℝ
+  β : ℕ → ℝ
+  n : ℕ → ℕ
+  k : ℕ → ℕ
+  p : ℕ → ℕ
+  ne : ∀ j, NeZero (n j)
+
+instance (d : Run) (j : ℕ) : NeZero (d.n j) := d.ne j
+
+def Run.time (d : Run) (j : ℕ) := circumference (d.n j) (d.k j)
+def Run.W (d : Run) (j m : ℕ) := poly (d.n j) (d.k j) m (d.β j)
+
+/-- All tests before taking any limit of observables. -/
+structure Tests (d : Run) (t s C : ℝ) : Prop where
+  even : ∀ j, Even (d.n j)
+  beta : ∀ j, 0 < d.β j
+  pos : ∀ j, 0 < d.a j
+  zero : Tendsto d.a atTop (𝓝 0)
+  ref : ∀ j, d.a j * d.p j = 1
+  length : Tendsto (fun j => d.a j * d.time j) atTop (𝓝 t)
+  pressure : ∀ j, small (ordinary 2 (d.n j) (d.β j))
+  bounded : ∀ j, s * d.a j ^ 2 ≤ rate (d.n j)
+  comparison : ∀ j, ∃ᶠ m in atTop,
+    Real.exp (-(C * (d.a j * d.time j))) * d.W j m (d.p j) ≤ d.W j m (d.p j + d.p j)
+
+theorem Tests.spacing {d : Run} {t s C : ℝ} (h : Tests d t s C) (hs : 0 ≤ s) :
+    ∃ A, AtSpacingLimit d.W d.a d.time d.p A ∧ Curve s C id A :=
+  spacing_limit (fun j => cylinder_bounds (h.even j) (h.beta j) (h.pressure j) (d.k j))
+    h.beta (fun j => circumference_pos (d.n j) (d.k j)) h.pos h.zero h.ref hs h.bounded h.comparison
+
+/-- Spatial volume first, spacing second, inverse temperature third,
+separation last. This is a conditional statement on static differences.
+Identifying a continuum Yang--Mills state is a separate problem. -/
+theorem static_ordered {d : ℕ → Run} {t : ℕ → ℝ} {s C : ℝ} (hs : 0 < s)
+    (h : ∀ i, Tests (d i) (t i) s C) (ht : Tendsto t atTop atTop) :
+    ∃ (A : ℕ → ℝ → ℝ) (ψ : ℕ → ℕ) (V : ℝ → ℝ) (τ : ℝ),
+      (∀ i, AtSpacingLimit (d i).W (d i).a (d i).time (d i).p (A i)) ∧
+      StrictMono ψ ∧ Tendsto (t ∘ ψ) atTop atTop ∧ Converges (A ∘ ψ) V ∧
+      Curve s C id V ∧ s ≤ τ ∧ τ ≤ C ∧
+      Tendsto (fun x => V x / x) atTop (𝓝 τ) := by
+  choose A hlim hc using fun i => (h i).spacing hs.le
+  obtain ⟨ψ,V,τ,hψ,ht',hv,hv',h1,h2,h3⟩ := cool hs.le hc ht
+  exact ⟨A,ψ,V,τ,hlim,hψ,ht',hv,hv',h1,h2,h3⟩
+
+end Polyakov
+
 end WilsonScreening
 """
 

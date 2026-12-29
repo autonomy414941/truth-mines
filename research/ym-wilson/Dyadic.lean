@@ -1996,3 +1996,161 @@ end WilsonScreening.Dyadic
 
 end
 end
+/-!
+# Sending the three spatial sizes to infinity at fixed time period
+
+Retain the circumference 2^(k+1) n in direction 1. All other lengths double.
+The flux exponent for each doubled length in direction 0 remains a constant
+times this *fixed* circumference. The resulting estimate on normalized
+Polyakov correlations will not involve the self energy of a test charge.
+
+For one-box area arguments see also the working manuscripts at
+DrEli7/yang-mills-lattice-notes (vortex), SYLforge/yang-mills-spectral-tests
+(center-area), and the SU(2) formal result of Rémondière, Zenodo 25706991.
+The static-quark inequality used here is Tomboulis--Yaffe, Appendix I.C.
+-/
+
+@[expose] public section
+set_option autoImplicit false
+noncomputable section
+
+open MeasureTheory Filter Topology
+open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux
+open TruthMines.Core.MeasureTheory.GaugeTheory.StaticCharge
+
+open WilsonScreening.Twist
+
+namespace WilsonScreening.Dyadic
+
+section SpatialGrowth
+
+variable {P p : Array4}
+
+/-- The second coordinate stays fixed as m increases. -/
+def fixedTime (p : Array4) (k m : ℕ) : ℝ :=
+  p (k+1+m) (k+1) (2*k+2+m) (2*k+2+m)
+
+theorem spatial_step (h : Law P) (hs : small P) (g : Control P p) (k m : ℕ) :
+    fixedTime p k (m+1) ≤ 10 * fixedTime p k m ^ 2 + 6 * err (2*k+1+m) := by
+  have hb := elongated h hs (a := k+1+m) (b := k+1) (k := k)
+    (by omega) (by omega) (by omega)
+  have hd := hb.trans (loss_le _ _ (by omega))
+  rw [show k+1+m+1+k = 2*k+2+m by omega] at hd
+  have hi := g.short (k+1+m) (k+1) (2*k+2+m) (2*k+2+m)
+  have hj := long_pair (a := k+1+m+1) (b := k+1) (c := 2*k+1+m)
+    h hs g (by omega) (by omega) (by omega) (by omega)
+  rw [show 2*k+1+m+2 = 2*k+2+(m+1) by omega, show 2*k+1+m+1 = 2*k+2+m by omega] at hj
+  unfold fixedTime
+  rw [← Nat.add_assoc (k+1) m 1]
+  linarith only [hi, hj, mul_le_mul_of_nonneg_right hd (sq_nonneg
+    (p (k+1+m) (k+1) (2*k+2+m) (2*k+2+m))), sq_nonneg (p (k+1+m) (k+1) (2*k+2+m) (2*k+2+m))]
+
+private theorem spatial_error (k m : ℕ) :
+    err (2*k+1+m) ≤ 1/4096 * ((1/8:ℝ)^(4^k * 2^m : ℕ))^2 := by
+  have hi : (1/64:ℝ)^(4^k * 2^m : ℕ) ≤ 1/64 :=
+    pow_le_of_le_one (by norm_num) (by norm_num) (by positivity)
+  have hh : 2^(2*k+1+m) = 2*((4:ℕ)^k * 2^m) := by
+    rw [pow_add, pow_succ, pow_mul, show (2:ℕ)^2 = 4 by rfl]
+    ring
+  unfold err
+  rw [hh, pow_mul]
+  have hp := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ (1/1024)^2)
+    (by norm_num : (1/1024:ℝ)^2 ≤ (1/64)*(1/8)^2) (4^k * 2^m : ℕ)
+  rw [mul_pow, ← pow_mul (1/8:ℝ), Nat.mul_comm 2, pow_mul (1/8:ℝ) _ 2] at hp
+  linarith only [hp, mul_le_mul_of_nonneg_right hi (sq_nonneg ((1/8:ℝ)^(4^k * 2^m : ℕ)))]
+
+theorem spatial_area (h : Law P) (hs : small P) (g : Control P p) (k m : ℕ) :
+    fixedTime p k m ≤ 1/16 * (1/8)^(4^k * 2^m : ℕ) := by
+  induction m with
+  | zero =>
+    rw [pow_zero, mul_one]
+    exact area h hs g k
+  | succ m ih =>
+    have hp : 0 ≤ fixedTime p k m := g.nonneg _ _ _ _
+    rw [pow_succ (2:ℕ) m, ← Nat.mul_assoc, pow_mul (1/8:ℝ)]
+    linarith only [spatial_step h hs g k m, spatial_error k m, pow_le_pow_left₀ hp ih 2,
+      sq_nonneg ((1/8:ℝ)^(4^k * 2^m : ℕ))]
+
+end SpatialGrowth
+
+def cylinder (n k m : ℕ) := box n (k+1+m) (k+1) (2*k+2+m) (2*k+2+m)
+
+instance cylinder_ne (n k m : ℕ) [NeZero n] (i : Fin 4) : NeZero (cylinder n k m i) :=
+  box_ne _ _ _ _ _ i
+
+/-- Circumference along the time circle, independent of all spatial lengths. -/
+def circumference (n k : ℕ) := side n (k+1)
+
+theorem cylinder_length (n k m : ℕ) :
+    cylinder n k m 0 = circumference n k * 2^m := by
+  change side n (k+1+m) = side n (k+1) * 2^m
+  rw [side, side, pow_add, mul_assoc]
+
+theorem cylinder_even {n : ℕ} (he : Even n) (k m : ℕ) (i : Fin 4) :
+    Even (cylinder n k m i) := by
+  fin_cases i
+  · exact side_even he _
+  · exact side_even he _
+  · exact side_even he _
+  · exact side_even he _
+
+variable {n : ℕ} [NeZero n] {β : ℝ}
+
+theorem circumference_pos (n k : ℕ) [NeZero n] : 0 < circumference n k :=
+  NeZero.pos (side n (k+1))
+
+theorem cylinder_large (n k : ℕ) [NeZero n] {i : Fin 4} (hi : i ≠ 1) :
+    Tendsto (fun m => cylinder n k m i) atTop atTop := by
+  apply tendsto_atTop_mono _ tendsto_id
+  intro m
+  have hs (a : ℕ) (ha : m ≤ a) : m ≤ side n a :=
+    (ha.trans (Nat.lt_two_pow_self (n := a)).le).trans
+      (Nat.le_mul_of_pos_left _ (NeZero.pos n))
+  fin_cases i
+  · exact hs (k+1+m) (by omega)
+  · exact (hi rfl).elim
+  · exact hs (2*k+2+m) (by omega)
+  · exact hs (2*k+2+m) (by omega)
+
+theorem cylinder_flux (he : Even n) (hβ : 0 ≤ β)
+    (hs : small (ordinary 2 n β)) (k m : ℕ) :
+    electricFlux (L := cylinder n k m) β 1 0 ≤
+      1/16 * Real.exp (-(rate n * (circumference n k * (cylinder n k m 0:ℝ)))) := by
+  have h := ordinary_law 2 n hβ
+  have hh := spatial_area h hs ((actual_sectors β he).control h) k m
+  unfold fixedTime probability twisted plane at hh
+  rw [mark_stack] at hh
+  have hz := congrArg (fun t : ℝ => t^(2^m : ℕ)) (rate_area n k)
+  simp only [← Real.exp_nat_mul, ← pow_mul] at hz
+  have hw : ((↑(2^m:ℕ) : ℝ) * -(rate n * ((tori n k 1 : ℝ) * tori n k 0))) =
+      -(rate n * (circumference n k * (cylinder n k m 0:ℝ))) := by
+    rw [cylinder_length, Nat.cast_mul]
+    change (↑(2^m:ℕ):ℝ) * -(rate n*((circumference n k:ℝ) * circumference n k)) = _
+    ring
+  rw [hw] at hz
+  rw [hz]
+  exact hh
+
+/-- Normalized two-Polyakov-line mean, with the two lines winding in axis 1. -/
+def poly (n k m : ℕ) [NeZero n] (β : ℝ) (r : ℕ) : ℝ :=
+  correlation (L := cylinder n k m) β 1 0 (r : ZMod (cylinder n k m 0))
+
+theorem poly_upper (he : Even n) (hβ : 0 ≤ β) (hs : small (ordinary 2 n β))
+    (k m r : ℕ) (hr : 2*r ≤ cylinder n k m 0) :
+    |poly n k m β r| ≤ Real.exp (-(rate n * (circumference n k:ℝ))) ^ r := by
+  obtain ⟨M,hM⟩ := cylinder_even he k m 0
+  rw [← two_mul] at hM
+  have hf : 4 * electricFlux (L := cylinder n k m) β 1 0 ≤
+      Real.exp (-(rate n * (circumference n k:ℝ))) ^ (2*M) := by
+    rw [← Real.exp_nat_mul, ← hM, mul_neg,
+      show (↑(cylinder n k m 0) : ℝ) * (rate n * circumference n k) =
+        rate n * (circumference n k * (cylinder n k m 0:ℝ)) by ring]
+    linarith only [cylinder_flux he hβ hs k m, Real.exp_pos
+      (-(rate n * (circumference n k * (cylinder n k m 0:ℝ))))]
+  exact tomboulisYaffe_static_rate hM hβ 1 (by decide) 0 (Real.exp_pos _).le hf r (by omega)
+
+end WilsonScreening.Dyadic
+
+end
+end
