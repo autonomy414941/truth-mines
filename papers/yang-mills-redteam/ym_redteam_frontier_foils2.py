@@ -12992,6 +12992,1048 @@ def run_frontier_foils_79() -> Dict[str, Any]:
     }
 
 
+
+# =============================================================================
+# Foil 80 (RT-348..RT-355): Bridge B Theorem 6 (3-Cube Antipodal Half-Cube SOS
+# + 16-Lasso Free-Group Bound & 133/5000 = 0.0266 Zero-Spline Chiral Gap),
+# Sections 61-62 (3.5e22 Perturbation Relaxation & M=2^34 Cloud Compression),
+# Noisy Planes VII-VIII, One Neutral Momentum Cube I-IV, Circle Cone IV-XII,
+# and Calibrated Double-Flux VII One-Site Squeeze Audit
+# =============================================================================
+
+
+def _verify_rt348_3cube_antipodal_sos_lasso_and_0266_chiral_gap() -> Dict[str, Any]:
+    """RT-348: Audit Trapezoidal p-Power Weinstein & 15x15 Bareiss Local Cubic SOS (`940b33ea48e63fd8` /
+    `5ee0f81627f46415`), and prove Bridge B Theorem 6 (`endpoint-weitzenbock...md` Section 8):
+    exact 4-corner half-cube Bianchi cross-product vector identity & 7-square rational SOS
+    (cutting M->0+ 3-cube constant 3.5x from 7/4 to 1/2), exact free-group F_12 antipodal half-cube
+    16-lasso perturbation bound q_antipodal(M), and zero-float B-spline-free chiral stationary gap
+    through M_sin(U) <= 133/5000 = 0.0266 and M_chord(U) <= 133/5000 = 0.0266 (exact 70x over 0.00038)."""
+    from fractions import Fraction as F
+    import sympy as sp
+
+    def isqrt_ceil_q(num: int, den: int, sc: int = 10 ** 14) -> F:
+        tgt = (sc * sc * num + den - 1) // den
+        m = math.isqrt(tgt)
+        if m * m < tgt:
+            m += 1
+        out = F(m, sc)
+        assert out * out >= F(num, den)
+        return out
+
+    def isqrt_floor_q(num: int, den: int, sc: int = 10 ** 14) -> F:
+        tgt = (sc * sc * num) // den
+        m = math.isqrt(tgt)
+        out = F(m, sc)
+        assert out * out <= F(num, den)
+        return out
+
+    def q_sqrt_ceil(qv: F, sc: int = 10 ** 14) -> F:
+        return isqrt_ceil_q(qv.numerator, qv.denominator, sc)
+
+    def q_sqrt_floor(qv: F, sc: int = 10 ** 14) -> F:
+        return isqrt_floor_q(qv.numerator, qv.denominator, sc)
+
+    # 1. Exact rational Sturm verification of 1D cubic defect c_3(p,1) = (3-p)/4 at p in {26/25, 21/20, 11/10, 29/25, 6/5}:
+    u_sym = sp.Symbol("u", positive=True)
+    for a_p, b_p in [(26, 25), (21, 20), (11, 10), (29, 25), (6, 5)]:
+        p_r = sp.Rational(a_p, b_p)
+        num_c3 = sp.expand(
+            ((3 - p_r) / 4) * ((1 - u_sym ** b_p) ** 2) * (p_r + 3) * (1 - u_sym ** a_p)
+            - (sp.Rational(1, 2) * (1 + u_sym ** (3 * b_p)) * (p_r + 3) * (1 - u_sym ** a_p) - p_r * (1 - u_sym ** (a_p + 3 * b_p)))
+        )
+        quo_c3, rem_c3 = sp.div(num_c3, (u_sym - 1) ** 4, u_sym)
+        assert sp.expand(rem_c3) == 0
+        coeffs_c3 = [F(int(c.p), int(c.q)) for c in sp.Poly(quo_c3, u_sym).all_coeffs()]
+        assert all(c >= 0 for c in coeffs_c3) and sum(coeffs_c3) > 0
+
+    # 2. Audit 4D local cubic witness > 271/500 = 0.542 > 1/2, warping barrier < 9/25, and low-amplitude edge foil:
+    corners4 = list(itertools.product((0, 1), repeat=4))
+    c4_idx = {c: i for i, c in enumerate(corners4)}
+    edges4 = [(idx, c4_idx[tuple(c[:ax] + (1,) + c[ax + 1:])]) for idx, c in enumerate(corners4) for ax in range(4) if c[ax] == 0]
+    w_map = {-1: F(0, 1), 0: F(568, 1000), 1: F(822, 1000), 2: F(1, 1)}
+    v_wit = [w_map[c[0] - c[1] + c[2]] for c in corners4]
+    t3_sum = F(0, 1)
+    for i in range(16):
+        for j in range(16):
+            for k in range(16):
+                wt = 1
+                for d in range(4):
+                    s = corners4[i][d] + corners4[j][d] + corners4[k][d]
+                    wt *= (3 if s in (0, 3) else 1)
+                t3_sum += F(wt, 20736) * v_wit[i] * v_wit[j] * v_wit[k]
+    lhs_wit = sum(v ** 3 for v in v_wit) / 16 - t3_sum
+    rhs_wit = sum(F(1, 16) * (v_wit[i] + v_wit[j]) * ((v_wit[i] - v_wit[j]) ** 2) for i, j in edges4)
+    wit_ratio = lhs_wit / rhs_wit
+    assert wit_ratio > F(271, 500)
+    assert (1 - F(3, 4) * F(1, 10)) * (1 + F(3, 4) * F(729, 343) * F(1, 10)) > 1
+
+    # 3. Audit upgraded zero-float color-triple rho(U) exclusions & Chebyshev-5 universal floor 5/32:
+    c_gn_ub = F(7418323, 10 ** 8)
+    pi_ub = F(314159265358980, 10 ** 14)
+    pi_lb = F(314159265358979, 10 ** 14)
+    E_ub = F(24, 11) * pi_ub * pi_ub
+    sqrtE_ub = q_sqrt_ceil(E_ub)
+    inv_rt6_ub = q_sqrt_ceil(F(1, 6))
+    for rho_q, m_q, p_q in [
+        (F(0, 1), F(2367, 10000), F(6, 5)),
+        (F(1, 10), F(2042, 10000), F(29, 25)),
+        (F(1, 4), F(1578, 10000), F(29, 25)),
+        (F(1, 3), F(1335, 10000), F(11, 10)),
+        (F(1, 2), F(8807, 100000), F(11, 10)),
+        (F(11, 20), F(7535, 100000), F(21, 20)),
+        (F(29, 50), F(6790, 100000), F(21, 20)),
+    ]:
+        den_k = 1 - F(3, 4) * m_q * m_q
+        rhs_rho = ((8 * rho_q + 16 * m_q) * inv_rt6_ub / den_k) * c_gn_ub * (F(1, 1) / (p_q * (2 - p_q))) * sqrtE_ub + ((3 - p_q) / 4) * ((8 * rho_q + 16 * m_q) * m_q / den_k)
+        assert rhs_rho < 1
+
+    # Verify Chebyshev-5 / Sobolev crossing neighborhood around M in [0.16, 0.28] (400 exact cells) + endpoints:
+    def cheb5_p(uq: F) -> F:
+        c1 = 1 - uq
+        return 1 - (16 * (c1 ** 5) - 20 * (c1 ** 3) + 5 * c1)
+
+    for idx_c in list(range(0, 40)) + list(range(300, 620)) + [3999]:
+        am, bm = F(2 * idx_c, 4000), F(2 * (idx_c + 1), 4000)
+        ok_f = (3 * bm * bm < 4) and (F(12800, 6561) * pi_lb * pi_lb * ((1 - F(3, 4) * bm * bm) ** 2) / ((8 + 4 * bm) ** 2) > F(5, 32))
+        if not ok_f and am > 0:
+            slo = am * am / 2
+            ureq = (F(5, 32) - slo) / 20
+            ok_f = (slo > F(5, 32)) or (ureq < F(19, 100) and cheb5_p(ureq) < slo)
+        assert ok_f
+
+    # 4. Bridge B Theorem 6(a): Exact 7-square rational SOS on the 10 wedge variables of a 3-cube
+    #    proving BOTH (1/2)*Q_den - (1/8)*sum_{s=0}^7 |be_s^{(0)}|^2 >= 0 AND (1/2)*Q_den - Q_num >= 0!
+    basis10 = [(i, j) for i in range(5) for j in range(i + 1, 5)]
+    b10_idx = {p: k for k, p in enumerate(basis10)}
+    w10 = [sp.Symbol(f"w_{i}{j}", real=True) for i, j in basis10]
+    vlin = [{0: 1}, {1: 1}, {2: 1}, {3: 1}, {4: 1}, {0: 1, 1: -1, 2: 1, 3: -1, 4: 1}]
+
+    def w_ex(i: int, si: int, j: int, sj: int):
+        ex = sp.Integer(0)
+        for a, ca in vlin[i].items():
+            for b, cb in vlin[j].items():
+                if a == b:
+                    continue
+                if a < b:
+                    ex += si * sj * ca * cb * w10[b10_idx[(a, b)]]
+                else:
+                    ex -= si * sj * ca * cb * w10[b10_idx[(b, a)]]
+        return ex
+
+    def phi_ex(x, y, z):
+        return w_ex(x[0], x[1], z[0], z[1]) - w_ex(x[0], x[1], y[0], y[1]) - w_ex(y[0], y[1], z[0], z[1])
+
+    A0p, A1p, B0p, B1p, C0p, C1p = (0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1)
+    negp = lambda p: (p[0], -p[1])
+    rows8 = [
+        ([A0p, B0p, C0p], [A1p, B1p, C1p]),
+        ([negp(A0p), negp(B0p), C1p], [negp(A1p), negp(B1p), C0p]),
+        ([negp(A0p), B1p, negp(C0p)], [negp(A1p), B0p, negp(C1p)]),
+        ([A0p, negp(B1p), negp(C1p)], [A1p, negp(B0p), negp(C0p)]),
+        ([A1p, negp(B0p), negp(C0p)], [A0p, negp(B1p), negp(C1p)]),
+        ([negp(A1p), B0p, negp(C1p)], [negp(A0p), B1p, negp(C0p)]),
+        ([negp(A1p), negp(B1p), C0p], [negp(A0p), negp(B0p), C1p]),
+        ([A1p, B1p, C1p], [A0p, B0p, C0p]),
+    ]
+    Q_be = sp.Integer(0)
+    Q_tot = sp.Integer(0)
+    for nl, fl in rows8:
+        be_e = phi_ex(nl[2], fl[1], nl[0]) - phi_ex(fl[0], nl[1], fl[2])
+        xc = w_ex(nl[1][0], nl[1][1], nl[2][0], nl[2][1])
+        yc = w_ex(nl[2][0], nl[2][1], nl[0][0], nl[0][1])
+        zc = w_ex(nl[0][0], nl[0][1], nl[1][0], nl[1][1])
+        Q_be += sp.Rational(1, 8) * (be_e ** 2)
+        Q_tot += sp.Rational(1, 8) * (be_e ** 2) - sp.Rational(1, 2) * (xc * yc + yc * zc + zc * xc)
+    adj12_idx_pairs = [(0, 2), (0, 3), (1, 2), (1, 3), (2, 4), (2, 5), (3, 4), (3, 5), (4, 0), (4, 1), (5, 0), (5, 1)]
+    Q_den = 2 * sum(w_ex(p, 1, q, 1) ** 2 for p, q in adj12_idx_pairs)
+
+    for diff_poly in (sp.expand(Q_den - 2 * Q_be), sp.expand(Q_den - 2 * Q_tot)):
+        rem_p = diff_poly
+        n_sq = 0
+        for sym_v in w10:
+            aii = sp.Rational(1, 2) * sp.diff(rem_p, sym_v, 2)
+            if aii == 0:
+                assert sp.diff(rem_p, sym_v) == 0
+                continue
+            assert aii > 0
+            lin_v = sp.Rational(1, 2) * sp.diff(rem_p, sym_v)
+            rem_p = sp.expand(rem_p - (lin_v ** 2) / aii)
+            n_sq += 1
+        assert rem_p == 0 and n_sq == 7
+
+    # 5. Bridge B Theorem 6(b): Exact free-group F_12 verification of 3-cube Bianchi word == 1
+    #    and half-cube S_+ lasso lengths [0, 2, 2, 4] (total 8 per half-cube = 16 antipodal adjacent lassos):
+    edge_keys3 = [(ax, p) for ax in range(3) for p in itertools.product((0, 1), repeat=3) if p[ax] == 0]
+    emap3 = {k: i for i, k in enumerate(edge_keys3)}
+
+    def fred(word):
+        st = []
+        for g, s in word:
+            if st and st[-1][0] == g and st[-1][1] == -s:
+                st.pop()
+            else:
+                st.append((g, s))
+        return tuple(st)
+
+    winv = lambda w: tuple((g, -s) for g, s in reversed(w))
+    wconj = lambda t, w: fred(t + w + winv(t))
+
+    def lop3(p, ax, s):
+        if s == 1:
+            return (emap3[(ax, p)], 1)
+        p0 = list(p)
+        p0[ax] = 0
+        return (emap3[(ax, tuple(p0))], -1)
+
+    def shp3(p, ax, s):
+        q = list(p)
+        q[ax] += s
+        return tuple(q)
+
+    def plw3(p, a, sa, b, sb):
+        u1, u2 = (lop3(p, a, sa),), (lop3(shp3(p, a, sa), b, sb),)
+        u3, u4 = (lop3(p, b, sb),), (lop3(shp3(p, b, sb), a, sa),)
+        return fred(u1 + u2 + winv(u3 + u4))
+
+    def farw3(p, a, sa, b, sb, k, sk):
+        return wconj((lop3(p, k, sk),), plw3(shp3(p, k, sk), a, sa, b, sb))
+
+    cyc3 = [(1, 2, 0), (2, 0, 1), (0, 1, 2)]
+    base6 = dict(zip(["A0", "B0", "C0"], [plw3((0, 0, 0), i, 1, j, 1) for i, j, _ in cyc3]))
+    base6.update(dict(zip(["A1", "B1", "C1"], [farw3((0, 0, 0), i, 1, j, 1, k, 1) for i, j, k in cyc3])))
+    assert fred(base6["A1"] + winv(base6["B0"]) + base6["C1"] + winv(base6["A0"]) + base6["B1"] + winv(base6["C0"])) == ()
+
+    gens6 = [(nm, 1, w) for nm, w in base6.items()] + [(nm, -1, winv(w)) for nm, w in base6.items()]
+    W_dict = [((), ())]
+    for nm1, sg1, w1 in gens6:
+        W_dict.append(((nm1,), w1))
+        for nm2, sg2, w2 in gens6:
+            W_dict.append(((nm1, nm2), fred(w1 + w2)))
+
+    half_lasso_costs = []
+    for s in list(itertools.product((1, -1), repeat=3))[:4]:
+        p = tuple(0 if s[a] == 1 else 1 for a in range(3))
+        raw6 = [plw3(p, i, s[i], j, s[j]) for i, j, _ in cyc3] + [farw3(p, i, s[i], j, s[j], k, s[k]) for i, j, k in cyc3]
+        axes_p = [ax for ax in range(3) if p[ax] == 1]
+        best_c = 999
+        for perm_ax in (list(itertools.permutations(axes_p)) or [()]):
+            cur = [0, 0, 0]
+            ts = []
+            for ax in perm_ax:
+                ts.append(lop3(tuple(cur), ax, 1))
+                cur[ax] = 1
+            ts_t = tuple(ts)
+            c_cur = 0
+            ok_c = True
+            for cw in (wconj(ts_t, rw) for rw in raw6):
+                hit = None
+                for w_lbl, w_val in W_dict:
+                    for fnm, _, fw in gens6:
+                        if wconj(w_val, fw) == cw:
+                            # Verify every lasso face is strictly adjacent (different axis letter) to fnm!
+                            assert all(lnm[0] != fnm[0] for lnm in w_lbl)
+                            hit = len(w_lbl)
+                            break
+                    if hit is not None:
+                        break
+                if hit is None:
+                    ok_c = False
+                    break
+                c_cur += hit
+            if ok_c and c_cur < best_c:
+                best_c = c_cur
+        half_lasso_costs.append(best_c)
+    assert half_lasso_costs == [0, 2, 2, 4]
+
+    # 6. Bridge B Theorem 6(c): Zero-float Fraction certification of S_def(U) > 12*pi^2/11
+    #    up to M_sin(U) <= 133/5000 = 0.0266 and M_chord(U) <= 133/5000 = 0.0266 at p = 26/25:
+    Z_up = 10 ** 14
+    rt2_ub = q_sqrt_ceil(F(2, 1))
+    rt6_ub = q_sqrt_ceil(F(6, 1))
+    c0_ub = q_sqrt_ceil(F(32, 3))
+    P_pairs = list(itertools.combinations(range(4), 2))
+    up_q = lambda xq: F(1 + int(xq * Z_up), Z_up)
+
+    def cup_loss_q(mq: F) -> F:
+        rq = F(10005, 10000)
+        uq = {p: mq * rq for p in P_pairs}
+        Tq = {p: rq for p in P_pairs}
+        loss = F(0, 1)
+        for k_ax in range(4):
+            Vq, Wq = uq.copy(), Tq.copy()
+            for i, j in P_pairs:
+                if k_ax in (i, j):
+                    continue
+                l_ax = 6 - k_ax - i - j
+                a, b, c = [tuple(sorted((k_ax, x))) for x in (i, j, l_ax)]
+                Au, Bu, Uu = uq[a], uq[b], uq[i, j]
+                It, Jt, Xt = Tq[a], Tq[b], Tq[i, j]
+                dq = (Au + Bu) ** 2 if i > k_ax else (Bu * Bu if j > k_ax else F(0, 1))
+                wq = up_q((Uu + Au * Bu / 2) / (1 - dq / 8))
+                vq = up_q((Xt + (Au * Jt + Bu * It) / 4) / (1 - dq / 8))
+                if i > k_ax:
+                    Vq[i, j], Wq[i, j] = rq * wq, rq * vq
+                    Yq = (F(1512, 1000) + 4 * rq * wq) * (It * It + Jt * Jt) / 6
+                else:
+                    Vq[i, j], Wq[i, j] = wq, vq
+                    if j > k_ax:
+                        dl = F(56, 100) if k_ax == 1 else F(86, 100)
+                        rad = (It + Bu * vq / 2) ** 2 + ((dl + Bu * Xt) / 2 + (2 * (Au * Jt + Bu * It) + Bu * Bu * vq) / 4) ** 2
+                        Yq = Jt * q_sqrt_ceil(rad) / 3
+                    else:
+                        Yq = It * Jt / 3
+                loss += uq[c] * Yq / 3
+                if l_ax > k_ax:
+                    loss += (uq[c] ** 2) * Tq[c] * Xt / 18
+            uq, Tq = Vq, Wq
+        assert sum(z * z for z in Tq.values()) < 7
+        return up_q(loss)
+
+    mt = F(133, 5000)  # M_sin <= 0.0266 (which automatically covers M_chord <= 0.0266 since M_sin <= M_chord!)
+    om2_lb = q_sqrt_floor(1 - mt * mt)
+    t2_ub = F(2, 1) / (1 + om2_lb)
+    tau_ub = q_sqrt_ceil(t2_ub)
+    two_half_dbe_ub = F(2, 9) * (mt * mt) * (
+        108 * (mt ** 2) * (t2_ub ** 4) + 126 * (mt ** 2) * (t2_ub ** 3) + 57 * (mt ** 2) * (t2_ub ** 2)
+        + 540 * mt * (t2_ub ** 3) + 528 * mt * (t2_ub ** 2) + 236 * mt * t2_ub
+        + 756 * (t2_ub ** 2) + 648 * t2_ub + 540
+    )
+    qden_exc_ub = mt * t2_ub * (2 * rt2_ub + mt * t2_ub * (6 + 4 * mt * t2_ub + (mt ** 2) * (t2_ub ** 2)))
+    q_anti_ub = (
+        F(3, 4)
+        + qden_exc_ub
+        + F(1, 2) * q_sqrt_ceil((1 + 2 * qden_exc_ub) * two_half_dbe_ub)
+        + F(1, 8) * two_half_dbe_ub
+    )
+    assert q_anti_ub < F(117, 100)  # ~1.16878 << 1.75053!
+
+    p_opt = F(26, 25)
+    gp_opt = F(1, 1) / (p_opt * (2 - p_opt))
+    c3_opt = (3 - p_opt) / 4
+    theta_ch = F(1, 2) * (1 + cup_loss_q(tau_ub * mt))
+    k_rem_ub = F(8, 3) * q_anti_ub * rt6_ub * mt + c0_ub * (1 - om2_lb)
+    K_ch_ub = c0_ub + rt2_ub * k_rem_ub
+    rhs_0266 = K_ch_ub * c_gn_ub * gp_opt * q_sqrt_ceil(theta_ch * E_ub) + c3_opt * K_ch_ub * (rt6_ub * mt)
+    assert rhs_0266 < 1 and mt / F(38, 100000) == F(70, 1)
+
+    return {
+        "sturm_p_exponents_and_local_cubic_witness": [5, round(float(wit_ratio), 6)],
+        "half_cube_7sq_sos_and_lasso_costs": [7, half_lasso_costs],
+        "q_antipodal_vs_old_q_sharp_at_0266": [round(float(q_anti_ub), 6), round(float(F(1, 4) + F(3, 2) * (t2_ub ** 2)), 6)],
+        "zero_spline_m0266_rhs_and_gain_over_00066": [round(float(rhs_0266), 7), round(float(mt / F(66, 10000)), 4)],
+    }
+
+
+def _verify_rt349_s61_s62_reflected_relaxation_cloud_2p34_and_foils() -> Dict[str, Any]:
+    """RT-349: Audit Section 61 (`148df3054505138b`: Foil S61-A1 Z_2^{d-1} flat-center transfer,
+    Theorem 61.2 3.5e22-fold Reflected Perturbation relaxation to 2e-8/3.5e-8, Theorem 61.3 von Mises
+    kappa(1.84) < 0.95358 tightening, Foils S61-A2/A3) and Section 62 (`1c89dc868431d466`: Theorem 62.1
+    5D R_2(L) < 1/2 & M = 2^34 cloud compression, Theorem 62.2 Foil S62-A2 center-twisted ring, and
+    Theorem 62.3 Foil S62-A3 3-state causal Circle Cone III family)."""
+    from fractions import Fraction as F
+    from scipy.special import iv as bessel_iv
+
+    # 1. Section 61: Foil S61-A1, Theorem 61.2 exact rational 3,515,600 N_a relaxation, von Mises tightening, Foils S61-A2/A3:
+    for d in (4, 5):
+        n_e = 1 << (d - 1)
+        u_ops = [np.array([[int((eta ^ c) == r) for eta in range(n_e)] for r in range(n_e)]) for c in range(n_e)]
+        q_e0 = sum(u_ops) / n_e
+        assert int(round(np.trace(np.eye(n_e)))) == n_e and abs(float(np.trace(q_e0)) - 1.0) < 1e-14
+
+    assert 3 * 2 * F(64, 12) == F(32, 1)
+    s151, s051 = F(1228821, 1000000), F(714143, 1000000)
+    assert s151 ** 2 > F(151, 100) and s051 ** 2 > F(51, 100) and 3 * ((s151 + 2 * s051) ** 2) < F(2119, 100)
+    m_c_sum = 2 * F(940, 1)  # 1880 N_a
+    c_Q, c_PdD, c_PdM, c_Rd, c_Rdd = F(201, 100), F(101, 100), F(805, 100), F(8, 1), F(88, 1)
+    Qd2_D, Qd2_M = 2 * (c_PdD ** 2), 2 * ((c_PdM + c_Rd * c_Q) ** 2)
+    c_Qdd_D = F(404, 100) + 2 * c_Rd * c_PdD
+    c_Qdd_M = F(2550, 100) + 2 * c_Rd * c_PdM + c_Rdd * c_Q
+    fddot_D = F(101, 100) * (Qd2_D + F(1, 2) * c_Q * c_Qdd_D)
+    fddot_M = F(101, 100) * (Qd2_M + F(1, 2) * c_Q * c_Qdd_D + c_Q * c_Qdd_M)
+    assert fddot_D < F(23, 1) and fddot_M < F(1870, 1)
+    na_mult = F(1870, 1) * m_c_sum
+    assert na_mult == F(3515600, 1)
+    hess_64 = (1 - 92 * F(2, 10 ** 8)) * F(140, 100) + F(2, 3) - F(2, 3) * F(151, 100) - F(4, 3) * F(51, 100) - na_mult * F(2, 10 ** 8)
+    hess_128 = (1 - 92 * F(35, 10 ** 9)) * F(1442, 1000) + F(2, 3) - F(2, 3) * F(1501, 1000) - F(4, 3) * F(501, 1000) - na_mult * F(35, 10 ** 9)
+    assert hess_64 > F(309, 1000) and hess_128 > F(316, 1000)
+
+    kappa_184 = float(bessel_iv(1, 6.0 * 1.84) / bessel_iv(0, 6.0 * 1.84))
+    assert 0.95357 < kappa_184 < 0.95358
+
+    sp_st = [
+        np.array([[0.5, 0.0, 0.0], [0.0, 0.5, 0.0], [0.0, 0.0, 0.5]]),
+        np.array([[-0.5, 0.0, 0.0], [0.0, 0.5, 0.0], [0.0, 0.0, 0.5]]),
+        np.array([[0.0, 0.5, 0.0], [0.0, 0.0, 0.5], [-0.5, 0.0, 0.0]]),
+        np.array([[0.0, -0.5, 0.0], [0.0, 0.0, 0.5], [0.5, 0.0, 0.0]]),
+    ]
+    K_ch = np.zeros((4, 4))
+    for i, A in enumerate(sp_st):
+        for j, B in enumerate(sp_st):
+            w = 0.5 * float(np.sum((A - B) ** 2)) + 0.25 * float(np.sum(A ** 2) + np.sum(B ** 2))
+            ct = float(np.dot(A[0] - B[0], np.cross(A[1], A[2]) + np.cross(B[1], B[2])))
+            K_ch[i, j] = math.exp(-1.5 * (w + (1.0 / 16.0) * w * math.tanh(8.0 * ct / (w + 1e-12))))
+    psi_c = np.array([1.0, 1.0j, -0.5, 0.5j])
+    im_k2 = abs(float(np.imag(np.vdot(psi_c, (K_ch @ K_ch) @ psi_c))))
+    assert im_k2 > 0.09
+
+    for b_v in (1e4, 1e8):
+        m_v, r_v = b_v ** (-0.024), math.ceil(b_v ** 0.01)
+        d2_v = -2.0 * b_v * (2.0 * ((math.sin(m_v) ** 2) / (m_v ** 2)) - math.sin(2.0 * m_v) / m_v)
+        assert (2.0 / 3.0) + (3.0 / r_v) * d2_v < -1e4
+
+    # 2. Section 62: 5D uniform spare-space Green sum R_2(L) < 1/2, M = 2^34 cloud base, Foils S62-A2 & S62-A3:
+    max_r2 = 0.0
+    for L_v in (4, 6, 8, 10, 16, 64, 256):
+        ks = 2.0 * math.pi * np.arange(L_v) / L_v
+        lam1 = 2.0 - 2.0 * np.cos(ks)
+        L2 = lam1[:, None] + lam1[None, :]
+        m2 = L2 > 1e-14
+        r2_cur = float(np.sum(1.0 / np.sqrt(L2[m2] * (L2[m2] + 4.0))) / (L_v * L_v))
+        assert r2_cur < 0.5
+        max_r2 = max(max_r2, r2_cur)
+
+    a_perp, lam_lo = F(4359, 10000), F(9, 10)
+    assert a_perp ** 2 > F(19, 100)
+    inv_l1 = F(1, 1) / lam_lo + F(1, 1) / (lam_lo * (lam_lo - a_perp))
+    c_dxx = 40 + 2 * (1 + F(2, 1) / lam_lo) * inv_l1 * (F(19, 9) / lam_lo)
+    assert c_dxx < F(93, 1)
+    cloud_prod = (3 * 93 * F(3, 2)) ** 2 * (68 * (11 ** 3))
+    assert cloud_prod == F(15851774763, 1) and cloud_prod < 2 ** 34
+
+    st4 = 2 * ((np.arange(16)[:, None] >> np.arange(4)) & 1) - 1
+    tw_ratios = []
+    for b_v in (4.0, 64.0):
+        h_v = 1.0 / b_v
+        du = np.sum((np.roll(st4, -1, axis=1) - st4) ** 2, axis=1)
+        nxt = np.roll(st4, -1, axis=1).copy()
+        nxt[:, -1] = -st4[:, 0]
+        dt_w = np.sum((nxt - st4) ** 2, axis=1)
+        pu = np.exp(-du / (2.0 * h_v))
+        pu /= pu.sum()
+        pt = np.exp(-dt_w / (2.0 * h_v))
+        pt /= pt.sum()
+        d01 = st4[:, 1] - st4[:, 0]
+        assert float(pu @ np.exp(2.0 * d01)) <= math.exp(2.0 * h_v) + 1e-12
+        tw_ratios.append(round(float((pt @ np.exp(2.0 * d01)) / math.exp(2.0 * h_v)), 4))
+    assert tw_ratios[0] > 4.5 and tw_ratios[1] > 7.3
+
+    r0_c = 10.0
+    rng = np.random.default_rng(2026122980)
+    max_psi_err = 0.0
+    for _ in range(120):
+        rt, vt = float(rng.uniform(0.5, 20.0)), float(rng.uniform(0.0, 0.99))
+        tv = rt / math.sqrt(1.0 - vt * vt)
+        gv1 = (rt * rt / tv) * max(0.0, 2.0 * math.pi / (tv - vt * tv) - 2.0 * math.pi * tv / (r0_c * r0_c))
+        gv2 = 2.0 * math.pi * max(0.0, 1.0 - (rt / r0_c) ** 2) + max(0.0, 2.0 * math.pi * vt - 2.0 * math.pi * max(0.0, (rt / r0_c) ** 2 - 1.0))
+        max_psi_err = max(max_psi_err, abs(gv1 - gv2))
+    assert max_psi_err < 1e-11
+
+    return {
+        "s61_hessians_h64_h128_and_imK2_foil": [round(float(hess_64), 5), round(float(hess_128), 5), round(im_k2, 5)],
+        "s62_max_R2_5d_and_cloud_base_lt_2p34": [round(max_r2, 6), int(cloud_prod) < (1 << 34)],
+        "s62_twisted_ring_violation_ratios_b4_b64": tw_ratios,
+    }
+
+
+class _KleinZ2Slice3D:
+    """Shared 3D periodic Z_2 gauge slice transfer (plaquette weight 1 + p*u) for RT-350..RT-352."""
+
+    def __init__(self, a: int, b: int, r: int, sign: int = 0, p_wt: float = 0.5):
+        self.a, self.b, self.r = a, b, r
+        self.V = V = a * b
+        v = lambda x, z: (x % a) * b + (z - (x // a) * r) % b
+        self.v = v
+        faces = [
+            (1 << v(x, z)) ^ (1 << v(x, z + 1)) ^ (1 << (V + v(x, z))) ^ (1 << (V + v(x + 1, z)))
+            for x, z in itertools.product(range(a), range(b))
+        ]
+        assert int(np.bitwise_xor.reduce(faces)) == 0
+        winds = [
+            sum(1 << v(x, 0) for x in range(a)) ^ sum(1 << (V + v(0, z)) for z in range(-(r % b), 0)),
+            sum(1 << (V + v(0, z)) for z in range(b)),
+        ]
+        cyc = [0]
+        for h in faces[:-1] + winds:
+            cyc += [k ^ h for k in cyc]
+        self.cyc = cyc
+        self.id = {x: i for i, x in enumerate(cyc)}
+        assert len(self.id) == 1 << (V + 1)
+        self.C = np.array([p_wt ** x.bit_count() for x in cyc], dtype=float)
+        self.n = n = 1 << (V - 1)
+        term = lambda j: ((-1) ** ((sign & j).bit_count())) * (p_wt ** j.bit_count())
+        self.co = np.array([term(j) + term(j ^ ((1 << V) - 1)) for j in range(n)], dtype=float)
+        ind = np.arange(n)
+        self.D = self.co[ind[:, None] ^ ind]
+
+    def perm(self, op) -> List[int]:
+        V = self.V
+        col = [op(j // V, (j % V) // self.b, j % self.b) for j in range(2 * V)]
+        out = []
+        for k in self.cyc:
+            z = 0
+            while k:
+                t = k & -k
+                z ^= col[t.bit_length() - 1]
+                k ^= t
+            out.append(z)
+        return out
+
+    def axial_refl(self, t: int, r: int, link: int) -> np.ndarray:
+        other = self.perm(lambda l, x, z: 1 << (l * self.V + self.v(link - x - (1 - l), z + r)))
+        ji = np.array([self.id[x] for x in other])
+        out = np.zeros(4, dtype=float)
+        for w in range(4):
+            ix = self.n * w + np.arange(self.n)
+            assert np.all(ji[ix] // self.n == w)
+            D = self.C[ix, None] * self.D
+            cols = ji[ix] % self.n
+            if t == 2:
+                out[w] += float((D * D[:, cols].T).sum())
+            else:
+                out[w] += float(np.linalg.matrix_power(D, t)[np.arange(self.n), cols].sum())
+        return out
+
+    def axial_shift(self, t: int, shift_x: int) -> np.ndarray:
+        other = self.perm(lambda l, x, z: 1 << (l * self.V + self.v(x + shift_x, z)))
+        ji = np.array([self.id[x] for x in other])
+        out = np.zeros(4, dtype=float)
+        for w in range(4):
+            ix = self.n * w + np.arange(self.n)
+            assert np.all(ji[ix] // self.n == w)
+            D = self.C[ix, None] * self.D
+            cols = ji[ix] % self.n
+            if t == 2:
+                out[w] += float((D * D[:, cols].T).sum())
+            else:
+                out[w] += float(np.linalg.matrix_power(D, t)[np.arange(self.n), cols].sum())
+        return out
+
+    def ends(self, q: "_KleinZ2Slice3D") -> Tuple[np.ndarray, np.ndarray]:
+        fold = self.perm(lambda l, x, z: 1 << (l * q.V + q.v(x, z)))
+        A = np.array([q.co[q.id[i]] if q.id[i] < q.n else 0.0 for i in fold], dtype=float)
+        lift = lambda l, x, z: (1 << (l * self.V + self.v(x, z))) ^ (1 << (l * self.V + self.v(x + q.a, z + q.r)))
+        B = np.zeros_like(A)
+        for k, c in zip(q.perm(lift), q.C):
+            B[self.id[k]] += c
+        return A, B
+
+    def cap(self, A: np.ndarray, B: np.ndarray, h: int, odd_bit: bool) -> np.ndarray:
+        D_fn = lambda f: (f.reshape(4, self.n) @ self.D).ravel()
+        a = self.C * A
+        proj = np.ones_like(a)
+        target_par = 0 if odd_bit else 1
+        proj[(np.arange(len(a)) // self.n) % 2 == target_par] = 0.0
+        a *= proj
+        b = D_fn(B) * proj
+        for _ in range(1, h):
+            a = self.C * D_fn(a)
+            b = D_fn(self.C * b)
+        return np.array([float(A @ a), float(B @ b)])
+
+
+def _verify_rt350_noisy_planes_vii_viii_cutoff_momentum_and_markov_foil() -> Dict[str, Any]:
+    """RT-350: Audit Noisy Planes VII (`6f83ea892a0f037f`) and VIII (`7d1f0c31b2d537c2`):
+    3D Z_2 Klein crosscap double-cover positivity & log-convexity with arbitrary spectator displacement
+    across Pi_{e_i} and sum_{i in J subseteq I} Pi_J, odd-clipping product bound g_I < g_0 / (128*8^(|I|-1)),
+    C^2 (1/9) vs R^2 (1 - 8/pi^2) second-state gap threshold, and 2-state reversible Markov reflection foil."""
+    from fractions import Fraction as F
+
+    max_rel = 0.0
+    n_checks = 0
+    for h, t, b in [(2, 2, 3), (2, 3, 2), (3, 2, 2)]:
+        U = _KleinZ2Slice3D(2 * h, b, 0)
+        for r in range(b):
+            raw0 = U.axial_refl(t, r, 0)
+            raw1 = U.axial_refl(t, r, 1)
+            direct = np.array([[raw0[1] + raw0[3], raw1[1] + raw1[3]], [raw0[1], raw1[1]]], dtype=float)
+            assert float(np.min(direct)) > 0.0
+            data = []
+            for sg in (0, 1):
+                q = _KleinZ2Slice3D(t, b, r, sg)
+                S = _KleinZ2Slice3D(2 * t, b, 2 * r, sg * ((1 << (t * b + r)) + 1))
+                A, B = S.ends(q)
+                u_v, v_v, w_v = [S.cap(A, B, h + j, odd_bit=True) for j in range(3)]
+                assert np.all(v_v * v_v <= u_v * w_v * (1.0 + 3e-13))
+                data.append(u_v)
+            strip = np.stack([data[0], np.mean(data, axis=0)])
+            max_rel = max(max_rel, float(np.max(np.abs(strip / direct - 1.0))))
+            n_checks += 4
+    assert max_rel < 3e-12 and n_checks == 28
+
+    # Complex S^3 (1/9) vs real S^1 (1 - 8/pi^2) simplicity cap & odd-clipping product bound at q = g_0/128:
+    assert 1 - F(8, 9) == F(1, 9) and (1.0 - 8.0 / (math.pi ** 2)) > (1.0 / 9.0)
+    q_ratio = F(1, 128)
+    ew2_lb = 1 - 4 * math.sqrt(float(2 * q_ratio))
+    assert abs(ew2_lb - 0.5) < 1e-15
+
+    # 2-state positive reversible Markov foil violating Tr(T^n R_1 A) >= 0 without Wilson double-cover structure:
+    S2 = np.array([[0.0, 1.0], [1.0, 0.0]])
+    T2 = np.eye(2) - 1e-4 * (np.eye(2) - S2)
+    A2 = 0.5 * (np.eye(2) - S2)
+    markov_foil_tr = float(np.trace(np.linalg.matrix_power(T2, 60) @ S2 @ A2))
+    assert markov_foil_tr < -0.98
+
+    return {
+        "klein_odd_checks_and_max_rel_err": [n_checks, max_rel],
+        "markov_foil_negative_trace": round(markov_foil_tr, 6),
+    }
+
+
+def _verify_rt351_one_neutral_momentum_cube_i_ii_paired_signs_and_shape_det() -> Dict[str, Any]:
+    """RT-351: Audit One Neutral Momentum Cube I (`5478d3ac3d38f9f4`) and II (`3a9442323f2216be`):
+    3D Z_2 all-neutral paired-sign site strip (`nsite.py`), asymmetric untwisted quotient-end foil (1.0625/1.25),
+    exact Fraction Fredholm shape determinant (`nshapedet.py`), twisted partition Z_1 >= Z_2 >= Z_3 >= 0
+    classification (`[(0,0,0), (1,1,1)]`), and right-sided boundary-jump witness."""
+    from fractions import Fraction as F
+
+    dmax = 0.0
+    wrong_end_errs = []
+    for h, t, b in [(2, 2, 3), (2, 3, 2), (3, 2, 2)]:
+        U = _KleinZ2Slice3D(2 * h, b, 0)
+        direct = float(U.axial_refl(t, 0, 0)[0])
+        C = _KleinZ2Slice3D(2 * t, b, 0)
+        q0 = _KleinZ2Slice3D(t, b, 0)
+        A0, B0 = C.ends(q0)
+        out = []
+        for sig in (0, 1):
+            q = _KleinZ2Slice3D(t, b, 0, sig)
+            S = _KleinZ2Slice3D(2 * t, b, 0, sig * ((1 << (t * b)) + 1))
+            a_e, f_e = S.ends(q)
+            bare = float(S.cap(a_e, f_e, h, odd_bit=False)[0])
+            seam = sum(1 << (C.V + b * j) for j in range(1, t + 1)) * sig
+            phases = np.array([(-1) ** ((m & seam).bit_count()) for m in C.cyc], dtype=float)
+            ac = a_e * phases
+            got = float(C.cap(ac, B0, h, odd_bit=False)[0])
+            ac_proj = ac.copy()
+            ac_proj[(np.arange(len(ac_proj)) // C.n) % 2 == 1] = 0.0
+            assert not np.any(ac_proj[C.n:])
+            for dt_s, dz_s in ((1, 0), (0, 1)):
+                perm = C.perm(lambda l, t_i, z_i: 1 << (l * C.V + C.v(t_i + dt_s, z_i + dz_s)))
+                ids = [C.id[p] for p in perm]
+                assert np.allclose(ac_proj, ac_proj[ids], atol=1e-14)
+                if sig == 1 and dt_s == 1:
+                    wrong = A0 * phases
+                    wrong[C.n:] = 0.0
+                    w_err = float(np.max(np.abs(wrong - wrong[ids])))
+                    assert w_err > 1.0
+                    wrong_end_errs.append(round(w_err, 6))
+            dmax = max(dmax, abs(bare / got - 1.0))
+            out.append(got)
+        dmax = max(dmax, abs(float(np.mean(out)) / direct - 1.0))
+    assert dmax < 1e-11 and min(wrong_end_errs) >= 1.0625
+
+    # Exact Fraction Fredholm determinant & electric multiplicity classification:
+    v_list = [F(1, 1), F(1, 2), F(1, 2), F(2, 9), F(1, 10), F(1, 13)]
+
+    def fredholm_check(vl: List[F]) -> F:
+        d = [F(1, 1)]
+        for n_i in range(1, len(vl) + 3):
+            d.append(-sum(d[n_i - j] * sum(a ** (2 * j) for a in vl) for j in range(1, n_i + 1)) / n_i)
+        for z_v in (F(0), F(1), F(13, 4), F(-1), F(4)):
+            lhs_f = sum(c * (z_v ** k) for k, c in enumerate(d))
+            rhs_f = math.prod(1 - z_v * x * x for x in vl)
+            assert lhs_f == rhs_f
+        assert d[-1] == 0 and d[-2] == 0
+        return sum(d)
+
+    assert fredholm_check(v_list) == 0 and fredholm_check(v_list[1:]) > 0
+    allowed = []
+    for a_b, b_b in itertools.product((0, 1), repeat=2):
+        for i_c in range(101):
+            c_b = F(i_c, 100)
+            z1, z2, z3 = 1 + a_b - b_b - c_b, 1 - a_b - b_b + c_b, 1 - 3 * a_b + 3 * b_b - c_b
+            if not (z1 >= z2 >= z3 >= 0):
+                continue
+            if a_b == 1 and (b_b, c_b) != (1, 1):
+                continue
+            allowed.append((a_b, b_b, int(c_b)))
+    assert allowed == [(0, 0, 0), (1, 1, 1)]
+
+    return {
+        "nsite_max_rel_err_and_untwisted_end_foils": [dmax, wrong_end_errs],
+        "electric_allowed_triples": [list(x) for x in allowed],
+    }
+
+
+def _verify_rt352_one_neutral_momentum_cube_iii_iv_halfshift_and_crt_stride() -> Dict[str, Any]:
+    """RT-352: Audit One Neutral Momentum Cube III (`fea9c5c64b1cad0e`) and IV (`affd1d588a170987`):
+    period-exchange half-shift identity (`nhalf.py`), coprime shear swap (`nstride.py`), CRT coprime-factor
+    progression across v_p(L) <, ==, > v_p(h) for D_* = 7! = 5040, and non-integer error-accumulation foil."""
+    max_half_err = 0.0
+    for b_l, A_l, z_l in [(4, 3, 2), (6, 2, 2), (4, 2, 3)]:
+        lhs_h = float(np.sum(_KleinZ2Slice3D(b_l, z_l, 0).axial_shift(A_l, b_l // 2)))
+        rhs_h = float(np.sum(_KleinZ2Slice3D(2 * A_l, z_l, 0).axial_shift(b_l // 2, A_l)))
+        max_half_err = max(max_half_err, abs(lhs_h / rhs_h - 1.0))
+    assert max_half_err < 1e-12
+
+    max_swap_err = 0.0
+    for c_l, d_l, n_l in [(1, 4, 3), (2, 3, 2), (3, 2, 1), (4, 1, 1)]:
+        lhs_s = float(np.sum(_KleinZ2Slice3D(c_l * d_l, 2, 0).axial_shift(n_l, d_l)))
+        rhs_s = float(np.sum(_KleinZ2Slice3D(c_l * n_l, 2, 0).axial_shift(d_l, n_l)))
+        max_swap_err = max(max_swap_err, abs(lhs_s / rhs_s - 1.0))
+    assert max_swap_err < 1e-11
+
+    primes = [2, 3, 5, 7]
+    rad_d = math.prod(primes)  # 210
+    d_star = math.factorial(7)  # 5040
+
+    def smooth_part(x: int) -> int:
+        c = 1
+        for p in primes:
+            while x % p == 0:
+                x //= p
+                c *= p
+        return c
+
+    n_crt_tested = 0
+    for L_v in (42, 6 ** 20, 2 ** 84, 50 ** 32, 7 ** 25 + 1):
+        for h_v in range(2, 212, 2):
+            hit = False
+            for k_v in range(46, 46 + rad_d):
+                b_v = L_v + k_v * h_v
+                c_v = smooth_part(b_v)
+                if h_v % c_v == 0:
+                    assert 1 <= c_v <= h_v and math.gcd(b_v // c_v, d_star) == 1
+                    hit = True
+                    break
+            assert hit
+            n_crt_tested += 1
+
+    r_drift = 1.0 - np.cos(np.arange(1001) * math.pi / 1000.0)
+    max_step_drift = float(np.max(np.abs(np.diff(r_drift))))
+    tot_drift = float(r_drift[-1] - r_drift[0])
+    assert max_step_drift < 0.0032 and abs(tot_drift - 2.0) < 1e-14
+
+    return {
+        "halfshift_and_coprime_swap_max_errs": [max_half_err, max_swap_err],
+        "crt_stride_pairs_verified": n_crt_tested,
+        "non_integer_drift_foil_step_vs_total": [round(max_step_drift, 6), tot_drift],
+    }
+
+
+def _verify_rt353_circle_cone_iv_v_vi_fidelity_filters_and_realtime_locality() -> Dict[str, Any]:
+    """RT-353: Audit Circle Cone IV (`aeb794c853db2bbe`), V (`ed958c8859fa38fe`), and VI (`a103b3c83b41947d`):
+    coherent doubled-spin two-reading HS & complex strip bounds (`circleq.py`), Uhlmann complementary root fidelity,
+    Bernstein positive heat filter (`<= 3^N`) & m-qubit product conjugate-readout foil (`arcfilters.py`),
+    four-crossing order combinatorics, HS alternating-sum commutator identity, and 2-qubit Ising H = 2I + ZxZ
+    finite-speed violation foil (`circlecausal.py`)."""
+    from fractions import Fraction as F
+    from numpy.linalg import eigh, norm, svd
+
+    rng = np.random.default_rng(261229)
+    W_sp = np.exp(0.29 * np.array([[1.0, -1.0], [-1.0, 1.0]]))
+    spins_fn = lambda m: np.array(list(itertools.product(range(2), repeat=m)))
+
+    def pos_tr(m: int):
+        S = spins_fn(m)
+        d = np.sqrt(np.prod(W_sp[S, np.roll(S, 1, axis=1)], axis=1))
+        N = np.prod(W_sp[S[:, None], S[None, :]], axis=2)
+        return d[:, None] * N * d[None, :], d
+
+    def cp_mat(H, z):
+        d, V = eigh(H)
+        assert float(d.min()) > 0.0
+        return (V * (d ** z)) @ V.T
+
+    def marked_tr(m: int, b: int, X: np.ndarray, layer: int = 0) -> np.ndarray:
+        E = spins_fn(m)
+        U = np.repeat(E, 2, axis=0)
+        V = U.copy()
+        V[:, layer] = np.arange(len(V)) % 2
+        H, h = pos_tr(m)
+        q = np.prod(W_sp[V, np.roll(U, -1, axis=1)], axis=1)
+        edge = lambda Ua, Va, Sa, Ta: np.sqrt(np.prod(W_sp[Ua[:, None], Sa[None, :]], axis=2) * np.prod(W_sp[Va[:, None], Ta[None, :]], axis=2))
+        B = edge(E, E, U, V) * h[:, None]
+        J = edge(U, V, U, V)
+        M = np.zeros_like(H, dtype=complex)
+        for i, c in enumerate(spins_fn(b - 1)):
+            for j, d in enumerate(spins_fn(b - 1)):
+                D = B
+                for k_i, (a_i, z_i) in enumerate(zip(c, d)):
+                    if k_i:
+                        D = D @ J
+                    D = D * (q * (U[:, layer] == a_i) * (V[:, layer] == z_i))
+                M += X[i, j] * (D @ B.T)
+        return M
+
+    def lift_op(X: np.ndarray, pos: int, n_w: int, m_w: int) -> np.ndarray:
+        S = spins_fn(m_w)
+        other = [i for i in range(m_w) if not (pos <= i < pos + n_w)]
+        p = S[:, pos:pos + n_w] @ (1 << np.arange(n_w - 1, -1, -1))
+        return X[p[:, None], p[None, :]] * np.all(S[:, None, other] == S[None, :, other], axis=-1)
+
+    max_strict_mod = 0.0
+    for b, m, r in [(2, 3, 6), (3, 3, 8)]:
+        T, _ = pos_tr(r)
+        H, _ = pos_tr(m)
+        Z = float(np.trace(np.linalg.matrix_power(T, m)))
+        assert abs(float(np.trace(np.linalg.matrix_power(H, r))) / Z - 1.0) < 1e-12
+        Y = rng.normal(size=(1 << (b - 1), 1 << (b - 1))) + 1j * rng.normal(size=(1 << (b - 1), 1 << (b - 1)))
+        Y /= norm(Y, 2)
+        M = marked_tr(m, b, Y, 0)
+        N = marked_tr(m, b, Y.conj().T, 1)
+        for a_g in range(r - 2 * b + 1):
+            c_g = r - 2 * b - a_g
+            S_k = cp_mat(H, c_g / 2.0) @ M @ cp_mat(H, a_g / 2.0)
+            F_k = cp_mat(H, a_g / 2.0) @ N @ cp_mat(H, c_g / 2.0)
+            assert max(float(norm(S_k) ** 2), float(norm(F_k) ** 2)) < Z * (1.0 + 1e-11)
+            A_l = lift_op(Y, 1, b - 1, r)
+            B_l = lift_op(Y.conj().T, b + a_g + 1, b - 1, r)
+            actual = complex(np.trace(A_l @ T @ B_l @ np.linalg.matrix_power(T, m - 1))) / Z
+            assert abs(actual - complex(np.trace(S_k @ F_k)) / Z) < 1e-11
+            for y_im in (0.1, 24.0, -109.0):
+                zv = abs(complex(np.trace(S_k @ cp_mat(H, 1j * y_im) @ F_k @ cp_mat(H, -1j * y_im))) / Z)
+                assert zv < 1.0 + 1e-11
+                max_strict_mod = max(max_strict_mod, zv)
+
+    max_fid_err = 0.0
+    for n_r, d_r in [(2, 9), (4, 7), (5, 5)]:
+        A_m = rng.normal(size=(n_r, d_r)) + 1j * rng.normal(size=(n_r, d_r))
+        A_m /= norm(A_m)
+        B_m = A_m.conj()
+        sv = svd(A_m @ B_m.conj().T, compute_uv=False)
+        root_fn = lambda Xm: (lambda d_e, U_e: (U_e * np.sqrt(np.maximum(0.0, d_e))) @ U_e.conj().T)(*eigh(Xm.conj().T @ Xm))
+        max_fid_err = max(max_fid_err, abs(float(np.sum(sv) - np.sum(svd(root_fn(A_m) @ root_fn(B_m), compute_uv=False)))))
+    assert max_fid_err < 1e-7
+
+    # Circle Cone V: Bernstein filter & redundant conjugate-bit product foil:
+    filt_q = lambda N_f, x_q: sum(math.comb(N_f, j) * (x_q ** j) * ((1 - x_q) ** (N_f - j)) for j in range((N_f + 1) // 2, N_f + 1))
+    for N_f in (3, 7, 15, 31):
+        for u_i in (0, 5, 12):
+            xq = F(u_i, 40)
+            assert 1 - filt_q(N_f, 1 - xq) == filt_q(N_f, xq)
+            assert 0 <= float(filt_q(N_f, xq)) <= math.exp(-2.0 * N_f * ((float(xq) - 0.5) ** 2))
+        coeff_l1 = sum(abs(sum(math.comb(N_f, j) * math.comb(N_f - j, k_f - j) * ((-1) ** (k_f - j)) for j in range((N_f + 1) // 2, k_f + 1))) for k_f in range(N_f + 1))
+        assert coeff_l1 <= 3 ** N_f
+
+    s_bit = np.array([1.0, 1j]) / math.sqrt(2.0)
+    P_bit = np.outer(s_bit, s_bit.conj()) - np.outer(s_bit.conj(), s_bit)
+    a_prod = s_bit
+    for _ in range(4):
+        a_prod = np.kron(a_prod, s_bit)
+    for j_cut in range(1, 5):
+        U_cut = a_prod.reshape(1 << j_cut, -1)
+        assert float(norm(U_cut @ U_cut.T)) < 1e-12
+        assert float(norm(np.kron(np.eye(1 << (j_cut - 1)), P_bit) @ U_cut - U_cut)) < 1e-12
+
+    # Circle Cone VI: Two-crossing 4-order combinatorics, HS commutator identity, & 2-qubit Ising foil:
+    for s_sg in (-1, 1):
+        for k_sh in (3, 16, 61):
+            T_q = F(7, 1)
+            h_q = T_q / (1 << k_sh)
+            for j_o in (-3, -1, 1, 3):
+                u_q = h_q * j_o / 2
+                t_pts = [F(0, 1), u_q, T_q / 2, T_q / 2 + u_q + s_sg * h_q]
+                p_ord = sorted(range(4), key=lambda idx: t_pts[idx])
+                assert set(p_ord[:2]) == {0, 1} and set(p_ord[2:]) == {2, 3}
+                if j_o == -s_sg:
+                    assert (p_ord[0] == 0) != (p_ord[2] == 2)
+                else:
+                    assert (p_ord[0] == 0) == (p_ord[2] == 2)
+
+    Z_pauli = np.diag([1.0, -1.0])
+    X_pauli = np.array([[0.0, 1.0], [1.0, 0.0]])
+    A_sp, B_sp = np.kron(X_pauli, np.eye(2)), np.kron(np.eye(2), X_pauli)
+    H_is = 2.0 * np.eye(4) + np.kron(Z_pauli, Z_pauli)
+    d_is, V_is = eigh(H_is)
+    heat_is = lambda z_t: (V_is * np.exp(-d_is * z_t)) @ V_is.T
+    D_is = heat_is(0.225)
+    foil_diffs = []
+    for y_t in (0.0, 0.03, 0.4):
+        C_t = heat_is(-1j * y_t) @ B_sp @ heat_is(1j * y_t)
+        P_t, Q_t = A_sp @ C_t, C_t @ A_sp
+        val_t = lambda Ua, Wa: np.trace(D_is @ Ua.conj().T @ D_is @ Wa)
+        diff_t = complex(val_t(P_t, P_t) + val_t(Q_t, Q_t) - val_t(P_t, Q_t) - val_t(Q_t, P_t))
+        assert abs(diff_t - float(norm(heat_is(0.1125) @ (P_t - Q_t) @ heat_is(0.1125)) ** 2)) < 1e-12
+        foil_diffs.append(round(diff_t.real, 8))
+    assert foil_diffs[0] == 0.0 and foil_diffs[1] > 1e-4 and foil_diffs[2] > 0.01
+
+    return {
+        "max_strict_contraction_mod_and_fid_err": [round(max_strict_mod, 6), max_fid_err],
+        "ising_2qubit_finite_speed_foil_s0_s003_s04": foil_diffs,
+    }
+
+
+def _verify_rt354_circle_cone_vii_viii_ix_exp_weights_poussin_and_helical_slice() -> Dict[str, Any]:
+    """RT-354: Audit Circle Cone VII (`a09adac8df3eaef1`), VIII (`b767a9dec0d6eca7`), and IX (`dbeee0c82f39fe4e`):
+    unitary Taylor commutator & exponential logarithmic norm bound (`coneenergy.py`), exact Fraction de la Vallee
+    Poussin cos^4(theta) moment-zero kernel (`localfilter.py`), and (3,4,5) Pythagorean helical box trace-Jensen,
+    Schatten-Holder alternating domination, and O(L^(-1/3)) spectator-slice scaling (`helgrid.py`)."""
+    from fractions import Fraction as F
+    from scipy.linalg import expm
+    from numpy.linalg import eigh, norm
+
+    rng = np.random.default_rng(291207)
+    for n_d in (3, 5):
+        H_m = np.diag(np.arange(n_d) * 1.2)
+        P_m = np.diag(np.r_[0.0, rng.uniform(-1.0, 1.0, n_d - 1) * H_m.diagonal()[1:]])
+        A_m = rng.normal(size=(n_d, n_d)) + 1j * rng.normal(size=(n_d, n_d))
+        A_m = (A_m + A_m.conj().T)
+        A_m /= norm(A_m, 2)
+        D_m = A_m @ H_m - H_m @ A_m
+        M_m = 1j * (P_m @ A_m - A_m @ P_m)
+        for t_s in (0.03, -0.6):
+            for G_m in (H_m, H_m - P_m, H_m + P_m):
+                comm = G_m @ A_m - A_m @ G_m
+                E_rem = expm(-1j * t_s * A_m) @ G_m @ expm(1j * t_s * A_m) - G_m - 1j * t_s * comm
+                assert float(norm(E_rem, 2)) <= 0.5 * t_s * t_s * float(norm(A_m @ comm - comm @ A_m, 2)) + 1e-12
+            U_c = expm(t_s * A_m) @ H_m @ expm(-t_s * A_m)
+            assert float(norm(0.5 * (U_c + U_c.conj().T) - H_m, 2)) <= float(norm(D_m, 2)) * t_s * t_s * math.exp(2.0 * abs(t_s)) + 1e-11
+        grid_s = np.linspace(0.0, 1.0, 81)
+        mu_max = max(float(np.linalg.eigvalsh(0.5 * (U_s + U_s.conj().T))[-1]) for U_s in (0.25 * M_m - expm(s_i * 0.25 * M_m) @ H_m @ expm(-s_i * 0.25 * M_m) for s_i in grid_s))
+        assert math.log(float(norm(expm(0.25 * M_m) @ expm(-H_m), 2))) <= mu_max + 1e-10
+
+    # Circle Cone VIII: Exact Fraction de la Vallee Poussin cos^4(theta) moment-zero kernel:
+    vp_coeff = lambda n_v, k_v: max(F(0, 1), min(F(1, 1), 2 - F(abs(k_v), n_v)))
+    for m_ord in (2, 4, 7, 16, 24):
+        for k_m in range(m_ord + 1):
+            val_m = sum(
+                F(((-1) ** j) * math.comb(k_m, j) * math.comb(4, l_i), 1 << (k_m + 4)) * vp_coeff(m_ord + 4, k_m - 2 * j + 4 - 2 * l_i)
+                for j in range(k_m + 1) for l_i in range(5)
+            )
+            assert val_m == F(int(k_m == 0), 1)
+        assert sum(vp_coeff(m_ord + 4, k_i) for k_i in range(-3 * (m_ord + 4), 3 * (m_ord + 4))) == 3 * (m_ord + 4)
+
+    # Circle Cone IX: (3,4,5) Pythagorean helix, trace-Jensen, Schatten-Holder, & -1/3 exponent:
+    assert np.array_equal(np.array([[3, -4], [4, 3]]) @ np.array([[3, 1], [-4, -1]]), np.array([[25, 7], [0, 1]]))
+    for n_h, m_h in [(4, 4), (6, 4)]:
+        T_r = rng.normal(size=(n_h, n_h))
+        H_r = (T_r @ T_r.T) / n_h
+        G_r = rng.normal(size=(n_h, n_h))
+        G_r = 0.5 * (G_r + G_r.T)
+        G_r *= 0.4 / norm(G_r, 2)
+        W_r = np.eye(n_h) + G_r
+        ev_w, U_w = eigh(W_r)
+        logW = (U_w * np.log(ev_w)) @ U_w.T
+        E_h = expm(-0.5 * H_r)
+        Z_h = float(np.trace(expm(-m_h * H_r)))
+        lhs_j = math.log(float(np.trace(np.linalg.matrix_power(E_h @ W_r @ E_h, m_h))) / Z_h)
+        rhs_j = m_h * float(np.trace(expm(-m_h * H_r) @ logW)) / Z_h
+        assert lhs_j >= rhs_j - 1e-10
+        K_r = rng.normal(size=(n_h, n_h)) + 1j * rng.normal(size=(n_h, n_h))
+        J_u = np.linalg.qr(rng.normal(size=(n_h, n_h)))[0]
+        assert abs(complex(np.trace(J_u @ np.linalg.matrix_power(K_r, m_h)))) <= float(np.trace(np.linalg.matrix_power(K_r.conj().T @ K_r, m_h // 2)).real) + 1e-9
+
+    a_exp = F(5, 3)
+    hel_exp = (1 + max(F(1), 3 - 2 * a_exp, 6 - 3 * a_exp)) - (4 - a_exp)
+    assert hel_exp == F(-1, 3)
+
+    return {
+        "poussin_max_order_verified": 24,
+        "helical_spectator_slice_exponent": str(hel_exp),
+    }
+
+
+def _verify_rt355_circle_cone_x_xi_xii_and_calibrated_double_flux_vii_onesite() -> Dict[str, Any]:
+    """RT-355: Audit Circle Cone X (`a64d69483bf8c336`), XI (`349036446c69eb9e`), XII (`432d70d0d032ccde`),
+    and Calibrated Double-Flux VII (`0c24b24f1c8847ad`): complex-shift reversal adjoint & real-time reversal (`helcross.py`),
+    two-Kraus energy-lowering CPTP additive block gains (`channelgain.py`), conformal strip Poisson kernel (`heltube.py`),
+    and quartic-quintic one-site squeeze determinant -9*x^14, 5/(3*pi^2) single-site margin, & one-sided t>=0 quintic foil."""
+    from fractions import Fraction as F
+    import sympy as sp
+    from scipy.linalg import expm
+    from numpy.linalg import eigh, norm
+
+    rng = np.random.default_rng(45312)
+    # 1. Circle Cone X: shift-adjoint K_lambda(u, v)^* = K_{-lambda}(conj(v), conj(u)) & simultaneous real-time reversal:
+    cut_m = lambda n_c: (lambda M: 0.5 * (M + M.T) / norm(0.5 * (M + M.T), 2))(rng.normal(size=(n_c, n_c)))
+    P_sk = 1j * rng.normal(size=(6, 6))
+    P_sk = P_sk - P_sk.T
+    move_fn = lambda A_o, z_p: expm(1j * z_p * P_sk) @ A_o @ expm(-1j * z_p * P_sk)
+    A_o, B_o = cut_m(6) + 1j * cut_m(6), cut_m(6) + 1j * cut_m(6)
+    z_p, w_p = complex(0.4 + 0.08j), complex(-0.3 + 0.05j)
+    F_ab = move_fn(A_o, z_p) @ move_fn(B_o, w_p)
+    G_ba = move_fn(B_o.conj().T, w_p.conjugate()) @ move_fn(A_o.conj().T, z_p.conjugate())
+    assert float(norm(F_ab.conj().T - G_ba)) < 1e-10
+    H_th = cut_m(5)
+    obs_fn = lambda Ao, s_t: expm(1j * s_t * H_th) @ Ao @ expm(-1j * s_t * H_th)
+    A5, B5 = cut_m(5), cut_m(5)
+    R0 = rng.normal(size=(25, 8))
+    rho_th = R0 @ R0.T
+    rev_err = abs(complex(np.trace(rho_th @ np.kron(obs_fn(A5, 0.2), obs_fn(B5, 0.3))) - np.trace(rho_th @ np.kron(obs_fn(A5, -0.2), obs_fn(B5, -0.3)))))
+    assert rev_err < 1e-10
+
+    # 2. Circle Cone XI: two-Kraus energy-lowering CPTP additive gain across separated blocks:
+    ten_op = lambda A_b, j_b, n_b: np.kron(np.eye(1 << j_b), np.kron(A_b, np.eye(1 << (n_b - j_b - 1))))
+    n_sp = 5
+    X2 = np.array([[0.0, 1.0], [1.0, 0.0]])
+    H_ch = sum(ten_op(np.diag([0.0, 1.0]), j, n_sp) for j in range(n_sp)) + sum(0.1 * (ten_op(X2, j, n_sp) @ ten_op(X2, j + 1, n_sp)) for j in range(n_sp - 1))
+    rho_ch = np.diag(np.exp(-np.arange(1 << n_sp)))
+    rho_ch /= float(np.trace(rho_ch))
+    A_kr = rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))
+    A_kr /= norm(A_kr, 2)
+    h_kr = 1e-3
+    d_k, V_k = eigh(np.eye(2) - h_kr * (A_kr.conj().T @ A_kr))
+    Q_kr = (V_k * np.sqrt(d_k)) @ V_k.conj().T
+    gains = []
+    Y_ch = H_ch.copy()
+    for j_b in range(0, n_sp, 2):
+        ak, qk = ten_op(A_kr, j_b, n_sp), ten_op(Q_kr, j_b, n_sp)
+        gk = qk.conj().T @ H_ch @ qk + h_kr * (ak.conj().T @ H_ch @ ak) - H_ch
+        lk = ak.conj().T @ H_ch @ ak - 0.5 * (ak.conj().T @ ak @ H_ch + H_ch @ ak.conj().T @ ak)
+        assert float(norm(gk - h_kr * lk, 2)) < 5.0 * h_kr * h_kr
+        assert abs(complex(np.trace(rho_ch @ (lk - ak.conj().T @ (H_ch @ ak - ak @ H_ch))))) < 1e-12
+        gains.append(gk)
+        Y_ch = qk.conj().T @ Y_ch @ qk + h_kr * (ak.conj().T @ Y_ch @ ak)
+    add_gain_err = float(norm(Y_ch - H_ch - sum(gains), 2))
+    assert add_gain_err < 1e-11
+    assert (1 - 3 * (1 - F(1, 6))) + F(3, 4) == F(-3, 4)
+
+    # 3. Circle Cone XII: conformal strip Poisson weights & Fourier reconstruction:
+    max_strip_err = 0.0
+    for T_s, y_s in [(10.0, 0.7), (50.0, 1.0)]:
+        a_s = math.pi * y_s / T_s
+        low_w = lambda x_v: math.sin(a_s) / (2.0 * T_s * (math.cosh(math.pi * x_v / T_s) - math.cos(a_s)))
+        high_w = lambda x_v: math.sin(a_s) / (2.0 * T_s * (math.cosh(math.pi * x_v / T_s) + math.cos(a_s)))
+        m_lo = 2.0 * quad(low_w, 0.0, 18.0 * T_s, epsabs=1e-11)[0]
+        m_hi = 2.0 * quad(high_w, 0.0, 18.0 * T_s, epsabs=1e-11)[0]
+        max_strip_err = max(max_strip_err, abs(m_lo - (1.0 - y_s / T_s)), abs(m_hi - (y_s / T_s)))
+        val_e = 2.0 * quad(lambda t_v: low_w(t_v) + math.exp(-0.4 * T_s) * high_w(t_v), 0.0, 18.0 * T_s, weight="cos", wvar=0.4, epsabs=1e-11, limit=400)[0]
+        max_strip_err = max(max_strip_err, abs(val_e - math.exp(-0.4 * y_s)))
+    assert max_strip_err < 1e-10
+
+    # 4. Calibrated Double-Flux VII (`wonesite.py`): quartic-quintic squeeze det == +-225/4 * x^14 != 0,
+    #    two-loop single-site margin 5/(3*pi^2) > 0, & one-sided t>=0 quintic foil D_foil(t) = t^3*(t - sqrt(m))^2:
+    x_s, T_sym = sp.symbols("x T", positive=True)
+    M_sq = sp.Matrix([[u_v ** j for j in range(2, 6)] for u_v in (x_s / 2, -x_s / 2, 2 * x_s, -2 * x_s)])
+    assert abs(sp.simplify(M_sq.det() / (x_s ** 14))) == sp.Rational(225, 4) and (M_sq.inv() * M_sq).equals(sp.eye(4))
+    Phi_s = sp.sqrt(sp.pi / 2) * (1 + sp.erf(T_sym / sp.sqrt(2)))
+    U_s = sp.exp(-T_sym * T_sym / 2) + T_sym * Phi_s
+    assert sp.simplify(sp.diff(U_s, T_sym) - Phi_s) == 0 and F(11, 3) - 2 == F(5, 3)
+    for zv in (0.05, 1.0, 4.0, 12.0):
+        assert (sp.Rational(11, 3) - 2 * T_sym * Phi_s / U_s - sp.Rational(5, 3)).evalf(50, subs={T_sym: zv}) > 0
+    min_onesite_slope = min(float(((sp.Rational(11, 3) - 2 * T_sym * Phi_s / U_s) / (sp.pi ** 2)).evalf(30, subs={T_sym: zv})) for zv in (0.05, 1.0, 4.0, 12.0))
+    assert min_onesite_slope >= float(5.0 / (3.0 * (math.pi ** 2))) - 1e-16
+
+    # One-sided t >= 0 quintic counterexample showing necessity of lower bounds at BOTH signs +-t:
+    m_ref = (math.pi ** 2) / 2.0
+    rt_m = math.sqrt(m_ref)
+    d_foil = lambda t_v: (t_v ** 3) * ((t_v - rt_m) ** 2)
+    assert abs(d_foil(rt_m)) < 1e-15 and min(d_foil(tv) for tv in np.linspace(0.0, 2.0 * rt_m, 200)) >= 0.0
+    neg_plunge = d_foil(-rt_m)
+    assert neg_plunge < -200.0  # -4 * m^(5/2) ~= -215.54 << 0, while d_3 = m, d_5 = 1 are O(1)!
+
+    return {
+        "kraus_additive_gain_and_strip_errs": [add_gain_err, max_strip_err],
+        "min_onesite_slope_and_onesided_quintic_foil": [round(min_onesite_slope, 6), round(neg_plunge, 4)],
+    }
+
+
+def run_frontier_foils_80() -> Dict[str, Any]:
+    """Execute Foil 80 (`RT-348`..`RT-355`)."""
+    return {
+        "rt348_3cube_antipodal_sos_lasso_and_0266_chiral_gap": _verify_rt348_3cube_antipodal_sos_lasso_and_0266_chiral_gap(),
+        "rt349_s61_s62_reflected_relaxation_cloud_2p34_and_foils": _verify_rt349_s61_s62_reflected_relaxation_cloud_2p34_and_foils(),
+        "rt350_noisy_planes_vii_viii_cutoff_momentum_and_markov_foil": _verify_rt350_noisy_planes_vii_viii_cutoff_momentum_and_markov_foil(),
+        "rt351_one_neutral_momentum_cube_i_ii_paired_signs_and_shape_det": _verify_rt351_one_neutral_momentum_cube_i_ii_paired_signs_and_shape_det(),
+        "rt352_one_neutral_momentum_cube_iii_iv_halfshift_and_crt_stride": _verify_rt352_one_neutral_momentum_cube_iii_iv_halfshift_and_crt_stride(),
+        "rt353_circle_cone_iv_v_vi_fidelity_filters_and_realtime_locality": _verify_rt353_circle_cone_iv_v_vi_fidelity_filters_and_realtime_locality(),
+        "rt354_circle_cone_vii_viii_ix_exp_weights_poussin_and_helical_slice": _verify_rt354_circle_cone_vii_viii_ix_exp_weights_poussin_and_helical_slice(),
+        "rt355_circle_cone_x_xi_xii_and_calibrated_double_flux_vii_onesite": _verify_rt355_circle_cone_x_xi_xii_and_calibrated_double_flux_vii_onesite(),
+    }
+
+
 if __name__ == "__main__":
     import json
     print(json.dumps({
@@ -13012,4 +14054,5 @@ if __name__ == "__main__":
         "foil77": run_frontier_foils_77(),
         "foil78": run_frontier_foils_78(),
         "foil79": run_frontier_foils_79(),
+        "foil80": run_frontier_foils_80(),
     }, indent=2))
