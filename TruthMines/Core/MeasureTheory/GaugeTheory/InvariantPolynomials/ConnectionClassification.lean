@@ -64,7 +64,7 @@ theorem skewExpand_firstJetCurvature4 (J : ConnectionFirstJet (Fin 4) L)
 /-- The Utiyama normal section on the independent antisymmetric
 curvature components. -/
 def normalCurvatureJet4 (F : Curvature4 L) : ConnectionFirstJet (Fin 4) L :=
-  curvatureNormalJet ⟨skewExpand F,skewExpand_swap F⟩
+  curvatureNormalJet ⟨skewExpand F,skewExpand_self F,skewExpand_swap F⟩
 
 theorem normalCurvatureJet4_firstJetCurvature4 (J : ConnectionFirstJet (Fin 4) L) :
     normalCurvatureJet4 (firstJetCurvature4 J) = curvatureNormalJet (formalJetCurvature J) := by
@@ -232,37 +232,21 @@ private theorem normalCurvatureJet4_permute (σ : Equiv.Perm (Fin 4)) (J : Jet4 
         curvaturePart_permuteJet,skewExpand_gt _ h,permuteCurvature]
       rw [skewExpand_swap (curvaturePart J) (σ i) (σ j),neg_neg]
 
-/-- Linear coordinate pullback on first connection jets, with one
-index for the connection coefficient and two for its derivative. -/
+/-- Linear coordinate pullback is the coordinate second-jet
+transformation with zero second derivative. -/
 def linearPullbackFirstJet (Q : Matrix (Fin 4) (Fin 4) ℝ)
-    (J : ConnectionFirstJet (Fin 4) L) : ConnectionFirstJet (Fin 4) L where
-  A i := ∑ a, Q a i • J.A a
-  D i j := ∑ a, ∑ b, (Q a i * Q b j) • J.D a b
+    (J : ConnectionFirstJet (Fin 4) L) : ConnectionFirstJet (Fin 4) L :=
+  coordinatePullbackFirstJet Q (fun _ _ _ ↦ 0) J
 
-/-- Curvature of the genuine connection-jet pullback is exactly
-the two-form pullback, including the nonlinear bracket contribution. -/
+/-- The formal coordinate-jet naturality theorem now specializes to
+the actual two-form pullback used by the polynomial classification. -/
 theorem firstJetCurvature_linearPullback (Q : Matrix (Fin 4) (Fin 4) ℝ)
     (J : ConnectionFirstJet (Fin 4) L) (i j : Fin 4) :
     firstJetCurvature (linearPullbackFirstJet Q J) i j =
       twoFormPullback Q (firstJetCurvature4 J) i j := by
-  have hs : (∑ a, ∑ b, (Q a j * Q b i) • J.D a b) =
-      ∑ a, ∑ b, (Q a i * Q b j) • J.D b a := by
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro a _
-    apply Finset.sum_congr rfl
-    intro b _
-    rw [mul_comm]
-  simp only [firstJetCurvature,linearPullbackFirstJet,twoFormPullback,
-    skewExpand_firstJetCurvature4, sum_lie_sum,smul_lie,lie_smul,smul_smul,
-    smul_add,smul_sub,Finset.sum_add_distrib,Finset.sum_sub_distrib]
-  rw [hs]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro b _
-  rw [mul_comm]
+  rw [linearPullbackFirstJet,firstJetCurvature_coordinatePullback Q _ (fun _ _ _ ↦ rfl),
+    twoFormPullback]
+  simp only [skewExpand_firstJetCurvature4]
 
 @[simp] theorem firstJetCurvature4_orthogonalPullback
     (Q : Matrix.orthogonalGroup (Fin 4) ℝ) (J : ConnectionFirstJet (Fin 4) L) :

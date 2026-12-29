@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.Wegner.LatticeCochains
+public import TruthMines.Core.MeasureTheory.GaugeTheory.Wegner.PlaneAxes
 public import Mathlib.Algebra.Lie.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Basis.Basic

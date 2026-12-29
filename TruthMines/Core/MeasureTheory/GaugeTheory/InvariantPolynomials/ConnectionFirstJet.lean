@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Lie.Basic
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic.Module
 
 /-!
@@ -16,10 +17,11 @@ second jets, the first derivatives η and the symmetric second
 derivatives ζ give the action below, including the half-bracket term
 from the degree-two logarithmic differential.
 
-This is the formal fiber calculation in Kolář--Michor--Slovák,
+This is the set-level formal fiber calculation in Kolář--Michor--Slovák,
 *Natural Operations in Differential Geometry*, §52.1--52.3,
 in particular Proposition 52.3. We prove the orbit and factorization
-statements, not a global theorem about bundles or higher jets.
+statements and residual coordinate/color equivariance, not a global
+theorem about smooth principal bundles or higher jets.
 -/
 
 @[expose] public section
@@ -116,13 +118,13 @@ theorem firstJetCurvature_gaugeFirstJetAct (u : IdentityGaugeSecondJet I L)
     ← lie_skew (u.first j) (u.first i)]
   module
 
-/-- Skew curvature arrays on the coordinate tangent basis. In
-characteristic zero these have zero diagonal as well. -/
+/-- Alternating curvature arrays on the coordinate tangent basis:
+zero diagonal and antisymmetry, even for coefficients of characteristic two. -/
 abbrev AlternatingCurvature (I L : Type*) [AddCommGroup L] :=
-  {F : I → I → L // ∀ i j, F j i = -F i j}
+  {F : I → I → L // (∀ i, F i i = 0) ∧ ∀ i j, F j i = -F i j}
 
 def formalJetCurvature (J : ConnectionFirstJet I L) : AlternatingCurvature I L :=
-  ⟨firstJetCurvature J,firstJetCurvature_skew J⟩
+  ⟨firstJetCurvature J,fun i ↦ by simp [firstJetCurvature],firstJetCurvature_skew J⟩
 
 /-- The normal representative has zero connection coefficient and
 pure antisymmetric first derivative, equal to one half the curvature. -/
@@ -135,7 +137,7 @@ def curvatureNormalJet (F : AlternatingCurvature I L) : ConnectionFirstJet I L w
   apply Subtype.ext
   funext i j
   change (1/2 : ℝ) • F.val i j - (1/2 : ℝ) • F.val j i + ⁅(0:L),0⁆ = F.val i j
-  rw [F.property i j,zero_lie,add_zero]
+  rw [F.property.2 i j,zero_lie,add_zero]
   module
 
 /-- The unique first and symmetric-second logarithmic coefficients
@@ -197,6 +199,143 @@ theorem firstJetInvariant_iff_unique_curvatureFactorization {T : Type*}
     congr 1
     exact (formalJetCurvature_eq_iff_gaugeFirstJetAct J (gaugeFirstJetAct u J)).mpr
       ⟨u,rfl⟩ |>.symm
+
+section Residual
+
+variable [Fintype I]
+
+/-- Coordinate transformation of a first connection jet by a
+coordinate second jet. Q is its first derivative, H its second
+derivative; the latter is symmetric in its two source indices.
+All actual invertible coordinate second jets are included. -/
+def coordinatePullbackFirstJet (Q : Matrix I I ℝ) (H : I → I → I → ℝ)
+    (J : ConnectionFirstJet I L) : ConnectionFirstJet I L where
+  A i := ∑ a, Q a i • J.A a
+  D i j := (∑ a, ∑ b, (Q a i * Q b j) • J.D a b) +
+    ∑ a, H a i j • J.A a
+
+/-- Curvature transforms tensorially under the residual coordinate
+second-jet transformation; the symmetric second-derivative term
+cancels, and the bracket transforms with both first-derivative factors. -/
+theorem firstJetCurvature_coordinatePullback (Q : Matrix I I ℝ)
+    (H : I → I → I → ℝ) (hH : ∀ a i j, H a i j = H a j i)
+    (J : ConnectionFirstJet I L) (i j : I) :
+    firstJetCurvature (coordinatePullbackFirstJet Q H J) i j =
+      ∑ a, ∑ b, (Q a i * Q b j) • firstJetCurvature J a b := by
+  have hs : (∑ a, ∑ b, (Q a j * Q b i) • J.D a b) =
+      ∑ a, ∑ b, (Q a i * Q b j) • J.D b a := by
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro a _
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [mul_comm]
+  have hsym : (∑ a, H a j i • J.A a) = ∑ a, H a i j • J.A a := by
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [hH a j i]
+  have hb : (∑ a, ∑ b, (Q b j * Q a i) • ⁅J.A a,J.A b⁆) =
+      ∑ a, ∑ b, (Q a i * Q b j) • ⁅J.A a,J.A b⁆ := by
+    apply Finset.sum_congr rfl
+    intro a _
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [mul_comm]
+  simp only [firstJetCurvature,coordinatePullbackFirstJet,
+    sum_lie_sum,smul_lie,lie_smul,smul_smul,smul_add,smul_sub,
+    Finset.sum_add_distrib,Finset.sum_sub_distrib]
+  rw [hs,hsym,hb]
+  abel
+
+/-- The induced coordinate action on curvature, independent of the
+second-derivative part. Its explicit formula is proved below. -/
+def formalCoordinateCurvature (Q : Matrix I I ℝ) (F : AlternatingCurvature I L) :
+    AlternatingCurvature I L :=
+  formalJetCurvature (coordinatePullbackFirstJet Q (fun _ _ _ ↦ 0) (curvatureNormalJet F))
+
+theorem formalCoordinateCurvature_apply (Q : Matrix I I ℝ) (F : AlternatingCurvature I L)
+    (i j : I) :
+    (formalCoordinateCurvature Q F).val i j =
+      ∑ a, ∑ b, (Q a i * Q b j) • F.val a b := by
+  change firstJetCurvature (coordinatePullbackFirstJet Q (fun _ _ _ ↦ 0)
+    (curvatureNormalJet F)) i j = _
+  rw [firstJetCurvature_coordinatePullback Q _ (fun _ _ _ ↦ rfl)]
+  have h (a b : I) : firstJetCurvature (curvatureNormalJet F) a b = F.val a b :=
+    congrArg (fun K : AlternatingCurvature I L ↦ K.val a b)
+      (formalJetCurvature_normalJet F)
+  simp_rw [h]
+
+theorem formalJetCurvature_coordinatePullback (Q : Matrix I I ℝ)
+    (H : I → I → I → ℝ) (hH : ∀ a i j, H a i j = H a j i)
+    (J : ConnectionFirstJet I L) :
+    formalJetCurvature (coordinatePullbackFirstJet Q H J) =
+      formalCoordinateCurvature Q (formalJetCurvature J) := by
+  apply Subtype.ext
+  funext i j
+  change firstJetCurvature (coordinatePullbackFirstJet Q H J) i j =
+    (formalCoordinateCurvature Q (formalJetCurvature J)).val i j
+  rw [firstJetCurvature_coordinatePullback Q H hH,formalCoordinateCurvature_apply]
+  rfl
+
+/-- Residual constant gauge transformations act by Lie algebra
+automorphisms (in particular by the adjoint action). -/
+def colorFirstJet (e : L ≃ₗ⁅ℝ⁆ L) (J : ConnectionFirstJet I L) :
+    ConnectionFirstJet I L where
+  A i := e (J.A i)
+  D i j := e (J.D i j)
+
+def colorCurvature (e : L ≃ₗ⁅ℝ⁆ L) (F : AlternatingCurvature I L) :
+    AlternatingCurvature I L :=
+  ⟨fun i j ↦ e (F.val i j),
+    fun i ↦ by
+      change e (F.val i i) = 0
+      rw [F.property.1 i,map_zero],
+    fun i j ↦ by
+      change e (F.val j i) = -e (F.val i j)
+      rw [F.property.2 i j,map_neg]⟩
+
+omit [Fintype I] in
+theorem formalJetCurvature_color (e : L ≃ₗ⁅ℝ⁆ L) (J : ConnectionFirstJet I L) :
+    formalJetCurvature (colorFirstJet e J) = colorCurvature e (formalJetCurvature J) := by
+  apply Subtype.ext
+  funext i j
+  change firstJetCurvature (colorFirstJet e J) i j = e (firstJetCurvature J i j)
+  simp [firstJetCurvature,colorFirstJet,e.map_lie]
+
+/-- Equivariance descends through the curvature factor, in addition
+to the kernel-orbit factorization. The target transformations can be
+those of any residual coordinate and color action. This is the
+set-level formal-coordinate orbit reduction of KMS §28.1 and §52.3;
+no smooth bundle or global gauge action is postulated. -/
+theorem firstJetInvariant_equivariant_curvatureFactorization {T : Type*}
+    (f : ConnectionFirstJet I L → T)
+    (hkernel : ∀ u J, f (gaugeFirstJetAct u J) = f J)
+    (coordinateAction : Matrix I I ℝ → (I → I → I → ℝ) → T → T)
+    (colorAction : (L ≃ₗ⁅ℝ⁆ L) → T → T)
+    (hcoord : ∀ Q H, (∀ a i j, H a i j = H a j i) → ∀ J,
+      f (coordinatePullbackFirstJet Q H J) = coordinateAction Q H (f J))
+    (hcolor : ∀ e J, f (colorFirstJet e J) = colorAction e (f J)) :
+    ∃! g : AlternatingCurvature I L → T,
+      (∀ J, f J = g (formalJetCurvature J)) ∧
+      (∀ Q H, (∀ a i j, H a i j = H a j i) → ∀ F,
+        g (formalCoordinateCurvature Q F) = coordinateAction Q H (g F)) ∧
+      (∀ e F, g (colorCurvature e F) = colorAction e (g F)) := by
+  obtain ⟨g,hg,hu⟩ := (firstJetInvariant_iff_unique_curvatureFactorization f).mp hkernel
+  refine ⟨g,⟨hg,?_,?_⟩,fun g' h' ↦ hu g' h'.1⟩
+  · intro Q H hH F
+    have h1 := hg (coordinatePullbackFirstJet Q H (curvatureNormalJet F))
+    rw [formalJetCurvature_coordinatePullback Q H hH,formalJetCurvature_normalJet] at h1
+    have h2 := hg (curvatureNormalJet F)
+    rw [formalJetCurvature_normalJet] at h2
+    rw [← h1,hcoord Q H hH,h2]
+  · intro e F
+    have h1 := hg (colorFirstJet e (curvatureNormalJet F))
+    rw [formalJetCurvature_color,formalJetCurvature_normalJet] at h1
+    have h2 := hg (curvatureNormalJet F)
+    rw [formalJetCurvature_normalJet] at h2
+    rw [← h1,hcolor,h2]
+
+end Residual
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials
 

@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.PositiveFormSpectral
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable

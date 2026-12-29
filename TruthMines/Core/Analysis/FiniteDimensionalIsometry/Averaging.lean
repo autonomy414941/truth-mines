@@ -4,6 +4,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.LinearAlgebra.PID
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
+import TruthMines.Core.Analysis.FiniteDimensionalIsometry.PositiveFormSpectral
 
 /-!
 # Averaging over isometries in finite dimensions

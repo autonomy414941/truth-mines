@@ -18,7 +18,8 @@ matrix groups, and the existing six coordinate-plane indices
   The proof uses the existing positive-form self-adjoint eigenvector
   theorem, factored into its own lightweight module
   [PositiveFormSpectral](../../../Analysis/FiniteDimensionalIsometry/PositiveFormSpectral.lean)
-  with the original names and proofs unchanged.
+  with the original names and proofs unchanged; direct callers now
+  import that module.
 * [ConnectionFirstJet](ConnectionFirstJet.lean) — the local formal
   Utiyama theorem. A first connection jet in a trivialization has
   coordinates $A_i,D_{ij}=\partial_i A_j$. An identity-valued second
@@ -39,7 +40,12 @@ matrix groups, and the existing six coordinate-plane indices
   orbits with curvature fibers and
   `firstJetInvariant_iff_unique_curvatureFactorization` proves unique
   factorization, with arbitrary target type, of every kernel-invariant
-  first-jet function through the curvature. These are genuine algebraic
+  first-jet function through the curvature. The residual coordinate
+  second-jet transformation and Lie algebra automorphism action
+  induce exactly the tensorial curvature transformation; the symmetric
+  second-derivative contribution cancels. The theorem
+  `firstJetInvariant_equivariant_curvatureFactorization` descends
+  both equivariances to the unique factor. These are the set-level
   formal-coordinate statements, not hypotheses postulating a reduction.
 * [ConnectionClassification](ConnectionClassification.lean) gives the
   native polynomial substitution associated to this normal section.
@@ -98,7 +104,7 @@ orientation-odd four-dimensional Pontryagin contraction is consequently
 not invariant under these hypotheses.
 
 The first-jet result is a formal-coordinate Utiyama factorization
-with actual inhomogeneous gauge-jet transformations; it does not
+with the inhomogeneous transformations of formal logarithmic gauge jets; it does not
 claim the global smooth natural-operations theorem or a higher-order
 connection-jet reduction. The independent covariant-jet classification
 is on the **unrestricted** tensor-jet variables, not quotient
@@ -111,16 +117,22 @@ or mass gap follows without additional analysis.
 * M. Hamilton, *Mathematical Gauge Theory: With Applications to the
   Standard Model of Particle Physics*, Springer 2017,
   [DOI 10.1007/978-3-319-68439-0](https://doi.org/10.1007/978-3-319-68439-0),
-  Theorem 2.5.1 (invariant scalar products on real irreducibles).
-  The proportionality result also allows a symmetric invariant form
+  Theorem 2.5.1 (invariant scalar products on real irreducible group
+  representations). The theorem here is its infinitesimal Lie-module
+  analogue, not a claim about irreducibility of disconnected-group
+  representations. The proportionality result also allows a symmetric invariant form
   that is not positive definite. Theorem 2.5.3 and its erratum involve
   existence and the Killing form, beyond the scope proved here.
 * I. Kolář, P. W. Michor, J. Slovák,
   *Natural Operations in Differential Geometry*, Springer 1993,
   [§52.1–52.3, pp. 399–400](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=403),
   especially Proposition 52.3, the first-order gauge-jet reduction by
-  curvature. The declarations above implement the corresponding
-  fiber argument in logarithmic coordinates.
+  curvature, and [§28.1, p. 233](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=236),
+  the orbit-reduction argument. The declarations implement the set-level
+  formal fiber and residual equivariance arguments in coordinates;
+  they do not establish the smooth natural-operator theorem on
+  principal bundles or derive the Taylor formulas from an arbitrary
+  smooth Lie-group chart.
 * F. Niedermayer, P. Rufenacht, U. Wenger,
   [hep-lat/0007007v1](https://arxiv.org/pdf/hep-lat/0007007v1#page=31),
   Appendix A, (A.8), the dimension-four action-density contraction;

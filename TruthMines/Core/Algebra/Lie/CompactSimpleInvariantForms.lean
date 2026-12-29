@@ -52,7 +52,7 @@ section Irreducible
 
 variable {K V : Type*} [LieRing K] [LieAlgebra ℝ K] [AddCommGroup V] [Module ℝ V]
     [LieRingModule K V] [LieModule ℝ K V] [LieModule.IsIrreducible ℝ K V]
-    [FiniteDimensional ℝ V] [Nontrivial V]
+    [FiniteDimensional ℝ V]
 
 /-- Real Schur's theorem for invariant symmetric bilinear forms:
 on any finite-dimensional irreducible real Lie module, every invariant
@@ -67,6 +67,7 @@ theorem irreducible_invariant_symmetric_bilinForm_eq_smul
     (hsym : ∀ x y : V, B x y = B y x)
     (hB : B.lieInvariant K) :
     ∃ c : ℝ, ∀ x y : V, B x y = c * G x y := by
+  let : Nontrivial V := (LieSubmodule.nontrivial_iff ℝ K V).mp inferInstance
   change (∀ (x : K) (y z : V), G ⁅x,y⁆ z = -G y ⁅x,z⁆) at hG
   change (∀ (x : K) (y z : V), B ⁅x,y⁆ z = -B y ⁅x,z⁆) at hB
   have hnondeg : G.Nondegenerate := by
@@ -127,7 +128,6 @@ theorem invariant_symmetric_bilinForm_eq_smul_inner
     (hsym : ∀ x y : L, B x y = B y x)
     (hB : B.lieInvariant L) :
     ∃ c : ℝ, ∀ x y : L, B x y = c * G x y := by
-  let : Nontrivial L := LieAlgebra.IsSimple.nontrivial ℝ L
   exact irreducible_invariant_symmetric_bilinForm_eq_smul G hGsym hGpos hG B hsym hB
 
 end TruthMines.Core.Algebra.Lie
