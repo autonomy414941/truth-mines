@@ -250,7 +250,6 @@ theorem envelope_sum (y : ℝ) : E.forward y + E.backward y = stripWidth P y + 1
   have h1 := UnitPeak.prefix_add_suffix (f := stripHi P) (a := E.a) y
   have h2 := UnitPeak.prefix_add_suffix (f := fun x => 1-stripLo P x) (a := E.b) y
   unfold forward backward stripWidth
-  dsimp only at h1 h2
   linarith
 
 theorem excess_sum : (fun y => E.excessForward y + E.excessBackward y) = stripWidth P := by
