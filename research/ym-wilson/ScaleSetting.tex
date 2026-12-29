@@ -1,0 +1,1044 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{173758}
+\definecolor{teal}{HTML}{006759}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={A scale for Wilson rectangles and convergence at every positive length}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{FOUR-DIMENSIONAL WILSON THEORY}}
+\fancyhead[R]{\small\textcolor{ink}{Research draft}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2.5em}
+\newcommand{\G}{\mathrm{SU}(N)}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\XX}{\mathcal X}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\bt}{b_\beta}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\AF}{\mathcal A}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\WW}{\mathcal W}
+\begin{document}
+\begin{center}
+{\small\color{teal}\bfseries FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[6pt]
+{\LARGE\color{ink}\bfseries A scale for Wilson rectangles and\\[3pt]
+convergence at every positive length}\\[8pt]
+{\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
+\end{center}
+\begin{abstract}
+We select a length using only finite rectangular Wilson
+integrals. Once the far side diverges in the selected units,
+a single lower test on an integrated Creutz difference suffices
+for a subsequential renormalized limit on the entire positive
+quadrant, with strictly positive area coefficient. The proof
+transfers a bound between different reference lengths without
+assuming a sign for individual Creutz ratios. In addition, local
+convergence of the cost gives analytic regularity and convergence
+of physical finite differences. We give a static-energy version
+for simultaneous tests of multiple representations and explain
+the missing lower bound. The result does not establish that a
+weak-coupling sequence satisfies the test.
+\end{abstract}
+
+\section{The scale from finite Wilson data}
+
+Let $N\ge2$. Use the four-dimensional pure $\G$ Wilson action,
+with Haar probability on each positive link and weight
+$\exp[-\beta(1-\re\tr U_p/N)]$ per plaquette, $\beta>0$.
+Choose two coordinate directions, and let $W(n,t)$ be the
+expectation of the normalized character of an $n$ by $t$
+rectangle in a fixed irreducible representation. We use
+\[
+                         A(n,t)=-\log W(n,t).
+\]
+The two sides are in lattice links. Take either the ordinary
+periodic law with both in-plane periods larger than the integer
+$R$, or an ordinary periodic thermodynamic limit at this
+coupling. We assume the periods large enough for the elementary
+transfer construction, for example at least four. No symmetry
+between the two axes is required. A trajectory of finite boxes
+should have transverse periods tending to infinity in physical
+units when used for an infinite-space application.
+
+We use the following properties on $[0,R]^2$ at integer points.
+The cost is finite, nonnegative, separately concave and zero on
+the axes. These facts follow from the two-transfer trace and
+the plaquette bound in \cite{compare}, Lemma 5.4. For the
+fundamental representation see also \cite{erik}. In particular,
+\begin{equation}\label{eq:plaq}
+                 0\le A(n,t)\le nt\,A(1,1).
+\end{equation}
+For later use we recall another part of the trace formula.
+With either integer side fixed, $W$ as a function of the other
+integer side is a positive mixture of real exponentials.
+The transfer eigenvalues used on both arcs are strictly positive
+on their projected spaces, by strict positivity of all single-link
+Fourier coefficients. The exponents in a finite torus may have
+either sign.
+
+\subsection{One outer side, several reference widths}
+
+Fix $R$. For $0<q\le R/3$ let $B_q$ be the cost after subtracting
+the affine function matching it at $(q,q),(R,q),(q,R)$,
+\begin{equation}\label{eq:B}
+ B_q(n,t)=A(n,t)-A(q,q)
+      -\frac{n-q}{R-q}[A(R,q)-A(q,q)]
+      -\frac{t-q}{R-q}[A(q,R)-A(q,q)] .
+\end{equation}
+This formula is used also below the reference width.
+Set
+\begin{align}
+ U_q&= B_q(2q,2q), \label{eq:U}\\
+ \Delta_q&=B_q(R,R)=A(R,R)-A(R,q)-A(q,R)+A(q,q),
+           \qquad c_q=\frac{\Delta_q}{(R-q)^2}. \label{eq:delta}
+\end{align}
+The lower test below uses an integrated Creutz difference.
+Indeed $\Delta_q$ is the sum over $q\le i,j<R$ of
+\[
+      \log\frac{W(i+1,j) W(i,j+1)}{W(i+1,j+1)W(i,j)} .
+\]
+The three subtractions remove arbitrary line costs and one
+constant for the four corners of a rectangle.
+
+Fix $C>0$. Use the largest integer $p\le R/3$ for which
+$U_q\le C$ for \emph{every} $1\le q\le p$. Stop at the
+predecessor of the first failed test if there is one. Set $p=0$
+if the first test already fails. For $p>0$ let
+\[
+                      a=1/p,\qquad K=(R-p)/p .
+\]
+This choice is intrinsic to the given list of Wilson means and
+threshold. It is a choice of units for the theorem, with no
+claim that it realizes the physical running of the coupling.
+
+\begin{theorem}[Full range of positive lengths]\label{thm:finite}
+For each cutoff let $1\le p\le R/3$ be the selected width or
+any width with $U_q\le C$ for $1\le q\le p$. Suppose
+$p\to\infty$, $K\to\infty$, and for a constant $s>0$
+\begin{equation}\label{eq:outer}
+                  \boxed{\ \Delta_p\ge sK^2.\ }
+\end{equation}
+Then on a single subsequence $B_p(n,t)$ converges to a finite
+continuous $\AF(x,y)$ at every $x,y>0$ whenever $an\to x$,
+$at\to y$. Convergence is locally uniform. We have
+$\AF(1,1)=0$, $\AF(2,2)\le C$ and
+\[
+        \AF(x,y)\ge s(x-1)(y-1) \qquad (x,y\ge 1).
+\]
+The renormalized means $e^{-\AF}$ have a common positive area
+coefficient in the following sense,
+\begin{equation}\label{eq:joint}
+ \lim_{x,y\to\infty}\frac{\AF(x,y)}{xy}
+ =\lim_{x\to\infty}\frac{1}{x}\lim_{y\to\infty}\frac{\AF(x,y)}y
+ =\lim_{y\to\infty}\frac{1}{y}\lim_{x\to\infty}\frac{\AF(x,y)}x
+ =\tau,\qquad s\le\tau\le C .
+\end{equation}
+The inner limits exist for every fixed strictly positive
+other side, including sides smaller than the reference.
+\end{theorem}
+
+\begin{remark}
+For a prescribed scaling one may take any sequence of
+reference widths obeying the upper tests. If the scale is
+selected there is just one cost inequality left, but the
+hypothesis $K\to\infty$ remains substantive. Along a
+weak-coupling trajectory with $R\to\infty$ the other size
+condition $p\to\infty$ is automatic, as proved below.
+\end{remark}
+
+\section{Changing the reference length}
+
+We first establish an inequality for an arbitrary separately
+concave array on the integer square. This step needs neither
+its origin from a measure nor a sign assumption on any
+$\Delta_q$.
+
+\begin{lemma}\label{lem:move}
+For $1\le q\le p\le R/3$ one has
+\begin{equation}\label{eq:move}
+          \Delta_p\le 4(p/q)^2 U_q+
+                      \big((R-p)^2-4p^2\big)c_q .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $T_q(n,t)=B_q(n,t)-c_q(n-q)(t-q)$. This is separately
+concave and zero at all four corners of $[q,R]^2$, so two
+chord inequalities give $T_q\ge0$ there. Any nonnegative
+separately concave array $T$ on that square satisfies
+\begin{equation}\label{eq:grow}
+              T(n,t)\le4\frac{nt}{q^2}T(2q,2q)
+                  \quad(q\le n,t\le R).
+\end{equation}
+Indeed if $n\ge 2q$ the quotient $T(n,t)/(n-q)$ is
+nonincreasing. For $q\le n<2q$ the chord from $n$ to $R$
+gives $T(n,t)\le T(2q,t)(R-n)/(R-2q)\le2 T(2q,t)$.
+Apply the two comparisons also in the second variable.
+
+The mixed difference at reference $p$ of $T_q$ is
+$\Delta_p-c_q(R-p)^2$. Its outer corner is zero and its two
+off-diagonal costs nonnegative. Hence
+\[
+   \Delta_p-c_q(R-p)^2
+      \le T_q(p,p)\le4(p/q)^2\big[U_q-c_q q^2\big].
+\]
+This proves \eqref{eq:move}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Take any fixed $0<d\le1$, and $q=\lfloor dp\rfloor$.
+For all sufficiently late indices \eqref{eq:outer} gives
+$\Delta_p>4(p/q)^2 C$. By \eqref{eq:move} this forces
+$c_q>0$. In fact
+\begin{equation}\label{eq:move2}
+               p^2 c_q\ \ge\
+            \frac{s-4(p/q)^2 C/K^2}{1-4/K^2}.
+\end{equation}
+In particular $B_q$ is nonnegative throughout $[q,R]^2$.
+Together with \eqref{eq:grow} this gives
+\[
+      c_q(n-q)(t-q)\le B_q(n,t)\le4C\,nt/q^2 .
+\]
+All these bounds refer to the same outer side $R$.
+
+Use $d=1,1/2,1/3,\ldots$. On compact subsets of
+$(d,\infty)^2$ the arrays $B_q$ in physical coordinates
+are uniformly bounded and equicontinuous after bilinear
+interpolation. To see the latter, on a slightly larger compact
+rectangle the slopes in either coordinate are bounded inside
+by the oscillation divided by the distance to the outer edge,
+using the two chords to that edge. Bilinear interpolation
+preserves separate concavity and the uniform bounds. By compactness
+and diagonal extraction all these arrays have locally uniform
+limits in their respective open quadrants on one subsequence.
+
+To keep a single subtraction throughout, note that $B_p-B_q$
+is affine in the physical coordinates. Evaluate it near
+$(2,2),(3,2),(2,3)$, where both arrays converge. The three
+coefficients converge by invertibility of the evaluation matrix.
+Thus $B_p$ converges on every one of the quadrants and the
+limits agree on overlaps. This also proves convergence for any
+rounding and continuity at the reference. The corner normalizations
+and the stated lower bound follow from the choice $q=p$.
+
+In offsets $X=x-1$, $Y=y-1$ the limiting cost above the
+reference is nonnegative and separately concave. Its ratio to
+$XY$ decreases in each variable. The infimum is therefore the
+joint and both iterated limits, and lies between $s$ and the
+value at $X=Y=1$. Returning from offsets to the original
+variables gives \eqref{eq:joint}. For a fixed $x>0$ take
+$d<x$ in the list above. In the corresponding limit of $B_q$
+the quotient by $y-d$ is nonnegative and nonincreasing in
+$y>d$. Adding back the limiting affine difference gives the
+asserted finite inner limit for $\AF(x,y)/y$. The argument
+with the variables exchanged is identical.
+\end{proof}
+
+\paragraph{What the scale test checks.}
+Theorem~\ref{thm:finite} gives the same conclusion for $x,y>1$
+as the earlier five-rectangle result in \cite{compare}. The
+additional inner tests allow one to include every positive size
+in the same scheme. The convergence proof never assumes that
+the large-time limit on the lattice is uniformly approximated at
+a prescribed multiple of the physical length.
+
+\paragraph{Formal check.}
+The file \texttt{Continuum.lean} gives the inequality as
+\texttt{change\_reference} and the main abstract theorem
+as \texttt{all\_sizes\_of\_inner}.
+The applications to fundamental Wilson loops are
+\texttt{all\_sizes\_wilson} and \texttt{all\_sizes\_torus}.
+The latter two use even periodic limits and finite tori with
+even in-plane periods, respectively. The theorem
+\texttt{selected\_torus} substitutes the maximum passing prefix
+of widths. These check selection, arbitrary-rounding convergence,
+the lower bound above the reference and the three rates,
+assuming the outer test and the two growth conditions.
+The proof uses a monotone envelope on each finite window and
+one countable compact product of test values. In particular
+the common subsequence does not depend on the physical rectangle.
+
+\section{How the selected width behaves at weak coupling}
+
+\begin{proposition}\label{prop:width}
+For fixed $\rho$ there is $M_{N,\rho}<\infty$ such that on the
+ordinary tori above and in all their thermodynamic limits,
+\[
+           1-W_\rho(1,1)\le M_{N,\rho}/\beta .
+\]
+One can take $M_{N,\mathrm{fund}}=N^2$.
+Consequently at fixed $C>0$, for all large $\beta$,
+\begin{equation}\label{eq:width}
+ p\ \ge\ \min\left(\lfloor R/3\rfloor,
+         \left\lfloor\sqrt{C\beta/(8M_{N,\rho})}\right\rfloor\right)
+\end{equation}
+for the selected width.
+\end{proposition}
+\begin{proof}
+Here is a direct uniform estimate. On one transfer step let
+$x,y$ be the real entry vectors of the spatial link variables on
+the two slices in temporal gauge and let $s_0=N/\beta$.
+The kinetic kernel is
+$K(x,y)=\exp(-\|x-y\|^2/(2s_0))$.
+For each real coordinate $i$,
+\[
+                  [s_0-(x_i-y_i)^2]K(x,y)
+\]
+is a positive semidefinite kernel. Indeed this is
+$s_0^2\partial_{x_i}\partial_{y_i}K$. Replace both derivatives
+by matched forward differences and take the positive kernel limit.
+Positivity of $K$ follows, for example, by expanding
+$\exp(x\cdot y/s_0)$ between the two diagonal Gaussian factors.
+Summing the displayed kernels over just the $2N^2$ coordinates
+of one link gives
+\[
+ 2\,[N^2s_0-N+\re\tr(u_e v_e^{-1})]\, K(x,y).
+\]
+The remaining weight is another positive kernel, from the two
+spatial half weights and the gauge-projected transfer over the
+closing arc. Its integral against the displayed kernel is nonnegative
+by the Schur product theorem, using finite weighted sums followed
+by a Riemann limit. The trace is the marked plaquette in this
+gauge, proving the fundamental estimate. Equivalently for an even
+period use a link reflection and include both crossing layers in
+$K$, with the rest a rank-one kernel.
+
+If $\rho$ occurs in a word of length $n_\rho$ in the defining
+and dual modules then
+$\|I-\rho(g)\|_{\rm op}\le n_\rho\|I-g\|_{\rm op}$ by telescoping.
+The normalized real character defect is half the squared normalized
+Hilbert--Schmidt distance. This gives
+$M_{N,\rho}=N^3 n_\rho^2$ as one possible choice for nontrivial
+$\rho$. The trivial case is immediate with any positive constant.
+Finally $A(1,1)\le2M_{N,\rho}/\beta$ for large $\beta$. Since
+$2q/(R-q)\le1$, nonnegativity and \eqref{eq:plaq} imply
+$U_q\le A(2q,2q)\le 8 q^2 M_{N,\rho}/\beta$.
+This proves \eqref{eq:width}.
+\end{proof}
+
+The estimate also illustrates why the ratio $K$ matters.
+When the test stops only at the imposed upper cutoff
+$\lfloor R/3\rfloor$, $K$ stays near two. Positivity of a
+single integrated Creutz difference at such a ratio is
+insufficient for the large-area conclusion.
+
+\section{What happens to physical finite differences}\label{sec:analytic}
+
+The following assertion uses the ordinary positive spectral
+weights, beyond separate log convexity. In particular the
+renormalization in Section 1 does not obscure the limit of
+an elementary Creutz ratio in physical units.
+
+\begin{theorem}\label{thm:analytic}
+Suppose a sequence of negative log Wilson means, with arbitrary
+affine subtractions, converges to a finite continuous function
+$\AF$ locally uniformly on an open rectangle $D\subset(0,\infty)^2$
+in physical coordinates. Let $A_a$ denote these costs on the grid
+of mesh $a\to0$. Assume for the finite-box version that each
+compact subrectangle is eventually strictly inside the ranges
+of the two transfer formulas. Then $\AF$ is real analytic on $D$
+and for all nonnegative integers $i,j$ the following holds
+locally uniformly on the grid,
+\begin{equation}\label{eq:dconv}
+ \frac{\Delta_1^i\Delta_2^j A_a(x,y)}{a^{i+j}}
+          \ \longrightarrow\ \partial_1^i\partial_2^j\AF(x,y).
+\end{equation}
+Here $\Delta_k$ is the unscaled forward difference of one link
+in direction $k$. In particular the logarithm of the elementary
+cross ratio of the four \emph{unsubtracted} means, with the
+orientation in Section 1, divided by $a^2$, tends locally
+uniformly to $\partial_1\partial_2\AF$.
+\end{theorem}
+\begin{proof}
+First consider finite tori. Fix nested compact rectangles
+with positive margins inside $D$. On the largest one the
+functions $f_a=\exp(-A_a)$ on the grid lie between constants
+$0<b<B$ independent of $a$. With one coordinate held at a
+grid value the other has an extension of the form
+\[
+                  f_a(z)=\int_\R e^{-zE}\,\dd m_a(E)
+\]
+with a positive measure, by the transfer formula. Indeed the
+affine subtraction multiplies the measure by a positive
+constant and translates the energy variable, which is in
+physical units. Some energies can be negative. The measure
+is allowed to depend on the held coordinate. Take two outer
+grid arguments on opposite sides of a smaller rectangle.
+Between them the extension is holomorphic in the open vertical
+strip, bounded in modulus by $B$ by H\"older. This follows by
+dominating the Laplace integrals by the two endpoint integrals,
+also on a slightly wider strip than any compact substrip.
+
+Cauchy's estimate bounds the first derivative uniformly in
+interior substrips. Every grid point of the smaller rectangle
+therefore has a disk of radius bounded below independently
+of the grid and of the other coordinate on which
+$\re f_a(z)>b/2$. For all sufficiently small $a$ these disks
+cover a fixed complex neighborhood of the inner real
+interval. On that neighborhood the principal branch
+$-\log f_a$ is holomorphic and bounded. Consequently in
+either variable separately all pure derivatives of order
+$l$ are bounded there on the real interval by $M l! r^{-l}$
+for some $M,r>0$ independent of $a$, after decreasing the
+rectangle by a fixed margin. In particular the same bounds
+hold for the pure forward differences divided by $a^l$,
+when their stencils fit, by iterated integration. This step
+does not assume a joint complex extension of the finite
+arrays.
+
+These uniform one-variable analytic bounds pass to the
+limit. For a fixed real second coordinate approximate it
+by grid values and take a normal-family limit in the first
+variable. The real values are those of $\AF$ by the uniform
+first-derivative bound and local convergence. Repeat in the
+other variable with the same size of neighborhood and bound
+on the chosen compact rectangles. To verify joint real
+analyticity, rescale a small square about an interior point
+to $[-1,1]^2$. In the two real variables $\theta,\varphi$
+substitute $x=\cos\theta$, $y=\cos\varphi$ in these rescaled
+coordinates. For each real value of the other angle the
+result has a bounded periodic holomorphic extension to
+$|\operatorname{Im}\theta|<2\delta$ or
+$|\operatorname{Im}\varphi|<2\delta$, for a common $\delta>0$.
+Its double Fourier coefficients are bounded by
+$M'\exp[-\delta\max(|k|,|l|)]$ by shifting just the variable
+of larger frequency. Equivalently one first bounds that
+one-variable coefficient for every real other angle, then
+integrates in the latter. The Fourier series gives a joint
+holomorphic extension on a smaller product of strips and
+agrees on the real torus by uniqueness. Local inversion
+of cosine at the center of the square proves real analyticity.
+
+For the mixed finite differences one must still control what
+happens between different rows. Multiply by a smooth cutoff
+$\chi$ supported strictly inside a rectangle with the above
+bounds and equal to one on a neighborhood of the target compact
+set. Put $g_a=\chi A_a$ extended by zero on the rest of $a\Z^2$.
+For each fixed $l$ the normalized pure differences of order
+$l$ have uniformly bounded discrete $L^1$ norms (counting
+measure multiplied by $a^2$), by the product rule for finite
+differences. Define on the square $|\xi|,|\eta|\le\pi/a$
+\[
+   \widehat g_a(\xi,\eta)=
+       a^2 \sum_{z\in a\Z^2}g_a(z)e^{-\mathrm{i}(z_1\xi+z_2\eta)} .
+\]
+Since $|e^{\mathrm{i}a\xi}-1|/a\ge 2|\xi|/\pi$ there, summation by
+parts in each direction separately gives
+\[
+             |\widehat g_a(\xi,\eta)|
+       \le \frac{C_l}{1+|\xi|^l+|\eta|^l}.
+\]
+Extend by zero outside this square. Pointwise convergence to
+$\widehat{\chi\AF}$ follows by Riemann sums. In the discrete
+inversion formula the normalized mixed differences in
+\eqref{eq:dconv} correspond to multiplication by
+\[
+                 \left(\frac{e^{\mathrm{i}a\xi}-1}{a}\right)^i
+                 \left(\frac{e^{\mathrm{i}a\eta}-1}{a}\right)^j ,
+\]
+where in the exponentials $\mathrm{i}$ denotes the imaginary unit.
+These multipliers are bounded in modulus by
+$|\xi|^i|\eta|^j$. Take $l>i+j+2$ and use dominated
+convergence in $L^1$ of the Fourier variables. Inversion gives
+uniform convergence, proving \eqref{eq:dconv}.
+
+For periodic thermodynamic limits one can also argue by
+diagonal approximation. In a fixed compact rectangle only
+finitely many means are needed at each cutoff, each strictly
+positive. Approximate their log costs on a single sufficiently
+large ordinary torus within $\exp(-1/a)$, with both periods
+large enough for the enclosing grid. This error disappears
+after every fixed number of normalized differences. Applying
+the finite-torus proof on the enclosing rectangle suffices.
+\end{proof}
+
+\begin{corollary}[Spectra at fixed positive width]\label{cor:edge}
+Under Theorem~\ref{thm:finite}, for each $x>0$ the function
+$e^{-\AF(x,y)}$ on $y>0$ is the bilateral Laplace transform of
+a unique nonzero positive measure $\nu_x$ on $\R$.
+Its support has finite lower edge
+\[
+                  v(x)=\lim_{y\to\infty}\AF(x,y)/y.
+\]
+For any rounding of the width to $x$, the translated,
+physically scaled spectral measures at this width, tilted by
+$e^{-y_0 E}$ and normalized at any fixed $y_0>0$, converge
+weakly to the corresponding tilted probability from $\nu_x$.
+The same statements hold with the axes exchanged.
+\end{corollary}
+\begin{proof}
+For finite tori, tilt the measures used in the proof of
+Theorem~\ref{thm:analytic}. For periodic limits at fixed
+cutoff, one can take a limit of the ordinary transfer measures
+on the lattice energy axis. More precisely, for the
+\emph{unsubtracted} means their masses are one, and writing
+$z=e^{-E_{\rm lat}}$ gives positive measures with all fixed
+nonnegative integer moments eventually at most one. Tightness
+and uniform integrability of each fixed power, from the next
+power, give a probability on $[0,\infty)$ with the limiting
+moments. It is supported on $[0,1]$ since all moments are at
+most one. Discard a possible atom at zero, invisible to the
+positive lengths. Convert to physical energy by $-\log z/a$
+and make the affine shift and normalization. This provides
+the needed positive transform for all positive real lengths
+at that cutoff. Uniqueness of the original moment law follows
+by polynomial approximation on $[0,1]$.
+
+For either kind of volume the tilted probabilities have
+uniform exponential moments at $\pm\delta$ for every fixed
+$0<\delta<y_0$ by local convergence of the real extensions.
+The latter follows from the derivative bounds and rounding.
+Thus there is a weak limit along a subsequence, and its
+Laplace transform for $h>-y_0$ is
+$\exp(\AF(x,y_0)-\AF(x,y_0+h))$ by taking two neighboring
+values of $h$ for uniform integrability. Uniqueness follows
+by continuation to the imaginary axis and uniqueness of
+Fourier transforms. This gives convergence on the whole
+chosen sequence. Removing the tilt gives $\nu_x$.
+A positive measure with all these integrals finite has
+exponential rate equal to the infimum of its support.
+Indeed restrict to a finite interval of positive mass for
+one direction and bound the integrand after tilting at $y_0$
+for the other. The finite inner limit in
+Theorem~\ref{thm:finite} excludes an infimum of $-\infty$.
+There is no implication of convergence of the spectral
+\emph{edges} of the individual cutoff measures.
+\end{proof}
+
+\begin{corollary}[Force and rigidity]\label{cor:force}
+In the same setting, $v$ is concave and both one-sided
+derivatives tend to $\tau$ at infinity. As $b\to\infty$,
+locally uniformly on the open quadrant,
+\[
+       b^{-1}\nabla\AF(bx,by)\ \longrightarrow\
+                  \tau(y,x).
+\]
+The functions $(\partial_1\partial_2\AF)(bx,by)$ converge
+to $\tau$ in distributions there. If $\tau=C$ then necessarily
+\[
+                  \AF(x,y)= C(x-1)(y-1)\qquad(x,y>0).
+\]
+\end{corollary}
+\begin{proof}
+Concavity passes to $v$ as a pointwise limit. Its one-sided
+slopes are bounded between chords, and $v(x)/x\to\tau$
+by \eqref{eq:joint}. Use the chords from $x/2$ and to $2x$.
+Next $b^{-2}\AF(bx,by)\to\tau xy$ locally uniformly by the
+joint limit. Chords a fixed distance to either side in each
+coordinate squeeze the derivatives, since the limit is linear
+in either variable separately. Distributional differentiation
+twice gives the mixed assertion. Pointwise convergence of these
+second derivatives at infinity is not asserted. Finally if
+$\tau=C$, monotonicity of the ratio in offsets forces equality
+throughout $x,y\ge2$ since the ratio at $(2,2)$ is at most
+$C$. Theorem~\ref{thm:analytic} extends this identity to
+the entire connected quadrant.
+\end{proof}
+
+\section{Normalization and a test on prescribed scales}
+
+\begin{proposition}[No fixed overshoot]\label{prop:normalize}
+For selected widths under Theorem~\ref{thm:finite},
+$U_p\to C$ and hence $\AF(2,2)=C$.
+\end{proposition}
+\begin{proof}
+Eventually $3(p+1)\le R$. Put $q=p+1$. The change of
+affine subtraction gives
+\begin{align*}
+ U_q={}&B_p(2q,2q)-
+     \left(1-\frac{2q}{R-q}\right) B_p(q,q)\\
+     &\hspace{18mm}-\frac{q}{R-q}\big[B_p(q,R)+B_p(R,q)\big] .
+\end{align*}
+All three terms being subtracted have nonnegative coefficients
+and nonnegative costs. By separate concavity about the left
+edges of the square $[p,R]^2$,
+\[
+          C<U_q\le B_p(2q,2q)
+                  \le(1+2/p)^2 U_p\le(1+2/p)^2 C .
+\]
+This proves the assertion without any monotonicity of $U_q$
+as the reference is changed.
+\end{proof}
+
+For prescribed $p$ the whole passing prefix is stronger than
+necessary. The next version helps distinguish the infrared
+content of \eqref{eq:outer} from local control of the
+renormalization. In this proposition varying affine
+counterterms and extraction of a subsequence are allowed on
+both sides.
+
+\begin{proposition}[Prescribed mesh]\label{prop:equiv}
+Take any sequence $p\to\infty$ and either periodic
+thermodynamic limits or finite tori whose in-plane periods
+divided by $p$ tend to infinity. The following are equivalent.
+\begin{enumerate}
+\item On a subsequence the costs in physical units $1/p$,
+after affine subtraction, have a locally uniform, finite
+continuous limit on the positive quadrant with a strictly
+positive finite joint area coefficient and finite static
+limits in both orientations at every fixed positive side.
+\item On a subsequence there are integers $R$ within the
+two transfer ranges, with $K=(R-p)/p\to\infty$, such that
+\eqref{eq:outer} holds for a fixed $s>0$ and for every
+fixed integer $h\ge1$ one has
+\[
+             \limsup U_{\lfloor p/h\rfloor}<\infty .
+\]
+Only sufficiently late indices with $\lfloor p/h\rfloor>0$
+are used for each $h$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The proof from \eqref{eq:move2} to \eqref{eq:joint} uses
+only these reference widths, with a separate upper constant
+for each of them. This proves sufficiency with all three
+rates. Conversely, call the limiting cost after subtraction
+$F$. The limits $F(d,y)/y$ and $F(y,d)/y$ as $y\to\infty$
+are finite for every fixed $d>0$. These are the two static limits in the hypothesis.
+
+For each fixed integer $l\ge3$, take $R=lp$ and send the
+cutoff index to infinity. Both tests are invariant under the
+affine subtraction. The limit of $\Delta_p/(l-1)^2$ tends
+to the joint area coefficient as $l\to\infty$, since the
+three costs off the far corner contribute $O(l)$. At $d=1/h$
+the limiting $U_{\lfloor p/h\rfloor}$ for fixed $l$ equals
+\[
+     F(2d,2d)-F(d,d)
+       -\frac{d}{l-d}\big[F(l,d)+F(d,l)-2F(d,d)\big] .
+\]
+It stays bounded as $l\to\infty$. Select a diagonal making
+the scaled outer test and the first $l$ inner tests within
+$1/l$ of their respective limits at that $l$, and with
+both transfer ranges large enough. This proves necessity.
+\end{proof}
+
+\paragraph{Why distinguish the static limits?}
+Even separate positive Laplace representations and analyticity
+of the renormalized mean do not imply their finiteness from
+a positive joint area coefficient alone. Consider the symmetric
+example
+\[
+     F(x,y)= xy-\exp((1-x)y)-\exp((1-y)x).
+\]
+Its area coefficient is one. But $F(x,y)/y\to-\infty$ for
+$0<x<1$. The positive Laplace representation of $e^{-F}$
+in either variable follows by expanding the two outer
+exponentials in series with positive coefficients.
+This is a counterexample for those properties alone. No
+realization as a Yang--Mills law is claimed.
+
+There is a version for just the joint coefficient.
+
+\begin{proposition}[Joint limit alone]\label{prop:joint}
+In Proposition~\ref{prop:equiv} drop the requirement on
+the two static limits in part 1. The resulting property
+is equivalent to the following modified part 2, for a
+fixed positive integer $m$ chosen along with the subsequence.
+Write $P=mp$. Require
+\begin{enumerate}
+\item $R/P\to\infty$ within the transfer ranges,
+$\Delta_P\ge s(R/P-1)^2$ with $s>0$, and
+$\limsup U_P<\infty$, all at the outer side $R$.
+\item For each fixed $h\ge1$ take $q=\lfloor p/h\rfloor$.
+With the \emph{local} outer side $3hP$ in place of $R$
+require $\limsup |\Delta_q|<\infty$ and
+$\limsup U_q<\infty$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For necessity take $m$ so large that $F(m,y),F(y,m)$
+are nonnegative for all sufficiently large $y$. This is
+possible by the joint positive limit. Concavity bounds
+these functions above by $O(y)$, so the same diagonal
+as before applies at $P$. The local tests use only
+fixed positive physical sides and follow from convergence.
+
+For sufficiency, the proof at the single reference $P$
+gives compactness on $(m,\infty)^2$ in the original units
+and joint coefficient between $s/m^2$ and a finite constant.
+For the local tests use $T_q$ from Lemma~\ref{lem:move}
+with outer side $3hP$. It is nonnegative and its value at
+$(2q,2q)$ is bounded above since
+$|c_q|\le O_h(p^{-2})$. Equation~\eqref{eq:grow}
+bounds $T_q$, hence also $|B_q|$, throughout the local
+square. The same compactness argument and three-point
+comparison now extend the far subtraction to
+$(1/h,3hm)^2$ for each $h$ on one subsequence. The
+overlap always contains $(m,3m)^2$. The union of the
+local squares covers the open quadrant. Changing an affine
+subtraction leaves the joint area coefficient unchanged.
+\end{proof}
+
+\section{Many charges on one physical mesh}\label{sec:many}
+
+We describe a single scale for countably many irreducibles.
+An arbitrary nonempty family may be chosen, including all
+nonzero center characters and all irreducibles carrying them.
+For each $\rho$ take $n_\rho$ minimal as in
+Proposition~\ref{prop:width}, and put $b_\rho=(1+n_\rho)^3$.
+There are only finitely many irreducibles of bounded word
+length. The weight in the next lemma controls the rest.
+
+\begin{lemma}\label{lem:uniform}
+For $\beta\ge1$, uniformly in the volumes above,
+\[
+       A_\rho(1,1)\le C_N (1+n_\rho)^2,\qquad
+       \sup_\rho\frac{A_\rho(1,1)}{b_\rho}
+                \ \longrightarrow\ 0\qquad(\beta\to\infty).
+\]
+\end{lemma}
+\begin{proof}
+Write $n=n_\rho$, $d=\dim\rho\le N^n$. For
+$\beta\ge2N^3 n^2$ use Proposition~\ref{prop:width}
+(and the zero cost for the trivial representation).
+For the remaining range the positive character expansion
+from \cite{compare} gives
+\[
+             W_\rho(1,1)\ \ge\
+         e^{-\beta}\,\frac{(\beta/(2N))^n}{d\,n!}.
+\]
+Indeed in the $n$th power of $\tr g+\overline{\tr g}$
+the dual word contains the dual of $\rho$ at least once.
+After multiplying by the normalized character this gives
+the indicated constant coefficient. With the one plaquette
+weight removed the remaining character integrals are
+nonnegative, and the restored partition function is no larger.
+Taking logarithms gives the first estimate also for
+$1\le\beta<2N^3 n^2$, since $\log(n!)\le n^2$.
+The ratio for the tail is uniformly $O_N((1+n)^{-1})$
+and each fixed term tends to zero. This proves the lemma.
+\end{proof}
+
+Use the same definition of $p$ as in Section 1, with
+simultaneous tests $U_{\rho,q}\le C b_\rho$.
+For each fixed $R$ an explicit sufficiently large finite
+word-length cutoff suffices by
+$U_{\rho,q}/b_\rho\le 4 C_N q^2/(1+n_\rho)$.
+In particular there is no issue about approaching a supremum
+through a family of arbitrarily large representations.
+The selected $p$ tends to infinity with $\beta,R$ by the
+lemma. If $K\to\infty$ and each fixed $\rho$ to be tested
+has $\Delta_{\rho,p}\ge s_\rho K^2$ eventually for some
+$s_\rho>0$, the proof of Theorem~\ref{thm:finite} works on
+one subsequence by countability. This gives the same physical
+mesh and individual affine subtractions for all those
+representations. We have not concluded equality of their
+physical coefficients within a center class. No small
+overlap cost uniform in the cutoff has been assumed.
+
+\subsection{Static anchors in the thermodynamic limit}
+
+Now take one ordinary periodic thermodynamic limit at each
+$\beta$, fixed for all representations. Suppress $\rho$
+in the formulas. Define
+\[
+ u(n)=\lim_{t\to\infty} A(n,t)/t,\qquad
+ v(t)=\lim_{n\to\infty} A(n,t)/n,\qquad
+ \sigma=\inf_{n,t\ge1} A(n,t)/(nt).
+\]
+These are at \emph{fixed cutoff}. The functions $u,v$ are
+nonnegative, increasing in the weak sense and concave with
+limiting slope $\sigma$. This follows by taking limits of
+the separate concavity inequalities and using the zero axes.
+A nonnegative concave sequence on the half-line cannot
+decrease. All finite forward slopes dominate the limiting
+slope. Set
+\begin{align}
+ H_q(n,t)&=A(n,t)-A(q,q)-(n-q)v(q)-(t-q)u(q),
+       \label{eq:H}\\
+ D_q&=H_q(2q,2q).
+\end{align}
+For $n,t\ge q$ one has
+\begin{equation}\label{eq:Hx}
+ H_q(n,t)\ \ge\ (n-q)[v(t)-v(q)],\qquad
+ H_q(n,t)\ \ge\ (t-q)[u(n)-u(q)] .
+\end{equation}
+For the first inequality move along the second axis at
+$n=q$ and then along the first, using the limiting slopes
+as lower bounds on the increments. Use the reversed order
+for the second. Thus $H_q(n,t)\ge\sigma(n-q)(t-q)$, and
+$H_q$ is separately nondecreasing above the reference.
+
+\begin{theorem}[Static tests]\label{thm:static}
+Let $p\to\infty$ through integers. Suppose at each fixed
+$\rho$ under consideration and each fixed $h\ge1$ we have
+$\limsup D_{\rho,\lfloor p/h\rfloor}<\infty$. There is a
+common subsequence along which the renormalized costs $H_{\rho,p}$
+converge locally uniformly, under arbitrary rounding, on the
+whole positive quadrant. For each such representation the
+limit has a joint and two iterated area coefficients equal
+to a common $\tau_\rho\ge0$, finite inner limits at every
+positive other side, and the conclusions on analyticity,
+differences and spectral measures above. Moreover, suppressing
+the representation subscript,
+\begin{equation}\label{eq:staticlower}
+ \tau\ \ge\
+    \limsup_j p_j^2\frac{u_j(r_j)-u_j(p_j)}{r_j-p_j}
+ \ \ge\ \limsup_j p_j^2\sigma_j
+       \qquad \text{if }r_j/p_j\longrightarrow\infty .
+\end{equation}
+Here all limsups in the conclusion are along the chosen
+subsequence. One may exchange $u$ and $v$.
+\end{theorem}
+\begin{proof}
+Nonnegativity on each upper quadrant now follows directly
+from \eqref{eq:Hx}, without any outer test. Apply
+\eqref{eq:grow} on arbitrarily large squares and repeat the
+overlap proof of Theorem~\ref{thm:finite}, including the
+argument for inner limits. The analytic and measure
+arguments only used convergence, positivity of the transfer
+weights and finite inner limits. For $p\le n\le r$ concavity
+of $u$ gives
+\[
+ H_p(n,t)\ \ge\
+   (n-p)(t-p)\frac{u(r)-u(p)}{r-p}\qquad(t\ge p).
+\]
+For each fixed pair of physical sides above one this is
+eventually applicable. Take the limsup on the right and
+then take both sides to infinity. This proves
+\eqref{eq:staticlower}.
+\end{proof}
+
+\paragraph{A choice requiring no upper scaling input.}
+If the tests $D_{\rho,q}\le C b_\rho$ ever fail, take
+$p$ immediately before the first failure for any $\rho$.
+Otherwise choose any diverging cap along those cutoffs.
+Equivalently one can always impose a diverging cap.
+Since $D_{\rho,q}\le A_\rho(2q,2q)$, the chosen $p$ tends
+to infinity as $\beta\to\infty$ by Lemma~\ref{lem:uniform}.
+The compactness part of Theorem~\ref{thm:static} then
+holds without a positive lower test. It may give an affine
+limit. If the first failure lies just above $p$ and there
+is only one representation, then $D_p\to C$.
+Indeed $H_{p+1}(2p+2,2p+2)\le H_p(2p+2,2p+2)$ since the
+old cost is nonnegative at the new anchor and the two
+slopes increase. Finish as in Proposition~\ref{prop:normalize}.
+
+\begin{corollary}[A single static lower test for each prime order]
+\label{cor:prime}
+For each prime $l$ dividing $N$ choose one irreducible with
+center character $N/l$ modulo $N$. Write $\sigma_{N/l}$ for
+its lattice tension in the same plane. On the simultaneous
+mesh of the preceding paragraph, suppose
+\begin{equation}\label{eq:prime}
+             \limsup_{\beta\to\infty}
+        p^2 \min_{l\mid N,\ l\ {\rm prime}}\sigma_{N/l}>0
+\end{equation}
+along the sequence of cutoffs. Then a common subsequence
+has strictly positive physical coefficients for \emph{all}
+nonzero center characters in every fixed irreducible.
+\end{corollary}
+\begin{proof}
+Use the fixed-cutoff comparison in \cite{visible}, which gives
+one thin lattice coefficient $\sigma_k$ per center class and
+$\sigma_{mk}\le m\sigma_k$ for every positive integer $m$.
+If $k\ne0$, its cyclic subgroup contains $N/l$ for a prime
+dividing the order of $k$, so $mk=N/l$ modulo $N$ for some
+$1\le m<N$. Choose a subsequence where the simultaneous lower
+bound in \eqref{eq:prime} holds uniformly with a strictly
+positive constant, and apply Theorem~\ref{thm:static}.
+For a version independent of that comparison, simply assume
+the last lower test in \eqref{eq:staticlower} eventually
+bounded below by a positive constant for each fixed
+representation on one common sequence.
+\end{proof}
+
+When a test class already has strictly positive lattice
+tension at a given cutoff, $D_q\ge\sigma q^2$ ensures the
+uncapped selection stops. This does not guarantee
+\eqref{eq:prime}. One must control the growth \emph{up to}
+the selected width as well as the asymptotic slope in the
+same units.
+
+\subsection{The first failure lies beyond the short-distance estimates}
+
+For a fixed nontrivial representation the estimates in
+\cite{weak} give a stronger lower bound on the uncapped
+static width. For $q\le\beta$, the perimeter estimate for
+the two squares (using the bound for larger squares if
+$2q>\beta$), and the Coulomb lower estimates for the
+two static energies at $q$, give
+\[
+ \begin{split}
+ A(2q,2q)-A(q,q)&=2q E_0+O(\sqrt q/\beta),\\
+ u(q),v(q)&\ge E_0-O(1/(\beta q)+\beta^{-3/2}).
+ \end{split}
+\]
+Here $E_0$ is the leading static self energy of the two ends
+in that paper. Hence $D_q=O(\beta^{-1/2})$ uniformly up to
+$\beta$. For $q\ge\beta$ use the larger-square bound from
+the same paper (the lower side of the estimate suffices at
+$q$). It yields
+\[
+             D_q\le C'\big(q/\beta^{3/2}+q^2/\beta^{5/2}\big).
+\]
+Thus for each fixed threshold and a finite family, all
+widths up to $c\beta^{5/4}$ pass, for some $c>0$ and
+sufficiently large $\beta$. This is still far short of an
+exponential width. The constants in these sharper bounds
+depend on the chosen representations.
+
+\section{A test of the missing inference}
+
+It is important that the normalization test and the
+infrared lower test differ. Even positive tension at
+\emph{every} cutoff and a nonaffine normalized physical
+limit need not imply a positive physical coefficient.
+The following example tests the inference while retaining
+the leading lattice Coulomb term.
+
+Let $g_n=G(ne_1)$ for the graph Green function of
+$6I-\mathrm{adjacency}$ on $\Z^3$, $d_n=g_0-g_n$.
+Fix $b,\kappa>0$, set $\epsilon=e^{-\kappa\beta/4}$,
+$\delta=\epsilon^4$, and take the scalar array
+\begin{equation}\label{eq:example}
+ A_\beta(n,t)=\frac b\beta(t d_n+n d_t)
+                    +\epsilon\sqrt{nt}+\delta nt.
+\end{equation}
+Its axes vanish, it is symmetric and nonnegative, and
+$e^{-A_\beta}$ is a positive mixture of decaying exponentials
+in either variable separately. Indeed $g_n$ is a positive
+mixture of $e^{-\lambda n}$ as seen by Fourier transformation
+in the transverse coordinates and inversion of the
+one-dimensional massive Green function. At zero transverse
+mass the singularity of the weight is integrable in the
+two transverse momenta. Expand the resulting exponential
+of a positive mixture in its power series. For the square
+root term use, for $z>0$,
+\[
+ e^{-z\sqrt t}=\frac{z}{2\sqrt{\pi}}\int_0^\infty
+        \exp(-z^2/(4r)-rt)\,r^{-3/2}\,\dd r .
+\]
+The product of the mixtures is again such a mixture.
+With $b=N c_\rho$ in the normalization of \cite{weak}
+this example also retains the precision of the elementary
+perimeter, static force and large-rectangle upper estimates:
+$\sqrt{nt}\le(n+t)/2$, the added static potential is
+$\delta n$, and the added area term is exponentially small.
+For the square-root perimeter error at shorter side
+$\le\beta$ the extra factor $\sqrt\beta$ is harmless.
+No other properties of Wilson measures are posited.
+
+Here $u(n)=v(n)=bd_n/\beta+\delta n$ and $\sigma=\delta>0$.
+An exact calculation gives
+\[
+       D_q=\frac{4bq}{\beta}(g_q-g_{2q})
+                +\epsilon q+\delta q^2 .
+\]
+Since $0\le g_q\le C'/q$ and $g_q$ is decreasing for
+$q\ge1$, the first term is $O(1/\beta)$ uniformly.
+For the width immediately before the first failure at
+threshold $C$ this implies $\epsilon p\to C$ and
+$p^2\sigma\to0$. To see this, for each $0<\eta<C$ all
+$q\le(C-\eta)/\epsilon$ pass eventually, while the first
+integer above $(C+\eta)/\epsilon$ fails. At $n/p\to x>0$,
+$t/p\to y>0$ the Coulomb contribution to $H_p$ is
+\[
+     \frac b\beta\big[t(g_p-g_n)+n(g_p-g_t)\big]\to0,
+\]
+and the area contribution tends to zero. Thus
+\[
+                  H_p(n,t)\to C(\sqrt{xy}-1).
+\]
+It is analytic, nonaffine and has zero joint area coefficient.
+The unmodified square-root example without the Coulomb term
+has the same limit. Omit instead the square root term and
+one obtains $p^2\delta\to C$ and limit $C(x-1)(y-1)$.
+These examples separate the scalar hypotheses. They provide
+no counterexample to confinement for the Wilson action.
+
+\section{Scope and verification}
+
+The construction treats rectangles in a chosen plane. It
+does not construct a continuum gauge theory, identify a
+universal scale trajectory, prove rotational invariance or
+give bounds on general contours. Reflection positivity,
+transfer formulas and static concavity are classical
+\cite{luscher,bachas}. The one-link Creutz combination is a
+standard observable. For the use of mixed derivatives
+and square Creutz ratios in defining a running coupling
+and setting a length see \cite{bilgici,go}. In particular
+equations (4)--(5) and (10) in \cite{go} exhibit the
+scaling relation and a choice of units. For numerical
+interpolation of smeared observables see \cite{risch}.
+Our analytic argument obtains convergence of the derivatives
+from local convergence of the costs and positive transfer
+spectra. It gives no rate for discretization errors.
+The contributions proposed here are
+the reference-change inequality, the use of a common finite
+prefix for all physical sizes, the prescribed-scale tests,
+and the passage from local convergence to mixed physical
+finite differences. They are open to independent checking.
+The fixed-cutoff comparison and the sharper short-distance
+bounds are used only when explicitly cited.
+
+Alongside the source mentioned in Section 2,
+\texttt{GaussianKernel.lean} proves the fundamental
+plaquette estimate on tori with an even period at least
+four in one in-plane direction. In
+\texttt{Continuum.lean}, \texttt{selectedWidth\_lower}
+uses that estimate as an explicit input. The combined source
+emitted by \texttt{join\_scale.py} proves
+\texttt{WilsonScreening.weak\_mesh} and
+\texttt{WilsonScreening.selected\_torus\_weak} for
+the actual fundamental loops with both in-plane periods even.
+This last theorem uses only the cutoff limit $\beta\to\infty$,
+the geometry and selection conditions and the single outer
+cost inequality. The explicit constant in Proposition~\ref{prop:width}
+is not claimed to be optimal. Analyticity, the many-representation statements,
+the static tests and the examples are paper proofs.
+The lower bound \eqref{eq:outer} on a physical trajectory
+is unresolved.
+
+\begin{thebibliography}{9}
+\bibitem{luscher} M.~L\"uscher,
+Construction of a selfadjoint, strictly positive transfer matrix
+for Euclidean lattice gauge theories,
+\href{https://doi.org/10.1007/BF01614090}{Commun. Math. Phys. 54 (1977), 283--292}.
+\bibitem{bachas} C.~Bachas, Concavity of the quarkonium potential,
+\href{https://doi.org/10.1103/PhysRevD.33.2723}{Phys. Rev. D 33 (1986), 2723--2725}.
+\bibitem{bilgici} E.~Bilgici et al., A new scheme for the
+running coupling constant in gauge theories using Wilson loops,
+\href{https://arxiv.org/abs/0902.3768v3}{arXiv:0902.3768v3},
+Sections 2--3.
+\bibitem{go} A.~Gonz\'alez-Arroyo and M.~Okawa,
+The string tension from smeared Wilson loops at large $N$,
+\href{https://arxiv.org/abs/1206.0049v2}{arXiv:1206.0049v2}.
+\bibitem{risch} A.~Risch, Gauge field smearing and controlled
+continuum extrapolations,
+\href{https://arxiv.org/abs/2410.02794v1}{arXiv:2410.02794v1},
+Sections 5--6.
+\bibitem{erik} L.~Eriksson, Exact non-perturbative bounds
+for lattice Yang--Mills rectangular Wilson loops and Creutz
+ratios, \href{https://doi.org/10.5281/zenodo.24731457}{Zenodo 24731457}.
+\bibitem{compare} Companion manuscript,
+\emph{Wilson rectangles, center sectors and continuum area rates},
+\texttt{main.tex}, especially Lemma 5.4 and Section 8.
+\bibitem{visible} Companion manuscript,
+\emph{Which static energy does a thin Wilson line measure?},
+\texttt{Visibility.tex}.
+\bibitem{weak} Companion manuscript,
+\emph{Weak-coupling bounds for thin Wilson loops and static energies
+in four dimensions}, \texttt{WeakCoupling.tex}.
+\end{thebibliography}
+\end{document}
