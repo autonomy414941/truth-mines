@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.JacobianIntermediate.Vertical
 public import TruthMines.Results.JacobianElliptic.Axis
 
 /-!
@@ -9,6 +10,8 @@ public import TruthMines.Results.JacobianElliptic.Axis
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianElliptic
 

@@ -11,6 +11,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianElliptic
 
 open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive

@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Results.JacobianConjecture.Defs
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.MvPolynomial.Basic
@@ -16,7 +15,6 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianIntermediate
 
-open JacobianConjecture
 
 variable {K : Type*} [Field K]
 

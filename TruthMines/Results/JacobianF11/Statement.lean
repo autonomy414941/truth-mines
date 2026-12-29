@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
-public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 
 /-!
 # Statements for the Even Part of Family F11 for the Plane Jacobian Conjecture
@@ -17,9 +17,11 @@ We specify the initial face in the original polynomial coordinates and the headl
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianF11
 
-open MvPolynomial JacobianConjecture
+open MvPolynomial
 
 variable {K : Type*} [Field K]
 
@@ -38,7 +40,7 @@ end TruthMines.JacobianF11
 
 namespace TruthMines.Results.JacobianF11
 
-open MvPolynomial TruthMines.JacobianConjecture TruthMines.JacobianF11
+open MvPolynomial TruthMines.JacobianF11
 
 /-- No plane Keller pair has the F11 starting edge with even smaller multiplicity.
 Only the first degree of the second component is prescribed. -/

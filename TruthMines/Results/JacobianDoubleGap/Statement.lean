@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Data.Nat.Prime.Defs
-public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 
 /-!
 # Statements for Total Degrees Just Above a Ratio of Two
@@ -16,9 +16,11 @@ Defines the headline claim:
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.Results.JacobianDoubleGap
 
-open MvPolynomial TruthMines.JacobianConjecture
+open MvPolynomial
 
 /-- If the second degree is just above twice the first, the remainder
 divides the first degree and the quotient has a small prime factor. -/

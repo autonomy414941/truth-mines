@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.JacobianIntermediate.Bracket
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 public import TruthMines.Results.JacobianIntermediate.Fraction
 
 /-!
@@ -10,6 +10,8 @@ public import TruthMines.Results.JacobianIntermediate.Fraction
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianElliptic
 
@@ -49,9 +51,6 @@ theorem diff_eq (P : MvPolynomial (Fin 2) K) (_ht : T ≠ 0) (he : inc T*x=inc F
     div_mul_cancel₀ _ (inc_ne h₀.1)
   apply mul_left_cancel₀ (inc_ne h₀.1)
   linear_combination inc T * hw - hx
-
-private theorem jacobianBracket_one (P : MvPolynomial (Fin 2) K) :
-    jacobianBracket P 1 = 0 := by simpa only [map_one] using jacobianBracket_C_right P 1
 
 theorem diff_inc (P F : MvPolynomial (Fin 2) K) :
     diff P (inc F) = inc (jacobianBracket P F) := by

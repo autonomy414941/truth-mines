@@ -3,7 +3,7 @@ module
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.MvPolynomial.Basic
-public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 
 /-!
 # Statements for No Proper Rational Intermediate Field over One Keller Coordinate
@@ -17,6 +17,8 @@ statements and the headline claim:
 @[expose] public section
 
 set_option autoImplicit false
+
+open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianIntermediate
 
@@ -36,7 +38,7 @@ end TruthMines.JacobianIntermediate
 
 namespace TruthMines.Results.JacobianIntermediate
 
-open MvPolynomial TruthMines.JacobianConjecture TruthMines.JacobianIntermediate
+open MvPolynomial TruthMines.JacobianIntermediate
 
 /-- If K(P,H) contains Q, it equals K(P,Q). In particular no proper
 intermediate extension of K(P,Q) in K(x,y) is rational over K(P). -/

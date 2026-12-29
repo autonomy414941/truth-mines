@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 
 /-!
 # Statements for Total Degrees of Plane Keller Pairs
@@ -19,9 +19,11 @@ and a global upper bound for each fixed maximum degree:
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.Results.JacobianDegreeSparsity
 
-open MvPolynomial TruthMines.JacobianConjecture
+open MvPolynomial
 
 universe u
 

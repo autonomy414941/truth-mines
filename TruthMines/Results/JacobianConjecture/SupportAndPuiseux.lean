@@ -46,6 +46,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConjecture
 
 /-! ### Part 1: Unconditional vertex forcing and sub-polygon sharpness -/

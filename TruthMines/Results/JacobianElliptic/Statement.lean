@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 public import TruthMines.Results.JacobianIntermediate.Statement
 
 /-!
@@ -17,9 +17,11 @@ Defines the headline claim:
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.Results.JacobianElliptic
 
-open MvPolynomial TruthMines.JacobianConjecture TruthMines.JacobianIntermediate
+open MvPolynomial TruthMines.JacobianIntermediate
 
 /-- Suppose K(x,y) over K(P) is presented by a nonsingular Weierstrass
 cubic. After lowering the mate by a polynomial in P and removing the

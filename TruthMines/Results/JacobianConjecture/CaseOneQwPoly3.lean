@@ -26,6 +26,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConjecture
 
 /-! ### 1. Univariate `QwPoly1` (`Qw[u₀]`), bivariate `QwPoly2` (`Qw[u₀][u₁]`),

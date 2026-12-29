@@ -17,6 +17,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianF11
 
 open JacobianConjecture JacobianConjecture.LaurentPolyY

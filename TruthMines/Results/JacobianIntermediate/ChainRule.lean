@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.JacobianIntermediate.Bracket
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 public import TruthMines.Results.JacobianIntermediate.Form
 
 /-!
@@ -10,6 +10,8 @@ public import TruthMines.Results.JacobianIntermediate.Form
 set_option autoImplicit false
 
 @[expose] public section
+
+open TruthMines.Core.Algebra.PlanarJacobian
 
 namespace TruthMines.JacobianIntermediate
 

@@ -2,7 +2,7 @@
 
 Let $P, Q \in K[x, y]$ be a plane Keller pair over a field $K$ of characteristic
 zero (`IsPlanarKellerPair P Q` from
-[JacobianConjecture/Statement.lean](../JacobianConjecture/Statement.lean)),
+[Core planar Jacobian vocabulary](../../Core/Algebra/Polynomial/PlanarJacobian/Basic.lean)),
 and let $K(x, y)$ be the function field of the plane (`Plane K`). If $H \in K(x, y)$
 satisfies $Q \in K(P, H)$, then $H \in K(P, Q)$. In particular, no proper
 intermediate extension of $K(P, Q)$ inside $K(x, y)$ is rational over $K(P)$.

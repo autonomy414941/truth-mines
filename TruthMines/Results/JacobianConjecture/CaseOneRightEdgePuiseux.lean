@@ -39,6 +39,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConjecture
 
 section XDegreeSlicing
@@ -208,18 +210,10 @@ private theorem jacobianBracket_sum_left {ι : Type*} (s : Finset ι)
     jacobianBracket (∑ i ∈ s, f i) Q = ∑ i ∈ s, jacobianBracket (f i) Q := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [jacobianBracket]
+  | empty =>
+      simpa only [Finset.sum_empty, map_zero] using jacobianBracket_C_left (0 : R) Q
   | @insert a s ha ih =>
       rw [Finset.sum_insert ha, jacobianBracket_add_left, ih, Finset.sum_insert ha]
-
-private theorem jacobianBracket_sum_right {ι : Type*} (P : MvPolynomial (Fin 2) R)
-    (s : Finset ι) (g : ι → MvPolynomial (Fin 2) R) :
-    jacobianBracket P (∑ j ∈ s, g j) = ∑ j ∈ s, jacobianBracket P (g j) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [jacobianBracket]
-  | @insert a s ha ih =>
-      rw [Finset.sum_insert ha, jacobianBracket_add_right, ih, Finset.sum_insert ha]
 
 /-- For every `m ≥ 3`, the `x^m` Wronskian slice of `[P, Q] = C κ * X 0 ^ 2` vanishes identically
 in `Polynomial R`. -/
@@ -253,7 +247,7 @@ theorem caseOne_wronskian_slice_eq_zero {P Q : MvPolynomial (Fin 2) R} {κ : R}
   rw [coeffXY_finset_sum] at hLhs
   rw [← hLhs]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Polynomial.finsetSum_coeff, jacobianBracket_sum_right, coeffXY_finset_sum]
+  rw [Polynomial.finsetSum_coeff, bracket_sum, coeffXY_finset_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [jacobianBracket_X_pow_liftY]
   split_ifs with habm hab0 hab0'
