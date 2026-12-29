@@ -1,0 +1,459 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={An unweighted optical test on almost every ray},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+An unweighted optical test\\[3pt] on almost every ray\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Comparing angular connections at one smooth timelike exit\par}
+\bigskip
+
+\noindent
+We consider a smooth vacuum region approaching a null face with
+a continuous positive limiting two-metric. The other spacetime
+in an isometric embedding is only assumed to have a continuous
+nondegenerate metric with square-integrable weak first derivatives.
+We prove finiteness of the full optical energy on almost every ray
+near one smooth timelike exit. We need no angular derivative bound
+on the screen or lapse and no sign of the limiting longitudinal
+expansion. There is no integrability hypothesis on the boost.
+
+The new estimate comes from retaining the curvature of the
+two-plane bundle in an angular Jacobian. The term at large
+relative tilt is a signed integral of the intrinsic Gauss
+curvature. Its coefficient is constant, so a mixed vacuum
+equation handles it. The small remainder uses a second
+connection on the same bundle, induced by the incoming
+null direction in a frame of the extension.
+
+\section{Statement}
+
+On a box with $u\in I$, $-d<v<0$, $x\in B\subset\R^2$ use
+\begin{equation}\label{met}
+  g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu),\qquad
+  L=a^{-1}\partial_v,\quad N=\partial_u+b^i\partial_i .
+\end{equation}
+The metric is smooth and vacuum for $v<0$, and continuous with
+$a>0$, $\gamma>0$ up to zero. Orient both null directions toward
+the future. With all contractions taken in $\gamma$, set
+\[
+ H=\partial_v\gamma/(2a),\quad K=(\partial_u+\mathcal L_b)\gamma/2,\quad
+ \theta=\tr H,\quad\kappa=\tr K,\quad \sigma=\sqrt{\det\gamma}.
+\]
+Assume locally up to the face
+\begin{equation}\label{ass}
+     |K|+|Na|+|\partial_v b|+|\partial_x b|\le C.
+\end{equation}
+Let $Y$ be a smooth open isometric embedding into a four-manifold
+with a $\W$ Lorentzian metric $G$. There is no equation on the
+added side and no symmetry hypothesis. A crossing at the label
+$(u_*,x_*)$ is a smooth curve, future timelike up to and including
+its exit, with interior lift tending to $(u_*,0,x_*)$.
+
+\begin{thm}\label{main}
+One crossing at an interior label implies that on some label
+neighbourhood $B_*$ and for almost every $y=(u,x)\in B_*$,
+\begin{equation}\label{ray}
+           \int_{v_0}^0 |H|^2(y,v)\dd v<\infty .
+\end{equation}
+More precisely the image of a smaller half-box is contained
+in a compact temporal chart neighbourhood, the differential of
+the embedding is bounded along almost every ray there with
+a bound allowed to depend on the ray, and for target time $t$
+\begin{equation}\label{inv}
+       \int_{B_*}\int_{v_0}^0 \frac{|H|^2}{(Lt)^2}
+                                           \dd v\dd y<\infty .
+\end{equation}
+Here $v_0<0$ is an interior slice and a temporal chart has
+uniformly timelike coordinate time vector and differential.
+\end{thm}
+
+In particular it suffices for exclusion of a smooth timelike
+exit that the divergent rays have positive label measure in
+every neighbourhood. No prescribed rate of divergence is needed.
+The theorem alone does not handle divergence of the patch
+integral with finite energy on nearly all rays.
+
+We use the attachment, torsion and relative speed arguments
+of the companion paper \emph{A power gap at weak null exits} (C, file \texttt{celestial.tex}).
+We spell out the precise estimates needed from that paper,
+and prove the curvature estimate independently of its power
+argument.
+
+\section{The frame and the available integrals}
+
+The geometric part of
+\href{https://github.com/tomato414941/truth-mines/pull/1762}
+{Truth Mines \#1762}, \texttt{Claim.null\_face\_in\_spacetime},
+gives a continuous injective attachment on a smaller compact
+half-box. As in C, transport angles by $N$ to put the shift in
+the $dv$ slot. The transport and its inverse have bounded first
+derivatives by \eqref{ass}, and the longitudinal derivative
+of the angular metric in these coordinates is the pullback of
+$2K$. The longitudinal derivative of the new shift is controlled
+by $\partial_v b$ and the transport bounds. The null cost in
+angular velocity $z$ is therefore Lipschitz along $u$ at rate
+$C(1+|z|^2)$, sufficient for the one-sided Osgood condition.
+No continuity of the angular derivative of the transport at
+the face is needed. From here work in the original coordinates.
+
+Use an orthonormal target frame formed algebraically from $G$,
+with unit future time vector $T=-G^{-1}(dt)/\sqrt{-G^{-1}(dt,dt)}$.
+Write $[V]$ for the components of $Y_*V$, and $[V]^0$
+for its time component. Set
+\[
+     k=[L]^0,\qquad h=[N]^0,\qquad w_i=[e_i]^0,\qquad e_i=\partial_i,
+        \qquad Q^2=1+|w|^2=2hk .
+\]
+In particular $k\asymp Lt$, $h\asymp Nt$. Throughout use
+$g_*=1+|\partial G|\circ Y$ in a compact part of the chart.
+The coefficients are smooth on the image, and the two volume
+densities are comparable to coordinate measure. Thus $g_*\in L^2$
+in source measure. For any source vectors
+\begin{equation}\label{frame}
+   |X[V]-[\nabla_X V]|\le C g_* |[X]|\,|[V]|
+\end{equation}
+in ordinary component norms. The image of $e_i$ has size
+$O(Q)$.
+
+Put
+\[
+ \nu=\frac{d_x a+\gamma(\partial_v b,\cdot)}{2a},\qquad
+ \zeta=\nu-d_x\log a,\qquad
+ \mathfrak D=g_*+|K|/h .
+\]
+On a sufficiently small box the bounds used below are
+\begin{equation}\label{pre}
+ \nu,\zeta\in L^2,\qquad
+   \int(h^2+hk+k/h)<\infty,\qquad
+             Q,\ h^{-1},\ \mathfrak D\in L^2.
+\end{equation}
+Here integrals without limits are in $du\,dv\,dx$ up to zero.
+We recall the reasons.
+
+First, the smooth vacuum equations in this normalization are
+\begin{align}
+  \partial_v\theta&=-a|H|^2,\qquad \partial_v\log\sigma=a\theta ,
+                                                       \label{foc}\\
+  N\theta+\kappa\theta+(N\log a)\theta
+      &=-\mathcal K-\Div_\gamma\zeta+|\zeta|^2,          \label{mixed}
+\end{align}
+where $\mathcal K$ is the Gauss curvature. In particular $\theta$
+is bounded above and
+\begin{equation}\label{tail}
+   \sup_y\int_{-\delta}^0|\theta|\dd v\to0 ,
+\end{equation}
+by continuity and uniform positivity of the density on a
+compact label box. Section 6 of C gives \eqref{mixed} and
+uses a transported isothermal cutoff to deduce the $L^2$
+bound on $\zeta$. In short, the cutoff has bounded $N$
+derivative, bounded angular Dirichlet integral and bounded
+signed Gauss curvature integral on each section. These
+properties follow from the small-coefficient Beltrami
+equation after a fixed linear normalization and shrinking,
+using the bound on $K$ for the longitudinal derivative.
+Integrate \eqref{mixed} with the square of this cutoff,
+a compact longitudinal cutoff and the area density.
+The first two terms combine by
+$\partial_u\sigma+\partial_i(\sigma b^i)=\kappa\sigma$.
+The divergence term is absorbed at the cost of the
+Dirichlet integral. Then use $\nu+\zeta=\gamma(\partial_v b,\cdot)/a$.
+
+In particular for any fixed smooth compactly supported label
+cutoff $\eta$, \eqref{mixed} now gives
+\begin{equation}\label{signed}
+ \left|\int_{v_0}^{z}\int
+       \eta^2\mathcal K\,dA_\gamma\dd u\dd v\right|\le C_\eta ,
+                                      \qquad v_0<z<0 .
+\end{equation}
+Here integrate the divergence by parts against the fixed
+cutoff, and the $N$ terms by parts as before. This bound
+concerns a signed spacetime integral, with no absolute value
+inside.
+
+For the speed integrals put $X=Y_*^{-1}\partial_t$,
+$\alpha=-g(X,N)\asymp h$, $\beta=-g(X,L)\asymp k$.
+In the source write $X=\alpha L+\beta N+p$ with $p$
+angular, $2\alpha\beta=|p|^2-g(X,X)$. Differentiating
+$\alpha$ uses only the acceleration of the time axis in
+the target and the deformation tensor of $N$ in the source.
+Indeed
+\[
+ X\alpha=-g(\nabla_X X,N)+(N\log a)\alpha\beta-K(p,p)
+                     -(\alpha/a)\gamma(\partial_v b,p).
+\]
+Thus $|X\log\alpha|\le C(g_*+\alpha+\beta)$.
+For $D_0=e^{-A(u+v)}$ and large $A$, either $f=\alpha$
+or $f=1/\alpha$ satisfies
+\[
+   X(D_0 f)\le D_0 f\big(Cg_*-c(\alpha+\beta)\big).
+\]
+Multiply by a squared target cutoff avoiding the image of
+the bottom and sides of the attached box and a nonincreasing
+$v$ cutoff vanishing close to zero. Integrate in target
+coordinate volume. The latter cutoff has favourable derivative,
+and $f^2\le C f(\alpha+\beta)$ allows absorption by Young's
+inequality with a cost $C\int(1+g_*^2)$. Pass to the limit
+as in C, Section 7, obtaining $\int f(\alpha+\beta)<\infty$
+on a smaller box. This gives all of \eqref{pre} by
+$2hk\ge1$ and bounded $K$.
+
+\section{Two connections on the screen}
+
+At each fixed $u,v$ work on the oriented angular disk.
+Use the angular Levi-Civita connection $D$ and its area
+form $dA$. Raise the index on $w$ and denote the resulting
+vector by $W$. Put $f=(1+|W|^2)^{-2}=Q^{-4}$. We first
+have
+\begin{equation}\label{w}
+         D_i w_j=hH_{ij}+\mathcal E_{ij},\qquad
+            |\mathcal E|\le C Q^2\mathfrak D .
+\end{equation}
+Indeed
+$\nabla_i e_j=D_i e_j+H_{ij}N+K_{ij}L$,
+so that \eqref{frame} gives the error $kK_{ij}+O(Q^2g_*)$.
+The determinant of the endomorphism $D W$ therefore satisfies
+\begin{equation}\label{det}
+ \left| f\det(DW)-\frac{fh^2}2(\theta^2-|H|^2)\right|
+     \le C\left(\frac{h|H|}{Q^2}\mathfrak D+\mathfrak D^2\right).
+\end{equation}
+
+Let $J$ be positive rotation by $\pi/2$ in the screen and set
+\[
+       \omega=\frac{\ip{JW}{D W}}{1+|W|^2}.
+\]
+With curvature convention $[D_i,D_j]$ the exact identity is
+\begin{equation}\label{ang}
+       d\omega=
+         \left(2f\det(DW)-\frac{|W|^2}{1+|W|^2}\mathcal K\right)dA .
+\end{equation}
+For verification, in an oriented orthonormal frame with
+$D E_1=\tau E_2$ one has $d\tau=-\mathcal K\,dA$.
+Where $W$ has polar coordinates $r,\phi$,
+$\omega=(r^2/(1+r^2))(d\phi+\tau)$ and
+$\det(DW)dA=r\,dr\wedge(d\phi+\tau)$.
+The formula also follows directly by differentiating the
+smooth expression for $\omega$ at zeros. No angular frame
+derivative in coordinate components needs to be bounded.
+
+We have the signed control \eqref{signed} for the coefficient
+one of $\mathcal K$. The remaining coefficient $Q^{-2}$
+requires a different argument, since no curvature bound in
+absolute value was assumed.
+
+\subsection{The incoming spatial direction}
+
+Write $[N]=h(T+m)$ with $m\in\mathbb S^2$ spatial in the
+target frame. Orthogonality to $N$ gives an exact decomposition
+\[
+        [e_j]=P_j+w_j(T+m),\qquad P_j\perp m,\qquad
+                         P_i\cdot P_j=\gamma_{ij}.
+\]
+Thus $P$ identifies the screen isometrically with $m^\perp$.
+Carry back its projected Euclidean connection to the screen
+and denote it by $D^m$. Let $\Pi$ be spatial projection
+perpendicular to $m$. We have
+\begin{equation}\label{comp}
+ |d_xm|\le C(|K|/h+Qg_*),\qquad
+                   |D-D^m|\le C Q\mathfrak D .
+\end{equation}
+In fact the first inequality follows by projecting
+$\nabla_i N=K_i{}^j e_j-\zeta_i N$ and applying \eqref{frame}.
+For the second observe that
+$P_j=[e_j]-(w_j/h)[N]$ and project after differentiating.
+For angular coordinate indices this gives
+\begin{align*}
+ P\big((D^m-D)_i e_j\big)
+     &=K_{ij}\Pi[L]-(w_j/h)K_i{}^\ell P_\ell+
+                                              \Pi\Omega_i P_j .
+\end{align*}
+The same matrix $\Omega_i$ of size $O(Qg_*)$ acts on
+both bracketed fields, because \eqref{frame} represents
+connection in a common frame along $Y_*e_i$. Crucially it
+acts here on the bounded vector $P_j$. Also
+$\Pi[L]=P(W)/h$, by pairing with $[e_j]$. This proves
+\eqref{comp}.
+
+The curvature of $D^m$ has norm at most $C|d_xm|^2$, as it
+is the pullback of the sphere connection curvature. On an
+oriented two-plane the metric connections differ by a scalar
+one-form times $J$, and the curvature forms differ by its
+exterior derivative. Consequently
+\begin{equation}\label{K}
+  \mathcal K\,dA=d\beta_1+\rho\,dA,\qquad
+      |\beta_1|\le C Q\mathfrak D,\qquad
+      |\rho|\le C Q^2\mathfrak D^2 .
+\end{equation}
+Signs here are absorbed into the two auxiliary fields.
+This identity is useful only for the remainder. Using it
+for the entire curvature would require an unavailable integral
+of $Q^2\mathfrak D^2$.
+
+\section{An estimate uniform at the face}
+
+Take a nonnegative smooth label cutoff $\eta$ equal to one
+on a smaller box, and write $\int_z$ for integration with
+$dA\,du\,dv$ from $v_0$ to $z<0$ over its label box. Define
+\[
+      \mathscr E(z)=\int_z\eta^2 fh^2 |H|^2,\qquad
+                  B(z)=1+\sqrt{\mathscr E(z)} .
+\]
+All constants in this section are independent of $z$.
+From \eqref{w} we have
+\[
+  |\omega|\le C\left(\frac{h|H|}{Q}+Q\mathfrak D\right),
+ \qquad
+ |d_x(Q^{-2})|\le C\left(\frac{h|H|}{Q^3}
+                                   +\frac{\mathfrak D}{Q}\right).
+\]
+The integral of $d\omega$ against $\eta^2$ is therefore
+$O(B(z))$ by angular integration by parts. The term
+$\eta h|H|/Q$ is controlled by Cauchy--Schwarz with
+$\mathscr E(z)$ and $\int Q^2$.
+For the curvature remainder integrate \eqref{K} against
+$\eta^2/Q^2$. The $\rho$ term is integrable at cost $O(1)$.
+The derivative falling on $\eta$ costs $O(\int_z\mathfrak D)$.
+The derivative falling on $Q^{-2}$ costs at most
+\[
+        C\int_z\eta^2\left(\frac{h|H|}{Q^2}\mathfrak D+
+                                          \mathfrak D^2\right)
+                        \le C B(z).
+\]
+It follows by \eqref{signed} and
+$|W|^2/(1+|W|^2)=1-Q^{-2}$ that the entire curvature term
+in \eqref{ang} costs $O(B(z))$. By \eqref{det},
+\begin{equation}\label{gap}
+ \left|\int_z\eta^2 fh^2(|H|^2-\theta^2)\right|\le C B(z).
+\end{equation}
+
+The exact weight is $fh^2=1/(4k^2)$. Since $L$ is affine,
+\eqref{frame} gives $|\partial_v(1/k)|\le C g_*$.
+Thus for $\Psi=\eta^2/(4k^2)$ we have
+$|\partial_v\Psi|\le C\sqrt\Psi\, g_*$, with no derivative
+of $a$ in $v$. For $z>-\delta$ apply \eqref{tail} ray by ray:
+\begin{align*}
+  \int_{-\delta}^z\Psi\theta^2\dd v
+    &\le\epsilon(\delta)\sup_{[-\delta,z]}\Psi|\theta|\\
+    &\le\epsilon(\delta)
+      \left(C_\delta+C\int_{-\delta}^z
+          (\Psi|H|^2+\Psi\theta^2+g_*^2)\dd v\right),
+               \qquad \epsilon(\delta)\to0.
+\end{align*}
+Use \eqref{foc} and Young's inequality in the second step.
+Absorb, integrate in labels using uniform area comparability,
+and take $\delta$ sufficiently small. The trace integral in
+\eqref{gap} is at most $\mathscr E(z)/2+C$. Hence
+$\mathscr E(z)\le C(1+\sqrt{\mathscr E(z)})$, proving \eqref{inv}.
+
+\section{Removing the speed on rays}
+
+For clarity we give the short argument here. Write
+$R=1/k$ and $Z_i=w_i/k$. On each ray,
+\begin{equation}\label{Z}
+        |\partial_v R|+|\partial_v |Z|_\gamma|
+                              \le C(g_*+|\nu|)
+\end{equation}
+a.e. Indeed $\nabla_L e_i=H_i{}^j e_j+\nu_i L$ and
+$\nabla_L L=0$. Differentiate the quotient and use the
+common connection matrix along $aL$, which acts on
+$[e_i]-Z_i[L]$ of time component zero and bounded spatial
+norm. This gives
+$\partial_v Z_i=aH_i{}^j Z_j+a\nu_i+O(g_*)$.
+The $H$ term cancels against $\partial_v\gamma^{-1}$ in
+the derivative of $|Z|^2$, proving \eqref{Z}.
+
+Thus $R$ and $|Z|$ have finite limits on almost every
+ray. There also $\int h^2\,dv$ and $\int(k/h)\,dv$ are
+finite. If $R\to0$ then $R=o(\sqrt{|v|})$. As
+\[
+              \frac{2h}{k}=R^2+|Z|^2 ,
+\]
+a positive limit of $|Z|$ would contradict $\int h^2<\infty$.
+So $|Z|\to0$ and \eqref{Z} gives $|Z|=o(\sqrt{|v|})$ as well.
+This time $h/k=o(|v|)$ contradicts $\int k/h<\infty$.
+Hence $R$ has a strictly positive limit on almost every ray.
+Together with the formula for $h/k$ this bounds the entire
+frame on the ray. By \eqref{inv} and Fubini, \eqref{ray}
+follows. This proves Theorem~\ref{main}.
+
+\section{Scope}
+
+The curvature argument uses exactly \eqref{signed}, \eqref{pre},
+the outgoing focusing equation and the two kinematic identities
+for the null frame. It does not estimate the boost by an imposed
+moment or by a fixed bound uniform in the labels. In particular
+the result applies to divergence as slow as a repeated logarithm
+on a positive measure set of rays near every label. With stronger
+angular control there are results for the full patch integral.
+The quantifiers in \eqref{ray} are deliberately different.
+Neither the formation of such a face nor a lower bound for the
+radiation from generic asymptotically flat data is proved here.
+
+\medskip\noindent
+\textbf{C.} \emph{A power gap at weak null exits. Null directions,
+a signed Jacobian and concentration of optical energy}, companion
+research draft, 29 December 2026.
+\end{document}
