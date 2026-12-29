@@ -53,7 +53,11 @@ in lattice units, uniformly over periodic thermodynamic limits.
 The bound concerns the potential seen by a straight Wilson connector.
 In a range of separations from order $\sqrt\beta$ to order $\beta$
 this potential differs from the Coulomb self-energy of the two ends
-by at most $C/\beta^{3/2}$. A separate finite-volume estimate is
+by at most $C/\beta^{3/2}$. We resolve the Coulomb interaction
+at shorter distances too. The individual static force is positive
+up to a fixed multiple of $\sqrt\beta$, and has its Coulomb asymptotic
+on growing separations $a=o(\sqrt\beta)$.
+A separate finite-volume estimate is
 $1-W(a,t)\le C(a+t)/\beta$. We use a complex Gaussian kernel identity,
 a bound on joint exponential moments for parallel copies of loops,
 and a comparison of a family of distributed transporters with the
@@ -152,7 +156,12 @@ copies at once. Section~\ref{sec:green} constructs local frames.
 Section~\ref{sec:lower} bounds charge transmission through a layer
 and then through a long cylinder. Sections~\ref{sec:arms} and
 \ref{sec:trial} give the trial current, and Section~\ref{sec:finish}
-compares spectral supports.
+compares spectral supports. Sections~\ref{sec:dipole} and
+\ref{sec:force} resolve the distance-dependent term and the force.
+The polynomial kernel lemmas and the one-step Haar inequality are
+also treated in the companion file \texttt{GaussianKernel.lean}.
+The estimates for the paths, columns and energies in this paper
+are mathematical arguments outside that formalization.
 
 \section{A polynomial identity for a Gaussian kernel}\label{sec:fock}
 
@@ -1159,15 +1168,502 @@ $a_1=\lfloor a_2/2\rfloor$ in \eqref{eq:chord}. The terms $E_0$
 cancel and $a_2-a_1\ge c\beta/3$ at sufficiently large $\beta$.
 This proves \eqref{eq:main} and completes Theorem~\ref{thm:weak}.
 
+
+\section{A two-sided estimate of the Coulomb interaction}\label{sec:dipole}
+
+The preceding proof separates the two end corrections. To see the
+static \emph{force} we retain their interaction. Write $x=0$,
+$y=a e_1$, $g_a=G(y)$, $d_a=G_0-g_a$ and
+\[
+        E_a=\frac{N\cas d_a}{\beta},\qquad
+        \epsilon_a=\frac{\min(a,\sqrt\beta)}{\beta^2}.
+\]
+There is no change of coupling convention.
+
+\begin{theorem}[Dipole estimate]\label{thm:dipole}
+With the same class of periodic limits, and constants uniform in the
+state, for all sufficiently large $\beta$,
+\begin{align}
+    V(a)&\ge E_a-C\epsilon_a &&(a\ge1),\label{eq:diplo}\\
+    V(a)&\le E_a+C\epsilon_a &&(1\le a\le c\beta).\label{eq:dipup}
+\end{align}
+The energy in the exponent of \eqref{eq:trans} may likewise be
+replaced by $E_a-C\epsilon_a$.
+\end{theorem}
+
+For $a\ge\sqrt\beta/32$ the preceding estimates apply once the end
+radius is changed to $R=\lfloor\min(\sqrt\beta,a/20)\rfloor$.
+In that range $R$ is comparable to $\sqrt\beta$ with absolute
+constants, the two end supports still fit disjointly, $a/R=O(R)$
+in the upper estimate and $g_a=O(\beta^{-1/2})$.
+We prove the rest for $1\le a<\sqrt\beta/32$.
+Take powers of two $b,L$ such that
+\[
+          8a\le b<16a,\qquad
+          \sqrt\beta/2<L\le\sqrt\beta .
+\]
+Use a cutoff $\chi$ as in Lemma~\ref{lem:green}, chosen invariant under
+coordinate reflections and permutations. Set $G_l(z)=\chi(z/l)G(z)$,
+\[
+ f_l(z)=G_l(z)-G_l(z-y),\qquad
+ r_l=D f_l-\delta_x+\delta_y
+        \qquad (l=b,2b,\ldots,L).
+\]
+Here the Laplacian is spatial. We use the convention
+$\nabla f(z,w)=f(z)-f(w)$.
+
+\begin{lemma}\label{lem:dipcut}
+The following estimates hold with constants independent of $a,l$:
+\begin{align}
+ &\sum_z r_l(z)=0,\qquad
+   |r_l(z)|\le C a/l^4,\qquad
+   \sum_z |r_l(z) f_l(z)|\le C a^2/l^3,\label{eq:resid}\\
+ &\sum_z f_l(z)^2\le C a,\qquad
+   \sum_{e=(z,w)} (1+|z|_1)|\nabla f_l(e)|^2\le C a.\label{eq:diptail}
+\end{align}
+The currents $\nabla(f_{2l}-f_l)$ are bounded by $Ca/l^3$ and
+their first differences by $Ca/l^4$. These currents and $r_l$
+are supported on $O(l^3)$ sites or edges within distance $Cl$ of
+$x$, outside distance $c_0l$ from both charges, with the latter
+assertion understood up to a bounded number of neighboring layers.
+In addition $f_l$ is antisymmetric about the bisector $z_1=a/2$,
+with $f_l(x)=d_a$ and $f_l(y)=-d_a$.
+\end{lemma}
+\begin{proof}
+The Fourier proof of Lemma~\ref{lem:green} gives the same difference
+bounds to order three by taking the integration-by-parts order
+larger. Products with a smooth cutoff at scale $l$ preserve
+$|\nabla^i G_l(z)|\le C_i(1+|z|_1)^{-1-i}$ for $i\le3$.
+The defects $D G_l-\delta_0$ are supported in the cutoff annulus
+enlarged by one, have size $O(l^{-3})$, and first differences of
+size $O(l^{-4})$. Take the difference of translates, telescoping
+over $a$ steps, to obtain \eqref{eq:resid}. On these annuli
+$|f_l|\le C a/l^2$. The same argument for $G_{2l}-G_l$ gives
+the current bounds. Finitely many small radii are absorbed in the
+constants. For \eqref{eq:diptail} use the separate point bounds
+in the ball of radius $3a$ and the improved bounds
+$C a/(1+|z|_1)^{2+i}$ for $i=0,1$ outside. In three dimensions
+the shells of integer radius $r$ have size $O((1+r)^2)$.
+The mass cancellation and the stated symmetry are exact.
+\end{proof}
+
+\subsection{Grounding at a bisector}\label{sec:bisect}
+
+For the lower estimate take $f=f_L$. Work on each half separately:
+take $u_z=f(z)$ on $z_1<a/2$, $v_z=-f(z)$ on $z_1>a/2$,
+zero outside the indicated respective halves. On an integer bisector
+$f$ is zero. In the proof of Proposition~\ref{prop:lower} use
+$H_z=u_z A_z^x\xi+v_z A_z^y\eta$, with frames made on boxes
+of a fixed multiple of $L$. Lemma~\ref{lem:frames} holds for such
+multiples with adjusted constants, since those rectangles are still
+of size $O(\sqrt\beta)$. The values of the two cutoffs at their own
+center are now $d_a$. Absolute values can be used in the error
+weights, so we need no sign condition on $\chi$ times a difference
+of translates.
+
+For edges within either half, or touching a zero bisector, use
+\eqref{eq:hess} and \eqref{eq:ground}. If $a$ is odd, on an edge
+crossing the bisector use directly the following bound on the
+second derivative, before estimating the commutator:
+\[
+     \frac\beta N (|H|_{\mathrm F}+|K|_{\mathrm F})^2
+           \le \frac{2\beta}N (|H|_{\mathrm F}^2+|K|_{\mathrm F}^2).
+\]
+This follows by bounding the two pure second derivatives by their
+squared norms and the mixed term by Frobenius Cauchy--Schwarz.
+By antisymmetry the scalar cost on each side at this edge is exactly
+$f(z)(f(z)-f(w))=2f(z)^2$. Thus, after summing the non-error
+vertex terms on the $x$ side, their coefficient is
+\[
+    \sum_{z_1<a/2} f(z) Df(z) |A_z^x\xi|_{\mathrm F}^2
+           \le (d_a+C a^2/L^3)|\xi|_{\mathrm F}^2,
+\]
+and the other side has the identical bound with $\eta$.
+In particular no cost of coupling two unrelated color frames
+across a half-integer plane is left over. All remaining errors are
+as in \eqref{eq:bad}, with the sum of their weights now at most
+$C a$ by \eqref{eq:diptail}. Repeat the score comparison with
+$G_0$ replaced by $d_a$. This is uniformly nondegenerate since
+$G_0-G(e_1)=1/6$ by $DG(0)=1$ and symmetry, and $g_a$ is
+nonincreasing. The energy loss is at most
+\[
+       C\left(\frac{a^2}{\beta L^3}
+                   +\frac1{\beta^2}+\frac a{\beta^2}\right)
+           \le C'\epsilon_a .
+\]
+The column Jensen argument is unchanged. This proves
+\eqref{eq:diplo}, including the version for arbitrary bounded
+local connectors.
+
+\subsection{A current on a sequence of annuli}\label{sec:segments}
+
+For the matching upper bound we give details of a path construction.
+It avoids paying the length of the largest cutoff in an error
+controlled by the separation $a$.
+
+An oriented path has signed current given by its net traversals
+in the positive coordinate directions. The divergence convention
+is outgoing minus incoming. We use finite nonnegative measures on
+oriented paths and reverse paths for a minus sign.
+Call the \emph{traffic} at an unoriented edge the integral of the
+number of traversals. The following elementary construction will
+be used several times.
+
+\begin{lemma}[Segments and loops]\label{lem:segments}
+For a scale $l$ and $w>0$, suppose a signed current on a box of
+radius $C l$ is bounded in absolute value by $Cw/l^2$ on edges,
+with first differences along each line bounded by $Cw/l^3$.
+It is a sum of oriented straight segments with nonnegative weights
+of total mass at most $C'w$. The traffic on each edge is at most
+$C'w/l^2$. The weighted distribution of either endpoint projected
+to any two axes has atom masses at most $C'w/l^2$.
+The same conclusion holds if the first difference bound is relaxed
+to $Cw/l^2$ on a set having at most a constant number of sites
+on any coordinate line.
+
+Suppose more generally that a sum of weighted paths with these
+mass, traffic and endpoint bounds is divergence free, and every
+path has a bounded number of coordinate segments in the indicated
+box. It can be lifted to a sum of loops based at a common random
+point $Z$, uniformly sampled in $\{0,\ldots,l-1\}^3$ independently
+for the lift of each path. The total signed current is unchanged.
+The resulting traffic at each edge is still at most $C''w/l^2$.
+Here and below such statements about random choices are identities
+or bounds after averaging those choices.
+\end{lemma}
+\begin{proof}
+On every coordinate line for its parallel component take the
+differences between outgoing and incoming values and match the positive
+mass to the negative mass arbitrarily on that line. The resulting
+current is the prescribed one by the divergence and the zero values
+at infinity. The total mass on each line is at most $C'w/l^2$ by
+the variation bound. The same variation bound summed along a line
+in any of the three directions proves the assertion on endpoint
+projections. For a lift of a path from $z$ to $z'$, prepend a
+sorted path from $Z$ to $z$ and append the reverse of the sorted
+path from $Z$ to $z'$. These added currents cancel in the average
+by equality of the two endpoint measures. Each added path has
+the traffic bound since the other two coordinates of a traversed
+edge are coordinates of $Z$, coordinates of an endpoint, or one
+of each. In the mixed case use independence and the bound $C'w/l$
+for a one-coordinate projection. This proves the claim.
+\end{proof}
+
+\paragraph{Completion of the cutoff current.}
+For each $l$ complete $\nabla f_l$ to a unit current $B_l$ from
+$x$ to $y$ by adding $Q_l$ of divergence $-r_l$.
+Specifically, match the positive and negative parts of $-r_l$
+by their normalized product, using zero if both vanish. Connect
+the resulting pairs by coordinate-ordered paths. With $w=a/l$,
+the mass is $O(w)$ and each endpoint atom is bounded by $Cw/l^3$.
+For the mixed-coordinate traffic estimate it is necessary to
+control the normalization when the total mass is small. One may
+add the \emph{same} auxiliary measure of mass $w$ uniform on a
+cube of side $l$ to both parts before taking the normalized product.
+We make this choice throughout. It preserves the required divergence
+and gives the traffic bound $Cw/l^2$ for $Q_l$, as well as the
+projection bounds of Lemma~\ref{lem:segments}. In particular
+\begin{equation}\label{eq:Qend}
+                        \sum_e |Q_L(e)|^2\le C a^2/L^3 .
+\end{equation}
+
+\paragraph{A base connector.}
+From each source independently use the inner routing of
+Lemma~\ref{lem:routes} to the diamond of radius $b/4$.
+Join the two exits by a coordinate-ordered path. Reverse the
+second inner path. Let $H_0$ be the mean transporter and $B_0$
+the mean signed current. For this path law the bridge between
+the exits has traffic at most $C/b^2$ by the projection bounds
+and independence. For the full walk the traffic $p_e^0$ is at
+most
+\[
+   C\left((1+|z|_1)^{-2}+(1+|z-y|_1)^{-2}+b^{-2}\right)
+                  \quad(e=(z,z+e_i))
+\]
+on a box of radius $C b$, and zero elsewhere. Its sum of squares
+is bounded. Moreover the sum of $p_e^0$ along \emph{each} walk
+is bounded, counting multiplicity. Each coordinate-monotone piece
+has at most $C r$ edges within a ball of radius $r\ge1$ around
+either charge, by monotonicity of its coordinates, and we may sum
+over dyadic shells.
+
+\paragraph{Corrections.}
+The divergence-free currents
+\begin{equation}\label{eq:correct}
+       B_b-B_0,\qquad B_{2l}-B_l\quad (b\le l<L,\ l\ \text{dyadic})
+\end{equation}
+admit the loop lifts of Lemma~\ref{lem:segments} with $w=a/l$,
+using $l=b$ also for the initial correction. Indeed for a consecutive
+pair, apply the lemma to the difference of the gradient parts using
+Lemma~\ref{lem:dipcut}, and include the two completion terms with
+their given paths, reversing a sign by reversing orientation.
+For the initial correction, the single-source gradients cancel
+the inner currents exactly within each diamond of radius $b/4$,
+since $G_b=G$ there. Apply the segment argument separately to
+the remaining truncated gradients. Their magnitudes are $O(b^{-2})$,
+and their first differences are $O(b^{-3})$ except in a bounded
+number of layers of a diamond boundary. Every coordinate line
+meets such a boundary region in a bounded number of sites.
+The bridge in $B_0$ and the term $Q_b$ have the needed bounds
+already, and $a/b$ is bounded below by an absolute constant.
+The complete collection for each difference has matching endpoint
+measures by zero divergence.
+
+For every lifted loop $\gamma$ at $Z$, attach a path $T$ from $x$
+to $Z$ by the dyadic outward moves at scales $1,2,\ldots,l/2$
+in powers of two, using the bits of the uniform $Z$.
+This path has a traversal-probability vector of bounded $\ell^2$
+norm by the same geometric sum as in Section~\ref{sec:thin}.
+The attached loop $T\gamma T^{-1}$ has the same signed current
+as $\gamma$ for each choice. Its traffic vector integrated over
+the scale's path measure has $\ell^2$ norm at most $Cw$.
+Write $U_{\rm loop}$ for its holonomy, and $\nu_l$ for the path
+measure of that correction, counting the two possible corrections
+at scale $b$ separately. Define the trial connector
+\begin{equation}\label{eq:trialshort}
+         h=H_0+\sum_{\rm corrections}
+                 \int (\rho(U_{\rm loop})-I)H_0\,d\nu_l .
+\end{equation}
+It transforms correctly at the two sources, is a signed sum of
+walks, and has mean signed current exactly $B_L$ by telescoping.
+The sum of the absolute coefficients is bounded since
+$\sum_{l\ge b,\ l\ {\rm dyadic}}a/l\le 2a/b$.
+
+\subsection{Estimates on this connector}\label{sec:dipest}
+
+Use $q$ for the thin transporter as before. For oriented edges
+$e=(z,z+e_i)$ define the array for a scalar current $B$ and a
+matrix $H$ by
+\[
+      \mathcal L(B,H)_{e,c}
+          = B(e)\,\mathcal J^x_{\Ad_{C_z} X_c} H,
+\]
+with all sorted transports $C_z$ based at $x$.
+
+\begin{lemma}\label{lem:dipder}
+For the connector in \eqref{eq:trialshort},
+\begin{align}
+  \E|h-q|^2 &\le C a/\beta, \nonumber\\
+  \|D h-\mathcal L(B_L,h)\|^2&\le C a/\beta,\label{eq:dipder}\\
+  C_h(0)-C_h(1)&\le
+         \frac{N}{2\beta}\|D h\|^2+C a/\beta^2 .\nonumber
+\end{align}
+\end{lemma}
+\begin{proof}
+We detail the estimates because summing unsigned lengths of long
+paths here would lose the desired power at small $a$.
+
+For any sampled base walk, each prefix including the full walk
+differs in squared $L^2$ norm from the corresponding sorted path
+by at most $Q$ with $\E_{\rm path} Q\le C b/\beta$, as in
+\eqref{eq:prefix}. For a prefix reaching into the second arm,
+one can multiply the full path by an outward prefix at $y$,
+then sort the two resulting sorted paths together. The full path
+itself uses both complete inner arms and just one sorted bridge.
+These comparisons involve only a bounded number of additional
+rectangles of size $O(b)$. Thus $\E|H_0-q|^2\le C b/\beta$.
+A single derivative insertion on the left of a positive link
+is the generator transported to $x$ by the prefix, applied to
+the full transporter. For a negative traversal use the prefix
+through that link with a minus sign. Replace all these prefixes by
+$C_z$, and the full transporter by $q$. For each edge use
+Cauchy--Schwarz over occurrences as in \eqref{eq:approx}, now with
+weight $p_e^0$, and use the bounded sum of these weights on each
+path. We obtain
+\[
+       \|D H_0-\mathcal L(B_0,q)\|^2\le C b/\beta .
+\]
+
+At scale $l$, the attached loop and every prefix to any site $z$
+on it can be reduced to the corresponding sorted path at $L^2$
+cost $C\sqrt{l/\beta}$. Indeed there are a bounded number of
+segments at each dyadic level of the outward path, a bounded number
+in the loop at $Z$, and the reverse outward path. For a partial
+return, sort the terminal part of the outward path separately in
+its forward order and invert. The same geometric series as for
+\eqref{eq:close} applies. In particular each full loop is within
+$C\sqrt{l/\beta}$ of the identity in $L^2$.
+The contributions to the norm of $h-H_0$ sum to at most
+\[
+                 C\sum_{l\ge b,\ l\ {\rm dyadic}}
+                           (a/l)\sqrt{l/\beta}
+                              \le C'\sqrt{a/\beta}.
+\]
+For the derivative of the loop factor make the same prefix and
+transporter replacements as above. The error for each insertion
+is bounded by $C\sqrt{l/\beta}$ in $L^2$ since $\|H_0\|_\infty\le1$
+and $\|H_0-q\|_{L^2}\le C\sqrt{b/\beta}$.
+Thus the norm of the error array is bounded by the $\ell^2$ norm
+of the traffic times $C\sqrt{l/\beta}$, at most $Cw\sqrt{l/\beta}$.
+Derivatives of $H_0$ in the correction have the same error bound
+since their pointwise norms are at most $C p_e^0$ and the loop
+factor is subtracted at the identity. Sum in $l$. The signed
+leading terms telescope, and $\|B_L\|_{\ell^2}\le C$ by the same
+traffic estimates. We may therefore replace $q$ by $h$ at a
+further cost $C\sqrt{a/\beta}$ in the norm of the array.
+
+Finally, for the terms of derivative order at least two in
+Lemma~\ref{lem:overlap}, take absolute coefficients in pairs.
+Group the base at scale $b$, and each correction at its own scale.
+Each group is supported on paths of length $O(l)$ with uniformly
+bounded multiplicities. Both the absolute total coefficient and
+the $\ell^2$ norm of the absolute traffic in a group are at most
+$C a/l$, including the terms multiplying the base path alone.
+The common edge count for a pair of groups is at most
+$C\min(l,l')$. Its integral against the two unsigned path measures
+is at most $C(a/l)(a/l')$ by the traffic bound.
+Thus its squared count has total integral bounded by
+\[
+         C\sum_{l,l'\ge b,\ {\rm dyadic}}
+                \min(l,l')\,\frac{a^2}{ll'}\le C' a .
+\]
+This applies also to the two groups at the first scale.
+The proof of \eqref{eq:b4}, retaining the signed first derivative
+exactly, proves the last inequality of the lemma.
+\end{proof}
+
+\subsection{A common frame for the trial gradient}
+
+Use the maps $A_z$ based at $x$ over a box of radius a fixed
+multiple of $L$. We need the local refinement
+\begin{equation}\label{eq:framelocal}
+     \E\|A_z-\Ad_{C_z^{-1}}\|^2
+               \le C(1+|z|_1)/\beta .
+\end{equation}
+In the shifted grids of Lemma~\ref{lem:frames}, one only has to
+compare paths up to their first common cell. The probability that
+scale $l$ is needed is at most $\min(1,C|z|_1/l)$ by a union bound
+over the three coordinates. The paths from the two corners after
+this meeting cancel. Average the costs in $L^2$ before squaring.
+The sum of $\sqrt{l/\beta}\min(1,C|z|_1/l)$ over dyadic $l$ is
+$O(\sqrt{(1+|z|_1)/\beta})$, proving \eqref{eq:framelocal}.
+
+Use $f=f_L$ and take just one gradient array
+\[
+ F_{e,c}=\sum_j\left\langle X_c,
+     (f(z)A_z-f(w)\Ad_{u_{zw}}A_w)X_j\right\rangle J_j h .
+\]
+We claim $\|D h-F\|^2\le C a/\beta$.
+By \eqref{eq:dipder} and \eqref{eq:Qend} replace $D h$ by
+$\mathcal L(\nabla f,h)$. Indeed $a^2/L^3\le C a/\beta$.
+Changing the sorted transport to $A_z$ costs at most $C a/\beta$
+in squared norm by \eqref{eq:framelocal} and \eqref{eq:diptail},
+using the uniform supremum bound on $h$ from the signed construction.
+The remaining edge difference term costs at most
+$C\sum f^2/\beta\le C' a/\beta$ by Lemma~\ref{lem:frames}.
+
+At fixed field let $B_z=\sum_j A_z X_j\otimes J_j h$ and
+$B'=\sum_j X_j\otimes hJ_j$, with real tensor norms. The gauge
+identity and $f(y)=-d_a$ give
+\[
+ \langle D h,F\rangle
+     =d_a \E_U\big(\cas|h|^2+\langle B_y,B'\rangle\big).
+\]
+Use \eqref{eq:ground} with the tensor $B_z$ in place of $A_z\xi$.
+The edge term may now be signed, but its absolute expectation is
+at most $C a/\beta$ by the same frame estimates. The defect $r_L$
+costs $O(a^2/L^3)$ by \eqref{eq:resid}. Thus
+\[
+       \|F\|^2\ge d_a \E_U(\cas|h|^2+|B_y|^2)-C a/\beta.
+\]
+Since $2\langle B_y,B'\rangle-|B_y|^2\le |B'|^2=\cas |h|^2$,
+completion of the square gives
+\[
+   \|D h\|^2\le 2\cas d_a \E_U|h|^2+C a/\beta,\qquad
+   C_h(0)-C_h(1)\le E_a C_h(0)+C a/\beta^2.
+\]
+The overlap in \eqref{eq:dipder} is sufficient in the spectral
+argument of Section~\ref{sec:finish}. Use
+$\Lambda=\exp(-E_a+C a/\beta^2)$ from the dipole lower bound,
+and $E_a^2=O(\beta^{-2})$. The estimate \eqref{eq:dipup} follows.
+This completes the proof of Theorem~\ref{thm:dipole}.
+
+\section{A positive force over a growing range}\label{sec:force}
+
+Let $\mathcal F(a)=V(a+1)-V(a)$. For nontrivial $\rho$, the two-sided
+energy estimate implies a relative result on the \emph{individual}
+force, even where differencing two error terms directly would cost
+more than the predicted signal.
+
+\begin{corollary}\label{cor:force}
+For some fixed $c_1>0$ and all sufficiently large $\beta$, uniformly
+for integers $1\le a\le c_1\sqrt\beta$ and in every periodic limit,
+\begin{equation}\label{eq:force}
+ \frac{\beta\,\mathcal F(a)}{N\cas(g_a-g_{a+1})}
+           =1+O\left(\min\{a^3/\beta,\ a/\sqrt\beta\}\right).
+\end{equation}
+In particular $\mathcal F(a)\ge c_2/(\beta a^2)>0$ on that range,
+with $c_1$ sufficiently small. Along $a\to\infty$,
+$a/\sqrt\beta\to0$, one has
+\[
+                     \beta a^2\mathcal F(a)\ \longrightarrow\
+                                   \frac{N\cas}{4\pi}.
+\]
+\end{corollary}
+
+\begin{proof}
+Let $p=(p_2,p_3)$ and
+$\cosh\lambda(p)=1+(1-\cos p_2)+(1-\cos p_3)$, $\lambda\ge0$.
+The Fourier coefficient in the first coordinate gives
+\[
+     g_a=\int_{[-\pi,\pi]^2}
+                \frac{e^{-a\lambda(p)}}{2\sinh\lambda(p)}
+                                   \frac{d^2p}{(2\pi)^2}.
+\]
+For $p\ne0$ this follows by summing the geometric Fourier series
+of $(2\cosh\lambda-2\cos p_1)^{-1}$. The original multiplier is
+integrable. Here $\lambda$ is comparable to $|p|$ and
+$\lambda(p)/|p|\to1$ at the origin. For $u_a=g_a-g_{a+1}$
+the integrand has the additional factor $1-e^{-\lambda}$.
+It is strictly positive almost everywhere. Scaling $p$ by $1/a$
+and dominating by a constant times $e^{-c|a p|}$ after the change
+of variables gives
+\[
+      a^2 u_a\to\frac{1}{2(2\pi)^2}\int_{\R^2}e^{-|v|}\,d^2v
+                       =\frac1{4\pi},\qquad
+      0<u_a-u_{a+1}\le C a^{-3}.
+\]
+The last inequality uses one further factor $1-e^{-\lambda}$.
+Consequently $u_a$ is bounded above and below by positive multiples
+of $a^{-2}$ for every $a\ge1$.
+
+The force is nonincreasing by potential concavity. For
+$1\le h\le 1+\lfloor a/2\rfloor$ bound it below by the average
+of the $h$ forces starting at $a$, and above by that of the $h$
+forces ending at $a$. Use Theorem~\ref{thm:dipole} at the endpoints.
+For $a\le c_1\sqrt\beta$ this yields relative error at most
+\[
+                C\left(\frac{h-1}{a}+\frac{a^3}{\beta h}\right).
+\]
+Taking $h=1$ gives the first bound. Taking
+$h=\lceil a^2/\sqrt\beta\rceil$ gives the second with $c_1\le1/4$.
+This proves the relative estimate and both consequences.
+\end{proof}
+
+The range in Corollary~\ref{cor:force} still shrinks to zero in
+physical length along an exponentially small lattice spacing.
+Positivity on a growing but bounded interval for each fixed
+$\beta$ cannot be passed to $a=\infty$ at that $\beta$.
+
 \section{What the upper bound tests}
 
-These estimates cannot decide area-law positivity. For example, the
-two functions $V_1(a)=b(1-e^{-a})/\beta$ and
-$V_2(a)=V_1(a)+a e^{-k\beta}$, with $b=N\cas G_0$ and $k>0$,
-have exactly the same precision in \eqref{eq:stat} for large $\beta$.
-Both are nonnegative concave potentials vanishing at zero. Their
-asymptotic slopes are different. These are tests of the conclusion
-as a scalar estimate, not examples of Wilson measures.
+Even with the quantitative Coulomb term these scalar estimates
+cannot decide area-law positivity. To keep unit axes, symmetry and
+positive transfer mixtures in each side, use
+\[
+  W_\delta(a,t)=
+    \exp\left[-\frac{N\cas}{\beta}\big(t d_a+a d_t\big)-\delta at\right],
+        \qquad \delta=0\ \text{or}\ e^{-k\beta},\qquad k>0.
+\]
+Indeed, at fixed $t$, expand $\exp(N\cas t g_a/\beta)$ as a series
+and use the positive Laplace mixture for $g_a$ proved above. Products
+are positive Laplace mixtures and the remaining exponential has
+nonnegative energy. Both kernels satisfy \eqref{eq:per} and the
+straight-connector conclusions \eqref{eq:stat}, \eqref{eq:diplo},
+\eqref{eq:dipup} and \eqref{eq:force} at the stated precision.
+Their potentials are $E_a+\delta a$ and their area coefficients are
+$\delta$. These are tests of the estimates, not examples of Wilson
+measures.
 
 Along a trajectory with lattice spacing $\epsilon(\beta)$ one cannot
 obtain a positive physical coefficient from \eqref{eq:main}. In
