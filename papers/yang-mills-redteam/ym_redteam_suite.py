@@ -17950,18 +17950,19 @@ def _load_frontier_foils2():
             run_frontier_foils_82 as _f82,
             run_frontier_foils_83 as _f83,
             run_frontier_foils_84 as _f84,
+            run_frontier_foils_85 as _f85,
         )
-        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78, _f79, _f80, _f81, _f82, _f83, _f84
+        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78, _f79, _f80, _f81, _f82, _f83, _f84, _f85
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78, mod.run_frontier_foils_79, mod.run_frontier_foils_80, mod.run_frontier_foils_81, mod.run_frontier_foils_82, mod.run_frontier_foils_83, mod.run_frontier_foils_84
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78, mod.run_frontier_foils_79, mod.run_frontier_foils_80, mod.run_frontier_foils_81, mod.run_frontier_foils_82, mod.run_frontier_foils_83, mod.run_frontier_foils_84, mod.run_frontier_foils_85
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79, run_frontier_foils_80, run_frontier_foils_81, run_frontier_foils_82, run_frontier_foils_83, run_frontier_foils_84 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79, run_frontier_foils_80, run_frontier_foils_81, run_frontier_foils_82, run_frontier_foils_83, run_frontier_foils_84, run_frontier_foils_85 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19470,8 +19471,20 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 84 suite assertion failed")
 
+    foil85 = run_frontier_foils_85()
+    if not (
+        foil85["rt389_signed_replica_vi_vii_and_4axis_chain_factor_8_sharpness"]["four_axis_chain_exact_doubling_ratio"] == 8
+        and foil85["rt390_theorem10_two_torus_os_clustering_and_coarse_4vol_foil"]["coarse_4vol_tv_blowup_248_and_10"][0] > 4.0e10
+        and foil85["rt391_section70_mayer_vietoris_cuprank_and_bessel_chebyshev_140"]["a22_cuprank_before_and_after"] == [2, 0]
+        and foil85["rt392_coupling_derivative_gronwall_and_q4_coexistence_foil"]["r1_rational_cap"] < 732.0
+        and foil85["rt393_conditional_curvature_2pow4_double_well_and_zegarlinski_obstructions"]["zegarlinski_thresholds_wc_sq_link_star"] == ["1/27", "1/4", "16/55"]
+        and foil85["rt394_cell2d_thm67_empty_annulus_and_multimode_refutations"]["r1_vs_r2_annulus_sites"] == [0, 24]
+        and foil85["rt395_cell1_cartan_hook_sos_and_sqrt_test_xix_local_chiral_nogo"]["xix_4x_combined_anti_self_dual_output"] == [0, 0, 24, -24, 0, 0]
+    ):
+        raise RuntimeError("Foil 85 suite assertion failed")
+
     return {
-        "status": "ALL_84_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_85_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19557,12 +19570,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil82_walsh_so3_3cube_0320_dle_iii_to_v_forest_binary_cuts_s65_sphere_wall_ward_maxwell_cone_xv_to_xviii_and_slab_i_to_viii_audit": foil82,
         "foil83_4oneshot_replica_48x_vortex_qtilde_green_32link_allg_os_nogo_junction_ledger_and_statement_loophole_audit": foil83,
         "foil84_thm9_summed_chirality_dipole_foil_checkerboard_sec68_69_wrap_exit_cell2_2c_vacancy_and_mirror_d10_audit": foil84,
+        "foil85_thm10_pure_periodic_continuum_reduction_sec70_two_torus_os_gronwall_q4_curvature_2pow4_cell2d_and_xix_audit": foil85,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil84-only" in sys.argv[1:]:
+    if "--foil85-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_85_VERIFIED", "foil85": run_frontier_foils_85()}, indent=2))
+    elif "--foil84-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_84_VERIFIED", "foil84": run_frontier_foils_84()}, indent=2))
     elif "--foil83-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_83_VERIFIED", "foil83": run_frontier_foils_83()}, indent=2))
