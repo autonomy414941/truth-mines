@@ -1,0 +1,611 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A shear-free shrinking cone either traps or has a regular vertex},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A shear-free shrinking cone either traps\\[3pt] or has a regular vertex\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Complete fillings, equality in the spinor estimate and a flat diamond\par}
+\bigskip
+
+\noindent
+Can a smooth shear-free null sheet with spherical cuts shrink to
+a missing future vertex in a vacuum Cauchy development without
+trapped surfaces? We exclude this by proving that equality on a
+single round cut produces a flat spacelike filling and then a
+regular vertex in the maximal development. No regularity or even
+existence of a vertex is assumed. We also exclude a sign-changing
+mass aspect and a singular torsion term directly from a boundary
+inequality. No perturbed cones or dependence of an endpoint
+on the initial data are needed.
+
+\section{Result}
+
+Let $M$ be the smooth time-oriented maximal globally hyperbolic
+vacuum development in dimension four of smooth data on a connected
+complete noncompact spacelike Cauchy surface. We allow arbitrary
+topology, including nonorientable initial surfaces. In particular
+the result applies to the smooth complete asymptotically flat
+data in the censorship question.
+
+\begin{thm}\label{main}
+Suppose $M$ contains a smooth embedded achronal null hypersurface
+with global generator labels on $\Sph$ and cuts
+$0<a<a_0$ such that
+\[
+                  \gamma=a^2 h(x),
+\]
+where $h$ is a smooth metric on $\Sph$ and $\partial_a$ is
+past null along the generators. Then either
+\begin{enumerate}
+\item there are smooth strictly future trapped spherical cuts
+on the sheet below every positive value of $a$, or
+\item the generators meet at a regular point of $M$ at $a=0$.
+After a positive angular rescaling of $a$ and a relabelling,
+a whole terminal part is the past light cone of this point
+with a flat diamond on its inside.
+\end{enumerate}
+\end{thm}
+
+The metric hypothesis holds on a full spherical shear-free
+sheet on which the generators shrink to zero area density
+and the past expansion is positive. Indeed in generator
+labels the metric is conformal to a fixed one, and the
+pointwise fourth root of the ratio of determinants is a
+monotone coordinate. After restricting below one cut we
+can use the same range for all generators. Shear-free
+patches, focal segments, sheets with generators lost at cut
+points, and sequences of shrinking smooth cones with no
+common limiting null sheet are outside this hypothesis.
+
+The light-cone theorem of Choquet-Bruhat, Chru\'sciel and
+Mart\'in-Garc\'ia \cite{Light} gives comparison and equality
+rigidity starting with a cone from a point. Here the main issue
+is to recover the point itself. We use the Dougan--Mason
+boundary argument \cite{DM,Reall} in the form proved for
+complete fillings in \cite{Spin}. We include the equality
+and global realization steps in detail.
+
+\section{The only possible terminal term}
+
+Uniformize $h=e^{2v}q$ with $q$ unit round, and take
+$r=e^{v(x)}a$, reducing the common range if necessary.
+Adding generator components to angular coordinate vectors
+does not change their metric. Thus $\gamma=r^2q$.
+Use $L=\partial_r$, $N$ the future null normal with
+$g(L,N)=2$, and
+\[
+ \chi_V(X,Y)=g(\nabla_XV,Y),\quad \theta_V=\tr_\gamma\chi_V,
+ \qquad \zeta_A=\tfrac12g(\nabla_A L,N),\qquad u=r\theta_N/2 .
+\]
+Then $\chi_L=\gamma/r$, $\theta_L=2/r$ and $L$ is affine
+by vacuum Raychaudhuri. The two null constraint equations
+in these conventions, see \cite[Section 1]{Flux}, reduce to
+\begin{equation}\label{constraints}
+   r\partial_r\zeta+2\zeta=0,\qquad
+   \partial_r(ru)=1-\Div_q\zeta-|\zeta|_q^2 .
+\end{equation}
+Hence for a smooth one-form $A$ and function $m$ on $\Sph$,
+\begin{equation}\label{mode}
+ \zeta=A/r^2,\qquad
+ u=1-\frac{2m}r+\frac{\Div_q A}{r^2}+
+                          \frac{|A|_q^2}{3r^4}.
+\end{equation}
+
+For every smooth positive chiral spinor $\phi$ on the unit
+round sphere the complete filling estimate \cite[Theorem 1
+and Section 2]{Spin} is
+\begin{equation}\label{spin}
+        \int u|\phi|^2\dd\mu_q\le
+        \int |(D_q-\tfrac12 c_q(\zeta))\phi|^2\dd\mu_q .
+\end{equation}
+Here $D_q$ is the intrinsic Dirac operator from positive to
+negative chirality and $c_q$ is Clifford multiplication.
+First multiply by $r^4$ and let $r\to0$. The left coefficient
+of $\int |A|^2|\phi|^2$ is $1/3$ and the right coefficient
+is $1/4$. Thus $A=0$. Next multiply by $r$ and pass to
+the limit again. This gives
+$\int m|\phi|^2\dd\mu_q\ge0$ for every test, hence $m\ge0$
+pointwise. Neither conclusion uses an assumed Hawking mass
+inequality or a smooth centre.
+
+If $m$ is positive somewhere take a nonnegative smooth
+function $b$ with mean one supported compactly in $\{m>0\}$.
+Solve $\Delta_q f=2(1-b)$, using $\Delta=\Div D$.
+On the cut $r=\lambda e^f$, the normal $N'$ with
+$g(L,N')=2$ satisfies
+\[
+ \tfrac12 r\theta_{N'}=u-\Delta_q f
+             =-1+2b-2m/(\lambda e^f).
+\]
+Indeed the normal is $N-2\nabla^\gamma r-
+|\nabla^\gamma r|^2 L$ with the derivatives of the graph
+function, and the traced graph formula of \cite[Section 2]{Flux}
+has zero shear and torsion here. The expression is strictly
+negative for sufficiently small $\lambda>0$, and the other
+future expansion is $-2/r$. This proves the first alternative.
+
+\subsection{Acausality for the equality argument}
+
+For the remainder suppose $m=0$. Fix any cut $S$ of
+constant $r=R$ strictly inside the common range. We will use
+an actual spacelike filling of this cut. It is acausal.
+Otherwise two of its points are joined by a future null
+geodesic orthogonal to $S$ at both ends, by achronality.
+At the start it must be tangent to the generator. Indeed
+a past generator segment on the sheet to the start would
+otherwise give a timelike shortcut by rounding the corner.
+Thus the connecting segment initially follows $-L$. By
+uniqueness it stays on that generator at least until
+$r=0$ or the other endpoint. The endpoint cannot lie at
+positive remaining radius since the sheet is embedded and
+both endpoints are on the same cut.
+
+If the generator reaches $r=0$ in $M$ at or before that
+endpoint, the angular Jacobi fields extend there by the
+geodesic equation. Their projections on the screen vanish
+because their lengths tend to zero. This gives a focal
+point of $S$ at affine distance $R$ along $-L$.
+For the focal condition a multiple of the generator can
+be subtracted by varying the initial speed, since the
+fields at the focal point are multiples of the generator.
+A null segment normal to $S$ cannot remain on the boundary
+of its future beyond a focal point \cite{ON}. Even if
+the second endpoint itself is focal, extend the connector
+by a short future generator segment of the sheet there.
+A corner or the focal point then gives a timelike relation
+between points of the sheet. This contradicts achronality.
+
+\section{Equality on the round cut}
+
+We have the boundary values
+\begin{equation}\label{round}
+   \gamma=R^2q,\qquad
+   \theta_L=\theta_N=2/R,\qquad\zeta=0 .
+\end{equation}
+We show that the prescribed side of $S$ is filled by a
+spacelike graph over a closed Euclidean ball of radius $R$
+with precisely its Minkowski initial data.
+
+\subsection{A complete Cauchy hypersurface and filling}
+
+As in \cite[Section 1]{Spin}, put $S$ in a complete spacelike
+Cauchy hypersurface $\Sigma$ equal to the original one outside
+a compact set. For clarity, in a smooth Cauchy splitting
+adapted to the original surface, choose a compact region on
+that surface containing the causal footprint of $S$ in its
+interior. A collar of the region's boundary is causally
+disjoint from $S$. Thicken $S$ slightly in a spacelike
+direction, preserving acausality by compactness, causal
+closedness and local causal convexity. Include both the
+thickening and a closed smaller collar in a spacelike Cauchy
+surface by \cite[Theorem 1.1 and Remark 4.14]{BS}. Replace
+its graph beyond the collar by the original surface. This
+is a smooth spacelike graph of bounded Cauchy time. It is
+Cauchy since every inextendible causal curve crosses from
+below to above and all crossings have the same strict sign.
+It is complete by the compact modification.
+
+Take the orientation double cover of $\Sigma$ if needed and
+a lift of $S$. Choose the side with outward spatial unit
+normal $\nu$ for which $L=\ell(\nu-T)$, $\ell>0$, with
+$T$ the future unit normal to $\Sigma$. Then
+$N=\ell^{-1}(\nu+T)$. If the lifted sphere separates take
+the closure of the chosen side. Otherwise cut along it
+and join a half-infinite chain as in \cite{Spin}. Denote
+the resulting oriented complete filling with just this one
+boundary by $B$. The chain is complete since successive
+banks have a uniform positive separation. The data on $B$
+are the pulled-back metric $h_B$ and second form
+$k(X,Y)=g(\nabla_X T,Y)$. All arguments through the ball
+classification take place on this filling.
+
+\subsection{Two parallel spinors}
+
+We recall precisely how equality works when the filling
+can be noncompact. Use the Pauli matrices $\sigma_i$ in
+oriented orthonormal frames, the spin connection $\nabla$
+of $h_B$ and
+\[
+ \widehat\nabla_i=\nabla_i+\tfrac12 k_{ij}\sigma_j,\qquad
+ \mathscr D=\sigma_i\widehat\nabla_i .
+\]
+Boundary projections are the eigenspaces of $\sigma_\nu$.
+Use a subscript zero for $L_0=\nu-T$, $N_0=\nu+T$
+and set $D_0=D_S-c_S(\zeta_0)/2$. For a prescribed smooth
+positive component $\phi_0$, the dense range argument of
+\cite[Section 1]{Spin} supplies smooth compactly supported
+spinors $\psi_j$ on $B$, allowed to meet the boundary,
+with $(\psi_j)_+=\phi_0$ and $\|\mathscr D\psi_j\|_2\to0$.
+It uses only $\theta_{L_0}>0$, completeness and the
+constraint equations. Completing the boundary square in
+the integrated identity in vacuum gives
+\begin{align}
+ \|\widehat\nabla\psi_j\|_2^2+
+ \int_S \tfrac12\theta_{L_0}
+       |(\psi_j)_--2D_0\phi_0/\theta_{L_0}|^2
+ =\|\mathscr D\psi_j\|_2^2+
+ \int_S\left(\frac{2|D_0\phi_0|^2}{\theta_{L_0}}
+                  -\tfrac12\theta_{N_0}|\phi_0|^2\right).
+                                                        \label{sq}
+\end{align}
+The integrals use the physical area form.
+
+Take the two constant orthonormal Euclidean spinors on the
+ball of radius $R$, restricted to its boundary. In the unitary
+identification on $S$ denote their chiral components by
+$\xi_\pm^i$, $i=1,2$. The spinorial Gauss formula in these
+conventions gives $R D_S\xi_+^i=\xi_-^i$. Use
+$\phi_0^i=\ell^{-1/2}\xi_+^i$. Indeed
+$\zeta_0=-D\log\ell$, so
+$D_0\phi_0^i=\ell^{-1/2}D_S\xi_+^i$.
+Also $\theta_{L_0}=2/(\ell R)$ and
+$\theta_{N_0}=2\ell/R$. The sum of the last boundary
+integrals in \eqref{sq} is zero since the sums of squared
+norms in each chirality are both one. Thus both sequences
+have Sen derivative tending to zero in $L^2$ and their
+full traces converge in $L^2$ to
+\begin{equation}\label{traces}
+              \ell^{-1/2}\xi_+^i+\ell^{1/2}\xi_-^i .
+\end{equation}
+
+These sequences converge in $H^1$ on every connected compact
+subdomain containing a boundary collar, taken with smooth
+boundary. For such a subdomain the $H^1$ norm is bounded by
+a constant times the sum of the $L^2$ norms of the Sen
+derivative and the trace on $S$. Otherwise normalize and
+use Rellich compactness. A weak limit is parallel with
+zero trace, hence zero by transport, and the ordinary first
+derivatives then tend to zero as well. This proves the
+estimate and the Cauchy assertion for each sequence.
+Exhausting $B$ gives two smooth parallel spinors up to the
+boundary, by the first-order equations. The traces
+\eqref{traces} span every boundary fibre, so the spinors
+are independent everywhere by parallel transport.
+
+In particular the Sen connection is flat. Equivalently the
+flat-ambient Gauss and Codazzi equations hold on $B$.
+For example the curvature of the spin connection contributes
+the Riemannian curvature in the skew-Hermitian Pauli
+matrices, the commutator of the two $k$ terms contributes
+the Gauss product there, and the Hermitian part is
+$(\nabla_i k_{jm}-\nabla_j k_{im})\sigma_m/2$. This is
+the faithful two-spinor representation of the tangent
+Lorentz connection, up to the choice of boost sign. A
+change of boost sign leaves the vanishing conditions
+unchanged. Thus there is an isometric spacelike immersion
+of the simply connected cover of $B$ into Minkowski
+space with second form $k$. Explicitly, parallel trivialize
+the flat metric connection on $TB\oplus\R T$ defined by
+\[
+ D_X Y=\nabla_X^{h_B}Y+k(X,Y)T,\qquad D_X T=k(X,\cdot)^\sharp .
+\]
+The tangent inclusion in this trivialization is a closed
+vector-valued one-form by torsion freeness, hence integrates
+on the cover, also up to the boundary.
+
+\subsection{Completeness forces a ball}
+
+In this immersion the two null second forms of a lifted
+boundary sphere are both $\gamma/R$. For $L$ this was
+assumed in the construction of the cut. For $N$ the
+flat Codazzi equation, $\zeta=0$ and constant trace imply
+that its trace-free part is divergence free. Such a tensor
+on a round sphere vanishes, for example by the absence of
+holomorphic quadratic differentials on the Riemann sphere.
+All these boundary data are unchanged in the immersion,
+as they depend only on the first and second forms of $B$
+and its boundary data.
+
+On any lifted boundary component
+$T_*=(N-L)/2$ is therefore a constant future unit timelike
+vector, and $\nu_*=(N+L)/2$ has derivative $X/R$ in
+direction $X$ tangent to the sphere. In the hyperplane
+orthogonal to $T_*$ the component is the ordinary sphere
+of radius $R$ with outward normal $\nu_*$. Indeed position
+minus $R\nu_*$ is constant, and the local isometry of the
+closed sphere onto that round sphere is a diffeomorphism.
+The outward spatial conormal $\nu$ projects to a positive
+multiple of $\nu_*$ in this hyperplane.
+
+Fix one such component and project the entire immersed cover
+along its $T_*$ onto Euclidean three-space. The projection
+$\pi$ is a local diffeomorphism onto its image including
+one-sided boundary charts. Its pulled-back Euclidean metric
+is complete as a length metric. It dominates the complete
+lift of $h_B$, and the two are locally comparable, including
+at boundary points. Each other boundary component, if any,
+projects locally onto an ellipsoid, with the filling on the
+inside. To check the side when the hyperplanes differ, let
+$T_*'$ be that component's constant time normal. The affine
+projection of its hyperplane is invertible and carries
+$\nu_*'$ outward. Write $\nu=\cosh a\,\nu_*'+\sinh a\,T_*'$
+there. In projected coordinates of the primed hyperplane
+the extra vector corresponding to the projection of $T_*'$
+has norm strictly less than one. Indeed it is
+$T_*'-T_*/(-g(T_*,T_*'))$, of norm
+$\sqrt{1-1/g(T_*,T_*')^2}$. Thus the projected conormal
+is still outward.
+
+The projected metric is locally Euclidean with locally convex
+boundary. Any two points are joined by a minimizing curve by
+the complete locally compact length-space Hopf--Rinow
+theorem. Its projection is locally a line segment, even in
+a boundary chart, hence a straight segment. Consequently
+$\pi$ preserves distances and is injective, and its image
+is convex. It contains the whole ball bounded by our first
+sphere. It cannot extend beyond a supporting tangent plane
+of the sphere, by the local side and convexity. Thus it is
+exactly the closed ball. The universal cover has only one
+boundary component, which covers $S$ diffeomorphically because
+$S$ is simply connected. The cover is therefore trivial.
+In particular $B$ is compact and the half-infinite chain
+case was impossible.
+
+If an orientation cover was used, this ball projects
+injectively to $\Sigma$. Its deck translate has disjoint
+boundary. Two such balls in a connected noncompact
+three-manifold are disjoint or nested, since a boundary
+sphere separates its ball from the connected exterior and
+the two compact balls cannot cover the manifold. Strict
+nesting contradicts equal $h_B$ volumes. This gives the
+claimed embedded ball in the original Cauchy hypersurface.
+
+After an ambient translation and Lorentz transformation
+the data on the ball are precisely those of a spacelike
+graph $t=f(y)$ over $|y|\le R$ in Minkowski space with
+$f=0$ on the sphere, $|Df|<1$. In these coordinates
+$L=\nu_* - T_*$ on $S$. In particular the future inward
+geodesics with initial velocities $-L$ are the radial null
+lines to $(R,0)$ in the flat model.
+
+\section{Recovering the vertex in the given spacetime}
+
+An open flat development of the interior of the ball does
+not by itself give the point $(R,0)$. We give the extra
+Cauchy argument, using smoothness on the other side of
+the sphere in $\Sigma$.
+
+First extend the reference graph smoothly to all $y$,
+uniformly spacelike, constant zero outside a compact set.
+For example, extend in a small collar with gradient at most
+$1-\delta$ for some $\delta>0$. Compose its radial
+argument outside the ball with a smooth nondecreasing
+function of slope at most one, equal to the identity near
+$R$ and ending at a constant in the collar. The angular
+part of the gradient can only decrease under this
+replacement. A cutoff far out with sufficiently small
+derivative completes the extension. Use Euclidean coordinates
+of the ball continued across a collar in $\Sigma$ by a
+smooth collar extension of the diffeomorphism. In these
+coordinates the actual and reference initial data agree to
+every order on $|y|=R$.
+
+For small $\delta'>0$ keep the actual data through radius
+$R+\delta'$, cutting the difference from the reference to
+zero by $R+2\delta'$. These auxiliary data converge to
+the reference in every fixed Sobolev order by infinite
+order agreement at $R$. They need satisfy the vacuum
+constraints only inside $|y|<R+\delta'$. Solve the reduced
+Einstein equations in harmonic gauge with these data on
+the reference graph in the fixed spacetime coordinates.
+Choose the initial gauge by matching the reference lapse
+and shift relative to the graph, and using the second form
+and the harmonic conditions to prescribe first normal
+derivatives. These local algebraic prescriptions in the
+data and their first derivatives reproduce the inertial
+Minkowski solution on the reference. Smooth finite-time
+Cauchy stability for the reduced quasilinear waves
+\cite{CB,Ring} supplies a smooth metric $g'$ close to the
+reference on a fixed slab containing the graph and the
+desired diamond with a margin. Here one can use levels
+of $t-f(y)$ and take the upper level larger than
+$R+\|f\|_\infty+1$. The reference has uniformly spacelike
+levels, the changes have fixed compact support, and a
+finite number of local energy estimates and finite propagation
+give the assertion. The levels remain Cauchy in the open
+slab since the speeds are bounded. We can also take the
+inertial time $t$ to be temporal there.
+
+In the open region
+\[
+             f(y)<t<R-|y|,\qquad |y|<R ,
+\]
+$g'$ is exactly Minkowski. For an explicit domain-of-dependence
+argument, subtract the reference reduced equations with
+Minkowski principal part on the difference. The change of
+principal coefficients multiplies second derivatives of the
+already smooth solution $g'$, giving a lower-order linear
+term in the difference with smooth coefficients. Thus the
+flat wave uniqueness theorem applies inside the flat domain
+of the initial ball. The displayed region belongs to that
+domain because a past causal path to the graph has
+$t+|y|<R$ along it and cannot leave the ball. The boundary
+of the diamond through the vertex also has $g'$ equal to
+Minkowski by smoothness.
+
+All past $g'$-causal curves from $(R,0)$ to the graph now
+reach it within the closed ball. In fact with decreasing
+$t$ as parameter, the positive part of $t+|y|-R$ has
+upper derivative bounded by a constant times itself near
+the null boundary, since the cones there agree with the
+flat ones and depend smoothly on position. Equivalently
+while above the graph, at $|y|\le R$ and $t+|y|\ge R$
+the speed is at most $1+C(t+|y|-R)$ by comparison at the
+same $y$ with the boundary point. At the vertex use the
+upper derivative of the norm. Gronwall rules out departure
+and $|y|=R$ can only be reached on the graph. The same
+argument applies from every point of the closed future
+diamond above the graph.
+
+The open causal domain of the data on $|y|<R+\delta'$
+therefore contains a neighbourhood of the diamond including
+its vertex. Here the constraints and gauge propagate for
+the cones of $g'$ itself, so the development is vacuum
+\cite{CB}. It embeds in the maximal development of the
+actual initial surface $\Sigma$ by locality. Recall that
+$M$ is maximal also for $\Sigma$: an extension as a Cauchy
+development of $\Sigma$ would still have the original
+Cauchy surface, since the two surfaces coincide outside a
+compact set and the intervening region is contained in a
+compact Cauchy slab over that set. More explicitly, any
+inextendible causal curve in such an extension crosses
+$\Sigma$, and its maximal segment in $M$ about that
+crossing is inextendible in $M$ and crosses the original
+surface. It cannot return to $M$ after leaving in the
+future direction, since from any later point of $M$ above
+$\Sigma$ its past segment within $M$ already crosses
+$\Sigma$. The past direction is identical.
+
+For clarity, locality says that for an open connected set
+$O\subset\Sigma$, the causal domain $D_M(O)$ is itself
+maximal for the restricted data. Embed it in the maximal
+development of $O$ by geometric uniqueness \cite{CBG}.
+Glue that development to $M$ along the common domain.
+For a common future sequence with limits on both sides,
+all late initial footprints lie in a fixed compact subset
+of $O$, by taking the initial past of a point just above
+the second limit. The footprints are the same on both sides
+because past segments in the common development stay there
+up to their Cauchy crossing. For any initial point causally
+below the limit in $M$, approach it from its timelike past.
+These approximants are timelike below sufficiently late
+sequence terms. Crossing $\Sigma$ on the way and taking
+limits gives a point of the compact set causally above
+the original initial point, hence equal by acausality of
+$\Sigma$. Thus the first limit lies in $D_M(O)$.
+The reversed argument applies on the past side and limits
+on the initial set are immediate. This proves Hausdorff
+separation. The glued development still has Cauchy surface
+$\Sigma$ by the same segment property, so maximality gives
+the assertion.
+
+Finally the future rays of velocity $-L$ from the embedded
+sphere agree by geodesic uniqueness with those of the
+original sheet down to every $r>0$. They reach the
+ordinary point given by $(R,0)$ at affine length $R$.
+This proves Theorem~\ref{main}.
+
+\begin{cor}\label{tip}
+In the absence of a closed strictly future trapped surface,
+no such null sheet can end at a missing vertex of the
+maximal development. In particular it cannot be a terminal
+part of the achronal boundary of the past of a future
+inextendible causal curve.
+\end{cor}
+\begin{proof}
+For the last statement let $P=I^-(c)$ for the curve $c$.
+The regular vertex would belong to $\partial P$ by closedness.
+At such a point there is a future null generator segment
+of $\partial P$. Indeed take points of $P$ tending to it
+and timelike paths to arbitrarily late points on $c$.
+The late endpoints leave every compact set by global
+hyperbolicity. Pass to a limit in a small causally convex
+neighbourhood up to its exit. The segment is in $\overline P$,
+and any point of it in $P$ would put the vertex in $P$ by
+push-up. Thus it is on the achronal boundary. Concatenating
+an arriving generator with a different tangent and this
+outgoing one gives a timelike shortcut between boundary
+points, impossible.
+\end{proof}
+
+\paragraph{Scope of the argument.}
+No condition on a proposed extension enters the proof.
+The result gives a direct test for the zero-shear alternative
+in the first-singularity approach. It uses a full smooth
+achronal spherical sheet in $M$. Even an arbitrary family
+of regular cones with small shear supplies no such limit
+without further estimates. The argument gives no proof
+that a first singularity has a smooth past sheet or that
+an arbitrary sheared cone can be made to trap.
+
+\begin{thebibliography}{10}
+\raggedright
+\bibitem{Light} Y.~Choquet-Bruhat, P.~T.~Chru\'sciel and
+J.~M.~Mart\'in-Garc\'ia, \emph{The light-cone theorem},
+\href{https://arxiv.org/abs/0905.2133}{arXiv:0905.2133}.
+\bibitem{DM} A.~J.~Dougan and L.~J.~Mason,
+\emph{Quasilocal mass constructions with positive energy},
+Phys.\ Rev.\ Lett.\ \textbf{67} (1991), 2119--2122.
+\bibitem{Reall} H.~S.~Reall, \href{https://arxiv.org/abs/2410.11956}{arXiv:2410.11956},
+Appendix A and equations (35)--(36).
+\bibitem{Spin} Companion paper \emph{A one-sided bound on
+achronal spheres}, \texttt{spin.tex}, especially Section 1.
+\bibitem{Flux} Companion paper \emph{Angular spinor flux on a
+shrinking null sheet}, \texttt{flux.tex}.
+\bibitem{BS} A.~N.~Bernal and M.~S\'anchez,
+\href{https://arxiv.org/abs/gr-qc/0512095}{arXiv:gr-qc/0512095}.
+\bibitem{ON} B.~O'Neill, \emph{Semi-Riemannian Geometry},
+Academic Press, 1983.
+\bibitem{CB} Y.~Choquet-Bruhat, \emph{General Relativity and
+the Einstein Equations}, Oxford University Press, 2009.
+\bibitem{Ring} H.~Ringstr\"om, \emph{The Cauchy Problem in
+General Relativity}, European Mathematical Society, 2009.
+\bibitem{CBG} Y.~Choquet-Bruhat and R.~Geroch,
+\emph{Global aspects of the Cauchy problem in general relativity},
+Comm.\ Math.\ Phys.\ \textbf{14} (1969), 329--335.
+\end{thebibliography}
+\end{document}
