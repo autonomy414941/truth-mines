@@ -2,8 +2,8 @@ module
 public import TruthMines.Results.MyersPerryRigidity.HorizonTube
 public import TruthMines.Results.MyersPerryRigidity.ScalarOperators
 
-/-! The two Goal definitions are open proof targets. Neither is a field of
-StationaryVacuum or a hypothesis of the public claim. -/
+/-! The local germ and shell goals are internal to the proof.
+Neither is a hypothesis of the public claim. -/
 @[expose] public noncomputable section
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
@@ -16,7 +16,7 @@ def normal (m : Sym2Field5) (x : Vec5) : Vec5 :=
     ∑ j, (m x)⁻¹ i j * pderiv5 j radius x
 
 /-- The normal-geodesic construction retains the common product tube for
-the torus step. Only the field and coordinates extend smoothly to the
+the periodic flow construction. Only the field and coordinates extend smoothly to the
 other side. The metric is preserved on the exterior up to the horizon. -/
 def ExteriorGermGoal : Prop :=
   ∀ (g : MetricField) (U : Set E), StationaryVacuum g U →

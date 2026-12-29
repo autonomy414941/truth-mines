@@ -2,8 +2,8 @@ module
 public import TruthMines.Results.MyersPerryRigidity.VacuumBridge
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetsAndCalibration
 
-/-! Interface between the exterior Killing construction and taking a compact
-closure on the time quotient. A signed tube supplies smooth coordinates.
+/-! Common domain for the exterior Killing construction and the
+periodic action on the time cover. A signed tube supplies smooth coordinates.
 Only its exterior half, including the limiting horizon, is isometric. -/
 @[expose] public noncomputable section
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
@@ -60,7 +60,7 @@ structure NormalFlow (m : Sym2Field5) (V : VecField5) extends SignedTube where
   product : ∀ t, ∀ s ∈ Ioo (-width) width, ∀ p ∈ horizon,
     flow t (chart (s,p)) = chart (s, flow t p)
 
-/-- The common tube retained for the compact closure after restriction.
+/-- The common tube retained for the periodic flow after restriction.
 The width and the radial band inside may depend on the metric. -/
 structure HorizonTube (m : Sym2Field5) (V : VecField5) (δ : ℝ) extends NormalFlow m V where
   inside : region ⊆ band (1-δ) (1+δ)

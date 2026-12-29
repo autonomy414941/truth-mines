@@ -2,6 +2,7 @@ module
 public import TruthMines.Results.MyersPerryRigidity.GlobalAction
 public import TruthMines.Results.MyersPerryRigidity.RegularShell
 public import TruthMines.Results.MyersPerryRigidity.HorizonGerm
+public import TruthMines.Results.MyersPerryRigidity.PeriodicConstruction
 import Mathlib.Order.Zorn
 import Mathlib.Tactic.Linarith
 
@@ -60,20 +61,20 @@ theorem globalize : GlobalizeGoal := by
   intro a b ε _ hε g G h hd P Z hz he
   exact Flow.global_action h hd hε hz P he
 
-/-- Combine the component theorems. These inputs are internal to the proof. -/
-theorem rigidity_of_goals (germ : ExteriorGermGoal) (periodic : PeriodicGermGoal) :
+/-- Reduce the entire exterior problem to the normalized local germ. -/
+theorem rigidity_of_germ (germ : ExteriorGermGoal) :
     Claim.smoothRigidity := by
   intro a b hs hab
   obtain ⟨ε,he,hε,hc⟩ := Comparison.full_geometry a b hs hab
   refine ⟨ε,he,fun g U h hd => ?_⟩
   obtain ⟨hi,_,hp,hr⟩ := hc g U h hd
-  obtain ⟨δ,hδ,hb,V,hV,hT,hk,⟨tube⟩,_⟩ := germ g U h hi
-  obtain ⟨P⟩ := periodic g U h hp δ hδ hb V hV hT hk tube
+  obtain ⟨δ,_,hb,V,hV,_,_,⟨tube⟩,_⟩ := germ g U h hi
+  obtain ⟨P⟩ := periodicGerm g U h hp δ hb V hV tube
   obtain ⟨Z,hZ,hZP⟩ := Sweep.global_field P (Sweep.from_shell h shell hr)
   exact globalize a b ε he hε g U h hd P Z hZ hZP
-/-- The remaining inputs are both local to the horizon. -/
-theorem rigidity_of_gauges (nullGauge : NullGaugeGoal) (periodic : PeriodicGermGoal) :
-    Claim.smoothRigidity :=
-  rigidity_of_goals (germ_of_gauge nullGauge) periodic
+
+/-- The sole input is a smooth product gauge with flat deformation jets. -/
+theorem rigidity_of_nullGauge (nullGauge : NullGaugeGoal) : Claim.smoothRigidity :=
+  rigidity_of_germ (germ_of_gauge nullGauge)
 
 end TruthMines.Results.MyersPerryRigidity

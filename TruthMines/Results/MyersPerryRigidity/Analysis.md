@@ -514,25 +514,25 @@ The conclusions are Killing on smaller full strips.
 
 ## 5. Handoff order
 
-Start with `rigidity_of_gauges` in Globalization.lean. It applies
-`germ_of_gauge`, `shell` and `rigidity_of_goals`, including
-`Comparison.full_geometry` for the entire radial comparison and
-`Sweep.global_field` for gluing and `globalize` for the complete
-isometric action in Proof.md §4. Its arguments are internal proof
-obligations. None may enter the public hypotheses.
+The checked endpoint is `rigidity_of_nullGauge : NullGaugeGoal →
+Claim.smoothRigidity` in Globalization.lean. It uses `germ_of_gauge`
+and `rigidity_of_germ`. The latter combines `Comparison.full_geometry`,
+`periodicGerm` (the complete construction on the time cover in
+Proof.md §3), `shell`, `Sweep.global_field` and `globalize`. These
+are internal steps. No germ, gauge or group is supplied by the user.
 
-1. **Null gauge.** Prove `NullGaugeGoal` in HorizonGerm.lean. Start at
-   “Unit surface gravity” in §1. Construct the normalized generator,
-   signed geodesic product, smooth product flow, and stationary fields.
-   Formalize the leading tensor recursion of §2 and convert it to
-   ambient flatness. No exterior isometry goes into this construction.
-2. **Periodic germ.** Prove `PeriodicGermGoal` by the compact closure,
-   winding and lift in Proof.md §3. Use PeriodKernel.lean for the
-   lattice subtraction and exact kernel. This is where the field fed
-   into continuation is selected.
+The remaining construction is `NullGaugeGoal` in HorizonGerm.lean.
 
-With these proofs the body for the sole public theorem
-`smoothRigidity : Claim.smoothRigidity` is
-`rigidity_of_gauges nullGauge periodic`. The two arguments must be
-proved unconditionally. Audit the declarations and repeat the
-prior-art check before proposing a merge.
+1. Start at “Unit surface gravity” in §1. Construct the normalized
+   generator and the invariant transverse null direction. Build
+   the signed geodesic product, the smooth product flow and the
+   stationary fields. Solve the auxiliary transport equation with
+   zero data on the face. No exterior isometry is needed here.
+2. Prove the tensor recursion of §2 and convert this to flatness
+   in Cartesian components for the deformation. Only the value
+   of the auxiliary form is required on the face. Its higher jets
+   are handled by `Gauge.auxiliary_flat`.
+3. With an unconditional `nullGauge : NullGaugeGoal`, the body of the
+   sole public theorem `smoothRigidity : Claim.smoothRigidity` is
+   `rigidity_of_nullGauge nullGauge`. Audit the declarations and
+   repeat the prior-art check before proposing a merge.

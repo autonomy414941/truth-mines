@@ -3,7 +3,7 @@ public import TruthMines.Results.MyersPerryRigidity.PeriodicGerm
 import Mathlib.Topology.Algebra.Order.ArchimedeanDiscrete
 import Mathlib.Tactic.Linarith
 
-/-! Zero time winding and normalization on the invariant open tube.
+/-! Kernel normalization on the invariant open tube.
 A nontrivial periodic flow suffices. Its full kernel determines the
 normalization, so no primitive lattice basis has to be chosen. -/
 
@@ -15,14 +15,6 @@ namespace TruthMines.Results.MyersPerryRigidity
 
 
 namespace Lift
-
-/-- Subtract the time loop from any independent lattice direction.
-The two flows generating the closure may have irrational frequencies. -/
-theorem zero_winding {Λ : Type*} [AddCommGroup Λ] (w : Λ →+ ℤ)
-    (T v : Λ) (hT : w T = 1) (hv : ∀ n : ℤ, v ≠ n • T) :
-    ∃ u : Λ, u ≠ 0 ∧ w u = 0 := by
-  refine ⟨v - (w v) • T, sub_ne_zero.mpr (hv _), ?_⟩
-  simp [map_zsmul,hT]
 
 /-- The kernel is tested on the whole region, even when a circle
 fixes a submanifold. -/
@@ -83,7 +75,7 @@ private theorem scale_killing {m : Sym2Field5} {U : Set Vec5} {Z : VecField5}
       · exact Finset.sum_congr rfl (fun k _ => mul_left_comm _ a _)
     _ = 0 := by rw [hk x hx,mul_zero]
 
-/-- Supply the periodic lift before normalization. In particular no
+/-- Supply a periodic action before normalization. In particular no
 orbit is assumed to be free and r need not be constant on orbits. -/
 theorem of_period {m : Sym2Field5} {η : ℝ} (hp : 0 < η) {Z : VecField5}
     (hs : ContDiffOn ℝ ∞ Z (band (1-η) (1+η)))

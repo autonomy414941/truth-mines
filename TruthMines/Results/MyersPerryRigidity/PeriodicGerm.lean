@@ -19,7 +19,7 @@ structure StationaryKilling (m : Sym2Field5) (U : Set Vec5) (Z : VecField5) : Pr
   stationary : stationaryOn Z U
   killing : IsKillingField5 Z m U
 
-/-- The lift selected from the compact closure. It need not be a
+/-- The periodic field selected on the time cover. It need not be a
 linear combination of the two original infinitesimal generators. -/
 structure PeriodicGerm (m : Sym2Field5) where
   width : ℝ
@@ -46,13 +46,12 @@ theorem PeriodicGerm.on_band {m : Sym2Field5} (P : PeriodicGerm m) :
     exact ⟨lt_trans (sub_lt_self 1 P.pos) hx.1,hx.2⟩
   exact ⟨P.smooth.mono hi,fun x hx => P.stationary x (hi hx),P.killing⟩
 
-/-- Internal target for the torus and the zero-winding lift. -/
+/-- Internal target for the periodic flow constructed directly on the time cover. -/
 def PeriodicGermGoal : Prop :=
   ∀ (g : MetricField) (U : Set E), StationaryVacuum g U →
     (∃ y : Vec5, radius y = 1 ∧ 0 < (g ∘ coords) y 0 0) →
-    ∀ δ : ℝ, 0 < δ → band (1-δ) (1+δ) ⊆ coords ⁻¹' U →
+    ∀ δ : ℝ, band (1-δ) (1+δ) ⊆ coords ⁻¹' U →
     ∀ V : VecField5, ContDiffOn ℝ ∞ V (band (1-δ) (1+δ)) →
-      stationaryOn V (band (1-δ) (1+δ)) → IsKillingField5 V (g ∘ coords) (band 1 (1+δ)) →
       HorizonTube (g ∘ coords) V δ → Nonempty (PeriodicGerm (g ∘ coords))
 
 end TruthMines.Results.MyersPerryRigidity
