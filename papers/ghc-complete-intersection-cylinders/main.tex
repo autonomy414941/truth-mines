@@ -1,0 +1,987 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A sharp bound for complete intersection cylinders on hypersurfaces},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Complete intersection cylinders}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\cin}{\mathrm{CI}}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\be}{\mathbf e}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\hm}{\operatorname{Hom}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\imG}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\htop}{\operatorname{ht}}
+\newcommand{\Coef}{\operatorname{coeff}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[9pt]
+{\LARGE\bfseries\color{ink}A sharp bound for complete intersection\\[3pt]cylinders on hypersurfaces}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+\begin{abstract}
+For a very general degree-$d$ hypersurface in $\PP^n$, we determine
+when a family of $c$-dimensional complete intersections in $\PP^n$
+lying on the hypersurface can have nonzero primitive cylinder map.
+Whenever such a family exists, $c$-planes suffice. The positive range
+is due to Shimada. We prove the converse using global invariant
+cycles, hard Lefschetz on compactifications, interchange of factors
+in a polynomial decomposition, and a Hilbert function estimate.
+The argument includes singular complete intersections and controls
+the locus where interchanging factors breaks regularity. It also rules
+out complete intersection surface cylinders on a very general
+$(2,4)$ in $\PP^{10}$. These are obstructions to specific constructions
+of geometric coniveau. They do not disprove the generalized Hodge
+conjecture.
+\end{abstract}
+
+\section{The range}\label{s:intro}
+
+Work over $\C$ with singular cohomology over $\Q$. A complete
+intersection (CI) is scheme-theoretic. Its defining polynomials
+have positive degrees and form a regular sequence. No smoothness or
+irreducibility of the CI is imposed. For a smooth projective $X$ of
+dimension $m$ and a flat family of $c$-dimensional subschemes on $X$
+with smooth quasi-projective parameter space $T$, the cohomological
+cylinder map of its fundamental cycle $Z$ is
+\begin{equation}\label{eq:cyl}
+ u_Z:H^m(X)\longrightarrow H^{m-2c}(T),\qquad
+ a\longmapsto (\pr_T)_*\bigl([Z]\cup\pr_X^*a\bigr).
+\end{equation}
+It is dual, by evaluation, to the map from ordinary homology
+$H_{m-2c}(T)$ to $H_m(X)$. It lowers Hodge indices by $c$.
+A family on a Hilbert scheme locus, or any of its pullbacks, gives
+this map by the universal cycle. We test its restriction to the
+primitive middle cohomology $V$.
+
+\begin{thm}\label{t:main}
+Let $d\ge3$, $c\ge1$, $m=n-1>2c$ and $n\ge cd$. Let
+$X\subset\PP^n$ be a very general smooth degree-$d$ hypersurface.
+The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Some family of $c$-dimensional complete intersections in
+$\PP^n$ contained in $X$ has $u_Z|_V\ne0$.
+\item The cylinder of the Fano scheme of $c$-planes on $X$ is
+injective on $V$.
+\item One has
+\begin{equation}\label{eq:bound}
+        c(n-c) \ \ge\ \binom{d+c}{c}-c-1 .
+\end{equation}
+\end{enumerate}
+The implication \textup{(iii)} $\Rightarrow$ \textup{(ii)} is
+Shimada's theorem. If \eqref{eq:bound} fails, the vanishing in
+\textup{(i)} holds already on the entire CI locus for each
+multidegree, simultaneously for all multidegrees.
+\end{thm}
+
+For a fixed list of degrees the open sets used in the proof are
+Zariski dense opens. Very general allows all the lists together.
+In \textup{(ii)} we use the empty parameter space if there are no
+planes. The primitive space is nonzero under the hypotheses.
+
+\begin{thm}\label{t:quad}
+For a very general smooth complete intersection $X$ of type $(2,4)$
+in $\PP^{10}$, all families of CI surfaces in $\PP^{10}$ contained
+in $X$ have zero cylinder on $H^8(X)_{\prim}$.
+\end{thm}
+
+Here are two consequences for the corrected generalized Hodge
+conjecture (GHC). Write $M^c$ for the largest rational sub-Hodge
+structure with both Hodge indices at least $c$ and $N^c$ for
+classes supported on a closed algebraic subset of codimension at
+least $c$. For a hypersurface the Hodge coniveau of $V$ is
+$t=\lfloor n/d\rfloor$ in our range. For a $(2,4)$ in $\PP^{10}$
+it is $2$, by the Hodge numbers of complete intersections
+\cite[(1.1)]{Shimada}.
+\begin{itemize}
+\item When \eqref{eq:bound} holds, the plane cylinder gives
+$V\subset N^c$. In fact one can cut the smooth projective Fano
+scheme by hyperplanes to dimension $m-2c$, preserving injectivity
+by weak Lefschetz. The dual cylinder surjects onto the primitive
+part and is supported on the union of the corresponding planes,
+of dimension at most $m-c$. Any ambient middle class has the same
+support bound separately. This proves the required inclusion at
+step $c$.
+\item For both a quintic ninefold and a $(2,4)$ eightfold in
+$\PP^{10}$, $M^2H^m(X)=H^m(X)$. No CI surface cylinder detects its
+primitive part for very general $X$. This remains true if the fibers
+are CI only on a dense open of a smooth parameter space, as proved
+in Section~\ref{s:ends}. Shimada singled out these two cases after
+his Tables 8.1--8.2. They illustrate why a failure to produce the
+predicted support by one class of cycles cannot decide the conjecture.
+\end{itemize}
+
+\paragraph{Relation to prior work.}
+Shimada \cite{Shim90,Shimada} constructs cylinder maps by complete
+intersections on a degenerating variety. Our argument excludes all
+CI types on the hypersurface side outside his linear-space range,
+even without a prescribed degeneration. We adapt a numerical
+comparison of Ballico, Bik, Oneto and Ventura \cite{BBOV} on the
+strength of general forms. Their question concerns existence of
+a decomposition. The cylinder question also needs the dimension
+of the parameter space and the behavior of its cohomology.
+The incidence argument is related to stratified projective bundle
+methods in the generalized Franchetta problem \cite{FLVS,FLV}.
+It is useful here to treat flat cohomological correspondences,
+including inverses of Lefschetz maps, without assuming they are
+algebraic. The effective cone approach to coniveau two is due to
+Voisin \cite{Voisin}. Section~\ref{s:flags} gives an obstruction to
+a class of candidate cycles for that approach.
+
+\section{Invariant classes on a linear incidence}\label{s:linear}
+
+Let $A$ be smooth projective of dimension $m+1$ and let $H$ be
+a base-point-free space of sections of a very ample bundle on $A$,
+giving an embedding. For $f\in H$ general write $X_f=(f=0)$ and
+\[
+ V_f=\bigl(\im(H^m(A)\to H^m(X_f))\bigr)^\perp .
+\]
+The ambient image is nondegenerate by hard Lefschetz on $A$.
+The parameter will be the vector space $H$ and we may always shrink
+to a connected dense Zariski open $U$ on which the families used are
+smooth and locally topologically trivial. We write $\pi$ for
+$\pi_1(U,f)$. For a smooth quasi-projective variety $Y$ put
+$H^i_{\low}(Y)=W_iH^i(Y)$, where $W$ is the weight filtration.
+This is the image from a smooth projective compactification.
+
+We record the precise uses of classical Hodge theory. For a finite
+collection of smooth quasi-projective families over a dense open,
+take smooth compactifications with the maps extended to proper
+maps over the parameter, resolving the boundaries. Shrinking again
+gives smooth projective compactified families with relative normal
+crossings boundary. These assertions follow by resolution and
+generic smoothness applied also to all boundary strata. Thus the
+lowest weight spaces are quotient local systems of the cohomology
+of smooth projective families, and are semisimple by
+\cite[4.2.6]{DelII}. The weight assertions and strictness used here
+are Deligne's \cite[Sections 3--4]{DelII}, \cite[Section 8]{DelIII}.
+In particular, a $\pi$-equivariant map to the lowest weight lifts
+equivariantly to the cohomology of the compactification. The global
+invariant cycle theorem \cite[4.1.2]{DelII} applies to the latter.
+For the maps under consideration it suffices to work with local
+systems of rational vector spaces, forgetting Tate twists.
+
+\begin{lem}[Dimension of the common zero set]\label{l:linear}
+Let $B$ be smooth irreducible quasi-projective, let $\mathcal E$
+be a vector bundle on $B$, and let
+$\phi:\mathcal E\to H\otimes\mathcal O_B$ be linear on fibers.
+Write $W_f=\{e\in\mathcal E:\phi(e)=f\}$, using the same notation
+for the bundle and its total space. Define
+\[
+ \Sigma=\{(x,b)\in A\times B:\phi(e)(x)=0
+                  \text{ for every }e\in\mathcal E_b\}.
+\]
+Suppose $\dim\Sigma\le\dim B+s$, with $s\le m$. For general $f$,
+\begin{equation}\label{eq:lower}
+ \Hom_\pi\bigl(V_f,H^j_{\low}(W_f)\bigr)=0
+                       \qquad (j<m-2s).
+\end{equation}
+In degree $m-2s$, each such map comes by primitive projection
+from a linear combination of fundamental classes of components
+of codimension $m-s$ in
+\[
+   \Sigma_f=\{(x,e)\in X_f\times W_f:(x,b(e))\in\Sigma\}.
+\]
+If $\dim W_f<m-2s$, the equivariant maps in degree $m-2s$
+vanish as well.
+\end{lem}
+
+\begin{proof}
+The case of a nondominant total map to $H$ gives empty general
+fiber, so assume dominance. Write $j\ge0$ and $a=m+j$.
+Via the pairing on $V_f$, an equivariant map is an invariant
+class in $V_f\otimes H^j_{\low}(W_f)$. Lift it equivariantly to
+$V_f\otimes H^j(\overline W_f)$ using the compactification above.
+For the product $X_f\times\overline W_f$, global invariant cycles
+give a degree-$a$ class on a smooth compactification of the total
+family restricting to the lifted class.
+
+Here we choose that compactification compatibly with the full
+incidence
+\[
+  \mathcal P=\{(x,e)\in A\times\mathcal E:\phi(e)(x)=0\}.
+\]
+Over $(A\times B)\setminus\Sigma$ this is a vector bundle, the
+kernel of an everywhere surjective evaluation to a line bundle.
+To see the compatibility, compactify $\mathcal E$ over $H$ by
+closing the graph of its parameter map and resolving away from
+$\mathcal E$. Take the closure of $\mathcal P$ in the product of
+$A$ with this compactification. Over $U$ the closure is the full
+smooth family $X_f\times\overline W_f$, since $W_f$ is dense in
+$\overline W_f$. Resolve the closure leaving both this smooth open
+and the vector bundle open unchanged. One may further compactify
+over a projective parameter space. Components supported over the
+excluded parameters can be treated disjointly on a resolution.
+Thus the invariant class can be restricted to the vector bundle
+open. If this open does not meet a general fiber, the entire
+general fiber lies in $\Sigma_f$ and the support argument below
+applies directly.
+
+Suppose $j\le m-2s$. The restriction to the vector bundle open
+comes from $H^a(A\times B)$ since
+\[
+        a\le 2m-2s\le 2\codim_{A\times B}\Sigma-2.
+\]
+Indeed cohomology with supports vanishes in degrees strictly below
+twice the codimension, by stratification and purity. Subtract the
+pullback of such an ambient class on $X_f\times W_f$. Its primitive
+K\"unneth projection is zero. The remainder is supported on
+$\Sigma_f$, whose codimension in $X_f\times W_f$ is at least
+$m-s$. For this dimension estimate take the preimage of $\Sigma$
+in $A\times\mathcal E$ and then a general fiber over $H$, discarding
+nondominating components. The same vanishing with supports proves
+\eqref{eq:lower}. In degree twice the codimension, the image of
+cohomology with supports is spanned by the fundamental classes of
+components of that codimension, again by stratification. This proves
+the critical-degree assertion.
+
+Finally put $w=m-2s$ and $D=\dim W_f<w$. Lift a critical map
+equivariantly to $H^w(\overline W_f)$. If $w>2D$ it is zero.
+Otherwise use the inverse of
+\[
+ L^{w-D}:H^{2D-w}(\overline W_f)\xrightarrow{\ \sim\ }
+                         H^w(\overline W_f)
+\]
+for a relative ample class. The resulting equivariant map restricts
+to zero on $W_f$ by \eqref{eq:lower}, since $2D-w<w$. Multiplying
+back proves the last assertion. No algebraic inverse is used.
+\end{proof}
+
+\begin{lem}[Removing parameter strata]\label{l:remove}
+In the same setup, fix $c$ and let $w=m-2c$. Let $B^o$ be a dense
+open of $B$. Suppose that each smooth irreducible stratum $S$ of
+a finite stratification of $B\setminus B^o$, of codimension $p$ in
+$B$, satisfies
+\begin{equation}\label{eq:jump}
+     \dim(\Sigma\cap(A\times S))\le\dim S+c+p-1 .
+\end{equation}
+An equivariant map $V_f\to H^w_{\low}(W_f)$ vanishing on the
+open over $B^o$ vanishes on $W_f$.
+\end{lem}
+
+\begin{proof}
+Refine to a stratification with the frontier condition, and add
+strata successively so each is closed in the resulting open.
+For general $f$ the fiber $W_{f,S}$ over $S$ is empty or smooth
+of codimension $p$ in this open, by generic smoothness and the
+constant rank of the source bundle. Purity and localization give
+\[
+ H^{w-2p}(W_{f,S})(-p)\longrightarrow H^w(W_{f,\mathrm{new}})
+                 \longrightarrow H^w(W_{f,\mathrm{old}}).
+\]
+Exactness persists on lowest weights, by strictness. These maps
+are maps of local systems after shrinking $U$. By semisimplicity
+of the first lowest weight system, an equivariant map into the
+kernel lifts equivariantly to $H^{w-2p}_{\low}(W_{f,S})$.
+If $w-2p\ge0$, apply Lemma~\ref{l:linear} on $S$ with
+$s=c+p-1$, so $w-2p<m-2s$. If $w-2p<0$ the lift is zero anyway.
+This proves the induction.
+\end{proof}
+
+A useful sufficient condition for \eqref{eq:jump} is that $\Sigma$
+be irreducible of dimension $\dim B+c$ and dominate $B$. A proper
+closed subset of $\Sigma$ then has dimension at most $\dim B+c-1$.
+Another is that every common zero set on $B$ have dimension $c$.
+
+\section{Complete intersections and complementary degrees}\label{s:exchange}
+
+Here $A$ is projective space or a smooth odd-dimensional quadric,
+and $H=H^0(A,\cO_A(d))$. We let $L$ run through one of the following
+smooth irreducible parameter spaces $P$:
+\begin{itemize}
+\item a point, with $L=A$,
+\item a family of linear spaces of a fixed dimension in $A$
+parameterized by a smooth locally closed subvariety of a Grassmannian.
+\end{itemize}
+Write $\dim L=c+R$ and $S_a(L)=H^0(L,\cO_L(a))$, set to zero
+in negative degrees. Use the ordinary grading in the homogeneous
+coordinate ring. The spaces $S_a(L)$ are vector bundles as $L$
+varies, and $H$ surjects onto $S_d(L)$.
+
+\subsection{The regular parameter space}
+
+For a multidegree $\bb=(b_1,\ldots,b_R)$, let $B_{\bb}$
+parameterize $L$ together with a CI $Z$ of those degrees on $L$.
+All the CIs here have dimension $c\ge1$. Put
+\[
+ h_{\bb}(j)=[z^j]\left(\sum_{i\ge0}\dim S_i(L)z^i\right)
+                         \prod_{\nu=1}^R(1-z^{b_\nu}).
+\]
+This is the Hilbert function of the coordinate ring of $Z$, by
+regularity. Its ideal is saturated by the Cohen--Macaulay property.
+For clarity, one constructs $B_{\bb}$ by choosing the minimal
+generators in order of increasing degree. For a degree $a$ of
+multiplicity $k$, choose a $k$-plane modulo the part of the ideal
+generated by earlier degrees. This is an open in a relative
+Grassmannian, retaining the regular sequences. The vector bundles
+involved have constant ranks by the same Hilbert series. The space
+at this stage has relative dimension $k h_{\bb}(a)$ since the new
+generators remove exactly $k$ dimensions in degree $a$. Thus
+$B_{\bb}$ is smooth irreducible and
+\[
+       \dim B_{\bb}=\dim P+\sum_i h_{\bb}(b_i).
+\]
+It has the universal flat CI and agrees with the corresponding
+CI locus of the relative Hilbert scheme on reduced parameter spaces.
+Indeed the subspaces of equations in each degree in a flat family
+of this type are subbundles, by constant rank and base change.
+One can also see this locally by lifting the chosen generators.
+The degrees are determined by the Hilbert series, by successively
+taking the first nonconstant coefficient of the product.
+
+The $f$ containing $Z$ form a vector subbundle of
+$H\otimes\cO_{B_{\bb}}$ of corank $h_{\bb}(d)$. Write $T_{\bb}(f)$
+for its fiber over $f\in H$. If nonempty for general $f$, it is
+smooth of dimension
+\begin{equation}\label{eq:D}
+       D(\bb)=\dim P+\sum_{i=1}^R h_{\bb}(b_i)-h_{\bb}(d).
+\end{equation}
+The universal incidence gives \eqref{eq:cyl} on this smooth space.
+The map is equivariant and lands in lowest weight, since it is
+induced by an algebraic cycle and $X_f$ is projective.
+We require one precaution in applying Lemma~\ref{l:linear}.
+If all $b_i\le d$, the common zero set of the degree-$d$ equations
+containing $Z$ is exactly $Z$ set-theoretically. Outside $L$ a
+power of a linear equation separates the point, and on $L$ one
+multiplies a nonvanishing generator by a form of complementary
+degree. Thus for these lists one has $s=c$ in that lemma, also
+after restricting to any smooth stratum of $B_{\bb}$.
+
+\begin{prop}[Degree test]\label{p:test}
+Let $m\ge 2c$. Discard the $q$ entries $b_i\ge d$, set
+$c'=c+q$, and replace each remaining entry by
+$e_i=\min(b_i,d-b_i)$. A necessary condition for a nonzero
+primitive cylinder on $T_{\bb}(f)$ for general $f$ is
+\begin{equation}\label{eq:test}
+              m\ge 2c',\qquad D(\be)\ge m-2c'.
+\end{equation}
+Moreover, if $q>0$ the primitive cylinder for the remaining
+unreplaced list must be nonzero. This includes the empty list,
+whose parameter space consists of the $L$ contained in $X_f$.
+\end{prop}
+
+We first prove the proposition for $b_i<d$, where the main point
+is the argument on the nonregular locus. Put $w=m-2c$.
+If $R=0$, the result
+follows immediately from Lemma~\ref{l:linear} with $s=c$.
+
+\subsection{An incidence on all tuples}
+
+For $R>0$, use the entire smooth space
+\begin{equation}\label{eq:decomp}
+ \cD=\left\{(L,g,v,f):\quad
+         f|_L=\sum_{i=1}^R g_i v_i,\quad
+         g_i\in S_{b_i}(L),\quad v_i\in S_{d-b_i}(L)\right\}.
+\end{equation}
+It is a vector bundle in $(v,f)$ over the space of $(L,g)$,
+since restriction of $f$ to $L$ is onto. More generally one can
+select either factor of each pair as first factor. This gives
+another description by a vector bundle, with the same map to $H$,
+linear in its fibers. If $\cD$ does not dominate $H$, the original
+general parameter space is empty. Assume dominance and let
+$\cD_f$ be a general fiber.
+
+A choice $a=(a_i)$ of first factors, with $a_i=g_i$ or $v_i$,
+defines in $X_f\times\cD_f$ the cycle
+\[
+        Z_a=\{(x,L,g,v):x\in L,\quad a_i(x)=0\ \ (1\le i\le R)\}.
+\]
+These cycles have the right dimension $\dim\cD_f+c$ even though
+we allow nonregular tuples. Indeed on the total space, adding
+$x\in L$ gives $c+R$ dimensions and the $R$ evaluations are
+independent equations on distinct polynomial variables. The lifts
+of the product sum to $f$ form an affine bundle. The total
+incidence is smooth and irreducible and dominates $\cD$ by the
+projective dimension bound. Now use generic smoothness over $H$.
+Write $\alpha_a$ for the map induced by the fundamental cycle on
+$V_f$.
+
+\begin{lem}\label{l:swap}
+Interchanging a single pair changes $\alpha_a$ to $-\alpha_a$.
+\end{lem}
+\begin{proof}
+Omit the equation with index $i$. On the incidence of the
+remaining equations over the full parameter, the extra equation
+$f(x)=0$ reads $g_i(x)v_i(x)=0$. These two evaluations are
+independent coordinates locally on that incidence. Consequently
+the two cycles with the two choices sum with multiplicity one to
+the intersection with $X_f$ of the omitted-equation incidence on
+$A\times\cD_f$. This identity restricts to general $f$ with the
+expected dimensions by generic flatness, or by the same dimension
+count also for the double zero locus. The sum of classes therefore
+comes by pullback from $A\times\cD_f$. Its primitive projection
+is zero.
+\end{proof}
+
+Now choose the first factors of degrees $e_i$, denoting this tuple
+by $a$. On the open where they are regular, $\alpha_a$ comes from
+the cylinder on $T_{\be}(f)$. If $D(\be)<w$, the latter map
+vanishes by Lemma~\ref{l:linear}. This implies vanishing on
+\emph{all} of $\cD_f$ as follows. The base of the vector bundle in
+this description is the full space $B$ of $(L,a)$. Its common
+zero incidence on $A\times B$ is exactly
+\[
+             x\in L,\qquad a_1(x)=\cdots=a_R(x)=0 .
+\]
+Indeed the other factors and the extension of $f$ are free.
+This incidence is a vector bundle over the family of $(x,L)$.
+In particular it is irreducible, dominates $B$ and has dimension
+$\dim B+c$. Hence Lemma~\ref{l:remove} applies to the complement
+of the regular open, including tuples with excess-dimensional
+zero schemes. By Lemma~\ref{l:swap} the map for the original
+tuple $g$ is zero too.
+
+To descend to $T_{\bb}(f)$ first work over a dense open of
+$B_{\bb}$ with regular choices of generators. Over a smaller dense
+open one can choose the other factors linearly in $f$ whenever
+$f$ contains the CI. Indeed the map taking $(v_i)$ to
+$\sum g_i v_i$ surjects onto the degree-$d$ ideal on $L$, by
+saturation, and splits locally as a vector bundle map. This gives
+a section to the ordered description and proves the vanishing
+over this open. The base locus on $B_{\bb}$ has dimension $c$
+in every fiber. Lemma~\ref{l:remove} thus extends the vanishing
+to all of $T_{\bb}(f)$. Neither a global choice of generators
+nor injectivity of cohomology under pullback to a frame bundle
+has been assumed.
+
+\subsection{Generators of degree at least the hypersurface degree}
+
+We justify the deletion in Proposition~\ref{p:test}. First remove
+the degrees strictly larger than $d$, beginning with the largest
+block. They play no part in the equation for $f|_L$. Thus the
+larger-dimensional CI cut out by the earlier generators lies on
+$X_f$. On the relative parameter space the last block of $k$
+generators of degree $b$ cuts its universal family by a section of
+$\mathcal G^\vee\otimes\cO_L(b)$, with $\mathcal G$ the tautological
+$k$-plane of generators modulo the earlier ideal. The actual
+codimension is $k$, by regularity. Multiplying by its top Chern
+class, all terms containing the hyperplane class kill a primitive
+input, since $H\cup V_f=0$ for the hyperplane class on $X_f$.
+The remaining term is multiplication by $c_k(\mathcal G^\vee)$
+on the base. Accordingly vanishing for the shorter list implies
+vanishing for this one. It would be incorrect to treat the generators
+as globally chosen equations without the parameter bundle.
+
+Now assume no degree exceeds $d$ and there are $q_0>0$ entries
+equal to $d$. Use \eqref{eq:decomp} with $v_i$ a scalar for these
+entries. The interchange identity still holds: a scalar is a free
+evaluation coordinate. For a choice of first factors containing
+these $q_0$ scalars the incidence lies over their simultaneous zero
+locus. On that locus the parameter is exactly the ordered description
+for the shorter list, with the omitted $g_i$ free. If this locus does
+not dominate $H$ there is no such incidence for general $f$.
+Otherwise it is smooth of codimension $q_0$ on a general fiber, and
+the selected incidence cycle is the Gysin pushforward of the
+pullback of the shorter incidence. These statements follow also
+by imposing the independent scalar equations before taking the
+general fiber. The map for the shorter list on its entire ordered
+space vanishes whenever it vanishes on the regular parameter:
+use Lemma~\ref{l:remove} on the full space of the shorter tuple as
+above. If the target degree is negative the vanishing is automatic.
+Thus the primitive map for the original ordered tuple vanishes as
+well, and we descend over $B_{\bb}$ as before, since all its degrees
+are at most $d$. This proves Proposition~\ref{p:test}.
+
+\begin{rem}\label{r:uniform}
+The use of monodromy is on the universal parameter, including
+all components of a general fiber at once. Once the universal
+map is zero, every pullback is zero, even to a parameter space
+chosen after fixing $f$. This requires no invariant-cycle theorem
+on an arbitrary finite cover.
+\end{rem}
+
+\section{The Hilbert function estimate}\label{s:numbers}
+
+In this section $L=A=\PP^n$, $R=n-c$. Write
+$C_j=\binom{c+j}{c}$ if $j\ge0$ and $C_j=0$ otherwise.
+The needed comparison is in the range
+\begin{equation}\label{eq:fail}
+                  cR < C_d-c-1 .
+\end{equation}
+It reaches beyond the range $R(c+1)<C_d$ in which the corresponding
+general hypersurface has no $c$-plane. We include the full argument.
+The function $-D$ and the descent in the largest degree are adapted
+from \cite[Section 3]{BBOV}.
+
+\begin{lem}\label{l:hilb}
+Suppose $d\ge3$, $c\ge2$ and \eqref{eq:fail} holds.
+For any list $\be$ of length $R$ with
+$1\le e_i\le d/2$ one has
+\[
+  D(\be)\le D(1,\ldots,1)=R(c+1)-C_d<m-2c .
+\]
+Equality in the first inequality requires every $e_i=1$, with
+one exception: for $(c,d,R)=(2,4,5)$ it also occurs with one,
+two or three twos and all remaining entries one.
+\end{lem}
+
+\begin{proof}
+The last strict inequality is exactly \eqref{eq:fail}. Put
+$P_j=1+z+\cdots+z^j$. For this CI the Hilbert series is
+\[
+       \sum_i h_{\be}(i)z^i=(1-z)^{-c-1}\prod_{i=1}^R P_{e_i-1}.
+\]
+We minimize $F(\be)=h_{\be}(d)-\sum_i h_{\be}(e_i)$.
+Let $\theta=e_R$ be the largest entry, with $\theta\ge3$, and put
+\[
+    p(z)=(1-z)^{-c-1}\prod_{i<R}P_{e_i-1}=\sum_j p_jz^j .
+\]
+Negative subscripts mean zero. The difference of $F$ before and
+after changing $\theta$ to $\theta-1$ is
+\[
+         p_{d-\theta+1}-p_\theta-\sum_{i<R}p_{e_i-\theta+1}.
+\]
+If there are $k$ earlier nonlinear entries the sum is at most
+$k p_1=k(c+1+k)$. Since $d\ge 2\theta$, the first difference is
+at least $[z^{\theta+1}](1-z)p(z)$. The coefficients of $(1-z)p(z)$
+are nondecreasing, so this is at least
+\[
+             [z^4](1-z)^{-c}(1+z)^k > k(c+1+k).
+\]
+For $c=2$ the coefficient is at least
+$5+4k+3\binom{k}{2}>k(3+k)$. Increasing $c$ by one adds at least
+$k$ to the coefficient, which proves the strict inequality. Thus
+successive decreases to degree two strictly decrease $F$.
+
+For $k$ twos and $R-k$ ones put $F_k=F(\be)$. Here $d\ge4$ if
+$k>0$. Expanding $(1-z)^{-c-1}(1+z)^k$ gives
+\begin{align*}
+ F_k-F_0
+    &= k(C_{d-1}-R-C_2+1)
+        +\binom{k}{2}(C_{d-2}-2C_1)\\
+    &\quad +\binom{k}{3}(C_{d-3}-3)
+         +\sum_{j\ge4}\binom{k}{j}C_{d-j}.
+\end{align*}
+The last three contributions are nonnegative for $c\ge2$.
+By \eqref{eq:fail} the coefficient of $k$ exceeds
+\[
+        P=C_{d-1}-C_d/c-C_2+2+1/c .
+\]
+This expression increases with $d$, since the first difference
+$C_{d-1}-C_d/c=(1-1/c-1/d)C_{d-1}$ does. At $d=4$, writing
+$x=c-3$, one has $24P=3x^3+29x^2+66x+16$, positive for $c\ge3$.
+For $c=2$ the values at $d=4,5$ are $-1,1$. The coefficient
+of $k$ is integral, hence nonnegative even at $(c,d)=(2,4)$.
+There it is $5-R$, and when $R=5$ the whole difference is
+$\binom k4$. This proves the comparison including its exception.
+For $d=3$ only ones occur.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+For \textup{(iii)} $\Rightarrow$ \textup{(ii)}, apply
+\cite[Theorem 7.2]{Shimada} with the single equation of degree $d$
+and $\lambda=c$. The expected dimension of the $(c-1)$-planes on
+a complete intersection of degrees $2,3,\ldots,d$ in $\PP^{n-1}$
+is
+\[
+             c(n-c)-\sum_{i=2}^d\binom{i+c-1}{c-1}
+             = c(n-c)-C_d+c+1 .
+\]
+The second required bound is $n-2c-d+2\ge0$, a consequence of
+$n\ge cd$. The theorem supplies the vanishing cycles in the image
+of the homological cylinder, hence the asserted injectivity.
+General smoothness of the Fano scheme follows from the incidence
+projective bundle over the Grassmannian and generic smoothness.
+Thus \textup{(ii)} implies \textup{(i)}.
+
+For the converse, assume \eqref{eq:fail}. Then $c\ge2$, since
+for $c=1$ the bound is $n\ge d$. The failure persists if $c$ is
+increased with $n,d$ fixed. Indeed the threshold for $n$ is
+\[
+          c+\frac{\binom{d+c}{c}-c-1}{c}
+\]
+and is strictly increasing in $c$, as follows by expanding
+$\binom{d+c}{c}=\prod_{j=1}^d(1+c/j)$ as a polynomial in $c$.
+For any multidegree apply Proposition~\ref{p:test}. If $2c'>m$
+the map vanishes. Otherwise apply Lemma~\ref{l:hilb} to $c'$ to
+contradict the necessary dimension bound. This proves vanishing on
+the whole CI parameter space.
+
+For completeness, in any flat family of positive-dimensional
+projective CIs the Hilbert function is locally constant.
+Indeed $H^1(\PP^n,\mathcal I_Z(j))=0$ by the arithmetically
+Cohen--Macaulay property, so the two upper semicontinuous
+dimensions $h^0(\cO_Z(j))$ and $h^0(\mathcal I_Z(j))$ sum to a
+constant. The degrees are therefore locally constant, and the
+family is a pullback of the universal family considered above.
+This proves the assertion for every such family.
+\end{proof}
+
+\begin{cor}[A prescribed singular point]\label{c:node}
+Under the hypotheses of Theorem~\ref{t:main}, let $f$ be a general
+degree-$d$ form singular at a fixed $o\in\PP^n$. The following are
+equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $f$ is a sum of $n-c$ products of positive-degree forms,
+both factors of each product vanishing at $o$.
+\item $(f=0)$ contains a $c$-plane through $o$.
+\item The inequality \eqref{eq:bound} holds.
+\end{enumerate}
+\end{cor}
+\begin{proof}
+Planes through $o$ are equivalent by projection to $(c-1)$-planes
+on the common zero set of the degree-$2$ through degree-$d$ terms
+of a general local equation, homogenized in the direction variables.
+These terms are independent general forms. The same two bounds as
+in the proof above and \cite[Theorem 7.1]{Shimada} give the
+equivalence of \textup{(ii)} and \textup{(iii)}. If a plane exists,
+write $f$ in the ideal of its independent linear equations.
+The coefficients vanish at $o$ by the vanishing of the differential.
+This gives \textup{(i)}.
+
+Conversely fix the degrees in \textup{(i)} and put the smaller
+degrees $\be$ first. The map from ordered factors vanishing at $o$
+to their product sum has irreducible source. If it dominates the
+forms singular at $o$, a general such form also occurs when the
+first factors define a regular CI smooth at $o$: this is a nonempty
+open condition, by successive general choices with independent
+linear parts at $o$. The dimension of this CI parameter through
+$o$ is $\sum h_{\be}(e_i)-R$ by evaluation at the point, or the
+universal incidence and projective homogeneity. Within forms
+singular at $o$, containment in such a CI has codimension
+$h_{\be}(d)-c-1$. Indeed the ambient singularity condition has
+$n+1$ equations while on the degree-$d$ ideal it has $R$ independent
+equations on the coefficients at $o$. Dominance therefore forces
+$D(\be)\ge R-c-1=m-2c$. This contradicts Lemma~\ref{l:hilb} when
+\eqref{eq:bound} fails. There are only finitely many degree choices.
+\end{proof}
+
+\begin{ex}[The first quintic gap]\label{e:quintic}
+For $n=10,d=5,c=2$, one has $m=9$, $w=5$ and
+$2(10-2)=16<18=\binom72-3$. The planes on a general member
+have dimension $3$. For lists of length eight with $k$ twos and
+the other entries one, the dimensions in \eqref{eq:D} are
+\[
+                3,\quad 1,\quad -5,\quad -18,\quad -44,\quad
+                       -93,\quad -180,\quad -326,\quad -559 .
+\]
+Negative values mean emptiness for general $f$. The proof applies
+also to all complementary degrees and to the parameter boundary,
+which a dimension count for planes alone would miss.
+\end{ex}
+
+\section{Extremal types and the quadric case}\label{s:ends}
+
+We use a standard consequence of Hodge loci. For a very general
+hypersurface as in Theorem~\ref{t:main}, or a very general quartic
+section of a fixed smooth quadric $Q^9\subset\PP^{10}$, if $V$ has
+Hodge coniveau exactly $c$, then
+\begin{equation}\label{eq:ext}
+                   M^{c+1}V=0 .
+\end{equation}
+Indeed the projector onto any rational sub-Hodge structure along
+its orthogonal complement for a polarization is a Hodge tensor.
+By the theorem of Cattani, Deligne and Kaplan \cite{CDK}, after
+excluding countably many proper closed subsets such a projector
+remains Hodge on the universal cover. To see this, use the Hodge
+locus of the endomorphism variation, retaining only the components
+dominating the base. On a dominating component the flat tensor is
+Hodge on an open germ and hence everywhere by analytic continuation.
+The ranks on the Hodge bundles are locally constant for an idempotent.
+Consequently $M^{c+1}V$ is monodromy stable. The variable cohomology
+of a complete very ample linear system is irreducible by the
+Picard--Lefschetz theorem: the vanishing cycles span, are conjugate
+up to sign, and subtracting the identity in the monodromy formula
+extracts any one pairing nontrivially with a vector in a stable
+subspace. In the quadric case use the embedding by $\cO_Q(4)$.
+Since $H^8(Q)$ is generated by the fourth hyperplane power, the
+variable part is the usual primitive part. Irreducibility proves
+\eqref{eq:ext}.
+
+Here are two uses of \eqref{eq:ext}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item A correspondence from $V$ lowering indices by $c'>c$ to
+the cohomology of a smooth variety is zero. Indeed its kernel
+is a Hodge substructure and a complementary substructure would
+have both indices at least $c'$.
+\item If a correspondence lowering indices by $c$ vanishes on a
+dense open of a smooth parameter variety $T$, it vanishes on $T$.
+Its image has both indices at least one, since the kernel of
+restriction has this property. For the latter assertion, stratify
+the complement into smooth strata and apply the localization
+sequence with Gysin maps of positive codimension, using strictness.
+Now argue as in \textup{(a)}.
+\end{enumerate}
+In particular at the optimal step $c=t$, arbitrary special fibers
+in a family with CI general fiber cannot restore the primitive
+cylinder excluded by Theorem~\ref{t:main}. The argument also applies
+to any extension of the generic cycle on the product with a smooth
+compactification of the parameter.
+
+\begin{proof}[Proof of Theorem~\ref{t:quad}]
+Fix the smooth quadric $Q$ and use $X=Q\cap(f=0)$ with $f$ a
+very general quartic. We may vary $Q$ as well: the parameter
+conditions above are invariant under simultaneous projective
+coordinate changes, and smooth quadrics are projectively equivalent.
+Equivalently, take the exclusions over the parameter for $Q$
+using a local algebraic trivialization after an \'etale base
+change. We have $c=2$, $w=4$, and \eqref{eq:ext} holds.
+
+Consider a CI surface $Z$ in $\PP^{10}$ lying on $X$, and its linear
+span $\Lambda$. If $\Lambda$ is not contained in $Q$, the quadric
+is one of the minimal generators after changing generators. Indeed
+its restriction to $\Lambda$ is a nonzero linear combination of
+the quadratic generators. We are thus in the first setup of
+Section~\ref{s:exchange} with $L=Q$, $R=7$. By
+Proposition~\ref{p:test} and \textup{(a)}, any degree at least
+four gives vanishing. The remaining degrees reduce to ones and
+twos. Say there are $k-1$ twos, so the homogeneous coordinate
+ring in the dimension computation includes $k$ quadrics counting
+$Q$. After imposing the $8-k$ linear equations put $r=k+2$ and
+\[
+ h_2=\binom{r+2}2-k,\qquad
+ h_4=\binom{r+4}4-k\binom{r+2}2+\binom k2.
+\]
+The dimensions from \eqref{eq:D} are
+\[
+\begin{array}{c|rrrrrrrr}
+ k&1&2&3&4&5&6&7&8\\ \hline
+ (r+1)(10-r)+(k-1)h_2-h_4&3&2&0&-4&-12&-27&-53&-95 .
+\end{array}
+\]
+Every entry is smaller than four.
+
+If $\Lambda\subset Q$, put $r=\dim\Lambda$, which is $2,3$ or $4$.
+Use the second setup with $P$ the orthogonal Grassmannian of these
+$r$-planes and $L=\Lambda$. The original list on $\Lambda$ has
+$k=r-2$ entries. Again discard the case of degrees at least four
+using \textup{(a)}. For the remaining entries, the list of
+complementary minima can contain ones as well as twos. We may
+reduce the span further for the ones: in a fixed isotropic
+$\PP^r$ the resulting effective span is an isotropic
+$\PP^{r'}$ with $r'=2+k'$, where $k'$ is the number of twos.
+We detail why the possibly redundant flags do not affect the test.
+
+For a tuple of the new degrees the corresponding regular family
+is pulled back from the parameter that remembers only the smaller
+span and the $k'$ quadrics on it. The latter has dimension
+\[
+       (r'+1)(10-r')-\binom{r'+2}2+k' h'_2-h'_4
+                        =3,\ 2,\ 0
+               \qquad (k'=0,1,2)
+\]
+on a general $f$, with the same formulas using $r',k'$ for the
+primed functions. Here the binomial subtraction is the rank of
+the symmetric square bundle cutting out the orthogonal
+Grassmannian. Thus its primitive cylinder vanishes by
+Lemma~\ref{l:linear}. Its pullback vanishes as well. In the proof
+of Proposition~\ref{p:test}, dimension is used only to establish
+this vanishing on the regular family of the new degrees.
+The rest of the proof, including the interchange and the argument
+over the nonregular tuples, applies unchanged.
+
+For an irreducible smooth family of CI surfaces one of the two
+alternatives holds on a dense open. On that open the linear span
+and minimal generators yield the indicated morphisms to the
+parameter spaces. Apply \textup{(b)} to pass to the whole family.
+This also proves the asserted extension to generically CI families.
+\end{proof}
+
+\section{A sign obstruction on the variety of lines}\label{s:flags}
+
+Let $X=X_f$ be a general degree-$d$ hypersurface in $\PP^n$,
+$n\ge 2d$, $d\ge3$, $m=n-1$, and $F$ its smooth variety of lines.
+Write $w=m-2=n-3$. On $F$ put
+$g=c_1(S^\vee)$, $b=c_2(S^\vee)$ for the tautological rank-two
+subbundle $S$. We use $b$ for a Chern class only in this section.
+The class sought in the effective-cone method of
+\cite[Lemma 2.10, Theorem 3.1]{Voisin} is an effective cycle in
+dimension $w$ with class $-\epsilon g^{n-d}+bR$, $\epsilon>0$.
+The following test excludes a source of candidates.
+
+\begin{thm}\label{t:sign}
+Let $B$ be smooth irreducible projective, equipped with a morphism
+assigning a line $\ell_y\subset\PP^n$ to $y\in B$. Let
+$K\subset H\otimes\cO_B$ be a vector subbundle of degree-$d$
+forms, all forms of $K_y$ vanishing on $\ell_y$. Assume that the
+common zero incidence $\Sigma$ of Lemma~\ref{l:linear} satisfies
+\[
+                           \dim\Sigma\le\dim B+1.
+\]
+Suppose $W_f=\{y:f\in K_y\}$ has dimension $w$ for general $f$,
+and write $\rho:W_f\to F$ for its line map. Then
+\[
+                   \rho_*[W_f]=\beta g^{n-d}+bR,\qquad \beta\ge0
+\]
+in cohomology, with $R$ a polynomial in $g,b$. The same conclusion
+holds for the quintic ninefold if $\dim\Sigma\le\dim B+2$ and all
+two-dimensional irreducible components of the general base locus
+of $K_y$ are complete intersections with their reduced structures.
+\end{thm}
+
+\begin{proof}
+We have $\dim F=2n-d-3$. The pushforward class comes from the
+Grassmannian. Indeed the total incidence of lines with forms is
+a vector bundle over the Grassmannian. The proper map to it from
+the total space of $K$ gives a cycle on this bundle, hence a class
+from the Grassmannian by homotopy invariance, and restriction to a
+general fiber gives the assertion. Thus the displayed expression
+exists by Schubert calculus.
+
+For $a\in V$ put $\eta=p_*q^*a$ on $F$, with
+$p:\PP(S)\to F$ and $q:\PP(S)\to X$. This map is injective by
+the plane theorem with $c=1$. The class is primitive for $g$
+by \cite[Lemma 1.1]{Voisin}. Alternatively this primitivity follows
+from the argument below applied to the space of all lines. Also
+$b\eta=0$: the relation
+$\xi^2-g\xi+b=0$ on the bundle, with $\xi=q^*c_1(\cO_X(1))$,
+gives this after multiplication by $q^*a$ and pushforward, since
+$\xi q^*a=0$.
+
+We claim that there is no equivariant map
+$V\to H^{w-2}(W_f)$. For the first bound on $\Sigma$ use
+Lemma~\ref{l:linear} with $s=1$. Under the second hypothesis
+use the critical-degree assertion with $s=2$. A critical component
+over a proper subset of $W_f$ acts by zero by \eqref{eq:ext} and
+the argument in Section~\ref{s:ends}\textup{(b)}. For a component
+dominating a component of $W_f$, its generic fibers are surfaces
+in the common zero set. The map from the total space of $K$ to
+$B$ is a vector bundle. Therefore bad loci over proper closed
+subsets of $B$ have smaller dimension in a general $W_f$ and
+the hypothesis on general base loci applies. After shrinking the
+parameter and, if necessary, separating geometric components by
+a finite \'etale cover, the cycle is a sum of flat families of CI
+surfaces. Its map is zero by Theorem~\ref{t:main}, and pullback
+on the open is injective by transfer. Use
+Section~\ref{s:ends}\textup{(b)} again. This part can first be
+argued for very general $f$ and then for general $f$ by local
+constancy of the maps in question. This proves the claim.
+
+The smooth projective $W_f$ has a relatively ample class $L$.
+Composing $a\mapsto L\cup\rho^*\eta$ with the inverse of
+$L^2:H^{w-2}(W_f)\to H^{w+2}(W_f)$ gives an equivariant map
+as in the claim. It vanishes, so $\rho^*\eta$ is primitive.
+For the analogous argument when the dimension is $D\ge w$,
+replace $L$ on the output by $L^{D-w+1}$ and invert
+$L^{D-w+2}$. This also gives the alternative proof on $F$.
+Taking $a$ of pure Hodge type and nonzero, the equality
+\[
+    \int_{W_f}\rho^*\eta\cup\overline{\rho^*\eta}
+        =\beta\int_F g^{n-d}\eta\cup\bar\eta
+\]
+and the Hodge--Riemann relations with the same sign on each side
+give $\beta\ge0$. The right integral without its coefficient is
+nonzero, so $\beta$ is unambiguous. Equality holds precisely when
+the entire primitive line cylinder pulls back to zero.
+\end{proof}
+
+\begin{ex}
+Take parameters recording a plane $\Pi$ and marked lines on it.
+Prescribe that $f|_{\Pi}$ belong to the one-dimensional subspace
+spanned by a product of powers of the line equations of total
+degree $d$. One can use smooth projective flag spaces, including
+coincident lines, and impose additional general sections on the
+parameter space to reach dimension $w$. The common zero set of
+the resulting linear conditions on $f$ is exactly the union of the
+lines in the plane. Hence Theorem~\ref{t:sign} applies. The same
+argument works for a fixed factorization type with additional plane
+curves as long as a line is marked, or for prescribed multiplicity
+along a line less than or equal to $d$. For the quintic ninefold the
+stronger clause even allows planes forced into the hypersurface.
+The sign obstruction covers these constructions without enumerating
+degrees of auxiliary line bundles or numerical intersections.
+\end{ex}
+
+\section{What remains}
+
+The missing implication in GHC is the passage from Hodge type to
+an algebraic support. In the two cases in $\PP^{10}$ considered here
+one needs an algebraic support of codimension two for the primitive
+middle cohomology. Neither the definition of $N^2$ nor the corrected
+conjecture requires a CI surface cylinder. The theorems exclude
+the indicated sources and leave open arbitrary algebraic supports,
+other parameter spaces of cycles, and Voisin's bigness question.
+The auxiliary \texttt{check\_dimensions.py} recomputes the examples
+and compares the binomial expansion in Section~\ref{s:numbers}
+with Hilbert series arithmetic. The proofs above do not depend on a
+finite search.
+
+\begin{thebibliography}{10}
+\bibitem{BBOV} E. Ballico, A. Bik, A. Oneto and E. Ventura,
+\emph{Strength and slice rank of forms are generically equal},
+Sections 2--3. \arx{2102.11549}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes},
+J. Amer. Math. Soc. 8 (1995), 483--506, Theorem 1.1.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{DelIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Section 8}.
+\bibitem{FLVS} L. Fu, R. Laterveer, C. Vial and M. Shen,
+\emph{The generalized Franchetta conjecture for some hyper-K\"ahler
+varieties}, Proposition 5.2. \arx{1708.02919}.
+\bibitem{FLV} L. Fu, R. Laterveer and C. Vial,
+\emph{The generalized Franchetta conjecture for some hyper-K\"ahler
+varieties, II}, Section 2.1. \arx{2002.05490}.
+\bibitem{Shim90} I. Shimada, \emph{On the cylinder homomorphisms of
+Fano complete intersections}. \doilink{10.2969/jmsj/04240719}.
+\bibitem{Shimada} I. Shimada,
+\emph{Vanishing cycles, the generalized Hodge conjecture and
+Gr\"obner bases}, in particular Theorem 7.2 and Tables 8.1--8.2.
+\arx{math/0311180}. \doilink{10.4064/bc65-0-15}.
+\bibitem{Voisin} C. Voisin, \emph{Coniveau 2 complete intersections
+and effective cones}. \arx{0809.0870}.
+\doilink{10.1007/s00039-009-0036-0}.
+\end{thebibliography}
+\end{document}
