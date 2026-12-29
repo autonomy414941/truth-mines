@@ -2,26 +2,47 @@
 
 ## Scope and comparison
 
-This is a proof blueprint for `Claim.smoothRigidity`. The public claim
-is open in Lean. The checked theorem `rigidity_of_normalJets` in
-NormalReduction.lean reduces it to flatness of the deformation
-of the transported generator on the signed tube. The reference
-witness, comparison on the moving cones, normalization of the generator,
-construction of the signed gauge, both coupled estimates in
-stationary gauges, selection of a periodic germ and global extension
-to an exterior circle are proved in Lean. See Analysis.md §5 for the
-remaining work.
+[Solution.lean](Solution.lean) proves `smoothRigidity`, the assertion
+`Claim.smoothRigidity` from [Statement.lean](Statement.lean).
+Fix a,b with 0<a²+b² and a²b²<1. There exists one ε>0
+such that every smooth stationary vacuum metric in the comparison
+class with null boundary r=1 has a smooth isometric circle action
+on **all of r>1**, commuting with time translations. The lifted
+action has common period group exactly ℤ. Individual points may
+have larger stabilizers.
 
-Fix the scale by setting the outer radius to one. Work in any stationary
-identification of a two-sided neighborhood of the horizon and the whole
-exterior with the indicated cylinder, taking T to time translation. Pull the
-action back through that identification. The result applies in particular
-to asymptotically flat vacuum black holes admitting such a comparison.
+Here `StationaryVacuum` requires a time-translation invariant open
+domain containing r≥1. The metric is smooth, stationary, symmetric
+and Ricci flat on that domain. Negative determinant and positivity
+on the four-dimensional spatial subspace imply Lorentz signature.
+The single boundary condition is g⁻¹(dr,dr)=0 at r=1.
+
+The bounds are absolute componentwise differences in the given
+coordinates, all strictly less than ε. They compare the metric
+for r≥1, its first derivatives through r=2+μ and its second
+derivatives through r=2, where μ=(1+a²)(1+b²). The choice of ε
+precedes the perturbed metric, its domain and all collar widths.
+`reference_witness` proves joint satisfiability with g equal to
+the reference and U={r>0} for every positive tolerance.
+
+Fix the scale by setting the outer radius to one. The comparison
+assumes a single stationary chart covering the whole exterior and a
+two-sided neighborhood of the horizon, taking T to time translation
+and the horizon to r=1. Pull the action back through that chart.
+The result applies in particular to asymptotically flat vacuum black
+holes admitting such a comparison.
 It requires no definition of infinity or global causal characterization of
 the null cylinder. It gives no classification or existence of nonsymmetric
 perturbations. Smallness is relative to each fixed rotating subextremal
 member, with no uniformity at extremality or zero spin.
 
+### Relation to higher-dimensional Hawking rigidity
+
+The external question is whether the rotational symmetry theorem
+for stationary black holes in higher dimensions holds for smooth
+metrics without analyticity. See the discussion for Einstein gravity
+in [Hollands–Ishibashi–Reall, pp. 25–26](https://arxiv.org/pdf/2212.06554#page=26).
+This result treats a perturbative five-dimensional class.
 [Hollands–Ishibashi–Wald, Thm 2](https://arxiv.org/abs/gr-qc/0605106)
 use analyticity for higher-dimensional exterior rigidity.
 [Alexakis–Ionescu–Klainerman](https://arxiv.org/abs/0904.0982)
@@ -39,18 +60,17 @@ give smooth conditional continuation in general dimension.
 For geodesics of the exact family compare
 [Novo](https://arxiv.org/abs/2411.02511) on radial binding and
 [Peters, Thm 1.2](https://arxiv.org/abs/2610.33812) on normally
-hyperbolic trapping. A [public submission](https://github.com/OpenRSI-Foundation/physics-commons/issues/12721)
-on stationary zero-energy null orbits on the exact family was awaiting
-review with no checker as of 2026-12-29. We claim no novelty for the
-exact sign in isolation or for the local rigidity mechanism.
+hyperbolic trapping. A [public submission on stationary zero-energy
+orbits](https://github.com/OpenRSI-Foundation/physics-commons/issues/12721)
+also treats the exact family. It was open with changes requested and
+no checker as of 2026-12-29. We claim no novelty for the exact sign
+in isolation or for the local rigidity mechanism.
 
-The target is **one global effective exterior circle** for all
-sufficiently close smooth metrics at each fixed rotating subextremal
-spin pair. The key comparison is uniform persistence of the strict
-stationary turning sign on moving null cones all the way down to
-their collapse at the horizon. The symmetry is selected near the
-horizon before continuation. No asymptotic mass or control of
-derivatives at infinity is used.
+The step that connects local and global rigidity here is uniform
+persistence of the strict stationary turning sign on moving null
+cones all the way down to their collapse at the horizon. The
+symmetry is selected near the horizon before continuation. The
+proof uses neither asymptotic mass nor derivative bounds at infinity.
 
 ## 1. Reference and strict radial sign
 
@@ -66,7 +86,7 @@ The spatial part at dt = 0 is positive by completing the square in the
 flat part dr²−2 dr spin + A|dn₁₂|²+B|dn₃₄|², since a²z/A+b²c/B < 1.
 The mass term is positive semidefinite. These formulas, or the Cartesian
 rank-one update of the flat form, give regular signature through the axes.
-The satisfiability witness is proved in ReferenceWitness.lean.
+[ReferenceWitness.lean](ReferenceWitness.lean) proves satisfiability.
 `reference_stationaryVacuum` gives all ten fields for
 `reference a b` on {r>0} for every real a,b. `reference_witness` adds
 the exact `Close` hypothesis for every positive tolerance. The proof
@@ -198,24 +218,30 @@ then supplies the endpoint equality needed for the Hessian estimate.
    All choices precede the metric and any germ width. Only now take
    the particular metric and a signed neighborhood in its domain.
 
-For comparison with a direct cone estimate, if Xρ=Lρ−FρNρ,
-|Xρ|≤M, |Y|≤C₂√ρ and the tangential Hessian has operator norm
-≤C₁ρ, then the sum of the mixed and Y,Y terms is at most
-C₁(2M C₂+C₂²)ρ√ρ on 0≤ρ≤1 by the triangle inequality and ρ≤√ρ.
+For comparison with a direct cone estimate put Xρ=Lρ−FρNρ.
+Fix M≥sup|Xρ| on the initial comparison shell before choosing a
+metric-dependent germ. A common bound follows from continuity on
+compact metric data near the reference. For dr(Y)=0, |Y|≤C₂√ρ
+and tangential Hessian of operator norm ≤C₁ρ, one has
+
+    |2Hρ(Xρ,Y)+Hρ(Y,Y)| ≤ C₁(2M C₂+C₂²)ρ√ρ,    0≤ρ≤1.
+
+Indeed |Xρ|≤M, dr(Xρ)=0 and ρ≤√ρ in this range.
 In particular the factor M cannot be dropped. The checked divided
 Hessian proof avoids choosing these auxiliary constants.
 
 ## 3. Produce a periodic germ
 
-The exterior construction in Analysis.md §§1–4 goes from a smooth
-normalized product flow and flat deformation jets to `ExteriorGermGoal`.
-This implication is `germ_of_gauge` in HorizonGerm.lean. The signed
+Analysis.md §§1–2 give the normalized product, stationary gauge
+and flat deformation jets, via `nullGauge_of_jets normalJets`.
+Then `germ_of_gauge` in HorizonGerm.lean gives `ExteriorGermGoal`
+by the estimates of Analysis.md §§3–4. The signed
 coordinates (`SignedTube`) and normalized product flow (`NormalFlow`)
 carry no isometry assumption. After proving Killing on the positive
 side, `SignedTube.covers_part` takes a uniform radial subband and
 `SignedTube.inside_band` a narrower product tube inside that band.
 It still contains a smaller radial band by compactness modulo T.
-Neither radial band need be preserved by V.
+V need not preserve either radial band.
 
 Write s for signed affine parameter and N = ∂s. Time translation and
 the V-flow act by (s,p) ↦ (s,ψ(p)), commute and are complete on the
@@ -224,8 +250,9 @@ vanishes at s=0 by the initial jets. On an invariant subtube use
 `Flow.Solves.isometry`. The spatial variational equation from the
 shared smooth flow library gives the exact derivative of the pulled
 back metric along each orbit, including on the horizon. This gives
-isometry of the full tangent form in `HorizonTube`. **No isometry for s<0 is needed or asserted.** On the
-horizon g(N,·)=ω with ω(V)=1, and q is the induced degenerate form.
+isometry of the full tangent form in `HorizonTube`. The conclusion
+is restricted to s≥0. On horizon tangents g(N,·)=ω with ω(V)=1,
+and q is the induced degenerate form.
 The `HorizonTube` lemmas prove preservation of N by differentiating the
 product laws. They give invariance and positivity of `sectionForm`,
 the restriction of g+g(N,·)². Indeed, subtract a multiple of V to
@@ -329,8 +356,9 @@ In the small time quotient, inner levels are spacelike. Monotonicity of
 crossing of a fixed inner slice in one direction. No causal curve can
 return across it. The horizon generators miss the slice. So do complete
 orbits on each small **outer** level, where Xρ is tangent and timelike
-since g(Xρ,Xρ)=−Fρ+Fρ²g(Nρ,Nρ)<0 there. These curves are inextendible since their vector fields have no
-zeros on their compact levels. This explains the outer exclusion from
+since g(Xρ,Xρ)=−Fρ+Fρ²g(Nρ,Nρ)<0 there. These curves are
+inextendible since their vector fields have no zeros on their compact
+levels. This explains the outer exclusion from
 the development. The direct proof above uses no inner evolution.
 
 ## 4. Continue and integrate
@@ -339,16 +367,15 @@ The field to extend is the one selected in §3. It need not generate
 the original V-flow or preserve r. `shell` in RegularShell.lean gives
 `ShellGoal`, including the geodesic gauge and transverse transport
 in Analysis.md §3. BandGluing and Globalization then prove the
-continuation step. Form a maximal
-family of stationary Killing fields on full bands 1<r<R which agree
-on every overlap and which includes the selected germ. The union
-of a chain is again compatible. Glue pointwise, using openness for
-the local differential identities and the full time lines for
-stationarity. If the upper endpoints have finite supremum S, this
-gives a field on 1<r<S. Choose 1<l<S and use `ShellGoal` at S to
-extend the restriction l<r<S. Agreement gives a larger member
-compatible with the whole family, a contradiction. Thus the glued
-field is defined on all of r>1. This is `Sweep.global_field`.
+continuation step. Form a maximal family of stationary Killing fields
+on full bands 1<r<R which agree on every overlap and which includes
+the selected germ. The union of a chain is again compatible.
+Glue pointwise, using openness for the local differential identities
+and the full time lines for stationarity. If the upper endpoints have
+finite supremum S, this gives a field on 1<r<S. Choose 1<l<S and
+use `ShellGoal` at S to extend the restriction l<r<S. Agreement gives
+a larger member compatible with the whole family, a contradiction.
+Thus the glued field is defined on all of r>1. This is `Sweep.global_field`.
 No uniform lower bound for the extension widths or separate
 uniqueness theorem for the glued fields is needed.
 
@@ -402,9 +429,8 @@ The proof of `globalize` in Globalization.lean uses
    period. `Flow.Solves.rotation` transfers all seven clauses of
    `Rotation` to the public coordinates.
 
-## Implementation order and failure tests
+## Failure tests and scope
 
-See Analysis.md §5 for the order of formalization. In particular,
 [Ionescu–Klainerman, Thm 2.22](https://arxiv.org/abs/1501.01587)
 modify Kerr locally on one side of a horizon while retaining vacuum
 and stationarity but losing extension of the commuting rotational
@@ -412,10 +438,11 @@ field. This four-dimensional example tests the scope of our argument.
 A local angular cutoff at s=0 would introduce errors at arbitrarily
 large weights. Use the entire compact section.
 
-The singly spinning fixed circle, equal spins and zero horizon frequency
-are covered by the Cartesian square identity. Extremality kills the positive
-lower bound for Fρ/ρ. At zero spin the independent horizon direction test
-fails. With no null boundary Fρ/ρ can diverge. A trapped zero-energy
+The Cartesian square identity covers equal spins and the singly
+spinning case, even on the fixed circle of the nonzero rotation.
+Extremality kills the positive lower bound for Fρ/ρ. At zero spin the
+independent horizon direction test fails. With no null boundary
+Fρ/ρ can diverge. A trapped zero-energy
 orbit confined to a compact radial interval would contradict the strict
 turning sign at a minimum on its normalized invariant closure. No such
 sign is asserted for arbitrary rings or arbitrary smooth exteriors.

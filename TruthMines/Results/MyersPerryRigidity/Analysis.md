@@ -1,11 +1,11 @@
-# Exterior construction and implementation plan
+# Exterior rigidity from the horizon to infinity
 
-The public statement is unchanged. All analysis uses g itself,
-including in the second-order part of each estimate. Sections 1–2
-distinguish the proved horizon geometry and signed gauge from the
-remaining higher jet recursion. Sections 3–4 give the checked
-regular continuation theorem and the null estimate in its gauge. Section 5
-lists the obligations in the conditional reduction.
+This is the analytic part of the proof of [smoothRigidity](Solution.lean).
+[Proof.md](Proof.md) treats the reference family, comparison, periodic
+symmetry and globalization. Sections 1–2 below construct the normalized
+generator and prove all deformation jets vanish. Sections 3–4 construct
+the gauges and prove both continuation estimates for the actual metric.
+Section 5 lists the Lean declarations joining these results.
 
 ## 1. Normalize without a compact Cauchy problem
 
@@ -100,7 +100,7 @@ Since TB=0, the equation on the horizon is Lρ B+(f/2)B=1.
 Thus V=B Lρ satisfies ∇_V V=V. This uses the radial gradient,
 so no derivative estimates on the flow of V enter the series.
 
-Write ∇_A V=ω(A)V on the horizon. This follows from total geodesy
+For A tangent to the horizon write ∇_A V=ω(A)V. This follows from total geodesy
 and nondegeneracy. Use the ambient extension
 ω(A)=(∇_A V)⁰/V⁰ near the horizon. To compute curvature,
 write ∇_A V=ω(A)V+dr(A)W there for arbitrary A with
@@ -119,12 +119,14 @@ g(O,V)=1, g(V,V)=0, and two such choices differ by a multiple
 of V. In particular dr(N)=1/B>0.
 In `Tube.Spray.coordinates`, start the geodesic at time t and the
 given angle on r=1, with velocity N, and evaluate at affine parameter
-s=r−1. The position map fixes the horizon. Its differential on the
-face is I+(N−Nρ)⊗dr and is invertible by dr(N)>0. Apply the inverse
-function theorem near the time-zero sphere. As in §3 compactness of
-pairs gives a single injective neighborhood. If G is the local inverse
-there, the full inverse is G at the time-zero projection of the image
-followed by translation back by the image time. Verify the left inverse
+s=r−1 in the source coordinates. The signed function on the image
+is obtained by the inverse map. The position map fixes the horizon.
+Its differential on the face is I+(N−Nρ)⊗dr and is invertible
+by dr(N)>0. Apply the inverse function theorem near the time-zero
+sphere. As in §3 compactness of pairs gives a single injective
+neighborhood. If G is the local inverse there, evaluate G at the
+time-zero projection of the image. Translate back by the image
+time to get the full inverse. Verify the left inverse
 on a uniform band by requiring the source translated by minus its
 **image** time to lie in the original neighborhood. These steps give
 a signed, open product with s>0 exactly on the exterior by a uniform
@@ -138,95 +140,162 @@ result is a stationary field Z and a `NormalFlow` in
 acceleration there. Below we use V also for the product extension
 where no distinction is needed.
 
-Let L=∂s. Transport any horizon field X by the same product rule.
-Then [L,X]=[L,Z]=0 and also [L,[Z,X]]=0. The geodesic equation
-and metric compatibility give g(L,L)=0 and L g(L,X)=0. At s=0
-we have g(L,X)=ω(X), so the same formula holds in the product.
-This proves g(L,Z)=1 and
+Write N=∂s also for the velocity in the tube. Transport any horizon
+field X by the same product rule.
+Then [N,X]=[N,Z]=0 and also [N,[Z,X]]=0. The geodesic equation
+and metric compatibility give g(N,N)=0 and N g(N,X)=0. At s=0
+we have g(N,X)=ω(X), so the same formula holds in the product.
+This proves g(N,Z)=1 and
 
-    π(L,X) = Z g(L,X) − g(L,[Z,X]) = 0,     π = Lie_Z g.
+    π(N,X) = Z g(N,X) − g(N,[Z,X]) = 0,     π = Lie_Z g.
 
 Here we used Lie_V ω=0 and propagated the bracket itself. Also
-π(L,L)=0, and on the face π(X,Y)=0 by total geodesy. These are
+π(N,N)=0, and on the face π(X,Y)=0 by total geodesy. These are
 `Adapted.all_cross` and `Adapted.initial`. On the face
 
-    L g(Z,X) = π(L,X) + X g(Z,L) − 2g(∇_X Z,L)
+    N g(Z,X) = π(N,X) + X g(Z,N) − 2g(∇_X Z,N)
              = −2ω(X)
 
-by metric compatibility, [L,X]=0 and ∇_X Z=ω(X)Z. Thus
+by metric compatibility, [N,X]=0 and ∇_X Z=ω(X)Z. Thus
 
-    L(π(Z,X)) = Z L g(Z,X) − L g(Z,[Z,X]) = −2π(L,X) = 0
+    N(π(Z,X)) = Z N g(Z,X) − N g(Z,[Z,X]) = −2π(N,X) = 0
 
 at zero (`Adapted.first_mixed`). No integrability of ker ω or
 commuting frame on the sphere is used.
 
 For the auxiliary form solve the skew equation of `Gauge.ode`
 
-    (∇_L A)ᵢⱼ = (∇ⱼL)ᵏ πᵢₖ − (∇ᵢL)ᵏ πⱼₖ,    A|₀=0.
+    (∇_N A)ᵢⱼ = (∇ⱼN)ᵏ πᵢₖ − (∇ᵢN)ᵏ πⱼₖ,    A|₀=0.
 
 Flow the coupled system from the compact time-zero section and
-translate. Its spatial component agrees with the signed chart by
+translate. Its base component agrees with the signed chart by
 uniqueness. Applying uniqueness to the negative transpose gives
 skew symmetry on the same strip (`Tube.Affine.stationary_gauge`).
 
 ## 2. All exterior jets
 
-The following independent calculation of the higher coefficients
-uses a flow box with Z=∂ᵥ. Take three commuting section coordinates
-A,B and choose the section horizontal at the base point. Extend by s.
-At s=0 the section metric is v-independent, g_vA=g_vv=0 and
-g_sv=1. The identities just proved give ∂s g_vi=−2ω_i and
-∂s π_vi=0 for every tangential i along the entire flow box.
+The proof works in the ambient Cartesian chart. Fix an integer m≥1
+and write π=Lie_Z g=s^m H on the entire signed tube. The tensor H
+is smooth and stationary, symmetric and zero on N in either slot.
+At the first step integrate Nπ along each signed ray. For each
+subsequent step do the same with NH after H vanishes on the face.
+The identities away from s=0 extend by continuity
+(`Tube.Affine.Factor`, JetCoordinate through JetData).
+For m=1, §1 gives H(Z,u)=0 on the face for every tangent u.
+One can use any transported extension of u to differentiate
+π(Z,u)=s H(Z,u) along N there.
 
-Use the following coefficient argument. All O(s^j) terms stand for
-s^j times smooth functions on a **whole** product flow box. Taylor's
-formula with integral remainder supplies such functions for each
-finite order. Tangential derivatives preserve the order. Each normal
-derivative costs at most one power when the exponent is positive.
+### Normalized traces
 
-Use the signed product to identify the tangent bundles of its slices
-with the horizon tangent bundle. The coefficient h=(∂s^m π)|₀/m! on
-these tangential slots is a **global stationary tensor**. Changes
-between product charts on the base are independent of s. Set the s
-slots of h to zero, as they are for π, and extend constantly in s.
+Use P=ds, n=grad s and F=g(n,n). On the face n=Z since
+P(N)=1=g(Z,N) and both P and g(Z,·) vanish on tangents.
+Thus ∇_u n=ω(u)Z for tangent u. Symmetry of Hess s gives
 
-1. Write π=s^m(h+sR_m) with m≥1. The Ricci variation in π
-   vanishes by naturality. For m≥2 the coefficient of s^{m−2} in
-   twice the si equation is m(m−1)h_vi. Only the twice normally
-   differentiated term in g^{αβ}∂α∂s π_βi contributes, since π_s*=0
-   and g^{sj}=V^j at zero. Thus h(V,·)=0 everywhere, already proved
-   for m=1 by ∂s g_vi. In particular π_vi=O(s^{m+1}) as an identity
-   of functions **before** differentiating tangentially.
-2. At zero g^{sA}=g^{ss}=0 and g^{sv}=1. Differentiating the inverse
-   gives g^{ss}=2s+O(s²), and δg^{s·}=O(s^{m+1}) by step 1.
-   For C=δΓ the coordinate formula now gives
+    P(∇_N n) = Hess s(N,Z) = Hess s(Z,N) = 1.
 
-       C^s_AB = −s^m (∂v h_AB + 2m h_AB)/2 + O(s^{m+1}),
-       C^v_AB = −m s^{m−1} h_AB/2 + O(s^m).
+Consequently F=0 and NF=2 there. Also □s=tr(∇n)=2. Indeed
+subtract the map w↦P(w)N from ∇n. The difference takes N into
+the tangent space and its tangential restriction has trace ω(Z)=1.
+This is `Adapted.normal_trace` in JetTrace.lean.
 
-   The leading terms come from −g^{sv}∂v π_AB and −g^{ss}∂s π_AB
-   in the first line, −g^{vs}∂s π_AB in the second. In particular no
-   twice s-differentiated π_vi enters the AB equation. Here ω_A need
-   vanish only along the chosen base orbit, where invariance propagates
-   horizontality. We use no foliation tangent to ker ω.
-3. In ∂j C^j_AB−∂B C^j_Aj, both C^D_AB for screen D and the full
-   trace C^j_Aj=∂A(tr_g π)/2 are O(s^m). The latter identity also
-   rules out a leading varied trace in the products (the s-trace
-   derivative C^j_sj multiplies Γ^s_AB=0 at zero). At the horizontal
-   point the potentially leading C^v_AB pairs with Γ^i_iv=0 by the
-   invariant volume density or with Γ^D_vA=0 by ∇_A V=ω_A V.
-   The other possibilities C^D_sA and C^D_sB pair with Γ^s_DB and
-   Γ^s_DA respectively, zero by total geodesy. Thus the order m−1
-   coefficient of the **undoubled** AB variation is −m(∂v+m)h_AB.
-4. Hence (Lie_V+m)h=0 on the horizon, including the slots involving V
-   by step 1. Use the positive invariant form q+ω². Then
-   V(|h|²)=−2m|h|². A maximum on the compact time-zero section is a
-   maximum on the full horizon by stationarity. There the left side
-   vanishes, hence h=0 everywhere. This upgrades the order by one.
-   For any finite ambient derivative order choose a strictly higher
-   power. In Cartesian components the signed changes of coordinates
-   preserve this divisibility. Apply `iterPderiv5_radial_pow_zero`
-   from NativeBoostFlatQuotients5.
+### The two leading orders of the Ricci variation
+
+Use indices i,j,a,b in the ambient chart. Repeated raised and
+lowered indices are summed. Write Kᵃⱼ=gᵃᵇ Hⱼᵦ. For a tensor W
+of type (1,2) define
+
+    D(H)ᵃᵢⱼ = gᵃᵇ (∇ᵢ Hⱼᵦ + ∇ⱼ Hᵢᵦ − ∇ᵦ Hᵢⱼ),
+    J(H)ᵃᵢⱼ = Pᵢ Kᵃⱼ + Pⱼ Kᵃᵢ − nᵃ Hᵢⱼ,
+    R(W)ᵢⱼ = ∇ₐ Wᵃᵢⱼ − ∇ᵢ Wᵃₐⱼ,
+    C(W)ᵢⱼ = Pₐ Wᵃᵢⱼ − Pᵢ Wᵃₐⱼ.
+
+Here J(H) is the symbol of D evaluated on P.
+`Palatini.vacuum` traces the two five-dimensional Yano identities
+in [IKMetricDeformation5.lean](../FiveDimDegenerateHawkingRigidity/IKMetricDeformation5.lean). It gives R(D(π))=0 since D(π)
+is twice the connection variation and the trace of the curvature
+Lie derivative is the Lie derivative of the vanishing Ricci tensor.
+The two product rules with p=s^m and q=m s^(m−1) give
+D(π)=p D(H)+q J(H) and, on multiplying the Ricci identity by s
+and cancelling s^(m−1),
+
+    0 = s² R(D(H)) + m s B + m(m−1) Q,
+    B = C(D(H)) + R(J(H)),      Q = C(J(H)).
+
+In particular s dq=(m−1)q P also when m=1. Cancellation is
+initially off the face. All terms are smooth on the signed tube,
+so the equality extends, with all derivatives, through s=0.
+See `Palatini.equation` and `Factor.identity`.
+
+The trace J(H)ᵃₐⱼ=Pⱼ tr K yields, for fixed vectors u,v,
+
+    Q(u,v) = P(u) H(v,n) + P(v) H(u,n) − F H(u,v)
+             − P(u) P(v) tr K.
+
+At s=0, for tangential v, Q(N,v)=H(v,Z). Thus m≥2 gives
+H(v,Z)=0. Together with m=1 and H(N,·)=0 we get H(Z,·)=0
+**on the whole face** before any tangential differentiation.
+Now take u,v tangent at the point of evaluation and keep them
+Cartesian constant along N. Differentiating Q on this pair
+gives −2H(u,v), since each differentiated product apart from
+F H has two zero factors there. The differentiated identity
+therefore gives B(u,v)=2(m−1)H(u,v). These steps are
+`Factor.kernel`, `Factor.lead_rate` and `Factor.middle_face`.
+
+### Tangential part and vanishing
+
+On the face, ∇_u(H(Z,·))=0 for tangent u. Also H(∇_u Z,·)=0.
+Thus on tangent pairs C(D(H)) is −∇_Z H, which here equals
+−Lie_Z H. For R(J(H)), first differentiate the full trace
+Pⱼ tr K. On tangent pairs its covariant derivative vanishes by
+Hess s(u,v)=ω(u)P(v). In the divergence term, differentiated
+K is multiplied by P in one of the two tangent slots. A derivative
+of P gives Hess s(u,Kv)=ω(u)H(v,Z)=0 or its transpose. This leaves
+
+    R(J(H)) = −(□s) H − ∇_n H = −2H − Lie_Z H
+
+on the same pairs. The two formulas for B give
+
+    (Lie_Z + m) H = 0
+
+there (`Factor.recursion` in JetCorner.lean). In particular the
+coefficient of s^(m−1) in the **undoubled** tangential Ricci
+variation is −m(Lie_Z + m)H.
+
+The form g on tangents has radical ℝZ. On the time-zero
+section and spatial unit vectors the continuous ratio
+|H(u,u)|/g(u,u) is bounded by compactness and spatial positivity.
+Use stationarity and homogeneity, then subtract (u⁰/Z⁰)Z
+from an arbitrary tangent vector. This changes neither pairing.
+Hence |H(u,u)|≤C g(u,u) on the whole horizon.
+
+Transport u by the complete horizon flow of Z. Its differential
+preserves g on tangents by §1. The transported pairing f(t) of H
+therefore stays bounded and satisfies f′=−m f on ℝ. It vanishes by
+backward growth. Polarization, then H(N,·)=0, give H=0 on the face.
+This is `Factor.face` in JetVanishing.lean. Divide once more on the
+same tube and iterate. For every list of ambient partial derivatives
+take a power strictly higher than its length. The merged lemma
+`iterPderiv5_radial_pow_zero` in
+[NativeBoostFlatQuotients5.lean](../FiveDimDegenerateHawkingRigidity/NativeBoostFlatQuotients5.lean)
+finishes `normalJets`. No convergence of a Taylor series is used.
+
+### Coordinate cross-check
+
+In a local flow box Z=∂ᵥ with the three section directions horizontal
+at the evaluation point, g^{sv}=1 and g^{sA}=g^{ss}=0 on the face.
+The mixed equation for m≥2 and the mixed first jet for m=1 give
+πᵥᵢ=O(s^(m+1)) throughout the box, with smooth remainder. With
+g^{ss}=2s+O(s²), the leading connection variations for section
+indices A,B are
+
+    δΓˢ_AB = −s^m (∂ᵥ H_AB + 2m H_AB)/2 + O(s^(m+1)),
+    δΓᵛ_AB = −m s^(m−1) H_AB/2 + O(s^m).
+
+Their s and v derivatives give the coefficient just found. The
+full trace and the connection products are accounted for by
+`trace_slot`, `div_symbol` and `Factor.kill_corner`. No second
+normal derivative of πᵥᵢ enters this tangential coefficient. The
+horizontal section is needed at just one point.
 
 The independent symbolic test `checks/jet.py` uses a general null
 gauge at a point, with arbitrary angular derivatives of ω including
@@ -234,12 +303,13 @@ nonzero dω. It checks the mixed and angular coefficients at m=1,2
 and symbolic m, retaining the v slots until their elimination. The
 negative control keeps a tangential derivative of a mixed coefficient.
 It contributes 2m times that derivative in the doubled diagonal
-equation. This test cannot replace the geometric induction.
+equation. The test is independent of the Lean induction.
 
 Compare [Petersen–Rácz, Lemma 2.10](https://arxiv.org/abs/1809.02580)
-for the transport recurrence. Reuse the finite-order calculus from
-`HorizonJetInduction5` where applicable. Its degenerate belt theorem
-does not give this nondegenerate induction.
+for the transport recurrence at nonzero surface gravity. The merged
+five-dimensional degenerate belt construction supplies differential
+identities and the ambient flatness calculus. Here the recurrence is
+proved from the vacuum identity and unit surface gravity.
 
 ## 3. One system on both kinds of shell
 
@@ -300,9 +370,9 @@ Continuation.lean proves, in componentwise sum norms,
 Here □ is the scalar wave operator of g applied componentwise and
 D denotes ordinary differentiation along the affine field (called L
 in `Gauge`). Use a compact set containing the time-zero section of the strip.
-Stationarity of Z, the affine field and the auxiliary form must be
-proved by the construction. It is separate from `Gauge`. Given these
-three properties, `Gauge.stationaryFields` propagates them to the
+Stationarity of Z, the affine field and the auxiliary form is proved
+separately from `Gauge`. Given these three properties,
+`Gauge.stationaryFields` propagates them to the
 actual slots, using differentiation of translations on open sets in
 TimeInvariance. The same calculus supplies time flux invariance and
 stationarity of test gradients.
@@ -320,15 +390,15 @@ stationarity of test gradients.
 * `Gauge.flatFields` uses `IKFive.ik_tensors_flat5` and the ambient
   flatness calculus, including the covariant derivative slots. Its inputs
   are flatness of π and of the auxiliary form on a subset of S.
-  For the null construction transfer the smooth divisibilities of §2 to
-  Cartesian ambient derivatives by the chain rule. The ODE with zero
+  For the null construction the divisibilities of §2 already give
+  all Cartesian derivatives. The ODE with zero
   data gives all jets of the auxiliary form as proved in
   `Gauge.auxiliary_flat`. First A=s q by integration along the rays.
   If A=sʲ q for j≥1, the ODE gives DA=sʲ P since π is flat.
   Multiply the differentiated factorization by s and use Ds=1 to
   get A=s^{j+1}(P−Dq)/j even at zero. Apply the same ambient power
-  lemma as in §2. Regular
-  fields vanish on the known side. `Gauge.smoothFields` supplies
+  lemma as in §2. In the regular gauge
+  the fields vanish on the known side. `Gauge.smoothFields` supplies
   smoothness even without flatness data.
 * `Gauge.killing_of_B_zero` returns Killing once B vanishes. The
   identities require an affine geodesic field. The fixed rays used
@@ -413,8 +483,8 @@ of the continuous function
     max(|s|, min(|L⁰|, max(|Z⁰|, |Zs−τ(b−fα)|, B/(1+|αL+τZ|²)))).
 
 It is positive, including where the constraints have no solutions.
-Choose a positive lower bound c. Where 0<s<c this ensures L⁰≠0. On constrained unit
-triples it gives B≥c|αL+τZ|², and homogeneity removes the unit
+Choose a positive lower bound c. Where 0<s<c this ensures L⁰≠0.
+On constrained unit triples it gives B≥c|αL+τZ|², and homogeneity removes the unit
 restriction. Thus Q≥cλ|X|² uniformly on that side, including for
 nonstationary test gradients. This argument requires no moving
 screen frame or asymptotic differentiation of the metric.
@@ -425,10 +495,12 @@ Put p=3f/2−□s. The full potential simplifies to
     Q₀=λ²(λ+1/2)(f²−2Lf)/s² − λ□(p/s),
     R₀=s²□(p/s)=s□p−2Lp+(2f−□s)p.
 
-The last expression is smooth on the closed subtube. Choose λ>0
-with λ²≥4 sup |R₀|. The algebra in `scaled_potential` and
-`singular_potential` gives Q₀≥λ³/(4s²). Together these terms also
-control λ|w∂u|² by the product rule, uniformly as s decreases to zero.
+The last expression is smooth on the closed subtube. First shrink
+the width on K until f≥1 and 4Lf≤f². This uses f=2 and Lf=0
+on the face and compactness. Choose λ>0 with λ²≥4 sup_K |R₀|.
+The algebra in `scaled_potential` and `singular_potential` gives Q₀≥λ³/(4s²).
+Together these terms also control λ|w∂u|² by the product rule, uniformly
+as s decreases to zero.
 HorizonWeight checks `logPower_law`, `Horizon.splitting`,
 `Horizon.principal_eq`, `Horizon.potential_eq` and the smoothness of
 R₀. Given the identities for F, f and Lf above on a compact subset
@@ -586,20 +658,23 @@ The conclusions are Killing on smaller full strips.
   to transfer the acceleration. `germ_of_gauge` supplies the signed
   tube and exterior isometry as described in Proof.md §3.
 
-## 5. Handoff order
+## 5. How the proof closes
 
-The checked endpoint is `rigidity_of_normalJets : NormalJetsGoal →
-Claim.smoothRigidity` in NormalReduction.lean. It constructs the
-gauge using §1. Then `rigidity_of_nullGauge` in Globalization.lean
-uses `germ_of_gauge` and `rigidity_of_germ`. The latter combines
-`Comparison.full_geometry`, `periodicGerm` (the complete construction
-on the time cover in Proof.md §3), `shell`, `Sweep.global_field` and
-`globalize`. No germ, gauge or group is supplied by the user.
-
-The remaining assertion `NormalJetsGoal` is the recursion in §2
-and its conversion to Cartesian flatness for π. Only the value of A
-is required on the face. Its higher jets are handled by
-`Gauge.auxiliary_flat`. With an unconditional `normalJets : NormalJetsGoal`,
-the body of the sole public theorem `smoothRigidity : Claim.smoothRigidity`
-is `rigidity_of_normalJets normalJets`. Audit the declarations and
-repeat the prior-art check before proposing a merge.
+1. `Surface.normalized`, `Tube.Spray.affine` and `Tube.Affine.adapted`
+   construct the data of §1. `normalJets` in NormalReduction.lean proves
+   `NormalJetsGoal` by §2. `nullGauge_of_jets` uses these results and
+   `Tube.Affine.stationary_gauge` for `NullGaugeGoal`. Only A|₀ is
+   prescribed. `Gauge.auxiliary_flat` obtains its higher jets.
+2. `germ_of_gauge` applies the null estimate to give the exterior
+   germ with a signed product. `periodicGerm` selects a periodic
+   generator on the time cover before continuing outward. It gives
+   an actual radial band on which to start `Sweep.global_field`.
+3. The regular estimate proves `shell`. `Sweep.global_field` and
+   `globalize` continue the selected symmetry and its period over
+   the whole exterior. `rigidity_of_germ` supplies all comparison
+   inputs from `Comparison.full_geometry`. It is used by
+   `rigidity_of_nullGauge` and then by `rigidity_of_normalJets`.
+4. [Solution.lean](Solution.lean) applies `rigidity_of_normalJets`
+   to `normalJets`. The intermediate goals are internal propositions
+   with proofs. No gauge, germ, local action, continuation estimate
+   or recurrence is an input to the result.
