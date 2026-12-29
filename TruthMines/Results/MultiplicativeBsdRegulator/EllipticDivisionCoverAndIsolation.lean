@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
 public import TruthMines.Results.MultiplicativeBsdRegulator.VeluQuotientAndOpenImage
@@ -38,6 +39,8 @@ open TruthMines.Core.NumberTheory.Transcendence.Curves
 open scoped Topology MatrixGroups
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
@@ -271,7 +274,7 @@ theorem ellDivPhi_and_PsiSq_analytic_props {A B : ℤ}
           Point.some (XE ω₁ q ((j : ℂ) * z)) (YE ω₁ q ((j : ℂ) * z)) hns_jz := by
         rw [← hp_z, ← ellipticParamPoint_nsmul, hp_jz]
       rw [hmul_j] at heq
-      dsimp [shortPointX] at heq
+      dsimp [shortPointX, LocalReduction.nativeAffineCoordinates] at heq
       rcases sub_or_add_mem_periodLattice_of_XE_eq hω₁ τ hzj hz1 heq with hsub | hadd
       · have hk : ((j - 1 : ℕ) : ℂ) * z ∈ Λ := by
           rw [Nat.cast_sub (by omega), Nat.cast_one]

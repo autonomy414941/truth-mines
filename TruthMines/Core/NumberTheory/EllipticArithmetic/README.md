@@ -379,6 +379,18 @@ bad reduction, no finiteness of the whole Tate–Shafarevich group, and no
 identification of the descent image of `MordellWeil/SplitModel.lean` with the
 Core 2-Selmer group is claimed.
 
+## Odd-order Vélu coordinate identities
+
+[ShortAffineCoordinates.lean](ShortAffineCoordinates.lean) supplies the x- and y-projections of
+the native affine coordinate pair on a short Weierstrass curve, together with its cubic equation.
+[OddVeluCoordinates.lean](OddVeluCoordinates.lean) provides the explicit Vélu rational coordinate
+formulas and polynomial identities, translation invariance on a finite subgroup with no nonzero
+2-torsion, the residual-polynomial and actual affine curve equations over an algebraically closed
+characteristic-zero field, and the exact two-element fibres of the kernel x-coordinate set. This
+coordinate calculus is used by the local Tate torsion and rational-CM endomorphism constructions.
+It does not assert a new general isogeny morphism or a complete arbitrary-characteristic
+uniformization theorem.
+
 ## Tate curves and coordinate series
 
 [TateCurve/README.md](TateCurve/README.md) contains the shared integral Lambert coefficients,

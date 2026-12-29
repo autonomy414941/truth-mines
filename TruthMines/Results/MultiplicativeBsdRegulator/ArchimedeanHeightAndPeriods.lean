@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
 public import TruthMines.Results.MultiplicativeBsdRegulator.ThetaAndThirdKindPeriods
@@ -45,6 +46,8 @@ open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
@@ -956,7 +959,7 @@ theorem exists_real_uniformization_of_two_nsmul {A B : ℤ}
     exact_mod_cast hcurve_S.symm
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp hYE_sq with hYE_pos | hYE_neg
   · refine ⟨z₀, hz₀_Ioo, hz₀_not_lat, ?_, x_S, y_S, hns_S, h2R_eq, hXE_z₀, hYE_pos⟩
-    rw [h2R_eq]; simpa [shortPointX] using hXE_z₀
+    rw [h2R_eq]; simpa [shortPointX, LocalReduction.nativeAffineCoordinates] using hXE_z₀
   · set z_S : ℝ := ω₁ - z₀
     have hzS_Ioo : z_S ∈ Set.Ioo (0 : ℝ) ω₁ := by
       dsimp [z_S]; exact ⟨by linarith [hz₀_Ioo.2], by linarith [hz₀_Ioo.1]⟩
@@ -969,7 +972,7 @@ theorem exists_real_uniformization_of_two_nsmul {A B : ℤ}
       rw [hzS_eq, ← hq_eq, YE_add_period hω₁ τ (-(z₀ : ℂ)) ⟨1, 0, by simp⟩,
         hq_eq, YE_neg ω₁ hqC1, hYE_neg, neg_neg]
     refine ⟨z_S, hzS_Ioo, hzS_not_lat, ?_, x_S, y_S, hns_S, h2R_eq, hXE_zS, hYE_zS⟩
-    rw [h2R_eq]; simpa [shortPointX] using hXE_zS
+    rw [h2R_eq]; simpa [shortPointX, LocalReduction.nativeAffineCoordinates] using hXE_zS
 
 end HolomorphicEllipticParametrizationAndRealDoubles
 

@@ -206,6 +206,7 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
    [`ShortModel.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ShortModel.lean),
    [`ZetaAddition.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ZetaAddition.lean),
    [`GroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/GroupLaw.lean),
+   [`OddVeluCoordinates.lean`](../../Core/NumberTheory/EllipticArithmetic/OddVeluCoordinates.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
    Constructs the analytic Tate curve $E_q$ ($0 < \|q\|_p < 1$), inverts the $j$-series for
    $\|j(W)\|_p > 1$ to obtain $q_W \in \mathbb Q_p^\times$, and establishes the odd-prime rank-$2$
