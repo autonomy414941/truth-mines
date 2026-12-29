@@ -1,11 +1,8 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.PositiveCycleCones.Definitions
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbertChern
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRham
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.HodgeDecomposition
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultSymbols
-public import TruthMines.Core.Geometry.Hodge.CovectorWedge
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -74,6 +71,8 @@ varieties*, *Compositio Mathematica* 147(6) (2011), 1793–1818,
 @[expose] public section
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
+
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
 
 open Complex Set
 open scoped BigOperators Matrix
@@ -145,103 +144,6 @@ instance powerLattice_isZLattice {V : Type*} [NormedAddCommGroup V] [NormedSpace
     rw [Pi.single_smul]
     exact Submodule.smul_mem _ r ha
 
-/-- Exterior cup product on smooth de Rham cohomology of a compact complex torus `ComplexTorus Λ`,
-transported via the unique translation-invariant representatives (`torusDeRhamEquiv`) and the
-shuffle exterior product `wedgeCovector`. -/
-def torusCupProduct {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    [FiniteDimensional ℝ W] (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    (m n : ℕ) (α : TorusDeRhamCohomology Λ m) (β : TorusDeRhamCohomology Λ n) :
-    TorusDeRhamCohomology Λ (m + n) :=
-  torusDeRhamEquiv Λ (m + n)
-    (wedgeCovector ((torusDeRhamEquiv Λ m).symm α) ((torusDeRhamEquiv Λ n).symm β))
-
-/-- Iterated `k`-fold cup product `δ 0 ⌣ ⋯ ⌣ δ (k - 1)` of degree-`2` de Rham classes on
-`ComplexTorus Λ`. -/
-def torusIterCupProduct {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    [FiniteDimensional ℝ W] (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] :
-    (k : ℕ) → (Fin k → TorusDeRhamCohomology Λ 2) → TorusDeRhamCohomology Λ (2 * k)
-  | 0, _ => torusDeRhamEquiv Λ 0 (ContinuousAlternatingMap.constOfIsEmpty ℝ W (Fin 0) (1 : ℂ))
-  | k + 1, δ =>
-      cast (congrArg (TorusDeRhamCohomology Λ) (by omega : 2 + 2 * k = 2 * (k + 1)))
-        (torusCupProduct Λ 2 (2 * k) (δ 0) (torusIterCupProduct Λ k (δ ∘ Fin.succ)))
-
-/-! ### Real `(k, k)` classes and analytical positivity cones on `ComplexTorus Λ` -/
-
-/-- A class `α ∈ H^{2k}_{dR}(ComplexTorus Λ, ℂ)` is a real class of pure Hodge type `(k, k)`
-(`α ∈ H^{k,k}(X) ∩ H^{2k}(X, ℝ)`). -/
-def IsRealHodgeTypeClass {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    [IsScalarTower ℝ ℂ W] (Λ : Submodule ℤ W) [DiscreteTopology Λ]
-    (k : ℕ) (α : TorusDeRhamCohomology Λ (2 * k)) : Prop :=
-  α ∈ torusPureClasses Λ k ∧ torusConjCohom Λ α = α
-
-/-- Elementary positive `(1, 1)`-covector `(i / 2) φ ∧ φ̄` associated to a complex-linear form
-`φ : W →L[ℂ] ℂ`, evaluating on `(v, I • v)` to `‖φ v‖² ≥ 0`. -/
-def elementaryPositive11Covector {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] (φ : W →L[ℂ] ℂ) : W [⋀^Fin 2]→L[ℝ] ℂ :=
-  let φR : W →L[ℝ] ℂ := φ.restrictScalars ℝ
-  let φBarR : W →L[ℝ] ℂ := Complex.conjCLE.toContinuousLinearMap.comp φR
-  let one0 : W [⋀^Fin 0]→L[ℝ] ℂ := ContinuousAlternatingMap.constOfIsEmpty ℝ W (Fin 0) (1 : ℂ)
-  (Complex.I / 2 : ℂ) • leftWedge φR (leftWedge φBarR one0)
-
-/-- Decomposable strongly positive `(k, k)`-class `[(i / 2) ℓ₀ ∧ ℓ̄₀] ⌣ ⋯ ⌣ [(i / 2) ℓ_{k-1} ∧ ℓ̄_{k-1}]`
-on `ComplexTorus Λ` ([Rempel `arXiv:1109.2483v2`, §1, p. 2](https://arxiv.org/abs/1109.2483)). -/
-def decomposableStrongClass {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] [FiniteDimensional ℝ W]
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    (k : ℕ) (ℓ : Fin k → (W →L[ℂ] ℂ)) : TorusDeRhamCohomology Λ (2 * k) :=
-  torusIterCupProduct Λ k (fun j => torusDeRhamEquiv Λ 2 (elementaryPositive11Covector (ℓ j)))
-
-/-- The cone `Strong^k(X)` of strongly positive real `(k, k)`-classes on `X = ComplexTorus Λ`:
-nonnegative real linear combinations of decomposable classes `decomposableStrongClass Λ k ℓ`
-([Debarre–Ein–Lazarsfeld–Voisin, §1.2](https://arxiv.org/abs/1003.3183);
-[Rempel `arXiv:1109.2483v2`, §1, p. 2](https://arxiv.org/abs/1109.2483)). -/
-def StrongPositiveCone {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] [FiniteDimensional ℝ W]
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ) :
-    Set (TorusDeRhamCohomology Λ (2 * k)) :=
-  {α | ∃ (m : ℕ) (c : Fin m → ℝ) (ℓ : Fin m → Fin k → (W →L[ℂ] ℂ)),
-    (∀ r, 0 ≤ c r) ∧ α = ∑ r : Fin m, (c r : ℂ) • decomposableStrongClass Λ k (ℓ r)}
-
-/-- Insertion `(1 / 2) (ι_z - i ι_{I • z})` of the holomorphic component of a tangent vector `z`
-into an alternating covector, companion to `TorusDolbeaultSymbols.antiInterior`. -/
-def holoInterior {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    {n : ℕ} (z : W) (a : W [⋀^Fin (n + 1)]→L[ℝ] ℂ) : W [⋀^Fin n]→L[ℝ] ℂ :=
-  (1 / 2 : ℂ) • (a.curryLeft z - Complex.I • a.curryLeft (Complex.I • z))
-
-/-- Degree-`(-2)` sesquilinear interior contraction `(-2 i) ι^{(0,1)}_x (ι^{(1,0)}_y a)`, sending
-`(i / 2) φ ∧ φ̄` to `conj(φ x) * (φ y)`. -/
-def pairContraction {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    [IsScalarTower ℝ ℂ W] {n : ℕ} (x y : W) (a : W [⋀^Fin (n + 2)]→L[ℝ] ℂ) :
-    W [⋀^Fin n]→L[ℝ] ℂ :=
-  (-2 * Complex.I : ℂ) • antiInterior x (holoInterior y a)
-
-/-- The Hermitian form `H_a(x₀ ∧ ⋯ ∧ x_{k-1}, y₀ ∧ ⋯ ∧ y_{k-1})` on `Λ^k_ℂ W` associated to a
-`(k, k)`-covector `a` ([Rempel `arXiv:1109.2483v2`, §2.1, p. 5](https://arxiv.org/abs/1109.2483)),
-conjugate-linear in each `x_j` and complex-linear in each `y_j`. -/
-def iterPairContraction {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    [IsScalarTower ℝ ℂ W] :
-    (k : ℕ) → (Fin k → W) → (Fin k → W) → (W [⋀^Fin (2 * k)]→L[ℝ] ℂ) → ℂ
-  | 0, _, _, a => a Fin.elim0
-  | k + 1, x, y, a =>
-      iterPairContraction k (x ∘ Fin.succ) (y ∘ Fin.succ)
-        (pairContraction (x 0) (y 0)
-          (cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) (by omega : 2 * (k + 1) = 2 * k + 2)) a))
-
-/-- The cone `Semi^k(X)` of semipositive real `(k, k)`-classes on `X = ComplexTorus Λ`:
-real `(k, k)`-classes whose associated Hermitian form `H_α` on the full exterior power `Λ^k_ℂ W`
-is positive semidefinite
-([Debarre–Ein–Lazarsfeld–Voisin, §1.2](https://arxiv.org/abs/1003.3183);
-[Rempel `arXiv:1109.2483v2`, §1 & §2.1](https://arxiv.org/abs/1109.2483)). -/
-def SemiPositiveCone {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    [IsScalarTower ℝ ℂ W] [FiniteDimensional ℝ W]
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ) :
-    Set (TorusDeRhamCohomology Λ (2 * k)) :=
-  {α | IsRealHodgeTypeClass Λ k α ∧
-    ∀ (m : ℕ) (c : Fin m → ℂ) (u : Fin m → Fin k → W),
-      0 ≤ (∑ r : Fin m, ∑ s : Fin m,
-        starRingEnd ℂ (c r) * c s *
-          iterPairContraction k (u r) (u s) ((torusDeRhamEquiv Λ (2 * k)).symm α)).re}
-
 /-! ### Canonical polarization subalgebra `N^\bullet_{\mathrm{can}}(A^e)` and its positivity slices -/
 
 /-- Constant `2`-covector associated to a `RiemannForm` `R` on `(V, L)`, matching the first Chern
@@ -296,7 +198,9 @@ def CanonicalCycleSpace {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [
     (∀ r j, δ r j ∈ CanonicalDivisorSpace L R e) ∧
     α = ∑ r : Fin m, (c r : ℂ) • torusIterCupProduct (powerLattice L e) k (δ r)}
 
-/-- Canonical pseudoeffective divisor cone `Psef¹_{\mathrm{can}}(A^e)`. -/
+/-- Analytic model of the canonical divisor cone: strongly positive real (1,1)
+classes in the canonical divisor span. The geometric pseudoeffective comparison
+on abelian varieties is not separately formalized here. -/
 def CanonicalPsef1Cone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
     [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L) (e : ℕ) :

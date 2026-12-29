@@ -558,8 +558,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ
     [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E]
 variable {n : ℕ} (B : Basis (Fin n) ℂ E)
 
-def unitCov : Alt 0 E := ContinuousAlternatingMap.constOfIsEmpty ℝ E (Fin 0) (1 : ℂ)
-
 /-- The real-valued Kähler two-covector of the Hermitian metric of the chosen complex frame. -/
 def flatOmega : Alt 2 E :=
   wedgePairsCovector (leftCoordinate B) (rightCoordinate B) 0 unitCov
@@ -582,20 +580,6 @@ theorem rightCoordinate_apply (i : Fin n) (v : E) :
     rightCoordinate B i v = Complex.ofReal ((B.repr v i).im) := by
   change Complex.ofReal ((realFrame B).repr v (pairIndex n (i,true))) = _
   rw [realFrame_repr_true]
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-theorem leftWedge_unit (ξ : E →L[ℝ] ℂ) (v : Fin 1 → E) :
-    leftWedge ξ unitCov v = ξ (v 0) := by
-  rw [leftWedge_apply, Fin.sum_univ_one]
-  simp [unitCov]
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-theorem leftWedge_pair_unit (ξ η : E →L[ℝ] ℂ) (v : Fin 2 → E) :
-    leftWedge ξ (leftWedge η unitCov) v = ξ (v 0) * η (v 1) - ξ (v 1) * η (v 0) := by
-  rw [leftWedge_apply, Fin.sum_univ_two]
-  simp only [leftWedge_unit, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul,
-    neg_smul, sub_eq_add_neg]
-  rfl
 
 /-- The two-form is the sum of real and imaginary coordinate wedges. -/
 theorem flatOmega_eval (v : Fin 2 → E) :

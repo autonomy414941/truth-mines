@@ -8,6 +8,7 @@ public import TruthMines.Core.Geometry.Hodge.Semiregularity.TorusComparison
 import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionGeometry
 import all TruthMines.Core.Geometry.Hodge.ChernWeil.HolomorphicChernTypes
 import all TruthMines.Core.Geometry.Hodge.Semiregularity.Nonvanishing
+import TruthMines.Core.Geometry.Hodge.LeftWedgeCompatibility
 import all TruthMines.Core.Geometry.Hodge.ChernWeil.ChernConnectionLocal
 import all TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDifferential
 import all TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultContraction
@@ -2727,7 +2728,7 @@ private theorem d4Theta_wedge_detects_antiTwo {g : ℕ} (hg : 3 ≤ g)
         leftWedge (ξ d) (leftWedge (η d) H) := by
       intro d
       rw [d4Eta_covector_pair]
-      exact Semiregularity.Torus.wedge_pair (ξ d) (η d) H
+      simpa only [covector_cast_self] using (wedgeCovector_leftWedge_pair (ξ d) (η d) H)
     simp_rw [← he]
     change (∑ d, (wedgeCovectorBilinear (E := AbelianCover g) 2 2).flip H
       (ppavEtaHodgeForm hg d).covector) = 0
@@ -2920,9 +2921,7 @@ private theorem covOf_leftWedge {k : ℕ} (ξ : E →L[ℝ] ℂ) (a : Alt k E) :
     covOf (leftWedge ξ a) = covOf (leftWedge ξ TorusLefschetz.unitCov) * covOf a := by
   rw [← covOf_wedge,← covOf_cast (Nat.add_comm 1 k)]
   congr 1
-  ext v
-  rw [cast_covector_eval]
-  exact (Semiregularity.Torus.wedge_one ξ a v).symm
+  exact (wedgeCovector_leftWedge_one ξ a).symm
 
 
 private def covConstants : ℂ →+* CovectorExterior E where
@@ -4300,8 +4299,8 @@ private theorem d4PairCov_eval (s t : D4PairIndex g) :
     show wedgeCovector (leftWedge (d4AllAnti hg i) TorusLefschetz.unitCov)
         (leftWedge (d4AllAnti hg j) TorusLefschetz.unitCov) =
       leftWedge (d4AllAnti hg i) (leftWedge (d4AllAnti hg j) TorusLefschetz.unitCov) from by
-        ext w; exact (Semiregularity.Torus.wedge_one (d4AllAnti hg i)
-          (leftWedge (d4AllAnti hg j) TorusLefschetz.unitCov) w),
+        simpa only [covector_cast_self] using (wedgeCovector_leftWedge_one (d4AllAnti hg i)
+          (leftWedge (d4AllAnti hg j) TorusLefschetz.unitCov)),
     leftWedge_pair_unit]
   simp only [Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons,d4AllAnti_dual]
   have heq : i=u ∧ j=v ↔ s=t := by

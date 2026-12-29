@@ -19,6 +19,7 @@ on powers `A^e` of a `g`-dimensional principally polarized complex torus `(V / L
 ## Proof Architecture & Explicit Witnesses
 
 1. **Transport and Canonical Cone Infrastructure (`Basic.lean`, `Transport.lean`, `HermiteBlocks.lean`)**:
+   - The general real Hodge classes, analytic positivity cones, mixed exterior determinant pairing and strong-to-semipositive inclusion are shared through the Core `Geometry.Hodge.ComplexTori.PositiveCycleCones` modules.
    - Establishes standard `g`-dimensional principally polarized complex tori on `Fin g → ℂ`, existence of Riemann-orthonormal bases, pullback/pushforward functoriality between `A^2`, `A^3`, and `A^e`, and the `O(g)`-invariant monomial basis `canMonomial L R m a b` of `N^m_can(A × A)`.
    - Evaluates the `iterPairContraction` Hermitian pairing of `canMonomial` on coordinate code subsets via the combinatorial kernel `fMon` and links `k`-fold products of canonical nef rank-`1` divisors `∏_{r < k} rankOneDivisor (v r)` to rank-`1` outer products `(polySymCoeff k v)(polySymCoeff k v)^T` on `hermiteSymBlock` and `hermiteTopSymBlock`.
 

@@ -1,5 +1,6 @@
 module
 import all TruthMines.Core.Geometry.Hodge.Semiregularity.Nonvanishing
+import TruthMines.Core.Geometry.Hodge.LeftWedgeCompatibility
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVGeneralEndD
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVTraceTransgression
 
@@ -97,8 +98,8 @@ private theorem ttBasisHolo_interior_wedge (i j : Fin g) (ξ : RawEndForm L₀ V
   rw [hsum]
   have he : wedgeCovector (ttBasisHolo i) (entryAlt L₀ V₀ x a b ξ y)=
     leftWedge (holomorphicCoordinate B₀ i) (entryAlt L₀ V₀ x a b ξ y) := by
-    ext v
-    exact TruthMines.Core.Geometry.Hodge.Semiregularity.Torus.wedge_one (holomorphicCoordinate B₀ i) _ v
+    simpa only [ttBasisHolo, covector_cast_self] using
+      (wedgeCovector_leftWedge_one (holomorphicCoordinate B₀ i) (entryAlt L₀ V₀ x a b ξ y))
   rw [he]
   have hh (w : PV) : holomorphicCoordinate B₀ i (Complex.I • w)=Complex.I*holomorphicCoordinate B₀ i w := by
     change (B₀).coord i (Complex.I • w)=Complex.I*(B₀).coord i w

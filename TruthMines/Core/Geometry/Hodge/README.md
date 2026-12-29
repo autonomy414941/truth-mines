@@ -11,6 +11,14 @@ and the equivalence of ordinary and mixed Hodge–Riemann on arbitrary
 convex sets, each implying mixed Hard Lefschetz. The existing
 ConvexMixedHodgeRiemann result uses this engine directly.
 
+## Analytic positivity on complex tori
+
+[ComplexTori/PositiveCycleCones/](ComplexTori/PositiveCycleCones/README.md)
+provides the analytic strong and semipositive cone definitions on real
+pure Hodge classes, the Hermitian exterior pairing and its full
+mixed determinant formula on decomposable strongly positive classes.
+It proves the strong-to-semipositive cone inclusion in every degree.
+
 ## Smooth Chern–Weil character
 
 [ChernWeil/](ChernWeil/README.md) develops genuine complex-valued de Rham

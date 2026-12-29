@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.AbelianCyclePositivityCones.Statement
+import TruthMines.Core.Geometry.Hodge.ComplexTori.PositiveCycleCones.Pairing
 import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FinCases
@@ -20,6 +21,8 @@ Internal helper module for `TruthMines.Results.AbelianCyclePositivityCones`:
 @[expose] public section
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
+
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
 
 open Complex Set
 open scoped BigOperators Matrix
@@ -335,26 +338,6 @@ theorem exists_riemannOrthonormalBasis
   exact hu_orth i j
 
 /-! ### 3. Evaluation of `elementaryPositive11Covector` and decomposition of `riemannCovector` -/
-
-theorem elementaryPositive11Covector_apply_pair
-    {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    [IsScalarTower ℝ ℂ W] (φ : W →L[ℂ] ℂ) (x y : W) :
-    elementaryPositive11Covector φ ![x, y] =
-      (Complex.I / 2 : ℂ) *
-        (φ x * starRingEnd ℂ (φ y) - φ y * starRingEnd ℂ (φ x)) := by
-  simp only [elementaryPositive11Covector, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
-  congr 1
-  rw [leftWedge_apply, Fin.sum_univ_two]
-  simp only [Fin.val_zero, pow_zero, one_smul, Matrix.cons_val_zero, Fin.removeNth_zero,
-    Fin.tail_vecCons, Fin.val_one, pow_one, neg_smul, Matrix.cons_val_one]
-  have hrem1 : (1 : Fin 2).removeNth ![x, y] = ![x] := by
-    ext i; fin_cases i; rfl
-  rw [hrem1, leftWedge_apply, leftWedge_apply, Fin.sum_univ_one, Fin.sum_univ_one]
-  simp only [Fin.val_zero, pow_zero, one_smul, Matrix.cons_val_zero,
-    ContinuousAlternatingMap.constOfIsEmpty_apply, mul_one, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.coe_restrictScalars', ContinuousLinearEquiv.coe_coe,
-    Complex.conjCLE_apply]
-  ring
 
 /-- Continuous complex-linear coordinate functional `v ↦ u.coord s v` of a complex basis `u`. -/
 def basisCoordCLM {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
