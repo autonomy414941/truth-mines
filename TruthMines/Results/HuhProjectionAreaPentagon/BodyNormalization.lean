@@ -126,15 +126,17 @@ theorem normalizedBody_coordinate_image {A : Set (Fin 5 → ℝ)} (hA : IsConvex
     have hm : coordinateLo A i+coordinateWidth A i*t ∈ Icc (coordinateLo A i) (coordinateHi A i) := by
       have h0 := mul_nonneg hd.le ht.1
       have h1 := mul_le_mul_of_nonneg_left ht.2 hd.le
-      unfold coordinateWidth at h1
+      have hsum : coordinateLo A i+coordinateWidth A i = coordinateHi A i := by
+        unfold coordinateWidth
+        ring
       constructor <;> linarith
     rw [← coordinate_image_eq_Icc hA i] at hm
     obtain ⟨x,hx,hxi⟩ := hm
     refine ⟨normalizeCoordinates A x,⟨x,hx,rfl⟩,?_⟩
     change (x i-coordinateLo A i)/coordinateWidth A i = t
+    change x i = coordinateLo A i+coordinateWidth A i*t at hxi
     rw [hxi]
-    field_simp [ne_of_gt hd]
-    ring
+    field_simp [ne_of_gt hd] <;> ring
 
 private theorem map_affine_normalization (a : ℝ) {d : ℝ} (hd : 0 < d) :
     Measure.map (fun x : ℝ => (x-a)/d) volume = ENNReal.ofReal d • volume := by
