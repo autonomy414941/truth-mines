@@ -2,9 +2,10 @@
 
 ## Scope and comparison
 
-This is a proof blueprint for `Claim.smoothRigidity`. Only the specification
-has been elaborated. The analytic and geometric theorems cited below must
-themselves be proved for kernel verification.
+This is a proof blueprint for `Claim.smoothRigidity`. The claim remains open in Lean. The coordinate and vacuum bridge, selected
+scalar inequalities and two implications for the five-dimensional transport
+system are kernel checked. See Analysis.md for the analytic proof plan and
+the exact boundaries of the remaining work.
 
 Fix the scale by setting the outer radius to one. Work in any stationary
 identification of a two-sided neighborhood of the horizon and the whole
@@ -39,10 +40,31 @@ The spatial part at dt = 0 is positive by completing the square in the
 flat part dr²−2 dr spin + A|dn₁₂|²+B|dn₃₄|², since a²s/A+b²c/B < 1.
 The mass term is positive semidefinite. These formulas, or the Cartesian
 rank-one update of the flat form, give regular signature through the axes.
-The known Ricci-flat solution on a thin two-sided shell and the exterior
-witnesses the hypotheses for every ε. Its vacuum identity is not needed
-as a lemma in the implication.
+For a direct witness take U = {r > 0} and g = reference a b.
+The map (t,x) ↦ (t,x₁−a n₂,x₂+a n₁,x₃−b n₄,x₄+b n₃) has
+Jacobian determinant Σ/r² by the rank-one determinant lemma.
+Its flat pullback is the mass-zero part by expansion, with the displayed
+minus sign on dr spin. The mass covector pulls back from (1,n) and is null.
+Hence det g = −Σ²/r⁴ in Cartesian coordinates. The restriction to dt=0
+is positive by invertibility and the positive mass term. Smoothness,
+symmetry, openness, coverage and both time invariances follow directly
+since r,Σ>0. On 0<s<1 the round-coordinate metric used in
+`checks/reference.py` follows by |dn₁₂|² = ds²/(4s)+s dφ² and its
+counterpart for c. The check forms G/D and its inverse H/E, verifies
+their product, the determinant, F = Δ/(uΣ) and g^{tr}=μ/Σ, then contracts
+all 25 ordered Ricci entries after clearing denominators in ℤ[r,s,a,b].
+All denominators are nonzero on this chart even at Δ=0. Smooth Cartesian
+curvature and F extend the zero and radial identities across the axes by
+density. Thus the null and vacuum fields hold, and the difference and its
+derivatives vanish identically for every positive tolerance. This witnesses
+all ten fields by argument and exact computation. The script is an audit
+aid, outside the Lean trust boundary. In Lean target
+`∀ a b, StationaryVacuum (reference a b) {x | 0 < r x}` internally,
+using the witness's inverse and curvature computations in the reference
+development. Preserve the one public claim.
 
+The underlying separation is classical
+[Frolov–Stojković, (3.11)–(3.19)](https://arxiv.org/abs/gr-qc/0301016).
 For any null geodesic at a radial tangency with p(T)=0, use the exterior
 diagonal radial gauge above. The angular covector on the unit round sphere
 has squared norm K, with P,Q its evaluations on the two plane rotations.
@@ -86,7 +108,15 @@ curve through an inner point crosses the chosen slice in one direction
 by compactness of closed inner subslabs and the uniform bound on speed
 when parametrized by ρ there. At ρ = 0 the complete flow of L on the
 compact quotient stays on the cylinder and misses the slice. Thus this
-cylinder is its future Cauchy horizon (also a one-way barrier by the
+cylinder is on the boundary of the development. For the missing
+outer exclusion take X=L−FN with N=∂ρ. On each sufficiently small
+positive level X is tangent and g(X,X)=−F(1−F g(N,N))<0. Its complete
+flow on that compact level gives through each point an inextendible
+timelike curve missing the slice (reverse orientation if needed).
+A nonvanishing field on a compact level cannot have an endpoint of a
+complete orbit, by the flow box theorem. Thus in the open two-sided
+shell the development is exactly the inner part. The cylinder is its
+future Cauchy horizon (also a one-way barrier by the
 causal sign at zero, or the differential inequality ρ' ≥ −C|ρ| for
 unit future causal vectors near zero). By Petersen Thm 1.2 it is totally
 geodesic. In particular H = Hess ρ vanishes on pairs of tangent vectors
@@ -108,12 +138,43 @@ uniform C² control. Hence
 
     H(X+Y,X+Y) ≤ −c₀ρ + Cρ^(3/2) < 0.
 
-Choose this shell first, then use Section 1 on its compact complement
-up to 2+μ. Ordinary upper semicontinuity at the horizon alone would give
+Here is a quantitative order for the choices.
+
+1. Fix c₀ = ((1−a²b²)/(1+max(a²,b²)))². The reference limiting
+   quotient is ≤ −2c₀. Fix an initial comparison ball ε₀ small enough
+   that inverse matrices are uniformly bounded on [1,2] and dt=0 has
+   a uniform positive lower bound. Use the Euclidean norm in estimates.
+   An entrywise matrix error ε has operator norm at most 5ε. Radial
+   differentiation at fixed n contracts with (0,n), and product-frame
+   derivatives up to order two use bounded derivatives of r,n on this
+   annulus. Equivalently project with P=I−(0,n)⊗(0,n), constant on rays.
+   The C² inverse estimate follows by differentiating g⁻¹g=I twice.
+   Consequently f and df have O(ε) errors by the integral formula,
+   even though third derivatives have no uniform bound.
+2. Shrink ε₀ and fix a reference width d≤1/2 by continuity so f≥√c₀,
+   L⁰≥1/2, F g(N,N)<1/2 and H(X,X)/ρ≤−c₀ there. For the last
+   condition use C⁰ comparison of the entire quotient formula with
+   the reference, avoiding equicontinuity of second derivatives.
+   Take C₁≥1 bounding the radial derivative of PHP in operator norm,
+   and C₂≥1 in the screen estimate above from the spatial lower bound
+   and bounded f,N,g. Set C*=C₁(2C₂+C₂²).
+3. Fix δ=min(d,(c₀/(2C*))²). The full Hessian is ≤−c₀ρ/2 on
+   (0,δ]. Now select ε≤ε₀ for the compact complement [1+δ,2+μ],
+   preserving both F>0 and the strict sign, and for the far end
+   (ε<1/40 suffices for uniform time negativity and eventual speed
+   control). Also keep the positive horizon value of g(T,T) at the
+   reference maximizer by requiring ε<max(a²,b²)/2.
+4. Only now take a metric, shrink its inner shell and construct its own
+   Killing germ. The comparison constants are independent of both widths.
+Ordinary upper semicontinuity at the horizon alone would give
 no strict estimate. The calculation uses neither a prescribed collar
 width nor symmetry of the perturbation beyond stationarity.
 
 ## 3. Produce a periodic germ
+
+The following is a literature cross-check. The direct route for the Lean
+implementation is Sections 1–3 of Analysis.md. It uses no inner evolution.
+
 
 On the compact horizon ∇_L L = (f/2)L. The complete L-flow has finite
 affine length backwards since f has a positive lower bound. Apply
@@ -136,13 +197,23 @@ and smallness. This torus acts isometrically on a common spacetime
 collar. Indeed the unique null transverse vector pairing to 1 with V
 and orthogonal to ker ω is preserved by the generating flows. Its
 geodesic collar identifies both local flows with product flows, complete
-on that collar by compactness of the horizon. Take smooth limits there.
+on that collar by compactness of the horizon. The flows have the form
+(s,p) ↦ (s,ψ(p)) for signed affine parameter s, since they
+preserve the initial transverse vector and the connection. Thus the
+whole closure acts by this same formula, smoothly by the compact
+Riemannian isometry group theorem. Pass to limits in the pullback
+identity in C¹ on this common tube. The sign of s is preserved.
 
 The time winding of evaluation of torus loops at a point is a homomorphism
 from its integral lattice to ℤ, independent of point. The T loop has
 winding one. Choose a nonzero primitive lattice vector in the kernel.
-Its product action lifts from the time quotient to a period-one action
-on the original collar, effective already on the horizon by primitivity.
+The lattice splits as ℤe_T ⊕ ker(w), hence a primitive kernel vector
+is primitive in the full lattice. Lift its real flow starting at the
+identity. At time one this is a deck translation with locally constant
+integer displacement, constant on the connected tube and zero on the
+horizon by winding. Conversely any time fixing the open exterior tube
+fixes the horizon by continuity, hence is integral by primitivity and
+faithfulness downstairs.
 It commutes with T by the lifted Lie bracket. This avoids any rationality
 assumption and any compactness assertion about Lorentzian isometry groups.
 
@@ -153,15 +224,19 @@ by the linear Killing transport equation. This gives a single smooth
 stationary candidate at every finite radius. If the supremum of radii
 through which it is Killing is finite, the regular level there satisfies
 strict T-null convexity from Sections 1–2, with known side r smaller.
-Apply [Ionescu–Klainerman, Thm 2.4](https://arxiv.org/abs/1501.01587)
-in product boxes. Each extension equals the candidate by radial ODE
+Use ShellGoal as proved on paper in Analysis.md, the stationary full-shell
+version of [Ionescu–Klainerman, Thm 2.4](https://arxiv.org/abs/1501.01587). Each extension equals the candidate by radial ODE
 uniqueness from a smaller radius. Compactness modulo T gives a common
 increment, a contradiction.
 
 For the resulting field Z, g(Z,Z) and g(Z,T) are constant on each
 integral curve. Far out, uniform C⁰ closeness to Minkowski bounds the
 Euclidean speed there by these constants via the positive form
-g − 2 T♭⊗T♭/g(T,T). On bounded radial intervals down to the horizon,
+g − 2 T♭⊗T♭/g(T,T). Indeed choose the far radius so the reference
+differs from Minkowski by <1/8 in operator norm. The perturbed
+difference is then <1/4. Decompose a velocity as aT+Y with Y
+g-orthogonal to T. Then |Y⁰|≤|Y|/4, g(Y,Y)≥5|Y|²/8 and
+−g(T,T)≥3/4, giving a uniform lower bound for the reflected form. On bounded radial intervals down to the horizon,
 stationarity and smooth collar extension bound speed. No trajectory
 hits the horizon in finite time by tangency and uniqueness. Thus Z
 is complete. The time-one isometry is the identity on a collar and
@@ -171,9 +246,8 @@ smaller positive period works on the collar. This proves the claim.
 ## Implementation order and failure tests
 
 Develop the radial Hamiltonian and rescaled Hessian estimates first.
-In parallel mathematical tracks the compact-horizon theorems and the
-dimension-five wave–transport continuation theorem are substantial
-formalization obligations. Use the existing coordinate curvature and
+The exterior jet construction, integrated estimates and dimension-five
+continuation are substantial formalization obligations. Use the existing coordinate curvature and
 Killing transport API. A four-dimensional Carleman theorem cannot be
 instantiated at dimension five without generalization. Then prove the
 torus lifting and radial continuation arguments and assemble one result.
