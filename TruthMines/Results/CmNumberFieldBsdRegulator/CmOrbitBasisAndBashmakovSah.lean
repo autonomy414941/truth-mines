@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import TruthMines.Core.LinearAlgebra.QuadraticOrbitBasis
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
@@ -41,6 +42,7 @@ open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods
 open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
+open TruthMines.Core.LinearAlgebra.QuadraticCentralizer
 open scoped Matrix BigOperators Polynomial Topology
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
@@ -319,100 +321,6 @@ private lemma no_cm_quad_root_zmod (isJ0 : Bool) {ℓ : ℕ} [Fact ℓ.Prime] (h
     exact hx_ne1 hflt
 
 
-/-- `2 × 2` Cayley–Hamilton identity `M * M = M.trace • M - M.det • 1` over any commutative ring. -/
-theorem mat2_cayley_hamilton {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R) :
-    M * M = M.trace • M - M.det • 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.trace, Matrix.det_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;>
-    ring
-
-/-- Symplectic `2 × 2` determinant scaling `[M w₁, M w₀] = M.det * [w₁, w₀]`. -/
-theorem mat2_symp_det_mulVec {R : Type*} [CommRing R]
-    (M : Matrix (Fin 2) (Fin 2) R) (w₁ w₀ : Fin 2 → R) :
-    (M.mulVec w₁ 0) * (M.mulVec w₀ 1) - (M.mulVec w₁ 1) * (M.mulVec w₀ 0) =
-      M.det * (w₁ 0 * w₀ 1 - w₁ 1 * w₀ 0) := by
-  simp only [Matrix.det_fin_two, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  ring
-
-/-- Determinant `(c • 1 + d • J).det = c² + t c d + d²` whenever `J.trace = t` and `J.det = 1`. -/
-theorem cmMat_det_of_trace_det {R : Type*} [CommRing R] (t : ℤ)
-    {J : Matrix (Fin 2) (Fin 2) R} (htr : J.trace = (t : R)) (hdet : J.det = 1) (c d : R) :
-    (c • (1 : Matrix (Fin 2) (Fin 2) R) + d • J).det = c ^ 2 + (t : R) * c * d + d ^ 2 := by
-  have htr' : J 0 0 + J 1 1 = (t : R) := by simpa [Matrix.trace, Fin.sum_univ_two] using htr
-  have hdet' : J 0 0 * J 1 1 - J 0 1 * J 1 0 = 1 := by simpa [Matrix.det_fin_two] using hdet
-  have h01 : ((1 : Matrix (Fin 2) (Fin 2) R) 0 1) = 0 := Matrix.one_apply_ne (by decide)
-  have h10 : ((1 : Matrix (Fin 2) (Fin 2) R) 1 0) = 0 := Matrix.one_apply_ne (by decide)
-  have h00 : ((1 : Matrix (Fin 2) (Fin 2) R) 0 0) = 1 := Matrix.one_apply_eq 0
-  have h11 : ((1 : Matrix (Fin 2) (Fin 2) R) 1 1) = 1 := Matrix.one_apply_eq 1
-  simp only [Matrix.det_fin_two, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-    h00, h11, h01, h10, mul_one, mul_zero, zero_add]
-  linear_combination c * d * htr' + d ^ 2 * hdet'
-
-/-- If `J * J = t • J - 1` and `J 1 0` is invertible in `R`, then `J.trace = t` and `J.det = 1`. -/
-theorem cmMat_trace_and_det_of_unit10 {R : Type*} [CommRing R] (t : ℤ)
-    {J : Matrix (Fin 2) (Fin 2) R} (hJ : J * J = (t : R) • J - 1)
-    (u : Rˣ) (hu : (u : R) = J 1 0) :
-    J.trace = (t : R) ∧ J.det = 1 := by
-  have hch : J.trace • J - J.det • 1 = (t : R) • J - 1 :=
-    (mat2_cayley_hamilton J).symm.trans hJ
-  have h10 := congrFun (congrFun hch 1) 0
-  have hone10 : ((1 : Matrix (Fin 2) (Fin 2) R) 1 0) = 0 := Matrix.one_apply_ne (by decide)
-  simp only [Matrix.sub_apply, Matrix.smul_apply, hone10,
-    smul_eq_mul, mul_zero, sub_zero, ← hu] at h10
-  have htr : J.trace = (t : R) := by
-    calc J.trace = (J.trace * (u : R)) * (↑u⁻¹ : R) := by
-          rw [mul_assoc, Units.mul_inv, mul_one]
-      _ = ((t : R) * (u : R)) * (↑u⁻¹ : R) := by rw [h10]
-      _ = (t : R) := by rw [mul_assoc, Units.mul_inv, mul_one]
-  have h00 := congrFun (congrFun hch 0) 0
-  simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul,
-    mul_one, htr] at h00
-  exact ⟨htr, by linear_combination -h00⟩
-
-/-- Centralizer decomposition: if `J 1 0` is a unit `(u : R)` and `M * J = J * M`, then
-`M = c • 1 + d • J` explicitly with `d = M 1 0 * u⁻¹` and `c = M 0 0 - d * J 0 0`. -/
-theorem cmMat_comm_of_unit10 {R : Type*} [CommRing R]
-    {J M : Matrix (Fin 2) (Fin 2) R} (u : Rˣ) (hu : (u : R) = J 1 0)
-    (hcomm : M * J = J * M) :
-    let d : R := M 1 0 * (↑u⁻¹ : R)
-    let c : R := M 0 0 - d * J 0 0
-    M = c • 1 + d • J := by
-  intro d c
-  let N : Matrix (Fin 2) (Fin 2) R := M - (c • 1 + d • J)
-  have hN00 : N 0 0 = 0 := by
-    dsimp [N, c]; simp [Matrix.one_apply_eq]
-  have hN10 : N 1 0 = 0 := by
-    have hone10 : ((1 : Matrix (Fin 2) (Fin 2) R) 1 0) = 0 := Matrix.one_apply_ne (by decide)
-    change M 1 0 - (c * (1 : Matrix (Fin 2) (Fin 2) R) 1 0 + d * J 1 0) = 0
-    dsimp [d]
-    rw [hone10, mul_zero, zero_add, ← hu, mul_assoc, Units.inv_mul, mul_one, sub_self]
-  have hN_comm : N * J = J * N := by
-    dsimp [N]
-    rw [Matrix.sub_mul, Matrix.mul_sub, hcomm, Matrix.add_mul, Matrix.mul_add,
-      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one,
-      Matrix.smul_mul, Matrix.mul_smul]
-  have hN01 : N 0 1 = 0 := by
-    have h := congrFun (congrFun hN_comm 0) 0
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, hN00, hN10, zero_mul, mul_zero,
-      zero_add, add_zero, ← hu] at h
-    calc N 0 1 = (N 0 1 * (u : R)) * (↑u⁻¹ : R) := by rw [mul_assoc, Units.mul_inv, mul_one]
-      _ = 0 := by rw [h, zero_mul]
-  have hN11 : N 1 1 = 0 := by
-    have h := congrFun (congrFun hN_comm 1) 0
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, hN00, hN10, zero_mul, mul_zero,
-      zero_add, add_zero, ← hu] at h
-    calc N 1 1 = (N 1 1 * (u : R)) * (↑u⁻¹ : R) := by rw [mul_assoc, Units.mul_inv, mul_one]
-      _ = 0 := by rw [h, zero_mul]
-  have hN0 : N = 0 := by
-    ext i j
-    fin_cases i <;> fin_cases j
-    · exact hN00
-    · exact hN01
-    · exact hN10
-    · exact hN11
-  exact sub_eq_zero.mp hN0
-
 private lemma cmMat_zmod_entry10_ne_zero (isJ0 : Bool) {ℓ : ℕ} [Fact ℓ.Prime] (hℓ7 : 7 ≤ ℓ)
     (hcongr : if isJ0 then ℓ % 3 = 2 else ℓ % 4 = 3)
     {J₀ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)}
@@ -431,9 +339,9 @@ private lemma cmMat_pow_ell_add_one_zmod (isJ0 : Bool) {ℓ : ℕ} [Fact ℓ.Pri
     (hJ₀ : J₀ * J₀ = (cmTrace isJ0 : ZMod ℓ) • J₀ - 1) (c d : ZMod ℓ) :
     (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) + d • J₀) ^ (ℓ + 1) =
       (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) + d • J₀).det • 1 := by
-  have hℓp : ℓ.Prime := Fact.out
   have h10_ne : J₀ 1 0 ≠ 0 := cmMat_zmod_entry10_ne_zero isJ0 hℓ7 hcongr hJ₀
-  obtain ⟨htr, hdet⟩ := cmMat_trace_and_det_of_unit10 (cmTrace isJ0) hJ₀ (Units.mk0 _ h10_ne) rfl
+  obtain ⟨htr, _⟩ := trace_det_of_quadratic_relation (J := J₀) (t := (cmTrace isJ0 : ZMod ℓ)) (q := 1)
+      (by simpa only [one_smul] using hJ₀) (Units.mk0 _ h10_ne) rfl
   have hJ_sq : J₀ ^ 2 = (cmTrace isJ0 : ZMod ℓ) • J₀ - 1 := by rw [sq, hJ₀]
   have hJ_pow_ell : J₀ ^ ℓ = (cmTrace isJ0 : ZMod ℓ) • 1 - J₀ := by
     cases isJ0
@@ -462,70 +370,7 @@ private lemma cmMat_pow_ell_add_one_zmod (isJ0 : Bool) {ℓ : ℕ} [Fact ℓ.Pri
         _ = ((-1 : ℤ) : ZMod ℓ) • 1 - J₀ := by
             rw [pow_add, pow_mul, hJ3, one_pow, one_mul, hsq_j0]
             ext i j; simp; ring
-  have hcomm_cd : Commute (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ))) (d • J₀) := by
-    change (c • 1) * (d • J₀) = (d • J₀) * (c • 1)
-    rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul,
-      Matrix.mul_one, smul_comm]
-  have hpow_ell : (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) + d • J₀) ^ ℓ =
-      (c + (cmTrace isJ0 : ZMod ℓ) * d) • 1 - d • J₀ := by
-    rw [hcomm_cd.add_pow]
-    have hsplit : Finset.range (ℓ + 1) = insert 0 (insert ℓ (Finset.Ioo 0 ℓ)) := by
-      ext k; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ioo]; omega
-    have h0_not : (0 : ℕ) ∉ insert ℓ (Finset.Ioo 0 ℓ) := by
-      simp only [Finset.mem_insert, Finset.mem_Ioo]; omega
-    have hℓ_not : ℓ ∉ Finset.Ioo 0 ℓ := by simp
-    rw [hsplit, Finset.sum_insert h0_not, Finset.sum_insert hℓ_not]
-    have hmid : ∑ k ∈ Finset.Ioo 0 ℓ,
-        (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ))) ^ k * (d • J₀) ^ (ℓ - k) *
-          (Nat.choose ℓ k : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) = 0 := by
-      refine Finset.sum_eq_zero fun k hk ↦ ?_
-      rw [Finset.mem_Ioo] at hk
-      have hch0 : ((Nat.choose ℓ k : ℕ) : ZMod ℓ) = 0 :=
-        (ZMod.natCast_eq_zero_iff _ ℓ).mpr (hℓp.dvd_choose_self (by omega) hk.2)
-      have hmat0 : (Nat.choose ℓ k : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) = 0 := by
-        ext i j; simp [Matrix.natCast_apply, hch0]
-      rw [hmat0, mul_zero]
-    rw [hmid, add_zero, pow_zero, one_mul, Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one,
-      mul_one, Nat.sub_self, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, mul_one,
-      _root_.smul_pow, _root_.smul_pow, one_pow, ZMod.pow_card, ZMod.pow_card, hJ_pow_ell]
-    ext i j
-    by_cases hij : i = j
-    · subst hij; simp; ring
-    · simp [hij]
-  rw [pow_succ, hpow_ell, cmMat_det_of_trace_det (cmTrace isJ0) htr hdet c d]
-  have hmul :
-      ((c + (cmTrace isJ0 : ZMod ℓ) * d) • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) - d • J₀) *
-        (c • 1 + d • J₀) =
-      (c * (c + (cmTrace isJ0 : ZMod ℓ) * d)) • 1 +
-        ((cmTrace isJ0 : ZMod ℓ) * d ^ 2) • J₀ - (d ^ 2) • (J₀ * J₀) := by
-    ext i j
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.sub_apply, Matrix.add_apply,
-      Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
-    fin_cases i <;> fin_cases j <;> simp <;> ring
-  rw [hmul, hJ₀]
-  ext i j; by_cases hij : i = j <;> simp [hij] <;> ring
-
-private lemma exists_nonsquare_unit_zmod {ℓ : ℕ} [Fact ℓ.Prime] (hℓ7 : 7 ≤ ℓ) :
-    ∃ u : (ZMod ℓ)ˣ, ∀ c : ZMod ℓ, c ^ 2 ≠ u.val := by
-  let sqFn : ZMod ℓ → ZMod ℓ := fun c ↦ c ^ 2
-  have hnot_inj : ¬ Function.Injective sqFn := by
-    intro hinj
-    have heq : sqFn 1 = sqFn (-1) := by dsimp [sqFn]; ring
-    have h1 : (1 : ZMod ℓ) = -1 := hinj heq
-    have h2 : ((2 : ℕ) : ZMod ℓ) = 0 := by linear_combination h1
-    have hdvd : ℓ ∣ 2 := (ZMod.natCast_eq_zero_iff 2 ℓ).mp h2
-    have : ℓ ≤ 2 := Nat.le_of_dvd two_pos hdvd
-    omega
-  have hnot_surj : ¬ Function.Surjective sqFn := fun hsurj ↦
-    hnot_inj (Finite.injective_iff_surjective.mpr hsurj)
-  rw [Function.Surjective, not_forall] at hnot_surj
-  obtain ⟨y, hy⟩ := hnot_surj
-  rw [not_exists] at hy
-  have hy_ne0 : y ≠ 0 := by
-    rintro rfl
-    exact hy 0 (by dsimp [sqFn]; ring)
-  exact ⟨Units.mk0 y hy_ne0, fun c hc ↦ hy c hc⟩
-
+  exact pow_card_succ_eq_det_smul_one (J := J₀) (by rw [htr]; exact hJ_pow_ell) c d
 
 private lemma affineCurveEqPointEquiv_some_apply {F : Type*} [Field F] [DecidableEq F]
     {C₁ C₂ : WeierstrassCurve.Affine F} (h : C₁ = C₂) (x y : F)
@@ -1641,14 +1486,15 @@ theorem exists_cm_bashmakov_sah_heisenberg_elements_nf
       change ((ZMod.unitOfCoprime (J_mat n 1 0).val (hcop_lvl n) : (ZMod (ellLvl ℓ n))ˣ) :
         ZMod (ellLvl ℓ n)) = J_mat n 1 0
       rw [ZMod.coe_unitOfCoprime, ZMod.natCast_zmod_val]
-    exact cmMat_trace_and_det_of_unit10 (cmTrace isJ0) (hJ_quad n) u_n hu_n
+    exact trace_det_of_quadratic_relation (t := (cmTrace isJ0 : ZMod (ellLvl ℓ n))) (q := 1)
+      (by simpa only [one_smul] using hJ_quad n) u_n hu_n
   -- Construct `σ₁ : GK L` (`ρ₀(σ₁) = -1`) and `σ_ns : GK L` (`ρ₀(σ_ns) = c_ns • 1 + d_ns • J₀`, `d_ns ≠ 0`):
   let u₀ : (ZMod ℓ)ˣ := Units.mk0 (J_mat 0 1 0) hJ0_10_ne
   obtain ⟨g_neg, hg_neg_in, hg_neg_cyc⟩ := modCyc_inertia_prime_surjective ι_ℓ (-1 : (ZMod ℓ)ˣ)
   let τ_neg : GK L := ⟨resQ ι_ℓ g_neg, (mem_localGal (K := L) (ι := ι_ℓ)).mp (hinertia_le hg_neg_in)⟩
   have hdet_neg : (galoisTorsionRep (Ψ_an 0) (τ_neg : GQ)).val.det = (-1 : ZMod ℓ) :=
     (hdet_all 0 (Ψ_an 0) (τ_neg : GQ)).trans (congrArg Units.val hg_neg_cyc)
-  have hM_neg_decomp := cmMat_comm_of_unit10 u₀ rfl (hJ_comm 0 τ_neg)
+  have hM_neg_decomp := eq_smul_one_add_smul_of_unit_entry u₀ rfl (hJ_comm 0 τ_neg)
   dsimp only at hM_neg_decomp
   let σ₁ : GK L := τ_neg ^ (ℓ + 1)
   have hσ₁_0 : (galoisTorsionRep (Ψ_an 0) (σ₁ : GQ)).val = -1 := by
@@ -1668,7 +1514,13 @@ theorem exists_cm_bashmakov_sah_heisenberg_elements_nf
       hσ₁_0 (hrep_compat (σ₁ : GQ)) n
     rw [Subgroup.coe_pow, map_pow, Units.val_pow_eq_pow_val]
     exact hpow
-  obtain ⟨u_ns, hu_ns⟩ := exists_nonsquare_unit_zmod hℓ7
+  obtain ⟨u_ns, hu_ns⟩ : ∃ u : (ZMod ℓ)ˣ, ∀ z : ZMod ℓ, z ^ 2 ≠ u.val := by
+    obtain ⟨a_ns, ha_ns⟩ := FiniteField.exists_nonsquare (F := ZMod ℓ)
+      (by rw [ZMod.ringChar_zmod_n]; omega)
+    have ha_ns_ne : a_ns ≠ 0 := fun h ↦ ha_ns ⟨0, by simp [h]⟩
+    refine ⟨Units.mk0 a_ns ha_ns_ne, ?_⟩
+    intro z hz
+    exact ha_ns ⟨z, by simpa [pow_two] using hz.symm⟩
   obtain ⟨g_ns, hg_ns_in, hg_ns_cyc⟩ := modCyc_inertia_prime_surjective ι_ℓ u_ns
   let σ_ns : GK L := ⟨resQ ι_ℓ g_ns, (mem_localGal (K := L) (ι := ι_ℓ)).mp (hinertia_le hg_ns_in)⟩
   have hdet_ns : (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val.det = u_ns.val :=
@@ -1676,7 +1528,7 @@ theorem exists_cm_bashmakov_sah_heisenberg_elements_nf
   let d_ns : ZMod ℓ := (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val 1 0 * (↑u₀⁻¹ : ZMod ℓ)
   let c_ns : ZMod ℓ := (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val 0 0 - d_ns * J_mat 0 0 0
   have hσ_ns_rep : (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val = c_ns • 1 + d_ns • J_mat 0 :=
-    cmMat_comm_of_unit10 u₀ rfl (hJ_comm 0 σ_ns)
+    eq_smul_one_add_smul_of_unit_entry u₀ rfl (hJ_comm 0 σ_ns)
   have hd_ns_ne0 : d_ns ≠ 0 := by
     intro hd0
     have hdet_eq : (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val.det = c_ns ^ 2 := by

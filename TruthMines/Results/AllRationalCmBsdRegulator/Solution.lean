@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
@@ -428,8 +429,9 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
     dsimp -zeta only [Δ_heis, Δ_base]
     rw [hcmNorm]
     rw [map_sub, map_mul, map_mul, hu1, hv1, hu0, hv0,
-      mat2_symp_det_mulVec,
-      genCmMat_det_of_trace_det C_cm.t_tr C_cm.q_norm (hJ_tr_det n).1 (hJ_tr_det n).2,
+      TruthMines.Core.LinearAlgebra.QuadraticCentralizer.det_mulVec_pair,
+      TruthMines.Core.LinearAlgebra.QuadraticCentralizer.det_smul_one_add_smul_of_trace_det
+        (hJ_tr_det n).1 (hJ_tr_det n).2,
       map_mul, map_sub, map_mul, map_mul]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_intCast]
     push_cast; rfl
