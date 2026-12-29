@@ -1,0 +1,535 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=.985in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={From a periodic heat test to a physical gap}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily THE PHYSICAL WINDOW}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE VII}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}From a periodic heat test to a physical gap\par}
+\vspace{1.2em}
+\noindent
+We separate three questions about a Wilson box. Can a small
+trace be propagated to large volumes at the same coupling?
+How much room remains for a change of coupling? Does the
+resulting gap stay positive and finite in physical units?
+The distinction matters when a test box is allowed to contain
+a diverging number of physical correlation lengths.
+
+\medskip
+\noindent
+For the ordinary isotropic partition function we give a short
+integer-time argument. It applies to compact connected groups
+with a faithful Wilson representation, arbitrary spatial
+rectangles and even test time up to half their shortest side.
+One inequality handles each change of a single side and also
+bounds the vacuum pressure loss. For transfers without this
+symmetry, we give a separate relative criterion with the sharp
+scalar threshold. A massless periodic example passes even
+repeated absolute tests without the symmetry. We do not
+establish the required weak-coupling input.
+
+\section{Vacuum subtraction and the signed budget}
+
+In four dimensions use plaquette weight $\exp(b\,\re\Tr R(U_p)/\dim R)$ for a faithful unitary representation $R$ of a compact group.
+Take probability Haar reference.
+The partition function $Z(t,\bm L)$ has time period $t$ and
+spatial periods $\bm L=(L_1,L_2,L_3)$. Write $L$ for three equal
+spatial sides. In each direction we have a trace of powers of
+a positive transfer. Indeed the joining convolution has
+nonnegative character coefficients by the tensor product
+expansion of the exponential. It commutes with gauge averaging.
+Use symmetric splitting of spatial weights. On a finite torus
+the continuous strictly positive kernel has simple top
+eigenvalue $\lambda_0$ and the transfer is trace class, for
+example by the positive kernel trace theorem. All comparisons
+also work for finite spin transfers with these properties.
+Write
+\[
+   x_{\bm L}(t)=\sum_{i>0}(\lambda_i/\lambda_0)^t,\qquad
+   R_{\bm L}(t)=1+x_{\bm L}(t),\quad
+   F_p(\bm L,t)=\log Z(t,\bm L)-p^{-1}\log Z(pt,\bm L).
+\]
+For real $p>1$ the spectral formula makes sense whenever the
+two times are allowed. The linear vacuum terms cancel. For
+$f_p(x)=\log(1+x)-p^{-1}\log(1+x^p)$, $x=x_{\bm L}(t)$,
+\begin{equation}\label{entry}
+ F_p\ge\max\{f_p(x),(1-1/p)\log(1+x)\},\qquad
+                          F_p\le\log(1+x).
+\end{equation}
+Use $x(pt)\le\min(x^p,x)$, with the spatial index suppressed.
+As $f_p$ increases up to $1$, $F_p\le f_p(\epsilon)$ implies
+$x\le\epsilon$ for $0<\epsilon<1$. In particular there is
+no ambiguity about which side of the maximum is relevant.
+
+Put $f=f_2$,
+$D_L=F_2(L,L/2)$ and $E_L=F_2(L,L)$.
+If $x_L(L/2)\le\epsilon\le1/2$, then
+\begin{equation}\label{merge}
+                  E_L\le f(x_L(L/2)^2)\le f(\epsilon^2).
+\end{equation}
+To verify the first inequality, put $u_i=(\lambda_i/\lambda_0)^{L/2}$
+for $i>0$. Merge two entries $a,b$ into their sum. The gain in
+$\log(1+\sum u_i^2)$ is at least $2ab/(1+\epsilon^2)$.
+The increase in $\frac12\log(1+\sum u_i^4)$ is at most
+$2ab(a+b)^2$. Iterate and pass from finite truncations by
+summability. A single excited level gives equality.
+
+Let $P_{s,t}(b)$ be the mean normalized real plaquette trace
+averaged over the $6s^3t$ plaquettes of the periodic $s^3$
+by $t$ box. Differentiation under the finite integral gives
+\[
+       \partial_b F_p(s,t)=6s^3t(P_{s,t}-P_{s,pt}).
+\]
+The defects vanish at zero coupling. Put
+$\Delta_{s,t}=P_{s,t}-P_{s,2t}$ and define
+\[
+ I=\int_0^{b+\delta}\Delta_{2L,L}(v)\dd v-
+    \int_0^b\Delta_{L,L}(v)\dd v .
+\]
+Integration gives
+\begin{equation}\label{advance}
+     48 L^4 I = D_{2L}(b+\delta)-8E_L(b).
+\end{equation}
+At $\epsilon=1/50$, the sufficient budget for preserving the
+trigger $D\le f(\epsilon)$ is
+\[
+ 48L^4 I\le f(\epsilon)-8 f(\epsilon^2)
+          =0.01640394711484956\ldots .
+\]
+Equivalently $I$ has allowance $0.00034174889822603\ldots/L^4$.
+There is exactly one division by $48$. A convention that
+already uses the latter number has the full allowance.
+Equation~\eqref{advance} alone supplies no estimate.
+In particular the subtraction uses the longer time on the
+smaller spatial box. An advance in $b$ and repeated spatial
+propagation at fixed $b$ are different steps.
+
+\section{A relative comparison at fixed coupling}\label{relative}
+
+Here the volumes need only have separate positive traces.
+For $\epsilon\le1/2$ let
+\[
+ d=f(\epsilon),\qquad g(x)=f(x^2)/f(x)^2,\qquad
+                    K_* = f(\epsilon)/f(\epsilon^2).
+\]
+\begin{theorem}[Relative comparison]\label{dyad}
+Suppose $D_L\le d$ and, with $L_i=2^i L$, at the same coupling
+\[
+                D_{2L_i}\le K_i E_{L_i}\quad(i=0,1,\ldots).
+\]
+Take $K_i>0$. If every prefix
+\[
+   B_j=\log(d/D_L)+\sum_{i=0}^{j-1}2^{-i-1}\log(K_*/K_i)
+\]
+is nonnegative, then $D_{L_j}\le d\exp(-2^j B_j)$.
+In every vacuum limit along the sequence with $\liminf B_j>0$
+the gap on the corresponding local sector is at least
+$2\liminf B_j/L$. In particular for constant $K<K_*$
+this gives $(2/L)\log(K_*/K)$ even starting at $D_L=d$.
+\end{theorem}
+\begin{proof}
+The function $g$ increases on $(0,1)$. Indeed
+$f'(x)=(1-x)/((1+x)(1+x^2))$ has decreasing logarithmic
+slope $x f''/f'$, as is seen by differentiating each log factor.
+Thus $f(x)/(x f'(x))=\int_0^1 f'(ux)/f'(x)\dd u$ increases.
+With $e(x)=x f'(x)/f(x)$, the logarithmic slope of $g$ is
+$2(e(x^2)-e(x))\ge0$. By \eqref{entry} and \eqref{merge},
+$D_{2L_i}\le K_i g(\epsilon)D_{L_i}^2$ in the trigger.
+Since $g(\epsilon)d=1/K_*$, induction gives the formula,
+including a zero defect by continuity. Concavity of $f$ on
+the small interval gives $x_{L_j}(L_j/2)\le\epsilon D_{L_j}/d$.
+Keep one excited state and take logarithms.
+Passing to the vacuum uses the spectral argument below.
+\end{proof}
+For $\epsilon=.02$ we obtain $K_*=49.02627610\ldots$ and
+$K=32$ gives $0.85324099\ldots/L$.
+The bound $E_L\le x_L(L/2)^2$ alone gives the smaller sufficient
+threshold $f(\epsilon)/\epsilon^2=49.00666821\ldots$.
+The new threshold is sharp for arbitrary lists. At equality
+take a two-level transfer on side $L_j$ with normalized
+eigenvalues $1,\epsilon^{2/L_j}$. A common observable exchanging
+the two eigenvectors sees no decay in the limit. These transfers
+have no asserted common local action.
+
+\paragraph{Which sector passes to the limit.}
+For a bounded local word on positive times, take its vector
+in the reflection Hilbert space, subtract the vacuum and
+translate by $t$ empty time steps. At each finite spatial
+volume its autocorrelation is at most its squared norm times
+$e^{-m t}$ if the gap is at least $m$. Vacuum convergence on
+fixed local words transfers this bound. The positive spectral
+measure has no support on transfer eigenvalues above $e^{-m}$.
+Density and polarization give the result, including simplicity
+of the vacuum on the generated space. A commuting projection
+can be used in the trace calculation provided it retains the
+vacuum. The gap argument then requires that the chosen local
+vectors also lie in its range. Average spatial center sheets
+for contractible local observables if desired. Projecting to
+zero spatial momentum does not in general retain those vectors.
+In addition a time-dependent choice of a projected sector need
+not give a common partition function after exchanging axes.
+
+\section{A single change of side}\label{side}
+
+We return to the ordinary unprojected isotropic theory.
+The following observation uses two different time transfers
+for one rectangle. It gives an alternative to establishing a
+bound on $K_i$.
+
+\begin{lemma}[One side]\label{one}
+Enlarge one spatial side $s$ of $\bm L$ to $s'=y s$, $y\ge1$,
+leaving all others fixed. Use primes for the new box.
+For any integer $t<s$, put $x=x_{\bm L}(t)$ and
+$x'=x_{\bm L'}(t)$. Then
+\begin{align}
+       f_{s/t}(x')\ \le\ F_{s/t}(\bm L',t)
+                      &\le y\log(1+x),\label{sideF}\\
+   0\le s|\bm L'|\,(p_{\bm L}-p_{\bm L'})
+                      &\le \log(1+x_{\bm L'}(s)),
+      \qquad p_{\bm L}=\frac{\log\lambda_0(\bm L)}{|\bm L|}.
+                                                      \label{loss}
+\end{align}
+Here $|\bm L|$ denotes spatial volume. The transfer rules must
+give the same scalar partition function, including normalization,
+along all axes.
+\end{lemma}
+\begin{proof}
+At time $t$, the power norm inequality applied in the spatial
+direction gives $Z(t,\bm L')\le Z(t,\bm L)^y$.
+At time $s$ the enlarged spatial side can be exchanged with
+time, so
+\[
+       Z(s,\bm L')=Z(s',\bm L)\ge \lambda_0(\bm L)^{s'} .
+\]
+Substitution gives \eqref{sideF}. The last inequality also
+bounds the pressure loss from above. Spatial monotonicity
+at arbitrarily long times bounds it from below.
+\end{proof}
+
+\begin{theorem}[Rectangular test]\label{box}
+Let $u$ be even, $\min_i L_i\ge2u$ and $x=x_{\bm L}(u)\le.02$.
+At fixed $b$, for each $j\ge0$ set $\bm L_j=2^j\bm L$,
+$u_j=2^j u$. Then
+\begin{align}
+            x_{2\bm L}(2u)&\le 32 x^2,\label{rec}\\
+     x_{\bm v}(u_j)&\le14 x_{\bm L_j}(u_j)
+                   \le (32 x)^{2^j},
+       \qquad \bm L_j\le\bm v\le2\bm L_j .\label{all}
+\end{align}
+In particular in every one of these periodic spatial volumes,
+and in their vacuum limits, the transfer gap is at least
+\begin{equation}\label{physical}
+                     u^{-1}\log(1/(32x)).
+\end{equation}
+This covers all integer cube sides above $L$ if the starting
+spatial box is a cube. On a shorter clock $4u\le\min L_i$
+one can use $x\le.10$ and replace $32$ by $9.8$ in
+\eqref{rec}, without any parity condition on $u$.
+\end{theorem}
+\begin{proof}
+Take intermediate side lengths $\lceil3L_i/2\rceil$.
+First suppose all spatial sides are even.
+Use two successive dilations by $y=3/2,4/3$, with the time
+changed first by the same factor. In one dilation let $a$
+be the old excess before changing time. The new excess
+before changing spatial lengths is at most $a^y$. While
+changing the three spatial lengths one at a time, the
+shorter clock $t$ now in use satisfies $t/s\le y/2$.
+Write $q=y/2$. Successive bounds for the excess at this
+time are $B_i a^y$, using the following constants.
+\begin{center}
+\begin{tabular}{ccrrrr}
+\toprule
+$y$ & maximum $a$ & $B_0$ & $B_1$ & $B_2$ & $B_3$\\
+\midrule
+$3/2$ & $.0200$ & $1$ & $1.73$ & $3.09$ & $5.80$\\
+$4/3$ & $.0165$ & $1$ & $1.42$ & $2.04$ & $3.00$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed \eqref{sideF} and \eqref{entry} allow this induction if
+\begin{equation}\label{constants}
+ B_i-\tfrac12 B_i^2 a^y-q B_i^{1/q} a^{2-y}
+                    \ge y B_{i-1}\qquad(i=1,2,3).
+\end{equation}
+Use $f_{s/t}\ge f_{1/q}$ and
+$\log(1+v)\ge v-v^2/2$. Each left side decreases in $a$.
+At the two endpoints the six margins exceed, respectively,
+$.005,.004,.012$ and $.009,.012,.036$. These are just
+rational-power comparisons. Also $5.8(.02)^{3/2}<.0165$
+and $3(5.8)^{4/3}<32$. The time after the two changes is
+exactly $2u$.
+
+For an odd original spatial side $s$ write $h=1/s\le1/5$.
+The first spatial ratio is $3/2+h/2$ and $t/s\le(3/4)(1-h)$
+since $s\ge2u+1$. Use these two bounds in place of the
+right-side multiplier and $q$ in \eqref{constants}, keeping
+$a^{3/2}$ for the time change. Thus the subtracted power term
+is now $q B_i^{1/q}(a^{3/2})^{1/q-1}$. At the worst $a=.02$,
+the required margins are concave in $h$ since
+$q\mapsto q\exp(c/q)$ is convex for any real $c$.
+At $h=1/5$ the three margins exceed $.095,.229,.583$.
+The endpoint $h=0$ was checked above. In the second change
+the spatial ratio is at most $4/3$ and $q=2/3$ is still valid.
+
+For the intermediate lengths in \eqref{all} keep time fixed.
+Use \eqref{sideF} with $y\le2$, $s/t\ge2$ and
+$f_2(v)\ge v-v^2$. Starting with $a\le.02$ the three
+bounds are $2.2a,5a,14a$ as is verified at $.02$.
+Iteration of \eqref{rec} gives \eqref{all}, which bounds
+each individual excited eigenvalue, proving \eqref{physical}.
+The vacuum argument was given in Section~\ref{relative}.
+
+For the shorter clock double the time first and use the
+same three spatial comparisons with $s/t\ge2$. Starting from
+$a^2\le.01$ the three bounds are
+$2.1a^2,4.4a^2,9.8a^2$, as follows by the same quadratic
+calculation. This proves the last assertion.
+\end{proof}
+
+\begin{corollary}[Bulk pressure]\label{pressure}
+In the main regime of Theorem~\ref{box}, put
+$p_\infty=\lim_{\min L_i\to\infty}p_{\bm L}$. Then
+\[
+ 0\le |\bm L|\min_i L_i\,(p_{\bm L}-p_\infty)\le36x^2,
+ \quad
+ \log(1+x)\le\log Z(u,\bm L)-u|\bm L|p_\infty
+                  \le\log(1+x)+18x^2.
+\]
+\end{corollary}
+\begin{proof}
+The pressure limit exists by coordinate monotonicity and
+the elementary lower bound from bounded plaquette cost.
+In one doubling change the three spatial sides at the old
+clock. Use \eqref{loss} with
+$x_{\bm L'}(s)\le x_{\bm L'}(u)^{s/u}$ and the intermediate
+bounds $2.2x,5x,14x$. The scaled loss is at most
+$(2.2^2/2+5^2/4+14^2/8)x^2$. Subsequent steps have decreasing
+excess and the length-volume factor grows sixteenfold.
+Sum the geometric bound.
+\end{proof}
+
+A converse test needing only two cubic sizes follows immediately.
+Write $P(L)=\log Z(L,L)$. For even $L$,
+\[
+  F_2(2L,L)\le 8\big(P(L)-P(2L)/16\big)
+             \le 8(P(L)-L^4p_\infty).
+\]
+The first inequality follows by extending three spatial sides
+at time $L$. The second uses monotonicity. Thus a small enough
+two-cube pressure difference gives entry, without estimating
+any Perron eigenfunction.
+
+\paragraph{Scope of the constant.}
+The factor $32$ in \eqref{rec} multiplies $x^2$. The relative
+criterion of Section~\ref{relative} involves $E_L$ instead.
+For $M$ levels each with half-time weight $x/M$ one has
+$E_L\le x^2/M$. The rectangle theorem does not claim a bound
+on $D_{2L}/E_L$. The estimates address the same thermodynamic
+question with different inputs.
+
+\section{Why the transfer hypotheses matter}
+
+Consider a periodic complex scalar with Gaussian action
+\[
+ \frac12\sum_{t,x}\left(
+ |\phi_{t+1,x}-\phi_{t,x}|^2+
+ c^2\sum_{j=1}^3
+ |\phi_{t,x+e_j}-e^{2\pi\ii\alpha_j}\phi_{t,x}|^2\right),
+ \qquad \alpha=(1/3,\sqrt2,0),\quad c=64.
+\]
+The time operator is Gaussian convolution sandwiched between
+positive multipliers. Spatial Fourier transformation gives two
+real coordinates per complex mode. For a single real mode with
+spatial coefficient $4c^2 S$, matching the Gaussian kernel
+to the Mehler expansion gives $\cosh\omega=1+2c^2 S$.
+Equivalently compute the cyclic Gaussian determinant by
+multiplying $2(\cosh\omega-\cos(2\pi j/t))$ over $j$,
+which gives $2(\cosh(t\omega)-1)$. Thus
+\[
+ S=\sum_j\sin^2(\pi(n_j/L-\alpha_j)),\quad
+ \omega=2\operatorname{arsinh}(c\sqrt S),\qquad
+ R_L(t)=\prod_n(1-e^{-t\omega})^{-2}.
+\]
+There are no exact zeros at finite side, by the second shift.
+For $L=2^k\ge8$, take centered representatives $v=n-L\alpha$.
+The first shift gives $\|v\|_\infty\ge1/3$. With
+$z_n=e^{-L\omega/2}$, use $\sin(\pi u)\ge 2u$ on $[0,1/2]$
+and $\operatorname{arsinh}x\ge\log(1+x)$ for $x\ge0$ to obtain
+\[
+ z_n\le(1+2c\|v\|_\infty/L)^{-L}
+             \le(1+c\|v\|_\infty/4)^{-8}.
+\]
+The inner unit cube has at most 27 points. The shell with
+$k\le\|v\|_\infty<k+1$ for $k\ge1$ has at most $125k^3$.
+Therefore
+\[
+ \sum_n z_n\le27(1+16/3)^{-8}+125\cdot16^{-8}\zeta(5),\qquad
+ \log R_L(L/2)\le \frac{2\sum z_n}{1-\max z_n}<.000022 .
+\]
+The numerical trigger holds on every such box. Increasing $c$
+makes it arbitrarily strong. Conversely there is always a mode
+with $\|v\|_\infty\le1/2$, so $L\omega$ stays bounded and the
+excess does not decrease to zero. On the full lattice a site phase
+removes the shifts. The on-site two-point function is proportional
+to $\int e^{-t\omega(p)}(\sinh\omega(p))^{-1}\dd^3p$ over
+the momentum torus, of order $t^{-2}$ since $\omega$ is comparable
+to $|p|$ near its zero and bounded below away from it.
+The infinite-volume gap is zero. Time positivity holds while
+spatial shifts and the unequal speed preclude the axis exchange
+in Lemma~\ref{one}.
+
+\section{Physical lengths and the cost of a large box}\label{match}
+
+Let $h_b>0$ denote lattice spacing. We take the spatial
+thermodynamic vacuum at each cutoff before sending $h_b$ to
+zero. A statement at a single cutoff gives no field limit.
+In a joint family of local probes for which reflected norms
+and translated matrix elements converge, a uniform lower
+gap $m$ in physical units passes by
+$\exp(-m h_b\lfloor t/h_b\rfloor)\to\exp(-mt)$.
+The same argument at every $t>0$ has another consequence.
+If the certified physical gaps tend to infinity and the norms
+stay bounded, all centered correlations across a positive
+empty interval tend to zero.
+
+\begin{corollary}[Matching and a converse]\label{scale}
+In Theorem~\ref{box} a sufficient rate for a physical lower
+bound $m>0$ is
+\begin{equation}\label{rates}
+       x_{\bm L}(u)\le\min\{.02,\ e^{-m h_b u}/32\}.
+\end{equation}
+If instead one has a nonzero limiting centered correlation
+of normalized bounded-norm vacuum vectors across a fixed
+physical empty interval, then for all large cutoffs in the
+trigger one necessarily has
+\begin{equation}\label{noncol}
+                 \log(1/(32 x_{\bm L}(u)))\le C h_b u .
+\end{equation}
+\end{corollary}
+\begin{proof}
+Apply \eqref{physical} in physical units. For the converse let
+the absolute correlation be at least $\delta>0$, the product
+of the norms at most $B$, and the empty interval at least
+$\tau>0$. Cauchy--Schwarz on the centered transfer then gives
+$C=\tau^{-1}\log(B/\delta)$.
+\end{proof}
+
+For the $\SU(2)$ normalization $b=4/g_0^2$ parameterize the
+usual two-loop matching hypothesis by
+\[
+    h_b\asymp b^\nu e^{-\kappa b},\qquad
+        \kappa=3\pi^2/11,\qquad \nu=51/121 .
+\]
+This is a scale assumption, not a constructive matching theorem.
+For instance the differential law
+$\mathrm db/\mathrm d\log\mu=A+B/b+O(b^{-2})$ with
+$A=11/(3\pi^2)$ and $B=17/(3\pi^4)$ gives these exponents
+by expanding its reciprocal and integrating.
+At $u\asymp e^{\kappa b}$, $h_bu\asymp b^\nu$ diverges.
+A fixed trigger margin alone yields a vanishing certified
+lower bound there. Conversely an excess below $e^{-Tb}$
+for every fixed $T$ on this clock violates \eqref{noncol}.
+Larger exponents $u\asymp e^{a b}$ with $a>\kappa$ need
+a logarithmic gain comparable to $b^\nu e^{(a-\kappa)b}$
+in \eqref{rates}. A useful intermediate choice is
+$u\asymp b^\sigma/h_b$ with $1<\sigma<7/4$. The required
+logarithm has order $b^\sigma$. This leaves room for errors
+of order $\exp(-c b^{7/4})$ and for logarithmic prefactors
+of order $b$ in an information estimate. The screen itself
+still has to be proved.
+
+For comparison the arbitrary-exterior block theorem in
+\texttt{blocks.tex} gives the sufficient condition
+$\rho_n\le e^{-m h_b(n+3)}$. Its necessary $n\ge c b^{1/4}$
+for success is well below these clocks. Neither propagation
+mechanism bounds the bare coupling at which the input holds.
+
+\section{Checks}
+
+The standalone \texttt{windowcheck.py} requires Python, NumPy and
+mpmath. The constants table, both parity cases, pressure cost
+and secondary recurrences use rational inequalities with integer
+root brackets. Alternating log series enclose the allowance
+and $K_*$. Further checks use 300 finite spectral lists, the
+two-level endpoint and the many-level example. Direct cyclic
+determinants test the scalar frequencies. The program evaluates
+the massless products on dyadic boxes through side 128, including
+a second example replacing $1/3$ by the binary Thue--Morse
+fraction. It tests the exchange and pressure inequalities on
+anisotropic \emph{sizes} for an isotropic massive Gaussian law.
+One extra small box outside the entry region tests the threshold.
+
+For a separate check of the signed integral use independent
+two-dimensional binary gauge fields in each coordinate plane,
+with separate variables for distinct planes. In a plane of
+$N$ plaquettes the character expansion retains the empty
+and full sets only. Its partition function is
+$(\cosh b)^N(1+\tanh^N b)$. Independent quadrature against
+the corresponding one-face mean at $L=4,6,8$ tests
+\eqref{advance}. Substitution of $D_L$ for $E_L$ fails in all
+three cases. These auxiliary models supply no estimate on a
+non-Abelian spatial or coupling derivative.
+
+The seven results in \texttt{WindowTest.lean} include the
+one-side subtraction, the fourth-power comparison, inversion
+of the binary bound, the three successive short-clock estimates
+and their iteration. In that case $2t\le s$ at each side
+comparison. The partition function after the change at time
+$2t$ is at least $Z(s,\bm L')^{2t/s}\ge\lambda_0(\bm L)^{4t}$.
+This gives the lower input for the fourth-power comparison
+when the old top weight is $\lambda_0(\bm L)^t$.
+The existence of the transfers, the real-time spectral arguments,
+the ordinary clock table and the physical interpretation remain
+paper arguments.
+
+\end{document}
