@@ -1,0 +1,1374 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Two pencils, cubic real multiplication and full spin support},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two pencils and cubic real multiplication}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hg}{Hg}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\KS}{KS}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Nrd}{Nrd}
+\newcommand{\td}{\widetilde}
+\newcommand{\Hdg}{\mathrm{Hdg}}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\rs}[2]{\href{https://rstation.ai/problems/hodge_conjecture/papers/#1/v#2}{rStation #1, v#2}}
+\newcommand{\FF}{\mathbf F}
+\newcommand{\ov}{\overline}
+\newcommand{\Std}{\mathrm{Std}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Spc}{\mathrm{Sp}}
+\newcommand{\rkV}{\mathrm{rk}}
+\newcommand{\triv}{\mathrm{triv}}
+\newcommand{\z}{\zeta}
+\newcommand{\ud}{\mathrm{d}}
+\newcommand{\Ind}{\operatorname{Ind}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\cyc}{\operatorname{cyc}}
+\newcommand{\prm}{\mathrm{prim}}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cRr}{\mathcal R}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Two pencils, cubic real multiplication\\[4pt] and full spin support}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+We construct curve correspondences in degree five on three
+independently varying cyclic covers times two elliptic curves.
+A first pencil gives a finite local system of rank three in each
+of six character spaces. Keeping this local system on its original
+line enables a second pencil. We compute both sets of boundary
+actions and prove that the selected summands have geometric
+coniveau two. Applications include the generalized Hodge conjecture
+for mixed powers of K3 surfaces with a specified type of cubic real
+multiplication together with their full Kuga--Satake varieties.
+We give versions for special periods and for abelian sources, and
+an explicit degree bound when there are relations among CM labels.
+\end{abstract}
+
+\section{Results}
+
+All varieties are complex, and cohomology is rational Betti cohomology
+unless a scalar extension is indicated. We use $\HC$ for ordinary
+rational HC, and $\GHC$ for the Grothendieck formulation comparing
+the largest rational sub-Hodge structure with $p,q\ge c$ to $N^c$,
+the subspace supported on algebraic subsets of codimension at least
+$c$. The inclusion from $N^c$ holds by Gysin maps from resolutions.
+We prove the other inclusion in the cases below. A space is
+\emph{supplied} from degree $j$ with twist $(-a)$ when it is a sum
+of images of algebraic correspondences on $H^j(-a)$, in degree
+$j+2a$ of the target.
+
+Write
+\[
+ E=\Q(\zeta_9+\zeta_9^{-1}),\qquad K=\Q(\sqrt{-3}),\qquad
+ F=EK=\Q(\zeta_9),\qquad \zeta_n=\exp(2\pi i/n).
+\]
+Distinguish the displayed embedding of $E$. Let $D/E$ be the
+quaternion algebra ramified just at the other two real places.
+For a projective K3 surface $S$ write $T=T(S)$ for the rational
+transcendental lattice and $A(S)$ for the full even-Clifford
+Kuga--Satake variety of $T$.
+
+\begin{defn}\label{def:type}
+A surface has the indicated \emph{cubic type} if there is a
+self-adjoint Hodge action of $E$ on $T$ through the distinguished
+embedding on $H^{2,0}$ such that the $E$-form with trace equal to
+the intersection form is a subform of $-\Nrd_D$. We say \emph{RM}
+for this type if $\End_{\Hdg} T=E$.
+\end{defn}
+
+In $E$-dimension four the criterion is square determinant and
+even Clifford components $D$, in dimension three it is even
+Clifford algebra $D$. Every such dimension-two space qualifies.
+Indeed the proof of \cite[Proposition 1.3]{Quad} applies at each
+real place. In dimension two the quadratic extension from minus
+the determinant is complex at both ramified places, and there
+is no finite obstruction. The prescribed signatures force the
+dimension to lie between two and four.
+
+\begin{thm}\label{thm:main}
+For the cubic type we have the following results.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For any finite collection of such surfaces, $\HC$ holds on
+arbitrary products of the surfaces, their $A(S)$ and their Hilbert
+schemes of points. In particular the specified Kuga--Satake maps
+are algebraic.
+\item $\GHC$ holds on the same products for RM surfaces. Without
+RM it holds if the distinct CM labels in the sixfold presentation
+of Section~\ref{sec:group} are affinely independent. In particular
+it holds if there are at most three such labels, and for all powers
+of the factors of any \emph{one} surface.
+\item These conclusions include the minimal models of
+\begin{align*}
+ Y^2&=X^3-3X+bD_9(q)+c,\\
+ Y^2&=X^3-3r^2X+r^3\big(bD_9(r-2)+c\big),
+              \qquad b\ne0,
+\end{align*}
+where $D_n(q)$ is defined by $D_n(x+x^{-1})=x^n+x^{-n}$.
+Part (a) includes every Picard jump. For part (b) the stated
+hypotheses still apply at a jump.
+\item In the RM assertion one may also take mixed products with
+any of the RM collections of \cite[Theorem 1.2(a)]{Quad}, with
+the same distinction between the two lists for $\GHC$ and the
+union for $\HC$.
+\end{enumerate}
+All statements extend to the additional motivic factors of
+\cite[Corollary 5.2]{Quad}, under exactly its hypotheses.
+\end{thm}
+
+With the further input of ordinary HC for all CM abelian varieties
+\cite{CM}, $\GHC$ holds also for products associated to \emph{any
+two} surfaces of this cubic type. Only this last addition will
+require that input. We have not independently replayed its formal
+proof.
+
+\subsection{The key correspondence}
+
+For $t\in\C\setminus\{0,1\}$ write $C_t$ for the smooth completion
+of the cover of the $z$-line
+\begin{equation}\label{eq:C}
+          z=x^9,\qquad v^6=(z-1)(z-t)/z .
+\end{equation}
+The rotations of $x,v$ give the full group, by independence at
+$1,0$. Let $H_t(m)$ be the complex eigensummand of $H^1(C_t)$
+with the character of $x^m v$. Denote by $L$ the holomorphic
+line of a CM elliptic curve $J$ with field $K$, with the chosen
+embedding positive. Its antiholomorphic line is $L^-$.
+An orbit sum below means the image of the rational projector
+obtained by summing distinct conjugate projectors.
+
+\begin{thm}\label{thm:cross}
+For arbitrary $t,u,w\in\C\setminus\{0,1\}$, the orbit sum of
+\[
+ H_t(1)\otimes H_u(2)\otimes H_w(5)\otimes L^-\otimes L^-
+       \ \subset\ H^5(C_t\times C_u\times C_w\times J^2)_\C
+\]
+is supplied by $H^1$ of curves with twist $(-2)$. In particular
+it lies in $N^2$. This orbit sum has rational dimension $48$.
+\end{thm}
+
+\paragraph{Precedents and scope.}
+The K3 equations and ordinary Hodge results are closely related
+to \cite{vGS,R65,R106,R111,R119,R126,R165}. The use of divisors
+over a pencil occurs in \cite[Section 9]{R28} and
+\cite[Section 5]{R59}. Compare also \cite{Quad} for matching
+two branch points. For a \emph{single} Eisenstein sixfold of
+signature $(5,1)$ see the middle exterior cube and spin
+constructions \cite{R71,R73,R290}. In particular \cite{R290}
+treats the corresponding Mumford fourfolds, including ordinary
+HC on mixed products. The tensor in Theorem~\ref{thm:cross}
+allows three independent parameters. The algebraic maps for
+these mixed tensors enter both the spin comparison for the
+two-parameter K3 family and the optimal degree construction.
+We give a direct argument without an exterior-cube theorem.
+The recent manuscripts cited here are research reports. We make
+no assertion of priority.
+
+\section{Finite local systems, with the base retained}\label{sec:finite}
+
+\subsection{A calculation on a line}
+
+Let $\cV$ be a complex local system of rank $d$ on the complement
+$U$ of finitely many points in $\PP^1$, with finite monodromy.
+Let $Y\to\PP^1$ be a smooth connected Galois cover trivializing
+it, with group $G$ and unramified over $U$. Use the constant fiber
+$V$ over $Y$ with its descent action. Concretely $G$ acts on
+cohomology of $Y$ by inverse pullback, and its action on $V$ is
+the equivariant structure on the trivialized sheaf. Thus over
+$U$ we recover $\cV$ as the invariant direct image. Put
+\[
+            H^j_{\rm par}(\cV)=(H^j(Y,\C)\otimes V)^G .
+\]
+For this notation regard $V$ as type $(0,0)$. The space is
+independent of the chosen cover by trace, and it is the cohomology
+of the ordinary direct image under $U\hookrightarrow\PP^1$,
+since the stalks at the boundary are inertia invariants.
+The degree-one space embeds in $H^1(U,\cV)$ and is its weight-one
+part. These assertions follow by taking the indicated summand of
+the corresponding assertions on the finite cover. They apply to
+disconnected finite covers by the same direct-image description.
+
+Record at a puncture the indices $a\in[0,1)$ for the eigenvalues
+$\exp(2\pi i a)$ of the \emph{inverse} cohomological parallel
+transport about a positive loop, with multiplicities. In this
+convention a local eigenfunction with fractional order $a$
+on a cover has index $a$ on the corresponding direct-image
+summand. Indeed continuing its values analytically multiplies
+them by $\exp(2\pi i a)$, whereas transporting locally constant
+functions on the sheets acts by the inverse permutation.
+
+\begin{lem}\label{lem:cw}
+In this convention
+\[
+  h^{0,1}\big(H^1_{\rm par}(\cV)\big)
+   =\sum_{\text{punctures}}\sum_a a -d+\dim V^G .
+\]
+The degrees zero and two have dimension $\dim V^G$.
+\end{lem}
+\begin{proof}
+Use the bundle $\cE=(\pi_*\cO_Y\otimes V)^G$ where
+$\pi:Y\to\PP^1$. Its $H^1$ computes the required antiholomorphic
+part by the finite map and exactness of invariants. Locally, for
+a coordinate $z=s^e$ downstairs, a basis of the extension consists
+of $s^j$ times flat eigenvectors, $0\le j<e$, with $j/e$ the
+indices just defined. Indeed those sections are single-valued
+downstairs, and every other regular power in the same eigenspace
+differs by a nonnegative power of $z$. The flat connection has
+logarithmic residue $j/e$ in this basis. The determinant has degree
+minus the sum of these residues, by the residue theorem applied
+to a meromorphic section. Since $h^0(\cE)=\dim V^G$, the claim
+follows by Riemann--Roch. The two other statements follow from
+the degree-zero and degree-two action on the connected curve.
+\end{proof}
+
+In rank one with $b$ nonzero fractions of sum $a$, and a
+nontrivial character, the dimensions in $H^1$ are therefore
+$b-1-a,a-1$ in types $(1,0),(0,1)$. This also follows by
+writing differentials in terms of an eigenfunction.
+
+\subsection{Retaining the finite cover as a source}
+
+We will need a refinement of the usual coniveau argument.
+Suppose a smooth projective threefold $Z$ maps to a projective
+line, smoothly over $U$, and $P$ is a rational idempotent
+acting by relative correspondences there, compatibly on $Z$.
+It suffices throughout to have a projector on cohomology.
+One can also use matrices on finitely many copies. Assume
+\begin{equation}\label{eq:cond}
+   PR^3=0,\qquad \cR=PR^2 \text{ is of type } (1,1)
+\end{equation}
+over $U$, where $R^i$ refers to the higher direct images.
+
+\begin{lem}\label{lem:retain}
+The monodromy of $\cR$ is finite. The image of $P$ in $H^3(Z)$
+is supplied by $H^1$ of curves with twist $(-1)$. If restriction
+to $U$ is injective on this image, one can use specifically the
+space
+\[
+          H^1_{\rm par}(\cR(1))(-1)
+         =\big(H^1(Y)\otimes R\big)^G(-1)
+\]
+as source, for \emph{any} finite Galois cover trivializing $\cR$.
+Here $R$ is the rational fiber of $\cR(1)$, used only as a
+multiplicity space on the source. The maps commute on cohomology
+with projection to constant group-action labels defining $\cR$.
+\end{lem}
+\begin{proof}
+A polarization on the selected variation is definite up to sign,
+and its underlying local system has a full invariant integral
+lattice from the integral cohomology modulo torsion. This gives
+finiteness. Shrink to an affine open. Leray on $U$ gives
+\[
+                   P H^3(Z_U)=H^1(U,\cR)
+\]
+by cohomological dimension one and \eqref{eq:cond}. This
+identification is compatible with weights, as is also seen after
+trivialization by cup products with the relative classes below.
+The restriction from $Z$ is pure of weight three in its image.
+On a trivializing cover such classes are supplied by the compact
+base's degree-one classes times flat sections of $\cR$. Indeed
+on a punctured curve the extra degree-one classes have weight
+two. Taking invariants gives precisely the indicated parabolic
+source as the weight-three part.
+
+For the algebraic realization, take a basis of the rational
+sections on the cover, clearing denominators. Each integral class
+is a divisor class fiberwise by Lefschetz $(1,1)$. Adding a
+multiple of a relative ample divisor makes it effective on a
+given fiber. Use the countably many multiples and components of
+the open subsets for Cartier divisors of relative Hilbert schemes.
+The required fiber class after subtraction is locally constant,
+so at least one such component dominates by uncountability.
+Taking a closed point of its generic fiber, then a common finite
+cover for the basis and shrinking, gives relative divisor classes.
+Their closures define correspondences from the smooth projective
+completion of that cover to $Z$. For a disconnected smooth fiber
+the argument applies to the disjoint union.
+
+On the open part the correspondences act by pulling back the
+degree-one class, cupping with a divisor and tracing down.
+On the selected Leray term this is cup product by the chosen
+section followed by trace. There is no further Leray step.
+Pull back from the \emph{original} trivializing curve $Y$ to any
+refining cover needed to obtain the divisors. Divide by the
+degrees in the traces, apply $P$, and take the invariant
+projector on the source. On the weight-three term the resulting
+map is the natural inclusion of parabolic cohomology, by the
+projection formula. This also proves compatibility with any
+additional label projections, by applying the source and target
+projectors. When restriction is injective this proves the
+specified supply. In general the remaining kernel has support in
+the omitted fibers. Resolution of their surfaces supplies it from
+degree-one cohomology with twist, hence from curves by the Picard
+varieties, as in \cite[Lemma 2.1]{Quad}. Applying the algebraic
+projector once more gives the assertion for the full image.
+\end{proof}
+
+In the second use of the lemma we only need the conclusion
+without injectivity. The point of the first use is that the
+source retains its map to the original projective line with
+the calculated local indices. Replacing it by an unspecified
+isogenous factor of a Jacobian at that stage would discard
+this information.
+
+\section{The two pencils}\label{sec:two}
+
+For the character of $x^m v$ the numerators over $18$ at
+$0,\infty,1,t$, in this order, are
+\begin{equation}\label{eq:num}
+                  (2m-3,-2m-3,3,3)\pmod {18}.
+\end{equation}
+We always reduce to the least nonnegative numerator.
+Conjugation by $g\in(\Z/18)^\times$ multiplies these numerators
+by $g$. Those preserving $L^-$ are $1,7,13$.
+In what follows call these three choices positive. Complex
+conjugation handles the others. The numerators of the three
+characters at the initial choice are
+\[
+       (17,13,3,3),\qquad (1,11,3,3),\qquad(7,5,3,3).
+\]
+Each space on a single curve has dimension two. At every positive
+choice one of the three spaces has Hodge dimensions $(1,1)$
+and the other two are entirely holomorphic. This proves the
+dimension assertion of Theorem~\ref{thm:cross} and gives Hodge
+types $(3,2),(2,3)$ there. All character projectors used below
+are algebraic on their orbit sums by the deck and CM actions.
+
+\subsection{First pencil}
+
+Take the ratio $r=z_1/z_2$ on $C_t\times C_u$. Resolve it
+equivariantly by point blowups, writing the resulting surface
+as $Z_1$. In local coordinates at a base point the pencil is
+a ratio of powers of parameters, after taking roots of units.
+The indicated resolution can be taken toric there. On $Z_1\times J$
+apply the orbit projector for the first two characters and $L^-$,
+using the degree-one projector on $J$.
+
+On a general fiber with coordinate $z=z_2$ downstairs the two
+covers have $z_1=rz$. Thus the selected curve character has
+numerators
+\[
+       0,\ 6,\ 3,\ 3,\ 3,\ 3
+       \quad\text{at}\quad 0,\infty,1/r,t/r,1,u
+\]
+at every positive choice. These sum to 18. The normalized
+fiber is a possibly disconnected abelian cover on which the
+selected $H^1$ is holomorphic of dimension three. This follows
+from Lemma~\ref{lem:cw} on its rank-one direct-image system,
+also for a disconnected cover. Nontrivial inertia at a moving
+point excludes degree zero and degree two on the selected part.
+So \eqref{eq:cond} holds on the product with $J$.
+
+We check injectivity in Lemma~\ref{lem:retain}. In degree two
+of $Z_1$ the kernel on deleting finitely many fibers is spanned
+by their component classes, by cohomology with supports. The
+character projector kills each such permutation module.
+Over zero and infinity this is clear for the strict transforms
+of the axes, since the deck group on the varying curve factor
+preserves each such component and the character on that group
+is nontrivial. At a base point its two inertia groups fix
+every exceptional component in the local monomial resolution
+and the character is nontrivial there. Over a finite nonzero
+value the cover still has a moving branch with nonzero numerator,
+even at a coincidence, where the numerator becomes six.
+An inertia group at that branch fixes a component of the
+normalization, hence all components by abelianness and
+transitivity. The selected character is nontrivial on that
+group. These statements apply also to the kernel for the
+product after selecting degree one on $J$, by K\"unneth.
+The same exceptional-component argument shows that the selected
+$H^2$ on $Z_1$ is unchanged by the resolution.
+
+Use the notation of Lemma~\ref{lem:retain} for this pencil,
+writing $\cV_g$ for the complex component of $\cR(1)$
+corresponding to $g$. It is of rank three. The selected
+$H^3$ is therefore supplied by the orbit sum of
+$H^1_{\rm par}(\cV_g)(-1)$, with its algebraic projectors on
+copies of $H^1(Y)$. We next calculate the local indices
+of $\cV_g$ on the $r$-line. The auxiliary elliptic line and
+the twist are constant there.
+
+\begin{lem}\label{lem:indices}
+For positive $g$ the nonzero local indices of $\cV_g$, as
+numerators over $18$, are given by
+\[
+\begin{array}{c|cc|c}
+\toprule
+g& r=0&r=\infty&\text{other nonzero indices, total list}\\\midrule
+1  &(17,11,11)&(13,13,1)&6,6,6,6\\
+7  &(11,5,5)&(1,1,7)&6,6,6,6\\
+13 &(5,17,17)&(7,7,13)&6,6,6,6\\\bottomrule
+\end{array}
+\]
+At coincident nonzero finite critical values the corresponding
+nonzero indices are listed together, with the rest zero.
+\end{lem}
+\begin{proof}
+Write $(a_0,a_\infty)$ and $(b_0,b_\infty)$ for the two
+original endpoint pairs after the choice of $g$. At $r=0$
+cut the common $z$-line along a circle separating $1,u$ from
+$1/r,t/r,\infty$. The zero numerator at zero is omitted.
+There are no matching terms across the annulus, since its
+rank-one coefficient system has nontrivial inertia (the sum on
+the side of $1,u$ is six). The cohomology splits as the sum
+of ranks one and two by Mayer--Vietoris. More explicitly,
+on a disk with $b$ punctures of nontrivial character the
+rank is $b-1$ by the Euler characteristic, and filling a
+nontrivial puncture in the direct-image convention makes no
+change. One can also cut along an annulus in the unramified
+locus of the covering and take the character projection.
+
+On the first side use the fixed $z=z_2$ coordinate. The first
+cover near $z_1=0$ contributes inverse-transport index $a_0$.
+On the other side keep $z_1$ fixed and $z_2=z_1/r$ approaches
+infinity, giving index $b_\infty$. These scalars follow by
+factoring the powers of $r$ from the two eigenfunctions. The
+remaining factors on each side are unchanged up to a nonvanishing
+unit with a single-valued root for small $r$. Equivalently,
+use a fixed bounded region for the first side and a fixed
+neighborhood of the other cluster in $z_1$, joined by the
+acyclic annulus. This gives $(a_0,b_\infty,b_\infty)$.
+
+At $r=\infty$ the two points $1/r,t/r$ move to zero. The
+stationary side now includes infinity, so the same computation
+in the parameter $1/r$ gives $(a_\infty,a_\infty,b_0)$.
+Finally each of the four possible collisions of one moving
+and one stationary point has a two-puncture cluster. The
+boundary numerator is six. In a coordinate divided by the
+separation of the points the two eigenfunctions contribute
+total numerator six to this rank-one part. The complementary
+side has trivial transport. The separation has a simple zero
+at the collision value. If two collisions occur at the same
+parameter they are in disjoint disks and the same splitting
+works simultaneously. Substitution gives the table.
+\end{proof}
+
+As a dimension check the invariant fibers are zero by the
+indices at zero. The six local ranks of non-invariance,
+counted with multiplicity at simultaneous collisions, are
+$3,3,1,1,1,1$. Euler characteristic thus gives dimension
+$10-2\cdot3=4$ on each $H^1_{\rm par}$. Its antiholomorphic
+dimensions at $g=1,7,13$ are $2,0,2$ by Lemma~\ref{lem:cw}.
+These agree with the first two factors after the elliptic twist.
+
+\subsection{Second pencil}
+
+The retained cover $Y$ has its map to the $r$-line. Take on
+$Y\times C_w$ the pencil
+\[
+                            \xi=r/z_3 .
+\]
+Again make an equivariant smooth resolution by point blowups.
+For the new threefold take the product with a second copy of
+$J$. Use copies indexed by a rational basis of $R$. On these
+copies take the $G$-invariant projector with the descent action
+on $R$, and use the matching conjugate projector on $R_\C$,
+the third curve and this elliptic factor. More explicitly we
+sum over $g$ the summands
+\[
+  (H^1(Y)_\C\otimes R_g)^G\otimes
+       H^1(C_w)_{g\lambda_3}\otimes (L^-)^g
+\]
+on the original product, where $\lambda_3$ is the character
+of $x^5 v$. The first two characters and first elliptic label
+are already recorded on $R_g$. For relative computations
+use the $G$-average and label projectors without any
+degree-one projector on $Y$ or $C_w$. They are rational on
+the orbit sum and act relatively because both deck actions
+preserve $\xi$. The $J$-projector is in degree one.
+
+Over a general $\xi$, the selected curve cohomology on the
+normalized fiber is exactly
+\[
+               H^j_{\rm par}(\cV_g\otimes\cL_{g,\xi}),
+\]
+where $\cL_{g,\xi}$ is the rank-one system for $C_w$ on
+$r=\xi z_3$. Indeed on the common unramified locus the finite
+direct image on the fiber product is the tensor of the two
+direct images. Taking invariants with $R_g$ recovers $\cV_g$
+by descent. On filling the punctures the direct image from
+the normalization has stalk the inertia invariants of that
+tensor. This last operation is performed \emph{after}
+tensoring, including when the branch points coincide.
+
+At zero and infinity add the two endpoint numerators of
+$C_w$ to the respective triples in Lemma~\ref{lem:indices}
+and reduce each entry modulo 18. Here is the calculation.
+\[
+\begin{array}{c|cc|cc|c}
+\toprule
+ &\multicolumn{2}{c|}{\text{added}}&
+ \multicolumn{2}{c|}{\text{reduced triples}}&
+ \text{sum at endpoints}\\
+ g&0&\infty&0&\infty&\\\midrule
+1  &7&5   &(6,0,0)&(0,0,6)&12\\
+7  &13&17 &(6,0,0)&(0,0,6)&12\\
+13 &1&11  &(6,0,0)&(0,0,6)&12\\\bottomrule
+\end{array}
+\]
+The other four indices from the first pencil contribute $24$.
+The two new moving points have scalar numerator three of
+multiplicity three each and contribute $18$. They exclude
+invariants and hence degrees zero and two. The total of the
+fractions is
+\[
+                   (12+24+18)/18=3,
+\]
+exactly the rank. By Lemma~\ref{lem:cw} the selected curve
+$H^1$ is entirely holomorphic at each positive choice.
+Complex conjugation gives the opposite conclusion at the
+remaining choices. With the second elliptic line this is
+precisely \eqref{eq:cond}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:cross}]
+Lemma~\ref{lem:retain} on the second threefold supplies the
+selected degree three by $H^1(-1)$ of curves. Pullback and
+pushforward under the resolution recover the indicated
+summands of the original product, since the projectors commute
+with the birational maps. Compose with the first correspondence
+on the $H^1_{\rm par}$ factor, using the additional twist $(-1)$
+there and projecting to the prescribed orbit. This surjects
+onto the required space in degree five, preserving the labels.
+The composite is algebraic and supplies $H^1(-2)$. The image
+has coniveau at least two, for example by projecting the cycles
+of codimension three on the product of each source curve with
+the target. This finishes the proof.
+\end{proof}
+
+\section{Sixfolds and algebraic determinants}\label{sec:group}
+
+\subsection{Passage to the unitary disk}
+
+Let $V_t=H^1(B_t)$ be the simultaneous primitive part for the
+two rotations in \eqref{eq:C}, fixed by the reciprocal involution
+$(x,v)\mapsto(a_t/x,v)$ with $a_t^9=t$. The invariant projector
+commutes with the primitive projectors. The sum of an $x$-rotation
+and its inverse and the $v$-rotation give the field action of $F$,
+with Rosati complex conjugation. Indeed one obtains the opposite
+rotation pair $\{\pm m\}$ at each real place, and the reciprocal
+involution exchanges the two components. Each maps isomorphically
+to the invariant component under the averaging projector.
+Thus $V_t$ has rank two over $F$ and $B_t$ is an abelian sixfold
+up to isogeny. For the positive embedding of $K$ order the real
+places by $m=1,2,5$ respectively. The summands $V_{t,s}$ at these
+places have holomorphic dimensions $1,2,2$ by \eqref{eq:num}.
+The opposite summands are dual on the Hodge group by polarization.
+
+We record the period facts we use, with the numerical checks
+for both families. For $n=18$ replace $9$ by $18$ in
+\eqref{eq:C}, retaining the sixth-root equation. The corresponding
+$E$ and $F$ are unchanged. The three pairs are represented by
+$m=1,5,7$ and the numerator list now reads
+$(m-3,-m-3,3,3)$ modulo 18. The same signature follows.
+
+\begin{lem}\label{lem:period}
+For $n=9,18$ the $F/E$-Hermitian form from the polarization
+of the sixfold has special unitary group $\SL_1(D)$ over $E$.
+The period image contains an open subset of its unitary disk.
+For $n=9$ every period of this datum is represented by one of
+our sixfolds up to $F$-linear isogeny, including a split period
+with $V_*$ the sum of two $F$-lines.
+\end{lem}
+\begin{proof}
+Here are details of the trace calculation of
+\cite[Section 7.1]{Signs} in these cases. For $h=\langle 1,b\rangle$
+up to scalar the special unitary group is the norm-one group
+of $(F/E,-b)$. We determine its algebra at the mixed place.
+A period of $dx/v$ on a lift of the path $0$ to $t$, with
+endpoint differences, is proportional to
+\[
+        t^{1/n}\ {}_2F_1(1/6,1/n+1/6\,;\,1+1/n\,;\,t).
+\]
+This follows by $z=x^n$, $z=t y$ and the Euler integral.
+The endpoint multipliers are nontrivial and the integral is
+nonzero for $0<t<1$. For determinant-one lifts of local
+monodromy at infinity and inverse zero one can take traces
+$u=2\cos(\pi/n)$ on both and trace $1$ on the first times
+the inverse second. Indeed the exponent differences are
+$1/n,1/n,2/3$ at infinity, zero and one. Normalizing the
+three local determinants by the exponential of minus $\pi i$
+times each exponent sum gives product $-I$ since the sums add
+to one. Thus the last trace is $-2\cos(2\pi/3)=1$.
+Put $s=2\cos(2\pi/n)$ and $x_0=u^2=2+s$.
+The commutator trace is $2+(x_0-3)>2$. This gives irreducibility
+and infinite projective image, so the period generates the full
+rank-two system. The image cannot preserve an unordered pair,
+since both generators have projective order $n>2$. It is
+Zariski dense projectively, also after fixing the reciprocal
+involution by finite base change.
+
+For the two lifts scaled by $u$, written $P,Q$, the matrices
+$P+Q-x_0I$ and $P-Q$ anticommute and have squares
+$x_0(x_0-3)$ and $-x_0$. Their algebra contains the scaled
+lifts and their inverses. Normalized squares $g^2/\det g$ of
+the monodromy words fixing the reciprocal involution thus lie
+in this algebra, since the scaled determinants belong to $E$.
+They are also unitary of determinant one over the original
+datum. By density these elements span dimension four at the
+mixed embedding. This identifies the quaternion over $E$ as
+\[
+                  \big((s+2)(s-1),-(s+2)\big)_E .
+\]
+At both other embeddings the two entries are negative.
+The minimal polynomials of $s$ are $X^3-3X+1$ and $X^3-3X-1$
+respectively. For $n=9$ the norms of $s+2,s-1$ are both one.
+For $n=18$ they are three, and $(s-1)/(s+2)=1-3/(s+2)$
+is one modulo the prime over three by total ramification.
+Thus the first entry is a local square there. These calculations
+exclude all odd ramification, and two is inert since the
+polynomials are irreducible modulo two. Reciprocity gives $D$.
+
+The period varies on the disk, since a fixed period line
+contradicts projective density. Its image contains an open set.
+The rational unitary group is dense in the real group by the
+Cayley transform on skew-adjoint matrices, and the real group
+is transitive on the disk. This proves the isogeny assertion.
+A coordinate line of the required sign in a rational
+diagonalization gives the split period, since the positive
+summands at the other places are wholly holomorphic.
+\end{proof}
+
+\subsection{A supply of weight-one structures}
+
+Use the $n=9$ sixfolds and their $F$-linear isogeny class
+presentations. Allow independent parameters $i,j,k$ including
+repetitions and a split parameter $*$. On the product of three
+sixfolds with $J^2$ let $W_{ijk}$ be the orbit sum of
+\begin{equation}\label{eq:three}
+        V_{i,1}\otimes V_{j,2}\otimes V_{k,3}
+                  \otimes (L^-)^{\otimes 2}.
+\end{equation}
+By Theorem~\ref{thm:cross} and the reciprocal projections there
+is an abelian variety $U_{ijk}$ of dimension 24 with
+\begin{equation}\label{eq:U}
+                H^1(U_{ijk})(-2)\simeq W_{ijk}
+                   \quad\text{algebraically in both directions}.
+\end{equation}
+Indeed take the quotient of the degree-one sources by the
+kernel up to isogeny, and then an isogenous complementary
+subvariety. On that summand the injection $f$ has algebraic
+retraction $(f^\dagger f)^{-1} f^\dagger$. The adjoints use
+product polarizations on degree-one tensors, and the inverse
+is a polynomial by Cayley--Hamilton. This works on the
+projected summand because its projector is algebraic.
+All $H^1$ morphisms of abelian varieties are algebraic up to
+isogeny.
+
+Here and below we take the connected rational Hodge group $G$
+of the given sixfolds, the split one and $J$. We can include
+\eqref{eq:U} without changing $G$. The circle acts with weights
+$p-q$, and we suppress Tate twists in representations of $G$.
+On the split sixfold one $F$-line has positive characters all
+equal to $L$, and the other has characters denoted by $M_s$ at
+the three places. The first has the type induced from $K$.
+The second has weight $-1$ at the mixed place and $1$ elsewhere.
+Use the three Galois tests moving each prescribed place to the
+mixed place and keeping $K$ fixed. Then $M_s$ has weight $-1$
+in test $s$, $1$ in the other tests. We get on $G$
+\begin{equation}\label{eq:rel}
+      \Delta_s=\det V_{i,s}=L M_s,\qquad
+      M_1M_2M_3=L,\qquad \prod_s\Delta_s=L^4 .
+\end{equation}
+Indeed all conjugate tests give the indicated equalities. Testing
+characters of the abelian quotient by all conjugates suffices:
+their cocharacters generate that torus up to isogeny by minimality
+of the rational Hodge group. For characters of the connected
+center use its isogeny to the abelian quotient, dividing the
+circle weights by the degree of a common lift.
+
+\begin{lem}\label{lem:det}
+The determinant identifications and the relation of the $M_s$
+with $L$ in \eqref{eq:rel} are algebraic after restoring the
+Tate shifts.
+\end{lem}
+\begin{proof}
+All complex component maps in the following argument are taken
+in the complex span of rational algebraic correspondences.
+An equivariant map of equal-weight summands extends by zero to
+a complexified rational Hodge Hom, using the component projectors.
+If the source and target are both degree-one structures with
+equal twists, all such maps are algebraic.
+
+In $W_{***}$ retain $M_1M_2M_3(L^-)^2$. Its character is
+$L^{-1}$. By \eqref{eq:U} the identification with the
+appropriately twisted elliptic line is algebraic. Contracting
+and inserting elliptic evaluations supplies the relation
+$M_1M_2M_3=L$ in both directions. More explicitly tensor the
+identification by $L^{\otimes2}$ and contract the opposite
+elliptic factors. All projections to these lines are algebraic
+by field actions on the split abelian varieties.
+
+Now let slot $s$ have an arbitrary $V_{i,s}$ and the other
+two have $M_t,M_u$. The character factor accompanying $V_{i,s}$
+is
+\[
+             M_t M_u L^{-2}=(L M_s)^{-1}=\Delta_s^{-1}.
+\]
+The canonical alternating isomorphism from $V_{i,s}^{\vee}$
+to $V_{i,s}\otimes\Delta_s^{-1}$ is algebraic with this
+realization of the right side, again by \eqref{eq:U}. Dualizing
+the source by the polarization gives the alternating tensor
+in the determinant times the stated line. The first relation
+already constructed identifies that line with the dual of
+$LM_s$ algebraically. Adjunction gives the inverse. This proves
+the lemma even for CM sixfolds.
+\end{proof}
+
+\subsection{Joint group and CM labels}
+
+For clarity, we detail the representation step extending
+\cite[Sections 2--4]{Signs} to three places.
+
+For a non-CM sixfold the derived Lie image on the three
+positive summands is $\mathfrak{sl}_2^3$. Indeed a nonzero
+semisimple projection is all of $\mathfrak{sl}_2$, and
+Galois conjugation gives such projections at every place.
+In any subdirect product of these simple Lie algebras the
+simple ideals identify factors by graphs. No graph can link
+different places, since a conjugate can move just one of them
+to the mixed place. There the adjoint circle is nontrivial
+and at either pure place it is trivial. At a same-place graph
+the two standard modules are isomorphic on the derived group.
+Their connected center characters agree since their squares
+are $\Delta_s$. The $F$-linear Hodge Hom is therefore nonzero:
+the component isomorphism extended by zero gives a nonzero
+element after scalar extension and the equations are rational.
+A nonzero rational such map is invertible by irreducibility
+at a place and conjugacy. It comes from an isogeny.
+Use a single vertex at each place for identified standard
+modules.
+
+For a CM sixfold the algebra $M_i^{\rm end}=\End_{F,G}V_i$
+is quadratic \'etale over $F$. On the mixed summand the torus
+has two distinct characters, hence the commutant over each
+embedding is diagonal by conjugacy. Rosati preserves this
+algebra and acts by complex conjugation. Each field factor
+is CM, and $V_i$ has rank one over the algebra. In a finite
+Galois splitting field $\Omega$ with the specified embedding
+of $F$ use
+\[
+                  H=\Gal(\Omega/F).
+\]
+The \emph{label} $\chi_i$ is the quadratic character of $H$ on
+the two extensions of the embedding, equal to $1$ in the split
+case. Equal nonsplit labels give the same field over $F$ and the
+same type up to the automorphism over $F$, since there is only
+one mixed place. Hence the sixfolds are $F$-linearly isogenous.
+
+Choose $\sigma_s\in\Gal(\Omega/\Q)$ taking place $s$ to the
+mixed place and preserving the orientation of $K$. In test $s$
+take the conjugates of a complex constituent by $h\sigma_s$,
+$h\in H$, and evaluate the original circle. Together with complex
+conjugation these give all necessary tests since $F/\Q$ is
+Galois and $E/\Q$ is cyclic of degree three. For the two sheets
+at place $s$ of a CM sixfold label them by their images under
+$\sigma_s$. Their positive characters have weights
+$\pm\chi_i(h)$ in test $s$ and $+1$ in each other test.
+This calculation uses no commutativity of $\Gal(\Omega/\Q)$.
+For a non-CM positive standard at $s$ the central contributions
+are $0$ in its own test and $+1$ in the others. The standard
+derived weights are $1,-1$ in its own test and zero elsewhere.
+Negative summands are dual throughout.
+
+\begin{prop}\label{prop:ordinary}
+Ordinary HC holds on all products of the sixfolds, $J$,
+the split factors and the $U_{ijk}$.
+\end{prop}
+\begin{proof}
+By \eqref{eq:U} it suffices to work with tensors of degree-one
+spaces of the sixfolds and $J$. The exterior powers in the
+cohomology of abelian varieties have algebraic inclusion and
+retraction, using the abelian degree projectors, addition,
+diagonal and permutations. Split by the fields over $\C$.
+The first fundamental theorem for $\SL_2$ at each derived
+vertex pairs standard entries. Each such pairing is either
+a polarization evaluation or leaves a determinant or its dual.
+Graphs are algebraic by the isogeny argument. Lemma~\ref{lem:det}
+handles the determinants. These contractions with determinant
+factors retained are equivariant for the full group, so taking
+central invariants in their span is legitimate by reductivity.
+
+In the resulting torus tensor the coefficient of each nonconstant
+$\chi_i$ in each test vanishes, by orthogonality of characters
+of $H$. Pair the corresponding terms of opposite signs for the
+same label and place. They come from isogenous sixfolds. If
+orientations are opposite they are dual lines, and if equal they
+are the two sheets of a determinant or its dual. The pairing
+or the projected alternating tensor is nonzero and algebraic.
+The sheet projectors are available as CM endomorphisms.
+The remaining characters are $L,M_1,M_2,M_3$ and their inverses.
+Their full integral relation lattice is generated by
+$M_1M_2M_3=L$: if the exponent of $L$ is $a$ and those of
+$M_s$ are $b_s$, then $a+\sum b_s-2b_t=0$ for all $t$ forces
+all $b_s$ equal to $-a$. Thus Lemma~\ref{lem:det} supplies
+the remaining invariants. All these spanning operations descend
+to the rational space of algebraic classes. This proves the claim.
+\end{proof}
+
+\section{Exact tensor degree and support}\label{sec:degree}
+
+Fix any finite list of the $B_i$, and adjoin the split sixfold
+and $J$ as well as all $U_{ijk}$ for entries in this enlarged
+list of sixfolds. Call this collection $\cB$. Let $R$ be a
+rational simple substructure of a tensor of $m$ degree-one
+spaces from $\cB$, or of $H^m$ of a product from $\cB$.
+For a complex irreducible constituent let $n_s$ be the sum of
+its derived highest weights at place $s$. Write its central
+weights in the three tests as
+\[
+            f_s(h)=\sum_\chi c_{s,\chi}\chi(h).
+\]
+The sum uses distinct labels including $1$. Its coefficients
+are integral and unique from the preceding tests. For
+\eqref{eq:three}, at each test the two positive offsets from
+the other two places cancel the two elliptic negatives. Thus
+in each test a degree-one constituent of $U_{ijk}$ has either
+one standard with zero central weight or one signed label.
+Both signs are available for every CM label, including the
+constant via the split parameter.
+
+\begin{thm}\label{thm:degree}
+The level $\ell$ of $R$ and its least degree $d$ up to Tate
+shift on products of $\cB$ are
+\begin{equation}\label{eq:degree}
+ \ell=\max_s\big(n_s+\max_{h\in H}|f_s(h)|\big),\qquad
+ d=\max_s\left(n_s+\sum_\chi |c_{s,\chi}|\right).
+\end{equation}
+Both are congruent to $m$ modulo two and $\ell\le d\le m$.
+In the given cohomology the actual substructure has support
+of codimension at least $(m-d)/2$.
+\end{thm}
+\begin{proof}
+In test $s$ the derived weights have extremes $\pm n_s$
+and the central shift is $f_s(h)$. The conjugate tests exhaust
+the complex constituents up to multiplicity, proving the level.
+Here we use semisimplicity and the fact that in a rational
+irreducible representation the complex constituents form a
+single orbit up to multiplicity.
+
+Every degree-one entry contributes in each test at most one
+unit, either a standard or a single signed character. In fact
+it contributes exactly one before contractions, using constant
+labels for offsets. Highest weights in tensor products of
+$\SL_2$ decrease from the sums by even integers; collecting
+coefficients of characters loses an even number of entries
+as well. This proves the lower bound for the degree, the
+parity statements and the indicated inequalities.
+
+Conversely make a list at each place with the prescribed number
+of standards at each vertex and $|c_{s,\chi}|$ copies of the
+signed labels. Pad to $d$ by pairs of opposite constants.
+Read the three lists in parallel. Each triple of entries occurs
+in one degree-one space by \eqref{eq:three} and \eqref{eq:U},
+using split or CM parameters for the signed labels.
+Taking highest-weight summands gives the required complex
+constituent. Its center character agrees by the torus test;
+highest weights and that character determine the representation
+even with finite central quotients. Thus $R$ with a Tate shift
+has nonzero rational Hom into degree $d$ by scalar extension.
+By simplicity and semisimplicity it occurs there. One can use a
+product of $d$ abelian varieties, or a point for $d=0$.
+
+A rational map back onto the prescribed $R$ with the opposite
+shift extends by zero on a Hodge complement. By
+Proposition~\ref{prop:ordinary} it is algebraic. A correspondence
+raising degree by $2a$ sends coniveau zero into coniveau at least
+$a$, by the dimension of the projection of its cycle. This gives
+the asserted support. The same argument applies on any variety
+with split algebraic cohomology inclusions into these tensors,
+using the algebraic retraction to the specified target.
+\end{proof}
+
+\begin{cor}\label{cor:aff}
+If the distinct labels, including the constant, are affinely
+independent then $\GHC$ holds on all products of $\cB$.
+It suffices for any given simple object to have affine
+independence on the active labels in a single test attaining $d$.
+\end{cor}
+\begin{proof}
+Affine independence means that no nonempty even subset has
+product $1$. The sign vectors obtained by evaluating these
+characters and allowing common reversal fill the sign cube:
+modulo two the annihilator of their image consists precisely of
+even relations. Thus all nonzero coefficients can be aligned in
+the selected test, giving $\ell=d$. Theorem~\ref{thm:degree}
+supplies optimal support and semisimplicity proves the claim.
+\end{proof}
+
+More precisely at any $s,h$ let $P,N$ be the sums of absolute
+values of the positive and negative terms in $f_s(h)$. The loss
+from $\sum |c_{s,\chi}|$ is $2\min(P,N)$. These assertions about
+integer counts and sign maps are also proved in the companion
+Lean development \emph{SignedTensorDegree}. They do not by
+themselves assert the geometric realization of a triple.
+
+\section{K3 surfaces and the spin comparison}\label{sec:K3}
+
+\subsection{The two families}
+
+\begin{prop}\label{prop:families}
+Both families in Theorem~\ref{thm:main} have the indicated cubic
+type. The periods of the first include a nonempty open subset of
+the two-dimensional period domain for the traced norm form.
+\end{prop}
+\begin{proof}
+This is the cyclic construction of \cite{vGS,R106,R111}.
+We give the details needed for the rational type and transport
+at a jump. In the untwisted equation the finite discriminant is
+a constant times $(bD_9+c)^2-4$ and $c_4$ is constant and
+nonzero. At infinity the discriminant has order six in the
+Weierstrass line bundle $\cO(2)$. In the twisted equation
+the corresponding factor is multiplied by $r^6$, $c_4$ has
+order two at zero, and the order at infinity is zero.
+All models are minimal with line bundle $\cO(2)$, so their
+minimal smooth models are K3. The twisted model is dominated
+by the untwisted equation with $n=18$ via
+$(q,X,Y)\mapsto(q^2,q^2X,q^3Y)$, pulling the two-form back
+to twice the original one.
+
+We recall the two-curve calculation of \cite[Section 5.2]{Signs}
+and \cite[Proposition 4.1]{Quad}. Use $n=9$ or $18$ and choose
+$w_0\ne0$ with $w_0+w_0^{-1}=-(c-2)/b$. Take $t,u$ of product
+$w_0^2$ and sum $1+w_0^2-4w_0/b$. Then $t,u\ne0,1$ and
+\[
+       bD_n(q)+c-2=\frac{4(w_0D_n(q)-1-tu)}{(1-t)(1-u)}.
+\]
+For $\rho=x_1/(c_0 x_2)$, $s'=v_1/(d_0 v_2)$ with
+$c_0^n=w_0/u$, $d_0^6=(1-t)/(1-u)$, the discriminant of the
+equation for $x_2^n$ gives
+\[
+             y^2=(s')^{12}+1+(bD_n(q)+c)(s')^6,
+                 \qquad q=\rho+\rho^{-1}.
+\]
+Explicitly, with $a=c_0\rho$, $h=(d_0s')^6$, the polynomial
+in $Z=x_2^n$ is
+\[
+  (h-a^n) Z^2+\big(1+t-h(1+u)\big) Z+uh-t/a^n .
+\]
+Divide its discriminant by $(1-t)^2$.
+Taking $X=(s')^2+(s')^{-2}$, $Y=y/(s')^3$ gives the surface.
+The pullback of its two-form is proportional to
+\[
+ (x_2^{-2}-c_0^2x_1^{-2})
+ \left(\frac{d_0^{-4}}{v_1v_2^5}-
+                  \frac{1}{v_1^5v_2}\right)dx_1\wedge dx_2
+\]
+by differentiation. Choose the two reciprocal involutions with
+$a_t/a_u=c_0^2$. Rotate the first curve once and then project
+to reciprocal invariants and primitive parts. The two rotation
+terms now yield a nonzero factor proportional to
+$\zeta_n^{-1}-\zeta_n$ on each deck term. The two projected
+products have distinct opposite deck labels at the mixed place.
+The graph therefore gives a nonzero map on $T$, hence an
+injection by simplicity. The image is in the rational space
+$R_{tu}$ whose complexification is
+\begin{equation}\label{eq:R}
+      \bigoplus_s V_{t,s}\otimes V_{u,s}^-
+               \quad\oplus\quad\text{the conjugates}.
+\end{equation}
+This follows by applying the algebraic field projector, since
+$T$ is generated by its holomorphic line. The injection has an
+algebraic retraction by the polarization argument of
+\eqref{eq:U}, using the algebraic primitive projector of the
+surface.
+
+For very general parameters the two sixfolds are non-CM with
+independent derived factors. Indeed the map between the two
+sets of parameters is generically finite, the periods vary
+independently by Lemma~\ref{lem:period}, CM points are countable
+and a derived graph forces an $F$-linear Hodge isomorphism.
+There are only countably many rational maps and each imposes
+a proper condition on the two disks. The argument of
+Section~\ref{sec:group} for the derived factors and their
+determinants uses only the signature and works equally for
+$n=18$. On the joint group \eqref{eq:R} is two copies of
+\[
+           P=\bigoplus_s P_s,\qquad
+           P_s=V_{t,s}\otimes V_{u,s}^{\vee}.
+\]
+At such a general point the $P_s$ are irreducible and pairwise
+nonisomorphic, permuted transitively by Galois. Exactly one
+copy of each occurs in $T_\C$ since $h^{2,0}=1$. On $R_{tu}$
+the real field acts at each $P_s$ through that place, the same
+on both copies; it preserves $T$ and gives the full endomorphism
+field by the dimension of the commutant. It is self-adjoint
+by positivity of Rosati.
+
+Over $E$ the two simple ideals in the derived image on $T$ are
+defined separately by the two sixfolds. They are the trace-zero
+Lie algebras of $D$, by the Hermitian forms of
+Lemma~\ref{lem:period} and equality of dimensions. To spell out
+the descent, the sixfold derived image lies in the restriction
+of scalars of the special unitary group; it fills its Lie algebra
+by the three standard factors. On $T$ the two commuting images
+are rational ideals stable under the centroid $E$ since they are
+the sums over the three places of their respective ideals.
+An element of the centroid acts by the same three scalars as
+on the corresponding $V_{t,s}$ or $V_{u,s}$.
+Their sum is the whole $E$-orthogonal Lie algebra in dimension
+four. The two ideals of that algebra are separately defined
+exactly for square determinant, in which case they identify
+the trace-zero Lie algebras of the two even Clifford components.
+Here we use the standard description by bivectors in the even
+Clifford algebra, whose center is the discriminant algebra.
+The bracket and Killing form recover the quaternion algebra.
+Thus both components are $D$, giving the asserted norm space
+by Definition~\ref{def:type}. The period has open image because
+its projection to one of the two opposite deck terms is the
+tensor product of the two independently varying lines. The
+Segre map is immersive and the graph and projector maps are
+locally flat on a smooth open after finite base change.
+
+For completeness at a special parameter use a curve through it
+and a very general point. Over the smooth family take the
+parallel transports of the generic divisor space and the
+$E$-action on its orthogonal. They remain of Hodge type locally
+at the very general point by avoiding the countably many proper
+analytic Hodge loci of rational sections, and then by analytic
+continuation. The minimal Weierstrass models have only rational
+double points. At the last parameter work over a disk after
+finite base change with simultaneous resolution
+\cite{Bri}. The transported Hodge conditions on the marked
+spaces persist at its center. The fixed traced twelve-space
+therefore contains the special period line. Its smallest
+rational Hodge substructure is the actual $T$, stable under $E$
+because every nonzero field element preserves that line.
+This gives the required subform at every jump.
+\end{proof}
+
+For an arbitrary surface of the cubic type, its oriented period
+plane lies in the domain of the traced norm form. As in
+\cite[Section 5.1]{Quad}, the rational special orthogonal
+group over $E$ is dense in the identity component at the
+distinguished embedding by the Cayley transform, and an
+$E$-reflection in a positive vector exchanges the components.
+Thus the period can be moved into the open of
+Proposition~\ref{prop:families} for $n=9$. Taking the smallest
+rational Hodge structures containing the identified line gives
+a Hodge isometry of the actual transcendental spaces. Witt
+extension on the rational K3 lattices and Buskin's theorem
+\cite{Bus} make it algebraic with algebraic inverse.
+Consequently every such surface has a split algebraic injection
+into \eqref{eq:R} for two $n=9$ sixfolds $B_i,B_j$. The
+Clifford construction respects the isometry up to isogeny.
+These two actual sixfolds for each surface are the presentation
+used in Theorem~\ref{thm:main}. One may choose any such
+presentation satisfying the stated label condition.
+
+\subsection{Full spin at every period}
+
+\begin{lem}\label{lem:spin}
+For a surface presented by $i,j$ its $A(S)$ is isogenous to
+an abelian factor of a product of powers of $U_{abc}$ with
+$a,b,c\in\{i,j\}$.
+\end{lem}
+\begin{proof}
+We give the orthogonal comparison, including the multiplicity
+issue at a Picard jump. As before $P=\bigoplus_s P_s$, with
+$P_s=V_{i,s}\otimes V_{j,s}^{\vee}$. Each is orthogonal via
+the two alternating products and the common determinant.
+The circle has a single weight two and a single weight minus
+two in $P$. The ambient \eqref{eq:R} is $P\oplus P$ on the
+Hodge group, also for special periods.
+
+The rational simple $T$ has multiplicity one on each complex
+irreducible constituent by conjugacy and $h^{2,0}=1$.
+The constituent containing that line occurs twice in the
+ambient representation, so the same holds for each conjugate.
+Every remaining rational summand has circle weight zero and
+hence trivial action of the Hodge group by minimality. It follows
+that $P$ is isomorphic to $T_\C$ plus a trivial space of dimension
+$12-\dim_\Q T$. It is an orthogonal isomorphism after rescaling
+forms on irreducibles over $\C$: the nontrivial part is
+nondegenerate, and one rescales on each self-dual irreducible
+or on one of two mutually dual irreducibles.
+
+Take the joint connected Hodge group also including $H^1(A(S))$.
+Its action on this last space is by left multiplication through
+$\Spin(T)$ with projection the orthogonal action on $T$.
+Indeed this holds on the defining circle and the relation is
+rational and closed. Take square roots $d_s$ of the common
+determinants on a further connected finite central cover over
+$\C$. Then $\prod d_s=L^2$ by \eqref{eq:rel} and connectedness.
+Put $Z_{a,s}=V_{a,s}d_s^{-1}$. These modules have determinant
+one and $P_s$ is the vector module $Z_{i,s}\otimes Z_{j,s}$ of
+$\Spin_4=\SL_2\times\SL_2$, restricted along the given action.
+This lifts the sum of the three orthogonal actions to
+$\Spin_{12}$. The lift through $\Spin(T)$ with the trivial
+complement agrees with it, since a discrepancy would give a map
+from a connected group to $\{\pm1\}$.
+
+The full spin module, the sum of the two half-spin modules,
+restricts to
+\[
+                 \bigotimes_{s=1}^3 (Z_{i,s}\oplus Z_{j,s}).
+\]
+This is the Clifford tensor product rule, equivalently the
+exterior algebra construction on maximal isotropic spaces.
+It contains on restriction every spin constituent of the left
+regular even Clifford module of $T$, both parities in even
+dimension and the unique spin type in odd dimension. Every
+displayed tensor choice is precisely a constituent space of
+\eqref{eq:three} on the Hodge group, by $\prod d_s=L^2$.
+Thus copies of \eqref{eq:U} contain $H^1(A(S))$ after
+complexification. The rational inclusion as a summand follows
+by semisimplicity and rational Hom descent (a nonzero Hom from
+each rational simple factor suffices with repetitions). The
+degree-one maps give isogeny factors.
+\end{proof}
+
+\subsection{Completion of the product argument}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The algebraic splitting into \eqref{eq:R} for $T$, the divisor
+classes of $S$ and Lemma~\ref{lem:spin} reduce ordinary HC
+to Proposition~\ref{prop:ordinary}. This includes all rational
+Hodge maps $T(1)\to\End H^1(A(S))$ by the algebraic K\"unneth
+and duality maps.
+
+For generalized support in products of the surfaces and their
+Clifford varieties, consider any rational simple substructure
+in total degree $m$. The possible degree-zero and top pieces
+and divisor classes are algebraic Tate pieces. In each term
+of \eqref{eq:R} the offsets in all tests other than the one
+corresponding to $s$ cancel. This is true also in the conjugate
+term. In a spin slot they cancel by \eqref{eq:three}.
+Consequently only the \emph{actual} CM labels of the two
+sixfolds presenting each surface can occur in the $f_s$ of
+\eqref{eq:degree}. In particular no extra constant label is
+needed unless some actual sixfold is split. Taking an irreducible
+summand in a tensor of such slots changes derived highest weights
+but preserves the center character on that tensor of irreducibles.
+Thus the assertion applies also to projected cohomology and
+substructures. Theorem~\ref{thm:degree} and
+Corollary~\ref{cor:aff} give optimal support for the stated
+independent lists. At most three distinct labels are always
+affinely independent, since the only possible nonempty even
+subset would be a pair.
+
+An RM surface has two non-CM sixfolds in its presentation.
+If both were CM its $T$ would be CM. With just one CM sixfold
+the center would act by a nonzero character on every constituent
+of the mixed $P_s$, by the label computation at that place.
+In particular the connected central image on $T$ would be
+positive dimensional, contradicting Zarhin's semisimplicity
+of the Hodge group in the RM case \cite{Zar}. Dimension two
+over $E$ already gives CM by the orthogonal torus description.
+This proves the RM assertion. With two surfaces and four distinct
+CM labels all four sixfolds must be CM. For the extra claim
+after the theorem, twist any simple substructure to the effective
+degree equal to its level, use Abdulali's realization on a CM
+abelian variety \cite[Theorems 3 and 4]{Abd}, and apply \cite{CM}
+to the homomorphism back to the CM sources. Projection of
+the corresponding cycle gives the required support.
+
+For the mixed RM assertion, the rational simple Lie factors
+of the sixfold derived group have centroid $E$, of degree
+three. This follows from the unitary calculation and the
+three distinct conjugate standard vertices. Thus no graph can
+join such a factor to one from a quadratic row. For the surface
+and spin representations the joint Lie algebra is semisimple,
+by Zarhin and the spin cover. Invariants across the two parts
+are products of invariants, proving ordinary HC. Within the
+cubic part each complex constituent has at test $s$ the extreme
+weights $\pm n_s$, and Galois permutes these tests through the
+three-cycle. The field $E$ is linearly disjoint from the
+compositum of the real quadratic fields. Hence the conjugation
+attaining the cubic maximum and the switches attaining the
+quadratic maxima can be prescribed simultaneously. Every
+rational simple constituent of the tensor of rational simple
+objects across these parts therefore has level equal to the
+sum of their levels. Tensoring the supports gives the optimal
+codimension for this summand. More explicitly, decompose each
+part into rational simple summands and project a total simple
+object onto the resulting summands of the K\"unneth decomposition.
+Each nonzero projection has the same level and lies in a tensor
+with that support bound. The finite union of the supports works
+for the original object.
+
+Finally Lemma 5.1 of \cite{Quad} applies to rational Chow motive
+summands of finite sums of Tate shifts of the products. In
+particular the Hilbert schemes are included by de Cataldo and
+Migliorini \cite{dCM} and the same argument applies to the
+additional factors of \cite[Corollary 5.2]{Quad}. This proves
+all the product assertions.
+\end{proof}
+
+\begin{cor}\label{cor:mumford}
+For any non-CM list of the sixfolds in Lemma~\ref{lem:period}
+with $n=9$, generalized HC holds on arbitrary mixed products
+of the sixfolds, $J$, the split factors and the $U_{ijk}$.
+This includes the associated Mumford fourfolds for $D/E$.
+\end{cor}
+\begin{proof}
+The only label is $1$ after adjoining the split period, so the
+first assertion is Corollary~\ref{cor:aff}. For a single non-CM
+$i$ the diagonal triple has complex constituents the external
+product of the three normalized standards. The corestriction
+of $D$ to $\Q$ is split: its Brauer invariant at each rational
+place is the sum over the places above, zero also at infinity
+since there are two real ramified places. Thus the external
+product is defined over $\Q$ in dimension eight by the action
+of the norm-one group on a simple module for the corestriction
+matrix algebra. The connected center acts trivially on the
+triple. To see the rational representation on the actual image,
+the finite kernel of the derived covering acts trivially on
+the external tensor by the already realized diagonal triple;
+hence the rational representation descends. The multiplicity
+in $H^1(U_{iii})$ is six. The dimension-eight Hodge structure
+is polarizable as a summand, and gives the associated fourfold
+up to isogeny. This is the usual corestriction construction of
+Mumford type, compare \cite{R290}. The isogeny splitting passes
+the assertion to these factors as well.
+\end{proof}
+
+\paragraph{Checks and limits.}
+The attached \texttt{check\_pencils.py} computes both pencils'
+residue data directly from the three characters. It checks the
+simultaneous collision ranks, the Euler characteristics, the
+two quaternion norm calculations, and the sharpness test for
+the second matching. With the first pencil fixed and all six
+base values distinct, choose two of those six and match them
+to an ordered pair of the four values on the third line.
+Of these $\binom{6}{2}\cdot12=180$ assignments only the
+displayed one gives zero antiholomorphic dimension at all
+three positive choices. Its success at a simultaneous
+collision follows directly from the unchanged two endpoint
+lists and unchanged sum away from the endpoints.
+The geometric arguments use the actual finite systems and
+algebraic cycles. We have not proved optimal support for all
+dependent CM label lists, nor for arbitrary cubic fields or
+arbitrary smooth projective varieties.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\bibitem{Signs} \emph{Generalized Hodge support for products
+of Dickson K3 surfaces}, companion research note (2026).
+\bibitem{Quad} \emph{Branch matching, crossed support and six
+quadratic K3 types}, companion research note (2026).
+\bibitem{Abd} S. Abdulali, \emph{Hodge structures of CM-type},
+corrected version, Theorems 3 and 4. \arx{math/0601052}.
+\bibitem{Bri} E. Brieskorn, \emph{Die Aufl\"osung der rationalen
+Singularit\"aten holomorpher Abbildungen}, Math. Ann. 178 (1968),
+255--270.
+\bibitem{Bus} N. Buskin, \emph{Every rational Hodge isometry
+between two K3 surfaces is algebraic}, J. Reine Angew. Math. 755
+(2019), 127--150. \arx{1510.02852}.
+\bibitem{dCM} M. A. A. de Cataldo and L. Migliorini,
+\emph{The Chow groups and the motive of the Hilbert scheme
+of points on a surface}, J. Algebra 251 (2002), 824--848.
+\arx{math/0005249}.
+\bibitem{vGS} B. van Geemen and M. Sch\"utt,
+\emph{On families of K3 surfaces with real multiplication},
+Forum Math. Sigma 13 (2025), e2.
+\href{https://doi.org/10.1017/fms.2024.146}{doi:10.1017/fms.2024.146}.
+\bibitem{Zar} Yu. G. Zarhin, \emph{Hodge groups of K3 surfaces},
+J. Reine Angew. Math. 341 (1983), 193--220.
+\bibitem{CM} OpenAI, \emph{The rational Hodge conjecture for
+CM abelian varieties} (2026), Theorem 1.1.
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/032.md}
+{Statement and formalization scope}. Used only for the additional two-surface assertion.
+
+\medskip
+\noindent\emph{Research manuscripts, 2026. Numbers are paper
+identifiers on the Hodge conjecture problem page.}
+
+\bibitem{R28} \emph{Curve quotients, Kuga--Satake correspondences
+and generalized Hodge support in a moving Dickson K3 family}.
+\rs{28}{3}.
+\bibitem{R59} \emph{Curve correspondences for cyclotomic abelian
+varieties and generalized Hodge support for fourfolds}. \rs{59}{1}.
+\bibitem{R65} \emph{Fixed determinant quotients and Hodge classes on
+products of four Dickson K3 families}. \rs{65}{1}.
+\bibitem{R71} \emph{Cubic fibrations and codimension-two support
+for the middle exterior cube of eight-point Eisenstein curves}.
+\rs{71}{1}.
+\bibitem{R73} \emph{Full Clifford correspondences and generalized
+Hodge support for eight-point Eisenstein K3 surfaces}. \rs{73}{1}.
+\bibitem{R106} \emph{The Hodge conjecture for all powers of the sextic
+Dickson K3 surfaces}, $n=9,10,12$. \rs{106}{1}.
+\bibitem{R111} \emph{A census of cyclic Dickson K3 families with
+real multiplication}. \rs{111}{1}.
+\bibitem{R119} \emph{Noether--Lefschetz descent of quaternionic types}.
+\rs{119}{1}.
+\bibitem{R126} \emph{Cycle Hodge classes and CM quaternionic mixed
+products across ten real multiplication K3 types}. \rs{126}{1}.
+\bibitem{R165} \emph{Rigid CM curve pieces and two-curve
+generation: the Hodge conjecture for all finite products of
+K3 surfaces in the Noether--Lefschetz closures of ten
+quaternionic types}. \rs{165}{1}.
+\bibitem{R290} \emph{Unconditional ordinary and generalized Hodge
+conjectures for powers and mixed products of Mumford fourfolds
+via Eisenstein $(5,1)$ corestriction}. \rs{290}{1}.
+\end{thebibliography}
+\end{document}
