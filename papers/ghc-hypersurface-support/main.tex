@@ -1,0 +1,934 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[margin=28mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric coniveau on products with powers of a hypersurface},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Geometric coniveau on products}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[9pt]
+{\LARGE\bfseries\color{ink}Geometric coniveau on products\\[2pt]with powers of a hypersurface}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+\begin{abstract}
+Let $X$ be an arbitrary smooth complex projective variety. We bound the
+geometric coniveau gained on tensoring with the primitive middle cohomology
+of a very general smooth hypersurface $Y$, including hypersurfaces with no
+holomorphic top form. The bound is the Hodge coniveau $t$ of that cohomology
+per copy, on an explicit subspace of every tensor power. It is sharp if the
+primitive cohomology of $Y$ has geometric coniveau $t$, in particular for
+$t=0,1$. We specialize to a smooth sum of forms in disjoint variables,
+undo the Tate shifts by transpose join correspondences, and evaluate on
+many independent vanishing tori simultaneously. This recovers the
+generalized Hodge defect of $X$ from a single tensor summand. We also
+give a counterexample to a support manipulation in a withdrawn proof.
+The general conjecture remains open in this work.
+\end{abstract}
+\section{The question and the result}
+Let $H^j(X)=H^j(X,\Q)$ be Betti cohomology. Unless otherwise stated
+varieties are smooth projective over $\C$. Write
+\[
+ N^a H^j(X)=\sum_{\codim_X Z\ge a}
+   \ker\bigl(H^j(X)\longrightarrow H^j(X\setminus Z)\bigr),
+\]
+where $Z$ is Zariski closed. Finite unions make a common support possible.
+Write $M^a$ for the sum of rational sub-Hodge structures all of whose
+types $(p,q)$ satisfy $p,q\ge a$. For $a\le0$ both filtrations are the
+whole space. On a subspace of ambient cohomology the notation denotes
+intersection with the ambient filtration. On a rational Hodge substructure
+the latter convention for $M$ agrees with the intrinsic one.
+The corrected generalized Hodge conjecture \cite{Gro,Voisin} asks for
+$\Df^a_j(X)=0$ for every $X,j,a$, where
+\[
+                 \Df^a_j(X)=M^aH^j(X)/N^aH^j(X).
+\]
+The distinction between a rational sub-Hodge structure and a set of
+rational vectors obeying a filtration bound is essential.
+
+Fix integers $d\ge3$, $m\ge1$ and write
+\[
+ t=\left\lfloor\frac{m+1}{d}\right\rfloor,\qquad
+ e=(t+1)d-m-2,\qquad w=m-2t .
+\]
+Take $w>0$, thus omitting just the cubic surface in this range.
+Let $Y\subset\PP^{m+1}$ be a very general degree-$d$ hypersurface,
+$V=H^m(Y)_{\prim}$ and $B$ the cup pairing on $V$. The exceptional
+countable union of proper closed sets may depend on $X$. It can be chosen
+once for all powers, degrees and steps for this $X$.
+
+Choose $a_0,\ldots,a_t$ in $[2,d]$ summing to $m+2$, and put
+\begin{equation}\label{eq:R}
+ R=\prod_{i=0}^t r(a_i),\qquad
+ r(a)=\binom{d-1}{a-1}.
+\end{equation}
+Such choices exist since $0<w$ and $0\le e\le d-1$.
+In particular $r(2)=d-1$. One may maximize $R$ by making the $a_i$
+differ by at most one, by the ratios of adjacent binomial coefficients.
+By the residue formula \cite{Griffiths}, the least Hodge index of $V$ is $t$ and
+\begin{equation}\label{eq:h}
+ h=h^{m-t,t}_{\prim}(Y)=[z^e](1+z+\cdots+z^{d-2})^{m+2}\ge R .
+\end{equation}
+Indeed monomials having degree $d-a_i$ in block $i$ already contribute
+$R$ terms, since $0\le d-a_i\le d-2$.
+
+For a nondegenerate symmetric or alternating space $V$ put
+$\cT_b(V)=\bigcap_{i<j}\ker B_{ij}\subset V^{\otimes b}$,
+where $B_{ij}$ contracts slots $i,j$. Let $\cI_{b,R}(V)$ be the rational
+space whose complexification is the span of $L^{\otimes b}$ over all
+totally isotropic subspaces $L\subset V_\C$ of dimension at most $R$.
+The span is defined over $\Q$, since the condition is rational and the
+span is invariant under every automorphism of $\C/\Q$ (use reduced row
+echelon form). Both spaces are Hodge substructures, since the Hodge
+circle preserves $B$. We use ordinary tensor permutations, so that a
+geometric switch on degree-$m$ slots includes the sign $(-1)^m$.
+For $b=0$ both spaces mean $\Q$.
+
+\begin{thm}[Support after adjoining a hypersurface]\label{thm:main}
+For $j,b\ge0$ put $I=\cI_{b,R}(V)$, and regard $A=H^j(X)\otimes I$
+as a subspace of $H^{j+bm}(X\times Y^b)$. For every integer $c$,
+\begin{align}
+ M^c A &= M^{c-bt}H^j(X)\otimes I, \label{eq:M}\\
+ N^c A &\subseteq N^{c-bt}H^j(X)\otimes I .\label{eq:N}
+\end{align}
+If $V\subseteq N^t H^m(Y)$, equality holds in \eqref{eq:N}. This
+hypothesis holds unconditionally for $t=0,1$. For $b\le R$, $I$ equals
+the entire traceless space $\cT_b(V)$. For arbitrary $b$ it contains
+$\Sym^b V$ if $m$ is odd, and the traceless symmetric tensors if $m$ is even.
+\end{thm}
+
+Here is the effect on the obstruction in the question. With
+$V\subseteq N^t$, one has a natural isomorphism
+\begin{equation}\label{eq:defect}
+ (M^c A)/(N^c A)\simeq\Df^{c-bt}_j(X)\otimes I .
+\end{equation}
+Without that assumption the left side still surjects onto the right.
+Thus for every nonzero $I$, equality of the two filtrations on this one
+summand forces equality on $X$ at the indicated degree and step.
+The proof of the upper bound for $N$ does not use algebraicity of an
+inverse Lefschetz operator on an auxiliary variety.
+
+\begin{ex}\label{ex:quartic}
+For a very general quartic threefold, $t=1$, $h=30$, $\dim V=60$, and the partition
+$5=2+3$ gives $R=9$. For every $b\ge1$, on the summand
+$H^j(X)\otimes\Sym^b H^3(Y)$ in degree $j+3b$, the defect at $c+b$
+has dimension exactly $\binom{b+59}{59}\dim\Df^c_j(X)$. For $b\le9$
+one can use all traceless tensors. For example, a hypothetical unsupported
+rational $(2,2)$ class on a fourfold would give a defect of at least $60$
+in degree seven at step three on the product with $Y$.
+\end{ex}
+
+\paragraph{Relation to prior work.}
+Henriksson \cite{HenC,HenH} treats powers of very general hyperelliptic
+curves and a single very general hypersurface with $d\ge m+2$, respectively.
+The latter is $t=0,b=1$ above. The vanishing-circle and single-torus
+arguments are due to those drafts. We give the simultaneous argument below
+to specify the hypotheses and to avoid depending on any unverified statement
+in them. Our additional steps are the smooth specialization at positive
+$t$, the removal of the $t$ twists, and an explicit number of independent
+functionals available on the \emph{same} moving factor. The distinction
+between repeated factors and independently varying ones affects the
+answer even for a square. The Hodge-side generation questions in
+\cite{Pin,Vial} concern related representation theory. Here the variety
+$X$ is arbitrary, and it is the upper bound on geometric support that
+requires a degeneration.
+
+\section{Supports and specializations}\label{sec:spread}
+
+We recall the classical inputs and record precisely the transport of classes
+needed here. For a closed $Z\subset X$, Deligne's support theorem
+\cite[Corollaire 8.2.8]{Del} identifies the kernel of restriction with the
+sum of the Gysin images
+\begin{equation}\label{eq:gysin}
+ f_{\nu *}:H^{j-2r_\nu}(\widetilde Z_\nu)(-r_\nu)
+              \longrightarrow H^j(X),\qquad
+ r_\nu=\codim_X Z_\nu ,
+\end{equation}
+for projective resolutions of the irreducible components.
+In particular $N^c\subseteq M^c$. In degree $2c$ only fundamental
+classes of codimension-$c$ components contribute. Thus
+$\Df^c_{2c}=0$ is exactly the usual rational Hodge conjecture in
+codimension $c$.
+
+If a cycle correspondence from $S$ to $T$ has codimension
+$\dim S+u$ on $S\times T$, its action sends $N^a$ to $N^{a+u}$.
+For $0\le a\le\dim S$, move its cycle rationally to meet
+$Z\times T$ properly for a support $Z$ of the input, using the Chow
+moving lemma on the smooth product. The cup product has support on
+the intersection, whose projection to $T$ has codimension at least
+$a+u$. This also follows from coniveau functoriality \cite{AK}.
+For $a<0$ use the case $a=0$. Exterior products add lower bounds,
+by the product of supports. All these rules hold for $M$ by Hodge
+types, with morphisms interpreted with the appropriate twist.
+
+\begin{lem}[Transport to smooth special fibers]\label{lem:transport}
+Let $\pi:\mathcal S\to B_0$ be smooth and projective over a smooth
+connected complex algebraic base. Fix $k,c$. At a very general
+$b_0\in B_0$, every class of $N^c H^k(\mathcal S_{b_0})$ stays
+in $N^c$ under transport along \emph{every} path in $B_0$ to any point
+of $B_0$. In particular, the subspace at $b_0$ is invariant under full
+monodromy. The same assertion holds for $M^c$.
+\end{lem}
+
+\begin{proof}
+Use the countably many projective relative Hilbert schemes of closed
+subschemes with fiber dimension at most $\dim\mathcal S_{b_0}-c$.
+On each take a finite stratification into smooth connected algebraic
+strata over which the universal pair is topologically locally trivial.
+This is the proper stratification theorem and Thom's first isotopy lemma,
+applied compatibly with the universal closed subset. The restriction
+kernel is consequently a local subsystem on each stratum. Omit the
+closures in $B_0$ of the images of nondominating strata.
+
+A point giving a support for the chosen class now lies on a dominating
+stratum. A closed point of its generic fiber gives a finite \'etale
+multisection over some dense open $B_1\subset B_0$, after shrinking and
+normalizing. Connect the Hilbert point to this multisection by a path
+inside the stratum. From its endpoint every path in $B_1$ lifts, with
+support given by the multisection on the sheet reached. The inclusion
+$B_1\hookrightarrow B_0$ surjects on fundamental groups by general
+position. Thus, after the initial path, every desired homotopy class of
+transport to a point of $B_1$ occurs. This uses paths ending on different
+sheets, with no restriction to the stabilizer of one sheet.
+
+To go to any smooth fiber, approximate the endpoint in a trivializing
+ball by points of $B_1$ and use the local identifications. Properness of
+the same relative Hilbert scheme gives a subsequence of supports
+converging to a closed support of the prescribed dimension bound.
+A singular cycle in the complement of that limit has compact image,
+so its locally constant transports in the trivialization avoid the
+nearby supports for all sufficiently large indices. This follows from
+closedness of the universal family. The pairings vanish, and the
+universal coefficient theorem over $\Q$ proves the assertion.
+
+For $M^c$, choose a rational polarization of the variation. The orthogonal
+projector onto any rational sub-Hodge structure is a Hodge tensor in the
+weight-zero endomorphism variation. After clearing denominators use the
+Hodge locus theorem \cite{CDK}. Outside a countable union of proper closed
+algebraic subsets every such tensor at the given point remains Hodge on
+the universal cover. Indeed the local loci of flat sections are analytic,
+and the images of their nondominating components are contained in a
+countable union of proper closed algebraic loci by that theorem. A
+dominating component gives the Hodge equations on an open germ, hence
+everywhere by analytic continuation. The projector has locally constant
+rank on each Hodge bundle, since it is an idempotent there. Its image
+therefore retains the same Hodge types.
+\end{proof}
+
+We will also use the following part of this proof. On a punctured
+algebraic curve tending to the boundary, a supported class from a very
+general fiber can be transported, on a sector, with a closed algebraic
+family of supports after finite base change. Indeed choose the punctured
+germ inside $B_1$, then normalize the pullback of the multisection and
+take a branch at the missing point. The supports have the required
+fiberwise dimension bound. The lemma concerns smooth special fibers.
+At a singular limit we use the separate argument in Section~\ref{sec:tori}.
+
+\section{Undoing a join}\label{sec:join}
+
+Let $A_i=\{f_i=0\}\subset\PP^{a_i-1}$ be smooth of degree $d$ for
+$i=1,2$, with $a_i\ge2$, and write $V_i$ for their primitive middle
+cohomology. For a zero-dimensional hypersurface this is reduced $H^0$.
+The hypersurface
+\[
+ S=\{f_1(x)+f_2(y)=0\}\subset\PP^{a_1+a_2-1}
+\]
+is smooth by the Jacobian criterion and homogeneity. Over $A_1\times A_2$
+let $q:J=\PP(\mathcal O(-1,0)\oplus\mathcal O(0,-1))
+\to A_1\times A_2$ be the bundle of lines. Let $j:J\to S$ send a
+point to the corresponding point on the line joining the two endpoints.
+We use the usual join correspondence, cf.\ \cite{SK,Join}.
+
+\begin{lem}\label{lem:join}
+The map $G=j_*q^*$ on $V_1\otimes V_2$ has image in $V_S$ and
+has bidegree $(1,1)$. Its transpose $G^\top=q_*j^*$ satisfies
+\[
+                   G^\top G=-d\,\mathrm{id}
+                   \quad\text{on }V_1\otimes V_2 .
+\]
+In particular it is a scaled isometry for the product cup pairing,
+using the graded K\"unneth convention.
+\end{lem}
+
+\begin{proof}
+Let $\pi:\widehat S\to S$ blow up the two disjoint coordinate loci
+$A_1,A_2$, and denote the exceptional divisors by $E_1,E_2$.
+The strict transform of $\{f_1=0\}\subset S$ is $J$, embedded by
+$i:J\hookrightarrow\widehat S$, with $j=\pi i$. Indeed away from the
+endpoints both coordinates give the two projective directions. Near
+$A_1$, write $y=\lambda y'$ in a blowup chart. The strict transform
+satisfies $f_2(y')=0$ and $f_1(x)=0$, so also at $\lambda=0$ it records
+both directions. The same computation near $A_2$ gives
+\[
+  [J]=d(\pi^*H-E_1-E_2),\qquad H=c_1(\mathcal O_S(1)),
+\]
+since the transverse equation has order $d$ at each center.
+Each $E_i$ cuts $J$ transversally in the corresponding endpoint section.
+
+For $z\in V_1\otimes V_2$ put $v=i_*q^*z$. Its restriction to $E_1$ is
+zero. Indeed $E_1=A_1\times\PP^{a_2-1}$ since
+$N_{A_1/S}\simeq\mathcal O_{A_1}(1)^{\oplus a_2}$, and transverse
+restriction pushes $z$ forward by $A_1\times A_2\to
+A_1\times\PP^{a_2-1}$. The second primitive factor pushes to zero:
+pairing with any ambient class integrates it against a hyperplane power.
+The argument for $E_2$ is identical. Thus $v=\pi^*\pi_*v$. For clarity,
+$v-\pi^*\pi_*v$ is in the exceptional summands by the blowup formula,
+and $v$ is orthogonal to all of them by restriction. These summands
+are the orthogonal complement of the nondegenerate pullback summand
+in middle degree, proving the assertion.
+
+The normal class of $J$ has degree $d(1-1-1)=-d$ on each fiber of $q$.
+Self-intersection now gives
+\[
+ q_*j^*j_*q^*z=q_*i^*(\pi^*\pi_*v)
+   =q_*\bigl(c_1(N_{J/\widehat S})q^*z\bigr)=-dz .
+\]
+Finally $Gz$ is orthogonal to ambient middle cohomology. For even
+$\dim S$, the pairing with $H^{\dim S/2}$ reduces by the projective
+bundle formula for $q$ to pairings of $z$ with products of hyperplane
+powers. These vanish. For odd dimension there is no ambient part.
+\end{proof}
+
+Iterate the construction for blocks $0,\dots,t$. For the resulting
+smooth split $Y_0=\{\sum_i f_i=0\}$ write $U=\bigotimes_i V_i$.
+The iterated correspondence and its transpose give
+\begin{equation}\label{eq:GG}
+ G:U\longrightarrow V_{Y_0},\qquad
+ G^\top G=(-d)^t\mathrm{id}_U,\qquad
+ G^\top:N^c\longrightarrow N^{c-t}.
+\end{equation}
+The last statement refers to the ambient cohomology. Projecting onto
+$U$ is allowed, since the primitive projector of a hypersurface is
+algebraic: subtract the ambient K\"unneth components, each given by
+complementary powers of the hyperplane class divided by $d$, from the
+diagonal. This also subtracts the constant projector for a set of $d$
+points. All statements remain valid with identity factors and external
+products of the correspondences on distinct copies. For $t=0$ take
+$G=\mathrm{id}$.
+
+\section{Many simultaneous evaluations}\label{sec:tori}
+
+Consider the product of the parameter spaces of smooth degree-$d$
+hypersurfaces $A_i\subset\PP^{a_i-1}$, with the $a_i$ as in
+\eqref{eq:R}. The parameters of different blocks are independent.
+In a power, every occurrence of a given block has the same parameter.
+
+\begin{lem}\label{lem:tori}
+At a very general tuple of blocks there is a subspace $L\subset U^\vee$
+of dimension $R$, totally isotropic for the dual product pairing, with
+the following property. For $\zeta\in H^j(X)\otimes U^{\otimes b}$
+of geometric coniveau at least $a$ in $X\times(\prod A_i)^b$,
+\[
+  (\mathrm{id}\otimes\lambda)(\zeta)\in N^a H^j(X)
+                       \quad\text{for every }\lambda\in L^{\otimes b}.
+\]
+For fixed $X,j,b,a$ a common $L$ works for that entire subspace.
+\end{lem}
+
+\begin{proof}
+We may take $a>0$, $b>0$ and a nonzero subspace to test. Take the
+blocks very general for the Hilbert argument of
+Lemma~\ref{lem:transport}. Choose one support for a rational basis by
+taking a finite union, so the open, paths and multisection there are
+common to the basis.
+
+In a positive-dimensional block write $s_i=a_i-2$ and choose $d$ general
+linear forms $\ell_1,\dots,\ell_d$ in $\PP^{s_i+1}$. Use a pencil
+\[
+                 \ell_1\cdots\ell_d-\tau F=0 .
+\]
+Take $F$ nonvanishing at all intersections of $s_i+1$ hyperplanes.
+Use the same $\tau$ for all blocks. Zero-dimensional factors can stay
+at general fixed configurations. The punctured germ can be taken in
+the required open, since we may choose the tuple at $\tau=1$ in it.
+Transport along a path in the lifted family and take a branch with
+$\tau=u^\nu$, $\nu>0$, after changing a local base coordinate. We use
+a positive real ray for $u$.
+
+For each subset $J$ of size $s_i+1$ of the first $d-1$ hyperplanes let
+$P_J$ be their intersection. In analytic coordinates near $P_J$ the
+family is
+\[
+     x_0x_1\cdots x_{s_i}=u^\nu ,
+\]
+since the other linear forms and $F$ are units and the selected forms
+give independent local parameters. For positive real numbers
+$\theta_1,\ldots,\theta_{s_i}$ of sum less than $\nu$, the locus
+\[
+     |x_l|=u^{\theta_l}\ (1\le l\le s_i),\qquad
+     x_0=u^\nu/(x_1\cdots x_{s_i})
+\]
+is a real $s_i$-torus in the smooth fiber, shrinking to $P_J$.
+Its flat homology class is independent of the radii inside the open
+simplex: interpolate between any two choices and take $u$ small.
+It kills ambient middle classes, since it lies in an affine coordinate
+chart of the projective space. Tori at distinct $P_J$ are disjoint.
+Each is disjoint from a homologous translate by a small change in
+radii. Their classes therefore span a totally isotropic space.
+
+We check the rank, since one functional would lose information in
+repeated factors. For each $J$ take the adjunction form with homogeneous
+numerator
+\[
+                 \prod_{k\in\{1,\ldots,d-1\}\setminus J}\ell_k .
+\]
+Its degree is $d-s_i-2$, as required. Near $P_{J'}$ its residue is
+\[
+           v(x)\frac{dx_1}{x_1}\wedge\cdots\wedge
+                   \frac{dx_{s_i}}{x_{s_i}}
+\]
+up to sign, where $v(0)$ is the numerator evaluated in a local
+trivialization times a nonzero scalar. This follows by taking the
+residue in $x_0$ after the above change of coordinates. The integrals
+tend to $\pm(2\pi\sqrt{-1})^{s_i}v(0)$ by uniform convergence on the
+tori. Their limiting matrix is diagonal with nonzero diagonal. Hence
+the $\binom{d-1}{s_i+1}$ functionals are independent. In a
+zero-dimensional block use $d-1$ independent differences of points.
+The tensor product of these spaces, transported back along the
+chosen path, is $L$. It is isotropic because $w=\sum_i s_i>0$, so
+at least one factor is isotropic.
+
+It remains to prove the support assertion, including for repeated
+choices of the same $P_J$. It suffices to take a product of the
+indicated functionals, expanding differences of points. There are
+$D=bw$ circle coordinates. Choose their radii with $1$ and all $D$
+exponents linearly independent over $\Q$, keeping the strict simplex
+inequalities separately for each occurrence. This does not change
+any homology class. Let $T_u$ denote the product of the tori and
+the chosen points. The family of supports on this branch is denoted
+by $\cZ$.
+
+We prove that there is a closed $P\subset X$ of codimension at least
+$a$ such that for every compact $K\subset X\setminus P$,
+\begin{equation}\label{eq:avoid}
+                 (K\times T_u)\cap\cZ_u=\varnothing
+                 \quad\text{for all sufficiently small }u>0 .
+\end{equation}
+Take the closures of the components dominating the base curve in the
+projective family. Discard components over isolated noncentral points
+by shrinking. Resolve each closure with reduced central divisor simple
+normal crossings, using embedded resolution in characteristic zero.
+Each resolved space has dimension at most $\dim X+D+1-a$. Take $P$ to
+be the union of the images in $X$ of the intersections of $D+1$ distinct
+central components on each resolution. Properness and the dimension
+estimate give the assertion about $P$.
+
+If \eqref{eq:avoid} fails, lift intersection points for a sequence
+$u\to0$ and pass to a convergent subsequence on one resolution.
+At the limit take local equations $z_1,\ldots,z_k$ for the central
+branches. The pullbacks of $u$ and the $D$ chosen circle coordinates
+are monomials in the $z_i$ times analytic units. Their zeros are
+confined to the central fiber by the product equations, and each
+$z_i$ occurs with positive exponent in $u$. Thus the nonnegative
+ratios $\log|z_i|/\log u$ are bounded near the limit. Passing to
+limits $\rho_i$ and dividing the logarithms of the monomial
+identities by $\log u$ places $1$ and all $D$ exponents in
+$\spanQ\{\rho_1,\ldots,\rho_k\}$. Hence $k\ge D+1$, forcing the
+projection of the limit into both $P$ and $K$.
+
+Pair the transported supported class with the product of any singular
+$j$-cycle in $X\setminus P$ and $T_u$. The cycle has compact image,
+so the pairing is zero by \eqref{eq:avoid} for sufficiently small $u$
+depending on the cycle. It is constant along the ray by flatness.
+These pairings detect restriction to $X\setminus P$ over $\Q$.
+This proves the claim for each product functional and hence for their
+span.
+\end{proof}
+
+\section{The tensor range}\label{sec:tensor}
+
+\begin{lem}\label{lem:tensor}
+Let $L\subset V^\vee$ be a totally isotropic $R$-plane for a
+nondegenerate symmetric or alternating form in characteristic zero.
+Suppose a subgroup $\Gamma$ is Zariski dense in the full isometry group.
+Then $\Gamma L^{\otimes b}$ spans $\cI_{b,R}(V^\vee)$, and the
+pairing with $\cI_{b,R}(V)$ is perfect. If $b\le R$, then
+$\cI_{b,R}(V)=\cT_b(V)$.
+\end{lem}
+\begin{proof}
+Work over $\C$. Witt extension gives transitivity of the full group on
+isotropic $R$-planes and every smaller isotropic space extends to one.
+Annihilating the translates is an algebraic condition, so density
+suffices. Choose a basis with pairing matrix the identity or the standard
+symplectic matrix $J$. Sending a vector to the covector with conjugate
+coordinates takes isotropic spaces to isotropic spaces for the dual
+form, since $J^{-1}=-J$. On tensor coordinates it pairs a nonzero
+tensor with its strictly positive squared norm. This proves perfectness
+in both directions.
+
+Here are details of the traceless assertion. Let $n=\dim V$ and
+$b\le R\le n/2$. The claim is immediate for $b=0$. In $(V^\vee)^b$
+impose all pairwise Gram equations, including the diagonal for a
+symmetric form. On tuples of independent vectors their differentials
+are independent. In fact one may prescribe the matrix pairing the
+infinitesimal variations with the given independent vectors arbitrarily,
+then symmetrize or antisymmetrize. Independent solutions exist and
+all solutions lie in their closure: extend the span to an isotropic
+$b$-plane and approximate the tuple there by bases. Thus the common
+zero locus has the expected codimension, $b(b+1)/2$ or $b(b-1)/2$,
+and is generically smooth on every component. In a polynomial ring
+a complete intersection is Cohen--Macaulay with no embedded components,
+so this ideal is radical. A multilinear polynomial vanishing on all
+such tuples is therefore in the ideal. Taking multidegree $(1,\ldots,1)$
+shows it is a sum of off-diagonal pairings times multilinear forms in
+the remaining slots. Diagonal equations cannot occur in that
+multidegree. Dualizing gives precisely the intersection of the
+contraction kernels on tensors. This works also when the maximal
+orthogonal Grassmannian has two components.
+\end{proof}
+
+For arbitrary $b$ the alternating-form case contains the full symmetric
+power since pure powers span it. In the symmetric-form case, a homogeneous
+polynomial vanishing on the null cone is divisible by the quadratic
+form, which is square-free in dimension at least two. Dualizing the
+degree-$b$ assertion gives all traceless symmetric tensors in
+$\cI_{b,1}(V)$. These arguments also explain why replacing $\cI$ by the
+full tensor power in \eqref{eq:N} would be incorrect.
+
+\section{Proof of the product theorem}\label{sec:proof}
+
+The primitive monodromy of the full family of smooth hypersurfaces
+here is Zariski dense in $\Sp(V)$ for odd $m$, and in $\mathrm O(V)$
+for even $m$. Recall the argument. Apply Picard--Lefschetz to the
+degree-$d$ Veronese embedding. The vanishing cycles span the
+orthogonal complement of the ambient cohomology, and are conjugate
+up to sign. The meridians generate the monodromy group. A nonzero
+stable complex subspace pairs nontrivially with some vanishing cycle,
+so subtracting the identity in the Picard--Lefschetz formula puts that
+cycle in the subspace. This gives absolute irreducibility. Deligne's
+transvection and reflection lemmas \cite[4.4.2]{WeilII} give the claimed
+density with the possible exception of a finite orthogonal group.
+In the even case the real form is indefinite: the primitive types with
+least index $t$ and $t+1$ are both nonzero and have opposite signs by
+the Hodge--Riemann relations. Indeed $w\ge2$ there, and the coefficient
+in \eqref{eq:h} for $t+1$ has exponent $e+d$ at most the socle degree
+$(m+2)(d-2)$, by $t+1\le m/2$. A finite absolutely irreducible group
+would have an invariant positive definite form proportional to $B$
+by averaging and Schur's lemma, an impossibility.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For \eqref{eq:N} the assertion is automatic when $c-bt\le0$. Otherwise
+take $\xi\in N^c A$. By Lemma~\ref{lem:transport}, transport it to a
+smooth split $Y_0$ built from a tuple as in Lemma~\ref{lem:tori}.
+All its monodromy translates can be transported there with the same
+lower bound on support. Apply $(G^\top)^{\otimes b}$ on the $b$ slots,
+followed by the primitive block projections. Equation~\eqref{eq:GG}
+and the support rule give coniveau at least $c-bt$ on
+$X\times(\prod A_i)^b$. One can choose the same $L$ in
+Lemma~\ref{lem:tori} for all these classes: the supported subspace in
+the latter cohomology group is finite dimensional.
+
+The image of $L$ by the dual of the projected $G^\top$ is a totally
+isotropic $R$-plane in $V_{Y_0}^\vee$. In fact under the cup pairings this
+map identifies with $G$ on $U$, and its pairing is multiplied by
+$(-d)^t$ by \eqref{eq:GG}. In particular no dimension is lost.
+Transport the plane back to $V^\vee$. For every product of functionals
+in it, applied to every monodromy translate of $\xi$, the coefficient
+lies in $N^{c-bt}H^j(X)$. Equivalently the image of $\xi$ modulo that
+subspace is annihilated by every monodromy translate of the tensor
+power of the plane. Lemma~\ref{lem:tensor} proves \eqref{eq:N}.
+If $V\subseteq N^t$, exterior products give the reverse inclusion.
+For $t=0$ it is automatic. For $t=1$ the hypersurface is Fano, hence
+rationally connected, and the Bloch--Srinivas decomposition of the
+diagonal gives $N^1H^m(Y)=H^m(Y)$ for $m>0$
+\cite[Theorem 5.6 and Corollary 5.7]{Voisin}.
+
+For \eqref{eq:M} let $W=M^c A$. Lemma~\ref{lem:transport} makes $W$
+monodromy stable, since $I$ is preserved. Functionals on $V_\C$
+supported on just the type $(m-t,t)$ form an isotropic space of
+dimension $h\ge R$ in $V^\vee_\C$. Evaluating any element of $W_\C$
+on a product of $b$ such functionals leaves only types with second
+index at least $c-bt$ on $X$. The same is true for all monodromy
+translates of the functionals, by invariance of $W$. By
+Lemma~\ref{lem:tensor}, applied to an $R$-plane in this space, it
+holds for every coefficient on $I$. Using type $(t,m-t)$ instead
+gives the first-index bound. The space of all coefficients, namely the
+image of $W\otimes I^\vee\to H^j(X)$, is a rational Hodge substructure
+because evaluation is a Hodge morphism. Thus it lies in $M^{c-bt}$.
+Conversely all types of $I$ have both indices at least $bt$.
+This proves the reverse inclusion and completes the proof.
+\end{proof}
+
+\subsection{All summands in the bounded range}
+
+One can compute the entire filtration for $b\le R$ without any
+K\"unneth standard conjecture on $X$. Put
+$S_{j,b}=H^j(X)\otimes V^{\otimes b}$. Denote by $C_{kl}$ contraction
+of slots $k,l$ by $B$ and by $E_{kl}$ insertion of the inverse pairing
+tensor in those slots, with the sign chosen so that the matrix of the
+inserted tensor in a standard basis is $1$ or $J$, respectively.
+Positions on the right of an insertion are relabeled in order.
+
+\begin{cor}\label{cor:rec}
+For $F=M$, and also for $F=N$ whenever $V\subseteq N^t$, one has for
+$0\le b\le R$
+\begin{equation}\label{eq:rec}
+ F^c S_{j,b}=
+   F^{c-bt} H^j(X)\otimes\cT_b(V)
+      +\sum_{k<l} E_{kl}\bigl(F^{c-m} S_{j,b-2}\bigr).
+\end{equation}
+In particular, for $V\subseteq N^t$ and $1\le b\le R$,
+$\GHC(X\times Y^b)$ in all degrees and steps is equivalent to
+$\GHC(X)$. This includes every $d\le m+1<2d$ with $w>0$.
+\end{cor}
+\begin{proof}
+Contraction is pullback by a partial diagonal and integration over
+$Y$, and insertion is exterior product with the primitive diagonal,
+up to the Koszul signs. Thus their filtration shifts are $-m,+m$.
+The primitive diagonal is algebraic by the ambient subtraction in
+Section~\ref{sec:join}. On $V^{\otimes b}$ let $P=\sum E_{kl}C_{kl}$.
+In the chosen complex basis the insertion maps are the Hermitian
+adjoints of contraction for the coordinate inner product. Thus $P$ is
+diagonalizable with kernel $\cT_b$ and image the sum of the insertion
+images. These maps are rational, so there is a rational polynomial $f$
+with $P f(P)$ the projector onto the image along the kernel, by the
+minimal polynomial and the Chinese remainder theorem.
+
+For $\alpha$ on the left of \eqref{eq:rec}, $f(P)\alpha$ still belongs
+to the left side. Hence $P f(P)\alpha$ belongs to the sum on the right.
+The remainder is traceless and Theorem~\ref{thm:main} applies. Each
+term on the right belongs to the left by the same theorem and the
+insertion rule. This proves the recursion, including the empty sum.
+For the full cohomology, first use the algebraic ambient and primitive
+projectors on each $Y$. An ambient slot $H^{2v}_{\rm amb}(Y)$ contributes
+just a Tate shift $v$, with inverse coefficient extraction by pairing with
+$H^{m-v}/d$ where here $H$ is the hyperplane class. No projector on $X$
+is required, as the total degree fixes its degree once all $Y$-slots are
+specified. The converse uses the constant slots.
+\end{proof}
+
+\begin{rem}[Why the traces matter]\label{rem:trace}
+Take $X$ a point and $b=2$. The inverse pairing tensor is nonzero and
+algebraic of codimension $m$ on $Y^2$. It lies in $N^{2t+1}$ since
+$m>2t$. If \eqref{eq:N} held on the full tensor square, it would
+belong to $N^1H^0(\mathrm{pt})\otimes V^{\otimes2}=0$.
+This is a counterexample to dropping the tensor restriction in the
+upper bound. Its coniveau agrees with its Hodge type.
+\end{rem}
+
+\section{Testing a single step after a known support}\label{sec:test}
+
+Here is a consequence in which the entire cohomology group under test
+already has a large geometric coniveau. It concerns the full conjecture,
+including the ordinary Hodge classes.
+
+Fix any integer-valued function $h(b)\ge0$ tending to infinity, however
+slowly. For $b\ge4$ consider smooth connected rationally connected
+projective varieties $T$ with
+\begin{equation}\label{eq:test}
+ b^2\le\dim T\le b^2+h(b),\qquad
+ \rho(T)=b+1,\qquad
+ 0\ne H^{b^2}(T)=N^b H^{b^2}(T),
+\end{equation}
+where $\rho$ is the Picard number. Let $\epsilon_b$ be the supremum
+over these varieties of
+\[
+             \frac{\dim\Df^{b+1}_{b^2}(T)}{\dim H^{b^2}(T)}
+\]
+and put it equal to zero for an empty class.
+
+\begin{thm}\label{thm:test}
+The corrected generalized Hodge conjecture in all degrees and steps
+is equivalent to $\liminf_{b\to\infty}\epsilon_b=0$.
+In fact, if it fails, there is a fixed smooth rational variety $B$ of
+Picard number two and an integer $j\ge3$ such that the products
+\[
+                T_b=B\times Y_b^{\,b-2}\times Z_b
+\]
+satisfy \eqref{eq:test} for all sufficiently large $b$ and their
+displayed fractions have a strictly positive limit. Here $Y_b$ and
+$Z_b$ are smooth index-one Fano hypersurfaces of dimensions $b+1$
+and $b-j$, chosen successively very generally. The assertion remains
+true on any unbounded subsequence, in particular on the odd degrees
+in the test.
+\end{thm}
+
+\begin{proof}
+We first recall why it suffices to detect failure at step one,
+cf.\ \cite[Lemma 3]{HenH}. Suppose $M^1=N^1$ universally.
+Induct on $\dim X$ for all steps, starting with dimension zero.
+For $c>0$, choose a common proper closed support for
+$W=M^c H^j(X)\subseteq N^1H^j(X)$. By \eqref{eq:gysin} and
+semisimplicity of polarizable rational Hodge structures (orthogonal
+splitting for a polarization), $W$ lifts as a Hodge substructure to
+the direct sum of the sources in \eqref{eq:gysin}. On the $\nu$th
+source, after untwisting, the image lies in $M^{c-r_\nu}$. The
+induction hypothesis gives support there of codimension at least
+$\max(0,c-r_\nu)$. The proper images have codimension at least $c$
+on $X$. This proves the induction.
+
+Consequently a failure gives a connected $X$ with
+$\delta=\dim\Df^1_j(X)>0$ for some $3\le j\le\dim X$. Degrees zero
+and one have no positive Hodge coniveau, degree two uses Lefschetz
+$(1,1)$, and above the middle hard Lefschetz supplies one hyperplane
+factor. Embed $X$ in $\PP^N$ with codimension at least two and let
+$B=\operatorname{Bl}_X\PP^N$, $\ell=j+2$. The blowup decomposition is
+\[
+ H^\ell(B)=H^\ell(\PP^N)\oplus
+ \bigoplus_{i=1}^{N-\dim X-1} H^{\ell-2i}(X)(-i)
+\]
+with negative degrees read as zero. Both filtrations split with the
+indicated shifts. Indeed the maps into the exceptional summands are
+pullback to the exceptional projective bundle, multiplication by the
+$(i-1)$st relative hyperplane power and pushforward. Their inverse
+components are algebraic correspondences of opposite shifts by the
+projective bundle formula and exceptional self-intersection (or the
+motivic blowup formula \cite{Manin}). Thus
+\begin{equation}\label{eq:blow}
+           H^\ell(B)=N^1 H^\ell(B),\qquad
+           \dim\Df^2_\ell(B)=\delta .
+\end{equation}
+In the second equality all $i\ge2$ and the ambient part already have
+step two. The blowup is rational and has Picard number two.
+
+Put $r=b-2$, $m=b+1$, $s=b-j$. Take $Y_b$ of degree $m+1$ in
+$\PP^{m+1}$ very general for $B$, and $Z_b$ of degree $s+1$ in
+$\PP^{s+1}$ very general for $B\times Y_b^r$. Write $V,W$ for their
+primitive middle spaces. Each has $t=1$ and geometric coniveau one.
+For $Y_b$, even the split $2+m$ in \eqref{eq:R} gives $R=m$, so
+$r\le R$. We have
+\[
+       \ell+rm+s=b^2,\qquad
+       \dim T_b=b^2+N-\ell .
+\]
+For large $b$, the Picard number of the product is $2+r+1=b+1$
+by weak Lefschetz and vanishing of $H^1$ on the factors. Rational
+connectedness is preserved by products.
+
+Consider first K\"unneth summands in degree $b^2$ in which $u\ge1$
+of the $r+1$ hypersurface slots are ambient. If the degree on $B$
+is $i$, the sum of the degrees on these ambient slots is at least
+$us+\ell-i$. Hence their combined Tate shift is at least $u+2$ for
+all sufficiently large $b$, uniformly for $i\le2N$ and $u\ge1$.
+The other $r+1-u$ slots contribute at least one each. Such summands
+therefore lie in $N^{b+1}$. When no slot is ambient, the degree on $B$
+is $\ell$, and \eqref{eq:blow} gives coniveau at least $b$ on this
+whole summand. Its trace part in the repeated $V$-slots already lies
+in $N^{b+1}$: insertion of one primitive diagonal contributes $m$
+instead of two. The rational projector of Corollary~\ref{cor:rec}
+preserves both filtrations.
+
+It remains to test $H^\ell(B)\otimes\cT_r(V)\otimes W$. Apply
+Theorem~\ref{thm:main} first to the last factor, with the product of
+the other varieties fixed, and then on the repeated slots. Intersections
+with a coefficient subspace commute with tensoring over $\Q$. We get
+the exact formula
+\begin{equation}\label{eq:numerator}
+        \dim\Df^{b+1}_{b^2}(T_b)=
+                  \delta\cdot\dim\cT_r(V)\cdot\dim W .
+\end{equation}
+
+For clarity we give the asymptotic estimate. By the Euler characteristic
+of a hypersurface (integrate $(1+H)^{v+2}/(1+(v+1)H)$ in top degree)
+the primitive rank in dimension $v$ at degree $v+1$ is
+\[
+                 p_v=\frac{v^{v+2}+(-1)^v v}{v+1}.
+\]
+Put $P=p_m$ and $Q=p_s$. The number of contractions gives
+$P^r-\binom r2 P^{r-2}\le\dim\cT_r(V)\le P^r$.
+All the ambient-slot terms together have dimension at most
+\[
+ \left(\sum_i\dim H^i(B)\right)
+ \bigl((P+m+1)^r(Q+s+1)-P^rQ\bigr)=o(P^rQ),
+\]
+since $r(m+1)/P$ and $(s+1)/Q$ tend to zero.
+The no-ambient term has dimension $(\dim H^\ell(B))P^r Q$.
+Thus the tested fraction tends to
+$\delta/\dim H^\ell(B)>0$. This contradicts the limit inferior
+condition. The reverse implication from the conjecture is immediate.
+\end{proof}
+
+The hypothesis here is still open. The point is that a failure would
+give a nonvanishing fraction at exactly the next step on varieties
+where the preceding geometric support is known for \emph{every} class
+in the tested degree. The single lower bound $H^{b^2}=N^b$ does not
+supply this next step.
+
+\section{Counterexample checks and the remaining step}\label{sec:checks}
+
+\subsection{A rational vector need not qualify}
+
+Here is a direct instance of the distinction behind Grothendieck's
+correction \cite{Gro}. Take positive real algebraically independent
+$x,y$ and let
+\[
+ \tau_1=x+\sqrt{-1},\quad \tau_2=y+\sqrt{-1},\quad \tau_3=\tau_1\tau_2 .
+\]
+All are in the upper half plane. Put $E_i=\C/(\Z+\tau_i\Z)$, with
+integral basis $a_i,b_i$ of $H^1(E_i)$ chosen so the holomorphic form
+is $\omega_i=a_i+\tau_i b_i$ and $\int a_i b_i=1$.
+In $T=\bigotimes_i H^1(E_i)\subset H^3(\prod E_i)$ take
+\[
+ \alpha=a_1\otimes a_2\otimes b_3+b_1\otimes b_2\otimes a_3 .
+\]
+Its pairing with $\omega_1\boxtimes\omega_2\boxtimes\omega_3$ is,
+up to a common sign, $-\tau_1\tau_2+\tau_3=0$. It is real, so it
+has just types $(2,1),(1,2)$. Nevertheless $M^1 T=0$.
+
+For completeness, the three periods are transcendental and no two
+are related by a rational fractional linear transformation, by
+algebraic independence. The curves are non-CM and pairwise
+nonisogenous. The connected Hodge group on each $H^1$ is
+$\mathrm{SL}_2$: it is reductive by polarizability, and a proper
+connected reductive subgroup containing the Hodge circle would be
+a torus, giving nonscalar rational endomorphisms. The simultaneous
+Hodge group projects onto all three. Its Lie algebra is a subdirect
+product of three simple algebras $\mathfrak{sl}_2$. A proper such
+subalgebra links two factors by an isomorphism, by the simple-ideal
+decomposition (the center projects to zero). The two standard
+representations would then be isomorphic, since automorphisms of
+$\mathfrak{sl}_2$ over $\C$ are inner and the intertwining equations
+are rational. An invertible rational intertwiner is a Hodge isomorphism
+by connectedness, giving an isogeny, a contradiction. Hence $T$ is
+absolutely irreducible and has a $(3,0)$ component. The nonzero
+$\alpha$ cannot belong to $N^1$. The other degree-three K\"unneth
+summands have a point factor of degree two, so $N^1=M^1$ on this
+product in degree three. Thus this example tests the formulation
+without contradicting it.
+
+\subsection{A prescribed pushforward does not control the support upstairs}
+
+Wang's withdrawn manuscript \cite{Wang}, Appendix B, passes from a
+chosen algebraic pushforward current to equality of that current's
+support with the projection of a representative's support in (B.6).
+The following example obstructs precisely this step with the
+pushforward fixed.
+
+Let $C=E$ be elliptic with origin $o$, let
+$X=E\times\PP^1\times\PP^1$ and let $a,b$ be the two ruling classes
+on $X$ in this order. For $p:C\times X\to X$ put
+\[
+ \pi_1^E=[\Delta_E]-[o]\boxtimes1-1\boxtimes[o],\qquad
+ \Psi=\pi_1^E\boxtimes b+[o]\boxtimes a\in H^4(C\times X).
+\]
+In the first term the projector uses $C$ and the elliptic factor of
+$X$ and the remaining first ruling carries the unit.
+Then $p_*\Psi=a$, and an algebraic representative has pushforward
+current the integration current of $D=E\times\{z\}\times\PP^1$.
+Indeed the diagonal and $\{o\}\times E$ terms cancel after projection
+and $E\times\{o\}$ drops dimension. On the other hand,
+$\Psi_*H^1(C)=H^1(E)b$, which injects into
+$H^3(X\setminus D)=H^3(E\times\bA^1\times\PP^1)$.
+Any closed representative with support projecting into $D$ would
+restrict to zero over $X\setminus D$. By K\"unneth, or by restriction
+and proper pushforward, so would its entire action on $H^1(C)$.
+This is impossible, even allowing arbitrary changes by exact currents.
+
+The calculation only concerns a \emph{prescribed} pushforward.
+The action is supported on the other ruling. Allowing a new support
+is exactly what makes the corrected conjecture possible. Also, in the
+same manuscript Proposition D.2 cannot fix arbitrary boundaries:
+a two-disk vertical over a point in a product of coordinate balls
+with base of real dimension three has a boundary circle in that
+fiber. A chain finite over the base cannot have this boundary.
+
+\subsection{The missing general implication}
+
+The support obtained by \eqref{eq:gysin} suffices for the easy inclusion.
+In the other direction a common approach \cite[Section 4.2]{Voisin}
+would realize a Hodge summand $L(c)$ of weight $j-2c$ inside
+$H^{j-2c}(S)$ for a smooth projective $S$, then realize a split
+surjection from that cohomology to $L(c)$ by an algebraic correspondence.
+If $\dim S=s$, the correspondence from $S$ to $X$ must have
+codimension $s+c$ on $S\times X$, so its projection to $X$ has
+codimension at least $c$. Neither the geometric realization of every
+effective twist nor the algebraicity of every resulting Hodge map is
+proved here. In particular testing \eqref{eq:test} still requires the
+extra geometric support in step $b+1$. A positive answer in all cases
+would also imply the ordinary rational Hodge conjecture by
+Section~\ref{sec:spread}.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{3pt}\small
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Corollaire 8.2.8}.
+\bibitem{WeilII} P. Deligne, \emph{La conjecture de Weil II},
+Publ. Math. IH\'ES 52 (1980), 137--252,
+\href{https://www.numdam.org/item/PMIHES_1980__52__137_0/}{Sections 4.2 and 4.4}.
+\bibitem{Join} J. Duque Franco and R. Villaflor Loyola,
+\emph{Periods of join algebraic cycles}. \arx{2312.17222}.
+\bibitem{Griffiths} P. A. Griffiths,
+\emph{On the periods of certain rational integrals I, II},
+Ann. of Math. 90 (1969), 460--541.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft, 17 December 2026,
+Theorem 3 and Lemmas 4--5. \doilink{10.5281/zenodo.25314967}.
+\bibitem{HenH} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Manin} Y. I. Manin,
+\emph{Correspondences, motifs and monoidal transformations},
+Math. USSR-Sb. 6 (1968), 439--470.
+\bibitem{Pin} S. Pineda Montoya, \emph{Effective finite tests for Hodge
+coniveau and Tate classes on arbitrary products}, research draft,
+17 December 2026, \href{https://hexagonmath.org/abs/2612.03733v1}{Hexagon 2612.03733v1}.
+\bibitem{SK} T. Shioda and T. Katsura, \emph{On Fermat varieties},
+Tohoku Math. J. 31 (1979), 97--115.
+\bibitem{Vial} C. Vial, \emph{Generic cycles, Lefschetz representations,
+and the generalized Hodge and Bloch conjectures for abelian varieties}.
+\arx{1803.00857}.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Wang} B. Wang, \emph{Equivalence of Coniveaus},
+\arx{1803.04450v1}, Appendices B and D.
+\href{https://arxiv.org/abs/1803.04450v2}{Withdrawn 28 November 2026}.
+\end{thebibliography}
+\end{document}
