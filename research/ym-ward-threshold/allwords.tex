@@ -1,0 +1,1248 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Rotation of all scalar correlations from finite mirrors}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily ROTATION OF ALL SCALAR CORRELATIONS}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE XIV}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Rotation of all scalar correlations from finite mirrors\par}
+
+\newcommand{\W}{\mathcal W}
+\newcommand{\V}{\mathcal V}
+\newcommand{\Z}{\mathbb Z}
+
+\noindent
+A product bound in terms of nearest distances and
+the reflection planes of a hypercubic Wilson system
+suffice for exact orthogonal invariance of a
+four-dimensional scalar hierarchy. The threshold
+in the bound is sharp. The result uses neither a
+mass gap nor rotation estimates on a renormalization
+map.
+
+\medskip
+\noindent
+First a Mellin argument gives a spectral cone in
+each coordinate plane. It uses products of fields
+at distinct transverse positions and their derivatives.
+Then integration over the two transverse variables
+saves one power of the time step per insertion in
+an operator norm. Finally two reflection frames
+force the leading angular frequencies of the even
+correlations to be multiples of eight. A convexity
+inequality of the kind used by Streater rules out
+any such frequency under the improved growth bound.
+
+\medskip
+\noindent
+This is a conditional structural result for the
+Yang--Mills problem. The uniform multipoint estimate
+in the hypotheses has to be proved for the physical
+limit. Power counting by itself does not give that
+estimate.
+
+\section{Input and conclusion}\label{input}
+
+Use a finite list of real scalar symbols, including
+the case of a single symbol. For every ordered list
+of $n$ symbols let $S_n$ be a real locally bounded
+measurable function of $n$ positions $z_i\in\R^4$
+away from pair coincidences. Functions are identified
+almost everywhere and the symbol list is suppressed.
+Set $S_0=1$. Assume permutation symmetry of the
+paired positions and symbols, translation invariance
+and invariance under the group $\W$ of signed coordinate
+permutations. The symbols themselves are unchanged
+by $\W$.
+
+Let $\V$ consist of both signs of each axis and all
+unit vectors $(\pm e_i\pm e_j)/\sqrt2$ for $i\ne j$.
+For $v\in\V$ write $\theta_v$ for reflection in
+$v^\perp$. Require reflection positivity for finite
+linear combinations of words smeared by compact
+smooth tests supported in
+\[
+      z_i\cdot v>0,\qquad z_i\ne z_j\quad(i\ne j).
+\]
+Thus the form obtained by reflecting the first
+word and conjugating its test, concatenating with
+the second word and applying the appropriate
+$S_n$, is positive semidefinite. Include the empty
+word. No extension to coincident points is used.
+
+Our quantitative hypothesis is that for a constant
+$C\ge1$ independent of $n$ and the list, and for
+some $D<5$,
+\begin{equation}\label{nn}
+       |S_n(z_1,\ldots,z_n)|\le
+           C^n\prod_{i=1}^n d_i^{-D},\qquad
+       d_i=\min\big(\{1\}\cup\{|z_i-z_j|:j\ne i\}\big).
+\end{equation}
+One may always increase $D$ to have $3<D<5$.
+Logarithmic factors per vertex are allowed when
+they can be absorbed with this strict margin.
+
+\begin{theorem}[Rotation of the hierarchy]\label{all}
+Under these hypotheses every $S_n$ is invariant as
+a separated distribution under $O(4)$. For each
+normal $v\in\V$ in any coordinate two-plane and
+a perpendicular unit vector $w$ in that plane,
+the positive-time reflection space has joint
+translation spectrum
+\begin{equation}\label{cone}
+       E\ge |p|\qquad
+      \text{for time along $v$ and space along $w$}.
+\end{equation}
+The bound $D<5$ cannot in general be relaxed to
+$D\le5$.
+\end{theorem}
+
+For the proof of \eqref{cone}, \eqref{nn} can have
+arbitrary finite constants and powers for each fixed
+order, with uniformity at large distances. Uniform
+exponential dependence on $n$ in \eqref{nn} enters
+later. We do not presuppose analyticity, a Wightman
+reconstruction or an ordinary Euclidean probability
+measure.
+
+For background, Bros, Epstein and Glaser studied finite
+covariance using causality and spectral hypotheses
+(\emph{Commun.\ Math.\ Phys.} 6 (1967), 77 ff.).
+R.~F.~Streater,
+\href{https://doi.org/10.1007/BF01645698}{\emph{Commun.\
+Math.\ Phys.} 26 (1972), 109--120}, combined growth
+estimates and a rank inequality from Cauchy--Schwarz
+in $P(\phi)_2$. We use that inequality after deriving
+the cone and finite angular polynomials from Euclidean
+data. See \texttt{mellin.tex} for a two-point argument
+under weaker hypotheses on the distributions.
+
+\section{Analyticity near an ordered configuration}\label{analytic}
+
+In the reflection space $\Hil_v$ use the inner product
+linear in the second argument and denote the empty
+word by $\Om$. Positive-time translations give a
+strongly continuous contraction semigroup
+$T_v(t)=e^{-tH_v}$ with $H_v\ge0$. Indeed the squared
+norm of a test translated by $t\ge0$ stays bounded
+by \eqref{nn}, since separation margins in its reflected
+integral stay positive. Symmetry gives
+$\|T_v(t)F\|^2\le\|F\|\|T_v(2t)F\|$ in the seminorm.
+Iterate to obtain contractivity and preservation of
+null classes. Positivity follows by taking half steps
+and continuity from translations of compact tests.
+Tangential translations give commuting strongly
+continuous unitaries. The constructions extend
+from the span of words to its completion. Write
+$U_w(x)=e^{\ii xP_w}$ for translation along $w$.
+
+\begin{lemma}[One separating normal suffices]\label{ordered}
+Suppose that one $v\in\V$ separates all positions,
+\[
+              |(z_i-z_j)\cdot v|\ge\delta>0\quad(i\ne j),
+                        \qquad \delta\le1 .
+\]
+Then $S_n$ has a real analytic representative near
+the configuration. It extends to a complex polydisc
+of radius $c_n\delta$ with bound $A_n\delta^{-nD}$.
+Constants here may depend on the order. A derivative
+of order $k$ at the configuration is bounded by
+$A_{n,k}\delta^{-nD-k}$.
+\end{lemma}
+\begin{proof}
+The one-point case follows by translation invariance.
+Order the projections for $n\ge2$. On product boxes of
+radius $c\delta$ consider the differential direction
+that translates the last $n-j$ points by $tv$ and
+leaves the first $j$ fixed, $1\le j<n$. Cut at this
+gap. Move both sides a distance $a=\delta/8$ towards
+the cut, shrinking $c$ if needed. The shifted words
+still have margins of order $\delta$. For two compact
+tests $F,G$ on the respective blocks the $k$th derivative
+in the chosen direction is a pairing with insertion
+$(-H_v)^k e^{-2aH_v}$, of norm at most $k!(2a)^{-k}$.
+This follows by first varying the gap by a real
+increment of modulus less than $a$. Both test norms
+are bounded by \eqref{nn} on their reflected doubles.
+Thus as a distribution the derivative paired against
+the product is bounded by
+\[
+             A_n\delta^{-nD} k!(4/\delta)^k
+                              \|F\|_1\|G\|_1 .
+\]
+This gives the same uniform bound on convolution
+with product unit-mass nonnegative mollifiers on
+slightly smaller boxes. Use a common mollification
+at a scale tending to zero. Translation of the
+entire list gives the remaining direction with
+vanishing derivatives.
+
+We detail the continuation between directions since
+we will need configurations with projection ties
+in several other frames. Scale coordinates by $\delta$
+and divide the functions by $A_n\delta^{-nD}$.
+The mollified functions are uniformly holomorphic
+in the $n$ independent displacements along $v$
+on a fixed small polydisc, uniformly for nearby
+real configurations. Indeed the tail directions
+and the full translation give linear coordinates
+for those displacements. The pure derivative bounds
+give separate complex disks by Taylor's formula,
+with uniform bounds on smaller disks. On small real
+intervals take the product Chebyshev expansion.
+The coefficient at $(k_1,\ldots,k_n)$ is bounded
+by $A e^{-c'\max_j k_j}$ by integrating in a
+variable of largest index on a fixed Bernstein
+ellipse. This is shifting the contour in the
+cosine parametrization of that interval. Since
+$\max k_j\ge\sum k_j/n$, the series converges
+normally on a smaller product of ellipses and
+agrees on the real cube. This argument works with
+any finite number of independent directions.
+
+Take $v'\in\V$ with $v'\cdot v\ne0$. To recover
+analyticity for moving a single point along $v'$,
+write the mollified and scaled function as
+\[
+      B(u,t)=S^{\rm sm}_n
+       \big((z_i+u b_i v+t\,{\bf1}_{i=j} v')_{i=1}^n\big)
+\]
+in scaled coordinates, with distinct fixed $b_i$
+in $[0,1]$. It is uniformly holomorphic for
+$|u|<c_1$ and small real $t$. On a real subinterval
+$I\subset(c_1/4,c_1/2)$ of length bounded below,
+all $v'$ projections at $t=0$ are separated by at
+least $c_2>0$. In fact the finitely many affine
+differences have slopes bounded away from zero.
+Remove short intervals around possible ties and
+keep a remaining subinterval. Constants can be
+chosen only in terms of $n$ and the finite set of
+directions. This works uniformly for nearby base
+points after reducing the neighborhoods. On $I$
+the first part of the proof applied with $v'$
+makes $B$ uniformly holomorphic in $t$ on a fixed disk.
+
+Take Chebyshev coefficients in $t$ on a smaller
+real interval. They are bounded holomorphic functions
+of $u$ on the disk and are $O(e^{-c_3 k})$ for
+real $u\in I$. At $u=0$ they are $O(e^{-c_4 k})$
+for some $c_4>0$. To see this, apply the two-constants
+theorem to log modulus on the disk of radius $3c_1/4$
+slit along $I$. The harmonic measure of the slit
+at zero has a positive lower bound. One may use
+a finite grid of shorter fixed slits, one contained
+in every admissible $I$, and positivity by the
+maximum principle for each. Thus the Chebyshev
+expansion at $u=0$ extends $t$ holomorphically
+with uniform bounds. The estimates hold for all
+sufficiently small mollifier radii.
+
+There are four independent choices of $v'$ with
+$v'\cdot v\ne0$. For an axial $v$ use it and its
+normalized sums with the other axes. For a diagonal
+use its component axes and the normalized sums of
+one component axis with the remaining two axes.
+Apply the product expansion once more to the
+resulting individual displacements. This yields
+a uniform complex neighborhood in all variables.
+Normal compactness and convergence in distributions
+give the analytic representative, with agreement on
+overlaps. Cauchy's estimate gives the derivative bound.
+\end{proof}
+
+A positive word with strictly ordered positive times
+has a point vector obtained by approaching the
+positions with smooth tests. Indeed its inner
+products locally are values of the doubled kernel
+by Lemma~\ref{ordered}. This implies existence in
+norm, independently of approximation. More generally
+this holds whenever its reflected double admits
+any separating normal from the list. The vector
+depends analytically in norm on its positions near
+such a configuration. For a kernel analytic jointly
+in the two lists the norm limits of difference quotients
+exist, by taking two differences in the Gram identity
+and using the derivatives of the kernel. Iterate
+for higher derivatives. The square of a derivative
+norm is the mixed derivative of the Gram kernel.
+Cauchy's estimates give a converging vector Taylor
+series on a smaller polydisc, equal to the original
+vector by the real Taylor remainder bound.
+The ordered vectors span densely. In a compact
+separated test discard strips of vanishing width
+about projection ties at vanishing norm cost by
+\eqref{nn}, then integrate the ordered point vectors
+on the remaining pieces.
+
+\section{Products with distinct transverse positions}\label{jets}
+
+Fix a coordinate plane $\mathcal P$ and write
+$\mathcal Y=\mathcal P^\perp$ for the spectator plane.
+Use a frame $v,w$ of $\mathcal P$ from Section~\ref{input}.
+A packet is a list of symbols with spectator positions
+$Y=(y_1,\ldots,y_k)$ in $\mathcal Y$ whose first
+spectator coordinates are all distinct. Its plane
+positions initially coincide. We take arbitrary finite
+derivatives in the individual plane positions before
+setting them equal. We call these derivatives jets
+and include order zero. The packet members have
+distinct four-dimensional positions. Common translation
+in $\mathcal Y$ preserves the condition on $Y$.
+
+\begin{lemma}[Dense packet vectors]\label{dense}
+In $\Hil_v$ there are jet vectors $J_\alpha(a,b;Y)$
+at common plane position $av+bw$ for every $a>0$.
+Here $\alpha$ specifies the derivative and may
+include the symbol list. They translate by $T_v$
+and $U_w$. For constants depending on the packet,
+\[
+       \|J_\alpha(a,b;Y)\|
+                  \le C_{\alpha,Y}(1+a^{-kD-|\alpha|}).
+\]
+Their span together with the vacuum is dense.
+\end{lemma}
+\begin{proof}
+Choose a coordinate axis $e$ of $\mathcal P$ with
+$e\cdot v\ne0$ and the first spectator axis $e'$.
+At small $a>0$ the reflected double is separated along
+$(e+e')/\sqrt2$. Each matched pair differs there
+by $\sqrt2\,a|e\cdot v|$ in absolute value, and
+different spectator coordinates stay apart for
+small $a$. Lemma~\ref{ordered} with $\delta=c a$
+and the Gram derivative estimate construct the jets
+and give the bound. For larger $a$ translate from
+a smaller time by $T_v$. The definitions agree for
+overlapping choices by translation of the approximating
+positive tests, including finite differences for
+derivatives. Tangential shifts are unitary.
+In a neighborhood of the initial configuration there
+are analytic vectors for the perturbed packets. On
+moving to a later time the same is true by contraction.
+The representatives at the later positions still
+agree with smooth approximation by translating
+the approximating tests.
+
+If a vector is orthogonal to all the jets at the
+small common time for a fixed $Y$, its pairing with
+the word vanishes for independent small plane
+perturbations by norm analyticity. Every ordering
+of the positive times occurs there. For fixed
+spectators the domain of each strict ordering
+with arbitrary plane spatial coordinates is connected.
+Throughout this domain the word vector is locally
+analytic by Lemma~\ref{ordered} with the original
+time normal. Analytic continuation gives zero on
+each of these domains. The chosen spectator lists are
+dense and have full measure. Density now follows from
+that for ordered words.
+\end{proof}
+
+For two packets at plane positions $0$ and $z\ne0$
+let $K(z)$ be their correlation, with arbitrary fixed
+derivatives in individual plane positions. This means
+a derivative of the full Schwinger function restricted
+\emph{after} differentiation. The value has an
+unambiguous analytic representative near such a
+configuration. Indeed if $z=tv+xw$, $t>0$, take
+the packets on opposite sides of the time plane with
+positive margins after reflection. For small
+perturbations the representative is the inner product
+of the analytic packet vectors, reflecting the
+negative packet and transforming its derivatives
+accordingly. For real symbols one may use real
+derivatives and extend by linearity. For justification,
+each localized test vector is the integral of its
+point vectors against the test, first at small times
+by the doubled kernel and then by translation.
+Thus the inner product represents the original
+distribution against every product test on the
+neighborhood of the two lists. This proves agreement
+on overlaps between different frames including ties.
+The representation applies with both packets
+translated independently in the spectator plane.
+
+In each such frame $K(tv+xw)$ is holomorphic in
+complex $t$ for $\re t>0$ at real $x$. Use fixed
+packet vectors at distance $a>0$ and insert
+\[
+                    e^{-(t-2a)H_v} U_w(x)
+\]
+for $\re t>2a$, with overlap by uniqueness from
+real times. The modulus is bounded by the product
+of packet norms at time $\re t/2$ by continuity
+from smaller $a$. The same statements apply to
+finite linear combinations. For a vector at
+distance $a$, its norm square is a packet correlation
+at plane separation $2av$ with the indicated reflection
+on the labels. Reflection with normal in $\mathcal P$
+acts only on the plane positions.
+
+\section{Large distances without a gap}\label{filters}
+
+Denote by $V$ translation by one fixed unit vector
+in $\mathcal Y$. It commutes with all plane translations
+in the reflection space. Apply $(1-V)^N$ to a packet
+by a finite linear combination of common spectator
+translations. The shift leaves the small-time
+exponents in Lemma~\ref{dense} unchanged.
+
+\begin{lemma}[Spectator differences]\label{infty}
+For fixed packets with plane derivative orders
+summing to $J$, applying $(1-V)^N$ to at least
+one of them gives a correlation bounded for large
+$|z|$ by
+\[
+                       C_N |z|^{-N/(J+1)} .
+\]
+For any two fixed nonzero plane displacements $z,z'$,
+the difference of the original correlations at
+$z,z'$ tends to zero if the second packet is translated
+by $V^l$ with $l\to+\infty$.
+\end{lemma}
+\begin{proof}
+First take no internal derivatives and allow small
+real perturbations of each member in fixed boxes
+that keep internal distances positive. Let $r$ be
+the full four-dimensional displacement of the packet
+centers, now including a possible spectator shift.
+For $|r|$ large, any allowed normal $u$ with
+$u\cdot r\ge c |r|$ separates the two groups by
+a cut with margins of order $|r|$. A pure derivative
+of order $j$ translating the whole second packet
+along $u$ costs at most $C_j |r|^{-j}$. In fact
+the cut argument at the start of Lemma~\ref{ordered}
+applies to just this split. Within each group
+fixed distances suffice for the reflected norms.
+No ordering inside either group is needed. For
+precision, first smear each packet in all its
+individual coordinates by small product mollifiers.
+The estimates are uniform in their widths.
+
+On a displacement ball of radius $c'|r|$ about
+$r$, four independent allowed normals work with
+uniform constants. Take a signed largest component
+axis and its normalized sums with the other axes
+signed for nonnegative contributions. Rescale the
+ball to unit size. The pure derivatives in these
+directions are uniformly bounded at every fixed
+order. Thus every displacement derivative of order
+$j$ costs $C'_j |r|^{-j}$. Indeed multiply by a smooth
+interior cutoff on the scaled ball. The Fourier
+transform is bounded by a constant times
+$(1+|\xi|)^{-k}$ for arbitrary fixed $k$ by using
+the largest of the four frequency projections and
+the pure Leibniz bounds. Invert with $k>j+4$.
+We use the result for finite differences between
+configurations where the unsmeared value is
+continuous, so the mollifiers can then be removed.
+
+At $|z|$ large the $N$th spectator difference
+therefore costs $O_N(|z|^{-N})$. For the comparison
+of two fixed plane displacements with spectator
+shift $l$, the first displacement derivative along
+the joining segment instead gives $O(1/l)$, initially
+with mollifiers on the whole segment. Only the endpoints
+need be regular after their removal. Both estimates
+are uniform for small real internal perturbations,
+since each endpoint retains a positive plane margin.
+For large $|z|$ use one of the signed plane axes
+with projection at least $|z|/\sqrt2$.
+
+To take $J$ internal derivatives, all derivatives
+through order $J+1$ at these endpoints have uniform
+bounds independent of the large displacement. Use
+the analytic packet representations with a fixed
+small positive margin, the contraction and the
+unitary spectator translations. For the difference
+under consideration write its bound before
+differentiation as $O(\eta)$, where $\eta=|z|^{-N}$
+or $1/l$ respectively. Approximate the internal
+mixed derivative of order $J$ by successive finite
+differences of step $h$, divided by $h^J$. The
+error is $O(h)$ by the uniform derivative bounds.
+Choosing $h=\eta^{1/(J+1)}$ gives $O(\eta^{1/(J+1)})$.
+This proves both statements.
+\end{proof}
+
+\section{The plane spectrum}\label{plane}
+
+\begin{lemma}[Finite angle expansion]\label{poly}
+For any fixed jet, take $N$ sufficiently large and
+apply $(1-V)^N$ to it. The two-packet kernel
+corresponding to its reflected norm in a chosen
+frame, viewed as a function $K$ of the plane
+separation, has the form
+\begin{equation}\label{finite}
+       K(r\cos\theta,r\sin\theta)
+                    = \sum_{|j|\le M} c_j(r)e^{\ii j\theta}.
+\end{equation}
+Here $M$ is finite and may depend on the jet.
+\end{lemma}
+\begin{proof}
+Keep the same pair of packet labels in every
+chart, including their prescribed derivatives.
+A different reflection in a new frame changes
+the left positive vector by a linear transformation
+of the derivatives. It preserves the filter, the
+orders and the spectator list. The product of
+left and right vector norms at distance $a$ is
+bounded for small $a$ by $C_N a^{-d}$ for some
+finite $d>0$ independent of $N$. For large $a$
+it is bounded by $C_N a^{-B}$ with $B>d+2$ if
+$N$ is large enough. Indeed each squared norm uses
+two filtered packets, and Lemma~\ref{infty} applies
+with derivative order twice that of the individual
+jet. There are only finitely many transformed
+labels. These estimates bound $|K|$ in complex
+time in that frame at $a=\re t/2$. They bound
+its real radial growth as well, using a time
+projection comparable to $r$.
+
+For real $s\in(d+1,d+2)$ form
+$K_s(z)=\int_0^\infty \lambda^{s-1}K(\lambda z)
+\dd\lambda$. The integral has the complex time
+continuation in each frame by the preceding estimates.
+It obeys $|K_s(tv+xw)|\le C_s(\re t)^{-s}$ for
+real $x$. As in \texttt{mellin.tex}, write
+$v_\alpha,w_\alpha$ for the frames of angles
+$\alpha\in(\pi/4)\Z$ relative to the chosen frame.
+On $0<\re u<\pi/2$, $u=\theta-\alpha$, use
+\[
+           (\sin u)^{-s}K_s((\cot u)v_\alpha+w_\alpha)
+\]
+with the power positive on the real interval.
+Homogeneity verifies the continuation on the real
+interval. Overlaps contain real intervals, so the
+charts glue to an entire $2\pi$-periodic function.
+Choosing $\pi/8\le\re u\le3\pi/8$ bounds its modulus
+by $C_s' e^{s|\im\theta|}$ since
+$\re\cot u=\sin(2\re u)/(2|\sin u|^2)$. Thus every
+frequency above $d+2$ in absolute value vanishes
+by contour shift. Each such Fourier coefficient
+of $K$ has zero Mellin transform throughout the
+real interval. Absolute convergence on a complex
+strip, analytic uniqueness and Fourier uniqueness
+on $\log r$ give \eqref{finite}. Individual jets
+need not be scalars under the reflection group.
+\end{proof}
+
+\begin{prop}[Cone in a coordinate plane]\label{spectral}
+The generators in \eqref{cone} have the asserted joint
+spectral support.
+\end{prop}
+\begin{proof}
+For a filtered vector $\psi$ as in Lemma~\ref{poly}
+at distance $a>0$, let $\nu$ be its positive joint
+spectral measure for $H_v,P_w$. In the chosen frame
+the kernel satisfies
+\begin{equation}\label{measure}
+     K(t,x)=\int e^{-(t-2a)E+\ii xp}\dd\nu(E,p),
+                       \qquad t>2a .
+\end{equation}
+The radial coefficients $c_j(r)$ in \eqref{finite}
+extend holomorphically to $\re r>0$ and grow at
+most polynomially on the large positive real ray.
+Indeed recover them from the first $2M+1$ angular
+Taylor data at angle zero by the invertible Vandermonde
+matrix on the distinct $\ii j$. The chain rule gives
+these data in terms of $t^l\partial_t^b\partial_x^c
+K(t,0)$ at $t=r$, with $l\le2M$. Spatial derivatives
+can be taken on the right packet, by translating
+all its plane spatial arguments together. They
+are finite sums of higher jets at a fixed arbitrarily
+small positive distance. Use the holomorphic
+semigroup for the time dependence, including its
+derivatives. At large positive $t$ all differentiated
+matrix elements are bounded by the fixed packet
+norms and the damped powers of $H_v$.
+
+Consequently for fixed real $t>2a$, $K(t,x)$ is
+holomorphic in $|x|<t$. Use $r=\sqrt{t^2+x^2}$
+with positive real part and replace
+$e^{\ii j\theta}$ by $((t\pm\ii x)/r)^{|j|}$
+according to the sign. For $0<b<1$ both values
+$K(t,\pm\ii bt)$ thus have at most polynomial
+growth in large $t$. Every even spatial moment in
+\eqref{measure} is finite. For example the $n$th
+difference Gram integral uses
+$|2\sin(hp/2)/h|^{2n}$, with the integral bounded
+as $h\to0$ by smoothness at zero. Fatou and then
+dominated convergence identify the moment with
+$(-1)^n\partial_x^{2n}K(t,0)$. By the Taylor series
+and monotone convergence,
+\[
+   \int e^{-(t-2a)E}\cosh(btp)\dd\nu
+                   =\tfrac12(K(t,\ii bt)+K(t,-\ii bt)).
+\]
+Any positive mass where $b|p|-E$ exceeds a fixed
+positive number contradicts polynomial growth.
+Taking $b\uparrow1$ proves the cone for this vector.
+
+Let $Q$ be the joint projection onto $E<|p|$ and
+$R$ the projection onto the fixed space of $V$.
+Both commute with $V$ and the plane translations.
+For an unfiltered jet vector $\xi$ we have proved
+$(1-V)^N Q\xi=0$ for some $N$ depending on the jet.
+Normality gives $(1-R)Q\xi=0$.
+To treat $R\xi$, average the correlation of the
+original packets over translates $V^l$ of the second.
+By Lemma~\ref{infty} these averages at any two
+fixed plane separations with $t>2a$ differ by a
+quantity tending to zero. The mean ergodic theorem
+therefore gives
+\[
+     \langle R\xi,e^{-(t-2a)H_v}U_w(x)R\xi\rangle
+              =\text{constant},\qquad t>2a,\quad x\in\R .
+\]
+By continuity the constant is $\|R\xi\|^2$ and
+the joint measure is supported at $(0,0)$.
+Thus $Q\xi=0$. The vacuum is fixed as well.
+Apply Lemma~\ref{dense}.
+\end{proof}
+
+\section{A smeared field between two heat operators}\label{heat}
+
+Keep the frame $v,w$ and fix one symbol and a real
+compact smooth spectator test $h$. For $0<a\le1/2$
+define $B_a(h)$ on strictly positive, strictly
+time-ordered point words including the vacuum.
+Translate the input word forward by $2a$ and adjoin
+the symbol, smeared in $y$ by $h(y)\dd y$, at time
+$a$ and plane spatial coordinate zero. This is
+the positive-time meaning of
+$e^{-aH_v}\phi_h(0)e^{-aH_v}$. It does not require
+an operator at time zero.
+
+As domain use finite sums of compact finite measure
+superpositions of ordered point words with uniform
+positive time margins and gaps for each sum. The
+integrals exist in norm by continuity. The domain
+is stable under the operation and under plane spatial
+translations and positive-time translations.
+The form is symmetric since the real insertion is
+unchanged by reflection and the entire configuration
+may be translated. Thus the map respects zero vectors
+by testing against this dense domain. In particular
+it is well defined on all such superpositions.
+
+\begin{lemma}[A string with transverse integration]\label{string}
+For a constant $A_h$ independent of $a$,
+\begin{equation}\label{norm}
+                     \|B_a(h)\|\le A_h a^{-(D-1)} .
+\end{equation}
+In particular the operation extends to a bounded
+self-adjoint operator. Constants may be chosen
+uniformly for $h$ of bounded $L^1$ and $L^\infty$ norms.
+\end{lemma}
+\begin{proof}
+For a fixed domain vector $F$, evaluate
+$\langle F,B_a(h)^{2n} F\rangle$. The $2n$ central
+insertions have gaps $2a$ and one common plane
+spatial coordinate. The two end words come from
+$F$ and its reflection, with time distances at
+least $a$ to this string. By \eqref{nn} they cost
+a prefactor depending on $F,a$ but independent of
+$n$. The central distances to the end words can
+matter for only $O(1+1/a)$ indices near the ends.
+For these indices one may multiply the bound that
+ignores end words by $a^{-D}$ each, again at a
+total cost independent of $n$.
+
+Write $b=2a$. Apart from the prefactor and a fixed
+factor to the power $2n$, it suffices to bound
+\begin{equation}\label{graph}
+   \int \prod_{i=1}^{2n}\left(1+\sum_{j\ne i}
+         (b^2(i-j)^2+|y_i-y_j|^2)^{-D/2}\right)
+                              \prod_{i=1}^{2n}|h(y_i)|\dd y_i.
+\end{equation}
+Indeed each inverse nearest distance power is
+bounded by the corresponding sum including one.
+Expand by choosing no edge, or one directed edge
+$i\to j$, at every vertex. Each weak component
+is a tree towards a root with no outgoing edge
+or has precisely one directed cycle with trees
+feeding it. There are at most $n$ cycles since
+self-edges are absent.
+
+Break each cycle by bounding one edge factor by
+\[
+            (b|i-j|)^{-D}\le b^{-2}(b|i-j|)^{2-D}.
+\]
+Every other edge can be integrated at its tail
+after its incoming trees have been integrated.
+The cost is at most
+\[
+   \|h\|_\infty\int_{\R^2}
+         ((b|i-j|)^2+|y|^2)^{-D/2}\dd y
+              =\frac{2\pi\|h\|_\infty}{D-2}
+                         (b|i-j|)^{2-D}.
+\]
+Use $\|h\|_1$ at each root, including the tails
+of broken edges. Charge the extra $b^{-2}$ at
+most $n$ times and sum the edge choices independently.
+The bound on \eqref{graph} becomes
+\[
+   A^{2n} b^{-2n}
+       \left(1+2 b^{2-D}\sum_{j\ge1}j^{2-D}\right)^{2n}
+             \le (A' b^{1-D})^{2n}
+\]
+because $D>3$. There is no factorial cost in the
+number of insertions.
+
+For a unit domain vector the result is
+$\|B_a(h)^n F\|\le A(F,a) (A_h a^{1-D})^n$
+with the prefactor independent of $n$. Symmetry
+gives $\|B_a(h) F\|\le\|B_a(h)^{2^k}F\|^{1/2^k}$
+by iterated Cauchy--Schwarz. This proves
+\eqref{norm} on the dense domain and hence the
+assertion.
+\end{proof}
+
+Write $S_{\bm h}$ for the plane correlation with
+individual real spectator tests $h_i$. For positions
+$(t_i,x_i)$ in an ordered frame take $t_1<\cdots<t_n$ and write
+$\Delta t_j=t_{j+1}-t_j$, $\Delta x_j=x_{j+1}-x_j$.
+For $\Delta t_j>2a$ it is the matrix element
+\begin{equation}\label{tube}
+ \langle\Om,
+ B_a(h_1)
+ \prod_{j=1}^{n-1}\left(
+   e^{-(\Delta t_j-2a)H_v+\ii\Delta x_j P_w}
+                                   B_a(h_{j+1})\right)\Om\rangle .
+\end{equation}
+Use the corresponding symbol in each $B_a$.
+This follows by applying the operators right to
+left and using translation invariance, with the sign
+convention of \eqref{measure}. By
+Proposition~\ref{spectral} the formula continues
+holomorphically to
+\[
+                    \re\Delta t_j>2a+|\im\Delta x_j| .
+\]
+Indeed every intervening operator is then a
+contraction by joint spectral calculus, and inside
+the domain the derivatives are bounded by exponential
+damping. The absolute value is bounded by
+$(\prod_j A_{h_j}) a^{-n(D-1)}$. Formulas for different
+$a$ agree by continuation from real configurations.
+No mixed spacetime analyticity was assumed at the
+outset.
+
+\section{Convexity and the diagonal frame}\label{convex}
+
+Let $R_\theta$ rotate the plane by $\theta$ and fix
+$\mathcal Y$. We use coordinates in the initial
+axial frame, with
+$R_\theta(t,x)=(t\cos\theta-x\sin\theta,
+ t\sin\theta+x\cos\theta)$. All positions are
+rotated together.
+
+\begin{lemma}[Angular polynomial]\label{ang}
+For generic real plane configurations $Z=((t_i,x_i))$,
+\begin{equation}\label{expansion}
+          S_{\bm h}(R_\theta Z)=
+             \sum_{\substack{k\in4\Z\\ |k|\le n(D-1)}}
+                       A_k(Z,\bm h)e^{-\ii k\theta}.
+\end{equation}
+Here generic can be taken to mean that all points are
+distinct and no two different unordered pairs determine
+directions differing by a multiple of $\pi/4$. The coefficients extend continuously
+on each open set of configurations with all $t_i$
+distinct. On that set \eqref{expansion} holds also
+for the complex evaluations at $\theta=\ii\eta$ and
+$\theta=\pi/4+\ii\eta$ in the respective time frames,
+for every real $\eta$.
+\end{lemma}
+\begin{proof}
+For a generic configuration and every real angle
+$\beta$, at least one of the four unoriented mirror
+normals in the plane separates all rotated points.
+Indeed two deficient normals would require two
+different pairs whose differences are each
+perpendicular to the respective normals, so they
+would differ in direction by a multiple of $\pi/4$.
+The excluded configurations form a finite union
+of measure-zero sets.
+
+On a neighborhood of $\beta$ choose one such frame
+and fix the time ordering. For
+$\theta=\beta+\ii\eta$ the coordinates in this
+frame satisfy for ordered gaps
+\[
+  \re\Delta t_j(\theta)-|\im\Delta x_j(\theta)|
+              = e^{-|\eta|}\Delta t_j(\beta).
+\]
+Use \eqref{tube} with $a=c_Z e^{-|\eta|}$ small
+enough, locally decreasing $a$ for analyticity.
+For this generic class, compactness of
+the real circle permits a common $c_Z>0$ by a finite
+covering. The formulas glue by uniqueness on real
+overlaps, since the real ordered correlations there
+are analytic representatives of the same distributions.
+This gives a $2\pi$-periodic entire function of growth
+at most $C_{Z,\bm h} e^{n(D-1)|\eta|}$.
+The period is in fact $\pi/2$ by the original
+signed permutations. Shifting Fourier contours
+proves \eqref{expansion}.
+
+For distinct initial times, the formula \eqref{tube}
+at any fixed $\ii\eta$ is continuous in $Z$ in a
+neighborhood of the given configuration because the
+time margins are positive in the initial frame after
+the factor $e^{-|\eta|}$. At $\pi/4+\ii\eta$ choose
+the frame rotated through $\pi/4$, with the same
+margins. Evaluating at a finite list of distinct
+$\eta$ on the first line recovers all coefficients
+by an invertible Laurent Vandermonde matrix.
+Approximation by the generic class
+therefore extends the polynomial identities on
+both lines. The same limiting argument applies at
+real angles with any separating normal.
+\end{proof}
+
+\begin{lemma}[Positivity on two complex lines]\label{boost}
+Take a finite list of plane words with strictly
+ordered positive times and real spectator tests.
+Concatenate each reflected first word with a second
+word, using the original axial reflection. Evaluate
+the plane correlations of these concatenations at
+\[
+           R_{\ii\eta}Z\quad\text{or}\quad
+           R_{\pi/4+\ii\eta}Z .
+\]
+For every fixed real $\eta$ both resulting matrices
+are positive semidefinite.
+\end{lemma}
+\begin{proof}
+In the first case use the axial frame. In the second
+use the frame with time normal $R_{\pi/4}v$ and
+spatial axis $R_{\pi/4}w$. The spectator coordinates
+are unchanged. In either frame the coordinates of the
+insertions relative to its axes are obtained from
+the original real lists by $R_{\ii\eta}$. In the
+respective reflection space set
+\[
+        H'=H_v\cosh\eta+P_w\sinh\eta,\qquad
+        P'=P_w\cosh\eta+H_v\sinh\eta ,
+\]
+using $v,w$ here for the frame in question.
+The complex gaps in \eqref{tube} insert precisely
+$e^{-tH'+\ii xP'+2aH_v}$ for an original real
+gap $(t,x)$. This is bounded for $t e^{-|\eta|}>2a$
+because $H'\ge e^{-|\eta|}H_v$. Choose $a$ small
+enough for the finite list, also requiring
+$t_1 e^{-|\eta|}>a$ for each first time.
+
+For a word take its vector by reading the right
+side of \eqref{tube} from the first $B_a$ to the
+vacuum, with these modified gap operators, and
+prepending
+\[
+                e^{-t_1H'+\ii x_1 P'+aH_v}.
+\]
+Use the vacuum for the empty word. In the inner
+product of two such vectors the two initial factors
+give the sum of their first times, the difference
+of their first space coordinates and $2aH_v$ in
+the exponent. On the first word the adjoints of
+the remaining gap operators reverse the spatial
+differences and retain the positive time gaps,
+in the reversed order. Each $B_a$ is self-adjoint.
+Thus these inner products are exactly the stated
+polynomial evaluations. No boost symmetry of the
+Hilbert space has been used.
+\end{proof}
+
+\begin{proof}[Proof of the invariance in Theorem~\ref{all}]
+Let $h_j$ be the largest positive exponent $k$ in
+\eqref{expansion} occurring with nonzero coefficient
+at order $2j$, over all generic positions, symbol
+lists and real spectator tests. Take zero when
+there is none, including $h_0=0$. The functions
+are real on the real angle line, so the largest
+absolute frequency is bounded by this same number.
+By Lemma~\ref{ang} these bounds apply at all strictly
+time-ordered configurations on the two lines
+of Lemma~\ref{boost}.
+
+Suppose $h_j>0$. Take a realizing configuration
+and translate in time so as to split after the
+first $j$ points. It is a matrix entry of the
+first Gram matrix in Lemma~\ref{boost}, by reflecting
+the earlier points into the positive side.
+Translation does not change the coefficients, as
+seen on the real angle line. For words of length $j$
+multiply each of the two matrices by $e^{-h_j\eta}$
+and take $\eta\to+\infty$. Both limiting matrices
+are positive semidefinite. They differ by the
+factor
+\[
+                    e^{-\ii h_j\pi/4}=(-1)^{h_j/4}.
+\]
+The first matrix has a nonzero entry. Thus the
+factor is positive and $h_j$ is a multiple of
+eight.
+
+Now split a realizing configuration after $j-1$
+points and use the first Gram inequality between
+lengths $j-1$ and $j+1$. The square of the matrix
+element has growth exponent $2h_j$, while the
+two squared norms have exponents bounded by
+$h_{j-1}$ and $h_{j+1}$. Consequently
+\begin{equation}\label{rank}
+     2h_j\le h_{j-1}+h_{j+1},\qquad
+     h_j\in 8\mathbb N_0,\qquad
+              0\le h_j\le 2j(D-1)<8j\quad(j\ge1).
+\end{equation}
+The convexity inequality is automatic for $h_j=0$.
+If a first positive $h_j$ existed, its increment
+would be at least eight. All subsequent increments
+would be at least eight, contradicting the fixed
+linear upper bound of slope $2(D-1)<8$.
+All even correlations therefore have only the
+constant angular coefficient. For any odd order,
+split into two ordered words, possibly including
+the empty word. The same Cauchy--Schwarz bound
+with the even correlations gives boundedness as
+$\eta\to+\infty$ and as $\eta\to-\infty$, so its
+Laurent polynomial is constant too.
+
+For a fixed real plane rotation this equality
+holds at almost every real plane configuration,
+using ordered representatives on both sides.
+Pair against plane tests off the ties. Products
+of arbitrary spectator tests separate distributions.
+Thus the equality holds for the full correlations
+almost everywhere away from coincidences, since
+the excluded plane ties have measure zero and the
+functions are locally bounded there off the actual
+coincidences. Every coordinate plane is available.
+Their rotations and an initial reflection give
+the asserted full orthogonal invariance.
+\end{proof}
+
+\subsection{A weaker test involving two parallel lines}\label{two}
+
+The argument also gives a criterion requiring uniform
+control only on a special family of high moments. Retain
+\eqref{nn} with arbitrary finite constants and powers
+depending on $n$. For each frame $v,w$ used in the plane
+argument, each symbol and each real spectator test $h$,
+use two copies of a string of $2n$ such insertions with
+spectator smear $h$. The plane positions are
+\[
+         (2aj,-q),\ (2aj,q),\qquad 1\le j\le 2n ,
+            \qquad 1\le q\le2,\quad q/a\notin\Z .
+\]
+Let $L_{4n}(a,q,h)$ be the resulting correlation.
+The time coordinates are along $v$, the offsets along
+$w$. These values are unambiguous by
+Lemma~\ref{ordered}, since the rotated normal
+$(v+w)/\sqrt2$ separates the positions. They are
+nonnegative by reflection in the spatial midplane.
+Approximating with smooth tests preserves these
+claims.
+
+\begin{corollary}\label{weaker}
+The rotation assertion of Theorem~\ref{all} holds if
+in place of the uniform bound in \eqref{nn} one has
+the fixed-order bounds just specified and, for all
+sufficiently small $a>0$, an admissible $q$ with
+\begin{equation}\label{twoineq}
+         \limsup_{n\to\infty} L_{4n}(a,q,h)^{1/(4n)}
+                                 \le A_h a^{-\sigma}
+\end{equation}
+for some common $0<\sigma<4$. The choice of $q$ may
+depend on $a,h$ and the frame.
+\end{corollary}
+\begin{proof}
+Only the proof of Lemma~\ref{string} needs replacement.
+Use first domain vectors $F$ with all plane spatial
+coordinates greater than $5$, including the vacuum.
+Their span is dense by analyticity of ordered words.
+Indeed a pairing vanishing on this open set of each
+ordering vanishes on the connected ordering domain.
+In $\langle F,B_a^{2n}F\rangle$ the central string
+is at spatial coordinate zero. Both end words are
+at coordinates greater than $5$, since time
+reflection preserves the spatial coordinate.
+Cut with the perpendicular reflection at spatial
+coordinate $q$. Cauchy--Schwarz gives
+\[
+        |\langle F,B_a^{2n} F\rangle|
+                      \le C_F\, L_{4n}(a,q,h)^{1/2}.
+\]
+The norm of the doubled end words here is bounded
+independently of $n$ by the fixed-order bounds.
+Their mutual time separation grows and there is a
+fixed spatial margin at the new cut. If necessary,
+mollify the original words and string, use these
+uniform bounds for the end words and then remove
+the mollifiers. The original time-ordered integral
+and the reflected string integral are continuous
+at the indicated positions. This argument also
+works for finite linear combinations by bounding
+each end-word pair.
+
+Taking powers of two as before and using
+\eqref{twoineq} gives $\|B_a F\|\le A_h a^{-\sigma}
+\|F\|$ on this dense subspace. Symmetry on the
+original domain shows the bounded extension agrees
+there too, by testing against the dense subspace.
+In Sections~\ref{heat}--\ref{convex} use $\sigma$
+in place of $D-1$. The strict slope bound still
+holds, proving the assertion.
+\end{proof}
+
+The order of limits in \eqref{twoineq} permits an
+$a$-dependent prefactor before taking the root.
+The insertions on the two lines use the same symbol
+and same test. There is no demand of uniformity in
+the number of unrelated marks elsewhere.
+
+\section{Sharpness and a dimension-four example}\label{examples}
+
+\begin{proof}[Proof of the endpoint assertion of Theorem~\ref{all}]
+Take the massive free scalar field $\varphi$ with
+covariance $(-\Delta+m^2)^{-1}$, $m>0$. Put
+\[
+        H(p)=\sum_{i=1}^4 p_i^4-\tfrac12(p^2)^2,
+                        \qquad X=H(\partial)\varphi .
+\]
+The polynomial commutes with the listed reflections
+and preserves supports as a differential operator.
+Thus the whole Gaussian hierarchy has the required
+reflection positivities and finite symmetries by
+restriction of the free one. The separated covariance
+$K(x)$ is nonradial. As proved in \texttt{mellin.tex},
+its leading short-distance term is the eighth
+harmonic part of $H^2$ evaluated at $x$, times
+$2^8 8!/(4\pi^2 |x|^{18})$. The harmonic is
+nonzero since $H(1,\ii,0,0)=2$. In particular
+$|K(x)|\le C|x|^{-10}$ globally, using massive
+decay at infinity.
+
+We must check the uniform $C^n$ in \eqref{nn} even
+though there are many Wick pairings. Use the
+nonnegative matrix with zero diagonal and entries
+\[
+                M_{ij}=d_i^5 d_j^5 |K(z_i-z_j)|,\qquad i\ne j .
+\]
+Each row sum is bounded independently of the
+configuration. Indeed $d_j\le|z_i-z_j|$ and
+the four-dimensional balls of radii $d_j/3$
+about $z_j$ are disjoint. Thus
+\[
+   \sum_{j\ne i} M_{ij}
+      \le C d_i^5\sum_{j\ne i}
+                  \frac{d_j^4}{|z_i-z_j|^9}
+      \le C' d_i^5\int_{|u|\ge2d_i/3}|u|^{-9}\dd u
+      \le C'' .
+\]
+The integral comparison uses comparability of
+$|u|$ with $|z_i-z_j|$ on each translated ball.
+Sum over the mate of the first remaining vertex
+in each pairing and iterate the row bound, retaining
+the original distances. This costs at most
+$(C'')^{n/2}$ at even order. Odd correlations vanish.
+Restoring the powers proves \eqref{nn} at $D=5$.
+The endpoint fails even with a gap and clustering.
+\end{proof}
+
+\begin{prop}[A non-Gaussian hierarchy within the bound]\label{maxwell}
+The separated Wick square of the Gaussian Maxwell
+curvature in four dimensions, summed over components
+and any fixed finite number of colors, obeys
+\eqref{nn} with $D=4$.
+\end{prop}
+\begin{proof}
+Use the flat $L^2$ orthogonal projection onto exact
+two-forms for the one-color covariance. Its Fourier
+multiplier is exterior multiplication by the unit
+frequency followed, in the operator product, by
+contraction with that frequency on the right. Thus
+the operator norm is at most one and every covariance
+entry is harmonic off zero, being a second derivative
+of a Laplace kernel there. Use the direct sum for
+several colors.
+
+Replace the curvature at each point $z_i$ by its
+normalized spatial average over the four-dimensional
+ball of radius $d_i/3$. Distinct balls are disjoint.
+The mean value property gives exactly the same
+cross-covariances by averaging twice, leaving all
+separated Wick moments unchanged if each quadratic
+observable is centered using its new variance.
+The normalized averaging functions multiplied by
+$d_i^2$ have disjoint supports and a common finite
+$L^2$ norm. The joint Gaussian vector $G$ of the
+scaled averages thus has covariance of operator
+norm at most a constant $A$, independently of $n$.
+Let $q$ be the number of real components per position.
+For $\lambda=1/(4A)$, increasing $A$ if needed,
+\[
+  \E\prod_i\left||G_i|^2-\E|G_i|^2\right|
+     \le C_q^n \E\exp(\lambda |G|^2)
+     \le C_q^n 2^{nq/2}.
+\]
+The first inequality uses $x+qA\le C_q e^{\lambda x}$
+for $x\ge0$, the second the Gaussian determinant.
+Undoing the weights gives \eqref{nn}. This example
+shows why a direct absolute row sum on kernels
+of order $|x|^{-4}$ is unnecessary.
+\end{proof}
+
+\section{Implications for a Wilson limit}\label{wilson}
+
+Use any compact connected group with a faithful
+unitary Wilson action and the full unprojected
+transfer. If the valid isotropic rectangular
+criterion in \texttt{window.tex} holds at each
+cutoff, take the periodic spatial vacuum limit
+as in Section~1 of \texttt{diagonal.tex} before
+varying the spacing. The skew time closing there
+supplies the $45$ degree reflections as well
+as the axial ones. Alternatively it suffices
+to have these mirrors by another argument.
+Choose real gauge-invariant hypercubic scalar
+insertions with shrinking supports and take joint
+separated limits. For compact positive tests
+every actual support eventually lies on the
+required positive side. Passing the lattice
+quadratic forms to the limit gives the exact
+reflection hypotheses here. The same passage
+works through a family of fixed radii if one
+uses shifted positivity first and then lets
+the radii shrink.
+
+If \eqref{nn} holds for that resulting hierarchy,
+Theorem~\ref{all} gives full rotation invariance.
+This supplies in particular the Pythagorean
+rotation tested in the two all-group audits.
+The ordering, estimates and group of mirrors are
+independent of the presence of a center. There is
+no need in this implication for the law on a
+rotated sparse sublattice to be a Wilson law.
+At fixed positive ball radius the exact positive
+half-space condition used here is unavailable.
+The conclusion concerns the shrinking hierarchy.
+
+A sufficient estimate for \eqref{nn} is a uniform
+bound $C r^{-D}$ on the conditional expectation
+of an insertion given the exterior of a ball of
+radius $r$ about it, at admissible disjoint scales.
+Indeed take radii $d_i/4$ and use the Markov
+factorization of the gauge measure on the
+disjoint interiors. For nearest-neighbor plaquettes
+there is room for the necessary boundary layers
+at sufficiently small mesh on each compact subset
+of the separated configuration space. Each
+conditional insertion is then measurable outside
+all the other interiors and the conditional
+expectations multiply. Uniform bounds pass to
+limits by testing, including with variable
+distances since the right side of \eqref{nn}
+is continuous on compact separated sets. An
+almost sure uniform conditional bound of this
+kind is a strong extra hypothesis. The proof uses
+only \eqref{nn} and leaves open how best to
+establish it for an interacting physical limit.
+
+For the regularity of the limiting distributions,
+on an order-$n$ configuration with minimal pair
+distance $\delta$ capped at one, \eqref{nn} implies
+$|S_n|\le C^n\delta^{-Dn}$. A Schwartz test flat
+on the diagonals absorbs the singularity by a
+Taylor remainder of integer order $\lceil Dn\rceil$
+toward a nearest pair diagonal. Including a
+Schwartz weight of order $4n+2$ makes the remaining
+integral finite. The required seminorm order
+therefore grows linearly in $n$. This does not
+mean that a Schwartz test in an open ordered
+region must have a uniform positive separation
+on its noncompact support.
+
+Nothing in this argument proves a nonzero
+renormalized field, a physical scaling trajectory
+or a uniform positive transfer gap. These are
+independent dynamical requirements.
+
+\section{Independent checks}
+
+The script \texttt{allwordscheck.py} enumerates all
+$6^6$ directed choices in \eqref{graph} at length
+six. The counts for zero through three cycles are
+$16807,27409,2425,15$. It checks the factorization
+after breaking cycles with rational weights, and
+the planar integrals both for a single edge and
+for a mutual pair. A mutual pair has integral of
+order $b^{2-2D}$, so it costs $b^{1-D}$ per vertex
+in this estimate. Further tests include a positive
+off-cone atom that fails the imaginary-space growth
+test, noncommuting finite matrices for the complex
+Gram identity, and a failure when spatial positions
+are also reversed in the initial reflection.
+
+The script checks the frame phases, samples weighted
+pairing sums at orders up to twenty, and compares
+the discrete convexity condition with two relaxations.
+In particular the sequence $8(j-1)_+$ is below $8j$
+for every $j\ge1$, yet satisfies convexity and
+divisibility. One needs a fixed slope margin in the
+argument of \eqref{rank}. \texttt{AngularRank.lean}
+checks the all-order discrete implication, the
+two-frame sign test, the tilted heat inequality
+and this last obstruction. The analytic reconstruction
+of the cone and the correlation estimates are
+paper proofs.
+
+\end{document}
