@@ -58,16 +58,16 @@ Detailed catalog and public entry-point map for `TruthMines/Core/NumberTheory/`.
 | [TotallyPadic/Frobenius.lean](TotallyPadic/Frobenius.lean) | MIT | Prime norm and iterated Frobenius vanishing congruences for $\mathbb{Q}_p$-linear relations inside `PadicAlgCl p` |
 | [TotallyPadic/Hensel.lean](TotallyPadic/Hensel.lean) | MIT | Hensel residue lifting for the Petsche–Stacy fiber polynomial $X^p - X - pb$ |
 | [TotallyPadic/Local.lean](TotallyPadic/Local.lean) | MIT | Single-point local Weil height, non-archimedean Frobenius gain and relative height lower bound, and $p$-adic chordal metric with power amplification |
+| [ExplicitPrimeBounds/ChebyshevEffective.lean](ExplicitPrimeBounds/ChebyshevEffective.lean) | MIT | Explicit Chebyshev $\psi(x)$ and $\theta(x)$ bounds (`chebyshev_psi_ge`, `chebyshev_psi_le`, `chebyshev_theta_error_bounds`, `sum_primes_Ioc_eq_theta_sub`) |
 
 ---
 
 ## Public Entry-Point Map for Large Adapted Upstream Libraries (Apache-2.0)
 
-The nine subtrees below adapt upstream Lean number-theory libraries (see [../NOTICE](../NOTICE) for full attributions, revisions, and license boundaries; `Arith/` also contains a small number of MIT extension modules). Rather than scanning internal proof files, import directly from these public entry points:
+The eight subtrees below adapt upstream Lean number-theory libraries (see [../NOTICE](../NOTICE) for full attributions, revisions, and license boundaries; `Arith/` also contains a small number of MIT extension modules). Rather than scanning internal proof files, import directly from these public entry points:
 
 | Subtree | Primary Importable Entry Points & Headline Results |
 | --- | --- |
-| **ExplicitPrimeBounds/** | [ExplicitPrimeBounds/ChebyshevEffective.lean](ExplicitPrimeBounds/ChebyshevEffective.lean) — explicit Chebyshev $\psi(x)$ and $\theta(x)$ bounds (`chebyshev_psi_ge`, `chebyshev_psi_le`, `chebyshev_theta_error_bounds`, `sum_primes_Ioc_eq_theta_sub`) |
 | **Sieve/** (mixed; BetaSieve/ is MIT) | [Sieve/DivisorHarmonicBounds.lean](Sieve/DivisorHarmonicBounds.lean) (`log_add_one_le_sum_inv`, `sum_pow_cardDistinctFactors_le_self_mul_log_pow`); [Sieve/SelbergLinearForms.lean](Sieve/SelbergLinearForms.lean) (`siftedSum_le_div_selbergSum_add`, `linearFormSolutionCount_mul_of_coprime`) |
 | **Approximation/** | [Approximation/Weak.lean](Approximation/Weak.lean) — weak approximation over global fields (`weak_approximation`) |
 | **SingleFold/** | [SingleFold/Main.lean](SingleFold/Main.lean) (`recursively_enumerable_sf`, `main`), plus reusable interfaces `DescentMap.lean`, `QuadraticHeight.lean`, `Rank.lean`, `CounterMachine.lean`, `RecursiveEnumeration.lean` |

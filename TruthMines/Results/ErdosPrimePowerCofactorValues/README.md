@@ -4,9 +4,8 @@ Pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard axioms 
 $$w_1(n) \;=\; \sum_{p^{\alpha_p} \parallel n} \frac{n}{p^{\alpha_p}} \quad (n \ge 1,\; w_1(1) = 0), \qquad V(x) \;=\; \bigl|\{w_1(n) : 1 \le n \le x\}\bigr|$$
 (Erdős, *Congress. Numer.* XXVII (1980), 3–21; Guy, *Unsolved Problems in Number Theory*, Problem B41; OEIS `A028236`, `A066504`; John M. Campbell, `arXiv:2611.07617v1`, Nov 5, 2026).
 
-This package also serves as the direct downstream consumer of three reusable pure-Mathlib Apache-2.0 sieve and effective prime-counting modules adapted into `TruthMines/Core/NumberTheory/` (`TruthMines/Core/NOTICE`):
+This package also serves as the direct downstream consumer of two reusable pure-Mathlib Apache-2.0 sieve modules adapted into `TruthMines/Core/NumberTheory/` (`TruthMines/Core/NOTICE`):
 - `TruthMines/Core/NumberTheory/Sieve/DivisorHarmonicBounds.lean` (adapted from `AlexKontorovich/PrimeNumberTheoremAnd`, commit `471f10c816`)
-- `TruthMines/Core/NumberTheory/ExplicitPrimeBounds/ChebyshevEffective.lean` (adapted from `google-deepmind/formal-papers` / `PaperLib`, commit `6fbdced1be`)
 - `TruthMines/Core/NumberTheory/Sieve/SelbergLinearForms.lean` (adapted from `google-deepmind/formal-papers` / `PaperLib`, commit `6fbdced1be`, extended with parametric single-form and two-linear-form Selberg $\Lambda^2$ bounds `linearFormsPrimeCount_one_le_of_cutoff` and `twoLinearFormsPrimeCount_le`)
 
 ## Main Results
