@@ -1,0 +1,585 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={A gap on every transverse torus and a test using center twists}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily TRANSVERSE COMPACTIFICATION AND CENTER TWISTS}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE III}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}A gap on every transverse torus\\[3pt] and a test using center twists\par}
+\vspace{1.2em}
+\noindent
+We separate two questions about four-dimensional finite-volume spectra.
+Can positive transfer power sums, an exact energy--momentum cone and
+a local mass gap on every fixed transverse two-torus force an
+infinite-volume gap? Can the same spectra accommodate nonnegative
+$\mathbb Z_2$ center twists with only the lowest of four
+nearly degenerate states neutral? The first question has a negative answer in the class below.
+For the second we obtain a quantitative obstruction on a box of sides
+$R,R,R,1$. It survives arbitrary charge assignments and sufficiently
+small errors in the unmarked spectrum.
+
+\medskip
+\noindent
+The test model is a sum over spin structures of free massless Dirac
+determinants. Its time readings are ordinary traces projected to even
+fermion parity. The local observables used in the infinite-volume
+comparisons are even fields in a specified vacuum sector. It has a
+second, nearly degenerate state on long thin boxes and an exact
+degeneracy on an oblique spatial torus. We prove both features below.
+They limit exactly what can be concluded from this example. It
+is neither a construction nor a counterexample for Yang--Mills theory.
+
+\section{A necessary condition on Wilson spectra}
+First consider an arbitrary transfer with nonnegative eigenvalues
+and labels in $G=(\mathbb F_2)^3$, including multiplicities.
+At any one time let $w_i\ge0$ denote its heat weights, normalized
+by the largest one. Write $e_i\in G$ for the labels. The essential
+condition on the traces is
+\begin{equation}\label{twist}
+       Y(b)=\sum_i(-1)^{b\cdot e_i}w_i\ge0
+                   \qquad(b\in G).
+\end{equation}
+We assume the sum is finite or absolutely convergent. For the ordinary
+$\mathrm{SU}(2)$ Wilson transfer this is the condition from electric
+sheet symmetries. On a spatial slice flip the sign of the links
+crossing a chosen cut normal to any one of the three axes. Each
+spatial plaquette is invariant. Applying the same flip to both ends
+of the transfer also preserves each temporal plaquette factor.
+The three commuting involutions label the sectors and commute with
+gauge projection. In the trace with a product of flips, the closing
+links give a plaquette sign on each corresponding temporal sheet.
+Every modified Boltzmann factor is still real and positive. This
+proves \eqref{twist} for positive integer time with finite heat trace.
+The inequalities pass to any common limit of those normalized traces.
+
+\begin{lemma}\label{twotest}
+If two distinct eigenstates with weights $u,v$ both have nonzero
+electric labels, then
+\begin{equation}\label{pair}
+                    u+v\le\sum_{\text{all other }i} w_i .
+\end{equation}
+In particular if the four listed weights are $1,a,a,b$ and
+the remaining untwisted weight is at most $\eta$, then
+$2a>1+b+\eta$ forces at least one of the two middle states
+to be neutral.
+\end{lemma}
+\begin{proof}
+Two nonzero characters can be made negative together. If their
+labels agree, solve just one nonzero linear equation over $\mathbb F_2$.
+If they differ, the two equations are independent. Use this twist
+in \eqref{twist} and bound all other signed terms by their
+untwisted weights. The same argument does not flip three labels
+summing to zero.
+\end{proof}
+
+The indices in the lemma need not have distinct energies. In the
+presence of a neutral ground the conclusion gives a lower bound
+$1+a$ on the entire neutral trace. If the four weights change by
+at most $\delta$ each, it is enough that $2a-1-b>\eta+4\delta$.
+The finite choice of twist and the signed inequalities are proved
+in \texttt{TwistTest.lean}. In particular the omitted levels may
+have \emph{any} labels. The term $\eta$ covers their full trace.
+
+\section{A sum with positive transfer in every direction}
+Take $N\in\mathbb N$, $N\ge1$, massless complex four-component
+Dirac fields. For a nonsingular real matrix $F$ with four period
+columns write $V_4=|\det F|$. Each spin structure is encoded by
+$\alpha\in(\mathbb F_2)^4$ with 1 denoting an antiperiodic boundary
+condition. Fix the flat infinite-volume subtraction by setting
+\begin{align}
+   \log D_\alpha(F)
+   &=-2N\int_0^\infty\left[
+      \sum_{n\in\mathbb Z^4}e^{-s\abs{2\pi F^{-T}(n+\alpha/2)}^2}
+           -\frac{V_4}{(4\pi s)^2}\right]\frac{\dd s}{s},
+                 \label{defD}\\
+     Z(F)&=\tfrac12\sum_\alpha D_\alpha(F).\label{defZ}
+\end{align}
+We put $D_0=0$ because of its zero modes. The other integrals
+converge at zero by Poisson summation and at infinity by the spectral
+gap of the shifted Laplacian. The coefficient $2N$ counts the
+powers of the scalar determinant in the free Dirac determinant.
+This construction is invariant under orthogonal changes of frame
+and, after summing, under all integral unimodular changes of period
+basis. Indeed, for a change $F\mapsto FU$ the relabeled bit vector
+is $U^T\alpha$.
+
+Take three spatial periods in a hyperplane with frame $L$,
+$V=|\det L|$, and close Euclidean time by a vector $(w,t)$ with
+$t>0$. Let $b\in(\mathbb F_2)^3$ be the spatial bits and $\tau$ the
+time bit. Put
+\[
+ \Lambda_b^*=2\pi L^{-T}(\mathbb Z^3+b/2),\qquad
+ E_b(L)=\frac{2NV}{\pi^2}\sum_{m\in\mathbb Z^3\setminus\{0\}}
+                   \frac{(-1)^{b\cdot m}}{|Lm|^4}.
+\]
+The sum for $E_b$ is absolutely convergent. Its normalization on
+rectangular tori agrees with the usual fermionic Casimir energy
+\cite[Eq.\ (43)]{casimir}.
+
+\begin{prop}\label{prod}
+In any such slicing,
+\begin{equation}\label{product}
+ D_{b,\tau}(F)=e^{-t E_b(L)}
+ \prod_{k\in\Lambda_b^*}
+       (1-(-1)^\tau e^{-t|k|+\ii k\cdot w})^{4N}.
+\end{equation}
+Thus $Z$ is the heat trace of eight even Fock sectors, with a
+translation by $w$. The operator at $w=0$ has nonnegative eigenvalues
+at every positive time. The joint multiplicities are integers,
+the momenta are in $2\pi L^{-T}\mathbb Z^3$ and, with
+$E_*=\min_b E_b(L)$, every energy and momentum satisfy
+\[
+                         E-E_*\ \ge\ |P|.
+\]
+\end{prop}
+\begin{proof}
+First multiply the entire subtracted integrand in \eqref{defD}
+by $e^{-\epsilon^2s}$, with $\epsilon>0$. For each $k$ the time
+frequencies are $(2\pi(n+\tau/2)-k\cdot w)/t$. Poisson summation
+in $n$ gives a factor $t/\sqrt{4\pi s}$ times the winding sum with
+terms $e^{-j^2t^2/(4s)}(-1)^{j\tau}e^{\ii j k\cdot w}$. The zero
+winding minus the subtraction, after spatial Poisson summation,
+contributes $-t E_b$ in the limit. Here we used
+\[
+ \int_0^\infty s^{-3}e^{-a^2/(4s)}\dd s=16/a^4,\quad
+ \int_0^\infty s^{-3/2}e^{-a^2/(4s)-q^2s}\dd s
+       =(2\sqrt{\pi}/a)e^{-a q}
+   \quad(a>0,\ q\ge0).
+\]
+In the nonzero windings use the second integral with $a=|j|t$ and
+$q=\sqrt{|k|^2+\epsilon^2}$. Pair the two signs of $j$ using symmetry
+under $k\mapsto-k$. The logarithmic series gives \eqref{product}
+with $q$ replacing $|k|$ in the product. At fixed $\epsilon$ all
+these sums after subtraction converge absolutely. In removing
+$\epsilon$ use the absolutely summable $|Lm|^{-4}$ majorant, and
+isolate $k=0$ before passing to the limit in the product. The fully
+periodic factor vanishes as required.
+
+The two temporal choices implement the ordinary trace and the
+trace signed by $(-1)^{\#\text{ particles}}$. Averaging selects
+even particle count in each spatial sector. This includes the
+finite exterior algebra of the zero modes at $b=0$. Products for
+$k$ and $-k$ are conjugate. The weights of a configuration are
+$e^{-t(E_b+\sum|k|)}e^{\ii w\cdot\sum k}$ with momenta repeated
+according to occupation. Even count removes the half shift from
+the total momentum, and the triangle inequality gives the cone.
+\end{proof}
+
+\paragraph{Rigidity within constant spin sums.}
+One might try to delete a few spatial vacua. Consider instead
+$\sum_\alpha c_\alpha D_\alpha$ with fixed scalar coefficients,
+and require integral spatial momenta in the trace along each of
+the four coordinate directions. For fixed time direction and
+$b\ne0$, the odd occupations have momentum in the nontrivial
+coset $b/2$ in reciprocal units. No other sector or even state
+contributes to this coset. Its coefficient is $c_{b,1}-c_{b,0}$
+times an ordinary odd trace that is strictly positive at $w=0$.
+Equivalently, project under $w\mapsto w+Lh$ by the finite Fourier
+transform in $h\bmod2$. Hence $c_{b,1}=c_{b,0}$. The 28 resulting
+equations identify coefficients along the edges of the four-cube
+with its origin deleted. This graph is connected by paths to
+$(1,1,1,1)$. All nonvanishing determinants therefore have the
+same coefficient. A simple rectangular ground fixes it to $1/2$,
+as we next verify.
+
+\section{Ground multiplicity depends on shape}
+Write $\theta_d(u)=\sum_{n\in\mathbb Z}(-1)^{dn}e^{-u n^2}$
+for $u>0$. Then $\theta_0>\theta_1>0$ by the odd terms and
+Poisson summation. Using
+\[
+           |Lm|^{-4}=\int_0^\infty v\,e^{-v|Lm|^2}\dd v
+\]
+shows that for an orthogonal frame the unique minimizing spin
+choice is $b=(1,1,1)$. Indeed, at each $v$ the signed theta
+sum including zero factors into three strictly positive factors.
+The minimizing sector has no zero mode, so its ground multiplicity
+is one.
+
+\begin{prop}\label{three}
+For columns $(1,-1,0),(1,0,-1),(1,1,1)$ the ground multiplicity
+of \eqref{defZ} is exactly three. At every time,
+\[
+                       \frac{Z(t)^2}{Z(2t)}\ \ge\ 3
+\]
+where $w=0$ and the spatial frame is held fixed.
+\end{prop}
+\begin{proof}
+The Gram matrix is the orthogonal sum of
+$\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$
+and $(3)$. The order-six integral isometry of the first factor
+$\left(\begin{smallmatrix}0&-1\\1&1\end{smallmatrix}\right)$
+permutes the three nonzero two-bit characters cyclically by
+transpose. At every $v$ the associated theta sums are positive
+by Poisson summation and strictly smaller than the trivial one
+by direct comparison. The last bit must equal 1. Thus $011,101,111$
+minimize and no other spin choice does. All three have only the
+empty vacuum at their bottom. Finally, if $\lambda$ is the top
+heat weight, then $Z(2t)\le\lambda Z(t)$ and $Z(t)\ge3\lambda$.
+\end{proof}
+
+There is a related restriction on analytic charge assignments.
+Assume one is given real analytic spectral determinants
+$d_e(K,z)$ for a finite set of charges $e$, with $K=L^TL$ varying
+over the full positive cone. Their zeros in $z$ count the levels
+$z=e^E$ with multiplicities, and their product counts precisely
+the spectrum of \eqref{defZ} at unit time. Assume that every simple
+ground is neutral. Then for every $b\ne0$, the neutral determinant
+must vanish at $e^{E_b(K)}$ for \emph{every} $K$. To see this, $E_b$
+is real analytic on this cone by locally uniform absolute convergence
+in a complex neighborhood of each positive form. Any $b\ne0$ can
+be sent to $111$ by an integral unimodular change of basis. Hence
+it is uniquely minimizing on some nonempty open set, by the strict
+orthogonal comparison in that basis. On this set
+$d_0(K,e^{E_b(K)})=0$, and analytic continuation gives the claim.
+At coincidences there are at least as many neutral copies as
+coincident nonzero spin vacua. Indeed, distinct branches differ on
+an open set where one is uniquely minimizing. They are pairwise
+distinct at generic nearby metrics, so the assertion follows by
+continuity of zeros with multiplicity, or by taking the limits of
+the successive divided differences. This is a conditional statement
+about analytic refinements of a specified spectrum.
+
+\section{Local measurements on a two-torus}
+
+\begin{theorem}\label{local}
+Fix two orthogonal transverse circles of circumferences $D,H>0$.
+On $\R^{1+1}\times T^2_{D,H}$, take the local even theory of the
+free fields with antiperiodic conditions on both circles in the
+vacuum Fock representation. Its energy gap is
+\begin{equation}\label{gapfixed}
+              2\mu,\qquad \mu=\pi\sqrt{D^{-2}+H^{-2}} .
+\end{equation}
+A local scalar bilinear detects that edge. Its decompactification
+has no positive gap. The stress tensor in the four-dimensional
+vacuum has reflected two-point sum at separation $t$
+\begin{equation}\label{diracnorm}
+                  C(t)=18N/(\pi^4t^8).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The one-particle energy at longitudinal momentum $p$ and transverse
+mode $u$ is $\sqrt{p^2+|u|^2}$, where
+\[
+ u\in U_{bc}=2\pi\left(\frac{\mathbb Z+b/2}{D}
+                         \times\frac{\mathbb Z+c/2}{H}\right),
+             \qquad b=c=1 .
+\]
+A nonvacuum state in the even subspace costs at least $2\mu$.
+The normal-ordered scalar $\bar\psi\psi$ creates a particle and
+antiparticle. At opposite spatial momenta the spin sum of squared
+amplitudes is proportional to $\operatorname{tr}(\slashed k\slashed q)
+=4 k\cdot q>0$ for $k,q$ future null and nonzero. Choose opposite
+minimal transverse modes and longitudinal momenta in neighborhoods
+of zero. Local smearing with Fourier transform nonzero at threshold
+then gives weight in every open interval above it. This also proves
+the assertion in the vacuum sector generated by local even fields
+alone. Even fields commute at spacelike separation by the canonical
+anticommutation relations and causal propagation on the cylinder.
+In the four-dimensional vacuum the same argument at arbitrarily
+small opposite momenta proves gaplessness. The decompactification
+of the local free correlators follows from the momentum Riemann
+sums. For example the two-point multiplier $\slashed k/(2|{\bf k}|)$
+is bounded, with only the origin problematic. In smeared Wick
+products of positive-frequency lines, the sum of energies across
+each ordered cut is controlled by the Fourier variables of the
+insertions. The test functions therefore give arbitrarily high
+power decay in the independent line momenta. Truncation followed by
+the same Riemann sum argument gives the even vacuum distributions.
+
+For the normalization use Euclidean matrices
+$\{\gamma_i,\gamma_j\}=2\delta_{ij}$, two-point function
+$S(x)=\gamma\cdot x/(2\pi^2 |x|^4)$ and symmetric stress
+\[
+             T_{ab}=\tfrac14:\bar\psi
+                 (\gamma_a\overleftrightarrow\partial_b+
+                  \gamma_b\overleftrightarrow\partial_a)\psi: .
+\]
+With $J=\mathrm{diag}(1,1,1,-1)$, Wick contraction gives per species
+\[
+  \pi^4 t^8\langle T_{ab}(t e_4)T_{cd}(0)\rangle
+             = J_{ac}J_{bd}+J_{ad}J_{bc}
+                        -\tfrac12\delta_{ab}\delta_{cd}.
+\]
+In detail take $u=t e_4$, $v=-t e_4$. Apply
+$-(\partial_{u_b}+\partial_{v_b})(\partial_{u_d}+\partial_{v_d})/16$
+before restriction to $\operatorname{tr}(\gamma_a S(u)\gamma_c S(v))$,
+then sum over the two independent within-pair symmetrizations without
+averaging. The trace of $\gamma_a\slashed x\gamma_c\slashed y$
+is $4(x_a y_c+y_a x_c-\delta_{ac} x\cdot y)$. Contract $c=a,d=b$
+with $J_{aa}J_{bb}$ and sum to obtain $16+4-2=18$.
+This is also consistent with \cite[Eqs.\ (5.6), (5.16)]{op}.
+Two such species have the stress two-point normalization of one
+free Maxwell field. For example $N=6$ matches three Maxwell fields.
+This tests the leading coefficient alone. The theory has no
+Yang--Mills coupling or its logarithmic running.
+\end{proof}
+
+\paragraph{How the local limit sits inside the full trace.}
+Take the spatial lengths $r,D,H$ and let $a,b,c$ denote the
+respective spin bits. Poisson summation on the two transverse
+coordinates in the nonzero longitudinal windings gives
+\begin{align}
+ E_{abc}&=r e_{bc}+\frac{4N}{\pi}
+   \sum_{u\in U_{bc}}\sum_{j\ge1}(-1)^{a j}
+               \frac{|u|}{j}K_1(jr|u|), \label{ewind}\\
+ e_{bc}&=\frac{2NDH}{\pi^2}
+  \sum_{(m,n)\ne(0,0)}
+        \frac{(-1)^{bm+cn}}{(D^2m^2+H^2n^2)^2}.\nonumber
+\end{align}
+Here $K_1$ is the modified Bessel function, with the contribution
+$|u|K_1(jr|u|)/j$ read as $1/(j^2r)$ at zero. For the integral
+derivation use the spatial zero time winding in \eqref{defD},
+keep transverse Fourier modes and apply
+$\int_0^\infty s^{-2} e^{-h^2/(4s)-q^2s}\dd s=4qK_1(hq)/h$
+at $h=jr$. The zero longitudinal winding gives $r e_{bc}$.
+These sums converge absolutely. In particular $e_{11}$ is uniquely
+minimal by the same theta argument as before. The other transverse
+sectors have an energy cost at least $c_0 r$ for some $c_0>0$ for
+large $r$, since the remainders in \eqref{ewind} are $O(1/r)$.
+
+For the two remaining vacua,
+\begin{equation}\label{pairslab}
+        E_{011}-E_{111}
+           \sim \frac{32N}{\pi}
+               \sqrt{\frac{\pi\mu}{2r}} e^{-\mu r}.
+\end{equation}
+Only odd $j$ survive subtraction, and $j=1$ has four minimal
+modes. The asymptotic $K_1(x)\sim\sqrt{\pi/(2x)}e^{-x}$ gives
+the formula, the next larger $j|u|$ being strictly separated.
+The rest after the first term is exponentially small relative to
+that term with its exact Bessel factor, by absolute convergence
+at any fixed $r>0$.
+
+At $t=\lambda r$ with any fixed $\lambda>0$, $w=0$, the normalized
+trace $e^{t E_*}Z$ tends to \emph{two}. Indeed, the two empty
+states have limiting relative weights one. In the $11$ transverse
+sectors the one-particle trace at $t\ge2$ is bounded by
+$e^{-t\mu/2}$ times the time-one trace, which is $O(1+r)$ by
+geometric summation in the three momentum coordinates. The full
+occupation product is bounded by the exponential of the
+one-particle trace. The other sectors have at most $O(1+r)$ in
+that exponent even if zero modes occur, dominated by the
+$e^{-t c_0 r}$ suppression. Local even insertions never change
+the spin sector. Sending $r$ to infinity in the unique finite-box
+ground selects exactly the transverse vacuum used in
+Theorem~\ref{local}. The second vacuum in \eqref{pairslab} does
+not appear in that local Hilbert space.
+
+This example rules out a deduction based only on the cone,
+the positive heat traces above, the leading free stress
+coefficient and a local gap at every fixed transverse size.
+A uniform lower bound on the cost per unit length for \emph{all}
+other labels would fail here if the two choices in
+\eqref{pairslab} had distinct labels. A uniform single-state
+trace bound also fails. Those stronger hypotheses are separate.
+
+\section{A quantitative twist obstruction on a rectangular box}
+The small splitting in \eqref{pairslab} alone would allow a
+nontrivial charge for the second vacuum. Two long spatial
+directions give a more sensitive test, since a winding using
+\emph{both} directions may cost less than two separate windings.
+
+\begin{theorem}\label{main}
+Let the spatial box have sides $(R,R,1)$, take $t=R$, $w=0$,
+and suppose $R\ge32$ and $1\le N\le e^{R/2}$. Among the normalized
+heat weights of \eqref{defZ}, the four empty states with last
+spin bit one give $1,a,a,b$ in the order $111,011,101,001$.
+Write $\eta$ for the entire remaining heat weight. Then
+\[
+             2a-1-b\ \ge\ 3 B,\qquad 0\le\eta<B/100,
+             \qquad B\ge N\pi R e^{-3\pi R/2}.
+\]
+Here $B$ is the diagonal winding sum in \eqref{AB}. Under
+\eqref{twist} at least one of the middle two states must be
+neutral. If the ground is neutral, a one-to-one identification
+of the eight spatial vacuum choices with the eight electric
+characters is impossible.
+\end{theorem}
+
+\begin{proof}
+Set $x=\pi R$ and define
+\begin{align*}
+ W_c(\rho)&=\rho^{-3}\sum_{k\in\mathbb Z}
+       (1+x|2k+c|\rho)e^{-x|2k+c|\rho},\\
+ e_c&=\frac{2N}{\pi^2}\sum_{k\ne0}(-1)^{kc} k^{-4}.
+\end{align*}
+For $s\in(\mathbb F_2)^2$ and last bit $c$,
+\begin{equation}\label{Renergy}
+ R E_{sc}=R^3 e_c+\frac{N}{\pi}\!
+       \sum_{m\in\mathbb Z^2\setminus\{0\}}(-1)^{s\cdot m}W_c(|m|).
+\end{equation}
+The first term is the pair of zero long windings. For the rest
+keep Fourier modes on the short circle. The needed identity
+\[
+ \int_0^\infty s^{-5/2}e^{-h^2/(4s)-q^2s}\dd s
+              =4\sqrt\pi h^{-3}(1+h q)e^{-h q}
+\]
+follows by differentiation of the second integral in the proof
+of Proposition~\ref{prod}. This gives \eqref{Renergy} with
+$h=R|m|$ and $q=\pi|2k+c|$.
+
+Use parity classes of the long windings and put
+\begin{equation}\label{AB}
+      A=\frac N\pi\sum_{m\equiv(1,0)\bmod2} W_1(|m|),\qquad
+      B=\frac N\pi\sum_{m\equiv(1,1)\bmod2} W_1(|m|).
+\end{equation}
+The $(0,1)$ class also has sum $A$. The $(0,0)$ class cancels in
+the differences at fixed $c$. Changing signs in \eqref{Renergy}
+therefore gives
+\begin{equation}\label{ab}
+  a=e^{-2(A-B)},\qquad b=e^{-4A},\qquad A>B>0.
+\end{equation}
+The strict inequality follows from uniqueness of the rectangular
+ground. The exact imbalance, before including any other states, is
+\[
+               2a-1-b=2e^{-2A}\big(e^{2B}-\cosh(2A)\big).
+\]
+
+\paragraph{Size and sign.}
+For $\rho\ge1$, summing odd modes geometrically gives
+$W_1(\rho)\le4(1+x\rho)e^{-x\rho}/\rho^3$.
+Indeed for $q=e^{-x\rho}$ the two geometric factors multiplying
+$2q$ and $2x\rho q$ are $1/(1-q^2)$ and $(1+q^2)/(1-q^2)^2$,
+both at most 2. The max-norm shell of radius $k\ge1$ contains
+$8k$ points. Bounding by the radius $k$ on that shell gives
+$\sum_{m\ne0}W_1(|m|)\le40(1+x)e^{-x}$. The four diagonal vectors
+with both short frequencies $\pm\pi$ give
+$B\ge(2\sqrt{2}N/\pi)(1+\sqrt{2}x)e^{-\sqrt{2}x}$.
+Consequently
+\[
+  A\le20 Nx e^{-x},\qquad B\ge Nx e^{-3x/2},\qquad
+  A\le80 R e^{-R},\qquad A^2/B\le1600 R e^{-R}.
+\]
+In particular $A\le1/20$ and $A^2\le B/100$. Since
+$\cosh y\le1+y^2$ for $0\le y\le1/2$, the imbalance is at least
+$2(9/10)(2B-4A^2)\ge3B$. This last comparison is also checked
+in \texttt{TwistTest.lean}.
+
+\paragraph{Excitations with last bit one.}
+The one-particle sum $z=4N\sum_{p} e^{-R|p|}$ in any such sector
+obeys $z\le120 N R^2 e^{-x}$. In fact
+$e^{-R|p|}\le e^{-x}e^\pi e^{-|p|}$, with $e^\pi<25$.
+Use $|p|\ge\sum_i|p_i|/2$. Each long sum is bounded by
+$\coth(\pi/(2R))\le1+2R/\pi\le R$, and the short sum
+$2e^{-\pi/2}/(1-e^{-\pi})$ is at most one. For the shifted
+long sum use $1/\sinh u\le\coth u$. Now $z\le1/2$. The total
+even occupation weight excluding the empty state is at most
+$\cosh z-1\le z^2$, by expansion in occupation number with the
+factorial bound on elementary symmetric functions. Each vacuum
+weight is at most one. In units of $B$ the total omitted here is
+bounded by
+\[
+                    4(120 N R^2 e^{-x})^2/B
+                         \le 19200 R^3 e^{-R}.
+\]
+
+\paragraph{All states with last bit zero.}
+The short-circle contribution gives
+$e_0-e_1=\pi^2 N/12$, by summing the odd reciprocal fourth powers.
+Here $W_0(\rho)\le2/\rho^3$ for $\rho\ge1$. To check it, with
+$y=x\rho\ge3$ the nonconstant part of $\rho^3 W_0$ is
+$2\sum_{j\ge1}(1+2jy)e^{-2jy}$, decreasing and at most one at 3.
+Shell summation bounds the absolute correction in \eqref{Renergy}
+by $16N\zeta(2)/\pi<11 N$ for $c=0$, and by $N$ for $c=1$.
+The entire occupation product for $c=0$ is at most $e^{8N}$, since
+its one-particle sum is bounded by $4N\coth(\pi/2)^3<8N$, including
+the possible zero modes. Thus the last four sectors contribute at
+most $4\exp[-N(3R^3/4-20)]$. Dividing by $B\ge3NR e^{-5R}$ gives
+at most $4 e^{-R}/(3R)$ because $3R^3/4-20-5R\ge R$.
+
+Together the two bounds give $\eta/B<1/100$. All the endpoint
+checks above reduce to $R=32$ for $R^j e^{-R}$ with $j\le3$,
+where $e>8/3$ suffices. Apply Lemma~\ref{twotest}.
+\end{proof}
+
+The gap between the two sides of the test is small on this
+normalization. For example, at $N=6$ and $R=32$ the approximate
+values are
+\[
+    A=1.69674\cdot10^{-41},\qquad B=1.39245\cdot10^{-59},
+    \qquad 2a-1-b=5.56980\cdot10^{-59}.
+\]
+Direct subtraction of the four weights in binary64 gives zero.
+The theorem controls the sign by comparing winding lengths and
+bounding the entire tail. For this purpose the use of a common
+normalization and control of \emph{absolute} errors are essential.
+
+\section{Verification and scope}
+The companion \texttt{spincheck.py} runs without input files under
+Python with NumPy, SciPy, SymPy and mpmath. It checks the following
+independent consequences.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+ \item The 28 linear constraints have rank 14, and an exhaustive
+       test of 3,136 four-state labelings verifies the pair inequality
+       on an exact unbalanced example. A dependent triple is a
+       negative control.
+ \item A heat integral split into direct and reciprocal lattice
+       sums agrees with the occupation product in 180 comparisons
+       of log determinants, including shears and changes of time.
+       The measured maximum absolute difference is below $10^{-12}$.
+       The three oblique ground states and the cubic minimum are
+       compared separately.
+ \item All 256 stress components are checked over the rationals.
+       Four longitudinal splittings compare \eqref{ewind} to
+       independent heat sums. At aspect ratio three a fixed short
+       reciprocal cutoff misses the splitting by more than $0.1\%$.
+       The script retains this failed-cutoff test.
+ \item Rational majorants verify the endpoint bounds in
+       Theorem~\ref{main}. A 120-digit numerical comparison of the
+       winding formulas checks the cancellation at $R=32$.
+\end{itemize}
+The numerical truncations in these cross-checks are illustrative.
+The estimates in the proof apply to the infinite sums. The Lean
+file covers the charge and real-variable inequalities only. The
+local example supplies no uniform estimate for an interacting
+Wilson transfer. In particular the twist test constrains which
+states are neutral, while it leaves their energy and the amount
+of additional neutral heat undetermined.
+
+\begin{thebibliography}{2}\small
+\bibitem{casimir} S.~Bellucci and A.~A.~Saharian,
+\emph{Fermionic Casimir densities in toroidally compactified spacetimes
+with applications to nanotubes}, Phys.\ Rev.\ D \textbf{79}, 085019
+(2009), \href{https://arxiv.org/abs/0902.3726}{arXiv:0902.3726}.
+\bibitem{op} H.~Osborn and A.~Petkou,
+\emph{Implications of conformal invariance in field theories for
+general dimensions}, Ann.\ Phys.\ \textbf{231}, 311--362 (1994),
+\href{https://arxiv.org/abs/hep-th/9307010}{arXiv:hep-th/9307010}.
+\end{thebibliography}
+\end{document}
