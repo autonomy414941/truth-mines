@@ -1,0 +1,625 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Clock comparison from one asymptotically flat end},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\ang}{\mathrm{ang}}
+\newcommand{\arcosh}{\operatorname{arcosh}}
+\newcommand{\kflat}{k^\flat}
+\newcommand{\spt}{\mathop{\rm supp}}
+\newcommand{\Bo}{\mathop{\Box}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Clock comparison from one\\[3pt] asymptotically flat end\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A sharp leading bound from the initial surface, including cuts\par}
+\medskip
+
+The last initial emitter visible from an event gives a clock without
+assuming an exterior observer who lives forever. We compare its
+reading to \emph{every} proper time from the same end. A mass
+parameter recovers the affine length of the longest last signal,
+including a choice rule at crossings. The estimates use the timelike
+convergence condition in the development only. No property of a
+possible future extension enters.
+
+\section{An estimate independent of the subsequent evolution}
+Use signature $(-,+,+,+)$ and the conventions
+\[
+ R(X,Y)Z=[\nabla_X,\nabla_Y]Z-\nabla_{[X,Y]}Z,\qquad K(X,Y)=-g(\nabla_X n,Y)
+\]
+on a spacelike
+Cauchy surface $S$ with future unit normal $n$. Work in a smooth
+globally hyperbolic spacetime. Assume $\Ric(e,e)\ge0$ for future
+timelike vectors above $S$. On one end, in fixed Cartesian coordinates
+of radius $r$, suppose
+\[
+ h_{ij}-\delta_{ij}=O(r^{-1}),\qquad \partial h=O(r^{-2}),
+ \qquad K=O(r^{-2}).
+\]
+For $p\in I^+(S)$ let $R(p)$ be the largest $r$ in this end on
+$S\cap J^-(p)$, whenever that intersection reaches sufficiently far
+out. It is finite by compactness of the causal past on a Cauchy
+surface. Write $d$ for Lorentzian distance.
+\begin{thm}\label{sharp}
+There is a constant $a>0$ depending only on these end bounds and
+the starting radius of the chart. If $x\in S\cap J^-(p)$ is on
+this end with $r=r(x)>a$, then, writing $R=R(p)$,
+\begin{equation}\label{diam}
+ d(x,p)\ \le\ \sqrt{R^2-r^2}
+        +\frac{2a}{1-a/r}\arcosh(R/r)
+ \ \le\ \left(1+\frac{2a}{r-a}\right)\sqrt{R^2-r^2}.
+\end{equation}
+The leading constant is optimal, including when $R-r$ is small.
+\end{thm}
+In Minkowski space with $S=\{t=0\}$, $p=(R,0)$ one has equality
+with the first term alone. In a vacuum development the interior
+curvature may be large. There is no assumption on the number of
+other ends, the trajectory of the signal, or the cut locus.
+
+\subsection{The index inequality}
+Suppose $x$ is an interior maximum on $S$ of $b(x)+m d(x,p)$
+among causal emitters for some smooth $b$ with $|D b|_h=B>0$
+and $m>0$. A null maximizer is impossible. Take a short first
+piece of a null geodesic and move its starting point in $S$ by
+$\delta$ to the timelike side of the past cone of the other end
+of that piece. Transversality gives length at least $c\sqrt\delta$
+at cost $O(\delta)$, and the remaining piece can be retained.
+A positive maximizing length $L=d(x,p)$ is realized by a geodesic.
+For its unit future tangent $e$, varying the starting point gives
+\[
+ k=m e=E n-B\nu,\qquad E=(m^2+B^2)^{1/2},\qquad
+ \nu=D b/B,\qquad \lambda=L/m .
+\]
+Here and below $D$ on $S$ uses $h$. Write $H=D^2 b+E K$.
+Then
+\begin{equation}\label{index}
+ A:=\tr_{\nu^\perp\cap TS} H+
+           \frac{m^2}{E^2}H(\nu,\nu)\le\frac3{\lambda}.
+\end{equation}
+
+Indeed, use two unit orthogonal directions perpendicular to $\nu$
+and $(m/E)\nu$ as $X_i$ on $S$. Their orthogonal projections
+$P_i=X_i+g(e,X_i)e$ form an orthonormal basis of $e^\perp$.
+For variations with initial curves geodesic in $S$ take normal
+fields $(1-t/L)P_i(t)$ in proper time, with $P_i$ parallel.
+The tangential part joins the missing initial component to zero.
+All such variations can be made timelike for sufficiently small
+parameters. The initial acceleration $-K(X_i,X_i)n$ contributes
+$+E K(X_i,X_i)$ to the second variation of $m$ times length.
+The remaining contribution in the sum is
+\[
+ -3m/L+m\int_0^L(1-t/L)^2\Ric(e,e)\dd t.
+\]
+The varied lengths bound the distance from below with equality at
+the maximizer. Summing the three nonpositive second variations
+proves \eqref{index} even at a cut.
+
+\subsection{The radial barrier}
+Fix $A_*>R$, put $z=r/A_*$ and on $a<r<A_*$ set
+\[
+ \eta=2a/r-a^2/r^2,\qquad
+ u=z+(1-z)\eta,\qquad E_0=(1-u^2)^{-1/2},
+ \qquad D_*(r)=\int_r^{A_*}u E_0\dd r .
+\]
+The integration variable in this formula ranges over the same
+profile. Since $1-u=(1-z)(1-a/r)^2$, the upper end is integrable
+and $D_*\to+\infty$ at the lower end. Take $b=-D_*$ and $m=1$.
+There is an interior maximizing emitter. For its index trace one has
+\begin{equation}\label{taylor}
+ A/E_0=u'+2u/r+O(r^{-2}).
+\end{equation}
+The error is uniform in $A_*,a$ once $a$ is sufficiently large. In
+fact $E/E_0=(1+u^2(|D r|_h^2-1))^{1/2}$, $b'=uE_0$,
+$b''=u'E_0^3$, $|u'|\le 3/r$,
+$\tr_{\ang}D^2r=2/r+O(r^{-2})$ and
+$D^2r(\nu,\nu)=O(r^{-2})$. In the radial term the factor on
+$u'$ is $|D r|_h^2 E_0^2/E^2=1+O(r^{-1})$. Thus large boosts
+do not enlarge the error.
+
+Since $u\ge z$, $D_*\ge\sqrt{A_*^2-r^2}$. The inequality
+$1-\sqrt{1-v}\ge v/2$ yields
+\begin{align*}
+ u'+2u/r-\frac{3}{E_0 D_*}
+ &\ge \frac{2a}{r^2}(1-z)-\frac{\eta}{A_*}
+                 +\frac{3}{A_*}\frac{z\eta}{1+z}\\
+ &=\frac{a}{r^2}\left[2(1-z)
+           +(2-a/r)\frac{z(2z-1)}{1+z}\right]
+ \ \ge\ \frac{a}{2r^2}.
+\end{align*}
+For the last bound replace $2-a/r$ by $2$ on $[0,1/2]$ and by
+$1$ on $[1/2,1]$. Choosing $a$ larger than twice the uniform
+error constant in \eqref{taylor} gives $A>3/D_*$. Consequently
+\eqref{index} forces $L<D_*$ at the maximum. This proves
+$d(x,p)\le D_*(r)$ for every admissible $x$.
+Finally
+\[
+ u E_0 \le \frac{z+2a/(r-a)}{\sqrt{1-z^2}},
+ \qquad
+ \int_r^{A_*}\frac{\dd s}{s\sqrt{1-(s/A_*)^2}}
+      =\arcosh(A_*/r).
+\]
+Integrate, let $A_*\downarrow R$, and use $v\le\sinh v$ for
+$v\ge0$. This proves Theorem~\ref{sharp}.
+
+\section{A family of clocks and its one-sided derivative}
+Take $a$ as above and increase it if necessary. Where $R>4a$ define
+\begin{equation}\label{clock}
+ V(p,q)=\max_{\substack{x\in S\cap J^-(p)\ \text{in this end}\\ r(x)\ge2a}}
+        \{r(x)+\sqrt{2q}\,d(x,p)\},\qquad 0\le q\le q_0 .
+\end{equation}
+The dimensionless parameter is $q=m^2/2$. For $q=0$ every maximizer
+is connected to $p$ by a null geodesic with
+$k=|Dr|_h n-D r$ initially. Indeed any timelike connection
+would allow a larger $r$. The conormal condition follows by
+using the past cone of a nearby point of the null geodesic as an
+inner support of the causal past in $S$. We use this normalization
+when measuring its affine length $\lambda$.
+
+\begin{thm}\label{family}
+For a universal sufficiently small $q_0>0$ the following hold.
+\begin{enumerate}
+\item $R=V(\cdot,0)$, $R\le V\le R\sqrt{1+18q}$, and every
+maximizing emitter satisfies $r\ge(1-36q)R$. For $q>0$ its
+geodesic has $k=m e$ and $d(x,p)=m\lambda$, where
+$\lambda\le18R$. The auxiliary bound $18R$ can be replaced by
+$3/A$ in \eqref{index} with $b=r$.
+\item $V$ is locally Lipschitz and locally semiconvex jointly in
+$(p,q)$ up to $q=0$ in smooth coordinates. Its forward directional
+derivative, along a vector $(Y,h)$ pointing into the parameter
+interval or tangent to it, is
+\begin{equation}\label{directional}
+ \max\{-g(k_{\rm end},Y)+h\lambda\}.
+\end{equation}
+The maximum runs over all maximizing geodesics with the indicated
+normalizations at that point. In particular
+\[
+ \partial_q^+ V(p,0)=\max_{\rm last\ signals}\lambda
+              \ \le\ R\left(1+\frac{2a}{R-a}\right)^2 .
+\]
+\item At every differentiability point in $p$ one has
+$g^{-1}(d_p V,d_p V)=-2q$ and $-\nabla_p V$ is future pointing.
+At fixed $q$ and almost every $p$ the maximizing trajectory is
+unique. In the sense of distributions in $p$,
+\begin{equation}\label{box}
+   \Bo V(\cdot,q)\ge\frac{2}{R}-\frac{C}{R^2},
+   \qquad \Bo=\diver_g\nabla.
+\end{equation}
+At $q>0$ a sharper almost-everywhere lower bound for the density
+of $\Bo V$ is $A/(1-\lambda A/3)$, with positive denominator.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+On $r\ge2a$, Theorem~\ref{sharp} gives $L\le3\sqrt{R^2-r^2}$.
+Maximization of the resulting Euclidean linear functional gives
+the first upper bound. At the optimum
+$R-r\le mL\le3m\sqrt{2R(R-r)}$. This proves the localization,
+and substitution back gives $L\le18mR$. Take $36q_0<1/4$.
+The artificial boundary is inactive. Replacing $3$ by
+$1+2a/((1-36q)R-a)$ at the optimizer and taking the upper
+difference quotient at $0$ gives the claimed sharp affine
+estimate once \eqref{directional} is proved.
+
+\subsection{Compactness of maximizing segments}
+Work locally with $p$ in a compact neighbourhood in $I^+(S)$.
+All segments lie in a single compact causal diamond between compact
+sets. Their initial affine velocities lie in a compact set bounded
+away from zero, also at $q=0$. In the diamond take a smooth
+temporal function $t$. Along future causal affine geodesics, the
+ratio $|k|_{\rm aux}/\dot t$ is bounded, as is
+$|d\log\dot t/dt|$ by the Hessian of $t$ and the same ratio.
+It follows that the affine velocities are bounded above and away
+from zero; affine lengths are bounded above and bounded away from
+zero locally since $S$ is separated from the neighbourhood.
+Smooth geodesic flow now gives subsequential convergence including
+the endpoints. The optimal value is upper semicontinuous by
+compactness and continuity of distance. For lower semicontinuity
+a causal emitter can first be approximated by timelike emitters,
+using the first short segment as in the index argument. In the
+region in question only emitters strictly above $2a$ are needed.
+The same argument gives openness of $R>4a$. Limits of maximizing
+segments are therefore maximizing segments.
+
+\subsection{Smooth supports uniform down to zero mass}
+Partition any one such affine segment into short normal pieces
+with fixed parameter lengths $\ell_i>0$ summing to $\lambda$.
+Perturb $p$ and $q$. Determine the breakpoints successively
+backwards, moving each intermediate one along a fixed timelike
+curve through it. Move the first emitter within $S$ along $\nu$.
+At each step require that the signed squared interval of the
+short geodesic piece equal $-2q\ell_i^2$. Each implicit derivative
+in the moving point is nonzero. Up to a factor it pairs $k$
+with a timelike vector or, on $S$, with $\nu$, where the pairing
+is $-|Dr|_h$. The resulting pieces are future causal for all
+nearby allowed parameters. The function
+\[
+       r(x(p,q))+2q\lambda
+\]
+is a smooth lower support, since the broken path has length
+$\sqrt{2q}\lambda$. For differentiation keep the subdivision and
+$\lambda$ fixed. Summing first variations of the affine energies
+gives
+\[
+ -\lambda\delta q
+     =g(k_{\rm end},\delta p)-g(k_{\rm start},\delta x)
+     =g(k_{\rm end},\delta p)+\delta r .
+\]
+The differential of the support is exactly the expression in
+\eqref{directional}. Compactness gives locally uniform sizes and
+first and second derivative bounds for these supports. To see
+this, use fixed subdivision fractions on a neighbourhood of each
+segment, moving the reference breakpoints with the segment,
+and choose finitely many such neighbourhoods. The smooth
+implicit systems extend through $q=0$ even though their causal
+interpretation only uses $q\ge0$.
+
+The lower supports, applied at both endpoints of a short chord,
+give Lipschitz bounds. Applied at the midpoint they give
+semiconvexity. Applying them at the starting point and then at
+maximizers at the displaced point, and passing to a convergent
+subsequence, proves \eqref{directional}. At differentiability
+in $p$ all terminal velocities agree and the geodesic back to $S$
+is unique. This proves the eikonal assertion as well.
+
+\subsection{The sign at cuts}
+Fix $q>0$. At a point of second differentiability in the sense of
+Alexandrov, differentiation of the eikonal identity gives
+$\nabla^2 V(k,\cdot)=0$ for the absolutely continuous Hessian.
+This follows also from the absolutely continuous part of the BV
+chain rule. In the index argument now vary the far endpoint along
+the spacetime geodesic with initial variation $P_i(L)$ and take
+$c X_i$ at the emitter. The orthogonal field has parallel
+coefficient $c+(1-c)t/L$. For every real $c$ the smooth competing
+length gives
+\[
+ \Bo V\ \ge\ c^2 A-\frac{3(1-c)^2}{\lambda}
+\]
+at the point. Here $A=2/r+O(r^{-2})$ uniformly in $q$,
+so $A>0$ after increasing $a$. Finiteness for every $c$ forces
+$A<3/\lambda$. Maximizing the right-hand side proves the stronger
+density bound.
+
+For clarity the singular part has the same favourable sign. In
+any compact coordinate patch the gradient covector is BV and
+the singular matrix of second derivatives is positive semidefinite
+as a matrix-valued measure by semiconvexity. The BV chain rule
+applied to $g^{ij}V_i V_j=-2q$ annihilates this matrix on the
+vector dual to the precise gradient off jumps and to the mean
+of its two traces on jumps. These vectors are timelike. Indeed
+all covectors are on the same time-oriented mass shell and its
+bounded pieces have timelike convex hull for $q>0$.
+Consequently the Lorentzian trace of the singular matrix is
+nonnegative, by going to a frame with this time axis. This proves
+\eqref{box} using $3R/4\le r\le R$. Finally $V\to R$ locally
+uniformly, so the same distributional inequality holds at zero.
+\end{proof}
+
+\section{The dual construction for a timelike observer tube}
+Here an additional observation setup is \emph{assumed}. Let a
+smooth timelike tube $\mathcal B$ separate an interior from an
+exterior. A time $t$ on the tube has compact closed bounded slabs,
+and the tube times of reachable points are locally bounded below
+for future observations and above for past observations. For
+instance a restriction of a global temporal function suffices for
+the latter two bounds. In the exterior assume $t$ extends with
+$\dd t\ge c_{\rm ext}\dd\tau$ on future causal curves and is
+strictly increasing there. On the tube set
+\[
+ h_B=|d t|_{\mathcal B},\qquad T=-\nabla^{\mathcal B}t/h_B,
+ \qquad I\!I(X,Y)=g(\nabla_X N,Y)
+\]
+with $h_B$ the magnitude of a timelike covector and $N$ the outward
+unit normal. Take $h_B$ bounded above and below by positive constants.
+Measure tensor components in a frame with time axis $T$. Suppose
+for some $b>0$, with $\tr_2$ over the cuts $t=\mathrm{const}$,
+\begin{equation}\label{tube}
+ |I\!I|+|\Hess_{\mathcal B}t|\le C/b,\qquad
+ \tr_2(h_B I\!I-\Hess_{\mathcal B}t)\ge c/b>0 .
+\end{equation}
+Use the timelike convergence condition in the region containing
+the diamonds used for the observations. At interior points in
+$I^-(\mathcal B)$ set
+\[
+ U(p,q)=\inf_{z\in \mathcal B\cap J^+(p)}
+          \{t(z)-\sqrt{2q}\,d(p,z)\},\qquad U_0(p)=U(p,0).
+\]
+\begin{thm}\label{tubeclock}
+For $q\ge0$ small in terms only of the uniform constants, the
+infimum is a minimum,
+\begin{equation}\label{ucomp}
+ 0\le U_0-U\le C_1 qb,\qquad
+ 0\le t(z)-U_0\le C_1 qb
+\end{equation}
+at every optimizer, and $\lambda\le C_1 b$ for the corresponding
+affine lengths. Joint local semiconcavity holds, with directional
+derivative the minimum of $-g(k_{\rm start},Y)-h\lambda$ for a
+variation $(Y,h)$ of $(p,q)$. At the tube
+\[
+ k=h_B T+\sqrt{h_B^2-2q}\,N,\qquad
+ g^{-1}(d_p U,d_p U)=-2q\quad\text{a.e.},\qquad
+ \Bo U\le-c_1/b
+\]
+where the last inequality is distributional. All constants are
+uniform in the arrival time.
+\end{thm}
+
+\begin{proof}
+The earliest arrival exists by compactness and closedness of
+causality. It is null, orthogonal to the cut by varying the
+observation endpoint. The null ray cannot be tangent to the
+tube and orthogonal to the cut. First arrival is from the
+interior, fixing the sign of the normal component.
+
+For positive $q$ choose any $t_0>U_0$ and first replace $t$ by
+$\psi(t)$ on $t<t_0+b$, with
+\[
+ \psi(t)=t\quad(t\le t_0),\qquad \psi'\ge1,\qquad
+ 0\le\psi''/(\psi')^3\le C'/b,\qquad
+ \lim_{t\uparrow t_0+b}\psi(t)=\infty .
+\]
+For example add to the derivative a nondecreasing smooth cutoff
+of $(t-t_0)/b$ times $(1-(t-t_0)/b)^{-1}$ near the upper end,
+starting strictly above zero in the scaled variable. Compactness
+of the finite slab bounds distances on it. A minimum is attained.
+Null connections cannot minimize by the same square-root variation,
+now moving the endpoint to the future on the tube.
+
+With $m=\sqrt{2q}$, the terminal velocity of a minimizing segment
+is $k=m e=\psi' h_B T+c_m N$ with
+$c_m=\sqrt{(\psi'h_B)^2-m^2}$. Stationarity determines the
+tangential projection. The inward sign is impossible, since then
+the last exterior segment starts at an earlier tube contact.
+Truncating there saves at least the increase in $t$, and costs
+at most $m/c_{\rm ext}$ times that increase in length reward.
+Take $m<c_{\rm ext}$. The terminal acceleration of a geodesic of
+the tube in direction $X$ is $-I\!I(X,X)N$, so the boundary form
+for the minimized cost is
+\[
+ H_B=\Hess_{\mathcal B}\psi-c_m I\!I.
+\]
+The two angular unit vectors and $(m/c_m)T$ project onto an
+orthonormal basis of $e^\perp$. The index calculation with
+endpoints interchanged and cost negated gives
+\[
+ 3/\lambda\ \ge\ A_B:=-\tr_2 H_B-\frac{m^2}{c_m^2} H_B(T,T)
+            \ \ge\ c'\psi'/b .
+\]
+Indeed the angular error in replacing $c_m$ by $\psi'h_B$ is
+$O(m^2/(\psi' b))$. The longitudinal term containing $\psi''$
+is at most $C m^2\psi'/b$ by the cutoff bound. The other errors
+obey the same estimate. Thus $mL=m^2\lambda\le C m^2 b$, and
+comparison with the earliest arrival gives $t(z)\le U_0+C m^2 b$.
+Taking $t_0$ larger than this last bound makes the penalty
+inactive. Every later finite candidate is covered by a further
+increase of $t_0$ with the same bound on optimizers. This proves
+global attainment and \eqref{ucomp}.
+
+For compactness near any starting point there is a strictly
+timelike arrival at some bounded time, by moving a point of first
+arrival to its future on the tube. Thus the minimizing segments
+lie in compact diamonds locally. The broken-geodesic construction
+of Theorem~\ref{family} runs forward using $T$ for the terminal
+variation, with $g(k,T)=-h_B$ there. The upper support
+$t(z)-2q\lambda$ has differential
+$-g(k_{\rm start},\delta p)-\lambda\delta q$.
+For fixed positive $q$ the endpoint variations give
+$-\Bo U\ge c^2 A_B-3(1-c)^2/\lambda$ for every $c$ at second
+differentiability points. The sign at cuts follows by applying
+the same BV argument to $-U$. Pass to $q=0$ by \eqref{ucomp}.
+\end{proof}
+
+Time reversal with $t$ replaced by $-t$ gives a past tube clock
+$V_B=\max_z(t(z)+\sqrt{2q}\,d(z,p))$ satisfying $\Bo V_B\ge c_1/b$
+under the analogous assumptions with
+$\tr_2(h_B I\!I+\Hess_{\mathcal B}t)\ge c/b$.
+The initial-end result of Section~1 does not imply existence of
+such a tube. In flat space, for example, the exterior domain
+$r>R_0+t$ supplied by data outside $R_0$ contains no fixed-radius
+observer at arbitrarily late times. A separate exterior theorem
+would be needed to pass from control there to \eqref{tube}.
+
+\section{What survives at a weak exit}
+Let $G$ be the metric in a smooth chart on the development side
+$t<f(y)$ of a Lipschitz first-exit graph. Assume it is continuous
+and nondegenerate through the graph, with both $\partial_t$ and
+$-G^{-1}\dd t$ uniformly future timelike. Work on compactly contained
+smaller boxes. Given a clock $Z(t,y)$ above, write $t=F(v,y)$ where
+$Z(t,y)=v$ and set
+\[
+ W=\sqrt{|\det G|},\qquad
+ J^i[F]=W(-G^{it}+G^{ij}\partial_j F)\big|_{t=F},
+ \qquad A^{ij}=W G^{ij},\qquad B^i=-W G^{it}.
+\]
+The matrix $A$ is uniformly positive definite, since $\partial_t$
+is timelike. In this section all spatial derivatives on a level
+are taken at fixed $v$.
+
+\begin{thm}\label{graph}
+On the open set of levels attained within the strip the graph
+is locally Lipschitz in $(v,y)$, with uniform spatial slope bound.
+For either past clock with $\Bo Z\ge a_Z>0$,
+\begin{equation}\label{flux}
+ \partial_i J^i[F]+\partial_v(2q\,W(F,y) F_v)
+          \le -a_Z(F,y)\,W(F,y) F_v
+\end{equation}
+in distributions. For the future clock with $\Bo Z\le-a_Z$ the
+inequality reverses and the right side changes sign.
+For $q=0$ these are spatial divergence inequalities on almost
+every attained level, including all branch switches there.
+
+Suppose on a common open ball a past and a future null clock
+both tend to $+\infty$ along \emph{every} vertical as $t\uparrow f$.
+Suppose also the graph conormal is null almost everywhere.
+Then
+\begin{equation}\label{limit}
+        \partial_i\big(A^{ij}(f,y) f_j+B^i(f,y)\big)=0
+                  \quad\text{on the ball}.
+\end{equation}
+If $G\in C^0\cap H^1_{\rm loc}$ across the graph then
+$f\in H^{3/2}_{\rm loc}$ and $J[f]\in H^{1/2}_{\rm loc}$.
+No regularity of $G$ of order two on the graph is used.
+\end{thm}
+
+\begin{proof}
+The lower or upper supports above have positive time derivative
+bounded away from zero on compact interior sets by causal
+orientation and compactness of the normalized geodesics. This
+also follows along individual verticals from the directional
+formulas. Inverting gives a locally bi-Lipschitz change of
+variables $(t,y)\leftrightarrow(v,y)$, with $F_v>0$ almost
+everywhere. The causal covector $\dd t-F_i\dd y^i$ bounds the
+spatial slope by the cone bounds. The vector $-\nabla Z$ has
+spatial components $J^i/(WF_v)$ and $v$ component $2q$.
+In the weak divergence formula the density is $WF_v$. This is
+\eqref{flux}. Lipschitz tests pulled back through this change
+are permissible by compactly supported smooth approximation with
+uniform convergence and convergence of first derivatives in
+$L^1$ on interior compact sets. Disintegration for $q=0$ follows
+by testing on countable dense families on rectangles.
+
+On any smaller closed ball each sufficiently large level is
+attained on each vertical by the hypothesis and compactness at
+a lower cut. The graphs increase uniformly to $f$ there. Their
+gradients converge weakly star in $L^\infty$, so the currents
+converge in distributions by continuity of the coefficients.
+Passing to the limit from the two sides proves \eqref{limit}.
+In fact the same argument for a single clock gives a one-sided
+inequality. Nullity is only needed for the following improvement.
+The identity
+\[
+ G^{tt}(F)-2G^{ti}(F)F_i+G^{ij}(F)F_iF_j=0
+\]
+and the corresponding identity for $f$ give strong convergence
+of the gradients in local $L^2$ by uniform ellipticity and hence
+in every finite $L^p$. The signed divergence measures for the
+two null clocks have locally vanishing total variation at large
+levels where the inequalities hold, by their signs and
+\eqref{limit}.
+
+The Sobolev trace on a Lipschitz graph puts $A_f=A(f,\cdot)$
+and $B_f=B(f,\cdot)$ in $H^{1/2}_{\rm loc}$. The continuous
+representatives give these traces. Translate \eqref{limit} by a
+small vector $h$ and subtract. With $\delta_h$ the difference
+operator, test against $\zeta^2\delta_h f$ for an interior cutoff.
+Ellipticity, $D f\in L^\infty$ and $|\delta_h f|\le C|h|$ give
+\[
+  \int\zeta^2|D\delta_h f|^2
+       \le C_\zeta\left(|h|^2+
+          \int_{\supp\zeta}(|\delta_h A_f|^2+|\delta_h B_f|^2)\right).
+\]
+Integrating against $|h|^{-4}\dd h$ in three dimensions proves
+the asserted endpoint without a loss in exponent. Boundedness
+and the difference formula for products give the current estimate.
+\end{proof}
+
+\begin{cor}\label{rate}
+Under the two-clock hypotheses let $F$ be a high null level
+on a fixed larger compact ball $K$ and let
+$d=\sup_K(f-F)$. Then on compact subsets of its interior
+\[
+  \|D F-D f\|_{L^2}=o(\sqrt d),\qquad
+  \|\diver_y J[F]\|_{\mathcal M}=o(\sqrt d)
+\]
+as the level tends to infinity through levels of the indicated
+sign. Here $\mathcal M$ denotes total variation.
+\end{cor}
+\begin{proof}
+The vertical fundamental theorem on almost all lines gives
+$\|A_F-A_f\|_2^2+\|B_F-B_f\|_2^2
+ \le C d\int_{y\in K,\,f-d<t<f}|\partial_tG|^2=o(d)$.
+Subtract the two divergence equations and test with
+$\zeta^2(F-f)$. Local total variation of the right side tends
+to zero by Theorem~\ref{graph}. The resulting bound for the
+squared gradient is $O(d^2)+o(d)$. Testing the divergence
+difference against a fixed cutoff equal to one on a smaller
+compact set and using its sign gives the second estimate.
+\end{proof}
+
+\subsection{Scope}
+A compact strip with a continuous Lorentzian extension permits
+these local measurements on the original smooth side. For the
+future tube clock, if the entire strip can send to the tube and
+the lower arrival times are locally bounded below uniformly near
+the graph, the first arrivals diverge there. Otherwise a sequence
+approaching the graph lies between a fixed compact lower cut and
+a fixed compact slab of the tube, contrary to escape from every
+compact subset of the development. For the past clock an emitter
+in a bounded initial region does not yield such a compact future
+bound. Dense access to remote emitters in every smaller strip
+does not by itself supply the every-vertical hypothesis used in
+Theorem~\ref{graph}. Nor does \eqref{limit} by itself estimate
+the unnormalized frequency at the exit. A bound on the area
+current is weaker than a bound on the entire null second
+fundamental form. These distinctions matter for a generic
+inextendibility argument.
+
+\subsection{Analytic background}
+The variation argument uses classical Lorentzian index comparison.
+For the measure step see L.~Ambrosio, N.~Fusco and D.~Pallara,
+\emph{Functions of Bounded Variation and Free Discontinuity
+Problems} (2000), the BV chain rule, and P.~Cannarsa and
+C.~Sinestrari, \emph{Semiconcave Functions, Hamilton--Jacobi
+Equations, and Optimal Control} (2004), on Alexandrov
+differentiability. The only trace used here is the usual
+$H^1\to H^{1/2}$ trace in a Lipschitz chart.
+\end{document}
