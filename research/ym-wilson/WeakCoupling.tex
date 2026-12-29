@@ -57,6 +57,9 @@ by at most $C/\beta^{3/2}$. We resolve the Coulomb interaction
 at shorter distances too. The individual static force is positive
 up to a fixed multiple of $\sqrt\beta$, and has its Coulomb asymptotic
 on growing separations $a=o(\sqrt\beta)$.
+For periodic limits, if a physical unit is at most
+$O(\beta\log\beta)$ links, then subtracting the leading perimeter
+term leaves a cost tending to zero at every fixed rectangle.
 A separate finite-volume estimate is
 $1-W(a,t)\le C(a+t)/\beta$. We use a complex Gaussian kernel identity,
 a bound on joint exponential moments for parallel copies of loops,
@@ -158,6 +161,8 @@ and then through a long cylinder. Sections~\ref{sec:arms} and
 \ref{sec:trial} give the trial current, and Section~\ref{sec:finish}
 compares spectral supports. Sections~\ref{sec:dipole} and
 \ref{sec:force} resolve the distance-dependent term and the force.
+Sections~\ref{sec:perimeter} and \ref{sec:slow} give the full
+leading perimeter term and the restriction on continuum scaling.
 The polynomial kernel lemmas and the one-step Haar inequality are
 also treated in the companion file \texttt{GaussianKernel.lean}.
 The estimates for the paths, columns and energies in this paper
@@ -1645,6 +1650,283 @@ physical length along an exponentially small lattice spacing.
 Positivity on a growing but bounded interval for each fixed
 $\beta$ cannot be passed to $a=\infty$ at that $\beta$.
 
+
+\section{Perimeter asymptotics of the actual rectangles}\label{sec:perimeter}
+
+Estimating $V$ alone does not identify the boundary factors of a
+rectangle. We now determine the leading term of $-\log W$ in a
+growing range, including loops of bounded aspect ratio.
+
+\begin{theorem}[Perimeter term]\label{thm:perimeter}
+For constants $C,c>0$, all sufficiently large $\beta$, and
+$1\le a\le t$, $a\le c\beta\log\beta$, we have in every periodic limit
+\begin{equation}\label{eq:permain}
+  \left|-\log W(a,t)- E_0(a+t)\right|
+      \le C e^{C a/\beta} a^{-1/6}\frac{a+t}{\beta}.
+\end{equation}
+The same assertion holds with the roles of the sides exchanged.
+The constant $c$ may be chosen so that the factor
+$e^{C a/\beta}a^{-1/6}$ is $O(a^{-1/12})$ throughout the range.
+In particular for $a\to\infty$ in this range, with no upper restriction
+on the longer side, $\beta(-\log W(a,t))/(a+t)\to N\cas G_0$.
+\end{theorem}
+
+The proof needs two different transfers, first one perpendicular to
+a family of thin paths to identify their mutual overlaps, and then
+one across the original rectangle to use a trial connector. We work
+in a fixed periodic limit at each $\beta$.
+
+\subsection{Quantitative variants of the end estimates}
+
+Here are details on extending the earlier estimates, including the
+dependence on the maximum walk length. For a signed or unsigned family
+of walks of lengths at most $C n$ with a fixed bound on multiplicity,
+the proof of \eqref{eq:b4} bounds the part of order at least two by
+\begin{equation}\label{eq:longpair}
+          \frac{C e^{C n/\beta}}{\beta^2}
+                           \int m^2\,d|\nu|\,d|\nu|,
+\end{equation}
+since the binomial sum from order two is bounded by
+$C e^{C m/\beta}m^2/\beta^2$. No constant in this version depends
+on $n/\beta$. The geometric comparisons below always use
+\eqref{eq:per} for the individual rectangles, which holds even when
+its right side exceeds one.
+
+For two arbitrary endpoints of $\ell^\infty$ separation $d$ and radius
+$4\le R\le\sqrt\beta$, $20R\le d$, the proof of
+Proposition~\ref{prop:lower} gives, for every local connector between them,
+spectral support in
+\begin{equation}\label{eq:largecap}
+     [0,\Lambda_R],\qquad
+     \Lambda_R=\exp(-E_0+C/(\beta R)).
+\end{equation}
+Only disjointness of the end boxes was used. For a trial connector
+$h$ let $\mathcal E(h)=C_h(0)-C_h(1)$. Suppose the inner paths are
+as in Section~\ref{sec:arms} at radius $R$, the outer choices after
+the exit connections are independent of the inner choices, the
+outer traffic vector has squared norm $P$, and replacement by sorted
+paths up to the independent sites $Z$ costs $O(R/\beta)$ in mean
+square as in \eqref{eq:replace}. For a probability family with bounded
+edge multiplicity and length at most $C n$, the proof of
+Proposition~\ref{prop:upper} gives
+\begin{equation}\label{eq:generaltrial}
+  \mathcal E(h)\le E_0 C_h(0)+
+  \frac C\beta(1/R+P)+
+      \frac{C e^{C n/\beta}}{\beta^2}\E m^2 .
+\end{equation}
+Indeed, the sole outer-derivative term in \eqref{eq:approx} costs
+$C P$ and $R/\beta\le1/R$. The pairing \eqref{eq:exact} is unchanged.
+One is also free to join the two exits directly by a sorted path
+if $d=O(R)$. Below we keep independent sites $Z$ in both applications
+so that the stated hypotheses hold verbatim.
+
+We shall repeatedly use that for any unit vector $q$ in the
+connector space and $h$ with $\|h\|\le1$ as above,
+\begin{equation}\label{eq:loss}
+ \sqrt{1-\Lambda_R^{-k} C_q(k)}
+     \le \|q-h\|+
+       \left(\frac{k}{\Lambda_R}
+              \left[\mathcal E(h)-(1-\Lambda_R)\|h\|^2\right]\right)^{1/2}.
+\end{equation}
+This follows by applying the positive contraction
+$(1-(T_*/\Lambda_R)^k)^{1/2}$ on the spectral subspace in
+\eqref{eq:largecap}, using $1-u^k\le k(1-u)$ for $0\le u\le1$.
+It retains the cost of replacing $q$ by $h$ with coefficient one.
+
+\subsection{Two parallel long lines}
+
+For the rest of the proof take $a$ sufficiently large, put $X=a/\beta$,
+and choose dyadic $R,B$ with
+\[
+        a^{1/3}/2<R\le a^{1/3},\qquad
+        a^{2/3}/2<B\le a^{2/3}.
+\]
+We may assume $a\le\beta\log\beta$, so $R\le\sqrt\beta$ and $B=o(a)$.
+Consider straight paths of length $a$ along the first axis at offsets
+$z,z'$ in $\{0,\ldots,B-1\}^2$ in the other two spatial axes. Join
+each to the original two endpoints by straight coordinate-ordered
+transverse tethers, identical up to translation at the two ends.
+Call the resulting transporters $q_z$, with $q_0=q$.
+Their real inner products in the equal-time norm are themselves
+loop expectations:
+\[
+       \langle q_z,q_{z'}\rangle=C_k(a),
+\]
+now propagating along the first axis, with connector $k$ that goes
+from $z$ back to zero and then to $z'$ by the indicated tethers.
+There are at most four straight segments of combined length $O(B)$.
+
+If $d=|z-z'|_\infty\ge 20R$, set
+$R'=\lfloor\min(d/20,\sqrt\beta)\rfloor$.
+Use inner paths of radius $R'$ at the two ends of $k$.
+At each end choose an independent uniform site in a cube of side
+$R'$ based at that end. Connect each exit to its site and join
+the two sites, all by sorted paths. This is a trial $h'$ for $k$.
+The projection estimates of Lemma~\ref{lem:bridge} on each exit
+give outer traffic probabilities bounded by $C/(R')^2$ per edge,
+with total $O(d)$, so $P\le C d/(R')^2$. We have
+$\E m^2\le C d(1+P)$ since all lengths are $O(d)$ and the inner
+traffic has bounded squared norm. Replacing the paths through
+the exits with sorted paths uses \eqref{eq:prefix} and a bounded
+number of rectangles of size $O(R')$ at each end.
+Sorting the remaining bounded number of segments and comparing
+with $k$ costs $C\sqrt{B/\beta}$ in norm by \eqref{eq:per}.
+Therefore
+\[
+ \|h'-k\|^2\le C B/\beta,\qquad
+ \mathcal E(h')\le E_0\|h'\|^2+
+    \frac{C e^{C X}}\beta\,a^{-1/3}.
+\]
+Here $1/R'\le1/R$, $d/(R')^2\le C(1/R+d/\beta)$ and
+$d/\beta\le C X a^{-1/3}$. The latter is bounded in the prescribed
+range. Using \eqref{eq:loss} with $k$ as the unit connector
+and $a$ steps, and the support bound \eqref{eq:largecap}, we obtain
+\begin{equation}\label{eq:parallel}
+   \left|\langle q_z,q_{z'}\rangle-e^{-E_0a}\right|
+                     \le C e^{C X} X a^{-1/3}.
+\end{equation}
+Indeed $|1-\Lambda_{R'}-E_0|\le C/(\beta R')$ and
+$|\Lambda_{R'}^a-e^{-E_0a}|\le C e^{CX}X/R'$.
+For $d<20R$ the crude bound $C X$ on the left suffices:
+sweep the four segments of $k$ along length $a$, using the triangle
+inequality on the resulting four rectangle displacements and then
+squaring.
+
+Let $\bar q$ denote the uniform average of these $q_z$. With one
+offset uniform and the other fixed or independently uniform, the
+fraction at distance below $20R$ is $O((R/B)^2)$.
+By \eqref{eq:parallel} both $\langle q,\bar q\rangle$ and
+$\|\bar q\|^2$ equal $e^{-E_0 a}+O(e^{C X} X a^{-1/3})$.
+In particular
+\begin{equation}\label{eq:overlap}
+     \|q-\bar q\|^2=1-e^{-E_0a}+O(e^{C X} X a^{-1/3}),
+                      \qquad \|q-\bar q\|\le C\sqrt X .
+\end{equation}
+The last estimate also follows directly by sweeping the two
+transverse tethers and using \eqref{eq:per}.
+
+\subsection{Trial energy and conclusion of the perimeter theorem}
+
+Return to the original transfer in the second rectangle direction.
+Choose the trial path between the ends of $q$ exactly as in
+Section~\ref{sec:arms}, using our new inner radius $R$,
+starting cubes of side $R$ and final side $B$.
+Its middle longitudinal line is at a uniformly distributed transverse
+offset $z$ in the same square as above. The outer squared traffic
+is at most $C(1/R+a/B^2)\le C'a^{-1/3}$, and
+$\E m^2\le C(R+a(1/R+a/B^2))\le C'a^{2/3}$ by the three cases
+in Lemma~\ref{lem:bridge}. Denote its average by $h$.
+Comparing each arm with the sorted transverse tether to the
+\emph{same} offset followed by the omitted part of the straight
+longitudinal line costs $C\sqrt{B/\beta}$ in $L^2$.
+This follows first by \eqref{eq:replace} up to the starting cubes,
+then by sorting the dyadic segments and putting the longitudinal
+coordinate last on the outward arms. No exchange over the full
+length $a$ is used. We get
+\begin{align*}
+  \|h-\bar q\| &\le C\sqrt{B/\beta}
+                        \le C\sqrt X a^{-1/6},\\
+  \|q-h\|^2 &\le 1-e^{-E_0a}+C e^{C X} X a^{-1/6},\\
+  \mathcal E(h)&\le E_0\|h\|^2+
+                      C e^{C X}a^{-1/3}/\beta .
+\end{align*}
+The second line uses both parts of \eqref{eq:overlap}.
+The last follows from \eqref{eq:generaltrial} and
+$a^{2/3}/\beta=X a^{-1/3}$.
+
+First take $a\le t\le 2a$. Substitution in \eqref{eq:loss},
+using $\|q-h\|\le C\sqrt X$, gives
+\[
+       W(a,t)\ge e^{-E_0(a+t)}-C e^{C X} X a^{-1/6}.
+\]
+Here one can enlarge $C$ to absorb the factor $\Lambda_R^t$.
+After division by $e^{-E_0(a+t)}$ the error still has the same
+form with another constant. By choosing $c$ sufficiently small
+and then $a$ sufficiently large it is below $1/2$:
+if $X\le1$ the exponential is bounded, and otherwise
+$X\le c\log\beta\le c\log a$.
+Thus $A(a,t)=-\log W(a,t)$ is at most $E_0(a+t)$ plus
+the error in \eqref{eq:permain}. For bounded $a$ and $t\le2a$
+the same conclusion follows from \eqref{eq:per}.
+
+For the reverse inequality let $r=\max(1,\lfloor a^{1/3}\rfloor)$.
+Separate concavity shows that the cost increments in either side
+are bounded below by the corresponding static slopes. Starting at
+$(r,r)$ and using \eqref{eq:diplo} for the two orientations gives
+\[
+ A(a,t)\ge (a-r)(E_0-C/(\beta r))+
+                  (t-r)(E_0-C/(\beta r)).
+\]
+For $t\ge2a$ apply concavity to extrapolate from $(a,a)$ and
+$(a,2a)$:
+\[
+ A(a,t)\le A(a,2a)+\frac{t-2a}{a}\big(A(a,2a)-A(a,a)\big).
+\]
+The two estimates prove \eqref{eq:permain} for the entire range.
+This proves Theorem~\ref{thm:perimeter}.
+
+\section{A restriction on physical scaling and subtraction}\label{sec:slow}
+
+\begin{corollary}[A range with no positive renormalized area rate]\label{cor:slow}
+Take arbitrary periodic limits at $\beta_j\to\infty$. Suppose the
+number $p_j\to\infty$ of lattice spacings per fixed physical unit
+satisfies $p_j=O(\beta_j\log\beta_j)$. Then on every compact subset
+of strictly positive physical side lengths $u,v$, uniformly over
+integer $n,t$ with $(n/p_j,t/p_j)$ in the subset,
+\begin{equation}\label{eq:affine}
+       -\log W_j(n,t)-E_{0,j}(n+t)=o(1).
+\end{equation}
+In particular, after any other affine line and corner subtractions
+$d_j n+e_j t+c_j$, every finite limiting cost defined on an open
+quadrant under arbitrary rounding is affine there and has zero
+joint area coefficient. Existence of a positive finite coefficient
+on a full trajectory of this kind therefore requires
+$p_j/(\beta_j\log\beta_j)\to\infty$.
+\end{corollary}
+
+\begin{proof}
+It is necessary to control arbitrarily large \emph{fixed} physical
+rectangles even if $p_j$ carries a large constant. Here is the
+extension from the small constant in Theorem~\ref{thm:perimeter}.
+Let $m=\lfloor\delta p_j\rfloor$ with a fixed $\delta>0$ so
+small that $2m\le c\beta_j\log\beta_j$ and all the sides of interest
+are at least $2m$. Temporarily suppress $j$. The perimeter theorem
+at $m,2m$ gives
+\[
+      A(m,m)=2E_0 m+o(1),\qquad
+      A(2m,2m)=4E_0 m+o(1).
+\]
+Indeed $e^{C(2m)/\beta}(2m)^{-1/6}=O(m^{-1/12})$ and
+$m/\beta=O(1+\log m)$. Every static slope in either orientation
+at width $w\ge m$ is at least
+$H=E_0-C(\beta^{-3/2}+1/(\beta m))$ by \eqref{eq:diplo}.
+Define on nonnegative integer offsets
+\[
+           B(i,k)=A(m+i,m+k)-A(m,m)-H(i+k).
+\]
+This is separately concave, nondecreasing in each variable and
+nonnegative, and $B(m,m)=o(1)$ since $m(E_0-H)=o(1)$.
+The two chord inequalities yield
+$0\le B(i,k)\le (ik/m^2)B(m,m)$ for $i,k\ge m$.
+In the specified compact set both ratios of offsets to $m$ are
+bounded. This proves \eqref{eq:affine}.
+
+For the last assertion take three noncollinear physical points
+in the open quadrant and any integer approximations to them.
+The three limiting values uniquely determine the limits of the
+coefficients $p_j(E_{0,j}-d_j)$, $p_j(E_{0,j}-e_j)$ and $-c_j$,
+by continuity of the inverse of the three by three evaluation matrix.
+Every other limit must be the same affine function evaluated at
+its own point. If the displayed scale ratio does not tend to
+infinity, pass to a bounded-ratio subsequence and apply this
+conclusion.
+\end{proof}
+
+This exclusion applies to affine renormalization of the thin
+rectangular family with the volume limit taken first. It does
+not exclude the exponentially large number of lattice links per
+physical unit in asymptotically free scaling.
+
 \section{What the upper bound tests}
 
 Even with the quantitative Coulomb term these scalar estimates
@@ -1660,7 +1942,8 @@ and use the positive Laplace mixture for $g_a$ proved above. Products
 are positive Laplace mixtures and the remaining exponential has
 nonnegative energy. Both kernels satisfy \eqref{eq:per} and the
 straight-connector conclusions \eqref{eq:stat}, \eqref{eq:diplo},
-\eqref{eq:dipup} and \eqref{eq:force} at the stated precision.
+\eqref{eq:dipup} and \eqref{eq:force} at the stated precision. They obey
+\eqref{eq:permain} as well by $g_a\le C/a$ for $a\ge1$.
 Their potentials are $E_a+\delta a$ and their area coefficients are
 $\delta$. These are tests of the estimates, not examples of Wilson
 measures.
