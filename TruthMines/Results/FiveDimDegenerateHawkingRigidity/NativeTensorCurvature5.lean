@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeTensorNaturality5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeDilationCurvatureJets5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -119,7 +120,7 @@ lemma nativeRiemannTensor_pullback5
     {x : Vec5} (hx : x∈U) (k : Fin 5) (i : Fin 3→Fin 5) :
     vectorPush (fun a b=>jacobianMat5 F x a b) (nativeRiemannTensor5 (pullbackSym2_5 F g) x) k i=
       lowerPull (fun a b=>jacobianMat5 F x a b) (nativeRiemannTensor5 g (F x)) k i := by
-  have hpb := riemann_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis hu hv hf hm hg hs
+  have hpb := Coordinate.riemann_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis hu hv hf hm hg hs
     (pullbackSym2_5_smooth hu hf hg hm) (fun _ _=>rfl) hdg hdG hx k (i 0) (i 1) (i 2)
   change (∑ s,jacobianMat5 F x k s*riemann5 (pullbackSym2_5 F g) x s (i 0) (i 1) (i 2))=
     ∑ p,∑ l,∑ q,jacobianMat5 F x p (i 1)*jacobianMat5 F x l (i 2)*jacobianMat5 F x q (i 0)*riemann5 g (F x) k q p l at hpb

@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExitPackaging5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # Global pole-free 5D extremal Myers–Perry near-horizon premise witness
@@ -2048,7 +2049,7 @@ private lemma pderiv5_christoffel5_nhempBelt_trace_zero {w : Vec5}
   have hdiff : ∀ σ ∈ (Finset.univ : Finset (Fin 5)),
       DifferentiableAt ℝ (fun z => christoffel5 nhempBeltMetric5 z σ σ a) w :=
     fun σ _ => ((hsm_Γ σ σ a).contDiffAt hnhds).differentiableAt (by simp)
-  have hsum_d := partialAlong_sum basisVec5 (Finset.univ : Finset (Fin 5)) hdiff b
+  have hsum_d := Coordinate.partialAlong_sum basisVec5 (Finset.univ : Finset (Fin 5)) hdiff b
   change (∑ σ : Fin 5, Coordinate.partialAlong basisVec5 b
     (fun z => christoffel5 nhempBeltMetric5 z σ σ a) w) = 0
   rw [← hsum_d]
@@ -2056,7 +2057,7 @@ private lemma pderiv5_christoffel5_nhempBelt_trace_zero {w : Vec5}
       christoffel5 nhempBeltMetric5 z σ σ a) =ᶠ[𝓝 w] fun _ => (0 : ℝ) := by
     filter_upwards [hnhds] with z hz
     exact htr_zero z hz
-  rw [partialAlong_congr_nhds basisVec5 hev0 b, partialAlong_const]
+  rw [Coordinate.partialAlong_congr_nhds basisVec5 hev0 b, Coordinate.partialAlong_const]
 
 private lemma pderiv5_christoffel5_nhempBelt_one_eq {w : Vec5}
     (hw : w ∈ collarBeltBox5 unitSphere3Shell) (a b : Fin 5) :
@@ -2654,7 +2655,7 @@ theorem satisfiesEinsteinVacuum5_nhempMetric5 :
           collarBeltBox5 unitSphere3Shell := fun _ h => h.1
       rw [hdom_eq] at hsub
       exact hsub.trans (closure_mono (image_mono hbox_sub))
-    exact ricci5_eq_zero_of_dense_chart_pullback
+    exact Coordinate.ricci_eq_zero_of_dense_chart_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis
       (isOpen_collarBeltBox5 unitSphere3Shell)
       isOpen_unitSphere3CollarDomain5
       (contDiffOn_collarBeltChart5 unitSphere3Shell)

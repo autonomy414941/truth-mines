@@ -6,6 +6,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Two-variable coefficient calculus for an ingoing curvature computation.
 Rates are the two ordinary partial derivatives multiplied by Σ. -/
@@ -48,7 +49,7 @@ def K (t : ℝ) : Entry a b where
   dr _ := 0
   dz _ := 0
   smooth := contDiffOn_const
-  rate _ _ i := by simp [pderiv5, partialAlong_const]
+  rate _ _ i := by simp [pderiv5, Coordinate.partialAlong_const]
 
 instance : Zero (Entry a b) := ⟨K 0⟩
 instance : One (Entry a b) := ⟨K 1⟩
@@ -61,7 +62,7 @@ instance : Add (Entry a b) where
     smooth := p.smooth.add q.smooth
     rate := by
       intro y hy i
-      rw [pderiv5, partialAlong_add _ (p.diff hy) (q.diff hy), mul_add]
+      rw [pderiv5, Coordinate.partialAlong_add _ (p.diff hy) (q.diff hy), mul_add]
       change S a b y * pderiv5 i p.f y + S a b y * pderiv5 i q.f y = _
       rw [p.rate y hy, q.rate y hy]
       ring }
@@ -74,7 +75,7 @@ instance : Sub (Entry a b) where
     smooth := p.smooth.sub q.smooth
     rate := by
       intro y hy i
-      rw [pderiv5, partialAlong_sub _ (p.diff hy) (q.diff hy), mul_sub]
+      rw [pderiv5, Coordinate.partialAlong_sub _ (p.diff hy) (q.diff hy), mul_sub]
       change S a b y * pderiv5 i p.f y - S a b y * pderiv5 i q.f y = _
       rw [p.rate y hy, q.rate y hy]
       ring }
@@ -89,7 +90,7 @@ instance : Mul (Entry a b) where
     smooth := p.smooth.mul q.smooth
     rate := by
       intro y hy i
-      rw [pderiv5, partialAlong_mul _ (p.diff hy) (q.diff hy)]
+      rw [pderiv5, Coordinate.partialAlong_mul _ (p.diff hy) (q.diff hy)]
       have hp := p.rate y hy i
       have hq := q.rate y hy i
       unfold pderiv5 at hp hq
@@ -110,8 +111,8 @@ def quotient (p q : Entry a b) (hq : ∀ y ∈ belt, q.f y ≠ 0) : Entry a b wh
     have he : (fun x => g x * q.f x) =ᶠ[𝓝 y] p.f := by
       filter_upwards [open_belt.mem_nhds hy] with x hx
       exact div_mul_cancel₀ _ (hq x hx)
-    have eq := (partialAlong_congr_nhds basisVec5 he i).symm
-    rw [partialAlong_mul _ hg (q.diff hy)] at eq
+    have eq := (Coordinate.partialAlong_congr_nhds basisVec5 he i).symm
+    rw [Coordinate.partialAlong_mul _ hg (q.diff hy)] at eq
     unfold pderiv5 at hp hr ⊢
     rw [eq] at hp
     have hn := hq y hy

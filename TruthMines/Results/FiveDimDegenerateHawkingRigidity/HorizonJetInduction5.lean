@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetsAndCalibration
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.KroneckerTorus
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.DiophantineSubsequence
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # All-order horizon jets in the given affine chart
@@ -3417,7 +3418,7 @@ lemma contDiffOn_and_partial_none_iterPderiv5 {V : Set Vec5} (hOpen : IsOpen V)
         (fun p : ℝ × Vec5 => iterPderiv5 (α :: L') (fun z => P (p.1, z)) p.2) (t, x) =
         Coordinate.partialAlong paramBasis5 none
           (Coordinate.partialAlong paramBasis5 (some α) Q) (t, x) :=
-      partialAlong_congr_nhds paramBasis5 hev1 none
+      Coordinate.partialAlong_congr_nhds paramBasis5 hev1 none
     rw [hcongr1, Coordinate.partial_comm paramBasis5 hOpenW hQ_sm hmem none (some α)]
     have hQn_sm : ContDiffOn ℝ (⊤ : ℕ∞)
         (Coordinate.partialAlong paramBasis5 none Q) ((Set.univ : Set ℝ) ×ˢ V) :=

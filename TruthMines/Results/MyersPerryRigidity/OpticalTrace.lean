@@ -6,6 +6,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! The wave trace of functions vanishing on a null level. -/
 
@@ -69,7 +70,7 @@ theorem normal_remainder (h : Patch m U) (hx : x ∈ U) (hx' : radius x = 1)
   have hd := proportional hx' (diff h hx (hb j)) (hz' j) i
   have hs : pderiv5 i (b j) x = pderiv5 i (pderiv5 j u) x -
       pderiv5 i (fun z => radial u z * pderiv5 j radius z) x :=
-    partialAlong_sub basisVec5 (diff h hx (cd_deriv h hu j))
+    Coordinate.partialAlong_sub basisVec5 (diff h hx (cd_deriv h hu j))
       (diff h hx (hf.mul (cd_deriv h hr j))) _
   rw [hs,pd_prod (diff h hx hf) (diff h hx (cd_deriv h hr j))] at hd
   have hΓ :

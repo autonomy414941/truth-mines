@@ -5,6 +5,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeStationa
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeMovingTensorWave5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativePhysicalDensity5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeStationaryDivergence5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -149,7 +150,7 @@ lemma rotationLowerSlot_derivative5 {n : ℕ} (a b : ℝ) (T : Fin 5→(Fin n→
     exact (nativeRotationEntry_inv_hasDeriv5 a b j l).deriv
   have hh := partialAlong_lowerPull e (T:=fun _ : ℝ=>T) hJ (fun _ _=>differentiableAt_const _) 0 k i
   rw [h0] at hh
-  simp only [hd,partialAlong_const,mul_zero,Finset.sum_const_zero,zero_add] at hh
+  simp only [hd,Coordinate.partialAlong_const,mul_zero,Finset.sum_const_zero,zero_add] at hh
   have hD (t : Fin n) :
       (∑ j : Fin n→Fin 5,omitWeight (fun j l=>(1:Matrix (Fin 5) (Fin 5) ℝ) j l) i j t*(-K (j t) (i t))*T k j)=
         -(∑ j : Fin 5,K j (i t)*T k (Function.update i t j)) := by

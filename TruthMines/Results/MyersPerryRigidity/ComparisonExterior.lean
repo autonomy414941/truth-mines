@@ -1,12 +1,13 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ComparisonSign
-import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! The time direction, the outer exclusion and passage to the Euclidean-space interfaces. -/
 
@@ -67,7 +68,7 @@ theorem norm_radial (h : StationaryVacuum g U) (hy : radius y = 1) :
         (Ioi_mem_nhds (show 0 < r (coords y) by rw [hr]; norm_num))] with z hz hz'
     exact norm_coord h hz hz'
   have hd (i : I) : pderiv5 i (radialNorm (g ∘ coords)) y = D i (F g) (coords y) :=
-    (partialAlong_congr_nhds basisVec5 he i).trans (partial_coords _ _ _)
+    (Coordinate.partialAlong_congr_nhds basisVec5 he i).trans (partial_coords _ _ _)
   rw [Ref.directional, Fin.sum_univ_succ (n := 4)]
   simp only [Ref.n_time,zero_mul,zero_add,hd]
   refine Finset.sum_congr rfl fun i _ => ?_

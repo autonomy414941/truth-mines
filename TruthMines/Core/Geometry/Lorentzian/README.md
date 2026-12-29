@@ -11,7 +11,13 @@
 * [ConnectionRegularity.lean](ConnectionRegularity.lean) identifies the local action in Mathlib's Hom-bundle trivialization and proves that a smooth chart coefficient field carries a smooth vector field to a smooth endomorphism-valued section at the chart center.
 * [SmoothMetricConnection](SmoothMetricConnection.lean) proves that the existing compatible torsion-free connection is smooth on every open set in arbitrary finite-dimensional models. The actual chart metric is an invertible map to the continuous dual; its smooth inverse, differentiated pairing and the intrinsic Koszul identity give the actual smooth connection symbol. The [four-dimensional chart theorem](../../../Results/BlackHoleUniqueness/ManifoldConnection.lean), `intrinsicChartLeviCivita4_holds`, identifies the coefficients with the application's original `christoffel4` in every maximal-atlas chart, and now uses the shared chart-regularity argument. Curvature, the Ricci trace and Killing fields are separate stages.
 
+## Finite-coordinate curvature and pullback laws
+
+* [CoordinateCalculus.lean](CoordinateCalculus.lean), [CoordinateCurvature.lean](CoordinateCurvature.lean), and [CoordinatePullback.lean](CoordinatePullback.lean) provide the finite-coordinate metric connection, curvature, and connection transformation law.
+* [CoordinateCurvaturePullback.lean](CoordinateCurvaturePullback.lean) extends the shared [coordinate Levi-Civita pullback law](CoordinatePullback.lean) with the finite-coordinate Riemann intertwining identity, Ricci pullback and smoothness, and dense-chart transfer of Ricci-flatness for arbitrary finite coordinate frames and nondegenerate metrics. Both five-dimensional Hawking-rigidity results call this same MIT proof directly; the result-specific coordinate definitions and witnesses stay in their packages.
+
 ## Intrinsic curvature and the vacuum Ricci tensor
+
 
 * [CurvatureOperator.lean](CurvatureOperator.lean) forms the commutator of two covariant derivatives minus the derivative along the Lie bracket. First-slot tensoriality defines a tangent endomorphism and its ordinary trace.
 * [CurvatureBianchi.lean](CurvatureBianchi.lean) proves the algebraic first Bianchi identity on smooth germs. [CurvatureTensor.lean](CurvatureTensor.lean) obtains a continuous trilinear curvature tensor in each tangent fibre, proves its cyclic identity, and contracts it to a bilinear Ricci tensor. With the application's convention, `Ric(z,y) = tr (x ↦ R(x,y)z)`.

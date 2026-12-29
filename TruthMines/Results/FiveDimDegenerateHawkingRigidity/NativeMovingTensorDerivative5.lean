@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeBoostConnectionBounds5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -86,7 +87,7 @@ theorem movingCoordinateCovDerivative_eq5 {κ : Type*} [Fintype κ] [DecidableEq
         (fun z=>lowerPull (fun a b=>B z a b) (T z) k i) := by
       filter_upwards [hu.mem_nhds hx] with z hz
       exact congrFun (congrFun (hEq z hz) k) i
-    have he:=partialAlong_congr_nhds basisVec5 hev a
+    have he:=Coordinate.partialAlong_congr_nhds basisVec5 hev a
     rw [partialAlong_vectorPush basisVec5 hBdiff htdiff,partialAlong_lowerPull basisVec5 hBdiff hTdiff] at he
     exact he
   have he : vectorPush J (covariantSlot C dt (t x))=lowerPull J (covariantSlot A dU (T x)) := by

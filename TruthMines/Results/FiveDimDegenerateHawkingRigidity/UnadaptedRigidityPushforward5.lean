@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExitPackaging5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetInduction5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # Diffeomorphism Pushforward from Adapted Reslicing to Original Unadapted 5D Hawking Rigidity
@@ -44,7 +45,7 @@ lemma jacobianMat5_congr_nhds {F₁ F₂ : Vec5 → Vec5} {x : Vec5}
   ext σ α
   have hσ : (fun z => proj5CLM σ (F₁ z)) =ᶠ[𝓝 x] fun z => proj5CLM σ (F₂ z) :=
     hev.mono fun _ hz => congr_arg (proj5CLM σ) hz
-  exact partialAlong_congr_nhds basisVec5 hσ α
+  exact Coordinate.partialAlong_congr_nhds basisVec5 hσ α
 
 lemma jacobianMat5_id (x : Vec5) :
     jacobianMat5 (fun z : Vec5 => z) x = (1 : Matrix (Fin 5) (Fin 5) ℝ) := by
@@ -62,7 +63,7 @@ private lemma jacobianMat5_comp_of_open {Ω₁ Ω₂ : Set Vec5} (hΩ₁ : IsOpe
   rw [Matrix.mul_apply]
   have hGσ : ContDiffOn ℝ (⊤ : ℕ∞) (fun w => proj5CLM σ (G w)) Ω₂ :=
     (proj5CLM σ).contDiff.comp_contDiffOn hG
-  have hch := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+  have hch := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
     hΩ₁ hΩ₂ hF hm hGσ hx α
   change Coordinate.partialAlong basisVec5 α (fun z => (proj5CLM σ (G (F z)))) x = _
   rw [hch]
@@ -94,7 +95,7 @@ lemma contDiffOn_pushVecField5 {Ω₁ Ω₂ : Set Vec5} (hΩ₁ : IsOpen Ω₁)
     intro σ
     dsimp [pushVecField5]
     exact ContDiffOn.sum (s := (Finset.univ : Finset (Fin 5))) fun α _ =>
-      ((smooth_jacobian_entry basisVec5 proj5CLM hΩ₁ hΦ σ α).comp hΨ hmΨ).mul
+      ((Coordinate.smooth_jacobian_entry basisVec5 proj5CLM hΩ₁ hΦ σ α).comp hΨ hmΨ).mul
         (((proj5CLM α).contDiff.comp_contDiffOn hX).comp hΨ hmΨ)
   exact e5.symm.contDiff.comp_contDiffOn hpi
 
@@ -126,7 +127,7 @@ lemma hasDerivAt_jacobianMat5_flow_zero {V : Set Vec5} (hOpenV : IsOpen V)
       (fun p : ℝ × Vec5 => iterPderiv5 [α] (fun z => P (p.1, z)) p.2) (0, y) =
       pderiv5 α (fun z => Z z σ) y := by
     rw [hcomm]
-    exact partialAlong_congr_nhds basisVec5 hev_Z α
+    exact Coordinate.partialAlong_congr_nhds basisVec5 hev_Z α
   rw [hval] at hd1
   exact hd1
 
@@ -304,18 +305,18 @@ lemma covDerivVec5_self_eq_zero_of_killing_and_grad_norm_zero
         fun z : Vec5 => ∑ μ : Fin 5, ∑ ρ : Fin 5, g z μ ρ * K z μ * K z ρ := rfl
     rw [hkn_fn]
     unfold pderiv5
-    rw [partialAlong_sum basisVec5 Finset.univ
+    rw [Coordinate.partialAlong_sum basisVec5 Finset.univ
       (f := fun μ z => ∑ ρ : Fin 5, g z μ ρ * K z μ * K z ρ)
       (fun μ _ => DifferentiableAt.fun_sum fun ρ _ =>
         ((hg_diff μ ρ).mul (hK_diff μ)).mul (hK_diff ρ))]
     refine Finset.sum_congr rfl fun μ _ => ?_
-    rw [partialAlong_sum basisVec5 Finset.univ
+    rw [Coordinate.partialAlong_sum basisVec5 Finset.univ
       (f := fun ρ z => g z μ ρ * K z μ * K z ρ)
       (fun ρ _ => ((hg_diff μ ρ).mul (hK_diff μ)).mul (hK_diff ρ))]
     refine Finset.sum_congr rfl fun ρ _ => ?_
-    rw [partialAlong_mul basisVec5 (f₁ := fun z => g z μ ρ * K z μ) (f₂ := fun z => K z ρ)
+    rw [Coordinate.partialAlong_mul basisVec5 (f₁ := fun z => g z μ ρ * K z μ) (f₂ := fun z => K z ρ)
           ((hg_diff μ ρ).mul (hK_diff μ)) (hK_diff ρ),
-        partialAlong_mul basisVec5 (f₁ := fun z => g z μ ρ) (f₂ := fun z => K z μ)
+        Coordinate.partialAlong_mul basisVec5 (f₁ := fun z => g z μ ρ) (f₂ := fun z => K z μ)
           (hg_diff μ ρ) (hK_diff μ)]
     ring
   have hlow_zero : ∀ ν : Fin 5, (∑ σ : Fin 5, g y ν σ * covDerivVec5 g K K y σ) = 0 := by
@@ -495,7 +496,7 @@ lemma pderiv5_gRes00_eq_zero_of_reslicing
       intro α
       by_cases hα : α = 1
       · subst hα
-        have hch := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+        have hch := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
           hOpenBox hOpenDom (contDiffOn_collarBeltChart5 S₁) (mapsTo_collarBeltChart5 S₁)
           hg_sm hz 1
         have hxh1 : x ∈ S₁.horizonSet5 := collarBeltChart5_mem_horizonSet5 S₁ hz hz1
@@ -534,7 +535,7 @@ lemma pderiv5_gRes00_eq_zero_of_reslicing
     have hrowJ : row * J = 0 := by
       ext _ α
       rw [Matrix.mul_apply, Matrix.zero_apply]
-      have hch := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+      have hch := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
         hOpenBox hOpenDom (contDiffOn_collarBeltChart5 S₁) (mapsTo_collarBeltChart5 S₁)
         hg_sm hz α
       have h0 : Coordinate.partialAlong basisVec5 α
@@ -678,7 +679,7 @@ private lemma isDegenerateKillingHorizon5_of_reslicing_pushforward
     intro y hy ν
     have hyV : y ∈ V := hH_sub_V hy
     have hx_hor : Ψ y ∈ S.horizonSet5 := hRes.horizon_mapsTo_Ψ hy
-    have hch := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+    have hch := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
       hOpenV hOpenU2 hΨ_V hmΨ_V hf0_sm hyV ν
     have hdf0 : ∀ α : Fin 5,
         Coordinate.partialAlong basisVec5 α (fun z => S.r_fn (proj4 z)) (Ψ y) =
@@ -716,8 +717,8 @@ private lemma isDegenerateKillingHorizon5_of_reslicing_pushforward
     have hev : killingNorm5 K g =ᶠ[𝓝 y] fun z => pullbackSym2_5 Φ g (Ψ z) 0 0 := by
       filter_upwards [hOpenV.mem_nhds hyV] with z hz using hkn_eq z hz
     unfold pderiv5
-    rw [partialAlong_congr_nhds basisVec5 hev μ,
-        partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+    rw [Coordinate.partialAlong_congr_nhds basisVec5 hev μ,
+        Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
           hOpenV hOpenU2 hΨ_V hmΨ_V (hgRes_U2_sm 0 0) hyV μ]
     have hp0 : ∀ m : Fin 5,
         Coordinate.partialAlong basisVec5 m (fun z => pullbackSym2_5 Φ g z 0 0) (Ψ y) = 0 :=

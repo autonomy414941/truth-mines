@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingTorusIntegrals5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -55,10 +56,10 @@ lemma horizonTwistForm_coeff {S : CompactT2HorizonShell3} {g : Sym2Field5}
   have hd (ν : Fin 5) : DifferentiableAt ℝ (fun z => g z 0 ν) x :=
     ((hg.smooth 0 ν).contDiffAt (hg.isOpen_domain.mem_nhds hx)).differentiableAt (by simp)
   unfold pderiv5
-  rw [partialAlong_sum basisVec5 Finset.univ fun ν _ => (hd ν).mul_const (V ν)]
+  rw [Coordinate.partialAlong_sum basisVec5 Finset.univ fun ν _ => (hd ν).mul_const (V ν)]
   exact Finset.sum_congr rfl fun ν _ => by
-    rw [partialAlong_mul basisVec5 (hd ν) (differentiableAt_const (V ν)) μ,
-      partialAlong_const,mul_zero,add_zero]
+    rw [Coordinate.partialAlong_mul basisVec5 (hd ν) (differentiableAt_const (V ν)) μ,
+      Coordinate.partialAlong_const,mul_zero,add_zero]
 
 lemma ambientTwist_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
     (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) {V : Vec4→Vec5}

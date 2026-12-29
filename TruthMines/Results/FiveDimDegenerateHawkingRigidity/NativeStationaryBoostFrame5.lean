@@ -5,6 +5,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeBoostCon
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeStationaryPrincipal5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeMovingWaveAlgebra5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeBoostEquivariance5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -48,7 +49,7 @@ lemma nativeStationaryBoost_smooth5
   let F:=stationaryChart5 Ω₁ Ω₂
   have hu:=nativeNonzeroCalibratedDomain_open5 D
   have hf : ContDiffOn ℝ ∞ F U := (stationaryChart5_smooth Ω₁ Ω₂).contDiffOn
-  have hJ := smooth_jacobian_entry basisVec5 proj5CLM hu hf
+  have hJ := Coordinate.smooth_jacobian_entry basisVec5 proj5CLM hu hf
   have hI := Coordinate.smooth_inv hJ (fun z hz=>stationaryChartJac_det_ne5 D hz.1)
   have hB(a b : Fin 5) := (nativeBoostMatrix_smooth5 D a b).comp hf
     (stationaryChart_maps_nonzero5 S g Ω₁ Ω₂)

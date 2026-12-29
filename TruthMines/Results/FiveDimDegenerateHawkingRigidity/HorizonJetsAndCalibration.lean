@@ -12,6 +12,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-!
 # 5D Gaussian-Null Belt Chart, Zero Surface Gravity, All-Order Jets, and Colling–DL Calibration
@@ -409,7 +410,7 @@ lemma jacobianMat5_comp {U V : Set Vec5} (hU : IsOpen U) (hV : IsOpen V)
   unfold jacobianMat5 Coordinate.jacobian
   have hφ : ContDiffOn ℝ (⊤ : ℕ∞) (fun y => proj5CLM μ (F₂ y)) V :=
     (proj5CLM μ).contDiff.comp_contDiffOn h2
-  have hpc := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+  have hpc := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
     hU hV h1 hm hφ hx ν
   change Coordinate.partialAlong basisVec5 ν (fun z => proj5CLM μ (F₂ (F₁ z))) x = _
   rw [hpc]
@@ -446,7 +447,7 @@ theorem pullbackSym2_5_eq_of_isKillingField5
     have hev : (fun z => proj5CLM σ (Φ 0 z)) =ᶠ[𝓝 y] fun z => proj5CLM σ z := by
       filter_upwards [hOpen.mem_nhds hy] with z hz using congrArg (proj5CLM σ) (hΦ_zero z hz)
     unfold jacobianMat5 Coordinate.jacobian
-    rw [partialAlong_congr_nhds basisVec5 hev α]
+    rw [Coordinate.partialAlong_congr_nhds basisVec5 hev α]
     unfold Coordinate.partialAlong
     rw [(proj5CLM σ).fderiv]
     simp [proj5CLM, basisVec5, EuclideanSpace.single, Matrix.one_apply]
@@ -598,8 +599,8 @@ lemma jacobianMat5_stationaryFlow5_eq (Ω₁ Ω₂ h : ℝ) (x : Vec5) :
     have hsm : ContDiff ℝ (⊤ : ℕ∞) (rotT2_5 (Ω₁ * h) (Ω₂ * h)) :=
       contDiff_rotT2_5.comp (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))
     exact ((proj5CLM σ).contDiff.comp hsm).contDiffAt.differentiableAt (by simp)
-  rw [partialAlong_add basisVec5 hd (differentiableAt_const _) α,
-      partialAlong_const, add_zero]
+  rw [Coordinate.partialAlong_add basisVec5 hd (differentiableAt_const _) α,
+      Coordinate.partialAlong_const, add_zero]
 
 lemma hasDerivAt_stationaryFlow5_zero (Ω₁ Ω₂ : ℝ) (y : Vec5) (σ : Fin 5) :
     HasDerivAt (fun h => stationaryFlow5 Ω₁ Ω₂ h y σ) (stationaryGen5 Ω₁ Ω₂ y σ) 0 := by
@@ -759,7 +760,7 @@ lemma pullbackSym2_5_stationaryFlow5_eq (S : CompactT2HorizonShell3) {g : Sym2Fi
               ⇑(Ω₂ • proj5CLM 3) := by
             ext z; simp [torusGen1_5, torusGen2_5, proj5CLM]
           rw [h0]; exact ContinuousLinearMap.differentiableAt _
-      rw [partialAlong_add basisVec5 hd (differentiableAt_const _) α, partialAlong_const, add_zero]
+      rw [Coordinate.partialAlong_add basisVec5 hd (differentiableAt_const _) α, Coordinate.partialAlong_const, add_zero]
     rwa [← heq]
 
 /-- Constancy of the unit normal `∇r_fn` along tubular eikonal normal rays `q + r • ∇r_fn(q)`. -/
@@ -1685,7 +1686,7 @@ lemma contDiffOn_collarBeltMetric5 (S : CompactT2HorizonShell3) {g : Sym2Field5}
     ContDiffOn ℝ (⊤ : ℕ∞) (fun w => collarBeltMetric5 S g w α β) (collarBeltBox5 S) := by
   have hJ : ∀ μ γ : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => jacobianMat5 (collarBeltChart5 S) w μ γ) (collarBeltBox5 S) :=
-    fun μ γ => smooth_jacobian_entry basisVec5 proj5CLM (isOpen_collarBeltBox5 S)
+    fun μ γ => Coordinate.smooth_jacobian_entry basisVec5 proj5CLM (isOpen_collarBeltBox5 S)
       (contDiffOn_collarBeltChart5 S) μ γ
   have hgF : ∀ μ ν : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => g (collarBeltChart5 S w) μ ν) (collarBeltBox5 S) :=
@@ -1770,7 +1771,7 @@ lemma collarBeltMetric5_helixShift5 {S : CompactT2HorizonShell3} {g : Sym2Field5
     have hcongr : jacobianMat5 (fun u => collarBeltChart5 S (u + helixShift5 Ω₁ Ω₂ s)) w =
         jacobianMat5 (stationaryFlow5 Ω₁ Ω₂ s ∘ collarBeltChart5 S) w := by
       ext σ α
-      exact partialAlong_congr_nhds basisVec5 (hev.fun_comp (proj5CLM σ)) α
+      exact Coordinate.partialAlong_congr_nhds basisVec5 (hev.fun_comp (proj5CLM σ)) α
     rw [hcongr]
     exact jacobianMat5_comp (isOpen_collarBeltBox5 S) hOpenDom
       (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S) hΦs_sm hw
@@ -1926,7 +1927,7 @@ theorem ricci5_collarBeltMetric5_eq_zero {S : CompactT2HorizonShell3} {g : Sym2F
   have hOpenReg : IsOpen (collarBeltRegSet5 S g) :=
     isOpen_collarBeltRegSet5 S D.vacuum.smooth
   have hsub : collarBeltRegSet5 S g ⊆ collarBeltBox5 S := fun _ h => h.1
-  have hpb := ricci_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis
+  have hpb := Coordinate.ricci_pullback basisVec5 proj5CLM vec5_eq_sum_proj_basis
     hOpenReg hOpenDom
     ((contDiffOn_collarBeltChart5 S).mono hsub)
     ((mapsTo_collarBeltChart5 S).mono_left hsub)
@@ -2238,9 +2239,9 @@ lemma pderiv5_one_collarBeltMetric5_zero_zero (S : CompactT2HorizonShell3) {g : 
     exact collarBeltMetric5_zero_zero_eq hu
   have hcongr : pderiv5 1 (fun u => collarBeltMetric5 S g u 0 0) w =
       pderiv5 1 (fun u => g (collarBeltChart5 S u) 0 0) w :=
-    partialAlong_congr_nhds basisVec5 hev 1
+    Coordinate.partialAlong_congr_nhds basisVec5 hev 1
   rw [hcongr]
-  have hchain := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+  have hchain := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
     (isOpen_collarBeltBox5 S) hOpenDom (contDiffOn_collarBeltChart5 S)
     (mapsTo_collarBeltChart5 S) (hg 0 0) hw 1
   change Coordinate.partialAlong basisVec5 1 (fun u => g (collarBeltChart5 S u) 0 0) w = _
@@ -2287,7 +2288,7 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
       pderiv5 1 (fun w => collarBeltMetric5 S g w 0 (spatialIdx5 a)) (z + v) := by
     rw [← pderiv5_comp_translate hOpenBox v
       (contDiffOn_collarBeltMetric5 S D.vacuum.smooth 0 (spatialIdx5 a)) hzv_mem 1]
-    refine partialAlong_congr_nhds basisVec5 ?_ 1
+    refine Coordinate.partialAlong_congr_nhds basisVec5 ?_ 1
     filter_upwards [hOpenBox.mem_nhds hz] with u hu
     exact (congr_fun (congr_fun (collarBeltMetric5_helixShift5 D (-(z 0)) hu) 0) (spatialIdx5 a)).symm
   rw [htr, hzv_eq]
@@ -2331,7 +2332,7 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
   have hJ_sm : ∀ ν : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a))
         (collarBeltBox5 S) :=
-    fun ν => smooth_jacobian_entry basisVec5 proj5CLM hOpenBox (contDiffOn_collarBeltChart5 S) ν _
+    fun ν => Coordinate.smooth_jacobian_entry basisVec5 proj5CLM hOpenBox (contDiffOn_collarBeltChart5 S) ν _
   have hg_sm : ∀ ν : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => g (collarBeltChart5 S w) 0 ν) (collarBeltBox5 S) :=
     fun ν => (D.vacuum.smooth 0 ν).comp (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)
@@ -2367,12 +2368,12 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
       ∑ ν : Fin 5, pderiv5 1 (fun w => g (collarBeltChart5 S w) 0 ν) z₀ *
         jacobianMat5 (collarBeltChart5 S) z₀ ν (spatialIdx5 a) := by
     unfold pderiv5
-    rw [partialAlong_congr_nhds basisVec5 hev_sum 1,
-        partialAlong_sum basisVec5 Finset.univ hdiff_prod 1]
+    rw [Coordinate.partialAlong_congr_nhds basisVec5 hev_sum 1,
+        Coordinate.partialAlong_sum basisVec5 Finset.univ hdiff_prod 1]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    have hmul := partialAlong_mul basisVec5 (hdiff_sub ν)
+    have hmul := Coordinate.partialAlong_mul basisVec5 (hdiff_sub ν)
       (((hJ_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)) 1
-    have hsub := partialAlong_sub basisVec5
+    have hsub := Coordinate.partialAlong_sub basisVec5
       (((hg_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp))
       (((hν0_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)) 1
     have hzero_at : g (collarBeltChart5 S z₀) 0 ν - ν0 z₀ ν = 0 := by
@@ -2402,7 +2403,7 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
           pderiv5 μ (fun x => g x 0 ν) (collarBeltChart5 S z₀)) * V₀ ν)
       · refine Finset.sum_congr rfl fun ν _ => ?_
         rw [hJ_V0 ν]
-        have hch := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+        have hch := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
           hOpenBox hOpenDom (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)
           (D.vacuum.smooth 0 ν) hz0_mem 1
         change Coordinate.partialAlong basisVec5 1 _ z₀ * V₀ ν = _
@@ -2427,13 +2428,13 @@ lemma pderiv5_one_collarBeltMetric5_zero_spatial_eq_y
         (hOpenDom.mem_nhds (mapsTo_collarBeltChart5 S hz0_mem))).differentiableAt
         (by simp)).mul_const (V₀ ν)
     unfold pderiv5
-    rw [partialAlong_sum basisVec5 Finset.univ hdiff_x μ]
+    rw [Coordinate.partialAlong_sum basisVec5 Finset.univ hdiff_x μ]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    have hm := partialAlong_mul basisVec5
+    have hm := Coordinate.partialAlong_mul basisVec5
       (((D.vacuum.smooth 0 ν).contDiffAt
         (hOpenDom.mem_nhds (mapsTo_collarBeltChart5 S hz0_mem))).differentiableAt (by simp))
       (differentiableAt_const (V₀ ν)) μ
-    rw [hm, partialAlong_const, mul_zero, add_zero]
+    rw [hm, Coordinate.partialAlong_const, mul_zero, add_zero]
   rw [htwist_eq]
   have hΦ0 : collarBeltChart5 S z₀ = embed4_5 0 (S.chart y θ₁' θ₂') := by
     simp [collarBeltChart5, z₀]
@@ -2511,13 +2512,13 @@ lemma pderiv5_collarBeltMetric5_one_eq_zero {S : CompactT2HorizonShell3} {g : Sy
   · have hev : (fun u => collarBeltMetric5 S g u 1 α) =ᶠ[𝓝 w] fun _ => c₁ := by
       filter_upwards [(isOpen_collarBeltBox5 S).mem_nhds hw] with u hu using hc₁ u hu
     rw [show pderiv5 μ (fun u => collarBeltMetric5 S g u 1 α) w =
-        pderiv5 μ (fun _ => c₁) w from partialAlong_congr_nhds basisVec5 hev μ]
-    exact partialAlong_const basisVec5 μ c₁ w
+        pderiv5 μ (fun _ => c₁) w from Coordinate.partialAlong_congr_nhds basisVec5 hev μ]
+    exact Coordinate.partialAlong_const basisVec5 μ c₁ w
   · have hev : (fun u => collarBeltMetric5 S g u α 1) =ᶠ[𝓝 w] fun _ => c₂ := by
       filter_upwards [(isOpen_collarBeltBox5 S).mem_nhds hw] with u hu using hc₂ u hu
     rw [show pderiv5 μ (fun u => collarBeltMetric5 S g u α 1) w =
-        pderiv5 μ (fun _ => c₂) w from partialAlong_congr_nhds basisVec5 hev μ]
-    exact partialAlong_const basisVec5 μ c₂ w
+        pderiv5 μ (fun _ => c₂) w from Coordinate.partialAlong_congr_nhds basisVec5 hev μ]
+    exact Coordinate.partialAlong_const basisVec5 μ c₂ w
 
 lemma christoffel5_collarBeltMetric5_zero {S : CompactT2HorizonShell3} {g : Sym2Field5} {Ω₁ Ω₂ : ℝ}
     (D : FiveDimJetHorizonCollarData S g Ω₁ Ω₂)
@@ -2761,21 +2762,21 @@ lemma christoffel5_collarBeltMetric5_horizon_eval
 lemma pderiv5_add {f₁ f₂ : Vec5 → ℝ} {z : Vec5}
     (h₁ : DifferentiableAt ℝ f₁ z) (h₂ : DifferentiableAt ℝ f₂ z) (α : Fin 5) :
     pderiv5 α (fun w => f₁ w + f₂ w) z = pderiv5 α f₁ z + pderiv5 α f₂ z :=
-  partialAlong_add basisVec5 h₁ h₂ α
+  Coordinate.partialAlong_add basisVec5 h₁ h₂ α
 
 lemma pderiv5_sub {f₁ f₂ : Vec5 → ℝ} {z : Vec5}
     (h₁ : DifferentiableAt ℝ f₁ z) (h₂ : DifferentiableAt ℝ f₂ z) (α : Fin 5) :
     pderiv5 α (fun w => f₁ w - f₂ w) z = pderiv5 α f₁ z - pderiv5 α f₂ z :=
-  partialAlong_sub basisVec5 h₁ h₂ α
+  Coordinate.partialAlong_sub basisVec5 h₁ h₂ α
 
 lemma pderiv5_mul {f₁ f₂ : Vec5 → ℝ} {z : Vec5}
     (h₁ : DifferentiableAt ℝ f₁ z) (h₂ : DifferentiableAt ℝ f₂ z) (α : Fin 5) :
     pderiv5 α (fun w => f₁ w * f₂ w) z = pderiv5 α f₁ z * f₂ z + f₁ z * pderiv5 α f₂ z :=
-  partialAlong_mul basisVec5 h₁ h₂ α
+  Coordinate.partialAlong_mul basisVec5 h₁ h₂ α
 
 lemma pderiv5_const (α : Fin 5) (c : ℝ) (z : Vec5) :
     pderiv5 α (fun _ => c) z = 0 :=
-  partialAlong_const basisVec5 α c z
+  Coordinate.partialAlong_const basisVec5 α c z
 
 lemma pderiv5_const_mul (c : ℝ) {f : Vec5 → ℝ} {z : Vec5}
     (hf : DifferentiableAt ℝ f z) (α : Fin 5) :
@@ -2785,12 +2786,12 @@ lemma pderiv5_const_mul (c : ℝ) {f : Vec5 → ℝ} {z : Vec5}
 lemma pderiv5_sum {ι : Type*} (s : Finset ι) {f : ι → Vec5 → ℝ} {z : Vec5}
     (hf : ∀ k ∈ s, DifferentiableAt ℝ (f k) z) (α : Fin 5) :
     pderiv5 α (fun w => ∑ k ∈ s, f k w) z = ∑ k ∈ s, pderiv5 α (f k) z :=
-  partialAlong_sum basisVec5 s hf α
+  Coordinate.partialAlong_sum basisVec5 s hf α
 
 lemma pderiv5_congr_nhds {f₁ f₂ : Vec5 → ℝ} {z : Vec5}
     (hev : f₁ =ᶠ[𝓝 z] f₂) (α : Fin 5) :
     pderiv5 α f₁ z = pderiv5 α f₂ z :=
-  partialAlong_congr_nhds basisVec5 hev α
+  Coordinate.partialAlong_congr_nhds basisVec5 hev α
 
 lemma pderiv5_mul_eq_zero_of_both_zero {f₁ f₂ : Vec5 → ℝ} {z : Vec5}
     (h₁ : DifferentiableAt ℝ f₁ z) (h₂ : DifferentiableAt ℝ f₂ z)
@@ -3225,7 +3226,7 @@ theorem horizonSurfaceGravity5_eq_zero
     dsimp [h100]
     rw [← pderiv5_comp_translate hOpenBox (helixShift5 Ω₁ Ω₂ s)
       (contDiffOn_collarBeltMetric5 S D.vacuum.smooth 0 0) hws 1]
-    refine partialAlong_congr_nhds basisVec5 ?_ 1
+    refine Coordinate.partialAlong_congr_nhds basisVec5 ?_ 1
     filter_upwards [hOpenBox.mem_nhds hw] with u hu
     exact congr_fun (congr_fun (collarBeltMetric5_helixShift5 D s hu) 0) 0
   -- Constancy along any coordinate axis inside `{z ∈ collarBeltBox5 S | z 1 = 0}`:
