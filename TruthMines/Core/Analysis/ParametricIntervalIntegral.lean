@@ -31,13 +31,17 @@ open scoped ContDiff Topology
 
 namespace TruthMines.Core.Analysis
 
-private theorem intervalIntegral_diff_eval
+/-- First Fréchet derivative under a fixed real interval integral, assuming only
+joint `C¹` regularity on an open strip containing the entire interval. The
+derivative is the interval integral of the partial continuous linear maps. -/
+theorem hasFDerivAt_intervalIntegral_local
     {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimensional ℝ H]
     {U : Set H} (hOpen : IsOpen U) {a b ε_s : ℝ} (hab : a ≤ b) (hε_s : 0 < ε_s)
     {F : H × ℝ → ℝ}
-    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F (U ×ˢ Ioo (a - ε_s) (b + ε_s)))
+    (hF : ContDiffOn ℝ 1 F (U ×ˢ Ioo (a - ε_s) (b + ε_s)))
     {x₀ : H} (hx₀ : x₀ ∈ U) :
-    DifferentiableAt ℝ (fun x => ∫ s in a..b, F (x, s)) x₀ ∧
+    HasFDerivAt (fun x => ∫ s in a..b, F (x, s))
+      (∫ s in a..b, (fderiv ℝ F (x₀, s)).comp (ContinuousLinearMap.inl ℝ H ℝ)) x₀ ∧
       ∀ v : H, fderiv ℝ (fun x => ∫ s in a..b, F (x, s)) x₀ v =
         ∫ s in a..b, fderiv ℝ F (x₀, s) (v, 0) := by
   have : ProperSpace H := FiniteDimensional.proper ℝ H
@@ -57,7 +61,7 @@ private theorem intervalIntegral_diff_eval
     (ContinuousLinearMap.compL ℝ H (H × ℝ) ℝ).flip (ContinuousLinearMap.inl ℝ H ℝ)
   have hF'_cont : ContinuousOn (fun p : H × ℝ => F' p.1 p.2) (U ×ˢ Ioo (a - ε_s) (b + ε_s)) := by
     have hc0 := inlComp.continuous.comp_continuousOn
-      (hF.continuousOn_fderiv_of_isOpen hOpenP (by simp))
+      (hF.continuousOn_fderiv_of_isOpen hOpenP le_rfl)
     exact hc0.congr fun p _ => rfl
   obtain ⟨M, hM⟩ := (hB_comp.prod isCompact_Icc).exists_bound_of_continuousOn
     (hF'_cont.mono (Set.prod_mono hB_sub hIcc_sub))
@@ -91,11 +95,11 @@ private theorem intervalIntegral_diff_eval
     rw [Set.uIoc_of_le hab] at hs
     have hp : (x, s) ∈ U ×ˢ Ioo (a - ε_s) (b + ε_s) := ⟨hB_sub hx, hIcc_sub ⟨hs.1.le, hs.2⟩⟩
     have hd : DifferentiableAt ℝ F (x, s) :=
-      (hF.contDiffAt (hOpenP.mem_nhds hp)).differentiableAt (by simp)
+      (hF.contDiffAt (hOpenP.mem_nhds hp)).differentiableAt one_ne_zero
     exact hd.hasFDerivAt.comp x ((hasFDerivAt_id x).prodMk (hasFDerivAt_const s x))
   have hfd := intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
     (𝕜 := ℝ) hB_nhds hF_meas hF_int hF'_meas h_bound intervalIntegrable_const h_diff
-  refine ⟨hfd.differentiableAt, fun v => ?_⟩
+  refine ⟨hfd, fun v => ?_⟩
   rw [hfd.fderiv]
   exact ContinuousLinearMap.intervalIntegral_apply hF'_int v
 
@@ -109,7 +113,7 @@ theorem fderiv_intervalIntegral_eval {H : Type*} [NormedAddCommGroup H]
     {x₀ : H} (hx₀ : x₀∈U) (v : H) :
     fderiv ℝ (fun x => ∫ s in a..b,F (x,s)) x₀ v =
       ∫ s in a..b, fderiv ℝ F (x₀,s) (v,0) :=
-  (intervalIntegral_diff_eval hOpen hab hε_s hF hx₀).2 v
+  (hasFDerivAt_intervalIntegral_local hOpen hab hε_s (hF.of_le (by simp)) hx₀).2 v
 
 /-- Smoothness (`ContDiffOn ℝ (⊤ : ℕ∞)`) of `x ↦ ∫ s in a..b, F (x, s)` on any open subset `U`
 of a finite-dimensional real normed space `H`. -/
@@ -125,7 +129,9 @@ theorem contDiffOn_intervalIntegral_finiteDim
       ∀ x₀ ∈ U, DifferentiableAt ℝ (fun x => ∫ s in a..b, F (x, s)) x₀ ∧
         ∀ v : H, fderiv ℝ (fun x => ∫ s in a..b, F (x, s)) x₀ v =
           ∫ s in a..b, fderiv ℝ F (x₀, s) (v, 0) :=
-    fun hF _ hx₀ => intervalIntegral_diff_eval hOpen hab hε_s hF hx₀
+    fun hF _ hx₀ =>
+      let h := hasFDerivAt_intervalIntegral_local hOpen hab hε_s (hF.of_le (by simp)) hx₀
+      ⟨h.1.differentiableAt, h.2⟩
   have hind : ∀ (n : ℕ) {F : H × ℝ → ℝ},
       ContDiffOn ℝ (⊤ : ℕ∞) F (U ×ˢ Ioo (a - ε_s) (b + ε_s)) →
       ContDiffOn ℝ n (fun x => ∫ s in a..b, F (x, s)) U := by
