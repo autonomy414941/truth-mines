@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 
@@ -1651,28 +1652,7 @@ theorem exists_compatible_torsion_tower_and_det_ellLvl
     (Ψ_ref n).trans Ψ_n.symm
   let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod (ellLvl ℓ n)) := addEquivToGL e_chg
   have hconj : (galoisTorsionRep Ψ_n σ).val =
-      C_gl.val * (galoisTorsionRep (Ψ_ref n) σ).val * (C_gl⁻¹).val := by
-    ext a b
-    have hmv : (galoisTorsionRep Ψ_n σ).val.mulVec (Pi.single b 1) =
-        (C_gl.val * (galoisTorsionRep (Ψ_ref n) σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-      have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-        addEndToMatrix_mulVec e_chg.symm.toAddMonoidHom (Pi.single b 1)
-      rw [hC_inv]
-      set w₀ := e_chg.symm (Pi.single b 1)
-      have hΨref_w₀ : (Ψ_ref n w₀).1 = (Ψ_n (Pi.single b 1)).1 := by
-        dsimp [w₀, e_chg]; rw [(Ψ_ref n).apply_symm_apply]
-      set w₁ := (galoisTorsionRep (Ψ_ref n) σ).val.mulVec w₀
-      have hw₁ : Point.map σ.toAlgHom (Ψ_ref n w₀).1 = (Ψ_ref n w₁).1 :=
-        (galoisTorsionRep_mulVec_iff (Ψ_ref n) σ w₀ w₁).mp rfl
-      have hC_w₁ : C_gl.val.mulVec w₁ = Ψ_n.symm (Ψ_ref n w₁) :=
-        addEndToMatrix_mulVec e_chg.toAddMonoidHom w₁
-      rw [hC_w₁]
-      apply (galoisTorsionRep_mulVec_iff Ψ_n σ (Pi.single b 1) _).mpr
-      rw [Ψ_n.apply_symm_apply]
-      change Point.map σ.toAlgHom (Ψ_n (Pi.single b 1)).1 = (Ψ_ref n w₁).1
-      rwa [← hΨref_w₀]
-    simpa [Matrix.mulVec_single_one] using congrFun hmv a
+      C_gl.val * (galoisTorsionRep (Ψ_ref n) σ).val * (C_gl⁻¹).val := galoisTorsionRep_changeBasis (Ψ_ref n) Ψ_n σ
   rw [hconj, Matrix.det_mul, Matrix.det_mul, mul_comm (C_gl.val.det), mul_assoc,
     ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one,
     mul_one, hdet_ref]
@@ -1716,28 +1696,7 @@ theorem det_and_trace_padicTorsionMat
       (Ψ₂ n).trans (Ψ₁ n).symm
     let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod (ellLvl ℓ n)) := addEquivToGL e_chg
     have hconj : (galoisTorsionRep (Ψ₁ n) σ).val =
-        C_gl.val * (galoisTorsionRep (Ψ₂ n) σ).val * (C_gl⁻¹).val := by
-      ext a b
-      have hmv : (galoisTorsionRep (Ψ₁ n) σ).val.mulVec (Pi.single b 1) =
-          (C_gl.val * (galoisTorsionRep (Ψ₂ n) σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-        rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-        have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-          addEndToMatrix_mulVec e_chg.symm.toAddMonoidHom (Pi.single b 1)
-        rw [hC_inv]
-        set w₀ := e_chg.symm (Pi.single b 1)
-        have hΨ2_w₀ : (Ψ₂ n w₀).1 = (Ψ₁ n (Pi.single b 1)).1 := by
-          dsimp [w₀, e_chg]; rw [(Ψ₂ n).apply_symm_apply]
-        set w₁ := (galoisTorsionRep (Ψ₂ n) σ).val.mulVec w₀
-        have hw₁ : Point.map σ.toAlgHom (Ψ₂ n w₀).1 = (Ψ₂ n w₁).1 :=
-          (galoisTorsionRep_mulVec_iff (Ψ₂ n) σ w₀ w₁).mp rfl
-        have hC_w₁ : C_gl.val.mulVec w₁ = (Ψ₁ n).symm (Ψ₂ n w₁) :=
-          addEndToMatrix_mulVec e_chg.toAddMonoidHom w₁
-        rw [hC_w₁]
-        apply (galoisTorsionRep_mulVec_iff (Ψ₁ n) σ (Pi.single b 1) _).mpr
-        rw [(Ψ₁ n).apply_symm_apply]
-        change Point.map σ.toAlgHom (Ψ₁ n (Pi.single b 1)).1 = (Ψ₂ n w₁).1
-        rwa [← hΨ2_w₀]
-      simpa [Matrix.mulVec_single_one] using congrFun hmv a
+        C_gl.val * (galoisTorsionRep (Ψ₂ n) σ).val * (C_gl⁻¹).val := galoisTorsionRep_changeBasis (Ψ₂ n) (Ψ₁ n) σ
     have htr : (galoisTorsionRep (Ψ₁ n) σ).val.trace = (galoisTorsionRep (Ψ₂ n) σ).val.trace := by
       rw [hconj, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Units.val_mul,
         inv_mul_cancel, Units.val_one, Matrix.one_mul]
