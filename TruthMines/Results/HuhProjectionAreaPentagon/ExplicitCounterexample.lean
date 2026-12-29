@@ -294,7 +294,7 @@ theorem qStar_not_closure (hbound : Claim.pentagonal_projection_area_ratio_bound
   exact (not_lt_of_ge hi) (hQo.2 i)
 
 /-- An explicit inverse shows that this example is not a rank-three matrix. -/
-private def qStarInverse : Matrix (Fin 5) (Fin 5) ℝ := fun i j =>
+private noncomputable def qStarInverse : Matrix (Fin 5) (Fin 5) ℝ := fun i j =>
   if i = j then -1767/94 else if j = i+1 ∨ i = j+1 then -545/94 else 1429/94
 
 private theorem qStar_det_ne_zero : QStar.det ≠ 0 := by
