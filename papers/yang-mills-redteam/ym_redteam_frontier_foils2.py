@@ -6971,6 +6971,399 @@ def run_frontier_foils_71() -> Dict[str, Any]:
     }
 
 
+def _verify_rt293_gear3_integer_aspect_ratios_cutoff_neutral_to_electric() -> Dict[str, Any]:
+    """Audit RT-293 (`79cf15433f5b8619`, `integertest.py`): pure integer-cutoff neutral-to-electric bound & 5/4-power foil."""
+    F = Q
+    assert 3 * 26**2 + 25**2 == 2653 < 3000
+    assert (1 + F(3, 2)) * F(6, 4) * 3000 == 11250 < 20000
+    assert 3 * 26 + 1 == 79 < 100 and F(96, 200) - F(1, 1000) > F(47, 100)
+    assert F(47, 300) > F(1, 8) and 20000 < 200**2
+    assert F(12, 32) < F(2, 5)
+    assert F(11, 4) ** 3 * (F(22, 7) / 8) ** 4 < 1
+    assert 7 * (2**22) * 10000 < 12800**6
+    assert F(18, 256**2) + F(4, 10000) < F(1, 1000)
+    assert 4 * F(1, 1000) < F(1, 8)
+    assert F(1, 3) * 48 / 8 == 2 and F(14, 100) * 7 < F(99, 100)
+
+    # Exact Chebyshev monomial l1 bound ||T_j(2v - 1)||_{l1(v)} <= 7^j
+    t_prev = [1]
+    t_curr = [-1, 2]
+    max_cheb_ratio = 0.0
+    for j in range(1, 22):
+        l1_sum = sum(abs(c) for c in t_curr)
+        assert l1_sum <= 7**j
+        max_cheb_ratio = max(max_cheb_ratio, l1_sum / float(7**j))
+        nxt = [0] * (len(t_curr) + 1)
+        for idx, c in enumerate(t_curr):
+            nxt[idx] += -2 * c
+            nxt[idx + 1] += 4 * c
+        for idx, c in enumerate(t_prev):
+            nxt[idx] -= c
+        t_prev, t_curr = t_curr, nxt
+
+    # Jackson-type kernel ((sin(H s/2))/(H sin(s/2)))^(2p) has exact cosine degree p*(H-1) = n - p < n even for even H = n/p
+    for H_ev, p_ev in ((4, 2), (8, 3), (12, 2)):
+        n_deg = H_ev * p_ev
+        m_fft = 256
+        s_grid = 2.0 * math.pi * np.arange(m_fft) / m_fft
+        kern = np.ones(m_fft)
+        nz = s_grid > 0
+        kern[nz] = (np.sin(0.5 * H_ev * s_grid[nz]) / (H_ev * np.sin(0.5 * s_grid[nz]))) ** (2 * p_ev)
+        c_hat = np.fft.rfft(kern) / m_fft
+        assert float(np.max(np.abs(c_hat[p_ev * (H_ev - 1) + 1 :]))) < 1e-13
+        assert abs(c_hat[p_ev * (H_ev - 1)]) > 1e-8 and p_ev * (H_ev - 1) == n_deg - p_ev < n_deg
+
+    # Two-moment integer foil vs fractional power 5/4
+    a_list = [F(1), F(1, 2), F(1, 2)]
+    b_list = [F(1), F(3, 4), F(3, 4), F(1, 4), F(1, 4)]
+
+    def diff_fn(fn):
+        return sum(map(fn, b_list)) - F(3, 2) * sum(map(fn, a_list))
+
+    assert diff_fn(lambda x: x) == 0 and diff_fn(lambda x: x * x) == 0
+    assert diff_fn(lambda x: int(x == 1)) == -F(1, 2)
+
+    def rt4(x):
+        R_den = 10**12
+        return F(math.isqrt(math.isqrt(int(x * R_den**4))), R_den)
+
+    dr = diff_fn(lambda x: x * rt4(x))
+    assert abs(dr) > F(1, 1000) + 10 * F(1, 10**12)
+
+    for K in (17, 33, 100, 200, 12800):
+        for m in range(1, 3 * K + 1):
+            assert F(m, 8 * K) >= F(1, 8 * K) and 1 - F(m, 7 * K) >= F(1, 8 * K)
+
+    # Cutoff frame inequality (10) & commuting-involution identity Tr_100 - Tr_111 = Tr(P_1^- U_2 T_0^m) >= 0
+    rng = np.random.default_rng(293)
+    max_frame_ratio = 0.0
+    for _ in range(40):
+        k_steps = int(rng.integers(2, 15))
+        j_idx = int(rng.integers(2, 12))
+        z_one = np.sort(rng.uniform(0.05, 0.92, size=j_idx - 1))[::-1]
+        B_val = -math.log(float(np.sum(z_one**k_steps)) + 1e-15)
+        lhs_sq = (1.0 + float(np.sum(z_one))) / j_idx
+        rhs_sq = (1.0 / j_idx) + (1.0 - 1.0 / j_idx) * math.exp(-(B_val + math.log(j_idx - 1)) / k_steps)
+        assert lhs_sq <= rhs_sq + 1e-13
+        max_frame_ratio = max(max_frame_ratio, lhs_sq / rhs_sq)
+
+    # Verify algebraic involution identity P_1^-(P_2^+ P_3^+ - P_2^- P_3^-) + P_1^-(P_2^+ P_3^- - P_2^- P_3^+) == P_1^- U_2
+    s_z = np.array([[1.0, 0.0], [0.0, -1.0]])
+    id2 = np.eye(2)
+    U1 = np.kron(np.kron(s_z, id2), id2)
+    U2 = np.kron(np.kron(id2, s_z), id2)
+    U3 = np.kron(np.kron(id2, id2), s_z)
+    P1m = 0.5 * (np.eye(8) - U1)
+    P2p, P2m = 0.5 * (np.eye(8) + U2), 0.5 * (np.eye(8) - U2)
+    P3p, P3m = 0.5 * (np.eye(8) + U3), 0.5 * (np.eye(8) - U3)
+    lhs_op = P1m @ (P2p @ P3p - P2m @ P3m) + P1m @ (P2p @ P3m - P2m @ P3p)
+    assert float(np.max(np.abs(lhs_op - (P1m @ U2)))) < 1e-15
+
+    return {
+        "power_1_and_2_diff_zero": True,
+        "power_5_4_foil_residual": round(float(dr), 8),
+        "max_cheb_2v_minus_1_over_7pow": round(max_cheb_ratio, 6),
+        "max_cutoff_frame_lhs_over_rhs": round(max_frame_ratio, 8),
+    }
+
+
+def _verify_rt294_gear1_ordinary_small_square_xii_base_curvature_normal_form() -> Dict[str, Any]:
+    """Audit RT-294 (`2bd3ce0ecff68b27`, `cubicface.py`): Small Square XII curvature change of variable + symmetric cubic foil."""
+    max_sym_err = 0.0
+    for u in (1, 3, 6, 21, 53):
+        t = 2.0 * np.pi * np.arange(u) / u
+        x, y = np.meshgrid(t, t)
+        for a in (0.1, 0.3, 1.0, 3.0):
+            f = lambda p: np.exp(1j * p) - 1.0
+            g = np.stack((f(x), f(y)), axis=-1)
+            d = np.stack((-f(y), f(x)), axis=-1)
+            h1 = a * (1.0 - 0.9 * np.cos(y))
+            h2 = a * (1.0 - 0.9 * np.cos(x))
+            B = np.conj(d) * np.stack((h2, h1), axis=-1)
+            T = 1.0 + np.abs(g[..., 0]) ** 2 * h1 + np.abs(g[..., 1]) ** 2 * h2
+            M = np.eye(2) + B[..., None] * d[..., None, :]
+            H = np.eye(2) - B[..., None] * d[..., None, :] / T[..., None, None]
+            e1 = float(np.max(np.abs(M @ H - np.eye(2))))
+            e2 = float(np.max(np.abs(np.linalg.det(M) - T)))
+            e3 = float(np.max(np.abs((d[..., None, :] @ M)[..., 0, :] - T[..., None] * d)))
+            max_sym_err = max(max_sym_err, e1, e2, e3)
+    assert max_sym_err < 1e-12
+
+    rng = np.random.default_rng(731)
+    max_cube_err = 0.0
+    for n in (6, 9, 13):
+        f_arr = rng.normal(size=(n, n, 3))
+        for x_s, y_s in ((2, 3), (-3, 4), (0, -2)):
+            for a_s, c_s in ((4, -1), (-1, -3), (1, 2)):
+                g_arr = np.roll(f_arr, (-x_s, -y_s), (0, 1))
+                h_arr = np.roll(f_arr, (-a_s, -c_s), (0, 1))
+                w_arr = np.cross(g_arr, h_arr)
+                J = np.zeros((2, n, n, 3))
+                v = [0, 0]
+                for j, d_step in enumerate((x_s, y_s)):
+                    while v[j] != d_step:
+                        e_sgn = int(np.sign(d_step))
+                        z = v.copy()
+                        if e_sgn == 1:
+                            z[j] += 1
+                        J[1 - j] += np.roll(w_arr, z, (0, 1)) * (1 - 2 * j) * e_sgn
+                        v[j] += e_sgn
+                df = np.roll(J[1], -1, axis=0) - J[1] - np.roll(J[0], -1, axis=1) + J[0]
+                err_c = float(abs((f_arr * df).sum() - (f_arr * w_arr).sum()))
+                max_cube_err = max(max_cube_err, err_c)
+    assert max_cube_err < 1e-10
+
+    # Symmetric single-site cubic foil sum_i F_i^(1) F_i^(2) F_i^(3) on exact zero-mean periodic curls F = d A
+    sym_cubic_densities = []
+    dstar_sup_norms = []
+    so3_triple_densities = []
+    for n in (8, 16, 32, 64):
+        idx = np.arange(n)
+        i1, i2 = np.meshgrid(idx, idx, indexing="ij")
+        th1 = 2.0 * np.pi * i1 / n
+        th2 = 2.0 * np.pi * i2 / n
+        F_wave = np.stack((np.cos(th1), np.cos(th2), np.cos(th1 + th2)), axis=-1)
+        assert float(np.max(np.abs(F_wave.sum(axis=(0, 1))))) < 1e-12
+        sym_val = float(np.mean(F_wave[..., 0] * F_wave[..., 1] * F_wave[..., 2]))
+        assert abs(sym_val - 0.25) < 1e-14
+        sym_cubic_densities.append(round(sym_val, 6))
+        d1_f = np.roll(F_wave, -1, axis=0) - F_wave
+        d2_f = np.roll(F_wave, -1, axis=1) - F_wave
+        dstar_sup = max(float(np.max(np.abs(d1_f))), float(np.max(np.abs(d2_f))))
+        dstar_sup_norms.append(round(dstar_sup, 6))
+        g_w = np.roll(F_wave, (-1, 0), (0, 1))
+        h_w = np.roll(F_wave, (0, -1), (0, 1))
+        so3_val = float(abs(np.mean(np.sum(F_wave * np.cross(g_w, h_w), axis=-1))))
+        so3_triple_densities.append(round(so3_val, 6))
+    assert dstar_sup_norms[-1] < 0.15 and so3_triple_densities[-1] < 0.05 and sym_cubic_densities[-1] == 0.25
+
+    return {
+        "max_flat_symbol_inv_det_curl_err": max_sym_err,
+        "max_cubic_dual_path_transgression_err": max_cube_err,
+        "symmetric_cubic_foil_densities_at_8_16_32_64": sym_cubic_densities,
+        "dstar_sup_and_so3_triple_at_64": [dstar_sup_norms[-1], so3_triple_densities[-1]],
+    }
+
+
+def _verify_rt295_gear1_ordinary_small_square_xiii_and_xiv_polynomial_localization_audit() -> Dict[str, Any]:
+    """Audit RT-295 (`e34e114f29322830`, `d661e0418df328fb`, `chebheat.py`): non-diamagnetic disk bounds & smoothed Chebyshev polynomial localization."""
+    from scipy.special import betainc, exp1
+
+    q_in = 8
+    n_sites = q_in * q_in
+    D_mat = np.zeros((n_sites, n_sites), dtype=float)
+    for r in range(q_in):
+        for c in range(q_in):
+            u_idx = r * q_in + c
+            D_mat[u_idx, u_idx] = 4.0
+            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < q_in and 0 <= nc < q_in:
+                    D_mat[u_idx, nr * q_in + nc] = -1.0
+    P_real = D_mat + 0.18 * (D_mat @ D_mat)
+    eig_p, vec_p = np.linalg.eigh(P_real)
+    heat_p = (vec_p * np.exp(-0.05 * eig_p)) @ vec_p.T
+    min_offdiag_heat = float(np.min(heat_p - np.diag(np.diag(heat_p))))
+    assert min_offdiag_heat < -1e-3  # strictly violates pointwise diamagnetism
+
+    rng = np.random.default_rng(295)
+    B_rand = rng.normal(size=(n_sites, n_sites))
+    S_sym = 0.5 * (B_rand + B_rand.T)
+    ed, vd = np.linalg.eigh(D_mat)
+    D_half = (vd * np.sqrt(ed)) @ vd.T
+    S_norm = S_sym / float(np.linalg.norm(S_sym, 2))
+    M_csym = 0.12j * (D_half @ S_norm @ D_half)
+    assert float(np.max(np.abs(M_csym - M_csym.T))) < 1e-15
+    P_c = P_real + M_csym
+    a_vec = rng.normal(size=n_sites)
+    b_vec = rng.normal(size=n_sites)
+    u_vec = a_vec + 1j * b_vec
+    sesqui = complex(np.vdot(u_vec, M_csym @ u_vec))
+    split_sum = complex(a_vec @ (M_csym @ a_vec) + b_vec @ (M_csym @ b_vec))
+    assert abs(sesqui - split_sum) < 1e-14
+    assert abs(sesqui) <= 0.1200001 * float(np.vdot(u_vec, D_mat @ u_vec).real)
+
+    A_c = P_c + 0.05 * np.eye(n_sites)
+    sv_heat = np.linalg.svd(expm(-0.5 * A_c), compute_uv=False)
+    re_eigs = np.sort(np.linalg.eigvalsh(0.5 * (A_c + A_c.conj().T)))
+    for k_fan in (1, 4, 16, 32, n_sites):
+        assert float(np.prod(sv_heat[:k_fan])) <= math.exp(-0.5 * float(np.sum(re_eigs[:k_fan]))) * (1.0 + 1e-11)
+
+    sandwich_norms = []
+    for a_end in (0.1, 1.0, 10.0, 100.0):
+        int_A = np.linalg.solve(A_c, np.eye(n_sites) - expm(-a_end * A_c))
+        sand = D_half @ int_A @ D_half
+        sandwich_norms.append(round(float(np.linalg.norm(sand, 2)), 6))
+    assert max(sandwich_norms) < 3.0
+
+    exact_kernel_int = float(np.euler_gamma + 2.0 * exp1(1.0))
+    assert 1.0159 < exact_kernel_int < 1.0161
+    l3_bridge_factor = (4.0 ** (1.0 / 3.0)) / 4.0
+    assert l3_bridge_factor < 0.40
+
+    def cheb_weighted_err(s_val: int, c_val: int, smooth: bool) -> float:
+        a_u = float(s_val * s_val)
+        n_deg = int(s_val * c_val)
+        m_arr = np.arange(n_deg + 1)
+        rho = betainc(7.0, 7.0, np.clip(2.0 - 2.0 * m_arr / n_deg, 0.0, 1.0)) if smooth else np.ones(n_deg + 1)
+        k_coeff = ive(m_arr, a_u) * rho
+        k_coeff[1:] *= 2.0
+        x_th = np.linspace(0.0, np.pi, 5001)
+        t_cos = np.cos(x_th)
+        diff = np.polynomial.chebyshev.chebval(t_cos, k_coeff) - np.exp((t_cos - 1.0) * a_u)
+        return float(np.max(np.abs(diff) * (1.0 + a_u * (1.0 - t_cos)) ** 2))
+
+    max_smooth_c14 = 0.0
+    for s_val in (1, 2, 4, 8, 16, 32):
+        r_row = [cheb_weighted_err(s_val, c_val, True) for c_val in (2, 4, 6, 8, 10, 12, 14)]
+        assert r_row[-1] < 0.02 and r_row[-1] < r_row[0] * 0.01
+        max_smooth_c14 = max(max_smooth_c14, r_row[-1])
+    smooth_c4 = [round(cheb_weighted_err(sv, 4, True), 6) for sv in (1, 2, 4, 8, 16, 32, 64)]
+    sharp_foil_c4 = [round(cheb_weighted_err(sv, 4, False), 6) for sv in (1, 2, 4, 8, 16, 32, 64)]
+    # Smoothed taper stays O(1) (< 0.25) across s = 1..64, whereas sharp truncation blows up as s^3 = u^{3/2} (~8x per doubling, reaching 136.21 at s=64)
+    assert max(smooth_c4) < 0.25 and sharp_foil_c4[-1] > 100.0 and 7.5 < (sharp_foil_c4[-1] / sharp_foil_c4[-2]) < 9.0
+
+    small_u_ratios = []
+    for u_sm in (0.5, 0.1, 0.01, 0.001):
+        m_arr = np.arange(15)
+        rho = betainc(7.0, 7.0, np.clip(2.0 - 2.0 * m_arr / 14.0, 0.0, 1.0))
+        k_sm = ive(m_arr, u_sm) * rho
+        k_sm[1:] *= 2.0
+        nonconst_l1 = abs(float(k_sm[0]) - 1.0) + float(np.sum(np.abs(k_sm[1:])))
+        small_u_ratios.append(round(nonconst_l1 / u_sm, 6))
+    assert max(small_u_ratios) < 2.5
+
+    n_1d = 48
+    L_per = 2.0 * np.eye(n_1d) - np.roll(np.eye(n_1d), 1, axis=0) - np.roll(np.eye(n_1d), -1, axis=0)
+    A_tor = 0.2 * (L_per + 0.1 * (L_per @ L_per)) + 0.01 * np.eye(n_1d)
+    A_dsk = A_tor[8:40, 8:40]
+    u_loc = 16.0
+    n_cheb = 32
+    m_c = np.arange(n_cheb + 1)
+    rho_c = betainc(7.0, 7.0, np.clip(2.0 - 2.0 * m_c / n_cheb, 0.0, 1.0))
+    kc = ive(m_c, u_loc) * rho_c
+    kc[1:] *= 2.0
+    et, vt = np.linalg.eigh(A_tor)
+    edk, vdk = np.linalg.eigh(A_dsk)
+    q_tor = (vt * np.polynomial.chebyshev.chebval(1.0 - et, kc)) @ vt.T
+    q_dsk = (vdk * np.polynomial.chebyshev.chebval(1.0 - edk, kc)) @ vdk.T
+    poly_center_diff = float(abs(q_tor[24, 24] - q_dsk[16, 16]))
+    assert poly_center_diff < 1e-5
+    tr_err_tor = float(np.sum(np.abs(np.exp(-u_loc * et) - np.polynomial.chebyshev.chebval(1.0 - et, kc))))
+    naive_rank_op = float(n_1d * np.max(np.abs(np.exp(-u_loc * et) - np.polynomial.chebyshev.chebval(1.0 - et, kc))))
+    assert tr_err_tor < 0.45 * naive_rank_op
+
+    return {
+        "min_offdiag_nondiamagnetic_heat": round(min_offdiag_heat, 6),
+        "noncommuting_sandwich_norms": sandwich_norms,
+        "exact_sandwiched_kernel_integral": round(exact_kernel_int, 6),
+        "max_chebheat_smooth_c14": max_smooth_c14,
+        "smooth_vs_sharp_s3_blowup_c4_s1_to_s64": [smooth_c4, sharp_foil_c4],
+        "small_u_nonconst_coeff_over_u": small_u_ratios,
+        "poly_center_diff_and_trace_vs_rank_ratio": [poly_center_diff, round(tr_err_tor / naive_rank_op, 4)],
+    }
+
+
+def _verify_rt296_gear1_ordinary_small_square_xv_to_xvii_and_reflected_history_link_audit() -> Dict[str, Any]:
+    """Audit RT-296 (`4a975e6f0f22cd2a`, `f1a877d234607d87`, `720b19eca4b964d6`): Small Square XV-XVII & reflected-history / real-law link."""
+    m_grid = 256
+    p_1d = 2.0 * np.pi * np.fft.fftfreq(m_grid)
+    px, py = np.meshgrid(p_1d, p_1d, indexing="ij")
+    lap_sym = 4.0 - 2.0 * np.cos(px) - 2.0 * np.cos(py)
+    k_sym = lap_sym + 0.6 * (lap_sym**2)  # non-nearest-neighbor k(p) = |p|^2 + O(|p|^4) with oscillating h_kappa
+
+    c_kappa_vals = []
+    q_l1_norms = []
+    for kap in (0.2, 0.05, 0.015):
+        mult = 1.0 / (k_sym + kap * kap)
+        h_spatial = np.fft.ifft2(mult).real
+        c_kap = float(h_spatial[0, 0])
+        q_l1 = float(np.sum(np.abs((kap * kap) * h_spatial)))
+        c_kappa_vals.append(round(c_kap, 6))
+        q_l1_norms.append(round(q_l1, 6))
+    assert c_kappa_vals[-1] > c_kappa_vals[0] + 0.35 and max(q_l1_norms) < 1.35
+
+    slow_diags = []
+    for m_mass in (0.20, 0.10, 0.05):
+        kap_m = 4.0 * m_mass
+        s_00 = float(np.mean(1.0 / (k_sym + m_mass**2) - 1.0 / (k_sym + kap_m**2)))
+        slow_diags.append(round(s_00, 6))
+    assert max(slow_diags) - min(slow_diags) < 0.04 and abs(slow_diags[-1] - math.log(4.0) / (2.0 * math.pi)) < 0.02
+
+    # Exact finite 2-round Markov + gate marginal check for the reflected-history / real-law link (tau = 0, 1)
+    rng = np.random.default_rng(296)
+    n_s = 6
+    max_link_marginal_err = 0.0
+    for _tau in (0, 1):
+        w0 = np.exp(-rng.uniform(0.1, 1.5, size=n_s))
+        K0 = rng.uniform(0.05, 1.0, size=(n_s, n_s))
+        K0 /= K0.sum(axis=1, keepdims=True)
+        chi1 = np.array([1.0, 1.0, 0.85, 0.6, 0.0, 0.0])
+        K1 = rng.uniform(0.05, 1.0, size=(n_s, n_s))
+        K1 /= K1.sum(axis=1, keepdims=True)
+        chi2 = np.array([1.0, 0.95, 0.7, 0.4, 0.0, 0.0])
+        joint_3d = w0[:, None, None] * K0[:, :, None] * chi1[None, :, None] * K1[None, :, :] * chi2[None, None, :]
+        rho1 = chi1 * (w0 @ K0)
+        rho2 = chi2 * (rho1 @ K1)
+        for mask in range(1 << n_s):
+            idx_e = [i for i in range(n_s) if (mask >> i) & 1]
+            joint_e = float(joint_3d[:, :, idx_e].sum()) if idx_e else 0.0
+            real_e = float(rho2[idx_e].sum()) if idx_e else 0.0
+            max_link_marginal_err = max(max_link_marginal_err, abs(joint_e - real_e))
+    assert max_link_marginal_err < 1e-15
+
+    d_odd = np.arange(1, 41, 2, dtype=float)
+    d_even = np.arange(2, 42, 2, dtype=float)
+
+    def theta_plus(x: float) -> float:
+        return float(np.sum(np.exp(-0.5 * (d_odd**2 - 1.0) * x)))
+
+    def theta_minus(x: float) -> float:
+        return float(np.sum(np.exp(-0.5 * (d_even**2 - 1.0) * x)))
+
+    min_y1_over_4 = min(theta_plus(w) - theta_minus(w) for w in (0.25, 1.0, 4.0, 16.0))
+    assert min_y1_over_4 > 0.30
+    k4_entry_lhs = (theta_plus(8.0) ** 2) / theta_plus(16.0) - 1.0
+    k4_entry_rhs = (20.0**-3) * math.exp(-16.0)
+    assert k4_entry_lhs < k4_entry_rhs
+    k4_odd_density = -(1.0 / 16.0) * math.log(4.0 * theta_minus(16.0))
+    assert k4_odd_density > 1.0
+
+    lam_direct = np.array([1.0, 0.82, 0.75, 0.61, 0.44])
+    g_log_per_m = [math.log(float(np.sum(lam_direct**m))) / m for m in (2, 4, 8, 16)]
+    assert all(g_log_per_m[i + 1] < g_log_per_m[i] for i in range(len(g_log_per_m) - 1))
+    foil_quarter_per_m = [math.log(0.25 * (1.0**m)) / m for m in (2, 4, 8, 16)]
+    assert all(foil_quarter_per_m[i + 1] > foil_quarter_per_m[i] for i in range(len(foil_quarter_per_m) - 1))
+
+    alpha_2l = 11.0 / (3.0 * math.pi**2)
+    s_target = 25.0
+    b_est = alpha_2l * s_target
+    for _ in range(12):
+        f_val = b_est / alpha_2l - (51.0 / 121.0) * math.log(b_est) - s_target
+        fp_val = 1.0 / alpha_2l - (51.0 / (121.0 * b_est))
+        b_est -= f_val / fp_val
+    assert abs(b_est / alpha_2l - (51.0 / 121.0) * math.log(b_est) - s_target) < 1e-13
+
+    return {
+        "c_kappa_growth_and_uniform_q_l1": [c_kappa_vals, q_l1_norms],
+        "slow_diagonal_S00_at_fixed_ratio": slow_diags,
+        "reflected_history_to_real_law_marginal_err": max_link_marginal_err,
+        "min_Y1_twisted_positivity_and_K4_odd_density": [round(min_y1_over_4, 6), round(k4_odd_density, 6)],
+        "integer_direct_sum_decreases_vs_quarter_foil_increases": [round(g_log_per_m[0] - g_log_per_m[-1], 6), round(foil_quarter_per_m[-1] - foil_quarter_per_m[0], 6)],
+        "two_loop_B_at_s25_and_tension": [round(b_est, 6), round(1.5 / b_est, 6)],
+    }
+
+
+def run_frontier_foils_72() -> Dict[str, Any]:
+    """Execute Foil 72 (`RT-293`..`RT-296`)."""
+    return {
+        "rt293_gear3_integer_aspect_ratios_cutoff_neutral_to_electric": _verify_rt293_gear3_integer_aspect_ratios_cutoff_neutral_to_electric(),
+        "rt294_gear1_ordinary_small_square_xii_base_curvature_normal_form": _verify_rt294_gear1_ordinary_small_square_xii_base_curvature_normal_form(),
+        "rt295_gear1_ordinary_small_square_xiii_and_xiv_polynomial_localization_audit": _verify_rt295_gear1_ordinary_small_square_xiii_and_xiv_polynomial_localization_audit(),
+        "rt296_gear1_ordinary_small_square_xv_to_xvii_and_reflected_history_link_audit": _verify_rt296_gear1_ordinary_small_square_xv_to_xvii_and_reflected_history_link_audit(),
+    }
+
+
 if __name__ == "__main__":
     import json
     print(json.dumps({
@@ -6983,4 +7376,5 @@ if __name__ == "__main__":
         "foil69": run_frontier_foils_69(),
         "foil70": run_frontier_foils_70(),
         "foil71": run_frontier_foils_71(),
+        "foil72": run_frontier_foils_72(),
     }, indent=2))
