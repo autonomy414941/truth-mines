@@ -29,7 +29,8 @@ modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDelta
   DisjointBase OpenFibers FiberCategory TailProjection TailCategory BaireHull
   PolishWitness ReferencePatches NestedTrials SparseTrials TrialGame AffineGame TailNorm JetLifting
   DefiningJets DomainTopology ShapeSpace ShapeCuts FrontTransfer NativeWitness AllReferences
-  BorelWitness ResidualReports LetterTrials RectangleTrials CertificateGame SingleSample)
+  BorelWitness ResidualReports LetterTrials RectangleTrials CertificateGame SingleSample
+  LocalTests MovingChoices ContinuousReports ContinuousCertificates)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -203,6 +204,23 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms Slices.Labels.play_iff_residual
 #print axioms Slices.rectangle_labels
 #print axioms Slices.Labels.pullback
+#print axioms Slices.local_test
+#print axioms Slices.local_tests
+#print axioms Slices.choose_local
+#print axioms Slices.good_requests
+#print axioms Slices.Live.next
+#print axioms Slices.Sections.project
+#print axioms Slices.Small.closed
+#print axioms Slices.nested_limit
+#print axioms Slices.select_moving
+#print axioms Slices.sections_metric
+#print axioms Slices.sections_gdelta
+#print axioms Slices.sections_borel
+#print axioms claim_iff_section
+#print axioms witnessSet_gdelta
+#print axioms claim_iff_continuous_samples
+#print axioms Domains.completed_gdelta
+#print axioms Domains.claim_iff_continuous_references
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
