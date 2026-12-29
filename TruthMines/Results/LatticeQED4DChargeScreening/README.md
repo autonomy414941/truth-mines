@@ -1,102 +1,75 @@
-# Non-Perturbative Charge Screening and Strong-Bare-Charge Photon Decoupling in 4D Wilson-Fermion Lattice QED
+# Volume-Uniform Strong-Bare-Charge Photon Decoupling and Charge-Screening Asymptotics in 4D Wilson-Fermion Lattice QED
 
-## Scope and Main Claims
+## External Problem and Main Advances
 
-This package (`TruthMines.Results.LatticeQED4DChargeScreening`) establishes unconditional,
-non-perturbative charge screening across all bare couplings and super-exponential photon decoupling
-in the strong-bare-charge (`e₀ → +∞`) limit for four-dimensional non-compact Wilson-fermion lattice
-Quantum Electrodynamics on arbitrary periodic four-tori `Λ = ∏_{μ=0}^3 (ℤ / L_μ ℤ)` (`L_μ ≥ 2`),
-directly advancing Martin Lüscher, *Charge screening and an upper bound on the renormalized charge
-in lattice QED*, Nucl. Phys. B **341** (1990), 341–357 (`DESY 90-005`), and providing rigorous
-non-perturbative structural bounds toward Open Quantum Problems `OQP QF3`.
+This package formalizes and specifies two volume-uniform non-perturbative theorems for four-dimensional non-compact Wilson-fermion lattice Quantum Electrodynamics ($\mathrm{QED}_4$) on periodic four-tori $\Lambda = \prod_{\mu=0}^3 (\mathbb{Z}/L_\mu \mathbb{Z})$, directly advancing:
 
-For `L : Fin 4 → ℕ` with `∀ μ, 2 ≤ L μ`, `Nf ≥ 1` four-component Dirac fermion flavors (including
-single-flavor `Nf = 1` electron QED), positive-bare-mass Wilson hopping parameter `0 < κ < 1 / 8`,
-bare electric charge `e₀ > 0`, and covariant gauge-fixing parameter `ξ₀ > 0`, the formal statements
-in [`Statement.lean`](Statement.lean) declare:
+1. **Martin Lüscher**, *Charge screening and an upper bound on the renormalized charge in lattice QED*, Nucl. Phys. B **341** (1990), 341–357 (`DESY 90-005`, `https://doi.org/10.1016/0550-3213(90)90183-E`), Sections 3 and 4.3 (Eqs. (3.15) and (4.8));
+2. **Open Quantum Problems `OQP QF3`** (*Non-perturbative construction or ultraviolet-cutoff-removal triviality / Landau pole problem of four-dimensional continuum Quantum Electrodynamics*, `https://open-quantum-problems.vercel.app/p/QF3`).
 
-1. **Unconditional All-Coupling Non-Perturbative Charge Screening and Gauge Independence**
-   (`Claim.unconditional_charge_screening_and_gauge_invariance`):
-   - **Real strictly positive single-flavor determinant and partition function**: for every real
-     gauge configuration `A`, `det D_W(A)` is real (`im = 0`) and satisfies
-     `(1 - 8 κ)^{4 |Λ|} ≤ Re(det D_W(A))`, whence `0 < qedPartitionFunction L Nf κ e₀ ξ₀`;
-   - **Exact free-field calibration and gauge-parameter independence**: for every non-zero spatial
-     lattice momentum `k : Fin 3 → ℤ` (`0 < spatialMomentumSq L k`),
-     `chargeRenormZ3 L Nf 0 e₀ ξ₀ k = 1` and
-     `chargeRenormZ3 L Nf κ e₀ ξ₀ k = chargeRenormZ3 L Nf κ e₀ 1 k`;
-   - **Strict non-perturbative charge screening**:
-     `0 < chargeRenormZ3 L Nf κ e₀ ξ₀ k < 1` and
-     `0 < runningEffectiveChargeSq L Nf κ e₀ ξ₀ k < e₀²`
-     hold unconditionally on every periodic four-torus (`L_μ ≥ 2`, with no parity restriction on any
-     spacetime axis) and at every non-zero spatial momentum, removing all three unproved hypotheses
-     in Lüscher (1990) (existence of the infinite-volume QED measure, cluster decomposition, and
-     continuity of the zero-momentum photon-pole remainder `R_{μν}(0) = 0`) and strengthening
-     `0 ≤ Z_3 ≤ 1` to strict inequality `0 < Z_3 < 1`.
-2. **Non-Perturbative Strong-Bare-Charge (`e₀ → +∞`) Photon Decoupling and Effective-Charge
-   Divergence** (`Claim.strong_bare_charge_photon_decoupling`):
-   - For every `x, y ∈ Site4D L` and `μ, ν, ρ, σ ∈ Fin 4`, there exists `C > 0` such that for all
-     `e₀ ≥ 1`,
-     `|<F_{μν}(x) F_{ρσ}(y)>_{e₀} - <F_{μν}(x) F_{ρσ}(y)>_{free}| ≤ C exp(-e₀² / 16)`,
-     establishing Lüscher (1990) Section 4.3 Eq. (4.8) non-perturbatively beyond the formal
-     hopping-parameter expansion;
-   - For every non-zero spatial momentum `k` (`0 < spatialMomentumSq L k`),
-     `lim_{e₀ → +∞} chargeRenormZ3 L Nf κ e₀ ξ₀ k = 1` and
-     `lim_{e₀ → +∞} runningEffectiveChargeSq L Nf κ e₀ ξ₀ k = +∞`.
+### Prior-Art Comparison
 
-*(Full continuum ultraviolet-cutoff removal `a → 0` and infinite-volume all-coupling quantum
-triviality `e_R → 0` in four dimensions remain open in `OQP QF3` and are not claimed here.)*
+- **Lüscher (1990):**
+  - In Section 3, assuming existence of the infinite-volume measure on $\mathbb{Z}^4$, clustering, and continuity of the zero-momentum photon-pole remainder $R_{\mu\nu}(0) = 0$, Lüscher derived the non-strict bound $0 \le Z_3 \le 1$ ($0 \le e_R^2 \le e_0^2$), without a quantitative strict screening gap $1 - Z_3 \ge c > 0$ surviving simultaneous volume growth $L \to \infty$ and decreasing momentum $|k| \to 0$.
+  - In Section 4.3 Eq. (4.8), Lüscher argued only order-by-order in the formal hopping-parameter Taylor expansion that $\lim_{e_0 \to \infty} \langle F_{\mu\nu}(x) F_{\alpha\beta}(y) \rangle = \langle F_{\mu\nu}(x) F_{\alpha\beta}(y) \rangle_{\kappa=0}$, without controlling convergence uniformly in the lattice volume $|\Lambda|$ against the borderline $r^{-4}$ four-dimensional massless photon propagator.
+- **Göckeler et al. (*Phys. Rev. Lett.* 80, 1998, 4119–4122, `https://arxiv.org/abs/hep-th/9712244`):** Extrapolated numerical simulations at $1/e_0^2 \in [0.16, 0.22]$ via a two-loop perturbative ansatz to $e_0 = \infty$. Our volume-uniform results show rigorously that in the convergent hopping regime, compact parallel-transport phase wrapping turns off vacuum polarization super-exponentially as $e_0 \to +\infty$, driving $Z_3 \to 1^-$ and $e_{\mathrm{eff}}^2 = e_0^2 Z_3 \to +\infty$ uniformly in volume and momentum.
+- **Jiwoon Park (`https://doi.org/10.5281/zenodo.25181826`, `QED4D-torus.tex` v1.0.1, Theorem `th:main`):** Studies only charge-conjugating twisted boundary conditions on a subdivided unit torus in a fixed weak-bare-charge neighborhood $0 < e_{\mathrm{b}} \le e_* \ll 1$. Does not treat standard periodic gauge / antiperiodic fermion tori, arbitrary bare charge $e_0 > 0$, compact phase-wrapping non-monotonicity of $1 - Z_3(e_0)$, or the strong-bare-charge infinite-volume decoupling limit $e_0 \to +\infty$.
+- **Nagao and Suzuki (`https://arxiv.org/abs/2612.09887`, 2026):** Studies formal continuum gradient-flow exact renormalization group trajectories under assumed Osterwalder–Schrader reflection positivity and continuum conformal factorization; zero overlap with non-perturbative 4D lattice gauge-fermion integral bounds.
 
-## Proof Architecture Blueprint
+## Headline Claims (`Statement.lean`)
 
-1. **`DiracPositivity.lean`**:
-   - Proves Hermitian Clifford relations `γ_μ^† = γ_μ`, `{γ_μ, γ_ν} = 2 δ_{μν} I_4`, and
-     `γ_5`-Hermiticity `Γ_5 D_W(A) Γ_5 = D_W(A)^†` (`Γ_5 = I_{|Λ|} ⊗ (γ_0 γ_1 γ_2 γ_3)`), implying
-     `((wilsonDiracMatrix L κ e₀ A).det).im = 0`.
-   - Decomposes each directional hopping block into `2 (P_μ^+ V_μ + P_μ^- V_μ^†)`, where
-     `P_μ^± = (I_4 ± γ_μ) / 2` are complementary orthogonal projections commuting with unitary
-     parallel transport `V_μ`, so `P_μ^+ V_μ + P_μ^- V_μ^†` is unitary of `ℓ²` operator norm `1`,
-     yielding `‖D_W(A) - I‖ ≤ 8 κ < 1` and `(1 - 8 κ)^{4 |Λ|} ≤ Re(det D_W(A))` by continuity along
-     `s ∈ [0, κ]`.
-2. **`GaugeDecomposition.lean`**:
-   - Orthogonal Hodge decomposition on the zero-mean subspace
-     `𝒜_{⊥ 0} = (ker ∂^* ∩ 𝒜_{⊥ 0}) ⊕^⊥ Ran(d)` inside `zeroModeDomain L e₀`.
-   - Strict positive-definiteness of `maxwellAction + gaugeFixingAction ξ₀` on `𝒜_{⊥ 0}` for every
-     `ξ₀ > 0`, finiteness and strict positivity of `qedPartitionFunction`, and Fubini cancellation
-     of the pure-gauge Gaussian factor `∫_{Ran(d)} exp(-(ξ₀ / 2) ‖∂^* u‖²) du` proving exact
-     `ξ₀`-independence of all gauge-invariant expectations.
-   - Exact 1D Gaussian integration-by-parts Schwinger–Dyson identity along the decoupled `k_0 = 0`,
-     `k ≠ 0` temporal Fourier modes `cos(k·x) δ_{μ,0}` and `sin(k·x) δ_{μ,0}` at `ξ₀ = 1`, yielding
-     `chargeRenormZ3 L Nf 0 e₀ ξ₀ k = 1` and expressing `1 - chargeRenormZ3 L Nf κ e₀ 1 k` via
-     `-(∂_c² + ∂_s²) (det D_W(A))^{Nf}` integrated against `exp(-Q_1(A))`.
-3. **`CompoundTransfer.lean`**:
-   - First-quantized `4 |Λ_space| × 4 |Λ_space|` slice Schur factorization of `det D_W(A)` on
-     `∏_{μ=0}^3 (ℤ / L_μ ℤ)` (`L_0 ≥ 2` arbitrary, even or odd):
-     `det D_W(A) = (∏_{t=0}^{L_0 - 1} (2 κ)^{2 |Λ_space|} det B_t det U_{0,t}) det(I + ∏_{t=0}^{L_0 - 1} U_{4,t}^† K_t)`
-     with `B_t = B_t^† ≥ (1 - 6 κ) I > (1 / 4) I`, `D_t^† = -D_t`, and strictly positive-definite
-     slice matrix `K_t = H_t^† H_t > 0` (`det K_t = 1`).
-   - Cauchy–Binet compound-matrix lift `𝒞(L)` on `Finset (Fin (4 |Λ_space|))` (`dim = 2^{4 |Λ_space|}`)
-     and `Nf`-fold tensor product combined with 3D spatial Coulomb gauge Fubini reduction and exact
-     Gaussian integration of `A_0^{⊥}`, expressing `F_ε(s) = ∫ exp(-Q_1(A)) W(A + s ε δ_{μ,0}) dA`
-     as `C_FP · Tr((exp(-i s e₀ α_ε) 𝕋_0)^{L_0})` with positive-semidefinite integral kernel
-     `𝕋_0 = ℝ^† ℝ ≥ 0` and diagonal Hermitian charge operator `α_ε`.
-   - Cyclic Hilbert–Schmidt positivity `-F_ε''(0) = C_FP · (L_0 ‖α_ε 𝕋_0^{L_0/2}‖_HS² + 2 ∑_{j<k} ‖X_{k-j} α_ε X_{L_0-(k-j)}^†‖_HS²) > 0`
-     witnessed strictly positive on a zero-total-charge dipole basis state `|I_*⟩`, proving
-     `0 < chargeRenormZ3 L Nf κ e₀ ξ₀ k < 1`.
-4. **`StrongBareCharge.lean` and `Solution.lean`**:
-   - Finite trigonometric-polynomial expansion of `(det D_W(e^{i e₀ A}))^{Nf}` into integer link
-     modes `n : Link4D L → ℤ`: local gauge invariance kills `∂^* n ≠ 0`, `zeroModeDomain` period
-     integration kills non-zero torus winding `∑_x n(x, μ) ≠ 0`, `Ŵ(0) ≥ (1 - 8 κ)^{4 Nf |Λ|} > 0`,
-     and every surviving `n ≠ 0` has `∑_{x,μ} n(x, μ)² ≥ 4` and
-     `<n, (-Δ)^{-1} n> ≥ (1 / 16) ‖n‖_2² ≥ 1 / 4`, yielding the `O(exp(-e₀² / 16))` field-strength
-     decoupling bound, `chargeRenormZ3 → 1`, and `runningEffectiveChargeSq → +∞`.
+1. **`Claim.volume_uniform_strong_bare_charge_decoupling`**:
+   For every Dirac flavor count $N_f \ge 1$, there exists a convergent hopping threshold $0 < \kappa_0 < 1/8$ such that for every aspect-ratio bound $\rho \ge 1$ and every $0 < \kappa \le \kappa_0$, there exist volume-independent constants $e_* \ge 1$ and $C > 0$ such that across **every** periodic 4D torus $L$ with $6 \le L_\mu$ and $L_\mu \le \rho L_\nu$ ($\forall \mu, \nu$), **every** bare charge $e_0 \ge e_*$, and **every** gauge parameter $\xi_0 > 0$:
+   - Every plaquette field-strength two-point function satisfies
+     $$\left|\langle F_{\mu\nu}(x) F_{\alpha\beta}(y) \rangle_{L, N_f, \kappa, e_0, \xi_0} - \langle F_{\mu\nu}(x) F_{\alpha\beta}(y) \rangle_{L, \mathrm{free}}\right| \le C \exp\left(-\frac{e_0^2}{32}\right)$$
+     uniformly in $L$, $x, y \in \Lambda$, and $\mu, \nu, \alpha, \beta \in \mathrm{Fin}\,4$ (establishing Lüscher 1990 §4.3 Eq. (4.8) non-perturbatively when $L \to \infty$ is taken before $e_0 \to +\infty$).
+   - Every non-zero spatial momentum $k$ ($0 < \widehat{\mathbf{k}}^2$) satisfies
+     $$\left|Z_3(L, N_f, \kappa, e_0, \xi_0, k) - 1\right| \le C \exp\left(-\frac{e_0^2}{32}\right)$$
+     uniformly in $L$ and $k$.
 
-## Primary References
+2. **`Claim.volume_and_momentum_uniform_charge_screening_asymptotics`**:
+   For every $N_f \ge 1$ and every bare charge $e_0 > 0$, there exist volume- and momentum-independent constants $0 < \kappa_* < 1/8$ and $C_2 > 0$ such that for every $0 < \kappa \le \kappa_*$, every isotropic hypercubic 4D periodic torus $L = (\ell, \ell, \ell, \ell)$ with $\ell \ge 6$, every $\xi_0 > 0$, and every non-zero spatial momentum $k$:
+   $$\left|\left(1 - Z_3(L, N_f, \kappa, e_0, \xi_0, k)\right) - 16 N_f \kappa^4 e_0^2 \exp\left(-\frac{1}{4}\left(1 - \frac{1}{\ell^4}\right) e_0^2\right)\right| \le C_2 \kappa^6,$$
+   and consequently a strictly positive volume- and momentum-uniform screening gap holds:
+   $$0 < Z_3(L, N_f, \kappa, e_0, \xi_0, k) \le 1 - 8 N_f \kappa^4 e_0^2 \exp\left(-\frac{e_0^2}{4}\right) < 1,$$
+   surviving simultaneous infinite-volume ($\ell \to \infty$) and zero-momentum ($|k| \sim 2\pi / \ell \to 0$) limits.
 
-- M. Lüscher, *Construction of a selfadjoint, strictly positive transfer matrix for Euclidean
-  lattice gauge theories*, Commun. Math. Phys. **54** (1977), 283–292.
-- K. Osterwalder and E. Seiler, *Gauge field theories on the lattice*, Ann. Physics **110** (1978),
-  440–471.
-- M. Lüscher, *Charge screening and an upper bound on the renormalized charge in lattice QED*,
-  Nucl. Phys. B **341** (1990), 341–357 (`DESY 90-005`).
-- Open Quantum Problems, Problem `OQP QF3` (*Non-perturbative construction or triviality of
-  four-dimensional continuum Quantum Electrodynamics*).
+## Complete Self-Contained Proof Blueprint
+
+Both headline theorems follow from a unified five-module analytic engine built directly on existing `TruthMines.Core` cluster-expansion machinery (`TruthMines.Core.Probability.StatMech.ClusterExpansion`, `TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPolymer.ConnectedPartition` and `Convergence`) and Gaussian Prékopa–Leindler log-concavity (`TruthMines.Results.Quantization.Prekopa.gaussian_marginal`).
+
+### 1. `DiracWalkTrace.lean` — Determinant Positivity, Gauge Reduction, and Exact Plaquette Walk Trace
+
+- **$\gamma_5$-Hermiticity and operator-norm determinant positivity:** With $\gamma_5 := \gamma_0 \gamma_1 \gamma_2 \gamma_3$ ($\gamma_5^\dagger = \gamma_5$, $\gamma_5^2 = I_4$, $\{\gamma_5, \gamma_\mu\} = 0$), $\Gamma_5 D_W(A) \Gamma_5 = D_W(A)^\dagger$, so $\det D_W(A) \in \mathbb{R}$. Since $P_\mu^\pm := \frac{1}{2}(I_4 \pm \gamma_\mu)$ are orthogonal projections on $\mathbb{C}^4$, each axis hopping operator $P_\mu^+ T_\mu + P_\mu^- T_\mu^\dagger$ is unitary on $\ell^2(\Lambda; \mathbb{C}^4)$, giving $\|H(A)\|_{\mathrm{op}} \le 8$. For $0 \le \kappa < 1/8$, $\| \kappa H(A) \|_{\mathrm{op}} \le 8\kappa < 1$, so $\det D_W(A) = \exp(\operatorname{Tr}\ln(I - \kappa H(A))) \ge (1 - 8\kappa)^{4|\Lambda|} > 0$, and the log-trace series
+  $$N_f \ln \det D_W(A) = - N_f \sum_{m=1}^\infty \frac{\kappa^m}{m} \operatorname{Tr}\left(H(A)^m\right)$$
+  converges absolutely.
+- **Gauge-parameter independence and periodic zero-mode invariance:** Orthogonal Hodge decomposition inside `zeroModeDomain L e₀` cancels the longitudinal Gaussian integral over $\operatorname{ran}(d)$, proving `qedExpectation L Nf κ e₀ ξ₀ O = qedExpectation L Nf κ e₀ 1 O` for every gauge-invariant observable $O$. Moreover, shifting $\bar{A}_\mu \mapsto \bar{A}_\mu + \frac{2\pi}{e_0 L_\mu}$ is equivalent to conjugating $D_W(A)$ by the single-valued periodic $U(1)$ gauge transformation $g(x) = \exp(2\pi i x_\mu / L_\mu)$ (verified across the antiperiodic temporal wrap-around $x_0 = L_0 - 1 \to 0$ since $\exp(-2\pi i (L_0 - 1)/L_0)\cdot 1 = \exp(2\pi i / L_0)$), so $\det D_W(A)$ is strictly $\frac{2\pi}{e_0 L_\mu}$-periodic in each harmonic zero mode $\bar{A}_\mu$.
+- **Non-backtracking walk filtration and exact $m = 4$ plaquette trace on $L_\mu \ge 6$:** Because $(I_4 + \gamma_\mu)(I_4 - \gamma_\mu) = 0$, immediate backtracking vanishes identically. Every closed walk with $n_\gamma = 0 \in \mathbb{Z}^{\mathrm{Link4D}\,L}$ contributes an $A$-independent constant factoring out of expectations. On any torus with $L_\mu \ge 6$, every non-winding walk of length $\le 5$ lifts to $\mathbb{Z}^4$ (which is bipartite) and no winding walk has length $\le 5$; hence all $m \in \{1, 2, 3, 5\}$ non-zero-current terms vanish, and 100% of $m = 4$ non-zero-current walks are $1 \times 1$ plaquettes $P = (x; \mu < \nu)$. Direct evaluation gives $\operatorname{Tr}_{\mathbb{C}^4}((I_4 + \gamma_\mu)(I_4 + \gamma_\nu)(I_4 - \gamma_\mu)(I_4 - \gamma_\nu)) = -8$ for all $\mu < \nu$ (with temporal antiperiodic signs squaring to $(-1)^2 = +1$ on every plaquette), yielding the exact leading term
+  $$- \frac{N_f \kappa^4}{4} \operatorname{Tr}(H(A)^4)\Big|_{n_\gamma \ne 0} = 16 N_f \kappa^4 \sum_{P \in \mathrm{Plaquettes}(\Lambda)} \cos\left(e_0 F_P(A)\right).$$
+
+### 2. `WhiteNoisePolymer.lean` — Exact Link White-Noise Splitting and Kotecký–Preiss Cluster Expansion
+
+- **Exact white-noise splitting of Feynman-gauge free Maxwell theory:** At Feynman gauge $\xi_0 = 1$, $S_G(A) + S_{\mathrm{GF}}(1, A) = \frac{1}{2} \langle A^\perp, (-\Delta_L) A^\perp \rangle$. Every non-zero 4D lattice Fourier mode $p \ne 0$ satisfies $0 < \widehat{p}^2 = \sum_{\mu=0}^3 4 \sin^2(\pi p_\mu / L_\mu) \le 16$, so $(-\Delta_L)^{-1}(p) \ge \frac{1}{16}$. Setting $\alpha := \frac{1}{32}$, $\widetilde{C}_L := ((-\Delta_L)^{-1} - \alpha I)|_\perp \ge \frac{1}{32} I_\perp > 0$. Sampling $\bar{B}_\mu \sim \mathrm{Unif}([0, \frac{2\pi}{e_0 L_\mu}))$, $S^\perp \sim \mathcal{N}(0, \widetilde{C}_L)$, and i.i.d. link white noise $W_\ell \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, \alpha)$ across all $4|\Lambda|$ links independently, $B := \bar{B} + S^\perp$ satisfies $A \stackrel{d}{=} B + W$ modulo $\frac{2\pi}{e_0 L_\mu}\mathbb{Z}$ zero-mode shifts (since convolving uniform circle Haar measure with $\bar{W}_\mu$ preserves uniform Haar measure).
+- **Connected link-polymer partition and Kotecký–Preiss convergence:** Grouping walks with $n_\alpha \ne 0$ by their connected link support $S \subseteq \mathrm{Link4D}\,L$ ($|S| \ge 4$) in the line graph $G_{\mathrm{line}}$ of links (maximum degree $\Delta = 14 \le 20$) writes $\Phi(A) = C_0^{-1} (\det D_W(A))^{N_f} = \prod_{S} (1 + f_S(A))$ with $f_S(A) = \exp(V_S(A)) - 1$. Applying `ConnectedPolymer (G_line)` (`WilsonPolymer/ConnectedPartition.lean`) and conditioning on $B$, exact link independence of $\{W_\ell\}$ factors $\mathbb{E}_W[\cdot \mid B]$ over disjoint link polymers:
+  $$\Psi(B) := \mathbb{E}_W[\Phi(B + W) \mid B] = \mathrm{polymerPartition}\;(\mathrm{incompatGraph}\;G_{\mathrm{line}})\;(\mathrm{polymersIn}\;G_{\mathrm{line}}\;\mathrm{univ})\;w_B,$$
+  where $w_B(\Gamma) = \mathbb{E}_W[K_\Gamma(B + W) \mid B]$ and $K_\Gamma(A) = \sum_{\mathcal{H} : \bigcup_{S \in \mathcal{H}} S = \Gamma} \prod_{S \in \mathcal{H}} f_S(A)$.
+- **Submultiplicative Wiener-algebra bounds and $\frac{7}{8} + \frac{1}{8}$ exponent split:** In the weighted Wiener norm $\|g\|_{\mathcal{A}, k} := \sum_{n : \partial n = 0} (1 + \|n\|_1)^k |\widehat{g}(n)|$ ($k \in \{0, 3\}$), $\|f_S\|_{\mathcal{A}, k} \le (C_1 \kappa)^{|S|}$ for $0 < \kappa \le \kappa_0(N_f)$ (zero for $|S| < 4$). Splitting $\eta^{|S|} = \eta^{\frac{7}{8}|S|} \eta^{\frac{1}{8}|S|}$ preserves full $O(\kappa^6)$ decay on all non-plaquette polymers ($|\Gamma| \ge 6$), all multi-set overlaps ($|\mathcal{H}| \ge 2$, $\sum |S| \ge 8 \implies \eta^7$), and all multi-polymer Ursell clusters ($|C| \ge 2$), while satisfying `weighted_kp_condition_of_rate` (`WilsonPolymer/Convergence.lean`). Every non-zero divergence-free integer 1-chain $n \ne 0$ on $L_\mu \ge 6$ satisfies $\|n\|_2^2 \ge 4$, so integrating out $W$ multiplies every non-constant Fourier mode $e^{i e_0 \langle n, B \rangle}$ by $\exp(-\frac{\alpha e_0^2}{2}\|n\|_2^2) \le \exp(-\frac{e_0^2}{16})$. Subtracting the $B$-independent constant cluster sum $\mathcal{F}_0$ yields $\ln \Psi(B) = \mathcal{F}_0 + S_{\mathrm{eff}}(B)$ with every cluster term damped by $\exp(-e_0^2 / 16)$ (absorbing polynomial $e_0^2 \|n\|_2^2$ derivatives into $\exp(-e_0^2 / 32)$ via $x e^{-x/64} \le 64/e$).
+
+### 3. `UniversalCoverCoboundary.lean` — Zero-Winding Plaquette Coboundary and Winding Remainder
+
+- Split $S_{\mathrm{eff}}(B) = S_{\mathrm{eff}}^{\mathrm{contr}}(F(B)) + S_{\mathrm{eff}}^{\mathrm{wind}}(\bar{B}, F(B))$ according to the homology winding vector $w_\mu(n) = L_\mu^{-1} \sum_{x \in \Lambda} n(x, \mu) \in \mathbb{Z}^4$.
+- **Universal-cover spanning-tree coboundary bound ($w(n) = 0$):** For any connected cluster $C$ of total link count $M \ge 4$ and any $n \in \mathbb{Z}^{E(C)}$ with $\partial n = 0$ and $w(n) = 0$, choosing a spanning tree $T \subseteq E(C)$ rooted at $v_0 \in V(E(C))$ and subtracting $w_\mu(\gamma_e) \mathcal{P}_\mu$ from each fundamental cycle $\gamma_e$ cancels $\mathcal{P}_\mu$ identically ($\sum_e n(e) w_\mu(\gamma_e) = 0$) and expresses $n$ in terms of zero-winding closed walks of length $\le 4M$ rooted at $v_0$. Lifting to $\mathbb{Z}^4$ produces an explicit plaquette 2-chain $m_n$ supported within the $\ell^\infty$-ball of radius $2M$ around $v_0$ satisfying $n = \partial^* m_n$ ($\langle n, B \rangle = \langle m_n, F(B) \rangle$) and $\|m_n\|_1 \le 16 M^2 \|n\|_1 \le 16 M^{5/2} \|n\|_2$. By Schur's $\ell^1$ row-sum test, $\|\nabla_F^2 S_{\mathrm{eff}}^{\mathrm{contr}}(F)\|_{\mathrm{op}} \le \varepsilon_1 \le C_1(N_f, \kappa) \exp(-e_0^2 / 32)$ (and $O(\kappa^4)$ as $\kappa \to 0$) uniformly in $F$ and torus size $L$, and $S_{\mathrm{eff}}^{\mathrm{contr}}(-F) = S_{\mathrm{eff}}^{\mathrm{contr}}(F)$ by charge conjugation.
+- **Global bound on winding terms ($w(n) \ne 0$):** Every cluster term with $w(n) \ne 0$ satisfies $M \ge L_{\min} \ge 6$ and $\|n\|_2^2 \ge L_{\min}$. Under $L_{\max} \le \rho L_{\min}$, $|\Lambda| \le \rho^4 L_{\min}^4 \le \rho^4 M^4$, so the global supremum over the entire 4-torus satisfies $\sup_{\bar{B}, F} |S_{\mathrm{eff}}^{\mathrm{wind}}(\bar{B}, F)| \le C_w(\rho, N_f, \kappa) \kappa^6 \exp(-e_0^2 / 32)$ uniformly in $L$, bounding the measure ratio $\exp(S_{\mathrm{eff}}^{\mathrm{wind}})$ pointwise within $1 + O(\kappa^6 \exp(-e_0^2 / 32))$.
+
+### 4. `GaussianPrekopaCovariance.lean` — Plaquette Whitening, Two-Sided Covariance Control, and Characteristic ODE
+
+- **Uniform operator-norm bound on plaquette covariance:** Under $B \sim \mu_0$, the plaquette field $F(B) = dS^\perp$ is Gaussian with covariance matrix $\Sigma_F = \operatorname{Cov}_0(F(B), F(B))$ on $\ell^2(\mathrm{Plaquettes}(\Lambda))$. In Fourier space, $\Sigma_F(p) = (1 - \alpha \widehat{p}^2) P_{\mathrm{exact}}(p)$, where $P_{\mathrm{exact}}(p)$ is an orthogonal projection and $0 < 1 - \alpha \widehat{p}^2 < 1$, so $0 \preceq \Sigma_F \preceq I$ ($\|\Sigma_F^{1/2}\|_{\mathrm{op}} \le 1$) **uniformly in all torus dimensions $L$**. Representing $F(B) = \Sigma_F^{1/2} \xi$ with $\xi \sim \mathcal{N}(0, I_{6|\Lambda|})$, the potential $V(\xi) := \frac{1}{2}\|\xi\|_2^2 - S_{\mathrm{eff}}^{\mathrm{contr}}(\Sigma_F^{1/2}\xi)$ is even and satisfies $(1 - \varepsilon_1) I \preceq \nabla_\xi^2 V(\xi) \preceq (1 + \varepsilon_1) I$ everywhere on $\mathbb{R}^{6|\Lambda|}$.
+- **Bobkov–Ledoux Lipschitz variance bound from `Prekopa.gaussian_marginal`:** For any $L_g$-Lipschitz function $g : \mathbb{R}^{6|\Lambda|} \to \mathbb{R}$ and $0 < \varepsilon_1 < 1$, combining midpoint strong convexity of $V$ with $\frac{|t| L_g}{2}\|x - y\|_2 \le \frac{1 - \varepsilon_1}{8}\|x - y\|_2^2 + \frac{t^2 L_g^2}{2(1 - \varepsilon_1)}$ and applying `gaussian_marginal` ($a = b = 1/2$) gives $\frac{1}{2}\ln \mathbb{E}_V[e^{t g}] + \frac{1}{2}\ln \mathbb{E}_V[e^{-t g}] \le \frac{t^2 L_g^2}{2(1 - \varepsilon_1)}$, whence $\operatorname{Var}_V(g) \le \frac{L_g^2}{1 - \varepsilon_1}$ independently of dimension $6|\Lambda|$.
+- **Two-sided covariance operator-norm bound and Stein ODE:** Applying $\operatorname{Var}_V(g) \le \frac{L_g^2}{1 - \varepsilon_1}$ to $g(\xi) = v^T \xi$ gives $v^T \mathbb{E}_V[\xi \xi^T] v \le \frac{1}{1 - \varepsilon_1}\|v\|_2^2$; integrating $\mathbb{E}_V[(v^T \xi)(v^T \nabla V(\xi))] = \|v\|_2^2$ by parts and applying Cauchy–Schwarz with $\operatorname{Var}_V(v^T \nabla V) \le \frac{(1 + \varepsilon_1)^2}{1 - \varepsilon_1}\|v\|_2^2$ (or 1-line log-convex Cauchy–Schwarz on $W(\xi) = \frac{1+\varepsilon_1}{2}\|\xi\|_2^2 - V(\xi)$, which gives the sharp $v^T \mathbb{E}_V[\xi \xi^T] v \ge \frac{1}{1 + \varepsilon_1}\|v\|_2^2$) yields $\|\mathbb{E}_V[\xi \xi^T] - I\|_{\mathrm{op}} \le \frac{\varepsilon_1}{1 - \varepsilon_1}$ uniformly in $L$. Similarly, differentiating $h(s) := \mathbb{E}_V[\cos(s w_P^T \xi)]$ and integrating by parts solves $h'(s) + s \|w_P\|_2^2 h(s) = -\mathbb{E}_V[\sin(s w_P^T \xi)(w_P^T \nabla_\xi \widetilde{S}(\xi))]$, giving $|h(e_0) - \exp(-\frac{1}{2} e_0^2 \|w_P\|_2^2)| \le \frac{e_0 \varepsilon_1}{\sqrt{1 - \varepsilon_1}}$ uniformly in $L$.
+
+### 5. `Solution.lean` — Feynman-Gauge Schwinger–Dyson Assembly of Both Headline Claims
+
+- **Position-space decoupling (`Claim.volume_uniform_strong_bare_charge_decoupling`, part 1):** Expand $F_1(B + W) F_2(B + W) = F_1(B) F_2(B) + F_1(B) F_2(W) + F_1(W) F_2(B) + F_1(W) F_2(W)$. Bound the $(B, B)$ difference by $\|\mathbb{E}_V[\xi \xi^T] - I\|_{\mathrm{op}} \le \frac{\varepsilon_1}{1 - \varepsilon_1}$ plus the pointwise winding ratio; evaluate the $(B, W)$ and $(W, W)$ terms via 1st- and 2nd-order Gaussian integration by parts in $W$ conditioned on $B$ ($\mathbb{E}_W[W_\ell \Phi(B+W) \mid B] = \alpha \Psi(B) \partial_{B_\ell} S_{\mathrm{eff}}(B)$), each uniformly $O(\exp(-e_0^2 / 32))$.
+- **Feynman-gauge real-mode shift identity (Nyquist and non-Nyquist spatial momenta uniformly):** For any non-zero spatial momentum $k$ ($0 < \widehat{\mathbf{k}}^2$), `electricFourierModeSq k A` is the average of $\langle u, F(A) \rangle^2$ over an orthonormal basis $u \in \{u_1\}$ (when $2 k_j \equiv 0 \pmod{L_j}$ for all $j$, real Nyquist mode) or $u \in \{u_1, u_2\}$ (complex mode) of temporal-electric unit plaquette vectors $u = d a^{(u)}$ with $a^{(u)}_\mu(x) = -\delta_{\mu,0} (\widehat{\mathbf{k}}^2)^{-1/2} \psi_k(x)$ ($\|\psi_k\|_2 = 1$, $\overline{a^{(u)}} = 0$, $\partial^* a^{(u)} = 0$). Shifting $A \mapsto A + s a^{(u)}$ inside `zeroModeDomain L e₀` at $\xi_0 = 1$ gives the exact identity
+  $$1 - \mathbb{E}_{\mathrm{QED}}\left[\langle u, F(A) \rangle^2\right] = -\left.\frac{d^2}{ds^2}\right|_{s=0} \ln Z_u(s) = -\mathbb{E}_\Psi\left[u^T \nabla_F^2 S_{\mathrm{eff}} u\right] - \operatorname{Var}_\Psi\left(u^T \nabla_F S_{\mathrm{eff}}\right).$$
+- **Momentum-space decoupling and isotropic screening asymptotics (`Claim` 1 part 2 and `Claim` 2):** Bounding both right-hand terms by $O(\exp(-e_0^2 / 32))$ gives $|Z_3 - 1| \le C \exp(-e_0^2 / 32)$ uniformly in $L$ and $k$. On isotropic tori $L = (\ell, \ell, \ell, \ell)$ ($\ell \ge 6$), axis permutation symmetry gives $\operatorname{Var}_{\mathrm{free}}(F_P(A)) = \frac{1}{2}(1 - \ell^{-4})$, so $\|w_P\|_2^2 = \operatorname{Var}_0(F_P(B)) = \frac{3}{8} - \frac{1}{2}\ell^{-4}$ and $e^{-2\alpha e_0^2} \exp(-\frac{1}{2} e_0^2 \|w_P\|_2^2) = \exp(-\frac{1}{4}(1 - \ell^{-4}) e_0^2)$. Separating the $m = 4$ single-plaquette curvature $16 N_f \kappa^4 e_0^2 e^{-e_0^2/16} \sum_P u_P^2 \mathbb{E}_\Psi[\cos(e_0 F_P(B))]$ ($\sum_P u_P^2 = 1$) from the $O(\kappa^6)$ higher-cluster curvature and $O(\kappa^8)$ Lipschitz variance establishes `Claim.volume_and_momentum_uniform_charge_screening_asymptotics`.
