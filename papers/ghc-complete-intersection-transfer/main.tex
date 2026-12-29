@@ -1,0 +1,925 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric coniveau of complete intersections from hypersurfaces},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Coniveau of complete intersections}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\cin}{\mathrm{CI}}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\be}{\mathbf e}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\hm}{\operatorname{Hom}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\imG}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\htop}{\operatorname{ht}}
+\newcommand{\Coef}{\operatorname{coeff}}
+\newcommand{\PPhi}{\mathcal P}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\bD}{\Delta}
+\newcommand{\base}{\mathbf d}
+\newcommand{\pt}{\mathrm{pt}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\NCon}{\operatorname{coniv}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[9pt]
+{\LARGE\bfseries\color{ink}Geometric coniveau of complete\\[3pt]intersections from hypersurfaces}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+We reduce the predicted support of the whole primitive middle
+cohomology of smooth complex projective complete intersections
+to the corresponding assertion for a single ordinary hypersurface
+of the largest degree, in an explicit ambient dimension. The result
+also transfers partial coniveau bounds. The proof uses a singular
+hypersurface with a linear vertex, a pencil with a smooth base
+locus, and a two-component degeneration. In the last step we
+control support under integration over a vanishing circle by
+choosing an irrational logarithmic radius. We deduce unconditional
+cases of the corrected generalized Hodge conjecture. A second
+argument with nodal hypersurfaces gives actual complete intersection
+cylinders in the adjacent-degree range. The support assertion for
+hypersurfaces in general remains open.
+\end{abstract}
+
+\section{A transfer theorem}\label{s:main}
+
+Write $H^j$ for rational Betti cohomology. A subspace of $H^j(Y)$
+lies in $N^b$ if it vanishes off a closed algebraic subset of
+codimension at least $b$. Finite unions give a common support.
+Write $M^b$ for the largest rational sub-Hodge structure with
+both indices at least $b$. The corrected generalized Hodge
+conjecture (GHC) asks for $M^b=N^b$ for all smooth projective
+complex varieties, degrees and steps \cite{Gro,Survey}.
+
+Let $X\subset\PP^n$ be a smooth complete intersection of
+multidegree $2\le d_1\le\cdots\le d_r=d$, with $d\ge3$. Put
+\begin{equation}\label{eq:num}
+   m=n-r,\qquad N=n+\sum_{i=1}^r(d-d_i),\qquad
+   t=\left\lfloor\frac{N}{d}\right\rfloor-r+1 .
+\end{equation}
+Assume $n\ge\sum_i d_i$, so $t\ge1$. Write $V(X)$ for the primitive
+middle cohomology. The predicted coniveau of the whole $V(X)$ is
+$t$, by the classical Hodge number calculation for complete
+intersections \cite[(1.1)]{Shim}. Intersections involving only
+quadrics have a separate theory, see
+\cite[Proposition 8.1]{Shim}.
+
+\begin{thm}\label{t:transfer}
+Fix $1\le c\le t$ and put $a=c+r-1$.
+Let $Y\subset\PP^N$ be a very general degree-$d$ hypersurface.
+If
+\begin{equation}\label{eq:input}
+                     H^{N-1}(Y)=N^a H^{N-1}(Y),
+\end{equation}
+then for \emph{every} smooth complete intersection of the indicated
+type one has
+\begin{equation}\label{eq:output}
+                        H^m(X)=N^cH^m(X).
+\end{equation}
+It suffices in \eqref{eq:input} to assume the bound for its
+primitive part.
+\end{thm}
+
+The case $c=t$ uses exactly $a=\lfloor N/d\rfloor$. Thus the
+assertion at the predicted step for these complete intersections
+is equivalent, as a universal statement, to that for very general
+ordinary hypersurfaces. This reduction concerns the support of
+\emph{whole} middle cohomology. GHC additionally asks about proper
+Hodge substructures at deeper steps on special members.
+
+\begin{cor}\label{c:ghc}
+If \eqref{eq:input} holds for $a=\lfloor N/d\rfloor$, GHC holds
+in all degrees and steps for a very general complete intersection
+of the given type. In particular this follows unconditionally when
+$N-1>2a$ and
+\begin{equation}\label{eq:plane}
+               a(N-a)\ge\binom{d+a}{a}-a-1 .
+\end{equation}
+\end{cor}
+
+\begin{proof}
+By weak and hard Lefschetz, the cohomology outside the middle is
+ambient. The ambient middle class when present is algebraic. At
+a very general point there is no nonzero sub-Hodge structure of
+$V(X)$ with both indices at least $t+1$. To see this, the rational
+orthogonal projector for a polarization onto any sub-Hodge structure
+is a Hodge tensor. Outside a countable union of proper algebraic
+subsets, such a tensor remains Hodge on the universal cover by
+the Hodge locus theorem \cite{CDK}. Indeed a component dominating
+the parameter space gives the condition on an open germ, and
+analytic continuation gives it everywhere. The ranks of the
+idempotent on Hodge bundles are constant. Hence $M^{t+1}V(X)$
+is monodromy stable. The monodromy is irreducible already when only
+the last equation varies on a fixed smooth intersection of the
+others. Its fixed ambient cohomology in this degree is that from
+$\PP^n$, and the vanishing cycles are conjugate up to sign and
+span the orthogonal complement. A nonzero stable subspace contains
+one of them by the Picard--Lefschetz formula. This proves the
+irreducibility and, by the Hodge number calculation, the vanishing.
+Theorem~\ref{t:transfer} and $N^b\subseteq M^b$ now give the claim.
+
+For the unconditional assertion, \cite[Theorem 7.2]{Shim} applied
+to $a$-planes gives \eqref{eq:input}. In fact projection from a
+general node leads to $(a-1)$-planes on a complete intersection of
+degrees $2,\ldots,d$ in $\PP^{N-1}$. The two numerical conditions
+of \cite[Theorem 2.1]{DM} are \eqref{eq:plane} and
+$N-2a-d+2\ge0$. The latter follows from $N\ge ad$.
+The cylinder supplies support by \cite[Corollary 5.4]{Shim}.
+\end{proof}
+
+\paragraph{Scope and prior work.}
+The Hodge number bound and the linear space cylinder criterion are
+classical. Shimada \cite{Shim} also handles many mixed types with
+nonlinear complete intersections. Voisin \cite{Voisin} gives a
+coniveau-two criterion via the variety of lines. We give a transfer
+at the level of geometric support, with no assumption that a source
+support comes from a cylinder or an algebraically split cohomology
+map. The radius argument in Section~\ref{s:lower} is related to
+the simultaneous vanishing circles in \cite{HenC,HenH}; here the
+circle bundle need not be trivial and the cycle being recovered
+lives on the double locus. We give all the needed geometric
+arguments below.
+
+\section{Support conventions and passage to general fibers}\label{s:facts}
+
+We give some details to distinguish specialization of a support
+from specialization of a Hodge-theoretic factorization.
+If $Z$ is closed in a smooth projective $S$, Deligne's theorem
+\cite[Corollary 8.2.8]{Del} identifies the kernel of restriction to
+$S\setminus Z$ with the sum of the Gysin images
+\begin{equation}\label{eq:Del}
+ H^{j-2e_i}(\widetilde Z_i)(-e_i)\longrightarrow H^j(S),
+ \qquad e_i=\codim_S Z_i,
+\end{equation}
+for projective resolutions of the irreducible components. This gives
+$N^b\subseteq M^b$. If an algebraic correspondence from $S$ to $T$
+has codimension $\dim S+v$ on $S\times T$, it sends $N^b$ into
+$N^{b+v}$. Indeed move it rationally to meet the product of an
+input support with $T$ properly and use the cup product with
+supports followed by projection. We use this only for smooth
+projective varieties, as in \cite{AK}. Indices at most zero
+give the whole space.
+
+\begin{lem}\label{l:spread}
+In a smooth projective family over a smooth connected base, if
+all of $H^j$ lies in $N^b$ on very general fibers, it does so on
+every fiber. After shrinking to a nonempty open the common
+support can be chosen algebraically in family, allowing a finite
+\'etale base change. It can be resolved there so that the maps
+in \eqref{eq:Del} are maps of local systems jointly surjective
+on fibers.
+\end{lem}
+
+\begin{proof}
+Use the countably many projective relative Hilbert schemes of
+subschemes of dimension at most the fiber dimension minus $b$.
+Stratify each into finitely many smooth connected algebraic
+strata over which the universal pair of fiber and support is
+topologically locally trivial. This uses the proper stratification
+theorem and the first isotopy lemma. Vanishing of restriction in
+degree $j$ is constant on a stratum. Some stratum having this
+property dominates the base, since a countable union of proper
+closed subsets over $\C$ cannot contain the very general points.
+A closed point over the generic point, followed by normalization
+and shrinking, gives a finite \'etale multisection. Resolve the
+components of its universal support and shrink so the resolutions
+are smooth over the new base. If necessary separate components
+after a further finite cover. Equation \eqref{eq:Del} gives the
+last assertion.
+
+At a smooth specialization take a limiting Hilbert point by
+properness. Its support has the same dimension bound. A singular
+cycle in the complement has compact image. Under a local smooth
+trivialization its nearby translates avoid the nearby supports
+along a convergent sequence, by closedness of the universal
+support. Thus it pairs to zero with every degree-$j$ class.
+This proves the assertion by the universal coefficient theorem.
+\end{proof}
+
+On an algebraic one-parameter smoothing with smooth punctured
+fibers satisfying the hypothesis we can consequently take
+closed supports after finite base change. We take the closure
+of components dominating the base. The limit has the required
+dimension bound, since the parameter cuts a divisor on each
+such component. We also use freely that the ambient part of a
+middle group in dimension $h$ is supported in step $b$ when
+$2b\le h$, by linear section.
+
+\section{Removing equations of degree one less}\label{s:cone}
+
+\begin{prop}\label{p:cone}
+Let $p\ge1$ and $A\subset\PP^{n_0}$ be a general complete
+intersection of $p$ forms $G_i$ of degree $d-1$. Write
+$D=A\cap(F=0)$ for a general degree-$d$ form $F$.
+Suppose $\dim D=n_0-p-1>0$.
+Put $h=n_0+p-1$. If all of $H^h$ on a very general degree-$d$
+hypersurface in $\PP^{n_0+p}$ lies in $N^a$, with $a\ge p$
+and $2a\le h$, then
+\[
+                H^{h-2p}(D)=N^{a-p}H^{h-2p}(D).
+\]
+\end{prop}
+
+\begin{proof}
+Use coordinates $(x,y_1,\ldots,y_p)$ with $n_0+1$ entries in $x$.
+Take the singular member
+\[
+             Y_0:\quad F(x)+\sum_i y_iG_i(x)=0 .
+\]
+The complement of the vertex $P=(x=0)$ is smooth. Indeed a
+singular point there would have $G_i(x)=F(x)=0$ and a linear
+dependence of their differentials. Blow up $P$ in projective
+space. Over $x\in\PP^{n_0}$ the resulting bundle has coordinates
+$[z:y_1:\cdots:y_p]$, mapping to $[zx:y]$ in projective space.
+More intrinsically it is the bundle of lines in
+$\cO(-1)\oplus\cO^p$. The strict transform $S$ is
+\[
+                 zF+\sum_i y_iG_i=0 .
+\]
+It is smooth, since over $D$ the differentials are independent,
+and elsewhere the equation is a nonzero linear form in the fiber.
+Its boundary $E=(z=0)$ is the smooth hypersurface of bidegree
+$(d-1,1)$ in $\PP^{n_0}\times\PP^{p-1}$ defined by $\sum_i y_iG_i=0$.
+This uses smoothness of $A$ and includes $p=1$.
+
+Let $J$ be the whole $\PP^p$-bundle over $D$ inside $S$, with
+inclusion $i$ and projection $q$. Write
+$u=i_*q^*$ and $v=q_*i^*$. Then
+\begin{equation}\label{eq:vertex}
+           vu=(-1)^p\operatorname{id}
+                 \quad\text{on }H^{h-2p}(D).
+\end{equation}
+Indeed $J$ has codimension $p$ in $S$. On each fiber its normal
+bundle is the kernel of $\cO^{p+1}\to\cO(1)$, from the $p+1$
+normal directions to $D$ and the strict transform equation.
+Its top Chern number is $(-1)^p$. Self-intersection gives
+\eqref{eq:vertex}.
+
+For $x_0\in V(D)$ put $\alpha=u(x_0)\in H^h(S)$. We claim
+\begin{equation}\label{eq:E}
+         \alpha|_E=0,\qquad v\bigl(\im(H^{h-2}(E)\to H^h(S))\bigr)
+                          \text{ is ambient on }D .
+\end{equation}
+The two subvarieties $E$ and $J$ are transverse, with intersection
+$D\times\PP^{p-1}$. By weak Lefschetz on the ample hypersurface
+$E$, every class in $H^{h-2}(E)$ comes from the product of the
+projective spaces. Pairing such a class with $\alpha|_E$ reduces
+to pairing $x_0$ with an ambient class on $D$, hence gives zero.
+This proves the first assertion by duality. Restricting an
+exceptional Gysin class to $J$ and integrating over the projective
+fibers proves the second assertion in exactly the same diagram:
+only the coefficient of the top power on $\PP^{p-1}$ contributes.
+
+We explain how to specialize the support without requiring that
+$Y_0$ have mild singularities. By \eqref{eq:E}, $\alpha$ lifts
+to $H^h_c(S\setminus E)$. Identify this open with $Y_0\setminus P$
+and take a smooth one-parameter perturbation inside the space of
+degree-$d$ equations, smooth on the punctured germ. By
+Lemma~\ref{l:spread} all nearby middle cohomology is supported
+in codimension $a$. Take a limit $Z_0$ of algebraic supports
+as in Section~\ref{s:facts}. On $S\setminus E$ the class $\alpha$
+is supported on $Z_0\setminus P$.
+
+For the last assertion represent the compact support lift by a
+compactly supported smooth closed form after extending scalars.
+Given any $h$-cycle away from $P$ and $Z_0$, take a compact
+neighborhood in the smooth locus containing both compact images
+in its interior. Smooth local transport on that neighborhood
+exists by lifting a base vector field for small times. Transfer
+the form to nearby fibers, extending by zero, and transport the
+cycle at the same time. The transported cycle avoids the nearby
+supports, so its pairing with that form is zero. The pairing is
+unchanged by this construction. This proves the rational restriction
+assertion by evaluation on cycles.
+
+Taking the closure of $Z_0\setminus P$ in $S$, we have proved
+that $\alpha$ is supported on the union of a codimension-$a$ or
+higher subset and $E$. Equation \eqref{eq:Del} separates the
+two contributions. Applying $v$ and using \eqref{eq:vertex}
+and \eqref{eq:E} proves the desired support for $x_0$, since
+$v$ shifts coniveau by $-p$. The ambient part is immediate.
+\end{proof}
+
+\section{Repeating the largest degree}\label{s:pencil}
+
+\begin{prop}\label{p:pencil}
+Let $A$ be a smooth projective complete intersection of dimension
+$h+1$ in projective space, allowing projective space itself.
+Let a general degree-$d$ section $Y$ of $A$, $d\ge3$, have
+nonzero primitive $H^h$ and satisfy $H^h(Y)=N^b H^h(Y)$,
+where $h\ge3$ and $1\le b\le h/2$. Then the common zero
+set $D$ of two general such sections satisfies
+\[
+                H^{h-1}(D)=N^{b-1}H^{h-1}(D).
+\]
+\end{prop}
+
+\begin{proof}
+Take a general Lefschetz pencil on $A$, with smooth base $D$.
+The map $p:B=\Bl_D A\to\PP^1$ has smooth total space and each
+singular fiber has one ordinary double point. For these Lefschetz properties, note that degree $d\ge3$ also separates second jets
+at one point and first jets at two distinct points. The vanishing
+cycles are nonzero. Indeed $H^h(A)$ is ambient by weak Lefschetz,
+so the vanishing cycles span the nonzero primitive part and are
+conjugate up to sign in the full system.
+
+Choose a nonempty affine open $U$ over which $p$ is smooth.
+Shrink it for the simultaneous supports of
+Lemma~\ref{l:spread}. After composing the resolutions there with
+the finite base change, we have smooth proper families
+$p_i:T_i\to U$ mapping properly by $g_i$ to $B_U=p^{-1}U$, with
+relative codimensions $e_i\ge b$ and jointly surjective maps
+\begin{equation}\label{eq:ls}
+     \bigoplus_i R^{h-2e_i}(p_i)_*\Q\longrightarrow R^hp_*\Q|_U.
+\end{equation}
+Indeed over a point of $U$ one takes the sum over the sheets;
+one sheet with all its resolutions already suffices.
+
+The following is important because a fiberwise restriction alone
+does not control the cohomology of the total space. A smooth
+proper family $f:T\to U$ has the functorial exact sequence
+\begin{equation}\label{eq:leray}
+ 0\to H^1(U,R^{k-1}f_*\Q)\to H^k(T)
+             \to H^0(U,R^kf_*\Q)\to0 .
+\end{equation}
+This is Leray over a space of the homotopy type of a graph.
+The proper maps in \eqref{eq:ls} act on \eqref{eq:leray} by
+Gysin with the degree shifts $2e_i$. For instance take a
+two-set open cover of $U$ by disjoint unions of contractible
+sets with overlaps disjoint unions of contractible sets,
+by thickening a subdivided graph spine and using the punctured
+collars. In Mayer--Vietoris the kernel and cokernel of the
+difference maps give \eqref{eq:leray}. Gysin is compatible with
+the restrictions and connecting maps, by duality with proper
+pushforward on Borel--Moore homology. Over the contractible sets
+its maps identify with the fiber Gysin maps by transverse base
+change. This also proves the asserted functoriality directly.
+
+The functor $H^1(U,-)$ is right exact on local systems since
+$H^2(U,-)=0$. In \eqref{eq:leray} for $B_U$ and $k=h+1$, the
+left term is therefore covered by the images of
+$H^{h+1-2e_i}(T_i)$, by \eqref{eq:ls}. The right term is ambient
+by hard and weak Lefschetz on the fibers and lifts by the ambient
+hyperplane power on $B$. Consequently every class of $H^{h+1}(B)$
+restricts, modulo an ambient class, to a class supported on
+$\bigcup_i g_i(T_i)$ in $B_U$. Taking closures, the only additional
+possible supports are the omitted fibers.
+
+We verify that these fibers are harmless. By \eqref{eq:Del} a
+fiber $Y_0$ contributes through $H^{h-1}$ of its resolution.
+For a smooth fiber this is ambient. For a nodal one put
+$Y_0^\circ=Y_0\setminus\{\mathrm{node}\}$. Then
+\[
+           H^{h-1}(Y_0^\circ)
+      \quad\text{is generated by ambient classes.}
+\]
+In fact the complement of an open Milnor ball in a nearby
+smooth fiber $Y_s$ is homotopy equivalent to $Y_0^\circ$.
+By excision and Poincar\'e--Lefschetz duality the relative group
+in degree $h$ for the smooth fiber and that complement is the
+middle homology of the Milnor fiber, a line. Its map to $H^h(Y_s)$
+is injective since it gives the nonzero vanishing cycle under
+duality. The pair sequence proves surjectivity from
+$H^{h-1}(Y_s)$ in the required degree. The ambient generators
+match under the local transport.
+
+Subtracting the appropriate hyperplane class on the resolution
+thus leaves a class supported over the point. Its Gysin to $B$
+is zero by codimension. The remaining contributions on $B$ are
+products of a fiber divisor and hyperplane powers, supported in
+step $(h+1)/2$ if present. The same support bound holds for any
+ambient class subtracted earlier. Using \eqref{eq:Del} we conclude
+$H^{h+1}(B)=N^b H^{h+1}(B)$. Finally restriction to the exceptional
+divisor followed by integration along its $\PP^1$-fibers maps
+onto $H^{h-1}(D)$ with shift $-1$. Indeed on the exceptional
+summand of the blowup formula the composition with its inclusion
+is minus the identity by self-intersection. This proves the result.
+\end{proof}
+
+\begin{cor}[Propagation in dimension]\label{c:prop}
+Let $d\ge3$, $k\ge d$, and $2b\le k-1$.
+If a very general degree-$d$ hypersurface in $\PP^k$ has its
+middle group in $N^b$, the same is true for every smooth
+degree-$d$ hypersurface in $\PP^{k+1}$.
+\end{cor}
+\begin{proof}
+Take $A$ a general such hypersurface in $\PP^{k+1}$ and a general
+pencil of its hyperplane sections. These are Lefschetz pencils,
+the primitive section cohomology is nonzero and $H^{k-1}(A)$ is
+ambient. In detail, for a general hypersurface the tangent
+hyperplane section at a general point has a single ordinary node:
+the quadratic part on the tangent space is arbitrary and, at a
+second distinct point in that hyperplane, singularity of the
+section imposes independent first jet conditions. Varying the
+second point still leaves positive codimension. Thus the dual is
+a hypersurface with the indicated general tangent section and
+a general pencil meets it transversely at such points.
+The proof of Proposition~\ref{p:pencil} up to its last blowup
+step shows $H^k(B)=N^bH^k(B)$ on the blown-up pencil. Push down
+to $A$ instead of extracting the exceptional summand. Now apply
+Lemma~\ref{l:spread} in the smooth family.
+\end{proof}
+
+\section{Lowering one equation without losing coniveau}\label{s:lower}
+
+\begin{prop}\label{p:lower}
+Fix all but one equation of a smooth complete intersection.
+Suppose the whole middle cohomology in dimension $h+1$ has
+coniveau at least $b$, $2b\le h$, for general members of a given
+multidegree in $\PP^{k+1}$. Replace one entry $e+1$ by $e$ and
+the ambient space by $\PP^k$. Then the whole middle cohomology
+of general members of the new type in dimension $h$ has
+coniveau at least $b$.
+\end{prop}
+
+\begin{proof}
+In the smooth intersection $A$ of the other equations in
+$\PP^{k+1}$, with $\dim A=h+2$, use
+\begin{equation}\label{eq:pencil}
+                 G L=t F,\qquad
+        \deg G=e,\quad \deg L=1,\quad\deg F=e+1 ,
+\end{equation}
+with all equations general. The double locus
+$D=(G=L=0)$ in $A$ is a general member of the new type.
+All the needed partial intersections are smooth, in particular
+$C=(F=0)\cap D$ is a smooth divisor in $D$. The assertion is
+trivial for $b=0$, so assume $h\ge2$.
+
+\paragraph{The two components.}
+Blow up the ideal $(G,t)$ on the total space over a small disk
+at zero. The resulting total space is smooth, with central fiber
+\[
+          Y_1\cup_D Y_2,\qquad
+          Y_1=\Bl_C(G=0),\quad Y_2=(L=0).
+\]
+Indeed near $C$ one has $xy=tz$ in local coordinates. In the
+chart $t=xv$ the transform is $y=vz$, and in the chart $x=tw$
+it is $wy=z$. These also show that the double locus is unchanged;
+the blowup on it is along a Cartier divisor. Elsewhere one has
+two transverse components or a smooth point. In particular the
+central divisor is reduced with simple normal crossings. The
+restrictions of $H^h(Y_i)$ to $D$ are ambient. This follows from
+weak Lefschetz before the blowup and from the blowup formula:
+the extra summand comes from $H^{h-2}(C)$, which is ambient
+since $\dim C=h-1$. Its restriction is a divisor Gysin from $C$
+and so is ambient too.
+
+\paragraph{A circle integral onto the primitive part.}
+Let $S\to D$ be the unit circle bundle of one of the two normal
+lines along $D$, with one choice of orientation. In a sufficiently
+small positive fiber $Y_t$ it occurs as a separating hypersurface.
+There is a map
+\begin{equation}\label{eq:tube}
+       H^{h+1}(Y_t)\longrightarrow H^{h+1}(S)
+                  \xrightarrow{\ \pi_*\ } H^h(D).
+\end{equation}
+We describe the topology and the image explicitly. In a tubular
+neighborhood retract onto $D$ and identify the divisor line
+bundles of the two central components with pullbacks of their
+restrictions to $D$, respecting their product trivialization
+given by $t$. For example use parallel transport for dual smooth
+connections in this trivialization. The retraction together with
+the two defining sections gives a diffeomorphism near $D$ to a
+neighborhood of the zero section of the sum of the dual lines,
+by the inverse function theorem and compactness. In these
+coordinates $z_1z_2=t$. Choose dual metrics. The collar in
+$Y_t$ given by $\|z_i\|\le\epsilon$ is a circle bundle times
+an interval, cut at any $\|z_1\|=t^\theta$ with $0<\theta<1$.
+Its complements on the two sides are diffeomorphic to the
+components with open disk bundles about $D$ removed. This follows
+by the proper submersion theorem with boundary outside the collar,
+with the collar trivializations at its two ends. Thus the two
+pieces with half collars have the homotopy types of $Y_i\setminus D$
+and the common boundary has the indicated two circle identifications,
+with opposite fiber orientations.
+
+For $v\in V(D)$, its pushforward to $H^{h+2}(Y_i)$ is zero by
+duality and the ambient restriction just proved. The Gysin
+sequence for $D\subset Y_i$ therefore gives classes in
+$H^{h+1}(Y_i\setminus D)$ with circle integrals $v$, taking
+opposite signs for the two boundary orientations. On the common
+circle bundle the two restrictions differ by a pullback from
+$H^{h+1}(D)$, by the circle bundle sequence. This latter group is
+ambient by hard Lefschetz and weak Lefschetz, so the difference
+can be removed by adding an ambient class on one side.
+Mayer--Vietoris now gives a class on $Y_t$ mapping to $v$.
+This proves surjectivity onto the primitive part in
+\eqref{eq:tube}, with no triviality assumption on the normal line.
+
+\paragraph{The support estimate.}
+By the hypothesis and Lemma~\ref{l:spread}, take a family of
+supports of codimension at least $b$ for all of $H^{h+1}(Y_t)$,
+after a base change locally of the form $t=u^\nu$.
+Work over $u>0$ and choose $\theta$ irrational in $(0,1)$.
+Let $S_u$ be the cross-section $\|z_1\|=u^{\nu\theta}$ of the
+collar. Resolve the closures of the supports that dominate the
+base, making the reduced central divisor simple normal crossings
+on each resolution. The resulting varieties have dimension at
+most $h+2-b$.
+
+There is a closed algebraic subset $P\subset D$ of dimension at
+most $h-b$ such that for any compact $K\subset D\setminus P$,
+the part of $S_u$ over $K$ avoids the support for all sufficiently
+small $u$. To define $P$, take the union of the images of the
+pairwise intersections of distinct central components on these
+resolutions, intersected with $D$. The images are closed by
+properness, of dimension at most $h-b$. The maps here are to the
+central fiber of the algebraic model, not the smooth retraction.
+
+If avoidance fails, lift a sequence of intersection points to a
+resolution, passing to a subsequence converging over a point in
+$K$. In local coordinates $w_i$ for its central branches, $u$
+is a monomial with strictly positive integral exponents times a
+unit. The pullback of a local defining section of the first
+component is also a monomial times a unit, since its zeros are
+confined to the central fiber. The smooth norm used above differs
+from the corresponding absolute value by a bounded positive
+factor bounded away from zero. If just one central branch occurs,
+the limit of $\log\|z_1\|/\log u$ is therefore rational.
+But that ratio is $\nu\theta$. Thus at least two branches occur,
+contradicting the definition of $K$.
+
+Pair a class in \eqref{eq:tube} with an arbitrary $h$-cycle in
+$D\setminus P$. Fiber integration pairs it upstairs with the
+circle transfer of that cycle. This transfer is supported over
+the compact image of the cycle, by naturality of the oriented
+bundle transfer (equivalently by pulling back and integrating
+locally over each simplex). For small $u$ the pairing is zero
+by avoidance. The subspace in the image of \eqref{eq:tube}
+is constant along the positive ray: the collar cross-sections
+depend smoothly on $u>0$ and represent the same restriction
+and integration maps under local transport. Hence every $v\in V(D)$
+pairs to zero with every cycle of the complement, even though the
+smallness bound depends on the cycle. This gives
+$V(D)\subseteq N^bH^h(D)$ and proves the proposition.
+\end{proof}
+
+\section{Assembly and the single numerical test}\label{s:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{t:transfer}]
+Let $p$ be the number of entries below $d$ and $q=r-p$.
+Set
+\[
+               s=\sum_{i=1}^p(d-1-d_i),\qquad n_0=n+s .
+\]
+Thus $N=n_0+p$. Starting with the hypersurface in $\PP^N$,
+apply Proposition~\ref{p:cone} when $p>0$. This gives the bound
+$a-p$ in the middle degree of a complete intersection of type
+$((d-1)^p,d)$ in $\PP^{n_0}$, with superscripts denoting
+repetitions. For $p=0$ this is just the hypothesis. Apply
+Proposition~\ref{p:pencil} $q-1$ times to get coniveau at least
+$a-p-q+1=c$ on a complete intersection of type
+$((d-1)^p,d^q)$ in $\PP^{n_0}$. Finally lower the first $p$
+degrees by a total of $s$ units using
+Proposition~\ref{p:lower}. The coniveau bound stays $c$ and the
+ambient dimension becomes $n$.
+
+Here all intermediate dimensions satisfy the required bounds.
+Indeed $m\ge2t$ follows from
+$n\ge\sum_i d_i+(t-1)d$ and $d\ge3$. Before the $s$ last steps
+the middle degree is $m+s$; each pencil step backwards adds
+one to the dimension and one to the required coniveau. At the
+start of those steps the dimension is $n_0-p-1$ and the required
+bound is $a-p$. The inequality $2(a-p)\le n_0-p-1$ follows from
+$2a\le N-1$. The latter follows from $N\ge ad$ and $d\ge3$.
+Thus at every pencil step the input dimension is at least three.
+The primitive group of every input to a pencil is nonzero by the
+complete intersection calculation, since the last degree is at
+least three. The ambient parts at every step are covered by
+linear sections. General choices at each application suffice by
+Lemma~\ref{l:spread}, which also gives the stated assertion for
+every smooth $X$.
+\end{proof}
+
+\begin{cor}\label{c:diagonal}
+For a fixed $d\ge3$, the following two assertions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $a\ge1$ the whole middle group of a very general
+degree-$d$ hypersurface in $\PP^{ad}$ is supported in codimension $a$.
+\item For every smooth complete intersection as in
+\eqref{eq:num} of maximum degree $d$, its whole middle cohomology
+is supported in step $t$.
+\end{enumerate}
+\end{cor}
+\begin{proof}
+Apply Corollary~\ref{c:prop} from $ad$ through $N$ for
+$a=\lfloor N/d\rfloor$, then Theorem~\ref{t:transfer}.
+The converse is the hypersurface case.
+\end{proof}
+
+\begin{rem}
+The input of Corollary~\ref{c:diagonal} concerns a smaller class of tests than a statement
+about every substructure on every special hypersurface. For
+instance, in the cubic case the first numerical test not supplied
+by \eqref{eq:plane} at the predicted step, apart from the elementary
+surface case, is $a=6$ in $\PP^{18}$:
+$6\cdot12=72<\binom93-7=77$. An arbitrary support there would
+propagate by the same argument. No assertion about that missing
+support is made here.
+\end{rem}
+
+\section{A direct cylinder in adjacent degrees}\label{s:adjacent}
+
+There is a second proof of the numerical implication when the
+degrees are $d-1$ and $d$. It supplies a family of geometric cycles
+and the vanishing cycles in integral homology. We spell it out
+because the input to Theorem~\ref{t:transfer} by itself need not
+give such a family.
+
+\begin{thm}\label{t:cylinder}
+Let $X$ be a general complete intersection of type
+$((d-1)^p,d^q)$ in $\PP^n$, with $d\ge3$, $p\ge0$, $q\ge1$.
+Suppose $m=n-p-q>2c>0$. Put
+\[
+                  N=n+p,\qquad a=c+p+q-1 .
+\]
+Assume $N\ge ad$ and \eqref{eq:plane}. In $X$ take the family
+of all complete intersections in $\PP^n$ of type
+\begin{equation}\label{eq:type}
+             (1^{n-a},(d-1)^p,d^{q-1}).
+\end{equation}
+Its homological cylinder in degree $m-2c$ has image containing
+the integral vanishing cycles in $H_m(X,\Z)$.
+\end{thm}
+
+\begin{proof}
+We verify the prescribed-node criterion of
+\cite[Main Theorem and Propositions 4.9, 4.13]{Shim}.
+Write $o\in\PP^n$ for a fixed point, and enlarge $\PP^n$ to
+$\PP^{n+p}$ by coordinates $y_1,\ldots,y_p$.
+Let $\mathcal H$ be the vector space of degree-$d$ forms on the
+larger space vanishing to order at least two at $o$. A general
+member contains an $a$-plane through $o$, by projection and
+\eqref{eq:plane}, as in the proof of Corollary~\ref{c:ghc}.
+The universal incidence of such planes and forms is a vector
+bundle over the Grassmannian of the planes through $o$. Thus
+projection to $\mathcal H$ is submersive at a general point
+by generic smoothness. By a coordinate change fixing $o$, we
+can take its plane $\Lambda$ to lie in $\PP^n$.
+
+The infinitesimal variation with respect to $\Lambda$ of the
+restriction of a form $P$ vanishing on $\Lambda$ depends only on
+$P$ modulo the square of the ideal of $\Lambda$. At a submersive
+point it maps onto all degree-$d$ forms on $\Lambda$ vanishing
+twice at $o$: the independent variation of $P$ fills exactly that
+space and the tangent equation is the sum of the two variations.
+Erase all terms of $P$ involving at least two $y$ variables.
+This changes neither the restriction nor its plane differential.
+The truncated form belongs to the system
+\[
+                  P'=F(x)+\sum_{i=1}^p y_iG_i(x),
+             \quad F\in I_o^2(d),\qquad G_i\in I_o(d-1).
+\]
+Over the open of planes whose projection to $\PP^n$ is a linear
+embedding,
+this subsystem also has surjective restriction to forms vanishing
+twice at $o$, using $F$ alone. The incidence for the subsystem
+is therefore smooth there and still submersive at the truncated
+point. Its projection is dominant.
+
+We can require further that the $G_i$ restrict to the projected
+plane with independent differentials at $o$ and cut a CI of
+codimension $p$ on it. Indeed on the incidence of graph planes,
+for any fixed graph $y_i=L_i(x)$, with $L_i(o)=0$, the $G_i$
+are free. One can prescribe $F$ on the projected plane to be
+$-\sum L_i G_i$, a form vanishing twice at $o$, and lift it.
+The incidence is irreducible by its vector bundle description.
+These open conditions are nonempty by general choice, and thus
+can be imposed over a general $(F,G_i)$. Take also $q-1$ general
+degree-$d$ forms $H_j$ through $o$. On the projected plane the
+$G_i,H_j$ give a $c$-dimensional CI smooth at $o$, by Bertini and
+independent first differentials. It is contained in
+\[
+            (G_1=\cdots=G_p=H_1=\cdots=H_{q-1}=F=0)
+\]
+by the graph equation. This is the required general tuple with
+the last equation singular at $o$.
+
+For clarity, in Shimada's notation the length of \eqref{eq:type}
+is $n-c$, strictly between $p+q$ and $n$. The termwise bounds
+on the first $p+q$ entries hold, the maximum is at most $d$,
+and the difference in the numbers of entries equal to $d$ is
+$(q-1)-q=-1$. The remaining numerical hypothesis is $m>2c$.
+The cited theorem gives the conclusion.
+\end{proof}
+
+
+\section{Numerical consequences and a small certificate}\label{s:examples}
+
+\begin{cor}\label{c:examples}
+The support conclusion of Theorem~\ref{t:transfer} at $c=t$,
+the very general GHC of Corollary~\ref{c:ghc} and the integral
+cylinder conclusion of Theorem~\ref{t:cylinder} hold in all nine
+cases below. Each uses the same plane calculation.
+\[
+\begin{array}{@{}ccccc@{}}
+\toprule
+ n&\text{multidegree}&q&t&\text{cylinder type}\\
+\midrule
+21&(2^2,3^q)&1\le q\le4&6-q&(1^{14},2^2,3^{q-1})\\
+22&(2,3^q)&1\le q\le5&7-q&(1^{15},2,3^{q-1})\\
+\bottomrule
+\end{array}
+\]
+\end{cor}
+\begin{proof}
+In both rows $N=23$, $a=7$ and
+$7(23-7)=112=\binom{10}3-8$. Also $m>2t$. Apply the stated
+results.
+\end{proof}
+
+We compare with the sufficient numerical test in
+\cite[Theorem 7.2]{Shim}. For an active subsequence of length
+$j$, retaining an entry $d$, write $\lambda=c+r-j$.
+A necessary inequality in that test is
+\begin{equation}\label{eq:old}
+   \lambda(n-j-\lambda+1)\ \ge\
+   \sum_{\text{active }i}\left[\binom{d_i+\lambda}{d_i}-\lambda-1\right].
+\end{equation}
+This follows by summing the dimensions of the restrictions of
+degrees $2$ through $d_i$ to a $(\lambda-1)$-plane. For the two
+rows above the minimum of the right minus the left side over the
+allowed subsequences is strictly positive. In order of increasing
+$q$ these minima are $(10,10,10,6)$ and $(7,7,7,7,7)$ respectively.
+Indeed, with $u$ active twos and $v$ active threes one substitutes
+$j=u+v$ and $\lambda=8-j$ in \eqref{eq:old}, for $0\le u\le p$
+and $1\le v\le q$.
+The examples in \cite[Table 8.2]{Shim} obtained by a separate
+Gr\"obner basis test are given there for $n\le20$. We do not
+assume that all instances of that method have been tabulated.
+
+\begin{cor}\label{c:infinite}
+For every integer $a\ge5$, set
+\[
+     k=\left\lceil\frac{(a+1)(a+5)}{6}\right\rceil,\qquad
+                        n=a-1+k .
+\]
+Every smooth complete intersection of type $(2,3)$ in $\PP^n$
+has its middle group in $N^{a-1}$. For a general member the
+cylinder of type $(1^{n-a},2)$ realizes the vanishing cycles.
+Neither allowed subsequence in \eqref{eq:old} gives this bound.
+\end{cor}
+\begin{proof}
+Write $k_0=(a+1)(a+5)/6$. We have $k_0-2a=(a-1)(a-5)/6\ge0$,
+so $N=a+k\ge3a$, $m>2(a-1)$ and
+$a(N-a)\ge ak_0=\binom{a+3}3-a-1$. The stated support and
+cylinder follow. The active subsequence $(3)$ in \eqref{eq:old}
+would require $a(k-1)\ge ak_0$, which fails. For $(2,3)$ the
+right minus the left side is
+\[
+     \binom{a+2}3+\binom{a+1}2-2a-(a-1)(k-1)
+     =(a-1)\left(\frac{a+1}{6}-(k-k_0)\right)>0 .
+\]
+\end{proof}
+
+In Corollary~\ref{c:infinite} the obtained step is the predicted
+one for $5\le a\le7$. For $a\ge8$, $k\ge 2a+3$, so the statement
+only gives partial coniveau.
+
+\paragraph{A cyclic certificate for the common cubic calculation.}
+For completeness, the required submersion for $N=23$, $a=7$
+can be checked directly over $\Q$ without any existence theorem
+for planes. On the plane take coordinates $z,x_i$ for
+$i\in\Z/7\Z$ and $o=[1:0:\cdots:0]$. Choose the following
+sixteen normal derivatives, all quadrics through $o$:
+\begin{equation}\label{eq:quads}
+        x_i^2,\quad x_i(z+x_{i+1}),\quad
+          T_2=\sum_i x_ix_{i+2},\quad T_3=\sum_i x_ix_{i+3}.
+\end{equation}
+Take the cubic in $\PP^{23}$ that is the sum of these quadrics
+times the sixteen independent normal coordinates. It vanishes on
+the plane and is singular at $o$. Plane deformations through $o$
+multiply these quadrics by the $x_j$. These $112$ products form
+a basis of the $112$ cubics on the plane vanishing twice at $o$.
+
+Indeed, work modulo the span of the products. Repeated $x$ indices
+in a pure $x$-cubic give zero. Eliminate every $zx_ix_j$, obtaining
+\[
+                  x_ix_jx_{i+1}=x_ix_jx_{j+1}.
+\]
+For $j=i+1$ this kills consecutive triples, for $j=i+2$ it kills
+$x_ix_{i+2}x_{i+3}$, and for $j=i+3$ it identifies
+$x_ix_{i+3}x_{i+4}$ with $D_i=x_ix_{i+1}x_{i+3}$. The only other
+orbit of squarefree triples is $E_i=x_ix_{i+2}x_{i+4}$. Multiplying
+$T_2,T_3$ by $x_i$ gives
+\[
+ D_i+E_i+E_{i+3}=0,\qquad
+ D_{i+4}+E_{i+5}+D_{i+3}+D_{i+6}=0 .
+\]
+With $S$ the shift $i\mapsto i+1$, eliminate $D$ to obtain
+\[
+          (1+S^2+S^3+S^4-S^5+2S^6)E=0 .
+\]
+The polynomial is nonzero at $1$ and is not proportional to the
+seventh cyclotomic polynomial. It is therefore prime to $S^7-1$
+over $\Q$. All $E_i,D_i$ vanish, as required.
+
+\paragraph{Reproducibility and limits.}
+The accompanying \texttt{check\_transfer.py} checks the minima,
+the displayed plane and subsequence bounds, and the absolute
+determinant $145$ of the full integer matrix from \eqref{eq:quads}
+by fraction-free elimination. These checks concern the finite
+calculations. The geometric arguments are mathematical proofs
+for review. Neither \eqref{eq:plane} nor \eqref{eq:old} is used
+as a necessary condition for arbitrary support. For instance the
+first test fails with $27<31$ for type $(2,4)$ in $\PP^{10}$
+and with $16<18$ for type $(5)$ in $\PP^{10}$. The transfer does
+not decide the predicted step two there.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{DM} O. Debarre and L. Manivel, \emph{Sch\'emas de Fano}, Th\'eor\`eme 2.1. \arx{alg-geom/9611033}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft, 17 December 2026,
+Theorem 3 and Lemmas 4--5. \doilink{10.5281/zenodo.25314967}.
+\bibitem{HenH} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Shim} I. Shimada,
+\emph{Vanishing cycles, the generalized Hodge conjecture and
+Gr\"obner bases}, in particular Theorem 7.2 and Tables 8.1--8.2.
+\arx{math/0311180}. \doilink{10.4064/bc65-0-15}.
+\bibitem{Voisin} C. Voisin, \emph{Coniveau 2 complete intersections
+and effective cones}. \arx{0809.0870}.
+\doilink{10.1007/s00039-009-0036-0}.
+\bibitem{Survey} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\end{thebibliography}
+\end{document}
