@@ -156,10 +156,10 @@ and the ψ term contributes 2ψg(X,X)−(□ψ)v². This calculation
 differentiates the actual coefficients. Freezing the second-order
 operator and estimating its difference by first derivatives would fail.
 
-**Horizon.** Take w=ρ^{−λ}, σ=λ/ρ, γ=f/2. Here f is for R=ρ,
-independent of the geodesic tube parameter. For the general germ target
-Lf need not be small. Use instead R=s on the null tube for this entire
-estimate, with ρ replaced everywhere by s. Then F=s f, f=2 at zero,
+**Horizon.** For the general germ target the derivative along grad ρ of
+the original coefficient F/ρ need not be small. Use R=s on the null
+tube for this entire estimate. Set w=s^{−λ}, σ=λ/s, γ=f/2 with
+F=s f. The identity ∂s g_vv=−2 gives f=2 at zero,
 Lf=O(s) because L is tangent there. This choice works also in the
 perturbative case. In what follows write t=R>0 and N=∂s.
 Decompose X=A(L−FN)+B N+Z with B=XR and Z in a smoothly transported
@@ -206,10 +206,10 @@ then send ε to zero for each fixed λ by infinite-order flatness,
 including the two cutoff derivatives. In the regular case the fields
 already vanish on the inner subband. With W-energy including first
 derivatives and transport energy of order zero, `absorb` removes the
-bounded coupling. The remaining error is bounded by a fixed constant
-times the maximum squared weight on the outer cutoff support. Divide
-by the minimum squared weight on a strictly separated inner band and
-let λ grow. The ratio goes to zero. Smoothness gives pointwise vanishing.
+bounded coupling. Divide all energies by the maximum squared weight
+on the outer cutoff support. The remaining error is bounded independently
+of λ and the normalized energies dominate the unweighted energy on
+each inner band. Apply `inner_energy_zero` with arbitrarily large λ. Smoothness gives pointwise vanishing.
 This proves both targets on paper. For the regular target glue by
 agreement on the known side. For the germ restrict the signed tube
 to a uniform radial collar by compactness.
