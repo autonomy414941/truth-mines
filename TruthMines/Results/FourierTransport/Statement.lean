@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
-public import TruthMines.Results.MomentSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
+public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
@@ -13,6 +14,8 @@ and `quadratic_lower`, along with shared Fourier-discrepancy definitions.
 
 @[expose] public section
 
+open TruthMines.Core.MeasureTheory.WeakMoment
+
 open Set Metric MeasureTheory Real
 open scoped RealInnerProductSpace
 
@@ -20,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
 
 def loss (d : ℕ) := (d:ℝ)/2
 
@@ -53,7 +56,7 @@ end TruthMines.FourierTransport
 
 namespace TruthMines.Results.FourierTransport
 
-open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing TruthMines.FourierTransport
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.FourierTransport
 
 def Claim.quadratic : Prop :=
   ∀ {q : ℝ} (d : ℕ) [NeZero d], 2 < q →

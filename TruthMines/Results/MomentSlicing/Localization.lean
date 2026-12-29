@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.MomentSlicing.Layers
+public import TruthMines.Results.MomentSlicing.Passage
+public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
 
 /-!
 # Adapt the spatial support to each transport scale

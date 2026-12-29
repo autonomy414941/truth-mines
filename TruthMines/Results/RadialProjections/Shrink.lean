@@ -9,6 +9,8 @@ public import TruthMines.Results.RadialProjections.WeakLower
 
 @[expose] public section
 
+open TruthMines.Core.MeasureTheory.WeakMoment
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 
@@ -66,7 +68,7 @@ lemma AtMost.shrink (hμ : AtMost μ q M) (hq : (p:ℝ) ≤ q) (ht : 0 < t) (hu 
   rw [he,one_div,inv_mul_le_iff₀ (by positivity)]
   linarith [hμ.2]
 
-lemma Tails.intermediate (hp : 0 < p) (hq : (p:ℝ) < q) (hμ : Tails μ q 1) :
+lemma tails_intermediate (hp : 0 < p) (hq : (p:ℝ) < q) (hμ : Tails μ q 1) :
     AtMost μ ((q+p)/2) (2 * (q/(q-p))) := by
   have hp' : (0:ℝ) < p := by exact_mod_cast hp
   have ht : 0 < (q+p)/2 := by linarith

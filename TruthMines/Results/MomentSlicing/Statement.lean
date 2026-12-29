@@ -1,17 +1,20 @@
 module
 
-public import TruthMines.Core.Analysis.TransportDual.Sliced
+public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
+public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 public import TruthMines.Results.WeakSlicing.Statement
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Statement: Inverse sliced transport under polynomial tails
 
-Specification for `endpoint` and `first_moment`, along with shared weak-tail,
-scaling, and sliced-distance vocabulary.
+Specification for `endpoint` and `first_moment`. Shared weak tails,
+scaling and sliced first distances are imported from Core.
 -/
 
 @[expose] public section
+
+open TruthMines.Core.MeasureTheory.WeakMoment
 
 open Set Metric MeasureTheory Real
 open scoped RealInnerProductSpace
@@ -21,71 +24,6 @@ noncomputable section
 namespace TruthMines.MomentSlicing
 
 open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.WeakSlicing
-
-section DistanceDefs
-
-variable {d : ℕ}
-
-structure Probe (d : ℕ) where
-  f : Space d → ℝ
-  zero : f 0 = 0
-  lip : ∀ x y, |f x - f y| ≤ dist x y
-
-variable (μ ν : Measure (Space d)) (V : Submodule ℝ (Space d))
-
-def mean (p : Probe d) (g : Orth d) := ∫ x, p.f (project V g x) ∂μ
-
-/-- Kantorovich–Rubinstein duality with the additive constant fixed at zero. -/
-def direction (g : Orth d) := ⨆ p, mean μ V p g - mean ν V p g
-
-/-- Haar average, with the usual Euclidean distance on every target. -/
-def average := ∫ g, direction μ ν V g ∂orthHaar d
-
-end DistanceDefs
-
-/-- The order p of the observation, the exponent m of the spatial
-volume penalty, and the available tail order q. -/
-structure Scaling (p m q : ℝ) : Prop where
-  one : 1 ≤ p
-  loss : 0 < m
-  lt : p < q
-
-namespace Scaling
-
-def radius (p m q : ℝ) := (m+p)/(q+m)
-
-def point (p m q : ℝ) := radius p m q * q
-
-def weight (m q : ℝ) := q/(q+m)
-
-def power (p m q t : ℝ) := min (t/(m+p)) ((q-t)/(q-p))
-
-def momentFactor (s C q t : ℝ) :=
-  if t < s then s/(s-t) * C^(t/s)
-  else (t/(t-s) + t/(q-t)) * C^((q-t)/(q-s)) * (2 * 2^q)^((t-s)/(q-s))
-
-def weakCost (m q C M D : ℝ) := C * M^(1-weight m q) * D^weight m q
-
-def momentCost (p m q C M D t : ℝ) :=
-  momentFactor (point p m q) C q t * M^((t - p * power p m q t)/q) * D^power p m q t
-
-end Scaling
-
-def radiusPower (m : ℕ) (q : ℝ) := (m+1 : ℝ)/(q+m)
-
-def critical (m : ℕ) (q : ℝ) := radiusPower m q * q
-
-def mix (m : ℕ) (q : ℝ) := q/(q+m)
-
-def lossFactor (q : ℝ) := q/(q-1)
-
-/-- The coefficient A includes the power of the weak norm. -/
-def Weak {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) (a A : ℝ) : Prop :=
-  ∀ t : ℝ, 0 < t → t^a * μ.real {x | t ≤ f x} ≤ A
-
-/-- The tail coefficient bounds each marginal. -/
-def Tails {d : ℕ} (μ : Measure (Space d)) (q M : ℝ) : Prop :=
-  Weak μ (fun x => ‖x‖) q M
 
 def localConstant := 72 * inflation * rateConstant^4
 

@@ -49,7 +49,7 @@ theorem whole_scale (hinv : LocalInverse A m V) (hμ : First μ) (hν : First ν
       64^(m+1) * R^m * D * (average μ ν V / L) := by
   have hs := A.smooth_vanishes (scale_pos i) hf
   have ha := ((read_limit μ L hs).sub (read_limit ν L hs)).abs.const_mul (scale i ^ m)
-  have hb := ((hμ.loss_limit.add hν.loss_limit).const_add (average μ ν V)).div_const L
+  have hb := (((first_loss_limit hμ).add (first_loss_limit hν)).const_add (average μ ν V)).div_const L
   simp only [add_zero] at hb
   refine le_of_tendsto_of_tendsto ha (hb.const_mul (64^(m+1) * R^m * D)) ?_
   filter_upwards [eventually_gt_atTop (0:ℝ)] with U hU
