@@ -17947,18 +17947,19 @@ def _load_frontier_foils2():
             run_frontier_foils_79 as _f79,
             run_frontier_foils_80 as _f80,
             run_frontier_foils_81 as _f81,
+            run_frontier_foils_82 as _f82,
         )
-        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78, _f79, _f80, _f81
+        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78, _f79, _f80, _f81, _f82
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78, mod.run_frontier_foils_79, mod.run_frontier_foils_80, mod.run_frontier_foils_81
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78, mod.run_frontier_foils_79, mod.run_frontier_foils_80, mod.run_frontier_foils_81, mod.run_frontier_foils_82
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79, run_frontier_foils_80, run_frontier_foils_81 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79, run_frontier_foils_80, run_frontier_foils_81, run_frontier_foils_82 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19184,7 +19185,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f57_209["max_neutral_err"] < 1e-12 and f57_209["weakcuts_u1_64_and_mass32_arcs"][0] > 1.429 and f57_209["weakcuts_u1_64_and_mass32_arcs"][1] < 0.2639
     assert f57_210["p1_p2_cone_rows_and_l14_vs_cr"][:2] == [269, 1830] and max(f57_210["dsym_r_minus_l_repmult_equipart_errs"]) < 1e-12
     assert f57_210["dsym_shell_B6_minus_B4_and_B5"][0][2] > 0.0116 and f57_210["dsym_shell_B6_minus_B4_and_B5"][1][2] < 0.0053
-    # Foil 58 (RT-211..RT-215) Gear 3 replicas 1.070, vertex factor & dots Parseval, Gear 1 MK log depth/affine sign/halfspace/loop, polar audit & Claim 2 rational shell PSD
+    # Foil 58 (RT-211..RT-215) Gear 3 replicas 1.070, vertex factor & scales Parseval, Gear 1 MK log depth/affine sign/halfspace/loop, polar audit & Claim 2 rational shell PSD
     f58_211 = foil58["rt211_gear3_winding_replicas_and_1070_ball"]
     f58_212 = foil58["rt212_gear3_vertex_factor_preinflation_and_dots_parseval"]
     f58_213 = foil58["rt213_gear1_mk_shape_log_depth_and_affine_unbounded_sign"]
@@ -19220,7 +19221,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f60_224["vmf_4d_248_k2_log10_and_min_margin"][1] > 0.0 and f60_224["jump_c_leak_sq3_err_and_well248_256"][1] < 1e-13
     assert f60_225["hermite_min_ratio_and_pi_limit"][0] >= 1.0 and f60_225["discrete_444_S_vs_1mrho2_and_pyth_err"][0] < f60_225["discrete_444_S_vs_1mrho2_and_pyth_err"][1]
     assert f60_226["kappa184_lb_rows_max_and_prefixes6"][0] > 0.0117 and f60_226["flux_shift_ward8_err_rate_cyl_and_elec_err"][:2] == [1.0, 0.0]
-    # Foil 61 (RT-227..RT-231) Gear 3 reflected .0182/.0202 & Wilson through 1.18 (dots s=14), Gear 1 unmod score, 2-tori exchange/.12/hgram, & Gear 2 Gamma_96/Weinstein soliton
+    # Foil 61 (RT-227..RT-231) Gear 3 reflected .0182/.0202 & Wilson through 1.18 (scales s=14), Gear 1 unmod score, 2-tori exchange/.12/hgram, & Gear 2 Gamma_96/Weinstein soliton
     f61_227 = foil61["rt227_gear3_reflected_identifications_0182_and_incidence"]
     f61_228 = foil61["rt228_gear3_separate_floors_wilson_118_and_dots_s"]
     f61_229 = foil61["rt229_gear1_unmodified_torus_score_and_gauss_hessian"]
@@ -19231,7 +19232,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert f61_229["u1_64_A_S_W_and_gcloud_err"][3] < 3e-6 and f61_229["gauss_hess_err_and_hs_ratio"][0] < 1e-12 and f61_229["gauss_hess_err_and_hs_ratio"][1] >= 1.0
     assert max(f61_230["revmart_bregman_mid_errs"]) < 2e-10 and 8.086 < f61_230["thresh_8087_hit_c1_and_hgram_err"][0] < 8.087 and f61_230["thresh_8087_hit_c1_and_hgram_err"][2] < 2e-5
     assert f61_231["g96_p1_blocks_and_cone_rows"] == [12, 85] and f61_231["soliton_R_vs_Ccrit_and_Sceil"][0] > f61_231["soliton_R_vs_Ccrit_and_Sceil"][1]
-    # Foil 62 (RT-232..RT-238) Gear 3 through 1.18238 (dots s=9,14,32), Gear 1 columns/chord/latitude 1.098, info loss, affinity, odd circle, .647/.650 barriers, & 1,761-node double-flux cover
+    # Foil 62 (RT-232..RT-238) Gear 3 through 1.18238 (scales s=9,14,32), Gear 1 columns/chord/latitude 1.098, info loss, affinity, odd circle, .647/.650 barriers, & 1,761-node double-flux cover
     f62_232 = foil62["rt232_gear3_directed_endpoints_incidences_118238_and_dots_s"]
     f62_233 = foil62["rt233_gear1_whole_columns_analytic_chord_and_product_tilts"]
     f62_234 = foil62["rt234_gear1_two_neighbor_latitude_1098_certificate"]
@@ -19429,8 +19430,21 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil81["rt362_elongated_descent_i_to_vii_and_controls"]["u1_anisotropic_a1_and_a2"][1] > 0.0
     assert foil81["rt363_statement_lean_gate_and_k0_saddle_ceiling"]["problem_level_statement_lean_locked"] is False
 
+    foil82 = run_frontier_foils_82()
+    assert foil82["rt364_odd_even_walsh_so3_cube_and_m0320_chiral_gap"]["m_chord_certified_and_rhs"][0] == "4/125"
+    assert foil82["rt364_odd_even_walsh_so3_cube_and_m0320_chiral_gap"]["m_chord_certified_and_rhs"][1] < 1.0
+    assert foil82["rt364_odd_even_walsh_so3_cube_and_m0320_chiral_gap"]["c_cr_and_c_db0_rel"] == ["3/4", "143/24"]
+    assert foil82["rt365_discrete_lane_emden_iii_to_v_and_vector_kato_gap"]["dle_iii_mixed_ratio_sup"] == "17/26"
+    assert foil82["rt365_discrete_lane_emden_iii_to_v_and_vector_kato_gap"]["dle_iv_m0544_slack_and_floor"][1] > 13.65
+    assert foil82["rt366_gear3_forest_cuts_binary_operator_radii_and_signed_ends"]["binary_cut_radii_upper_bounds_z_w_p"] == ["1781/1000", "537/250", "493/200"]
+    assert foil82["rt367_s65_true_cumulant_2sphere_wall_hypergraph_mobius_and_t6_foil"]["sphere_tests_P140_S140_P163_S170"][2] > 1.104
+    assert foil82["rt368_wightman_momentum_ward_matching_stress_and_maxwell_uv_foil"]["maxwell_su2_k_star_and_uv_coeff"][1] == "5/33"
+    assert foil82["rt369_circle_cone_xv_to_xviii_double_flux_viii_and_paired_squares"]["frozen_ir_foil_uv_slope_and_ir_val"][1] == 0.0
+    assert foil82["rt370_reconstruction_outside_slab_i_to_viii_audit"]["helical_sl2z_pairs_verified"] == 489
+    assert foil82["rt371_statement_lean_gate_and_prior_art_20261230"]["problem_level_statement_lean_locked"] is False
+
     return {
-        "status": "ALL_81_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_82_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19512,6 +19526,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil78_superpoly_obstruction_kwong_color_triple_torons_vi_to_xii_s59_two_plane_erasure_and_s60_sheet_audit": foil78,
         "foil79_offshell_chiral_0224_reflected_perturbations_noisy_planes_i_to_vi_rectangular_spacings_i_to_iv_and_cone_iii_audit": foil79,        "foil80_antipodal_3cube_0266_s61_s62_noisy_vii_viii_neutral_cube_i_to_iv_cone_iv_to_xii_and_onesite_flux_audit": foil80,
         "foil81_discrete_lane_emden_0405_lemma_p_s63_s64_cone_xiii_xiv_scalar_slice_i_to_vii_and_elongated_i_to_vii_audit": foil81,
+        "foil82_walsh_so3_3cube_0320_dle_iii_to_v_forest_binary_cuts_s65_sphere_wall_ward_maxwell_cone_xv_to_xviii_and_slab_i_to_viii_audit": foil82,
     }
 
 
