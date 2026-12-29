@@ -13,6 +13,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # Integrate the first error on horizontal radial lifts -/
@@ -106,12 +108,14 @@ lemma error_leading (hb : Order (k+1) (fun w =>
   have hp := smooth_primitive a b k (weight g p)
   have hl : Order 1 (lin a) :=
     one_of_zero (Eventually.of_forall fun _ => (lin_smooth a).contDiffAt) (by simp [lin])
-  have hc := mul_order hl (mapped (h.disk_curl hb) Complex.ofRealCLM)
+  have hc := order_mul hl (mapped (h.disk_curl hb) Complex.ofRealCLM)
   rw [show 1+(k+1) = k+2 by omega] at hc
   change Order _ (fun w => (scalarProjection a ∘ error g p Z) w - primitive a b k _ w)
   apply euler_order (hf.mono fun _ hw => (hw.sub hp.contDiffAt).differentiableAt (by simp))
-  apply hc.congr
+  refine hc.congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards [hf,h.projected_error a] with w hw he
+  change _ = along w
+    (fun v => (scalarProjection a ∘ error g p Z) v - primitive a b k (weight g p) v) w + _
   rw [along_sub (hw.differentiableAt (by simp)) (hp.differentiable (by simp) _)]
   simp only [Function.comp_apply] at he ⊢
   rw [sub_add_sub_comm,he,primitive_radial]

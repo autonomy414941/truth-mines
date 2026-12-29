@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.HorizontalDisk
 public import TruthMines.Results.StationaryPrehorizonClosure.Limit
-import Mathlib.Analysis.Calculus.Taylor
+public import TruthMines.Core.Analysis.FlatTaylor
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -21,12 +21,9 @@ noncomputable section
 open Filter Finset Metric Set Real
 open scoped ContDiff Nat Real Topology
 open TruthMines.Results.StationaryPrehorizonClosure
+open TruthMines.Core.Analysis.FlatTaylor
 
 namespace TruthMines.Results.StationaryKillingPrehorizonExclusion
-
-/-- A curve `f : ℝ → F` vanishes to infinite 1D order at `0 : ℝ`. -/
-def IsFlat1D {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (f : ℝ → F) : Prop :=
-  ∀ m : ℕ, iteratedDeriv m f 0 = 0
 
 section PolarRadialFlatness
 
@@ -108,28 +105,12 @@ lemma uniform_exp_bound_of_radial_flat {E : Type*} [NormedAddCommGroup E] [Norme
   let g : ℝ → E := fun s => F (s, θ)
   have hg_cd : ContDiff ℝ (⊤ : ℕ∞) g :=
     hF.comp (contDiff_id.prodMk contDiff_const)
-  have hu_Icc : UniqueDiffOn ℝ (Icc 0 R) := uniqueDiffOn_Icc hR_pos
-  have htaylor_zero : taylorWithinEval g N (Icc 0 R) 0 r = 0 := by
-    rw [taylor_within_apply]
-    refine Finset.sum_eq_zero fun k _ => ?_
-    rw [iteratedDerivWithin_eq_iteratedDeriv hu_Icc
-      (hg_cd.contDiffAt.of_le (by simp)) (left_mem_Icc.mpr hR_pos.le)]
-    change ((k ! : ℝ)⁻¹ * (r - 0) ^ k) • iteratedDeriv k (fun s => F (s, θ)) 0 = 0
-    rw [hflat θ k, smul_zero]
-  have hbound_Icc : ∀ y ∈ Icc 0 R, ‖iteratedDerivWithin (N + 1) g (Icc 0 R) y‖ ≤ C := by
-    intro y hy
-    rw [iteratedDerivWithin_eq_iteratedDeriv hu_Icc
-      (hg_cd.contDiffAt.of_le (by simp)) hy]
-    change ‖iteratedDeriv (N + 1) (fun s => F (s, θ)) y‖ ≤ C
-    rw [← alongExIter_eq_iteratedDeriv hF (N + 1) y θ]
-    exact (hM (y, θ) ⟨hy, hθ⟩).trans (le_max_right 0 M)
-  have hrem := taylor_mean_remainder_bound hR_pos.le
-    (hg_cd.contDiffOn.of_le (by simp)) hr_mem hbound_Icc
-  rw [htaylor_zero, sub_zero, sub_zero] at hrem
-  have hfac_ge1 : (1 : ℝ) ≤ (N ! : ℝ) := by
-    exact_mod_cast Nat.factorial_pos N
-  have hnum_nn : 0 ≤ C * r ^ (N + 1) := mul_nonneg hC_nn (pow_nonneg (Real.exp_pos t).le _)
-  exact hrem.trans (div_le_self hnum_nn hfac_ge1)
+  apply norm_le_mul_pow_of_zero_jets hR_pos hC_nn
+    (hg_cd.of_le (by simp)) hr_mem (fun k _ => hflat θ k)
+  intro y hy
+  change ‖iteratedDeriv (N + 1) (fun s => F (s, θ)) y‖ ≤ C
+  rw [← alongExIter_eq_iteratedDeriv hF (N+1) y θ]
+  exact (hM (y, θ) ⟨hy, hθ⟩).trans (le_max_right 0 M)
 
 end PolarRadialFlatness
 

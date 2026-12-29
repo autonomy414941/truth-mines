@@ -13,6 +13,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # Leading homogeneous term for a smooth perturbed planar CR system -/
@@ -73,7 +75,7 @@ lemma cr_power (a b : ℂ) (n : ℕ) (w : Plane) :
 lemma cr_raise (hs : DiscSmooth F) (hz : F 0 = 0)
     (hy : Order n (along ey F)) (hc : Order n (cr a F)) : Order (n+1) F := by
   apply gradient_raise hs hz _ hy
-  apply (diff_order hc (left_order (continuousAt_const (y := a)) hy)).congr
+  refine (hc.sub (order_mul_continuous_left (continuousAt_const (y := a)) hy)).congr' ?_ Filter.EventuallyEq.rfl
   exact Eventually.of_forall fun w => add_sub_cancel_right _ _
 
 theorem leading (hs : DiscSmooth F) (hf : Order n F) (hc : Order n (cr a F)) :
@@ -86,22 +88,22 @@ theorem leading (hs : DiscSmooth F) (hf : Order n F) (hc : Order n (cr a F)) :
   | succ n ih =>
     have hv : DiscSmooth (along ey F) := hs.mono fun _ hw => along_smooth hw ey
     have ht : Order n (cr a (along ey F)) := by
-      apply (complex_diff (cr_smooth hs a) hc ey).congr
+      refine (complex_diff (cr_smooth hs a) hc ey).congr' ?_ Filter.EventuallyEq.rfl
       exact hs.mono fun _ hw => (cr_commute hw ey).symm
     obtain ⟨b,hb⟩ := ih hv (complex_diff hs hf ey) ht
     let c := b / ((n:ℂ)+1)
     have hp : ContDiff ℝ ∞ (fun z => c * lin a z ^ (n+1)) :=
       contDiff_const.mul ((lin_smooth a).pow _)
     refine ⟨c, cr_raise (a := a) (hs.mono fun _ hw => hw.sub hp.contDiffAt) ?_ ?_ ?_⟩
-    · simp [lin,first_zero hf]
-    · apply hb.congr
+    · simp [lin,order_eq_zero hf]
+    · refine hb.congr' ?_ Filter.EventuallyEq.rfl
       filter_upwards [hs] with w hw
       rw [along_sub (hw.differentiableAt (by simp)) (hp.differentiable (by simp) _),
         lin_power,show lin a ey = 1 by simp [lin], mul_one]
       have hne : (n:ℂ)+1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
       unfold c
       field_simp
-    · apply hc.congr
+    · refine hc.congr' ?_ Filter.EventuallyEq.rfl
       filter_upwards [hs] with w hw
       rw [cr_sub (hw.differentiableAt (by simp)) (hp.differentiable (by simp) _),
         cr_power,sub_zero]

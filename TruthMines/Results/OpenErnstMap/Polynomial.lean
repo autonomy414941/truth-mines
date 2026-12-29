@@ -14,6 +14,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # A polynomial primitive for the first inhomogeneity -/
@@ -108,8 +110,8 @@ lemma cross_order (a b : ℂ) (k j : ℕ) :
     Order (k+j+2) (cross a b k j) := by
   have hl : Order 1 (lin a) :=
     one_of_zero (Eventually.of_forall fun _ => (lin_smooth a).contDiffAt) (by simp [lin])
-  obtain ⟨C,hc,hg⟩ := hl
-  refine ⟨‖b‖ * C^(k+j+2),by positivity,?_⟩
+  obtain ⟨C,hc,hg⟩ := order_bound_iff.mp hl
+  refine order_bound_iff.mpr ⟨‖b‖ * C^(k+j+2),by positivity,?_⟩
   filter_upwards [hg] with w hw
   rw [pow_one] at hw
   simp only [cross,mon,one_mul,norm_mul,Complex.norm_conj,norm_pow]
@@ -122,7 +124,7 @@ lemma cross_order (a b : ℂ) (k j : ℕ) :
 lemma correction_order (a b : ℂ) (k : ℕ) (d : ℝ) :
     Order (k+2) (correction a b k d) := by
   unfold correction
-  apply diff_order (cross_order _ _ k 0)
+  apply (cross_order _ _ k 0).sub
   simpa only [zero_add] using cross_order a (d * conj b / (k+1:ℂ)) 0 k
 
 end TruthMines.Results.OpenErnstMap

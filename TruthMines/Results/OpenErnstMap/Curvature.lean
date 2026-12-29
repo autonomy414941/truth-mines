@@ -12,6 +12,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # The first curvature coefficient of the horizontal plane field -/
@@ -46,13 +48,6 @@ lemma curvature_expansion (h : Stationary g U) (hr : Regular g U p) :
   simp only [div_eq_mul_inv,mul_inv_rev]
   ring
 
-lemma order_real_mul {f v : Plane → ℝ} (hf : Order k f) (hv : Order n v) :
-    Order (k+n) (fun w => f w * v w) := by
-  have h := mul_order (mapped hf Complex.ofRealCLM) (mapped hv Complex.ofRealCLM)
-  apply (mapped h Complex.reCLM).congr
-  filter_upwards with w
-  simp
-
 namespace Late
 variable (h : Late g U ψ p Z k)
 include h
@@ -65,7 +60,7 @@ lemma along_cont {f : Scalar} (hf : ContDiffAt ℝ ∞ f p) :
 lemma weighted_error {f v : Scalar} (hf : Order (k+1) (f ∘ diskMap Z p))
     (hv : ContDiffAt ℝ ∞ v p) :
     Order (k+1) (fun w => f (diskMap Z p w) * v (diskMap Z p w)) :=
-  hf.times (h.along_cont hv)
+  order_mul_continuous_right hf (h.along_cont hv)
 
 lemma raw_curl :
     Order (k+1) (fun w => curvature g (diskMap Z p w) -
@@ -76,8 +71,8 @@ lemma raw_curl :
   have he := h.weighted_error h.norm_high (((hm 2).mul (hq 1)).sub ((hm 1).mul (hq 2)))
   have hx := h.weighted_error h.first_two.2 ((hm 1).mul hc)
   have hy := h.weighted_error h.first_two.1 ((hm 2).mul hc)
-  apply ((diff_order (he.add hx) hy).times
-    (h.along_cont (factor_smooth h.toStationary h.base))).congr
+  refine (order_mul_continuous_right ((he.add hx).sub hy)
+    (h.along_cont (factor_smooth h.toStationary h.base))).congr' ?_ Filter.EventuallyEq.rfl
   exact h.near_reg.mono fun _ hw => (curvature_expansion h.toStationary hw).symm
 
 lemma fixed_curl :
@@ -89,7 +84,7 @@ lemma fixed_curl :
   have hi : Order 1 (fun w => weight g (diskMap Z p w) - weight g p) :=
     one_of_zero (hs.mono fun _ hw => hw.sub contDiffAt_const) (by rw [disk_zero h.lift,sub_self])
   have hj : Order k (W g 2 ∘ diskMap Z p) := mapped h.low (imagAt 3)
-  apply (h.raw_curl.add (order_real_mul hj hi)).congr
+  refine (h.raw_curl.add (order_mul hj hi)).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with w
   simp only [Function.comp_apply]
   ring
@@ -100,15 +95,15 @@ lemma disk_curl (hb : Order (k+1) (fun w =>
       (b * lin (symb g p) w ^ k).im * weight g p) := by
   have hv : Order (k+1) (fun w => W g 2 (diskMap Z p w) -
       (b * lin (symb g p) w ^ k).im) := by
-    apply (mapped hb Complex.imCLM).congr
+    refine (mapped hb Complex.imCLM).congr' ?_ Filter.EventuallyEq.rfl
     exact Eventually.of_forall fun _ => Complex.sub_im _ _
-  have hx := (mapped h.gap Complex.reCLM).times
+  have hx := order_mul_continuous_right (mapped h.gap Complex.reCLM)
     (h.along_cont (part_smoothAt (h.smoothA h.base 2) 2))
-  have hy := (mapped h.gap Complex.imCLM).times
+  have hy := order_mul_continuous_right (mapped h.gap Complex.imCLM)
     (h.along_cont (part_smoothAt (h.smoothA h.base 1) 2))
-  apply (((h.fixed_curl.add (hv.times
+  refine (((h.fixed_curl.add (order_mul_continuous_right hv
     (continuousAt_const (y := weight g p)))).add hx).add
-    (hy.times (continuousAt_const (y := -1)))).congr
+    (order_mul_continuous_right hy (continuousAt_const (y := -1)))).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with w
   change _ + (defectY g p (heightAt Z p) w * _) * (-1) = _
   simp only [diskCurl,diskMap,Function.comp_apply,error,slice,onDisk,complexify,

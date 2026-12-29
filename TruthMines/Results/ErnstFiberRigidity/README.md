@@ -58,6 +58,6 @@ The countable covering theorem does not assert a uniform length bound or a smoot
 
 * [Cover](Cover.lean), [Inverse](Inverse.lean), [Rank](Rank.lean) give the rank-one alternative for the full ideal on the residual set.
 * [Jets](Jets.lean), [Transport](Transport.lean), [Level](Level.lean) give the differentiated rank argument for the two real equations.
-* [Orders](Orders.lean), [LiftOrders](LiftOrders.lean), [FlatSystem](FlatSystem.lean) give the uniform radial estimates, including the angular lift error.
+* [Core vanishing-order estimates](../../Core/Analysis/VanishingOrder.lean), [LiftOrders](LiftOrders.lean), [FlatSystem](FlatSystem.lean) give the uniform radial estimates, including the angular lift error.
 * [FluxDecay](FluxDecay.lean), [Continuation](Continuation.lean) turn infinite-order vanishing into a prehorizon without any approximating sequence.
 * [Characteristic](Characteristic.lean), [Bracket](Bracket.lean), [Frozen](Frozen.lean) exclude the remaining case with the gravity frozen at the center.

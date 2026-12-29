@@ -11,6 +11,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # The normal component and the two winding alternatives -/
@@ -31,7 +33,7 @@ lemma entry_eq (g : Sym2Field4) (p : Vec4) (Z : Height) (i : Jx) :
 lemma discrepancy_order {a z : Plane → ℂ} (ha : ContinuousAt a 0) (hz : Order n z) :
     Order n (fun w => discrepancyTerm (a w) (z w)) :=
   (mapped (mapped hz Complex.reCLM) Complex.ofRealCLM).add
-    (left_order ha (mapped (mapped hz Complex.imCLM) Complex.ofRealCLM))
+    (order_mul_continuous_left ha (mapped (mapped hz Complex.imCLM) Complex.ofRealCLM))
 
 namespace Lifted
 variable (h : Lifted g U ψ p Z)

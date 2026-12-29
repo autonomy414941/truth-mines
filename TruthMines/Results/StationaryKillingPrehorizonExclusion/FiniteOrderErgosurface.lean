@@ -5,6 +5,7 @@ public import TruthMines.Results.StationaryKillingPrehorizonExclusion.Prehorizon
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.TwistAndTemporalShear
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.HorizontalDisk
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.PolarFlatness
+public import TruthMines.Core.Analysis.FlatTaylor
 public import TruthMines.Results.StationaryPrehorizonClosure.Limit
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -43,6 +44,8 @@ noncomputable section
 open Filter Finset Matrix Metric Set
 open scoped ContDiff Nat Real Topology
 open TruthMines.Results.RotatingDegenerateHawkingRigidity
+
+open TruthMines.Core.Analysis.FlatTaylor
 
 namespace TruthMines.Results.StationaryKillingPrehorizonExclusion
 

@@ -15,6 +15,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # Pull the winding conclusion back to a spatial ball -/
@@ -63,7 +65,7 @@ theorem Pole.radius (h : Pole g U ψ p Z) (hp : ¬ PrehorizonAt g U p) :
       · have hv : Order k (normal g p Z) := by
           rw [Pole.no_normal ht]
           exact mapped hl (Frozen.proj 3)
-        exact Or.inl (h.first_term hl hv (fun hb => hf (weaker hb (by omega))))
+        exact Or.inl (h.first_term hl hv (fun hb => hf (order_weaken hb (by omega))))
     exact late.radius ht
   exact h.image_radius (Or.inl (h.first_term hl
     (order_zero h.normal_smooth.self_of_nhds.continuousAt) he))

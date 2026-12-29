@@ -12,6 +12,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # The first inhomogeneous Cauchy–Riemann term -/
@@ -41,14 +43,14 @@ lemma defect_product : Order (k+2) (fun w =>
   have hv : Order 1 (fun w => V w - d) :=
     one_of_zero (h.normal_smooth.mono fun _ hw => hw.sub contDiffAt_const)
       (sub_eq_zero.mpr h.normal_center)
-  have hx := left_order h.continuous_rhs
+  have hx := order_mul_continuous_left h.continuous_rhs
     (mapped (mapped h.delayed Complex.reCLM) Complex.ofRealCLM)
-  have hz := mul_order (discrepancy_order ha.self_of_nhds.continuousAt h.gap) hv
+  have hz := order_mul (discrepancy_order ha.self_of_nhds.continuousAt h.gap) hv
   have hr := mapped (mapped h.gap Complex.imCLM) Complex.ofRealCLM
   have hy := complex_diff h.slice_smoothness h.delayed ey
-  have he := diff_order (left_order (continuousAt_const (y := d)) hr) hy
-  have hh := mul_order he hd
-  apply ((hx.add hz).add hh).congr
+  have he := (order_mul_continuous_left (continuousAt_const (y := d)) hr).sub hy
+  have hh := order_mul he hd
+  refine ((hx.add hz).add hh).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards [h.scalar_disk] with w hw
   change cr (B w) F w = _ + discrepancyTerm (B w) (R w) * V w at hw
   change rhs g (diskMap Z p w) * (X g (diskMap Z p w) : ℂ) +
@@ -62,8 +64,8 @@ lemma source (hb : Order (k+1) (fun w =>
     frozenComponent g p Z 2 w - b * lin (symb g p) w ^ k)) :
     Order (k+2) (fun w => cr (symb g p) (restriction g ψ p Z) w -
       primitive (symb g p) b k (weight g p * Xd g 3 p) w) := by
-  apply (h.defect_product.add (left_order (continuousAt_const (y := (Xd g 3 p : ℂ)))
-    (h.error_leading hb))).congr
+  refine (h.defect_product.add (order_mul_continuous_left (continuousAt_const (y := (Xd g 3 p : ℂ)))
+    (h.error_leading hb))).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with w
   simp only [primitive,Complex.ofReal_mul]
   ring

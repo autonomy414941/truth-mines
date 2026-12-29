@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.ErnstFiberRigidity.Orders
+public import TruthMines.Core.Analysis.VanishingOrder
+public import TruthMines.Results.ErnstFiberRigidity.Level
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -12,6 +13,8 @@ open Filter Set Real
 open scoped ContDiff Topology
 open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
+
+open TruthMines.Core.Analysis.VanishingOrder
 
 namespace TruthMines.Results.ErnstFiberRigidity
 
@@ -74,11 +77,12 @@ lemma lift_raise (hz : IsLift (A g 1) (A g 2) p Z) (hf : SmoothGerm f p) (h0 : f
   · filter_upwards [disk_smooth hz, (disk_limit hz).eventually hf] with w hw hd
     exact (hd.comp w hw).differentiableAt (by simp)
   · rw [Function.comp_apply, disk_zero hz, h0]
-  obtain ⟨C,hc,hs⟩ := hx
-  obtain ⟨B,hb,ht⟩ := hy
-  refine ⟨C+B, add_nonneg hc hb, ?_⟩
+  obtain ⟨C,hc,hs⟩ := order_bound_iff.mp hx
+  obtain ⟨B,hb,ht⟩ := order_bound_iff.mp hy
+  refine order_bound_iff.mpr ⟨C+B, add_nonneg hc hb, ?_⟩
   filter_upwards [hs, ht, lift_radial hz hf] with w hw hw' he
   dsimp only [Function.comp_apply] at hw hw' ⊢
+  change ‖along w (f ∘ diskMap Z p) w‖ ≤ _
   rw [he]
   apply (norm_add_le _ _).trans
   rw [norm_mul, norm_mul, add_mul, pow_succ]

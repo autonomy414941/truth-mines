@@ -12,6 +12,8 @@ open scoped ContDiff Topology
 open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.ErnstFiberRigidity
 
 /-! # Prehorizons from one infinitely flat center -/
@@ -19,12 +21,6 @@ namespace TruthMines.Results.ErnstFiberRigidity
 open HorizontalDisk
 
 variable {D : Disk} {x : Base} {K : ℝ}
-
-lemma Flat.center {E : Type} [NormedAddCommGroup E] {F : Plane → E}
-    (h : Flat F) : F 0 = 0 := by
-  obtain ⟨C,_,hs⟩ := h 1
-  simpa using hs.self_of_nhds
-
 
 lemma flat_smooth_germ (h : D.Smooth) (hu : Flat (slice D.u x))
     (ht : ∀ᶠ y in 𝓝 (x,(0:Plane)), D.Tests K y) : D.Germ x := by
@@ -37,7 +33,7 @@ lemma flat_smooth_germ (h : D.Smooth) (hu : Flat (slice D.u x))
     (gt_mem_nhds hv))] with v hs
   by_cases he : v = 0
   · subst v
-    exact ⟨hu.center, hz.center⟩
+    exact ⟨order_eq_zero (hu 1), order_eq_zero (hz 1)⟩
   obtain ⟨θ,hθ,heq⟩ := h.polar_surj (y := (x,v)) he
   have hr : 0 < ‖D.inverse (x,v)‖ := norm_pos_iff.mpr fun hh => he (h.inverse_eq_zero hh)
   have hl := ((Real.log_lt_iff_lt_exp hr).mpr hs).le
@@ -63,7 +59,7 @@ theorem flat_germ (hs : ∀ᶠ y in 𝓝 (x,(0:Plane)), D.SmoothAt y)
     filter_upwards [near_slice he] with v hv
     exact congrArg D.u (Eq.symm hv)
   filter_upwards [near_slice he.eventuallyEq_nhds,
-    flat_smooth_germ hd (fun n => (hu n).congr ha) ht'] with v hv hh
+    flat_smooth_germ hd (fun n => (hu n).congr' ha Filter.EventuallyEq.rfl) ht'] with v hv hh
   exact (D.same hv K).1.mp hh
 
 theorem prehorizon_of_flat {g : Sym2Field4} {U : Set Vec4} {p : Vec4}

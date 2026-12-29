@@ -15,6 +15,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # Both signs on the horizontal disk at a fixed power scale -/
@@ -101,14 +103,14 @@ theorem Late.two_signs (h : Late g U ψ p Z k) (ht : Xd g 3 p ≠ 0) :
   have hd : d ≠ 0 := div_ne_zero (neg_ne_zero.mpr
     (mul_ne_zero (weight_pos h.toStationary h.base).ne' ht)) (by positivity)
   have hv : Order (k+2) (cr a (fun w => F w - Q w)) := by
-    apply (h.source hw).congr
+    refine (h.source hw).congr' ?_ Filter.EventuallyEq.rfl
     filter_upwards [h.slice_smoothness] with w he
     rw [cr_sub (he.differentiableAt (by simp)) (hs.differentiable (by simp) _),
       show cr a Q w = _ from correction_cr ha b k l w]
   obtain ⟨e,he⟩ := leading (h.slice_smoothness.mono fun _ hu =>
-    hu.sub hs.contDiffAt) (diff_order h.delayed (correction_order a b k d)) hv
+    hu.sub hs.contDiffAt) (h.delayed.sub (correction_order a b k d)) hv
   apply signs_from_profile (e := e) h.positive ha hb hd
-  apply he.congr
+  refine he.congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with w
   rw [← profile_identity,sub_sub]
 

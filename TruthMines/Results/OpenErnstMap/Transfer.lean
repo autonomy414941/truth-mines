@@ -14,6 +14,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # Keeping the two signs on nearby norm levels -/
@@ -48,7 +50,7 @@ lemma keep_eventually (hn : 0 < n) (hm : 0 < M) (hd : 0 < δ)
     (ho : Order n F) (ht : ∀ᶠ x in 𝓝 (0:Box), Target g U ψ p L H x)
     (hc : ∀ d : ℝ, 0 < d → ∀ᶠ x in 𝓝 (0:Box), SmallChange F ψ p H d x) :
     ∀ᶠ r in 𝓝[>] (0:ℝ), ∀ b : ℝ, |b| < r^n → Keep g U ψ p L F H M δ n r b := by
-  obtain ⟨C,hC,he⟩ := ho
+  obtain ⟨C,hC,he⟩ := order_bound_iff.mp ho
   let B := 1 + C*M^n
   have hp : 0 < B := by unfold B; positivity
   let d := δ/2/B

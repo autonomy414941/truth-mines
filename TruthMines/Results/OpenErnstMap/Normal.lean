@@ -16,6 +16,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # Uniform transverse remainder and linear normalization -/
@@ -85,7 +87,7 @@ lemma right_inv {a : ℂ} (ha : 0 < a.im) (z : ℂ) : lin a (inverse a z) = z :=
 lemma scaled_small {n : ℕ} {f : Plane → ℂ} (h : Order (n+1) f) (a : ℂ)
     {δ : ℝ} (hd : 0 < δ) :
     ∀ᶠ z in 𝓝 (0 : ℂ), ‖f (inverse a z)‖ ≤ δ * ‖z‖ ^ n := by
-  obtain ⟨C,hC,hf⟩ := h
+  obtain ⟨C,hC,hf⟩ := order_bound_iff.mp h
   have hc : ContinuousAt (fun z : ℂ => C * ‖inverse a‖^(n+1) * ‖z‖) 0 := by fun_prop
   have hv : Tendsto (inverse a) (𝓝 0) (𝓝 0) := by
     simpa only [map_zero] using (inverse a).continuous.tendsto 0

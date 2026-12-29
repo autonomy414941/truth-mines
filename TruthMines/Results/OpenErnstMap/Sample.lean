@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.ErnstFiberRigidity.Orders
+public import TruthMines.Core.Analysis.VanishingOrder
+public import TruthMines.Results.ErnstFiberRigidity.Level
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 
@@ -12,6 +13,8 @@ open scoped ContDiff Topology
 open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
+
+open TruthMines.Core.Analysis.VanishingOrder
 
 namespace TruthMines.Results.OpenErnstMap
 
@@ -49,7 +52,7 @@ lemma shift_eventually {P : Plane → Prop} (h : ∀ᶠ w in 𝓝 (0 : Plane), P
   exact (shift_bound ht).trans_lt (by rw [mul_comm]; exact (lt_div_iff₀ hd).mp hw)
 
 lemma seen_of_order (hf : Order n f) (v : Plane) : Seen v n f := by
-  obtain ⟨C,hc,hs⟩ := hf
+  obtain ⟨C,hc,hs⟩ := order_bound_iff.mp hf
   intro a ha
   refine ⟨a, C * (1 + a * ‖v‖)^n, le_rfl, by positivity, ?_⟩
   filter_upwards [(shift_eventually hs v ha.le).filter_mono nhdsWithin_le_nhds] with w hw
@@ -100,7 +103,7 @@ lemma punctured_bound {E : Type} [NormedAddCommGroup E] {F : Plane → E}
   have he : ‖F 0‖ ≤ C * ‖(0 : Plane)‖ ^ n := le_of_tendsto_of_tendsto
     hf.norm.continuousWithinAt
     (continuousAt_const.mul (continuousAt_id.norm.pow n)).continuousWithinAt h
-  refine ⟨C,hC,?_⟩
+  refine order_bound_iff.mpr ⟨C,hC,?_⟩
   filter_upwards [eventually_nhdsWithin_iff.mp h] with w hw
   by_cases hz : w = 0
   · exact hz ▸ he
@@ -110,7 +113,7 @@ lemma Seen.order (h : Seen v n f) (hs : DiscSmooth f) : Order n f := by
   induction n generalizing f with
   | zero => exact order_zero hs.self_of_nhds.continuousAt
   | succ n ih =>
-    obtain ⟨D,hD,hd⟩ := ih (h.diff hs) (hs.mono fun _ hx => along_smooth hx v)
+    obtain ⟨D,hD,hd⟩ := order_bound_iff.mp (ih (h.diff hs) (hs.mono fun _ hx => along_smooth hx v))
     obtain ⟨b,C,hb,hC,hc⟩ := h 1 one_pos
     have hb0 : 0 ≤ b := by linarith
     let B := D * (1 + b * ‖v‖)^n
