@@ -1,0 +1,725 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{173758}
+\definecolor{teal}{HTML}{006759}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={A cubic upper bound for four-dimensional Wilson string tension}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{FOUR-DIMENSIONAL WILSON THEORY}}
+\fancyhead[R]{\small\textcolor{ink}{Research draft}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2.5em}
+
+\newcommand{\G}{\mathrm{SU}(N)}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\q}{\mathfrak q}
+\newcommand{\cas}{c_\rho}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ot}{\otimes}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Os}{\mathcal S}
+\newcommand{\sg}{\sigma}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\opp}{\mathrm{op}}
+\newcommand{\Mat}{\mathrm{Mat}}
+\newcommand{\supp}{\operatorname{supp}}
+\begin{document}
+\begin{center}
+{\small\color{teal}\bfseries FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[6pt]
+{\LARGE\color{ink}\bfseries A cubic upper bound for\\[3pt]
+four-dimensional Wilson string tension}\\[8pt]
+{\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
+\end{center}
+\begin{abstract}
+At weak coupling we bound the string tension of a thin Wilson
+line by $C\beta^{-3}$ in lattice units at fixed rank. Use the
+ordinary four-dimensional $\mathrm{SU}(N)$ Wilson action and
+take any periodic thermodynamic limit first. We compare the
+growth of two transverse path averages running down an
+arbitrarily long spatial cylinder, at equal times and at
+consecutive times. A positive Gaussian kernel orders the two
+growth rates after inserting matched derivatives in the latter.
+The derivative cost in one section of length $r$ is bounded by
+$C/(\beta r)$ in a test for the spectral edge. The estimate
+uses the mean number of shared links for paths with independently
+spread endpoints. The length $r$ can be a small constant times
+$\beta$. Two inputs from companion manuscripts are a
+short-rectangle perimeter bound and a comparison of the local
+static energies with the thin potential. No weak-coupling lower
+bound is obtained.
+\end{abstract}
+
+\section{Result and two inputs}
+
+On the four-dimensional periodic lattice put independent Haar
+probabilities on positive links in $\G$ and give them density
+proportional to
+\[
+              \prod_p\exp[-\beta(1-\re\tr U_p/N)] .
+\]
+Here $N\ge2$, $\beta>0$, each unoriented elementary square $p$
+is counted once and reversed links use the inverse. Let $\mu$
+be any limit on local observables as all periods tend to
+infinity at fixed $\beta$. Fix a unitary irreducible $\rho$ on
+$V=\C^d$, with center character $k\in\Z/N\Z$. In a fixed
+coordinate plane with axes $x$ (longitudinal) and $t$ (time)
+put
+\[
+ W(a,b)=\E_\mu\,d^{-1}\tr\rho(U_{\partial(a,b)}),
+ \quad V_{\rm line}(a)=\lim_{b\to\infty}\frac{-\log W(a,b)}b,
+ \quad \sg=\lim_{a\to\infty}\frac{V_{\rm line}(a)}a .
+\]
+The means are strictly positive, and the last coefficient equals
+the joint large-area rate and the infimum of $-\log W(a,b)/(ab)$,
+by the two-transfer argument in \cite{compare}, Lemma 5.4.
+See also \cite{tube}, Section 5.1, for this fact for limits
+of periodic cubes.
+
+\begin{theorem}\label{thm:main}
+There are $C,\beta_0<\infty$ depending only on $N,\rho$ such
+that in every such periodic limit, in every coordinate plane,
+\[
+                       0\le \sg\le C\beta^{-3}
+                         \qquad (\beta\ge\beta_0).
+\]
+\end{theorem}
+
+The bound holds for the individual thin-line observable even
+though the proof uses test transporters with many endpoints.
+In the convention $g_0^2=2N/\beta$ this is $O(g_0^6)$ for each
+fixed rank. The estimate has no implication of a positive
+continuum tension. In particular it is much weaker than an
+exponentially small upper bound in lattice units.
+
+We specify the two inputs needed from companion papers. The
+first is the bound
+\begin{equation}\label{eq:per}
+             1-W(a,b)\le C(a+b)/\beta
+\end{equation}
+for all coordinate planes, from \cite{weak}, Sections 2--3.
+Only its short-distance application $a,b=O(\beta)$ is used.
+In contrast with the $\beta^{-5/2}$ bound there, our proof
+does not require the value of the Coulomb self energy.
+
+The second is a consequence of the local time-reflection
+space results in \cite{visible}, Sections 6--7. We detail
+the consequence to specify which sector it controls.
+A finite array $\eta$ of time charges places a finite-dimensional
+unitary representation $\eta_z$ at each of finitely many spatial
+sites and the trivial one elsewhere. Consider local continuous
+functions $F$ of the links in $t\le0$, transforming at the
+boundary vertices in $\eta=\bigotimes_z\eta_z$ and invariant at
+all other vertices. Use $\vartheta_c$ for reflection taking
+$t$ to $c-t$, acting on link arguments only. The norm on the
+time-reflection Hilbert space and the one-step form are
+\[
+ \begin{split}
+ \|F\|_{\rm time}^2
+   &=\E_\mu\langle F,\vartheta_0 F\rangle,\\
+ (F,S_\eta G)_{\rm time}
+   &=\E_\mu\langle F,\eta(g)\,\vartheta_1 G\rangle,\qquad
+        g_z=U_{(z,0),(z,1)} .
+ \end{split}
+\]
+The inner product here is conjugate-linear in its first
+variable. The norm is at most the ordinary $L^2$ norm by
+Cauchy--Schwarz. All local functions used are bounded, but
+the bound on their ordinary $L^2$ norms will be important.
+
+\begin{lemma}[Charges near two far ends]\label{lem:static}
+Suppose the supports of the time charges lie in two fixed
+finite sets, the second translated by $a$ in the $x$
+direction. Their total center characters in the two sets are
+$k,-k$, in either order. For all large even $a$,
+\begin{equation}\label{eq:static}
+                  \|S_\eta\|\le C_{\beta,\eta}\,e^{-a\sg}.
+\end{equation}
+Here the constant may depend on both original sets, the
+representations there and the coupling, but is independent
+of $a$.
+\end{lemma}
+\begin{proof}
+First take irreducible charges. In the first cluster use
+Theorem 7.1 of \cite{visible} on a fixed connected neighborhood
+containing it and a chosen site on the axis to replace the
+whole cluster by $\rho$ or its dual at that site. Do the
+conjugate change in the translated neighborhood of the other
+cluster, choosing the sites $a$ apart. The log norms change
+by a bounded amount independent of $a$. The resulting energy
+is $V_{\rm line}(a)$ by the local support theorem there,
+using translation and, for the opposite orientation,
+complex conjugation. It is at least $a\sg$. For reducible
+charges carrying a scalar center character at each site use
+an orthogonal decomposition. More generally restrict to the
+specified total center characters on the two clusters.
+This decomposes into finitely many arrays with those totals.
+Both forms split, giving the same estimate with the maximum
+of the constants.
+\end{proof}
+
+\paragraph{Comparison with other estimates.}
+The short plaquette test in \cite{tube} bounds the tension by
+the negative log of the normalized plaquette. The gain here
+comes from long connectors. In three dimensions Yates
+\cite{yates} bounds the $\mathrm{SU}(2)$ tension at weak
+coupling by a Ward and Bianchi argument. We work in four
+dimensions and use two different coordinate directions as
+transfer axes. The extra transverse dimension is used both
+for the input \eqref{eq:per} and in counting shared edges.
+Takada \cite{takada} gives a weak-coupling calculation for
+full static-source sectors of $\mathrm{SU}(3)$. A positive
+kinetic-kernel comparison is also used there. Here we keep
+all polynomial derivative orders in a product over arbitrarily
+many sections.
+
+\paragraph{Organization.}
+We construct bounded operators in a second reflection space,
+this time across the longitudinal $x$ direction. A section
+extends from $x=0$ to $x=r$, with $r$ an even integer.
+In the formulas below $r$ and $\beta$ are held fixed while
+the number of sections goes to infinity. Only after comparing
+their spectral radii do we choose $r$ as a function of $\beta$.
+In particular \eqref{eq:static} can be used with clusters
+whose diameters depend on $r$.
+
+\section{A section operator and its entries}\label{sec:operator}
+
+Let $E$ be a finite-dimensional Hilbert space and let $\HH(E)$
+denote completion, after division by null vectors, of all local
+continuous $E$-valued functions in the half-space $x\le0$
+with the form
+\[
+                     (f,h)=\E_\mu\langle f,\theta_0 h\rangle .
+\]
+Here $\theta_c$ takes $x$ to $c-x$ on link arguments, with
+inversion when needed. We impose no covariance on these
+functions. Positivity follows from reflection at a slice,
+componentwise. In a finite torus first integrate the two
+reflected slabs containing the functions, conditioned on
+the middle slice, then pair their outer ends through the
+remaining power of the ordinary positive gauge-projected
+transfer. This works for either parity of the period once
+the disjoint slabs fit. Passing to the local limit proves
+positivity. The limits are translation and reflection invariant.
+
+For a continuous local matrix $D$ supported in $0\le x\le r$,
+acting on $E$, suppose
+\[
+               \theta_r D=D^*,\qquad
+               \sup_U\|D(U)\|_{\opp}\le L .
+\]
+Let $T_D$ move a past vector by $-r$ and then multiply it
+on the left by $\theta_0 D$. It has the forms
+\begin{align}
+ (f,T_D h)&=\E_\mu\langle f,D\,\theta_r h\rangle,\label{eq:op}\\
+ (f,T_D^m h)&=\E_\mu
+  \langle f, D_1\cdots D_m\,\theta_{mr}h\rangle,\label{eq:opm}
+\end{align}
+where $D_j$ is the translate to the $j$th section. These
+identities follow by composition on local functions. Reflection
+about $x=r/2$ gives symmetry. Moreover
+\begin{equation}\label{eq:opnorm}
+                           \|T_D\|\le L .
+\end{equation}
+Indeed $\|T_D^m h\|^2=(h,T_D^{2m} h)$ is a log-convex sequence
+by symmetry and Cauchy--Schwarz, bounded by
+$L^{2m}\|h\|_\infty^2$. Its first step is at most $L^2$ times
+the zeroth, also for null vectors. Hence the operator descends
+and extends to a bounded self-adjoint operator. Neither
+positivity of this operator nor a principal eigenvector will
+be used.
+
+For an arbitrary nonsymmetric entry $D_{ij}$ of a matrix on
+a direct sum of identical color spaces, use \eqref{eq:opnorm}
+on
+\[
+         \begin{pmatrix}
+             0&D_{ij}\\ (\theta_r D_{ij})^*&0
+         \end{pmatrix}.
+\]
+Consequently the operator between the two corresponding
+copies of the reflection Hilbert space has norm at most
+$\sup_U\|D_{ij}(U)\|_{\opp}$. In particular one can apply
+ordinary scalar matrix bounds to an array of upper estimates
+on the entry norms. This remains true for entries of a
+difference of section matrices.
+
+\section{A transverse average}\label{sec:routes}
+
+Fix even $r\ge4$. Let $Q=\{1,\ldots,r\}^2$ be a square of
+$M=r^2$ transverse sites. A three-dimensional spatial point
+is written $(x,z)$ with $z\in\Z^2$. For each $z,w\in Q$ take
+the following paths $\gamma$ from $(0,z)$ to $(r,w)$.
+Move straight in $x$ except for two changes, one per
+transverse coordinate. At a uniformly chosen ordered pair of
+\emph{distinct} planes in $1,\ldots,r-1$ make the respective
+coordinate moves directly from the incoming coordinate to
+the outgoing one. Make the moves in increasing order of
+their planes. A zero move uses no edges. Reflecting in the
+middle and reversing the path has exactly the law with $w,z$
+as endpoints. No unoriented link is used twice. The length
+is at most $3r$ and different sections use disjoint links.
+
+For a slice of spatial links $u$ set
+\begin{equation}\label{eq:path}
+    P(u)_{zw}=M^{-1}\E_{\gamma\mid z,w}\rho(U_\gamma),
+   \qquad P(u):\ell^2(Q;V)\to\ell^2(Q;V).
+\end{equation}
+This is an operator from the right face to the left face,
+in the convention $U_{xy}\mapsto g_x U_{xy}g_y^*$.
+Each entry has operator norm at most $1/M$. Thus $P$ is
+a contraction. With $u_i$ referring to time $i$ and
+overline denoting the conjugate representation, put
+\[
+        D^{(0)}=P(u_0)\ot\overline{P(u_0)},\qquad
+        D^{(1)}=P(u_0)\ot\overline{P(u_1)} .
+\]
+Both matrices obey the symmetry in Section~\ref{sec:operator}.
+Their row and column indices are pairs of transverse sites,
+of which there are $J=M^2$, each with color space
+$V\ot\overline V$. Each entry has operator norm at most
+$1/J$. Denote their section operators by $T_0,T_1$ and
+their norms by $\lambda_0,\lambda_1\le1$. Write
+$H_m(u)=P_1(u)\cdots P_m(u)$ for the spatial path matrix
+over $m$ sections, and put
+\[
+                Z_m=\E_\mu\|H_m(u_0)\|_{\HS}^2,
+\]
+with unnormalized Hilbert--Schmidt norm on the whole matrix.
+
+\begin{lemma}\label{lem:lower}
+We have
+\[
+             \lim_{m\to\infty} Z_{2m}^{1/(2m)}=\lambda_0,
+                  \qquad \lambda_0\ge1-Cr/\beta .
+\]
+\end{lemma}
+\begin{proof}
+Identify the pair color and site space with the space of
+Hilbert--Schmidt matrices by
+$v\ot\overline w\leftrightarrow vw^*$. Then
+$Z_m=(I,T_0^m I)$ with $I$ the constant identity matrix,
+so the upper bound on the root follows. For any bounded
+local vector $f$, \eqref{eq:opm} gives
+\[
+       (f,T_0^{2m} f)\le\|f\|_\infty^2 Z_{2m},
+\]
+using $\|H\ot\overline H\|_{\opp}\le\|H\|_{\HS}^2$.
+The supremum of the limiting even-moment roots on this
+dense space is $\lambda_0$ by the spectral theorem. In
+detail, a nonzero spectral projection for $|T_0|$ above
+any smaller nonnegative number has nonzero action on a
+local vector. This proves the lower bound on the liminf.
+
+For the second assertion use on the end plane at $t=0$
+the vector whose $(z,z')$ component is the matrix of a
+fixed two-segment transporter from $z$ to $z'$ in $Q$,
+divided by $M\sqrt d$. This vector has reflection norm one.
+Its one-section form for $T_0$ is an average over four
+independent uniform endpoints and two paths of normalized
+traces about closed spatial polygons. Each polygon has
+a bounded number of straight segments of lengths $O(r)$.
+Sort the directed segments by coordinate, commuting adjacent
+perpendicular segments by replacing the two sides of a
+rectangle by the other two. There are boundedly many
+such moves, and parallel segments on the same line combine.
+The sorted closed walk cancels. By \eqref{eq:per}, each
+commutation costs at most $C\sqrt{r/\beta}$ in ordinary
+$L^2$ for the normalized Hilbert--Schmidt norm, since the
+other factors are unitary. The squared cost of the whole
+polygon is thus at most $Cr/\beta$. Using that it is twice
+the expected real normalized trace defect proves the claim.
+\end{proof}
+
+\begin{lemma}[Unconditional overlap count]\label{lem:traffic}
+Take independent uniform $z,z',w,w'\in Q$, then independent
+paths for $z,w$ and $z',w'$. If $L$ counts the number of
+shared unoriented links then
+\begin{equation}\label{eq:traffic}
+                      \E L\le C/r .
+\end{equation}
+\end{lemma}
+\begin{proof}
+At every longitudinal step the two transverse coordinates
+of a path are independent and uniform, also conditional on
+the selected change planes. For a given transverse edge the
+correct plane has probability $1/(r-1)$ and the coordinate
+orthogonal to the move is uniform. Hence every edge has
+traversal probability at most $2/r^2$. The sum of these
+probabilities is the expected length, at most $3r$.
+Independence between paths proves the assertion by summing
+their squares.
+\end{proof}
+
+The count for a \emph{fixed} pair of incoming and outgoing
+indices can be as large as order $r$. We will use the
+average in \eqref{eq:traffic} only after proving a bound on
+the components of vectors near the spectral edge.
+
+\section{Comparison across one time step}\label{sec:compare}
+
+\begin{lemma}\label{lem:comp}
+For all even section lengths $r$,
+\begin{equation}\label{eq:comp}
+                         \lambda_1\le e^{-r\sg}\lambda_0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The issue is to control all end insertions in the
+\emph{spatial} reflection space, including ones which
+cross the time step. Let $f$ have polynomial matrix
+coefficients in finitely many links in $x\le0$. Such
+functions are dense by uniform approximation. For
+$m$ sections put $a=mr$. By \eqref{eq:opm} we must
+bound the contraction
+\begin{equation}\label{eq:end}
+ \E_\mu \tr\!\left(f^* H_m(u_0)(\theta_a f) H_m(u_1)^*\right).
+\end{equation}
+For all large $m$ the two end polynomials have disjoint
+supports, in two fixed clusters up to translation. Enlarge
+these sets by their respective faces $Q$. Expand in site
+and color indices at the ends of $H_m$, leaving its interior
+sums intact. At each end, every monomial is a product of
+a function in $t\le0$, a function in $t\ge1$, and a matrix
+coefficient of a tensor product of representations of
+the links $g_z$ crossing from time 0 to 1 in that cluster.
+Conjugate entries are included by dual representations.
+Thus \eqref{eq:end} is a fixed finite sum of terms
+\begin{equation}\label{eq:split}
+                  \E_\mu\langle F,\eta(g)\,\vartheta_1 G\rangle .
+\end{equation}
+Before vertex averaging, $F$ is a bounded past end factor
+times one entry of $\overline{H_m(u_0)}$, in a specified
+component of the charge space. Likewise $G$ has a past
+factor (reflected from the future) times one entry of
+$\overline{H_m(u_0)}$, with possibly different indices.
+The placement of the conjugates follows because the
+inner product is conjugate-linear in $F$. The time charges
+$\eta$ all lie in the two end clusters. The number of terms
+and suprema of end factors are bounded independently of $m$
+since the size of $H_m$ stays fixed.
+
+We give the covariance argument for \eqref{eq:split}
+explicitly. Apply independent vertex changes of variables
+in the past and future, including their respective time-0
+and time-1 vertices, then Haar average all affected vertices.
+The crossing links transform by $g_z\mapsto h_z g_z l_z^*$.
+The past factor becomes the projection
+\[
+                     F\ \longmapsto\
+         \int \eta(h)^*F(h\cdot U_{\le 0})\,\dd h ,
+\]
+with the analogous projection for $G$ after reflecting.
+Only finitely many vertices at each $m$ are involved.
+Independence and invariance of $\mu$ under these changes
+show that \eqref{eq:split} is unchanged. These projections
+give precisely the covariance required in the time-reflection
+space. Each is contractive in ordinary $L^2$ by averaging.
+The two projected time norms are consequently at most
+$C_f\sqrt{Z_m}$.
+
+At one end multiply all vertices incident to the past end
+factors there, and all time-0 vertices of that face, by the
+same central element. The factors apart from the open path
+are unchanged. All paths have the same transformation for
+the specified pair of endpoints, as their internal vertex
+actions cancel. Thus $\overline{H_m(u_0)}$ has center
+class $-k$ at the left and $k$ at the right. The projected
+vectors vanish unless the total charges have these classes.
+The same argument applies to the reflected future factors,
+enlarging the fixed clusters to contain all vertices in both
+end polynomials. In particular there is no assumption that
+an individual monomial before projection was gauge covariant.
+
+By Lemma~\ref{lem:static}, the absolute value of
+\eqref{eq:split} is at most $C_{f,\beta,r}Z_m e^{-mr\sg}$.
+Sum the finitely many terms and use even $m$ tending to
+infinity. The even-moment root argument on the dense
+polynomial space and Lemma~\ref{lem:lower} give
+\eqref{eq:comp}. The constant from the two end clusters
+has disappeared.
+\end{proof}
+
+\section{A positive comparison after inserting derivatives}\label{sec:wick}
+
+Take real and imaginary parts of all entries of positive
+spatial links as real coordinates. Use a fixed polynomial
+extension of $\rho(U)$ in these coordinates, by compressing
+a tensor word in $U,\overline U$ containing $\rho$.
+Represent reversed links by $U^*$. The extension can be
+chosen to obey the left and right special unitary covariance
+and the reversal identity also off the group, since tensor
+products and compression by an isometric intertwiner have
+these properties. Reflections of the lattice act by real
+orthogonal linear maps on the link coordinates.
+
+\subsection{A one-step inequality}
+
+Let $s=N/\beta$ and let $h$ be any polynomial of finitely
+many links of a spatial slice with values in a finite-dimensional
+complex Hilbert space. Compare $u=u_0$ with the next slice
+in temporal gauge
+\[
+                v_{zw}=g_z(u_1)_{zw}g_w^* .
+\]
+Here $z,w$ index arbitrary spatial sites. We use
+\begin{equation}\label{eq:wick}
+ \E_\mu\|h(u)\|^2\ \le\
+ \re\E_\mu\sum_{\alpha\ge0}\frac{s^{|\alpha|}}{\alpha!}
+          \langle\partial^\alpha h(v),\partial^\alpha h(u)\rangle .
+\end{equation}
+The sum runs over coordinate multi-indices and is finite.
+For completeness we derive it from \cite{weak}, Lemma 2.1.
+On a finite torus with the temporal seam outside this step
+the joint law in temporal gauge has density proportional to
+$K(u,v)L(u,v)$ against two copies of spatial Haar, where
+$K=\exp(-\|u-v\|^2/(2s))$ and $L$ is positive semidefinite.
+Indeed $L$ is the kernel of the gauge-projected transfer
+around the remaining arc, multiplied by equal spatial half
+weights at its two ends. The two marginals coincide.
+
+For a real scalar component $h$ use a standard complex
+Gaussian $z$ with independent coordinates of density
+$\pi^{-1}e^{-|z_i|^2}$. Put
+$k_u=\exp(u\cdot z/\sqrt{s}-\|u\|^2/(2s))$. The Gram kernel
+of $(h(\sqrt s z)-h(u))k_u$, using the polynomial extension,
+is
+\[
+ K(u,v)\left[
+ \sum_{|\alpha|\ge1}\frac{s^{|\alpha|}}{\alpha!}
+        \partial^\alpha h(u)\partial^\alpha h(v)
+           -(h(u)-h(v))^2\right].
+\]
+For example, the generating integral after multiplying
+$k_u\overline{k_v}$ by
+$\exp(\sqrt s\,p\cdot z+\sqrt s\,q\cdot\overline z)$ and
+dividing by $K$ is $\exp(p\cdot v+q\cdot u+s\,p\cdot q)$.
+Differentiate at zero. Multiply the Gram kernel by $L$
+and integrate. The integral is nonnegative by positivity
+of the product kernel. Sum over real and imaginary components.
+Writing $A=\E\|h(u)\|^2$, $B=\re\E\langle h(v),h(u)\rangle$
+and $B_s$ for the right side of \eqref{eq:wick}, this gives
+$2(A-B)\le B_s-B$. Since $B\le A$, we have $A\le B_s$.
+All terms are local observables once temporal links are put
+back, so \eqref{eq:wick} holds in $\mu$.
+
+\subsection{Factorization into sections}
+
+On one section define the operator-valued matrix
+\begin{equation}\label{eq:tilde}
+  \widetilde D_s=
+       \sum_{\alpha\ge0}\frac{s^{|\alpha|}}{\alpha!}
+       \partial^\alpha P(u)\ot
+           \overline{\partial^\alpha P(v)} .
+\end{equation}
+Differentiate the two polynomials in their own arguments,
+before substituting $u$ and $v$. Put $G_L,G_R$ equal to the
+block diagonal matrices $\rho(g_z)$ on the two faces, and
+set
+\begin{equation}\label{eq:undo}
+        D_s=(I\ot\overline{G_L})^*\,\widetilde D_s\,
+                                      (I\ot\overline{G_R}).
+\end{equation}
+The term of order zero is precisely $D^{(1)}$, since
+$P(v)=G_L P(u_1)G_R^*$. The matrix $D_s$ obeys
+$\theta_r D_s=D_s^*$. To see this, at each total derivative
+order in \eqref{eq:tilde} the matched sum is contraction
+of two derivative tensors divided by the factorial of
+that order. It is unchanged under the simultaneous
+orthogonal change of spatial link coordinates induced by
+reflection. Applying the reversal identity for $P$ gives
+the adjoint, and reflection exchanges $G_L,G_R$.
+Thus $T_s^{+}:=T_{D_s}$ is self-adjoint. The notation
+$+$ labels the added terms, with no sign assertion on
+the operator.
+
+\begin{lemma}\label{lem:tplus}
+                        $\|T_s^{+}\|\ge\lambda_0$.
+\end{lemma}
+\begin{proof}
+Apply \eqref{eq:wick} to $h=H_m$ with its Hilbert--Schmidt
+norm. Because the $m$ sets of spatial links are disjoint,
+any derivative splits into one derivative on each factor
+and the multi-index weights multiply. The full matched sum
+therefore gives the matrix product of the $m$ copies of
+$\widetilde D_s$ contracted between identity matrices.
+After \eqref{eq:undo}, the two face matrices on every
+interior cut cancel exactly. The remaining end vectors are
+the translates of
+\[
+                  o=(I\ot\overline{G_L})^*\,\mathrm{vec}(I)
+\]
+with $G_L$ at $x=0$, so $o$ is a bounded local vector in the
+spatial reflection plane. Consequently
+\[
+                  Z_m\le\re(o,(T_s^{+})^m o).
+\]
+Take even $m$, use Lemma~\ref{lem:lower} and take roots.
+The argument never compares the errors of an arbitrarily
+long product by a Taylor truncation.
+\end{proof}
+
+\section{Estimating the derivative terms at the spectral edge}
+
+Write $i=(z,z')$, $j=(w,w')$. Let $L_{ij}$ be the shared
+link count of two independent section paths with these fixed
+indices. The constants below are uniform for $4\le r\le\beta$
+and $\beta\ge\max(N,4)$.
+\begin{lemma}\label{lem:entry}
+There is a constant $A$ depending only on the representation
+and rank such that
+\begin{equation}\label{eq:entry}
+ \begin{aligned}
+       \|(T_s^{+}-T_1)_{ij}\|&\le
+                           \frac{A}{J\beta}\E L_{ij},\\
+                    \|(T_s^{+})_{ij}\|&\le \frac{A}{J}.
+ \end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+First fix the two paths. For any nonzero summand both
+paths must use every differentiated link. Each link
+appears at most once in a given path. All undifferentiated
+factors are unitary on the group. For a differentiated
+link the number of coordinates and the degree of its
+polynomial are fixed, and all its derivatives on the
+group are bounded. Thus the absolute sum of the positive-order
+derivative contributions for that link, including their
+weights, costs at most $C/\beta$ in operator norm in
+the tensor product. More explicitly, bound each derivative
+factor by its supremum norm, multiply over links, and sum
+the multi-indices link by link. Excluding the all-zero term
+leaves an upper bound
+\[
+               (1+C/\beta)^{L_{ij}}-1
+                   \le C' L_{ij}/\beta ,
+\]
+using $L_{ij}\le3r$. Average the independent paths with
+the normalization $1/M^2=1/J$. The face matrices are
+block diagonal unitaries. This proves the corresponding
+supremum bounds on the section entries, and
+Section~\ref{sec:operator} transfers both to the reflection
+operators.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $r$ even with $c\beta/2\le r\le c\beta$, $0<c\le1$
+fixed small enough for $\lambda_0\ge1/2$ by
+Lemma~\ref{lem:lower}. Write $\Lambda=\|T_s^{+}\|$.
+By Lemma~\ref{lem:tplus}, $\Lambda\ge\lambda_0$.
+Take unit vectors $f$ approximately realizing the spectral
+endpoint of modulus $\Lambda$. To make their component bound
+exact, take unit $g$ from a spectral interval of radius
+$\epsilon<1/4$ about that endpoint, and use
+$f=T_s^{+}g/\|T_s^{+}g\|$. Then $f$ is in the same interval,
+$|(f,T_s^{+}f)|\ge\Lambda-\epsilon$ and
+\[
+            \|f_i\|\le4\sum_j(A/J)\|g_j\|
+                         \le 4A/\sqrt J .
+\]
+It follows from \eqref{eq:entry} and \eqref{eq:traffic} that
+\begin{align*}
+ \Lambda-\epsilon
+   &\le \lambda_1+
+       \sum_{i,j}\|f_i\|\,\|(T_s^{+}-T_1)_{ij}\|\,\|f_j\|\\
+   &\le \lambda_1+\frac{16A^3}{\beta J^2}
+                    \sum_{i,j}\E L_{ij}
+    \le \lambda_1+\frac{C}{\beta r}.
+\end{align*}
+This is where the independent uniform endpoints in
+Lemma~\ref{lem:traffic} are used. There is no independence
+assumption on the field or the spectral vector. Send
+$\epsilon$ to zero and apply Lemma~\ref{lem:comp}. We get
+\[
+       \lambda_0(1-e^{-r\sg})\le\lambda_0-\lambda_1
+                              \le C/(\beta r).
+\]
+The lower bound on $\lambda_0$ and
+$-\log(1-z)\le 2z$ for $0\le z\le1/2$ give
+$\sg\le C'/(\beta r^2)\le C''/\beta^3$.
+\end{proof}
+
+\section{A finite-scale bound and limitations}
+
+The same proof before the last choice of $r$ gives a more
+general inequality. Keep the paths of Section~\ref{sec:routes}
+and put
+\[
+  b_{ij}=\E\big[(1+C/\beta)^{L_{ij}}-1\big],\qquad
+  b_{\max}=\max_{ij}b_{ij},\qquad
+  b_{\rm av}=J^{-2}\sum_{i,j}b_{ij}.
+\]
+Here $C$ can be fixed at the single-link derivative constant
+in Lemma~\ref{lem:entry}. For $\lambda_0>0$, all $\beta\ge N$
+and all even $r\ge4$,
+\begin{equation}\label{eq:general}
+      1-e^{-r\sg}\le
+     \frac{(1+b_{\max})^2}{\lambda_0^3}\,b_{\rm av}.
+\end{equation}
+Indeed use the supremum bound $(1+b_{\max})/J$ on each
+entry and the factor $1/(\Lambda-\epsilon)$ in the component
+estimate before letting $\epsilon$ go to zero. The bound
+also applies to any reflection-symmetric law of simple paths
+with disjoint section link sets and uniform endpoint weights
+as in \eqref{eq:path}. For larger widths one needs joint
+control of the relative derivative error and the equal-time
+growth rate. Replacing the count for independent paths
+by an estimate on a single typical path would not suffice.
+
+The proof uses the common periodic limit for all observables
+at fixed coupling, takes an unbounded number of sections in
+this same limit, and then bounds the tension obtained at that
+cutoff. It does not estimate how far a static potential can
+remain above its asymptotic line at a growing separation.
+Consequently the improved upper bound on $\sg$ alone cannot
+be substituted for a uniform estimate of renormalized rectangles
+in the continuum-first order of limits.
+
+\begin{thebibliography}{9}
+\bibitem{tube} L.~Eriksson, Exact four-plaquette tube floor,
+reflection-positive variational upper bounds, and certified two-sided
+enclosures for the glueball mass gap, string tension, and mass-to-tension
+ratio, \href{https://airr.science/papers/ARR-2026-7Q0QKC6WC58YMAN6/ARR-2026-7Q0QKC6WC58YMAN6-v2.pdf}{ARR-2026-7Q0QKC6WC58YMAN6}, version 2, Section 5.1.
+\bibitem{yates} B.~Yates, An upper bound on the string tension
+of three-dimensional SU(2) lattice gauge theory at weak coupling,
+\href{https://doi.org/10.5281/zenodo.25551756}{Zenodo 25551756}.
+\bibitem{takada} Y.~Takada, Weak-coupling energies of static sources
+in $\mathrm{SU}(3)$ Wilson lattice gauge theory,
+\href{https://doi.org/10.5281/zenodo.25668413}{Zenodo 25668413}.
+\bibitem{compare} Companion manuscript,
+\emph{Wilson rectangles, center sectors and continuum area rates},
+\texttt{main.tex}, especially Lemma 5.4.
+\bibitem{weak} Companion manuscript,
+\emph{Weak-coupling bounds for thin Wilson loops and static energies
+in four dimensions}, \texttt{WeakCoupling.tex}, Sections 2--3.
+\bibitem{visible} Companion manuscript,
+\emph{Which static energy does a thin Wilson line measure?},
+\texttt{Visibility.tex}, Theorems 6.1 and 7.1.
+\end{thebibliography}
+\end{document}
