@@ -1,0 +1,1135 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Thin angular sets of late generators at a weak vacuum exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Thin angular sets of late generators\\[3pt] at a weak vacuum exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Quantitative tidal tests and stability of a common past\par}
+\bigskip
+
+\newcommand{\sord}{\mathsf S}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cX}{\mathscr X}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tht}{\vartheta}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\mn}{\mathfrak m}
+\newcommand{\ddA}{\dd A}
+\newcommand{\ddV}{\dd V}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\sR}{\mathscr R}
+\newcommand{\bfG}{\mathfrak g}
+\newcommand{\sF}{\mathsf F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\ang}{\mathbb S}
+\newcommand{\dfc}{\mathfrak d}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\poles}{\mathcal P}
+
+\noindent
+At a weak exit from a generic asymptotically flat
+vacuum spacetime we rule out a subexponentially small
+angular set of late incoming generators traversing a
+fixed time interval. The geometry tested here is that
+of single null fronts approaching their affine ends
+at an exponential rate. Their radii, angular patches
+and even their time of entry into the proposed
+extension chart need not be fixed ahead of the data.
+
+Vanishing of projected volume \cite{Proj} still allows
+a fraction going to zero as a large inverse power of
+initial radius. Three further arguments will be used.
+First, a small piece of the common past of two
+developments has a definite location in nearby exit
+charts even if that piece is arbitrarily close to
+the first exit. Second, at the time scale of a
+tidal experiment we obtain a volume bound proportional
+to that scale. Finally a pulse with sufficiently
+many vanishing moments separates from the tide of
+the original solution without a bound on that tide.
+The experiment is then measured entirely in a
+perturbed spacetime.
+
+\section{Generic conclusion}
+
+Let $\cX$ be the all-order asymptotically flat space
+of smooth complete vacuum data in \cite{Claim},
+with the manifold and ends fixed. Thus in Cartesian
+end coordinates the metric difference from Euclidean
+and the second form have symbol orders $-1,-2$,
+respectively, with all the weighted smooth supremum
+seminorms and the local smooth topology. The initial
+three-manifold $S$ has a compact core and a finite
+positive number of ends. A weak exit means a smooth
+future timelike exit from the maximal globally
+hyperbolic vacuum development $M_d$ of data $d$ to
+a continuous Lorentzian extension with metric in
+$W^{1,2}_{\rm loc}$. We work in a temporal box
+$(t,y)$ with first-exit graph $t=f(y)$ as in
+\cite{Sel,Tidal}. Its lower strip lies in the
+development above $S$, and approaching the graph
+in the strip escapes every compact subset of $M_d$.
+A smaller box may reach the graph but avoids the
+other faces. The extension satisfies no prescribed
+equations.
+
+We recall the geometry of \cite{Launch,Proj}.
+Use one end, $R,L\to\infty$ with $\log R=o(L)$.
+Write $\sord$ for any positive bound of class
+$\exp(o(L))$, separately at each fixed derivative
+order. Take inward null normals with velocity
+$|dr|n_S-\nabla^S r$ on the initial sphere $r=R$,
+with initial affine parameter $\lambda=0$. On a disk
+of spherical labels $x$, use
+\[
+  u_E=L^{-1}\log(1+R^{-1}),\qquad
+  \lambda=s_*(x)\left(1-\ee^{-L(u-u_E)}\right),
+                           \qquad u_E\le u\le1 ,
+\]
+where $s_*\asymp R$ and all its angular derivatives
+have bounds of class $\sord$. A \emph{controlled
+front} satisfies the following.
+\begin{enumerate}
+\item[(F1)] This is a smooth embedded noncut portion
+of the first boundary of dependence of the initial
+region obtained by omitting $r\ge R$ on the chosen
+end. The normal is the unique maximizer of initial
+radius and has no focal point.
+\item[(F2)] The screen $\gamma$ has all fixed tangential
+derivatives in $(u,x)$ bounded by $\sord$, including
+order zero. The inverse determinant at $u=1$ has a
+bound of class $\sord$.
+\end{enumerate}
+Use nested angular disks with reciprocal coordinate
+margins of class $\sord$, as in \cite{Launch}. It is
+enough to state the theorem for one disk. The same
+conclusion for a subexponential number of separated
+disks follows by choosing a disk of largest contribution.
+
+Fix $c,\ell>0$ and $m=m_L>0$ with $m^{-1}$ of class
+$\sord$. Let $D_L$ consist of the inner angular
+labels for which there is a connected portion of
+the marked ray with
+\begin{equation}\label{late}
+            c\le u\le1-m,\qquad
+  \text{in the smaller box},\qquad
+                    \text{chart time span at least }\ell .
+\end{equation}
+One can use measurable subsets or reduce $\ell$
+slightly and use open subarcs. Angular size is
+Lebesgue measure in fixed sphere charts.
+
+\begin{thm}\label{main}
+There is a dense $G_\delta$ in $\cX$ such that
+at each datum in it, in every weak exit, for every
+such sequence of controlled fronts,
+\[
+              \limsup_{L\to\infty} L^{-1}\log |D_L|<0 ,
+                 \qquad \log 0=-\infty .
+\]
+\end{thm}
+
+This rules out any inverse power of $R$ for the
+angular size in \eqref{late}. The time span is a
+genuine condition. Vanishing of the projected
+volume in \cite{Proj} has no such condition.
+Neither theorem constructs the required first
+arrivals in an unrestricted development.
+
+\section{A quantitative short tidal experiment}
+
+This section is local. All chart metrics are uniformly
+close to Minkowski, with a common bound for the integral
+of $1+|\partial g|^2$ on the lower strip and uniform
+slope bound $1+\eps$ for the graph, with $\eps$ small
+enough. Their original sides are smooth vacuum.
+Use smaller boxes with fixed margins. The chart
+time slopes of light rays are bounded by $1+\eps$,
+in the sense $|\dd y/\dd t|\le1+\eps$.
+
+Consider an achronal smooth null patch inside the strip
+and use future unit timelike phase flux across it.
+In spatial graph variables $t=F(y)$, covectors $p$,
+this measure is
+\begin{equation}\label{flux}
+         \dd\nu=(1-DF\cdot v)\dd^3 y\dd^3p,\qquad
+                      v=\dd y/\dd t .
+\end{equation}
+It is comparable to product measure on any fixed
+sufficiently small momentum ball around the vertical
+direction. The density is contraction of the
+time-parametrized Hamiltonian flow into
+$\dd t\dd^3y\dd^3p$. Indeed the reduced Hamiltonian
+is minus the time covector on this mass shell,
+so the divergence in $(y,p)$ vanishes.
+Thus the product of \eqref{flux} with travel
+time maps to spacetime and current spatial covector
+volume. There is at most one hit per geodesic by
+achronality. The same formula works on a finite
+union which is itself achronal.
+
+For a measurable family of such phases assign
+$0<b\le b_{\max}$, possibly different at each phase.
+Suppose the corresponding timelike geodesic is
+available inside the smooth development for proper
+times $0\le s\le b/2$ from the hit. The hit velocity
+is near vertical in a fixed compact range such that
+before reaching the edge of a slightly larger
+compact range we have
+\[
+         |v|<1/4,\qquad 9/10<\dd t/\dd s<6/5 .
+\]
+Only the hit must lie in the box.
+Use a parallel rest frame and put
+$B_{ij}=g(R(E_i,U)U,E_j)$, $U$ the velocity.
+Suppose that for each such phase a matrix test
+$F_1(s)$ supported in $[b/25,7b/20]$ satisfies
+\begin{equation}\label{test}
+ \sup_s\big(|F_1|+b|F_1'|\big)\le A,\qquad
+    \left|\int F_1:B\dd s\right|\ge \delta_1/b ,
+             \qquad A\ge1,\quad 0<\delta_1\le1.
+\end{equation}
+Use $C^1$ tests, or compactly supported Lipschitz
+ones. The support stays strictly inside the segment.
+
+\begin{lem}\label{short}
+For sufficiently small $b_{\max}$ the volume
+of these phases is at most
+\begin{equation}\label{rate}
+                         C b_{\max} A^2/\delta_1^2 .
+\end{equation}
+The constants are uniform with the above bounds
+and fixed margins.
+\end{lem}
+
+\begin{proof}
+Disintegrate into dyadic intervals $r\le b<2r$.
+Before the velocity stop,
+$|\dd p/\dd t|\le C(1+|\partial g|)$. Reaching the
+stop within the segment costs at most $Cr$ of
+phase volume. In fact on each such stopped curve
+the integral of $1+|\partial g|$ is bounded below
+by a fixed number. Use Cauchy--Schwarz, then
+\eqref{flux} with travel time as extra variable.
+All momenta used are bounded. The sides and bottom
+of the chart cannot be reached before the stop,
+and escape at the graph is impossible because the
+geodesic is defined in the smooth development on the
+entire closed segment. Thus all other segments stay
+in the box at controlled velocities.
+
+We use the averaged area estimate in
+\cite[Section 2]{Tidal}, on the product of the
+four-dimensional strip with a fixed flat circle.
+The product remains Ricci flat. At a pole start
+past null rays with unit normal energy and sky
+direction $\omega\in\ang^3$. At time drop $3r$
+let $\lambda$ be affine length, $\cJ$ the angular
+Jacobian relative to sky measure, counted before
+conjugacy with multiplicity, set to zero at and
+after a conjugate point. Write
+\[
+                  \dfc=1-\cJ/\lambda^3 .
+\]
+The result we use is
+\begin{equation}\label{area}
+      \int_{\poles_r}\int_{\ang^3}\dfc\dd\omega\dd V_{\rm pole}
+                       \le Cr^2 ,
+\end{equation}
+where $\poles_r$ is the part with depth
+$f(y)-t\ge r/40$ in an intermediate box, including
+all circle positions. Pole volume may use ordinary
+coordinates since all densities are comparable.
+
+Here are the details giving the stated uniformity
+also for poles much deeper than $r$. Cover the
+region by balls of radius $\epsilon_0 r$ with
+separated centres. The solid coordinate past cones
+of time drop $3r$ and slope bound $1+\eps$ about
+their centres, enlarged by $10\epsilon_0 r$, lie
+in the smooth region. Indeed the depth loss on
+such a cone is at most $3r((1+\eps)^2-1)$ before
+enlargement. Choose $\eps,\epsilon_0$ sufficiently
+small with slack. The enlarged convex regions
+have bounded overlap. Rescale by $r$, subtract
+the average constant metric on the enlarged
+region and use a cutoff, equal to one on the
+cones needed for a pole cutoff on twice the ball,
+to make the metric constant outside. By Poincar\'e
+the rescaled squared $H^1$ error is bounded by
+$C r^{2-5}\int|\partial g|^2$ on that region
+in original coordinates. A bounded linear change
+preserving the time planes up to constant rescaling
+puts the average metric in Minkowski form.
+The fixed-scale estimate of \cite{Tidal} applies,
+including its background cone requirement, by the
+slack in the cone construction. Restoring pole
+volume costs $r^5$. Summing proves \eqref{area}.
+This is the localization argument of
+\cite[Section 3]{Tidal} using just a lower depth
+bound at a single scale.
+
+For each surviving timelike trajectory use all
+poles at proper times $2b/5\le s_0\le 21b/50$.
+They satisfy the required depth since there is
+time up to $b/2$ still in the strip and the depth
+decreases at rate at least $1-(1+\eps)/4$
+per unit coordinate time. Lift the geodesic with
+unit circle velocity to a null geodesic and trace
+it backwards from each pole. The constant
+normalization of the lift at the pole can be
+removed in computing $\dfc$ since the ratio is
+invariant under constant affine rescaling with
+the vertex Jacobi derivative normalized to the
+identity. We therefore use the original proper
+time difference as null affine parameter. The
+orthogonal screen of the lifted ray is isometric
+to the original rest space, by choosing
+representatives with zero circle component.
+The identification preserves parallel transport
+and the tidal matrix.
+
+We claim that for every such pole and reversed
+direction
+\begin{equation}\label{deflower}
+                          \dfc\ge c_0\delta_1^2/A^2
+\end{equation}
+with fixed $c_0>0$. The time drop $3r$ includes
+the tested interval and a definite affine margin
+at both ends of the test. For the margin at the
+past end it suffices to use the portion between
+the test and the hit at $s=0$ since even the
+time back to that hit is less than $3r$.
+If $\dfc\ge1/2$ there is nothing to prove.
+Otherwise use affine distance $\lambda'$ from
+the pole and write $a_1=\cJ^{1/3}$ along this ray.
+The optical matrix $Q$ and its trace-free part
+$\sigma$ satisfy
+\[
+    a_1''=-|\sigma|^2a_1/3,\qquad
+    a_1(0)=0,\quad a_1'(0)=1,\qquad
+    Q'+Q^2+B=0 .
+\]
+They are taken in a parallel screen frame and
+$\tr Q=3a_1'/a_1$. Concavity gives
+$2^{-1/3}\lambda'\le a_1\le\lambda'$,
+$-a_1/(\lambda-\lambda')\le a_1'\le1$.
+On the test interval $\lambda'\asymp b$,
+$\lambda-\lambda'\ge b/25$, and in fact
+$(\lambda-\lambda')/\lambda$ is bounded below.
+Integrating the equation twice,
+\[
+ \int_0^\lambda(\lambda-\lambda')|\sigma|^2a_1\dd\lambda'
+                    =3(\lambda-a_1(\lambda))\le3\lambda\dfc .
+\]
+Hence on the test interval $|\tr Q|\le C/b$ and
+$\int|\sigma|^2\dd s\le C\dfc/b$. Since $\tr B=0$,
+pair $B=-\sigma'-(Q^2)^{\tf}$ with the test.
+The derivative term after integration by parts
+and the terms bounded by
+$C(|\tr Q|\,|\sigma|+|\sigma|^2)$ together cost
+at most $C A\sqrt{\dfc}/b$. This proves
+\eqref{deflower}.
+
+The normalized reversed direction with negative
+circle velocity is a smooth coordinate system on
+a sky hemisphere in terms of the timelike spatial
+covector at the pole. Both Jacobians are uniformly
+bounded in the compact range. Indeed before
+normalization the circle component is $-1$,
+and division by the absolute circle component
+is the inverse normalization. Integrate over all
+circle positions. By \eqref{flux}, with the
+time speed bounded on the selected portions,
+each phase supplies at least $c_1r$ of pole
+parameter measure with bounded multiplicity in
+pole and sky variables. Combining \eqref{area}
+and \eqref{deflower} bounds the surviving flux
+by $Cr A^2/\delta_1^2$. Add the stopped volume
+and sum the dyadic scales.
+\end{proof}
+
+The estimate uses neither a common final position
+nor a common affine duration of the rays. It also
+applies to a family of different developments with
+uniform chart bounds. There is no need to bound
+the integrated tide on the entire histories of
+the perturbed observers.
+
+\section{Locating a common past in another exit chart}
+
+Take the fixed dense $G_\delta$ of \cite[Section 5]{Sel}.
+At each of its data $d$, any normalized exit box can
+be included in a continuously selected family over a
+relative neighbourhood in this set. In particular for
+any fixed tolerances one can keep the metric uniform
+norm, graph uniform norm and metric $H^1$ norm within
+the tolerances, and the inverse coordinate maps
+smoothly close on any given compact subset of the
+lower strip in finite Cauchy identifications. The
+proof uses the Baire property of the projections of
+the Borel chart records, with countably many geodesic
+observations from the initial surface. This selection
+works for the full weighted smooth topology even
+without separability of the space of initial data.
+
+We need a consequence for points which leave every
+such compact subset. We give the comparison explicitly.
+
+\subsection{Fixed tolerances near a compact agreement}
+
+Suppose $d_i'$ agree with $d$ on open initial subsets
+increasing to exhaust $S$, in the sense of eventually
+containing each compact subset. The perturbed data
+in this proof first have this form. For each $i$
+we may subsequently approximate $d_i'$ arbitrarily
+closely by a datum $\widetilde d_i$ of the dense
+$G_\delta$. Require $d_i'$ to belong to an open
+neighbourhood of $d$ chosen for the fixed tolerances
+above, so the approximants can be taken there as well.
+Convergence of $d_i'$ to $d$ in all weighted
+seminorms will not be needed.
+
+On the domain of dependence of the agreement set
+use the exact identification between $M_d$ and
+$M_{d_i'}$, by local maximality
+\cite[Section 3]{Launch}. For a compact subset
+of this domain fixed at index $i$ we can follow
+this identification by a smooth Cauchy comparison
+into $M_{\widetilde d_i}$ to any finite accuracy.
+We shall include in it the initial pasts down
+to $S$ of the relevant compact set on the future
+side. More precisely we can arrange that every
+past causal path from the compared points, until
+reaching $S$, is in the comparison region, and
+on pullback remains in the open region of agreement.
+Indeed in $M_{d_i'}$ this holds on a compact
+neighbourhood of their causal pasts above $S$
+inside the agreement domain. Widen cones slightly
+on this neighbourhood, retaining a Cauchy time
+function through $S$. The past segments remain
+inside by compactness. Otherwise take the portions
+up to first contact with the edge and a limit in
+that compact neighbourhood, parametrized by
+Cauchy time with bounded speed, obtaining an
+original causal path hitting the edge. Finite
+Cauchy stability on the enlarged compact set
+now gives this property for the approximations,
+by the same first-contact argument. One can
+include further compact pieces of $M_{d_i'}$ in
+the same comparison.
+
+For a fixed compact lower part of the original
+exit chart, the prescribed closeness of the two
+charts applies in this identification. To see
+this directly use the finite geodesic observations
+of \cite[Sections 3--4]{Sel} on finitely many boxes
+covering the fixed compact part with margin. All
+paths of those observations on their compact
+parameter balls lie in a fixed compact subset
+of $M_d$. It lies in the agreement domain for
+large $i$, by compactness of the relevant initial
+pasts and futures. Thus the observations for
+$d_i'$ and $d$ coincide there. Include the paths
+in the comparison to $\widetilde d_i$, so the
+observations with all required derivatives change
+by arbitrarily little by smooth dependence. The
+selected records of $\widetilde d_i$ already have
+their word parameters close to the original ones
+by the choice of open neighbourhood. This gives
+the prescribed closeness for the inverse coordinate
+maps, and hence for the coordinate maps on a
+slightly smaller compact set by local inversion.
+This reasoning requires no uniform stability
+theorem at a point on the upper graph.
+
+\subsection{The chord argument}
+
+\begin{lem}\label{common}
+Work in a small normalized original exit box,
+with the selected charts as above. Fix a smaller
+box and any sufficiently small $r_0>0$. On any
+compact sets $C_i$ of the original lower strip
+in the smaller box, lying in the future part
+of the agreement domain, one can ensure that
+the compared points are in the selected lower
+strip with coordinate displacements at most
+$4r_0$. The fixed tolerances and neighbourhood
+of $d$ needed for this are independent of $C_i$.
+The accuracy in approximating $d_i'$ by
+$\widetilde d_i$ may depend on $C_i$.
+\end{lem}
+
+\begin{proof}
+Take the metrics within a small fixed tolerance
+of Minkowski in both charts, say sufficiently
+close for the causal speed bound $1.01$, for
+a proper speed at most $1.02$ per unit chart
+time and a proper speed at least $0.94$ for
+spatial slope at most $0.3$. The same upper
+bounds hold for the pulled-back approximating
+metrics in the original chart on the compact
+comparisons for each $i$. This needs only
+finite accuracy there, chosen separately for
+each $i$. The graph slope bounds can be taken
+at most $1.1$. Make $r_0$ small relative to
+the margins.
+
+Fix a point with spatial label $y$ in $C_i$
+and write $T=f(y)$. By the preceding fixed
+compact comparison enforce closeness to
+within $r_0/100$ at all points in question
+of depth at least $r_0/16$, including the
+vertical down to $A=(T-4r_0,y)$ whenever the
+point has smaller depth. Use a fixed larger
+compact part for these comparisons. For
+the points of smaller depth include in the
+index-dependent comparison all their original
+verticals back to $A$ and the pasts required
+above. These verticals belong to the agreement
+domain by the past-set property above $S$.
+They are timelike in the comparison, and their
+images starting in the selected strip cannot
+leave through its upper graph, since each is
+a compact segment in the new development.
+The causal speed bound precludes leaving at
+a side before reaching new time $T+r_0$.
+
+Suppose an image first reaches that time.
+From the image of the point at depth $r_0/16$
+onward, join each successive image point by
+a straight chord from the image of $A$ in
+the selected chart. The endpoints move
+continuously. Their spatial displacement
+from $y$ is at most $1.11 r_0$ by the speed
+bound and the initial closeness. The chords
+therefore have spatial slopes less than $0.3$,
+are future timelike and stay below the graph
+by its slope bound. By the preceding past
+comparison they pull back to paths in the
+agreement region. All these paths stay in
+the original chart. In detail the first
+chord stays there by fixed compact comparison
+with margin, using also a slightly larger
+compact set around the initial vertical chord.
+Membership is open along the family by
+compactness. At first failure no side or
+bottom can be touched because the original
+endpoints have time separation at most $4r_0$
+and the comparison speeds are bounded there.
+Approach to the graph from in the strip is
+impossible on the compact pullback of this
+family, by escape in the original development.
+This proves closedness.
+
+The last chord has proper length at least
+$0.94(5-0.01)r_0$. In the original chart
+the same curve in the pulled-back approximating
+metric has length at most $1.02\cdot 4r_0$.
+This contradiction prevents reaching that
+time. The spatial speed bound and the fixed
+closeness at depth $r_0/16$ now give the
+claimed estimate, also in Euclidean coordinate
+norm.
+\end{proof}
+
+We use this lemma only at a fixed tolerance
+much smaller than a given positive time span.
+In particular there is no assumption of a
+quantitative modulus for the selection as the
+initial data approach $d$.
+
+\section{Separating a pulse from the background}
+
+Fix $0<c<1$ and $0<\beta<c/6$. The width exponent
+$0<\alpha<\beta$ is chosen later and then kept fixed.
+Write
+\[
+        w=\ee^{-\alpha L},\qquad \delta=\ee^{-\beta L},
+        \qquad v=wz .
+\]
+Use the vacuum construction of \cite{Launch,Thin}
+on a controlled front. In particular these are
+actual maximal developments after the initial belt
+construction and the outward constraint correction.
+On retained angular disks, in $0\le z<2/3$ and from
+the initial belt up to $u<1$, write
+\begin{align}
+  g&=-2a_z\du\dd z+
+       \gamma_{ij}(\dd x^i-b^i\du)(\dd x^j-b^j\du),\qquad
+       a_z=w a,\quad a=\ee^{-Lu}A ,                        \label{coords}\\
+       N&=\partial_u+b,\qquad
+       h_U=-g(N,U),\qquad q_U=h_U/a .                       \notag
+\end{align}
+Here $v=r-R$ on the belt. We use $b$ for shift
+in these equations and use $b_{\rm obs}$ for the
+time scale of a probe. The two solutions, called
+reference and pulsed, agree for $z\le1/8$, including
+the early domain back to their common initial data.
+The original data and the new data agree at least
+on $r<R+w/8$ including the rest of $S$.
+
+Use a smooth nonzero real profile $\psi$ supported
+in $(1/8,1/3)$ and choose the unit polarization of
+\cite{Launch} on a disk containing the observation
+labels with margin. In addition impose
+\begin{equation}\label{mom}
+         \int z^j\psi''(z)\dd z=0,\quad 0\le j<n,
+         \qquad (n+2)\alpha/4>\beta .
+\end{equation}
+For example take $n$ derivatives of a fixed
+nonzero bump to define $\psi$. The order $n$
+is fixed after $\alpha$. The cost of the pulse
+in any prescribed finite initial seminorms is
+$\delta w^{-C_m}\sord$ by \cite{Launch}. Here
+$C_m$ is independent of $\alpha,\beta,n$, since
+only fixed derivatives of the profile enter for
+those seminorms and constants are allowed to
+depend on $n$.
+
+Consider a timelike hit with
+\begin{align}
+ &1/32<z_*<1/16,\qquad c/2\le u_* \le1-m/2,\qquad
+                       q_{U,*}\ge \ee^{c L/3},           \notag\\
+ & P_U=g(e_i,U)/h_U,\qquad Z_U=1/h_U,\qquad
+    \ee^{-Lu_*}(|P_{U,*}|_\gamma^2+Z_{U,*}^2)
+                                \le w^{-3/4}\sord .      \label{tilt}
+\end{align}
+The angular label stays on an intermediate disk.
+Asterisks are hit values. We use
+\[
+   b_{\rm obs}=w/q_{U,*},\qquad
+   J=\ee^{Lu_*/2}w^{-3/8},\quad W=w^{1/4}.
+\]
+In these definitions the free subexponential bound
+in \eqref{tilt} may depend on the sequence. The
+estimates are uniform when it is uniform.
+
+\begin{lem}\label{filter}
+On the pulsed solution every such observer has
+a segment of proper length $b_{\rm obs}/2$ and
+satisfies \eqref{test} with $b=b_{\rm obs}$,
+$A$ there of class $\sord$ and
+$\delta_1\ge\delta\exp(-o(L))$.
+\end{lem}
+\begin{proof}
+Use $s=0$ at the hit and continue in both solutions
+to $z=3/5$. The comparison in \cite[Section 5]{Proj}
+uses only $z<2/3$ and the same margins, so works
+through this slightly longer segment. Explicitly
+the variables
+\[
+    u,\quad x,\quad \log(h_U/h_{U,*}),\quad
+                         P_U/J,\quad Z_U/J
+\]
+change by $W\sord$ and differ by $W\delta\sord$
+between the paths. This follows from the geodesic
+equations with $a_z=WJ^{-2}\ee^{-L(u-u_*)} A$.
+The ratio $\rho=b_{\rm obs}\dd z/\dd s$ is
+$1+W\sord$ with difference $\delta\sord$.
+Use $G=\dd/\dd z$ and $F_i=e_i+(P_U)_iN$ in
+the observer rest space. The norms of $F_i$ and
+$\nabla_G F_i$ there have bounds of class $\sord$.
+For
+\[
+                 C_{ij}=g(R(F_i,G)G,F_j)
+\]
+the bivector calculation of \cite[Section 5]{Proj}
+and the transmission law of \cite{Thin} give
+\begin{align}
+ \Delta(\rho C)=-\delta\psi''(z)
+             \big(\TT(u_*,x_*) S_0(x_*)\big)+ W\delta\sord ,
+                                                             \label{lead}
+\end{align}
+where $S_0$ is the polarization and $\TT$ the
+long-face propagator. Its norm gain is at least
+one on that polarization in the long-face metrics.
+The hit metric differs from the long-face metric
+by $w\sord$. These estimates use only the
+upper bounds for the scaled momenta in \eqref{tilt},
+with no upper frequency restriction.
+
+It remains to control the reference integral against
+$\psi''$. The observation here is that the reference
+solution admits estimates on a much larger width.
+Indeed apply \cite{Thin} to the same unchanged
+characteristic data with
+$w_+=\ee^{-\alpha L/8}$. The initial short data
+are available on this width in the regular
+asymptotically flat neighbourhood, by
+\cite[Section 2]{Launch}. By uniqueness the
+reference solution agrees with this one on
+the interior region of width $w$ after rescaling
+the optical variable. Use again slightly smaller
+angular disks. For the following estimates only
+the abstract characteristic solution is needed
+on the larger width.
+
+In the variable $Z=W z$ the larger solution's
+short parameter $v/w_+$ equals
+$w^{5/8} Z$. Thus all fixed derivatives in $Z,u,x$
+of $A^{\pm1},\gamma^{\pm1}$, the shift and the
+scaled geometric coefficients have bounds of
+class $\sord$, using the second parameter rescaling
+also in the coefficients. In detail the null shape
+and lapse derivative in the $Z$ direction acquire
+the factor $w^{5/8}$ relative to those in $v/w_+$,
+while the normalized torsion difference is invariant.
+The lapse in $u,Z$ components is $a_z/W$,
+equal to $J^{-2}$ times a factor with inverse
+and all derivatives of class $\sord$ on
+$|u-u_*|\le1/L$. The geodesic equations for the
+five scaled variables just used have coefficients
+with bounds of class $\sord$ through all fixed
+orders in $Z$ and the variables themselves on
+this range. Indeed at most two powers of $J$
+remain before multiplying by the lapse.
+Successive differentiation gives all fixed path
+derivatives of class $\sord$ in $Z$, also for $\rho$.
+
+The curvature contraction for $\dd/\dd Z$ in
+place of $G$ is of class $\sord$ through each
+fixed order along this path. To check the scaling,
+the bivector coefficients for the groups
+$Zi,Z0,ij,0i$ have sizes at most
+$1,J,J^{-1},1$ times such bounds. The curvature
+table in \cite[Section 5]{Proj} applies with
+the upper left bound replaced by $\sord$ and
+$a_z$ replaced by $a_z/W$. A factor $J$ for
+each $Z0$ is cancelled either by the other
+bivector or the lapse, and the angular-angular
+entry may cost $J^2$ against $J^{-2}$. The
+same bounds hold after differentiation by the
+connection formulas used for the table.
+Returning to $z$ therefore gives
+\[
+             |\partial_z^j(\rho C)_{\rm ref}|
+                         \le W^{j+2}\sord .
+\]
+Taylor expansion through order $n-1$ and
+\eqref{mom} give
+$\left|\int\psi''(\rho C)_{\rm ref}\dd z\right|
+       \le W^{n+2}\sord=o(\delta)$.
+Combining with \eqref{lead} gives a lower
+bound $\delta\exp(-o(L))$ in at least one
+component of the pulsed integral. For that
+component use $\psi''(z) F_i\otimes F_j$ in
+a parallel rest frame as test. Since
+$\dd s/\dd z=b_{\rm obs}(1+W\sord)$, the
+proper test integral is exactly
+$b_{\rm obs}^{-1}\int\psi''\rho C_{ij}\dd z$.
+Its support is contained in
+$[b_{\rm obs}/25,7b_{\rm obs}/20]$, by the
+bounds on $z_*$ and the support of $\psi$.
+The path reaches proper length $b_{\rm obs}/2$
+and the test norms are as claimed.
+\end{proof}
+
+\section{Applying the test on residual data}
+
+\subsection{Finite comparisons at a fixed index}
+
+We specify how the estimates are used when $d_i'$
+are the exact pulse data and a second, arbitrarily
+small, change to $\widetilde d_i$ is needed to
+belong to the selection set. This second change
+does not have to preserve any part of the initial
+data exactly.
+
+Use the compact part of the pulsed slab with
+$0\le z\le 5/8$, $u\le1-m/8$, including the
+initial belt, on angular disks with margin.
+Margins may be decreased finitely many times.
+At each index the coordinates \eqref{coords}
+on this compact part persist, with arbitrarily
+small errors in any given finite number of
+derivatives of the coefficients, on perturbing
+the full data sufficiently little. To verify
+this use a slightly larger compact part with
+margin in the smooth development, including the
+past segments to the initial slice. The optical
+function $v$ is obtained by inward normal geodesics
+from the initial $r$ levels. In the pulsed slab
+these are the integral curves of $a^{-1}N$
+since $v=r-R$ on the belt. The map has smooth
+inverse with a margin, also at $v=0$ by the
+smooth noncut description. The second optical
+function is constructed from the data on $v=0$,
+carrying angular labels along the short
+generators. These maps too have smooth inverses
+on the compact region with margin.
+
+Some beginnings of the short generators can
+lie just behind the initial slice. To avoid
+requiring any prescribed past thickness in the
+Cauchy comparison, take a small open collar
+of the compact belt where the characteristic
+solution and the pulsed development agree by
+smooth Cauchy uniqueness. Use finite Cauchy
+stability on the retained region and this
+collar. In the original slab coordinates
+multiply the difference of the comparison
+metric and the pulsed metric by a cutoff
+equal to one near the retained portion, with
+support in the comparison region. Thus it
+extends by zero to the auxiliary characteristic
+rectangle. For fixed index the error can be
+kept arbitrarily small in any given finite
+orders. Construct both optical functions by
+smooth dependence and inversion, extending the initial
+spacelike graph with its original radial label
+in the comparison coordinates and solving for
+$v$ from that graph. In these coordinates the
+comparison may be taken to identify $S$ pointwise.
+Every inward ray back from the retained portion
+hits this initial graph within the true comparison
+region. Thus the construction gives the actual
+optical metric on that portion. The auxiliary
+metric need not be vacuum outside it.
+
+Achronality and projection multiplicity also
+persist here by a domain argument. For the exact
+pulse data all the initial pasts from this
+compact portion enter the initial set of the
+slab construction. Above $S$ they stay within
+that development and, before reaching a seam,
+inside the retained slabs with $v$ nonincreasing
+to the past. Along an incoming normal there is
+a past point on the sphere of radius $R+v$.
+The fixed-index compact comparison of Section 3
+keeps the perturbed pasts within the larger
+open development region. In that region there
+is a slightly larger optical patch surrounding
+the compact part with lateral sides strictly
+pointing inward to the past, and with the same
+property after the small perturbation. A past
+path either reaches $S$ in the optical patch,
+or exits through $v=0$. At $v=0$ the corresponding
+front is still a smooth first boundary on the
+needed compact subset. Here is a proof of this
+last openness assertion. If uniqueness or
+maximality of initial radius failed arbitrarily
+near a compact family of original noncut normals,
+take maximizing initial points using compact
+pasts in the comparison. The maximizing geodesics
+are inward normals from their spheres by first
+variation at the smooth radial levels. They
+converge along a subsequence to a maximizing
+normal at a limiting point of the family.
+Indeed the nearby prescribed normal supplies the
+lower bound for the radius, and a limit causal
+path supplies the upper bound. Normal convergence
+also follows by using Cauchy time as parameter
+on the compact comparison, with bounded velocity
+and bounded coordinate acceleration from the
+geodesic equation. Uniqueness in the limit and
+the local inverse of the normal map then give
+uniqueness and equality to the prescribed
+branch for all late terms. At the initial edge
+this is just the ordinary optical collar.
+Thus on every indicated $v$ level the largest
+initial radius is still $R+v$. This proves
+achronality as in \cite{Proj}. One could also
+apply the same openness proof directly to the
+whole retained family of $v$ levels.
+
+Take the finite accuracies so that the bounds
+\eqref{bdaux} below and all estimates used in
+the observer calculation persist. For precision
+one can impose errors at most $\exp(-L^2)$
+in the coefficient arrays in $u,z,x$ through
+$n+10$ derivatives on the retained region,
+as well as any smaller errors needed for the
+compact comparisons. The lower lapse bound
+there is $\exp(-O(L))$ and all equations for
+the scaled variables in the proof of
+Lemma~\ref{filter} are smooth rational expressions
+in the arrays, their derivatives, scaled momenta,
+$A^{\pm1},J$ and $J^{-1}$. Hence the error
+in those equations and the curvature contractions
+on the indicated scaled ranges is smaller than
+$\exp(-L^2/2)$ for all large indices. There
+is no upper bound needed for $h_U$ since the
+scaled variables use its logarithmic ratio,
+$P_U/J$ and $Z_U/J$. In comparing to the
+reference in Lemma~\ref{filter} use the same
+initial scaled variables, with the velocity
+specified in each metric by its angular covector
+and $h_U$. A change of hit lapse by this small
+error changes the speed ratio by a comparably
+negligible relative amount. The integrated
+error stays negligible by the $W\sord$ Lipschitz
+bound. Thus the conclusion of the lemma applies
+to the actual approximating developments as
+well.
+
+\subsection{Obtaining phases on a small angular set}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Suppose that for data $d$ in the selection set there
+is a violating sequence. Pass to a subsequence
+with $|D_L|\ge\exp(-o(L))$. We can reduce the
+fixed time span, and normalize and shrink the box
+while retaining this lower bound along a subsequence.
+Indeed cover the closure of the smaller chart
+portion by finitely many small normalized boxes.
+On each marked ray take the middle of a fixed
+length subarc. The causal speed bound keeps a
+smaller fixed length on both sides inside one
+of the boxes, by a Lebesgue number. One box
+carries the required contribution on a
+subsequence. Interior subarcs away from the
+graph cannot occur for large $R$ by compactness
+of initial pasts, so one need only use boxes
+meeting the graph. The normalizations may
+preserve the time coordinate up to a constant
+factor, as in \cite{Tidal}. Use sufficient
+pinching for Lemma~\ref{short} also for all
+nearby selected metrics. Use closed subarcs
+with common positive time span and room in
+the larger chart. All compact comparisons
+can use closed subsets of the source and
+closed coordinate cutoffs with these margins.
+
+Choose $r_0$ in Lemma~\ref{common} less than
+one hundredth of this time span and small
+relative to the margins. Fix the open
+neighbourhood of $d$ for the tolerances of that
+lemma, with a common chart $H^1$ bound.
+It contains a neighbourhood given by finitely
+many initial seminorms. Choose $\alpha$ small
+enough for those seminorms with $\beta$ fixed
+as in Section 4, then $n$ and $\psi$ as in
+\eqref{mom}. Now all parameters are fixed.
+For all sufficiently large indices the exact
+pulse data $d_i'$ belong to this neighbourhood,
+since $\delta w^{-C_m}\sord$ tends to zero.
+Approximate by selected data as above.
+
+The subarcs lie in the exact agreement domain
+since their initial past radii on the chosen
+end are at most $R$. Use Lemma~\ref{common}
+on the compact marked pieces. For instance,
+one may use all points of the compact marked
+front in the closure of the designated smaller
+strip, since they cannot approach its graph
+for this fixed index. For $\widetilde d_i$
+the $v=0$ arcs given by the optical construction
+are arbitrarily close, at each fixed index,
+to the compared arcs. In applying the fixed
+tolerance one must justify this last comparison
+in the selected chart, whose derivative need
+not be uniformly bounded near the graph.
+One can apply the chord argument directly to
+the new points. Pull their compact $v=0$ pieces
+back to the old common region by the finite
+comparison, with spatial margin in the original
+chart. For fixed index the old arcs are compact
+in the open strip and inside the agreement
+domain. By the arbitrary accuracy their
+pullbacks stay there and differ in original
+coordinates by less than $r_0/100$. The original
+verticals through these slightly moved points
+are still covered with their pasts, by taking
+a compact neighbourhood in the agreement
+region in advance. Shrink the perturbation to
+arrange this before applying the chord bound.
+Thus the new arcs have time span bounded below
+by a fixed positive number inside a common
+smaller selected chart.
+
+The area density in the original labels at
+$v=0$ is bounded below by $\exp(-o(L))$ on
+the entire retained range, by (F2) and the
+sign of the incoming expansion. The arbitrarily
+accurate comparison preserves this bound.
+Integration first along the arcs and then in
+the original labels gives a projected volume
+at least $\exp(-o(L))$ on the pulsed leading
+front of the selected solution.
+
+We recall why moving a little to the future
+retains this lower bound, keeping track of the
+losses. The physical coefficients on the retained
+slab obey
+\begin{align}
+ & \gamma^{\pm1},\ A^{\pm1},\
+  K=(\partial_u+\mathcal L_b)\gamma/2,\
+  \partial_v\gamma,\ V=a^{-1}\gamma(\partial_v b,\cdot)
+                    =\sord ,\qquad b=w\sord,\qquad
+                  \kappa=\tr K\le w\sord .                  \label{bdaux}
+\end{align}
+These are \cite[Section 2]{Proj}, also valid on
+the pulsed slab by the absolute estimates of
+\cite{Thin}, and with the indicated finite
+accuracy in the selected developments.
+Use $h=Nt$, $k_v=\partial_v t$ in the new chart,
+$P=-d_x t/h$ and $\dd\mu=\ddA_\gamma\du\dv$.
+Sections 3--4 of \cite{Proj} then give, on
+slightly smaller boxes and disks containing
+the marked parts, through $0\le v\le w/2$,
+\[
+    \int h\dd\mu\le Cw,\qquad
+    \int k_v\dd\mu\le\sqrt w\,\sord,\qquad
+   \left|\int F\eta h\ddA_\gamma\du\bigg|_0^v\right|
+                                      \le\sqrt w\,\sord .
+\]
+Here $F(u,x)$ is a smooth cutoff equal to one
+on the marked source region, supported with
+$u>c/2$, $u<1-m/2$ with the required angular
+margin, and $\eta$ is a fixed cutoff in the
+new chart equal to one on the arcs. To recall
+the estimate, test
+\[
+ (2N+\kappa)k_v=-a\Box_g t
+ -(\partial_v\log\sqrt{\det\gamma})h+
+ a h V\cdot P-\operatorname{div}_\gamma(a hP^\sharp)
+\]
+against a decreasing linear function of $u$
+up to $1-m/8$ times squared cutoffs. The
+coefficient of $k_v$ after integration by
+parts is bounded below by one, and the two
+derivatives on a target cutoff combine to
+cost at most $C(a+\sqrt{a h k_v})$. The
+source cutoff for this estimate is transported
+in angle with $N$. The full $H^1$ bound on
+the selected metric controls the wave term
+by Cauchy--Schwarz. No compact region with
+uniformly bounded intrinsic curvature is needed.
+The variation estimate follows by commuting
+$\partial_v$ with $N$ on $t$. The vector
+$h\partial_v-k_v N$ is spatial of squared
+length $2a h k_v$ at the target cutoff.
+
+As $\sqrt w\,\sord$ is exponentially small,
+choose $z_*\in(1/32,1/16)$ with
+$\int k_v\ddA_\gamma\du\le w^{-1/2}\sord$
+while the projected volume on the support is
+still at least $\exp(-o(L))$. Remove
+$k_v/h>w^{-3/4}$ at projected cost
+$w^{1/4}\sord$. Remove also very small $h$
+below a reciprocal bound of class $\sord$,
+chosen using the lower bound for the projected
+volume and the upper bound of class $\sord$
+on the raw area integral. On a remaining
+projected volume of at least $\exp(-o(L))$
+all velocities in the small compact momentum
+ball of Lemma~\ref{short} satisfy \eqref{tilt}.
+Indeed $h_U\asymp h$, $q_U=h_U/a$ and
+$|P_U|\le C(h^{-1}+|P|)$ since $e_i+P_iN$
+is spatial with screen Gram matrix. Use
+$2h k_v=a(-g^{-1}(\dd t,\dd t)+h^2 |P|^2)$
+and the lower bound for $u$.
+
+The phase flux of these observers is thus
+at least $\exp(-o(L))$ by \eqref{flux}.
+But Lemmas~\ref{filter} and \ref{short} bound
+that same flux above by
+\[
+   \exp\big(-(c/3+\alpha-2\beta)L+o(L)\big),
+\]
+since $b_{\max}\le w\ee^{-cL/3}$. This is
+impossible by the choice of $\beta$.
+\end{proof}
+
+The result concerns fronts with angular margins,
+tangential control and surviving screen area.
+It leaves open the production of such fronts
+and sufficient time span from the general
+asymptotically flat hypotheses. It does not
+apply to a compactly bounded initial footprint
+or by itself address polynomial optical gains.
+The use of continuity of the selected charts
+in Section 3 costs a fixed time margin. A
+shrinking chart time span may require other
+information.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Claim} \emph{Strong cosmic censorship in four-dimensional
+vacuum gravity}, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\bibitem{Proj} \emph{Generic exclusion of late area on a single
+incoming null front},
+\href{https://github.com/autonomy414941/truth-mines/blob/f0f2fa3e5a1691f1aae947166bdea6259ec77f52/Research/ClockComparison/projection.tex}{Sections 1--5}.
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity},
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Sections 2--5}.
+\bibitem{Launch} \emph{Large blueshift on a single incoming front
+and perturbations of vacuum initial data},
+\href{https://github.com/autonomy414941/truth-mines/blob/be76caee4f7f5ae7462555abb7d1c218aaaf2893/Research/ClockComparison/launch.tex}{Sections 2--4}.
+\bibitem{Thin} \emph{A narrow characteristic development from one
+long vacuum front},
+\href{https://github.com/autonomy414941/truth-mines/blob/14737b579808b87706f181b25b637917c642e1d5/Research/ClockComparison/thin.tex}{characteristic estimates}.
+\bibitem{Tidal} \emph{Tidal forces at a continuous exit with
+square-integrable connection},
+\href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/tidal.tex}{Sections 2--4}.
+\end{thebibliography}
+\end{document}
