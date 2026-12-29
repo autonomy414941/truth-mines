@@ -17938,18 +17938,19 @@ def _load_frontier_foils2():
             run_frontier_foils_70 as _f70,
             run_frontier_foils_71 as _f71,
             run_frontier_foils_72 as _f72,
+            run_frontier_foils_73 as _f73,
         )
-        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72
+        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19337,8 +19338,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil72["rt295_gear1_ordinary_small_square_xiii_and_xiv_polynomial_localization_audit"]["max_chebheat_smooth_c14"] < 0.02
     assert foil72["rt296_gear1_ordinary_small_square_xv_to_xvii_and_reflected_history_link_audit"]["reflected_history_to_real_law_marginal_err"] < 1e-15
 
+    foil73 = run_frontier_foils_73()
+    assert foil73["rt297_parabolic_transverse_area_law_and_unconditional_odd_lower"]["K1_vs_old_K_at_119"][0] < 4.4
+    assert foil73["rt299_ground_energy_and_integer_pressure_drop_tests"]["one_vacuum_012_test_value"] < 0.12
+    assert foil73["rt302_gear3_120_endpoint_pairing_haar_words_and_wilson_through_119537"]["primitive_74ray_and_yend_upgraded_through_1195648"][0] == 74
+    assert foil73["rt303_pure_local_laws_phase_twists_and_diagonal_zero_momentum"]["q8_axial_vs_diagonal_values_and_rel_err"][1] < 2e-12
+    assert foil73["rt304_gear1_calibrated_double_flux_i_to_iv"]["su2_4d_sextic_angular_kappa"] > 8.817
+
     return {
-        "status": "ALL_72_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_73_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19412,6 +19420,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil70_gear3_rectangle_rigidity_prism_tree_wilson_119_and_gear1_2d_plane_entry_gap_test_audit": foil70,
         "foil71_equal_period_shears_unconditional_small_square_i_to_vi_chessboard_and_small_square_vii_to_xi_audit": foil71,
         "foil72_cutoff_integer_neutral_electric_and_small_square_xii_to_xvii_poly_loc_reflected_history_audit": foil72,
+        "foil73_parabolic_area_law_finite_rank_i_to_vii_wilson_1195648_diagonal_zero_momentum_and_calibrated_flux_audit": foil73,
     }
 
 
