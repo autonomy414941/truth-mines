@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Model
+public import TruthMines.Results.AverageTrace.Unbiased
 
 /-!
 # A two-dimensional unbiased inverse
@@ -56,10 +57,7 @@ lemma recover_fixed (F : Probe) (h : 0 < (trace p (columns U I)).mass V) :
   cases V with
   | nil =>
     have he (m : ℕ) : undo p F m [] = F [] := by
-      have hh := inv_geometric p 1 (F []) (List.range m)
-      rw [show weighted 1 (fun _ : List ℕ => F []) = fun _ => F [] by
-        funext x; simp [weighted],inverse_one,one_pow,one_mul] at hh
-      exact hh
+      simpa [undo, columns] using inv_const p (F []) (List.range m)
     simp only [recover,inv_nil,he]
   | cons x v =>
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp (trace_mem h (List.mem_cons_self ..))

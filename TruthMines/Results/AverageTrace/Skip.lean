@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.AverageTrace.Unbiased
+public import TruthMines.Results.AverageTrace.Counts
 
 /-!
 # Removing an output prefix in the stable regime
@@ -33,7 +34,8 @@ private lemma convex_error (p : Parameter) {z' v' : ℂ} (hz : ‖z-z'-q‖ ≤ 
   rw [show (p.d*z + rate p*v)-(p.d*z'+rate p*v')-q =
       p.d*(z-z'-q)+rate p*(v-v'-q) by unfold rate; push_cast; ring]
   refine (norm_add_le _ _).trans ?_
-  rw [norm_rmul _ p.pos.le,norm_rmul _ (rate_pos p).le]
+  simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg p.pos.le,
+    abs_of_nonneg (rate_pos p).le]
   exact add_le_add (mul_le_mul_of_nonneg_left hz p.pos.le)
     (mul_le_mul_of_nonneg_left hv (rate_pos p).le)
 

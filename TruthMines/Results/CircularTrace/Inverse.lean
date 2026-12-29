@@ -38,10 +38,7 @@ lemma inverse_bound (hf : State 0 δ r f) (H : Room p 1 δ R N B)
   have hp := rate_pos p
   induction hf generalizing x with
   | @scalar r c hc =>
-    have he := inv_geometric p 1 c x
-    rw [show weighted 1 (fun _ => c) = fun _ => c by funext x; simp [weighted],
-      inverse_one,one_pow,one_mul] at he
-    rw [he]
+    rw [inv_const]
     exact hc.trans (one_le_pow₀ H.one)
   | mix _ _ hm ih₁ ih₂ =>
     rw [inv_mix]

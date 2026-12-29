@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Statement
-public import TruthMines.Results.AverageTrace.Unbiased
+public import TruthMines.Results.AverageTrace.Channel
 
 /-!
 # Independent row and column deletion
