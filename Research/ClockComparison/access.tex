@@ -1,0 +1,1024 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={The terminal past and lifted escape at a weak exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+The terminal past and lifted escape\\[3pt] at a weak exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A phase identity and a moving-pole estimate with no uniform access hypothesis\par}
+\bigskip
+
+\newcommand{\oo}{\mathcal O}
+\newcommand{\past}{\mathcal P}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\ang}{\mathbb S^{n-1}}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cF}{\mathcal F}
+
+\noindent
+At a weak future exit we compare the causal past seen by
+observers of all incident velocities. In particular, almost
+every regular null arrival sees exactly the chronological past
+of the corresponding vertical approach. This is an intrinsic
+past and can contain paths that leave the extension chart. We
+also prove an entire terminal interval result for cuts, on
+the actual set of labels with unbounded past. The set may
+have empty interior. Both theorems apply on a spacetime cover.
+In particular, escape in the lifted Cauchy surface counts even
+if the signals downstairs start in a fixed compact set and all
+proper lengths are bounded.
+
+We then treat the incoming first fronts from an asymptotically
+flat end. Killing the front at the edge of its accessible set
+preserves the sign of its expansion measure. The same fronts,
+at almost all large radii in a sense made precise below, spend
+an entire interval in the exit chart with uniformly large
+frequency. All assertions concern the original side of a
+continuous extension with locally square-integrable metric
+derivatives. We do not require an equation on the added side.
+
+\section{Geometry and conclusions}
+
+Let $M$ be a smooth globally hyperbolic vacuum spacetime
+of dimension $n+1$, $n\ge2$, with spacelike Cauchy surface $S$.
+For the global assertions suppose $S$ complete with positive
+injectivity radius and bounded geometry, with bounded second
+fundamental form. The smooth all-order asymptotically flat data
+in \cite{Claim} have these properties. One can work in any
+connected cover of $M$ with the lifted Cauchy surface. Indeed
+an inextendible causal curve projects to an inextendible causal
+curve, since a projected endpoint allows a lift to the end in
+an evenly covered neighbourhood. Cauchy splitting also gives
+connectedness of the lifted surface. A simply connected strip
+as below always lifts. We shall denote the chosen spacetime
+and surface, possibly lifted, by the same letters $M,S$.
+
+Use a first-exit chart with coordinates $(t,y)$ and a Lipschitz
+upper graph $t=f(y)$. The open strip $\oo$ below it is in
+$I^+(S)$ and approach to the graph escapes compact subsets
+of $M$. The metric $g$ is continuous up to the graph, Lorentzian
+there, with locally square-integrable coordinate derivatives
+up to it. Both $\partial_t$ and $\dd t$ are timelike and
+$\partial_t$ points to the future. We use smaller boxes and
+take the metric uniformly close to Minkowski. Such charts exist
+at smooth future timelike exits as in \cite{Sel,Kerr}. The
+conormal $l=\dd t-\dd f$ is causal almost everywhere on the
+graph. The escape and smoothness conditions hold on every lift
+without having to lift the extension.
+
+Use the null and unit timelike mass shells over $S$, with
+seed volume $\dd\zeta$ the cotangent volume. A regular arrival
+is a geodesic whose final portion stays in the chart, has a
+limit $(f(y),y)$ there and has a finite limiting spatial
+momentum $p$, nonzero on the null shell. Write
+\[
+ \past_y=\bigcup_{t<f(y)}I^-((t,y)),\qquad
+ \tau(q)=\max_{x\in S}d(x,q),
+\]
+where the union uses the strip and $d$ is Lorentzian distance
+on $M$. Define $E$ to consist of the labels for which
+\begin{equation}\label{unb}
+   \past_y\cap S\text{ is not relatively compact in }S
+   \quad\text{or}\quad \tau((t,y))\longrightarrow\infty
+                       \quad(t\uparrow f(y)).
+\end{equation}
+
+\begin{thm}\label{th1}
+For almost every regular arrival $\gamma$, simultaneously
+for every $z\in M$,
+\[
+ \bigcup_s I^-(\gamma(s))=\past_y,\qquad
+ \lim_s d(z,\gamma(s))=\lim_{t\uparrow f(y)}d(z,(t,y)).
+\]
+Here $s$ approaches the full future lifetime. In fact any
+fixed locally Lipschitz function on $I^+(S)$ nondecreasing
+on future causal curves has the same terminal value along
+almost every regular arrival and the corresponding vertical,
+allowing infinite values. This last null set may depend
+on the function. No bounds on the geometry of $S$ are
+needed in this theorem.
+\end{thm}
+
+\begin{thm}\label{th2}
+For almost every regular arrival with label in $E$ there is
+a final open interval of the geodesic on which every subarc
+is maximizing within the strip. In particular null subarcs
+are achronal. Moreover, with $W=\sqrt{|\det g|}$ and
+\[
+       J^i[f]=W(-g^{it}+g^{ij}f_j)|_{t=f},
+\]
+one has
+\begin{equation}\label{area}
+      g^{-1}(l,l)=0\ \text{a.e. on }E,\qquad
+      \Div_y({\bf1}_E J[f])\le0
+\end{equation}
+as a distribution on the full label domain.
+\end{thm}
+
+The measure of terminal phases on either shell in coordinates
+$(y,p)$ is $(1-Df\cdot v)\dd y\dd p$, where $v$ is the
+spatial velocity per unit time at the limiting phase
+\cite[Section 7]{Sel}. Its density is positive almost everywhere.
+A set $E$ of positive measure therefore suffices. One should
+not infer positive measure from density. In Theorem~\ref{th2}
+maximization concerns all sufficiently late pairs, including
+arbitrarily large ratios of distances to the endpoint. This
+strengthens \cite{Cuts} for signals from a single end, and
+also treats long proper time or lifted escape alone. We make
+no assertion about maximization over other homotopy classes
+far outside the chart.
+
+\section{Causal observables at all incident velocities}
+
+Write the metric in the strip as
+\[
+ g=-N^2\dd t^2+a_{ij}(\dd y^i+B^i\dd t)(\dd y^j+B^j\dd t),
+ \qquad A=\sqrt{\det a},\quad W=NA .
+\]
+At each interior phase let $p$ be the spatial covector. In
+coordinate time the Hamiltonian field on either mass shell is
+$D=\partial_t+v\cdot\partial_y+b\cdot\partial_p$, with
+$\Div_y v+\Div_p b=0$. On compact momentum ranges in the
+shell, $v$ is continuous up to the boundary and $|b|\le
+C|\partial g|$. The flux identity for affine geodesic flow is
+\begin{equation}\label{liou}
+           \dd\zeta\dd s=(\dot t)^{-1}\dd t\dd y\dd p .
+\end{equation}
+Indeed Hamiltonian flow preserves the mass shell volume
+obtained by disintegrating canonical volume in half the
+squared momentum. Its flux on $S$ is the cotangent volume
+and every phase in the strip has a unique past to $S$.
+
+Let $w$ be a smooth nonnegative compactly supported test in box
+and momentum coordinates, using the open momentum domain of
+the relevant shell. Set it to zero elsewhere on the smooth
+side. This gives a smooth test on the mass shell over $M$,
+by escape and the cutoff away from the sides and bottom.
+It vanishes initially and has integrable affine derivative
+by \eqref{liou}. Thus on almost every seed there is a
+terminal limit. A nonzero limit implies that the geodesic
+stays finally in a compact coordinate and momentum range
+allowing approach to the graph. In this range $\dot t$
+is bounded above and below by positive constants. The line
+integral of $|\partial g|$ is finite on these portions for
+almost every seed by \eqref{liou}. Hence both momentum and
+position converge, and an interior limit is impossible by
+continuation. This proves that a nonzero terminal contribution
+comes from regular arrivals, denoted by $\cF$.
+
+Let $Z$ be a locally Lipschitz causal observable as in
+Theorem~\ref{th1}, composed with a strictly increasing smooth
+function into $(0,1)$, and let $Z_*$ be its terminal value
+on geodesics. Write $Z_f$ for the vertical limit. The
+calculation along the flow now applies to $wZ$. Indeed
+$D Z\ge0$ almost everywhere, and
+\[
+       0\le D Z\le C\partial_t Z,\qquad
+            \int_{\oo\cap K}\partial_t Z\dd t\dd y\le C_K .
+\]
+These follow by dual causality and integration along verticals.
+The chain rule on almost every seed follows from interior
+local Lipschitz regularity and \eqref{liou}. Thus
+\begin{align}
+ \int_{\cF} w_*Z_*\dd\zeta
+   &=\int D(wZ)\dd t\dd y\dd p \nonumber\\
+   &=\int w(f(y),y,p) Z_f(y)
+               (1-D f\cdot v(f(y),y,p))\dd y\dd p .  \label{ident}
+\end{align}
+For the last step integrate on $t<f(y)-\ep$, then use dominated
+convergence, including on the boundary integral.
+The identity holds also with $Z^2$ and with $1$ in place of
+$Z$. It extends to bounded Borel tests in $(y,p)$ of compact
+support by uniqueness of measures. Consequently the integral
+of $w_*|Z_*-Z_f(y_*)|^2$ vanishes. Inverting the bounded transform
+proves the last assertion of Theorem~\ref{th1}.
+
+For every point $z$ in a countable dense subset of $M$ use
+$d(z,\cdot)^2$ before the bounded transform. This function
+is locally Lipschitz. On compact sets of endpoints with
+a causal connection from $z$, maximizing segments parametrized
+on $[0,1]$ have uniformly bounded velocities, by compactness
+of the diamonds and the temporal geodesic speed estimate
+$|\dd\log\dot t/\dd t|\le C$ there, now using a smooth
+global temporal coordinate. At timelike separation the
+first variation of squared length at the terminal point
+is bounded by this velocity bound times a uniform constant.
+In detail, moving the terminal point of a short last piece
+gives lower supports for the square of the distance with
+these differentials at contact. Equivalently use the
+first variation at differentiability points on compact
+subsets of the open timelike region there, where distance
+is locally semiconvex by the same support construction.
+The uniform derivative bound gives the same Lipschitz
+estimate along coordinate segments up to the zero region
+and through it by continuity. Thus the common null set
+can be removed for the countable family. For any increasing
+future curve $\alpha$ the function
+\[
+           z\longmapsto \sup_s d(z,\alpha(s))
+\]
+is lower semicontinuous and nonincreasing to the future.
+At any $z$ take dense-set points approaching $z$ from
+its chronological future. Their values converge to its
+value, also for infinity. Equality on the dense subset
+therefore suffices. Positivity is exactly membership
+in the chronological past, proving Theorem~\ref{th1}.
+
+\section{One price for short and long signals}
+
+Choose a smooth nonnegative proper function $b_0$ on $S$
+with bounded first and second derivatives. For instance
+in a uniformly locally finite family of small normal balls
+with uniformly bounded partitions to second order, average
+the distances of the centres from a fixed point, with the
+partition weights. The averaged distance differs from
+the actual distance by a bounded amount. Subtracting
+any one local value before differentiating gives the bounds.
+For the stated data use fixed small radii in the end charts
+and a finite covering on the core, or lift this uniformly
+controlled covering and partition.
+
+On $I^+(S)$ let
+\begin{equation}\label{price}
+      P(q)=\max_{x\in S\cap J^-(q)}
+                      \{b_0(x)+d(x,q)\}.
+\end{equation}
+The compact set of emitters gives attainment. The price
+tends to infinity up a vertical exactly on $E$. In fact
+every causal emitter to a point of the vertical is a
+chronological emitter to a later point.
+We claim that
+\begin{equation}\label{price2}
+   -\nabla P\ \text{is future unit timelike a.e.},\qquad
+                         \Box P\ge-C
+\end{equation}
+in the smooth development, the last inequality in distributions
+with $\Box=\Div_g\nabla$. In particular the constant does
+not depend on the sheet of the covering, the time of flight
+or the value of $b_0$.
+
+\begin{proof}
+A maximizing emitter must be timelike related to $q$.
+Otherwise moving the starting point a distance $\delta$
+in $S$ transversely to the past cone of a nearby point
+on its null segment gains at least $c\sqrt\delta$
+in proper time at cost $O(\delta)$. Near each fixed
+$q$ the maximizing lengths are bounded below by a positive
+constant. Indeed the value is continuous by this timelike
+attainment, compactness and continuity of distance, and the
+positive lower bound follows by the same compactness.
+Short terminal variations of the maximizing geodesics
+now give smooth lower supports of uniformly bounded
+second derivatives locally. Thus $P$ is locally semiconvex
+and locally Lipschitz. The first variation gives the
+claimed terminal gradient at differentiability points and
+initial unit velocity $e=E_0 n_S-D b_0$ with
+$E_0=(1+|D b_0|^2)^{1/2}$, where $D$ uses the initial metric.
+
+At an Alexandrov point use the initial-surface argument
+of \cite[Section 2]{Clock} with $n$ spatial directions.
+For clarity take $X_i\in T_x S$ projecting orthogonally to
+an orthonormal basis $Y_i$ of $e^\perp$. These $X_i$ have
+length at most one, since the projection adds the square
+of the pairing with $e$. Vary the initial point geodesically
+in $S$ with velocity $X_i$ and the final point geodesically
+in spacetime with the parallel translate of $Y_i$. Use the
+parallel normal variations $Y_i$ along the extremal and
+interpolate the missing tangential parts. With
+$K(X,Y)=-g(\nabla_X n_S,Y)$, the sum of the second variations
+of the competing values is
+\[
+      \sum_i (D^2 b_0+ E_0 K)(X_i,X_i)
+                         +\int \Ric(e,e)\dd s\ \ge -C .
+\]
+The integral vanishes and no derivative of the maximizing
+choice is needed. The time direction in the Hessian at
+$q$ vanishes by the unit eikonal equation. This bounds
+the absolutely continuous part of $\Box P$ from below.
+For the singular part the positive semidefinite singular
+matrix of coordinate second derivatives annihilates the
+dual of the precise gradient off jumps and of the mean
+of the traces on jumps by the BV chain rule. These vectors
+are timelike, using the future unit mass shell and its
+locally bounded portion. Thus its Lorentzian trace is
+nonnegative. This proves \eqref{price2}.
+\end{proof}
+
+Fix a smooth nondecreasing $H$ zero up to $1$ and one
+from $2$ onwards. For $L\to\infty$ put
+\begin{equation}\label{psi}
+       \psi=H(P/L),\qquad V=-W g^{-1}\dd\psi .
+\end{equation}
+The vector density $V$ is future causal or zero, with
+\[
+   \partial_\alpha V^\alpha\le C W/L,\qquad
+   |V|\le C\partial_t\psi,\qquad
+         \int_{\oo\cap K}|V|\dd t\dd y\le C_K .
+\]
+Indeed the chain rule has a cost at most $\|H''\|_\infty/L^2$
+by the eikonal equation. For any nonnegative smooth test
+$\phi$ compactly supported in a smaller box we have
+\begin{equation}\label{disp}
+          \int_{\oo} V\phi\dd t\dd y
+                      \ge -C L^{-1}\int_\oo\phi W\dd t\dd y ,
+\end{equation}
+where $V\phi$ denotes $V^\alpha\partial_\alpha\phi$.
+To apply the interior inequality multiply by a cutoff
+decreasing to the future in a global Cauchy time and equal
+to one on increasing initial portions. The support inside
+the strip then stays off the graph. In fact the past from
+a bounded upper Cauchy time down to $S$ need not be compact
+over the whole strip, so a localization is required.
+Here is one that always works and that we will also use
+for \eqref{disp} with a nonsmooth test.
+
+Take a smooth global Cauchy temporal function $\mathfrak t$.
+The part of the support below the graph lies in the causal
+future of a compact lower cut in the strip, by verticals.
+The intersection of this future with the past of a fixed
+Cauchy level is compact. Indeed the intersection of the
+future of the compact cut with the level is compact by
+the Cauchy property, and all intervening points lie in
+a compact diamond. Escape therefore keeps the truncated
+support off the graph. The derivative of the future cutoff
+on $V$ is nonpositive and may be discarded on the left.
+On the compact interior part the test may also be locally
+Lipschitz by smooth approximation. In particular if $\phi$
+is bounded nonnegative and locally Lipschitz inside, and
+$V\phi$ has integrable negative part, \eqref{disp} follows
+by monotone convergence on the positive part. This argument
+uses no metric beyond the graph.
+
+In the limit $\psi\to0$ in the strip but
+$\psi(f-,y)\to{\bf1}_E(y)$. Extending $\psi$ by zero,
+or integrating up to $f-\ep$ first, gives weak convergence
+of measures in the box
+\[
+      {\bf1}_{\oo}\,\partial_\alpha\psi\dd t\dd y
+            \rightharpoonup {\bf1}_E l_\alpha\,\delta_{t=f}\dd y .
+\]
+Indeed the boundary value for each $L$ exists on every
+vertical and the uniform local variation bound allows
+continuous multipliers. Pass to the limit in \eqref{disp}.
+The distributional divergence of the limiting vector
+density on the graph is nonpositive. It is tangential
+almost everywhere. To see this, test this measure against
+$\ep\zeta(y)\rho((t-f_\ep(y))/\ep)$ with $\rho'(0)=1$,
+smooth compactly supported factors and smooth mollifications
+$f_\ep$ with uniform error $o(\ep)$, bounded slopes and
+a.e. convergence of the slopes. The measure pairing tends
+to zero and the integral of the normal component against
+$\zeta$ must vanish. The same argument as in \cite{Long}
+thus yields \eqref{area}, including the indicator inside
+the divergence.
+
+\section{Moving the pole in a volume of small thickness}
+
+We give the calculation replacing a full null section
+in \cite{Cuts}. Throughout use $L\ge1$ and an arbitrary
+sufficiently small $r>0$. All little-oh bounds as $r\to0$
+will be uniform in $L$. Start a past null ray at an interior
+pole $q=(t,y)$ with tangent
+\[
+ k=N^{-1}(-1,B+Na^{-1/2}\omega),\quad\omega\in\ang,\qquad
+     v=-B-Na^{-1/2}\omega,\quad h=\partial_t\psi+v\cdot D_y\psi .
+\]
+In the notation of \eqref{psi}
+\begin{equation}\label{mom}
+     h\ge0,\qquad g(k,V)=Ah,\qquad
+          \int_{\ang}A h\dd\omega=|\ang|N V^t.
+\end{equation}
+The endpoint of the ray at time drop $u$ is $q_u$. Use
+$e_u$ for normal energy there, $e_0=1$, $b_u=N(q_u)/e_u$
+and $\lambda_s=\int_0^s b_u\dd u$ for affine length.
+All backwards portions of coordinate duration up to $2r$
+from the smaller box stay inside the strip. Indeed bounded
+speed keeps them away from the sides and bottom, and the
+past of an interior pole down to $S$ is compact. The same
+holds uniformly off the graph for an interior compact set
+of poles.
+
+Write $\dd q=\dd t\dd y$. The key estimates are
+\begin{align}
+ \int_{\{I_{2r}>\rho\}} A h\dd q\dd\omega
+       &\le C r\rho^{-2}\int |\partial g|^2\dd q ,\label{stop1}\\
+ \int_0^{2r}\int_{\{I_s>\rho\}}
+          A h e_s^{-n}\dd q\dd\omega\dd s
+       &\le C r^2\rho^{-2}\int |\partial g|^2\dd q ,\label{stop2}
+\end{align}
+where $I_s=\int_0^s|\partial g|(q_u)\dd u$,
+$0<\rho\le1$, the poles on the left belong to the smaller
+box and the integral on the right uses a fixed enlargement.
+For fixed $s$, writing $\omega_s$ for the new direction,
+the polar Liouville identity is
+\begin{equation}\label{polar}
+       A(q_s)\dd q_s\dd\omega_s
+               = A(q)e_s^{-n}\dd q\dd\omega .
+\end{equation}
+It follows from Hamiltonian flow preserving $\dd y\dd p$
+in coordinate time, since the radial momentum changes by
+the factor $e_s$ and the angular map is independent of
+input energy. Time is simply translated.
+
+For \eqref{stop1} stop at $I_u=\rho$. Up to the stop
+the energy and its reciprocal are bounded by the geodesic
+equation. The stopped square costs at most $2r$ times
+the integral of $|\partial g|^2$ along the stopped part.
+Change variables for each $u$ by \eqref{polar}, and now
+integrate $h$ along the \emph{forward} ray from the new
+phase. This costs at most one since $h$ is the derivative
+of $\psi$ along it per unit coordinate time. Restrictions
+to stops or subsets only decrease the integral. This
+proves \eqref{stop1}. For \eqref{stop2} change variables
+first, including the whole factor $e_s^{-n}$. Any contributing
+output phase has a forward $|\partial g|$ integral exceeding
+$\rho$ within $2r$. The measure of such phases is at most
+$Cr^2\rho^{-2}\int|\partial g|^2$ by the same stopping
+calculation in the other direction, now without $h$ and
+using length $2r$ in its place. Finally the integral of
+$h$ along the forward phase costs at most one. In these
+arguments use only the ray up to its first exit from the
+larger strip. Ordinary chain rules along almost every ray
+follow by \eqref{polar} and interior local Lipschitz
+regularity.
+
+Set $m=n-1$. Let $\cJ_s$ be screen area per solid angle
+at time drop $s$, killed at the first cut in the strip.
+Raychaudhuri gives
+\[
+   0\le\cJ_s\le\lambda_s^m,\qquad
+                    \cJ_s/\lambda_s^m\text{ nonincreasing}.
+\]
+Choose $\varphi\ge0$ smooth nonzero supported in $(1,2)$,
+$c_\varphi=|\ang|\int\varphi(u)u^m\du$ and a fixed nonnegative
+smooth compact box cutoff $w$. Then
+\begin{equation}\label{approx}
+ \int w A h\int\varphi(s/r)\lambda_s^m b_s\dd s\dd q\dd\omega
+       =r^n c_\varphi\int w N^{n+1} V^t\dd q +o(r^n).
+\end{equation}
+Indeed on $I_{2r}\le r^{1/4}$ one has $b_s=N(q)+o(1)$
+uniformly, so this follows by \eqref{mom}. The cost of
+the bad set is $o(r^n)$, using
+\[
+  \lambda_s^m b_s
+      \le C r^m \left(b_s^n+s^{-1}\int_0^s b_u^n\du\right).
+\]
+For either speed use \eqref{stop1} where the threshold
+has not yet been passed and \eqref{stop2} where it has,
+interchanging the two time integrations for the average.
+Here $s\ge r$ on the support.
+
+Consider the time-weighted past volume in the strip
+\[
+    U(q)=\int_{I^-_{\oo}(q)}
+           \varphi((t_q-t_z)/r)\dd\mu_g(z),\qquad
+  0\le U\le C r^{n+1} .
+\]
+The exact volume variation \cite[Section 3]{Cuts} gives
+\[
+ V U=V^t L_r(q)+\int_{\ang} A h\int\varphi(s/r)
+                     \cJ_s b_s\dd s\dd\omega ,
+ \qquad L_r(q)=-r^n c_\varphi N(q)^{n+1}+o(r^n).
+\]
+To recall the formula, the local past boundary at positive
+time drop is a Lipschitz graph in spatial coordinates,
+locally Lipschitz also in the pole in the smooth interior.
+Differentiable nonconjugate graph points have a unique
+generator and are before first cut. The remaining points
+are negligible by Rademacher and the area formula for the
+cone exponential. At fixed lower spatial position the
+lower time variation is $g(k,V)/g(k_s,\partial_t)$ by
+first variation of null separation. Spatial projection of
+the cone carries area $\cJ_s$ to spatial volume per time
+and solid angle $\cJ_s g(k_s,\partial_t)/e_s$ in the
+slice metric. This gives the displayed integral. The
+derivative on the weight gives $L_r$ by the two frozen
+cone inclusions, uniform continuity and integration by
+parts. The local Lipschitz estimates need not be uniform
+near the upper graph.
+
+Apply \eqref{disp} to $wU$. The negative part of $V(wU)$
+is integrable by the formula and the bound on $U$. The
+cutoff derivative costs $O_w(r^{n+1})$. In particular
+\[
+                    \int w V U\dd q\ge -C_w r^{n+1}.
+\]
+Together with \eqref{approx} this proves
+\begin{align}
+ \int w A h\int\varphi(s/r)
+       (\lambda_s^m-\cJ_s)b_s\dd s\dd q\dd\omega &= o(r^n),\\
+ \int w A h(1-\cJ_r/\lambda_r^m)\dd q\dd\omega &= o(1).
+                                                        \label{def}
+\end{align}
+For the last inequality use monotonicity on the good
+rays and \eqref{stop1} on the others. In particular
+the $h$-weighted volume of null phases cut within drop $r$
+is $o(1)$, uniformly in $L$.
+
+\subsection{From estimates at interior poles to the last interval}
+
+In \eqref{def} restrict the pole momentum to a compact
+shell range and include its radial energy as a variable.
+By \eqref{liou} the resulting bound on cut phases reads,
+up to a fixed constant,
+\[
+    \int\!\!\int_{\text{tested portions}}
+                {\bf1}_{\{\text{cut by }r\}}\,
+                    \frac{\dd\psi}{\dd s}\dd s\dd\zeta=o(1)
+\]
+where $s$ is now affine time and $w=1$ on the tested box.
+For a regular arrival with label in $E$, $P$ tends to
+infinity almost surely by Theorem~\ref{th1}. Suppose
+there is no last achronal interval. For each fixed small
+$r$ there is a pair on the final tail joined by a timelike
+curve in the strip, within time drop $r/2$ from the graph.
+All later poles on the ray are cut by drop $r$ by concatenation.
+If the final limiting phase is in the interior of the tested
+range, the integral in $s$ is therefore at least one for
+all sufficiently large $L$, since $\psi$ climbs from zero
+to one on this last portion. First let $L\to\infty$ using
+Fatou, then $r\to0$, and exhaust by compact subranges.
+This proves the null assertion.
+
+Use the product with a flat spatial circle to treat unit
+timelike arrivals. The function $P$ lifted independently
+of the extra coordinate still satisfies \eqref{price2}
+and has exactly the required divergence along the indicated
+lifts. A unit timelike geodesic lifts to a null one with
+unit circle speed and allows any affine rescaling. Nonzero
+circle momenta give product coordinates in initial phase
+space, with positive smooth density, using the base unit
+timelike seed, initial circle position and momentum on the
+circle. A strictly longer timelike competitor downstairs
+lifts to a timelike connection of the lifted endpoints
+by using a constant fraction of the competitor's proper
+speed for the circle motion. A longer causal competitor
+can first be replaced by a timelike one in the smooth
+strip. For short enough final arcs the competitor and
+its lift stay in the required coordinate boxes, by the
+time and speed bounds. Fubini proves the claim downstairs.
+This completes Theorem~\ref{th2}.
+
+\section{An actual first front and the whole preceding arc}
+
+Return to dimension four and one asymptotically flat end.
+Take its coordinate radius on the far part and extend it to
+a smooth function on $S$ bounded above off this end. Here
+$S$ can simply be the original surface. Write
+\[
+ R(q)=\max_{x\in S\cap J^-(q)} r(x),\qquad
+       E_{\rm end}=\{y:R((t,y))\to\infty
+                                  \text{ as }t\uparrow f(y)\}.
+\]
+Consider large levels $R=v$ in a smaller box. On the open
+set $U_v$ where the level is attained in the strip write the
+time of the level as $F_v(y)$. When using a spatial subdomain
+take the bottom of the strip to be a compact lower cut there.
+For sufficiently large $v$ the level misses the bottom and
+$U_v$ decreases to $E_{\rm end}$. More precisely, membership
+is equivalent to the terminal reading being strictly larger
+than $v$. Set $\bar F_v=f$ on the complement and $F_v$ on
+$U_v$. The extended function is Lipschitz with uniform bound.
+Indeed on $U_v$ this holds locally by the null equation and
+the uniform cone bounds, with convergence to $f$ at any
+boundary point by continuity of $R$ at interior points.
+Apply the local bound on the open subintervals of each line
+and the bound for $f$ on the remaining closed set. Moreover
+$\bar F_v\to f$ uniformly on smaller compact sets since every
+closed substrip away from the graph has bounded reading.
+The continuity, local Lipschitz regularity and strict increase
+at high readings along timelike arcs used here follow from
+\cite[Section 2]{Clock}.
+
+At a smooth noncut point of the front, use the future affine
+generator $k=|D r|n_S-D r$ initially, so $k=-\nabla R$ at the
+point. Write
+\[
+ \Phi=\dd t(k),\qquad \rho=\Phi^{-1},\qquad
+ B_0(X,Y)=g(\nabla_X(k/\Phi),Y),\qquad
+                     \Theta=-\tr B_0 .
+\]
+The last two quantities use the two-dimensional positive
+screen $k^\perp/\R k$ on the null front. They are independent
+of a choice of representative. The initial affine expansion
+is $-2/v+O(v^{-2})$ and hence $\Theta\ge0$.
+
+\begin{thm}\label{first}
+On a smaller spatial domain, for every sufficiently large $v$,
+\[
+           \Div_y({\bf1}_{U_v} J[F_v])\le0.
+\]
+The absolutely continuous loss on the regular part is
+$\Theta P^t\dd y$ where
+$P=-Wg^{-1}(\dd t-\dd F_v)$. In particular
+\[
+        \Div_y({\bf1}_{E_{\rm end}} J[f])\le0 .
+\]
+Fix a compact smaller label domain $D$ and $a_0>0$ sufficiently
+small that the preceding portion of chart duration $a_0$ from
+each of these hits stays in a fixed larger box. At almost
+every $y\in U_v\cap D$ there is a regular generator at the hit.
+Follow it \emph{backwards}, writing $s$ for time drop from
+the hit. Set
+\begin{align}
+   H_v(y)={}&\sup_{0\le s\le a_0}\rho(s)
+       +\int_0^{a_0}|(\sqrt\rho)'|^2\dd s
+       +\sup_{a_0/3\le s\le 2a_0/3}\rho(s)\Theta(s)
+         \nonumber\\
+       &+\int_{a_0/3}^{2a_0/3}
+                          \rho(s)|B_0(s)|^2\dd s .
+                                                        \label{Hv}
+\end{align}
+Then for large $v_0$ one has the unweighted estimate
+\begin{equation}\label{integrable}
+      \int_{v_0}^\infty\int_{U_v\cap D} H_v(y)\dd y\dv<\infty .
+\end{equation}
+\end{thm}
+
+\subsection{Zero extension of the area current}
+
+For clarity, the null level is the first boundary from
+$\{r\ge v\}$ on $S$. Chronological access to that set is
+equivalent to $R>v$ locally at these high levels, by openness
+and by following a causal curve from an interior emitter with
+a small timelike adjustment. Each point of the first boundary
+is reached by an inward normal from $r=v$. A timelike segment
+or an outward choice of normal would allow a strictly larger
+radius. Along this normal every earlier point above $S$
+is still on the boundary.
+
+Almost every point in graph coordinates is regular. Indeed
+differentiability forces all reaching normals to have the
+same direction by the tangent null plane. Uniqueness up to
+the initial sphere follows, with the scale fixed there.
+Focal points have negligible projection by the smooth area
+formula applied to the normal map with sphere and affine
+parameters. At a unique nonfocal point the local front is
+smooth by the inverse function theorem and compactness of
+competing segments, including the initial velocities as
+in \cite{Clock}. Before any such point along the generator
+there can be neither competing normals, by corner shortening,
+nor a focal point by the null index theorem.
+
+Use charts on the initial sphere with a partition of unity
+and follow each generator up to its cut or lifetime, using
+all portions in the box. At fixed $v$ write $\dd A_t$ for
+screen area in these sphere labels at time $t$. The metric
+on the screen is unaffected by the change from affine to
+coordinate-time sections. The exact measure identity is
+\begin{equation}\label{area-id}
+      P^t\dd y=\dd A_t\dd t,\qquad
+      \frac{\dd}{\dd t}\dd A_t=-\Theta\,\dd A_t .
+\end{equation}
+In fact the spatial Jacobian times $W$ is the contraction of
+volume with $\partial_t$ on the graph. It equals
+$-g(k,\partial_t)\dd A_t\dd t/\Phi$, and
+$P^t=W\Phi/(-g(k,\partial_t))$ is bounded above and
+below. For any smooth nonnegative compactly supported
+label test $\eta$,
+\[
+     \int_{U_v} J[F_v]\cdot D_y\eta\dd y
+        =\int \frac{\dd}{\dd t}\eta(y(t))\dd A_t\dd t
+        \ \ge\int_{U_v}\eta\,\Theta P^t\dd y .
+\]
+Indeed $P$ is tangent and the integrals on the right
+use all regular portions. There is no initial contribution
+in the test support. In the past a generator cannot
+leave through the graph, by compactness of the past to
+$S$, and it cannot start on a cut. The bottom is missed
+at these levels. At a future end the contribution has the
+favourable sign, including a possible loss through the
+roof. This argument applies to each connected visit, even
+if a generator returns elsewhere in the box. Truncating
+the visits and taking limits is justified by bounded
+speed, monotone area, and absolute integrability of the
+test derivative by the left hand integral with its integrand
+estimated in absolute value. This proves the first sign
+and density, including the absence of positive sources
+on a potentially irregular edge of $U_v$.
+
+The zero extended currents converge weakly on the label
+domain. Indeed $J[\bar F_v]$ converges weakly star to
+$J[f]$ by uniform convergence of metric coefficients
+and weak-star convergence of the gradients. On the
+complement of $U_v$ the gradients agree almost everywhere
+with that of $f$ and the indicators converge strongly.
+Subtraction gives the asserted limit inequality.
+
+\subsection{Estimate of inverse speed and deformation}
+
+On a regular portion use increasing $t$ for differentiation,
+put $c=\partial_t\log\rho$ along the ray and let $T=k/\Phi$.
+Then
+\begin{equation}\label{ray}
+      c=\Gamma^t(T,T),\qquad
+             \dot\Theta=|B_0|^2+c\Theta .
+\end{equation}
+The first identity is the affine geodesic equation. For the
+second, the affine expansion is $-\Phi\Theta$, and its affine
+derivative is $-\Phi^2|B_0|^2$ by Raychaudhuri in vacuum.
+In particular $|c|\le C|\partial g|$ there.
+One-dimensional Sobolev control gives the first two terms of
+\eqref{Hv} at cost at most
+\[
+            C_{a_0}\int_0^{a_0}\rho(1+|\partial g|^2)\dd s .
+\]
+For the other terms observe that
+\[
+ (\rho\Theta)^{\displaystyle\cdot}
+      =\rho |B_0|^2+2c\rho\Theta
+      \ge \tfrac12\rho |B_0|^2-C c^2\rho .
+\]
+Integrate with a smooth cutoff squared on the interval.
+Absorb its derivative term using $\Theta^2\le2|B_0|^2$.
+This controls $\int \rho |B_0|^2$ on the middle half by
+the same cost. The equality now controls total variation
+of $\rho\Theta$ on this half and its mean is controlled by
+Cauchy--Schwarz. This proves the bound for $H_v$.
+
+For each $0<s<a_0$ the map taking a regular hit to its
+preceding point at time drop $s$ is injective, by uniqueness,
+even allowing multiple visits to the chart. In sphere and
+time variables the time translation has unit Jacobian, and
+area only increases backwards. Thus \eqref{area-id} bounds
+the integral of any nonnegative function at the preceding
+points against $\dd y$ of the hits by a constant times its
+integral against label volume in the larger box at the same
+level. Finally
+\[
+          \rho\dv\dd y
+             =\frac{-g(k,\partial_t)}{\Phi}\dd t\dd y
+                    \asymp\dd t\dd y .
+\]
+The equality holds on the regular region by $v=R$ and
+$\partial_t R=-g(k,\partial_t)$. One can integrate on
+compact subregions first and exhaust, since the regular
+map is smooth locally with strictly positive time derivative
+and injective by the first arrival property. Fubini therefore
+bounds \eqref{integrable} by a constant times
+$\int (1+|\partial g|^2)\dd t\dd y$ in the larger strip.
+This proves Theorem~\ref{first}.
+
+\subsection{A consequence for shooting from the end}
+
+Let $b(v)>0$ be measurable and locally bounded above and
+below by positive constants with $\int^\infty \dv/b(v)=\infty$.
+For any fixed $C>0$, \eqref{integrable} implies
+\[
+ \int_{v_0}^\infty
+   \left|\left\{y\in U_v\cap D:
+      \min_{0\le s\le a_0}\Phi(s)\le C b(v)\right\}\right|
+                                         \frac{\dv}{b(v)}<\infty .
+\]
+In particular there is a sequence $v_j\to\infty$ with
+$b(v_j)H_{v_j}\to0$ in $L^1(U_{v_j}\cap D)$. When
+$|E_{\rm end}\cap D|>0$ this leaves a positive projected
+volume, and even all but a vanishing fraction there, with
+$\min\Phi/b(v_j)\to\infty$ in measure. For example
+$b(v)=v\log v$ works. On the whole preceding arc of these
+rays the affine length is then $o(1/(v_j\log v_j))$ in
+measure. Each ray has reached this box from the sphere
+on the initial Cauchy surface and the preceding arc is noncut.
+
+This gives largeness without assuming a single globally
+smooth incoming front. It does not give the superpolynomial
+gain relative to the initial radius used for the weighted
+smooth perturbations of \cite{Proj}. Even a law
+$\Phi\asymp v^2$ on the arc is consistent with this
+integrability test. Nor does the result supply angular
+derivative bounds or a uniform lower bound for the angular
+size of the initial set of rays. These are genuine remaining
+issues in using the test toward generic inextendibility.
+The lifted criterion also leaves open a bounded lifted past
+with finite proper times.
+
+\section{Why density is not a substitute in a local clock argument}
+
+We give a counterexample to a possible shortcut in using
+Theorem~\ref{first}. It also deals with strict wave comparison
+and the auxiliary nonzero masses in \cite{Clock}. The clocks
+will be local. In particular the example does not have a
+specified common Cauchy surface of emitters.
+
+\begin{thm}\label{dense}
+On a flat strip $x-d<t<x$, $0<x<1$, $|z|,|w|<1$, with metric
+$-\dd t^2+\dd x^2+\dd z^2+\dd w^2$, there are smooth future
+increasing clocks $V(q)$, $0\le q\le1/100$, $R=V(0)>10$,
+with
+\begin{align*}
+  g^{-1}(\dd V,\dd V)&=-2q,\qquad \Box V\ge 100/V ,\\
+  3V/4\le\lambda=\partial_q V&\le9V/10,\qquad
+      (-\nabla V)\lambda=1,\\
+ r_0=V-2q\lambda&\ge(1-2q)R,\qquad
+                  r_0^2+2q\lambda^2\le R^2 .
+\end{align*}
+Here increasing means nondecreasing along causal curves,
+strictly increasing on timelike curves. For every $q$ the
+same dense $G_\delta$ of labels has unbounded terminal
+reading, and it has measure zero. In particular even every
+open patch meeting arbitrarily high levels, with a uniform
+strict sign and affine comparison of this kind, does not
+give a positive measure set of infinite readings locally.
+\end{thm}
+
+\begin{proof}
+Let $c_j$, $j\ge1$, be a sequence in $(-1,1)$ with every
+tail dense there, and use
+\[
+   k_j=2^{4j},\quad L_j=10^4(1+k_j),\quad
+   D_j=j+12-s+z-k_j(w-c_j)^2 .
+\]
+Include $j=0$ with $k_0=0$ and $c_0=0$. Put
+\[
+  U_j(d)=
+       \begin{cases}\exp(L_j d-1/d)&d>0,\\0&d\le0,\end{cases}
+  \qquad
+  \delta(s,z,w)=\sum_{j\ge0} a_j U_j(D_j).
+\]
+Take all $a_j>0$ so small that the series on $s\ge0$,
+$|z|,|w|\le2$ converges uniformly in each derivative
+and has arbitrarily small $C^3$ norm. This is possible
+by bounding each term through order $j+3$ by a fixed small
+multiple of $2^{-j}$. Write $D=-\delta_s$,
+$B=\Delta_{z,w}\delta$. Where positive, $U_j''\ge
+(L_j/2)U_j'$ since $U_j''/U_j'=L_j+d^{-2}
+-2d^{-3}/(L_j+d^{-2})$ there. Thus
+\[
+ B=\sum a_j\{U_j''(1+4k_j^2(w-c_j)^2)-2k_j U_j'\}
+       \ge 10^3 D .
+\]
+In particular $D>0$ exactly where $\delta>0$,
+$\delta_{ss}\ge0$, and the absolute values of every
+second derivative of $\delta$ are bounded by $4 B$.
+This last bound follows termwise from the displayed
+Laplacian and $2k_j U_j'\le U_j''/100$.
+
+Prescribe the inverse level graphs $t=F(v,x,z,w,q)$,
+with $v$ the clock reading, by
+\begin{align}
+    F|_{x=0}=G&=-\delta(\log(v/\alpha),z,w),
+      &\alpha&=(1+2c q)^{1/2},\quad c=4/5,\nonumber\\
+     F_x&=(1-F_z^2-F_w^2-2q F_v^2)^{1/2}.
+                                                        \label{hj}
+\end{align}
+Use $v>5$ for the construction and $v\ge10$ for the estimates.
+With $\xi=(v,z,w)$, $M_q=\operatorname{diag}(2q,1,1)$,
+$p=D_\xi G(\xi_0)$, $a=(1-p^T M_q p)^{1/2}$, the solution is
+\[
+      \xi=\xi_0+x M_qp/a,\qquad
+           F=G(\xi_0)+x/a,\qquad D_\xi F=p .
+\]
+The first equation is invertible by contraction on a fixed
+enlargement since the displacement and its derivative are
+uniformly small. At each point with $\delta=0$ the
+characteristic is stationary in $\xi$ and $F=x$.
+Where $\delta>0$ one has $F<x$ by $G<0$ and $F_x\le1$
+at fixed $\xi$. The inverse characteristic then started
+where $\delta>0$, so $F_v=p_v=D(\xi_0)/v_0>0$. Here and
+below $\delta,D,B$ at $\xi_0$ use $s=\log(v_0/\alpha)$.
+The base term makes $G(10,z,w,q)$ uniformly strictly
+negative. Consequently the graphs invert on a common
+strip of positive width. Indeed $F-x\to0$ uniformly
+as $v\to\infty$, by the uniform convergence and eventual
+vanishing of each fixed term. This gives smooth clocks
+with the asserted eikonal equation.
+
+For the wave operator, use
+\[
+         -\Box V=(F_{xx}+\tr(M_q D_\xi^2 F))/F_v .
+\]
+At the initial characteristic point
+$\tr(M_qD_\xi^2 G)=-B-2q(D+\delta_{ss})/v_0^2\le-B$.
+The Hessian $D_\xi^2 G$ has norm at most $C B$ there.
+Differentiating the inverse characteristics therefore
+gives $D_\xi^2 F=D_\xi^2 G(\xi_0)+O(\ep B)$,
+$F_{xx}=O(\ep B)$, where $\ep$ is the chosen $C^3$
+smallness. For the latter use
+$F_{xx}=(M_q p/a)^T D_\xi^2 F(M_q p/a)$.
+Thus $\Box V\ge B/(2p_v)\ge 100/v$ after decreasing
+$\ep$.
+
+Differentiating \eqref{hj} in $q$ transports $F_q$
+along the characteristic with derivative $-p_v^2/a$.
+Since $G_q=-c v_0 p_v/(1+2c q)$ and
+$v=v_0+2qx p_v/a$ this gives
+\[
+                 \lambda=-F_q/F_v
+                  =\frac{c v+x p_v/a}{1+2c q}.
+\]
+This proves the ratio bounds, and differentiation of the
+mass equation gives the affine transport law. Integration
+in $q$ gives $R\le V\le \exp(0.9q)R$. For
+$h=\lambda/V\in[0.75,0.9]$,
+\[
+ \frac{r_0^2+2q\lambda^2}{V^2}
+     = 1-2h(2-h)q+4h^2q^2\le 1-1.8q\le \exp(-1.8q).
+\]
+The stated inequalities follow.
+
+Finally, $F<x$ at arbitrarily high readings exactly where
+\[
+           \sup_{j\ge1}\{j-k_j(w-c_j)^2\}=\infty .
+\]
+For each integer threshold the strict superlevel set of
+this supremum is open dense by the choice of centres.
+But membership in their intersection requires infinitely
+many $|w-c_j|<\sqrt{j/k_j}$ and these lengths are summable.
+This proves Theorem~\ref{dense}.
+\end{proof}
+
+In this construction the killed area currents of the
+zero-mass clocks still have the correct sign. For instance,
+at fixed $v$, the graph $F$ equals $x$ smoothly off its
+open active set. There $\delta=0$ and $D_\xi G=0$.
+The active set is independent of $x$, so the constant
+longitudinal current on its complement has divergence
+zero even with the indicator. On the active set $\Delta F$
+is strictly negative. A step upgrading dense access must
+therefore use more than these local clock estimates.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Claim} \emph{Strong cosmic censorship in four-dimensional
+vacuum gravity}, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity}, companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Sections 2 and 7}.
+\bibitem{Clock} \emph{Clock comparison from one asymptotically
+flat end}, companion paper,
+\href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/clocks.tex}{Sections 2 and 4}.
+\bibitem{Long} \emph{Proper time at weak exits and the two-way case},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/proper.tex}{proper-time paper}.
+\bibitem{Cuts} \emph{Terminal segments without cuts at a weak exit},
+companion \href{https://github.com/autonomy414941/truth-mines/blob/35466d557b4666206faa6523cfd128f9b25b3c74/Research/ClockComparison/cuts.tex}{research draft}.
+\bibitem{Proj} \emph{Generic exclusion of late area on a single
+incoming null front}, companion \href{https://github.com/autonomy414941/truth-mines/blob/f0f2fa3e5a1691f1aae947166bdea6259ec77f52/Research/ClockComparison/projection.tex}{research draft}.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\end{thebibliography}
+\end{document}
