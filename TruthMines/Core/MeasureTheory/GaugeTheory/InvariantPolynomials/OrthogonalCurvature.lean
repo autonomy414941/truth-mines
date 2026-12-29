@@ -24,6 +24,8 @@ open Matrix
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials
 
+open Wegner
+
 variable {L : Type*} [AddCommGroup L] [Module ℝ L]
 
 /-- Actual covariant pullback of a two-form, retaining both indices. -/
@@ -215,13 +217,13 @@ private theorem twoFormPullback_contraction (G : LinearMap.BilinForm ℝ L)
 
 omit [AddCommGroup L] [Module ℝ L] in
 private theorem univ_pair4 :
-    (Finset.univ : Finset Pair4) =
+    (Finset.univ : Finset PlaneAxes) =
       {⟨(0,1),by decide⟩,⟨(0,2),by decide⟩,⟨(0,3),by decide⟩,
        ⟨(1,2),by decide⟩,⟨(1,3),by decide⟩,⟨(2,3),by decide⟩} := by decide
 
 private theorem full_contraction_eq_twice (G : LinearMap.BilinForm ℝ L) (F : Curvature4 L) :
     (∑ i : Fin 4, ∑ j : Fin 4, G (skewExpand F i j) (skewExpand F i j)) =
-      2 * ∑ p : Pair4, G (F p) (F p) := by
+      2 * ∑ p : PlaneAxes, G (F p) (F p) := by
   classical
   rw [univ_pair4]
   norm_num [Fin.sum_univ_succ,skewExpand]

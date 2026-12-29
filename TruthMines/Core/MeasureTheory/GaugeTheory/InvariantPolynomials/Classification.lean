@@ -22,6 +22,8 @@ open Module
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials
 
+open Wegner
+
 variable {ι L : Type*} [LieRing L] [LieAlgebra ℝ L]
   [LieAlgebra.IsSimple ℝ L] [FiniteDimensional ℝ L]
 
@@ -38,13 +40,13 @@ the color algebra is arbitrary finite-dimensional real simple. -/
 theorem compactSimple_hypercubic_polynomial_le_four
     (G : LinearMap.BilinForm ℝ L) (hGsym : ∀ x y, G x y=G y x)
     (hGpos : ∀ x, x≠0 → 0<G x x)
-    (hGinv : ∀ x y z : L, G ⁅x,y⁆ z = -G y ⁅x,z⁆)
+    (hGinv : G.lieInvariant L)
     (b : Basis ι ℝ L) (p : MvPolynomial (JetVar ι) ℝ)
     (hp : p.weightedTotalDegree jetWeight ≤ 4)
     (hg : InfinitesimalGaugeInvariant b p)
     (hh : HypercubicInvariant b p) :
     ∃ c a : ℝ, ∀ J, evalJetPolynomial b p J =
-      c + a * ∑ s : Pair4, G (curvaturePart J s) (curvaturePart J s) := by
+      c + a * ∑ s : PlaneAxes, G (curvaturePart J s) (curvaturePart J s) := by
   obtain ⟨c,B,hBsym,hBinv,hrep⟩ := gaugeInvariant_evalJetPolynomial_le_four b p hp hg
   have href (k : Fin 4) (F : Curvature4 L) :
       B (reflectCurvature k F) (reflectCurvature k F)=B F F := by
@@ -66,7 +68,7 @@ tensor pullback, including rotations not preserving a lattice. -/
 theorem compactSimple_no_hypercubic_anisotropy_le_four
     (G : LinearMap.BilinForm ℝ L) (hGsym : ∀ x y, G x y=G y x)
     (hGpos : ∀ x, x≠0 → 0<G x x)
-    (hGinv : ∀ x y z : L, G ⁅x,y⁆ z = -G y ⁅x,z⁆)
+    (hGinv : G.lieInvariant L)
     (b : Basis ι ℝ L) (p : MvPolynomial (JetVar ι) ℝ)
     (hp : p.weightedTotalDegree jetWeight ≤ 4)
     (hg : InfinitesimalGaugeInvariant b p)

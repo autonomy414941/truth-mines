@@ -24,6 +24,8 @@ open Module Finsupp MvPolynomial
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials
 
+open Wegner
+
 abbrev JetVar (ι : Type*) := JetSlot4 × ι
 
 def jetWeight {ι : Type*} (v : JetVar ι) : ℕ := slotWeight v.1
@@ -85,7 +87,7 @@ private theorem weightedMonomial_le_four
     have hb' : 2 ≤ jetWeight b := two_le_slotWeight b.1
     omega, hde⟩)
 
-private def curvatureCoordinate (b : Basis ι ℝ L) (v : Pair4 × ι) :
+private def curvatureCoordinate (b : Basis ι ℝ L) (v : PlaneAxes × ι) :
     Curvature4 L →ₗ[ℝ] ℝ :=
   (b.coord v.2).comp (LinearMap.proj v.1)
 

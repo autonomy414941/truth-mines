@@ -1,89 +1,131 @@
-# Compact-simple invariant forms and covariant curvature polynomials
+# First-order Utiyama reduction and hypercubic invariant polynomials
 
-The foundation is the classical uniqueness of the invariant symmetric
-bilinear form on a compact simple real Lie algebra, and its application
-to local scalar curvature-jet polynomials of engineering dimension at
-most four. All color components are taken in an arbitrary finite
-dimensional native Mathlib real simple Lie algebra; there is no
-matrix-rank or group-series restriction.
+Classical real Lie-module invariant forms and the gauge-jet reduction,
+with a four-dimensional degree-four consequence in the standard
+engineering grading. The package uses native Mathlib Lie algebras, Lie
+submodules, bilinear forms, multivariate polynomials and orthogonal
+matrix groups, and the existing six coordinate-plane indices
+`Wegner.PlaneAxes` (no new copy of the index type).
 
-## Main declarations
+## Classical theorems
 
-* `TruthMines.Core.Algebra.Lie.invariant_linearMap_eq_zero`: invariant
-  linear functions on a simple real Lie algebra vanish. The kernel is
-  an actual Lie ideal.
-* `TruthMines.Core.Algebra.Lie.invariant_symmetric_bilinForm_eq_smul_inner`:
-  an invariant symmetric bilinear form is a scalar multiple of a
-  given positive definite invariant symmetric bilinear form. The
-  latter is the standard algebraic compact-type hypothesis. The
-  native nondegenerate bilinear-form dual equivalence constructs the
-  self-adjoint operator, its nonzero eigenspace is a genuine Lie ideal,
-  and simplicity forces that eigenspace to be the entire algebra.
-* `evalJetPolynomial_le_four`: the polynomial ring is literally
-  `MvPolynomial (JetVar ι) ℝ`, using a basis of the Lie algebra and
-  coefficients of the antisymmetric curvature tensor and its first
-  two covariant derivative tensors. Native
-  `MvPolynomial.weightedTotalDegree` with weights 2, 3 and 4 gives
-  the constant + linear in the full jet + symmetric quadratic in
-  curvature decomposition from its actual weighted monomial support.
-* `gaugeInvariant_evalJetPolynomial_le_four`: infinitesimal gauge
-  invariance is a zero actual directional derivative in every
-  adjoint direction. Comparing the values of this derivative on a
-  jet and the negative jet separates the odd and even parts,
-  annihilating the linear part. Polarization proves the remaining
-  quadratic form is adjoint invariant.
-* `hypercubic_invariant_quadratic_curvature`: an individual axis
-  reflection reverses the sign of a two-form component exactly when
-  the axis occurs in its pair. For any two distinct coordinate pairs,
-  an axis distinguishes them, so the mixed bilinear contraction
-  vanishes. Coordinate permutations identify all six diagonal
-  coefficients, and the compact-simple invariant-form theorem
-  identifies their color contractions.
-* `curvature_contraction_orthogonal`: the actual
-  `Matrix.orthogonalGroup (Fin 4) ℝ` tensor pullback on both covariant
-  indices preserves the squared curvature contraction. The full
-  double-index contraction is twice the independent-pair contraction.
-* `compactSimple_hypercubic_polynomial_le_four` and
-  `compactSimple_no_hypercubic_anisotropy_le_four`: every such
-  gauge- and hypercubic-invariant scalar polynomial is a constant
-  plus a scalar multiple of the invariant curvature-square
-  contraction, and hence is invariant under every actual O(4)
-  covariant tensor pullback. Full hypercubic symmetry includes the
-  individual reflections; an orientation-odd density is not
-  allowed by that hypothesis.
+* [CompactSimpleInvariantForms](../../../Algebra/Lie/CompactSimpleInvariantForms.lean)
+  — `irreducible_invariant_symmetric_bilinForm_eq_smul` is the real
+  invariant-form version of Schur's lemma on an arbitrary
+  finite-dimensional nonzero irreducible real Lie module with a positive
+  invariant scalar product. The adjoint representation of a simple Lie
+  algebra is the special case `invariant_symmetric_bilinForm_eq_smul_inner`.
+  The proof uses the existing positive-form self-adjoint eigenvector
+  theorem, factored into its own lightweight module
+  [PositiveFormSpectral](../../../Analysis/FiniteDimensionalIsometry/PositiveFormSpectral.lean)
+  with the original names and proofs unchanged.
+* [ConnectionFirstJet](ConnectionFirstJet.lean) — the local formal
+  Utiyama theorem. A first connection jet in a trivialization has
+  coordinates $A_i,D_{ij}=\partial_i A_j$. An identity-valued second
+  gauge jet in logarithmic coordinates has first coefficients
+  $\eta_i$ and symmetric second coefficients $\zeta_{ij}$.
+  With the convention $A'=\operatorname{Ad}_g A-(dg)g^{-1}$, its
+  action is
+  $$
+    A'_i=A_i-\eta_i,\qquad
+    D'_{ij}=D_{ij}+[\eta_i,A_j]-\tfrac12[\eta_i,\eta_j]-\zeta_{ij}.
+  $$
+  The second-degree BCH composition and inverse act exactly as the
+  iterated transformations. Curvature
+  $F_{ij}=D_{ij}-D_{ji}+[A_i,A_j]$ is invariant, and
+  $\eta=A,\ \zeta=(D+D^\mathsf{T})/2$ sends each jet to
+  $A=0, D=F/2$. Thus
+  `formalJetCurvature_eq_iff_gaugeFirstJetAct` identifies the exact
+  orbits with curvature fibers and
+  `firstJetInvariant_iff_unique_curvatureFactorization` proves unique
+  factorization, with arbitrary target type, of every kernel-invariant
+  first-jet function through the curvature. These are genuine algebraic
+  formal-coordinate statements, not hypotheses postulating a reduction.
+* [ConnectionClassification](ConnectionClassification.lean) gives the
+  native polynomial substitution associated to this normal section.
+  Its images are zero or weighted homogeneous of the original variable
+  weights (1 for $A$, 2 for $D$). The theorem
+  `restrictConnectionPolynomial_weightedTotalDegree_le` proves the
+  degree bound for arbitrary polynomials, using the native monomial
+  representation. Evaluation is exactly on the normal jet. This
+  connects the genuine inhomogeneous gauge action to
+  `compactSimple_firstJet_hypercubic_polynomial_le_four`: every
+  polynomial in first connection jets of engineering degree at most 4
+  invariant under these second gauge jets, under constant infinitesimal
+  adjoint transformations, and under full signed coordinate permutations
+  is
+  $$
+      c+a\sum_{i<j} G(F_{ij},F_{ij}).
+  $$
+  The companion
+  `compactSimple_firstJet_no_hypercubic_anisotropy_le_four` proves
+  invariance under actual O(4) linear coordinate pullback on both
+  $A,D$, using the nonlinear curvature pullback theorem.
 
-The jet variables are the actual independent two-form components and
-the additional covariant indices of the first and second derivatives.
-The classification is an equality of polynomial evaluations on those
-tensor variables, not a formal model of the complete nonlinear space
-of connections. In particular it does not assert that an arbitrary
-connection-jet expression has already been put in covariant form
-modulo identities or total derivatives, nor that invariance only on
-the constrained space of realizable jets implies invariance on the
-unrestricted polynomial variables. There is no claim about the
-existence of a continuum measure, the renormalization group, or
-rotational restoration of a limit.
+## Covariant tensor-jet consequence
 
-## Standard mathematical sources
+The remaining modules treat the unrestricted formal **covariant**
+curvature tensor variables with engineering weights
+$2,3,4$ for $F,DF,D^2F$. They do not assume a decomposition of the
+polynomial or a precomputed space of invariants:
 
-* M. J. D. Hamilton, *Mathematical Gauge Theory: With Applications to
-  the Standard Model of Particle Physics*, Universitext, Springer,
-  [DOI:10.1007/978-3-319-68439-0](https://doi.org/10.1007/978-3-319-68439-0),
-  Theorem 2.5.1 (Schur's lemma for scalar products) and Theorem 2.5.3
-  (uniqueness of the positive definite invariant scalar product for
-  compact simple Lie algebras). The invariant-form declaration uses
-  the actual adjoint Lie algebra and positive definite form, rather
-  than requiring a separate integration to a Lie group.
-* F. Niedermayer, P. Rufenacht and U. Wenger, *Fixed Point Gauge
-  Actions with Fat Links: Scaling and Glueballs*, Nuclear Physics B
-  597 (2001), 413–450, [arXiv:hep-lat/0007007v1](https://arxiv.org/abs/hep-lat/0007007v1),
-  Appendix A, Eq. (A.8), records the unique parity-even scalar
-  dimension-four continuum gauge operator in the standard Symanzik
-  power counting. The formal classification above concerns the
-  general compact-simple color algebra and the precise covariant
-  tensor polynomial model, not a perturbative Symanzik expansion.
+* [Jets](Jets.lean): all actual covariant tensor slots, signed permutations,
+  and infinitesimal adjoint directions.
+* [PolynomialDegree](PolynomialDegree.lean): monomial power counting by
+  weighted degree and constant + linear + symmetric quadratic
+  curvature decomposition.
+* [GaugeInvariance](GaugeInvariance.lean): the actual zero directional
+  derivative condition along the Lie bracket; vanishing of linear
+  terms and polarization of the quadratic invariant form.
+* [HypercubicForms](HypercubicForms.lean): reflections separate distinct
+  unordered coordinate pairs, permutations identify their diagonal
+  coefficients, and the irreducible Lie-module theorem determines
+  the color contraction.
+* [OrthogonalCurvature](OrthogonalCurvature.lean): the usual tensor
+  pullback by native O(4) and its quadratic contraction.
+* [Classification](Classification.lean):
+  `compactSimple_hypercubic_polynomial_le_four` and
+  `compactSimple_no_hypercubic_anisotropy_le_four`, the exact
+  degree-four classification and full rotation symmetry on these
+  tensor variables.
 
-The native Lie algebra, bilinear form and invariant-form predicates,
-multivariate polynomial weighted degree, rotational matrix group,
-and real derivative notions are used directly. This package is a
-formalization of classical mathematics, not a new result claim.
+Compact type is expressed by a given positive definite symmetric
+adjoint-invariant form $G$ on the native finite-dimensional simple
+real Lie algebra. Neither the compact Killing-form existence theorem
+nor the full nonsymmetric invariant-form theorem is claimed. Full
+hypercubic symmetry includes individual axis reflections; the
+orientation-odd four-dimensional Pontryagin contraction is consequently
+not invariant under these hypotheses.
+
+The first-jet result is a formal-coordinate Utiyama factorization
+with actual inhomogeneous gauge-jet transformations; it does not
+claim the global smooth natural-operations theorem or a higher-order
+connection-jet reduction. The independent covariant-jet classification
+is on the **unrestricted** tensor-jet variables, not quotient
+polynomials modulo realizability, Bianchi identities or total
+derivatives. No renormalization theorem, lattice-to-continuum limit,
+or mass gap follows without additional analysis.
+
+## Standard references
+
+* M. Hamilton, *Mathematical Gauge Theory: With Applications to the
+  Standard Model of Particle Physics*, Springer 2017,
+  [DOI 10.1007/978-3-319-68439-0](https://doi.org/10.1007/978-3-319-68439-0),
+  Theorem 2.5.1 (invariant scalar products on real irreducibles).
+  The proportionality result also allows a symmetric invariant form
+  that is not positive definite. Theorem 2.5.3 and its erratum involve
+  existence and the Killing form, beyond the scope proved here.
+* I. Kolář, P. W. Michor, J. Slovák,
+  *Natural Operations in Differential Geometry*, Springer 1993,
+  [§52.1–52.3, pp. 399–400](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=403),
+  especially Proposition 52.3, the first-order gauge-jet reduction by
+  curvature. The declarations above implement the corresponding
+  fiber argument in logarithmic coordinates.
+* F. Niedermayer, P. Rufenacht, U. Wenger,
+  [hep-lat/0007007v1](https://arxiv.org/pdf/hep-lat/0007007v1#page=31),
+  Appendix A, (A.8), the dimension-four action-density contraction;
+  the paper's higher-dimensional Symanzik classifications are not
+  claimed here. The four-dimensional power-counting consequence is
+  proved as an application of the Utiyama and real Schur theorems,
+  not advertised as a separate foundational classification from that
+  one display.

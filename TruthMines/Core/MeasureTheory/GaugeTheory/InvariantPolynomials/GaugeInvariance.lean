@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials.PolynomialDegree
-public import TruthMines.Core.Algebra.Lie.CompactSimpleInvariantForms
+public import Mathlib.Algebra.Lie.Semisimple.Defs
+import TruthMines.Core.Algebra.Lie.CompactSimpleInvariantForms
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -26,6 +27,8 @@ noncomputable section
 open Module
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials
+
+open Wegner
 
 variable {ι L : Type*} [LieRing L] [LieAlgebra ℝ L]
 

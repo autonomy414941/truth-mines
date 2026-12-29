@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.Wegner.LatticeCochains
 public import Mathlib.Algebra.Lie.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Basis.Basic
@@ -26,13 +27,12 @@ noncomputable section
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.InvariantPolynomials
 
-/-- Independent components of a genuine antisymmetric two-form. -/
-abbrev Pair4 := {p : Fin 4 × Fin 4 // p.1 < p.2}
+open Wegner
 
 /-- Curvature, first covariant derivative, second covariant derivative. -/
-abbrev JetSlot4 := Pair4 ⊕ ((Fin 4 × Pair4) ⊕ (Fin 4 × Fin 4 × Pair4))
+abbrev JetSlot4 := PlaneAxes ⊕ ((Fin 4 × PlaneAxes) ⊕ (Fin 4 × Fin 4 × PlaneAxes))
 
-abbrev Curvature4 (L : Type*) := Pair4 → L
+abbrev Curvature4 (L : Type*) := PlaneAxes → L
 abbrev Jet4 (L : Type*) := JetSlot4 → L
 
 def slotWeight : JetSlot4 → ℕ
@@ -44,7 +44,7 @@ theorem two_le_slotWeight (s : JetSlot4) : 2 ≤ slotWeight s := by
   rcases s with p | (p | p) <;> simp [slotWeight]
 
 theorem slotWeight_eq_two_iff (s : JetSlot4) :
-    slotWeight s = 2 ↔ ∃ p : Pair4, s = Sum.inl p := by
+    slotWeight s = 2 ↔ ∃ p : PlaneAxes, s = Sum.inl p := by
   rcases s with p | (p | p) <;> simp [slotWeight]
 
 section TensorSlots
@@ -97,7 +97,7 @@ theorem skewExpand_swap (F : Curvature4 L) (i j : Fin 4) :
 /-- Sign of a covector component under reversal of axis k. -/
 def axisSign (k i : Fin 4) : ℝ := if k = i then -1 else 1
 
-def pairSign (k : Fin 4) (p : Pair4) : ℝ :=
+def pairSign (k : Fin 4) (p : PlaneAxes) : ℝ :=
   axisSign k p.1.1 * axisSign k p.1.2
 
 /-- Actual curvature reflection (two covariant indices). -/

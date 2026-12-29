@@ -2,27 +2,28 @@ module
 
 public import Mathlib.Algebra.Lie.Semisimple.Basic
 public import Mathlib.Algebra.Lie.InvariantForm
-public import Mathlib.Analysis.InnerProductSpace.Rayleigh
-public import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import TruthMines.Core.Analysis.FiniteDimensionalIsometry.PositiveFormSpectral
+import Mathlib.LinearAlgebra.BilinearForm.Properties
 
 /-!
-# Invariant forms on a compact simple real Lie algebra
+# Real Schur theorem for invariant forms and its compact-simple specialization
 
-The hypotheses are the native simple Lie algebra and a positive definite
-inner product invariant under its adjoint action (compact type). Every
-invariant real linear functional vanishes, and every invariant symmetric
-bilinear form is a scalar multiple of the given inner product.
-The latter is proved by the real self-adjoint form of Schur's argument:
-The positive form identifies the space with its dual, producing a symmetric operator commuting with ad,
-and any of its nonzero eigenspaces is a Lie ideal.
+Every invariant symmetric bilinear form on a finite-dimensional real
+irreducible Lie module with an invariant positive definite reference
+form is proportional to that form. The positive form identifies the
+module with its dual, producing a symmetric operator commuting with
+the action; its nonzero eigenspace is a Lie submodule.
+
+For the native simple adjoint representation this gives uniqueness
+of the invariant symmetric form in compact type. Invariant real
+linear functionals on a simple real Lie algebra also vanish.
 -/
 
 @[expose] public section
 
 noncomputable section
-
-open scoped RealInnerProductSpace
 
 namespace TruthMines.Core.Algebra.Lie
 
@@ -47,12 +48,76 @@ theorem invariant_linearMap_eq_zero (f : L →ₗ[ℝ] ℝ)
     have hmem : x ∈ I := by rw [hI]; exact LieSubmodule.mem_top x
     exact LinearMap.mem_ker.mp hmem
 
+section Irreducible
+
+variable {K V : Type*} [LieRing K] [LieAlgebra ℝ K] [AddCommGroup V] [Module ℝ V]
+    [LieRingModule K V] [LieModule ℝ K V] [LieModule.IsIrreducible ℝ K V]
+    [FiniteDimensional ℝ V] [Nontrivial V]
+
+/-- Real Schur's theorem for invariant symmetric bilinear forms:
+on any finite-dimensional irreducible real Lie module, every invariant
+symmetric form is proportional to an invariant positive scalar product.
+The reference form is allowed to have any normalization. -/
+theorem irreducible_invariant_symmetric_bilinForm_eq_smul
+    (G : LinearMap.BilinForm ℝ V)
+    (hGsym : ∀ x y : V, G x y = G y x)
+    (hGpos : ∀ x : V, x ≠ 0 → 0 < G x x)
+    (hG : G.lieInvariant K)
+    (B : LinearMap.BilinForm ℝ V)
+    (hsym : ∀ x y : V, B x y = B y x)
+    (hB : B.lieInvariant K) :
+    ∃ c : ℝ, ∀ x y : V, B x y = c * G x y := by
+  change (∀ (x : K) (y z : V), G ⁅x,y⁆ z = -G y ⁅x,z⁆) at hG
+  change (∀ (x : K) (y z : V), B ⁅x,y⁆ z = -B y ⁅x,z⁆) at hB
+  have hnondeg : G.Nondegenerate := by
+    constructor
+    · intro x hx
+      by_contra h
+      exact (hGpos x h).ne' (hx x)
+    · intro x hx
+      by_contra h
+      exact (hGpos x h).ne' (hx x)
+  let A : Module.End ℝ V := (G.toDual hnondeg).symm.toLinearMap.comp B
+  have hA (x y : V) : G (A x) y = B x y :=
+    LinearMap.BilinForm.apply_toDual_symm_apply (hB := hnondeg) (B x) y
+  have hAsym (x y : V) : G (A x) y = G x (A y) := by
+    rw [hA, hGsym x (A y), hA, hsym]
+  have hcomm (x : K) (y : V) : A ⁅x, y⁆ = ⁅x, A y⁆ := by
+    have h : G (A ⁅x,y⁆ - ⁅x,A y⁆) = 0 := by
+      ext z
+      simp only [map_sub, LinearMap.sub_apply, LinearMap.zero_apply]
+      rw [hA, hB, hG, hA, sub_self]
+    apply sub_eq_zero.mp
+    by_contra hn
+    exact (hGpos _ hn).ne' (LinearMap.congr_fun h _)
+  obtain ⟨c,v,hv,hAv⟩ :=
+    TruthMines.Core.Analysis.FiniteDimensionalIsometry.exists_eigenvector_of_symm
+      G hGsym hGpos A hAsym
+  let I : LieSubmodule ℝ K V :=
+    { toSubmodule := A.eigenspace c
+      lie_mem := by
+        intro x y hy
+        change ⁅x, y⁆ ∈ A.eigenspace c
+        rw [Module.End.mem_eigenspace_iff]
+        rw [hcomm, Module.End.mem_eigenspace_iff.mp hy, lie_smul] }
+  have hIne : I ≠ ⊥ := by
+    intro hi
+    have hm : v ∈ I := Module.End.mem_eigenspace_iff.mpr hAv
+    rw [hi] at hm
+    exact hv (by simpa using hm)
+  have hI : I = ⊤ := (IsSimpleOrder.eq_bot_or_eq_top I).resolve_left hIne
+  refine ⟨c, ?_⟩
+  intro x y
+  have hxI : x ∈ I := by rw [hI]; exact LieSubmodule.mem_top x
+  have hx : A x = c • x := Module.End.mem_eigenspace_iff.mp hxI
+  rw [← hA, hx]; simp
+
+end Irreducible
+
 variable [FiniteDimensional ℝ L]
 
-/-- Every invariant symmetric bilinear form on a finite-dimensional
-simple Lie algebra of compact type is a scalar multiple of a given
-invariant positive definite symmetric bilinear form. The positive form
-induces its usual real inner product, using the same algebraic structure. -/
+/-- The adjoint representation of a simple compact-type real Lie
+algebra is irreducible; the invariant-form uniqueness is real Schur. -/
 theorem invariant_symmetric_bilinForm_eq_smul_inner
     (G : LinearMap.BilinForm ℝ L)
     (hGsym : ∀ x y : L, G x y = G y x)
@@ -62,65 +127,8 @@ theorem invariant_symmetric_bilinForm_eq_smul_inner
     (hsym : ∀ x y : L, B x y = B y x)
     (hB : B.lieInvariant L) :
     ∃ c : ℝ, ∀ x y : L, B x y = c * G x y := by
-  change (∀ x y z : L, G ⁅x,y⁆ z = -G y ⁅x,z⁆) at hG
-  change (∀ x y z : L, B ⁅x,y⁆ z = -B y ⁅x,z⁆) at hB
   let : Nontrivial L := LieAlgebra.IsSimple.nontrivial ℝ L
-  have hnondeg : G.Nondegenerate := by
-    constructor
-    · intro x hx
-      by_contra h
-      exact (hGpos x h).ne' (hx x)
-    · intro x hx
-      by_contra h
-      exact (hGpos x h).ne' (hx x)
-  let A : Module.End ℝ L := (G.toDual hnondeg).symm.toLinearMap.comp B
-  have hA (x y : L) : G (A x) y = B x y :=
-    LinearMap.BilinForm.apply_toDual_symm_apply (hB := hnondeg) (B x) y
-  let cd : InnerProductSpace.Core ℝ L :=
-    { inner := fun x y ↦ G x y
-      conj_inner_symm := fun x y ↦ hGsym y x
-      re_inner_nonneg := by
-        intro x
-        change 0 ≤ G x x
-        by_cases hx : x = 0
-        · simp [hx]
-        · exact (hGpos x hx).le
-      add_left := by intro x y z; simp
-      smul_left := by intro x y r; simp
-      definite := by
-        intro x hx
-        by_contra h
-        exact (hGpos x h).ne' hx }
-  let : NormedAddCommGroup L := cd.toNormedAddCommGroup
-  let : InnerProductSpace ℝ L := InnerProductSpace.ofCore (inferInstance : PreInnerProductSpace.Core ℝ L)
-  have hInner (x y : L) : ⟪x, y⟫ = G x y := rfl
-  have hAsym : A.IsSymmetric := by
-    intro x y
-    rw [hInner, hInner, hA, hGsym x (A y), hA, hsym]
-  have hcomm (x y : L) : A ⁅x, y⁆ = ⁅x, A y⁆ := by
-    apply ext_inner_right ℝ
-    intro z
-    rw [hInner, hInner, hA, hB, hG, hA]
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, A.HasEigenvalue c :=
-    ⟨_, hAsym.hasEigenvalue_iSup_of_finiteDimensional⟩
-  let I : LieIdeal ℝ L :=
-    { toSubmodule := A.eigenspace c
-      lie_mem := by
-        intro x y hy
-        change ⁅x, y⁆ ∈ A.eigenspace c
-        rw [Module.End.mem_eigenspace_iff]
-        rw [hcomm, Module.End.mem_eigenspace_iff.mp hy, lie_smul] }
-  have hIne : I ≠ ⊥ := by
-    intro hi
-    apply Module.End.hasEigenvalue_iff.mp hc
-    have h := congrArg LieSubmodule.toSubmodule hi
-    simpa [I] using h
-  have hI : I = ⊤ := (LieAlgebra.IsSimple.eq_bot_or_eq_top I).resolve_left hIne
-  refine ⟨c, ?_⟩
-  intro x y
-  have hxI : x ∈ I := by rw [hI]; exact LieSubmodule.mem_top x
-  have hx : A x = c • x := Module.End.mem_eigenspace_iff.mp hxI
-  rw [← hA, hx]; simp
+  exact irreducible_invariant_symmetric_bilinForm_eq_smul G hGsym hGpos hG B hsym hB
 
 end TruthMines.Core.Algebra.Lie
 
