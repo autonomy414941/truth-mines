@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
@@ -2617,49 +2618,6 @@ private lemma sl2_sq_eq_trace_smul_sub_one {R : Type*} [CommRing R]
   · ring
   · linear_combination -hNdet
 
-private lemma padicInt_dvd_p_of_toZModEllLvl_zero {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    {x : ℤ_[ℓ]} (hx : toZModEllLvl ℓ 0 x = 0) :
-    (ℓ : ℤ_[ℓ]) ∣ x := by
-  have hker : x ∈ RingHom.ker (PadicInt.toZModPow 1 : ℤ_[ℓ] →+* ZMod (ℓ ^ 1)) := by
-    rw [RingHom.mem_ker]
-    have h0' : ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0)) (ZMod (ellLvl ℓ 0))
-        (PadicInt.toZModPow 1 x) = 0 := hx
-    have hinj : Function.Injective
-        (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0)) (ZMod (ellLvl ℓ 0))) := by
-      intro a b hab
-      have hback := congrArg
-        (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0).symm) (ZMod (ℓ ^ 1))) hab
-      simpa only [← RingHom.comp_apply, ZMod.castHom_comp, ZMod.castHom_self,
-        RingHom.id_apply] using hback
-    exact hinj (h0'.trans (map_zero _).symm)
-  rw [PadicInt.ker_toZModPow 1, pow_one, Ideal.mem_span_singleton] at hker
-  exact hker
-
-private lemma padicInt_isUnit_of_toZModEllLvl_ne_zero' {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    {x : ℤ_[ℓ]} (hx : toZModEllLvl ℓ 0 x ≠ 0) :
-    IsUnit x := by
-  by_contra hnu
-  apply hx
-  unfold toZModEllLvl
-  rw [RingHom.comp_apply]
-  have hmem1 : x ∈ RingHom.ker (PadicInt.toZModPow 1 : ℤ_[ℓ] →+* ZMod (ℓ ^ 1)) := by
-    rw [PadicInt.ker_toZModPow, pow_one, ← PadicInt.maximalIdeal_eq_span_p,
-      IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-    exact hnu
-  rw [RingHom.mem_ker] at hmem1
-  simp [hmem1]
-
-private lemma padicInt_norm_eq_one_of_isUnit {ℓ : ℕ} [Fact ℓ.Prime] {x : ℤ_[ℓ]}
-    (hx : IsUnit x) : ‖x‖ = 1 := by
-  obtain ⟨u, rfl⟩ := hx
-  have h1 : (1 : ℝ) = ‖(u : ℤ_[ℓ])‖ * ‖(↑u⁻¹ : ℤ_[ℓ])‖ := by
-    rw [← norm_mul, Units.mul_inv, norm_one]
-  have hle1 : ‖(u : ℤ_[ℓ])‖ ≤ 1 := PadicInt.norm_le_one _
-  have hle2 : ‖(↑u⁻¹ : ℤ_[ℓ])‖ ≤ 1 := PadicInt.norm_le_one _
-  have hprod_le : ‖(u : ℤ_[ℓ])‖ * ‖(↑u⁻¹ : ℤ_[ℓ])‖ ≤ ‖(u : ℤ_[ℓ])‖ :=
-    mul_le_of_le_one_right (norm_nonneg _) hle2
-  linarith
-
 private lemma padicInt_norm_natCast_eq_one_of_not_dvd {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
     {k : ℕ} (hnd : ¬ ℓ ∣ k) :
     ‖((k : ℕ) : ℤ_[ℓ])‖ = 1 := by
@@ -2667,7 +2625,7 @@ private lemma padicInt_norm_natCast_eq_one_of_not_dvd {ℓ : ℕ} [Fact ℓ.Prim
     unfold toZModEllLvl
     rw [RingHom.comp_apply, map_natCast, map_natCast]
     exact fun h0 ↦ hnd ((ZMod.natCast_eq_zero_iff k ℓ).mp h0)
-  exact padicInt_norm_eq_one_of_isUnit (padicInt_isUnit_of_toZModEllLvl_ne_zero' hmod)
+  exact PadicInt.isUnit_iff.mp (padicInt_isUnit_of_toZModEllLvl_ne_zero hmod)
 
 /-- **Pro-`ℓ` Hyperbolic `SL₂(ℤ_ℓ)` Non-Parabolic Power Theorem**:
 For any prime `ℓ ≥ 5` and any `M ∈ Mat₂(ℤ_ℓ)` with `M.det = 1`, `M.trace ≡ 2 (mod ℓ)`, and
@@ -2720,7 +2678,9 @@ private theorem padic_sl2_trace_pow_ne_two
     have hδ_mod0 : toZModEllLvl ℓ 0 δ = 0 := by
       dsimp [δ]; rw [map_sub, hNmod, map_ofNat, sub_self]
     have hδ_le_inv : ‖δ‖ ≤ (ℓ : ℝ)⁻¹ := by
-      obtain ⟨u, hu⟩ := padicInt_dvd_p_of_toZModEllLvl_zero hδ_mod0
+      have hd : (ℓ : ℤ_[ℓ]) ∣ δ := by
+        simpa only [Nat.zero_add, pow_one] using (toZModEllLvl_eq_zero_iff_dvd ℓ 0 δ).mp hδ_mod0
+      obtain ⟨u, hu⟩ := hd
       rw [hu, norm_mul, hnorm_ell]
       exact mul_le_of_le_one_right (inv_nonneg.mpr hℓ_pos_real.le) (PadicInt.norm_le_one u)
     -- 2-term formula `P k = k^2 * δ + δ^2 * traceRemQ2 δ k`:
@@ -4337,25 +4297,12 @@ theorem algebraicIndependent_realPeriod_pi_bsdRegulator_shortIntegral
     intro m
     dsimp -zeta only [Ω_poly, Ω, Ω_base]
     rw [map_pow, map_mul, MvPolynomial.aeval_C, map_ofNat, hY00_heis m]
-  have hpadic_one : padicTorsionMat Ψ_an hcompat_an 1 = 1 := by
-    apply Matrix.ext; intro a b
-    refine padicInt_ext_of_toZModEllLvl fun n ↦ ?_
-    have hm := congrFun (congrFun (padicTorsionMat_map_toZModEllLvl Ψ_an hcompat_an 1 n) a) b
-    rw [Matrix.map_apply] at hm
-    rw [hm, map_one, Units.val_one]
-    fin_cases a <;> fin_cases b <;> simp
+  have hpadic_one : padicTorsionMat Ψ_an hcompat_an 1 = 1 :=
+    padicTorsionMat_one Ψ_an hcompat_an
   have hpadic_mul : ∀ u v : GQ,
       padicTorsionMat Ψ_an hcompat_an (u * v) =
-        padicTorsionMat Ψ_an hcompat_an u * padicTorsionMat Ψ_an hcompat_an v := by
-    intro u v
-    apply Matrix.ext; intro a b
-    refine padicInt_ext_of_toZModEllLvl fun n ↦ ?_
-    have hmuv := congrFun (congrFun (padicTorsionMat_map_toZModEllLvl Ψ_an hcompat_an (u * v) n) a) b
-    have hmu := padicTorsionMat_map_toZModEllLvl Ψ_an hcompat_an u n
-    have hmv := padicTorsionMat_map_toZModEllLvl Ψ_an hcompat_an v n
-    rw [Matrix.map_apply] at hmuv
-    rw [hmuv, map_mul, Units.val_mul, ← hmu, ← hmv]
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
+        padicTorsionMat Ψ_an hcompat_an u * padicTorsionMat Ψ_an hcompat_an v :=
+    padicTorsionMat_mul Ψ_an hcompat_an
   let M_hyp : Matrix (Fin 2) (Fin 2) ℤ_[ℓ] := padicTorsionMat Ψ_an hcompat_an (σ_hyp : GQ)
   have hpadic_hyp_pow : ∀ k : ℕ,
       padicTorsionMat Ψ_an hcompat_an ((σ_hyp ^ k : GK K_gauss) : GQ) = M_hyp ^ k := by
@@ -4419,7 +4366,7 @@ theorem algebraicIndependent_realPeriod_pi_bsdRegulator_shortIntegral
         dsimp [v_m]; unfold toZModEllLvl
         rw [RingHom.comp_apply, map_natCast, map_natCast]
         exact fun h0 ↦ hv_not_dvd ((ZMod.natCast_eq_zero_iff (1 + ℓ * m) ℓ).mp h0)
-      obtain ⟨u_m, hu_m⟩ := padicInt_isUnit_of_toZModEllLvl_ne_zero' hv_mod
+      obtain ⟨u_m, hu_m⟩ := padicInt_isUnit_of_toZModEllLvl_ne_zero hv_mod
       obtain ⟨τ_m, hcyc_τ⟩ : ∃ τ_m : GQ, cycQ ℓ τ_m = u_m := @cycQ_surjective ℓ hℓ_fact u_m
       have hτ_pow_GK : τ_m ^ N_gauss ∈ GK K_gauss :=
         (GK K_gauss).normalCore_le ((GK K_gauss).normalCore.pow_index_mem τ_m)

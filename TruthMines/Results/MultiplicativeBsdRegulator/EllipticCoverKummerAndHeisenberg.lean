@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
@@ -1373,30 +1374,6 @@ theorem heisenberg4_center_pow {R : Type*} [CommRing R] (c : R) :
   | m + 1 => by
     rw [pow_succ, heisenberg4_center_pow c m, heisenberg4_mul]
     congr 1 <;> push_cast <;> ring
-
-/-- Canonical reduction ring homomorphism `ℤ_[ℓ] →+* ZMod (ellLvl ℓ n)` compatible with
-`PadicInt.toZModPow (n + 1)` and `ZHat.mod (ellLvl ℓ n)`. -/
-def toZModEllLvl (ℓ : ℕ) [Fact ℓ.Prime] (n : ℕ) : ℤ_[ℓ] →+* ZMod (ellLvl ℓ n) :=
-  (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ n)) (ZMod (ellLvl ℓ n))).comp
-    (PadicInt.toZModPow (n + 1))
-
-theorem toZModEllLvl_comp_proj (ℓ : ℕ) [hℓ : Fact ℓ.Prime] [NeZero ℓ] (n : ℕ) :
-    (toZModEllLvl ℓ n).comp (ZHat.proj ⟨ℓ, hℓ.out⟩) = ZHat.mod (ellLvl ℓ n) :=
-  ZHat.eq_mod (ellLvl ℓ n) _
-
-theorem padicInt_ext_of_toZModEllLvl {ℓ : ℕ} [Fact ℓ.Prime] {x y : ℤ_[ℓ]}
-    (h : ∀ n : ℕ, toZModEllLvl ℓ n x = toZModEllLvl ℓ n y) :
-    x = y := by
-  refine PadicInt.ext_of_toZModPow.mp fun k ↦ ?_
-  cases k with
-  | zero =>
-    have : Subsingleton (ZMod (ℓ ^ 0)) := by rw [pow_zero]; infer_instance
-    exact Subsingleton.elim _ _
-  | succ n =>
-    let ψ : ZMod (ellLvl ℓ n) →+* ZMod (ℓ ^ (n + 1)) :=
-      ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ n).symm) (ZMod (ℓ ^ (n + 1)))
-    have hn := congrArg ψ (h n)
-    simpa [toZModEllLvl, ψ] using hn
 
 namespace EllipticPeriodFrame
 
