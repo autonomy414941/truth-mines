@@ -1,13 +1,43 @@
-# Pentagonal projection areas: counterexample to Huh's Conjecture 1.7
+# An effective pentagonal projection-area inequality
 
 ## External target and mathematical delta
 
 June Huh, [*Volume polynomials*, arXiv:2601.13249v4](https://arxiv.org/abs/2601.13249v4),
 §1.2, Conjecture 1.7, asks whether the five four-coordinate Lorentzian tests suffice to
 realize ten numbers as the two-dimensional coordinate projection areas of a convex body in
-five dimensions. We prove a universal pentagonal inequality and exhibit an explicit positive
+five dimensions. The quantitative result here is a universal pentagonal inequality and an explicit positive
 off-diagonal integer matrix that meets all those spectral tests but violates the inequality
 strictly. The strict separation also excludes the topological closure of realizable matrices.
+The qualitative failure of the conjecture is already known; it is not claimed here as new.
+
+**Overlapping qualitative result.** C. Folkerts, [*Projection area matrices of rank at most three*](https://github.com/caiusdfolkerts/research/tree/main/projection_areas),
+Theorem 1.1 and Corollary 5.3, has established nonapproximation of positive rank-three
+matrices and an open family of counterexamples with strict quartet signatures in every
+dimension at least five. In the pinned public formalization
+[exists_open_nonrealizable_strict_quartets](https://github.com/caiusdfolkerts/research/blob/7ce3bbb734a342451cc1e990533e2cc63168a90e/projection_areas/source/main.lean#L867-L873),
+the four-coordinate tests are actual eigenvalue counts, the closure is the ordinary
+closure of the coordinate-area realization set, and the same file's
+mem_realization_of_compact_convex includes arbitrary nonempty compact convex subsets.
+This formally implies the qualitative second assertion below. The author reports
+Palomar record PALOMAR-2026-11-20-000004 v1; the linked formal statement was inspected,
+and an indexed registry summary corroborates the scope, although the registry page
+itself could not be retrieved. Folkerts's open-family proof chooses a sufficiently
+small perturbation by continuity and does not supply the all-convex-body constant
+13/5 at issue here.
+
+The quantitative distinction is important even relative to that stronger qualitative
+nonapproximation. To see the distinction, scale each coordinate positively so that
+all five diagonal-pentagon areas are one (the five scaling equations are invertible
+on an odd cycle). If t_i is the square root of a normalized cycle-edge area, the
+four-coordinate triangle inequalities give t_i t_{i+2} <= 1+t_{i+1}.
+For m=min_i t_i>1 and M=max_i t_i, this implies M <= 1/(m-1).
+Consequently if m approaches the golden ratio, all five edge areas approach its square.
+The corresponding positive circulant matrix has rank three, and Folkerts's rank-three
+nonapproximation theorem rules it out of the closure. Thus those results imply
+some strictly positive pentagonal gap by this compactness argument, but do not give
+a numerical size for it. Our explicit universal bound 13/5 and the intermediate
+actual three-coordinate width-normalized bound 13/10 are the mathematical delta.
+No claim of proving a previously unknown qualitative disproof is made.
 
 The closest published characterization in four dimensions is D. Huang, J. Huh,
 M. Michałek, B. Wang and S. Wang,
@@ -30,6 +60,16 @@ area matrices and separation of zonoids from general convex bodies using complet
 examples. Its abstract is a related but distinct scope: our obstruction applies to every
 convex body, without restricting to zonoids or replacing the tests in Conjecture 1.7 by global
 Lorentzianity. No universality or priority claim about zonoid classification is made.
+Jung's [odd-cycle rigidity report (v1.0.2)](https://www.transoperability.com/research/680/)
+studies the same invariant for Ptolemaic matrices and ellipsoids, and exhibits
+parallelotopes exceeding that subclass bound. The
+[cut-metric zonotope report (v1.0.0)](https://www.transoperability.com/research/685/)
+reports exact odd-cycle supremum 2 for zonotopes and counterexamples to an ordinary
+width-normalized triangle inequality for three-coordinate projections. These results
+do not assert the present 13/10 relaxed triangle bound for arbitrary convex bodies.
+Only the accessible public abstracts of these reports were examined; their linked
+full PDFs could not be retrieved. No all-convex-body 13/5 assertion was found in the
+checked public source statements or reports (29 December 2026).
 
 The comparison is to the cited versions and accessible public reports. The exact counterexample
 is not a consequence of the dimension-four test alone, since every such test is verified.
@@ -46,11 +86,12 @@ Lebesgue measure.
   q_{i,i+1}q_{i+2,i+4}\ \leq\ \frac{13}{5}\,q_{i,i+2}q_{i+1,i+4}.
   \]
   All indices are modulo five. The factor \(13/5\) is smaller than \((3+\sqrt5)/2\).
-- Claim.huh_conjecture_1_7_false (proved by huh_conjecture_1_7_false): the equivalence
+- **Known application.** Claim.huh_conjecture_1_7_false (proved by huh_conjecture_1_7_false): the equivalence
   stated in the conjecture is false. A hollow symmetric nonnegative matrix with all five
   four-coordinate tests lies outside even the closure of realizable matrices.
 
-The first assertion is the geometric separation theorem used to prove the second. The proof
+The first assertion is the quantitative theorem; the second records its known qualitative
+application via the specific integer matrix. It is not an additional novelty assertion. The proof
 works without smoothness or nonempty-interior assumptions beyond the actual conditions in
 the statement (in particular the counterexample rules out all ordinary convex bodies).
 The cube instance in Witness.lean witnesses strictly positive areas, and the same file
