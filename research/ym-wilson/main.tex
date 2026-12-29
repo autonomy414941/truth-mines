@@ -51,7 +51,10 @@ coupling, with explicit order $O_{N,m}(1+\beta+|\log\beta|)$ for bounded
 representation degree $m$. The argument combines a local construction of
 equivariant polynomials with a contraction for logarithms of charged traces
 on nested boxes. In particular all subsequential slopes of the full static
-energy agree within each $N$-ality class. We specify a one-sided implication
+energy agree within each $N$-ality class. With spatial volume sent to
+infinity first, the thermal decay rates obey $\gamma_{mk}\le m\gamma_k$
+without any clustering hypothesis, reducing a sufficient positivity test
+to one class of order $p$ per prime divisor $p$ of $N$. We specify a one-sided implication
 for renormalized rectangles, and test two published or posted arguments
 for continuum confinement. Positivity of the nonzero-class slopes in the
 weak-coupling continuum limit remains open.
@@ -113,7 +116,7 @@ This concerns a full static sector, as in a correlator of two Polyakov
 lines. A specified spatial connector in a contractible Wilson rectangle
 may have smaller spectral support. The direction needed for \emph{lower}
 bounds on its energy is favorable, as discussed in Section~\ref{sec:bridge}.
-The expected screening mechanism is familiar from \cite{AS,Gliozzi}.
+The expected screening mechanism is familiar from \cite{AS,Gliozzi,Cohen}.
 Our point is a uniform two-sided inequality for the Wilson measure, also
 when neither charge is screenable to the vacuum. We make no priority claim.
 
@@ -427,6 +430,8 @@ follows from $Z_{(\lambda,\lambda^*)}/Z_{\id}\le d_\lambda^2$ at each $T$.
 Dividing by $R$ proves the remaining assertions.
 \end{proof}
 
+\input{power}
+
 \section{What transfers to a renormalized rectangle}\label{sec:bridge}
 
 Here is a one-sided consequence that does not require a thin spatial
@@ -544,14 +549,51 @@ inner limit for $X>0$ exists already by concavity and the linear lower
 bound, and the additive $M_0$ term in its slope vanishes on division by $x$.
 \end{proof}
 
+\subsection{A limsup bound and a smaller set of charge tests}
+
+Write $\sigma^{\rm lat}_{a,\lambda}=\inf_{n,t\ge1} A_a(n,t)/(nt)$.
+For the existence of the joint and iterated continuum rates in
+Proposition~\ref{prop:bridge} one can omit \eqref{eq:IR} entirely.
+Use the same proof with zero lower bound to obtain a finite common
+rate $\tau_\lambda\ge0$. In fact,
+\begin{equation}\label{eq:limsup}
+ \tau_\lambda\ge\limsup_{a\downarrow0}\sigma^{\rm lat}_{a,\lambda}/a^2 .
+\end{equation}
+For integer increments $i,j\ge0$, apply the two anchor bounds to go
+from $(p_a,q_a)$ to $(p_a,q_a+j)$ and then to $(p_a+i,q_a+j)$.
+This gives
+\[
+ \sigma^{\rm lat}_{a,\lambda}\,ij\le
+ A_a(p_a+i,q_a+j)-A_a(p_a,q_a)
+        -d_ai-e_aj+M_0a(i+j).
+\]
+Taking $ai,aj\to X>0$ gives an upper bound $B(X,X)/X^2$ on the limsup,
+which is therefore finite. Send $X\to\infty$ to obtain \eqref{eq:limsup}.
+In particular a positive bound only along a subsequence can suffice.
+The companion formal proof establishes precisely this implication for
+the fundamental representation of actual even periodic limits.
+
+For the spatial-first states of Section~\ref{sec:prime} take, for each
+$a$, the corresponding $g_{p,a}$ along the same sequence of time periods as
+the Wilson limit. Lemma~\ref{lem:nonvan} and \eqref{eq:prime} now give
+\begin{equation}\label{eq:target}
+ \boxed{\displaystyle
+ \tau_\lambda\ \ge\ \frac1m \limsup_{a\downarrow0}g_{p,a}/a^2
+ \quad\text{whenever}\quad m\cen(\lambda)=\pm N/p \pmod N .}
+\end{equation}
+Here the limits and the two anchors for $\lambda$ remain hypotheses.
+At different primes the favorable subsequences need not coincide.
+For example, for $N=6$ the classes $3$ and $2$ suffice. For $N=2,3$
+one can use just the fundamental class, allowing conjugation.
+This is a one-sided implication. At no stage did we identify a thin
+connector with the lowest state in its full sector.
+
 The two substantive physical inputs remain. One needs control of
 renormalized extended observables, including \eqref{eq:anchor}, and a
-weak-coupling lower bound such as \eqref{eq:IR}, for at least one source
-in each nonzero class up to conjugation. Complex conjugation gives the
-same pair energy by conjugating the transfer and the source spaces.
-The comparison alone gives no strictly positive $s_a$.
-A finite change of subtraction proportional to perimeter or to the four
-corner contributions cannot change the limiting coefficient.
+weak-coupling lower bound in \eqref{eq:IR} or \eqref{eq:target}.
+Neither comparison generates a positive lower bound. A finite change
+of subtraction proportional to perimeter or to the four corner
+contributions cannot change the limiting coefficient.
 
 \section{Checks against proposed shortcuts}\label{sec:checks}
 
@@ -624,6 +666,11 @@ positive transfer matrix for Euclidean lattice gauge theories},
 \bibitem{OS} K.~Osterwalder and E.~Seiler, \emph{Gauge field theories
 on a lattice}, \href{https://doi.org/10.1016/0003-4916(78)90039-8}{Ann.
 Phys. 110 (1978), 440--471}.
+\bibitem{TY} E.~T.~Tomboulis and L.~G.~Yaffe, \emph{Finite temperature
+SU(2) lattice gauge theory}, \href{https://doi.org/10.1007/BF01206134}{Commun.
+Math. Phys. 100 (1985), 313--341}, Appendix I.B.
+\bibitem{Cohen} T.~D.~Cohen, \emph{Center symmetry and area laws},
+\href{https://arxiv.org/abs/1407.4128}{arXiv:1407.4128} (2014).
 \bibitem{Bachas} C.~Bachas, \emph{Concavity of the quarkonium potential},
 \href{https://doi.org/10.1103/PhysRevD.33.2723}{Phys. Rev. D 33 (1986), 2723--2725}.
 \bibitem{FS} M.~Faizal and A.~Shabir, \emph{Reflection-positive construction

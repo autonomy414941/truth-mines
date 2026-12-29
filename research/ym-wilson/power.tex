@@ -1,0 +1,330 @@
+\section{Spatial decay at fixed time period}\label{sec:thermal}
+
+We now keep $T$ fixed and take a common subsequential weak limit as all
+three spatial periods grow. The order of limits here matters. We will
+eventually send $T$ to infinity \emph{after} this spatial limit, separately
+from the vacuum-first argument in Section~\ref{sec:bridge}.
+Existence of a subsequence follows from compactness of the countable
+product after periodic lifting. Fix the direction of the first spatial
+axis and write $r$ for separation along it. For any finite transverse array
+$\eta$ of irreducibles, put
+\[
+ A_\eta=\prod_{v}\chi_{\eta_v}(P_v),\qquad
+ G_\eta(r)=\langle A_\eta(0)\overline{A_\eta(r)}\rangle,\qquad
+ k=\sum_v\cen(\eta_v).
+\]
+Here the product is on a spatial hyperplane, the arguments indicate its
+first spatial coordinate, and the time direction is still a circle.
+For a single source $\lambda$ use $G_\lambda$.
+
+\begin{theorem}[Power bound]\label{thm:power}
+The following limits exist and depend on $\eta$ only through $k$:
+\[
+ \gamma_k(T)=\lim_{r\to\infty}\frac{-\log G_\eta(r)}{Tr}\ \ge 0,\qquad
+ \gamma_0(T)=0,\qquad \gamma_{-k}(T)=\gamma_k(T).
+\]
+For every positive integer $m$,
+\begin{equation}\label{eq:power}
+ \gamma_{mk}(T)\le m\gamma_k(T).
+\end{equation}
+There is no spatial clustering or uniqueness hypothesis. All comparisons
+are in the same limit state.
+\end{theorem}
+
+\subsection{The rate for a fixed transverse pattern}
+For $r>0$ the finite-volume correlation is a source trace divided by the
+vacuum trace. Theorem~\ref{thm:main} gives a strictly positive lower bound
+at each fixed $r$ uniformly in the volume, by comparison to the vacuum
+inside a connected set joining the sites. At $r=0$ the correlation is
+at least one by decomposing $\eta_v\otimes\eta_v^*$ at the coincident
+sites, keeping the trivial summand at each site and using nonnegativity
+of the remaining source traces. Always $G_\eta(r)\le\prod_v d_{\eta_v}^2$.
+
+Taking the first spatial direction as the transfer direction gives
+log convexity in $r$. Explicitly, write $S$ for the unprojected symmetric
+transfer on a hyperplane and $P$ for its Gauss projection, which commutes
+with $S$ and $A_\eta$. In a box of longitudinal period $L_1$ the numerator
+is $\tr(A_\eta S^r A_\eta^* S^{L_1-r}P)$. In an eigenbasis on the projected
+space it is a sum of exponentials in $r$ with coefficients
+$|\langle i|A_\eta|j\rangle|^2$ and factors
+$\lambda_j^r\lambda_i^{L_1-r}$. Cauchy--Schwarz gives the assertion up
+to either endpoint, hence in the limit. Therefore $-\log G_\eta$ is concave
+and bounded below. Its increments decrease to a nonnegative limit, equal
+to its slope at infinity. Two fixed arrays of the same total class can be
+interchanged at either end inside a transverse connected set of fixed size.
+The intermediate full arrays are neutral, so \eqref{eq:local} proves that
+the slopes agree. Comparison to the empty array proves $\gamma_0=0$.
+Conjugation gives the symmetry. In particular
+\begin{equation}\label{eq:pattern}
+ G_\eta(r)\le G_\eta(0)\,e^{-Tr\gamma_k(T)}
+             \le\Big(\prod_v d_{\eta_v}^2\Big)e^{-Tr\gamma_k(T)}.
+\end{equation}
+The final prefactor is independent of the diameter of the pattern.
+This is the reason for taking the long-distance slope \emph{before}
+varying the separation between parallel copies.
+
+\subsection{Moving finitely many insertions to the middle}
+We give the approximation argument explicitly. Its constants need not
+be uniform in the insertion length, precision, or $T$.
+The unprojected $S$ is $M^{1/2} K_{\varnothing}M^{1/2}$ on the transverse
+slice (including the time circle). Work on the scalar slice space, leaving
+the single common projector $P$ on the complementary arc of the trace.
+An operator is local here if it is the tensor product of an operator on
+a fixed finite set of slice links with the identity on the rest.
+
+\begin{lemma}\label{lem:mid}
+Let $A_i$ be transverse translates of a fixed bounded continuous local
+multiplication, let $l,m\ge1$ be integers, and let $\delta>0$. There
+exist local bounded operators $B_i$ on translates of a fixed enlargement,
+with norms bounded independently of the periods and of the number of
+translates, such that, for any set $D_0$ of at most $m$ sufficiently
+separated translates,
+\begin{equation}\label{eq:move}
+ \left|\left[(\prod_{i\in D_0} A_i)S^l-
+                  S^l(\prod_{i\in D_0} B_i)\right](u,v)\right|
+       \le\delta\, S^l(u,v).
+\end{equation}
+All kernels here are unprojected. The enlargements for the separated
+translates are disjoint.
+\end{lemma}
+
+\begin{proof}
+Move the multiplications to the right factor by factor in the alternating
+product for $S^l$. Before a convolution, an operator on a finite patch
+has a continuous kernel in the integrated local variables and may be
+diagonal in other local variables with continuous dependence on them.
+This class includes multiplication. Passage through a multiplication $W$
+by spatial weights is exact, replacing $C$ by $W^{-1}CW$. In the kernel
+the multiplying ratio cancels every plaquette factor off the integrated
+variables. Only finitely many neighboring links are added as diagonal
+variables. The ratio is bounded above and below by constants depending on
+this finite set and $\beta$. For disjoint enlarged neighborhoods the
+conjugation splits into the separate conjugations.
+
+At a convolution layer take the entire current patch $F$, including
+diagonal variables, and let $K_F$ be the product convolution there.
+$C K_F$ has a continuous kernel on the compact pair of patch configuration
+spaces. Given any $\xi>0$, choose an integral operator $B$ on $F$ with
+continuous kernel such that
+\[
+ |(C K_F-K_F B)(u,v)|\le\xi K_F(u,v).
+\]
+Indeed $K_F$ has strictly positive minimum as a kernel. Finite sums of
+products of matrix coefficients in $u$ and continuous functions in $v$
+approximate the target kernel uniformly by Stone--Weierstrass.
+Each such sum is in the range of left composition by $K_F$, by dividing
+the finitely many coefficients by the nonzero Fourier multipliers from
+Lemma~\ref{lem:cost}. This argument needs no bounded inverse on the full
+Hilbert space. The resulting operator is bounded and remains local.
+
+The error bound holds simultaneously for the products. At one convolution
+step let $D_1$ bound $|C K_F|/K_F$ for the current one-patch operator.
+For $j\le m$ disjoint patches, factoring the product convolution and
+telescoping gives error at most $j\xi(D_1+\xi)^{j-1}$ times the positive
+kernel of the full layer. Choose $\xi$ to make this at most $\delta/l$.
+The choice may use all previously constructed operators, and is made
+before the next step. In the telescoping difference of the successive
+full expressions the one-layer error is multiplied on both sides by
+the original positive layer factors. The resulting bound is therefore
+$(\delta/l) S^l$ per convolution, proving \eqref{eq:move}. The supports
+grow only through incident local plaquettes. For fixed $l,T$ the construction
+is independent of the transverse periods once those periods are large
+enough to contain the enlarged patches.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:power}]
+Let $A_i=\chi_\lambda(P_i)$ with $\cen(\lambda)=k$, and fix $r=2l$,
+$m,T$. Choose $K_0\ge m$ separated columns as in Lemma~\ref{lem:mid}
+at precision $\delta\in(0,1)$. Write $A_D=\prod_{i\in D} A_i$,
+$B_D=\prod_{i\in D} B_i$ for $|D|\le m$. The kernel
+$A_D S^{2l} A_D^*$ equals $(A_D S^l)(A_D S^l)^*$. Thus its difference
+from $S^l B_D B_D^* S^l$ is bounded pointwise in modulus by
+\[
+ \Delta S^{2l},\qquad \Delta=\delta(2d_\lambda^m+\delta).
+\]
+This follows by composing the two kernels in \eqref{eq:move} and using
+$|A_D|\le d_\lambda^m$. For $L_1>2l$ the closing kernel
+$S^{L_1-2l}P$ is pointwise nonnegative, being a Haar average of a positive
+kernel. In the finite box the correlation hence differs by at most $\Delta$
+from
+\[
+ \omega\Big(\prod_{i\in D} Q_i\Big),\qquad
+ Q_i=B_iB_i^*,\qquad
+ \omega(C)=\frac{\tr(S^{L_1}P C)}{\tr(S^{L_1}P)}.
+\]
+Here cyclicity, commutation of $P$ with $S$, and disjoint local supports
+were used. The $B_i$ need not respect the projection. The functional
+$\omega$ is a positive state and the $Q_i$ are commuting positive operators.
+
+Let $Q=K_0^{-1}\sum_i Q_i$. Jensen for its spectral measure gives
+$\omega(Q)^m\le\omega(Q^m)$. In the expansion of the latter, repeated
+indices have total weight at most $\binom m2/K_0$. Their contribution
+is bounded by this fraction times $\max_i\|Q_i\|^m$. The remaining terms
+are bounded by their respective finite-volume correlations plus $\Delta$.
+The one-column estimate gives $\omega(Q)\ge G_{\lambda,L}(r)-\Delta$.
+First let the spatial periods tend to infinity, with this finite list
+of positions fixed, and use \eqref{eq:pattern} for every distinct tuple.
+This yields
+\[
+ \big(G_\lambda(r)-\Delta\big)_+^m
+ \le d_\lambda^{2m}e^{-Tr\gamma_{mk}(T)}
+       +\Delta+\binom m2\,\frac{\sup_i\|Q_i\|^m}{K_0}.
+\]
+Let $K_0\to\infty$ at fixed $\delta$, then $\delta\downarrow0$. Take
+negative logarithms, divide by $Tr$ and send even $r$ to infinity. This
+proves \eqref{eq:power}. In particular no factorization of a mixture of
+phases was assumed.
+\end{proof}
+
+\subsection{All local probes in the same class}\label{sec:probe}
+The rate also determines the lower edge seen by arbitrary local slice
+observables with that center charge. A center operation multiplies all
+time links in one temporal layer of the spatial hyperplane by
+$\exp(2\pi i/N)$. For gauge-invariant observables the choice of layer
+is immaterial, since two choices differ by a vertex gauge transformation
+on the intervening strip.
+
+\begin{proposition}\label{prop:all}
+Let $A$ be a continuous gauge-invariant function of finitely many links
+of the slice perpendicular to the first spatial axis, transforming by
+the $k$-th power of the center phase. In the spatial limit above,
+\[
+ 0\le\langle A(0)\overline{A(r)}\rangle
+ \le \langle |A|^2\rangle\,e^{-Tr\gamma_k(T)}\qquad(r\ge0).
+\]
+The exponent is optimal for this family of observables.
+\end{proposition}
+\begin{proof}
+First take an invariant polynomial in link entries and conjugates. At
+each time step expand its dependence on the time links in matrix
+coefficients of irreducibles. The expansion is finite by tensor product
+decomposition. On the time links of each layer every surviving term
+has total class $k$ by the center transformation on that layer.
+Coefficients in the other links are finite sums of products of continuous
+functions of individual spatial slices. The conjugate polynomial at
+distance $r$ has class $-k$ in every layer. Thus in each product term the
+vertical labels give a sequence of neutral source arrays $\rho(j)$,
+$0\le j<T$, supported at the two ends, of bounded degrees independent
+of $r$ and the volume.
+
+For clarity, the open matrix indices cause no positivity assertion
+about a single term. A matrix entry on each temporal link amounts to
+one specified matrix element in the source factors of the gauge
+projection for that step. With the source indices fixed at successive
+steps, the scalar spatial-slice integrals are traces of products of the
+$T$ operators
+\[
+ S_{\rho(j)}=\Pi_{\rho(j)}
+ (M^{1/2} K_\varnothing M^{1/2}\otimes 1)\Pi_{\rho(j)}
+\]
+on the full spaces, with bounded maps between them. Here $\Pi_{\rho(j)}$
+is the joint Haar projector in the original time direction. This follows
+by integrating the time links explicitly, as in \eqref{eq:transfer},
+without summing over the source indices. Each intervening map multiplies
+by a bounded spatial coefficient and tensors with a matrix unit from the
+incoming source space to the outgoing one. The normalization
+$z^{|\E|T}$ cancels. Schatten H\"older for the $T$ positive factors and
+the intervening bounded maps bounds the modulus of a term after vacuum
+normalization by
+\[
+ C_A \prod_{j=0}^{T-1}\left(\frac{Z_{\rho(j)}(T)}{Z_{\id}(T)}\right)^{1/T}.
+\]
+The factors on the right have the indicated \emph{time-independent}
+source array repeated for $T$ steps. For any one-column representative
+of $k$, Theorem~\ref{thm:main} compares each factor inside parentheses
+to $G_{\lambda,L}(r)$ up to a fixed multiple, by changing each end in
+a finite connected transverse set. The multiple may depend on $T,A,\beta$
+but is independent of $r$ and the spatial periods. Summing the finitely
+many terms and taking the spatial limit bounds the correlation by
+$C G_\lambda(r)$ for $r\ge1$.
+
+As above, the correlation sequence is nonnegative and log convex by
+transfer in the separation direction. If it vanishes at one positive
+length, log convexity forces it to vanish at every positive length.
+Otherwise its asymptotic log decay rate is at least $T\gamma_k(T)$, so
+its value at zero times this exponential bounds it at every length.
+Finally approximate $A$ uniformly by link polynomials and project by
+vertex gauge averaging and center Fourier projection. These operations
+are contractions in supremum norm, preserve finite polynomial expansions,
+and fix $A$ in the stated sector. The prefactor is now the actual
+zero-length correlation, so the bound passes to the limit.
+A single character achieves the claimed asymptotic exponent.
+\end{proof}
+
+\subsection{From prime orders to all thin rectangles}\label{sec:prime}
+
+For any normalized $\lambda$ rectangle of spatial extent $r$ in the first
+direction and temporal extent $0<t<T$, the finite-volume trace obeys
+\begin{equation}\label{eq:Holder}
+ |W_{\lambda,L,T}(r,t)|\le G_{\lambda,L}(r)^{t/T}.
+\end{equation}
+Indeed the numerator is the trace of the product of the vacuum transfer
+to power $T-t$, the adjoint open-transporter multiplication, the pair
+transfer to power $t$, and the open-transporter multiplication.
+The last map has norm one in the normalization used for \eqref{eq:wil}.
+H\"older with exponents $T/(T-t)$ and $T/t$ gives \eqref{eq:Holder}
+after dividing by the vacuum trace. This is a charged trace comparison
+of the kind in \cite{TY}. It uses no estimate on the overlap with a
+specified eigenstate.
+
+For each prime $p\mid N$ choose just the class $N/p$. If $k\ne0$ in
+$\Z/N\Z$, its cyclic subgroup has an order divisible by some $p\mid N$.
+Thus there is an $m\in\{1,\ldots,N-1\}$ with $mk=N/p$.
+For any such choice, \eqref{eq:pattern}, \eqref{eq:power}, and
+\eqref{eq:Holder} imply in the spatial limit
+\begin{equation}\label{eq:prime}
+ |W_{\lambda,T}(r,t)|\le d_\lambda^{2t/T}
+      \exp[-rt\,\gamma_{N/p}(T)/m],\qquad \cen(\lambda)=k .
+\end{equation}
+One may also target $-N/p$ by conjugation. Neither general subadditivity
+between unlike charges nor exact equality for the thin-connector
+spectrum is used.
+
+Pass along a common subsequence $T\to\infty$ on which all fixed
+rectangles converge. Write
+$g_p=\limsup_{T\to\infty}\gamma_{N/p}(T)$ along that subsequence.
+The rates are bounded by Theorem~\ref{thm:main} at fixed $\beta$.
+Every limiting rectangle therefore has modulus at most
+$\exp[-rt\,g_p/m]$. A diagonal approximation by periodic boxes gives
+a zero-temperature periodic limit, with all periods even if the sequences
+were so chosen. Each fixed rectangle is taken to the limit before taking
+any large-area slope. The corresponding lattice string tension, whenever
+defined by a positive log-convex family, is at least $g_p/m$.
+At prime $N$ only one nontrivial test class is required. At general $N$
+one still needs a lower bound in each tested prime-order sector.
+
+\begin{lemma}[Nonvanishing in arbitrary irreducibles]\label{lem:nonvan}
+In an ordinary periodic limit with all periods tending to infinity, let
+$W_\lambda(r,t)$ denote the normalized character mean of the rectangle.
+Then $0<W_\lambda(r,t)\le1$ and $-\log W_\lambda$ is separately concave.
+The asymptotic lattice rate exists jointly and by either iterated limit.
+\end{lemma}
+\begin{proof}
+For finite periods the same two-transfer trace as in \eqref{eq:Holder}
+is a sum of squared moduli of matrix elements of the open multiplier
+times $\lambda_i^{T-t}\lambda_j^t$ for nonnegative eigenvalues on the
+respective spaces. Hence the means are nonnegative and log convex in $t$
+by Cauchy--Schwarz, including $t=0$ where the mean is one. Swap the
+coordinate axes (conjugating the character if necessary) to get the
+other direction. These properties pass to the limit.
+
+For a uniform positive starting value, remove just the weight of the
+selected temporal plaquette $p$. In this modified law every character
+$\chi_\xi(U_p)$ has nonnegative mean. Indeed at one time step the
+kinetic convolution on the corresponding spatial link now has kernel
+$\chi_\xi(u_e (u'_e)^{-1})$ before gauge averaging. This is a positive
+operator by Schur orthogonality, as are the other link factors. With
+the spatial half weights and the Gauss projection this step remains
+positive. Its trace against the other steps, a power of the usual positive
+transfer, is nonnegative. Reversing the plaquette replaces $\xi$ by its
+dual and has the same property. In the product $\chi_\lambda w$ all
+character coefficients are nonnegative by fusion, and the coefficient
+of the trivial character is $d_\lambda z q_\lambda$. The expansion is
+absolutely uniform by Lemma~\ref{lem:cost}. Since $w\le1$, restoring the
+weight proves $W_\lambda(1,1)\ge z q_\lambda>0$.
+Successive log convexity in the two directions gives
+$W_\lambda(r,t)\ge W_\lambda(1,1)^{rt}$ (first propagate strict positivity
+and then use the decreasing log cost per unit length). Unitarity gives the
+upper bound. The joint limit is the infimum of the cost per area because
+these quotients decrease separately from the unit values on the axes.
+\end{proof}
