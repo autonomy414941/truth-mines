@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.PeriodReconstruction.Statement
 import TruthMines.Results.PeriodReconstruction.JetCube
-import TruthMines.Results.PeriodReconstruction.Weight
+import TruthMines.Results.PeriodReconstruction.Minimal
+import TruthMines.Results.PeriodReconstruction.Assemble
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-! Combine the residue identity with Euler's identity and the two determinant bounds. -/
@@ -67,9 +68,20 @@ private theorem conclude [DecidableEq σ] [CharZero K]
 
 public theorem jacobianClass : Claim.jacobianClass := jacobian_nonzero
 
-public theorem periodSquare : Claim.periodSquare := by
-  intro σ K _ _ _ N d F φ ψ I g e hd hr hF h h' ha hi he hg hgrad red hc
-  classical
+private theorem rigidity [CharZero K] [DecidableEq σ]
+    (N d : ℕ) (F : MvPolynomial σ K) (φ ψ : MvPolynomial σ K →ₗ[K] K)
+    (I : Ideal (MvPolynomial σ K)) (g : σ → MvPolynomial σ K) (e : σ → ℕ)
+    (hd : 0 < d) (hr : 2 * (N + Fintype.card σ) ≤ Fintype.card σ * d)
+    (hF : F.IsHomogeneous d) (h : AtDegree φ N) (h' : AtDegree ψ (N+d))
+    (ha : Apolar I φ) (hi : I = Ideal.span (Set.range g))
+    (he : ∀ i, 0 < e i) (hg : ∀ i, (g i).IsHomogeneous (e i))
+    (hgrad : ∀ k, pderiv k F ∈ I)
+    (red : ∀ k (P : MvPolynomial σ K), ψ (pderiv k F * P) = φ (pderiv k P))
+    (hc : ∀ P ∈ I ^ 3, ψ P = 0) :
+    2 * (N + Fintype.card σ) = Fintype.card σ * d ∧ F ∈ I ^ 2 ∧
+    2 * (∑ i, e i) = Fintype.card σ * d ∧ (∃ τ : Equiv.Perm σ,
+      ∀ i, d ≤ e (τ i) + e i) ∧
+    (∀ D : Matrix σ σ (MvPolynomial σ K), D *ᵥ g = (fun k => pderiv k F) → D.det ≠ 0) := by
   have hm (i : σ) : g i ∈ I := by rw [hi]; exact Ideal.mem_span_range_self
   have hp (i : σ) : (X i : MvPolynomial σ K) ^ (N+1) ∈ I :=
     (ha _).mpr (h.high_left (isHomogeneous_X_pow i (N+1)) (by omega))
@@ -99,11 +111,40 @@ public theorem periodSquare : Claim.periodSquare := by
     change f (jac g).det = 0
     rw [RingHom.map_det, ← hma, ← RingHom.map_det, det_mul, hz, zero_mul, map_zero]
   have hw' := weight e H hb hr hw hn
-  exact ⟨hw'.1, conclude e g F hd hF hm hg H A hw'.2 hb' hf⟩
+  refine ⟨hw'.1, conclude e g F hd hF hm hg H A hw'.2.1 hb' hf,
+    hw'.2.2.1, hw'.2.2.2, ?_⟩
+  intro D hD hz
+  have hu := factor g H Dᵀ F ha hm hrp (fun k => congrFun hD k) red
+  have hma : f.mapMatrix (H*Dᵀ) = f.mapMatrix (jac g) := Matrix.ext hu
+  apply hj
+  apply Ideal.Quotient.eq_zero_iff_mem.mp
+  change f (jac g).det = 0
+  rw [RingHom.map_det, ← hma, ← RingHom.map_det, det_mul, det_transpose, hz,
+    mul_zero, map_zero]
+
+public theorem periodSquare : Claim.periodSquare := by
+  intro σ K _ _ _ N d F φ ψ I g e hd hr hF h h' ha hi he hg hgrad red hc
+  classical
+  have hv := rigidity N d F φ ψ I g e hd hr hF h h' ha hi he hg hgrad red hc
+  exact ⟨hv.1,hv.2.1⟩
 
 public theorem jetSquare : Claim.jetSquare := by
   intro σ K _ _ _ N d F φ ψ I g e hd hb hr hF h h' ha hi he hg hgrad red hp hj
   exact periodSquare N d F φ ψ I g e (by omega) hr hF h h' ha hi he hg hgrad red
+    (jetCube F g e hd hb hF h' ha hi he hg hgrad red hp hj)
+
+public theorem reconstruction : Claim.reconstruction := by
+  intro σ K _ _ _ _ N d r F φ ψ I g e hcard hd hr hF h h' ha hi he hg hgrad red hc
+  classical
+  obtain ⟨hnum,hs,heq,⟨τ,ht⟩,hfull⟩ :=
+    rigidity N d F φ ψ I g e (by omega) hr hF h h' ha hi he hg hgrad red hc
+  obtain ⟨a,u,v,hu,hv⟩ := assemble g e I d r hcard hd he hg hi τ ht F hF hs
+  rw [hi] at hu ⊢
+  exact ⟨hnum, recover g e F d r hcard heq hg hfull a u v hu hv⟩
+
+public theorem jetReconstruction : Claim.jetReconstruction := by
+  intro σ K _ _ _ _ N d r F φ ψ I g e hcard hd hb hr hF h h' ha hi he hg hgrad red hp hj
+  exact reconstruction N d r F φ ψ I g e hcard hd hr hF h h' ha hi he hg hgrad red
     (jetCube F g e hd hb hF h' ha hi he hg hgrad red hp hj)
 
 end TruthMines.Results.PeriodReconstruction

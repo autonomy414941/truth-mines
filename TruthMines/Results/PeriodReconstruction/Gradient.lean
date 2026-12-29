@@ -41,7 +41,7 @@ private theorem coefficient {n : ℕ} {g : MvPolynomial σ K} (hg : g.IsHomogene
 
 variable [Fintype σ]
 
-private theorem equations {g : σ → MvPolynomial σ K} {e : σ → ℕ} (hg : ∀ i, (g i).IsHomogeneous (e i))
+theorem equations {g : σ → MvPolynomial σ K} {e : σ → ℕ} (hg : ∀ i, (g i).IsHomogeneous (e i))
     {m : ℕ} {u : MvPolynomial σ K} (hu : u.IsHomogeneous m) (hm : u ∈ Ideal.span (Set.range g)) :
     ∃ b : σ → MvPolynomial σ K, (∑ i, b i * g i) = u ∧
       ∀ i, (m < e i → b i = 0) ∧ (m = e i → ∃ c : K, b i = C c) := by

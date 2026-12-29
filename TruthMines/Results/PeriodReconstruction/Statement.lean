@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -39,6 +40,14 @@ def Apolar (I : Ideal (MvPolynomial σ K)) (φ : MvPolynomial σ K →ₗ[K] K) 
 /-- Entry (i,k) is the k-th partial of the i-th equation. -/
 noncomputable def jac (g : σ → MvPolynomial σ K) : Matrix σ σ (MvPolynomial σ K) :=
   Matrix.of fun i k => pderiv k (g i)
+
+/-- A homogeneous presentation with positive complementary degrees.
+All factors together are required to generate the original ideal. -/
+def Paired (F : MvPolynomial σ K) (I : Ideal (MvPolynomial σ K)) (d r : ℕ) : Prop :=
+  ∃ (a : Fin r → ℕ) (u v : Fin r → MvPolynomial σ K),
+    (∀ i, 0 < a i ∧ a i < d ∧ (u i).IsHomogeneous (a i) ∧
+      (v i).IsHomogeneous (d-a i)) ∧
+    (∑ i, u i * v i) = F ∧ I = Ideal.span (Set.range u ∪ Set.range v)
 
 /-- A homogeneous system of parameters has nonzero Jacobian class.
 The power containment is the elementwise form of origin support. -/
@@ -86,5 +95,40 @@ def Claim.jetSquare : Prop :=
         ∀ R : MvPolynomial σ K, R.IsHomogeneous (N-d) →
           ψ (P^2 * R) = 2 * φ (Q * R)) →
     2 * (N + Fintype.card σ) = Fintype.card σ * d ∧ F ∈ I ^ 2
+
+/-- In even embedding dimension the two periods recover a complete
+paired presentation. No nonsingularity assumption on F is needed here. -/
+def Claim.reconstruction : Prop :=
+  ∀ {σ K : Type*} [Fintype σ] [Field K] [CharZero K] [IsAlgClosed K]
+    (N d r : ℕ) (F : MvPolynomial σ K)
+    (φ ψ : MvPolynomial σ K →ₗ[K] K)
+    (I : Ideal (MvPolynomial σ K)) (g : σ → MvPolynomial σ K) (e : σ → ℕ),
+    Fintype.card σ = r+r → 2 ≤ d → 2 * (N + Fintype.card σ) ≤ Fintype.card σ * d →
+    F.IsHomogeneous d → AtDegree φ N → AtDegree ψ (N+d) → Apolar I φ →
+    I = Ideal.span (Set.range g) →
+    (∀ i, 0 < e i) → (∀ i, (g i).IsHomogeneous (e i)) →
+    (∀ k, pderiv k F ∈ I) →
+    (∀ k (P : MvPolynomial σ K), ψ (pderiv k F * P) = φ (pderiv k P)) →
+    (∀ P ∈ I ^ 3, ψ P = 0) →
+    2 * (N + Fintype.card σ) = Fintype.card σ * d ∧ Paired F I d r
+
+/-- Recovery from second-order lifts, with the gradient condition. -/
+def Claim.jetReconstruction : Prop :=
+  ∀ {σ K : Type*} [Fintype σ] [Field K] [CharZero K] [IsAlgClosed K]
+    (N d r : ℕ) (F : MvPolynomial σ K)
+    (φ ψ : MvPolynomial σ K →ₗ[K] K)
+    (I : Ideal (MvPolynomial σ K)) (g : σ → MvPolynomial σ K) (e : σ → ℕ),
+    Fintype.card σ = r+r → 2 ≤ d → 2 * d ≤ N + 2 → 2 * (N + Fintype.card σ) ≤ Fintype.card σ * d →
+    F.IsHomogeneous d → AtDegree φ N → AtDegree ψ (N+d) → Apolar I φ →
+    I = Ideal.span (Set.range g) →
+    (∀ i, 0 < e i) → (∀ i, (g i).IsHomogeneous (e i)) →
+    (∀ k, pderiv k F ∈ I) →
+    (∀ k (P : MvPolynomial σ K), ψ (pderiv k F * P) = φ (pderiv k P)) →
+    (∃ L : ℕ, ∀ i, X i ^ (L+1) ∈ Ideal.span (Set.range fun k => pderiv k F)) →
+    (∀ P ∈ I, P.IsHomogeneous d →
+      ∃ Q : MvPolynomial σ K, Q.IsHomogeneous d ∧
+        ∀ R : MvPolynomial σ K, R.IsHomogeneous (N-d) →
+          ψ (P^2 * R) = 2 * φ (Q * R)) →
+    2 * (N + Fintype.card σ) = Fintype.card σ * d ∧ Paired F I d r
 
 end TruthMines.Results.PeriodReconstruction
