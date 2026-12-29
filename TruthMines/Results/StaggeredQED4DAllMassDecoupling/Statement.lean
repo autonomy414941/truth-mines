@@ -11,30 +11,48 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
 
 Formal statement for four-dimensional non-compact Kogut–Susskind staggered-fermion lattice Quantum
 Electrodynamics (describing four degenerate continuum Dirac fermion flavors) on bounded-aspect-ratio
-even periodic four-tori `Λ = ∏_{μ=0}^3 (ℤ / L_μ ℤ)` (`6 ≤ L_μ`, `Even (L_μ)`, `L_μ ≤ ρ * L_ν`),
-advancing Martin Lüscher (*Nucl. Phys. B* **341**, 1990, 341–357, Section 4.3, Eq. (4.8)),
-Manfred Salmhofer and Erhard Seiler (*Commun. Math. Phys.* **139**, 1991, 395–431, Section 2),
-Stephen W. de Souza and Richard D. Kenway (*Nucl. Phys. B* **354**, 1991, 39–56), and the
-chiral-regime staggered lattice QED formulation of M. Göckeler, R. Horsley, V. Linke, P. Rakow,
-G. Schierholz, and H. Stüben (*Phys. Rev. Lett.* **80**, 1998, 4119–4122, `arXiv:hep-th/9712244`):
+even periodic four-tori `Λ = ∏_{μ=0}^3 (ℤ / L_μ ℤ)` (`6 ≤ L_μ`, `Even (L_μ)`, `L_μ ≤ ρ * L_ν`)
+with periodic gauge boundary conditions and antiperiodic temporal / periodic spatial fermion
+boundary conditions, advancing:
 
-- `Claim.all_positive_mass_volume_uniform_strong_charge_decoupling`: Removing the heavy-mass /
-  small-hopping threshold (`m₀ ≫ 1`) required by hopping and large-mass expansions, for **every**
-  positive bare fermion mass `m₀ > 0` (arbitrarily small) and **every** aspect-ratio bound `ρ ≥ 1`,
-  there exist volume-independent constants `e_star ≥ 1` and `C > 0` such that across **every**
-  even periodic 4D torus with `6 ≤ L μ` and `L μ ≤ ρ * L ν`, every bare charge `e₀ ≥ e_star`, and
-  every covariant gauge-fixing parameter `ξ₀ > 0`:
-  1. every plaquette field-strength two-point function `<F_{μν}(x) F_{αβ}(y)>` differs from its
-     free 4D Maxwell expectation by at most `C * exp(-e₀² / 32)` uniformly in `L` and `x, y`;
-  2. for every non-zero spatial lattice momentum `k`, the finite-volume static electric-flux
-     response satisfies `|staggeredChargeRenormZ3 L m₀ e₀ ξ₀ k - 1| ≤ C * exp(-e₀² / 32)` uniformly
-     in `L` and `k`;
-  3. for every lattice site `x`, the dynamical staggered chiral condensate
-     `<Re((D_stag(A) + m₀ I)⁻¹_{x,x})>` differs from Salmhofer–Seiler's infinite-bare-coupling
-     (`β = 0`) compact-`U(1)` Haar staggered chiral condensate by at most `C * exp(-e₀² / 32)`
-     uniformly in `L` and `x`, proving volume-uniform factorization of the strong-coupling
-     chiral-condensate fermion sector from the free massless 4D Maxwell photon sector at every
-     positive bare fermion mass `m₀ > 0`.
+- **Martin Lüscher**, *Charge screening and an upper bound on the renormalized charge in lattice
+  QED*, Nucl. Phys. B **341** (1990), 341–357 (`DESY 90-005`), Section 4.3, Eq. (4.8), p. 354
+  (which argued only order-by-order in the formal hopping-parameter expansion that
+  `lim_{e₀ → ∞} <F_{μν}(x) F_{ρσ}(y)> = <F_{μν}(x) F_{ρσ}(y)>_{κ = 0}`, alongside the
+  staggered-fermion strong-coupling discussion on p. 354);
+- **Manfred Salmhofer and Erhard Seiler**, *Proof of chiral symmetry breaking in strongly coupled
+  lattice gauge theory*, Commun. Math. Phys. **139** (1991), 395–431, Section 2 (which treated the
+  `β = 1 / e₀² = 0` compact-`U(1)` Haar monomer-dimer limit without a dynamical non-compact
+  massless Maxwell photon);
+- **Stephen W. de Souza and Richard D. Kenway**, *Non-compact lattice QED at large fermion mass*,
+  Nucl. Phys. B **354** (1991), 39–56 (formal large-mass `1 / m₀` expansion);
+- **Gerrit Schierholz**, *Towards a dynamical solution of the strong CP problem / Lattice QED with
+  staggered fermions*, Nucl. Phys. B (Proc. Suppl.) **20** (1991), 623–626 (`DESY 90-118`),
+  Section 2, Eqs. (2.1)–(2.3) (4D non-compact staggered lattice QED action and boundary
+  conditions).
+
+Headline claim (`Claim.all_positive_mass_volume_uniform_strong_charge_decoupling`):
+Eliminating the heavy-mass / small-hopping threshold (`m₀ ≫ 1`) required by `1 / m₀` hopping and
+cluster expansions, for **every** fixed positive bare fermion mass `m₀ > 0` (arbitrarily small) and
+**every** aspect-ratio bound `ρ ≥ 1`, there exist volume- and momentum-independent constants
+`e_star ≥ 1` and `C > 0` (with `e_star` depending on `(m₀, ρ)` and growing as `m₀ → 0⁺`) such that
+across **every** even periodic 4D torus with `6 ≤ L μ` and `L μ ≤ ρ * L ν`, every bare charge
+`e₀ ≥ e_star`, and every covariant gauge-fixing parameter `ξ₀ > 0`:
+1. every plaquette field-strength two-point function `<F_{μν}(x) F_{αβ}(y)>` differs from its free
+   4D Maxwell expectation by at most `C * exp(-e₀² / 32)` uniformly in `L` and `x, y`;
+2. for every non-zero spatial lattice momentum `k`, the finite-volume static electric-flux response
+   `staggeredChargeRenormZ3 L m₀ e₀ ξ₀ k` (matching `k̂² D_{00}^{(L)}(0, k)`, cf. Lüscher 1990,
+   Eqs. (3.11)–(3.12), with bounded aspect ratio `L_μ ≤ ρ L_ν` suppressing finite-temperature
+   temporal Polyakov-loop Debye screening as `k̂ → 0`) differs from `1` by at most
+   `C * exp(-e₀² / 32)` uniformly in `L` and `k`;
+3. for every lattice site `x`, the dynamical staggered chiral condensate
+   `<Re((D_stag(A) + m₀ I)⁻¹_{x,x})>` differs from Salmhofer–Seiler's infinite-bare-coupling
+   (`β = 0`) compact-`U(1)` Haar staggered chiral condensate by at most `C * exp(-e₀² / 32)`
+   uniformly in `L` and `x`;
+4. for all lattice sites `x, y, z` and indices `μ, ν, α, β`, the joint gauge–fermion expectation
+   `<F_{μν}(x) F_{αβ}(y) Re((D_stag(A) + m₀ I)⁻¹_{z,z})>` factorizes into the product of the free
+   4D Maxwell field-strength correlator and the `β = 0` Haar staggered chiral condensate within
+   `C * exp(-e₀² / 32)` uniformly in `L` and `x, y, z`.
 -/
 
 @[expose] public section
@@ -76,7 +94,8 @@ def gaugeDivergence {L : Fin 4 → ℕ} (A : NoncompactGaugeConfig L) (x : Site4
   ∑ μ : Fin 4, bwdDiff μ (fun y => A (y, μ)) x
 
 /-- Non-compact 4D Maxwell gauge action `(1 / 4) ∑_{x, μ, ν} F_{μν}(x)²`
-(Lüscher 1990, Eq. (2.4); Göckeler et al. 1998, Eq. (1)). -/
+(Lüscher 1990, Eq. (2.4); Schierholz `DESY 90-118`, Section 2, Eq. (2.1), in canonical rescaled
+continuum-normalized units `A_μ`). -/
 def maxwellAction {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (A : NoncompactGaugeConfig L) : ℝ :=
   (1 / 4 : ℝ) * ∑ x : Site4D L, ∑ μ : Fin 4, ∑ ν : Fin 4, (fieldStrength A μ ν x) ^ 2
 
@@ -95,12 +114,12 @@ def zeroModeDomain (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (e₀ : ℝ) :
         Set.Ico (0 : ℝ) (2 * Real.pi / (e₀ * (L μ : ℝ))) }
 
 /-- Kogut–Susskind staggered Dirac sign `η_μ(x) = (-1)^{∑_{ν < μ} x_ν}`
-(Salmhofer–Seiler 1991, Eq. (2.3); Göckeler et al. 1998, Eq. (2)). -/
+(Salmhofer–Seiler 1991, Section 2; Schierholz `DESY 90-118`, Section 2, Eq. (2.2)). -/
 def staggeredEta {L : Fin 4 → ℕ} (x : Site4D L) (μ : Fin 4) : ℝ :=
   (-1 : ℝ) ^ (∑ ν ∈ Finset.univ.filter (· < μ), (x ν).val)
 
 /-- Antiperiodic temporal boundary sign (`-1` on temporal links wrapping from `x_0 = L_0 - 1` to
-`0`, `+1` on all other links). -/
+`0`, `+1` on all other links; Schierholz `DESY 90-118`, Section 2, Eq. (2.3)). -/
 def antiperiodicSign {L : Fin 4 → ℕ} (x : Site4D L) (μ : Fin 4) : ℂ :=
   if μ = 0 ∧ (x 0).val + 1 = L 0 then (-1 : ℂ) else (1 : ℂ)
 
@@ -109,8 +128,9 @@ def linkU1 (e₀ : ℝ) {L : Fin 4 → ℕ} (A : NoncompactGaugeConfig L) (x : S
   Complex.exp (((e₀ * A (x, μ) : ℝ) : ℂ) * Complex.I)
 
 /-- Four-dimensional Kogut–Susskind staggered fermion matrix `D_stag(A) + m₀ I` on `Site4D L`
-with bare fermion mass `m₀`, bare charge `e₀`, and antiperiodic temporal boundary conditions
-(Salmhofer–Seiler 1991, Eq. (2.3); Göckeler et al. 1998, Eq. (2)). -/
+with bare fermion mass `m₀`, bare charge `e₀`, and antiperiodic temporal / periodic spatial
+fermion boundary conditions (Salmhofer–Seiler 1991, Section 2; Schierholz `DESY 90-118`,
+Section 2, Eqs. (2.2)–(2.3)). -/
 def staggeredDiracMatrix (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (m₀ e₀ : ℝ)
     (A : NoncompactGaugeConfig L) :
     Matrix (Site4D L) (Site4D L) ℂ :=
@@ -182,27 +202,25 @@ def spatialPhase {L : Fin 4 → ℕ} (k : Fin 3 → ℤ) (x : Site4D L) : ℂ :=
 def spatialMomentumSq (L : Fin 4 → ℕ) (k : Fin 3 → ℤ) : ℝ :=
   ∑ j : Fin 3, 4 * (Real.sin (Real.pi * (k j : ℝ) / (L j.succ : ℝ))) ^ 2
 
-/-- Gauge-invariant static electric-field Fourier intensity normalized to `1` in free Maxwell
-theory. -/
+/-- Gauge-invariant static electric-field Fourier intensity `(1 / |Λ|) ∑_{j=1}^3 |F̂_{0j}(0, k)|²`,
+matching `k̂² |Â_0(0, k)|² / |Λ|` at `k_0 = 0` and normalized to `1` in free Maxwell theory for
+every `0 < k̂²`. -/
 def electricFourierModeSq {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (k : Fin 3 → ℤ)
     (A : NoncompactGaugeConfig L) : ℝ :=
   (1 / (Fintype.card (Site4D L) : ℝ)) *
     ∑ j : Fin 3,
       ‖∑ x : Site4D L, ((fieldStrength A 0 j.succ x : ℝ) : ℂ) * spatialPhase k x‖ ^ 2
 
-/-- Finite-volume static electric-flux response `Z_3^stag(L, m₀, e₀, ξ₀; k)` in 4D non-compact
-staggered lattice QED. -/
+/-- Finite-volume static electric-flux response `Z_3^stag(L, m₀, e₀, ξ₀; k) = k̂² D_{00}^{(L)}(0, k)`
+(cf. Lüscher 1990, Section 3, Eqs. (3.11)–(3.12)) in 4D non-compact staggered lattice QED. -/
 def staggeredChargeRenormZ3 (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (m₀ e₀ ξ₀ : ℝ)
     (k : Fin 3 → ℤ) : ℝ :=
   staggeredExpectation L m₀ e₀ ξ₀ (electricFourierModeSq k)
 
-/-- All-positive-mass (`∀ m₀ > 0`, with no large-mass or small-hopping restriction) volume-uniform
-non-perturbative strong-bare-charge (`e₀ → +∞`) decoupling of 4D non-compact staggered lattice QED
-across all bounded-aspect-ratio even periodic four-tori (`6 ≤ L μ`, `Even (L μ)`,
-`L μ ≤ ρ * L ν`), proving uniform `O(exp(-e₀² / 32))` convergence of plaquette field-strength
-two-point functions to free 4D Maxwell theory, uniform `staggeredChargeRenormZ3 → 1` across all
-non-zero spatial momenta, and uniform convergence of the dynamical staggered chiral condensate to
-Salmhofer–Seiler's compact-`U(1)` Haar strong-coupling condensate. -/
+/-- All-positive-mass (`∀ m₀ > 0`, with no large-mass or small-hopping restriction) volume- and
+momentum-uniform non-perturbative strong-bare-charge (`e₀ → +∞`) decoupling and joint
+gauge–fermion sector factorization of 4D non-compact staggered lattice QED across all
+bounded-aspect-ratio even periodic four-tori (`6 ≤ L μ`, `Even (L μ)`, `L μ ≤ ρ * L ν`). -/
 def Claim.all_positive_mass_volume_uniform_strong_charge_decoupling : Prop :=
   ∀ (m₀ : ℝ), 0 < m₀ →
   ∀ (ρ : ℕ), 1 ≤ ρ →
@@ -223,6 +241,12 @@ def Claim.all_positive_mass_volume_uniform_strong_charge_decoupling : Prop :=
     (∀ (x : Site4D L),
       |staggeredExpectation L m₀ e₀ ξ₀ (localStaggeredCondensate m₀ e₀ x) -
         strongCouplingHaarChiralCondensate L m₀ x| ≤
+        C * Real.exp (-(e₀ ^ 2) / 32)) ∧
+    (∀ (x y z : Site4D L) (μ ν α β : Fin 4),
+      |staggeredExpectation L m₀ e₀ ξ₀
+          (fun A => fieldStrength A μ ν x * fieldStrength A α β y * localStaggeredCondensate m₀ e₀ z A) -
+        freeMaxwellExpectation L (fun A => fieldStrength A μ ν x * fieldStrength A α β y) *
+          strongCouplingHaarChiralCondensate L m₀ z| ≤
         C * Real.exp (-(e₀ ^ 2) / 32))
 
 end TruthMines.Results.StaggeredQED4DAllMassDecoupling
