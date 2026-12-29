@@ -1,0 +1,490 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Timelike deformation between two exterior cuts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\newcommand{\Hess}{\operatorname{Hess}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Timelike deformation between two exterior cuts\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A free-endpoint test for an isolated family of histories\par}
+\medskip
+
+In a globally hyperbolic spacetime satisfying null convergence,
+no component of the space of timelike paths between two suitable
+exterior regions on separated Cauchy surfaces is forced to visit
+a prescribed compact set. The homotopy is through timelike paths,
+with endpoints allowed to move on the respective regions at
+fixed cuts. The conclusion needs no control of a timelike tube
+between the two cuts.
+
+\section{The two-screen obstruction}
+Let $M$ be a smooth time-oriented Lorentzian four-manifold,
+signature $(-,+,+,+)$, with $\Ric(k,k)\ge0$ on null vectors.
+Let $S_-,S_+$ be disjoint smooth spacelike hypersurfaces, $E_\pm$
+open in them. Use future unit normals $n_\pm$ and second forms
+$K_\pm(X,Y)=-g(\nabla_X n_\pm,Y)$. Let $r_\pm$ be continuous on
+$E_\pm$. At each point require a smooth lower support $b_\pm$
+equal there to $r_\pm$, with nonzero spatial differential there.
+Write $\nu_\pm=D b_\pm/|D b_\pm|$ on the corresponding slice,
+with $D$ its intrinsic derivative. The sign conditions on the
+support at contact are
+\begin{equation}\label{sign}
+ \tr_{\nu_-^\perp}\left(\frac{D^2 b_-}{|D b_-|}+K_-\right)>0,
+ \qquad
+ \tr_{\nu_+^\perp}\left(\frac{D^2 b_+}{|D b_+|}-K_+\right)>0 .
+\end{equation}
+One of the two signs may be weak if the other stays strict.
+Only the two spatial angular directions contribute to each trace.
+
+Take future-directed piecewise smooth timelike curves with endpoints
+in $E_-,E_+$. Use continuous homotopies through such curves, with
+endpoints staying in these open sets. Denote the component of one
+such curve by $\mathscr C$. Set
+$P(\alpha)=r_-(\alpha(0))+r_+(\alpha(1))$.
+\begin{thm}\label{escape}
+Assume global hyperbolicity. For any real $c$ with
+$\mathscr C_c=\{\alpha\in\mathscr C:P(\alpha)\ge c\}$ nonempty,
+the endpoint pairs of $\mathscr C_c$ cannot be contained in a
+compact subset of $E_-\times E_+$.
+\end{thm}
+
+\begin{proof}
+Assume compact containment. Then $P$ has finite supremum on
+$\mathscr C$, attained along a maximizing sequence in the sense
+of convergence of the values. All these curves lie in a common
+compact diamond. By the limit curve theorem, after reparametrizing
+and passing to a subsequence they converge uniformly to a causal
+curve with endpoints in the open regions. It is nonconstant since
+the slices are disjoint. One can for example use a smooth temporal
+parameter, with the intervals affinely rescaled to $[0,1]$.
+Use the two lower supports at the limiting endpoints. The sum
+of these supports, denoted $P_b$, has the same value as the
+limiting supremum there.
+
+\subsection{The component at a limiting causal curve}
+Partition the limit into finitely many nontrivial pieces lying
+in convex normal neighbourhoods, using causally convex small
+neighbourhoods if needed. Label the nodes $z_0,\ldots,z_m$.
+Allow the interior nodes to move freely in spacetime and the end
+nodes on their slices. For adjacent nodes use
+\[
+     e_i(z_{i-1},z_i)=
+     \tfrac12\int_0^1g(\dot\alpha_i,\dot\alpha_i)\dd t,
+\]
+where $\alpha_i$ is the unique short geodesic between them with
+affine parameter on $[0,1]$. In a sufficiently small node
+neighbourhood the inequalities $e_i<0$ mean precisely that the
+short pieces are future timelike.
+
+The covectors $\dd e_i$ of the active constraints $e_i=0$ at
+the limit are linearly independent. The first active member of
+any proposed relation with nonzero coefficient has a nonzero
+derivative in its initial node which cannot be cancelled by a
+previous member. This holds also at $z_0$, since a nonzero null
+tangent cannot be normal to a spacelike hypersurface. Hence these
+active energies are part of a smooth coordinate system. On a
+small coordinate box the strictly feasible set is a connected
+open orthant times a box, dense in the weakly feasible set.
+Every one of its broken geodesics belongs to $\mathscr C$.
+Indeed it contains the polygonal replacements of the approximating
+curves for all large indices. A short timelike arc deforms with
+endpoints fixed to its normal geodesic by progressively replacing
+an initial subarc by its geodesic. This deformation is continuous
+and piecewise timelike, including at the two parameter extremes.
+
+It follows that the limiting polygon is a local maximum of $P_b$
+on the entire weakly feasible set. This step is essential:
+a null limit need not have the timelike homotopy properties of an
+arbitrary competitor with the same endpoints.
+
+\subsection{The multiplier and the two normals}
+At a maximum in the closed orthant,
+$\dd P_b=\sum_i \lambda_i\dd e_i$ with $\lambda_i\ge0$,
+zero for inactive indices. By the first variation, at each
+interior node the incoming velocity times its multiplier equals
+the outgoing velocity times the next multiplier. Nonvanishing of
+$D b_-$ forces the first multiplier positive, and then all are
+positive. Consequently the polygon is a single smooth null
+geodesic after affine reparametrization. Its affinely transported
+velocity $k$ can be scaled so that at the endpoints
+\[
+        k_-=|D b_-|(n_--\nu_-),\qquad
+        k_+=|D b_+|(n_++\nu_+).
+\]
+Indeed the derivatives of $e_i$ pair the negative initial and
+positive final tangent with the corresponding endpoint variations.
+
+\subsection{An actual timelike variation}
+Use affine parameter $s\in[0,L]$. In the initial screen
+$b_-=\mathrm{const}$ choose two orthonormal directions. Transport
+them in $k^\perp/\R k$ along the geodesic. At the final endpoint
+take their unique representatives in the tangent plane of the
+final screen. Along the geodesic lift by parallel transport plus
+smooth multiples of $k$ matching those representatives. The
+resulting fields $J_i$ satisfy $g(k,J_i)=0$ and
+$g(\nabla_k J_i,\nabla_k J_i)=0$.
+
+For each field take a smooth variation with endpoints constrained
+to the two fixed screen levels. The first derivative of the
+half squared speed vanishes pointwise. The sum of second variations
+of the integrated half squared speed is
+\begin{align*}
+ -\int_0^L \Ric(k,k)\dd s
+ &-|D b_-|\tr_{\nu_-^\perp}
+               \left(D^2 b_-/|D b_-|+K_-\right)\\
+ &-|D b_+|\tr_{\nu_+^\perp}
+               \left(D^2 b_+/|D b_+|-K_+\right) <0 .
+\end{align*}
+At either endpoint the normal part of the acceleration of a curve
+in the screen is $-K(X,X)n-D^2 b(X,X)\nu/|D b|$. Pairing with
+$k$ at the final end minus the initial end gives the displayed
+signs. The integrated index form supplies the Ricci term.
+
+For one variation let $a(s)$ be the second derivative of the
+half squared speed, with mean $\bar a<0$. Adjust its covariant
+variation acceleration by $w(s)Z(s)$ where $Z$ is parallel,
+$g(k,Z)=1$, $w'=\bar a-a$, and $w(0)=w(L)=0$. Such an adjustment
+is made by a second-order exponential variation fixing both
+endpoints of the varied curves. The new second derivative is
+$\bar a$ pointwise. By compactness the varied curve is future
+timelike for all sufficiently small nonzero parameters.
+Its nodes therefore give strictly feasible polygons arbitrarily
+close to the limit and with unchanged $P_b$. Openness of strict
+feasibility and the nonzero endpoint gradients allow a further
+increase of $P_b$. This contradicts the local maximum.
+\end{proof}
+
+\section{Consequences for asymptotically flat data}
+Suppose now both slices are Cauchy with $S_+$ to the future of
+$S_-$. On each select one end where in Cartesian coordinates
+$h-\delta=O(r^{-1})$, $\partial h=O(r^{-2})$ and
+$K=O(r^{-2})$. On each cut take $E_\pm=\{r>R_\pm\}$ on its
+chosen end for $R_\pm$ sufficiently large. Here the radii and
+charts on the two cuts may differ.
+
+\begin{cor}\label{af}
+Every timelike path between these exterior regions can be
+deformed through timelike paths with endpoints staying in the
+regions to a path avoiding an arbitrary prescribed compact subset
+of spacetime. Both final endpoint radii can simultaneously be
+required to exceed any given constants. Throughout the deformation
+the endpoint radii can be kept above their original values minus
+any prescribed positive tolerance.
+\end{cor}
+\begin{proof}
+The angular traces of $D^2 r/|D r|$ are $2/r+O(r^{-2})$.
+Both strict inequalities \eqref{sign} hold. Increase the thresholds
+if necessary to enforce the desired lower bounds throughout.
+Use the prices $r-1/(r-R_\pm)$ which tend to minus infinity at
+the inner edges and preserve the signs by monotone composition.
+If all curves of a component meet a compact $K$, the endpoint
+sets lie in $S_-\cap J^-(K)$ and $S_+\cap J^+(K)$, both compact.
+On a nonempty superlevel of the price sum this also bounds both
+endpoints away from the inner edges, contrary to
+Theorem~\ref{escape}. To force both final radii large include
+the two closed bounded radial annuli in $K$.
+\end{proof}
+
+This has an interpretation for the full history between
+intermediate cuts. Let $S_0,S_1$ be smooth Cauchy surfaces strictly
+between the two chosen cuts and strictly ordered. Define
+\[
+                   D= I^+(E_-)\cap I^-(E_+).
+\]
+\begin{cor}\label{inter}
+A timelike path in $D$ from $S_0$ to $S_1$ deforms through
+timelike paths in $D$ with endpoints on the same respective
+intermediate cuts to one missing any given compact set.
+In particular every connected component of $D\cap S_0$
+containing a point of such a path escapes every compact subset
+of $S_0$.
+\end{cor}
+\begin{proof}
+Attach timelike legs to the two exterior regions, use
+Corollary~\ref{af}, and restrict the homotopy between the two
+intermediate cuts. The hitting parameters vary continuously:
+the crossings are unique, and points just before and after a
+crossing lie on opposite open sides for all nearby curves.
+Every interior point of any extended path lies in $D$. A point
+of $D\cap S_0$ always lies on a path as in the statement by
+the definition of $D$ and the order of the slices.
+\end{proof}
+
+In a Cauchy splitting with compact spatial core and finitely many
+collared ends, choose the two slices to be levels of the splitting
+and assume the exterior coordinates identify the same spatial
+ends in that splitting. A path between distinct ends in the
+finite slab would have to meet the compact product of the
+core with the time interval, contradicting Corollary~\ref{af}.
+For matching ends the deformation can be made to a path lying
+entirely in the outer portion of that end. This uses a compact
+separator in the slab, and assumes no uniform estimates on the
+metric along it.
+
+\section{Transport of the signs through cut points}
+The two sign conditions can also be used locally on parts of
+spacelike surfaces strictly inside the development. Here is a
+way of transporting them when a signal comes from an earlier
+spacelike surface $S$ with a smooth emitting price $r$.
+Let $V(p)$ be the greatest price on $S\cap J^-(p)$, attained
+on a region with $|Dr|>0$ and the first sign of \eqref{sign}.
+Assume $V$ is continuous and a maximizing null connection is
+realized for each point under consideration. These conditions
+hold, for instance, for the radial price at sufficiently large
+readings in a complete end. Let $\Sigma$ be any transverse
+spacelike slice there.
+\begin{lem}
+On $\Sigma$ the function $V$ has smooth lower supports satisfying
+the first sign of \eqref{sign}. Every maximizing null connection
+can be used. The analogous statement for a future spacelike
+receiving surface follows by time reversal, with the other sign.
+\end{lem}
+
+\begin{proof}
+Let $k$ be the future affine velocity from the emitter $x$ to $p$,
+normalized at the emitter by $k=|Dr|(n-\nu)$ with $\nu=Dr/|Dr|$.
+The direction follows by taking the past light cone of a point on
+the first short segment as an inner support of the causal past on
+$S$ and using maximality. At $p$, write $k=E(n_\Sigma-\nu_\Sigma)$
+with $E>0$. Choose two orthonormal directions in
+$T_p\Sigma\cap k^\perp$ and transport in the screen quotient
+to $S$, lifting with tangential endpoint values as in the
+preceding proof.
+
+Construct a smooth family of null curves from $S$ to nearby points
+of $\Sigma$, having those variation fields for the two indicated
+directions. One explicit construction starts with any smooth
+variation of the reference arc with the prescribed fields and
+endpoints on the slices. Include a third endpoint direction to
+parametrize all of $\Sigma$. Allow a scalar displacement $w(s)$
+of the varied curve along a smooth field which pairs nontrivially
+with $k$, agreeing with $\nu$ at the initial point and tangent to
+$S$ there also for the varied arcs. Such displacements can be
+taken using local flows depending smoothly on the parameter along
+the arc, tangent to $S$ at the initial parameter. Solve the null
+speed equation backwards from $w(L)=0$. The partial derivative
+in $w'$ is nonzero all along the reference arc, so the implicit
+ordinary differential equation is smooth and solvable on the
+whole finite interval for small variations. For the two
+prescribed fields the inhomogeneous first variation vanishes
+pointwise, since $g(k,\nabla_k J_i)=0$. Their displacements
+therefore have zero first variation. This construction does not
+invert a null exponential map at a focal point.
+
+The price of the starting point is a smooth lower support $b$.
+First variation gives $D b=E\nu_\Sigma$. Take curves geodesic
+in $\Sigma$ in the two screen directions when computing $D^2 b$.
+The energy of each varied null curve is zero. Second variation
+and the chain rule at its starting point give
+\begin{align*}
+ \tr_{\nu_\Sigma^\perp}(D^2 b+E K_\Sigma)
+    &=\tr_{\nu^\perp}(D^2r+|D r|K_S)
+                       +\int_0^L\Ric(k,k)\dd s .
+\end{align*}
+In fact the final endpoint acceleration contributes $+E K_\Sigma$,
+and the initial endpoint term contributes the acceleration of
+the initial price minus its Hessian and minus $|Dr|K_S$.
+Dividing by $E$ proves the sign even if other signals tie.
+\end{proof}
+
+
+\section{A one-sided exit without angular boundary}\label{cap}
+Here is a use of the free-endpoint result for which fixing the
+intermediate endpoints would be an unnecessary restriction.
+Let $S$ be the initial Cauchy surface with a chosen AF end.
+Let $H\subset I^+(S)$ be a properly embedded spacelike
+hypersurface with compact boundary $C$ in the development.
+Assume $H\subset J^+(K)$ for a compact $K\subset M$.
+The interior of $H$ need not be globally achronal. An example
+is a transverse slice with a compact angular section and one
+open end escaping through a weak boundary graph. In that case
+properness is required in $M$, even though the end may converge
+in an extension.
+
+\begin{thm}\label{capth}
+Choose $E=\{r>R\}$ in the end of $S$ with the first sign of
+\eqref{sign} and with $J^+(E)\cap C=\varnothing$. Such an $R$
+exists by the Cauchy property. For any later Cauchy surface with
+a receiving exterior $E_+$ as in Corollary~\ref{af}, assume
+$E_+\cap H=\varnothing$. Then
+\[
+              I^+(E)\cap H\cap I^-(E_+)=\varnothing .
+\]
+The same conclusion holds with $E_+$ replaced by a timelike
+tube $\mathcal B$ under the following hypotheses.
+\begin{enumerate}
+\item The tube separates $H$ on its interior side from an exterior
+and contains no point of $H$.
+It has a temporal coordinate $t$ with compact closed bounded
+slabs, increasing along causal curves in the exterior between
+contacts. Its times on $\mathcal B\cap J^+(S)$ are bounded below.
+\item Write $N$ for its outward unit normal, $T$ for the unit
+future normal in the tube to its time cuts, $h=|d t|_{\mathcal B}$
+for the magnitude of the timelike covector and
+$I\!I(X,Y)=g(\nabla_X N,Y)$. On the time cuts assume
+\begin{equation}\label{tubecond}
+                 \tr_2(h I\!I-\Hess_{\mathcal B}t)\ge0.
+\end{equation}
+\end{enumerate}
+No quantitative lower bound, upper derivative bounds, or tube
+lasting to infinite time are needed for this second assertion
+if the tube has the stated compactness up to the time being used.
+\end{thm}
+
+\begin{proof}
+For the two spacelike cuts, $H$ in the slab between them
+is compact. Indeed the future of $K$ on the later Cauchy
+slice is compact and all these points of $H$ lie in the diamond
+between $K$ and this compact set. Properness supplies closedness.
+A timelike curve meeting $H$ crosses its interior transversely
+since it cannot meet $C$. The property of meeting $H$ persists
+along any continuous timelike homotopy with the endpoint
+conditions: it is open by the local spacelike crossing and closed
+by compactness of the parameter interval and closedness of $H$.
+The two endpoints cannot meet $H$. Corollary~\ref{af} contradicts
+this persistent crossing.
+
+For the tube case suppose a timelike curve with such a crossing
+exists. Choose $t_1$ strictly later than its arrival within the
+tube time interval. Among all timelike curves from $E$ to the
+tube with $t<t_1$ meeting $H$, maximize in the limiting sense
+\[
+         r-1/(r-R)+\log(t_1-t).
+\]
+The arrivals are in a compact tube slab. The emitters thus lie
+in a compact part of $S$ by the Cauchy property. Both endpoints
+stay away from the open thresholds on a maximizing sequence.
+As before there is a causal limit. It meets $H$ by properness,
+and the contact cannot be on $C$ or at an endpoint. In particular
+the limit is not a constant curve. In the polygon construction
+use a convex coordinate neighbourhood of a crossing to choose
+two nearby nodes on opposite sides of $H$ there. Nearby timelike
+polygons retain the crossing. Their endpoint derivatives are now
+restricted to $S$ and the timelike tube. The initial constraint
+still has nonzero derivative at the initial node if active, so the
+orthant and multiplier proof is unchanged. One obtains a smooth
+null geodesic orthogonal to the two screen cuts. For clarity, the
+limiting curve and polygon agree as point sets, since a causal
+arc between null-separated endpoints inside a convex normal
+neighbourhood is the null segment.
+
+Write its terminal velocity $k=c(T\pm N)$, $c>0$. If it arrives
+from the exterior, after its crossing of $H$ there is a last
+earlier contact with the tube before the final exterior portion.
+The time there is strictly smaller. Truncate at that contact and
+move the arrival a little to the future on the tube while retaining
+a strict saving in the price. The resulting endpoints admit
+timelike curves as close to the truncated curve as desired
+apart from the short timelike tail. For example, choose nodes
+on both sides of the $H$ crossing and along the null arc, attach
+the short timelike piece, and perturb the nodes successively
+backwards to their slight futures so every piece becomes timelike.
+The crossing persists. This contradicts maximality of the limit
+price, so $k=c(T+N)$.
+
+For variations in the fixed terminal cut, the final acceleration
+paired with $k$ now contributes
+$c(\Hess_{\mathcal B}t/h-I\!I)$ on angular directions.
+Its trace is nonpositive by \eqref{tubecond}. The initial trace
+is strictly negative. The pointwise timelike variation constructed
+in Theorem~\ref{escape} still crosses $H$ and again allows a
+further increase in price. This is the required contradiction.
+\end{proof}
+
+For example let a strip with a weak exit have a transverse
+spacelike slice of topology $(0,l]\times\Sigma$ with $\Sigma$
+a closed two-manifold. Suppose it escapes at the zero end, lies
+to the future of a compact lower cut, and receives signals there
+from arbitrarily large initial radii. Then those sufficiently late
+signals cannot continue from their points on the slice to any of
+the receiving regions in Theorem~\ref{capth}. A null incoming
+signal with radius strictly above $R$ can be opened to a timelike
+one with radius still above $R$ by a slight displacement on $S$.
+There is no requirement that every point of the slice receive
+arbitrarily late signals. In contrast, a local angular disk with
+sides extending to the graph need not have the compact edge
+required here.
+\section{Relation to topological censorship}
+The normal variation obstruction is closely related to
+P.~T.~Chru\'sciel, G.~J.~Galloway and D.~Solis,
+\emph{Topological censorship for Kaluza--Klein space-times},
+arXiv:0808.3233, in particular Proposition~3.3 on local
+minimization of time of flight. Their Theorem~3.5 concerns
+ordinary endpoint-fixed homotopy with a timelike boundary.
+Here the direction of deformation is different. The paths stay
+timelike but the two endpoints may move on two fixed spacelike
+cuts. The component argument uses the independent energies of
+short pieces to justify this at a causal limit. See also
+M.~Eichmair, G.~J.~Galloway and D.~Pollack,
+\emph{Topological censorship from the initial data point of view},
+arXiv:1204.0278, for the initial-data approach via marginally
+outer trapped surfaces.
+
+A short path in an exit chart can be isolated when its endpoints
+are fixed. The result above does not allow cancellation of the
+two legs in the proof of Corollary~\ref{inter} while keeping the
+intermediate endpoints fixed. Likewise it does not provide an
+outer receiving cut which an arbitrary late interior observer
+can reach. These are genuine limitations in applying the argument
+to strong cosmic censorship.
+\end{document}

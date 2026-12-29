@@ -1,0 +1,415 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Areas of two-clock sections near a weak exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Areas of two-clock sections near a weak exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A spacetime estimate with no uniform access hypothesis\par}
+\medskip
+
+Two opposite expansion inequalities control the area of an
+intersection even if the two signal families change branches. The
+proof tests the wave operator of the region between the signals.
+In a chart with square-integrable connection, squared area divided
+by four-volume is summable over disjoint such regions. All field
+equations used in obtaining the expansion inequalities concern the
+original development.
+
+\section{The flux inequality}
+Work on the smooth side $\mathcal O$ of a Lorentzian spacetime of
+signature $(-,+,+,+)$ in dimension four. Let $V,U$ be locally
+Lipschitz, with nonzero past-directed null gradients almost
+everywhere. Assume
+\begin{equation}\label{exp}
+ \Box V\ge a,\qquad -\Box U\ge b
+\end{equation}
+in distributions, where $a,b\ge0$ are locally integrable and
+$\Box=\diver_g\nabla$. In particular both left sides are locally
+finite measures. For $v,u$ real put
+\[
+ D(v,u)=\{V>v,\ U<u\},\qquad
+ P=-g^{-1}(\dd V,\dd U)\ge0,\qquad \dd\mu=\dd\vol_g .
+\]
+The variables need not have a common origin or ordering. The
+area of a fiber refers to the spacelike part of its two-dimensional
+area, with degeneracies assigned zero. On regular transverse
+pieces this is the intrinsic Riemannian area.
+\begin{thm}\label{coarea}
+For a nonnegative $C^\infty$ test $\phi$ of compact support in
+$\mathcal O$ and almost all $v,u$,
+\begin{align}
+ 2\int_{\{V=v,U=u\}}\phi\dd A
+ &+\int_{\{V=v,U<u\}}\frac{\phi a\,W}{|D V|}\dd\mathcal H^3
+   +\int_{\{V>v,U=u\}}\frac{\phi b\,W}{|D U|}\dd\mathcal H^3
+ \ \le\ \int_{D(v,u)}\Box\phi\dd\mu .\label{diamineq}
+\end{align}
+In the three-dimensional integrals use auxiliary Riemannian
+lengths and Hausdorff measures and $W$ the ratio of the two
+volume densities. For \emph{all} $v,u$ the bound with only the
+area of smooth transverse pieces on the left holds.
+\end{thm}
+
+\begin{proof}
+Use a smooth increasing step $h_\epsilon$ from zero to one on
+$[0,\epsilon]$ and let $F=h_\epsilon(V-v)$,
+$G=h_\epsilon(u-U)$. Write $F',G'$ for the derivatives of those
+steps with respect to their arguments. Distributionally,
+\begin{equation}\label{step}
+ \Box(FG)=F'G\,\Box V+FG'(-\Box U)+2F'G' P .
+\end{equation}
+In fact the two second derivative terms vanish by the eikonal
+identities. In the weak formula one may multiply the divergence
+measures by compactly supported Lipschitz tests, by smoothing
+locally uniformly with convergence of first derivatives in $L^1$.
+This proves the formula on the entire smooth side, including
+changes of optimal branch. In particular $FG$ has nonnegative
+wave operator. Test against $\phi$ and use \eqref{exp}.
+
+The one-variable coarea formula gives the two terms with $a,b$.
+For the joint coarea formula the absolute normal Jacobian in
+Lorentzian volume is the square root of minus the determinant of
+the inverse-metric Gram matrix of $\dd V,\dd U$. It equals $P$.
+Equivalently, at a point of rank two, $W P$ is the product of the
+auxiliary coarea Jacobian and the ratio of the induced two-area
+densities. This follows by taking a basis starting with the two
+tangential directions and using complementary minors. Null conormals
+of the same orientation are either collinear or span a timelike
+plane. The rank-deficient set contributes zero to the joint coarea
+integral. These identities for locally Lipschitz functions give
+\eqref{diamineq} by differentiation of integrals. One can also
+pass to distributions in $(v,u)$ first and test against every
+nonnegative smooth weight there, avoiding simultaneous pointwise
+limits of the cutoffs.
+
+For fixed thresholds, localize the positive last term of
+\eqref{step} to any compactly supported smooth weight below $\phi$
+in the smooth transverse region. Its limit there is twice the
+weighted area by ordinary submersion coordinates. The left side
+tested against $\phi$ tends to $\int_D\Box\phi$ by dominated
+convergence. Exhausting the smooth region proves the last assertion.
+\end{proof}
+
+\section{Uniform decay and square summability}
+Suppose a relatively compact box in a smooth extension manifold
+meets the development in a strip $t<f(y)$ with $f$ Lipschitz.
+Use a continuous nondegenerate $H^1$ metric across the graph.
+Let $\phi$ be a nonnegative smooth cutoff in the box, one on a
+smaller box, and write $K=\supp\phi$. Assume the clocks are
+defined on the strip where needed, and for finite $u$ the part
+$\{U\le u\}\cap K$ stays away from the upper graph. It suffices
+that the portions meeting the other cutoff $V\ge v$ have this
+property. This last compactness assumption is only on the
+development side. Set
+\[
+ M(v,u)=\mu(K\cap D(v,u)),\qquad
+ E(v,u)=\int_{K\cap D(v,u)}|\Box\phi|^2\dd\mu .
+\]
+Let $A(v,u)$ denote the area in the smaller box. Use the
+almost-everywhere meaning of Theorem~\ref{coarea}, or just
+the smooth transverse pieces for arbitrary thresholds.
+
+\begin{thm}\label{weak}
+In this setting
+\[
+         4 A(v,u)^2\le M(v,u) E(v,u).
+\]
+In particular, interpreting a zero numerator and zero denominator
+as ratio zero,
+\begin{align}
+ \lim_{v\to\infty}\ \sup_{u\text{ finite}}\,
+                         \frac{A(v,u)^2}{M(v,u)}&=0,\label{decay}\\
+ 4\sum_i\frac{A(v_i,u_i)^2}{M(v_i,u_i)}
+               &\le\|\Box\phi\|_{L^2(K\cap\mathcal O)}^2 \label{sum}
+\end{align}
+for pairwise volume-disjoint regions in $K$. For arbitrary
+measurable fibers the supremum in \eqref{decay} is understood
+essentially in both parameters on tails. No pointwise divergence
+of $V$ at the graph is assumed.
+\end{thm}
+
+\begin{proof}
+The cutoff may touch the graph. At each finite upper threshold,
+the support of its product with the steps in \eqref{step} stays
+in a compact subset of the smooth side. Insert a further cutoff
+identically one on an open neighbourhood of that support and of
+$K\cap\overline{D(v,u)}$ there. Theorem~\ref{coarea} applies
+without derivatives of that cutoff contributing. Cauchy--Schwarz
+now gives the inequality. The identity
+\[
+ \Box\phi=G^{ij}\big(\partial_i\partial_j\phi
+                    -\Gamma^k_{ij}\partial_k\phi\big)
+\]
+shows that $\Box\phi$ is square integrable on the smooth part of
+the whole box. Here indices run over spacetime. There is no use
+of curvature or field equations beyond the graph.
+Since $V$ is finite at every interior point, the sets
+$K\cap\{V>v\}$ decrease to the empty set. Absolute continuity of
+the integral proves \eqref{decay}. The sum bound follows from
+disjointness.
+\end{proof}
+
+In the special case $V\le U$, ordered disjoint time windows
+$(v_i,u_i)$ yield disjoint regions. One can replace the numerator
+in each term of \eqref{sum} by the square of the supremal area
+over \emph{all} inner pairs $v\ge v_i,\ u\le u_i$ with the
+same choice of meaning for the fibers. This follows by inclusion
+of the inner regions and the original estimate.
+
+\section{What the one-sided limits say}
+A useful fact here is that the entire conormal condition on a
+Lipschitz roof follows from the sign of a wave operator. Let
+$\chi$ be the indicator of the part below the graph, considered
+in the full box. All operator statements across the graph in this
+section mean
+\[
+       \langle\Box h,\phi\rangle=\int h\,\Box\phi\dd\mu
+\]
+for bounded $h$. No extension of an optical function is required.
+\begin{thm}\label{one}
+If $U$ alone is defined on the strip with $-\Box U\ge0$, null
+gradient and divergence to $+\infty$ on approach to the graph
+locally uniformly, then $\Box\chi$ is a nonnegative measure.
+For a past clock $V$ with $\Box V\ge0$ and the same divergence
+to infinity, $\Box\chi$ is a nonpositive measure. Either sign
+forces $\dd t-\dd f$ to be null almost everywhere on the graph.
+When both apply one has $\Box\chi=0$.
+\end{thm}
+\begin{proof}
+Use $h_\epsilon(u-U)$ alone in \eqref{step}. Its support in
+the support of each test stays away from the graph. First fix
+$\epsilon$ and then let $u\to\infty$. Dominated convergence
+applies since $\Box\phi$ is integrable. The other sign uses
+$h_\epsilon(v-V)$. Every positive distribution is a measure.
+
+In coordinates $G$ write $l=\dd t-f_i\dd y^i$ with spatial
+indices $i$ and $W=\sqrt{-\det G}$. By integration on a
+Lipschitz subgraph,
+\begin{equation}\label{trace}
+ \langle\Box\chi,\phi\rangle=
+           \int W(f,y)\,G^{-1}(l,\dd\phi)(f,y)\dd y .
+\end{equation}
+This is the trace of the continuous $H^1$ flux and follows also
+by smooth approximation of its coefficients. To test for a normal
+derivative of a surface delta let $f_\epsilon$ be smooth
+approximations with $\|f_\epsilon-f\|_\infty=o(\epsilon)$,
+uniformly bounded slope, and $D f_\epsilon\to D f$ almost
+everywhere locally. Use
+$\phi=\epsilon\zeta(y)\rho((t-f_\epsilon)/\epsilon)$
+with $\rho$ smooth compactly supported and $\rho'(0)=1$.
+Its pairing with a measure tends to zero. The right hand side
+tends to $\int \zeta W G^{-1}(l,l)\dd y$. This proves nullity.
+\end{proof}
+Once nullity holds, \eqref{trace} is exactly the spatial
+distributional divergence of
+$J^i=W(-G^{it}+G^{ij}f_j)$ paired with $\phi(f,y)$, since
+$G^{-1}l$ is tangent. In particular a two-sided limit gives a
+uniformly elliptic divergence equation with trace coefficients.
+For the associated $H^{3/2}$ estimate see the separate note on
+clock comparison.
+
+\section{How a critical power enters}
+If $\phi$ equals one on a fixed smaller box and $M(v,u)\lesssim
+v^{1-P}$ uniformly for $v$ large and some $P>1$, then
+\[
+             A(v,u)=o\big(v^{(1-P)/2}\big).
+\]
+For example the volume hypothesis follows if the attained
+levels $t=F(v,y)$ of $V$ satisfy $F_v\le C v^{-P}$ for almost
+all $(v,y)$ in the larger strip. Indeed one may change variables
+on individual verticals and integrate from $v$ to infinity,
+with empty levels contributing zero. This example uses a local
+bi-Lipschitz parametrization of the attained levels, as holds for
+the clocks in the companion note. More generally, suppose a
+sequence of pairs in disjoint regions at scale $v_i$ has
+$M(v_i,u_i)\le C v_i^{1-P}$ and $A(v_i,u_i)\ge c v_i^{-\alpha}$.
+Then
+\[
+                  \sum_i v_i^{P-1-2\alpha}<\infty .
+\]
+A positive lower bound on section area would already contradict
+\eqref{decay}, without any power assumption.
+
+\paragraph{A flat test.}
+In Minkowski space with radial $r>0$, take $V=t+r$, $U=t-r$.
+Here $\Box V=-\Box U=2/r$. For fixed $v>u$ the section
+is the sphere of radius $(v-u)/2$. If the time cutoff is one
+where the signal region meets the support of a radial cutoff
+$\varphi(r)$, the right side of \eqref{diamineq} is
+\[
+ 4\pi\int_{r_0}^\infty 2(r-r_0)(r^2\varphi')'\dd r
+ =8\pi r_0^2\varphi(r_0)
+      +16\pi\int_{r_0}^\infty r\varphi(r)\dd r,\quad r_0=(v-u)/2.
+\]
+The first term is twice the area and the other two equal fluxes
+make up the second term. Thus even the normalizing factor two
+is visible in the flat example.
+
+\paragraph{Limit of the conclusion.}
+The estimate is a necessary condition for a two-clock exit.
+It does not exclude asymptotic alignment. For instance on a flat
+half-space let $V=U=(-s)^{-\alpha}$ with $\alpha>0$, where
+$s=t-y^1<0$. Both are null optical functions with zero wave
+operator, diverging on the same null plane. All transverse
+areas vanish. This example only tests the wave-operator argument
+with non-strict inequalities. A strict expansion example is
+discussed below.
+
+\section{A limitation even for strictly expanding clocks}
+It is important to test the \emph{strict} signs and the whole
+family of masses. Here they still allow alignment in a smooth
+vacuum chart. The missing information is where the clocks came
+from.
+
+\begin{thm}\label{counter}
+For any $P>1$ there is an open flat strip ending on $t=x$ with
+smooth clock families $U_q,V_q$, $0\le q\le q_0$ for some $q_0>0$,
+satisfying uniformly near that plane
+\begin{align*}
+ g^{-1}(\dd U_q,\dd U_q)=g^{-1}(\dd V_q,\dd V_q)&=-2q,\\
+ -\Box U_q,\quad \Box V_q&\in [c,C],\\
+ U_q-V_q,\quad -\partial_q U_q,\quad \partial_q V_q&\in[c,C],\\
+ \partial_t U_q\asymp U_q^P,\qquad
+ \partial_t V_q&\asymp V_q^P.
+\end{align*}
+Both readings increase to infinity on every vertical. For $q=0$
+the unit spatial propagation directions converge to the same
+direction, with angle comparable to $U_0^{-P}$. Yet
+$-g^{-1}(\dd U_0,\dd V_0)$ is bounded above and below by positive
+constants. The constants may depend on the chosen strip.
+\end{thm}
+
+\begin{proof}
+Use $g=-\dd t^2+\dd x^2+|\dd y|^2$ with $y\in\R^2$.
+Use a fixed small interval of $x$ about zero and an angular ball
+strictly within $1<|y|<2$. Write $\sigma=1$ for $U$ and
+$\sigma=-1$ for $V$, with common level variable $v$. Let
+\[
+ h(v)=-v^{1-P},\qquad a=h'=(P-1)v^{-P},\qquad
+ d(y,q)=-5+q+|y|^2/2 .
+\]
+Take $0\le q\le1/4$. Prescribe the inverse graphs $t=F_\sigma(v,x,y,q)$
+by
+\begin{equation}\label{hj}
+ F_\sigma|_{x=0}=G_\sigma=h+\sigma a d,\qquad
+ F_x=\sqrt{1-|D_y F|^2-2q F_v^2}.
+\end{equation}
+There is a common smooth solution domain for all sufficiently
+large $v$. In fact put $z=(v,y)$, $M_q=\mathrm{diag}(2q,1,1)$,
+$p=D G_\sigma(z_0)$ and $\rho=\sqrt{1-p^T M_q p}$. The
+characteristics are
+\[
+      z=z_0+x M_q p/\rho,\qquad
+      F_\sigma=G_\sigma(z_0)+x/\rho .
+\]
+On a slightly larger angular ball, $p$ and its derivatives of
+every fixed order are $O(a)$, uniformly in $q$. For large $v$
+the characteristic map is the identity plus $O(a)$ in every
+fixed smooth norm, with Jacobian close to the identity. The
+inverse on the smaller domain follows by contraction, since
+$a(v+O(1))\asymp a(v)$. Substitution gives
+\begin{equation}\label{asym}
+ F_\sigma=x+h+\sigma a d+O(a^2)
+\end{equation}
+including all derivatives of any fixed order in $x,v,y,q$.
+Indeed the composition error of $G_\sigma$ has a factor of its
+gradient and one of the characteristic displacement, and
+$\rho^{-1}-1=O(a^2)$ with those derivatives.
+
+Consequently $F_v=a(1+O(1/v+a))>0$. Since $a=o(|h|)$,
+both graphs approach the plane from below and invert on a
+common strip. Equation \eqref{hj} is precisely the asserted
+mass equation. For either inverse clock $Z$ the wave operator
+in these graph coordinates is
+\[
+ -\Box Z=(F_{xx}+\Delta_y F+2q F_{vv})/F_v
+          =2\sigma+O(1/v+a) .
+\]
+Also $-\partial_q Z=F_q/F_v=\sigma+o(1)$.
+Writing $v_*$ for the solution of $h(v_*)=t-x$, the inverse
+readings are $v_*-\sigma d+o(1)$ by \eqref{asym} and the mean
+value theorem on fixed bounded intervals about $v_*$. This
+proves the positive gap and the frequency bounds.
+
+At zero mass the unit direction for each clock is
+$(F_x,D_yF)$ at its own reading. Their transverse difference is
+$2a(v_*)y+o(a(v_*))$, whereas both $x$ components are
+$1+O(a(v_*)^2)$. The pairing in the statement is half the
+squared Euclidean difference of the unit directions times the
+two time derivatives. This proves all assertions.
+\end{proof}
+
+For the family in Theorem~\ref{counter} the derivative in mass
+also has the affine transport law. Differentiating the eikonal
+gives $(-\nabla Z)(\partial_q Z)=1$. In particular the local
+affine parameters of the two families can have the appropriate
+orientations and uniformly bounded values at the same time.
+The time derivatives of the two clocks are large even on a
+flat vertical geodesic. This example applies to the interval
+$1<P<2$ as well as to larger powers. The labels do not come
+with a common external timelike observer, an initial sphere
+at large radius on a fixed Cauchy surface, or any specified
+scattering data. A proof from these local optical inequalities
+alone cannot exclude a weak exit. It must also use further
+information, such as the global origin of the clocks.
+\end{document}

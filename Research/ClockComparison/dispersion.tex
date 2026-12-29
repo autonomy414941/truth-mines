@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Dispersion of two optical clocks at a weak exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Dispersion of two optical clocks at a weak exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+An obstruction to synchronization in a shrinking layer\par}
+\medskip
+
+Suppose a last emission clock and a first arrival clock both
+diverge at a null boundary. Even if the propagation directions
+align, the \emph{readings} cannot match too well across an
+open patch after a common relabeling. We use only one strict
+expansion inequality. In particular no bound on changes of
+minimizing path is used.
+
+\section{The transfer inequality}
+Let a smooth strip $t<f(y)$ in a box with $f$ Lipschitz carry a
+Lorentzian metric $G$ of signature $(-,+,+,+)$ extending
+continuously and nondegenerately in $H^1_{\rm loc}$ through
+the graph. Write $\dd\mu$ for metric volume. Use locally
+Lipschitz clocks $W,U$ in the strip, with past null gradients
+almost everywhere and distributional signs
+\[
+       \Box W\ge0,\qquad -\Box U\ge b>0,\qquad
+       \Box=\diver_G\nabla .
+\]
+Here $b$ can be a constant or a positive locally integrable
+function. Assume the finite sublevels of $U$ stay off the
+graph locally. Take nonnegative $\phi\in C^\infty_c$ in the full
+box, $K=\supp\phi$. These hypotheses are valid also for
+$W=\Phi(V)$ where $\Box V\ge0$, $V$ is null and $\Phi$ is a
+smooth increasing change of label, since the second derivative
+term vanishes. Locally Lipschitz increasing changes with positive
+derivative and locally Lipschitz inverse are permitted by smooth
+approximation on compact subintervals.
+
+\begin{lem}\label{ramp}
+For any finite $w,d$, writing $D=U-W$ and $x_+=\max(x,0)$,
+\begin{equation}\label{ineq}
+ \int_{\{W>w,\ U>w+d,\ D<d\}} b\phi\dd\mu
+ \ \le\ \int_{\{W>w\}}
+       \big(W-\max(w,U-d)\big)_+\,\Box\phi\dd\mu .
+\end{equation}
+It suffices that the ramp on the right be integrable against
+$|\Box\phi|$ on $K$. The integrals are on the smooth side.
+\end{lem}
+
+\begin{proof}
+For almost every $v$ test the wave operator of
+$\mathbf1_{\{W>v,\,U<v+d\}}$ against $\phi$. More precisely
+replace the two indicators by smooth increasing steps of the
+arguments $W-v$ and $v+d-U$, supported on positive arguments.
+The product rule has two favorable single-clock terms and the
+nonnegative mixed term with coefficient
+$-2G^{-1}(\dd W,\dd U)$. The terms with second derivatives
+of each step vanish. The rule follows by local smooth
+approximation of Lipschitz tests against the two divergence
+measures. The finite $U$ cutoff permits using tests touching
+the graph. Keep just the single term with $b$. Integrate in
+$v$ from $w$ to $L$. In the limit of the steps the retained
+term supplies at least the left integral restricted by $U<L+d$,
+by Fatou's lemma on the strict set. On the other side the weight
+is $(\min(W,L)-\max(w,U-d))_+$. Dominated convergence as
+$L\to\infty$ proves \eqref{ineq}.
+\end{proof}
+
+\section{The scale of the discrepancy}
+Let $s=f(y)-t$ on a fixed smaller box. For a sequence of
+thresholds $w_j\to\infty$ put
+$A_j=K\cap\{W>w_j\}$ on the smooth side. Suppose $b\ge b_0>0$.
+Assume for $l_j\downarrow0$ and fixed $c,C>0$ that
+\begin{equation}\label{mass}
+ \mu(A_j)\le C l_j,\qquad
+ \mu(A_j\cap\{\phi=1,\ W>w_j+1\})\ge c l_j .
+\end{equation}
+\begin{thm}\label{disp}
+Under these hypotheses,
+\begin{equation}\label{mismatch}
+                 \frac{\|U-W\|_{L^2(A_j)}}{l_j}
+                      \longrightarrow+\infty .
+\end{equation}
+If $A_j\subset\{s<C'l_j\}$, then $U-W$ cannot have locally
+square-integrable vertical derivative and zero trace on the
+upper graph on a neighbourhood of the indicated patch.
+\end{thm}
+\begin{proof}
+Suppose on a subsequence that $\|D\|_2\le M l_j$ there.
+Set $d=L_0\sqrt{l_j}$ with $L_0$ fixed large. On all but a
+set of measure at most $4M^2 l_j/L_0^2$ in $A_j$ one has
+$|D|\le d/2$. For large $j$ at least $c l_j/2$ of the
+second set in \eqref{mass} therefore satisfies both $U>w_j+d$
+and $D<d$. The left side of \eqref{ineq} is at least
+$b_0 c l_j/2$. Its right side has absolute value bounded by
+\[
+             (L_0\sqrt C+M)l_j\|\Box\phi\|_{L^2(A_j)}=o(l_j)
+\]
+since $\Box\phi$ is locally square integrable in the full box.
+This contradiction proves \eqref{mismatch}. For the last
+assertion a zero trace and the vertical fundamental theorem give
+$\|D\|_{L^2(A_j)}\le C'l_j\|\partial_tD\|_{L^2(0<s<C'l_j)}$
+on a slightly larger patch.
+\end{proof}
+
+The proof works for a different relabeling $W_j$ at every
+threshold with the same constants in \eqref{mass}. It uses no
+lower bound on the derivative of the relabeling uniform in $j$.
+More quantitatively, for all sufficiently high thresholds the
+lower bound on $\|D\|_2/l_j$ is of order
+$1/\|\Box\phi\|_{L^2(A_j)}$ if the choice of $d$ in the proof
+can stay below a fixed small number. Otherwise the discrepancy
+already has order $\sqrt{l_j}$ in $L^2$.
+
+\section{Mean-square angle on an open patch}
+Suppose both readings increase strictly along verticals and
+diverge on a common patch. Work on a bounded spatial ball $B$,
+with a fixed smaller concentric ball. Write $F(v,y)$ for the
+inverse time of $V$. Assume the inversions are locally
+bi-Lipschitz in the interior and that for some $P>1$ on all
+high attained levels one has, almost everywhere,
+\begin{equation}\label{power}
+  \partial_t V\asymp v^P,\qquad
+  \partial_t U(F(v,y),y)\asymp v^P .
+\end{equation}
+Let $p_Z=-D_y Z/\partial_t Z$ denote the spatial slope on a
+level of $Z$, and let $B_v$ denote the points in the strip
+over $B$ with $V>v$. Here and below $V$ itself only needs the
+weak sign $\Box V\ge0$.
+\begin{cor}\label{tilt}
+If $-\Box U\ge b_0>0$, then
+\[
+  v^{2(P-1)}\int_{B_v} V^{2P}|p_U-p_V|^2\dd\mu
+                 \longrightarrow+\infty .
+\]
+In particular a uniform bound
+$|p_U-p_V|\le C V^{-P-(P-1)/2}$ on an open patch is impossible.
+The same holds if the difference of slopes is replaced by
+the angle of the two future propagation directions measured
+in a continuous orthonormal frame with bounded boost.
+\end{cor}
+\begin{proof}
+Set $T(v,y)=U(F(v,y),y)$ and
+$\Phi(v)=|B|^{-1}\int_B T(v,y)\dd y$.
+The derivative in $v$ is bounded above and below by positive
+constants by \eqref{power}. Use $W=\Phi(V)$ and $w=\Phi(v)$
+on the high levels (extend the change of labels monotonically
+below them). Take $\phi$ equal to one near the graph over the
+smaller ball and supported over $B$. Since $F_v\asymp v^{-P}$,
+the two volume bounds hold with $l=v^{1-P}$. On each level
+$D_y T=(\partial_t U)(p_V-p_U)$. Poincar\'e on $B$, followed by
+integration with weight $v^{-P}$ in the level variable, gives
+\[
+       \|U-W\|_{L^2(A)}^2
+          \le C\int_{B_v}V^{2P}|p_U-p_V|^2\dd\mu .
+\]
+Apply Theorem~\ref{disp}. For the uniform bound being excluded
+the integral is $O(v^{2-2P})$. Unit future null directions
+normalized by the chart's timelike vertical are related to their
+spatial covector slopes by uniformly bi-Lipschitz maps on a
+compact family of cones, proving the angle assertion.
+\end{proof}
+
+\paragraph{Limitation.}
+The divergence is an average lower obstruction, allowing angular
+concentration. It still permits angles of order $V^{-P}$, as in
+the explicit smooth flat example in the companion note on areas.
+That example has a nonconstant transverse limit of the difference
+of readings. Neither result turns these local clocks into globally
+received and emitted signals.
+\end{document}

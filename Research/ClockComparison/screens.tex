@@ -1,0 +1,365 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Observer screens in vacuum plane waves},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks
+
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Observer screens in vacuum plane waves\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Arbitrary lapse profiles from a flat, round launch patch\par}
+\medskip
+
+Can a purely radiative plane wave supply a positive moment of the
+curvature of the angular screen? The answer depends on the observer.
+We give an exact realization result in a null chart based on freely
+falling observers. Both lapses can be made small after a prescribed
+pulse, while the null expansion stays positive and the angular
+deformation tends to the flat one. The example concerns local
+transport and is not an asymptotically flat global counterexample to
+strong cosmic censorship.
+
+\section{The identity and its normal plane}
+Use signature $(-,+,+,+)$ and $R_{abcd}=g(R(\partial_c,\partial_d)
+\partial_b,\partial_a)$ with $R(X,Y)=[\nabla_X,\nabla_Y]-
+\nabla_{[X,Y]}$. Write a Newman--Unti chart as
+\begin{equation}\label{nu}
+ g=-F\dd u^2+2\dd u\dd s+
+       \gamma_{AB}(\dd x^A+B^A\dd u)(\dd x^B+B^B\dd u).
+\end{equation}
+Here $\partial_s$ is past affine, $F=-g_{uu}+|B|^2_\gamma$,
+$H=-g_{uu}$, and $\beta_A=\gamma_{AB}B^B$. Use
+$L=-\partial_s$, $N=\partial_u-B^A\partial_A+(F/2)\partial_s$,
+so $g(L,N)=-1$. Put $C=R_{2323}/\det\gamma$ in the two angular
+coordinates. Define the second fundamental forms $\chi$ and
+$\cchi$ by $g(\nabla_X L,Y)$ and $g(\nabla_X(2N),Y)$ on this
+screen. Then $\chi=-\gamma_s/2$. Write $\theta,\cth$ for the
+traces, and use hats for the trace-free parts. One has
+\begin{align}
+ -\tfrac12 F_{ss}+\tfrac34 |B_s|_\gamma^2
+ &= C+\Ric(\partial_s,N)-\tfrac12\gamma^{AB}\Ric_{AB},\label{master}\\
+ C&= K_\gamma+\tfrac14\theta\cth-
+                        \tfrac12\ip{\hat\chi}{\widehat{\cchi}}.\label{gauss}
+\end{align}
+Indeed $R_{sNsN}=F_{ss}/2-3|B_s|^2/4$. To see this, fix
+$Y=\partial_u-B^A\partial_A$ with coefficients frozen at the point.
+The coordinate formula gives
+$R_{sYsY}=-\partial_s^2 g(Y,Y)/2+
+|\nabla_sY|^2$. The two terms are $F_{ss}/2-|B_s|^2$ and
+$|B_s|^2/4$. Taking the two Ricci traces cancels the mixed angular
+terms and gives \eqref{master}. The second identity is the Gauss
+equation. In vacuum, on a smooth sphere of area $4\pi r_A^2$,
+\[
+ \int\left(-F_{ss}/2+3|B_s|^2/4+
+                \ip{\hat\chi}{\widehat{\cchi}}/2\right)\dd A_\gamma
+   =8\pi m_H/r_A,\quad
+ m_H=\frac{r_A}{2}\left(1+\frac1{16\pi}\int\theta\cth\dd A_\gamma\right).
+\]
+The cross term cannot be dropped. A boost in a fixed normal plane
+does not change $C$. Tilting the plane can change it.
+
+\section{Profile realization}
+Use units in which the launch radius is one. The flat answer in
+these units is $\gamma=(1-s)^2 I$ along a generator in initially
+orthonormal angular directions.
+\begin{thm}\label{realize}
+Fix $0<z_0<1$ and a smooth nonnegative function $p$ on $[0,z_0]$
+which is one near $0$, vanishes near $z_0$, and satisfies
+$\int_0^{z_0}p(s)\dd s=1$. For every $0<\delta<1$ and all
+sufficiently small $\epsilon>0$ there is a smooth Ricci-flat plane
+wave and a chart \eqref{nu} along an entire generator $0\le s\le z_0$.
+Its launch is an open patch of the ordinary static unit sphere
+tube in a flat region. On the generator,
+\begin{align}
+ H&=\delta+(1-\delta)\frac{p}{1+\epsilon(p-1)},\label{profile}\\
+ B&=0,\qquad H=F=\delta\quad\text{on the final zero interval of }p .
+\end{align}
+The shift and its derivatives in $s$ are $O(\sqrt{\epsilon})$.
+The screen metric differs from $(1-s)^2 I$ by $O(\epsilon)$ in
+each fixed $C^k_s$, and $\chi$ stays positive definite. These
+bounds are uniform in $\delta$. The central segment has no focal
+point of the launch cut. Its endpoint has a unique local
+first-arrival branch in the launch patch.
+\end{thm}
+Such profiles exist by tapering a constant to zero and adding a
+smooth positive bump of the missing integral. For instance the
+zero interval can occupy the second half of the segment. The
+normalization makes the shift vanish there exactly.
+
+\begin{proof}
+Put $h=p-1$, $f=(1+\epsilon h)^{-1/2}$ and
+$c^2=(1-\delta)(1-\epsilon)/\epsilon$. Extend $f$ constantly at
+both ends. Use coordinates $(U,V,X,Y)$ and
+\begin{equation}\label{wave}
+ g=-2\dd U\dd V+\dd X^2+\dd Y^2+
+       P(-U)(X^2-Y^2)\dd U^2,\qquad P=f''/f.
+\end{equation}
+The independent curvature entries are $R_{UXUX}=-P$ and
+$R_{UYUY}=P$. Thus it is vacuum, of type N wherever $P\ne0$,
+and flat elsewhere. On the central ray $U=-s$, $V=X=Y=0$ the
+coordinate frame is parallel. At the origin use the fixed flat
+vectors
+\[
+ L=\partial_U,\qquad T=\partial_V+c\partial_X+
+                    \tfrac{1+c^2}2\partial_U,\qquad
+ E_1=\partial_X+c\partial_U,\quad E_2=\partial_Y .
+\]
+Here $T$ is unit future, $g(T,L)=-1$, and $L-T$ is the outward
+unit normal in the rest space of $T$. The screen vectors form an
+orthonormal basis perpendicular to both $T$ and $L$.
+
+In the initial flat region use the tube
+$uT-(L-T)+\omega$ for unit vectors $\omega\perp T$ near $L-T$,
+and $u$ near zero. From it launch past null geodesics with tangent
+$-(T+\omega)$. The initial inner products and the Gauss lemma
+give $g_{su}=1$, $g_{sA}=g_{ss}=0$ throughout the coordinate
+patch. In the flat part $H=F=1$, $B=0$.
+
+The variation fields along the central generator are
+\begin{align*}
+ J_u&=\partial_V+c f\,\partial_X+\tfrac{1+c^2}2\partial_U,\\
+ J_1&=a\,\partial_X+c(1-s)\partial_U,\qquad
+ J_2=b\,\partial_Y,\\
+ a&= f\left(1-\int_0^s f^{-2}\dd z\right),\qquad
+ b''=-P b,\quad b(0)=1,\quad b'(0)=-1 .
+\end{align*}
+Indeed $J_u$ starts at $T$ with derivative zero. The others start
+at $E_i$ with derivatives $-E_i$. The transverse Jacobi equations
+are $a''=Pa$ and $b''=-P b$, with longitudinal components affine.
+Hence $\gamma=\mathrm{diag}(a^2,b^2)$,
+\begin{align*}
+ H &=1+c^2(1-f^2),\\
+ \beta_1 &= c(fa-1+s)
+    =-\frac{c\epsilon}{1+\epsilon h}
+                  \left(\int_0^s h(z)\dd z+(1-s)h(s)\right),
+ \qquad \beta_2=0 .
+\end{align*}
+This proves \eqref{profile}. On the terminal zero interval
+$\int_0^s h=1-s$ identically. Since $P=O(\epsilon)$ in every
+fixed smooth norm, both $a$ and $b$ equal $1-s+O(\epsilon)$
+including all fixed derivatives. In particular they are positive
+with strictly negative derivatives. The differential of the
+exponential parametrization is nonsingular. Compactness and
+injectivity on the central segment give an embedded chart after
+shrinking the parameter patch. No size uniform in $\epsilon$ is
+asserted for that patch.
+
+For first arrival take the past endpoint at $s=z_0$. The null
+coordinate $U$ is nondecreasing on all future causal curves,
+with constant pieces only in the positive $V$ direction. Thus
+a necessary condition to reach a nearby launch event is
+\[
+ \Delta V\ \ge\
+ \min\frac12\int_{-z_0}^{U_{\rm end}}
+ \big(|X'|^2+|Y'|^2+P(-U)(X^2-Y^2)\big)\dd U .
+\]
+The minimum is over paths with the given transverse endpoints.
+The inequality follows by integrating the causal inequality on
+the changing pieces of $U$; equivalently use the action of the
+minimizing path as a null Hamilton--Jacobi function. Constant
+pieces can only increase $\Delta V$. By the Dirichlet Poincar\'e
+inequality this quadratic action is strictly convex for small
+$\epsilon$. Its minimum is a smooth quadratic form in the final
+transverse point, with matrix $z_0^{-1}I+O(\epsilon)$ at final
+$U=0$ in the convention of the displayed half. This follows by
+solving the two scalar linear Dirichlet equations, which are
+small perturbations of linear interpolation. Equality is attained
+by the corresponding null geodesic.
+
+Write $\omega=\sqrt{1-|x|^2}(L-T)+x^i E_i$.
+At $u=0$, $\Delta V=1-\sqrt{1-|x|^2}$, and
+$(X_{\rm end},Y_{\rm end})=x+O_c(|x|^2)$. Thus the Hessian in
+$x$ of $\Delta V$ minus the minimum is
+$(1-z_0^{-1})I+O(\epsilon)$, strictly negative. Its $u$
+derivative at the centre is one. Shrinking the patch gives strict
+first arrival there. The same nondegeneracy gives a local branch
+for nearby starting points. This comparison allows arbitrary
+causal paths to the patch, even those departing the null chart.
+\end{proof}
+
+\begin{cor}\label{moment}
+On this generator
+\[
+ C=c^2\frac{(1-s)^2}{a^2} P(s),\qquad
+ \int_0^{z_0}(z_0-s) C(s)\dd s =
+              \frac{1-\delta}{2}+
+       \frac34\int_0^{z_0}(z_0-s)|B_s|^2_\gamma\dd s .
+\]
+In particular a type N wave with flat launch and flat final
+intervals can supply an order-one positive moment in a screen
+chosen by the tube. Uniformly as $\epsilon\downarrow0$ with
+$\delta$ fixed, $C\to-(1-\delta)p''/2$. The positive part
+cannot in general be suppressed by controlling the optical
+deformation along that ray alone.
+\end{cor}
+\begin{proof}
+Insert the angular Jacobi fields into $R_{UYUY}$. The moment
+then follows from \eqref{master} and $F_s(0)=0$. For the limit use
+$P=-\epsilon h''/(2(1+\epsilon h))
+ +3\epsilon^2(h')^2/(4(1+\epsilon h)^2)$.
+\end{proof}
+
+This concerns the screen determined by the observed cones, as
+opposed to a tetrad chosen to align with the repeated principal
+direction. It retains the valid sign result under the actual
+hypothesis $C\le0$. A full sphere far from the source, uniform
+angular aperture, matching to an asymptotically flat spacetime,
+and persistent lapse depletion for infinitely many observer times
+are separate issues.
+
+\section{A test along a moving observer}
+In \eqref{nu} consider a future timelike unit speed curve on one
+smooth branch. Denote proper time by $\tau$, its acceleration by
+$A$, put $\Omega=\dd u/\dd\tau>0$, and use a prime for $\dd/\dd u$.
+Write $V=x'+B$, $r=D-s$ with $D$ constant, and
+$Q=r\chi-\gamma/2$. Then
+\begin{align}
+ 2s' &= F-|V|^2-\Omega^{-2},\\
+ (\log\Omega)'&=-F_s/2+\ip{B_s}V-\chi(V,V)+A^u/\Omega^2 .
+\end{align}
+Indeed $g^{u\mu}=\delta_s^\mu$, whence
+$\Gamma^u_{\mu\nu}=-\partial_s g_{\mu\nu}/2$.
+Vacuum and \eqref{master} now give
+\begin{align}
+ \frac{(r\Omega)'}{\Omega}
+    &= -\frac{F(0)+D F_s(0)}{2}
+       +\int_0^{s}(D-z)\big(C-\tfrac34|B_z|^2\big)\dd z \notag\\
+    &\quad +r\ip{B_s}V-Q(V,V)
+          +\frac{1}{2\Omega^2}+\frac{r A^u}{\Omega^2} .\label{vir}
+\end{align}
+All values in the integral are at the current $(u,x(u))$.
+The identity uses $(F+(D-s)F_s)_s=(D-s)F_{ss}$, so it needs no
+differentiation of a moving angular endpoint in a radial integral.
+
+
+For a sharper test take any positive $C^1$ weight $w(s)$ with
+$0<w_-\le w\le w_+$ and $0\le a=-w_s/w\le a_+$ along the
+observations. Set
+\[
+ Q_a=\chi-a\gamma/2.\qquad
+\]
+\[
+ \mathcal P_a=-\tfrac12[aF(0)+(1+as)F_s(0)]
+ +\int_0^s(1+a(s-z))(C-\tfrac34|B_z|^2)\dd z
+ +\frac14 Q_a^{-1}(B_s^\flat,B_s^\flat)
+\]
+with $a$ evaluated at the hit and the flat symbol using $\gamma$.
+When $Q_a$ is semidefinite we require $B_s^\flat$ to vanish on
+its kernel and use the inverse on the quotient, with locally
+integrable quadratic term.
+
+\begin{thm}\label{test}
+Suppose this chart covers the observations for $u\ge u_0$,
+$Q_a\ge0$, $\int |A|\dd\tau<\infty$ and
+$\int_{u_0}^\infty\Omega^{-1}\dd u<\infty$. Then
+\begin{equation}\label{necessary}
+   \sup_{U\ge u_0}\int_{u_0}^{U}
+      \frac{w\Omega}{1+w\Omega}\mathcal P_a(u)\dd u=+\infty .
+\end{equation}
+In particular $\mathcal P_a$ cannot be nonpositive on any tail,
+nor can its positive part there be integrable. The statement
+allows $\Omega$ to dip arbitrarily close to zero.
+\end{thm}
+\begin{proof}
+The logarithmic derivative of $w\Omega$ is
+\[
+ -\tfrac12(F_s+aF)+\ip{B_s}V-Q_a(V,V)
+                 +a/(2\Omega^2)+A^u/\Omega^2 .
+\]
+Integrate the first term in $s$ by \eqref{master} with $a$ fixed,
+and complete the square. Now differentiate $\log(1+w\Omega)$.
+The kinematic error has integral at most
+$(w_+ a_+/2)\int\Omega^{-1}\dd u$. The acceleration term has
+absolute integral at most $\int |A|\dd\tau$, since $\dd u$ is
+null and $A$ orthogonal to the four-velocity, giving
+$|A^u|\le\Omega |A|$. The logarithm is unbounded above by
+finiteness of proper time, proving \eqref{necessary}.
+\end{proof}
+
+\paragraph{Calibration.}
+For $F=1-2M/r$, $\gamma=r^2\gamma_{\Sph}$, $B=0$, the choice
+$w=r^2$ gives $Q_a=0$ and
+$\mathcal P_a=-(r-3M)/r^2$. Thus the sign changes at the photon
+sphere, even with no angular velocity bound. The radial weight
+$r$ alone would only give the sign for $r\ge4M$.
+
+\paragraph{Use at cuts.}
+A piecewise smooth first-arrival clock along the curve has
+downward jumps of the one-sided derivatives $\Omega$ at switches,
+as the minimum of competing smooth branches. For finitely many
+pieces on each compact interval the same proof includes the sum
+of jumps of $\log(1+w\Omega)$ on the right of the integrated
+inequality. A constant $w$ makes every jump favourable. For a
+nonconstant $w$ a change of selected affine length can oppose
+the frequency drop. The test above does not discard that term
+on a general cut locus.
+
+\paragraph{Relation to the weak extension class.}
+In a strip of a continuous metric with locally square-integrable
+first weak derivatives, almost every coordinate vertical staying
+uniformly timelike has finite proper length and integrable
+acceleration up to the graph on a smaller compact box. Indeed the
+connection and the derivative of the speed are integrable there
+on almost every vertical by Fubini. This supplies those two
+hypotheses of Theorem~\ref{test} without any vacuum equation on
+the extension. It does not supply an infinite run of a single
+observer chart or a sign of $\mathcal P_a$.
+\end{document}
