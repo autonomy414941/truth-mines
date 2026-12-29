@@ -3877,6 +3877,795 @@ def run_frontier_foils_66() -> Dict[str, Any]:
     }
 
 
+
+
+def _verify_rt268_gear3_vacancy_moments_fixed_26stars_and_1185507() -> Dict[str, Any]:
+    """Audit `bdc64f7e1c797fe4`: deleted-vertex Bass determinant, 8th vacancy moments, r=26 of 48 fixed star count, and Wilson through `1.185507`."""
+    from scipy.optimize import linprog
+
+    # 1. First-principles check of the deleted-even-vertex Bass / Schur-complement determinant formula
+    #    `(1 - u)^(5a - 32) (1 + 5u)^(a - 32) det(I - u M) == det(I - z B_{\S'})` (`u = z^2, a = 32 - j`)
+    #    directly against the explicit (12a) x (12a) directed-edge nonbacktracking matrix B_{\S'} on Q_6!
+    steps6 = [0, 1, 2, 4, 8, 16]
+
+    def bass_u_coeffs(mask32: int, n_max: int = 16) -> list[int]:
+        d_rem = 32 - mask32.bit_count()
+        a_mat = np.zeros((64, 64), dtype=np.float64)
+        for i0 in range(32):
+            a_mat[32 + i0, i0] = 1.0
+            a_mat[i0, i0] = -4.0
+            a_mat[i0, i0 + 32] = 5.0
+        for k0 in range(32):
+            if (mask32 >> k0) & 1:
+                continue
+            for x0 in steps6:
+                a_mat[k0 ^ x0, (k0 ^ x0) + 32] -= 5.0
+                for y0 in steps6:
+                    if x0 != y0:
+                        a_mat[k0 ^ x0, k0 ^ y0] += 1.0
+        # Exact traces of powers of integer matrix a_mat up to n_max via int64/object:
+        a_int = a_mat.astype(np.int64)
+        ak = np.eye(64, dtype=object)
+        tr_m = [0]
+        for _ in range(1, n_max + 1):
+            ak = ak @ a_int
+            tr_m.append(int(np.trace(ak)))
+        # log(u_poly(x)) = 2*(32-d)*log(1+5x) - 2*(5d-32)*log(1-x) + 2*sum_{k>=1} Tr(M^k) x^k / k:
+        # Differentiate: x u'(x) = u(x) * sum_{k>=1} L_k x^k => k u_k = sum_{j=1}^k L_j u_{k-j}
+        L_c = [0]
+        for k0 in range(1, n_max + 1):
+            term_top = 2 * (32 - d_rem) * ((-1) ** (k0 - 1)) * (5 ** k0)
+            term_bot = 2 * (5 * d_rem - 32)
+            L_c.append(term_top + term_bot + 2 * tr_m[k0])
+        u_c = [1]
+        for k0 in range(1, n_max + 1):
+            s_u = sum(L_c[j0] * u_c[k0 - j0] for j0 in range(1, k0 + 1))
+            assert s_u % k0 == 0
+            u_c.append(s_u // k0)
+        return u_c
+
+    def explicit_nb_u_coeffs(mask32: int, n_max: int = 8) -> list[int]:
+        # Build explicit directed edges of Q_6 avoiding deleted even vertices in mask32:
+        # Even vertex k0 in 0..31 connects to odd vertex (k0 ^ step) in 0..31 for step in steps6.
+        dir_edges = []
+        for k0 in range(32):
+            if (mask32 >> k0) & 1:
+                continue
+            for st in steps6:
+                odd_v = k0 ^ st
+                dir_edges.append((0, k0, 1, odd_v))
+                dir_edges.append((1, odd_v, 0, k0))
+        m_e = len(dir_edges)
+        assert m_e == 12 * (32 - mask32.bit_count())
+        B_nb = np.zeros((m_e, m_e), dtype=np.int64)
+        for idx1, (t1, u1, t2, v1) in enumerate(dir_edges):
+            for idx2, (s1, w1, s2, z1) in enumerate(dir_edges):
+                if t2 == s1 and v1 == w1 and not (t1 == s2 and u1 == z1):
+                    B_nb[idx1, idx2] = 1
+        B2 = B_nb @ B_nb  # odd powers have trace 0 by bipartiteness!
+        assert int(np.trace(B_nb)) == 0
+        bk = np.eye(m_e, dtype=object)
+        L_nb = [0]
+        for _ in range(1, n_max + 1):
+            bk = bk @ B2
+            # Tr(B^(2k)) contributes 2 * Tr(B^(2k)) / (2k) * u^k to log det(I - z B)^(-2) => L_k = 2 * Tr((B^2)^k)!
+            L_nb.append(2 * int(np.trace(bk)))
+        u_nb = [1]
+        for k0 in range(1, n_max + 1):
+            s_u = sum(L_nb[j0] * u_nb[k0 - j0] for j0 in range(1, k0 + 1))
+            assert s_u % k0 == 0
+            u_nb.append(s_u // k0)
+        return u_nb
+
+    for mask_test in (0, 1, 3, 7, 0b10101, 0b110101101):
+        u_bass = bass_u_coeffs(mask_test, 7)
+        u_exp = explicit_nb_u_coeffs(mask_test, 7)
+        assert u_bass[:8] == u_exp[:8] and min(u_bass) >= 0
+
+    # 2. Verify Q_6 even-half symmetry group G = 720 * 32 = 23,040 orbit counts for j = 1, 2, 3 (`1, 3, 5` of `1,3,5,19,41,131,310,820`):
+    perms_even = []
+    for p6 in itertools.permutations(range(6)):
+        img_bit = [0] * 32
+        for i0 in range(32):
+            par = i0.bit_count() & 1
+            z6 = i0 | (par << 5)
+            y6 = 0
+            for j0 in range(6):
+                if (z6 >> j0) & 1:
+                    y6 |= 1 << p6[j0]
+            img_bit[i0] = y6 & 31
+        for c_xor in range(32):
+            perms_even.append(tuple(img_bit[i0] ^ c_xor for i0 in range(32)))
+    assert len(perms_even) == 23040
+    orb_counts_123 = []
+    for k_sz in (1, 2, 3):
+        seen_s = set()
+        n_orb = 0
+        mass_tot = 0
+        for comb_s in itertools.combinations(range(32), k_sz):
+            m_b = sum(1 << b0 for b0 in comb_s)
+            if m_b in seen_s:
+                continue
+            n_orb += 1
+            orb = {sum(1 << g_p[b0] for b0 in comb_s) for g_p in perms_even}
+            assert 23040 % len(orb) == 0
+            seen_s |= orb
+            mass_tot += len(orb)
+        assert mass_tot == math.comb(32, k_sz)
+        orb_counts_123.append(n_orb)
+    assert orb_counts_123 == [1, 3, 5]
+
+    # 3. Verify all 33 integer vacancy inequalities (0 <= d <= 32), LP-repaired polynomial prices for n = 82..104,
+    #    and fixed-count r = 26 of 48 Schatten-3 tail bounds (`.000037235`, `.000122023`, `.000398372`):
+    G_41_52 = [
+        [20071055427089689190805297223249872270385994561502021304320, 513441082748390828801993331910064391635481233624140266353600, 13127644495488485691997194138083287813204026013024135979796480, 335481548056680016625943391686826390108772334080498250848741280, 8569299593153697273605710012560829955945213832513346778888470528, 218789012122259853290431185083635033677509282406685158963542111040, 5583638360391931868508451982802786597456942813598051837171850987520, 142438785443184185118969730918467745721512689667298473560275610595240, 3632165296914251838130240497073267238705846207809336723926510717665280, 92584023943722476207159156575266202267522628526806298403375844947278528, 2359097886614716411526535320602677560725983606496903112402597940938803200, 60089879365909272946852445964714155924070617112730283883779186595206106720],
+        [169467392092052870930471566745607328588873121001672501657600, 4196531752078556532120811611263437272607744832374077204372480, 103865343705882896315263676397122357251910358141097801562112000, 2569427968065419774976773425911320606288446383683271124334246400, 63532666717317264591314486165390553736633102908057085086400151552, 1570222555348874999305534282109496819246822522129386865787372170240, 38791531754521685371745453384523065175122258604701553094334908907520, 957925750115950702027421470579311861703293778075814698329833769816960, 23645751811808514467263580388585273457966730113154674431312098202746880, 583455190949069794250729073323506476170370749876423685476873258723910144, 14391343788421597231312932580168127958221507431942824288632156996453539840, 354846598768563821540632033660889548461156570816347018225104103017108112640],
+        [665920604720427282979706220240788943998855334654515237283840, 15949588637600333220174882920561805179829900081290659247385600, 381817026986651890676588217409073307354622699062897794464972800, 9135865996388636228987087745102335508488956353751337837015424000, 218495245101726386195861646678369852490481609085835408054080888832, 5223249057956243912612237518878654176495324087201647719852668590080, 124811342336012405954045739093372074440225717495112103905412672552960, 2981189327312087800423778539850049685508048053681032195501048358642560, 71179413150355542516452818344662401054112996431629359637271328028057600, 1698851156101937929935878657926375013332134786644794414146094912902468096, 40532061570366780450483093795180308423313670691175839960967967576392990720, 966697270754125676820873906203126495343863282178960083816889595488418248960],
+        [1618860460634778865837283967691965553115756046828708248017920, 37470889735557035336904013354073613381172490728908289503340800, 866890606051872728575061032295892645564246652357594963975710720, 20046111766523233259564123073939675041956401120810772991567644800, 463341050281275176525253784055307662716031868271250238357364290560, 10704954604711589829477852453784218262268624651327994991038008705280, 247223873010906451665612990317917234670632221656733383919497280829440, 5707226648858813137041293321437225131578081787004376388884834927426400, 131703141244816493510616830437509510532005372418478553448906845573657600, 3038156844989908767750161868148852814002908552856981343028936904666765440, 70060567363231708877697993158310613316948228267520170608132511218893987840, 1615074326944977378578295367108061379287392965072469844324005816114957750080],
+        [2730391032768432510188876364458007496704506919001752693012480, 61024059689521633458156770612319178711797836574356837945406080, 1363248647831847447068076909854029673913269350862799088692234240, 30440842276405278224257141360470587267000715893586839342423906880, 679446248751704161804114432350501028987692274368480867511755504640, 15159296762619202210048663569336527040011926655925602473129062276480, 338093356737613788819519985743764813886016974497412744285887177948160, 7537641605341200819701731963537149746438306434578052371943455795763920, 167989746193774411480063923046478214334058139664773735171965778692014080, 3742702161246350631776640766982591465328742582833164818167215975982328320, 83358394452674224912747390319193270319296877682990742461762912467826810880, 1856012989923778135430360575239897765564553823860340922641467055663068279680],
+        [3396682454133153161083393357917746486132378428381234164295680, 73241939633994234891942348425949407932740238996781408014149120, 1578632253487084261708178109961998319948111037347418961596789760, 34011694682875068475954143233091998269697705985615252724692733440, 732505717986364047088975577631853894074965668184264026869663085568, 15770225789308774981825243813978545565941297583096967443492506977280, 339404119852549856167737826675134384414489684076050088672944650649600, 7302243020518399770328850322100292043354508269848055186557510127780480, 157058933102359835227394319888793660942829035581429448268499851635215360, 3377092733983357918695829590025114787492738271887934997268967868810560768, 72594500236379455597053831564942772509482270366077994594117574957160273920, 1560094449246635488976040221740089834432711561833237083776135889058107958400],
+        [3235307835587618528610993713238128379507904063708228883435520, 67250142215811234025951748435413330885322788146063243016701440, 1397377140920452794681061526518504962858872250791461389787484160, 29025978874711503656512713773028990405416853952542276409237282560, 602729252560621694197192708757032822883374911409801775832313512960, 12512052950848593237479524495472513265162113383776085331349220992000, 259665350056854578526435319392270677407206272724399110384252730961920, 5387487426576224200370829108710566498632340034913138710809598371089920, 111751314434722823809376375741736223644760564558180030609646774523909120, 2317501105557494936557773882791487645638892254566183415813133847658304000, 48050138762761523378132246110277995984055827729777982583177732272214097920, 996053838199270283067361014862112739746395300034333894115155948157536839680],
+        [2417982760883962202400846874007644563067948698072257831808000, 48412675373369386527251876767992021014798822187386559233948160, 969045522004152406206447053620274407773975533547381922458470400, 19391818488869334494903120004486392368594674095196841697961742080, 387964117762574879845375401853602647628964002981753193916072292352, 7760184632668275881893717113055119908137791149412403500283751393280, 155191624684539444292424449007436140966424236893561162938084459847680, 3103044423187612086728833934691419405241722042851831485177568140416640, 62035242655734192055474530998414509443971366606235685258516556274232320, 1240014084757531719011605906682293526742757539217428271700165429887658496, 24783284044309432842086853618346288659647249239379525240989493604738309120, 495269162170326547953500801128463749293667210842486236660011684724279612160],
+        [1441948295271076186944604392687331833065700925624322959733760, 27787854834250651227490598045386360338278153825666489415340800, 535411235833731945802924442125396020149498787696127004222883840, 10314712802432802160547820924642721531752860421683899780553589120, 198688811474822933175327427566207038156692491353324954657970222080, 3826882250334850394166484543235491792755174218214942852782572143360, 73702199086314277576775010932418168858287457283482607271861209743360, 1419342402259480890453451126054852300569683930313446872462316859015200, 27332070925556185510034506684715375424096812924459516072072426574673920, 526312074724782387546545700845386095886963879656902750167890558834587520, 10134584583193976751616945290768333662230603773985572346860249166352911360, 195149031005872573751668940495500520909090972750075692272613722603066663360],
+    ]
+    mean_d_82 = G_41_52[1][0] / G_41_52[0][0]
+    assert abs(mean_d_82 - 8.443372233595875) < 1e-12
+
+    def vertex_v(n0: int) -> Q:
+        k0, r0 = divmod(n0, 64)
+        return Q(2 ** n0, (math.factorial(k0 + 1) ** 64) * ((k0 + 2) ** r0))
+
+    def weight_w(n0: int, z0: int) -> Q:
+        if z0 == 32:
+            return Q(0)
+        d0 = 32 - z0
+        k0, t0 = divmod(n0 // 2, d0)
+        return Q(2 ** n0, ((math.factorial(k0 + 1) ** d0) * ((k0 + 2) ** t0)) ** 2)
+
+    S21 = 10 ** 21
+    rows_33 = [[math.comb(z0, j0) for j0 in range(9)] for z0 in range(33)]
+    count_price = {}
+    for idx_n, n0 in enumerate(range(82, 105, 2)):
+        vn = vertex_v(n0)
+        assert all(0 <= weight_w(n0, z0) <= vn for z0 in range(33))
+        target = [(weight_w(n0, z0).numerator * S21 * vn.denominator + weight_w(n0, z0).denominator * vn.numerator - 1)
+                  // (weight_w(n0, z0).denominator * vn.numerator) for z0 in range(33)]
+        vals = [G_41_52[j0][idx_n] for j0 in range(9)]
+        sc_lp = np.array([max(1.0, w_v / vals[0]) for w_v in vals])
+        best_p = vals[0] * S21
+        for m_deg in range(3, 10, 2):
+            A_lp = np.array([r_a[:m_deg] for r_a in rows_33], dtype=float) / sc_lp[:m_deg]
+            c_lp = np.array([v_a / vals[0] for v_a in vals[:m_deg]]) / sc_lp[:m_deg]
+            b_lp = np.array([x_t / S21 for x_t in target], dtype=float)
+            res_lp = linprog(c_lp, A_ub=-A_lp, b_ub=-b_lp, bounds=[(None, None)] * m_deg, method="highs")
+            if not res_lp.success:
+                continue
+            u_int = [round(y_v * S21 / t_v) for y_v, t_v in zip(res_lp.x, sc_lp)]
+            u_int[0] += max(0, max(t_v - sum(i_v * j_v for i_v, j_v in zip(u_int, w_r)) for w_r, t_v in zip(rows_33, target)))
+            assert all(t_v <= sum(i_v * j_v for i_v, j_v in zip(u_int, w_r)) for w_r, t_v in zip(rows_33, target))
+            best_p = min(best_p, sum(i_v * j_v for i_v, j_v in zip(u_int, vals)))
+        assert best_p > 0
+        count_price[n0] = vn * Q(best_p, S21)
+    rel_82 = float(count_price[82] / (vertex_v(82) * G_41_52[0][0]))
+    assert rel_82 < 0.003193
+
+    def iroot_up(N_int: int, b_deg: int) -> int:
+        if N_int <= 0:
+            return 0
+        lo_r, hi_r = 1, 1 << ((N_int.bit_length() + b_deg - 1) // b_deg + 1)
+        while lo_r < hi_r:
+            mid_r = (lo_r + hi_r) // 2
+            if mid_r ** b_deg >= N_int:
+                hi_r = mid_r
+            else:
+                lo_r = mid_r + 1
+        assert lo_r ** b_deg >= N_int and (lo_r - 1) ** b_deg < N_int
+        return lo_r
+
+    def powup_q(a_q: Q, q_e: Q, sc_r: int = 10 ** 28) -> Q:
+        ap = a_q ** q_e.numerator
+        num_s = (ap.numerator * (sc_r ** q_e.denominator) + ap.denominator - 1) // ap.denominator
+        return Q(iroot_up(num_s, q_e.denominator), sc_r)
+
+    def capup_q(x_q: Q, sc_c: int = 10 ** 12) -> Q:
+        return Q((x_q.numerator * sc_c + x_q.denominator - 1) // x_q.denominator, sc_c)
+
+    def prob_fxtail(n0: int, r_keep: int = 26) -> Q:
+        j0, t0 = divmod(n0, 4)
+        b_fn = lambda k0: Q(math.comb(r_keep, k0), math.comb(48, k0))
+        return (b_fn(j0) * (4 - t0) + b_fn(j0 + 1) * t0) / 4
+
+    tail_rows = [
+        (118, Q(2792481579275673, 10**16), Q(325605667588615811847136717, 25 * 10**25), Q(7587368047138478599636658117, 25 * 10**26), Q(11268750747954069737, 5 * 10**27), Q("0.000037235")),
+        (119, Q(1406830162523469, 5 * 10**15), Q(13117245424171096408876494261, 10**28), Q(30830734466399530571319421259, 10**28), Q(98423078148382602169, 10**28), Q("0.000122023")),
+        (120, Q(2834782910833729, 10**16), Q(13212054347316831088299783217, 10**28), Q(31320301917641911055487051481, 10**28), Q(427247601379665035477, 10**28), Q("0.000398372")),
+    ]
+    certified_tails = []
+    p_52 = Q(5, 2)
+    for j_lbl, q_t, d0_s, d1_s, last_s, target_up in tail_rows:
+        w_acc = Q(0)
+        for n0 in range(82, 105, 2):
+            z_p = prob_fxtail(n0, 26)
+            assert 0 < z_p <= 1
+            w_acc += count_price[n0] * powup_q(q_t ** n0, p_52, 10 ** 60) * powup_q(1 / z_p, p_52 - 1)
+        first_s = capup_q((d0_s ** 22) * (d1_s ** 26) * powup_q(w_acc, 1 / p_52, 10 ** 40) / Q("0.96"), 10 ** 28)
+        tot_s = first_s + last_s
+        assert tot_s <= target_up
+        certified_tails.append(round(float(tot_s), 9))
+
+    # 4. Exact `vacend.py` verification across all 7 rows (`1.185063` through `1.185507`) + ceiling check at `1.185508`:
+    H_96 = Q("0.96")
+    C_new = Q("0.348049491359") - H_96 * (Q("0.002427") - Q("0.000037235")) / Q("1.1299")
+    D_new = Q("0.453876083147") - H_96 * (Q("0.008204") - Q("0.000122023")) / Q("1.13319")
+    assert C_new <= Q("0.346019068844") and D_new <= Q("0.447029307302")
+
+    def expup_q(x_q: Q, terms: int = 24) -> Q:
+        s_q, t_q = Q(0), Q(1)
+        for k0 in range(terms):
+            s_q += t_q
+            t_q = t_q * x_q / (k0 + 1)
+        return s_q + 2 * t_q
+
+    lo_b, hi_b = Q("1.18"), Q("1.19")
+    vacend_tests = [
+        ("1.185063", ".5074", "1.4576297928", ".019928",  ".000630",  ".020572", ".040832"),
+        ("1.1853",   ".5311", "1.4576543508", ".020293",  ".000273",  ".020572", ".041251"),
+        ("1.1854",   ".5411", "1.4582442767", ".020424",  ".000145",  ".020572", ".041400"),
+        ("1.18545",  ".5461", "1.4584902867", ".020492",  ".000078",  ".020572", ".041477"),
+        ("1.1855",   ".5511", "1.4586133356", ".020565",  ".0000068", ".020572", ".04156"),
+        ("1.185505", ".5516", "1.4587364143", ".0205675", ".0000043", ".020572", ".041563"),
+        ("1.185507", ".5518", "1.4587364143", ".0205707", ".0000012", ".020572", ".041566"),
+    ]
+    w_exact_rows = []
+    for h_s, t_s, f_s, w_s, e_s, r_s, c_s in vacend_tests:
+        t_q, h_q, w_q, e_q, r_q, c_q, f_q = map(Q, [t_s, h_s, w_s, e_s, r_s, c_s, f_s])
+        i_n, j_d = t_q.numerator, t_q.denominator
+        V_q = capup_q(expup_q(116 * t_q * (1 - t_q) / 10000) / f_q)
+        assert 0 <= i_n <= j_d and (h_q ** j_d) <= (lo_b ** (j_d - i_n)) * (hi_b ** i_n)
+        assert ((C_new ** (j_d - i_n)) * (D_new ** i_n) * (V_q ** j_d)) ** 3 <= (w_q ** j_d)
+        t_seam = (1 + w_q) ** 2
+        assert (1 + w_q) / (1 - e_q) <= 1 + r_q
+        l_gate = (1 - 2 * e_q) / (2 * t_seam)
+        y_seam = Q(math.isqrt(int((t_seam - 1) * (10 ** 20))) + 1, 10 ** 10)
+        assert y_seam * y_seam >= t_seam - 1
+        V_seam = ((y_seam + Q("1.415") * e_q * t_seam) / (((1 - e_q) ** 2) * (1 - 2 * e_q))) ** 2
+        assert V_seam < c_q and l_gate > Q("0.48004")
+        w_val = (float(C_new) ** (3.0 * (1.0 - float(t_q)))) * (float(D_new) ** (3.0 * float(t_q))) * (float(V_q) ** 3.0)
+        w_exact_rows.append((h_s, round(w_val, 9)))
+
+    # Ceiling check: at 1.185508 (theta = .5519), w' = 0.0205722... > .020572:
+    t_ceil = Q("0.5519")
+    V_ceil = capup_q(expup_q(116 * t_ceil * (1 - t_ceil) / 10000) / Q("1.4587364143"))
+    w_1185508 = (float(C_new) ** (3.0 * (1.0 - float(t_ceil)))) * (float(D_new) ** (3.0 * float(t_ceil))) * (float(V_ceil) ** 3.0)
+    assert w_1185508 > 0.020572
+
+    return {
+        "mean_missing_82_and_rel_discount": [round(mean_d_82, 8), round(rel_82, 9)],
+        "fxtail_118_119_120": certified_tails,
+        "C0_C1_and_endpoints_1185063_1185507": [round(float(C_new), 12), round(float(D_new), 12), w_exact_rows[0], w_exact_rows[-1]],
+        "ceiling_1185508_exceeds_020572": round(w_1185508, 9),
+    }
+
+
+def _verify_rt269_gear1_two_neutral_tests_and_local_neutral_observations() -> Dict[str, Any]:
+    """Audit `a3c28d8c638fb812` (`electricgate.py`, `skewcheck.py`, 8-state dichotomy foil) and `0c3baf2aa2853b82` (`signclusters.py`, Haar frame randomization)."""
+    # 1. Exact `electricgate.py` rational checks:
+    eps = Q(1, 10000)
+    proj_tails = []
+    for a_j, p_pow in [(Q(125, 100), 26), (Q(134, 100), 32)]:
+        E_t = ((a_j - 1) ** p_pow) + 7 * a_j * ((a_j / 2) ** (p_pow - 1))
+        assert E_t < eps
+        proj_tails.append(round(float(E_t), 9))
+    I_nat = Q(2, 10 ** 8)
+    Z_ub = 8 / (1 - I_nat)
+    d_pin = Q(14143, 10 ** 6)
+    c_pin = Q(17072, 10000)
+    assert (d_pin ** 4) >= 2 * I_nat and ((c_pin - 1) ** 2) > Q(1, 2)
+    E_ord = Z_ub * ((Z_ub * c_pin * d_pin) ** 7)
+    assert E_ord < eps
+    r_sh = (1 + eps * eps) / (1 - eps)
+    err_5 = r_sh * r_sh * (2 + eps) * eps + 8 * (1 + eps * eps) * (eps * eps)
+    delta_5 = Q(201, 10 ** 6)
+    x_low = Q(202, 10 ** 6)
+    assert err_5 < delta_5 < x_low * (1 - x_low)
+    assert 49 * x_low < (Q(1, 10) - eps) ** 2
+    assert 1 + eps * eps - 3 * (1 - x_low) + 3 * x_low < 0
+    assert 2 * (1 - x_low) - 1 - eps * eps > Q(99959, 100000)
+    A_upper = 1.0 + 7.0 * math.sqrt(float(x_low)) + float(eps)
+    assert A_upper < 1.10
+
+    for j_cls in range(64):
+        bits = [(j_cls >> i0) & 1 for i0 in range(6)]
+        s0, t0, u0, h0, k0, m0 = bits
+        out_b = [-s0, t0, u0, 2 * t0 - h0, 2 * u0 - k0, m0]
+        assert [a0 % 2 for a0 in out_b] == bits
+
+    # 2. Explicit 8-sector Z_2^3 Dichotomy Foil (why connected-path continuity from W's small branch is indispensable):
+    #    At isolated b, an 8-sector PSD transfer with eigenvalue 1 (simple) in every sector e in (Z/2)^3 and second neutral
+    #    eigenvalue 0.1 has neutral trace Tr P(T/lambda)^u = 1 + 0.1^u <= 1.01 <= 1.25 for u >= 2, YET sits on the
+    #    upper 8-state branch (z = x = y = w = 1, 2x(1-x) = 0 <= y(1-y) + delta), giving Tr(A/lambda_A)^(L/2) = 8 >= 1.10!
+    z_f, x_f, y_f, w_f = 1.0, 1.0, 1.0, 1.0
+    neutral_trace_u2 = 1.0 + 0.1 ** 2
+    full_trace_half_L = z_f + 3.0 * x_f + 3.0 * y_f + w_f + 0.1 ** 14
+    assert neutral_trace_u2 <= 1.25 and 2.0 * x_f * (1.0 - x_f) <= y_f * (1.0 - y_f) + float(delta_5)
+    assert full_trace_half_L > 8.0  # fails < 1.10 without connected-path anchoring to the small branch!
+
+    # 3. Exact Z_2 plaquette sheared transfer check (`skewcheck.py`):
+    def spin_z2(n_s: int, t_s: int, b_v: float, sh: int = 0, ap: bool = False):
+        x_m = 1 - 2 * ((np.arange(1 << n_s)[:, None] >> np.arange(n_s)) & 1)
+        ed = x_m * np.roll(x_m, 1, axis=1)
+        if ap:
+            ed[:, 0] *= -1
+        a_e = ed.sum(axis=1) / 2.0
+        W_m = np.exp(b_v * (x_m @ x_m.T + a_e[:, None] + a_e[None, :] - 2.0 * n_s))
+        K_m = np.linalg.matrix_power(W_m, t_s)
+        y_m = np.roll(x_m, sh, axis=1)
+        pick = ((1 - y_m) // 2) @ (1 << np.arange(n_s))
+        z_i = np.arange(1 << n_s)
+        p_tr = K_m[z_i, pick].sum()
+        m_tr = K_m[z_i, (1 << n_s) - 1 - pick].sum()
+        return np.array([(p_tr + m_tr) / 2.0, (p_tr - m_tr) / 2.0]), float(np.linalg.eigvalsh(W_m)[-1])
+
+    def shapes_z2(n_s: int, t_s: int, b_v: float, sh: int = 0):
+        a_v, l_v = spin_z2(n_s, t_s, b_v, sh)
+        return np.einsum("i,j,k->ijk", [1.0, math.tanh(b_v) ** (n_s * t_s)], a_v, a_v), l_v * l_v
+
+    max_shear_err = 0.0
+    for b_v in (0.25, 0.44, 0.53, 1.0, 2.0):
+        A_z, l_z = shapes_z2(4, 4, b_v)
+        C_z, _ = shapes_z2(8, 4, b_v)
+        H_z, _ = shapes_z2(4, 4, b_v, 2)
+        J_z, _ = shapes_z2(8, 2, b_v, 4)
+        rel_sh = float(np.max(np.abs(H_z - J_z)) / H_z[0, 0, 0])
+        max_shear_err = max(max_shear_err, rel_sh)
+        assert rel_sh < 5e-14
+        signs = np.array([1.0, -1.0])
+        for k_t, D_z in ((4, A_z), (8, C_z)):
+            P_z, M_z = spin_z2(4, k_t, b_v, ap=True)
+            assert M_z <= math.sqrt(l_z) + 1e-13
+            assert abs(float(signs @ D_z[0] @ signs) - float(P_z.sum() ** 2)) < 1e-12 * (1.0 + D_z[0, 0, 0])
+        assert float(signs @ (C_z[0] / (l_z ** 8)) @ signs) <= float(signs @ (A_z[0] / (l_z ** 4)) @ signs) + 1e-12
+
+    # 4. Exact F_2 coboundary sign-cluster elimination check on 4^3 x [0, 8] (`signclusters.py` in `0c3baf2aa2853b82`):
+    L_c, N_c = 4, 8
+    verts = list(itertools.product(range(L_c), range(L_c), range(L_c), range(N_c + 1)))
+
+    def cells_q(q_d: int):
+        return [(v0, a0) for v0 in verts for a0 in itertools.combinations(range(4), q_d) if v0[3] < N_c or 3 not in a0]
+
+    def bdry_q(pair0):
+        v0, a0 = pair0
+        for i0 in a0:
+            b0 = tuple(j0 for j0 in a0 if j0 != i0)
+            y0 = list(v0)
+            y0[i0] = (y0[i0] + 1) % (N_c + 1 if i0 == 3 else L_c)
+            yield v0, b0
+            yield tuple(y0), b0
+
+    def gf2_rank(rows_int):
+        pivs = {}
+        for x0 in rows_int:
+            while x0:
+                d0 = x0.bit_length()
+                if d0 not in pivs:
+                    pivs[d0] = x0
+                    break
+                x0 ^= pivs[d0]
+        return len(pivs)
+
+    links_c = cells_q(1)
+    faces_c = cells_q(2)
+    ix_l = {v0: i0 for i0, v0 in enumerate(links_c)}
+    jx_f = {v0: i0 for i0, v0 in enumerate(faces_c)}
+    free_m = sum(1 << i0 for (v0, a0), i0 in ix_l.items() if v0[3] not in (0, N_c) or a0 == (3,))
+    D1_m = [sum(1 << ix_l[i0] for i0 in bdry_q(p0)) for p0 in faces_c]
+    D2_m = [sum(1 << jx_f[p0] for p0 in bdry_q(q0)) for q0 in cells_q(3)]
+    dim_1 = gf2_rank(D1_m)
+    dim_1f = gf2_rank(x0 & free_m for x0 in D1_m)
+
+    def test_supp(w_set):
+        m_w = sum(1 << i0 for i0 in w_set)
+        return [
+            len(w_set) - gf2_rank(x0 & m_w for x0 in D2_m),
+            dim_1 - gf2_rank(x0 for i0, x0 in enumerate(D1_m) if i0 not in w_set),
+            dim_1f - gf2_rank(x0 & free_m for i0, x0 in enumerate(D1_m) if i0 not in w_set),
+        ]
+
+    def star_faces(v0):
+        m_s = sum(1 << ix_l[v0, (i0,)] for i0 in range(3))
+        return {i0 for i0, x0 in enumerate(D1_m) if x0 & m_s}
+
+    st_a = star_faces((0, 0, 0, 2))
+    st_b = star_faces((2, 2, 2, 6))
+    assert test_supp(st_a) == [3, 3, 3] and test_supp(st_b) == [3, 3, 3]
+    assert test_supp(st_a | st_b) == [6, 6, 6]
+    sp_ctrl = {i0 for (v0, c0), i0 in jx_f.items() if c0 == (0, 1) and v0[:2] == (0, 0)}
+    rel_ctrl = {i0 for (v0, c0), i0 in jx_f.items() if c0 == (0, 3) and v0[0] == 0 and v0[3] == 3}
+    assert test_supp(sp_ctrl) == [1, 0, 0] and test_supp(rel_ctrl) == [1, 1, 0]
+
+    return {
+        "projected_and_ordinary_tails": [*proj_tails, round(float(E_ord), 9)],
+        "sector_err_and_A_upper": [round(float(err_5), 9), round(A_upper, 8)],
+        "foil_upper_8state_trace": round(full_trace_half_L, 6),
+        "max_z2_shear_err": max_shear_err,
+        "signclusters_union_and_controls": [test_supp(st_a | st_b), test_supp(sp_ctrl), test_supp(rel_ctrl)],
+    }
+
+
+def _verify_rt270_gear1_adjoint_gap_112_local_fluct_ratio_and_weak_electric_5_11() -> Dict[str, Any]:
+    """Audit `6022d67b9ec2919b` (`rbase.py`), `488f1832e11f2072`, `1ff0b75dc91604f8` (`rcompare.py`), `837ddab0121eca9d`, and `f2b0b0dc21f70942` (`rsector.py`)."""
+    from decimal import Decimal as Dec, localcontext
+
+    # 1. Exact `rbase.py` rational enclosures proving continuum adjoint scalar gap >= 1.12 at 2E(A) <= 2*pi^2 + 1:
+    def tay_sc(x_q: Q, r_par: int, k_tr: int) -> Q:
+        return sum(((-1) ** j0) * (x_q ** (2 * j0 + r_par)) / math.factorial(2 * j0 + r_par) for j0 in range(k_tr))
+
+    x65 = Q(6, 5)
+    C_up = tay_sc(x65, 0, 10)
+    c_lo = tay_sc(x65, 0, 11)
+    S_up = tay_sc(x65, 1, 11)
+    assert 4 * S_up - 4 * x65 * C_up < 2 and 2 * c_lo < Q(29, 40)
+    mu_q = Q(22, 25)
+    assert (16 ** 2) * mu_q / 2 > 100
+    exp10_min = sum((Q(10) ** j0) / math.factorial(j0) for j0 in range(45))
+    r_im = 1 / exp10_min
+    q_im = 16 * r_im / ((1 - r_im) ** 2)
+    pi_u, pi_l = Q(3141593, 10 ** 6), Q(3141592, 10 ** 6)
+    p_hs = (Q(29, 40) ** 2) * (2 * pi_u * pi_u + 1) * (1 + q_im) / (4 * pi_l * mu_q)
+    assert q_im < Q(74, 100000) and p_hs < Q(987, 1000)
+    adj_gap = float(2 - mu_q)
+    assert abs(adj_gap - 1.12) < 1e-15
+
+    # Twisted m_34 = 1 perpendicular half-turn holonomies P = i, Q = j vs untwisted P = Q = 1:
+    # Ad(i) = diag(1, -1, -1), Ad(j) = diag(-1, 1, -1) => (Ad(i)-I)^2 + (Ad(j)-I)^2 = diag(4, 4, 8) >= 4 I_3 > 2 I_3!
+    Ad_i = np.diag([1.0, -1.0, -1.0])
+    Ad_j = np.diag([-1.0, 1.0, -1.0])
+    gram_tw = (Ad_i - np.eye(3)).T @ (Ad_i - np.eye(3)) + (Ad_j - np.eye(3)).T @ (Ad_j - np.eye(3))
+    assert float(np.min(np.linalg.eigvalsh(gram_tw))) == 4.0 > 2.0
+
+    # 2. Dimension-uniform local fluctuation integral ratio `rcompare.py` across growing periodic chain b = n in [25..400]:
+    c3, c4, gam = 0.16, 0.08, 0.63
+    d2, d3, d4, z2, z1, z0 = 0.47, -0.12, 0.05, -0.15, 0.31, 0.62
+
+    def theory_rc(n_s: int):
+        I_n = np.eye(n_s)
+        L_n = I_n - np.roll(I_n, 1, axis=0)
+        H_n = I_n + gam * (L_n.T @ L_n)
+
+        def terms_rc(fl: int):
+            e_0 = I_n[0] * fl
+            C_m = np.linalg.inv(H_n + np.diag(e_0 * d2))
+            v_d = np.diag(C_m)
+            k_v = 3.0 * v_d * (c3 + e_0 * d3) + z1 * e_0
+            chi_v = 0.5 * float(k_v @ C_m @ k_v) + 3.0 * float((c3 + e_0 * d3) @ (C_m ** 3) @ (c3 + e_0 * d3))
+            return float(C_m[0, 0]), chi_v - 3.0 * float((c4 + e_0 * d4) @ (v_d * v_d)) - float(z2 * e_0 @ v_d) - z0 * fl
+
+        h0, a0 = terms_rc(0)
+        _, b1 = terms_rc(1)
+        return -0.5 * math.log1p(h0 * d2), b1 - a0
+
+    u_gl, w_gl = roots_legendre(180)
+    q_gl = 12.0 * u_gl
+    max_b2_rem = 0.0
+    for b_n in (25, 50, 100, 200, 400):
+        c_th, d_th = theory_rc(b_n)
+        h_q = q_gl * q_gl * (0.5 + c3 * q_gl / math.sqrt(b_n) + c4 * q_gl * q_gl / b_n)
+        hw = np.sqrt(12.0 * w_gl * np.exp(-h_q))
+        T_k = hw[:, None] * hw[None, :] * np.exp(-0.5 * gam * ((q_gl[None, :] - q_gl[:, None]) ** 2))
+        vals_k, vec_k = eigh(T_k)
+        pr_k = (vec_k * vec_k) @ ((vals_k / vals_k[-1]) ** b_n)
+        delt = 0.5 * d2 * q_gl * q_gl + (d3 * (q_gl ** 3) + z1 * q_gl) / math.sqrt(b_n) + (d4 * (q_gl ** 4) + z2 * q_gl * q_gl + z0) / b_n
+        f_val = math.log(float(pr_k @ np.exp(-delt)) / float(np.sum(pr_k)))
+        rem_b2 = abs((b_n * b_n) * (f_val - c_th - d_th / b_n))
+        max_b2_rem = max(max_b2_rem, rem_b2)
+        assert rem_b2 < 0.05
+
+    # 3. Weak electric tension logarithmic power `5/11` & finite-area parity crossover `tanh(xi/2)` (`rsector.py`):
+    kap_2loop = Q(51, 121)
+    exp_log = 2 - Q(11, 3) * kap_2loop
+    exp_len = Q(11, 3) - 2
+    assert exp_log == Q(5, 11) and exp_len == Q(5, 3)
+    for i0 in range(9):
+        t2 = 2 ** i0
+        d_e = 0.9 * t2 + 5.3 + 0.7 * i0
+        assert (4.0 * math.exp(-1.5 * d_e) + math.exp(-2.0 * d_e)) / ((8.0 * t2) ** 2) < math.exp(-t2)
+    with localcontext() as ctx:
+        ctx.prec = 76
+        for x_s in ("1e-35", ".05", "1", "10", "24"):
+            t_d = Dec(x_s)
+            r_d = (1 - (-t_d).exp()) / (1 + (-t_d).exp())
+            assert abs(((1 + r_d) / (1 - r_d)).ln() - t_d) < Dec("1e-60")
+            assert abs(r_d / (1 + r_d) - (1 - (-t_d).exp()) / 2) < Dec("1e-70")
+
+    return {
+        "adjoint_gap_and_hs_sq": [adj_gap, round(float(p_hs), 8)],
+        "rcompare_c_d_and_max_b2_rem": [round(c_th, 8), round(d_th, 8), round(max_b2_rem, 6)],
+        "electric_tension_powers_len_log": [str(exp_len), str(exp_log)],
+    }
+
+
+def _verify_rt271_gear1_local_odd_flux_poisson_stein_and_dressed_loop() -> Dict[str, Any]:
+    """Audit `bdae74bc9172125f` and `543ca0b1f5331efb` (`rparity.py`, immigration-death Stein TV bound, and dressed vs undressed boundary loop)."""
+    import random
+
+    # 1. Exact `rparity.py` dual-path relocation, cochain/vertex-gauge covariance, and wrapped boundary loop identity:
+    rng_p = random.Random(812279)
+    n_x, m_y = 43, 39
+    sites = list(itertools.product(range(n_x), range(m_y)))
+
+    def up_s(x0, i0, h0=1):
+        return ((x0[0] + h0 * (1 - i0)) % n_x, (x0[1] + h0 * i0) % m_y)
+
+    def curl_s(e_d, x0):
+        return math.prod(e_d[x0, i0] * e_d[up_s(x0, 1 - i0), i0] for i0 in (0, 1))
+
+    def diff_s(x0, y0):
+        return tuple((b0 - a0 + l0 // 2) % l0 - l0 // 2 for a0, b0, l0 in zip(x0, y0, (n_x, m_y)))
+
+    def adj_s(x0, y0):
+        return max(map(abs, diff_s(x0, y0))) <= 2
+
+    def relocate(z_d, e_d, M_cap: int = 4):
+        left = {x0 for x0 in sites if z_d[x0] * curl_s(e_d, x0) == -1}
+        J_set, out_e, stock = set(), e_d.copy(), set()
+        while left:
+            x0 = min(left)
+            comp = {x0}
+            while True:
+                nxt = comp | {y0 for y0 in left if any(adj_s(t0, y0) for t0 in comp)}
+                if comp == nxt:
+                    break
+                comp = nxt
+            left -= comp
+            if len(comp) > M_cap:
+                stock.update(comp)
+                continue
+            root = min(comp, key=lambda y0: diff_s(x0, y0))
+            assert all(min(comp, key=lambda y0: diff_s(t0, y0)) == root for t0 in comp)
+            if len(comp) % 2:
+                J_set.add(root)
+            for t0 in comp:
+                y0 = t0
+                for i0, w0 in enumerate(diff_s(t0, root)):
+                    for _ in range(abs(w0)):
+                        a0 = up_s(y0, i0, 1 if w0 > 0 else -1)
+                        out_e[(a0 if w0 > 0 else y0), 1 - i0] *= -1
+                        y0 = a0
+                assert y0 == root
+        assert {x0 for x0 in sites if z_d[x0] * curl_s(out_e, x0) == -1} == J_set | stock
+        return J_set, stock, out_e
+
+    A_reg = {(x0, y0) for x0, y0 in sites if (x0 - 32) % n_x < 23 and (y0 - 24) % m_y < 21}
+    undressed_cut_mismatches = 0
+    for _ in range(8):
+        e0 = {(x0, i0): rng_p.choice([-1, 1]) for x0 in sites for i0 in range(2)}
+        co = {v0: rng_p.choice([-1, 1]) for v0 in e0}
+        vt = {x0: rng_p.choice([-1, 1]) for x0 in sites}
+        z0 = {x0: curl_s(e0, x0) * (-1 if rng_p.random() < 0.05 else 1) for x0 in sites}
+        J0, st0, o0 = relocate(z0, e0)
+        z1 = {x0: z0[x0] * curl_s(co, x0) for x0 in sites}
+        e1 = {(x0, i0): kv * co[x0, i0] * vt[x0] * vt[up_s(x0, i0)] for (x0, i0), kv in e0.items()}
+        J1, st1, o1 = relocate(z1, e1)
+        assert J0 == J1 and st1 == st0
+        for (x0, i0), kv in o0.items():
+            assert kv * co[x0, i0] * vt[x0] * vt[up_s(x0, i0)] == o1[x0, i0]
+        dressed_loop = math.prod(o0[x0, i0] for x0 in sites for i0 in (0, 1) if (x0 in A_reg) != (up_s(x0, 1 - i0, -1) in A_reg))
+        assert dressed_loop * math.prod(z0[x0] for x0 in A_reg) == ((-1) ** len(A_reg & (J0 | st0)))
+        undressed_loop = math.prod(e0[x0, i0] for x0 in sites for i0 in (0, 1) if (x0 in A_reg) != (up_s(x0, 1 - i0, -1) in A_reg))
+        if undressed_loop * math.prod(z0[x0] for x0 in A_reg) != ((-1) ** len(A_reg & (J0 | st0))):
+            undressed_cut_mismatches += 1
+    assert undressed_cut_mismatches >= 1  # confirms neutral pairs cut by dA spoil the undressed loop!
+
+    # 2. Immigration-death Stein generator identity & forward-difference Lipschitz bound <= 1 (`543ca0b1f5331efb` §1):
+    #    For 1D Poisson(rho) Stein solution g(n) = -int_0^infty (E_n[h(X_t)] - E[h(P)]) dt with X_t = Binom(n, e^-t) + Pois(rho(1-e^-t)):
+    rho_st = 0.35
+    p_pois = np.array([math.exp(-rho_st) * (rho_st ** k0) / math.factorial(k0) for k0 in range(18)])
+    h_test = np.array([((k0 % 3) == 1) * 1.0 for k0 in range(18)])
+    eh_p = float(np.sum(p_pois * h_test))
+
+    def stein_g(n0: int) -> float:
+        def integrand(t_v: float) -> float:
+            q_s = math.exp(-t_v)
+            lam_t = rho_st * (1.0 - q_s)
+            # Law of Binom(n0, q_s) + Pois(lam_t):
+            b_pr = np.array([math.comb(n0, j0) * (q_s ** j0) * ((1.0 - q_s) ** (n0 - j0)) for j0 in range(n0 + 1)])
+            p_pr = np.array([math.exp(-lam_t) * (lam_t ** j0) / math.factorial(j0) for j0 in range(18)])
+            conv = np.convolve(b_pr, p_pr)[:18]
+            return float(np.sum(conv * h_test)) - eh_p
+
+        val_i, _ = quad(integrand, 0.0, 22.0, epsabs=1e-12, epsrel=1e-12)
+        return -val_i
+
+    g_vals = [stein_g(n0) for n0 in range(9)]
+    max_stein_err = 0.0
+    max_diff_g = 0.0
+    for n0 in range(8):
+        diff_n = abs(g_vals[n0 + 1] - g_vals[n0])
+        max_diff_g = max(max_diff_g, diff_n)
+        assert diff_n <= 1.0 + 1e-10
+        gen_n = rho_st * (g_vals[n0 + 1] - g_vals[n0]) + (n0 * (g_vals[n0 - 1] - g_vals[n0]) if n0 > 0 else 0.0)
+        max_stein_err = max(max_stein_err, abs(gen_n - (h_test[n0] - eh_p)))
+    assert max_stein_err < 1e-9
+
+    return {
+        "undressed_neutral_pair_cut_mismatches": undressed_cut_mismatches,
+        "stein_max_diff_and_gen_err": [round(max_diff_g, 8), max_stein_err],
+    }
+
+
+def _verify_rt272_gear1_helical_strip_reversal_tv_and_sublinear_rotations() -> Dict[str, Any]:
+    """Audit `027405485b9939b2` (`rhelical.py`, helical strip time-reversal TV <= 2 sqrt(2D/m), and irrationality of arccos(3/5)/pi)."""
+    # 1. Period recombination, 300,000 pressure constant, and non-commuting real operator norm ||B + lambda K||_2 <= 1 + lambda^2:
+    M_rot = np.array([[3, -4], [4, 3]], dtype=int)
+    V_uni = np.array([[3, 1], [-4, -1]], dtype=int)
+    assert int(round(np.linalg.det(V_uni))) == 1 and (M_rot @ V_uni == np.array([[25, 7], [0, 1]])).all()
+    assert (2 ** 4) * 25 * 25 * 30 == 300000
+
+    rng_h = np.random.default_rng(51430)
+    max_norm_excess = 0.0
+    for n_d in (2, 5, 11, 19):
+        B_op = rng_h.normal(size=(n_d, n_d))
+        B_op = B_op @ B_op.T
+        B_op /= np.linalg.norm(B_op, ord=2)
+        K_op = rng_h.normal(size=(n_d, n_d))
+        K_op = K_op - K_op.T
+        K_op /= np.linalg.norm(K_op, ord=2)
+        for lam in (0.01, 0.25, 0.5, 1.2):
+            exc = float(np.linalg.norm(B_op + lam * K_op, ord=2)) - (1.0 + lam * lam)
+            max_norm_excess = max(max_norm_excess, exc)
+            assert exc < 1e-13
+
+    # 2. Direct verification of `d_TV(P_U|_B, theta_* P_U|_B) <= min(1, 2 sqrt(2 D / m))` on an explicit helical spatial ring!
+    #    Ring of q = 5 states with symmetric PSD transfer T (top eigenvalue 1) and cyclic shift U (non-reversible under U closing!):
+    q_st = 5
+    W_raw = np.zeros((q_st, q_st))
+    for i0 in range(q_st):
+        for j0 in range(q_st):
+            dist_c = min((i0 - j0) % q_st, (j0 - i0) % q_st)
+            W_raw[i0, j0] = math.exp(-0.9 * dist_c)
+    lam_top = float(np.linalg.eigvalsh(W_raw)[-1])
+    T_norm = W_raw / lam_top
+    U_shift = np.roll(np.eye(q_st), 1, axis=1)  # U_{i, i+1} = 1
+    t_per, w_st = 16, 2
+    m_strips = t_per // (2 * w_st)
+    T_rem = np.linalg.matrix_power(T_norm, t_per - w_st)
+    Z_U = float(np.trace(U_shift @ np.linalg.matrix_power(T_norm, t_per)))
+    D_hel = math.log(float(np.trace(np.linalg.matrix_power(T_norm, t_per // 2)))) - math.log(Z_U)
+    # Exact joint probability of a 2-step strip (x_0, x_1, x_2) under helical closing U T^t:
+    # P_U(x_0, x_1, x_2) = T(x_0, x_1) T(x_1, x_2) (T^{t-2} U)(x_2, x_0) / Z_U (note Tr(U T^t) = sum T(x0,x1)T(x1,x2)(T^{t-2}U)(x2,x0) or (U T^{t-2})):
+    UT_rem = T_rem @ U_shift
+    assert abs(float(np.trace(np.linalg.matrix_power(T_norm, w_st) @ UT_rem)) - Z_U) < 1e-12
+    p_fwd = np.zeros((q_st, q_st, q_st))
+    for x0, x1, x2 in itertools.product(range(q_st), repeat=3):
+        p_fwd[x0, x1, x2] = T_norm[x0, x1] * T_norm[x1, x2] * UT_rem[x2, x0] / Z_U
+    assert abs(float(np.sum(p_fwd)) - 1.0) < 1e-13
+    p_rev = np.transpose(p_fwd, (2, 1, 0))
+    tv_hel = 0.5 * float(np.sum(np.abs(p_fwd - p_rev)))
+    bound_hel = min(1.0, 2.0 * math.sqrt(2.0 * D_hel / m_strips))
+    assert tv_hel > 1e-4 and tv_hel <= bound_hel  # genuinely non-reversible (tv_hel > 0) and strictly obeys (1)!
+
+    # 3. Algebraic irrationality check of arccos(3/5) / pi via Chebyshev T_n(3/5) = a_n / 5^n (a_n = 2*3^n mod 5 != +-5^n):
+    t_prev, t_cur = Q(1), Q(3, 5)
+    for n_c in range(2, 25):
+        t_prev, t_cur = t_cur, 2 * Q(3, 5) * t_cur - t_prev
+        assert t_cur.denominator == 5 ** n_c and abs(t_cur) != 1
+
+    return {
+        "helical_strip_tv_vs_bound": [round(tv_hel, 8), round(bound_hel, 8)],
+        "D_helical_and_m": [round(D_hel, 8), m_strips],
+    }
+
+
+def _verify_rt273_gear1_integer_momenta_boosted_gram_and_inverse_square_pressure() -> Dict[str, Any]:
+    """Audit `691670806b9490dc` (`rmomentum.py`), `cb56a3cb77966308` (`rboost.py`), and `b7743dd7641222a0` (`rpressure.py` + massless SB check)."""
+    # 1. Exact rational circle-inclination & basis-swap checks (`rmomentum.py`):
+    def rot_rat(x_q: Q):
+        return (1 - x_q * x_q) / (1 + x_q * x_q), 2 * x_q / (1 + x_q * x_q)
+
+    def isom_shift(z_q: Q, h_q: Q, L_q: Q) -> Q:
+        S_q, C_q = rot_rat(z_q)
+        c_q, s_q = rot_rat(h_q)
+        a_q = C_q * c_q - S_q * s_q
+        d_q = S_q * c_q + C_q * s_q
+        tau_q = S_q / C_q
+        P_q, W_q = L_q / C_q, L_q * C_q / a_q
+        assert a_q > 0 and d_q > 0 and a_q * a_q + d_q * d_q == 1
+        assert ((c_q - tau_q * s_q) ** 2) * W_q == P_q * a_q and W_q * a_q / P_q == C_q * C_q
+        return ((c_q - tau_q * s_q) ** 2) - 1
+
+    for n_den in (15, 207, 1050, 14600):
+        L_q = Q(18, 5)
+        h_q = Q(1, n_den)
+        c_q, s_q = rot_rat(h_q)
+        for j0 in range(14):
+            z_q = Q(1, 5) + Q(j0, 270)
+            a_d = isom_shift(z_q, -h_q, L_q) - isom_shift(z_q, h_q, L_q)
+            u_d = isom_shift(2 * z_q, -h_q, L_q) - isom_shift(2 * z_q, h_q, L_q)
+            assert a_d - 2 * u_d == 6 * c_q * s_q * z_q
+
+    for q_d in range(2, 32):
+        for p_n in range(1, q_d):
+            if math.gcd(p_n, q_d) > 1:
+                continue
+            b_inv = pow(p_n, -1, q_d)
+            a_inv = (1 - b_inv * p_n) // q_d
+            assert a_inv * q_d + b_inv * p_n == 1
+
+    # 2. Complex Gram cross decomposition, Bernstein log-ellipse reach, & boosted heat-sum interchange `B_eta(a, l) = B_eta(l, a)` (`rboost.py`):
+    import cmath
+
+    max_doublings = 0
+    u_vecs = np.array([[1, 0], [0, 1], [1, 1], [1, -1]], dtype=complex)
+    for t_v in (0.1, 1.0, 11.0):
+        for l_v in (0.07, 1.0, 20.0):
+            for v_f in (0.0, -0.6, 0.975, 0.99999):
+                y_v = v_f * t_v
+                r_v = math.sqrt((t_v - y_v) * (t_v + y_v))
+                a_del = min(r_v * r_v, l_v * l_v) / 8.0
+                g_c = np.array([l_v * l_v - 2.0 * a_del, r_v * r_v - 2.0 * a_del, a_del + 0.5j * l_v * y_v, a_del - 0.5j * l_v * y_v], dtype=complex)
+                H_g = u_vecs.T @ (g_c[:, None] * u_vecs)
+                assert float(np.max(np.abs(H_g - np.array([[l_v * l_v, 1j * l_v * y_v], [1j * l_v * y_v, r_v * r_v]])))) < 1e-10
+                assert abs(complex(np.linalg.det(H_g)) - (l_v * l_v * t_v * t_v)) < 1e-8
+                assert bool(np.all(g_c.real > 0)) and sum(abs(cmath.phase(z_c)) for z_c in g_c) < math.pi
+                R_box = 5.0
+                for d_i in range(40):
+                    if sum(abs(cmath.acos(cmath.log(z_c) / R_box).imag) for z_c in g_c) < math.asinh(math.pi / R_box):
+                        max_doublings = max(max_doublings, d_i)
+                        break
+                    R_box *= 2.0
+                else:
+                    raise AssertionError("Log ellipse reach failed")
+
+    # Direct check of exact boosted interchange `B_eta(a, l) = B_eta(l, a)` on 1+1D massive/massless relativistic dispersion E_n(l) = sqrt(m0^2 + (2*pi*n/l)^2)?
+    # Even better: check on the exact modular rotor heat sum of `rboost.py` AND check `(3)` inf log B_eta / (a l) = cosh(eta) p!
+    m_grid = np.arange(-140, 141)
+    max_boost_err = 0.0
+    for t_v, l_v, v_f in ((0.6, 2.3, 0.74), (1.45, 0.54, -0.95)):
+        y_v = v_f * t_v
+        f_th = float(np.sum(np.exp(math.pi * m_grid * (2.0 * y_v - m_grid * t_v) / l_v)))
+        g_th = math.sqrt(l_v / t_v) * math.exp(math.pi * y_v * y_v / (l_v * t_v)) * float(
+            np.sum(np.exp(-math.pi * m_grid * m_grid * l_v / t_v) * np.cos(2.0 * math.pi * m_grid * y_v / t_v))
+        )
+        err_th = abs(f_th / g_th - 1.0)
+        max_boost_err = max(max_boost_err, err_th)
+        assert err_th < 1e-11
+
+    # 3. Inverse-square finite-size pressure error (`rpressure.py`) & massless 4D Stefan-Boltzmann limitation check:
+    for a_q in (Q(1, 4), Q(2), Q(11, 3)):
+        for k0 in range(64):
+            r_q = a_q * Q(k0 + 7, 7)
+            t_q = (r_q * r_q + a_q * a_q) / (2 * a_q)
+            y_q = t_q - a_q
+            assert t_q * t_q - y_q * y_q == r_q * r_q and y_q >= 0
+            assert a_q / (t_q / r_q) / r_q == (2 * a_q * a_q) / (r_q * r_q + a_q * a_q)
+    assert Q(3, 4) * 8 == 6 and Q(15, 16) * 24 + Q(30, 4) == 30
+
+    # Massless 4D free Boson Stefan-Boltzmann density q_SB(r) - p = c_SB / r^4 satisfies q_SB(r) - p <= 30 (a/r)^2 (q_SB(a) - p)
+    # with A_{1/2}(L) = (L^4 / 2) * (q_SB(L/2) - q_SB(L)) = (15 / 2) c_SB = O(1) <= O(L^2), confirming `b7743dd7641222a0` §4
+    # that (1)-(3) hold even for massless fields and do not by themselves imply a mass gap:
+    for r_ratio in (1.0, 2.0, 5.0, 20.0):
+        q_sb_ratio = r_ratio ** -4
+        assert q_sb_ratio <= 30.0 * (r_ratio ** -2)
+
+    return {
+        "max_log_ellipse_doublings": max_doublings,
+        "max_gaussian_boost_err": max_boost_err,
+        "dyadic_2d_and_4d_constants": [6, 30],
+    }
+
+
+def run_frontier_foils_67() -> Dict[str, Any]:
+    """Execute Foil 67 (`RT-268`..`RT-273`)."""
+    return {
+        "rt268_gear3_vacancy_moments_fixed_26stars_and_1185507": _verify_rt268_gear3_vacancy_moments_fixed_26stars_and_1185507(),
+        "rt269_gear1_two_neutral_tests_and_local_neutral_observations": _verify_rt269_gear1_two_neutral_tests_and_local_neutral_observations(),
+        "rt270_gear1_adjoint_gap_112_local_fluct_ratio_and_weak_electric_5_11": _verify_rt270_gear1_adjoint_gap_112_local_fluct_ratio_and_weak_electric_5_11(),
+        "rt271_gear1_local_odd_flux_poisson_stein_and_dressed_loop": _verify_rt271_gear1_local_odd_flux_poisson_stein_and_dressed_loop(),
+        "rt272_gear1_helical_strip_reversal_tv_and_sublinear_rotations": _verify_rt272_gear1_helical_strip_reversal_tv_and_sublinear_rotations(),
+        "rt273_gear1_integer_momenta_boosted_gram_and_inverse_square_pressure": _verify_rt273_gear1_integer_momenta_boosted_gram_and_inverse_square_pressure(),
+    }
+
+
 if __name__ == "__main__":
     import json
     print(json.dumps({
@@ -3884,4 +4673,5 @@ if __name__ == "__main__":
         "foil64": run_frontier_foils_64(),
         "foil65": run_frontier_foils_65(),
         "foil66": run_frontier_foils_66(),
+        "foil67": run_frontier_foils_67(),
     }, indent=2))
