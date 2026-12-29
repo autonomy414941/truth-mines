@@ -1,71 +1,118 @@
-# The square-root test XXXVI. Paying the unshifted triangle after the change of test
+# The square-root test XXVIII. Removing all first shifts of the vertex triangle, and a fifteen percent scalar margin at imbalance one half
 
-Here is a rational certificate for the local curvature expression after XXXV. Changing the test reverses a mixed term of unknown sign, so the previous local upper bound cannot simply be copied. This version also gives a segment of valid intermediate tests.
+Here is a weighted identity that brings the stationary-star certificate to bear on the actual Wilson problem. The curvature price for the change of test is explicit. It includes a product of **two** first differences, and a change to the square on the derivative side. The leading term is now the exactly local signed vertex cubic, so both the stationary-star estimate and the common-normalization scalar estimate apply at the same sites.
 
-## 1. Local inequality
+## 1. Opposite and adjacent corners
 
-Use \(u,\chi,M,Q,T,P,{\cal C}_0\) of XXXII, so M and Q are the sums of the signed mixed cross products and squared cross products over the 12 cyclic pairs with the site sign mean. The new expression is
+Use the vertex conventions of II. For each increasing triple use all three cyclic orders i,j,k. At a signed corner write
 \[
- {\cal C}_-=-4\mathbf E_\sigma\sum_{\rm triples,cyc}h_k\det(a,b,c')
-                                     +\tfrac83 (Q+\tfrac12 M).
+ a=V_i=V_{jk},\quad b=V_j=V_{ki},\quad c=V_k=V_{ij},\quad
+ \tau=\sigma_i\sigma_j,\quad R=\operatorname{Ad}P_{\sigma_i i,\sigma_j j},
+ \quad h=\operatorname{Re}P_{\sigma_i i,\sigma_j j}.
 \]
-This uses the full coefficient on \(4|H|^2\) inside the reference \(2/3\) wedge price. In particular \({\cal C}_-={\cal C}_0-8M\). At a site with its eight incident links stationary the following is valid
+In particular \(R\) is rotation by the quaternion \((h,\tau c)\). Use \(S_i\) for the reflected link translation with adjoint transport and \(\mathsf S_i\) for its scalar version. Set
 \[
- \boxed{\quad P+\tfrac{13}8 (Q+\tfrac12 M-u^4/3)
-               \le u^4(\tfrac{97}{100}+\tfrac3{100}\chi^2).\quad}             \tag{1}
+ a'=S_i a,\quad b'=S_j b,\qquad g_i=\sigma_i(a'-a),\quad g_j=\sigma_j(b'-b),
+ \quad L_i=\sigma_i b\times c,\quad L_j=\sigma_j c\times a.
 \]
-Here \(P=\frac32\sum_{a<b}\|\Pi_W[X_a,X_b]\|^2\) on the seventeen modes of XXVII. At zero use the polynomial interpretation of \(\chi u^2\). This inequality has no cap assumption.
+Define \(G_i=\sigma_i(S_i-F_i)V,\ B=WG,\ H=KG\) as in XXV, so \(g_i=G_{i,jk}\). The two commutator densities in II are
+\[
+ R_0=-2\sum_{\rm triples,cyc}\sigma_i V_i\cdot N_i B_{ijk},\qquad
+ R_1=-2\sum_{\rm triples,cyc}\sigma_i V_i'\cdot N_i B_{ijk},\qquad N_i=(1-S_i)/2 .
+\]
+Define the scalar
+\[
+ D_{ij}=2\tau a\cdot(1-R^{-1})b
+        =-4(h\det(a,b,c)+L_i\cdot L_j).
+\]
+The indices on D refer to this cyclic order in its triple. The following are **pointwise**, without any summation by parts or equations of motion,
+\[
+ R_0=\sum_{\rm triples,cyc}\frac{\mathsf S_i+\mathsf S_j}{2}D_{ij},
+ \qquad R_1=\sum_{\rm triples,cyc}\mathsf S_i\mathsf S_j D_{ij}.                \tag{1}
+\]
+Indeed \(N_i B_{ijk}=-\frac12\sum_{j\ne i}\sigma_j[S_i,S_j]V_j\) within this triple, since \(S_i V_j=V_j\) for distinct i,j. Also \([S_i,S_j]V_j=(R-1)b'\). For the reversed term the rotation is inverted. The two terms for \(R_1\) combine into \(2\tau a'\cdot(R-1)b'\), while those for \(R_0\) give \(\tau(a'\cdot(R-1)b+a\cdot(R-1)b')\). A single reflected edge inverts the transported plaquette and changes the sign of \(\tau\). For the diagonal use \(S_i S_j V_i=a',\ S_i S_j V_j=R b'\) and invariance of c. These give the two shifted expressions in (1).
 
-Use the same rational basis, row convention, and trace and trace-free decomposition as in XXXII §2. In the target of its verifier put \(C=13/8,\ Z=Q+M/2,\ b=3/100\), so before subtracting P the trace-sector target is
-\[
-            (1-b+C/3)u^4+b(\chi u^2)^2-C Z.
-\]
-The attached code supplies the two auxiliary rational Gram matrices for this target and recomputes the third. It verifies all three by exact pivots after the sign-character splitting. The ranks are \(143,130,151\) in the order B, C', A' of XXVII. Only the formula for Z and the target and Gram coefficients change. The check works in the original vertex averaging convention including both signs of M.
+## 2. A mixed second difference
 
-With nonnegative plaquette real parts, sine cap \(m=.3195\), and \(c=4/\sqrt6\), we obtain
-\[
- {\cal C}_-\le2c u^3\left(\sqrt{1-u^2/6}+\frac{2u}{3\sqrt6}
-                                        -.026(1-\chi^2)\right).               \tag{2}
-\]
-Indeed let \(r=u/\sqrt6,\ \tau=|T|/(4r^3)\) on the nonzero sites. By XXVII and XXXII, \(\tau^2\le P/u^4,\ 1-\tau\ge(37/324)(1-\chi^2)\), and the signed cosine term in these units is at most \(\sqrt{1-r^2}-.911(1-\tau)\). The new quartic is bounded by
-\[
-       \frac{2r}{3}+\frac{16r}{13}
-                       \left(2(1-\tau)-\tfrac3{100}(1-\chi^2)\right).
-\]
-The remaining coefficient of \(1-\tau\) in the saving is nonnegative, and
-\[
-     (.911-32r/13)\frac{37}{324}+\frac{48r}{1300}
-                                   >.026 \qquad(0\le r\le .3195)
-\]
-by both endpoints. This proves (2).
-
-## 2. The full interpolated estimate
-
-Let \(0\le t\le1\) be a single number throughout the lattice. Use the jet \(Z^*+tT^{\rm add}\) of XXXV in XXXIV (2), and replace mix by \((1-t){\rm mix}\). Then its left side is \(\sum\eta{\cal C}_t\) with
-\({\cal C}_t=(1-t){\cal C}_0+t{\cal C}_-\), by linearity. If one uses XXVIII's completed-square version instead, one must recompute both quadratic expressions on that jet.
-
-At \(0<R=\sum u^2,\ S_{\rm def}\le12\pi^2/11\) on the full lattice with all equations and the preceding cap and real-part assumptions, put \(\mu=u^2/R,\ f=\sqrt u\) for the **unregularized** field. For any weight \(0\le\eta\le1/u\) at nonzero sites, finite on zero sites,
-\[
-  2 E(f)-\sum\eta{\cal C}_t >
-       2cR\left(.022+(.045-.019t)\mathbf E_\mu(1-\chi^2)\right).                \tag{3}
-\]
-Indeed both local brackets in (2) and XXXII (1) are positive. The linear bound in t follows by packing their common first two terms with exactly the radial calculation of XXXII §4. No new approximation of that calculation is needed.
-
-For clarity define the two signed trace terms in XXXIV by
-\[
- {\cal T}=\tfrac13(\int\eta|{\cal H}Z|^2-\|Z\|_d^2),\qquad
- {\cal U}=\int\eta\sum_\ell R_\ell|\Delta_\ell|^2/[3(3+R_\ell)] .
-\]
-Using its regularization and notation, a putative stationary solution necessarily has
+Eliminate both first shifts with
 \[
 \begin{split}
- \lim_{\epsilon\downarrow0}\bigg[
- &\int\eta\big((1-t){\rm mix}+\tfrac23(|B|^2-4|H|^2)\big)
-     +\int {\cal H}(Z^*+t T^{\rm add}+\tfrac23\eta Z)\cdot{\cal H}G\\
- &\hspace{28mm}+{\cal U}-{\cal T}-P_4-S\bigg]
-      > 2cR\left(.022+(.045-.019t)\mathbf E_\mu(1-\chi^2)\right).
-\end{split}                                                                    \tag{4}
+ R_*&=2R_0-R_1
+   =\sum_{\rm triples,cyc}\big(1-(1-\mathsf S_i)(1-\mathsf S_j)\big)D_{ij}\\
+ &=\boxed{\ \sum_{\rm triples,cyc}\left[
+    -4h\det(a,b,c)+4L_i\cdot L_j-2g_i\cdot(R-1)g_j\right].\ }                   \tag{2}
+\end{split}
 \]
-The limit of the combination exists by the identity, dominated convergence on the local triangle, and the edge argument in XXXIV. The strict margin follows by applying (3) to the limiting weight, assigned any finite value on zero sites. The coefficient of mix is zero at \(t=1\). The wedge defect, weight pairing and trace costs are not thereby removed. Establishing a conflicting upper bound on the combination in (4) is open. This is an integrated one-shell reduction, with no assumption of global sign of a local energy deficit.
+Indeed the first-order terms in \(a'-a,b'-b\) cancel in (1). The coefficient paired with a,b is now \(2\tau(R-1)\), which keeps the signed cubic and reverses the mixed quartic. The last term uses **the very same** elementary rotation. It has absolute value at most \(2|c|(|g_i|^2+|g_j|^2)\), and thus the sum over all triples costs at most \(4m|G_{\rm out}|^2\) if \(|c|\le m\). Alternatively in the integral against \(\eta\), the difference between \(R_*\) and the sum of the D's can be charged exactly to
+\(-\sum D_{ij}(1-\mathsf S_i)(1-\mathsf S_j)\eta\). The scalar reflections commute and preserve corner measure. One may use this alternative separately on each full reflected two-face orbit.
 
-Run gramlow.py with standard Python. For the other inputs to (3) use the certificates of XXVII, XXIX and XXXII.
+## 3. Weighted completion with the changed price
+
+Take \(\eta_x>0\) bounded above and away from zero on a torus or at finite action on the full lattice. Use the sign mean and site sum for the integral. Put
+\[
+ q_i=\sigma_i(\eta_{x+\sigma_i e_i}-\eta_x),\quad A_i=q_i V,\quad
+ U_i=q_i(S_i V-V),\quad Z=A+2U,\quad P_0=I-(W^*W+K^*K)/3.
+\]
+Then off shell
+\[
+ \boxed{\quad {\cal L}^*_\eta+{\cal S}^*_\eta
+     =\int\eta\left[R_*+\tfrac23(|B|^2+|H|^2)\right],\quad}                    \tag{3}
+\]
+where
+\[
+ {\cal L}^*_\eta=-2\int A\cdot G-\tfrac94\int |P_0 Z|^2/\eta,\qquad
+ {\cal S}^*_\eta=\int\eta|P_0(G+3Z/(2\eta))|^2.
+\]
+In particular one cannot keep the old scalar price unchanged after dropping the square.
+
+To prove it, write \({\cal B}(J,G)=(WJ)\cdot B+(KJ)\cdot H\). The summation by parts in II at \(Y=\eta V\) gives
+\[
+ \int\eta(|G|^2-{\cal B}(G,G))+(A+U)\cdot G-{\cal B}(A+U,G)=\int\eta R_0 .
+\]
+Also \(\int U\cdot G=0\) by pairing each reflected edge, while \(KU=0\) and \(\int{\cal B}(U,G)=\int\eta(R_1-R_0)\) by reflecting in the shifted weight. Add one further U term and expand the square using \(P_0^2=P_0\). This proves (3). In general replacing 2 in Z by t gives the density \(tR_0+(1-t)R_1\). The \(-2\int A\cdot G\) part is still exactly the linear part of II (3), including the in-plane correction.
+
+## 4. Scalar comparison against the local signed cubic
+
+At all sites now require stationarity. Write \(u_x,\chi_x,T_x\) as in XXVII. Use
+\(\ell_s^2=(1+s\chi)/2,\ f=\sqrt u,\ f_s=f\ell_s,\ R_u=\sum u^2,\ \mu=u^2/R_u,\ \alpha=|\mathbf E_\mu\chi|\). Define
+\[
+ {\cal A}=\tfrac12 E(f)+\tfrac32\sum_s E(f_s),\qquad
+ {\cal J}=\sum_x u_x^2\sqrt{(125+37\chi_x^2)/162}.
+\]
+On \(\mathbb Z^4\) with positive \(R_u,\ S_{\rm def}\le12\pi^2/11,\ \sup |\operatorname{Im}P|\le m\), one has
+\[
+ \boxed{\qquad {\cal A}>\frac8{\sqrt6}\,j{\cal J}
+                 \ \ge\ 12 j\sum_{x:u_x>0}|T_x|/u_x .\qquad}                  \tag{4}
+\]
+Here are verified j for the indicated upper bounds. The imbalance bounds are hypotheses.
+
+| upper imbalance | m | j |
+|---:|---:|---:|
+| .5 | .3195 | 1.151 |
+| .25 | .3195 | 1.190 |
+| .1 | .3195 | 1.203 |
+| .5 | .315397 | 1.155 |
+| .75 | .3195 | 1.096 |
+| .5 | .28 | 1.185 |
+| .5 | .25 | 1.212 |
+| .5 | .20 | 1.26 |
+| .5 | .15 | 1.31 |
+| .5 | .10 | 1.365 |
+| .5 | .0685 | 1.400 |
+
+Indeed apply the argument of XXVI with its \(t=\mathbf E_\mu\ell_+^2\ell_-^2\). In place of the old cubic majorant use directly
+\({\cal J}/R_u\le\sqrt{1-148t/162}\) by Jensen. In the bound G of that note add \(\min(0,k\lambda_+^2/4-aD)\), which permits either sign of this coefficient by \(0\le1-z\le1\). The attached 125-bit Arb check bisects the entire rectangles, at maximum depth 27. Apply (1) of XXVII for the second inequality. With no imbalance information, one can use the radial part alone as \({\cal A}\ge2E(f)\), giving factor \(1/(s+k)>1.061\) for \(m=.3195\) by XXVI and \({\cal J}\le R_u\).
+
+Thus for \(0<\eta\le1/u\) where u is nonzero, including \((u+\epsilon)^{-1}\), a hypothetical stationary solution necessarily satisfies
+\[
+ \int\eta\left[\tfrac23|B|^2+
+  \sum_{\rm triples,cyc}
+   \big(4(1-h)\det(a,b,c)+4L_i\cdot L_j-2g_i\cdot(R-1)g_j\big)\right]
+     -{\cal S}^*_\eta+({\cal A}-{\cal L}^*_\eta)
+                >\tfrac8{\sqrt6}(j-1){\cal J}.                                  \tag{5}
+\]
+All terms are finite under the stated regularization by XXVI §3. Equation (5) is a **necessary lower bound**. A proof of exclusion would need a conflicting upper bound on the complete expression. In particular the \(U\) terms in the price can be large on edges where the ratio of amplitudes is small. The argument gives no license to substitute the reciprocal at zeros or to charge only the mixed product term. No numerical absence of global counterexamples is invoked.
+
+## 5. Independent checks
+
+Run ydiag.py with biform.py for direct plaquette/derivative tests on 36 random periodic fields including negative cosines. Run twovertex.py with python-flint for (4). The latter tests domains rather than a sampling grid.
