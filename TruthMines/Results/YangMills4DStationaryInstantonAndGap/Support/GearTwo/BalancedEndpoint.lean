@@ -525,4 +525,47 @@ theorem endpoint_weitzenbock_energy (U : LinkField (SUN 2)) (hfin : HasFiniteWil
   simp_rw [hdiv]
   linarith [hS]
 
+
+private theorem endpointL2_left (U : LinkField (SUN 2)) (j : Fin 4)
+    {F : EndpointField} (hF : EndpointL2 F) : EndpointL2 (endpointLeft U j F) :=
+  (endpoint_norm_summable_shift F j hF).congr fun x => (endpoint_left_sq U j F x).symm
+
+private theorem endpointL2_right (U : LinkField (SUN 2)) (δ : SiteZ4) (j : Fin 4)
+    {F : EndpointField} (hF : EndpointL2 F) : EndpointL2 (endpointRight U δ j F) :=
+  hF.congr fun x => (endpoint_right_sq U δ j F x).symm
+
+private theorem endpointL2_leftAdj (U : LinkField (SUN 2)) (j : Fin 4)
+    {F : EndpointField} (hF : EndpointL2 F) : EndpointL2 (endpointLeftAdj U j F) :=
+  (endpoint_norm_summable_unshift F j hF).congr fun x => (endpoint_leftAdj_sq U j F x).symm
+
+private theorem endpointL2_rightAdj (U : LinkField (SUN 2)) (δ : SiteZ4) (j : Fin 4)
+    {F : EndpointField} (hF : EndpointL2 F) : EndpointL2 (endpointRightAdj U δ j F) :=
+  hF.congr fun x => (endpoint_rightAdj_sq U δ j F x).symm
+
+/-- The actual two left compositions have summable pairing against
+finite-action curvature. -/
+theorem endpoint_left_corner_pairing_summable (U : LinkField (SUN 2))
+    (hfin : HasFiniteWilsonActionZ4 U) (i j k : Fin 4) :
+    Summable (fun x => qInner (endpointCurvature U i j x)
+      ((endpointLeft U j (endpointLeftAdj U k (endpointCurvature U i k)) -
+        endpointLeftAdj U k (endpointLeft U j (endpointCurvature U i k))) x)) :=
+  endpoint_inner_summable _ _ (endpoint_curvature_L2 U hfin i j)
+    (endpointL2_sub
+      (endpointL2_left U j (endpointL2_leftAdj U k (endpoint_curvature_L2 U hfin i k)))
+      (endpointL2_leftAdj U k (endpointL2_left U j (endpoint_curvature_L2 U hfin i k))))
+
+/-- The actual two right compositions have summable pairing against
+finite-action curvature. -/
+theorem endpoint_right_corner_pairing_summable (U : LinkField (SUN 2))
+    (hfin : HasFiniteWilsonActionZ4 U) (i j k : Fin 4) :
+    Summable (fun x => qInner (endpointCurvature U i j x)
+      ((endpointRight U (endpointUnit i) j
+        (endpointRightAdj U (endpointUnit i) k (endpointCurvature U i k)) -
+      endpointRightAdj U (endpointUnit i+endpointUnit j) k
+        (endpointRight U (endpointUnit i+endpointUnit k) j (endpointCurvature U i k))) x)) :=
+  endpoint_inner_summable _ _ (endpoint_curvature_L2 U hfin i j)
+    (endpointL2_sub
+      (endpointL2_right U _ j (endpointL2_rightAdj U _ k (endpoint_curvature_L2 U hfin i k)))
+      (endpointL2_rightAdj U _ k (endpointL2_right U _ j (endpoint_curvature_L2 U hfin i k))))
+
 end TruthMines.Results.YangMills4DStationaryInstantonAndGap.Support.GearTwo
