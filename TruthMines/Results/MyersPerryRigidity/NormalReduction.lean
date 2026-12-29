@@ -1,11 +1,9 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.SignedGauge
 public import TruthMines.Results.MyersPerryRigidity.Globalization
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import TruthMines.Results.MyersPerryRigidity.JetVanishing
 
-/-! All global and gauge constructions reduce to the normal jets on the signed tube. -/
+/-! From the signed horizon jets to the entire exterior. -/
 
 @[expose] public noncomputable section
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
@@ -20,13 +18,19 @@ open Filter Topology
 open Multiplier Optics Radial
 open Congruence
 open LC
-/-- Remaining local assertion in the adapted frame. No auxiliary two-form
+/-- Local assertion in the adapted frame. No auxiliary two-form
 or Carleman hypothesis is needed for the induction. -/
 def NormalJetsGoal : Prop :=
   ∀ (g : MetricField) (G : Set E), StationaryVacuum g G →
     ∀ (N Z : VecField5) (T : Tube.Affine (g ∘ coords) G N), T.Adapted Z →
-      stationaryOn Z T.region →
       ∀ i j, AmbientFlat5 T.region horizon (fun y => lieDerivMetric5 Z (g ∘ coords) y i j)
+
+/-- Divisibility is available on one open tube at every finite order. -/
+theorem normalJets : NormalJetsGoal := by
+  intro g G h N Z T d i j
+  refine ⟨d.order_zero.smooth i j,fun x hx l => ?_⟩
+  obtain ⟨H,a⟩ := d.arbitrary_order h l.length
+  exact a.vanish hx i j l (Nat.lt_succ_self _)
 
 theorem nullGauge_of_jets (jets : NormalJetsGoal) : NullGaugeGoal := by
   intro g G h hi
@@ -39,7 +43,7 @@ theorem nullGauge_of_jets (jets : NormalJetsGoal) : NullGaugeGoal := by
   have ha := Tube.Affine.adapted h d T
   have hz := T.extend_stationary d.field
   obtain ⟨a,hp,ha',A,hg,hA,h₀⟩ := T.stationary_gauge ha (ht.restrict T.inside) hz
-  have hf := jets g G h N (T.extend V) T ha hz
+  have hf := jets g G h N (T.extend V) T ha
   let D : NormalFlow (g ∘ coords) (T.extend V) := Surface.Seed.product T d
   have hu : T.part a ⊆ T.region := fun _ hx => hx.1
   refine ⟨T.extend V,T.L,A,D.cut hp ha',hu.trans T.inside,hg,fun _ hx => hz _ (hu hx),
