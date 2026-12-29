@@ -37,7 +37,7 @@ theorem gridPoint_mem {n j : ℕ} (hn : 0 < n) (hj : j ≤ n) :
   rw [← gridPoint_last hn]
   exact gridPoint_mono hj
 
-theorem gridPoint_step {n : ℕ} (hn : 0 < n) (j : ℕ) :
+theorem gridPoint_step (n j : ℕ) :
     gridPoint n (j + 1) - gridPoint n j = 1 / (n : ℝ) := by
   unfold gridPoint
   push_cast
@@ -48,7 +48,6 @@ theorem gridPoint_reflect {n j : ℕ} (hn : 0 < n) (hj : j ≤ n) :
   unfold gridPoint
   rw [Nat.cast_sub hj]
   field_simp [show (n : ℝ) ≠ 0 by positivity]
-  ring
 
 noncomputable def gridAverage (n : ℕ) (f : ℝ → ℝ) (j : ℕ) : ℝ :=
   (f (gridPoint n j) + f (gridPoint n (j + 1))) / 2
@@ -77,10 +76,10 @@ theorem grid_trapezoid_le_integral {n k : ℕ} (hn : 0 < n) (hk : k ≤ n) {f : 
     (hf : ConcaveOn ℝ (Icc (0 : ℝ) 1) f) (hc : ContinuousOn f (Icc (0 : ℝ) 1)) :
     (∑ j ∈ Finset.Ico k n, (gridPoint n (j + 1) - gridPoint n j) * gridAverage n f j) ≤
       ∫ x in gridPoint n k..1, f x := by
-  have hint : ∀ j ∈ Finset.Ico k n,
+  have hint : ∀ j ∈ Set.Ico k n,
       IntervalIntegrable f volume (gridPoint n j) (gridPoint n (j + 1)) := by
     intro j hj
-    have hj' := (Finset.mem_Ico.mp hj).2
+    have hj' := hj.2
     have h0 := (gridPoint_mem hn hj'.le).1
     have h1 := (gridPoint_mem hn (Nat.succ_le_of_lt hj')).2
     apply (hc.mono (Icc_subset_Icc h0 h1)).intervalIntegrable_of_Icc
@@ -138,7 +137,7 @@ private theorem gridMixed_ordered {n : ℕ} (hn : 0 < n) {e f : ℝ → ℝ}
     exact mul_nonneg (gridAverage_nonneg hn hne (hj'.trans_le hk)) (hinc j hj')
   have hsplit := Finset.sum_Ico_consecutive (fun j => gridAverage n e j * gridDelta n f j)
     (Nat.zero_le k) hk
-  rw [Nat.Ico_zero_eq_range] at hsplit hfirst
+  simp only [Nat.Ico_zero_eq_range] at hsplit hfirst
   have hQ : gridMixed n e f ≤ -(∑ j ∈ Finset.Ico k n,
       gridAverage n e j * gridDelta n f j) := by
     unfold gridMixed
@@ -240,15 +239,17 @@ theorem gridMixed_reflect {n : ℕ} (hn : 0 < n) (e f : ℝ → ℝ)
   have hrev (j : ℕ) (hj : j < n) :
       gridAverage n (fun x => f (1 - x)) j * gridDelta n (fun x => e (1 - x)) j =
         -(gridAverage n f (n - 1 - j) * gridDelta n e (n - 1 - j)) := by
-    unfold gridAverage gridDelta
+    simp only [gridAverage, gridDelta]
     have h0 := gridPoint_reflect hn hj.le
     have h1 := gridPoint_reflect hn (Nat.succ_le_of_lt hj)
     rw [← h0, ← h1, show n - j = n - 1 - j + 1 by omega,
       show n - (j + 1) = n - 1 - j by omega]
     ring
   unfold gridMixed
+  have href := Finset.sum_range_reflect
+    (fun j => -(gridAverage n f j * gridDelta n e j)) n
   rw [Finset.sum_congr rfl (fun j hj => hrev j (Finset.mem_range.mp hj)),
-    Finset.sum_range_reflect, Finset.sum_neg_distrib, neg_neg]
+    href, Finset.sum_neg_distrib, neg_neg]
   have ht := grid_product_telescoping (Nat.zero_le n) e f
   rw [Finset.sum_add_distrib, Nat.Ico_zero_eq_range, gridPoint_last hn, gridPoint_zero,
     he1, hf0, zero_mul, mul_zero, sub_self] at ht

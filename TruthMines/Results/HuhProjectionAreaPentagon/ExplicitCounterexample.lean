@@ -38,8 +38,9 @@ theorem qStar_hollow : IsHollowNonnegSymm5 QStar := by
 
 theorem qStar_pos {i j : Fin 5} (hij : i ≠ j) : 0 < QStar i j := by
   unfold QStar
-  rw [if_neg hij]
-  split_ifs <;> norm_num
+  split_ifs with h
+  · exact (hij h).elim
+  all_goals norm_num
 
 /-- Exact rational nonpositivity of all five principal submatrices on their sum-zero hyperplanes. -/
 theorem qStar_sub_nonpos (k : Fin 5) (v : Fin 4 → ℝ) (hsum : ∑ i, v i = 0) :
@@ -47,7 +48,8 @@ theorem qStar_sub_nonpos (k : Fin 5) (v : Fin 4 → ℝ) (hsum : ∑ i, v i = 0)
   rw [Fin.sum_univ_four] at hsum
   have hlast : v 3 = -(v 0 + v 1 + v 2) := by linarith
   fin_cases k
-  · have hmat : QStar.submatrix ((0 : Fin 5).succAbove) ((0 : Fin 5).succAbove) =
+  · change v ⬝ᵥ (QStar.submatrix ((0 : Fin 5).succAbove) ((0 : Fin 5).succAbove) *ᵥ v) ≤ 0
+    have hmat : QStar.submatrix ((0 : Fin 5).succAbove) ((0 : Fin 5).succAbove) =
         (!![0, 34, 13, 13; 34, 0, 34, 13; 13, 34, 0, 34; 13, 13, 34, 0] : Matrix (Fin 4) (Fin 4) ℝ) := by
       ext i j
       fin_cases i <;> fin_cases j <;> norm_num [QStar, Matrix.submatrix_apply, Fin.succAbove]
@@ -62,7 +64,8 @@ theorem qStar_sub_nonpos (k : Fin 5) (v : Fin 4 → ℝ) (hsum : ∑ i, v i = 0)
     apply neg_nonneg.mp
     rw [hq]
     positivity
-  · have hmat : QStar.submatrix ((1 : Fin 5).succAbove) ((1 : Fin 5).succAbove) =
+  · change v ⬝ᵥ (QStar.submatrix ((1 : Fin 5).succAbove) ((1 : Fin 5).succAbove) *ᵥ v) ≤ 0
+    have hmat : QStar.submatrix ((1 : Fin 5).succAbove) ((1 : Fin 5).succAbove) =
         (!![0, 13, 13, 34; 13, 0, 34, 13; 13, 34, 0, 34; 34, 13, 34, 0] : Matrix (Fin 4) (Fin 4) ℝ) := by
       ext i j
       fin_cases i <;> fin_cases j <;> norm_num [QStar, Matrix.submatrix_apply, Fin.succAbove]
@@ -77,7 +80,8 @@ theorem qStar_sub_nonpos (k : Fin 5) (v : Fin 4 → ℝ) (hsum : ∑ i, v i = 0)
     apply neg_nonneg.mp
     rw [hq]
     positivity
-  · have hmat : QStar.submatrix ((2 : Fin 5).succAbove) ((2 : Fin 5).succAbove) =
+  · change v ⬝ᵥ (QStar.submatrix ((2 : Fin 5).succAbove) ((2 : Fin 5).succAbove) *ᵥ v) ≤ 0
+    have hmat : QStar.submatrix ((2 : Fin 5).succAbove) ((2 : Fin 5).succAbove) =
         (!![0, 34, 13, 34; 34, 0, 13, 13; 13, 13, 0, 34; 34, 13, 34, 0] : Matrix (Fin 4) (Fin 4) ℝ) := by
       ext i j
       fin_cases i <;> fin_cases j <;> norm_num [QStar, Matrix.submatrix_apply, Fin.succAbove]
@@ -92,7 +96,8 @@ theorem qStar_sub_nonpos (k : Fin 5) (v : Fin 4 → ℝ) (hsum : ∑ i, v i = 0)
     apply neg_nonneg.mp
     rw [hq]
     positivity
-  · have hmat : QStar.submatrix ((3 : Fin 5).succAbove) ((3 : Fin 5).succAbove) =
+  · change v ⬝ᵥ (QStar.submatrix ((3 : Fin 5).succAbove) ((3 : Fin 5).succAbove) *ᵥ v) ≤ 0
+    have hmat : QStar.submatrix ((3 : Fin 5).succAbove) ((3 : Fin 5).succAbove) =
         (!![0, 34, 13, 34; 34, 0, 34, 13; 13, 34, 0, 13; 34, 13, 13, 0] : Matrix (Fin 4) (Fin 4) ℝ) := by
       ext i j
       fin_cases i <;> fin_cases j <;> norm_num [QStar, Matrix.submatrix_apply, Fin.succAbove]
@@ -107,7 +112,8 @@ theorem qStar_sub_nonpos (k : Fin 5) (v : Fin 4 → ℝ) (hsum : ∑ i, v i = 0)
     apply neg_nonneg.mp
     rw [hq]
     positivity
-  · have hmat : QStar.submatrix ((4 : Fin 5).succAbove) ((4 : Fin 5).succAbove) =
+  · change v ⬝ᵥ (QStar.submatrix ((4 : Fin 5).succAbove) ((4 : Fin 5).succAbove) *ᵥ v) ≤ 0
+    have hmat : QStar.submatrix ((4 : Fin 5).succAbove) ((4 : Fin 5).succAbove) =
         (!![0, 34, 13, 13; 34, 0, 34, 13; 13, 34, 0, 34; 13, 13, 34, 0] : Matrix (Fin 4) (Fin 4) ℝ) := by
       ext i j
       fin_cases i <;> fin_cases j <;> norm_num [QStar, Matrix.submatrix_apply, Fin.succAbove]
@@ -205,7 +211,7 @@ theorem obstructionOpen_isOpen : IsOpen obstructionOpen := by
       ((continuous_apply_apply i (i + 1)).mul (continuous_apply_apply (i + 2) (i + 4)))
   have hEq : obstructionOpen = (⋂ i, ⋂ j, P i j) ∩ ⋂ i, U i := by
     ext Q
-    simp only [obstructionOpen, mem_setOf_eq, mem_inter_iff, mem_iInter, U]
+    simp only [obstructionOpen, mem_ofPred_eq, mem_inter_iff, mem_iInter, U]
     constructor
     · rintro ⟨hp, hu⟩
       refine ⟨fun i j => ?_, hu⟩
