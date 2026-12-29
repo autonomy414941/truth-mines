@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.ContinuousMetric
+
 public import TruthMines.Core.Geometry.Lorentzian.CauchySurface
 public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
 public import TruthMines.Core.Geometry.Lorentzian.LoweredRiemann
@@ -160,40 +162,27 @@ abbrev Sym2Field4 : Type := Vec4 → Matrix (Fin 4) (Fin 4) ℝ
 /-- Continuous symmetric nondegenerate covariant `(0, 2)` metric of Lorentzian index one
 `(-, +, +, +)` on a smooth four-manifold `M_ext` (the `C⁰` counterpart of
 `TruthMines.Core.Geometry.Lorentzian.LorentzianMetric 𝓘(ℝ, Vec4) M_ext`). -/
-structure ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
-    [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext] where
-  form : (x : M_ext) → TangentSpace 𝓘(ℝ, Vec4) x →L[ℝ] TangentSpace 𝓘(ℝ, Vec4) x →L[ℝ] ℝ
-  continuous_form :
-    Continuous (fun x => TotalSpace.mk' (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) x (form x))
-  symmetric : ∀ (x : M_ext) (u v : TangentSpace 𝓘(ℝ, Vec4) x), form x u v = form x v u
-  nondegenerate : ∀ x : M_ext, Function.Injective (form x)
-  index_one : ∀ x : M_ext, ∃ t : TangentSpace 𝓘(ℝ, Vec4) x, form x t t = -1 ∧
-    ∀ u : TangentSpace 𝓘(ℝ, Vec4) x, form x t u = 0 → u ≠ 0 → 0 < form x u u
+abbrev ContinuousLorentzianMetric4 (M_ext : Type*) [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext] :=
+  ContinuousLorentzianMetric 𝓘(ℝ, Vec4) M_ext
 
 /-- Coordinate matrix components `g̃_{μν}(y)` of a continuous Lorentzian metric in a chart `c`. -/
 noncomputable def cMetricInChart4 {M_ext : Type*} [TopologicalSpace M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext]
     (g_ext : ContinuousLorentzianMetric4 M_ext)
-    (c : OpenPartialHomeomorph M_ext Vec4) : Sym2Field4 := fun y μ ν =>
-  let x := c.symm y
-  g_ext.form x (AtlasChart.field c (basisVec4 μ) x) (AtlasChart.field c (basisVec4 ν) x)
+    (c : OpenPartialHomeomorph M_ext Vec4) : Sym2Field4 :=
+  g_ext.chartComponents c basisVec4
 
 /-- Proper `C⁰` Lorentzian extension `ι : (M, g) ↪ (M_ext, g_ext)` into a connected Hausdorff
 smooth four-manifold `M_ext`, imposing no symmetry, field equation, or causality condition on
 `(M_ext, g_ext)`. -/
-structure IsProperC0Extension4 {M : Type*} [TopologicalSpace M]
+abbrev IsProperC0Extension4 {M : Type*} [TopologicalSpace M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext] [ConnectedSpace M_ext]
-    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Prop where
-  smooth_emb : ContMDiff 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ ι
-  injective : Function.Injective ι
-  isOpenMap : IsOpenMap ι
-  proper_range : Set.range ι ≠ Set.univ
-  isometry : ∀ (x : M) (u v : TangentSpace 𝓘(ℝ, Vec4) x),
-    g_ext.form (ι x) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ι x u)
-      (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ι x v) = g.form x u v
+    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Prop :=
+  IsProperC0Extension g g_ext ι
 
 /-- Sbierski's future timelike boundary `∂⁺ ι(M) ⊆ M_ext` of a `C⁰` extension: points
 `p_ext ∉ range ι` reached at `s = 1` by a smooth `g_ext`-timelike curve `γ : ℝ → M_ext` whose

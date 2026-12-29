@@ -1,5 +1,8 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.ContinuousMetricPointwise
+public import TruthMines.Core.Geometry.Lorentzian.ContinuousMetricChart
+
 public import TruthMines.Results.StrongCosmicCensorship.Statement.Defs
 
 public import TruthMines.Results.StrongCosmicCensorship.ShiftedCurvatureLp
@@ -51,27 +54,7 @@ lemma continuousMetric_positive_perpendicular
     (g_ext : ContinuousLorentzianMetric4 M_ext) {x : M_ext}
     {t u : TangentSpace I₄ x}
     (ht : g_ext.form x t t < 0) (hu : u ≠ 0) (horth : g_ext.form x t u = 0) :
-    0 < g_ext.form x u u := by
-  obtain ⟨a, _, ha⟩ := g_ext.index_one x
-  have ht0 : t ≠ 0 := fun hz => by simp [hz] at ht
-  have hta : g_ext.form x a t ≠ 0 := fun hz => (not_lt_of_gt ht) (ha t hz ht0)
-  let c := g_ext.form x a u / g_ext.form x a t
-  have hc : c * g_ext.form x a t = g_ext.form x a u := div_mul_cancel₀ _ hta
-  let w : TangentSpace I₄ x := u - c • t
-  have haw : g_ext.form x a w = 0 := by simp [w, smul_eq_mul, hc]
-  have htw : g_ext.form x t w = -(c * g_ext.form x t t) := by simp [w, horth, smul_eq_mul]
-  have hw : w ≠ 0 := by
-    intro hw0
-    rw [hw0, map_zero, eq_comm, neg_eq_zero] at htw
-    have hc0 := (mul_eq_zero.mp htw).resolve_right ht.ne
-    exact hu (by simpa [w, hc0] using hw0)
-  have hww : g_ext.form x w w = g_ext.form x u u + c ^ 2 * g_ext.form x t t := by
-    simp [w, smul_eq_mul, horth, g_ext.symmetric x u t]
-    ring
-  have hpos := ha w haw hw
-  rw [hww] at hpos
-  have hsmall := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg c) ht.le
-  linarith
+    0 < g_ext.form x u u := g_ext.positive_perpendicular ht hu horth
 
 /-- Same-cone transitivity for three `g_ext`-timelike vectors: if `⟨t, v₁⟩ < 0` and `⟨v₁, v₂⟩ < 0`
 for timelike `t, v₁, v₂`, then `⟨t, v₂⟩ < 0`. -/
@@ -81,69 +64,7 @@ lemma continuousMetric_timelike_same_cone
     {t v₁ v₂ : TangentSpace I₄ x}
     (ht : g_ext.form x t t < 0) (hv₁ : g_ext.form x v₁ v₁ < 0) (hv₂ : g_ext.form x v₂ v₂ < 0)
     (htv₁ : g_ext.form x t v₁ < 0) (hv₁v₂ : g_ext.form x v₁ v₂ < 0) :
-    g_ext.form x t v₂ < 0 := by
-  let α : ℝ := g_ext.form x v₁ t / g_ext.form x v₁ v₁
-  let β : ℝ := g_ext.form x v₁ v₂ / g_ext.form x v₁ v₁
-  have hα_pos : 0 < α := by
-    dsimp [α]
-    rw [g_ext.symmetric x v₁ t]
-    exact div_pos_of_neg_of_neg htv₁ hv₁
-  have hβ_pos : 0 < β := div_pos_of_neg_of_neg hv₁v₂ hv₁
-  let wt : TangentSpace I₄ x := t - α • v₁
-  let w₂ : TangentSpace I₄ x := v₂ - β • v₁
-  have horth_t : g_ext.form x v₁ wt = 0 := by
-    dsimp [wt, α]
-    simp [smul_eq_mul, div_mul_cancel₀ _ hv₁.ne]
-  have horth_2 : g_ext.form x v₁ w₂ = 0 := by
-    dsimp [w₂, β]
-    simp [smul_eq_mul, div_mul_cancel₀ _ hv₁.ne]
-  have hcs_quad : ∀ c : ℝ, 0 ≤ g_ext.form x (wt + c • w₂) (wt + c • w₂) := by
-    intro c
-    have horth_c : g_ext.form x v₁ (wt + c • w₂) = 0 := by
-      simp [horth_t, horth_2, smul_eq_mul]
-    by_cases h0 : wt + c • w₂ = 0
-    · simp [h0]
-    · exact (continuousMetric_positive_perpendicular g_ext hv₁ h0 horth_c).le
-  have hwt_eq : g_ext.form x t t = g_ext.form x wt wt + α ^ 2 * g_ext.form x v₁ v₁ := by
-    have : t = wt + α • v₁ := by simp [wt]
-    conv_lhs => rw [this]
-    simp [horth_t, g_ext.symmetric x wt v₁, smul_eq_mul]
-    ring
-  have hw2_eq : g_ext.form x v₂ v₂ = g_ext.form x w₂ w₂ + β ^ 2 * g_ext.form x v₁ v₁ := by
-    have : v₂ = w₂ + β • v₁ := by simp [w₂]
-    conv_lhs => rw [this]
-    simp [horth_2, g_ext.symmetric x w₂ v₁, smul_eq_mul]
-    ring
-  have hprod_eq : g_ext.form x t v₂ = g_ext.form x wt w₂ + α * β * g_ext.form x v₁ v₁ := by
-    have ht_decomp : t = wt + α • v₁ := by simp [wt]
-    have hv_decomp : v₂ = w₂ + β • v₁ := by simp [w₂]
-    conv_lhs => rw [ht_decomp, hv_decomp]
-    simp [horth_t, horth_2, g_ext.symmetric x wt v₁, smul_eq_mul]
-    ring
-  have hcomb_nn : 0 ≤ g_ext.form x (wt + (-(α / β)) • w₂) (wt + (-(α / β)) • w₂) :=
-    hcs_quad (-(α / β))
-  have hexp : g_ext.form x (wt + (-(α / β)) • w₂) (wt + (-(α / β)) • w₂) =
-      g_ext.form x wt wt - 2 * (α / β) * g_ext.form x wt w₂ +
-        (α / β) ^ 2 * g_ext.form x w₂ w₂ := by
-    simp [g_ext.symmetric x w₂ wt, smul_eq_mul]
-    ring
-  rw [hexp] at hcomb_nn
-  have hβ2_pos : 0 < β ^ 2 := sq_pos_of_pos hβ_pos
-  have hscaled := mul_nonneg hβ2_pos.le hcomb_nn
-  have hsimp_scaled : β ^ 2 * (g_ext.form x wt wt - 2 * (α / β) * g_ext.form x wt w₂ +
-      (α / β) ^ 2 * g_ext.form x w₂ w₂) =
-      β ^ 2 * g_ext.form x wt wt - 2 * α * β * g_ext.form x wt w₂ +
-        α ^ 2 * g_ext.form x w₂ w₂ := by
-    field_simp [hβ_pos.ne']
-  rw [hsimp_scaled] at hscaled
-  have h1 : g_ext.form x wt wt < -α ^ 2 * g_ext.form x v₁ v₁ := by linarith [ht, hwt_eq]
-  have h2 : g_ext.form x w₂ w₂ < -β ^ 2 * g_ext.form x v₁ v₁ := by linarith [hv₂, hw2_eq]
-  have h1' : β ^ 2 * g_ext.form x wt wt < β ^ 2 * (-α ^ 2 * g_ext.form x v₁ v₁) :=
-    mul_lt_mul_of_pos_left h1 hβ2_pos
-  have h2' : α ^ 2 * g_ext.form x w₂ w₂ < α ^ 2 * (-β ^ 2 * g_ext.form x v₁ v₁) :=
-    mul_lt_mul_of_pos_left h2 (sq_pos_of_pos hα_pos)
-  have hαβ_pos : 0 < α * β := mul_pos hα_pos hβ_pos
-  nlinarith [hscaled, h1', h2', hprod_eq, hαβ_pos]
+    g_ext.form x t v₂ < 0 := g_ext.timelike_same_cone ht hv₁ hv₂ htv₁ hv₁v₂
 
 /-- Orthonormal observer-adapted Lorentzian basis `b` (`b 0 = t`, `g_ext(b i, b j) = η_{ij}`)
 at a single point `x : M_ext` for any unit timelike vector `t` (`g_ext.form x t t = -1`). -/
@@ -154,90 +75,11 @@ lemma exists_continuousObserverBasis4
     ∃ b : Module.Basis (Fin 4) ℝ (TangentSpace I₄ x),
       b 0 = t ∧
       ∀ i j : Fin 4, g_ext.form x (b i) (b j) = minkowskiInvMat4 i j := by
-  classical
-  let obsForm (v w : TangentSpace I₄ x) : ℝ :=
-    g_ext.form x v w + 2 * (g_ext.form x t v * g_ext.form x t w)
-  have hobs_pos : ∀ v : TangentSpace I₄ x, v ≠ 0 → 0 < obsForm v v := by
-    intro v hv
-    let a := g_ext.form x t v
-    let w : TangentSpace I₄ x := v + a • t
-    have htw : g_ext.form x t w = 0 := by simp [w, smul_eq_mul, ht, a]
-    have hww : g_ext.form x w w + a ^ 2 = obsForm v v := by
-      dsimp [obsForm, w, a]
-      simp [smul_eq_mul, g_ext.symmetric x v t, ht]
-      ring
-    rw [← hww]
-    by_cases hw : w = 0
-    · have ha : a ≠ 0 := fun h => hv (by simpa [w, h] using hw)
-      simpa [hw] using sq_pos_of_ne_zero ha
-    · exact add_pos_of_pos_of_nonneg
-        (continuousMetric_positive_perpendicular g_ext (by linarith) hw htw) (sq_nonneg a)
-  let C : InnerProductSpace.Core ℝ (TangentSpace I₄ x) :=
-    { inner := obsForm
-      conj_inner_symm := fun v w => by simp [obsForm, g_ext.symmetric x w v, mul_comm]
-      re_inner_nonneg := fun v => by
-        change 0 ≤ obsForm v v
-        by_cases hv : v = 0
-        · simp [obsForm, hv]
-        · exact (hobs_pos v hv).le
-      add_left := fun u v w => by simp [obsForm]; ring
-      smul_left := fun u v c => by simp [obsForm, smul_eq_mul]; ring
-      definite := fun v h => by
-        by_contra hv
-        exact (hobs_pos v hv).ne' h }
-  let _ : InnerProductSpace.Core ℝ (TangentSpace I₄ x) := C
-  let _ : NormedAddCommGroup (TangentSpace I₄ x) := C.toNormedAddCommGroup
-  let _ : InnerProductSpace ℝ (TangentSpace I₄ x) :=
-    InnerProductSpace.ofCore (inferInstance : PreInnerProductSpace.Core ℝ (TangentSpace I₄ x))
-  have htunit : inner ℝ t t = 1 := by
-    change obsForm t t = 1
-    norm_num [obsForm, ht]
-  let s : Set (Fin 4) := {0}
-  let v_fam : Fin 4 → TangentSpace I₄ x := fun _ => t
-  have hs : Orthonormal ℝ (s.domRestrict v_fam) := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    have hij : i = j := Subtype.ext (i.property.trans j.property.symm)
-    simpa [hij, v_fam] using htunit
-  let e_lin : Vec4 ≃ₗ[ℝ] TangentSpace I₄ x :=
-    { toFun := fun u => u
-      invFun := fun u => u
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  have hd : Module.finrank ℝ (TangentSpace I₄ x) = Fintype.card (Fin 4) := by
-    rw [← e_lin.finrank_eq]
-    simp [Vec4]
-  obtain ⟨B, hB⟩ := hs.exists_orthonormalBasis_extension_of_card_eq hd
-  let b := B.toBasis
-  have hb0 : b 0 = t := hB 0 (by simp [s])
-  have hh : ∀ i j : Fin 4, obsForm (b i) (b j) = if i = j then 1 else 0 :=
-    fun i j => (orthonormal_iff_ite.mp B.orthonormal) i j
-  have htb : ∀ i : Fin 4, g_ext.form x t (b i) = if i = 0 then -1 else 0 := by
-    intro i
-    have he := hh 0 i
-    rw [hb0] at he
-    have hf : obsForm t (b i) = -g_ext.form x t (b i) := by
-      dsimp [obsForm]; rw [ht]; ring
-    rw [hf] at he
-    by_cases hi : i = 0
-    · simp [hi, hb0, ht]
-    · simpa [Ne.symm hi, hi] using he
+  obtain ⟨b, hb0, hb⟩ := g_ext.observer_basis_signed_indexed (0 : Fin 4)
+    (by simp [Vec4]) ht
   refine ⟨b, hb0, fun i j => ?_⟩
-  by_cases hi : i = 0
-  · subst hi
-    rw [hb0]
-    fin_cases j <;> simp [htb, minkowskiInvMat4]
-  · by_cases hj : j = 0
-    · subst hj
-      rw [hb0, g_ext.symmetric x (b i) t]
-      fin_cases i <;> simp at hi <;> simp [htb, minkowskiInvMat4]
-    · have he := hh i j
-      dsimp [obsForm] at he
-      rw [htb i, htb j] at he
-      fin_cases i <;> fin_cases j <;> simp at hi hj he ⊢ <;>
-        simpa [minkowskiInvMat4] using he
+  rw [hb]
+  fin_cases i <;> fin_cases j <;> rfl
 
 lemma cMetricInChart4_symm
     {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
@@ -251,30 +93,7 @@ lemma cMetricInChart4_continuousOn
     (g_ext : ContinuousLorentzianMetric4 M_ext)
     (c : OpenPartialHomeomorph M_ext Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
     (i j : Fin 4) :
-    ContinuousOn (fun y => cMetricInChart4 g_ext c y i j) c.target := by
-  intro y hy
-  have hp : c.symm y ∈ c.source := c.map_target hy
-  have hform : ContMDiffAt I₄ ((𝓘(ℝ, Vec4)).prod 𝓘(ℝ, Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ)) 0
-      (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) q (g_ext.form q)) (c.symm y) :=
-    (contMDiff_zero_iff.mpr g_ext.continuous_form).contMDiffAt
-  have hfi : ContMDiffAt I₄ (𝓘(ℝ, Vec4)).tangent 0
-      (fun q => TotalSpace.mk' Vec4 q (AtlasChart.field c (basisVec4 i) q)) (c.symm y) :=
-    (AtlasChart.field_smooth c hc (basisVec4 i) hp).of_le zero_le
-  have hfj : ContMDiffAt I₄ (𝓘(ℝ, Vec4)).tangent 0
-      (fun q => TotalSpace.mk' Vec4 q (AtlasChart.field c (basisVec4 j) q)) (c.symm y) :=
-    (AtlasChart.field_smooth c hc (basisVec4 j) hp).of_le zero_le
-  have hpair : ContMDiffAt I₄ ((𝓘(ℝ, Vec4)).prod 𝓘(ℝ, ℝ)) 0
-      (fun q => TotalSpace.mk' ℝ (E := Bundle.Trivial M_ext ℝ) q
-        (g_ext.form q (AtlasChart.field c (basisVec4 i) q)
-          (AtlasChart.field c (basisVec4 j) q))) (c.symm y) :=
-    hform.clm_bundle_apply₂ hfi hfj
-  have hsec : ContMDiffAt I₄ 𝓘(ℝ, ℝ) 0
-      (fun q => g_ext.form q (AtlasChart.field c (basisVec4 i) q)
-        (AtlasChart.field c (basisVec4 j) q)) (c.symm y) :=
-    (Bundle.contMDiffAt_section (c.symm y)).mp hpair
-  have hsymm : ContMDiffAt I₄ I₄ 0 c.symm y :=
-    (contMDiffAt_symm_of_mem_maximalAtlas hc hy).of_le zero_le
-  exact (hsec.comp y hsymm).continuousAt.continuousWithinAt
+    ContinuousOn (fun y => cMetricInChart4 g_ext c y i j) c.target := C0ExtensionChart.chartComponents_continuousOn g_ext c hc basisVec4 i j
 
 lemma cMetricInChart4_det_ne_zero
     {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
@@ -294,7 +113,7 @@ lemma cMetricInChart4_det_ne_zero
     have hrow : (cMetricInChart4 g_ext c y *ᵥ w) i = 0 := by rw [hmul]; rfl
     dsimp [v]
     simp only [map_sum, map_smul, smul_eq_mul]
-    simpa [Matrix.mulVec, dotProduct, cMetricInChart4, hB, mul_comm] using hrow
+    simpa [Matrix.mulVec, dotProduct, cMetricInChart4, ContinuousLorentzianMetric.chartComponents, hB, mul_comm] using hrow
   have hv_form : g_ext.form (c.symm y) v = 0 := by
     apply ContinuousLinearMap.ext
     intro u
@@ -307,20 +126,11 @@ lemma cMetricInChart4_det_ne_zero
     simpa [v, map_sum, map_smul, Finsupp.single_apply] using this
   exact hw_ne hw0
 
-/-- Any injective continuous linear endomorphism on `Vec4` is a `ContinuousLinearEquiv`. -/
-lemma continuousLinearEquiv_of_injective_vec4 (L : Vec4 →L[ℝ] Vec4)
-    (hinj : Function.Injective L) :
-    ∃ e : Vec4 ≃L[ℝ] Vec4, (e : Vec4 →L[ℝ] Vec4) = L := by
-  have hbij : Function.Bijective L.toLinearMap :=
-    ⟨hinj, LinearMap.injective_iff_surjective.mp hinj⟩
-  let e : Vec4 ≃L[ℝ] Vec4 := (LinearEquiv.ofBijective L.toLinearMap hbij).toContinuousLinearEquiv
-  exact ⟨e, by ext v; rfl⟩
-
 /-- Auxiliary inverse map `y ↦ ι⁻¹(c.symm y)` on `c.target ∩ (c.symm ⁻¹' range ι)`. -/
-def pullbackChartInvFun4
+abbrev pullbackChartInvFun4
     {M : Type*} {M_ext : Type*} [TopologicalSpace M_ext] (ι : M → M_ext)
     (c : OpenPartialHomeomorph M_ext Vec4) (x_def : M) (y : Vec4) : M :=
-  if h : ∃ x : M, ι x = c.symm y then Classical.choose h else x_def
+  C0ExtensionChart.pullbackChartInvFun ι c x_def y
 
 lemma contMDiffAt_pullbackChartInvFun4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -333,142 +143,10 @@ lemma contMDiffAt_pullbackChartInvFun4
     (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
     (x_def : M) {y₀ : Vec4}
     (hy₀ : y₀ ∈ c.target ∩ (c.symm ⁻¹' Set.range ι)) :
-    ContMDiffAt I₄ I₄ ∞ (pullbackChartInvFun4 ι c x_def) y₀ := by
-  have hex₀ : ∃ x : M, ι x = c.symm y₀ := hy₀.2
-  let x₀ : M := Classical.choose hex₀
-  have hx₀_eq : ι x₀ = c.symm y₀ := Classical.choose_spec hex₀
-  have hx₀_src : ι x₀ ∈ c.source := hx₀_eq ▸ c.map_target hy₀.1
-  have hy₀_eq : c (ι x₀) = y₀ := by rw [hx₀_eq, c.right_inv hy₀.1]
-  let d₀ := chartAt Vec4 x₀
-  have hd₀ : d₀ ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas x₀
-  have hx₀_d : x₀ ∈ d₀.source := mem_chart_source Vec4 x₀
-  let z₀ : Vec4 := d₀ x₀
-  have hz₀_t : z₀ ∈ d₀.target := d₀.map_source hx₀_d
-  let Φ : Vec4 → Vec4 := fun z => c (ι (d₀.symm z))
-  have hd₀_symm_z₀ : d₀.symm z₀ = x₀ := d₀.left_inv hx₀_d
-  have hΦ_z₀ : Φ z₀ = y₀ := by simp [Φ, hd₀_symm_z₀, hy₀_eq]
-  have hΦ_smooth_m : ContMDiffAt I₄ I₄ ∞ Φ z₀ := by
-    have h1 : ContMDiffAt I₄ I₄ ∞ d₀.symm z₀ :=
-      contMDiffAt_symm_of_mem_maximalAtlas hd₀ hz₀_t
-    have h2 : ContMDiffAt I₄ I₄ ∞ ι (d₀.symm z₀) :=
-      hd₀_symm_z₀ ▸ h_ext.smooth_emb.contMDiffAt
-    have h3 : ContMDiffAt I₄ I₄ ∞ c (ι (d₀.symm z₀)) :=
-      contMDiffAt_of_mem_maximalAtlas hc (by rw [hd₀_symm_z₀]; exact hx₀_src)
-    exact h3.comp z₀ (h2.comp z₀ h1)
-  have hΦ_smooth : ContDiffAt ℝ ∞ Φ z₀ := hΦ_smooth_m.contDiffAt
-  have hinj_Φ : Function.Injective (fderiv ℝ Φ z₀) := by
-    let x₁ : M := d₀.symm z₀
-    have hx₁_d : x₁ ∈ d₀.source := d₀.map_target hz₀_t
-    have hx₁_src : ι x₁ ∈ c.source := by dsimp [x₁]; rw [hd₀_symm_z₀]; exact hx₀_src
-    have h1 : MDifferentiableAt I₄ I₄ d₀.symm z₀ :=
-      (contMDiffAt_symm_of_mem_maximalAtlas hd₀ hz₀_t).mdifferentiableAt (by simp)
-    have h2 : MDifferentiableAt I₄ I₄ ι x₁ :=
-      h_ext.smooth_emb.contMDiffAt.mdifferentiableAt (by simp)
-    have h3 : MDifferentiableAt I₄ I₄ c (ι x₁) :=
-      (contMDiffAt_of_mem_maximalAtlas hc hx₁_src).mdifferentiableAt (by simp)
-    have hmf_eq : mfderiv I₄ I₄ Φ z₀ =
-        (mfderiv I₄ I₄ c (ι x₁)).comp
-          ((mfderiv I₄ I₄ ι x₁).comp (mfderiv I₄ I₄ d₀.symm z₀)) := by
-      have hcomp1 : MDifferentiableAt I₄ I₄ (fun z => ι (d₀.symm z)) z₀ := h2.comp z₀ h1
-      have hcomp2 : mfderiv I₄ I₄ (fun z => ι (d₀.symm z)) z₀ =
-          (mfderiv I₄ I₄ ι x₁).comp (mfderiv I₄ I₄ d₀.symm z₀) :=
-        mfderiv_comp z₀ h2 h1
-      change mfderiv I₄ I₄ (c ∘ fun z => ι (d₀.symm z)) z₀ = _
-      rw [mfderiv_comp z₀ h3 hcomp1, hcomp2]
-    have hinj_d : Function.Injective (mfderiv I₄ I₄ d₀.symm z₀) := by
-      intro u v huv
-      have hd_at : MDifferentiableAt I₄ I₄ d₀ x₁ :=
-        (contMDiffAt_of_mem_maximalAtlas hd₀ hx₁_d).mdifferentiableAt (by simp)
-      have hcomp : mfderiv I₄ I₄ (d₀ ∘ d₀.symm) z₀ =
-          (mfderiv I₄ I₄ d₀ x₁).comp (mfderiv I₄ I₄ d₀.symm z₀) :=
-        mfderiv_comp z₀ hd_at h1
-      have hev : d₀ ∘ d₀.symm =ᶠ[𝓝 z₀] id := by
-        filter_upwards [d₀.open_target.mem_nhds hz₀_t] with z hz
-        exact d₀.right_inv hz
-      have hid : mfderiv I₄ I₄ (d₀ ∘ d₀.symm) z₀ =
-          ContinuousLinearMap.id ℝ (TangentSpace I₄ z₀) := by
-        rw [hev.mfderiv_eq, mfderiv_id]
-        ext w
-        rfl
-      have hval : (mfderiv I₄ I₄ (d₀ ∘ d₀.symm) z₀) u =
-          (mfderiv I₄ I₄ (d₀ ∘ d₀.symm) z₀) v := by
-        rw [hcomp]
-        exact congrArg (mfderiv I₄ I₄ d₀ x₁) huv
-      rw [hid] at hval
-      exact hval
-    have hinj_ι : Function.Injective (mfderiv I₄ I₄ ι x₁) := by
-      intro u v huv
-      have hsub : mfderiv I₄ I₄ ι x₁ (u - v) = 0 := by simp [map_sub, huv]
-      have hform0 : g.form x₁ (u - v) = 0 := by
-        apply ContinuousLinearMap.ext
-        intro w
-        rw [← h_ext.isometry x₁ (u - v) w, hsub]
-        simp
-      have huv0 : u - v = 0 := g.nondegenerate x₁ (by rw [hform0, map_zero])
-      exact sub_eq_zero.mp huv0
-    have hinj_c : Function.Injective (mfderiv I₄ I₄ c (ι x₁)) := by
-      obtain ⟨J, hJ⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hx₁_src
-      intro u v huv
-      apply J.injective
-      change J.toContinuousLinearMap u = J.toContinuousLinearMap v
-      rw [hJ]
-      exact huv
-    intro u v huv
-    have hm : (mfderiv I₄ I₄ Φ z₀) u = (mfderiv I₄ I₄ Φ z₀) v := by
-      rwa [mfderiv_eq_fderiv]
-    rw [hmf_eq] at hm
-    exact hinj_d (hinj_ι (hinj_c hm))
-  obtain ⟨e_Φ, he_Φ⟩ := continuousLinearEquiv_of_injective_vec4 (fderiv ℝ Φ z₀) hinj_Φ
-  have hfderiv_Φ : HasFDerivAt Φ (e_Φ : Vec4 →L[ℝ] Vec4) z₀ := by
-    rw [he_Φ]
-    exact (hΦ_smooth.differentiableAt (by simp)).hasFDerivAt
-  let R := hΦ_smooth.toOpenPartialHomeomorph Φ hfderiv_Φ (by simp)
-  have hR_src : z₀ ∈ R.source :=
-    ContDiffAt.mem_toOpenPartialHomeomorph_source hΦ_smooth hfderiv_Φ (by simp)
-  have hR_t : y₀ ∈ R.target := by
-    rw [← hΦ_z₀]
-    exact ContDiffAt.image_mem_toOpenPartialHomeomorph_target hΦ_smooth hfderiv_Φ (by simp)
-  have hR_symm_y₀ : R.symm y₀ = z₀ := by
-    rw [← hΦ_z₀]
-    exact R.left_inv hR_src
-  have hR_symm_smooth : ContDiffAt ℝ ∞ R.symm y₀ := by
-    have hloc : ContDiffAt ℝ ∞ (hΦ_smooth.localInverse hfderiv_Φ (by simp)) (Φ z₀) :=
-      hΦ_smooth.to_localInverse hfderiv_Φ (by simp)
-    have heq_symm : (hΦ_smooth.localInverse hfderiv_Φ (by simp)) = R.symm :=
-      rfl
-    rwa [heq_symm, hΦ_z₀] at hloc
-  let U_z : Set Vec4 := R.source ∩ (d₀.target ∩ (d₀.symm ⁻¹' (ι ⁻¹' c.source)))
-  have hU_z_open : IsOpen U_z :=
-    R.open_source.inter
-      (d₀.continuousOn_symm.isOpen_inter_preimage d₀.open_target
-        (c.open_source.preimage h_ext.smooth_emb.continuous))
-  have hz₀_Uz : z₀ ∈ U_z := ⟨hR_src, hz₀_t, by rw [Set.mem_preimage, hd₀_symm_z₀]; exact hx₀_src⟩
-  have hnhds : R.target ∩ (R.symm ⁻¹' U_z) ∩ c.target ∈ 𝓝 y₀ :=
-    Filter.inter_mem
-      (Filter.inter_mem (R.open_target.mem_nhds hR_t)
-        (hR_symm_smooth.continuousAt.preimage_mem_nhds
-          (hU_z_open.mem_nhds (hR_symm_y₀.symm ▸ hz₀_Uz))))
-      (c.open_target.mem_nhds hy₀.1)
-  have hev : pullbackChartInvFun4 ι c x_def =ᶠ[𝓝 y₀] fun y => d₀.symm (R.symm y) := by
-    filter_upwards [hnhds] with y ⟨⟨hyR, hyU⟩, _hyc⟩
-    let x : M := d₀.symm (R.symm y)
-    have hx_src : ι x ∈ c.source := hyU.2.2
-    have hΦ_apply : c (ι x) = y := by
-      change Φ (R.symm y) = y
-      exact R.right_inv hyR
-    have hι_eq : ι x = c.symm y := by
-      rw [← hΦ_apply, c.left_inv hx_src]
-    have hex : ∃ x' : M, ι x' = c.symm y := ⟨x, hι_eq⟩
-    dsimp [pullbackChartInvFun4]
-    simp only [hex, ↓reduceDIte]
-    exact h_ext.injective ((Classical.choose_spec hex).trans hι_eq.symm)
-  have hcomp_smooth : ContMDiffAt I₄ I₄ ∞ (fun y => d₀.symm (R.symm y)) y₀ :=
-    (hR_symm_y₀.symm ▸ contMDiffAt_symm_of_mem_maximalAtlas hd₀ hz₀_t).comp y₀
-      hR_symm_smooth.contMDiffAt
-  exact hcomp_smooth.congr_of_eventuallyEq hev
+    ContMDiffAt I₄ I₄ ∞ (pullbackChartInvFun4 ι c x_def) y₀ := C0ExtensionChart.contMDiffAt_pullbackChartInvFun h_ext c hc x_def hy₀
 
 /-- Maximal-atlas pullback chart `c ∘ ι` on `M` associated to an extension chart `c` on `M_ext`. -/
-def pullbackChart4
+abbrev pullbackChart4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     {g : LorentzianMetric I₄ M}
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
@@ -477,34 +155,8 @@ def pullbackChart4
     (h_ext : IsProperC0Extension4 g g_ext ι)
     (c : OpenPartialHomeomorph M_ext Vec4)
     (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
-    (x_def : M) : OpenPartialHomeomorph M Vec4 where
-  toFun x := c (ι x)
-  invFun := pullbackChartInvFun4 ι c x_def
-  source := ι ⁻¹' c.source
-  target := c.target ∩ (c.symm ⁻¹' Set.range ι)
-  map_source' x hx := ⟨c.map_source hx, by rw [Set.mem_preimage, c.left_inv hx]; exact ⟨x, rfl⟩⟩
-  map_target' y hy := by
-    have hex : ∃ x : M, ι x = c.symm y := hy.2
-    dsimp [pullbackChartInvFun4]
-    simp only [hex, ↓reduceDIte]; rw [Set.mem_preimage, Classical.choose_spec hex]
-    exact c.map_target hy.1
-  left_inv' x hx := by
-    have hex : ∃ x' : M, ι x' = c.symm (c (ι x)) := by
-      rw [c.left_inv hx]; exact ⟨x, rfl⟩
-    dsimp [pullbackChartInvFun4]
-    simp only [hex, ↓reduceDIte]
-    apply h_ext.injective
-    rw [Classical.choose_spec hex, c.left_inv hx]
-  right_inv' y hy := by
-    have hex : ∃ x : M, ι x = c.symm y := hy.2
-    dsimp [pullbackChartInvFun4]
-    simp only [hex, ↓reduceDIte]; rw [Classical.choose_spec hex, c.right_inv hy.1]
-  open_source := c.open_source.preimage h_ext.smooth_emb.continuous
-  open_target := c.continuousOn_symm.isOpen_inter_preimage c.open_target
-    h_ext.isOpenMap.isOpen_range
-  continuousOn_toFun := c.continuousOn.comp h_ext.smooth_emb.continuous.continuousOn fun _ hx => hx
-  continuousOn_invFun y hy :=
-    (contMDiffAt_pullbackChartInvFun4 h_ext c hc x_def hy).continuousAt.continuousWithinAt
+    (x_def : M) : OpenPartialHomeomorph M Vec4 :=
+  C0ExtensionChart.pullbackChart h_ext c hc x_def
 
 lemma pullbackChart4_mem_maximalAtlas
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -516,13 +168,7 @@ lemma pullbackChart4_mem_maximalAtlas
     (c : OpenPartialHomeomorph M_ext Vec4)
     (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
     (x_def : M) :
-    pullbackChart4 h_ext c hc x_def ∈ IsManifold.maximalAtlas I₄ ∞ M := by
-  apply OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn
-  · intro x hx
-    exact ((contMDiffAt_of_mem_maximalAtlas hc hx).comp x
-      h_ext.smooth_emb.contMDiffAt).contMDiffWithinAt
-  · intro y hy
-    exact (contMDiffAt_pullbackChartInvFun4 h_ext c hc x_def hy).contMDiffWithinAt
+    pullbackChart4 h_ext c hc x_def ∈ IsManifold.maximalAtlas I₄ ∞ M := C0ExtensionChart.pullbackChart_mem_maximalAtlas h_ext c hc x_def
 
 lemma pullbackChart4_symm_ι
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -534,12 +180,7 @@ lemma pullbackChart4_symm_ι
     (c : OpenPartialHomeomorph M_ext Vec4)
     (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
     (x_def : M) {y : Vec4} (hy : y ∈ (pullbackChart4 h_ext c hc x_def).target) :
-    ι ((pullbackChart4 h_ext c hc x_def).symm y) = c.symm y := by
-  have hex : ∃ x : M, ι x = c.symm y := hy.2
-  change ι (pullbackChartInvFun4 ι c x_def y) = c.symm y
-  dsimp [pullbackChartInvFun4]
-  simp only [hex, ↓reduceDIte]
-  exact Classical.choose_spec hex
+    ι ((pullbackChart4 h_ext c hc x_def).symm y) = c.symm y := C0ExtensionChart.pullbackChart_symm_ι h_ext c hc x_def hy
 
 lemma mfderiv_ι_field_pullbackChart4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -552,30 +193,7 @@ lemma mfderiv_ι_field_pullbackChart4
     (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext)
     (x_def : M) {x : M} (hx : x ∈ (pullbackChart4 h_ext c hc x_def).source) (u : Vec4) :
     mfderiv I₄ I₄ ι x (AtlasChart.field (pullbackChart4 h_ext c hc x_def) u x) =
-      AtlasChart.field c u (ι x) := by
-  let cp := pullbackChart4 h_ext c hc x_def
-  have hcp : cp ∈ IsManifold.maximalAtlas I₄ ∞ M :=
-    pullbackChart4_mem_maximalAtlas h_ext c hc x_def
-  have hx_c : ι x ∈ c.source := hx
-  obtain ⟨J, hJ⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hx_c
-  apply J.injective
-  have hpush_c : mfderiv I₄ I₄ c (ι x) (AtlasChart.field c u (ι x)) = u :=
-    AtlasChart.push_field c hc u hx_c
-  have hcomp_diff : mfderiv I₄ I₄ cp x =
-      (mfderiv I₄ I₄ c (ι x)).comp (mfderiv I₄ I₄ ι x) :=
-    mfderiv_comp x
-      ((contMDiffAt_of_mem_maximalAtlas hc hx_c).mdifferentiableAt (by simp))
-      (h_ext.smooth_emb.contMDiffAt.mdifferentiableAt (by simp))
-  have hpush_cp : mfderiv I₄ I₄ cp x (AtlasChart.field cp u x) = u :=
-    AtlasChart.push_field cp hcp u hx
-  rw [hcomp_diff] at hpush_cp
-  change J.toContinuousLinearMap _ = J.toContinuousLinearMap _
-  rw [hJ]
-  unfold mvfderiv
-  simp only [ContinuousLinearMap.comp_apply]
-  congr 1
-  rw [hpush_c]
-  exact hpush_cp
+      AtlasChart.field c u (ι x) := C0ExtensionChart.mfderiv_ι_field_pullbackChart h_ext c hc x_def hx u
 
 /-- On `c.target ∩ (c.symm ⁻¹' range ι)`, `cMetricInChart4 g_ext c` coincides identically with
 `metricInChart4 g.toPseudoRiemannianMetric (pullbackChart4 h_ext c hc x_def)`. -/
@@ -643,20 +261,9 @@ lemma minkowskiInvMat4_inv :
   Matrix.inv_eq_right_inv minkowskiInvMat4_mul_self
 
 /-- Smooth affine `OpenPartialHomeomorph` on `Vec4` given by `z ↦ A (z - z₀)`. -/
-private def affineVec4Chart (A : Vec4 ≃L[ℝ] Vec4) (z₀ : Vec4) :
-    OpenPartialHomeomorph Vec4 Vec4 where
-  toFun z := A (z - z₀)
-  invFun y := A.symm y + z₀
-  source := Set.univ
-  target := Set.univ
-  map_source' _ _ := trivial
-  map_target' _ _ := trivial
-  left_inv' z _ := by simp
-  right_inv' y _ := by simp
-  open_source := isOpen_univ
-  open_target := isOpen_univ
-  continuousOn_toFun := (A.continuous.comp (continuous_id.sub continuous_const)).continuousOn
-  continuousOn_invFun := (A.symm.continuous.add continuous_const).continuousOn
+private abbrev affineVec4Chart (A : Vec4 ≃L[ℝ] Vec4) (z₀ : Vec4) :
+    OpenPartialHomeomorph Vec4 Vec4 :=
+  C0ExtensionChart.affineCoordinateChange A z₀
 
 /-- At the terminal point `γ 1` of a smooth `g_ext`-timelike curve `γ : ℝ → M_ext`, there exists a
 smooth chart `c ∈ IsManifold.maximalAtlas I₄ ∞ M_ext` and `R₀ > 0` such that `c (γ 1) = 0`,
@@ -725,7 +332,7 @@ theorem exists_nearlyMinkowskiBoundaryChart4
         contMDiffAt_symm_of_mem_maximalAtlas hc₀ hy.2
       exact (h1.comp y h2.contMDiff.contMDiffAt).contMDiffWithinAt
   have hp_src : p ∈ c.source := ⟨hp₀, trivial⟩
-  have hc_zero : c p = 0 := by simp [c, aff, affineVec4Chart]
+  have hc_zero : c p = 0 := by simp [c, aff, C0ExtensionChart.affineCoordinateChange]
   have h0_target : (0 : Vec4) ∈ c.target := hc_zero ▸ c.map_source hp_src
   -- Identify mfderiv I₄ I₄ c p and AtlasChart.field c (basisVec4 i) p = b i
   have hmf_c : mfderiv I₄ I₄ c p = (A_cle : Vec4 →L[ℝ] Vec4).comp (mfderiv I₄ I₄ c₀ p) := by
@@ -765,7 +372,7 @@ theorem exists_nearlyMinkowskiBoundaryChart4
   have hmetric_zero : cMetricInChart4 g_ext c 0 = minkowskiInvMat4 := by
     ext i j
     have hsymm0 : c.symm 0 = p := by rw [← hc_zero, c.left_inv hp_src]
-    dsimp [cMetricInChart4]
+    dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
     rw [hsymm0, hfield_eq i, hfield_eq j]
     exact hb_orth i j
   have hinv_zero : (cMetricInChart4 g_ext c 0)⁻¹ = minkowskiInvMat4 := by
@@ -1074,7 +681,7 @@ lemma cMetricInChart4_form_field4
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  dsimp [cMetricInChart4]
+  dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
   ring
 
 /-- **Homotopy No-Exit Principle (`homotopy_stays_in_range_of_compactDiamonds4`):**

@@ -2,6 +2,8 @@
 
 [Basic.lean](Basic.lean) defines smooth nondegenerate metrics, including index-one Lorentzian metrics, on Mathlib's tangent bundle. It is also the starting point for the existing Bel–Robinson files.
 
+[ContinuousMetric.lean](ContinuousMetric.lean) is the corresponding continuous index-one metric and proper open isometric extension on the actual tangent bundle. [ContinuousMetricPointwise.lean](ContinuousMetricPointwise.lean) reuses the existing causal-cone and signed-observer-frame theorems on the constant tangent form at a point; it does not assume the extension metric is smooth. [ContinuousMetricChart.lean](ContinuousMetricChart.lean) proves continuity of genuine chart entries and constructs the maximal-atlas pullback chart of the proper extension, with the actual differential of the embedding transporting coordinate fields. The four-dimensional StrongCosmicCensorship and AsymptoticallyKasnerInextendibility packages use these same definitions and proofs.
+
 ## Intrinsic connections and chart components
 
 * [LeviCivitaChart.lean](LeviCivitaChart.lean) defines compatibility via the derivative of the metric pairing. It proves the Koszul identity and uniqueness of a compatible torsion-free Mathlib connection on differentiable fields. The local pairing test also compares two candidate values without requiring globally defined connections.

@@ -178,7 +178,7 @@ lemma cMetricInChart4_etaExt4_refl (y : Vec4) (μ ν : Fin 4) :
       (fderiv ℝ (fun z : Vec4 => z) y) (basisVec4 σ) at hr
     rw [fderiv_fun_id] at hr
     exact hr
-  dsimp only [cMetricInChart4]
+  dsimp only [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
   rw [etaExt4_form_apply]
   change etaBilin4 (AtlasChart.field (OpenPartialHomeomorph.refl Vec4) (basisVec4 μ) y)
     (AtlasChart.field (OpenPartialHomeomorph.refl Vec4) (basisVec4 ν) y) = _
@@ -335,7 +335,7 @@ lemma hasWeakChartDerivativesInLpLoc4_etaExt4 (p : ℝ≥0∞) :
         have hr := AtlasChart.rate c hc (c.map_target hy) (@id Vec4) (basisVec4 σ)
         rw [mfderiv_id, c.right_inv hy] at hr
         exact hr
-      dsimp only [cMetricInChart4]
+      dsimp only [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
       rw [etaExt4_form_apply, hf μ, hf ν]
     refine ContDiffOn.congr ?_ hEq
     intro y hy

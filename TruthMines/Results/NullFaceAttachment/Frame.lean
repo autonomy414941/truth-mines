@@ -62,7 +62,7 @@ lemma pull_eq {z : Vec4} (hz : z ∈ (pullbackChart4 H c hc x).target) :
   have he : ι (e.symm z) = c.symm z := pullbackChart4_symm_ι H c hc x hz
   have hF (i : Fin 4) := mfderiv_ι_field_pullbackChart4 H c hc x hx (basisVec4 i)
   ext i j
-  unfold cMetricInChart4 metricInChart4
+  unfold cMetricInChart4 ContinuousLorentzianMetric.chartComponents metricInChart4
   rw [← H.isometry,hF,hF,he]
 
 lemma chart_smooth {z : Vec4} (hz : z ∈ (pullbackChart4 H c hc x).target) (i j : Fin 4) :

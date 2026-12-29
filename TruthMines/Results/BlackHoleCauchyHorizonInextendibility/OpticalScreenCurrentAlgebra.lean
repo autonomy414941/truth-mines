@@ -454,7 +454,7 @@ lemma collarTransitionPhi4_properties
     have hsymm_ι : ι p = B.c.symm w := pullbackChart4_symm_ι hc0 B.c B.hc_atlas q₀ hw_cp
     have hmf_a := mfderiv_ι_field_pullbackChart4 hc0 B.c B.hc_atlas q₀ hp_cp (basisVec4 a)
     have hmf_b := mfderiv_ι_field_pullbackChart4 hc0 B.c B.hc_atlas q₀ hp_cp (basisVec4 b)
-    dsimp [cMetricInChart4]
+    dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
     rw [← hsymm_ι, ← hmf_a, ← hmf_b, hc0.isometry p,
       hpush_basis w q₀ hw hw_cp hev a, hpush_basis w q₀ hw hw_cp hev b]
     simp only [map_sum, map_smul, FunLike.coe_sum, FunLike.coe_smul,

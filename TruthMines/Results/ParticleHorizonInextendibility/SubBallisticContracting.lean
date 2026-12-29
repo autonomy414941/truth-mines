@@ -289,7 +289,7 @@ lemma chartGram_pullbackChart4_eq_cMetric4
   rw [← hc0.isometry (cp.symm w),
     mfderiv_ι_field_pullbackChart4 hc0 c hc q_def hps (basisVec4 μ),
     mfderiv_ι_field_pullbackChart4 hc0 c hc q_def hps (basisVec4 ν)]
-  dsimp [cMetricInChart4]
+  dsimp [cMetricInChart4, ContinuousLorentzianMetric.chartComponents]
   rw [hsymm]
 
 /-- Intrinsic 4-volume invariance between an open tube `U_tube ⊆ underGraphOpen4 B` in `B.c`
