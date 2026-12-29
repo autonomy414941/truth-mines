@@ -136,7 +136,7 @@ theorem normalizedBody_coordinate_image {A : Set (Fin 5 → ℝ)} (hA : IsConvex
     change (x i-coordinateLo A i)/coordinateWidth A i = t
     change x i = coordinateLo A i+coordinateWidth A i*t at hxi
     rw [hxi]
-    field_simp [ne_of_gt hd] <;> ring
+    field_simp [ne_of_gt hd]
 
 private theorem map_affine_normalization (a : ℝ) {d : ℝ} (hd : 0 < d) :
     Measure.map (fun x : ℝ => (x-a)/d) volume = ENNReal.ofReal d • volume := by

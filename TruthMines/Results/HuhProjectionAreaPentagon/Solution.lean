@@ -45,7 +45,7 @@ private theorem normalized_pentagon {A : Set (Fin 5 → ℝ)} (hA : IsConvexBody
       rw [projArea2_symm hA.2.1 (i+3) (i+1)]
       dsimp only [b]
       rw [show i+1+2 = i+3 by fin_cases i <;> decide]
-    rw [he1,he2,add_comm] at h
+    rw [he1,he2,add_comm (b (i+3)) (b (i+1))] at h
     exact h
   obtain ⟨i,hi⟩ := cycle_of_triangles a b hb ht
   refine ⟨i,?_⟩
