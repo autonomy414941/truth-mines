@@ -1,0 +1,1071 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Sparse observations on a Wilson cylinder}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily STRAIGHT PATHS IN THE WILSON MEASURE}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE V}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Sparse observations on a Wilson cylinder\par}
+\vspace{1.2em}
+\noindent
+Consider the pure four-dimensional $\SU(2)$ Wilson measure.
+Two bands of observations separate an interval of time from
+a distant state. How many links need to be read to make the
+remaining conditional mutual information small? We use the
+straight edges of a coarse grid. We take only adjoint transports
+in local frames, and we allow independent erasure of some entire
+cells. At inverse coupling $b$ the spacing can grow as
+$c(b/\log b)^{1/8}$. The result holds in the positive projection
+onto trivial electric character, in volumes up to $\exp(C_0 b)$.
+The error is smaller than $\exp(-T b)$ for every fixed $T$.
+The central estimate concerns the unmodified law, including its
+exceptional fields.
+
+\medskip
+\noindent
+Two quantitative limits help interpret this result. We prove
+the sharp power $r^4$ in an inverse curl estimate for the
+chosen tree and a uniform information bound for arbitrarily
+long straight paths. In the latter, gauge invariance changes
+the exponential rate by the length of a shortest cycle. Its
+coefficient is sharp for conditional comparison with Haar
+observations. Neither estimate proves that the marginal
+observations lose memory on a physical length scale.
+
+\section{Experiment}
+
+Take spatial side $L$ in each of three directions and time
+period $u$. On links use probability Haar measure. The density
+is proportional to $\exp(b\sum_p\re U_p)$ where $p$ runs
+over elementary squares, $U_p$ is the oriented product and
+$\re$ denotes the real part of a unit quaternion.
+We use the symmetric one-slice Wilson transfer $P$, splitting
+the weights of the spatial plaquettes equally and integrating
+over the joining temporal links. This is a positive self-adjoint
+operator, as follows also from the coefficients in
+Section~\ref{sec:paths}. Its kernel is pointwise strictly
+positive. Let $\lambda$ be its maximal eigenvalue.
+
+A spatial sheet change multiplies by $-1$ all spatial links
+through a fixed periodic cut normal to one spatial direction.
+Work modulo site gauges. Let $Q$ be the average over the eight
+sheet changes and any subgroup $H$ of spatial translations.
+Translations move sheets by site gauge changes, so this is a
+projection commuting with $P$. We use the probability from
+\[
+                 Z_Q(u)=\Tr QP^u.
+\]
+In path terms one averages the \emph{unnormalized} integrals
+with a single closing by the indicated transformations, then
+normalizes. We always place this closing outside the working
+interval and away from the observed distant state. The Perron
+eigenvector is invariant by uniqueness and positivity.
+
+\paragraph{Time intervals.}
+Fix $C_0>0$, $C_1>2$ and assume
+\begin{gather*}
+     L=nd,\quad u=2Md,\quad n\ge4,\quad 2r\mid d,\quad
+       b^2\le d\le b^{C_1},\quad N=4uL^3\le e^{C_0 b},\\
+     k=\lceil b^2\rceil,\qquad j\ge0,\qquad j+k+2\le M/2.
+\end{gather*}
+Here $n,M,d,r,j$ are integers. The state at $i$ consists of
+$d$ consecutive vertex times starting at $id$, with all
+internal links. Write $B_j$ for the full interval from state
+$-j$ through $j$ including intervening connectors. A bar
+denotes quotient by site gauges and \emph{one common} spatial
+sheet and translation action on the interval. Write $\bar A$
+for the orbit of the state at $M$ and set
+\[
+  h_j=I(\bar A;B_j)=I(\bar A;\bar B_j).
+\]
+All information is in nats. To see the equality, invariant tests
+at $M$ commute with the combined group action on the adjoining
+slices. The single $Q$ can be split into two copies, one on
+either side of this test. On any working interval $B_l$ with
+$l\le j+k+1$ the exterior weight at given $\bar A$ therefore
+uses only the \emph{separate} orbits at its two ends. Site
+gauge invariance follows by a change of variables on the
+joining links. For $l=j$ this proves the equality. For any
+raw readings inside $B_l$ we can work with the original
+closing for the marginal, since integration past the invariant
+observation gives the same kernel. This argument does not require
+the sampling mask to be invariant under translations.
+
+\paragraph{Readings.}
+Tile by cells of $d$ consecutive vertices per coordinate with
+lower corners in $d\mathbb Z^4$. In states $j+1\le |i|\le j+k$
+sample cells independently with probability $159/160\le p\le1$,
+independently of the field. Call the resulting set $J$. The grid
+of spacing $r$ has vertices $x$ in $r\mathbb Z^4$. Write $V_{x,i}$
+for the product of $r$ successive fine links from $x$ in positive
+direction $i$, and $D_{x,i}=\Ad V_{x,i}$. At any grid vertex take
+the two positive coarse plaquettes $12,13$ in these adjoints.
+Use the axial vectors of the antisymmetric parts of their
+matrices in this order, Gram--Schmidt and the cross product to
+give an oriented frame $F_x$. The exceptional degeneracies are
+null by conditioning on one exclusive fine link in each
+plaquette and using absolute continuity. Retain
+\begin{equation}\label{obs}
+    C_J=\left(F_x^\T D_{x,i}F_{x+r\hat\imath}:
+           x\text{ a grid vertex in a sampled cell},\ 1\le i\le4\right).
+\end{equation}
+These real entries are invariant under site gauges and arbitrary
+link sign changes. The stencil lies within $B_{j+k+1}$.
+Even on the whole grid only $N/r^3$ fine links would be used
+and there are at most $N/r^4$ matrix readings.
+
+\begin{theorem}[Sparse observations]\label{main}
+There is $c_*>0$, depending at most on $C_0,C_1$, such that
+for $b$ sufficiently large and
+\[
+                      4\le r\le c_*(b/\log b)^{1/8},
+\]
+we have for each fixed $T>0$, uniformly in the allowed parameters,
+\begin{align}
+  \E_J I(\bar A;\bar B_j\mid C_J) &\le e^{-Tb},\label{cond}\\
+ h_j-e^{-Tb}\ \le\ \E_J I(\bar A;C_J)&\le h_{j+k+1}.\label{sand}
+\end{align}
+The threshold on $b$ may also depend on $T$.
+\end{theorem}
+
+We will also use the following estimate at the other end of the
+range. It has no small-plaquette hypothesis.
+
+\begin{theorem}[Long paths]\label{noise}
+For $b\ge1$, $r\ge4$, let $\Gamma$ be any subgraph of the
+straight grid containing every edge used in the readings.
+Take it away from the closing and $\bar A$, with no fine
+plaquette touching an interior step of a grid edge affected by
+the closing. Denote its vertex count by $v$. Put
+\begin{align*}
+ \alpha(b)&=\operatorname{arsinh}(1/(4b))
+                    +\operatorname{arsinh}(5/(12b)),\\
+ \rho&=(r-2)\alpha(b).
+\end{align*}
+For $\rho$ larger than an absolute constant, any gauge-invariant
+reading $C$ of the adjoints on $\Gamma$ satisfies
+\begin{equation}\label{long}
+                   I(\bar A;C)\le C' v e^{-8\rho}.
+\end{equation}
+Here the girth is at least four, as on our grid.
+For a forest the information is zero. The bound holds also
+for any random variable measurable in the complementary links
+and closing in place of $\bar A$, with the precise complement
+specified in Section~\ref{sec:paths}.
+\end{theorem}
+
+For an immediate test of possible extensions of
+Theorem~\ref{main}, the two inequalities imply, in the long-path
+regime where \eqref{cond} is \emph{not} assumed,
+\begin{equation}\label{lim}
+ \E_J I(\bar A;\bar B_j\mid C_J)
+      \ge \log\frac{Z_Q(u)}{\lambda^u}
+                     - C'\,\frac{uL^3}{r^4} e^{-8\rho}.
+\end{equation}
+Indeed $h_j\ge h_0$. Reading opposite single spatial slices
+on the quotient gives joint density $K(x,y)^2/Z_Q(u)$, where
+$K=QP^{u/2}$ on the quotient with its Haar reference.
+By Jensen the affinity of this law with its product of marginals
+is at least $\exp(-h_0/2)$. Testing $K$ on the square root of
+the common marginal bounds it above by $\lambda^{u/2}/\sqrt{Z_Q(u)}$.
+Now apply the information chain rule and \eqref{long}. In
+particular if $r/(b\log b)\to\infty$ on polynomial boxes,
+the subtracted term tends to zero. At $N\le e^{C_0 b}$ the same
+holds if $\liminf r/b^2>3C_0/16$. This is a bound in terms
+of the actual projected heat. We do not assume a lower bound
+on that heat above its vacuum value.
+
+\paragraph{Relation to other approaches.}
+This argument combines two existing ideas in parallel work on
+this problem. The first is the use of a coordinate tree with
+straight coarse products for a local comparison of the full
+signed coarse law. The second is the two-completion argument
+for neutral information in collars when one entire direction
+of fine links is omitted. We give the full proofs needed here.
+The differences include the scale of the anchored curl estimate,
+the positive decomposition of each nonlinear face weight and
+the two-sided test for the information in a sparse grid. We
+make no approximation by a Wilson law on that grid.
+
+\section{A sharp estimate with a tree in each block}\label{sec:curl}
+
+Partition vertices into blocks $c+\{0,\ldots,r-1\}^4$ at
+grid vertices $c$. The time interval used here is a union
+of whole blocks, with free ends. In each block use the tree
+from $c$ which takes the coordinate segments in increasing
+order. Each straight grid path starts with $r-1$ tree links.
+Call its last link distinguished. On the fine links fix a
+reference $W$ equal to the identity inside every block and
+constant on the crossings from one block to its next neighbor
+in a fixed direction. The constants are arbitrary unit
+quaternions. For an edge vector $a_e\in\R^3$ use left
+variations $\exp(t a_e)W_e$. Write $\mathcal D_p a$ for
+the first variation of the oriented face product, using the
+Euclidean quaternion norm. Central signs on links do not affect
+the norm. Let $\mathcal P_1$ denote the faces lying in one
+block or in a pair of neighboring blocks with just one
+interface. On each such pair a constant rotation of the second
+block gauges $W$ to the identity, reducing $\mathcal D$ to
+ordinary curl up to isometries.
+
+\begin{lemma}\label{coerc}
+If $a$ vanishes on all tree and distinguished links, then
+\begin{equation}\label{tree}
+          \sum_e |a_e|^2 \le C r^4\sum_{p\in\mathcal P_1}
+                                       |\mathcal D_p a|^2.
+\end{equation}
+One may keep only faces meeting a nonzero variation on the
+right. Even for $W=1$ the power four cannot be decreased.
+\end{lemma}
+
+\begin{proof}
+First consider an interior step in direction $i$ at offset
+$y$ in a block. Append it to the ordered path to $y$, then
+move it left through the segments in directions $\nu>i$ to
+obtain the ordered path to $y+\hat\imath$. Its value is the
+signed sum of the curls on the intervening at most $3r$ squares.
+For $i<\nu$ such a square fixes all initial coordinates through
+$\nu-1$ of $y$. There are at most $r^{5-\nu}\le r^3$ choices
+of $y$ using it. Cauchy--Schwarz and this multiplicity give
+the asserted bound on all interior steps.
+
+Now work on the free rectangular box formed by a pair of
+neighbors after the stated gauge change. We prove that for
+every closed path $\gamma$ of at most ten straight segments,
+\begin{equation}\label{line}
+             \left|\oint_\gamma a\right|^2
+                   \le C r\sum_{\text{box faces}}|\mathrm d a|^2,
+\end{equation}
+where $\mathrm d$ denotes coboundary and $\delta$ its adjoint
+in counting measure. Orthogonally remove a gradient to write
+$a=B+\mathrm d f$ with $\delta B=0$. Let $\partial_\nu$ denote
+forward difference on the finite path in coordinate $\nu$,
+from vertex to edge functions. Then
+\[
+  \|\mathrm d B\|^2+\|\delta B\|^2
+    =\sum_i\left(\|\partial_i^*B_i\|^2+
+                   \sum_{\nu\ne i}\|\partial_\nu B_i\|^2\right).
+\]
+Indeed the mixed terms cancel by commuting operators on
+different path factors. Here $\partial_i^*$ includes both
+endpoint values. Summing successive differences from a zero
+endpoint shows that its term controls $c r^{-2}\|B_i\|^2$.
+
+On a transverse three-dimensional box with sides between $r$
+and $2r$, every vertex function $v$ satisfies
+\begin{equation}\label{cap}
+              \|v\|_\infty^2\le C\left(
+                         \|\mathrm d v\|^2+r^{-2}\|v\|^2\right).
+\end{equation}
+In fact the normalized product cosine basis at sites $x$ has
+factors proportional to $\cos(\pi m(x+1/2)/l)$ for a path of
+$l$ vertices. The squared suprema of the products are bounded
+by $8/r^3$ and the shifted eigenvalues are at least
+$c(1+|m|^2)/r^2$ by the formula
+$4\sin^2(\pi m/(2l))$ in each coordinate. Thus Cauchy--Schwarz
+costs at most $C r^{-1}\sum_{s=0}^{2r}(1+s)^2/(1+s^2)$ by
+maximum-norm shells. This proves \eqref{cap}.
+
+Apply \eqref{cap} to $B_i$ at each longitudinal edge position
+and sum. The sum of squares on any one straight segment is at
+most $C\|\mathrm d a\|^2$, since $\mathrm d B=\mathrm d a$.
+The segment has length at most $2r$. Another application of
+Cauchy--Schwarz, and cancellation of the gradient around
+the path, proves \eqref{line}.
+
+For a crossing link take the ordered paths from the two
+roots to its ends and close with the distinguished straight
+path between roots. The circulation is the value of this
+link up to isometry, since all other links used have zero
+variation. There are $r^3$ crossing links per pair of blocks.
+Equation~\eqref{line} and bounded overlap of these boxes give
+\eqref{tree}.
+
+To see sharpness use one color and a periodic box of at least
+four blocks per direction. Set a scalar potential $f$ to $r$
+at one root $c$ and zero at the others. Define $B$ on the
+straight paths by assigning every step the corresponding root
+difference divided by $r$, and put $B=0$ elsewhere. Extend
+$f$ inside each block by integrating $B$ along the tree.
+Then $a=B-\mathrm d f$ satisfies all the pins, while
+$\|\mathrm d a\|^2=\|\mathrm d B\|^2\le Cr$ by support. In
+the block of $c$, for $1\le y_1\le r/2$ one has
+$f(c+y)=r-y_1$. At the corresponding points of its neighbor
+in direction 2 one has $f=0$. Thus on at least $c' r^3$
+crossings in direction 2 one has $|a_e|\ge r/2$. This proves
+$\|a\|^2\ge c''r^5$. The example also works in the interior
+of a sufficiently long interval.
+\end{proof}
+
+\section{Local coordinates and the nonlinear face weight}
+
+\paragraph{Haar coordinates.}
+In $B_{j+k+1}$ fix the tree only at the adjoint level, using
+the identity rotation at each root. Under product Haar,
+the rotations removed at nonroots are independent Haar
+variables, and all remaining adjoints are still independent
+Haar rotations. This follows by successive translations from
+the root out. In particular the distinguished adjoints are
+the straight grid products $D$. A choice of site lifts and
+a section for each residual link leaves one independent
+binary sign on \emph{every} fine edge, tree edges included.
+No density has yet been applied. All terminal observables and
+the exterior weight are gauge invariant, so the removed
+rotations integrate to one.
+
+When $D$ is supplied on a crossing, take any lift of it as the
+common $W$ on that interface. Set $W=1$ in blocks. For a
+nondistinguished, nontree link use the lift nearer $W$ and
+write the actual transformed link as
+\[
+                 U_e=\sigma_e \exp(z_e)W_e,\qquad
+        z_e\in\R^3,\quad |z_e|\le \pi/2,\quad \sigma_e\in\{1,-1\}.
+\]
+Ties are null. Take $z=0$ on tree and supplied distinguished
+edges. At interfaces where the adjoint is unknown we can use
+the actual distinguished adjoint to define $W$ in the same
+way, integrating it separately. This is still product reference
+measure in the other variables by Haar invariance. In these
+coordinates the nonconstant factor in Haar measure on $z$
+is $(\sin|z|/|z|)^2$. Its negative logarithm has nonnegative
+Hessian on any ball used below.
+
+Fix a sufficiently large constant $K$ and put
+\begin{equation}\label{scales}
+         \zeta=K\sqrt{(\log b)/b},\qquad \eta=10r^2\zeta .
+\end{equation}
+Throughout we choose $c_*$ after $K$, making $r^4\zeta$ as
+small as needed. In particular $\eta^2/\zeta$ is small.
+
+\begin{lemma}[Local tests]\label{local}
+Suppose all actual signed plaquettes in the blocks needed
+for a link or face, including the rectangles of their coarse
+plaquettes, satisfy $|1-U_p|\le\zeta$. Then $|z_e|\le\eta$ on
+the involved links. For each face the product of the reference
+lifts, denoted $W_p$, admits a unique sign $\epsilon_p$ with
+$|1-\epsilon_p W_p|\le\eta$. The actual face sign product is
+$\epsilon_p$. The required blocks are within distance $O(r)$.
+\end{lemma}
+\begin{proof}
+For distance of unit quaternions use the Euclidean chord,
+invariant on both sides. Changing a path across a square costs
+the chord of that square. In the fully lifted tree gauge an
+interior link thus differs from identity by at most $3r\zeta$
+by the slide in Lemma~\ref{coerc}. On crossing from a block
+to its neighbor in direction $i$ the initial $i$ coordinate
+is $r-1$. Move the last step to the left through all the
+later segments, then move the resulting $r$ steps in direction
+$i$ through the earlier segments. This costs at most
+$(3r+3r^2)\zeta$ and produces the straight grid path followed
+by the ordered path from the second root. The adjoint gauge
+allows either sign, and the selected log length is at most
+twice the chord for these small distances. For $r\ge4$ this
+gives the stated $\eta$. A reference face is either trivial
+up to sign or a lifted coarse plaquette. Tiling its rectangle
+costs at most $r^2\zeta$. The product of the four near lifts
+is within $4\eta$ of $W_p$. Since the actual face is near one
+and $\eta$ is small, the sign product is forced.
+\end{proof}
+
+
+\paragraph{A positive split.}
+We need an action with a good Hessian on a \emph{product}
+of link balls. If we simply bound the second variation error
+by the largest possible plaquette chord on this product, we
+lose a factor of order $r^2$. Intersecting the product with
+all the small-plaquette constraints would introduce mixed
+boundary conditions. We use the following exact alternative.
+
+\begin{lemma}\label{split}
+Assume $|1-\epsilon_p W_p|\le\eta$ and the prescribed sign
+on a face $p$ with link coordinates in the balls $|z_e|\le\eta$.
+Write $V_p(z)=1-\re U_p(z)$. There is a smooth function $V_p^*$
+on these balls with $V_p^*\ge V_p$, equal to $V_p$ whenever
+$|1-U_p(z)|\le\zeta$, such that
+\begin{equation}\label{hess}
+ \begin{split}
+  (V_p^*)''[a,a]&\ge \tfrac12|\mathcal D_p a|^2
+                                 - C\zeta\sum_{e\in p}|a_e|^2,\\
+  |\nabla V_p^*|+\|(V_p^*)''\|&\le C .
+ \end{split}
+\end{equation}
+Constants are uniform when $\eta^2/\zeta$ is sufficiently small.
+\end{lemma}
+
+\begin{proof}
+Expand the quaternion $U_p(z)-1=A+R$ into its affine part
+$A=U_p(0)-1+D z$ at zero and its remainder. Here $|D a|=
+|\mathcal D_p a|$. On the four balls we have
+\[
+   |R|\le C_2\eta^2,\quad \|R'\|\le C_2\eta,\quad
+                 \|R''\|+\|D\|\le C_2 .
+\]
+This follows by differentiating the four exponentials,
+including the inversions, on a fixed compact chart. Use
+$V_p=|A+R|^2/2$. Fix a smooth radial cutoff $\chi(A)$ equal to
+one for $|A|\le2\zeta$, zero for $|A|\ge3\zeta$ and between
+zero and one, obtained by scaling a fixed function. Set
+\begin{equation}\label{maj}
+ \begin{split}
+       H(A)&=\chi(A)A,\qquad
+       J(A)=(1-\chi(A))\sqrt{\zeta^2+|A|^2},\\
+       V_p^*&=\tfrac12|A|^2+\langle H(A),R\rangle
+                 + C_2\eta^2 J(A)+\tfrac12|R|^2 .
+ \end{split}
+\end{equation}
+The middle terms dominate $\langle A,R\rangle$. At small
+actual chord $|A|\le\zeta+C_2\eta^2\le2\zeta$, giving equality
+of potentials. We have $|H|\le3\zeta$, first derivatives of
+$H,J$ bounded and second derivatives bounded by $C/\zeta$.
+For $|a|^2=\sum_{e\in p}|a_e|^2$ the second variation beyond
+$|Da|^2$ is thus bounded in absolute value by
+\[
+       C\left[(\eta^2/\zeta)|Da|^2+
+              \eta |Da|\,|a|+(\zeta+\eta^2)|a|^2\right].
+\]
+Absorb the mixed term by Young's inequality. This proves
+\eqref{hess} as well as the uniform derivative bounds.
+\end{proof}
+
+We work with the actual weight using
+\begin{equation}\label{splitweight}
+     e^{-bV_p}=e^{-bV_p^*}+
+                        \big(e^{-bV_p}-e^{-bV_p^*}\big).
+\end{equation}
+Both terms are nonnegative. Given the field, use independent
+binary labels with these relative probabilities. In particular
+the second label is possible only at a large actual chord.
+No replacement of the law or estimate of a small partition
+function ratio is required. If the hypotheses on signs or
+coordinates fail, we simply omit the split and record a
+failure as specified below.
+
+\section{Exceptional cells in the projected law}\label{sec:except}
+
+\begin{lemma}\label{tail}
+For any specified $l$ distinct faces in the ordinary periodic
+law and any $t$ with $bt^2$ sufficiently large,
+\[
+   \PP\{|1-U_p|>t\text{ on all }l\text{ faces}\}
+                  \le \exp(-c l b t^2).
+\]
+For events $E$ in a working interval strictly inside half the
+time circle the projected law obeys
+\[
+                        \PP_Q(E)\le\sqrt{8|H|\PP(E)}.
+\]
+\end{lemma}
+\begin{proof}
+Select at least $l/6$ faces in one common coordinate plane and
+slice in one direction of it. Each marked face is a crossing
+bond with convolution kernel $w_b(g)=e^{b\re g}$ before the
+relative gauge integral. As positive operators
+$w_{b/2}\le(z_{b/2}/z_b)w_b$, where $z_b=\int w_b$.
+Indeed the normalized eigenvalues $I_j(b)/I_1(b)$ in dimension
+$j$ increase with $b$, as proved in Section~\ref{sec:paths}.
+The same integral gives $z_{b/2}/z_b\le C e^{-b/2}$ for $b\ge2$
+by setting $s=b(1-\re g)$. The product order survives the
+site gauge average by commutation and the symmetric tangential
+weights by congruence. Apply Schatten H\"older to the successive
+modified transfers with all exponents the full period in that
+direction. By monotonicity of eigenvalues the trace is bounded
+by the original trace times $(z_{b/2}/z_b)$ per mark. This
+bounds $\E\exp((b/4)\sum_{\rm marked}|1-U_p|^2)$ by a constant
+to the number of marks. Markov's inequality proves the first
+claim.
+
+For the second take $K_0=P^{u/2}$ and let $B$ be the kernel on
+that half with the event inserted. Work on raw slices with
+the gauge integrals in the transfer. We have $0\le B\le K_0$
+pointwise, so
+\[
+    \|B\|_{\HS}^2\le\langle B,K_0\rangle_{\HS}=Z\PP(E),
+         \qquad \|QK_0\|_{\HS}^2=Z_Q(u).
+\]
+Here $Z=\Tr P^u$. Use Cauchy--Schwarz against $QK_0$, and
+$Z_Q(u)\ge Z/(8|H|)$ from the identity closing, since all
+closing integrals are positive. This proof allows arbitrary
+events on the interior links.
+\end{proof}
+
+\paragraph{Two completions.}
+At a fixed mask $J$, add the absolute frames at all distinct
+endpoints of edges in \eqref{obs}. These rotations are independent
+Haar and independent of $(\bar A,\bar B_j,C_J)$ by the independent
+gauge changes at the roots. Call the enlarged data $Y$. They are
+equivalent to the raw adjoints $D$ on the measured edges and
+the listed frames. Thus
+$I(\bar A;\bar B_j\mid C_J)=I(\bar A;\bar B_j\mid Y)$.
+Take two conditionally independent samples of the entire
+field, including $\bar A$, given $Y$. Each sample marginally
+at fixed $J$ has the actual projected law. Additional labels
+as in \eqref{splitweight} can be sampled after this step.
+
+Seed the bad list with the entire central interval $B_j$,
+the two outer states $\pm(j+k+1)$ and the erased cells.
+Here and below a state in a list denotes all its cells, and
+link locations can be assigned by their initial vertices.
+Identify the central seeds as one terminal and the two outer
+states as a second terminal. All constructions are inside
+$B_{j+k+1}$. Use the lattice sup distance with periodic
+spatial directions.
+
+Use a link test $|z_e|\le\eta$ and a face test comprising
+the reference bound in Lemma~\ref{local}, the four link
+bounds, the prescribed sign product, and the first label in
+\eqref{splitweight}. When earlier conditions of a face test
+fail its label is unnecessary. Anchor the tests at the link
+tail and positive face base respectively. Use them only
+where the sup ball of radius $10r$ about the anchor avoids
+the $d/16$ neighborhood of all initial seeds. This ball
+contains the full blocks, path supports and face rectangles
+needed by Lemma~\ref{local}. There the distinguished links
+are supplied by $Y$. Mark the anchor cell bad if a test
+fails in either sample. Keep the list of which individual
+tests failed in at least one sample, without recording the
+sample names. In particular this is a symmetric list and
+a passing face test requires the first label in both copies.
+Failure implies in at least one sample an actual chord
+exceeding $\zeta$ within $10r$ of the anchor.
+
+\paragraph{Separation.}
+Join distinct bad cells at sup distance one in cell units.
+Use the terminal identifications above. The probability that
+the two terminals connect, averaged also over $J,Y$, is below
+$e^{-Tb}$ for every fixed $T$ at large $b$. Here is the
+counting argument with the scale in \eqref{scales}.
+At fixed $J$ take $l$ specified cells with test failures.
+Select at least $l/81$ mutually nonadjacent cells greedily.
+At least half of these have the large chord witness in the
+same sample. There are at most $C d^4$ possible witnesses per
+cell, distinct between selected cells since $r=o(d)$. Sum over
+subsets and the two choices of sample. Use the second estimate
+of Lemma~\ref{tail} just once for a joint event in that sample
+and the first estimate on its specified faces. This gives
+\[
+      \PP\{\text{failures in the specified cells}\mid J\}
+                               \le e^{C b} b^{-10l}
+\]
+by choosing $K$ large depending on $C_1$. The factor $e^{Cb}$
+covers $\sqrt{8|H|}$ by the volume bound. No conditional tail
+at fixed $Y$ is being claimed.
+
+Summing over splits into failures and independent erasures
+bounds the probability of $l$ specified bad collar cells by
+$e^{Cb}(1-p+b^{-10})^l$. A connection uses a simple path
+through at least $k$ distinct collar cells. The number of
+such paths with $l$ vertices is at most $e^{C'b}80^l$.
+Since $80(1-p)\le1/2$, summation from $k=\lceil b^2\rceil$
+proves the assertion.
+
+
+\section{Separating the signs and the continuous constraints}
+
+Fix $J,Y$ and a symmetric list of positive conditional
+probability on which the terminals are separated. Enlarge each
+connected component by $d/4$ in fine sup distance, restricted
+to the working interval. Call the enlarged components groups.
+Keep as held variables all unknown continuous coordinates with
+tails there and the observation $\bar A$ in the outer group.
+Distinct groups have separation at least $d/2-O(1)$.
+All unsupplied distinguished links are held. Every other
+nonconstant coordinate outside the groups is called free.
+Tree links and supplied distinguished adjoints have no
+continuous variation.
+
+The geometry has three useful consequences for large $b$.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+ \item All faces touching a free coordinate pass the face
+       test. On them the reference is determined by $Y$ and
+       every continuous argument is in its link ball. The
+       same link bounds hold for every free variable and every
+       adjacent held variable used in such a face. Indeed the
+       skipped tests are within $d/16+10r$ of seeds and the
+       failed tests have their full supports inside a group.
+ \item Conditions from the additional frames, as functions
+       of unknowns after supplying the measured adjoints,
+       are internal to groups. They use only the straight
+       adjoints. A frame using any unsupplied one is within
+       $O(r)$ of an initial seed.
+ \item The exterior weight can depend on the working
+       interval only through the two outer states, and the
+       measured $\bar B_j$ uses just the central group.
+       The local choices of gauges and lifts in reconstructing
+       these fields require support enlarged by only $O(r)$
+       from their respective states.
+\end{enumerate}
+
+\paragraph{Signs.}
+All face tests passing in both copies prescribe the same
+binary product of their four signs, independently of the
+continuous variables. Use these as the fixed equations. All
+other faces are internal to groups. In particular any failure
+restriction tying the two samples is internal to one group.
+Choose a common solution of the fixed equations, possible by
+positive conditional probability. Relative to this solution,
+the face products of either sample form a binary two-cochain
+supported on the other faces. It is closed, and remains closed
+when restricted to just one group and extended by zero, since
+no elementary cube meets two such supports.
+
+Conversely each of these group cochains is exact on the entire
+working interval. Indeed the complex is a cubical
+$\mathbb T^3\times I$. The three coordinate two-tori in a
+spatial slice test $H^2$ over $\mathbb F_2$, by retracting
+the interval and using the product cells of three circles.
+They may be placed in an outer state for the central group
+and in a central state for every other group, avoiding
+the support. Choose a primitive for each possible closed
+group cochain. The fixed solution times the separate
+primitives times an arbitrary flat link cochain gives a
+bijection with the allowed signs, with product counting
+measure. The primitives need not be locally supported.
+
+Indeed every face weight or test uses its own sign product.
+In the central interval two assignments with equal face
+products there differ by vertex signs and spatial sheets
+there, since $H^1$ of the interval times the torus has just
+the three spatial generators. The central orbit therefore
+depends only on sign products there, for given continuous
+links. Likewise the outer weight uses sign products in each
+outer state separately by the two $Q$ projections. This
+proves the required dependence even for primitives that
+extend across other groups. Flat factors integrate to a
+constant. The argument explains the use of the electric
+projection and of a common spatial action on a whole interval.
+Without quotienting, prescribing all plaquette products
+would still allow different spatial winding signs.
+
+\paragraph{Continuous disintegration.}
+Under the Haar reference first fix the measured adjoints.
+Then disintegrate over the additional absolute frames. Any
+conditions involving unknowns at this second step split by
+group. Consequently the conditional reference measures
+factor by group, leaving the free link measures untouched.
+This is the product property of regular conditional
+probabilities, valid also at singular levels for almost
+all data. The original Wilson and exterior weights are
+positive bounded densities at fixed finite volume. There
+are finitely many masks and lists, so the disintegrations
+may be used on a common full-measure set at the specified
+volume. Sampling the labels and conditioning on the symmetric
+list adds internal group factors and, on every face touching
+a free link, exactly the first term of \eqref{splitweight}
+in each sample. Passing link restrictions on the free
+coordinates are just the product of the balls. Restrictions
+on held neighbors stay in their group factors.
+Thus the free domains are fixed independent of the held
+variables on their allowed supports.
+
+\section{Integrating the remaining links}\label{sec:int}
+
+For one sample, let $\mathcal W$ on free $z$ be $b$ times
+the sum of $V_p^*$ over faces meeting a free link, plus the
+negative log Haar Jacobian on the free links. It depends
+on the held data only through adjacent good coordinates
+and the supplied references. Extend a free variation by
+zero on every other edge, including all distinguished
+links. For \eqref{tree} we may assign arbitrary reference
+values at unknown interfaces outside the free neighborhood.
+Using \eqref{hess} on every incident face and dropping the
+nonnegative curl terms for faces outside $\mathcal P_1$ gives
+\begin{equation}\label{lower}
+    \mathcal W''[a,a]\ge b(c r^{-4}-C\zeta)\|a\|^2
+                     \ge c' b r^{-4}\|a\|^2.
+\end{equation}
+The last inequality fixes $c_*$ sufficiently small. Mixed
+Hessian entries between different links vanish unless the
+links share a face and have operator norm at most $C b$.
+All estimates hold if the adjacent held good coordinates
+are varied anywhere in their product balls, with just the
+incident face formulas used in $\mathcal W$.
+
+\begin{lemma}\label{cov}
+Put a graph on the free links by common face incidence.
+For smooth functions $f,g$ of the free coordinates supported
+on sets of links $I,J'$ respectively, under the normalized
+weight $e^{-\mathcal W}$ on the product balls,
+\begin{equation}\label{dec}
+ |\operatorname{Cov}(f,g)|\le
+  \frac{C r^4}{b}\exp\left(-\frac{c\,\mathrm{dist}(I,J')}{r^2}\right)
+                    \|\nabla f\|_{L^2}\|\nabla g\|_{L^2}.
+\end{equation}
+This includes the same estimate for the two samples on
+their disjoint union.
+\end{lemma}
+
+\begin{proof}
+Write $\mu=c'b/r^4$ for the lower bound in \eqref{lower}.
+First on the whole space with Hessian at least $\mu/2$
+and the stated mixed bounds, solve
+$(-\Delta+\nabla\mathcal W\cdot\nabla)u=f-\E f$ in the
+centered space. The strong convexity Poincar\'e inequality
+gives the weak solution. Differentiate and test by
+$w_e^2\nabla_e u$ on each link $e$, with
+$w_e=\exp(\theta\,\mathrm{dist}(e,I)/r^2)$. One can truncate
+the distance first. Integration by parts gives a nonnegative
+sum of second derivative squares and a Hessian form on
+$w\nabla u$ with block $ef$ multiplied by
+$\cosh(\log(w_e/w_f))$, by symmetrization. Its change in
+operator norm is at most $C b(\cosh(\theta/r^2)-1)$ by
+bounded degree. Take a fixed $\theta>0$ small enough to
+make this at most $\mu/4$. As $w=1$ on $I$, we get
+$\|w\nabla u\|_2\le 4\mu^{-1}\|\nabla f\|_2$. Pairing with
+$\nabla g$ proves the bound. These computations for a smooth
+potential with bounded Hessian follow by interior elliptic
+regularity and smooth cutoffs on growing balls. More explicitly,
+with a squared cutoff the error is bounded by half the
+localized second derivative square plus a constant times
+$\int|\nabla\mathrm{cutoff}|^2|w\nabla u|^2$, tending to zero
+for bounded weights. Components disconnected from $I$ can
+also be treated by product independence.
+
+To justify the same calculation on the product balls, fix
+the finite volume. Extend each ball by a small common radius
+$\epsilon$ so the Hessian bounds hold there with lower bound
+$3\mu/4$ and twice the mixed constant. Project each argument
+onto the ball of radius $\eta+3\epsilon/4$, smoothing this
+projection by symmetric convolution at radius $\epsilon/8$.
+The map is 1-Lipschitz, takes values in the enlarged ball
+and equals the identity up to radius $\eta+\epsilon/2$.
+Pull back the enlarged potential by these separate maps.
+In its Hessian the pulled-back form is at least $3\mu/4$
+on the unchanged blocks in the sense of the diagonal lower
+bound $(3\mu/4)\sum|D\mathrm{map}_e\,a_e|^2$.
+All additional terms are bounded and block diagonal and
+vanish on unchanged blocks.
+
+Add a large multiple of $\sum_e\psi(|z_e|-\eta)$ where
+$\psi=0$ on the negative half line and $\psi''$ is smooth,
+increasing from zero to one on the positive half line.
+This is smooth convex with uniformly positive Hessian on each
+block at radius at least $\eta+\epsilon/2$, since the radial
+and tangential eigenvalues there are both bounded below by
+positive constants for this fixed extension. Large multipliers
+give the whole-space lower bound $\mu/2$ without changing
+any mixed upper bound. The Hessians are bounded for each
+finite multiplier. Pull back the functions by the same maps,
+apply the whole-space result, and send the multiplier to
+infinity. Dominated convergence follows from a fixed positive
+penalty with quadratic growth. This proves \eqref{dec}.
+\end{proof}
+
+\paragraph{Return to information.}
+Let $\mathcal L$ be the log integral over free links of both
+samples with just their incident potentials and Jacobians.
+For distinct groups its rectangular difference under two
+separate changes of held data has absolute value at most
+\begin{equation}\label{mix}
+                 \operatorname{poly}(b,N)\,e^{-c d/r^2}.
+\end{equation}
+Indeed only adjacent held continuous arguments enter.
+Interpolate them along two segments in their link balls,
+with the internal restrictions of each group left out.
+The direct mixed derivative of the potential is zero by
+separation. The mixed derivative of the log integral is the
+covariance of the two differentiated potentials. Their
+free gradients have norms bounded by a polynomial in $b,N$
+by \eqref{hess} and bounded degree. Their supports are at
+graph distance at least $c d$, since a step between links
+of one fine face moves the tail by a bounded distance.
+Apply Lemma~\ref{cov} and integrate on the unit square.
+
+Fix reference data in the separate group supports. Subtract
+from $\mathcal L$ its value there and the separate changes
+when one group at a time is varied from reference. A
+telescoping sum bounds the absolute remainder by the sum
+of \eqref{mix} over unordered pairs. This is below $e^{-Tb}$
+for any fixed $T$ at large $b$, since $N\le e^{C_0 b}$ and
+$d/r^2\ge c b^{7/4}$. Absorb the one-group terms in the
+nonnegative group weights. A remainder bounded by $a$ changes
+the resulting normalized product distribution in total
+variation by at most $e^{2a}-1$, even if some internal
+weights vanish.
+
+The two central readings have identical marginal laws
+conditional on $Y$ and the list, by symmetry. Thus on a
+separated list the law of $(\bar A^1,\bar B_j^1)$ is within
+the same order in total variation of that of
+$(\bar A^1,\bar B_j^2)$, by the comparison with independent
+groups and their marginals. Forget the list and use the
+exceptional probability from Section~\ref{sec:except}.
+Before the list was drawn the two completions were independent
+given $Y$. We have proved the conditional joint versus product
+comparison in mean total variation, also averaged over masks,
+below every fixed $e^{-Tb}$.
+
+Finally the conditional absolute log likelihood ratio to
+that product is at most $C b N$. Condition first on all other
+links and the closing. The density of the distant state
+relative to Haar is bounded above and below by the exponential
+of plus or minus the total oscillation of touching weights.
+The same bounds persist under mixing and passage to the
+orbit, since the other readings avoid that state.
+Symmetrized relative entropy is at most twice the log bound
+times total variation. Increase the arbitrary target $T$ to
+absorb $C b N$. This proves \eqref{cond}. The chain rule and
+inclusion in $B_{j+k+1}$ give \eqref{sand}, completing the proof
+of Theorem~\ref{main}.
+
+
+\section{What a long straight path can transmit}\label{sec:paths}
+
+\paragraph{The single-link coefficients.}
+On $\SU(2)$ write $w_x(g)=\exp(x\re g)$ and $z_x=\int w_x$.
+In the irreducible representation of dimension $j=1,2,\ldots$
+the scalar convolution eigenvalue of $w_x/z_x$ is
+\[
+           \gamma_j(x)=I_j(x)/I_1(x).
+\]
+Here $I_j(x)=\pi^{-1}\int_0^\pi e^{x\cos t}\cos(jt)\dd t$.
+This follows from integrating the character
+$\sin(jt)/\sin t$ against $(2/\pi)e^{x\cos t}\sin^2t\,\dd t$,
+dividing by $j z_x$ and integrating by parts. All coefficients
+are positive for $x>0$ by their power series. At zero the
+trivial eigenvalue is one and the others are zero.
+
+For $\nu\ge1$ put $s_\nu=I_{\nu+1}(x)/I_\nu(x)$. This is the
+mean of $t$ for density proportional to
+$e^{xt}(1-t^2)^{\nu-1/2}$ on $[-1,1]$, by the integral
+representation for $x^{-\nu}I_\nu(x)$ and its logarithmic
+derivative. Equivalently the representation follows by
+expanding the exponential and integrating its powers.
+The derivative $s_\nu'$ is the positive variance. Integrating
+the derivative of $e^{xt}(1-t^2)^{\nu+1/2}$ therefore gives
+\[
+    1-s_\nu^2-\frac{2\nu+1}{x}s_\nu=s_\nu'>0,\qquad
+    s_\nu<\exp\big(-\operatorname{arsinh}((\nu+1/2)/x)\big).
+\]
+In particular the $\gamma_j$ are nondecreasing in $x$.
+Adjoints keep exactly the odd dimensions. For $0\le x\le6b$,
+$j=2m+1$ with $m\ge1$, the product of the first $2m$
+successive ratios gives
+\begin{equation}\label{ratios}
+                       \gamma_{2m+1}(x)\le e^{-m\alpha(b)} .
+\end{equation}
+
+\paragraph{An independent part of each path.}
+Condition on all fine links except the $r-2$ steps strictly
+between the first and last steps of every path in $\Gamma$.
+Include the closing in this conditioning. No fine face meets
+two of these remaining links. Parallel ones cannot be one
+transverse lattice step apart, and different directions can
+share a vertex only at a grid vertex, excluded here.
+The conditional laws are therefore independent. Each link
+has the law of a translate of $w_x/z_x$ for some
+$0\le x\le6b$, since its six staples give a sum of six
+unit quaternions. This proves independence of the resulting
+adjoint grid transports, with endpoint factors now fixed.
+The density $1+R_e$ of each relative to rotation Haar has
+\begin{equation}\label{single}
+   \|R_e\|_2^2\le q(\rho)
+        :=\sum_{m\ge1}(2m+1)^2 e^{-2m\rho}
+          \le C e^{-2\rho}\qquad(\rho\ge1).
+\end{equation}
+In fact the Fourier matrices of each translated step are
+scalar coefficients times unitaries. Apply Plancherel after
+multiplication along the path, using \eqref{ratios}.
+The same result holds no matter how the conditioning aligns
+the staples.
+
+\paragraph{Gauge averaging.}
+Let $\Pi$ be the orthogonal projection by the independent
+rotations at grid vertices on the product of the adjoint Haar
+spaces. Applying $\Pi$ to $\prod_e(1+R_e)$ does not change any
+of the given readings. Expand the product by edge subsets.
+Different subsets are orthogonal even after $\Pi$, since
+centered and constant subspaces on each edge are invariant
+under left and right rotations. A term with a degree-one
+vertex vanishes by integration at this vertex. Thus
+\begin{equation}\label{cluster}
+   \left\|\Pi\prod_e(1+R_e)\right\|_2^2
+    \le \sum_{S:\ \text{no degree one}} q(\rho)^{|S|}
+    \le \exp\left(v\sum_{l\ge4}8^{2l}q(\rho)^l\right).
+\end{equation}
+Indeed each nonempty connected component contains a cycle
+of length at least four. It can be encoded from a chosen
+vertex by a walk of length $2l$ traversing its doubled edges,
+with at most eight choices per step. Exponentiating the sum
+over connected subsets bounds even the sum over compatible
+families. There are no such components on a forest.
+
+Relative entropy to product Haar is at most the log squared
+$L^2$ norm by Jensen. Pass to the reading by data processing,
+with the fixed reference law that of the same reading of
+independent Haar rotations. Averaging the resulting relative
+entropy bounds the mutual information with the complementary
+links and closing by the entropy chain rule. Now use
+\eqref{single}--\eqref{cluster} to get \eqref{long}, proving
+Theorem~\ref{noise}.
+
+\begin{prop}[Conditional sharpness]\label{sharp}
+The leading exponential coefficient $16/3$ in the bound
+$C'v\exp(-(16/3+o(1))r/b)$ cannot be increased uniformly in
+the conditional comparison with independent Haar grid
+observations when $b\to\infty$ and $r/b\to\infty$.
+\end{prop}
+\begin{proof}
+Take one coarse plaquette with every complementary link
+identity and the identity closing. Use the continuous
+conditional density just calculated. The trace in dimension
+three of its product has Haar mean zero and conditional mean
+$3\gamma_3(6b)^{4(r-2)}$. The test is bounded by three and
+gauge invariant. Pinsker's inequality gives conditional
+relative entropy at least
+$\gamma_3(6b)^{8(r-2)}/2$. From the above mean integral,
+$x(1-s_\nu)\to\nu+1/2$ for fixed $\nu$, by scaling
+$x(1-t)$ and dominated convergence. Hence
+$-\log\gamma_3(6b)\sim 2/(3b)$. This proves the claim.
+Open neighborhoods approximate the example by continuity.
+It also works with the framed entries on the plaquette,
+by multiplying them around it. For disjoint such loops
+relative entropies add. This is a sharpness statement for
+the uniform comparison. The example gives no lower bound
+on information in the unconditional law.
+\end{proof}
+
+\section{The remaining marginal}
+
+The upper and lower tests above concern different spacings.
+At the small spacings the information $h_j$ can be nearly
+preserved on very few links, but the marginal of those links
+has not been shown to contract. At sufficiently large spacings
+the information on the grid is itself small. Then
+\eqref{lim} charges any significant projected heat excess to
+the conditional law of the links which were omitted.
+
+For clarity, consider $L=\exp(a b+o(b))$ and $u/L$ between
+an inverse polynomial and a constant, $a>0$. Use the first
+regime and $f_j(p)=\E_J I(\bar A;C_J)$. If on a fixed positive
+fraction of the nonoverlapping rows $j=0,k+1,2(k+1),\ldots$
+in the allowed range one could prove, for fixed $0<\gamma<a$
+and $159/160\le p<q\le1$,
+\begin{equation}\label{gain}
+       f_j(p)\le (1-e^{-(a-\gamma)b}) f_j(q),
+\end{equation}
+then $\log(Z_Q(u)/\lambda^u)$ would be below every fixed
+$e^{-Tb}$ for large $b$. Indeed \eqref{sand} gives the
+corresponding recursion for $h_j$ up to its arbitrary
+exponential error. Use monotonicity of $h_j$ on all other
+rows. There are $\exp(ab+o(b))$ rows and the final $h_j$ is
+at most $CbN$ by the likelihood argument above. The product
+of contraction factors beats this bound and the accumulated
+error is harmless on increasing $T$.
+We have no proof of \eqref{gain} for the sparse Wilson
+observations. Small curvature, convexity at given data
+and noise accumulated along individual paths do not supply
+this estimate. Even a heat estimate for these choices of
+parameters would still require the continuum, nontriviality
+and uniform gap arguments appropriate to the target theory.
+
+\section{Checks and counterexamples}
+
+The standalone program \texttt{wirecheck.py} needs Python,
+NumPy, SciPy and mpmath. Use \texttt{OPENBLAS\_NUM\_THREADS=1}
+for the small linear systems. Its checks include the following.
+
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item Integral boundary matrices on pairs of boxes verify the
+      free Hodge identity, with a numerical spectrum check for
+      $r=2,3,4$ in all orientations. Removing the distinguished
+      pin gives a curl-free jump. The sharpness construction is
+      tested through $r=256$, the cosine trace through $r=64$.
+\item On a periodic $3^3$ spatial grid times a nine-vertex
+      interval, binary elimination finds the three flat winding
+      freedoms and three obstruction classes in degree two.
+      Closed face cochains on two separated sets of time layers
+      give dimensions $243,110$ and $353$ on their union. Each
+      is exact. A sheet flips a winding loop without changing
+      any face.
+\item Nonlinear products, gauge changes and arbitrary edge
+      signs on two four-tori check the frame readings, the
+      tree and the reference chords. A high-precision test
+      differentiates \eqref{maj} for actual quaternion products
+      on 120 sets of arguments, including the transition region.
+      The check uses $C_2=16$ for the remainder. This suffices
+      since the second derivative of the exponential of a
+      skew-Hermitian matrix along a line has norm at most the
+      squared direction norm by the integral derivative formula.
+      For the four factors the second derivative is thus bounded
+      by the square of the sum of direction norms.
+\item There is a simple negative Hessian test. With $W=1$,
+      in product order with the last two links inverted, take
+      $z_1=t\bm i-h\bm k$, $z_2=t\bm j$, $z_3=t\bm i$ and
+      $z_4=t\bm j$ in the usual quaternion units. The linear
+      curl variation is zero. At $h=0$ the product has second
+      derivative $4\bm k$ by the commutator. At $t=0$ its first
+      derivative is $O(h)$ and the chord vector is
+      $-h\bm k+O(h^2)$. The raw second variation of the deficit
+      is therefore $-4h+O(h^2)$. For $3\zeta<h<\eta$ the affine
+      part is constant in $t$ and the cutoff is zero. Only
+      the remainder square contributes a second variation,
+      of order $h^2$. The program tests both signs and sizes.
+\item Direct character quadrature, the Plancherel sums and
+      a binary graph computation check the long-path estimate.
+      Forty-eight positive finite kernels test the two-cut
+      quotient law and its affinity inequality. A two-state
+      example has conditional information below $3\cdot10^{-11}$
+      nats while the information in the retained observation
+      exceeds $0.69$. This is a check on the logic of the
+      remaining marginal, not a Wilson counterexample.
+\end{itemize}
+
+The file \texttt{WireEnergy.lean} proves the product Hodge
+identity from the separate adjunction and commutation laws,
+two vector-valued finite incidence estimates and the pointwise
+majorization and small-chord agreement of the split.
+The geometry, nonlinear analytic estimates and probabilistic
+arguments here remain paper proofs. No finite test in the
+program sets the large-$b$ threshold or proves a continuum
+statement.
+
+\end{document}
