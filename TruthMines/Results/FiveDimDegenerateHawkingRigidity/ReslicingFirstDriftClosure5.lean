@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingFirstPrimitive5
 
 @[expose] public noncomputable section
@@ -30,7 +31,7 @@ lemma boxAverage_sub_smooth {F G : ℝ×ℝ→ℝ}
   have hI (f : ℝ×ℝ→ℝ) (hf : ContDiff ℝ (⊤ : ℕ∞) f) :
       Continuous (fun a : ℝ => ∫ b in (0:ℝ)..T,f (a,b)) := by
     rw [←continuousOn_univ]
-    exact (contDiffOn_intervalIntegral_finiteDim isOpen_univ hT (ε_s := 1) one_pos hf.contDiffOn).continuousOn
+    exact (TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim isOpen_univ hT (ε_s := 1) one_pos hf.contDiffOn).continuousOn
   unfold boxAverage
   change (T^2)⁻¹*(∫ a in (0:ℝ)..T,∫ b in (0:ℝ)..T,F (a,b)-G (a,b))=_
   have hi (a : ℝ) :

@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingMeanGravity5
 
 @[expose] public noncomputable section
@@ -49,7 +50,7 @@ lemma ambientFirstPrimitive_smooth {S : CompactT2HorizonShell3} {g : Sym2Field5}
     (hg : SatisfiesEinsteinVacuum5 g S.collarDomain5) :
     ContDiffOn ℝ (⊤ : ℕ∞) (ambientFirstPrimitive S g) S.U_shell :=
   contDiffOn_const.mul (contDiffOn_boxAverage S.isOpen_shell
-    (contDiffOn_intervalIntegral_finiteDim ((S.isOpen_shell.prod isOpen_univ).prod isOpen_univ)
+    (TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim ((S.isOpen_shell.prod isOpen_univ).prod isOpen_univ)
       zero_le_one (ε_s := 1) one_pos
       ((ambientPrimitiveKernel_smooth hg).mono (Set.prod_mono subset_rfl (Set.subset_univ _)))))
 

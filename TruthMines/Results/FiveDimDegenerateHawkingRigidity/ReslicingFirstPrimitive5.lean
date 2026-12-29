@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ReslicingBeltCalculus5
 
 @[expose] public noncomputable section
@@ -50,7 +51,7 @@ lemma primitivePath_smooth {β₁ β₂ : Vec3→ℝ}
     (hb₁ : ContDiffOn ℝ (⊤ : ℕ∞) β₁ beltDomain3)
     (hb₂ : ContDiffOn ℝ (⊤ : ℕ∞) β₂ beltDomain3) :
     ContDiffOn ℝ (⊤ : ℕ∞) (primitivePath β₁ β₂) ((beltDomain3×ˢ univ)×ˢ univ) :=
-  contDiffOn_intervalIntegral_finiteDim ((isOpen_beltDomain3.prod isOpen_univ).prod isOpen_univ)
+  TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim ((isOpen_beltDomain3.prod isOpen_univ).prod isOpen_univ)
     zero_le_one (ε_s := 1) one_pos
     ((primitiveKernel_smooth hb₁ hb₂).mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
 
@@ -127,7 +128,7 @@ lemma fderiv_firstPrimitiveBelt {β₁ β₂ : Vec3→ℝ}
   congr 1
   funext a b
   unfold primitivePath
-  rw [fderiv_intervalIntegral_eval ((isOpen_beltDomain3.prod isOpen_univ).prod isOpen_univ)
+  rw [TruthMines.Core.Analysis.fderiv_intervalIntegral_eval ((isOpen_beltDomain3.prod isOpen_univ).prod isOpen_univ)
     zero_le_one (ε_s := 1) one_pos
     ((primitiveKernel_smooth hb₁ hb₂).mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
       ⟨⟨hx,mem_univ a⟩,mem_univ b⟩ ((v,0),0)]

@@ -1,8 +1,8 @@
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import TruthMines.Results.BlackHoleUniqueness.Statement.Kerr
 
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -37,107 +37,12 @@ namespace TruthMines.BlackHoleUniqueness
 
 /-! ### 1. Smooth 2D parametric unit-interval integration and Hadamard division -/
 
-private lemma contDiff_unitIntegral2D_nat :
-    ∀ (k : ℕ) {F : (ℝ × ℝ) → ℝ → ℝ},
-      ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry F) →
-      ContDiff ℝ (k : ℕ∞ω) (fun p : ℝ × ℝ => ∫ t in (0 : ℝ)..1, F p t)
-  | 0, F, hF => by
-      rw [Nat.cast_zero, contDiff_zero]
-      exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hF.continuous 0 1
-  | k + 1, F, hF => by
-      let F1 : (ℝ × ℝ) → ℝ → ℝ := fun p t => deriv (fun s => F (s, p.2) t) p.1
-      let F2 : (ℝ × ℝ) → ℝ → ℝ := fun p t => deriv (fun s => F (p.1, s) t) p.2
-      have hF1_eq : Function.uncurry F1 = fun q : (ℝ × ℝ) × ℝ =>
-          fderiv ℝ (Function.uncurry F) q ((1, 0), 0) := by
-        ext ⟨⟨r, y⟩, t⟩
-        have hd : DifferentiableAt ℝ (Function.uncurry F) ((r, y), t) :=
-          hF.contDiffAt.differentiableAt (by simp)
-        have hline : HasDerivAt (fun s : ℝ => ((s, y), t)) ((1, 0), 0) r :=
-          ((hasDerivAt_id r).prodMk (hasDerivAt_const r y)).prodMk (hasDerivAt_const r t)
-        exact (hd.hasFDerivAt.comp_hasDerivAt r hline).deriv
-      have hF2_eq : Function.uncurry F2 = fun q : (ℝ × ℝ) × ℝ =>
-          fderiv ℝ (Function.uncurry F) q ((0, 1), 0) := by
-        ext ⟨⟨r, y⟩, t⟩
-        have hd : DifferentiableAt ℝ (Function.uncurry F) ((r, y), t) :=
-          hF.contDiffAt.differentiableAt (by simp)
-        have hline : HasDerivAt (fun s : ℝ => ((r, s), t)) ((0, 1), 0) y :=
-          ((hasDerivAt_const y r).prodMk (hasDerivAt_id y)).prodMk (hasDerivAt_const y t)
-        exact (hd.hasFDerivAt.comp_hasDerivAt y hline).deriv
-      have hdf_cd : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ (Function.uncurry F)) :=
-        hF.fderiv_right (by simp)
-      have hF1_cd : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry F1) := by
-        rw [hF1_eq]; exact (ContinuousLinearMap.apply ℝ ℝ ((1, 0), (0 : ℝ))).contDiff.comp hdf_cd
-      have hF2_cd : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry F2) := by
-        rw [hF2_eq]; exact (ContinuousLinearMap.apply ℝ ℝ ((0, 1), (0 : ℝ))).contDiff.comp hdf_cd
-      let F' : (ℝ × ℝ) → ℝ → (ℝ × ℝ) →L[ℝ] ℝ := fun p t =>
-        (F1 p t) • ContinuousLinearMap.fst ℝ ℝ ℝ + (F2 p t) • ContinuousLinearMap.snd ℝ ℝ ℝ
-      have hhas : ∀ p₀ : ℝ × ℝ, HasFDerivAt (fun p => ∫ t in (0 : ℝ)..1, F p t)
-          ((∫ t in (0 : ℝ)..1, F1 p₀ t) • ContinuousLinearMap.fst ℝ ℝ ℝ +
-           (∫ t in (0 : ℝ)..1, F2 p₀ t) • ContinuousLinearMap.snd ℝ ℝ ℝ) p₀ := by
-        intro p₀
-        have hF'_cont : Continuous (fun q : (ℝ × ℝ) × ℝ => F' q.1 q.2) :=
-          (hF1_cd.continuous.smul continuous_const).add (hF2_cd.continuous.smul continuous_const)
-        let Kset : Set ((ℝ × ℝ) × ℝ) := Metric.closedBall p₀ 1 ×ˢ uIcc (0 : ℝ) 1
-        have hK_comp : IsCompact Kset := (isCompact_closedBall p₀ 1).prod isCompact_uIcc
-        obtain ⟨C, hC⟩ := hK_comp.exists_bound_of_continuousOn hF'_cont.continuousOn
-        have hdom : HasFDerivAt (fun p => ∫ t in (0 : ℝ)..1, F p t)
-            (∫ t in (0 : ℝ)..1, F' p₀ t) p₀ := by
-          refine intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
-            (s := Metric.closedBall p₀ 1) (bound := fun _ => C)
-            (Metric.closedBall_mem_nhds p₀ zero_lt_one) ?_ ?_ ?_ ?_ intervalIntegrable_const ?_
-          · exact Eventually.of_forall fun p =>
-              (hF.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-          · exact (hF.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable 0 1
-          · exact (hF'_cont.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-          · exact Filter.Eventually.of_forall fun t ht p hp =>
-              hC (p, t) ⟨hp, uIoc_subset_uIcc ht⟩
-          · refine Filter.Eventually.of_forall fun t _ p _ => ?_
-            have hd : DifferentiableAt ℝ (fun q : ℝ × ℝ => F q t) p :=
-              ((hF.comp (contDiff_id.prodMk contDiff_const)).contDiffAt.differentiableAt (by simp))
-            have hdf_eq : fderiv ℝ (fun q : ℝ × ℝ => F q t) p = F' p t := by
-              refine ContinuousLinearMap.ext fun uv => ?_
-              rcases uv with ⟨u, v⟩
-              have hdecomp : (u, v) = u • ((1 : ℝ), (0 : ℝ)) + v • ((0 : ℝ), (1 : ℝ)) := by
-                ext <;> simp
-              conv_lhs => rw [hdecomp]
-              rw [map_add, map_smul, map_smul]
-              have h1 : fderiv ℝ (fun q : ℝ × ℝ => F q t) p (1, 0) = F1 p t := by
-                have hl : HasDerivAt (fun s : ℝ => (s, p.2)) (1, 0) p.1 :=
-                  (hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2)
-                exact (hd.hasFDerivAt.comp_hasDerivAt p.1 hl).deriv.symm
-              have h2 : fderiv ℝ (fun q : ℝ × ℝ => F q t) p (0, 1) = F2 p t := by
-                have hl : HasDerivAt (fun s : ℝ => (p.1, s)) (0, 1) p.2 :=
-                  (hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2)
-                exact (hd.hasFDerivAt.comp_hasDerivAt p.2 hl).deriv.symm
-              simp [F', h1, h2, mul_comm]
-            rw [← hdf_eq]; exact hd.hasFDerivAt
-        have hint_lin : (∫ t in (0 : ℝ)..1, F' p₀ t) =
-            (∫ t in (0 : ℝ)..1, F1 p₀ t) • ContinuousLinearMap.fst ℝ ℝ ℝ +
-            (∫ t in (0 : ℝ)..1, F2 p₀ t) • ContinuousLinearMap.snd ℝ ℝ ℝ := by
-          have hi1 : Continuous (fun t => (F1 p₀ t) • ContinuousLinearMap.fst ℝ ℝ ℝ) :=
-            (hF1_cd.continuous.comp (continuous_const.prodMk continuous_id)).smul continuous_const
-          have hi2 : Continuous (fun t => (F2 p₀ t) • ContinuousLinearMap.snd ℝ ℝ ℝ) :=
-            (hF2_cd.continuous.comp (continuous_const.prodMk continuous_id)).smul continuous_const
-          dsimp [F']
-          rw [intervalIntegral.integral_add (hi1.intervalIntegrable 0 1)
-            (hi2.intervalIntegrable 0 1),
-            intervalIntegral.integral_smul_const, intervalIntegral.integral_smul_const]
-        rwa [hint_lin] at hdom
-      rw [Nat.cast_add, Nat.cast_one, contDiff_succ_iff_fderiv]
-      refine ⟨fun p => (hhas p).differentiableAt, fun h => by simp at h, ?_⟩
-      have hfd_eq : fderiv ℝ (fun p => ∫ t in (0 : ℝ)..1, F p t) =
-          fun p => (∫ t in (0 : ℝ)..1, F1 p t) • ContinuousLinearMap.fst ℝ ℝ ℝ +
-            (∫ t in (0 : ℝ)..1, F2 p t) • ContinuousLinearMap.snd ℝ ℝ ℝ :=
-        funext fun p => (hhas p).fderiv
-      rw [hfd_eq]
-      exact ((contDiff_unitIntegral2D_nat k hF1_cd).smul contDiff_const).add
-        ((contDiff_unitIntegral2D_nat k hF2_cd).smul contDiff_const)
-
 lemma contDiff_unitIntegral2D {F : (ℝ × ℝ) → ℝ → ℝ}
     (hF : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry F)) :
-    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => ∫ t in (0 : ℝ)..1, F p t) :=
-  contDiff_infty.mpr fun k => contDiff_unitIntegral2D_nat k hF
-
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => ∫ t in (0 : ℝ)..1, F p t) := by
+  rw [← contDiffOn_univ]
+  exact TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim
+    isOpen_univ zero_le_one (ε_s := 1) one_pos hF.contDiffOn
 
 lemma contDiff_hadamardQuotY {f : ℝ → ℝ → ℝ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry f)) (y₀ : ℝ) :

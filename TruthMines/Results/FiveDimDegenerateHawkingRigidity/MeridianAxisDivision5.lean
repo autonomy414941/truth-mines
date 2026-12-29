@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.CollingCalibration5
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 
@@ -27,7 +28,7 @@ lemma axisQuotient_smooth {f : ℝ→ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) :
     ContDiff ℝ (⊤ : ℕ∞) (axisQuotient f) := by
   rw [←contDiffOn_univ]
   have hd : ContDiff ℝ (⊤ : ℕ∞) (deriv f) := contDiff_deriv_top hf
-  exact contDiffOn_intervalIntegral_finiteDim isOpen_univ zero_le_one
+  exact TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim isOpen_univ zero_le_one
     (ε_s:=1) (by norm_num) (hd.comp (contDiff_snd.mul contDiff_fst)).contDiffOn
 
 lemma axisQuotient_mul {f : ℝ→ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) (x : ℝ) :

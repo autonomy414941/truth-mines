@@ -1,10 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 public import Mathlib.Tactic.LinearCombination
@@ -1596,173 +1596,6 @@ theorem collingInvariant5_const
       (div_eq_zero_iff.mp hslope.symm).resolve_right (sub_ne_zero.mpr hgt.ne')
     linarith
 
-/-- Smoothness (`ContDiffOn ℝ (⊤ : ℕ∞)`) of `x ↦ ∫ s in a..b, F (x, s)` on any open subset `U`
-of a finite-dimensional real normed space `H`. -/
-theorem contDiffOn_intervalIntegral_finiteDim
-    {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimensional ℝ H]
-    {U : Set H} (hOpen : IsOpen U) {a b ε_s : ℝ} (hab : a ≤ b) (hε_s : 0 < ε_s) :
-    ∀ {F : H × ℝ → ℝ},
-      ContDiffOn ℝ (⊤ : ℕ∞) F (U ×ˢ Ioo (a - ε_s) (b + ε_s)) →
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => ∫ s in a..b, F (x, s)) U := by
-  have : ProperSpace H := FiniteDimensional.proper ℝ H
-  have hOpenP : IsOpen (U ×ˢ Ioo (a - ε_s) (b + ε_s)) := hOpen.prod isOpen_Ioo
-  have hIcc_sub : Icc a b ⊆ Ioo (a - ε_s) (b + ε_s) :=
-    fun s hs => ⟨by linarith [hs.1], by linarith [hs.2]⟩
-  have hdiff_eval : ∀ {F : H × ℝ → ℝ},
-      ContDiffOn ℝ (⊤ : ℕ∞) F (U ×ˢ Ioo (a - ε_s) (b + ε_s)) →
-      ∀ x₀ ∈ U, DifferentiableAt ℝ (fun x => ∫ s in a..b, F (x, s)) x₀ ∧
-        ∀ v : H, fderiv ℝ (fun x => ∫ s in a..b, F (x, s)) x₀ v =
-          ∫ s in a..b, fderiv ℝ F (x₀, s) (v, 0) := by
-    intro F hF x₀ hx₀
-    rcases Metric.isOpen_iff.mp hOpen x₀ hx₀ with ⟨r_U, hr_U, hball_U⟩
-    let δ : ℝ := r_U / 2
-    have hδ_pos : 0 < δ := half_pos hr_U
-    let B : Set H := Metric.closedBall x₀ δ
-    have hB_sub : B ⊆ U := (Metric.closedBall_subset_ball (half_lt_self hr_U)).trans hball_U
-    have hB_nhds : B ∈ 𝓝 x₀ := Metric.closedBall_mem_nhds x₀ hδ_pos
-    have hB_comp : IsCompact B := isCompact_closedBall x₀ δ
-    let F' : H → ℝ → H →L[ℝ] ℝ :=
-      fun x s => (fderiv ℝ F (x, s)).comp (ContinuousLinearMap.inl ℝ H ℝ)
-    let inlComp : ((H × ℝ) →L[ℝ] ℝ) →L[ℝ] (H →L[ℝ] ℝ) :=
-      (ContinuousLinearMap.compL ℝ H (H × ℝ) ℝ).flip (ContinuousLinearMap.inl ℝ H ℝ)
-    have hF'_cont : ContinuousOn (fun p : H × ℝ => F' p.1 p.2) (U ×ˢ Ioo (a - ε_s) (b + ε_s)) := by
-      have hc0 := inlComp.continuous.comp_continuousOn
-        (hF.continuousOn_fderiv_of_isOpen hOpenP (by simp))
-      exact hc0.congr fun p _ => rfl
-    obtain ⟨M, hM⟩ := (hB_comp.prod isCompact_Icc).exists_bound_of_continuousOn
-      (hF'_cont.mono (Set.prod_mono hB_sub hIcc_sub))
-    have hF_meas : ∀ᶠ x in 𝓝 x₀,
-        AEStronglyMeasurable (fun s => F (x, s)) (volume.restrict (Set.uIoc a b)) := by
-      filter_upwards [hOpen.mem_nhds hx₀] with x hx
-      rw [Set.uIoc_of_le hab]
-      have hc : ContinuousOn (fun s => F (x, s)) (Icc a b) :=
-        hF.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
-          fun s hs => ⟨hx, hIcc_sub hs⟩
-      exact (hc.aestronglyMeasurable measurableSet_Icc).mono_set Set.Ioc_subset_Icc_self
-    have hF_int : IntervalIntegrable (fun s => F (x₀, s)) volume a b := by
-      have hc : ContinuousOn (fun s => F (x₀, s)) (Icc a b) :=
-        hF.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
-          fun s hs => ⟨hx₀, hIcc_sub hs⟩
-      exact hc.intervalIntegrable_of_Icc hab
-    have hF'_meas : AEStronglyMeasurable (F' x₀) (volume.restrict (Set.uIoc a b)) := by
-      rw [Set.uIoc_of_le hab]
-      have hc : ContinuousOn (F' x₀) (Icc a b) :=
-        hF'_cont.comp (continuousOn_const.prodMk continuousOn_id)
-          fun s hs => ⟨hx₀, hIcc_sub hs⟩
-      exact (hc.aestronglyMeasurable measurableSet_Icc).mono_set Set.Ioc_subset_Icc_self
-    have h_bound : ∀ᵐ s ∂volume, s ∈ Set.uIoc a b → ∀ x ∈ B, ‖F' x s‖ ≤ M := by
-      filter_upwards with s hs x hx
-      rw [Set.uIoc_of_le hab] at hs
-      exact hM (x, s) ⟨hx, ⟨hs.1.le, hs.2⟩⟩
-    have h_diff : ∀ᵐ s ∂volume, s ∈ Set.uIoc a b → ∀ x ∈ B,
-        HasFDerivAt (fun y => F (y, s)) (F' x s) x := by
-      filter_upwards with s hs x hx
-      rw [Set.uIoc_of_le hab] at hs
-      have hp : (x, s) ∈ U ×ˢ Ioo (a - ε_s) (b + ε_s) := ⟨hB_sub hx, hIcc_sub ⟨hs.1.le, hs.2⟩⟩
-      have hd : DifferentiableAt ℝ F (x, s) :=
-        (hF.contDiffAt (hOpenP.mem_nhds hp)).differentiableAt (by simp)
-      exact hd.hasFDerivAt.comp x ((hasFDerivAt_id x).prodMk (hasFDerivAt_const s x))
-    have hfd := intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
-      (𝕜 := ℝ) hB_nhds hF_meas hF_int hF'_meas h_bound intervalIntegrable_const h_diff
-    refine ⟨hfd.differentiableAt, fun v => ?_⟩
-    -- Directional 1D derivative along `τ ↦ x₀ + τ • v`:
-    let η : ℝ := δ / (‖v‖ + 1)
-    have hη_pos : 0 < η := div_pos hδ_pos (by positivity)
-    have hτ_mem : ∀ τ ∈ Metric.closedBall (0 : ℝ) η, x₀ + τ • v ∈ B := by
-      intro τ hτ
-      have hτ_abs : |τ| ≤ η := by simpa [Metric.mem_closedBall, Real.dist_eq] using hτ
-      rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs]
-      calc
-        |τ| * ‖v‖ ≤ η * (‖v‖ + 1) :=
-          mul_le_mul hτ_abs (by linarith) (norm_nonneg _) hη_pos.le
-        _ = δ := by dsimp [η]; field_simp
-    let G1 : ℝ → ℝ → ℝ := fun τ s => F (x₀ + τ • v, s)
-    let G1' : ℝ → ℝ → ℝ := fun τ s => fderiv ℝ F (x₀ + τ • v, s) (v, 0)
-    have hG1_meas : ∀ᶠ τ in 𝓝 (0 : ℝ),
-        AEStronglyMeasurable (G1 τ) (volume.restrict (Set.uIoc a b)) := by
-      filter_upwards [Metric.closedBall_mem_nhds (0 : ℝ) hη_pos] with τ hτ
-      rw [Set.uIoc_of_le hab]
-      have hc : ContinuousOn (G1 τ) (Icc a b) :=
-        hF.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
-          fun s hs => ⟨hB_sub (hτ_mem τ hτ), hIcc_sub hs⟩
-      exact (hc.aestronglyMeasurable measurableSet_Icc).mono_set Set.Ioc_subset_Icc_self
-    have hG1_int : IntervalIntegrable (G1 0) volume a b := by
-      simpa [G1] using hF_int
-    have hG1'_meas : AEStronglyMeasurable (G1' 0) (volume.restrict (Set.uIoc a b)) := by
-      rw [Set.uIoc_of_le hab]
-      let ev_v : ((H × ℝ) →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (v, 0)
-      have hc : ContinuousOn (G1' 0) (Icc a b) := by
-        have hc0 := (ev_v.continuous.comp_continuousOn
-          (hF.continuousOn_fderiv_of_isOpen hOpenP (by simp))).comp
-          (continuousOn_const.prodMk continuousOn_id)
-          (fun s hs => ⟨hx₀, hIcc_sub hs⟩)
-        exact hc0.congr fun s _ => by simp [G1', ev_v]
-      exact (hc.aestronglyMeasurable measurableSet_Icc).mono_set Set.Ioc_subset_Icc_self
-    have hG1_bound : ∀ᵐ s ∂volume, s ∈ Set.uIoc a b →
-        ∀ τ ∈ Metric.closedBall (0 : ℝ) η, ‖G1' τ s‖ ≤ M * ‖v‖ := by
-      filter_upwards with s hs τ hτ
-      rw [Set.uIoc_of_le hab] at hs
-      have h1 : G1' τ s = F' (x₀ + τ • v) s v := rfl
-      rw [h1]
-      calc
-        ‖F' (x₀ + τ • v) s v‖ ≤ ‖F' (x₀ + τ • v) s‖ * ‖v‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-        _ ≤ M * ‖v‖ :=
-          mul_le_mul_of_nonneg_right (hM (x₀ + τ • v, s) ⟨hτ_mem τ hτ, ⟨hs.1.le, hs.2⟩⟩)
-            (norm_nonneg _)
-    have hG1_diff : ∀ᵐ s ∂volume, s ∈ Set.uIoc a b →
-        ∀ τ ∈ Metric.closedBall (0 : ℝ) η, HasDerivAt (fun z => G1 z s) (G1' τ s) τ := by
-      filter_upwards with s hs τ hτ
-      rw [Set.uIoc_of_le hab] at hs
-      have hp : (x₀ + τ • v, s) ∈ U ×ˢ Ioo (a - ε_s) (b + ε_s) :=
-        ⟨hB_sub (hτ_mem τ hτ), hIcc_sub ⟨hs.1.le, hs.2⟩⟩
-      have hd : DifferentiableAt ℝ F (x₀ + τ • v, s) :=
-        (hF.contDiffAt (hOpenP.mem_nhds hp)).differentiableAt (by simp)
-      have hγ : HasDerivAt (fun z : ℝ => (x₀ + z • v, s)) (v, 0) τ := by
-        have h1 := ((hasDerivAt_const τ x₀).fun_add ((hasDerivAt_id τ).smul_const v))
-        rw [zero_add, one_smul] at h1
-        exact h1.prodMk (hasDerivAt_const τ s)
-      exact hd.hasFDerivAt.comp_hasDerivAt τ hγ
-    have hd_1d := (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      (𝕜 := ℝ) (Metric.closedBall_mem_nhds (0 : ℝ) hη_pos)
-      hG1_meas hG1_int hG1'_meas hG1_bound intervalIntegrable_const hG1_diff).2
-    have hγ0 : HasDerivAt (fun z : ℝ => x₀ + z • v) v 0 := by
-      have h1 := ((hasDerivAt_const (0 : ℝ) x₀).fun_add ((hasDerivAt_id (0 : ℝ)).smul_const v))
-      rwa [zero_add, one_smul] at h1
-    have hfd0 : HasFDerivAt (fun x => ∫ s in a..b, F (x, s))
-        (fderiv ℝ (fun x => ∫ s in a..b, F (x, s)) x₀) (x₀ + (0 : ℝ) • v) := by
-      simpa using hfd.differentiableAt.hasFDerivAt
-    have hd_chain := hfd0.comp_hasDerivAt (0 : ℝ) hγ0
-    change HasDerivAt (fun τ => ∫ s in a..b, G1 τ s)
-        (fderiv ℝ (fun x => ∫ s in a..b, F (x, s)) x₀ v) 0 at hd_chain
-    simpa [G1'] using hd_chain.unique hd_1d
-  have hind : ∀ (n : ℕ) {F : H × ℝ → ℝ},
-      ContDiffOn ℝ (⊤ : ℕ∞) F (U ×ˢ Ioo (a - ε_s) (b + ε_s)) →
-      ContDiffOn ℝ n (fun x => ∫ s in a..b, F (x, s)) U := by
-    intro n
-    induction n with
-    | zero =>
-        intro F hF
-        change ContDiffOn ℝ (0 : WithTop ℕ∞) (fun x => ∫ s in a..b, F (x, s)) U
-        rw [contDiffOn_zero]
-        intro x₀ hx₀
-        exact (hdiff_eval hF x₀ hx₀).1.continuousAt.continuousWithinAt
-    | succ k ih =>
-        intro F hF
-        change ContDiffOn ℝ ((k : WithTop ℕ∞) + 1) (fun x => ∫ s in a..b, F (x, s)) U
-        refine contDiffOn_succ_of_fderiv_apply
-          (fun x hx => (hdiff_eval hF x hx).1.differentiableWithinAt) (by simp) fun v => ?_
-        let ev_v : ((H × ℝ) →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (v, 0)
-        have hFv_sm : ContDiffOn ℝ (⊤ : ℕ∞)
-            (fun p : H × ℝ => fderiv ℝ F p (v, 0)) (U ×ˢ Ioo (a - ε_s) (b + ε_s)) :=
-          ev_v.contDiff.comp_contDiffOn (hF.fderiv_of_isOpen hOpenP (by simp))
-        refine (ih hFv_sm).congr fun x hx => ?_
-        rw [fderivWithin_of_isOpen hOpen hx]
-        exact (hdiff_eval hF x hx).2 v
-  intro F hF
-  rw [contDiffOn_infty]
-  exact fun n => hind n hF
-
 /-- Smooth even-function square-root descent (`C^∞` on `[0, ∞)`):
 if `h : ℝ → ℝ` is `ContDiff ℝ ⊤` and even (`h(-t) = h(t)`), then `u ↦ h(√u)` is
 `ContDiffOn ℝ ⊤` on `Ici 0`. -/
@@ -1814,7 +1647,7 @@ theorem contDiffOn_Ici_comp_sqrt_of_even :
         have hg₁_sm : ContDiff ℝ (⊤ : ℕ∞) g₁ := by
           have hint : ContDiffOn ℝ (⊤ : ℕ∞)
               (fun t : ℝ => ∫ s in (0 : ℝ)..1, deriv (deriv h) (s * t)) Set.univ :=
-            contDiffOn_intervalIntegral_finiteDim isOpen_univ zero_le_one one_pos
+            TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim isOpen_univ zero_le_one one_pos
               ((hh2_sm.comp (contDiff_snd.mul contDiff_fst)).contDiffOn)
           exact contDiff_const.mul (contDiffOn_univ.mp hint)
         have hg₁_even : ∀ t : ℝ, g₁ (-t) = g₁ t := by
@@ -2250,7 +2083,7 @@ theorem contDiffOn_hadamardQuotRadial5 (S : CompactT2HorizonShell3) {F : Vec5 �
         linarith [mul_lt_mul_of_pos_left hlt1 hpos_c]
       _ < S.r₀ := by linarith
   have hQ_U1 : ContDiffOn ℝ (⊤ : ℕ∞) (hadamardQuotRadial5 S F) U₁ :=
-    contDiffOn_intervalIntegral_finiteDim hOpen_U1 zero_le_one hε_pos
+    TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim hOpen_U1 zero_le_one hε_pos
       (hDF.comp hray_sm hray_maps)
   have hcw := hQ_U1 x₀ hx₀_U1
   have hset : U₁ = S.collarDomain5 ∩ U₁ := (Set.inter_eq_right.mpr hU1_sub).symm

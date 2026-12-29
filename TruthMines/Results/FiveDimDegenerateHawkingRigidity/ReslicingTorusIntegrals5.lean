@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.UnadaptedTwistDrift5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.CollingCalibration5
@@ -13,77 +14,6 @@ open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
 namespace UnadaptedReslicing
-
-/-- Directional derivative formula in the actual compact-parameter
-integration underlying the smoothness theorem already used by Colling. -/
-theorem fderiv_intervalIntegral_eval {H : Type*} [NormedAddCommGroup H]
-    [NormedSpace ℝ H] [FiniteDimensional ℝ H]
-    {U : Set H} (hOpen : IsOpen U) {a b ε_s : ℝ} (hab : a≤b) (hε_s : 0<ε_s)
-    {F : H×ℝ→ℝ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F (U×ˢ Ioo (a-ε_s) (b+ε_s)))
-    {x₀ : H} (hx₀ : x₀∈U) (v : H) :
-    fderiv ℝ (fun x => ∫ s in a..b,F (x,s)) x₀ v =
-      ∫ s in a..b, fderiv ℝ F (x₀,s) (v,0) := by
-  have : ProperSpace H := FiniteDimensional.proper ℝ H
-  have hOpenP : IsOpen (U ×ˢ Ioo (a - ε_s) (b + ε_s)) := hOpen.prod isOpen_Ioo
-  have hIcc_sub : Icc a b ⊆ Ioo (a - ε_s) (b + ε_s) :=
-    fun s hs => ⟨by linarith [hs.1], by linarith [hs.2]⟩
-  rcases Metric.isOpen_iff.mp hOpen x₀ hx₀ with ⟨r_U, hr_U, hball_U⟩
-  let δ : ℝ := r_U / 2
-  have hδ_pos : 0 < δ := half_pos hr_U
-  let B : Set H := Metric.closedBall x₀ δ
-  have hB_sub : B ⊆ U := (Metric.closedBall_subset_ball (half_lt_self hr_U)).trans hball_U
-  have hB_nhds : B ∈ 𝓝 x₀ := Metric.closedBall_mem_nhds x₀ hδ_pos
-  have hB_comp : IsCompact B := isCompact_closedBall x₀ δ
-  let F' : H → ℝ → H →L[ℝ] ℝ :=
-    fun x s => (fderiv ℝ F (x, s)).comp (ContinuousLinearMap.inl ℝ H ℝ)
-  let inlComp : ((H × ℝ) →L[ℝ] ℝ) →L[ℝ] (H →L[ℝ] ℝ) :=
-    (ContinuousLinearMap.compL ℝ H (H × ℝ) ℝ).flip (ContinuousLinearMap.inl ℝ H ℝ)
-  have hF'_cont : ContinuousOn (fun p : H × ℝ => F' p.1 p.2) (U ×ˢ Ioo (a - ε_s) (b + ε_s)) := by
-    have hc0 := inlComp.continuous.comp_continuousOn
-      (hF.continuousOn_fderiv_of_isOpen hOpenP (by simp))
-    exact hc0.congr fun p _ => rfl
-  obtain ⟨M, hM⟩ := (hB_comp.prod isCompact_Icc).exists_bound_of_continuousOn
-    (hF'_cont.mono (Set.prod_mono hB_sub hIcc_sub))
-  have hF_meas : ∀ᶠ x in 𝓝 x₀,
-      AEStronglyMeasurable (fun s => F (x, s)) (volume.restrict (Set.uIoc a b)) := by
-    filter_upwards [hOpen.mem_nhds hx₀] with x hx
-    rw [Set.uIoc_of_le hab]
-    have hc : ContinuousOn (fun s => F (x, s)) (Icc a b) :=
-      hF.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
-        fun s hs => ⟨hx, hIcc_sub hs⟩
-    exact (hc.aestronglyMeasurable measurableSet_Icc).mono_set Set.Ioc_subset_Icc_self
-  have hF_int : IntervalIntegrable (fun s => F (x₀, s)) volume a b := by
-    have hc : ContinuousOn (fun s => F (x₀, s)) (Icc a b) :=
-      hF.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
-        fun s hs => ⟨hx₀, hIcc_sub hs⟩
-    exact hc.intervalIntegrable_of_Icc hab
-  have hF'_meas : AEStronglyMeasurable (F' x₀) (volume.restrict (Set.uIoc a b)) := by
-    rw [Set.uIoc_of_le hab]
-    have hc : ContinuousOn (F' x₀) (Icc a b) :=
-      hF'_cont.comp (continuousOn_const.prodMk continuousOn_id)
-        fun s hs => ⟨hx₀, hIcc_sub hs⟩
-    exact (hc.aestronglyMeasurable measurableSet_Icc).mono_set Set.Ioc_subset_Icc_self
-  have h_bound : ∀ᵐ s ∂volume, s ∈ Set.uIoc a b → ∀ x ∈ B, ‖F' x s‖ ≤ M := by
-    filter_upwards with s hs x hx
-    rw [Set.uIoc_of_le hab] at hs
-    exact hM (x, s) ⟨hx, ⟨hs.1.le, hs.2⟩⟩
-  have h_diff : ∀ᵐ s ∂volume, s ∈ Set.uIoc a b → ∀ x ∈ B,
-      HasFDerivAt (fun y => F (y, s)) (F' x s) x := by
-    filter_upwards with s hs x hx
-    rw [Set.uIoc_of_le hab] at hs
-    have hp : (x, s) ∈ U ×ˢ Ioo (a - ε_s) (b + ε_s) := ⟨hB_sub hx, hIcc_sub ⟨hs.1.le, hs.2⟩⟩
-    have hd : DifferentiableAt ℝ F (x, s) :=
-      (hF.contDiffAt (hOpenP.mem_nhds hp)).differentiableAt (by simp)
-    exact hd.hasFDerivAt.comp x ((hasFDerivAt_id x).prodMk (hasFDerivAt_const s x))
-  have hfd := intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
-    (𝕜 := ℝ) hB_nhds hF_meas hF_int hF'_meas h_bound intervalIntegrable_const h_diff
-  have hF'_int : IntervalIntegrable (F' x₀) volume a b := by
-    have hc : ContinuousOn (F' x₀) (Icc a b) :=
-      hF'_cont.comp (continuousOn_const.prodMk continuousOn_id)
-        fun s hs => ⟨hx₀,hIcc_sub hs⟩
-    exact hc.intervalIntegrable_of_Icc hab
-  rw [hfd.fderiv,ContinuousLinearMap.intervalIntegral_apply hF'_int]
-  rfl
 
 /-- A true normalized Haar box integral for two angular coordinates. -/
 def boxAverage (f : ℝ→ℝ→ℝ) : ℝ :=
@@ -102,9 +32,9 @@ theorem contDiffOn_boxAverage {H : Type*} [NormedAddCommGroup H] [NormedSpace �
   have hT : 0<T := mul_pos (by norm_num) Real.pi_pos
   have hInner : ContDiffOn ℝ (⊤ : ℕ∞)
       (fun p : H×ℝ => ∫ b in (0:ℝ)..T,F (p,b)) (U×ˢ univ) :=
-    contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
+    TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
       (hF.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
-  have hOuter := contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
+  have hOuter := TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
     (hInner.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
   exact contDiffOn_const.mul hOuter
 
@@ -121,11 +51,11 @@ theorem fderiv_boxAverage {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
   let c := (T^2)⁻¹
   let I := fun p : H×ℝ => ∫ b in (0:ℝ)..T,F (p,b)
   have hInner : ContDiffOn ℝ (⊤ : ℕ∞) I (U×ˢ univ) :=
-    contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
+    TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
       (hF.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
   let O := fun x : H => ∫ a in (0:ℝ)..T,I (x,a)
   have hOuter : ContDiffOn ℝ (⊤ : ℕ∞) O U :=
-    contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
+    TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
       (hInner.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
   have hd := (hOuter.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
   change fderiv ℝ (fun y => c*O y) x v =
@@ -133,11 +63,11 @@ theorem fderiv_boxAverage {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
   rw [(hd.hasFDerivAt.const_mul c).fderiv]
   simp only [_root_.smul_apply,smul_eq_mul]
   congr 1
-  rw [fderiv_intervalIntegral_eval hU hT.le (ε_s := 1) zero_lt_one
+  rw [TruthMines.Core.Analysis.fderiv_intervalIntegral_eval hU hT.le (ε_s := 1) zero_lt_one
     (hInner.mono (Set.prod_mono subset_rfl (Set.subset_univ _))) hx v]
   apply intervalIntegral.integral_congr
   intro a _ha
-  exact fderiv_intervalIntegral_eval (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
+  exact TruthMines.Core.Analysis.fderiv_intervalIntegral_eval (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
     (hF.mono (Set.prod_mono subset_rfl (Set.subset_univ _))) ⟨hx,mem_univ a⟩ (v,0)
 
 theorem boxAverage_translate {f : ℝ→ℝ→ℝ}
