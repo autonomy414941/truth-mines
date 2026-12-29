@@ -9,7 +9,6 @@ import Mathlib.Tactic.Ring
 @[expose] public noncomputable section
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity
 open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
-open TruthMines.Results.FiveDimDegenerateHawkingRigidity.IKFive
 open scoped ContDiff
 open Set
 namespace TruthMines.Results.MyersPerryRigidity
