@@ -1,0 +1,513 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A signed mass excess without trapped cuts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A signed mass excess\\[3pt] without trapped cuts\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Vacuum characteristic data with a divergent shear factor\par}
+\bigskip
+
+\noindent
+A mean expansion cannot decide the existence of a very tilted
+marginally trapped sphere. Here even a \emph{first variation}
+of the critical mass through zero, on a singular background
+with an infinite scale-invariant shear integral, can miss
+\emph{every} weakly trapped cut for both signs of the perturbation.
+The example is on punctured null hypersurfaces. Whether their data
+arise at a visible endpoint from a complete asymptotically flat
+(AF) vacuum initial surface is a separate question.
+
+\section{A characteristic obstruction}
+Let $\sigma$ be the unit sphere metric and $\av{\cdot}$ the mean
+for its area measure. Consider a null sheet parametrised by
+$(r,x)\in(0,1]\times\Sph$ with past-directed $L=\partial_r$.
+On constant cuts write $\gamma=r^2 h$, $\dd\mu_h=\dd\mu_\sigma$,
+$t=\log r$. Let $N$ be the future outgoing normal with
+$g(L,N)=2$, and introduce
+\begin{align*}
+  u&=\tfrac r2\theta_N, & \zeta_A&=\tfrac12 g(\nabla_A L,N),
+     &\nabla_L L&=\omega L,\\
+  S&=\tfrac12 h^{-1}\partial_t h, &
+  b&=r\omega=\tfrac12\tr S^2, &
+  m(r)&=\tfrac r2(1-\av{u(r,\cdot)}).
+\end{align*}
+Here $m$ is Hawking mass, $\theta_{-L}=-2/r$, and the second
+expression for $b$ follows from vacuum Raychaudhuri. Define
+\[
+ I(r)=\exp\!\left(\int_{\log r}^0\av{b(t,\cdot)}\dd t\right),
+ \qquad
+ \Delta_*=\lim_{r\to0}\frac{m(r)}{I(r)}
+\]
+when the limit exists. A cut means a compact spacelike two-surface
+without boundary contained in the sheet. Weak trapping means
+that both future null expansions are nonpositive everywhere.
+
+\begin{thm}\label{ex}
+For arbitrarily small $\beta>0$ there is a smooth one-parameter
+family of vacuum characteristic data with $|s|<1/2$ having the
+following properties.
+\begin{enumerate}
+\item On the background $s=0$, every constant cut has $u>0$
+and $m=O(r)$. The outer cut $r=1$ has $u>0$ for all $s$.
+\item $I(r)=r^{-\beta}$, independently of $s$. There is a constant
+$d>0$ independent of $s,\beta$ such that
+\[
+                 m_s(r)=m_0(r)+s d I(r),\qquad \Delta_*(s)=s d.
+\]
+For $s>0$, $2m_s/r$ crosses $1$ and tends to $+\infty$.
+\item No member of the family admits a weakly trapped cut.
+In particular there is no marginally outer trapped surface
+on the sheet at any tilt.
+\item On the whole punctured sheet $h-\sigma$, $\zeta$, and
+$u_0-1$ tend to zero in each fixed $C^k_{t,x}$ norm as
+$\beta\downarrow0$. At fixed $\beta$ the perturbation is smooth
+down to $s=0$ on every compact annulus, including all angular
+derivatives. It need not be small uniformly down to $r=0$.
+\end{enumerate}
+These are smooth vacuum data on the punctured sheet, realised
+from one side and, on each compact annulus, in the interior of
+a smooth vacuum spacetime.
+\end{thm}
+
+The example answers a question about a proof mechanism. It
+does not disprove strong cosmic censorship. It makes no assertion
+about trapped surfaces off the sheet, a regular vertex, or a
+global development from complete AF data.
+
+\section{The vacuum equations on the sheet}
+For clarity we derive the signs. All angular operators below
+use $h$ unless otherwise indicated. The equations needed are
+\begin{align}
+  \partial_t\zeta+2\zeta &= D b-\Div S,\label{tor}\\
+  \partial_t u+(1+b)u &= F,\qquad
+         F=K_h-\Div\zeta-|\zeta|^2.\label{cross}
+\end{align}
+Use angular coordinate fields $e_A$ commuting with $L$, and
+denote the two second forms by $\chi$ and $B$ for $L$ and $N$,
+respectively, with
+$\chi_A{}^B=r^{-1}(\delta_A^B+S_A{}^B)$ and $\theta=\tr\chi=2/r$.
+Raising indices with $\gamma$ gives
+\[
+ \nabla_A L=\chi_A{}^B e_B+\zeta_A L,\quad
+ \nabla_A N=B_A{}^B e_B-\zeta_A N,\quad
+ \nabla_L N=-\omega N-2\zeta^{\sharp_\gamma}.
+\]
+For the curvature convention
+$R(X,Y)=[\nabla_X,\nabla_Y]-\nabla_{[X,Y]}$,
+the angular trace in $\Ric(L,e_A)$ equals
+$(\Div_\gamma\chi)_A-D_A\theta-\chi_A{}^B\zeta_B+\theta\zeta_A$.
+The remaining term is
+$\tfrac12g(R(L,e_A)L,N)=\partial_r\zeta_A+\chi_A{}^B\zeta_B-D_A\omega$,
+giving \eqref{tor}. Similarly
+\begin{align*}
+ \gamma^{AB}g(R(L,e_A)N,e_B)
+   &= \partial_r\theta_N+\chi:B+\omega\theta_N
+           +2\Div_\gamma\zeta+2|\zeta|_\gamma^2\\
+   &= 2 K_\gamma-\theta\theta_N+\chi:B .
+\end{align*}
+The last equality is the trace of the angular vacuum equation
+and Gauss. This proves \eqref{cross}. Thus
+\begin{equation}\label{flux}
+ \frac{\dd m}{\dd r}=\tfrac12\av{b u+|\zeta|^2},\quad
+ \frac{\dd(m/I)}{\dd r}
+   =\frac{\av{b}+\av{|\zeta|^2}
+     +\av{b(u-\av{u})}}{2 I}.
+\end{equation}
+In particular the terminal limit is the outer mass less the
+integral of the second right hand side when that integral
+converges. The angular correlation is part of the flux.
+
+\subsection{The equation on an arbitrary cut}
+Projection along $L$ from each connected component is a local
+diffeomorphism, hence a covering and then a diffeomorphism since
+$\Sph$ is simply connected. Write the component as $r=R(x)=\exp f(x)$.
+A subscript $f$ denotes evaluation at $t=f(x)$.
+With the same incoming normal $-L$, the outward normal is
+$N'=N-2\nabla^\gamma R-|\nabla^\gamma R|_\gamma^2L$. Then
+\begin{equation}\label{graph}
+       \frac R2\theta_{N'}=u_f-\Delta_{h_f} f
+                    -2\zeta_f\cdot_{h_f} Df-b_f|Df|^2_{h_f}.
+\end{equation}
+Indeed for $E_A=e_A+R_A L$, contracting
+$-g(N',\nabla_{E_A}E_B)$ gives
+\[
+ \theta_N-2\Delta_{\gamma}R-4\zeta\cdot_\gamma D R
+ +(2/r-2\omega)|DR|_\gamma^2
+     +4\widehat\chi(\nabla^\gamma R,\nabla^\gamma R)
+\]
+with derivatives at frozen $r$.
+The shear term after multiplication by $R/2$ is
+$2h(S\nabla^h f,\nabla^h f)$. It is absorbed exactly by
+$-\Delta_{h_f}f$, since $\partial_t(h^{-1})=-2 S h^{-1}$
+and the area density is fixed. Here $\Delta=\Div\nabla$.
+The incoming expansion is still $-2/R$.
+
+\section{A rotating conformal metric}
+Set $\delta=1/50$, $z=x_3$ in standard coordinates on $\Sph$.
+Fix a smooth function $C$ with
+\[
+  C=-4/5\ \ (z\ge\delta),\quad C=1\ \ (z\le-\delta),\quad
+  C=0\ \ (|z|\le\delta/2),\quad -4/5\le C\le1 .
+\]
+Take monotone ramps on the two transition strips, with the same
+sign as the adjacent cap. In particular $\av{C}>0$.
+
+Choose a nonnegative smooth $v$ equal to $1$ on
+$\{|z|\ge\delta/2\}$ with $\av{v^2}=1$. It can have three
+disjoint pieces of support, one in each polar coordinate disk
+avoiding the opposite pole, and one in an equatorial annulus.
+Indeed first taper the caps to zero before $|z|=\delta/4$,
+and add a multiple of a nonzero bump in $|z|<\delta/8$
+to obtain the prescribed mean square. On a neighbourhood
+of each piece take a fixed smooth $\sigma$-orthonormal frame.
+In it put
+\[
+ H=\sqrt{1+\beta v^2}\,\Id+\sqrt\beta\,v
+ \begin{pmatrix}
+  \cos 2t & \sin 2t\\
+  \sin 2t & -\cos 2t
+ \end{pmatrix},\qquad h(X,Y)=\sigma(H X,Y).
+\]
+Off the supports put $H=\Id$. This is smooth, positive
+and has determinant one. The displayed trace-free matrix squares
+to $\Id$ and anticommutes with its derivative. Consequently
+\[
+          b=\tfrac18\tr((H^{-1}\partial_t H)^2)
+                  =\beta v^2,\qquad
+          \av{b}=\beta,\qquad b C=\beta C.
+\]
+In particular $I=r^{-\beta}$. Solve \eqref{tor} and
+\eqref{cross} by
+\begin{align*}
+ \zeta(t,x)&=\int_{-\infty}^t e^{-2(t-a)}
+           (D b-\Div S)(a,x)\dd a,\\
+ U(t,x)&=\int_{-\infty}^t e^{-(1+b(x))(t-a)} F(a,x)\dd a,
+     & u_s(t,x)&=U(t,x)-s C(x)e^{-(1+\beta)t}.
+\end{align*}
+The homogeneous term solves \eqref{cross} precisely because
+$bC=\beta C$. The periodic coefficients $h-\sigma$, $S$
+are $O_k(\sqrt\beta)$ in every fixed $C^k_{t,x}$ norm.
+By differentiating the absolutely convergent integrals at fixed
+$t-a$, the same bounds hold for $\zeta,F-1,U-1$. In particular
+we may take
+\begin{equation}\label{eps}
+  .99\le U\le1.01,\quad
+  h^{-1}\le1.01\,\sigma^{-1},\quad
+  |\zeta|_h\le.01,\quad 0<\beta\le.01 .
+\end{equation}
+Now $m_s=m_0+\frac{s}{2}\av{C} r^{-\beta}$. Both terms on
+the right in \eqref{flux} have their stated meanings. In the
+second one the correlation of $b$ with the homogeneous term
+vanishes, so the flux of $m/I$ is integrable, even absolutely.
+This proves the mass assertions with $d=\av{C}/2$.
+
+\section{An obstruction independent of the tilt}
+Suppose \eqref{graph} is nonpositive everywhere. At a maximum
+of $f$ we must have $u_s\le0$. This rules out $s=0$, and for
+$s\ne0$ gives
+\[
+         R\le M=(|s|/.99)^{1/(1+\beta)}.
+\]
+Choose $D=\{z>\delta\}$ for $s>0$ and $D=\{-z>\delta\}$
+for $s<0$. On $D$ the coefficient $b$ equals $\beta$ and
+\[
+        (u_s)_f\ge .99+.79 (R/M)^{-(1+\beta)}.
+\]
+Write $\mathcal L=\Delta_{h_f}+2\zeta_f\cdot_{h_f}D$ and
+put $Y=(R/M)^\beta$, $w=(1-Y)/\beta\ge0$. No freezing of
+the divergence operator is made. From \eqref{graph},
+\begin{align*}
+   -\mathcal L w
+      &=Y(\mathcal L f+\beta|Df|^2_{h_f})\\*
+      &\ge .99(1-\beta w)+.79(1-\beta w)^{-1/\beta}
+       \ \ge\ .99(1-.01w)+.79 e^w
+       \ >\ 2.4w .
+\end{align*}
+For the last inequality use
+$e^w\ge1+w+w^2/2$ and the negative discriminant of the
+resulting difference. The first lower bound also forbids an
+interior zero of $w$. For $\phi\in C^\infty_c(D)$ the test
+function $\phi^2/w$ now gives, by completing a square,
+\begin{align*}
+ 2.4\int_D\phi^2\dd\mu_\sigma
+ &\le \int_D\left(2\phi(D\phi-\phi\zeta_f)\cdot D\log w
+                        -\phi^2|D\log w|^2\right)\dd\mu_\sigma\\
+ &\le \int_D |D\phi-\phi\zeta_f|^2_{h_f}\dd\mu_\sigma .
+\end{align*}
+The metric is $h_f$ throughout, with exactly round area measure.
+This inequality extends to $\phi\in H^1_0(D)$ by density.
+Use $\phi=|z|-\delta$ there. Its round Rayleigh quotient
+is $(2+\delta)/(1-\delta)$. By \eqref{eps} the quotient on
+the right is at most
+\[
+       \left(\sqrt{1.01\,\frac{2+\delta}{1-\delta}}
+                   +.01\right)^2 < 2.12 .
+\]
+This contradiction proves the claimed exclusion, without
+any bound on oscillation, slope, or angular derivatives of the
+unknown cut.
+
+\paragraph{What is robust.}
+The same proof works if $u>0$ above a radius $M$ on the sheet,
+and on just one cap for $r\le M$ we have
+$b\le\beta$, $u\ge.99+.79(r/M)^{-(1+\beta)}$ and the two
+metric and torsion bounds in \eqref{eps}. In fact $\beta$
+then gives an inequality in the favourable direction in the
+calculation of $-\mathcal L w$. The obstruction has slack
+in all the displayed numerical bounds. There is no requirement
+of a rotational Killing field.
+
+\section{Realisation and limits of the conclusion}
+To see that these are vacuum characteristic data, fix the
+outer sphere. Use the future generator $-L$ and prescribe a
+short transverse outgoing characteristic surface with initial
+normal $N$. Fix the normal pairing $-2$, the corner torsion
+(with the sign conversion for $-L$), and the outgoing initial
+trace $2u_s(0,x)$. The outgoing shear at the corner can, for
+instance, be zero. Use an affine parameter and the constant
+conformal class on the short transverse surface, solving
+Raychaudhuri from the prescribed expansion. The area scale
+stays positive for a sufficiently short segment. On the original
+sheet the positive area scale $r$ with the specified nonaffinity
+already solves Raychaudhuri. The corner expansion and torsion
+are free data, not additional angular constraints on $C$.
+See the double-null characteristic data in
+Chru\'sciel--Paetz, arXiv:1203.4534, Theorem 2.1,
+and Chru\'sciel--Cong, arXiv:2302.06928, Section 2.
+One may reparametrise affinely on any compact subinterval,
+matching the original normalization at the corner. The
+relations \eqref{tor}--\eqref{cross} in the luminosity
+foliation are then forced by uniqueness of the transport
+equations with their specified corner values.
+
+The characteristic neighbourhood theorem (Luk, arXiv:1107.0898,
+or Chru\'sciel--Tagne Wafo--Gray, arXiv:2305.07306,
+Theorem 1.1) gives a vacuum development on the future side.
+One can truncate at $r=1/j$ and use uniqueness in the common
+future domain of dependence, shrinking neighbourhoods if needed.
+Equivalently use the maximal characteristic development of
+the corner data on the two sheets with their far ends omitted.
+There is no uniform lower bound required on the size of the
+neighbourhood as $r\to0$. For any compact annulus use the
+induced smooth vacuum jets and Chru\'sciel--Cong,
+Proposition 6.1, to realise it in the interior of a vacuum
+spacetime. The latter realisations are not asserted to be a
+single two-sided realisation through the puncture. This completes
+Theorem~\ref{ex}.
+
+\subsection{A singular optical regime}
+For $v(x)\ne0$, an affine tangent rescaling of $L$ is
+$r^{-b(x)}L$. The affine distance from the missing end along
+that ray is $\lambda=r^{1+b(x)}/(1+b(x))$. The affine
+expansion is $2/((1+b)\lambda)$, inconsistent with the
+$2/\lambda+O(\lambda)$ expansion from a smooth vertex.
+The rescaled conformal metric oscillates through arbitrarily
+many periods, even for very small $\beta$. Its intrinsic
+diameter on a constant cut in the physical metric is $O(r)$.
+This construction does not identify a common endpoint in an
+extension.
+
+At $s=0$ the mass is in fact strictly positive for every
+$r>0$ by \eqref{flux}, the divergence of $I$, $U>0$ and
+$m_0(0+)=0$. At $s>0$ some rays lose the outgoing sign before
+the mean expansion reaches zero. For as long as all rays
+retain this sign, the usual outward flux is nonnegative.
+The example does not continue the sign hypothesis past its
+breakdown. It shows that this breakdown and even a true
+positive mass excess do not by themselves yield a trapped
+surface on the sheet.
+
+\paragraph{Comparison with formation arguments.}
+The angular deformation in Klainerman--Luk--Rodnianski
+(arXiv:1302.5951) uses nonnegative incoming energy with
+angular concentration. An--Han (arXiv:2010.12524) analyse
+anisotropic apparent horizons, and An (arXiv:2401.02003)
+treats Einstein--scalar field collapse. Here the
+\emph{signed} homogeneous term in \eqref{cross} is essential.
+Excluding such a term, controlling angular transfer from
+actual spacelike data, or using several hypersurfaces could
+lead to different conclusions. A one-dimensional mass identity
+alone does not supply those inputs.
+
+\section{An exterior with strictly positive mass density}
+Even a pointwise positive sign at a remote, asymptotically
+round end of the sheet need not repair the implication.
+We state the precise null-data assertion to separate it from
+any spacelike gluing question.
+
+\begin{cor}\label{outer}
+The data above can be extended to all $r>0$ as smooth
+vacuum characteristic data, realised on every compact annulus.
+All cuts $r\ge1$ of constant radius have $u_s>0$.
+For large $r$ the data satisfy exactly
+\begin{equation}\label{out}
+ h=\sigma,\quad\zeta=Z(x)/r^2,\quad
+ u_s=1-A_s(x)/r+(\Div_\sigma Z)/r^2+|Z|^2_\sigma/(3r^4),
+\end{equation}
+where $A_s>0$ everywhere and $\partial_s\av{A_s}>0$.
+There is still no weakly trapped cut anywhere.
+\end{cor}
+
+\begin{proof}
+First continue $h$ through $r=1$, replacing $\sqrt\beta\,v$
+in $H$ by a smooth cutoff of this amplitude to zero before
+$r=2$, with corresponding change of the square root.
+Compute $b$ from $h$, and solve \eqref{tor}--\eqref{cross}
+outwards. For small $\beta$ the background satisfies $U=1+
+O(\sqrt\beta)$ there, by transport. For $h=\sigma$ the exact
+solution is \eqref{out} with some smooth coefficients, by
+direct integration. The background stays close to one and the
+$s$-dependent term is
+\[
+      -\frac{s C(x)}r
+             \exp\!\left(-\int_0^{\log r}b(t,x)\dd t\right)
+         \qquad(r\ge1).
+\]
+Hence all these constant cuts are untrapped. We now insert a
+second perturbation of $h$ between $R$ and $2R$ for $R\gg1$,
+keeping it equal to $\sigma$ afterwards. We verify that its
+limiting coefficient $A_s$ can be made strictly positive
+\emph{at every angle}.
+
+Use $\rho=r/R$, $\tau=\log\rho$ on this last region.
+In the limit $R\to\infty$ the entering data at $\rho=1$ are
+exactly $u=1$, $\zeta=0$. The equations are unchanged by this
+rescaling. Take finitely many smooth trace-free symmetric
+endomorphisms $Q_i$ of $(\Sph,\sigma)$ such that
+$\sum_i\tr Q_i^2=2$. For example patch local unit sections
+by cutoffs whose squares sum to one and multiply by $\sqrt2$.
+On disjoint subintervals of $0<\tau<\log 2$ take smooth,
+compactly supported functions $p_i$ with
+\[
+   \int_1^2 (p_i'(\log\rho))^2\dd\rho=1,\quad
+   \|p_i\|_\infty=O(n^{-1}),\quad \|p_i'\|_\infty=O(1).
+\]
+A fixed nonzero bump times $\sin(n\tau)/n$ with normalisation
+has these properties by integration by parts. On the $i$th
+interval prescribe
+$h=\sigma(\exp(a p_i Q_i)\,\cdot,\cdot)$,
+with $0<a\ll1$. Thus
+\[
+ S=(a/2)p_i' Q_i,\qquad
+ b=(a^2/8)(p_i')^2\tr Q_i^2,\qquad
+ \int_1^\infty b\dd\rho=a^2/4.
+\]
+The last equality is pointwise and constant on the sphere.
+
+We give the error estimates in angular $C^0$. On
+$1\le\rho\le2$ we have $h-\sigma=O(a/n)$ in any fixed
+angular norm. In \eqref{tor}, the $D b$ term integrates to
+$O(a^2)$ and the $\Div_\sigma S$ term to $O(a/n)$ by
+integration by parts, also up to any intermediate upper
+endpoint. Replacing $\Div_\sigma S$ by $\Div_h S$ costs
+$O(a^2/n)$. Hence
+$\zeta=O(a^2+a/n)$ in angular $C^1$ and
+$u-1=O(a^2+a/n)$ on the pulse. The torsion then decays as
+$\rho^{-2}$. Integrating
+$\partial_\rho(\rho^2\zeta)=\rho(D b-\Div_h S)$ gives
+\[
+       \int_1^\infty\zeta\dd\rho
+        =\int_1^\infty(D b-\Div_h S)\dd\rho
+        =O(a/n)
+\]
+in $C^1$, since the integrated $b$ is constant.
+Consequently $\int_1^\infty\Div_h\zeta\dd\rho=O(a/n)$
+by using $\sigma$ outside the pulse. For the limiting
+coefficient in units of $R$, \eqref{cross} gives
+\[
+ A_{\rm ref}
+ =\int_1^\infty(1-K_h+\Div_h\zeta+|\zeta|_h^2+b u)\dd\rho
+ = a^2/4 +O(a/n+a^4).
+\]
+Fix $a$ sufficiently small, then $n$ sufficiently large.
+The reference coefficient is strictly positive and the
+reference $u$ remains uniformly close to one, including
+after the pulse by \eqref{out}.
+
+For finite $R$ the entering data converge in every fixed
+angular norm, uniformly for $|s|\le1/2$. By transport on
+$[1,2]$ in $\rho$ and the explicit tail, $A_s/R\to A_{\rm ref}$
+uniformly. This proves positivity and preserves $u_s>0$ on
+the entire exterior. Also
+\[
+   \partial_s\av{A_s}
+     =\av{C(x)\exp\!\left(-\int_0^\infty b(t,x)\dd t\right)}>0
+\]
+since the integral in the exponent is uniformly
+$O(\beta+a^2)$ and $\av{C}>0$. Choose the small parameters
+accordingly. Finally, a weakly trapped graph cannot have
+a maximum at $r\ge1$ by \eqref{graph}. The previous cap
+argument therefore still applies.
+\end{proof}
+
+In particular the limiting Hawking mass $\av{A_s}/2$ has
+strictly positive first variation. Positivity of this coefficient
+is not a construction of a complete AF initial surface.
+The exterior can be postponed to arbitrarily large $R$.
+No estimate here is uniform in the number of time derivatives
+as the pulse frequency is increased.
+\end{document}
