@@ -1,0 +1,773 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Pressure and holonomy on a short Wilson circle}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily THE SHORT THERMAL CIRCLE}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE XII}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Pressure and holonomy on a short Wilson circle\par}
+
+\noindent
+This note computes the leading thermal pressure of the
+ordinary four-dimensional Wilson system in a simultaneous
+weak-coupling, growing-time regime. The comparison uses
+the compact group throughout. The temporal seam carries
+a group-valued holonomy, and its adjoint action appears
+in an explicitly evaluated determinant. The pressure bound
+also controls the distribution of that holonomy, including
+when the group has trivial center.
+
+\medskip
+\noindent
+The thermal circle here is short on an asymptotically
+free physical scale. No continuation to an exponentially
+long circle, or lower bound on the physical mass, follows
+from the estimates below.
+
+\section{The pressure window}
+
+Use a compact connected positive-dimensional group $G$ as
+in \texttt{mesoscopic.tex}, a faithful finite-dimensional
+unitary Wilson representation, and $g=\dim G$. Use normalized
+Haar measure, the normalized real Hilbert--Schmidt inner
+product and the plaquette weight
+$\exp(-b|U_p-I|^2/2)$. Set
+\begin{equation}\label{scale}
+ r=\lfloor(b/\log b)^{1/4}\rfloor,\qquad
+             \epsilon=\frac{\log b}{r}.
+\end{equation}
+The spatial torus has sides $\bm L=(L_1,L_2,L_3)$ and
+volume $V$. Assume either that each side is a multiple
+of $2r$ or that each side is at least $b^2$. The time
+circle has integer length $4\le T\le r$, without any
+divisibility condition.
+
+Write $\mathcal T$ for the ordinary positive transfer,
+$\lambda_0$ for its top eigenvalue and $P=\mathcal T/\lambda_0$.
+The pressures per four-volume are
+\[
+       p_T=\frac1{VT}\log\Tr\mathcal T^T,\qquad
+       p_0=\frac1V\log\lambda_0 .
+\]
+The subscript $0$ denotes zero temperature. Put
+\[
+  \omega(k)=2\,\operatorname{arsinh}
+           \sqrt{\sum_{j=1}^3\sin^2(k_j/2)},\qquad
+       \langle f\rangle_d=\pi^{-d}\int_{[0,\pi]^d} f(k)\dd k.
+\]
+Let $c_G b^{-g/2}j(u/\sqrt b)\dd u$ be the Haar density
+in $U=\exp(u/\sqrt b)$ with $j(0)=1$, and put
+$z_b=c_G(2\pi/b)^{g/2}$. The reference pressures are
+\begin{equation}\label{ref}
+ p_* =3\log z_b-g\langle\omega\rangle_3,\qquad
+ D(T)=\frac{2g}{T}\left\langle
+                -\log(1-e^{-T\omega})\right\rangle_3 .
+\end{equation}
+
+\begin{theorem}[Uniform comparison]\label{thm}
+There is a constant depending only on the group and
+representation such that, for all large $b$,
+\begin{align}
+     |p_0-p_*|+|p_T-p_*-D(T)| &\le C\epsilon,
+                                                       \label{pressure}\\
+     \E\,\|\Ad H-I\|_{\HS}^2 &\le C T^4\epsilon ,
+                                                       \label{hol}
+\end{align}
+where $H$ is the product of temporal links around the
+time circle at any spatial site in the $T$-periodic law.
+In \eqref{hol} the Hilbert--Schmidt norm is on the real
+Lie algebra. If $T\to\infty$ and $T^4\epsilon\to0$, then
+\begin{equation}\label{sb}
+            \frac{T^3}{V}\log\Tr P^T
+                           \longrightarrow\frac{\pi^2 g}{45}.
+\end{equation}
+In the same regime the mean squared distance of $H$ from
+the center tends to zero. These conclusions hold uniformly
+over the allowed spatial tori.
+\end{theorem}
+
+\begin{corollary}[Projections]\label{proj}
+For simple $G$, \eqref{sb} holds also on the subspace
+invariant under all spatial center sheets, with or without
+projection onto spatial momentum zero. The same statement
+holds with just the momentum projection.
+\end{corollary}
+\begin{proof}
+Each projection averages a finite symmetry group, of size
+at most $|Z(G)|^3$ for the center sheets and $V$ for the
+translations. The groups commute on invariant functions,
+since parallel sheets differ by a site gauge transformation.
+The vacuum is invariant by simplicity and positivity.
+Every term in the averaged trace is a positive closing
+integral of the positive real kernel against a relabeling
+of its arguments. The identity term alone gives the lower
+bound $\Tr P^T/(|Z(G)|^3 V)$, and order gives the upper
+bound $\Tr P^T$. The logarithmic loss times $T^3/V$
+tends to zero uniformly since $V\ge(2r)^3$ and
+$T^4\epsilon\to0$.
+\end{proof}
+
+The Stefan--Boltzmann coefficient itself is familiar, with
+two polarizations per color. For context on finite box
+effects see F.~Gliozzi,
+\href{https://arxiv.org/abs/hep-lat/0701020}{hep-lat/0701020}.
+For rigorous high-temperature deconfinement by infrared
+bounds see C.~Borgs and E.~Seiler, \emph{Quark
+deconfinement at high temperature. A rigorous proof},
+Nucl.\ Phys.\ B 215 (1983), 125--135. Our holonomy
+estimate concerns the local adjoint deficit. By itself it
+does not distinguish the different possible center values
+at widely separated points. For zero-temperature free
+energy methods see the references in
+\texttt{mesoscopic.tex}.
+
+\section{Concentration on a strip}\label{strip}
+
+The temporal seam will require a tail estimate on parallel
+transports with common frames. Use the following consequence
+of the doubled Gaussian kernel argument in the project
+note \emph{Noisy planes IV}. The open-path formulation does
+not require a gauge-invariant function on each separate
+slice.
+
+\begin{lemma}\label{subg}
+Align neighboring tangential slices $X,Y$ by the intervening
+normal links as in Section~2 of \texttt{mesoscopic.tex}.
+Let $W$ be an open path of $l$ distinct tangential links
+and allow reversals. For $1\le l\le 5r$ and each fixed
+$J>0$,
+\[
+       \PP\{|W(X)-W(Y)|>C_J\sqrt{l\log b/b}\}\le b^{-J}.
+\]
+\end{lemma}
+\begin{proof}
+Use ambient orthonormal matrix coordinates. The pair
+density relative to product Haar is proportional to
+$K(x,y)B(x,y)$ with
+$K(x,y)=\exp(-b|x-y|^2/2)$, and $B$ both positive
+semidefinite as a kernel and pointwise nonnegative. This
+follows by retaining the remaining transfer power after
+alignment, as in the cited section.
+
+For an ambient real function $f$ of Lipschitz constant $L$,
+write $F(x)=\int f(x+z)\dd\gamma(z)$ for the centered
+Gaussian $\gamma$ of covariance $b^{-1}I$. We claim
+\begin{equation}\label{mgf}
+           \E e^{F(Y)-F(X)}\le e^{L^2/(2b)} .
+\end{equation}
+Use the two features in $L^2(\gamma)$
+\[
+     v_x^\pm(z)=\exp\big(b(x\cdot z-|x|^2)
+                             \pm (f(z-x)-F(x))/2\big).
+\]
+Completing the Gaussian square in their scalar products
+shifts $z$ by $x+y$ and extracts $K(x,y)$.
+With opposite signs Jensen gives
+$\langle v_x^+,v_y^-\rangle\ge K(x,y)e^{F(y)-F(x)}$.
+With matching signs the residual exponent has zero mean
+and Lipschitz constant at most $L$, hence the product is
+at most $K(x,y)e^{L^2/(2b)}$ by Gaussian concentration.
+For example, reveal a standard Brownian motion up to time
+$1/b$ in this residual Lipschitz function. The conditional
+expectation martingale has gradient bounded by $L$ by
+heat convolution, and its quadratic variation is at most
+$L^2/b$, giving the stated exponential bound by the
+exponential martingale. Multiply by $B$ and integrate.
+Pointwise nonnegativity permits the two comparisons, and
+kernel positivity gives Cauchy--Schwarz between the two
+features with the $B$ pairing. This proves \eqref{mgf}.
+
+To apply this to a word, extend a unitary letter to a
+smooth contraction-valued function $A$ of the ambient
+matrix. For instance take its unitary polar part times a
+smooth cutoff between zero and one, equal to one near the
+unitary group and supported on a compact neighborhood of
+invertible matrices. Extend by zero. All fixed derivatives
+are bounded. Use $A^*$ for a reversal. A real coordinate
+of the product has Lipschitz constant $C\sqrt l$ by
+telescoping and Cauchy--Schwarz. Its Gaussian smoothing
+differs on the unitary inputs by at most $C l/b$, since
+the expectation of each letter changes by at most $C/b$
+by Taylor's formula, and the perturbed letters are
+independent for distinct links. Apply \eqref{mgf} to
+both signs and all real multiples of this coordinate,
+then take a union over the fixed coordinate dimension.
+This proves the assertion.
+\end{proof}
+
+\section{The whole temporal seam in one chart}\label{chart}
+
+Use spatial boxes of $r^3$ vertices, keeping \emph{all} times
+in each cylinder. Let $N=r^3$, $E=3(r-1)r^2$ denote the
+spatial vertex and internal link counts. Choose the
+spatial ordered tree at time zero with root $o$ and
+the positive temporal links from every spatial vertex
+at times $0,\ldots,T-2$. Set these links to identity by
+a tree frame, retaining the removed Haar variables.
+The remaining spatial links are $A_t(e)$ and the last
+temporal links are $H_x$, based at spatial locations
+$x$. Thus $H_x$ is the temporal holonomy transported by
+the spatial tree at time zero, and $h=H_o$ is unrestricted.
+
+Let $\ell=\log b$. Except on a set of probability at most
+$b^{-J}$ per cylinder the following bounds hold throughout
+it, with constants depending on $J$:
+\begin{align}
+ \max_p |U_p-I|&\le C\sqrt{\ell/b},\label{small1}\\
+ \max_{t,e}|A_t(e)-I|&\le C\sqrt{r\ell/b},\label{small2}\\
+ \max_{x\sim y}|H_x-H_y|&\le C\sqrt{r\ell/b},\qquad
+ \max_x |H_x-h|\le C T\sqrt{r\ell/b}.                  \label{small3}
+\end{align}
+For \eqref{small1} use the individual tail estimate of
+\texttt{mesoscopic.tex}. For \eqref{small2} order the
+fourth coordinate (time) last. The strip between the
+root paths to the ends of a spatial edge uses length at
+most $2r+T$. Use Lemma~\ref{subg}. The first bound of
+\eqref{small3} follows by traversing a seam face, using
+\eqref{small1} and \eqref{small2}. For the second bound,
+transport the ordered spatial path from $o$ to $x$
+through the $T$ temporal steps. In each step its
+difference from the aligned path on the next slice is
+bounded by Lemma~\ref{subg} with length at most $3r$.
+At the end of the circuit the accumulated mismatch is
+exactly the chord between the two holonomies up to
+isometries. Sum the errors. All lists here are polynomial
+in $b$ and a union bound suffices. Call the intersection
+of these events good, using a fixed large $J$.
+
+Use the following variables on a good cylinder:
+\[
+        A_t(e)=\exp(u_t(e)/\sqrt b),\qquad
+        H_x=\exp(v_x/\sqrt b)h,\qquad v_o=0 .
+\]
+In particular $u_0$ vanishes on the tree. All the charts
+are legitimate since $T\le r$ and $r^3\ell/b=o(1)$.
+We have $\max|u|\le C\sqrt{r\ell}$,
+$\max|v|\le C T\sqrt{r\ell}$ and
+$\max_{x\sim y}|v_y-v_x|\le C\sqrt{r\ell}$.
+Use $d_0$ for oriented spatial gradient on vertex
+variables, $d_1$ for spatial curl, and $J_h=\Ad h$.
+The quadratic comparison action is
+\begin{equation}\label{quad}
+ Q_h=\tfrac12\sum_{t=0}^{T-1}\|d_1 u_t\|^2
+       +\tfrac12\sum_{t=0}^{T-2}\|u_{t+1}-u_t\|^2
+       +\tfrac12\|u_{T-1}-J_h u_0+d_0 v\|^2 .
+\end{equation}
+Here $d_0v(e)=v_y-v_x$ on $e=(x,y)$. In fact the last
+chord before scaling has norm
+$|A_{T-1}(e)-H_x A_0(e) H_y^{-1}|$.
+
+\begin{lemma}[Action and volume errors]\label{compare}
+Writing $\mathcal A$ for the true internal Wilson action
+including its factor $b$, on the good event
+\[
+       |\mathcal A-Q_h|+\left|\sum \log j\right|
+                                              \le C N T\epsilon .
+\]
+There are $TE$ chart variables in group units, in addition
+to the unrestricted $h$ and the separate tree gauges.
+\end{lemma}
+\begin{proof}
+In every chord comparison use the original norm and
+multiply the chord by $\sqrt b$. For nonseam faces the
+vector remainder from the linear term costs at most
+$C r\ell/\sqrt b$ by Taylor expansion. At a seam it costs
+at most $C T r\ell/\sqrt b$. To see the latter, write the
+transported term as
+\[
+   e^{v_x/\sqrt b} e^{J_h u_0/\sqrt b}
+                                      e^{-v_y/\sqrt b}.
+\]
+The error after subtracting $I+(v_x-v_y+J_h u_0)/\sqrt b$
+vanishes when $u_0=v_x-v_y=0$ and has vanishing full
+first derivative at zero. Integrate the derivatives in
+$(u_0,v_x-v_y)$ at fixed $v_y$ and use bounded second
+derivatives. This gives the indicated single factor of
+$T$ in the scaled error.
+
+In both cases the remainder is at most $C\sqrt\ell$ by
+$r^2\le\sqrt{b/\ell}$. The true scaled chord itself is
+bounded by $C\sqrt\ell$, so the error of the half squared
+norm is bounded by $C\sqrt\ell$ times the remainder.
+There are $O(N)$ seam faces and $O(NT)$ faces altogether.
+Thus the mean error per unit volume is at most
+$C r\ell^{3/2}/\sqrt b\le C\epsilon$. The log Haar
+Jacobians cost at most $C(r\ell/b+T r\ell/b)$ per unit
+volume, using only $N-1$ of the $v$ variables. The number
+of free chart variables is $TE-(N-1)+(N-1)=TE$.
+\end{proof}
+
+
+\section{Exact determinants}
+
+Denote by $Z_c(h)$ the integral of $\exp(-Q_h)$ over
+the \emph{entire} linear space of the $TE$ chart variables,
+with constant density $c_G b^{-g/2}$ per group variable.
+For $n\in\{0,\ldots,r-1\}^d$, put
+\[
+    k_n=\pi n/r,\qquad j(n)=\#\{i:n_i\ne0\},\qquad
+    \lambda_n=4\sum_{i=1}^d \sin^2(k_{n,i}/2).
+\]
+Use $m(n)=(j(n)-1)_+$. A sum involving $m(n)$ below
+omits zero multiplicities.
+
+\begin{lemma}[Cylinder determinant]\label{det}
+For $d=3$, $\omega_n=\omega(k_n)$,
+\begin{align}
+ \log Z_c(h)
+   =TE\log z_b-\sum_n m(n)
+       \left(\frac{g T\omega_n}{2}
+          +\log|\det(I-e^{-T\omega_n}J_h)|\right).
+                                                       \label{determinant}
+\end{align}
+In particular $Z_c(h)\le Z_c(1)$ and
+\begin{equation}\label{penalty}
+          \log\frac{Z_c(1)}{Z_c(h)}
+                \ge c\,\frac N{T^3}\,\|J_h-I\|_{\HS}^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+First recall the free cube spectrum. In one coordinate the
+vertex Laplacian on a path of $r$ vertices has cosine modes
+$\cos(\pi n(x+1/2)/r)$ with eigenvalues
+$4\sin^2(\pi n/(2r))$. The normalized nonzero differences
+give the edge basis by singular value decomposition.
+In tensor products each frequency has $j(n)$ one-form
+slots with a nonzero directed frequency. The gradient
+vector has entries the corresponding singular values,
+up to basis signs, and curl is wedge with that vector.
+Thus the curl square restricted to the orthogonal
+complement of gradients has eigenvalues $\lambda_n$
+with multiplicities $m(n)$, per color. This gives the
+same description in dimension four.
+
+Decompose $u_t=a_t+d_0 s_t$, imposing $s_t(o)=0$ and
+$a_t\perp\im d_0$. The change has a constant volume
+factor $J$ per slice, the square root of the determinant
+of the rooted gradient square on all colors. At time
+zero the tree condition determines $s_0$ from $a_0$ and
+the measure is $J\dd a_0$. Indeed for unrestricted $u_0$
+one can change $s_0$ to the tree entries at fixed $a_0$
+with determinant of absolute value one by triangular
+ordering of the rooted edges. Then set the tree entries
+to zero. In the gradient parts of the temporal terms
+change $s_1,\ldots,s_{T-1},v$ to the $T$ variables
+\[
+          s_{t+1}-s_t\ (0\le t<T-1),\qquad
+                         s_{T-1}-J_h s_0+v .
+\]
+The determinant also has absolute value one. The resulting
+$T$ independent gradient integrals each contribute
+$(2\pi)^{g(N-1)/2}/J$. Thus all factors $J$ cancel.
+No zero mode of a spatial constant has been integrated
+as a linear variable. The compact $h$ is still present.
+
+Each remaining spatial eigenmode has temporal precision
+given by $(\lambda_n+2)I$ minus the twisted shift and its
+adjoint. If $\zeta$ is a complex eigenvalue of $J_h$, its
+temporal frequencies $z$ satisfy $z^T=\zeta$ or the inverse
+according to the shift convention. Since
+$2\cosh\omega_n=\lambda_n+2$, their product of eigenvalues
+is
+\[
+        \prod_{z^T=\zeta}(2\cosh\omega_n-z-z^{-1})
+                    =e^{T\omega_n}|1-e^{-T\omega_n}\zeta|^2 .
+\]
+This is unchanged on replacing $\zeta$ by its inverse.
+Take the real determinant using all complex eigenvalues
+with multiplicity. The Gaussian factors $(2\pi)$ and
+the chart constants give exactly $z_b^{TE}$, proving
+\eqref{determinant} and positive definiteness.
+
+For $q=e^{-T\omega_n}$ the excess per color eigenvalue
+over the untwisted logarithmic term is
+\[
+ \tfrac12\log\left(1+\frac{q |1-\zeta|^2}{(1-q)^2}\right)
+                         \ge \frac q4 |1-\zeta|^2 ,
+\]
+by $\log(1+x)\ge 2x/(2+x)$ for $x\ge0$ and
+$2(1-q)^2+q|1-\zeta|^2\le 2+2q^2\le4$.
+The scalar logarithm inequality follows by differentiation.
+On the modes $1\le n_i\le\lfloor r/T\rfloor$ one has
+$T\omega_n\le\pi\sqrt3$ and $m(n)=2$. Their count is
+at least $N/(8T^3)$. Summing proves \eqref{penalty}.
+\end{proof}
+
+\begin{lemma}[The two reference pressures]\label{finite}
+Let $Z_o$ be the four-dimensional nonperiodic Gaussian
+tree normalization in \texttt{mesoscopic.tex}, Section~3.
+Uniformly for $4\le T\le r$,
+\begin{align}
+ (NT)^{-1}\log Z_c(1)&=p_*+D(T)+O(\epsilon),\\
+ r^{-4}\log Z_o&=p_*+O(\epsilon).
+\end{align}
+\end{lemma}
+\begin{proof}
+For the first equality use \eqref{determinant}.
+The fraction of spatial indices with a zero coordinate
+is $O(1/r)$, and all other modes have multiplicity two.
+The zero mode is omitted. The replacement error in the
+sums is $O((1+\log r)/r)$ since
+$-\log(1-e^{-T\omega_n})\le C+\log r$ for $n\ne0$.
+Also $E/N=3+O(1/r)$.
+
+For the second let $M_4=r^4$ and
+$m_4=4(r-1)r^3-r^4+1$. The same orthogonal decomposition
+with a rooted tree, here without a periodic time integral,
+gives for the four-dimensional box
+\begin{equation}\label{open4}
+  \log Z_o=m_4\log z_b-\frac g2\log M_4
+              +\frac g2\sum_{n\ne0}(2-j(n))\log\lambda_n .
+\end{equation}
+Indeed the squared scalar Jacobian is the rooted Laplacian
+determinant $M_4^{-1}\prod_{n\ne0}\lambda_n$. This follows
+also by using the constant normalized zero vector in
+the adjugate. The other determinant is precisely the
+product with multiplicities $j(n)-1$ on the transverse
+subspace. The generic multiplicity difference is $-2$.
+
+The Riemann sums just used have errors at most
+$C(1+\log r)/r$ after normalization. To see this,
+$\omega$ is Lipschitz, while $\log\lambda(k)$ and
+$-\log(1-e^{-T\omega(k)})$ have gradients bounded by
+$C/|k|$ off the origin, uniformly in $T\ge1$. Their
+absolute values are bounded by $C(1+|\log|k||)$ near
+the origin. Estimate the first cell directly and sum
+the oscillations on all other cells by radial shells.
+The exceptional coordinate faces have already been
+bounded by counting. The four-dimensional integral is
+\[
+     \langle\log\lambda\rangle_4=\langle\omega\rangle_3 .
+\]
+For fixed nonzero spatial frequency, integrate
+$\log(2\cosh\omega-2\cos v)=
+\omega+2\re\log(1-e^{-\omega}e^{\ii v})$ in $v$,
+using the zero average of the cosine series. Integrability
+gives the asserted identity. Finally
+$|\log z_b|=O(\log b)$.
+\end{proof}
+
+\section{Recovering the actual partition function}
+
+Tile space by full $r$-boxes in the largest initial
+multiples of $2r$ on each axis, retaining every time.
+Write $M$ for the number of full cylinders. The number
+of vertices left over is zero or at most $C VT r/b^2$.
+We show the two bounds
+\begin{align}
+     \log Z_T&\ge M\log Z_c(1)-C VT\epsilon,\label{low}\\
+     \log Z_T&\le M\log Z_c(1)+C VT\epsilon
+         -M\,\E\left[{\bf1}_{\rm good}
+                   \log\frac{Z_c(1)}{Z_c(h)}\right] .
+                                                        \label{high}
+\end{align}
+Here $Z_T=\Tr\mathcal T^T$, and the expectation on the
+right uses one cylinder with a translated common tree.
+
+\subsection{Lower bound}
+
+On a single cylinder use the entire Gaussian with action
+$Q_1$. The map to the concatenated list of linear face
+residuals in \eqref{quad} is injective by Lemma~\ref{det},
+so the residual list is a standard Gaussian on its image.
+Every component has variance at most one. Each $u_0(e)$
+is obtained by at most $2r$ spatial tree slides through
+residual faces. Each $u_t(e)$ adds at most $T-1$
+temporal differences. Thus the variances are $O(r)$
+per component. Summing the temporal differences and
+using the seam residual yields $d_0v$ as a sum of $T$
+residuals per edge. Summing along the spatial tree gives
+$v_x$ as a signed sum of at most $3rT$ distinct residual
+components in each Lie direction. Its variance is $O(rT)$.
+These bounds use the projection norm one even when the
+residuals are correlated.
+
+Consequently a subset of Gaussian probability at least
+one half has all the following bounds for large $C$:
+residuals at most $C\sqrt\ell$, all $u$ and $d_0 v$ at
+most $C\sqrt{r\ell}$, and all $v$ at most
+$C\sqrt{rT\ell}$. On this subset allow the independent $h$
+to range within distance $b^{-1}$ of identity, at Haar
+cost at most $C\log b$ in the negative log integral.
+Changing $J_1$ to $J_h$ in the seam residuals costs at
+most $C\sqrt{r\ell}/b$ each. The Taylor estimates of
+Lemma~\ref{compare} now hold in the other direction,
+using the small linear residuals to bound the actual ones.
+Thus the single open cylinder has integral at least
+$Z_c(1)\exp(-C NT\epsilon)$.
+
+Restore the original tree variables. Apply the reflected
+boundary-bin construction of \texttt{mesoscopic.tex},
+Section~3, now only across spatial faces. Each boundary
+layer includes all times and all tangential links,
+\emph{including the temporal seam}. A most populated joint
+bin of chord diameter $b^{-1/2}$ per link loses at most
+$C T r^2\log b$ in negative log integral. Use reflected
+copies with alternating spatial orientations and restrict
+the spatial joining links near identity. The two copies
+of each tangential input then match up to $b^{-1/2}$,
+and two-seam faces use only joining links. The total
+additional cost per cylinder is $O(T r^2\log b)$.
+In the remainder charge $2b$ per additional face as
+needed. These estimates prove \eqref{low}.
+
+\subsection{Upper bound retaining the holonomy}
+
+Use the joint reference of independent cylinder measures
+and Haar on all omitted links. In a cylinder retain the
+removed tree Haar variables, a fair good/bad mark, and
+$h$ with Haar measure. On the good branch give $(u,v)$
+the Gaussian with action $Q_h$ and normalization $Z_c(h)$
+using constant chart densities. On the bad branch retain
+all remaining tree-frame links with Haar law. In particular
+the reference does not force the good branch into the
+small chart.
+
+For the actual law mark each cylinder by the event
+\eqref{small1}--\eqref{small3}, using the same tree in
+each cylinder. Transform to chart variables only on
+good. As in Section~3 of \texttt{mesoscopic.tex} the
+relative entropy to this reference is
+\begin{align*}
+ -\log Z_T+M\log 2-\E\mathcal A_{\rm total}
+     +\sum_{i=1}^M \E\left[
+       {\bf1}_{\rm good,i}
+        \left(\log Z_c(h_i)+Q_{h_i}+\sum\log j\right)
+                      \right].
+\end{align*}
+This expression is nonnegative. Drop the negative
+contributions of crossing and bad internal faces, and
+apply Lemma~\ref{compare}. Write
+$\log Z_c(h_i)=\log Z_c(1)-\log(Z_c(1)/Z_c(h_i))$
+and replace the good indicator on the first term by
+one at cost at most $C b^{-J} NT\log b$ per box
+by Lemma~\ref{finite}. Translation invariance identifies
+the expectations. This proves \eqref{high}. Neither
+uniform concentration at fixed exterior holonomy nor
+independence of the actual cylinders is required.
+
+
+\subsection{Conclusion}
+
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Since $MN/V=1+O(r/b^2)$, Lemma~\ref{finite} and
+\eqref{low}--\eqref{high} prove the $p_T$ bound.
+Subtract the bounds and use \eqref{penalty}. After
+division by $M$ this gives
+\[
+ \frac{cN}{T^3}\E[{\bf1}_{\rm good}\|J_h-I\|_{\HS}^2]
+                                      \le C NT\epsilon .
+\]
+On bad cylinders use the trivial squared bound $4g$
+and their small probability. This proves \eqref{hol}
+since the norm is invariant under conjugation and the
+root can be placed at any spatial vertex. The kernel of
+$\Ad$ is the center for a connected Lie group. On the
+compact quotient by the center the faithful representation
+induced by $\Ad$ has nonsingular derivative at identity.
+Thus the distance to the center is at most a constant
+times $\|\Ad H-I\|_{\HS}$ by local comparison and compactness.
+
+For $p_0$ take a long fourth period $S$ tending to infinity
+through multiples of $2r$, at fixed $b,\bm L$. The result
+of Section~3 of \texttt{mesoscopic.tex} gives
+\[
+         |\log Z_S-M_4'\log Z_o|\le C VS\epsilon
+\]
+for $M_4'$ the number of full four-dimensional boxes.
+Indeed the lower bound is its partition lemma. The upper
+bound follows by nonnegativity of the same marked entropy,
+keeping $-\log Z_S$ and using the averaged action and
+Jacobian errors on good boxes. Omitted-volume corrections
+are zero or bounded by $Cr/b^2$ in fraction for sufficiently
+large $S$. The limit of $(VS)^{-1}\log Z_S$ is $p_0$
+by positivity, compactness and a finite trace power.
+The second formula of Lemma~\ref{finite} proves the
+remaining estimate in \eqref{pressure}.
+
+Finally $\omega(k)=|k|+O(|k|^3)$ near zero and
+$\omega(k)\ge c|k|$ throughout the positive cube.
+Substitute $q=T k$ and use the integrable majorant
+$-\log(1-e^{-c|q|})$. With the positive octant convention
+\begin{align}
+  \lim_{T\to\infty} T^4 D(T)
+   &=\frac{g}{\pi^2}\int_0^\infty
+                 u^2[-\log(1-e^{-u})]\dd u
+     =\frac{2g}{\pi^2}\sum_{j=1}^\infty j^{-4}
+     =\frac{\pi^2g}{45}.                                 \label{coeff}
+\end{align}
+Since $\log\Tr P^T=VT(p_T-p_0)$, this proves \eqref{sb}.
+\end{proof}
+
+\section{Implications for the periodic criterion}
+
+\subsection{Entropy on a thermal slice}
+
+At $4\le T\le r$, $T\to\infty$, $T^4\epsilon\to0$,
+write $a_0=\pi^2g/45$. On any of the sectors of
+Corollary~\ref{proj} or the full space, let
+$E_i=-\log\lambda_i(P)$, omitting zero eigenvalues.
+Under weights proportional to $e^{-T E_i}$, one has
+\begin{equation}\label{energy}
+   \frac{T^4}{V}\E_T E_i\longrightarrow 3a_0,\qquad
+   \frac{T^3}{V}\mathcal S_T\longrightarrow 4a_0 ,
+\end{equation}
+where $\mathcal S_T$ denotes the Shannon entropy of the
+normalized heat weights, with multiplicities.
+In fact $T^4 E_i/V\to3a_0$ in probability, with an
+exponential tail on scale $V/T^3$ outside any fixed
+neighborhood of $3a_0$.
+To see this, let $Z(t)$ now denote the normalized heat
+trace in the chosen sector. Convexity of $\log Z(t)$
+extends the derivative comparison to real times, or one
+can use integer secants at $\lfloor(1-\delta)T\rfloor$
+and $\lceil(1+\delta)T\rceil$. The trace at any such time
+is finite, including at a smaller positive time, so
+differentiation is justified at $T$. The negative derivative
+is $\E_T E_i$. Divide the two secants by $V/T^4$ and
+let $\delta\downarrow0$ using \eqref{sb} at the three
+integer times. Then use
+$\mathcal S_T=\log Z(T)+T\E_T E_i$.
+For the upper tail at $3a_0+\eta$, Markov's inequality with
+$s=T-\lfloor(1-\delta)T\rfloor$ gives, in units $V/T^3$,
+the upper log probability
+\[
+       a_0((1-\delta)^{-3}-1)-\delta(3a_0+\eta)+o(1).
+\]
+This is strictly negative for sufficiently small fixed
+$\delta>0$. The positive-time displacement gives the
+other tail in the same way. All altered times are within
+the permitted range eventually. These statements concern
+typical thermal energies. They do not locate the bottom
+nonvacuum eigenvalue.
+
+\subsection{Exclusion of a short trigger at every spatial size}
+
+The heat excess in \eqref{sb} is extensive in $V/T^3$.
+Here is a separate implication for spatial sizes outside
+the comparison. Use the full isotropic test in
+\texttt{window.tex}, in lattice units.
+
+\begin{corollary}\label{short}
+There is a constant $c>0$ such that whenever $b$ is
+sufficiently large, $u$ is even and $L\ge2u$, the bound
+$x_L(u)\le .02$ implies
+\[
+                   u\ge c\,\epsilon^{-1/4}.
+\]
+\end{corollary}
+\begin{proof}
+We use the actual localized Wilson signal of
+\texttt{mesoscopic.tex}. Suppose to the contrary that
+there are triggers with $b\to\infty$ and
+$u\,\epsilon^{1/4}\to0$. Choose integer
+$R\to\infty$ with $u/R\to0$ and $R^4\epsilon\to0$,
+for instance by using the geometric mean of $u$ and
+$\epsilon^{-1/4}$. At each such cutoff choose any
+sufficiently large spatial cube $S\ge\max\{L,b^2\}$.
+In the vacuum on this cube, let $O$ be the real
+reflection-even ball test at radius $R$ in that paper.
+The vacuum limit from a long time circle gives
+\[
+    \operatorname{Cov}_\Om(O(0),O(8R e_0))\ge c_0>0
+\]
+uniformly for the sequence. Indeed both the comparison
+and its strictly positive Gaussian lower bound are
+independent of the large time period, and the inserted
+test is bounded at the fixed cutoff.
+Put $l=R+1$. The centered vector given by inserting the test
+at time $l$ has squared norm at most one in the vacuum
+reflection space, by Cauchy--Schwarz. Its reflected
+correlation with its translate by $8R-2l$ therefore forces
+the transfer log gap on this cube to be at most
+$\log(1/c_0)/(8R-2l)$. This is even an upper bound on the
+gap in the sector invariant under all center sheets, since
+the observable fits in a contractible patch and a sheet
+can be moved outside that patch by a site gauge. The
+rectangular theorem gives a full gap at least
+$\log(1/(32\cdot .02))/u$ on every such cube,
+contradicting $u/R\to0$. This excludes a sequence
+violating the claimed uniform lower bound.
+\end{proof}
+
+The logarithmic correction in \eqref{scale} matters when
+stating this sufficient exclusion. In particular
+$\epsilon^{-1/4}\asymp b^{1/16}(\log b)^{-5/16}$.
+Neither the pressure result nor this exclusion extends to
+the expected physical time exponential in $b$.
+
+\section{Independent checks}
+
+\texttt{thermalcheck.py} constructs the full face map
+in free tree coordinates for five cylinders, including
+rotations with a fixed axis, and compares a Cholesky log
+determinant with \eqref{determinant}. The largest absolute
+difference in one run was below $3\cdot10^{-12}$.
+Replacing every nonzero spatial multiplicity by two
+changes even the smallest log determinant by more than
+$50$. Separate tests evaluate the twisted roots product,
+the holonomy cost and its volume scaling.
+
+The script also checks the scaled chord remainder on
+noncommuting $\SU(3)$ seam inputs, where suppressing
+$J_h$ can leave an order-one error, and tests the
+smoothed exponential bound on finite matrices, where
+pointwise positivity alone is insufficient. Tensor
+quadrature gives $T^4D(T)/g$ about $0.2193372$ at
+$T=256$, compared with $\pi^2/45$ about $0.2193245$.
+These numerical checks have no role in passing to the
+limit. \texttt{ThermalCircle.lean} formalizes six finite
+inequalities or identities used in the argument, including
+the single-phase cost and the trigger comparison.
+The measure estimates and limiting arguments are analytic.
+
+\end{document}
