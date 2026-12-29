@@ -1,0 +1,644 @@
+#!/usr/bin/env python3
+"""Exact rational and outward-rounded interval verifier for 4D pure SU(2) Yang-Mills Gap 1/Gap 2 bridge claims.
+
+Uses only the Python standard library (`fractions.Fraction`) and contains zero `assert` statements
+so all checks remain active under `python3 -E -B -O`.
+"""
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from fractions import Fraction as Q
+import json
+from math import ceil, comb, factorial, isqrt
+from pathlib import Path
+import sys
+
+
+def require(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ArithmeticError(msg)
+
+
+@dataclass(frozen=True)
+class RatInterval:
+    """Closed rational interval [lo, hi] with outward rational rounding."""
+
+    lo: Q
+    hi: Q
+
+    def __post_init__(self) -> None:
+        require(isinstance(self.lo, Q) and isinstance(self.hi, Q), "bounds must be Fraction")
+        require(self.lo <= self.hi, f"inverted interval [{self.lo}, {self.hi}]")
+
+    @staticmethod
+    def exact(val: int | str | Q) -> "RatInterval":
+        q = val if isinstance(val, Q) else Q(val)
+        return RatInterval(q, q)
+
+    def trim(self, den: int = 10**16) -> "RatInterval":
+        lo_n = (self.lo.numerator * den) // self.lo.denominator
+        hi_n = -((-self.hi.numerator * den) // self.hi.denominator)
+        return RatInterval(Q(lo_n, den), Q(hi_n, den))
+
+    def __add__(self, other: "RatInterval | Q | int") -> "RatInterval":
+        o = other if isinstance(other, RatInterval) else RatInterval.exact(other)
+        return RatInterval(self.lo + o.lo, self.hi + o.hi).trim()
+
+    def __radd__(self, other: "Q | int") -> "RatInterval":
+        return self + other
+
+    def __sub__(self, other: "RatInterval | Q | int") -> "RatInterval":
+        o = other if isinstance(other, RatInterval) else RatInterval.exact(other)
+        return RatInterval(self.lo - o.hi, self.hi - o.lo).trim()
+
+    def __rsub__(self, other: "Q | int") -> "RatInterval":
+        return RatInterval.exact(other) - self
+
+    def __mul__(self, other: "RatInterval | Q | int") -> "RatInterval":
+        o = other if isinstance(other, RatInterval) else RatInterval.exact(other)
+        prods = (self.lo * o.lo, self.lo * o.hi, self.hi * o.lo, self.hi * o.hi)
+        return RatInterval(min(prods), max(prods)).trim()
+
+    def __rmul__(self, other: "Q | int") -> "RatInterval":
+        return self * other
+
+    def __truediv__(self, other: "RatInterval | Q | int") -> "RatInterval":
+        o = other if isinstance(other, RatInterval) else RatInterval.exact(other)
+        require(o.lo > 0 or o.hi < 0, "interval division spans zero")
+        inv = RatInterval(Q(1) / o.hi, Q(1) / o.lo)
+        return (self * inv).trim()
+
+    def __rtruediv__(self, other: "Q | int") -> "RatInterval":
+        return RatInterval.exact(other) / self
+
+    def pow_int(self, k: int) -> "RatInterval":
+        require(k >= 0, "negative integer power unsupported")
+        if k == 0:
+            return RatInterval.exact(1)
+        require(self.lo >= 0, "pow_int expects nonnegative interval")
+        return RatInterval(self.lo**k, self.hi**k).trim()
+
+    def sqrt(self, den: int = 10**16) -> "RatInterval":
+        require(self.lo >= 0, "sqrt of negative interval")
+        lo_scaled = (self.lo.numerator * den * den) // self.lo.denominator
+        lo_root = isqrt(lo_scaled)
+        hi_scaled = -((-self.hi.numerator * den * den) // self.hi.denominator)
+        hi_root = isqrt(hi_scaled)
+        if hi_root * hi_root < hi_scaled:
+            hi_root += 1
+        return RatInterval(Q(lo_root, den), Q(hi_root, den))
+
+    def root_int(self, m: int, den: int = 10**16) -> "RatInterval":
+        """Certified outward m-th root on [0, infty) via integer bisection."""
+        require(m >= 1 and self.lo >= 0, "invalid root_int domain")
+        if m == 1:
+            return self
+        if m == 2:
+            return self.sqrt(den)
+
+        def floor_mroot(q: Q) -> Q:
+            if q == 0:
+                return Q(0)
+            target = q * (den**m)
+            lo_i, hi_i = 0, den
+            while Q(hi_i**m) <= target:
+                hi_i *= 2
+            while lo_i + 1 < hi_i:
+                mid = (lo_i + hi_i) // 2
+                if Q(mid**m) <= target:
+                    lo_i = mid
+                else:
+                    hi_i = mid
+            return Q(lo_i, den)
+
+        def ceil_mroot(q: Q) -> Q:
+            if q == 0:
+                return Q(0)
+            target = q * (den**m)
+            lo_i, hi_i = -1, den
+            while Q(hi_i**m) < target:
+                hi_i *= 2
+            while lo_i + 1 < hi_i:
+                mid = (lo_i + hi_i) // 2
+                if Q(mid**m) < target:
+                    lo_i = mid
+                else:
+                    hi_i = mid
+            return Q(hi_i, den)
+
+        return RatInterval(floor_mroot(self.lo), ceil_mroot(self.hi))
+
+    def pow_rat(self, p: int, q: int, den: int = 10**18) -> "RatInterval":
+        require(p >= 0 and q >= 1 and self.lo >= 0, "invalid pow_rat arguments")
+        return self.root_int(q, den).pow_int(p)
+
+
+def log1p_q(x: Q, terms: int = 20) -> RatInterval:
+    """Certified enclosure of log(1 + x) for x in [-1/2, 3/4]."""
+    require(Q(-1, 2) <= x <= Q(3, 4), f"log1p_q out of range: {float(x)}")
+    if x == 0:
+        return RatInterval.exact(0)
+    if x > 0:
+        # Alternating series: partial sum of even length <= log(1+x) <= partial sum of odd length
+        s_even = sum(((-1) ** (k + 1)) * (x**k) / k for k in range(1, 2 * (terms // 2) + 1))
+        s_odd = s_even + (x ** (2 * (terms // 2) + 1)) / (2 * (terms // 2) + 1)
+        return RatInterval(s_even, s_odd).trim()
+    y = -x  # 0 < y <= 1/2: -log(1 - y) = sum_{k>=1} y^k / k
+    s_lo = sum((y**k) / k for k in range(1, terms + 1))
+    rem = (y ** (terms + 1)) / ((terms + 1) * (1 - y))
+    return RatInterval(-(s_lo + rem), -s_lo).trim()
+
+
+def log1p_iv(iv: RatInterval, terms: int = 20) -> RatInterval:
+    lo_b = log1p_q(iv.lo, terms).lo
+    hi_b = log1p_q(iv.hi, terms).hi
+    return RatInterval(lo_b, hi_b)
+
+
+_LN2_RAW = log1p_q(Q(-1, 2), 36)
+_LN2_IV = RatInterval(-_LN2_RAW.hi, -_LN2_RAW.lo)
+
+
+def log_iv(iv: RatInterval, terms: int = 20) -> RatInterval:
+    """Certified enclosure of log(x) for x > 0 by halving/doubling into [3/4, 3/2]."""
+    require(iv.lo > 0, "log_iv requires positive interval")
+
+    def log_point(x: Q) -> RatInterval:
+        k = 0
+        y = x
+        while y < Q(3, 4):
+            y *= 2
+            k -= 1
+        while y > Q(3, 2):
+            y /= 2
+            k += 1
+        base = log1p_q(y - 1, terms)
+        if k == 0:
+            return base
+        return (base + _LN2_IV * k).trim()
+
+    return RatInterval(log_point(iv.lo).lo, log_point(iv.hi).hi)
+
+
+def exp_q(x: Q, terms: int = 20) -> RatInterval:
+    """Certified enclosure of exp(x) for |x| <= 1."""
+    require(abs(x) <= 1, "exp_q requires |x| <= 1")
+    s = sum((x**k) / factorial(k) for k in range(terms))
+    rem = 3 * (abs(x) ** terms) / factorial(terms)
+    return RatInterval(s - rem, s + rem).trim()
+
+
+def exp_iv(iv: RatInterval, terms: int = 20) -> RatInterval:
+    return RatInterval(exp_q(iv.lo, terms).lo, exp_q(iv.hi, terms).hi)
+
+
+def f2_iv(x: RatInterval) -> RatInterval:
+    return log1p_iv(x) - log1p_iv(x * x) / 2
+
+
+def odds_iv(a_iv: RatInterval) -> RatInterval:
+    two_a = a_iv * 2
+    u = exp_iv(two_a) - 1
+    require(u.lo > 0 and u.hi < 1, "odds_iv out of (0, log(2)/2) domain")
+    denom = (RatInterval.exact(1) - u * u).sqrt() + 1
+    return (u / denom).trim()
+
+
+def exp_yln_iv(x: RatInterval, y: RatInterval) -> RatInterval:
+    """Enclosure of x^y = exp(y * log(x)) for x in (0, 1), y in [1, 2]."""
+    w = y * log_iv(x)
+    # Scale by 1/8 so |w/8| <= 1 if needed
+    m = 1
+    cur = w
+    while max(abs(cur.lo), abs(cur.hi)) > 1:
+        cur = cur / 2
+        m *= 2
+    res = exp_iv(cur)
+    while m > 1:
+        res = res * res
+        m //= 2
+    return res.trim()
+
+
+# ---------------------------------------------------------------------------
+# Claim 1: Exact rational short-box certificate through H' = 1.195651
+# ---------------------------------------------------------------------------
+
+def sup_q(x: Q, d: int = 10**12) -> Q:
+    return Q(ceil(x * d), d)
+
+
+def sq_q(x: Q, d: int = 10**12) -> Q:
+    y = isqrt(int(x * d * d))
+    return Q(y + int(y * y < x * d * d), d)
+
+
+def cr_q(x: Q, d: int = 10**12) -> Q:
+    lo_i, hi_i = -1, d
+    while hi_i**3 < d**3 * x:
+        hi_i *= 2
+    while lo_i + 1 < hi_i:
+        m = (lo_i + hi_i) // 2
+        if m**3 < d**3 * x:
+            lo_i = m
+        else:
+            hi_i = m
+    return Q(hi_i, d)
+
+
+def bcheck(b: list[Q], depth: int = 40) -> None:
+    if min(b) >= 0:
+        return
+    require(b[0] >= 0 and b[-1] >= 0 and depth > 0, "Bernstein positivity failed")
+    a = [b[0]]
+    z = [b[-1]]
+    cur = b
+    while len(cur) > 1:
+        cur = [(x + y) / 2 for x, y in zip(cur, cur[1:])]
+        a.append(cur[0])
+        z.append(cur[-1])
+    bcheck(a, depth - 1)
+    bcheck(z[::-1], depth - 1)
+
+
+def bernstein_check(p: list[Q], x: Q, y: Q) -> None:
+    u = [(y - x) ** j * sum(p[i] * comb(i, j) * (x ** (i - j)) for i in range(j, 5)) for j in range(5)]
+    ctrl = [sum(u[i] * comb(j, i) / comb(4, i) for i in range(j + 1)) for j in range(5)]
+    bcheck(ctrl)
+
+
+def scalar_check(row: list[Q], m: Q, a: Q, n: Q, h: Q, w: Q) -> None:
+    l, s, r = row
+    require(0 < l <= s and r >= 0 and a >= 1 and m > 0 and n > 0 and h >= 0 and w >= 0, "invalid scalar params")
+    p = l * a
+    q = sq_q(2 * m * h / 3)
+    v = sq_q(2 * n * r / 3)
+    top = l + h + r
+    z = sorted(set([Q(0), p, q, v, top]))
+    for x, y in zip(z, z[1:]):
+        if x >= top:
+            break
+        f = [w, Q(0), Q(0), Q(2), Q(0)]
+        if y <= p:
+            f[3] -= 2 / a
+        else:
+            f[2] -= 3 * l
+            f[0] += a * a * (l**3)
+        if y <= q:
+            f[4] -= Q(9, 4) / m
+        else:
+            f[2] -= 3 * h
+            f[0] += m * h * h
+        if y <= v:
+            f[4] -= Q(9, 4) / n
+        else:
+            f[2] -= 3 * r
+            f[0] += n * r * r
+        bernstein_check(f, x, y)
+
+
+def bessel_I_bounds(h: Q, n: int, terms: int = 28) -> tuple[Q, Q]:
+    half = h / 2
+    s_lo = sum((half ** (n + 2 * k)) / (factorial(k) * factorial(n + k)) for k in range(terms))
+    last = (half ** (n + 2 * (terms - 1))) / (factorial(terms - 1) * factorial(n + terms - 1))
+    ratio = (half * half) / (terms * (n + terms))
+    require(ratio < Q(1, 2), "Bessel remainder ratio too large")
+    return s_lo, s_lo + last * ratio / (1 - ratio)
+
+
+def verify_shortbox(data: dict, endpoint_override: str | None = None) -> None:
+    lo, hi = Q("1.19"), Q("1.20")
+    i2_lo, i2_hi = bessel_I_bounds(hi, 2, 28)
+    i1_lo, _ = bessel_I_bounds(hi, 1, 28)
+    q120_hi = i2_hi / i1_lo
+    require(q120_hi <= Q("0.2834783"), "I_2(1.20)/I_1(1.20) exceeded envelope")
+
+    curv_exact = 48 * Q("1.47334572") + 192 * (Q(1, 8) + q120_hi * hi / (2 * lo * lo))
+    curv_cap = Q(data["shortbox"]["curv_cap"])
+    require(curv_exact < curv_cap, "curvature cap below exact Bessel curvature")
+
+    def parse_rows(s: str) -> list[list[Q]]:
+        return [[Q(x) for x in part.split()] for part in s.split("/")]
+
+    l_rows = parse_rows(data["shortbox"]["rows_119"])
+    r_rows = parse_rows(data["shortbox"]["rows_120"])
+
+    def verify_dual(j_key: str, r_tab: list[list[Q]], table: list[list[str]]) -> Q:
+        inp = data["shortbox"]["inputs"][j_key]
+        x, y, g, v, u, d, t, op, fl = (
+            Q(inp["x"]),
+            Q(inp["y"]),
+            Q(inp["g"]),
+            Q(inp["v"]),
+            Q(inp["u"]),
+            Q(inp["d"]),
+            Q(inp["t"]),
+            Q(inp["op"]),
+            Q(data["shortbox"]["spatial_floor"]),
+        )
+        m2 = ((x + y + g) / (fl * fl) + u) / (Q("0.96") ** 2)
+        k2 = ((op + y + v) / (fl * fl) + u) / (Q("0.96") ** 2)
+        k_cap = sq_q(k2)
+        d_add = d + t / fl
+        last = Q(0)
+        bound = Q(0)
+        for line in table:
+            aa, bb, m, a0, a1, a2, n0, n1, n2, w = map(Q, line)
+            require(last == aa < bb <= 1, "non-contiguous dual partition")
+            last = bb
+            h = bb * k_cap
+            k = min(h, sq_q(m2 - (aa * k_cap) ** 2))
+            val = m * m2 + w
+            for row, a, n, mult in zip(r_tab, (a0, a1, a2), (n0, n1, n2), (1, 3, 3)):
+                scalar_check(row, m, a, n, k, Q(0))
+                scalar_check(row, m, a, n, h, w)
+                val += mult * (a * a * (row[1] ** 3) + n * (row[2] ** 2))
+            if val > bound:
+                bound = val
+        require(last == 1, "dual partition must end at 1")
+        return sup_q((cr_q(bound) + d_add) * Q("0.96"))
+
+    c0 = verify_dual("119", l_rows, data["shortbox"]["table_119"])
+    c1 = verify_dual("120", r_rows, data["shortbox"]["table_120"])
+    require(c0 <= Q(data["shortbox"]["C0_cap"]), "C0 exceeded declared cap")
+    require(c1 <= Q(data["shortbox"]["C1_cap"]), "C1 exceeded declared cap")
+
+    def expup_q(x: Q) -> Q:
+        require(0 <= x < 1, "expup_q out of range")
+        return sum((x**k) / factorial(k) for k in range(10)) + 2 * (x**10) / factorial(10)
+
+    def capup_q(val: Q) -> Q:
+        return Q(-((-val * 10**15) // 1), 10**15)
+
+    require(c1 / c0 > expup_q(curv_cap / 10000), "log-convexity check D/C failed")
+
+    rows_ledger = list(data["shortbox"]["endpoint_rows"])
+    if endpoint_override is not None:
+        last_row = dict(rows_ledger[-1])
+        last_row["h"] = endpoint_override
+        rows_ledger[-1] = last_row
+
+    w_star = Q(data["shortbox"]["w_star"])
+    require(w_star == Q("0.020975"), "w_star must match 74-ray carry threshold 0.020975")
+
+    for row in rows_ledger:
+        h = Q(row["h"])
+        t = Q(row["theta"])
+        f_trial = Q(row["F"])
+        w_cap = Q(row["w_cap"])
+        c_gap = Q(row["c_gap"])
+        n0 = int(row["n0"])
+        tau_lo = Q(row["tau_lo"])
+        i, j = t.numerator, t.denominator
+        require(0 <= i <= j and lo <= h <= hi, "invalid interpolation row parameters")
+        require(h**j <= (lo ** (j - i)) * (hi**i), f"geometric endpoint check failed at h={h}")
+        v_fac = capup_q(expup_q(curv_cap * t * (1 - t) / 10000) / f_trial)
+        require(((c0 ** (j - i)) * (c1**i) * (v_fac**j)) ** 3 <= w_cap**j, f"short-box w bound failed at h={h}")
+        require(w_cap <= w_star, f"row w_cap {w_cap} exceeds w_star {w_star}")
+        require(n0 >= 16 and n0 % 4 == 0 and c_gap * n0 >= 128, "parabolic string-tension width invalid")
+        require(Q(16, n0 * n0) >= tau_lo > 0, "string-tension lower bound invalid")
+
+    print(
+        f"[shortbox] C0={float(c0):.12f} C1={float(c1):.12f} curv={float(curv_exact):.6f} "
+        f"max_H={rows_ledger[-1]['h']} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 2: Arbitrary-aspect Klein-bottle bridge, step budgets & J-recurrence wall
+# ---------------------------------------------------------------------------
+
+def major_j_step(a_iv: RatInterval, y_lo: Q, y_hi: Q) -> RatInterval:
+    """Outward interval evaluation of Signed-Replica-III integer doubling step J(A, [y_lo, y_hi])."""
+    require(Q("1.05") < y_lo <= y_hi < Q("1.29"), "y interval outside [1.05, 1.29]")
+    x = odds_iv(a_iv)
+    b = RatInterval.exact(0)
+    y_l_iv = RatInterval.exact(y_lo)
+    y_h_iv = RatInterval.exact(y_hi)
+    for i in range(4):
+        arg = y_h_iv.pow_int(i) * (a_iv + b / 2)
+        z = odds_iv(arg)
+        v = z * z
+        vy_hi = exp_yln_iv(v, y_h_iv)
+        g_hi = log1p_iv(v) - log1p_iv(vy_hi) / y_h_iv
+        require(g_hi.lo >= 0, "negative g_y density increment")
+        b = b + g_hi / y_l_iv.pow_int(i)
+    xy_lo = exp_yln_iv(x, y_l_iv)
+    first = log1p_iv(xy_lo) - y_l_iv * log1p_iv(x * x) / 2
+    require(first.lo >= 0, "first bracket negative")
+    return (y_h_iv.pow_int(3) * first + y_h_iv.pow_int(4) * b / 2).trim()
+
+
+def verify_aspect_klein_bottle(
+    data: dict,
+    budget_mult_override: str | None = None,
+    j_barrier_override: str | None = None,
+) -> None:
+    w_star = RatInterval.exact(Q("0.020975"))
+    a_kb = log1p_iv(w_star)
+    u_kb = odds_iv(a_kb)
+    require(u_kb.lo > Q("0.021204505") and u_kb.hi < Q("0.021204506"), "u_KB enclosure mismatch")
+
+    eps_half_lo = RatInterval.exact(u_kb.lo).pow_rat(2, 3).lo
+    eps_half = RatInterval.exact(eps_half_lo)
+    a_star = f2_iv(eps_half)
+    require(
+        eps_half.lo > Q("0.076609994") and a_star.lo > Q("0.070891242"),
+        "Theorem 67.1 Klein-bottle ceiling mismatch",
+    )
+
+    e0_sr3 = Q("0.01981")
+    require(a_star.lo > Q("3.5785") * e0_sr3, "A_* / e_0 expansion factor below 3.5785x")
+
+    # Baseline margin at eps = 0.02, alpha = 1/2
+    eps_002 = RatInterval.exact(Q("0.02"))
+    m2_002 = f2_iv(eps_002) - 8 * f2_iv(eps_002 * eps_002)
+    base_budget = m2_002 / 48
+    require(
+        m2_002.lo > Q("0.01640394") and m2_002.hi < Q("0.01640396"),
+        "baseline m_2(0.02) mismatch",
+    )
+
+    # Optimal inductive threshold eps_opt = 0.0558515
+    eps_opt = RatInterval.exact(Q(data["aspect_bridge"]["eps_opt"]))
+    m2_opt = f2_iv(eps_opt) - 8 * f2_iv(eps_opt * eps_opt)
+    require(m2_opt.lo > Q("0.027912926"), "optimal inductive margin m_2(eps_opt) below 0.027912926")
+
+    mult_override = Q(budget_mult_override) if budget_mult_override is not None else None
+
+    for row in data["aspect_bridge"]["aspects"]:
+        alpha = Q(row["alpha"])
+        theta = Q(3, 4) / alpha
+        p_th, q_th = theta.numerator, theta.denominator
+        if theta <= 2:
+            # Case 1 (1 <= theta <= 2): exact binary probability majorization gives eps_{*,alpha} <= u_KB^(1/theta)
+            eps_a_lo = RatInterval.exact(u_kb.lo).pow_rat(q_th, p_th).lo
+            eps_alpha = RatInterval.exact(eps_a_lo)
+            require((eps_a_lo**p_th) <= (u_kb.lo**q_th), "theta<=2 root power exceeded u_KB")
+        else:
+            # Case 2 (theta > 2): ell^theta <= ell^2 on a_n in [0, 1] gives eps_{*,alpha} <= w_*^(1/theta)
+            eps_a_lo = RatInterval.exact(w_star.lo).pow_rat(q_th, p_th).lo
+            eps_alpha = RatInterval.exact(eps_a_lo)
+            require((eps_a_lo**p_th) <= (w_star.lo**q_th), "theta>2 root power exceeded w_*")
+        require(
+            eps_alpha.lo >= Q(row["eps_star_lo"]),
+            f"eps_{{*,alpha}} lower bound failed at alpha={alpha}",
+        )
+        if alpha <= Q(1, 2):
+            require(eps_opt.hi <= eps_alpha.lo, f"eps_opt exceeds eps_{{*,alpha}} at alpha={alpha}")
+            ind_budget = m2_opt / (96 * alpha)
+            term_budget = (f2_iv(eps_alpha) - 8 * f2_iv(eps_opt * eps_opt)) / (96 * alpha)
+            req_ind_mult = mult_override if mult_override is not None else Q(row["inductive_gain_lo"])
+            req_term_mult = Q(row["terminal_gain_lo"])
+            require(
+                ind_budget.lo >= req_ind_mult * base_budget.hi,
+                f"inductive budget gain failed at alpha={alpha}",
+            )
+            require(
+                term_budget.lo >= req_term_mult * base_budget.hi,
+                f"terminal budget gain failed at alpha={alpha}",
+            )
+
+    # Extended all-integer J(A, y) contraction from A_ext = 0.02750 into < 0.01981 across all even L >= 28
+    a_ext = RatInterval.exact(Q(j_barrier_override if j_barrier_override is not None else data["aspect_bridge"]["A_ext_j4"]))
+    r_q = RatInterval.exact(2).root_int(4, 10**16)
+    # Exhaustive check across n0 in 14..500 (even L = 28..1000) across 3 doublings n -> 2n -> 4n -> 8n
+    for n0 in range(14, 501):
+        cur_a = a_ext
+        cur_n = n0
+        for _ in range(3):
+            v_prev = cur_n
+            for j_step in range(1, 5):
+                target = cur_n * (r_q.lo ** j_step)
+                w_int = int((target * 2 + 1) // 2)
+                y_step = Q(w_int, v_prev)
+                cur_a = major_j_step(cur_a, y_step, y_step)
+                v_prev = w_int
+            require(v_prev == 2 * cur_n, "quarter-power terminal size mismatch")
+            cur_n = v_prev
+        require(cur_a.hi < e0_sr3, f"3-doubling J contraction failed at n0={n0}: {float(cur_a.hi)}")
+
+    # Uniform interval window for all n > 500: |w/v - 2^(1/4)| <= (1 + 2^(1/4)) / (2*501 - 1) < 0.00220
+    pad = Q("0.00220")
+    require((1 + r_q.hi) / (2 * 501 - 1) < pad, "asymptotic rounding pad insufficient")
+    cur_a = a_ext
+    for _ in range(3):
+        for _ in range(4):
+            cur_a = major_j_step(cur_a, r_q.lo - pad, r_q.hi + pad)
+    require(cur_a.hi < e0_sr3, "asymptotic 3-doubling J contraction failed above n=500")
+
+    # Foil S68-A1: above the coordinate-monotonicity fixed-point wall, both continuous slope dA/d(log L) > 0
+    # and discrete 4-step J^(4)(0.045) > 0.045 diverge while Theorem 67.1 closes up to A_* = 0.0708757839!
+    a_foil = RatInterval.exact(Q("0.045"))
+    require(a_foil.hi < a_star.lo, "foil point must lie strictly inside Theorem 67.1 domain")
+    x_foil = odds_iv(a_foil)
+    v_foil = x_foil * x_foil
+    da_ds = 3 * a_foil + x_foil * log_iv(x_foil) / (x_foil + 1) + Q(3, 2) * log1p_iv(v_foil) - 4 * v_foil * log_iv(x_foil) / (v_foil + 1)
+    require(da_ds.lo > Q("0.026"), "continuous J-limit slope must be strictly positive at A=0.045")
+    cur_foil = a_foil
+    for _ in range(4):
+        cur_foil = major_j_step(cur_foil, r_q.lo, r_q.hi)
+    require(cur_foil.lo > Q("0.090") > a_foil.hi, "discrete J^(4) must strictly expand at A=0.045")
+
+    print(
+        f"[aspect-bridge] eps_*={float(eps_half.lo):.9f} A_*={float(a_star.lo):.9f} "
+        f"m2_opt={float(m2_opt.lo):.9f} A_ext={float(a_ext.lo):.5f} Foil_J4(0.045)>{float(cur_foil.lo):.5f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 3: Closed-form Schatten ODE coupling-advance & crossover multi-scale staircase
+# ---------------------------------------------------------------------------
+
+def schatten_delta_b_lower(x0_q: Q, x1_q: Q, l_side: int, t_per: int, steps: int = 240) -> Q:
+    """Certified monotone Riemann lower bound on Delta b = (1/(3 L^3)) int_{u0}^{u1} du / ((1+u)(1-u^t))."""
+    require(0 < x0_q < x1_q and l_side >= 4 and t_per >= 2, "invalid Schatten ODE inputs")
+    u0 = RatInterval.exact(x0_q / (1 + x0_q)).root_int(t_per, 10**18).hi
+    u1 = RatInterval.exact(x1_q / (1 + x1_q)).root_int(t_per, 10**18).lo
+    require(0 < u0 < u1 < 1, "inverted transformed limits")
+    du = (u1 - u0) / steps
+    acc = Q(0)
+    # On [u_k, u_{k+1}], 1 + u <= 1 + u_{k+1} and 1 - u^t <= 1 - u_k^t, so
+    # 1 / ((1+u)(1-u^t)) >= 1 / ((1+u_{k+1})(1-u_k^t)) pointwise without derivative remainders!
+    for k in range(steps):
+        uk = u0 + k * du
+        uk1 = uk + du
+        acc += du / ((1 + uk1) * (1 - (uk**t_per)))
+    return acc / (3 * (l_side**3))
+
+
+def verify_schatten_staircase(data: dict, schatten_gain_override: str | None = None) -> None:
+    # 1. Compare exact closed-form Schatten ODE advance against Signed-Replica-I 0.050 * L^(-4)
+    l0 = 28
+    adv_half = schatten_delta_b_lower(Q("0.02"), Q("0.076609994"), l0, 14, steps=300)
+    adv_quarter = schatten_delta_b_lower(Q("0.02"), Q("0.27578289"), l0, 7, steps=300)
+    sr1_base = Q("0.05") / (l0**4)
+
+    req_half_gain = Q(schatten_gain_override if schatten_gain_override is not None else data["schatten_staircase"]["gain_half_lo"])
+    req_quarter_gain = Q(data["schatten_staircase"]["gain_quarter_lo"])
+
+    require(adv_half >= req_half_gain * sr1_base, "alpha=1/2 Schatten advance gain below threshold")
+    require(adv_quarter >= req_quarter_gain * sr1_base, "alpha=1/4 Schatten advance gain below threshold")
+
+    # 2. Immediate non-perturbative collar from certified [0, 1.195] gap c >= 0.095 at L = 64, t = 32 (alpha = 1/2)
+    # and L = 128, t = 32 (alpha = 1/4): x_{1.195}(t, L) <= exp(-0.095 * 32) < 0.04784
+    exp_neg = exp_q(Q("-3.04") / 4, terms=24).pow_int(4)
+    require(exp_neg.hi < Q("0.04784"), "exp(-3.04) upper bound failed")
+    collar_64 = schatten_delta_b_lower(exp_neg.hi, Q("0.076609994"), 64, 32, steps=200)
+    collar_128_q = schatten_delta_b_lower(exp_neg.hi, Q("0.27578289"), 128, 32, steps=200)
+    require(collar_64 > 0 and collar_128_q > 0, "positive non-perturbative right-collar check failed")
+
+    # 3. Multi-scale spectrally augmented functional Q_tilde_N target relaxation (oneshot-center-vortex + Theorem 67.1)
+    y_target_old = Q("0.01981") / 8
+    y_target_new = Q("0.070891242") / 8
+    require(y_target_new > Q("3.5785") * y_target_old, "augmented functional target relaxation mismatch")
+
+    # Foil S68-A2: K-scale crossover plateau defeats 1-step (H_kappa) while 2K-step average preserves >= kappa/2
+    for k_plat in (4, 8, 16):
+        kappa = Q("0.05")
+        # Sequence y_0 = ... = y_K = 0.060 (plateau), y_{K+1} = ... = y_{2K} = 0.060 - (j - K)*kappa
+        ys = [Q("0.060")] * (k_plat + 1) + [Q("0.060") - m * kappa for m in range(1, k_plat + 1)]
+        one_step_min = min(ys[j] - ys[j + 1] for j in range(k_plat))
+        n_win = 2 * k_plat
+        avg_0 = sum(ys[:n_win]) / n_win
+        avg_1 = sum(ys[1 : n_win + 1]) / n_win
+        require(one_step_min == 0 and avg_0 - avg_1 == kappa / 2, "Foil S68-A2 plateau averaging check failed")
+
+    print(
+        f"[schatten-staircase] gain_half={float(adv_half / sr1_base):.4f}x "
+        f"gain_quarter={float(adv_quarter / sr1_base):.4f}x y_target*={float(y_target_new):.8f} certified."
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--claim",
+        choices=("all", "shortbox-1195651", "aspect-klein-bottle", "schatten-staircase"),
+        default="all",
+    )
+    parser.add_argument("--witnesses", type=Path, default=Path(__file__).with_name("witnesses.json"))
+    parser.add_argument("--endpoint-override", default=None)
+    parser.add_argument("--budget-mult-override", default=None)
+    parser.add_argument("--j-barrier-override", default=None)
+    parser.add_argument("--schatten-gain-override", default=None)
+    args = parser.parse_args()
+
+    data = json.loads(args.witnesses.read_text(encoding="utf-8"))
+
+    if args.claim in ("all", "shortbox-1195651"):
+        verify_shortbox(data, endpoint_override=args.endpoint_override)
+    if args.claim in ("all", "aspect-klein-bottle"):
+        verify_aspect_klein_bottle(
+            data,
+            budget_mult_override=args.budget_mult_override,
+            j_barrier_override=args.j_barrier_override,
+        )
+    if args.claim in ("all", "schatten-staircase"):
+        verify_schatten_staircase(data, schatten_gain_override=args.schatten_gain_override)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

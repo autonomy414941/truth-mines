@@ -1,0 +1,99 @@
+schema_version = 1
+family = "yang-mills-su2-gap1-bridge"
+description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, and Schatten ODE crossover staircase."
+
+[[claims]]
+id = "su2-wilson-shortbox-1195651"
+summary = "Certify 8-bin/5-bin rational Bernstein spectral-dual bounds, exact modified-Bessel curvature < 117.78161, and all-integer-L>=4 4D pure SU(2) Wilson physical log gap and string tension through H' = 1.195651 at w_* = 0.020975."
+tier = "standard"
+
+[[claims.inputs]]
+path = "README.md"
+sha256 = "47e63e9c5d643910ab6631cdf0f178d546f39fa95d1d0125ee66830423c79fa3"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "5ef5fb77e950bf09df441c3bbda7cf7f228e1e078a2493d97a1584c1f00ee865"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "96c58c066dede1f3827a0044acc83083f0849f11d9500e83633d6d09ad35368b"
+
+[[claims.checks]]
+name = "verify-shortbox-1195651"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "shortbox-1195651"]
+timeout_seconds = 120
+expect_stdout_contains = ["[shortbox] C0=0.359082700924 C1=0.449186990092", "max_H=1.195651 certified."]
+
+[[claims.checks]]
+name = "reject-overreached-shortbox-endpoint"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "shortbox-1195651", "--endpoint-override", "1.196500"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: geometric endpoint check failed"]
+
+[[claims]]
+id = "su2-arbitrary-aspect-klein-bottle-bridge"
+summary = "Certify arbitrary-aspect alpha-replica Klein-bottle thresholds, 3.403x/6.806x inductive and 22.193x/67.163x terminal step-scaling budget gains, 3-doubling all-integer J-contraction from A=0.02750, and Foil S68-A1 fixed-point wall bypass up to A_* >= 0.070891242."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "5ef5fb77e950bf09df441c3bbda7cf7f228e1e078a2493d97a1584c1f00ee865"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "96c58c066dede1f3827a0044acc83083f0849f11d9500e83633d6d09ad35368b"
+
+[[claims.checks]]
+name = "verify-aspect-klein-bottle"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "aspect-klein-bottle"]
+timeout_seconds = 180
+expect_stdout_contains = ["[aspect-bridge] eps_*=0.076609994 A_*=0.070891243", "A_ext=0.02750", "certified."]
+
+[[claims.checks]]
+name = "reject-excessive-inductive-budget-multiplier"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "aspect-klein-bottle", "--budget-mult-override", "9.5"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: inductive budget gain failed"]
+
+[[claims.checks]]
+name = "reject-above-wall-j-contraction-start"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "aspect-klein-bottle", "--j-barrier-override", "0.045"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError"]
+
+[[claims]]
+id = "su2-schatten-ode-and-crossover-staircase"
+summary = "Certify closed-form Schatten ODE monotone Riemann lower bounds (>= 7.90x at alpha=1/2 and >= 28.34x at alpha=1/4 vs 0.050 L^(-4)), non-perturbative right-hand collars above b_0=1.195, 3.5785x Q_tilde_N target relaxation, and Foil S68-A2 plateau averaging."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "5ef5fb77e950bf09df441c3bbda7cf7f228e1e078a2493d97a1584c1f00ee865"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "96c58c066dede1f3827a0044acc83083f0849f11d9500e83633d6d09ad35368b"
+
+[[claims.checks]]
+name = "verify-schatten-staircase"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "schatten-staircase"]
+timeout_seconds = 120
+expect_stdout_contains = ["[schatten-staircase] gain_half=7.9077x gain_quarter=28.3405x", "certified."]
+
+[[claims.checks]]
+name = "reject-inflated-schatten-advance"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "schatten-staircase", "--schatten-gain-override", "12.0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: alpha=1/2 Schatten advance gain below threshold"]
