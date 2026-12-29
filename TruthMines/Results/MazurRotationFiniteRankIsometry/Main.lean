@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import TruthMines.Results.MazurRotationFiniteRankIsometry.ConvexTransitive
 
@@ -31,6 +32,7 @@ vector contains the ball of radius `δ`
 @[expose] public section
 
 open Metric
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.MazurRotationFiniteRankIsometry
 

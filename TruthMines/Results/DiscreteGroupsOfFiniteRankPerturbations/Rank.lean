@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpace
 
 /-!
@@ -13,7 +14,7 @@ is subadditive. If the ranges of `g - 1` and `h - 1` meet only in `0` and `h ≠
 @[expose] public section
 
 open Module Set
-open TruthMines.Results.MazurRotationFiniteRankIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

@@ -3,13 +3,14 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.LinearAlgebra.PID
-public import TruthMines.Results.MazurRotationFiniteRankIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 
 /-!
 # Averaging over isometries in finite dimensions
 
-* `exists_fixed_mem_closure_convexHull`: the closed convex hull of a bounded subset of a
-  finite-dimensional normed space contains a point fixed by every isometry preserving the subset.
+* `exists_fixed_mem_closure_convexHull`: the closed convex hull of a bounded nonempty subset of a
+  finite-dimensional normed space contains a common fixed point for every linear isometry mapping
+  the subset into itself.
 * `exists_euclidean_model`: Auerbach's theorem in the form of a linear isomorphism onto Euclidean
   space that turns isometries into orthogonal maps.
 * `exists_finrank_le_two_mul_finrank_range`: a semigroup of isometries without nonzero fixed vectors
@@ -18,9 +19,9 @@ public import TruthMines.Results.MazurRotationFiniteRankIsometry.InvariantForm
 
 @[expose] public section
 
-open Module Set TruthMines.Results.MazurRotationFiniteRankIsometry
+open Module Set
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 /-- A positive definite symmetric bilinear form on a finite-dimensional space is the square of the
 Euclidean norm in suitable coordinates. -/
@@ -28,18 +29,7 @@ theorem exists_euclidean_coordinates {V : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hs : ∀ x y, B x y = B y x)
     (hp : ∀ x, x ≠ 0 → 0 < B x x) :
     ∃ φ : V ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (finrank ℝ V)), ∀ x, ‖φ x‖ ^ 2 = B x x := by
-  let c : InnerProductSpace.Core ℝ V :=
-    { inner := fun x y => B x y
-      conj_inner_symm := fun x y => by simp [hs x y]
-      re_inner_nonneg := fun x => by
-        rcases eq_or_ne x 0 with rfl | hx
-        · simp
-        · simpa using (hp x hx).le
-      add_left := fun x y z => by simp
-      smul_left := fun x y r => by simp
-      definite := fun x hx => by
-        by_contra h
-        exact (hp x h).ne' hx }
+  let c := innerProductCoreOfBilinForm B hs hp
   let _ : NormedAddCommGroup V := c.toNormedAddCommGroup
   let _ : InnerProductSpace ℝ V := InnerProductSpace.ofCore c.toCore
   let b := stdOrthonormalBasis ℝ V
@@ -121,18 +111,14 @@ theorem trace_le_mul_finrank_range {n : ℕ}
         exact h3
     _ = C * finrank ℝ A.range := by simp [mul_comm]
 
-/-- Left multiplication by an isometry is an isometry of the space of operators. -/
-noncomputable def leftMulIsometry {M : Type*} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    (h : M ≃ₗᵢ[ℝ] M) : (M →L[ℝ] M) ≃ₗᵢ[ℝ] (M →L[ℝ] M) where
-  toFun A := (h : M →L[ℝ] M).comp A
-  invFun A := (h.symm : M →L[ℝ] M).comp A
-  map_add' A A' := by ext; simp
-  map_smul' c A := by ext; simp
-  left_inv A := by ext; simp
-  right_inv A := by ext; simp
-  norm_map' A := by
-    change ‖(h.toLinearIsometry.toContinuousLinearMap).comp A‖ = ‖A‖
-    exact LinearIsometry.norm_toContinuousLinearMap_comp h.toLinearIsometry
+/-- Postcomposition by a surjective linear isometry, with its actual inverse. -/
+private noncomputable def leftMulIsometry {M : Type*} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    (h : M ≃ₗᵢ[ℝ] M) : (M →L[ℝ] M) ≃ₗᵢ[ℝ] (M →L[ℝ] M) :=
+  let f : (M →L[ℝ] M) →ₗᵢ[ℝ] (M →L[ℝ] M) := h.toLinearIsometry.postcomp
+  let g : (M →L[ℝ] M) →ₗᵢ[ℝ] (M →L[ℝ] M) := h.symm.toLinearIsometry.postcomp
+  LinearIsometryEquiv.ofLinearIsometry f g
+    (by ext A x; change h (h.symm (A x)) = A x; exact h.apply_symm_apply _)
+    (by ext A x; change h.symm (h (A x)) = A x; exact h.symm_apply_apply _)
 
 /-- A nonempty family of isometries of a finite-dimensional space that is closed under
 multiplication and has no common nonzero fixed vector contains an isometry `g` such that the rank of
@@ -199,4 +185,4 @@ theorem exists_finrank_le_two_mul_finrank_range {M : Type*} [NormedAddCommGroup 
     exact_mod_cast h5
   omega
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

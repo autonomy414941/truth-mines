@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MazurRotationFiniteRankIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 
 /-!
 # The adjoint algebra of the finite-rank isometries
@@ -20,6 +20,7 @@ existence of a self-adjoint idempotent `e` for which every self-adjoint element 
 @[expose] public section
 
 open Module
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.MazurRotationFiniteRankIsometry
 
@@ -38,10 +39,6 @@ theorem toOp_inv_mul (g : E ≃ₗᵢ[ℝ] E) : toOp g⁻¹ * toOp g = 1 := by
 
 theorem toOp_mul_inv (g : E ≃ₗᵢ[ℝ] E) : toOp g * toOp g⁻¹ = 1 := by
   rw [← map_mul, mul_inv_cancel, map_one]
-
-/-- `g` is a finite-rank isometry: `g - 1` takes values in a finite-dimensional subspace. -/
-def IsFiniteRankIsometry (g : E ≃ₗᵢ[ℝ] E) : Prop :=
-  ∃ M : Submodule ℝ E, FiniteDimensional ℝ M ∧ ∀ x, g x - x ∈ M
 
 section PairsOn
 

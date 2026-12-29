@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.ConvergentSequences
 
 /-!
@@ -20,7 +21,7 @@ corresponding elements. Hence the finite sums of the operators `s n - 1` have no
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Results.MazurRotationFiniteRankIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

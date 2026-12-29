@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.BoundedSums
 
@@ -22,7 +23,7 @@ large.
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Results.MazurRotationFiniteRankIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
 namespace TruthMines.Results.NearlyTrivialGroupActions

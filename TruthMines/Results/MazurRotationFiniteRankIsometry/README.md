@@ -89,7 +89,7 @@ space is not known to have a nontrivial finite-rank isometry.
 Write $G$ for the group of surjective linear isometries.
 
 1. **An adjoint on finite-rank operators**
-   ([InvariantForm.lean](InvariantForm.lean), [AdjointPairs.lean](AdjointPairs.lean)).
+   ([InvariantForm.lean](../../Core/Analysis/FiniteDimensionalIsometry/InvariantForm.lean), [AdjointPairs.lean](AdjointPairs.lean)).
    Auerbach's theorem gives every finite-dimensional space $M$ an invariant
    inner product that is comparable to the norm with constants depending only on
    $\dim M$. Applied to subspaces containing the ranges involved, it shows that
