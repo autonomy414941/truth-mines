@@ -1,0 +1,670 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={What a transverse wave can change at a singular endpoint},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+What a transverse wave can change\\[3pt] at a singular endpoint\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A restriction on signed variations of arbitrary finite order\par}
+\bigskip
+
+\noindent
+Consider waves from a ball strictly inside the initial
+footprint of a past set. Let them leave that set through a
+fixed smooth cap of its null boundary. Can one deduce a
+uniformly large first variation of a quantity at the inner end
+from the large shear excited on the cap?
+
+We prove a restriction valid even when the end is singular.
+For a pure transversely escaping packet, every intrinsic
+first nonzero variation of fixed finite order, under very
+weak regularity of this variation in the smooth topology, is
+smaller than every inverse power of the frequency.
+One version requires only pointwise boundedness of
+finite-cut variations on a set of second category.
+The alternative is unboundedness on a residual set of
+directions. We also realize packets by exact vacuum changes
+supported in the prescribed initial ball. They have unit
+shear energy at first order, and any fixed finite number of
+linear conditions on their coefficients can be imposed.
+The result gives a limitation of the high-frequency argument
+in Sections 94--96 of \cite{sectors}. It leaves open
+singular responses without the stated regularity, waves
+retained in the past set and lower frequency perturbations.
+
+\section{Variations seen from the inner end}
+
+Let $(M,g)$ be a smooth maximal globally hyperbolic vacuum
+development of complete smooth asymptotically flat data
+$d$ on $X$ in dimension $3+1$. Let $Y$ be a later level of
+a smooth Cauchy temporal function with $X$ also a level.
+Consider
+\[
+ P=I^-(q)\quad\text{or}\quad P=I^-(c),\qquad F=P\cap Y ,
+\]
+where $q$ is to the future of $Y$ or $c$ is a future timelike
+curve with a final portion above $Y$. The curve may have no
+endpoint in $M$. Fix a relatively compact smooth correction
+domain $D\Subset Y\setminus\overline F$ with zero KID space.
+A KID is an element of the kernel of the adjoint linearized
+vacuum constraint operator. Finite disjoint unions of such
+domains work as well.
+
+Take a compact set $K\subset X$ large enough to contain
+the past influence of $\overline D$ on $X$ with a margin,
+as well as the initial supports under consideration. In the
+notation $\mathcal C$ for the vacuum constraints define
+\[
+      V=\{v\in C^\infty_K(X;\operatorname{Sym}^2\oplus
+                  \operatorname{Sym}^2): D\mathcal C_d v=0\}.
+\]
+Here the tensors are covariant spatial tensors. $V$ has
+its ordinary smooth topology with support in $K$, a Fr\'echet
+space. This is the topology induced by the all-order weighted
+seminorms on these compact changes. We use an increasing
+family of $C^j$ seminorms $p_j$. The statements apply
+also after restricting $V$ to the simultaneous kernel $W$
+of any fixed finite list of continuous linear forms. The
+empty list is allowed.
+
+Let $E\subset V$ be the linear space of changes induced on
+$X$ by evolving smooth linearized vacuum data with support
+in $\overline D$ on $Y$ backwards in linearized wave gauge.
+Allow the free lapse and shift variations in that gauge with
+the same support. Enlarge $K$ once for the common slab.
+When using nonlinear observations it suffices to take
+the subspace with support compactly inside a slightly larger
+KID-free domain still disjoint from $\overline F$. We can
+always arrange this by an exterior enlargement in the setup,
+or use nested domains with the smaller one for the corrections.
+Indeed a KID on a connected enlargement vanishing on an open
+set vanishes everywhere by Killing transport.
+
+Every finite set of these directions is jointly realizable by
+exact vacuum changes on $Y$ with support in the enlarged
+exterior domain. Correct the constraints there using the
+supported inverse of \cite{CD,P}. The correction has zero
+differential on linearized solutions. Finite-time stability
+and backward evolution produce the corresponding changes on
+$X$, agreeing off a compact set with the old data and with
+the required tangents. The data on $F$ remain exactly the
+same. Local maximality on $D(F)$ identifies the marked
+portion of $P$ above $Y$ in the two developments, including
+the pasts there of points of the marked final segment.
+For details see \cite[Lemma 1]{Mantle}.
+The assertion is local to that later geometry. There is no
+claim that a marked endpoint remains globally earliest or
+that an arrival time measured from $X$ stays fixed.
+
+Call a sequence $v_\lambda\in W$ \emph{transversely escaping}
+in the following precise sense. Here $\lambda\to\infty$ can
+be discrete. On the slab there are linearized solutions in
+wave gauge with induced variations $v_\lambda$ on $X$ and
+common compact spatial support on the Cauchy levels. At
+each fixed finite order their Cauchy norms on $X,Y$ grow
+at most polynomially in $\lambda$. On $Y$, outside a fixed
+compact subset of $D$, the Cauchy data of the metric
+variations are $O(\lambda^{-\infty})$ in $C^\infty$, meaning
+$O_{m,A}(\lambda^{-A})$ for every fixed $m,A$ in $C^m$.
+This is a finite-slab test. Section~\ref{packets} supplies
+such waves with prescribed transverse directions, including
+rays with conjugate points. The restriction concerns the
+full perturbation. Adding a low-frequency wave of polynomial
+size elsewhere need not pass this test.
+
+\begin{thm}\label{main}
+Fix $j\ge1$. Let $\{T_i:i\in I\}$ be any family of continuous
+homogeneous real polynomials of degree $j$ on $W$, with
+\begin{equation}\label{van}
+             T_i|_{E\cap W}=0 .
+\end{equation}
+A homogeneous polynomial here is the diagonal of a symmetric
+$j$-linear form. Either
+\begin{enumerate}
+ \item on every transversely escaping family
+ \[
+           \sup_i |T_i(v_\lambda)|=O(\lambda^{-\infty}),
+ \]
+ \item or $\sup_i |T_i(v)|=\infty$ on a residual set in $W$.
+\end{enumerate}
+In fact the first conclusion holds whenever the family is
+pointwise bounded on a set of second category in $W$. For a
+single $T$ it suffices that $T$ be Borel measurable and that
+its restriction to each finite-dimensional subspace be a
+homogeneous polynomial of the indicated degree.
+\end{thm}
+
+The same argument works for vector and function values tested
+by any uniformly included family of scalar dual evaluations.
+No smooth bound on the future of $Y$ occurs in this theorem.
+
+\subsection{Approximation by changes with the interior fixed}
+
+The key fact is that
+\begin{equation}\label{approx}
+       v_\lambda=e_\lambda+O(\lambda^{-\infty})
+         \text{ in } C^\infty_K,\qquad e_\lambda\in E\cap W .
+\end{equation}
+First work without the finitely many scalar conditions. Cut
+the induced data on $Y$ off to the exterior domain, keeping
+them near the given compact subset. The linearized constraint
+error is supported on the transition and rapidly decreasing
+at every fixed order. Use a fixed KID-free buffer inside the
+exterior domain containing the cutoff support with a margin.
+For a compactly supported seed $a$ in this margin, the linear
+constraint correction $R(a)$ obeys
+\begin{equation}\label{correst}
+     \|R(a)\|_{C^m}\le C_m\|D\mathcal C\,a\|_{C^{b(m)}} ,
+                  \qquad D\mathcal C\,(a+R(a))=0 .
+\end{equation}
+These are the localized inverse estimates in \cite[Section 4]{P},
+from the exponentially weighted inverse \cite{CD}. The source
+weight on a fixed smaller compact set costs a fixed constant.
+One may use a single inverse at a sufficient base order and
+elliptic regularity, or for each desired output order use
+the corresponding finite-order estimate. In the latter case
+a diagonal choice gives the sequence in \eqref{approx}.
+The correction is smooth and flat at the buffer boundary.
+
+Cut off also the four freely specifiable normal metric data
+in wave gauge. Recover the normal derivatives from the second
+form and the four gauge equations. These first-order operations
+preserve rapid errors. The linearized constraints give propagation
+of the gauge. Solving back to $X$ thus produces an element
+$e'_\lambda\in E$ differing from $v_\lambda$ by a rapid error,
+by linear wave stability on the finite slab.
+
+Let $L$ denote the map to the finite list of scalar conditions.
+The vectors $L(e'_\lambda)$ are rapidly decreasing since
+$L(v_\lambda)=0$. On the finite-dimensional image $L(E)$ take
+a linear right inverse into the span of finitely many fixed
+members of $E$. Subtracting the lift of $L(e'_\lambda)$ gives
+\eqref{approx}. This last step uses continuity in the
+ordinary smooth topology. Section~\ref{packets} distinguishes
+extra coefficient restrictions imposed directly in a seed
+space.
+
+\subsection{Uniformity all the way to the end}
+
+Write $T_i(v)=B_i(v,\ldots,v)$, $B_i$ symmetric multilinear.
+If $\{v:\sup_i|T_i(v)|<\infty\}$ is nonmeagre, one closed
+set $\{v:\sup_i|T_i(v)|\le n\}$ has nonempty interior.
+There is a translate of a ball $p_m(v)<a$ contained in it.
+Taking $j$ finite differences there gives
+\[
+        \sup_i |B_i(v_1,\ldots,v_j)|
+                         \le C\prod_{k=1}^j p_m(v_k).
+\]
+Indeed the differences with increments of size less than
+$a/(2j)$ at the centre yield $j!B_i$ and are bounded by
+$2^j n$. Rescale. Applying this estimate after a telescoping
+subtraction and using \eqref{approx} proves the first assertion
+of Theorem~\ref{main}. The crucial feature is one finite
+order $m$ independent of the cut, its radius, and the test.
+If the set is meagre the second assertion holds. The two
+outcomes need not be exclusive.
+
+For a single Borel function as in the theorem use real
+polarization. This gives a multilinear form in view of the
+finite-dimensional hypotheses, separately Borel by the
+polarization formula. Each Borel linear functional on a
+Fr\'echet space is continuous. Indeed one of its closed-interval
+preimages for intervals $[-n,n]$ is nonmeagre with the Baire
+property. Its difference set contains a neighbourhood of zero,
+on which the functional is bounded. A separately continuous
+multilinear form on Fr\'echet spaces is jointly continuous.
+For instance, induct in the last $j-1$ entries. The sets of
+first entries where a bound by $n\prod_{k>1}p_n(v_k)$ holds
+for all other entries are closed and cover $W$. Take differences
+within one of nonempty interior and rescale. This completes the
+proof.
+
+\section{Consequences for a trapping argument}\label{apply}
+
+\subsection{A genuine terminal observable}
+
+Suppose a scalar assignment $\mathcal A$ to nearby vacuum data
+is constant on changes made on $Y$ strictly outside the later
+footprint as above. The marked terminal geometry can be used
+in this assertion. Suppose on smooth vacuum paths tangent to
+$v\in W$ there is a first nonzero term
+\[
+          \mathcal A(d_s)-\mathcal A(d)
+                       =s^j T(v)+o(|s|^j).
+\]
+Require the coefficient to depend only on $v$, including
+for exterior paths whose tangent is in $W$. It suffices to
+have this independence on the paths used to define the
+coefficient and on those exterior paths. Suppose $T$ is
+Borel with polynomial restrictions as in Theorem~\ref{main}.
+This includes ordinary first differentials, and leading
+Taylor coefficients at critical data when lower differentials
+vanish. It gives \eqref{van} by exact exterior variation.
+Consequently for a unit transverse packet
+\begin{equation}\label{jet}
+                              T(v_\lambda)=O(\lambda^{-\infty}).
+\end{equation}
+A possible difference of support between the exterior paths
+on $X$ and the prescribed incident packet causes no defect
+in this conclusion. The polynomial must be defined on the
+common tangent space as stated.
+
+At quadratic order the distinction between a critical and a
+noncritical observable is essential. A path acceleration can
+contribute through the first derivative. For example even if
+the first derivative kills the entire incident beam, adding
+$s^2$ times a seed detected by it changes the quadratic
+coefficient. The conclusion for a Hessian at a critical point
+does not discard any such acceleration term in a noncritical
+problem. A hypothesis on an intrinsic terminal quantity
+also needs checking for a construction tied to the early
+surface $X$, such as arrival time from a fixed set on $X$.
+
+\subsection{Finite cuts with no differentiable limiting map}
+
+One can instead take $T_i$ to be first variations of genuine
+finite observations on the marked late geometry. Examples
+include pointwise or integrated optical quantities on fixed
+inner cuts with their normalization prescribed in the later
+domain. At each fixed index these are continuous linear
+functionals by ordinary finite-slab stability and smooth
+dependence, provided the cuts are regular and their
+construction has that dependence. Variations localized to
+$D$ vanish there, so \eqref{van} holds. The observations
+may include arbitrary specified rescalings. No derivative
+of the limiting observation is required.
+
+Here is a useful sufficient condition for the bounded branch
+of the theorem. Consider a sequence of real observations
+$A_i$ and $t_i\downarrow0$, normalized so that
+$0\le A_i(d)\le C t_i$. Suppose on a nonmeagre set of
+directions $v\in W$ both signs of the path satisfy
+\[
+ 0\le A_i(d_{\pm t_i})=
+            A_i(d)\pm t_i T_i(v)+O_v(t_i)
+\]
+for all sufficiently large $i$ depending on $v$.
+Then $|T_i(v)|$ is bounded on that set, even with no
+uniformity of the error in $v$. The conclusion is rapid
+decay for all escaping packets uniformly in $i$.
+One may use a one-sided lower bound $-C_v t_i$ as well.
+Under a little-oh remainder and $A_i(d)=o(t_i)$ the
+derivatives actually tend to zero on each of these
+directions. Analogous tests work for higher homogeneous
+terms if one has the two required bounds on their values.
+
+For example, on an achronal spherical cut with positive
+past expansion the boundary spinor energy
+\[
+       \int_S \frac{4|D_\zeta\phi|^2}{\theta_L}
+                       -\theta_N|\phi|^2
+\]
+with area measure understood is nonnegative by \cite{Spin}.
+One can apply the criterion at the shrinking cut scales where
+the central value is comparable to the tested variation scale,
+whenever the perturbed cuts and remainder estimates hold.
+If a proposed uniform linear cap effect instead survives at
+these scales, \emph{the set of directions enjoying the two
+bounds must be meagre}. In particular estimates on all fixed
+smooth directions with constants depending on the direction
+would already be too strong. This gives a way of testing
+singular perturbation arguments without interchanging a
+frequency limit and a limit towards an endpoint.
+
+\subsection{An exterior-invariant quantity of arbitrary sign}
+
+Even without positivity one can apply the same principle
+to any family of normalized linearized readings on regular
+proxy cones. A bound on the readings for each fixed smooth
+perturbation in a nonmeagre set suffices for the rapid
+estimate. A claimed frequency-uniform positive lower bound
+at \emph{some} inner scale for each frequency would violate
+it. In the other branch the normalized readings are unbounded
+for generic directions in $W$. This is a statement about
+linearized quantities. It has no automatic implication for
+nonlinear trapping or for generic vacuum inextendibility.
+
+\section{Exact incident data and a cap of unit energy}\label{packets}
+
+Here we give a large class of waves to which the restriction
+applies, and a direct check of a proposed source term in
+\cite[Sections 94.3, 96.2]{sectors}. Work on a smooth compact
+piece of $\partial P$ between $X$ and $Y$ with a smooth
+generator tube reaching a regular cut on $Y$. Choose a
+future affine tangent $L$ and parallel orthonormal screen
+frames modulo $L$. The intersection with $Y$ fixes the
+angular labels and final frame and affine normalization.
+In a varied spacetime use the cut in the fixed slab gauge,
+its corresponding null normals and parallel transport
+backwards. Use smooth frame identifications and the same
+affine labels. This is a finite observation, well defined
+on a smaller cap for sufficiently small changes. It does
+not assume that a globally selected singularity continues
+to have that optical surface.
+
+Choose a future null ray transverse to the sheet at an
+interior point $p$ of the cap, reaching a compact part of
+$D$ on $Y$. The prior part meets $X$ inside $P$ by a
+timelike shortcut with a later portion of a sheet generator.
+Use a small open ball $U\Subset P\cap X$ containing that
+footprint. Assume that the initial correction domain in $U$
+containing a small neighbourhood of this footprint is
+KID-free. Assume also the exterior buffer conditions of
+Section 1. A sufficiently small cap and a short later
+interval allow a compact family of nearby choices with
+strict margins. We work with any fixed finite list of such
+rays, crossing at distinct points and meeting the observed
+sheet up to $Y$ only there. Distinct nearby points can
+be used even when a single ball $U$ is prescribed.
+
+\begin{thm}\label{unit}
+For any fixed finite rank $m$ as above there are smooth
+linearized data $v_{\lambda,1},\ldots,v_{\lambda,m}$, jointly
+realized by smooth vacuum changes supported in $U$ on $X$,
+with the following properties.
+\begin{enumerate}
+ \item The data are transversely escaping in the sense of
+ Section 1. Any bounded combination has the prescribed
+ polynomial growth and rapid error estimates.
+ \item Let $B$ be the trace-free part of the null second
+ form in the parallel screen and $\delta B$ its variation
+ on the marked cap. The $m$ responses are orthonormal in
+ $L^2$ on the cap for a fixed smooth positive measure.
+ \item For any smooth weight $a(s,x)$ on the cap, the
+ generator integrals
+ \begin{equation}\label{signed}
+       \int a(s,x):\delta B(s,x)\dd s
+                  =O(\lambda^{-\infty})
+ \end{equation}
+ in every fixed angular norm, provided the endpoints of
+ integration miss the packet centres by a fixed margin.
+ In particular this holds for the signed pairing with the
+ background shear, even before angular integration.
+ Here $s$ denotes the affine parameter.
+\end{enumerate}
+Given fewer than $m$ homogeneous linear scalar conditions
+one may take a unit vector of coefficients satisfying them,
+retaining all assertions with unit response in part 2.
+This applies to linear conditions on the seeds as well.
+\end{thm}
+
+\begin{proof}
+Use the constrained wave-gauge construction of
+\cite[Section 3]{Mantle} and \cite[Section 5]{P}, this time
+correcting the initial data on $X$ itself. We recall the
+details affecting the order and the support. At the
+crossing normalize the null covector $k$ by $k(L)=-1$,
+and choose nonzero real trace-free screen polarization $H$
+on the plane perpendicular to both null directions,
+annihilating the null pair. Before the final normalization
+take the linear metric variation
+\begin{equation}\label{wave}
+       \lambda^{-1}\Im
+       \left(e^{i\lambda\psi}
+               \sum_{j=0}^J \lambda^{-j} H_j\right)
+\end{equation}
+up to a smooth tube cutoff and a rapidly small remainder
+at the desired orders. The phase is zero along the ray,
+$d\psi(p)=k$, $H_0(p)=H$, and $\Im\psi$ bounds below a
+positive multiple of squared spatial distance to the ray
+on the slices. Use the trace reversal for the reduced
+linearized Einstein system. In vacuum its divergence
+intertwines this system with the vector wave equation.
+The complex null eikonal is solved in Taylor series along
+the ray using the positive complex Lagrangian graph for its
+Hessian. This graph remains a graph through any conjugate
+points since its symplectic Hermitian form stays positive.
+The successive amplitude transports and the algebraic
+divergence constraints at the starting section give the
+wave and gauge residuals to arbitrary negative powers at
+any fixed finite order. The required leading transverse
+polarization is possible by parallel transport up to a
+nonzero scalar. See \cite{Mantle,P} for the equations.
+We can use a sequence with all estimates simultaneously:
+take successive orders of truncation with the same earlier
+jets and choose each next frequency large enough for the
+first $n$ error estimates at step $n$. Equivalently use a
+smooth realization of the formal jets followed by asymptotic
+summation of the amplitudes. For the diagonal construction
+keep the leading Taylor coefficients fixed and use the
+Gaussian estimate on higher Taylor remainders. Each fixed
+derivative costs at most a fixed power of frequency.
+
+The tube meets $X$ strictly inside the correction domain
+in $U$. By Gauss--Codazzi the induced data have linearized
+constraint defect of arbitrarily high accuracy. Correct the
+seeds on $X$ by \eqref{correst}, and fix the wave gauge with
+the same free normal components as \eqref{wave}. Slab estimates
+give the same accuracy everywhere on the finite slab for
+the resulting exact linear solutions. In particular these
+are transversely escaping because the tube on $Y$ is strictly
+inside $D$. The same supported nonlinear inverse applied to
+the affine seed family gives the exact vacuum paths, with
+the computed differentials. Smallness can depend on the
+frequency. All the changes are supported inside $U$,
+including the nonlinear corrections. Completeness and the
+all-order asymptotic requirements are preserved.
+
+We verify the entire shear profile, since pointwise rank
+would not suffice here. The affine tangent, position and
+parallel frame solve ordinary differential equations on
+the generator segments. Their linearizations, together
+with the optical Riccati equation for the full second form
+$Q$,
+\[
+         (\delta Q)'+Q\delta Q+\delta Q Q=-\delta\mathcal R,
+       \qquad \mathcal R_{ab}=g(R(E_a,L)L,E_b),
+\]
+give one linear inhomogeneous system with smooth coefficients
+on the fixed segments. The sources involve the metric
+variation through first order for the geodesic and frame
+equations and through second order for the curvature.
+The final values on the cut are rapidly small. Contributions
+of the varying evaluation point and frame multiplying
+background derivatives are part of the coefficient matrix.
+
+On the sheet in a small neighbourhood of $p$ the complex
+phase in \eqref{wave} has $|\partial_s\psi|\ge c>0$ and
+$\Im\psi\ge c|(s,x)-(s_p,x_p)|^2$ by transversality.
+Off this neighbourhood the errors are rapid. The leading
+direct curvature source at $p$ in $\delta\mathcal R$ is
+$\lambda\Im(e^{i\lambda\psi}k(L)^2 H/2)$, in the sense of
+its amplitude. This follows in normal coordinates from
+$-\partial_L^2(\delta g)_{ab}/2$ since the other principal
+contractions vanish there. Use variation of constants from
+the later cut and integrate by parts in the source variable
+with $(i\lambda\partial_s\psi)^{-1}\partial_s$.
+The upper boundary is rapidly small. The lower boundary
+of the curvature integral gives
+\[
+   \delta B=\Im\left(e^{i\lambda\psi}
+           (C_0+\lambda^{-1}C_1+\cdots)\right)
+               +O(\lambda^{-\infty}),\qquad
+   C_0(p)=i k(L) H/2 .
+\]
+This is an asymptotic expansion through any fixed order,
+with later terms of the displayed form. Indeed the propagator
+is smooth in both variables and the identity on the
+diagonal. Each integration by parts costs an inverse
+frequency, including for the remaining integral, which
+begins with at most one power of frequency. Additional
+angular or longitudinal derivatives can be paid for by
+performing more integrations. In particular the smooth
+tails generated by varying the optical surface before the
+crossing are rapidly small. Integrating the resulting
+expansion over a whole crossing gives \eqref{signed} by
+the same nonstationary phase calculation. The argument
+works also with smooth variable endpoints away from the
+centres.
+
+In the three-dimensional sheet the squared $L^2$ norm is
+asymptotic to $c_p\lambda^{-3/2}$ with $c_p>0$. Scale
+coordinates by $\sqrt\lambda$ about the crossing and use
+Gaussian domination on the nonoscillatory half of the
+square. The other half is rapidly small by the same
+integration by parts with phase $2\psi$. Different crossings
+have rapidly decreasing mutual pairings by spatial
+separation. Thus multiplication by $\lambda^{3/4}$ and a
+uniformly bounded matrix with bounded inverse give the
+prescribed orthonormalization. Neither operation affects
+the rapid bounds. A linear system with fewer equations
+than coefficients has a unit solution, proving the last
+assertion.
+\end{proof}
+
+\subsection{Seed topologies and the order of quantifiers}
+
+There are two distinct uses of a Hilbert space in such a
+construction. Suppose the freely chosen seeds in the
+initial ball must belong to some linear class dense at
+every finite order on smaller compact supports. For
+example compactly supported Gevrey functions of order two
+in a fixed coordinate ball have this property by convolution
+with Gevrey mollifiers, leaving a margin to the boundary.
+Replace each seed in the proof by a member of this class
+to arbitrarily high finite accuracy and use \eqref{correst}.
+Along the diagonal sequence the changes are rapidly small
+in every fixed smooth norm, and the exact finite-slab
+observations change by rapid errors. If a fixed finite
+number of scalar conditions on these raw seeds is imposed
+in a Hilbert norm, even discontinuous for the smooth
+topology, impose them in the coefficient space after
+approximation. This changes no estimates on normalized
+combinations. Existence of the corresponding Hilbert class
+and correction chart at the chosen background has to be
+checked in an application.
+
+In contrast, boundedness of an end response only on a
+stronger Hilbert space does not imply its boundedness on
+a nonmeagre set in $V$. The theorem uses the latter
+condition, or its version on $W$ with \emph{smooth-topology
+continuous} defining equations. The direct signed estimate
+\eqref{signed} does not require any differentiability at the
+end or any Baire assumption.
+
+\section{What the estimates exclude}
+
+Consider the proposed strategy of selecting a large
+frequency after fixing a quadratic lower support for
+an earliest-time functional. The two competing coefficients
+are a first-order decrease attributed to focusing and a
+clock error. For example if the asserted upper bound for
+the clock error is $C|s|/\lambda+O_\lambda(s^2)$, a
+frequency-independent positive coefficient of $|s|$ for
+focusing would suffice to beat this bound. But on a
+fixed smooth cap the signed pairing of a smooth background
+with the incident variation is rapidly small, despite unit
+quadratic incoming energy and arbitrarily many available
+polarizations on distinct rays. This applies to the
+linear cross term used in Section 94.3 of \cite{sectors}.
+Killing a finite number of linear functionals, or
+choosing the more favourable sign of $s$, cannot supply
+the missing lower bound.
+
+Theorem~\ref{main} gives the same conclusion for a broad
+class of \emph{inner} responses even with arbitrarily large
+amplification constants allowed separately at each cut.
+The restriction is to a first nonzero regular response,
+or a family obeying the stated boundedness condition.
+It also covers a change in the order of the leading variation
+when the earlier derivatives vanish. In particular no
+polynomial lower bound in frequency for such a signed
+coefficient follows from these transversely escaping packets.
+This leaves several real possibilities. The clock error
+itself might be proved still smaller. A chosen perturbation
+might contain a part retained inside the later footprint.
+A nonlinear singular response could evade every finite-order
+test above. A moving marked cone could depend on the early
+geometry by a rule not determined by the protected region.
+Each would require its own argument. A scalar lower support
+does not estimate the metric at a shrinking cap, and no
+claim of stability of a singularity follows here.
+
+\paragraph{Checks.}
+The companion script tests the scale of the optical energy
+and the signed integrals on a model crossing with a moving
+optical system. It also checks the finite-difference
+polarization argument and a family on which each fixed
+observation is regular but the uniform boundedness hypothesis
+fails. The checks are independent of the analytic proofs.
+
+\begin{thebibliography}{5}
+\raggedright
+\bibitem{CD} P.~T.~Chru\'sciel and E.~Delay,
+\emph{On mapping properties of the general relativistic constraints
+operator in weighted function spaces, with applications},
+\href{https://arxiv.org/abs/gr-qc/0301073}{arXiv:gr-qc/0301073}.
+\bibitem{P} Companion draft \emph{Limits of exterior perturbations in
+strong cosmic censorship}, \texttt{Research/CompactPast/analysis.tex}.
+\bibitem{Mantle} Companion draft on cap shear and vertex
+compensation, \texttt{mantle.tex}, commit \texttt{0ee956021}.
+\bibitem{Spin} Companion draft \emph{A one-sided bound on
+achronal spheres}, \texttt{spin.tex}.
+\bibitem{sectors} Shared research notes on general asymptotically
+flat Cauchy horizon instability sectors, parts II and III,
+Sections 94--96.
+\end{thebibliography}
+\end{document}
