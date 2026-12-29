@@ -48,7 +48,7 @@ theorem Rep.uniform_near (h : Rep P s f) (hP : P.lo<P.hi) {ε : ℝ} (hε : 0<ε
   filter_upwards [hf',hnear] with x hx hw
   intro z hz
   let e := eval (s:=s+5) (by omega) P.chart (angle z)
-  let τ : Parametric.Window := ⟨(z 1-P.lo)/(P.hi-P.lo),
+  let τ : unitInterval := ⟨(z 1-P.lo)/(P.hi-P.lo),
     div_nonneg (sub_nonneg.mpr hz.1.1.1.le) (sub_nonneg.mpr hP.le),
     (div_le_one (sub_pos.mpr hP)).mpr (by linarith [hz.1.1.2])⟩
   have ht : P.lo+(P.hi-P.lo)*(τ:ℝ)=z 1 := by

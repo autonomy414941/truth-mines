@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.SubextremalKerrHorizonGluing.TransportPaths
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CompactPaths
+public import TruthMines.Core.Analysis.ODE.VolterraResolvent
 
 /-!
 # Smooth dependence on parameters, initial time and terminal time
@@ -13,6 +14,8 @@ open Filter Set Topology
 open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Parametric
+
+open TruthMines.Core.Analysis.ODE.Volterra (Path source source_smooth)
 
 variable {X Y : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
@@ -31,7 +34,7 @@ def sample (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F) : X × ℝ → Pa
   paths (along_smooth ha hF).continuous
 
 omit [CompleteSpace Y] in
-lemma sample_apply (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F) (x : X) (t : ℝ) (s : Window) :
+lemma sample_apply (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F) (x : X) (t : ℝ) (s : unitInterval) :
     sample ha hF (x,t) s = (t-a x) • F (x,(t-a x)*s.val + a x) := rfl
 
 def trajectory (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
@@ -40,7 +43,7 @@ def trajectory (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
 
 def flow (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
     (hF : ContDiff ℝ ∞ F) (y : X → Y) (q : X × ℝ) : Y :=
-  trajectory ha hA hF y q last
+  trajectory ha hA hF y q (1 : unitInterval)
 
 lemma sample_smooth (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ (sample ha hF) :=
@@ -65,6 +68,6 @@ lemma trajectory_smooth (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
 theorem flow_smooth (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
     (hF : ContDiff ℝ ∞ F) (hy : ContDiff ℝ ∞ y) :
     ContDiff ℝ ∞ (flow ha hA hF y) := by
-  exact (evaluate (F := Y) last).contDiff.comp (trajectory_smooth ha hA hF hy)
+  exact (evaluate (F := Y) (1 : unitInterval)).contDiff.comp (trajectory_smooth ha hA hF hy)
 
 end TruthMines.SubextremalKerrHorizonGluing.Parametric
