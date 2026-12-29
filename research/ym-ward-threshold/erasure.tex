@@ -1,0 +1,1273 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={The cost of erasing two directions in the Wilson measure}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily OBSERVING THE WILSON MEASURE}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE IV}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}The cost of erasing two directions\\[3pt] in the Wilson measure\par}
+\vspace{1.2em}
+\noindent
+We consider an unmodified four-dimensional $\SU(2)$ Wilson random
+field at large inverse coupling $b$. Suppose only the adjoints of
+the links in two coordinate directions are observed. How accurately
+can one predict a link in a missing direction, up to its center
+sign? We obtain matching orders for the minimum mean squared
+error. Even the whole array of observed links leaves error of order
+$(\log b)/b$. Two finite patches suffice for the upper bound. With
+three coordinate directions observed the order becomes $1/b$.
+
+\medskip
+\noindent
+Two ingredients are useful beyond this estimation problem. A
+change of variables in the Gaussian representation of a Wilson
+transfer bond allows the testing current to depend on the Gaussian
+variable itself. The Jacobian cost is quadratic. To compare candidate
+completions, a half rotation cancels the first variation of their
+two midpoints. This allows a linear elliptic estimate in two
+dimensions even though the unknowns are rotations. We also prove
+a simultaneous exceptional-set bound for disjoint patches. The
+estimates concern local errors. They do not give decay of
+correlations in the marginal that remains.
+
+\section{Experiment and result}
+
+Use unit quaternions for $\SU(2)$, Euclidean norm for quaternions
+and Frobenius norm for matrices. A link $U_e$ from $x$ to $y$
+transforms as $g_x U_e g_y^{-1}$. The measure on a periodic
+four-dimensional box has density proportional to
+\[
+                  \exp\Big(b\sum_p \re U_p\Big)
+\]
+relative to the product of probability Haar measures. Here $p$
+ranges over elementary squares, each taken once, and $U_p$ is
+its oriented product. All constants below are independent of the
+volume. Take even periods at least $100\sqrt b$ and $b$ sufficiently
+large. These size assumptions are convenient for the local boxes.
+
+Fix a target link $e$ in direction 1. For a set $I\subset\{2,3,4\}$
+of cardinality $d$, observe the matrices $\Ad U_f$ for $f$
+in the directions of $I$. Write $\mathcal R_I$ for the infimum
+of $\E|\widehat R-\Ad U_e|^2$ over all measurable real $3\times3$
+matrix estimates from these data. The axes at the two ends of
+the target are the given site frames. In particular no hidden
+parallel transport is provided to the estimator.
+
+\begin{theorem}\label{rates}
+There are positive constants $c,C$ such that
+\begin{equation}\label{risk}
+\begin{array}{c|ccc}
+     d & 1 & 2 & 3\\ \hline
+     \mathcal R_I & [2,3] &
+              [c(\log b)/b,\,C(\log b)/b] &
+              [c/b,\,C/b]
+\end{array}
+\end{equation}
+where intervals indicate membership. For $d=2,3$ the upper
+bounds hold for rotation-valued estimates observing just two
+parallel $d$-dimensional patches, through the endpoints of $e$.
+The patches have radius at most $C\sqrt{b/\log b}$ for $d=2$ and
+$C b^{1/3}$ for $d=3$ in the coordinate sup norm. The lower
+bounds for these two cases hold even if the full observed links,
+including their signs, are given.
+\end{theorem}
+
+\begin{theorem}\label{joint}
+For $d=2$ put $(\log b)^2\le s\le b^{1/128}$. There are local
+rotation estimates, using two patches of radius at most
+$C\sqrt b/s^8$ as above, for which
+\begin{equation}\label{failure}
+ \PP\left\{|\widehat R_i-\Ad U_{e_i}|>s^{18}/\sqrt b
+                      \text{ for all }1\le i\le k\right\}
+                             \le \exp(-c k s).
+\end{equation}
+Here the targets have the same direction and observed axes, and
+their neighborhoods of radius $C\sqrt b/s^8$ in all four coordinates
+are pairwise disjoint. Enlarging $C$ covers the supports needed
+in the proof. The estimates in this theorem may depend on $s$.
+\end{theorem}
+
+\paragraph{Relation to previous work.}
+The local high-difference curvature test and the use of likelihood
+scores build on a parallel research argument for three observed
+directions, which gives error $b^{-1/2+\epsilon}$ outside a
+small exceptional set. We give all the estimates used here,
+including the changes for a fixed difference order and for
+the two-dimensional averaging problem. Reflected Gaussian
+convolution is also used in previous work on noisy plane
+observations. Here we need arbitrary vector currents depending
+on a common intermediate variable. Our statements are estimates
+in the finite, positive measure. No continuum construction,
+large-distance approximation or gauge fixing of that measure
+is used.
+
+\section{A plaquette estimate and the lower bounds}
+
+\begin{lemma}\label{tails}
+For $l$ distinct specified elementary squares and $0<u\le2$
+with $bu^2$ sufficiently large,
+\[
+     \PP\{|1-U_p|>u\text{ on every specified square}\}
+                         \le e^{-c l b u^2}.
+\]
+Consequently $\||1-U_p|\|_{L^q}\le C_q b^{-1/2}$ for every
+fixed $q\ge1$.
+\end{lemma}
+\begin{proof}
+At least $l/6$ have the same coordinate plane. Slice in either
+of its directions. In one transfer step the normal links average
+over a relative site gauge, and the crossing faces before that
+average have independent convolution factors $w_b(g)=e^{b\re g}$
+on the tangential links. Write $z_b=\int w_b$. As positive
+convolution operators,
+\[
+                     w_{b/2}\ \le\ (z_{b/2}/z_b)\,w_b .
+\]
+Indeed, on the representation of dimension $j\ge1$ the normalized
+eigenvalue is $I_j(b)/I_1(b)$. This follows by integrating
+$\sin(j\theta)/\sin\theta$ against $(2/\pi)\sin^2\theta\dd\theta$,
+dividing by $jz_b$ and integrating by parts.
+Every successive ratio $I_{\nu+1}/I_\nu$, $\nu\ge1$, is increasing.
+By the integral representation of $b^{-\nu} I_\nu(b)$ it is the
+mean of $u$ under density proportional to
+$e^{bu}(1-u^2)^{\nu-1/2}$ on $[-1,1]$, with derivative equal
+to the positive variance. Also $z_{b/2}/z_b\le C e^{-b/2}$
+for $b\ge2$ by the same elementary integral for $\nu=1$.
+
+The product order survives projection by site gauges, since
+each central convolution commutes with all left and right rotations.
+Place half the tangential weight on each side of every step.
+If a step has $m$ chosen faces, replacing $b$ by $b/2$ there
+thus gives a positive operator bounded above by
+$(z_{b/2}/z_b)^m$ times the original transfer. Apply Schatten
+Hölder around the circle with exponent its period to every
+factor, and use eigenvalue monotonicity. The original transfer
+has the same power trace on every step, giving a bound on
+the modified partition function relative to the original by
+the product of the displayed constants. Operators here have
+bounded continuous kernels on compact spaces and are
+Hilbert--Schmidt. This proves
+\[
+     \E\exp\Big(\frac b4\sum_{\rm chosen}|1-U_p|^2\Big)
+                                \le C^{\#\rm chosen}.
+\]
+Markov's inequality and integration of the one-face tail finish.
+\end{proof}
+
+\paragraph{One observed direction.}
+Even with the full observed links, each line in this direction
+has at least a circle of gauge stabilizers. Start with rotations
+commuting with its holonomy and extend by parallel transport
+around the line. The two target endpoints are on different
+lines. The conditional mean of $\Ad U_e$ has image in the fixed
+axis of the first circle and vanishes on the orthogonal complement
+of the second axis. For a precise equivariance argument average
+a version of the conditional expectation over the compact site
+gauge group, transforming the output back at both endpoints.
+This gives an equivariant version by invariance of the law and
+Fubini. Its operator norm is at most one. The square Frobenius
+norm of this mean is therefore at most one, and the orthogonal
+projection formula gives error at least $3-1=2$. Zero output has
+error 3. If the observed lines are only finite intervals without
+cycles, the full group stabilizes the data at one endpoint and
+the error is exactly 3. A periodic line can retain its holonomy axis.
+
+
+\paragraph{An information inequality.}
+Consider vector fields $B_a$, $1\le a\le3$, acting only on
+unobserved links and leaving the data fixed. At the target let
+their actions be left multiplication by the unit imaginary
+quaternions $e_a$. Write $R=\Ad U_e$, $J_a v=2e_a\times v$,
+and let $S_a$ be their divergences relative to the probability
+measure. For any estimate $\widehat R$ of finite second moment,
+integration by parts with
+$\langle\widehat R-R,J_a R\rangle$ gives
+\[
+ 24=\E\left\langle\widehat R-R,\,
+                \sum_a S_a J_a R-8R\right\rangle .
+\]
+Here $|J_aR|^2=8$, the three tangent matrices are orthogonal,
+and $\sum_a J_a^2=-8\Id$. The argument works conditional on
+the observed links, without differentiating the estimator.
+Consequently
+\begin{equation}\label{information}
+     \E|\widehat R-R|^2
+           \ \ge\ \frac{576}{8\sum_a\E S_a^2+192}.
+\end{equation}
+For rotations of the target alone, the second derivative of
+the log density has absolute value at most $6b$. The fields
+preserve product Haar, so $\E S_a^2=-\E\partial_{B_a} S_a\le6b$.
+This proves the $c/b$ bound even if every other link is supplied.
+
+\paragraph{Two observed directions.}
+Use axes 3 and 4. In their plane through the initial target site,
+taken as 0, set $r=\lfloor b^{1/8}\rfloor$ and
+\[
+ \psi(x)=\left(1-\frac{\log(1+|x|_\infty)}{\log(1+r)}\right)_+ .
+\]
+Its edge energy is at most $C/\log(1+r)$, since there are $O(j+1)$
+crossing edges from the shell at $j$ and each increment is at most
+$1/((j+1)\log(1+r))$. Let $A_x$ be the product on a coordinate
+path from 0 to $x$ in this plane. Choose
+$v_x=\psi(x)\Ad(A_x^{-1}) e_a$ there and $v=0$ elsewhere.
+Transform only the links of directions 1 and 2 by
+$U_{xy}\mapsto\exp(t v_x)U_{xy}\exp(-t v_y)$.
+This preserves conditional Haar exactly. In particular its
+infinitesimal generator satisfies the requirements of
+\eqref{information}. All plaquettes in the $12$ plane retain their scalar
+part, and the $34$ links remain fixed.
+
+Each affected mixed plaquette contains just one edge $xy$ in the
+chosen plane. By starting and orienting the plaquette suitably,
+its varying real part is of the form
+$\re(\exp(t v_x) P\exp(-t v_y'))$ up to a cyclic permutation
+or reversal, with $v_y'=\Ad(U_{xy})v_y$ and $P$ the corresponding
+based product. Its second derivative in absolute value at zero
+is at most
+\[
+                     C(|v_x-v_y'|^2+|1-P|^2).
+\]
+Indeed the scalar contribution is bounded by the squared difference,
+and the other contribution by
+$2|\im P|\,|v_x-v_y'|\,|v_x|$. The loop consisting of the two
+coordinate paths and the joining edge reduces by at most $C r$
+elementary plaquettes, by moving the edge through the later
+coordinate segment. Quaternion multiplication by a unit preserves
+distance. Thus by Lemma~\ref{tails} and the triangle inequality
+in $L^2$,
+\[
+              \E |v_x-v_y'|^2
+              \le 2|\psi(x)-\psi(y)|^2+C r^2/b
+\]
+on the $O(r^2)$ relevant edges. There are at most four mixed
+plaquettes per such edge for this variation. A second integration
+by parts now gives
+\[
+      \E S_a^2\le C\big(b/\log(1+r)+r^4+r^2\big)
+                                 \le C b/\log b .
+\]
+This proves the stronger lower bound. Its logarithm is the cost
+of a point constraint in two dimensions.
+
+\section{A current chosen at a Gaussian midpoint}
+
+We give a reflection estimate for the actual positive Wilson
+law. Write $X,Y$ for all tangential links of two consecutive
+slices, with the second array put into the frame of the first
+by the intervening normal links. They are real vectors of
+quaternion coordinates. In particular, on any one tangential
+edge $xy$, if $w_x$ are the intervening links and $Y^0$ denotes
+the second array in its original frames, then
+\[
+                       Y_{xy}=w_x Y^0_{xy} w_y^{-1}.
+\]
+Adjoin independent standard real Gaussian coordinates $g$ and set
+\[
+                M=(X+Y)/2+g/(2\sqrt b).
+\]
+The noises may be supplied on any needed layers. For a vector
+test $Z$ taking values in a fixed dimension $r_0$, assume
+\begin{equation}\label{curr}
+             u\cdot Z=\langle X-Y,F_u(M)\rangle,\qquad |u|=1 ,
+\end{equation}
+with $F_u$ bounded $C^1$, and with uniform bounds
+$|F_u|\le A$ and $\|F_u'\|_{\HS}\le B$ on the full ambient
+Euclidean space. Assume the norm of $Z$ is invariant under
+common site gauges of both arrays and the corresponding
+orthogonal transformation of $M$.
+
+\begin{lemma}\label{mid}
+For $k$ such tests in the same slicing direction, with disjoint
+edge supports within each layer, and $0<\lambda$ with
+$\lambda B\le b$,
+\begin{equation}\label{mgf}
+ \E\exp\left(\frac\lambda2\sum_i|Z_i|\right)
+ \le C_{r_0}^k
+     \exp\left[k\left(\frac{\lambda^2 A^2}{2b}
+                     +\frac{\lambda^2 B^2}{4 b^2}\right)\right].
+\end{equation}
+In particular the tests may use different layers around the
+circle without any independence assumption on those layers.
+\end{lemma}
+\begin{proof}
+Up to a constant the crossing kernel is
+$W(X,Y)=\exp(-b|X-Y|^2/2)$. In ambient dimension $m$ put
+\[
+ v_X(z)=(2b/\pi)^{m/4}\exp(-b|z-X|^2).
+\]
+Its scalar product with $v_Y$ is $W(X,Y)$ and the normalized
+product is the density of $M$. Let $F=F_u$ and $t=\lambda/(2b)$.
+Each map $z\mapsto z\pm tF(z)$ is a diffeomorphism, by the
+contraction principle and $\|t F'\|_{\rm op}\le1/2$. Write
+$J_\pm=\det(\Id\pm tF')>0$. The two functions
+\[
+     v_X^\pm(z)=\sqrt{J_\pm(z)}\,v_X(z\pm tF(z))
+\]
+give exactly the same scalar products as $v_X$ when both signs
+are the same. For opposite signs the integrand is
+\[
+ v_X^+(z)v_Y^-(z)= v_X(z)v_Y(z)\sqrt{J_+J_-}
+    \exp\left(\lambda\langle X-Y,F(z)\rangle
+                         -\frac{\lambda^2}{2b}|F(z)|^2\right).
+\]
+The Jacobians satisfy
+$\sqrt{J_+J_-}=\det(\Id-t^2(F')^2)^{1/2}\ge
+  \exp(-t^2\|F'\|_{\HS}^2)$.
+For example, expand the logarithm and use
+$|\Tr((tF')^{2l})|\le\|tF'\|_{\HS}^2\,4^{1-l}$.
+This proves the pointwise majorant for $W$ times the conditional
+exponential moment by a cross scalar product, with the indicated
+exponential cost. For disjoint tests in the layer use their
+direct sum. The two square costs add and the operator norm
+condition stays the same.
+
+Average independently in the uniform $u$ for each test.
+The average exponential is at least $C_{r_0}^{-1}
+\exp(\lambda|Z|/2)$ by a spherical cap, and depends only on
+the norm. This averaging is a direct integral for the two
+families of vectors. By common gauge invariance and Gaussian
+invariance, averaging the arrays separately under the two site
+gauge groups on the majorized side is exactly the original
+relative gauge average. On the majorant side average the vectors
+at each endpoint. Multiply the vectors by the tangential half
+weights and restore all constants. The two equal-sign kernels
+both give the ordinary transfer $D$. The nonnegative cross
+kernel represents $V_+^* V_-$ with $V_\pm^* V_\pm=D$.
+If the period is $p$, its Schatten $p$-norm is bounded by
+$\|V_+\|_{2p}\|V_-\|_{2p}=(\Tr D^p)^{1/p}$. Apply the
+pointwise bounds first, then Schatten Hölder around the
+circle and divide by the original partition function.
+\end{proof}
+
+One can use tests with different output dimensions bounded
+by a constant, by padding with zeros. A bound on the derivative
+of a \emph{single current} in this lemma is a Hilbert--Schmidt
+bound over all input coordinates. A bound on just one directional
+derivative would not suffice.
+
+
+\section{Elliptic estimates on a finite patch}
+
+Let $\Lambda$ be a $d$-dimensional cube of $n$ vertices per side,
+$d=2$ or $3$, with free boundary. Set
+\[
+ N=n^d,\qquad T=n^2,\qquad
+      h=\begin{cases}\sqrt{1+\log n}&d=2,\\1&d=3.\end{cases}
+\]
+Use counting norms unless explicitly normalized. For an orthogonal
+transport $O_e$ on each positively oriented edge $e=xy$ of the
+cube, let $D f(e)=f_x-O_e f_y$ and
+\[
+ L=D^*D,\qquad G=(L+T^{-1})^{-1},\qquad H=G/T,\qquad J=GD^*.
+\]
+The letters $D$ and $G$ in this section refer only to this finite
+difference and its resolvent. The dimensions in the fibers are
+bounded absolutely. We also use transports from arbitrary
+quaternions $m_e$ via a smooth cutoff. With
+$\theta=\theta(|m_e|)$ between $0$ and $\pi/2$, zero below
+$1/4$ and $\pi/2$ above $1/2$, use the enlarged difference
+\begin{equation}\label{mask}
+ D_m f(e)=
+ \left(\sin\theta(f_x-\Ad(m_e/|m_e|) f_y),
+                 \ \cos\theta f_x,\ \cos\theta f_y\right).
+\end{equation}
+The first slot is zero near $m_e=0$. The diagonal blocks of
+$L$ are unchanged and the off-diagonal transports now have
+norm at most one. All coordinate derivatives of $D_m$ of any
+fixed order are uniformly bounded locally on the incident
+vertices. Throughout, $D$ may have this enlarged form.
+
+\begin{lemma}\label{ell}
+Uniformly in the transports,
+\begin{align}
+ &\|G\|_{2\to2}\le T,\quad
+   \|H\|_{2\to2}\le1,\quad \|J\|_{2\to2}\le n,\quad
+   \|D J\|_{2\to2}\le1, \label{op}\\
+ &\|G_{x\cdot}\|_2\le C T/\sqrt N,\qquad
+   \|J_{x\cdot}\|_2\le C h,\qquad \max_{xy}|H_{xy}|\le C h^2/T .
+                                                    \label{row}
+\end{align}
+One may use the scalar, nonnegative, identity-transport resolvent
+as an entrywise majorant for $G$. Its normalized version $H$
+has row sums one.
+
+Suppose a variation of the transports or input quaternions
+has speed at most $v$ per edge with the corresponding speed
+of $D$ at most $C v$ in operator norm. Then
+\begin{equation}\label{der}
+ \|(\dot J)_{x\cdot}\|_2\le C n h v,\qquad
+ \|(\dot H)_{x\cdot}\|_2\le C h v,\qquad
+ \|D\dot J+\dot D J\|_{2\to2}\le C n v .
+\end{equation}
+For a fixed scalar row of $J$, the Hilbert--Schmidt norm of its
+derivative in the independent ambient coordinates of
+\eqref{mask} is at most $C n h$. For a row of $DJ$ it is
+at most $Cn$.
+\end{lemma}
+\begin{proof}
+The operator bounds follow by singular value calculus. Put
+$K=\Id-L/(4d)$, $\alpha=4d/(4d+1/T)$. Then
+$G=(\alpha/(4d))\sum_{j\ge0}\alpha^j K^j$.
+The scalar $K$ has holding probability at least $1/2$,
+with extra holding for each missing edge. The scalar walk
+dominates the transported one, step by step, in block operator
+norm. Its transition probabilities are at most
+$C[(1+j)^{-d/2}+N^{-1}]$. To see this use the product of the
+one-dimensional orthonormal cosine vectors
+$\cos(\pi k(x+1/2)/n)$ with $0\le k,x<n$, normalized by
+$1/\sqrt{n}$ for $k=0$ and $\sqrt{2/n}$ otherwise. The eigenvalue
+of $K$ is $1-d^{-1}\sum_i \sin^2(\pi k_i/(2n))$, between zero
+and $\exp(-c|k|^2/n^2)$. Summing the Gaussian proves the bound.
+The series therefore gives $G_{xx}\preceq C h^2\Id$ and
+$(G^2)_{xx}\preceq C n^{4-d}\Id$ (in the latter series the $j$th
+term carries $j+1$). Since $J J^*\preceq G$, these imply
+\eqref{row}. In particular the scalar majorant row in \eqref{row}
+has the same bounds.
+
+Differentiate to obtain
+\begin{equation}\label{jdif}
+ \dot J=G\dot D^*(\Id-DJ)-J\dot D J,\qquad
+ \dot H=-J\dot D H-G\dot D^* DH .
+\end{equation}
+Now use \eqref{op}, \eqref{row}, and $\|DH\|\le 1/n$.
+For the Hilbert--Schmidt assertion take independent random signs
+in every real coordinate of all the quaternions. The expectation
+of the squared output norm of the derivative equals the sum of
+its squared column norms. The speed per edge in this test is
+bounded by a numerical constant, proving the assertion from
+\eqref{der}.
+\end{proof}
+
+\paragraph{Application at a Gaussian midpoint.}
+Let $X,Y$ be as in Lemma~\ref{mid}, restricted to the patch.
+Take a smooth radial multiplier $\chi$ equal to one up to radius
+2 and zero beyond 3. On positive edges set
+\[
+       q_e=\big(\chi(|M_e|)\im((X_e-Y_e)\overline M_e),0,0\big),
+             \qquad u=J_M q .
+\]
+Both $u_x$ and $(D_M u)_e$ transform orthogonally under common
+site gauges. They are linear in the difference $X-Y$ when
+$M$ is held fixed. For a component of $u_x$ its coefficient
+in \eqref{curr} has norm at most $C h$ and derivative
+Hilbert--Schmidt norm at most $C n h$. For a component of
+$(D_M u)_e$ these bounds become $C$ and $C n$. Indeed the
+edgewise matrix multiplying $X-Y$ is bounded with bounded
+derivatives, and Lemma~\ref{ell} applies to the rows. For the
+derivative of the edgewise matrix itself, sum the squares
+weighted by the row on the corresponding edges.
+
+For later use take $n\le c_1\sqrt{b/\log b}$, with $c_1$ a
+sufficiently small positive constant. At any site or edge,
+\begin{equation}\label{gauss-est}
+ \E |u_x|^2\le C h^2/b,\qquad
+ \PP\{|(D_M u)_e|>K_1\sqrt{\log b/b}\}\le b^{-50}.
+\end{equation}
+The expectation includes the added Gaussian. For the first
+bound take $\lambda=\sqrt b/h$ in Lemma~\ref{mid} and integrate
+the exponential tail. For the second take
+$\lambda=\sqrt{b\log b}$. Choose $c_1$ to ensure the derivative
+condition, then take $K_1$ sufficiently large. The same
+tail with an arbitrarily high fixed power holds for the maximum
+of the noise over a patch, by the ordinary Gaussian bound with
+a suitable constant.
+
+\paragraph{Local derivatives of the averaging weights.}
+Some additional bounds are needed when $D$ uses orthogonal
+transports that are functions of the measured links on that
+edge. Assume uniformly bounded first and second left derivatives.
+Let $k_y$ be one component of $H_{xy}$ at fixed $x$, and
+$\partial_i$ one left link derivative including the color index.
+The link underlying $i$ projects to a site $z(i)$ in the patch,
+with bounded multiplicity. For any nonnegative weights
+$w_{iy}\le C(1+|z(i)-y|)^{-10}$, the following bounds hold,
+where the constants may depend on the fixed bound for $w$.
+\begin{align}
+ \sum_{iy}|\partial_i k_y|^2 &\le C\big(h^2/N+n^{4-2d}\big),       \label{strongder}\\
+ \sum_{iy} w_{iy}|\partial_i k_y| &\le C h,                         \label{loc1}\\
+ \sum_{iy} w_{iy}|\partial_B\partial_i k_y|
+                       &\le C v T(1+\log n).                       \label{loc2}
+\end{align}
+Here $B$ is a velocity field of maximum speed $v$ per link,
+and in \eqref{loc2} it acts on the indicated first derivative.
+
+To prove \eqref{strongder} use the second identity in
+\eqref{jdif}. Each $\partial_i D$ has bounded entries on one
+edge and its endpoints. Rows of $H$ and $DH$ have norm
+$O(1/\sqrt N)$, the latter by taking a difference. Sum the
+squares using the two row estimates in \eqref{row}. For
+\eqref{loc1}, use $|H_{zy}|\le C h^2/T$ and
+$|(D H)_{ey}|\le C h/T$, the latter by transposing $J$.
+The resulting bound is
+\[
+       C\left(\frac{h^2}{T}\sqrt{N}\,h+
+                     \frac hT\sum_z |G_{xz}|\right)\le C h .
+\]
+In the first term $|J_{xe}|$ may depend on the links, so when a
+random multiplier is present one should use Cauchy--Schwarz
+in the edge sum there. The second term uses the deterministic
+scalar majorant throughout.
+
+For \eqref{loc2} use the geometric series for $H$. In a path of
+$j$ steps a nonzero first derivative needs a visit to the
+corresponding edge. At a step with $l$ further steps, the
+expected weight relative to the endpoint is at most
+$C((1+l)^{-d/2}+1/N)$ by the scalar walk bound. The second
+derivative costs at most $C v(j+1)$ per marked step, since
+the transport matrices have norm one. Average in $j$ with
+probabilities $(1-\alpha)\alpha^j$. This costs at most
+$C v T(1+\log n+T/N)$, proving \eqref{loc2}. The same estimate
+works if some derivative links are outside the patch, as the
+weight derivative there is zero.
+
+
+\section{A local measurement of relative color}
+
+Fix two different axes $a,c\in I$ and adjacent patches in
+the planes through the endpoints of the target. We first build
+a noisy measurement $P_y$ at each pair of sites $y,y+\hat1$.
+It uses no normal links, even in the three-dimensional case.
+Here $R_y=\Ad U_1(y)$, and the transport on the matrix bundle
+used in $H$ is
+\begin{equation}\label{pairtransport}
+        O_{yz} Q=(\Ad X_{yz}) Q(\Ad Y^0_{yz})^{\T}.
+\end{equation}
+All entries of this transport are observed. Use $m=256$,
+$p=\lceil b^{1/100}\rceil$. In one tangential plane take the
+$m$th forward difference on the line of $ac$ plaquettes in
+direction $a$, with coefficients $2^{-m}(-1)^j\binom mj$.
+Transport each vector
+$(\re U_{ac})\im U_{ac}$ back to the first site by the straight
+path in that line. Write $f_y$ for the resulting sum, and $f_y^+$
+for the sum based at $y+\hat1$. These use only adjoints, since
+$\Ad U-(\Ad U)^\T=4[(\re U)\im U]_\times$.
+
+\begin{prop}\label{color}
+There is a deterministic scalar $c_p$ bounded above and bounded
+away from zero for all sufficiently large $b$, such that
+$P_y=b f_y(f_y^+)^\T/c_p$ satisfies, at every site of a patch,
+\begin{equation}\label{color2}
+        \E |(H(P-R))_x|^2\ \le\ C\left(N^{-1}+h^2/b\right)
+                 \qquad (b^{1/7}\le n\le\sqrt b).
+\end{equation}
+There are two other useful estimates.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+ \item For $b^{1/7}\le n\le b^{1/4}$ the probability that
+ $|(H(P-R))_x|>1/100$ is at most $C b^{-40}$.
+ \item For $d=2$, $(\log b)^2\le s\le b^{1/128}$ and
+ $n=\lfloor\sqrt b/s^8\rfloor$, the probability that
+ $|(H(P-R))_x|>s^{14}/\sqrt b$ at each of $k$ specified
+ centers with disjoint proof neighborhoods is at most $e^{-c k s}$.
+ A neighborhood of radius $C(n+p+m)$ suffices.
+\end{enumerate}
+\end{prop}
+
+\subsection{The scalar and the score identity}
+
+For the scalar calculation use the ordinary cubical differential
+$\mathrm d$ on real cochains of the lifted lattice, its counting
+adjoint $\delta$ and the nonnegative Laplacian
+$\Delta=\mathrm d\delta+\delta\mathrm d$. In each component this
+is the scalar nearest-neighbor Laplacian. Let $C_y$ be the
+two-cochain of signed coefficients above. Define
+\[
+ B_0=\Id-\Delta/16,\qquad
+ A=\delta\left(\frac1{16}\sum_{j=0}^{p-1} B_0^j C_y\right),
+ \qquad c_p=\langle A,\delta C_{y+\hat1}\rangle .
+\]
+In Fourier coordinates put $d_j^2=2-2\cos k_j$. The integral
+for $c_p$ over $[-\pi,\pi]^4$ with normalized measure is
+\[
+ \int\cos k_1\,(d_a^2+d_c^2)(d_a^2/4)^m
+       \frac1{16}\sum_{j=0}^{p-1}
+              \left(1-\frac1{16}\sum_i d_i^2\right)^j
+                               \frac{\dd^4 k}{(2\pi)^4}.
+\]
+Each term is nonnegative after $k_1$ integration by monotonicity
+in $\cos k_1$. For $p\ge2$ the $j=1$ term alone gives
+$c_p\ge4^{-m}\binom{2m}m/128$, using its $d_c^2$ contribution.
+The geometric series also gives a uniform upper bound.
+
+We will use
+\begin{equation}\label{localA}
+ \|B_0^p C_y\|_1\le C_m p^{-m/2},\qquad
+ \sum_e(1+|e-y|)^{40}|A_e|\le C_m .
+\end{equation}
+For the first estimate condition on the coordinate choices of
+the lazy walk $B_0$. One difference in direction $a$ has
+$\ell^1$ norm $O((1+j)^{-1/2})$ after $j$ steps, by the largest
+atom of a one-dimensional centered binomial law and the exponential
+tail for fewer than $j/8$ choices of $a$. Split the walk into
+$m$ nearly equal segments, placing one difference on each.
+This gives the first bound with a constant depending on $m$.
+The support at step $j$ lies within $O_m(1+j)$, giving the second
+bound by summation. The period assumptions allow all these short
+lifts. Constants in this proof may be very large.
+
+Let $\partial_i$ denote left Lie derivatives in the unit
+imaginary quaternion basis on all four-dimensional links,
+including the color in $i$. For a smooth field $B$ write
+\[
+ S(B)=\sum_i(\partial_i B_i+B_i\partial_i\log w),\qquad
+ \partial_B=\sum_i B_i\partial_i,\qquad
+ w=\exp\Big(b\sum_p\re U_p\Big).
+\]
+This is the divergence used in \eqref{information}. Fix an input
+color $u$ of length one at $y$. Transport it to the starting
+site of each link $e$ of $A$ by the ordered coordinate path,
+axis 1 first and axis $a$ next. Multiply by $A_e$ to define
+a left field $L^u$. Its ordinary divergence is zero. The
+path either omits the differentiated link or ends with its
+inverse, giving a right-invariant field at that link.
+
+For two fixed basis colors $u,v$ the required local identity is
+\begin{align}
+  b\,(u\cdot f_y)(v\cdot f_y^+)-c_p\,u\cdot R_y v
+       &= S(B_y)+E_y,\qquad B_y=-(v\cdot f_y^+)L^u,            \label{Slocal}\\
+       \|E_y\|_{L^q}&\le C_q b^{-1/2}\quad(q\ge1\text{ fixed}).\nonumber
+\end{align}
+On a neighborhood where all plaquette chords are at most
+$\rho\ge b^{-1/2}$ with $\rho\le1$ we also have
+\begin{equation}\label{errorpoint}
+  |E_y|\le C(\rho+b\rho^3+b\,p^{-m/2}\rho^2).
+\end{equation}
+Here and below a regular neighborhood includes the elementary
+squares used by the coordinate paths.
+
+We supply details to track the error uniformly as $p$ grows.
+Use the ordered path gauge at the configuration in question,
+so that all the transported axes are constant. A link at
+distance $l$ in this gauge has chord at most a sum of
+$C(1+l)$ plaquette chords by moving its last step through
+the later coordinate segments. This gives an $L^q$ bound
+$C_q(1+l)b^{-1/2}$ and a regular bound $C(1+l)\rho$.
+Write $z_e$ for the imaginary part of each link in this gauge.
+The linear terms of the imaginary plaquette product and of
+the left log derivative divided by $b$ are
+$\mathrm d z$ and $-\delta\mathrm d z$, with errors bounded by
+a constant times the sum of squared link chords in their
+elementary neighborhoods. This follows by multiplying unit
+quaternions and using $1-\re U=|1-U|^2/2$. For the derivative
+one differentiates a product in the fixed frame, then takes its
+real part. No derivative of the path gauge is being added.
+The exact scalar identity
+\[
+  \langle A,\delta\mathrm d z\rangle
+       =\langle(\Id-B_0^p)C_y,\mathrm d z\rangle
+\]
+uses $\mathrm d^2=0$. It is valid on any extension of the
+coordinates beyond the required support. On the support of
+$B_0^p C_y$, $\mathrm d z$ has $L^q$ bound
+$C_q(b^{-1/2}+p^2/b)$ and regular bound $C(\rho+p^2\rho^2)$.
+Equations \eqref{localA} therefore yield
+\[
+ b^{-1}S(L^u)=-u\cdot f_y+\mathcal E_1,\qquad
+ \|\mathcal E_1\|_{L^q}\le C_q(b^{-1}+p^{-m/2}b^{-1/2}),
+ \qquad |\mathcal E_1|\le C(\rho^2+p^{-m/2}\rho)
+\]
+on regular neighborhoods for the last estimate. Here the
+straight $a$ paths at the first base have become trivial.
+At identity links the derivative of $v\cdot f_y^+$ along $L^u$
+is the curl pairing defining $c_p$, with the second base frame
+transported by $U_1(y)$. At actual links the product rule in
+this same fixed gauge gives
+\[
+  \partial_{L^u}(v\cdot f_y^+)=c_p\, u\cdot R_y v+\mathcal E_2,
+       \qquad \|\mathcal E_2\|_{L^q}\le C_q b^{-1/2},\qquad
+                   |\mathcal E_2|\le C\rho
+\]
+for the same regular bound. Indeed this derivative uses just
+the fixed stencil and its paths, with bounded coefficients,
+and at the identity the derivative of a transport multiplying
+a zero plaquette vector vanishes. Returning to the original
+frames is legitimate by equivariance under each fixed gauge.
+The product rule for $S(B_y)$, with
+$\|f_y^+\|_{L^q}\le C_q/\sqrt b$, now gives
+\eqref{Slocal} and \eqref{errorpoint}. The derivative of the
+second factor is responsible for the signal.
+
+
+\subsection{Averaging when the weights use the same links}
+
+For one row component $k_y$ of the averaging kernel of
+\eqref{pairtransport}, set $B=\sum_y k_y B_y$. Suppress the
+finite color indices. The weights cannot be treated as
+independent of the readings. We have exactly
+\begin{equation}\label{Saverage}
+        S(B)=\sum_y k_y S(B_y)+D_0,\qquad
+        D_0=\sum_{i,y}(\partial_i k_y)(B_y)_i .
+\end{equation}
+Use $w_{iy}=C(1+\operatorname{dist}(i,y))^{-20}$ on
+four-dimensional derivative links. Both row and column sums
+are bounded. For the links in $\partial_i k_y$ this weight is
+admissible in \eqref{loc1}--\eqref{loc2}. By \eqref{localA}
+and the definition of the transported axes,
+\begin{equation}\label{By}
+       |(B_y)_i|\le w_{iy}|f_y^+|,\qquad
+       \sum_l |\partial_l(B_y)_i|\le w_{iy},
+\end{equation}
+after changing the constant. Each path differentiation costs
+at most its length times a fixed constant.
+
+We first prove the second-moment estimate. For a field on all
+links the following bound has no volume factor.
+\begin{equation}\label{div2}
+ \E |S(B)|^2
+     \le C\E\left[\sum_{i,l}|\partial_l B_i|^2+
+                                    (1+b)\sum_i |B_i|^2\right].
+\end{equation}
+Indeed apply $-\E\partial_B$ to $S(B)$, commute the differentiating
+field through each scalar divergence, then integrate by parts
+again. The terms are the sum of
+$(\partial_i B_j)(\partial_j B_i)$, a bracket term
+$-B_j[\partial_j,\partial_i] B_i$, and
+$-B_j B_i\partial_j\partial_i\log w$. Only the same link can
+contribute to a bracket and the last matrix has boundedly many
+nonzero entries per row and column, each $O(b)$.
+
+Let $k_y^0$ be the scalar majorant from Lemma~\ref{ell}. Then
+$\sum_y(k_y^0)^2\le C/N$. Weighted Cauchy--Schwarz in
+\eqref{By} and $\E |f_y^+|^2\le C/b$ give
+$\E\sum_i B_i^2\le C/(bN)$. When differentiating $B$ the
+part from differentiating $B_y$ has sum of squared entries at
+most $C/N$ by \eqref{By}. For the remaining part use
+\[
+ \sum_{i,l}\left|\sum_y(\partial_l k_y)(B_y)_i\right|^2
+        \le C\max_y|f_y^+|^2\sum_{l,y}|\partial_l k_y|^2 .
+\]
+The expected maximum squared is $O((1+\log b)/b)$ by
+Lemma~\ref{tails} and a union bound on the fixed stencils.
+By \eqref{strongder} the right side has expectation at most
+$C h^2/b$, including $d=3$ where $n\ge b^{1/7}$.
+This proves the bound needed in \eqref{div2}.
+
+For $D_0$ use \eqref{jdif}. The term containing $J\dot D H$
+is bounded in absolute value by
+\[
+      C(h^2/T) h \left(\sum_y|f_y^+|^2\right)^{1/2}
+\]
+by the row bound for $J$ and Cauchy--Schwarz with the weights
+$w_{iy}$. Its $L^2$ norm is at most $C h/\sqrt b$ for both
+dimensions. For the term containing $G\dot D^* DH$, use the
+scalar majorant for $G$ and the entry bound $C h/T$ for $D H$.
+The triangle inequality in $L^2$ gives the same price. Finally
+the errors $E_y$ in \eqref{Slocal} cost $C/\sqrt b$ after
+averaging with $k_y^0$. As $c_p$ has a uniform positive lower
+bound, this proves \eqref{color2}.
+
+\subsection{Joint tails for the local measurement}
+
+For an integer $l\ge1$ integration by parts with $S(B)^{2l-1}$
+and Hölder give
+\begin{equation}\label{mom}
+      \|S(B)\|_{L^{2l}}^2\le(2l-1)\|\partial_B S(B)\|_{L^l}.
+\end{equation}
+For $k$ fields with disjoint proof neighborhoods, so that the
+derivatives do not act on each other's scores, one likewise has
+\[
+ \E\prod_j |S(B_j)|^{2l}
+       \le (2l-1)^{kl}\E\prod_j|\partial_{B_j} S(B_j)|^l.
+\]
+Apply the $k$ integrations before Hölder. This last inequality
+also holds with the same indicator on both sides for events
+on other, disjoint neighborhoods.
+
+On regular neighborhoods of threshold $\rho$, put
+$\kappa=h^2/T$, $v=C\kappa\rho$. By \eqref{By},
+$\max_i|B_i|\le v$. The ordinary log derivative of one link is
+bounded by $C b\rho$ on regularity, by its incident plaquettes.
+Its first derivatives have total size at most $C b$.
+Using the paths in $L^u$ and the fixed stencils in the product
+rule for $S(B_y)$ gives
+\[
+ |S(B_y)|\le C(1+b\rho^2),\qquad
+             \sum_l|\partial_l S(B_y)|\le C(1+b\rho).
+\]
+For the latter, the derivative of the axis in the score has
+summable path costs by \eqref{localA}. The term in which the
+factor $f_y^+$ has been differentiated twice uses only a
+fixed stencil. Equations \eqref{der}, \eqref{loc1} and
+\eqref{loc2} applied to \eqref{Saverage} now give
+\begin{align}
+ |D_0| &\le C h\rho, \nonumber\\
+ |\partial_B S(B)| &\le C v\left[
+       \sqrt N\, h (1+b\rho^2)+1+b\rho+
+                 T(1+\log n)\rho+h\right].                    \label{derS}
+\end{align}
+The factor $\sqrt N$ uses Cauchy--Schwarz for a row of
+$\dot H$. The last two terms come from differentiating $D_0$.
+All these bounds hold globally with $\rho=2$ as well, without
+any restriction on plaquettes. In particular the last derivative
+is bounded by $C b^{10}$.
+
+For the first tail take $\rho=K\sqrt{\log b/b}$, with $K$ so
+large that irregularity anywhere in the fixed polynomial
+neighborhood has probability at most $b^{-10000}$. Since
+$b^{1/7}\le n\le b^{1/4}$, $\sqrt N\le b^{3/8}$, and
+$T\le b^{1/2}$, \eqref{derS} is at most $C b^{-1/4}$ for
+large $b$. With $l=180$ the same bound holds in $L^l$.
+Apply \eqref{mom} and Markov at a sufficiently small fixed
+threshold. The regular errors \eqref{errorpoint} and $D_0$
+are $o(1)$. This gives the first tail in Proposition~\ref{color}.
+
+For the second tail take $\rho=s/\sqrt b$. The neighborhoods
+contain only polynomially many faces in $b$, and the probability
+of simultaneous irregularity in $j$ disjoint ones is at most
+$\exp(-c j s^2)$ by Lemma~\ref{tails}. Now
+\[
+ h^2\le C s,\quad \kappa\le C s^{17}/b,\quad
+ v\le C s^{18}/b^{3/2},\qquad
+               |\partial_B S(B)|\le C s^{22}/b
+\]
+on regularity, by substitution in \eqref{derS}. With
+$l=\lfloor s\rfloor$ expand the product of the $l$th powers
+using this regular bound plus $(C b^{10})^l$ times each
+irregularity indicator. The exceptional cost absorbs the latter,
+since $s\log b=o(s^2)$. This bounds the joint moment of $k$
+scores by $(C s^{23}/b)^{kl}$. The regular errors in
+\eqref{errorpoint} and $D_0$ are $O(s^3/\sqrt b)$.
+For any specified split into irregularities and large scores in
+the other neighborhoods use the indicator version of
+\eqref{mom}. Alternatively, one of the two kinds of failure
+occurs on at least half of them. Markov at a fixed positive
+multiple of $s^{14}/\sqrt b$ and a union over the split and
+the finitely many matrix components finish the proof of
+Proposition~\ref{color}.
+
+
+\section{Comparing two completions}
+
+We now use a deterministic argument. All computations on
+candidate rotations are local functions of the observed adjoints.
+Choose any unit quaternion lifts of $X_e,Y_e^0$ and of a candidate
+$Q_x\in\SO(3)$ on the patch. Put
+\[
+       Y^Q_{xy}=\pm \operatorname{lift}(Q_x)\,
+                       Y^0_{xy}\,\operatorname{lift}(Q_y)^{-1},
+\]
+with the sign chosen to be closer to $X_{xy}$. A candidate is
+admissible at tolerance $\rho$ if $|X_e-Y^Q_e|\le\rho$ throughout
+the patch. We use $\rho=o(1)$, so the sign is unambiguous there.
+To compute $u(Q)$, sample the Gaussian array at the midpoint
+of $X,Y^Q$ and use $u=J_M q$ of Section 4. This uses a known
+Gaussian integral for any prescribed candidate. Its distribution
+is independent of the lifts, since simultaneous sign changes
+of $X_e,Y^Q_e,M_e$ leave the operators and $q$ unchanged.
+
+Write $\mathcal H$ for the matrix averaging operator $H$ from
+\eqref{pairtransport}. In this section $\|\cdot\|_2$ on fields is
+normalized by $\sqrt N$, also for edges. The operator bounds
+in \eqref{op} are unchanged. Consider admissible $R,Q$ with
+$\max_x|Q_x-R_x|\le\delta_0$ for a sufficiently small numerical
+constant $\delta_0$. The first one will ultimately be the true
+field. In frames with $R=\Id$ put $Q_x=\Ad(g_x)$ and $g_x=p_x^2$,
+where $p_x$ is the unit quaternion near one. Use
+$z_x=2\im p_x$ as local coordinates. Thus
+$|z_x|\asymp |Q_x-R_x|$ by the quaternion rotation formula.
+Set $Y=Y^R$. In these frames
+\[
+      Y^Q_{xy}=g_xY_{xy}g_y^{-1}.
+\]
+The right side is near $X_{xy}$, so the alignment sign agrees.
+Changing to these frames is an isometry of the field spaces
+and changes $\mathcal H$ by the same coordinate transformation.
+
+\paragraph{Cancellation at the midpoint.}
+Apply the common site gauge $p_x^{-1}$ to the second
+experiment $(X,Y^Q)$. It becomes
+\begin{equation}\label{aligned}
+   X'_{xy}=p_x^{-1} X_{xy}p_y,\qquad
+   Y'_{xy}=p_x Y_{xy}p_y^{-1}.
+\end{equation}
+This conjugates its output at each site, preserving the norm.
+Use the \emph{same} standard Gaussian noise in the aligned and
+the first experiments. Write $D,J,H,G,q,u$ for the first
+operators and fields, and use primes for the second. On the event
+that the additive noise has norm at most $\rho$ on each edge,
+all relevant midpoints are within $C\rho$ of $X$. Put
+$d_e=|z_x|+|z_y|$. Then
+\begin{equation}\label{cancel}
+ |M'_e-M_e|\le C\rho d_e,\qquad
+        q'-q=-D' z+r,\qquad |r_e|\le C\rho d_e .
+\end{equation}
+
+Here is an exact calculation for an edge, suppressing its
+index. Set $p=p_x$, $k=p_y$, $A=pX-Xk$,
+$B=(p-1)(X-Y)-(X-Y)(k-1)$, and
+$\delta=\max(|p-1|,|k-1|)\le1/2$. By admissibility,
+\[
+    |p^2 X-Xk^2|\le 2\rho,\qquad
+    p^2X-Xk^2=pA+Ak,\qquad
+    (2-2\delta)|A|\le 2\rho .
+\]
+Consequently $|A|\le2\rho$ and $|B|\le2\delta\rho$.
+The two identities
+\[
+ X'-X+A=(1-p^{-1})A,\qquad
+ Y'-Y-A=A(k^{-1}-1)-Bk^{-1}
+\]
+bound both $|(X'+Y')-(X+Y)|$ and
+$|(X'-Y')-(X-Y)+2A|$ by $6\delta\rho$.
+In particular the changes of $X,Y$ separately are $O(\rho)$.
+Since $2\im(A\overline X)=z_x-\Ad X\,z_y$,
+multiplying the difference by $\overline M'$ in place of
+$\overline X$ and using the rotation in $D'$ costs only
+$O(\rho d_e)$, by $|A|\le 2\delta$. In subtracting the two
+currents the remaining term is bounded by
+$|X-Y|\,|M'-M|$. Both cutoff functions are in their unmodified
+ranges. This proves \eqref{cancel}. In particular $E=D'-D$ has local coefficients
+bounded by $C\rho d_e$. Simply comparing the two unaligned
+midpoints would lose this factor $d_e$.
+
+\paragraph{The low frequencies.}
+For $p=2$, and for $p=\infty$ when $d=2$, respectively put
+$\ell_2=n$, $\ell_\infty=n h$. We have
+\begin{equation}\label{lowz}
+ \|H' z\|_p
+       \le C\|\mathcal H(Q-R)\|_p+
+                   C(\delta_0+\rho\ell_p)\|z\|_p .
+\end{equation}
+Indeed $Q-\Id=2[z]_\times+O(\delta_0 |z|)$ and $H'$ on the
+vector $z$ agrees, under the cross-product map, with the
+matrix heat resolvent for conjugation by the midpoint rotations.
+These transports differ by $O(\rho)$ from \eqref{pairtransport}
+in the common frames, since both $X$ and $Y$ are within $C\rho$
+of $M'$. For two differences $D_1,D_2$ with local coefficient
+changes $O(\rho)$ use
+\[
+ H_2-H_1=-J_2(D_2-D_1)H_1-G_2(D_2-D_1)^* D_1 H_1.
+\]
+The operator norm is bounded by $C n\rho$ by \eqref{op}.
+For the sup norm when $d=2$, the row $2$-norm is at most
+$C h\rho$ by \eqref{row} and $\|D_1H_1\|\le 1/n$.
+Multiply by $\sqrt N=n$. The averaging operators themselves
+are contractions in either norm. This proves \eqref{lowz}.
+
+\paragraph{The other frequencies.}
+An exact finite version of \eqref{jdif} gives
+\begin{equation}\label{compare}
+    u'-u=-(\Id-H')z+J'r+
+                 G'E^*(q-Du)-J'E u .
+\end{equation}
+Indeed $(J'-J)q=G'E^*(q-Du)-J' E u$, and
+$J'D'=\Id-H'$. From \eqref{row} and the scalar majorant,
+$\|J'\|_{p\to p}\le C\ell_p$ and
+$\|G'\|_{p\to p}\le C n^2$. Suppose first $p=2$ and
+$\max_e|(D u)_e|\le \rho$ on this sample.
+Then $\|E^*(q-Du)\|_2\le C\rho^2\|z\|_2$.
+Combining \eqref{compare} with \eqref{lowz}, we get
+\begin{equation}\label{compare2}
+ \|z\|_2\le C\left(
+           \|\mathcal H(Q-R)\|_2+\|u'\|_2+\|u\|_2\right)
+\end{equation}
+whenever $\delta_0$ and $n\rho$ are small enough to absorb
+$C(\delta_0+n\rho+n^2\rho^2)\|z\|_2$ into the left side.
+In the last term of \eqref{compare} it suffices to use the
+uniform estimate $\|E\|\le C\rho$.
+
+For $p=\infty$, $d=2$, keep the term containing $Du$ on the
+right, using $\|Du\|_\infty\le C\|u\|_\infty$. If $\delta_0$
+and $n h\rho$ are sufficiently small this yields
+\begin{equation}\label{compinf}
+ \|z\|_\infty\le C\big(\|\mathcal H(Q-R)\|_\infty+
+                   \|u'\|_\infty+\|u\|_\infty\big)
+              +C n^2\rho \|z\|_\infty\|u\|_\infty .
+\end{equation}
+The last term will be absorbed \emph{after} taking a Gaussian
+expectation. Only the first experiment needs a bound on that
+last factor.
+
+
+\section{Estimators and error bounds}
+
+\subsection{Mean squared error}
+
+Fix $K_2$ large and set $\rho=K_2\sqrt{\log b/b}$. Choose
+the patch side $n=l^2$, where
+\[
+ l=\begin{cases}
+       \lfloor c_2 (b/\log b)^{1/4}\rfloor & (d=2),\\
+       \lfloor c_2 b^{1/6}\rfloor &(d=3).
+   \end{cases}
+\]
+Choose $K_2$ to cover all tails in \eqref{gauss-est} and
+Lemma~\ref{tails}, then $c_2$ small enough for the absorption
+in \eqref{compare2} and the condition on $n$ in \eqref{gauss-est}.
+There is no circular dependence. The constants in the
+moment exponents there come from Lemma~\ref{ell} and are
+uniform once $c_1$ is small. The number of sites and links
+in these tests is $O(b)$.
+
+\paragraph{A preliminary measurement.}
+Partition into subcubes of side $l$. On each compute
+$P^{\rm pre}=\mathcal H_l P$ using just that subcube for the
+resolvent and the same local stencil for $P$. Even at its
+boundary the stencil may read the required short continuation
+in the two planes. With probability $1-O(b^{-30})$ every physical mixed face
+in the patch has chord at most $\rho$, hence the true $R$
+is admissible, and
+\[
+                       \max_x |P^{\rm pre}_x-R_x|\le\delta_0/3 .
+\]
+Indeed all the mixed faces are regular at threshold $\rho$
+except with that probability. On regularity,
+$|R_x-O_{xy}R_y|\le C\rho$ by the mixed plaquette.
+Since $\Id-H=JD$,
+\[
+      |((\Id-\mathcal H_l) R)_x|
+                    \le C\sqrt{1+\log l}\ l^{d/2}\rho=o(1).
+\]
+Use the first tail of Proposition~\ref{color} with any
+sufficiently small fixed threshold in place of $1/100$,
+as permitted by its proof. Here $b^{1/7}\le l\le b^{1/4}$
+for all large $b$.
+
+\paragraph{Selection on the larger patch.}
+Among all admissible candidates $Q$ within $\delta_0/3$
+of $P^{\rm pre}$ at every site, minimize
+\[
+  \mathcal L_2(Q)=
+   \|\mathcal H(P-Q)\|_2+
+             \big(\E_g\|u(Q)\|_2^2\big)^{1/2}.
+\]
+Here $\E_g$ averages only the added midpoint noise. If the set
+is empty choose the identity field. Each minimization is over
+a closed subset of a compact product of rotation groups.
+The alignment rule is continuous in local lifts on the admissible
+set, since the two sign choices are separated. All internal
+sign changes of the lifts leave the norms and the Gaussian
+integrals unchanged. The cutoffs make the integrals continuous
+by dominated convergence for the fixed finite patch. Thus a
+Borel minimizing choice exists. For instance, successively
+intersect the minimizer set with the first meeting closed ball
+of radius $2^{-j}$ in a finite cover at stage $j$. Whether a
+minimizer meets any fixed closed set can be checked by comparing
+the constrained and unconstrained minima. Their sublevel sets
+are compact projections of closed subsets of compact spaces,
+with $+\infty$ allowed for the empty minimum. This constructs
+a measurable limit. No normal links are used in the selection.
+
+On the good preliminary event let $Q$ be this choice. Then
+$\mathcal L_2(Q)\le\mathcal L_2(R)$ and the two candidates
+are within $\delta_0$. In \eqref{compare2} the common noise
+coupling has the specified Gaussian marginal for each experiment
+even conditional on the original links and the selection.
+Whenever the noise and $Du$ meet the displayed bounds for
+\eqref{compare2}, square the inequality and integrate.
+Else use the bounded squared diameter of the group. For the
+true field on the good event the sign in $Y^R$ is the physical
+one, up to simultaneous sign changes coming from the observed
+lifts. Hence both \eqref{gauss-est} and its exceptional
+probabilities apply under the original law. The union bound
+over edges and the error of the preliminary event contribute
+$O(b^{-30})$. More explicitly, one can integrate the true
+$u$ on the good event by extending it outside that event
+using the physical signed arrays in Lemma~\ref{mid}. Thus
+\begin{align*}
+       \E\|Q-R\|_2^2
+       &\le C\,\E\big[\unit_{\rm good}\mathcal L_2(R)^2\big]
+                                                      +O(b^{-30})\\
+       &\le C\left(\frac1N+\frac{h^2}{b}\right)
+\end{align*}
+by Proposition~\ref{color} and \eqref{gauss-est}.
+This is $O((\log b)/b)$ in dimension two and $O(1/b)$ in
+dimension three.
+
+For a specified target, average the estimates of its rotation
+over all $N$ offsets of this patch containing that target, using
+the same translated rule. By translation invariance and Jensen
+the squared error in expectation is at most the last average
+over sites. Take any measurable nearest rotation to that matrix.
+The norm error increases by at most a factor two by the triangle
+inequality. The union of the required patches has radius at
+most $n+m+2$ on the two planes. This completes the proof of
+Theorem~\ref{rates}.
+
+\subsection{Simultaneous exceptions in two observed directions}
+
+Use $\rho=s/\sqrt b$, $n=\lfloor\sqrt b/s^8\rfloor$. Now set
+$P^{\rm pre}=\mathcal H P$ directly on the patch. At every
+site of an admissible truth
+\[
+          |((\Id-\mathcal H)R)_x|
+                          \le C h n\rho\le C s^{-13/2}.
+\]
+Thus regularity of the signed mixed faces and the second tail of
+Proposition~\ref{color} give the required proximity to
+$P^{\rm pre}$, except on the joint exceptional sets considered
+below. In particular $s^{14}/\sqrt b=o(1)$ on the whole range.
+
+For any candidate put
+$B_\infty(Q)=\E_g\|u(Q)\|_\infty$. The true field on
+patches with all physical mixed face chords at most $\rho$ satisfies
+\begin{equation}\label{truebinfty}
+                       B_\infty(R)\le s^2/\sqrt b
+\end{equation}
+except with probability at most $\exp(-c j s)$ for simultaneous
+failure on $j$ specified disjoint patches. To see this, use the
+physical arrays first. By Jensen and
+$e^{\max a_i}\le\sum e^{a_i}$, the exponential moment at
+$\lambda/2$ of the sum of these $j$ Gaussian-averaged sup norms
+is bounded by the sum over at most $N^j$ choices of sites
+in Lemma~\ref{mid}. Use $\lambda=\sqrt b$.
+The derivative condition holds since $n h/\sqrt b\le C s^{-15/2}$.
+The log moment is $O(j(1+\log b))$, which is dominated by
+$j s^2/2$ in the tail bound. Disjoint patches in the same
+layer use disjoint edges. This proves \eqref{truebinfty} with
+room to spare, using sign agreement on these regular patches. The signed
+regularity is important. Admissibility of the adjoints alone
+would allow an opposite physical center sign.
+
+Use the same admissible set and preliminary tolerance as before,
+minimizing instead
+\[
+      \mathcal L_\infty(Q)=
+         \|\mathcal H(P-Q)\|_\infty+B_\infty(Q).
+\]
+On the events just established, including the upper bound
+$s^{14}/\sqrt b$ at all sites in the curvature test,
+$\mathcal L_\infty(Q)\le\mathcal L_\infty(R)\le 2s^{14}/\sqrt b$.
+Integrate \eqref{compinf} over the coupled noise on its regular
+event, whose probability is at least $1/2$ uniformly in the
+data. Use $n^2\rho B_\infty(R)\le s^{-13}$ to absorb the
+last term. This gives
+$\|Q-R\|_\infty\le C s^{14}/\sqrt b\le s^{18}/\sqrt b$.
+One patch centered at each target suffices.
+
+To combine the failures, simultaneous violations of signed mixed-face regularity
+at $j$ fixed patches cost at most $e^{-c j s^2}$ by
+Lemma~\ref{tails} and the polynomial number of choices there.
+The simultaneous measurement tail permits a union over sites,
+since $\log b=o(s)$. The last type of failure was bounded
+in \eqref{truebinfty}. If all $k$ estimates fail then some
+type occurs on at least $k/3$ patches. Summing over these
+subsets costs at most $3\cdot2^k$ and proves
+Theorem~\ref{joint}, since $p+m=o(n)$.
+
+
+\section{Interpretation}
+
+The two-dimensional logarithm in \eqref{risk} is forced by a
+variation on the hidden links. The upper bound uses the
+correlations of the measured plaquettes themselves to orient
+the two local frames. Treating those frames as independent
+would lose the signal $c_p$ in \eqref{Slocal}. Treating the
+elliptic weights as fixed would omit $D_0$ in \eqref{Saverage}.
+The two errors require different arguments.
+
+These statements do not estimate the dependence of distant
+observed planes on each other. Moreover even the lower bound
+at one site vanishes in lattice units, while the total number
+of sites in a fixed physical box grows exponentially in $b$ on
+the asymptotic freedom scale. A sum of the local errors cannot
+give a comparison in total variation on that box. Neither a
+spectral gap nor a dimensional reduction of the action follows.
+
+\paragraph{A related statistical problem.}
+Group synchronization on grids \cite{sync} concerns the recovery
+of vertex variables from noisy edge differences. Its distinction
+between recurrent and transient grids motivates comparison with
+\eqref{risk}. The experiment here has a different law. The same
+Wilson field supplies the transports, the noise in the curvature
+test and the unknown link. The risk concerns the relative rotation
+of given site frames at neighboring layers. We use no
+independent-noise assumption on the physical links.
+
+\section{Verification}
+
+The accompanying \texttt{erasecheck.py} uses Python, NumPy
+and SciPy without input data. It tests the following parts of
+the derivation.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item Haar integrals are compared to the normalized character
+      coefficients through $b=1000$. A single-link example checks
+      \eqref{information}. A periodic array of nonlinear links
+      checks the hidden-sheet variation. Direct edge summation is
+      compared to the shell calculation. The test also exhibits
+      a rank-one map fixed by two independent circle stabilizers.
+\item The two equal-sign Gaussian kernels are integrated by
+      quadrature. The Jacobian comparison is tested on 256
+      nonsymmetric matrices. A current pointing along the measured
+      \emph{difference} can violate a fixed-direction Gaussian
+      bound, illustrating why the dependence on the midpoint in
+      \eqref{curr} matters.
+\item A rational moment expansion for $c_p$ agrees with 16
+      independent lifted cochain sums. The lower bound and the
+      first terms for $m=256$ are checked over the rationals.
+      Differentiating actual link products on an $11^4$ lattice
+      tests the dual-frame derivative and the sign of the mixed
+      action Hessian.
+\item Finite cosine sums, direct inversions, transported row
+      bounds, resolvent variations and the Hilbert--Schmidt
+      derivative identity are tested independently. In 64
+      nonlinear patch comparisons the residual of the finite
+      identity \eqref{compare} was below $10^{-12}$. Varying the
+      size of the disturbance tests the quadratic cancellation
+      in \eqref{cancel}. Changing a center sign verifies the
+      distinction between signed regularity and the test on
+      observed adjoints.
+\end{itemize}
+
+The file \texttt{Midpoint.lean} verifies the normed-algebra
+bounds for the opposite half rotations, the two finite
+resolvent identities and their use in \eqref{compare}, and the
+Hilbert-space step in \eqref{information}. The probability and
+asymptotic arguments above are paper proofs. The finite checks
+do not estimate the coupling at which the asymptotic bounds
+become effective.
+
+\begin{thebibliography}{1}\small
+\bibitem{sync} E.~Abbe, L.~Massouli\'e, A.~Montanari, A.~Sly and
+N.~Srivastava, \emph{Group Synchronization on Grids} (2017),
+\href{https://arxiv.org/abs/1706.08561}{arXiv:1706.08561}.
+\end{thebibliography}
+\end{document}
