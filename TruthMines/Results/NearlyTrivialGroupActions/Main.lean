@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpaceDimension
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Reflexive
 public import TruthMines.Results.NearlyTrivialGroupActions.ClosedGroups
 public import TruthMines.Results.NearlyTrivialGroupActions.DiscreteGroups
@@ -24,7 +25,7 @@ Let `X` be a real or complex Banach space, and let `G` be a bounded group of aut
 
 open Module
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
-open TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.NearlyTrivialGroupActions
 
@@ -43,7 +44,7 @@ theorem exists_isCompl_of_finrank_range_le_proof {G : Subgroup (X ≃L[𝕜] X)}
   have h1 : Module.rank 𝕜 (movedSpace (inducedGroup φ G)) < (2 * R + 1 : ℕ) := by
     by_contra! hcon
     obtain ⟨h, ⟨g, hg, hh⟩, h2⟩ := exists_le_two_mul_finrank_range (inducedGroup φ G)
-      (fun h hh => exists_finiteDimensional_of_mem_inducedGroup hf hh) hcon
+      (fun h hh => isFiniteRankIsometry_of_mem_inducedGroup hf hh) hcon
     have h3 := hR g hg
     have h4 := LinearEquiv.finrank_map_eq φ.toLinearEquiv ((g : X →ₗ[𝕜] X) - LinearMap.id).range
     rw [range_sub_one_eq_map hh] at h2

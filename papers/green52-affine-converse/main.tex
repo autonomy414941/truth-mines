@@ -1,0 +1,806 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A Quantitative Affine Converse for Ben Green's Open Problem 52 and a Six-Part Partition Counterexample to Problem 53},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lcode}[1]{{\small\texttt{#1}}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\Ftwo}{\FF_2}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\Cay}{\operatorname{Cay}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Pop}{\operatorname{Pop}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ins}{\operatorname{ins}_0}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Edir}{E_{\mathrm{dir}}}
+\newcommand{\ListCode}{\mathsf{ListCode}}
+\newcommand{\decode}{\operatorname{decode}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{A Quantitative Affine Converse for Ben Green's Open Problem~52\\and a Six-Part Partition Counterexample to Problem~53}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\sloppy
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed (submitted by Toru Tanaka as sponsor/contributor under CC~BY~4.0).
+The complete Lean~4 formalization of the exact dyadic bound in Theorem~\ref{thm:converse} together with Theorems~\ref{thm:equiv} and~\ref{thm:green53} lives in the Truth Mines repository under \lean{TruthMines/Results/Green52AffineConverse/} at pinned commit \lean{9e43d1710391aace72f942c21a7a2d1ea5e0a6a0} on toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 9 self-contained repository modules (5{,}766 lines) built cleanly across 2{,}617 Lake jobs with zero errors, zero warnings, and zero {\small\texttt{sorry}} placeholders, depending only on the standard axioms {\small\texttt{[propext, Classical.choice, Quot.sound]}}. See Section~\ref{sec:formalization} for exact module correspondence, verification scope, and the specification and trust boundary.}}
+
+\begin{abstract}
+Ben Green's Open Problem~52 (\emph{100 Open Problems}, 2024; updated~2025) asks whether every subset $A \subseteq \Ftwo^n$ admitting an additive complement $S$ of size $K$ (so $A + S = \Ftwo^n$) has sumset $A + A$ containing a nonempty affine subspace (coset) of codimension at most $c(K)$. Companion Open Problem~53 asks whether in every $K$-part partition $\Ftwo^n = A_0 \sqcup \cdots \sqcup A_{K-1}$, some self-sum $A_i + A_i$ contains a nonempty affine subspace of codimension at most $c(K)$.
+
+Call a subset $D \subseteq \Ftwo^n$ \emph{$d$-universal} if it meets every nonempty affine subspace of codimension at most $d$. Define three extremal functions of $d \in \NN$: the minimum chromatic number $g(d)$ of a finite cubelike graph $\Cay(\Ftwo^n, D)$ with a $d$-universal step set $D$; the minimum size $a(d) = |S|$ of an additive complement $A + S = \Ftwo^n$ whose missing sumset $(A+A)^c$ is $d$-universal; and the minimum size $t(d) = |S|$ when $S$ is additionally a linear subspace whose translates of $A$ partition $\Ftwo^n$ disjointly. While $2 \le g(d) \le a(d) \le t(d)$ is elementary, the direct graph lift $A_f = \{(f(w),w)\}$ of a $2^\ell$-coloring controls linear subspaces through their intersection with the zero tag slice, leaving open whether $a(d)$ and $t(d)$ are bounded by a function of $g(d)$.
+
+We prove three unconditional theorems whose formal statements are machine-checked in Lean~4 against Mathlib:
+\begin{enumerate}
+  \item \textbf{Quantitative quasilinear affine converse:} for every $d \in \NN$, setting $\ell = \lceil \log_2 g(d) \rceil$ and $s = \lceil \log_2(\ell+1) \rceil$,
+  \[
+    2 \le g(d) \le a(d) \le t(d) \le 2^{\ell + 1 + 6s}.
+  \]
+  As an immediate prose corollary, $t(d) < 256\, g(d)(\lceil \log_2 g(d)\rceil + 1)^6 = O\bigl(g(d)\log^6(2 g(d))\bigr)$.
+  \item \textbf{Cubelike chromatic equivalence for Problem~52:} Ben Green's Open Problem~52 holds if and only if $g(d) \to \infty$ as $d \to \infty$.
+  \item \textbf{Six-part counterexample to Problem~53:} Ben Green's Open Problem~53 is false, and already $K = 6$ parts suffice: for every $d \in \NN$, some space $\Ftwo^n$ ($n > d$) admits a $6$-part partition $\Ftwo^n = A_0 \sqcup \cdots \sqcup A_5$ (empty parts permitted, or all six nonempty by splitting) in which no self-sum $A_i + A_i$ contains a nonempty affine subspace of codimension at most $d$, lowering the known upper bound from $258$ parts down to $6$ parts and leaving, to the best of our knowledge, only $K \in \{3,4,5\}$ open.
+\end{enumerate}
+The proofs combine a zero-insertion tag lift with a three-score sign-table auxiliary space over $(\Ftwo^3 \times \Ftwo^b)^m$, hypercube directed-edge isoperimetry and translated random sampling to compress popular path differences, reverse-chronological peeling anticoncentration, and shortest-counterexample loop erasure.
+
+\medskip\noindent\textit{2020 Mathematics Subject Classification.} 11B30, 05C15, 05D40, 11B13.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+In his influential collection \emph{100 Open Problems}~\cite[Problems~52 and~53, pp.~26--27]{Green2024}, Ben Green posed two closely linked questions on affine subspaces inside sumsets of covering and partitioning families in binary vector spaces $\Ftwo^n$:
+
+\begin{itemize}
+  \item \textbf{Problem~52.} Suppose $A \subseteq \Ftwo^n$ has an additive complement $S \subseteq \Ftwo^n$ of size $|S| = K$, meaning $A + S = \Ftwo^n$. Must $A + A$ contain a nonempty affine subspace (coset) of codimension at most $c(K)$, for some function $c(K)$ depending only on $K$?
+  \item \textbf{Problem~53.} Suppose $\Ftwo^n$ is partitioned into $K$ pairwise disjoint sets $A_0, \dots, A_{K-1}$. Must some self-sum $A_i + A_i$ contain a nonempty affine subspace of codimension at most $c(K)$, for some function $c(K)$ depending only on $K$?
+\end{itemize}
+Green also asked whether codimension $O(\log K)$ might hold, noting that this would imply the polynomial Bogolyubov conjecture~\cite[Problem~52, p.~26]{Green2024} (cf.~\cite{Sanders2012} for the quasi-polynomial Bogolyubov--Ruzsa bound and~\cite{GGMT2025} for the characteristic-$2$ polynomial Freiman--Ruzsa / Marton conjecture). In his 2025 update~\cite[p.~26]{Green2024}, Green recorded that Kaave Hosseini and Ryan Alweiss independently ruled out $O(\log K)$ for Problem~52 via a Hamming ball of radius $n/2 - \sqrt{n}$ with a random complement of size $O(n)$. Both problems are finite-field analogues of Katznelson's question in $\ZZ$ on whether every syndetic set's difference set contains a Bohr neighborhood of zero~\cite{GKR2022}.
+
+Recent developments reshaped Problem~53 rapidly. In December~2026, a Hexagon preprint~\cite[Theorem~1 and Corollary~2]{Alweiss2026} resolved Katznelson's question negatively in $\ZZ$ by constructing a symmetric Bohr-recurrent set with a $48^2$-colorable distance graph via random sums and cancellation of short closed walks of zero signed length. Using a related random-score and path-control framework in $\Ftwo^n$, \texttt{open-math-agents} PR~\#297587~\cite{OpenMathAgents297587} (crediting \texttt{@bdilouya}) disproved Problem~53 at $K = 258$ parts using $128$ sign-table scores. On the positive side, Eriksson~\cite[Theorem~1.2]{Eriksson2026} showed that Problem~53 holds for $K = 2$.
+
+In parallel, substantial progress was made on the structural reduction of Problem~52. Contributors to \texttt{solved-conjectures} PR~\#165~\cite{SolvedConjectures165} showed that every cover $A + S = \Ftwo^n$ contains a function graph tiled by a complementary linear subspace of dimension at most $|S| - 1$, implying, in our notation, a qualitative reduction to subspace-tiling complements with exponential blow-up $t(d) \le 2^{a(d)-1}$. Separately, Eriksson~\cite[Theorem~1.1 and Remark~2.1]{Eriksson2026} formalized a duality between additive complements and proper colorings of cubelike Cayley graphs $\Cay(\Ftwo^n, D)$ (a family classically studied in~\cite{Payan1992}, where Payan proved that no cubelike graph has chromatic number~$3$): an additive complement $A + S = \Ftwo^n$ of size $K$ induces a proper $K$-coloring of $\Cay(\Ftwo^n, (A+A)^c)$, and conversely a proper $2^\ell$-coloring $f : \Ftwo^{n_0} \to \Ftwo^\ell$ lifts via $A_f = \{(f(v), v)\}$ to a subspace-tiling complement of size $2^\ell$ controlling all \emph{linear} subspaces (because linear subspaces meet the zero tag slice $\{0\} \times \Ftwo^{n_0}$). However, as Eriksson observed in Remark~2.1, an arbitrary \emph{affine} coset $x + U \subseteq A_f + A_f$ need not meet the zero tag slice, leaving open whether the affine problem---Problem~52 itself---is equivalent to divergence of the cubelike chromatic threshold, and how tightly $a(d)$ and $t(d)$ track $g(d)$. Eriksson also proved sharp small-$K$ bounds showing Problem~52 holds for $K \le 3$~\cite[Theorem~1.2]{Eriksson2026}.
+
+\subsection{Definitions and main theorems}
+
+Throughout the paper, $\Ftwo = \ZZ/2\ZZ$, so $x + x = 0$ and $x - y = x + y$ in every $\Ftwo$-vector space. For $n \in \NN$, an \emph{affine subspace} (or \emph{coset}) of $\Ftwo^n$ is either empty or of the form $p + W$ for a vector $p \in \Ftwo^n$ and a linear subspace $W \le \Ftwo^n$. Writing $\dim(V) := \dim_{\Ftwo}(V.\mathrm{direction})$ (with $\dim(\varnothing) := 0$, matching Mathlib's \lcode{AffineSubspace}), its \emph{codimension} is $\codim(V) := n - \dim(V)$ (so $\codim(\varnothing) = n$). Notice that allowing or disallowing empty affine subspaces does not affect the truth of Problems~52 and~53: when $c(K) < n$, the condition $n \le \dim(V) + c(K)$ forces $\dim(V) \ge 1$ and hence $V \neq \varnothing$; when $n \le c(K)$, any cover $A + S = \Ftwo^n$ has $A \neq \varnothing$ (and any partition of $\Ftwo^n$ has some $A_i \neq \varnothing$), so the nonempty singleton coset $\{0\} \subseteq A + A$ (resp.\ $A_i + A_i$) already has codimension $n \le c(K)$. By a \emph{$K$-part partition} of $\Ftwo^n$, we mean a family $(A_0, \dots, A_{K-1})$ of pairwise disjoint subsets with $\bigcup_{i=0}^{K-1} A_i = \Ftwo^n$ (empty parts permitted, matching Lean; whenever $2^n \ge K$, while any part is empty pigeonhole gives a part of size at least~$2$, so moving single points iteratively yields $K$ nonempty parts while preserving avoidance since $B \subseteq A \implies B + B \subseteq A + A$). For $A, B \subseteq \Ftwo^n$, we write $A + B = \{a + b : a \in A,\ b \in B\}$ and $A^c = \Ftwo^n \setminus A$.
+
+\begin{definition}[$d$-universality and the three extremal functions]\label{def:extremal}
+Let $d, n \in \NN$.
+\begin{enumerate}
+  \item A subset $D \subseteq \Ftwo^n$ is \emph{$d$-universal} if $V \cap D \neq \varnothing$ for every nonempty affine subspace $V \subseteq \Ftwo^n$ with $\codim(V) \le d$ (equivalently, $n \le \dim_{\Ftwo}(W) + d$ where $W$ is the direction subspace of $V$).
+  \item A map $c : \Ftwo^n \to \{0, \dots, K-1\}$ is a \emph{proper $K$-coloring} of the cubelike graph $\Cay(\Ftwo^n, D)$ if $c(x) \neq c(y)$ whenever $x + y \in D$. We say $\Cay(\Ftwo^n, D)$ is \emph{$K$-colorable} if it admits a proper $K$-coloring.
+  \item A finite set $S \subseteq \Ftwo^n$ is an \emph{additive complement} to $A \subseteq \Ftwo^n$ if $A + S = \Ftwo^n$. It is a \emph{linear-subspace tiling complement} (written $A \oplus S = \Ftwo^n$) if $A + S = \Ftwo^n$, $S$ is a linear subspace of $\Ftwo^n$, and the representation $a + s$ ($a \in A$, $s \in S$) is unique.
+  \item Define the three extremal functions $g, a, t : \NN \to \NN$ by
+  \begin{align*}
+    g(d) &= \min\bigl\{K \in \NN : \exists\, n \in \NN,\ D \subseteq \Ftwo^n\ \text{with $D$ $d$-universal and $\Cay(\Ftwo^n,D)$ $K$-colorable}\bigr\},\\
+    a(d) &= \min\bigl\{|S| : \exists\, n \in \NN,\ A, S \subseteq \Ftwo^n\ \text{with $A + S = \Ftwo^n$ and $(A+A)^c$ $d$-universal}\bigr\},\\
+    t(d) &= \min\bigl\{|S| : \exists\, n \in \NN,\ A, S \subseteq \Ftwo^n\ \text{with $A \oplus S = \Ftwo^n$ and $(A+A)^c$ $d$-universal}\bigr\}.
+  \end{align*}
+\end{enumerate}
+\end{definition}
+
+Note that $(A+A)^c$ is $d$-universal if and only if $A + A$ contains no nonempty affine subspace of codimension at most $d$. In Lemma~\ref{lem:forward} we verify that all three sets in Definition~\ref{def:extremal}(4) are nonempty (each contains $2^{d+1}$), so $g(d)$, $a(d)$, and $t(d)$ are well-defined positive integers.
+
+For any $m \in \NN$, write $\lceil \log_2 m \rceil$ for the smallest $k \in \NN$ with $m \le 2^k$ (matching \lean{Nat.clog} $2\, m$, so $\lceil \log_2 0 \rceil := 0$, $\lceil \log_2 1 \rceil = 0$, and $2^{k-1} < m \le 2^k$ for $m \ge 2$).
+
+\begin{theorem}[Quantitative quasilinear affine converse for Problem~52]\label{thm:converse}
+For every $d \in \NN$, let $g = g(d)$, $\ell = \lceil \log_2 g \rceil$, and $s = \lceil \log_2(\ell + 1) \rceil$. Then
+\begin{equation}\label{eq:converse}
+  2 \le g(d) \le a(d) \le t(d) \le 2^{\ell + 1 + 6s}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Explicit quasilinear growth bound]\label{cor:asymptotic}
+For every $d \in \NN$,
+\[
+  t(d) < 256\, g(d)\bigl(\lceil \log_2 g(d) \rceil + 1\bigr)^6 = O\bigl(g(d)\log^6(2 g(d))\bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:converse}, $g(d) \ge 2$, so $\ell = \lceil \log_2 g(d) \rceil \ge 1$ and $\ell + 1 \ge 2$. Therefore $2^{\ell-1} < g(d)$ and $2^{s-1} < \ell + 1$, giving $2^{\ell + 1 + 6s} = 2 \cdot 2^\ell (2^s)^6 < 2 \cdot (2g(d)) \cdot (2(\ell+1))^6 = 256\, g(d)(\ell+1)^6$. Since $\ell + 1 \le \log_2 g(d) + 2 = O(\log(2g(d)))$, the asymptotic bound follows.
+\end{proof}
+
+Theorem~\ref{thm:converse} resolves Eriksson's affine zero-slice obstruction~\cite[Remark~2.1]{Eriksson2026} and gives an asymptotically quasilinear bound in $g(d)$ relating all three invariants $g(d)$, $a(d)$, and $t(d)$, strengthening the earlier exponential dependence $t(d) \le 2^{a(d)-1}$ from~\cite{SolvedConjectures165} (together with Lemma~\ref{lem:forward}, one has $t(d) \le \min\{2^{d+1}, 2^{a(d)-1}, 2^{\ell+1+6s}\}$).
+
+\begin{theorem}[Cubelike chromatic equivalence for Problem~52]\label{thm:equiv}
+Ben Green's Open Problem~52 holds if and only if $\lim_{d \to \infty} g(d) = \infty$.
+\end{theorem}
+
+\begin{theorem}[Six-part partition counterexample to Problem~53]\label{thm:green53}
+Ben Green's Open Problem~53 is false. More precisely, for every $d \in \NN$ there exist an integer $n > d$ and a $6$-part partition $\Ftwo^n = A_0 \sqcup A_1 \sqcup A_2 \sqcup A_3 \sqcup A_4 \sqcup A_5$ into pairwise disjoint sets such that for every $i \in \{0,\dots,5\}$, the missing self-sum $(A_i + A_i)^c$ is $d$-universal (equivalently, $A_i + A_i$ contains no nonempty affine subspace of codimension at most $d$).
+\end{theorem}
+
+Because padding with empty parts or splitting a part into smaller subsets cannot introduce an affine subspace into any self-sum, failure of Problem~53 propagates upward to every $K \ge 6$ (and in our construction $2^n \ge 2^{128} > 6$, so all six parts can also be made nonempty by splitting). Combined with Eriksson's positive result for $K = 2$~\cite[Theorem~1.2]{Eriksson2026}, Theorem~\ref{thm:green53} lowers the known upper bound on the least counterexample palette size from $258$~\cite{OpenMathAgents297587} down to $6$, leaving, to the best of our knowledge, only $K \in \{3, 4, 5\}$ open.
+
+\subsection{Overview of the proof}
+
+The common engine behind Theorems~\ref{thm:converse} and~\ref{thm:green53} is an auxiliary space $W = (\Ftwo^3 \times \Ftwo^b)^m$ equipped with just \emph{three} random sign-table scores $F_0, F_1, F_2 : W \to \ZZ$, two $d$-universal step sets $U_0, U_1 \subseteq W$, and a parity bit $\eta : W \to \Ftwo$ satisfying
+\begin{equation}\label{eq:parity-goal}
+  M(x) \le 18d \ \text{and}\ M(y) \le 18d \ \text{and}\ x + y \in U_i \implies \eta(x) + \eta(y) = i \qquad (i \in \{0, 1\}),
+\end{equation}
+where $M(x) = \max_{j \in \{0,1,2\}} |F_j(x)|$. Four ingredients compress the $128$-score construction of~\cite{OpenMathAgents297587} to three scores and lift it to the affine converse for Problem~52:
+\begin{enumerate}
+  \item \emph{Zero-insertion tag lift (Section~\ref{sec:zero-insertion}).} To prevent an affine coset inside $A + A$ from hiding in a nonzero tag slice $\Delta \neq 0$, we encode an $\ell$-bit coloring $c(v) \in \Ftwo^\ell$ into an $(\ell+1)$-bit word by inserting a $0$ bit at index $p(w) \bmod (\ell+1)$, where the raw integer $p(w) \in \{0, \dots, 2^s - 1\}$ is computed from $s = \lceil \log_2(\ell+1)\rceil$ independent copies of a $6$-bit auxiliary map $f : \Ftwo^{M_{\mathrm{aux}}} \to \Ftwo^6$ with type bit $\beta : \Ftwo^6 \to \Ftwo$. For any nonzero word difference $\Delta_{\mathrm{word}}$, selecting a coordinate $j \in \{0, \dots, \ell\}$ with $(\Delta_{\mathrm{word}})_j = 1$ and using $f$'s fixed-type equality avoidance to force $p(w_1) = p(w_2) = j$ makes coordinate $j$ of the inserted sum equal $0 + 0 = 0 \neq 1$, ruling out every nonzero tag difference at a cost of only $1 + 6s$ extra tag bits.
+  \item \emph{Three-score packaging for both problems (Section~\ref{sec:sixbit}).} On $W = (\Ftwo^3 \times \Ftwo^b)^m$, the set $\cE_d(v)$ of all steps obtained by flipping a fixed $3$-bit pattern $v \in \Ftwo^3$ across all $m$ blocks plus an arbitrary edit on at most $d$ blocks is $d$-universal and transforms $F_j(y) \approx (-1)^{v_j} F_j(x)$ within error $2d$. This lets three scores build both a $6$-bit auxiliary map (encoding three magnitude zones $M \le 2d$, $2d < M \le 4d$, $M > 4d$, three sign bits, and $\eta$) and a $6$-part partition for Problem~53: outside $M(x) \le 18d$, at least one of the four linear forms $F_0, F_1, F_2, -(F_0+F_1+F_2)$ strictly exceeds $6d$, merging the negative outliers into a single fourth class alongside the two central $\eta$-classes.
+  \item \emph{Hypercube edge-isoperimetry and popular-difference compression (Sections~\ref{sec:isoperimetry}--\ref{sec:fresh}).} With only $3$ scores instead of $128$, the per-vertex anticoncentration factor is only $\bigl(O((d+1)/\sqrt{m})\bigr)^3$, so the path length $L = 128 m$ must be large relative to $m$, which forces a tighter union bound over all length-$L$ paths when proving that almost all path vertices visit fresh $b$-bit block suffixes. Instead of bounding all paths directly in the low-rank regime, we use the hypercube directed-edge bound $\Edir(P) \le 2r|P|$ for $|P| \le 2^r$ (cf.~\cite{Harper1964,Hart1976}) sliced across cosets of $H = \operatorname{span}(\Pop_{M_{\mathrm{pop}}}(P))$ to bound $\dim_{\Ftwo}(H) \le 2r|P|/M_{\mathrm{pop}}$ (for $M_{\mathrm{pop}} > 0$), then sample $P$ at rate $1/N_{\mathrm{inv}}$ and translate to $H$ so every $M_{\mathrm{pop}}$-popular difference is captured by a compact checkpoint-compressed finite code $\ListCode(d)$ of size $\ll 2^{(m/8)u^2}$.
+  \item \emph{Reverse-chronological peeling and shortest-counterexample loop erasure (Section~\ref{sec:parity}).} For a good step table $T$, every length-$L$ path with injective formal parities on $[L]$ has at least $112m$ vertices fresh in at least $m/2$ blocks. Peeling the sign tables $\sigma$ at the latest remaining fresh vertex exposes $3 \times (m/2)$ independent fresh table entries, giving anticoncentration $\bigl(O((d+1)/\sqrt{m})\bigr)^{3 \cdot 112m}$ small enough to beat $|W| n^L$. Finally, shortest-counterexample loop erasure forces every closed walk inside $\{M(x) \le 18d\}$ to have zero formal parity, making the chosen-walk parity $\eta$ consistent across every $U_i$-edge and verifying~\eqref{eq:parity-goal}.
+\end{enumerate}
+
+\section{Linear Characterization and Abstract Tag-Slice Lifting}\label{sec:universal}
+
+We begin by translating affine-subspace $d$-universality into a linear-map condition that behaves cleanly under Cartesian products and function-graph lifts.
+
+\begin{lemma}[Linear characterization and product closure]\label{lem:linear-char}
+Let $d, n \in \NN$ and $D \subseteq \Ftwo^n$.
+\begin{enumerate}
+  \item $D$ is $d$-universal in $\Ftwo^n$ if and only if for every $\Ftwo$-linear map $L : \Ftwo^n \to \Ftwo^d$ and every $x \in \Ftwo^n$, there exists $u \in D$ such that $L(u) = L(x)$.
+  \item Let $V_1, V_2$ be $\Ftwo$-vector spaces, and say $D_i \subseteq V_i$ is \emph{$d$-universal on $V_i$} if every linear map $L : V_i \to \Ftwo^d$ satisfies $L(D_i) = L(V_i)$. If $D_1 \subseteq V_1$ and $D_2 \subseteq V_2$ are $d$-universal, then $D_1 \times D_2$ is $d$-universal on $V_1 \times V_2$. By induction, for any finite family of $d$-universal sets $D_1, \dots, D_s \subseteq W$, the product $\prod_{r=1}^s D_r$ is $d$-universal on $W^s$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Assume $D$ is $d$-universal, and let $L : \Ftwo^n \to \Ftwo^d$ be linear and $x \in \Ftwo^n$. Set $V = x + \ker L$. Then $V$ is nonempty (as $x \in V$) and rank-nullity gives $\dim(\ker L) = n - \dim(\operatorname{im} L) \ge n - d$, so $\codim(V) \le d$. By $d$-universality there exists $u \in V \cap D$, and $u - x \in \ker L$ means $L(u) = L(x)$.
+
+Conversely, assume $L(D) = L(\Ftwo^n)$ for all linear $L : \Ftwo^n \to \Ftwo^d$, and let $V = p + W \subseteq \Ftwo^n$ be nonempty with $\codim(V) \le d$. Then $\dim(\Ftwo^n / W) = n - \dim(W) \le d = \dim(\Ftwo^d)$, so there exists an injective linear map $j : \Ftwo^n / W \hookrightarrow \Ftwo^d$. Applying the hypothesis to $L = j \circ \pi_W$ (where $\pi_W : \Ftwo^n \to \Ftwo^n/W$ is the quotient map) at $p$ yields $u \in D$ with $j(\pi_W(u)) = j(\pi_W(p))$. Injectivity of $j$ gives $\pi_W(u) = \pi_W(p)$, hence $u \in p + W = V$.
+
+(2) Given a linear map $L : V_1 \times V_2 \to \Ftwo^d$ and $(x_1, x_2) \in V_1 \times V_2$, apply $d$-universality of $D_1$ to $v_1 \mapsto L(v_1, 0)$ at $x_1$ and of $D_2$ to $v_2 \mapsto L(0, v_2)$ at $x_2$ to find $u_1 \in D_1$ and $u_2 \in D_2$ with $L(u_1, 0) = L(x_1, 0)$ and $L(0, u_2) = L(0, x_2)$. Linearity yields $L(u_1, u_2) = L(x_1, x_2)$. The finite product statement follows by induction on $s$ (with the $s = 0$ case trivial since $W^0 = \{0\}$).
+\end{proof}
+
+\begin{proposition}[Abstract tag-slice subspace-tiling lift]\label{prop:tag-lift}
+Let $d \in \NN$, let $B$ and $T$ be finite-dimensional $\Ftwo$-vector spaces, and let $\tau : B \to T$ be any map. Suppose that for every $\Delta \in T$ there exists a set $U_\Delta \subseteq B$ that is $d$-universal on $B$ (in the sense of Lemma~\ref{lem:linear-char}(2)) such that
+\[
+  \forall\, x, y \in B,\qquad \tau(x) + \tau(y) = \Delta \implies x + y \notin U_\Delta.
+\]
+Then $t(d) \le |T|$.
+\end{proposition}
+
+\begin{proof}
+Identify $B \times T \cong \Ftwo^N$ linearly, where $N = \dim_{\Ftwo}(B) + \dim_{\Ftwo}(T)$. Define the graph $A = \{(b, \tau(b)) : b \in B\} \subseteq B \times T$ and the linear subspace $S = \{0\} \times T$ of cardinality $|S| = |T|$.
+
+For every $(b, t) \in B \times T$, we have $(b, t) = (b, \tau(b)) + (0, t + \tau(b)) \in A + S$ since $\tau(b) + \tau(b) = 0$. Moreover, if $(b_1, \tau(b_1)) + (0, u_1) = (b_2, \tau(b_2)) + (0, u_2)$, comparing first coordinates gives $b_1 = b_2$ and then comparing second coordinates gives $u_1 = u_2$. Thus $A \oplus S = B \times T$ is a linear-subspace tiling complement.
+
+It remains to check that $(A+A)^c$ is $d$-universal on $B \times T$ (which coincides with $d$-universality in $\Ftwo^N$ under the linear isomorphism $B \times T \cong \Ftwo^N$ by Lemma~\ref{lem:linear-char}(1)). Let $L : B \times T \to \Ftwo^d$ be linear and let $(b, \Delta) \in B \times T$. By hypothesis, $U_\Delta \subseteq B$ is $d$-universal on $B$, so applying Lemma~\ref{lem:linear-char}(2) to the linear map $v \mapsto L(v, 0)$ yields $u \in U_\Delta$ with $L(u, 0) = L(b, 0)$. Hence
+\[
+  L(u, \Delta) = L(u, 0) + L(0, \Delta) = L(b, 0) + L(0, \Delta) = L(b, \Delta).
+\]
+Furthermore $(u, \Delta) \notin A + A$: if $(u, \Delta) = (b_1, \tau(b_1)) + (b_2, \tau(b_2))$, then $b_1 + b_2 = u \in U_\Delta$ and $\tau(b_1) + \tau(b_2) = \Delta$, contradicting the slice-avoidance hypothesis. Therefore $(A+A)^c$ is $d$-universal, proving $t(d) \le |S| = |T|$.
+\end{proof}
+
+\begin{lemma}[Nonemptiness and elementary forward inequalities]\label{lem:forward}
+For every $d \in \NN$, all three extremal sets in Definition~\ref{def:extremal}(4) contain $2^{d+1}$, and
+\[
+  2 \le g(d) \le a(d) \le t(d) \le 2^{d+1}.
+\]
+\end{lemma}
+
+\begin{proof}
+In $\Ftwo^{d+1}$, let $A = \{0\}$ and $S = \Ftwo^{d+1}$. Clearly $A \oplus S = \Ftwo^{d+1}$ with $|S| = 2^{d+1}$ and $A + A = \{0\}$. Every nonempty affine subspace $V = p + W \subseteq \Ftwo^{d+1}$ of codimension at most $d$ has $\dim_{\Ftwo}(W) \ge 1$, so $V$ contains a nonzero vector (either $p$ if $p \neq 0$, or $p + w$ for any $w \in W \setminus \{0\}$ if $p = 0$). Hence $(A+A)^c = \Ftwo^{d+1} \setminus \{0\}$ is $d$-universal, proving $t(d) \le 2^{d+1}$ and nonemptiness of the tiling set.
+
+Every subspace-tiling complement is an additive complement, so $a(d) \le t(d)$. Next, suppose $A + S = \Ftwo^n$ with $|S| = K$ and $(A+A)^c$ $d$-universal. Enumerate $S = \{s_0, \dots, s_{K-1}\}$. For each $x \in \Ftwo^n$, pick $c(x) \in \{0, \dots, K-1\}$ such that $x + s_{c(x)} \in A$ (using $x \in A + S$ and characteristic~$2$). If $c(x) = c(y) = i$, then
+\[
+  x + y = (x + s_i) + (y + s_i) \in A + A,
+\]
+so $x + y \notin (A+A)^c$. Hence $c$ is a proper $K$-coloring of $\Cay(\Ftwo^n, (A+A)^c)$, yielding $g(d) \le a(d)$ and nonemptiness of all three sets.
+
+Finally, let $(n, D, c)$ realize $g(d)$. Applying $d$-universality of $D$ to the full space $V = \Ftwo^n$ (codimension $0 \le d$) gives some $u \in D$. Then $0 + u = u \in D$, so $c(0) \neq c(u)$, forcing $g(d) \ge 2$.
+\end{proof}
+
+\section{Zero-Insertion Subspace-Tiling Lift}\label{sec:zero-insertion}
+
+We now show how to lift any proper $g$-coloring of a $d$-universal cubelike graph into a linear-subspace tiling complement whose tag size grows only polylogarithmically faster than $g$, given a fixed $6$-bit auxiliary map.
+
+\begin{definition}[Six-bit auxiliary map]\label{def:sixbit}
+A \emph{$6$-bit auxiliary map} for codimension $d \in \NN$ consists of a dimension $M_{\mathrm{aux}} \in \NN$, a map $f : \Ftwo^{M_{\mathrm{aux}}} \to \Ftwo^6$, and a type bit $\beta : \Ftwo^6 \to \Ftwo$ satisfying:
+\begin{enumerate}
+  \item \emph{Nonzero-difference avoidance:} for every $h \in \Ftwo^6 \setminus \{0\}$, there exists a $d$-universal set $U_h \subseteq \Ftwo^{M_{\mathrm{aux}}}$ such that $f(x) + f(y) = h \implies x + y \notin U_h$ for all $x, y \in \Ftwo^{M_{\mathrm{aux}}}$.
+  \item \emph{Fixed-type equality avoidance:} for each $\varepsilon \in \Ftwo$, there exists a $d$-universal set $U^{(\varepsilon)} \subseteq \Ftwo^{M_{\mathrm{aux}}}$ such that $f(x) = f(y)$ and $\beta(f(x)) = \varepsilon \implies x + y \notin U^{(\varepsilon)}$ for all $x, y \in \Ftwo^{M_{\mathrm{aux}}}$.
+\end{enumerate}
+\end{definition}
+
+For $\ell \in \NN$, $w \in \Ftwo^\ell$, and $p \in \NN$, define the \emph{zero-insertion word} $\ins(w, p) \in \Ftwo^{\ell+1}$ by setting $r_0 = p \bmod (\ell + 1)$ and inserting $0$ at coordinate $r_0$:
+\[
+  \ins(w, p)_i = \begin{cases}
+    w_i & \text{if } i < r_0,\\
+    0 & \text{if } i = r_0,\\
+    w_{i-1} & \text{if } i > r_0
+  \end{cases}
+  \qquad (0 \le i \le \ell).
+\]
+Evidently $\ins(w, j)_j = 0$ for every $0 \le j \le \ell$, and for any fixed $p \in \NN$ the map $w \mapsto \ins(w, p)$ is injective.
+
+\begin{proposition}[Zero-insertion lift]\label{prop:zero-insertion}
+Suppose there exists a $6$-bit auxiliary map $(M_{\mathrm{aux}}, f, \beta)$ for codimension $d \in \NN$. Setting $g = g(d)$, $\ell = \lceil \log_2 g \rceil$, and $s = \lceil \log_2(\ell + 1) \rceil$, we have
+\[
+  t(d) \le 2^{\ell + 1 + 6s}.
+\]
+\end{proposition}
+
+\begin{proof}
+Choose $n_0 \in \NN$, a $d$-universal set $D \subseteq \Ftwo^{n_0}$, and a proper $g$-coloring $c_0 : \Ftwo^{n_0} \to \{0, \dots, g-1\}$ of $\Cay(\Ftwo^{n_0}, D)$. Since $g \le 2^\ell$, write $\bar{c}(v) \in \Ftwo^\ell$ for the $\ell$-bit little-endian binary encoding of $c_0(v)$; then $\bar{c}(v_1) = \bar{c}(v_2) \iff c_0(v_1) = c_0(v_2)$. Also $\ell + 1 \le 2^s$.
+
+Define the base and tag vector spaces over $\Ftwo$ by
+\[
+  B = \Ftwo^{n_0} \times (\Ftwo^{M_{\mathrm{aux}}})^s, \qquad T = \Ftwo^{\ell+1} \times (\Ftwo^6)^s,
+\]
+so $|T| = 2^{\ell + 1 + 6s}$. For $w = (w_0, \dots, w_{s-1}) \in (\Ftwo^{M_{\mathrm{aux}}})^s$, form the $s$-bit type vector $\operatorname{posBits}(w) = \bigl(\beta(f(w_0)), \dots, \beta(f(w_{s-1}))\bigr) \in \Ftwo^s$, let $p(w) \in \{0, \dots, 2^s - 1\}$ be its little-endian integer value, and define $\tau : B \to T$ by
+\[
+  \tau(v, w) = \Bigl(\ins\bigl(\bar{c}(v),\, p(w)\bigr),\ \bigl(f(w_0), \dots, f(w_{s-1})\bigr)\Bigr).
+\]
+By Proposition~\ref{prop:tag-lift}, it suffices to exhibit for every $\Delta = (\Delta_{\mathrm{word}}, \Delta_{\mathrm{aux}}) \in T$ a $d$-universal set $U_\Delta \subseteq B$ on $B$ such that $\tau(v_1, w_1) + \tau(v_2, w_2) = \Delta$ implies $(v_1 + v_2, w_1 + w_2) \notin U_\Delta$. In all three cases below, $d$-universality of $U_\Delta$ on $B = \Ftwo^{n_0} \times (\Ftwo^{M_{\mathrm{aux}}})^s$ follows by combining the binary and finite-product parts of Lemma~\ref{lem:linear-char}(2) (noting that any ambient space is $d$-universal on itself). We split into three exhaustive cases:
+
+\emph{Case 1: $\Delta_{\mathrm{aux}, r_0} \neq 0$ for some $r_0 \in \{0, \dots, s-1\}$.}
+By Definition~\ref{def:sixbit}(1), pick a $d$-universal set $U_0 \subseteq \Ftwo^{M_{\mathrm{aux}}}$ avoiding difference $\Delta_{\mathrm{aux}, r_0}$ under $f$. Set $D_r = U_0$ if $r = r_0$ and $D_r = \Ftwo^{M_{\mathrm{aux}}}$ otherwise, and let $U_\Delta = \Ftwo^{n_0} \times \prod_{r=0}^{s-1} D_r$. If $\tau(v_1, w_1) + \tau(v_2, w_2) = \Delta$ and $(v_1+v_2, w_1+w_2) \in U_\Delta$, then $f(w_{1, r_0}) + f(w_{2, r_0}) = \Delta_{\mathrm{aux}, r_0}$ while $w_{1, r_0} + w_{2, r_0} \in U_0$, contradiction.
+
+\emph{Case 2: $\Delta_{\mathrm{aux}} = 0$ and $\Delta_{\mathrm{word}} = 0$.}
+Set $U_\Delta = D \times (\Ftwo^{M_{\mathrm{aux}}})^s$. Suppose $\tau(v_1, w_1) + \tau(v_2, w_2) = 0$ with $v_1 + v_2 \in D$. From $\Delta_{\mathrm{aux}} = 0$ we get $f(w_{1,r}) = f(w_{2,r})$ for all $r$, hence $p(w_1) = p(w_2)$. From $\Delta_{\mathrm{word}} = 0$ we get $\ins(\bar{c}(v_1), p(w_1)) = \ins(\bar{c}(v_2), p(w_1))$, so injectivity of $\ins(\cdot, p(w_1))$ forces $\bar{c}(v_1) = \bar{c}(v_2)$, hence $c_0(v_1) = c_0(v_2)$, contradicting properness of $c_0$ on $v_1 + v_2 \in D$.
+
+\emph{Case 3: $\Delta_{\mathrm{aux}} = 0$ and $\Delta_{\mathrm{word}} \neq 0$.}
+Pick an index $j \in \{0, \dots, \ell\}$ with $(\Delta_{\mathrm{word}})_j = 1$. Since $j < \ell + 1 \le 2^s$, let $(j_0, \dots, j_{s-1}) \in \Ftwo^s$ be the $s$-bit little-endian binary representation of $j$. For each $r \in \{0, \dots, s-1\}$, apply Definition~\ref{def:sixbit}(2) with $\varepsilon = j_r + 1$ to obtain a $d$-universal set $U^{(j_r + 1)} \subseteq \Ftwo^{M_{\mathrm{aux}}}$ avoiding $f(x) = f(y)$ of type $j_r + 1$. Set
+\[
+  U_\Delta = \Ftwo^{n_0} \times \prod_{r=0}^{s-1} U^{(j_r + 1)}.
+\]
+Suppose $\tau(v_1, w_1) + \tau(v_2, w_2) = \Delta$ with $(v_1+v_2, w_1+w_2) \in U_\Delta$. Because $\Delta_{\mathrm{aux}} = 0$, we have $f(w_{1,r}) = f(w_{2,r})$ for every $r$. Since $w_{1,r} + w_{2,r} \in U^{(j_r + 1)}$, the type bit $\beta(f(w_{1,r}))$ cannot equal $j_r + 1$, so it must equal $j_r$. Thus $\operatorname{posBits}(w_1) = \operatorname{posBits}(w_2) = (j_0, \dots, j_{s-1})$, forcing $p(w_1) = p(w_2) = j$. Consequently, coordinate $j$ of both $\ins(\bar{c}(v_1), j)$ and $\ins(\bar{c}(v_2), j)$ is $0$, whence $(\Delta_{\mathrm{word}})_j = 0 + 0 = 0$, contradicting $(\Delta_{\mathrm{word}})_j = 1$.
+\end{proof}
+
+\section{Three Sign-Table Scores, Sparse Edits, and Combinatorial Packaging}\label{sec:sixbit}
+
+We now define the block space $W$, its three sign-table scores, and the sparse-edit universal sets, and show how a single three-score parity datum simultaneously produces both a $6$-bit auxiliary map (for Theorem~\ref{thm:converse}) and a $6$-part partition (for Theorem~\ref{thm:green53}).
+
+For $m, b \in \NN$, let
+\[
+  W = (\Ftwo^3 \times \Ftwo^b)^m \cong \Ftwo^{m(b+3)}.
+\]
+Write each $x \in W$ as $x = ((a_i, z_i))_{i=0}^{m-1}$ with $a_i = (a_{i,0}, a_{i,1}, a_{i,2}) \in \Ftwo^3$ and $z_i \in \Ftwo^b$. A \emph{sign table} is a family $\sigma = (\sigma_{j,i})_{0 \le j < 3,\, 0 \le i < m}$ of maps $\sigma_{j,i} : \Ftwo^b \to \{\pm 1\}$. Associated to $\sigma$ are the three integer-valued scores $F_0, F_1, F_2 : W \to \ZZ$ and maximum score magnitude $M : W \to \NN$:
+\[
+  F_j(x) = \sum_{i=0}^{m-1} (-1)^{a_{i,j}}\, \sigma_{j,i}(z_i) \qquad (j \in \{0,1,2\}), \qquad
+  M(x) = \max_{j \in \{0,1,2\}} |F_j(x)|.
+\]
+For $v \in \Ftwo^3$, let $\operatorname{flip}(v) = ((v, 0))_{i=0}^{m-1} \in W$ be the constant $3$-bit prefix flip across all $m$ blocks, and define the \emph{$d$-sparse edit set}
+\[
+  \cE_d(v) = \bigl\{\operatorname{flip}(v) + \zeta : \zeta \in W,\ |\{i : \zeta_i \neq 0\}| \le d\bigr\} \subseteq W.
+\]
+
+\begin{lemma}[Sparse-edit universality and Lipschitz score flip]\label{lem:sparse-edit}
+For every $d, m, b \in \NN$ and every $v \in \Ftwo^3$:
+\begin{enumerate}
+  \item $\cE_d(v)$ is $d$-universal on $W$.
+  \item Whenever $x + y \in \cE_d(v)$ and $j \in \{0, 1, 2\}$,
+  \[
+    \bigl|F_j(y) - (-1)^{v_j} F_j(x)\bigr| \le 2d.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Let $L : W \to \Ftwo^d$ be linear and $x \in W$. Decompose $y = x + \operatorname{flip}(v)$ as $y = \sum_{i=0}^{m-1} y^{(i)}$, where $y^{(i)} \in W$ equals $y_i$ in block $i$ and $0$ in all other blocks. Choose a maximal linearly independent subset of the finite set $\{L(y^{(i)}) : 0 \le i < m\} \subseteq \Ftwo^d$, and select one index $i \in \{0, \dots, m-1\}$ for each chosen vector to form $S \subseteq \{0, \dots, m-1\}$. Then $|S| \le \dim_{\Ftwo}(\Ftwo^d) = d$, and $L(y) = \sum_{i=0}^{m-1} L(y^{(i)})$ lies in $\operatorname{span}_{\Ftwo}\{L(y^{(i)}) : i \in S\}$, so there exist coefficients $c_i \in \Ftwo$ ($i \in S$) with $L(y) = \sum_{i \in S} c_i L(y^{(i)}) = L(\zeta)$, where $\zeta = \sum_{i \in S} c_i y^{(i)}$ is supported on $S$. Setting $u = \operatorname{flip}(v) + \zeta \in \cE_d(v)$ gives $L(u) = L(\operatorname{flip}(v)) + L(\zeta) = L(\operatorname{flip}(v)) + L(y) = L(x)$.
+
+(2) Write $x + y = \operatorname{flip}(v) + \zeta$ with $\zeta_i = 0$ outside a block set $S$ of size $|S| \le d$. For every $i \notin S$, $y_i = (a_i + v, z_i)$, so $(-1)^{a_{i,j} + v_j} \sigma_{j,i}(z_i) = (-1)^{v_j} (-1)^{a_{i,j}} \sigma_{j,i}(z_i)$ cancels in $F_j(y) - (-1)^{v_j} F_j(x)$. Each remaining index $i \in S$ contributes a difference of two $\pm 1$ terms, hence at most $2$ in absolute value. Summing over $i \in S$ gives $|F_j(y) - (-1)^{v_j} F_j(x)| \le 2|S| \le 2d$.
+\end{proof}
+
+For $t \in \ZZ$, define the sign bit $\sgn(t) \in \Ftwo$ by $\sgn(t) = 0$ if $t \ge 0$ and $\sgn(t) = 1$ if $t < 0$. If $r_1, r_2 \in \ZZ$ satisfy $|r_1| > 2d$ and $|r_2 - (-1)^v r_1| \le 2d$ ($v \in \Ftwo$), then $|r_2| \ge |r_1| - 2d > 0$ and $r_2$ has the same strict sign as $(-1)^v r_1$, whence
+\begin{equation}\label{eq:sign-flip}
+  |r_1| > 2d \ \text{and}\ |r_2 - (-1)^v r_1| \le 2d \implies \sgn(r_1) + \sgn(r_2) = v.
+\end{equation}
+
+\begin{proposition}[Six-bit auxiliary map from three-score parity data]\label{prop:sixbit-packaging}
+Let $d, m, b \in \NN$. Suppose $\sigma$ is a sign table on $W = (\Ftwo^3 \times \Ftwo^b)^m$, $U_0, U_1 \subseteq W$ are $d$-universal on $W$, and $\eta : W \to \Ftwo$ satisfies~\eqref{eq:parity-goal}. Define $f : W \to \Ftwo^6$ by
+\[
+  f(x) = \begin{cases}
+    (0, 0, 0, 0, 0, \eta(x)) & \text{if } M(x) \le 2d \quad (\text{zone } I),\\
+    (0, 1, \sgn F_0(x), \sgn F_1(x), \sgn F_2(x), \eta(x)) & \text{if } 2d < M(x) \le 4d \quad (\text{zone } B),\\
+    (1, 0, \sgn F_0(x), \sgn F_1(x), \sgn F_2(x), 0) & \text{if } M(x) > 4d \quad (\text{zone } O),
+  \end{cases}
+\]
+and set $\beta(w) = 0$ if $(w_0, w_1) = (0, 0)$ (zone $I$) and $\beta(w) = 1$ otherwise (zone $B \cup O$). Identifying $W \cong \Ftwo^{m(b+3)}$ linearly yields a $6$-bit auxiliary map of dimension $M_{\mathrm{aux}} = m(b+3)$ for codimension $d$.
+\end{proposition}
+
+\begin{proof}
+We check the two properties of Definition~\ref{def:sixbit} directly on $W$ (linear equivalence preserves $d$-universality and sums).
+
+\emph{Nonzero-difference avoidance.} Let $h = (h_0, h_1, h_2, h_3, h_4, h_5) \in \Ftwo^6 \setminus \{0\}$. We analyze $(h_0, h_1)$:
+\begin{itemize}
+  \item $(h_0, h_1) = (0, 1)$: one of $x, y$ lies in $I$ and the other in $B$, so $M(x), M(y) \le 4d \le 18d$ and $f(x)_5 + f(y)_5 = \eta(x) + \eta(y) = h_5$. Choosing $U_h = U_{1 - h_5}$ (i.e., $U_1$ when $h_5 = 0$ and $U_0$ when $h_5 = 1$) forbids $x + y \in U_h$ by~\eqref{eq:parity-goal}.
+  \item $(h_0, h_1) = (1, 0)$: one of $x, y$ lies in $I$ ($M \le 2d$) and the other in $O$ ($M > 4d$). Choose $U_h = \cE_d(0,0,0)$. If $x + y \in \cE_d(0,0,0)$ and, say, $M(x) \le 2d$ and $M(y) > 4d$, pick $j$ with $|F_j(y)| > 4d$; then Lemma~\ref{lem:sparse-edit}(2) gives $|F_j(y)| \le |F_j(y) - F_j(x)| + |F_j(x)| \le 2d + 2d = 4d$, contradiction. The symmetric case $M(y) \le 2d$ and $M(x) > 4d$ is identical.
+  \item $(h_0, h_1) = (1, 1)$: one of $x, y$ lies in $B$ and the other in $O$, so $M(x) > 2d$ and $M(y) > 2d$. Set $v = (h_2+1, h_3+1, h_4+1) \in \Ftwo^3$ and $U_h = \cE_d(v)$. If $f(x) + f(y) = h$ and $x + y \in \cE_d(v)$, choose $j \in \{0,1,2\}$ with $|F_j(x)| > 2d$. Then Lemma~\ref{lem:sparse-edit}(2) and~\eqref{eq:sign-flip} force $\sgn F_j(x) + \sgn F_j(y) = v_j = h_{j+2} + 1$, contradicting $f(x)_{j+2} + f(y)_{j+2} = h_{j+2}$.
+  \item $(h_0, h_1) = (0, 0)$ and $(h_2, h_3, h_4) = (0, 0, 0)$: since $h \neq 0$, we must have $h_5 = 1$. Since $f(x)_5 + f(y)_5 = 1$, $x$ and $y$ cannot both lie in $O$ (where bit $5$ is $0$), and since $(h_0, h_1) = (0,0)$ they lie in the same zone, so both lie in $I$ or both lie in $B$. Hence $M(x), M(y) \le 4d \le 18d$ and $\eta(x) + \eta(y) = 1$, which is forbidden on $U_h = U_0$ by~\eqref{eq:parity-goal}.
+  \item $(h_0, h_1) = (0, 0)$ and $(h_2, h_3, h_4) \neq (0, 0, 0)$: $x$ and $y$ lie in the same zone, and cannot both lie in $I$ (where bits $2,3,4$ are $0$). Hence $M(x) > 2d$ and $M(y) > 2d$, and the exact same choice $v = (h_2+1, h_3+1, h_4+1)$, $U_h = \cE_d(v)$ yields a contradiction via~\eqref{eq:sign-flip}.
+\end{itemize}
+
+\emph{Fixed-type equality avoidance.}
+\begin{itemize}
+  \item $\varepsilon = 0$: if $f(x) = f(y)$ and $\beta(f(x)) = 0$, then $x, y \in I$, so $M(x), M(y) \le 2d \le 18d$ and $\eta(x) = \eta(y)$, i.e., $\eta(x) + \eta(y) = 0$. Thus $U^{(0)} = U_1$ avoids all such pairs by~\eqref{eq:parity-goal}.
+  \item $\varepsilon = 1$: if $f(x) = f(y)$ and $\beta(f(x)) = 1$, then $x, y \in B \cup O$, so $M(x) > 2d$, $M(y) > 2d$, and $\sgn F_j(x) = \sgn F_j(y)$ for all $j \in \{0,1,2\}$. Setting $U^{(1)} = \cE_d(1,1,1)$ and picking $j$ with $|F_j(x)| > 2d$, Lemma~\ref{lem:sparse-edit}(2) and~\eqref{eq:sign-flip} force $\sgn F_j(x) + \sgn F_j(y) = 1$, contradicting $\sgn F_j(x) = \sgn F_j(y)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Six-part partition from three-score parity data]\label{prop:sixpart-packaging}
+Let $d, m, b \in \NN$ satisfy $d < m(b+3)$. Suppose $\sigma$ is a sign table on $W = (\Ftwo^3 \times \Ftwo^b)^m$, $U_1 \subseteq W$ is $d$-universal on $W$, and $\eta : W \to \Ftwo$ satisfies $\eta(x) + \eta(y) = 1$ whenever $M(x), M(y) \le 18d$ and $x + y \in U_1$. Define the $6$-part partition $W = A_0 \sqcup \cdots \sqcup A_5$ (empty parts permitted) by assigning $x \in W$ to:
+\begin{itemize}
+  \item $A_4$ if $M(x) \le 18d$ and $\eta(x) = 0$; \qquad $A_5$ if $M(x) \le 18d$ and $\eta(x) = 1$;
+  \item $A_0$ if $M(x) > 18d$ and $F_0(x) > 6d$;
+  \item $A_1$ if $M(x) > 18d$, $F_0(x) \le 6d$, and $F_1(x) > 6d$;
+  \item $A_2$ if $M(x) > 18d$, $F_0(x), F_1(x) \le 6d$, and $F_2(x) > 6d$;
+  \item $A_3$ if $M(x) > 18d$ and $F_0(x), F_1(x), F_2(x) \le 6d$.
+\end{itemize}
+Then under any linear isomorphism $W \cong \Ftwo^{m(b+3)}$, every missing self-sum $(A_i + A_i)^c$ ($0 \le i \le 5$) is $d$-universal.
+\end{proposition}
+
+\begin{proof}
+For $i \in \{4, 5\}$, if $x, y \in A_i$ then $M(x), M(y) \le 18d$ and $\eta(x) = \eta(y)$, so $\eta(x) + \eta(y) = 0 \neq 1$; hence $x + y \notin U_1$, showing $U_1 \subseteq (A_i + A_i)^c$.
+
+For $i \in \{0, 1, 2\}$, every $x, y \in A_i$ satisfy $F_i(x) > 6d$ and $F_i(y) > 6d$. If $x + y \in \cE_d(1,1,1)$, then Lemma~\ref{lem:sparse-edit}(2) gives $|F_i(y) + F_i(x)| \le 2d$, contradicting $F_i(x) + F_i(y) > 12d \ge 2d$. Hence $\cE_d(1,1,1) \subseteq (A_i + A_i)^c$.
+
+Finally, let $x \in A_3$. Then $F_0(x), F_1(x), F_2(x) \le 6d$, while some $j \in \{0, 1, 2\}$ has $|F_j(x)| > 18d$. Since $F_j(x) \le 6d \le 18d$, we must have $F_j(x) < -18d$, and therefore
+\[
+  -\bigl(F_0(x) + F_1(x) + F_2(x)\bigr) = -F_j(x) - \sum_{r \neq j} F_r(x) > 18d - 12d = 6d.
+\]
+Thus for any $x, y \in A_3$, we have $-\sum_{r=0}^2 (F_r(x) + F_r(y)) > 12d$. On the other hand, if $x + y \in \cE_d(1,1,1)$, Lemma~\ref{lem:sparse-edit}(2) gives $-(F_r(y) + F_r(x)) \le 2d$ for each $r \in \{0, 1, 2\}$, summing to $-\sum_{r=0}^2 (F_r(x) + F_r(y)) \le 6d$, a contradiction. Therefore $\cE_d(1,1,1) \subseteq (A_3 + A_3)^c$. By Lemma~\ref{lem:sparse-edit}(1) and $d$-universality of $U_1$, all six complements $(A_i + A_i)^c$ are $d$-universal.
+\end{proof}
+
+\section{Hypercube Directed-Edge Bound and Popular-Difference Compression}\label{sec:isoperimetry}
+
+To construct a step table $T$ whose length-$L$ paths visit fresh block suffixes at almost all times, we must control paths whose suffix-kernel has small rank inside many blocks. The key structural tool is a clean compression of all $M_{\mathrm{pop}}$-popular differences of an arbitrary finite subset $P \subseteq \Ftwo^n$.
+
+For a finite set $P \subseteq \Ftwo^n$, denote by
+\[
+  \Edir(P) = \sum_{i=0}^{n-1} \bigl|\{x \in P : x + e_i \in P\}\bigr|
+\]
+the number of directed hypercube edges induced by $P$ (twice the number of undirected edges), and for $M_{\mathrm{pop}} \in \NN$, define the set of \emph{$M_{\mathrm{pop}}$-popular nonzero differences} of $P$ by
+\[
+  \Pop_{M_{\mathrm{pop}}}(P) = \bigl\{g \in \Ftwo^n \setminus \{0\} : |\{x \in P : x + g \in P\}| \ge M_{\mathrm{pop}}\bigr\}.
+\]
+
+\begin{lemma}[Integer hypercube directed-edge bound; cf.~\cite{Harper1964,Hart1976}]\label{lem:cube-edges}
+For all $n, r \in \NN$ and every subset $P \subseteq \Ftwo^n$ with $|P| \le 2^r$,
+\[
+  \Edir(P) \le 2 r |P|.
+\]
+\end{lemma}
+
+\begin{proof}
+We induct on $n$, simultaneously for all $r \in \NN$. For $n = 0$, $\Edir(P) = 0 \le 0$. For $n + 1$, slice $P$ along coordinate~$0$ into $P_0 = \{y \in \Ftwo^n : (0, y) \in P\}$ and $P_1 = \{y \in \Ftwo^n : (1, y) \in P\}$, so $|P| = |P_0| + |P_1|$ and
+\[
+  \Edir(P) = 2|P_0 \cap P_1| + \Edir(P_0) + \Edir(P_1).
+\]
+If $r = 0$, then $|P_0| + |P_1| \le 1$, so $|P_0 \cap P_1| = 0$ and the inductive hypothesis at $r = 0$ gives $\Edir(P_0) = \Edir(P_1) = 0$. If $r = r' + 1$, assume by symmetry that $|P_0| \le |P_1|$. Then $|P_0| \le 2^{r'}$ (since $2|P_0| \le |P_0| + |P_1| \le 2 \cdot 2^{r'}$), $|P_1| \le 2^{r'+1}$, and $|P_0 \cap P_1| \le |P_0|$. Applying the inductive hypothesis to $P_0$ (with $r'$) and $P_1$ (with $r'+1$) gives
+\[
+  \Edir(P) \le 2|P_0| + 2r'|P_0| + 2(r'+1)|P_1| = 2(r'+1)(|P_0| + |P_1|) = 2r|P|. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Coset-slicing bound on the popular-difference span]\label{prop:popular-span}
+Let $n, r, M_{\mathrm{pop}} \in \NN$ and $P \subseteq \Ftwo^n$ with $|P| \le 2^r$. Let $H = \operatorname{span}_{\Ftwo}(\Pop_{M_{\mathrm{pop}}}(P)) \le \Ftwo^n$. Then
+\[
+  \dim_{\Ftwo}(H) \cdot M_{\mathrm{pop}} \le 2 r |P|.
+\]
+\end{proposition}
+
+\begin{proof}
+Choose a basis $v_0, \dots, v_{k-1} \in \Pop_{M_{\mathrm{pop}}}(P)$ of $H$, where $k = \dim_{\Ftwo}(H)$. Partition $P$ into its intersections $P_\alpha = P \cap C_\alpha$ with the $H$-cosets $C_\alpha \in \Ftwo^n / H$ meeting $P$. For each such coset $C_\alpha = \mathrm{rep}_\alpha + H$, the basis-coordinate map $\varphi_\alpha : C_\alpha \xrightarrow{\sim} \Ftwo^k$ sending $\mathrm{rep}_\alpha + \sum_{j=0}^{k-1} c_j v_j \mapsto (c_0, \dots, c_{k-1})$ is a bijection satisfying $\varphi_\alpha(x + v_j) = \varphi_\alpha(x) + e_j$. Because $x + v_j \in C_\alpha$ whenever $x \in C_\alpha$, we have $x + v_j \in P \iff x + v_j \in P_\alpha$, so $\varphi_\alpha$ identifies directed $v_j$-edges in $P_\alpha$ with directed $e_j$-edges in $\varphi_\alpha(P_\alpha) \subseteq \Ftwo^k$. Since $|\varphi_\alpha(P_\alpha)| = |P_\alpha| \le |P| \le 2^r$, Lemma~\ref{lem:cube-edges} gives
+\[
+  \sum_{j=0}^{k-1} \bigl|\{x \in P_\alpha : x + v_j \in P\}\bigr| = \Edir\bigl(\varphi_\alpha(P_\alpha)\bigr) \le 2 r |P_\alpha|.
+\]
+Summing over all cosets $\alpha$ and using $v_j \in \Pop_{M_{\mathrm{pop}}}(P)$ yields
+\[
+  k M_{\mathrm{pop}} \le \sum_{j=0}^{k-1} \bigl|\{x \in P : x + v_j \in P\}\bigr| = \sum_\alpha \sum_{j=0}^{k-1} \bigl|\{x \in P_\alpha : x + v_j \in P\}\bigr| \le \sum_\alpha 2r|P_\alpha| = 2r|P|. \qedhere
+\]
+\end{proof}
+
+Throughout the rest of the paper, $\Prob[\,\cdot\,]$ denotes uniform counting probability on the stated finite sample space. We record two elementary inequalities used repeatedly below. First, for every $t \le 1$ and $k \in \NN$, $(1 - t)^k (1 + kt) \le 1$ (by induction on $k$: multiplying $(1 - t)(1 + (k+1)t) = 1 + kt - (k+1)t^2 \le 1 + kt$ by $(1-t)^k$); setting $t = 1/N$ gives $(1 - 1/N)^N \le 1/2$, whence
+\begin{equation}\label{eq:one-sub-inv}
+  \Bigl(1 - \frac{1}{N}\Bigr)^{N r} \le 2^{-r} \qquad (N \in \NN_{\ge 1},\ r \in \NN).
+\end{equation}
+Second, for $1 \le K \le n$, the binary Hamming ball $B_n(K) = \{v \in \Ftwo^n : \wt(v) \le K\}$ satisfies
+\begin{equation}\label{eq:hamming-ball}
+  |B_n(K)| = \sum_{k=0}^{K} \binom{n}{k} \le \Bigl(\frac{n}{K}\Bigr)^K \sum_{k=0}^{n} \binom{n}{k} \Bigl(\frac{K}{n}\Bigr)^k = \Bigl(\frac{n}{K}\Bigr)^K \Bigl(1 + \frac{K}{n}\Bigr)^n \le \Bigl(\frac{e n}{K}\Bigr)^K \le \Bigl(\frac{4 n}{K}\Bigr)^K.
+\end{equation}
+
+\begin{proposition}[Translated random sampling of popular differences]\label{prop:sampling}
+Let $P \subseteq \Ftwo^n$ with $|P| \le 2^r$, and let nonnegative integers $r, M_{\mathrm{pop}}, K_{\dim}, N_{\mathrm{inv}}, u, S_{\max}$ with $M_{\mathrm{pop}} \ge 2$, $N_{\mathrm{inv}} \ge 1$, and $S_{\max} \ge 1$ satisfy
+\begin{align*}
+  2 r |P| &\le K_{\dim} M_{\mathrm{pop}}, &
+  N_{\mathrm{inv}}^2 \cdot 8 u^2 &\le \lfloor M_{\mathrm{pop}}/2 \rfloor, \\
+  4 |P|^2 \cdot 2^{-8 u^2} &< 1, &
+  4 |P| &\le S_{\max} N_{\mathrm{inv}}.
+\end{align*}
+Then there exist vectors $b_0, \dots, b_{K_{\dim}-1} \in \{0\} \cup (P + P)$ and coordinate vectors $c_0, \dots, c_{S_{\max}-1} \in \Ftwo^{K_{\dim}}$ such that, setting $p_s = \sum_{i=0}^{K_{\dim}-1} c_{s,i} b_i$, every $g \in \Pop_{M_{\mathrm{pop}}}(P)$ can be written as $g = p_{s_1} + p_{s_2}$ for some $s_1, s_2 \in \{0, \dots, S_{\max}-1\}$.
+\end{proposition}
+
+\begin{proof}
+If $P = \varnothing$, then $\Pop_{M_{\mathrm{pop}}}(P) = \varnothing$ and all-zero vectors suffice. Assume $P \neq \varnothing$, let $H = \operatorname{span}_{\Ftwo}(\Pop_{M_{\mathrm{pop}}}(P))$, and let $v_0, \dots, v_{k-1} \in \Pop_{M_{\mathrm{pop}}}(P)$ be a basis of $H$. By Proposition~\ref{prop:popular-span} and $2r|P| \le K_{\dim} M_{\mathrm{pop}}$ (with $M_{\mathrm{pop}} \ge 2 > 0$), we have $k \le K_{\dim}$. Set $b_i = v_i$ for $i < k$ and $b_i = 0$ for $k \le i < K_{\dim}$. Since each $v_i \in \Pop_{M_{\mathrm{pop}}}(P)$ satisfies $M_{\mathrm{pop}} \ge 2$, there exists $x \in P$ with $x + v_i \in P$, so $b_i = x + (x + v_i) \in P + P$. Every $z \in H$ thus has a zero-padded coordinate vector $\operatorname{coord}(z) \in \Ftwo^{K_{\dim}}$ with $\sum_{i} \operatorname{coord}(z)_i b_i = z$.
+
+Now sample a random map $\omega : P \to \{0, \dots, N_{\mathrm{inv}}-1\}$ uniformly, and let $Q(\omega) = \{x \in P : \omega(x) = 0\}$.
+\begin{itemize}
+  \item \emph{Size bound.} Each $x \in P$ lies in $Q(\omega)$ with probability $1/N_{\mathrm{inv}}$, so Markov's inequality and $4|P| \le S_{\max} N_{\mathrm{inv}}$ give
+  \[
+    \Prob\bigl[|Q(\omega)| \ge S_{\max}\bigr] \le \frac{|P|}{N_{\mathrm{inv}} S_{\max}} \le \frac{1}{4}.
+  \]
+  \item \emph{Covering every $g \in \Pop_{M_{\mathrm{pop}}}(P)$.} Fix $g \in \Pop_{M_{\mathrm{pop}}}(P)$ and let $P_g = \{x \in P : x + g \in P\}$, so $|P_g| \ge M_{\mathrm{pop}}$. Because $g \neq 0$, the involution $x \mapsto x + g$ partitions $P_g$ into $|P_g|/2 \ge \lfloor M_{\mathrm{pop}}/2 \rfloor$ vertex-disjoint unordered pairs $\{x, x+g\}$. The events $\{\omega(x) = \omega(x+g) = 0\}$ across these disjoint pairs are independent and each fails with probability $1 - N_{\mathrm{inv}}^{-2}$. By~\eqref{eq:one-sub-inv} and $N_{\mathrm{inv}}^2 \cdot 8 u^2 \le \lfloor M_{\mathrm{pop}}/2 \rfloor$,
+  \[
+    \Prob\bigl[g \notin Q(\omega) + Q(\omega)\bigr] \le \Bigl(1 - \frac{1}{N_{\mathrm{inv}}^2}\Bigr)^{\lfloor M_{\mathrm{pop}}/2 \rfloor} \le \Bigl(1 - \frac{1}{N_{\mathrm{inv}}^2}\Bigr)^{N_{\mathrm{inv}}^2 \cdot 8u^2} \le 2^{-8u^2}.
+  \]
+  Since every $g \in \Pop_{M_{\mathrm{pop}}}(P)$ lies in $P + P$, we have $|\Pop_{M_{\mathrm{pop}}}(P)| \le |P|^2$, so a union bound and $4|P|^2 \cdot 2^{-8u^2} < 1$ yield
+  \[
+    \Prob\bigl[\exists\, g \in \Pop_{M_{\mathrm{pop}}}(P),\ g \notin Q(\omega) + Q(\omega)\bigr] \le |P|^2 \cdot 2^{-8u^2} < \frac{1}{4}.
+  \]
+\end{itemize}
+Therefore the event $\{|Q(\omega)| < S_{\max}\} \cap \{\Pop_{M_{\mathrm{pop}}}(P) \subseteq Q(\omega) + Q(\omega)\}$ holds with probability strictly greater than $1 - 1/4 - 1/4 = 1/2 > 0$. Fix a realization $\omega_0$ in this event. Choose a fixed coset representative $\mathrm{rep}(C)$ for each $H$-coset $C \in \Ftwo^n / H$, so $x + \mathrm{rep}(x + H) \in H$ for every $x \in \Ftwo^n$. List the elements of $Q(\omega_0)$ as $x_0, \dots, x_{m_S - 1}$ ($m_S < S_{\max}$), and set $c_s = \operatorname{coord}(x_s + \mathrm{rep}(x_s + H))$ for $s < m_S$ and $c_s = 0$ for $m_S \le s < S_{\max}$. For any $g \in \Pop_{M_{\mathrm{pop}}}(P)$, write $g = x_{s_1} + x_{s_2}$ with $x_{s_1}, x_{s_2} \in Q(\omega_0)$. Because $g \in H$, the two elements $x_{s_1}$ and $x_{s_2}$ lie in the \emph{same} $H$-coset $C = x_{s_1} + H = x_{s_2} + H$, so the coset representative cancels in characteristic~$2$:
+\[
+  p_{s_1} + p_{s_2} = \bigl(x_{s_1} + \mathrm{rep}(C)\bigr) + \bigl(x_{s_2} + \mathrm{rep}(C)\bigr) = x_{s_1} + x_{s_2} = g. \qedhere
+\]
+\end{proof}
+
+\section{Dyadic Step-Table Existence and Fresh-Suffix Dichotomy}\label{sec:fresh}
+
+We fix an explicit integer schedule depending only on the codimension $d \in \NN$, summarized in Table~\ref{tab:schedule}: the fixed rank cap $R = 4096$ together with twelve $d$-dependent integer parameters (including the exponents $q, e_m$). Every scale parameter is a power of~$2$ or an explicit multiple thereof, making every exponent comparison exact integer arithmetic.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit integer schedule for codimension $d \in \NN$ (rank cap $R = 4096$ plus twelve $d$-dependent parameters).}
+\label{tab:schedule}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Definition & Role \\
+\midrule
+$R$ & $4096 = 2^{12}$ & Large-rank / small-rank threshold \\
+$q$ & $4200 + d = R + 104 + d$ & Base dyadic scale exponent \\
+$u$ & $2^q$ & Log-factor ($u \ge 2^{4200} > 2^{20}$) \\
+$e_m$ & $2u^2 + 7$ & Block-count exponent \\
+$m$ & $2^{e_m} = 128 \cdot 4^{u^2}$ & Number of blocks in $W = (\Ftwo^3 \times \Ftwo^b)^m$ \\
+$b$ & $8 e_m$ & Suffix bit-width ($2^b = m^8$) \\
+$n$ & $m u^4 = 2^{e_m + 4q}$ & Total number of steps in table $T : [n] \to W$ \\
+$L$ & $128 m = 2^{2u^2 + 14} = 2^{e_m + 7}$ & Target walk length \\
+$h$ & $2^{e_m - q} = m/u$ & Checkpoint stride ($128u \cdot h = L$) \\
+$M_{\mathrm{pop}}$ & $2^{2u^2 - 4087} = 4m / 2^R$ & Popularity threshold \\
+$K_{\dim}$ & $2^{4102}(2u^2 + 14)$ & Popular-span dimension cap ($K_{\dim} M_{\mathrm{pop}} = 2(2u^2+14)L$) \\
+$N_{\mathrm{inv}}$ & $2^{u^2 - 2053 - q}$ & Inverse vertex-sampling probability \\
+$S_{\max}$ & $2^{u^2 + 2070 + q}$ & Sampled-set cardinality cap ($S_{\max} N_{\mathrm{inv}} = 8L$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We note a few immediate inequalities from Table~\ref{tab:schedule}: induction on $d$ gives $q \le 2^{q - 4180}$, hence $2^{4160} q \le u$, $u^2 > 8192 + 4q$, $d < m(b+3)$, and $L \le n$.
+
+Given a step table $T : [n] \to W$ (writing $[n] = \{0, \dots, n-1\}$), split its range into the two half step sets
+\[
+  U_0(T) = \{T(k) : 0 \le k < n/2\}, \qquad U_1(T) = \{T(k) : n/2 \le k < n\},
+\]
+and define the linear offset map $\Phi_T : \Ftwo^n \to W$ and per-block suffix maps $\Psi_{T,i} : \Ftwo^n \to \Ftwo^b$ by
+\[
+  \Phi_T(v) = \sum_{k=0}^{n-1} v_k T(k), \qquad \Psi_{T,i}(v) = \sum_{k=0}^{n-1} v_k z_i(T(k)) = z_i\bigl(\Phi_T(v)\bigr),
+\]
+where $z_i(w) \in \Ftwo^b$ is the suffix of block $i \in [m]$ in $w \in W$. For any step word $w = (w_0, \dots, w_{K-1}) \in [n]^K$, its \emph{formal parity} at time $t \in \NN$ is
+\[
+  \gamma_w(t) = \sum_{0 \le r < \min(t, K)} e_{w_r} \in \Ftwo^n.
+\]
+Clearly $\wt(\gamma_w(t + s) + \gamma_w(t)) \le s$ for all $t, s \in \NN$, and $\wt(\gamma_w(t)) \le t$. For a length-$L$ word $w \in [n]^L$, a pair $(t, i) \in [L] \times [m]$ is \emph{fresh} under $T$ if
+\[
+  \forall\, s < t,\qquad \Psi_{T,i}(\gamma_w(t)) \neq \Psi_{T,i}(\gamma_w(s)),
+\]
+and a vertex time $t \in [L]$ is \emph{$m/2$-block-fresh} if at least $m/2$ blocks $i \in [m]$ are fresh at time $t$.
+
+\begin{lemma}[Checkpoint-compressed popular-difference code]\label{lem:listcode}
+For every $d \in \NN$, define the finite code space
+\[
+  \ListCode(d) = B_n(L)^{128u} \times \bigl([128u] \times [128u] \times B_n(2h)\bigr)^{K_{\dim}} \times (\Ftwo^{K_{\dim}})^{S_{\max}}.
+\]
+To each $\kappa = (\mathrm{chk}, (c^{(1)}_i, c^{(2)}_i, \delta_i)_{i < K_{\dim}}, (c_s)_{s < S_{\max}}) \in \ListCode(d)$, associate the decoded vectors $b_i = \mathrm{chk}(c^{(1)}_i) + \mathrm{chk}(c^{(2)}_i) + \delta_i$, the points $p_s = \sum_{i=0}^{K_{\dim}-1} c_{s,i} b_i$, and the decoded nonzero difference set
+\[
+  \decode(\kappa) = \{p_{s_1} + p_{s_2} : s_1, s_2 \in [S_{\max}]\} \setminus \{0\} \subseteq \Ftwo^n.
+\]
+Then:
+\begin{enumerate}
+  \item For every $\kappa \in \ListCode(d)$, $|\decode(\kappa)| \le S_{\max}^2 = 2^{2u^2 + R + 44 + 2q}$.
+  \item For every step word $w \in [n]^L$, letting $P_w = \{\gamma_w(t) : t \in [L]\}$, there exists $\kappa \in \ListCode(d)$ such that $\Pop_{M_{\mathrm{pop}}}(P_w) \subseteq \decode(\kappa)$.
+  \item The cardinality of $\ListCode(d)$ satisfies $|\ListCode(d)| \le 2^{(m/32) u^2 + m}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Immediate from the image of $[S_{\max}]^2$ minus $0$ and $S_{\max} = 2^{u^2 + 2070 + q}$.
+
+(2) Set $r = 2u^2 + 14$, so $|P_w| \le L = 2^r$. From Table~\ref{tab:schedule}, the four inequalities of Proposition~\ref{prop:sampling} hold: $2r|P_w| \le 2rL = K_{\dim} M_{\mathrm{pop}}$; $N_{\mathrm{inv}}^2 \cdot 8u^2 = 2^{2u^2 - R - 7} \le 2^{2u^2 - R + 8} = M_{\mathrm{pop}}/2$; $4|P_w|^2 \cdot 2^{-8u^2} \le 2^{2r+2 - 8u^2} \le 1/2 < 1$; and $4|P_w| \le 8L = S_{\max} N_{\mathrm{inv}}$. Proposition~\ref{prop:sampling} therefore gives vectors $b_i \in \{0\} \cup (P_w + P_w)$ and coordinates $c_s \in \Ftwo^{K_{\dim}}$ whose pairwise sums $p_{s_1} + p_{s_2}$ cover $\Pop_{M_{\mathrm{pop}}}(P_w)$.
+
+Record the $128u$ checkpoints $\mathrm{chk}(c) = \gamma_w(c h) \in B_n(L)$ ($0 \le c < 128u$, using $128uh = L$). For each $i < K_{\dim}$: if $b_i = 0$, encode it with $(0, 0, 0)$; if $b_i = \gamma_w(t_1) + \gamma_w(t_2)$, let $c_r = \lfloor t_r / h \rfloor < 128u$ ($r = 1, 2$) and set $\delta_i = (\gamma_w(t_1) + \mathrm{chk}(c_1)) + (\gamma_w(t_2) + \mathrm{chk}(c_2))$. Since $0 \le t_r - c_r h < h$, each summand has Hamming weight at most $h$, so $\wt(\delta_i) \le 2h$, i.e., $\delta_i \in B_n(2h)$, and $\mathrm{chk}(c_1) + \mathrm{chk}(c_2) + \delta_i = b_i$. Hence $\Pop_{M_{\mathrm{pop}}}(P_w) \subseteq \decode(\kappa)$.
+
+(3) We bound each of the three factors of $\ListCode(d)$ using~\eqref{eq:hamming-ball}:
+\begin{itemize}
+  \item Since $4n / L = 4 m u^4 / (128 m) \le u^4 = 2^{4q}$, we have $|B_n(L)| \le 2^{4qL} = 2^{512qm}$, so the first factor has size at most $2^{(512qm)(128u)} = 2^{(m/64) u \cdot (2^{22} q)} \le 2^{(m/64) u^2}$ (using $2^{22} q \le u$).
+  \item Since $4n / (2h) = 2 u^5 \le 2^{6q}$, we have $|B_n(2h)| \le 2^{12qh}$, and $128u \le 2^{2q}$, so each triple in $[128u]^2 \times B_n(2h)$ has at most $2^{4q + 12qh} \le 2^{16qh}$ choices. Using $K_{\dim} \le 2^{R+8} u^2$ and $2^{R+18} q \le u$,
+  \[
+    (16qh) K_{\dim} \le 16 q h \cdot 2^{R+8} u^2 = (h u) u \cdot 2^{R+12} q = (m/64) u \cdot (2^{R+18} q) \le (m/64) u^2,
+  \]
+  so the second factor has size at most $2^{(m/64) u^2}$.
+  \item Finally, $S_{\max} K_{\dim} \le 2^{u^2 + 2070 + q} \cdot 2^{R + 8 + 2q} = 2^{u^2 + 6174 + 3q} \le 2^{2u^2 + 7} = m$ (as $u^2 > 8192 + 4q$), so the third factor has size at most $2^m$.
+\end{itemize}
+Multiplying the three bounds gives $|\ListCode(d)| \le 2^{(m/32) u^2 + m}$.
+\end{proof}
+
+Next, writing $z(a, \zeta) = \zeta$ for the single-block suffix projection $\Ftwo^3 \times \Ftwo^b \to \Ftwo^b$ (so $z_i(w) = z(w_i)$), for a block table $Z_i : [n] \to \Ftwo^3 \times \Ftwo^b$ define two block-level bad events:
+\begin{itemize}
+  \item $\mathsf{LargeRank}(w, Z_i)$: there exist $R = 4096$ pairs $(t_r, s_r) \in [L]^2$ whose differences $g_r = \gamma_w(t_r) + \gamma_w(s_r)$ are $\Ftwo$-linearly independent and satisfy $\sum_k (g_r)_k z(Z_i(k)) = 0$ for all $r < R$.
+  \item $\mathsf{SmallRankHit}(\kappa, Z_i)$: there exists $g \in \decode(\kappa)$ with $\sum_k g_k z(Z_i(k)) = 0$.
+\end{itemize}
+
+\begin{lemma}[Large-rank / small-rank dichotomy]\label{lem:dichotomy}
+Let $T : [n] \to W$ and let $w \in [n]^L$ have injective formal parities $t \mapsto \gamma_w(t)$ on $[L]$. If fewer than $112 m$ times $t \in [L]$ are $m/2$-block-fresh under $T$, then at least one of the following holds:
+\begin{enumerate}
+  \item there exists $B \subseteq [m]$ with $|B| = m/64$ such that $\mathsf{LargeRank}(w, k \mapsto T(k)_i)$ holds for every $i \in B$; or
+  \item there exist $\kappa \in \ListCode(d)$ and $B \subseteq [m]$ with $|B| = m/64$ such that $\mathsf{SmallRankHit}(\kappa, k \mapsto T(k)_i)$ holds for every $i \in B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $L = 128 m$, at least $16m + 1$ times $t \in [L]$ fail to be $m/2$-block-fresh, and each such $t$ has at least $m/2 + 1$ non-fresh blocks $i \in [m]$. Double counting the non-fresh pairs $(t, i)$ yields
+\[
+  \sum_{i=0}^{m-1} |N_i| \ge (16m + 1)(m/2 + 1) > 8 m^2,
+\]
+where $N_i \subseteq [L]$ is the set of times at which block $i$ is non-fresh. Let $\mathrm{Off} = \{i \in [m] : |N_i| \ge 4m\}$. Since $|N_i| \le 128 m$ for $i \in \mathrm{Off}$ and $|N_i| < 4m$ otherwise, we have $8m^2 < 4m^2 + 128m |\mathrm{Off}|$, forcing $|\mathrm{Off}| \ge m/32 = 2(m/64)$.
+
+Partition $\mathrm{Off} = \mathrm{Off}_{\mathrm{large}} \sqcup \mathrm{Off}_{\mathrm{small}}$ according to whether $\mathsf{LargeRank}(w, k \mapsto T(k)_i)$ holds. If $|\mathrm{Off}_{\mathrm{large}}| \ge m/64$, pick any subset $B \subseteq \mathrm{Off}_{\mathrm{large}}$ of size $m/64$ to obtain~(1).
+
+Otherwise $|\mathrm{Off}_{\mathrm{small}}| \ge m/64$; pick $B \subseteq \mathrm{Off}_{\mathrm{small}}$ of size $m/64$, and let $\kappa \in \ListCode(d)$ cover $\Pop_{M_{\mathrm{pop}}}(P_w)$ by Lemma~\ref{lem:listcode}(2). Fix $i \in B$. Let $K_i \le \ker(\Psi_{T,i})$ be the $\Ftwo$-span of the generating set $G_i = \{\gamma_w(t_1) + \gamma_w(t_2) : t_1, t_2 \in [L]\} \cap \ker(\Psi_{T,i})$. If $\dim_{\Ftwo}(K_i) \ge R$, then choosing a basis of $K_i$ inside its generating set $G_i$ would produce $R$ linearly independent path-vertex differences in $\ker(\Psi_{T,i})$, witnessing $\mathsf{LargeRank}(w, k \mapsto T(k)_i)$. Because $\mathsf{LargeRank}$ fails at block $i$, we therefore have $\dim_{\Ftwo}(K_i) < R$, so $|K_i| \le 2^R$. For every $t \in N_i$, pick $s(t) < t$ with $\Psi_{T,i}(\gamma_w(t)) = \Psi_{T,i}(\gamma_w(s(t)))$, so $\gamma_w(t) + \gamma_w(s(t)) \in K_i$. By the pigeonhole principle over the $|K_i| \le 2^R$ elements of $K_i$ and the exact identity $2^R M_{\mathrm{pop}} = 4m \le |N_i|$ from Table~\ref{tab:schedule}, some $g_0 \in K_i$ is hit by at least $M_{\mathrm{pop}}$ distinct times $t \in N_i$. Because $t \mapsto \gamma_w(t)$ is injective on $[L]$ and $s(t) < t$, we have $g_0 \neq 0$ and the $M_{\mathrm{pop}}$ vertices $\gamma_w(t)$ ($t$ in the fiber of $g_0$) are pairwise distinct elements of $P_w$ with $\gamma_w(t) + g_0 = \gamma_w(s(t)) \in P_w$. Thus $g_0 \in \Pop_{M_{\mathrm{pop}}}(P_w) \subseteq \decode(\kappa)$ and $\Psi_{T,i}(g_0) = 0$, verifying $\mathsf{SmallRankHit}(\kappa, k \mapsto T(k)_i)$.
+\end{proof}
+
+\begin{theorem}[Existence of a good step table]\label{thm:good-table}
+For every $d \in \NN$, there exists a step table $T : [n] \to W$ simultaneously satisfying:
+\begin{enumerate}
+  \item both half step sets $U_0(T)$ and $U_1(T)$ are $d$-universal on $W$;
+  \item $\Phi_T(v) \neq 0$ for every nonzero $v \in \Ftwo^n$ with $\wt(v) \le L$;
+  \item for every $w \in [n]^L$ with injective formal parities $t \mapsto \gamma_w(t)$ on $[L]$, at least $112 m$ times $t \in [L]$ are $m/2$-block-fresh under $T$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Sample $T : [n] \to W$ uniformly at random (equivalently, $n$ independent uniform vectors in $W$, or $m$ independent block tables $Z_i : [n] \to \Ftwo^3 \times \Ftwo^b$). By Lemma~\ref{lem:dichotomy}, it suffices to show that each of five bad events has probability at most $1/16$ (total probability at most $5/16 < 1$):
+
+\emph{1 \& 2. Failure of $d$-universality of $U_0(T)$ or $U_1(T)$.}
+Let $D_W = m(b+3)$. Fixing $\iota \in \{0, 1\}$, $U_\iota(T)$ fails to be $d$-universal on $W$ if and only if some linear map $\Lambda : W \to \Ftwo^d$ and some reachable value $y \in \operatorname{im} \Lambda$ have $\Lambda^{-1}(y) \cap U_\iota(T) = \varnothing$. For any such reachable pair $(\Lambda, y)$ with $y \in \operatorname{im} \Lambda$, all fibers of $\Lambda$ over $\operatorname{im} \Lambda$ have equal size $|W|/|\operatorname{im} \Lambda| \ge |W|/2^d$, so a uniform $u \in W$ misses $\Lambda^{-1}(y)$ with probability at most $1 - 2^{-d}$. The number of reachable pairs $(\Lambda, y)$ is at most the total number $2^{d D_W} \cdot 2^d = 2^{d(D_W + 1)}$ of pairs $(\Lambda, y)$ with $y \in \Ftwo^d$. Across the $n/2$ independent steps in $U_\iota(T)$, since $2^d (d(D_W + 1) + 4) \le n/2$ (because $2^d \le u$, $d + 4 \le q$, $D_W + 1 \le 32 m u^2$, and $64 q \le u$), inequality~\eqref{eq:one-sub-inv} gives
+\[
+  \Prob\bigl[U_\iota(T)\ \text{not $d$-universal}\bigr] \le 2^{d(D_W + 1)} (1 - 2^{-d})^{n/2} \le 2^{d(D_W + 1)} \cdot 2^{-(d(D_W + 1) + 4)} = \frac{1}{16}.
+\]
+
+\emph{3. Low-weight kernel failure.}
+For each nonzero $v \in \Ftwo^n$, the map $T \mapsto \Phi_T(v)$ is a surjective group homomorphism onto $W$, so $\Prob[\Phi_T(v) = 0] = 2^{-m(b+3)}$. By~\eqref{eq:hamming-ball} and $4n/L \le 2^{4q}$, the number of nonzero $v$ with $\wt(v) \le L$ is at most $|B_n(L)| \le 2^{4qL} = 2^{512qm}$. Since $512qm + 4 \le m(b+3)$ (using $32q \le u^2$ and $b = 16u^2 + 56$), a union bound gives
+\[
+  \Prob\bigl[\exists\, v \neq 0,\ \wt(v) \le L,\ \Phi_T(v) = 0\bigr] \le 2^{512qm - m(b+3)} \le 2^{-4} = \frac{1}{16}.
+\]
+
+\emph{4. Large-rank fresh-suffix failure.}
+Fix $w \in [n]^L$ and a single block $i \in [m]$. For any $R$-tuple of pairs $((t_r, s_r))_{r < R} \in ([L]^2)^R$ whose differences $g_r = \gamma_w(t_r) + \gamma_w(s_r)$ are $\Ftwo$-linearly independent, the map $Z \mapsto (\sum_k (g_r)_k Z_k)_{r < R}$ from $(\Ftwo^b)^n$ to $(\Ftwo^b)^R$ is surjective (as linear independence over $\Ftwo$ implies surjectivity of the coordinate evaluation map $\Ftwo^n \to \Ftwo^R$, applied coordinatewise across the $b$ bits). Hence the probability that block $i$ kills all $R$ differences is $2^{-Rb}$. Summing over all $L^{2R} = 2^{2R(e_m+7)}$ tuples and using $2R(e_m + 7) + 5Re_m \le 8Re_m = Rb$ (as $e_m \ge 15$) yields
+\[
+  \Prob\bigl[\mathsf{LargeRank}(w, Z_i)\bigr] \le 2^{2R(e_m+7) - Rb} \le 2^{-5 R e_m}.
+\]
+By block independence, for a fixed $w \in [n]^L$ and $B \subseteq [m]$ with $|B| = m/64$, the probability that all $i \in B$ satisfy $\mathsf{LargeRank}$ is at most $2^{-(5Re_m)(m/64)} = 2^{-320 e_m m}$ (since $R = 64^2$). The number of choices of $(w, B)$ with $|B| = m/64$ is $n^L \binom{m}{m/64} \le n^L \cdot 2^m \le (2^{2e_m})^{128m} 2^m = 2^{256 e_m m + m}$ (as $n = 2^{e_m + 4q} \le 2^{2e_m}$). Since $256 e_m m + m + 4 \le 320 e_m m$, a union bound gives probability at most $2^{-4} = 1/16$.
+
+\emph{5. Small-rank fresh-suffix failure.}
+Fix $\kappa \in \ListCode(d)$ and a single block $i \in [m]$. Each $g \in \decode(\kappa)$ is nonzero, so $\Prob[\sum_k g_k z(Z_i(k)) = 0] = 2^{-b}$. By Lemma~\ref{lem:listcode}(1) and the exponent check $(2u^2 + R + 44 + 2q) + 13 u^2 \le 16u^2 + 56 = b$,
+\[
+  \Prob\bigl[\mathsf{SmallRankHit}(\kappa, Z_i)\bigr] \le |\decode(\kappa)| \cdot 2^{-b} \le 2^{-13 u^2}.
+\]
+By block independence, for a fixed $\kappa \in \ListCode(d)$ and $B \subseteq [m]$ with $|B| = m/64$, the probability that every $i \in B$ hits $\decode(\kappa)$ is at most $2^{-13 u^2 (m/64)} \le 2^{-(m/8) u^2}$. By Lemma~\ref{lem:listcode}(3), the number of pairs $(\kappa, B)$ is at most $2^{(m/32) u^2 + 2m}$. Since $(m/32) u^2 + 2m + 4 \le (m/8) u^2$ (as $u^2 > 8192$), a union bound gives probability at most $2^{-4} = 1/16$.
+
+Summing the five bad probabilities gives at most $5/16 < 1$, so a good step table $T$ exists.
+\end{proof}
+
+\section{Anticoncentration, Loop Erasure, and Proofs of the Main Theorems}\label{sec:parity}
+
+We now fix a good step table $T : [n] \to W$ from Theorem~\ref{thm:good-table} and choose the sign table $\sigma$ uniformly at random; to emphasize dependence on $\sigma$, we write $M_\sigma(x) := \max_{j \in \{0,1,2\}} |F_j(x)|$ for the maximum score magnitude of $x \in W$ under $\sigma$.
+
+\begin{lemma}[Central binomial and 1D anticoncentration bound]\label{lem:anticonc}
+For every $k \in \NN$, $\binom{2k}{k}^2 (2k + 1) \le 4^{2k}$. Consequently, for any finite set $I$ of size $|I| = 2k$, any bits $a : I \to \Ftwo$, any offset $c_0 \in \ZZ$, and any radius $B \in \NN$, a uniform sign vector $s : I \to \{\pm 1\}$ satisfies
+\[
+  \Prob\Bigl[\Bigl|c_0 + \sum_{i \in I} (-1)^{a_i} s_i\Bigr| \le B\Bigr] \le \rho(k, B) := \frac{2B + 1}{2^{2k}} \binom{2k}{k},
+\]
+and $\rho(k, B)^2 \le (2B + 1)^2 / (2k + 1)$.
+\end{lemma}
+
+\begin{proof}
+For $\binom{2k}{k}^2 (2k+1) \le 4^{2k}$, the base $k = 0$ is $1 \le 1$, and for $k \to k+1$ the identity $(k+1)\binom{2k+2}{k+1} = 2(2k+1)\binom{2k}{k}$ yields
+\[
+  \binom{2k+2}{k+1}^2 (2k+3)(k+1)^2 = \binom{2k}{k}^2 (2k+1) \cdot 4(2k+1)(2k+3) \le 4^{2k} \cdot 16(k+1)^2 = 4^{2k+2}(k+1)^2,
+\]
+since $(2k+1)(2k+3) = 4k^2 + 8k + 3 \le 4(k+1)^2$.
+
+For the anticoncentration inequality, reindexing $I \cong [2k]$ and absorbing $(-1)^{a_i}$ by a measure-preserving sign flip reduces the expression to $c_0 + \sum_{i=0}^{2k-1} s_i = c_0 + 2k - 2\wt(s)$, where $\wt(s) = |\{i : s_i = -1\}|$. Each target integer $t \in [-B, B]$ satisfies $c_0 + 2k - 2\wt(s) = t$ for at most one value of $\wt(s)$, whose fiber has size at most $\binom{2k}{k}$ (the middle binomial coefficient is maximal). Summing over the $2B + 1$ integers in $[-B, B]$ gives probability at most $\rho(k, B)$, and squaring yields $\rho(k, B)^2 \le (2B+1)^2 / (2k+1)$.
+\end{proof}
+
+\begin{proposition}[Existence of central-walk-free sign tables]\label{prop:central-free}
+Let $T : [n] \to W$ satisfy Theorem~\ref{thm:good-table}. There exists a sign table $\sigma$ on $W$ such that for every starting point $x_0 \in W$ and every step word $w \in [n]^L$ with injective formal parities $t \mapsto \gamma_w(t)$ on $[L]$, some time $t \in [L]$ satisfies $M_\sigma\bigl(x_0 + \Phi_T(\gamma_w(t))\bigr) > 18d$.
+\end{proposition}
+
+\begin{proof}
+Fix $x_0 \in W$ and $w \in [n]^L$ with $t \mapsto \gamma_w(t)$ injective on $[L]$, and write $x(t) = x_0 + \Phi_T(\gamma_w(t))$. We first prove by induction on $|S|$ that for every subset $S \subseteq [L]$ consisting solely of $m/2$-block-fresh times under $T$,
+\begin{equation}\label{eq:peeling}
+  \Prob_\sigma\bigl[\forall\, t \in S,\ M_\sigma(x(t)) \le 18d\bigr] \le \rho(m/4,\, 18d)^{3|S|}.
+\end{equation}
+The base $S = \varnothing$ is trivial. For $|S| \ge 1$, let $t_{\max} = \max S$ and $S' = S \setminus \{t_{\max}\}$. Because $t_{\max}$ is $m/2$-block-fresh, choose a set $I \subseteq [m]$ of exactly $m/2 = 2(m/4)$ blocks fresh at time $t_{\max}$. Partition the entries of the random table $\sigma$ into the $3 \cdot |I|$ entries $\sigma_{\mathrm{fresh}} = (\sigma_{j,i}(z_i(x(t_{\max}))))_{j \in \{0,1,2\},\, i \in I}$ and all remaining entries $\sigma_{\mathrm{rest}}$.
+
+For every $s \in S'$ and every $i \in I$, freshness at $t_{\max} > s$ implies $\Psi_{T,i}(\gamma_w(t_{\max})) \neq \Psi_{T,i}(\gamma_w(s))$, and adding $z_i(x_0)$ gives $z_i(x(t_{\max})) \neq z_i(x(s))$. Hence the event $E_{\mathrm{rest}} = \{\forall\, s \in S',\ M_\sigma(x(s)) \le 18d\}$ depends \emph{only} on $\sigma_{\mathrm{rest}}$. Writing $E_{\max} = \{M_\sigma(x(t_{\max})) \le 18d\}$, conditioning on any realization of $\sigma_{\mathrm{rest}}$ makes the three coordinates $F_j(x(t_{\max}))$ ($j = 0, 1, 2$) independent functions of the three disjoint sign vectors $(\sigma_{j,i}(z_i(x(t_{\max}))))_{i \in I}$, each equal to a deterministic constant $c_j(\sigma_{\mathrm{rest}})$ plus a signed sum over the $2(m/4)$ uniform signs in $I$. By Lemma~\ref{lem:anticonc} and independence across $j \in \{0, 1, 2\}$,
+\[
+  \Prob\bigl[E_{\max} \mid \sigma_{\mathrm{rest}}\bigr] \le \rho(m/4,\, 18d)^3.
+\]
+Taking expectations over $\sigma_{\mathrm{rest}}$ and applying the induction hypothesis yields
+\[
+  \Prob\bigl[E_{\mathrm{rest}} \cap E_{\max}\bigr] = \mathbb{E}\bigl[\mathbf{1}_{E_{\mathrm{rest}}}\, \Prob(E_{\max} \mid \sigma_{\mathrm{rest}})\bigr] \le \rho(m/4,\, 18d)^3\, \Prob[E_{\mathrm{rest}}] \le \rho(m/4,\, 18d)^{3|S|},
+\]
+proving~\eqref{eq:peeling}.
+
+Now apply Theorem~\ref{thm:good-table}(3) to pick a set $S_0 \subseteq [L]$ of exactly $112 m$ $m/2$-block-fresh times for $w$. From Table~\ref{tab:schedule}, $2(18d) + 1 = 36d + 1 \le 36 q \le u = 2^q$ and $2(m/4) + 1 > m/2 = 2^{e_m - 1}$, so Lemma~\ref{lem:anticonc} gives
+\[
+  \rho(m/4,\, 18d)^2 \le \frac{(36d + 1)^2}{m/2 + 1} \le \frac{2^{2q}}{2^{e_m - 1}} = 2^{-(e_m - 1 - 2q)}.
+\]
+Raising to the power $3 \cdot (112m)/2 = 168 m$ via~\eqref{eq:peeling} shows that a fixed $(x_0, w)$ with $t \mapsto \gamma_w(t)$ injective on $[L]$ stays inside $\{M_\sigma \le 18d\}$ at all times $t \in [L]$ with probability at most $2^{-168(e_m - 1 - 2q)m}$.
+
+The total number of pairs $(x_0, w) \in W \times [n]^L$ is
+\[
+  |W| \cdot n^L = 2^{m(b+3) + (e_m + 4q) \cdot 128m} = 2^{(136 e_m + 512 q + 3) m},
+\]
+since $b = 8 e_m$. Using $32 q \le u^2$ and $e_m = 2u^2 + 7$, we check directly that
+\[
+  168(e_m - 1 - 2q) - (136 e_m + 512 q + 3) = 32 e_m - 848 q - 171 = 64 u^2 - 848 q + 53 \ge 4.
+\]
+Hence $(136 e_m + 512 q + 3)m + 4 \le 168(e_m - 1 - 2q)m$. A union bound over all pairs $(x_0, w) \in W \times [n]^L$ whose formal parities are injective on $[L]$ (at most $|W| \cdot n^L$ pairs) yields total failure probability at most $2^{-4} = 1/16 < 1$, proving the existence of $\sigma$.
+\end{proof}
+
+\begin{proposition}[Loop erasure and component parity bit]\label{prop:loop-erasure}
+For every $d \in \NN$, with $m, b$ as in Table~\ref{tab:schedule}, there exist a sign table $\sigma$ on $W = (\Ftwo^3 \times \Ftwo^b)^m$, two $d$-universal sets $U_0, U_1 \subseteq W$, and a map $\eta : W \to \Ftwo$ satisfying~\eqref{eq:parity-goal}.
+\end{proposition}
+
+\begin{proof}
+Let $T : [n] \to W$ be a good step table from Theorem~\ref{thm:good-table}, and let $\sigma$ be a central-walk-free sign table for $T$ from Proposition~\ref{prop:central-free}. Define a \emph{central walk} of length $K$ from $x$ to $y$ to be a step word $w \in [n]^K$ such that $x + \Phi_T(\gamma_w(K)) = y$ and $M_\sigma(x + \Phi_T(\gamma_w(t))) \le 18d$ for all $0 \le t \le K$.
+
+\emph{Claim: every closed central walk ($y = x$) has zero formal parity, $\gamma_w(K) = 0$.}
+Suppose to the contrary, and choose a counterexample $(K, x, w)$ with $K \in \NN$ minimal. Clearly $K \ge 1$ (since $\gamma_w(0) = 0$). First, all strict prefix parities $\gamma_w(0), \gamma_w(1), \dots, \gamma_w(K-1)$ must be pairwise distinct: if $\gamma_w(t_1) = \gamma_w(t_2)$ for some $0 \le t_1 < t_2 < K$, deleting the segment $[t_1, t_2)$ produces a strictly shorter word $w'$ of length $K' = K - (t_2 - t_1) < K$ whose formal parities agree with $\gamma_w(s)$ for $s \le t_1$ and with $\gamma_w(t_2 + (s - t_1))$ for $s \ge t_1$. Thus $w'$ is still a closed central walk from $x$ to $x$ with $\gamma_{w'}(K') = \gamma_w(K) \neq 0$, contradicting minimality of $K$.
+
+Now if $K \le L$, then $v = \gamma_w(K) \neq 0$ satisfies $\wt(v) \le K \le L$ and $\Phi_T(v) = x + x = 0$, contradicting Theorem~\ref{thm:good-table}(2). If instead $K > L$, then the length-$L$ prefix $w_{\mathrm{pre}} \in [n]^L$ has pairwise distinct formal parities $\gamma_{w_{\mathrm{pre}}}(t) = \gamma_w(t)$ on $[L]$ and satisfies $M_\sigma(x + \Phi_T(\gamma_{w_{\mathrm{pre}}}(t))) \le 18d$ for all $t \in [L]$, contradicting Proposition~\ref{prop:central-free}. This establishes the claim.
+
+Now set $U_0 = U_0(T)$ and $U_1 = U_1(T)$, both $d$-universal on $W$ by Theorem~\ref{thm:good-table}(1). Define the linear edge-parity functional $\pi : \Ftwo^n \to \Ftwo$ by $\pi(v) = \sum_{k \ge n/2} v_k$ (so $\pi(e_k) = 0$ for $k < n/2$ and $\pi(e_k) = 1$ for $k \ge n/2$). Observe that reversing any central walk $w = (w_0, \dots, w_{K-1})$ from $x$ to $y$ yields $\operatorname{rev}(w) = (w_{K-1}, \dots, w_0)$ with total formal parity $\gamma_{\operatorname{rev}(w)}(K) = \sum_{r=0}^{K-1} e_{w_{K-1-r}} = \gamma_w(K)$ (by commutativity of addition in $\Ftwo^n$). Moreover, for each $0 \le s \le K$, $\gamma_w(K) + \gamma_{\operatorname{rev}(w)}(s) = \gamma_w(K - s)$ in characteristic~$2$, so the intermediate vertices $y + \Phi_T(\gamma_{\operatorname{rev}(w)}(s)) = x + \Phi_T(\gamma_w(K - s))$ are the vertices of $w$ in reverse order; hence $\operatorname{rev}(w)$ is a central walk from $y$ to $x$. Reachability by a central walk is therefore an equivalence relation on $\{x \in W : M_\sigma(x) \le 18d\}$ (reflexive via empty walks, symmetric by reversal, transitive by concatenation). For each equivalence class $C$, pick a root $r_C \in C$. For each $x \in C$, choose a central walk $w_x$ of length $K_x$ from $r_C$ to $x$, and set $\eta(x) = \pi(\gamma_{w_x}(K_x))$; outside $\{M_\sigma \le 18d\}$, set $\eta(x) = 0$.
+
+Finally, suppose $M_\sigma(x), M_\sigma(y) \le 18d$ and $x + y \in U_i$ ($i \in \{0, 1\}$). Pick $k \in [n]$ with $T(k) = x + y$ and $\pi(e_k) = i$. The $1$-step word $(k)$ is a central walk from $x$ to $y$, so $x$ and $y$ lie in the same equivalence class $C$ with common root $r = r_C$. Concatenating $w_x$, the step $(k)$, and $\operatorname{rev}(w_y)$ gives a closed central walk from $r$ to $r$ whose total formal parity is $\gamma_{w_x}(K_x) + e_k + \gamma_{\operatorname{rev}(w_y)}(K_y) = \gamma_{w_x}(K_x) + e_k + \gamma_{w_y}(K_y)$. By the claim, this vector equals $0$. Applying the linear functional $\pi$ gives $\eta(x) + i + \eta(y) = 0$, i.e., $\eta(x) + \eta(y) = i$.
+\end{proof}
+
+We now assemble the proofs of all three main theorems.
+
+\begin{proof}[Proof of Theorem~\ref{thm:converse}]
+Fix $d \in \NN$. By Lemma~\ref{lem:forward}, $2 \le g(d) \le a(d) \le t(d)$. By Proposition~\ref{prop:loop-erasure}, there exist three-score parity data $(\sigma, U_0, U_1, \eta)$ on $W = (\Ftwo^3 \times \Ftwo^b)^m$. Proposition~\ref{prop:sixbit-packaging} packages these data into a $6$-bit auxiliary map for codimension $d$, and Proposition~\ref{prop:zero-insertion} yields $t(d) \le 2^{\ell + 1 + 6s}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:equiv}]
+Assume first that Ben Green's Open Problem~52 holds with codimension bound $c : \NN \to \NN$. Fix any $B \in \NN$, and set
+\[
+  K_{\max} = \max_{0 \le G \le B} 2^{\lceil \log_2 G \rceil + 1 + 6 \lceil \log_2(\lceil \log_2 G \rceil + 1) \rceil}, \qquad
+  D_{\max} = \max_{0 \le K \le K_{\max}} c(K) + 1.
+\]
+We claim $g(d) \ge B$ for every $d \ge D_{\max}$. Suppose to the contrary that $g(d) < B$ for some $d \ge D_{\max}$. By Theorem~\ref{thm:converse}, $K_0 := a(d) \le t(d) \le K_{\max}$, whence $c(K_0) < d$. By Lemma~\ref{lem:forward}, the set defining $a(d)$ is nonempty, so there exist $n \in \NN$, $A \subseteq \Ftwo^n$, and $S \subseteq \Ftwo^n$ with $|S| = K_0$, $A + S = \Ftwo^n$, and $(A+A)^c$ $d$-universal. Note that $A$ is nonempty (since $0 \in A + S$), so $0 = a_0 + a_0 \in A + A$. Consequently $d < n$: otherwise the singleton coset $\{0\}$ has codimension $n \le d$, forcing $0 \in (A+A)^c$, a contradiction. Applying Problem~52 to $(n, K_0, A, S)$ yields an affine subspace $V \subseteq A + A$ with $n \le \dim(V) + c(K_0)$. Because $c(K_0) < d < n$, we have $\dim(V) \ge 1$ (so $V$ is nonempty) and $\codim(V) \le c(K_0) < d$, contradicting $d$-universality of $(A+A)^c$. Thus $g(d) \to \infty$.
+
+Conversely, suppose $g(d) \to \infty$ as $d \to \infty$. For each $K \in \NN$, choose $d(K) \in \NN$ such that $g(d(K)) \ge K + 1$. We verify Problem~52 with codimension bound $c(K) = d(K)$. Given $n, K \in \NN$ and $A, S \subseteq \Ftwo^n$ with $|S| = K$ and $A + S = \Ftwo^n$, suppose no nonempty affine subspace $V \subseteq A + A$ satisfies $n \le \dim(V) + d(K)$. Then every nonempty affine subspace $V$ of codimension at most $d(K)$ fails to lie inside $A + A$, so $(A+A)^c$ is $d(K)$-universal. By definition of $a$ and Lemma~\ref{lem:forward}, $g(d(K)) \le a(d(K)) \le K$, contradicting $g(d(K)) \ge K + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:green53}]
+For any $d \in \NN$, Proposition~\ref{prop:loop-erasure} supplies $(\sigma, U_0, U_1, \eta)$ on $W = (\Ftwo^3 \times \Ftwo^b)^m$ with $m, b$ from Table~\ref{tab:schedule}. Since $d < q \le u \le m \le m(b+3)$, setting $N_{\mathrm{dim}} = m(b+3) > d$, Proposition~\ref{prop:sixpart-packaging} yields a $6$-part partition $\Ftwo^{N_{\mathrm{dim}}} = A_0 \sqcup \cdots \sqcup A_5$ in which every $(A_i + A_i)^c$ is $d$-universal. (Since $2^{N_{\mathrm{dim}}} \ge 2^{128} > 6$, while any part is empty some nonempty part has size at least~$2$ by pigeonhole, so moving single points iteratively yields six nonempty parts without affecting $d$-universality of $(A_i + A_i)^c$.)
+
+To see that this refutes Ben Green's Open Problem~53, suppose to the contrary that Problem~53 holds with bound $c : \NN \to \NN$. Apply the $6$-part construction at $d = c(6)$ to obtain $N_{\mathrm{dim}} > c(6)$ and a $6$-part partition $A_0, \dots, A_5$ of $\Ftwo^{N_{\mathrm{dim}}}$ with each $(A_i + A_i)^c$ $c(6)$-universal. Problem~53 then gives $i \in \{0, \dots, 5\}$ and an affine subspace $V \subseteq A_i + A_i$ with $N_{\mathrm{dim}} \le \dim(V) + c(6)$. Since $c(6) < N_{\mathrm{dim}}$, $V$ is nonempty and has codimension at most $c(6)$, contradicting $c(6)$-universality of $(A_i + A_i)^c$.
+\end{proof}
+
+\section{Lean 4 Formalization and Verification Audit}\label{sec:formalization}
+
+The formal statements of Theorem~\ref{thm:converse} (exact dyadic bound~\eqref{eq:converse}), Theorem~\ref{thm:equiv}, and Theorem~\ref{thm:green53} are completely formalized and machine-checked in Lean~4 in the Truth Mines repository at pinned commit
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines/tree/9e43d1710391aace72f942c21a7a2d1ea5e0a6a0}
+\end{center}
+on toolchain \lean{leanprover/lean4:v4.35.0} against Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}. The package \lean{TruthMines/Results/Green52AffineConverse/} (Git tree \lean{485aebf41532d814768aa4eecf10a40f75891eca}) is completely self-contained directly over Mathlib: the exact transitive repository import closure of \lean{Solution.lean} consists of 9 modules totaling 5{,}766 lines, and no other Truth Mines modules are imported.
+
+\subsection{Statements, build verification, and axiom audit}
+
+In \lean{TruthMines/Results/Green52AffineConverse/Statement.lean}, the ambient binary space is \lcode{BinaryCube n := Fin n -> ZMod 2}, affine subspaces use Mathlib's \lean{AffineSubspace} \lcode{(ZMod 2)} \lcode{(BinaryCube n)} with \lean{Module.finrank} \lcode{(ZMod 2)} \lcode{V.direction}, sumsets use Mathlib's pointwise \lcode{A + A}, and the three extremal functions \lean{cubelikeUniversalChromatic}, \lean{minUniversalComplement}, and \lean{minUniversalSubspaceTiling} are defined via \lcode{sInf} over $\NN$. Because \lcode{sInf} on $\NN$ returns $0$ on the empty set, nonemptiness of all three defining sets is explicitly proved in \lean{UniversalSteps.lean} (\lean{two_pow_succ_mem_subspaceTilingSet}, \lean{universalChromaticSet_nonempty}, \lean{universalComplementSet_nonempty}, and \lean{universalSubspaceTilingSet_nonempty}), ensuring that \lcode{sInf} agrees with the mathematical minimum. The three exported headline theorems in \lean{Solution.lean} match the specifications in \lean{Statement.lean}:
+\begin{itemize}
+  \item \lean{TruthMines.Results.Green52AffineConverse.quantitative_affine_converse} (Theorem~\ref{thm:converse});
+  \item \lean{TruthMines.Results.Green52AffineConverse.green52_iff_cubelike_chromatic_diverges} (Theorem~\ref{thm:equiv});
+  \item \lean{TruthMines.Results.Green52AffineConverse.green53_six_part_counterexample} (Theorem~\ref{thm:green53}).
+\end{itemize}
+
+Building \lcode{lake build TruthMines.Results.Green52AffineConverse.Solution} at commit \lean{9e43d1710391aace72f942c21a7a2d1ea5e0a6a0} completed cleanly across 2{,}617 Lake jobs with zero errors, zero warnings, and zero \lcode{sorry} placeholders. A type-check and axiom audit against that build verified:
+{\footnotesize
+\begin{verbatim}
+#check @TruthMines.Results.Green52AffineConverse.quantitative_affine_converse
+-- : TruthMines.Results.Green52AffineConverse.Claim.quantitative_affine_converse
+#check @TruthMines.Results.Green52AffineConverse.green52_iff_cubelike_chromatic_diverges
+-- : TruthMines.Results.Green52AffineConverse.Claim.green52_iff_cubelike_chromatic_diverges
+#check @TruthMines.Results.Green52AffineConverse.green53_six_part_counterexample
+-- : TruthMines.Results.Green52AffineConverse.Claim.green53_six_part_counterexample
+
+#print axioms TruthMines.Results.Green52AffineConverse.quantitative_affine_converse
+-- [propext, Classical.choice, Quot.sound]
+#print axioms TruthMines.Results.Green52AffineConverse.green52_iff_cubelike_chromatic_diverges
+-- [propext, Classical.choice, Quot.sound]
+#print axioms TruthMines.Results.Green52AffineConverse.green53_six_part_counterexample
+-- [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+}
+No custom axioms, \lean{sorryAx}, or external oracles are used.
+
+\subsection{Module architecture}
+
+Table~\ref{tab:lean-map} lists all 9 modules in the transitive closure of \lean{Solution.lean} together with their line counts and correspondence to Sections~\ref{sec:intro}--\ref{sec:parity}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact 9-module Lean~4 architecture under \lean{TruthMines/Results/Green52AffineConverse/} (total 5{,}766 lines). Namespace prefix \lean{TruthMines.Results.Green52AffineConverse.} is omitted.}
+\label{tab:lean-map}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{1.85in}r>{\raggedright\arraybackslash}p{2.35in}@{}}
+\toprule
+Paper ref. & Module & Lines & Primary Lean~4 declaration(s) \\
+\midrule
+Def.~\ref{def:extremal} & \lean{Statement.lean} & 172 & \lean{IsUniversalStepSet}, \lean{cubelikeUniversalChromatic}, \lean{minUniversalComplement}, \lean{minUniversalSubspaceTiling}, \lean{Green52Conjecture}, \lean{Green53Conjecture} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:universal} & \lean{UniversalSteps.lean} & 355 & \lean{isUniversalStepSet_iff_isUniversalOn}, \lean{isUniversalOn_pi}, \lean{tagMap_mem_subspaceTilingSet}, \lean{universalChromaticSet_nonempty}, \lean{two_le_cubelikeUniversalChromatic} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:zero-insertion} & \lean{ZeroInsertionLift.lean} & 221 & \lean{SixBitAuxiliaryMap}, \lean{insertZeroAt}, \lean{minUniversalSubspaceTiling_le_of_sixBitMap} \\
+\addlinespace[2pt]
+Eqs.~\eqref{eq:one-sub-inv}--\eqref{eq:hamming-ball} & \lean{FiniteProb.lean} & 314 & \lean{uprob}, \lean{uprob_forall_pi}, \lean{uprob_addHom_eq_le}, \lean{uprob_linearMap_ne_le}, \lean{one_sub_inv_pow_le_half_pow}, \lean{card_hammingBall_le} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:sixbit} & \lean{SixBitMap.lean} & 742 & \lean{isUniversalOn_sparseEditSet}, \lean{auxScore_sparseEdit_bound}, \lean{mkSixBitAuxiliaryMap}, \lean{sixPartPartition_of_threeScores} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:isoperimetry} & \lean{CubeIsoperimetry.lean} & 789 & \lean{cubeDirectedEdges_le}, \lean{popularSpan_finrank_mul_le}, \lean{exists_popular_basis_and_translated_sample} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:fresh} & \lean{FreshSuffixes.lean} & 1{,}990 & \lean{dyadicM}, \lean{dyadicB}, \lean{dyadic_dim_gt}, \lean{ListCode}, \lean{decodeDiffs}, \lean{GoodStepTable}, \lean{exists_goodStepTable} \\
+\addlinespace[2pt]
+Sec.~\ref{sec:parity} & \lean{CentralWalkParity.lean} & 1{,}046 & \lean{centralBinom_sq_mul_le}, \lean{uprob_signedBit_sum_abs_le}, \lean{exists_centralWalkFree_signTables}, \lean{closedCentralWalk_formalParity_eq_zero}, \lean{exists_threeScore_parity_data} \\
+\addlinespace[2pt]
+Thms.~\ref{thm:converse}, \ref{thm:equiv}, \ref{thm:green53} & \lean{Solution.lean} & 137 & \lean{quantitative_affine_converse}, \lean{green52_iff_cubelike_chromatic_diverges}, \lean{green53_six_part_counterexample} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\subsection{Specification and verification trust boundary}
+
+The Lean~4 kernel verifies the complete proofs of the three propositions \lean{Claim.quantitative_affine_converse}, \lean{Claim.green52_iff_cubelike_chromatic_diverges}, and \lean{Claim.green53_six_part_counterexample} in \lean{Statement.lean} directly from Mathlib's definitions of \lcode{ZMod 2}, \lcode{AffineSubspace}, \lcode{Module.finrank}, \lcode{Nat.clog}, pointwise set addition, and \lcode{Filter.Tendsto}, using only the three standard axioms \lcode{[propext, Classical.choice, Quot.sound]}. The following items sit outside the Lean~4 kernel check and should be inspected separately:
+\begin{enumerate}
+  \item \emph{Specification conventions for empty affine subspaces and empty partition classes.} In \lean{Statement.lean}, \lean{IsUniversalStepSet} explicitly requires affine subspaces to be nonempty, whereas \lean{Green52Conjecture} and \lean{Green53Conjecture} quantify over arbitrary \lcode{V : AffineSubspace (ZMod 2) (BinaryCube n)} satisfying \lcode{n <= finrank V.direction + c K}. As noted in Section~\ref{sec:intro}, this does not change the truth of either conjecture: if $c(K) < n$ then $V.\mathrm{direction}$ has dimension at least~$1$ (so $V$ is nonempty), while if $n \le c(K)$ then $0 \in A + A$ (for Problem~52) or $0 \in A_i + A_i$ for some nonempty part $A_i$ (for Problem~53) already supplies the nonempty singleton coset $\{0\}$. Likewise, \lean{Green53Conjecture} and \lean{Claim.green53_six_part_counterexample} formalize a $K$-part partition as a pairwise-disjoint covering family \lcode{A : Fin K -> Set (BinaryCube n)} without requiring each $A_i$ to be nonempty; refining any empty parts to six nonempty parts by splitting nonempty classes (using $2^{N_{\mathrm{dim}}} > 6$ and $B \subseteq A \implies B + B \subseteq A + A$) is an immediate prose observation outside the Lean claim.
+  \item \emph{Informal proofs and the real-variable arithmetic corollary.} The natural-language proofs in Sections~\ref{sec:universal}--\ref{sec:parity} and the real-variable bound in Corollary~\ref{cor:asymptotic} ($2^{\ell + 1 + 6s} < 256\, g(d)(\lceil \log_2 g(d) \rceil + 1)^6 = O(g(d)\log^6(2 g(d)))$) are human-readable exposition rather than kernel-checked terms; the kernel checks the exact dyadic inequality~\eqref{eq:converse} in Theorem~\ref{thm:converse} and the Lean proof terms in the 9 modules above.
+  \item \emph{External build execution metadata.} Reproducing the build count (2{,}617 Lake jobs), zero-warning status, and \lcode{\#print axioms} output requires executing \lcode{lake build} and Lean on the pinned commit \lean{9e43d1710391aace72f942c21a7a2d1ea5e0a6a0} rather than inspecting the static \lcode{.lean} files alone.
+  \item \emph{Historical comparisons, open range, and provenance.} Literature comparisons with~\cite{Green2024,SolvedConjectures165,Eriksson2026,Alweiss2026,OpenMathAgents297587}, the remark that $K \in \{3, 4, 5\}$ remain open to the best of our knowledge, and the AI-generation and sponsorship disclosures are contextual statements outside the formal proof.
+\end{enumerate}
+
+\bibliographystyle{plain}
+{\sloppy\bibliography{references}}
+
+\end{document}

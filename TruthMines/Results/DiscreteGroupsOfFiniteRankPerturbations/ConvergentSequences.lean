@@ -4,7 +4,7 @@ public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.RingTheory.Finiteness.Finsupp
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.RankGrowth
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpaceDimension
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpaceDimension
 
 /-!
 # Convergent sequences in groups of finite-rank isometries
@@ -27,7 +27,7 @@ nonzero vector with a finite-dimensional orbit. The theorem on the growth of the
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
@@ -136,20 +136,14 @@ theorem exists_convergent_of_notMem (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     (hx₀ : T x₀ - x₀ ∉ finiteDimOrbitSpace 𝒢) :
     ∃ Γ : ℕ → E ≃ₗᵢ[ℝ] E, (∀ n, Γ n ∈ 𝒢 ∧ n ≤ moveRank (Γ n)) ∧
       ∀ m x, ∃ y, Tendsto (fun n => Γ n (Γ m x - x)) (hyperfilter ℕ) (𝓝 y) := by
-  have hDfin := finiteDimensional_range_displacement (hfin T hT)
+  have hDfin : FiniteDimensional ℝ (displacement T).range := (hfin T hT).finiteDimensional_range
   have hNfin : FiniteDimensional ℝ
       ((displacement T).range ⊓ finiteDimOrbitSpace 𝒢 : Submodule ℝ E) :=
     Submodule.finiteDimensional_of_le inf_le_left
   obtain ⟨U, hUfin, hU, hNU⟩ := exists_invariant_of_fg
     ((Submodule.fg_iff_finiteDimensional _).mpr hNfin) (inf_le_right (a := (displacement T).range))
   have hUcl : IsClosed (U : Set E) := U.closed_of_finiteDimensional
-  have h𝒬fin : ∀ h ∈ quotientGroup U 𝒢, IsFiniteRankIsometry h := by
-    rintro h ⟨g, hg, hh⟩
-    obtain ⟨N, hNfin, hN⟩ := hfin g hg
-    refine ⟨N.map U.mkQ, inferInstance, fun q => ?_⟩
-    obtain ⟨x, rfl⟩ := U.mkQ_surjective q
-    rw [hh, ← map_sub]
-    exact ⟨_, hN x, rfl⟩
+  have h𝒬fin := isFiniteRankIsometry_of_mem_quotientGroup (V := U) hfin
   obtain ⟨S, hS, hST⟩ := exists_mem_quotientGroup hU hT
   have hS1 : S ≠ 1 := by
     rintro rfl
@@ -176,7 +170,8 @@ theorem exists_convergent_of_notMem (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
         exact ⟨_, ⟨x, rfl⟩, by rw [displacement_apply, displacement_apply, map_sub, hΓ]⟩
       · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
         exact ⟨U.mkQ x, by rw [displacement_apply, displacement_apply, map_sub, hΓ]⟩
-    have h2 := finiteDimensional_range_displacement (hfin _ (hΓ𝒢 n))
+    have h2 : FiniteDimensional ℝ (displacement (Γ n)).range :=
+      (hfin _ (hΓ𝒢 n)).finiteDimensional_range
     change finrank ℝ (displacement (g n)).range ≤ finrank ℝ (displacement (Γ n)).range
     rw [h1]
     exact Submodule.finrank_map_le _ _
@@ -212,7 +207,9 @@ theorem exists_convergent_sequence (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
       fun n => (LinearIsometryEquiv.norm_map _ _).le
   · obtain ⟨T, hT, x₀, hx₀⟩ : ∃ T ∈ 𝒢, ∃ x, T x - x ∉ finiteDimOrbitSpace 𝒢 := by
       by_contra! hcon
-      refine h (Submodule.span_le.mpr ?_)
+      apply h
+      rw [movedSpace_eq_span]
+      refine Submodule.span_le.mpr ?_
       rintro _ ⟨g, hg, x, rfl⟩
       exact hcon g hg x
     exact exists_convergent_of_notMem 𝒢 hfin hT hx₀

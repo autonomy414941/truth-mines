@@ -86,9 +86,9 @@ be the group of finitary isometries.
    Gelfand's theorem, that an isometry with spectrum $\{1\}$ is the identity,
    handles the rest.
 2. **Almost orthogonal conjugates** ([Averaging.lean](../../Core/Analysis/FiniteDimensionalIsometry/Averaging.lean),
-   [MovingProjection.lean](MovingProjection.lean),
-   [AverageProjection.lean](AverageProjection.lean),
-   [OrthogonalConjugates.lean](OrthogonalConjugates.lean)). Let $T\ne1$ belong
+   [MovingProjection.lean](../../Core/Analysis/FiniteDimensionalIsometry/MovingProjection.lean),
+   [AverageProjection.lean](../../Core/Analysis/FiniteDimensionalIsometry/AverageProjection.lean),
+   [OrthogonalConjugates.lean](../../Core/Analysis/FiniteDimensionalIsometry/OrthogonalConjugates.lean)). Let $T\ne1$ belong
    to a group $\Gamma$ of finitary isometries of a real normed space, and let
    $P$ be the projection onto the range of $T-1$ along the fixed space of $T$.
    Suppose that the orbits of all nonzero vectors in the range of $P$ span
@@ -128,9 +128,9 @@ be the group of finitary isometries.
    union of closed sets on which the rank of the finite-rank part is bounded. By
    the Baire category theorem and compactness, the rank of $g-1$ is bounded for
    $g\in\Gamma$.
-5. **The moved space is finite-dimensional** ([MovedSpace.lean](MovedSpace.lean),
-   [InducedActions.lean](InducedActions.lean),
-   [MovedSpaceDimension.lean](MovedSpaceDimension.lean),
+5. **The moved space is finite-dimensional** ([MovedSpace.lean](../../Core/Analysis/FiniteDimensionalIsometry/MovedSpace.lean),
+   [InducedActions.lean](../../Core/Analysis/FiniteDimensionalIsometry/InducedActions.lean),
+   [MovedSpaceDimension.lean](../../Core/Analysis/FiniteDimensionalIsometry/MovedSpaceDimension.lean),
    [FiniteMovedSpace.lean](FiniteMovedSpace.lean)). Let $F$ be the span of the
    vectors $gy-y$ with $g\in\mathcal G$, and $V\subseteq F$ the sum of its
    finite-dimensional invariant subspaces. No nonzero vector of $F$ is fixed by
@@ -140,7 +140,7 @@ be the group of finitary isometries.
    shows that $V$ is finite-dimensional. If $F\ne V$, then step 3, applied to
    the HI space $X/V$, gives a finite-dimensional invariant subspace of $F$ that
    is not contained in $V$, a contradiction.
-6. **The decomposition** ([MovedSpace.lean](MovedSpace.lean),
+6. **The decomposition** ([MovedSpace.lean](../../Core/Analysis/FiniteDimensionalIsometry/MovedSpace.lean),
    [Main.lean](Main.lean)). Let $H$ be the space of vectors fixed by
    $\mathcal G$. The group acts on each affine space $x+F$ by isometries with
    bounded orbits, so it has a fixed point there, and $X=F\oplus H$. By step 1

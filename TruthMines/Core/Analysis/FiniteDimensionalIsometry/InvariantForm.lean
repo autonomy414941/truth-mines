@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -198,21 +199,6 @@ theorem exists_form_of_bounded_group {V : Type*} [NormedAddCommGroup V] [NormedS
     _ ≤ N (v z) := hNle u hu _
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- `g` is a finite-rank isometry: `g - 1` takes values in a finite-dimensional subspace. -/
-def IsFiniteRankIsometry (g : E ≃ₗᵢ[ℝ] E) : Prop :=
-  ∃ M : Submodule ℝ E, FiniteDimensional ℝ M ∧ ∀ x, g x - x ∈ M
-
-/-- The isometry of `M` induced by an isometry `g` of `E` with `(g - 1) E ⊆ M`. -/
-def restrictIsometry (M : Submodule ℝ E) (g : E ≃ₗᵢ[ℝ] E) (hg : ∀ x, g x - x ∈ M) :
-    M ≃ₗᵢ[ℝ] M where
-  toFun x := ⟨g x, by simpa using M.add_mem (hg x) x.2⟩
-  invFun x := ⟨g.symm x, by simpa using M.sub_mem x.2 (hg (g.symm x))⟩
-  map_add' x y := by ext; simp
-  map_smul' c x := by ext; simp
-  left_inv x := by ext; simp
-  right_inv x := by ext; simp
-  norm_map' x := by simp
 
 /-- Auerbach's theorem for a finite-dimensional subspace `M` of `E`, with the form extended to all
 of `E` along a linear projection onto `M`. -/

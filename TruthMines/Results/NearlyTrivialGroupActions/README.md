@@ -123,7 +123,7 @@ formalized here.
 By renorming, a bounded group $G$ becomes a group of isometries.
 
 **Theorem 1**
-([MovedSpaceDimension.lean](../HereditarilyIndecomposableIsometries/MovedSpaceDimension.lean),
+([MovedSpaceDimension.lean](../../Core/Analysis/FiniteDimensionalIsometry/MovedSpaceDimension.lean),
 [Basic.lean](Basic.lean), [Main.lean](Main.lean)). For a subgroup $\Gamma$ of $G$
 let $F_\Gamma$ be the span of the ranges of $g-1$, $g\in\Gamma$. If $\Gamma$ is
 finitely generated, then $F_\Gamma$ is finite-dimensional and $\Gamma$-invariant,
