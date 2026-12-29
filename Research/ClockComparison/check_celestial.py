@@ -126,7 +126,41 @@ def test_primitives():
     print("Jacobian primitive, orientation cancellation and 1/2 scaling passed")
 
 
+def test_multiplier():
+    # Lie derivative in the untransported coordinate coframe. Treat all
+    # functions at an arbitrary point and retain the full shift.
+    u, v, x, y = s.symbols("u v x y")
+    Z = s.Matrix([u, v, x, y])
+    for _ in range(12):
+        def field(value):
+            return value + sum(q()*z for z in Z)
+        a = field(1 + abs(q()))
+        b = s.Matrix([field(q()), field(q())])
+        e = field(q(2))
+        G = s.Matrix([[field(1+e.subs({z: 0 for z in Z})**2), e], [e, field(1)]])
+        origin = {z: 0 for z in Z}
+        def at(expr):
+            return expr.subs(origin)
+        def along(expr):
+            return at(expr.diff(u) + b[0]*expr.diff(x) + b[1]*expr.diff(y))
+        N = s.Matrix([1, 0, b[0], b[1]])
+        L = s.Matrix([0, 1/a, 0, 0])
+        co = s.Matrix.hstack(-b, s.zeros(2, 1), s.eye(2))
+        g = co.T*G*co
+        g[0, 1] = g[1, 0] = -a
+        X = 2*at(N) + 3*at(L) + s.Matrix([0, 0, q(), q()])
+        DN = at(N.jacobian(Z))
+        lie = along(g) + at(g)*DN + DN.T*at(g)
+        C = at(b.jacobian(s.Matrix([x, y])))
+        K = (along(G) + at(G)*C + C.T*at(G))/2
+        p = at(co)*X
+        rhs = 6*along(a)/at(a) - p.dot(K*p) - 3/at(a)*p.dot(at(G)*b.diff(v))
+        assert -X.dot(lie*X)/2 == rhs
+    print("relative-speed multiplier passed on 12 exact shifted jets")
+
+
 if __name__ == "__main__":
     test_jets(48)
     test_degrees()
     test_primitives()
+    test_multiplier()

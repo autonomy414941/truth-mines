@@ -82,7 +82,9 @@ no speed moment, no angular derivative bound on the metric of the
 sections, and no equation on the extension. A negative limiting
 incoming expansion makes almost every ray reaching a target chart
 eligible for the estimate. We distinguish this from obtaining
-enough such rays from a single causal endpoint.
+enough such rays from a single causal endpoint. At a smooth
+timelike exit the sign is unnecessary under the longitudinal and
+shift bounds of Corollary~\ref{smooth}.
 
 \section{The statement}
 
@@ -161,6 +163,16 @@ for any finite $b$ violates \eqref{lim}. So does the corresponding
 pointwise shear lower bound of order $s^{-1}(1+|\log s|)^{-b}$.
 Neither needs an upper bound of the same form on exceptional rays.
 A change of the initial slice by a fixed amount is harmless.
+
+\begin{cor}[A single smooth timelike crossing]\label{smooth}
+Assume the metric hypotheses of Section~1 with bounded
+$\partial_x b,\partial_v b,K,Na$. Then \eqref{nu} is automatic.
+Suppose a smooth target curve is timelike also at its exit and
+its interior lift tends to $v=0$ with a limiting interior label.
+On some open neighbourhood of that label, \eqref{lim} holds on
+almost every ray. There is no sign or nonvanishing hypothesis
+on $\kappa_0$ for this conclusion.
+\end{cor}
 
 \begin{cor}[Causal endpoints]\label{exit}
 Suppose also that $\kappa_0\le-c_0<0$ a.e., and the lower growth
@@ -671,6 +683,101 @@ most half of the localized torsion integral plus a constant by
 the chosen label. Finally $\nu+\zeta=\gamma(\partial_v b,\cdot)/a$.
 \end{proof}
 
+\section{A smooth timelike crossing without a sign test}
+
+\subsection{The relative speed}
+
+Suppose first that the identification is continuous and injective
+on a compact closed half-box near an interior label. We use only
+that assumption and the bounds in Corollary~\ref{smooth}.
+Shrink the target chart around the attached point with both
+$dt$ and $\partial_t$ uniformly timelike. Choose a smooth target
+cutoff $\xi$ equal to one near the point and vanishing on a
+neighbourhood of the images of the bottom and lateral sides.
+This is possible by compactness and injectivity. In the open image
+put
+\[
+      X=Y^{-1}_*\partial_t,\qquad
+      \alpha=-g(X,N),\qquad \beta=-g(X,L),\qquad S=\alpha+\beta .
+\]
+Take the future orientation so both are positive. Uniformly on
+this chart $\alpha\asymp l$ and $\beta\asymp\lambda$ in the
+notation of Section~\ref{which}, by comparing the two time forms
+on the future cone. We claim on a smaller half-box that
+\begin{equation}\label{relative}
+                 \int \frac{\beta}{\alpha}\dd y\dv<\infty .
+\end{equation}
+
+To see this write $X=\beta N+\alpha L+p$ with $p$ angular,
+$2\alpha\beta=|p|^2-g(X,X)$. Thus $|p|\le C S$,
+$\alpha\beta\ge c>0$ and $X(u+v)=\beta+\alpha/a\ge cS$.
+The derivative of $\alpha$ is
+\[
+    X\alpha=-g(\nabla_X X,N)-\tfrac12(\mathcal L_N g)(X,X).
+\]
+In the coframe $du,dv,dx^i-b^i du$ the last term, including
+its coefficient, is
+\[
+    (N\log a)\alpha\beta-K(p,p)
+                       -(\alpha/a)\gamma(\partial_v b,p).
+\]
+The acceleration in target coordinates is bounded by $C g_*$.
+Consequently $|X\log\alpha|\le C(g_*+S)$. In particular no
+angular derivative of $\gamma$ or $a$ enters this calculation.
+
+For a large fixed $A$ take $D=e^{-A(u+v)}$. Then
+$X(D/\alpha)\le D(C g_*-cS)/\alpha$. Multiply by $\xi^2$ and
+a smooth nonincreasing cutoff $\rho(v)$ equal to one up to
+$-2\delta$ and zero above $-\delta$. The target coordinate integral
+of $X(\rho\,\xi^2 D/\alpha)$ vanishes since it is a compactly
+supported time derivative in the open image and $X\rho\le0$
+gives a favorable term. Hence, using target Lebesgue measure,
+\[
+    c\int \rho D \xi^2 S/\alpha
+       \le C\int \rho D(\xi^2 g_*+|\xi|)/\alpha .
+\]
+As $S/\alpha\ge c/\alpha^2$, Young's inequality absorbs half
+the left side and costs $C\int(1+g_*^2)$ on the chart.
+The latter is bounded independently of $\delta$.
+Fatou and the volume comparison prove \eqref{relative}. Using
+$D\alpha$ instead gives also $\int\alpha S<\infty$ by
+$\alpha S\ge\alpha^2$.
+
+Recall $W=l/\lambda\asymp\alpha/\beta$.
+On the exceptional rays of \eqref{collapse} one has $W=o(|v|)$.
+It follows that the integral of $\beta/\alpha$ on each such
+ray diverges. This contradicts \eqref{relative} if the set has
+positive measure. Thus almost every ray in a smaller attached
+box has a bounded frame along it. The countable covering and
+\eqref{general} now give \eqref{lim}, even on $\{\kappa_0=0\}$.
+
+\subsection{Obtaining the attachment}
+
+We use the geometric clause of
+\href{https://github.com/tomato414941/truth-mines/pull/1762}{Truth Mines
+\#1762}, \texttt{Claim.null\_face\_in\_spacetime}, which gives
+continuous injective attachment of a smaller half-box at a smooth
+timelike crossing for uniformly bounded optical coefficients with
+positive lower lapse and angular bounds and a one-sided Osgood
+condition in the longitudinal variable. Here it suffices that the
+null cost in the angular velocity $w$ be Lipschitz in $u$ with
+constant $C(1+|w|^2)$.
+
+To check its hypotheses, transport the angles by $N$ as in
+Section~\ref{sec:deform} below. The shift then multiplies $dv$.
+The two angular coordinate systems extend to each other
+bi-Lipschitzly. The transformed null cost is
+$h(w-B,w-B)/(2a)$ in the notation there. The three coefficients
+$h,B,a$ have bounded derivatives in $u$ in these variables by
+the hypotheses on $K,\partial_v b,Na$ and the bounds for the flow.
+The optical convention in the cited result uses half our lapse.
+After shrinking, translating and rescaling, the hypotheses hold
+around the label, with the time direction chosen to agree with the
+crossing. One may apply the theorem to the product itself as the
+original spacetime since the exit is outside the open image of that
+product. This proves Corollary~\ref{smooth} by the relative speed
+argument and Lemma~\ref{automaticnu}.
+
 \section{A single ray forces many retained rays}\label{sec:hit}
 Here we need only that $b_0$ is Lipschitz in $x$, uniformly
 in $u$, and that
@@ -1018,7 +1125,7 @@ If the energy diverges on a region of comparable rays, the
 concentration permitted by \eqref{power} is impossible. If all
 the growth shifts to sets where the frame has larger and larger
 norm, the estimate by itself need not contradict divergence.
-A mere negative expansion at each interior point does not imply
+A negative expansion at each interior point does not imply
 a strictly negative trace at the limiting face.
 
 No assertion here produces the required double-null product from
