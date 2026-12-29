@@ -1,0 +1,666 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Rotations from finitely many mirrors}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily ROTATIONS FROM FINITELY MANY MIRRORS}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE XIII}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Rotations from finitely many mirrors\par}
+
+\noindent
+A scalar two-point function can have full orthogonal
+invariance forced by a finite list of reflection
+positivities. In four Euclidean dimensions the sharp
+short-distance threshold for the result below is
+scaling degree ten. In particular a dimension-four
+scalar with logarithmic corrections is on the rigid side
+of the threshold. The conclusion concerns separated
+two-point distributions. No bound on the running
+coupling or on the rotation error of a blocked action
+is used.
+
+\medskip
+\noindent
+The idea is to smear in two spectator coordinates and
+take a Mellin transform in the other two. Positivity
+supplies overlapping holomorphic charts for the complex
+angle. A growth bound leaves only one candidate
+anisotropy, and spatial positivity in the diagonal
+frame excludes it. A fourth derivative of a massive
+free field shows the endpoint obstruction. We also
+give a distributional form applicable to limits of
+local lattice insertions.
+
+\section{Statement}
+
+Let $\mathcal W$ be the group of signed coordinate
+permutations in dimension four and let $\mathcal V$
+consist of the signed coordinate unit vectors and
+\[
+               (\pm e_i\pm e_j)/\sqrt2,\qquad i\ne j .
+\]
+Write $\theta_v$ for reflection in $v^\perp$.
+The covariance $C$ below is a real distribution on
+$\R^4\setminus\{0\}$. We impose the following conditions.
+
+\begin{enumerate}[leftmargin=1.7em,label=(\roman*)]
+\item $C$ is $\mathcal W$-invariant. For every
+$v\in\mathcal V$ and every complex test function $f$
+smooth with compact support in $x\cdot v>0$,
+\begin{equation}\label{rp}
+   \iint \overline{f(x)} C(y-\theta_v x) f(y)\dd x\dd y\ge0 .
+\end{equation}
+Only separated values occur in this pairing.
+\item Large translates of any fixed compact smooth test
+against $C$ grow at most polynomially in the translation.
+For example this follows from a tempered extension of $C$.
+\item On every compact annulus away from zero, the family
+\begin{equation}\label{sd}
+          R^d C(R\,\cdot\,),\qquad 0<R\le1,
+\end{equation}
+is bounded as distributions, for some $d<10$.
+Equivalently for this purpose one may use any finite-order
+annular distribution seminorm estimate uniform in $R$.
+We use the pullback convention in \eqref{sd}, including
+the change-of-variables Jacobian on tests.
+\end{enumerate}
+
+\begin{theorem}[Scalar two-point rigidity]\label{rigidity}
+Under (i)--(iii), $C$ is smooth off the origin and
+invariant there under $O(4)$. A finite list of real
+scalar fields obeys the same conclusion for the entire
+two-point matrix if its real linear combinations obey
+the hypotheses and the Schwinger functions are symmetric
+and $\mathcal W$-invariant. Scaling degree ten cannot
+replace the strict inequality, even with exponential
+clustering and a positive transfer gap.
+\end{theorem}
+
+One can start instead with a continuous covariance
+satisfying (i), bounded at infinity and bounded near
+zero by $C_0 |x|^{-d}$ with $d<10$. A tempered
+distribution of scaling degree strictly below ten
+meets the last two conditions by uniform boundedness
+on fixed compact sets. No specific extension to
+coincident points is selected. In particular, local
+contact terms are invisible to this theorem.
+
+\begin{corollary}[Bounded scalars]\label{bounded}
+A bounded scalar covariance satisfying (i) and clustering
+to zero vanishes at every nonzero separation. Without
+clustering, a bounded covariance satisfying (i) is
+constant off zero.
+\end{corollary}
+
+This strengthens the bounded-scalar obstruction of the two
+project audits on all-group restoration and reconstruction
+in a setting with the lattice diagonal reflections.
+For the Wilson origin of these reflections see Section~\ref{lattice}.
+Positive radius observables have a support shift in
+\eqref{rp} and need not obey this conclusion.
+
+\section{Regularity on annuli}\label{regularity}
+
+\begin{lemma}\label{reg}
+Under (i)--(iii), allowing any finite $d>0$ in (iii),
+$C$ is smooth and
+\begin{equation}\label{der}
+       |\partial^\alpha C(x)|
+            \le A_\alpha |x|^{-|\alpha|}(1+|x|^{-d}),
+                \qquad x\ne0 .
+\end{equation}
+At large distances this holds under (i)--(ii) alone.
+\end{lemma}
+
+\begin{proof}
+First fix any of the allowed normals $v$ and take the
+reflection space of positive-side tests with the pairing
+\eqref{rp}. Write $T(t)$ for translation of tests by
+$tv$, $t\ge0$. Symmetry for the pairing follows from
+$\theta_v v=-v$. For any positive-side $f$,
+\[
+    \|T(t)f\|_+^2\le \|f\|_+\|T(2t)f\|_+ .
+\]
+The untranslated norms are finite and for moving
+$T(s)f$ the squared norms are pairings of a fixed test
+with a translate of the distribution by $2sv$.
+Hence (ii) gives polynomial growth. Iteration first
+respects null classes, then gives contractivity
+by taking $2^{-k}$ powers of the bounds at $2^k t$.
+The semigroup is strongly continuous by distribution
+continuity on the test core and contraction. It is
+positive since $T(t)=T(t/2)^2$. Write it as $e^{-tH_v}$
+with $H_v\ge0$. This argument applies separately at
+every rescaling in \eqref{sd}.
+
+We explain how to get uniform smoothness from a uniform
+distribution bound, without assuming initial pointwise
+values. Work on a small patch around $z_0$ with
+$z_0\cdot v>0$. Temporarily denote $R^d C(R\cdot)$ by
+$B$ or take $B=C$. On compact positive-side test boxes
+the squared reflection norms are bounded by
+\[
+                    A \|f\|_{C^M}^2
+\]
+with one $M$ and $A$ for the family. In fact $B$ is
+tested on the reflected convolution supported in a
+fixed compact set disjoint from zero. Use the uniform
+distribution order there, available by (iii) and
+the uniform boundedness principle on compact test spaces.
+
+Choose small boxes $X,Y$ about $x_0,y_0$ with
+$y_0-\theta_v x_0=z_0$, both a positive distance from
+the plane, and $\chi$ supported inside $X$, of integral
+one. The patch for $z$ and the support of $\chi$ can be
+chosen so that for $\phi$ supported on the patch,
+\[
+        K_\phi(x,y)=\chi(x)\phi(y-\theta_v x)
+\]
+has compact support in the interior of $X\times Y$.
+Pairing this kernel against $(D_v^j B)(y-\theta_v x)$
+gives $\langle D_v^j B,\phi\rangle$.
+
+For a product kernel $\overline f\otimes g$ supported
+in these boxes the same pairing is a reflection matrix
+element. Shift both tests back by $av$ with $a>0$
+smaller than the two margins. Differentiating a further
+translation of the second test inserts
+$(-H_v)^j e^{-2aH_v}$ between the shifted tests.
+The norm of this operator is at most $j!(2a)^{-j}$.
+The reflection norms of the shifted tests obey the
+same type of uniform bound. Expand $K_\phi$ on the
+two boxes in Fourier series, multiplying the two
+basis functions by fixed smooth cutoffs equal to one
+on the two projections of the allowed supports.
+Each product now costs at most a constant times
+$(1+|k|+|l|)^{2M}$ in test norms, with $(k,l)\in\mathbb Z^8$.
+Absolute summation by parts gives
+\begin{equation}\label{weak}
+     |\langle D_v^j B,\phi\rangle|
+          \le A' j!(2a)^{-j}\|\phi\|_{C^{M'}}
+\end{equation}
+with $M'$ independent of $j$ and $R$, for instance
+an even integer greater than $2M+9$. The expansion
+converges also in the test topology. This proves the
+weak estimate.
+
+Every nonzero $z_0$ admits four linearly independent
+allowed $v$ with positive $z_0\cdot v$. Use a signed
+largest coordinate vector and its normalized sums
+with the other three coordinate vectors signed to
+give nonnegative contributions. Take a smaller common
+patch and a smooth interior cutoff $\chi_0$. By
+Leibniz and \eqref{weak}, the Fourier transform of
+$D_v^j(\chi_0 B)$ is bounded by
+$A_j(1+|\xi|)^{M'}$ for all four directions, taking the
+largest $M'$. At least one of $|v\cdot\xi|$ is at least
+$c|\xi|$. Thus $\widehat{\chi_0 B}$ has arbitrarily
+rapid uniform decay, using $j=0$ at bounded frequencies.
+Fourier inversion and a finite covering of the unit
+annulus prove smoothness and the small-distance bounds.
+
+For the estimate at infinity use smoothness to take
+point tests in \eqref{rp}. Then for $t>0$, $w\perp v$,
+\begin{equation}\label{max}
+            |C(tv+w)|\le C(tv)
+\end{equation}
+by the two-point Gram matrix. Also $C(tv)$ is
+nonincreasing in $t$ by contraction applied to smooth
+approximations of a point test initially at $tv/2$.
+Use a signed largest coordinate with $t\ge|x|/2$.
+This proves boundedness at infinity. The preceding
+rescaled argument now applies to $C(R\cdot)$ on
+annuli with $R\ge1$, with uniform order zero.
+This gives the large-distance part of \eqref{der}.
+\end{proof}
+
+\section{Mellin transform in a plane}
+
+Fix two coordinate directions and write the variables
+as $(t,x,y)$ with $y\in\R^2$. We may enlarge $d$ so that
+$2<d<10$. Fix an integer $N>8$ and
+$f=\partial_{y_1}^N h$ with $h\in C_c^\infty(\R^2)$.
+Define the spectator smear
+\begin{equation}\label{smear}
+   F(t,x)=\iint\overline{f(y)} f(z)
+                            C(t,x,z-y)\dd y\dd z .
+\end{equation}
+It is real and invariant under the plane signed
+permutations. Positivity \eqref{rp} still holds for
+the two axes and both diagonal lines in the plane.
+All these normals fix the spectator directions under
+the corresponding reflections. Approximation by
+smooth functions justifies point tests at nonzero
+plane separations.
+
+For $r=\sqrt{t^2+x^2}$,
+\begin{equation}\label{f}
+  |F(t,x)|\le C_h
+    \begin{cases}
+       r^{2-d} &0<r\le1,\\
+       r^{-2N} &r\ge1 .
+    \end{cases}
+\end{equation}
+Indeed integrate $(r^2+|z-y|^2)^{-d/2}$ in the two
+spectator differences for the first bound. For the
+second, integrate by parts in both $y_1$ and $z_1$ and
+use \eqref{der}. These derivatives on the tests remove
+the need for any assumed infrared decay.
+
+For a real $s$ with
+\begin{equation}\label{strip}
+                \max\{4,d-2\}<s<8,
+\end{equation}
+put
+\[
+          F_s(t,x)=\int_0^\infty
+              \lambda^{s-1} F(\lambda t,\lambda x)\dd\lambda .
+\]
+The integral converges absolutely and locally uniformly
+off zero. This is a continuous homogeneous kernel of
+degree $-s$ with the same plane symmetries and reflection
+positivities, by integration of finite Gram matrices
+with a positive weight.
+
+\begin{lemma}[Complex angle]\label{angle}
+For such an $F_s$ there are real $A,B$ such that
+\[
+       F_s(\cos\theta,\sin\theta)=A+B\cos(4\theta).
+\]
+\end{lemma}
+\begin{proof}
+Use the orthonormal frames $v_\alpha,w_\alpha$ rotated
+by $\alpha\in(\pi/4)\mathbb Z$ from the $(t,x)$ frame,
+with $v_\alpha$ the time direction. Write
+$G_\alpha(t,x)=F_s(tv_\alpha+xw_\alpha)$.
+The positive-time kernel has point vectors as in
+Lemma~\ref{reg}. Time translations are contractions by
+the same argument, using the degree $-s$ bound. Spatial
+translations are commuting unitaries by translation
+invariance. With the two vectors at positive time $a$
+and spatial separation $x$, insertion of
+$e^{-(z-2a)H}$ continues $G_\alpha(z,x)$ to
+$\re z>2a$. Uniqueness on overlaps and the choice
+$a=\re z/2$ by a limit from below give
+\begin{equation}\label{complex}
+       |G_\alpha(z,x)|\le G_\alpha(\re z,0)
+                 = G_\alpha(1,0)(\re z)^{-s},\qquad
+                   \re z>0,\quad x\in\R .
+\end{equation}
+Strong continuity for point vectors follows from
+continuity of the kernel.
+
+For $u=\theta-\alpha$ with $0<\re u<\pi/2$ the desired
+angular extension is
+\begin{equation}\label{chart}
+       (\sin u)^{-s} G_\alpha(\cot u,1).
+\end{equation}
+Use the branch real on the real interval. Indeed
+$\re\cot u=\sin(2\re u)/(2|\sin u|^2)>0$. On the real
+interval the formula follows by homogeneity. On every
+overlap of strips the formulas agree by the identity
+theorem since the overlap contains a real interval.
+The strips cover the complex plane. This is where
+diagonal time directions first matter. With only the
+axes there would be missing vertical lines.
+
+For every $\theta$ choose a chart with
+$\pi/8\le\re u\le3\pi/8$. By \eqref{complex} the entire
+function has modulus at most $C|\sin u|^s$, hence at
+most $C' e^{s|\im\theta|}$. It is even and
+$\pi/2$-periodic by real symmetry. In each Fourier
+coefficient shift the contour vertically in the
+decaying direction for its exponential. Modes with
+absolute frequency greater than $s$ vanish. By
+\eqref{strip} only frequencies $0,4,-4$ remain.
+\end{proof}
+
+\section{The fourth harmonic and the endpoint}
+
+\begin{lemma}\label{four}
+The coefficient $B$ in Lemma~\ref{angle} is zero.
+\end{lemma}
+\begin{proof}
+The spatial kernel at positive time separation one
+in either frame $\alpha=0,\pi/4$ is positive definite
+by \eqref{rp}, taking all times to be $1/2$. Let
+$p=s/2$ and write $\sigma=1,-1$ for the frames in
+that order. Its value at spatial difference $x$ is
+\begin{equation}\label{spatial}
+       (A+\sigma B)(1+x^2)^{-p}
+                    -8\sigma B x^2(1+x^2)^{-p-2}.
+\end{equation}
+Indeed $\cos(4\arctan x)=1-8x^2/(1+x^2)^2$,
+and a rotation by $\pi/4$ changes the sign.
+
+For a smooth positive definite function $g$ on the
+line, $(-1)^n g^{(2n)}(0)\ge0$. Apply the Gram inequality
+to the $n$th difference of point masses with step $h$,
+divide by $h^{2n}$ and let $h$ decrease to zero.
+For \eqref{spatial}, the signed Taylor coefficient of
+order $2n$ divided by $(p)_n/n!$ is
+\begin{equation}\label{coef}
+        A+\sigma B
+       \left(1+\frac{8 n(n+p)}{p(p+1)}\right),\qquad n\ge1.
+\end{equation}
+Here $(p)_n=p(p+1)\cdots(p+n-1)$. The two signs must
+give nonnegative answers for every $n$, forcing $B=0$.
+Diagonal reflection positivity is used a second time
+in this step.
+\end{proof}
+
+\begin{proof}[Proof of the positive assertion of Theorem~\ref{rigidity}]
+Compare any two unit directions in the chosen plane.
+For $F$ in \eqref{smear} the two radial functions have
+equal Mellin transforms on the real interval \eqref{strip}.
+Both transforms are holomorphic for
+$d-2<\re s<2N$ by \eqref{f}. On a vertical line in that
+strip equality is Fourier uniqueness in $\log\lambda$
+for integrable functions. Continuity yields equality
+at every positive radius.
+
+To undo the smear, for plane vectors $z,z'$ of the
+same nonzero length set $D(y)=C(z,y)-C(z',y)$.
+Polarization in the arbitrary complex test $h$ shows
+that $D$ pairs to zero against every cross-correlation
+of two $N$th derivatives in $y_1$. Equivalently
+$\partial_{y_1}^{2N} D=0$, by integration by parts
+and taking one of the undifferentiated tests to an
+approximate identity. Thus $D$ is polynomial in $y_1$
+for each fixed $y_2$. Boundedness at infinity makes
+it constant in that variable. By \eqref{der} its
+value tends to zero as $|y_1|\to\infty$, integrating
+the first derivative of $C$ over the line segment
+between $z$ and $z'$ at that spectator position.
+Hence $D=0$. Every coordinate plane is available.
+Plane rotations generate $SO(4)$ and one given
+reflection supplies $O(4)$. For the matrix assertion,
+simultaneous inversion and exchange symmetry make
+the two-point matrix symmetric at each separation.
+Real polarization finishes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{bounded}]
+By the theorem the kernel is radial. For $t>0$
+the axis value is a Laplace transform of a positive
+measure, first on $t>2a$ by the vector at distance
+$a$, and then consistently on $t>0$ by uniqueness.
+It has a finite constant term at energy zero,
+equal to the limit at infinity. Subtract that term.
+For clarity, radiality makes this subtraction compatible
+with spatial positivity and reflection positivity.
+Indeed in the joint energy and spatial momentum
+measure the energy-zero slice has spatial transform
+$\lim_{t\to\infty} C(te_0+x)$ equal to the same
+constant for every spatial $x$. Hence this slice
+is supported at momentum zero. The joint measure
+exists by commuting time and space translations in
+the reflection space, and the same argument at any
+positive starting time identifies its atom.
+The remaining bounded, clustering radial kernel
+vanishes by the bounded-scalar theorem in
+\texttt{diagonal.tex}, Section~3, applied with
+support radius tending to zero. That result uses the
+boost identity for the joint measure and a
+$(r_0/r)^2$ bound outside radius $r_0$.
+\end{proof}
+
+\begin{prop}[Sharpness]\label{sharp}
+There is a real $\mathcal W$-invariant Gaussian scalar
+satisfying (i)--(ii), with scaling degree ten, a
+positive transfer gap, and a nonradial separated
+two-point function.
+\end{prop}
+\begin{proof}
+Take a free scalar $\varphi$ of mass $m>0$ and put
+\[
+     H(p)=\sum_{j=1}^4 p_j^4-\tfrac12(p^2)^2,\qquad
+                           X=H(\partial)\varphi .
+\]
+The homogeneous polynomial $H$ is harmonic and invariant
+under all the signed permutations. In particular it
+commutes with all specified reflections. Applying the
+differential operator to compactly supported tests
+preserves their supports. The free covariance
+$(-\Delta+m^2)^{-1}$ is reflection positive in
+every frame by its mixed Fourier kernel
+$e^{-t\sqrt{m^2+|k|^2}}/(2\sqrt{m^2+|k|^2})$ for $t>0$.
+Consequently $X$ satisfies (i), also for the polynomial
+Gaussian algebra by restriction. The time translations
+are restrictions on the generated sector of the free
+Fock translations, with gap at least $m$.
+Temperedness and exponential clustering are immediate
+from the massive kernel.
+
+Off zero its differentiated covariance is
+\[
+            H(\partial)^2 \frac{m K_1(m|x|)}{4\pi^2 |x|}.
+\]
+The leading term comes from $(4\pi^2 |x|^2)^{-1}$,
+with remainder after eight derivatives bounded near
+zero by $O(|x|^{-8}(1+|\log|x||))$. This follows,
+for example, by differentiating the convergent
+small-argument power and logarithm series for $K_1$.
+Let $Y_8$ be the degree-eight harmonic part of $H^2$.
+The rest is divisible by $p^2$ and annihilates the
+leading kernel away from zero. Also $Y_8\ne0$ since
+$H(1,\ii,0,0)=2$ on the complex null cone. By
+differentiating $|x|^{-2}$ eight times and contracting
+with the traceless tensor of $Y_8$, the separated
+leading term is
+\[
+          \frac{2^8\,8!}{4\pi^2}
+                       \frac{Y_8(x)}{|x|^{18}}.
+\]
+It is nonradial and of degree $-10$. This proves
+sharpness on the punctured space itself.
+\end{proof}
+
+\begin{prop}[Axes alone]\label{axial}
+If the diagonal mirrors are omitted, there is even
+a Gaussian counterexample of scaling degree six.
+\end{prop}
+\begin{proof}
+Use the positive tempered Fourier measure with density
+\[
+                \frac{\sum_i p_i^4}{|p|^2+m^2},\qquad m>0 .
+\]
+For axial time, divide the numerator by the denominator
+in the time momentum. The quotient gives contact terms,
+and for $t>0$ the residue multiplies the free mixed
+kernel by $E^4+\sum_i k_i^4\ge0$, where $k$ is spatial
+and $E^2=|k|^2+m^2$. Thus all axial tests are positive.
+In the diagonal frame with time normal
+$(e_1+e_2)/\sqrt2$ and spatial momentum
+$q(e_1-e_2)/\sqrt2$, the multiplier instead is
+\[
+                    (E^4-6E^2 q^2+q^4)/2 .
+\]
+It is negative at $q=m$ and in an open neighborhood.
+A spatial Fourier packet there and a nonnegative
+nonzero time test give a negative reflection norm.
+Spatial Schwartz packets may be approximated by
+compact tests. The leading separated kernel is
+$H(\partial)|x|^{-2}/(4\pi^2)$ by the same calculation
+as in Proposition~\ref{sharp}. It is nonradial with
+degree $-6$.
+\end{proof}
+
+The same proof of the complex-angle bound has a weaker
+consequence at any finite power. If \eqref{sd} holds
+at some $d>2$, choose $N$ arbitrarily large and any
+open interval of positive real $s>d-2$ below the next
+strictly larger multiple of four. The proof through
+Lemma~\ref{angle} excludes every plane frequency above
+$4\lfloor (d-2)/4\rfloor$. For each excluded frequency
+apply Mellin uniqueness to its angular coefficient and
+undo the smear as above, subtracting a constant
+angular value inside that nonzero coefficient to use
+the derivative bound at infinity. The same frequency
+cutoff holds with the other two coordinates fixed.
+This does not exclude a surviving eighth harmonic at
+$d=10$, in accord with Proposition~\ref{sharp}.
+
+\section{Use in a Wilson limit}\label{lattice}
+
+Use a faithful unitary Wilson action of any compact
+connected group in four dimensions. For the full
+isotropic transfer write $x_L(u)=\Tr P_L^u-1$ as in
+\texttt{window.tex}. Suppose, for instance, that
+at each cutoff the valid rectangular test
+\[
+                x_L(u)\le .02,\qquad
+                    u\text{ even},\quad L\ge2u
+\]
+holds at some scales. The large spatial volumes may be
+taken first, using the skew closing in
+\texttt{diagonal.tex}, Section~1. It gives an
+infinite-volume state invariant under $\mathcal W$
+and reflection positive for all the normals
+$\mathcal V$. The skew closing matters because an
+ordinary periodic torus may identify the second
+diagonal cut with a tangential shift.
+
+Take a real gauge-invariant scalar insertion at each
+site, covariant under $\mathcal W$, with support in
+a ball of physical radius tending to zero. This includes
+the centered and renormalized clover, and ball-localized
+tests from \texttt{balls.tex} as their radii shrink.
+Suppose that the centered, possibly rescaled,
+two-point lattice distributions have a limit at
+separated points satisfying (ii) and (iii).
+Then its separated two-point function is exactly
+$O(4)$-invariant. Indeed for each fixed positive-side
+test the sampled support, including the entire
+insertion, eventually stays on the positive side.
+Every reflection through zero in the list preserves
+the lattice exactly. Passing the positive quadratic
+forms to the limit gives (i).
+
+Here the convergence can be given either on two-point
+tests or for the reduced difference distribution with
+the usual lattice volume weights. In the latter case
+the discrete correlation of the two sampled smooth
+tests, continuously interpolated by evaluating the
+second test at the shifted argument, converges in
+every test seminorm to the ordinary correlation on
+a common compact separated set, by Riemann sums.
+Uniform boundedness of the converging distributions
+allows this varying test. Centering at each cutoff
+amounts to subtracting a constant from the insertion
+before testing. The same argument works if the limit
+is taken first at fixed positive support radius with
+shifted positivity, then in a second limit of shrinking
+radii, with joint two-point convergence for the selected
+normalizations.
+
+The rectangular test here is a sufficient source of
+the lattice mirrors. It need not be imposed if those
+mirrors are supplied in another way. In particular the
+theorem about $C$ does not use the size of the gap,
+an assumption of asymptotic freedom or the center of
+the group. For a would-be action density a separated
+bound $O(|x|^{-8}(1+|\log |x||)^q)$ with finite $q$
+is sufficient for the short-distance condition.
+Establishing that bound in the physical limit is a
+separate problem.
+
+\medskip
+\noindent
+Rotation of the two-point function provides the
+one-field spectral representation. It does not
+supply rotation of general words. The argument also
+does not apply at fixed ball radius down to arbitrarily
+small plane dilations. In particular it does not prove
+all the Euclidean axioms or give a Yang--Mills construction.
+
+\section{Checks}
+
+\texttt{mellincheck.py} tests \eqref{chart} on overlaps
+using nonintegral $s$ and computes exact rational Gram
+forms for \eqref{spatial}. At $s=6$, $A=1$ and
+$B=1/400$, with spatial step $1/2000$, the diagonal
+order-23 difference still has positive norm. The
+order-24 form is already negative, approximately
+$-0.08239$ times the radial form. A few low derivatives
+could easily miss this obstruction.
+
+The script computes $Y_8$ by harmonic projection and
+independently by differentiating the leading kernel.
+On the unit coordinate axis, two-axis diagonal and
+four-axis diagonal, the respective values are
+$51/560$, $3/80$ and $3/280$. It also evaluates the
+two Gaussian residues in both frames. Finally, to check
+the gain of two powers, in the model $|x|^{-8}$ take
+a Gaussian spectator autocorrelation differentiated
+$2N$ times, equivalently
+$|\widehat f(k)|^2=k_1^{2N}\exp(-|k|^2/2)$.
+For the standard normalized Gaussian autocorrelation,
+dividing out $(2N)!/N!$, heat integration gives
+\[
+   \frac{\Gamma(s/2)}{12\,2^a}
+          \operatorname{B}(a,s/2-3),\qquad
+                   a=N+4-s/2 .
+\]
+Indeed insert $r^{-8}=\int_0^\infty u^3 e^{-ur^2}
+\dd u/6$, perform the Gaussian pairing to obtain
+$u^N/(1+2u)^{N+1}$ after the division, then integrate
+the Mellin radius. Separate quadrature checks this
+formula at three exponents inside the strip.
+
+\texttt{MellinAngle.lean} verifies the finite
+coefficient and residue calculations, including the
+implication from the two infinite families of signed
+coefficient inequalities to $B=0$. The distributional
+and holomorphic arguments are given above.
+
+\end{document}
