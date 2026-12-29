@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.HuhProjectionAreaPentagon.Statement
+public import Mathlib.Analysis.Real.Sqrt
 
 /-! Nonvacuity of the geometric premises on the usual five-dimensional unit cube. -/
 
@@ -48,5 +49,14 @@ theorem geometric_premises_nonempty :
     ∃ A : Set (Fin 5 → ℝ), IsConvexBody5 A ∧
       ∀ i j : Fin 5, i ≠ j → 0 < projArea2 A i j :=
   ⟨unitBox,unitBox_convexBody,fun _ _ h => by rw [unitBox_projArea h]; norm_num⟩
+
+/-- The threshold is strictly below the square of the golden ratio. -/
+theorem pentagonal_constant_lt_golden_square : (13/5 : ℝ) < (3+Real.sqrt 5)/2 := by
+  have hp := Real.sqrt_nonneg (5 : ℝ)
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)
+  by_contra! h
+  have hb : Real.sqrt 5 ≤ 11/5 := by linarith
+  have hm := mul_nonneg (sub_nonneg.mpr hb) (show 0 ≤ 11/5+Real.sqrt 5 by linarith)
+  nlinarith
 
 end TruthMines.Results.HuhProjectionAreaPentagon
