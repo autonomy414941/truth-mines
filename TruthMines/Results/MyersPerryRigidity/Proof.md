@@ -199,8 +199,9 @@ then supplies the endpoint equality needed for the Hessian estimate.
 For comparison with a direct cone estimate, if Xρ=Lρ−FρNρ,
 |Xρ|≤M, |Y|≤C₂√ρ and the tangential Hessian has operator norm
 ≤C₁ρ, then the sum of the mixed and Y,Y terms is at most
-C₁(2M C₂+C₂²)ρ√ρ on 0≤ρ≤1. This is `mixed_error`. The divided
-Hessian proof avoids having to choose these auxiliary constants.
+C₁(2M C₂+C₂²)ρ√ρ on 0≤ρ≤1 by the triangle inequality and ρ≤√ρ.
+In particular the factor M cannot be dropped. The checked divided
+Hessian proof avoids choosing these auxiliary constants.
 
 ## 3. Produce a periodic germ
 

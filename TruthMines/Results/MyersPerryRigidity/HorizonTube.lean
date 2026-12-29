@@ -20,16 +20,12 @@ def translate (t : ℝ) (x : Vec5) := x + t • basisVec5 0
 def stationaryOn (Z : VecField5) (S : Set Vec5) : Prop :=
   ∀ x ∈ S, ∀ t : ℝ, Z (translate t x) = Z x
 
-/-- The common tube retained from the normal-geodesic construction.
-The parameter interval is uniform over the entire horizon. Its size and
-the radial subband inside it may depend on the individual metric. -/
-structure HorizonTube (m : Sym2Field5) (V : VecField5) (δ : ℝ) where
+/-- Signed product coordinates before proving any isometry. -/
+structure SignedTube where
   width : ℝ
   pos : 0 < width
   region : Set Vec5
   open_region : IsOpen region
-  inside : region ⊆ band (1-δ) (1+δ)
-  covers : ∃ ε : ℝ, 0 < ε ∧ band (1-ε) (1+ε) ⊆ region
   chart : ℝ × Vec5 → Vec5
   inverse : Vec5 → ℝ × Vec5
   smooth_chart : ContDiffOn ℝ ∞ chart (Ioo (-width) width ×ˢ horizon)
@@ -40,6 +36,12 @@ structure HorizonTube (m : Sym2Field5) (V : VecField5) (δ : ℝ) where
   right : RightInvOn inverse chart region
   zero : ∀ p ∈ horizon, chart (0,p) = p
   exterior : ∀ s ∈ Ioo (-width) width, ∀ p ∈ horizon, 1 < radius (chart (s,p)) ↔ 0 < s
+  time_chart : ∀ t, ∀ s ∈ Ioo (-width) width, ∀ p ∈ horizon,
+    translate t (chart (s,p)) = chart (s, translate t p)
+
+/-- The smooth normalized product action. Isometry will follow on
+one side after applying the coupled estimate. -/
+structure NormalFlow (m : Sym2Field5) (V : VecField5) extends SignedTube where
   N : VecField5
   smooth_N : ContDiffOn ℝ ∞ N horizon
   initial : ∀ p ∈ horizon, HasDerivAt (fun s => chart (s,p)) (N p) 0
@@ -48,8 +50,6 @@ structure HorizonTube (m : Sym2Field5) (V : VecField5) (δ : ℝ) where
   time_pos : ∀ p ∈ horizon, 0 < V p 0
   tangent : ∀ p ∈ horizon, fderiv ℝ radius p (V p) = 0
   normal : ∀ p ∈ horizon, ∀ u, fderiv ℝ radius p u = 0 → bilinForm5 (m p) (V p) u = 0
-  time_chart : ∀ t, ∀ s ∈ Ioo (-width) width, ∀ p ∈ horizon,
-    translate t (chart (s,p)) = chart (s, translate t p)
   flow : ℝ → Vec5 → Vec5
   smooth_flow : ContDiffOn ℝ ∞ (fun y : ℝ × Vec5 => flow y.1 y.2) (univ ×ˢ region)
   flow_zero : ∀ x ∈ region, flow 0 x = x
@@ -59,6 +59,12 @@ structure HorizonTube (m : Sym2Field5) (V : VecField5) (δ : ℝ) where
   preserves_horizon : ∀ t, MapsTo (flow t) horizon horizon
   product : ∀ t, ∀ s ∈ Ioo (-width) width, ∀ p ∈ horizon,
     flow t (chart (s,p)) = chart (s, flow t p)
+
+/-- The common tube retained for the compact closure after restriction.
+The width and the radial band inside may depend on the metric. -/
+structure HorizonTube (m : Sym2Field5) (V : VecField5) (δ : ℝ) extends NormalFlow m V where
+  inside : region ⊆ band (1-δ) (1+δ)
+  covers : ∃ ε : ℝ, 0 < ε ∧ band (1-ε) (1+ε) ⊆ region
   isometry : ∀ t, ∀ x ∈ region, 1 ≤ radius x → ∀ u v,
     bilinForm5 (m (flow t x)) (fderiv ℝ (flow t) x u) (fderiv ℝ (flow t) x v) =
       bilinForm5 (m x) u v
