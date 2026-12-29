@@ -27,8 +27,8 @@ private theorem lower_symm (a b m : ℝ) (y : Vec5) (k i j : I)
   rw [add_comm (rate _ j _)]
   exact h
 
-set_option maxHeartbeats 18000000 in
-set_option maxRecDepth 4096 in
+set_option maxHeartbeats 750000 in
+set_option maxRecDepth 2048 in
 private theorem check_triangle (a b m : ℝ) {y : Vec5} (hy : y ∈ belt)
     (k i j : I) (hij : i ≤ j) : lowered a b m y k i j := by
   have hz := hy.2.1

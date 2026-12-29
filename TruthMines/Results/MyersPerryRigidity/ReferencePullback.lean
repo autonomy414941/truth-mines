@@ -55,7 +55,6 @@ theorem plane_spin {p q z : ℝ} (hp : p^2 + q^2 = z) (u s : ℝ) :
 
 def turn (a b z : ℝ) (i : I) := a*(z*e 3 i) + b*((1-z)*e 4 i)
 
-set_option maxHeartbeats 850000 in
 theorem metric_entry (a b m R : ℝ) {z : ℝ} (hz : 0 < z) (hc : z < 1) (i j : I) :
     metric a b m R z i j =
       -e 0 i * e 0 j + e 1 i * (e 0 j - turn a b z j) + (e 0 i - turn a b z i) * e 1 j +

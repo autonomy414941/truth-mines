@@ -48,8 +48,8 @@ private theorem ricci_symm (a b m : ℝ) (y : Vec5) (i j : I) :
 
 /- After multiplication by d² these are polynomial identities. The
 height m/Σ² is kept as a single scalar during ring normalization. -/
-set_option maxHeartbeats 18000000 in
-set_option maxRecDepth 4096 in
+set_option maxHeartbeats 500000 in
+set_option maxRecDepth 2048 in
 private theorem ricci_triangle (a b m : ℝ) (y : Vec5) (i j : I) (hij : i ≤ j) :
     ricciNum a b m y i j = 0 := by
   fin_cases i <;> fin_cases j <;> norm_num at hij <;>

@@ -69,7 +69,6 @@ theorem metric_det (a b m : ℝ) {R z : ℝ} (hz : 0 < z) (hc : z < 1) :
   field_simp
   ring
 
-set_option maxHeartbeats 2200000 in
 theorem inverse_eq (a b m : ℝ) {R z : ℝ} (hR : 0 < R) (hz : 0 < z) (hc : z < 1) :
     (metric a b m R z)⁻¹ = inverse a b m R z := by
   have hcz := sub_pos.mpr hc
