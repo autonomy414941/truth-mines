@@ -1,0 +1,871 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Geometric support from low degree period equations},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Geometric support from periods}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Fh}{\mathrm F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Geometric support from low degree\\[3pt]period equations}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+\begin{abstract}
+On a smooth projective hypersurface we characterize support on a
+base locus, modulo ambient classes, by the persistence of a Hodge
+filtration condition along a linear system. The equations cutting
+the base locus may have arbitrary singularities. The persistence is equivalent to a finite list of residue
+conditions at the given equation. We also give three sufficient
+tests on a varying branch, using only the lowest relevant
+periods and the tangent space of a family. In particular, at a
+general point of a reduced component of a middle Hodge locus, the
+linear equations of the period ideal cut out a support modulo the
+ambient class. In dimension four, the existence of even one such
+equation implies algebraicity there. We also give tests allowing
+excess tangent directions and positive Hodge level. The proofs
+use monodromy on a projective variety with isolated singularities,
+higher differentiation of residues and a nilpotent algebra
+constructed from a possible obstruction.
+\end{abstract}
+
+\section{Statements and conventions}\label{s:main}
+
+Let $X=X_F\subset\PP^{m+1}$ be a smooth hypersurface of degree
+$d\ge3$, with $m\ge2$. Write $v=m+2$ and $S=\C[x_1,\ldots,x_v]$.
+Use rational cohomology unless a field is specified. We consider
+primitive middle classes and a step $\Fh^c$ of the decreasing Hodge
+filtration with
+\begin{equation}\label{e:range}
+       1\le c\le m/2,\qquad N=(c+1)d-v\ge d .
+\end{equation}
+The last inequality says that $c$ is strictly above the smallest
+Hodge index of the primitive cohomology. A rational class belongs
+to $\Fh^c$ if and only if its components have both indices at least
+$c$. The space of these rational vectors need not itself be a
+sub-Hodge structure. We will apply our results in particular to
+vectors of the largest rational sub-Hodge structure $M^c$ with
+these indices, as in Grothendieck's correction \cite{Groth}.
+
+For a closed subset $Z\subset X$, by \emph{support on $Z$ modulo
+ambient classes} we mean membership in
+\[
+  \im\bigl(\HH^m(\PP^{m+1})\to\HH^m(X)\bigr)+
+  \ker\bigl(\HH^m(X)\to\HH^m(X\setminus Z)\bigr).
+\]
+One can discard the ambient term when $m$ is odd, and in even
+dimension it is algebraic of codimension $m/2$. Recall that
+geometric coniveau $N^b$ allows any closed support of codimension
+at least $b$.
+
+\begin{thm}[A linear system detects support]\label{t:fixed}
+Take any vector space $E\subset S_a$, $1\le a<d$, and put
+\[
+        Z=X\cap V(E),\qquad A=F+E S_{d-a}\subset S_d .
+\]
+Let $\gamma\in\HH^m(X)_{\prim}\cap\Fh^c$ be rational. Then
+$\gamma$ is supported on $Z$ modulo ambient classes if and only
+if its flat transport lies in $\Fh^c$ near $F$ in $A$.
+Here $E S_{d-a}$ denotes the linear span of products. No
+smoothness, reducedness or dimension hypothesis on $V(E)$ or
+$Z$ is required.
+\end{thm}
+
+A list of equations of different degrees at most $a$ gives the
+same assertion by multiplying each by all forms up to the
+common degree $a$. The support statement is set-theoretic.
+
+Theorem~\ref{t:finite} below makes this an exact finite test
+at a single point, through order
+$\lfloor((m+2-c)d-(m+2))/(d-a)\rfloor$. We also give criteria
+using lower order data in a family. Work on a small simply connected open
+set of smooth equations. Fix a finite list of primitive rational
+flat sections $\gamma_i$ of the middle cohomology. Let $B$ be
+a smooth, locally closed analytic submanifold on which all these
+sections lie in $\Fh^c$. All tangents are in the affine space
+$S_d$. At a point of $B$ with equation $F$ define
+\begin{equation}\label{e:period}
+    \phi_{i,j}(P)=\int_{\Gamma_i}\frac{P\Omega}{F^{c+1+j}},
+       \quad P\in S_{N+jd},\quad j\ge0,\qquad
+    I=\bigcap_i\Ann\phi_{i,0}.
+\end{equation}
+Here $\Gamma_i$ is the tube of a cycle dual to $\gamma_i$ and
+$\Omega$ is the radial contraction of the coordinate volume form.
+Extend functionals by zero in the other degrees and set
+$\Ann\phi=\{g:\phi(gP)=0\text{ for all }P\in S\}$. We usually
+suppress $i$, working with one of the sections at a time.
+Put
+\begin{equation}\label{e:ranks}
+     T=T_FB,\qquad \delta=\dim I_d-\dim T,\qquad
+     r_a=\dim S_a/I_a .
+\end{equation}
+The period scheme is defined by requiring all the flat sections
+to lie in $\Fh^c$, using the period equations with their analytic
+scheme structure. Its tangent is $I_d$, so $\delta\ge0$. If $B$
+is open in the smooth locus of this scheme then $\delta=0$.
+We work at a point where $\dim I_a$ and $\dim I_d$ are locally
+constant on $B$, automatic at a general point of a branch. This
+condition when $a=1$ is important.
+
+\begin{thm}[Three finite tests]\label{t:tests}
+In \eqref{e:range}--\eqref{e:ranks}, take $1\le a\le d-2$ and
+$I_a\ne0$. Write $U=N+d-2a$. Suppose at least one of the
+following conditions holds.
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item $U\ge d$ and $T S_{U-d}=S_U$.
+\item $N-a\ge d-1$ and
+\begin{equation}\label{e:rank}
+       r_a+\delta <
+       \min\left\{N-a+1,\ d-a-1+\ceil{\frac{U}{d-2}}\right\}.
+\end{equation}
+\item $a=1$, $\delta=0$ and, writing
+$\ell=\ceil{(N+1)/(d-2)}$,
+\begin{equation}\label{e:nil}
+                   r_1<\ell+\min\{N,\ell+1\}.
+\end{equation}
+\end{enumerate}
+Then all $\gamma_i$ are supported, modulo ambient classes,
+on $Z=X\cap V(I_a)$. In particular they belong to $N^c$
+if $\codim_X Z\ge c$. For $m=2c$ they are algebraic already
+if $\codim_X Z\ge c-1$.
+\end{thm}
+
+For (A), when $\delta=0$ it suffices that $I$ be generated in
+degrees at most $d$ and $2a<d$. Indeed $I_U=S_U$ for $U>N$.
+All tests allow period ideals that are not complete intersections.
+For (B) and (C) one may replace $r_a$ in the inequalities by the
+maximum of the individual ranks
+$\dim S_a/(\Ann\phi_{i,0})_a$ if these ranks are locally
+constant too. The common space $I_a$ is still used to cut out $Z$.
+
+\begin{cor}[A linear equation]\label{c:linear}
+Assume $I_1\ne0$ at a general point of $B$, with
+$r=r_1$, and keep \eqref{e:range}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $m=2n$, $c=n$ and $\delta=0$, the sections are
+supported modulo ambient classes on $X\cap L$ for
+$L=V(I_1)\simeq\PP^{r-1}$. The sections are algebraic for
+$r\le n+3$. This includes every such case in dimension four.
+If $r=n+1$ and some section is nonzero, $L$ is contained in
+$X$ and the sections are multiples of its primitive class.
+\item In (i), for $n\ge2$ and $d\ge n+2$, the same conclusions
+hold with $\delta\le d-n-2$. In particular one extra tangent
+direction is allowed for quintic fourfolds.
+\item If $m=2c+1$, $d\ge4$ and $\delta=0$, the same support
+conclusion holds. The sections belong to $N^c$ when $r\le c+3$.
+For example on a quartic fivefold this proves coniveau two for
+a list as above having at least two independent common linear
+equations at the general point.
+\end{enumerate}
+\end{cor}
+
+\begin{proof}
+For (i), $N=(n+1)(d-2)$ and $\ell=n+2$. Thus $r\le2n+1$
+satisfies (C). For (ii) the minimum in \eqref{e:rank} is
+$n+d$, and $r+\delta\le n+d-1$. For (iii) one has
+$N=(c+1)(d-2)-1$, $\ell=c+1$ and $N\ge c+2$. The right side
+of \eqref{e:nil} is $2c+3>r$. Apply Theorem~\ref{t:tests}.
+
+If $L$ is contained in $X$, its dimension is at most
+$\lfloor m/2\rfloor$ by smoothness. Indeed only the $v-r$
+normal derivatives can be nonzero along $L$, and these
+positive-degree forms must have no common zero there.
+Otherwise $\dim(X\cap L)\le r-2$, proving the assertions on
+codimension. If $m=2n$, $r=n+1$ and $L$ is not contained,
+the intersection has dimension less than $n$ and contributes
+no middle classes. A contained $n$-plane contributes only its
+fundamental class before primitive projection.
+\end{proof}
+
+\begin{rem}\label{r:general}
+The support assertion in this corollary concerns the specified
+linear span at a general point. When ranks jump, a new linear
+equation at a single special point need not give a support
+there. In contrast the conclusions of algebraicity or of
+membership in $N^c$ extend along the branch by specialization,
+as explained in Section~\ref{s:special}. By a reduced component
+in applying (i) we mean a component along which the \emph{period
+scheme is generically reduced}, so that $\delta=0$ at the general
+point away from other components.
+\end{rem}
+
+\paragraph{Related work.}
+Otwinowska \cite[Theorem 1 and Proposition 1]{Otw} proves an
+asymptotic low-codimension result and develops higher period ideals
+and their differentiation. Movasati and Sert\"oz \cite{MS} study
+the recovery of subvarieties from periods. Even for curves the
+recovery of a specified representative is delicate, see
+Cifani--Pirola--Schlesinger \cite{CPS}. For given complete
+intersection cycles see Villaflor Loyola \cite{Vill} and
+Kloosterman \cite{Kloosterman}. The distinction between linear
+equations of a period and an actual linear cycle is crucial in
+\cite{Fake}. Here we look for a support without specifying a cycle,
+and impose explicit tests involving the tangent of a branch.
+The fixed-base argument uses the isolated singularity theorem of
+Di Gennaro and Franco \cite{DGF}.
+
+\section{Persistence and support}\label{s:fixed}
+
+First note the easy implication in Theorem~\ref{t:fixed}. The
+support kernel is the image of $\HH_m(Z)$ by Poincar\'e duality
+with supports. Every member of the affine system contains $Z$,
+and pushforward of a fixed homology class of $Z$ is flat on
+the smooth family. This follows topologically by trivializing
+over a ball and homotoping the inclusions along paths. Ambient
+classes are flat too. Thus such a class is invariant. By the
+fixed part theorem for the smooth projective family over the
+smooth locus of $A$ the invariant subspace carries a constant
+Hodge structure. A member of it lying in $\Fh^c$ at one point
+stays there. This also follows by lifting invariant classes to
+a smooth compactification, as below.
+
+\subsection{A single possibly singular equation}
+
+\begin{lem}\label{l:mono}
+Fix any nonzero $h\in S_a$, $1\le a<d$. On the smooth locus
+of the affine family
+\begin{equation}\label{e:affine}
+                  F+hQ,\qquad Q\in S_{d-a},
+\end{equation}
+the orthogonal complement in middle cohomology of the monodromy
+invariants is irreducible when nonzero.
+\end{lem}
+
+\begin{proof}
+We verify the isolated singularity condition needed to use
+\cite[Theorem 3.1 and Corollary 3.7]{DGF}. Put $p=d-a$.
+Take the closure $Y$ of the image of the rational map
+\[
+             x\longmapsto [F(x):h(x)\,\nu_p(x)]
+\]
+where $\nu_p$ lists all degree-$p$ monomials. This is irreducible,
+of dimension $m+1$, and nondegenerate, since $F$ is irreducible
+and $h$ cannot divide it. The image lies in the cone over the
+Veronese embedding. Away from the vertex the cone is the total
+space of $\cO_{\PP^{m+1}}(p)$, with fiber coordinate $z$ in a
+local trivialization. On it $Y$ has equation
+\begin{equation}\label{e:graph}
+                        F(x)=z h(x).
+\end{equation}
+Indeed this graph equation on $h\ne0$ is dense in the indicated
+hypersurface since over $F=h=0$ the inverse image has dimension
+$m$, and the equation is generically reduced. Hyperplanes missing
+the vertex cut out $z=-Q(x)$ and hence precisely the sections
+\eqref{e:affine}, isomorphically even over the base locus.
+
+A singularity away from the vertex has $F=h=0$ and
+$dF=z\,dh$. Here $dF$ never vanishes on $X$, so $dh\ne0$ and
+$z$ is unique. On the reduced closed dependence locus
+\[
+          D=\{F=h=0,\ dF\wedge dh=0\}
+\]
+we can write $dh=\lambda\,dF$ with $\lambda$ a regular section
+of $\cO_D(a-d)$. This follows by dividing on the open sets
+where a component of $dF$ is nonzero. A negative twist has no
+nonzero sections on any positive-dimensional integral projective
+variety. Hence $\lambda\ne0$ at only finitely many points of
+$D$. This proves that $Y$ has only isolated singularities,
+even when $h$ is nonreduced.
+
+Apply the cited monodromy theorem to the smooth hyperplane
+sections of $Y$ avoiding the singular points. Passing to the
+open set of hyperplanes missing the vertex does not change the
+monodromy image, since the inclusion of a nonempty Zariski
+open subset of a smooth connected complex variety induces a
+surjection of fundamental groups. The family there is the
+smooth family in \eqref{e:affine}, as claimed.
+\end{proof}
+
+\begin{lem}\label{l:variation}
+In Lemma~\ref{l:mono} the moving part is not contained in
+$\Fh^c$. Consequently any rational flat vector staying in
+$\Fh^c$ on an analytic open of \eqref{e:affine} is invariant
+under monodromy there and on the entire smooth locus.
+\end{lem}
+
+\begin{proof}
+For a smooth equation $G$ write $J_G$ for the ideal of its
+partials and $R_G=S/J_G$. Put
+$t=\lfloor(m+1)/d\rfloor<c$ and $b=(t+1)d-v\ge0$.
+By Griffiths' residue theorem and infinitesimal variation
+\cite{Griffiths,CG}, the derivative on the top primitive
+Hodge piece $\HH^{m-t,t}$ in direction $hQ$ is, up to a
+nonzero scalar,
+\[
+         (R_G)_b \xrightarrow{\ \cdot hQ\ } (R_G)_{b+d}.
+\]
+This derivative cannot vanish identically along this system.
+Indeed the partials form a regular sequence with socle degree
+$v(d-2)$, and $b+d\le v(d-2)$ since $(m-t)d\ge v$.
+If $h\ne0$ in $R_G$, some product of it with a form of
+degree $b+d-a$ is nonzero by perfect multiplication pairings.
+Such forms are spanned by $Q$ times forms of degree $b$.
+
+For $a\le d-2$ we always have $h\ne0$ in $R_G$. In the
+remaining case $a=d-1$ suppose to the contrary that
+$h=D_{u(G)}G$ on the whole open family, with $D_u$ a constant
+directional derivative. The partials are linearly independent,
+so $u(G)$ varies holomorphically locally by linear algebra.
+Differentiating along $hQ$, $Q\in S_1$, at $G=F$ gives
+\[
+              (D_u h) S_1\subset (J_F)_{d-1}
+                     \quad\text{for }u=u(F),
+\]
+since $h$ itself belongs to $(J_F)_{d-1}$. If $D_u h\ne0$,
+the two spaces are equal by dimension. This contradicts
+absence of base points for the partials because $d-2>0$.
+If $D_u h=0$, choose $u$ as the first coordinate direction.
+Then $F=x_1 h(x_2,\ldots,x_v)+F_0(x_2,\ldots,x_v)$ is singular
+at the first coordinate point. Both cases are impossible.
+
+The invariant part is a constant sub-Hodge structure by the
+fixed part theorem and its orthogonal complement is a
+subvariation. If the complement were contained in $\Fh^c$,
+its rationality would exclude the piece $\HH^{m-t,t}$. That
+piece would be entirely constant, contradicting the nonzero
+derivative. Finally pass to the universal cover. The given
+transport stays in $\Fh^c$ everywhere by analytic continuation,
+including all its monodromy translates. Any nonzero difference
+of it and a translate would, by Lemma~\ref{l:mono}, span under
+monodromy the whole moving part, which is impossible.
+\end{proof}
+
+\subsection{An arbitrary space of equations}
+
+\begin{proof}[Proof of Theorem~\ref{t:fixed}, converse]
+We may take $E\ne0$. Denote by $A^\circ$ the locus of smooth
+hypersurfaces in $A$. A class satisfying the persistence
+condition stays in $\Fh^c$ on the universal cover of $A^\circ$.
+At any of its points $G$, restrict to $G+h S_{d-a}$ for any
+nonzero $h\in E$. Lemma~\ref{l:variation} shows that all loops
+in the smooth locus of this subsystem fix the transported class.
+
+This suffices for all of $\pi_1(A^\circ,F)$. In fact loops
+are generated by meridians about smooth points of the reduced
+discriminant, joined to $F$ by arbitrary paths. One can fill a
+loop in the affine space by a disc and make its interior
+transverse to a stratification of the discriminant, missing
+all strata of complex codimension at least two. At a smooth
+point of the hypersurface part, some $hQ$ is transverse since
+such products span the direction space. A small normal circle
+in this line is a meridian and lies in a subsystem as above.
+The path to the circle is allowed to be arbitrary by the
+universal cover argument. This proves invariance.
+
+Let $\mathcal X$ denote the incidence variety over $A$ and
+$\mathcal X^\circ$ its restriction to $A^\circ$. The projection of
+$\mathcal X$ to projective space, restricted over
+$\PP^{m+1}\setminus V(E)$, is a Zariski locally trivial affine
+bundle, since evaluation is nonzero there. This latter open
+part is smooth. The union of it and $\mathcal X^\circ$ is
+smooth with a smooth projective compactification $D$.
+By the global invariant cycle theorem \cite{Deligne} the
+class $\gamma$ comes from $\HH^m(D)$. Restrict the lifting
+class to this affine bundle. Under the pullback isomorphism
+its class comes from
+\[
+       W_m \HH^m\bigl(\PP^{m+1}\setminus V(E)\bigr)
+       =\im\bigl(\HH^m(\PP^{m+1})\longrightarrow
+                 \HH^m(\PP^{m+1}\setminus V(E))\bigr).
+\]
+Here $W$ denotes the weight filtration, and we used purity of
+$\HH^m(D)$ and the lowest weight description for a smooth open
+subset of a smooth projective variety \cite{Deligne}. Restricting
+further to $X\setminus Z$ gives the required ambient class.
+\end{proof}
+
+\section{From derivatives to a linear system}\label{s:period}
+
+The residue theorem identifies the periods of pole $c$ on
+all $S_{N-d}$ as defining equations of the filtration
+condition on a primitive class: the residues at poles at most
+$c$ span $\Fh^{m-c+1}$ and lower poles are included by using
+multiples of the equation. One may use a fixed compact tube
+locally for differentiation. For constant numerator $P$ and
+tangent direction $D$ the derivative of $\phi_j(P)$ is
+$-(c+1+j)\phi_{j+1}(DP)$. The derivative at pole $c$ gives
+$T\subset I_d$, with equality for the tangent of the period
+scheme. Griffiths reduction gives
+\begin{equation}\label{e:reduce}
+   J_F\subset I,\qquad
+   (c+j)\phi_j(F_k P)=\phi_{j-1}(\partial_k P)
+   \quad(j\ge1,\ F_k=\partial_k F).
+\end{equation}
+All identities apply separately to every section of the list.
+
+Put $p=d-a$ and
+\[
+               U_j=N+jd-(j+1)a=N-a+jp\qquad(j\ge0).
+\]
+For $g\in I_a$ and any section of the list consider the
+functional
+\begin{equation}\label{e:theta}
+                 \theta_j=g^{j+1}\phi_j\in S_{U_j}^\vee ,
+\end{equation}
+where multiplication acts by contraction on the functional.
+We will prove that all $\theta_j$ vanish under each test.
+Throughout, the hypothesis of the relevant test persists in
+a neighborhood in $B$, by the constant ranks and, for (A),
+openness of surjectivity. Induction is performed on this open
+set. We may vary $g$ as a local holomorphic section of the
+degree-$a$ kernel bundle.
+
+\begin{lem}\label{l:taylor}
+If $\theta_j=0$ for all $j\ge0$, all $g\in I_a$ and all the
+given sections at a point, the support conclusion of
+Theorem~\ref{t:tests} holds there.
+\end{lem}
+
+\begin{proof}
+Polarization in $g$ gives vanishing of $\phi_j$ on all products
+of $j+1$ elements of $I_a$ times any form of degree $U_j$.
+The derivatives of order $j+1$ of the equations of pole $c$
+along the affine space $F+I_a S_p$ are scalar multiples of
+\[
+    \phi_j\bigl(g_0\cdots g_j Q_0\cdots Q_j P\bigr),\qquad
+    Q_i\in S_p,\quad P\in S_{N-d},\quad g_i\in I_a .
+\]
+These vanish since $(j+1)p+N-d=U_j$. The constant terms
+already vanish, so the equations vanish locally by analyticity.
+Apply Theorem~\ref{t:fixed}.
+\end{proof}
+
+\begin{thm}[An exact test at a single point]\label{t:finite}
+In Theorem~\ref{t:fixed}, write $\phi_j$ as in
+\eqref{e:period} for $\gamma$ and put
+\[
+            K=\left\lfloor\frac{(m+2-c)d-(m+2)}{d-a}
+                \right\rfloor .
+\]
+Support on $X\cap V(E)$ modulo ambient classes is equivalent to
+the \emph{finite} list
+\begin{equation}\label{e:finite}
+            \phi_{k-1}\bigl(E^k S_{N-d+k(d-a)}\bigr)=0
+                           \qquad(1\le k\le K),
+\end{equation}
+where $E^k$ is the span of $k$-fold products. This uses no
+varying branch or constant rank hypotheses. In particular,
+for any smooth fourfold hypersurface as above, $c=2$ and any
+linear space $L$, there are just three tests for support on
+$X\cap L$ modulo the ambient class. They use poles $3,4,5$.
+\end{thm}
+
+\begin{proof}
+The derivatives of order $k$ of the equations of pole $c$ on
+$F+E S_{d-a}$ vanish exactly when the corresponding condition
+in \eqref{e:finite} holds. Indeed products of $k$ forms in
+$S_{d-a}$ and one form in $S_{N-d}$ span the entire required
+degree. Necessity follows from Theorem~\ref{t:fixed}.
+For sufficiency assume vanishing up to order $k-1$ and
+$k>K$. For $g\in E$, reduction \eqref{e:reduce} shows that
+$J_F$ annihilates $g^k\phi_{k-1}$ since differentiation leaves
+at least $k-1$ factors $g$. At $k=1$ use the pole-$c$ equations
+themselves. The functional is on forms of degree
+\[
+        N-d+k(d-a) > (m+2)(d-2),
+\]
+above the socle of $S/J_F$, so is zero. Polarization gives
+the order-$k$ vanishing. This proves sufficiency by induction,
+analyticity and Theorem~\ref{t:fixed}. For $m=4$, $c=2$,
+$a=1$ the bound is $\lfloor4-2/(d-1)\rfloor=3$.
+\end{proof}
+
+\begin{cor}[Searching for supports]\label{c:search}
+For fixed $\gamma$ let $\Sigma_a(\gamma)\subset\PP(S_a)$ be
+the set of $[g]$ such that $\gamma$ has support on $X\cap V(g)$
+modulo ambient classes. It is cut out set-theoretically by the
+homogeneous equations
+\[
+                   \phi_{k-1}(g^k P)=0,\qquad
+        P\in S_{N-d+k(d-a)},\quad 1\le k\le K .
+\]
+A nonzero vector space $E$ gives a common support
+$X\cap V(E)$ if and only if $\PP(E)\subset\Sigma_a(\gamma)$.
+In dimension four with $c=2$, the existence of a hyperplane
+section carrying $\gamma$ modulo the ambient class is thus
+equivalent to the existence of a common projective zero of
+quadrics and cubics in the projectivized linear annihilator.
+Such existence implies algebraicity of $\gamma$.
+\end{cor}
+\begin{proof}
+Use Theorem~\ref{t:finite} and polarize. In the last assertion
+the support has codimension one, so apply the Gysin and
+Lefschetz argument of Section~\ref{s:special}.
+\end{proof}
+
+\begin{lem}\label{l:step}
+Let $j\ge1$ and suppose $\theta_{j-1}=0$ identically for all
+choices near the given point. For any $D\in T$ let $\dot g(D)$
+be the derivative of a local section lifting $g$. Then
+\begin{align}
+       &J_F\subset\Ann\theta_j,\label{e:jac}\\
+       &\theta_j(T S_{U_j-d})=0\quad(U_j\ge d),\label{e:surj}\\
+       &(c+j) Q\theta_j=j\,g^{j-1}\dot g(gQ)\phi_{j-1}
+               \quad(Q\in S_p,\ gQ\in T).\label{e:slope}
+\end{align}
+\end{lem}
+
+\begin{proof}
+For \eqref{e:jac} reduce $\phi_j(F_k g^{j+1}P)$ by
+\eqref{e:reduce}. Each derivative term still has a factor
+$g^j$. Next differentiate $\phi_{j-1}(g^j R)=0$ along $D$
+for fixed $R\in S_{U_{j-1}}$ to obtain
+\[
+  (c+j)\phi_j(D g^j R)=
+                 j\phi_{j-1}(g^{j-1}\dot g(D)R).
+\]
+For \eqref{e:surj} take $R=gR'$ using the value of $g$ at
+the given point, held constant in $R$ when differentiating.
+The right side then vanishes. For \eqref{e:slope} use
+$D=gQ$ and arbitrary $R$.
+\end{proof}
+
+Since $\theta_0=0$ by definition, \eqref{e:surj} proves all
+the required vanishings in (A): $U_1=U$ and $U_j$ increases,
+so surjectivity in degree $U$ implies it in every subsequent
+degree.
+
+\section{Small ranks and successive contractions}\label{s:rank}
+
+We record the elementary Hilbert function estimate used in
+both other tests. Let $\theta\in S_L^\vee$ be nonzero with
+$J_F\subset\Ann\theta$, and write $h_k$ for the Hilbert
+function of $S/\Ann\theta$. Then $h_k$ is the rank of
+$S_k\to S_{L-k}^\vee$, $P\mapsto P\theta$, and
+$h_k=h_{L-k}$.
+
+\begin{lem}\label{l:rank}
+For $L\ge1$ one has $h_1\ge\ceil{L/(d-2)}$. For
+$d-1\le k\le L-1$,
+\begin{equation}\label{e:hilb}
+     h_k\ \ge\ \min\{k+1,\ L-1-k+\ceil{L/(d-2)}\}.
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Quotient by the linear annihilator. The images of the partials
+in $h_1$ variables have no common projective zero, hence
+contain in their span a regular sequence of length $h_1$
+of degree $d-1$. This follows by avoiding the finitely many
+associated primes at each step. Its quotient vanishes above
+$h_1(d-2)$ and maps onto the apolar algebra. This proves
+the first bound.
+
+For $k\ge d-1$, if $0<h_k\le k$, Macaulay growth gives
+$h_{k+1}\le h_k$. Equality would force the same equality for
+the ideal generated by just $(\Ann\theta)_k$ since this ideal
+also satisfies the same growth bound. By Gotzmann persistence
+\cite{Gotz} its Hilbert function would then stay positive and
+constant forever. But the system in degree $k$ has no base
+points by the partials, so its ideal is Artinian. Hence there
+is strict decrease in every subsequent step until zero.
+If $h_k\le k$ iterate up to $h_{L-1}=h_1$ to get
+\eqref{e:hilb}.
+\end{proof}
+
+\subsection{Test (B)}
+
+Fix $g$ and put $K_g=\{Q\in S_p:gQ\in T\}$, of codimension
+at most $\delta$ in $S_p$. If $\theta_1\ne0$, apply
+Lemma~\ref{l:rank} using \eqref{e:jac} with $L=U$ and
+$k=U-p=N-a$. The rank of $S_p\to S_{N-a}^\vee$,
+$Q\mapsto Q\theta_1$, equals $h_k$ and is at least the
+right side of \eqref{e:rank}. On $K_g$ the image lands in
+$S_a\phi_0$ by \eqref{e:slope}, of dimension at most $r_a$.
+This contradicts (B). Thus $\theta_1=0$ for every section.
+It follows again from \eqref{e:slope} that
+\begin{equation}\label{e:stationary}
+                       \dot g(gQ)\in I_a\qquad(Q\in K_g).
+\end{equation}
+
+Now suppose $j\ge2$ and all earlier vanishings hold.
+Polarization of $\theta_{j-1}=0$ and \eqref{e:stationary}
+show that the right side of \eqref{e:slope} vanishes.
+Thus the rank in degree $p$ for $\theta_j$ is at most $\delta$.
+The lower bound \eqref{e:hilb} for nonzero $\theta_j$ with
+$k=U_j-p$ and $L=U_j$ is nondecreasing in $j$, hence exceeds
+$\delta$. This proves the induction and test (B) by
+Lemma~\ref{l:taylor}. The individual rank variant follows
+from the same bound on the image on $K_g$.
+
+\subsection{Test (C)}
+
+For $a=1$ and $T=I_d$ we can exploit the symmetry of the
+first obstruction tensor. The following lemma isolates the
+extra argument. In the proof, symmetric forms are written as
+multilinear forms, with multiplication by an element of $S_1$
+denoting insertion of an input.
+
+\begin{lem}[A symmetric extension]\label{l:extension}
+Let $\phi\in S_N^\vee$ be annihilated by $J_F$, $N\ge d$.
+Suppose there is a nonzero $\xi\in S_{N+1}^\vee$ such that
+\[
+                           S_2\xi\subset S_1\phi .
+\]
+Then $\dim S_1\phi\ge\ell+\min\{N,\ell+1\}$, where
+$\ell=\ceil{(N+1)/(d-2)}$.
+\end{lem}
+
+\begin{proof}
+Let $V=S_1/(\Ann\phi)_1$, so $V\to S_{N-1}^\vee$ by
+contraction with $\phi$ is injective. Both $\phi$ and $\xi$
+descend to $V$ since an input annihilating $\phi$ annihilates
+$xy\xi$ for any $x,y\in S_1$, and $\xi$ is symmetric. Define
+a commutative bilinear product on $V$ by
+\begin{equation}\label{e:product}
+                       (x*y)\phi=xy\xi .
+\end{equation}
+Each multiplication operator $L_x$ can be moved from one slot
+of $\phi$ to any other by the symmetry of $\xi$. These
+operators commute. Indeed, omitting further slots,
+\begin{align*}
+ \phi(L_x L_y u,v,w)&=\phi(L_y u,L_x v,w)
+                    =\phi(u,L_x v,L_y w)\\
+                    &=\phi(L_x u,v,L_y w)
+                    =\phi(L_y L_x u,v,w).
+\end{align*}
+Here $N\ge3$ and contraction in a single slot is injective on
+$V$. Commutativity of the operators and of the product implies
+associativity:
+$(x*y)*z=L_zL_x y=L_xL_z y=x*(y*z)$.
+
+For $s\ge1$ define a tensor of degree $N+s$ by
+\[
+   \xi_s(u_0,\ldots,u_s,v_2,\ldots,v_N)
+           =\phi(u_0*\cdots*u_s,v_2,\ldots,v_N).
+\]
+It is symmetric by associativity and movement of multiplication
+operators, and $\xi_1=\xi$. All are annihilated by $J_F$:
+put the $d-1$ inputs belonging to a partial into the $N-1$
+uncombined slots. Since $S/J_F$ has finite length, take the
+last $s$ with $\xi_s\ne0$. As $\xi_{s+1}=0$,
+$\xi_s$ factors through $V/V^2$, where $V^2$ is the span of
+all products. Lemma~\ref{l:rank} then gives
+\[
+            \dim V/V^2\ge\ceil{\frac{N+s}{d-2}}\ge\ell .
+\]
+On the other hand \eqref{e:product} identifies $V^2$ with
+$S_2\xi$. Applying \eqref{e:hilb} to $\xi$ at $k=N-1$
+gives
+\[
+               \dim V^2=h_2(\xi)=h_{N-1}(\xi)
+                                      \ge\min\{N,\ell+1\}.
+\]
+Adding proves the assertion.
+\end{proof}
+
+Suppose $\theta_1=g^2\phi_1\ne0$ for some section. Contract
+by a form of degree $d-3$ to get a nonzero form $\xi$ of degree
+$N+1$. This is possible since products span $S_{N+d-2}$.
+Now $K_g=S_{d-1}$ and \eqref{e:slope} supplies
+$S_2\xi\subset S_1\phi_0$. Lemma~\ref{l:extension} contradicts
+\eqref{e:nil}. We conclude $\theta_1=0$ for the whole list and
+recover \eqref{e:stationary}. For $j\ge2$ the induction used
+in (B) gives $S_p\theta_j=0$ with $\delta=0$, hence
+$\theta_j=0$ as $U_j\ge p$. This proves the support conclusion
+of (C), including its individual rank version.
+
+\section{Coniveau, algebraicity and specialization}\label{s:special}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{t:tests}]
+The support has been obtained for (A)--(C). If its codimension
+is at least $c$, adjoining a linear section when necessary gives
+membership in $N^c$. If $m=2c$, a rational class of type
+$(c,c)$ supported in codimension at least $c-1$ is algebraic.
+Here are details of this last step.
+
+For any proper closed support $Z$, the image of $\HH_m(Z)$ in
+the smooth target is obtained from the homology of resolutions
+of its irreducible components. Indeed only the pure weight $-m$
+part can contribute by strictness, and for proper $Z$ this
+part is supplied by any proper smooth projective resolution
+surjective on components, by the weight spectral sequence
+\cite{DeligneIII}. Via duality this expresses the support image
+as a sum of Gysin images from smooth projective sources of
+dimension $m-b$ for $b\ge c-1$. With the Tate twists the maps
+are morphisms of polarizable pure Hodge structures. They split
+onto their joint image, so a rational Hodge class in that image
+lifts to rational Hodge classes. The source degrees are
+$2c-2b\le2$, where algebraicity follows from degree zero and
+Lefschetz $(1,1)$. Push forward these cycles and add back the
+ambient class. For $Z=X$ and $c=1$ use Lefschetz $(1,1)$
+directly.
+\end{proof}
+
+\begin{prop}[Limits of these supports]\label{p:limit}
+Suppose the conclusions of Theorem~\ref{t:tests} hold with
+$\codim Z\ge b$, $1\le b\le c$, along a sequence in the given
+open set tending to a smooth equation $F_0$, with $m,d,c,a$
+fixed. Then each of the transported classes at $F_0$ belongs
+to $N^b$. For $m=2c$ and $b\ge c-1$ it is algebraic.
+\end{prop}
+
+\begin{proof}
+Adjoin a fixed linear section of codimension $c$ in the even
+case, chosen proper at the limit and on the sequence, to carry
+the ambient term. The possible supports are bounded in the
+following elementary sense. The intersections in the theorem
+are parametrized by finitely many Grassmannians of spaces of
+equations together with the parameter space for $F$. Adjoining
+a linear section still gives finitely many families of finite
+type, for example by taking the product of the two support
+ideals. Flattening stratification gives only finitely many
+Hilbert polynomials. After passing to a subsequence use a
+projective Hilbert scheme to take a limiting support $Z_0$
+inside $X_{F_0}$ of dimension at most $m-b$. The containment
+is closed by the universal incidence relation.
+
+Every singular $m$-cycle in $X_{F_0}\setminus Z_0$ has compact
+image, so in a local smooth trivialization it misses the nearby
+supports along the converging subsequence. Its pairing with
+each class vanishes by flatness. This gives the desired
+restriction kernel by the universal coefficient theorem.
+Apply the preceding algebraicity argument if appropriate.
+\end{proof}
+
+The proposition applies at all points of a local branch where
+the generic tests and dimension bounds hold on a dense open
+subset. It requires no identification of the limiting support
+with the zero set of the full kernel at a rank jump.
+
+\paragraph{Scope.}
+Whenever a spanning set for the primitive part of $M^c$
+satisfies the support tests with sufficient codimension, the
+equality $M^c=N^c$ follows, since the reverse inclusion is
+given by the support description and the Hodge types of Gysin
+images. Different vectors may use different families and
+different supports. In contrast, even a single rational vector
+in $\Fh^c$ need not lie in $M^c$. There is no argument here that
+a suitable varying branch or enough equations must exist for an
+arbitrary class. The results leave the general problem open.
+The script \texttt{check\_bounds.py} checks parameter ranges,
+including small degrees and the pole cutoff, independently of
+the geometric proof.
+
+\begin{thebibliography}{12}
+\bibitem{CG} J. Carlson and P. Griffiths,
+\emph{Infinitesimal variations of Hodge structure and the global
+Torelli problem}, Journ\'ees de G\'eom\'etrie Alg\'ebrique
+d'Angers (1979), 51--76, Sijthoff \& Noordhoff, 1980.
+\bibitem{CPS} M. G. Cifani, G. P. Pirola and E. Schlesinger,
+\emph{Reconstructing curves from their Hodge classes}.
+\arx{2104.05576}.
+\bibitem{Deligne} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}{Corollaries
+3.2.17 and 4.1.2, Theorem 4.2.6}.
+\bibitem{DeligneIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Section 8}.
+\bibitem{DGF} V. Di Gennaro and D. Franco,
+\emph{Monodromy of a family of hypersurfaces},
+Theorems 1.1, 3.1 and Corollary 3.7. \arx{0803.1627}.
+\bibitem{Fake} J. Duque Franco and R. Villaflor Loyola,
+\emph{On fake linear cycles inside Fermat varieties}.
+\arx{2112.14818}.
+\bibitem{Gotz} G. Gotzmann, \emph{Eine Bedingung f\"ur die
+Flachheit und das Hilbertpolynom eines graduierten Ringes},
+Math. Z. 158 (1978), 61--70.
+\bibitem{Griffiths} P. Griffiths,
+\emph{On the periods of certain rational integrals, I, II},
+Ann. of Math. 90 (1969), 460--495 and 496--541.
+\bibitem{Groth} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Kloosterman} R. Kloosterman,
+\emph{Variational Hodge conjecture for complete intersections on
+hypersurfaces in projective space}. \arx{2104.14845}.
+\bibitem{MS} H. Movasati and E. C. Sert\"oz,
+\emph{On reconstructing subvarieties from their periods}.
+\arx{1908.03221}.
+\bibitem{Otw} A. Otwinowska,
+\emph{Sur les vari\'et\'es de Hodge des hypersurfaces}.
+\arx{math/0401092}.
+\bibitem{Vill} R. Villaflor Loyola,
+\emph{Periods of complete intersection algebraic cycles}.
+\arx{1812.03964}.
+\end{thebibliography}
+\end{document}
