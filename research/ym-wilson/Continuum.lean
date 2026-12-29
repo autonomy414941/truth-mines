@@ -1635,4 +1635,162 @@ theorem five_torus_means (N : ℕ) [NeZero N] {μ ν : Fin 4} (hμν : μ ≠ ν
   exact boxCost_concave N hμν (hβ j) (he j) (he' j) (by omega) (hm j) (hn j)
 
 end Torus
+
+section Flat
+
+variable {N : ℕ} [NeZero N] {μ ν : Fin 4}
+
+/-- At a freely chosen reference width p, even when its physical length
+shrinks to zero, the single doubling cost gives an upper bound on every
+larger rectangle in the anchored scheme. -/
+theorem reference_bound {β a : ℝ} {P : ProbabilityMeasure (InfiniteGaugeConfig N)}
+    (hP : IsEvenPeriodicLimit N β P) (hβ : 0 < β) (hμν : μ ≠ ν)
+    (ha : 0 < a) {p l t : ℕ} (hp : 0 < p) (hl : p ≤ l) (ht : p ≤ t) :
+    0 ≤ referenceRenormalized P μ ν p l t ∧
+    referenceRenormalized P μ ν p l t ≤
+      doublingCost P μ ν p / (a*p)^2 * (a*l) * (a*t) := by
+  have he : referenceRenormalized P μ ν p l t =
+      referenceCost P μ ν p (l-p) (t-p) := by
+    unfold referenceRenormalized referenceCost anchored
+    rw [Nat.add_sub_of_le hl, Nat.add_sub_of_le ht, Nat.cast_sub hl, Nat.cast_sub ht]
+  have hs := (reference_shape hP hβ hμν p).growth
+  rw [he]
+  refine ⟨hs.nonneg _ _, ?_⟩
+  have hp' : 0 < (p : ℝ) := by exact_mod_cast hp
+  have hm : (p : ℝ)⁻¹ * p = 1 := inv_mul_cancel₀ hp'.ne'
+  have hb := hs.control hm (le_refl (doublingCost P μ ν p)) (l-p) (t-p)
+  apply hb.trans
+  rw [Nat.cast_sub hl, Nat.cast_sub ht]
+  apply le_of_eq
+  field_simp
+  ring
+
+/-- A vanishing doubling cost per physical squared reference length kills
+the whole anchored cost at all fixed lengths above an upper bound for
+the reference. Neither the spacing times p nor any spectrum has to
+converge to a nonzero value. -/
+theorem flat_reference {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)}
+    {β a : ℕ → ℝ} {p l t : ℕ → ℕ} {x y r : ℝ}
+    (hP : ∀ j, IsEvenPeriodicLimit N (β j) (P j)) (hβ : ∀ j, 0 < β j)
+    (hμν : μ ≠ ν) (ha : ∀ j, 0 < a j)
+    (hp : ∀ᶠ j in atTop, 0 < p j ∧ a j * p j ≤ r)
+    (hD : Tendsto (fun j => doublingCost (P j) μ ν (p j) / (a j * p j)^2) atTop (𝓝 0))
+    (hx : r < x) (hy : r < y)
+    (hl : Tendsto (fun j => a j * l j) atTop (𝓝 x))
+    (ht : Tendsto (fun j => a j * t j) atTop (𝓝 y)) :
+    Tendsto (fun j => referenceRenormalized (P j) μ ν (p j) (l j) (t j))
+      atTop (𝓝 0) := by
+  have hb := (hD.mul hl).mul ht
+  rw [zero_mul, zero_mul] at hb
+  have he : ∀ᶠ j in atTop,
+      0 ≤ referenceRenormalized (P j) μ ν (p j) (l j) (t j) ∧
+      referenceRenormalized (P j) μ ν (p j) (l j) (t j) ≤
+        doublingCost (P j) μ ν (p j) / (a j*p j)^2 * (a j*l j) * (a j*t j) := by
+    filter_upwards [hp, hl.eventually_const_lt hx, ht.eventually_const_lt hy]
+      with j hj hl' ht'
+    exact reference_bound (hP j) (hβ j) hμν (ha j) hj.1
+      (Nat.cast_le.mp (le_of_mul_le_mul_left (hj.2.trans hl'.le) (ha j)))
+      (Nat.cast_le.mp (le_of_mul_le_mul_left (hj.2.trans ht'.le) (ha j)))
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hb
+      (he.mono fun _ h => h.1) (he.mono fun _ h => h.2)
+
+private theorem flat_rate {A : ℝ → ℝ → ℝ} {r u v w : ℝ}
+    (h : ∀ x y, r < x → r < y → A x y = u*x + v*y + w) :
+    PhysicalRate A r 0 := by
+  apply shift_rate
+  apply rate_affine (c := u*r + v*r + w) (u := -u) (w := -v)
+  have hz (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
+      A (r+x) (r+y) - (u*r+v*r+w) + (-u*x + -v*y) = 0 := by
+    rw [h _ _ (by linarith) (by linarith)]
+    ring
+  refine ⟨?_, fun _ => 0, ?_, ?_⟩
+  · apply (tendsto_const_nhds (x := (0 : ℝ))).congr'
+    filter_upwards [eventually_ge_atTop ((1,1) : ℝ × ℝ)] with z h1
+    rw [hz _ _ (zero_lt_one.trans_le h1.1) (zero_lt_one.trans_le h1.2), zero_div]
+  · intro x hx
+    apply (tendsto_const_nhds (x := (0 : ℝ))).congr'
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with y hy
+    rw [hz x y hx hy, zero_div]
+  · simp
+
+/-- Limits of planes evaluated on a possibly non-linear mesh are planes
+when the mesh converges pointwise to physical length. -/
+private theorem plane_limit {g : ℕ → ℝ → ℝ} {u v w : ℕ → ℝ}
+    {r : ℝ} {A : ℝ → ℝ → ℝ}
+    (hg : ∀ x, r < x → Tendsto (fun j => g j x) atTop (𝓝 x))
+    (h : ∀ x y, r < x → r < y →
+      Tendsto (fun j => u j * g j x + v j * g j y + w j) atTop (𝓝 (A x y))) :
+    ∃ d e c : ℝ, ∀ x y, r < x → r < y → A x y = d*x + e*y + c := by
+  let s := r + 1
+  let t := s + 1
+  have hs : r < s := by unfold s; linarith
+  have ht : r < t := by unfold t; linarith
+  have hd : Tendsto (fun j => g j t - g j s) atTop (𝓝 1) := by
+    have hh := (hg t ht).sub (hg s hs)
+    rwa [show t - s = 1 by unfold t; ring] at hh
+  have h0 := hd.eventually_const_lt zero_lt_one
+  have hss := h s s hs hs
+  let d := A t s - A s s
+  let e := A s t - A s s
+  have hu : Tendsto u atTop (𝓝 d) := by
+    have hh := ((h t s ht hs).sub hss).div hd one_ne_zero
+    rw [div_one] at hh
+    apply hh.congr'
+    filter_upwards [h0] with j hj
+    rw [Pi.div_apply, div_eq_iff hj.ne']
+    ring
+  have hv : Tendsto v atTop (𝓝 e) := by
+    have hh := ((h s t hs ht).sub hss).div hd one_ne_zero
+    rw [div_one] at hh
+    apply hh.congr'
+    filter_upwards [h0] with j hj
+    rw [Pi.div_apply, div_eq_iff hj.ne']
+    ring
+  let c := A s s - (d*s + e*s)
+  have hw : Tendsto w atTop (𝓝 c) := by
+    apply (hss.sub ((hu.mul (hg s hs)).add (hv.mul (hg s hs)))).congr'
+    filter_upwards with j
+    ring
+  exact ⟨d, e, c, fun x y hx hy => tendsto_nhds_unique (h x y hx hy)
+    (((hu.mul (hg x hx)).add (hv.mul (hg y hy))).add hw)⟩
+
+/-- No finite continuum limit with affine side and corner counterterms can
+carry an area rate if one sequence of reference squares has vanishing
+scaled doubling cost. The reference sides may even shrink physically.
+No static energy anchor or convergence of counterterms is assumed. -/
+theorem flat_of_scaled_doubling {P : ℕ → ProbabilityMeasure (InfiniteGaugeConfig N)}
+    {β a d e c : ℕ → ℝ} {p : ℕ → ℕ} {A : ℝ → ℝ → ℝ} {r : ℝ}
+    (hP : ∀ j, IsEvenPeriodicLimit N (β j) (P j)) (hβ : ∀ j, 0 < β j)
+    (hμν : μ ≠ ν) (ha : ∀ j, 0 < a j) (hz : Tendsto a atTop (𝓝 0))
+    (hp : ∀ᶠ j in atTop, 0 < p j ∧ a j * p j ≤ r)
+    (hD : Tendsto (fun j => doublingCost (P j) μ ν (p j) / (a j * p j)^2) atTop (𝓝 0))
+    (hA : PhysicalLimit P μ ν a d e c r A) :
+    (∃ u v w : ℝ, ∀ x y, r < x → r < y → A x y = u*x + v*y + w) ∧
+    PhysicalRate A r 0 := by
+  let g (j : ℕ) (x : ℝ) := a j * (⌊x / a j⌋₊ : ℝ)
+  have hr : 0 ≤ r := by
+    obtain ⟨j,hj⟩ := hp.exists
+    exact le_trans (mul_nonneg (ha j).le (Nat.cast_nonneg _)) hj.2
+  have hg (x : ℝ) (hx : r < x) : Tendsto (fun j => g j x) atTop (𝓝 x) :=
+    mesh_limit ha hz x (hr.trans_lt hx)
+  let u j := (staticPotential (P j) μ ν (p j) - d j) / a j
+  let v j := (staticPotential (P j) ν μ (p j) - e j) / a j
+  let w j := cost (P j) μ ν (p j) (p j) -
+    (staticPotential (P j) μ ν (p j) + staticPotential (P j) ν μ (p j)) * p j - c j
+  have hf (x y : ℝ) (hx : r < x) (hy : r < y) :
+      Tendsto (fun j => u j * g j x + v j * g j y + w j) atTop (𝓝 (A x y)) := by
+    let l j := ⌊x / a j⌋₊
+    let t j := ⌊y / a j⌋₊
+    have h0 := flat_reference (l := l) (t := t) hP hβ hμν ha hp hD hx hy (hg x hx) (hg y hy)
+    have hh := (hA x y hx.le hy.le l t (hg x hx) (hg y hy)).sub h0
+    rw [sub_zero] at hh
+    apply hh.congr'
+    filter_upwards with j
+    have hne := (ha j).ne'
+    unfold renormalized referenceRenormalized u v w l t g
+    field_simp
+    ring
+  obtain ⟨U,V,W,h⟩ := plane_limit hg hf
+  exact ⟨⟨U,V,W,h⟩, flat_rate h⟩
+end Flat
 end WilsonScreening
