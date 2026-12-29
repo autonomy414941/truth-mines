@@ -1,0 +1,1122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A narrow characteristic development from one long vacuum front},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A narrow characteristic development\\[3pt] from one long vacuum front\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Exponential change of lapse, angular energy and transmission\par}
+\bigskip
+
+\newcommand{\G}{\mathcal G}
+\newcommand{\K}{\mathcal K}
+\newcommand{\bq}{\mathcal Q}
+\newcommand{\rot}{\operatorname{curl}}
+\newcommand{\sg}{\star}
+\newcommand{\bo}{\mathsf B}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\ol}{\overline}
+\newcommand{\ts}{\mathsf T}
+\newcommand{\uo}{\mathsf u}
+\newcommand{\ct}{\mathsf c}
+\newcommand{\sord}{\mathsf S}
+\newcommand{\lf}{\mathcal L}
+\newcommand{\rd}{{\rm d}}
+\newcommand{\dg}{\mathfrak g}
+
+\noindent
+How much of the geometry on the far side of a first
+incoming signal must be known to propagate a small
+gravitational pulse? We give a one-sided estimate starting
+on a single smooth null hypersurface in vacuum. We allow
+exponentially large change of the optical frequency along
+it. Only tangential data on the front, corner data and
+a short second characteristic are needed. In particular
+we require neither a comparison solution in the entire
+transmission region nor scattering estimates there.
+
+The purpose is to separate two questions in four-dimensional
+strong cosmic censorship. One is to find fronts with
+controlled intrinsic geometry and large frequency relative
+to observers. The other is to solve the nonlinear vacuum
+equations on a prescribed width behind such a front and
+identify the signal that arrives. This paper treats the
+second question. The first one is an additional problem
+for general asymptotically flat developments.
+
+\section{Statement}
+
+Write $L\to\infty$ for a sequence of large positive numbers.
+A quantity of class $\sord$ is bounded in absolute value
+by $\exp(o(L))$, equivalently by $C_\eta\exp(\eta L)$ for
+every $\eta>0$. The notation $h\sord$ for a positive
+scale $h$ has the corresponding meaning after division by
+$h$. Estimates at all orders mean this separately at
+each fixed finite order. Write
+\[
+             w=\exp(-\alpha L),\qquad \alpha>0
+\]
+with $\alpha$ fixed throughout each estimate. Take
+$0\le u,z\le1$ with angular manifold a fixed closed
+oriented surface $\Sigma$. Use
+\begin{equation}\label{g}
+ g=-2a\du\dd z+
+       \gamma_{AB}(\dd x^A-b^A\du)(\dd x^B-b^B\du),\qquad
+              a=w\ee^{-Lu} A .
+\end{equation}
+Both null fields $L_0=\partial_u+b$ and $L_1=\partial_z$
+are future, $b=0$ at $z=0$. For angular tensors use
+$\lf_0=\partial_u+\lf_b$, $\lf_1=\partial_z$ with Lie
+derivative in $x$. Write $y_0=u,\ y_1=z$ and set
+\begin{align}
+  2\chi_i=\lf_i\gamma,\qquad
+  \tau_i=\tr_\gamma\chi_i,\quad \ell_i=L_i\log a,\qquad
+  \xi_0+\xi_1=d\log a,\quad
+  \xi_1-\xi_0=a^{-1}\gamma(\partial_z b,\cdot).
+                                                        \label{vars}
+\end{align}
+Unsubscripted angular operations such as $d$ act on
+$\Sigma$. The factor $w$ arises by writing the physical
+optical label as $v=wz$.
+
+Use smooth vacuum characteristic data: the screen and
+lapse on the two initial faces, agreeing at the corner,
+and the difference of the two $\xi_i$ at the corner.
+The two Raychaudhuri constraints must hold:
+\begin{equation}\label{ray}
+             L_i\tau_i=\ell_i\tau_i-|\chi_i|^2 .
+\end{equation}
+Norms and tensor products in the equations use $\gamma$.
+As usual one can prescribe conformal classes and solve
+for the area factor given the corner expansions. Lapses
+on the initial faces simply specify parametrizations.
+
+\begin{thm}\label{long}
+Suppose that the following bounds hold, with all ordinary
+derivatives on the indicated faces taken in fixed charts.
+\begin{enumerate}
+\item On the long face $z=0$, $A=A_*(x)$ with
+$A_*^{\pm1}$ of class $\sord$ at all orders. The metric
+$\gamma$ is of class $\sord$ at all orders, with
+$\tau_0(0,0,x)\le0$ and
+$\sup_{x}\det(\gamma(1,0,x))^{-1}$ of class $\sord$ in a
+fixed reference density.
+\item On $u=0$, $A^{\pm1}$ and $\gamma^{\pm1}$ are
+of class $\sord$ at all orders, and
+$\partial_z\log A,\partial_z\gamma$ are of class
+$w\sord$ at all orders.
+\item The corner torsion $\xi_1-\xi_0$ is of class
+$\sord$ at all angular orders.
+\end{enumerate}
+For all sufficiently large $L$ the vacuum characteristic
+development exists in the whole rectangle in
+\eqref{g}. On it the fields
+\begin{equation}\label{bounds}
+ \gamma^{\pm1},\ A^{\pm1},\ \chi_0,\ \xi_0,\ \xi_1,\quad
+ w^{-1}(b,\chi_1,\ell_1,\ell_0+L)
+\end{equation}
+are of class $\sord$ at every fixed order.
+\end{thm}
+
+Here existence concerns the abstract local solution of the
+characteristic problem, with its canonical identifications
+at the initial hypersurfaces. Global injectivity of an arbitrary null immersion is
+a separate issue. A disk version
+is given below. The particular large shape allowed by the
+first hypothesis includes a change by an arbitrary fixed
+power of a radius $R$ with $\log R=o(L)$.
+
+\subsection{Transmission statement}
+
+Consider two data sets as above. Assume they agree on the
+long face and at the corner including both expansions, and
+have the same lapse on the short face. Put
+\[
+       d_0=\exp(-\beta L),\qquad \beta>\alpha ,
+\]
+and denote differences by $\Delta$. Assume on the short face
+$\Delta\chi_1$ is of class $d_0\sord$ at all orders. Let
+$\gamma_*,K_*,\kappa_*$ denote the long-face values of
+$\gamma,\chi_0,\tau_0$. Define the angular tensor propagator
+$\ts(u,x)$ by the ordinary differential equation on
+symmetric covariant tensors
+\begin{equation}\label{prop}
+ X' = K_* X+XK_*-
+              \tfrac12\big(\kappa_* X+(\tr_{\gamma_*} X)K_*\big),
+           \qquad \ts(0,x)=\Id .
+\end{equation}
+The products contract one slot by $\gamma_*^{-1}$.
+
+\begin{thm}\label{signal}
+Under these hypotheses the difference of the fields
+$\gamma,A,\chi_i,\ell_i,\xi_i$ is of class $d_0\sord$,
+and that of $b$ is of class $wd_0\sord$. In addition
+\begin{equation}\label{lead}
+       \Delta\chi_1(u,z,x)
+          =\ts(u,x)\Delta\chi_1(0,z,x)+ wd_0\sord .
+\end{equation}
+These estimates hold at all fixed orders.
+Both $\ts$ and its inverse are of class $\sord$ at all
+orders. For trace-free input $X_0$ one has exactly
+\begin{equation}\label{gain}
+    |\ts(u)X_0|_{\gamma_*(u)}
+       =\left(\frac{\sqrt{\det\gamma_*(0)}}
+                    {\sqrt{\det\gamma_*(u)}}\right)^{1/2}
+                    |X_0|_{\gamma_*(0)} .
+\end{equation}
+\end{thm}
+
+Thus a pulse may have amplitude smaller than any specified
+fixed power of the width. We will use the fact that the
+width exponent can in turn be chosen arbitrarily small,
+depending on the finite number of initial derivatives to
+be protected.
+
+\subsection{Method and background}
+
+The smooth characteristic local existence theory goes back
+to Rendall. We use the geometric formulation and continuation
+argument in Luk \cite{Luk}, see also \cite{CCTW}.
+For each single set of data they provide a neighbourhood
+of the initial faces. The width here is a quantitative
+issue as $L$ grows.
+
+We use the angular equations and the paired energies in
+\cite[Section 5]{Kerr}. The regime here has different
+estimates. There is no uniform ellipticity constant
+independent of $L$, no assumed integrable supremum envelope
+on the long face and no prescribed initial data on a
+spacelike cylinder deep inside the spacetime. We derive
+the needed small integrated deformation on \emph{each}
+generator from just the area condition, use an angularly
+dependent energy multiplier, and keep an unweighted
+Gauss curvature one order lower. This last variable
+permits covariant angular commutation. The width of
+the short face permits a hierarchy of weights all of
+class $\sord$ with reciprocals also of that class.
+We give the estimates since an exponential dependence on
+a bound of class $\sord$ need not itself be of that class.
+
+\section{The long front and the transport equations}
+
+On $z=0$ one has $\partial_u\tau_0=-L\tau_0-|\chi_0|^2$.
+In particular $\tau_0\le0$, the area is nonincreasing and
+$\gamma^{-1}$ is also of class $\sord$ at all orders there.
+Uniformly in the generator label,
+\begin{equation}\label{length}
+     \int_0^1 |\tau_0|\du=o(L),\qquad
+     \int_0^1 |\chi_0|_\gamma\du=o(L).
+\end{equation}
+The first follows by integrating the logarithmic area
+derivative. For the second use
+$r(u)=\min(1,L(1-u))$. Then
+\[
+     \int_0^1 r|\chi_0|^2\du
+         =\tau_0(0)+\int_0^1(r'-Lr)\tau_0\du
+                           \le 2L\int_0^1 |\tau_0|\du=o(L^2).
+\]
+The integral of $r^{-1}$ up to $1-\ee^{-L}$ is bounded.
+The last interval costs $o(1)$ by the pointwise bounds.
+This proves \eqref{length} without any hypothesis on
+the integral of the angular supremum.
+
+\subsection{Equations}
+
+We list identities on smooth portions, for $i\ne j$.
+Denote the Gauss curvature of $\gamma$ by $\K$ and the
+angular Levi-Civita derivative by $\nabla$. Put
+\[
+  \beta_i=\Div\chi_i-d\tau_i,\quad
+  c_i=\rot\xi_j,\quad Q_i=(\K,c_i),\quad
+  m_i=\K-\Div\xi_j,\quad t_i=\tau_i/A .
+\]
+Use $\rot X=\nabla_1 X_2-\nabla_2 X_1$ in a positive
+orthonormal frame, and $J(a,b)=(-b,a)$. The vacuum
+equations in this gauge include
+\begin{align}
+ \lf_j\chi_i&=a(\sym\nabla\xi_j+\xi_j^{\otimes 2}
+                         -\K\gamma/2)
+       +\chi_i\chi_j+\chi_j\chi_i
+                      -(\tau_i\chi_j+\tau_j\chi_i)/2,       \label{mixed}\\
+ \lf_i\xi_j&=\beta_i+\tau_i\xi_i,                           \label{tors}\\
+ L_j\ell_i&=a\K-\chi_i\cdot\chi_j+\tau_i\tau_j
+                          +a(2\xi_i\cdot\xi_j-|\xi_i|^2),  \label{lapse}\\
+ (L_i+\mathbf1_{i=0}L)t_i&=-|\chi_i|^2/A,\quad
+       \partial_z b=a(\xi_1-\xi_0)^\sharp .                 \label{t}
+\end{align}
+These are \cite[(5.3)--(5.6)]{Kerr} with the lapse
+renormalization in \eqref{g}. In particular the first
+equation uses the mean of the two index orders in
+$\sym\nabla$. The last line also follows directly from
+\eqref{vars} and \eqref{ray}. There are no inverse powers
+of $w\ee^{-Lu}$ on these right sides.
+
+The angular pair has the form
+\begin{align}
+ \lf_j\beta_i&=\tfrac a2(d\K+Jdc_i)+F_i,                    \label{beta}\\
+ L_i Q_i&=(\Div\beta_i,\rot\beta_i)+G_i,\qquad
+ L_i m_i=H_i ,                                              \label{curv}\\
+ F_i&=a(\K\sg\xi+\xi\sg\nabla\xi+\xi^{\sg3})
+           +\chi_i\sg\nabla\chi_j+\chi_j\sg\nabla\chi_i,
+                                                           \label{F}\\
+ G_i,H_i&=\chi_i\sg(\K,\nabla\xi)+\nabla\chi_i\sg\xi .
+                                                           \label{G}
+\end{align}
+Here $\xi$ allows either subscript and $\sg$ denotes
+fixed finite sums of metric contractions with universal
+coefficients, which can differ from line to line.
+For verification,
+$L_i\K=\Div\beta_i-\tau_i\K$ by variation of scalar
+curvature in two dimensions. Varying divergence of
+$\xi_j$ gives
+\[
+  L_i\Div\xi_j=\Div(\lf_i\xi_j)
+        -2\chi_i^{AB}\nabla_A(\xi_j)_B
+        -(2\Div\chi_i-d\tau_i)\cdot\xi_j .
+\]
+For curl the correction is $-\tau_i c_i$.
+This gives \eqref{curv} and \eqref{G}. In the divergence
+minus trace derivative of \eqref{mixed}, commute one pair of
+angular derivatives on $\xi_j$ to get $Jdc_i/2$ and
+curvature times $\xi_j$. The trace subtraction on the
+curvature term gives $d\K/2$ after extracting $a$.
+Derivatives of $a$ use $d\log a=\xi_0+\xi_1$.
+The variation of the connection under $\lf_j$ is a sum
+of raised first derivatives of $\chi_j$, giving exactly
+the remaining types of \eqref{F}.
+
+\subsection{Bounds on the initial faces and on a bootstrap region}
+
+On the long face \eqref{tors} transports $\xi_1$ with
+$\xi_0=d\log A_*-\xi_1$. The homogeneous coefficient
+has integrable size $o(L)$ by \eqref{length}. Integration
+and angular differentiation give bounds of class $\sord$
+at every order. Apply \eqref{mixed} to $\chi_1$, then
+\eqref{lapse} to $\ell_1$. These give $w\sord$ there,
+using \eqref{length} in the moving metric. More explicitly,
+for a tensor solving a linear equation with homogeneous
+norm bounded by $C|\chi_0|_\gamma$, the derivative of its
+norm in this metric adds at most another such term.
+The same multiplier estimate applies to highest angular
+derivatives, the lower ones contributing known sources.
+One can use ordinary label derivatives in these initial
+calculations. On the short face transport $\xi_0$, then
+$\chi_0$ and $\ell_0+L$ by the other equations, where
+$\chi_1$ is of class $w\sord$. Use \eqref{t} for the
+shift. Thus all fields in \eqref{bounds} have bounds of
+class $\sord$ on both faces with all derivatives along
+the faces. No estimate for the transverse derivative of
+the free data on either face is used here.
+
+Consider an existing smooth portion $u+z<T$ of the
+rectangle. For a field $F$ write $F_*(u,x)=F(u,0,x)$.
+For a bootstrap impose, in angular $C^{14}$ in fixed
+charts, the bounds
+\begin{align}
+ & |(\gamma-\gamma_*,\,\chi_0-K_*,\,
+    \log(A/A_*),\,\xi_i-(\xi_i)_*)|\le w^{1/2},\nonumber\\
+ & |(b,\chi_1,\ell_1,\ell_0+L)|\le w^{1/2}.                 \label{boot}
+\end{align}
+They hold with strict room initially. On such a portion
+all unscaled low fields have bounds of class $\sord$,
+including the inverse screen and $A^{-1}$. Define
+\[
+ h(u,x)=(1+|K_*(u,x)|^2_{\gamma_*})^{1/2},\qquad
+ \Phi(u,z,x)=z+\int_0^u h(s,x)\dd s .
+\]
+By \eqref{length} this is $o(L)$, uniformly in the
+rectangle. We have
+\[
+     |\chi_0|_\gamma\le 2h,\quad L_0\Phi\ge h/2,\quad
+      L_1\Phi=1,\quad |\nabla\Phi|_\gamma\text{ of class }\sord .
+\]
+In fact $b\cdot d\Phi=o(1)$. This is the point of using
+a function of the individual angular label.
+Fix a sufficiently large numerical $C_0$ below, and put
+$W=\exp(-C_0\Phi)$. Its inverse is still of class $\sord$.
+
+\section{Covariant angular estimates}
+
+We detail the estimates first with $M=22$. The same
+argument will give arbitrarily high orders after the
+bootstrap is closed. All angular integrations in this
+section are on a whole section $\Sigma$ with its current
+volume and, unless specified, with weight $W$.
+Write $\|F\|$ for the resulting $L^2$ norm and
+$\|F\|_h$ for the norm with additional weight $h$.
+
+\subsection{Variables at the highest order}
+
+Use the tensors
+\begin{align*}
+ Y_i&=\nabla^M\beta_i,&
+ Z_i&=\sqrt{a/2}\,\nabla^M(Q_i,m_i),&
+ P_i&=\nabla^M\xi_j,\\
+ T_i&=\nabla^{M+1}t_i,&
+ D&=\nabla^{M-1}\K,&
+ R_i&=\nabla^{M+1}\chi_i,\qquad
+ V_i=\sqrt a\,\nabla^{M+1}\xi_j .
+\end{align*}
+The last two are recovered elliptically. The transport
+directions are
+\[
+\begin{array}{c|l}
+ 0 & Y_1,\ Z_0,\ P_0,\ T_0\\
+ 1 & Y_0,\ Z_1,\ P_1,\ T_1,\ D.
+\end{array}
+\]
+A direction specifies the derivative in the energy
+identity, so on a face of fixed $y_i$ the flux consists
+of the row $i$. Keeping $D$ avoids paying an inverse
+square root of the lapse in the commutators of angular
+elliptic estimates.
+
+In the following bookkeeping $P\ge 1$ denotes a known
+bound of class $\sord$, which may be enlarged finitely
+many times. It bounds the low data and coefficients
+in \eqref{boot}, the first angular logarithmic derivatives
+of the weights $W,h,a,A$, and the reciprocal of $W$.
+A factor $P$ can include any fixed powers of such bounds.
+It does not include a high norm of the solution.
+When a bound is written in norms we abbreviate a sum of
+the two indexed norms by omitting the index, for example
+$\|P_\bullet\|=\|P_0\|+\|P_1\|$.
+Choose a number $D_*\to\infty$ of class $\sord$ so large
+that every coefficient denoted by $P$ in the top-order
+inequalities below is $o(D_*^{1/2})$. Lower order additive
+constants will be allowed to depend polynomially on $D_*$.
+The weighted unknowns, denoted by tildes, are
+\begin{equation}\label{table}
+\begin{array}{c|ccccccccc}
+    F & Y_0&Z_0&Y_1&Z_1&T_0&T_1&P_0&P_1&D\\ \hline
+    \widetilde F/F &1&1&D_*^2&D_*^2&D_*^{-3}&D_*^3&
+                                 D_*^{-1}&1&D_* .
+\end{array}
+\end{equation}
+The quotient in the table denotes scalar multiplication.
+Let $\mathscr N$ be the square root of the sum of
+$\|\widetilde F\|_h^2$ in row 0 and $\|\widetilde F\|^2$
+in row 1 of the direction table. All of these are
+section norms at fixed $(u,z)$.
+
+\subsection{Lower orders and elliptic recovery}
+
+We use the following precise convention for remainders:
+a norm denoted by $\mathcal R$ admits, for any fixed
+$\epsilon>0$, the bound
+\begin{equation}\label{rem}
+                \epsilon\mathscr N+C_\epsilon(L),
+                 \qquad C_\epsilon(L)\text{ of class }\sord .
+\end{equation}
+When proving the bounds for $R_i,V_i$ we may temporarily
+include $\|R_\bullet\|+\|V_\bullet\|$ in this convention,
+with coefficients as small as any prescribed reciprocal
+of a positive bound of class $\sord$ with reciprocal of
+that class. After absorption these terms disappear.
+
+For justification, covariant interpolation on a closed
+surface follows by repeated integration by parts
+$\|\nabla^k X\|_2^2\le C\|\nabla^{k-1}X\|_2
+\|\nabla^{k+1}X\|_2$, using ordered derivatives.
+This is the unweighted inequality with universal constant.
+For derivatives strictly below a controlled order, an
+arbitrarily small inverse power of a bound of class
+$\sord$ in front of the top norm costs only a fixed
+power in front of the zeroth norm. Pass to the weighted
+norms by equivalence. For terms carrying $\sqrt a$
+this argument can be applied with the factor left in the
+norms: on a section only $\sqrt A$ varies, so the common
+factor $\sqrt{w\ee^{-Lu}}$ is never inverted against
+an unweighted term. Thus lower derivatives with the
+same weight are of type \eqref{rem}, even after
+multiplication by any fixed bound of class $\sord$.
+In products below, at most one differentiated factor
+is above the low bounds. Indeed after expanding
+$\beta,Q,m$ into shapes, torsion and screen derivatives,
+the total differential order in angular jets of the
+fields in \eqref{boot} is at most $M+3$, and
+$2(14+1)>M+3$. The same counting applies to commutators,
+using angular derivatives of $A$ through $d\log A=\xi_0+\xi_1$.
+Angular derivatives of $\ell_i$ are not needed in the
+energy system.
+
+Set $\rho_0=1,\rho_1=\sqrt w$. For any of the norms with
+additional weight $1$ or $h$, denoted generically by
+$\|\cdot\|_q$, the estimates needed for the shape are
+\begin{align}
+ \|R_i\|_q &\le C\|Y_i\|_q+P\|T_i\|
+             +P\rho_i(\|P_\bullet\|+\|D\|)+\mathcal R,
+                                                        \label{ell}\\
+ \|A^{-1}R_i\|_q &\le P\|Y_i\|+C\|T_i\|_q
+             +P\rho_i(\|P_\bullet\|+\|D\|)+\mathcal R.
+                                                        \label{ell2}
+\end{align}
+The torsion estimate is
+\begin{equation}\label{ell3}
+       \|V_i\|_q\le C\|Z_i\|_q+P\sqrt w\|D\|+\mathcal R .
+\end{equation}
+The displayed $C$ are numerical at fixed order, independent
+of all low bounds and of $C_0$. For \eqref{ell}, apply the
+divergence estimate for trace-free symmetric two-tensors to
+the trace-free part of $\nabla^M\chi_i$ in its last two slots.
+Its divergence is $Y_i+\tfrac12\nabla^M d\tau_i$ up to
+curvature commutators. The latter are sums of
+$\nabla^r\K\sg\nabla^s\chi_i$ with $r+s=M-1$.
+The only unreduced curvature order is $r=M-1$, costing
+$P\rho_i\|D\|$. Use
+\[
+ \nabla^{M+1}\tau_i
+      = A T_i + A t_i(P_0+P_1)+\text{lower products}.
+\]
+Here indices are in the corresponding derivative order.
+The lower products are of type \eqref{rem}. The estimate
+\eqref{ell2} uses the same identity with $A^{-2}$
+inserted in the integration weight. For \eqref{ell3}
+take divergence and curl of $\nabla^M\xi_j$ in the last
+slot, using $m_i,c_i$. The highest commutator costs
+$P\sqrt w\,\|D\|$.
+
+For completeness the elliptic estimates with weights follow
+from the first-order symbols. For divergence on trace-free
+two-tensors the squared symbol on a covector $\eta$ equals
+$\frac12|\eta|^2$ times the identity. For divergence and
+curl together on one-forms it equals $|\eta|^2$ times the
+identity. The symbols are parallel on angular slices.
+Integrating by parts in the squared operator norm, the
+antisymmetric second derivative term is a curvature action
+on all slots, including spectator slots. For integration
+weight $p$ this costs $C\int p|\K|\,|X|^2$. The
+weight derivative costs at most
+$C\int p |d\log p|\,|X|\,|\nabla X|$. Absorb half the
+coercive term. The lower terms have bounds of the stated
+remainder type by interpolation. This proves the inequalities
+with the universal leading constants as indicated. In
+particular $\|R_\bullet\|+\|V_\bullet\|$ is bounded by a
+known factor of class $\sord$ times $1+\mathscr N$, so the
+temporary use of them in remainders is legitimate.
+
+\subsection{Highest terms of the energy inequality}
+
+Use
+\[
+  \mathcal A_i=\frac12\sum_{\text{direction }i}
+                    \|\widetilde F\|^2 .
+\]
+We show, for a fixed sufficiently large $C_0$,
+\begin{equation}\label{eng}
+       \partial_u\mathcal A_0+\partial_z\mathcal A_1+
+                    \mathscr N^2\ \le\ C(L),
+                    \qquad C(L)\text{ of class }\sord .
+\end{equation}
+We spell out the terms of comparable order. This also
+specifies which low bounds can and cannot enter a
+Gronwall exponent.
+
+The Lie derivative of the angular metric is $2\chi_i$.
+Thus transport differentiation of contractions and
+volume costs at most $C|\chi_i|$ times the pointwise
+energy in direction $i$. The shift part of the total
+Lie derivative of an angular density integrates to zero.
+The squared factor of $Z_i$ has logarithmic derivative
+$\ell_i$ in its transport direction. Its positive part
+is small by \eqref{boot}, since $\ell_0=-L+O(\sqrt w)$.
+The $T_0$ equation has the favorable term $-L T_0$.
+The weight $W$ produces damping at least $C_0 h/2$
+in direction 0 and $C_0$ in direction 1 on squared
+densities.
+
+The principal angular terms of the pair $Y_i,Z_i$
+cancel by integration by parts. Indeed the gradient
+and $J$-gradient in \eqref{beta} are minus the adjoints
+of divergence and curl in \eqref{curv}. All spectator
+derivative slots are contracted in the same order and
+the factor $a/2$ is the squared weight in $Z_i$.
+The two rows of each pair have the same multiplier in
+\eqref{table}. Derivatives falling on $aW$ have cost
+at most $P\sqrt w\|\widetilde Y_i\|\|\widetilde Z_i\|$.
+Commuting $\nabla^M$ through the angular operators adds
+curvature products of the preceding type, carrying the
+appropriate $a$ or $\sqrt a$. Differentiating the
+coefficient $a$ in the principal term produces at worst
+$P\sqrt w(\|Z_i\|+\|P_\bullet\|+\|D\|)$ in the $Y_i$
+equation, plus remainders. For Lie commutation, variation
+of the angular connection gives sums bounded by the
+contractions
+\begin{equation}\label{comm}
+       \nabla^{r}\chi_i\sg\nabla^{k-r}X,\qquad
+              1\le r\le k,\quad
+     [\lf_i,\nabla^k]X .
+\end{equation}
+For a scalar the term $r=k$ is absent. In particular
+the $T_i$ commutator has at most $M$ derivatives of the
+shape. In $Z_i$, one can use the same commutator with
+$\sqrt a$ left outside. All these costs are remainders,
+by interpolation or by \eqref{ell}--\eqref{ell3} with
+a small coefficient. In this count a derivative below
+order $M$ on $Q_i,m_i$ may use the $\sqrt a$-weighted
+norm. In the $D$ transport only derivatives of $\K$
+up to $M-1$ occur.
+
+Here are the remaining terms before multiplying the
+equations by the factors in \eqref{table} and their
+own weighted fields. We give bounds for the contributions
+to the squared norm derivatives, writing the norm of the
+field being tested as the first factor. Terms with
+$\mathcal R$ may be multiplied by any fixed known
+factor of class $\sord$ by choosing the interpolation
+coefficient accordingly.
+\begin{enumerate}
+\item In \eqref{F} all terms with $a$ have cost
+\[
+       P\sqrt w\,\|Y_i\|
+       \left(\|Z_\bullet\|+\|V_\bullet\|+
+                          \|P_\bullet\|+\|D\|\right)
+\]
+up to remainders. Either shape equation for the pair
+has the additional costs
+\[
+       C\|Y_i\|_h\|R_1\|_h+
+                      P\sqrt w\,\|Y_i\|\,\|R_0\| .
+\]
+They come from $\chi_0\sg\nabla^{M+1}\chi_1$ and the
+interchanged term. For $Y_1$ use \eqref{ell} retaining
+the numerical coefficient of $\|Y_1\|_h$. For $Y_0$
+the occurrence of $Y_1$ or $T_1$ is suppressed by
+the relative multipliers. This gives at most
+$C\|\widetilde Y_1\|_h^2+o(1)\mathscr N^2$ up to
+remainder costs.
+\item In \eqref{G} the costs for $Z_0$ are
+\[
+     C\|Z_0\|_h(\|Z_0\|_h+\|V_\bullet\|_h)
+       +P\sqrt w\,\|Z_0\|
+                         (\|R_0\|+\|P_\bullet\|).
+\]
+For $Z_1$ replace the first $C$ by $P\sqrt w$ and use
+$R_1$ in the second term. By \eqref{ell3} the only
+unsuppressed cost is $C\|\widetilde Z_0\|_h^2$.
+\item In the $T_i$ equations, the derivative of
+$|\chi_i|^2/A$ costs for $i=0$
+\[
+     C\|T_0\|_h\|A^{-1}R_0\|_h+
+                        P\|T_0\|\,\|P_\bullet\| .
+\]
+For $i=1$ multiply the analogous bound by $P\sqrt w$.
+Equation \eqref{ell2} gives
+$C\|\widetilde T_0\|_h^2$ as the only unsuppressed
+cost. The cancellation of $A$ in that leading coefficient
+is needed.
+\item The torsion transport \eqref{tors} costs
+\[
+      C\|P_i\|\,\|Y_i\|+P\rho_i\|P_i\|\,\|P_j\|
+\]
+up to remainders, because $\xi_i$ on the right has
+the opposite index from the transported variable.
+For $D$, use $L_1\K=\Div\beta_1-\tau_1\K$.
+The costs are $C\|D\|\,\|Y_1\|+P\sqrt w\|D\|^2$,
+again up to remainders. All are suppressed in
+\eqref{table}.
+\end{enumerate}
+
+Indeed each suppression is either a factor $\sqrt w$
+times a bound of class $\sord$, or at least one inverse
+power of $D_*$ multiplying a fixed coefficient of class
+$\sord$ included when choosing $D_*$. The numerical
+unsuppressed constants are independent of $C_0$. Choose
+$C_0$ first to absorb them, then $D_*$, then use
+\eqref{rem} and Young's inequality. This proves
+\eqref{eng}. This order of choices is valid because the
+dependence on derivatives of $W$ appears with $\sqrt w$
+or in elliptic or interpolation errors.
+
+Integrate over rectangles in the existing portion with
+one vertex at $(0,0)$. The initial terms are of class
+$\sord$ by the initial transport estimates. We obtain
+\begin{equation}\label{fluxes}
+ \sup_{y_i}\int|\!|F|\!|^2\dd y_j\ \text{ of class }\sord
+           \quad\text{for each field of direction }i ,
+\end{equation}
+where $|\!|\cdot|\!|$ is now unweighted angular $L^2$
+and $j\ne i$. Each integral is taken over the available
+interval in the partial rectangle.
+
+\section{Recovery on individual sections and continuation}
+
+In the estimates below a uniform bound on sections means
+a bound independent of the endpoint $T$ of the existing
+portion. It is important to recover torsion and the
+angular metric without dividing the flux of $Z_i$ by
+the lapse.
+
+\subsection{Unweighted variables}
+
+At fixed $y_j$ repeat just the transport estimates for
+$P_i,T_i$, including $D$ when $i=1$. The source fields
+now needed, besides the ones being estimated, are
+$Y_i,P_j$ and also $D$ when $i=0$. Each such source
+is controlled in squared integral in $y_i$ by
+\eqref{fluxes}. More precisely, the interpolation
+remainders of these transport equations require only
+$\chi_i,\xi_i,\xi_j,t_i,\K$ and $\beta_i$ through their
+orders in \eqref{ell}, plus the indicated lower orders.
+They do not require $V_i$ or the top $Z_i$. For $D$ the
+only curvature in commuting $\Div\beta_1$ is at most
+$\nabla^{M-2}\K$. Thus the same absorption applies with
+$\mathscr N$ restricted to the relevant variables. On
+the right a factor of class $\sord$ times a squared
+source norm is harmless. Integrate along $y_i$ to obtain
+\begin{equation}\label{sup}
+       \sup_{u,z}(\|P_\bullet\|+\|T_\bullet\|+\|D\|)
+                   \ \text{ of class }\sord .
+\end{equation}
+In this step for $T_0$ retain the numerical coefficient
+of its own $h$-weighted norm as before. In particular
+the cost on this norm is $C$ times that norm squared, with a numerical $C$.
+
+By \eqref{ell}, \eqref{fluxes} and \eqref{sup},
+\[
+              \sup_{y_j}\int \|R_i\|^2\dd y_i
+                         \ \text{ is of class }\sord .
+\]
+Here too \eqref{ell} can use remainders restricted to
+the variables in its derivation. We have therefore
+bounded the angular covariant $H^M$ norms of torsion
+and $H^{M-1}$ norm of $\K$ uniformly, and controlled
+the $H^{M+1}$ norm of each shape in squared integral
+along its own direction.
+
+Next apply \eqref{mixed} along $j$ with up to $M-1$
+angular derivatives. At order $k$ the term with
+$\nabla^k\chi_i$ has coefficient bounded by $C|\chi_j|$.
+The remaining norms are bounded by a known coefficient
+of class $\sord$ times
+\[
+          1+\|\nabla^k\chi_j\|+
+                     \sum_{s<k}\|\nabla^s\chi_i\| .
+\]
+Here we include the already controlled angular norms
+of $\K$ and $\xi$. This follows by Leibniz and
+\eqref{comm}, assigning the low factor in each product
+to \eqref{boot}. For $j=0$ use the weight $W$ with
+numerical damping, increasing $C_0$ in this step if
+necessary. The already obtained flux and supremum
+bounds are unweighted as well by equivalence. Induction
+and integration in $y_j$ now give uniform bounds of
+class $\sord$ for the $H^{M-1}$ norms of both shapes.
+
+To recover ordinary coordinate derivatives one may use
+a fixed smooth reference connection $\nabla^\circ$ and
+the difference tensor $C=\nabla-\nabla^\circ$.
+In the $z$ direction,
+\[
+                \partial_z C=\gamma^{-1}\sg\nabla\chi_1 .
+\]
+This follows by the connection variation formula.
+In particular the coordinate bounds do not require an
+angular gauge choice at each section. For detail, the
+angular Sobolev embedding for the pointwise length of
+a tensor follows from the scalar Sobolev and Morrey
+inequalities and $|d|X||\le|\nabla X|$, with constants
+of class $\sord$ from uniform metric comparison.
+Iterate it for covariant derivatives using two extra
+derivatives in dimension two. We thus control in supremum
+covariant derivatives of $\chi_i$ through $M-3$ and of
+$\xi_i$ through $M-2$. To obtain $k$ reference derivatives
+of $\nabla\chi_1$ use at most $k-1$ reference derivatives
+of $C$, and $\nabla^\circ\gamma=C\sg\gamma$.
+Integration of the displayed identity inductively gives
+the bounds through $k=M-4$ for $C$, starting at the
+known long face. This recovers ordinary angular derivatives
+through $M-3$ for the screen and shapes and, in particular,
+through $M-4$ for all angular tensors required below.
+Use $d\log A=\xi_0+\xi_1$ and \eqref{t} to get
+ordinary derivatives of $A^{\pm1}$ and $w^{-1}b$ of
+class $\sord$. For the shift this uses integration in
+$z$ from zero.
+
+\subsection{Improving the low bounds}
+
+In \eqref{mixed} for $\chi_1$ the source independent of
+$\chi_1$ is of class $w\sord$ through $M-5$ ordinary
+angular derivatives. The rest is a linear operator of
+norm at most $C|\chi_0|_\gamma$ in the moving screen,
+along $L_0$, using the Lie transport of tensor slots.
+The norm variation has the same bound. Along each such
+line $\int |\chi_0|\du=o(L)$ by the estimates for $\Phi$.
+Upon angular differentiation, the shifts contribute
+$C|\partial_x b|$ in the highest order and lower
+derivatives with coefficients of class $\sord$.
+One can treat the extra derivative indices in a fixed
+reference metric and keep the original two tensor
+indices in $\gamma$. Integrating first at order zero,
+then successively in the number of derivatives, gives
+\[
+                    \chi_1\text{ of class }w\sord
+                     \quad\text{through order }M-5 .
+\]
+Equation \eqref{lapse} gives the same for $\ell_1$
+from $u=0$ and $\ell_0+L$ from $z=0$. Hence
+$\gamma-\gamma_*$ and $\log(A/A_*)$ have this bound
+by $z$ integration. Equation \eqref{mixed} for $\chi_0$
+gives the same for $\chi_0-K_*$, and
+$\partial_z\xi_0=\beta_1+\tau_1\xi_1$ gives the estimate
+for $\xi_0-(\xi_0)_*$ through order $M-6$. For $\xi_1$
+use the sum identity. This improves \eqref{boot}, since
+$M-6>14$ and $w\sord=o(\sqrt w)$.
+
+\subsection{Higher derivatives}
+
+For any fixed $L$ under the bootstrap one obtains finite
+bounds on all angular derivatives, without a smallness
+condition depending on the highest order. Here are the
+details to distinguish continuation from uniform growth
+estimates. Having obtained angular control through
+$M-4$, repeat the estimate at order $M+1$, using the
+already available low bounds for products. In this
+fixed-data calculation $a$ has a positive lower bound
+on the rectangle. The same integrations by parts and
+elliptic inequalities hold with all constants allowed
+to depend on $L$ and the chosen order. After integration
+in angle all highest costs are at most a finite constant
+times one plus the sum of the section energies. Use
+instead the common damping $\exp(-C_L(u+z))$ with
+constant $C_L$ larger than that finite constant. It has
+no angular derivatives. Integrating over rectangles
+and using the preceding transport recovery gives the
+next-order bounds, independent of the partial endpoint.
+Iterate. For the estimates as $L\to\infty$ at each
+\emph{fixed} order use \eqref{eng} at that order for
+sufficiently large $L$, with the enlarged low bounds
+just recovered at the preceding order. The low fields
+$\chi_1,b,\ell_1,\ell_0+L$ have the required smallness
+there by the same improvement. The counting inequality
+for products continues to hold with low order $M-6$
+at the next stage.
+
+For clarity, ordinary longitudinal derivatives can be
+obtained without exchanging an angular derivative for
+an inverse lapse. First suppose all derivatives with
+at most $k-1$ ordinary longitudinal derivatives are
+controlled at every angular order, $k\ge1$.
+Use
+\[
+ \partial_z\gamma=2\chi_1,\quad
+ \partial_u\gamma=2\chi_0-\lf_b\gamma,\quad
+ \partial_z\log A=\ell_1,\quad
+ \partial_u\log A=\ell_0+L-b\cdot d\log A .
+\]
+These give the order $k$ derivatives of screen and
+lapse. For torsion use \eqref{tors} in the direction
+available and $d\log A=\xi_0+\xi_1$ for the other
+component. For $b$ use \eqref{t} for derivatives with
+at least one $z$, and integrate its $k$ pure $u$
+derivatives from $z=0$ using the just recovered bounds.
+For each $\chi_i$ derivatives including a $y_j$
+derivative follow from \eqref{mixed}. To avoid using
+a pure unknown derivative when expanding
+$\partial_u\chi_1$, note that at this step this costs
+only $k-1$ longitudinal derivatives on the right,
+including the angular transport term. For the pure
+$\partial_{y_i}^k\chi_i$, differentiate the same equation
+$k$ times in $y_i$ and transport along $j$. All needed
+derivatives of $\chi_j$ have just been obtained.
+The only new unknown has coefficient linear in $\chi_j$,
+as in the low-order argument. Angular differentiation
+works by induction as there. The data come from the
+initial faces. Finally use \eqref{lapse} with the same
+procedure for $\ell_i$. In $L_0\ell_1$ the transport
+commutators only require lower longitudinal derivatives
+of $\ell_1$ when commuting pure $z$ derivatives.
+All $z$-containing derivatives of the screen, and
+the corresponding differences of angular tensors from
+their values at $z=0$ obtained by integration, retain
+the factor $w$. Differentiating $\ee^{-Lu}$ costs only
+powers of $L$. This proves the claims at every finite
+order.
+
+\subsection{Existence on the rectangle}
+
+Apply smooth local characteristic existence at the corner
+and use the last-slice argument of \cite[Section 6]{Luk}
+in the double-null gauge. The choices of initial lapse
+in \eqref{g} follow from increasing reparametrizations
+of the two initial affine families with prescribed
+corner product of scales, followed by the corresponding
+optical equations. They need not extend as separated
+changes of variables through the rectangle. At any
+finite $L$ the smooth positive lower bounds for the lapse
+and screen, and bounds for all derivatives above, meet
+the continuation requirements. More explicitly, if the
+supremum of times $u+z$ reached under \eqref{boot} were
+short of the rectangle, the fields have smooth limits
+on the last slice and satisfy the vacuum constraints
+there. The slice is spacelike. Near its ends on initial
+characteristics use the smooth neighbourhood of the
+initial hypersurfaces from the fixed-data characteristic
+theorem. In the remaining part use local smooth Cauchy
+continuation and solve for the two optical functions and
+angular transport to continue these coordinates. Uniqueness
+identifies the overlapping pieces, and compactness gives
+a common increase of time. At a corner of the rectangle
+where both upper sides meet one may first extend the free
+data slightly past their parameters for this fixed $L$,
+or work with one-sided smooth limits. The strict bootstrap
+improvement prevents exit from the estimates.
+This proves Theorem~\ref{long}.\hfill$\square$
+
+\section{Transmission through the long front}
+
+We first record the homogeneous propagator more explicitly.
+Tracing \eqref{prop} in the moving metric gives
+\[
+          (\tr_{\gamma_*} X)'=-\kappa_*\tr_{\gamma_*}X .
+\]
+If the trace is initially zero then
+$(|X|^2_{\gamma_*})'=-\kappa_*|X|^2_{\gamma_*}$, giving
+\eqref{gain}. For general input the coefficient norm and
+the metric change cost at most $C|K_*|_{\gamma_*}$.
+Thus the propagator between any two parameters has norm
+of class $\sord$ in either direction by \eqref{length}.
+All fixed derivatives have these bounds by variation of
+constants, differentiating in the labels and integrating
+with this same propagator. This argument permits a
+different large shape at each pole of the angular surface.
+
+Let $X_k$ be the maximum of the ordinary $C^k$ norms of
+the differences in $\gamma,\log A,b,\chi_i,\xi_i,\ell_i$
+on the rectangle. Use both parameters and the angular
+variables in these norms. They are of class $\sord$ by
+Theorem~\ref{long} at each fixed order. A bound
+$P(d_0+w X_{k+C})$ below allows constants $P$ of class
+$\sord$ depending on the order, and a fixed finite
+order loss $C$. We can enlarge $C$ in a finite chain
+of estimates. The crucial point is the small coefficient
+on the \emph{unimproved} higher difference.
+
+In the equation for $\chi_1$, move the shift Lie
+derivative to the right. Write
+\[
+     \partial_u\chi_1=\mathcal B_*\chi_1+F,\qquad
+                 \mathcal B_* X=\text{right side of \eqref{prop}} .
+\]
+The operator $\mathcal B_*$ is common to both solutions.
+The coefficient difference from $\mathcal B_*$ is
+of class $w\sord$ by $z$ integration of \eqref{mixed}
+and \eqref{vars}. The coefficient difference between
+the two solutions is at most $P X_k$ in $C^k$ and multiplies
+a field $\chi_1$ of class $w\sord$. All other terms
+have a factor $a$ or $b$, including the angular transport.
+If the difference lands on the shift it multiplies
+$\chi_1$ or an angular derivative thereof. Consequently
+\[
+          \|\Delta F\|_{C^k}\le P w X_{k+2}.
+\]
+By the propagator formula, including its derivatives,
+\begin{equation}\label{trade}
+  \|\Delta\chi_1-\ts(u)\Delta\chi_1(0,z,\cdot)\|_{C^k}
+                                      \le P w X_{k+2}.
+\end{equation}
+In particular $\|\Delta\chi_1\|_{C^k}\le P(d_0+w X_{k+2})$.
+
+We give the sequence of substitutions to avoid an
+implicit derivative estimate. Integrate $\partial_z\gamma$
+for the same bound on $\Delta\gamma$. In \eqref{mixed}
+for $\partial_z\chi_0$ all differences either multiply
+$a$ or $\chi_1$, include the factor $w\ee^{-Lu}$ from
+$a$, or are the newly estimated $\Delta\chi_1$.
+The same holds for $\partial_z\ell_0$ and for
+$\partial_u\ell_1$ by \eqref{lapse}, with the shift
+term of the latter treated as for $\chi_1$. There is
+no difference of $\ell_1$ on $u=0$. Thus these three
+differences have bounds $P(d_0+wX_{k+C})$ at each
+order after integration. Integrate $\partial_z\log A$
+and use $\partial_z\xi_0=\beta_1+\tau_1\xi_1$, where
+the differentiated shape uses the bound for
+$\Delta\chi_1$ one order higher. Then use the sum
+identity for $\xi_1$. Finally $\partial_z b$ gives
+$\|\Delta b\|_{C^k}\le P w X_k$ directly by the product
+rule. These integrations preserve the stated derivative
+count: tangential derivatives pass under the integral,
+and derivatives in the integration variable either
+differentiate the integrand at the upper end or are
+absent. Hence, for instance with a loss of eight,
+\[
+                 X_k\le P_k(d_0+w X_{k+8}).
+\]
+Iterate a fixed $N>\beta/\alpha$ times at the desired
+order. Since $X_{k+8N}$ is of class $\sord$, this gives
+$X_k$ of class $d_0\sord$. Inserting it into
+\eqref{trade} and the shift equation proves
+Theorem~\ref{signal}.\hfill$\square$
+
+\subsection{Free pulses}
+
+For a useful explicit class of data let $S(x)$ be a
+smooth trace-free symmetric covariant tensor relative
+to the corner metric $\gamma_c$, of class $\sord$ with
+all fixed derivatives. Choose a smooth scalar function
+$\psi$ supported inside $0<z<1$. The short-face
+conformal change can be chosen so that
+\begin{align}
+ \Delta\chi_1(0,z,x)&=d_0\psi'(z)S(x)+ w d_0\sord ,
+                                                        \label{short}\\
+ \Delta\chi_1(u,z,x)&=d_0\psi'(z)\ts(u,x)S(x)+w d_0\sord .
+                                                        \label{output}
+\end{align}
+To see this, write the original short-face metric as
+$r^2\bar\gamma$ where $\det\bar\gamma=\det\gamma_c$,
+$r(0)=1$. Let $S_z$ be the trace-free part of $S$ for
+$\bar\gamma(z)$ and use
+\[
+        \bar\gamma^{\rm new}
+          =\bar\gamma\exp(2d_0\psi\,\bar\gamma^{-1}S_z).
+\]
+This is positive symmetric of the same determinant.
+The difference is $2d_0\psi S+w d_0\sord$ at every
+fixed order since $\bar\gamma-\gamma_c$ is of class
+$w\sord$ and $d_0<w$. The area factor solves
+\[
+     r''=\ell_1 r'
+        -\tfrac18\tr((\bar\gamma^{-1}\partial_z\bar\gamma)^2)r .
+\]
+Use the same corner conditions and the same $\ell_1$.
+The coefficient variation is of class $w d_0\sord$,
+so both $r$ and $r'$ change by that amount with all
+fixed derivatives by this scalar equation. Positivity
+persists and \eqref{short} follows. Equation~\eqref{output}
+now follows from Theorem~\ref{signal}. The change is
+identically zero near the corner, and can be supported
+in a prescribed angular disk. We do not prescribe that
+the new area factor returns exactly to its old value
+after the pulse.
+
+\section{Local version and limitations}
+
+The two theorems hold also on an interior angular disk
+with a surrounding margin. For instance use a closed
+coordinate disk and a slightly larger one on which the
+hypotheses hold with the same parameter ranges. One may
+take a margin $m_L$ with $m_L^{-1}$ of class $\sord$,
+and use coordinate charts with bounds of that class
+for changes of coordinates through each fixed order.
+Here are the localization details.
+
+On an auxiliary flat coordinate torus extend the two
+initial screens, lapses and corner torsion by evaluating
+their \emph{component arrays} at a smooth map into
+the larger disk which is the identity on an intermediate
+disk. It can be chosen constant outside a slightly larger
+intermediate disk by multiplying the centred radial vector
+by a cutoff. Its derivatives are bounded by fixed powers
+of the reciprocal margin. This is an extension of the
+free data, without pulling back the metric by a possibly
+singular map. Both Raychaudhuri equations are pointwise
+in the angular label and hold exactly. Corner conditions
+agree on both extended faces. Existence near the initial
+faces on the torus follows from \cite[Theorem 5.3]{CCTW}.
+Use the same smooth continuation argument on compact
+angular sections.
+
+The resulting solution agrees with the required
+characteristic solution in the interior domain of dependence.
+Indeed on every future causal curve $u,z$ are nondecreasing
+and
+\[
+       |\dd x-b\du|_\gamma^2\le 2a\du\dd z .
+\]
+The total coordinate angular displacement is of class
+$\sqrt w\,\sord$ by Cauchy--Schwarz, uniformly even near
+the upper edges. This is smaller than the margin.
+Uniqueness in this region and causal dependence follow
+from characteristic uniqueness, or local uniqueness in
+wave gauges on successive compact pieces.
+
+The direction of the information is important. The
+long-face assumptions involve the full angular jets of
+a \emph{single} characteristic surface, with upper
+bounds in a specified generator parametrization. They
+do not assert that a large initial inward sphere evolves
+without cuts all the way to the required observers. Nor
+do they follow from a minimum conjugate depth or from
+a large frequency at just one point. The passage from
+initial data and the interpretation of the transmitted
+field in terms of a positive measure of observers require
+separate arguments.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Luk} J.~Luk, \emph{On the local existence for the
+characteristic initial value problem in general relativity},
+\href{https://arxiv.org/abs/1107.0898}{arXiv:1107.0898}.
+\bibitem{CCTW} A.~Cabet, P.~T.~Chru\'sciel and R.~Tagne Wafo,
+\emph{On the characteristic initial value problem for nonlinear
+symmetric hyperbolic systems, including Einstein equations},
+\href{https://arxiv.org/abs/1406.3009}{arXiv:1406.3009}.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026), in particular
+equations (5.3)--(5.7) and Section 5.2,
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\end{thebibliography}
+\end{document}
