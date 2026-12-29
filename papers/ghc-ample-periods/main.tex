@@ -1,0 +1,1150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={High degree ample divisors and the ambient Lefschetz obstruction},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Ample divisors and the Lefschetz obstruction}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Fh}{\mathrm F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\degr}{\operatorname{deg}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\At}{\operatorname{At}}
+\newcommand{\amb}{\mathrm{amb}}
+\newcommand{\PD}{\operatorname{PD}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}High degree ample divisors and the\\[3pt]ambient Lefschetz obstruction}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+\begin{abstract}
+We give bounds for support modulo ambient cohomology on
+high degree ample divisors of arbitrary smooth complex
+projective varieties. A bound of order $d^{m-b+2}$ on the
+codimension of a period locus suffices for coniveau $b$
+modulo ambient in dimension $m$. In the range of Otwinowska's
+asymptotic theorem we give the leading degree estimate under
+a linear size hypothesis, using duality for a twisted Koszul
+complex. For vanishing cohomology the Lefschetz standard
+conjecture on the ambient variety removes the ambient term.
+Conversely, the universal assertion that one can remove this
+term, even for the vanishing projections of smooth
+middle-dimensional subvarieties on very general divisors
+through them, implies the Lefschetz standard conjecture.
+\end{abstract}
+
+\section{The relative and absolute questions}\label{s:main}
+
+Let $Y$ be a connected smooth complex projective variety of
+dimension $p=m+1$, $m\ge2$. Let $H$ be an ample line bundle,
+$B$ any fixed line bundle, and
+\[
+    D=dH+B,\qquad X=X_F=(F=0),\qquad i:X\hookrightarrow Y
+\]
+a smooth divisor of class $D$, using additive notation. Write
+$A(P)=H^0(Y,P)$ and $M(P)=H^0(Y,K_Y+P)$ for a line bundle $P$.
+Take $d$ sufficiently large. We use rational singular cohomology
+and its complexification. Write
+\[
+  U=i^*\HH^m(Y),\qquad V=\ker(i_*:\HH^m(X)\to\HH^{m+2}(Y)),
+       \qquad \HH^m(X)=U\perp V .
+\]
+The decomposition follows from hard Lefschetz and the projection
+formula. The summands form subvariations as $F$ varies, with $U$
+constant. The projection to $V$ is denoted by a subscript $\van$.
+
+Take $\gamma\in\HH^m(X,\C)$, $1\le c\le\lfloor m/2\rfloor$,
+and a reduced irreducible analytic germ at $F$ of codimension
+$\rho$ in $A(D)$ on which the flat continuation of $\gamma$
+lies in the decreasing filtration $\Fh^c$. Any component
+of the filtration locus is allowed. Write $\NN^b$ for
+geometric coniveau, i.e.\ the classes supported in codimension
+at least $b$, and $M^b$ for the largest rational sub-Hodge
+structure with both indices at least $b$. On complex cohomology
+we use the complexification of these rational spaces.
+
+\begin{thm}[Support modulo ambient]\label{t:relative}
+There exist $\epsilon>0$ and $d_0$ depending only on $Y,H,B$
+such that for $d\ge d_0$ and $1\le b\le\lceil m/2\rceil$,
+\begin{equation}\label{e:main}
+       \rho\le\epsilon d^{m-b+2}
+         \quad\Longrightarrow\quad
+       \gamma\in U_{\C}+\NN^b\HH^m(X,\C).
+\end{equation}
+If $m=2n\ge4$ and $\gamma$ is a rational $(n,n)$ class,
+$\rho\le\epsilon d^{n+3}$ implies it is algebraic modulo $U$.
+If $m=2n+1$ and $\rho\le\epsilon d^{n+2}$, then
+$\gamma\in U_{\C}$.
+\end{thm}
+
+\begin{thm}[Degree estimate]\label{t:sharp}
+Given $\eta>0$ there is a constant $C=C(Y,H,B,\eta)$
+such that if $\gamma_{\van}\ne0$, $L\ge1$ and
+\[
+           \rho\le L\,d^c/c!,\qquad d\ge C L ,
+\]
+then $m=2c$ and $\gamma_{\van}$ belongs to the span of the
+vanishing projections of the component classes of a reduced
+pure $c$-fold in $X$ of $H$-degree at most $(1+\eta)L$.
+The coefficients may be rational for rational $\gamma$.
+\end{thm}
+
+Otwinowska \cite[Theorem 1 and Section 0.3.4]{Otw} proves
+the degree estimate under a higher power size hypothesis
+for very ample polarizations, and discusses a linear size
+condition. We use her higher period ideals. We extend the
+finite-rank method for projective space \cite{Rank} to the
+canonical module with fixed twists. The coordinate ring need
+not be Cohen--Macaulay. The support argument allows a singular
+base locus, without a bound on the degrees of generators of
+its radical. The degree conclusion is about the specified
+vector in vanishing cohomology. In a general ambient variety,
+algebraicity of a cycle does not by itself imply algebraicity
+of its vanishing projection.
+
+\begin{thm}[Removing the ambient term]\label{t:remove}
+For a fixed $Y,D$ as in Theorem~\ref{t:relative}, suppose
+that the inverse to cup product by $D$ from $\HH^{m+2}(Y)$
+to $\HH^m(Y)$ is induced by an algebraic correspondence.
+Then \eqref{e:main} implies $\gamma_{\van}\in\NN^b$.
+In the even-dimensional algebraicity assertion it implies
+algebraicity of $\gamma_{\van}$. Universally over $\C$ the
+following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The Lefschetz standard conjecture for all smooth
+projective varieties.
+\item For every $Y,H$ with $H$ very ample and $m=2n\ge4$
+there are $\epsilon>0,d_0$ such that, for $B=0$ and $d\ge d_0$,
+every rational $(n,n)$ class in $V$ with a germ as above for
+$c=n$ of codimension $\rho\le\epsilon d^{n+3}$ is algebraic.
+\item For each $Y,H$ as in (ii) and every smooth connected
+$n$-fold $Z\subset Y$, for arbitrarily large $d$ and very
+general smooth $X\in|dH|$ containing $Z$, the class
+$[Z]_{X,\van}$ is algebraic.
+\end{enumerate}
+\end{thm}
+
+In (iii) the class is a single canonical projection:
+\[
+       [Z]_{X,\van}=[Z]_X-\frac{1}{d}i^*\beta,\qquad
+              H\cup\beta=[Z]_Y .
+\]
+Hard Lefschetz defines $\beta$ uniquely. The test in (iii)
+does not ask for arbitrary Hodge classes or any reconstruction
+of a chosen cycle. It concerns the loss of algebraicity under
+one orthogonal projection. The proof of necessity will also
+give a pointwise equivalence for each fixed $Y,H,Z$.
+
+In the corrected generalized Hodge conjecture one asks for
+$\NN^b=M^b$. The rational vectors of $\Fh^b$ alone need not
+form a Hodge structure \cite{Groth}. For a rational $\gamma\in M^b$,
+if $M^b\HH^m(Y)=\NN^b\HH^m(Y)$, the conclusion in
+\eqref{e:main} already gives $\gamma\in\NN^b$ without a
+standard conjecture assumption. Indeed the ambient remainder
+then belongs to $i^*M^b\HH^m(Y)$ by the Hodge splitting,
+and pullback preserves coniveau \cite{AK}. These results give
+no uniform upper bound on $\rho$ of the required size for
+arbitrary vectors.
+
+\section{From a system of divisors to a support}\label{s:fixed}
+
+Until Section~\ref{s:change} let $H$ be very ample and use it
+to embed $Y\subset\PP^q$ with polynomial ring $S$. The notation
+$P-aH$ is also used for negative $a$. For $1\le a\le d/2$
+let $E$ be any subspace of $A(aH)$ and put
+\[
+                 Z=X_F\cap V_Y(E),\qquad
+                 \mathcal A=F+E A(D-aH).
+\]
+All statements in this section hold for $d$ larger than a
+constant independent of $a,E$ and $F$. One may replace $\gamma$
+by its vanishing projection throughout: the ambient component
+has a constant Hodge filtration.
+
+\begin{prop}\label{p:fixed}
+The transport of $\gamma$ stays in $\Fh^c$ locally on
+$\mathcal A$ if and only if $\gamma$ is supported on $Z$ modulo
+$U$. Support here means membership in the kernel of restriction
+to $X_F\setminus Z$ after subtracting an ambient class.
+\end{prop}
+
+\begin{proof}
+On the smooth part of the affine system any invariant vector
+comes, modulo the ambient space, from the indicated support.
+Indeed form the incidence over the whole system. Away from
+$V_Y(E)$ it is a Zariski locally trivial affine bundle over
+$Y\setminus V_Y(E)$ by evaluation, since $D-aH$ is globally
+generated. The union of this open with the smooth family is
+smooth. Lift an invariant vector to a smooth projective
+compactification by the global invariant cycle theorem
+\cite{Deligne}. Restricted to the affine bundle the lift lies
+in weight at most $m$, so under the pullback isomorphism
+comes from $\HH^m(Y)$ by the description of the lowest weight
+of a smooth open. Restrict further to $X_F\setminus Z$.
+Conversely every class from $\HH_m(Z)$ is invariant by local
+topological triviality and the fixed inclusions of $Z$. This
+homology gives the full support image by duality. Ambient
+classes are also invariant, and the fixed part carries a
+constant Hodge structure \cite{Deligne}. This proves the
+direction from support to persistence.
+
+To show that persistence forces invariance, take any smooth
+member $G$ of $\mathcal A$ and $0\ne h\in E$. Consider the
+closure of the image of $Y$ by
+\[
+                    [G:h\,|D-aH|],
+\]
+using a basis of sections for the second block. This is
+irreducible and nondegenerate. Indeed $D-aH$ is very ample,
+$G=0$ is irreducible by smoothness and connectedness of an
+ample divisor, and $G$ is not divisible by $h$. Off the
+cone vertex the image closure is the graph $G=z h$ in the
+total space of $D-aH$. The graph over $h\ne0$ is dense by
+dimension. A singularity off the vertex requires
+$G=h=0$, $\dd G=z\,\dd h$. On the reduced dependence locus
+write $\dd h=\lambda\,\dd G$ regularly using smoothness.
+The section $\lambda$ of $aH-D$ vanishes on all
+positive-dimensional components by negativity, so only
+finitely many points can give a singularity, with $z$ unique.
+The hyperplanes missing the vertex cut the family
+$G+h A(D-aH)$ isomorphically, including over the base.
+
+By \cite[Theorem 3.1 and Corollary 3.7]{DGF} the moving
+part for this subsystem is irreducible if nonzero. This is
+valid after complexification: standard vanishing cycles in a
+single orbit up to sign span the moving part, and by
+Picard--Lefschetz a submodule pairing with one contains the
+orbit. Restricting to hyperplanes avoiding the vertex preserves
+the monodromy image by surjectivity on fundamental groups of
+a dense Zariski open in a smooth base.
+
+The moving part here is detected without computing its
+infinitesimal periods. By the first paragraph the fixed
+part is contained in the sum of ambient classes and classes
+supported on $X_G\cap V_Y(h)$. The latter support is proper.
+Its image is in $\NN^1$, with both Hodge indices positive,
+by resolution and strictness of weights \cite{DeligneIII}.
+On the other hand $h^{m,0}(X_G)$ goes to infinity by
+adjunction, since it is at least
+$h^0(Y,K_Y+D)-h^0(Y,K_Y)$. Hence for large $d$ the moving
+part has a nonzero $(m,0)$ piece and by conjugation a nonzero
+$(0,m)$ piece. It cannot be contained in $\Fh^c$.
+
+The persistence assumption continues to the universal cover
+of the smooth locus of $\mathcal A$. Any difference between
+a transported vector and its translate in the subsystem is
+in the moving part. If nonzero its translates would span that
+part inside $\Fh^c$. Thus all loops in these subsystems fix
+the transported class. These suffice since meridians of the
+discriminant, with arbitrary paths to them, generate the
+fundamental group in the affine system. This follows by making
+a bounding disc transverse to a stratification. At a smooth
+point of its hypersurface part some product $hQ$ is transverse
+since the products span the directions. A small circle in that
+line about the point is in a subsystem through a nearby
+smooth $G$. This proves invariance and finishes the proof.
+For $E=0$ the assertion is immediate.
+\end{proof}
+
+\section{A uniform number of pole orders}\label{s:poles}
+
+Use a tube $\Gamma$ in $Y\setminus X_F$ of a cycle dual to
+$\gamma$. Write
+\[
+  \Phi_j(\omega)=\int_\Gamma \omega/F^{c+1+j},
+       \qquad \omega\in M((c+1+j)D),\quad j\ge-1 ,
+\]
+and for any line bundle $P$ put
+\[
+   I_j(P)=\{g\in A(P):\Phi_j(g\omega)=0\quad
+            \forall\omega\in M((c+1+j)D-P)\}.
+\]
+These extend the notation of \cite[Sections 1--2]{Otw}.
+Multiplication by $F$ gives $I_j(P)\subset I_{j-1}(P)$.
+
+\begin{lem}\label{l:residue}
+For $d$ sufficiently large the filtration equations on the
+vanishing part are $\Phi_{-1}=0$. When $m=2c$, the functional
+$\Phi_0$ determines any vanishing $(c,c)$ class. For a
+constant numerator, differentiation along $P\in A(D)$ gives
+$-(c+1+j)\Phi_{j+1}(P\omega)$.
+\end{lem}
+
+\begin{proof}
+For $k=c,c+1$ the residues of $M(kD)/F^k$ span
+$\Fh^{p-k} V_{\C}$ by the high degree residue theorem
+\cite{Griffiths,Otw}. To recall the argument with the fixed
+twist, put $s=p-k+1$. The truncation in degrees at least
+$s$ of the logarithmic de Rham complex for the smooth divisor
+is quasi-isomorphic to the complex in those degrees with
+term $\Omega_Y^l((l-s+1)X)$ in degree $l$. Locally a form
+of pole $e$ whose derivative is logarithmic has its top
+coefficient divisible by $\dd z$ modulo $z$, for a coordinate
+$z$ cutting the divisor. Indeed the putative pole of order
+$e+1$ in the derivative is zero. For $e\ge2$ subtract the
+derivative of a form of pole $e-1$ in the preceding degree
+by integrating that top term in $z$. This is allowed by the
+pole bounds. At $e=1$ the form is logarithmic. This proves
+acyclicity of the quotient. By Serre vanishing the indicated
+positive twists have no higher cohomology for large $d$, so
+the filtration step in degree $p$ is supplied by its top
+forms. The residue sequence is strict and maps onto $V(-1)$
+\cite{Deligne}. This gives the asserted span.
+Use orthogonality of the filtration and nondegeneracy on
+type $(c,c)$. The differentiation follows with a locally
+fixed tube, as in \cite[Section 1.2.2]{Otw}.
+\end{proof}
+
+\begin{lem}[A base point free system for reduction]\label{l:at}
+There is a fixed $s>0$ with the following property. For every
+$d,F$ as above there is a base point free linear system
+$\mathcal J\subset A(D+sH)$ contained in $I_0(D+sH)$. For
+$P\in\mathcal J$ and $l\ge1$, pole reduction has the form
+\begin{equation}\label{e:red}
+   l\int_\Gamma \frac{P\omega}{F^{l+1}}
+        =\int_\Gamma\frac{\partial\omega}{F^l},
+   \qquad \omega\in M(lD-sH),
+\end{equation}
+where the first-order operator $\partial$ on the numerator
+lowers divisibility by a section $h$ by at most one power.
+\end{lem}
+
+\begin{proof}
+Use the sheaf of first-order differential operators on a line
+bundle with symbol a vector field, with its exact sequence
+$0\to\cO_Y\to\At(H)\to T_Y\to0$, and similarly for $B$.
+Twist their fiber product over $T_Y$ by $sH$, with $s$ large
+enough for global generation. A section induces a twisted
+operator on $D$ acting in local frames by $\xi+b$, where
+$\xi$ is the common symbol and $b$ the sum of $d$ times
+the scalar part for $H$ and that for $B$. Take for $P$ its
+value on $F$. These values have no common zero since $F$
+has a simple zero on $X_F$ and the scalar parts are arbitrary
+at a point. In local frames we have
+\[
+ \dd\left(\frac{\iota_\xi\omega}{F^l}\right)
+   =\frac{\mathcal L_\xi\omega+l b\,\omega}{F^l}
+        -l\frac{P\omega}{F^{l+1}} .
+\]
+The contracted form on the left is global, so the first
+numerator on the right glues to a section of $M(lD)$.
+This defines the required operator for the chosen lift of
+$P$. Its order gives the divisibility assertion. Integrating
+proves \eqref{e:red}. For $l=c$ use
+Lemma~\ref{l:residue} to get the containment.
+\end{proof}
+
+Here and below a useful elementary Koszul observation is that
+if $p+1$ sections $f_i$ of ample line bundles $D_i$ have no
+common zero and $Q-\sum_i D_i$ is ample, then
+\begin{equation}\label{e:span}
+                  M(Q)=\sum_i f_i M(Q-D_i).
+\end{equation}
+Indeed all terms of the exact Koszul complex twisted by $K_Y+Q$
+are acyclic for higher cohomology by Kodaira vanishing.
+
+\begin{prop}[Finite test]\label{p:finite}
+For $1\le a\le d/2$ put $K=4(p+1)$. For $d$ sufficiently
+large the support condition of Proposition~\ref{p:fixed} is
+equivalent to
+\[
+                    E^k\subset I_{k-1}(kaH)\qquad
+                         (1\le k\le K).
+\]
+In particular $E=I_{K-1}(aH)$ furnishes a support modulo $U$.
+\end{prop}
+
+\begin{proof}
+For each fixed $1\le k\le K$ we have
+\[
+     A(D-aH)^k M(cD)=M((c+k)D-kaH)
+\]
+for large $d$, uniformly in $a$. To see this, choose a fixed
+$u$ for which $B+uH$ and $K_Y+cB+uH$ are generated by global
+sections. Take products of $k$ sections of the first and one of
+the second. These generate the tensor product as a sheaf.
+After twisting by $[k(d-a-u)+cd-u]H$ all sections are
+spanned by these products times restrictions of homogeneous
+polynomials by Serre vanishing on the fixed kernel of
+evaluation and on the ideal sheaf of $Y$. Split the polynomials
+into the prescribed degrees. Thus the displayed conditions
+are precisely vanishing of the first $K$ derivatives along the
+affine system, proving necessity.
+
+For $k>K$ suppose that the assertions hold through $k-1$.
+Take $h\in E$ and put $Q=(c+k)D-kaH$. Then $Q-(p+1)(D+sH)$
+is ample uniformly for all such $k$. Indeed, enlarge $u$ if
+needed so that $B+uH$ is ample. The difference is the sum of
+$(c+k-p-1)(B+uH)$ and
+\[
+                   [(c+k-p-1)(d-u)-ka-(p+1)s]H.
+\]
+The bracket is positive already at $k=4(p+1)$ for large $d$
+and increasing thereafter. Apply \eqref{e:span} to $p+1$
+general members of $\mathcal J$. Reduction \eqref{e:red}
+annihilates $\Phi_{k-1}(h^k M(Q))$ since at least $k-1$
+factors of $h$ survive. Polarization proves the next
+assertion. Thus every derivative vanishes, proving sufficiency
+by analyticity and Proposition~\ref{p:fixed}. The last
+statement follows from nesting of the kernels.
+\end{proof}
+
+\section{Support in controlled dimension}\label{s:control}
+
+Fix $0<\tau\le1/2$ and take $a=\lfloor\tau d\rfloor$. We use
+$F$ also for a general point of the germ and $T\subset A(D)$
+for the actual tangent there. In particular $\codim T=\rho$.
+Use the integer $K$ of Proposition~\ref{p:finite}.
+
+\begin{lem}\label{l:rank}
+The inverse image $E'$ of $I_{K-1}(aH)$ in $S_a$ has
+codimension at most $C_1\rho$, where $C_1$ depends on
+$Y,H,B,\tau$.
+\end{lem}
+
+\begin{proof}
+Choose fixed finite systems of sections $b_i$ generating
+$B+uH$ and $\omega_l$ generating $K_Y+cB+uH$. Put
+\[
+  d'=d-u,\quad N=(c+1)d-2u,\qquad
+  T'=\{P\in S_{d'}: b_i P\in T\ \text{for all }i\}.
+\]
+The codimension of $T'$ is at most the number of $b_i$ times
+$\rho$. For each word $l,i_0,\ldots,i_{K-1}$, set
+\[
+ \phi_j(P)=\Phi_j(\omega_l b_{i_0}\cdots b_{i_j}P),
+     \qquad P\in S_{L_j},\qquad L_j=N+jd',
+     \quad 0\le j<K.
+\]
+Extend by zero in other degrees. Write $W_j=(\Ann\phi_j)_a$,
+where $g$ annihilates $\phi_j$ if $\phi_j(gP)=0$ for all
+polynomials $P$. The first derivative gives
+$T'\subset(\Ann\phi_0)_{d'}$, since
+$N-d'=cd-u$. Moreover
+\[
+                     T' W_{j-1} W_{j-1}\subset\Ann\phi_j
+                                \quad (1\le j<K).
+\]
+Indeed work where all the finitely many kernel dimensions are
+locally constant. Extend $g\in W_{j-1}$ to a section and
+differentiate $\phi_{j-1}(gR)=0$ in direction $b_{i_j}P$
+with $P\in T'$. Take the fixed $R$ divisible by a second
+element of $W_{j-1}$ at the point. This kills the derivative
+of $g$ and gives the assertion. In particular we need no
+identification between the actual tangent and the tangent
+of a possibly nonreduced scheme.
+
+For completeness, let $s_i=\dim S_i$ and let
+$h_j(e)=\codim_{S_e}(\Ann\phi_j)_e$. Symmetry of the two
+slots gives $h_j(e)=h_j(L_j-e)$. In the product of spaces
+of forms the fraction of missing dimensions is bounded by
+the sum of the corresponding fractions for the factors
+\cite[Lemma 3.1]{Rank}. To see this, count leading monomials
+and take a uniform monomial of the total degree $l$.
+Permute its letters uniformly and split into prescribed
+blocks. The monomial in a block of length $e$ is uniform
+by the identity
+\[
+       \sum_{|\alpha|=l}\prod_i\binom{\alpha_i}{\beta_i}
+                   =\binom{l+q}{l-e}\qquad(|\beta|=e),
+\]
+obtained by extracting the coefficient of $z^{l-e}$ in
+$(1-z)^{-e-q-1}$ for $q+1$ variables. Use a union bound
+on missed leading monomials.
+
+Applying this bound in degree $L_j-a$ with a full remaining
+factor gives
+\[
+ \frac{h_0(a)}{s_{N-a}}\le\frac{\codim T'}{s_{d'}},\qquad
+ \frac{h_j(a)}{s_{L_j-a}}\le\frac{\codim T'}{s_{d'}}
+                                   +\frac{2h_{j-1}(a)}{s_a}.
+\]
+Indeed $d'+a\le N$ and $3a\le N$. The ratios of all the
+dimensions here are bounded for the bounded number of steps.
+The bounds therefore give $h_{K-1}(a)=O(\rho)$ for each
+word. Finally $E'$ is the intersection of the corresponding
+$W_{K-1}$. The fixed products of the $\omega_l$ and $K$ of
+the $b_i$ generate their line bundle. Twisting by
+$(L_{K-1}-a)H$ gives surjectivity on sections using polynomials
+in $S_{L_{K-1}-a}$ for large $d$, as in the proof of
+Proposition~\ref{p:finite}. There are boundedly many words.
+\end{proof}
+
+Write $Y_0=V_Y(E')$. The estimate just proved implies, for
+$0\le t\le m$ and $\epsilon$ sufficiently small, that
+\begin{equation}\label{e:coarse}
+  \rho\le\epsilon d^{t+1}\quad\Longrightarrow\quad
+  \dim Y_0\le t,\qquad
+  \deg_H (Y_0)_{(t)}=O(\rho/d^t).
+\end{equation}
+Here the last term concerns the reduced union of its
+components of dimension $t$. Indeed a projective set of
+dimension at least $t+1$ has Hilbert function at $a$ at
+least $\binom{a+t+1}{t+1}$ by linear projection. For a pure
+$t$-fold of degree $\delta$, general linear projection to
+$\PP^{t+1}$ gives a hypersurface of the same degree, so the
+Hilbert function at $a$ is at least
+$\sum_{j=0}^{\min(\delta,a+1)-1}\binom{a-j+t}{t}$.
+The projection is generically one-to-one by the dimension of
+the union of secants through a fixed general point. These
+lower bounds and Lemma~\ref{l:rank} give \eqref{e:coarse},
+first excluding $\delta\ge a/2$ for small $\epsilon$.
+
+\begin{lem}\label{l:conormal}
+There is a constant $C_2$ depending only on $Y,H,B$ such
+that if $W$ of dimension $t$ and codimension $k=p-t\le t$
+in $Y$ is an integral component of $Y_0$ contained in $X_F$,
+then $d\le C_2(a+1)$.
+\end{lem}
+
+\begin{proof}
+In $\PP^q$ the component $W$ is cut out as a component by
+equations of degree $O(a+1)$ since $Y$ is fixed. By
+\cite[Lemma 5.1]{Rank} there are $q-t$ homogeneous equations
+through $W$ of these bounded degrees with independent
+differentials generically on $W$. We recall the reason this
+applies to a set-theoretic component. In an affine chart
+use \cite[Lemma 5.3 and Theorem 5.5]{Walsh} to cut $W$ by
+$q-t$ equations of partial degrees bounded by the given
+degree bound, with product of degrees $O_q(\deg W)$.
+B\'ezout with multiplicities bounds the colength in the
+local ring at $W$ by a constant. If the differential rank is
+$e<q-t$, cofactor vectors of a maximal minor span the kernel
+over the residue field. Choose one not tangent to $W$ and
+adjoin the derivatives of the equations along that polynomial
+vector field. They vanish on $W$ and decrease colength:
+otherwise the derivation preserves the local ideal, hence its
+radical by differentiating a power in characteristic zero.
+The degrees increase by at most a factor $q$ at each step.
+Finish by homogenizing.
+
+Choose $k$ of the equations with independent relative
+differentials in $\Omega_Y$ generically on $W$. Choose a
+fixed $u_0$ so $T_Y(u_0 H)$ is globally generated, and resolve
+the graph of the conormal spaces inside the relative
+Grassmannian of $k$-planes in $\Omega_Y(-u_0 H)$.
+On the resulting smooth projective $\widetilde W$ let
+$\cE$ be the tautological subbundle. Suppress pullbacks.
+Then $\cE^\vee$ is globally generated, and
+\[
+              lH-c_1(\cE^\vee)\ \text{ is effective},
+                         \qquad l=O(a+1).
+\]
+In fact the wedge of the chosen differentials gives a nonzero
+section of $\det \cE(lH)$ with $l$ the sum of their degrees
+plus $ku_0$. Differentiation of a section vanishing on $W$
+is intrinsic on $W$, and membership in the subbundle extends
+from the dense open by closedness.
+
+We have
+\[
+  0\le \int_{\widetilde W} c_j(\cE^\vee)H^{t-j}
+          \le \int_{\widetilde W} c_1(\cE^\vee)^j H^{t-j}
+          \le l^j\deg_H W\qquad (0\le j\le k).
+\]
+Use the classifying map to an ordinary Grassmannian, Pieri's
+rule and moving Schubert cycles for the first inequalities.
+For the last use nefness of both divisors and the effective
+difference successively. Also choose $u_1$ such that
+$u_1 H\pm B$ are nef. The same intersections with $e$ of
+the $H$ factors replaced by $B$ are bounded in absolute
+value by $u_1^e$ times the corresponding bound. Indeed
+$B$ is half the difference of the two nef classes, and using
+their sum instead gives precisely this bound by positivity.
+
+The differential of $F$ is a nowhere-zero section of
+$\cE\otimes (D+u_0 H)$ since $W\subset X_F$ and $X_F$ is
+smooth. Hence, writing $z=d+u_0$,
+\[
+ 0=\int_{\widetilde W} \sum_{j=0}^k
+       (-1)^j c_j(\cE^\vee)(zH+B)^{k-j}H^{t-k}.
+\]
+The leading term $z^k\deg_H W$ cannot cancel when $z$
+exceeds a sufficiently large fixed multiple of $l+u_1+1$:
+all other terms divided by this term are bounded by
+constants times $(l/z)^j(u_1/z)^e$ for $j+e>0$.
+This proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:relative} for very ample $H$]
+Use $t=m-b+1$ in \eqref{e:coarse}, choosing $\tau$ so small
+that $C_2(a+1)<d$ for large $d$. Then $t\ge b=p-t$.
+By Lemma~\ref{l:conormal} every component of dimension $t$
+meets $X_F$ properly. Thus $X_F\cap Y_0$ has dimension at
+most $m-b$ and carries $\gamma$ modulo $U$ by
+Proposition~\ref{p:finite}.
+
+At a special point take a converging sequence of such general
+points. The supports are in a bounded family by the
+Grassmannians of the $E'$ and the parameter space of $F$.
+By flattening stratification and projectivity of the Hilbert
+scheme we can pass to a subsequence with a limit support $Z$
+of the required dimension inside the special divisor.
+There is no need to bound the ambient corrections numerically.
+In a local trivialization take finitely many singular cycles
+in the complement of $Z$ whose classes span the image of
+$\HH_m(X_F\setminus Z)$ in $\HH_m(X_F)$. Their compact
+images miss the supports eventually along the subsequence.
+Thus the finite linear system asking for an ambient correction
+with the prescribed pairings has a solution. Its coefficients
+and right hand sides are constant by flatness, so the same
+solution works in the limit. This proves \eqref{e:main}.
+
+For $m=2n+1$ take $b=n+1$ and use vanishing of $\HH_m$ for
+supports of dimension at most $n$. In the even case take
+$b=n-1$. By strictness of weights every support image comes
+from resolutions of the irreducible components
+\cite{DeligneIII}. Split the sum of their Gysin maps and
+$i^*$ onto its image in polarizable rational Hodge structures.
+A rational $(n,n)$ class lifts to Hodge classes on $Y$ and
+on the resolutions, with the latter of degrees at most two
+after untwisting. They are algebraic by Lefschetz $(1,1)$
+and the degree-zero case. Push their cycles forward.
+\end{proof}
+
+\section{Canonical modules and the leading constant}\label{s:sharp}
+
+Here $m=2c$, $r=c+1$ and $p=2r-1$. Keep $H$ very ample.
+For the degree comparison we need the following form of
+Koszul duality. We include details to allow arbitrary
+irregularity of $Y$.
+
+\begin{lem}\label{l:koszul}
+Let $f_i\in A(D_i)$ for $1\le i\le p+1$ have no common zero,
+$R=\sum_i D_i$, and $J=(f_i)$. Use $(A/J)(P)$ to denote
+$A(P)/\sum f_i A(P-D_i)$ and similarly for $M$.
+For a line bundle $Q$, suppose all
+\begin{equation}\label{e:rows}
+   H^j\left(Y,K_Y+Q-\sum_{i\in I}D_i\right)=0,\qquad
+          0<j<p,\qquad I\subset\{1,\ldots,p+1\}.
+\end{equation}
+Then there is a natural identification
+\[
+           (M/JM)(Q)^\vee \simeq (A/J)(R-Q).
+\]
+When the vanishing holds also for $Q-P$, transposed
+multiplication by a section of $P$ on the left agrees with
+multiplication by that section on the right.
+\end{lem}
+
+\begin{proof}
+Take the exact Koszul complex of the $f_i$ twisted by
+$K_Y+Q$ in columns $-p-1,\ldots,0$. Its hypercohomology
+spectral sequence has just rows $0,p$. On the second page
+the lower right term $(0,0)$ is $(M/JM)(Q)$, and the upper
+left term $(-p-1,p)$ is $(A/J)(R-Q)^\vee$ by Serre duality.
+The only remaining differential between rows is the one
+from this upper left term to the lower right at page $p+1$.
+It is an isomorphism since the total cohomology vanishes.
+Dualize. Multiplication gives a morphism of the two twisted
+complexes, proving compatibility.
+\end{proof}
+
+\begin{prop}\label{p:degree}
+At a smooth point of the germ suppose
+$\gamma_{\van}$ is a nonzero combination of nonzero
+vanishing projections of distinct integral $c$-folds $W_i$
+in $X_F$, with all coefficients nonzero. Put
+$W=\bigcup_i W_i$, $\delta=\deg_H W$. For $d\ge C_3\delta$
+with $C_3$ sufficiently large depending only on $Y,H,B$,
+\begin{equation}\label{e:degree}
+           \rho\ \ge\ \frac{\delta\, d^c}{c!}
+                             \left(1-O_{Y,H,B}(\delta/d)\right).
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Enlarge the fixed $s$ of Lemma~\ref{l:at} so that
+$H^j(Y,eH)=0$ for $e\ge s$, $j>0$. Throughout this proof
+$d$ is taken larger than a sufficiently large constant times
+$\delta$, with constants independent of the subvarieties.
+Write $I(P)=I_0(P)$ and $I^{(i)}(P)$ for the analogous kernel
+of the projected class of $W_i$. Its first period is nonzero
+by Lemma~\ref{l:residue}. Both kinds of kernels are closed
+under multiplication by sections, with the bundle changed
+accordingly.
+
+For $1\le e\le2\delta$, every equation in $A(eH)$ of $W_i$
+belongs to $I^{(i)}(eH)$, and every such equation of $W$
+belongs to $I(eH)$. Indeed a supported class persists modulo
+ambient along the corresponding system, so take its first
+derivative. We use
+$A(D-eH) M(cD)= M(rD-eH)$, by the generation argument of
+Proposition~\ref{p:finite}. We also have
+$\mathcal J\subset I(D+sH)$ and likewise for $I^{(i)}$.
+
+The degree-$\delta$ equations of $W$ in projective space
+cut $W$ set-theoretically and span the conormal space at a
+general point of each component. For the first assertion
+project generally to $\PP^{c+1}$ separating a fixed outside
+point from $W$. For the second, given a general smooth point
+and a direction outside the tangent, take the center disjoint
+from the closure of the union of secants through that point
+and from the span of the tangent with that extra direction.
+Both have dimension at most $c+1$. Projection is immersive
+there with a single point in the fiber and is proper, so the
+image is smooth there. Its equation pulls back to the desired
+equation. Restrictions to $Y$ give the corresponding relative
+assertions. The construction works for subunions with their
+own degree as well.
+
+We claim
+\begin{equation}\label{e:kernel}
+               I(\delta H)=H^0(Y,\cI_{W/Y}(\delta H)).
+\end{equation}
+Otherwise multiply an element failing to vanish on $W_i$
+by a section of degree $\delta-\deg_H W_i$ through all other
+components, generically nonzero on $W_i$. Take $1$ for an
+empty subunion. The product belongs to the individual
+kernel for $W_i$ by linearity of the period and the equations
+for the other components. Consequently $I^{(i)}(2\delta H)$
+cuts a set of dimension at most $c-1$. Take $r+1$ general
+members, then $c$ general members of $\mathcal J$. They have
+no common zero on $Y$. Since
+\[
+                 rD-(r+1)2\delta H-c(D+sH)
+\]
+is ample for the chosen range of $d$, \eqref{e:span} would
+force the individual period to vanish identically, a
+contradiction.
+
+Instead choose $r$ general equations $G_i$ through $W$ of
+degree $\delta$ in $H$. They cut a complete intersection
+$C$ of pure dimension $c$ on $Y$, generically reduced along
+each $W_i$. Add $r$ general members $P_i$ of $\mathcal J$,
+obtaining $p+1$ sections with no common zero. Write $J$ for
+their combined system, $R=rD+uH$ for the sum of the bundles,
+with $u=r(\delta+s)$. The vanishing \eqref{e:rows} holds for
+\[
+                         Q=rD,\quad rD-\delta H,\quad cD .
+\]
+In fact every twist after subtracting a subset is of the form
+$K_Y+eD-hH$ where $0\le h\le(r+1)\delta+rs$.
+If $e>0$ apply Kodaira vanishing since $eD-hH$ is ample.
+If $e=0$ at least one high degree member was subtracted,
+so $h\ge s$ and Serre duality gives the vanishing.
+If $e<0$ the opposite twist $-eD+hH$ has no higher
+cohomology without $K_Y$, by Serre vanishing for the finitely
+many fixed twists $-eB$ with coefficient of $H$ at least $d$.
+Again use duality.
+
+By Lemma~\ref{l:koszul} our first period is represented
+by some $A\in A(uH)$ and for $P=\delta H,D$ we have
+\begin{equation}\label{e:colon}
+       g\in I(P)\quad\Longleftrightarrow\quad
+           A g\in \sum_i G_i A(uH+P-\delta H)
+                    +\sum_i P_i A(uH+P-D-sH).
+\end{equation}
+For $P=\delta H$ the second summand is zero. Thus on $C$
+the section $A$ vanishes at the generic points outside $W$,
+including their local scheme structures, by
+\eqref{e:kernel} and the absence of base points outside $W$.
+It is nonzero generically on every $W_i$. Otherwise take a
+degree-$\delta$ section $Q'$ vanishing on all other components
+of $W$ but not on $W_i$. Then $A Q'=0$ on $C$ by generic
+reducedness along $W$ and unmixedness. Every such section
+vanishing on $C$ is in $\sum G_i A(uH)$: apply the Koszul
+resolution twisted by $(u+\delta)H$, whose smallest twist is
+$(rs+\delta)H$. All the positive cohomology used here
+vanishes by the choice of $s$. Now \eqref{e:colon} puts $Q'$
+in $I(\delta H)$, contradicting \eqref{e:kernel}.
+
+Consequently multiplication by $A$ is injective on
+restrictions to $W$. If $g\in I(D)$ then \eqref{e:colon}
+shows that on $W$ the section $Ag$ lies in the span of
+$P_i$ times restrictions of $A((u-s)H)$. By the first
+derivative $T\subset I(D)$, whence
+\begin{equation}\label{e:finalrank}
+ \rho\ge \dim\im\bigl(A(D)\to H^0(W,D|_W)\bigr)
+                         -r h^0(W,\cO_W((u-s)H)).
+\end{equation}
+Choose a fixed $v_0$ with $B+v_0 H$ globally generated.
+Multiplying by a section nonzero generically on every
+component gives for the first term the lower bound
+$\delta\binom{d-v_0-\delta+c+1}{c}$ by projection to
+$\PP^{c+1}$ as in \eqref{e:coarse}. The last dimension is
+at most $\delta\binom{u-s+c}{c}$ by successive general
+hyperplane sections of the reduced pure variety, starting
+with length in dimension zero. Since $u=O(\delta)$ these
+estimates prove \eqref{e:degree}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:sharp} for very ample $H$]
+At a general point use \eqref{e:coarse} with $t=c$, taking
+$\tau=1/2$. Its smallness hypothesis follows on increasing
+$C$. We have support modulo $U$ in dimension at most $c$.
+As $\gamma_{\van}\ne0$, this forces $m=2c$ by the vanishing
+of homology above twice the dimension. The top homology is
+spanned by the fundamental classes of the components of
+dimension $c$, which are components of $Y_0$ contained in $X_F$.
+Discarding unused components and those of zero projection
+gives $\delta=O(L)$. Proposition~\ref{p:degree} now applies
+if $C$ is large enough, and yields $\delta\le(1+\eta)L$
+after further increasing $C$ in terms of $\eta$.
+
+To pass to a special point take a representative in a small
+ball of smooth divisors. Use products of relative projective
+Hilbert schemes for tuples of $c$-dimensional subschemes
+with positive degrees of bounded sum. There are countably
+many choices of Hilbert polynomials. Over connected components
+of each parameter space above the ball the classes of the
+fundamental cycles with multiplicities are flat by specialization
+in flat families \cite{Fulton}. Their vanishing projections
+are flat as well. Retain the components for which the projected
+classes span a space containing the specified flat vector.
+These are countably many, with closed analytic images by
+properness. They cover a nonempty open in the germ. By
+Baire and irreducibility one covers the representative after
+shrinking. The fundamental cycles of a special tuple give
+the conclusion on taking distinct reduced components, and
+rational linear algebra gives the coefficient assertion.
+\end{proof}
+
+\subsection{Changing polarization}\label{s:change}
+For general ample $H$ choose $l$ with $H'=lH$ very ample.
+Write $d=lf+e$, $0\le e<l$, and use the finitely many fixed
+twists $B+eH$ with $H'$. All constants can be made uniform.
+Since $f\sim d/l$ this proves Theorem~\ref{t:relative} with
+adjusted constants. For Theorem~\ref{t:sharp} use a smaller
+$\eta'>0$ and replace $L$ by $L'=L(d/f)^c$. Then the
+$H$-degree bound obtained is
+\[
+          (1+\eta') L' l^{-c}
+           =(1+\eta') L\left(\frac{d}{lf}\right)^c
+                    \le (1+\eta)L
+\]
+for large $d$, and $f\ge C'L'$ follows from $d\ge CL$ with
+$C$ large enough.
+
+\section{The price of projecting to vanishing cohomology}
+
+For a smooth projective $Y$ and an ample class $H$ let $L_H$
+denote cup product with $H$. The Lefschetz standard conjecture
+asks for algebraic correspondences inducing the inverses of the
+hard Lefschetz isomorphisms in all degrees \cite{Charles}.
+In the present middle situation,
+\[
+                  \pi_{\van}=1-i^* L_D^{-1} i_* .
+\]
+If the indicated inverse is algebraic, this projector is
+algebraic. It preserves geometric coniveau by functoriality
+\cite{AK}, or by moving the correspondence to meet a product
+of a support with the target properly. It also preserves
+algebraicity. Applying it in Theorem~\ref{t:relative} proves
+the first assertion of Theorem~\ref{t:remove} and (i) implies
+(ii).
+
+\subsection{A single cycle on the base}
+
+Let $Y$ have dimension $2n+1$, $n\ge1$, $H$ very ample,
+$Z\subset Y$ smooth connected of dimension $n$. Write
+$\beta=L_H^{-1}[Z]_Y$. For all sufficiently large $d$ the
+system of divisors in $|dH|$ containing $Z$ has a nonempty
+smooth open. Indeed, the twisted ideal is globally generated,
+so Bertini applies away from $Z$. On $Z$, normal derivatives
+of the sections generate the twisted conormal bundle of rank
+$n+1>\dim Z$, so a general one is nowhere zero there.
+
+\begin{prop}\label{p:test}
+For each sufficiently large $d$ the following are equivalent.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\beta$ is algebraic on $Y$.
+\item $[Z]_{X,\van}$ is algebraic on very general smooth
+$X\in|dH|$ containing $Z$.
+\item $[Z]_{X,\van}$ is algebraic on every smooth such $X$.
+\end{enumerate}
+The class in this test is nonzero. Its Hodge locus has a germ
+of codimension at most
+$\deg_H Z\cdot d^n/n!+O_Z(d^{n-1})$.
+\end{prop}
+
+\begin{proof}
+The formula after Theorem~\ref{t:remove} gives (a) implies
+(c) implies (b). Both $[Z]_X$ and $i^*\beta$ are flat on
+the system and have type $(n,n)$ by hard Lefschetz and the
+Hodge types of $H$ and $[Z]_Y$. The codimension assertion
+follows by restriction to $Z$ and its Hilbert polynomial.
+The normal bundle sequence for $Z\subset X\subset Y$ gives
+\[
+     \int_X[Z]_X^2
+       =\int_Z \left[\frac{c(N_{Z/Y})}{1+dH}\right]_n
+       =(-1)^n d^n\deg_H Z+O_Z(d^{n-1}).
+\]
+If $[Z]_X$ were ambient it would equal $i^*\beta/d$, with
+square of integral $d^{-1}\int_Y H\beta^2$. Thus its
+vanishing projection is nonzero uniformly for large $d$.
+
+Assume (b), so $i^*\beta$ is algebraic for very general $X$
+in the system. Let $\mathcal P$ be the projective space of
+the system, $\mathcal P^\circ$ its smooth open, and
+$\mathcal X\to\mathcal P$ the incidence. There is a rational
+codimension-$n$ cycle on the incidence over a dense open in
+$\mathcal P^\circ$ whose restriction has class $i^*\beta$.
+Here are details. Products of relative Hilbert schemes with
+specified rational coefficients give countably many proper
+parameter spaces over $\mathcal P^\circ$. The equality of
+the relative cycle class and the restriction of $\beta$ is
+constant on each connected component by flatness. Hence a
+component carrying such an equality dominates the base.
+Take a generically finite multisection, restrict to an open
+where it is finite \'etale, push the relative combination
+down and divide by the degree.
+
+Over $Y\setminus Z$ the full incidence is a projective
+bundle by evaluation. The cycle, restricted over this
+complement, extends by closure to the whole projective
+bundle. In its Chow group expand it in powers of the
+relative hyperplane class \cite{Fulton}. This hyperplane
+comes from $\mathcal P$. Its constant coefficient on
+$Y\setminus Z$ extends by closure to a rational cycle class
+$\beta'$ on $Y$. On a general smooth fiber minus $Z$, the
+positive powers vanish. Thus
+\[
+            i^*(\beta-\beta')|_{X\setminus Z}=0 .
+\]
+Restriction here is made over the open of flat families
+chosen above, so closure has not changed the class on
+that fiber. The support image on $Z$ in degree $2n$ is
+the line spanned by $[Z]_X$. It meets the ambient space in
+zero by the self-intersection calculation. Hence
+$i^*(\beta-\beta')=0$, and weak Lefschetz gives
+$\beta=\beta'$. This proves (a).
+\end{proof}
+
+The codimension bound proves (ii) implies (iii) of
+Theorem~\ref{t:remove}. To finish, we explain why the
+adjacent degree tested here with smooth centers suffices.
+This also fixes the range of varieties involved in the
+necessity argument.
+
+\subsection{From adjacent degrees to all Lefschetz inverses}
+
+First the algebraic classes of codimension $n+1$ on
+a smooth $(2n+1)$-fold are spanned over $\Q$ by smooth
+subvarieties. This is in the classical positive range for
+smoothability, see \cite[Section 0.2]{BV}. For a direct
+argument start with the class of $\cO_W$ in $K$-theory for
+an integral $W$ of codimension $e=n+1$. It has rank zero
+and $c_j=0$ for $0<j<e$, with
+$c_e=(-1)^{e-1}(e-1)![W]$ by Riemann--Roch. Write its class
+as $[E]-[G]$ using a finite locally free resolution. Choose
+a surjection $\cO(-lH)^s\to G$ with kernel $P$. Then
+$[E\oplus P]=[\cO_W]+[\cO(-lH)^s]$. Add equal summands if
+necessary so $s\ge e$. Twist by $tH$ for large $t$ to make
+$E\oplus P$ globally generated. The same leading Chern
+identity for $\cO_W(tH)$ gives
+\[
+    c_e((E\oplus P)(tH))=(-1)^{e-1}(e-1)![W]
+           +\binom{s}{e}(t-l)^e H^e .
+\]
+The left hand side is represented by the rank drop of
+$s-e+1$ general sections. This locus is smooth of expected
+codimension or empty: the universal evaluation is submersive
+along the matrix fibers, the first rank drop stratum is
+smooth, and the next stratum has codimension $2(e+1)>2n+1$.
+Use generic smoothness and the degeneracy locus formula
+\cite{Fulton}. Finally $H^e$ is represented by a smooth
+complete intersection. Smooth components can be taken
+separately.
+
+Assume (iii). By Proposition~\ref{p:test} and the preceding
+argument the inverse of $L_H$ from degree $2n+2$ to $2n$
+on each $(2n+1)$-fold preserves algebraic classes. For $n=1$
+this follows directly from Lefschetz $(1,1)$ and for $n=0$
+from degree zero. We may use any ample integral polarization
+by taking a very ample multiple.
+
+Let $M$ now be smooth projective of dimension $l$, with
+ample class $H$, and let $\alpha$ be algebraic of codimension
+$l-j$ with $s=l-2j>0$. On $Y=M\times\PP^{s-1}$ with
+polarization $H+h$, where $h$ is the hyperplane class of
+the second factor, solve
+\[
+          (H+h)\sum_{e=0}^{s-1}\beta_e h^e=\alpha
+\]
+in adjacent middle degrees. Indeed $\dim Y=2(l-j)-1$.
+The solution is algebraic, and its last coefficient is
+algebraic by projection. Comparing powers of $h$ gives
+$H^s\beta_{s-1}=(-1)^{s-1}\alpha$. Thus all inverse hard
+Lefschetz maps preserve algebraic classes on all varieties.
+
+For clarity we pass from this statement about classes to
+correspondences. On $M$ write $L=L_H$ and define the
+lowering operator on a primitive string by
+\[
+       \Lambda(L^a u)=a(w-a+1)L^{a-1}u,\qquad
+        u\in\HH^{l-w}(M)\ \text{primitive},\quad 0\le a\le w,
+\]
+with zero value at $a=0$. Algebraic classes have algebraic
+primitive decompositions. Indeed in degree $k\le l$ subtract
+$L$ times the inverse image of $L^{l-k+1}\alpha$ under
+$L^{l-k+2}$ in degree $k-2$ to get the primitive part,
+then descend. For $k<2$ use primitivity directly. Above
+the middle first apply inverse hard Lefschetz. Hence
+$\Lambda$ preserves algebraic classes, also on $M\times M$
+for the product polarization.
+
+This operator is self-adjoint for the intersection pairing
+by primitive orthogonality and the matching coefficients at
+$a$ and $w-a+1$. On $M\times M$ the lowering operator is
+$\Lambda\otimes 1+1\otimes\Lambda$. Indeed both operators
+have commutator with cup product by the polarization equal
+in degree $k$ to $(2l-k)$ times the identity. A degree $-2$
+operator commuting with cup product by an ample class on a
+variety of dimension $s$ vanishes: on a primitive in degree
+$k\le s$ its value is killed by $L^{s-k+1}$, which is
+injective in degree $k-2$. Apply this to the difference.
+Therefore the algebraic class
+\[
+                \tfrac12(\Lambda\otimes1+1\otimes\Lambda)
+                                     [\Delta_M]
+\]
+acts as $\Lambda$ by self-adjointness. Finally, on
+$\HH^{l+s}(M)$, $0\le s\le l$, the algebraic operator
+$L^s\Lambda^s$ has nonzero rational eigenvalues on every
+string present. Its inverse on that degree is a rational
+polynomial in it. Composing with $\Lambda^s$ gives the
+inverse hard Lefschetz correspondence in the required
+degree. This proves (i) and finishes Theorem~\ref{t:remove}.
+
+\paragraph{Scope.}
+The relative bounds and the equivalence are written proofs.
+The relative result leaves an ambient term. Its unconditional
+removal for vanishing classes in the stated universal range
+would require settling the equivalent open condition.
+The argument does not solve the corrected generalized Hodge
+conjecture. The polynomial rank estimate used in
+Lemma~\ref{l:rank} is separately verified in
+\texttt{TruthMines.Results.PeriodCodimension}. Neither the
+geometric comparison nor the standard conjecture is part
+of that verification. The script \texttt{check\_ample.py}
+checks the numerical inequalities, the projective product
+recursion and lowering operator identities in finite ranges.
+
+\begin{thebibliography}{12}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{BV} O. Benoist and C. Voisin,
+\emph{On the smoothability problem with rational coefficients},
+Section 0.2. \arx{2405.12620}.
+\bibitem{Charles} F. Charles, \emph{Remarks on the Lefschetz
+standard conjecture and hyperk\"ahler varieties}, Section 2.
+\arx{1002.5011}.
+\bibitem{Deligne} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}{Corollaries
+3.2.17 and 4.1.2, Theorem 4.2.6}.
+\bibitem{DeligneIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Section 8}.
+\bibitem{DGF} V. Di Gennaro and D. Franco,
+\emph{Monodromy of a family of hypersurfaces},
+Theorems 1.1, 3.1 and Corollary 3.7. \arx{0803.1627}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection Theory}, 2nd ed.,
+Springer, 1998, Chapters 6, 8, 10 and 14.
+\bibitem{Griffiths} P. Griffiths,
+\emph{On the periods of certain rational integrals, I, II},
+Ann. of Math. 90 (1969), 460--495 and 496--541.
+\bibitem{Groth} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Otw} A. Otwinowska,
+\emph{Sur les vari\'et\'es de Hodge des hypersurfaces}.
+\arx{math/0401092}.
+\bibitem{Rank} \emph{Geometric coniveau on large components
+of period loci}, companion research note, 29 December 2026,
+Sections 3--5.
+\bibitem{Walsh} M. N. Walsh, \emph{The polynomial method over
+varieties}, Section 5. \arx{1811.07865}.
+\end{thebibliography}
+\end{document}
