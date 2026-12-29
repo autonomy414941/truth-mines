@@ -1815,3 +1815,184 @@ end WilsonScreening.Dyadic
 
 end
 end
+
+/-!
+# A wider rational basin for the one-box test
+
+The initial window can be increased to 47/2000. We propagate to the
+smaller threshold in at most eighteen iterations. These conservative
+iterations are only needed near the outer edge of the basin.
+-/
+
+@[expose] public section
+set_option autoImplicit false
+noncomputable section
+
+namespace WilsonScreening.Dyadic
+variable {P : Array4} {a b c d : ℕ} {x : ℝ}
+
+theorem axial_exact (h : Law P) (hx : D P a b c d ≤ x) :
+    (2-x^2)*(1+D P (a+1) b c d) ≤ 2 := by
+  have hs := (D_le_iff h _ _ _ _ _).mp hx
+  have he := h.fourth a b c d
+  have hi : 2 * (P (a+1) b c d ^ 2 - P (a+2) b c d) ≤
+      x^2 * P (a+1) b c d ^ 2 := by
+    refine he.trans ?_
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (sub_nonneg.mpr (h.second _ _ _ _)) (by linarith only [hs]) _
+  rw [one_D, ← mul_div_assoc, div_le_iff₀ (h.pos _ _ _ _)]
+  linarith only [hi]
+
+theorem edge_exact (h : Law P) (hx : D P a (a+1) b c ≤ x) (ht : x ≤ 1) :
+    (2-x^2)*D P a (a+2) b c ≤ 4*x+3*x^2 := by
+  have hh := D_nonneg h a (a+1) b c
+  have hn := hh.trans hx
+  have hp : 0 ≤ 2-x^2 := by linarith [pow_le_pow_left₀ hn ht 2]
+  have hq := D_nonneg h (a+1) (a+1) b c
+  have hi : 1+D P a (a+2) b c ≤ (1+x)^2*(1+D P (a+1) (a+1) b c) :=
+    (lateral h a (a+1) b c).trans (by gcongr)
+  linarith only [mul_le_mul_of_nonneg_left hi hp,
+    mul_le_mul_of_nonneg_left (axial_exact h hx) (sq_nonneg (1+x))]
+
+private theorem edge_linear (h : Law P) {s u v : ℝ}
+    (hx : x ≤ s) (hn : 0 ≤ x) (hu : 0 ≤ u) (hv : 0 ≤ v) (ht : u*s ≤ 1)
+    (hr : 4*u+3*u^2*s ≤ v*(2-(u*s)^2)) (hi : D P a (a+1) b c ≤ u*x) :
+    D P a (a+2) b c ≤ v*x := by
+  have h1 := (mul_le_mul_of_nonneg_left hx hu).trans ht
+  have h2 := pow_le_pow_left₀ (mul_nonneg hu hn) h1 2
+  have h3 := pow_le_pow_left₀ (mul_nonneg hu hn) (mul_le_mul_of_nonneg_left hx hu) 2
+  have h4 : 4*u+3*u^2*x ≤ v*(2-(u*x)^2) := by
+    linarith only [hr, mul_le_mul_of_nonneg_left h3 hv,
+      mul_le_mul_of_nonneg_left hx (sq_nonneg u)]
+  apply le_of_mul_le_mul_left _ (show 0 < 2-(u*x)^2 by linarith only [h2])
+  linarith only [edge_exact h hi h1, mul_le_mul_of_nonneg_right h4 hn]
+
+private theorem three_edges (h : Law P) (hx : D P a (a+1) (a+1) (a+1) ≤ x) (ht : x ≤ 0.0235) :
+    D P a (a+2) (a+2) (a+2) ≤ 9.11854*x := by
+  have hn := (D_nonneg h _ _ _ _).trans hx
+  have h1 : D P a (a+2) (a+1) (a+1) ≤ 2.035813*x :=
+    edge_linear (u := 1) h ht hn (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by simpa only [one_mul] using hx)
+  rw [D12 h] at h1
+  have h2 : D P a (a+2) (a+2) (a+1) ≤ 4.22256*x :=
+    edge_linear h ht hn (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) h1
+  rw [D23 h, D12 h] at h2
+  exact edge_linear h ht hn (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) h2
+
+theorem sharp_succ (h : Law P) (hx : D P a (a+1) (a+1) (a+1) ≤ x) (ht : x ≤ 0.0235) :
+    D P (a+1) (a+2) (a+2) (a+2) ≤ 42.551*x^2 := by
+  have hn := (D_nonneg h _ _ _ _).trans hx
+  have hi := axial_exact h (three_edges h hx ht)
+  have he : (9.11854:ℝ)^2 ≤ 42.551*(2-(9.11854*x)^2) := by
+    linarith only [pow_le_pow_left₀ hn ht 2]
+  apply le_of_mul_le_mul_left _ (show 0 < 2-(9.11854*x)^2 by linarith only [he])
+  linarith only [hi, mul_le_mul_of_nonneg_right he (sq_nonneg x)]
+
+/-- Initial one-box criterion. -/
+def passes (P : Array4) := D P 0 1 1 1 ≤ (47:ℝ)/2000
+
+def allowance (a : ℕ) : ℝ := 1/42.551 * 0.9999485^(2^a : ℕ)
+
+theorem allowance_le (a : ℕ) : allowance a ≤ 0.0235 := by
+  have hp : (0.9999485:ℝ)^(2^a : ℕ) ≤ 0.9999485 :=
+    pow_le_of_le_one (by norm_num) (by norm_num) (by positivity)
+  unfold allowance
+  linarith only [hp]
+
+theorem sharp_decay (h : Law P) (hs : passes P) (a : ℕ) :
+    D P a (a+1) (a+1) (a+1) ≤ allowance a := by
+  induction a with
+  | zero =>
+    have hi : allowance 0 = 47/2000 := by norm_num [allowance]
+    rw [hi]
+    exact hs
+  | succ a ih =>
+    refine (sharp_succ h ih (allowance_le a)).trans ?_
+    unfold allowance
+    rw [pow_succ (2 : ℕ), pow_mul]
+    exact le_of_eq (by ring)
+
+private theorem slow_power {r : ℝ} (hr : 0 ≤ r) (k : ℕ) :
+    (1 + k*(1-r))*r^k ≤ 1 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ, Nat.cast_succ]
+    linarith only [ih, mul_nonneg (mul_nonneg (Nat.cast_nonneg k : (0:ℝ) ≤ k) (sq_nonneg (1-r)))
+      (pow_nonneg hr k), mul_nonneg (sq_nonneg (1-r)) (pow_nonneg hr k)]
+
+theorem allowance_18 : allowance 18 ≤ 1/65536 := by
+  have h1 : (0.9999485:ℝ)^32768 ≤ 0.38 := by
+    have h2 := slow_power (by norm_num : (0:ℝ) ≤ 0.9999485) 32768
+    exact (show ∀ u : ℝ, (1 + (↑(32768 : ℕ) : ℝ) * (1-0.9999485))*u ≤ 1 → u ≤ 0.38 from by
+      intro u hu
+      linarith only [hu]) _ h2
+  unfold allowance
+  rw [show (2:ℕ)^18 = 32768*8 by decide, pow_mul]
+  exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h1 8)
+    (by norm_num : (0:ℝ) ≤ 1/42.551)).trans (by norm_num)
+
+end WilsonScreening.Dyadic
+
+end
+end
+
+/-!
+# The pressure test at arbitrary base side
+
+Only the first ordinary comparison uses the original side. The enlarged
+side is even, so the input box itself need not have even side lengths.
+-/
+
+@[expose] public section
+set_option autoImplicit false
+noncomputable section
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.YangMills4DPlaquetteCorrelationLength
+open TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
+
+namespace WilsonScreening.Dyadic
+
+variable {n : ℕ} [NeZero n] {β : ℝ}
+
+theorem side_mul (n k j : ℕ) : side (side n k) j = side n (k+j) := by
+  unfold side
+  rw [pow_add, Nat.mul_assoc]
+
+theorem shift_box (n k a b c d : ℕ) :
+    box (side n k) a b c d = box n (k+a) (k+b) (k+c) (k+d) := by
+  funext i
+  fin_cases i
+  · exact side_mul n k a
+  · exact side_mul n k b
+  · exact side_mul n k c
+  · exact side_mul n k d
+
+theorem shift_ordinary (N n : ℕ) [NeZero n] (β : ℝ) (k a b c d : ℕ) :
+    ordinary N (side n k) β a b c d = ordinary N n β (k+a) (k+b) (k+c) (k+d) :=
+  WilsonTransfer.partitionFunction_congr (shift_box n k a b c d) β
+
+theorem shift_seed (N : ℕ) (hβ : 0 ≤ β) (hs : passes (ordinary N n β)) :
+    small (ordinary N (side n 18) β) := by
+  have hd := sharp_decay (ordinary_law N n hβ) hs 18
+  unfold small D
+  rw [shift_ordinary, shift_ordinary]
+  exact hd.trans allowance_18
+
+theorem side18_even (n : ℕ) : Even (side n 18) := by
+  rw [twice]
+  exact even_two_mul _
+
+theorem one_box_wide (hβ : 0 < β) (hs : passes (ordinary 2 n β)) :
+    ∃ P : State, IsEvenPeriodicLimit 2 β P ∧
+      (∀ x i j, |wilsonLoopMean P x 1 0 i j| ≤ Real.exp (-(rate (side n 18)*(i*j)))) ∧
+      0 < rate (side n 18) ∧ rate (side n 18) ≤ stringTension P 1 0 :=
+  one_box (side18_even n) hβ (shift_seed 2 hβ.le hs)
+
+end WilsonScreening.Dyadic
+
+end
+end
