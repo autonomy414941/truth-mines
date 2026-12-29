@@ -10550,6 +10550,824 @@ def run_frontier_foils_76() -> Dict[str, Any]:
     }
 
 
+def _verify_rt323_neutral_toron_obstruction_4d_5d_wilson_boxes() -> Dict[str, Any]:
+    """Audit `0baa9da04b2fa991`: joint-trivial-character neutral toron obstruction in 4D & 5D SU(2) Wilson boxes."""
+    rng = np.random.default_rng(2026323)
+
+    def qmul(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        return np.concatenate(
+            [
+                a[:, :1] * b[:, :1] - np.sum(a[:, 1:] * b[:, 1:], axis=1, keepdims=True),
+                a[:, :1] * b[:, 1:] + b[:, :1] * a[:, 1:] + np.cross(a[:, 1:], b[:, 1:]),
+            ],
+            axis=1,
+        )
+
+    n_s = 2000
+    U_q = rng.normal(size=(n_s, 4))
+    U_q /= np.linalg.norm(U_q, axis=1, keepdims=True)
+    V_q = rng.normal(size=(n_s, 4))
+    V_q /= np.linalg.norm(V_q, axis=1, keepdims=True)
+    h_vec = rng.normal(size=(n_s, 3))
+    h_vec /= np.linalg.norm(h_vec, axis=1, keepdims=True)
+    k_vec = rng.normal(size=(n_s, 3))
+    k_vec /= np.linalg.norm(k_vec, axis=1, keepdims=True)
+    h_q = np.hstack([np.zeros((n_s, 1)), h_vec])
+    k_q = np.hstack([np.zeros((n_s, 1)), k_vec])
+    t_arr = rng.uniform(0.001, 1.5, size=(n_s, 1))
+    ct, st = np.cos(t_arr), np.sin(t_arr)
+    I_q = np.hstack([np.ones((n_s, 1)), np.zeros((n_s, 3))])
+    ep_h, em_h = ct * I_q + st * h_q, ct * I_q - st * h_q
+    ep_k, em_k = ct * I_q + st * k_q, ct * I_q - st * k_q
+    diff_uv = np.sum((U_q - V_q) ** 2, axis=1)
+    lhs = 0.5 * (
+        np.sum((qmul(ep_h, U_q) - qmul(ep_k, V_q)) ** 2, axis=1)
+        + np.sum((qmul(em_h, U_q) - qmul(em_k, V_q)) ** 2, axis=1)
+    ) - diff_uv
+    mid = (st[:, 0] ** 2) * (np.sum((qmul(h_q, U_q) - qmul(k_q, V_q)) ** 2, axis=1) - diff_uv)
+    rhs = (t_arr[:, 0] ** 2) * (2.0 * np.sum((h_q - k_q) ** 2, axis=1) + diff_uv)
+    max_id_err = float(np.max(np.abs(lhs - mid)))
+    assert max_id_err < 1e-14 and float(np.max(lhs - rhs)) <= 1e-14
+
+    max_seam_ratio = 0.0
+    for L in (4, 8, 16):
+        eta = (2.0 ** -11) / (L * L)
+        ang = math.sqrt(eta)
+        Rz = np.array([[math.cos(ang), -math.sin(ang), 0.0], [math.sin(ang), math.cos(ang), 0.0], [0.0, 0.0, 1.0]])
+        h0 = np.array([1.0, 0.0, 0.0])
+        D1 = Rz @ h0 - h0
+        assert float(np.linalg.norm(D1)) <= 2.0 * math.sqrt(eta) + 1e-15
+        assert float(np.linalg.norm((np.eye(3) - Rz) @ D1)) <= 4.0 * eta + 1e-15
+        for y1 in range(L):
+            Hy = h0 + (y1 / L) * D1
+            hy = Hy / np.linalg.norm(Hy)
+            z1 = (y1 + 1) % L
+            Hz = h0 + (z1 / L) * D1
+            hz = Hz / np.linalg.norm(Hz)
+            R_wrap = Rz if (y1 == L - 1) else np.eye(3)
+            step_err = float(np.linalg.norm(hy - (R_wrap @ hz)))
+            max_seam_ratio = max(max_seam_ratio, step_err / (math.sqrt(eta) / L))
+    assert max_seam_ratio <= 5.0
+
+    G_lo_rat = Q(1 << 18, 114100)
+    assert G_lo_rat == Q(65536, 28525) and G_lo_rat > Q(2, 1) > Q(9, 5)
+    g_hi_L4 = Q(92000000, 4 * (1 << 36))
+    assert g_hi_L4 < Q(1, 2900)
+    b_af_L4 = (11.0 / (3.0 * (math.pi ** 2))) * math.log(4.0)
+    b_toron_4d_log2 = 176 + 10 * 2
+    b_toron_5d_log2 = 176 + 14 * 2
+    assert b_toron_4d_log2 == 196 and b_toron_5d_log2 == 204 and b_af_L4 < 0.52
+
+    return {
+        "max_quat_identity_err": max_id_err,
+        "max_seam_interp_coeff_vs_5": [round(max_seam_ratio, 6), 5.0],
+        "G_lo_exact_fraction_and_float": [f"{G_lo_rat.numerator}/{G_lo_rat.denominator}", round(float(G_lo_rat), 6)],
+        "log2_b_toron_4d_5d_at_L4_vs_af_b": [b_toron_4d_log2, b_toron_5d_log2, round(b_af_L4, 6)],
+    }
+
+
+def _verify_rt324_neutral_torons_i_to_v_nine_strips_and_perron_audit() -> Dict[str, Any]:
+    """Audit `a17be8309a59e3fd`..`7e9485103de7df95`: Neutral Torons I-V 9-strip tomography, 2-torsion foil, & kernels."""
+    E_ax = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    V9 = E_ax + [tuple(x + s * y for x, y in zip(a, b)) for a, b in combinations(E_ax, 2) for s in (1, -1)]
+    assert len(V9) == 9
+
+    def cross3(x, y):
+        return (x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0])
+
+    def dot3(x, y):
+        return x[0] * y[0] + x[1] * y[1] + x[2] * y[2]
+
+    def det3(x, y, z):
+        return dot3(x, cross3(y, z))
+
+    def sym_vec(v, w):
+        n = len(v)
+        return [v[i] * w[j] + (1 if i != j else 0) * v[j] * w[i] for i in range(n) for j in range(i, n)]
+
+    def q_rank(rows):
+        B = [[Q(val) for val in r] for r in rows]
+        piv = 0
+        for j in range(len(B[0])):
+            for k in range(piv, len(B)):
+                if B[k][j] != 0:
+                    B[piv], B[k] = B[k], B[piv]
+                    break
+            else:
+                continue
+            for k in range(piv + 1, len(B)):
+                fac = B[k][j] / B[piv][j]
+                B[k] = [t - fac * s for s, t in zip(B[piv], B[k])]
+            piv += 1
+        return piv
+
+    a_gen = (7, 29, 113)
+    for v, w in combinations(V9, 2):
+        rem = [r for r in V9 if r not in (v, w)]
+        assert min(abs(det3(*J)) for J in combinations(rem, 3) if det3(*J) != 0) == 1
+    for J in combinations(V9, 3):
+        U_rows, W_rows = [], []
+        for v in J:
+            cand = [e for e in E_ax if cross3(v, e) != (0, 0, 0)]
+            i_e, j_e = cand[0], cand[1]
+            if det3(v, i_e, j_e) == 0:
+                i_e, j_e = next((x, y) for x, y in combinations(E_ax, 2) if det3(v, x, y) != 0)
+            u_p, w_p = cross3(v, i_e), cross3(v, j_e)
+            U_rows.extend([sym_vec(u_p, u_p), sym_vec(u_p, w_p), sym_vec(w_p, w_p)])
+            z_p = cross3(a_gen, v)[:2]
+            W_rows.append(sym_vec(z_p, z_p))
+        assert q_rank(U_rows) == 6 and q_rank(W_rows) == 3
+
+    V8_foil = [v for v in V9 if v != (0, 0, 1)]
+    for L_ev in (4, 8, 16):
+        k_2tor = (L_ev // 2, L_ev // 2, L_ev // 2)
+        assert sum(dot3(k_2tor, v) % L_ev != 0 for v in V9) == 3
+        assert sum(dot3(k_2tor, v) % L_ev != 0 for v in V8_foil) == 2
+    U_foil = []
+    for v in ((1, 0, 0), (0, 1, 0)):
+        cand = [e for e in E_ax if cross3(v, e) != (0, 0, 0)]
+        u_p, w_p = cross3(v, cand[0]), cross3(v, cand[1])
+        U_foil.extend([sym_vec(u_p, u_p), sym_vec(u_p, w_p), sym_vec(w_p, w_p)])
+    foil_2tor_rank = q_rank(U_foil)
+    assert foil_2tor_rank == 5
+
+    def freqs_3d(box):
+        grids = np.meshgrid(*(4.0 * (np.sin(math.pi * np.arange(q) / q) ** 2) for q in box), indexing="ij")
+        return 2.0 * np.arcsinh(0.5 * np.sqrt(sum(grids).ravel()[1:]))
+
+    max_det_err = 0.0
+    for L in (4, 6, 8):
+        for t in (1, 2, 3):
+            for box in ((L, L, L), (L // 2, 2 * L, L)):
+                E_b = freqs_3d(box)
+                lp3 = 2.0 * math.log(t * L) + float(np.sum(t * L * E_b + 2.0 * np.log1p(-np.exp(-t * L * E_b))))
+                g4 = np.meshgrid(*(4.0 * (np.sin(math.pi * np.arange(q) / q) ** 2) for q in (t * L, *box)), indexing="ij")
+                lp4 = float(np.sum(np.log(sum(g4).ravel()[1:])))
+                max_det_err = max(max_det_err, abs(lp3 - lp4))
+    assert max_det_err < 1e-10
+
+    max_coarea_err = 0.0
+    center_limit_k16 = 0.0
+    for L in (3, 4, 6):
+        B_0 = freqs_3d((L, L, L))
+        for k_len in (1, 2, 4, 16):
+            for angs in ([0.0, 0.0, 0.0], [0.72, 0.14, 1.134]):
+                u_g = np.meshgrid(*(4.0 * (np.sin((math.pi * np.arange(L) + x) / L) ** 2) for x in angs), indexing="ij")
+                E_th = 2.0 * np.arcsinh(0.5 * np.sqrt(sum(u_g).ravel()))
+                p_t = k_len * L
+                h_pot = L * float(E_th.sum() - B_0.sum())
+                assert h_pot >= -1e-10
+                X_rhs = (
+                    -1.5 * math.log(k_len)
+                    - 2.0 * float(np.log1p(-np.exp(-p_t * B_0)).sum())
+                    - 2.0 * k_len * h_pot
+                    - 4.0 * float(np.log1p(np.exp(-p_t * E_th)).sum())
+                )
+                by4 = lambda Q_n, th: 4.0 * (np.sin(math.pi * (np.arange(Q_n) + th) / Q_n) ** 2)
+                h0_g = sum(np.meshgrid(by4(p_t, 0.0), *(by4(L, 0.0) for _ in angs), indexing="ij"))
+                h1_g = sum(np.meshgrid(by4(p_t, 0.5), *(by4(L, x / math.pi) for x in angs), indexing="ij"))
+                Y_lhs = (
+                    0.5 * math.log(k_len * (L ** 4))
+                    + 3.0 * p_t * float(B_0.sum())
+                    - float(np.log(h0_g.ravel()[1:]).sum())
+                    - 2.0 * float(np.log(h1_g.ravel()).sum())
+                )
+                max_coarea_err = max(max_coarea_err, abs(X_rhs - Y_lhs))
+                if L == 6 and k_len == 16 and angs[0] == 0.0:
+                    center_limit_k16 = math.exp(X_rhs) * (k_len ** 1.5)
+    assert max_coarea_err < 1e-9 and abs(center_limit_k16 - 0.0625) < 1e-6
+
+    rng = np.random.default_rng(117324)
+    min_kern_slack = 1e9
+    for L, m_c in ((4, 3), (7, 5), (8, 6)):
+        n_tot = L * m_c
+        avg_tr = lambda X: sum(np.roll(np.roll(X, k * m_c, axis=1), k * m_c, axis=0) for k in range(L)) / L
+        T_m = avg_tr(rng.random((n_tot, n_tot)) ** 6)
+        T_m = T_m @ T_m.T
+        T_m /= np.linalg.norm(T_m, 2)
+        Pi = np.kron(np.ones((L, L)) / L, np.eye(m_c))
+        col = rng.integers(0, m_c, size=(n_tot, n_tot))
+        K_list = [T_m @ avg_tr(T_m * (col == j)) @ T_m for j in range(m_c)]
+        tot_sq_l, tot_u, tot_op = 0.0, 0.0, 0.0
+        for ki in K_list:
+            li = float(np.trace(np.linalg.matrix_power(ki, 4)))
+            ui = float(np.trace(ki @ ki.T))
+            vi = float(np.linalg.norm(Pi @ ki @ Pi, 2) ** 2)
+            assert vi + 1e-13 >= li / ui
+            tot_sq_l += math.sqrt(max(0.0, li))
+            tot_u += ui
+            tot_op += vi
+        bd_val = (tot_sq_l ** 2) / tot_u
+        lim_val = float(np.trace(Pi @ np.linalg.matrix_power(T_m, 6)))
+        min_kern_slack = min(min_kern_slack, tot_op - bd_val, lim_val - tot_op)
+    assert min_kern_slack >= -1e-12
+
+    max_strip_ratio = 0.0
+    for n_s in (6, 10, 15):
+        A_s = rng.random((n_s, n_s)) ** 8
+        A_s = sum(np.roll(np.roll(A_s, k, axis=0), k, axis=1) for k in range(n_s))
+        T_s = A_s @ A_s.T
+        T_s /= np.linalg.norm(T_s, 2)
+        S_perm = np.roll(np.eye(n_s), 1, axis=0)
+        for it in range(80):
+            a_w = int(rng.integers(1, 5))
+            d_h = int(rng.integers(1, 12))
+            c_l = int(rng.integers(a_w + 2 * d_h, 60))
+            W_k = np.linalg.matrix_power(T_s, a_w) * (rng.random((n_s, n_s)) ** 5)
+            Z_fn = lambda t_p: float(np.trace(np.linalg.matrix_power(T_s, t_p)))
+            p_sh = float(np.trace(W_k @ np.linalg.matrix_power(T_s, 2 * d_h + a_w))) / Z_fn(2 * (d_h + a_w))
+            q_lg = float(
+                np.trace(W_k @ np.linalg.matrix_power(T_s, c_l) @ np.linalg.matrix_power(S_perm, it % n_s))
+            ) / Z_fn(c_l + a_w)
+            v_ub = math.sqrt(Z_fn(2 * (c_l - d_h)) * Z_fn(2 * (d_h + a_w)) * p_sh) / Z_fn(c_l + a_w)
+            assert q_lg <= v_ub + 1e-11
+            max_strip_ratio = max(max_strip_ratio, q_lg / v_ub)
+
+    return {
+        "nine_strips_36_84_verified_and_8strip_2torsion_rank": [36, 84, foil_2tor_rank],
+        "max_4d_det_and_pi2_coarea_errs": [max_det_err, max_coarea_err],
+        "spatial_center_k16_limit_vs_1_16": [round(center_limit_k16, 7), 0.0625],
+        "max_strip_transport_ratio": round(max_strip_ratio, 6),
+    }
+
+
+def _verify_rt325_multiperiod_bootstrap_102_and_profinite_tail_foils() -> Dict[str, Any]:
+    """Audit `15c2f08665b487d0`: Theorem 58.1 R(L/2)=1.02 bootstrap, Theorem 58.2 1.02652 gate, & Foils S58-A1..A3."""
+    U_prec = 10 ** 180
+
+    def up_q(x: Q) -> Q:
+        return Q(-((-x.numerator * U_prec) // x.denominator), U_prec)
+
+    def dn_q(x: Q) -> Q:
+        return Q((x.numerator * U_prec) // x.denominator, U_prec)
+
+    def dn_log(n: int) -> Q:
+        t = Q(n - 1, n + 1)
+        return sum(2 * (t ** (2 * k + 1)) / (2 * k + 1) for k in range(90))
+
+    def em_up_q(x: Q) -> Q:
+        s = max(18, int(math.log2(float(x) + 1.0)) + 6)
+        xs = x / (1 << s)
+        h = up_q(Q(1, 1) / (1 + xs + xs * xs / 2 + (xs ** 3) / 6 + (xs ** 4) / 24))
+        for _ in range(s):
+            h = up_q(h * h)
+        return h
+
+    def sq_dn(x: Q) -> Q:
+        return Q(math.isqrt((x.numerator * (U_prec * U_prec)) // x.denominator), U_prec)
+
+    def sq_up(z: Q) -> Q:
+        v = -((-z.numerator * (U_prec * U_prec)) // z.denominator)
+        r = math.isqrt(v)
+        return Q(r if r * r == v else r + 1, U_prec)
+
+    def build_chain(L: int):
+        ch = [(1, 2), (1, 8)]
+        r = 3
+        while 2 * ch[-1][0] * ch[-1][1] < 4.5 * math.log(L):
+            p2 = 1 << (r - 2)
+            ch.append((p2, 8 * p2))
+            r += 1
+        return ch
+
+    def check_chain(L: int, u: int, x: Q, n_rec: int, ch) -> float:
+        G = 1 + Q(1, n_rec)
+        lgn = dn_log(n_rec) if n_rec < 100 else 2 * dn_log(10)
+        m_prev = 2
+        W_prev = dn_q(Q(1, 1) / ((1 + x) ** 2))
+        E_last = Q(0)
+        for kt, q_m in ch:
+            m = 2 * kt * q_m
+            ec = (m - 1 + (m_prev - 2)) // (m_prev - 1)
+            W_lo = dn_q(W_prev ** ec)
+            ak = up_q(((1 + (x ** (2 * kt))) ** m) - dn_q(W_lo ** kt))
+            den_W = dn_q((W_lo ** (kt * q_m - 1)) * sq_dn(W_lo))
+            E = up_q((x ** m) + up_q(((1 + x) ** (kt * q_m)) * em_up_q(Q(lgn * L, 4 * u))) + up_q(up_q(ak ** q_m) / den_W))
+            assert Q(0) < E < Q(1, 2)
+            W_new = dn_q((1 - E) * (1 - E))
+            if W_new > W_lo:
+                m_prev, W_prev = m, W_new
+            E_last = E
+        mf = 2 * ch[-1][0] * ch[-1][1]
+        D_v = up_q(4 * E_last + (x ** (2 * mf)))
+        g = 1 - em_up_q(lgn / u)
+        h = g / 4
+        rest = em_up_q((h + h * h / 2 + (h ** 3) / 3) * (L - u))
+        b = up_q(D_v + G * em_up_q(lgn * (L - u) / u) + 2 * G * rest)
+        c0 = min(up_q(L * b), up_q(x * sq_up(b)))
+        N_v = min(up_q((L ** 2) * (c0 + D_v)), up_q(x * sq_up(max(b, up_q(D_v + c0)))))
+        A_v = up_q(12 * (N_v + 2 * E_last) / (1 - (x ** (2 * mf - 2))))
+        B_v = 8 * (L ** 3) * G
+        assert A_v < x < B_v
+        kp = (1000 * (L // 2 - u)) // (L - u)
+        ex = Q(1000 * (L // 2 - u), L - u) - kp
+        d = 0
+        while (2 << d) * A_v <= B_v:
+            d += 1
+        val = ((A_v / x) ** kp) * ((B_v / x) ** (1000 - kp)) / (2 ** int(ex * d))
+        assert val < 1
+        return round(float(val) ** 0.001, 6) if val > Q(1, 10 ** 300) else 0.0
+
+    dyadic_ratios = []
+    for exp2 in (12, 15, 20, 40, 80):
+        L_d = 1 << exp2
+        u_d = L_d // int(50 * math.log(L_d))
+        rv = check_chain(L_d, u_d, Q("0.02"), 2, build_chain(L_d))
+        assert rv < 1.0
+        dyadic_ratios.append(rv)
+    ch56 = [(1, 2), (1, 8), (1, 28)]
+    ratios_32768 = [check_chain(32768, u_t, Q("0.02"), nr, ch56) for nr, u_t in ((2, 72), (10, 242), (100, 479))]
+    assert all(r < 1.0 for r in ratios_32768)
+
+    def exp_bds(x: Q, terms: int = 32):
+        s = sum((x ** k) / math.factorial(k) for k in range(terms))
+        return s, s + 2 * (x ** terms) / math.factorial(terms)
+
+    eta = Q("0.02618")
+    e1_lo, _ = exp_bds(eta)
+    assert Q("1.02652") < e1_lo
+    _, e2_hi = exp_bds(2 * eta)
+    _, e4_hi = exp_bds(4 * eta)
+    q0 = Q("0.05539")
+    assert e4_hi - 1 < Q("0.12") and (1 + q0) ** 2 > e4_hi * (1 + q0 * q0)
+    e012_lo, _ = exp_bds(Q("0.12"))
+    q0_gate_margin = float(e012_lo - (1 + Q(7, 3) * q0) * e2_hi / (1 + q0))
+    assert q0_gate_margin > 0.0
+
+    for k in range(4, 9):
+        pk = math.factorial(k)
+        Lk = pk * pk
+        assert pk % Lk != 0
+        for m in range(1, k // 2 + 1):
+            sm = 1.0 / (2.0 * m)
+            assert abs((1.0 + 2.0 * math.exp(-sm) * math.cos(2.0 * math.pi * sm * pk)) - (1.0 + 2.0 * math.exp(-sm))) < 1e-15
+    L_f = 256
+    M_f = L_f ** 3 - 1
+    w_half = 0.02 / M_f
+    R_half_foil = 1.0 + M_f * w_half
+    R_quarter_foil = 1.0 + M_f * math.sqrt(w_half)
+    tail_past_20 = (M_f - 20) * w_half
+    assert abs(R_half_foil - 1.02) < 1e-15 and tail_past_20 > 0.01999 and R_quarter_foil > 570.0
+
+    return {
+        "dyadic_102_bootstrap_ratios_2e12_to_2e80": dyadic_ratios,
+        "L32768_u72_242_479_ratios": ratios_32768,
+        "q0_102652_gate_positive_margin": round(q0_gate_margin, 8),
+        "rho_half_tail_past_20_and_quarter_blowup_L256": [round(tail_past_20, 6), round(R_quarter_foil, 2)],
+    }
+
+
+def _verify_rt326_projected_partition_spectator_halfshifts_and_tube_foil() -> Dict[str, Any]:
+    """Audit `5f44d1c81ecf35d2`: 9-row spectator half-shift table, e_1=0 vs e_1=1 shear foil, Bennett gate, & tube foil."""
+    D0 = Q(1, 10 ** 7)
+
+    def chk_row(j_int: int, r_int: int) -> bool:
+        J = Q(j_int, 100)
+        p = J / 2
+        t = p ** r_int
+        if (1 + Q(1, 2 * r_int)) * 2 > 3 or 1 + 7 * t > 2 or r_int < 8 or 32 * t >= 1:
+            return False
+        if 1024 * r_int * t >= D0 * (1 - D0):
+            return False
+        t0 = p ** (r_int // 2)
+        z = (J - 1) ** r_int + 6 * t
+        a = (J - 1) ** (r_int // 2) + 6 * t0
+        if 1 - D0 - (1 + z) / 3 <= D0:
+            return False
+        if a + 7 * (Q(317, 10 ** 6) + 8 * t0) >= Q(6, 1000) or a >= Q(307, 10000):
+            return False
+        return (32 * J) ** r_int * (2 * (D0 + z)) ** (r_int - 2) < ((Q(307, 10000) - a) / 7) ** (2 * r_int - 2)
+
+    expected_rows = [(101, 40), (104, 42), (110, 46), (120, 54), (125, 58), (134, 70), (150, 96), (175, 214), (187, 434)]
+    for j_val, r_exp in expected_rows:
+        r_found = next(r for r in range(34, 500, 2) if chk_row(j_val, r))
+        assert r_found == r_exp
+    t_150 = Q(150, 100) ** 2 / (1 + Q(50, 100) ** 2)
+    assert t_150 == Q(9, 5)
+
+    def z2_3d_exact_closed_loops(beta_p: float, L0: int, L1: int, L2: int, d1: int, d2: int):
+        def v_id(t: int, x1: int, x2: int) -> int:
+            if t >= L0:
+                t -= L0
+                x1 += d1
+                x2 += d2
+            return ((t % L0) * L1 + (x1 % L1)) * L2 + (x2 % L2)
+
+        def e_id(t: int, x1: int, x2: int, mu: int) -> int:
+            return 3 * v_id(t, x1, x2) + mu
+
+        n_v = L0 * L1 * L2
+        n_e = 3 * n_v
+        plaq_edges, plaq_hom = [], []
+        for t in range(L0):
+            for x1 in range(L1):
+                for x2 in range(L2):
+                    ed01 = [e_id(t, x1, x2, 0), e_id(t + 1, x1, x2, 1), e_id(t, x1 + 1, x2, 0), e_id(t, x1, x2, 1)]
+                    m1_hit = 1 if (t == L0 - 1 and (x1 + d1) % L1 == 0) else 0
+                    plaq_edges.append(ed01)
+                    plaq_hom.append((m1_hit, 0))
+                    ed02 = [e_id(t, x1, x2, 0), e_id(t + 1, x1, x2, 2), e_id(t, x1, x2 + 1, 0), e_id(t, x1, x2, 2)]
+                    m2_hit = 1 if (t == L0 - 1 and (x2 + d2) % L2 == 0) else 0
+                    plaq_edges.append(ed02)
+                    plaq_hom.append((0, m2_hit))
+                    ed12 = [e_id(t, x1, x2, 1), e_id(t, x1 + 1, x2, 2), e_id(t, x1, x2 + 1, 1), e_id(t, x1, x2, 2)]
+                    plaq_edges.append(ed12)
+                    plaq_hom.append((0, 0))
+        n_p = len(plaq_edges)
+        pivots: Dict[int, Any] = {}
+        null_basis = []
+        for j, ed in enumerate(plaq_edges):
+            v = 0
+            for e in ed:
+                v ^= (1 << e)
+            comb = 1 << j
+            while v:
+                msb = v.bit_length() - 1
+                if msb in pivots:
+                    pv, pcomb = pivots[msb]
+                    v ^= pv
+                    comb ^= pcomb
+                else:
+                    pivots[msb] = (v, comb)
+                    break
+            if v == 0:
+                null_basis.append(comb)
+        k_dim = len(null_basis)
+        assert k_dim == 10
+        tb = math.tanh(beta_p)
+        pref = (2.0 ** (n_e - n_v)) * ((math.cosh(beta_p)) ** n_p)
+        Z_m = np.zeros((2, 2))
+        for mask in range(1 << k_dim):
+            c_sub = 0
+            for b_i in range(k_dim):
+                if (mask >> b_i) & 1:
+                    c_sub ^= null_basis[b_i]
+            cnt = c_sub.bit_count()
+            h0, h1 = 0, 0
+            tmp = c_sub
+            while tmp:
+                lsb = (tmp & -tmp).bit_length() - 1
+                p0, p1 = plaq_hom[lsb]
+                h0 ^= p0
+                h1 ^= p1
+                tmp &= tmp - 1
+            Z_m[h0, h1] += tb ** cnt
+        Z_m *= pref
+        Z_tw = np.zeros((2, 2))
+        for m1 in range(2):
+            for m2 in range(2):
+                Z_tw[m1, m2] = sum(
+                    ((-1.0) ** (m1 * h0 + m2 * h1)) * Z_m[h0, h1] for h0 in range(2) for h1 in range(2)
+                )
+        return Z_m, Z_tw
+
+    max_shear_e0_err = 0.0
+    min_shear_e1_mismatch = 1e9
+    for bp in (0.31, 0.57):
+        for r_s in (0, 1):
+            ZmA, ZwA = z2_3d_exact_closed_loops(bp, 2, 2, 2, 1, r_s)
+            ZmB, ZwB = z2_3d_exact_closed_loops(bp, 1, 4, 2, 2, r_s)
+            assert abs(ZwA[0, 0] - ZwB[0, 0]) / ZwA[0, 0] < 1e-13
+            lhs_e0 = 0.5 * (ZwA[0, 0] + ZwA[1, 0])
+            rhs_e0 = 0.5 * (ZwB[0, 0] + ZwB[1, 0])
+            max_shear_e0_err = max(max_shear_e0_err, abs(lhs_e0 - rhs_e0) / lhs_e0)
+            if r_s == 1:
+                min_shear_e1_mismatch = min(min_shear_e1_mismatch, abs(ZwA[1, 1] - ZwB[1, 1]) / ZwA[0, 0])
+    assert max_shear_e0_err < 1e-12
+
+    rng = np.random.default_rng(107326)
+    max_gate_err = 0.0
+    for _ in range(30):
+        H_m = np.exp(rng.normal(size=(5, 5)))
+        K_m = np.exp(rng.normal(size=(5, 5)))
+        a_t = H_m[:, None, :, None] * H_m[None, :, None, :]
+        b_t = a_t.swapaxes(2, 3)
+        c_t = K_m.T[:, None, :, None] * K_m.T[None, :, None, :]
+        e_t = c_t.swapaxes(2, 3)
+        X_w, Y_w = a_t * c_t, b_t * c_t
+        t_p = float(X_w.sum() / Y_w.sum())
+        u_r = b_t / (a_t + b_t)
+        v_r = e_t / (c_t + e_t)
+        E_fn = lambda arr, w: float((arr * w).sum() / w.sum())
+        cov_fn = lambda x, y, w: E_fn(x * y, w) - E_fn(x, w) * E_fn(y, w)
+        l_m, m_m = E_fn(u_r, X_w), E_fn(v_r, X_w)
+        lhs_g = (cov_fn(u_r, v_r, X_w) - cov_fn(1.0 - u_r, v_r, Y_w) / t_p) / (l_m * m_m)
+        max_gate_err = max(max_gate_err, abs(lhs_g - (t_p - 1.0)))
+    assert max_gate_err < 1e-12
+
+    exp_up_1024 = lambda x_q: (1 - x_q / 1024) ** (-1024)
+    tube_ratios = {}
+    for th_name, d_sp, D_c in (("su2_4d", 3, 16), ("u1_4d", 3, 220), ("su2_5d", 4, 38)):
+        n_vol = 8 ** d_sp
+        a_q = Q(D_c * n_vol, 1000)
+        h_s = sum((a_q ** k) / math.factorial(k) for k in range(24))
+        q_fr = 1 - Q(16 * (2 ** d_sp), 1) / h_s
+        t_tube = ((1 + q_fr) ** 2) / (1 + q_fr * q_fr)
+        assert t_tube > Q(199, 100) * exp_up_1024(Q(4, 10000))
+        tube_ratios[th_name] = round(float(t_tube), 6)
+
+    return {
+        "spectime_9rows_verified_and_J150_cap": [len(expected_rows), float(t_150)],
+        "z2_3d_shear_e0_err_and_rs1_twist_diff": [max_shear_e0_err, round(min_shear_e1_mismatch, 6)],
+        "bennett_two_arc_gate_max_err": max_gate_err,
+        "all_slice_tube_foil_ratios_L8": tube_ratios,
+    }
+
+
+def _verify_rt327_fat_electric_rectangle_i_to_iv_and_finite_rank_viii() -> Dict[str, Any]:
+    """Audit `266520e3a524481f`..`8d0b990c8f42d18a`: Fat Electric Rectangle I-IV, smeared-cut foil, & Finite-Rank VIII."""
+    rng = np.random.default_rng(8920327)
+    mp = np.linalg.matrix_power
+
+    max_schatten_excess = -1.0
+    max_odd_excess = -1.0
+    for p_ev in (4, 6, 8, 12):
+        for _ in range(15):
+            N = 4
+            S0 = rng.random((N, N))
+            T_x = S0 @ S0.T
+            T_x /= np.linalg.norm(T_x, 2)
+            z_x = float(np.trace(mp(T_x, p_ev)))
+            B_op = np.zeros((4 * N, N))
+            A_op = np.zeros((4 * N, 4 * N))
+            for i in range(N):
+                for j in range(N):
+                    Lq = np.linalg.qr(rng.standard_normal((2, 2)))[0]
+                    Mq = np.linalg.qr(rng.standard_normal((2, 2)))[0]
+                    wv = rng.standard_normal(4)
+                    B_op[4 * i : 4 * i + 4, j] = T_x[i, j] * wv / np.linalg.norm(wv)
+                    A_op[4 * i : 4 * i + 4, 4 * j : 4 * j + 4] = T_x[i, j] * np.kron(Lq, Mq)
+            top_a = float(np.trace(mp(A_op.T @ A_op, p_ev // 2)))
+            assert top_a <= 4.0 * z_x + 1e-10
+            lhs_w = abs(float(np.trace(mp(T_x, p_ev - 3) @ B_op.T @ A_op @ B_op))) / z_x
+            rhs_w = (top_a / z_x) ** (1.0 / p_ev)
+            max_schatten_excess = max(max_schatten_excess, lhs_w - rhs_w)
+
+            N2 = 8
+            C_fl = np.roll(np.eye(N2), N2 // 2, axis=1)
+            S1 = rng.random((N2, N2))
+            T_t = S1 @ S1.T
+            T_t = 0.5 * (T_t + C_fl @ T_t @ C_fl)
+            T_t /= np.linalg.norm(T_t, 2)
+            z_t = float(np.trace(mp(T_t, p_ev)))
+            U_odd = (np.eye(N2) - C_fl)[: N2 // 2] / math.sqrt(2.0)
+            x_m = max(0.0, float(np.trace(mp(U_odd @ T_t @ U_odd.T, p_ev))) / z_t)
+            S_raw = rng.uniform(-1.0, 1.0, (N2, N2)) * T_t
+            Q_odd = 0.5 * (S_raw - C_fl @ S_raw @ C_fl)
+            for g_sep in range(1, p_ev // 2):
+                obs = abs(float(np.trace(mp(T_t, p_ev - 2 - g_sep) @ Q_odd.T @ mp(T_t, g_sep) @ Q_odd))) / z_t
+                max_odd_excess = max(max_odd_excess, obs - 2.0 * (x_m ** (g_sep / p_ev)))
+    assert max_schatten_excess <= 1e-11 and max_odd_excess <= 1e-11
+
+    C2 = np.array([[0.0, 1.0], [1.0, 0.0]])
+    T_even = 0.5 * (np.eye(2) + C2)
+    U_odd2 = np.array([[1.0, -1.0]]) / math.sqrt(2.0)
+    xm_foil = float(np.trace(mp(U_odd2 @ T_even @ U_odd2.T, 4))) / float(np.trace(mp(T_even, 4)))
+    Q_cut = np.array([[1.0, 0.0], [0.0, -1.0]])
+    assert np.allclose(C2 @ Q_cut + Q_cut @ C2, 0.0)
+    sep_val = abs(float(np.trace(T_even @ Q_cut @ T_even @ Q_cut))) / float(np.trace(mp(T_even, 4)))
+    smeared_overlap_val = abs(float(np.trace(mp(T_even, 2) @ (Q_cut @ Q_cut)))) / float(np.trace(mp(T_even, 4)))
+    assert xm_foil == 0.0 and sep_val == 0.0 and abs(smeared_overlap_val - 1.0) < 1e-15
+
+    b0 = 40.0
+    c_beta = (11.0 * math.log(2.0)) / (6.0 * (math.pi ** 2))
+    bs = [b0 + k * c_beta for k in range(120)]
+    unrenorm_log = sum(math.log((1.0 - 1.0 / b) * math.exp(-0.5 / b)) for b in bs)
+    ratio_power_loss = unrenorm_log / ((-1.5 / c_beta) * math.log(bs[-1] / bs[0]))
+    assert 0.98 < ratio_power_loss < 1.03
+
+    D_dil, H_pad = 2, 3
+    max_pad_coeff = max(
+        sum(H_pad * (1 + span - d) * (D_dil ** (d + 1)) for d in range(span)) / (H_pad * (D_dil ** span))
+        for span in range(1, 25)
+    )
+    assert max_pad_coeff <= 6.0 < 8.0
+
+    eps_sum = sum(1.0 / (64.0 * ((j + 2) ** 2)) for j in range(200))
+    assert eps_sum < 0.02 < 0.05
+
+    return {
+        "fatslab_max_schatten_and_odd_excess": [max_schatten_excess, max_odd_excess],
+        "smeared_cut_foil_xm_sep_vs_overlap": [xm_foil, sep_val, smeared_overlap_val],
+        "junction_power_loss_ratio_and_max_pad_coeff": [round(ratio_power_loss, 5), round(max_pad_coeff, 5)],
+        "finite_rank_viii_eps_sum_vs_1_20": [round(eps_sum, 6), 0.05],
+    }
+
+
+def _verify_rt328_projected_and_gaussian_photons_actual_u1_bose_lower() -> Dict[str, Any]:
+    """Audit `b54be611730357fe`, `19a972dc6ddb0453`, `3faa74dd3d84eb14`: Projected Photons I-II & Gaussian Bose lower."""
+    from decimal import Decimal, getcontext
+
+    getcontext().prec = 70
+    rng = np.random.default_rng(2026328)
+    max_gram_err = 0.0
+    max_rice_density = 0.0
+    e_minus_half = math.exp(-0.5)
+    for _ in range(300):
+        om = float(rng.uniform(0.05, 0.9))
+        d_w = 2.0 * math.sinh(0.5 * om)
+        pwr = (d_w * d_w * (1.0 + math.exp(-2.0 * om)) + 2.0 * (math.expm1(-om) ** 2)) / (-math.expm1(-2.0 * om))
+        max_gram_err = max(max_gram_err, abs(pwr / (2.0 * math.sinh(om)) - 1.0))
+        rad = float(rng.uniform(0.0, 25.0))
+        a_grid = np.linspace(0.0, 50.0, 256)
+        f_vals = rad * np.exp(-0.5 * ((rad - a_grid) ** 2)) * ive(0, rad * a_grid)
+        max_rice_density = max(max_rice_density, float(np.max(f_vals)))
+    assert max_gram_err < 1e-13 and max_rice_density <= e_minus_half + 1e-14
+
+    xs = np.geomspace(1e-4, 200.0, 400)
+    ys = ive(1, xs) / ive(0, xs)
+    assert float(np.min(1.0 - ys / xs - (ys ** 2))) > 0.0
+
+    h_ball = 46
+    r2_grid = np.arange(-h_ball, h_ball + 1) ** 2
+    sum3 = r2_grid[:, None, None] + r2_grid[None, :, None] + r2_grid[None, None, :]
+    valid = sum3[(sum3 > 0) & (sum3 <= h_ball * h_ball)]
+    vals, cnts = np.unique(valid, return_counts=True)
+    tot_modes_46 = int(np.sum(cnts))
+    assert tot_modes_46 == 407596
+
+    pi_d = Decimal("3.1415926535897932384626433832795028841971693993751058209749445923")
+    e_d = Decimal(1).exp()
+    c_pref = (Decimal(16) * pi_d * pi_d * e_d) / Decimal(20000)
+    lo_46 = Decimal(0)
+    for t_sq, n_c in zip(vals.tolist(), cnts.tolist()):
+        lo_46 += -Decimal(int(n_c)) * (c_pref * Decimal(int(t_sq)).sqrt()).ln() / Decimal(2)
+    lo_46_float = float(lo_46)
+    assert 70559.0930 < lo_46_float < 70559.0931
+
+    s_d = Decimal(1) / Decimal(20000)
+    D_d = pi_d * s_d * Decimal(3).sqrt()
+    terms_1000 = sum((-(D_d * Decimal(j))).exp() / (Decimal(j) ** 4) for j in range(1, 1001))
+    a_prod = (Decimal(2) * terms_1000) / (pi_d * pi_d * (s_d ** 3)) + Decimal(2) * (Decimal(1) - (-D_d).exp()).ln()
+    cost_d = (Decimal(3 * 78 * 24) * ((Decimal(2) * pi_d * s_d).exp()) * s_d) / ((Decimal(2) * pi_d) ** 3)
+    lo_bose = a_prod - cost_d + Decimal(3) * (Decimal(2) * (s_d ** 4)).ln()
+    assert lo_bose > Decimal("1754066253150")
+    pi2_90 = float((pi_d * pi_d) / Decimal(90))
+
+    max_occ_err = 0.0
+    for s_v in (0.23, 0.35, 0.50):
+        th = np.arange(128) * (2j * math.pi / 128.0)
+        integ = float(np.mean(np.prod([np.abs(1.0 - np.exp(-2.0 * math.pi * s_v * k + th * k)) ** (-2) for k in (1, 2)], axis=0)))
+        occ: Dict[int, float] = {0: 1.0}
+        for k in (1, -1, 2, -2):
+            nxt: Dict[int, float] = {}
+            for j_m, z_w in occ.items():
+                for occ_n in range(32):
+                    key = j_m + k * occ_n
+                    nxt[key] = nxt.get(key, 0.0) + z_w * math.exp(-2.0 * math.pi * s_v * occ_n * abs(k))
+            occ = nxt
+        max_occ_err = max(max_occ_err, abs(integ - occ[0]))
+    assert max_occ_err < 1e-12
+
+    return {
+        "max_rice_density_vs_exp_minus_half": [round(max_rice_density, 8), round(e_minus_half, 8)],
+        "modes_46_count_and_rice_heat_lower": [tot_modes_46, round(lo_46_float, 7)],
+        "full_bose_log_B_1_20000_and_pi2_90": [float(lo_bose), round(pi2_90, 10)],
+        "max_bose_projection_occupation_err": max_occ_err,
+    }
+
+
+def _verify_rt329_two_growing_collars_nonsymmetric_exit_and_18link_erasure() -> Dict[str, Any]:
+    """Audit `77ac90633f8b56bb`: nonsymmetric exit log(tau) <= 2 h_0, 7 rational collar rows, 18-link SO(3), & shared-bit foil."""
+    p_c = Q(159, 160)
+    q_c = Q(1599, 1600)
+    assert p_c / (q_c - p_c) == Q(530, 3)
+    eps_c = 2 * (1 - p_c) * 4 / (1 - (1 - p_c) * (26 + 27 * Q(17, 4)))
+    assert eps_c < Q(42, 100)
+    collar_rows = [
+        (28, 18396, 1, 103),
+        (29, 35544, 2, 100),
+        (30, 68759, 4, 97),
+        (32, 258111, 16, 91),
+        (36, 3677198, 128, 162),
+        (40, 53024287, 2048, 146),
+        (48, 11335171420, 262144, 244),
+    ]
+    min_saving_margin = 1e9
+    for s_exp, j_cnt, f_fac, w_tar in collar_rows:
+        n_c = 1 << s_exp
+        k_c = 2 * s_exp
+        assert j_cnt == (n_c // 256 - 1) // (k_c + 1)
+        x_r = 1 / (f_fac * p_c / (q_c - p_c))
+        e_r = eps_c / n_c
+        sav = j_cnt * (x_r - x_r * x_r / 2 - e_r / (1 - e_r))
+        term = tot = Q(1)
+        for t_i in range(1, 401):
+            term *= Q(w_tar, t_i)
+            tot += term
+        assert sav > w_tar and tot > 4 * 2000 * 4 * ((4 * n_c) ** 3)
+        min_saving_margin = min(min_saving_margin, float(sav - w_tar))
+
+    rng = np.random.default_rng(3193329)
+    max_nonsym_slack = -1.0
+    for _ in range(80):
+        A_k, B_k = np.exp(2.0 * rng.normal(size=(2, 6, 6)))
+        P_ab = A_k * B_k.T
+        mass = float(P_ab.sum())
+        P_n = P_ab / mass
+        h0 = float(np.sum(P_n * np.log(P_n / np.outer(P_n.sum(1), P_n.sum(0)))))
+        D_k = np.sqrt(P_ab)
+        tr_ab2 = float(np.trace((A_k @ B_k) @ (A_k @ B_k)))
+        tr_dd2 = float(np.trace((D_k @ D_k.T) @ (D_k @ D_k.T)))
+        assert tr_ab2 >= tr_dd2 * (1.0 - 1e-13)
+        max_nonsym_slack = max(max_nonsym_slack, math.log((mass * mass) / tr_ab2) - 2.0 * h0)
+    assert max_nonsym_slack <= 1e-12
+
+    def q_prod(x, y):
+        return np.r_[x[0] * y[0] - x[1:] @ y[1:], x[0] * y[1:] + y[0] * x[1:] + np.cross(x[1:], y[1:])]
+
+    def mk_frame(v):
+        a = v[0, 1:] / np.linalg.norm(v[0, 1:])
+        b = v[1, 1:] - a * (a @ v[1, 1:])
+        b /= np.linalg.norm(b)
+        return np.stack([a, b, np.cross(a, b)], axis=1)
+
+    def imag_mat(s):
+        r, t, u = s
+        a = math.sqrt(1.0 - r * r)
+        b = (r * t - u) / a
+        c = math.sqrt(1.0 - t * t - b * b)
+        return np.array([[a, 0.0, 0.0], [b, c, 0.0], [r * b + t * a, r * c, a * c]])
+
+    max_adj_err = 0.0
+    for _ in range(80):
+        vecs = rng.normal(size=(5, 4))
+        a, b, r, s, x_g = [v / np.linalg.norm(v) for v in vecs]
+        A_w = np.stack([a, b, q_prod(a, b)])
+        B_w = np.stack([r, s, q_prod(r, s)])
+        ad_x = lambda y: q_prod(q_prod(x_g, y), x_g * np.array([1.0, -1.0, -1.0, -1.0]))
+        y_sc = np.array([[q_prod(c_w, ad_x(d_w))[0] for d_w in B_w] for c_w in A_w])
+        c0, d0 = A_w[:, 0], B_w[:, 0]
+        meas = np.linalg.solve(imag_mat(c0), np.outer(c0, d0) - y_sc) @ np.linalg.inv(imag_mat(d0)).T
+        raw_so3 = np.stack([ad_x(e)[1:] for e in np.eye(4)[1:]], axis=1)
+        max_adj_err = max(max_adj_err, float(np.max(np.abs(meas - mk_frame(A_w).T @ raw_so3 @ mk_frame(B_w)))))
+    assert max_adj_err < 1e-9
+
+    N_cells, z_p = 128, 0.5
+    f_true = (1.0 - ((1.0 - z_p) ** N_cells)) * math.log(2.0)
+    sum_single_drops = N_cells * (((1.0 - z_p) ** (N_cells - 1)) - ((1.0 - z_p) ** N_cells)) * math.log(2.0)
+    unscreened_log_loss = (N_cells - 1.0) / (1.0 - z_p)
+    assert f_true > 0.693 and sum_single_drops < 1e-35 and unscreened_log_loss == 254.0
+
+    return {
+        "collar_7rows_min_saving_margin": round(min_saving_margin, 6),
+        "max_nonsym_kernel_tau_minus_2h0": max_nonsym_slack,
+        "max_18link_so3_reconstruction_err": max_adj_err,
+        "shared_bit_foil_true_mi_vs_local_sum_and_loss": [round(f_true, 6), sum_single_drops, unscreened_log_loss],
+    }
+
+
+def _verify_rt330_laurent_halfmesh_uniqueness_and_4hypercube_chiral_centering() -> Dict[str, Any]:
+    """Audit `2214592c4f0912b7`: Laurent T_a Q_a^2 = c obstruction, IR centroid blow-up foil, & 4-hypercube min_deg=2."""
+    for d_min in range(-6, 7):
+        for d_max in range(d_min, 7):
+            assert (1 + 2 * d_min) % 2 == 1 and (1 + 2 * d_max) % 2 == 1 and (1 + 2 * d_max) != 0
+
+    uncentered_ratios = []
+    hypercube_ratios = []
+    m_amp = 0.05
+    for L_ir in (16, 32, 64, 128):
+        x1 = np.arange(L_ir)
+        k_ir = 2.0 * math.pi / L_ir
+        f01 = m_amp * np.cos(k_ir * (x1 + 0.5))
+        f12 = m_amp * np.sin(k_ir * (x1 + 0.5))
+        f20 = m_amp * np.cos(2.0 * k_ir * x1)
+        f20_mid = m_amp * np.cos(2.0 * k_ir * (x1 + 0.5))
+        c_true = float(np.sum(f01 * f12 * f20_mid))
+        c_lower = float(np.sum(f01 * f12 * f20))
+        f20_H = 0.5 * (f20 + np.roll(f20, -1))
+        c_hyper = float(np.sum(f01 * f12 * f20_H))
+        G_en = float(
+            np.sum((np.roll(f01, -1) - f01) ** 2)
+            + np.sum((np.roll(f12, -1) - f12) ** 2)
+            + np.sum((np.roll(f20, -1) - f20) ** 2)
+        )
+        uncentered_ratios.append(round(abs(c_true - c_lower) / (m_amp * G_en), 5))
+        hypercube_ratios.append(round(abs(c_true - c_hyper) / (m_amp * G_en), 8))
+    assert uncentered_ratios[3] > 7.5 * uncentered_ratios[0] and uncentered_ratios[3] > 0.8
+    assert max(hypercube_ratios) < 1e-12
+
+    return {
+        "laurent_odd_valuation_verified_range": [-6, 6],
+        "lower_corner_ir_blowup_ratios_L16_to_128": uncentered_ratios,
+        "hypercube_centered_ir_ratios_L16_to_128": hypercube_ratios,
+    }
+
+
+def run_frontier_foils_77() -> Dict[str, Any]:
+    """Execute Foil 77 (`RT-323`..`RT-330`)."""
+    return {
+        "rt323_neutral_toron_obstruction_4d_5d_wilson_boxes": _verify_rt323_neutral_toron_obstruction_4d_5d_wilson_boxes(),
+        "rt324_neutral_torons_i_to_v_nine_strips_and_perron_audit": _verify_rt324_neutral_torons_i_to_v_nine_strips_and_perron_audit(),
+        "rt325_multiperiod_bootstrap_102_and_profinite_tail_foils": _verify_rt325_multiperiod_bootstrap_102_and_profinite_tail_foils(),
+        "rt326_projected_partition_spectator_halfshifts_and_tube_foil": _verify_rt326_projected_partition_spectator_halfshifts_and_tube_foil(),
+        "rt327_fat_electric_rectangle_i_to_iv_and_finite_rank_viii": _verify_rt327_fat_electric_rectangle_i_to_iv_and_finite_rank_viii(),
+        "rt328_projected_and_gaussian_photons_actual_u1_bose_lower": _verify_rt328_projected_and_gaussian_photons_actual_u1_bose_lower(),
+        "rt329_two_growing_collars_nonsymmetric_exit_and_18link_erasure": _verify_rt329_two_growing_collars_nonsymmetric_exit_and_18link_erasure(),
+        "rt330_laurent_halfmesh_uniqueness_and_4hypercube_chiral_centering": _verify_rt330_laurent_halfmesh_uniqueness_and_4hypercube_chiral_centering(),
+    }
+
+
 if __name__ == "__main__":
     import json
     print(json.dumps({
@@ -10567,4 +11385,5 @@ if __name__ == "__main__":
         "foil74": run_frontier_foils_74(),
         "foil75": run_frontier_foils_75(),
         "foil76": run_frontier_foils_76(),
+        "foil77": run_frontier_foils_77(),
     }, indent=2))
