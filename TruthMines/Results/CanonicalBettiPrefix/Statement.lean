@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.RingTheory.LocalHomological.CanonicalModule
+public import TruthMines.Core.RingTheory.LocalHomological.RationalDualModule
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 @[expose] public noncomputable section

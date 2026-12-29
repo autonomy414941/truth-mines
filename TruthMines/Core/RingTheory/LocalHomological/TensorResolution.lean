@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensorTotal
 public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensorModules
 public import TruthMines.Core.RingTheory.LocalHomological.TensorHomotopy
+public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+public import Mathlib.Algebra.Category.ModuleCat.Projective
 
 @[expose] public noncomputable section
 

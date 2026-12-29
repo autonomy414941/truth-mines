@@ -1,10 +1,8 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensor
-public import Mathlib.Algebra.Homology.BifunctorHomotopy
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.Bifunctor
+public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 

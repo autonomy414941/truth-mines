@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.TensorResolution
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
 
 @[expose] public noncomputable section
 

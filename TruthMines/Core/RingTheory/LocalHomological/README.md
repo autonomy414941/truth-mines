@@ -13,7 +13,7 @@ This is a consolidation of the corresponding established constructions from `Res
 The adopted canonical Betti-prefix result also uses the general native tensor-resolution machinery directly:
 
 - `AugmentedRationalAlgebra` constructs the finite-dimensional augmented local rational algebras, proves their local/Noetherian structures and identifies the tensor product augmentation and nilpotence.
-- `CanonicalModule`, `RationalRestriction` and `RationalCanonicalModule` identify the actual coextension-of-scalars canonical module with the rational dual, its residue field and minimal-resolution ranks.
+- `RationalDualModule`, `RationalRestriction` and `RationalCanonicalModule` identify the actual coextension-of-scalars canonical module with the rational dual, its residue field and minimal-resolution ranks.
 - `ExternalTensor`, `ExternalTensorTotal` and `ExternalTensorModules` construct the genuine external tensor bifunctor of modules over distinct rational algebras using the existing tensor-algebra module and native tensor symmetry, compare its total complexes with rational restriction, and give the free and canonical-dual tensor isomorphisms.
 - `TensorHomotopy` shares the native signed-tensor homotopy equivalence with the existing `ResolutionComplex` cochain proof, and `TensorResolution` constructs the actual minimal projective tensor resolution; `BettiConvolution` proves `tensor_bettiLength` and `canonicalBetti_tensor`, the all-degree native Tor convolution (equivalently multiplication of the canonical Poincaré series).
 

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.AugmentedRationalAlgebra
-public import TruthMines.Core.RingTheory.LocalHomological.CanonicalModule
+public import TruthMines.Core.RingTheory.LocalHomological.RationalDualModule
 public import TruthMines.Core.RingTheory.LocalHomological.RationalRestriction
 public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
 public import Mathlib.LinearAlgebra.Dual.Lemmas
