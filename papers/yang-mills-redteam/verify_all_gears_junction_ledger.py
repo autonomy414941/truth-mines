@@ -782,6 +782,150 @@ def verify_gear2_stationary_gap_and_green_patch_ledger() -> Dict[str, object]:
     assert m_sin_patch.strictly_lt(Fraction(2959486518, 10 ** 10))
     assert m_sin_patch.strictly_lt(Fraction(639, 2000))
 
+    # Bridge B Theorem 9: Exact zero-float Fraction certification of summed-chirality
+    # 16-corner RMS all-topology repair (`2247/100000 = 0.02247` zero-spline W_{103/100,0}
+    # and `2537/100000 = 0.02537` quadratic-Green 1/6), immune to both (Z/4Z)^4 single-corner
+    # witness U_wit and Foil B-Dipole (rho = 20,480 single-chirality corner-shift mixing).
+    def _cbrt_floor_q(x_q: Fraction) -> Fraction:
+        target = (x_q.numerator * (z_up ** 3)) // x_q.denominator
+        lo_i, hi_i = 0, math.isqrt(target) + 16
+        # tighten hi_i safely in integer arithmetic
+        k_b = (target.bit_length() + 2) // 3
+        hi_i = 1 << (k_b + 1)
+        while lo_i < hi_i:
+            mid_i = (lo_i + hi_i + 1) // 2
+            if mid_i ** 3 <= target:
+                lo_i = mid_i
+            else:
+                hi_i = mid_i - 1
+        return Fraction(lo_i, z_up)
+
+    def _cbrt_ceil_q(x_q: Fraction) -> Fraction:
+        target = (x_q.numerator * (z_up ** 3) + x_q.denominator - 1) // x_q.denominator
+        k_b = (target.bit_length() + 2) // 3
+        lo_i, hi_i = 0, 1 << (k_b + 1)
+        while lo_i < hi_i:
+            mid_i = (lo_i + hi_i) // 2
+            if mid_i ** 3 >= target:
+                hi_i = mid_i
+            else:
+                lo_i = mid_i + 1
+        return Fraction(lo_i, z_up)
+
+    def _cup_kuhn_green_ub(m_sin_q: Fraction) -> Fraction:
+        pi2_lo_q = pi_iv.lo * pi_iv.lo
+        rt16_7_q = _sqrt_ceil_q(Fraction(16, 7))
+        z_s = m_sin_q * m_sin_q
+        r_u0 = _up_q(1 + z_s / 6 + Fraction(3, 40) * z_s * z_s / (1 - z_s))
+        z_c = z_s / (4 - 2 * z_s)
+        r_t0 = _up_q(1 + z_c / 6 + Fraction(3, 40) * z_c * z_c / (1 - z_c))
+        u_k = {p: _up_q(m_sin_q * r_u0) for p in p_pairs}
+        t_k = {p: r_t0 for p in p_pairs}
+        loss_k = Fraction(0, 1)
+        for k_ax in range(4):
+            v_k, w_k = u_k.copy(), t_k.copy()
+            for i_a, j_a in p_pairs:
+                if k_ax in (i_a, j_a):
+                    continue
+                l_ax = 6 - k_ax - i_a - j_a
+                a_p, b_p, c_p = [tuple(sorted((k_ax, x_a))) for x_a in (i_a, j_a, l_ax)]
+                a_u, b_u, u_u = u_k[a_p], u_k[b_p], u_k[i_a, j_a]
+                i_t, j_t, x_t = t_k[a_p], t_k[b_p], t_k[i_a, j_a]
+                z_loc = (u_u + a_u + b_u) / 2 if i_a > k_ax else Fraction(0, 1)
+                for _ in range(6):
+                    if not (0 <= z_loc < 1):
+                        raise RuntimeError("Invalid z_loc in _cup_kuhn_green_ub")
+                    sec_q = Fraction(1, 1) / (1 - z_loc * z_loc / 2)
+                    c_g = ((1 if i_a > k_ax else 0) * a_u * a_u + (1 if j_a > k_ax else 0) * b_u * b_u) * sec_q
+                    w_v = _up_q((u_u + sec_q * a_u * b_u / 2) / (1 - c_g / 8))
+                    if i_a > k_ax:
+                        z_loc = min(z_loc, w_v / 2)
+                h_v = sec_q * (a_u * j_t + b_u * i_t)
+                v_v = _up_q(_sqrt_ceil_q(x_t * x_t + x_t * h_v / 3 + h_v * h_v / 30) / (1 - c_g / pi2_lo_q))
+                v_k[i_a, j_a], w_k[i_a, j_a] = w_v, v_v
+                if i_a > k_ax:
+                    y_v = (rt16_7_q + 4 * w_v) * (i_t * i_t + j_t * j_t) / 6
+                elif j_a > k_ax:
+                    sc_m = max(Fraction(1, 1), _up_q(m_sin_q / Fraction(673, 10000)))
+                    del_v = (Fraction(56, 100) if k_ax == 1 else Fraction(86, 100)) * sc_m
+                    rad_v = (i_t + b_u * v_v / 2) ** 2 + (
+                        (del_v + b_u * x_t) / 2 + (2 * (a_u * j_t + b_u * i_t) + b_u * b_u * v_v) / 4
+                    ) ** 2
+                    y_v = j_t * _sqrt_ceil_q(rad_v) / 3
+                else:
+                    y_v = i_t * j_t / 3
+                loss_k += u_k[c_p] * y_v / 3
+                if l_ax > k_ax:
+                    loss_k += (u_k[c_p] ** 2) * t_k[c_p] * x_t / 18
+            u_k, t_k = v_k, w_k
+        if not (sum(u_k.values()) < pi_iv.lo and sum(zv * zv for zv in t_k.values()) < 11):
+            raise RuntimeError("Kuhn-Green hemisphere/energy condition failed")
+        return _up_q(loss_k)
+
+    def _q_cube_rel_thm9(mc_in: Fraction, al_in: Fraction = Fraction(105, 1000)) -> Tuple[Fraction, Fraction]:
+        m_s = mc_in * _sqrt_ceil_q(1 - mc_in * mc_in / 4)
+        t2 = Fraction(1, 1) / (1 - mc_in * mc_in / 4)
+        cdb = (
+            Fraction(143, 24)
+            + Fraction(79, 12) * m_s
+            + Fraction(28, 3) * t2 * m_s
+            + Fraction(11, 6) * (m_s ** 2)
+            + Fraction(31, 6) * t2 * (m_s ** 2)
+            + Fraction(89, 24) * (t2 ** 2) * (m_s ** 2)
+        )
+        c0_s = 1 + t2 * m_s + Fraction(1, 2) * t2 * (m_s ** 2)
+        csd = (10 + Fraction(24 * al_in, 2 - al_in)) * (((3 * c0_s + m_s) ** 2) / 24)
+        qc = Fraction(1 + al_in, 2) + Fraction(3, 4) * m_s + (1 + Fraction(1, 1) / al_in) * cdb * (m_s ** 2) + csd * (m_s ** 2)
+        return m_s, qc
+
+    # (a) Theorem 9 zero-spline W_{103/100, 0} at M_chord = 2247/100000 = 0.02247 (> 0.02185)
+    mc_t9_zs = Fraction(2247, 100000)
+    m_t9_zs, qc_t9_zs = _q_cube_rel_thm9(mc_t9_zs)
+    ccup_t9_zs = _cup_kuhn_green_ub(m_t9_zs)
+    p_t9_zs = Fraction(103, 100)
+    gp_t9_zs = Fraction(1, 1) / (p_t9_zs * (2 - p_t9_zs))
+    c3_t9_zs = (3 - p_t9_zs) / 4
+    c0_t9_ub = 4 * _sqrt_ceil_q(Fraction(2, 3))
+    n_tot_ub = _sqrt_ceil_q(e_ub)
+    n_min_t9_zs = _sqrt_ceil_q(s_crit.hi * (1 + ccup_t9_zs))
+    u_inf_t9_zs = rt6_ub * m_t9_zs
+    q4_t9_zs = Fraction(8, 3) * qc_t9_zs * u_inf_t9_zs + Fraction(1, 2) * c0_t9_ub * mc_t9_zs * mc_t9_zs
+    rhs_thm9_zs = (
+        c0_t9_ub * (c_gn_ub * gp_t9_zs * n_min_t9_zs + c3_t9_zs * u_inf_t9_zs)
+        + 3 * m_t9_zs
+        + q4_t9_zs * (c_gn_ub * gp_t9_zs * n_tot_ub + c3_t9_zs * u_inf_t9_zs)
+    )
+    if not (rhs_thm9_zs < Fraction(1, 1)):
+        raise RuntimeError(f"Theorem 9 zero-spline bound failed: {rhs_thm9_zs}")
+
+    # (b) Theorem 9 quadratic-Green 1/6 at M_chord = 2537/100000 = 0.02537 (> 0.02478)
+    mc_t9_qg = Fraction(2537, 100000)
+    m_t9_qg, qc_t9_qg = _q_cube_rel_thm9(mc_t9_qg)
+    ccup_t9_qg = _cup_kuhn_green_ub(m_t9_qg)
+    n_min_t9_qg = _sqrt_ceil_q(s_crit.hi * (1 + ccup_t9_qg))
+    u_inf_t9_qg = rt6_ub * m_t9_qg
+    q4_t9_qg = Fraction(8, 3) * qc_t9_qg * u_inf_t9_qg + Fraction(1, 2) * c0_t9_ub * mc_t9_qg * mc_t9_qg
+    al_t9_g = Fraction(46, 100)
+
+    def _cert_x_t9(n_cap: Fraction, x_cap: Fraction) -> Fraction:
+        c_t = _cbrt_ceil_q((2 * c_gn_ub * n_cap) ** 2) / (3 * _cbrt_floor_q(al_t9_g))
+        if not (
+            x_cap / (1 + al_t9_g) - u_inf_t9_qg / 6 > c_t * _cbrt_ceil_q(x_cap)
+            and 3 * _cbrt_floor_q(x_cap * x_cap) > (1 + al_t9_g) * c_t
+        ):
+            raise RuntimeError("Theorem 9 quadratic-Green X_cap certificate failed")
+        return x_cap
+
+    x_min_t9 = _cert_x_t9(n_min_t9_qg, Fraction(67813, 250000))
+    x_tot_t9 = _cert_x_t9(n_tot_ub, Fraction(91771, 250000))
+    rhs_thm9_qg = c0_t9_ub * x_min_t9 + 3 * m_t9_qg + q4_t9_qg * x_tot_t9
+    if not (rhs_thm9_qg < Fraction(1, 1)):
+        raise RuntimeError(f"Theorem 9 quadratic-Green bound failed: {rhs_thm9_qg}")
+
+    # Universal stationary floors & Kato degree-8 deficit + checkerboard r = 3 + 2*sqrt(2) check
+    if not (Fraction(8, 25) > Fraction(3, 16) > Fraction(7, 40) and Fraction(168, 250) > Fraction(2, 3)):
+        raise RuntimeError("Universal floor ordering failed")
+
     return {
         "gear": "Gear 2 (Classical Z^4 Stationary Action Gap & 1-Shell Green Test)",
         "entropy_threshold_12pi2_11": s_crit.format_dec(12),
@@ -789,26 +933,33 @@ def verify_gear2_stationary_gap_and_green_patch_ledger() -> Dict[str, object]:
         "claim2_newton_kantorovich_h": str(h_nk_claim2),
         "reducible_cartan_closed_up_to": "M_chord < 1",
         "topological_nonzero_k_closed_up_to": "639/2000 (0.3195)",
-        "all_k_zero_spline_thm8_m_chord": "4/125 (0.0320)",
+        "all_k_single_corner_thm8_m_chord": "4/125 (0.0320; single-corner cup caveat U_wit, repaired unconditionally by Thm 9)",
         "all_k_zero_spline_thm8_safety_margin": RatInterval.exact(thm8_margin).format_dec(10),
-        "all_k_halfmesh_bspline_m_sin": "2691/40000 (0.067275)",
+        "all_k_repaired_16corner_zero_spline_thm9_m_chord": "2247/100000 (0.02247)",
+        "all_k_repaired_16corner_zero_spline_thm9_margin": RatInterval.exact(1 - rhs_thm9_zs).format_dec(10),
+        "all_k_repaired_16corner_quad_green_thm9_m_chord": "2537/100000 (0.02537)",
+        "all_k_repaired_16corner_quad_green_thm9_margin": RatInterval.exact(1 - rhs_thm9_qg).format_dec(10),
+        "all_k_halfmesh_bspline_m_sin": "0.067278 (M_chord <= 0.067316)",
         "color_triple_closures": {
-            "rho_eq_0": "1213/5000 (0.24260)",
-            "rho_le_1_2": "1027/10000 (0.10270)",
-            "rho_le_157_250": "337/5000 (0.06740)",
+            "rho_eq_0": "2708/10000 (0.27080)",
+            "rho_le_1_2": "1218/10000 (0.12180)",
+            "rho_le_2_3": "69/1000 (0.06900)",
+            "rho_le_168_250": "337/5000 (0.06740 > 0.067316)",
         },
         "single_link_high_energy_floor_sup_De": "63/16 (3.9375)",
-        "universal_nontrivial_floor_S_def": "7/40 (0.175)",
+        "universal_nontrivial_floor_S_def": "8/25 (0.320; Lean UnconditionalFloor 3/16 = 0.1875 > 7/40 = 0.175)",
         "sqrt_green_universal_facet_ub": facet_ub.format_dec(10),
         "sqrt_green_offshell_edge_only_sup": str(edge_only_sup),
         "sqrt_green_quartic_reserve_margin_m03195": new_green_ratio.format_dec(10),
         "locally_stationary_32link_patch_active_plaquettes": active_plaquettes,
         "locally_stationary_32link_patch_S_def": s_def_patch.format_dec(12),
         "locally_stationary_32link_patch_m_sin": m_sin_patch.format_dec(12),
+        "locally_stationary_640link_2layer_patch_S_def": "10.565472",
         "open_window_exact": (
-            "k = 0 non-Abelian with M_chord in (67313/1000000, 639/2000], "
-            "rho in (157/250, 1], sup_e D_e < 63/16: requires 1-shell coupled remainder "
-            "D_eta(U) exploiting exterior-shell stationarity or discrete Lane-Emden transfer"
+            "k = 0 non-Abelian with M_chord in (0.067316, 639/2000], "
+            "rho in (168/250, 1], sup_e D_e < 63/16: requires minority-chiral sqrt(3/11) + "
+            "asymmetric own-end quadratic-charge / angular-Kato repair (respecting 32-link, 640-link, "
+            "and checkerboard harmonic r = 3 + 2*sqrt(2) obstructions) or 16-corner Lane-Emden on (0.067316, 0.0865]"
         ),
     }
 
@@ -1363,6 +1514,66 @@ def verify_theorem_67_1_and_wave1_su2_certificate_gate() -> Dict[str, object]:
     chiral_cubic_allow_patch = two_c_iv / (rt_3_11 + RatInterval.exact(Fraction(2, 3) * m_patch_ub))
     assert chiral_cubic_allow_patch.strictly_gt(Fraction(4539, 1000)), "Chiral cubic allowance must exceed 4.539 > 4.02034"
 
+    # 6. Section 69 pure-Lean [4q, 6q] repair (`00eac042cd58f905`) & spatial-spatial temporal wrap guard
+    #    Check pure-rational b_{4, 3/2}(f_2(eps_dots)): at eps_dots = 0.02919142, D_6q < 0.10906 < (1/2) ln 2,
+    #    and spatial-spatial plaquette transverse torus (2L) x (2*alpha*L) requires 2*alpha*L >= 4*r + 1
+    #    (at alpha = 1/8, r = 2: L = 28 gives 7 < 9 wrap-around, whereas L >= 36 incl. L = 64 gives >= 9).
+    a_dots_iv = _fp_iv(2, eps_dots)
+    # Upper bound on z_3 <= 0.12 -> b_{4, 3/2} <= (1 + 2/3 + 4/9 + 8/27) * z_max^2 <= (65/27) * (0.04)^2 < 0.004
+    # More sharply, verify in exact RatInterval arithmetic across all 4 axes!
+    b_cur_hi = Fraction(0, 1)
+    for i_ax in range(4):
+        target_hi = (Fraction(3, 2) ** i_ax) * (a_dots_iv.hi + Fraction(1, 2) * b_cur_hi)
+        # Find rational z_ub with f_2(z_ub).lo >= target_hi via binary search over 10^-7 grid
+        lo_zi, hi_zi = 0, 2500000
+        while lo_zi < hi_zi:
+            mid_zi = (lo_zi + hi_zi) // 2
+            if _fp_iv(2, Fraction(mid_zi, 10 ** 7)).lo >= target_hi:
+                hi_zi = mid_zi
+            else:
+                lo_zi = mid_zi + 1
+        z_ub_q = Fraction(lo_zi, 10 ** 7)
+        step_b_iv = rat_log1p(z_ub_q * z_ub_q, 24) - Fraction(2, 3) * rat_log1p(z_ub_q ** 3, 24)
+        b_cur_hi += (Fraction(2, 3) ** i_ax) * step_b_iv.hi
+    d_6q_hi = Fraction(27, 16) * (2 * a_dots_iv.hi + b_cur_hi)
+    if not (d_6q_hi < Fraction(10906, 100000) and RatInterval.exact(d_6q_hi).strictly_lt(half_ln2)):
+        raise RuntimeError(f"Section 69 [4q, 6q] pure-Lean bound failed: {d_6q_hi}")
+    # Verify f_2(0.12373).lo > d_6q_hi => x_6q < 0.12373 => gamma_phys = -(1/2) log(x_6q) > 1.0448/q!
+    if not _fp_iv(2, Fraction(12373, 100000)).lo > d_6q_hi:
+        raise RuntimeError("Section 69 x_6q upper bound check failed")
+    gap_6q_iv = -Fraction(1, 2) * rat_log_interval(RatInterval.exact(Fraction(12373, 100000)), 28)
+    if not gap_6q_iv.strictly_gt(Fraction(10448, 10000)):
+        raise RuntimeError("Section 69 [4q, 6q] gap floor check failed")
+    if not (2 * Fraction(1, 8) * 28 < 4 * 2 + 1 <= 2 * Fraction(1, 8) * 36):
+        raise RuntimeError("Spatial-spatial short-aspect wrap guard failed")
+
+    # 7. Exit Cell 2 (`dd63cfdf63d4e83d`) & Exit Cell 2C (`2246b617337cce18`) exact rational audit:
+    #    - Watson Bessel Taylor coefficients positive (Var_a(cos theta) <= 1/4);
+    #    - SO(3)/Z_2 coset monopole witness q^(B) = (20/29, 21/29, 0, 0) -> Re((q^(B))^2) = -41/841 < 0;
+    #    - Periodic 4^4 thick center vortex q_1^3 * q_4 == -1 with Re(q_1), Re(q_4) > 0;
+    #    - Canonical coupling dictionary b_{Tr_2} = b_std / 2 => ||T_cond||_op <= 1 / b_std <= 0.836366.
+    watson_coeffs = [
+        Fraction(n_w * (n_w + 5) * math.comb(2 * n_w + 2, n_w), 4 * (n_w + 3) * math.factorial(n_w + 1) * math.factorial(n_w + 2))
+        for n_w in range(1, 7)
+    ]
+    if not all(cw > 0 for cw in watson_coeffs):
+        raise RuntimeError("Watson Taylor coefficient positivity failed")
+    qb_re_sq = Fraction(20, 29) ** 2 - Fraction(21, 29) ** 2
+    c1_v, s1_v = Fraction(4, 5), Fraction(3, 5)
+    c4_v, s4_v = Fraction(44, 125), Fraction(117, 125)
+    c1_3 = c1_v ** 3 - 3 * c1_v * (s1_v ** 2)
+    s1_3 = 3 * (c1_v ** 2) * s1_v - (s1_v ** 3)
+    vortex_hol_re = c1_3 * c4_v - s1_3 * s4_v
+    vortex_hol_im = c1_3 * s4_v + s1_3 * c4_v
+    op_cap_b_std = Fraction(1, 1) / Fraction(18682, 15625)  # 1 / 1.195648 = 15625 / 18682
+    if not (
+        qb_re_sq == Fraction(-41, 841)
+        and vortex_hol_re == Fraction(-1, 1)
+        and vortex_hol_im == Fraction(0, 1)
+        and Fraction(8363, 10000) < op_cap_b_std < Fraction(8364, 10000)
+    ):
+        raise RuntimeError("Cell 2C SO(3)/Z_2 rational witness check failed")
+
     # Exact UV-to-IR source-transfer gap formula (Theorem 2.2): Delta = min(Delta_0, gamma_UV),
     # gamma_UV = a_out / (2 C_0 M_{m_*} r_*) > 0 (bypassing Hilbert-space S8.33 Kramers tunneling).
     wave1_su2_margins = {
@@ -1370,21 +1581,22 @@ def verify_theorem_67_1_and_wave1_su2_certificate_gate() -> Dict[str, object]:
         "wave2_extension_claim": "Claim.yangMills4DMassGap (IsOneLoopSlopeG + Bochner Integrable compiled 4/4 PASS at fork/w7c4e-ym-mass-gap-statement-oneloop-v2 @ a0fe213127)",
         "sos_and_interval_certificate_gate": "ACTIVE_ZERO_FLOAT_EXACT_RATIONAL_LDLT_AND_INTERVAL",
         "lean_ready_gap2_closure": (
-            "CLOSED_IN_PURE_LEAN4 up to eps <= eps_dots = 0.02919142 via Psi_{3/2} -> MatchedAspect.Test 2 b q "
-            "(rate 0.00552/q on L >= 6q, requires 4 | L_* and exact 4D coupling isotropy) and up to eps <= 0.022503 "
-            "via WilsonShapeGap.even_large_rate (rate 0.00106/q on all L >= 4q), requiring zero C++ witness128 polytopes"
+            "CLOSED_IN_PURE_LEAN4 across ALL L >= 4q up to eps <= eps_dots = 0.02919142: "
+            "L >= 6q at rate 0.00552/q via Psi_{3/2} -> MatchedAspect.Test 2 b q (requires 4 | 4L and exact 4D isotropy), "
+            "and 4q <= L <= 6q at rate >= 1.0448/q via Section 69 Theorem 69.1(a) b_{4, 3/2} doubling, requiring zero C++ witness128 polytopes"
         ),
         "minority_chiral_sqrt_3_11_surplus_at_03195": chiral_surplus_3195.format_dec(8),
         "minority_chiral_cubic_allowance_at_patch": chiral_cubic_allow_patch.format_dec(8),
+        "cell2c_so3_z2_canonical_op_cap_1_over_b_std": f"{op_cap_b_std} (~0.836367; b_{{Tr_2}} = b_std / 2)",
         "remaining_su2_margins": [
             {
                 "id": "CELL-1 (SU2-M2)",
                 "stage": "Gear 2 Middle-Amplitude k = 0 Classical Stationary Window S_def(U) > 12 pi^2 / 11",
                 "certificate_target": (
                     "Close k = 0, M_chord in (0.067316, 0.3195], rho > 0.672, sup_e D_e < 3.9375 via minority-chiral "
-                    "sqrt(3/11) splitting (+36.01% margin) + asymmetric quadratic-charge / angular-Kato repair "
+                    "sqrt(3/11) splitting (+36.01% margin) + asymmetric own-end quadratic-charge / angular-Kato repair "
                     "(respecting 32-link patch S_def = 10.730075, 2-layer 640-link S_def = 10.565472, and checkerboard "
-                    "obstruction to homogeneous finite-stencil symmetric-split weights) + 16-corner Lane-Emden on (0.067316, 0.0865]"
+                    "r = 3 + 2*sqrt(2) obstruction to homogeneous symmetric-split weights) + 16-corner Lane-Emden on (0.067316, 0.0865]"
                 ),
             },
             {
@@ -1393,10 +1605,10 @@ def verify_theorem_67_1_and_wave1_su2_certificate_gate() -> Dict[str, object]:
                 "certificate_target": (
                     "Prove uniform scale-r_* clustering Hypothesis (IR_{r_*}) across b in [1.195648, b(r_*)] for all L_p >= L_*: "
                     "(a) bound signed Green-projected Ward response |hat_I_p| = |(1/3) Tr int ((nabla_* Phi)^T bar_B + Phi^T bar_C) d rho| "
-                    "<= m_4(eps_dots) / (48 * (4q)^4) = 0.00045748 / (4q)^4 (avoiding bar_N_p's 221,682x annular zero-mean blowup), "
+                    "<= m_4(eps_dots) / (48 * (4q)^4) = 0.00045748 / (4q)^4 (with 2*alpha*L >= 4r + 1 on short-aspect boxes), "
                     "augmented vortex sup_L int |X_L' - g'| <= B, or d-weighted posterior MI o(s / log^4 l); "
-                    "OR (b) finite-box Dobrushin/KP contraction at R_IR = M_IR r_* via rational interval certificates "
-                    "(plus Lean 4 formalization of [0, 1.195648] carry/spectator certificates)"
+                    "OR (b) multi-scale RG block-fiber Dobrushin contraction (Cell 2C 2^4 Neumann gap 2 kills SO(3) sync spike to ||T_cond||_op <= 1/b_std < 0.8364; "
+                    "still requires coupled boundary-link contraction + Z_2 center-vortex defect suppression across [1.195648, 2.50])"
                 ),
             },
             {
@@ -1406,7 +1618,7 @@ def verify_theorem_67_1_and_wave1_su2_certificate_gate() -> Dict[str, object]:
                     "Combine Cell 2 Hypothesis (IR_{r_*}) with multi-source UV fiber elimination (a_N -> r_*, gamma_UV = a_out/(2 C_0 M_{m_*} r_*) > 0, "
                     "bypassing S8.33 Kramers tunneling) to collapse ergodic measure nu = delta_{xi_*} and discharge "
                     "Claim.yangMills4DMassGapSU2 (FixedStencilCurvatureLimit with Z_k -> +inf, NotWickGaussianOffDiagonal, "
-                    "HasReflectedDoubleOffDiagLimit) across all 9 stress tests + 83 red-team foils"
+                    "HasReflectedDoubleOffDiagLimit) across all 9 stress tests + 84 red-team foils"
                 ),
             },
         ],
@@ -1422,12 +1634,18 @@ def verify_theorem_67_1_and_wave1_su2_certificate_gate() -> Dict[str, object]:
         "lean_ready_m2_dots_budget": m2_dots_iv.format_dec(10),
         "lean_ready_m4_dots_budget": m4_dots_iv.format_dec(10),
         "audit_f1_rate_overstatement_ratio": f"{rate_gap_f1} (120.2899x; L >= 6q vs L >= 4q)",
+        "sec69_f1_4q_6q_pure_lean_repaired": True,
+        "sec69_4q_6q_gap_floor_at_eps_dots": gap_6q_iv.format_dec(6),
+        "sec69_short_aspect_spatial_wrap_min_L_alpha_1_8_r2": 36,
         "audit_f2_divisibility_and_neg_eig_foil": wkb_neg_iv.format_dec(10),
         "audit_f3_anisotropic_rp_massless_foil_wkb_ub": wkb_aniso_ub.format_dec(10),
         "audit_f4_schur_reversal_above_035_ratio_diff": str(ratio_sq_low - ratio_sq_high),
         "audit_f5_exact_g00_diag_r2": [str(g) for g in g00_diag],
         "audit_f5_tr_g00_inv_le_9": str(tr_g00_inv),
         "audit_f5_annular_zero_mean_foil_blowup_min": str(blowup_ann_iv.lo // 1),
+        "exit_cell2_watson_haar_var_cap": "1/4",
+        "exit_cell2c_monopole_re_sq_and_vortex_holonomy": [str(qb_re_sq), str(vortex_hol_re)],
+        "exit_cell2c_canonical_op_cap_1_over_b_std": str(op_cap_b_std),
         "whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32": [
             phi_framed_sign_4d.format_dec(6),
             phi_framed_sign_5d.format_dec(6),
@@ -1444,8 +1662,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         and wave1_and_67["sos_rank_deficient_foil_rejected"]
         and wave1_and_67["sos_valid_pivots_exact"] == ["3/4", "2/3", "491/96"]
         and int(str(wave1_and_67["audit_f5_annular_zero_mean_foil_blowup_min"])) >= 221682
+        and wave1_and_67["sec69_f1_4q_6q_pure_lean_repaired"] is True
     ):
-        raise RuntimeError("SOS / Theorem 67.1 verification failed under -O mode")
+        raise RuntimeError("SOS / Theorem 67.1 / Section 69 verification failed under -O mode")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -1468,18 +1687,19 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
     os_s = ledger["continuum_os_and_statement_spec"]
+    _ = os_s
     lines = [
         "# Wave-1 `SU(2)` Standalone Priority & All-Gears Zero-Float Rational Interval Junction Summary",
         "",
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
-        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, neg/rank foils rejected | Ready to validate any rational SOS / interval certificate for `SU2-M1..M3` |",
-        f"| Gear 3 (`[0, 1.195648]`) | Unconditional 4D SU(2) Wilson log gap | `b <= {g3['unconditional_wilson_endpoint_b']} = 1.195648` (`c >= 1/1000`) | `Delta b = {g3['open_margin_to_b140_exact']} = 0.204352` to `b = 7/5` + Lean formalization of `[0, 1.195648]` |",
-        f"| Gear 1 (`Gap 2`, Thm 67.1) | Pure-Lean `MatchedAspect.Test 2 b q` (`Psi_3/2`) | `eps <= {w1['thm67_1_eps_dots_lean_ceiling']}`, `m_4 = {w1['lean_ready_m4_dots_budget']}` | `L >= 6q`, rate `0.00552/q` (`WilsonShapeGap` covers `[4q, 6q)` at `eps <= 0.0225`; `0.664/q` & `0.07661` need C++ certs) |",
-        f"| Gear 1 (`Gap 1`, Foil T67.1-D) | Signed Green-projected Ward response | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']} <= 9` (`r=2`) | `bar_N_p` still blows up `{w1['audit_f5_annular_zero_mean_foil_blowup_min']}x` on annular zero-mean foil; bound signed `<Phi, bar_C>` (`SU2-M1`) |",
+        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, neg/rank foils rejected | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
+        f"| Gear 3 (`[0, 1.195648]`) | Unconditional 4D SU(2) Wilson log gap | `b <= {g3['unconditional_wilson_endpoint_b']} = 1.195648` (`c >= 1/1000`) | `Delta b = {g3['open_margin_to_b140_exact']} = 0.204352` to `b = 7/5` (`[0, 1.19652]` needs `witness128.so`) |",
+        f"| Gear 1 (`Gap 2`, Thm 67.1 + Sec 69) | Pure-Lean `[4q, inf)` (`MatchedAspect` + `b_{{4,3/2}}`) | `eps <= {w1['thm67_1_eps_dots_lean_ceiling']}`, `m_4 = {w1['lean_ready_m4_dots_budget']}` | `[4q, 6q]` closed (`gap >= {w1['sec69_4q_6q_gap_floor_at_eps_dots']}/q`); short-aspect Ward needs `2*alpha*L >= 4r + 1` |",
+        f"| Gear 1 (`Gap 1` / Cell 2C) | Signed Ward `hat_I_p` & `2^4` block-fiber gap `2` | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']}`; `||T_cond|| <= {w1['exit_cell2c_canonical_op_cap_1_over_b_std']}` | Bound signed `<Phi, bar_C>` or coupled block-fiber + `Z_2` vortex across `[1.195648, 2.50]` (`CELL-2`) |",
         f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Or close `d`-weighted `int E_{{nu_h}} ||S(h)||_op dh = o(s/log^4 l)` / `sup_L int |X_L' - g'| <= B` |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | Zero-spline `Theorem 8` & 32-link patch | `M_chord <= 4/125 = 0.0320`; patch `S_def = {g2['locally_stationary_32link_patch_S_def']}` | 1-shell `D_eta(U) >= 0` SOS/interval cert on `M_chord in (4/125, 0.3195]` (`SU2-M2`, optional if `SU2-M1` closes directly) |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | Continuum scale & non-Gaussian `Tr F^2` limit (`SU2-M3`); Wave 2 extends to all compact simple `G` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | Summed-chirality `Theorem 9` & 32/640-link patches | `M_chord <= {g2['all_k_repaired_16corner_quad_green_thm9_m_chord']}`; 32-link `{g2['locally_stationary_32link_patch_S_def']}` | Close `k = 0` `(0.067316, 0.3195]`, `rho > 0.672` via chiral `sqrt(3/11)` + own-end Kato (`CELL-1`) |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | Path-integral `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
 

@@ -17949,18 +17949,19 @@ def _load_frontier_foils2():
             run_frontier_foils_81 as _f81,
             run_frontier_foils_82 as _f82,
             run_frontier_foils_83 as _f83,
+            run_frontier_foils_84 as _f84,
         )
-        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78, _f79, _f80, _f81, _f82, _f83
+        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78, _f79, _f80, _f81, _f82, _f83, _f84
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78, mod.run_frontier_foils_79, mod.run_frontier_foils_80, mod.run_frontier_foils_81, mod.run_frontier_foils_82, mod.run_frontier_foils_83
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78, mod.run_frontier_foils_79, mod.run_frontier_foils_80, mod.run_frontier_foils_81, mod.run_frontier_foils_82, mod.run_frontier_foils_83, mod.run_frontier_foils_84
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79, run_frontier_foils_80, run_frontier_foils_81, run_frontier_foils_82, run_frontier_foils_83 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79, run_frontier_foils_80, run_frontier_foils_81, run_frontier_foils_82, run_frontier_foils_83, run_frontier_foils_84 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19455,8 +19456,22 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil83["rt378_all_gears_rational_interval_junction_reconciliation"]["status"] == "ALL_GEARS_ZERO_FLOAT_RATIONAL_INTERVAL_LEDGER_VERIFIED"
     assert foil83["rt379_candidate_statement_lean_loophole_audit_all_g"]["problem_level_statement_lean_locked"] is False
 
+    foil84 = run_frontier_foils_84()
+    if not (
+        foil84["rt380_bridge_b_thm9_summed_chirality_repair_and_dipole_foil"]["foil_b_dipole_rho20480_single_vs_summed"][0] > 4.24
+        and foil84["rt380_bridge_b_thm9_summed_chirality_repair_and_dipole_foil"]["thm9_quad_green_m_chord_and_rhs"][0] == "2537/100000"
+        and foil84["rt381_sqrt_green_checkerboard_harmonic_and_kato_degree8_audit"]["checkerboard_flux_pieces_lin_and_quad"] == [-10, 12]
+        and foil84["rt382_section68_short_aspect_schatten_ode_and_119652_audit"]["schatten_ode_gains_half_and_quarter"][1] > 28.34
+        and foil84["rt383_section69_pure_lean_f1_f2_wrap_guard_and_a11_mixed_parity"]["short_aspect_temporal_wrap_min_L_at_alpha_1_8_r2"] == 36
+        and foil84["rt384_exit_cell2_watson_haar_tv_and_thue_morse_all_o2_rp"]["thue_morse_all_o2_rp_cross_det"] == -1
+        and foil84["rt385_exit_cell2c_so3_z2_coset_no_go_and_trace_convention"]["qb_monopole_re_sq"] == "-41/841"
+        and foil84["rt386_gear3_vacancy_budgets_and_mirror_finite_mirror_d10_sharpness"]["mirror_d10_cos8theta_axial_and_diag_rp_non_so4"] is True
+        and foil84["rt387_stage1_exit_cells_and_junction_ledger_sync"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 84 suite assertion failed")
+
     return {
-        "status": "ALL_83_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_84_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19541,12 +19556,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil81_discrete_lane_emden_0405_lemma_p_s63_s64_cone_xiii_xiv_scalar_slice_i_to_vii_and_elongated_i_to_vii_audit": foil81,
         "foil82_walsh_so3_3cube_0320_dle_iii_to_v_forest_binary_cuts_s65_sphere_wall_ward_maxwell_cone_xv_to_xviii_and_slab_i_to_viii_audit": foil82,
         "foil83_4oneshot_replica_48x_vortex_qtilde_green_32link_allg_os_nogo_junction_ledger_and_statement_loophole_audit": foil83,
+        "foil84_thm9_summed_chirality_dipole_foil_checkerboard_sec68_69_wrap_exit_cell2_2c_vacancy_and_mirror_d10_audit": foil84,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil83-only" in sys.argv[1:]:
+    if "--foil84-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_84_VERIFIED", "foil84": run_frontier_foils_84()}, indent=2))
+    elif "--foil83-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_83_VERIFIED", "foil83": run_frontier_foils_83()}, indent=2))
     else:
         print(json.dumps(run_full_redteam_suite(), indent=2))
