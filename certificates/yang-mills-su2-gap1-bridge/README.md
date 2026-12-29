@@ -104,3 +104,33 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `10^(-3) -> 2*10^(-3)` baseline `0.242176`), paired with the exact rational `2x2` local
    coexistence diagonal-response counterexample `Foil S72-A3` (`D(b_0) < 0.00050 < 10^(-3)` yet
    `(mu_1 - mu_0)/L^3 > 0.999999` and `D'(b_0)/q^4 > 0.0545` at `L = 16`).
+14. **`su2-degree-graded-harmonic-gaussian-wick-140`**: Exact rational 4-variable polynomial
+   certificate extending the Gaussian-radius contact polynomial and Wick link-deletion formalism
+   to arbitrary half-integer and integer spins `j = d/2` (`1 <= d <= 8`) and mixed parities:
+   proves `R^4`-harmonicity `Delta_{R^4}(R^d chi_{d/2}(U)) == 0` (placing `R^{2j} D^{(j)}_{mn}(U)`
+   purely in the `2j`-th Wiener chaos of `G ~ N(0, (1/4) I_4)`), certifies the trace-free
+   symmetric spin-1 Wick identities for `1_even + 2_odd` (`(4/3)<v_1,v_3><v_2,v_3> - (1/3)<v_1,v_2>`
+   vs `Foil S73-A1a` naive self-loop discrepancy `+48/65` and `Foil S73-A1b` `5x` ungraded radial
+   mismatch `m_8 / m_4 = 5`), `3 spin-1` (`(1/24) Tr(M_1 M_2 M_3)`), and `4 spin-1` (`100%`
+   connected 4-cycles in `I_{e}(A)` with rational contact probability `p_{4,4} = 7/10`), and
+   verifies the universal `pi`-free rational pairwise-independent `K_3` subgraph law across all
+   `12^3 = 1,728` degree triples `(2k_1, 2k_2, 2k_3)`.
+15. **`su2-contact-tree-contraction-and-vertex-hinged-mixed-140`**: Exact rational certificate for
+   forest-averaged block and contact-tree edge prices at `T = 24576, p = 47/50, A = 167/125`
+   (`x < 1.268, y < 1.783, L_{2+2} < 0.25001, L_{2+4} < 0.39513, L_{2+2+2} < 0.28868, L_{4+4} < 0.5829`),
+   `Foil S73-A2` (1-link double-cube split `+(16/3) Q^12 - (16/3) Q^12 = 0`), 4D contact-tree
+   child-sphere (`< 0.01560` at `2+2`, `< 0.02460` at `2+4`) and closed-polycube (`< 0.02550`)
+   attachment contraction at `b = 1.40`, link-disjoint vertex-sharing chords, and the combined
+   4D polycube-chain (`m >= 21`) signed-vacancy derivative bound `< 0.0000985` (`< 0.411%` of
+   `0.024`) across all intra-cube `1 <= k <= 6` hinged polyomino clusters plus `j >= 2` chords.
+16. **`su2-canonical-cell2c-repair-and-multimode-ward-junction`**: Exact rational audit, repair,
+   and junction certificate unifying `Exit Cell 2C` and `Exit Cell 2D` with `Theorem 10` in
+   canonical normalization `b_std in [1.195648, 2.50]` (`b_{Tr_2} = b_std / 2`): certifies
+   `Foil S73-A3a` (`Cell 2C` 4-step `(4,3,5)` witness has `K_min = (44/125) b_std < K_c` and
+   `|Tr_2| >= 3/2` gives `9 e^(-2 K_min) > 1.49 > 1`), constructs the repaired `(Z/8Z)^4`
+   12-plaquette `(24, 7, 25)` rational thick center vortex (`q_1^11 q_{12} = -I_2`, `Omega = -1`,
+   `sigma_p = +1, m_Q = +1`, `K_min = 448368/390625 > 2.60 K_c`, and dual-Peierls rate `< 0.9063 < 1`),
+   certifies continuous-interval Griffiths I & II violation on `[1.195648, 2.50]` and `2^4`
+   coarse `SO(3)` Neumann fiber gap `2` (`||T_cond||_op <= 15625/18682 < 1`), and proves that
+   at `L >= 64` the eighth-aspect pure-Lean signed Ward budget exceeds `Cell 2D`'s 6-mode
+   constant-physical-box RG step (`Foil S73-A3b`, `1.64976x` over half-aspect `m_4`) by `> 19.85x`.

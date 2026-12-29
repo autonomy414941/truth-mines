@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gap1-bridge"
-description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, Schatten ODE crossover staircase, pure-Lean Audit F1/F2 & Ward repairs, multi-component & Mayer-Vietoris 1.40 bounds, two-torus bare-transfer OS clustering, anisotropic cylinder Ward RT-383 closure, S^3 torus commutator & bipartite mixed-parity cuts, 4D polycube-chain SV & 5-step dyadic Ward staircase, sharp Schur 0.669579 & canonical Dobrushin no-go, non-disjoint flaps & singular spin-2 1.40 bounds, and short-aspect purity-Gronwall advances."
+description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, Schatten ODE crossover staircase, pure-Lean Audit F1/F2 & Ward repairs, multi-component & Mayer-Vietoris 1.40 bounds, two-torus bare-transfer OS clustering, anisotropic cylinder Ward RT-383 closure, S^3 torus commutator & bipartite mixed-parity cuts, 4D polycube-chain SV & 5-step dyadic Ward staircase, sharp Schur 0.669579 & canonical Dobrushin no-go, non-disjoint flaps & singular spin-2 1.40 bounds, short-aspect purity-Gronwall advances, degree-graded R^4-harmonic Gaussian Wick & K_3 contact laws, 4D contact-tree & intra-cube mixed-cluster 1.40 bounds, and canonical Cell 2C/2D junction repairs."
 
 [[claims]]
 id = "su2-wilson-shortbox-1195651"
@@ -9,15 +9,15 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "4eb05e93e64f92ccbc60acb6843ae6f1d0f509de6c1efe59adc524edcd69cbd6"
+sha256 = "ff582906d08b5eb545c2a1466dfb6d5f955d897039f072a320c2d3b4ee7a88bc"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-shortbox-1195651"
@@ -41,11 +41,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-aspect-klein-bottle"
@@ -77,11 +77,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-schatten-staircase"
@@ -105,11 +105,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-pure-lean-ward-f1-f2"
@@ -133,11 +133,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-multicomponent-mixed-140"
@@ -161,11 +161,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-mayer-vietoris-cuprank-140"
@@ -189,11 +189,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-two-torus-os-clustering"
@@ -217,11 +217,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-anisotropic-cylinder-ward"
@@ -245,11 +245,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-mixed-parity-torus-140"
@@ -273,11 +273,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-polycube-ward-staircase"
@@ -301,11 +301,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-sharp-schur-dobrushin"
@@ -329,11 +329,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-nondisjoint-flaps-spin2-140"
@@ -357,11 +357,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "321cec1b4870969e62f5c830bdb1106dd1c84d81e94c143783b849036c907bcc"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "4ec13bc0193cdc1fe521740452ae697fc9416f75c19583a4184670f058f16f7c"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
 
 [[claims.checks]]
 name = "verify-purity-gronwall-short-aspect"
@@ -377,3 +377,87 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "puri
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: purity-Gronwall eighth-aspect gain below required threshold"]
+
+[[claims]]
+id = "su2-degree-graded-harmonic-gaussian-wick-140"
+summary = "Certify R^4-harmonicity Delta(R^d chi_{d/2}(U)) == 0 for 1 <= d <= 8, trace-free symmetric spin-1 and mixed 1_even + 2_odd Wick deletion identities (vs Foil S73-A1a +48/65 naive self-loop error and Foil S73-A1b 5x ungraded radial mismatch), 100% connected 4-cycles in I_{e}(4 spin-1) with rational p_{4,4} = 7/10, and the universal pi-free rational pairwise-independent K_3 subgraph law across all 12^3 = 1,728 degree triples."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
+
+[[claims.checks]]
+name = "verify-harmonic-gaussian-wick-140"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "harmonic-gaussian-wick-140"]
+timeout_seconds = 120
+expect_stdout_contains = ["[harmonic-gaussian-wick-140] d<=8_harmonic=0 1e2o=1064/1755 p44=7/10 K3_triples=1728_min_p111=1/20 certified."]
+
+[[claims.checks]]
+name = "reject-wrong-degree4-contact-probability"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "harmonic-gaussian-wick-140", "--p44-contact-override", "1/3"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: 4-spin-1 degree-4 contact probability p_{4,4} mismatch"]
+
+[[claims]]
+id = "su2-contact-tree-contraction-and-vertex-hinged-mixed-140"
+summary = "Certify forest-averaged block and contact-tree prices at T = 24576 (x < 1.268, y < 1.783, L_{2+2} < 0.25001, L_{2+4} < 0.39513, L_{2+2+2} < 0.28868, L_{4+4} < 0.5829), Foil S73-A2 1-link double-cube split (+(16/3) Q^12 - (16/3) Q^12 = 0), 4D closed-polycube contact-tree attachment < 0.02550 at b = 1.40, link-disjoint vertex-sharing chords, and < 0.0000985 (< 0.411% of 0.024) 4D polycube-chain SV derivative sum across all 1 <= k <= 6 intra-cube clusters plus j >= 2 chords."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
+
+[[claims.checks]]
+name = "verify-contact-tree-mixed-140"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "contact-tree-mixed-140"]
+timeout_seconds = 120
+expect_stdout_contains = ["[contact-tree-mixed-140] att24=0.02451 poly_tree=0.02541 foil_16_3=0 all_cluster_sv=0.00009812 certified."]
+
+[[claims.checks]]
+name = "reject-tightened-contact-tree-cap"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "contact-tree-mixed-140", "--contact-tree-cap-override", "0.001"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: closed-polycube contact-tree attachment exceeded cap"]
+
+[[claims]]
+id = "su2-canonical-cell2c-repair-and-multimode-ward-junction"
+summary = "Certify Foil S73-A3a factor-of-2 audit of Cell 2C at canonical b_std = 1.195648 (4-step K_min < K_c and |Tr_2| >= 3/2 Peierls rate > 1.49 > 1), repaired (Z/8Z)^4 12-plaquette (24, 7, 25) rational thick center vortex (q_1^11 q_12 = -I_2, Omega = -1, K_min = 448368/390625 > 2.60 K_c, dual-Peierls rate < 0.9063 < 1), continuous-interval Griffiths I & II violation on [1.195648, 2.50], 2^4 coarse SO(3) Neumann fiber gap 2 (||T_cond||_op <= 15625/18682 < 1), and > 19.85x eighth-aspect pure-Lean signed Ward margin over Cell 2D's 6-mode constant-physical-box RG step (Foil S73-A3b)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "198866199bc711c420104f0998d4b0b9d12ed2b2e2d1bb1e55b4a3c820ee6b7f"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "33e726b02d2e0038f76c17315723fee7cda3010763bc4ef89bef354a774af802"
+
+[[claims.checks]]
+name = "verify-canonical-cell2-junction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "canonical-cell2-junction"]
+timeout_seconds = 120
+expect_stdout_contains = ["[canonical-cell2-junction] K_rep=1.147822>K_c peierls<0.9063 T_cond<=0.8364 foil6m=1.6498x oct_gain=19.87x certified."]
+
+[[claims.checks]]
+name = "reject-inflated-oct-ward-6mode-gain"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "canonical-cell2-junction", "--oct-ward-gain-override", "50.0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: eighth-aspect pure-Lean Ward budget gain over 6-mode need below threshold"]

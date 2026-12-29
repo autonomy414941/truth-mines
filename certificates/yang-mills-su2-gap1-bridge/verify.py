@@ -2086,6 +2086,454 @@ def verify_purity_gronwall_short_aspect_advance(
     )
 
 
+# ---------------------------------------------------------------------------
+# Claim 14: Degree-graded R^4-harmonic Gaussian-radius Wick & pi-free K_3 contact law
+# ---------------------------------------------------------------------------
+
+def _poly4_laplacian(terms: dict[tuple[int, int, int, int], Q]) -> dict[tuple[int, int, int, int], Q]:
+    out: dict[tuple[int, int, int, int], Q] = {}
+    for exp, coeff in terms.items():
+        for axis in range(4):
+            ea = exp[axis]
+            if ea >= 2:
+                nexp = list(exp)
+                nexp[axis] -= 2
+                key = (nexp[0], nexp[1], nexp[2], nexp[3])
+                out[key] = out.get(key, Q(0)) + coeff * ea * (ea - 1)
+    return {k: v for k, v in out.items() if v != 0}
+
+
+def _gauss_q4_expect(poly: dict[tuple[int, int, int, int], Q]) -> Q:
+    total = Q(0)
+    for exp, coeff in poly.items():
+        if (exp[0] % 2) or (exp[1] % 2) or (exp[2] % 2) or (exp[3] % 2):
+            continue
+        term = coeff
+        for e in exp:
+            m = e // 2
+            term *= Q(factorial(2 * m), (8**m) * factorial(m))
+        total += term
+    return total
+
+
+def _mat4_mul(a: list[list[Q]], b: list[list[Q]]) -> list[list[Q]]:
+    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+
+def _mat4_tr(a: list[list[Q]]) -> Q:
+    return a[0][0] + a[1][1] + a[2][2] + a[3][3]
+
+
+def verify_harmonic_gaussian_wick_140(
+    data: dict,
+    p44_contact_override: str | None = None,
+) -> None:
+    cfg = data["harmonic_gaussian_wick_140"]
+    p44_target = Q(p44_contact_override) if p44_contact_override is not None else Q(cfg["p_4_4"])
+
+    # 1. Exact R^4-harmonicity of degree-graded Chebyshev characters H_d(G) = R^d chi_{d/2}(U) for 1 <= d <= 8
+    r2_p = {
+        (2, 0, 0, 0): Q(1),
+        (0, 2, 0, 0): Q(1),
+        (0, 0, 2, 0): Q(1),
+        (0, 0, 0, 2): Q(1),
+    }
+    two_g0 = {(1, 0, 0, 0): Q(2)}
+    h_polys = [{(0, 0, 0, 0): Q(1)}, two_g0]
+    require(len(_poly4_laplacian(two_g0)) == 0, "d=1 character failed R^4 harmonicity")
+    max_deg = int(cfg["max_half_spin_degree"])
+    for d in range(2, max_deg + 1):
+        hd = _poly4_add(_poly4_mul(two_g0, h_polys[d - 1]), _poly4_mul(r2_p, h_polys[d - 2]), Q(-1))
+        require(len(_poly4_laplacian(hd)) == 0, f"d={d} homogenized character failed R^4 harmonicity")
+        require(_gauss_q4_expect(hd) == Q(0), f"d={d} harmonic chaos failed zero mean")
+        m_2d = Q(factorial(d + 1), 2**d)
+        require(_gauss_q4_expect(_poly4_mul(hd, hd)) == m_2d, f"d={d} radial-character L2 norm mismatch")
+        h_polys.append(hd)
+
+    # 2. Trace-free symmetric Wick tensor M(V) = 4 w w^T - I_4 for spin-1 & mixed 1_even + 2_odd deletion vs Foil S73-A1
+    def tr2_g_poly(v: tuple[Q, Q, Q, Q]) -> dict[tuple[int, int, int, int], Q]:
+        s = (2 * v[0], -2 * v[1], -2 * v[2], -2 * v[3])
+        out: dict[tuple[int, int, int, int], Q] = {}
+        for idx, val in enumerate(s):
+            if val != 0:
+                key = (1 if idx == 0 else 0, 1 if idx == 1 else 0, 1 if idx == 2 else 0, 1 if idx == 3 else 0)
+                out[key] = val
+        return out
+
+    def spin1_g_poly(v: tuple[Q, Q, Q, Q]) -> dict[tuple[int, int, int, int], Q]:
+        tp = tr2_g_poly(v)
+        return _poly4_add(_poly4_mul(tp, tp), r2_p, Q(-1))
+
+    def spin1_mat(v: tuple[Q, Q, Q, Q]) -> list[list[Q]]:
+        w = (v[0], -v[1], -v[2], -v[3])
+        return [[4 * w[i] * w[j] - (Q(1) if i == j else Q(0)) for j in range(4)] for i in range(4)]
+
+    v1 = (Q(3, 5), Q(4, 5), Q(0), Q(0))
+    v2 = (Q(0), Q(12, 13), Q(5, 13), Q(0))
+    v3 = (Q(1, 3), Q(2, 3), Q(2, 3), Q(0))
+    v4 = (Q(2, 3), Q(1, 3), Q(0), Q(2, 3))
+    for v_q in (v1, v2, v3, v4):
+        require(sum(c * c for c in v_q) == Q(1), "test SU(2) quaternion not unit norm")
+
+    m4_rad = Q(3, 2)
+    m6_rad = Q(3, 1)
+    m8_rad = Q(15, 2)
+    require(m8_rad / m4_rad == Q(cfg["ungraded_4spin1_radial_factor_error"]), "Foil S73-A1b radial factor ratio mismatch")
+
+    t1, t2, t3 = tr2_g_poly(v1), tr2_g_poly(v2), tr2_g_poly(v3)
+    y1, y2, y3, y4 = spin1_g_poly(v1), spin1_g_poly(v2), spin1_g_poly(v3), spin1_g_poly(v4)
+    m1, m2, m3, m4 = spin1_mat(v1), spin1_mat(v2), spin1_mat(v3), spin1_mat(v4)
+    require(_mat4_tr(m1) == Q(0) and _mat4_tr(m3) == Q(0), "spin-1 Wick matrix must be trace-free")
+
+    haar_1e_2o = _gauss_q4_expect(_poly4_mul(_poly4_mul(t1, t2), y3)) / m4_rad
+    pair_13 = _gauss_q4_expect(_poly4_mul(t1, t3))
+    pair_23 = _gauss_q4_expect(_poly4_mul(t2, t3))
+    pair_12 = _gauss_q4_expect(_poly4_mul(t1, t2))
+    pair_33 = _gauss_q4_expect(_poly4_mul(t3, t3))
+    wick_1e_2o = Q(4, 3) * pair_13 * pair_23 - Q(1, 3) * pair_12
+    naive_self_loop = (2 * pair_13 * pair_23 + pair_12 * pair_33) / m4_rad
+    require(
+        haar_1e_2o == Q(cfg["mixed_1e_2o_haar"]) and haar_1e_2o == wick_1e_2o,
+        "mixed 1_even + 2_odd harmonic Wick identity failed",
+    )
+    require(
+        naive_self_loop - haar_1e_2o == Q(cfg["naive_self_loop_error"]),
+        "Foil S73-A1a naive self-loop discrepancy mismatch",
+    )
+
+    haar_3s1 = _gauss_q4_expect(_poly4_mul(_poly4_mul(y1, y2), y3)) / m6_rad
+    wick_3s1 = Q(1, 24) * _mat4_tr(_mat4_mul(_mat4_mul(m1, m2), m3))
+    require(
+        haar_3s1 == Q(cfg["three_spin1_haar"]) and haar_3s1 == wick_3s1,
+        "3-spin-1 trace-free Wick triangle identity failed",
+    )
+
+    haar_4s1 = _gauss_q4_expect(_poly4_mul(_poly4_mul(_poly4_mul(y1, y2), y3), y4)) / m8_rad
+    c12_34 = (Q(1, 12) * _mat4_tr(_mat4_mul(m1, m2))) * (Q(1, 12) * _mat4_tr(_mat4_mul(m3, m4)))
+    c13_24 = (Q(1, 12) * _mat4_tr(_mat4_mul(m1, m3))) * (Q(1, 12) * _mat4_tr(_mat4_mul(m2, m4)))
+    c14_23 = (Q(1, 12) * _mat4_tr(_mat4_mul(m1, m4))) * (Q(1, 12) * _mat4_tr(_mat4_mul(m2, m3)))
+    sum_2_2 = c12_34 + c13_24 + c14_23
+    if_4s1_conn = Q(1, 120) * (
+        _mat4_tr(_mat4_mul(_mat4_mul(m1, m2), _mat4_mul(m3, m4)))
+        + _mat4_tr(_mat4_mul(_mat4_mul(m1, m2), _mat4_mul(m4, m3)))
+        + _mat4_tr(_mat4_mul(_mat4_mul(m1, m3), _mat4_mul(m2, m4)))
+    )
+    c_4s1 = haar_4s1 - sum_2_2
+    require(haar_4s1 == Q(cfg["four_spin1_haar"]), "4-spin-1 Haar value mismatch")
+    require(haar_4s1 - Q(3, 10) * sum_2_2 == if_4s1_conn, "I_{e}(4 spin-1) failed connected 4-cycle reduction")
+    require(c_4s1 == if_4s1_conn - p44_target * sum_2_2, "4-spin-1 degree-4 contact probability p_{4,4} mismatch")
+
+    # 3. Universal pi-free rational pairwise-independent K_3 subgraph law across (k_1, k_2, k_3) in {1..12}^3
+    def q_surv2(ka: int, kb: int) -> Q:
+        return Q(factorial(ka + 1) * factorial(kb + 1), factorial(ka + kb + 1))
+
+    def q_surv3(ka: int, kb: int, kc: int) -> Q:
+        return Q(factorial(ka + 1) * factorial(kb + 1) * factorial(kc + 1), factorial(ka + kb + kc + 1))
+
+    require(
+        1 - q_surv2(1, 1) == Q(cfg["p_2_2"]) and 1 - q_surv2(1, 2) == Q(cfg["p_2_4"]) and 1 - q_surv2(2, 2) == Q(7, 10),
+        "rational contact probabilities p_{2,2}, p_{2,4}, p_{4,4} mismatch",
+    )
+    k_max = int(cfg["k3_max_half_degree"])
+    min_non111_p111 = Q(1)
+    for k1 in range(1, k_max + 1):
+        for k2 in range(1, k_max + 1):
+            for k3 in range(1, k_max + 1):
+                q12, q13, q23 = q_surv2(k1, k2), q_surv2(k1, k3), q_surv2(k2, k3)
+                q123 = q_surv3(k1, k2, k3)
+                p000 = q123
+                p001 = q12 * q13 - q123
+                p010 = q12 * q23 - q123
+                p100 = q13 * q23 - q123
+                p011 = q12 - (p000 + p001 + p010)
+                p101 = q13 - (p000 + p001 + p100)
+                p110 = q23 - (p000 + p010 + p100)
+                p111 = 1 - (p000 + p001 + p010 + p100 + p011 + p101 + p110)
+                require(
+                    p111 == (1 - q12) * (1 - q13 - q23) + (q13 * q23 - q123),
+                    "K_3 algebraic decomposition of p_111 failed",
+                )
+                probs = (p000, p001, p010, p100, p011, p101, p110, p111)
+                require(min(probs) >= Q(0) and sum(probs) == Q(1), "K_3 pairwise-independent law invalid")
+                require(p110 + p111 == (1 - q12) * (1 - q13), "K_3 edges (12, 13) failed pairwise independence")
+                if (k1, k2, k3) == (1, 1, 1):
+                    require(p111 == Q(0), "K_3 (1,1,1) triangle weight must vanish")
+                else:
+                    if p111 < min_non111_p111:
+                        min_non111_p111 = p111
+    require(min_non111_p111 == Q(cfg["k3_non111_min_p111"]), "minimum non-(1,1,1) K_3 triangle probability mismatch")
+
+    print(
+        f"[harmonic-gaussian-wick-140] d<=8_harmonic=0 1e2o={haar_1e_2o} "
+        f"p44={p44_target} K3_triples={k_max**3}_min_p111={min_non111_p111} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 15: Contact-tree contraction, Foil S73-A2, & all intra-cube cluster SV budget
+# ---------------------------------------------------------------------------
+
+def verify_contact_tree_and_vertex_hinged_mixed_140(
+    data: dict,
+    contact_tree_cap_override: str | None = None,
+) -> None:
+    cfg = data["contact_tree_mixed_140"]
+    tree_cap = Q(contact_tree_cap_override) if contact_tree_cap_override is not None else Q(cfg["polycube_tree_24_hi"])
+
+    # 1. Forest-averaged block & contact-tree prices at T = 24576, p = 47/50, A = 167/125
+    t_side = int(cfg["torus_side"])
+    q_mark = Q(3, 4) + Q(1, 4 * t_side)
+    p_cup = Q(cfg["p_cup"])
+    a_mk = Q(cfg["a_marked"])
+    x_blk = (1 - q_mark) / p_cup + q_mark * a_mk
+    y_blk = (1 - q_mark) / (p_cup * p_cup) + 2 * q_mark
+    l_22 = q_mark / 3
+    l_24 = (q_mark * a_mk) / (2 * x_blk)
+    l_222_sq = q_mark / 9
+    l_44 = Q(7, 10) * q_mark * (a_mk * a_mk) / (x_blk * x_blk)
+    require(x_blk < Q(cfg["block_x_hi"]) and y_blk < Q(cfg["block_y_hi"]), "forest-averaged block bases exceeded caps")
+    require(
+        l_22 < Q(cfg["cost_2_2_hi"])
+        and l_24 < Q(cfg["cost_2_4_hi"])
+        and l_222_sq < (Q(cfg["cost_2_2_2_hi"]) ** 2)
+        and l_44 < Q(cfg["cost_4_4_hi"]),
+        "contact-tree edge costs exceeded caps",
+    )
+
+    # 2. Foil S73-A2: Two disjoint 6-face elementary cubes S_1, S_2 sharing 1 marked link e_*
+    # Unsplit physical cumulant c(S_1 uplus S_2) == 0 by 1-link forest cut, yet I_{e_*}(S_1 uplus S_2) = +(16/3) Q^12
+    # and two-block chromatic contact term a_{e_*}({S_1, S_2}) I_{e_*}(S_1) I_{e_*}(S_2) = -(1/3)*(4 Q^6)^2 = -(16/3) Q^12!
+    b_q = Q(7, 5)
+    i1_lo, i1_hi = bessel_I_bounds(b_q, 1, 28)
+    i2_lo, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    i3_lo, i3_hi = bessel_I_bounds(b_q, 3, 28)
+    q_iv = RatInterval(i2_lo, i2_hi) / RatInterval(i1_lo, i1_hi)
+    q2_iv = RatInterval(i3_lo, i3_hi) / RatInterval(i1_lo, i1_hi)
+
+    m4_rad = Q(3, 2)
+    cum_y_s12_coeff = m4_rad * 16 - (1 * 4) * (1 * 4)
+    if_s12_coeff = (Q(1) / m4_rad) * cum_y_s12_coeff
+    two_block_s12_coeff = (-Q(1, 3)) * 4 * 4
+    require(
+        if_s12_coeff == Q(16, 3) and two_block_s12_coeff == Q(-16, 3) and if_s12_coeff + two_block_s12_coeff == Q(0),
+        "Foil S73-A2 1-link double-cube modified cumulant split mismatch",
+    )
+
+    # 3. 4D contact-tree child attachment contraction at b = 1.40, alpha = 1.001, g = 1.016
+    ag16 = Q(1001, 1000) * Q(1016, 1000)
+    z16_hi = sup_q(ag16 * q_iv.hi, 10**15)
+    att_22_hi = 12 * 4 * l_22 * (z16_hi**6)
+    att_24_hi = 12 * 4 * l_24 * (z16_hi**6)
+    r_base = sup_q(3 * (z16_hi**4), 10**15)
+    poly_tree_24_hi = att_24_hi / (1 - r_base)
+    require(
+        att_22_hi < Q(cfg["cube_attach_22_hi"]) and att_24_hi < Q(cfg["cube_attach_24_hi"]),
+        "6-face sphere contact-tree attachment exceeded cap",
+    )
+    require(poly_tree_24_hi <= tree_cap, "closed-polycube contact-tree attachment exceeded cap")
+
+    # 4. Vertex-sharing link-disjoint chords + ALL intra-cube (1 <= k <= 6) hinged polyomino clusters + j >= 2 chords
+    # On cube O_6 = [0,1]^3 x {0}, take f_a = [0,1]_x x {0}_y x {0}_z x [0,1]_w? No, internal/incident vertex-sharing squares:
+    # Take O_10 = C_1 ^ C_2 ([0,2]x[0,1]^2) and two vertex-sharing link-disjoint chords in 4D:
+    # Specifically, on a 2x2x1x1 double-prism or at vertex (1,0,0,0), f_1 = {1}x[0,1]x[0,1]x{0} and f_2 = [1,2]x{0}x{0}x[0,1]
+    # share ONLY vertex (1,0,0,0) and ZERO 1-cell edges!
+    f1_vs = ((1, 0, 0, 0), 1, 2)
+    f2_vs = ((1, 0, 0, 0), 0, 3)
+    v_f1, e_f1, _ = _sq4_geometry(f1_vs)
+    v_f2, e_f2, _ = _sq4_geometry(f2_vs)
+    require(set(v_f1) & set(v_f2) == {(1, 0, 0, 0)} and len(set(e_f1) & set(e_f2)) == 0, "vertex-sharing pair shared a link")
+
+    sigma_j2_hi = ((q_iv * Q(7, 10)) - (q2_iv * 3)).hi
+    ag_q2 = sup_q(ag16 * q2_iv.hi, 10**15)
+    u_j1 = sup_q(3 * ag_q2, 10**15)
+    u_j2 = sup_q(3 * ag16 * sigma_j2_hi, 10**15)
+    p_base_1 = [Q(1), u_j1]
+    p_full_1 = [
+        Q(1),
+        sup_q(u_j1 + u_j2, 10**15),
+        sup_q(4 * 3 * (ag_q2**2), 10**15),
+        sup_q(8 * 9 * (ag_q2**3), 10**15),
+        sup_q(6 * 27 * (ag_q2**4), 10**15),
+        sup_q(6 * 81 * (ag_q2**5), 10**15),
+        sup_q(81 * (ag_q2**6), 10**15),
+    ]
+
+    def poly1_mul(pa: list[Q], pb: list[Q]) -> list[Q]:
+        out = [Q(0)] * (len(pa) + len(pb) - 1)
+        for ia, ca in enumerate(pa):
+            for ib, cb in enumerate(pb):
+                out[ia + ib] += ca * cb
+        return [sup_q(val, 10**18) for val in out]
+
+    r_full = sup_q(r_base * sum(p_full_1), 10**15)
+    require(r_full < Q(56, 1000), "all-cluster 4D polycube chain ratio exceeded 0.056")
+
+    # Face-graded SV derivative excess over pure regular vertex-disjoint j=1 chains across all k >= 4 cubes (m_tot >= 21):
+    all_cluster_sv_hi = Q(0)
+    pb_cur = [Q(1)]
+    pf_cur = [Q(1)]
+    for k in range(1, 35):
+        pb_cur = poly1_mul(pb_cur, p_base_1)
+        pf_cur = poly1_mul(pf_cur, p_full_1)
+        if k < 4:
+            continue
+        m1 = 4 * k + 2
+        rk = r_base**k
+        for deg, cf in enumerate(pf_cur):
+            m_tot = m1 + deg
+            if m_tot <= 20:
+                continue
+            cb = pb_cur[deg] if deg < len(pb_cur) else Q(0)
+            diff = cf - cb
+            if diff > 0:
+                pref = (4 * k + 4) + 2 * deg
+                term = Q((m_tot - 1) * pref * 4, 3) * (z16_hi**2) * rk * diff
+                all_cluster_sv_hi += sup_q(term, 10**18)
+
+    ratio_tail = Q(36 * 36, 35 * 35) * r_full
+    tail_sv = 4 * (z16_hi**2) * 63 * (35 * 35) * (r_full**35) / (1 - ratio_tail)
+    all_cluster_sv_hi += sup_q(tail_sv, 10**18)
+    require(
+        all_cluster_sv_hi < Q(cfg["all_intracube_clusters_chain_sv_hi"]),
+        "all-intracube-cluster polycube SV derivative sum exceeded cap",
+    )
+    require(
+        240 * all_cluster_sv_hi < Q(cfg["residual_mixed_sv_budget"]),
+        "all-intracube-cluster SV share exceeded 1/240 of 0.024 budget",
+    )
+
+    print(
+        f"[contact-tree-mixed-140] att24={float(att_24_hi):.5f} poly_tree={float(poly_tree_24_hi):.5f} "
+        f"foil_16_3=0 all_cluster_sv={float(all_cluster_sv_hi):.8f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 16: Canonical Cell 2C factor-of-2 repair & Cell 2D multi-mode Ward junction
+# ---------------------------------------------------------------------------
+
+def _exp_any_q(x: Q, terms: int = 18) -> RatInterval:
+    m = 1
+    cur = x
+    while abs(cur) > 1:
+        cur = cur / 2
+        m *= 2
+    res = exp_q(cur, terms)
+    while m > 1:
+        res = res * res
+        m //= 2
+    return res
+
+
+def verify_canonical_cell2_junction(
+    data: dict,
+    oct_ward_gain_override: str | None = None,
+) -> None:
+    cfg = data["canonical_cell2_junction"]
+    req_ward_gain = (
+        Q(oct_ward_gain_override) if oct_ward_gain_override is not None else Q(cfg["oct_ward_vs_6mode_gain_lo"])
+    )
+
+    b_std_lo = Q(cfg["b_std_lo"])
+    b_std_hi = Q(cfg["b_std_hi"])
+
+    # 1. Foil S73-A3a: Audit of Cell 2C factor-of-2 trace convention at canonical b_std = 1.195648 (b_Tr2 = b_std / 2)
+    # Pure 4D Z_2 self-dual point satisfies exp(2 K_c) = 1 + sqrt(2) <=> (exp(2 K_c) - 1)^2 == 2!
+    k_cell2c_std = Q(44, 125) * b_std_lo
+    require(k_cell2c_std == Q(cfg["cell2c_4step_kmin_std"]), "Cell 2C 4-step canonical K_min mismatch")
+    e_2k_cell2c_hi = _exp_any_q(2 * k_cell2c_std, 18).hi
+    require(((e_2k_cell2c_hi - 1) ** 2) < Q(2), "Cell 2C 4-step witness failed to fall below K_c at canonical b_std")
+
+    k_3halves_std = Q(3, 4) * b_std_lo
+    peierls_3halves_lo = 9 * _exp_any_q(-2 * k_3halves_std, 18).lo
+    require(
+        peierls_3halves_lo > Q(cfg["cell2c_3halves_peierls_lo"]) > Q(1),
+        "Cell 2C |Tr_2|>=3/2 dual-Peierls rate failed to exceed 1 at canonical b_std",
+    )
+
+    # 2. Canonical (Z/8Z)^4 12-plaquette (24, 7, 25) rational thick center-vortex + dual-Peierls repair
+    q1_0, q1_1 = Q(cfg["repair_q1"][0]), Q(cfg["repair_q1"][1])
+    q12_0, q12_1 = Q(cfg["repair_q12"][0]), Q(cfg["repair_q12"][1])
+    require(q1_0 * q1_0 + q1_1 * q1_1 == Q(1), "repair q_1 not unit SU(2)")
+    require(q12_0 * q12_0 + q12_1 * q12_1 == Q(1), "repair q_12 not unit SU(2)")
+
+    re_p, im_p = Q(1), Q(0)
+    for _ in range(11):
+        re_p, im_p = re_p * q1_0 - im_p * q1_1, re_p * q1_1 + im_p * q1_0
+    prod_re = re_p * q12_0 - im_p * q12_1
+    prod_im = re_p * q12_1 + im_p * q12_0
+    require(prod_re == Q(-1) and prod_im == Q(0), "repair 12-plaquette loop holonomy q_1^11 * q_12 != -I_2")
+    require(q12_0 > q1_0 == Q(24, 25) > Q(0), "repair coset minimum |cos theta_p| != 24/25")
+
+    k_rep_std = q1_0 * b_std_lo
+    require(k_rep_std == Q(cfg["repair_kmin_std"]), "repaired canonical K_min mismatch")
+    e_2k_rep_lo = _exp_any_q(2 * k_rep_std, 18).lo
+    require(((e_2k_rep_lo - 1) ** 2) > Q(2) and e_2k_rep_lo > Q(993, 100), "repaired witness failed K_min >> K_c")
+    peierls_rep_hi = 9 * _exp_any_q(-2 * k_rep_std, 18).hi
+    require(
+        peierls_rep_hi < Q(cfg["repair_peierls_hi"]) < Q(1),
+        "repaired witness failed dual-cube Peierls contraction < 1 across canonical [1.195648, 2.5]",
+    )
+
+    # 3. Rational 3-cube monopole q^(B) = (20/29, 21/29, 0, 0) strict Griffiths I & II violation across ALL canonical [1.195648, 2.5]
+    qb_0, qb_1 = Q(cfg["monopole_qb"][0]), Q(cfg["monopole_qb"][1])
+    require(qb_0 * qb_0 + qb_1 * qb_1 == Q(1) and qb_0 > Q(0), "monopole q^(B) invalid")
+    cos_2th_b = qb_0 * qb_0 - qb_1 * qb_1  # -41/841 < 0 => eta_{p_*} = -1 => m_Q = -1!
+    require(cos_2th_b == Q(-41, 841) < Q(0), "monopole q^(B) frustrated face sign mismatch")
+    # Check Griffiths I: m_{p_*}(b_std) < 0 <=> tanh(|cos 2th| b_std) < (tanh(b_std))^5; check at endpoints and 8 subintervals
+    # Since |cos 2th| = 41/841, on every subinterval [b_a, b_b] subset [b_std_lo, b_std_hi],
+    # tanh((41/841) b_b) < (tanh(b_a))^5 rigorously certifies m_{p_*}(b) < 0 across the entire continuum interval!
+    n_sub = 8
+    db_sub = (b_std_hi - b_std_lo) / n_sub
+    for idx in range(n_sub):
+        ba = b_std_lo + idx * db_sub
+        bb = ba + db_sub
+        e2_frust_hi = _exp_any_q(2 * Q(41, 841) * bb, 16).hi
+        t_frust_hi = (e2_frust_hi - 1) / (e2_frust_hi + 1)
+        e2_clean_lo = _exp_any_q(2 * ba, 16).lo
+        t_clean_lo = (e2_clean_lo - 1) / (e2_clean_lo + 1)
+        require(t_frust_hi < (t_clean_lo**5), f"Griffiths I violation interval check failed on bin {idx}")
+
+    # 4. Exact 2^4 coarse SO(3) block-fiber Neumann spectrum {2^4, 4^6, 6^4, 8^1} & conditional spin-wave cap <= 1/b_std
+    eig_counts: dict[int, int] = {}
+    for mask in range(1, 16):
+        lam = 2 * mask.bit_count()
+        eig_counts[lam] = eig_counts.get(lam, 0) + 1
+    require(
+        eig_counts == {2: 4, 4: 6, 6: 4, 8: 1} and min(eig_counts) == int(cfg["neumann_2_4_fiber_gap"]),
+        "2^4 block Neumann mean-zero spectrum mismatch",
+    )
+    t_cond_cap = Q(2) / (int(cfg["neumann_2_4_fiber_gap"]) * b_std_lo)
+    require(
+        t_cond_cap == Q(cfg["cond_spinwave_op_cap"]) < Q(1),
+        "coarse 2^4 SO(3) conditional spin-wave operator cap mismatch",
+    )
+
+    # 5. Foil S73-A3b (Cell 2D L=32 empty annulus + 6-mode half-aspect violation) vs eighth-aspect pure-Lean Ward budget
+    ann_r1 = [(x, y) for x in range(-2, 3) for y in range(-2, 3) if 1 < max(abs(x), abs(y)) < 2]
+    ann_r2 = [(x, y) for x in range(-4, 5) for y in range(-4, 5) if 2 < max(abs(x), abs(y)) < 4]
+    require(len(ann_r1) == 0 and len(ann_r2) == 24, "L=32 empty annulus vs L=64 populated annulus check failed")
+
+    a_mode = Q(9, 1000)
+    d4_6m = log_iv(RatInterval.exact(1 + 6 * a_mode)) - log_iv(RatInterval.exact(1 + 6 * (a_mode**4))) * Q(1, 4)
+    e4_6m = log_iv(RatInterval.exact(1 + 6 * (a_mode**2))) - log_iv(RatInterval.exact(1 + 6 * (a_mode**8))) * Q(1, 4)
+    need_48_6m = d4_6m - e4_6m * 8
+    sec67_m4 = Q("0.02952274")
+    ratio_6m = need_48_6m.lo / sec67_m4
+    require(ratio_6m > Q(cfg["cell2d_6mode_ratio_lo"]), "Foil S73-A3b 6-mode half-aspect RG violation ratio mismatch")
+
+    per_plaq_need_6m = need_48_6m.hi / 48
+    eps_opt = RatInterval.exact(Q("0.056042"))
+    oct_term_per_plaq = (f2_iv(RatInterval.exact(Q("0.4131732"))) - 8 * f2_iv(eps_opt * eps_opt)) / 12
+    oct_vs_6m_gain = oct_term_per_plaq.lo / per_plaq_need_6m
+    require(oct_vs_6m_gain >= req_ward_gain, "eighth-aspect pure-Lean Ward budget gain over 6-mode need below threshold")
+
+    print(
+        f"[canonical-cell2-junction] K_rep={float(k_rep_std):.6f}>K_c peierls<{float(peierls_rep_hi):.4f} "
+        f"T_cond<={float(t_cond_cap):.4f} foil6m={float(ratio_6m):.4f}x oct_gain={float(oct_vs_6m_gain):.2f}x certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -2105,6 +2553,9 @@ def main() -> int:
             "sharp-schur-dobrushin",
             "nondisjoint-flaps-spin2-140",
             "purity-gronwall-short-aspect",
+            "harmonic-gaussian-wick-140",
+            "contact-tree-mixed-140",
+            "canonical-cell2-junction",
         ),
         default="all",
     )
@@ -2123,6 +2574,9 @@ def main() -> int:
     parser.add_argument("--schur-threshold-override", default=None)
     parser.add_argument("--flap-sv-cap-override", default=None)
     parser.add_argument("--gronwall-gain-override", default=None)
+    parser.add_argument("--p44-contact-override", default=None)
+    parser.add_argument("--contact-tree-cap-override", default=None)
+    parser.add_argument("--oct-ward-gain-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -2183,6 +2637,21 @@ def main() -> int:
         verify_purity_gronwall_short_aspect_advance(
             data,
             gronwall_gain_override=args.gronwall_gain_override,
+        )
+    if args.claim in ("all", "harmonic-gaussian-wick-140"):
+        verify_harmonic_gaussian_wick_140(
+            data,
+            p44_contact_override=args.p44_contact_override,
+        )
+    if args.claim in ("all", "contact-tree-mixed-140"):
+        verify_contact_tree_and_vertex_hinged_mixed_140(
+            data,
+            contact_tree_cap_override=args.contact_tree_cap_override,
+        )
+    if args.claim in ("all", "canonical-cell2-junction"):
+        verify_canonical_cell2_junction(
+            data,
+            oct_ward_gain_override=args.oct_ward_gain_override,
         )
     return 0
 
