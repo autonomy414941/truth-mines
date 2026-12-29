@@ -1,7 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.HuhProjectionAreaPentagon.Statement
+public import TruthMines.Results.HuhProjectionAreaPentagon.Solution
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Topology.Instances.Matrix
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
@@ -9,12 +11,15 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
 /-!
-# The integer pentagonal witness
+# Explicit integer witness as an application of the quantitative theorem
 
 Each principal four-by-four matrix is nonpositive on the sum-zero hyperplane, by
 an exact rational sum-of-squares computation. Two positive Hermitian eigendirections
 would intersect that hyperplane positively. The strictly violated cyclic inequalities
 then give an open neighbourhood disjoint from all realizable projection matrices.
+The qualitative failure of Huh's conjecture is already known from Folkerts's rank-three
+nonapproximation and strict-quartet corollary. This module records the specific invertible
+integer witness certified by the explicit 13/5 bound, not an independent new Claim.
 -/
 
 @[expose] public section
@@ -23,6 +28,47 @@ open Matrix Set
 open scoped BigOperators
 
 namespace TruthMines.Results.HuhProjectionAreaPentagon
+
+/-- Hollow, symmetric, entrywise nonnegative `5 × 5` real matrices `Q`, representing
+collections `(q_{ij})_{1 ≤ i < j ≤ 5}` of nonnegative real numbers with zero diagonal. -/
+def IsHollowNonnegSymm5 (Q : Matrix (Fin 5) (Fin 5) ℝ) : Prop :=
+  (∀ i : Fin 5, Q i i = 0) ∧
+    (∀ i j : Fin 5, Q i j = Q j i) ∧
+    (∀ i j : Fin 5, 0 ≤ Q i j)
+
+/-- Condition (1) of June Huh's Conjecture 1.7 (`arXiv:2601.13249v4`, p. 3): `Q` is the hollow
+symmetric matrix of 2-dimensional coordinate projection areas of some convex body `A ⊆ ℝ⁵`. -/
+def IsRealizableProjAreaMatrix5 (Q : Matrix (Fin 5) (Fin 5) ℝ) : Prop :=
+  IsHollowNonnegSymm5 Q ∧
+    ∃ A : Set (Fin 5 → ℝ), IsConvexBody5 A ∧
+      ∀ i j : Fin 5, i ≠ j → Q i j = projArea2 A i j
+
+/-- Condition (2) of June Huh's Conjecture 1.7 (`arXiv:2601.13249v4`, p. 3): for every deleted
+index `k : Fin 5`, the `4 × 4` principal submatrix `Q.submatrix k.succAbove k.succAbove` is
+symmetric and has at most one positive eigenvalue (counted with multiplicity in `Fin 4`). -/
+def AllFourPrincipalSubmatricesLorentzian5 (Q : Matrix (Fin 5) (Fin 5) ℝ) : Prop :=
+  ∀ k : Fin 5,
+    ∃ hH : (Q.submatrix k.succAbove k.succAbove).IsHermitian,
+      ∀ r s : Fin 4, 0 < hH.eigenvalues r → 0 < hH.eigenvalues s → r = s
+
+/-- Exact statement of June Huh's Conjecture 1.7 (`arXiv:2601.13249v4`, p. 3): for every hollow
+nonnegative symmetric `5 × 5` real matrix `Q`, realizability by a convex body `A ⊆ ℝ⁵` is
+equivalent to every `4 × 4` principal submatrix having at most one positive eigenvalue. -/
+def HuhConjecture1_7 : Prop :=
+  ∀ Q : Matrix (Fin 5) (Fin 5) ℝ, IsHollowNonnegSymm5 Q →
+    (IsRealizableProjAreaMatrix5 Q ↔ AllFourPrincipalSubmatricesLorentzian5 Q)
+
+/-- Disproof of June Huh's Conjecture 1.7 (`arXiv:2601.13249v4`, p. 3) and its topological
+closure variant: `HuhConjecture1_7` is false, and there exists a hollow nonnegative symmetric
+`5 × 5` matrix `Q` satisfying Condition (2) that lies outside the closure of the set of
+realizable convex-body projection-area matrices. -/
+def HuhConjecture1_7Counterexample : Prop :=
+  ¬ HuhConjecture1_7 ∧
+    ∃ Q : Matrix (Fin 5) (Fin 5) ℝ,
+      IsHollowNonnegSymm5 Q ∧
+      AllFourPrincipalSubmatricesLorentzian5 Q ∧
+      Q ∉ closure {M : Matrix (Fin 5) (Fin 5) ℝ | IsRealizableProjAreaMatrix5 M}
+
 
 /-- The hollow circulant matrix with 34 on cycle edges and 13 on the diagonals. -/
 def QStar : Matrix (Fin 5) (Fin 5) ℝ := fun i j =>
@@ -247,11 +293,32 @@ theorem qStar_not_closure (hbound : Claim.pentagonal_projection_area_ratio_bound
   rw [← hQA _ _ h1, ← hQA _ _ h2, ← hQA _ _ h3, ← hQA _ _ h4] at hi
   exact (not_lt_of_ge hi) (hQo.2 i)
 
-theorem disproof_of_pentagonal_bound (hbound : Claim.pentagonal_projection_area_ratio_bound) :
-    Claim.huh_conjecture_1_7_false := by
-  have hn := qStar_not_closure hbound
-  refine ⟨?_, QStar, qStar_hollow, qStar_lorentzian, hn⟩
+/-- An explicit inverse shows that this example is not a rank-three matrix. -/
+private def qStarInverse : Matrix (Fin 5) (Fin 5) ℝ := fun i j =>
+  if i = j then -1767/94 else if j = i+1 ∨ i = j+1 then -545/94 else 1429/94
+
+private theorem qStar_det_ne_zero : QStar.det ≠ 0 := by
+  have hmul : QStar * qStarInverse = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [Matrix.mul_apply,Fin.sum_univ_five,QStar,qStarInverse,Matrix.one_apply]
+  intro hz
+  have h := congrArg Matrix.det hmul
+  rw [Matrix.det_mul,Matrix.det_one,hz,zero_mul] at h
+  norm_num at h
+
+/-- Concrete full-rank integer witness for the strict quantitative separation. -/
+theorem qStar_explicit_counterexample :
+    QStar.det ≠ 0 ∧ IsHollowNonnegSymm5 QStar ∧ AllFourPrincipalSubmatricesLorentzian5 QStar ∧
+      QStar ∉ closure {M : Matrix (Fin 5) (Fin 5) ℝ | IsRealizableProjAreaMatrix5 M} :=
+  ⟨qStar_det_ne_zero,qStar_hollow,qStar_lorentzian,
+    qStar_not_closure pentagonal_projection_area_ratio_bound⟩
+
+/-- The known qualitative disproof, here recovered by the explicit integer application. -/
+theorem huh_conjecture_1_7_false : HuhConjecture1_7Counterexample := by
+  obtain ⟨_,hQ,hSpec,hn⟩ := qStar_explicit_counterexample
+  refine ⟨?_, QStar, hQ, hSpec, hn⟩
   intro h
-  exact hn (subset_closure ((h QStar qStar_hollow).2 qStar_lorentzian))
+  exact hn (subset_closure ((h QStar hQ).2 hSpec))
 
 end TruthMines.Results.HuhProjectionAreaPentagon

@@ -76,7 +76,7 @@ is not a consequence of the dimension-four test alone, since every such test is 
 The argument uses actual compact convex subsets of real coordinate space and product
 Lebesgue measure.
 
-## Claims and proof
+## Quantitative Claim and known application
 
 - Claim.pentagonal_projection_area_ratio_bound (proved by
   pentagonal_projection_area_ratio_bound): for every nonempty compact convex subset of
@@ -86,7 +86,8 @@ Lebesgue measure.
   q_{i,i+1}q_{i+2,i+4}\ \leq\ \frac{13}{5}\,q_{i,i+2}q_{i+1,i+4}.
   \]
   All indices are modulo five. The factor \(13/5\) is smaller than \((3+\sqrt5)/2\).
-- **Known application.** Claim.huh_conjecture_1_7_false (proved by huh_conjecture_1_7_false): the equivalence
+- **Known application.** The theorem huh_conjecture_1_7_false in ExplicitCounterexample.lean
+  records the qualitative consequence with no additional Claim: the equivalence
   stated in the conjecture is false. A hollow symmetric nonnegative matrix with all five
   four-coordinate tests lies outside even the closure of realizable matrices.
 
@@ -94,8 +95,8 @@ The first assertion is the quantitative theorem; the second records its known qu
 application via the specific integer matrix. It is not an additional novelty assertion. The proof
 works without smoothness or nonempty-interior assumptions beyond the actual conditions in
 the statement (in particular the counterexample rules out all ordinary convex bodies).
-The cube instance in Witness.lean witnesses strictly positive areas, and the same file
-checks the strict comparison with the golden-ratio threshold.
+The ordinary unit cube witnesses strictly positive areas: every distinct pair projection
+is the unit square. The threshold is below the golden-ratio square since (11/5)^2 < 5.
 
 1. **PlaneSlice / SliceEnvelopes.** For each normalized planar strip, its vertical slices
    are the actual closed intervals from their lower to upper boundary. The upper boundary
@@ -142,7 +143,8 @@ checks the strict comparison with the golden-ratio threshold.
    submatrix is nonpositive on the actual sum-zero hyperplane. Two distinct positive
    eigenvectors would yield a nonzero vector on that hyperplane with strictly positive
    quadratic form, a contradiction. This proves precisely the required spectral tests
-   using the real Hermitian spectrum. The positive entries and all five strict reversed
+   using the real Hermitian spectrum. An explicit rational inverse also establishes that QStar has full rank, distinguishing
+   this concrete matrix from the rank-three boundary problem. The positive entries and all five strict reversed
    cyclic inequalities define an open set containing QStar; each adjacent-to-diagonal
    ratio of products at QStar is strictly greater than \(13/5\). The open set is disjoint
    from realizable matrices by the first claim, which proves exclusion from their closure.

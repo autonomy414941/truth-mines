@@ -3,9 +3,11 @@ module
 
 public import TruthMines.Results.HuhProjectionAreaPentagon.Statement
 import TruthMines.Results.HuhProjectionAreaPentagon.BodyNormalization
-import TruthMines.Results.HuhProjectionAreaPentagon.ExplicitCounterexample
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
-/-! Both conjecture-level claims, with the five-coordinate cyclic argument. -/
+/-! The effective five-coordinate cyclic inequality. -/
 
 open Set
 
@@ -73,8 +75,5 @@ public theorem pentagonal_projection_area_ratio_bound : Claim.pentagonal_project
     _ ≤ D*((13/5 : ℝ)*(projArea2 (normalizedBody A) i (i+2)*
         projArea2 (normalizedBody A) (i+1) (i+4))) := mul_le_mul_of_nonneg_left hi hD
     _ = _ := by dsimp only [D]; ring
-
-public theorem huh_conjecture_1_7_false : Claim.huh_conjecture_1_7_false :=
-  disproof_of_pentagonal_bound pentagonal_projection_area_ratio_bound
 
 end TruthMines.Results.HuhProjectionAreaPentagon
