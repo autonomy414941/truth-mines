@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.AdelicGl2AndMultiEmbeddingHeisenberg
 public import TruthMines.Results.CmNumberFieldBsdRegulator.CmOrbitBasisAndBashmakovSah
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
@@ -30,6 +31,8 @@ endomorphisms `φ` of trace `t_tr : ℤ` and norm `q_norm : ℕ` (`1 ≤ q_norm`
 -/
 
 @[expose] public noncomputable section
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 

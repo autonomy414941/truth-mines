@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldCoverAndPeriodFrame
 public import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
 public import Mathlib.LinearAlgebra.FreeModule.PID
@@ -40,6 +41,8 @@ open TruthMines.Core.NumberTheory.Transcendence.Curves
 open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods (realPeriod)
 open scoped Topology Matrix BigOperators MatrixGroups
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 

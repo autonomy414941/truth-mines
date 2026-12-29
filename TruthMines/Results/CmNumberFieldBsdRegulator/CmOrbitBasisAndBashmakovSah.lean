@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.CmNumberFieldBsdRegulator.RealPeriodBaseAndCmAutomorphisms
 
 /-!
@@ -38,6 +39,8 @@ open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods
 open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 open scoped Matrix BigOperators Polynomial Topology
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.CmNumberFieldBsdRegulator
 

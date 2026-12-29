@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.ComplexGreenAndThirdKind
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.FieldTheory.Galois.Basic
@@ -35,6 +36,8 @@ open TruthMines.Core.NumberTheory.Transcendence.Curves
 open Analytic
 open TruthMines.Results.MultiplicativeBsdRegulator
 open scoped Topology Matrix BigOperators MatrixGroups
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 

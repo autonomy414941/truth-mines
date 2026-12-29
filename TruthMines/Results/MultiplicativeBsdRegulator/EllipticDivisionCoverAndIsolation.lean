@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
 public import TruthMines.Results.MultiplicativeBsdRegulator.VeluQuotientAndOpenImage
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Galois
@@ -35,6 +36,8 @@ open Filter Topology Complex Matrix WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.Curves
 open scoped Topology MatrixGroups
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
