@@ -13,7 +13,6 @@ It fails if a port inventory or any recursive child is invalid.
 
 @[expose] public section
 
-noncomputable section
 open Finset
 open scoped BigOperators
 
@@ -36,9 +35,9 @@ def traceGraphCertificateValue : {n : ℕ} → (Fin n→Fin n→ℕ) →
   | _, m, .step k v next =>
       if ∀ i,portMultiplicity v i=zeroPortCount m i then
         let val := fun σ => traceGraphCertificateValue (matrixGraphContracted m v σ) (next σ)
-        if ∀ σ,(val σ).isSome then
+        if ∀ σ ∈ permsOfFinset (univ : Finset (Fin (k+k))), (val σ).isSome then
           some ((2:ℚ)^(m 0 0)*(1/((2:ℚ)^k*(k.factorial:ℚ)*((k+1).factorial:ℚ)))*
-            ∑ σ,(val σ).getD 0)
+            ∑ σ ∈ permsOfFinset (univ : Finset (Fin (k+k))),(val σ).getD 0)
         else none
       else none
 
@@ -59,17 +58,20 @@ theorem traceGraphCertificateValue_sound {n : ℕ} (m : Fin n→Fin n→ℕ)
     split at h
     next hv =>
       let val := fun σ => traceGraphCertificateValue (matrixGraphContracted m v σ) (next σ)
-      change (if ∀ σ,(val σ).isSome then
+      change (if ∀ σ ∈ permsOfFinset (univ : Finset (Fin (k+k))),(val σ).isSome then
         some ((2:ℚ)^(m 0 0)*(1/((2:ℚ)^k*(k.factorial:ℚ)*((k+1).factorial:ℚ)))*
-          ∑ σ,(val σ).getD 0) else none) = some q at h
+          ∑ σ ∈ permsOfFinset (univ : Finset (Fin (k+k))),(val σ).getD 0) else none) = some q at h
       split at h
       next hAll =>
+        have hPerm : permsOfFinset (univ : Finset (Fin (k+k))) = univ := by
+          ext σ
+          simp [mem_perms_of_finset_iff]
         have he : ∀ σ, matrixTraceGraphMoment (matrixGraphContracted m v σ)=
             (((val σ).getD 0:ℚ):ℝ) := by
           intro σ
           cases hc : val σ with
           | none =>
-            have hh := hAll σ
+            have hh := hAll σ (by rw [hPerm]; exact mem_univ σ)
             simp [hc] at hh
           | some r =>
             have hh : traceGraphCertificateValue (matrixGraphContracted m v σ) (next σ) =
@@ -77,6 +79,7 @@ theorem traceGraphCertificateValue_sound {n : ℕ} (m : Fin n→Fin n→ℕ)
             have hj := ih σ (matrixGraphContracted m v σ) r hh
             simpa [hc] using hj
         have hq := Option.some.inj h
+        rw [hPerm] at hq
         rw [matrixTraceGraphMoment_eliminate m v hv,← hq]
         push_cast
         simp_rw [he]
