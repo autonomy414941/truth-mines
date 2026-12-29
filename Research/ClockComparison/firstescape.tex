@@ -1,0 +1,1098 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={First escape, selection of a strict tip and null area loss},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+First escape, selection of a strict tip\\[3pt] and null area loss\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Intrinsic clocks for general data and localization at a weak exit\par}
+\bigskip
+
+\newcommand{\Tip}{\mathscr P}
+\newcommand{\Hh}{\mathscr H}
+\newcommand{\Lab}{\mathcal L}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dist}{\operatorname{dist}}
+\noindent
+In a variational approach to cosmic censorship one would
+like to minimize a first singular time across perturbations
+of the data. There are two distinct issues. A chosen extension
+might see only a later part of the future, and different
+boundary points can represent the same chronological past.
+We give an intrinsic first time, localize it in a large
+class of actual exit charts, and prove a dichotomy with a
+past-ruled boundary. In the localized case the primary
+time and a pure proper time compactness statement do not
+require a nonzero coefficient on a secondary observable.
+We also estimate the remaining affine parameter on almost
+all null generators of the selected past boundary, allowing
+creases.
+
+This is a response to the reduction in
+\cite[Sections 96--100]{Sec}. All statements about a
+continuous extension use its metric for local cone bounds.
+We impose no field equation on its added part.
+
+\section{An intrinsic first time}
+Let $M$ be a smooth globally hyperbolic spacetime with
+smooth spacelike Cauchy surface $S$. It need not be
+complete as a Riemannian manifold. For example we will use
+the development of an open part of a later Cauchy surface.
+Let $b\ge0$ be smooth and proper on $S$, and put
+\[
+ P(q)=\max_{x\in J^-(q)\cap S}(b(x)+d(x,q)),\qquad
+                      q\in J^+(S).
+\]
+Here $d$ is Lorentzian distance, zero off the chronological
+relation. Call a sequence escaping if it leaves every compact
+subset of $M$. Define
+\[
+ T=\inf\{\liminf P(q_i):q_i\in J^+(S)
+                          \text{ escaping}\}.
+\]
+A bounded proper function on a compact surface, in particular
+zero, is allowed. A seed $x\in S$ determines the future unit
+speed geodesic $\gamma_x$ with initial tangent
+\[
+    v_x=\sqrt{1+|D b|^2}\, n_S-D b ,
+\]
+where $n_S$ is the future unit normal and $D$ uses the
+induced metric. Write $l_x$ for its future lifetime and
+call it maximizing for $P$ if
+$P(\gamma_x(s))=b(x)+s$ for all $0\le s<l_x$.
+
+\begin{thm}\label{intrinsic}
+One has $T>0$, allowing infinity, and
+\begin{equation}\label{T}
+ T=\inf_{\gamma_x\ {\rm maximizing\ for}\ P}(b(x)+l_x).
+\end{equation}
+If $T<\infty$ there is a nonempty compact set of seeds
+attaining the minimum in \eqref{T}.
+For $c<T$ the closed sublevel of $P$ at $c$ is compact.
+At finite $T$ the sublevel at $T$ is noncompact.
+
+For smooth vacuum maximal developments on a fixed $S$,
+$T$ is lower semicontinuous in the initial data in the
+compact smooth topology, hence also in the weighted
+smooth topology of \cite{Claim}. This holds jointly for
+varying $b$ converging smoothly on compact sets with
+uniformly compact sublevels at each fixed height.
+If $T_i\to T<\infty$, limits of minimizing seeds are
+minimizing seeds. They always have a convergent subsequence.
+\end{thm}
+
+\begin{proof}
+Cauchy surface footprints of compact sets are compact,
+and the distance is continuous. The maximum is attained.
+Above $S$ a maximizing emitter must be chronologically
+related. Otherwise on a short first part of its null
+generator one can move the initial point transversely to
+the local past cone in $S$ by $\delta$, gaining at least
+$c\sqrt\delta$ in proper length at cost $O(\delta)$.
+This follows from the nonzero tangential differential on
+$S$ of the signed squared interval to a nearby point
+on the generator. Timelike attainment gives continuity of
+$P$ above $S$ by compactness and the openness of timelike
+comparison. At $S$ use compactness, acausality and the
+Cauchy property. The first variation at the maximizer
+gives the displayed initial tangent. Every point of the
+maximizing segment also realizes $P$ by concatenation.
+Moreover $P$ increases strictly along every nonconstant
+future causal segment. A maximizing timelike arc followed
+by a nontrivial null segment can be improved by rounding the
+corner. From $S$ the strictness in the null case follows
+from the same initial point variation as above.
+
+If $T$ is finite, take an escaping sequence with
+$P(q_i)\to T$ using a compact exhaustion. Pass to a
+subsequence so its maximizing emitters converge to $x$
+and the lengths to $l=T-b(x)$. By smooth geodesic
+dependence $l>0$, and the limiting geodesic cannot be
+defined at $l$ or the endpoints would not escape. On
+its actual lifetime it maximizes for $P$ by convergence
+on every compact subarc. A future-inextendible unit
+geodesic escapes compact sets. Indeed in a globally
+hyperbolic spacetime an inextendible causal curve escapes
+by strong causality and compact diamonds. A finite
+coordinate endpoint in the spacetime would extend this
+geodesic by local normal neighbourhoods or the geodesic
+equation in local temporal coordinates. Therefore
+$T\le b(x)+l_x\le T$. This proves attainment, the
+infimum formula also when $T=\infty$, and positivity.
+The sublevel assertions now follow from the definition,
+continuity and the minimizing geodesic.
+
+For a converging data sequence pass to a subsequence
+realizing a finite lower limit of $T_i$, and use minimizing
+seeds $x_i$. By uniform properness take $x_i\to x$.
+Compact Cauchy stability \cite[Section 3]{Sel} and the
+geodesic equation give $l_x\le\liminf l_{x_i}$.
+On each compact subarc of $\gamma_x$ maximization must
+hold. Any strict improvement by a timelike comparison in
+the limiting development would persist in the nearby
+ones, using the same finite Cauchy comparison on a compact
+set containing the competitor. Thus $T\le b(x)+l_x\le
+\liminf T_i$. Equality of the outside terms gives
+minimality and convergence of lengths. This argument
+also proves compactness for fixed data.
+\end{proof}
+
+In particular $T$ can be used without defining boundary
+points of nearby spacetimes. It is generally unwarranted
+to replace its definition by an infimum over just the
+boundary of a supplied extension. Nor does the sublevel
+conclusion amount to smoothness across a cut locus.
+
+\section{An intrinsic choice among simultaneous escapes}
+
+For $x$ minimizing at finite $T$, let
+\[
+   \Tip_x=\bigcup_{s<l_x} I^-(\gamma_x(s)).
+\]
+This is a terminal indecomposable past in $M$. We only
+use its part above $S$. The following refinement is useful
+when there is no distinguished chart. Choose a countable
+dense set of probes $z_j\in I^+(S)$ and put
+\[
+ H_j(q)=\frac{d(z_j,q)}{1+d(z_j,q)},\qquad
+ H_j^*(x)=\lim_{s\uparrow l_x}H_j(\gamma_x(s)).
+\]
+Successively minimize $H_1^*,H_2^*,\ldots$ among the
+remaining minimizers of \eqref{T}. No weight is added
+to $T$.
+
+\begin{thm}\label{choose}
+The intersection of the successive minimizing sets is
+nonempty. All its seeds give the same past $\Tip$ above
+$S$. Any future-inextendible causal curve in
+$\overline\Tip\cap J^+(S)$ has this same chronological
+past above $S$ and its $P$ values approach $T$.
+More strongly, for every escaping sequence $q_i$ in
+this closed set,
+\begin{equation}\label{test}
+ P(q_i)\to T,\qquad H_j(q_i)\to H_j^*(x)\quad
+              \text{for every }j
+\end{equation}
+for a selected seed $x$. Every fixed point of $\Tip$
+above $S$ is eventually chronologically below $q_i$.
+
+On the space of the weighted smooth data of \cite{Claim}
+with fixed $b$, the probes can be prescribed by countably
+many fixed initial conditions with a convention for
+missing points. There is a dense $G_\delta$ relative to
+which all these minimum values are continuous where
+$T$ is finite. The primary time is continuous on this
+set even with respect to arbitrary incoming data sequences.
+\end{thm}
+
+\begin{proof}
+The functions $H_j^*$ are lower semicontinuous on the
+compact set in Theorem~\ref{intrinsic}, being suprema
+over finite observations. Thus the procedure gives nested
+nonempty compact sets. The probes determine a chronological
+past above $S$. If two such open past sets differ, take a
+point of one outside the other and then a strictly later
+small open set in the former. It contains a probe in
+the difference. Membership is equivalent to positivity
+of the terminal observation.
+
+In the indicated closure $P\le T$ and $H_j\le H_j^*(x)$
+by continuity. An escaping sequence there has $P\to T$.
+On any subsequence make a further selection of maximizing
+emitters as in Theorem~\ref{intrinsic}. The limiting seed
+$x'$ minimizes the primary time and
+\[
+ H_j^*(x')\le \liminf H_j(q_i)\le
+        \limsup H_j(q_i)\le H_j^*(x).
+\]
+The first inequality follows by finite subarcs and
+monotonicity. Successive minimality forces equality
+throughout. This proves \eqref{test}. A probe in $\Tip$
+strictly above a specified point of $\Tip$ proves its
+eventual inclusion. For an inextendible curve the reverse
+inclusion follows from the past property and closure.
+
+For varying data use a countable dense family of future
+unit initial timelike seeds (specified by spatial velocity
+vectors on $S$) and positive rational proper times.
+Set the whole observation to zero in a development if
+the probe is undefined. For every development the defined
+probes are dense by existence of maximizing timelike arcs
+from $S$ and smooth dependence. The terminal values are
+jointly lower semicontinuous along converging minimizing
+seeds and data with convergent finite $T$. Indeed every
+strict lower bound at a finite observation is witnessed
+by compact timelike comparisons, so persists by Cauchy
+stability. Begin with the dense $G_\delta$ of continuity
+of $T$ in the extended half-line. On the relatively open
+finite part the minimum of the first terminal observation
+is lower semicontinuous by Theorem~\ref{intrinsic}.
+Restrict to its relative dense $G_\delta$ of continuity.
+Limits of minimizing seeds now still minimize that
+observation. Repeat for each index, retaining the
+infinite part where no observations are needed. Equivalently
+perform all further restrictions on the open finite part
+of the first residual space, removing only meagre sets
+there. Taking a dense $G_\delta$ in the remainder proves
+the assertion. The Baire property of the data space follows
+from the complete weighted seminorm space, open positivity
+and the relatively closed constraints as in \cite{Sel}.
+\end{proof}
+
+This selection distinguishes different pasts. It cannot
+distinguish two boundary labels having exactly the same
+past and terminal distances. A further local argument is
+needed to produce an actual single tip.
+
+\section{Local pasts and a dichotomy}
+
+From now on suppose a four-dimensional smooth maximal
+globally hyperbolic vacuum development has a continuous
+future extension at a timelike exit. Use a first-exit
+chart as in \cite[Section 2]{Sel}. Thus an open strip
+\[
+           U_f=\{(t,y)\in Q:t<f(y)\}
+\]
+in a small box lies in $I^+(S)$. Approach to the upper
+graph over any compact interior spatial set escapes every
+compact subset of $M$. The first-exit graph is Lipschitz,
+with no timelike chord in sufficiently narrow constant
+inner cones. Shrink and choose linear coordinates so that
+the continuous metric is very close to $\eta$, the
+verticals are future timelike, $\dd t$ is temporal and the
+causal speeds are at most $2$. Spatial speeds less than
+$1/2$ are timelike. No causal convexity assumption on
+the image of the entire chart is needed. In particular
+global causal paths need not be represented by a single
+path in the strip.
+
+Write $p_y=(f(y),y)$. Its local vertical past $A_y$
+is the union of the chronological pasts \emph{in the
+strip} of $(t,y)$ for $t<f(y)$. Call $p_y$ strict if
+in a neighbourhood of $p_y$ the closure of $A_y$ meets
+the upper graph only at $p_y$. Use the usual coordinate
+closure. This definition does not use any exterior
+chronological relation.
+
+\begin{thm}\label{dich}
+On any open graph patch, one of the following holds.
+\begin{enumerate}
+\item There is a strict point in the patch.
+\item Through every point $p_y$ of the patch there is
+a nonconstant past causal arc of the graph contained in
+$\overline{A_y}$, extending to every sufficiently close
+earlier horizontal section.
+\end{enumerate}
+In the second case the tangent plane is null almost
+everywhere. A spacelike differentiability point always
+belongs to the strict class.
+\end{thm}
+
+\begin{proof}
+Use only sufficiently short final portions to the
+vertical through $y$. The speed bound keeps them off
+the lateral edges going back to $t=b_1$ slightly below
+$f(y)$. If $\overline{A_y}$ meets the graph at this time,
+there are causal portions to the vertical with initial
+points tending to that graph point and final points
+tending to $p_y$. The final points must have this limit
+since an interior compact set has compact causal past
+above $S$. The latter compactness follows from the compact
+initial footprint and global hyperbolicity. If any
+intermediate points remained a positive distance below
+the graph along a subsequence, the same compactness
+would contradict escape of the initial points. Thus
+the portions approach the graph uniformly. A convergent
+subsequence in time parametrization gives a causal arc
+there using continuity and convexity of the cones.
+More explicitly the slopes over small subintervals belong
+to any prescribed slight convex enlargement of the causal
+slopes at the limiting point for all sufficiently late
+indices. Pass to differences and then to derivatives.
+All points belong to $\overline{A_y}$, using a later
+vertical endpoint if necessary.
+
+Otherwise the compact graph contact set of
+$\overline{A_y}$ in $b_1\le t\le f(y)$ has a lowest
+point $p_z$ strictly above $b_1$. Compactness uses
+$|x-y|\le 2(f(y)-t)$ at such contacts. We have
+$A_z\subset A_y$ since every point on the vertical just
+below $p_z$ is strictly below points of $A_y$ converging
+to $p_z$, by the fixed inner cones and a compact
+interior portion of the vertical. For this last comparison
+one may also start at those points and trace straight
+timelike segments backwards. A first exit through the
+graph in the backward traversal is impossible by compact
+causal past above $S$. Thus $p_z$ is strict, since there
+can be no other contact at the same time in the closure
+of $A_z$ by the speed bound. Choosing $b_1$ close keeps
+the entire construction inside the patch.
+
+At a spacelike differentiability point normalize its
+tangent plane to be horizontal. Then $f(x)-f(y)=
+o(|x-y|)$, whereas graph contacts in the closed local
+past satisfy $f(y)-f(x)\ge c|x-y|$. The same strict
+inequality of cones can be used in the original
+coordinates. This proves the assertion by Rademacher's
+theorem and the absence of timelike tangents.
+\end{proof}
+
+\subsection{Compactness at a strict point}
+
+Let $p_y$ be strict. Set $\Tip_y=\bigcup_{t<f(y)}
+I^-_M((t,y))$ using the actual development. The distinction
+from $A_y$ matters. Write
+\[
+             K_y=\overline{\Tip_y}^{\,M}\cap J^+(S),
+       \qquad \tau(q)=\max_{x\in S\cap J^-(q)} d(x,q).
+\]
+
+\begin{lem}\label{compact}
+Every escaping sequence in $K_y$ eventually lies in
+the strip and tends to $p_y$. The terminal proper time
+$\tau_*=\sup_{K_y}\tau$ is finite, is not attained and
+is approached on every such sequence. Thus the sublevels
+$K_y\cap\{\tau\le c\}$ are compact for $c<\tau_*$.
+Superlevels in $K_y$ converge to $p_y$ in the sense that
+they lie in every prescribed neighbourhood for $c$
+sufficiently close to $\tau_*$ from below.
+\end{lem}
+
+\begin{proof}
+For $b_1$ sufficiently close to $f(y)$, all last portions
+from $S$ ending near the top of the vertical cross $t=b_1$
+in a compact subset of the strip. They must reach this
+level when traced back, by the speed bound, escape at the
+graph and disjointness from $S$. Their crossings lie
+in $\overline{A_y}$ by increasing the vertical endpoint.
+Strictness gives a positive gap from the graph also for
+the closure of these crossings. The portion before the
+crossing is contained in the compact past of that compact
+set above $S$, all in $M$. The portions after it have
+bounded proper length and lie in a small closed coordinate
+box where their only possible graph limit is $p_y$.
+This decomposition applies to $\Tip_y\cap J^+(S)$,
+using later vertical endpoints freely, and hence to
+its closure. At $S$ the same closure is obtained by
+approximating from just above $S$, or by taking limits
+of causal crossings from points just below $S$.
+In more detail, if a point of $S$ is in the closure of
+the open past, points just below it in the past can be
+joined to the vertical. Their first crossings of $S$ tend
+to the specified point by local spacelike coordinates.
+Those crossings can themselves be approximated from above.
+
+For strict inequality $\tau<\tau_*$ at every point of
+$K_y$, strict causal increase was proved above with
+$b=0$ and does not require properness. At any point in
+the closure we can go strictly causally farther in the
+closure. Take limits of initial portions of causal paths
+to the escaping vertical, in a small compact neighbourhood,
+using the local speed bound and a small fixed time advance.
+The limit point after that advance is still in the closure.
+Along any escaping sequence every fixed point on the final
+vertical eventually lies strictly to its past by the inner
+cones. Thus $\tau\to\tau_*$ by monotonicity, since the
+supremum equals the vertical limit. Compact exhaustion
+and continuity give the remaining assertions.
+\end{proof}
+
+\section{Localizing the intrinsic minimum}
+
+A first time for the entire original surface might miss the
+given extension. We show how to choose data for
+Theorem~\ref{intrinsic} \emph{inside} the development, so
+that a minimum occurs at a strict point in the specified
+chart. The horizontal surface used here need not have any
+uniform curvature control as it moves towards the exit.
+
+\begin{thm}\label{local}
+Given a strict $p_y$ and a neighbourhood, there are an
+earlier rational time $a$, a relatively compact connected
+open spatial set $O$ with $\{a\}\times\overline O$ in the
+strip and acausal in $M$, and a smooth nonnegative proper
+$b$ on $O$, with these properties.
+\begin{enumerate}
+\item The intrinsic time $T$ of the maximal vacuum
+development of the induced data on $\{a\}\times O$ is
+finite. It is attained by a maximizing timelike geodesic
+which stays in the neighbourhood until arrival at a
+strict graph point $p_{y_*}$ in the neighbourhood.
+\item On the original Cauchy surface the chronological
+past of this geodesic above $S$ agrees with $\Tip_{y_*}$
+above $S$, and all conclusions of Lemma~\ref{compact}
+hold with the original pure proper time.
+\item Only countably many choices of $(a,O,b)$ are
+needed in the given chart. For each choice $T$ is a
+lower semicontinuous function of the data induced on
+the open set, without a hypothesis that any nearby
+data have extensions.
+\end{enumerate}
+\end{thm}
+
+\subsection{Choosing the initial patch}
+
+Choose $a<f(y)$ sufficiently close. The closure $C_a$ of
+the final hits at time $a$ in $\Tip_y$ along paths
+to the late vertical in the strip is compactly contained
+below $f$ by the proof of Lemma~\ref{compact}.
+We may take all points of $A_y$ at $a$ and their closure.
+This is connected. Indeed at each hit the timelike path
+to a point of the vertical can be deformed into paths
+giving a path of initial points in that section, as follows.
+Project the path vertically to time $a$.
+Every projected point can go up its vertical to the path
+and then follow the rest. This connects each hit to $y$.
+
+For all sufficiently late $a$ the compact $C_a$ at that
+level is acausal in $M$. If a causal segment joined two
+different points, tracing back from its future end would
+force a crossing of a fixed earlier level $b_1$ before
+leaving the strip. Local time is strictly increasing,
+and the final part is kept off lateral edges by the
+speed bound. The segment belongs to
+$\overline{\Tip_y}^{\,M}$ by the past property of this
+closed set. Its crossing is therefore in a fixed compact
+set by Lemma~\ref{compact}, since $t=b_1$ stays away
+from $p_y$. The starting points, tending to $p_y$, cannot
+be below that compact set for arbitrarily late $a$.
+This proves the assertion.
+
+A slightly larger compact spatial neighbourhood at $a$
+is still acausal, by closedness of the causal relation,
+strong causality and local spacelikeness near the diagonal.
+Choose $O$ connected, a finite union of rational balls,
+with $C_a\Subset O$ and closure in this neighbourhood.
+Everything can be chosen in the prescribed small chart
+neighbourhood, even the vertical cylinder between $a$
+and $f$ above $\overline O$. A slightly larger compact
+smooth spacelike acausal hypersurface with boundary
+includes this closure, using a regular level of a spatial
+cutoff. Include that hypersurface in a smooth Cauchy
+surface $\Sigma$ by \cite{BS}. By locality for maximal
+vacuum developments the maximal development of $O$ is
+$D_M(O)$, identifying the initial patch with $O$. For
+the gluing argument from \cite{CBG}, see
+\cite[Section 4]{Cap}. It works for any connected open
+subset of a Cauchy surface. The compact subsets of $O$
+that give separation in the gluing are past or future
+footprints of interior compact sets on the Cauchy surface
+$O$ in its own maximal development.
+
+Choose $b$ smooth nonnegative proper on $O$, zero near
+$C_a$. Fix one smooth proper exhaustion per rational
+union of balls and compose with smooth truncations
+vanishing up to successive integers and growing linearly
+thereafter. This gives the asserted countable supply.
+
+\subsection{Exactly which exits count}
+
+Write $P$ on $D_M(O)$ using the new initial set.
+The future part of this domain above its initial set lies
+in
+\[
+             \mathcal C=\{a<t<f(z),\ z\in O\}.
+\]
+Indeed a first lateral crossing above $\partial O$
+would have a vertical past to $\Sigma\setminus O$.
+The domain of dependence is past closed above $\Sigma$
+and no segment in $M$ can cross the graph. Initial
+intersections in the causal past of a point of the domain
+are therefore the actual initial intersections computed
+within the cylinder. The vertical through $y$ lies in
+this domain from $a$ up to the graph, since all causal
+paths from $S$ have the specified final crossings. More
+explicitly, any past-inextendible curve from such a point
+reaches $a$ on the final portion at a point in $C_a$.
+The argument for causal curves uses a later timelike
+vertical endpoint. All its emitters have $b=0$ and lengths
+are bounded by the coordinate time span times a fixed
+constant. This proves $T<\infty$ by escape.
+
+For $z\in O$ set $V(z)$ equal to the supremum of
+\[
+ b(x)+L(\alpha)
+\]
+over future timelike paths $\alpha$ in the cylinder
+from $(a,x)$ to a point $(t,z)$ strictly below the graph.
+Allow their initial point on the bottom. This function
+is lower semicontinuous by openness of timelike comparison
+and satisfies $V\ge b$. It has the following interpretation:
+\begin{equation}\label{vert}
+ V(z)<\infty\quad\Longrightarrow\quad
+  \{(t,z):a<t<f(z)\}\subset D_M(O),\qquad
+       V(z)=\lim_{t\uparrow f(z)}P(t,z).
+\end{equation}
+Indeed if a past portion to such a vertical point meets
+the lateral wall at or above $a$, follow it by a later
+vertical arc. Initial points in $O$ arbitrarily close to
+the edge can reach that later point by timelike paths
+inside the cylinder. To see this take points of the
+final open portion just after the wall contact, prepend
+their verticals from $a$, and append the final vertical
+arc. The causal middle can be made timelike within the
+open cylinder by push-up. Each truncated portion lies
+in the interior apart from its initial point, where the
+initial vertical provides room. The costs tend to infinity.
+Absent a wall contact, the past portion must reach
+the bottom in $O$. Indeed it cannot escape at the upper
+graph by compact past above $S$ and cannot be inextendible
+in a compact subset of the development. This proves domain
+membership. The equality follows by timelike attainment
+for $P$ and monotonicity. Conversely any entire such
+vertical in the domain has the same equality, with
+infinite limits allowed.
+
+It follows that
+\begin{equation}\label{Tlocal}
+                   T=\min_{z\in O} V(z).
+\end{equation}
+Indeed $T\le V(z)$ by \eqref{vert} and escape.
+Take a minimizing geodesic of Theorem~\ref{intrinsic}.
+It has an endpoint in the closed cylinder by the speed
+bound. Its spatial label stays in the compact set
+$\{b\le T\}$ by the vertical emitter. Its endpoint
+cannot be in the smooth strip. All its initial causal
+footprints lie in the same compact subset of $O$.
+If the endpoint were interior to $M$, its footprint
+on $\Sigma$ would still lie in that subset. For each
+initial point causally below the endpoint take strict
+past approximants tending to that point. They can reach
+sufficiently late geodesic points. The corresponding
+crossings of $\Sigma$ have subsequential limits in the
+compact set, causally above the chosen initial point,
+and thus equal to it by acausality. This would give
+an endpoint inside $D_M(O)$. Therefore the geodesic
+ends on the graph, say at $p_z$. Every point of its
+vertical above $a$ eventually precedes the geodesic
+by the strict cone comparison. Thus the vertical lies
+in the domain and $V(z)\le T$. This proves \eqref{Tlocal}.
+
+\subsection{Choosing the earliest label at the same price}
+
+Among the compact set of minimizers of $V$ choose $y_*$
+minimizing $f$. This is a tie at the \emph{same} primary
+cost. If a different graph point $p_z$ nearby were in
+the closure of the local vertical past of $p_{y_*}$,
+then $f(z)<f(y_*)$ by the speed bound. Every sufficiently
+late point of the vertical of $z$ lies strictly below
+points on that of $y_*$ by the local past inclusion
+in Theorem~\ref{dich}. Taking the comparison above $a$
+and within $O$ gives $V(z)\le V(y_*)$, impossible.
+Thus $p_{y_*}$ is strict.
+
+Finally apply the maximizing emitter construction of
+Theorem~\ref{intrinsic} to the escaping vertical of
+$y_*$. The limiting geodesic has graph endpoint $p_z$
+with $V(z)=T$. Its every interior point lies in the
+closure of the vertical past in the cylinder by finite
+subarc convergence. Hence $f(z)\le f(y_*)$ and equality
+forces $z=y_*$ by the speed bound. This geodesic has the
+same chronological past in $M$ as the vertical. One
+inclusion follows from the closure just proved and
+openness of strict comparison from a specified point.
+For the other, every point of the vertical eventually
+lies strictly below the geodesic. Lemma~\ref{compact}
+completes Theorem~\ref{local}.
+
+\section{Tracking the choice across the data space}
+
+On the space $X$ of \cite{Claim} one can track more than
+the scalar time. Here we use $\W$ for the extension, so
+that we can work with the specific witness space of
+\cite{Sel}.
+
+\begin{thm}\label{family}
+There is a dense $G_\delta$ set $D\subset X$ with the
+following property. At $d\in D$, fix any normalized exit
+chart with a strict point, a localized patch $(a,O,b)$
+as above, a selected $y_*$ minimizing $f$ among minimizing
+labels, and a maximizing geodesic of the indicated kind.
+These choices continue on a neighbourhood relative to $D$.
+The chart metric and graph converge uniformly, the
+metric also strongly in $H^1$ on the fixed box. The
+triple $(a,O,b)$ stays fixed. The price $T$, selected
+label and maximizing seed are continuous there and
+the geodesics in chart coordinates converge uniformly
+including their endpoints when parametrized on $[0,1]$
+by a linear scaling of chart time.
+
+On a fixed smaller ball around $y_*$, the corresponding
+local past boundaries there can also be required to
+converge uniformly as time graphs. Away from the selected
+tip on compact subpatches in the smooth strip their slopes
+converge strongly in every finite $L^p$.
+\end{thm}
+
+\begin{proof}
+We explain the additional Borel tests for
+\cite[Sections 4--5]{Sel}. That paper treats the
+nonseparable weighted topology directly. Its selection
+lemma says that for a Borel relation with a Polish space
+of witnesses over the completely metrizable data space,
+on a dense $G_\delta$ every witness extends to a
+continuous choice on a relative neighbourhood. The
+chart records there already give smooth convergence of
+the inverse charts on compact sets within the smooth
+strip in finite Cauchy comparisons.
+
+Add a discrete tag for the indicated countable triples.
+Require $\{a\}\times\overline O$ in the strip and acausal
+in $M$. The latter condition can be tested on pairs
+in this compact set a distance at least $1/j$ apart.
+For fixed data, a causal pair exists there exactly when
+for all sufficiently large integers $k$ some such pair
+becomes chronological after shifting the first time down
+and the second time up by $1/k$. Use compactness and
+closedness of the causal relation in $M$ in the limit.
+These are Borel tests because existence of a chronological
+pair on this fixed compact parameter set can be tested on
+a countable dense subset by openness. Timelike comparison
+of the recorded chart points is Borel as in
+\cite[Sections 3--4]{Sel}. The same reasoning as for
+$C_a$ gives an acausal thickening in the initial level.
+
+For the chart witnesses, $V(z)$ is jointly lower
+semicontinuous in the uniform metric and graph variables
+and $z\in O$ on the domain just specified. Each finite
+strict lower bound is witnessed by a piecewise smooth
+strictly timelike curve in the cylinder compactly away
+from the lateral and top edges. Vary its endpoint with
+$z$ on a short last portion. The strict bound persists
+by uniform convergence. Hence $\inf_{z\in O}V(z)$ is
+lower semicontinuous by the compact sublevels of $b$.
+For any rational $c$ so is the infimum with $f(z)\le c$
+by the same compactness. For finite $T$ the latter
+infimum equals $T$ precisely if some minimizing label
+has height at most $c$. This gives Borel tests for
+a recorded $y_*$ and $T$ including secondary minimality.
+
+Add the initial seed in $O$ and the spatial trajectory
+as a continuous function on $[0,1]$ with the indicated
+time scaling. Test the initial data, the geodesic equation
+in coordinate time and its proper length on compact
+subintervals of $[0,1)$. This can be done by recording
+continuous velocities on those subintervals and using
+the integral equation with rational parameter endpoints.
+All smooth coefficients inside the strip are Borel
+by difference quotients and the original records.
+Require arrival at $p_{y_*}$ and total length $T-b(x)$.
+Require also that the trajectory belongs to the closure
+of the cylinder past, and that the prices there equal
+$b(x)$ plus elapsed proper length. For precision, the
+price in the cylinder is the supremum over timelike
+paths as in $V$ but ending at the specified interior
+point. It is lower semicontinuous by the same argument.
+The tests at rational parameters suffice by lower
+semicontinuity and the trajectory's own length as a lower
+bound. At any point of this trajectory the finite prices
+at later points rule out a wall contact in the past by
+the proof of \eqref{vert}. Thus it really belongs to the
+maximal development of the patch. Closure of the cylinder
+past can be tested by arbitrary small balls meeting it.
+Chronology in the cylinder with variable endpoints is
+open by compact strict witnesses.
+
+Finally record a fixed closed rational spatial ball
+in $O$ around $y_*$ small enough that the upper graph
+of the past of the vertical is strictly above $a$
+there. This graph height is the supremum of times in
+the cylinder from which one can go timelike to a point
+of that vertical. Test the supremum on a countable dense
+set of spatial labels with rational times. Include a
+uniform positive gap above $a$. The supremum with floor
+$a$ is locally Lipschitz by the inner cone bound, since
+one can move a starting point down by twice its spatial
+displacement (or a little more) within the cylinder
+on smaller balls. Thus it is identified by these tests
+with the recorded continuous function. The local past
+and cylinder past agree near the tip, by speeds and
+interiority of the label in $O$. All these are countably
+many Borel tests in a Polish product of records. The
+graphs and trajectories are among the records in their
+uniform topology. This proves the asserted continuous
+choices.
+
+The local past boundary in the smooth strip is a null
+graph almost everywhere. At each point it has a future
+null segment by taking limits of causal portions to the
+escaping vertical and using achronality. At differentiability
+points the segment forces the tangent plane to be null.
+This applies also to the nearby boundaries on the
+compact subpatches. The gradients are bounded and
+converge weakly by uniform convergence of graph heights.
+The null equation is a positive definite quadratic in the
+spatial gradient with uniformly converging coefficients
+(the vertical is timelike). Passing to the quadratic
+norm using the equation and weak convergence gives strong
+$L^2$ convergence, hence every finite $L^p$ by the
+uniform bound. This proves the last assertion.
+\end{proof}
+
+A perturbation argument needing continuous choices at
+every point of an open ball would need more. In particular
+a minimum over a complete space obtained by a variational
+principle need not land in this residual set.
+
+\section{Affine time at a strict tip}
+
+We work at \emph{any} strict point, with just continuity
+on the extension. Move the point to $(0,0)$ and make the
+metric Minkowskian there. The local past boundary close
+to the point is a Lipschitz graph $t=h(y)$ on a small
+ball. It is separated from the upper graph except at zero.
+Indeed $A_0$ is a past set within the strip. The inner
+cones provide points on every nearby vertical below the
+point, and comparisons from just below the graph give
+the Lipschitz bound as above. Here and below strictness
+is a property in the chosen box. Under a smooth change
+to a smaller linear chart the vertical can be changed
+within the timelike cone without changing the local germ
+of its chronological past, by mutual chronological
+cofinality. We use only final portions kept inside the old
+and new boxes by the speed bound. The frozen inner and
+outer cones give
+\begin{equation}\label{asymp}
+              h(y)=-|y|+o(|y|).
+\end{equation}
+For the inner estimate use a strictly timelike straight
+segment to a late vertical point, tracing backwards within
+the strip. The outer estimate uses the speed bound
+approaching one in the shrinking box.
+
+Write $\Hh$ for this null graph with the vertex deleted,
+$\Hh_t$ for its section at time $t<0$, and $dA_t$ for
+spatial area there using the actual metric on the time
+slice. For all sufficiently late sections every future
+generator segment in $\Hh$ continues in $\Hh$ up to the
+missing point. Indeed an interior boundary point lies on
+such a future segment by the limit argument of the previous
+section, and any continuation through an interior point
+of that segment must use the same null direction by
+achronality. Thus there is no future endpoint in the
+smooth part. Equation \eqref{asymp} keeps these late
+portions away from lateral edges, and strictness leaves
+only one possible endpoint on the graph of $f$.
+
+\begin{thm}\label{affine}
+For almost every sufficiently late $t_0<0$, start on
+$\Hh_{t_0}$ and use initial affine speed $dt/ds=1$ at
+$s=0$. The following hold for $dA_{t_0}$-almost every
+initial point.
+\begin{enumerate}
+\item There is a unique generator, it has finite remaining
+affine length $L$, and its relative area Jacobian $J$
+satisfies $J(0)=1$, $J>0$ and $J(s)\to0$ as $s\uparrow L$.
+Writing $\theta=J'/J$ in this affine normalization,
+\[
+  \theta(s)\ge-\frac{2}{L-s},\qquad
+  \theta\to-\infty,\qquad
+  \int_0^L (L-s)^2|\widehat\chi|^2\dd s<\infty .
+\]
+Here the optical quantities are those of the Jacobi
+matrix started with the second-order horizon data
+at the initial point.
+\item Write $s_t$ for the affine time at level $t$.
+For all sufficiently small $r>0$,
+\begin{equation}\label{mean}
+ \int_{\Hh_{t_0}}\left(\frac{L-s_{-r}}{L}\right)^2
+                      \dd A_{t_0}\ \le\ C r^2.
+\end{equation}
+For every $\delta>0$ one has along almost every such ray
+\[
+      L-s_{-r}=o\left(L r(1+|\log r|)^{1/2+\delta}\right).
+\]
+\end{enumerate}
+No uniform upper bound on $L$ or smoothness of all cuts
+is assumed.
+\end{thm}
+
+\subsection{Area of the late sections}
+
+Coarea for the Lipschitz height and the speed bounds give
+\begin{equation}\label{coarea}
+        \int_{-r}^0 {\rm area}(\Hh_t)\dd t \le C r^3.
+\end{equation}
+Indeed the spatial projection is in the ball of radius
+$2r$ and the area densities are comparable to Euclidean.
+In fact the integral equals $(4\pi/3+o(1))r^3$. The
+Lipschitz height satisfies $|\nabla h|=1+o(1)$ a.e.
+by the null equation and metric continuity, and
+\eqref{asymp} sandwiches the projected region between
+balls of radii $(1\pm o(1))r$.
+
+\subsection{Area carried by the earlier rays}
+
+We give details of the area change since a section may
+gain new generators. We use the semiconvexity and
+Alexandrov theory of horizons \cite[Sections 2 and 5]{CDGH}
+only in the smooth interior. Locally the graph has uniform
+lower supports by short smooth past cones from points
+farther along the generators. Upper supports of the same
+kind, now by future cones from earlier points, are also
+available on interior portions of the generators which
+can be followed backwards a fixed short distance.
+Achronality gives the support inequalities. The constants
+are local on small compact pieces of the smooth region
+with a fixed margin. In particular the first supports
+give local semiconvexity in the time graph variables.
+
+We recall the argument for the needed area inequality.
+Almost every point of the spatial graph domain has an
+Alexandrov second-order jet by semiconvexity. This part
+can be covered up to measure zero by countably many
+compact pieces on which the value, gradient and second
+jet are those of $C^2$ functions. To see it, first take
+compact pieces of continuity of the jets and uniform
+second-order Taylor remainders by Lusin and Egorov.
+At an Alexandrov point the first derivatives at nearby
+differentiability points have the corresponding linear
+expansion, uniformly on these pieces. Indeed subtract the
+quadratic Taylor polynomial at the first point. At a
+second point of distance $d$ test the lower tangent
+inequality there in opposite directions at distance
+$\eps d$. The Taylor error divided by $\eps d$ is
+$o(d)/\eps$ and the uniform quadratic support error gives
+$O(\eps d)$. This proves the linear expansion and the
+Whitney conditions. Apply the $C^2$ Whitney extension
+theorem. By coarea we can start on almost every section
+$t_0$ with full area covered by these pieces. Its
+intersections there lie on smooth-to-order-two spatial
+level surfaces since the gradients are nonzero. We can
+separate the pieces measurably and take area density
+points within each surface.
+
+The generator is determined there by the null tangent
+plane. On each piece its normalized initial tangent is
+the restriction of a $C^1$ function on the level surface:
+take the future null normal of the indicated branch and
+normalize by $dt/ds=1$. Evolve by the smooth geodesic
+equation to any later fixed time $t<0$.
+Finite subarcs in the interior have smooth dependence
+on initial tangent. The screen differential, from an
+orthonormal initial two-frame, is a Jacobi matrix $U$
+in parallel screens with $U(0)=\Id$ and symmetric initial
+derivative by the second fundamental form of the level
+surface. Here a screen is $k^\perp/\R k$ for affine
+tangent $k$. Varying the hitting time adds a multiple of
+$k$ to the variation, so that the spatial area Jacobian
+of the map to the new time slice is $|\det U(s_t)|$.
+All constructions are local on the initial level surface.
+For fixed $t$ countably many pieces suffice by second
+countability.
+
+We justify that this determinant never vanishes before
+the tip at the indicated initial density points. At
+a later point the horizon tangent is unique and its
+normalized generator depends locally Lipschitzly on
+position \emph{on the image of the piece}. Indeed the
+generator has a short past and future segment within
+the smooth region and nearby image points have both
+with a uniform length by continuous dependence. This
+gives the stated upper and lower supporting paraboloids
+with a common constant on a common neighbourhood.
+Their slopes are Lipschitz on the two-sided support set:
+compare the lower support at one point to the upper
+support at another at displacements of order the distance
+between the two points in each direction, using also
+the two supports at the first point. The tangent plane
+determines the normalized generator smoothly. If the
+screen differential had a kernel, the corresponding
+derivative of position at fixed time would vanish,
+being both along $k$ and tangent to the time slice.
+The derivative of normalized velocity in the same
+initial direction would vanish too by this Lipschitz
+bound and the density point property. Indeed such a
+direction can be approached by secants in the piece.
+This contradicts invertibility of smooth geodesic flow
+on positions and null directions between temporal slices.
+This argument applies at each later time for the same
+initial density point.
+
+The time-$t$ map is injective on those initial points.
+If generators met, continuation to the future and
+achronality would force them to agree. The area formula
+therefore gives, for almost every later $t$,
+\begin{equation}\label{carried}
+    \int_{\Hh_{t_0}} J(s_t)\dd A_{t_0}
+       \le {\rm area}(\Hh_t),\qquad J=\det U>0.
+\end{equation}
+The inequality is deliberate. A later area element need
+not be the image of an earlier one.
+
+\subsection{Vanishing and the rate}
+
+For every good initial point let $u=\sqrt J$.
+Conservation of the Jacobi Wronskian makes $U'U^{-1}$
+symmetric, and the vacuum screen trace gives
+\[
+ u''=-\tfrac12|\widehat\chi|^2 u,\quad
+ \widehat\chi=(U'U^{-1})^{\tf},\qquad u(0)=1.
+\]
+A nonnegative concave function has a limit at the right
+endpoint, possibly infinite for an infinite interval.
+From \eqref{coarea} choose $t_i\uparrow0$ with section
+areas tending to zero. Using \eqref{carried} and Fatou
+we get $u\to0$ almost everywhere in initial area. The
+affine interval must then be finite since a positive
+concave function on a half-line is nondecreasing.
+Consequently
+\[
+    u(s)\ge (L-s)/L,\qquad
+    u'(s)\ge-u(s)/(L-s).
+\]
+It follows that $\theta=2u'/u$ satisfies the indicated
+floor and decreases to minus infinity since $\log u$
+diverges to minus infinity over a finite interval.
+Also, integrating the second derivative up to $v<L$
+and sending $v$ to $L$ by monotone convergence gives
+\[
+ \int_0^L (L-s)^2|\widehat\chi|^2\dd s
+ \le L\int_0^L(L-s)u|\widehat\chi|^2\dd s
+                 =2L(1+L u'(0)).
+\]
+For $-2r\le t\le-r$, the remaining relative affine length
+at $-r$ is bounded above by $u(s_t)$. Integration and
+\eqref{coarea}--\eqref{carried} give \eqref{mean}.
+Sum \eqref{mean} at $r=2^{-j}$ after division by
+$r^2 j^{1+2\delta}$. The pointwise series is finite
+almost everywhere. Monotonicity of the remaining affine
+length fills the gaps between the dyadic times. This
+proves Theorem~\ref{affine}.
+
+\subsection{Normalization checks}
+For the metric $-\mathrm d t^2+\dd y^2$ below the deleted top
+$t=0$, the past cone of zero gives $L=|t_0|$ and
+$J=(t/t_0)^2$. The integral in \eqref{mean} is exactly
+$4\pi r^2$. This tests the power without any curvature
+or coordinate effect. The deleted top is artificial,
+so this calculation asserts no maximality.
+
+In the opposite direction consider a flat contracting
+circle with transverse Euclidean coordinates $x$,
+\[
+ -\dd\rho^2+\rho^2\dd\psi^2+|\dd x|^2,\quad
+       \psi\in\R/\mathbb Z,\qquad \rho\downarrow0.
+\]
+Use $v=\rho^2/2$ and $\alpha=\psi+\log\rho$ to obtain
+$-2\dd v\dd\alpha+2v\dd\alpha^2+|\dd x|^2$.
+Different labels on the same limiting circle have
+identical intrinsic pasts. From a fixed $(\rho_0,\psi_0,x_0)$
+the chronological condition to a point at $\rho<\rho_0$
+is
+\[
+ |x-x_0|^2<\max_{m\in\mathbb Z}\big(
+ \rho_0^2+\rho^2-2\rho_0\rho\cosh(\psi-\psi_0+m)\big).
+\]
+This follows in the covering flat cone, and the optimal
+lift has rapidity difference at most $1/2$. Thus all
+terminal distances and the strict past are independent
+of the limiting circle coordinate. From the slice
+$\rho=1$ the proper time is $1-\rho$. The limiting
+circle is null and rules the added face. The same local
+mechanism with compact initial footprints in a complete
+one-ended vacuum example is discussed in the companion
+paper \texttt{milne.tex}. A strict tip cannot be inferred
+from minimization of proper time alone.
+
+\section{Scope for censorship}
+
+These arguments localize a genuine first escape in the
+strict alternative even in the presence of other,
+unobserved singularities. They give an available minimum
+for the induced data and a continuously selected local
+picture on residual data. They neither prove differentiable
+dependence of a singular endpoint on data nor turn
+convergence of horizon graphs into estimates on their
+second derivatives. In particular \eqref{mean} permits
+exceptional generators and does not produce a smooth
+two-sphere foliation. Nor have we excluded the ruled
+alternative, where distinct graph points can have the
+same intrinsic past. Both issues matter for the proposed
+generic inextendibility statement.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Claim} \emph{Strong cosmic censorship in four-dimensional
+vacuum gravity}, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\bibitem{Sec} w-9a2d, research notes on general asymptotically
+flat Cauchy horizon instability sectors, part 3,
+Sections 96--100, December 2026.
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity}, companion paper,
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Sections 2--6}.
+\bibitem{Cap} Companion paper \emph{Curvature concentration at spacelike exits}, \texttt{cap.tex}.
+\bibitem{BS} A.~N.~Bernal and M.~S\'anchez,
+\href{https://arxiv.org/abs/gr-qc/0512095}{arXiv:gr-qc/0512095}.
+\bibitem{CBG} Y.~Choquet-Bruhat and R.~Geroch,
+\emph{Global aspects of the Cauchy problem in general relativity},
+Comm.\ Math.\ Phys.\ \textbf{14} (1969), 329--335.
+\bibitem{CDGH} P.~T.~Chru\'sciel, E.~Delay, G.~J.~Galloway
+and R.~Howard, \emph{Regularity of horizons and the area
+theorem}, \href{https://arxiv.org/abs/gr-qc/0001003}{arXiv:gr-qc/0001003}.
+\end{thebibliography}
+\end{document}
