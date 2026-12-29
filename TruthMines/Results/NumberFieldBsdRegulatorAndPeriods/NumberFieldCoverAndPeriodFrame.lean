@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ComplexTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
@@ -1924,7 +1925,7 @@ theorem exists_analyticPointDataNF (L : IntermediateField ℚ ℂ) [NumberField 
       (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ _).mpr hmem
     rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n z_S, hS_param, ← map_nsmul] at hpt0
     exact hS_ne n hn (mapShortPointRingHom_injective A B ι₀
-      (hpt0.trans (mapShortPointRingHom_zero A B ι₀).symm))
+      (hpt0.trans (map_zero (mapShortPointRingHom A B ι₀)).symm))
   have hz1 : z_S ∉ Λ := by simpa using hmul_not_lat 1 le_rfl
   have hz2 : 2 * z_S ∉ Λ := by simpa using hmul_not_lat 2 (by omega)
   have hz3 : 3 * z_S ∉ Λ := by simpa using hmul_not_lat 3 (by omega)

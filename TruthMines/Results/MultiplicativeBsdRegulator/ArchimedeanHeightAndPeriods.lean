@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
@@ -661,20 +662,10 @@ theorem exists_real_sigmaE_height_bound {ω₁ q_r : ℝ} (hω₁ : 0 < ω₁)
     push_cast; ring
   rwa [← hFx_val]
 
-theorem mapShortRatPoint_ne_zero_of_ne_zero (A B : ℤ)
-    [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
-    {P : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Point} (hP : P ≠ 0) :
-    mapShortRatPoint A B ℂ P ≠ 0 := by
-  rcases P with _ | ⟨x, y, hns⟩
-  · exact (hP rfl).elim
-  · obtain ⟨hnsC, hmap⟩ := mapShortRatPoint_some A B ℂ x y hns
-    rw [hmap]
-    intro h0; nomatch h0
-
 /-- **Archimedean Canonical Height Formula (`ĥ_E(S) = log d(S) - log ‖σ_E(z_S)‖`)**:
 For any non-torsion point `S` on `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` (`A, B ∈ ℤ`)
 such that every prime `q' ∣ 2(4 A³ + 27 B²)` divides `shortDen A B S`, and any real uniformizing
-coordinate `z_S : ℝ` with `ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S`,
+coordinate `z_S : ℝ` with `ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S`,
 `neronTateHeight E S = Real.log (shortDen A B S : ℝ) - Real.log ‖sigmaE ω₁ (q_r : ℂ) (z_S : ℂ)‖`. -/
 theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
     [hEll : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
@@ -689,7 +680,7 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
     (hbad : ∀ q' : ℕ, q'.Prime → (q' : ℤ) ∣ 2 * (4 * A ^ 3 + 27 * B ^ 2) →
       q' ∣ shortDen A B S)
     {z_S : ℝ}
-    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S) :
+    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S) :
     neronTateHeight (shortWeierstrassCurve (A : ℚ) (B : ℚ)) S =
       Real.log (shortDen A B S : ℝ) - Real.log ‖sigmaE ω₁ (q_r : ℂ) (z_S : ℂ)‖ := by
   have : (shortWeierstrassCurve (A : ℂ) (B : ℂ)).IsElliptic := by
@@ -711,7 +702,7 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
   have hS_ne0 : ∀ n : ℕ, 1 ≤ n → n • S ≠ 0 := fun n hn h0 ↦
     hS_inf (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, by omega, h0⟩)
   have hpt_seq : ∀ k : ℕ,
-      ellipticParamPoint hω₁ τ hA_τ hB_τ (z_seq k : ℂ) = mapShortRatPoint A B ℂ (S_seq k) := by
+      ellipticParamPoint hω₁ τ hA_τ hB_τ (z_seq k : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) (S_seq k) := by
     intro k
     dsimp [z_seq, S_seq]
     have hc : (((2 ^ k : ℝ) * z_S : ℝ) : ℂ) = ((2 ^ k : ℕ) : ℂ) * (z_S : ℂ) := by
@@ -726,13 +717,15 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
     refine ⟨?_, ?_⟩
     · refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ (z_seq k : ℂ)).not.mp ?_
       rw [hpt_seq k]
-      exact mapShortRatPoint_ne_zero_of_ne_zero A B h1
+      exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr h1
     · have h2z : 2 * (z_seq k : ℂ) = (z_seq (k + 1) : ℂ) := by
         dsimp [z_seq]; push_cast; ring
       rw [h2z]
       refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ (z_seq (k + 1) : ℂ)).not.mp ?_
       rw [hpt_seq (k + 1)]
-      exact mapShortRatPoint_ne_zero_of_ne_zero A B h2
+      exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr h2
   -- Bad-prime divisibility and telescoping invariant across all `k : ℕ`:
   have hinv_seq : ∀ k : ℕ,
       (∀ q' : ℕ, q'.Prime → (q' : ℤ) ∣ 2 * (4 * A ^ 3 + 27 * B ^ 2) →
@@ -770,7 +763,8 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
         have hynum_eq : shortYNum A B (S_seq k) = yk.num := by rw [hSk_pt]; rfl
         obtain ⟨hnsC_param, hparam⟩ :=
           ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ (hnot_lat_seq k).1
-        obtain ⟨hnsC_map, hmap_k⟩ := mapShortRatPoint_some A B ℂ xk yk hnsk
+        have hnsC_map := shortNonsingular_map (algebraMap ℚ ℂ) hnsk
+        have hmap_k := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) xk yk hnsk
         have hpt_eq : Point.some (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ))
             (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ)) hnsC_param =
             Point.some (algebraMap ℚ ℂ xk) (algebraMap ℚ ℂ yk) hnsC_map := by
@@ -838,7 +832,8 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
       have hdk_eq : shortDen A B (S_seq k) = dk := by rw [hSk_pt]; rfl
       obtain ⟨hnsC_param, hparam⟩ :=
         ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ (hnot_lat_seq k).1
-      obtain ⟨hnsC_map, hmap_k⟩ := mapShortRatPoint_some A B ℂ xk yk hnsk
+      have hnsC_map := shortNonsingular_map (algebraMap ℚ ℂ) hnsk
+      have hmap_k := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) xk yk hnsk
       have hpt_eq : Point.some (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ))
           (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ)) hnsC_param =
           Point.some (algebraMap ℚ ℂ xk) (algebraMap ℚ ℂ yk) hnsC_map := by
@@ -954,7 +949,7 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
     (hS_eq : S = Point.some x_S y_S hns_S)
     (h2S_eq : (2 : ℕ) • S = Point.some x_2S y_2S hns_2S)
     {z_S : ℝ}
-    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S) :
+    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S) :
     let q := (q_r : ℂ)
     let r_S := heightRatFactor x_S y_S x_2S y_2S (shortDen A B S)
     let ratio := psiTheta ω₁ q (z_S : ℂ) (3 * (z_S : ℂ)) /
@@ -982,7 +977,8 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
     intro n hn
     refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ))).not.mp ?_
     rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
-    exact mapShortRatPoint_ne_zero_of_ne_zero A B (hS_ne n hn)
+    exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr (hS_ne n hn)
   have hz1 : (z_S : ℂ) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
     simpa using hmul_not_lat 1 le_rfl
   have hz2 : 2 * (z_S : ℂ) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
@@ -995,7 +991,8 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
   have hcoords_S : XE ω₁ (q_r : ℂ) (z_S : ℂ) = (x_S : ℂ) ∧
       YE ω₁ (q_r : ℂ) (z_S : ℂ) = (y_S : ℂ) := by
     obtain ⟨hns1, hp1⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hz1
-    obtain ⟨hns2, hm1⟩ := mapShortRatPoint_some A B ℂ x_S y_S hns_S
+    have hns2 := shortNonsingular_map (algebraMap ℚ ℂ) hns_S
+    have hm1 := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x_S y_S hns_S
     have heq : Point.some _ _ hns1 = Point.some (algebraMap ℚ ℂ x_S) (algebraMap ℚ ℂ y_S) hns2 := by
       rw [← hp1, hz_S_pt, hS_eq, hm1]
     have hinj := Point.some.inj heq
@@ -1004,9 +1001,10 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
   have hcoords_2S : XE ω₁ (q_r : ℂ) (2 * (z_S : ℂ)) = (x_2S : ℂ) ∧
       YE ω₁ (q_r : ℂ) (2 * (z_S : ℂ)) = (y_2S : ℂ) := by
     obtain ⟨hns1, hp1⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hz2
-    obtain ⟨hns2, hm2⟩ := mapShortRatPoint_some A B ℂ x_2S y_2S hns_2S
+    have hns2 := shortNonsingular_map (algebraMap ℚ ℂ) hns_2S
+    have hm2 := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x_2S y_2S hns_2S
     have hpt2 : ellipticParamPoint hω₁ τ hA_τ hB_τ (2 * (z_S : ℂ)) =
-        mapShortRatPoint A B ℂ ((2 : ℕ) • S) := by
+        mapShortPointRingHom A B (algebraMap ℚ ℂ) ((2 : ℕ) • S) := by
       have h2eq : (2 : ℂ) * (z_S : ℂ) = ((2 : ℕ) : ℂ) * (z_S : ℂ) := by norm_num
       rw [h2eq, ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ 2 (z_S : ℂ), hz_S_pt, map_nsmul]
     have heq : Point.some _ _ hns1 =
@@ -2856,7 +2854,7 @@ theorem eight_mul_omega1_neronTateHeight_period_identity
     (h2S_eq : (2 : ℕ) • S = Point.some x_2S y_2S hns_2S)
     (h3S_eq : (3 : ℕ) • S = Point.some x_3S y_3S hns_3S)
     {z_S : ℝ}
-    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S)
+    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S)
     [IsAnalyticCurve ((puncturedEllipticCover k A B x_S).Pt ι)] :
     let r_S := heightRatFactor x_S y_S x_2S y_2S (shortDen A B S)
     let lam_S : ℚ := (y_2S - y_S) / (x_2S - x_S)
@@ -2937,7 +2935,8 @@ theorem eight_mul_omega1_neronTateHeight_period_identity
     intro n hn
     refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ))).not.mp ?_
     rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
-    exact mapShortRatPoint_ne_zero_of_ne_zero A B (hS_ne n hn)
+    exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr (hS_ne n hn)
   have hz1 : (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 1 le_rfl
   have hz2 : 2 * (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 2 (by omega)
   have hz3 : 3 * (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 3 (by omega)
@@ -2950,9 +2949,10 @@ theorem eight_mul_omega1_neronTateHeight_period_identity
         YE ω₁ q ((n : ℂ) * (z_S : ℂ)) = (y_n : ℂ) := by
     intro n hn x_n y_n hns_n hn_eq
     obtain ⟨hns1, hp1⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ (hmul_not_lat n hn)
-    obtain ⟨hns2, hm1⟩ := mapShortRatPoint_some A B ℂ x_n y_n hns_n
+    have hns2 := shortNonsingular_map (algebraMap ℚ ℂ) hns_n
+    have hm1 := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x_n y_n hns_n
     have hpt : ellipticParamPoint hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ)) =
-        mapShortRatPoint A B ℂ (n • S) := by
+        mapShortPointRingHom A B (algebraMap ℚ ℂ) (n • S) := by
       rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, map_nsmul]
     have heq : Point.some _ _ hns1 =
         Point.some (algebraMap ℚ ℂ x_n) (algebraMap ℚ ℂ y_n) hns2 := by

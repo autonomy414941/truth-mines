@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
@@ -1323,7 +1324,7 @@ theorem mapShortPointRingHom_certPointFun (cert : OddVeluKernelCert)
   | zero =>
     change mapShortPointRingHom cert.A₀ cert.B₀ g 0 =
       certPointFun cert hF₂ hs₂ (mapShortPointRingHom cert.A₀ cert.B₀ g 0)
-    rw [mapShortPointRingHom_zero]; rfl
+    rw [map_zero]; rfl
   | some x y hns =>
     rw [mapShortPointRingHom_some]
     dsimp only [certPointFun]
@@ -1334,7 +1335,7 @@ theorem mapShortPointRingHom_certPointFun (cert : OddVeluKernelCert)
       exact ⟨fun h0 ↦ g.injective (h0.trans (map_zero g).symm), fun h0 ↦ by rw [h0, map_zero]⟩
     by_cases hH₁ : (cert.hPoly s₁).eval x = 0
     · have hH₂ : (cert.hPoly s₂).eval (g x) = 0 := hH_iff.mpr hH₁
-      simp only [hH₁, hH₂, ↓reduceDIte, mapShortPointRingHom_zero]
+      simp only [hH₁, hH₂, ↓reduceDIte, map_zero]
     · have hH₂ : (cert.hPoly s₂).eval (g x) ≠ 0 := mt hH_iff.mp hH₁
       simp only [hH₁, hH₂, ↓reduceDIte, mapShortPointRingHom_some,
         map_certKohelX, map_certKohelY, hgs]
@@ -1482,7 +1483,7 @@ private lemma mapShortPointRingHom_shortHomothetyEquiv
   | zero =>
     change mapShortPointRingHom A₀ B₀ g (shortHomothetyEquiv u₁ hA₁ hB₁ 0) =
       shortHomothetyEquiv u₂ hA₂ hB₂ (mapShortPointRingHom A B g 0)
-    rw [map_zero, mapShortPointRingHom_zero, mapShortPointRingHom_zero, map_zero]
+    simp only [map_zero]
   | some x y hns =>
     rw [mapShortPointRingHom_some]
     dsimp only [shortHomothetyEquiv, AddEquiv.trans_apply, affineCurveEqPointEquiv,
@@ -1728,7 +1729,7 @@ theorem exists_galois_closure_and_rationalModelCmEndoData_of_cert
     cases P with
     | zero =>
       change eqv_qb (toQbarPointNF L A B 0) = mapShortPointRingHom A B (inclQbar L).toRingHom 0
-      rw [map_zero, map_zero, mapShortPointRingHom_zero]
+      simp only [map_zero]
     | some x y hns =>
       rw [mapShortPointRingHom_some]
       dsimp only [toQbarPointNF, eqv_qb, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
@@ -1752,7 +1753,7 @@ theorem exists_galois_closure_and_rationalModelCmEndoData_of_cert
     | zero =>
       change eqv_qb (Point.map (g : GQ).toAlgHom 0) =
         mapShortPointRingHom A B (g : GQ).toAlgHom.toRingHom (eqv_qb 0)
-      rw [Point.map_zero, map_zero, mapShortPointRingHom_zero]
+      simp only [map_zero]
     | some x y hns =>
       rw [Point.map_some]
       dsimp only [eqv_qb]

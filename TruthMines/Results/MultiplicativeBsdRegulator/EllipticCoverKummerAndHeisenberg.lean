@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
@@ -90,10 +91,11 @@ theorem AnalyticPointData.hy_S {A B : ℤ}
     YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (D.z_S : ℂ) = (D.y_S : ℂ) := by
   let _ := shortComplex_isElliptic A B
   obtain ⟨hns₁, hpt₁⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ D.hz_S
-  obtain ⟨hns₂, hpt₂⟩ := mapShortRatPoint_some A B ℂ D.x_S D.y_S D.hns_S
-  have hS_map : mapShortRatPoint A B ℂ S =
-      mapShortRatPoint A B ℂ (Point.some D.x_S D.y_S D.hns_S) :=
-    congrArg (mapShortRatPoint A B ℂ) D.hS_eq
+  have hns₂ := shortNonsingular_map (algebraMap ℚ ℂ) D.hns_S
+  have hpt₂ := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) D.x_S D.y_S D.hns_S
+  have hS_map : mapShortPointRingHom A B (algebraMap ℚ ℂ) S =
+      mapShortPointRingHom A B (algebraMap ℚ ℂ) (Point.some D.x_S D.y_S D.hns_S) :=
+    congrArg (mapShortPointRingHom A B (algebraMap ℚ ℂ)) D.hS_eq
   have heq : Point.some _ _ hns₁ = Point.some (algebraMap ℚ ℂ D.x_S) (algebraMap ℚ ℂ D.y_S) hns₂ :=
     hpt₁.symm.trans (D.hS_param.trans (hS_map.trans hpt₂))
   simpa using (Point.some.inj heq).2
