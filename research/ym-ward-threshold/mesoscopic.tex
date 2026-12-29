@@ -1,0 +1,979 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Wilson curvature and ball observables on growing boxes}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily THE WILSON LAW ON GROWING BOXES}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE XI}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Wilson curvature and ball observables on growing boxes\par}
+
+\noindent
+We prove a short-distance Gaussian approximation in the
+ordinary four-dimensional Wilson law. It is quantitative on
+a growing window, includes the nonlinear localized flow and
+gives a positive separated signal for every compact simple
+gauge group. Two shrinking-support limits identify a
+massless Wick square. The scales are polynomial or slower
+in the inverse coupling. At an asymptotically free physical
+spacing the entire window shrinks to a point.
+
+\section{Scale and conclusions}
+
+Let $G$ be a compact connected Lie group of positive dimension
+$g$, with faithful unitary representation $U\mapsto R_G(U)$
+of dimension $D$. Identify it with its image. Put
+$|A|^2=\Tr(A^* A)/D$ and take the corresponding real
+inner product on matrices. Use the induced metric on its
+Lie algebra $\mathfrak g$. Consider the periodic Wilson law
+\begin{equation}\label{law}
+    \frac1Z\prod_p \exp(-b|U_p-I|^2/2)\prod_e\dd U_e ,
+\end{equation}
+where there is one orientation per plaquette, one per link
+and normalized Haar reference. Use lattice units except
+when a spacing is specified. Let
+\[
+          r=\left\lfloor(b/\log b)^{1/4}\right\rfloor ,
+                   \qquad \epsilon_b=\frac{\log b}{r}.
+\]
+Take $b$ sufficiently large. We allow the following geometries.
+\begin{enumerate}[leftmargin=*,itemsep=0pt]
+\item All four periods are multiples of $2r$.
+\item All four periods are at least $b^2$, with no divisibility
+condition.
+\item At each fixed $b$, any local weak limit as the periodic
+sizes tend to infinity.
+\end{enumerate}
+In all three cases constants are independent of the periods.
+There are no constraints on electric or translation sectors.
+
+Use the centered Gaussian curvature $F$ on $\mathbb Z^4$,
+with covariance $P$ the orthogonal projection on the closure
+of the image of curl, independently per Lie algebra
+coordinate. Embed $F$ in the matrix space. Our convention
+is that one Lie algebra component of one plaquette has
+variance $1/2$. See \texttt{balls.tex} for the Fourier
+formula.
+
+\begin{theorem}[A joint local comparison]\label{joint}
+Let $\mathcal B$ be a cube of lattice sites of side at most
+$r/3$. One can couple a Wilson sample, site gauges $h_x$
+on $\mathcal B$ and the single field $F$ so that for every
+face $p$ in $\mathcal B$, based at $x$,
+\begin{equation}\label{jointest}
+   \E\left|\sqrt b\,h_x(U_p-I)h_x^{-1}-F_p\right|^2
+                   \le C\epsilon_b .
+\end{equation}
+For each specified interior link $e=(x,y)$ the same coupling
+satisfies
+\begin{equation}\label{jointedge}
+                  \E|h_x U_e h_y^{-1}-I|^2\le C r/b .
+\end{equation}
+Except on an event of probability at most $b^{-J}$ one may
+require all these links to have chords bounded by
+$C_J r\sqrt{\log b/b}$ and all these faces by
+$C_J\sqrt{\log b/b}$. Here $J$ can be fixed arbitrarily
+large in the construction.
+\end{theorem}
+
+The gauges serve only for comparison. In particular all
+statements below about scalar tests concern the original
+law. Write
+\begin{equation}\label{energy}
+  X(x)=\sum_{\mu<\nu} b|U_{x,\mu\nu}-I|^2,\qquad
+  X_G(x)=\sum_{\mu<\nu}|F_{x,\mu\nu}|^2,
+\end{equation}
+and denote centering by a circle superscript.
+
+\begin{corollary}[Bare scalar]\label{bare}
+For any fixed $n$ and $n$ sites with incident positive faces
+in one such cube,
+\begin{equation}\label{bareerr}
+ \left|\E\prod_{i=1}^n X^\circ(x_i)
+       -\E\prod_{i=1}^n X_G^\circ(x_i)\right|
+         \le C_n\sqrt{\epsilon_b}(\log b)^{n-1/2}.
+\end{equation}
+The assertion also holds for any choices of individual
+planes. In particular uniformly in direction, for
+$1\ll |z|\le b^\gamma$ with any fixed $0<\gamma<1/64$,
+\begin{equation}\label{power}
+            \operatorname{Cov}(X(0),X(z))=
+                         \frac{12g+o(1)}{\pi^4|z|^8}.
+\end{equation}
+Here $1\ll |z|$ means $|z|\to\infty$.
+\end{corollary}
+
+For a ball of radius $R$ use a fresh Wilson flow centered at
+the observation site, in lattice time $\kappa R^2$ with
+$\kappa>0$ fixed. As in \texttt{balls.tex} use
+$M(e)=\eta(|\mathrm{mid}(e)-x|/R)^2$ where $\eta$ is a smooth
+radial profile between zero and one, equal to one through
+$1/2$ and zero from $7/8$. The gradient of the sum of
+plaquette costs in \eqref{law} is taken \emph{without} the
+factor $b$. Let $F^{\rm cl}$ denote the clover skew part
+projected on $\mathfrak g$, in all six planes. Define
+\begin{align}
+  O_R(x)&=\tanh\!\left(\lambda b R^4
+            \sum_{\mu<\nu}|F^{\rm cl}_{\mu\nu}(V(\kappa R^2),x)|^2
+                         \right),\quad\lambda>0,\label{obs}\\
+  O_{G,R}(x)&=\tanh\!\left(\lambda
+                 |R^2 B_x\exp(-\kappa R^2 d M d^*) F|^2\right),
+                                                        \label{gobs}
+\end{align}
+where $B_x$ is the linear clover average and $d$ denotes
+curl. The observables are bounded, with the actual support
+and shifted reflection positivity of \texttt{balls.tex}.
+
+\begin{theorem}[Nonlinear ball test]\label{nonlinear}
+Take $R\to\infty$ and
+\begin{equation}\label{range}
+                     R^4\epsilon_b\longrightarrow0 .
+\end{equation}
+For an arbitrary fixed number of balls contained with a
+two-link margin in a common cube of side $r/3$,
+the Wilson and Gaussian observables can be coupled with
+\begin{equation}\label{flowerr}
+ \E |O_R(x)-O_{G,R}(x)|
+           \le C\left(R^2\sqrt{\epsilon_b}
+                          +R^8\log b/\sqrt b\right)
+\end{equation}
+at each center. Overlap is allowed. For any fixed
+$z$ with $|z|>2$ and displacements $x_R/R\to z$,
+\begin{equation}\label{signal}
+  \lim_{b\to\infty}\operatorname{Cov}(O_R(0),O_R(x_R))
+                            \asymp |z|^{-8} .
+\end{equation}
+The constants are positive and independent of $z$. The
+limit exists and equals that of the Gaussian comparison.
+In particular there is an actual positive smeared reflected
+pair at separation eight in units of $R$.
+\end{theorem}
+
+For example every $R=b^\gamma$ with $0<\gamma<1/16$ is
+allowed. The powers here are sufficient ranges. Neither
+exponent is asserted to be optimal. In Section~\ref{moving}
+we take a second limit on these scales to obtain the
+separated Wick hierarchy for the actual Wilson law.
+
+\paragraph{Sources of the argument.}
+Small-box Gaussian comparison is central to S.~Chatterjee,
+\emph{The leading term of the Yang--Mills free energy},
+\href{https://arxiv.org/abs/1602.01222}{arXiv:1602.01222};
+see also C.~Brennecke,
+\emph{On the Leading Order Term of the Lattice Yang--Mills
+Free Energy}, \href{https://arxiv.org/abs/2511.07297}{arXiv:2511.07297}.
+The project notes \emph{Gaussian tests on one lattice layer}
+and \emph{Noisy planes I} use a free cube and a Gaussian
+Gram identity, respectively. Our proof uses a reflected
+boundary bin for the lower partition estimate, relative
+entropy on marked cubes, a transport comparison for the
+entire curvature sample, and a perturbation estimate for
+the actual finite-time evolution. We give details because
+a free energy asymptotic by itself does not give the
+signal in \eqref{signal}.
+
+\section{Two Wilson estimates}
+
+\subsection{Individual tails}
+
+On any of the periodic geometries, for each $J$ one has
+\begin{equation}\label{tail}
+      \PP\big\{|U_p-I|>C_J\sqrt{\log b/b}\big\}\le b^{-J}.
+\end{equation}
+Here is the short proof from \texttt{channel.tex}.
+Write $w_b(U)=\exp(-b|U-I|^2/2)$ and
+$z=\int w_{b/2}\ge c b^{-g/2}$ by a normal ball. Each
+$w_s$ is positive definite by expansion of the exponential
+of the real matrix inner product. Removing the constant
+component $z$ from $w_{b/2}$ preserves positive definiteness,
+so $w_b-z w_{b/2}=w_{b/2}(w_{b/2}-z)$ is positive definite.
+Slice along one direction of $p$. Lowering $b$ to $b/2$
+on this plaquette costs at most $z^{-1}$ in operator order
+for the joining transfer. Indeed in temporal gauge the
+joining links have tensor product convolution, then one
+projects onto site-gauge invariants, commuting with these
+central kernels, and multiplies on both sides by the
+half spatial weight. Take the trace against the remaining
+positive transfer power. This bounds the exponential
+moment of $b|U_p-I|^2/4$ by $z^{-1}$ and gives
+\eqref{tail}.
+
+\subsection{A path one layer away}\label{onepath}
+
+Take two consecutive slices normal to any chosen direction.
+Let $X$ be the tangential link array in the first and use
+the normal connecting links to identify the second slice
+with the first, obtaining $Y$. On any simple path of $l$
+distinct links in the first slice let $W$ be its ordered
+product, with adjoints on reversed links. Then
+\begin{equation}\label{strip}
+                  \E|W(X)-W(Y)|^2
+                 \le (1+2D^2/b)^l-1 .
+\end{equation}
+We include the argument for open paths as the estimate
+will be used in a tree frame.
+
+The joint measure is proportional to
+$K(X,Y)B(X,Y)$ against product Haar, with
+$K=\exp(b\langle X,Y\rangle)$ in the sum of the real
+matrix inner products and with $B$ a continuous positive
+semidefinite kernel. Indeed the rest of the cylinder has
+the kernel of the remaining positive transfer power with
+the half spatial weights at the ends. It is independently
+gauge invariant at the two ends. Change the second
+slice variables using the connecting links, then integrate
+out the connectors. This proves the formula without requiring
+the test on the aligned pair to be separately invariant.
+
+For a real polynomial $f$ of the ambient orthonormal
+coordinates, let $\partial^\alpha$ denote ordinary mixed
+partial derivatives. The kernel
+\begin{equation}\label{gram}
+ K(X,Y)\left(\sum_{|\alpha|>0}
+ \frac{b^{-|\alpha|}}{\alpha!}\partial^\alpha f(X)
+                 \partial^\alpha f(Y)
+                      -(f(X)-f(Y))^2\right)
+\end{equation}
+is positive semidefinite. Apply
+$f(\partial_X/b)-f(X)$ and its $Y$ counterpart to $K$.
+Expanding derivatives gives exactly \eqref{gram} by
+the product rule. Positivity follows by differentiating
+the feature expansion of $K$ in both variables with the
+same operators, justified by locally uniform absolute
+convergence with all fixed derivatives. This is also the
+polynomial case of the Gaussian Gram inequality with
+the inverse heat transform of $f$ as the noisy test.
+Multiply by $B$ and integrate. Positivity of the product
+kernel and Cauchy--Schwarz give
+\[
+   \E(f(X)-f(Y))^2\le
+       \E\sum_{|\alpha|>0}
+             \frac{b^{-|\alpha|}}{\alpha!}|\partial^\alpha f(X)|^2
+\]
+using the equal marginals. Apply this to all real
+coordinates of $W$. Only subsets of distinct path links
+occur, since the product is multilinear. At $k$ prescribed
+slots the sum of squared norms of inserted derivatives
+is $(2D^2)^k$, by summing in order and using
+$\sum E_i^* E_i=\sum E_i E_i^*=2D^2 I$ for the real
+orthonormal matrix basis. This proves \eqref{strip}.
+
+
+\subsection{Tree frames on an open cube}
+
+Take the box of $r^4$ vertices $\{0,\ldots,r-1\}^4$.
+The path from its root zero to any vertex uses increasing
+coordinate order. These paths give a tree. Make tree links
+identity by the usual independent change of variables,
+retaining the original tree links as reference variables.
+For fixed tree links the untaken links are each multiplied
+on the left and right by fixed group elements. In particular
+the Haar reference stays product. Write $U'_e$ for links
+in this frame. The ordered paths to the ends of any positive
+edge $e$ in direction $i$ have a common prefix, followed
+by one extra $i$ step in the longer $i$ run, and parallel
+tail paths in directions later than $i$. The difference
+from identity in $U'_e$ is therefore the chord of a
+one-layer strip, up to isometries. It has length at most
+$3r$ along the tail. From \eqref{strip} and elementary
+plaquette slides we obtain
+\begin{equation}\label{tree}
+  \E|U'_e-I|^2\le C r/b,\qquad
+  \max_e |U'_e-I|\le 3r\max_{p\text{ in box}}|U_p-I| .
+\end{equation}
+The latter bound alone would give a larger loss in the
+entropy estimate.
+
+Call the cube good if all internal plaquette chords are
+at most $K\sqrt{\log b/b}$. Choose $K=K_J$ so that the
+probability of failure is at most $b^{-J}$ by \eqref{tail}
+and a union bound. Increase $J$ as necessary. On a good
+cube every tree-frame link lies in a fixed small chart
+at identity, by \eqref{tree} and faithfulness. Write
+\[
+                 U'_e=\exp(u_e/\sqrt b),\qquad
+                 u_e\in\mathfrak g
+\]
+with $u_e=0$ on the tree. Let $d_o$ denote the ordinary
+linear curl on this open box and put
+$Y_p=\sqrt b(U'_p-I)$. Taylor expansion with bounded
+second derivatives on the fixed chart gives
+\begin{align}
+    |Y_p-(d_o u)_p|&\le C b^{-1/2}\sum_{e\in p}|u_e|^2,
+                                                        \label{taylor}\\
+ \max_e |u_e|&\le C r\sqrt{\log b},\qquad
+ \E[{\bf1}_{\rm good}|u_e|^2]\le C r .                   \label{means}
+\end{align}
+In a face product starting at $x$, the transformed chord
+uses exactly the conjugation $h_x$ of \eqref{jointest}.
+In \eqref{means} we use zero extension of chart variables
+off the event. It follows that
+\begin{align}
+ \E[{\bf1}_{\rm good}|Y_p-(d_o u)_p|^2]
+        &\le C r^3\log b/b,\label{sq}\\
+ \E[{\bf1}_{\rm good}\,|\,|Y_p|^2-|(d_o u)_p|^2|]
+        &\le C\big(r\sqrt{\log b/b}+r^3\log b/b\big)
+                     \le C\epsilon_b .                 \label{action}
+\end{align}
+For the second line use the bound on $|Y_p|$, the first
+moment in \eqref{taylor} and then \eqref{sq}. This is an
+averaged action estimate, before changing the law.
+
+\section{An entropy budget for an entire free box}
+
+There are $m=4(r-1)r^3-r^4+1$ non-tree links. In chart
+coordinates on one such link write Haar measure as
+$c_b j(u/\sqrt b)\dd u$, with $c_b=c_G b^{-g/2}$,
+$j(0)=1$, and $|\log j(z)|\le C|z|^2$ in the small chart.
+The last bound follows by smoothness and inversion symmetry.
+Set
+\begin{equation}\label{Z0}
+     Z_o=\int_{\mathfrak g^m}
+               \exp(-\|d_o u\|^2/2)\prod_e c_b\dd u_e .
+\end{equation}
+This is a Gaussian normalization, with the integral over
+the full linear space. The map $d_o$ on non-tree links
+is injective by elementary plaquette slides, so its
+normalized pushforward is the standard Gaussian on the
+exact-form subspace on this box. Write $P_o$ for the
+orthogonal projection onto that subspace. Every coordinate
+of $u_e$ is a sum with signs of at most $3r$ distinct
+curl entries by the same slides as in \eqref{tree}.
+Thus it has Gaussian variance at most $3r$. Also
+$|\log Z_o|\le C r^4\log b$. For the latter, the curl has
+bounded operator norm and its inverse on the image has
+polynomial norm by the path formula, so all factors in
+the Gaussian determinant have logarithms of order at
+most $C\log b$.
+
+\begin{lemma}[Reflected boundary bins]\label{lower}
+Let $M$ be the number of full boxes in a disjoint
+$r$-vertex partition of the torus. For nondivisible
+sizes use the largest initial multiple of $2r$ in each
+coordinate, and tile its product, leaving a remainder.
+Then
+\begin{equation}\label{partition}
+                   \log Z\ge M\log Z_o-C M r^4\epsilon_b .
+\end{equation}
+\end{lemma}
+\begin{proof}
+On an open cube restrict the Gaussian in \eqref{Z0} to
+\[
+      \max |u_e|\le C\sqrt{r\log b},
+                 \qquad \max |(d_o u)_p|\le C\sqrt{\log b} .
+\]
+This costs at most a factor two for suitably large $C$,
+by the variance bounds and union. All the coordinates lie
+in the chart. By \eqref{taylor} the absolute action error
+per face there is at most
+\[
+      C(r(\log b)^{3/2}/\sqrt b+r^2(\log b)^2/b)
+                      \le C'\epsilon_b .
+\]
+The Haar errors per link are bounded by $Cr\log b/b$.
+Restore arbitrary tree variables by the product change
+above. Thus the open Wilson integral is at least
+$Z_o\exp(-C r^4\epsilon_b)$.
+
+Use the \emph{original} gauge for the next step. Partition
+$G$ into at most $C b^{g/2}$ measurable sets of chord
+diameter at most $b^{-1/2}$, by a finite net in the
+bi-invariant metric. A choice of bins for all tangential
+links on the boundary costs at most
+$\exp(C r^3\log b)$ in the count of choices. Keep a joint
+bin attaining at least the average open integral. Use
+reflected copies of this same restricted open integral
+in all cubes, reversing the coordinates of alternate
+cubes in each direction and inverting the links whose
+orientation is reversed.
+
+For neighboring cubes, their two adjoining boundary layers
+are now copies of the same layer with identical tangential
+labeling. Thus corresponding tangential links differ by
+at most $b^{-1/2}$, including inversions. The same holds
+at a periodic seam in a direction with no remainder, by
+evenness of the tile count. Restrict the actual joining
+links to a ball of chord at most $b^{-1/2}$ about
+identity. This costs at most $C r^3\log b$ in the negative
+logarithm per cube. A face crossing one seam uses two such
+links and two matching tangential links. A face crossing
+two seams has all four links close to identity. Hence all
+these additional face actions are bounded by a fixed
+constant per face, with at most $Cr^3$ faces per cube.
+The construction uses no flatness assumption on the
+boundary holonomies.
+
+In the case with all periods $L_i\ge b^2$, the fraction
+of sites in the remainder is at most $C r/\min L_i$.
+Internal links there and links joining the remainder can
+be integrated freely, bounding the additional cost by
+$2b$ per face. The total loss per unit volume is at most
+$C b r/\min L_i\le C\epsilon_b$. Taking all the restricted
+integrals proves \eqref{partition}.
+\end{proof}
+
+\paragraph{A reference with a bad-cube alternative.}
+For every good box, record the tree variables, a good
+label and the scaled logarithms $u$ of the transformed
+non-tree links. For a bad box record the tree variables,
+a bad label and actual transformed non-tree group elements.
+Retain the original links between boxes and in any
+remainder. This is injective up to immaterial chart
+boundaries. In this enlarged space let $\mathcal Q$ be
+product over boxes and leftover links. Use independent
+Haar for the latter and for the tree variables. In a box
+give both labels probability $1/2$. In the good alternative
+use the full normalized Gaussian of \eqref{Z0}, and in
+the bad alternative use product Haar on the other links.
+Only the actual law restricts the good branch to its chart.
+
+\begin{lemma}[Marginal entropy]\label{entropy}
+For any one of the full boxes let $\mu_o$ be the conditional
+law of $u$ on its good event in the original Wilson law,
+and $\gamma_o$ the normalized Gaussian of \eqref{Z0}. Then
+\begin{equation}\label{ent}
+                      D(\mu_o\Vert\gamma_o)
+                              \le C r^4\epsilon_b .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Denote by $\mathcal P$ the enlarged actual law. If $H_i$
+is the full internal action in box $i$, $H_{\rm rem}\ge0$
+the rest of the action and $G_i$ the indicator of good,
+the log density ratio on its support is exactly
+\begin{align*}
+ \log(\dd\mathcal P/\dd\mathcal Q)
+    ={}&-\log Z+M\log2-H_{\rm rem}-\sum_i H_i\\
+       &+\sum_i G_i\left(\log Z_o+\tfrac12\|d_o u_i\|^2
+                  +\sum_{e\ {\rm off\ tree}}\log j(u_{i,e}/\sqrt b)
+                       \right).
+\end{align*}
+No normalizing constant for a good-event probability is
+needed here. Take expectation. Discard $-H_{\rm rem}$ and
+the bad internal contributions $-(1-G_i)H_i$. Replacing
+$G_i\log Z_o$ by $\log Z_o$ costs at most
+$C b^{-J}r^4\log b$ per box. Use \eqref{means},
+\eqref{action} and Lemma~\ref{lower}. This gives
+\[
+                 D(\mathcal P\Vert\mathcal Q)
+                      \le C M r^4\epsilon_b .
+\]
+Since $\mathcal Q$ is product, this entropy dominates the
+sum of the separate marginal entropies, by nonnegativity
+of relative entropy to the product of the actual marginals.
+Use translated copies of the same increasing tree and the
+same test for goodness in all boxes when computing these
+marginals. They are identical by translation invariance,
+including when there is a remainder. The chain rule at
+the label gives the lower bound
+$\PP(G_i=1) D(\mu_o\Vert\gamma_o)$ on each. Good probability
+is at least $1/2$ for large $b$.
+\end{proof}
+
+
+\section{Coupling the curvatures}\label{couple}
+
+Apply the Gaussian transport inequality to the pushforward
+by $d_o$. In particular on the good alternative we can
+couple $u$ with a Gaussian $G_o$ of covariance $P_o$ so
+that
+\begin{equation}\label{cost}
+            \E_{\rm good}\|d_o u-G_o\|^2
+                  \le 2 D(\mu_o\Vert\gamma_o).
+\end{equation}
+Here $d_o$ identifies the coordinate space bijectively
+with the exact subspace and the reference becomes the
+standard Gaussian there. To recall the transport inequality,
+use successive monotone transports of independent standard
+coordinates to conditional one-dimensional laws. In one
+dimension, writing $T$ for the increasing quantile map
+from a standard Gaussian $Z_1$, change of variables and
+integration by parts give
+\[
+ D(T_* \gamma\Vert\gamma)
+   =\tfrac12\E|T(Z_1)-Z_1|^2+
+             \E\{T'(Z_1)-1-\log T'(Z_1)\}.
+\]
+This holds first for smooth positive densities obtained
+by a nondegenerate Gaussian smoothing and contraction of
+a bounded variable. In that case $T$ differs from a
+linear contraction by a bounded function by the ordering
+of translated Gaussians, and the boundary terms vanish.
+The same applies to the conditional laws of successive
+coordinates of a jointly smoothed bounded vector, since
+the unused noises are independent. Sum by the entropy
+chain rule. Approximate the given bounded vector by
+$\sqrt{1-t^2}\,X+tZ$ with independent standard Gaussian
+$Z$ and $t\downarrow0$. Relative entropy cannot increase
+by this kernel preserving the Gaussian. Take a weak
+limit of the couplings and use lower semicontinuity of
+squared cost. The good branch at each finite $b$ is bounded,
+which suffices here.
+
+On a bad box couple to an independent $G_o$ of the same
+law. Thus the Gaussian marginal stays exactly $P_o$.
+Use \eqref{sq}, \eqref{ent}, \eqref{cost} and the trivial
+squared bound $4b$ on a bad plaquette chord after scaling.
+For the actual tree-frame chord array $Y$ on the whole
+box this gives
+\begin{equation}\label{open}
+                  \E\|Y-G_o\|^2\le C r^4\epsilon_b .
+\end{equation}
+
+To remove the free boundary let $P_B$ be the compression
+of the infinite projection to the faces of the box.
+Every restricted square-summable exact form belongs to the
+finite exact subspace, by restriction of approximating
+curls and closedness of that subspace. Thus
+$P_o P_B=P_B=P_B P_o$, and $0\le P_B\le P_o$.
+The trace difference per color is explicitly
+\begin{equation}\label{rank}
+ \Tr(P_o-P_B)/g
+        =4(r-1)r^3-r^4+1-3(r-1)^2r^2
+        =2r^3-3r^2+1 .
+\end{equation}
+Here the projections include all colors in the trace.
+For the compressed trace the diagonal entry $1/2$
+per plane follows from the rank three of the symbol
+at nonzero frequency and symmetry of the six planes.
+Couple the infinite field restricted to the box with
+$G_o$ by adding independent Gaussian noise of covariance
+$P_o-P_B$ to the former to obtain the latter. Glue to
+\eqref{open} by conditional probabilities given $G_o$.
+The squared cost of this second comparison is the trace
+in \eqref{rank}. It is absorbed by $C r^4\epsilon_b$.
+All couplings here are on finite or countable products of
+standard Borel spaces.
+
+\begin{proof}[Proof of Theorem~\ref{joint}]
+Translate the desired cube into the open box with an
+independent uniformly random admissible origin. There are
+at least $c r^4$ choices. Read both samples at the same
+translate, retaining the tree frames of the larger box.
+Each marginal has the desired law by translation invariance.
+For each fixed face the average squared error is bounded by
+the whole cost divided by $c r^4$. This gives
+\eqref{jointest} simultaneously in the same coupling,
+and \eqref{tree} gives the link estimates. For limits at
+fixed $b$ use compactness of the gauge group and tightness
+of the Gaussian marginal to pass to a weak limit on the
+finite patch. The moment estimates pass by lower
+semicontinuity. For the simultaneous tail bound take the
+open event of a strict violation.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{bare}]
+The Gaussian entries and the scaled chords at the chosen
+sites have size at most $C_{n,J}\sqrt{\log b}$ except on
+an event of probability at most $b^{-J}$, by
+\eqref{tail} and the Gaussian bound. Complements cost an
+arbitrarily small negative power by taking $J$ large and
+using $X\le24 b$, and bounded fixed Gaussian moments.
+In particular the means are $O(\log b)$ and differ by
+$O(\sqrt{\epsilon_b\log b})$ by \eqref{jointest},
+Cauchy--Schwarz and the difference of squares. Telescope
+the centered products on the event and pay that first
+absolute moment error at the changed factor. This proves
+\eqref{bareerr}. The Gaussian scalar covariance is twice
+the squared Hilbert--Schmidt norm of the cross matrix by
+Wick's rule. The heat-integral calculation in
+\texttt{balls.tex}, Section~4, applies equally to positive
+base faces with no clover averaging. Thus $|z|^4$ times
+that matrix approaches the Maxwell kernel at
+$z/|z|$, uniformly on the unit sphere. Its six singular
+values per color equal $1/\pi^2$. The absolute error in
+\eqref{bareerr} for $n=2$ is $o(b^{-8\gamma})$ in the
+stated range. This proves \eqref{power}.
+\end{proof}
+
+\section{Stability of the nonlinear evolution}\label{stability}
+
+We now use the coupling for \eqref{obs}. All constants below
+are independent of the center, and $R\le r/10$ for large
+$b$ under \eqref{range}. Fix one ball. On the good event
+all its bare faces are small. We work in a common frame
+with the Gaussian sample, but make one more gauge change
+within the ball for the evolution. This needs a small
+care regarding the support of the tree.
+
+For the moment suppose an axis-aligned cube of side at
+most $3R+4$ centered around the ball lies inside the larger
+$r$-box. Fix increasing coordinate trees in that cube,
+starting at a corner. The new gauges $k_y$ are products
+of at most $C R$ links in the original comparison frame.
+On the good event
+\begin{align}
+      \max_y |k_y-I|&\le C R r\sqrt{\log b/b},\\
+      \max_e |V_e(0)-I|&\le C R\sqrt{\log b/b}
+                                                \label{newtree}
+\end{align}
+on this cube by \eqref{tree} applied to the two trees.
+The transformed chord array $f_0$ differs from $Y$ by
+at most $C R r\log b/\sqrt b$ per face, by conjugation.
+Define $u^{\rm loc}=\sqrt b\log V(0)$ there. Then
+\begin{equation}\label{closed}
+     |f_0-d u^{\rm loc}|\le C R^2\log b/\sqrt b
+                              \quad\text{per face}.
+\end{equation}
+All matrix norms and operator norms among the fixed
+one-link spaces are equivalent with constants depending
+on the representation. To ensure availability of this
+cube for all the given balls, in the random-origin argument
+of Theorem~\ref{joint} keep a margin $\lceil 2R+4\rceil$
+to the boundary of the larger box, on every side of the
+whole requested patch. Since $R=o(r)$, this still leaves
+at least $c r^4$ origins and all the estimates are unchanged.
+
+\subsection{An energy comparison for the actual equation}
+
+Use the faces of the local cube and all its links, taking
+mobility zero off the active set. Their number is $O(R^4)$.
+Include the oriented positive faces only. The derivative of
+the array $V\mapsto(V_p-I)_p$ at $V(s)$, in left velocity
+coordinates on links, is $D_s$. Denote by $D_*$ its value
+at the identity, the ordinary curl with Lie algebra values
+embedded in the matrix space. Let
+\[
+            f_s=(\sqrt b(V_p(s)-I))_p,\qquad T=\kappa R^2 .
+\]
+The exact equation and its energy identity are
+\begin{align}
+ \dot f_s&=-D_s M D_s^* f_s,\nonumber\\
+ \|f_s\|^2+2\int_0^s\|\sqrt M D_v^* f_v\|^2\dd v
+           &=\|f_0\|^2\le C R^4\log b .                \label{diss}
+\end{align}
+Indeed $\nabla S_0=D_s^* f_s/\sqrt b$ on the active
+links, whose full stars lie inside the cube. No leftover
+gauge or Jacobian term occurs in this deterministic
+differentiation. By integrating each link velocity and
+using Cauchy--Schwarz,
+\[
+ \max_{s\le T,e}|V_e(s)-I|
+ \le C R\sqrt{\log b/b}+\sqrt{T/b}\,\|f_0\|
+ \le C R^3\sqrt{\log b/b}.
+\]
+Each nonzero entry of $D_s$ is a product derivative through
+at most four links. Bounded incidence in both directions
+and smoothness on the compact group give
+\begin{equation}\label{pert}
+       \sup_{s\le T}\|D_s-D_*\|_{\rm op}
+                       \le C R^3\sqrt{\log b/b}=:\eta_b .
+\end{equation}
+
+Let $K(t)=\exp(-t D_* M D_*^*)$. On Lie-valued vectors
+this is the linear comparison flow. For a unit face vector
+$v$ pair the difference of the two evolutions with $v$.
+With $w_s=K(T-s)v$, differentiation of
+$\langle w_s,f_s\rangle$ gives
+\begin{align*}
+ |\langle v,f_T-K(T)f_0\rangle|
+  &\le \eta_b\int_0^T\left(\|w_s\|\,\|\sqrt M D_s^*f_s\|
+                   +\|\sqrt M D_*^*w_s\|\,\|f_s\|\right)\dd s\\
+  &\le C\eta_b\sqrt{T}\,\|f_0\|.
+\end{align*}
+Use \eqref{diss} and its constant-coefficient version for
+$K(t)v$. This saves one power of $R$ compared with a
+bound by the interval length. Consequently
+\begin{equation}\label{flowcomp}
+                 \|f_T-K(T) f_0\|
+                         \le C R^6\log b/\sqrt b .
+\end{equation}
+
+
+\subsection{Return to the clover}
+
+To base each of the four loops at the center, conjugate
+an adjacent positive plaquette by a path of at most two
+links, reversing the loop if necessary. Reversal changes
+the sign of the skew part. With the common positive plane
+orientation the projected skew parts are therefore the
+positive components conjugated to the center. Each conjugator
+has chord at most $C R^3\sqrt{\log b/b}$, and every face
+entry of $f_T$ has size at most $C R^2\sqrt{\log b}$ by
+\eqref{diss}. Thus the difference between the scaled clover
+$\sqrt b F^{\rm cl}$ and the Lie projection of $B_x f_T$
+is at most $C R^5\log b/\sqrt b$. The scalar of
+\eqref{obs} is unchanged by either of our gauge choices.
+
+For the initial nonlinear remainder \eqref{closed} use
+the contraction norm, giving total norm error at most
+$C R^4\log b/\sqrt b$. The other input,
+\[
+                    h=d u^{\rm loc}-F ,
+\]
+restricted to the local cube, is a closed Lie-valued
+two-form. The Gaussian is closed almost surely by its
+covariance. The interior estimate of \texttt{balls.tex},
+Section~3, gives
+\begin{equation}\label{gain}
+              R^2 |B_x K(T)h|\le C\|h\|_{\rm local}.
+\end{equation}
+Indeed $\|K(t)h\|\le\|h\|$, the evolution adds an exact
+form, and through the inner third ball each component
+solves the ordinary scalar heat equation. Cutting off
+inside that third and moving the commutator to the heat
+kernel is unchanged for a cube. Neither extension by zero
+as a closed form nor any exterior Gaussian assumption is
+needed for this estimate. The linear evolution at the
+center of the restricted Gaussian equals the infinite
+one, since the active columns and their incident faces
+are all included.
+
+On the good event the comparisons in
+\eqref{jointest}, \eqref{newtree} and \eqref{closed} give
+\begin{align}
+ \E[{\bf1}_{\rm good}\|h\|_{\rm local}^2]
+  &\le C R^4
+      \left(\epsilon_b+
+            R^2 r^2(\log b)^2/b+R^4(\log b)^2/b\right)
+                    \le C'R^4\epsilon_b .                \label{local}
+\end{align}
+To check the last inequality use $R^4\epsilon_b\le1$
+and $r^4\le b/\log b$. Combining \eqref{flowcomp},
+the clover error and the initial nonlinear error,
+multiplying by $R^2$, and applying \eqref{gain} proves
+the desired vector comparison in mean on this event.
+The function $y\mapsto\tanh(\lambda |y|^2)$ is globally
+Lipschitz by its radial derivative and bounded by one.
+The bad event therefore costs at most $b^{-J}$ in the
+scalar comparison. This proves \eqref{flowerr}. Both
+terms tend to zero since
+\[
+      R^8\log b/\sqrt b\le C(R^4\epsilon_b)^2 .
+\]
+All the tests can use the same original coupling. Their
+local re-gaugings are separate computations of invariant
+scalars even when their balls intersect. The limit of the
+Gaussian comparison, its separated positive lower bound
+and its upper bound were proved in \texttt{balls.tex},
+Sections~4--5. Products of the bounded tests converge by
+telescoping. This proves \eqref{signal}. Local uniformity
+there and nonnegative normalized smooth bumps near
+$\pm4 e_0$ in units of $R$ give the last assertion of
+Theorem~\ref{nonlinear}.
+
+\section{Two massless limits of the Wilson observables}\label{moving}
+
+Let $s_b\to\infty$ denote the number of sites in a chosen
+observation length, with mesh $a_b=1/s_b$. Use the real
+scalar hierarchy with separated Wick moments
+$W_n(z_1,\ldots,z_n)$ of $:\!|F_c|^2\!:$, where
+$F_c$ is the continuum free massless curvature with
+$g$ colors. Equivalently use two labeled legs of matching
+plane and color at each vertex and sum all Wick contractions
+between different vertices with cross matrix
+\begin{equation}\label{max}
+ \mathcal C_{\mu\nu,\alpha\beta}=
+ (-\delta_{\nu\beta}\partial_\mu\partial_\alpha
+ +\delta_{\nu\alpha}\partial_\mu\partial_\beta
+ +\delta_{\mu\beta}\partial_\nu\partial_\alpha
+ -\delta_{\mu\alpha}\partial_\nu\partial_\beta)
+                     \frac1{4\pi^2|z|^2}
+\end{equation}
+per color. Set $W_0=1,W_1=0$.
+
+\begin{theorem}[Separated scaling limits]\label{limits}
+For each of the following choices of a centered Wilson
+field $\Phi_b$, the correlations converge to $W_n$ for
+every fixed $n$, locally uniformly on distinct physical
+centers and as distributions on Schwartz tests supported
+at uniform positive distance from all pairwise diagonals.
+Use the piecewise constant convention $x=\lfloor s_b z\rfloor$
+coordinate by coordinate.
+\begin{enumerate}[leftmargin=*]
+\item If $\log s_b=o(\log b)$ take the fixed stencil
+\[
+                     \Phi_b=s_b^4 X^\circ .
+\]
+There is joint convergence with all individual positively
+based plane fields, with the corresponding plane restrictions
+in \eqref{max}.
+\item If $s_b=b^\gamma$ for fixed $0<\gamma<1/16$, put
+$\rho_b=1/\log b$, $R=s_b\rho_b$. Take the shrinking
+physical support field
+\[
+            \Phi_b=\frac{O_R^\circ}{c(v_R)\rho_b^4},
+\]
+where $v_R$ is the single-component variance in the linear
+comparison at that radius, and
+\[
+     c(v)=\frac1{2v}\E[(Z_1^2-1)\tanh(\lambda v |Z|^2)],
+      \qquad Z\ \text{standard normal in }\R^{6g}.
+\]
+\end{enumerate}
+In both cases the hierarchy has positive reflected
+two-point tests and nonzero connected fourth moments.
+It does not have a positive mass gap.
+\end{theorem}
+\begin{proof}
+For the first assertion the error in \eqref{bareerr}
+times $s_b^{4n}$ tends to zero at every fixed order. In
+the Gaussian expression centering removes self contractions,
+so there are exactly $n$ cross factors for $n\ge2$. Each
+multiplied by $s_b^4$ converges to \eqref{max} and is
+uniformly bounded by $C|z_i-z_j|^{-4}$ away from the
+diagonal by the heat integral. Floors give displacements
+of error $O(1/s_b)$. Plane restrictions cost nothing.
+
+In the second assertion, $c(v_R)$ is bounded above and
+strictly below by the Gaussian results of \texttt{balls.tex}.
+The difference of products of the centered bounded
+observables has first absolute moment bounded by
+$C_n$ times \eqref{flowerr}, including the change of
+means. Multiplication by $O_n((\log b)^{4n})$ leaves a
+vanishing error, since the two terms of \eqref{flowerr}
+decay at least as fixed powers of $b$ up to logarithms.
+Apply the all-moment theorem of \texttt{balls.tex} with
+mesh $1/s_b$ and $\rho_b\to0$. Its proof gives a uniform
+bound $(C n)^n\delta^{-4n}$ when $\delta$ is the minimum
+actual physical distance and $\delta>2\rho_b$. Both
+limits are locally uniform.
+
+For a Schwartz test at a fixed positive pairwise distance
+use first the region $\max_i|z_i|\le r/(20 s_b)$. All
+centers and required supporting balls fit with margin
+in the common cube at large $b$. The preceding bounds
+dominate the kernels uniformly on this part of the
+support. On the rest use $|X|\le24b$ or $|O_R|\le1$.
+The resulting bound at fixed order is polynomial in $b$,
+while $r/s_b$ grows at least as a fixed positive power
+of $b$. Schwartz decay makes this contribution vanish,
+including all periodic wraparounds. Arity zero and one
+are immediate.
+
+The limiting two-point kernel is $12g/(\pi^4|z|^8)$,
+so smooth nonnegative reflected bumps give strictly
+positive values and their large-time correlations have
+a power lower bound. A positive spectral gap would
+give an exponential upper bound for each such centered
+matrix element. For four collinear distinct points on
+the time axis, the connected fourth moment retains the
+four-cycles in the Wick sum. The cross matrices there
+are diagonal with a fixed sign for each plane, so every
+surviving cycle has positive product and at least one
+survives. This remains true for sufficiently small
+separated bumps by continuity. All these tests are
+compatible with free field dynamics.
+\end{proof}
+
+\paragraph{Which scaling trajectory is missing.}
+In both cases $b/\log(1/a_b)\to\infty$. With a finite
+positive asymptotic slope $b/\log(1/a_b)\to c$, the
+admissible radii in \eqref{range} have physical size
+at most $a_b b^{1/16}\to0$. In particular the lower
+bound \eqref{signal} at eight radii does not give a
+uniform lower bound at a fixed positive physical
+separation. In the axial power argument
+\eqref{jensenlocal} below the distance ratio then diverges.
+For a reflection-even test bounded by one in a vacuum
+state, a lower value $\eta>0$ at time $t_0>2R$
+gives, with $l=\lfloor R\rfloor+1$ and integer $t\ge t_0>2l$,
+\begin{equation}\label{jensenlocal}
+         C(t)\ge\eta^{(t-2l)/(t_0-2l)}
+\end{equation}
+by Jensen for the positive transfer, as in
+\texttt{diagonal.tex}. This is compatible with zero
+limit at fixed physical separation on the proposed
+trajectory. Theorem~\ref{limits} supplies a calibration
+of a short-distance observable, with no change of the
+required long-distance problem.
+
+\section{Checks and limitations}
+
+The standalone program \texttt{mesocheck.py} tests several
+pieces with calculations distinct from the asymptotic proof.
+\begin{itemize}[leftmargin=*]
+\item For boxes of sides $2,3,4$ it constructs the ordered
+tree and curl, inverts the finite Gaussian precision and
+compresses a periodic exact-form projection using the
+scalar Green function. The compression includes the small
+periodic zero-mode correction. After removing it, the three
+trace losses are $5,28,81$ per color, as in \eqref{rank}.
+The log determinants are also checked using the product
+cosine spectrum and a rooted scalar Laplacian cofactor.
+\item A reflected tiling with arbitrary $\SU(2)$ links
+tests all $4320$ joining faces on a side-six torus, including
+two-seam corners. With exact matching the chords vanish
+to floating point precision. Repeating identical boxes
+without reflection gives order-one defects. Perturbing
+each factor by at most $\delta$ tests the bound $4\delta$.
+\item Matrix products of lengths one through four give
+finite Gram tests of \eqref{gram} with derivatives obtained
+by replacing slots by basis elements. A separate finite
+probability model checks the log density with labels and the
+two entropy reductions in Lemma~\ref{entropy}.
+\item An independent calculation evolves eight active
+$\SU(2)$ links with all their incident faces by the group
+equation. It checks the integrated energy law against
+the face array, and compares the final curvature with the
+linear propagation of the actual initial chords. For one
+fixed input scaled by $1/\sqrt b$ the local experiment gives
+\[
+\begin{array}{r|rr}
+ b&\text{norm of error}&\sqrt b\ \text{times error}\\\hline
+ 256&2.42990&38.87846\\
+ 4096&0.61530&39.37917\\
+ 65536&0.15382&39.37892
+\end{array}
+\]
+These numbers concern a small star at fixed time. They
+give no bound on a growing lattice by themselves.
+\end{itemize}
+
+The file \texttt{Mesoscopic.lean} proves the path binomial
+sum, the free boundary rank identity, the finite averaging
+inequality for a translated slot, a quadratic error bound,
+the two-sided dissipation algebra and the final scale
+comparison. The coupling, the analytic estimates and all
+limits remain paper proofs. For the Gaussian computations
+used here see the separate checks in \texttt{ballcheck.py}.
+
+\end{document}
