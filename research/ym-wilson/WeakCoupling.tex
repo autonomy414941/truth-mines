@@ -58,7 +58,7 @@ at shorter distances too. The individual static force is positive
 up to a fixed multiple of $\sqrt\beta$, and has its Coulomb asymptotic
 on growing separations $a=o(\sqrt\beta)$.
 For periodic limits, if a physical unit is spanned by
-$o(\beta^{7/6})$ links, then subtracting the leading perimeter
+$o(\beta^{5/4})$ links, then subtracting the leading perimeter
 term leaves a cost tending to zero at every fixed rectangle.
 A separate finite-volume estimate is
 $1-W(a,t)\le C(a+t)/\beta$. We use a complex Gaussian kernel identity,
@@ -161,7 +161,7 @@ and then through a long cylinder. Sections~\ref{sec:arms} and
 \ref{sec:trial} give the trial current, and Section~\ref{sec:finish}
 compares spectral supports. Sections~\ref{sec:dipole} and
 \ref{sec:force} resolve the distance-dependent term and the force.
-Sections~\ref{sec:perimeter} and \ref{sec:slow} give the full
+Sections~\ref{sec:perimeter}--\ref{sec:slow} give the full
 leading perimeter term and the restriction on continuum scaling.
 The polynomial kernel lemmas and the one-step Haar inequality are
 also treated in the companion file \texttt{GaussianKernel.lean}.
@@ -1967,12 +1967,593 @@ For the reverse bound use \eqref{eq:per-rev}, whose proof works
 also for $k\ge2a$ without change. For bounded $a$ use the same
 extrapolation and $A\ge0$. This completes the proof of
 Theorem~\ref{thm:perimeter}.
+
+\section{A covariance estimate for polygonal loops}\label{sec:polygon}
+
+In this and the next section we sharpen the error of
+Theorem~\ref{thm:perimeter} to $C\sqrt a/\beta$ at bounded aspect
+ratio for $a\le\beta$. To recover the cancellations near a corner
+we need more than the order of a displacement. We calculate its
+mean square to leading order, also for the multiscale paths that
+will be used near the corner. Our method compares the displacement
+with a linear function of an integration-by-parts score. The first
+perimeter theorem makes this comparison accurate for rectangles.
+The score then adds \emph{exactly} when rectangles are combined.
+
+Let $b$ be large with $b\le C_0\beta^{3/4}$ for any fixed $C_0$.
+Write
+\[
+     h_0=\lfloor b^{1/3}\rfloor,\qquad M=b^{2/3},\qquad
+     \kappa=N\cas .
+\]
+Here $h_0$ is a cutoff on an auxiliary Green kernel. For an oriented
+walk $P$ write $j(P)$ for its signed numbers of traversals of the
+positive edges. For direction $i$ write the coordinates of the tail
+of such an edge as $(n,u)$, with $n$ its $i$-coordinate and
+$u\in\Z^3$ the other coordinates in order. Define
+\begin{equation}\label{eq:wire}
+ Q(j,k)=\sum_{i,n}\sum_{u,v\in\Z^3}j_i(n,u)G(u-v)k_i(n,v),
+ \qquad Q(j)=Q(j,j).
+\end{equation}
+This is a nonnegative quadratic form by the Fourier formula.
+Below $Q(P)$ abbreviates $Q(j(P))$. Only parallel edges on the
+same coordinate level are paired. No choice of gauge enters this
+quantity. This approximation is intended for long straight parts.
+For fixed small loops it need not give the first coefficient.
+
+We specify the walks. Constants may depend on fixed bounds in this
+description. A walk consists of a bounded number of the following
+pieces, possibly reversed, inside a box of side $C b$.
+\begin{enumerate}
+\item A straight part of length at most $C b$, or a coordinatewise
+monotone arm made up of at most $C$ such parts of length at most
+$C l$ at each dyadic scale $l$ from order $M$ to order $b$, taken
+in increasing scale order.
+\item A short coordinatewise monotone path of length at most
+$C M$. Its expected number of runs (maximal straight parts) is
+at most $C\log(2b)$. For all prefixes its squared $L^2$ cost of
+replacement by sorted paths is bounded by a common random variable
+of expectation at most $C M/\beta$, as in \eqref{eq:prefix}.
+\end{enumerate}
+Randomness in these conditions is independent of the field.
+We may combine dependent choices of pieces. A sorted path with
+a bounded number of steps in coordinate blocks of total length
+$O(M)$ qualifies as a short path. The conditions also apply to
+a deterministic walk with the indicated bounds. The second
+condition is stable under reversal. Indeed, a prefix after reversal
+can be compared by using the full path and the earlier prefix before
+reversal, followed by a bounded number of exchanges.
+
+\begin{proposition}\label{prop:poly}
+For closed walks $P$ in this class, with $W(P)=\E_U\re\tr\rho(U_P)/d$
+in an ordinary periodic limit,
+\begin{equation}\label{eq:poly}
+ \E_{\rm paths}\left|1-W(P)-\frac{\kappa}{2\beta}Q(P)\right|
+                        \le C M/\beta.
+\end{equation}
+\end{proposition}
+
+\subsection{A common linear test}
+
+Translate the base of the loop to $0$. For a signed list $j$ of
+edges define $L$ to be the length, counting absolute traversals
+before cancellations, and $T$ to be the number of runs in the list.
+Our lists have bounded level multiplicity: for each $i,n$ there
+are at most $C$ traversals along that axis on that level, including
+both signs. This follows from monotonicity on each of a bounded
+number of pieces. We also use lists of differences of such walks.
+In particular $|Q(j)|\le C L$. Fix a smooth even cutoff as in
+Lemma~\ref{lem:green}, put $f(u)=G(u)\chi(u/h_0)$, and set
+\[
+           F_i(n,u)=\sum_v f(u-v)j_i(n,v).
+\]
+All constructions are in a box enlarged by a fixed multiple of $b$.
+For real lists use the ordinary counting inner product.
+We need the following estimates:
+\begin{align}
+ \sum_e F_e^2&\le C Lh_0,\qquad
+ \left|\langle F,j\rangle-Q(j)\right|\le C L/h_0,\nonumber\\
+ \left|\sum_p (dF)_p^2-Q(j)\right|&\le C(L/h_0+h_0 T).
+                                                   \label{eq:curl}
+\end{align}
+Here $(dF)_p$ is the signed sum around an elementary square.
+The first two estimates follow from the bound on each level
+and Lemma~\ref{lem:green}. For the third, first count all the
+transverse differences of $F_i$. On each level the corresponding
+kernel is $f*Df=G+O(1/h_0)$ uniformly. Indeed $Df-\delta_0$
+is bounded by $C h_0^{-3}$ on a thick annulus and vanishes
+elsewhere, and $\|f\|_1\le C h_0^2$.
+The cross terms in the curl norm, by commuting differences and
+summation by parts, are
+$-2\sum_{i<k}\langle\partial_i^*F_i,\partial_k^*F_k\rangle$,
+where $\partial_i$ is the forward difference.
+Every longitudinal difference of $F_i$ comes from run endpoints.
+At most a fixed number occur per level by bounded multiplicity.
+Thus $\sum_i\|\partial_i^*F_i\|_2^2\le C h_0T$, proving
+\eqref{eq:curl}.
+
+Use a common collection of contractions $A_z$ from the Lie algebra
+at zero to that at $z$ as in Lemma~\ref{lem:frames}, now with
+\emph{four}-dimensional nested cubes, of top side comparable to
+$b$ and larger than twice the enlarged box diameter. We only need
+ordinary second moments. Exactly the same sorting and shared-shift
+argument, using \eqref{eq:per}, gives
+\begin{equation}\label{eq:frame4}
+ \E\|A_z-\Ad_{U_{zw}}A_w\|^2\le C/\beta,\qquad
+ \E_\omega\E\|A_z^\omega-\Ad_{U_{P_z}^{-1}}\|^2\le C b/\beta ,
+\end{equation}
+where $\omega$ is the shift, $A_z^\omega$ the individual transport,
+and $P_z$ a sorted path from zero. Indeed the two sums for the
+root-mean-square estimates are bounded by
+$C\sum_l l^{-1}\sqrt{l/\beta}$ and
+$C\sum_l\sqrt{l/\beta}$ on dyadic scales $l\le C b$.
+In particular for unit $X$,
+$0\le1-\E|A_z X|^2\le C b/\beta$, by bounding the variance about
+the sorted transport.
+
+Write $a_{ze}$ for the expected unsigned multiplicity of edge $e$
+in a path defining $A_z$. Uniformly in $z$,
+\begin{equation}\label{eq:incrow}
+                          \sum_e a_{ze}^2\le C .
+\end{equation}
+At scale $l$ the three coordinates perpendicular to a move equal
+the common shift modulo $l$, up to the convention for a grid
+origin. The probability of a given edge is therefore at most
+$C/l^3$ and the total is $O(l)$. This holds also for the top
+connector. The $\ell^2$ norms sum to at most $C\sum_l l^{-1}$
+on the dyadic scales. Differentiation of the finite path average
+shows that any unit link derivative in edge $e$ of $A_z$ is at
+most $C a_{ze}$ in norm.
+
+Let $L_{ec}$ differentiate by $U_e\mapsto\exp(tX_c)U_e$. Use an
+index $i$ or $k$ for a link and a Lie algebra index in the next
+calculation, and write $S=\beta\sum_p\q(U_p)$ for the action.
+The adjoint of $L_i$ in the field law is
+$\delta_i=-L_i+L_i S$, where the last term acts by multiplication.
+All computations apply on sufficiently large tori and pass to
+periodic limits because only derivatives of $S$ on finitely many
+links enter. With $z=z(e)$ the tail of $e$, define
+\begin{equation}\label{eq:score}
+   H_{ec}^{\alpha}=F_e (X_c,A_z X_\alpha),\quad
+   Y_\alpha=\sum_i\delta_i H_i^\alpha,\qquad
+   Z(j)=\frac N\beta\sum_\alpha J_\alpha Y_\alpha .
+\end{equation}
+This is a matrix-valued random variable linear in $j$, using the
+same base, frames and cutoff for every summand.
+
+\begin{lemma}\label{lem:varscore}
+For the lists just described,
+\[
+ \left|\frac{\beta}{N}\E|Z(j)|^2-\cas Q(j)\right|
+     \le C\left(L/h_0+h_0 T+Lh_0/\sqrt\beta+Lb/\beta\right).
+\]
+\end{lemma}
+\begin{proof}
+Suppress $\alpha$. By two integrations by parts,
+\begin{equation}\label{eq:ibptwice}
+ \E Y^2=\sum_{i,k}\E\left[
+       (L_k H_i)(L_i H_k)
+       -H_i[L_i,L_k]H_k+
+       H_i H_k L_i L_k S\right].
+\end{equation}
+The first term costs at most $C\sum F_e^2$, by
+$2|uv|\le u^2+v^2$ applied to
+$F_e a_{z(e)g}$ and $F_g a_{z(g)e}$, then \eqref{eq:incrow}.
+The commutator vanishes off a single link and is bounded by a fixed
+sum of same-link derivatives there. Thus the second term has the
+same bound.
+
+For the last term, vary each link by simultaneous left
+multiplication with its generator $F_e A_z X_\alpha$ held fixed.
+On a plaquette move the resulting exponentials to the left of the
+plaquette holonomy by partial transports, with reversed edges
+contributing a minus sign and using the partial path through the
+reversed edge. If the transported signed generators are $B_1,\ldots,B_4$,
+the second derivative of $\q$ equals
+\[
+   N^{-1}\left|\sum B_i\right|_{\mathrm F}^2
+         +O\left(|U_p-I|_{\mathrm F}\sum_{e\in p} F_e^2\right).
+\]
+Indeed replacing $U_p$ in the second derivative of the product by
+the identity gives this expression without the error, by cyclicity.
+By \eqref{eq:per} the expected error is at most
+$C\beta^{-1/2}\sum_{e\in p}F_e^2$. By the first part of
+\eqref{eq:frame4} each transported frame can be replaced by the one
+at the start of the plaquette with the same error in the expected
+square. The common frame has expected squared length
+$1+O(b/\beta)$ on $X_\alpha$. Thus
+\[
+ \E Y_\alpha^2=\frac{\beta}{N}\sum_p(dF)_p^2+
+    O\left(b\sum_p(dF)_p^2+\sqrt\beta\sum_e F_e^2\right).
+\]
+Here the terms of order $\sum F_e^2$ have been absorbed.
+Finally $(J_\alpha,J_\gamma)$ in the real normalized matrix metric
+is $\cas\delta_{\alpha\gamma}/(N^2-1)$ by adjoint invariance and
+simplicity. Using \eqref{eq:curl} and $b/\beta\le C$ proves the lemma.
+\end{proof}
+
+\subsection{Pairing the test with the loop}
+
+Write $D(P)=\rho(U_P)-I$ for a closed walk. For a fixed choice
+of the walk let $\mathcal R(P)$ bound the squared $L^2$ cost of
+replacing any prefix by a sorted path, including the whole walk,
+in the defining representation. For the walks in the proposition,
+\begin{equation}\label{eq:sortpoly}
+                          \E_{\rm paths}\mathcal R(P)\le C b/\beta .
+\end{equation}
+Indeed the short pieces have the stated prefix bounds. Each dyadic
+arm, or a portion of it, is sorted separately in increasing order
+of scale, costing at most $C\sum_l\sqrt{l/\beta}$ in norm.
+Only a bounded number of further mergers of sorted pieces is needed.
+
+For a difference $D_*=D(P)-D(P')$ and $j_*=j(P)-j(P')$ suppose
+the lists have bounded level multiplicity, and the support in
+coordinate levels of $j_*$ has total size at most $l$ (sum over
+the four directions). Then
+\begin{equation}\label{eq:scorepair}
+ \left|\frac{\beta}{N}\E_U(D_*,Z(j_*))-\cas Q(j_*)\right|
+ \le C l\big(1/h_0+b/\beta+\mathcal R(P)+\mathcal R(P')\big).
+\end{equation}
+The empty loop is allowed. To see this, integrate \eqref{eq:score}
+by parts once. Each traversal contributes its sign times $F_e$
+times the sum over $\alpha$ of the mean real inner products
+\[
+      \left(J_\alpha,
+       d\rho(\Ad_{U_{\rm pre}} A_z X_\alpha)\,\rho(U_P)\right),
+\]
+with the corresponding term for $P'$ subtracted. The prefix to
+the positive tail $z$ includes the edge when the traversal is
+negative. Expand the frame as an average before taking this inner
+product. For each shift, the two arguments have equal norm by
+invariance and unitarity. Their inner product differs from
+$|J_\alpha|^2$ by minus half the squared difference. Its mean
+absolute error after averaging is bounded by
+$C(\mathcal R(P)+b/\beta)$ by \eqref{eq:frame4}, with the same
+statement for $P'$. Only $O(l)$ traversals can contribute and
+$\|F\|_\infty\le C$. The result now follows from \eqref{eq:curl}.
+This argument includes any common portions of the two walks,
+without dropping derivatives on such portions.
+
+\begin{proof}[Proof of Proposition~\ref{prop:poly}]
+We first prove
+\begin{equation}\label{eq:residual}
+           \E_{\rm paths}\E_U|D(P)-Z(j(P))|^2\le C M/\beta.
+\end{equation}
+Replace all short paths by sorted paths, leaving a walk $\widetilde P$.
+The change in $D$ already has this bound. So does the change in $Z$:
+apply Lemma~\ref{lem:varscore} to the list of changed pieces only,
+using $L=O(M)$ and $\E_{\rm paths}T=O(\log(2b))$.
+Here $h_0\log(2b)\le C M$.
+
+To sort $\widetilde P$ to the empty walk, process each arm in
+increasing order of scale, with a bounded number of adjacent block
+exchanges per scale. Merge the resulting bounded number of sorted
+pieces at the largest scale. Cancellations make no change to $D$
+or $j$. A block exchange at scale $l$ interchanges two perpendicular
+segments of lengths at most $C l$. We can arrange that each such
+exchange has \emph{both} lengths between $l$ and $C' l$ at the cost
+of a bounded number of exchanges. In each of the two segments
+write a signed length $s$ as $s_1+s_2$ with $|s_i|\ge l$,
+$|s_i|\le C'l$, by extending the segment forward and returning.
+Move the two resulting pairs past one another by four swaps, then
+cancel the extra parts. These insertions do not change either the
+transporter or the signed list. Integer rounding of a scale only
+changes constants.
+
+At each intermediate stage the walks have bounded level
+multiplicity and $\mathcal R\le C b/\beta$. In fact the unprocessed
+parts are portions of the original arms, the processed parts
+have boundedly many segments, and the temporary extensions add only
+a bounded number of segments at the current scale. A reversed arm
+can be sorted from its opposite end. The same prefix estimate
+follows by sorting any portion first in increasing scale order.
+For a single swap at scale $l$, write $D_*,j_*$ for the differences
+between the two stages. Here $j_*$ is a rectangle boundary,
+$L=O(l)$, $T=4$ after cancellation, and
+\[
+        \E_U|D_*|^2=2(1-W(s,t)),\qquad
+        Q(j_*)=2(s+t)G_0+O(1)
+\]
+for its side lengths $s,t\asymp l$, by unitarity and
+Lemma~\ref{lem:green}. Theorem~\ref{thm:perimeter} and
+$0\le x-1+e^{-x}\le x^2/2$ for $x\ge0$ give
+\[
+  \left|\beta\E_U|D_*|^2-\kappa Q(j_*)\right|
+                     \le C(l^{2/3}+l^2/\beta).
+\]
+Combining with \eqref{eq:scorepair} and Lemma~\ref{lem:varscore}
+shows that
+\[
+ \beta\E_U|D_*-Z(j_*)|^2
+ \le C\big(l^{2/3}+l^2/\beta+l/h_0+h_0+lh_0/\sqrt\beta+lb/\beta\big)
+ \le C' l^{2/3}.
+\]
+The last inequality uses $c M\le l\le C b$ and
+$b\le C_0\beta^{3/4}$. The differences of transporters telescope,
+and the scores telescope by linearity. Summing the root-mean-square
+bounds over the scales costs at most $C b^{1/3}/\sqrt\beta$.
+This proves \eqref{eq:residual}.
+
+Finally apply \eqref{eq:scorepair} to $P$ and the empty walk with
+$l=O(b)$ and use \eqref{eq:sortpoly}. Apply Lemma~\ref{lem:varscore}
+to $P$ with $L=O(b)$ and $\E_{\rm paths}T=O(\log(2b))$. In both
+statements the expected absolute errors after multiplying by $\beta$
+are $O(M)$. The identity
+\[
+ \E_U|D|^2=2\E_U(D,Z)-\E_U|Z|^2+\E_U|D-Z|^2
+\]
+and \eqref{eq:residual} now give \eqref{eq:poly}. In particular
+there is no loss of a square root of the error on passing back
+from the linear comparison to the mean loop.
+\end{proof}
+
+\section{Perimeter error at the square-root scale}\label{sec:root}
+
+\begin{theorem}\label{thm:root}
+For sufficiently large $\beta$ and $1\le a\le\beta$, $a\le t$, in
+every periodic limit,
+\begin{equation}\label{eq:root}
+ \big|A(a,t)-E_0(a+t)\big|\le C\frac{a+t}{\beta\sqrt a}.
+\end{equation}
+The roles of the sides can be exchanged. The error is uniform
+over the length of the longer side.
+\end{theorem}
+
+It suffices to treat large $a$ and $a\le t\le 2a$ first.
+Let $R,b$ be powers of two with
+\[
+   \sqrt a/2<R\le\sqrt a,\qquad a^{3/4}/2<b\le a^{3/4}.
+\]
+Thus $R\asymp b^{2/3}$, $a/b^2\le C/R$, and $b^2/\beta\le C R$.
+As in Section~\ref{sec:ends} use inner radius $R$, dyadic arms from
+scale $R$ to final side $b$ and a central straight line. Let $h$
+be the average transporter and $q$ the original thin one.
+By \eqref{eq:generaltrial}, Lemma~\ref{lem:bridge} and its proof,
+\begin{equation}\label{eq:roottrial}
+ \mathcal E(h)\le E_0\|h\|^2+C/(\beta R).
+\end{equation}
+Indeed the outer traffic has squared norm $O(1/R+a/b^2)$, the
+common-edge second moment is $O(R+a/R)$, and $R/\beta\le1/R$.
+
+This time an arm has length of order $b$, too large to discard
+its entire cost. We will prove, with $p=e^{-E_0 a}$, that there
+is a real $\delta$ of size $O(b/\beta)$ such that
+\begin{equation}\label{eq:match}
+  (q,h)=p(1-\delta)+O(R/\beta),\qquad
+  (h,h)=p(1-2\delta)+O(R/\beta).
+\end{equation}
+This permits one common scalar adjustment to the trial connector.
+The second-order term $\delta^2$ already has the target size.
+
+\subsection{The transfer from end to end}
+
+Take two paths, one thin and one sampled or two independently
+sampled, and cut at distance $H=4b$ from either end. As in
+Section~\ref{sec:ends}, let $F_-,F_+$ be the end connectors around
+the cuts, reflected if needed so both are regarded as past
+observables, with the same endpoints at the cut. Write
+$n=a-2H$, and $z,z'$ for the two transverse offsets. All transverse
+steps at either end occur at distance at least $2b$ from the cut
+for large $a$. The thin path has offset zero. Call a pair good
+if $|z-z'|_\infty\ge 20R$. The exceptional fraction is at most
+$C R^2/b^2\le C/R$.
+
+For clarity, use the real Hilbert space of past connectors built
+from the positive reflection form in \eqref{eq:slab}, factoring
+out zero vectors and completing. In this paragraph the inner product
+and norm refer to this space. Translation one step into the past
+with the two additional transports on the two lines induces a
+self-adjoint contraction $T$. Symmetry holds by translation
+invariance. To verify contraction directly, the squared reflection
+norms of successive translates of any past vector are log convex
+by symmetry and Cauchy--Schwarz and are bounded by its ordinary
+field $L^2$ norm squared. They are therefore nonincreasing, including
+when the initial norm vanishes. This also shows that translation
+descends to the quotient. On an equal-time connector $g$ one has
+$(g,T^k g)=C_g(k)$ and its norm is the ordinary one.
+For fixed path choices the original mean scalar product is
+$(F_-,T^n F_+)$.
+
+For each good pair construct a trial connector $g$ from $z$ to $z'$
+on the cut. The three axes in this slice include the direction
+normal to the original rectangle's spatial slice. Use inner
+paths of radius $R$ at both sites, independent uniform points in
+cubes of side $R$ based at those sites, and the usual exit
+connections. From those points grow dyadic arms to cubes of side
+$b$, using independent bits at the two ends in all three coordinates.
+Join the final sites by a sorted path. Average over these choices.
+The final sites are independent and uniform in the two cubes.
+Hence the last joining part, of length $O(b)$, has traffic at most
+$C/b^2$ on each edge. All remaining parts have the same traffic
+bounds as before. Edge multiplicity is bounded, since there are
+only a bounded number of coordinatewise monotone pieces. Thus
+the outer squared traffic is $O(1/R)$ and the common-edge second
+moment is $O(R+b/R)$. Applying \eqref{eq:largecap} and
+\eqref{eq:generaltrial} in this orientation gives
+\begin{equation}\label{eq:gtrial}
+ \mathrm{supp}\,\mu_g\subset[0,\Lambda_R],\quad
+ \mathcal E(g)\le E_0\|g\|^2+C/(\beta R),\quad
+ \|g\|^2=1+O(b/\beta).
+\end{equation}
+Here $\mu_g$ is the spectral measure of $g$. Its support statement
+follows from the equal-time one because the moments agree and
+determine a finite measure on $[-1,1]$. The norm estimate
+also follows by sorting two independent trial paths
+using \eqref{eq:sortpoly}. The first two estimates imply
+\begin{equation}\label{eq:gloss}
+ \big|(g,T^n g)-\Lambda_R^n\|g\|^2\big|
+       +\|(T^n-\Lambda_R^n)g\|^2\le C R/\beta
+\end{equation}
+by $1-u^n\le n(1-u)$ on $[0,1]$ and $n\le a\le C R^2$.
+No support estimate for a general past vector is required.
+
+\subsection{Reflecting the polygons at the cuts}
+
+Write $G_*$ for a sampled path in $g$, and
+$Q_g=\E_{G_*} Q(G_*)$. For each fixed good pair and either $F$
+equal to $F_-$ or $F_+$ we have
+\begin{align}
+ \|g\|^2 &=1-\kappa Q_g/\beta+O(R/\beta),\nonumber\\
+ \|F\|^2 &=1-\kappa Q(F)/\beta+O_{\rm av}(R/\beta),\nonumber\\
+ (F,g)&=1-\kappa\big(Q(F)+Q_g\big)/(2\beta)
+                                  +O_{\rm av}(R/\beta).
+                                                   \label{eq:rootgram}
+\end{align}
+The notation $O_{\rm av}$ means expected absolute error at
+most the stated order over the original paths, restricted to
+good pairs. The estimates can also be made conditional on fixed
+offsets since all inner choices are independent of the offsets,
+and all other sorting bounds are uniform.
+
+We justify each use of Proposition~\ref{prop:poly}. All the loops
+in \eqref{eq:rootgram} consist of a bounded number of pieces
+qualifying there. In particular the short inner paths obey the
+requirements by Lemma~\ref{lem:routes} and its proof. The extra
+straight parts reaching a cut have length at most $C b$.
+The two equal-time paths in the first line form a closed loop,
+and the last line closes $F$ with the reverse of $G_*$.
+For any fixed path $P$ of bounded level multiplicity we have
+\begin{equation}\label{eq:crossg}
+           \E_{G_*}|Q(j(P),j(G_*))|\le C R.
+\end{equation}
+Indeed the inner parts and exit connections of $G_*$ have length
+$O(R)$ and $G$ is bounded. At a dyadic move of scale $l$ the
+coordinate level lies in a fixed interval of length $O(l)$.
+The other two coordinates in the cut slice have joint atom masses
+at most $C/l^2$ and range $O(l)$, without conditioning on any
+event that the move traverses the level. The sum against the
+transverse Green function for a fixed edge is at most $C/l$,
+since in a two-dimensional square of side $O(l)$ the sum of
+$(1+|u-v|)^{-1}$ is $O(l)$ uniformly in $v$ even allowing an
+extra normal coordinate. There are $O(l)$ levels and the
+multiplicity of $P$ is bounded. The same proof applies to the
+final sorted join at scale $b$ by independence of the two cubes.
+This gives \eqref{eq:crossg}, including the case of a second
+independent path after conditioning on it. Finally, in the reflection
+norm of $F$ the two copies have equal quadratic form by lattice
+symmetry. Their mutual pairing in \eqref{eq:wire} is $O(1)$:
+normal runs have disjoint levels, and runs parallel to the cut
+are at distance at least $4b$ from their reflections.
+This proves all of \eqref{eq:rootgram}.
+
+Put $c_F=(F,g)/\|g\|^2$ and $D_F=F-c_F g$. Since all three
+quadratic forms in \eqref{eq:rootgram} are $O(b)$, the errors from
+products of first-order terms are $O(b^2/\beta^2)=O(R/\beta)$.
+Remaining errors can be multiplied by bounded factors, by the
+uniform lower bound on $\|g\|$ and the contraction of reflection
+norm relative to ordinary norm. We obtain
+\[
+        \E_{\rm paths}\big[\id_{\rm good}\|D_F\|^2\big]\le C R/\beta .
+\]
+Expand $(F_-,T^n F_+)$ in the two projections and differences.
+The term with two differences is $O_{\rm av}(R/\beta)$ by
+contraction. In each mixed term use $D_F\perp g$ to replace
+$T^n g$ by $(T^n-\Lambda_R^n)g$ and apply \eqref{eq:gloss}.
+In the remaining term use both \eqref{eq:rootgram} and
+\eqref{eq:gloss}. The two contributions of $Q_g$ cancel, giving
+on good pairs
+\begin{equation}\label{eq:rootproject}
+ (F_-,T^n F_+)=e^{-E_0 n}
+     \left(1-\frac{\kappa}{2\beta}\big(Q(F_-)+Q(F_+)\big)\right)
+         +O_{\rm av}(R/\beta).
+\end{equation}
+Here $|\Lambda_R^n-e^{-E_0 n}|\le C n/(\beta R)$.
+On exceptional pairs the absolute difference from this formula
+has conditional expectation at most $C a/\beta$ by sorting the
+entire two-path loop as in \eqref{eq:angle}, uniformly in their
+outer choices and averaging the inner paths. Their fraction
+is $O(1/R)$, so \eqref{eq:rootproject} holds in the same averaged
+sense over all pairs.
+
+\subsection{Removal of the common arm factor}
+
+Return to the original equal-time space. Let $P_\pm$ denote the
+two pieces of a single path from the original endpoints to the
+respective cuts. The two thin pieces each have $Q=H G_0$.
+For one trial path put
+\[
+     D=\E_{\rm paths}\big[Q(P_-)+Q(P_+)\big],
+       \qquad \delta=\frac{\kappa}{2\beta}(D-2H G_0).
+\]
+For either of the pairings $(q,h),(h,h)$, the two pieces at a
+given end are independent or one is fixed thin. The cross term
+in $Q(F_\pm)$ has expected absolute value at most $C R$.
+This follows by the argument of \eqref{eq:crossg} for the trial
+piece: the last longitudinal part has length $O(b)$ and its two
+transverse offsets are uniform in a square of side $b$.
+The original inner and dyadic pieces have the same bounds.
+Consequently the expected sum $Q(F_-)+Q(F_+)$ is
+$D+2H G_0+O(R)$ for $(q,h)$ and $2D+O(R)$ for $(h,h)$.
+Using $e^{-E_0 n}=p(1+2H E_0)+O(R/\beta)$ in
+\eqref{eq:rootproject} proves \eqref{eq:match}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:root}]
+Use $\widetilde h=(1+\delta)h$. We now have
+\[
+ (q,\widetilde h),\ \|\widetilde h\|^2=p+O(R/\beta),\qquad
+ \|q-\widetilde h\|^2\le C a/\beta .
+\]
+The energy bound \eqref{eq:roottrial} still holds with a changed
+constant. For completeness, on putting $S_*=T_*/\Lambda_R$ in
+the original transverse transfer and $z=q-\widetilde h$, we have
+\[
+ 0\le(\widetilde h,(1-S_*^k)\widetilde h)\le C k/(\beta R)
+        \quad (0\le k\le2a).
+\]
+Here the spectral upper bound applies to all equal-time connectors
+used. The reverse estimate \eqref{eq:per-rev} at $k=R$ gives
+$(q,S_*^R q)\le p+C R/\beta$ since $a/R\le C R$.
+Moreover $|(z,\widetilde h)|\le C R/\beta$ and
+$|(z,(1-S_*^R)\widetilde h)|\le C\sqrt a/\beta$.
+Expansion gives $(z,S_*^R z)\le C R/\beta$.
+For $a\le t\le2a$,
+\[
+ |(z,(S_*^R-S_*^t)\widetilde h)|
+    \le \|S_*^R z\|\,\|(1-S_*^{t-R})\widetilde h\|\le C R/\beta .
+\]
+Retaining the nonnegative diagonal term for $z$ now yields
+$W(a,t)\ge e^{-E_0(a+t)}-C R/\beta$. The exponential is bounded
+below uniformly on this range. Taking the logarithm and using
+\eqref{eq:per-rev} proves \eqref{eq:root} there. Bounded $a$
+and the extension to $t\ge2a$ follow as at the end of
+Section~\ref{sec:perimeter}.
+\end{proof}
+
+
 \section{A restriction on physical scaling and subtraction}\label{sec:slow}
+
+\begin{corollary}[A bound at every rectangle size]\label{cor:all}
+Uniformly for all sufficiently large $\beta$ and $a,t\ge\beta$
+in every periodic limit,
+\begin{equation}\label{eq:big}
+  -C\frac{a+t}{\beta^{3/2}}
+    \ \le\ A(a,t)-E_0(a+t)\
+    \le C\frac{at}{\beta^{5/2}} .
+\end{equation}
+\end{corollary}
+\begin{proof}
+Put $m=\lfloor\beta/2\rfloor$. Theorem~\ref{thm:root} at $m,2m$
+gives
+\[
+   |A(m,m)-2E_0 m|+|A(2m,2m)-4E_0 m|
+                   \le C/\sqrt\beta .
+\]
+By \eqref{eq:diplo}, at every width at least $m$ the two static
+slopes are at least $H=E_0-C\beta^{-3/2}$. Define on nonnegative
+integer offsets
+\[
+           B(i,k)=A(m+i,m+k)-A(m,m)-H(i+k).
+\]
+This is separately concave, nondecreasing in each variable and
+nonnegative. We have $B(m,m)\le C/\sqrt\beta$. Two chord
+inequalities yield $0\le B(i,k)\le (ik/m^2)B(m,m)$ for $i,k\ge m$.
+Apply this at $(a-m,t-m)$ to get \eqref{eq:big}.
+\end{proof}
 
 \begin{corollary}[A range with no positive renormalized area rate]\label{cor:slow}
 Take arbitrary periodic limits at $\beta_j\to\infty$. Suppose the
 number $p_j\to\infty$ of lattice spacings per fixed physical unit
-satisfies $p_j=o(\beta_j^{7/6})$. Then on every compact subset
+satisfies $p_j=o(\beta_j^{5/4})$. Then on every compact subset
 of strictly positive physical side lengths $u,v$, uniformly over
 integer $n,t$ with $(n/p_j,t/p_j)$ in the subset,
 \begin{equation}\label{eq:affine}
@@ -1983,39 +2564,15 @@ $d_j n+e_j t+c_j$, every finite limiting cost defined on an open
 quadrant under arbitrary rounding is affine there and has zero
 joint area coefficient. Existence of a positive finite coefficient
 on a full trajectory of this kind therefore requires
-$\liminf_j p_j/\beta_j^{7/6}>0$.
+$\liminf_j p_j/\beta_j^{5/4}>0$.
 \end{corollary}
 
 \begin{proof}
-Take $m=\lfloor\min(\delta p_j,\beta_j)\rfloor$ with fixed
-$\delta>0$ so small that all the sides of interest are at least $2m$.
-Temporarily suppress $j$. Theorem~\ref{thm:perimeter} at $m,2m$
-gives
-\[
-   |A(m,m)-2E_0 m|+|A(2m,2m)-4E_0 m|
-                   \le C m^{2/3}/\beta .
-\]
-By \eqref{eq:diplo}, at every width at least $m$ the two static
-slopes are at least $H=E_0-C(\beta^{-3/2}+1/(\beta m))$.
-Define on nonnegative integer offsets
-\[
-           B(i,k)=A(m+i,m+k)-A(m,m)-H(i+k).
-\]
-This is separately concave, nondecreasing in each variable and
-nonnegative. We have $B(m,m)\le C m^{2/3}/\beta$ since $m\le\beta$.
-Two chord inequalities yield
-$0\le B(i,k)\le (ik/m^2)B(m,m)$ for $i,k\ge m$.
-Consequently for the prescribed compact set
-\[
-  |A(n,t)-E_0(n+t)|\le C\left(
-        \frac{p_j^2}{\beta m^{4/3}}+
-        \frac{p_j}{\beta^{3/2}}+\frac{p_j}{\beta m}
-        \right).
-\]
-If $m$ is set by $\delta p_j$, the first term is
-$O(p_j^{2/3}/\beta)$ with $p_j=O(\beta)$.
-If $m$ is set by $\beta$, it is $O(p_j^2/\beta^{7/3})=o(1)$.
-The other terms vanish in both cases. This proves \eqref{eq:affine}.
+If the shorter side is at most $\beta_j$, use \eqref{eq:root}
+and bounded aspect ratio to bound the error by $C/\sqrt{\beta_j}$.
+Otherwise use \eqref{eq:big} to bound it by
+$C(p_j/\beta_j^{3/2}+p_j^2/\beta_j^{5/2})=o(1)$. This proves
+\eqref{eq:affine}.
 
 For the last assertion take three noncollinear physical points
 in the open quadrant and any integer approximations to them.
@@ -2048,7 +2605,7 @@ are positive Laplace mixtures and the remaining exponential has
 nonnegative energy. Both kernels satisfy \eqref{eq:per} and the
 straight-connector conclusions \eqref{eq:stat}, \eqref{eq:diplo},
 \eqref{eq:dipup} and \eqref{eq:force} at the stated precision. They obey
-\eqref{eq:permain} as well by $g_a\le C/a$ for $a\ge1$.
+\eqref{eq:permain}, \eqref{eq:root} and \eqref{eq:big} by $g_a\le C/a$ for $a\ge1$.
 Their potentials are $E_a+\delta a$ and their area coefficients are
 $\delta$. These are tests of the estimates, not examples of Wilson
 measures.
