@@ -1,5 +1,6 @@
 module
 
+import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
@@ -454,8 +455,9 @@ theorem algebraicIndependent_cm_shortIntegral_periods_and_regulator_proof
       hkum_cm_mod τ₀ (fun m ↦ (hfix m).2) (fun m a ha ↦ (hfix_ne0 m a ha).2) s σ n
     dsimp -zeta only [Δ_heis, Δ_base, cmNormZ]
     rw [map_sub, map_mul, map_mul, hu1, hv1, hu0, hv0,
-      mat2_symp_det_mulVec,
-      cmMat_det_of_trace_det (cmTrace isJ0) (hJ_tr_det n).1 (hJ_tr_det n).2,
+      TruthMines.Core.LinearAlgebra.QuadraticCentralizer.det_mulVec_pair,
+      TruthMines.Core.LinearAlgebra.QuadraticCentralizer.det_smul_one_add_smul_of_trace_det
+        (hJ_tr_det n).1 (hJ_tr_det n).2, one_mul,
       map_mul, map_sub, map_mul, map_mul]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_intCast]
     push_cast
