@@ -1,0 +1,652 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Optical energy without angular metric derivatives},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Optical energy without\\[3pt] angular metric derivatives\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A null divergence current, tilted time cuts and a fourth-power estimate\par}
+\bigskip
+
+\noindent
+Finite optical energy along almost every ray does not by itself
+imply finite energy on a patch. We prove the latter under a
+positive lower bound on just the incoming null speed in an attachment.
+Both speeds and the angular tilt may be unbounded above.
+The metric on the added side is required to be continuous and
+locally in $W^{1,2}$, without symmetry or field equations.
+The initial estimates on the incoming direction and flux do
+not use the lower bound.
+
+\section{The problem}
+
+Use the source box and notation of \emph{An unweighted optical
+test on almost every ray} \cite{R}, repeating them here.
+On $I\times(-d,0)\times D$ with $D\subset\R^2$ write
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^j du),\qquad
+ L=a^{-1}\partial_v,\quad N=\partial_u+b^i e_i,\quad e_i=\partial_i .
+\]
+Assume a smooth vacuum metric, with $L,N$ future directed, and
+continuous coefficients up to $v=0$ with $a,\gamma$ positive.
+Locally up to this face require
+\begin{equation}\label{reg}
+ |K|+|Na|+|\partial_v b|+|\partial_x b|\le C,\quad
+ K=\tfrac12(\partial_u+\calL_b)\gamma,\qquad
+ H=\tfrac1{2a}\partial_v\gamma .
+\end{equation}
+All angular norms are for $\gamma$. Set
+\[
+  \kappa=\tr K,\quad\theta=\tr H,\quad
+  \sigma=\sqrt{\det\gamma},\quad
+  V=\gamma(\partial_v b,\cdot)/a,
+\]
+\[
+  \nu=\tfrac12(V+d_x\log a),\quad
+  \zeta=\tfrac12(V-d_x\log a).
+\]
+
+Let $Y$ be a smooth open isometric embedding into a Lorentzian
+manifold with metric $G$ of class $\W$. Assume a smooth crossing
+timelike in the target also at its endpoint and with lift tending
+to an interior face label. As in \cite{R}, by geometric attachment
+\cite{A} a smaller closed half-box attaches continuously and
+injectively to a compact temporal chart. We can equivalently
+start with this last property on an attached box. Work near
+its central face point. Use target time $t$ with uniformly timelike
+coordinate vector and time form on the chart. Define
+\[
+       h=Nt,\quad k=Lt,\quad w=d_x t,\quad
+       m=-G^{-1}(dt,dt),\quad g_*=1+|\partial G|\circ Y.
+\]
+Thus $h,k>0$, $m\asymp1$, $2hk=m+|w|^2$.
+Use $g_*$ interchangeably in either system of coordinates.
+The four-volume densities are bounded above and below, so
+$g_*\in L^2$ in either system.
+
+\begin{thm}\label{thm}
+Suppose that locally on this attached box the incoming speed obeys
+\begin{equation}\label{speed}
+                          0<c\le h .
+\end{equation}
+Then on a smaller open label neighbourhood $U$ and for some $v_*<0$,
+\begin{equation}\label{out}
+ \int_U\int_{v_*}^0 ( |H|^2+(k/h)^2+|w/h|^4 )\,dv\,du\,dx<\infty .
+\end{equation}
+Consequently divergent total optical energy in every smaller
+box precludes any such attachment, even if the individual ray
+energies are finite almost everywhere.
+\end{thm}
+Condition \eqref{speed} is invariant up to constants under
+changing to another uniformly temporal chart on this compact part.
+It is equivalent to a uniform positive lower bound on the
+Euclidean size of the image of $N$. It requires no upper bound
+on either speed or the full differential.
+Neither the angular metric nor the lapse is assumed to have
+bounded angular derivatives. There is no estimate assumed on
+$\partial_v a$. We will need a trace argument specifically to
+avoid differentiating $a$ transversely.
+
+\section{A null direction of Sobolev regularity}
+
+We first drop \eqref{speed}. We use the estimates established
+in \cite[Section 2]{R} from \eqref{reg} and attachment:
+\begin{equation}\label{basic}
+ \nu,\zeta,h,1/h\in L^2,\qquad \int hk+\int k/h<\infty.
+\end{equation}
+We also use the equations proved there and in \cite{C},
+\begin{align}
+ \partial_v\theta&=-a|H|^2,                                       \label{ray}\\
+ N\theta+(\kappa+N\log a)\theta
+   &=-\mathcal K-\Div_\gamma\zeta+|\zeta|^2 ,                      \label{cross}
+\end{align}
+where $\mathcal K$ is the Gauss curvature of the $u,v$ sections.
+In particular $\theta$ is bounded above from an interior slice.
+
+In the target use the following two null directions and timelike
+field, writing source vectors also for their images:
+\[
+ T=-\nabla t,\qquad n=N/h,\qquad Z=T-(m/2)n,\qquad
+ g(n,Z)=-1 .
+\]
+The fields are uniformly bounded in target components. Put
+$P_i=-w_i/h$, so $|P|^2\le 2k/h$.
+At the sections of constant $t,v$ use
+\[
+  F_i=e_i+P_i N,\qquad
+  Z=h\big(L+P^\sharp+\tfrac12|P|^2 N\big).
+\]
+Indeed $dt(F_i)=dv(F_i)=0$ and $g(F_i,F_j)=\gamma_{ij}$.
+These fields are uniformly bounded in target components since
+they lie in the uniformly spacelike $t$ levels. In particular the
+frame $(n,Z,F_1,F_2)$ and its inverse are bounded in the target.
+Write
+$\chi^Z_{ij}=g(\nabla_{F_i}Z,F_j)$, $\tau=\tr\chi^Z$.
+
+\begin{lem}\label{flow}
+Without \eqref{speed}, both $n$ and $Z$ have square-integrable
+first derivatives in the attached target region up to the face.
+In particular, the current
+\begin{equation}\label{cur}
+      J= Z\,\operatorname{div}_g Z-\nabla_Z Z,\qquad
+      \operatorname{div}_g J=(\operatorname{div}_g Z)^2-
+              (\nabla_\mu Z^\nu)(\nabla_\nu Z^\mu)
+\end{equation}
+has $L^2$ components and integrable divergence there. Its
+$v$ flux satisfies $dv(J)=(h/a)\tau$.
+\end{lem}
+\begin{proof}
+The connection formulas needed are
+\[
+  \nabla_i N=K_i{}^j e_j-\zeta_iN,\qquad
+  \nabla_L N=\nu^\sharp,\qquad \nabla_N N=(N\log a)N .
+\]
+The components of $\nabla n$ along $F_j$, on the input directions
+$n,F_i,Z$, are respectively
+\[
+            0,\qquad K_{ij}/h,\qquad \nu_j+P^i K_{ij}.
+\]
+The pairing with $n$ vanishes and the pairing with $T$ costs
+$O(g_*)$ because $g(n,T)=-1$. This proves the assertion for
+$n$ by \eqref{basic}, and that for $Z$ follows by its definition.
+In particular
+\begin{equation}\label{Z}
+             |\chi^Z|\le C(g_*+1/h).
+\end{equation}
+The divergence follows by commuting covariant derivatives in
+the smooth vacuum interior. In the null frame
+$\operatorname{div}Z=\tau-g(n,\nabla_Z Z)$, and
+$dv=-(h/a)n^\flat$, giving the flux.
+\end{proof}
+
+\section{Geometry on two kinds of section}
+
+From here assume \eqref{speed} unless indicated. For the moment
+all formulas are in the open region. Use angular labels $y$
+transported by $N$ from a fixed inner $u$ level at each $v$,
+writing $x=\Phi(u,v,y)$. The maps in the angles are uniformly
+bi-Lipschitz, with $\partial_v\Phi$ bounded, by \eqref{reg}
+and the variation equations for the flow. At fixed $v$ we
+use either $u,y$ or $t,y$ as labels, since $dt/du=h$ at
+fixed $v,y$. We only need compactly supported tests.
+On the $t,v$ sections the $y$ coordinate frame is given by
+$\partial_y\Phi$ applied to the $F_i$. Use a hat for the
+geometry of these cuts, with $d\widehat A$ their area measure.
+Thus
+\begin{equation}\label{area}
+  d\widehat A\,dt=h\sigma\,dx\,du,\qquad
+       \widehat D u=P
+\end{equation}
+in the $F_i$ frame. Here $\widehat D u$ means the differential.
+Raise indices on $P$ with the section metric when needed.
+
+\begin{lem}[Angular equations]\label{ang}
+Let $A$ denote $a$ restricted to a $t,v$ cut, and set
+\[
+  \mathcal B=-H+\sym(P\otimes V)+\tfrac12|P|^2 K+\chi^Z/h
+\]
+in this frame. The exact formulas are
+\begin{align}
+ \widehat D^2 u
+    &=\mathcal B-\sym(P\otimes\widehat D\log A),                      \label{hes}\\
+ \widehat{\operatorname{div}}(A P^\sharp)
+    &= A(-\theta+P\cdot V+\kappa |P|^2/2+\tau/h),                    \label{div1}\\
+ \widehat{\operatorname{div}}(A^3|P|^2 P^\sharp)
+    &=A^3\big(|P|^2\tr\mathcal B+2\mathcal B(P,P)\big).              \label{div3}
+\end{align}
+Symmetrization includes $1/2$. Neither divergence has angular
+derivatives of the lapse or the metric on its right.
+\end{lem}
+\begin{proof}
+Since $L=-\nabla u$, the spacetime Hessian on pairs
+$(e_i,e_j)$, $(e_i,N)$ and $(N,N)$ gives $-H_{ij}$, $\zeta_i$ and $-N\log a$,
+respectively. The normal part of $\nabla_{F_i}F_j$ is
+$\chi^Z_{ij}n+(K_{ij}/h)Z$. Use $n u=1/h$,
+$Zu=h|P|^2/2$ and
+$2\zeta=V-\widehat D\log A+(N\log a)P$.
+This proves \eqref{hes}, in particular cancellation of
+$(N\log a) P\otimes P$. Trace to obtain \eqref{div1}.
+In the divergence of $|P|^2 P^\sharp$ the lapse gradient
+occurs three times with the same sign, giving \eqref{div3}.
+\end{proof}
+
+Write $r=1/h$. In transported labels, on the $t,v$ cuts,
+\begin{equation}\label{transport}
+ u_t=r,\quad \partial_t\widehat\gamma=2r\widehat K,\quad
+  A_t=rNa,\quad \partial_t P=d_y r .
+\end{equation}
+The last identity uses $P$ as a covector in $y$ coordinates.
+It follows simply from $P=d_y u$ there. Hat on $K$ denotes
+its pullback by the angular differential of $\Phi$.
+These identities are used to treat arbitrarily large $h$.
+In particular $d\widehat A\,dt$ need not be bounded above
+relative to $\sigma\,dx\,du$.
+
+\begin{lem}[Fourth power]\label{four}
+Work on a sufficiently short $u$ interval with left endpoint
+$u_c$. Take nonnegative cutoffs $p(u)$ nondecreasing, $q(t)$
+nonincreasing and $\eta(y)$, all at most one. Require that
+$\chi=pq\eta$ have support in the interior in $u,y$, and
+that $\eta$ have compact angular support. Then at each $v$
+\begin{equation}\label{fourth}
+   \int\chi^4 |P|^4\sigma\,du\,dx
+   \le C\int_{\supp\chi}(1+|H|^2+g_*^2+|\partial_y\eta|^4)
+                                              \sigma\,du\,dx .
+\end{equation}
+In the target, using component norms,
+\begin{equation}\label{dh}
+       |d r|\le C(1+g_*+|\zeta|+|P|^2).
+\end{equation}
+\end{lem}
+\begin{proof}
+Put $F=(u-u_c)p^4$, so $F'\ge p^4$ and $0\le F\le\delta p^4$
+for interval width $\delta$. In the next calculation use the
+measure $d\widehat A\,dt$ on $v$ fixed. Integrate \eqref{div3}
+against $r F q^4\eta^4$. After angular integration by parts
+the terms with a derivative on $r F$ are, up to a common sign,
+\[
+ \int A^3 q^4\eta^4
+  \big( r F' |P|^4+ F |P|^2 \widehat D r\cdot P\big).
+\]
+By \eqref{transport},
+\[
+  |P|^2 \widehat D r\cdot P=\tfrac14\partial_t |P|^4+O(r|P|^4).
+\]
+Integrating in $t$ gives the lower bound
+\[
+    \int A^3\eta^4 q^4 r\big(\tfrac34 F'-C F\big)|P|^4 .
+\]
+Indeed the derivative on $q^4$ gives a nonnegative term, and
+the derivatives of $A$ and the area density are $O(r)$ relative
+to those quantities. There is no end term by the support condition.
+Convert back using $r\,d\widehat A\,dt=\sigma\,du\,dx$.
+The angular cutoff term costs at most
+$C\delta\int(pq)^4\eta^3|\partial_y\eta||P|^3\sigma\,du\,dx$.
+By \eqref{Z} and the bound on $r$,
+$|\mathcal B|\le C(1+|H|+g_*+|P|^2)$.
+The right side of \eqref{div3} after testing therefore costs
+at most
+$C\delta\int\chi^4(1+|H|+g_*+|P|^2)|P|^2\sigma\,du\,dx$.
+Choose $\delta$ sufficiently small, absorb and apply Young's
+inequality. All smallness choices here depend on the given local
+bounds, independently of cutoff derivatives.
+
+For \eqref{dh}, differentiate $h=-g(T,N)$ in the bounded frame
+and multiply by $-h^{-2}$. On $n,F_i$ the bound follows directly from
+the connection formulas of Lemma~\ref{flow}. On $Z$ use
+\[
+   -g(T,\nabla_Z N)
+       =-h^2\big((\nu+\zeta)\cdot P
+                           +K(P,P)-\tfrac12(N\log a)|P|^2\big).
+\]
+The first coefficient is $V$, so no $|\zeta|\,|P|$ occurs.
+Differentiating $T$ costs $C r g_*$ after multiplication.
+\end{proof}
+
+\section{One-sided control on the last incoming hypersurface}
+
+We now specify the nested domains used for a local estimate.
+Use a short $u$ interval as in Lemma~\ref{four}, with a slightly
+smaller interval still containing the central point. In increasing
+order choose
+\[
+              u_c< u_-< u_*< u_+<u_b<u_d ,
+\]
+where $u_*$ is the central label, $u_d$ still inside the short
+interval. Upon shrinking the angular ball and taking $v_0<0$
+sufficiently near zero, choose two smooth nonincreasing cutoffs
+$q_0(t),q_1(t)$ in $[0,1]$ such that
+\begin{equation}\label{time}
+ \begin{split}
+ q_0=1\quad &\text{when }u\le u_+,\qquad
+ q_1=1\quad\text{on the support of }q_0,\\
+ q_1=0\quad &\text{on a neighbourhood of }u\ge u_b .
+ \end{split}
+\end{equation}
+Indeed the times at the two bounding levels are separated along
+the central generator. The lower speed bound and continuity on
+the attachment give the required uniform gap. Conditions like
+these below are on the chosen product. Take $D_s$ to be concentric
+open disks in the $y$ variables of radii $R_0(1+s)$, $0\le s\le1$,
+with $D_1$ compactly inside this ball. Put
+\[
+   u_s=u_- -\epsilon_0 s,\qquad u_1>u_c
+\]
+for fixed small $\epsilon_0>0$. These are lower \emph{levels},
+not coordinate derivatives. Write $C_s=[u_s,u_+]\times D_s$ and
+$E_s=[u_s,u_b]\times D_s$, in $u,y$ labels.
+For $v_0<z<0$ set
+\begin{equation}\label{M}
+   M_s(z)= 1+\int_{C_s,\,v=z}(-\theta)_+\sigma\,du\,dx .
+\end{equation}
+Every integral over a domain in $u,y$ uses the corresponding
+image in $u,x$ at the current $v$. Constants denoted $C_\Delta$
+for $0\le s<S\le1$ and $\Delta=S-s$ are bounded by
+$C\Delta^{-j}$ with constants $C,j$ independent of $s,S,z$.
+Only finitely many increases of $j$ are used.
+
+\begin{lem}\label{last}
+Uniformly in the terminal cut $v=z$ one has
+\begin{align}
+ \int_{E_s,\,v=z}(|\theta|+|\zeta|^2)\,\sigma\,du\,dx
+       &\le C_\Delta M_S(z),                                      \label{fixed}\\
+ \int_{v_0}^z\int_{E_s} |H|^2\sigma\,du\,dx\,dv
+       &\le C_\Delta M_S(z).                                      \label{bulk}
+\end{align}
+\end{lem}
+
+\begin{proof}
+For \eqref{fixed} we construct cutoffs in the transported angles
+at fixed $v=z$. Cover $D_s$ by $O(\Delta^{-2})$ disks of radius
+$\ell/4$ where $\ell$ is a fixed small multiple of $R_0\Delta$.
+The corresponding concentric disks of radius $\ell$ lie in $D_S$.
+For each such disk we need a cutoff $\phi(u,y)$ supported inside
+the larger disk, one on the smaller disk, with
+\begin{equation}\label{phi}
+   -C\le N\phi\le0,\qquad
+   \int |D_x\phi|_\gamma^2\dd A_\gamma+
+         \left|\int\mathcal K\phi^2\dd A_\gamma\right|\le C.
+\end{equation}
+All bounds are uniform in the centre and scale. The sign in this
+construction prevents an uncontrolled cost later in $u$.
+
+Here are the details of the modification of the isothermal test
+in \cite[Section 6]{C}. In transported coordinates the metric
+matrix is uniformly close to the identity after one fixed
+linear normalization and shrinking. This follows by continuity
+of $\gamma$ and the short flow estimate on $\partial_y\Phi$.
+Its $u$ derivative is the pullback of $2K$, uniformly bounded.
+On the unit disk in rescaled variables, after removing the
+constant scale factor $\ell^2$, the same bounds hold.
+For the Beltrami coefficient $\mu$ of this normalized metric,
+cut off smoothly inside the disk and unchanged on the three-quarter
+disk, $\|\mu\|_\infty$ is small and
+$\|\partial_u\mu\|_\infty\le C$. Write the principal solution as
+$\Psi(\xi)=\xi+\mathcal C f$, with $f=\mu(1+\mathfrak B f)$,
+using the Cauchy transform and the Beurling transform.
+The classical planar measurable Riemann mapping theorem and
+$L^4$ bound for $\mathfrak B$ give
+\[
+ \|\Psi-\Id\|_\infty\ll1,\quad
+ \|\partial_u\Psi\|_\infty+\|D\Psi\|_{L^4(\text{disk})}\le C.
+\]
+Indeed invert by a Neumann series on $L^4$, differentiate once
+in $u$, and use that the Cauchy kernel is locally in $L^{4/3}$.
+These are smooth diffeomorphisms at the fixed interior levels.
+
+Choose $\phi$ to be a nonincreasing smooth transition applied
+to $|\Psi|+C_0(u-u_c)$ with $C_0$ larger than the preceding
+bound on $\partial_u\Psi$. Take a fixed plateau through $1/3$
+and vanish by $1/2$. Choose the $u$ interval sufficiently short
+before fixing all nested domains. Then the asserted supports,
+plateau and derivative signs hold. In the isothermal plane the
+normalized conformal log factor $\omega$ has uniformly bounded
+$L^1$ on the half disk, since
+\[
+ \int |\omega|\le C\int_{|\xi|\le 3/4}
+       J_\Psi(1+|\log J_\Psi|)\dd\xi\le C
+\]
+by the Jacobian formula. The angular Dirichlet integral is conformally
+invariant, and the curvature integral equals the integral of
+$-\omega$ against the flat Laplacian of the squared cutoff in that
+plane. This gives \eqref{phi}, including invariance under restoring
+the constant metric scale.
+
+Choose a nondecreasing cutoff rising between $u_S$ and $u_s$,
+then one up to $u_b$ and decreasing to zero before $u_d$,
+denoted by $p_0$. Its derivative has size at most $C_\Delta$.
+Use
+$\varphi=e^{-C_1 u}p_0\phi^2$
+in \eqref{cross}. With $F=C_2-\theta\ge1$ by \eqref{ray}
+and $C_1>1+\sup|N\log a|$, integration by parts using
+$\partial_u\sigma+\partial_i(b^i\sigma)=\kappa\sigma$
+gives
+\[
+ \int \varphi|\zeta|^2
+  =\int F(N\varphi-\varphi N\log a)
+   +\int C_2\varphi(\kappa+N\log a)
+   +\int\varphi\mathcal K-\int D_x\varphi\cdot\zeta
+\]
+in measure $\sigma\,du\,dx$. Move the negative multiple of
+$\varphi F$ to the left. The only positive part from the cutoffs
+in the first term is over $C_S$. The two angular terms cost a
+constant and at most half of the torsion integral by
+\eqref{phi}. Sum over the disks to obtain \eqref{fixed}.
+The isothermal construction can use a common short interval
+since its $C_0$ is fixed by uniform bounds before the scale
+of any disk is chosen.
+
+For \eqref{bulk} take an intermediate domain between $E_s,E_S$
+and use cutoffs in $u,y$ equal to one on $E_s$, with angular
+derivative $O(\Delta^{-1})$. At the common upper level $u_b$
+one may simply use the fixed interval ending there, since only
+$v$ integration by parts is needed. In $u,x$ the $v$ derivative
+of the angular cutoff costs $O(\Delta^{-1})$ by the transport
+bounds. Now integrate \eqref{ray} with coordinate measure $du\,dx$
+and these cutoffs, using bounded upper and lower area densities.
+The terminal term is covered by \eqref{fixed} on the intermediate
+domain. The cost of differentiating the cutoff is bounded because
+$\int_{v_0}^0|\theta|\,dv$ is uniformly bounded on each fixed
+$u,x$ ray, by the upper bound on $\theta$, positivity of $a$
+and $\partial_v\log\sigma=a\theta$.
+\end{proof}
+
+\section{Testing the current without a transverse lapse derivative}
+
+For $s<S$ as above take $p(u)$ nondecreasing from zero to one
+between $u_{s+\Delta/4}$ and $u_s$. Take $\eta(y)$ equal to one
+on $D_s$ and supported in $D_{s+\Delta/4}$, and
+$\omega_0=e^{C_3 u}p q_0\eta^2$, with cutoffs in $[0,1]$
+and derivatives of $p,\eta$ bounded by $C_\Delta$.
+Here $C_3$ will be fixed and independent of the nested domains.
+We claim
+\begin{equation}\label{fluxbound}
+  \left|\int_{v=z}\omega_0\frac{a}{h}\tau\,d\widehat A\,dt\right|
+                 \le C_\Delta\big(1+\sqrt{M_S(z)}\big).
+\end{equation}
+
+First, on the spacetime support of $\omega_0$ in $v_0\le v\le z$
+we have
+\begin{equation}\label{Pbulk}
+   \int (|P|^4+|d r|^2)\,d\vol_g\le C_\Delta M_S(z)
+\end{equation}
+with the second norm in target coordinates. Indeed apply
+Lemma~\ref{four} with cutoffs one on this support, using $q_1$
+and an earlier rise of $p$ with a slightly larger disk for $\eta$,
+all inside $E_{s+\Delta/2}$. Use Lemma~\ref{last} and
+\eqref{basic}. The estimate is valid also on a neighbourhood
+of this support within the slab.
+
+The factor $a$ in \eqref{fluxbound} needs a suitable continuation
+from the last cut. Directly using $a$ in the entire slab would
+differentiate it in $v$. Instead take the terminal value
+$a(u,z,\Phi(u,z,y))$, times a cutoff in $y$ equal to one on
+$D_{s+\Delta/3}$ and supported in $D_{s+\Delta/2}$, continued by
+zero to $\R^2$. Call this $f(u,y)$. Only levels
+$u_{s+\Delta/2}\le u\le u_b$ matter. The bounds on $\partial_y\Phi$,
+$Na$, the identity $d_x\log a=V-2\zeta$ and \eqref{fixed} give
+\begin{equation}\label{lasttrace}
+  \|f\|_\infty+\|\partial_u f\|_\infty\le C,\qquad
+                \int |D_y f|^2\,du\,dy\le C_\Delta M_S(z).
+\end{equation}
+Put
+\[
+             A_e(u,v,y)=e^{(z-v)\Delta_y}f(u,y)
+\]
+with the Euclidean heat operator in the transported angles.
+It is uniformly bounded together with its $u$ derivative,
+and
+\begin{equation}\label{heat}
+  \int_{v_0}^z\int
+     (|\partial_v A_e|^2+|D_y^2 A_e|^2+|D_y A_e|^4)\,du\,dy\,dv
+                \le C_\Delta M_S(z).
+\end{equation}
+For the first two terms use the heat energy of the gradient
+(or the Fourier transform). For the last one use
+$\int |D f_1|^4\le C\|f_1\|_\infty^2\int |D^2 f_1|^2$ on
+the plane, by integration by parts against $f_1$ and
+Cauchy--Schwarz, on each positive heat-time section.
+The extension is smooth through the last cut from below.
+
+In the bounded target frame we have the estimates
+\[
+  r|dv|\le C,\qquad r|du|\le C(1+|P|^2),\qquad
+                              r|dy|\le C(1+|P|).
+\]
+Indeed $dv=-h n^\flat/a$, $u$ has derivatives $r,P_i,h|P|^2/2$
+in that frame, and $y$ is annihilated by $N$ and has bounded
+derivatives in $e_i,\partial_v$ of the original box.
+Consequently, in target component norms,
+\[
+ r|d A_e|
+ \le C\big(|\partial_v A_e|+(1+|P|^2)|\partial_u A_e|
+                             +(1+|P|)|D_y A_e|\big).
+\]
+All derivatives on the right are in $u,v,y$. For the product
+in the last term it is important that both factors are in
+$L^4$ with their fourth powers bounded as in \eqref{heat},
+\eqref{Pbulk}. This is the reason for the heat extension.
+
+Use $\psi=\omega_0 r A_e$ as multiplier for \eqref{cur} on
+$v_0\le v\le z$. We have
+\[
+  \|\psi\|_\infty\le C,\qquad
+          \int |d\psi|^2\,d\vol_g\le C_\Delta M_S(z).
+\]
+For terms differentiating $\omega_0$ use the same bounds for
+$r|du|,r|dy|$ and the boundedness of $r\,dt$.
+All lateral boundary terms vanish. The flux at $v_0$
+is bounded because that slice is interior and the multiplier
+is bounded. The divergence and derivative terms cost, respectively,
+$C\|\operatorname{div} J\|_1$ and
+$C_\Delta \|J\|_2\sqrt{M_S(z)}$, with the current norms bounded
+independently of $z$ by Lemma~\ref{flow}.
+Since $d\vol_g=a\sigma\,du\,dx\,dv$ and $dv(J)=h\tau/a$,
+the terminal flux is exactly the integral in \eqref{fluxbound}
+by \eqref{area}. This proves the claim.
+
+\section{Closing the estimate}
+
+Integrate \eqref{div1} on $v=z$ against $\omega_0$ in
+$d\widehat A\,dt$. Use angular integration by parts to obtain
+\begin{align*}
+ \int\omega_0\,a\theta
+   &=\int\omega_0(a/h)\tau
+     +\int\omega_0 a\big(P\cdot V+\kappa |P|^2/2\big)
+     +\int a\widehat D\omega_0\cdot P.
+\end{align*}
+The last term includes $C_3\int a\omega_0|P|^2$ and the
+nonnegative term with $p'$. The $q_0$ derivative is zero on
+the cuts. Choose $C_3$ larger than $2+\|\kappa\|_\infty$.
+Use the square of $\eta$ and Young's inequality for the angular
+cutoff derivative and the term with $V$. The cost is at most
+$C_\Delta$ since the total $d\widehat A\,dt$ measure is bounded.
+Indeed the area density in transported labels is bounded and
+the time range is bounded. Thus
+\begin{equation}\label{end}
+    \int\omega_0 a\theta\,d\widehat A\,dt
+       \ge - C_\Delta\big(1+\sqrt{M_S(z)}\big)
+                    + c\int \omega_0 |P|^2\,d\widehat A\,dt .
+\end{equation}
+Since $\theta$ is bounded above and $\omega_0$ is bounded
+below on $C_s$, \eqref{area} and the lower bound on $h$ yield
+\[
+                      M_s(z)\le C_\Delta\sqrt{M_S(z)} .
+\]
+In particular the terminal estimate uses the lower speed bound
+only, even though the testing measure includes $h$.
+
+For $s_j=1-2^{-j}$, take logarithms and iterate.
+The accumulated constants are bounded by
+$C\sum_{j\ge0}(1+j)2^{-j}$, and $2^{-j}\log M_{s_j}(z)$
+tends to zero at fixed $z$ by smoothness on the compact
+interior slice. This proves $M_0(z)\le C$ uniformly. Starting
+at any fixed $s<1$ gives the same conclusion with a constant
+depending on $s$. Apply \eqref{bulk} and \eqref{Pbulk} on
+smaller regions, using $k/h=(m r^2+|P|^2)/2$. The transported
+region contains an ordinary smaller product about the central
+label for all sufficiently late $v$ by continuity and the
+uniform flow bounds. Monotone convergence proves
+Theorem~\ref{thm}.
+
+\medskip
+In this proof lower bounds for the two optical speeds play
+different roles. A lower bound for $k$ would not control
+$r=1/h$. A uniform positive lower bound for $h$ is an extra geometric
+hypothesis and cannot be inferred merely from pointwise strict
+positivity on each interior cut. The general question without
+that bound remains.
+
+\begin{thebibliography}{9}
+\bibitem{R} \emph{An unweighted optical test on almost every ray},
+companion draft, \texttt{rayenergy.tex}, Sections 1--2.
+\bibitem{C} \emph{A power gap at weak null exits},
+companion draft, \texttt{celestial.tex}, Section 6.
+\bibitem{A} Truth Mines,
+\href{https://github.com/tomato414941/truth-mines/pull/1762}{\#1762},
+geometric attachment statement.
+\end{thebibliography}
+\end{document}
