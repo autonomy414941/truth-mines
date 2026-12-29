@@ -1,0 +1,811 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Generic exclusion of late area on a single null front},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Generic exclusion of late area\\[3pt] on a single incoming null front\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Removing the observer, tilt and frequency hypotheses\par}
+\bigskip
+
+\newcommand{\sord}{\mathsf S}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cX}{\mathscr X}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\lie}{\mathcal L}
+\newcommand{\ang}{\mathbb S^2}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tht}{\vartheta}
+\newcommand{\Tt}{\mathcal T}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\mn}{\mathfrak m}
+\newcommand{\ddA}{\dd A}
+\newcommand{\ddV}{\dd V}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\sR}{\mathscr R}
+\newcommand{\bfG}{\mathfrak g}
+\newcommand{\sF}{\mathsf F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+
+\noindent
+We give a geometric exclusion for generic asymptotically
+flat vacuum data in four dimensions. Consider one incoming
+wave front from a large sphere, followed up to an exponentially
+small affine remainder, with tangential control in a logarithmic
+parameter. We show that its late part has vanishing projected
+volume near any weak future exit. In particular it cannot
+cover even a fixed fraction of an exit patch. The conclusion
+is local in the proposed extension. It does not require
+the construction of the late exterior of a black hole.
+
+In \cite{Launch} the test had three observational hypotheses.
+A family of regular observers had to meet the sheet with
+large frequency and controlled inclination. Here all three
+are dispensed with. We use the freedom to place an initial
+pulse slightly behind the leading sheet. We use the wave operator
+on a single time coordinate in the extension. An integration
+by parts in the null region controls the displacement on
+the short side, even for very small incoming speed. It
+permits passage to a
+slightly later sheet without losing projected volume.
+No trace of the weak connection on the original null sheet
+is estimated or assumed.
+
+\section{Statement and scope}
+
+Use the data space $\cX$ of \cite{Claim,Launch} for each
+fixed smooth three-manifold with finitely many designated
+asymptotically flat ends and compact core, with at least
+one end. The metric and second form are smooth complete
+vacuum data with Cartesian symbol decay of orders $1,2$
+respectively for the metric difference from the Euclidean
+metric and for the second form, with all derivatives.
+Use the topology of all the weighted smooth seminorms
+and local smooth convergence. Let $M$ be the maximal
+globally hyperbolic vacuum development with initial
+hypersurface $S$. A weak exit means a smooth future
+timelike exit in a continuous Lorentzian extension with
+metric in $W^{1,2}_{\rm loc}$. Only the original side is
+required to satisfy an equation.
+
+Work in an exit box with coordinates $(t,y)$ and first
+exit graph $t=f(y)$, as in \cite{Tidal}. The open strip
+just below the graph is in the image of $I^+(S)$ and
+escapes every compact subset of $M$ on approach to the
+graph. Both $\partial_t$ and $\dd t$ are strictly timelike.
+We can take the chart metric close to the Minkowski metric
+and $f$ Lipschitz with constant arbitrarily close to one
+by restricting to small normalized boxes. These properties
+follow at a smooth timelike exit by the causal diamond
+argument of \cite{Kerr}, see also \cite[Section 3]{Tidal}.
+Use smaller boxes throughout. Their closures may reach
+the graph but stay away from all other faces.
+
+\subsection{One front at a time}
+
+Fix one end. Let $R,L\to\infty$ with $\log R=o(L)$.
+Write $\sord$ for a bound of size $\exp(o(L))$, that is
+$C_\eta\exp(\eta L)$ for each $\eta>0$. Use this convention
+separately at each fixed derivative order. The front
+conditions are (F1)--(F2) of \cite{Launch}. We recall them.
+
+Take the inward null normals of the initial sphere $r=R$
+with affine velocity $k=|dr| n_S-\nabla^S r$ and affine
+parameter $\lambda=0$ initially. Use sphere coordinates
+$x$ on a disk of initial directions, with nested interior
+disks and reciprocal coordinate margins of class $\sord$.
+Use the parametrization
+\begin{equation}\label{param}
+  u_E=L^{-1}\log(1+R^{-1}),\quad
+  \lambda=s_*(x)\big(1-\exp(-L(u-u_E))\big),\quad u_E\le u\le1,
+\end{equation}
+where $s_*\asymp R$ with all fixed derivatives of class
+$\sord$. Assume the following.
+\begin{enumerate}
+\item[(F1)] This portion is a smooth embedded first boundary
+of dependence for the part of $S$ obtained by omitting
+$r\ge R$ in the one end. Use the smooth noncut sense,
+with the normal unique and maximizing initial radius, and
+without focal point.
+\item[(F2)] The limiting value at $u=1$ of the inverse
+screen determinant is of class $\sord$. The screen
+$\gamma_{AB}=g(\partial_{x^A},\partial_{x^B})$ has bounds
+of class $\sord$ with all fixed tangential derivatives
+in $(u,x)$ along the front.
+\end{enumerate}
+As in \cite{Launch} use smooth front data up to the
+indicated end of the interval. One may work on a family
+of separated disks with the same estimates and margins.
+Their number is then of class $\sord$. None of the
+functions, disks or sequences have to be chosen in
+advance of the data.
+
+On the part in the strip define the projected volume
+by
+\begin{equation}\label{proj}
+       \Pi(B)=\int_B (\partial_u t)\ddA_\gamma\du .
+\end{equation}
+It is comparable to the coordinate three-volume in $y$
+of the vertical projection. Indeed this null front is
+achronal and its projection has multiplicity one in
+the strip. Contracting spacetime volume with $\partial_t$
+on the sheet gives $-g(\partial_t,\partial_u)\ddA_\gamma
+\du$ in absolute value. This is uniformly comparable to
+\eqref{proj}, and to $\dd^3 y$, by strict timelikeness.
+Changing to another bounded temporal frame in the box
+therefore makes no difference to the vanishing assertion.
+
+\begin{thm}\label{main}
+There is a fixed dense $G_\delta$ in $\cX$ on which the
+following holds. For every weak exit, every smaller box,
+every sequence of fronts as above, every fixed $c>0$
+and $m=m_L>0$ with $m^{-1}$ of class $\sord$, the
+projected volume in that box of the part with
+\[
+                 c\le u\le 1-m,\qquad x\text{ in the inner disks}
+\]
+tends to zero.
+\end{thm}
+
+Thus even on a sequence of isolated radii a positive
+fraction in the late part is excluded. The estimates do
+not require any regularity in $R$ of the chosen front data.
+They also do not require a common optical function between
+successive members of the sequence.
+
+We do not know that general weak exits have to exhibit
+such sheets. In particular a bounded footprint on $S$
+would evade these fronts altogether. Even an unbounded
+footprint by itself gives neither (F2) nor a lower bound
+for \eqref{proj} at late affine parameters.
+
+\section{A region of known width}
+
+Here and below $\alpha>0$ is fixed, as small as needed
+for a given finite initial neighbourhood. Use
+\[
+       w=\ee^{-\alpha L},\qquad  v=wz,
+\]
+with $v=r-R$ on $S$ and $\nabla v$ past null. On the
+unchanged side of the construction in
+\cite[Sections 2--3]{Launch}, the theorems of \cite{Thin}
+give the following region in the actual maximal development.
+In this paper separate the physical lapse $a$ and the
+scaled lapse $a_z$:
+\begin{align}
+ g&=-2a\du\dv+\gamma_{AB}
+               (\dd x^A-b^A\du)(\dd x^B-b^B\du), \notag\\
+ a&=\ee^{-Lu}A,\qquad a_z=w a,\qquad N=\partial_u+b ,
+                       \quad X=a^{-1}\partial_v .                \label{slab}
+\end{align}
+We have the domain from the spacelike belt of $S$ up to
+$u<1$, $0\le v<2w/3$, over intermediate angular disks.
+All uses of closed subregions below are a positive distance
+from the lateral edges for each index, with the reciprocal
+margins in the angular variables of class $\sord$. Write
+\[
+  2K=(\partial_u+\lie_b)\gamma,\quad
+  2H=a^{-1}\partial_v\gamma,\quad
+  \kappa=\tr K,\quad \theta=\tr H,\quad
+  V=a^{-1}\gamma(\partial_v b,\cdot).
+\]
+The estimates we need are
+\begin{align}
+ & A^{\pm1},\gamma^{\pm1},K,\ V,\ \partial_v\gamma,\ \partial_v b
+           =\sord,\qquad b=w\sord ,                              \label{bd}\\
+ &\kappa\le w\sord .
+                                                                  \label{expansion}
+\end{align}
+These hold with the needed angular derivatives for
+\eqref{bd}. Indeed the shift equation is
+$\partial_v b=a(\xi_1-\xi_0)^\sharp$, and the scaled short
+derivative of the screen is of size $w\sord$. On $v=0$
+the initial expansion is negative and stays nonpositive
+by Raychaudhuri. The scaled $z$ derivative of $K$ is
+$w\sord$ by \eqref{bd}, the long derivative bound for
+$\partial_v\gamma$ and the shift equation, giving
+\eqref{expansion}. In particular $a\theta=\sord$.
+No $v$ derivative of a pulled-back extension quantity
+is asserted to be uniform in the index.
+
+At fixed $v$, one can use labels $\omega$ transported with
+$N$ instead of $x$. This is a change with uniformly bounded
+Jacobian and inverse by the bounds for $b$. In these
+coordinates use $N=\partial_u$ on the fixed sheet. Each
+such ray followed to the past reaches the initial belt,
+for the disks used below. This follows from the domain
+construction in \cite{Launch} and the small shift.
+
+Every $v$ sheet in the marked interior is achronal, also
+between the disk components, and uniformly escapes compact
+subsets of $M$ as $R$ grows. In fact a point on it has
+an initial past point at radius $R+v$ from following $N$
+backwards. All of its initial past is in the open initial
+set of the construction by the domain property. Until
+the leading sheet, $v$ is nonincreasing to the past,
+and beyond that sheet all initial radii on this end
+are at most $R$. Hence the maximal radius of its
+initial past is $R+v$. A timelike connection on one
+level would strictly increase this radius by openness.
+For compactness use that the initial pasts of a compact
+subset on the future side of $S$ are in a compact part
+of $S$. In particular points of these sheets inside a
+smaller exit box approach the graph uniformly. The
+projected-volume comparison of Section 1 now holds at
+each fixed $v$, with $N$ in place of $\partial_u$.
+
+\subsection{Time speeds}
+
+All target quantities in estimates are evaluated in
+the lower strip. Set
+\[
+  h=Nt,\qquad k_v=\partial_v t,\qquad
+  P=-d_x t/h,\qquad \mn=-g^{-1}(\dd t,\dd t),\qquad
+  \bfG=1+|\partial g_{\rm chart}|.
+\]
+The differential $d_x t$ is at fixed $u,v$. Both speeds
+are positive and $\mn\asymp1$. Thus
+\begin{equation}\label{speeds}
+         2 h k_v=a(\mn+h^2 |P|^2_\gamma).
+\end{equation}
+For integration put $\dd\mu=\ddA_\gamma\du\dv$, so
+$\ddV_g=a\dd\mu$. At each fixed $v$ the projected volume
+of all the marked parts in a smaller box is bounded by
+a constant. In particular
+\begin{equation}\label{h}
+         \int h\dd\mu\le Cw,\qquad
+         \int a\dd\mu\le w\sord,\qquad
+         \int a\bfG^2\dd\mu\le C .
+\end{equation}
+Here and in local estimates below restrict $v$ to
+$[0,w/2]$. The second bound uses the source geometry
+and the last uses injectivity of the slab and the
+extension regularity. In the next estimate a slightly
+larger box and slightly larger disks can be used on
+the right.
+
+\section{A wave estimate for the second speed}
+
+\begin{lem}\label{second}
+On the part of a smaller box over intermediate disks
+with $u<1$,
+\begin{equation}\label{k}
+                   \int k_v\dd\mu\le\sqrt w\,\sord .
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Use only $|\Box_g t|\le C\bfG$ on the target strip.
+In the slab variables the gradient is
+\[
+        \nabla t=-a^{-1}k_v N-a^{-1}h\partial_v-hP^\sharp .
+\]
+The divergences in $\dd\mu$ of $N$ and $\partial_v$
+are $\kappa$ and $a\theta$. Also
+$\partial_v h=Nk_v-a h V\cdot P$. The divergence
+formula for the wave operator therefore gives
+\begin{equation}\label{wave}
+    (2N+\kappa) k_v
+      =-a\Box_g t-a\theta h+a h V\cdot P
+                               -\Div_\gamma(a hP^\sharp).
+\end{equation}
+This is a scalar identity for a time coordinate,
+with no field equation on the target side.
+
+Take $0<r<1$, $F=(r-u)_+$ and multiply by
+$F\rho^2$. Use $\rho=\eta(t,y)\zeta(u,v,x)$ with
+values in $[0,1]$. The first cutoff is smooth in the
+target, supported in a slightly larger box, equal
+to one in the smaller one, allowed to be nonzero
+at the graph. The angular cutoff $\zeta$ is
+transported with $N$ at fixed $v$ from a cutoff
+in the labels $\omega$. It is one on the desired
+disks and supported inside the available angular
+domain, with angular derivatives of class $\sord$.
+Such a choice is possible by the small shift.
+There is no lower boundary term at $S$, since the
+closed portions of the target strip used away from
+the graph are in $I^+(S)$, and the cutoff vanishes
+at the lateral and bottom edges. For each index and
+$r<1$ the retained closed portions of the slab
+are compact in $M$. They cannot approach the graph
+from inside the strip, so the target cutoff may be
+extended by zero off that strip on this portion.
+The Lipschitz cutoff $F$ is admissible by approximation.
+
+Integrate at first with $u<r$. Integration by parts
+in $N$ and in the angular variables gives
+\begin{align}
+ \int \rho^2(2-F\kappa)k_v\dd\mu
+  &= \int F\rho^2 (-a\Box_g t-a\theta h+a h V\cdot P)\dd\mu
+       \notag\\
+  &\quad+2\int F\rho
+        \big(2 k_v N\rho+a h P\cdot d_x\rho\big)\dd\mu .
+                                                              \label{weak}
+\end{align}
+The sign in $2-F\kappa$ matters. This coefficient
+is at least one for large indices even if the
+incoming expansion is very negative.
+
+There is a cancellation at the target cutoff.
+For the angular frame $e_i$ the vectors
+$F_i=e_i+P_i N$ lie in a target time level and
+have Gram matrix $\gamma$. Thus their target
+components in an orthonormal screen basis are
+bounded. In particular
+\begin{align}
+    2 k_v N\eta+a h P^i e_i\eta
+       &=\frac{a\mn}h N\eta+a h P^i F_i\eta ,
+                                                          \label{cancel}\\
+    |2 k_v N\eta+a h P^i e_i\eta|
+       &\le C(a+\sqrt{a h k_v}) .                          \notag
+\end{align}
+Here we used \eqref{speeds}, $|N|_{\rm chart}\le C h$,
+and $a h |P|\le\sqrt{2a h k_v}$. The derivative
+on $\zeta$ costs only $\sord\sqrt{a h k_v}$ since
+$N\zeta=0$. The same estimate applies to the $V$
+term of \eqref{weak}. Using Young's inequality
+absorb at most half the left side and find
+\begin{align*}
+    \int \rho^2 k_v\dd\mu
+          &\le\sord\int_{\rm larger}(a\bfG+h+a+a h)\dd\mu\\
+          &\le\sqrt w\,\sord
+\end{align*}
+by $a|\theta|\le\sord$ and \eqref{h} with
+Cauchy--Schwarz. All estimates are independent
+of $r$. Increase $r$ to one.
+\end{proof}
+
+The cancellation \eqref{cancel} permits a fixed
+chart cutoff even if $h$ and $k_v$ are both large.
+A bound that estimated the two cutoff derivatives
+separately would instead cost their product.
+The lemma also bounds both $\int a/h\dd\mu$
+and $\int a h |P|^2\dd\mu$ by \eqref{speeds}.
+
+\section{Keeping the arriving volume}
+
+Suppose along a subsequence the volume in
+Theorem~\ref{main} is at least $d>0$. We may
+decrease $c$ so $0<c<1$. Use a smooth cutoff
+$0\le F(u,x)\le1$ equal to one on the indicated
+source set, supported in $u>c/2$, $u<1-m/2$ on
+slightly larger angular disks, with first
+derivatives of class $\sord$. Use also a smooth
+cutoff $0\le \eta(t,y)\le1$ for the target box
+supported in a slightly larger box, allowed to
+be nonzero up to the graph. Put
+\[
+             D(v)=\int F\eta\, h\ddA_\gamma\du .
+\]
+Here and below such expressions using the target
+chart are taken to be zero off the marked lower
+strip. They are smooth on the relevant source
+sets by the compactness argument above.
+In particular $D(0)\ge d$.
+
+\begin{lem}\label{keep}
+Uniformly for $0\le v\le w/2$,
+\[
+                     |D(v)-D(0)|\le\sqrt w\,\sord .
+\]
+\end{lem}
+\begin{proof}
+Use $x$, with $N=\partial_u+b$. Differentiation
+gives
+\[
+     \partial_v h=Nk_v+(\partial_v b)\cdot d_x t.
+\]
+The logarithmic $v$ derivative of the area
+density is $a\theta$. Integration by parts
+with $N$ in $\ddA_\gamma\du$ costs its divergence
+$\kappa$. Consequently
+\begin{align*}
+ D'(v)=\int &\big[
+       (\partial_v\eta) F h - (N\eta) F k_v
+       +F\eta(\partial_v b)\cdot d_x t\\
+    &\hspace{11mm}-\eta k_v (NF+\kappa F)
+                  +F\eta a\theta h\big]\ddA_\gamma\du .
+\end{align*}
+One may bound the first two terms together.
+The vector $h\partial_v-k_v N$ lies in a target
+time level and has squared length $2a h k_v$.
+Thus the pair costs at most $\sord(h+k_v)$.
+The shift term has the same bound by
+$|\partial_v b|_\gamma\le a\sord$ and
+$a|d_x t|\le\sqrt{2a h k_v}$. All other terms
+satisfy the same estimate. Lemma~\ref{second}
+on the slightly enlarged support and \eqref{h}
+give the conclusion on integrating in $v$.
+\end{proof}
+
+Choose now
+\begin{equation}\label{shift}
+    v_*=w z_*,\qquad 1/32< z_*<1/16
+\end{equation}
+such that on the support of the cutoffs at that
+level
+\begin{equation}\label{later}
+       \int k_v\ddA_\gamma\du\le w^{-1/2}\sord,
+             \qquad D(v_*)\ge d/2 .
+\end{equation}
+This follows from Lemmas~\ref{second} and \ref{keep}.
+Consider the unweighted projected measure
+$h\ddA_\gamma\du$ on that support. Discard first
+the set $h<\epsilon_L$ for a positive
+$\epsilon_L$ with reciprocal of class $\sord$.
+Since the unprojected integral of $\ddA_\gamma\du$
+has size at most $\sord$, we may choose
+$\epsilon_L$ so the discarded projection is less
+than $d/8$. We can likewise discard
+$k_v/h>w^{-3/4}$ at a projected cost at most
+$w^{1/4}\sord$. On the remaining part, of projected
+volume at least $d/4$, we have
+\begin{equation}\label{good}
+        h\ge\epsilon_L,\qquad k_v/h\le w^{-3/4},
+        \qquad c/2<u<1-m/2 .
+\end{equation}
+The gain $w^{1/4}$ is convenient. Any choice of
+the exponent strictly between $1/2$ and $1$ in
+the tilt cutoff would work.
+
+\subsection{Timelike phases}
+
+We next state why a projected volume bound is
+sufficient. Use the canonical spatial cotangent
+volume $\nu$ on unit timelike seeds from $S$.
+Write $T$ for full future proper lifetime. In
+a parallel rest frame along the geodesic with
+velocity $U$ write
+\[
+   B_{ij}=g(R(E_i,U)U,E_j),\qquad
+   E=T+\int_0^T\left|\int_0^s B(\sigma)\dd\sigma\right|^2\dd s .
+\]
+The sign of $B$ will be irrelevant. By \cite{Tidal}
+this is finite at almost every regular arrival
+in the exit chart, meaning an approach to the graph
+with finite limiting spatial momentum. The statement
+is intrinsic and uses vacuum in $M$.
+
+\begin{lem}\label{seeds}
+There are a compact initial seed set, a number
+$M_0<\infty$ and a constant $d_1>0$, all independent
+of $\alpha$ and the selected index, such that for
+all sufficiently large indices with $\alpha$ fixed,
+at least $d_1$ of its volume has $E\le M_0$ and
+meets \eqref{good} with velocities in a common
+compact set in the target chart.
+\end{lem}
+\begin{proof}
+Use a small set of future unit velocities with
+coordinate speeds less than $1/4$, with a fixed
+positive momentum volume. A slightly larger compact
+range still has speed less than $1/2$. Work in
+normalized boxes with graph Lipschitz constant less
+than $3/2$. The crossing flux corresponding to the
+chosen velocities on the set in \eqref{good} is at
+least $d_2>0$ depending only on $d$ and the boxes.
+Indeed the Liouville flux on a graph $t=F_0(y)$ is
+\[
+      (1-\partial_y F_0\cdot \dot y)\dd^3y\dd^3p,\qquad
+                     \dot y=\dd y/\dd t ,
+\]
+with $p$ the spatial covector. This is comparable to
+projected measure times $\dd^3p$ by uniform transversality
+to the null graph. This formula follows by contracting
+the time-parametrized Hamiltonian flow into
+$\dd t\dd^3y\dd^3p$. Its divergence vanishes by the
+Hamilton equations. The flux equals initial cotangent
+volume by the canonical section identification. Each
+geodesic meets the sheet at most once by achronality.
+
+Follow in both directions up to a small fixed chart
+time $r>0$, stopping at the exit graph or at the edge
+of the enlarged momentum range. Before the stop,
+$|\dot p|\le C\bfG$. The volume of trajectories
+lost by the momentum condition is at most
+\[
+                     C r\int_{\rm box}\bfG^2\ddV_g .
+\]
+Indeed such a loss requires a definite integral of
+$\bfG$ before stopping. Apply Cauchy--Schwarz and
+then the same flux formula with travel time as the
+extra integration variable. The map to spacetime and
+current spatial covector is injective because of the
+single hit. The momentum range is bounded and all
+volume factors in the chart are comparable. Choose
+$r$ so that these losses cost less than $d_2/4$ and
+there is enough lateral and lower margin.
+
+The surviving past segments reach time drop $r$
+in a fixed compact part of the strip, since
+$f(y)-t$ increases at rate at least $1/4$ in that
+direction. Their initial phases therefore lie in
+a fixed compact set by smooth geodesic flow back
+to the Cauchy hypersurface. Indeed every such
+phase above $S$ reaches it transversely to the
+past, and the hitting map is continuous on the
+compact range. In the future direction the depth
+decreases at rate at least $1/4$. The starting
+depths tend uniformly to zero by escape from
+compact sets, so the graph is reached before time
+$r$. Finite integral of $\bfG$ gives a limiting
+momentum by the derivative bound. The integral
+is finite almost everywhere by the flux calculation.
+These are regular arrivals in a fixed box.
+
+Now use almost-everywhere finiteness of $E$ and the
+fixed compact seed set to remove volume less than
+$d_2/4$ by a sufficiently large common truncation
+$M_0$ on its regularly arriving subset. This proves
+the assertion.
+\end{proof}
+
+\section{Sending the pulse after the selected sheet}
+
+We record the changes needed to apply the observer
+calculation of \cite{Launch}. In particular we do not
+make a new assumption on tangential derivatives of
+a section chosen in the target.
+
+At a hit of Lemma~\ref{seeds} write
+\[
+       h_U=-g(N,U),\quad p_U=g(e_i,U),\quad
+       q_U=h_U/a,\quad P_U=p_U/h_U,\quad Z_U=h_U^{-1}.
+\]
+All unmarked right sides here are evaluated at the
+hit. Uniform timelikeness and compactness give
+$h_U\asymp h$. The $F_i$ in an orthonormal screen
+basis have bounded target components, so
+$|p_U|\le C(1+h_U |P|)$. Therefore for all large
+indices, using \eqref{speeds} and \eqref{good},
+\begin{equation}\label{hit}
+   q_U\ge\ee^{c L/3},\qquad
+   \ee^{-Lu}(|P_U|^2+Z_U^2)\le w^{-3/4}\sord .
+\end{equation}
+Only the first inequality needs the late location.
+
+Use the pulse of \cite[Sections 2--3]{Launch}
+with profile $\psi$ supported in $(1/8,1/3)$, unit
+trace-free polarization on the indicated intermediate
+disks and amplitude $\delta=\ee^{-\beta L}$ with
+\[
+                    0<\alpha<\beta<c/6 .
+\]
+The pulse starts after \eqref{shift}. The two
+solutions and the initial data in the retained
+domain through $z=z_*$ coincide. Consequently
+the entire observer history through that hit
+is identical in the two actual developments.
+Indeed its past within the slab lies at $z\le z_*$
+and its earlier past belongs to the unchanged
+initial domain. The choice of $z_*$ depends
+only on the unchanged solution.
+
+\begin{lem}\label{response}
+On the data $d'$ obtained by this pulse and the
+exterior correction of \cite{Launch}, the same
+seeds as in Lemma~\ref{seeds} satisfy
+\begin{equation}\label{new}
+     E(d',\cdot)\ \ge\
+         \exp\big((c/3+\alpha-2\beta)L-o(L)\big) .
+\end{equation}
+\end{lem}
+\begin{proof}
+In the trajectory comparison of \cite[Section 4]{Launch}
+start at $z_*$ and compare up to $z=1/2$. Denote
+the hit parameter by $u_*$ and replace the scale
+of the momenta and the small factor by
+\[
+      J=\ee^{Lu_*/2}w^{-3/8},\qquad
+      W=w^{1/4},\qquad
+      a_z=W J^{-2}\ee^{-L(u-u_*)} A .
+\]
+This is only an algebraic change of scale.
+The lapse $a_z$ is still the actual coefficient
+in the $u,z$ coordinates. Work with
+$|u-u_*|\le1/L$. The scaled initial momenta
+$P_U/J,Z_U/J$ have bounds of class $\sord$
+by \eqref{hit}. For clarity the key estimates
+in these scales are given below.
+
+With $B_U=\log(h_U/h_{U,*})$, $D_U=(Z_U^2+
+|P_U|^2)/2$ and prime denoting $z$ differentiation,
+the geodesic equations read
+\begin{align*}
+ u'&=a_zD_U,\qquad x'=a_z(P_U^\sharp+D_U b),\\
+ B_U'&=a_z\big(-V\cdot P_U-K(P_U,P_U)+(N\log a)D_U\big),\\
+ (P_U)_i'&=a_z\big(\Gamma^k_{ij}P_U^j(P_U)_k-
+           D_U(\partial_i\log a+\partial_i b^j(P_U)_j)\big)
+           -B_U'(P_U)_i,\qquad Z_U'=-B_U' Z_U .
+\end{align*}
+Here $\Gamma$ is the connection of $\gamma$.
+For the variables $u,x,B_U,P_U/J,Z_U/J$ the
+right sides and their first derivatives in the
+unknowns are bounded by $W\sord$ while the
+scaled momenta differ from their initial values
+by at most one. Indeed each right side has at
+most two uncancelled powers of $J$, and these
+are paired with $a_z$. At fixed arguments the
+differences have a further factor $\delta$ by
+the quantitative theorem of \cite{Thin}.
+Integration gives motion $W\sord$ and path
+differences $W\delta\sord$, within the bootstrap,
+the terminal margin and the angular margins.
+The speed ratio
+\[
+       \rho=\frac{\dd z/\dd s}{q_{U,*}/w}
+          =\exp(B_U+L(u-u_*))\,\frac{A(u_*,z_*,x_*)}{A(u,z,x)}
+          =1+W\sord
+\]
+has difference $\delta\sord$, using in particular
+$\partial_z\log A=w\sord$.
+
+In the observer rest space let
+$F_i^U=e_i+(P_U)_i N$. The formulas of
+\cite[Section 4]{Launch} give norms of class
+$\sord$ and covariant $z$ derivative norms
+$W\sord$. With $G=\dd/\dd z$, the components
+of $G\wedge F_i^U$ in the four groups
+$1j,10,jk,0j$ for $1=\partial_z$, $0=N$ are
+bounded, up to factors of class $\sord$, by
+\[
+                         1,\quad J,\quad W/J,\quad W .
+\]
+The curvature bounds in those groups are given by
+\[
+ \begin{array}{c|cccc}
+         &1j&10&jk&0j\\\hline
+    1i   &w&a_z&1&1\\
+    10   &a_z&a_z&1&a_z\\
+    kl   &1&1&1/a_z&1\\
+    0i   &1&a_z&1&1
+ \end{array}
+\]
+by the same connection identities. For all entries
+except the first, differences gain $\delta$, also in
+the bivector coefficients. Thus every remainder
+contraction has a factor $W$ or smaller. The only
+leading difference in $g(R(F_i^U,G)G,F_j^U)$ is
+\[
+      -\delta\psi''(z)(\Tt(u_*,x_*)S_0(x_*))_{ij}
+                                        + W\delta\sord
+\]
+from the $z$ derivative of the short shape tensor.
+The long-sheet propagator $\Tt$ of \cite{Thin}
+has norm gain at least one on the unit trace-free
+polarization $S_0$. Even though $z_*>0$, the hit
+screen differs from the long-sheet screen there by
+$w\sord$ and both solutions have identical hit data.
+
+Test the actual rest-frame tide in these two vectors
+with $\psi''(z)$ and integrate in proper time.
+The norm of the difference of the tests is at least
+$C^{-1}(q_{U,*}/w)\delta$ by the preceding formula
+and $\int(\psi'')^2>0$. In a parallel frame each
+test is bounded by
+$\sqrt{q_{U,*}/w}\,\sord\sqrt E$ by integration
+by parts, since the moving test and its $z$
+derivative have bounds of class $\sord$. This is the
+primitive estimate of \cite{Launch}. Use
+$E(d,\cdot)\le M_0$ and \eqref{hit} to get
+\eqref{new}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use the fixed dense $G_\delta$ of continuity
+in measure of $E$ on compact seed sets from
+\cite[Section 5]{Cuts}, with values in the extended
+half-line. Suppose the assumed lower bound $d>0$
+holds on a subsequence for data in this set. Keep
+$\beta$ fixed as above. For each finite initial
+neighbourhood choose $\alpha$ sufficiently small
+in the data construction of \cite{Launch}, whose
+finite-order cost is $\delta w^{-C_m}\sord$.
+With that choice fixed, the estimates of this
+paper apply at all sufficiently late indices of
+the subsequence. The compact seed set, $M_0$ and
+$d_1$ are common to all these choices by
+Lemma~\ref{seeds}. Along a countable decreasing
+neighbourhood base choose the indices successively
+to obtain exact data converging to the original
+ones, with $E>M_0+1$ on at least $d_1$ of the
+volume where originally $E\le M_0$. Lemma~\ref{response}
+permits this because $c/3-2\beta>0$. This
+contradicts continuity in measure.
+\end{proof}
+
+The freedom to choose the width exponent at each
+finite order is essential to this proof. The
+time-speed and angular estimates only
+involve the unchanged spacetime in the exit chart.
+In particular the perturbations need have neither
+an exit nor the original causal behaviour beyond
+the brief crossing.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Claim} \emph{Strong cosmic censorship in four-dimensional
+vacuum gravity}, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\bibitem{Launch} \emph{Large blueshift on a single incoming front
+and perturbations of vacuum initial data},
+\href{https://github.com/autonomy414941/truth-mines/blob/be76caee4f7f5ae7462555abb7d1c218aaaf2893/Research/ClockComparison/launch.tex}{Sections 1--5}.
+\bibitem{Thin} \emph{A narrow characteristic development from one
+long vacuum front},
+\href{https://github.com/autonomy414941/truth-mines/blob/14737b579808b87706f181b25b637917c642e1d5/Research/ClockComparison/thin.tex}{characteristic estimates}.
+\bibitem{Tidal} \emph{Tidal forces at a continuous exit with
+square-integrable connection},
+\href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/tidal.tex}{Sections 1--4}.
+\bibitem{Cuts} \emph{Terminal segments without cuts at a weak exit},
+\href{https://github.com/autonomy414941/truth-mines/blob/35466d557b4666206faa6523cfd128f9b25b3c74/Research/ClockComparison/cuts.tex}{Section 5}.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\end{thebibliography}
+\end{document}
