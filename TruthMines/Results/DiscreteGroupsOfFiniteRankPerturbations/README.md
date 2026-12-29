@@ -108,13 +108,13 @@ Separability is not assumed.
    is a subspace of $E$. If $F\subseteq V$, then any elements $\Gamma_n$ with
    ranks as required will do. They exist by averaging over finitely generated
    subgroups
-   ([MovedSpaceDimension.lean](../HereditarilyIndecomposableIsometries/MovedSpaceDimension.lean)).
+   ([MovedSpaceDimension.lean](../../Core/Analysis/FiniteDimensionalIsometry/MovedSpaceDimension.lean)).
    Otherwise, fix $T\in G$ for which the range of $T-1$ is not contained in $V$.
    The intersection of this range with $V$ lies in a finite-dimensional invariant
    subspace $U$. In $E/U$, no nonzero vector in the range of the operator induced
    by $T-1$ has an orbit that spans a finite-dimensional subspace. The theorem on
    almost orthogonal conjugates from
-   [HereditarilyIndecomposableIsometries](../HereditarilyIndecomposableIsometries)
+   [OrthogonalConjugates.lean](../../Core/Analysis/FiniteDimensionalIsometry/OrthogonalConjugates.lean)
    therefore gives conjugates $T_n$ of $T$ as follows. Let $Q_n$ be the projection
    of $E/U$ onto the range of the operator induced by $T_n-1$, along its kernel.
    Then $\|Q_nQ_m\|\le2^{-n-1}$ for $m<n$. Let $D$ be the space of all

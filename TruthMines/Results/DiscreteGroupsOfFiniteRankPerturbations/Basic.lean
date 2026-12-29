@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Statement
 public import Mathlib.Topology.DiscreteSubset
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.RankBound
+public import TruthMines.Core.Topology.PointwiseMetric
 
 /-!
 # Bounded groups that are discrete in the strong operator topology
@@ -16,7 +16,6 @@ discrete if and only if finitely many vectors distinguish all its elements from 
 
 open Set
 open scoped Topology
-open TruthMines.Results.HereditarilyIndecomposableIsometries
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
@@ -31,7 +30,7 @@ theorem IsSOTDiscrete.exists_finset {G : Subgroup (X ≃L[𝕜] X)} (hG : IsSOTD
     rw [h1]
     exact mem_singleton _
   obtain ⟨V, hV, h1V, hVG⟩ := mem_nhdsWithin.mp h2
-  obtain ⟨I, ε, hε, hI⟩ := exists_finset_dist_lt hV h1V
+  obtain ⟨I, ε, hε, hI⟩ := TruthMines.Core.Topology.PointwiseMetric.exists_finset_dist_lt hV h1V
   refine ⟨I, ε, hε, fun g hg h => ?_⟩
   have h3 : (g : X → X) ∈ V := hI g fun x hx => by
     rw [dist_eq_norm]

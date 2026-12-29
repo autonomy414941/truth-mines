@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.InducedActions
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpace
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InducedActions
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpace
 
 /-!
 # The dimension of the moved space
@@ -19,9 +19,8 @@ moved by a finitely generated subgroup.
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
@@ -33,7 +32,7 @@ theorem exists_finrank_le_two_mul (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) (U : S
     ∃ g ∈ 𝒢, finrank 𝕜 U ≤
       2 * finrank 𝕜 (U.map ((g.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id)) := by
   let : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
-  have : IsScalarTower ℝ 𝕜 X := isScalarTower_restrictScalars 𝕜 X
+  have : IsScalarTower ℝ 𝕜 X := RestrictScalars.isScalarTower ℝ 𝕜 X
   have hUR : FiniteDimensional ℝ U := Module.Finite.trans (R := ℝ) 𝕜 U
   obtain ⟨_, ⟨h, ⟨g, hg, hh⟩, rfl⟩, h1⟩ := exists_finrank_le_two_mul_finrank_range (M := U)
     (realIsometry '' (restrictGroup 𝒢 U : Set (U ≃ₗᵢ[𝕜] U))) ⟨_, 1, Subgroup.one_mem _, rfl⟩ (by
@@ -66,8 +65,9 @@ theorem exists_finrank_le_two_mul (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) (U : S
   exact Nat.le_of_mul_le_mul_left h1 finrank_pos
 
 theorem movedSpace_mono {𝒢 ℋ : Subgroup (X ≃ₗᵢ[𝕜] X)} (h : 𝒢 ≤ ℋ) :
-    movedSpace 𝒢 ≤ movedSpace ℋ :=
-  Submodule.span_mono fun _ ⟨g, hg, hy⟩ => ⟨g, h hg, hy⟩
+    movedSpace 𝒢 ≤ movedSpace ℋ := by
+  rw [movedSpace_eq_span, movedSpace_eq_span]
+  exact Submodule.span_mono fun _ ⟨g, hg, hy⟩ => ⟨g, h hg, hy⟩
 
 /-- Every vector of the moved space of `𝒢` lies in the moved space of a finitely generated
 subgroup. -/
@@ -75,6 +75,7 @@ theorem exists_finset_mem_movedSpace_closure {𝒢 : Subgroup (X ≃ₗᵢ[𝕜]
     (hx : x ∈ movedSpace 𝒢) : ∃ t : Finset (X ≃ₗᵢ[𝕜] X), (t : Set (X ≃ₗᵢ[𝕜] X)) ⊆ 𝒢 ∧
       x ∈ movedSpace (Subgroup.closure (t : Set (X ≃ₗᵢ[𝕜] X))) := by
   classical
+  rw [movedSpace_eq_span] at hx
   induction hx using Submodule.span_induction with
   | mem z hz =>
     obtain ⟨g, hg, y, rfl⟩ := hz
@@ -94,7 +95,7 @@ theorem exists_finset_mem_movedSpace_closure {𝒢 : Subgroup (X ≃ₗᵢ[𝕜]
 /-- **The dimension of the moved space.** If the moved space of a group of finite-rank isometries
 has dimension at least `N`, then `N ≤ 2 * rank (g - 1)` for some element `g` of the group. -/
 theorem exists_le_two_mul_finrank_range (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
-    (hfin : ∀ g ∈ 𝒢, ∃ M : Submodule 𝕜 X, FiniteDimensional 𝕜 M ∧ ∀ y, g y - y ∈ M) {N : ℕ}
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) {N : ℕ}
     (hN : (N : Cardinal) ≤ Module.rank 𝕜 (movedSpace 𝒢)) :
     ∃ g ∈ 𝒢, N ≤ 2 * finrank 𝕜 ((g.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id).range := by
   classical
@@ -105,9 +106,11 @@ theorem exists_le_two_mul_finrank_range (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
   have hT : (T : Set (X ≃ₗᵢ[𝕜] X)) ⊆ 𝒢 := by simpa [T] using ht
   have hℋ : ℋ ≤ 𝒢 := (Subgroup.closure_le _).mpr hT
   obtain ⟨L, hLfin, hL⟩ := exists_finiteDimensional_moving T fun g hg => hfin g (hT hg)
-  have hUL : movedSpace ℋ ≤ L := Submodule.span_le.mpr (by
+  have hUL : movedSpace ℋ ≤ L := by
+    rw [movedSpace_eq_span]
+    refine Submodule.span_le.mpr ?_
     rintro _ ⟨g, hg, y, rfl⟩
-    exact ((Subgroup.closure_le (movingSubgroup L)).mpr hL hg) y)
+    exact ((Subgroup.closure_le (movingSubgroup L)).mpr hL hg) y
   have hUfin : FiniteDimensional 𝕜 (movedSpace ℋ) := Submodule.finiteDimensional_of_le hUL
   have hvU : ∀ i, (v i : X) ∈ movedSpace ℋ := fun i =>
     movedSpace_mono (Subgroup.closure_mono (by
@@ -120,12 +123,9 @@ theorem exists_le_two_mul_finrank_range (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
       refine LinearIndependent.of_comp (movedSpace ℋ).subtype ?_
       exact hv.map' (movedSpace 𝒢).subtype (Submodule.ker_subtype _)
     simpa using h2.fintype_card_le_finrank
-  obtain ⟨M, hMfin, hM⟩ := hfin g (hℋ hg)
-  have h3 : FiniteDimensional 𝕜 ((g.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id).range := by
-    refine Submodule.finiteDimensional_of_le (S₂ := M) ?_
-    rintro _ ⟨y, rfl⟩
-    exact hM y
+  have h3 : FiniteDimensional 𝕜 ((g.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id).range :=
+    (hfin g (hℋ hg)).finiteDimensional_range
   exact ⟨g, hℋ hg, h1.trans (h.trans (Nat.mul_le_mul_left 2
     (Submodule.finrank_mono LinearMap.map_le_range)))⟩
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

@@ -26,7 +26,7 @@ infinite-dimensional, and after division by these scalars the first part applies
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
 namespace TruthMines.Results.NearlyTrivialGroupActions
@@ -64,6 +64,7 @@ theorem finiteDimensional_movedSpace_of_map {E : Type*} [NormedAddCommGroup E] [
     FiniteDimensional 𝕜 (movedSpace 𝒢) := by
   obtain ⟨t, ht⟩ := (Submodule.fg_iff_finiteDimensional _).mpr h
   refine Submodule.finiteDimensional_of_le (S₂ := Submodule.span 𝕜 (t : Set E)) ?_
+  rw [movedSpace_eq_span]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨g, hg, y, rfl⟩
   have h1 : g y - y ∈ Submodule.span ℝ (t : Set E) := by
@@ -88,7 +89,7 @@ theorem exists_isCompl_or_exists_tendsto [CompleteSpace X] (hX : ¬ ContainsC0 �
     exact Or.inl ⟨F, H, hF, hG⟩
   right
   let : NormedSpace ℝ E := NormedSpace.restrictScalars ℝ 𝕜 E
-  have : IsScalarTower ℝ 𝕜 E := isScalarTower_restrictScalars 𝕜 E
+  have : IsScalarTower ℝ 𝕜 E := RestrictScalars.isScalarTower ℝ 𝕜 E
   have : CompleteSpace E :=
     (completeSpace_congr (e := φ.toEquiv) φ.isUniformEmbedding).mp inferInstance
   obtain ⟨s, hs, hsfix⟩ := exists_almostFixesRanges_lt_moveRank (𝒢.map realIsometry)

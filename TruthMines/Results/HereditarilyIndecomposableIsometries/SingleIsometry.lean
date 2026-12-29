@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Essential
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Gelfand
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Lacunary
@@ -20,6 +21,7 @@ finite codimension: this leaves a closed `T`-invariant subspace `X₀` of finite
 @[expose] public section
 
 open Module Set
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 
@@ -35,18 +37,6 @@ noncomputable def scaleIsometry (T : X ≃ₗᵢ[ℂ] X) (c : ℂ) (hc : ‖c‖
 
 @[simp] theorem scaleIsometry_apply (T : X ≃ₗᵢ[ℂ] X) (c : ℂ) (hc : ‖c‖ = 1) (x : X) :
     scaleIsometry T c hc x = c • T x := rfl
-
-/-- The restriction of an isometry to a subspace invariant under it and its inverse. -/
-def restrictInvariant {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    (T : E ≃ₗᵢ[𝕜] E) (M : Submodule 𝕜 E) (h : ∀ x ∈ M, T x ∈ M) (h' : ∀ x ∈ M, T.symm x ∈ M) :
-    M ≃ₗᵢ[𝕜] M where
-  toFun x := ⟨T x, h x x.2⟩
-  invFun x := ⟨T.symm x, h' x x.2⟩
-  map_add' x y := by ext; simp
-  map_smul' c x := by ext; simp
-  left_inv x := by ext; simp
-  right_inv x := by ext; simp
-  norm_map' x := by simp
 
 /-- The operator `T - μ`. -/
 noncomputable def subScalar (T : X ≃ₗᵢ[ℂ] X) (μ : ℂ) : X →L[ℂ] X := (T : X →L[ℂ] X) - μ • 1
@@ -136,7 +126,7 @@ theorem IsHereditarilyIndecomposable.exists_scalar_add_finiteRank [CompleteSpace
     obtain ⟨y, rfl⟩ := hx μ hμ
     exact ⟨T.symm y, by simp⟩
   have hcomp : CompleteSpace X₀ := hX₀cl.completeSpace_coe
-  let T₀ : X₀ ≃ₗᵢ[ℂ] X₀ := restrictInvariant T X₀ hinv hinv'
+  let T₀ : X₀ ≃ₗᵢ[ℂ] X₀ := restrictInvariantIsometry T X₀ hinv hinv'
   -- off the essential scalars, `T₀ - μ` is bijective
   have hbij : ∀ μ, BoundedBelowCofinite (subScalar T μ) →
       Function.Bijective fun x => T₀ x - μ • x := by

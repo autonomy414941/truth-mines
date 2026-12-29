@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpace
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpace
 
 /-!
 # The rank of `g - 1` for a finite-rank isometry
@@ -14,7 +14,7 @@ is subadditive. If the ranges of `g - 1` and `h - 1` meet only in `0` and `h ≠
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
@@ -34,17 +34,10 @@ noncomputable def moveRank (g : E ≃ₗᵢ[ℝ] E) : ℕ := finrank ℝ (displa
     exact sub_self x
   rw [moveRank, h, LinearMap.range_zero, finrank_bot]
 
-theorem finiteDimensional_range_displacement {g : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIsometry g) :
-    FiniteDimensional ℝ (displacement g).range := by
-  obtain ⟨M, hMfin, hM⟩ := hg
-  refine Submodule.finiteDimensional_of_le (S₂ := M) ?_
-  rintro _ ⟨x, rfl⟩
-  exact hM x
-
 theorem moveRank_mul_le {g h : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIsometry g)
     (hh : IsFiniteRankIsometry h) : moveRank (g * h) ≤ moveRank g + moveRank h := by
-  have h1 := finiteDimensional_range_displacement hg
-  have h2 := finiteDimensional_range_displacement hh
+  have h1 : FiniteDimensional ℝ (displacement g).range := hg.finiteDimensional_range
+  have h2 : FiniteDimensional ℝ (displacement h).range := hh.finiteDimensional_range
   have h3 : (displacement (g * h)).range ≤ (displacement g).range ⊔ (displacement h).range := by
     rintro _ ⟨x, rfl⟩
     have h4 : displacement (g * h) x = displacement g (h x) + displacement h x := by
@@ -99,8 +92,8 @@ theorem moveRank_lt_moveRank_mul {g h : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIs
     (hh : IsFiniteRankIsometry h) (hh1 : h ≠ 1)
     (hgh : Disjoint (displacement h).range (displacement g).range) :
     moveRank g < moveRank (h * g) := by
-  have hgfin := finiteDimensional_range_displacement hg
-  have hhfin := finiteDimensional_range_displacement hh
+  have hgfin : FiniteDimensional ℝ (displacement g).range := hg.finiteDimensional_range
+  have hhfin : FiniteDimensional ℝ (displacement h).range := hh.finiteDimensional_range
   -- some vector is fixed by `g` and moved by `h`
   obtain ⟨y, hgy, hhy⟩ : ∃ y, g y = y ∧ h y ≠ y := by
     by_contra! hcon

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Basic
@@ -15,6 +16,7 @@ elements of `G` then correspond to isometries of `E`.
 @[expose] public section
 
 open Module Set
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 open scoped ENNReal
 
 universe u
@@ -102,5 +104,13 @@ theorem range_sub_one_eq_map {φ : X ≃L[𝕜] E} {g : X ≃L[𝕜] X} {h : E �
     exact ⟨_, ⟨x, rfl⟩, (h1 x).symm⟩
   · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
     exact ⟨φ x, h1 x⟩
+
+/-- The isometries induced by finite-rank perturbations of the identity have finite rank. -/
+theorem isFiniteRankIsometry_of_mem_inducedGroup {φ : X ≃L[𝕜] E} {G : Subgroup (X ≃L[𝕜] X)}
+    (hf : ∀ g ∈ G, IsFiniteRankPerturbation g) {h : E ≃ₗᵢ[𝕜] E} (hh : h ∈ inducedGroup φ G) :
+    IsFiniteRankIsometry h := by
+  obtain ⟨g, hg, hh⟩ := hh
+  have : FiniteDimensional 𝕜 ((g : X →ₗ[𝕜] X) - LinearMap.id).range := hf g hg
+  exact ⟨_, inferInstance, fun y => (range_sub_one_eq_map hh).le ⟨y, rfl⟩⟩
 
 end TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
