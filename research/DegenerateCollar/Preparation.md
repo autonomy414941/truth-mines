@@ -1,6 +1,6 @@
 # Affine cuts and the normalized leading metric
 
-This part records the geometric inputs, to specify exactly which horizon data the continuation argument uses. The affine cut step follows the [PC-3475 manuscript, §§1–5](https://github.com/bochencs/pc3475-degenerate-horizon-rotational-rigidity/blob/e28ff75d722f29d27e3a65f8922fe58a72f7214a/PROOF.md). The transverse induction is the smooth jet step of [Hollands–Ishibashi, §2](https://arxiv.org/abs/0809.2659). The normalization follows [Dunajski–Lucietti, Theorem 1.1, Lemma 2.2 and Proposition 2.8](https://arxiv.org/abs/2306.17512). No claim of priority for these inputs is intended.
+This part records the geometric inputs, to specify exactly which horizon data the continuation argument uses. The affine cut step follows the [PC-3475 manuscript, §§1–5](https://github.com/bochencs/pc3475-degenerate-horizon-rotational-rigidity/blob/e28ff75d722f29d27e3a65f8922fe58a72f7214a/PROOF.md). See also [Chruściel, Theorem 1.3 and Proposition 3.1](https://arxiv.org/abs/2612.43415) for the smooth infinite jets and the affine cut. The transverse induction is the smooth jet step of [Hollands–Ishibashi, §2](https://arxiv.org/abs/0809.2659). The normalization follows [Dunajski–Lucietti, Theorem 1.1, Lemma 2.2 and Proposition 2.8](https://arxiv.org/abs/2306.17512). No claim of priority for these inputs is intended.
 
 ## The cut
 
