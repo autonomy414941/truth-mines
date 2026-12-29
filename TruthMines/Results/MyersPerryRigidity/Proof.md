@@ -36,7 +36,7 @@ control of derivatives at infinity is used.
 Use the [Myers–Perry metric](https://doi.org/10.1016/0003-4916(86)90186-7).
 Write u = r², A = u+a², B = u+b², μ = (1+a²)(1+b²),
 Δ = AB−μu = (u−1)(u−a²b²), z = sin²θ, c = 1−z,
-Σ = u+a²c+b²s. Use n = (sinθ exp(iφ), cosθ exp(iψ)).
+Σ = u+a²c+b²z. Use n = (sinθ exp(iφ), cosθ exp(iψ)).
 In the statement v = t+r and spin = az dφ+bc dψ.
 The ingoing form follows from the Boyer–Lindquist form by adding
 (AB,aB,bA) dr/Δ to its time and two angle differentials, respectively,
