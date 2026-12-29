@@ -169,7 +169,7 @@ private theorem step_holder {f g : Fin n → Fin n → ℝ} (hA : SymmetricStoch
   exact holder_mean_power (w := stepWeight A)
     (f := fun ij : Fin n × Fin n => f ij.1 ij.2)
     (g := fun ij : Fin n × Fin n => g ij.1 ij.2)
-    (fun ij => by unfold stepWeight; positivity [hA.nonneg ij.1 ij.2])
+    (stepWeight_nonneg hA)
     (fun ij => hf ij.1 ij.2) (fun ij => hg ij.1 ij.2) hq
 
 def scalarConst (q : ℝ) : ℝ := (2:ℝ)^(2*q-2)*q
@@ -189,7 +189,7 @@ theorem centered_scalar (hn : 0 < n) (hA : SymmetricStochastic A) (hC : 0 ≤ C)
     rw [vertex_pair]
     apply vertex_mono
     intro i
-    have h := abs_vertex_le hn (fun j => f i-f j)
+    have h := abs_vertex_le (fun j => f i-f j)
     rw [← hb i] at h
     exact (Real.rpow_le_rpow (abs_nonneg _) h (by linarith)).trans (by
       have hj := vertex_jensen hn (f := fun j => |f i-f j|) (fun j => abs_nonneg _) hq
@@ -290,7 +290,7 @@ theorem upward_extrapolation (hn : 0 < n) (hA : SymmetricStochastic A)
   have hMlip (i j : Fin n) : |M i-M j| ≤ d i j := by
     unfold M
     rw [← vertex_sub]
-    refine (abs_vertex_le hn _).trans ?_
+    refine (abs_vertex_le _).trans ?_
     rw [← vertex_const hn (d i j)]
     exact vertex_mono (fun k => by
       simpa only [d,dist_comm (x k) (x i),dist_comm (x k) (x j)] using hlip k i j)

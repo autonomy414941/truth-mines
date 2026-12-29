@@ -166,7 +166,7 @@ theorem downward_extrapolation (hn : 0 < n) (hA : SymmetricStochastic A)
     rw [vertex_pair]
     apply vertex_mono
     intro i
-    have hh := abs_vertex_le hn (fun j => r i-r j)
+    have hh := abs_vertex_le (fun j => r i-r j)
     rwa [vertex_sub,vertex_const hn] at hh
   have hmean (R : ℝ) (hR : R ∈ Ioc (2*μ) (3*μ)) :
       3*μ/4 ≤ pairMean (fun i j => dist (y R i) (y R j)) := by
