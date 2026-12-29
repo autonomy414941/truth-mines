@@ -17,6 +17,8 @@ the nonempty subsets of the first simplex among the ambient faces.
 
 namespace TruthMines.Results.HerzogComparison
 
+open TruthMines.Core.Combinatorics.BlockExpansion
+
 open Finset StanleyIdeal
 open scoped Classical
 

@@ -15,6 +15,8 @@ that symbol, strictly cheaper than a letter.
 
 namespace TruthMines.Results.StanleyIdeal
 
+open TruthMines.Core.Combinatorics.BlockExpansion
+
 open Finset
 
 open Function

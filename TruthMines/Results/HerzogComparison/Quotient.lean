@@ -15,6 +15,8 @@ each second simplex as a single interval within its word filter.
 
 namespace TruthMines.Results.HerzogComparison
 
+open TruthMines.Core.Combinatorics.BlockExpansion
+
 open Finset StanleyIdeal
 open scoped Classical
 
