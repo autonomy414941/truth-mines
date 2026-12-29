@@ -1,0 +1,674 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={A stress three-point criterion for a relativistic mass gap}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily STRESS CORRELATIONS AT DOUBLED DISTANCES}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE II}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}A stress three-point criterion for a\\[3pt] relativistic mass gap\par}
+\vspace{1.2em}
+\noindent
+Consider the sum $C(t)$ of the positive vacuum two-point functions of
+all components of a four-dimensional stress tensor, at time separation
+$t>0$ and zero spatial displacement. There is a simple alternative
+between a small value at one separation and a lower bound at every
+separation, \emph{provided} one has a relative bound on stress
+three-point functions at the planes halfway between pairs of points.
+Write $X(t)=t^4\sqrt{C(t)}$. With $K(t)$ as in \eqref{triangle}, we prove
+\[
+        \boxed{\qquad X(t)\ \le\ \frac{4\pi^2}{3}K(t)X(t/2)^2 .\qquad}
+\]
+The numerical constant comes from a Lorentz spectral inequality and
+a three-dimensional integral. Iteration gives a physical gap if the
+initial value absorbs the accumulated losses. Polynomial growth of the
+loss with distance is allowed.
+
+\medskip
+\noindent
+For free scalars with canonical stress we prove the required relative
+bound uniformly in their masses. A standard improvement of the stress
+invalidates any constant bound even for one massive field. The
+Yang--Mills estimate on the three-point functions and the required
+smallness are both open. This is a conditional criterion for a
+specified vacuum phase. The eight theorems in \texttt{StressDoubling.lean}
+cover the real-variable steps explicitly indicated below.
+
+\section{The test}
+Take a nontrivial bosonic Wightman theory in four-dimensional Minkowski
+space, with a unique translation-invariant vacuum $\Omega$, the forward
+spectrum, and a Hermitian symmetric conserved tensor $T$ that generates
+translations by the local charge commutator of \cite{I}. All fields
+are tempered, in finite-dimensional covariant multiplets, and their
+words span a dense subspace. Write $H$ for energy and $m$ for the
+infimum of its strictly positive spectrum.
+
+Assume smooth Euclidean correlations at pairwise distinct points,
+covariance under rotations, the reflected word inner products of the
+vacuum reconstruction for any hyperplane, and the Euclidean shell
+identity. More precisely, a stress flux through a surface enclosing
+one insertion differentiates that insertion in the indicated direction,
+up to the common stress sign. The other insertions are exterior.
+The flux is integrated with the outward normal. The test-function
+version uses $-\partial_a\chi$ for a cutoff $\chi$ equal to one near
+that insertion and vanishing near all others. These assumptions are
+natural in the setting of \cite[(3.9), Thm.~4.2(3)--(4), Prop.~46.4]{CYM}.
+We use them as hypotheses and center every component by its vacuum
+expectation. This leaves the flux identities unchanged.
+
+Let $\epsilon_{ab}=(-1)^{\mathbf1_{a=4}+\mathbf1_{b=4}}$ for
+$1\le a,b\le4$ and $x_\pm=\pm te_4/2$. Use the Euclidean fields
+in the following expressions, with all ordered component pairs in
+the sums,
+\begin{align}
+ C(t)&=\sum_{a,b}\epsilon_{ab}
+            \langle T_{ab}(x_-)T_{ab}(x_+)\rangle , \label{C}\\
+ B(t,\bm y)&=\sum_{a,b}\epsilon_{ab}
+ \langle T_{ab}(x_-)T_{44}(\bm y,0)T_{ab}(x_+)\rangle ,
+ \qquad d=\sqrt{t^2/4+|\bm y|^2}. \label{B}
+\end{align}
+The $\epsilon$ signs implement reflection, so $C(t)$ is a sum of
+positive spectral integrals. Either global sign of the stress is allowed.
+We only take absolute values of $B$ \emph{after} the component sum.
+Our input at distance $t$ is the finite number $K(t)>0$ in
+\begin{equation}\label{triangle}
+     |B(t,\bm y)|\le K(t)\sqrt{C(t)}\, C(d)
+                 \qquad (\bm y\in\R^3).
+\end{equation}
+The two legs of equal length $d$ each supply a square root of a two-point
+function. A bound after integrating the absolute value over the plane
+suffices as well.
+
+\begin{theorem}\label{crit}
+Fix $s>0$ and put $t_j=2^j s$. Suppose \eqref{triangle} holds at
+$t_{j+1}$ for all $j\ge0$, with $L_j=(4\pi^2/3)K(t_{j+1})$.
+If some $c>0$ satisfies
+\begin{equation}\label{budget}
+    \log X(s)+\sum_{j=0}^{n-1}2^{-j-1}\log L_j\ \le\ -c
+                      \qquad\text{for every sufficiently large } n ,
+\end{equation}
+then $m\ge c/s$. In particular, if $L_j\le A q^j$ with $A>0$, $q\ge1$ and
+$AqX(s)<1$, then
+\begin{equation}\label{rate}
+                     m\ge -s^{-1}\log(AqX(s)).
+\end{equation}
+For a uniform bound $K(t)\le K$ on $t\ge 2s_0$, a gapless theory
+must satisfy $X(s)\ge 3/(4\pi^2 K)$ for every $s\ge s_0$.
+\end{theorem}
+
+The large-distance bounds on the ratios in \eqref{triangle} are
+substantive conditions. A single value of $C$ in isolation gives
+no such conclusion. The preceding note \cite{I} supplies counterexamples
+with identical readings at finitely many separations.
+
+\section{A spectral inequality with no threshold assumption}\label{spectral}
+For the sum in \eqref{C}, Lorentz covariance and conservation give
+\begin{equation}\label{slope}
+                         -t C'(t)\ge 6C(t).
+\end{equation}
+In particular $t^6 C(t)$ is nonincreasing. We prove this directly
+on measures to include massless shells, atoms in invariant mass and
+singular continuous mass distributions. No use is made of a particle
+spectrum.
+
+Use the metric $g=\operatorname{diag}(1,-1,-1,-1)$, a momentum
+$p=(E,\bm p)$, $r=|\bm p|$, and lower tensor indices in this section.
+Let $S$ be the positive matrix-valued spectral measure of the centered
+Minkowski stress, with the scalar Fourier factor included. Denote by
+$W$ the sum of its diagonal entries and by $U$ the part with the first
+index zero,
+\[
+   W=\sum_{\mu,\nu}S_{\mu\nu,\mu\nu},\qquad
+   U=\sum_\nu S_{0\nu,0\nu},\qquad
+   C(t)=\int e^{-tE}\dd W.
+\]
+The last formula follows by the reflected sign convention at the
+Euclidean points. There is no atom at the origin. Let $x=r^2/E^2$
+on the punctured forward cone. The key polarization inequality is
+\begin{equation}\label{pol}
+                         (1-5x)W+8U\ge0 .
+\end{equation}
+
+\subsection{Why the polarizations can be computed pointwise}
+The matrix $S$ has a positive semidefinite density with respect to $W$.
+Conservation puts the range in $p^\mu T_{\mu\nu}=0$ almost everywhere.
+We justify also the pointwise invariance of this density under the
+connected stabilizer of $p$. This avoids assuming densities in the
+momentum variables. For an infinitesimal Lorentz transformation $X$
+with tensor generator $D_X$, differentiated covariance gives
+\begin{equation}\label{cov}
+  \int (Xp)\cdot\partial f\dd S
+       =-\int f(D_X\dd S+\dd S D_X^*) .
+\end{equation}
+The finite version is $S(\Lambda A)=D(\Lambda)S(A)D(\Lambda)^*$.
+For $X(p)$ a smooth linear combination of constant generators that
+annihilates $p$ identically, apply \eqref{cov} to the corresponding
+coefficient functions times a compact test $f$ and add. The left side
+vanishes by the product rule and
+$\operatorname{div}(X(p)p)=0$, since all constant generators have trace
+zero. Take the finitely many fields obtained by contracting $p$ into
+a basis of alternating three-forms and raising one index with the metric.
+At each $p\ne0$ these span the stabilizer algebra. Indeed every two-form
+$\omega$ annihilated by contraction with $p$ is the contraction of
+$\alpha\wedge\omega$ for any covector with $\alpha(p)=1$.
+This gives the desired invariance of the density off a common null set
+by exponentiating the infinitesimal identities.
+
+\subsection{Timelike and null momenta}
+At timelike momenta go to rest. Conservation leaves a spatial symmetric
+tensor. The scalar and traceless symmetric parts are inequivalent
+irreducibles of the rotation group over $\C$, so the density is a
+nonnegative combination of the two projectors. Transforming back, and
+absorbing positive scalar factors in the coefficients, the two tensors
+are
+\[
+ P_{\mu\nu}P_{\rho\sigma},\qquad
+ \tfrac12(P_{\mu\rho}P_{\nu\sigma}+P_{\mu\sigma}P_{\nu\rho})
+              -\tfrac13 P_{\mu\nu}P_{\rho\sigma},
+ \qquad P_{\mu\nu}=p_\mu p_\nu-g_{\mu\nu}p^2.
+\]
+Summing their indicated diagonal entries and dividing by $E^4$ gives
+\[
+\begin{array}{c|ccc}
+ & W & U & (1-5x)W+8U\\ \hline
+ 0 & 3-2x+3x^2 & x+x^2 & (1-x)(3-6x+15x^2)\\
+ 2 & 5-10x/3+x^2 & 5x/3-x^2/3 & 5(1-x)^3
+\end{array}
+\]
+with the row labels denoting spin. The last column is nonnegative.
+This algebraic step is \texttt{polarization\_bound}.
+
+At a nonzero null momentum the null rotations act unipotently on
+symmetric tensors. A positive semidefinite form $S_0$ invariant by
+congruence under a matrix $D$ has invariant range. On that range
+$D$ is conjugate to a unitary by the positive square root of the
+restricted matrix $S_0$. Thus each null rotation acts trivially on
+the range. To compute its fixed tensors, write $q=p_\flat$ and
+choose a covector $l$ with $q\cdot l=1$ and orthonormal spacelike
+transverse covectors $e_2,e_3$ orthogonal to $q,l$, with $l$ null.
+Conservation removes all $l$ factors from a symmetric tensor.
+The two infinitesimal null rotations kill $q$ and send $e_b$ to
+$-\delta_{ab}q$ for $a=2,3$ respectively, up to sign convention.
+Invariance first removes the $e_b e_c$ terms and then all mixed
+$q e_b$ terms. Only $q q$ remains. Hence $U=W/2$ there, giving
+equality in \eqref{pol}. This also shows why treating the light cone
+by a massive rest frame alone would leave an issue.
+
+\subsection{An integration by parts in the boost directions}
+For an infinitesimal boost in direction $i$, the momentum vector field
+is $V_i=p^i\partial_E+E\partial_{p^i}$ and the lower-index generator
+mixes rows $0,i$ and columns $0,i$ with minus signs. The trace of the
+generator of congruence on a rank-one matrix from $T$ is therefore
+$-8\operatorname{Re}\sum_\nu T_{0\nu}\overline{T_{i\nu}}$.
+After multiplying by $p^i$, summing in $i$, and using
+$\sum_i p^i T_{i\nu}=-E T_{0\nu}$, this becomes $8E\sum_\nu|T_{0\nu}|^2$.
+The same calculation applies to positive matrix densities by addition.
+
+Set $Q=r^2+\delta^2$, $\delta>0$. In \eqref{cov} take traces and sum
+the tests $f_i=e^{-tE}Ep^i/Q$. They can be cut off at large momentum
+and then passed to the limit by temperedness and the cone condition.
+Since $\sum_i V_i(Ep^i/Q)=(r^2+E^2)/Q+2E^2\delta^2/Q^2$, the result is
+\begin{align*}
+ t\int E e^{-tE}\frac{r^2}{Q}\dd W
+   =\int e^{-tE}\left[
+       \left(\frac{r^2+E^2}{Q}+\frac{2E^2\delta^2}{Q^2}\right)\dd W
+                         +\frac{8E^2}{Q}\dd U\right]
+   \ge 6\int e^{-tE}\frac{r^2}{Q}\dd W .
+\end{align*}
+All terms in the middle are positive measures. The bound by
+$-t C'(t)$ on the left excludes any $W$-mass at $r=0,E>0$ by the
+term $E^2/Q$ as $\delta$ decreases to zero. Taking the limit on the
+two sides gives \eqref{slope}. A linear massless improvement
+$(\partial_\mu\partial_\nu-g_{\mu\nu}\Box)\phi$ has pure null
+polarization and gives a nonzero multiple of $t^{-6}$ on its own.
+Thus even in the presence of a canonical free massless stress, adding
+such an improvement prevents increasing the universal exponent at
+large $t$.
+
+\section{Flux on the plane and iteration}
+\subsection{Removing the distant part of a closed surface}
+We claim that under \eqref{triangle}
+\begin{equation}\label{flux}
+ -C'(t)=\left|\int_{\R^3} B(t,\bm y)\dd^3 y\right|.
+\end{equation}
+We give the justification because a global limit of charges on vacuum
+vectors is not automatic. For fixed $t$ surround $x_+$ by the upper half
+of a ball of radius $R>t$ centered at the origin, with its flat boundary
+on the midplane. By the flux hypothesis the sum for this surface is
+$\pm C'(t)$. Smooth approximation, away from the insertions, allows the
+edge of the half-ball.
+
+The spherical part tends to zero. Indeed an insertion at $R u$ for a
+unit vector $u$ can be reflected in the direction $u$. Fix $a>t+1$.
+The two other insertions form a word with projections on this direction
+bounded by $t/2$ and are separated from the plane at coordinate $a$.
+The associated reflected word vectors form a compact family as the
+direction varies. One can rotate that direction to the time axis and
+take all rotations in the compact group. Continuity in norm follows
+from the separated four-point Gram kernels. The one-stress insertion
+on the other side, at distance $R-a$, gives a centered vector of norm
+bounded by a fixed multiple of $\sqrt{C(2(R-a))}$. More usefully, split
+that distance into two equal parts in the Hilbert-space pairing. This
+leaves a one-stress norm bounded by a multiple of $\sqrt{C(R-a)}$ and
+damps the centered pair vector by $e^{-(R-a)H/2}$. The latter norm
+tends to zero uniformly on its compact family by the strong vacuum
+limit and contractivity. Subtracting the vacuum component costs
+nothing because the stress is centered. By \eqref{slope} the product
+is $o(R^{-3})$, which absorbs the surface area. This argument is also
+valid for tensor contractions with the uniformly bounded normals.
+The integral on the flat part converges absolutely by \eqref{triangle}
+and \eqref{slope}. This proves \eqref{flux}.
+
+\subsection{The numerical factor}
+The same inequality bounds the integral of the two equal legs,
+\begin{equation}\label{plane}
+ \int_{\R^3}C\left(\sqrt{t^2/4+|\bm y|^2}\right)\dd^3 y
+ \le (t/2)^3 C(t/2)\int_{\R^3}(1+|\bm z|^2)^{-3}\dd^3z
+ =\frac{\pi^2}{32}t^3 C(t/2).
+\end{equation}
+The radial integral is $4\pi\int_0^{\pi/2}\sin^2\theta\cos^2\theta\dd\theta$
+by the tangent substitution. Combining \eqref{slope}, \eqref{flux}
+and \eqref{plane} gives
+\[
+ 6 C(t)\le -t C'(t)\le
+        \frac{\pi^2}{32} K(t)t^4\sqrt{C(t)}\, C(t/2).
+\]
+The stress sum is strictly positive since it contains the nonzero
+momentum density of \cite{I}. Divide by its square root and multiply by
+$t^4/6$ to get the claimed recurrence,
+\begin{equation}\label{step}
+        X(t)\le (4\pi^2/3)K(t)X(t/2)^2 .
+\end{equation}
+The last algebraic step is \texttt{flux\_step}. In particular the
+whole argument works if the input on the plane is only
+$\int |B(t,\bm y)|\dd^3y\le(\pi^2/32)K(t)t^3\sqrt{C(t)}C(t/2)$.
+
+\subsection{From the scalar iteration to a mass}
+Write $x_n=X(t_n)$. Taking logarithms of $x_{n+1}\le L_n x_n^2$
+and dividing by $2^{n+1}$ telescopes to
+\[
+   2^{-n}\log x_n\le \log x_0+\sum_{j<n}2^{-j-1}\log L_j .
+\]
+This proves $x_n\le e^{-c2^n}$ eventually under \eqref{budget}.
+For the special case $L_j\le A q^j$ one can also square
+$A q^{n+1}x_n$ at each step to obtain
+$A q^{n+1}x_n\le (Aq x_0)^{2^n}$.
+In either case use $C(t_n)=x_n^2/t_n^8$. If any band of energy at most
+$b<2c/s$ had positive $W$-weight then this expression would be at least
+$W(\{E\le b\})e^{-bt_n}$, a contradiction. The same applies with
+$c=-\log(Aq x_0)$ in the second case. The $01$ component is a summand,
+so its threshold is at least $2c/s$. Theorem~1.1 of \cite{I} gives
+$m\ge c/s$. This proves Theorem~\ref{crit}.
+
+The logarithmic iteration, its consequence when the finite sums obey
+the bound for every $n$, the geometric loss estimate and the comparison
+of conflicting exponential rates are \texttt{log\_budget},
+\texttt{budget\_decay}, \texttt{geometric\_loss} and
+\texttt{detected\_rate}. These statements concern real numbers and
+sequences. The combined lower-band comparison with geometric losses
+is \texttt{band\_threshold}. The field-theoretic estimates here
+are paper arguments.
+
+\section{A sharp three-point bound in a family with a stress tensor}
+\begin{prop}\label{free}
+For a real free scalar of any mass $\mu\ge0$ with its canonical stress,
+\eqref{triangle} holds with
+\[
+                            K=2\sqrt{2/3}.
+\]
+This constant works for arbitrary finite independent sums and is sharp
+already for any one positive mass.
+\end{prop}
+
+\begin{proof}
+Use the Euclidean fields $g=(\partial_1\phi,\ldots,\partial_4\phi,\mu\phi)$
+as a column vector. Apart from the common sign, the canonical Wick
+stresses are $:\!g^{\mathsf T} A_{ab}g\!:$ with
+\[
+ A_{ab}=\tfrac12(e_a e_b^{\mathsf T}+e_b e_a^{\mathsf T}
+                         -\delta_{ab} I_5).
+\]
+Let $R=\operatorname{diag}(1,1,1,-1,1)$ and write
+$G(z)=\langle g(z)g(0)^{\mathsf T}\rangle$ at a nonzero displacement.
+By reflection positivity $F_s=G(se_4)R$ is real symmetric positive
+semidefinite for $s>0$. The kernel has $G(-z)=G(z)^{\mathsf T}$ and
+is covariant under Euclidean rotations and reflections acting trivially
+on its last component. Put $F=F_t$ and $Z=G(x_+-(\bm y,0))$.
+In particular $ZZ^{\mathsf T}$ is an orthogonal conjugate of $F_d^2$
+by a spatial-time rotation in the first four coordinates.
+
+On real symmetric $5$ by $5$ matrices set
+\[
+   [X,Y]=2\sum_{a,b}\Tr(A_{ab}X A_{ab}Y),\qquad Q(X)=[X,X].
+\]
+This form is invariant under simultaneous orthogonal changes of the
+first four coordinates. Direct summation for
+$X=\left(\begin{smallmatrix}L&u\\u^{\mathsf T}&z\end{smallmatrix}\right)$
+gives
+\[
+ Q(X)=\Tr L^2+(\Tr L)^2+2|u|^2+2z^2 .
+\]
+Thus Cauchy--Schwarz applies. Wick contraction of the pair and of the
+two orientations of the three-cycle gives
+\begin{equation}\label{Wick}
+     C(t)=Q(F),\qquad |B(t,\bm y)|=2\left|[F,ZZ^{\mathsf T}]\right|.
+\end{equation}
+Indeed the kernels in the cycle starting at $x_+$, going through the
+midplane point and ending at $x_-$ are $Z$, $R Z^{\mathsf T}R$, and
+$RF$ on the closing edge. In
+$8\sum_{a,b}\epsilon_{ab}\Tr(A_{ab} Z A_{44} RZ^{\mathsf T}R A_{ab}RF)$
+use $RA_{ab}R=\epsilon_{ab}A_{ab}$ and $A_{44}R=-I_5/2$.
+There is no absolute value estimate on individual Feynman diagrams here.
+
+For a positive semidefinite $Y$ with orthonormal eigenvectors $u_i$ and
+eigenvalues $\lambda_i$ write
+\[
+     Q(Y)=\sum_{i,j} h_{ij}\lambda_i\lambda_j,\qquad
+     h_{ij}=2\sum_{a,b}|u_i^{\mathsf T} A_{ab}u_j|^2\ge0 .
+\]
+If the first four coordinates of $u_i$ have squared length $v$, then
+$h_{ii}=2(1-v+v^2)\ge 3/2$. Consequently
+\[
+      Q(Y^2)\le \max_i\lambda_i^2\, Q(Y)\le \tfrac23 Q(Y)^2 .
+\]
+The last estimate is \texttt{quadratic\_weight} for finite nonnegative
+arrays and eigenvalues. Together with \eqref{Wick} this yields
+$|B|\le 2\sqrt{Q(F)Q(F_d^2)}\le 2\sqrt{2/3}\sqrt{C(t)}C(d)$.
+For independent systems both centered correlators add. Bounding each
+square root of a summand by the square root of the sum proves the
+same assertion. We prove sharpness below.
+\end{proof}
+
+\section{What a conserved improvement changes}\label{failure}
+\begin{prop}\label{improved}
+Even for one massive real free scalar, a local conserved improvement
+of canonical dimension four can make the necessary loss $K(t)$ grow
+at least linearly. More precisely the stress
+\[
+       T_{\mu\nu}^{(\xi)}=T_{\mu\nu}^{\rm can}
+          +\xi(g_{\mu\nu}\Box-\partial_\mu\partial_\nu):\!\phi^2\!:
+\]
+in Minkowski signature with $\xi=1/4$ requires
+$K(t)\ge (\sqrt{2/15}+o(1))\mu t$ as $t\to\infty$ in \eqref{triangle},
+even for the version integrated with $C(d)$ on the right.
+\end{prop}
+\begin{proof}
+The correction is symmetric and identically conserved. Its $0\nu$
+charges are spatial derivatives, hence the commutators with the
+integrated corrections vanish by locality when the differentiated cutoff
+is outside the causal reach. The Euclidean closed-surface translation
+flux vanishes as well. In fact the correction with first index $a$ is
+the divergence in index $c$ of
+$\xi(\delta_{ab}\partial_c-\delta_{cb}\partial_a):\!\phi^2\!:$,
+antisymmetric in $c,a$. Integration against the shell weight and
+one integration by parts use only separated kernels. The Wick stress
+with this finite improvement still has a finite leading ultraviolet
+coefficient by differentiation of the free propagator.
+
+Write $p,q$ for future momenta on the shell of mass $\mu>0$, using
+$d\sigma(p)=\dd^3p/((2\pi)^3 2E_p)$ with $E_p=\sqrt{\mu^2+|\bm p|^2}$.
+By the bilinear field expansion its pair form factor is
+\begin{align*}
+ A_{\mu\nu}^{(\xi)}(p,q)
+  ={}&-p_\mu q_\nu-q_\mu p_\nu+g_{\mu\nu}(p\cdot q+\mu^2)\\
+    &+2\xi\big((p+q)_\mu(p+q)_\nu-g_{\mu\nu}(p+q)^2\big) .
+\end{align*}
+Thus $C(t)$ is half the integral of $\|A^{(\xi)}\|_{\rm F}^2
+ e^{-t(E_p+E_q)}$ against the two shell measures, where the norm
+is the ordinary sum of squared component moduli under the square root.
+The factor $1/2$ is the two-particle symmetry factor. At rest the
+canonical tensor has three spatial diagonal entries $-2\mu^2$ and
+all others zero. At $\xi=1/4$ the entire tensor reduces to
+$(p-q)_\mu(p-q)_\nu/2$. It follows that
+\begin{equation}\label{threshold}
+ C(t)\sim D e^{-2\mu t}t^{-p_*},\qquad
+ (D,p_*)=
+ \begin{cases}
+ (3\mu^5/(16\pi^3),\,3),&\xi=0,\\
+ (15\mu^3/(64\pi^3),\,5),&\xi=1/4 .
+ \end{cases}
+\end{equation}
+To see the coefficients use $\bm p=\sqrt{\mu/t}\,\bm u$ and
+$\bm q=\sqrt{\mu/t}\,\bm v$. The limiting Gaussian integral gives
+$\mu/(8(2\pi)^3)$ after extracting $e^{-2\mu t}t^{-3}$, multiplied
+by $12\mu^4$ or by $\mu^2/(4t^2)$ times
+$\mathbb E|\bm u-\bm v|^4=60$ for two standard independent Gaussians.
+Dominated convergence follows from
+$t(E_p-\mu)=|\bm u|^2/(\sqrt{1+|\bm u|^2/(\mu t)}+1)$, which controls
+a linear exponential tail at large $|\bm u|$ for $\mu t\ge1$.
+The difference $|E_p-E_q|$ is at most $|\bm p-\bm q|$.
+The same proof with the energy multiplier gives
+$-C'(t)/C(t)\to 2\mu$.
+
+In general suppose $C(t)\sim D e^{-Mt}t^{-p_*}$ for $M>0$ and
+$p_*\ge0$ with $-C'(t)/C(t)\to M$. Substituting
+$\bm y=\sqrt{t/M}\,\bm z$ gives
+\[
+  \int_{\R^3} C(d)\dd^3y\ \sim\ (\pi t/M)^{3/2}C(t/2).
+\]
+Indeed $M(d-t/2)$ tends to $|\bm z|^2$ and controls a linear tail
+uniformly for $Mt\ge1$, by the same rationalization as above.
+The asymptotic for $C$ is uniform in $d\ge t/2$ in the relative-error
+sense. The flux identity forces
+\begin{equation}\label{required}
+   K(t)\ge \frac{-C'(t)}{\sqrt{C(t)}\int C(d)\dd^3y}
+       \ \sim\ \frac{M^{5/2}}{2^{p_*}\pi^{3/2}\sqrt{D}}\,
+                          t^{p_*/2-3/2}.
+\end{equation}
+Inserting \eqref{threshold} gives $2\sqrt{2/3}$ for canonical stress
+and $\sqrt{2/15}\,\mu t$ for the improved stress, proving both claims.
+The particle mass has remained $\mu$ throughout.
+\end{proof}
+
+
+\section{The gauge-field normalization and a short-distance obstruction}\label{vector}
+\subsection{An exact equality for free gauge fields}
+The numerical factor in \eqref{step} can be refined by using
+\[
+ \ell(t)=-t C'(t)/C(t),\qquad
+ I(t)=\int_{\R^3}\frac{C((t/2)\sqrt{1+|\bm z|^2})}{C(t/2)}\dd^3z .
+\]
+The proof actually gives
+\begin{equation}\label{exactK}
+ X(t)\le \frac{32 I(t)}{\ell(t)}K(t) X(t/2)^2,\qquad
+ K(t)\ge K_{\rm flux}(t):=
+ \frac{\ell(t)}{32 I(t)}\frac{X(t)}{X(t/2)^2} .
+\end{equation}
+Here $K_{\rm flux}$ is necessary for the pointwise estimate or its
+version integrated with $C(d)$. The equality case below also tests
+the placement of the time indices and the factors from the plane area.
+
+For $N$ independent Maxwell fields normalized by the usual quadratic
+action in four dimensions one has
+\[
+ C(t)=\frac{36N}{\pi^4 t^8},\qquad
+ |B(t,\bm y)|=\frac{72N}{\pi^6 t^4 d^8}.
+\]
+For a direct derivation, in the six coordinates $F_{ab}$ with $a<b$
+the one-field covariance at displacement $x$ is
+\[
+ \frac{1}{\pi^2|x|^4}\,
+   \bigwedge^2\left(I_4-\frac{2x x^{\mathsf T}}{|x|^2}\right).
+\]
+This follows by differentiating the Euclidean potential kernel
+$\delta_{ab}/(4\pi^2|x|^2)$ at both ends and antisymmetrizing.
+The matrix after the scalar factor is orthogonal. Write $R$ for it on
+the time axis. The Maxwell quadratic forms $A_{ab}$ for the stresses
+$\sum_c F_{ac}F_{bc}-\delta_{ab}\sum_{c,e}F_{ce}^2/4$ satisfy
+$A_{44}R=-I_6/2$ and $\sum_{a,b}\Tr A_{ab}^2=18$.
+In fact four diagonal forms contribute $6/4$ each and twelve
+off-diagonal ones contribute one each. The same cycle computation
+as in \eqref{Wick} now gives the displayed correlations, using the
+orthogonality of the six-coordinate matrices for the two equal legs.
+Thus
+\[
+      X_*=\frac{6\sqrt N}{\pi^2},\qquad
+      K_*=\frac{1}{3\sqrt N},\qquad
+      I=\frac{\pi^2}{8},\qquad \ell=8.
+\]
+Equality holds pointwise in \eqref{triangle} and in \eqref{exactK}.
+In particular the refined doubling test is exactly at equality for a
+massless gauge multiplet of any multiplicity.
+
+\subsection{Why the free constant cannot simply be carried along the flow}
+We give a conditional quantitative check specific to the expected
+short-distance behavior of the non-Abelian gauge theory. Suppose that
+for some $\Lambda>0$ and $L=\log(1/(\Lambda t))$ tending to infinity,
+\begin{equation}\label{assumeAF}
+ t^8 C(t)= X_*^2\left(1-\frac{10}{33L}
+                     +O\left(\frac{\log L}{L^2}\right)\right).
+\end{equation}
+Here $N$ is the dimension of the Lie algebra. We explain the perturbative
+input below. Then a necessary bound on \emph{every} $K$ in
+\eqref{triangle} at sufficiently short distances is
+\begin{equation}\label{KAF}
+ K(t)\ \ge\ K_{\rm flux}(t)
+     = K_*\left(1+\frac{5}{33L}
+                   +O\left(\frac{\log L}{L^{3/2}}\right)\right).
+\end{equation}
+Thus the free upper bound fails already in the weak regime, despite
+the decrease of $X(t)$ below the free value. This concerns an attempted
+bound beginning arbitrarily far in the ultraviolet. It does not rule
+out a suitable estimate beginning at some fixed physical separation.
+
+To prove \eqref{KAF}, first rescale $s$ near one and consider
+$F_t(s)=t^8 C(ts)/X_*^2$. Its derivatives through order five are
+uniformly bounded on $[1/2,3/2]$ for small $t$. Indeed
+$(tE)^j e^{-stE}$ is bounded by a constant times $e^{-tE/4}$
+and \eqref{assumeAF} controls $t^8 C(t/4)$. With
+$h=L^{-1/2}$, the symmetric five-point first derivative at one
+has error $O(h^4)$. Replacing its values at $1\pm h,1\pm2h$
+by $s^{-8}(1-10/(33L))$ gives an additional error
+$O(h^{-1}(\log L)/L^2)$. It follows that
+$\ell(t)=8+O((\log L)/L^{3/2})$. This argument does not differentiate
+an unspecified error term. For $I(t)$ use \eqref{assumeAF} up to
+$|\bm z|\le L$. The two logarithms differ from $L$ by at most
+$O(\log L)$, so the ratio is
+$(1+|\bm z|^2)^{-4}(1+O((\log L)/L^2))$ there. By \eqref{slope} the
+remaining tail contributes $O(L^{-3})$. Hence
+$I(t)=\pi^2/8+O((\log L)/L^2)$. Substituting these bounds and the
+expansions at $t$ and $t/2$ into \eqref{exactK} proves \eqref{KAF}.
+
+\paragraph{Origin and status of the input.}
+The two-loop coefficient can be read from \cite[(3.4), (4.1)--(4.2)]{ZC}
+by setting the number of quark flavors to zero. After the common
+factor, the logarithmic derivative of the transverse traceless
+coefficient is $-N/10+a_s C_A N/18+O(a_s^2)$, where
+$a_s=g^2/(4\pi^2)$ and $C_A$ is the adjoint Casimir. The transverse
+scalar term starts at $a_s^2$. Up to this order of interest the
+noncontact part therefore has the free tensor structure multiplied
+by $1-5C_A a_s/9$. A constant in the momentum coefficient multiplies
+a polynomial tensor and is a contact term. The position-space shear
+calculation in \cite[(4.5)--(4.6)]{SVVZ} gives the same relative factor
+$1-20C_A g^2/(9(4\pi)^2)$ for pure $\mathrm{SU}(n)$.
+The usual running at scale $1/t$ gives
+$C_A a_s=6/(11L)+O((\log L)/L^2)$, hence the coefficient in
+\eqref{assumeAF}. This substitution uses the separated, Ward-normalized
+perturbative prescription. The implication from \eqref{assumeAF}
+to \eqref{KAF} is independent of the perturbative derivation. We have
+checked the cited coefficients and their conversion, without
+recomputing the two-loop diagrams or proving the expansion with an
+error bound in a Wilson vacuum.
+
+\section{Checks and scope of the criterion}
+The script \texttt{doublecheck.py} first checks the two polarization
+polynomials, transversality and the boost divergence symbolically.
+Solving for symmetric tensors fixed by two null rotations gives
+dimension two before conservation and one afterwards. The separate
+numerical calculation uses the 15-component list of the scalar,
+its gradient and its symmetric Hessian. At nonzero separation it
+differentiates the scalar kernel up to order four by the chain rule,
+including all equal-coordinate pairings, and evaluates the full
+Wick contractions with both stress signs from reflection. This also
+checks the smaller matrix identity \eqref{Wick}. Spatial quadrature
+of the three-point function in 13 cases agrees with an independent
+finite difference of $C$ to a relative error below $10^{-9}$ in the
+tested runs. The estimated powers in \eqref{threshold} from lengths
+$800/\mu$ and $1600/\mu$ are approximately $3.0043$ and $5.0047$.
+These are regression checks. The exact claims are proved above. For the gauge normalization the checks
+differentiate the potential kernel directly at five rational directions,
+sum all 16 stress-component cycles, integrate the radial factor, and
+verify the conversion of the first relative coefficient symbolically.
+
+For illustration, at $\mu=1$ the analytic constant from
+Proposition~\ref{free} and numerical two-point values in
+\eqref{rate} give
+\[
+\begin{array}{c|ccccc}
+ s &6&10&20&40&100\\\hline
+ -s^{-1}\log\big((4\pi^2/3)KX(s)\big)
+     &0.09338&0.34711&0.59363&0.75509&0.87950 .
+\end{array}
+\]
+By \eqref{threshold} the expression converges to the true mass.
+The canonical massless scalar instead has $C(t)=12/(\pi^4 t^8)$
+and the smallness test fails at every separation.
+
+For four-dimensional Wilson Yang--Mills a possible application would
+require an estimate on the centered mixed stress insertion in \eqref{B}
+in a common vacuum phase, with normalization fixed by its shell flux.
+For example a uniform upper bound on the ratios in \eqref{triangle}
+and one sufficiently small $X(s)$ in the range of that bound would
+suffice. Independent estimates of the discounted losses would work
+as well. The free-field computation exploits a quadratic Wick structure.
+It supplies no bound on the interacting ratios. No statement here
+proves the needed smallness, extrapolates from a finite box without
+error estimates, or extends the stress action to unspecified additional
+cutoff limits.
+
+\begin{thebibliography}{9}
+\bibitem{I}
+\emph{What one momentum density can and cannot tell us about a mass gap},
+companion research note, Theorem~1.1 and Sections~3--5, in the same
+directory as this paper.
+\bibitem{CYM}
+\emph{Continuum Yang--Mills Theory}, submission dated November 15,
+2026, \href{https://github.com/yang-mills-group/OpenAI-informal-20261115/blob/main/continuum-yang-mills-theory.pdf}{manuscript},
+Thm.~4.2 and Prop.~46.4, pp.~396--399. See also
+\href{https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf}{the November assessment}
+for the scope of the earlier formal submission.
+\bibitem{ZC}
+M.~F.~Zoller and K.~G.~Chetyrkin, \emph{OPE of the energy-momentum
+tensor correlator in massless QCD},
+\href{https://arxiv.org/abs/1209.1516}{arXiv:1209.1516v3}.
+\bibitem{SVVZ}
+Y.~Schr\"oder, M.~Veps\"al\"ainen, A.~Vuorinen and Y.~Zhu,
+\emph{The ultraviolet limit and sum rule for the shear correlator in
+hot Yang--Mills theory},
+\href{https://arxiv.org/abs/1109.6548}{arXiv:1109.6548v2}.
+\end{thebibliography}
+\end{document}
