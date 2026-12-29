@@ -250,7 +250,7 @@ one per ordered pair of double fibers.
 
 #### Why there are few complementary edges
 
-By [EdgeCounts.lean](EdgeCounts.lean), we can discard at most $4hn$ ordered
+By [FiniteRelationCounting.lean](../../Core/Combinatorics/FiniteRelationCounting.lean), we can discard at most $4hn$ ordered
 complementary edges and retain an induced core $C$ of minimum complementary
 degree $2h$. Choose $5e<h$. Say $X$ and $Y$ agree if there is no $x\in C$
 with $x\in X$ and $m(x)\in Y$. [Agreement.lean](Agreement.lean) proves

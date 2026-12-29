@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.CompressWithAnother.Closure
 public import TruthMines.Results.TripleRendezvous.ReachablePairs
 
@@ -17,6 +18,8 @@ cover the images of `R` under arbitrary words.
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.CompressWithAnother
 
@@ -90,15 +93,15 @@ lemma reachable_count_of_packing {q cost N : ℕ} (hR : R.Nonempty)
     (hP : N * (Fintype.card Q - q) < P)
     (hlarge : ∀ w : List α, w.length ≤ P → q < #(A.image R w))
     (hcost : ∀ w : List α, w.length ≤ P →
-      #(edges (A.AreMergedWithin (t+P)) (A.image R w) (A.image R w)) ≤ cost)
+      #(Rel.interedges (A.AreMergedWithin (t+P)) (A.image R w) (A.image R w)) ≤ cost)
     (hpack : ∀ S : Finset (List α), (∀ w ∈ S, w.length ≤ P) →
       (∀ u ∈ S, ∀ v ∈ S, u ≠ v →
-        h^2 ≤ #(edges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R v))) →
+        h^2 ≤ #(Rel.interedges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R v))) →
       S.card ≤ N)
     (hloss : ∀ w : List α, w.length ≤ 2*P → R.card ≤ #(A.image R w) + e)
     (hd : ∀ w : List α, w.length ≤ P → ∀ x ∈ A.image R w,
-      #(neighbors (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
-    #(edges (Reachable A R t) univ univ) ≤
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
+    #(Rel.interedges (Reachable A R t) univ univ) ≤
       (Fintype.card Q - (R.card - (h+2*e) - e) + 2)^2 + N * cost := by
   let k := R.card - (h+2*e)
   let H := fun u => hull A R t P k 0 (A.image R u)
@@ -113,15 +116,15 @@ lemma reachable_count_of_packing {q cost N : ℕ} (hR : R.Nonempty)
   obtain ⟨U, hcover, hg⟩ := cover_all (t := t) (k := k) hR
     ((Nat.mul_le_mul_right _ hJ).trans_lt hP) (fun j hj => hlarge j (hlen j hj)) hrep hloss
   have hseed (j : List α) (hj : j ∈ J) :
-      #(edges (A.AreMergedWithin t) (A.image R j) (A.image R j)) ≤ cost :=
-    (card_le_card (edges_mono (fun _ _ => A.areMergedWithin_mono (Nat.le_add_right t P))
+      #(Rel.interedges (A.AreMergedWithin t) (A.image R j) (A.image R j)) ≤ cost :=
+    (card_le_card (interedges_mono_rel (fun _ _ => A.areMergedWithin_mono (Nat.le_add_right t P))
       (subset_refl _) (subset_refl _))).trans (hcost j (hlen j hj))
-  have hu := generated_count_of_cost (S := edges (Reachable A R t) univ univ)
+  have hu := generated_count_of_cost (S := Rel.interedges (Reachable A R t) univ univ)
     (A.not_areMergedWithin_self t) (fun _ _ => A.areMergedWithin_symm) hseed hg
-    (by rintro ⟨x,y⟩ he; exact (mem_edges.mp he).2.2.1)
+    (by rintro ⟨x,y⟩ he; exact (Rel.mk_mem_interedges_iff.mp he).2.2.1)
     (by
       rintro ⟨x,y⟩ he
-      obtain ⟨w, hx, hy⟩ := (mem_edges.mp he).2.2.2
+      obtain ⟨w, hx, hy⟩ := (Rel.mk_mem_interedges_iff.mp he).2.2.2
       obtain ⟨j, hj, hs⟩ := hcover w
       exact ⟨j, hj, hs hx, hs hy⟩)
   exact hu.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ hJ) _)
@@ -134,8 +137,8 @@ lemma sparse_reachable_count (hn : 0 < Fintype.card Q) (hR : R.Nonempty)
     (hP : b^b * Fintype.card Q < P)
     (hloss : ∀ w : List α, w.length ≤ 2*P → R.card ≤ #(A.image R w) + e)
     (hd : ∀ w : List α, w.length ≤ P → ∀ x ∈ A.image R w,
-      #(neighbors (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
-    #(edges (Reachable A R t) univ univ) ≤
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
+    #(Rel.interedges (Reachable A R t) univ univ) ≤
       (Fintype.card Q - (R.card - (h+2*e) - e) + 2)^2 + b^b * e * Fintype.card Q := by
   rw [mul_assoc (b^b)]
   refine reachable_count_of_packing (q := 0) hR hP

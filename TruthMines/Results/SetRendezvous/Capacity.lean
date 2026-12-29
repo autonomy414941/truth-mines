@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.TripleRendezvous.ReachablePairs
 
 /-!
@@ -19,6 +20,8 @@ to reach `y` can be different in every row.
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
 open scoped Classical
 
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
+
 namespace TruthMines.Results.SetRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -28,26 +31,26 @@ def Slow (A : Automaton Q α) (t : ℕ) (x y : Q) : Prop :=
   x ≠ y ∧ ¬ A.AreMergedWithin t x y
 
 lemma slow_bound (hsync : A.IsSynchronizing) (t : ℕ) :
-    #(edges (Slow A t) univ univ) ≤ Fintype.card Q * (Fintype.card Q - 1) - 2*t := by
-  let S := edges (Slow A t) univ univ
+    #(Rel.interedges (Slow A t) univ univ) ≤ Fintype.card Q * (Fintype.card Q - 1) - 2*t := by
+  let S := Rel.interedges (Slow A t) univ univ
   rcases eq_empty_or_nonempty S with hs | ⟨⟨x, y⟩, hxy⟩
   · change S.card ≤ _
     simp [hs]
-  obtain ⟨hx, hy, hne, hlate⟩ := mem_edges.mp hxy
+  obtain ⟨hx, hy, hne, hlate⟩ := Rel.mk_mem_interedges_iff.mp hxy
   have hl := reachable_lower hsync hx hy hne hlate
-  let E := edges (Reachable A univ t) univ univ
+  let E := Rel.interedges (Reachable A univ t) univ univ
   have hd : Disjoint S E := by
     refine disjoint_left.mpr ?_
     rintro ⟨a, b⟩ hs he
-    exact (mem_edges.mp hs).2.2.2 (mem_edges.mp he).2.2.1
-  have hsub : S ∪ E ⊆ edges (fun a b : Q => a ≠ b) univ univ := by
+    exact (Rel.mk_mem_interedges_iff.mp hs).2.2.2 (Rel.mk_mem_interedges_iff.mp he).2.2.1
+  have hsub : S ∪ E ⊆ Rel.interedges (fun a b : Q => a ≠ b) univ univ := by
     rintro ⟨a,b⟩ hab
-    refine mem_edges.mpr ⟨mem_univ _, mem_univ _, ?_⟩
+    refine Rel.mk_mem_interedges_iff.mpr ⟨mem_univ _, mem_univ _, ?_⟩
     rcases mem_union.mp hab with h | h
-    · exact (mem_edges.mp h).2.2.1
-    · exact (mem_edges.mp h).2.2.1.1
+    · exact (Rel.mk_mem_interedges_iff.mp h).2.2.1
+    · exact (Rel.mk_mem_interedges_iff.mp h).2.2.1.1
   have h := card_le_card hsub
-  have hrow (a : Q) : neighbors (fun x y : Q => x ≠ y) univ a = univ.erase a := by
+  have hrow (a : Q) : bipartiteAbove (fun x y : Q => x ≠ y) univ a = univ.erase a := by
     ext b
     simp [ne_comm]
   rw [card_union_of_disjoint hd, count_rows (fun a b : Q => a ≠ b)] at h
@@ -60,8 +63,8 @@ lemma merged_all (hsync : A.IsSynchronizing) {t : ℕ}
     (ht : Fintype.card Q * (Fintype.card Q - 1) ≤ 2*t)
     {x y : Q} (hne : x ≠ y) : A.AreMergedWithin t x y := by
   by_contra hl
-  have hp : 0 < #(edges (Slow A t) univ univ) :=
-    card_pos.mpr ⟨(x, y), mem_edges.mpr ⟨mem_univ _, mem_univ _, hne, hl⟩⟩
+  have hp : 0 < #(Rel.interedges (Slow A t) univ univ) :=
+    card_pos.mpr ⟨(x, y), Rel.mk_mem_interedges_iff.mpr ⟨mem_univ _, mem_univ _, hne, hl⟩⟩
   have := slow_bound hsync t
   omega
 
@@ -89,12 +92,12 @@ private lemma row_bound (hsync : A.IsSynchronizing)
     (hy : s ≤ #{q | A.eval q w = y})
     (hfail : ∀ i, 1 ≤ i → i ≤ 3 → ∀ v : List α, v.length ≤ t i →
       ∀ p : Q, #{q | A.eval q (w ++ v) = p} < s+i) :
-    Fintype.card Q ≤ s + #(neighbors (Slow A (t 1)) univ y) +
-      #(neighbors (Slow A (t 2)) univ y) := by
+    Fintype.card Q ≤ s + #(bipartiteAbove (Slow A (t 1)) univ y) +
+      #(bipartiteAbove (Slow A (t 2)) univ y) := by
   have hsum : ∑ z, #{q | A.eval q w = z} = Fintype.card Q := by
     simpa using sum_card_fiberwise_eq_card_filter univ univ (fun q => A.eval q w)
   rw [← hsum]
-  unfold neighbors
+  unfold bipartiteAbove
   have hdiag : (∑ z, if y = z then s else 0) = s := by simp
   rw [card_filter, card_filter, ← hdiag,
     ← sum_add_distrib, ← sum_add_distrib]
@@ -134,8 +137,8 @@ lemma grow (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
       u.length ≤ Fintype.card Q - 1 + t i ∧ s+i ≤ #{q | A.eval q (w ++ u) = p} := by
   by_contra! hfail
   have hrow (y : Q) :
-      Fintype.card Q ≤ s + #(neighbors (Slow A (t 1)) univ y) +
-        #(neighbors (Slow A (t 2)) univ y) := by
+      Fintype.card Q ≤ s + #(bipartiteAbove (Slow A (t 1)) univ y) +
+        #(bipartiteAbove (Slow A (t 2)) univ y) := by
     obtain ⟨u, hu, he⟩ := A.exists_word_le_pred_card hsc x y
     apply row_bound (w := w ++ u) hsync h3
     · refine hx.trans (card_le_card ?_)

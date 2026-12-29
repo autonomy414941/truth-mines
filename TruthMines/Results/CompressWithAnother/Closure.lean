@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.CompressWithAnother.PairCount
 public import TruthMines.Core.Automata.MergeGraph
 
@@ -14,8 +15,10 @@ short images are available for comparison even at the initial step.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.CompressWithAnother
 
@@ -106,19 +109,19 @@ lemma hull_generated (hi : i ≤ P)
   intro y w hw B hB hb him he
   have hcard := loss_le hB (hloss w (by omega))
   apply hc
-  have hsub : A.image B w ⊆ W \ neighbors (A.AreMergedWithin t) W y := by
+  have hsub : A.image B w ⊆ W \ bipartiteAbove (A.AreMergedWithin t) W y := by
     intro z hz
     refine mem_sdiff.mpr ⟨him hz, fun h => ?_⟩
-    obtain ⟨_, _, u, hu, heq⟩ := mem_neighbors.mp h
+    obtain ⟨_, _, u, hu, heq⟩ := (mem_bipartiteAbove _).mp h
     exact he z hz u (by omega) heq
   exact (show k-e ≤ #(A.image B w) by omega).trans (card_le_card hsub)
 
 private lemma ClosedAt.adjoin (hc : ClosedAt A R t P k i W)
     (hw : w.length ≤ P) {Z : Finset Q} (hz : Z ⊆ A.image R w) (hs : Z ⊆ W)
-    {y : Q} (hsize : k + #(neighbors (A.AreMergedWithin (t+P)) Z y) ≤ Z.card) :
+    {y : Q} (hsize : k + #(bipartiteAbove (A.AreMergedWithin (t+P)) Z y) ≤ Z.card) :
     y ∈ W := by
   by_contra hy
-  let M := Z \ neighbors (A.AreMergedWithin (t+P)) Z y
+  let M := Z \ bipartiteAbove (A.AreMergedWithin (t+P)) Z y
   let B := R ∩ A.preimage M w
   have he : A.image B w = M := by
     apply Subset.antisymm
@@ -132,7 +135,7 @@ private lemma ClosedAt.adjoin (hc : ClosedAt A R t P k i W)
     apply le_trans _ (A.card_image_le B w)
     rw [he]
     unfold M
-    rw [card_sdiff_of_subset (show neighbors (A.AreMergedWithin (t+P)) Z y ⊆ Z from filter_subset _ _)]
+    rw [card_sdiff_of_subset (show bipartiteAbove (A.AreMergedWithin (t+P)) Z y ⊆ Z from filter_subset _ _)]
     omega
   apply hy
   apply hc y w (by omega) B inter_subset_left hcard
@@ -141,7 +144,7 @@ private lemma ClosedAt.adjoin (hc : ClosedAt A R t P k i W)
   · rw [he]
     intro z hz' u hu heq
     obtain ⟨hzZ, hn⟩ := mem_sdiff.mp hz'
-    exact hn (mem_neighbors.mpr ⟨hzZ, fun h => hy (h ▸ hs hzZ), u, by omega, heq⟩)
+    exact hn ((mem_bipartiteAbove _).mpr ⟨hzZ, fun h => hy (h ▸ hs hzZ), u, by omega, heq⟩)
 
 /-- Fewer than `h²` fast cross pairs leave fewer than `h` exceptional
 vertices. Adjoin all ordinary vertices first, then use these new vertices
@@ -149,14 +152,14 @@ and internal sparsity to include the exceptional ones. -/
 private lemma include_image {u v : List α}
     (hu : u.length ≤ P) (hv : v.length ≤ P)
     (hu' : R.card ≤ #(A.image R u) + e) (hv' : R.card ≤ #(A.image R v) + e)
-    (hd : ∀ x ∈ A.image R u, #(neighbors (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e)
-    (hcross : #(edges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R v)) < h^2)
+    (hd : ∀ x ∈ A.image R u, #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e)
+    (hcross : #(Rel.interedges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R v)) < h^2)
     (hc : ClosedAt A R t P (R.card - (h+2*e)) i W) (hs : A.image R v ⊆ W) :
     A.image R u ⊆ W := by
   let E := A.AreMergedWithin (t+P)
   let X := A.image R u
   let Y := A.image R v
-  let D := X.filter fun x => h ≤ #(neighbors E Y x)
+  let D := X.filter fun x => h ≤ #(bipartiteAbove E Y x)
   have hD : D ⊆ X := filter_subset _ _
   have hcount : D.card < h := by
     have hh := count_ge_of_degree (E := E) (Y := Y) (h := h) hD
@@ -166,22 +169,22 @@ private lemma include_image {u v : List α}
   have hfirst : X \ D ⊆ W := by
     intro x hx
     obtain ⟨hx, hx'⟩ := mem_sdiff.mp hx
-    have hlt : #(neighbors E Y x) < h :=
+    have hlt : #(bipartiteAbove E Y x) < h :=
       lt_of_not_ge fun hge => hx' (mem_filter.mpr ⟨hx, hge⟩)
     apply hc.adjoin hv (Subset.refl _) hs
-    change R.card - (h + 2*e) + #(neighbors E Y x) ≤ Y.card
+    change R.card - (h + 2*e) + #(bipartiteAbove E Y x) ≤ Y.card
     change R.card ≤ Y.card + e at hv'
-    have hle : #(neighbors E Y x) ≤ Y.card := card_filter_le _ _
+    have hle : #(bipartiteAbove E Y x) ≤ Y.card := card_filter_le _ _
     omega
   intro x hx
-  have hle : neighbors E (X \ D) x ⊆ neighbors E X x := by
+  have hle : bipartiteAbove E (X \ D) x ⊆ bipartiteAbove E X x := by
     intro z hz
-    obtain ⟨hz, he⟩ := mem_neighbors.mp hz
-    exact mem_neighbors.mpr ⟨sdiff_subset hz, he⟩
+    obtain ⟨hz, he⟩ := (mem_bipartiteAbove _).mp hz
+    exact (mem_bipartiteAbove _).mpr ⟨sdiff_subset hz, he⟩
   have hcnt := (card_le_card hle).trans (hd x hx)
   apply hc.adjoin hu sdiff_subset hfirst
-  change R.card - (h+2*e) + #(neighbors E (X \ D) x) ≤ #(X \ D)
-  have hbound : #(neighbors E (X \ D) x) ≤ #(X \ D) := card_filter_le _ _
+  change R.card - (h+2*e) + #(bipartiteAbove E (X \ D) x) ≤ #(X \ D)
+  have hbound : #(bipartiteAbove E (X \ D) x) ≤ #(X \ D) := card_filter_le _ _
   change R.card ≤ X.card + e at hu'
   have := card_sdiff_add_card_eq_card hD
   omega
@@ -190,14 +193,15 @@ lemma hull_eq_of_cross {u v : List α}
     (hu : u.length ≤ P) (hv : v.length ≤ P)
     (hloss : ∀ w : List α, w.length ≤ 2*P → R.card ≤ #(A.image R w) + e)
     (hd : ∀ w : List α, w.length ≤ P → ∀ x ∈ A.image R w,
-      #(neighbors (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e)
-    (hcross : #(edges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R v)) < h^2) :
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e)
+    (hcross : #(Rel.interedges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R v)) < h^2) :
     hull A R t P (R.card - (h+2*e)) i (A.image R u) =
     hull A R t P (R.card - (h+2*e)) i (A.image R v) := by
   have h₁ := hloss u (by omega)
   have h₂ := hloss v (by omega)
-  have hsymm := count_symm (E := A.AreMergedWithin (t+P))
-    (fun _ _ => A.areMergedWithin_symm) (A.image R v) (A.image R u)
+  have : Std.Symm (A.AreMergedWithin (t+P)) := ⟨fun _ _ => A.areMergedWithin_symm⟩
+  have hsymm := Rel.card_interedges_comm (r := A.AreMergedWithin (t+P))
+    (A.image R v) (A.image R u)
   apply Subset.antisymm
   · intro x hx
     exact mem_hull.mp hx _

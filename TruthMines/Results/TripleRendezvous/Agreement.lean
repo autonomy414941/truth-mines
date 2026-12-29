@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TripleRendezvous.EdgeCounts
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 /-!
 # Agreement on a dense part of the complementary edges
@@ -19,6 +19,8 @@ omit some fibers.
 open Finset
 open scoped Classical
 
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q : Type*} [Fintype Q] [DecidableEq Q]
@@ -33,7 +35,7 @@ def missed (m : Q → Q) (X : Finset Q) : Finset Q :=
 /-- Bounds on the missing fibers and internal degrees of a set. -/
 structure Sparse (E : Q → Q → Prop) (m : Q → Q) (e : ℕ) (X : Finset Q) : Prop where
   miss : #(missed m X) ≤ e
-  deg : ∀ x ∈ X, #(neighbors E X x) ≤ e
+  deg : ∀ x ∈ X, #(bipartiteAbove E X x) ≤ e
 
 /-- Edges that are still present after exchanging both endpoints with their mates. -/
 def complementary (G : Q → Q → Prop) (m : Q → Q) (x y : Q) : Prop :=
@@ -44,7 +46,7 @@ structure Core (E : Q → Q → Prop) (m : Q → Q) (C : Finset Q) (e h : ℕ) :
   invol : Function.Involutive m
   symm : ∀ ⦃x y⦄, E x y → E y x
   small : 5 * e < h
-  rich : ∀ x ∈ C, 2 * h ≤ #(neighbors (complementary E m) C x)
+  rich : ∀ x ∈ C, 2 * h ≤ #(bipartiteAbove (complementary E m) C x)
 
 /-- A disagreement at `x` means that `X` contains `x` while `Y` contains its mate. -/
 def disagreements (m : Q → Q) (C X Y : Finset Q) : Finset Q :=
@@ -64,33 +66,33 @@ lemma Sparse.mono (hx : Sparse E m e X) {F : Q → Q → Prop}
     (hsub : ∀ x y, F x y → E x y) : Sparse F m e X := by
   refine ⟨hx.miss, fun x hxx => le_trans (card_le_card ?_) (hx.deg x hxx)⟩
   intro y hy
-  exact mem_neighbors.mpr ⟨(mem_neighbors.mp hy).1, hsub _ _ (mem_neighbors.mp hy).2⟩
+  exact (mem_bipartiteAbove _).mpr ⟨((mem_bipartiteAbove _).mp hy).1, hsub _ _ ((mem_bipartiteAbove _).mp hy).2⟩
 
 private lemma Sparse.exception_count (hx : Sparse E m e X) {x : Q} (hx' : x ∈ X) :
-    #(missed m X ∪ neighbors E X x) ≤ 2 * e := by
-  have := card_union_le (missed m X) (neighbors E X x)
+    #(missed m X ∪ bipartiteAbove E X x) ≤ 2 * e := by
+  have := card_union_le (missed m X) (bipartiteAbove E X x)
   have := this.trans (Nat.add_le_add hx.miss (hx.deg _ hx'))
   omega
 
 private lemma Sparse.mate_mem (_hx : Sparse E m e X) {x y : Q} (he : E x y)
-    (hy : y ∉ missed m X ∪ neighbors E X x) : m y ∈ X := by
-  simp only [mem_union, mem_missed, mem_neighbors] at hy
+    (hy : y ∉ missed m X ∪ bipartiteAbove E X x) : m y ∈ X := by
+  simp only [mem_union, mem_missed, mem_bipartiteAbove] at hy
   tauto
 
 namespace Core
 
 /-- A chosen mate forces many actual neighbors of the unchosen vertex. -/
 lemma many_neighbors (hc : Core E m C e h) (hx : Sparse E m e X)
-    {x : Q} (hxc : x ∈ C) (hxm : m x ∈ X) : h ≤ #(neighbors E X x) := by
-  let B := missed m X ∪ neighbors E X (m x)
-  have hsub : neighbors (complementary E m) C x ⊆ neighbors E X x ∪ B.image m := by
+    {x : Q} (hxc : x ∈ C) (hxm : m x ∈ X) : h ≤ #(bipartiteAbove E X x) := by
+  let B := missed m X ∪ bipartiteAbove E X (m x)
+  have hsub : bipartiteAbove (complementary E m) C x ⊆ bipartiteAbove E X x ∪ B.image m := by
     intro y hy
-    obtain ⟨_, hxy, hm⟩ := mem_neighbors.mp hy
+    obtain ⟨_, hxy, hm⟩ := (mem_bipartiteAbove _).mp hy
     by_cases hmem : m y ∈ B
     · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, hmem, hc.invol y⟩))
     · have hmy := hx.mate_mem hm hmem
       rw [hc.invol y] at hmy
-      exact mem_union.mpr (.inl (mem_neighbors.mpr ⟨hmy, hxy⟩))
+      exact mem_union.mpr (.inl ((mem_bipartiteAbove _).mpr ⟨hmy, hxy⟩))
   have hs := (hc.rich x hxc).trans ((card_le_card hsub).trans (card_union_le _ _))
   have hB : #(B.image m) ≤ 2 * e := card_image_le.trans (hx.exception_count hxm)
   have := hc.small
@@ -102,12 +104,12 @@ lemma reverse_count (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m
   unfold Agree at hne
   push Not at hne
   obtain ⟨x, hxc, hxx, hxy⟩ := hne
-  let B := missed m X ∪ neighbors E X x
-  let B' := missed m Y ∪ neighbors E Y (m x)
-  have hsub : neighbors (complementary E m) C x ⊆
+  let B := missed m X ∪ bipartiteAbove E X x
+  let B' := missed m Y ∪ bipartiteAbove E Y (m x)
+  have hsub : bipartiteAbove (complementary E m) C x ⊆
       disagreements m C Y X ∪ (B ∪ B'.image m) := by
     intro y h
-    obtain ⟨hyc, he, hm⟩ := mem_neighbors.mp h
+    obtain ⟨hyc, he, hm⟩ := (mem_bipartiteAbove _).mp h
     by_cases hmem : y ∈ B
     · exact mem_union.mpr (.inr (mem_union.mpr (.inl hmem)))
     by_cases hmem' : m y ∈ B'
@@ -154,14 +156,15 @@ lemma agree_trans (hc : Core E m C e h) (hx : Sparse E m e X)
   omega
 
 lemma agree_of_cross (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e Y)
-    (hs : #(edges E X Y) < h ^ 2) : Agree m C X Y := by
+    (hs : #(Rel.interedges E X Y) < h ^ 2) : Agree m C X Y := by
   by_contra hn
   have hsub : disagreements m C Y X ⊆ Y := fun _ h => (mem_disagreements.mp h).2.1
-  have hd : ∀ y ∈ disagreements m C Y X, h ≤ #(neighbors E X y) :=
+  have hd : ∀ y ∈ disagreements m C Y X, h ≤ #(bipartiteAbove E X y) :=
     fun _ h => hc.many_neighbors hx (mem_disagreements.mp h).1 (mem_disagreements.mp h).2.2
   have hu := (Nat.mul_le_mul_right h (hc.reverse_count hx hy hn)).trans
     (count_ge_of_degree hsub hd)
-  rw [count_symm hc.symm, ← pow_two] at hu
+  have : Std.Symm E := ⟨fun _ _ he => hc.symm he⟩
+  rw [Rel.card_interedges_comm (r := E), ← pow_two] at hu
   omega
 
 end Core
