@@ -59,15 +59,7 @@ private lemma incidence_eq (G : Permutes P) (ho : Classifies P o) (I : Finset Q)
     {x y : Q} (h : o x = o y) :
     #((orbit P I).filter fun V => x ∈ V) = #((orbit P I).filter fun V => y ∈ V) := by
   obtain ⟨w,hw⟩ := (ho x y).mp h
-  have he := G.sum I w (fun V => if y ∈ V then (1:ℕ) else 0)
-  have hm (V : Finset Q) : y ∈ P.image V w ↔ x ∈ V := by
-    rw [← hw]
-    constructor
-    · intro hv
-      obtain ⟨z,hz,hz'⟩ := P.mem_image.mp hv
-      exact (show z = x from G w hz') ▸ hz
-    exact fun hx => P.mem_image.mpr ⟨x,hx,rfl⟩
-  simpa only [hm,← card_filter] using he
+  exact G.incidence_eq_of_eval I hw
 
 private lemma center (G : Permutes P) (ho : Classifies P o) (I : Finset Q) (f : Q → ℚ) :
     ∑ V ∈ orbit P I, ∑ x ∈ V, (f x - mean o f (o x)) = 0 := by

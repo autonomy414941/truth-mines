@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Average
+public import TruthMines.Results.TransitiveReset.Statement
+public import TruthMines.Core.Automata.PermutationWords.Placement.Average
 
 /-!
 # Placing two members of a fixed set in a dense target
@@ -13,7 +14,7 @@ budget. The group diameter does not occur.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
 namespace TruthMines.Results.TransitiveReset
 

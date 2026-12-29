@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Statement
-public import TruthMines.Results.TransitiveReset.Elimination
+public import TruthMines.Core.Automata.PermutationWords.Placement.Schedule
+public import TruthMines.Core.Automata.PermutationWords.Placement.Elimination
 
 /-!
 # Iterating the removal of supports
@@ -16,7 +16,7 @@ of n. We spend at most 3n²/D letters at each step.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 lemma size_le (K B D U h : ℕ) : U ≤ finalSize K B D U h := by
   induction h generalizing U with
@@ -90,4 +90,4 @@ theorem floor_le (G : Permutes A)
     rw [← add_sum_erase _ _ hi,← heqc]
     linarith only [hu'']
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

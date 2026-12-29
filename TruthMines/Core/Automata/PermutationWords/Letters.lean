@@ -14,7 +14,7 @@ state. This gives the corresponding image/preimage transport identity.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open TruthMines.Core.Automata
 
 namespace TruthMines.Core.Automata.PermutationWords
 

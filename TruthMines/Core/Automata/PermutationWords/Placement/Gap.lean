@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Iteration
+public import TruthMines.Core.Automata.PermutationWords.Placement.Iteration
 
 /-!
 # A gap in the orbit sizes of subsets
@@ -15,7 +15,7 @@ two overlapping subsets below the first cutoff.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 lemma le_step (r K B D a : ℕ) : a ≤ step r K B D a := by
   unfold step
@@ -59,7 +59,7 @@ theorem gap (A : Automaton Q α) (F : Finset Q) (r K B D : ℕ) (hK : 2^#F ≤ K
 
 /-- At the chosen gap, small sets of labels with a shared point
 can be treated as one term. -/
-lemma Permutes.union_small [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
+lemma union_small [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
     (hr : #F ≤ r)
     (hg : ∀ I ⊆ F, #(orbit A I) ≤ Fintype.card Q * step r K B D a →
       #(orbit A I) ≤ Fintype.card Q * a)
@@ -77,4 +77,4 @@ lemma Permutes.union_small [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConne
     _ = Fintype.card Q * (Fintype.card Q * (a*r)^2) := by ring
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hw)
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

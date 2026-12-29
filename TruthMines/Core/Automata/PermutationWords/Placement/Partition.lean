@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Gap
+public import TruthMines.Core.Automata.PermutationWords.Placement.Gap
 
 /-!
 # Grouping labels in maximal small orbits
@@ -14,7 +14,7 @@ all proper supersets of parts for exceptional penalties.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {F : Finset Q} {r K B D a : ℕ}
@@ -64,7 +64,7 @@ theorem groups [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
     obtain ⟨hI,hI'⟩ := lt' I hi
     obtain ⟨hJ,hJ'⟩ := lt' J hj
     have hu : I ∪ J ∈ V := (mv _).mpr ⟨union_subset hI hJ,
-      Permutes.union_small G hc hr hg hI hJ (not_disjoint_iff_nonempty_inter.mp hn) hI' hJ'⟩
+      union_small G hc hr hg hI hJ (not_disjoint_iff_nonempty_inter.mp hn) hI' hJ'⟩
     exact hne (((mem_filter.mp hi).2 _ hu subset_union_left).symm.trans
       ((mem_filter.mp hj).2 _ hu subset_union_right))
   · exact fun I hi => (ms _).mpr ⟨(lt' I hi).1,I,hi,Subset.refl _⟩
@@ -79,4 +79,4 @@ theorem groups [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
     (hu.trans his.1)
   exact his.2 (he ▸ hu)
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

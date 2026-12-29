@@ -121,7 +121,7 @@ Each atom can be steered into $F$ within $n$ letters by transitivity,
 so $p_x\le z+1\le 1000k+2$. Set $g_x=\lfloor Dp_x\rfloor$.
 
 [Weights](Weights.lean) and [Means](Means.lean) apply the
-[permutation cost elimination](../TransitiveReset/Iteration.lean)
+[permutation cost elimination](../../Core/Automata/PermutationWords/Placement/Iteration.lean)
 to $g$ and its complement in $D(1000k+2)$. The weighted table is the
 sum of the original costs of missing the complements of singletons,
 with coefficients $g_x$. It has a bound depending only on $k$ because

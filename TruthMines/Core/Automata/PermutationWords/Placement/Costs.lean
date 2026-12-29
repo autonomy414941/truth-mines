@@ -17,7 +17,7 @@ term, we keep a budget for its mean whenever the orbit is small.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 abbrev Table (Q : Type*) := Finset Q → Finset Q → ℚ
 
@@ -75,14 +75,14 @@ lemma Costs.energy_le (H : Costs A s f c B M L) :
 lemma Costs.mixed (H : Costs A s f c B M L) (G : Permutes A) (w : List α) :
     Costs A s (mix A f w) c B M L := by
   have he (I) : ∑ U ∈ orbit A I, mix A f w I U = ∑ U ∈ orbit A I, f I U := by
-    simp only [TransitiveReset.mix,div_eq_mul_inv,← sum_mul,sum_add_distrib,G.sum I w (f I)]
+    simp only [mix,div_eq_mul_inv,← sum_mul,sum_add_distrib,G.sum I w (f I)]
     ring
   refine ⟨?_,fun I hi => (he I).trans_le (H.mass _ hi),
     fun I hi h => (he I).trans_le (H.small I hi h)⟩
   intro I hi U hu
   obtain ⟨hl,hh⟩ := H.bounds I hi U hu
   obtain ⟨hl',hh'⟩ := H.bounds I hi _ (advance hu w)
-  unfold TransitiveReset.mix
+  unfold mix
   constructor <;> linarith
 
 omit [Fintype Q] in
@@ -91,7 +91,7 @@ lemma Floor.mixed {b : ℚ} {v : ℕ} (H : Floor A s f t b) (w : List α)
   intro u hu
   have he := H (u++w) (by rw [List.length_append]; omega)
   have he' := H u (by omega)
-  simp only [total,TransitiveReset.mix,Automaton.image_append,div_eq_mul_inv,← sum_mul,
+  simp only [total,mix,Automaton.image_append,div_eq_mul_inv,← sum_mul,
     sum_add_distrib] at *
   linarith
 
@@ -121,4 +121,4 @@ theorem smooth (G : Permutes A) {b : ℚ} {h J : ℕ} (H : Costs A s f c B M L)
     rw [Nat.cast_succ] at he
     linarith only [he,hj,mix_energy G s f w]
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

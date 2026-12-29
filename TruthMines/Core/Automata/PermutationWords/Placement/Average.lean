@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Partition
+public import TruthMines.Core.Automata.PermutationWords.Placement.Partition
 
 /-!
 # A uniform mean for the initial costs
@@ -14,12 +14,12 @@ of the parts makes the initial total the number of misses.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {s t : Finset (Finset Q)} {F : Finset Q} {M L r : ℕ}
 
-lemma Permutes.misses (G : Permutes A) (hc : A.IsStronglyConnected) (I S : Finset Q) :
+lemma incidence_misses (G : Permutes A) (hc : A.IsStronglyConnected) (I S : Finset Q) :
     Fintype.card Q * (∑ V ∈ orbit A I, #(V \ S)) =
       #(orbit A I) * #I * (Fintype.card Q - #S) := by
   let T := univ \ S
@@ -107,7 +107,7 @@ lemma initial_costs [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
   · simp only [missCost,credit,ite_eq_left hI,← mul_sum,← Nat.cast_sum,← mul_div_assoc]
     have hn : (0:ℚ) < Fintype.card Q := by exact_mod_cast Fintype.card_pos
     rw [le_div_iff₀ hn]
-    have he := Permutes.misses G hc I S
+    have he := incidence_misses G hc I S
     exact_mod_cast (le_of_eq (show C*(∑ V ∈ orbit A I, #(V \ S))*Fintype.card Q =
       #(orbit A I)*(C*#I*(Fintype.card Q - #S)) by
         rw [mul_comm _ (Fintype.card Q),mul_left_comm,he]
@@ -115,4 +115,4 @@ lemma initial_costs [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
   simp [missCost,credit,hI]
 
 end Groups
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

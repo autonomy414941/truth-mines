@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Costs
+public import TruthMines.Core.Automata.PermutationWords.Placement.Costs
 
 /-!
 # Recording exceptional simultaneous positions
@@ -16,7 +16,7 @@ jump of the whole table is bounded.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {s : Finset (Finset Q)} {f : Table Q} {c : Finset Q → ℚ} {B M L P : ℕ}
@@ -110,4 +110,4 @@ theorem exceptions (G : Permutes A) (H : Costs A s f c B M L)
     exact (Finset.image_union ..).symm
   exact ⟨[],Nat.zero_le _,by simpa using le_of_not_gt h,by simp⟩
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

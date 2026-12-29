@@ -20,11 +20,13 @@ namespace TruthMines.Core.Automata.PermutationWords
 
 variable {Q α : Type*} {A : Automaton Q α}
 
+/-- All finite words act injectively on states. -/
 def Permutes (A : Automaton Q α) : Prop :=
   ∀ w : List α, Function.Injective (fun x => A.eval x w)
 
 variable [Fintype Q] [DecidableEq Q] {I J : Finset Q}
 
+/-- Forward-reachable images of the starting subset, including the empty word. -/
 noncomputable def orbit (A : Automaton Q α) (I : Finset Q) : Finset (Finset Q) := by
   classical
   exact univ.powerset.filter fun J => ∃ w, A.image I w = J
@@ -91,8 +93,7 @@ lemma connect {T : Finset Q} (hJ : J ∈ orbit A I) (hT : T ∈ orbit A I) :
   exact ⟨t++w,by rw [Automaton.image_append,ht]⟩
 
 
-/-- A shortest route avoiding a forbidden set has all its proper
-prefixes at distinct forbidden positions. -/
+/-- Escape a smaller forbidden family in at most its cardinality many letters. -/
 lemma escape (hJ : J ∈ orbit A I) (bad : Finset (Finset Q))
     (hbad : #bad < #(orbit A I)) :
     ∃ w, w.length ≤ #bad ∧ A.image J w ∉ bad := by
@@ -104,52 +105,47 @@ lemma escape (hJ : J ∈ orbit A I) (bad : Finset (Finset Q))
     intro T ht
     obtain ⟨w,rfl⟩ := G.connect hJ ht
     exact h w
-  let L : Set ℕ := {l | ∃ w, w.length = l ∧ A.image J w ∉ bad}
-  obtain ⟨u,hu⟩ := hex
-  obtain ⟨w,hw,he⟩ := Nat.sInf_mem (show L.Nonempty from ⟨_,u,rfl,hu⟩)
-  have short (v : List α) (hv : v.length < w.length) : A.image J v ∈ bad := by
-    by_contra h
-    exact hv.not_ge (hw.trans_le (Nat.sInf_le (show v.length ∈ L from ⟨v,rfl,h⟩)))
-  let f := fun i : ℕ => A.image J (w.take i)
-  have hsub : (range w.length).image f ⊆ bad := by
-    intro T ht
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp ht
-    exact short _ (by rw [List.length_take]; exact (min_le_left ..).trans_lt (mem_range.mp hi))
-  have sp (i j) (hi : i < j) (hj : j < w.length) (e : f i = f j) : False := by
-    apply he
-    have hl := short (w.take i ++ w.drop j) (by
-      rw [List.length_append,List.length_take,List.length_drop]; omega)
-    unfold f at e
-    rwa [Automaton.image_append,e,← Automaton.image_append,List.take_append_drop] at hl
-  have hf : Set.InjOn f (↑(range w.length)) := by
-    intro i hi j hj hij
-    rcases lt_trichotomy i j with h|h|h
-    · exact (sp i j h (mem_range.mp hj) hij).elim
-    · exact h
-    exact (sp j i h (mem_range.mp hi) hij.symm).elim
-  have hl := card_le_card hsub
-  rw [card_image_of_injOn hf,card_range] at hl
-  exact ⟨w,hl,he⟩
+  by_cases hj : J ∈ bad
+  · let B : Automaton (Finset Q) α := ⟨fun S a => A.image S [a]⟩
+    have hEval (S : Finset Q) (w : List α) : B.eval S w = A.image S w := by
+      induction w generalizing S with
+      | nil => simp
+      | cons a w ih =>
+          rw [Automaton.eval_cons, ih]
+          exact (A.image_append S [a] w).symm
+    obtain ⟨w,hw⟩ := hex
+    have hev : ∃ T ∈ ({J} : Finset (Finset Q)), ∃ w, B.eval T w ∉ bad :=
+      ⟨J,Finset.mem_singleton_self J,w,by rwa [hEval]⟩
+    obtain ⟨v,hv,T,hT,hv'⟩ := B.exit_path {J} bad
+      (Finset.singleton_subset_iff.mpr hj) hev
+    have he : T = J := Finset.mem_singleton.mp hT
+    subst T
+    exact ⟨v,by simpa using hv,by simpa only [hEval] using hv'⟩
+  · exact ⟨[],by simp,by simpa using hj⟩
 
 lemma size (h : J ∈ orbit A I) : #J = #I := by
   obtain ⟨w,rfl⟩ := mem_orbit.mp h
   exact G.card I w
+
+/-- Incidence counts on a subset orbit agree along any permutation word. -/
+lemma incidence_eq_of_eval (I : Finset Q) {x y : Q} {w : List α} (hw : A.eval x w = y) :
+    #((orbit A I).filter fun V => x ∈ V) = #((orbit A I).filter fun V => y ∈ V) := by
+  have he := G.sum I w (fun V => if y ∈ V then (1:ℕ) else 0)
+  have hm (V : Finset Q) : y ∈ A.image V w ↔ x ∈ V := by
+    rw [← hw]
+    constructor
+    · intro hv
+      obtain ⟨z,hz,hz'⟩ := A.mem_image.mp hv
+      exact (show z = x from G w hz') ▸ hz
+    exact fun hx => A.mem_image.mpr ⟨x,hx,rfl⟩
+  simpa only [hm,← card_filter] using he
 
 lemma incidence (hc : A.IsStronglyConnected) (I : Finset Q) (x : Q) :
     #(orbit A I) * #I = Fintype.card Q * #((orbit A I).filter (fun U => x ∈ U)) := by
   let c := fun y => #((orbit A I).filter (fun U => y ∈ U))
   have he (y) : c y = c x := by
     obtain ⟨v,hv⟩ := hc x y
-    have hh := G.sum I v (fun U => if y ∈ U then (1:ℕ) else 0)
-    have h (U : Finset Q) : y ∈ A.image U v ↔ x ∈ U := by
-      rw [← hv]
-      constructor
-      · intro hh
-        obtain ⟨z,hz,hz'⟩ := A.mem_image.mp hh
-        exact (show z=x from G v hz') ▸ hz
-      exact fun hx => A.mem_image.mpr ⟨_,hx,rfl⟩
-    simp only [h,← card_filter] at hh
-    exact hh.symm
+    exact (G.incidence_eq_of_eval I hv).symm
   have h := show ∑ y, c y = #(orbit A I) * #I from by
     simp only [c,card_filter]
     rw [sum_comm]

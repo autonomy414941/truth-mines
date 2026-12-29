@@ -14,7 +14,7 @@ permutations, then the state count needed for placement.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 open TruthMines.Results.SubcubicSynchronization
 
 namespace TruthMines.Results.OrbitReset

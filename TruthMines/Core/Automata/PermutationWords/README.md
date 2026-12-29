@@ -5,7 +5,7 @@ permutation-word constructions.
 
 - `Basic`: injective-letter subalphabet (`Letter`), forward automaton,
   and transitivity of the permutation letters.
-- `Orbits`: finite positive-word subset orbit, invariance and connectivity
+- `Orbits`: finite forward-word subset orbit (including the empty word), invariance and connectivity
   under permutation words, shortest escape from a forbidden set, incidence
   counting, a singleton bound and an overlap bound.
 - `Letters`: inverse permutation-letter automaton, word reversal,
@@ -14,4 +14,7 @@ permutation-word constructions.
 The modules contain the original proof machinery used by
 `TransitiveReset`, `OrbitReset`, and `SubcubicSynchronization`, now in a
 single Core namespace. The single-letter defect bound, singular-letter cost estimates, recursive reset thresholds,
-placement arguments, and final estimates remain in the result packages.
+result-specific placement applications, and final estimates remain in the result packages.
+
+The shared support-elimination, averaging, and cutoff machinery is in
+[Placement/](Placement/README.md).

@@ -14,7 +14,7 @@ new preimage, using the remaining time on inverse permutation words.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
 namespace TruthMines.Results.SubcubicSynchronization
 
