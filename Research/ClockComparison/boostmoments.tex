@@ -1,0 +1,863 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={All finite boost moments at a continuous null attachment},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+All finite boost moments\\[3pt] at a continuous null attachment\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Null translations, a chord estimate and an oscillation bound on each timelike line\par}
+\bigskip
+
+\noindent
+The noncompact part of a Lorentz change of frame is often the
+obstruction to transferring a weak energy estimate across a null
+face. We give a bound in every finite $L^p$ after attachment.
+Only continuity is needed on the target side. The source has one
+null family with controlled deformation; derivatives in the other
+null direction of the screen and the lapse can be arbitrarily large.
+No angular derivatives of the screen or lapse are needed. At local
+$W^{1,2}$ regularity of the target we also get maximal estimates
+on timelike lines. In vacuum, on the source side we get maximal
+estimates in both null directions without further regularity.
+
+\section{Result}
+
+Use a source box with metric
+\begin{equation}\label{met}
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu),
+       \qquad u\in I,\quad -d<v<0,\quad x\in D\subset\R^2 .
+\end{equation}
+It is smooth inside and continuous up to $v=0$ with $a>0,\gamma>0$.
+Write $N=\partial_u+b^i\partial_i$, $L=a^{-1}\partial_v$,
+both future, and assume locally up to the face
+\begin{equation}\label{reg}
+ |Na|+|K|+|\partial_x b|+|\partial_v b|\le C,\qquad
+ K=\tfrac12(\partial_u+\mathcal L_b)\gamma .
+\end{equation}
+An attachment means a smooth open isometric embedding $Y$
+into a continuous Lorentzian target $G$, extending continuously
+and injectively on a closed smaller half-box about an interior face
+label. This is the local output of the geometric attachment theorem
+\cite{A} for a smooth timelike exit under \eqref{reg}, as explained
+in \cite{R}. We only use the attachment itself in the proof.
+Work in its compact target chart with uniformly timelike time
+coordinate vector and differential. Component norms are Euclidean
+in fixed charts.
+
+For a unit future timelike target vector $U$ pull it back to the
+source and put
+\[
+     U=\alpha L+\beta N+p^i\partial_i,\qquad
+     \alpha=-g(U,N),\quad\beta=-g(U,L),\quad
+                 2\alpha\beta=1+|p|_\gamma^2 .
+\]
+Let $\Lambda$ denote the maximum absolute component of the Lorentz
+matrix between bounded orthonormal frames on the source and target,
+with bounded inverses. One can also use a Euclidean operator norm.
+For uniformly controlled timelike $U$ in the target,
+\begin{equation}\label{size}
+    \Lambda\asymp |dY|\asymp |(dY)^{-1}|
+                \asymp\alpha+\beta\asymp Nt+Lt ,
+\end{equation}
+where $t$ is target coordinate time. Indeed a future null vector has
+size comparable with its pairing with any such observer, the two
+angular vectors have squared time components summing in a
+$\gamma$-orthonormal basis to $2\alpha\beta-1$, and a Lorentz
+matrix and its inverse have identical operator norms.
+
+\begin{thm}\label{main}
+For every $1\le p_0<\infty$ there is a smaller half-box reaching
+the face with
+\begin{equation}\label{lp}
+      \int \Lambda^{p_0}\,du\,dv\,dx<\infty .
+\end{equation}
+The same holds in target measure. In fact on the image of a
+smaller half-box the integral along each target time vertical,
+in target time, is bounded uniformly over its spatial label.
+Uniformity holds also for lines in a fixed narrow cone of timelike
+directions. Both $Y$ and its inverse on the attached set are
+locally H\"older for every exponent strictly less than one, in the
+sense of shrinking about the given label.
+\end{thm}
+
+\begin{thm}\label{max}
+Assume also $G\in W^{1,2}_{\rm loc}$. On a smaller half-box for
+each finite $p_0$, both $Nt$ and $1/Nt$ have their \emph{supremum}
+along each target time vertical in $L^{p_0}$ of the target spatial
+label. If in addition
+\begin{equation}\label{extra}
+                |\partial_x a|+|\partial_x\gamma|\le C ,
+\end{equation}
+the same maximal assertion holds for $\Lambda$. These assertions
+hold for a fixed temporal chart, including after a bounded smooth
+change to such a chart. They do not assert a bounded supremum over
+all labels.
+\end{thm}
+
+Neither theorem uses the Einstein equations, signs of expansions
+or a lower bound on an incoming speed. The estimates do not assert
+attachment from a single converging causal ray. That distinction
+is necessary in view of corner embeddings.
+
+\section{Two null translations}
+
+We give details of the uniformity on lines. Work very locally so
+that all proper speeds of unit-normalized straight future timelike
+directions from a fixed closed cone in the target chart are
+nearly constant, and each such line segment is nearly maximizing
+relative to timelike curves \emph{in the chart} joining its endpoints.
+More precisely, given $\delta>0$ as small as desired, any such curve
+has length at most $(1+\delta)$ times the segment length. To see
+this, compare with a constant Lorentz metric of slightly wider cones
+and larger proper speeds, arbitrarily close to the metric at the
+central point. Its chord maximizes length by the flat reverse
+triangle inequality. On the chosen compact set of normalized
+directions the change in speed has arbitrarily small relative error.
+We can use a fixed narrow cone, or any fixed compact set of future
+timelike directions there. Take a source product small enough that
+its whole image is in the chart. All competitors below are images
+of timelike curves in that product.
+
+Use proper time $s$ on a target segment and its lift. We first
+prove that on \emph{every} compact subinterval $I_0$ of such a
+segment, for lifts in a suitably smaller product,
+\begin{equation}\label{A}
+       \int_{I_0}\alpha\dd s\int_{I_0}\frac{ds}{\alpha}
+              \le (1+\epsilon)|I_0|^2 .
+\end{equation}
+Here and throughout, by shrinking the chart and products, the
+tolerance $\epsilon>0$ can be made arbitrarily small. Segment
+lengths in this proof are proper times.
+
+For any future unit timelike $U$ as above,
+\begin{equation}\label{deform}
+ \tfrac12(\calL_N g)(U,U)
+      =-(N\log a)\alpha\beta+K(p,p)
+                        +(\alpha/a)\gamma(\partial_v b,p).
+\end{equation}
+This follows by differentiating the coframe in \eqref{met},
+and holds with the same formula on all future timelike vectors
+with their corresponding components. Its absolute value is at
+most $C\alpha(\alpha+\beta)$ since $|p|_\gamma^2\le2\alpha\beta$.
+Normalize $u$ to vanish at the central face label. For a sufficiently
+large fixed $C_0$ the two fields
+\[
+        V_-=-e^{-C_0(u+v)}N,\qquad
+        V_+= e^{ C_0(u+v)}N
+\]
+satisfy $(\calL_{V_\pm}g)(U,U)\le0$ on all timelike vectors.
+Use $U(u+v)=\beta+\alpha/a$ and $g(N,U)=-\alpha$.
+Thus each positive flow takes a timelike vector to a timelike
+vector of at least its original length. This follows by
+differentiating the norm along the flow while it stays timelike.
+Both scalar coefficients in absolute value are uniformly as
+close to one as desired after shrinking.
+
+Here is the two-interval argument, a variant of \cite{T}.
+Let $I_1,I_2$ be consecutive halves of $I_0$, each of length
+$b_0$. Take $V_-$ first, and write $E=g(U,V_-)>0$.
+Put
+\[
+       B_1=\int_{I_1}E^{-1}ds,\qquad D_2=\int_{I_2}E\,ds .
+\]
+Translate the lifted curve by the positive flow of $V_-$ at
+variable parameter $f$ starting at zero, with
+\[
+         f'=\theta/(2E)\quad\text{on }I_1,\qquad
+         f'=-\theta B_1 E/(2D_2)\quad\text{on }I_2 ,
+             \qquad 0<\theta<1.
+\]
+It returns to zero, never being negative. Since
+$1/(2\alpha)\le\beta=du/ds$, its maximum is bounded by a
+fixed multiple of the total $u$ change on the segment.
+The flows preserve $v$ and the labels transported by $N$.
+Thus the construction stays in the chosen product if the
+lift is in a sufficiently smaller one, with extra room only
+in $u$ and the angular directions. In particular no margin
+relative to the distance to $v=0$ is needed.
+
+Before applying the flow differential the tangent is
+$U+f' V_-$ of squared proper speed $1-2f'E$. It is future
+timelike. Thus the new length is at least
+\[
+        \sqrt{1-\theta}\,b_0+
+          \int_{I_2}\sqrt{1+\theta B_1 E^2/D_2}\dd s
+ \ \ge\ \sqrt{1-\theta}\,b_0+
+                  \sqrt{b_0^2+\theta B_1 D_2}
+\]
+by the triangle inequality in $\R^2$. Comparison with
+$2(1+\delta)b_0$ shows that $B_1D_2/b_0^2\le 1+o(1)$,
+uniformly as the chart shrinks. Indeed the upper bound is
+\[
+  \frac{(2(1+\delta)-\sqrt{1-\theta})^2-1}{\theta},
+\]
+which tends to one on first sending $\delta$ to zero and then
+$\theta$ to zero. Reverse the segment, using $V_+$ on the
+past-directed lift, to obtain the opposite cross estimate.
+Since $|g(U,V_\pm)|/\alpha$ is close to one, both cross
+products for $\alpha$ and its reciprocal are bounded by
+$(1+\epsilon)b_0^2$.
+
+Decompose the square $I_0^2$ recursively into the two cross
+rectangles of its halves and the two diagonal squares, and
+continue on the diagonal squares. The cross rectangles cover
+up to a null set. Summing the estimates for their integrals
+of $\alpha(s)/\alpha(s')$ proves \eqref{A}.
+
+\section{The large angular tilt}
+
+The other speed $\beta$ may be large even when $\alpha$ is
+moderate, due to the two angular components. We use a second
+competitor. Normalize $a=1,\gamma=I$ at the central label by
+constant changes of coordinates. Transport angles $y$ with $N$
+from $u=0$ at fixed $v$, so that $x=\Phi(u,v,y)$ and
+\[
+      g=-2a\,du\,dv+\bar\gamma(dy+B\,dv)^2.
+\]
+On sufficiently small boxes, for any given small $\eta>0$,
+\begin{equation}\label{metricclose}
+   |a-1|+|\bar\gamma-I|+|B|\le\eta.
+\end{equation}
+In fact $\bar\gamma$ is the pullback by $\partial_y\Phi$ and
+$B=(\partial_y\Phi)^{-1}\partial_v\Phi$. The flow equations
+and \eqref{reg} give
+$|\partial_y\Phi-I|+|\partial_v\Phi|\le C|u|$,
+independently of $v$. No limit of these derivatives at the
+face is needed.
+
+On a compact lifted interval of proper length $b_1$ write
+\[
+  r=v'=\alpha/a,\quad \beta=u',\quad j=y',
+\]
+\[
+  A=\int r,\quad B_1=\int\beta,\quad J=\int j,\quad
+  W=\int r^{-1},\quad Q=\int |j|^2/r ,
+\]
+the integrals being in $s$. In particular $A,B_1,J$ are
+coordinate displacements. The unit speed equation gives
+\begin{equation}\label{kin}
+ \big|2\beta-(1+|j|^2)/r\big|\le
+             C\eta\big((1+|j|^2)/r+r\big),
+       \qquad W+Q\le C(B_1+A).
+\end{equation}
+We have the chord estimate
+\begin{equation}\label{ch}
+   2AB_1-|J|^2
+       \le (1+\delta)^2 b_1^2+C\eta(AB_1+|J|^2+A^2).
+\end{equation}
+Indeed if the left side minus the error with sufficiently
+large $C$ is positive, the coordinate chord in $u,v,y$
+is future timelike and its squared length is at least this
+difference by \eqref{metricclose}. It stays in a convex
+coordinate product within the attachment. Compare with
+the target straight segment. If the difference is nonpositive,
+the bound already holds.
+
+Since $b_1^2\le AW$, $|J|^2\le AQ$, using
+\eqref{kin} in \eqref{ch} yields
+\begin{equation}\label{variance}
+ \int\frac{|j-\bar j r|^2}{r}
+       = Q-\frac{|J|^2}{A}\le C(\eta+\delta)(A+B_1),
+                    \qquad \bar j=J/A.
+\end{equation}
+In particular Cauchy--Schwarz and \eqref{kin} give
+\begin{equation}\label{beta}
+ \int\big|2\beta-(r^{-1}+|\bar j|^2r)\big|
+                   \le C\sqrt{\eta+\delta}\,(A+B_1).
+\end{equation}
+The coefficient $|\bar j|$ may be arbitrarily large. Its square
+multiplied by $A$ is at most $Q$.
+
+For a positive function $F$ on the interval write $F_I$ for its
+average. By \eqref{A} and \eqref{metricclose}, $AW/b_1^2\le
+1+C(\eta+\epsilon)$. Hence
+\[
+    \frac{\int |r-r_I|}{A}
+      \le \left(\frac{\int (r-r_I)^2/r}{A}\right)^{1/2}
+      \le C\sqrt{\eta+\epsilon},
+\]
+and likewise for $1/r$ with denominator $W$. Together with
+\eqref{beta} and $|\bar j|^2 A\le Q$, this proves
+\begin{equation}\label{small}
+      \int_I |F-F_I|\,ds\le\epsilon_1\int_I F\,ds,\qquad
+                     F=r+\beta ,
+\end{equation}
+on every compact subinterval under consideration.
+Here $\epsilon_1$ is as small as desired by the successive
+choices just made. This controls the sum, which is comparable
+to the entire boost. A bound only on the product
+of the two null speeds would not give this estimate.
+
+\section{Uniform integrability to the face}
+
+Here is the elementary reverse H\"older argument for \eqref{small}.
+For a fixed compact interval $I$ select the maximal proper
+dyadic subintervals $J$ with $F_J>2F_I$. Their total length is
+at most $\epsilon_1 |I|$ by integrating $F-F_I$ on their union,
+and $F_J\le4F_I$ by the parent average. Off their union
+$F\le2F_I$ almost everywhere by dyadic differentiation.
+Repeat inside each selected interval. At generation $j$ the
+total length is at most $\epsilon_1^j |I|$ and the averages
+are at most $4^j F_I$. Thus for any prescribed finite $p_0$,
+taking $4^{p_0}\epsilon_1<1/2$ gives
+\begin{equation}\label{RH}
+      \int_I F^{p_0}ds\le 2^{p_0+1}|I|(F_I)^{p_0}.
+\end{equation}
+
+We explain why these estimates hold uniformly up to the face.
+Choose all boxes with margins about the same face label and
+take one with closure inside the range of the preceding estimates
+except at the face. Its attached lower and lateral sides are
+compact and disjoint from the image point of the given label.
+Thus there is a small target ball around that point missing them.
+Starting at any interior image point sufficiently near its centre,
+a short straight segment in any of our past timelike directions
+can be continued in the image of this product to a fixed positive
+chart-time length, staying in the ball. Indeed the lifted $v$ is
+decreasing, so the only other possible edge, $v=0$, cannot be met.
+Compactness and continuity of the inverse on the attached box
+justify this first-exit argument.
+
+Take an even smaller target ball. The points on any one of
+the chosen lines in this smaller ball and in the product image
+have a common earlier line interval of fixed positive length
+in the larger ball and in the product image. Every point
+of the portion up to their supremal time and after the common
+interval is also in that image by the preceding argument.
+Apply \eqref{RH} from the start of the common interval to
+any of the points, using
+\[
+                     \int F\dd s=\Delta v+\Delta u\le C
+\]
+and a fixed lower length. Increase the endpoint to the supremum.
+By \eqref{size} and comparison of proper time with chart time on
+these straight lines this proves the asserted uniform line integral.
+Integrating in the spatial label and using uniform comparability of
+the volume elements proves \eqref{lp}. A smaller ordinary source
+half-box maps into this last ball.
+
+For the inverse H\"older statement, any two interior points in the
+small ball and product image can be joined to a common point of their
+chronological past by two short straight segments of the specified
+kind, of time lengths at most a fixed multiple of the coordinate
+distance between the points. Take the meeting time sufficiently
+far below the earlier time on this scale and the meeting spatial
+label at the midpoint. Use a smaller ball if necessary. Both
+segments stay in the region of the previous estimates. Integrate
+$|(dY)^{-1}|$ along them and use H\"older's inequality with
+$p_0>1$. This gives exponent $1-1/p_0$. For $Y$ itself, apply the
+Sobolev--Morrey inequality on a Euclidean product half-box in
+the original source coordinates with $p_0>4$; the exponent is
+$1-4/p_0$. Both bounds pass to the face by continuity.
+This proves Theorem~\ref{main}.
+
+The arbitrary finite exponents are also available on any compact
+sublabel box with a fixed margin in an attachment. For a given
+exponent cover its face by finitely many of the smaller
+neighbourhoods above and include any remaining compact interior.
+The same argument applies to the corresponding portions of lines
+of a fixed timelike chart.
+
+\section{A maximal estimate with a square-integrable connection}
+
+Let the target metric be locally in $W^{1,2}$ as well.
+Write $g_*=1+|\partial G|$ on the chart, restricting the
+classical values to the image. On almost every time line its
+square has finite integral over the chart, with norms square
+integrable in the line labels. Use proper time again. The
+acceleration of the unit tangent $U$ costs at most $C g_*$
+in target components. By \eqref{deform} and differentiation of
+$-g(U,N)$ we have
+\begin{equation}\label{log}
+               |(\log\alpha)'|\le C(g_*+F).
+\end{equation}
+This uses $\alpha\asymp |Y_*N|$, and does not divide an angular
+error by a small incoming speed. Use either $f=\alpha$ or
+$f=1/\alpha$, both bounded by $C F$.
+
+Under \eqref{extra} we can also use
+\[
+       f=\frac{1+\sum_i p_i^2}{\alpha},\qquad
+                  p_i=g(U,e_i),\quad e_i=\partial_i .
+\]
+Indeed for each $p_i$, the acceleration term costs $C g_*(1+|p|)$
+in view of the screen norm of $e_i$ and its pairing with $U$.
+The metric variation term is
+$\tfrac12(\calL_{e_i}g)(U,U)$ of size at most
+$C(\alpha\beta+\beta |p|+|p|^2)$ by the coordinate expression
+and \eqref{reg}, \eqref{extra}. Hence
+\[
+    |p_i'|\le C(1+|p|)(g_*+F),\qquad
+          |(\log f)'|\le C(g_*+F),\qquad f\asymp\beta .
+\]
+The Euclidean sum of the \emph{covariant} angular components is
+used to avoid differentiating $\gamma$ along the line.
+All bounds concern the smooth open image only.
+
+Every point in the final small ball under consideration admits
+a backward subinterval of length
+\[
+       l=c\left(1+\int_{\rm line} g_*^2 ds\right)^{-1}
+\]
+in the controlled region, taking $c>0$ small and uniform.
+The integral can equivalently use chart time on the full
+coordinate line in the compact chart box, up to constants.
+Cauchy--Schwarz gives $\int_l g_*ds\le C$, and $\int F ds$
+was bounded independently. Thus $f$ stays within fixed factors
+of its endpoint value on that interval. For the prescribed
+$p_0$, Theorem~\ref{main} gives
+\[
+    f(\text{endpoint})^{p_0}
+           \le C l^{-1}\int_l F^{p_0}ds
+           \le C_{p_0}\left(1+\int_{\rm line}g_*^2ds\right).
+\]
+The same right side works at every interior point over that
+label. Take the supremum, integrate over labels and use Fubini.
+This proves Theorem~\ref{max}.
+
+\begin{cor}[Every incoming cut]\label{cut}
+On a smaller source box, for every finite $p_0\ge1$,
+\[
+  \sup_{v_0<v<0}\int\big((Nt)^{p_0}+(Nt)^{-p_0}\big)\,du\,dx
+                       <\infty .
+\]
+With \eqref{extra} one may replace the integrand by
+$\Lambda^{p_0}$.
+\end{cor}
+\begin{proof}
+For fixed $v$ project the image to the target spatial labels.
+On the small box this is injective. If two points projected
+to the same label, the intervening vertical would remain in
+the larger product image by the past segment argument, and
+$v$ would vary strictly along it. The absolute Jacobian
+of the projection in $du\,dx$ is the absolute four-dimensional
+Jacobian of $Y$ times $\partial_t v$ in the inverse chart.
+The four-dimensional factor is uniformly comparable to one.
+Also $dv=-g(N,\cdot)/a$, so $\partial_t v\asymp Nt$.
+Pay for one more power of the inverse speed using
+Theorem~\ref{max}.
+\end{proof}
+
+\section{Maximal estimates in source coordinates}
+
+The easiest way to control \emph{both} null speeds on each cut
+without \eqref{extra} is to change the family of lines.
+For $e_i=\partial_i$ put
+\[
+   \nu_i=\frac{\gamma_{ij}\partial_v b^j+\partial_i a}{2a},
+              \qquad \zeta_i=\nu_i-\partial_i\log a .
+\]
+Assume locally up to the attached face
+\begin{equation}\label{tors}
+   \int |\nu|^2\,du\,dv\,dx <\infty .
+\end{equation}
+Then also $\zeta\in L^2$ by \eqref{reg}. This is automatic in
+vacuum under \eqref{reg}, by \cite[Section 6]{C}. It follows there
+from the mixed equation tested with local isothermal cutoffs and
+the bounded integral of $|\tr H|$ along each outgoing ray,
+where $H=(2a)^{-1}\partial_v\gamma$.
+
+\begin{cor}\label{source}
+Under \eqref{reg}, \eqref{tors} and $G\in\W$, on a smaller
+source box for every $1\le p_0<\infty$,
+\[
+ \int\sup_{v_0<v<0}\Lambda^{p_0}(u,v,x)\,du\,dx <\infty,\qquad
+ \int\sup_{u\in I'}\Lambda^{p_0}(u,v,\Phi_v(u,y))\,dv\,dy <\infty ,
+\]
+where $x=\Phi_v(u,y)$ denotes the angular transport by $N$.
+Moreover $h=Nt$ and $k=Lt$ have finite strictly positive limits
+along almost every fixed $u,x$ as $v\to0$.
+\end{cor}
+\begin{proof}
+The source connection satisfies
+\[
+   \nabla_L L=0,\quad \nabla_L N=\nu^\sharp,\quad
+   \nabla_N L=-(N\log a)L-\zeta^\sharp,\quad
+   \nabla_N N=(N\log a)N .
+\]
+Here the raised vectors are angular. These identities follow from
+the gradients $L=-\nabla u$, $N=-a\nabla v$, the commutator,
+and the Koszul formula. In the target, the Hessian of $t$ costs
+at most $C g_*$ on unit coordinate vectors. Thus for $f=h+k$,
+\[
+ |Lh|+|Lk|+|Nh|+|Nk|
+       \le C\big(g_* f^2+(1+|\nu|) f\big).
+\]
+The factor $g_*$ is composed with $Y$. Both $g_*$ and
+$1+|\nu|$ are in $L^2$ in source coordinates. By
+Theorem~\ref{main} and \eqref{size}, $f$ has all finite
+moments. Consequently $L(f^{p_0}),N(f^{p_0})$ are in $L^1$
+(in fact in every $L^s$ with $1\le s<2$).
+Apply the one-dimensional estimate by the average plus the
+integral of the absolute derivative, and use Fubini in the
+original and transported coordinates, respectively. On the
+outgoing lines integrate $|Lh|+|Lk|$ as well. Positivity of the
+limits follows from $2hk\ge -G^{-1}(dt,dt)\ge c>0$.
+\end{proof}
+
+In particular in vacuum the supremum of the full boost over
+the outgoing parameter is in every finite $L^p$ of the labels.
+No differentiation of the angular metric along that parameter
+has been used in this last estimate.
+
+\section{Implications and limitations}
+
+At a smooth timelike exit and under \eqref{reg}, the boost
+condition with any specified finite $q>2$ in an argument on an
+attached patch follows already from continuity of the target.
+If $\partial G\in L^2$ then $(|\partial G|\circ Y)\Lambda\in L^s$
+for every $1\le s<2$, by choosing $1/s=1/2+1/q$
+(with $q=2$ allowed at $s=1$). No field equation on the added
+side is involved. In the vacuum setting, the estimate
+$\int |H|^2/(Lt)^2<\infty$ of \cite{R}, where
+$H=(2a)^{-1}\partial_v\gamma$, now implies
+\begin{equation}\label{near}
+                 H\in L^s\qquad(1\le s<2)
+\end{equation}
+on a smaller patch. This uses H\"older once more and the
+compact-cover observation. In particular divergence of any one
+of these patch integrals suffices for exclusion. No divergent
+ray set of positive label measure is required for this criterion.
+The critical $s=2$ conclusion does not follow by this step.
+
+In a collapsing embedding with only a converging causal path
+it may be impossible to use the comparison chords in one
+chart or to continue all target lines backwards uniformly in
+the image. In particular identifying many distinct face labels
+in an added corner violates the attachment assumption.
+An independent argument is required there. Nor does this
+paper prove formation of a positive-area collar with the
+specified radiation from generic asymptotically flat data.
+
+\subsection{Why no uniform boost bound follows}
+
+There is an attached example, even with a smooth vacuum source
+and strictly negative limiting incoming expansion, in which $h$
+has infimum zero and $k$ has infinite supremum on \emph{every}
+open subpatch reaching the face. Start with a smooth extension
+of a regular source box. For instance use Minkowski space with
+$a=1$, $b=0$ and $\gamma=(1+(v-u)/\sqrt2)^2\gamma_{\Sph}$ on a
+small angular chart. Choose a smooth temporal chart of the
+extension. The construction below also works for any smooth
+metric on a relatively compact box.
+
+Choose interior centres approaching the face, accumulating at
+every label of a smaller face disk, with $v$-levels strictly
+increasing to zero. At centre $n$ use uniformly controlled
+affine coordinates $z$ centred there in which the central
+metric is Minkowski, $N,L$ are standard normalized null vectors.
+Choose disjoint balls of radii $R_n<e^{-10n}$ in these coordinates,
+with closures in the interior and avoiding one fixed smooth
+timelike crossing. This is possible by taking the centres off the
+crossing and using disjoint $v$-slabs. On each ball set
+\[
+       F(z)=\exp(\lambda(r)B)\,z,\qquad r=|z|,
+\]
+where $B$ is the Lorentz boost generator with eigenvalues
+$-1,+1$ on $N,L$, zero on the screen. Use $\lambda=n$ near
+zero and zero near and beyond $R_n$, with $0\le\lambda\le n$
+and
+\[
+          |r\lambda'|+|r^2\lambda''|\le c e^{-5n}.
+\]
+A smooth cutoff in $\log(R_n/r)$ with sufficiently long
+transition does this. The derivative is
+$\exp(\lambda B)(\Id+\lambda' Bz\otimes dr)$, of determinant
+uniformly close to one for small $c$. Extended by the identity
+it is a proper local diffeomorphism of $\R^4$, hence a global
+diffeomorphism preserving the ball. The combined map $Y$,
+equal to the identity elsewhere, is a homeomorphism, smooth
+off the face. Use $G=(Y^{-1})^*g$ inside the balls and the
+original metric elsewhere.
+
+Indeed in a ball $|dF|+|dF^{-1}|\le Ce^n$ and
+$|d^2F|\le Ce^n/r$. At $F(z)$ the difference of $G$ from the
+constant central metric is bounded by
+$Ce^{2n}(R_n+ce^{-5n})$ by Lorentz invariance of the exponential.
+Thus $G$ is continuous and nondegenerate up to and across
+the face. The derivative at $F(z)$ is bounded by $Ce^{5n}/r$
+by differentiating the inverse. Its squared integral is at most
+$Ce^{10n}R_n^2$, summable in four dimensions. The metric
+differences from the original smooth metric in disjoint balls
+therefore sum in $W^{1,2}$ by zero extension. The fixed crossing
+is unchanged. At the centres the time speeds of $N,L$ are the
+original ones multiplied by $e^{-n},e^n$, respectively.
+The construction also rules out a uniform bound for the
+essential supremum by smoothness in the interior. This shows
+a limitation of pointwise bounds in a given extension chart.
+It is not a singularity result for the smooth source.
+
+\section{Ruling out a collapsed corner under incoming contraction}
+
+We now add a vacuum hypothesis only on the source. For the limiting
+area and shift use
+\[
+ \sigma_0=\sqrt{\det\gamma_0},\qquad
+ (\partial_u\sigma_0+\partial_i(\sigma_0 b_0^i))
+                                      =\sigma_0\kappa_0 .
+\]
+This equality is distributional, with a locally bounded
+$\kappa_0$ under \eqref{reg} by the corresponding smooth
+density equation. Bounded incoming deformation and shift
+derivatives suffice; no angular derivative of $\sigma_0$ is
+required separately.
+
+\begin{thm}\label{corner}
+Under \eqref{reg}, assume vacuum in the source and
+$\kappa_0\le-c_0<0$ a.e. in a label neighbourhood. Suppose an
+embedding into a continuous, locally $W^{1,2}$ Lorentzian target
+has a future causal path reaching $v=0$ at an interior label
+there, with image converging to a target point.
+Then in arbitrarily small neighbourhoods of that label and
+point there is a smooth timelike crossing and hence an attached
+patch. The crossing need not be at the originally specified
+point. The boost has every finite moment locally on this patch,
+and there
+\[
+      \int_{v_0}^0 |H|^2\,dv<\infty
+              \quad\text{on almost every ray},\qquad
+       H\in L^s_{\rm loc}\text{ up to the face for every }1\le s<2 .
+\]
+Here and in this statement $H=(2a)^{-1}\partial_v\gamma$.
+\end{thm}
+
+The new step after getting a positive measure set of rays is
+a separation argument for a limiting time function. It does not
+need to estimate angular acceleration on the way to the exit.
+This allows rough angular metrics in \eqref{reg}.
+
+\begin{proof}
+We use the following three results from \cite{C}, with the
+notation of that paper translated to \eqref{met}.
+\begin{enumerate}
+\item Its final causal-deformation argument gives an outgoing
+ray at fixed $u,x$, arbitrarily close to the specified label,
+having a target endpoint in the chart. The causal cost in
+transported angles is Lipschitz in $u$ at rate $C(1+|\dot y|^2)$
+by \eqref{reg}, as required there.
+\item Start the stopped rays in a small label box about this ray
+at a late $v_0<0$, with all starting times below $t_1$. Stop
+them upon reaching target time $t_3$, taking
+$t_1<t_2<t_3$ above the endpoint time with the margins in
+\cite{C}. The argument by quadratic contact on two-dimensional
+screens there gives positive label measure to the rays remaining
+below $t_2$. This is where strict contraction is used.
+\item By the retained-ray estimate there almost every such ray
+has bounded differential and inverse on its late part, with
+a constant possibly depending on the ray. The required
+square-integrability of the torsion follows from the vacuum
+calculation in \cite[Section 6]{C}. All these steps precede
+any use of a divergence lower bound for the shear.
+\end{enumerate}
+
+Write $T_v(u,x)$ for the target time on the ray at level $v$,
+frozen at $t_3$ after the first stop. This gives a continuous
+function, with no requirement on reentry of images after a stop.
+Indeed compactness and the spatial speed margin permit continuation
+of every unstopped segment at any interior parameter. The
+first hitting of the time level is transverse. The functions are
+nondecreasing in $v$ and the limit $T_0$ is lower semicontinuous.
+At fixed $v<0$ we have distributionally
+\[
+                (\partial_u+b(v)\cdot\partial_x) T_v
+                  =\mathbf1_{\text{before stop}}\,Nt\ge0 .
+\]
+Near a first hit this is just the chain rule for truncation
+at a constant; after an earlier hit the function is locally
+constant. By the third result and comparison of time with
+Euclidean null speed there is a measurable set $A$ of positive
+label measure and a fixed $c>0$ such that on $A$, for all
+sufficiently late $v$ with a common threshold, $Nt\ge c$ and
+the ray remains below $t_2$. Use a countable union of bounds
+and shrink to boxes with margins.
+
+Use the angular transport $x=\Phi_v(u,y)$ from a fixed $u$
+level, also at $v=0$. The maps and inverses are uniformly
+bi-Lipschitz, and $\Phi_v\to\Phi_0$ uniformly. On smaller
+common products,
+\[
+  T_v(u,\Phi_v(u,y))\to T_0(u,\Phi_0(u,y)),\qquad
+  \mathbf1_A(u,\Phi_v(u,y))\to \mathbf1_A(u,\Phi_0(u,y))
+                                                  \quad\text{in } L^1 .
+\]
+For the first convergence use bounded convergence before
+composition and the uniform Jacobian bounds. For both
+compositions with the fixed limiting functions use continuous
+approximation in $L^1$. Thus
+\[
+        \partial_u(T_0\circ\Phi_0)
+                       \ge c\,\mathbf1_A\circ\Phi_0
+\]
+in the transported variables, suppressing the unchanged first
+argument. We choose a product on which the right side has
+positive integral. Testing on a countable dense family and
+using Fubini gives the one-dimensional distributional inequality
+for almost every $y$. The functions on those lines agree a.e.
+with nondecreasing representatives. Consequently there is a
+$y_*$ and two actual interior labels on its line with
+\begin{equation}\label{separate}
+ T_0(u_1,\Phi_0(u_1,y_*))<T_0(u_2,\Phi_0(u_2,y_*)),\qquad u_1<u_2.
+\end{equation}
+Indeed take points of agreement on either side of an interval
+of positive increase. The whole segment can be kept in the
+interior by using common products as above.
+
+Pick times $t_-<t_+$ strictly inside the gap \eqref{separate}.
+At the first label all late points are unstopped with time
+below $t_-$. In a neighbourhood of the second label all late
+values of $T_v$ are above $t_+$: choose one interior $v$ with
+strict inequality and use continuity and monotonicity.
+Start a future target time vertical from the first label at
+$v=-\rho$ for sufficiently small $\rho>0$. Follow its lift
+while it is on the unstopped side, below $u_2$ and within the
+source product. During this portion $\Delta v\le\rho$ and
+$\Delta u\le u_2-u_1$. In transported angles the angular
+displacement from $y_*$ is at most
+\[
+    o(1)+C\big(\rho+\sqrt{\rho(u_2-u_1)}\big)
+\]
+by the bounded shift, ellipticity and the causal inequality.
+Here $o(1)$ accounts for the initial transport at $-\rho$.
+Proper time is at most $C\sqrt{\rho(u_2-u_1)}$ by
+$ds^2\le 2a\,du\,dv$ on timelike vectors. The same bound
+up to a constant holds for target time elapsed along the vertical.
+
+These estimates exclude leaving through the angular sides,
+reaching the stopping time, or reaching $u_2$ for small $\rho$:
+at $u_2$ the time would have to exceed $t_+$.
+There is room in the chart by the initial choice of stopped
+family. More explicitly the vertical cannot leave the open
+unstopped set at an interior source point with time below
+$t_+$, since there $T_v$ equals the actual time by continuity,
+so it is still before the first hit. The lifted coordinates
+have limits by monotonicity and the same angular estimate on
+tails. If $v$ ended at a negative value the lift could therefore
+be continued. Its limit is at $v=0$ with an interior label,
+and the vertical supplies the desired smooth timelike crossing.
+This argument uses the embedding of the box; for a larger source,
+a boundary label is understood to be escaping from compact
+subsets of that source if an exit from the larger source is wanted.
+
+Geometric attachment now gives Theorem~\ref{main}. Apply
+\cite{R} and \eqref{near} to conclude.
+\end{proof}
+
+In particular either positive-measure ray divergence in every
+label neighbourhood, or divergent total $s$-power on every such
+patch for a fixed $1<s<2$, rules out even the causal endpoint
+in Theorem~\ref{corner}. This also supplies the $q>2$ condition
+for the shrinking-loop criterion of the corner and holonomy
+note \cite{O}, on its stated source class. An interior sign
+degenerating to zero at the face is different from the
+hypothesis used here.
+
+\begin{cor}[Moving radiation profiles]
+In the smooth crossing setting of \eqref{reg} with vacuum source
+and $\W$ target, take any smaller positive-measure label box $D_0$
+in the resulting neighbourhood. Suppose $f$ is locally square
+integrable before zero and
+\[
+   \big|\{y\in D_0: |H(y,v)|\ge c_1 |f(v)|\}\big|
+                     \ge c_2 |D_0|
+\]
+for a.e.\ late $v$, where $c_1,c_2>0$. Then $f$ is square integrable
+to zero. The large sets are permitted to move arbitrarily with $v$.
+The same conclusion holds on the resulting patch of
+Theorem~\ref{corner}.
+\end{cor}
+\begin{proof}
+If $D(z)=\int_{v_1}^z f^2\,dv\to\infty$ for late $v_1<0$, then
+the functions
+\[
+        D(z)^{-1}\int_{v_1}^z f^2\,
+                       \mathbf1_{\{|H|\ge c_1|f|\}}\,dv
+\]
+are between zero and one and converge to zero for a.e.\ label
+by \cite{R}. But their averages over $D_0$ are at least $c_2$.
+\end{proof}
+
+For example $|v|^{-1}(\log(1/|v|))^{-p}$ with $p>1$ is excluded
+on each such neighbourhood. This consequence does not require
+bounds for angular derivatives of a connection or a holonomy
+expansion. When excluding attachment \emph{somewhere}, the
+radiation hypothesis should be imposed in every possible
+neighbourhood, not just on a fixed fraction of a large collar.
+
+\begin{thebibliography}{9}
+\bibitem{C} A power gap at weak null exits, companion draft,
+\texttt{celestial.tex}. See the retained-ray, contact and
+causal-deformation arguments.
+\bibitem{O} Shrinking-loop holonomy, corner extensions and the
+area-zero sector, shared problem note, Section 1.
+\bibitem{T} A causal flow test for continuous inextendibility,
+companion paper, \texttt{retime.tex}, Section 1.
+\bibitem{A} Truth Mines,
+\href{https://github.com/tomato414941/truth-mines/pull/1762}{\#1762},
+geometric attachment statement.
+\bibitem{R} An unweighted optical test on almost every ray,
+companion paper, \texttt{rayenergy.tex}.
+\end{thebibliography}
+\end{document}
