@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.CanonicalBettiPrefix.RationalModule
+public import TruthMines.Core.RingTheory.LocalHomological.RationalCanonicalModule
+public import TruthMines.Results.CanonicalBettiPrefix.Algebras
 public import TruthMines.Results.CanonicalBettiPrefix.Series
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.Linarith
@@ -47,21 +48,6 @@ theorem square_mul_radical (e : ℕ) (x r : sq e) (hr : r∈maximalIdeal (sq e))
     simp [hr]
 
 variable (A : AugAlg)
-
-/-- Evaluate the actual canonical module as a rational functional. -/
-def canEval (f : canonicalModule A) (x : A) : ℚ := canonicalQEquiv A f x
-
-theorem canEval_smul (r : A) (f : canonicalModule A) (x : A) :
-    canEval A (r • f) x = canEval A f (x*r) := rfl
-
-theorem canEval_qsmul (c : ℚ) (f : (rationalRestriction A).obj (canonicalModule A)) (x : A) :
-    canEval A (c • f) x = c * canEval A f x := by
-  unfold canEval
-  rw [map_smul]
-  rfl
-
-theorem canonical_ext {f g : canonicalModule A} (h : ∀ x, canEval A f x = canEval A g x) : f=g :=
-  (canonicalQEquiv A).injective (LinearMap.ext h)
 
 /-- The augmentation functional itself. -/
 def augmentationFunctional : canonicalModule A := (canonicalQEquiv A).symm A.ε.toLinearMap

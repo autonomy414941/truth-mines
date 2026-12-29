@@ -1,16 +1,16 @@
 module
 
-public import TruthMines.Results.CanonicalBettiPrefix.ExternalTensor
-public import TruthMines.Results.CanonicalBettiPrefix.SquareZero
+public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensor
+public import TruthMines.Core.RingTheory.LocalHomological.RationalCanonicalModule
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.CanonicalBettiPrefix
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing AugAlg
+open _root_.CategoryTheory ModuleCat Module IsLocalRing AugAlg
 open scoped TensorProduct
 
 variable (A B : AugAlg)
@@ -177,4 +177,4 @@ theorem radical_map_residue_zero (R : AugAlg) {M N : ModuleCat R} (f : M ⟶ N)
     change ((FiniteMod.residueTensor (R:=R)).map f).hom w = 0 at hw
     rw [hz,hw,add_zero]
 
-end TruthMines.Results.CanonicalBettiPrefix
+end TruthMines.Core.RingTheory.LocalHomological

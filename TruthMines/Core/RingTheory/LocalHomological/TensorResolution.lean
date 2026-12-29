@@ -1,17 +1,17 @@
 module
 
-public import TruthMines.Results.CanonicalBettiPrefix.TotalRestriction
-public import TruthMines.Results.CanonicalBettiPrefix.TensorModules
+public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensorTotal
+public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensorModules
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.CanonicalBettiPrefix
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open HomologicalComplex ComplexShape ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
+open HomologicalComplex ComplexShape ModuleCat Module IsLocalRing
 open scoped TensorProduct
 
 abbrev qChain := ChainComplex (ModuleCat ℚ) ℕ
@@ -205,4 +205,4 @@ theorem tensorResolution_minimal (n m : ℕ) :
     · rw [mapBifunctor.d₂_eq_zero _ _ _ _ _ _ _ hrel,Functor.map_zero]
   rw [h₁,h₂,add_zero]
 
-end TruthMines.Results.CanonicalBettiPrefix
+end TruthMines.Core.RingTheory.LocalHomological

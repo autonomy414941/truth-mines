@@ -7,6 +7,8 @@ public import TruthMines.Results.CanonicalBettiPrefix.Convolution
 
 namespace TruthMines.Results.CanonicalBettiPrefix
 
+open TruthMines.Core.RingTheory.LocalHomological
+
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 

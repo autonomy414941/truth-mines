@@ -1,7 +1,9 @@
 module
 
-public import TruthMines.Results.CanonicalBettiPrefix.RationalModule
+public import TruthMines.Core.RingTheory.LocalHomological.RationalRestriction
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Module.TransferInstance
+public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.LinearAlgebra.DirectSum.Finsupp
 public import Mathlib.LinearAlgebra.Contraction
@@ -9,12 +11,12 @@ public import Mathlib.CategoryTheory.Monoidal.Preadditive
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.CanonicalBettiPrefix
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory ModuleCat
+open _root_.CategoryTheory ModuleCat
 open scoped TensorProduct
 
 variable (R S : Type) [CommRing R] [CommRing S] [Algebra ℚ R] [Algebra ℚ S]
@@ -23,75 +25,72 @@ variable (M : ModuleCat R) (N : ModuleCat S)
 
 abbrev extType : Type := (rationalRestriction R).obj M ⊗[ℚ] (rationalRestriction S).obj N
 
-/-- The left factor's action on the genuine rational tensor product. -/
-def extLeft : R →ₐ[ℚ] Module.End ℚ (extType R S M N) where
-  toFun r := TensorProduct.map (Algebra.lsmul ℚ ℚ ((rationalRestriction R).obj M) r) LinearMap.id
-  map_one' := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply]
-  map_zero' := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply]
-  map_mul' r s := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply,Module.End.mul_apply,mul_smul]
-  map_add' r s := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply,add_smul,TensorProduct.add_tmul]
-  commutes' q := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply,TensorProduct.smul_tmul']
+/-- The right factor acts by transport of the native left tensor-module
+structure across the usual tensor symmetry. -/
+private abbrev extRightModule : Module S (extType R S M N) :=
+  (TensorProduct.comm ℚ ((rationalRestriction R).obj M)
+    ((rationalRestriction S).obj N)).toAddEquiv.module S
 
-/-- The right factor's commuting action on the same rational tensor. -/
-def extRight : S →ₐ[ℚ] Module.End ℚ (extType R S M N) where
-  toFun s := TensorProduct.map LinearMap.id (Algebra.lsmul ℚ ℚ ((rationalRestriction S).obj N) s)
-  map_one' := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply]
-  map_zero' := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply]
-  map_mul' r s := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply,Module.End.mul_apply,mul_smul]
-  map_add' r s := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply,add_smul,TensorProduct.tmul_add]
-  commutes' q := by
-    apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply,← ModuleCat.restrictScalars.smul_def,TensorProduct.tmul_smul]
+private theorem extRight_tmul (b : S) (x : (rationalRestriction R).obj M)
+    (y : (rationalRestriction S).obj N) :
+    letI := extRightModule R S M N
+    b • (x ⊗ₜ[ℚ] y : extType R S M N) = x ⊗ₜ[ℚ] (b • y) := by
+  letI := extRightModule R S M N
+  change (TensorProduct.comm ℚ _ _).symm
+    (b • (TensorProduct.comm ℚ _ _ (x ⊗ₜ[ℚ] y))) = _
+  rw [TensorProduct.comm_tmul, TensorProduct.smul_tmul', TensorProduct.comm_symm_tmul]
 
-@[simp] theorem extLeft_tmul (r : R) (x : (rationalRestriction R).obj M)
-    (y : (rationalRestriction S).obj N) : extLeft R S M N r (x ⊗ₜ[ℚ] y) = (r • x) ⊗ₜ[ℚ] y := by
-  simp [extLeft,Algebra.lsmul_apply]
+private theorem extRightTower :
+    letI := extRightModule R S M N
+    IsScalarTower ℚ S (extType R S M N) :=
+  (TensorProduct.comm ℚ ((rationalRestriction R).obj M)
+    ((rationalRestriction S).obj N)).isScalarTower S
 
-@[simp] theorem extRight_tmul (s : S) (x : (rationalRestriction R).obj M)
-    (y : (rationalRestriction S).obj N) : extRight R S M N s (x ⊗ₜ[ℚ] y) = x ⊗ₜ[ℚ] (s • y) := by
-  simp [extRight,Algebra.lsmul_apply]
+private theorem extComm :
+    letI := extRightModule R S M N
+    SMulCommClass R S (extType R S M N) := by
+  letI := extRightModule R S M N
+  constructor
+  intro a b z
+  induction z using TensorProduct.induction_on with
+  | zero => simp
+  | tmul x y =>
+    rw [extRight_tmul, TensorProduct.smul_tmul', TensorProduct.smul_tmul', extRight_tmul]
+  | add x y hx hy => simp only [smul_add, hx, hy]
 
-def extAction : (R ⊗[ℚ] S) →ₐ[ℚ] Module.End ℚ (extType R S M N) :=
-  Algebra.TensorProduct.lift (extLeft R S M N) (extRight R S M N) (fun r s => by
-    apply TensorProduct.ext'; intro x y
-    simp [Module.End.mul_apply])
+/-- The standard Mathlib tensor-algebra module of two commuting actions,
+applied to the genuine external tensor product. -/
+private abbrev extModule : Module (R ⊗[ℚ] S) (extType R S M N) :=
+  letI := extRightModule R S M N
+  letI := extRightTower R S M N
+  letI := extComm R S M N
+  TensorProduct.Algebra.module
 
 /-- The external tensor product as an actual module over the product algebra. -/
 def extObj : ModuleCat (R ⊗[ℚ] S) :=
-  letI : Module (R ⊗[ℚ] S) (extType R S M N) := Module.compHom _ (extAction R S M N).toRingHom
+  letI := extModule R S M N
   ModuleCat.of _ (extType R S M N)
 
 @[simp] theorem extS_mul (a : R) (b : S) (x : (rationalRestriction R).obj M)
     (y : (rationalRestriction S).obj N) :
     (a ⊗ₜ[ℚ] b) • (show extObj R S M N from x ⊗ₜ[ℚ] y) =
       (show extObj R S M N from (a • x) ⊗ₜ[ℚ] (b • y)) := by
-  change extAction R S M N (a ⊗ₜ[ℚ] b) (x ⊗ₜ[ℚ] y) = _
-  simp [extAction,Module.End.mul_apply]
+  letI := extRightModule R S M N
+  letI := extRightTower R S M N
+  letI := extComm R S M N
+  letI := extModule R S M N
+  change (a ⊗ₜ[ℚ] b) • (x ⊗ₜ[ℚ] y : extType R S M N) = _
+  rw [TensorProduct.Algebra.smul_def, extRight_tmul, TensorProduct.smul_tmul']
 
 @[simp] theorem extScalar (q : ℚ) (x : extType R S M N) :
     (algebraMap ℚ (R ⊗[ℚ] S) q) • (show extObj R S M N from x) =
       (show extObj R S M N from q • x) := by
-  change extAction R S M N (algebraMap ℚ (R ⊗[ℚ] S) q) x = _
-  rw [AlgHom.commutes]
-  rfl
+  rw [show algebraMap ℚ (R ⊗[ℚ] S) q = (algebraMap ℚ R q) ⊗ₜ[ℚ] (1 : S) from rfl]
+  induction x using TensorProduct.induction_on with
+  | zero => simp
+  | tmul x y =>
+    rw [extS_mul, one_smul, IsScalarTower.algebraMap_smul, TensorProduct.smul_tmul']
+  | add x y hx hy => simp only [smul_add, hx, hy]
 
 /-- Under rational restriction the external tensor is the ordinary tensor. -/
 def extRestrictIso : (rationalRestriction (R ⊗[ℚ] S)).obj (extObj R S M N) ≅
@@ -206,4 +205,4 @@ instance (M : ModuleCat R) : ((extFunctor R S).obj M).Additive where
 instance : (extFunctor R S).flip.Additive where
   map_add := by intros; ext N : 2; exact extMap_add_right _ _ _
 
-end TruthMines.Results.CanonicalBettiPrefix
+end TruthMines.Core.RingTheory.LocalHomological

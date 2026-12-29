@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.CanonicalBettiPrefix.ExternalTensor
+public import TruthMines.Core.RingTheory.LocalHomological.ExternalTensor
 public import Mathlib.Algebra.Homology.BifunctorHomotopy
 public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 public import Mathlib.Algebra.Category.ModuleCat.Biproducts
@@ -10,12 +10,12 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.CanonicalBettiPrefix
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open scoped TensorProduct
 
@@ -189,4 +189,4 @@ theorem extTotalRestriction_natural (f : K ⟶ K') (g : L ⟶ L') :
   rw [← Functor.map_comp,← extMap_comp,Category.comp_id,Category.id_comp,← tensorHom_def_assoc]
   rw [← Category.assoc,resExtMap_natural,Category.assoc]
 
-end TruthMines.Results.CanonicalBettiPrefix
+end TruthMines.Core.RingTheory.LocalHomological

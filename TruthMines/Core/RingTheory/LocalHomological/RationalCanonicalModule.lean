@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.CanonicalBettiPrefix.Algebras
+public import TruthMines.Core.RingTheory.LocalHomological.AugmentedRationalAlgebra
+public import TruthMines.Core.RingTheory.LocalHomological.CanonicalModule
+public import TruthMines.Core.RingTheory.LocalHomological.RationalRestriction
 public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
@@ -8,36 +10,15 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.CanonicalBettiPrefix
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory ModuleCat Module IsLocalRing TruthMines.Core.RingTheory.LocalHomological
+open _root_.CategoryTheory ModuleCat Module IsLocalRing
 open scoped TensorProduct
 
-abbrev rationalRestriction (R : Type) [CommRing R] [Algebra ℚ R] : ModuleCat R ⥤ ModuleCat ℚ :=
-  ModuleCat.restrictScalars (algebraMap ℚ R)
-
 variable (R : Type) [CommRing R] [Algebra ℚ R]
-
-instance restrictionTower (M : ModuleCat R) : IsScalarTower ℚ R ((rationalRestriction R).obj M) where
-  smul_assoc q r m := by
-    rw [Algebra.smul_def, ModuleCat.restrictScalars.smul_def]
-    exact mul_smul _ _ _
-
-/-- Restriction agrees with a previously given compatible rational
-module structure. -/
-def restrictionLinearEquiv (M : Type) [AddCommGroup M] [Module R M] [Module ℚ M]
-    [IsScalarTower ℚ R M] : (rationalRestriction R).obj (ModuleCat.of R M) ≃ₗ[ℚ] M where
-  toFun x := x
-  invFun x := x
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' q x := by
-    exact (ModuleCat.restrictScalars.smul_def' (algebraMap ℚ R) (M := ModuleCat.of R M) q x).trans
-      (IsScalarTower.algebraMap_smul R (M:=M) q (show M from x))
 
 /-- Identify the canonical module, after rational restriction, with the
 usual linear dual of the algebra. The R-action remains native coextension. -/
@@ -141,4 +122,19 @@ theorem coverRank_plus_radical (M : ModuleCat A) [Module.Finite A M] :
   rw [hker,hfker] at h
   exact hcodim ▸ h
 
-end TruthMines.Results.CanonicalBettiPrefix
+/-- Evaluate the actual canonical module as a rational functional. -/
+def canEval (f : canonicalModule A) (x : A) : ℚ := canonicalQEquiv A f x
+
+theorem canEval_smul (r : A) (f : canonicalModule A) (x : A) :
+    canEval A (r • f) x = canEval A f (x*r) := rfl
+
+theorem canEval_qsmul (c : ℚ) (f : (rationalRestriction A).obj (canonicalModule A)) (x : A) :
+    canEval A (c • f) x = c * canEval A f x := by
+  unfold canEval
+  rw [map_smul]
+  rfl
+
+theorem canonical_ext {f g : canonicalModule A} (h : ∀ x, canEval A f x = canEval A g x) : f=g :=
+  (canonicalQEquiv A).injective (LinearMap.ext h)
+
+end TruthMines.Core.RingTheory.LocalHomological
