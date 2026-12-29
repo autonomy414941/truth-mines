@@ -1,7 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.SymplecticStabilizerSlices
+public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.AncillaTraceAlgebra
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.Darboux
+import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -32,21 +34,10 @@ open scoped BigOperators ComplexOrder
 open TruthMines.Core
 open TruthMines.Core.InformationTheory.Quantum
 
-private instance instFactPrimeTwoSat : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
-private theorem zmod2_add_self_sat (x : ZMod 2) : x + x = 0 := by
-  fin_cases x <;> decide
-
-private theorem eq_pauliIdx_of_pauliString_eq_smul_sat {M : ℕ}
-    {p q : Fin M → Fin 4} {c : ℂ}
-    (h : pauliString p = c • pauliString q) : p = q := by
-  by_contra hpq
-  have htr := congr_arg (fun X => (X * pauliString p).trace) h
-  rw [pauliString_sq, Matrix.trace_one, card_qubitBasis, Matrix.smul_mul, Matrix.trace_smul,
-    pauliString_trace_mul] at htr
-  simp only [Ne.symm hpq, ↓reduceIte, smul_zero] at htr
-  have hne : ((2 ^ M : ℕ) : ℂ) ≠ 0 := by positivity
-  exact hne htr
+private theorem zmod2_card_eq_two_pow_finrank {V : Type}
+    [AddCommGroup V] [Module (ZMod 2) V] [Fintype V] :
+    Fintype.card V = 2 ^ Module.finrank (ZMod 2) V := by
+  simpa only [ZMod.card] using Module.card_eq_pow_finrank (K := ZMod 2) (V := V)
 
 /-! ## 1. Pauli Projector of `|0^M⟩` and Computational-Basis Slices of Stabilizer Vectors -/
 
@@ -258,7 +249,7 @@ theorem pauliString_diag_zero_of_pauliXVec_ne_zero {r : ℕ} {q₂ : Fin r → F
     have hj := congr_fun h j
     simp only [Pi.add_apply] at hj
     have hadd := congr_arg (fun t => qubitEquivZMod2 r x₂ j + t) hj
-    rw [← add_assoc, zmod2_add_self_sat, zero_add] at hadd
+    rw [← add_assoc, CharTwo.add_self_eq_zero, zero_add] at hadd
     exact hadd.symm
   simp [hne]
 
@@ -328,10 +319,6 @@ private theorem eq_exp_mul_of_pureProjMat_eq {ι : Type*} [Fintype ι]
     linear_combination hdiag
   rw [hα_eq, div_mul_eq_mul_div, eq_div_iff hstar_ne]
   linear_combination hij
-private theorem sympPair_pauliMulIdx_sat (a b : Fin 4) :
-    pauliSympPair (pauliMulIdx a b) = pauliSympPair a + pauliSympPair b := by
-  fin_cases a <;> fin_cases b <;> decide
-
 private theorem list_ofFn_hom_prod {G M : Type*} [AddCommMonoid G] [Module (ZMod 2) G]
     [Monoid M] (Q : G → M) (h0 : Q 0 = 1) (hadd : ∀ x y : G, Q (x + y) = Q x * Q y) :
     ∀ (n : ℕ) (f : Fin n → G) (c : Fin n → ZMod 2),
@@ -441,7 +428,7 @@ theorem stabilizerVec_slice {u r : ℕ}
     have h1 : pauliString (fun _ : Fin (u + r) => (0 : Fin 4)) =
         (if σ 0 then (-1 : ℂ) else 1) • pauliString (π 0) := by
       rw [pauliString_zero, ← hP_zero, hP_pauli 0]
-    exact (eq_pauliIdx_of_pauliString_eq_smul_sat h1).symm
+    exact (eq_pauliIdx_of_pauliString_eq_smul h1).symm
   have hπ_add : ∀ w₁ w₂ : Fin (u + r) → ZMod 2,
       π (w₁ + w₂) = fun i => pauliMulIdx (π w₁ i) (π w₂ i) := by
     intro w₁ w₂
@@ -454,12 +441,12 @@ theorem stabilizerVec_slice {u r : ℕ}
         (if σ (w₁ + w₂) then (-1 : ℂ) else 1) = 1 := by
       cases σ (w₁ + w₂) <;> norm_num
     rw [hss, one_smul] at h2
-    exact eq_pauliIdx_of_pauliString_eq_smul_sat h2
+    exact eq_pauliIdx_of_pauliString_eq_smul h2
   let f_sndX : (Fin (u + r) → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2) :=
     { toFun := fun w => pauliXVec (sndPauli (π w))
       map_add' := fun w₁ w₂ => by
         funext j
-        simp [pauliXVec, sndPauli, hπ_add, sympPair_pauliMulIdx_sat]
+        simp [pauliXVec, sndPauli, hπ_add, sympPair_pauliMulIdx]
       map_smul' := fun c w => by
         fin_cases c
         · change pauliXVec (sndPauli (π ((0 : ZMod 2) • w))) =
@@ -574,7 +561,7 @@ theorem stabilizerVec_slice {u r : ℕ}
     { toFun := fun w i => pauliSympPair (fstPauli (π w.1) i)
       map_add' := fun w₁ w₂ => by
         funext i
-        simp [fstPauli, Submodule.coe_add, hπ_add, sympPair_pauliMulIdx_sat]
+        simp [fstPauli, Submodule.coe_add, hπ_add, sympPair_pauliMulIdx]
       map_smul' := fun c w => by
         fin_cases c
         · change (fun i => pauliSympPair (fstPauli (π (((0 : ZMod 2) • w).1)) i)) =
@@ -672,7 +659,7 @@ theorem stabilizerVec_slice {u r : ℕ}
     omega
   -- Direct-sum decomposition `W_comp ≃ (Fin u → ZMod 2) × ker φ₁`
   let B_rng : Module.Basis (Fin u) (ZMod 2) (LinearMap.range φ₁) :=
-    (zmod2FinBasis (LinearMap.range φ₁)).reindex (finCongr hrank_u)
+    (Module.finBasis (ZMod 2) (LinearMap.range φ₁)).reindex (finCongr hrank_u)
   let w_base : Fin u → W_comp := fun a => (B_rng a).2.choose
   have hw_base : ∀ a : Fin u, φ₁ (w_base a) = (B_rng a).1 :=
     fun a => (B_rng a).2.choose_spec
@@ -1034,7 +1021,7 @@ theorem observable_xspan_rank_and_align {m₀ A : ℕ}
     rw [← hpair w₁ w₂, LinearMap.mem_ker.mp hw₁, LinearMap.mem_ker.mp hw₂]
     simp
   let k := Module.finrank (ZMod 2) K
-  let B_K : Module.Basis (Fin k) (ZMod 2) K := zmod2FinBasis K
+  let B_K : Module.Basis (Fin k) (ZMod 2) K := Module.finBasis (ZMod 2) K
   let Φ_K : DarbouxParamSpace m₀ →ₗ[ZMod 2] (Fin k → ZMod 2) :=
     { toFun := fun w α => darbouxStdForm w (B_K α).1
       map_add' := fun w₁ w₂ => by
@@ -1125,8 +1112,8 @@ theorem observable_xspan_rank_and_align {m₀ A : ℕ}
     rw [Fintype.card_prod, zmod2_card_eq_two_pow_finrank, zmod2_card_eq_two_pow_finrank,
       ← pow_add, Fintype.card_fun, ZMod.card, Fintype.card_fin] at hcard_eq
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 2) hcard_eq
-  let B_R : Module.Basis (Fin u) (ZMod 2) R := zmod2FinBasis R
-  let B_C : Module.Basis (Fin r) (ZMod 2) C_sub := zmod2FinBasis C_sub
+  let B_R : Module.Basis (Fin u) (ZMod 2) R := Module.finBasis (ZMod 2) R
+  let B_C : Module.Basis (Fin r) (ZMod 2) C_sub := Module.finBasis (ZMod 2) C_sub
   let L : (Fin (m₀ + A) → ZMod 2) ≃ₗ[ZMod 2] (Fin (m₀ + A) → ZMod 2) :=
     e_prod.symm.trans ((B_R.equivFun.prodCongr B_C.equivFun).trans (joinFinLinearEquiv h_ur))
   have hL_on_R : ∀ (v : Fin (m₀ + A) → ZMod 2), v ∈ R →

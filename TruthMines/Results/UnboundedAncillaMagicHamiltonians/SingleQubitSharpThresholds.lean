@@ -359,20 +359,6 @@ theorem psi2_overlap_le_ancilla_free_of_coord_zero
 
 /-! ## 2. Ancilla-Free (`A = 0`) Sharp Bound `(2 + √3) / 4` and Attaining Witness -/
 
-private theorem partialTraceAncillaMat_zero_eq {N : ℕ}
-    (M : Matrix (QubitBasis (N + 0)) (QubitBasis (N + 0)) ℂ) :
-    partialTraceAncillaMat N 0 M = M := by
-  ext x y
-  simp only [partialTraceAncillaMat, partialTraceRight_apply, Matrix.submatrix_apply]
-  have huniq : (Finset.univ : Finset (QubitBasis 0)) = {allZeroBasis 0} := by
-    ext z
-    simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
-    funext i; exact Fin.elim0 i
-  rw [huniq, Finset.sum_singleton]
-  have hsp : ∀ u : QubitBasis N, splitBasis N 0 (u, allZeroBasis 0) = u := by
-    intro u; funext i; simp [splitBasis]
-  rw [hsp x, hsp y]
-
 theorem ancilla_free_psi2_upper_bound :
     ∀ ρ ∈ OneSandwichDiagStates 1 0,
       (ρ.mat * pureProjMat psi2Vec).trace.re ≤ (2 + Real.sqrt 3) / 4 := by
@@ -380,7 +366,7 @@ theorem ancilla_free_psi2_upper_bound :
   rw [psi2_overlap_eq_bloch ρ]
   refine psi2_overlap_le_ancilla_free_of_coord_zero (bloch_norm_sq_le_one ρ) ?_
   rcases hρ with ⟨S₀, Φ, C₁, hS₀, hΦ, hC₁, hρ_mat⟩
-  rw [partialTraceAncillaMat_zero_eq] at hρ_mat
+  rw [partialTraceAncillaMat_zero] at hρ_mat
   let v : QubitBasis 1 → ℂ := Φ *ᵥ S₀
   have hC₁' : IsCliffordUnitary 1 C₁ᴴ := isCliffordUnitary_conjTranspose hC₁
   let s1 := (hC₁'.2 ![1]).choose
@@ -589,7 +575,7 @@ theorem ancilla_free_psi2_attained :
   let v : QubitBasis 1 → ℂ := Φ *ᵥ S₀
   have hρ₀_v : ρ₀.mat = C₁ * pureProjMat v * C₁ᴴ := by
     dsimp [ρ₀, mkOneSandwichState, densityOfPureAncilla, v]
-    rw [partialTraceAncillaMat_zero_eq,
+    rw [partialTraceAncillaMat_zero,
       show (C₁ * Φ) *ᵥ S₀ = C₁ *ᵥ (Φ *ᵥ S₀) from (Matrix.mulVec_mulVec _ _ _).symm,
       ← mul_pureProjMat_conjTranspose]
   have hH_herm : H₀ᴴ = H₀ := by
@@ -832,17 +818,6 @@ theorem torus4_psi2_linear_bound {w₀ w₁ w₂ w₃ : ℂ}
   have hle := sq_le_sq_imp_le_sqst hR_nn hsq_le
   linarith
 
-private theorem eq_pauliIdx_of_pauliString_eq_smul_sqst {M : ℕ}
-    {p q : Fin M → Fin 4} {c : ℂ}
-    (h : pauliString p = c • pauliString q) : p = q := by
-  by_contra hpq
-  have htr := congr_arg (fun X => (X * pauliString p).trace) h
-  rw [pauliString_sq, Matrix.trace_one, card_qubitBasis, Matrix.smul_mul, Matrix.trace_smul,
-    pauliString_trace_mul] at htr
-  simp only [Ne.symm hpq, ↓reduceIte, smul_zero] at htr
-  have hne : ((2 ^ M : ℕ) : ℂ) ≠ 0 := by positivity
-  exact hne htr
-
 private theorem signed_pauliString_entry_zero_of_xvec_ne {M : ℕ}
     (s : Bool) (p : Fin M → Fin 4) {x y : QubitBasis M}
     (hne : qubitEquivZMod2 M x ≠ qubitEquivZMod2 M y + pauliXVec p) :
@@ -893,6 +868,25 @@ private theorem half_conj_bilinear_pair (a b γ : ℂ) (hγ : star γ * γ = 1 �
   linear_combination
     ((1 / 4 : ℂ) * a * star b) * hγ.1 + ((1 / 4 : ℂ) * b * star a) * hγ.2
 
+private theorem pauliXVec_add_of_signed_mul {M : ℕ} {s₁ s₂ s₃ : Bool}
+    {p₁ p₂ p₃ : Fin M → Fin 4} {c : ℂ}
+    (h : ((if s₃ then (-1 : ℂ) else 1) • pauliString p₃) =
+      c • (((if s₁ then (-1 : ℂ) else 1) • pauliString p₁) *
+           ((if s₂ then (-1 : ℂ) else 1) • pauliString p₂))) :
+    pauliXVec p₃ = pauliXVec p₁ + pauliXVec p₂ := by
+  have h1 := h
+  rw [smul_mul_smul_comm, pauliString_mul_eq, smul_smul, smul_smul] at h1
+  have h2 := congr_arg (fun X => (if s₃ then (-1 : ℂ) else 1) • X) h1
+  simp only [smul_smul] at h2
+  have hss : (if s₃ then (-1 : ℂ) else 1) * (if s₃ then (-1 : ℂ) else 1) = 1 := by
+    cases s₃ <;> norm_num
+  rw [hss, one_smul] at h2
+  have hp_eq : p₃ = fun i => pauliMulIdx (p₁ i) (p₂ i) :=
+    eq_pauliIdx_of_pauliString_eq_smul h2
+  funext i
+  rw [hp_eq]
+  exact congr_arg Prod.fst (sympPair_pauliMulIdx (p₁ i) (p₂ i))
+
 private theorem trace_pureProjMat_monomial_pauli2
     {v : QubitBasis 2 → ℂ} (hv : ∀ z : QubitBasis 2, ‖v z‖ ^ 2 = 1 / 4)
     (s₁ s₂ s₃ : Bool) (p₁ p₂ p₃ : Fin 2 → Fin 4)
@@ -921,21 +915,7 @@ private theorem trace_pureProjMat_monomial_pauli2
   set a_vec : Fin 2 → ZMod 2 := pauliXVec p₁
   set c_vec : Fin 2 → ZMod 2 := pauliXVec p₃
   have hp2_xvec : pauliXVec p₂ = a_vec + c_vec := by
-    have h1 := hPY
-    dsimp only [P_Y, P_X, P_Z] at h1
-    rw [smul_mul_smul_comm, pauliString_mul_eq, smul_smul, smul_smul] at h1
-    have h2 := congr_arg (fun X => (if s₂ then (-1 : ℂ) else 1) • X) h1
-    simp only [smul_smul] at h2
-    have hss : (if s₂ then (-1 : ℂ) else 1) * (if s₂ then (-1 : ℂ) else 1) = 1 := by
-      cases s₂ <;> norm_num
-    rw [hss, one_smul] at h2
-    have hp_eq : p₂ = fun i => pauliMulIdx (p₁ i) (p₃ i) :=
-      eq_pauliIdx_of_pauliString_eq_smul_sqst h2
-    funext i
-    rw [hp_eq]
-    dsimp [pauliXVec, a_vec, c_vec]
-    generalize p₁ i = b1; generalize p₃ i = b3
-    fin_cases b1 <;> fin_cases b3 <;> decide
+    exact pauliXVec_add_of_signed_mul hPY
   have hac_ne : a_vec ≠ c_vec := by
     intro h
     apply hx₂
@@ -1273,27 +1253,6 @@ private theorem ne_zero_pauli_of_sympForm_one {M : ℕ} {p q : Fin M → Fin 4}
   rw [h0] at hsymp
   exact zero_ne_one hsymp
 
-private theorem pauliXVec_add_of_signed_mul {M : ℕ} {s₁ s₂ s₃ : Bool}
-    {p₁ p₂ p₃ : Fin M → Fin 4} {c : ℂ}
-    (h : ((if s₃ then (-1 : ℂ) else 1) • pauliString p₃) =
-      c • (((if s₁ then (-1 : ℂ) else 1) • pauliString p₁) *
-           ((if s₂ then (-1 : ℂ) else 1) • pauliString p₂))) :
-    pauliXVec p₃ = pauliXVec p₁ + pauliXVec p₂ := by
-  have h1 := h
-  rw [smul_mul_smul_comm, pauliString_mul_eq, smul_smul, smul_smul] at h1
-  have h2 := congr_arg (fun X => (if s₃ then (-1 : ℂ) else 1) • X) h1
-  simp only [smul_smul] at h2
-  have hss : (if s₃ then (-1 : ℂ) else 1) * (if s₃ then (-1 : ℂ) else 1) = 1 := by
-    cases s₃ <;> norm_num
-  rw [hss, one_smul] at h2
-  have hp_eq : p₃ = fun i => pauliMulIdx (p₁ i) (p₂ i) :=
-    eq_pauliIdx_of_pauliString_eq_smul_sqst h2
-  funext i
-  rw [hp_eq]
-  dsimp [pauliXVec]
-  generalize p₁ i = b1; generalize p₂ i = b2
-  fin_cases b1 <;> fin_cases b2 <;> decide
-
 private theorem pauliString_padPauli11_two :
     pauliString (padPauli 1 1 ![2]) =
       Complex.I • (pauliString (padPauli 1 1 ![1]) * pauliString (padPauli 1 1 ![3])) := by
@@ -1461,7 +1420,7 @@ theorem two_qubit_psi2_upper_bound :
     have hss : (if σ_S 0 then (-1 : ℂ) else 1) * (if σ_S 0 then (-1 : ℂ) else 1) = 1 := by
       cases σ_S 0 <;> norm_num
     rw [hss, one_smul] at h2
-    rw [eq_pauliIdx_of_pauliString_eq_smul_sqst h2]
+    rw [eq_pauliIdx_of_pauliString_eq_smul h2]
     funext i; fin_cases i <;> decide
   have hP_S_mul : ∀ w₁ w₂ : Fin 2 → ZMod 2, P_S (w₁ + w₂) = P_S w₁ * P_S w₂ := by
     intro w₁ w₂

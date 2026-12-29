@@ -49,4 +49,10 @@ theorem pauliMatrix_trace_mul (a b : Fin 4) :
   fin_cases a <;> fin_cases b <;>
     norm_num [pauliMatrix, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two, Complex.I_mul_I]
 
+theorem pauliMatrix_complete_entry (b₁ b₂ c₁ c₂ : Fin 2) :
+    (∑ a : Fin 4, star (pauliMatrix a b₁ b₂) * pauliMatrix a c₁ c₂) =
+      if b₁ = c₁ ∧ b₂ = c₂ then (2 : ℂ) else 0 := by
+  fin_cases b₁ <;> fin_cases b₂ <;> fin_cases c₁ <;> fin_cases c₂ <;>
+    norm_num [Fin.sum_univ_four, pauliMatrix, Complex.I_mul_I]
+
 end TruthMines.Core
