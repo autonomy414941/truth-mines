@@ -1,0 +1,572 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Angular spinor flux on a shrinking null sheet},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Angular spinor flux on\\[3pt] a shrinking null sheet\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Arbitrary tilted cuts, a terminal measure and an exceptional shear rate\par}
+\bigskip
+
+\noindent
+We use a chiral form of the null spinor transport associated
+with the Ludvigsen--Vickers and Dougan--Mason constructions.
+The issue here is the \emph{missing} vertex. There is no
+regularity assumption on it. A positive quadratic form on
+all angular spinors survives at the end, independently of
+the choice of exhaustion. Unless a specific shear rate persists,
+the form is multiplication by a nonnegative, non-atomic
+measure on the space of generators. Its two-sided first
+variation at zero is constrained even when angular derivatives
+of the metric blow up. None of these statements provides
+a choice of a stable hypersurface in varying Cauchy developments.
+
+\section{Geometric setting}
+Let a smooth vacuum null hypersurface have luminosity coordinates
+$(r,x)\in(0,1]\times\Sph$. The field $L=\partial_r$ is past
+outward. Its second form is $\chi_L(X,Y)=g(\nabla_XL,Y)$.
+Write
+\[
+ t=\log r,\quad \gamma=r^2 h(t),\quad
+ \dd\mu_h=\dd\mu_0,\qquad S=\tfrac12h^{-1}\partial_t h,\qquad
+ b=\tfrac12\tr(S^2).
+\]
+Here $\mu_0$ is the unit round area measure. Use $N$ future
+outgoing with $g(L,N)=2$, $u=r\theta_N/2$,
+$\zeta_A=\frac12g(\nabla_A L,N)$, where $\theta$ denotes
+expansion. Then $\theta_L=2/r$, $\nabla_LL=(b/r)L$.
+The angular vacuum equations are
+\begin{align}
+    \partial_t\zeta+2\zeta&=D b-\Div S,\notag\\
+    \partial_t u+(1+b)u&=K_h-\Div\zeta-|\zeta|^2 .
+                                                  \label{transport}
+\end{align}
+Here and below all contractions are with $h$ unless stated.
+Write $S$ for the induced action on covectors as well.
+It is symmetric and trace-free with $S^2=b\Id$.
+For these conventions see the derivation in
+\emph{A signed mass excess without trapped cuts},
+Sections 1--2.
+
+Let $E_1,E_2$ be an oriented $h$-orthonormal frame transported by
+$\partial_t E_a=-S E_a$. Spinors are identified in these frames.
+Use the positive chiral line on the sphere, with spin derivative
+$\nabla^+=D-i\omega/2$ in a local spin frame, where
+$\omega(X)=h(\nabla^h_X E_1,E_2)$. Thus $d\omega=-K_h\dd\mu_0$
+and intrinsic Clifford multiplication satisfies $c(E_2)=i c(E_1)$
+on that line. The convention has $*E^1=E^2$ for the dual coframe.
+For any smooth positive-chirality spinor $\Phi$ on the top cut set
+\begin{equation}\label{transportspin}
+     J(t,x)=\exp\!\left(t-\int_t^0 b(a,x)\dd a\right),\qquad
+     \phi(t,x)=\sqrt{J(t,x)}\,\Phi(x).
+\end{equation}
+Write $P=\nabla^+\phi-\frac12\zeta\phi$, with components in
+the transported frame. Two different contractions occur.
+\begin{equation}\label{tw}
+   |\mathscr D\phi|^2=|P_1+iP_2|^2,\qquad
+   |\mathscr T\phi|^2=|((\Id-S)P)_1-i((\Id-S)P)_2|^2 .
+\end{equation}
+The first is the squared norm of the twisted Dirac operator
+$D_h-c_h(\zeta)/2$. The second uses the opposite sign of
+$i$. Both norms are frame independent.
+
+\section{The exact difference between two cuts}
+For $f:\Sph\to(-\infty,0]$ smooth, put $R=e^f$ and let
+$N_f'$ be the future outgoing normal of the graph with
+$g(L,N'_f)=2$. In defining its spin form use the boosted
+normals $R L,N_f'/R$, so the past expansion is 2. Use the
+graph metric $q_f=R^2 h_f$, with $h_f=h(f(x),x)$, and let
+$\xi_f$ be the normal connection for this boosted pair.
+Let $\phi_f$ be \eqref{transportspin} evaluated at $t=f$
+in the linear isometry from $h_f$ frames to $q_f$ frames
+given by division by $R$ and lift to the graph. Define
+\begin{equation}\label{cut}
+  \mathcal Q_f[\Phi]=
+     \int_{\Sph}\left(
+        \left|(D_{q_f}-\tfrac12 c_{q_f}(\xi_f))\phi_f\right|^2
+        -\frac{\theta_{N_f'}}{2R}|\phi_f|^2\right)\dd\mu_{q_f}.
+\end{equation}
+For $f=t$ constant this is
+$\int(|\mathscr D\phi|^2-u|\phi|^2)\dd\mu_0$.
+
+\begin{thm}\label{main}
+For any two ordered smooth graphs $f_1\le f_2$,
+\begin{equation}\label{difference}
+   \mathcal Q_{f_2}[\Phi]-\mathcal Q_{f_1}[\Phi]
+     =\int_{\Sph}\int_{f_1(x)}^{f_2(x)}
+          |\mathscr T\phi|^2(t,x)\dd t\dd\mu_0 .
+\end{equation}
+Assume in addition that the constant cuts are embedded and
+achronal in a globally hyperbolic vacuum spacetime with a
+complete spacelike Cauchy surface. Then all the forms
+$\mathcal Q_f$ are nonnegative, and there is a nonnegative
+Hermitian quadratic form $\mathcal Q_*$ on the initial spinors
+such that
+\begin{equation}\label{balance}
+      \mathcal Q_f[\Phi]=\mathcal Q_*[\Phi]
+        +\int_{\Sph}\int_{-\infty}^{f(x)}
+              |\mathscr T\phi|^2(t,x)\dd t\dd\mu_0 .
+\end{equation}
+In particular \emph{any} sequence of smooth graphs $f_n\le0$
+with $f_n\to-\infty$ almost everywhere gives the same limit.
+The form $\mathcal Q_*$ extends continuously to $H^1$ of
+the top cut.
+\end{thm}
+
+\subsection{The local identity}
+On a chart where $\phi\ne0$ write
+$\phi=\sqrt j e^{i\vartheta}$ in the transported spin frame.
+Let
+\[
+  d_0=D\log j,\qquad B=*(\omega-2D\vartheta),\qquad
+  X=\zeta+B-d_0,\qquad W=j(\zeta-B).
+\]
+In particular $\Div B=K_h$. Changes of spin frame do not
+affect $B$. The one-form $j B=-2*\,\Im(\bar\phi\nabla^+\phi)$
+is smooth even at zeros. By \eqref{tw},
+\begin{align}
+ |\mathscr D\phi|^2&=\tfrac j4|X|^2,\notag\\
+ |\mathscr T\phi|^2&=\tfrac j4
+        |(\Id+S)X+2d_0-2\zeta|^2 .             \label{squares}
+\end{align}
+For the second identity use $*S=-S*$ on covectors.
+Indeed the real one-form representing the second norm is
+$(\Id-S)(d_0-\zeta)+(\Id+S)B$.
+
+We have $\partial_t\omega=-*\Div S$.
+In the transported frame the variation of
+$h(\nabla^h_AE_1,E_2)$ is
+$\nabla_1 S_{A2}-\nabla_2 S_{A1}$ by the metric variation
+formula for the Levi-Civita connection. These components
+are $((\Div S)_2,-(\Div S)_1)$ since $S$ is trace-free.
+Also $\partial_t* = 2S*$ on one-forms, by the fixed area
+density. Thus $\partial_t B=2SB+\Div S$.
+In the first equation of \eqref{transport} the divergence
+of $S$ cancels, and $D b$ cancels with $\partial_t d_0$.
+Consequently
+\begin{equation}\label{xt}
+        \partial_t X=2SB-2\zeta .
+\end{equation}
+
+Put $\mathcal E=|\mathscr D\phi|^2-u j$. Differentiate
+using $\partial_tj=(1+b)j$,
+$\partial_t |X|^2=2X\cdot\partial_t X-2 X\cdot S X$,
+\eqref{transport} and \eqref{xt}. This gives
+\begin{align*}
+ \frac{\partial_t\mathcal E}{j}
+     ={}&\tfrac14|(\Id+S)X|^2
+       +X\cdot S d_0-X\cdot(\Id+S)\zeta
+       -K_h+\Div\zeta+|\zeta|^2\\
+     ={}&\tfrac14|(\Id+S)X+2d_0-2\zeta|^2
+          +d_0\cdot(\zeta-B)+\Div(\zeta-B).
+\end{align*}
+This proves the local flux law
+\begin{equation}\label{local}
+               \partial_t\mathcal E
+                   =|\mathscr T\phi|^2+\Div W .
+\end{equation}
+Both sides are smooth, and both vanish on the interior of
+the zero set of $\phi$, so the identity holds everywhere.
+
+\subsection{Flux across the graph}
+All quantities on the right in this calculation are evaluated
+at $t=f(x)$. The normal-connection and expansion formulas are
+\begin{align}
+   \xi_f&=\zeta+(b\Id-S)Df,\notag\\
+   R\theta_{N_f'}/2
+     &=u-\Delta_{h_f}f-2\zeta\cdot Df-b|Df|^2.     \label{optical}
+\end{align}
+For the first use
+$N_f'=N-2\nabla^\gamma R-|\nabla^\gamma R|^2L$,
+$\nabla_A L=r^{-1}(\delta_A^B+S_A{}^B)e_B+\zeta_A L$
+in angular coordinate fields, and the boost by $R$.
+For the second, contraction of the graph second form yields
+the expression above since the shear term is included in the
+divergence for $h_f$ (see the companion graph calculation).
+No bound on the derivatives of $f$ is involved.
+
+The frame on $h_f$ has connection
+$\omega-*S Df$.
+Indeed replacing each angular derivative of $h$ by
+$\partial_A h+2h S f_A$ and that of $E_1$ by
+$\partial_A E_1-S E_1 f_A$ changes the connection by
+$f_1 S_{A2}-f_2 S_{A1}=-(*S Df)_A$ in orthonormal
+components. Scaling to $q_f$ adds $*Df$. In particular
+\[
+      B_{\rm graph}=B+(S-\Id)Df,\quad
+      D\log j_f=d_0+(1+b)Df,\quad
+      X_{\rm graph}=X-2Df.
+\]
+The squared norm times area in dimension two is unchanged
+for a one-form under the scalar metric factor. By
+\eqref{cut}, \eqref{squares} and \eqref{optical}, subtracting
+$\int\mathcal E(f(x),x)\dd\mu_0$ gives
+\[
+ \int j_f\left(
+    -X\cdot Df+(1+b)|Df|^2+\Delta_{h_f} f
+              +2\zeta\cdot Df\right)\dd\mu_0 .
+\]
+Integrate the Laplacian by parts with the actual derivative
+of $j_f$, using $\dd\mu_{h_f}=\dd\mu_0$.
+All square-gradient terms cancel. We obtain exactly
+\begin{equation}\label{normal}
+     \mathcal Q_f[\Phi]
+       =\int_{\Sph}\left(\mathcal E(f(x),x)
+                 +W(f(x),x)\cdot_{h_f} Df\right)\dd\mu_0 .
+\end{equation}
+The calculation extends across zeros by using $D j_f$ and
+$j_f B$ directly. Integrating \eqref{local} between graphs
+now proves \eqref{difference} since the two endpoint terms
+from angular integration are precisely the corrections in
+\eqref{normal} moved to the other side.
+
+\subsection{Positivity and the end}
+On an achronal constant cut the one-sided spinor inequality
+in \emph{A one-sided bound on achronal spheres}, Theorem 1
+and its achronal approximation, gives $\mathcal Q_t\ge0$.
+Here the relevant normalisation is $\theta_L=2/r>0$.
+No sign of $u$ is required. By \eqref{difference} the same
+holds for every graph, by comparison with a constant cut
+below its minimum. The decreasing limit as $t\to-\infty$
+of $\mathcal Q_t[\Phi]$ defines $\mathcal Q_*[\Phi]$,
+with
+\[
+         0\le\mathcal Q_*[\Phi]\le\mathcal Q_0[\Phi]
+                                      \le C\|\Phi\|_{H^1}^2 .
+\]
+Polarisation, monotone convergence and then dominated
+convergence give \eqref{balance} and all the assertions
+of Theorem~\ref{main}. In fact the terminal form depends
+only on the null data. The filling supplies the lower bound.
+
+\section{What can survive at zero area?}
+For a covector $\xi$ in the fixed angular variables set
+\begin{equation}\label{symbol}
+    A_t(\xi,\xi)=J(t,x)|\xi|_h^2,\qquad
+    \partial_t A_t(\xi,\xi)=J(t,x)|(\Id-S)\xi|_h^2 .
+\end{equation}
+The identity uses $S^2=b\Id$. Thus $0\le A_t\le A_0$
+and $A_t$ has a pointwise limit $A_*$ of rank at most one,
+since its determinant relative to the fixed area density
+is $J^2\le e^{2t}$. This is the coefficient of the term
+quadratic in derivatives of scalar multipliers of $\Phi$.
+
+\begin{thm}\label{measure}
+Under the global hypotheses of Theorem~\ref{main}, suppose
+$A_*=0$ almost everywhere. There is then a finite nonnegative
+Radon measure $\mu_*$ on the generator sphere such that
+\begin{equation}\label{terminal}
+       \mathcal Q_*[\Phi]=\int_{\Sph}|\Phi|^2\dd\mu_* .
+\end{equation}
+The measure gives zero mass to every set of zero $H^1$
+capacity. In particular it has no point masses.
+
+The symbol condition is necessary for a representation
+\eqref{terminal}. It holds if, along almost every generator,
+either
+\begin{equation}\label{notone}
+     \int_{-\infty}^0(1-\sqrt b)^2\dd t=\infty
+\end{equation}
+or the larger eigenvalue of $\gamma=r^2h$ relative to the
+fixed angular metric is $O(r^\epsilon)$ along a sequence
+$r\downarrow0$ for some $\epsilon>0$. Both the sequence
+and the exponent may depend on the generator.
+\end{thm}
+
+\begin{proof}
+For a smooth real scalar $v$ the product rule gives
+\begin{equation}\label{ims}
+ \mathcal Q_t[v\Phi]-\Re\mathcal Q_t(\Phi,v^2\Phi)
+            =\int A_t(Dv,Dv)|\Phi|^2\dd\mu_0 ,
+\end{equation}
+where the polarised form is conjugate linear in its first
+argument. The right side converges by domination. A measure
+representation forces the limit to vanish for all tests,
+implying $A_*=0$ almost everywhere by local coordinate tests.
+
+For the converse first note that
+$\mathcal Q_t[e^{i n v}\Phi]$ is a polynomial in $n$ of degree
+at most two, whose quadratic coefficient is the right side
+of \eqref{ims}. Passing to the limit (three values suffice),
+we get an affine function nonnegative for all $n\in\R$.
+It is constant. Hence
+\begin{equation}\label{phase}
+         \mathcal Q_*[e^{iv}\Phi]=\mathcal Q_*[\Phi] .
+\end{equation}
+For a fixed smooth section $\Phi$ the distribution
+$T_\Phi(w)=\Re\mathcal Q_*(\Phi,w\Phi)$ on real scalar
+tests is positive. Indeed $T_\Phi(v^2)=\mathcal Q_*[v\Phi]$
+by \eqref{ims}, and a nonnegative $w$ is the smooth limit of
+$w+\epsilon$ having smooth square roots. Thus $T_\Phi$
+is a measure. Moreover differentiating \eqref{phase} at
+$v=0$ and polarising the invariance for arbitrary sections
+gives
+\[
+      \mathcal Q_*(v\Phi,\Psi)=\mathcal Q_*(\Phi,v\Psi)
+                   \qquad (v\text{ real}).
+\]
+Therefore $\mathcal Q_*[a\Phi]=T_\Phi(|a|^2)$ for complex
+scalar tests $a$. On a chart take a unit section times a
+cutoff equal to one on a smaller chart. These measures
+agree locally on overlaps by the same identity, since the
+transition factors have unit modulus. To sum the local
+representations use a smooth partition with sum of squares
+one and \eqref{ims}. This proves \eqref{terminal}.
+The bound by $C\|\Phi\|_{H^1}^2$ with local unit frames
+implies the asserted capacity estimate. Points have zero
+$H^1$ capacity in dimension two by the logarithmic cutoff.
+
+For the geometric conditions, if $A_*(\xi,\xi)>0$ then
+\[
+ \infty>\log\frac{A_0(\xi,\xi)}{A_*(\xi,\xi)}
+   =\int_{-\infty}^0
+        \frac{|(\Id-S)\xi|_h^2}{|\xi|_h^2}\dd t
+   \ \ge\ \int_{-\infty}^0(1-\sqrt b)^2\dd t.
+\]
+Writing $s=-t$, square integrability of $\sqrt b-1$ implies
+$\int_{-s}^0 b\dd t=s+o(\sqrt{s})$. Indeed split off a fixed
+initial interval and apply Cauchy--Schwarz on a tail of
+arbitrarily small $L^2$ norm. Hence $J=e^{-2s+o(\sqrt s)}$.
+Since $h$ has determinant one relative to the round metric,
+\[
+    \lambda_{\max}(\gamma)=e^{-2s}\lambda_{\max}(A_{-s})/J
+                   =\exp(o(\sqrt{s}))
+\]
+on that generator (using round norms and the dual convention
+for $A$). This contradicts power shrinkage even on a
+subsequence. It proves the last assertion.
+\end{proof}
+
+The exceptional rate is possible. On a nonumbilic patch of
+the support-sheet example in \emph{Averaged trapping thresholds on flat vacuum null sheets}
+the eigenvalues of $h$ grow and decay like $r^{-2}$ and $r^2$,
+$b=1+O(r^2)$, $J\asymp r^2$, and the principal directions
+are fixed. Thus one symbol direction survives. This is
+a focal segment. The theorem does not identify all possible
+rank-one ends with focal segments.
+
+\section{When the measure is the optical mass mode}
+A gap in the averaged shear controls the part of the boundary
+form coming from angular derivatives. No bound on $D h$,
+$D b$, $K_h$ or pointwise torsion is required in the next
+result.
+
+\begin{thm}\label{gap}
+In the global setting of Theorem~\ref{main}, assume that
+for some $\delta>0$ and $C<\infty$, on every generator,
+\begin{equation}\label{gapcondition}
+ \int_t^a b(q,x)\dd q\le(1-\delta)(a-t)+C
+        \qquad(t\le a\le0).
+\end{equation}
+Suppose also
+\begin{equation}\label{zenergy}
+         \int_{-\infty}^0\int_{\Sph} J|\zeta|_h^2
+                                       \dd\mu_0\dd t<\infty .
+\end{equation}
+For every smooth top spinor,
+$\int|\mathscr D\phi|^2\dd\mu_0$ is integrable in time
+and tends to zero as $t\to-\infty$. The measure of
+Theorem~\ref{measure} is given by
+\begin{equation}\label{lim}
+                   -J u\dd\mu_0\ \longrightarrow\ \mu_*
+                 \quad\text{on smooth angular tests}.
+\end{equation}
+If $\int_{-\infty}^0\int J|K_h-\Div\zeta-|\zeta|^2|
+\dd\mu_0\dd t<\infty$, then $J u$ converges in $L^1$ to
+a nonpositive function $V$, and $\mu_*=-V\dd\mu_0$.
+\end{thm}
+
+\begin{proof}
+Take $0<\delta\le1$ without loss. Condition \eqref{gapcondition}
+implies \eqref{notone} by Cauchy--Schwarz. On the set where
+$\Phi\ne0$ let
+\[
+       Z=(\Id+S)X+2d_0-2\zeta,\qquad
+       Y=\sqrt j\,(X(E_1),X(E_2)).
+\]
+Then $j|Z|^2=4|\mathscr T\phi|^2$, $|Y|^2=4|\mathscr D\phi|^2$.
+Since $2B=(\Id-S)X+Z$, equation \eqref{xt} gives
+$\partial_t X=(S-b\Id)X+S Z-2\zeta$. The $S X$ term
+cancels the derivative of the moving frame. Precisely,
+\begin{equation}\label{damp}
+    \partial_t Y=\tfrac{1-b}{2}Y+
+            \sqrt j\,\big((S Z-2\zeta)(E_a)\big)_{a=1,2}.
+\end{equation}
+We can arrange that the zero set of the initial section has
+area zero by taking it transverse to the zero section. It
+suffices to prove the estimates for such sections. Any smooth
+section is a sum of two with this property by a generic smooth
+perturbation of one summand, or one may pass by smooth
+approximation using the estimates below.
+
+For $a\ge t$ the backward integrating kernel for \eqref{damp}
+is bounded by $e^{C/2-\delta(a-t)/2}$. Since
+$\int_t^0 e^{-\delta(a-t)/2}(1+b(a,x))\dd a$ is uniformly
+bounded by \eqref{gapcondition} on successive unit intervals,
+Cauchy--Schwarz gives
+\[
+ |Y(t)|^2\le C_1 e^{\delta t}|Y(0)|^2
+ + C_1\int_t^0 e^{-\delta(a-t)/2}
+       \left(|\mathscr T\phi|^2+j|\zeta|^2\right)(a)\dd a .
+\]
+Integrate in angle. The forcing in the convolution is
+integrable on the whole half-line by \eqref{balance},
+$j=J|\Phi|^2$ and \eqref{zenergy}. The convolution is
+integrable and tends to zero at the left endpoint. This
+proves the assertion on $\mathscr D$. Passing to the limit
+in the definition of $\mathcal Q_t$ now gives \eqref{lim}
+first for tests $|\Phi|^2$, then for all smooth tests by
+polarisation and a partition of unity. Finally
+$\partial_t(Ju)=J(K_h-\Div\zeta-|\zeta|^2)$ gives the
+$L^1$ claim.
+\end{proof}
+
+For example, \eqref{zenergy} follows if
+$\int_{-\infty}^0 e^t\int |K_h-\Div\zeta-|\zeta|^2|
+\dd\mu_0\dd t$ is finite, by Gauss--Bonnet and $J\le e^t$.
+The shear condition allows $\int_{-\infty}^0 b\dd t$
+to be infinite on every generator. There is no assertion
+that \eqref{gapcondition} holds on all vacuum cones.
+
+\subsection{An unsigned leading term, including the angular correlation}
+Assume the hypotheses of Theorem~\ref{gap} with
+\begin{equation}\label{force}
+  \int_{-\infty}^0 e^t\int_{\Sph}|F|\dd\mu_0\dd t<\infty,
+        \qquad F=K_h-\Div\zeta-|\zeta|^2 .
+\end{equation}
+In this case one has a mass formula with \emph{absolute}
+$o(1)$ error. Put
+\[
+     \mathcal A_t(x)=\int_t^0 b(q,x)\dd q,\qquad
+     I(r)=\exp\left(\frac1{4\pi}\int_{\Sph} \mathcal A_t\dd\mu_0\right).
+\]
+Then
+\begin{equation}\label{mass}
+  m_H(r)=\frac{1}{8\pi}\int_{\Sph}e^{\mathcal A_t(x)}\dd\mu_*(x)
+      +\mathcal R(r),\qquad
+  |\mathcal R(r)|\le \frac r2+
+       \frac{1}{8\pi}\int_{-\infty}^t e^q\int |F|\dd\mu_0\dd q .
+\end{equation}
+Indeed $Ju=V+\int_{-\infty}^t J F\dd q$ along almost every
+ray. Multiply by $e^{\mathcal A_t}$, integrate and use
+$e^{\mathcal A_t}J(q,x)\le e^q$ for $q\le t$.
+This is stronger than replacing $Ju$ by its weak limit
+against varying tests without justification.
+
+Consequently the unweighted $m_H$ has a limit in $[0,\infty]$
+by monotone convergence, equal to zero exactly when
+$\mu_*=0$. A finite positive limit is impossible if
+$\int_{-\infty}^0 b=\infty$ on a set of positive $\mu_*$
+measure. For $m_H/I$ the leading term is the integral of
+$e^{\mathcal A_t}/I$ against $\mu_*/(8\pi)$, with the full angular
+dependence retained. There is no assumption that the limit
+of this last integral exists, or that it detects all nonzero
+$\mu_*$. Every limit point is nonnegative.
+
+\section{Implication for a first variation}
+Let $s$ vary on a two-sided interval about zero. For any
+family satisfying the global assumptions of Theorem~\ref{main},
+identify the initial spin bundles by smooth frame isometries.
+If $\mathcal Q_{*,0}=0$, then for each fixed $\Phi$
+\[
+  \left.\partial_s\mathcal Q_{*,s}[\Phi]\right|_{s=0}=0
+\]
+whenever this derivative exists. This follows from the
+minimum at $s=0$. One does not need to differentiate the
+flux integral, assume the existence of a regular vertex, or
+compare endpoint frames. The same holds for any smooth family
+of test sections in place of a fixed section.
+
+Under \eqref{gapcondition} and \eqref{force} for each member,
+if $\Delta(s)=\lim_{r\downarrow0} m_{H,s}(r)/I_s(r)$ exists
+and is zero at $s=0$, then $\Delta'(0)=0$ whenever the
+two-sided derivative exists, by \eqref{mass}. Uniform
+constants in $s$ are unnecessary. Thus a proposed strictly
+positive linear response of the true terminal excess in a
+two-sided family cannot follow from a mass derivative on an
+outer surface within this class. The family could cease to
+have the stated sheets, the response could be nondifferentiable
+or higher order, or the assumptions could fail. These
+possibilities must be analysed from the actual Cauchy data.
+No such exclusion of the possibilities is proved here.
+
+\paragraph{Literature and checks.}
+Null spinor propagation and positivity have a long history.
+For Ludvigsen--Vickers transport see Szabados,
+arXiv:gr-qc/9901068, Section 4.1, and the references there.
+For the Nester--Witten boundary positivity with one prescribed
+component see Dougan--Mason, Phys.\ Rev.\ Lett.\ 67 (1991),
+2119, and Reall, arXiv:2410.11956, Sections 2--3.
+For the distinction between null mass functionals and the
+choice of foliation see Mars--Soria, arXiv:1511.06242.
+The emphasis here is the terminal form on unrestricted angular
+tests and the precise conditions for recovering a signed
+optical limit. The companion script \texttt{check\_spin.py}
+uses a moving frame with nonzero time rotation, tests the local
+identity and the graph correction, and checks the failure of
+the opposite sign choice in \eqref{tw}. The computations
+are consistency checks, not a substitute for the identities.
+\end{document}

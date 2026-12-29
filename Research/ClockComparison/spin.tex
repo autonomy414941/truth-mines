@@ -1,0 +1,532 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A one-sided bound on achronal spheres},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A one-sided bound on\\[3pt] achronal spheres\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Complete spacelike fillings and the angular mass mode\par}
+\bigskip
+
+\noindent
+The freedom in characteristic data changes when a whole cut
+lies in a Cauchy development. The sign-changing example of
+\emph{A signed mass excess without trapped cuts} is locally
+vacuum but cannot persist on achronal cuts in a development
+with a complete initial surface. We prove this by localising
+the Dougan--Mason spinor inequality. No outgoing expansion
+sign, condition at the far ends of the filling, or equation
+on a metric extension is used.
+
+\section{A boundary inequality}
+In a smooth time-oriented globally hyperbolic spacetime of
+dimension four, suppose the dominant energy condition holds
+and there is a complete smooth spacelike Cauchy surface.
+Let $S$ be a smooth embedded acausal spacelike two-sphere.
+Choose null normals $L,N$ with $L$ past, $N$ future,
+$g(L,N)=2$. For the second forms use
+$\chi_V(X,Y)=g(\nabla_X V,Y)$, and write
+\[
+       \theta_V=\tr\chi_V,\qquad
+       \zeta(X)=\tfrac12 g(\nabla_X L,N).
+\]
+Use the intrinsic chiral Dirac operator on $S$ with the
+conventions in the proof. Denote Clifford multiplication by
+$c$ and put $D_\zeta=D_S-\frac12 c(\zeta)$, identifying a
+covector with its metric dual.
+
+\begin{thm}\label{one}
+If $\theta_L>0$ everywhere, then every smooth positive chiral
+spinor $\phi$ on $S$ satisfies
+\begin{equation}\label{spin}
+  \int_S \theta_N|\phi|^2\dd A
+       \ \le\ 4\int_S \frac{|D_\zeta\phi|^2}{\theta_L}\dd A.
+\end{equation}
+The choice of side is determined by $L,N$. The sphere need
+not separate a Cauchy surface, and its other expansion can
+have either sign or change sign.
+\end{thm}
+
+For a compact filling the estimate is the one-component
+positivity argument of Dougan and Mason, \emph{Phys. Rev.
+Lett.} \textbf{67} (1991), 2119--2122. See Reall,
+arXiv:2410.11956, especially (35)--(36) and Appendix A.
+We include details to fix the gauge and the hypotheses for
+noncompact fillings. A related spinorial inequality with a
+normal-connection condition is discussed in
+Hijazi--Montiel--Raulot, arXiv:1909.04900. The untrapped
+boundary results in Raulot, arXiv:2609.08720, address a
+different curvature quantity.
+
+\subsection{A complete filling with just the required boundary}
+Let $\Sigma$ be the complete Cauchy surface. Choose a compact
+domain with smooth boundary in $\Sigma$ whose interior contains
+$J(S)\cap\Sigma$, compact by global hyperbolicity and the
+Cauchy property. Enlarge it to include a neighbourhood of
+that set. A closed thin collar of its boundary in $\Sigma$
+and $S$ are mutually causally disjoint. One may thicken $S$
+slightly in a spacelike direction to a compact acausal
+spacelike hypersurface with boundary, still causally
+disjoint from the collar. Indeed, the normal bundle admits
+a smooth spacelike unit section, the local spacelike
+thickenings are acausal in sufficiently small causally convex
+neighbourhoods, and any violation for shrinking thickness
+with distinct limiting points contradicts closedness of
+the causal relation.
+
+Use Bernal--S\'anchez, arXiv:gr-qc/0512095, Theorem 1.1 and
+Remark 4.14, for the union. The new smooth spacelike Cauchy
+surface containing both pieces is a graph over $\Sigma$
+along a complete timelike flow. Above the collar the graph
+is the original surface. Replace the graph outside the
+compact domain by $\Sigma$. The projection of $S$ lies in
+the interior since each flowline is timelike. This yields
+a complete spacelike hypersurface through $S$, equal to
+$\Sigma$ off a compact set.
+
+Pass to the orientation cover if necessary and choose a lift
+of $S$, which maps diffeomorphically to $S$. The oriented
+three-manifold is spin. Choose the unit conormal direction
+$\nu$ on $S$ and future unit timelike normal $T$ so that
+$L$ is a positive multiple of $\nu-T$. We need $\nu$ to
+be outward along the boundary of the filling. If $S$
+separates, take the closure on the prescribed side. Otherwise
+cut along $S$ and glue a half-infinite chain of copies of
+the cut manifold by the original identifications, leaving
+only the required boundary at the first copy. The two banks
+in each copy have a uniform positive separation by a fixed
+tubular collar. A Cauchy sequence therefore stays in
+finitely many copies, where completeness follows from that
+of the original surface and the local collars. The pulled
+back initial data obey the dominant energy condition.
+The boundary carries the unique spin structure of the
+sphere. This argument only constructs a complete initial
+data set with boundary, which suffices.
+
+\subsection{The Sen--Witten estimate, including complete fillings}
+Let $K(X,Y)=g(\nabla_X T,Y)$, $P=\tr K$, $p=\tr_S K$,
+$H=\tr_S\nabla\nu$, and use first $L=\nu-T$, $N=\nu+T$.
+Thus $\theta_L=H-p$, $\theta_N=H+p$, $\zeta=-K(\nu,\cdot)|_{TS}$.
+Write $\sigma_i$ for Hermitian Pauli multiplication in an
+orthonormal frame, so $\sigma_i\sigma_j+\sigma_j\sigma_i
+=2\delta_{ij}$. For the Riemannian spin connection $\nabla$
+define
+\[
+   \widehat\nabla_i=\nabla_i+\tfrac12K_{ij}\sigma_j,\qquad
+   \mathscr D_K=\sigma_i\widehat\nabla_i
+       =\sigma_i\nabla_i+\tfrac12 P .
+\]
+The boundary chirality is $\sigma_\nu$, with projections
+$P_\pm$ and $\psi_\pm=P_\pm\psi|_S$. Intrinsic Clifford
+multiplication is $c(e_A)=\sigma_A\sigma_\nu$.
+For every smooth compactly supported spinor on the filling,
+allowed to meet its boundary, the integrated identity is
+\begin{align}
+ \int\bigl(|\widehat\nabla\psi|^2-|\mathscr D_K\psi|^2
+       +\tfrac12(\psi,(\mu+J\cdot\sigma)\psi)\bigr)
+  =\int_S\bigl(&2\Re(D_\zeta\psi_+,\psi_-)
+      -\tfrac12(H+p)|\psi_+|^2 \notag\\
+      &-\tfrac12(H-p)|\psi_-|^2\bigr).\label{sw}
+\end{align}
+Here $2\mu=\mathrm{Scal}+P^2-|K|^2$ and
+$J=\Div(K-Pg_{\rm space})$. In fact the integrated Riemannian
+Lichnerowicz identity has boundary operator
+$-\sigma_\nu\sigma_A\nabla_A=D_S-H/2$.
+The $K$ cross terms combine to
+$\frac12(K_{ij}-P\delta_{ij})\nabla_i(\psi,\sigma_j\psi)$,
+yielding the boundary correction
+$\frac12(K_{\nu A}\sigma_A-p\sigma_\nu)$.
+The off-diagonal block from positive to negative chirality is
+$D_\zeta$ and the reverse block is its formal adjoint.
+This proves \eqref{sw} with the indicated signs.
+
+It suffices to approximate the Witten equation. In fact
+\begin{equation}\label{range}
+ \left\{ \mathscr D_K\xi:\ \xi\in C^\infty_c,\
+                    \xi_+=0\right\}\text{ is dense in }L^2 .
+\end{equation}
+For if $\eta$ is orthogonal to this space, it solves
+$\mathscr D_{-K}\eta=0$ weakly since
+$\mathscr D_K^*=-\mathscr D_{-K}$. The Green pairing
+is multiplication by $\sigma_\nu$, so the adjoint
+boundary condition is $\eta_-=0$. Both conditions are
+local elliptic ones. Indeed the decaying half-space symbol
+for a nonzero tangential frequency has its subspace an
+eigenspace of $i\sigma_\nu\sigma(\xi_{\rm tan})/|\xi_{\rm tan}|$,
+which anticommutes with $\sigma_\nu$. Projection to either
+chirality is an isomorphism on this subspace. Local elliptic
+boundary regularity (for example B\"ar--Ballmann, arXiv:1101.1196,
+Theorem 7.17 and Corollary 7.22) gives smoothness up to $S$.
+One may apply the compact boundary regularity theorem after
+a cutoff to a finite collar.
+
+Take Lipschitz distance cutoffs $\eta_R=\chi_R\eta$, equal
+to $\eta$ near $S$, tending locally to $\eta$, with
+$|D\chi_R|\le c/R$ and compact support by completeness.
+Apply \eqref{sw} by approximation with $K$ replaced by $-K$.
+The energy term is nonnegative, and we obtain
+\[
+ \int|\widehat\nabla^{-K}\eta_R|^2
+       +\tfrac12\int_S(H-p)|\eta_+|^2
+ \le \int|\mathscr D_{-K}\eta_R|^2
+ \le c^2 R^{-2}\|\eta\|_2^2.
+\]
+Thus $\eta$ is parallel for the indicated connection and
+zero at $S$, hence zero on the connected filling. This
+proves \eqref{range}, with no Fredholm or decay hypothesis
+at infinity.
+
+Extend $\phi$ to a compactly supported spinor with positive
+boundary component $\phi$. By \eqref{range} add compactly
+supported spinors with zero positive component to get
+$\psi_j$ with $\|\mathscr D_K\psi_j\|_2\to0$. In \eqref{sw}
+the left side is at least $-o(1)$ and the right side is at most
+\[
+ \int_S\left(\frac{2|D_\zeta\phi|^2}{H-p}
+                      -\frac{H+p}{2}|\phi|^2\right)
+\]
+by completing the square. This proves \eqref{spin}.
+Finally, under $L'=aL$, $N'=N/a$ we have
+$\zeta'=\zeta+D\log a$ and
+$D_{\zeta'}(\sqrt a\,\phi)=\sqrt a\,D_\zeta\phi$.
+Both integrals in \eqref{spin} are invariant with this
+substitution. This finishes the proof of Theorem~\ref{one}.
+
+\subsection{Achronal cuts}
+The conclusion also holds for a smooth embedded spacelike
+sphere $S$ which is only achronal. In a smooth orthogonal
+Cauchy splitting write the conformal metric as
+$-d\tau^2+g_\tau$. For small $\epsilon>0$ use
+$P_\epsilon(\tau,y)=(\tau+\epsilon e^{c\tau},y)$, and consider
+$S_\epsilon=P_\epsilon^{-1}S$. The possible causal connectors
+of points of $S_\epsilon$ all lie in one compact set, by
+global hyperbolicity applied to a fixed compact neighbourhood
+of $S$. There $g_{\tau+a}\le e^{C a}g_\tau$ for small
+$a>0$. Take $c>C+1$. Since $(1+ca)^2>e^{Ca}$, the map
+$P_\epsilon$ sends any such nonconstant causal curve to
+a timelike-related pair of endpoints. This contradicts
+achronality of $S$. Thus the nearby $S_\epsilon$ are acausal.
+Their smooth convergence gives \eqref{spin} by taking the
+limit, transporting the null frame and using the smooth
+spin bundle identifications for nearby metrics. Positivity
+of $\theta_L$ is open on the compact sphere.
+
+\section{A lower bound for the whole Hawking mass}
+Let $\gamma=r^2 h$, where $r$ is the area radius of the sphere
+and $\int\dd\mu_h=4\pi$. Use the normalisation $\theta_L=2/r$
+and $u=r\theta_N/2$. Scaling \eqref{spin} by the constant
+radius gives
+\begin{equation}\label{unit}
+          \int u|\phi|^2\dd\mu_h
+      \le \int |(D_h-\tfrac12 c_h(\zeta))\phi|^2\dd\mu_h .
+\end{equation}
+Let $h=e^{2v}q$ be any uniformisation by a unit round metric
+$q$, and decompose $\zeta=D\alpha+*_hD\beta'$ by Hodge
+theory. Then for every real smooth $f$,
+\begin{equation}\label{scalar}
+   \int u f^2\dd\mu_h\ \le\
+   \int\left(e^{-2v} f^2+
+          |Df+\tfrac f2D(v-\alpha)|_h^2\right)\dd\mu_h .
+\end{equation}
+In particular $m_H=\tfrac r2(1-\frac{1}{4\pi}\int u\dd\mu_h)$
+satisfies
+\begin{equation}\label{mass}
+        m_H\ge -\frac r{32\pi}
+             \inf_{h=e^{2v}q}\int |D(v-\alpha)|_h^2\dd\mu_h .
+\end{equation}
+The infimum ranges over all unit round uniformisations.
+
+\begin{proof}
+Use the two constant orthonormal spinors on Euclidean
+three-space, restricted to the unit sphere of $q$. Let
+$\xi_j$ be their positive chiral components. The spinorial
+Gauss formula for the unit sphere shows that $D_q\xi_j$
+are the negative components up to an overall sign. Thus
+\[
+  \sum_j|\xi_j|^2=\sum_j|D_q\xi_j|^2=1,\qquad
+  \sum_j (D_q\xi_j)\otimes \xi_j^*=0.
+\]
+Identify spin bundles by the conformal isometry of frames.
+On positive chirality $c_h(*_h\eta)=i c_h(\eta)$ with one
+orientation convention, with the opposite convention just
+change the phase below. Test \eqref{unit} with
+$\phi_j=f e^{i\beta'/2}\xi_j$. Dirac covariance gives
+\[
+ (D_h-\tfrac12c_h(\zeta))\phi_j=
+ e^{i\beta'/2}\left(f e^{-v}D_q\xi_j+
+        c_h(Df+\tfrac f2D(v-\alpha))\xi_j\right).
+\]
+Summing the two squared norms eliminates the mixed term,
+yielding \eqref{scalar}. Use $f=1$ and
+$\int e^{-2v}\dd\mu_h=4\pi$ for \eqref{mass}.
+\end{proof}
+
+Along a shrinking family with any positive integrating
+factor $I(r)$, a finite strictly negative limit of $m_H/I$
+therefore requires the optimal angular energy on the right
+of \eqref{mass} to be at least $c I(r)/r$ at every small
+radius. In particular the limit, whenever it exists, is
+nonnegative if that energy divided by $I$ is integrable in
+$\dd r$ near zero. This is a restriction on a proposed
+two-sided variation. If the limits are nonnegative for both
+signs and the central value is zero, their derivative at
+zero must vanish whenever it exists.
+
+\section{An angular patch estimate without metric derivatives}
+There is no absolute value on $u$ in \eqref{unit}.
+We need to test this on a patch where $u$ may be very positive,
+even if the rest of the sphere has very negative $u$.
+
+\begin{thm}\label{cap}
+In an angular coordinate disk $B_R$ suppose
+$k^{-1}\Id\le h\le k\Id$, $k\ge1$, as quadratic forms
+in those coordinates. Then
+\[
+  \inf_{B_R}u\ \le\ \frac{C}{R^2}
+     \exp\left[C k\left(1+
+          \int_{B_R}|\zeta|_h^2\dd\mu_h\right)\right].
+\]
+Here $C$ is numerical. The same estimate holds for any
+smooth Riemannian disk in a sphere satisfying \eqref{unit}
+with the indicated coordinate bounds. It is independent of
+derivatives of $h$ and of pointwise bounds on $\zeta$.
+\end{thm}
+
+\begin{proof}
+Scale the coordinate disk to the unit disk $B$, dividing
+the pulled-back $h$ by $R^2$. The new potential in
+\eqref{unit} is $R^2u$, and the energy of $\zeta$ is
+unchanged. We write $u,h$ for the unit-disk quantities below.
+It suffices to work in a slightly smaller closed disk by
+approximation. Let $F:B\to B$ be an orientation preserving
+conformal coordinate for $h$ with $F(0)=0$,
+$h=e^{2v}F^*(dx^2+dy^2)$. Its existence follows by
+isothermal coordinates and disk uniformisation. Put $J=\det DF$.
+Using the Euclidean norms on both coordinate disks,
+the ratio of the singular values of $DF$ lies between $1$ and
+$k$ (larger divided by smaller). Hence
+\[
+  \int_B J=\pi,\quad |DF|_{\rm HS}^2\le2kJ,\quad
+             \int_B |D(F^{-1})|_{\rm HS}^2\le 2k\pi .
+\]
+
+We record a lower bound for $\int_{B_{1/2}}\sqrt J$.
+Set $d=\max_{\overline B_{1/4}}|F|$. Each inverse image
+of a circle of radius between $d$ and 1 surrounds $B_{1/4}$
+and has length bounded below by a numerical constant.
+Cauchy--Schwarz on circles bounds the inverse Dirichlet
+integral below by $c\log(1/d)$. Thus $d\ge e^{-Ck}$.
+Each image of a circle of radius between $1/4$ and $1/2$
+surrounds both 0 and a point of distance $d$ from 0.
+Its length is at least $2d$. Integrating and using the bound
+on $DF$ gives
+\begin{equation}\label{jac}
+                  \int_{B_{1/2}}\sqrt J\dd x\ge c e^{-Ck}.
+\end{equation}
+
+Use a local Hodge decomposition
+$\zeta=D a+*_h D b'$ on the disk. To construct it, project
+in $L^2(h)$ onto gradients, with $a$ of Euclidean mean
+zero. The remainder is co-closed, hence is $*_h D b'$ on
+the disk. Consequently
+$\int_B|D a|_{\rm Eucl}^2\dd x\le k Z$, where
+$Z=\int_B|\zeta|_h^2\dd\mu_h$.
+The two-dimensional Moser--Trudinger inequality on a disk
+for mean-zero functions implies
+\begin{equation}\label{mt}
+           \int_B e^{\pm2a}\dd x\le C\exp(C k Z).
+\end{equation}
+Equivalently one may first extend $a$ to a larger disk with
+zero boundary values and energy controlled by Poincar\'e
+and the bounded extension theorem.
+
+A constant unit positive chiral spinor in the flat $F$
+coordinate yields, by Dirac conformal covariance, a harmonic
+spinor $\phi_0$ for $h$ of squared norm $e^{-v}$. On this
+chirality $c_h(*_h\xi)$ is $\pm i c_h(\xi)$.
+Therefore $\phi=e^{(a\pm i b')/2}\phi_0$, with matching sign,
+satisfies $(D_h-c_h(\zeta)/2)\phi=0$. Its squared norm
+times area is the measure
+\[
+  \dd m=e^{a-v}\dd\mu_h
+       = e^a(\det h)^{1/4}\sqrt J\dd x.
+\]
+Here the determinant is in the original disk coordinates.
+Cauchy--Schwarz and \eqref{mt} give
+$\int_B e^{\pm a}\sqrt J\dd x\le C e^{C k Z}$.
+Applying Cauchy--Schwarz again to \eqref{jac} yields
+\[
+          \frac{m(B)}{m(B_{1/2})}
+                 \le C\exp(C k(1+Z)).
+\]
+Test \eqref{unit} on $\eta\phi$ extended by zero, where
+$\eta$ is a fixed cutoff supported in $B$, identically one
+on $B_{1/2}$. If $\inf_B u>0$, we get
+\[
+     (\inf_B u)m(B_{1/2})\le\int_B |D\eta|_h^2\dd m
+                                   \le C k m(B).
+\]
+This proves the estimate, absorbing the polynomial factor
+into the exponential.
+\end{proof}
+
+\section{A directional sign on a shrinking vacuum sheet}
+Let a smooth null hypersurface in a vacuum development as in
+Theorem~\ref{one} have achronal sphere cuts $0<r\le1$ with
+\[
+  L=\partial_r,\quad \gamma=r^2h,\quad
+  \dd\mu_h=\dd\mu_{\sigma_0},\quad t=\log r
+\]
+where $\sigma_0$ is the unit round metric. Here $L$ points to
+the past. Write $u=r\theta_N/2$ and
+\begin{align}
+  b&=\tfrac18\tr((h^{-1}\partial_t h)^2)\ge0,\qquad
+  F=K_h-\Div_h\zeta-|\zeta|_h^2,\notag\\
+  \partial_t u+(1+b)u&=F,\qquad
+  J(t,x)=e^t\exp\left(-\int_t^0 b(q,x)\dd q\right).
+                                                    \label{eq}
+\end{align}
+The transport is the traced cross-focusing equation, derived
+in the companion note by the angular Ricci trace. In particular
+$\partial_t(Ju)=JF$. For a fixed coordinate disk $D$, let
+$k_D(t)\ge1$ denote a two-sided coordinate metric bound there,
+and $Z_D(t)=\int_D|\zeta|_h^2\dd\mu_h$.
+Suppose that for every sufficiently small fixed disk $D$ one has
+\begin{equation}\label{sub}
+      \liminf_{t\to-\infty}\frac{k_D(t)(1+Z_D(t))}{|t|}=0 .
+\end{equation}
+Different disks can use different subsequences.
+
+\begin{cor}\label{sign}
+If \eqref{sub} holds and
+$\int_{-\infty}^0 e^t\|F(t)\|_\infty\dd t<\infty$, then
+\[
+              V(x)=\lim_{t\to-\infty}J(t,x)u(t,x)
+\]
+exists uniformly, is continuous and is everywhere nonpositive.
+In particular
+\begin{equation}\label{ceiling}
+ u(t,x)\le \int_{-\infty}^t
+     \frac{J(q,x)}{J(t,x)} F(q,x)\dd q
+ \le \int_{-\infty}^t e^{q-t}\|F_+(q)\|_\infty\dd q .
+\end{equation}
+If $V$ is strictly negative anywhere, $u$ tends to $-\infty$
+on a fixed open disk at least at rate $c/r$. Both conclusions
+are pointwise in the transported angular coordinates.
+\end{cor}
+
+\begin{proof}
+Integrate \eqref{eq}, noting $0<J\le e^t$.
+Positive $V$ at a point would give $u\ge c e^{-t}$ on a
+fixed disk for all sufficiently negative $t$. Taking logarithms
+in Theorem~\ref{cap} contradicts \eqref{sub}. The sign,
+the ratio bound for $q\le t$, and the same uniform convergence
+give the remaining assertions.
+\end{proof}
+
+\begin{cor}\label{slab}
+Suppose instead of separately imposing \eqref{sub} that
+$h$ is uniformly equivalent to the unit round metric and
+\begin{equation}\label{slabh}
+           \sup_{t\le0}\int_{t-1}^t\|F(q)\|_\infty\dd q
+                \le B_0<\infty .
+\end{equation}
+Then Corollary~\ref{sign} holds and $u\le B=B_0/(1-e^{-1})$
+everywhere. Either $V=0$ and $|u|\le B$, or $V$ is strictly
+negative on an open disk. The latter alternative holds if
+$u<-B$ at even one point. It also holds if
+$\limsup_{r\to0}|m_H(r)|/r=\infty$.
+\end{cor}
+\begin{proof}
+Gauss--Bonnet gives $\int_{\Sph}|\zeta|_h^2\dd\mu_h
+=4\pi-\int_{\Sph}F\dd\mu_h$. Thus there is a cut of
+bounded torsion energy in every unit interval and
+\eqref{sub} follows. The convolution in \eqref{ceiling}
+is bounded by the geometric series. When $V=0$ the same
+calculation bounds $|u|$, which bounds
+$|m_H|/r=|1-\av{u}|/2$ with round means.
+\end{proof}
+
+\paragraph{Consequences.}
+The family with
+$u_s=U-sC(x)r^{-1-\beta}$ in the companion example has
+$V=-s C(x)$ on the support of $C$ and has uniformly smooth
+normalised angular coefficients. For each $s\ne0$ it has
+a positive disk of $V$. It cannot be embedded all the way
+down as achronal cuts under the present global hypotheses.
+Indeed even a single sufficiently small cut of this family
+cannot have the required complete filling. This is why the
+local example is an obstruction to an argument using only
+the transport and mass law, not a global counterexample.
+Achronality of the sheet suffices for each embedded
+spacelike cut by the approximation argument above.
+
+\paragraph{Scope.}
+The spin estimate by itself does not control the distortion
+of $h$ or the forcing in \eqref{eq}. The terminal sign does
+not rule out $V=0$ on a singular sheet. The next step for
+$V<0$ on a patch is the nonlinear equation for a tilted cut.
+\end{document}
