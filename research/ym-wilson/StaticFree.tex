@@ -1,0 +1,808 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsfonts,amssymb,amsthm,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,xcolor,hyperref}
+\definecolor{ink}{HTML}{153550}
+\definecolor{teal}{HTML}{00685E}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Winding energies and a finite reference test for Wilson rectangles}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}FOUR-DIMENSIONAL WILSON THEORY}
+\fancyhead[R]{\small\color{ink}Winding energies and Wilson rectangles}
+\fancyfoot[C]{\small\thepage}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\G}{\mathrm{SU}(N)}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf1}
+\newcommand{\la}{\lambda}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diff}{\mathrm d}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\fL}{\mathcal L}
+\newcommand{\ord}{\mathrm{ord}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\V}{V_{\rm line}}
+\newcommand{\Hpair}{H}
+\newcommand{\eg}{\mathcal E}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}{\mathrm{pair}}
+\begin{document}
+\begin{center}
+{\small\bfseries\color{teal} FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[8pt]
+{\LARGE\bfseries\color{ink} Winding energies and a finite reference test\\[4pt]
+for Wilson rectangles}\\[8pt]
+{\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
+\end{center}
+
+\begin{abstract}
+Assume a small defect in one untwisted periodic partition function
+comparison for the $\G$ Wilson action. On every sufficiently long
+time circle we bound all spatial increments of the free energy of a
+pair of winding lines of nonzero $N$-ality. At fixed positive coupling
+the zero-temperature limit of that energy exists. It agrees with
+the large-box limit of the full static-pair spectral energy, even
+with no restriction on spatial aspect ratios. An upper comparison
+with the potential measured by a straight Wilson line suffices here.
+
+A second consequence concerns simultaneous removal of the lattice
+cutoff and of the perimeter divergence. One further test, using
+two squares and one winding correlation, gives a common subsequence
+of renormalized rectangles and two static potentials. Its essential
+estimate bounds a finite-temperature, finite-volume energy from above
+by the infinite-volume line potential, with an error smaller than one
+lattice spacing. We also give a separate criterion taking the continuum
+limit at fixed physical inverse temperature. Both applications are
+conditional. We neither verify the tests along asymptotically free
+scaling nor construct a continuum Yang--Mills measure.
+\end{abstract}
+
+\section{Results and conventions}
+
+Consider the ordinary periodic Wilson action of $\G$, $N\ge2$, on
+a four-dimensional torus. Use Haar probability on each positive link,
+one factor $\exp[-\beta(1-\Re\Tr(g)/N)]$ per plaquette, and $\beta>0$.
+Let $Z$ denote the partition function. Our assumption is that some
+even integer $h\ge2$ satisfies
+\begin{equation}\label{eq:pressure}
+  Z(h,2h,2h,2h)^2/Z(2h,2h,2h,2h)-1\le 1/65536 ,
+  \qquad b=\frac{\log 8}{4h^2}.
+\end{equation}
+The left side is the inverse purity of the normalized $h$-step
+ordinary transfer, minus one. By \cite[Section 2]{thermal} one may
+instead start with a defect at most $47/2000$ on side $n$ and
+use $h=2^{18}n$. No weak-coupling validity of either comparison is
+assumed as a fact.
+
+Fix an irreducible unitary representation $\rho$ of dimension $d$,
+with nonzero central charge $q$ modulo $N$. Let $P_z$ be the holonomy
+of a straight time circle of length $T$ at spatial site $z$.
+Use the unnormalized character in
+\[
+ H_{T,\mathbf L}(r)=\E\big[\chi_\rho(P_0)\overline{\chi_\rho(P_{r e_1})}\big],
+ \qquad U_{T,\mathbf L}(r)=-T^{-1}\log H_{T,\mathbf L}(r),
+\]
+where $\mathbf L=(L,X,Y)$ are the separation and two transverse
+periods. We always use $0\le 2r\le L$. The normalized correlator is
+$H/d^2$. Write $H_T,U_T$ for spatial limits, omitting the lengths.
+Let $W(r,t)$ be the infinite periodic-volume expectation of a
+contractible Wilson rectangle with character \emph{divided} by $d$.
+Write
+\[
+ A(r,t)=-\log W(r,t),\quad
+ \V(r)=\lim_{t\to\infty}A(r,t)/t,\qquad
+ \sigma_{\rm W}=\lim_{r\to\infty}\V(r)/r.
+\]
+The existence, positivity for positive sides and equality of
+the rectangular area rates in both orders follow under
+\eqref{eq:pressure} from \cite{thermal}.
+
+\begin{theorem}[Winding and static energies]\label{thm:pair}
+Assume \eqref{eq:pressure}. For every integer $T\ge2h$ the spatial
+limit $H_T$ exists and is positive. There is a finite positive
+measure $\mu_T$ supported on $[0,\e^{-bT}]$ such that
+\begin{equation}\label{eq:moment}
+ H_T(r)=\int z^r\,\diff\mu_T(z),\qquad
+ U_T(r+s)-U_T(r)\ge b s \qquad(r,s\in\Z_{\ge0}).
+\end{equation}
+At each fixed separation,
+\begin{equation}\label{eq:edge}
+ E(r):=\lim_{T\to\infty} U_T(r)
+ =\lim_{\min\mathbf L\to\infty}
+       -\log\frac{\|S_{r,\mathbf L}\|}{\|S_{\mathbf L}\|}.
+\end{equation}
+Here $S_{r,\mathbf L}$ and $S_{\mathbf L}$ are the transfers in
+the time direction with the pair of static sources and without it.
+The charged norm is over \emph{all} spatial winding sectors.
+There is no aspect-ratio condition in either spatial limit. Furthermore
+\begin{equation}\label{eq:compare}
+ E(0)=0,\qquad E(r)\le\V(r),\qquad
+ b\le \sigma_{\pair}:=\lim_{r\to\infty}E(r)/r\le\sigma_{\rm W}<\infty.
+\end{equation}
+Both $E$ and $\V$ are concave and increase by at least $b$ per link.
+\end{theorem}
+
+The limit in \eqref{eq:edge} is an assertion about a ratio of
+top eigenvalues involving external charges. Inferring the other
+inequality $\V(r)\le E(r)$ would require more information. Even
+nonzero overlap on each finite spatial torus need not give a
+nonzero weight at the edge after the volume limit. See
+\cite{vis,overlap,screening} for related support and screening
+questions.
+
+\subsection{A finite test with two squares and one winding correlation}
+
+In the following result physical distances are measured so that
+one reference side has length one. Set $a=1/p$ for an integer
+$p\to\infty$. All couplings, periods and costs may depend on $p$.
+Let
+\begin{equation}\label{eq:sizes}
+ T_p=p\lceil(\log p)^2\rceil,\qquad R_p=p^4,\qquad
+ e_p=U_{T_p,(R_p,R_p,R_p)}(p)
+\end{equation}
+for $p$ sufficiently large. Write $A_R$ for the negative log of
+the normalized rectangular mean on the $R^4$ periodic cube.
+These choices leave slack for direct control of logarithms.
+\begin{theorem}[Finite reference comparison]\label{thm:finite}
+Suppose $\beta\to\infty$, \eqref{eq:pressure} holds with $h\le Bp$
+for a fixed $B>0$, and for some finite $C$ the single test
+\begin{equation}\label{eq:test}
+   A_{R_p}(2p,2p)-A_{R_p}(p,p)-2p e_p\le C
+\end{equation}
+holds along the sequence. Put $s=(\log 8)/(4B^2)$. On one subsequence,
+for all $x,y>1$ and all integer roundings $r/p\to x$, $t/p\to y$,
+\begin{align}
+ A(r,t)-A(p,p)-e_p(r+t-2p)&\longrightarrow\A(x,y), \label{eq:ren}\\
+ p\big[E(r)-e_p\big]&\longrightarrow D(x),\nonumber\\
+ p\big[\V(r)-e_p\big]&\longrightarrow J(x).\nonumber
+\end{align}
+The functions are finite, concave in each argument, with
+\[
+ s(x-1)\le D(x)\le J(x),\qquad
+ s(x-1)(y-1)\le\A(x,y),\qquad\A(2,2)\le C .
+\]
+In particular the common joint and iterated rectangular area
+coefficient $\tau$ obeys
+\begin{equation}\label{eq:chain}
+ s\le\lim_{x\to\infty}\frac{D(x)}{x}
+ \le\lim_{x\to\infty}\frac{J(x)}{x}
+ \le \tau=\lim_{x,y\to\infty}\frac{\A(x,y)}{xy}\le C .
+\end{equation}
+Thus $\exp[-\A(x,y)]$ has a positive area rate for rectangles.
+The input uses only finite integrals. Neither a lower anchor on an
+infinite-volume potential nor convergence of any renormalized
+function is assumed.
+\end{theorem}
+
+The subtraction in \eqref{eq:ren} is linear in the two lengths
+plus a rectangle-independent constant. The test compares positive
+quantities. Equivalently it asks that the normalized mean of the
+larger square be at least $\e^{-C}$ times that of the smaller
+square times $H_{T_p,(R_p,R_p,R_p)}(p)^{2p/T_p}$.
+Section~\ref{sec:all} gives an extension to $x,y>0$ using a
+sequence of smaller references. The limits involving $E$ in
+Theorem~\ref{thm:finite} take zero temperature \emph{before} the
+spacing limit. Section~\ref{sec:order} treats the other order for
+winding correlations.
+
+\paragraph{Relation to other work.}
+The transfer trace with a pair of charges, the winding comparison
+and their connection with Wilson rectangles go back to
+Tomboulis and Yaffe~\cite{ty}. See also~\cite{kan}.
+Low ordinary trace rank as a sufficient condition for a four-dimensional
+area law has substantial recent precedents~\cite{drv,syla,Grand}.
+In particular \cite[Sections 16--18]{syla} studies the asymptotic
+winding \emph{electric} spectrum. An external pair at fixed separation
+in \eqref{eq:edge} has a different Hilbert space. The use of two
+long transverse periods and the basic comparisons in the following
+argument are shared with these approaches. We rely on the estimates
+in \cite{thermal}, which include explicit constants for the
+normalization \eqref{eq:pressure}. None of these references is
+taken to establish \eqref{eq:pressure} at a bounded physical length
+along a four-dimensional continuum trajectory.
+
+\section{A gap for flux winding around a fixed circle}
+
+We record three elementary consequences of the transfer analysis
+in \cite[Sections 2--4]{thermal}. They will also be used to control
+the logarithms in the reference test. At a box of lengths
+$\mathcal L$ let
+\[
+ d_i=\log\frac{Z(\mathcal L)^2}{Z(2_i\mathcal L)},\qquad
+ D_i=\e^{d_i}-1,\qquad
+ g_i=\log Z(\mathcal L)-\mathcal L_i\log\lambda_{0,i}.
+\]
+Here $2_i$ doubles side $i$ only and $\lambda_{0,i}$ is the ordinary
+leading transfer eigenvalue in that direction. Write $p_*$ for the
+probability of all nontrivial electric sectors for the plane with sides
+$L,T$, in a transfer trace along either one of these sides. This is
+one minus the center average of the plane-twisted partition functions
+divided by the ordinary one.
+
+\begin{enumerate}
+\item $0\le g_i\le d_i$, and the sum of the $\mathcal L_i$-th
+powers of the ratios of the other eigenvalues to $\lambda_{0,i}$ is
+at most $D_i$. For length $l=2^a h$ in direction $i$, one has
+\begin{equation}\label{eq:ord}
+ D_i\le \epsilon_a:=2^{-6-10\cdot2^a}
+ \qquad (2h\le\mathcal L_j\le2l,\ j\ne i).
+\end{equation}
+If one of the other sides is allowed up to $4l$, the bound becomes
+$2.2\,\epsilon_a$. With arbitrary other lengths at least $2h$,
+\begin{equation}\label{eq:cap}
+ d_i\le 8\,\epsilon_a\prod_{j\ne i}\max\{1,\mathcal L_j/(2l)\}.
+\end{equation}
+Indeed, for an oversized side $v$ use monotonicity of
+$v^{-1}\log Z$ for the shorter box and the top eigenvalue bound
+for the longer box. The resulting expression is $v/(2l)$ times
+$d_i$ with that side capped at $2l$ plus $g_j$ on the capped box
+with side $i$ doubled, also multiplied by $v/(2l)$. Bound the latter
+defect by $d_j$. In each term one oversized side has been removed
+and the other factors do not increase. For a general length $l\ge h$,
+using monotonicity of $d_i$ in $l$ and the preceding dyadic length
+gives, with absolute $c,K>0$,
+\begin{equation}\label{eq:large}
+ d_i\le K\e^{-cl/h}\prod_{j\ne i}\max\{1,\mathcal L_j/l\}.
+\end{equation}
+\item Increasing either measured side from $l$ to $l'\ge l$
+gives
+\begin{equation}\label{eq:power}
+ p_*(l')\le\big(p_*(l)\e^{g_i(l)}\big)^{l'/l},
+ \qquad p_*(2l)\le\e^{d_i(l)}p_*(l)^2 .
+\end{equation}
+The first follows by monotonicity of sequence norms for the
+nontrivial-sector eigenvalues and by retaining the leading
+ordinary term in the denominator. For doubling use the exact
+denominator. In a transverse direction $j$ the elementary
+extrapolation is
+\begin{equation}\label{eq:lat}
+ p_*(v')\le 3p_*(2l)+D_j(l)\qquad(2l\le v'\le4l).
+\end{equation}
+It follows from log convexity of each twisted partition function
+in the transverse direction. The error uses length $l$, half the
+starting length.
+\item Set $u=2^{k+1}h$, $v=u^2/h$, $k\ge0$. The two-long-side
+estimate of \cite[Section 3]{thermal} gives
+\begin{equation}\label{eq:start}
+ p_*(u,u,v,v)\le \e^{-bu^2}/16.
+\end{equation}
+\end{enumerate}
+
+\begin{lemma}\label{lem:edge}
+If $u\le T<2u$, $X,Y\ge v$, then for the ordinary transfer along
+the separation direction with section $(T,X,Y)$, every nontrivial
+electric eigenvalue for winding around $T$ is at most
+$\lambda_{0}\e^{-bT}$.
+\end{lemma}
+\begin{proof}
+Let $L_m=2^m u$, $v_m=2^m v$. For all integers $X,Y\in[v,v_m]$
+we claim
+\begin{equation}\label{eq:ind}
+ p_*(L_m,T,X,Y)\le\frac1{12}\exp(-b L_mT).
+\end{equation}
+In direction $L_m$ the ordinary defect $d_i$ is at most
+$8\cdot4^k\epsilon_{k+1+m}<1/64$ by \eqref{eq:cap}, since
+$v_m/(2L_m)=2^k$. This applies also to increasing $u$ to $T$ in
+the initial square by symmetry. Thus \eqref{eq:power} and
+\eqref{eq:start} give the base case using $\e^{2/64}/16<1/12$.
+
+Suppose the current bound is $P$. First double $L_m$, at cost
+at most $\e^{1/64}P^2$. For either target transverse side beyond
+$v_m$, start it at $v_m$. Extend the first such side using
+\eqref{eq:lat} with $l=v_m/2=2^{2k+1+m}h$. Both $2L_m$ and $T$
+are at most $2l$. For the next extension at most one side can now
+exceed $2l$, and it is at most $4l$. Thus \eqref{eq:ord} with
+the stated one-side variant gives the new bound
+\[
+  10 P^2+6\epsilon_{2k+1+m}.
+\]
+The same envelope covers skipped extensions. Since $T<2u$,
+\[
+ \epsilon_{2k+1+m}\,\e^{2bL_m T}
+       \le 2^{-6-8\cdot4^k 2^m}\le1/16384,\qquad
+ 10/144+6/16384 < 1/12.
+\]
+This proves \eqref{eq:ind}. Hold $X,Y$ fixed and let $m\to\infty$.
+Each eigenvalue $\lambda$ in question satisfies
+$(\lambda/\lambda_0)^{L_m}\le\e^{g_i}p_*$. Taking roots proves
+the lemma.
+\end{proof}
+
+\subsection{Taking spatial limits}\label{sec:space}
+
+Here is the uniform comparison we need. If an observable $f$ with
+$\|f\|_\infty\le M$ fits within $m$ successive slabs in an axis of
+length $l>m$, its insertion has transfer kernel dominated by $M$
+times the positive ordinary $m$-slab kernel. Its norm is thus bounded by
+$M\lambda_0^m$. Inserting the top eigenspace on the complementary
+interval instead of the full transfer, with denominator $\lambda_0^l$,
+changes the expectation by at most $2M D_i(l-m)$. The resulting
+quantity is independent of $l$. In particular, for $R\ge4h$,
+if $l$ is changed between two lengths at least $R$, $m\le R/4$,
+and the other lengths lie in $[2h,2R]$, the expectation changes
+by at most $KM\e^{-cR/h}$ by \eqref{eq:large}. Constants may
+decrease or increase by absolute factors in what follows.
+
+This estimate permits taking the spatial limit with $T\ge 2h$
+held fixed, even for the two winding characters. Start with three
+spatial lengths $R\ge\max(4h,T,4(r+1))$. To reach arbitrary
+target lengths at least $R$, at step $j$ set each length to
+the lesser of the target and $2^j R$. Change the three axes one
+at a time. The errors are bounded by a constant times
+$d^2\sum_{j\ge0}\e^{-c2^j R/h}$. Thus
+\begin{equation}\label{eq:space}
+ |H_{T,\mathbf L}(r)-H_T(r)|\le Kd^2\e^{-cR/h}
+   \qquad(\min\mathbf L\ge R).
+\end{equation}
+The same argument for all four axes gives the ordinary limit with
+\begin{equation}\label{eq:local}
+ |W_R(r,t)-W(r,t)|\le K\e^{-cR/h}
+ \qquad(R\ge4\max(h,r+1,t+1)).
+\end{equation}
+
+First sending $L\to\infty$ at fixed $X,Y\ge v$ gives the moment
+of the ordinary transfer in the separation direction divided by
+its top eigenvalue. The vector is the normalized vacuum multiplied
+by a winding character. This changes its center sector from zero
+to $q$ or $-q$. The top eigenvector is center invariant by
+uniqueness and strict positivity. By Lemma~\ref{lem:edge} these
+moments are supported in $[0,\e^{-bT}]$, with mass at most $d^2$.
+Now send $X,Y\to\infty$ and use weak compactness on that interval.
+Estimate \eqref{eq:space} identifies every integer moment. This
+proves the first formula of \eqref{eq:moment}. Positivity is
+checked next. The support bound then gives the second formula, and
+Cauchy--Schwarz makes $U_T$ concave.
+
+\subsection{Two trace comparisons}
+
+On a spatial section write $S$ for the ordinary time transfer and
+$S_r$ for the one with added sources $\rho,\bar\rho$ at the two
+sites, using the joint gauge projection. They are positive trace
+class. Multiplication by $d^{-1/2}\rho$ of a spatial connector,
+viewed as a vector in the source factors, defines an isometry
+$B$ on the ordinary invariant space. The two trace identities are
+\begin{align}
+ H_{T,\mathbf L}(r)&=\Tr S_r^T/\Tr S^T,\label{eq:pair}\\
+ W_{T,\mathbf L}(r,t)&=
+   \Tr(S^{T-t}B^* S_r^t B)/\Tr S^T
+       \le H_{T,\mathbf L}(r)^{t/T}\qquad (0<t<T).\label{eq:hold}
+\end{align}
+Indeed the temporal link integrations impose the vertex projections
+and close the source indices around the time circle in \eqref{eq:pair}.
+In \eqref{eq:hold} the connectors instead close them across the two
+ends of the interval. The inequality is Schatten H\"older. In
+particular $0\le H_{T,\mathbf L}\le d^2$.
+
+Use $c_\rho>0$ for a uniform lower bound at this coupling on
+$W_{T,\mathbf L}(1,1)$, valid when all periods are at least two.
+One may take the trivial character coefficient of
+$w_\beta\chi_\rho/d$ as in \cite[Section 4]{thermal}. Subtracting
+that constant leaves positive convolution. Inserting a constant
+one instead of the original plaquette weight increases the ordinary
+integral. Log convexity of rectangular means, obtained by expanding
+the positive transfers in both axes, propagates this inequality
+from the axes where the mean is one. With $a_\rho=-\log c_\rho$
+this gives
+\begin{equation}\label{eq:floor}
+ W_{T,\mathbf L}(r,t)\ge \e^{-a_\rho rt},\qquad
+ H_{T,\mathbf L}(r)\ge \e^{-a_\rho rT}.
+\end{equation}
+Here $t<T$, and the second inequality uses $t=1$ in
+\eqref{eq:hold}. At $r=0$ it gives $H\ge1$. These lower bounds
+also hold after the relevant volume limits.
+
+For a fixed $\rho$ one may take $a_\rho=1$ for all sufficiently
+large $\beta$. To see uniformity, vary one plaquette coupling
+$x$ with unshifted weight $\exp(x\Re\Tr/N)$ and call the integral
+$Z[x]$. The same convolution argument gives
+$Z[\beta]\ge Z[0]\int\exp(\beta\Re\Tr/N)$. By log convexity the
+derivative of $\log Z[x]$ at $\beta$ is at least the logarithm of
+the last integral divided by $\beta$. This bound tends to one,
+by restriction to any neighborhood of the identity and then
+shrinking it. The derivative is the mean normalized real fundamental
+trace. Since this trace equals its maximum one only at the identity,
+the plaquette converges to the identity in probability uniformly
+in the box. The assertion follows by continuity of the normalized
+character. Compare \cite[Section 18]{syla}.
+
+\section{Zero temperature and the reference energy}
+
+Put $a_*=1+(1+a_\rho)r$, $\lambda_0=\|S\|$ and
+\[
+ E_{\mathbf L}(r)=-\log(\|S_r\|/\lambda_0),\qquad
+ g_{\mathbf L}(T)=\log(\Tr S^T/\lambda_0^T).
+\]
+Taking $T$-th roots of \eqref{eq:pair} on a fixed section and
+using \eqref{eq:floor} and the dimension bound gives
+$0\le E_{\mathbf L}(r)\le a_\rho r$. The following finite-volume
+inequalities are useful for two different purposes. For $1\le l\le T$,
+\begin{align}
+ U_{T,\mathbf L}(r)&\le E_{\mathbf L}(r)+g_{\mathbf L}(T)/T,
+                                                       \label{eq:up}\\
+ U_{T,\mathbf L}(r)&\ge (1-l/T)E_{\mathbf L}(r)
+        -\big(2\log d+g_{\mathbf L}(l)\big)/T.           \label{eq:down}
+\end{align}
+For the upper estimate retain just one top term of the charged
+trace. For the lower one, use
+$\Tr S_r^T\le \|S_r\|^{T-l}\Tr S_r^l$ and bound $H_{l,\mathbf L}$
+by $d^2$. The ordinary term $g_{\mathbf L}(T)\ge0$ can be discarded
+there. A separate comparison, free of the $l E_{\mathbf L}$ loss,
+is valid whenever $T'\ge T$,
+\begin{equation}\label{eq:oneside}
+ U_{T,\mathbf L}(r)\le U_{T',\mathbf L}(r)+g_{\mathbf L}(T)/T.
+\end{equation}
+This follows because $(\Tr S_r^T)^{1/T}$ decreases in $T$.
+The spatial section must be the same on the two sides.
+
+\subsection{Existence of the limit in temperature}
+
+For $T\ge2h$, $T\le T'\le2T$, compare on a spatial cube with
+side
+\[
+ R=\lceil K_0 h a_* T\rceil .
+\]
+Take $K_0$ a
+sufficiently large absolute constant, independently of $d$.
+For $z=T,T'$ the absolute error in \eqref{eq:space} divided by
+the lower bound in \eqref{eq:floor} is at most
+$K d^2\exp(-c R/h+2a_\rho rT)$.
+For the logarithm one may use directly
+$|\log x-\log y|\le |x-y|/\min(x,y)$.
+Consequently
+\begin{equation}\label{eq:log}
+ |U_{z,(R,R,R)}(r)-U_z(r)|\le Kd^2\e^{-T}/T .
+\end{equation}
+Further, \eqref{eq:large} gives
+$g_{(R,R,R)}(T)\le K(h a_*)^3\e^{-cT/h}$. With \eqref{eq:oneside}
+this proves
+\begin{equation}\label{eq:step}
+ U_T(r)\le U_{T'}(r)+
+   \frac{K}{T}\left((h a_*)^3\e^{-cT/h}+d^2\e^{-T}\right).
+\end{equation}
+Iterate by doubling and a final ratio in $[1,2]$. The errors sum
+to at most twice the displayed envelope. Since
+$-2(\log d)/T\le U_T(r)\le a_\rho r$, the lower limit dominates
+the upper limit for every fixed $r$. We have proved existence of
+$E(r)$ and the quantitative estimate
+\begin{equation}\label{eq:key}
+ U_T(r)\le E(r)+
+   \frac{2K}{T}\left((h a_*)^3\e^{-cT/h}+d^2\e^{-T}\right).
+\end{equation}
+The sign is important. The other inequality need not have such
+a small error by this method.
+
+Send the spatial sizes to infinity in \eqref{eq:hold}, then let
+$T\to\infty$ with $r,t$ fixed. By \eqref{eq:local} and periodic
+uniqueness, $A(r,t)\ge t E(r)$. This gives $E(r)\le\V(r)$.
+It also proves $E(0)=0$. Concavity and the increment estimate
+pass to $E$ by \eqref{eq:moment}. The identical lower slope for
+$\V$ follows by concavity, $\V(0)=0$ and
+$\V(r)\ge E(r)\ge br$. Taking decreasing quotients now gives
+\eqref{eq:compare}.
+
+\subsection{The charged spectral limit for arbitrary aspect ratios}
+
+We give the remaining equality of \eqref{eq:edge}. Keep the
+coupling, $h$, $d$ and $r$ fixed in this subsection. Constants
+in the $O$ notation may depend on them. For a scale $R$ take
+\[
+ T=\lfloor R/(K_1 h a_*)\rfloor,\qquad
+ l=\lceil K_2 h\log R\rceil .
+\]
+For all sufficiently large $R$, $2h\le l\le T$. On any spatial
+box with sides between $2h$ and $2R$ and $L\ge2(r+1)$,
+\eqref{eq:large} at $l$ bounds $g_{\mathbf L}(l)$ by one if
+$K_2$ is large enough. By \eqref{eq:up}--\eqref{eq:down},
+\begin{equation}\label{eq:approx}
+ |U_{T,\mathbf L}(r)-E_{\mathbf L}(r)|
+             = O\big((\log R)/R\big)
+\end{equation}
+uniformly over those boxes. Now vary just one spatial side
+between $R$ and $2R$, keeping the others in the allowed interval.
+The comparison in Section~\ref{sec:space}, divided by the positive
+lower bound in \eqref{eq:floor}, bounds the change of $U_{T,\mathbf L}$
+by $Kd^2\e^{-cR/h+a_\rho rT}/T$. Take $K_1$ large. The corresponding
+change of $E_{\mathbf L}$ is $O((\log R)/R)$.
+
+Apply this last estimate at scales $2^j R$, capping each of the
+three lengths at its prescribed target just as for
+\eqref{eq:space}. Previously capped short sides remain admissible.
+The times and the auxiliary lengths may be chosen afresh at each
+step, since we are comparing eigenvalues. The sum of
+$\log(2^jR)/(2^jR)$ is $O((\log R)/R)$. Thus the charged energies
+on arbitrary targets with all sides at least $R$ differ from
+$E_{(R,R,R)}(r)$ by $O((\log R)/R)$. On the starting cube, compare
+$U_{T,(R,R,R)}$ to $U_T$ by \eqref{eq:space} and \eqref{eq:floor}.
+Together with \eqref{eq:approx} and the temperature limit, this
+identifies the limit as $E(r)$, proving Theorem~\ref{thm:pair}.
+
+\begin{corollary}[A range of joint limits]\label{cor:joint}
+At fixed $h,\beta,\rho$, if $r,T\to\infty$ with
+$\log(1+r)=o(T)$, then $U_T(r)/r\to\sigma_{\pair}$.
+\end{corollary}
+\begin{proof}
+For each $T'\in[T,2T]$ in \eqref{eq:log} use the same
+spatial cube for \eqref{eq:up}--\eqref{eq:down}, now taking
+$l=\lceil K_2 h\log R\rceil$. Whenever $l\le T$, the difference
+of the two costs divided by $r\ge1$ is bounded by
+$K_{\beta,h,\rho}\log((2+r)T)/T$. For the stated sequences
+$l\le T$ holds eventually and continues to hold through all
+subsequent doublings with $r$ fixed. Summing over those doublings
+gives the same order for $|U_T(r)-E(r)|/r$. Apply
+\eqref{eq:compare}. This argument does not treat arbitrarily
+fast growth of $r$ at fixed $T$.
+\end{proof}
+
+\section{The finite reference comparison}
+
+We prove Theorem~\ref{thm:finite}. From now on constants may depend
+on the fixed representation and the bound $B$. Take $a_\rho=1$ as
+justified in Section~\ref{sec:space}. It suffices to work on the
+tail of the sequence. An important feature of \eqref{eq:key} is that
+it has no error proportional to $r/T$.
+
+\begin{lemma}\label{lem:anchor}
+With the sizes in \eqref{eq:sizes} and $h\le Bp$, independently
+of \eqref{eq:test},
+\begin{equation}\label{eq:anchor}
+ e_p\le E(p)+o(1/p)\le\V(p)+o(1/p).
+\end{equation}
+Replacing $A_{R_p}$ by $A$ in the test changes its left side by
+$o(1)$.
+\end{lemma}
+\begin{proof}
+The logarithms of the squares have errors at most
+$K\exp(-cR_p/h+4p^2)$ by \eqref{eq:local} and \eqref{eq:floor}.
+Similarly the error in $p e_p$ on replacing it by $p U_{T_p}(p)$
+is at most
+\[
+ Kd^2(p/T_p)\exp(-cR_p/h+pT_p).
+\]
+Both vanish since $R_p/h\ge p^3/B$ and $pT_p=O(p^2\log^2 p)$.
+Finally $h a_*=O(p^2)$ and $T_p/h\ge (\log p)^2/B$. The right
+side error in \eqref{eq:key}, multiplied by $p$, tends to zero.
+This proves \eqref{eq:anchor}.
+\end{proof}
+
+\subsection{An increment estimate with the same subtraction in both axes}
+
+Put $f_p=\min(e_p,E(p))$, so $p|e_p-f_p|\to0$. By isotropy and
+the uniqueness of the periodic state the potentials in both axes
+are the same. For nonnegative integers $i,j$ put
+\begin{align*}
+ B_p(i,j)&= A(p+i,p+j)-A(p,p)-f_p(i+j),\\
+ D_p(i)&=p(E(p+i)-f_p),\qquad J_p(i)=p(\V(p+i)-f_p).
+\end{align*}
+Each quantity is concave in each argument. For a concave sequence
+all its differences per step are at least its limiting slope.
+Consequently, for integers $k\ge0$,
+\begin{equation}\label{eq:increments}
+ \begin{aligned}
+ B_p(i,j+k)-B_p(i,j)&\ge (k/p)J_p(i),\\
+ J_p(i)&\ge D_p(i)\ge p b i .
+ \end{aligned}
+\end{equation}
+The first inequality also holds with the axes exchanged. In
+particular the three functions are nonnegative and nondecreasing,
+$B_p(i,j)\ge b i j$, and
+\begin{equation}\label{eq:capthree}
+   0\le p^2 b\le D_p(p)\le J_p(p)\le B_p(p,p)\le C+o(1).
+\end{equation}
+Here the last inequality uses \eqref{eq:test} and Lemma~\ref{lem:anchor}.
+In fact $B_p(i,j)\ge\sigma_{\rm W} i j$, by
+$\V(p+i)-\V(p)\ge\sigma_{\rm W} i$. In particular the tests force
+both upper and lower bounds of order $p^{-2}$ on the lattice tension,
+and $h/p$ is bounded away from zero as well as from infinity.
+
+\subsection{Compactness and limits of quotients}
+
+Linearly interpolate the profiles at $i/p$ and use bilinear
+interpolation on the rectangle grid. Concavity in each variable
+is preserved. For an increasing nonnegative concave function $F$
+the quotient $F(x)/x$ is nonincreasing on the positive half-line.
+Consequently the bound at one gives
+$F(x)\le F(1)\max(1,x)$. Iterating gives the analogous product
+bound in two dimensions. On any compact rectangle bounded away
+from the axes, all one-variable slopes are bounded above by the
+corresponding secant from zero, and below by zero. The three
+families are therefore uniformly bounded and equicontinuous on
+these compacts. A diagonal application of Arzel\`a--Ascoli gives
+joint subsequential convergence, locally uniform in the excess
+variables $i/p,j/p>0$. This also proves convergence for all
+integer roundings. Replacing $f_p$ by the measured $e_p$
+makes a vanishing difference on such compacts.
+
+Write $B(X,Y)=\A(1+X,1+Y)$ for the limit on excess
+coordinates and retain $D,J$ on the original coordinates.
+All limiting quotients
+\[
+ \frac{D(1+X)}{X},\qquad \frac{J(1+X)}{X},\qquad
+ \frac{B(X,Y)}{XY}
+\]
+are separately nonincreasing in their positive arguments. This
+follows by passing the finite comparisons, without requiring
+continuity at the new axes. From \eqref{eq:increments} and
+nonnegativity at $j=0$,
+\[
+      B(X,Y)\ge Y J(1+X)\ge Y D(1+X)\ge s X Y .
+\]
+All three quotients have limits at infinity. For the last one
+the common joint and both iterated limits are its infimum.
+Replacing $X,Y$ in the denominators by $1+X,1+Y$ respectively
+does not change the limits. The bound at $X=Y=1$ now proves
+\eqref{eq:chain}. In addition, on the extracted subsequence,
+$\tau\ge\limsup p^2\sigma_{\rm W}$ by the stronger bound on
+$B_p$. One may start with a subsequence realizing this upper
+limit on the original sequence. This proves Theorem~\ref{thm:finite}.
+
+\subsection{Smaller references and all positive lengths}\label{sec:all}
+
+Keep the original $T_p,R_p$. For each fixed integer $m\ge1$
+put $q=\lfloor p/m\rfloor$, and use the same test at sides $q,2q$,
+with $q$ in front of the energy and
+$e_{p,q}=U_{T_p,(R_p,R_p,R_p)}(q)$. Allow a finite bound $C_m$
+depending on $m$ and require it only eventually for each $m$.
+
+\begin{corollary}\label{cor:all}
+Under these hypotheses the same limits \eqref{eq:ren}, with the
+\emph{original} subtractions at $p$, exist on one subsequence
+for all $x,y>0$ and all roundings. The area conclusion is unchanged.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:anchor} holds for each $q$ with the same $o(1/p)$
+accuracy, using $q\le p$. In the preceding compactness argument
+replace the reference by $q$, use $f_{p,q}=\min(e_{p,q},E(q))$
+and retain the scaling of the physical distances and energies by
+$p$. Now $q/p\to1/m$, so the bounds at excess $q/p$ still give
+compactness on every compact subset above $1/m$. For $m>1$ the
+point $p$ is interior to this region. For the change in subtraction, use $\V(p)\ge E(p)\ge E(q)$ to obtain
+\begin{equation}\label{eq:bridge}
+ \big|p(f_p-f_{p,q})\big|
+ \le p(\V(p)-f_{p,q})+p(\V(p)-f_p).
+\end{equation}
+Both quantities are nonnegative and bounded by the preceding
+estimates, the second by \eqref{eq:capthree} and monotonicity.
+Extract convergence of this scalar difference. To pass from
+the smaller reference for rectangles to the original one,
+subtract the smaller-reference cost at $(p,p)$ and then
+$(f_p-f_{p,q})(r+t-2p)$. The analogous change for each energy
+is a scalar translation. A diagonal subsequence for all $m$
+therefore suffices. Finally use $p|e_p-f_p|\to0$.
+\end{proof}
+
+\section{Continuum first at fixed inverse temperature}\label{sec:order}
+
+Here the cost of a winding pair is itself the observable. The result
+does not require \eqref{eq:test}. Conversely, we make no claim that
+the following two-distance test controls the line overlap for
+contractible loops.
+
+\begin{theorem}\label{thm:fixed}
+Take sequences of cutoffs at inverse temperatures
+$t_i>0$ with $t_i\to\infty$. For each $i$ let $a=1/p\to0$,
+$aT\to t_i$, with integer $T\ge2h$, \eqref{eq:pressure}
+and $h\le Bp$ throughout. Assume that the same finite $C$ gives
+\begin{equation}\label{eq:ratio}
+ H_{T,\mathbf L}(2p)\ge \e^{-C aT} H_{T,\mathbf L}(p)
+\end{equation}
+for arbitrarily large spatial boxes at each cutoff, with all
+three sides tending to infinity. With $s=(\log8)/(4B^2)$, there
+are spacing subsequences at each $i$ on which, for all $x>0$
+and all $ar\to x$,
+\begin{equation}\label{eq:thermalprofile}
+ -\frac{1}{aT}\log\frac{H_T(p+r)}{H_T(p)} \longrightarrow F_i(x).
+\end{equation}
+There are a further subsequence in $i$ and a concave function $F$
+with
+$F_i\to F$ locally uniformly on $(0,\infty)$ and
+\[
+ F(y)-F(x)\ge s(y-x)\quad(0<x<y),\qquad
+ s\le\lim_{x\to\infty} F(x)/x\le C.
+\]
+At each $i$ the function $F_i$ is real analytic for $x>0$ and
+$\exp[-t_i F_i]$ is completely monotone there.
+\end{theorem}
+\begin{proof}
+Use \eqref{eq:moment} and tilt $\mu_T$ by $z^p/H_T(p)$ to obtain
+a probability measure. Push it forward by $z\mapsto z^p$ and
+denote the result by $\nu_p$. Its support is contained in
+$[0,\exp(-s aT)]$, since $p b T\ge s aT$. We have
+\[
+     \frac{H_T(p+r)}{H_T(p)}=\int u^{ar}\,\diff\nu_p(u).
+\]
+Take a weak subsequential limit $\nu$ on $[0,1]$. It is supported
+on $[0,\exp(-s t_i)]$ and $\int u\,\diff\nu\ge\exp(-C t_i)$
+by the spatial limit of \eqref{eq:ratio}. Thus
+\[
+ F_i(x)=-t_i^{-1}\log\int u^x\,\diff\nu(u)
+\]
+is finite for $x>0$. The functions $u^{ar}$ converge uniformly
+on $[0,1]$ to $u^x$ when $ar\to x>0$. This proves convergence
+for every rounding on the same subsequence. Holomorphy of the
+integral on $\Re x>0$ and the derivative signs on the positive
+axis follow by dominated differentiation, setting the integrands
+to zero at $u=0$. There may be mass at zero.
+
+Each $F_i$ is nonnegative, concave by H\"older, with $F_i(1)\le C$
+and all increments bounded below by $s$ times the distance by
+the support estimate. Extension by zero at the origin preserves
+concavity, including when there is a jump. The same local
+compactness and quotient argument as for Theorem~\ref{thm:finite}
+now applies to this sequence. In particular no analyticity of the
+zero-temperature limit was used or deduced.
+\end{proof}
+
+\section{Verification and limitations}
+
+The independent formal calculations in the companion files cover
+the following parts of the argument for the fundamental representation
+of $\mathrm{SU}(2)$.
+\begin{itemize}
+\item \texttt{Dyadic.lean} proves the estimate along $T=2^{k+1}h$,
+$L=2^m T$, $X=Y=2^m T^2/h$ with the time period fixed as $m$
+increases. It obtains the finite bound
+$|H_{T,\mathbf L}(r)|/4\le\e^{-bTr}$ for $2r\le L$ directly
+from the electric sector. In that file $h$ is named $n$.
+\item \texttt{StaticFree.lean} proves a volume-independent plaquette
+floor using a rotation of one link and the six incident plaquettes.
+The lower bound on the two-line mean follows from strip log convexity
+and the static-charge comparison. The file also proves the
+subsequence and compactness arguments, using log convexity instead
+of the integral representation.
+\item The combined source generated by \texttt{join\_area.py} has two
+relevant results in the namespace \texttt{WilsonScreening.Polyakov}.
+The theorem \texttt{fixed\_time} gives the ratio
+comparison in every subsequential spatial limit on these boxes.
+The theorem \texttt{static\_ordered} proves the
+conditional spacing, inverse-temperature and large-distance
+conclusion for such spatial limits. It assumes the two-distance
+test on an unbounded subsequence of the spatial boxes. It does
+not require a unique spatial limit.
+\end{itemize}
+The estimates for all integral periods and representations,
+\eqref{eq:edge}, \eqref{eq:key}, the finite reference comparison
+and the analytic refinement are mathematical arguments for review.
+The partial formal verifications do not cover these extensions.
+
+An ordinary pressure test at a bounded physical length and the
+respective upper tests remain unproved along asymptotically free
+cutoffs. Even conditional convergence of the functions considered
+here would leave questions of uniqueness, identification of
+continuum Yang--Mills theory, and the reach beyond rectangles.
+No counterexample to physical confinement is provided by a failure
+of one of these sufficient tests.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{thermal} Companion manuscript, \emph{An ordinary partition
+function test for Wilson loop area rates}, \texttt{Thermal.tex}.
+\bibitem{vis} Companion manuscript, \emph{Which static energy does
+a thin Wilson line measure?}, \texttt{Visibility.tex}.
+\bibitem{ty} E.~T.~Tomboulis and L.~G.~Yaffe, \emph{Finite temperature
+SU(2) lattice gauge theory}, \href{https://doi.org/10.1007/BF01206134}{Commun.
+Math. Phys. 100 (1985), 313--341}, Appendix I.B.
+\bibitem{kan} T.~Kanazawa, \emph{Generalizing the Tomboulis--Yaffe
+inequality to SU($N$) lattice gauge theories and general classical spin
+systems}, \href{https://arxiv.org/abs/0808.3442v3}{arXiv:0808.3442v3}.
+\bibitem{drv} DrEli7, \emph{An area law from a four-dimensional transfer-matrix test},
+\href{https://github.com/DrEli7/yang-mills-lattice-notes/blob/main/notes/vortex.tex}{research draft}, inspected 29 December 2026.
+\bibitem{syla} SYLforge, \emph{From low thermal rank to an area law in pure Wilson theory},
+\href{https://github.com/SYLforge/yang-mills-spectral-tests/blob/main/papers/center-area.tex}{working manuscript}, Sections 4--18, inspected 29 December 2026.
+\bibitem{Grand} K.~R\'emondi\`ere, \emph{One small box decides the rest},
+\href{https://doi.org/10.5281/zenodo.25706991}{Zenodo 25706991},
+28 December 2026, in particular \texttt{RatioTest} and
+\texttt{AreaConclusion} in the four-dimensional statement file.
+\bibitem{overlap} DrEli7, \emph{The straight Wilson line and the local static spectrum},
+\href{https://github.com/DrEli7/yang-mills-lattice-notes/blob/main/notes/overlap.tex}{research draft}, inspected 29 December 2026.
+\bibitem{screening} DrEli7, \emph{Screening and the dependence of Wilson string tension on the center character},
+\href{https://github.com/DrEli7/yang-mills-lattice-notes/blob/main/notes/screening.tex}{research draft}, inspected 29 December 2026.
+\end{thebibliography}
+\end{document}
