@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.PeriodReconstruction.Statement
-import TruthMines.Results.PeriodReconstruction.Jacobian
+import TruthMines.Results.PeriodReconstruction.JetCube
 import TruthMines.Results.PeriodReconstruction.Weight
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 
@@ -100,5 +100,10 @@ public theorem periodSquare : Claim.periodSquare := by
     rw [RingHom.map_det, ← hma, ← RingHom.map_det, det_mul, hz, zero_mul, map_zero]
   have hw' := weight e H hb hr hw hn
   exact ⟨hw'.1, conclude e g F hd hF hm hg H A hw'.2 hb' hf⟩
+
+public theorem jetSquare : Claim.jetSquare := by
+  intro σ K _ _ _ N d F φ ψ I g e hd hb hr hF h h' ha hi he hg hgrad red hp hj
+  exact periodSquare N d F φ ψ I g e (by omega) hr hF h h' ha hi he hg hgrad red
+    (jetCube F g e hd hb hF h' ha hi he hg hgrad red hp hj)
 
 end TruthMines.Results.PeriodReconstruction

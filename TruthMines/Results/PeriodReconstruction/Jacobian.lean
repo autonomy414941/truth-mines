@@ -56,7 +56,7 @@ private theorem euler_span [CharZero K] (g : σ → MvPolynomial σ K) (e : σ �
 
 /-- If a matrix takes the variables to a list spanning all high powers,
 its determinant survives modulo those entries. -/
-private theorem det_survives [CharZero K] (D : Matrix σ σ (MvPolynomial σ K)) (L : ℕ)
+theorem det_survives [CharZero K] (D : Matrix σ σ (MvPolynomial σ K)) (L : ℕ)
     (hp : ∀ i, (X i : MvPolynomial σ K) ^ (L+1) ∈ Ideal.span (Set.range (D *ᵥ X))) :
     D.det ∉ Ideal.span (Set.range (D *ᵥ X)) := by
   let P : σ → MvPolynomial σ K := fun i => X i ^ (L+1)

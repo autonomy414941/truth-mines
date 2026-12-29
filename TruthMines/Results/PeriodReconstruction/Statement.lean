@@ -66,4 +66,25 @@ def Claim.periodSquare : Prop :=
     (∀ P ∈ I ^ 3, ψ P = 0) →
     2 * (N + Fintype.card σ) = Fintype.card σ * d ∧ F ∈ I ^ 2
 
+/-- The second-order lifting equations suffice in the indicated range.
+Origin support of the gradient ideal is the projective smoothness input.
+The lifting condition is imposed on every first-order tangent direction. -/
+def Claim.jetSquare : Prop :=
+  ∀ {σ K : Type*} [Fintype σ] [Field K] [CharZero K]
+    (N d : ℕ) (F : MvPolynomial σ K)
+    (φ ψ : MvPolynomial σ K →ₗ[K] K)
+    (I : Ideal (MvPolynomial σ K)) (g : σ → MvPolynomial σ K) (e : σ → ℕ),
+    2 ≤ d → 2 * d ≤ N + 2 → 2 * (N + Fintype.card σ) ≤ Fintype.card σ * d →
+    F.IsHomogeneous d → AtDegree φ N → AtDegree ψ (N+d) → Apolar I φ →
+    I = Ideal.span (Set.range g) →
+    (∀ i, 0 < e i) → (∀ i, (g i).IsHomogeneous (e i)) →
+    (∀ k, pderiv k F ∈ I) →
+    (∀ k (P : MvPolynomial σ K), ψ (pderiv k F * P) = φ (pderiv k P)) →
+    (∃ L : ℕ, ∀ i, X i ^ (L+1) ∈ Ideal.span (Set.range fun k => pderiv k F)) →
+    (∀ P ∈ I, P.IsHomogeneous d →
+      ∃ Q : MvPolynomial σ K, Q.IsHomogeneous d ∧
+        ∀ R : MvPolynomial σ K, R.IsHomogeneous (N-d) →
+          ψ (P^2 * R) = 2 * φ (Q * R)) →
+    2 * (N + Fintype.card σ) = Fintype.card σ * d ∧ F ∈ I ^ 2
+
 end TruthMines.Results.PeriodReconstruction
