@@ -1,0 +1,563 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A causal flow test for continuous inextendibility},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A causal flow test for\\[3pt] continuous inextendibility\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A change of parameter on two intervals and the volume available at a singular end\par}
+\bigskip
+
+\noindent
+A continuous extension would give a ball of short, nearly maximizing
+timelike curves.  A flow on the \emph{original} spacetime gives a way of
+comparing two consecutive portions of each curve.  One moves points of the
+curve back along that flow. The amount of motion is chosen by balancing
+the gain and the loss of proper time. This bounds the integrated energy
+of a causal vector field, without differentiating the extension, solving
+a geodesic boundary problem or assuming uniqueness of the boundary.
+Integrating over the ball then gives a volume obstruction.
+
+\medskip
+\noindent
+For example, on a synchronous end
+$g=-d\rho^2+h_\rho$ with $\rho\downarrow0$ toward the future,
+suppose the relevant curves stay over a compact set, and there
+\[
+  \frac{\rho}{2}\partial_\rho h_\rho\le p h_\rho,\qquad
+  d\mu_{h_\rho}\le C\rho^b d\mu,\qquad b>p\ge0.
+\]
+Then there can be no accumulation at the end in a continuous
+Lorentzian extension. This compares volume contraction to the most
+rapid contraction of a single direction. There is no lower bound on
+the eigenvalues of the rate of contraction. The estimates also apply
+locally, to nonconstant rates and to nontrivial lapses. In the
+$C^0\cap W^{1,1}_{\rm loc}$ case a strict difference of powers
+can be replaced by a vanishing ratio.
+
+\medskip
+\noindent
+The focus is on the obstruction in the interior. We give the precise
+confinement hypothesis below. Neither the exhaustion needed for the
+volume estimate nor the flow condition is automatic from the vacuum
+equation. In particular, the argument does not decide whether generic
+asymptotically flat vacuum data have only ends of the indicated type.
+
+\section{The two intervals}
+
+Give a smooth spacetime $(M,g)$ the sign convention $(-,+,\ldots,+)$.
+A target is any continuous nondegenerate Lorentzian manifold of the
+same dimension, with a smooth isometric embedding of $M$ onto an open
+subset. We require no causal or curvature assumption on the target.
+Identify the open subset with $M$.
+
+In a small target chart $(t,y)$ centred at a given point, take $t$ in
+the future direction on the piece of interest. Given $\delta>0$, after
+normalization and shrinking we have, for future timelike tangents,
+\begin{equation}\label{chart}
+ |dy|\le 2\,dt,\qquad ds\le (1+\delta)\,dt,\qquad
+ ds\ge (1-\delta)\,dt\quad\text{on verticals},
+\end{equation}
+where $ds$ is the proper time element. The volume density is
+bounded above and below by positive constants.
+
+\begin{lem}[Local comparison by homotopy]\label{hom}
+For sufficiently short vertical segments in the middle half of the chart,
+a piecewise smooth timelike deformation with endpoints fixed in $M$,
+starting at the segment and continuous in the deformation parameter and
+the path variable, has all its lengths at most
+$B_\delta=(1+\delta)/(1-\delta)$ times the length of the segment.
+\end{lem}
+\begin{proof}
+The set of parameters for which the path stays in the chart is open.
+For such paths the coordinate time lies between the endpoint times
+and the spatial displacement from the initial point is at most twice
+the time difference. The whole family for these parameters is in a
+fixed compact subchart. The parameter set is therefore closed.
+Now use \eqref{chart}. There is no need to fit the intrinsic causal
+diamond or all homotopy classes into this chart.
+\end{proof}
+
+Consider a product region $(\sigma_-,\sigma_+)\times P$ of $M$
+with $\sigma_-$ possibly $-\infty$, with $d\sigma$ causal
+(i.e.\ its metric dual is causal), strictly negative on future timelike
+vectors. Assume the coordinate field $T=\partial_\sigma$ is past causal
+and never zero. For some $0<\kappa\le1$, suppose that the translation
+$F_b:(\sigma,x)\mapsto(\sigma+b,x)$ for $b\ge0$ within this region
+satisfies
+\begin{equation}\label{flow}
+ dF_b X\ \text{is future timelike},\qquad
+ |dF_b X|_g\ \ge\ \kappa |X|_g
+ \quad\text{for every future timelike }X,
+\end{equation}
+where $|X|_g=\sqrt{-g(X,X)}$ in this formula.
+The product coordinates just express the use of fixed labels on
+the flow lines. For $\kappa=1$, a sufficient and necessary differential
+condition is $(\calL_T g)(X,X)\le0$ for all timelike $X$.
+Indeed the squared norm is then nonincreasing while negative,
+so it stays negative. The case of $\kappa$ tending to one on small
+regions is useful for conformal multipliers with no derivative bounds.
+
+On a future timelike curve with unit tangent $U$ put
+\begin{equation}\label{E}
+ E=g(T,U)>0,\qquad D(I)=\int_I E\dd s,\qquad L(I)=\int_I ds .
+\end{equation}
+In the rest frame of $U$, the scalar product of $T$ and
+$\nabla\sigma$ is at most $2E(-d\sigma(U))$, so
+\begin{equation}\label{slope}
+     1=d\sigma(T)\le 2 E(-d\sigma(U)).
+\end{equation}
+
+\begin{lem}[Redistribution of proper time]\label{retime}
+Let $I_1,I_2$ be two consecutive nonzero compact subintervals of a
+vertical as in Lemma~\ref{hom}, written in time order, within the product.
+Write $D_i=D(I_i)$ and $L_i=L(I_i)$. For $0<\theta<1$,
+\begin{equation}\label{ineq}
+ B_\delta(L_1+L_2)\ \ge\
+ \kappa\left\{\sqrt{1-\theta}\,L_1+
+    \sqrt{L_2^2+\theta (D_2/D_1)L_1^2}\right\}.
+\end{equation}
+\end{lem}
+\begin{proof}
+Put $B=\int_{I_1} ds/E$ and let $f$ start at zero with
+\[
+ f'=\frac{\theta}{2E}\quad\text{on }I_1,\qquad
+ f'=-\frac{\theta B}{2D_2}E\quad\text{on }I_2 ,
+\]
+where primes mean derivatives in proper time.
+The function returns to zero and stays nonnegative. Throughout $I_1$,
+$f$ is at most $\theta$ times the decrease of $\sigma$, by
+\eqref{slope}. It decreases on $I_2$. Hence each translation by
+$\lambda f(s)$, $0\le\lambda\le1$, is defined between the initial
+and final levels of the segment. Its tangent is
+\[
+     dF_{\lambda f}\big(U+\lambda f'T\big),\qquad
+ -g(U+\lambda f'T,U+\lambda f'T)\ge 1-2\lambda f'E .
+\]
+The latter bound is positive, so this is a timelike homotopy by
+\eqref{flow}. At $\lambda=1$ the length of the second part is at least
+\[
+ \kappa\int_{I_2}\sqrt{1+\theta B E^2/D_2}\dd s
+ \ \ge\ \kappa\sqrt{L_2^2+\theta B D_2}.
+\]
+Use the triangle inequality in $\R^2$ for the integral and
+$BD_1\ge L_1^2$ by Cauchy--Schwarz. The first part contributes at
+least $\kappa\sqrt{1-\theta}\,L_1$. Lemma~\ref{hom} gives
+\eqref{ineq}.
+\end{proof}
+
+\begin{thm}[Energy up to the end]\label{tail}
+Fix $\varepsilon>0$. If $\delta$ and $1-\kappa$ are sufficiently
+small in terms of $\varepsilon$, the following holds on any short
+vertical as above with a half-open terminal interval in the product.
+For the tail $J$ from any point to the open end,
+\begin{equation}\label{power}
+       D(J)<\infty,\qquad L(J)\ge c D(J)^{1+\varepsilon}
+\end{equation}
+with a positive constant depending on the vertical and its starting
+interval. With $\kappa=1$ and a $C^0\cap W^{1,1}_{\rm loc}$ target,
+the conclusion holds with $\varepsilon=0$ on almost every vertical,
+and in fact the energy is bounded along each such vertical.
+\end{thm}
+\begin{proof}
+For fixed $r=D_2/D_1$ and $m<r$, \eqref{ineq} forces
+$L_2/L_1>m$ when $\delta,1-\kappa$ are sufficiently small.
+Indeed, for $0\le z\le m$, the excess
+\[
+ \sqrt{1-\theta}+\sqrt{z^2+\theta r}-(1+z)
+\]
+is smallest at $m$, and is positive there for small fixed $\theta>0$
+by the derivative at zero (or directly for $m=0$).
+This gives a positive uniform margin relative to $1+z$.
+Use $r=2$, $m=3/2$ first. If the integral of $E$ diverges, split the
+vertical into successive finite pieces of $D$-mass $1,2,4,\ldots$.
+Their lengths grow at least geometrically, impossible by \eqref{chart}.
+Now split the whole mass $d>0$ into successive pieces of mass
+$d\,2^{-j-1}$, $j\ge0$. Use $r=1/2$, $m=2^{-1-\varepsilon}$.
+The $j$-th length is at least $m^j$ times the first. Any tail starting
+in that piece contains the next one and has mass at most $d\,2^{-j}$.
+This proves \eqref{power}.
+
+For the Sobolev assertion, the target Christoffels are locally integrable,
+agreeing a.e.\ on the image with the classical ones. By Fubini
+almost every vertical has finite total proper acceleration in the image
+over the interval considered. Indeed the unit normalization is uniformly
+bounded and its derivative in the image is controlled by the absolute
+first derivatives of the target metric. With $a=\nabla_U U$, we have
+\[
+ \frac{dE}{ds}=\tfrac12(\calL_Tg)(U,U)+g(T,a)\ \le\ E |a|_g ,
+\]
+where $|a|_g$ denotes the spacelike norm. Use the rest frame of $U$
+and integrate. This proves the endpoint assertion.
+\end{proof}
+
+There is a useful refinement in the Sobolev case. For a field with
+$(\calL_T g)(U,U)\le 2 H E$ just on the verticals in question, the
+same bound follows if $\int H_+ ds$ is finite on each such vertical.
+For $\kappa=1$ the deformation also gives
+$\int -(\calL_T g)(U,U)\,ds<\infty$ on almost every vertical, by
+integrating the displayed identity. Neither claim is an estimate
+uniform over the labels.
+
+\section{From a single curve to volume}
+
+Here are convenient precise conditions for using the estimate. We allow
+a smooth strictly increasing reparametrization $\rho$ of $\sigma$,
+with $0<\rho<\rho_+$ and $\rho\to0$ at $\sigma_-$. In the product
+fix a compact set of labels $K_0\subset P$. Say that the end is
+\emph{confined} from $K_0$ if for some open neighbourhood $O$ of $K_0$,
+some compact $K\subset P$ and some $\rho_1>0$, the following hold:
+future timelike curves in the product starting in
+$(0,r)\times O$ for $0<r<\rho_1$ stay over $K$ and have proper
+time at most $b(r)$ with $b(r)\to0$. Only the portions within the
+product are meant. In particular escape through the spatial boundary
+at a positive level is impossible. One may use different $K$ at
+different locations. An end with compact $P$ and a uniformly integrable
+upper bound for proper speed in $\rho$ has this property.
+
+Suppose \eqref{flow} holds over $K$ below $r$ with
+$\kappa=\kappa(r)\to1$. Write
+\[
+ V(r)=\vol_g\big((0,r)\times K\big).
+\]
+Suppose also that there is a function $d(r)>0$ such that every
+future timelike curve in this region going from level $r$ to
+$\rho\downarrow0$ has $D$-mass at least $d(r)$. It suffices to
+check this on smooth curves with past endpoint at level $r$.
+
+\begin{thm}[Volume test]\label{volume}
+No sequence $(\rho_j,x_j)$ with $\rho_j\downarrow0$, $x_j\in K_0$
+has an accumulation point in any target if the end is confined and
+for some $\varepsilon>0$
+\begin{equation}\label{gap}
+   \liminf_{r\downarrow0}\frac{V(r)}{d(r)^{1+\varepsilon}}=0 .
+\end{equation}
+Likewise if every such curve to level zero has infinite $D$-mass.
+For $C^0\cap W^{1,1}_{\rm loc}$ targets with $\kappa=1$ one may
+take $\varepsilon=0$. The test also holds with
+$d(r)$ replaced by a curve-dependent bound when along a common
+sequence of levels the ratio in \eqref{gap} tends to zero for
+each curve.
+\end{thm}
+\begin{proof}
+At an accumulation point choose the small chart of \eqref{chart}
+with the tolerance in Theorem~\ref{tail}. Take a sufficiently late
+member of the sequence near its centre, and orient the chart according
+to the image there. At its time $t_0$ choose a small closed spatial
+ball $\mathcal B$ with nonempty interior in the image of the product,
+with labels in $O$, and with levels between two fixed strictly
+positive, sufficiently small bounds. Follow each vertical as long
+as it remains in this image. By confinement and \eqref{chart} it
+stays in the middle half of the chart up to its first exit,
+with time span small enough for Lemma~\ref{hom}. Indeed the
+coordinate time to be spent in the product is bounded by
+$b(r)/(1-\delta)$ from levels below $r$. Choose the point
+and ball with this margin. Levels tend to zero at the first exit,
+since otherwise the preimages stay in a compact subset of the
+product. This would allow continuation by the open embedding.
+Thus Theorem~\ref{tail} already excludes the infinite-mass case.
+
+Write $f(y)$ for the first exit time and $t_r(y)$ for the time
+the vertical reaches level $r$, for $r$ below the common initial
+lower bound. Each $t_r$ is continuous by transversality and compactness
+of the preceding vertical segment. The times increase to $f$, so
+all quantities needed for integration are measurable. For almost
+every $y\in\mathcal B$, with $J_r(y)$ the remaining segment, we have
+\[
+     f(y)-t_r(y)\ \ge\ (1+\delta)^{-1} L(J_r(y))
+                 \ \ge\ c(y) d(r)^{1+\varepsilon}.
+\]
+On the other hand the integral over $\mathcal B$ of the left side is at most
+$C V(r)$ by the volume density lower bound and injectivity. Apply
+Fatou's lemma after dividing by $V(r)$ along the indicated sequence.
+This also proves the version with curve-dependent bounds.
+\end{proof}
+
+The use of the first exit from the \emph{product} is intentional.
+The putative accumulation point might even be a regular point of a
+larger original spacetime. The conclusion excludes that possibility too.
+No regularity of the graph $f$ has been used.
+
+\section{Criteria for spacelike levels}
+
+Suppose on $(0,\rho_+)\times P$ we have
+\begin{equation}\label{physical}
+   g=-a(\rho,x)^2d\rho^2+h_\rho(x),\qquad
+   k_\rho=a^{-2}h_\rho,\qquad a>0.
+\end{equation}
+Let $B(\rho)>0$ be smooth. Put
+\[
+       d\sigma=\frac{d\rho}{B(\rho)},\qquad
+       T=B\partial_\rho,\qquad
+       g=(aB)^2(-d\sigma^2+B^{-2}k_\rho).
+\]
+It suffices on $K$, for $0<\rho\le u<r$, to have
+\begin{equation}\label{optical}
+  B(u)^{-2}k_u\le B(\rho)^{-2} k_\rho,\qquad
+  (aB)(u,x)\ge\kappa(r)(aB)(\rho,x),\qquad \kappa(r)\to1.
+\end{equation}
+Indeed these are exactly the cone and proper length comparisons
+for translations in $\sigma$. For any curve to the end,
+\begin{equation}\label{mass}
+  E ds=-a^2 B\,d\rho,\qquad
+  d(r)=\int_0^r B(u)\inf_{x\in K}a^2(u,x)\dd u,\qquad
+  V(r)=\int_0^r\int_K a\dd\mu_{h_u}\dd u .
+\end{equation}
+In particular, a divergent first integral defining $d(r)$ excludes
+accumulation. There are no angular or other spatial derivatives in
+these tests.
+
+For a smooth fixed positive density $d\mu$ on $P$ write
+$J=d\mu_{h_\rho}/d\mu$. In the case $\kappa=1$ there is also a
+pointwise-on-curves version of the Sobolev criterion, removing the
+use of infima in \eqref{mass}.
+\begin{cor}[Flux across a slice]\label{flux}
+Suppose \eqref{physical}, confinement and \eqref{optical} with
+$\kappa=1$ hold. A $C^0\cap W^{1,1}_{\rm loc}$ target accumulation
+as in Theorem~\ref{volume} requires almost every vertical in the
+resulting ball to have
+\begin{equation}\label{screen}
+       \limsup_{\rho\downarrow0}
+          \frac{J}{a B}(\rho,x(\rho))>0 .
+\end{equation}
+In particular it suffices for exclusion that this quotient tend
+to zero on each future timelike curve to the end. This includes
+arbitrarily slow decay.
+\end{cor}
+\begin{proof}
+Write the pullback of spacetime volume in the coordinates $(\rho,y)$
+on the bundle of verticals. The density relative to $d\rho\,dy$ is
+bounded below by $c\,a^2 B/E$, using \eqref{chart} and \eqref{mass}.
+In the original coordinates the same density is
+$aJ|\operatorname{Jac}_\mu x_\rho|$, where $x_\rho:y\mapsto x(\rho,y)$
+is the label map at level $\rho$. By injectivity,
+\[
+   \int_{\mathcal B} \frac{a B(\rho)}{E J}(\rho,y)\dd y\ \le\ C\mu(K).
+\]
+Use Fatou and the almost everywhere upper bound for $E$ of
+Theorem~\ref{tail}. The same proof with any common sequence
+$\rho_j\downarrow0$ gives positive limsup along that sequence.
+No single sequence chosen after seeing each vertical is asserted.
+\end{proof}
+
+More generally, the same proof works with a positive function
+$B(\rho,x)$ when $T=B\partial_\rho$ obeys
+$(\calL_Tg)(X,X)\le0$ on timelike vectors. Only the energy
+differential inequality and the exact identity $E ds=-a^2B\,d\rho$
+are needed here, with no assumption of a common translated level.
+For instance, this allows some spatial variation in weights set by
+the rate of contraction. The mixed part of $\calL_Tg$ must then
+be included.
+
+\begin{cor}[Synchronous time]\label{synch}
+Let $a=1$ and assume confinement. If there is a nondecreasing smooth
+positive $B$ such that $\partial_\rho h_\rho\le 2(B'/B)h_\rho$
+on $K$, then it suffices for continuous inextendibility at this end
+that
+\[
+ \liminf_{r\downarrow0}
+ \frac{\int_0^r \mu_{h_u}(K)\dd u}
+      {(\int_0^r B(u)\dd u)^{1+\varepsilon}}=0
+ \qquad\text{for some }\varepsilon>0.
+\]
+For the Sobolev target it suffices that $J/B$ tend to zero on all
+the curves, or that the displayed test hold with $\varepsilon=0$.
+In particular the power criterion in the introduction holds by
+taking $B=\rho^p$ and $0<\varepsilon<(b-p)/(1+p)$.
+\end{cor}
+
+For noncompact label spaces, confinement can sometimes be decided
+directly. For example if $k_\rho\ge c \rho^{2p} h_*$ with $p<1$
+on a relatively compact neighbourhood and $h_*$ fixed, the $h_*$
+speed is at most $C\rho^{-p}$, so the required spatial control holds
+after shrinking. The upper bound on remaining proper time follows
+separately if $\sup_K a$ is integrable at zero. The lower bound on
+$k_\rho$ in this example is automatic from the first inequality in
+\eqref{optical} with $B=\rho^p$ and one fixed positive upper level.
+When the label manifold is compact, no such speed estimate is needed.
+
+\section{Consequences and limits}
+
+\subsection{Anisotropy and vacuum}
+
+In local spatial dimension $n$ consider a synchronous end where the
+largest eigenvalue of
+$P_\rho=\tfrac12\rho h_\rho^{-1}\partial_\rho h_\rho$
+is at most $p<1$ near a point, and
+$\tr P_\rho\ge b>\max(p,0)$ there.
+Integration of the determinant identity gives $J\le C\rho^b$.
+Corollary~\ref{synch} and the speed bound exclude every target
+accumulation over a smaller compact neighbourhood.
+The bounds need only hold locally and uniformly down to zero.
+In particular, if $P_\rho$ approaches a Kasner regime with limiting
+trace one and largest eigenvalue strictly less than one locally
+uniformly, both inequalities hold. A limit of eigenvectors is unnecessary.
+
+For the exact vacuum Kasner metrics
+$-d\rho^2+\sum_i\rho^{2p_i}dx_i^2$ with
+$\sum p_i=\sum p_i^2=1$, every nonflat tuple satisfies these bounds.
+They also cover varying exponents and matter models with all exponents
+positive if the indicated inequalities hold. On $\R^n$ the speed
+estimate bounds the accessible labels from any fixed ball, and any
+future timelike curve to zero from an interior point has a label limit.
+For arbitrary future exits in this complete spatial model, a curve
+with $\rho$ bounded below would have an interior endpoint by the same
+speed estimate away from zero. The arguments apply to compatible
+spatial quotients too.
+
+In the Schwarzschild black hole write $r$ for area radius and
+$F=2m/r-1$. The synchronous form has
+$\rho=\int_0^r F(s)^{-1/2}ds$,
+$h=F\,dz^2+r^2 g_{\Sph}$. Since
+$\rho\sim 2r^{3/2}/(3\sqrt{2m})$, the three rate eigenvalues tend
+to $-1/3,2/3,2/3$. This gives the obstruction at $r=0$ directly.
+Both the Kasner and Schwarzschild conclusions in these exact cases
+are consistent with previous continuous inextendibility results
+\cite{S,M}. We use these cases to illustrate the method.
+
+The borderline is genuine. On a periodic one-dimensional factor
+with metric $-d\rho^2+\rho^2 d\psi^2$, put $u=\rho^2/2$ and
+$\eta=\psi+\log\rho$ modulo the period. The metric is
+$-2\,du\,d\eta+2u\,d\eta^2$ and is smooth and nondegenerate at $u=0$.
+Taking a direct product with two fixed flat directions gives a
+four-dimensional vacuum example with $J/B$ constant for $B=\rho$.
+In contrast, $-d\rho^2+\rho^2 h_\Sigma+dz^2$ for a closed
+hyperbolic surface $\Sigma$ has the same $p=1$ and $b=2$. Confinement
+over bounded $z$ follows from $|dz|\le -d\rho$ to the future.
+It is also locally flat but admits no target accumulation at zero
+over bounded $z$. On the noncompact hyperbolic cover the crucial
+confinement fails. We give a one-ended asymptotically flat vacuum
+realization of the compact-surface example separately.
+
+\subsection{Conformal collapse with finite conformal time}
+
+Let $(P,h)$ be any complete Riemannian $n$-manifold, $n\ge2$,
+and let
+\[
+ g=\rho^{2q} b(\rho,x)^2(-d\rho^2+h),\qquad q>0 ,
+\]
+be smooth for $\rho>0$, where $b$ extends continuously and positively
+to zero. Use $B=1$. The cone comparison is exact and the length
+factor in \eqref{optical} can be taken tending to one on each compact
+set by uniform continuity of $b$ there. All curves from a fixed
+point toward $\rho=0$ stay over a compact ball by unit speed and
+completeness. Now
+\[
+     d(r)\ge c r^{1+2q},\qquad
+     V(r)\le C r^{1+(n+1)q}.
+\]
+This excludes continuous accumulation for every $q>0$.
+It also excludes an exit in this direction elsewhere, since a timelike
+curve has a label limit, and ending with $\rho>0$ would give an interior
+point. The result includes scale factors asymptotic to $c t^\alpha$
+in proper time for $0<\alpha<1$ ($q=\alpha/(1-\alpha)$) on any
+such spatial geometry. It is local as well. Products with a varying
+optical metric can be treated by \eqref{optical}.
+
+No assumption that a limiting tangent is timelike in cosmological
+coordinates has been made. Work on this issue includes holonomy
+obstructions at Lipschitz regularity \cite{H}, the continuous
+inextendibility analysis without particle horizons in \cite{F},
+the diamond volume tests of \cite{L1,L2}, and the conformal case
+near $q=1/2$ in three flat spatial dimensions in
+\cite[Proposition 5.1]{G}. The measure used here is the volume
+of a full bundle of tails. No asymptotic formula for a causal
+diamond is required.
+
+\subsection{Which part of the censorship problem remains}
+
+Volume collapse in a preferred foliation may be a coordinate effect.
+Both the cost $D$ and the available volume change under relabelling
+of the levels and must be compared in the same geometry.
+At an inner null boundary with two angular radii bounded away from
+zero, a single degenerating spacelike direction can saturate this test.
+Even a successful test on a whole singular region rules out neither
+exits elsewhere nor a disjoint Cauchy horizon. To prove generic
+inextendibility from asymptotically flat data one would need control
+of all possible terminal regions and a genericity argument in the
+full data topology.
+
+\begin{thebibliography}{9}
+\bibitem{S} J.~Sbierski, The $C^0$-inextendibility of the Schwarzschild
+spacetime and the spacelike diameter in Lorentzian geometry,
+J.\ Differential Geom.\ \textbf{108} (2018).
+\bibitem{M} B.~Miethke, $C^0$-inextendibility of the Kasner spacetime,
+\href{https://arxiv.org/abs/2408.05257}{arXiv:2408.05257}.
+\bibitem{H} J.~Sbierski, On holonomy singularities in general relativity
+and the $C^{0,1}_{\rm loc}$-inextendibility of spacetimes,
+\href{https://arxiv.org/abs/2007.12049}{arXiv:2007.12049}.
+\bibitem{F} J.~Sbierski, The $C^0$-inextendibility of a class of FLRW
+spacetimes, \href{https://arxiv.org/abs/2312.07443}{arXiv:2312.07443}.
+\bibitem{L1} P.~Le, Volume-distance-ratio asymptote and spacetime
+inextendibility, \href{https://arxiv.org/abs/2507.23097}{arXiv:2507.23097v4}.
+\bibitem{L2} P.~Le, Volume-distance-ratio asymptote and spacetime
+inextendibility for FLRW spacetimes,
+\href{https://arxiv.org/abs/2508.03263}{arXiv:2508.03263v3}.
+\bibitem{G} B.~E.~Gunara, Horizon rigidity and future completeness
+in homogeneous Einstein spacetimes,
+\href{https://arxiv.org/abs/2609.11979}{arXiv:2609.11979v2}.
+\end{thebibliography}
+\end{document}
