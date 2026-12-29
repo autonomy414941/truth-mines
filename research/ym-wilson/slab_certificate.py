@@ -91,18 +91,11 @@ def integers(n=40_000, depth=12, sweeps=70, verbose=True):
 
 
 def curvature():
-    c, d, r = F(10, 9), F(17, 50), F(1, 10000)
-    half = F(1, 2)
-    w = 1 - c*(half-r)
-    k0, k1 = F(3703, 10000), F(3705, 10000)
-    vmax = c*c/2-k0+(c-c*c/2+2*k1)**2/(4*(c-c*c/8+k0))
-    z0, z1, a = F(532, 1000), F(535, 1000), F(178, 1000)
-    v = c*d+c*c/8
-    checks = [w <= F(4446, 10000), k0 <= (1-c*half)*F(5, 6),
-              w*F(5, 6) <= k1, z0 <= v,
-              max(vmax, v)+c*c*d*d*r <= z1, c*(half-d*(1-r)) <= a,
-              half-F(4446, 10000)*F(3, 5)-z1*F(9, 25)-a*a/(4*z0) > F(1, 40)]
-    if not all(checks):
+    base, error = F(1125179, 43335000), F(5314, 5625)
+    c, d = F(10, 9), F(17, 50)
+    if error != c*(1+d)*F(3, 5) + c*c*d*d*F(9, 25):
+        raise ArithmeticError("Finite rank correction failed")
+    if base - error/32**2 <= F(1, 40):
         raise ArithmeticError("Integrated curvature bound failed")
     print("Curvature bounds passed")
 

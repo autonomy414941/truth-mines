@@ -528,7 +528,7 @@ for the symmetric generator, with the second term acting by
 directional differentiation on functions.
 
 \begin{theorem}\label{thm:gap}
-For $N\ge100$ and the full range of \eqref{eq:field}, every smooth
+For $N\ge32$ and the full range of \eqref{eq:field}, every smooth
 real $g$ satisfies
 \begin{equation}\label{eq:poin}
        \var_\mu(g)\le \frac{40}{N}\int|\nabla g|^2\,d\mu .
@@ -626,31 +626,27 @@ With $w=1-c(1/2-r_0)>0$, \eqref{eq:point} is at least
  &\quad +(c-3c^2/8)D_*+(c^2/4)T^2+(c-c^2/2)jT\\
  &\quad -(cd+c^2/8)S-c^2 j^2/2-c^2 d^2 r_0 b .
 \end{align*}
-Use $t_0=3/5$. Since $\tr(P^2 H)\ge-\sqrt{t_0^2-B}
-\ge-t_0+B/(2t_0)$ and $B=D_*+2jT+j^2$, set $k=w/(2t_0)$
-and replace $D_*$ by $T^2$ in the resulting positive coefficient.
-Minimizing the quadratic in $T$ gives the lower bound
-\[
- \tfrac12-wt_0-c(1/2-d(1-r_0))h
-                  -\mu_* j^2-\nu_* S-c^2 d^2 r_0 b ,
-\]
-where
-\[
- \mu_*=\frac{c^2}2-k+
-   \frac{(c-c^2/2+2k)^2}{4(c-c^2/8+k)},\qquad
- \nu_*=cd+c^2/8.
-\]
-With $z=\max(\mu_*,\nu_*)+c^2d^2r_0$ and
-$b=j^2+S\le t_0^2-h^2$, it is enough to check
+Put $x=\tr(P^2H)$. Then $x^2+D_*+2jT+j^2\le 9/25$ and
+$h^2+j^2+S\le9/25$ by $H^2+J^2\le (9/25)I$ and Cauchy--Schwarz.
+The expression above at $r_0=0$ has the following expansion.
+\begin{align*}
+ &\frac{1125179}{43335000}
+   +\frac{10}{27}(x+3/5)^2
+   +\frac{10}{27}(9/25-x^2-D_*-2jT-j^2)\\
+ &\qquad+\frac{55}{54}(D_*-T^2)
+   +\frac{215}{162}(T+20j/43)^2+\frac{227}{232200}j^2\\
+ &\qquad+\frac{107}{200}(h-160/963)^2
+   +\frac{47}{16200}S+\frac{107}{200}(9/25-h^2-j^2-S).
+\end{align*}
+Every term after the constant
+is nonnegative. For nonzero $r_0$ the correction is
+$r_0(c x-cd h-c^2 d^2 b)$, at least
+$-(5314/5625)r_0$ by $x\ge-3/5$, $h\le3/5$ and $b\le9/25$.
+For $N\ge32$ we therefore have
 \begin{equation}\label{eq:curvcheck}
-    \tfrac12-wt_0-z t_0^2-
-        \frac{c^2(1/2-d(1-r_0))^2}{4z}\ \ge\ \frac1{40}.
+ \frac{1125179}{43335000}-\frac{5314}{5625 N^2}
+                         \ \ge\ \frac1{40}.
 \end{equation}
-Indeed $w\le0.4446$, $0.3703\le k\le0.3705$,
-$0.532\le z\le0.535$ and $0<c(1/2-d(1-r_0))\le0.178$
-by direct substitution of $0\le r_0\le10^{-4}$. Thus the left
-side is at least $0.5-0.4446(0.6)-0.535(0.36)-0.178^2/(4\cdot0.532)
->0.025$.
 Consequently \eqref{eq:boch} is at least
 $(N/40)\int|\nabla g|^2d\mu$. Apply this to the first nonconstant
 eigenfunction of $-\mathcal L$ on the compact connected manifold
@@ -958,6 +954,18 @@ in the iteration are nondecreasing in the bounds fed into them.
 Thus induction from the trivial bounds proves that every entry is
 a valid upper bound, independent of any convergence or choice of
 fixed point. The first entry proves \eqref{eq:L1}.
+
+\paragraph{Scope of kernel checks.}
+The companion \texttt{SlabCertificate.lean} checks the exact
+square identity and its implication \eqref{eq:curvcheck} for all
+admissible scalar data, as well as the affine majorant used in
+the two-letter mean estimate. It also checks the terminal bound
+of a slightly coarser integer iteration. There the scaled
+coefficient $10^8d_k=5000+k/16$ is rounded up to $5001$
+for all the orders used, each $\epsilon,\epsilon',P_k$ is rounded
+up, and 35 sweeps suffice for the two gradient tests and the
+inequality $10^8 l_1<160000000$. The integration by parts and
+the analytic derivation of the recurrences are paper proofs.
 
 \begin{corollary}\label{cor:linear}
 Write $\mu_A(dU)\propto e^{\re\tr(UA)}\,dU$ on $\G$.
