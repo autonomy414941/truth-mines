@@ -24,6 +24,14 @@ Ch. XXII; Apostol Ch. 4), together with a prime-interval $\theta$-difference ide
   with `15500 ≤ Q`.
 - `sum_primes_Ioc_eq_theta_sub`: sum of `log p` over primes in `(a, b]` equals
   `Chebyshev.theta b - Chebyshev.theta a`.
+
+## Attribution
+
+This is an independent MIT-licensed formalization following P. L. Chebyshev (1852),
+Hardy & Wright Ch. XXII, and Apostol Ch. 4. It preserves the public theorem interface
+originally introduced from `https://github.com/google-deepmind/formal-papers`
+(`PaperLib/NumberTheory/PrimeCounting/ChebyshevEffective.lean`, commit `6fbdced1be`,
+The PaperLib contributors).
 -/
 
 public section
