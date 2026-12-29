@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity

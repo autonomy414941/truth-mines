@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 
 /-!
 # Transcendence of the Birch–Swinnerton-Dyer Regulator and Néron–Tate Height for Multiplicative Reduction
@@ -36,6 +37,8 @@ Springer (2001), 771–808) and C. Bertolin, Y. André, and M. Waldschmidt (*J. 
 noncomputable section
 
 open WeierstrassCurve WeierstrassCurve.Affine Matrix
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic (shortDen not_isOfFinAddOrder_of_two_dvd_shortDen)
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 

@@ -2,6 +2,7 @@ module
 
 import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization

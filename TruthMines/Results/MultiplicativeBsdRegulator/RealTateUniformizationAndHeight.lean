@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 
 /-!
 # Bad-Prime Formal-Group Multiples
@@ -14,6 +15,8 @@ noncomputable section
 
 open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix
 open scoped Real Topology Matrix
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic (shortDen short_point_den_structure)
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 

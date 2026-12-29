@@ -232,7 +232,7 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
      to $E : y^2 = x^3 + A x + B$ ($A, B \in \mathbb Z$) and scaling by a common positive integer
      $2 M$ so that all primes $q' \mid 2(4 A^3 + 27 B^2)$ divide the denominator $d(S)$ of every
      doubled generator $S = Q_i$ and pairwise sum $S = Q_i + Q_j$,
-     [`shortDen_two_nsmul_eq_of_bad_primes_dvd`](CanonicalHeightFoundations.lean) and the real-`q`
+     [`shortDen_two_nsmul_eq_of_bad_primes_dvd`](../../Core/NumberTheory/EllipticArithmetic/ShortRationalDenominators.lean) and the real-`q`
      Jacobi theta uniformization (`τ ∈ ℍ` on $\operatorname{Re} \tau \in \{0, 1/2\}$, $\omega_1 > 0$)
      eliminate all local cancellation.
    * *Punctured lattice-quotient covering, path-connected lifts, and residue winding:* On the

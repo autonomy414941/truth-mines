@@ -379,6 +379,15 @@ bad reduction, no finiteness of the whole Tate–Shafarevich group, and no
 identification of the descent image of `MordellWeil/SplitModel.lean` with the
 Core 2-Selmer group is claimed.
 
+## Rational short-Weierstrass denominators
+
+[ShortRationalDenominators.lean](ShortRationalDenominators.lean) shares the canonical
+denominator of a rational point on an integral short Weierstrass curve: the reduced
+x- and y-coordinate denominators are its square and cube, respectively. It provides
+the exact doubling arithmetic, including growth of an even denominator and the
+resulting non-torsion criterion. The existing regulator packages use these
+declarations directly.
+
 ## Odd-order Vélu coordinate identities
 
 [ShortAffineCoordinates.lean](ShortAffineCoordinates.lean) supplies the x- and y-projections of

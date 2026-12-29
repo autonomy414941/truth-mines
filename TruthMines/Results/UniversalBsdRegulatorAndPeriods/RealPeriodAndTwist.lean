@@ -4,7 +4,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSig
 
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.Statement.Defs
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
-public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PeriodScaling
 
@@ -41,7 +41,6 @@ open Filter Topology MeasureTheory WeierstrassCurve WeierstrassCurve.Affine Comp
 open UpperHalfPlane hiding I
 open ModularForm EisensteinSeries SlashInvariantForm SlashInvariantFormClass
 open scoped Real Topology Matrix ModularGroup MatrixGroups ModularForm
-open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
