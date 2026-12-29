@@ -17970,8 +17970,8 @@ def _load_frontier_foils3():
     import importlib.util
     import pathlib
     try:
-        from ym_redteam_frontier_foils3 import run_frontier_foils_87 as _f87
-        return _f87
+        from ym_redteam_frontier_foils3 import run_frontier_foils_87 as _f87, run_frontier_foils_88 as _f88
+        return _f87, _f88
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils3.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils3", p)
@@ -17979,10 +17979,10 @@ def _load_frontier_foils3():
             raise ImportError("Unable to load ym_redteam_frontier_foils3.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_87
+        return mod.run_frontier_foils_87, mod.run_frontier_foils_88
 
 
-run_frontier_foils_87 = _load_frontier_foils3()
+run_frontier_foils_87, run_frontier_foils_88 = _load_frontier_foils3()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19534,8 +19534,21 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 87 suite assertion failed")
 
+    foil88 = run_frontier_foils_88()
+    if not (
+        foil88["rt412_signed_replica_x_and_bounded_m_foil"]["sharp_endpoint_ratio"] == 32
+        and foil88["rt413_cubic_maxwell_stencil_obstruction_xxxiii"]["site"]["mixed_cost"] == "-2/3"
+        and foil88["rt414_moving_midpoint_and_adjacent_star_xxxiv"]["exact_rational_site_amplitudes"] == ["13/15", "97/75"]
+        and foil88["rt415_broad_probes_iv_exponents_and_entropy"]["b_over_log_b_power"] == "28/5"
+        and foil88["rt416_sec74_helical_budget_nonsep_torus_and_55plaq_twocolor_foil"]["foil_55plaq_twocolor_cond_corr_36"] == "-531441/281476198"
+        and foil88["rt417_sec74_branched_odd_theta_books"]["theta21_cumulant_coeffs_h1_h2_h3"] == [-144, 80, 0]
+        and foil88["rt418_sec74_zero_float_653_leaves_and_4doubling_staticfree"]["cover_leaves_275_4_and_4_8"] == [612, 41]
+        and foil88["rt419_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 88 suite assertion failed")
+
     return {
-        "status": "ALL_87_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_88_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19624,12 +19637,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil85_thm10_pure_periodic_continuum_reduction_sec70_two_torus_os_gronwall_q4_curvature_2pow4_cell2d_and_xix_audit": foil85,
         "foil86_thm10_prime_near_replication_viii_ix_radial_gram_xxiv_subcell_1ab_xxv_sharp_schur_sec71_72_and_rf_audit": foil86,
         "foil87_stationary_star_xxvii_to_xxxii_leading_wedge_sec73_harmonic_wick_12plaq_vortex_helical_sw_and_staticfree_audit": foil87,
+        "foil88_signed_replica_x_xxxiii_xxxiv_moving_midpoint_broad_iv_sec74_helical_5019x_55plaq_twocolor_theta_and_653leaf_audit": foil88,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil87-only" in sys.argv[1:]:
+    if "--foil88-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_88_VERIFIED", "foil88": run_frontier_foils_88()}, indent=2))
+    elif "--foil87-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_87_VERIFIED", "foil87": run_frontier_foils_87()}, indent=2))
     elif "--foil86-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_86_VERIFIED", "foil86": run_frontier_foils_86()}, indent=2))

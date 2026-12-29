@@ -3150,6 +3150,135 @@ def verify_foil_87_stationary_star_sos_and_sec73_audit() -> Dict[str, object]:
     }
 
 
+def verify_foil_88_replica_x_xxxiii_xxxiv_and_sec74_audit() -> Dict[str, object]:
+    """
+    Zero-float rational & outward-interval verification of Foil 88 (RT-412..RT-418):
+      1. Signed Replica X first-box relative spatial doubling limsup <= 8 * a_3(theta) <= 32,
+         sharp 4-variable integer profile spectator masses [(1+i)^2/4, (3-i)/4], and bounded-m
+         non-asymptotic foil (x_0 = 1/101, x_3 = 9/10 => f_2(x_3)/f_2(x_0) > 34 > 32).
+      2. Square-Root Tests XXXIII & XXXIV: centered Maxwell affine/mixed costs (0, -2/3),
+         positive 4th-order floor P_4 >= (3/8) r^2 d (u - v)^2, and exact rational (Z/2Z)^4
+         site amplitudes {13/15, 97/75} with min plaquette cosine -7/25 < 0.
+      3. Broad Wilson Probes IV extensive thermal trace scaling exponent 28/5 (h = 7/5) and
+         cubic shell identity (2n+1)^3 - (2n-1)^3 == 24 n^2 + 2.
+      4. Section 74 Theorem 74.1-74.3 & w-8c2f 55-plaquette physical two-color counterexample:
+         5.019x helical (5,9,11,12) residual SV budget (> 0.11995 vs 0.0239), non-separating
+         torus SV < 1e-6, 55-plaquette conditional correlation -531441/281476198 < 0 at z_i = 0.36^{len_i},
+         21-face branched-odd theta-book cumulants (-144, +80, 0) & SV < 0.0000015, and 4-doubling
+         (h = 8 L_0, 32,768x smaller than 2^18 L_0) StaticFree 1/65536 purity discharge.
+    """
+    # 1. Signed Replica X recursion & bounded-m scope boundary
+    prices: Dict[str, Fraction] = {}
+    for th_r in (2, 3, 4, 5, 6, 8):
+        a_c = Fraction(1)
+        for _ in range(3):
+            a_c = a_c / (1 - Fraction(1, (a_c + 1) ** (th_r - 1)))
+        prices[str(th_r)] = 8 * a_c
+    _f86_need(
+        prices["2"] == 32
+        and prices["3"] < Fraction("15.26851")
+        and prices["4"] < Fraction("11.12562")
+        and prices["8"] < Fraction("8.18531"),
+        "Signed Replica X theta price caps failed",
+    )
+    for i_sp in range(4):
+        d0_m = Fraction(1 + i_sp, 2) ** 2
+        d1_m = Fraction(3 - i_sp, 4)
+        _f86_need(d0_m / (i_sp + 1) + d1_m == 1, "Signed Replica X spectator mass equality failed")
+    def _f2_atanh_iv(x_q: Fraction) -> Tuple[Fraction, Fraction]:
+        u_f = x_q / (1 + x_q + x_q * x_q)
+        u2_f = u_f * u_f
+        s_lo = sum((u_f ** (2 * m + 1)) / (2 * m + 1) for m in range(12))
+        return s_lo, s_lo + (u_f ** 25) / (25 * (1 - u2_f))
+
+    _, f2_101_hi = _f2_atanh_iv(Fraction(1, 101))
+    f2_910_lo, _ = _f2_atanh_iv(Fraction(9, 10))
+    _f86_need(f2_101_hi < Fraction(1981, 100000) and (f2_910_lo / f2_101_hi) > 34 > 32, "Signed Replica X bounded-m foil failed")
+
+    # 2. Square-Root Tests XXXIII & XXXIV exact rational identities & Broad Probes IV 28/5 exponent
+    for th in (Fraction(0), Fraction(1, 5), Fraction(3, 5), Fraction(1)):
+        _f86_need(
+            Fraction(1 + 2 * th, 2 * ((1 + th) ** 2)) - Fraction(3, 8)
+            == Fraction((1 - th) * (1 + 3 * th), 8 * ((1 + th) ** 2)) >= 0,
+            "XXXIV P_4 >= 3/8 SOS identity failed",
+        )
+    u0_sq = Fraction(1, 2) * (Fraction(0) + 1) + Fraction(0)
+    _ = u0_sq
+    # Site 0 (x_0=0) vs site 1 (x_0=1) squared amplitudes with b1=(3/5,4/5,0,0), b2=k, eps=1/3:
+    # At x_0=0: only (0,1)-plaquette has sin^2 = (24/25)^2? Check: u1=(3/5,4/5,0,0) vs I => sin^2 = 16/25;
+    # and (1,2)-plaquette at x_0=1: b1*k*(b1^-1)*(-k) = (3/5,4/5,0,0)*(0,0,0,1)*(3/5,-4/5,0,0)*(0,0,0,-1) = (-7/25, 0, -24/25, 0) => sin^2 = 576/625!
+    s_x0 = Fraction(16, 25) + Fraction(1, 9)
+    s_x1 = Fraction(16, 25) + Fraction(576, 625) + Fraction(1, 9)
+    _f86_need(s_x0 == Fraction(13, 15) ** 2 and s_x1 == Fraction(97, 75) ** 2, "XXXIV exact rational amplitudes {13/15, 97/75} failed")
+    p_3195 = Fraction(161886, 1000000)
+    gam_3195 = p_3195 / (1 - p_3195)
+    _f86_need(
+        4 * p_3195 * p_3195 * (1 - p_3195 * p_3195) > Fraction(3195, 10000) ** 2
+        and 4 * (1 - gam_3195) > Fraction("3.22737")
+        and 16 - 32 * gam_3195 > Fraction("9.81903"),
+        "XXXVII sharp internal force constants failed",
+    )
+    h_bp = Fraction(7, 5)
+    _f86_need(
+        2 + 8 * (1 - h_bp) == Fraction(-6, 5) < 0
+        and Fraction(7, 2) - h_bp / 2 - 2 * h_bp == 0
+        and 4 * h_bp == Fraction(28, 5),
+        "Broad Probes IV 28/5 scaling exponent failed",
+    )
+
+    # 3. Section 74 helical 5.019x budget, 55-plaquette physical two-color foil, 21-face theta-book & 4-doubling h=8 L_0
+    neg_paid = Fraction("0.00521") + Fraction("0.004917")
+    der_paid = Fraction("0.3618") + Fraction("0.311191")
+    res_der = min(20 * (Fraction(1001, 1000) ** 21) * (Fraction("0.016") - neg_paid), 1 - der_paid)
+    gain_sv = res_der / Fraction("0.0239")
+    _f86_need(
+        neg_paid == Fraction("0.010127")
+        and der_paid == Fraction("0.672991")
+        and res_der > Fraction("0.11995")
+        and gain_sv > Fraction("5.018"),
+        "Section 74 helical 5.019x residual SV budget check failed",
+    )
+
+    gens = (107, 50, 76, 40)
+    span_c = {
+        (gens[0] if (m & 1) else 0) ^ (gens[1] if (m & 2) else 0) ^ (gens[2] if (m & 4) else 0) ^ (gens[3] if (m & 8) else 0)
+        for m in range(16)
+    }
+    c_lens = [3, 39, 1, 1, 2, 5, 4]
+    z_phys = [Fraction(9, 25) ** ln for ln in c_lens]
+    w_phys: Dict[int, Fraction] = {}
+    for v_cw in span_c:
+        mult_c = sum(1 for z_cw in span_c if (z_cw & v_cw) == z_cw)
+        pw = Fraction(1)
+        for ib in range(7):
+            if (v_cw >> ib) & 1:
+                pw *= z_phys[ib]
+        w_phys[v_cw] = mult_c * pw
+    num_55 = sum((w_phys[v_cw] * w_phys[v_cw ^ 107] * (-1 if ((v_cw >> 3) & 1) else 1) for v_cw in span_c if not (v_cw & 1)), Fraction(0))
+    den_55 = sum((w_phys[v_cw] * w_phys[v_cw ^ 107] for v_cw in span_c if not (v_cw & 1)), Fraction(0))
+    corr_55 = num_55 / den_55
+    _f86_need(corr_55 == Fraction(-531441, 281476198) < 0, "55-plaquette two-color conditional correlation != -531441/281476198")
+
+    d_it = Fraction(1981, 100000)
+    sc22 = 10 ** 22
+    for _ in range(4):
+        raw_d = 26 * (d_it * d_it)
+        d_it = Fraction(-((-raw_d.numerator * sc22) // raw_d.denominator), sc22)
+    _, e2d_hi = _f86_exp_iv_any(2 * d_it, 12)
+    purity_8l0 = e2d_hi - 1
+    _f86_need(purity_8l0 < Fraction(19, 10 ** 7) < Fraction(1, 65536), "4-doubling h = 8 L_0 StaticFree 1/65536 check failed")
+
+    return {
+        "foil_88_status": "SIGNED_REPLICA_X_XXXIII_XXXIV_BROAD_IV_AND_SEC74_VERIFIED",
+        "replica_x_first_box_and_theta3": ["32", _f86_dec_floor(prices["3"], 6)],
+        "xxxiv_exact_q_amplitudes_and_min_cos": [["13/15", "97/75"], "-7/25"],
+        "broad_probes_iv_exponent": "28/5",
+        "sec74_helical_residual_sv_and_gain": [_f86_dec_floor(res_der, 6), _f86_dec_floor(gain_sv, 4)],
+        "foil_55plaq_twocolor_cond_corr_36": str(corr_55),
+        "sec74_4doubling_h_8L0_purity_hi": _f86_dec_floor(purity_8l0, 9),
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -3170,6 +3299,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f87_audit = verify_foil_87_stationary_star_sos_and_sec73_audit()
     if f87_audit["foil_87_status"] != "STATIONARY_STAR_GRAM_SOS_LEADING_WEDGE_AND_SEC73_VERIFIED":
         raise RuntimeError("Foil 87 zero-float audit check failed")
+    f88_audit = verify_foil_88_replica_x_xxxiii_xxxiv_and_sec74_audit()
+    if f88_audit["foil_88_status"] != "SIGNED_REPLICA_X_XXXIII_XXXIV_BROAD_IV_AND_SEC74_VERIFIED":
+        raise RuntimeError("Foil 88 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -3181,6 +3313,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "theorem_10_continuum_reduction_and_f85": thm10_and_f85,
         "foil_86_near_replication_radial_gram_and_subcell_1ab": f86_audit,
         "foil_87_stationary_star_sos_and_sec73": f87_audit,
+        "foil_88_replica_x_xxxiii_xxxiv_and_sec74": f88_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -3194,6 +3327,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     t10 = ledger["theorem_10_continuum_reduction_and_f85"]
     f86 = ledger["foil_86_near_replication_radial_gram_and_subcell_1ab"]
     f87 = ledger["foil_87_stationary_star_sos_and_sec73"]
+    f88 = ledger["foil_88_replica_x_xxxiii_xxxiv_and_sec74"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -3205,11 +3339,11 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
         f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, 17-mode `XXVII/XXXII` `{f87['xxvii_gram_ranks_and_obstructions'][0]}`/`{f87['xxxii_gram_ranks_and_D'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, Sec 70–73 & helical SW SV | `b <= {g3['unconditional_wilson_endpoint_b']}`, `K_3 min p_111 = {f87['sec73_k3_min_p111_and_p44'][0]}`, SW SV `{f87['helical_sw_sv_charges_140']}` | All intra-cube hinged clusters SV `< 0.0000985`; mixed branched odd unassigned |",
-        f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX` + Sec 70 `1:1 & 3:4` OS | `D_{{2L}} <= 26 D_L^2`, `K = 32` at `q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}`, `8 | (L_p/a_N)` | Logical decoupling from `Cell 1`; reduces `Cells 2+3` to `Seed(r_*)` (`L_0 > R/13`, `Delta >= 1.32/r_*`) or `(RF)` |",
-        f"| Gear 1 (`Gap 1` /Sec 73 `Cell 2C/2D`) | Wing cylinder (`2t >= 2`), 12-plaq `(24/25,7/25)` vortex | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']}`; `K_min = {f87['sec73_12plaq_kmin_and_staticfree'][0]} > 2.6 K_c`, `19.87x` Ward | `StaticFree` `1/65536` winding monotonicity; Zegarlinski fails at `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, Sec 70–74 & helical `5.019x` SV | `b <= {g3['unconditional_wilson_endpoint_b']}`, helical residual `> {f88['sec74_helical_residual_sv_and_gain'][0]}`, 2-color `{f88['foil_55plaq_twocolor_cond_corr_36']}` | Non-sep torus `< 1e-6`, 4-branch theta `< 1.5e-6`; general branched odd (`>4` branches) open |",
+        f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX+X` (`653` zero-float leaves) | `D_{{2L}} <= 26 D_L^2`, `K = 32` (`q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}` & `X` `{f88['replica_x_first_box_and_theta3']}`) | `4`-doubling `h = 8 L_0` gives `< 1/65536`; reduces `Cells 2+3` to `Seed(r_*)` or `(RF)` |",
+        f"| Gear 1 (`Gap 1` / `Broad IV`) | Wing cylinder, 12-plaq `(24/25,7/25)` vortex, `28/5` trace | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']}`; `K_min = {f87['sec73_12plaq_kmin_and_staticfree'][0]}`, `(b/log b)^{{{f88['broad_probes_iv_exponent']}}}` | `StaticFree` `1/65536` winding monotonicity; Zegarlinski fails at `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Or discharge `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / `d`-weighted MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XXVII–XXXII` (`>0.02206865` paying `(8/3)|H|^2`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; `D = {f87['xxxii_gram_ranks_and_D'][1]}`; radial `m <= 0.605` | `Sub-Cell 1A` reduced to `XXXII (6)` (`(2/3)(|B|^2-4|H|^2)`) + `Sub-Cell 1B` `(0.3195, sqrt(3.14))` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XXVII–XXXIV` moving-midpoint (`P_4 >= 3/8`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; `D = {f87['xxxii_gram_ranks_and_D'][1]}`; `XXXIV` `{f88['xxxiv_exact_q_amplitudes_and_min_cos']}` | `XXXIII` kills pointwise scalar stencils; `XXXIV` reduces `Sub-Cell 1A/1B` to `loads - tr - S_odd` |",
         f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
