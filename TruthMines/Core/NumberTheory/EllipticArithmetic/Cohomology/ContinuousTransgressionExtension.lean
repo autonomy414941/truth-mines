@@ -63,6 +63,7 @@ def conjugationDefect (z : N → A) (g : G) (n : N) : A :=
 
 include hA hN
 
+omit [T2Space G] [ZeroDimensionalSpace G] in
 private theorem defect_locallyConstant (z : N → A)
     (hz : IsLocallyConstant z) :
     IsLocallyConstant (fun g => conjugationDefect N A z g) := by
@@ -70,7 +71,6 @@ private theorem defect_locallyConstant (z : N → A)
   let t : G × N → N := fun p => conjGroupHom N p.1 p.2
   have ht : Continuous t := by
     apply continuous_induced_rng.2
-    change Continuous ((Subtype.val : N → G) ∘ t)
     rw [show ((Subtype.val : N → G) ∘ t) =
       (fun p : G × N => p.1⁻¹*p.2.val*p.1) from
       funext fun p => conjGroupHom_coe N p.1 p.2]
@@ -88,6 +88,7 @@ private theorem defect_locallyConstant (z : N → A)
   exact hu.sub (hz.comp_continuous continuous_snd)
 
 
+omit [T2Space G] [ZeroDimensionalSpace G] in
 /-- The orbit maps of the ordinary conjugation action on native H¹
 are locally constant. In conjunction with quotient-coset invariance,
 this proves continuity for the quotient action. -/
@@ -123,6 +124,7 @@ theorem nativeConjMap_locallyConstant
     _ = (A.ρ g (z (conjGroupHom N g n))-z n)+z n := (sub_add_cancel _ _).symm
     _ = _ := by rw [hh,sub_add_cancel]
 
+omit [T2Space G] [ZeroDimensionalSpace G] in
 /-- In particular, each orbit map descends to a locally constant
 function on the genuine quotient topology. -/
 theorem exists_nativeConjMap_quotientOrbit
@@ -138,6 +140,7 @@ theorem exists_nativeConjMap_quotientOrbit
   intro S
   exact (QuotientGroup.isQuotientMap_mk N).isOpen_preimage.1 (h S)
 
+omit [T2Space G] [ZeroDimensionalSpace G] in
 private theorem defect_witness_locallyConstant (z : N → A)
     (hz : IsLocallyConstant z)
     (hfix : ∀ g : G, ∃ a : A, ∀ n : N,
@@ -165,7 +168,7 @@ private theorem defect_witness_locallyConstant (z : N → A)
     IsLocallyConstant.desc _ Subtype.val hf Subtype.val_injective
   refine ⟨b,hu.comp b₀,?_,fun g n => hb₀ (u g) n⟩
   change b₀ (u 1) = 0
-  apply if_pos
+  apply ite_eq_left
   intro n
   change A.ρ (1:G) (z (conjGroupHom N 1 n)) - z n = 0
   rw [conjGroupHom_one,map_one,Module.End.one_apply,sub_self]
@@ -293,7 +296,7 @@ theorem mixed_residual_native (y : G → A)
       (∀ g h k, (A.quotientToInvariants N).ρ g (d (h,k)) -
         d (g*h,k) + d (g,h*k) - d (g,h) = 0) := by
   classical
-  letI : DistribMulAction G A := DistribMulAction.compHom A A.ρ
+  let _ : DistribMulAction G A := DistribMulAction.compHom A A.ρ
   let c := CochainDescent.delta y
   have hc := CochainDescent.delta_isCocycle (G := G) (A := A) y
   have hLc : IsLocallyConstant c := by

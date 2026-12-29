@@ -109,6 +109,7 @@ abbrev representsNativeH1 (x : nativeRestrictionInvariants A N)
   H1π _ z =
     (discreteH1Comparison _ (restricted_orbit_locallyConstant A N hA) x.val).val
 
+omit [CompactSpace G] [T2Space G] [ZeroDimensionalSpace G] hN in
 private theorem representative_has_defect (x : nativeRestrictionInvariants A N)
     (z : cocycles₁ (Rep.res N.subtype A)) (hc : representsNativeH1 N A hA x z)
     (g : G) :
@@ -182,7 +183,7 @@ primitive when their restrictions represent the same H¹ class. -/
 private theorem residual_difference_primitive
     (z z' : cocycles₁ (Rep.res N.subtype A))
     (y y' : G → A) (hy : IsLocallyConstant y) (hy' : IsLocallyConstant y')
-    (hyN : ∀ n : N, y n.val = z n) (hyN' : ∀ n : N, y' n.val = z' n)
+    (_hyN : ∀ n : N, y n.val = z n) (_hyN' : ∀ n : N, y' n.val = z' n)
     (hyL : ∀ (n : N) g, y (n.val*g) = A.ρ n.val (y g) + z n)
     (hyL' : ∀ (n : N) g, y' (n.val*g) = A.ρ n.val (y' g) + z' n)
     (hyR : ∀ g (n : N), y (g*n.val) = A.ρ g (z n) + y g)
@@ -401,6 +402,7 @@ def witnessAdd {x x' : nativeRestrictionInvariants A N}
         b.d (g*h,k)+b.d (g,h*k)-b.d (g,h)) := by abel
       _ = 0 := by rw [a.cocycle,b.cocycle,add_zero]
 
+omit [T2Space G] [ZeroDimensionalSpace G] hN in
 theorem witnessClass_zero :
     witnessClass N A hA (witnessZero N A hA) = 0 := by
   unfold witnessClass
@@ -408,6 +410,7 @@ theorem witnessClass_zero :
     (IsLocallyConstant.const _)
   intro g h; simp [witnessZero]
 
+omit [T2Space G] [ZeroDimensionalSpace G] hN in
 theorem witnessClass_add {x x' : nativeRestrictionInvariants A N}
     (a : TransgressionWitness N A hA x) (b : TransgressionWitness N A hA x') :
     witnessClass N A hA (witnessAdd N A hA a b) =
@@ -567,6 +570,7 @@ def nativeInflationTwo :
   _root_.ContinuousCohomology.map ⟨QuotientGroup.mk' N,QuotientGroup.continuous_mk⟩
     (discreteTopHom ((quotientInvariantsAdjunction (k := ℤ) N).counit.app A)) 2
 
+omit [T2Space G] [ZeroDimensionalSpace G] hN in
 set_option maxHeartbeats 500000 in
 private theorem nativeInflationTwo_representation
     (r : G ⧸ N → G ⧸ N → A.quotientToInvariants N)

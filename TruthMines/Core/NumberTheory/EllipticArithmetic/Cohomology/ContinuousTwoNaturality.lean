@@ -79,7 +79,7 @@ theorem nativeTwoClass_map
     rw [resolutionEval_map,P.choose_spec.2,Q.choose_spec.2]
     dsimp [barTwo]
     rw [he]
-    simp only [Function.comp_apply,map_mul,map_inv]
+    simp only [map_mul,map_inv]
     change f.hom (A.ρ (φ (v 0)) (r ((φ (v 0))⁻¹*φ (v 1)) ((φ (v 1))⁻¹*φ (v 2)))) =
       B.ρ (v 0) (f.hom (r ((φ (v 0))⁻¹*φ (v 1)) ((φ (v 1))⁻¹*φ (v 2))))
     exact Rep.hom_comm_apply f (v 0) _
