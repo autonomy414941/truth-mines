@@ -38,10 +38,12 @@ theorem measurePreserving_linkCenterFlip (e : Link4D L) :
     (f:=fun f u => (if f=e then su2NegOne else 1)*u)
       (fun f => measurePreserving_mul_left _ _)
 
+omit [∀ i,NeZero (L i)] in
 private theorem linkCenterFlip_val (e f : Link4D L) (U : GaugeConfig 2 L) :
     (linkCenterFlip e U f).val = if f=e then -(U f).val else (U f).val := by
   by_cases h : f=e <;> simp [linkCenterFlip,h,su2NegOne]
 
+omit [∀ i,NeZero (L i)] in
 private theorem linkCenterFlip_inv_val (e f : Link4D L) (U : GaugeConfig 2 L) :
     ((linkCenterFlip e U f)⁻¹).val = if f=e then -((U f)⁻¹).val else ((U f)⁻¹).val := by
   have hi (g : SUN 2) : (g⁻¹).val = g.valᴴ := by
@@ -50,6 +52,7 @@ private theorem linkCenterFlip_inv_val (e f : Link4D L) (U : GaugeConfig 2 L) :
   rw [hi,linkCenterFlip_val]
   by_cases h : f=e <;> simp [h,hi]
 
+omit [∀ i,NeZero (L i)] in
 private theorem mem_plaquette_four_links (p : Plaquette4D L) (e : Link4D L) :
     e ∈ univ.image (plaquetteEdge p) ↔
       plaquetteEdge p 0=e ∨ plaquetteEdge p 1=e ∨ plaquetteEdge p 2=e ∨ plaquetteEdge p 3=e := by
@@ -96,7 +99,7 @@ private theorem centerFlip_plaquette_val (hL : ∀ i,4≤L i) (e : Link4D L)
     | exact (hn12 (h1.trans h2.symm)).elim
     | exact (hn13 (h1.trans h3.symm)).elim
     | exact (hn23 (h2.trans h3.symm)).elim
-    | simp only [h0,h1,h2,h3,true_or,false_or,or_false,ite_true,ite_false,neg_mul,mul_neg]
+    | simp [h0,h1,h2,h3]
 
 /-- The native fundamental character term has the correct center sign
 under the single-link flip, not an assumed parity rule. -/
@@ -107,7 +110,7 @@ theorem fundamentalCharacterFactor_centerFlip (hL : ∀ i,4≤L i) (β : ℝ) (e
         fundamentalCharacterFactor β (groupPlaquetteHolonomy U p) := by
   rw [fundamentalCharacterFactor_apply,fundamentalCharacterFactor_apply,
     centerFlip_plaquette_val hL e U p]
-  split_ifs <;> simp [mul_neg]
+  split_ifs <;> simp
 
 private theorem fundamentalProduct_centerFlip (hL : ∀ i,4≤L i) (β : ℝ)
     (e : Link4D L) (U : GaugeConfig 2 L) (B : Finset (Plaquette4D L)) :
@@ -143,6 +146,7 @@ theorem odd_link_fundamental_moment_zero (hL : ∀ i,4≤L i) (β : ℝ)
     linear_combination -hmatch
   exact (mul_eq_zero.mp hz).resolve_left (by norm_num)
 
+omit [∀ i,NeZero (L i)] in
 private theorem partition_sum_edgeMultiplicity (A : Finset (Plaquette4D L))
     (P : Finpartition A) (e : Link4D L) :
     (∑ B ∈ P.parts,edgeMultiplicity B e)=edgeMultiplicity A e := by
