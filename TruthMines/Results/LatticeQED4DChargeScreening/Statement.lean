@@ -6,12 +6,15 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
 
 /-!
-# Volume-Uniform Strong-Bare-Charge Photon Decoupling and Charge-Screening Asymptotics in 4D Wilson-Fermion Lattice QED
+# Volume-Uniform Strong-Bare-Charge Photon Decoupling and Static Screening Asymptotics in 4D Wilson-Fermion Lattice QED
 
 Formal statements for four-dimensional non-compact Wilson-fermion lattice Quantum Electrodynamics
-on periodic four-tori `Λ = ∏_{μ=0}^3 (ℤ / L_μ ℤ)`, advancing Martin Lüscher,
+in the convergent heavy-fermion hopping regime (`0 < κ ≤ κ₀ < 1 / 8`) on periodic four-tori
+`Λ = ∏_{μ=0}^3 (ℤ / L_μ ℤ)`, advancing Martin Lüscher,
 *Charge screening and an upper bound on the renormalized charge in lattice QED*,
-Nucl. Phys. B **341** (1990), 341–357 (`DESY 90-005`), and Open Quantum Problems `OQP QF3`:
+Nucl. Phys. B **341** (1990), 341–357 (`DESY 90-005`, Sections 3 and 4.3, Eqs. (2.21)–(2.22),
+(3.12), and (4.8)), and Stephen W. de Souza and Richard D. Kenway,
+*Non-compact lattice QED at large fermion mass*, Nucl. Phys. B **354** (1991), 39–56:
 
 1. `Claim.volume_uniform_strong_bare_charge_decoupling`: For every Dirac flavor count `Nf ≥ 1`,
    there exists a non-perturbative convergent hopping threshold `0 < κ₀ < 1 / 8` such that for
@@ -21,23 +24,22 @@ Nucl. Phys. B **341** (1990), 341–357 (`DESY 90-005`), and Open Quantum Proble
    gauge-fixing parameter `ξ₀ > 0`:
    - every plaquette field-strength two-point function `<F_{μν}(x) F_{αβ}(y)>` differs from its
      free 4D Maxwell value by at most `C * exp(-e₀² / 32)` **uniformly in the torus periods `L`
-     and spacetime points `x, y`** (establishing Lüscher 1990 §4.3 Eq. (4.8) non-perturbatively in
-     the thermodynamic limit `L → ∞` taken before `e₀ → +∞`);
-   - for every non-zero spatial lattice momentum `k`, the static electric-flux charge
-     renormalization factor satisfies `|chargeRenormZ3 L Nf κ e₀ ξ₀ k - 1| ≤ C * exp(-e₀² / 32)`
-     uniformly in `L` and `k`, forcing the running effective squared charge `e_eff² = e₀² Z_3` to
-     diverge as `e₀ → +∞` uniformly in torus volume and spatial momentum.
+     and spacetime points `x, y`** (constraining every thermodynamic accumulation point as
+     `L → ∞` before `e₀ → +∞`, cf. Lüscher 1990 §4.3 Eq. (4.8));
+   - for every non-zero spatial lattice momentum `k`, the finite-volume static electric-flux
+     response satisfies `|chargeRenormZ3 L Nf κ e₀ ξ₀ k - 1| ≤ C * exp(-e₀² / 32)` uniformly in
+     `L` and `k`.
 2. `Claim.volume_and_momentum_uniform_charge_screening_asymptotics`: For every `Nf ≥ 1` and every
    bare electric charge `e₀ > 0`, there exist volume- and momentum-independent constants
    `0 < κ_star < 1 / 8` and `C₂ > 0` such that across **all** isotropic hypercubic 4D periodic
    tori `L = (ℓ, ℓ, ℓ, ℓ)` (`ℓ ≥ 6`), every `0 < κ ≤ κ_star`, every `ξ₀ > 0`, and every non-zero
    spatial momentum `k`:
-   - the screening deviation `1 - chargeRenormZ3` equals the compact-phase-damped one-plaquette
-     vacuum polarization `16 Nf κ⁴ e₀² exp(-(1/4)(1 - ℓ⁻⁴) e₀²)` up to `C₂ κ⁶` uniformly in `ℓ`
-     and `k`;
-   - a strictly positive volume- and momentum-uniform screening gap
-     `0 < chargeRenormZ3 ≤ 1 - 8 Nf κ⁴ e₀² exp(-e₀² / 4) < 1` holds unconditionally, surviving
-     simultaneous infinite-volume (`ℓ → ∞`) and zero-momentum (`|k| ~ 2π / ℓ → 0`) limits.
+   - the static screening deviation `1 - chargeRenormZ3` equals the compact-phase-damped
+     one-plaquette vacuum polarization `16 Nf κ⁴ e₀² exp(-(1/4)(1 - ℓ⁻⁴) e₀²)` up to `C₂ κ⁶`
+     uniformly in `ℓ`, `κ ∈ (0, κ_star]`, `ξ₀`, and `k`;
+   - a strictly positive volume- and momentum-uniform static screening gap
+     `0 < chargeRenormZ3 ≤ 1 - 8 Nf κ⁴ e₀² exp(-e₀² / 4) < 1` holds unconditionally, constraining
+     every subsequential infinite-volume (`ℓ → ∞`) and zero-momentum (`|k| ~ 2π / ℓ → 0`) limit.
 -/
 
 @[expose] public section
@@ -192,23 +194,20 @@ def electricFourierModeSq {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (k : Fin 3
     ∑ j : Fin 3,
       ‖∑ x : Site4D L, ((fieldStrength A 0 j.succ x : ℝ) : ℂ) * spatialPhase k x‖ ^ 2
 
-/-- Charge renormalization factor `Z_3(L, Nf, κ, e₀, ξ₀; k)` measuring static electric-flux
-response at spatial momentum `k` (Lüscher 1990, Eq. (3.12)). -/
+/-- Finite-volume static electric-flux response `Z_3(L, Nf, κ, e₀, ξ₀; k)` at spatial momentum `k`
+on the periodic torus `Site4D L` (the finite-volume, finite-momentum counterpart of Lüscher 1990,
+Eqs. (2.21)–(2.22) and (3.12) `lim_{k → 0} k̂² D_{00}(0, k)`). -/
 def chargeRenormZ3 (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (Nf : ℕ) (κ e₀ ξ₀ : ℝ)
     (k : Fin 3 → ℤ) : ℝ :=
   qedExpectation L Nf κ e₀ ξ₀ (electricFourierModeSq k)
 
-/-- Running effective squared electric charge `e_eff²(k) = e₀² Z_3(k)` (Lüscher 1990, Eq. (1.1)). -/
-def runningEffectiveChargeSq (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (Nf : ℕ) (κ e₀ ξ₀ : ℝ)
-    (k : Fin 3 → ℤ) : ℝ :=
-  e₀ ^ 2 * chargeRenormZ3 L Nf κ e₀ ξ₀ k
-
-/-- Volume-uniform non-perturbative strong-bare-charge (`e₀ → +∞`) photon decoupling in 4D
-non-compact Wilson-fermion lattice QED across all bounded-aspect-ratio periodic four-tori
-(`6 ≤ L μ`, `L μ ≤ ρ * L ν`), resolving Martin Lüscher (*Nucl. Phys. B* **341**, 1990,
-Section 4.3, Eq. (4.8)) beyond formal hopping perturbation theory with volume-independent Gaussian
-rate `O(exp(-e₀² / 32))` (surviving the thermodynamic limit `L → ∞` taken before `e₀ → +∞`), and
-establishing volume- and momentum-uniform convergence `chargeRenormZ3 → 1` at strong bare charge. -/
+/-- Volume-uniform non-perturbative strong-bare-charge (`e₀ → +∞`) photon decoupling in the
+convergent heavy-fermion hopping regime (`0 < κ ≤ κ₀ < 1 / 8`) of 4D non-compact Wilson-fermion
+lattice QED across all bounded-aspect-ratio periodic four-tori (`6 ≤ L μ`, `L μ ≤ ρ * L ν`),
+advancing Martin Lüscher (*Nucl. Phys. B* **341**, 1990, Section 4.3, Eq. (4.8)) beyond formal
+hopping perturbation theory with volume-independent Gaussian rate `O(exp(-e₀² / 32))`, and
+establishing volume- and momentum-uniform convergence of the static electric-flux response
+`chargeRenormZ3 → 1` at strong bare charge. -/
 def Claim.volume_uniform_strong_bare_charge_decoupling : Prop :=
   ∀ (Nf : ℕ), 1 ≤ Nf →
   ∃ κ₀ : ℝ, 0 < κ₀ ∧ κ₀ < (1 / 8 : ℝ) ∧
@@ -228,14 +227,16 @@ def Claim.volume_uniform_strong_bare_charge_decoupling : Prop :=
     (∀ (k : Fin 3 → ℤ), 0 < spatialMomentumSq L k →
       |chargeRenormZ3 L Nf κ e₀ ξ₀ k - 1| ≤ C * Real.exp (-(e₀ ^ 2) / 32))
 
-/-- Volume- and momentum-uniform non-perturbative charge-screening asymptotics and strict screening
-gap in 4D non-compact Wilson-fermion lattice QED across all isotropic hypercubic periodic four-tori
+/-- Volume- and momentum-uniform non-perturbative static charge-screening asymptotics and strict
+screening gap in the convergent heavy-fermion hopping regime (`0 < κ ≤ κ_star < 1 / 8`) of 4D
+non-compact Wilson-fermion lattice QED across all isotropic hypercubic periodic four-tori
 `L = (ℓ, ℓ, ℓ, ℓ)` (`ℓ ≥ 6`), advancing Martin Lüscher (*Nucl. Phys. B* **341**, 1990, Section 3,
-Eq. (3.15)) and Open Quantum Problems `OQP QF3`: the screening deviation `1 - Z_3` equals the
-compact-phase-damped one-plaquette vacuum polarization `16 Nf κ⁴ e₀² exp(-(1/4)(1 - ℓ⁻⁴) e₀²)` up
-to `C₂ κ⁶` uniformly in torus size `ℓ ≥ 6`, gauge parameter `ξ₀ > 0`, and non-zero spatial momentum
-`k`, yielding a strictly positive screening gap `0 < Z_3 ≤ 1 - 8 Nf κ⁴ e₀² exp(-e₀² / 4) < 1`
-surviving simultaneous infinite-volume (`ℓ → ∞`) and zero-momentum (`|k| ~ 2π / ℓ → 0`) limits. -/
+Eqs. (2.21)–(2.22) and (3.12)) and Stephen W. de Souza and Richard D. Kenway (*Nucl. Phys. B*
+**354**, 1991, 39–56): `1 - chargeRenormZ3` equals the compact-phase-damped one-plaquette vacuum
+polarization `16 Nf κ⁴ e₀² exp(-(1/4)(1 - ℓ⁻⁴) e₀²)` up to `C₂ κ⁶` uniformly in `ℓ ≥ 6`,
+`κ ∈ (0, κ_star]`, `ξ₀ > 0`, and non-zero spatial momentum `k`, yielding a strictly positive
+static screening gap `0 < chargeRenormZ3 ≤ 1 - 8 Nf κ⁴ e₀² exp(-e₀² / 4) < 1` constraining every
+subsequential infinite-volume (`ℓ → ∞`) and zero-momentum (`|k| ~ 2π / ℓ → 0`) limit. -/
 def Claim.volume_and_momentum_uniform_charge_screening_asymptotics : Prop :=
   ∀ (Nf : ℕ), 1 ≤ Nf →
   ∀ (e₀ : ℝ), 0 < e₀ →
@@ -251,8 +252,6 @@ def Claim.volume_and_momentum_uniform_charge_screening_asymptotics : Prop :=
       C₂ * κ ^ 6 ∧
     0 < chargeRenormZ3 (hypercubicTorus ℓ) Nf κ e₀ ξ₀ k ∧
     chargeRenormZ3 (hypercubicTorus ℓ) Nf κ e₀ ξ₀ k ≤
-      1 - 8 * (Nf : ℝ) * κ ^ 4 * e₀ ^ 2 * Real.exp (-(e₀ ^ 2) / 4) ∧
-    runningEffectiveChargeSq (hypercubicTorus ℓ) Nf κ e₀ ξ₀ k ≤
-      e₀ ^ 2 * (1 - 8 * (Nf : ℝ) * κ ^ 4 * e₀ ^ 2 * Real.exp (-(e₀ ^ 2) / 4))
+      1 - 8 * (Nf : ℝ) * κ ^ 4 * e₀ ^ 2 * Real.exp (-(e₀ ^ 2) / 4)
 
 end TruthMines.Results.LatticeQED4DChargeScreening
