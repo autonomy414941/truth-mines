@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.HyperDeck.Weights
+public import TruthMines.Results.AverageTrace.Mark
 
 /-!
 # Words depending on one common set of surviving indices

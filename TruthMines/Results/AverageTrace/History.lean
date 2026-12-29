@@ -63,7 +63,7 @@ lemma history_wave (g : Gate σ) (b : ℝ) (hz : ‖z‖ = 1) (x : List σ) (hj 
     have hh : j-i+i = j := by omega
     calc
       _ = (z^(j-i)*conj z^(j-i))*z^i := by rw [mul_right_comm _ (conj z ^ _),← pow_add,hh]
-      _ = _ := by rw [← mul_pow,mul_star hz,one_pow,one_mul]
+      _ = _ := by rw [← mul_pow,mul_conj_unit hz,one_pow,one_mul]
   simp only [map_mul,mul_pow]
   rw [← he]
   ring

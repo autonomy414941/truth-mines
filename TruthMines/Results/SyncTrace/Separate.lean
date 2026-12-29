@@ -29,32 +29,18 @@ lemma real_gap (h : Horizon p n R S) (hP : ∀ u, 0 < P.mass u → u.length ≤ 
     (hf : ∀ u : Bits, u.length ≤ N → ‖f u‖ ≤ exp (S^16))
     (hgap : exp (-(S^131)) ≤ ‖cm P f - cm Q f‖) :
     ∃ T : Test, bounded T ∧ 2*tolerance S ≤ |P.E T-Q.E T| := by
-  have hc : ∃ T : Test, (∀ u : Bits, u.length ≤ N → |T u| ≤ exp (S^16)) ∧
-      exp (-(S^131)) ≤ 2*|P.E T-Q.E T| := by
-    have hh := hgap.trans (Complex.norm_le_abs_re_add_abs_im _)
-    rw [Complex.sub_re,Complex.sub_im] at hh
-    by_cases hr : exp (-(S^131)) ≤ 2*|(cm P f).re-(cm Q f).re|
-    · exact ⟨fun u => (f u).re,fun u hu => (Complex.abs_re_le_norm _).trans (hf u hu),hr⟩
-    exact ⟨fun u => (f u).im,fun u hu => (Complex.abs_im_le_norm _).trans (hf u hu),
-      show exp (-(S^131)) ≤ 2*|(cm P f).im-(cm Q f).im| by linarith⟩
-  obtain ⟨T,ht,hg⟩ := hc
-  let G (u : Bits) := exp (-(S^16))*T (u.take N)
-  have he (A : Experiment Bits) (hA : ∀ u, 0 < A.mass u → u.length ≤ N) :
-      A.E G = exp (-(S^16))*A.E T := by
-    rw [← A.mul]
-    exact le_antisymm (A.mono_mass fun u hu => by simp [G,List.take_of_length_le (hA u hu)])
-      (A.mono_mass fun u hu => by simp [G,List.take_of_length_le (hA u hu)])
-  refine ⟨G,fun u => ?_,?_⟩
-  · unfold G
-    rw [abs_mul,abs_of_pos (exp_pos _)]
-    exact (mul_le_mul_of_nonneg_left (ht (u.take N) (by simp)) (exp_pos _).le).trans_eq
-      (by rw [← exp_add,neg_add_cancel,exp_zero])
-  rw [he P hP,he Q hQ,← mul_sub,abs_mul,abs_of_pos (exp_pos _)]
+  obtain ⟨T,hT,he⟩ := exists_real_test_of_cm_gap P Q (exp_pos (S^16))
+    (fun u hu => hf u (hP u hu)) (fun u hu => hf u (hQ u hu))
+    ((exp_pos _).trans_le hgap)
+  refine ⟨T,hT,?_⟩
+  rw [he,← exp_neg,abs_of_nonneg (by positivity)]
   have hs : S ≤ S^131 := by simpa using h.power (show 1 ≤ 131 by decide)
   have hu : 4*tolerance S ≤ exp (-(S^16))*exp (-(S^131)) := by
     rw [← exp_add,tolerance]
     exact times_exp (by linarith [h.large,h.power (show 16 ≤ 131 by decide)])
-  linarith only [hu,mul_le_mul_of_nonneg_left hg (exp_pos (-(S^16))).le]
+  have ht : 0 ≤ tolerance S := (exp_pos _).le
+  exact (show 2*tolerance S ≤ 4*tolerance S by linarith).trans
+    (hu.trans (mul_le_mul_of_nonneg_left hgap (exp_pos _).le))
 
 lemma Regular.separate (hC : Regular C H n) (hm : Margin H δ) (h : Horizon p n R S)
     (hHS : H ≤ S) (hδ : 10^22 ≤ S*δ)

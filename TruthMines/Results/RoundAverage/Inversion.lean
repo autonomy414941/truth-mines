@@ -53,7 +53,7 @@ def startsWith (w : Bits) (x : Bits) := x.take w.length = w
 
 lemma value_zero (P : Experiment Bits) (w : Bits) :
     value P w 0 = (prob P (startsWith w):ℂ) := by
-  rw [value,prob,← SyncTrace.cm_real]
+  rw [value,prob,← AverageTrace.cm_real]
   apply congrArg (cm P)
   funext x
   by_cases h : x.take w.length = w <;> simp [pull_zero,flag,startsWith,h]
