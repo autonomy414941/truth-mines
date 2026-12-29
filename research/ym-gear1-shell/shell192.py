@@ -104,7 +104,7 @@ def links(w=12,theta=R(3)/5,z=('-0.069386','-0.0270836','-0.0251519'),a='0.12976
     return U,X,rn,rt,L,Y
 
 def dist(x):return sum(max(-i,i-1)for i in x)
-def audit(U,show=True):
+def audit(U,show=True,cap_sine=".296"):
     V={x for x,y in U}
     def face(x,i,j,t,h):
         y=nxt(x,i,t);v=nxt(x,j,h);u=nxt(y,j,h)
@@ -122,7 +122,7 @@ def audit(U,show=True):
             if any(y not in V for y in pts):continue
             p=face(x,i,j,1,1)
             if float(p[0])<=float(cap):cap=p[0]
-            assert p[0]>0 and sq(p[1:])<R('.296')**2
+            assert p[0]>0 and sq(p[1:])<R(cap_sine)**2
             energy+=1-p[0];full+=1
             if min(map(dist,pts))<2:
                 score+=1-p[0]

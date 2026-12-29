@@ -95,6 +95,8 @@ def calc(U,step=0,edge=0):
             S+=h*(D-P/3)/16
         check(QF,h*Y-L-S)
         return (a*a,h*Y,L,S,e,h*Y+e-L-S)
+    if step=="ex":
+        return u,jet,directed
     v=[terms(c)for c in C1]
     return v,[u(c)for c in C2]
 def show(z):
