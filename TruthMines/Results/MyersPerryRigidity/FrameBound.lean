@@ -21,15 +21,17 @@ namespace Returns
 
 variable {D : Tube} {K : Set Vec5}
 
-theorem frame_bound (D : Tube) (hk : IsCompact K) (hi : K ⊆ D.region) (hne : K.Nonempty) :
-    ∃ C, ∀ F, Motion D F → ∀ x ∈ K, F x ∈ K → ‖fderiv ℝ F x‖ ≤ C := by
-  let b := fun z : Vec5 × Vec5 => bilinForm5 (D.auxiliary z.1) z.2 z.2
+theorem frame_bound {m : Sym2Field5} {U : Set Vec5} (h : Patch m U)
+    (hpos : ∀ z ∈ U, ∀ v : Vec5, v ≠ 0 → 0 < bilinForm5 (m z) v v)
+    (hk : IsCompact K) (hi : K ⊆ U) (hne : K.Nonempty) :
+    ∃ C, ∀ F, Rigid.Preserves m U F → ∀ x ∈ K, F x ∈ K → ‖fderiv ℝ F x‖ ≤ C := by
+  let b := fun z : Vec5 × Vec5 => bilinForm5 (m z.1) z.2 z.2
   let S := Metric.sphere (0 : Vec5) 1
   have hc : ContinuousOn b (K ×ˢ S) := by
     unfold b bilinForm5
     refine continuousOn_finsetSum _ fun i _ => continuousOn_finsetSum _ fun j _ => ?_
-    have hg := (D.regular.hg i j).continuousOn.comp (continuous_fst.continuousOn)
-      (show MapsTo Prod.fst (K ×ˢ S) D.region from fun _ hz => hi hz.1)
+    have hg := (h.hg i j).continuousOn.comp (continuous_fst.continuousOn)
+      (show MapsTo Prod.fst (K ×ˢ S) U from fun _ hz => hi hz.1)
     exact (hg.mul ((proj5CLM i).continuous.comp continuous_snd).continuousOn).mul
       ((proj5CLM j).continuous.comp continuous_snd).continuousOn
   have hp : IsCompact (K ×ˢ S) := hk.prod (isCompact_sphere _ _)
@@ -38,7 +40,7 @@ theorem frame_bound (D : Tube) (hk : IsCompact K) (hi : K ⊆ D.region) (hne : K
   obtain ⟨p,hp',hmin⟩ := hp.exists_isMinOn hn hc
   obtain ⟨q,_,hmax⟩ := hp.exists_isMaxOn hn hc
   have hp₀ : 0 < b p := by
-    apply D.positive _ (hi hp'.1)
+    apply hpos _ (hi hp'.1)
     intro he
     have hs : p.2 ∈ S := hp'.2
     simp [he,S] at hs
@@ -56,9 +58,9 @@ theorem frame_bound (D : Tube) (hk : IsCompact K) (hi : K ⊆ D.region) (hne : K
   apply Real.le_sqrt_of_sq_le
   apply (le_div_iff₀ hp₀).mpr
   refine (mul_le_mul_of_nonneg_left hm (sq_nonneg ‖v‖)).trans (le_trans ?_ hb)
-  change ‖v‖^2 * bilinForm5 (D.auxiliary (F x)) _ _ ≤ _
-  rw [bilinForm5_smul_left,bilinForm5_symm (D.regular.hs _ (hi hy)),bilinForm5_smul_left]
-  have he : bilinForm5 (D.auxiliary (F x)) v v = b (x,u) := hF.metric _ (hi hx) u u
+  change ‖v‖^2 * bilinForm5 (m (F x)) _ _ ≤ _
+  rw [bilinForm5_smul_left,bilinForm5_symm (h.hs _ (hi hy)),bilinForm5_smul_left]
+  have he : bilinForm5 (m (F x)) v v = b (x,u) := hF.metric _ (hi hx) u u
   rw [he]
   field_simp
   exact le_rfl
@@ -73,11 +75,11 @@ theorem compact_samples (hk : IsCompact K) (hi : K ⊆ D.region) (hx : x ∈ K)
     (h₁ : ∀ n, F n x ∈ K) (h₂ : ∀ n, G n (F n x) ∈ K) :
     ∃ (j : Frame × Frame) (φ : ℕ → ℕ), StrictMono φ ∧ j.1.1 ∈ D.region ∧ j.2.1 ∈ D.region ∧
       Tendsto (fun n => sample (F (φ n)) (G (φ n)) x) atTop (𝓝 j) := by
-  obtain ⟨C,hC⟩ := frame_bound D hk hi ⟨_,hx⟩
+  obtain ⟨C,hC⟩ := frame_bound D.regular D.positive hk hi ⟨_,hx⟩
   let J := K ×ˢ Metric.closedBall (0 : Vec5 →L[ℝ] Vec5) C
   have hc : IsCompact J := hk.prod (isCompact_closedBall _ _)
   have hb {f : VecField5} (hm : Motion D f) {y} (hy : y ∈ K) (hz : f y ∈ K) : jet f y ∈ J :=
-    ⟨hz,by rw [Metric.mem_closedBall,dist_zero_right]; exact hC _ hm _ hy hz⟩
+    ⟨hz,by rw [Metric.mem_closedBall,dist_zero_right]; exact hC _ hm.toPreserves _ hy hz⟩
   have hm (n) : sample (F n) (G n) x ∈ J ×ˢ J :=
     ⟨hb (hf n) hx (h₁ n),hb (hg n) (h₁ n) (h₂ n)⟩
   obtain ⟨j,hj,φ,hφ,ht⟩ := (hc.prod hc).tendsto_subseq hm
