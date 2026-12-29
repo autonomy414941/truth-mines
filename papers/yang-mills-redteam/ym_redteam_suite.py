@@ -17944,18 +17944,19 @@ def _load_frontier_foils2():
             run_frontier_foils_76 as _f76,
             run_frontier_foils_77 as _f77,
             run_frontier_foils_78 as _f78,
+            run_frontier_foils_79 as _f79,
         )
-        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78
+        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76, _f77, _f78, _f79
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76, mod.run_frontier_foils_77, mod.run_frontier_foils_78, mod.run_frontier_foils_79
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19393,8 +19394,19 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil78["rt338_one_layer_curvature_constants_conditional_coercivity_and_erased_direction"]["hessian_slack_sum_038_vs_diff_foil_neg002"] == [0.38, -0.02]
     assert foil78["rt339_s60_projected_sheet_cross_check_and_16sign_fisher_audit"]["center_orbit_foil_unprojected_R_vs_projected_neutral_var"] == [16, 0.0]
 
+    foil79 = run_frontier_foils_79()
+    assert foil79["rt340_offshell_cube_weitzenbock_sharp_tau2_and_0224_chiral_gap"]["zero_spline_m0224_rhs_and_gain_over_00066"][0] < 1.0
+    assert foil79["rt340_offshell_cube_weitzenbock_sharp_tau2_and_0224_chiral_gap"]["upgraded_universal_z4_stationary_floor"] > 0.0457
+    assert foil79["rt341_reflected_block_perturbations_i_ii_and_unreflected_foil"]["t128_vs_t64_sq_pairing_err"] < 2e-11
+    assert foil79["rt342_noisy_planes_i_ii_gram_diagonal_reflections_and_clouds"]["cloud_flat_top_gauge_err_and_frustrated_top"][2] < 0.90
+    assert foil79["rt343_noisy_planes_iii_iv_dyadic_rigidity_and_65536_gaussian_currents"]["states_65536_max_gaussian_domination_excess"] <= 0.0
+    assert foil79["rt344_noisy_planes_v_vi_gauge_subdivision_and_7_vs_6_color_vectors"]["six_vector_octahedral_foil_max_offdiag_and_trG2"] == [0.0, 12.0]
+    assert foil79["rt345_rectangular_terminal_spacings_i_to_iii_metric_and_rounding"]["gridtension_exact_comparisons_verified"] == 432
+    assert foil79["rt346_oblique_spatial_periods_iv_and_weak_four_torus_shapes_i"]["mskew_determinants_verified"] == [60, 84]
+    assert foil79["rt347_weak_four_torus_shapes_ii_differential_2loop_and_circle_cone_iii"]["raw_vs_calibrated_2loop_pi4_coeffs"] == ["-7/2", "+17/3"]
+
     return {
-        "status": "ALL_78_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_79_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19474,6 +19486,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil76_diagonal_shifts_ii_to_iv_projected_heat_g4_u1_5741_foil_zero_bianchi_chiral_17034_and_claim2_b19_audit": foil76,
         "foil77_neutral_torons_i_to_v_bootstrap_102_spectator_shears_fat_rectangles_u1_bose_collars_and_4hypercube_audit": foil77,
         "foil78_superpoly_obstruction_kwong_color_triple_torons_vi_to_xii_s59_two_plane_erasure_and_s60_sheet_audit": foil78,
+        "foil79_offshell_chiral_0224_reflected_perturbations_noisy_planes_i_to_vi_rectangular_spacings_i_to_iv_and_cone_iii_audit": foil79,
     }
 
 
