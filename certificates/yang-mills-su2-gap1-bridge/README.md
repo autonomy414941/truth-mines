@@ -78,3 +78,29 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    short-aspect crossover staircase from `b_0 = 1.195648` past `1.40` (in 1 step: `b_1 > 1.48688`)
    and past `2.50` (in 5 steps: `b_5 > 2.60377`) with `< 24.03%` quadratic replica carry per step
    versus `Foil S71-A3` (`> 3.7986x` fixed-scale 5-step budget overflow without spatial doubling).
+11. **`su2-sharp-schur-0669579-and-disjoint-block-dobrushin-nogo`**: Exact rational sextic-root
+   certificate for the sharp fractional-time `Psi_{3/2}` Schur-convexity threshold
+   `s_Schur = (4(7 - 2 sqrt(10))/9)^(1/3) in (0.669579921871307, 0.669579921871308)` (`1.9128x`
+   wider than `0.350049567`, enclosing all short-aspect thresholds up to `alpha = 1/8`), paired
+   with the exact Brahmagupta-Fibonacci rational-square reversal witness `Foil S72-A1` at
+   `s = 198029801 / 295702416 = 0.6696928746` (`1.13e-4` above `s_Schur`) and the canonical-coupling
+   (`b_std = 1.195648`, `e^(b_std cos theta)`) all-size disjoint-block (`8 Q > 2.26047 > 1` for
+   `s >= 2`, `4 Q > 1.13023 > 1` for `s = 1`) and single-link (`18 D_std > 8.44018 > 1`, crossing
+   `1` at `b_link,std in (0.131030771115, 0.131030771116)`) total-variation Dobrushin no-go theorem.
+12. **`su2-non-disjoint-flaps-and-singular-spin2-mixed-140`**: Exact rational certificate for
+   mixed-parity Wilson sectors at `b <= 1.40` outside regular-odd and vertex-disjoint-even
+   hypotheses (`0.024` residual SV target at `g = 1.016, alpha = 1.001`): constructs the 25-face
+   orthogonal double-prism singular-equator spin-`J = 2` witness `Foil S72-A2` (`c_J = 80 Q^24 q_4 > 0`
+   via `(1 + chi_1)^2 = 2 + 3 chi_1 + chi_2`), certifies the all-higher-integer-spin (`j >= 2`)
+   singular-chord tail `alpha * g * sigma_{even, j>=2}(1.40) < 0.008860` (`< 4%` of `j = 1`,
+   `> 250x` below `x^4 = 1.22^4`), and proves `3^(k-1)` crease cancellation on `k`-face hinged
+   polyomino flaps (`3(alpha g q_2)^2 < 0.016455` at `k = 2`), bounding all 4D turning polycube
+   chains (`m >= 21`) with `>= 1` hinged 2-face flaps to `< 0.00001760` (`< 0.0734%` of `0.024`).
+13. **`su2-purity-gronwall-short-aspect-advance`**: Outward-rounded rational Riemann lower-quadrature
+   certificate unifying the non-perturbative Wilson multiplicative purity-Gronwall differential
+   inequality (`r(b) >= 11/40` for all `b >= 1.191`) with pure-Lean short-aspect Klein-bottle
+   ceilings `f_2(eps_dots(alpha)) < 1/e`: certifies `L^4 Delta b > 3.730` at `alpha = 1/4` and
+   `L^4 Delta b > 8.314` at `alpha = 1/8` from `D_0 = 10^(-3)` (`> 34.33x` over the `alpha = 1/2`,
+   `10^(-3) -> 2*10^(-3)` baseline `0.242176`), paired with the exact rational `2x2` local
+   coexistence diagonal-response counterexample `Foil S72-A3` (`D(b_0) < 0.00050 < 10^(-3)` yet
+   `(mu_1 - mu_0)/L^3 > 0.999999` and `D'(b_0)/q^4 > 0.0545` at `L = 16`).

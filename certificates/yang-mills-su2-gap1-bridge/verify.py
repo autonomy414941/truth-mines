@@ -1763,6 +1763,329 @@ def verify_polycube_diaphragm_and_multistep_ward_staircase(
     )
 
 
+# ---------------------------------------------------------------------------
+# Claim 11: Sharp fractional-time Schur threshold s_Schur & canonical Dobrushin No-Go
+# ---------------------------------------------------------------------------
+
+def _d_link_std_iv(b_std: Q, pi_iv: RatInterval, terms: int = 28) -> RatInterval:
+    require(b_std > 0 and terms >= 8, "invalid _d_link_std_iv input")
+    b_half = b_std / 2
+    d_cur = Q(8, 3) * b_half
+    s_lo_d = Q(0)
+    for k in range(terms):
+        s_lo_d += d_cur
+        if k < terms - 1:
+            d_cur = d_cur * (b_std * b_std) / ((2 * k + 3) * (2 * k + 5))
+    q_rat = (b_std * b_std) / ((2 * terms + 1) * (2 * terms + 3))
+    require(q_rat < 1, "single-link TV series tail ratio >= 1")
+    s_hi_d = s_lo_d + d_cur * q_rat / (1 - q_rat)
+    i1_lo, i1_hi = bessel_I_bounds(b_std, 1, 28)
+    return ((RatInterval(s_lo_d, s_hi_d) * b_half) / (pi_iv * RatInterval(i1_lo, i1_hi))).trim()
+
+
+def verify_sharp_schur_and_dobrushin_nogo(
+    data: dict,
+    schur_threshold_override: str | None = None,
+) -> None:
+    cfg = data["sharp_schur_dobrushin"]
+    s_den = int(cfg["s_schur_den"])
+    s_lo = Q(int(cfg["s_schur_num_lo"]), s_den)
+    s_hi = (
+        Q(schur_threshold_override)
+        if schur_threshold_override is not None
+        else Q(int(cfg["s_schur_num_hi"]), s_den)
+    )
+
+    # 1. Exact sextic polynomial P_Schur(s) = 9 s^6 - 56 s^3 + 16 == 16 * ((1 - 3 s^3 / 4)^2 - 2 s^3)
+    def p_schur(s_val: Q) -> Q:
+        s3 = s_val * s_val * s_val
+        lhs_poly = 9 * s3 * s3 - 56 * s3 + 16
+        require(lhs_poly == 16 * (((1 - Q(3, 4) * s3) ** 2) - 2 * s3), "sextic Schur polynomial identity mismatch")
+        return lhs_poly
+
+    require(p_schur(s_lo) > 0 > p_schur(s_hi), "sharp Schur threshold enclosure failed")
+
+    # Verify radical form s_Schur = (4*(7 - 2*sqrt(10))/9)^(1/3) agrees with (s_lo, s_hi)
+    rt10_iv = RatInterval.exact(10).sqrt(10**18)
+    u_rad_iv = ((RatInterval.exact(7) - rt10_iv * 2) * Q(4, 9)).trim(10**18)
+    s_rad_iv = u_rad_iv.root_int(3, 10**17)
+    require(s_rad_iv.lo <= s_hi and s_lo <= s_rad_iv.hi, "radical form disjoint from sextic bracket")
+
+    # Verify s_Schur > 1.9128 * 0.350049568 and encloses all short-aspect alpha >= 1/8 Klein-bottle triggers
+    require(s_lo > Q("1.9128") * Q("0.350049568"), "gain over conservative 0.350049568 Schur bound failed")
+    require(Q("0.4131732") < Q("0.5251504") < s_lo, "alpha=1/8 Klein-bottle triggers must lie inside s_Schur")
+
+    # 2. Foil S72-A1: Exact rational-square Brahmagupta-Fibonacci reversal at s = 198029801 / 295702416
+    d_f = int(cfg["foil_d"])
+    p1, q1 = int(cfg["foil_low_pair"][0]), int(cfg["foil_low_pair"][1])
+    p2, q2 = int(cfg["foil_high_pair"][0]), int(cfg["foil_high_pair"][1])
+    n_sq = p1 * p1 + q1 * q1
+    require(n_sq == p2 * p2 + q2 * q2 and q2 < q1 <= p1 < p2, "Brahmagupta-Fibonacci majorization invalid")
+    s_foil = Q(n_sq, d_f * d_f)
+    require(s_hi < s_foil < s_hi + Q(12, 10**5), "Foil S72-A1 sum not within 1.2e-4 above s_Schur")
+    s32_low = Q(p1**3 + q1**3, d_f**3)
+    s3_low = Q(p1**6 + q1**6, d_f**6)
+    s32_high = Q(p2**3 + q2**3, d_f**3)
+    s3_high = Q(p2**6 + q2**6, d_f**6)
+    require(
+        ((1 + s32_low) ** 2) * (1 + s3_high) > ((1 + s32_high) ** 2) * (1 + s3_low),
+        "Foil S72-A1 exact-square Schur-Ostrowski reversal failed",
+    )
+
+    # 3. Canonical Gear 3 Wilson coupling b_std = 18682/15625 = 1.195648 (e^(b_std cos theta))
+    # vs doubled Tr_2 convention (2 * b_std = 2.391296): all-size disjoint-block & single-link TV Dobrushin No-Go
+    b_std = Q(18682, 15625)
+    i1_lo, i1_hi = bessel_I_bounds(b_std, 1, 28)
+    i2_lo, _ = bessel_I_bounds(b_std, 2, 28)
+    q_std_lo = Q(i2_lo, i1_hi)
+    require(8 * q_std_lo > Q(cfg["canonical_block_s2_lo"]) > 1, "canonical s>=2 disjoint-block TV bound failed")
+    require(4 * q_std_lo > Q(cfg["canonical_block_s1_lo"]) > 1, "canonical s=1 site-block TV bound failed")
+
+    pi_iv = ((_arctan_inv_iv(5, 14) * 4 - _arctan_inv_iv(239, 6)) * 4).trim()
+    rho_link_std = _d_link_std_iv(b_std, pi_iv) * 18
+    require(rho_link_std.lo > Q(cfg["canonical_link_row_lo"]) > 1, "canonical single-link Dobrushin row sum failed")
+
+    b_lk_lo = Q(cfg["b_link_std_lo"])
+    b_lk_hi = Q(cfg["b_link_std_hi"])
+    require(
+        (_d_link_std_iv(b_lk_lo, pi_iv) * 18).hi < 1 < (_d_link_std_iv(b_lk_hi, pi_iv) * 18).lo,
+        "canonical single-link TV uniqueness threshold bracket failed",
+    )
+
+    # Document doubled Tr_2 convention (2 * 1.195648) reconciliation
+    i1_2b_hi = bessel_I_bounds(2 * b_std, 1, 28)[1]
+    i2_2b_lo = bessel_I_bounds(2 * b_std, 2, 28)[0]
+    require(8 * Q(i2_2b_lo, i1_2b_hi) > Q("3.938368") > 8 * q_std_lo, "doubled vs canonical dictionary check failed")
+
+    print(
+        f"[sharp-schur-dobrushin] s_Schur=0.669579921871 foil_s={float(s_foil):.7f} "
+        f"8Q_std>{float(8 * q_std_lo):.5f} 18D_std>{float(rho_link_std.lo):.5f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 12: Non-disjoint polyomino flaps & singular degree-4 spin-2 activation at b <= 1.40
+# ---------------------------------------------------------------------------
+
+def verify_nondisjoint_flaps_and_singular_spin2_140(
+    data: dict,
+    flap_sv_cap_override: str | None = None,
+) -> None:
+    cfg = data["nondisjoint_flaps_spin2_140"]
+    flap_cap = (
+        Q(flap_sv_cap_override)
+        if flap_sv_cap_override is not None
+        else Q(cfg["polycube_flap_sv_hi"])
+    )
+
+    # 1. Foil S72-A2: Explicit 25-face orthogonal double-prism singular-equator spin-2 witness in Z^4
+    # O_10 in {x_4 = 0} (two 3-cubes [-1,0]_3 and [0,1]_3 over [0,1]^2_(1,2), shared z=0 square removed mod 2)
+    # O_14 in {x_3 = 0} (three 3-cubes [-1,0]_4, [0,1]_4, [1,2]_4 over [0,1]^2_(1,2), shared w=0,1 squares removed)
+    def cube_123(z0: int) -> set[tuple[tuple[int, int, int, int], int, int]]:
+        fset: set[tuple[tuple[int, int, int, int], int, int]] = set()
+        for c_ax, a1, a2 in ((0, 1, 2), (1, 0, 2), (2, 0, 1)):
+            for side in (0, 1):
+                pt = [0, 0, z0, 0]
+                pt[c_ax] += side
+                fset.add((tuple(pt), a1, a2))
+        return fset
+
+    def cube_124(w0: int) -> set[tuple[tuple[int, int, int, int], int, int]]:
+        fset: set[tuple[tuple[int, int, int, int], int, int]] = set()
+        for c_ax, a1, a2 in ((0, 1, 3), (1, 0, 3), (3, 0, 1)):
+            for side in (0, 1):
+                pt = [0, 0, 0, w0]
+                pt[c_ax] += side
+                fset.add((tuple(pt), a1, a2))
+        return fset
+
+    o10 = cube_123(-1) ^ cube_123(0)
+    o14 = cube_124(-1) ^ cube_124(0) ^ cube_124(1)
+    p_star = ((0, 0, 0, 0), 0, 1)
+    require(len(o10) == 10 and len(o14) == 14 and len(o10 & o14) == 0, "O_10 and O_14 face counts/disjointness failed")
+    o24 = o10 | o14
+    require(p_star not in o24 and len(o24) == 24, "p_* must lie outside O_24")
+
+    link_deg: dict[tuple[tuple[int, int, int, int], tuple[int, int, int, int]], int] = {}
+    for f in o24:
+        for e in _sq4_geometry(f)[1]:
+            link_deg[e] = link_deg.get(e, 0) + 1
+    e2_cnt = sum(1 for v in link_deg.values() if v == 2)
+    e4_cnt = sum(1 for v in link_deg.values() if v == 4)
+    e6_cnt = sum(1 for v in link_deg.values() if v == 6)
+    require(
+        all(v in (2, 4) for v in link_deg.values()) and e2_cnt == 40 and e4_cnt == 4 and e6_cnt == 0,
+        "O_24 link-degree profile mismatch",
+    )
+    p_links = _sq4_geometry(p_star)[1]
+    require(all(link_deg.get(e, 0) == 4 for e in p_links), "p_* boundary must coincide with the 4 singular links of O_24")
+
+    # Exact S^3 polynomial proof that single prism (1 + chi_1) kills chi_2, while singular double-prism (1 + chi_1)^2 gives +1!
+    one_p = {(0, 0, 0, 0): Q(1)}
+    chi1_p = {(2, 0, 0, 0): Q(4), (0, 0, 0, 0): Q(-1)}
+    chi2_p = {(4, 0, 0, 0): Q(16), (2, 0, 0, 0): Q(-12), (0, 0, 0, 0): Q(1)}
+    norm_chi2 = sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(chi2_p, chi2_p).items())
+    orth_12 = sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(chi1_p, chi2_p).items())
+    require(norm_chi2 == Q(1) and orth_12 == Q(0), "S^3 chi_2 character normalization/orthogonality failed")
+    op_1 = _poly4_add(one_p, chi1_p)
+    op_2 = _poly4_mul(op_1, op_1)
+    int_single = sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(op_1, chi2_p).items())
+    int_double = sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(op_2, chi2_p).items())
+    require(int_single == Q(0) and int_double == Q(1), "singular degree-4 spin-2 activation moment failed")
+
+    # 2. Theorem 72.2(a): Exact higher-integer-spin (j >= 2) singular-chord tail at b = 7/5 = 1.40, g = 1.016, alpha = 1.001
+    b_q = Q(7, 5)
+    i1_lo, i1_hi = bessel_I_bounds(b_q, 1, 28)
+    i2_lo, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    i3_lo, i3_hi = bessel_I_bounds(b_q, 3, 28)
+    i5_lo, _ = bessel_I_bounds(b_q, 5, 28)
+    q_iv = RatInterval(i2_lo, i2_hi) / RatInterval(i1_lo, i1_hi)
+    q2_iv = RatInterval(i3_lo, i3_hi) / RatInterval(i1_lo, i1_hi)
+    q4_lo = Q(i5_lo, i1_hi)
+    c_s72_a2_lo = 80 * (q_iv.lo**24) * q4_lo
+    require(c_s72_a2_lo > Q(25, 10**14), "Foil S72-A2 25-face spin-2 cumulant lower bound failed")
+
+    ag16 = Q(1001, 1000) * Q(1016, 1000)
+    sigma_j_ge_2_iv = (q_iv * Q(7, 10)) - (q2_iv * 3)
+    ag_sigma_hi = ag16 * sigma_j_ge_2_iv.hi
+    x4_surplus = Q(122, 100) ** 4
+    require(
+        sigma_j_ge_2_iv.lo > Q("0.0087100") and ag_sigma_hi < Q(cfg["singular_j_ge_2_ag_hi"]),
+        "higher-integer-spin j>=2 tail enclosure failed",
+    )
+    require(
+        x4_surplus == Q(cfg["fourfold_surplus_x4"]) and x4_surplus > 250 * ag_sigma_hi,
+        "fourfold surplus absorption ratio failed",
+    )
+
+    # 3. Theorem 72.2(b): Link-sharing 2-face hinged polyomino flaps (3 * (ag * q_2)^2) across all 4D polycube chains (m >= 21)
+    flap2_w_hi = 3 * ((ag16 * q2_iv.hi) ** 2)
+    require(flap2_w_hi < Q(cfg["flap_2face_weight_hi"]), "2-face hinged flap weight exceeded cap")
+
+    z16_hi = sup_q(ag16 * q_iv.hi, 10**15)
+    u1_hi = sup_q(3 * ag16 * q2_iv.hi, 10**15)
+    u2_hi = sup_q(4 * flap2_w_hi, 10**15)  # 4 L-hinge orientations per cube junction
+    r_base = sup_q(3 * (z16_hi**4), 10**15)
+
+    flap_sv_hi = Q(0)
+    for k in range(4, 35):
+        m1 = 4 * k + 2
+        rk = r_base**k
+        for s1 in range(k):
+            u1_p = u1_hi**s1
+            for s2 in range(1, k - s1):
+                m_tot = m1 + s1 + 2 * s2
+                if m_tot <= 20:
+                    continue
+                ways = comb(k - 1, s1) * comb(k - 1 - s1, s2)
+                pref = ((4 * k + 4) + 2 * s1 + 4 * s2) * ways
+                term = Q((m_tot - 1) * pref * 4, 3) * (z16_hi**2) * rk * u1_p * (u2_hi**s2)
+                flap_sv_hi += sup_q(term, 10**18)
+
+    r_flap_chain = sup_q(r_base * (1 + u1_hi + u2_hi), 10**15)
+    require(r_flap_chain < Q(46, 1000), "4D hinged-flap chain ratio exceeded 0.046")
+    ratio_tail = Q(36 * 36, 35 * 35) * r_flap_chain
+    # For k >= 35, m_tot <= 6k, 4k + 4 + 4(k-1) = 8k => (m_tot-1)*(8k)/3 <= 16 k^2
+    tail_flap = 4 * (z16_hi**2) * 16 * (35 * 35) * (r_flap_chain**35) / (1 - ratio_tail)
+    flap_sv_hi += sup_q(tail_flap, 10**18)
+
+    require(flap_sv_hi <= flap_cap, "polycube hinged-flap SV derivative sum exceeded cap")
+    require(1300 * flap_sv_hi < Q(cfg["residual_mixed_sv_budget"]), "flap SV share exceeded 1/1300 of 0.024 budget")
+
+    print(
+        f"[nondisjoint-flaps-spin2-140] ag*sigma_j>=2<{float(ag_sigma_hi):.6f} "
+        f"flap2_w<{float(flap2_w_hi):.6f} flap_chain_sv={float(flap_sv_hi):.8f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 13: Multiplicative purity-Gronwall short-aspect ODE advance & Foil S72-A3
+# ---------------------------------------------------------------------------
+
+def _purity_gronwall_l4_db_lo(alpha: Q, d_start: Q, d_end: Q, l_box: int = 8, bins: int = 32) -> Q:
+    b0 = Q(18682, 15625)
+    l4 = l_box**4
+    ratio_iv = RatInterval.exact(d_end / d_start)
+    nodes = [d_start]
+    for i in range(1, bins):
+        p_iv = ratio_iv.pow_rat(i, bins, 10**12)
+        nodes.append(d_start * p_iv.lo)
+    nodes.append(d_end)
+    for i in range(bins):
+        require(nodes[i] < nodes[i + 1], "non-monotone purity-Gronwall quadrature nodes")
+
+    tot_lo = Q(0)
+    for i in range(bins):
+        d_lo, d_hi = nodes[i], nodes[i + 1]
+        ln_inv_hi = log_iv(RatInterval.exact(Q(1) / d_lo)).hi
+        h_sq = (2 * ln_inv_hi) / (3 * alpha * l4 * b0)
+        h_q = RatInterval.exact(h_sq).sqrt(10**6).hi
+        if h_q > Q(1, 2):
+            h_q = Q(1, 2)
+        if h_q < Q(1, 10**5):
+            h_q = Q(1, 10**5)
+        eh_m1_over_h_hi = ((exp_q(h_q, 16) - 1) / h_q).hi
+        denom_per_l4_hi = 3 * alpha * (Q(29, 40) + eh_m1_over_h_hi) + ln_inv_hi / (b0 * h_q * l4)
+        dlog_lo = log_iv(RatInterval.exact(d_hi / d_lo)).lo
+        tot_lo += dlog_lo / denom_per_l4_hi
+    return tot_lo
+
+
+def verify_purity_gronwall_short_aspect_advance(
+    data: dict,
+    gronwall_gain_override: str | None = None,
+) -> None:
+    cfg = data["purity_gronwall_short_aspect"]
+    req_gain = (
+        Q(gronwall_gain_override)
+        if gronwall_gain_override is not None
+        else Q(cfg["oct_gain_over_baseline_lo"])
+    )
+
+    # 1. Verify vacuum temporal Bessel log-derivative floor r(b) >= 11/40 across all b >= 1.191
+    b_1191 = Q(1191, 1000)
+    r_floor = Q(11, 40)
+    require(4 * r_floor + b_1191 * (r_floor * r_floor) < b_1191, "vacuum temporal subtraction 11/40 failed at b=1.191")
+
+    # 2. Pure-Lean short-aspect ceilings D_max(1/4) and D_max(1/8) lie strictly inside (0, 1/e)
+    d_max_qtr = f2_iv(RatInterval.exact(Q("0.1707121"))).lo
+    d_max_oct = f2_iv(RatInterval.exact(Q("0.4131732"))).lo
+    e_inv_lo = exp_q(Q(-1), 18).lo
+    require(Q(0) < d_max_qtr < d_max_oct < e_inv_lo, "pure-Lean short-aspect ceiling exceeded 1/e")
+
+    adv_ref = _purity_gronwall_l4_db_lo(Q(1, 2), Q(1, 1000), Q(2, 1000), 8, 16)
+    adv_qtr = _purity_gronwall_l4_db_lo(Q(1, 4), Q(1, 1000), d_max_qtr, 8, 32)
+    adv_oct = _purity_gronwall_l4_db_lo(Q(1, 8), Q(1, 1000), d_max_oct, 8, 32)
+
+    require(adv_ref > Q(cfg["ref_half_l4_db_lo"]), "alpha=1/2 purity-Gronwall reference quadrature too low")
+    require(adv_qtr > Q(cfg["pure_lean_qtr_l4_db_lo"]), "alpha=1/4 purity-Gronwall advance below threshold")
+    require(adv_oct > Q(cfg["pure_lean_oct_l4_db_lo"]), "alpha=1/8 purity-Gronwall advance below threshold")
+
+    base_ss = Q(cfg["baseline_ss_l4_db"])
+    oct_gain = adv_oct / base_ss
+    require(oct_gain >= req_gain, "purity-Gronwall eighth-aspect gain below required threshold")
+
+    # 3. Foil S72-A3: Exact rational 2x2 local coexistence transfer matrix K_L(b_0) at L = 16 (q = 4, t = 8, V = 4096)
+    # r = exp(-16 * log(1 + 1/16)) == (16/17)^16 exact rational, eps = exp(-4096) in (0, 2^(-100))
+    r_ex = Q(16, 17) ** 16
+    sh_half = ((Q(17, 16) ** 8) - (Q(16, 17) ** 8)) / 2
+    eps_cap = Q(1, 2**100)
+    slope_over_v_lo = sh_half / (sh_half + (eps_cap * eps_cap) / (2 * sh_half))
+    a1_lo = (r_ex - eps_cap) ** 8
+    a1_hi = (r_ex + eps_cap) ** 8
+    require(a1_hi < Q(cfg["coexistence_d0_hi"]) < Q(1, 1000), "Foil S72-A3 initial defect >= 10^-3")
+    require(slope_over_v_lo > Q(999999, 10**6), "Foil S72-A3 excited diagonal response failed to match volume V")
+    w1_lo = a1_lo / (1 + a1_hi) - (a1_hi * a1_hi) / (1 + a1_lo * a1_lo)
+    dprime_over_q4_lo = (8 * w1_lo * 4096 * slope_over_v_lo) / (4**4)
+    require(dprime_over_q4_lo > Q(cfg["coexistence_dprime_q4_lo"]), "Foil S72-A3 Theta(q^4) slope lower bound failed")
+
+    print(
+        f"[purity-gronwall-short-aspect] L4_db(1/4)={float(adv_qtr):.4f} "
+        f"L4_db(1/8)={float(adv_oct):.4f} gain={float(oct_gain):.2f}x "
+        f"foil_D'={float(dprime_over_q4_lo):.4f}*q^4 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1779,6 +2102,9 @@ def main() -> int:
             "anisotropic-cylinder-ward",
             "mixed-parity-torus-140",
             "polycube-ward-staircase",
+            "sharp-schur-dobrushin",
+            "nondisjoint-flaps-spin2-140",
+            "purity-gronwall-short-aspect",
         ),
         default="all",
     )
@@ -1794,6 +2120,9 @@ def main() -> int:
     parser.add_argument("--cylinder-resistance-override", default=None)
     parser.add_argument("--torus-commutator-override", default=None)
     parser.add_argument("--polycube-sv-cap-override", default=None)
+    parser.add_argument("--schur-threshold-override", default=None)
+    parser.add_argument("--flap-sv-cap-override", default=None)
+    parser.add_argument("--gronwall-gain-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -1839,6 +2168,21 @@ def main() -> int:
         verify_polycube_diaphragm_and_multistep_ward_staircase(
             data,
             polycube_sv_cap_override=args.polycube_sv_cap_override,
+        )
+    if args.claim in ("all", "sharp-schur-dobrushin"):
+        verify_sharp_schur_and_dobrushin_nogo(
+            data,
+            schur_threshold_override=args.schur_threshold_override,
+        )
+    if args.claim in ("all", "nondisjoint-flaps-spin2-140"):
+        verify_nondisjoint_flaps_and_singular_spin2_140(
+            data,
+            flap_sv_cap_override=args.flap_sv_cap_override,
+        )
+    if args.claim in ("all", "purity-gronwall-short-aspect"):
+        verify_purity_gronwall_short_aspect_advance(
+            data,
+            gronwall_gain_override=args.gronwall_gain_override,
         )
     return 0
 
