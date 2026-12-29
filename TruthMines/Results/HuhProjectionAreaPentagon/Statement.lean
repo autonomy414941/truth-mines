@@ -16,7 +16,7 @@ the following two conditions are equivalent:
 
 1. There exists a convex body `A ⊆ ℝ⁵` (a nonempty compact convex subset, following
    R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory*, §1.1, and D. Huang, J. Huh,
-   M. Michałek, B. Wang, and S. Wang, `arXiv:2505.08881v2`, Theorem 1.2) such that
+   M. Michałek, B. Wang, and S. Wang, `arXiv:2505.08881v2`, Theorem 1.4(2)) such that
    `q_{ij} = area(φ_{ij}(A))` for all `1 ≤ i < j ≤ 5`, where `φ_{ij} : ℝ⁵ → ℝ²` is the
    coordinate projection `(x₁, …, x₅) ↦ (xᵢ, xⱼ)`.
 2. Every `4 × 4` principal submatrix of the hollow symmetric `5 × 5` matrix `Q` with zero
