@@ -5,7 +5,7 @@ From the checkout root, run:
     lake lean .lake/WilsonArea.lean
 
 The inserted bridge uses the same underlying box sequence in its upper
-and lower bounds. Only the three finite-volume source files are read.
+and lower bounds. Only the four source files are read.
 """
 
 from pathlib import Path
@@ -15,7 +15,7 @@ def combined_source() -> str:
     root = Path(__file__).resolve().parent
     headers = {}
     bodies = []
-    for name in ("Dyadic.lean", "GaussianKernel.lean", "Continuum.lean"):
+    for name in ("Dyadic.lean", "SmallBox.lean", "GaussianKernel.lean", "Continuum.lean"):
         head, body = (root / name).read_text(encoding="utf-8").split("/-!", 1)
         for line in head.splitlines():
             if not line or line == "module":
@@ -37,7 +37,7 @@ BRIDGE = r"""
 
 The only lower test is a ratio of ordinary partition functions. An
 independent upper test is needed for renormalized loop compactness.
-No uniform interchange of limits or convergence of cutoff states is used.
+No uniform interchange of limits or convergence of cutoff states is used. The final two results verify a strong-coupling example.
 -/
 
 @[expose] public section
@@ -261,6 +261,34 @@ theorem thermal_limit
     linarith only [h2,mul_le_mul_of_nonneg_left hl
       (Real.log_pos (by norm_num : (1:ℝ) < 8)).le]
   exact ⟨τ,hs.trans_le hi,hi,hR⟩
+
+open TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
+
+/-- In the SU(2) theory the pressure hypothesis can be verified on an
+explicit interval. This uses only one- and two-step cyclic integrals. -/
+theorem small_box_passes {β : ℝ} (hb : 0 ≤ β) (ht : β ≤ 1/40) :
+    passes (ordinary 2 1 β) := by
+  have h := SmallBox.small_box_ratio hb ht (Twist.realK SmallBox.S β) (Twist.realK_apply β)
+  have he (a : ℕ) : box 1 a 1 1 1 = Twist.Tile (WilsonScreening.Dyadic.side 1 a) SmallBox.S := by
+    funext i
+    fin_cases i <;> rfl
+  have hz (a : ℕ) : ordinary 2 1 β a 1 1 1 =
+      Cycles.tr (Twist.μS SmallBox.S) (Twist.realK SmallBox.S β)
+        (WilsonScreening.Dyadic.side 1 a) :=
+    (WilsonTransfer.partitionFunction_congr (he a) β).trans (Twist.ordinary_tr _ _ _)
+  rw [passes, D_le_iff (ordinary_law 2 1 hb), hz, hz]
+  change Cycles.tr (Twist.μS SmallBox.S) (Twist.realK SmallBox.S β) 1 ^ 2 ≤
+    (1 + 47/2000)*Cycles.tr (Twist.μS SmallBox.S) (Twist.realK SmallBox.S β) (2*1)
+  rw [Cycles.tr_double _ (Twist.realK_sym SmallBox.S β) (by decide : 0 < 1),
+    Cycles.tr, Cycles.steps_one]
+  exact h
+
+/-- Nonvacuity of the ordinary test as a fixed-coupling area theorem. -/
+theorem strong_example {β : ℝ} (hb : 0 < β) (ht : β ≤ 1/40) :
+    ∃ P : ProbabilityMeasure (InfiniteGaugeConfig 2), IsEvenPeriodicLimit 2 β P ∧
+      (∀ x i j, |wilsonLoopMean P x 1 0 i j| ≤ Real.exp (-(rate (WilsonScreening.Dyadic.side 1 18)*(i*j)))) ∧
+      0 < rate (WilsonScreening.Dyadic.side 1 18) ∧ rate (WilsonScreening.Dyadic.side 1 18) ≤ stringTension P 1 0 :=
+  one_box_wide (n := 1) hb (small_box_passes hb.le ht)
 end WilsonScreening
 """
 
