@@ -58,16 +58,39 @@ theorem contract (m : Sym2Field5) {x : Vec5}
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ => by ring
 
-theorem Solves.rate (d : Solves Z U F) (h : Patch m U) {x : Vec5}
-    (hx : x ∈ U) (t : ℝ) (u v : Vec5) :
+theorem Solves.rate_at {W : Set Vec5} (d : Solves Z U F) (h : Patch m W) {x : Vec5}
+    (hx : x ∈ U) (t : ℝ) (hm : F t x ∈ W) (u v : Vec5) :
     HasDerivAt (fun s => bilinForm5 (m (F s x)) (fderiv ℝ (F s) x u) (fderiv ℝ (F s) x v))
       (∑ i, ∑ j, fderiv ℝ (F t) x u i * fderiv ℝ (F t) x v j * lieDerivMetric5 Z m (F t x) i j)
       t := by
   have ht := d.maps t hx
   rw [contract m ((d.smooth.contDiffAt (d.openSet.mem_nhds ht)).differentiableAt (by simp))]
   refine HasDerivAt.fun_sum fun i _ => HasDerivAt.fun_sum fun j _ => ?_
-  have hg := (Multiplier.diff h ht (h.hg i j)).hasFDerivAt.comp_hasDerivAt t (d.ode x hx t)
+  have hg := (Multiplier.diff h hm (h.hg i j)).hasFDerivAt.comp_hasDerivAt t (d.ode x hx t)
   exact (hg.mul (d.column hx t u i)).mul (d.column hx t v j)
+
+theorem Solves.rate (d : Solves Z U F) (h : Patch m U) {x : Vec5}
+    (hx : x ∈ U) (t : ℝ) (u v : Vec5) :
+    HasDerivAt (fun s => bilinForm5 (m (F s x)) (fderiv ℝ (F s) x u) (fderiv ℝ (F s) x v))
+      (∑ i, ∑ j, fderiv ℝ (F t) x u i * fderiv ℝ (F t) x v j * lieDerivMetric5 Z m (F t x) i j)
+      t :=
+  d.rate_at h hx t (d.maps t hx) u v
+
+/-- It suffices to control the metric along the orbit and on the transported pair. -/
+theorem Solves.isometry_pair {W : Set Vec5} (d : Solves Z U F) (h : Patch m W)
+    {x : Vec5} (hx : x ∈ U) (hm : ∀ s, F s x ∈ W)
+    (t : ℝ) (u v : Vec5)
+    (hk : ∀ s, (∑ i, ∑ j, fderiv ℝ (F s) x u i * fderiv ℝ (F s) x v j *
+      lieDerivMetric5 Z m (F s x) i j) = 0) :
+    bilinForm5 (m (F t x)) (fderiv ℝ (F t) x u) (fderiv ℝ (F t) x v) =
+      bilinForm5 (m x) u v := by
+  let f := fun s => bilinForm5 (m (F s x)) (fderiv ℝ (F s) x u) (fderiv ℝ (F s) x v)
+  have hd (s : ℝ) : HasDerivAt f 0 s := by
+    exact (d.rate_at h hx s (hm s) u v).congr_deriv (hk s)
+  have he := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
+    (fun s => (hd s).deriv) t 0
+  have hi : fderiv ℝ (F 0) x = ContinuousLinearMap.id ℝ Vec5 := (d.variational hx t).1
+  simpa only [f,d.initial x hx,hi,ContinuousLinearMap.id_apply] using he
 
 /-- Killing on the orbit suffices, including for an orbit on the horizon. -/
 theorem Solves.isometry (d : Solves Z U F) (h : Patch m U)
@@ -75,14 +98,9 @@ theorem Solves.isometry (d : Solves Z U F) (h : Patch m U)
     (t : ℝ) (u v : Vec5) :
     bilinForm5 (m (F t x)) (fderiv ℝ (F t) x u) (fderiv ℝ (F t) x v) =
       bilinForm5 (m x) u v := by
-  let f := fun s => bilinForm5 (m (F s x)) (fderiv ℝ (F s) x u) (fderiv ℝ (F s) x v)
-  have hd (s : ℝ) : HasDerivAt f 0 s := by
-    apply (d.rate h hx s u v).congr_deriv
-    simp only [hk,mul_zero,Finset.sum_const_zero]
-  have he := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
-    (fun s => (hd s).deriv) t 0
-  have hi : fderiv ℝ (F 0) x = ContinuousLinearMap.id ℝ Vec5 := (d.variational hx t).1
-  simpa only [f,d.initial x hx,hi,ContinuousLinearMap.id_apply] using he
+  apply d.isometry_pair h hx (fun s => d.maps s hx) t u v
+  intro s
+  simp only [hk,mul_zero,Finset.sum_const_zero]
 
 end Flow
 

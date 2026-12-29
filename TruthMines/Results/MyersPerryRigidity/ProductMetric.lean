@@ -22,6 +22,34 @@ open Filter Topology
 open Multiplier
 open Optics
 open Radial
+namespace Form
+
+def matrix (B : Vec5 →ₗ[ℝ] Vec5 →ₗ[ℝ] ℝ) : Matrix I I ℝ :=
+  fun i j => B (basisVec5 i) (basisVec5 j)
+
+theorem represent (B : Vec5 →ₗ[ℝ] Vec5 →ₗ[ℝ] ℝ) (u v : Vec5) :
+    bilinForm5 (matrix B) u v = B u v := by
+  conv_rhs => rw [vec5_eq_sum_proj_basis u,vec5_eq_sum_proj_basis v]
+  simp only [map_sum,map_smul,LinearMap.sum_apply,LinearMap.smul_apply,smul_eq_mul,
+    Finset.mul_sum]
+  conv_rhs => rw [Finset.sum_comm]
+  unfold bilinForm5
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  change matrix B i j * u i * v j = v j * (u i * matrix B i j)
+  ring
+
+theorem nonsingular {M : Matrix I I ℝ} (h : ∀ v : Vec5, v ≠ 0 → 0 < bilinForm5 M v v) :
+    M.det ≠ 0 := by
+  intro hd
+  obtain ⟨v,hv,he⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hd
+  have hp := h (coords.symm v)
+    (fun h' => hv (coords.symm.injective (h'.trans (map_zero coords.symm).symm)))
+  change 0 < form M v v at hp
+  rw [Ref.form_dot,he,dotProduct_zero] at hp
+  exact lt_irrefl _ hp
+
+end Form
+
 namespace HorizonTube
 
 variable {g : MetricField} {G : Set E} {m : Sym2Field5} {V : VecField5} {δ : ℝ}
@@ -42,16 +70,8 @@ private def bilinear (x : Vec5) : Vec5 →ₗ[ℝ] Vec5 →ₗ[ℝ] ℝ :=
     (by intros; simp only [productForm,sectionForm,map_smul,bilinForm5_smul_right,bilinForm5_smul_left,smul_eq_mul]; ring)
 
 theorem pair_product (x u v : Vec5) :
-    bilinForm5 (T.productMetric x) u v = T.productForm x u v := by
-  change _ = T.bilinear x u v
-  conv_rhs => rw [vec5_eq_sum_proj_basis u,vec5_eq_sum_proj_basis v]
-  simp only [map_sum,map_smul,LinearMap.sum_apply,LinearMap.smul_apply,smul_eq_mul,
-    Finset.mul_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  unfold bilinForm5
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  change T.productMetric x i j * u i * v j = v j * (u i * T.productMetric x i j)
-  ring
+    bilinForm5 (T.productMetric x) u v = T.productForm x u v :=
+  Form.represent (T.bilinear x) u v
 
 variable (B : HorizonTube (g ∘ coords) V δ)
 
@@ -74,14 +94,8 @@ theorem symmetric_product (h : StationaryVacuum g G) (hx : x ∈ B.region) :
   ring
 
 theorem det_product (h : StationaryVacuum g G) (hx : x ∈ B.region) :
-    (B.productMetric x).det ≠ 0 := by
-  intro hd
-  obtain ⟨v,hv,he⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hd
-  have hp := B.positive_product h hx (coords.symm v)
-    (fun h' => hv (coords.symm.injective (h'.trans (map_zero coords.symm).symm)))
-  change 0 < form (B.productMetric x) v v at hp
-  rw [Ref.form_dot,he,dotProduct_zero] at hp
-  exact lt_irrefl _ hp
+    (B.productMetric x).det ≠ 0 :=
+  Form.nonsingular (B.positive_product h hx)
 
 end HorizonTube
 
