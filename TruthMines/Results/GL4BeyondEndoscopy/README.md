@@ -87,7 +87,7 @@ resolution of Langlands functoriality.
   non-trivial 1D characters on subfields of $M$. The proof in
   `QuarticPermutationRelation.lean` and `QuarticArtinDivisibility.lean` uses the
   actual permutation Artin character and the quadratic-factor identity
-  `TruthMines.ZetaMultiplicity.quadratic_L_factor`, followed by nontrivial
+  `TruthMines.Core.NumberTheory.Artin.quadratic_L_factor`, followed by nontrivial
   Hecke-character holomorphy; it does not assume general Artin entireness, while $\Lambda_E(s) = \Lambda_E(1 - s)$ and local Gorenstein
   factors come from Tate (`TruthMines.Core.NumberTheory.Arith.Thesis.Test.Z_fe`, `CodifferentHaar`)
   and Yun (`arXiv:1303.2420`, Theorems 1.2 & 2.5, Corollary 4.6). (Note: `IntermediatePoleCancel.lean`
