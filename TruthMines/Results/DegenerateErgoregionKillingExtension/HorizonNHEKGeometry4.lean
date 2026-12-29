@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import TruthMines.Results.DegenerateErgoregionKillingExtension.PeriodicKillingFlow4
 public import TruthMines.Results.DegenerateErgoregionKillingExtension.TwistPotentialAndCircularity4
+import TruthMines.Core.Analysis.ParametricIntervalIntegral
 
 /-!
 # Invariant Horizon Cross-Section, Induced Metric, and Outward Null Normal at `κ = 0`
@@ -48,9 +49,9 @@ def coordCLMFin (d : ℕ) (i : Fin d) : (Fin d → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj i
 
 /-- Differentiation under the interval integral `x ↦ ∫ t in a..b, F (t, x)` on an open subset
-`U ⊆ (Fin d → ℝ)` for any `C^1` integrand `F` on `univ ×ˢ U`, proved directly via uniform
-continuity on compact `uIcc a b ×ˢ closedBall` and the convex Mean Value Inequality (avoiding
-`RCLike` normed-space diamonds). -/
+`U ⊆ (Fin d → ℝ)` for any `C^1` integrand `F` on `univ ×ˢ U`. The shared
+local-strip derivative theorem, with the product coordinates exchanged, gives the
+coordinate-sum derivative for ordered endpoints; reversing endpoints negates both sides. -/
 lemma hasFDerivAt_intervalIntegral_fin {d : ℕ} {U : Set (Fin d → ℝ)} (hU : IsOpen U)
     {F : ℝ × (Fin d → ℝ) → ℝ} (hF : ContDiffOn ℝ 1 F ((Set.univ : Set ℝ) ×ˢ U))
     (a b : ℝ) {x₀ : Fin d → ℝ} (hx₀ : x₀ ∈ U) :
@@ -58,199 +59,83 @@ lemma hasFDerivAt_intervalIntegral_fin {d : ℕ} {U : Set (Fin d → ℝ)} (hU :
       (∑ i : Fin d,
         (∫ t in a..b, fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) •
           coordCLMFin d i) x₀ := by
-  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.isOpen_iff.mp hU x₀ hx₀
-  have hr2_pos : 0 < r / 2 := half_pos hr_pos
-  have hcb_sub : Metric.closedBall x₀ (r / 2) ⊆ U :=
-    (Metric.closedBall_subset_ball (half_lt_self hr_pos)).trans hr_sub
-  let F' : (Fin d → ℝ) → ℝ → ((Fin d → ℝ) →L[ℝ] ℝ) :=
-    fun x t => ∑ i : Fin d,
-      (fderiv ℝ F (t, x) ((0 : ℝ), basisVecFin d i)) • coordCLMFin d i
-  let L₀ : (Fin d → ℝ) →L[ℝ] ℝ :=
-    ∑ i : Fin d,
-      (∫ t in a..b, fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) • coordCLMFin d i
-  have hU_prod : IsOpen ((Set.univ : Set ℝ) ×ˢ U) := isOpen_univ.prod hU
-  have hF_cont : ContinuousOn F ((Set.univ : Set ℝ) ×ˢ U) := hF.continuousOn
-  have hdf_cont : ContinuousOn (fderiv ℝ F) ((Set.univ : Set ℝ) ×ˢ U) :=
-    hF.continuousOn_fderiv_of_isOpen hU_prod le_rfl
-  have hF'_cont : ContinuousOn (fun p : ℝ × (Fin d → ℝ) => F' p.2 p.1) ((Set.univ : Set ℝ) ×ˢ U) := by
-    refine continuousOn_finsetSum Finset.univ fun i _ => ?_
-    have hci : ContinuousOn (fun p : ℝ × (Fin d → ℝ) =>
-        fderiv ℝ F p ((0 : ℝ), basisVecFin d i)) ((Set.univ : Set ℝ) ×ˢ U) :=
-      (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), basisVecFin d i)).continuous.comp_continuousOn hdf_cont
-    exact hci.smul continuousOn_const
-  have h_diff_pt : ∀ t : ℝ, ∀ x ∈ U, HasFDerivAt (fun y => F (t, y)) (F' x t) x := by
-    intro t x hx
-    have hFx : DifferentiableAt ℝ F (t, x) :=
-      (hF.contDiffAt (hU_prod.mem_nhds ⟨trivial, hx⟩)).differentiableAt one_ne_zero
-    have hin : HasFDerivAt (fun y : Fin d → ℝ => (t, y))
-        (ContinuousLinearMap.inr ℝ ℝ (Fin d → ℝ)) x :=
-      (hasFDerivAt_const t x).prodMk (hasFDerivAt_id x)
-    have hcomp := hFx.hasFDerivAt.comp x hin
-    have hL : (fderiv ℝ F (t, x)).comp (ContinuousLinearMap.inr ℝ ℝ (Fin d → ℝ)) = F' x t := by
+  let sw : ((Fin d → ℝ) × ℝ) →L[ℝ] (ℝ × (Fin d → ℝ)) :=
+    (ContinuousLinearEquiv.prodComm ℝ (Fin d → ℝ) ℝ).toContinuousLinearMap
+  let G : (Fin d → ℝ) × ℝ → ℝ := F ∘ sw
+  have hG (c e : ℝ) : ContDiffOn ℝ 1 G (U ×ˢ Ioo (c - 1) (e + 1)) :=
+    hF.comp sw.contDiff.contDiffOn fun p hp => ⟨trivial, hp.1⟩
+  have hder (t : ℝ) (v : Fin d → ℝ) :
+      fderiv ℝ G (x₀, t) (v, 0) = fderiv ℝ F (t, x₀) (0, v) := by
+    have hF' : DifferentiableAt ℝ F (t, x₀) :=
+      (hF.contDiffAt ((isOpen_univ.prod hU).mem_nhds ⟨trivial, hx₀⟩)).differentiableAt one_ne_zero
+    have hcomp : HasFDerivAt G ((fderiv ℝ F (t, x₀)).comp sw) (x₀, t) :=
+      hF'.hasFDerivAt.comp (x₀, t) sw.hasFDerivAt
+    rw [hcomp.fderiv]
+    rfl
+  have hord (c e : ℝ) (hce : c ≤ e) :
+      HasFDerivAt (fun x => ∫ t in c..e, F (t, x))
+        (∑ i : Fin d, (∫ t in c..e, fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) •
+          coordCLMFin d i) x₀ := by
+    have h := TruthMines.Core.Analysis.hasFDerivAt_intervalIntegral_local
+      hU hce zero_lt_one (hG c e) hx₀
+    have hev (v : Fin d → ℝ) :
+        fderiv ℝ (fun x => ∫ t in c..e, F (t, x)) x₀ v =
+          ∫ t in c..e, fderiv ℝ F (t, x₀) (0, v) := by
+      change fderiv ℝ (fun x => ∫ t in c..e, G (x, t)) x₀ v = _
+      rw [h.2]
+      exact intervalIntegral.integral_congr fun t _ => hder t v
+    have hsum : fderiv ℝ (fun x => ∫ t in c..e, F (t, x)) x₀ =
+        ∑ i : Fin d, (∫ t in c..e, fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) •
+          coordCLMFin d i := by
       ext v
-      conv_lhs => rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply,
-        vecFin_eq_sum_basisVecFin v]
-      have hpair : ((0 : ℝ), ∑ i : Fin d, v i • basisVecFin d i) =
-          ∑ i : Fin d, v i • ((0 : ℝ), basisVecFin d i) := by
-        ext
-        · simp [Prod.fst_sum]
-        · simp [Prod.snd_sum]
-      rw [hpair, map_sum]
-      simp only [F', _root_.sum_apply, _root_.smul_apply, coordCLMFin,
-        ContinuousLinearMap.proj_apply, map_smul, smul_eq_mul]
-      refine Finset.sum_congr rfl fun i _ => mul_comm _ _
-    rwa [hL] at hcomp
-  let K : Set (ℝ × (Fin d → ℝ)) := uIcc a b ×ˢ Metric.closedBall x₀ (r / 2)
-  have hK_compact : IsCompact K := isCompact_uIcc.prod (isCompact_closedBall x₀ (r / 2))
-  have hK_sub : K ⊆ (Set.univ : Set ℝ) ×ˢ U :=
-    fun p hp => ⟨trivial, hcb_sub hp.2⟩
-  have huc : UniformContinuousOn (fun p : ℝ × (Fin d → ℝ) => F' p.2 p.1) K :=
-    hK_compact.uniformContinuousOn_of_continuous (hF'_cont.mono hK_sub)
-  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
-  rw [Asymptotics.isLittleO_iff]
-  intro c hc_pos
-  have hc'_pos : 0 < c / (|b - a| + 1) :=
-    div_pos hc_pos (by positivity)
-  obtain ⟨δ, hδ_pos, hδ_uc⟩ := Metric.uniformContinuousOn_iff.mp huc (c / (|b - a| + 1)) hc'_pos
-  let δ₀ : ℝ := min (r / 2) (δ / 2)
-  have hδ₀_pos : 0 < δ₀ := lt_min hr2_pos (half_pos hδ_pos)
-  filter_upwards [Metric.ball_mem_nhds (0 : Fin d → ℝ) hδ₀_pos] with h hh
-  have hh_norm_lt : ‖h‖ < δ₀ := by simpa using hh
-  have hh_r : ‖h‖ ≤ r / 2 := le_of_lt (lt_of_lt_of_le hh_norm_lt (min_le_left _ _))
-  have hh_δ : ‖h‖ < δ := lt_of_lt_of_le hh_norm_lt
-    ((min_le_right _ _).trans (le_of_lt (half_lt_self hδ_pos)))
-  have hx_mem : x₀ + h ∈ Metric.closedBall x₀ (r / 2) := by
-    rw [Metric.mem_closedBall, dist_self_add_left]
-    exact hh_r
-  have hint_x : IntervalIntegrable (fun t : ℝ => F (t, x₀ + h)) volume a b := by
-    have hc1 : Continuous (fun t : ℝ => F (t, x₀ + h)) :=
-      hF_cont.comp_continuous (continuous_id.prodMk continuous_const)
-        fun t => ⟨trivial, hcb_sub hx_mem⟩
-    exact hc1.intervalIntegrable a b
-  have hint_x0 : IntervalIntegrable (fun t : ℝ => F (t, x₀)) volume a b := by
-    have hc1 : Continuous (fun t : ℝ => F (t, x₀)) :=
-      hF_cont.comp_continuous (continuous_id.prodMk continuous_const)
-        fun t => ⟨trivial, hx₀⟩
-    exact hc1.intervalIntegrable a b
-  have hint_L : IntervalIntegrable (fun t : ℝ => F' x₀ t h) volume a b := by
-    have hc1 : Continuous (fun t : ℝ => F' x₀ t h) := by
-      have hc2 : Continuous (fun t : ℝ => F' x₀ t) :=
-        hF'_cont.comp_continuous (continuous_id.prodMk continuous_const)
-          fun t => ⟨trivial, hx₀⟩
-      exact (ContinuousLinearMap.apply ℝ ℝ h).continuous.comp hc2
-    exact hc1.intervalIntegrable a b
-  have hL₀_apply : L₀ h = ∫ t in a..b, F' x₀ t h := by
-    have hv_decomp : ∀ t : ℝ,
-        F' x₀ t h = ∑ i : Fin d, h i * fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i) := by
-      intro t
-      simp only [F', _root_.sum_apply, _root_.smul_apply, coordCLMFin,
-        ContinuousLinearMap.proj_apply, smul_eq_mul, mul_comm]
-    simp_rw [hv_decomp]
-    rw [intervalIntegral.integral_finsetSum]
-    · simp only [L₀, _root_.sum_apply, _root_.smul_apply,
-        coordCLMFin, ContinuousLinearMap.proj_apply, smul_eq_mul]
+      conv_lhs => rw [vecFin_eq_sum_basisVecFin v, map_sum]
+      rw [FunLike.coe_sum, Finset.sum_apply]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [intervalIntegral.integral_const_mul, mul_comm]
-    · intro i _
-      have hc1 : Continuous (fun t : ℝ => h i * fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) := by
-        have hc2 : Continuous (fun t : ℝ => fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) :=
-          ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), basisVecFin d i)).continuous.comp_continuousOn
-            hdf_cont).comp_continuous (continuous_id.prodMk continuous_const) fun t => ⟨trivial, hx₀⟩
-        exact continuous_const.mul hc2
-      exact hc1.intervalIntegrable a b
-  have hcomb :
-      (∫ t in a..b, F (t, x₀ + h)) - (∫ t in a..b, F (t, x₀)) - L₀ h =
-        ∫ t in a..b, (F (t, x₀ + h) - F (t, x₀) - F' x₀ t h) := by
-    rw [hL₀_apply, ← intervalIntegral.integral_sub hint_x hint_x0,
-        ← intervalIntegral.integral_sub (hint_x.sub hint_x0) hint_L]
-  change ‖(∫ t in a..b, F (t, x₀ + h)) - (∫ t in a..b, F (t, x₀)) - L₀ h‖ ≤ c * ‖h‖
-  rw [hcomb]
-  let B : Set (Fin d → ℝ) := Metric.closedBall x₀ ‖h‖
-  have hB_conv : Convex ℝ B := convex_closedBall x₀ ‖h‖
-  have hB_sub_cb : B ⊆ Metric.closedBall x₀ (r / 2) :=
-    Metric.closedBall_subset_closedBall hh_r
-  have hpt_bound : ∀ t ∈ uIoc a b,
-      ‖F (t, x₀ + h) - F (t, x₀) - F' x₀ t h‖ ≤ (c / (|b - a| + 1)) * ‖h‖ := by
-    intro t ht
-    have ht_cc : t ∈ uIcc a b := uIoc_subset_uIcc ht
-    let g_t : (Fin d → ℝ) → ℝ := fun y => F (t, y) - F' x₀ t y
-    have hg_diff : ∀ y ∈ B,
-        HasFDerivWithinAt g_t (F' y t - F' x₀ t) B y := by
-      intro y hy
-      exact ((h_diff_pt t y (hcb_sub (hB_sub_cb hy))).sub (F' x₀ t).hasFDerivAt).hasFDerivWithinAt
-    have hg_norm : ∀ y ∈ B, ‖F' y t - F' x₀ t‖ ≤ c / (|b - a| + 1) := by
-      intro y hy
-      have hy_K : (t, y) ∈ K := ⟨ht_cc, hB_sub_cb hy⟩
-      have hx0_K : (t, x₀) ∈ K := ⟨ht_cc, Metric.mem_closedBall_self hr2_pos.le⟩
-      have hdist : dist (t, y) (t, x₀) < δ := by
-        rw [Prod.dist_eq, dist_self, max_eq_right dist_nonneg]
-        exact lt_of_le_of_lt (Metric.mem_closedBall.mp hy) hh_δ
-      exact le_of_lt (by simpa [dist_eq_norm] using hδ_uc (t, y) hy_K (t, x₀) hx0_K hdist)
-    have hx0_B : x₀ ∈ B := Metric.mem_closedBall_self (norm_nonneg h)
-    have hxh_B : x₀ + h ∈ B := by
-      rw [Metric.mem_closedBall, dist_self_add_left]
-    have hmvt := hB_conv.norm_image_sub_le_of_norm_hasFDerivWithin_le hg_diff hg_norm hx0_B hxh_B
-    have hrew : g_t (x₀ + h) - g_t x₀ = F (t, x₀ + h) - F (t, x₀) - F' x₀ t h := by
-      simp only [g_t, map_add]
-      ring
-    simpa [hrew] using hmvt
-  have hint_bound := intervalIntegral.norm_integral_le_of_norm_le_const hpt_bound
-  have hab_le : |b - a| ≤ |b - a| + 1 := by linarith
-  calc
-    ‖∫ t in a..b, (F (t, x₀ + h) - F (t, x₀) - F' x₀ t h)‖
-        ≤ (c / (|b - a| + 1)) * ‖h‖ * |b - a| := hint_bound
-    _ = c * (|b - a| / (|b - a| + 1)) * ‖h‖ := by ring
-    _ ≤ c * 1 * ‖h‖ := by
-          gcongr
-          rw [div_le_one (by positivity)]
-          exact hab_le
-    _ = c * ‖h‖ := by ring
+      rw [map_smul, _root_.smul_apply, hev]
+      simp [coordCLMFin, smul_eq_mul, mul_comm]
+    rw [← hsum]
+    exact h.1.differentiableAt.hasFDerivAt
+  by_cases hab : a ≤ b
+  · exact hord a b hab
+  · have hrev := hord b a (le_of_not_ge hab)
+    have hfun : (fun x => ∫ t in a..b, F (t, x)) =
+        fun x => -(∫ t in b..a, F (t, x)) := by
+      funext x
+      exact intervalIntegral.integral_symm b a
+    have hsum : (∑ i : Fin d, (∫ t in a..b, fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) •
+        coordCLMFin d i) =
+      -(∑ i : Fin d, (∫ t in b..a, fderiv ℝ F (t, x₀) ((0 : ℝ), basisVecFin d i)) •
+        coordCLMFin d i) := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [intervalIntegral.integral_symm b a]
+      ext v
+      simp only [_root_.smul_apply, _root_.neg_apply, smul_eq_mul, neg_mul]
+    rw [hfun, hsum]
+    exact hrev.neg
 
 /-- Smoothness (`C^∞`) of the parametric interval integral `x ↦ ∫ t in a..b, F (t, x)` on any
 open subset `U ⊆ (Fin d → ℝ)`. -/
 lemma contDiffOn_top_intervalIntegral_fin {d : ℕ} {U : Set (Fin d → ℝ)} (hU : IsOpen U)
     {F : ℝ × (Fin d → ℝ) → ℝ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F ((Set.univ : Set ℝ) ×ˢ U)) (a b : ℝ) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun x => ∫ t in a..b, F (t, x)) U := by
-  have hU_prod : IsOpen ((Set.univ : Set ℝ) ×ˢ U) := isOpen_univ.prod hU
-  have h1_le : (1 : ℕ∞ω) ≤ ((⊤ : ℕ∞) : ℕ∞ω) := by simp
-  have h_nat : ∀ (k : ℕ) (G : ℝ × (Fin d → ℝ) → ℝ),
-      ContDiffOn ℝ (⊤ : ℕ∞) G ((Set.univ : Set ℝ) ×ˢ U) →
-      ContDiffOn ℝ k (fun x => ∫ t in a..b, G (t, x)) U := by
-    intro k
-    induction k with
-    | zero =>
-      intro G hG
-      change ContDiffOn ℝ 0 (fun x => ∫ t in a..b, G (t, x)) U
-      rw [contDiffOn_zero]
-      intro x hx
-      exact (hasFDerivAt_intervalIntegral_fin hU (hG.of_le h1_le) a b hx).continuousAt.continuousWithinAt
-    | succ k ih =>
-      intro G hG x hx
-      have hd : ∀ y ∈ U,
-          HasFDerivAt (fun z => ∫ t in a..b, G (t, z))
-            (∑ i : Fin d,
-              (∫ t in a..b, fderiv ℝ G (t, y) ((0 : ℝ), basisVecFin d i)) •
-                coordCLMFin d i) y :=
-        fun y hy => hasFDerivAt_intervalIntegral_fin hU (hG.of_le h1_le) a b hy
-      have hL_smooth : ContDiffOn ℝ k
-          (fun y => ∑ i : Fin d,
-            (∫ t in a..b, fderiv ℝ G (t, y) ((0 : ℝ), basisVecFin d i)) •
-              coordCLMFin d i) U := by
-        refine ContDiffOn.sum fun i _ => ?_
-        have hGi : ContDiffOn ℝ (⊤ : ℕ∞)
-            (fun p : ℝ × (Fin d → ℝ) => fderiv ℝ G p ((0 : ℝ), basisVecFin d i))
-            ((Set.univ : Set ℝ) ×ˢ U) := by
-          have hdfG : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ G) ((Set.univ : Set ℝ) ×ˢ U) :=
-            hG.fderiv_of_isOpen hU_prod (by simp)
-          exact (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), basisVecFin d i)).contDiff.comp_contDiffOn hdfG
-        exact (ih _ hGi).smul contDiffOn_const
-      have h_at : ContDiffAt ℝ (k + 1) (fun z => ∫ t in a..b, G (t, z)) x :=
-        contDiffAt_succ_iff_hasFDerivAt.mpr
-          ⟨_, ⟨U, hU.mem_nhds hx, hd⟩, hL_smooth.contDiffAt (hU.mem_nhds hx)⟩
-      exact h_at.contDiffWithinAt
-  rw [contDiffOn_infty]
-  intro k
-  exact h_nat k F hF
+  let sw : ((Fin d → ℝ) × ℝ) →L[ℝ] (ℝ × (Fin d → ℝ)) :=
+    (ContinuousLinearEquiv.prodComm ℝ (Fin d → ℝ) ℝ).toContinuousLinearMap
+  let G : (Fin d → ℝ) × ℝ → ℝ := F ∘ sw
+  have hG (c e : ℝ) : ContDiffOn ℝ (⊤ : ℕ∞) G (U ×ˢ Ioo (c - 1) (e + 1)) :=
+    hF.comp sw.contDiff.contDiffOn fun p hp => ⟨trivial, hp.1⟩
+  by_cases hab : a ≤ b
+  · exact TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim
+      hU hab zero_lt_one (hG a b)
+  · have hrev : ContDiffOn ℝ (⊤ : ℕ∞) (fun x => ∫ t in b..a, F (t, x)) U :=
+      TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim
+        hU (le_of_not_ge hab) zero_lt_one (hG b a)
+    have hfun : (fun x => ∫ t in a..b, F (t, x)) =
+        fun x => -(∫ t in b..a, F (t, x)) := by
+      funext x
+      exact intervalIntegral.integral_symm b a
+    rw [hfun]
+    exact hrev.neg
 
 /-- Periodicity shift invariance `∫_0^P g(t + c) dt = ∫_0^P g(t) dt` for any continuous
 `P`-periodic scalar function `g : ℝ → ℝ`. -/
