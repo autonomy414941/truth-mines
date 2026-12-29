@@ -151,6 +151,33 @@ public theorem isClosed_pairPeriodLattice (a : ℂ) (ha : a ≠ 0) (τ : UpperHa
   change IsClosed (e '' ((periodLattice M : Submodule ℤ (Fin 1 → ℂ)) : Set (Fin 1 → ℂ)))
   exact e.isClosed_image.2 hC
 
+/-- A continuous function periodic under the genuine genus-one period pair
+has compact range. Use the normalized full lattice and Mathlib's existing
+compact-range theorem, without reducing individual real coordinates. -/
+public theorem isCompact_range_of_periodic_pairPeriodLattice {F : Type*}
+    [TopologicalSpace F] (a : ℂ) (ha : a ≠ 0) (τ : UpperHalfPlane)
+    (f : ℂ → F) (hf : Continuous f)
+    (hper : ∀ z w, w ∈ pairPeriodLattice a (a * (τ : ℂ)) → f (z + w) = f z) :
+    IsCompact (Set.range f) := by
+  let M := onePeriod (τ : ℂ)
+  have hS : M.IsSymm := rfl
+  have hY := onePeriod_im_posDef τ
+  obtain ⟨hD, hL, _⟩ := riemannPeriodConverse M hS hY
+  let _ := hD
+  let _ := hL
+  let e := scaleEvalEquiv a ha
+  have hperiod : ∀ z w, w ∈ periodLattice M → (f ∘ e) (z + w) = (f ∘ e) z := by
+    intro z w hw
+    change f (e (z + w)) = f (e z)
+    rw [map_add]
+    apply hper
+    rw [← map_periodLattice_fin_one a (τ : ℂ)]
+    exact Submodule.mem_map.mpr ⟨w, hw, rfl⟩
+  have hc := IsZLattice.isCompact_range_of_periodic (periodLattice M) (f ∘ e)
+    (hf.comp e.toLinearMap.continuous_of_finiteDimensional) hperiod
+  rw [Set.range_comp, e.surjective.range_eq, Set.image_univ] at hc
+  exact hc
+
 /-- The existing exponential membership criterion for a genus-one period pair,
 phrased using the genuine integer span. The first period can be any nonzero
 complex scalar. -/

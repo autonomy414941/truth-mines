@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.GenusOne
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Piecewise
@@ -11,7 +11,6 @@ public import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Cover
 public import TruthMines.Core.NumberTheory.Transcendence.Deep.Lisse.EtGalois
 public import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Topology.Homotopy.Lifting
 
 /-!
@@ -1230,165 +1229,6 @@ open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.Curves
 open TruthMines.Core.NumberTheory.Transcendence.Analytic
 
-/-- **Liouville Rigidity on `ℂ / Λ`**:
-Every entire function `g : ℂ → ℂ` invariant under `periodLattice ω₁ (ω₁ * τ)` is constant. -/
-theorem eq_const_of_differentiable_and_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁)
-    (τ : UpperHalfPlane) {g : ℂ → ℂ} (hg : Differentiable ℂ g)
-    (hper : ∀ z : ℂ, ∀ lam ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)), g (z + lam) = g z)
-    (z w : ℂ) : g z = g w := by
-  let ω₂ : ℂ := (ω₁ : ℂ) * (τ : ℂ)
-  let parMap : ℝ × ℝ → ℂ := fun p ↦ (p.1 : ℂ) * (ω₁ : ℂ) + (p.2 : ℂ) * ω₂
-  have hpar_cont : Continuous parMap := by
-    dsimp [parMap]
-    fun_prop
-  let K_sq : Set ℂ := parMap '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)
-  have hK_comp : IsCompact (g '' K_sq) :=
-    ((isCompact_Icc.prod isCompact_Icc).image hpar_cont).image hg.continuous
-  have hrange_sub : Set.range g ⊆ g '' K_sq := by
-    rintro _ ⟨u, rfl⟩
-    have hH_pos : 0 < ω₁ * τ.im := mul_pos hω₁ τ.im_pos
-    let t₂ : ℝ := u.im / (ω₁ * τ.im)
-    let m₂ : ℤ := ⌊t₂⌋
-    let r₂ : ℝ := t₂ - (m₂ : ℝ)
-    have hr₂_Icc : r₂ ∈ Set.Icc (0 : ℝ) 1 :=
-      ⟨sub_nonneg.mpr (Int.floor_le t₂), by linarith [Int.lt_floor_add_one t₂]⟩
-    let u₁ : ℂ := u - (m₂ : ℂ) * ω₂ - (r₂ : ℂ) * ω₂
-    have hu₁_im : u₁.im = 0 := by
-      have hω₂_im : ω₂.im = ω₁ * τ.im := by
-        dsimp [ω₂]
-        simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
-      have him1 : ((m₂ : ℂ) * ω₂).im = (m₂ : ℝ) * (ω₁ * τ.im) := by
-        rw [Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul, add_zero, hω₂_im]
-      have him2 : ((r₂ : ℂ) * ω₂).im = r₂ * (ω₁ * τ.im) := by
-        rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, hω₂_im]
-      change (u - (m₂ : ℂ) * ω₂ - (r₂ : ℂ) * ω₂).im = 0
-      rw [Complex.sub_im, Complex.sub_im, him1, him2]
-      dsimp only [r₂, t₂]
-      have hcancel : u.im / (ω₁ * τ.im) * (ω₁ * τ.im) = u.im :=
-        div_mul_cancel₀ u.im hH_pos.ne'
-      linarith
-    let x₁ : ℝ := u₁.re
-    have hu₁_eq : u₁ = (x₁ : ℂ) := Complex.ext rfl (by simp [hu₁_im])
-    let t₁ : ℝ := x₁ / ω₁
-    let m₁ : ℤ := ⌊t₁⌋
-    let r₁ : ℝ := t₁ - (m₁ : ℝ)
-    have hr₁_Icc : r₁ ∈ Set.Icc (0 : ℝ) 1 :=
-      ⟨sub_nonneg.mpr (Int.floor_le t₁), by linarith [Int.lt_floor_add_one t₁]⟩
-    have hx₁_decomp : x₁ = r₁ * ω₁ + (m₁ : ℝ) * ω₁ := by
-      dsimp [r₁, t₁]
-      have hc : x₁ / ω₁ * ω₁ = x₁ := div_mul_cancel₀ x₁ hω₁.ne'
-      linarith
-    let z_red : ℂ := parMap (r₁, r₂)
-    let lam : ℂ := (m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂
-    have hlam_mem : lam ∈ periodLattice ω₁ ω₂ := ⟨m₁, m₂, rfl⟩
-    have hu_decomp : u = z_red + lam := by
-      have hc1 : (x₁ : ℂ) = (r₁ : ℂ) * (ω₁ : ℂ) + (m₁ : ℂ) * (ω₁ : ℂ) := by
-        exact_mod_cast hx₁_decomp
-      have hc2 : u = u₁ + (m₂ : ℂ) * ω₂ + (r₂ : ℂ) * ω₂ := by dsimp [u₁]; ring
-      rw [hc2, hu₁_eq, hc1]
-      dsimp [z_red, parMap, lam]; ring
-    refine ⟨z_red, ⟨(r₁, r₂), ⟨hr₁_Icc, hr₂_Icc⟩, rfl⟩, ?_⟩
-    rw [hu_decomp, hper z_red lam hlam_mem]
-  exact hg.apply_eq_apply_of_bounded (hK_comp.isBounded.subset hrange_sub) z w
-
-/-- **Complex Surjectivity of `XE`**:
-For every `x₀ : ℂ`, there exists `z ∉ periodLattice ω₁ (ω₁ * τ)` with
-`XE ω₁ (cexp (2 * π * I * τ)) z = x₀`. -/
-theorem exists_XE_eq_of_not_mem {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (x₀ : ℂ) :
-    ∃ z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)),
-      XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z = x₀ := by
-  classical
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  by_contra hno
-  have hno' : ∀ z ∉ Λ, XE ω₁ q z ≠ x₀ := fun z hz h ↦ hno ⟨z, hz, h⟩
-  let g : ℂ → ℂ := fun z ↦ if z ∈ Λ then 0 else (XE ω₁ q z - x₀)⁻¹
-  have hper : ∀ z : ℂ, ∀ lam ∈ Λ, g (z + lam) = g z := by
-    intro z lam hlam
-    have hiff : z + lam ∈ Λ ↔ z ∈ Λ :=
-      ⟨fun h ↦ by simpa using add_mem_periodLattice h (neg_mem_periodLattice hlam),
-       fun h ↦ add_mem_periodLattice h hlam⟩
-    dsimp only [g]
-    by_cases hz : z ∈ Λ
-    · rw [ite_eq_left (hiff.mpr hz), ite_eq_left hz]
-    · rw [ite_eq_right (mt hiff.mp hz), ite_eq_right hz, XE_add_period hω₁ τ z hlam]
-  have hd0 : HasDerivAt g 0 0 := by
-    rw [hasDerivAt_iff_tendsto_slope_zero]
-    have hg0 : g 0 = 0 := ite_eq_left (zero_mem_periodLattice _ _)
-    have hX := tendsto_sq_mul_XE_zero hω₁ hq1
-    have hid0 : Tendsto (fun t : ℂ ↦ t) (𝓝[≠] (0 : ℂ)) (𝓝 0) :=
-      tendsto_id.mono_left nhdsWithin_le_nhds
-    have hden : Tendsto (fun t : ℂ ↦ t ^ 2 * XE ω₁ q t - x₀ * t ^ 2) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-      have h0 : Tendsto (fun t : ℂ ↦ x₀ * t ^ 2) (𝓝[≠] (0 : ℂ)) (𝓝 (x₀ * 0 ^ 2)) :=
-        (hid0.pow 2).const_mul x₀
-      have h1 := hX.sub h0
-      simpa using h1
-    have hquot : Tendsto (fun t : ℂ ↦ t / (t ^ 2 * XE ω₁ q t - x₀ * t ^ 2))
-        (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-      have hdiv := Filter.Tendsto.div hid0 hden one_ne_zero
-      rwa [zero_div] at hdiv
-    refine hquot.congr' ?_
-    filter_upwards [eventually_not_mem_periodLattice_nhdsNE_zero hω₁ τ,
-      self_mem_nhdsWithin] with t ht_Λ ht_ne
-    have ht_ne' : t ≠ 0 := ht_ne
-    have hsub_ne : XE ω₁ q t - x₀ ≠ 0 := sub_ne_zero.mpr (hno' t ht_Λ)
-    change t / (t ^ 2 * XE ω₁ q t - x₀ * t ^ 2) = t⁻¹ • (g (0 + t) - g 0)
-    rw [zero_add, hg0, sub_zero]
-    dsimp only [g]
-    have ht_Λ' : t ∉ Λ := ht_Λ
-    rw [ite_eq_right ht_Λ', smul_eq_mul]
-    field_simp [ht_ne', hsub_ne]
-  have hg_diff : Differentiable ℂ g := by
-    intro z₀
-    by_cases hz₀ : z₀ ∈ Λ
-    · have hsub_d : HasDerivAt (fun z : ℂ ↦ z - z₀) 1 z₀ := by
-        simpa using (hasDerivAt_id z₀).sub_const z₀
-      have hd0' : HasDerivAt g 0 ((fun z : ℂ ↦ z - z₀) z₀) := by
-        dsimp only; rw [sub_self]; exact hd0
-      have hd_shift : HasDerivAt (g ∘ fun z : ℂ ↦ z - z₀) (0 * 1) z₀ :=
-        HasDerivAt.comp (h := fun z : ℂ ↦ z - z₀) z₀ hd0' hsub_d
-      have heq : g = (g ∘ fun z : ℂ ↦ z - z₀) := by
-        ext z
-        dsimp only [Function.comp_apply]
-        have hp := hper (z - z₀) z₀ hz₀
-        rwa [sub_add_cancel] at hp
-      rw [heq]
-      exact hd_shift.differentiableAt
-    · have hopen : IsOpen Λᶜ := (isClosed_periodLattice hω₁ τ).isOpen_compl
-      have hd_inv : DifferentiableAt ℂ (fun z : ℂ ↦ (XE ω₁ q z - x₀)⁻¹) z₀ :=
-        ((((differentiableOn_XE hω₁ τ).differentiableAt (hopen.mem_nhds hz₀)).sub_const x₀).inv
-          (sub_ne_zero.mpr (hno' z₀ hz₀)))
-      refine hd_inv.congr_of_eventuallyEq ?_
-      filter_upwards [hopen.mem_nhds hz₀] with z hz
-      dsimp only [g]
-      exact ite_eq_right hz
-  have hhalf_not : ((ω₁ / 2 : ℝ) : ℂ) ∉ Λ := by
-    rintro ⟨m₁, m₂, hm⟩
-    have him := congrArg Complex.im hm
-    simp only [Complex.ofReal_im, Complex.add_im, Complex.mul_im, Complex.intCast_im,
-      Complex.intCast_re, Complex.ofReal_re, mul_zero, add_zero, zero_mul, zero_add] at him
-    have hm₂0 : (m₂ : ℝ) = 0 :=
-      (mul_eq_zero.mp him.symm).resolve_right (mul_pos hω₁ τ.im_pos).ne'
-    have hm₂_z : m₂ = 0 := Int.cast_eq_zero.mp hm₂0
-    rw [hm₂_z] at hm
-    have hre := congrArg Complex.re hm
-    simp only [Int.cast_zero, zero_mul, add_zero, Complex.ofReal_re, Complex.mul_re,
-      Complex.intCast_re, Complex.intCast_im, Complex.ofReal_im, mul_zero, sub_zero] at hre
-    have h2m : (2 * m₁ : ℝ) = 1 := by
-      apply mul_right_cancel₀ hω₁.ne'
-      linarith
-    have hZ : 2 * m₁ = 1 := by exact_mod_cast h2m
-    omega
-  have heq0 := eq_const_of_differentiable_and_periodLattice hω₁ τ hg_diff hper
-    ((ω₁ / 2 : ℝ) : ℂ) 0
-  have hg0 : g 0 = 0 := ite_eq_left (zero_mem_periodLattice _ _)
-  have hgh : g ((ω₁ / 2 : ℝ) : ℂ) ≠ 0 := by
-    dsimp only [g]
-    rw [ite_eq_right hhalf_not]
-    exact inv_ne_zero (sub_ne_zero.mpr (hno' _ hhalf_not))
-  exact hgh (heq0.trans hg0)
-
 /-- Short Weierstrass cubic polynomial `X³ + A X + B ∈ k[X]`. -/
 def ellCubicPoly (k : Type) [Field k] (A B : ℤ) : k[X] :=
   X ^ 3 + C (A : k) * X + C (B : k)
@@ -2001,7 +1841,8 @@ theorem isAddQuotientCoveringMap_ellCoverMap {k : Type} [Field k] [CharZero k] {
       change pt (ellCoordX k A B x_S) = (x_S : ℂ) at h0
       rw [h0, sub_self, zero_mul] at hm
       exact zero_ne_one hm
-    obtain ⟨w₀, hw₀_Λ, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    obtain ⟨w₀, hw₀_Λ_native, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    have hw₀_Λ : w₀ ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := hw₀_Λ_native
     have hw₀_Y_sq : YE ω₁ q w₀ ^ 2 = y₀ ^ 2 := by
       rw [YE_sq_eq_cubic hω₁ τ hA_τ hB_τ hw₀_Λ, hw₀_X, hpt_curve]
     have hmk_u : ∀ w : ℂ, w ∉ Λ → XE ω₁ q w = x₀ → YE ω₁ q w = y₀ →

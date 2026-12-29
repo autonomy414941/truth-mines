@@ -5,7 +5,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsion
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
@@ -74,40 +74,6 @@ local instance instFreeLineDPN : FreeLine := FreeLine.assembled
 local instance instProGaloisDPN : ProGalois := ProGalois.assembled
 local instance instCoverReadyQualDPN : CoverReadyQual := CoverReadyQual.assembled
 attribute [local instance] analyticCurve
-
-/-- Surjectivity of `ellipticParamPoint hω₁ τ hA hB` onto all complex affine points of
-`shortWeierstrassCurve A B`. -/
-theorem ellipticParamPoint_surjective {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    [(shortWeierstrassCurve A B).IsElliptic]
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    (P : (shortWeierstrassCurve A B).toAffine.Point) :
-    ∃ z : ℂ, ellipticParamPoint hω₁ τ hA hB z = P := by
-  cases P with
-  | zero =>
-    exact ⟨0, (ellipticParamPoint_eq_zero_iff hω₁ τ hA hB 0).mpr (zero_mem_periodLattice _ _)⟩
-  | some x₀ y₀ hns₀ =>
-    set q := cexp (2 * Real.pi * I * (τ : ℂ))
-    set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-    have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-    obtain ⟨z, hz_not, hXz⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
-    have hYz_sq : YE ω₁ q z ^ 2 = y₀ ^ 2 := by
-      rw [YE_sq_eq_cubic hω₁ τ hA hB hz_not, hXz, shortCurve_eq_of_affine hns₀.1]
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hYz_sq with hY | hYneg
-    · refine ⟨z, ?_⟩
-      obtain ⟨_, hpt⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA hB hz_not
-      rw [hpt]
-      dsimp [q] at hY
-      simp [hXz, hY]
-    · have hnz_not : -z ∉ Λ := fun hmem ↦ hz_not (by simpa using neg_mem_periodLattice hmem)
-      refine ⟨-z, ?_⟩
-      obtain ⟨_, hpt⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA hB hnz_not
-      rw [hpt]
-      have hXn : XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (-z) = x₀ := by rw [XE_neg, hXz]
-      have hYn : YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (-z) = y₀ := by
-        dsimp [q] at hq1 hYneg
-        rw [YE_neg ω₁ hq1 z, hYneg, neg_neg]
-      simp [hXn, hYn]
 
 /-- Unconditional bijectivity of `D.torsionHom m` for every `m ≥ 1` (`[NeZero m]`). -/
 theorem torsionHom_bijective

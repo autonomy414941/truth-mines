@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldHeightsAndPeriods
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
@@ -649,57 +649,21 @@ theorem exists_complex_kleinSigmaLog_height_bound
       refine (hcont_on.continuousAt (hopen.mem_nhds hz₀)).congr ?_
       filter_upwards [hopen.mem_nhds hz₀] with z hz
       dsimp [G]; rw [ite_eq_right hz]
-  let parMap : ℝ × ℝ → ℂ := fun p ↦ (p.1 : ℂ) * (ω₁ : ℂ) + (p.2 : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))
-  have hpar_cont : Continuous parMap := by fun_prop
-  have hlogG_cont : Continuous (fun z : ℂ ↦ |(1 / 2 : ℝ) * Real.log (G z)|) :=
+  let F : ℂ → ℝ := fun z ↦ |(1 / 2 : ℝ) * Real.log (G z)|
+  have hF_cont : Continuous F :=
     continuous_abs.comp (continuous_const.mul (hG_cont.log fun z ↦ (hG_pos z).ne'))
-  let K_box : Set (ℝ × ℝ) := Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1
-  have hK_comp : IsCompact (parMap '' K_box) := (isCompact_Icc.prod isCompact_Icc).image hpar_cont
-  have hK_ne : (parMap '' K_box).Nonempty :=
-    ⟨parMap (0, 0), ⟨(0, 0), ⟨Set.left_mem_Icc.mpr zero_le_one, Set.left_mem_Icc.mpr zero_le_one⟩, rfl⟩⟩
-  obtain ⟨w_max, _, hw_max⟩ := hK_comp.exists_isMaxOn hK_ne hlogG_cont.continuousOn
-  set B₀ : ℝ := |(1 / 2 : ℝ) * Real.log (G w_max)|
-  refine ⟨B₀, abs_nonneg _, fun z hz_not_lat ↦ ?_⟩
-  have hH_pos : 0 < ω₁ * τ.im := mul_pos hω₁ τ.im_pos
-  let t₂ : ℝ := z.im / (ω₁ * τ.im)
-  let m₂ : ℤ := ⌊t₂⌋
-  let r₂ : ℝ := t₂ - (m₂ : ℝ)
-  have hr₂_Icc : r₂ ∈ Set.Icc (0 : ℝ) 1 :=
-    ⟨sub_nonneg.mpr (Int.floor_le t₂), by linarith [Int.lt_floor_add_one t₂]⟩
-  let u₁ : ℂ := z - (m₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ)) - (r₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))
-  have hu₁_im : u₁.im = 0 := by
-    change (z - (m₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ)) - (r₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))).im = 0
-    simp only [Complex.sub_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
-    change z.im - (m₂ : ℝ) * (ω₁ * τ.im) - r₂ * (ω₁ * τ.im) = 0
-    dsimp [r₂, t₂]
-    have hc : z.im / (ω₁ * τ.im) * (ω₁ * τ.im) = z.im := div_mul_cancel₀ z.im hH_pos.ne'
-    linarith
-  let t₁ : ℝ := u₁.re / ω₁
-  let m₁ : ℤ := ⌊t₁⌋
-  let r₁ : ℝ := t₁ - (m₁ : ℝ)
-  have hr₁_Icc : r₁ ∈ Set.Icc (0 : ℝ) 1 :=
-    ⟨sub_nonneg.mpr (Int.floor_le t₁), by linarith [Int.lt_floor_add_one t₁]⟩
-  have hu₁_eq : u₁ = ((r₁ * ω₁ + (m₁ : ℝ) * ω₁ : ℝ) : ℂ) := by
-    apply Complex.ext
-    · simp only [Complex.ofReal_re]
-      dsimp [r₁, t₁]
-      have hc : u₁.re / ω₁ * ω₁ = u₁.re := div_mul_cancel₀ u₁.re hω₁.ne'
-      linarith
-    · simp [hu₁_im]
-  let z_red : ℂ := parMap (r₁, r₂)
-  let lam : ℂ := (m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))
-  have hlam_mem : lam ∈ Λ := ⟨m₁, m₂, rfl⟩
-  have hz_decomp : z = z_red + lam := by
-    have hc : z = u₁ + (m₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ)) + (r₂ : ℂ) * ((ω₁ : ℂ) * (τ : ℂ)) := by
-      dsimp [u₁]; ring
-    rw [hc, hu₁_eq]
-    dsimp [z_red, parMap, lam]; push_cast; ring
-  have hGz : G z = G z_red := by rw [hz_decomp]; exact hG_per z_red lam hlam_mem
-  have hle : |(1 / 2 : ℝ) * Real.log (G z)| ≤ B₀ := by
-    rw [hGz]
-    exact hw_max ⟨(r₁, r₂), ⟨hr₁_Icc, hr₂_Icc⟩, rfl⟩
-  rwa [hG_val_log hz_not_lat] at hle
+  have hF_per : ∀ z w, w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice
+      (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) → F (z + w) = F z := by
+    intro z w hw
+    dsimp [F]
+    rw [hG_per z w hw]
+  have hc := TruthMines.Core.Geometry.Hodge.isCompact_range_of_periodic_pairPeriodLattice
+    (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ F hF_cont hF_per
+  obtain ⟨B₀, hB₀⟩ := hc.bddAbove
+  refine ⟨max B₀ 0, le_max_right _ _, fun z hz_not_lat ↦ ?_⟩
+  have hle : |(1 / 2 : ℝ) * Real.log (G z)| ≤ B₀ := hB₀ ⟨z, rfl⟩
+  rw [hG_val_log hz_not_lat] at hle
+  exact hle.trans (le_max_left _ _)
 
 private theorem lattice_real_coords_eq {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
     {a₁ a₂ b₁ b₂ : ℝ}
@@ -884,7 +848,8 @@ theorem complexPeriod_short_eq {A B : ℤ}
     refine measure_union_null (measure_union_null (hvol_re 0) (hvol_re (1 / 2))) (hvol_im 0)
   have hcompl_sub : (Φ '' R_open)ᶜ ⊆ Φ '' (B₀ ∩ U_dom) := by
     intro x₀ hx₀
-    obtain ⟨z₀, hz₀_lat, hz₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    obtain ⟨z₀, hz₀_lat_native, hz₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    have hz₀_lat : z₀ ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := hz₀_lat_native
     have hH_pos : 0 < ω₁ * τ.im := mul_pos hω₁ τ.im_pos
     let t₂ : ℝ := z₀.im / (ω₁ * τ.im)
     let m₂ : ℤ := ⌊t₂⌋
@@ -1172,7 +1137,8 @@ theorem realPeriod_short_eq {A B : ℤ}
     let y_x : ℝ := Real.sqrt (x ^ 3 + (A : ℝ) * x + (B : ℝ))
     have hy_pos : 0 < y_x := Real.sqrt_pos.mpr hcub_x
     have hy_sq : y_x ^ 2 = x ^ 3 + (A : ℝ) * x + (B : ℝ) := Real.sq_sqrt hcub_x.le
-    obtain ⟨w₀, hw₀_lat, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ (x : ℂ)
+    obtain ⟨w₀, hw₀_lat_native, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ (x : ℂ)
+    have hw₀_lat : w₀ ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := hw₀_lat_native
     have hw₀_Ysq : YE ω₁ q w₀ ^ 2 = (y_x : ℂ) ^ 2 := by
       have hc := YE_sq_eq_cubic hω₁ τ hA_τ hB_τ hw₀_lat
       change YE ω₁ q w₀ ^ 2 = XE ω₁ q w₀ ^ 3 + (A : ℂ) * XE ω₁ q w₀ + (B : ℂ) at hc

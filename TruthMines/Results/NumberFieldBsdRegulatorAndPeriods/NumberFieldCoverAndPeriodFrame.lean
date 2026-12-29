@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.ComplexGreenAndThirdKind
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.FieldTheory.Galois.Basic
@@ -536,7 +536,8 @@ theorem isAddQuotientCoveringMap_ellCoverMapNF {k : Type} [Field k] [CharZero k]
       change pt (ellCoordXNF k A B x_S) = ι x_S at h0
       rw [h0, sub_self, zero_mul] at hm
       exact zero_ne_one hm
-    obtain ⟨w₀, hw₀_Λ, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    obtain ⟨w₀, hw₀_Λ_native, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    have hw₀_Λ : w₀ ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := hw₀_Λ_native
     have hw₀_Y_sq : YE ω₁ q w₀ ^ 2 = y₀ ^ 2 := by
       rw [YE_sq_eq_cubic hω₁ τ hA_τ hB_τ hw₀_Λ, hw₀_X, hpt_curve]
     have hmk_u : ∀ w : ℂ, w ∉ Λ → XE ω₁ q w = x₀ → YE ω₁ q w = y₀ →
@@ -4525,7 +4526,6 @@ theorem exists_conjugate_symmetric_uniformizers
   let _ := shortComplex_isElliptic A B
   let q := cexp (2 * Real.pi * I * (τ : ℂ))
   let Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-  have hqC1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
   obtain ⟨b_τ, hb_τ, _⟩ := exists_two_mul_re_eq_int_of_cexp_eq_ofReal hq0 hq_eq
   rcases hS_eq : S with _ | ⟨x_S, y_S, hns_S⟩
   · exact (hS_ne0 hS_eq).elim
@@ -4534,22 +4534,14 @@ theorem exists_conjugate_symmetric_uniformizers
         ellipticParamPoint hω₁ τ hA_τ hB_τ w =
           Point.some (σ x_S) (σ y_S) (shortNonsingular_map σ hns_S) := by
     intro σ
-    obtain ⟨w₀, hw₀_Λ, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ (σ x_S)
-    have hcurve : (σ y_S) ^ 2 = (σ x_S) ^ 3 + (A : ℂ) * (σ x_S) + (B : ℂ) := by
-      have he := (shortNonsingular_map σ hns_S).1
-      rw [WeierstrassCurve.Affine.equation_iff] at he
-      dsimp [shortWeierstrassCurve] at he; linear_combination he
-    have hY_sq : YE ω₁ q w₀ ^ 2 = (σ y_S) ^ 2 := by
-      rw [YE_sq_eq_cubic hω₁ τ hA_τ hB_τ hw₀_Λ, hw₀_X, hcurve]
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hY_sq with hY_pos | hY_neg
-    · obtain ⟨_, hp⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hw₀_Λ
-      refine ⟨w₀, hw₀_Λ, hp.trans ?_⟩
-      simp only [Point.some.injEq]; exact ⟨hw₀_X, hY_pos⟩
-    · have hnw₀_Λ : -w₀ ∉ Λ := fun hm ↦ hw₀_Λ (by simpa using neg_mem_periodLattice hm)
-      obtain ⟨_, hp⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hnw₀_Λ
-      refine ⟨-w₀, hnw₀_Λ, hp.trans ?_⟩
-      simp only [Point.some.injEq]
-      exact ⟨by rw [XE_neg, hw₀_X], by rw [YE_neg ω₁ hqC1, hY_neg, neg_neg]⟩
+    obtain ⟨w, hw⟩ := ellipticParamPoint_surjective hω₁ τ hA_τ hB_τ
+      (Point.some (σ x_S) (σ y_S) (shortNonsingular_map σ hns_S))
+    have hw_not : w ∉ Λ := by
+      intro hmem
+      have h0 := (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ w).mpr hmem
+      rw [hw] at h0
+      exact nomatch h0
+    exact ⟨w, hw_not, hw⟩
   choose z_raw hz_raw_Λ hz_raw_pt using hex_raw
   let ι_alg : L := ⟨I, hI_L⟩
   have hι_sq : ι_alg ^ 2 = -1 := by
