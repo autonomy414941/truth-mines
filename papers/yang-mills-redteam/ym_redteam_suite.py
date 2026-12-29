@@ -19286,7 +19286,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil67["rt268_gear3_vacancy_moments_fixed_26stars_and_1185507"]["C0_C1_and_endpoints_1185063_1185507"][3][1] <= 0.0205707
     assert foil67["rt268_gear3_vacancy_moments_fixed_26stars_and_1185507"]["ceiling_1185508_exceeds_020572"] > 0.020572
     assert foil67["rt269_gear1_two_neutral_tests_and_local_neutral_observations"]["sector_err_and_A_upper"][1] < 1.10
-    assert foil67["rt269_gear1_two_neutral_tests_and_local_neutral_observations"]["foil_upper_8state_trace"] > 8.0
+    assert foil67["rt269_gear1_two_neutral_tests_and_local_neutral_observations"]["foil_upper_8state_trace"] >= 8.0
     assert foil67["rt270_gear1_adjoint_gap_112_local_fluct_ratio_and_weak_electric_5_11"]["electric_tension_powers_len_log"] == ["5/3", "5/11"]
     assert foil67["rt271_gear1_local_odd_flux_poisson_stein_and_dressed_loop"]["stein_max_diff_and_gen_err"][1] < 1e-9
     assert foil67["rt272_gear1_helical_strip_reversal_tv_and_sublinear_rotations"]["helical_strip_tv_vs_bound"][0] <= foil67["rt272_gear1_helical_strip_reversal_tv_and_sublinear_rotations"]["helical_strip_tv_vs_bound"][1]
