@@ -1,0 +1,1203 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{upquote}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={An Effective 13/5 Pentagonal Projection-Area Inequality for Five-Dimensional Convex Bodies},
+  pdfauthor={},
+  pdfsubject={Convex geometry, projection areas, Lean 4 formalization}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\pref}{\operatorname{pref}}
+\newcommand{\suff}{\operatorname{suff}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\lcode}[1]{\texttt{#1}}
+
+\title{An Effective $13/5$ Pentagonal Projection-Area Inequality\\for Five-Dimensional Convex Bodies}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.96\textwidth}{\small\sloppy
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This paper is an AI-generated mathematical manuscript with no human author claimed,
+deposited under sponsor account Toru Tanaka (account holder; no authorship claimed; no
+independent human mathematical verification of the proofs is claimed beyond automated
+machine verification and submission checks) and made available under CC~BY~4.0
+(attribution to the Truth Mines project).
+Theorem~\ref{thm:main} (exact statement parity with \lean{Claim.pentagonal_projection_area_ratio_bound})
+and all supporting analytic, discrete, and geometric results in
+Sections~\ref{sec:strips}--\ref{sec:pentagon}---including the projection-level three-coordinate
+bound \lean{normalized_three_coordinate_bound} (of which Theorem~\ref{thm:three-coord} is an
+immediate specialization) and its five-dimensional bridge \lean{normalized_triangle_areas}---are
+formally verified in Lean~4 (\lean{leanprover/lean4:v4.35.0}, Mathlib rev
+\lean{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the self-contained 10-module package
+\lean{TruthMines/Results/HuhProjectionAreaPentagon} (1{,}986 lines, importing only Mathlib)
+in \url{https://github.com/tomato414941/truth-mines} at pinned commit
+\lean{57c32c63cd776c1ebd6481a8a13a4e5de47f8a2d} (package directory Git tree
+\lean{2fcbe84f26fea642d1f2ec946b8e124a7bb05188}).
+Building \lean{TruthMines.Results.HuhProjectionAreaPentagon.Solution} at this commit completes
+cleanly in 2{,}854 Lake jobs with zero \lcode{sorry}s, and inspecting the verified environment
+via \lcode{\#check} and \lcode{\#print axioms} reports that
+\lean{pentagonal_projection_area_ratio_bound} has type
+\lean{Claim.pentagonal_projection_area_ratio_bound} and depends solely on the standard Lean
+axioms \lean{propext}, \lean{Classical.choice}, and \lean{Quot.sound}.
+The concrete $34/13$ circulant illustration and unit-squares lower bound in
+Section~\ref{sec:illustrations}, the parallelepiped $9/8$ remark in Section~\ref{sec:intro},
+and the compactness remark comparing against Folkerts's rank-three obstruction in
+Section~\ref{sec:intro} are elementary prose illustrations outside the formal Lean \lean{Claim}.}}
+\end{center}
+
+\begin{abstract}
+June Huh (\emph{Volume polynomials}, \lean{arXiv:2601.13249v4}, \S1.2, Conjecture~1.7)
+asked whether the five four-coordinate Lorentzian conditions characterize the ten
+two-dimensional coordinate projection areas of a convex body in $\R^5$.
+The qualitative failure of Conjecture~1.7 and its closure is already known from work of
+C.~Folkerts on entrywise-positive hollow rank-three projection-area matrices and is not
+claimed here as new.
+In this paper we establish an explicit, universal quantitative obstruction valid for every
+nonempty compact convex subset $A \subseteq \R^5$ whose ten coordinate pair projections
+have strictly positive two-dimensional Lebesgue area $A_{ij} = \area(\pi_{ij}(A)) > 0$:
+there exists a cyclic index $i \in \Z/5\Z$ such that
+\[
+  A_{i,i+1}\, A_{i+2,i+4} \le \frac{13}{5}\, A_{i,i+2}\, A_{i+1,i+4},
+\]
+with $13/5 = 2.6 < \varphi^2 = (3 + \sqrt{5})/2 \approx 2.618034$, where
+$\varphi = (1 + \sqrt{5})/2$ is the golden ratio.
+The geometric core of the proof is a width-normalized three-coordinate projection-area
+inequality: for every compact convex set $K \subseteq [0,1]^3$ whose three coordinate
+projections onto the axes are $[0,1]$, the outer projection area satisfies
+\[
+  A_{xz} \le \frac{13}{10}\bigl(A_{xy} + A_{yz}\bigr).
+\]
+This bound is proved without smoothness or nonempty-interior hypotheses by decomposing
+each transverse planar projection into concave forward and backward running-width envelopes,
+covering the outer projection by finite slab rectangles in both directions, applying exact
+discrete integration by parts and a rational polynomial certificate on uniform grids, and
+eliminating the remaining crossed-increment error via uniform continuity.
+Combined with an elementary lower-bound body of five unit squares, the theorem confines the
+universal five-dimensional pentagonal ratio supremum to $[2, 13/5]$, and excludes concrete
+globally Lorentzian integer circulant matrices (such as cycle-edge $34$, distance-two $13$)
+from the closure of the realization locus.
+All proofs of the main inequalities are completely machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Coordinate projection areas and Huh's five-dimensional question}
+
+Let $A \subseteq \R^d$ be a convex body, meaning a nonempty compact convex subset of $\R^d$
+(following Schneider~\cite[\S1.1]{Schneider2014}, without assuming nonempty interior or boundary
+smoothness). For each pair of distinct coordinate indices $i, j \in \{0, \dots, d-1\}$, let
+$\pi_{ij} : \R^d \to \R^2$ be the coordinate projection $\pi_{ij}(x) = (x_i, x_j)$, and
+let $A_{ij} = \lambda_2(\pi_{ij}(A))$ denote the two-dimensional Lebesgue measure of its image.
+The symmetric hollow array $(A_{ij})_{0 \le i,j < d}$ (with $A_{ii} = 0$) is the
+\emph{coordinate projection-area matrix} of~$A$.
+
+Understanding which symmetric hollow nonnegative arrays arise as coordinate projection-area
+matrices of convex bodies connects convex geometry to algebraic geometry and Lorentzian
+polynomials. In dimension $d = 4$, Huang, Huh, Micha\l{}ek, Wang, and
+Wang~\cite[Theorem~1.4(2) and Proposition~3.1]{HuangHuhMichalekWangWang2025} proved that a
+nonnegative hollow $4 \times 4$ symmetric array $(q_{ij})$ is the projection-area matrix of a
+convex body in $\R^4$ if and only if the three square roots of opposite-pair products
+$\sqrt{q_{01}q_{23}}$, $\sqrt{q_{02}q_{13}}$, and $\sqrt{q_{03}q_{12}}$ satisfy the triangle
+inequalities---equivalently, the symmetric matrix $(q_{ij})$ has at most one positive
+eigenvalue (and exact signature $(1,3)$ when the off-diagonal entries are positive and the
+three triangle inequalities are strict). Notice that this characterizes the realization locus
+itself, not merely its closure, and that the complementary-index projection convention used
+in~\cite{HuangHuhMichalekWangWang2025} leaves the three opposite-pair products unchanged.
+
+In his survey \emph{Volume polynomials}, Huh~\cite[\S1.2, Conjecture~1.7]{Huh2026} asked
+whether the analogous local test suffices in dimension $d = 5$: namely, whether a nonnegative
+hollow $5 \times 5$ symmetric array $(q_{ij})$ is realized by a convex body in $\R^5$ whenever
+all five of its $4 \times 4$ principal restrictions satisfy the four-dimensional Lorentzian
+criterion. (This is distinct from Conjecture~1.6 of~\cite{Huh2026}, which concerns
+three-dimensional projections perpendicular to two coordinate axes, and from the mixed
+correlation inequalities studied in~\cite{HuhMichalekWangXiao2026}.)
+
+\subsection{Main results}
+
+Indexing coordinates by $\Z/5\Z$ and writing $A_{ij} = \lambda_2(\pi_{ij}(A))$, we prove
+the following explicit universal inequality for all five-dimensional convex bodies with
+positive pair projection areas.
+
+\begin{theorem}[Effective pentagonal projection-area inequality]\label{thm:main}
+Let $A \subseteq \R^5$ be a nonempty compact convex set such that $A_{ij} > 0$ for all
+distinct $i, j \in \Z/5\Z$. Then there exists $i \in \Z/5\Z$ such that
+\begin{equation}\label{eq:main-pentagon}
+  A_{i,i+1}\, A_{i+2,i+4} \le \frac{13}{5}\, A_{i,i+2}\, A_{i+1,i+4}.
+\end{equation}
+\end{theorem}
+
+Equivalently, the smallest of the five scale-invariant pentagonal cross-ratios
+\begin{equation}\label{eq:pentagon-ratio}
+  \rho_i(A) \coloneqq \frac{A_{i,i+1}\, A_{i+2,i+4}}{A_{i,i+2}\, A_{i+1,i+4}}
+  \qquad (i \in \Z/5\Z)
+\end{equation}
+never exceeds $13/5 = 2.6$. Since $(11/5)^2 = 121/25 < 5$, this constant lies strictly below
+the golden-ratio square $\varphi^2 = (3 + \sqrt{5})/2 \approx 2.618034$ permitted by the
+five four-coordinate triangle inequalities, where $\varphi = (1 + \sqrt{5})/2$.
+
+Theorem~\ref{thm:main} is derived from a new width-normalized inequality in three dimensions,
+which is the main geometric engine of the paper.
+
+\begin{theorem}[Width-normalized three-coordinate projection-area bound]\label{thm:three-coord}
+Let $K \subseteq \R^3$ be a nonempty compact convex set whose images under the three
+coordinate projections $(x,y,z) \mapsto x$, $y$, and $z$ are all equal to $[0,1]$. Let
+\begin{align*}
+  P &= \{(y,x) : (x,y,z) \in K\}, &
+  Q &= \{(y,z) : (x,y,z) \in K\}, &
+  R &= \{(x,z) : (x,y,z) \in K\}
+\end{align*}
+be its three coordinate pair projections (with the shared slicing coordinate $y$ written first
+in $P$ and $Q$). Then
+\begin{equation}\label{eq:three-coord}
+  \lambda_2(R) \le \frac{13}{10}\bigl(\lambda_2(P) + \lambda_2(Q)\bigr).
+\end{equation}
+\end{theorem}
+
+In Theorem~\ref{thm:three-coord}, the coefficient $13/10$ cannot be lowered to~$1$ even for
+zonotopes: Jung~\cite{Jung2026CutMetric} reports counterexamples to the unrelaxed
+width-normalized triangle inequality for zonotopes (indeed, as an elementary prose illustration
+outside our formal Lean \lean{Claim}, the parallelepiped
+$K = \{(\frac{v+w}{2}, \frac{u+v+w}{3}, \frac{u+w}{2}) : u,v,w \in [0,1]\}$ has all three
+coordinate projections equal to $[0,1]$ and pair areas $\lambda_2(P) = \lambda_2(Q) = 1/3$,
+$\lambda_2(R) = 3/4$, giving $\lambda_2(R)/(\lambda_2(P) + \lambda_2(Q)) = 9/8 > 1$).
+The constant $13/10$ emerges from an exact decomposition of the two-sided slab cover into
+$1 + 3/10$, where $3/10$ controls a discrete mixed boundary-variation functional on concave
+excess profiles.
+
+\subsection{Relationship to prior art and precise mathematical delta}
+
+It is important to state clearly what is already known and what constitutes the mathematical
+contribution of this paper.
+
+\paragraph{Qualitative disproof already known (Folkerts).}
+The qualitative failure of Huh's Conjecture~1.7 and of its closure variant is already
+established by C.~Folkerts~\cite[Theorem~1.1 and Corollary~5.3]{Folkerts2026}, verified in
+Lean~4 at pinned commit \lean{7ce3bbb734a342451cc1e990533e2cc63168a90e} (author-reported
+Palomar Registry record \lean{PALOMAR-2026-11-20-000004} v1). Specifically, Folkerts proved
+that no hollow symmetric matrix in dimension $d \ge 5$ that is entrywise positive off the
+diagonal and has rank at most three lies in the closure of the coordinate projection-area
+realization locus, and deduced by continuity perturbation an open family of entrywise-positive
+hollow nonrealizable matrices whose every $4 \times 4$ principal submatrix has strict
+Lorentzian signature $(1,3)$. We make no claim of proving a previously unknown qualitative
+disproof of Conjecture~1.7.
+
+\paragraph{Non-effective gap vs.\ explicit universal constant.}
+Even relative to Folkerts's rank-three nonapproximation theorem, the quantitative distinction is
+substantial. Consider the following prose argument (outside our formal Lean \lean{Claim}):
+for any real numbers $a, b$, denote by $C(a, b)$ the hollow $5 \times 5$ symmetric circulant
+matrix with $c_{ij} = a$ for $i - j \equiv \pm 1 \pmod 5$, $c_{ij} = b$ for
+$i - j \equiv \pm 2 \pmod 5$, and $c_{ii} = 0$. Given any convex body $A \subseteq \R^5$ with
+positive pair areas, we may rescale each coordinate $x_i \mapsto s_i x_i$ ($s_i > 0$) so that
+the rescaled convex body $\tilde{A}$ has all five distance-two projection areas equal to~$1$,
+since the odd-cycle linear system $\log s_i + \log s_{i+2} = -\log A_{i,i+2}$ ($i \in \Z/5\Z$)
+has the unique solution
+\[
+  \log s_i = \frac{1}{2}\bigl(-\log A_{i,i+2} + \log A_{i+2,i+4} - \log A_{i+4,i+1}
+    + \log A_{i+1,i+3} - \log A_{i+3,i}\bigr).
+\]
+In these distance-two-normalized coordinates, let $t_i = \sqrt{\tilde{A}_{i,i+1}} > 0$.
+Because each ratio~\eqref{eq:pentagon-ratio} is coordinate-scale invariant and involves one
+cycle edge $(i,i+1)$ and three distance-two pairs $(i+2,i+4)$, $(i,i+2)$, $(i+1,i+4)$, we have
+$\rho_i(A) = t_i^2$. On each four-coordinate subset $\{i,i+1,i+2,i+3\}$, the opposite-pair
+square roots are $t_i t_{i+2}$, $1$, and $t_{i+1}$, so the four-dimensional triangle inequality
+yields $t_i t_{i+2} \le 1 + t_{i+1}$. If $m = \min_i t_i > 1$ and $M = \max_i t_i = t_{i_0}$,
+then $M m \le t_{i_0} t_{i_0+2} \le 1 + t_{i_0+1} \le 1 + M$, whence
+\[
+  m \le M \le \frac{1}{m - 1} \quad\Longrightarrow\quad m^2 - m - 1 \le 0
+  \quad\Longrightarrow\quad m \le \varphi,
+\]
+and therefore $\sup_A \min_i \rho_i(A) \le \varphi^2$. Suppose for contradiction that this
+supremum equals $\varphi^2$, and pick a sequence of five-dimensional convex bodies
+$(A^{(k)})_{k \ge 1}$ with $\min_i \rho_i(A^{(k)}) \to \varphi^2$. For all sufficiently
+large $k$ (so that $m^{(k)} > 1$), the distance-two-normalized body $\tilde{A}^{(k)}$ realizes
+its rescaled projection-area matrix (hence lies in Folkerts's realization locus), has all five
+distance-two entries equal to~$1$, and has all five cycle-edge entries
+$(t_i^{(k)})^2 \in [(m^{(k)})^2, 1/(m^{(k)} - 1)^2] \to \varphi^2$ as $m^{(k)} \to \varphi^-$. Thus the sequence of realized matrices converges entrywise to
+$C(\varphi^2, 1)$, whose eigenvalues are $5 + \sqrt{5}$, $0$, $0$, $-(5+\sqrt{5})/2$,
+$-(5+\sqrt{5})/2$, so $\operatorname{rank} C(\varphi^2, 1) = 3$. Since $C(\varphi^2, 1)$ is
+entrywise positive off the diagonal, Folkerts's Theorem~1.1 excludes it from the realization
+closure---a contradiction. Thus Folkerts's result implies $\sup_A \min_i \rho_i(A) < \varphi^2$
+non-constructively, yet yields no explicit numerical bound below $\varphi^2$.
+
+Our mathematical delta is the explicit universal all-convex-body upper bound $13/5$ in
+Theorem~\ref{thm:main}, proved directly via the explicit width-normalized three-coordinate
+bound $13/10$ in Theorem~\ref{thm:three-coord}, with no compactness or perturbation step.
+
+\paragraph{Related subclass results.}
+In the publicly available abstracts of his December 2026 research reports (inspected via their
+public abstract pages; full PDFs were not retrieved), H.~C.~Jung reports an exact odd-cycle
+supremum of~$2$ for zonotopes together with counterexamples to an unrelaxed width-normalized
+triangle inequality~\cite{Jung2026CutMetric}, odd-cycle rigidity for Ptolemaic matrices and
+ellipsoids~\cite{Jung2026Ptolemaic}, and global Lorentzianity for zonoid projection-area
+matrices~\cite{Jung2026Zonoid}.
+By contrast, Theorems~\ref{thm:main} and~\ref{thm:three-coord} apply to arbitrary nonempty
+compact convex sets satisfying their stated positivity and normalization hypotheses, without
+restricting to zonoids, zonotopes, ellipsoids, or smooth bodies. No claim of optimality of
+$13/5$ or $13/10$ is made.
+
+\subsection{Outline of the proof and paper}
+
+Section~\ref{sec:strips} develops the planar slice and running-envelope decomposition of a
+width-normalized planar convex set, avoiding any smoothness hypothesis by proving
+closed-interval continuity from concavity plus upper semicontinuity. Section~\ref{sec:scalar}
+proves the exact rational scalar inequality $M\Psi(I,m) \le \frac{3}{10}(I+J)$.
+Section~\ref{sec:discrete} proves the concavity integral inequalities and finite-grid
+integration-by-parts bound $\mathcal{M}_n(e,f) \le \frac{3}{10}(\int_0^1 e + \int_0^1 f)$.
+Section~\ref{sec:slab} builds the forward and backward finite slab covers, cancels all
+boundary and same-direction terms by exact telescoping, eliminates the crossed increment sum
+via Heine--Cantor uniform continuity, and completes Theorem~\ref{thm:three-coord}.
+Section~\ref{sec:pentagon} performs coordinatewise affine normalization and five-cycle
+summation to prove Theorem~\ref{thm:main}. Section~\ref{sec:illustrations} presents the prose
+illustrations ($34/13$ globally Lorentzian integer circulant and the five-unit-squares lower
+bound~$2$), and Section~\ref{sec:formalization} summarizes the Lean~4 module structure,
+verification audit, and trust boundary.
+
+\section{Planar Strips and Running-Width Envelopes}\label{sec:strips}
+
+We begin with the geometry of a single two-dimensional coordinate projection normalized to
+have unit extent in both directions.
+
+\begin{definition}[Full strip]\label{def:full-strip}
+A \emph{full strip} is a compact convex subset $P \subseteq \R^2$ such that
+$\pr_1(P) = [0,1]$ and $\pr_2(P) = [0,1]$. For each $y \in \R$, its vertical slice is
+$S_P(y) = \{x \in \R : (y,x) \in P\}$. For each $y \in [0,1]$ (where $S_P(y)$ is nonempty and
+bounded), its lower and upper boundary functions and slice width are defined by
+\[
+  \alpha_P(y) = \inf S_P(y), \qquad
+  \beta_P(y) = \sup S_P(y), \qquad
+  w_P(y) = \beta_P(y) - \alpha_P(y).
+\]
+\end{definition}
+
+\begin{lemma}[Boundary regularity and Fubini area]\label{lem:strip-reg}
+Let $P \subseteq \R^2$ be a full strip. Then:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For every $y \in [0,1]$, $S_P(y) = [\alpha_P(y), \beta_P(y)] \subseteq [0,1]$ is
+        nonempty and compact, while $S_P(y) = \emptyset$ for $y \notin [0,1]$.
+  \item $\alpha_P$ is convex and $\beta_P$ is concave on $[0,1]$; consequently $w_P \ge 0$
+        is concave on $[0,1]$.
+  \item There exist $\tau_P, \sigma_P \in [0,1]$ such that $\beta_P(\tau_P) = 1$ and
+        $\alpha_P(\sigma_P) = 0$.
+  \item $\alpha_P$, $\beta_P$, and $w_P$ are continuous on the closed interval $[0,1]$.
+  \item The two-dimensional Lebesgue measure of $P$ is
+        \[
+          \lambda_2(P) = \int_0^1 w_P(y)\,dy.
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $y \in [0,1]$, $\pr_1(P) = [0,1]$ gives $S_P(y) \neq \emptyset$, and $\pr_2(P) = [0,1]$
+gives $S_P(y) \subseteq [0,1]$. Because $P$ is compact and convex, $S_P(y)$ is closed, bounded,
+and convex in $\R$, hence equals $[\alpha_P(y), \beta_P(y)]$. For $y \notin [0,1]$,
+$\pr_1(P) = [0,1]$ gives $S_P(y) = \emptyset$.
+
+(ii) If $y, z \in [0,1]$ and $\theta \in [0,1]$, convexity of $P$ implies that
+$((1-\theta)y + \theta z,\, (1-\theta)\beta_P(y) + \theta\beta_P(z)) \in P$, so
+$(1-\theta)\beta_P(y) + \theta\beta_P(z) \le \beta_P((1-\theta)y + \theta z)$. The convexity
+of $\alpha_P$ is analogous, and $w_P = \beta_P - \alpha_P$ is concave.
+
+(iii) Since $1 \in \pr_2(P)$, there exists $(\tau_P, 1) \in P$; then $\tau_P \in [0,1]$ and
+$1 \le \beta_P(\tau_P) \le 1$. Similarly $0 \in \pr_2(P)$ yields $\sigma_P \in [0,1]$ with
+$\alpha_P(\sigma_P) = 0$.
+
+(iv) Any concave function $g : [0,1] \to \R$ that is upper semicontinuous on $[0,1]$ is
+continuous on $[0,1]$: it is automatically continuous on the open interval $(0,1)$, and at
+each endpoint $x \in \{0,1\}$ it is bounded below by the affine chord
+$h(y) = (1-y)g(0) + y g(1)$ with $h(x) = g(x)$, which implies lower semicontinuity at $x$.
+For $\beta_P$, each superlevel set
+$\{y \in [0,1] : \beta_P(y) \ge c\} = \pr_1(P \cap (\R \times [c,\infty)))$
+is the continuous image of a compact set, hence closed, proving upper semicontinuity of
+$\beta_P$. Replacing $\beta_P$ by $-\alpha_P$ gives upper semicontinuity of $-\alpha_P$ via
+$\{y \in [0,1] : -\alpha_P(y) \ge c\} = \pr_1(P \cap (\R \times (-\infty,-c]))$.
+Thus $\beta_P$, $\alpha_P$, and $w_P = \beta_P - \alpha_P$ are continuous on $[0,1]$.
+
+(v) Because $P$ is compact, it is Borel measurable. Tonelli's theorem gives
+$\lambda_2(P) = \int_\R \lambda_1(S_P(y))\,dy = \int_0^1 (\beta_P(y) - \alpha_P(y))\,dy$,
+where the last equality holds because $w_P \ge 0$ is continuous on $[0,1]$.
+\end{proof}
+
+Next, we split a concave profile attaining its global maximum into monotone running envelopes.
+
+\begin{definition}[Running prefix and suffix]\label{def:unit-peak}
+Let $g : [0,1] \to \R$ be concave and continuous on $[0,1]$, attaining its maximum on $[0,1]$
+at a point $\tau \in [0,1]$ (i.e., $g(y) \le g(\tau)$ for all $y \in [0,1]$). Define its
+running prefix and suffix on $[0,1]$ by
+\[
+  \pref_{g,\tau}(y) = g(\min(y, \tau)), \qquad
+  \suff_{g,\tau}(y) = g(\max(y, \tau)).
+\]
+\end{definition}
+
+\begin{lemma}[Properties of running envelopes]\label{lem:unit-peak}
+Under the assumptions of Definition~\ref{def:unit-peak}:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $g$ is nondecreasing on $[0,\tau]$ and nonincreasing on $[\tau,1]$.
+  \item $\pref_{g,\tau}$ is nondecreasing, concave, and continuous on $[0,1]$, with
+        $g(y) \le \pref_{g,\tau}(y)$ for all $y \in [0,1]$.
+  \item $\suff_{g,\tau}$ is nonincreasing, concave, and continuous on $[0,1]$.
+  \item For all $y \in [0,1]$, $\pref_{g,\tau}(y) + \suff_{g,\tau}(y) = g(y) + g(\tau)$.
+  \item \textup{(Forward slab accommodation)} Whenever $0 \le s \le y \le t \le 1$,
+        \[
+          g(y) \le g(s) + \bigl(\pref_{g,\tau}(t) - \pref_{g,\tau}(s)\bigr).
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $0 \le x \le y \le \tau$, concavity of $g$ places $g(y)$ above the affine chord
+joining $(x, g(x))$ to $(\tau, g(\tau))$, hence $g(y) \ge \min(g(x), g(\tau)) = g(x)$.
+Similarly, for $\tau \le x \le y \le 1$, $g(x) \ge \min(g(\tau), g(y)) = g(y)$.
+
+(ii)--(iii) Continuity is immediate from continuity of $g$, $\min(\cdot,\tau)$, and
+$\max(\cdot,\tau)$. Monotonicity follows from~(i). Since $y \mapsto \min(y,\tau)$ is concave
+with image $[0,\tau]$ and $g$ is concave and nondecreasing on $[0,\tau]$, the composition
+$\pref_{g,\tau}$ is concave on $[0,1]$. Similarly, $y \mapsto \max(y,\tau)$ is convex with
+image $[\tau,1]$ and $g$ is concave and nonincreasing on $[\tau,1]$, so $\suff_{g,\tau}$ is
+concave on $[0,1]$. For $y \le \tau$, $\pref_{g,\tau}(y) = g(y)$; for $y \ge \tau$,
+$\pref_{g,\tau}(y) = g(\tau) \ge g(y)$.
+
+(iv) Since $\{\min(y,\tau), \max(y,\tau)\} = \{y, \tau\}$ as multisets, the identity is immediate.
+
+(v) If $s \le \tau$, then $\pref_{g,\tau}(s) = g(s)$, and (ii) gives
+$g(y) \le \pref_{g,\tau}(y) \le \pref_{g,\tau}(t) = g(s) + (\pref_{g,\tau}(t) - \pref_{g,\tau}(s))$.
+If $s \ge \tau$, then $\tau \le s \le y$, so (i) gives $g(y) \le g(s)$ while
+$\pref_{g,\tau}(t) - \pref_{g,\tau}(s) \ge 0$ by~(ii).
+\end{proof}
+
+Applying Definition~\ref{def:unit-peak} to both boundary profiles $\beta_P$ (with peak
+$\tau_P$, $\beta_P(\tau_P) = 1$) and $1 - \alpha_P$ (with peak $\sigma_P$,
+$1 - \alpha_P(\sigma_P) = 1$) produces the forward and backward strip envelopes and excess
+profiles.
+
+\begin{definition}[Strip envelopes and excess profiles]\label{def:strip-env}
+For a full strip $P \subseteq \R^2$ with chosen peak locations $\tau_P, \sigma_P \in [0,1]$
+satisfying $\beta_P(\tau_P) = 1$ and $\alpha_P(\sigma_P) = 0$, define on $[0,1]$:
+\begin{align*}
+  W_P^+(y) &= \pref_{\beta_P,\tau_P}(y) + \pref_{1-\alpha_P,\sigma_P}(y) - 1, &
+  e_P(y)   &= W_P^+(y) - y, \\
+  W_P^-(y) &= \suff_{\beta_P,\tau_P}(y) + \suff_{1-\alpha_P,\sigma_P}(y) - 1, &
+  f_P(y)   &= W_P^-(y) - (1 - y).
+\end{align*}
+\end{definition}
+
+\begin{proposition}[Properties of strip envelopes and excess profiles]\label{prop:strip-env}
+Let $P$ be a full strip. Then on $[0,1]$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $W_P^+$ is nondecreasing, concave, continuous, bounded above by~$1$, with
+        $W_P^+(0) = w_P(0)$ and $W_P^+(1) = 1$.
+  \item $W_P^-$ is nonincreasing, concave, continuous, bounded above by~$1$, with
+        $W_P^-(0) = 1$ and $W_P^-(1) = w_P(1)$.
+  \item $W_P^+(y) + W_P^-(y) = w_P(y) + 1$ and $e_P(y) + f_P(y) = w_P(y)$ for all $y \in [0,1]$.
+  \item Both $e_P$ and $f_P$ are concave and continuous on $[0,1]$, satisfy
+        \[
+          0 \le e_P(y) \le 1 - y, \qquad
+          0 \le f_P(y) \le y \qquad (y \in [0,1]),
+        \]
+        $e_P(1) = 0$, $f_P(0) = 0$, $e_P(0) = w_P(0)$, $f_P(1) = w_P(1)$, and
+        \[
+          \int_0^1 e_P(y)\,dy + \int_0^1 f_P(y)\,dy = \int_0^1 w_P(y)\,dy = \lambda_2(P).
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)--(ii) Monotonicity, concavity, and continuity follow directly from
+Lemma~\ref{lem:unit-peak}(ii)--(iii). At $y = 0$, $\min(0,\tau_P) = \min(0,\sigma_P) = 0$, so
+$W_P^+(0) = \beta_P(0) + (1 - \alpha_P(0)) - 1 = w_P(0)$, while
+$\max(0,\tau_P) = \tau_P$ and $\max(0,\sigma_P) = \sigma_P$ give $W_P^-(0) = 1 + 1 - 1 = 1$.
+At $y = 1$, similarly $W_P^+(1) = 1$ and $W_P^-(1) = w_P(1)$. Monotonicity gives
+$W_P^+(y) \le W_P^+(1) = 1$ and $W_P^-(y) \le W_P^-(0) = 1$.
+
+(iii) Adding Lemma~\ref{lem:unit-peak}(iv) for $\beta_P$ and $1 - \alpha_P$ yields
+\[
+  W_P^+(y) + W_P^-(y)
+  = \bigl(\beta_P(y) + 1\bigr) + \bigl(1 - \alpha_P(y) + 1\bigr) - 2
+  = w_P(y) + 1,
+\]
+and subtracting $y + (1 - y) = 1$ gives $e_P(y) + f_P(y) = w_P(y)$.
+
+(iv) Subtracting affine functions preserves concavity and continuity. Concavity of $W_P^+$
+on $[0,1]$ gives $W_P^+(y) \ge (1-y)W_P^+(0) + y W_P^+(1) = (1-y)w_P(0) + y \ge y$ since
+$w_P(0) \ge 0$, so $e_P(y) \ge 0$; similarly $W_P^+(y) \le 1$ gives $e_P(y) \le 1 - y$.
+Analogously, $W_P^-(y) \ge (1-y)\cdot 1 + y w_P(1) \ge 1 - y$ gives $f_P(y) \ge 0$, and
+$W_P^-(y) \le 1$ gives $f_P(y) \le y$. The endpoint values and mass identity follow immediately
+from (i)--(iii) and Lemma~\ref{lem:strip-reg}(v).
+\end{proof}
+
+\section{Exact Rational Envelope Estimate}\label{sec:scalar}
+
+Before introducing the discrete grid integration by parts, we isolate the pure scalar
+inequality that produces the constant $3/10$ (and hence $1 + 3/10 = 13/10$).
+
+For real numbers $I$ and $m < 1$, define
+\begin{equation}\label{eq:psi-def}
+  \Psi(I, m) \coloneqq
+  \begin{cases}
+    \dfrac{1 - m}{2}, & \text{if } 1 - 2I \le m, \\[2ex]
+    2I - \dfrac{2I^2}{1 - m}, & \text{if } m < 1 - 2I.
+  \end{cases}
+\end{equation}
+For $I \ge 0$ and $m \in [0, 1)$, Lemma~\ref{lem:cap-int} identifies $(1 - m)\Psi(I, m)$ with
+the integral of the cap $\min(2I, 1 - y)$ over $[m, 1]$.
+
+\begin{lemma}[Upper bounds on $\Psi$]\label{lem:psi-bounds}
+Let $I, m \in \R$ with $m < 1$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\Psi(I, m) \le \dfrac{1 - m}{2}$.
+  \item If $0 \le I \le 1/2$, then $\Psi(I, m) \le 2I(1 - I) - 2I^2 m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $1 - 2I \le m$, equality holds. For $m < 1 - 2I$, since $1 - m > 0$,
+\[
+  \frac{1 - m}{2} - \left(2I - \frac{2I^2}{1 - m}\right)
+  = \frac{\bigl((1 - m) - 2I\bigr)^2}{2(1 - m)} \ge 0.
+\]
+
+(ii) If $1 - 2I \le m$, then $0 \le I \le 1/2$ implies $\frac{1}{2} - 2I^2 = 2(\frac{1}{2}-I)(\frac{1}{2}+I) \ge 0$,
+and the identity
+\[
+  \bigl(2I(1 - I) - 2I^2 m\bigr) - \frac{1 - m}{2}
+  = I(1 - 2I)^2 + \bigl(m - (1 - 2I)\bigr)\!\left(\frac{1}{2} - 2I^2\right) \ge 0
+\]
+yields the bound. If $m < 1 - 2I$, then $1 - m > 0$ and
+\[
+  \bigl(2I(1 - I) - 2I^2 m\bigr) - \left(2I - \frac{2I^2}{1 - m}\right)
+  = \frac{2I^2 m^2}{1 - m} \ge 0. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Scalar mixed-envelope bound]\label{prop:scalar-mixed}
+Let $I, J, m, M \in \R$ satisfy $0 \le J \le I$, $m < 1$, and $0 \le M \le \min(m, 2J)$. Then
+\begin{equation}\label{eq:scalar-mixed}
+  M\,\Psi(I, m) \le \frac{3}{10}(I + J).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $u = I + J \ge 0$. We split at $u = 5/12$.
+
+\emph{Case 1: $u \ge 5/12$.}
+Using Lemma~\ref{lem:psi-bounds}(i), $M \ge 0$, $M \le m$, and $(1 - m)/2 > 0$, we obtain
+\[
+  M\,\Psi(I, m)
+  \le M\,\frac{1 - m}{2}
+  \le m\,\frac{1 - m}{2}
+  = \frac{1}{8} - \frac{1}{2}\!\left(m - \frac{1}{2}\right)^2
+  \le \frac{1}{8}
+  = \frac{3}{10}\cdot\frac{5}{12}
+  \le \frac{3}{10}\,u.
+\]
+
+\emph{Case 2: $u < 5/12$.}
+Since $0 \le J \le I$ and $I + J = u$, we have $u/2 \le I \le u < 5/12 < 1/2$ and
+$0 \le IJ \le u^2/4 < 25/576$. In particular,
+\[
+  I + 4IJ \le u + u^2 < \frac{5}{12} + \frac{25}{144} = \frac{85}{144} < 1,
+  \qquad
+  1 - \frac{u}{2} - u^2 > 1 - \frac{5}{24} - \frac{25}{144} = \frac{89}{144} > 0.
+\]
+We now chain five elementary algebraic steps:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item By Lemma~\ref{lem:psi-bounds}(ii) and $0 \le M \le m$,
+        \[
+          M\,\Psi(I, m)
+          \le M\bigl(2I(1 - I) - 2I^2 m\bigr)
+          \le M\bigl(2I(1 - I) - 2I^2 M\bigr).
+        \]
+  \item Because $M \le 2J$ implies $M + 2J \le 4J$, we have
+        $1 - I - I(M + 2J) \ge 1 - I - 4IJ > 0$, whence
+        \begin{align*}
+          2J\bigl(2I(1 - I) - 2I^2(2J)\bigr) &- M\bigl(2I(1 - I) - 2I^2 M\bigr) \\
+          &= 2I(2J - M)\bigl(1 - I - I(M + 2J)\bigr) \ge 0.
+        \end{align*}
+        Noting that $2J(2I(1-I) - 4I^2 J) = 4IJ(1 - I - 2IJ)$, this gives
+        $M\Psi(I,m) \le 4IJ(1 - I - 2IJ)$.
+  \item Since $I \ge u/2$ and $IJ \ge 0$, we have
+        $4IJ(1 - I - 2IJ) \le 4IJ(1 - u/2 - 2IJ)$.
+  \item Since $IJ \le u^2/4$ implies $1 - u/2 - 2(u^2/4 + IJ) \ge 1 - u/2 - u^2 > 0$, the identity
+        \begin{align*}
+          4\!\left(\frac{u^2}{4}\right)\!\left(1 - \frac{u}{2} - 2\cdot\frac{u^2}{4}\right)
+          &- 4IJ\left(1 - \frac{u}{2} - 2IJ\right) \\
+          &= 4\left(\frac{u^2}{4} - IJ\right)\!\left(1 - \frac{u}{2} - 2\!\left(\frac{u^2}{4} + IJ\right)\right)
+          \ge 0
+        \end{align*}
+        yields $M\Psi(I,m) \le u\bigl(u - \frac{u^2}{2} - \frac{u^3}{2}\bigr)$.
+  \item Finally, expanding around $u = 5/12$ gives the exact sum-of-nonnegative-terms identity
+        \[
+          \frac{3}{10} - \left(u - \frac{u^2}{2} - \frac{u^3}{2}\right)
+          = \frac{109}{17280}
+            + \frac{31}{96}\!\left(\frac{5}{12} - u\right)
+            + \frac{11}{12}\!\left(\frac{5}{12} - u\right)^2
+            + \frac{1}{2}u\!\left(\frac{5}{12} - u\right)^2 \ge 0
+        \]
+        for all $u \in [0, 5/12]$. Multiplying by $u \ge 0$ completes the proof. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Concavity and Discrete Integration by Parts}\label{sec:discrete}
+
+We now connect concave profiles on $[0,1]$ to finite uniform grids without ever taking a
+derivative of the boundary functions.
+
+\begin{lemma}[Chord-trapezoid lower bound and height bound]\label{lem:concavity-1d}
+Let $g : [0,1] \to \R$ be concave and continuous on $[0,1]$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For all $0 \le a \le b \le 1$,
+        \[
+          (b - a)\,\frac{g(a) + g(b)}{2} \le \int_a^b g(y)\,dy.
+        \]
+  \item If $g(y) \ge 0$ for all $y \in [0,1]$, then
+        \[
+          g(t) \le 2 \int_0^1 g(y)\,dy \qquad \text{for every } t \in [0,1].
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $a = b$ both sides vanish. For $a < b$, concavity implies that on $[a,b]$, $g(y)$ lies
+above the linear chord $\frac{b-y}{b-a}g(a) + \frac{y-a}{b-a}g(b)$, whose integral over $[a,b]$
+equals $(b-a)\frac{g(a)+g(b)}{2}$.
+
+(ii) Apply (i) to $[0,t]$ and $[t,1]$ and add:
+\[
+  \int_0^1 g(y)\,dy
+  \ge t\,\frac{g(0) + g(t)}{2} + (1 - t)\,\frac{g(t) + g(1)}{2}
+  = \frac{g(t)}{2} + \frac{t\,g(0) + (1 - t)\,g(1)}{2}
+  \ge \frac{g(t)}{2},
+\]
+using $g(0), g(1) \ge 0$ and $t \in [0,1]$.
+\end{proof}
+
+\begin{lemma}[Terminal integral of the cap profile]\label{lem:cap-int}
+For $I \ge 0$, define $c_I(y) = \min(2I, 1 - y)$. Then $c_I$ is concave and continuous on
+$[0,1]$, and for every $m \in [0,1)$,
+\[
+  \int_m^1 c_I(y)\,dy = (1 - m)\,\Psi(I, m).
+\]
+\end{lemma}
+
+\begin{proof}
+As the pointwise minimum of two affine functions, $c_I$ is concave and continuous.
+If $1 - 2I \le m$, then $1 - y \le 1 - m \le 2I$ on $[m,1]$, so
+$\int_m^1 c_I(y)\,dy = \int_m^1 (1 - y)\,dy = (1 - m)^2/2 = (1 - m)\Psi(I, m)$.
+If $m < 1 - 2I$, split the integral at $\kappa = 1 - 2I \in (m, 1]$: on $[m, \kappa]$ we have
+$c_I(y) = 2I$, and on $[\kappa, 1]$ we have $c_I(y) = 1 - y$, giving
+\[
+  \int_m^1 c_I(y)\,dy
+  = (\kappa - m)(2I) + \frac{(1 - \kappa)^2}{2}
+  = (1 - 2I - m)(2I) + 2I^2
+  = 2I(1 - m) - 2I^2
+  = (1 - m)\Psi(I, m). \qedhere
+\]
+\end{proof}
+
+For each integer $n \ge 1$, introduce the uniform grid $y_j = j/n$ ($0 \le j \le n$). For any
+functions $e, f : \R \to \R$ and $0 \le j < n$, define the midpoint average, forward difference,
+discrete mixed functional, and trapezoidal mass:
+\begin{align*}
+  \bar{e}_j &= \frac{e(y_j) + e(y_{j+1})}{2}, &
+  \Delta f_j &= f(y_{j+1}) - f(y_j), \\
+  \mathcal{M}_n(e, f) &= -\sum_{j=0}^{n-1} \bar{e}_j\,\Delta f_j, &
+  \mathcal{T}_n(f) &= \sum_{j=0}^{n-1} (y_{j+1} - y_j)\,\bar{f}_j.
+\end{align*}
+Observe the exact discrete product rule (trapezoidal integration by parts): for any
+$0 \le k \le n$,
+\begin{equation}\label{eq:discrete-ibp}
+  \sum_{j=k}^{n-1} \bigl(\bar{e}_j\,\Delta f_j + \bar{f}_j\,\Delta e_j\bigr)
+  = \sum_{j=k}^{n-1} \bigl(e(y_{j+1})f(y_{j+1}) - e(y_j)f(y_j)\bigr)
+  = e(1)f(1) - e(y_k)f(y_k),
+\end{equation}
+and for any concave continuous function $g$ on $[0,1]$, summing Lemma~\ref{lem:concavity-1d}(i)
+over $j = k, \dots, n-1$ gives
+\begin{equation}\label{eq:trap-le-int}
+  \sum_{j=k}^{n-1} (y_{j+1} - y_j)\,\bar{g}_j \le \int_{y_k}^1 g(y)\,dy.
+\end{equation}
+
+\begin{lemma}[Reflection symmetry of $\mathcal{M}_n$]\label{lem:reflect}
+Let $n \ge 1$ and let $e, f : \R \to \R$ satisfy $e(1) = 0$ and $f(0) = 0$. Setting
+$\tilde{f}(y) = f(1 - y)$ and $\tilde{e}(y) = e(1 - y)$, we have
+\[
+  \mathcal{M}_n(\tilde{f}, \tilde{e}) = \mathcal{M}_n(e, f).
+\]
+\end{lemma}
+
+\begin{proof}
+Since $1 - y_j = y_{n-j}$ and $1 - y_{j+1} = y_{n-1-j}$, for each $0 \le j < n$ we have
+$\overline{\tilde{f}}_j = \bar{f}_{n-1-j}$ and
+$\Delta \tilde{e}_j = e(y_{n-1-j}) - e(y_{n-j}) = -\Delta e_{n-1-j}$. Reindexing
+$j \mapsto n - 1 - j$ gives
+\[
+  \mathcal{M}_n(\tilde{f}, \tilde{e})
+  = -\sum_{j=0}^{n-1} \overline{\tilde{f}}_j\,\Delta\tilde{e}_j
+  = \sum_{j=0}^{n-1} \bar{f}_j\,\Delta e_j.
+\]
+By~\eqref{eq:discrete-ibp} with $k = 0$ and $e(1) = f(0) = 0$, we have
+$\sum_{j=0}^{n-1} (\bar{e}_j\Delta f_j + \bar{f}_j\Delta e_j) = e(1)f(1) - e(0)f(0) = 0$,
+hence $\sum_{j=0}^{n-1} \bar{f}_j\Delta e_j = -\sum_{j=0}^{n-1} \bar{e}_j\Delta f_j = \mathcal{M}_n(e,f)$.
+\end{proof}
+
+\begin{theorem}[Discrete mixed-envelope bound]\label{thm:grid-mixed}
+Let $n \ge 1$, and let $e, f : [0,1] \to \R$ be concave, continuous, and nonnegative on $[0,1]$
+such that
+\[
+  e(y) \le 1 - y, \qquad f(y) \le y \quad (y \in [0,1]), \qquad
+  e(1) = 0, \qquad f(0) = 0.
+\]
+Then
+\begin{equation}\label{eq:grid-mixed}
+  \mathcal{M}_n(e, f) \le \frac{3}{10}\left(\int_0^1 e(y)\,dy + \int_0^1 f(y)\,dy\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $I = \int_0^1 e(y)\,dy \ge 0$ and $J = \int_0^1 f(y)\,dy \ge 0$. First suppose $J \le I$.
+
+Choose an index $k \in \{0, \dots, n\}$ maximizing $f(y_j)$ over $0 \le j \le n$. By concavity
+of~$f$ (as in Lemma~\ref{lem:unit-peak}(i)), we have $\Delta f_j \ge 0$ for $0 \le j < k$ and
+$\Delta f_j \le 0$ for $k \le j < n$. Since $\bar{e}_j \ge 0$ for every $j$, the prefix sum
+$\sum_{j=0}^{k-1} \bar{e}_j \Delta f_j$ is nonnegative, so
+\[
+  \mathcal{M}_n(e, f) \le -\sum_{j=k}^{n-1} \bar{e}_j\,\Delta f_j.
+\]
+If $k = n$, the remaining sum is empty and $\mathcal{M}_n(e,f) \le 0 \le \frac{3}{10}(I + J)$.
+
+Assume now that $k < n$, and set $m = y_k \in [0,1)$ and $M = f(m)$. Then $0 \le M \le m$ (from
+$f(m) \le m$) and $M \le 2J$ (by Lemma~\ref{lem:concavity-1d}(ii)). Consider the cap
+$c = c_I(y) = \min(2I, 1 - y)$ and the linear function $\ell(y) = 1 - y$. By
+Lemma~\ref{lem:concavity-1d}(ii) and $e(y) \le 1 - y$, we have $e(y) \le c(y)$ for all
+$y \in [0,1]$, hence $\bar{e}_j \le \bar{c}_j$. Because $\Delta f_j \le 0$ for $k \le j < n$,
+\begin{equation}\label{eq:mixed-cap-step}
+  \mathcal{M}_n(e, f) \le -\sum_{j=k}^{n-1} \bar{c}_j\,\Delta f_j.
+\end{equation}
+Since $c(1) = 0$, applying~\eqref{eq:discrete-ibp} to $(c, f)$ on $[k, n)$ gives
+\begin{equation}\label{eq:ibp-cf}
+  -\sum_{j=k}^{n-1} \bar{c}_j\,\Delta f_j
+  = c(m)M + \sum_{j=k}^{n-1} \bar{f}_j\,\Delta c_j.
+\end{equation}
+Let $C = M/(1 - m) \ge 0$, so $C(1 - m) = M$. For every $y \in [m, 1]$, concavity of $f$ and
+$f(1) \ge 0$ imply
+\[
+  f(y) \ge \frac{1 - y}{1 - m} f(m) + \frac{y - m}{1 - m} f(1) \ge C\,\ell(y).
+\]
+Consequently $\bar{f}_j \ge C\,\bar{\ell}_j$ for $k \le j < n$. Because $c$ is nonincreasing,
+$\Delta c_j \le 0$, and therefore
+\begin{equation}\label{eq:f-to-ell}
+  \sum_{j=k}^{n-1} \bar{f}_j\,\Delta c_j
+  \le C \sum_{j=k}^{n-1} \bar{\ell}_j\,\Delta c_j.
+\end{equation}
+Now apply~\eqref{eq:discrete-ibp} to $(c, \ell)$ on $[k, n)$, noting that $c(1) = 0$,
+$\ell(m) = 1 - m$, and $\Delta \ell_j = -(y_{j+1} - y_j)$:
+\[
+  \sum_{j=k}^{n-1} \bar{\ell}_j\,\Delta c_j
+  = -c(m)(1 - m) - \sum_{j=k}^{n-1} \bar{c}_j\,\Delta \ell_j
+  = -c(m)(1 - m) + \sum_{j=k}^{n-1} (y_{j+1} - y_j)\,\bar{c}_j.
+\]
+Multiplying by $C \ge 0$ (using $C(1 - m) = M$) and combining
+\eqref{eq:mixed-cap-step}, \eqref{eq:ibp-cf}, and~\eqref{eq:f-to-ell}, the terms $\pm c(m)M$
+cancel identically:
+\[
+  \mathcal{M}_n(e, f)
+  \le C \sum_{j=k}^{n-1} (y_{j+1} - y_j)\,\bar{c}_j.
+\]
+By~\eqref{eq:trap-le-int} (applied to the concave continuous function $c = c_I$) and
+Lemma~\ref{lem:cap-int}, the right-hand side is at most
+$C(1 - m)\Psi(I, m) = M\,\Psi(I, m)$. Proposition~\ref{prop:scalar-mixed} then gives
+$\mathcal{M}_n(e, f) \le \frac{3}{10}(I + J)$.
+
+Finally, if $J > I$, then the reflected pair $(\tilde{f}, \tilde{e})$ with
+$\tilde{f}(y) = f(1-y)$ and $\tilde{e}(y) = e(1-y)$ satisfies all hypotheses of the theorem
+(with $\tilde{f}(y) \le 1 - y$, $\tilde{e}(y) \le y$, $\tilde{f}(1) = f(0) = 0$,
+$\tilde{e}(0) = e(1) = 0$) and has integrals $\int_0^1 \tilde{e} = I < J = \int_0^1 \tilde{f}$.
+Applying the ordered case to $(\tilde{f}, \tilde{e})$ and invoking Lemma~\ref{lem:reflect}
+yields~\eqref{eq:grid-mixed}.
+\end{proof}
+
+\section{Finite Slab Enclosures and the Three-Coordinate Bound}\label{sec:slab}
+
+We now prove Theorem~\ref{thm:three-coord} by enclosing the outer projection $R$
+in chains of slab rectangles constructed from the running envelopes of the two transverse
+strips $P$ and $Q$.
+
+\subsection{Slab rectangles and bidirectional chain covers}
+
+Let $P$ be a full strip with chosen peak locations $\tau_P, \sigma_P \in [0,1]$ as in
+Definition~\ref{def:strip-env}. For any $s, t \in [0,1]$, define the slab interval endpoints
+\begin{align*}
+  x_P^-(s, t) &= \alpha_P(s)
+    - \bigl(\pref_{1-\alpha_P,\sigma_P}(t) - \pref_{1-\alpha_P,\sigma_P}(s)\bigr), \\
+  x_P^+(s, t) &= \beta_P(s)
+    + \bigl(\pref_{\beta_P,\tau_P}(t) - \pref_{\beta_P,\tau_P}(s)\bigr).
+\end{align*}
+
+\begin{lemma}[Slab enclosure and dual width identities]\label{lem:slab-width}
+Let $P$ be a full strip and $0 \le s \le t \le 1$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For every $y \in [s, t]$ and every $(y, x) \in P$, we have
+        $x \in [x_P^-(s, t),\, x_P^+(s, t)]$; equivalently,
+        $[\alpha_P(y), \beta_P(y)] \subseteq [x_P^-(s, t),\, x_P^+(s, t)]$.
+  \item The slab width satisfies both the forward and backward identities
+        \begin{align*}
+          x_P^+(s, t) - x_P^-(s, t)
+          &= w_P(s) + \bigl(W_P^+(t) - W_P^+(s)\bigr) \\
+          &= w_P(t) + \bigl(W_P^-(s) - W_P^-(t)\bigr).
+        \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $(y, x) \in P$ with $s \le y \le t$, we have $\alpha_P(y) \le x \le \beta_P(y)$.
+Applying Lemma~\ref{lem:unit-peak}(v) to $\beta_P$ gives
+$x \le \beta_P(y) \le x_P^+(s,t)$, and applying Lemma~\ref{lem:unit-peak}(v) to $1 - \alpha_P$
+gives $1 - x \le 1 - \alpha_P(y) \le 1 - x_P^-(s,t)$, hence $x \ge x_P^-(s,t)$.
+
+(ii) Subtracting the definitions directly gives
+\[
+  x_P^+(s, t) - x_P^-(s, t)
+  = \bigl(\beta_P(s) - \alpha_P(s)\bigr) + \bigl(W_P^+(t) - W_P^+(s)\bigr)
+  = w_P(s) + \bigl(W_P^+(t) - W_P^+(s)\bigr).
+\]
+Using Proposition~\ref{prop:strip-env}(iii), $w_P(s) - W_P^+(s) = W_P^-(s) - 1$ and
+$W_P^+(t) = w_P(t) + 1 - W_P^-(t)$, which converts the right-hand side into
+$w_P(t) + (W_P^-(s) - W_P^-(t))$.
+\end{proof}
+
+Now let $K \subseteq \R^3$ be as in Theorem~\ref{thm:three-coord}, so
+$P = \{(y,x) : (x,y,z) \in K\}$ and $Q = \{(y,z) : (x,y,z) \in K\}$ are full strips and
+$R = \{(x,z) : (x,y,z) \in K\}$. Fix $n \ge 1$ and the uniform grid $y_j = j/n$. For
+$0 \le j \le n$ define the endpoint slice rectangle
+\[
+  E_j = [\alpha_P(y_j), \beta_P(y_j)] \times [\alpha_Q(y_j), \beta_Q(y_j)],
+\]
+and for $0 \le j < n$ define the slab rectangle
+\[
+  U_j = [x_P^-(y_j, y_{j+1}), x_P^+(y_j, y_{j+1})]
+        \times [x_Q^-(y_j, y_{j+1}), x_Q^+(y_j, y_{j+1})].
+\]
+By Lemma~\ref{lem:slab-width}(i), both $E_j \subseteq U_j$ and $E_{j+1} \subseteq U_j$ hold
+for every $0 \le j < n$. Moreover, every $(x,z) \in R$ comes from some $(x,y,z) \in K$ with
+$y \in [0,1]$, hence $y \in [y_j, y_{j+1}]$ for some $0 \le j < n$, and Lemma~\ref{lem:slab-width}(i)
+applied to $P$ and $Q$ places $(x,z) \in U_j$. Thus
+\begin{equation}\label{eq:R-covered}
+  R \subseteq \bigcup_{j=0}^{n-1} U_j.
+\end{equation}
+
+The key set-theoretic observation is that adjacent slab rectangles share the entire intervening
+endpoint rectangle $E_{j+1}$, so we need only count the increments $U_j \setminus E_j$ (forward)
+or $U_j \setminus E_{j+1}$ (backward).
+
+\begin{lemma}[Forward and backward chain covers]\label{lem:chain-cover}
+Let $(E_j)_{0 \le j \le n}$ and $(U_j)_{0 \le j < n}$ be sets.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $E_{j+1} \subseteq U_j$ for all $0 \le j < n$, then
+        \[
+          \bigcup_{j=0}^{n-1} U_j \subseteq E_0 \cup \bigcup_{j=0}^{n-1} (U_j \setminus E_j).
+        \]
+  \item If $E_j \subseteq U_j$ for all $0 \le j < n$, then
+        \[
+          \bigcup_{j=0}^{n-1} U_j \subseteq E_n \cup \bigcup_{j=0}^{n-1} (U_j \setminus E_{j+1}).
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For any point $p \in U_j$ ($0 \le j < n$), we show by induction on $j$ that
+$p \in E_0 \cup \bigcup_{k=0}^{n-1} (U_k \setminus E_k)$. For $j = 0$, either $p \in E_0$ or
+$p \in U_0 \setminus E_0$. For $j \ge 1$, if $p \notin E_j$ then $p \in U_j \setminus E_j$; if
+$p \in E_j$, then $E_j \subseteq U_{j-1}$ gives $p \in U_{j-1}$ and the induction hypothesis
+applies.
+
+(ii) By induction on $n$ (or by reversing indices via $E'_j = E_{n-j}$ and $U'_j = U_{n-1-j}$),
+the condition $E_j \subseteq U_j$ becomes $E'_{j+1} \subseteq U'_j$, so~(i) yields~(ii).
+\end{proof}
+
+\subsection{Exact telescoping and uniform-continuity limit}
+
+Applying Lemma~\ref{lem:chain-cover} and finite subadditivity of $\lambda_2$
+to~\eqref{eq:R-covered}, and noting that each $E_j$ and $U_j$ is a compact rectangle (hence
+measurable with finite Lebesgue measure) satisfying $E_j \subseteq U_j$ and
+$E_{j+1} \subseteq U_j$, we compute the areas of the differences
+$\lambda_2(U_j \setminus E_j) = \lambda_2(U_j) - \lambda_2(E_j)$ and
+$\lambda_2(U_j \setminus E_{j+1}) = \lambda_2(U_j) - \lambda_2(E_{j+1})$ using
+Lemma~\ref{lem:slab-width}(ii). This yields the forward and backward finite-grid area bounds:
+\begin{align}
+  \lambda_2(R) &\le w_P(0) w_Q(0) + \sum_{j=0}^{n-1} F_j, \label{eq:fwd-area} \\
+  \lambda_2(R) &\le w_P(1) w_Q(1) + \sum_{j=0}^{n-1} B_j, \label{eq:bwd-area}
+\end{align}
+where, abbreviating $\Delta W_P^+(j) = W_P^+(y_{j+1}) - W_P^+(y_j)$ (and likewise for $Q$ and
+$W^-$),
+\begin{align*}
+  F_j &= w_P(y_j)\,\Delta W_Q^+(j) + w_Q(y_j)\,\Delta W_P^+(j)
+         + \Delta W_P^+(j)\,\Delta W_Q^+(j), \\
+  B_j &= w_P(y_{j+1})\bigl(-\Delta W_Q^-(j)\bigr)
+         + w_Q(y_{j+1})\bigl(-\Delta W_P^-(j)\bigr)
+         + \bigl(-\Delta W_P^-(j)\bigr)\bigl(-\Delta W_Q^-(j)\bigr).
+\end{align*}
+Introduce also the crossed increment error
+\[
+  X_j \coloneqq \bigl(-\Delta W_P^-(j)\bigr)\,\Delta W_Q^+(j)
+              + \bigl(-\Delta W_Q^-(j)\bigr)\,\Delta W_P^+(j).
+\]
+Notice that since $W_P^+, W_Q^+$ are nondecreasing and $W_P^-, W_Q^-$ are nonincreasing,
+every term in $X_j$ is nonnegative.
+
+\begin{lemma}[Exact per-slab algebraic identity]\label{lem:slab-id}
+For every $n \ge 1$ and $0 \le j < n$, using the notation
+$\Delta(g h)_j = g(y_{j+1})h(y_{j+1}) - g(y_j)h(y_j)$,
+\begin{align*}
+  F_j + B_j
+  &= 2(y_{j+1} - y_j)\bigl(\overline{w_P}_j + \overline{w_Q}_j\bigr)
+     + \Delta(e_P e_Q)_j - \Delta(f_P f_Q)_j
+     + \Delta(f_P e_Q)_j + \Delta(f_Q e_P)_j \\
+  &\quad - 2\bigl(\overline{e_P}_j\,\Delta f_Q(j) + \overline{e_Q}_j\,\Delta f_P(j)\bigr)
+     + X_j.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Substitute $w_P = W_P^+ + W_P^- - 1$, $w_Q = W_Q^+ + W_Q^- - 1$,
+$e_P(y) = W_P^+(y) - y$, $f_P(y) = W_P^-(y) - (1 - y)$, and the analogous formulas for $Q$
+at $y_j$ and $y_{j+1}$. Both sides are then explicit quadratic polynomials in the ten real
+values $y_j$, $y_{j+1}$, $W_P^+(y_j)$, $W_P^+(y_{j+1})$, $W_P^-(y_j)$, $W_P^-(y_{j+1})$,
+$W_Q^+(y_j)$, $W_Q^+(y_{j+1})$, $W_Q^-(y_j)$, $W_Q^-(y_{j+1})$, and direct expansion verifies their
+exact equality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three-coord}]
+Fix any $\varepsilon > 0$. By Proposition~\ref{prop:strip-env}(i), $W_P^+$ and $W_Q^+$ are
+continuous on the compact interval $[0,1]$, hence uniformly continuous by the Heine--Cantor
+theorem. Thus there exists $\delta > 0$ such that $|W_P^+(t) - W_P^+(s)| < \varepsilon$ and
+$|W_Q^+(t) - W_Q^+(s)| < \varepsilon$ whenever $s, t \in [0,1]$ satisfy $|t - s| < \delta$.
+Choose an integer $n \ge 1$ with $1/n < \delta$. Then for every $0 \le j < n$,
+\[
+  0 \le \Delta W_P^+(j) \le \varepsilon, \qquad
+  0 \le \Delta W_Q^+(j) \le \varepsilon.
+\]
+Meanwhile, because $W_P^-$ is nonincreasing with $W_P^-(0) = 1$ and $W_P^-(1) = w_P(1) \ge 0$,
+the nonnegative backward increments telescope to
+\[
+  \sum_{j=0}^{n-1} \bigl(-\Delta W_P^-(j)\bigr)
+  = W_P^-(0) - W_P^-(1) = 1 - w_P(1) \le 1,
+\]
+and likewise $\sum_{j=0}^{n-1} (-\Delta W_Q^-(j)) \le 1$. Consequently,
+\begin{equation}\label{eq:cross-eps}
+  \sum_{j=0}^{n-1} X_j
+  \le \varepsilon \sum_{j=0}^{n-1} \bigl(-\Delta W_P^-(j)\bigr)
+      + \varepsilon \sum_{j=0}^{n-1} \bigl(-\Delta W_Q^-(j)\bigr)
+  \le 2\varepsilon.
+\end{equation}
+
+Now add~\eqref{eq:fwd-area} and~\eqref{eq:bwd-area} and substitute Lemma~\ref{lem:slab-id}
+summed over $j = 0, \dots, n - 1$. Using the endpoint values from
+Proposition~\ref{prop:strip-env}(iv)---namely $e_P(1) = e_Q(1) = 0$, $f_P(0) = f_Q(0) = 0$,
+$e_P(0) = w_P(0)$, $e_Q(0) = w_Q(0)$, $f_P(1) = w_P(1)$, and $f_Q(1) = w_Q(1)$---the four
+telescoping product differences evaluate to
+\begin{align*}
+  \sum_{j=0}^{n-1} \Delta(e_P e_Q)_j &= -w_P(0)w_Q(0), &
+  -\sum_{j=0}^{n-1} \Delta(f_P f_Q)_j &= -w_P(1)w_Q(1), \\
+  \sum_{j=0}^{n-1} \Delta(f_P e_Q)_j &= 0, &
+  \sum_{j=0}^{n-1} \Delta(f_Q e_P)_j &= 0.
+\end{align*}
+Hence the boundary terms $w_P(0)w_Q(0)$ and $w_P(1)w_Q(1)$ cancel completely, leaving
+\begin{equation}\label{eq:averaged-bound}
+  2\,\lambda_2(R)
+  \le 2\bigl(\mathcal{T}_n(w_P) + \mathcal{T}_n(w_Q)\bigr)
+      + 2\bigl(\mathcal{M}_n(e_P, f_Q) + \mathcal{M}_n(e_Q, f_P)\bigr)
+      + \sum_{j=0}^{n-1} X_j.
+\end{equation}
+By~\eqref{eq:trap-le-int} (with $k = 0$) and Lemma~\ref{lem:strip-reg}(v),
+$\mathcal{T}_n(w_P) \le \int_0^1 w_P = \lambda_2(P)$ and
+$\mathcal{T}_n(w_Q) \le \int_0^1 w_Q = \lambda_2(Q)$.
+By Proposition~\ref{prop:strip-env}(iv), both pairs $(e_P, f_Q)$ and $(e_Q, f_P)$ satisfy the
+hypotheses of Theorem~\ref{thm:grid-mixed}, so
+\begin{align*}
+  \mathcal{M}_n(e_P, f_Q) + \mathcal{M}_n(e_Q, f_P)
+  &\le \frac{3}{10}\!\left(\int_0^1 e_P + \int_0^1 f_Q + \int_0^1 e_Q + \int_0^1 f_P\right) \\
+  &= \frac{3}{10}\bigl(\lambda_2(P) + \lambda_2(Q)\bigr),
+\end{align*}
+where the last equality uses Proposition~\ref{prop:strip-env}(iv). Substituting these bounds
+and~\eqref{eq:cross-eps} into~\eqref{eq:averaged-bound} gives
+\[
+  2\,\lambda_2(R) \le \left(2 + \frac{6}{10}\right)\bigl(\lambda_2(P) + \lambda_2(Q)\bigr) + 2\varepsilon
+  = \frac{13}{5}\bigl(\lambda_2(P) + \lambda_2(Q)\bigr) + 2\varepsilon.
+\]
+Dividing by $2$ and letting $\varepsilon \to 0^+$ yields~\eqref{eq:three-coord}.
+\end{proof}
+
+\section{Coordinate Normalization and the Pentagonal Bound}\label{sec:pentagon}
+
+We now assemble Theorem~\ref{thm:main} from Theorem~\ref{thm:three-coord}.
+
+\begin{lemma}[Coordinatewise affine normalization]\label{lem:coord-norm}
+Let $A \subseteq \R^5$ be a nonempty compact convex set with $A_{ij} > 0$ for all distinct
+$i, j \in \Z/5\Z$. For each $i \in \Z/5\Z$, let $\ell_i = \inf\{x_i : x \in A\}$,
+$u_i = \sup\{x_i : x \in A\}$, and $d_i = u_i - \ell_i$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\{x_i : x \in A\} = [\ell_i, u_i]$ and $d_i > 0$ for every $i \in \Z/5\Z$.
+  \item The affine map $\Phi : \R^5 \to \R^5$, $\Phi(x)_i = (x_i - \ell_i)/d_i$, sends $A$ to
+        a nonempty compact convex set $\tilde{A} = \Phi(A) \subseteq [0,1]^5$ whose image
+        under each coordinate projection $x \mapsto x_i$ is $[0,1]$.
+  \item For all $i, j \in \Z/5\Z$, $A_{ij} = A_{ji}$ and $A_{ij} = d_i d_j \tilde{A}_{ij}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The $i$-th coordinate image of $A$ is nonempty, compact, and convex in $\R$, hence equals
+$[\ell_i, u_i]$. If $d_i = 0$, then $\pi_{i,i+1}(A) \subseteq \{\ell_i\} \times [\ell_{i+1}, u_{i+1}]$,
+which has two-dimensional Lebesgue measure $0$, contradicting $A_{i,i+1} > 0$.
+
+(ii) $\Phi$ is continuous and affine, so $\tilde{A}$ is nonempty, compact, and convex, and
+$\{y_i : y \in \tilde{A}\} = \{ (t - \ell_i)/d_i : t \in [\ell_i, u_i] \} = [0,1]$.
+
+(iii) Symmetry $A_{ij} = A_{ji}$ follows from invariance of two-dimensional product Lebesgue
+measure under coordinate transposition $(u, v) \mapsto (v, u)$ (which is measurable and
+maps $\pi_{ij}(A)$ onto $\pi_{ji}(A)$). For scaling, the pushforward of $\lambda_1$
+under $t \mapsto (t - \ell_i)/d_i$ is $d_i \lambda_1$, so the pushforward of $\lambda_2$ under
+$\psi_{ij}(u, v) = ((u - \ell_i)/d_i,\, (v - \ell_j)/d_j)$ is $(d_i d_j)\lambda_2$. Since
+$\psi_{ij}$ is injective and continuous and $\psi_{ij}(\pi_{ij}(A)) = \pi_{ij}(\tilde{A})$
+is compact (hence measurable),
+\[
+  A_{ij}
+  = \lambda_2(\pi_{ij}(A))
+  = \lambda_2\bigl(\psi_{ij}^{-1}(\pi_{ij}(\tilde{A}))\bigr)
+  = (d_i d_j)\lambda_2(\pi_{ij}(\tilde{A}))
+  = d_i d_j \tilde{A}_{ij}. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $\tilde{A} = \Phi(A)$ be the normalized body from Lemma~\ref{lem:coord-norm}, and write
+\[
+  a_i = \tilde{A}_{i,i+1}, \qquad b_i = \tilde{A}_{i,i+2} \qquad (i \in \Z/5\Z).
+\]
+Clearly $b_i \ge 0$. For each $i \in \Z/5\Z$, consider the three-dimensional projection
+\[
+  K_i = \{(x_i, x_{i+3}, x_{i+1}) : x \in \tilde{A}\} \subseteq [0,1]^3.
+\]
+Its three coordinate images are $[0,1]$, so its transverse strips
+$P_i = \pi_{i+3,i}(\tilde{A})$ and $Q_i = \pi_{i+3,i+1}(\tilde{A})$ are full strips,
+while its outer projection is $R_i = \pi_{i,i+1}(\tilde{A})$. Note that in $\Z/5\Z$,
+$(i+3) + 2 = i$ and $(i+1) + 2 = i+3$, so Lemma~\ref{lem:coord-norm}(iii) gives
+$\lambda_2(P_i) = \tilde{A}_{i+3,i} = b_{i+3}$ and
+$\lambda_2(Q_i) = \tilde{A}_{i+3,i+1} = \tilde{A}_{i+1,i+3} = b_{i+1}$.
+Applying Theorem~\ref{thm:three-coord} to $K_i$ therefore yields
+\begin{equation}\label{eq:five-triangles}
+  a_i \le \frac{13}{10}\bigl(b_{i+1} + b_{i+3}\bigr) \qquad (i \in \Z/5\Z).
+\end{equation}
+
+Suppose for contradiction that $a_i b_{i+2} > \frac{13}{5} b_i b_{i+4}$ for every $i \in \Z/5\Z$.
+Multiplying~\eqref{eq:five-triangles} by $b_{i+2} \ge 0$ and summing over $i \in \Z/5\Z$ gives
+\[
+  \frac{13}{5}\sum_{i \in \Z/5\Z} b_i b_{i+4}
+  < \sum_{i \in \Z/5\Z} a_i b_{i+2}
+  \le \frac{13}{10}\sum_{i \in \Z/5\Z} \bigl(b_{i+1}b_{i+2} + b_{i+3}b_{i+2}\bigr)
+  = \frac{13}{5}\sum_{i \in \Z/5\Z} b_i b_{i+4},
+\]
+where the final equality uses the cyclic substitutions $j = i + 2$ in
+$\sum_i b_{i+1}b_{i+2} = \sum_j b_{j+4}b_j$ and $j = i + 3$ in
+$\sum_i b_{i+3}b_{i+2} = \sum_j b_j b_{j+4}$. This contradiction shows that there exists
+$i \in \Z/5\Z$ such that
+\[
+  \tilde{A}_{i,i+1}\,\tilde{A}_{i+2,i+4}
+  = a_i b_{i+2}
+  \le \frac{13}{5}\, b_i b_{i+4}
+  = \frac{13}{5}\, \tilde{A}_{i,i+2}\,\tilde{A}_{i+1,i+4},
+\]
+using $\tilde{A}_{i+4,i+1} = \tilde{A}_{i+1,i+4}$ from Lemma~\ref{lem:coord-norm}(iii).
+Finally, multiplying both sides by $D = d_i d_{i+1} d_{i+2} d_{i+4} > 0$ and substituting
+$A_{rs} = d_r d_s \tilde{A}_{rs}$ from Lemma~\ref{lem:coord-norm}(iii) gives~\eqref{eq:main-pentagon}.
+\end{proof}
+
+\section{Concrete Illustrations}\label{sec:illustrations}
+
+The two elementary examples in this section illustrate the scope and quantitative range of
+Theorem~\ref{thm:main}. As noted in the provenance disclosure, they are verified directly by
+elementary algebra and geometry in prose and are not bundled into the formal Lean~\lean{Claim}.
+
+\begin{example}[An explicit globally Lorentzian integer circulant excluded from the closure]\label{ex:circulant}
+Let $C = (c_{ij})_{i,j \in \Z/5\Z}$ be the symmetric hollow circulant matrix with
+\[
+  c_{ij} =
+  \begin{cases}
+    0,  & i = j, \\
+    34, & i - j \in \{\pm 1\} \pmod 5, \\
+    13, & i - j \in \{\pm 2\} \pmod 5.
+  \end{cases}
+\]
+Every $4 \times 4$ principal submatrix of $C$ is a cyclic relabeling of the same matrix, whose
+three opposite-pair square roots are $34$, $13$, and $\sqrt{34 \cdot 13} = \sqrt{442}$.
+Because $442 > 441 = 21^2$, we have $13 + \sqrt{442} > 34$ (and trivially
+$34 + 13 > \sqrt{442}$ and $34 + \sqrt{442} > 13$), so all five $4 \times 4$ restrictions
+strictly pass the four-dimensional Lorentzian criterion of~\cite{HuangHuhMichalekWangWang2025}.
+
+In fact, $C$ is even \emph{globally} Lorentzian and invertible: its circulant eigenvalues are
+\begin{gather*}
+  2(34 + 13) = 94 > 0, \\
+  \frac{21\sqrt{5} - 47}{2} \approx -0.02129 < 0 \text{ (mult.\ $2$)}, \qquad
+  \frac{-47 - 21\sqrt{5}}{2} \approx -46.9787 < 0 \text{ (mult.\ $2$)},
+\end{gather*}
+where the sign of the middle pair follows from $21^2 \cdot 5 = 2205 < 2209 = 47^2$, so $C$
+has exact signature $(1,4)$. Its exact inverse is the circulant matrix with main-diagonal entry
+$-1767/94$, cycle-adjacent entries $-545/94$, and distance-two entries $1429/94$.
+
+Nevertheless, every pentagonal cross-ratio of $C$ equals
+\[
+  \frac{34 \cdot 13}{13 \cdot 13} = \frac{34}{13} = \frac{13}{5} + \frac{1}{65} > \frac{13}{5}.
+\]
+Consequently, the explicit open neighborhood
+\[
+  \mathcal{U} = \left\{ Q = (q_{ij}) \text{ hollow symmetric} :
+  \begin{aligned}
+    &q_{ij} > 0\ (i \neq j), \\
+    &5\,q_{i,i+1}q_{i+2,i+4} > 13\,q_{i,i+2}q_{i+1,i+4}\ \forall i \in \Z/5\Z
+  \end{aligned}
+  \right\}
+\]
+contains $C$ and is disjoint from the five-dimensional realization locus by
+Theorem~\ref{thm:main}; hence $C$ lies outside the closure of the realization locus.
+\end{example}
+
+\begin{example}[Five-unit-squares lower bound and universal range {$[2, 13/5]$}]\label{ex:lower-bound}
+For each $i \in \Z/5\Z$, let $S_i = \{x \in [0,1]^5 : x_k = 0 \text{ for } k \notin \{i, i+1\}\}$
+be the unit square supported on the consecutive coordinate pair $(i, i+1)$, and let
+$A = \conv\bigl(\bigcup_{i \in \Z/5\Z} S_i\bigr) \subseteq [0,1]^5$.
+\begin{itemize}[nosep]
+  \item For each cycle edge $(i, i+1)$, $S_i \subseteq A \subseteq [0,1]^5$ implies
+        $\pi_{i,i+1}(A) = [0,1]^2$, so $A_{i,i+1} = 1$.
+  \item For each distance-two pair $(i, i+2)$, no consecutive pair $\{k, k+1\}$ contains both
+        $i$ and $i+2$. Hence every $x \in \bigcup_k S_k$ has $x_i = 0$ or $x_{i+2} = 0$, so
+        $x_i + x_{i+2} \le 1$. By convexity, $\pi_{i,i+2}(A) \subseteq \{(u,v) \in [0,1]^2 : u + v \le 1\}$.
+        Conversely, $(0,0), (1,0), (0,1) \in \pi_{i,i+2}(A)$ (witnessed by $0$, $e_i \in S_i$,
+        and $e_{i+2} \in S_{i+2}$), so $\pi_{i,i+2}(A)$ is the unit right triangle of area
+        $A_{i,i+2} = 1/2$.
+\end{itemize}
+Therefore all ten projection areas are strictly positive and every pentagonal ratio equals
+$\rho_i(A) = \frac{1 \cdot (1/2)}{(1/2) \cdot (1/2)} = 2$. Combining this body with
+Theorem~\ref{thm:main} confines the universal pentagonal supremum over all five-dimensional
+convex bodies with positive pair areas to
+\begin{equation}\label{eq:supremum-range}
+  2 \le \sup_{A} \min_{i \in \Z/5\Z} \frac{A_{i,i+1}\, A_{i+2,i+4}}{A_{i,i+2}\, A_{i+1,i+4}} \le \frac{13}{5}.
+\end{equation}
+\end{example}
+
+\section{Lean 4 Formalization and Trust Boundary}\label{sec:formalization}
+
+The proof of Theorem~\ref{thm:main} and its supporting analytic, discrete, and geometric
+machinery is formally verified in Lean~4 (\lean{leanprover/lean4:v4.35.0}, Mathlib rev
+\lean{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the self-contained 10-module package
+\lean{TruthMines/Results/HuhProjectionAreaPentagon} at commit
+\lean{57c32c63cd776c1ebd6481a8a13a4e5de47f8a2d} (package directory Git tree
+\lean{2fcbe84f26fea642d1f2ec946b8e124a7bb05188}). Table~\ref{tab:modules} lists all ten modules
+together with key public declarations and their correspondence to the sections of this paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Modules and key public declarations of \lean{TruthMines/Results/HuhProjectionAreaPentagon} (1{,}986 lines total).}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\toprule
+Module & Lines & Key public declarations and paper correspondence \\
+\midrule
+\lean{Statement.lean}           &  51 & \lean{IsConvexBody5}, \lean{coordProj2}, \lean{projArea2}, \lean{Claim.pentagonal_projection_area_ratio_bound} (\S\ref{sec:intro}) \\
+\lean{EnvelopeArithmetic.lean}  & 123 & \lean{envelopePsi}, \lean{envelope_mixed_bound} (\S\ref{sec:scalar}) \\
+\lean{EnvelopeConcavity.lean}   & 181 & \lean{chord_trapezoid_le_integral}, \lean{height_le_twice_mass}, \lean{envelopeCap_integral} (\S\ref{sec:discrete}) \\
+\lean{DiscreteEnvelope.lean}    & 280 & \lean{grid_product_telescoping}, \lean{gridMixed_reflect}, \lean{gridMixed_bound} (\S\ref{sec:discrete}) \\
+\lean{PlaneSlice.lean}          & 226 & \lean{FullStrip}, \lean{FullStrip.hi_continuous}, \lean{FullStrip.lo_continuous}, \lean{FullStrip.area_eq_width_mass} (\S\ref{sec:strips}) \\
+\lean{SliceEnvelopes.lean}      & 289 & \lean{UnitPeak}, \lean{StripEnvelope}, \lean{StripEnvelope.mass_eq} (\S\ref{sec:strips}) \\
+\lean{SlabGeometry.lean}        & 302 & \lean{slabRect}, \lean{projectionXZ_subset_slabs}, \lean{forward_area_bound}, \lean{backward_area_bound} (\S\ref{sec:slab}) \\
+\lean{ThreeCoordinateBound.lean}& 205 & \lean{gridTrapezoidMass_le}, \lean{normalized_three_coordinate_bound} (\S\ref{sec:slab}) \\
+\lean{BodyNormalization.lean}   & 250 & \lean{normalizedBody_area}, \lean{projArea2_symm}, \lean{normalized_triangle_areas} (\S\ref{sec:pentagon}) \\
+\lean{Solution.lean}            &  79 & \lean{pentagonal_projection_area_ratio_bound} (\S\ref{sec:pentagon}) \\
+\midrule
+Total                           & 1{,}986 & Imports Mathlib only; zero other repository modules \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Formal specification and alignment.}
+The formal definitions in \lean{Statement.lean} have the following mathematical content:
+\begin{itemize}[nosep]
+  \item \verb|IsConvexBody5 A|: \lcode{A.Nonempty} $\land$ \lcode{IsCompact A} $\land$ \lcode{Convex} $\R$ \lcode{A} for \lcode{A : Set (Fin 5} $\to$ $\R$\lcode{)};
+  \item \verb|coordProj2 i j x := (x i, x j)|;
+  \item \verb|projArea2 A i j := (MeasureTheory.volume (coordProj2 i j '' A)).toReal|;
+  \item \lean{Claim.pentagonal_projection_area_ratio_bound}: for all \lcode{A} with
+        \lcode{IsConvexBody5 A} and \lcode{0 < projArea2 A i j} whenever \lcode{i} $\neq$ \lcode{j},
+        there exists \lcode{i : Fin 5} with
+        \lcode{projArea2 A i (i + 1) * projArea2 A (i + 2) (i + 4)} $\le$
+        \lcode{(13 / 5 :} $\R$\lcode{) * (projArea2 A i (i + 2) * projArea2 A (i + 1) (i + 4))}.
+\end{itemize}
+Because \lcode{Fin 5} carries modular arithmetic modulo~$5$ and every image
+\verb|coordProj2 i j '' A| is compact (hence of finite product Lebesgue measure, avoiding any
+\lean{ENNReal.toReal} truncation artifact), \lean{Claim.pentagonal_projection_area_ratio_bound}
+matches Theorem~\ref{thm:main} identically.
+
+For the intermediate three-coordinate bound, the Lean declaration
+\lean{normalized_three_coordinate_bound} proves the slightly more general projection-level
+statement assuming directly that the two transverse projections of an arbitrary set
+$K \subseteq \R^3$ are full strips (\lean{FullStrip}). Theorem~\ref{thm:three-coord} is its
+immediate specialization to compact convex sets with unit coordinate images; the five-dimensional
+specialization used to deduce Theorem~\ref{thm:main} is formalized in \lean{normalized_strip}
+and \lean{normalized_triangle_areas}.
+
+\paragraph{Verification and trust boundary.}
+Running \lcode{lake build} \lean{TruthMines.Results.HuhProjectionAreaPentagon.Solution} at the
+pinned commit completes cleanly in 2{,}854 Lake jobs with zero errors, zero warnings, and zero
+\lcode{sorry}s. Lean's kernel checks every proof term during elaboration; inspecting the
+resulting environment with \lcode{\#check} and \lcode{\#print axioms} reports:
+\begin{itemize}[nosep]
+  \item \lean{TruthMines.Results.HuhProjectionAreaPentagon.pentagonal_projection_area_ratio_bound}
+        has exact type \lean{TruthMines.Results.HuhProjectionAreaPentagon.Claim.pentagonal_projection_area_ratio_bound};
+  \item Its sole axiom dependencies are \lean{propext}, \lean{Classical.choice}, and
+        \lean{Quot.sound}.
+\end{itemize}
+No external numerical oracle, floating-point approximation, or smoothness/nonempty-interior
+hypothesis enters the formal proof; all rational estimates are verified by exact arithmetic in
+the Lean kernel, and all areas are genuine two-dimensional product Lebesgue measures
+(\lean{MeasureTheory.volume}) of actual coordinate images. The trust boundary comprises the
+Lean~4 kernel, Mathlib's definitions of compactness, convexity, and product Lebesgue measure,
+and the alignment of \lean{Claim.pentagonal_projection_area_ratio_bound} with
+Theorem~\ref{thm:main}. As stated in the provenance box, the prose illustrations in
+Section~\ref{sec:illustrations}, the parallelepiped remark in Section~\ref{sec:intro}, and
+the compactness remark in Section~\ref{sec:intro} are outside the formal \lean{Claim}.
+
+{\sloppy
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
