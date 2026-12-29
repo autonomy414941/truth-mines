@@ -32,11 +32,11 @@ theorem prob_iff {w : ι → ℝ} : Prob w ↔ (∀ i, 0 ≤ w i) ∧ ∑ i, w i
   rw [Convexity.StdSimplex.range_toFun_comp_weights]
   simp
 
-theorem mean_mono {w f g : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (h : ∀ i, f i ≤ g i) :
+private theorem mean_mono {w f g : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (h : ∀ i, f i ≤ g i) :
     mean w f ≤ mean w g :=
   dotProduct_le_dotProduct_of_nonneg_left h hw
 
-theorem mean_nonneg {w f : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (hf : ∀ i, 0 ≤ f i) :
+private theorem mean_nonneg {w f : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (hf : ∀ i, 0 ≤ f i) :
     0 ≤ mean w f :=
   dotProduct_nonneg_of_nonneg hw hf
 
@@ -44,15 +44,15 @@ theorem mean_nonneg {w f : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (hf : ∀ i, 0 �
     mean w (fun _ => a) = a := by
   simp [mean, dotProduct, ← sum_mul, (prob_iff.mp hw).2]
 
-theorem mean_add (w f g : ι → ℝ) :
+private theorem mean_add (w f g : ι → ℝ) :
     mean w (fun i => f i + g i) = mean w f + mean w g := by
   exact dotProduct_add w f g
 
-theorem mean_sub (w f g : ι → ℝ) :
+private theorem mean_sub (w f g : ι → ℝ) :
     mean w (fun i => f i - g i) = mean w f - mean w g := by
   exact dotProduct_sub w f g
 
-theorem mean_mul_const (w f : ι → ℝ) (c : ℝ) :
+private theorem mean_mul_const (w f : ι → ℝ) (c : ℝ) :
     mean w (fun i => c * f i) = c * mean w f := by
   exact dotProduct_smul c w f
 
@@ -84,7 +84,7 @@ theorem rpow_three_bound {a b c q : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   have hz : ∀ i ∈ (Finset.univ : Finset (Fin 3)), 0 ≤ z i := by
     intro i _
     fin_cases i <;> simp [z, ha, hb, hc]
-  simpa [z, Fin.sum_univ_succ, Finset.card_univ] using
+  simpa [z, Fin.sum_univ_succ, Finset.card_univ, add_assoc] using
     Real.rpow_sum_le_const_mul_sum_rpow_of_nonneg (s := Finset.univ) (f := z) hq hz
 
 variable {n : ℕ}
