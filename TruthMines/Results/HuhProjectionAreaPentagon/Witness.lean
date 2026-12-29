@@ -42,7 +42,7 @@ theorem unitBox_projArea {i j : Fin 5} (hij : i ≠ j) :
   unfold projArea2
   rw [unitBox_projection hij]
   change ((volume : Measure ℝ).prod volume (Icc 0 1 ×ˢ Icc 0 1)).toReal = _
-  rw [Measure.prod_prod,Real.volume_Icc,Real.volume_Icc]
+  rw [Measure.prod_prod,Real.volume_Icc]
   norm_num
 
 theorem geometric_premises_nonempty :
