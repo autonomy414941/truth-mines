@@ -1,0 +1,640 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,microtype,booktabs}
+\usepackage[margin=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,hyperref,fancyhdr}
+\definecolor{ink}{HTML}{173758}
+\definecolor{teal}{HTML}{006759}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Screening costs for static sources in four-dimensional Wilson theory}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{STATIC SOURCES IN WILSON THEORY}}
+\fancyhead[R]{\small\textcolor{ink}{Research draft}}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2.5em}
+\newcommand{\G}{\mathrm{SU}(N)}
+\newcommand{\Rep}{\widehat G}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\V}{\mathcal V}
+\newcommand{\E}{\mathcal E}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\la}{\lambda}
+\newcommand{\bt}{b_\beta}
+\newcommand{\cen}{\mathfrak k}
+\newcommand{\ee}{\mathsf e}
+\newcommand{\id}{\mathbf 1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\begin{document}
+\begin{center}
+{\small\color{teal}\bfseries FOUR-DIMENSIONAL PURE GAUGE THEORY}\\[6pt]
+{\LARGE\color{ink}\bfseries Screening costs for static sources\\[3pt] in Wilson lattice gauge theory}\\[8pt]
+{\small Mathematical argument for verification \enspace$\cdot$\enspace 29 December 2026}
+\end{center}
+\begin{abstract}
+For the unmodified periodic four-dimensional $\G$ Wilson action, we compare
+the partition functions with external static sources in arbitrary irreducible
+representations. Changing a source while preserving its central character
+costs a bounded amount of free energy per time step, uniformly in the spatial
+periods, source separation and time period. The bound is at fixed positive
+coupling, with explicit order $O_{N,m}(1+\beta+|\log\beta|)$ for bounded
+representation degree $m$. The argument combines a local construction of
+equivariant polynomials with a contraction for logarithms of charged traces
+on nested boxes. In particular all subsequential slopes of the full static
+energy agree within each $N$-ality class. We specify a one-sided implication
+for renormalized rectangles, and test two published or posted arguments
+for continuum confinement. Positivity of the nonzero-class slopes in the
+weak-coupling continuum limit remains open.
+\end{abstract}
+
+\section{The comparison problem}
+Take $G=\G$, $N\ge2$, a three-dimensional periodic spatial grid
+$\V=\prod_{i=1}^3\Z/L_i\Z$ with each $L_i\ge4$, positive coordinate links
+$\E$, and a periodic Euclidean time of integer length $T\ge1$.
+Use probability Haar measure on every link and plaquette weight
+\[
+ w(g)=\exp\{\beta(\re\tr(g)/N-1)\},\qquad \beta>0.
+\]
+All plaquettes are counted once per base and unordered coordinate pair.
+Let $P_v$ be the ordered temporal holonomy starting at $(v,0)$, and let
+$\rho=(\rho_v)_{v\in\V}$ be an array of irreducible unitary representations,
+with the trivial representation at ordinary vertices. We use \emph{unnormalized}
+characters and set
+\[
+ Z_\rho(T)=\int \prod_p w(U_p)\prod_{v\in\V}\chi_{\rho_v}(P_v)\,dU,\qquad
+ F_\rho(T)=-T^{-1}\log(Z_\rho(T)/Z_{\id}(T)).
+\]
+Let $\cen(\lambda)\in\Z/N\Z$ be the exponent of the scalar center in $\lambda$.
+Call an array neutral if $\sum_v\cen(\rho_v)=0$. Write $D$ for the defining
+representation and $n_\lambda$ for the least length of a tensor word in
+$D,D^*$ containing $\lambda$. This is finite by the density of the algebra
+of matrix coefficients of these words and irreducible orthogonality. Set
+$\bt=1+\beta+|\log\beta|$.
+
+\begin{theorem}[Local change of static charges]\label{thm:main}
+$Z_\rho(T)$ is strictly positive for a neutral array and vanishes otherwise.
+Let $\rho,\sigma$ be neutral with all word lengths at most $m$. If the arrays
+agree off a nonempty connected vertex set $J\subseteq\V$, then
+\begin{equation}\label{eq:local}
+ |F_\rho(T)-F_\sigma(T)|\le C_{N,m}\bt\,|J|.
+\end{equation}
+The constant is independent of the periods, $T$, $\beta$, and the positions
+and number of the other sources. In particular, if the central characters
+agree at every site, $|J|$ in \eqref{eq:local} can be replaced by the number
+of changed sites, with no connectivity restriction.
+\end{theorem}
+
+For a pair $(\lambda,\lambda^*)$ separated by $R$ links on an axis write
+$V_\lambda(R;L)=\lim_{T\to\infty}F_{(\lambda,\lambda^*)}(T)$, with $L$ the
+spatial periods. The limit will follow from the positive transfer operator.
+\begin{corollary}\label{cor:slope}
+If $\cen(\lambda)=\cen(\mu)$ and $m\ge\max(n_\lambda,n_\mu)$, then
+\begin{align}
+ |V_\lambda(R;L)-V_\mu(R;L)|&\le 2 C_{N,m}\bt,\label{eq:pair}\\
+ 0\le V_\lambda(R;L)&\le C_{N,m}\bt(R+1).\label{eq:linear}
+\end{align}
+The same difference estimate holds for $F(T)$ at every $T$. In particular
+any joint subsequential limit of $V_\lambda(R;L)/R$ as $R\to\infty$,
+$L_i\to\infty$, $2R\le L_1$, is unchanged by replacing $\lambda$ by $\mu$
+along the same sequence. Every such slope is zero for zero $N$-ality.
+\end{corollary}
+
+This concerns a full static sector, as in a correlator of two Polyakov
+lines. A specified spatial connector in a contractible Wilson rectangle
+may have smaller spectral support. The direction needed for \emph{lower}
+bounds on its energy is favorable, as discussed in Section~\ref{sec:bridge}.
+The expected screening mechanism is familiar from \cite{AS,Gliozzi}.
+Our point is a uniform two-sided inequality for the Wilson measure, also
+when neither charge is screenable to the vacuum. We make no priority claim.
+
+\section{Transfer operator and electric costs}
+Use the gauge action $u_e\mapsto g_{s(e)}u_e g_{t(e)}^{-1}$ on a spatial
+slice, the pullback by its inverse on functions, and the ordinary action on
+the source spaces. The charged Hilbert space is
+\[
+ \cH_\rho=
+ \left(L^2(G^\E)\otimes\bigotimes_v V_{\rho_v}\right)^{G^\V}.
+\]
+An element is an equivariant vector-valued function with
+$f(g\cdot u)=\rho(g)f(u)$. A constant center transformation already
+excludes nonneutral $\rho$.
+Let $z=\int w(g)\,dg$ and let $K$ be convolution with $w/z$ on a link.
+Its eigenvalue on the $\lambda$ coefficient space is
+\[
+ q_\lambda=(d_\lambda z)^{-1}\int w(g)\overline{\chi_\lambda(g)}\,dg,
+ \qquad d_\lambda=\dim V_\lambda.
+\]
+Let $M$ denote multiplication by the product of all spatial plaquette
+weights in one slice. For $A\subseteq\E$ introduce
+\[
+ K_A=\bigotimes_{e\in\E} K^{1-\id_A(e)/2},\qquad
+ \mathcal Z_\rho(A)=
+ \tr_{\cH_\rho}\big[(K_A^{1/2}M K_A^{1/2})^T\big].
+\]
+Here and below these operators act as the identity on source factors when
+appropriate. Fractional powers are just spectral multipliers and will only
+be used in comparisons. The measure in Theorem~\ref{thm:main} has $A=\varnothing$.
+
+\begin{lemma}\label{lem:cost}
+One has $0<q_\lambda\le1$, $q_{\id}=1$. Put
+$\ee_\lambda=-\log q_\lambda$ and $f_\beta(n)=n\log(1+n/\beta)$.
+There is a constant $c_N$ such that
+\begin{equation}\label{eq:cost}
+ n_\lambda+f_\beta(n_\lambda)\le c_N(\ee_\lambda+\beta),\qquad
+ \ee_\lambda\le c_N(\beta+f_\beta(n_\lambda)).
+\end{equation}
+For every $p>0$,
+\begin{equation}\label{eq:sum}
+ S_p:=\sum_{\lambda\in\Rep}d_\lambda^2 q_\lambda^p
+ \le \exp(c_{N,p}(1+\beta)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $n=n_\lambda$. In the character expansion of
+$e^\beta w=\exp[(\beta/(2N))\chi_{D\oplus D^*}]$, the first contribution
+is at order $n$ and has multiplicity at least one. Since $d_\lambda\le N^n$
+and $e^\beta z\le e^\beta$, this gives
+$q_\lambda\ge e^{-\beta}(\beta/(2N^2))^n/n!$.
+The normalized positive convolution has norm one. Conversely the constant
+term gives $e^\beta z\ge1$, and multiplicities at order $j$ are bounded
+by $(2N)^j$. For any $t\ge0$,
+\[
+ q_\lambda\le\sum_{j\ge n}\frac{\beta^j}{j!}
+      \le\exp(\beta e^t-tn).
+\]
+Taking $t=1$ and $t=\log(1+n/\beta)$ gives $n\le\ee_\lambda+e\beta$
+and $f_\beta(n)\le\ee_\lambda+\beta+n$. The lower bound for $q_\lambda$
+gives $\ee_\lambda\le\beta+n\log(2N^2)+f_\beta(n)$,
+and $n\le\beta+f_\beta(n)/\log 2$. This proves \eqref{eq:cost}.
+The sum of $d_\lambda^2$ at length $n$ is at most $(2N)^{2n}$ by
+decomposing $(D\oplus D^*)^{\otimes n}$. Choose $pt=2\log(2N)+1$ and
+sum the resulting geometric series to get \eqref{eq:sum}.
+\end{proof}
+
+The trace formula is
+\begin{equation}\label{eq:transfer}
+ Z_\rho(T)= z^{|\E|T}\mathcal Z_\rho(\varnothing).
+\end{equation}
+Indeed, insert the Haar projector on joint invariants between consecutive
+slices. It commutes with both $M$ and $K_\varnothing$. With $g_v$ the
+time link, the scalar kernel between $u$ and $u'$ has factors
+$w(u_e g_{t(e)}(u'_e)^{-1}g_{s(e)}^{-1})/z$, by centrality and inversion
+symmetry. The source trace gives exactly the product of characters around
+time. Cyclicity gives the symmetric placement used above. For $T=1$
+the same diagonal integration is justified by the absolutely uniformly
+convergent one-link character expansion from \eqref{eq:sum}. All powers
+used are trace class by the same estimate.
+In particular each nonzero $\cH_\rho$ gives strictly positive traces
+since $K_A$ is injective and $M$ is strictly positive. Its nonzero compact
+positive transfer has a positive top eigenvalue $\Lambda_\rho$ for $A=\varnothing$,
+and $\mathcal Z_\rho(\varnothing)^{1/T}\to\Lambda_\rho$ by bounding the
+trace between $\Lambda_\rho^T$ and $\Lambda_\rho^{T-1}\mathcal Z_\rho(\varnothing)|_{T=1}$.
+This argument uses the usual Wilson transfer construction \cite{Luscher}
+with the source factors retained.
+
+\section{Filling a block at prescribed boundary type}\label{sec:fill}
+
+A block $B$ is a connected vertex set such that every vertex belongs to
+a unit spatial cube contained in $B$. Write $E_B$ for all links with both
+ends in $B$. Let $H_v$ be nonzero finite-dimensional unitary $G$-modules
+with scalar central character $k_v$ and an equivariant embedding into a
+tensor word of length $h_v$ in $D,D^*$. A tuple $\boldsymbol\lambda$ of
+irreducibles on $E_B$ is \emph{admissible} for $H$ when
+\[
+ \left(\bigotimes_{e\in E_B}\mathcal C_{\lambda_e}
+       \otimes\bigotimes_{v\in B} H_v\right)^{G^B}\ne0,
+\]
+where $\mathcal C_\lambda\subset L^2(G)$ is the whole coefficient space
+of $\lambda$ with its left and right actions.
+
+\begin{lemma}[Filling]\label{lem:fill}
+If $\sum_{v\in B} k_v=0$ in $\Z/N\Z$, there is an admissible tuple with
+\begin{equation}\label{eq:fill}
+ \sum_{e\in E_B}\ee_{\lambda_e}
+ \le c_N\left[\bt |B| +\sum_{v\in B} f_\beta(h_v)\right].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose a spanning tree in $B$. Assign a residue $a_e$ to each oriented
+tree edge so that outgoing minus incoming residues at $v$ sum to $k_v$.
+Remove leaves successively, using the zero total at the last vertex.
+Use representatives $0,\ldots,N-1$. Place $D^{\otimes a_e}$ at the
+source of $e$ and its dual at the target. Let $P_v'$ be the tensor product
+of these incident spaces at $v$. The tensor
+\[
+ p(u)=\bigotimes_{e\ \mathrm{in\ tree}} u_e^{\otimes a_e}
+       \in\bigotimes_{v\in B} P_v'
+\]
+has nonzero value at every configuration, transforms in $\bigotimes_v P_v'$,
+and uses each link at most $N-1$ times. It remains to convert each $P_v'$
+to $H_v$ without transporting large representations along the tree.
+
+At $v$ take two different plaquette loops based there in a contained
+unit cube, with respective holonomies $X_v,Y_v$. Each has a link absent
+from the other. At a generic configuration the $N^2$ matrices
+$X_v^iY_v^j$, $0\le i,j<N$, form a basis of $\operatorname{End}(D)$.
+For example, take a diagonal unitary with distinct eigenvalues and a cyclic
+shift, each adjusted by a scalar to determinant one. Their products span
+each cyclic diagonal by the Vandermonde determinant. The two holonomies
+can be prescribed by the two private links. The determinant testing this
+basis is real analytic in all link coordinates, with nonzero value
+somewhere. Its nonvanishing set is open dense on the connected product
+of copies of $G$. Intersect the finitely many such sets and fix a common
+configuration $u_*$.
+
+The module $H_v\otimes(P_v')^*$ embeds in a word of length at most
+$h_v+6(N-1)$ with trivial center. Replace every $D^*$ by
+$\bigwedge^{N-1}D\subset D^{\otimes(N-1)}$. The resulting length $l_v$
+is a multiple of $N$ and satisfies $l_v\le(N-1)(h_v+6(N-1))$.
+Appending an invariant tensor in $(D^*)^{\otimes l_v}$ made of alternating
+volume forms gives an embedding in $\operatorname{End}(D)^{\otimes l_v}$.
+By unitarity there is an equivariant surjection back onto
+$\operatorname{Hom}(P_v',H_v)$. Apply it to all products of $l_v$ choices
+from the displayed holonomy basis. This produces polynomial maps $B_v(u)$
+transforming by conjugation of source and target, depending only on links
+of the chosen cube, whose values at $u_*$ span the full Hom space.
+For $l_v=0$ use the empty tensor.
+Consequently some choice has
+\[
+ f(u_*)=\left(\bigotimes_v B_v(u_*)\right)p(u_*)\ne0.
+\]
+Indeed tensor products of all such maps span the full Hom space on
+the tensor products. No independence of overlapping cubes is required.
+Then $f(u)$ is a nonzero continuous equivariant polynomial, hence nonzero
+in Haar $L^2$.
+
+Each incident local construction uses at most $8(N-1)l_v$ matrix letters
+and inverse letters. Only boundedly many chosen cubes can contain a given
+edge, and each chosen cube has twelve edges. Thus every monomial has
+degree on $e$ at most
+\[
+ b_e=N-1+8(N-1)\sum_{v:\,e\text{ in the cube at }v}l_v.
+\]
+Inverse letters are coefficients of $D^*$ up to transposition.
+Decomposing the finitely many tensor words into irreducibles, some
+nonzero component is admissible with $n_{\lambda_e}\le b_e$.
+For $c\ge1$ the increasing function $f_\beta$ obeys
+$f_\beta(cx)\le c^2 f_\beta(x)$, by $(1+x/\beta)^c\ge1+cx/\beta$.
+Bounding a sum of a bounded number of terms by that number times their
+maximum and using $f_\beta(1)\le\bt$ proves \eqref{eq:fill} by
+\eqref{eq:cost}.
+\end{proof}
+
+Applied on the full spatial torus the lemma gives $\cH_\rho\ne0$ for
+every neutral array. This proves the strict positivity assertion.
+Two independent local holonomies are essential to this construction.
+On a one-dimensional spatial ring a different representation at the same
+central character can cost energy proportional to distance.
+
+\section{Comparison of charged traces}\label{sec:trace}
+
+Fix $J,\rho,\sigma$ as in Theorem~\ref{thm:main}. For $r\ge0$ let $B_r$
+be the union of the closed coordinate cubes of integer radius $r$ about
+vertices of $J$, using periodic distance in each coordinate. These are
+connected, $|B_r|\le (2r+1)^3|J|$, and for $r\ge1$ every vertex lies in
+a unit cube in $B_r$. Use
+\[
+ A_0=\varnothing,\qquad A_r=E_{B_r}\quad(r\ge1).
+\]
+At step $r\ge1$ abbreviate $B=B_r$, $I=A_{r-1}$, $D_b=A_r\setminus I$.
+Every vertex in $B$ incident to a link outside $E_B$ is incident internally
+only to edges in $D_b$, because all neighbors of $B_{r-1}$ are in $B_r$.
+
+Delete the spatial plaquette factors that use a link of $E_B$ and denote
+the resulting traces by $\mathcal Z^-$. This deletes at most $12|B|$
+factors per slice. In the order of positive operators on each charged
+space one can compare $K_A^{1/2} M K_A^{1/2}$ directly, since
+$e^{-2\beta}\le w\le1$. Eigenvalue monotonicity by the min--max principle,
+followed by summation of the $T$-th powers, gives
+\begin{equation}\label{eq:delete}
+ e^{-24\beta T |B|}\mathcal Z^-_\eta(A)
+       \le\mathcal Z_\eta(A)\le\mathcal Z^-_\eta(A).
+\end{equation}
+No operator monotonicity of the power $T$ is used.
+
+Impose Gauss invariance first at the vertices outside $B$ on the space of
+the remaining links and sources outside $B$. The resulting exterior
+representation of $G^B$ is a Hilbert direct sum
+$\bigoplus_{\tau} V_\tau\otimes\mathcal M_\tau$ where
+$V_\tau=\bigotimes_{v\in B}V_{\tau_v}$. Only boundary vertices can have
+$\tau_v$ nontrivial. For $A\subseteq E_B$ the deleted transfer on this
+exterior is independent of $A$ and of the choice $\eta=\rho,\sigma$.
+It commutes with $G^B$, hence acts as $\id\otimes Y_\tau$ in each summand.
+Write $b_\tau=\tr(Y_\tau^T)\ge0$ on the multiplicity space.
+Peter--Weyl decomposition on $E_B$ and the remaining Gauss projection give
+\begin{align}
+ \mathcal Z^-_\eta(A)&=\sum_{\tau} b_\tau\, Z_\tau^\eta(A),\label{eq:split}\\
+ Z_\tau^\eta(A)&=\sum_{\boldsymbol\lambda} M_\tau^\eta(\boldsymbol\lambda)
+  \exp\left[-T\sum_{e\in E_B}(1-\id_A(e)/2)\ee_{\lambda_e}\right],\label{eq:sumblock}\\
+ M_\tau^\eta(\boldsymbol\lambda)&=
+ \dim\Inv_{G^B}\left(V_\tau\otimes\bigotimes_{v\in B} V_{\eta_v}
+                  \otimes\bigotimes_{e\in E_B}\mathcal C_{\lambda_e}\right).
+ \nonumber
+\end{align}
+All sums have nonnegative terms. In particular
+$M_\tau^\eta\le N^{m|B|}\prod_e d_{\lambda_e}^2$, since it counts copies
+of the single irreducible $V_\tau^*$ inside the other tensor factors.
+There is no extra factor $\dim V_\tau$ in this bound.
+
+\begin{lemma}[One enlargement]\label{lem:step}
+There are $\alpha\in(0,1)$ and $C<\infty$, depending only on $N,m$, such that
+\begin{equation}\label{eq:step}
+ \mathcal Z_\rho(I)\le e^{C\bt T|B|}
+       \mathcal Z_\sigma(\varnothing)^\alpha
+       \mathcal Z_\rho(E_B)^{1-\alpha}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix an exterior type with $Z_\tau^\rho(I)>0$. Among tuples with
+$M_\tau^\rho>0$ minimize
+\[
+ H=X/2+Y,\qquad X=\sum_{e\in I}\ee_{\lambda_e},\quad
+ Y=\sum_{e\in D_b}\ee_{\lambda_e}.
+\]
+The minimum exists by the finite sublevel sets in \eqref{eq:cost}.
+Use $X,Y,H$ for the minimizing values. For $0<\epsilon<1$, reserving an
+$\epsilon$ fraction of the exponent to sum multiplicities gives
+\begin{align}
+ Z_\tau^\rho(I)&\le N^{m|B|} S_{\epsilon/2}^{|E_B|}
+                         e^{-(1-\epsilon)TH},\label{eq:upper}\\
+ Z_\tau^\rho(E_B)&\ge e^{-T(X+Y)/2}.\label{eq:lower1}
+\end{align}
+The second inequality keeps the same tuple.
+
+At a boundary vertex the invariant tensor condition implies that
+$V_{\tau_v}^*$ occurs in $V_{\rho_v}$ tensored with the incident
+half-link representations, each a $\lambda_e$ or its dual. Indeed the
+invariant space factors by vertices after splitting the coefficient spaces.
+Thus $n_{\tau_v}\le m+\sum_{e\ni v,\ e\in D_b}n_{\lambda_e}$ there,
+while in the interior $n_{\tau_v}=0$.
+Now $H_v=V_{\tau_v}\otimes V_{\sigma_v}$ has total central charge zero
+over $B$, since this was true for $\rho$ by admissibility and the two
+arrays have equal total charge on $B$. Take $h_v=n_{\tau_v}+n_{\sigma_v}$.
+The bounded valence, \eqref{eq:cost}, and the scaling inequality for
+$f_\beta$ give
+\[
+ \sum_v f_\beta(h_v)\le c_{N,m}\left(\bt |B|+Y\right).
+\]
+Applying Lemma~\ref{lem:fill} at this \emph{same} $\tau$ produces
+\begin{equation}\label{eq:lower2}
+ Z_\tau^\sigma(\varnothing)\ge e^{-T C_0(\bt |B|+Y)}
+\end{equation}
+with $C_0\ge1$ independent of $\beta$, the box, and $\tau$.
+
+Take $\alpha=1/(4(C_0+1))$, $\epsilon=\alpha/2$. Since $X,Y\ge0$,
+\[
+ (1-\epsilon)(X/2+Y)\ \ge\
+ (1-\alpha)(X+Y)/2+\alpha C_0Y.
+\]
+The $X$ coefficient has slack $(\alpha-\epsilon)/2$ and the $Y$
+coefficient has slack $1/2-\alpha C_0$. Equations
+\eqref{eq:upper}--\eqref{eq:lower2} and \eqref{eq:sum} therefore yield
+\[
+ Z_\tau^\rho(I)\le e^{C\bt T|B|}
+    Z_\tau^\sigma(\varnothing)^\alpha Z_\tau^\rho(E_B)^{1-\alpha}.
+\]
+This also holds when its left side vanishes. Sum with weights $b_\tau$,
+use H\"older with exponents $1/\alpha,1/(1-\alpha)$ in \eqref{eq:split},
+and then restore the plaquettes with \eqref{eq:delete}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:slope}]
+Set $h_r=T^{-1}\log(\mathcal Z_\rho(A_r)/\mathcal Z_\sigma(\varnothing))$
+and $\theta=1-\alpha$. Then
+\[
+ h_{r-1}\le \theta h_r+C\bt |J|(2r+1)^3 .
+\]
+For every fixed finite system $h_r$ is finite and eventually constant,
+so $\theta^r h_r\to0$. Iteration gives
+$h_0\le C\bt |J|\sum_{r\ge1}\theta^{r-1}(2r+1)^3$ uniformly.
+Exchanging the two arrays gives \eqref{eq:local}. For identical sitewise
+central characters, change one site at a time. Each intermediate array is
+neutral and respects the same word bound. This proves the theorem.
+Taking $T\to\infty$ proves \eqref{eq:pair}. Comparison with the vacuum
+along a path proves the upper bound in \eqref{eq:linear}. The lower bound
+follows from $Z_{(\lambda,\lambda^*)}/Z_{\id}\le d_\lambda^2$ at each $T$.
+Dividing by $R$ proves the remaining assertions.
+\end{proof}
+
+\section{What transfers to a renormalized rectangle}\label{sec:bridge}
+
+Here is a one-sided consequence that does not require a thin spatial
+connector to have overlap with the bottom of the full charged spectrum.
+For definiteness take the vacuum limit (time period tending to infinity)
+in each finite spatial box first. Denote the normalized rectangular Wilson
+mean of sides $n,t$ in that limit by $W_{\lambda,L}(n,t)$. Then
+\begin{equation}\label{eq:wil}
+ 0<W_{\lambda,L}(n,t)\le \exp[-t V_\lambda(n;L)].
+\end{equation}
+Indeed use the symmetrically split transfer $M^{1/2}K_\varnothing M^{1/2}$
+on each sector. Its nonzero spectrum is the same as for the opposite
+factor order, by the correspondence between $A^*A$ and $AA^*$.
+The vacuum top vector $\Omega$ can be chosen positive and normalized.
+The scalar kernel before projection is continuous and strictly positive,
+so the top is simple (replacing a sign-changing real maximizer by its
+absolute value strictly improves its quotient), and the top vector is
+gauge invariant by uniqueness and positivity. A straight spatial transporter
+in $\lambda$ divided by $\sqrt{d_\lambda}$ is a unit vector in
+$V_\lambda\otimes V_\lambda^*$ pointwise. Multiplying $\Omega$ by it
+gives a unit vector $\psi$ in the pair sector. Inserting this multiplication
+and its adjoint at times $0,t$ in the projector calculation of
+\eqref{eq:transfer} contracts indices around precisely the rectangle,
+with factor $1/d_\lambda$. The complementary time interval projects onto
+$\Omega$ after division by the vacuum eigenvalue to its length, by the
+compact spectral decomposition. Hence the result is
+$\langle\psi,(\mathsf T_{\rm pair}/\Lambda_{\id})^t\psi\rangle$.
+Injectivity gives positivity and the norm bound gives \eqref{eq:wil}.
+
+Now fix a cutoff $a$, with its own $\beta=\beta(a)$. Suppose that a
+thermodynamic subsequence of these zero-temperature means has a strictly
+positive pointwise limit $W_a(n,t)$ in representation $\lambda$.
+Set $A_a(n,t)=-\log W_a(n,t)$. Use separate discrete concavity of $A_a$
+in $n,t$, as supplied by site and link reflection positivity on even
+periods \cite{OS,Bachas}. More explicitly, cutting the two sides of
+length $t$ through the middle of a loop of length $t+1$ and applying
+reflection Schwarz to the two open transporters gives
+$W_a(n,t+1)^2\le W_a(n,t)W_a(n,t+2)$.
+The kernel across a link plane is positive also on open color indices,
+as is seen by the positive character expansion. One can first take time
+to infinity and then use spatial periods larger than twice the fixed
+test lengths. We state the following implication with concavity explicit
+so its dependence on the choice of limits is clear.
+
+\begin{proposition}[A lower bound in physical units]\label{prop:bridge}
+Assume the indicated positivity and separate concavity at each cutoff,
+$A_a(n,0)=A_a(0,t)=0$, $A_a\ge0$. Write
+\[
+ v_a(n)=\lim_{t\to\infty} A_a(n,t)/t,\qquad
+ u_a(t)=\lim_{n\to\infty} A_a(n,t)/n.
+\]
+For a representative $\mu$ of the same central character as $\lambda$,
+suppose that along the spatial subsequence at each fixed cutoff
+\begin{equation}\label{eq:IR}
+ \liminf_{n\to\infty} \frac{1}{n}\liminf_{L\to\infty}
+ V_\mu(n;L)\ \ge\ s_a\ge0,\qquad \liminf_{a\downarrow0}s_a/a^2\ge s>0.
+\end{equation}
+Let $d_a,e_a$ be real counterterms per spatial and temporal link and
+$c_a$ a corner constant. Assume a finite continuum limit at every
+$x,y\ge r_*>0$,
+\[
+ A(x,y)=\lim_{a\downarrow0}\big[A_a(n,t)-d_an-e_at-c_a\big],
+ \qquad an\to x,\quad at\to y.
+\]
+Require just one lower anchor in each direction, for integers $p_a,q_a$
+with $ap_a,aq_a\to r_*$ and some finite $M_0\ge0$,
+\begin{equation}\label{eq:anchor}
+ v_a(p_a)-e_a\ge -M_0 a,\qquad u_a(q_a)-d_a\ge -M_0 a .
+\end{equation}
+Then the joint large-rectangle limit exists with finite value
+\[
+ \lim_{x,y\to\infty}\frac{A(x,y)}{xy}
+ =\lim_{x\to\infty}\frac1x\lim_{y\to\infty}\frac{A(x,y)}{y}
+ \ \ge s .
+\]
+The statement also holds with a common sequence of cutoffs throughout.
+\end{proposition}
+
+\begin{proof}
+For a nonnegative concave sequence vanishing at zero, the successive
+differences decrease to the limit of the quotients by the index, by
+Ces\`aro averaging. The quotients are decreasing. Hence $v_a,u_a$ exist,
+are concave by taking limits, and their limiting slopes both equal
+$\inf_{n,t\ge1} A_a(n,t)/(nt)$. By \eqref{eq:wil} and \eqref{eq:pair},
+\[
+ v_a(n)\ge\liminf_{L\to\infty}V_\mu(n;L)-2C_{N,m}\bt .
+\]
+Taking the large-distance slope at \emph{fixed} $a$ shows both slopes are
+at least $s_a$. In particular every difference of $v_a$ and of $u_a$ is
+at least $s_a$. For $n\ge p_a$, $t'\ge t$ this yields
+\[
+ A_a(n,t')-A_a(n,t)-e_a(t'-t)
+ \ge(t'-t)(v_a(n)-e_a)
+ \ge (t'-t)[s_a(n-p_a)-M_0a].
+\]
+The two factors of $a$ in the area normalization now follow without
+interchanging any long-time and continuum limits. Pass to the limit,
+using $p_a$ at $x=r_*$, and repeat with the axes interchanged to get
+\begin{equation}\label{eq:growth}
+ A(x,y')-A(x,y)\ge (y'-y)[s(x-r_*)-M_0]\qquad (y'\ge y\ge r_*),
+\end{equation}
+and its counterpart in $x$.
+Separate concavity passes to the limit by taking integer approximations to
+each endpoint and rounding the point between them, with the interpolation
+fraction converging to the prescribed one. Thus
+\[
+ B(X,Y)= A(r_*+X,r_*+Y)-A(r_*,r_*)+M_0(X+Y)
+\]
+is separately concave and satisfies $B(X,Y)\ge sXY$ on $X,Y\ge0$.
+In particular both axes are nonnegative. Therefore $B(X,Y)/(XY)$ is
+decreasing in each positive coordinate, with finite infimum at least $s$.
+Its joint and iterated limits equal that infimum. Reversing the shift
+and affine correction proves the claim. For the iterated limit, the
+inner limit for $X>0$ exists already by concavity and the linear lower
+bound, and the additive $M_0$ term in its slope vanishes on division by $x$.
+\end{proof}
+
+The two substantive physical inputs remain. One needs control of
+renormalized extended observables, including \eqref{eq:anchor}, and a
+weak-coupling lower bound such as \eqref{eq:IR}, for at least one source
+in each nonzero class up to conjugation. Complex conjugation gives the
+same pair energy by conjugating the transfer and the source spaces.
+The comparison alone gives no strictly positive $s_a$.
+A finite change of subtraction proportional to perimeter or to the four
+corner contributions cannot change the limiting coefficient.
+
+\section{Checks against proposed shortcuts}\label{sec:checks}
+
+\paragraph{An absolute error at one scale.}
+Consider $s>0$, $0<\delta<1$, $x,y\ge0$, and
+\[
+ W_0=e^{-sxy},\qquad H=e^{-xy/(1+x+y)},\qquad
+ W_1=(1-\delta)W_0+\delta H,\qquad W_j=W_1\quad(j\ge1).
+\]
+All these functions are symmetric, are one on degenerate rectangles,
+and are Laplace transforms of positive measures of mass one separately
+in either side. For $H$ at fixed $x$ expand
+\[
+ H=e^{-x}\sum_{n\ge0}
+       \frac{[x(1+x)]^n}{n!(1+x+y)^n}.
+\]
+For $n>0$, $(1+x+y)^{-n}$ is the Laplace transform of
+$t^{n-1}e^{-(1+x)t}/(n-1)!$, and the constant term is an atom at zero.
+The functions thus pass all one-coordinate Hankel positivity tests.
+They obey $W_{j+1}\le W_j+\delta\id_{\{j=0\}}$ with a summable error.
+But $0\le-\log W_1/(xy)\le1/(1+x+y)-\log(\delta)/(xy)\to0$.
+
+This tests the specific passage in \cite{FS}, arXiv version 1,
+Proposition 6.5, (6.61)--(6.65). Even with a constant $r>0$,
+$P=o(A)$ and $\tau$ fixed,
+\[
+ \frac1A\log(1+r e^{sA-\tau P})\longrightarrow s.
+\]
+The lost term can exhaust the entire claimed rate. In the second
+argument, between (11.14) and (11.15), the smallness required of the
+error relative to the loop is stronger than absolute summability.
+Also a fixed positive $e^{-cb}$ is not summable over infinitely many
+steps with fixed $b$. A residual $e^{\tau P}$ disappears in a log per
+large area, but does not tend to one at fixed physical contour merely
+by refining the mesh, as would be needed for (6.77)--(6.80).
+The later discussion \cite{SGF}, Appendix N, equation (N.4), distinguishes
+a gap from control of the extended observables.
+
+\paragraph{A restriction on the separation.}
+In \cite{Farinelli}, version 2, (92)--(97), the step from
+$e^{-\eta T+4cR^2}$ to $e^{-bTR}$ requires
+$4cR^2+bTR<\eta T$. For fixed $b>0$ this implies $R<\eta/b$.
+In particular no fixed positive $b$ covers all large separations, even
+with $T$ arbitrarily large. Independently, (86) cannot hold uniformly
+on smooth functions supported in a fixed compact set in four dimensions.
+For a fixed nonzero smooth compactly supported real $\phi$, let
+$\phi_\varepsilon(x)=\varepsilon^{-4}\phi(x/\varepsilon)$ and test against
+$\varepsilon^{-1}\phi(x/\varepsilon)$. The latter has bounded $H^1$ norm,
+the former has fixed $L^1$ norm, and the pairing grows as $\varepsilon^{-1}$.
+
+\paragraph{Order of limits.}
+For $L\to\infty$ the kernel
+$W_L(x,y)=(1-e^{-L})e^{-sxy}+e^{-L}H(x,y)$ has zero area rate at each
+$L$ but a pointwise limit with rate $s$. Thus replacing the physical
+order of limits by a claimed equality of the rates would require an
+argument even for very regular separately reflection-positive functions.
+These tests address logical implications between estimates. None is
+presented as a counterexample in pure four-dimensional Yang--Mills theory.
+
+\begin{thebibliography}{99}
+\bibitem{AS} A.~Armoni and M.~Shifman, \emph{Remarks on stable and
+quasi-stable $k$-strings at large $N$},
+\href{https://arxiv.org/abs/hep-th/0307020}{hep-th/0307020} (2003).
+\bibitem{Gliozzi} F.~Gliozzi, \emph{Screening of sources in higher
+representations of SU($N$) gauge theories at zero and finite temperature},
+\href{https://arxiv.org/abs/hep-lat/0509085}{hep-lat/0509085} (2005).
+\bibitem{Luscher} M.~L\"uscher, \emph{Construction of a selfadjoint, strictly
+positive transfer matrix for Euclidean lattice gauge theories},
+\href{https://doi.org/10.1007/BF01614090}{Commun. Math. Phys. 54 (1977), 283--292}.
+\bibitem{OS} K.~Osterwalder and E.~Seiler, \emph{Gauge field theories
+on a lattice}, \href{https://doi.org/10.1016/0003-4916(78)90039-8}{Ann.
+Phys. 110 (1978), 440--471}.
+\bibitem{Bachas} C.~Bachas, \emph{Concavity of the quarkonium potential},
+\href{https://doi.org/10.1103/PhysRevD.33.2723}{Phys. Rev. D 33 (1986), 2723--2725}.
+\bibitem{FS} M.~Faizal and A.~Shabir, \emph{Reflection-positive construction
+of a four-dimensional SU($N$) Yang--Mills theory with mass gap and confinement},
+\href{https://arxiv.org/abs/2606.19362v1}{arXiv:2606.19362v1}.
+See also the \href{https://doi.org/10.1002/prop.70097}{journal record}.
+\bibitem{SGF} A.~Shabir, B.~E.~Gunara and M.~Faizal, \emph{Spectral
+convergence and continuum gap persistence in Yang--Mills theory},
+\href{https://arxiv.org/abs/2612.30552v1}{arXiv:2612.30552v1}.
+\bibitem{Farinelli} S.~Farinelli, \emph{Four dimensional quantum Yang--Mills
+theory for weak coupling strength: mass gap implies quark confinement},
+\href{https://arxiv.org/abs/2406.16881v2}{arXiv:2406.16881v2}.
+\end{thebibliography}
+\end{document}
