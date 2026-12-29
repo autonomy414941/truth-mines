@@ -1,0 +1,769 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Terminal segments without cuts at a weak exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Terminal segments without cuts\\[3pt] at a weak exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Varying cone volume on a null graph\par}
+\bigskip
+
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\Ht}{\mathfrak h}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\sky}{\mathbb S^{n-1}}
+
+\noindent
+For weak exits reached from an asymptotically flat end we
+give a condition under which almost every regular arriving
+observer is locally maximizing on one entire last interval,
+including pairs arbitrarily near the exit. Null rays are
+achronal on such intervals. The condition is that on a patch
+of the exit, each vertical can receive signals from arbitrarily
+far out on the initial end as it approaches the graph.
+A uniformly spacelike graph gives the same conclusion without
+this condition.
+
+The optical point is to vary the spacetime volume cut out by
+a past cone from a moving pole. Its derivative along a null
+graph produces exactly the transversality factor in Liouville
+volume. The exponent needed to estimate rare large redshifts
+then agrees with the spatial dimension. Control of a whole
+terminal interval is different from control of successive
+pairs of comparable scales, and occurrence of a cut need not
+involve conjugacy.
+
+\section{Setting and results}
+
+Let $M$ be smooth, globally hyperbolic and Ricci flat with
+a smooth spacelike Cauchy surface $S$, in dimension $n+1$
+with $n\ge2$. Use a first-exit box $Q$ with coordinates
+$(t,y)$, time vector future timelike, time differential
+timelike and a Lipschitz graph $t=f(y)$. The strip below the
+graph is an open subset of $I^+(S)$.
+The smooth metric $g$ in the strip is continuous up to the
+graph, remaining Lorentzian with the same strict conditions
+on time, and its coordinate first derivatives are locally
+square integrable up to that graph. Approach to the graph
+in the strip escapes every compact subset of $M$.
+These local conditions hold at a smooth future timelike
+exit in a $\W$ extension \cite{Kerr,Sel}.
+Work in smaller boxes throughout. Chronology and length
+comparison here use paths within the strip. Other homotopy
+classes passing far away need not be represented in it.
+
+On either the nonzero null shell or the unit timelike shell
+use canonical cotangent volume of the spatial momenta on
+$S$. Call a geodesic a regular arrival if its final portion
+is in the strip with position approaching the graph and a
+finite limiting spatial momentum, nonzero on the null shell.
+
+\begin{thm}\label{main}
+In four dimensions, fix one asymptotically flat initial end
+with $h_{ij}-\delta_{ij}=O(r^{-1})$, $\partial h=O(r^{-2})$
+and $K=O(r^{-2})$ there. Assume that for every $y$ on the
+patch, the initial causal pasts of $(t,y)$ reach arbitrarily
+large radii on this end as $t\uparrow f(y)$. Then for almost
+every regular arrival in this patch there is a final segment
+on which
+\begin{enumerate}
+\item in the null case no two points are connected by a
+timelike curve in the strip,
+\item in the timelike case each subsegment realizes the
+supremum of proper time in the strip between its endpoints.
+\end{enumerate}
+The same assertions hold in all the indicated dimensions
+if the graph has uniformly timelike conormal, without any
+hypothesis on the initial end.
+\end{thm}
+
+There is positive phase volume of such observers on each
+shell. In fact the result concerns almost all regular
+seeds, whose endpoint measure in spatial cotangent coordinates
+$(y,p)$ is
+\begin{equation}\label{flux}
+       (1-Df(y)\cdot v(f(y),y,p))\dd y\dd p .
+\end{equation}
+Here $v$ is the future spatial velocity per unit coordinate
+time, and the formula is recalled in \cite[Section 3]{Tidal}.
+A smooth strip permits using the formula without making
+any choice of continuation of the geodesics into a rough
+metric. Strict positivity holds for almost all endpoint
+phases. No symmetry or equation on the extension is assumed.
+
+\subsection{Intrinsic hypothesis on the approximating graphs}
+
+Write $W=\sqrt{|\det g|}$. For a lower graph $t=F(y)$
+write
+\[
+    l=\dd t-\partial_iF\dd y^i,\qquad
+    P=-Wg^{-1}l,\qquad J^i[F]=P^i
+          =W(-g^{it}+g^{ij}\partial_jF)
+\]
+evaluated on the graph. The following alternative replaces
+the end assumption in the proof.
+
+\begin{thm}\label{abstract}
+Suppose there are locally achronal Lipschitz graphs
+$t=F_i(y)< f(y)$ tending locally uniformly to $f$, on
+which the conormal $l$ is null almost everywhere, and
+\begin{equation}\label{bound}
+          \sup_i|\Div_y J[F_i]|(K)<\infty
+\end{equation}
+on compact label sets $K$, where divergence is a signed
+Radon measure. Require achronality on each smaller
+subbox for all sufficiently large $i$. Then both conclusions
+of Theorem~\ref{main} hold on this patch for $n\ge 2$.
+\end{thm}
+
+For the end in Theorem~\ref{main} use
+$R(q)=\max\{r(x):x\in S\cap J^-(q)\text{ on the end}\}$
+where large. We use the optical clock result
+\cite[Sections 2 and 4]{Clock}. In the smooth region at
+large levels this is locally Lipschitz with nonzero null
+gradient almost everywhere, strictly increasing on
+timelike paths, and $\Box_g R\ge0$ in distributions.
+The estimate uses the inward convergence of the null
+normals to the large spheres and Ricci comparison up to
+and including switches of optimizing ray.
+The levels $R=v$ are Lipschitz graphs $F_v$ where attained,
+with $\Div_y J[F_v]\le0$ for almost every sufficiently
+large level, by the null eikonal equation and change of
+variables. Uniform attainment on each smaller closed
+patch for each large $v$ follows from the hypothesis and
+bounded past radius on a compact lower cut. The graphs
+increase uniformly to $f$, by continuity and compactness.
+The sign and the uniformly bounded currents imply
+\eqref{bound} by a fixed spatial cutoff. This proves
+the reduction. Density of labels of unbounded past alone
+does not give this argument.
+
+\section{Null segments and their area}
+
+Write
+\[
+ g=-N^2\dd t^2+a_{ij}(\dd y^i+B^i\dd t)
+                         (\dd y^j+B^j\dd t),\quad
+       A=\sqrt{\det a},\quad W=NA .
+\]
+At a pole $q=(F(y),y)$ on a lower graph start a past ray
+of normal energy one and direction $\omega\in\sky$ using
+the spatial orthonormal frame $a^{-1/2}$. Its initial
+tangent is
+\[
+       k=N^{-1}(-1,B+Na^{-1/2}\omega),
+ \qquad \Ht=-N l(k)=1-D F\cdot v,\quad
+       v=-B-Na^{-1/2}\omega .
+\]
+The weight $\Ht$ is nonnegative and positive for almost
+all directions. Denote position at time drop $s$ by $q_s$,
+and normal energy there by $e_s$. The affine length is
+$\lambda_s=\int_0^s b_u\dd u$ with $b_u=N(q_u)/e_u$.
+Use $m=n-1$. The optical area density $\cJ_s$ for the
+spatial cut relative to $\dd\omega$ is set to zero
+\emph{at and beyond the cut point} in the strip. Before the
+cut it equals the $m$th power of a nonnegative concave
+function of affine length with initial value zero and
+derivative one, by Raychaudhuri. Consequently
+\[
+              0\le \cJ_s\le\lambda_s^m .
+\]
+The ratio $\cJ_s/\lambda_s^m$ is nonincreasing along each
+ray, including the loss of area at a multiple cut.
+
+For small coordinate times and poles in smaller subboxes
+the entire past portion used here stays away from all
+outer faces of the chart, by bounded speed. In tracing
+backwards it cannot reach the upper graph since
+$J^-(q)\cap J^+(S)$ is compact and approach there escapes.
+The same applies to a compact set of interior poles. Thus
+for each fixed lower graph on a closed subpatch and each
+such time range we may work in a smooth compact portion
+of the strip. The estimates will be uniform as these
+compact portions approach the boundary.
+
+\subsection{Phase estimate up to a moving section}
+
+Let $r>0$ be small. All estimates in this section are
+uniform over the indicated achronal graphs. For
+$0<s<2r$ the change to current position and direction
+$(q_s,\omega_s)$ satisfies
+\begin{equation}\label{jac}
+   A(q_s)\dd q_s\dd\omega_s=
+       A(q)\Ht e_s^{-n}\dd y\dd\omega\dd s .
+\end{equation}
+Indeed the null Hamiltonian flow carries the flux form
+on the lower graph, $\Ht\,\dd y\dd p$, times coordinate
+time to $\dd q_s\dd p_s$. Write the spatial covector in
+polar variables for $a$ at each end, with radial variable
+the normal energy. The energy ratio is $e_s$ and the
+angular map is independent of the radial variable. This
+gives \eqref{jac}. The graph area formula works on
+Lipschitz graphs. Nontransverse and nondifferentiability
+points have zero flux. A null geodesic cannot meet an
+achronal graph twice with a transverse hit at a well-defined
+tangent plane. Otherwise at that hit variation of the
+point along the graph to first order would give a
+timelike related pair. This argument uses only
+differentiability at that point and a short smooth normal
+neighbourhood, keeping the rest of the null segment.
+Thus the change is one-to-one off negligible sets. It
+does not require the absence of cuts.
+
+Put $I_s=\int_0^s|\partial g|(q_u)\dd u$. Call a
+segment bad at $s$ when $I_s>\rho$, for $0<\rho\le1$.
+We have
+\begin{equation}\label{bad}
+ \int_0^{2r}\!\!\int_{\{I_s>\rho\}}
+        \Ht\,(1+e_s^{-n})\dd y\dd\omega\dd s
+      \le Cr^2\rho^{-2}\int|\partial g|^2\dd q .
+\end{equation}
+The right side may use the whole larger strip in a
+precompact box. For the input stop at $I_u=\rho$.
+Until the stop $|\log e_u|\le C I_u$ by the geodesic
+equation. Cauchy--Schwarz and \eqref{jac} give
+\[
+   \int \Ht\min(\rho,I_{2r})^2\dd y\dd\omega
+                       \le Cr\int|\partial g|^2\dd q .
+\]
+For the output use \eqref{jac} and start the backwards
+traversal from a variable spacetime point and direction,
+renormalizing to energy one there. Stop likewise in that
+traversal. At each fixed coordinate time of traversal the
+map between spacetime points and directions has bounded
+Jacobian in both directions before stopping, by the same
+polar calculation on horizontal planes with the time
+translated. Thus the integral of the stopped square in
+output volume is at most $Cr^2\int|\partial g|^2\dd q$,
+one factor $r$ from Cauchy--Schwarz and one from integration
+in traversal time. This proves \eqref{bad}.
+
+Let $\varphi\ge0$ be smooth, supported in $(1,2)$ and
+nonzero. For any uniformly bounded label weight $w$ of
+fixed compact support,
+\begin{align}
+ &\int w A(q)\Ht
+       \int\varphi(s/r)\lambda_s^m b_s\dd s\dd y\dd\omega
+       \nonumber\\
+ &\qquad =
+ r^n c_\varphi\int w A(q) N(q)^n
+                          (1+B(q)\cdot D F)\dd y+o(r^n),
+                                                        \label{upper}\\
+ &\hspace{25mm}
+        c_\varphi=|\sky|\int\varphi(u)u^{n-1}\du .\nonumber
+\end{align}
+In fact on good segments $b_s=N(q)+O(\rho+o(1))$
+and $\lambda_s=s(N(q)+O(\rho+o(1)))$ by uniform continuity.
+Take $\rho=r^{1/4}$. The bad contribution to the left
+is $o(r^n)$. Indeed
+\[
+    \lambda_s^m b_s
+       \le C r^{n-1}\left(b_s^n+
+                  \frac1s\int_0^s b_u^n\du\right)
+\]
+by Young and Jensen. On the bad segments use \eqref{bad}
+for the first term. For the average split $I_u\le\rho$,
+where speeds are bounded and the bad input estimate applies,
+and $I_u>\rho$, where \eqref{bad} applies at $u$ after
+changing the order of integration. We used $s\ge r$.
+This explains the factor $b_s$ in \eqref{upper} and the
+importance of controlling the output measure as well as
+the input measure.
+
+\section{An exact variation of past volume}
+
+Use $\dd V$ for spacetime volume, $t_z$ for the time of $z$,
+and a past taken inside the strip. At interior poles set
+\[
+           U_r(q)=\int_{I^-(q)}
+                        \varphi((t_q-t_z)/r)\dd V(z).
+\]
+This is bounded by $C r^{n+1}$. Its differential on any
+vector $T$ at $q$ is
+\begin{align}
+ dU_r(T)
+ &=T^t\,L_r(q)+\int_{\sky}\int
+        \varphi(s/r)\,\cJ_s\, b_s\, g_q(k,T)\dd s\dd\omega ,
+                                                        \label{dU}\\
+ L_r(q)&=\frac{1}{r}\int_{I^-(q)}
+                \varphi'((t_q-t_z)/r)\dd V(z).\nonumber
+\end{align}
+In particular, this uses the killed area even if the cut
+locus is nonempty.
+
+\begin{proof}
+We give details in the smooth interior, with no uniform
+regularity assertion in the pole. In a compact time annulus
+away from the pole, the past boundary is a locally Lipschitz
+graph over the spatial variables. This follows by the
+timelike cone bounds and the past-set property. The graph
+is locally Lipschitz also in $q$. For example, move the pole
+a distance $\delta$ and decrease the lower time endpoint
+by $C\delta$ to keep a causal curve. To see the uniform
+choice on a fixed interior compact set, distribute the
+spatial motion by a linear interpolation along the curve
+in time. Shift its time by $\delta h$ with $h$ increasing,
+with prescribed bounded final value and
+$h'\ge C_0(1+|h|)$ on the interval. Taking $C_0$ sufficiently
+large controls the changes of the smooth metric and the
+spatial velocity by the strict inner product of the old
+causal tangent with the time vector. Such $h$ is obtained
+by solving backwards and is bounded on the fixed interval.
+For small $\delta$ the curves stay on an enlarged compact
+set. Reverse the perturbation for the other inequality.
+
+Except for a spatial null set the graph is parametrized
+by the pre-cut rays. Indeed differentiability of the
+graph forces uniqueness of the generator by the tangent
+plane. Conjugate images have zero projected volume by
+the area formula for the cone map. A unique nonconjugate
+generator cannot be at a cut, by the inverse function
+theorem and compactness of the competing segments.
+Here compactness also follows by bounded speeds, the
+preceding compact past property and smoothness there.
+At such a point the graph is smooth jointly with the
+pole by the same argument. Varying the time endpoint
+at fixed lower spatial position gives derivative
+$g_q(k,T)/(k_s)_t$ by the first variation of null separation,
+where $k_s$ is the affine tangent and $(k_s)_t=g(k_s,\partial_t)>0$.
+The spatial Jacobian for $(s,\omega)\mapsto y_s$,
+measured with $A(q_s)\dd y_s$, equals
+\[
+               \cJ_s (k_s)_t/e_s .
+\]
+Indeed the angular screen is orthogonal in the slice
+to the current spatial direction and the spatial velocity
+per time drop has component $N+\langle B,\omega_s\rangle_a$
+along that unit vector, using its spatial orthonormal
+representative. The spacetime density adds a factor $N$,
+giving exactly $\cJ_s b_s$ after dividing by $(k_s)_t$.
+Differentiate under the spatial integral using the local
+Lipschitz bound and a finite covering of the contributing
+boundary. The part from the smooth weight is $T^t L_r$.
+This proves \eqref{dU}.
+\end{proof}
+
+Uniformly over all the interior poles under consideration,
+\begin{equation}\label{flat}
+                 L_r(q)=-r^n c_\varphi N(q)^{n+1}+o(r^n).
+\end{equation}
+In fact at time drop $s$ the spatial past lies between
+the constant-coefficient ellipsoids from slightly narrower
+and wider cones than at $q$. The narrower straight paths
+remain inside by the compact past property applied up
+to a putative first exit. The frozen volume including
+the lapse factor is $N(q)^{n+1}|\sky|s^n/n$. The relative
+error is uniformly $o(1)$ by continuity, and integration
+by parts in the argument of $\varphi$ gives \eqref{flat}.
+
+\subsection{A null graph}
+
+Take $F=F_i$ as in Theorem~\ref{abstract}. Now $P$ is
+tangent, so $P^t=J\cdot DF$, and
+\[
+        P^t=A(q)(1+B(q)\cdot D F)/N(q),\qquad
+                 g_q(k,P)= A(q)\Ht.
+\]
+Thus $dU_r(P)=J\cdot D_y[U_r(F(y),y)]$. For a smooth
+nonnegative compactly supported label cutoff $w$,
+\begin{equation}\label{small}
+          \left|\int w\,dU_r(P)\dd y\right|\le C_w r^{n+1}.
+\end{equation}
+This follows from \eqref{bound} and the supremum bound
+on $U_r$, by integration by parts with its Lipschitz
+restriction. Smooth approximation works since $J$ is
+bounded and its divergence is a measure. Only the
+supremum bound must be uniform in $i$.
+
+Insert \eqref{flat} in \eqref{dU} and use \eqref{small}.
+The resulting expression for the integral with killed area
+has exactly the leading term of \eqref{upper}. Consequently
+\begin{equation}\label{def}
+    \int w A(q)\Ht\int\varphi(s/r)
+                   (\lambda_s^m-\cJ_s)b_s\dd s\dd y\dd\omega
+                          =o(r^n)
+\end{equation}
+uniformly in the approximating graph. The integrand is
+nonnegative. On good segments through $2r$ the speeds are
+bounded above and below. On bad ones the initial weighted
+measure is $o(1)$. Monotonicity of the ratio gives
+\begin{equation}\label{dmean}
+         \int w\Ht\,(1-\cJ_r/\lambda_r^m)
+                               \dd y\dd\omega=o(1).
+\end{equation}
+In particular the flux of the directions cut by time
+drop $r$ tends to zero uniformly. The normalization by
+$\lambda_r^m$ in \eqref{dmean} is useful also for the
+shear before the first cut.
+
+\subsection{A uniformly spacelike graph}
+
+Now let $F_i=f-\delta_i$ with $\delta_i\downarrow0$.
+For sufficiently large $i$ there is a uniform lower bound
+$\Ht\ge c>0$, and the graphs are achronal on small subboxes.
+Indeed after shrinking, all slopes lie in a compact subset
+of the spacelike graph slopes for one constant metric by
+continuity and the uniform gap. This set may be taken
+convex. Integrating slopes, or mollifying, gives the
+strict chord condition.
+
+In this case use area directly:
+\begin{equation}\label{alow}
+              \int_{\sky}\cJ_s\dd\omega
+                   \ge |\sky|(N(q)s)^m-o(s^m).
+\end{equation}
+For almost every $s$, the boundary of the past section at
+time drop $s$ is covered up to area zero by the pre-cut
+segments. Indeed integrate in $s$ and use the area formula
+on the cut-time graph in $(s,\omega)$, of product measure
+zero. The spatial sections have finite perimeter, bounded
+by their boundary areas. Use the inner ellipsoid of the
+preceding frozen comparison and the Euclidean isoperimetric
+inequality for the frozen spatial metric. The actual
+spatial area differs by at most a uniform relative $o(1)$.
+This proves \eqref{alow} for the times needed.
+
+By \eqref{bad} the contribution of the bad segments to
+the integral of $\lambda_s^m$ with $r\le s\le2r$ is
+$o(r^n)$, without weight $\Ht$ since $\Ht\ge c$.
+Indeed use Jensen and $b^m\le 1+b^n$. On the good set
+$\lambda_s^m=(N(q)s)^m+o(r^m)$. Integrating \eqref{alow}
+gives \eqref{dmean} again by the same monotonicity.
+
+\section{An entire last interval}
+
+We explain how to use \eqref{dmean} when intersections
+with the approximating graphs move. For each graph the
+initial flux of seeds meeting it in a compact label and
+momentum range and cut within time drop $r$ from that
+hit is $o(1)$, uniformly in the graph, on the null shell.
+Use the graph flux $\Ht\dd y\dd p$ in the proof of
+\eqref{jac}, with the radial energy in a compact range.
+The set of initial seeds meeting a nondifferentiability
+point or making a nontransverse hit there or at a
+differentiability point has measure zero by the Lipschitz
+area formula on the graph phase map to initial seeds.
+Here and below work with a countable sequence of graphs.
+
+Every regular arrival in a smaller patch meets the graphs
+eventually, as close to the endpoint as desired. In fact
+take a fixed tail in the patch with momentum in a compact
+range. Its starting point is below all sufficiently late
+graphs and its limiting point is strictly above each
+of them. The hits tend to the endpoint by uniform
+convergence, since a compact interior segment has a
+strict gap from $f$. If there is no achronal last
+interval then there is a timelike related pair on that
+tail within any prescribed time distance $r/2$ from
+the end. Beyond the pair, every sufficiently late hit
+is cut in the backward direction within time drop $r$
+by concatenation. For a fixed $r$ the seeds in question
+are therefore in the lower limit of the bad sets just
+estimated. Take $r$ to zero and use Fatou, then exhaust
+by compact label and momentum ranges. This proves the
+null assertion. It is important here to estimate a fixed
+time drop uniformly in the level, allowing pairs with
+arbitrarily different distances to the end.
+
+For timelike geodesics use the product with a flat
+circle as in \cite[Section 4]{Tidal}. The product
+graphs have the same conormal character and the
+divergence bound is preserved since the new component
+of $J$ is zero. Regular arrivals lift to regular null
+arrivals with nonzero circle momentum. A strictly longer
+timelike comparison path downstairs lifts to a timelike
+path joining the same lifted endpoints, using a constant
+fraction of the path's proper speed for the vertical
+motion. One can lift the comparison of sufficiently short
+tails in a single product box, since both coordinate
+speeds and proper speeds per coordinate time are bounded.
+Thus achronality upstairs gives maximality on the final
+interval downstairs. Fubini in circle position and
+momentum finishes both theorems.\hfill$\square$
+
+\section{Testing perturbations on the original developments}
+
+We record an application to the quantifiers in the
+asymptotically flat censorship problem. It also applies
+to the positive-volume assertion of \cite{Tidal} when
+the extra boundary hypotheses of this paper are absent.
+No extension of the perturbed development will be needed.
+
+Use the fixed all-order weighted smooth data space $X$
+of \cite{Claim} on a given three-manifold with the given
+asymptotically flat ends. Thus the data are smooth complete
+vacuum data with $h-\delta=O(r^{-1})$ and $K=O(r^{-2})$,
+with one additional inverse power per derivative at all
+orders, in the corresponding supremum seminorms together
+with the compact smooth seminorms. It is a Baire metric
+space, by the closed constraints on the open
+positive-definite set of the complete metrizable space
+of tensor pairs with these decay norms, using an affine
+reference for $h$. Completeness of the spatial metric
+follows from uniform Euclidean equivalence near infinity.
+The space need not be separable.
+
+Write $T=T(d,\zeta)$ for maximal future affine lifetime
+of an initial seed $\zeta$ at data $d$ as above. In a
+parallel orthonormal screen write $\mathcal T$ for the
+tidal matrix, with Jacobi equation $X''+\mathcal T X=0$.
+Put
+\begin{equation}\label{E}
+    H(t)=\int_0^t\mathcal T(s)\dd s,\qquad
+    E=T+\int_0^T |H(t)|^2\dd t .
+\end{equation}
+For unit timelike seeds put also
+\[
+  b=\sup\big(\{0\}\cup
+     \{u:0<u<v<T\ \text{for some }v,\quad
+                     [u,v]\ \text{admits an improvement}\}\big).
+\]
+An improvement is a strictly longer future timelike
+competitor in the same fixed-endpoint path component of
+$C^1$ future timelike curves, using the $C^1$ topology.
+For null seeds set $b=0$. In particular the timelike
+condition $b<T$ tests only one homotopy class.
+
+\begin{thm}\label{baire}
+There is a dense $G_\delta$ subset $D\subset X$ such that
+for either mass, for each $d\in D$ and \emph{every}
+sequence $d_i\to d$ in $X$, the following hold.
+\begin{enumerate}
+\item On every compact seed set $K$ of finite phase volume
+$T_i,E_i,b_i$ tend in measure to $T,E,b$, respectively,
+in the extended half-line.
+\item On any measurable $F\subset K$ where $E\le M<\infty$,
+one can remove subsets $F\setminus F_i$ of volume tending
+to zero so that, uniformly on $F_i$,
+\[
+ |T_i-T|+
+ \norm{\mathbf1_{[0,T_i)} H_i-\mathbf1_{[0,T)} H}_{L^2(\R_+)}
+                              \longrightarrow0 .
+\]
+Here one uses consistently compared initial frames. All
+screen Jacobi fundamental matrices in the variables
+$(X,X'+H X)$, extended constantly past their terminal
+values, and their inverses converge uniformly on
+$F_i\times\R_+$. The position blocks converge also in
+the $L^2$ norm of their time derivatives, uniformly on
+$F_i$.
+\item If also $b\le T-2\delta$ on $F$ with $\delta>0$,
+one can have $b_i\le T_i-\delta$ there.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+All three extended numbers are lower semicontinuous
+jointly in data and initial seed. For $T$ and $E$ use
+existence and smooth convergence on each fixed compact
+part of the smooth development, including the finite
+trajectories, in Cauchy identifications as in
+\cite[Section 3]{Sel}. The integrals have nonnegative
+integrands. For $b$, a witnessing homotopy has compact
+image and uniform timelikeness on the parameter square.
+It persists for nearby data and seeds at the same times.
+In detail take the compact Cauchy comparisons on an open
+neighbourhood of its image and the original arc. The
+nearby geodesic arc is close in $C^1$. In a fixed auxiliary
+Riemannian exponential map use small vector fields along
+the homotopy, with the same endpoint displacements at
+each homotopy parameter, to start exactly at the new arc.
+Such a field can be made by transporting the two endpoint
+displacements in small end charts with smooth parameter
+cutoffs, then extending the remaining displacement on
+the starting arc, zero at both ends, to a short homotopy
+interval by parallel transport on short auxiliary segments
+and cutoff. Its $C^1$ norm in path time tends uniformly
+to zero. Timelikeness and the strict improvement persist.
+Measurability follows as well.
+
+Apply $h(a)=a/(1+a)$ with $h(\infty)=1$ to each of the
+three quantities $a$. For each compact set of a countable
+seed exhaustion the scalar integral of $h(a)$ is lower
+semicontinuous by Fatou. On a residual set all these
+integrals are continuous, since a lower semicontinuous
+finite function on a Baire metric space is continuous on
+such a set. At a continuity point the negative parts of
+$h(a_i)-h(a)$ tend pointwise to zero by lower
+semicontinuity. Their integrals tend to zero by domination.
+Convergence of the scalar integrals gives convergence also
+of the positive parts in $L^1$. Intersect for both masses.
+This proves part 1.
+
+On $F$ it follows that $E_i,T_i$ converge in measure with
+the ordinary finite metric allowing infinite discrepancies.
+From every subsequence take a further one with almost
+everywhere finite convergence. For each such seed the
+primitive converges smoothly on compact intervals below
+$T$, and the squared $L^2$ norms on the whole half-line
+tend to $E-T$. Thus the zero extensions converge weakly
+in $L^2$, by testing first on either side of $T$, and then
+strongly by convergence of norms. In particular we have
+convergence in measure on $F$ of the strong discrepancy.
+Use a finite Borel partition into frame patches on $K$,
+projecting and orthonormalizing the initial bases for
+nearby data. The argument is unchanged. Choose error
+thresholds tending to zero sufficiently slowly to give
+the asserted $F_i$. Part 3 follows by including $b$ in
+the choice of thresholds.
+
+The system in the stated variables has coefficient
+\[
+   \begin{pmatrix}
+        -H & I \\ -H^2 & H
+   \end{pmatrix}
+\]
+up to $T$, and coefficient zero past $T$. This follows
+by differentiation, including the indicated sign of
+the Jacobi equation. Integrability implies existence
+and invertibility of the terminal limit. The coefficients
+for $d_i$ converge in $L^1$ uniformly on $F_i$ by the
+primitive bound, Cauchy--Schwarz and the lifetime bound.
+All have uniformly bounded $L^1$ norms. Gronwall gives
+the uniform assertions, and the first row gives the
+$L^2$ derivative assertion.
+\end{proof}
+
+\subsection{A test of density using finite observations}
+
+Suppose there is an exit at $d\in D$. Then for each mass
+there exists a compact seed set $F$ of positive volume
+on which $E\le M$ for some finite $M$, by \cite{Tidal}
+and inner regularity. Under the hypotheses of either of
+the first two theorems here, in the timelike case $F$
+may also be taken with $b\le T-2\delta$ for some
+$\delta>0$. Indeed, for sufficiently short arcs near
+the exit every fixed-endpoint timelike homotopy from such
+an arc stays in the box. Containment in the strip is open
+in the homotopy parameter and closed by the common speed
+bound, the strict margins to the sides and the compact
+causal diamond of the two fixed interior events.
+An improving path cannot occur on the maximizing tail.
+Take a countable exhaustion by thresholds.
+
+Thus, for instance, on this family it is impossible to
+create by arbitrarily small exact vacuum changes even
+one fixed positive lower bound for
+\[
+             \int_{u_i}^{v_i}|H_i|^2\dd t
+\]
+on a fixed positive fraction of $F$ when $0\le u_i<v_i<T_i$
+are measurable observation times with
+$\sup(v_i-u_i)\to0$. Indeed the comparison above reduces
+to the unperturbed primitives whose squares are integrable
+on $F\times\R_+$, and the observed product volumes go to
+zero. No alignment with an extension coordinate or with
+a guessed perturbed end time is required. Existence of
+long geodesics or of improving competitors can also be
+tested entirely within a smooth perturbed development.
+
+For a countable density target, fix one mass and a compact
+exhaustion $K_j$ of its phase space. For integers
+$j,M,l\ge1$ the sets
+\[
+   \left\{d:\nu\{\zeta\in K_j:E(d,\zeta)\le M\}\ge1/l\right\}
+\]
+are closed, by upper semicontinuity of the indicators and
+reverse Fatou. Empty interior of all these sets for
+one mass suffices for the generic censorship conclusion.
+It is equivalent to density for each triple of a finite
+experiment. More precisely it suffices to exceed $M$
+on an open subset of seeds covering all but less than
+$1/l$ of $K_j$, using finitely many finite observation
+times before the respective lifetimes. This equivalence
+uses inner regularity on the strict complement, smooth
+finite evolution and a finite subcover. Conversely if
+extendible data are nonmeagre, some such closed set has
+interior for each mass. This reduction uses the full
+all-order topology, also for the perturbations.
+
+These tests have not been shown dense. A smooth vacuum
+region with a flat exit can have identically zero tidal
+forces. Even some nonextendible ends can have the same
+property. The local results here do not eliminate compact
+initial pasts or upgrade dense access to unbounded radii
+to the every-vertical condition.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{Claim} \emph{Strong cosmic censorship in four-dimensional
+vacuum gravity}, proposed
+\href{https://github.com/autonomy414941/truth-mines/blob/8627e2d1dccb45e46c94336a9bc404d2cbb2cd48/TruthMines/Results/StrongCosmicCensorship/Statement.lean}{all-order statement}.
+\bibitem{Clock} \emph{Clock comparison from one asymptotically
+flat end}, companion optical clock paper,
+\href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/clocks.tex}{Sections 2 and 4}.
+\bibitem{Sel} \emph{Continuous selection of exit charts in
+smooth vacuum gravity}, companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/4138cfa5b76445145bb67538ca2a47648debb9a8/Research/ExitSelection/selector.tex}{Sections 2 and 7}.
+\bibitem{Tidal} \emph{Tidal forces at a continuous exit with
+square-integrable connection}, companion research draft,
+\href{https://github.com/autonomy414941/truth-mines/blob/ab28a6d69ab89a7d2b16d1bb0d4f7c76bc223eda/Research/ClockComparison/tidal.tex}{Sections 2--4}.
+\bibitem{Kerr} \emph{Generic future inextendibility with
+square-integrable connection near a fixed Kerr spacetime},
+preprint (23 September 2026),
+\href{https://doi.org/10.83295/42jj-ered}{doi:10.83295/42jj-ered}.
+\end{thebibliography}
+\end{document}
