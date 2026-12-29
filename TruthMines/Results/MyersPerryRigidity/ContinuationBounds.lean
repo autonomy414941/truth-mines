@@ -51,11 +51,11 @@ theorem Gauge.transportComponentBound
     {n : ℕ} (q : IKTransportEquation5 n) (F : Matrix I I ℝ) (hF : F.det ≠ 0)
     (w : Vec5 → ℝ) {x : Vec5} (hx : x ∈ S) (hw : DifferentiableAt ℝ w x) :
     let m := g ∘ coords
-    let data := scaleIKTransportData5 (w x) (transformIKTransportData5 F
+    let data : IKTransportData5 := scaleIKTransportData5 (w x) (transformIKTransportData5 F
       (nativeIKTransportData5 m Z L A x))
     ∀ {C D : ℝ}, 1 ≤ C → 0 ≤ D →
       |nativeIKRadialRate5 L w x| ≤ C →
-      (∀ {j : ℕ} (t : IKTransportTag5 j) k i, |data t k i| ≤ fieldBound C D t) →
+      (∀ {j : ℕ} (t : IKTransportTag5 j) k i, |@data j t k i| ≤ fieldBound C D t) →
       ∀ (k : I) (i : Fin n → I),
         |frameTensor F (fun s j => w x * nativeIKTransportDerivative5 m L x n
           (fun z => scaleIKTransportData5 (w z) (nativeIKTransportData5 m Z L A z) q.tag) s j) k i| ≤
