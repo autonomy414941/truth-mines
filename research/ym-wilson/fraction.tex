@@ -1,0 +1,44 @@
+\subsection{How much area dependence is necessary?}\label{sec:fraction}
+
+The missing area fraction in a vortex comparison has a sharp order
+test even when the loop is allowed to grow. Consider $\mathrm{SU}(2)$
+at fixed
+\[
+       0<\beta<\tfrac12\log(401/400).
+\]
+Use growing even tori with $AB\le(TL)^p$ eventually for some fixed
+integer $p$. Write $F=X_1$ and $W_\Lambda(r,t)$ for the normalized
+fundamental mean.
+
+\begin{proposition}\label{prop:fraction}
+For each fixed $C\ge1$ there is a finite $B_C>0$ such that on all
+sufficiently late tori, simultaneously for all $1\le r<L$, $1\le t<T$
+and $u\ge0$,
+\[
+          W_\Lambda(r,t)\le C F^u
+          \quad\Longrightarrow\quad u\le B_C\frac{rt}{LT}.
+\]
+Conversely, $|W_\Lambda(r,t)|\le 4 F^{rt/(LT)}$ for $2r\le L,2t\le T$
+at every $\beta\ge0$ on even tori.
+\end{proposition}
+\begin{proof}
+The existing finite-torus strong-coupling estimate
+\cite{TMV} gives $2F\le AB[400(e^{2\beta}-1)]^{LT}$. Thus for some
+$0<\rho<1$ we have $F\le\rho^{LT}$ eventually. Meanwhile, by
+Lemma~\ref{lem:nonvan} and its finite one-plaquette estimate there is
+$0<q<1$ such that $W_\Lambda(r,t)\ge q^{rt}$ for every indicated
+rectangle. The two-transfer proof of log convexity works up to lengths
+one less than the corresponding period. In particular $F>0$ by the
+one-plaquette case of the two-step comparison. Taking logs gives
+\[
+ u\,LT\,(-\log\rho)\le \log C-rt\log q\le rt(\log C-\log q).
+\]
+For the converse take the $LT$-th root of
+$|W_\Lambda|^{LT}\le4^{tL+rt} F^{rt}$ and use $tL+rt\le LT$.
+\end{proof}
+
+The accompanying proof of \texttt{area\_fraction\_necessary} obtains the
+uniform positive plaquette lower bound by compactness and strict positivity
+in \emph{every} limiting state. Its coefficient $B_C$ need not be optimized.
+The small coupling interval here serves as an unconditional test of the
+functional form, far from the weak-coupling continuum problem.
