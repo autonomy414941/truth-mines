@@ -9,31 +9,35 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 /-!
-# Sub-`N^{5/6}` nonlinear additive twists, sub-linear Hardy first moments, and critical-line zeros for nontrivial spherical Hecke Größencharaktere of totally real cubic fields
+# Sub-`N^{5/6}` nonlinear additive twists, sub-linear Hardy first moments, and critical-line zeros for nontrivial normalized spherical Hecke Größencharaktere of totally real cubic fields
 
 Unconditional power-saving bounds beyond the `N^{5/6}` degree-`3` Hardy/Weyl barrier for nonlinear
 additive twists at exponent `β = 2 / 3`, sub-linear first-moment bounds for the degree-`3` Hardy
 `Z`-function, and unconditional infinitude of odd-order zeros on the critical line `Re(s) = 1 / 2`
 across **every** totally real cubic number field `K` (`[IsTotallyReal K]`, `Module.finrank ℚ K = 3`,
-unit rank `2`) and normalized spherical Hecke Größencharaktere
+unit rank `2`) and normalized spherical (unramified at infinity) Hecke Größencharaktere
 `ψ : TruthMines.Core.NumberTheory.Arith.SphericalGrossenchar K` (`∑_{w ∣ ∞} κ_w = 0`), acting
 directly on the canonical meromorphic normal-form Hecke `L`-function `ψ.L : ℂ → ℂ` from `Core`
 (partial progress toward critical-line zero localization for transcendental `GL₁(K)` Hecke–Maass
 Größencharaktere and their cuspidal `GL₃(𝔸_ℚ)` automorphic inductions `Π = Ind_K^ℚ ψ`):
 
 1. **`Claim.cubicHeckeNonlinearTwist` (`N^{81/98 + ε}`, `81 / 98 < 5 / 6`)**:
-   For every totally real cubic number field `K`, every `ψ : SphericalGrossenchar K`, every nonzero
-   frequency `α ≠ 0`, and every `ε > 0`, the sharp-cutoff nonlinear additive twist of the
-   ideal-norm Dirichlet coefficients `a_ψ(n) = ∑_{N𝔞 = n} ψ(𝔞)` satisfies
+   For every totally real cubic number field `K`, every normalized spherical Größencharakter
+   `ψ : SphericalGrossenchar K`, every nonzero frequency `α ≠ 0`, and every `ε > 0`, the
+   sharp-cutoff nonlinear additive twist of the ideal-norm Dirichlet coefficients
+   `a_ψ(n) = ∑_{N𝔞 = n} ψ(𝔞)` satisfies
    `‖∑_{1 ≤ n ≤ N} a_ψ(n) exp(2π i α n^{2/3})‖ ≤ C · N^{81/98 + ε}`
    (power saving `η = 17 / 98 = 1 / 6 + 1 / 147` past `N^{5/6}`).
-   Because `ψ : SphericalGrossenchar K` satisfies `∑_{w ∣ ∞} κ_w = 0`, any character `ψ` factoring
-   through `N_{K/ℚ}` must have `κ_w = 0` for all `w ∣ ∞` and hence finite order; by automorphic
-   induction (H. Jacquet, I. I. Piatetski-Shapiro, and J. Shalika, *Ann. of Math.* 109 (1979),
-   169–258; J. Arthur and L. Clozel, *Simple Algebras, Base Change, and the Advanced Theory of the
-   Trace Formula*, 1989), for every **infinite-order** `ψ : SphericalGrossenchar K` (which form an
-   infinite rank-`2` lattice family on every totally real cubic field `K`), `Π = Ind_K^ℚ ψ` is a
-   cuspidal automorphic representation of `GL₃(𝔸_ℚ)` with `λ_Π(n) = a_ψ(n)`. Compare I. Kaneko and
+   As motivation toward `GL₃(𝔸_ℚ)`, for any cubic field `K / ℚ` (cyclic or non-Galois), any
+   character `ψ : SphericalGrossenchar K` factoring through `N_{K/ℚ}` has equal archimedean
+   frequencies `κ_w` across `w ∣ ∞`, which together with `∑_{w ∣ ∞} κ_w = 0` (`ψ.sum_deg_archFreq`)
+   forces `κ = 0` and hence finite order; by cyclic automorphic induction (J. Arthur and L. Clozel,
+   *Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula*, Ann. of Math. Stud.
+   120, 1989) and non-normal cubic lifting (H. Jacquet, I. I. Piatetski-Shapiro, and J. Shalika,
+   *Relèvement cubique non normal*, *C. R. Acad. Sci. Paris Sér. I Math.* 292 (1981), 567–571),
+   every **infinite-order** `ψ : SphericalGrossenchar K` (`ψ.archFreq ≠ 0`, forming a rank-`2`
+   lattice family on every totally real cubic field `K`) induces a cuspidal automorphic
+   representation `Π = Ind_K^ℚ ψ` of `GL₃(𝔸_ℚ)` with `λ_Π(n) = a_ψ(n)`. Compare I. Kaneko and
    W. H. Leung, `arXiv:2311.13788v1` (Nov 2023), Corollary 1.2 (`N^{17/18 + ε}`), S. Kumar,
    K. Mallesham, and S. K. Singh, *Monatsh. Math.* 199 (2022), 315–361 (`N^{27/28 + ε}`), X. Ren
    and Y. Ye, *Trans. Amer. Math. Soc.* 367 (2015), 2137–2157 (`N log N`), D. R. Heath-Brown,
@@ -51,16 +55,21 @@ Größencharaktere and their cuspidal `GL₃(𝔸_ℚ)` automorphic inductions `
    `arXiv:1308.3067`, Corollary 1.8 (strip-only odd-order zeros for cuspidal `GL₃`), J. B. Conrey,
    C. H. Kwan, Y. Lin, and C. L. Turnage-Butterbaugh, `arXiv:2607.00282` (`PGL₃` twist families),
    B. Liu, `hexagon:2612.10826v1` (level-one `SL_n(ℤ)` spectral family averages and individual-form
-   strip distinct-zero proportions), and B. C. Berndt, *Illinois J. Math.* 14 (1970), 244–258 and
-   678–691, and *J. Number Theory* 3 (1971), 1–6 (theta methods for degree `≤ 2` and non-entire
-   positive-coefficient zeta series).
+   strip distinct-zero proportions), and classical theta/Mellin methods for single-`Γ` (`d ≤ 2`)
+   functional equations or pole-driven Dedekind/ideal-class zeta series (`0 ≤ r₁ ≤ 3`): E. Hecke,
+   *Sitzungsber. Bayer. Akad. Wiss.* (1937), 73–95, C. G. Lekkerkerker, Ph.D. thesis (1955),
+   K. Chandrasekharan and R. Narasimhan, *Comment. Math. Helv.* 43 (1968), 18–30, B. C. Berndt,
+   *Illinois J. Math.* 14 (1970), 244–258 and 678–691, and *J. Number Theory* 3 (1971), 1–6, and
+   P. Ribeiro and S. Yakubovich, `arXiv:2112.10561v2` and `arXiv:2304.09545`.
 
 **Novelty relative to finite-order Hecke `L`-functions in `Core`**:
-For finite-order Hecke characters (`TruthMines.Core.NumberTheory.Arith.CFT.Hecke K`),
+For finite-order Hecke characters (`ψ.archFreq = 0`, corresponding to
+`TruthMines.Core.NumberTheory.Arith.CFT.Hecke K`),
 `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main` (`dedekindZeta_criticalLine`) together
-with class field theory already confines all critical-strip zeros to `Re(s) = 1 / 2`. Restricting
+with class field theory and Riemann–von Mangoldt zero counting already implies critical-line zero
+localization (and hence the zero-infinitude half of Claim 2 for finite-order `ψ ≠ 1`). Restricting
 `Claim.cubicHeckeHardyFirstMomentAndInfinitude` to `ψ ≠ 1` excludes the Dedekind pole case `ζ_K`,
-while the primary mathematical novelty of both claims lies in the **infinite-order** Hecke–Maass
+while the new mathematical content of both claims lies in the **infinite-order** Hecke–Maass
 subfamily `ψ.archFreq ≠ 0` of `SphericalGrossenchar K`.
 -/
 
@@ -142,8 +151,9 @@ def IsOddCriticalLineZero (f : ℂ → ℂ) (t : ℝ) : Prop :=
     Odd (analyticOrderNatAt f (1 / 2 + (t : ℂ) * Complex.I))
 
 /-- Sub-`N^{5/6}` nonlinear additive twist bound (`N^{81/98 + ε}`, `81 / 98 < 5 / 6`) at exponent
-`β = 2 / 3` for every normalized spherical Hecke Größencharakter `ψ : SphericalGrossenchar K` of
-every totally real cubic number field `K` (`[IsTotallyReal K]`, `Module.finrank ℚ K = 3`). -/
+`β = 2 / 3` for every normalized spherical (unramified at infinity) Hecke Größencharakter
+`ψ : SphericalGrossenchar K` of every totally real cubic number field `K` (`[IsTotallyReal K]`,
+`Module.finrank ℚ K = 3`). -/
 def Claim.cubicHeckeNonlinearTwist : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] [IsTotallyReal K], Module.finrank ℚ K = 3 →
     ∀ (ψ : SphericalGrossenchar K) (α ε : ℝ), α ≠ 0 → 0 < ε →
@@ -153,7 +163,8 @@ def Claim.cubicHeckeNonlinearTwist : Prop :=
 /-- Sub-linear Hardy `Z`-function first-moment bound `|∫₀^T Z_ψ(t) dt| ≪ T^{97/98 + ε} = o(T)` and
 unconditional infinitude of odd-order zeros on `Re(s) = 1 / 2` for `ψ.L`, across every totally real
 cubic number field `K` (`[IsTotallyReal K]`, `Module.finrank ℚ K = 3`) and every nontrivial
-normalized spherical Hecke Größencharakter `ψ : SphericalGrossenchar K` (`ψ ≠ 1`). -/
+normalized spherical (unramified at infinity) Hecke Größencharakter `ψ : SphericalGrossenchar K`
+(`ψ ≠ 1`). -/
 def Claim.cubicHeckeHardyFirstMomentAndInfinitude : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] [IsTotallyReal K], Module.finrank ℚ K = 3 →
     ∀ ψ : SphericalGrossenchar K, ψ ≠ 1 →
