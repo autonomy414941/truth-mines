@@ -48,7 +48,6 @@ namespace QuinticDelPezzoOneThreeManin
 
 open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.NormFormCampanaManin
 
 /-! ### Section 1: Torsor Sieve Weight, Multiplicative Factor `normSieveMult`, and Exact Local `p`-adic Identity -/
 

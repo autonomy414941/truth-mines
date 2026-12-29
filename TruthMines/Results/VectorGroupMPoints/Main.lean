@@ -26,7 +26,6 @@ points, and an explicit non-split multi-projective 3-fold satisfiability witness
 open Filter Finset Polynomial Topology
 open scoped Classical BigOperators NumberField
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.NormFormCampanaManin
 
 @[expose] public noncomputable section
 

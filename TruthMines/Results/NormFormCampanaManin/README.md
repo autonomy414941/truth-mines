@@ -191,16 +191,16 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
    exact $2$-to-$1$ correspondence over $\mathbb Q$ between weak Campana $\mathbb Z$-points and
    primitive integer vectors with $m$-full norm.
 3. **Stabilizer-subfield Mackey transfer and uniform vertical-strip convexity for spherical
-   Größencharaktere ([`SphericalGrossenchar.lean`](SphericalGrossenchar.lean)):**
+   Größencharaktere ([orbit transfer](OrbitGrossencharTransfer.lean) and [shared Tate theory](../../Core/NumberTheory/Arith/Thesis/SphericalGrossenchar/README.md)):**
    For each orbit $o$ with stabilizer fixed field $F_o = E^{H_o}$, constructs the continuous idèle
-   transfer $\Phi_o : \mathbb I_{F_o} \to \mathbb I_E$ ([`ideleTransfer`](SphericalGrossenchar.lean)),
-   proves the exact degree-$1$ prime bijection [`fixedCosetEquivDegreeOnePlace`](SphericalGrossenchar.lean)
-   and local valuation formula [`ideleTransfer_single_degreeOnePlace`](SphericalGrossenchar.lean),
+   transfer $\Phi_o : \mathbb I_{F_o} \to \mathbb I_E$ ([`ideleTransfer`](OrbitGrossencharTransfer.lean)),
+   proves the exact degree-$1$ prime bijection [`fixedCosetEquivDegreeOnePlace`](OrbitGrossencharTransfer.lean)
+   and local valuation formula [`ideleTransfer_single_degreeOnePlace`](OrbitGrossencharTransfer.lean),
    and builds Tate's completed meromorphic continuation, functional equation, residue positivity
-   [`SphericalGrossenchar.residueL1_pos`](SphericalGrossenchar.lean), and uniform vertical-strip
+   [`SphericalGrossenchar.residueL1_pos`](../../Core/NumberTheory/Arith/Thesis/SphericalGrossenchar/Continuation.lean), and uniform vertical-strip
    Phragmén–Lindelöf convexity bounds
-   ([`SphericalGrossenchar.uniform_vertical_strip_convexity`](SphericalGrossenchar.lean) and
-   [`SphericalGrossenchar.poleRemovedL1_vertical_strip_convexity`](SphericalGrossenchar.lean)) for
+   ([`SphericalGrossenchar.uniform_vertical_strip_convexity`](../../Core/NumberTheory/Arith/Thesis/SphericalGrossenchar/Convexity.lean) and
+   [`SphericalGrossenchar.poleRemovedL1_vertical_strip_convexity`](../../Core/NumberTheory/Arith/Thesis/SphericalGrossenchar/Convexity.lean)) for
    spherical Größencharaktere $\chi \circ \Phi_o$ over every intermediate field $F_o$.
 4. **Spherical toric quotient and Poisson summation ([`ToricPoisson.lean`](ToricPoisson.lean)):**
    Projects $\mathbb I_E$ onto the locally compact abelian group

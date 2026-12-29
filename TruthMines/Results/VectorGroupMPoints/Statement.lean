@@ -12,7 +12,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Value
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import TruthMines.Results.NormFormCampanaManin.Statement.SphericalGrossenchar
+public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Basic
 
 /-!
 # Moerman's Conjecture 1.4 and Explicit §8 Tamagawa Constants on Galois-Twisted Multi-Projective Vector Group Compactifications
@@ -74,7 +74,6 @@ number fields `F`, and Fubini–Study heights).
 open Filter Finset Topology
 open scoped Classical BigOperators NumberField
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.NormFormCampanaManin
 
 @[expose] public noncomputable section
 

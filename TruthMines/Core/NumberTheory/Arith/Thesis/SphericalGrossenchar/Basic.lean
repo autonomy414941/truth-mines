@@ -10,9 +10,10 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 /-!
 # Core Definitions for Normalized Spherical Grossencharacters and Tate `L`-Function Residues
 
-Shared specification definitions extracted from `TruthMines.Results.NormFormCampanaManin.SphericalGrossenchar`
-so `Statement.lean` modules across packages (including `VectorGroupMPoints`) can reference
-`SphericalGrossenchar.residueL1` without importing proof modules.
+The normalized spherical unitary idele-class characters, their local components, standard
+Tate test tensor, centered meromorphic continuation and residue. These are the existing
+shared definitions used by the norm-form, anisotropic toric, vector-group, and quintic del Pezzo
+Campana–Manin results; the accompanying proof modules develop their Tate theory.
 -/
 
 open Finset Filter MeasureTheory Set NumberField
@@ -22,7 +23,7 @@ open scoped Classical Topology
 
 noncomputable section
 
-namespace TruthMines.Results.NormFormCampanaManin
+namespace TruthMines.Core.NumberTheory.Arith
 
 open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
@@ -46,36 +47,36 @@ namespace SphericalGrossenchar
 
 variable {F : Type*} [Field F] [NumberField F]
 
+/-- The archimedean module character attains every positive real exponential. -/
+lemma exists_moduleCharacter_eq_exp (w : InfinitePlace F) (x : ℝ) :
+    ∃ z : (Place.inf w).Completionˣ,
+      (Place.inf w).moduleCharacter z = Real.exp x := by
+  let v := Place.inf w
+  let y := Real.exp (x / v.deg / 2)
+  let z0 : v.Completionˣ := Units.mk0 (algebraMap ℝ _ y)
+    ((map_ne_zero _).mpr (Real.exp_pos _).ne')
+  refine ⟨z0 ^ 2, ?_⟩
+  rw [Place.moduleCharacter_def, Units.val_pow_eq_pow_val, norm_pow]
+  have hnorm : ‖z0.val‖ = y :=
+    (norm_algebraMap' _ _).trans (by rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)])
+  rw [hnorm, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
+  have hdeg : (v.deg : ℝ) ≠ 0 := by exact_mod_cast v.deg_pos.ne'
+  congr 1
+  push_cast
+  field_simp
+  ring
 
 instance : FunLike (SphericalGrossenchar F) (Idele F) ℂ where
   coe ψ := ψ.toHom
   coe_injective ψ₁ ψ₂ h := by
     have hhom : ψ₁.toHom = ψ₂.toHom := DFunLike.coe_injective h
-    have posRealUnit_moduleCharacter : ∀ (w : InfinitePlace F) (x : ℝ),
-        ∃ z : (Place.inf w).Completionˣ,
-          (Place.inf w).moduleCharacter z = Real.exp x := by
-      intro w x
-      let v := Place.inf w
-      let y := Real.exp (x / v.deg / 2)
-      let z0 : v.Completionˣ := Units.mk0 (algebraMap ℝ _ y)
-        ((map_ne_zero _).mpr (Real.exp_pos _).ne')
-      refine ⟨z0 ^ 2, ?_⟩
-      rw [Place.moduleCharacter_def, Units.val_pow_eq_pow_val, norm_pow]
-      have hnorm : ‖z0.val‖ = y :=
-        (norm_algebraMap' _ _).trans (by rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)])
-      rw [hnorm, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
-      have hdeg : (v.deg : ℝ) ≠ 0 := by exact_mod_cast v.deg_pos.ne'
-      congr 1
-      push_cast
-      field_simp
-      ring
     have haf : ψ₁.archFreq = ψ₂.archFreq := by
       funext w
       have hexp : ∀ x : ℝ,
           Complex.exp (Complex.I * (ψ₁.archFreq w : ℂ) * (x : ℂ)) =
             Complex.exp (Complex.I * (ψ₂.archFreq w : ℂ) * (x : ℂ)) := by
         intro x
-        obtain ⟨z, hz⟩ := posRealUnit_moduleCharacter w x
+        obtain ⟨z, hz⟩ := exists_moduleCharacter_eq_exp w x
         have h1 := ψ₁.apply_single_inf w z
         have h2 := ψ₂.apply_single_inf w z
         rw [hhom] at h1
@@ -186,4 +187,4 @@ def residueL1 (F : Type*) [Field F] [NumberField F] : ℝ :=
 
 end SphericalGrossenchar
 
-end TruthMines.Results.NormFormCampanaManin
+end TruthMines.Core.NumberTheory.Arith
