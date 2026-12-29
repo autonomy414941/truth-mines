@@ -17927,18 +17927,18 @@ def _load_frontier_foils2():
     import importlib.util
     import pathlib
     try:
-        from ym_redteam_frontier_foils2 import run_frontier_foils_63 as _f63
-        return _f63
+        from ym_redteam_frontier_foils2 import run_frontier_foils_63 as _f63, run_frontier_foils_64 as _f64
+        return _f63, _f64
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64
 
 
-run_frontier_foils_63 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19237,8 +19237,24 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil63["rt245_gear1_subprob_and_inv_poly_sampling"]["max_subprob_gap"] < 1e-13
     assert foil63["rt246_gear3_combined_1182433_extension_dots_s4_to_s32_and_core_deriv"]["dots_scales_118_1181_1182_118238_1182433"] == [4, 6, 9, 21, 32]
 
+    foil64 = run_frontier_foils_64()
+    assert foil64["rt247_gear3_exact_rung_weights_signed_horizontal_and_1183018"]["turan_id_err"] < 1e-14
+    assert foil64["rt247_gear3_exact_rung_weights_signed_horizontal_and_1183018"]["certified_H_and_w"][-1][1] <= 0.020299
+    assert foil64["rt247_gear3_exact_rung_weights_signed_horizontal_and_1183018"]["capmix_b3_ideals_C0_D1_and_1184107"][0] == 20
+    assert foil64["rt247_gear3_exact_rung_weights_signed_horizontal_and_1183018"]["capmix_b3_ideals_C0_D1_and_1184107"][3][-1][1] <= 0.020299
+    assert foil64["rt248_gear3_orbit_schatten_windrank_232848_and_halfsub2"]["windrank_downsets_and_v32_caps"] == [232848, [64, 72, 80, 80]]
+    assert foil64["rt248_gear3_orbit_schatten_windrank_232848_and_halfsub2"]["halfsub2_cases_and_ranks"] == [6, [3, 5]]
+    assert foil64["rt249_gear1_log_weight_stable_sign_test_and_hermite_sqrt"]["su2_4d_K_D_tot_nodes"] == [114, 189, 203, 2122416]
+    assert foil64["rt250_gear1_classical_unit_wilson_and_transverse_korn"]["korn_10_max_ratio"] < 1.0
+    assert foil64["rt250_gear1_classical_unit_wilson_and_transverse_korn"]["gain_over_reserve"] > 1.0
+    assert foil64["rt251_gear1_principal_action_refinement_and_maxwell_divergence"]["refine_straight_err_and_E_ratio"][0] < 1e-12
+    assert max(foil64["rt251_gear1_principal_action_refinement_and_maxwell_divergence"]["maxwell_div_id6_and_comm_err"]) < 1e-14
+    assert foil64["rt252_gear1_flat_lift_second_diff_r3_foil_and_odd_parity_gain"]["lfcorner_jumps"] == [0.48327625, 3.71377751, 4.0]
+    assert max(foil64["rt253_gear1_symmetric_classical_inputs_and_w_free_commutator"]["commutator_over_sqrtdelta_H"]) < 0.25
+    assert foil64["rt254_gear1_common_analytic_radius_chebyshev_and_neutral_pullback"]["dim_free_c123_spread"] == 0.0
+
     return {
-        "status": "ALL_63_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_64_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19303,6 +19319,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil61_gear3_reflected_0182_wilson118_gear1_unmod_score_exchange_hit_and_gear2_hemisphere_soliton_audit": foil61,
         "foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit": foil62,
         "foil63_gear1_22link_hybrid_3slices_q4girth6_fractional_cuts_positive_separators_invpoly_and_gear3_1182433_audit": foil63,
+        "foil64_gear3_rung_weights_1183018_windrank_232848_and_gear1_stable_signtest_8paper_classical_lift_audit": foil64,
     }
 
 
