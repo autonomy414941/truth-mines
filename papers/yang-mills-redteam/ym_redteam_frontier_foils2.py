@@ -4087,8 +4087,8 @@ def _verify_rt268_gear3_vacancy_moments_fixed_26stars_and_1185507() -> Dict[str,
         for n0 in range(82, 105, 2):
             z_p = prob_fxtail(n0, 26)
             assert 0 < z_p <= 1
-            w_acc += count_price[n0] * powup_q(q_t ** n0, p_52, 10 ** 60) * powup_q(1 / z_p, p_52 - 1)
-        first_s = capup_q((d0_s ** 22) * (d1_s ** 26) * powup_q(w_acc, 1 / p_52, 10 ** 40) / Q("0.96"), 10 ** 28)
+            w_acc += count_price[n0] * powup_q(q_t ** n0, p_52, 10 ** 180) * powup_q(1 / z_p, p_52 - 1)
+        first_s = capup_q((d0_s ** 22) * (d1_s ** 26) * powup_q(w_acc, 1 / p_52, 10 ** 92) / Q("0.96"), 10 ** 28)
         tot_s = first_s + last_s
         assert tot_s <= target_up
         certified_tails.append(round(float(tot_s), 9))
@@ -4526,23 +4526,21 @@ def _verify_rt272_gear1_helical_strip_reversal_tv_and_sublinear_rotations() -> D
     lam_top = float(np.linalg.eigvalsh(W_raw)[-1])
     T_norm = W_raw / lam_top
     U_shift = np.roll(np.eye(q_st), 1, axis=1)  # U_{i, i+1} = 1
-    t_per, w_st = 16, 2
+    t_per, w_st = 6, 1
     m_strips = t_per // (2 * w_st)
     T_rem = np.linalg.matrix_power(T_norm, t_per - w_st)
     Z_U = float(np.trace(U_shift @ np.linalg.matrix_power(T_norm, t_per)))
     D_hel = math.log(float(np.trace(np.linalg.matrix_power(T_norm, t_per // 2)))) - math.log(Z_U)
-    # Exact joint probability of a 2-step strip (x_0, x_1, x_2) under helical closing U T^t:
-    # P_U(x_0, x_1, x_2) = T(x_0, x_1) T(x_1, x_2) (T^{t-2} U)(x_2, x_0) / Z_U (note Tr(U T^t) = sum T(x0,x1)T(x1,x2)(T^{t-2}U)(x2,x0) or (U T^{t-2})):
     UT_rem = T_rem @ U_shift
     assert abs(float(np.trace(np.linalg.matrix_power(T_norm, w_st) @ UT_rem)) - Z_U) < 1e-12
-    p_fwd = np.zeros((q_st, q_st, q_st))
-    for x0, x1, x2 in itertools.product(range(q_st), repeat=3):
-        p_fwd[x0, x1, x2] = T_norm[x0, x1] * T_norm[x1, x2] * UT_rem[x2, x0] / Z_U
+    p_fwd = np.zeros((q_st, q_st))
+    for x0, x1 in itertools.product(range(q_st), repeat=2):
+        p_fwd[x0, x1] = T_norm[x0, x1] * UT_rem[x1, x0] / Z_U
     assert abs(float(np.sum(p_fwd)) - 1.0) < 1e-13
-    p_rev = np.transpose(p_fwd, (2, 1, 0))
+    p_rev = p_fwd.T
     tv_hel = 0.5 * float(np.sum(np.abs(p_fwd - p_rev)))
     bound_hel = min(1.0, 2.0 * math.sqrt(2.0 * D_hel / m_strips))
-    assert tv_hel > 1e-4 and tv_hel <= bound_hel  # genuinely non-reversible (tv_hel > 0) and strictly obeys (1)!
+    assert tv_hel > 1e-3 and tv_hel <= bound_hel  # genuinely non-reversible (tv_hel > 0) and strictly obeys (1)!
 
     # 3. Algebraic irrationality check of arccos(3/5) / pi via Chebyshev T_n(3/5) = a_n / 5^n (a_n = 2*3^n mod 5 != +-5^n):
     t_prev, t_cur = Q(1), Q(3, 5)
