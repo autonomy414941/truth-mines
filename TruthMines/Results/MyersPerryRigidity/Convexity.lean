@@ -66,4 +66,22 @@ theorem absorb {W B lam C err : ℝ} (hw : 0 ≤ W) (hb : 0 ≤ B) (hc : 0 ≤ C
   nlinarith [mul_le_mul_of_nonneg_right hs hb,
     mul_le_mul_of_nonneg_right hl (add_nonneg hw hb)]
 
+/-- Divide the integrated estimate by the maximum squared weight on the
+cutoff support. Any unweighted energy on an inner band then vanishes.
+This only uses monotonicity of the weight and arbitrarily large parameters. -/
+theorem inner_energy_zero {E C err threshold : ℝ} (he : 0 ≤ E) (hc : 0 ≤ C)
+    (estimate : ∀ lam : ℝ, threshold ≤ lam →
+      ∃ W B : ℝ, 0 ≤ W ∧ 0 ≤ B ∧ E ≤ W + B ∧
+        lam*W + lam^2*B ≤ C*(W+B) + err) : E = 0 := by
+  by_contra h
+  have hp := lt_of_le_of_ne he (Ne.symm h)
+  let lam := max threshold (max (2*C+1) (2*err/E+1))
+  obtain ⟨W,B,hw,hb,hi,hs⟩ := estimate lam (le_max_left _ _)
+  have hl : 2*C+1 ≤ lam := le_trans (le_max_left _ _) (le_max_right _ _)
+  have ha := absorb hw hb hc hl hs
+  have ht : 2*err/E < lam := lt_of_lt_of_le (lt_add_one _)
+    (le_trans (le_max_right _ _) (le_max_right _ _))
+  exact (not_le.mpr ((div_lt_iff₀ hp).mp ht))
+    ((mul_le_mul_of_nonneg_left hi (by linarith : 0 ≤ lam)).trans ha)
+
 end TruthMines.Results.MyersPerryRigidity
