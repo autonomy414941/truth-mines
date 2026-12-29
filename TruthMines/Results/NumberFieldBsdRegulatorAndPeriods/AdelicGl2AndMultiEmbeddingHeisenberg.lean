@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
@@ -307,20 +308,6 @@ private theorem sl2_mem_commutator_subgroup {ℓ : ℕ} [Fact ℓ.Prime] (hℓ_g
         mul_inv_cancel₀ h2_ne0, inv_mul_cancel₀ h2_ne0]
     have h4 : 2 * (v : ZMod ℓ) * 2 + -v = (3 : ZMod ℓ) * v := by ring
     rw [h4]; dsimp [v]; rw [← mul_assoc, mul_inv_cancel₀ h3_ne0, one_mul]
-
-private theorem toZModEllLvl_eq_zero_iff_dvd (ℓ : ℕ) [Fact ℓ.Prime] (n : ℕ) (z : ℤ_[ℓ]) :
-    toZModEllLvl ℓ n z = 0 ↔ (ℓ : ℤ_[ℓ]) ^ (n + 1) ∣ z := by
-  have heqv : toZModEllLvl ℓ n z = 0 ↔ PadicInt.toZModPow (n + 1) z = 0 := by
-    constructor
-    · intro h0
-      let ψ : ZMod (ellLvl ℓ n) →+* ZMod (ℓ ^ (n + 1)) :=
-        ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ n).symm) (ZMod (ℓ ^ (n + 1)))
-      have hc := congrArg ψ h0
-      simpa [toZModEllLvl, ψ] using hc
-    · intro h0
-      unfold toZModEllLvl
-      simp [h0]
-  rw [heqv, ← RingHom.mem_ker, PadicInt.ker_toZModPow, Ideal.mem_span_singleton]
 
 private def matCongr (ℓ : ℕ) [Fact ℓ.Prime] (k : ℕ)
     (A B : Matrix (Fin 2) (Fin 2) ℤ_[ℓ]) : Prop :=
