@@ -1,5 +1,7 @@
 # The intrinsic rotation preserves the full transverse vacuum jet
 
+**Prior result.** The constant-trace gauge, common transverse operator, squared-norm identity and induction for intrinsic rotation invariance are due to [Ye Zhou, *Finite Determination of Einstein Metrics near Degenerate Killing Horizons*, v2, §2, especially Lemma 2.2, Proposition 2.4 and the paragraph preceding (2.14)](https://arxiv.org/abs/2611.11495v2). This is an independent verification and application of that argument. It applies verbatim at the jet level without Zhou's graph sign, even with only formal affine stationarity, as detailed below. The sign **is** essential for the finite truncation and hyperbolic smooth comparison in that paper. Its (2.3) forces positive cosmological constant. Neither that finite truncation nor its smooth comparison is used here. We use the opposite sign in the Ricci-flat non-gradient application and give separate sufficient regularity conditions for realization.
+
 ## Result
 
 Take a smooth degenerate Killing horizon with compact connected boundaryless spacelike cut. Alternatively, take a smooth stationary nonexpanding horizon with compact connected cuts and zero mean surface gravity in the sense of [Preparation](../DegenerateCollar/Preparation.md). Assume vacuum, with non-gradient horizon one-form in the affine gauge. Write $U$ for the affine generator normalized as there, or the given degenerate Killing generator. In the stationary construction $T=U+S$ along the horizon.

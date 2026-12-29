@@ -1,5 +1,7 @@
 # The operator on each transverse coefficient
 
+These are the identities of [Zhou v2, (2.9)–(2.12)](https://arxiv.org/abs/2611.11495v2) with $P_j$ and $\mathcal H$ here equal to half his $P_n$ and operator $\mathcal A$ respectively, and with his $X=K$, scalar $A=-c$. We verify the calculation explicitly to distinguish its sign-independent content and to fix conventions for the Ricci-flat application.
+
 Use [the affine gauge](Cut.md), and
 $$
  g=2\,du\,dr+r^2 F\,du^2+2r h_a\,du\,dx^a+\gamma_{ab}\,dx^a dx^b .

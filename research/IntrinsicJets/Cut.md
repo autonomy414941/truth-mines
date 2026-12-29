@@ -1,5 +1,7 @@
 # Choosing the affine section
 
+See [Zhou v2, Lemma 2.2](https://arxiv.org/abs/2611.11495v2) for the constant-trace gauge. We also track the projected stationary flow and the case of an affine symmetry only to infinite order.
+
 Start with a smooth affine generator $U$ and Gaussian null coordinates on a collar of a compact connected cut $M$ in which
 $$
   U=\partial_u,\qquad
