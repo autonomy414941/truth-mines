@@ -540,5 +540,59 @@
     "staticfree_threshold": "1/65536",
     "foil_midlink_lambda": "4/5",
     "foil_midlink_q": 9
+  },
+  "higher_nullity_crossing_sv_140": {
+    "o24_pure_fund_cumulant": -16,
+    "o62_pure_fund_cumulant": 320,
+    "psc_tilt_bound_m24_hi": "13.901",
+    "psc_incidence_bound_hi": "11.22",
+    "sixfold_incidence_bound_hi": "60.45",
+    "crossing_torus27_t1_h11_cumulant": -3,
+    "crossing_torus27_t2_h11_cumulant": "33/5",
+    "crossing_torus27_t2_h22_cumulant": -15,
+    "foil_55plaq_generators": [107, 50, 76, 40],
+    "foil_55plaq_lengths": [3, 39, 1, 1, 2, 5, 4],
+    "foil_55plaq_cond_half": "-1/27",
+    "foil_55plaq_cond_phys": "-531441/281476198",
+    "pschp_helical_ratio": "1011316122937/1000000000000",
+    "pschp_joint_neg_hi": "0.014636",
+    "pschp_joint_der_hi": "0.84003",
+    "pschp_residual_der_lo": "0.02787",
+    "higher_nullity_sv_neg_hi": "0.00000040",
+    "higher_nullity_sv_der_hi": "0.000240",
+    "crossing_torus_sv_der_hi": "0.00000110"
+  },
+  "zero_flint_sr_ix_full_and_x": {
+    "leaves_2_4_d014_k32": 121,
+    "leaves_2_4_d01981_k41": 236,
+    "k_crit_lo": "49.006668",
+    "srx_theta_caps": [
+      {"theta": 2, "spatial_exact": "32", "spatial_hi": "32"},
+      {"theta": 3, "spatial_exact": "24964/1635", "spatial_hi": "15.2686"},
+      {"theta": 4, "spatial_exact": "1752305071616/157501916481", "spatial_hi": "11.1257"},
+      {"theta": 5, "spatial_hi": "9.4906"},
+      {"theta": 6, "spatial_hi": "8.7373"},
+      {"theta": 8, "spatial_hi": "8.1854"}
+    ],
+    "srx_sharp_ratio": 32,
+    "rf_foil_L": 8,
+    "rf_massive_gamma": "1/2"
+  },
+  "rainbow_halmos_and_z2_ward": {
+    "foil_1276307_fail_max_r": 17,
+    "foil_1276307_r17_gap": "-14/289",
+    "foil_1276307_r18_gap": "1/108",
+    "foil_1276307_r18_links": 419904,
+    "global_halmos_b_test": "1/19",
+    "global_halmos_18tanh_hi": "0.9465",
+    "rainbow_chromatic_number": 4,
+    "rainbow_color_neighbors": 6,
+    "foil_rainbow_b25_3q_lo": "1.5215",
+    "thin_wrap_rows": [
+      {"b": "18682/15625", "L": 384, "delta_b": "131/100", "margin_lo": "859"},
+      {"b": "7/5", "L": 64, "delta_b": "11/10", "margin_lo": "9200"},
+      {"b": "9/5", "L": 64, "delta_b": "7/10", "margin_lo": "1000000000"},
+      {"b": "5/2", "L": 64, "delta_b": "1", "margin_lo": "1000000000"}
+    ]
   }
 }

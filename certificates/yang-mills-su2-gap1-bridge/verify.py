@@ -10,7 +10,8 @@ import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from itertools import product
+from functools import lru_cache
+from itertools import combinations, product
 import json
 from math import ceil, comb, exp, factorial, isqrt, log, prod
 from pathlib import Path
@@ -3051,6 +3052,660 @@ def verify_zero_flint_theorem10_prime(
     )
 
 
+# ---------------------------------------------------------------------------
+# Claim 20: Higher-nullity odd theta-books, vertex-crossing torus patches, & 55-plaquette / .02787 SV
+# ---------------------------------------------------------------------------
+
+@lru_cache(None)
+def _haar_odd_singlet_q(ts: tuple[int, ...]) -> Q:
+    if not ts:
+        return Q(1)
+    mult: dict[int, int] = {0: 1}
+    for t in ts:
+        d = 2 * t - 1
+        nxt: dict[int, int] = {}
+        for s, c in mult.items():
+            for r in range(abs(s - d), s + d + 1, 2):
+                nxt[r] = nxt.get(r, 0) + c
+        mult = nxt
+    return Q(mult.get(0, 0))
+
+
+def _theta_cumulant_q(ts: tuple[int, ...]) -> tuple[Q, Q]:
+    q = len(ts)
+    require(q % 2 == 0, "odd theta branch count must be even")
+    even_masks = [m for m in range(1, 1 << q) if m.bit_count() % 2 == 0]
+
+    @lru_cache(None)
+    def mom(m: int) -> Q:
+        if m == 0:
+            return Q(1)
+        sub = tuple(sorted(ts[i] for i in range(q) if (m >> i) & 1))
+        pref = Q(1)
+        for i in range(q):
+            if (m >> i) & 1:
+                pref *= 2 * ts[i]
+        return pref * _haar_odd_singlet_q(sub)
+
+    @lru_cache(None)
+    def cum(m: int) -> Q:
+        low = m & -m
+        ans = mom(m)
+        for y in even_masks:
+            if y != m and (y & low) and (y & m) == y:
+                ans -= cum(y) * mom(m ^ y)
+        return ans
+
+    full = (1 << q) - 1
+    return mom(full), cum(full)
+
+
+def _gf2_boundary_nullity(faces: set[tuple[tuple[int, int, int, int], int, int]]) -> int:
+    flist = sorted(faces)
+    edge_masks: dict[tuple[tuple[int, int, int, int], int], int] = {}
+    for idx_f, f in enumerate(flist):
+        _, es, _ = _sq4_geometry(f)
+        for e in es:
+            edge_masks[e] = edge_masks.get(e, 0) | (1 << idx_f)
+    basis: dict[int, int] = {}
+    for row in edge_masks.values():
+        x = row
+        while x:
+            lsb = x & -x
+            if lsb not in basis:
+                basis[lsb] = x
+                break
+            x ^= basis[lsb]
+    return len(flist) - len(basis)
+
+
+@lru_cache(None)
+def _cheb_u_poly(deg: int) -> list[tuple[int, int]]:
+    return [(deg - 2 * k, ((-1) ** k) * comb(deg - k, k) * (2 ** (deg - 2 * k))) for k in range(deg // 2 + 1)]
+
+
+@lru_cache(None)
+def _semi_moment_q(p: int) -> Q:
+    if p % 2 == 1:
+        return Q(0)
+    k = p // 2
+    return Q(comb(2 * k, k) // (k + 1), 4**k)
+
+
+@lru_cache(None)
+def _semi_1mu2_cheb_q(r: int, h: int) -> Q:
+    ans = Q(0)
+    for k in range(r + 1):
+        cr = ((-1) ** k) * comb(r, k)
+        for p, cu in _cheb_u_poly(2 * h):
+            ans += cr * cu * _semi_moment_q(2 * k + p)
+    return ans
+
+
+def _torus_crossing_J(t: int, h1: int, h2: int) -> Q:
+    poly_y: dict[int, Q] = {}
+    for p, c in _cheb_u_poly(2 * t - 1):
+        for r in range(p + 1):
+            poly_y[r] = poly_y.get(r, Q(0)) + Q(c * comb(p, r) * ((-2) ** r))
+    ans = Q(0)
+    for r, coeff in poly_y.items():
+        ez = Q((4**r) * (factorial(r) ** 2), factorial(2 * r + 1))
+        ans += coeff * ez * _semi_1mu2_cheb_q(r, h1) * _semi_1mu2_cheb_q(r, h2)
+    return ans
+
+
+def verify_higher_nullity_and_crossing_sv_140(
+    data: dict,
+    higher_nullity_sv_cap_override: str | None = None,
+) -> None:
+    cfg = data["higher_nullity_crossing_sv_140"]
+    req_hn_der = (
+        Q(higher_nullity_sv_cap_override)
+        if higher_nullity_sv_cap_override is not None
+        else Q(cfg["higher_nullity_sv_der_hi"])
+    )
+
+    # 1. Foil S75-A1a: 24-face pure-fourfold (k=3 > r=2) & 62-face sixfold (k=5) odd theta-complexes in Z^4
+    p_star = ((0, 0, 0, 0), 0, 1)
+
+    def cube3_faces(x0: tuple[int, int, int, int], dirs: tuple[int, int, int]) -> set[tuple[tuple[int, int, int, int], int, int]]:
+        res: set[tuple[tuple[int, int, int, int], int, int]] = set()
+        for a, b_ax in combinations(dirs, 2):
+            c_ax = next(d for d in dirs if d != a and d != b_ax)
+            for s in (0, 1):
+                pt = list(x0)
+                pt[c_ax] += s
+                res.add(((pt[0], pt[1], pt[2], pt[3]), a, b_ax))
+        return res
+
+    cap_p3 = cube3_faces((0, 0, 0, 0), (0, 1, 2)) - {p_star}
+    cap_m3 = cube3_faces((0, 0, -1, 0), (0, 1, 2)) - {p_star}
+    cap_p4 = cube3_faces((0, 0, 0, 0), (0, 1, 3)) - {p_star}
+    cap_m4_5 = cube3_faces((0, 0, 0, -1), (0, 1, 3)) - {p_star}
+    cap_m4_long = (cube3_faces((0, 0, 0, -1), (0, 1, 3)) ^ cube3_faces((0, 0, 0, -2), (0, 1, 3))) - {p_star}
+    o24 = cap_p3 | cap_m3 | cap_p4 | cap_m4_long
+    s_12 = cap_p3 | cap_m3
+    s_34 = cap_p4 | cap_m4_long
+    require(
+        len(o24) == 24 and len(s_12) == 10 and len(s_34) == 14 and len(s_12 & s_34) == 0,
+        "O_24 two-sphere partition face count mismatch",
+    )
+    edeg_24 = Counter(e for f in o24 for e in _sq4_geometry(f)[1])
+    require(
+        Counter(edeg_24.values()) == Counter({2: 40, 4: 4}) and _gf2_boundary_nullity(o24) == 3,
+        "O_24 must be pure-fourfold (E_4=4, E_6=0) with binary nullity k=3 > r=2",
+    )
+
+    collar_01 = {((x, y, 0, 0), 0, 1) for x in (-1, 0, 1) for y in (-1, 0, 1)} - {p_star}
+    walls_3: set[tuple[tuple[int, int, int, int], int, int]] = set()
+    for x in (-1, 0, 1):
+        for z in (0, 1):
+            walls_3.add(((x, -1, z, 0), 0, 2))
+            walls_3.add(((x, 2, z, 0), 0, 2))
+    for y in (-1, 0, 1):
+        for z in (0, 1):
+            walls_3.add(((-1, y, z, 0), 1, 2))
+            walls_3.add(((2, y, z, 0), 1, 2))
+    roof_3 = {((x, y, 2, 0), 0, 1) for x in (-1, 0, 1) for y in (-1, 0, 1)}
+    cap_outer = collar_01 | walls_3 | roof_3
+    o62 = cap_p3 | cap_m3 | cap_p4 | cap_m4_5 | {p_star} | cap_outer
+    edeg_62 = Counter(e for f in o62 for e in _sq4_geometry(f)[1])
+    require(
+        len(o62) == 62 and Counter(edeg_62.values()) == Counter({2: 112, 6: 4}) and _gf2_boundary_nullity(o62) == 5,
+        "O_62 must be pure-sixfold (E_6=4, E_4=0) with binary nullity k=5",
+    )
+
+    _, c_o24 = _theta_cumulant_q((1, 1, 1, 1))
+    _, c_o62 = _theta_cumulant_q((1, 1, 1, 1, 1, 1))
+    require(
+        c_o24 == Q(int(cfg["o24_pure_fund_cumulant"])) and c_o62 == Q(int(cfg["o62_pure_fund_cumulant"])),
+        "Foil S75-A1a pure-fundamental Ursell cumulant mismatch",
+    )
+    psc_tilt_m24 = Q("4.013") * (Q("1.012") ** 24) * (Q("1.27") ** 4)
+    psc_inc_m24 = Q("4.013") * (Q("1.293") ** 4)
+    sixfold_inc = Q("4.013") * (Q("1.97") ** 4)
+    require(
+        psc_inc_m24 < Q(cfg["psc_incidence_bound_hi"]) < psc_tilt_m24 < Q(cfg["psc_tilt_bound_m24_hi"]) < abs(c_o24),
+        "O_24 failed to exceed PSC Eq.(1) without sheet-basis Condition 1",
+    )
+    require(
+        sixfold_inc < Q(cfg["sixfold_incidence_bound_hi"]) and c_o62 > 5 * sixfold_inc,
+        "O_62 failed to exceed 5x raw sixfold incidence formula",
+    )
+
+    # All-odd-spin summation & 4D polycube-cap SV bound across m >= 24 (q=4 and q=6)
+    b_q = Q(7, 5)
+    i1_lo, i1_hi = bessel_I_bounds(b_q, 1, 28)
+    i2_lo, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    q_hi = i2_hi / i1_lo
+    r_hi: dict[int, Q] = {1: Q(1)}
+    for t_idx in range(2, 10):
+        _, it_hi = bessel_I_bounds(b_q, 2 * t_idx, 28)
+        r_hi[t_idx] = it_hi / i2_lo
+
+    sum_case_a = Q(0)
+    sum_case_b = Q(0)
+    for t1, t2, t3, t4 in product(range(1, 6), repeat=4):
+        _, cv_t = _theta_cumulant_q((t1, t2, t3, t4))
+        ac = abs(cv_t)
+        sum_case_a += ac * r_hi[t1] * (r_hi[t2] ** 5) * (r_hi[t3] ** 5) * (r_hi[t4] ** 5)
+        sum_case_b += ac * (r_hi[t1] ** 5) * (r_hi[t2] ** 5) * (r_hi[t3] ** 5) * (r_hi[t4] ** 5)
+    s1_all = sum(((2 * t) ** 2) * r_hi[t] for t in range(1, 9)) + 2 * (18**2) * r_hi[8]
+    s5_all = sum(((2 * t) ** 2) * (r_hi[t] ** 5) for t in range(1, 9)) + 2 * (18**2) * (r_hi[8] ** 5)
+    s1_t6 = sum(((2 * t) ** 2) * r_hi[t] for t in range(6, 9)) + 2 * (18**2) * r_hi[8]
+    s5_t6 = sum(((2 * t) ** 2) * (r_hi[t] ** 5) for t in range(6, 9)) + 2 * (18**2) * (r_hi[8] ** 5)
+    c_a_hi = sup_q(sum_case_a + 4 * (s1_t6 * (s5_all**3) + 3 * s1_all * s5_t6 * (s5_all**2)), 10**15)
+    c_b_hi = sup_q(sum_case_b + 16 * s5_t6 * (s5_all**3), 10**15)
+
+    ag = Q(1001, 1000) * Q(1016, 1000)
+    z_q = sup_q(ag * q_hi, 10**15)
+    r_poly = sup_q(15 * (z_q**4), 10**15)
+    hn_neg = Q(0)
+    hn_der = Q(0)
+    for s_ex in range(2, 45):
+        m_v = 16 + 4 * s_ex
+        wt = 4 * c_a_hi * comb(s_ex + 2, 2) * (z_q**16) * (r_poly**s_ex)
+        hn_neg += sup_q(wt, 10**22)
+        hn_der += sup_q(m_v * (m_v - 1) * wt, 10**20)
+    rat_a = Q(200 * 200 * 47, 196 * 196 * 45) * r_poly
+    wt45_a = 4 * c_a_hi * comb(47, 2) * (z_q**16) * (r_poly**45)
+    hn_neg += sup_q(wt45_a / (1 - rat_a), 10**22)
+    hn_der += sup_q(196 * 195 * wt45_a / (1 - rat_a), 10**20)
+
+    for s_ex in range(1, 45):
+        m_v = 20 + 4 * s_ex
+        wt = c_b_hi * comb(s_ex + 3, 3) * (z_q**20) * (r_poly**s_ex)
+        hn_neg += sup_q(wt, 10**22)
+        hn_der += sup_q(m_v * (m_v - 1) * wt, 10**20)
+    rat_b = Q(204 * 204 * 48, 200 * 200 * 45) * r_poly
+    wt45_b = c_b_hi * comb(48, 3) * (z_q**20) * (r_poly**45)
+    hn_neg += sup_q(wt45_b / (1 - rat_b), 10**22)
+    hn_der += sup_q(200 * 199 * wt45_b / (1 - rat_b), 10**20)
+
+    c_q6_hi = sup_q(46 * s1_all * (s5_all**5), 10**12)
+    for s_ex in range(0, 20):
+        m_v = 62 + 4 * s_ex
+        wt = c_q6_hi * comb(s_ex + 4, 4) * (z_q**62) * (r_poly**s_ex)
+        hn_neg += sup_q(wt, 10**25)
+        hn_der += sup_q(m_v * (m_v - 1) * wt, 10**25)
+    rat_6 = Q(146 * 146 * 25, 142 * 142 * 21) * r_poly
+    wt20_6 = c_q6_hi * comb(24, 4) * (z_q**62) * (r_poly**20)
+    hn_neg += sup_q(wt20_6 / (1 - rat_6), 10**25)
+    hn_der += sup_q(142 * 141 * wt20_6 / (1 - rat_6), 10**25)
+
+    require(hn_neg < Q(cfg["higher_nullity_sv_neg_hi"]), "higher-nullity odd theta SV negative sum exceeded cap")
+    require(hn_der < req_hn_der, "higher-nullity odd theta SV derivative sum exceeded cap")
+
+    # 2. Foil S75-A1b: 27-face Clifford torus + 2 transversely vertex-crossing patches & Kraus-channel sewing bound
+    c_xy = ((0, (0, 0)), (1, (1, 0)), (1, (1, 1)), (0, (0, 2)), (1, (0, 1)), (1, (0, 0)))
+    c_zw = ((2, (0, 0)), (3, (1, 0)), (2, (0, 1)), (3, (0, 0)))
+    o24_tor = {((x0, x1, x2, x3), *sorted((d1, d2))) for d1, (x0, x1) in c_xy for d2, (x2, x3) in c_zw}
+    p2_mer = {((0, 0, 0, 0), 0, 1), ((0, 1, 0, 0), 0, 1)}
+    p1_lon = {((0, 0, 0, 0), 2, 3)}
+    require(
+        len(o24_tor) == 24 and len(o24_tor | p2_mer | p1_lon) == 27,
+        "Foil S75-A1b 27-face crossing torus complex face count mismatch",
+    )
+    p2_ec = Counter(e for f in p2_mer for e in _sq4_geometry(f)[1])
+    p2_bdry = {e for e, c in p2_ec.items() if c == 1}
+    p1_bdry = set(_sq4_geometry(((0, 0, 0, 0), 2, 3))[1])
+    p2_bverts = {v for f in p2_mer for v in _sq4_geometry(f)[0]}
+    p1_bverts = set(_sq4_geometry(((0, 0, 0, 0), 2, 3))[0])
+    require(
+        len(p2_bdry & p1_bdry) == 0 and (p2_bverts & p1_bverts) == {(0, 0, 0, 0)},
+        "Foil S75-A1b patches must be edge-disjoint with transverse single-vertex intersection at (0,0,0,0)",
+    )
+
+    c_t1_11 = 2 * 3 * 3 * _torus_crossing_J(1, 1, 1)
+    c_t2_11 = 4 * 3 * 3 * _torus_crossing_J(2, 1, 1)
+    c_t2_22 = 4 * 5 * 5 * _torus_crossing_J(2, 2, 2)
+    require(
+        c_t1_11 == Q(cfg["crossing_torus27_t1_h11_cumulant"])
+        and c_t2_11 == Q(cfg["crossing_torus27_t2_h11_cumulant"])
+        and c_t2_22 == Q(cfg["crossing_torus27_t2_h22_cumulant"]),
+        "Foil S75-A1b crossing torus exact rational cumulants mismatch",
+    )
+    for t_idx in range(1, 9):
+        require(
+            2 * t_idx * _torus_crossing_J(t_idx, 1, 1) == 1 - Q(4, 4 * t_idx * t_idx - 1),
+            f"crossing torus (1,1) closed-form 1 - 4/(4t^2-1) failed at t={t_idx}",
+        )
+    for t_idx in range(1, 7):
+        require(_torus_crossing_J(t_idx, 1, 2 * t_idx) == Q(0), "crossing torus selection rule h>=2t failed")
+        for h1 in range(1, 2 * t_idx):
+            for h2 in range(h1, 2 * t_idx):
+                require(
+                    abs(2 * t_idx * _torus_crossing_J(t_idx, h1, h2)) < Q(1),
+                    f"Kraus-channel Cauchy-Schwarz sewing bound >= 1 at ({t_idx},{h1},{h2})",
+                )
+
+    _, i3_hi = bessel_I_bounds(b_q, 3, 28)
+    zq2 = sup_q(ag * (i3_hi / i1_lo), 10**15)
+    r_cube_tor = sup_q(3 * (z_q**4), 10**15)
+    u_rib = sup_q(4 * zq2, 10**15)
+    # Two crossing patches f1 >= 2, f2 >= 1 on 4k-face 4D polycube torus (k >= 6):
+    # Sum_{f1>=2, f2>=1} (4k + f1 + f2)^2 u^{f1 + f2} = sum_{F>=3} (F - 2) (4k + F)^2 u^F!
+    s0_f = (u_rib**3) / ((1 - u_rib) ** 2)
+    s1_f = (u_rib**3) * (3 - 2 * u_rib) / ((1 - u_rib) ** 3)
+    s2_f = (u_rib**3) * (9 - 11 * u_rib + 4 * u_rib * u_rib) / ((1 - u_rib) ** 4)
+    cross_tor_der = Q(0)
+    for k in range(6, 40):
+        q_sum = (16 * k * k) * s0_f + (8 * k) * s1_f + s2_f
+        cross_tor_der += sup_q(Q(8, 6) * 9 * Q(1000003, 1000000) * (r_cube_tor**k) * q_sum, 10**22)
+    c_qf = sup_q(16 * s0_f + 8 * s1_f + s2_f, 10**15)
+    rat_k40 = Q(41 * 41, 40 * 40) * r_cube_tor
+    cross_tor_der += sup_q(
+        Q(8, 6) * 9 * Q(1000003, 1000000) * c_qf * (40 * 40) * (r_cube_tor**40) / (1 - rat_k40),
+        10**22,
+    )
+    require(cross_tor_der < Q(cfg["crossing_torus_sv_der_hi"]), "4D crossing-torus SV derivative sum exceeded cap")
+
+    # 3. Foil S75-A1c (55-plaquette conditional two-color failure) & X=1.293 incidence-only .02787 SV reconciliation
+    s_code = [0]
+    for g_mask in cfg["foil_55plaq_generators"]:
+        s_code += [x ^ int(g_mask) for x in s_code]
+    lengths_55 = [int(v) for v in cfg["foil_55plaq_lengths"]]
+    require(len(s_code) == 16 and sum(lengths_55) == 55, "55-plaquette code dimension or length sum mismatch")
+
+    def cond_corr_55(weights: list[Q]) -> Q:
+        w_map: dict[int, Q] = {}
+        for v in s_code:
+            cnt = sum(1 for z in s_code if (z & v) == z)
+            pw = Q(1)
+            for idx_b in range(7):
+                if (v >> idx_b) & 1:
+                    pw *= weights[idx_b]
+            w_map[v] = cnt * pw
+        num = sum(w_map[v] * w_map[v ^ 107] * (-1 if ((v >> 3) & 1) else 1) for v in s_code if not (v & 1))
+        exp_num = -8 * weights[0] * weights[1] * (weights[2] ** 2) * weights[3] * (weights[4] ** 2) * weights[5] * weights[6]
+        require(num == exp_num, "55-plaquette conditional numerator algebraic identity failed")
+        den = sum(w_map[v] * w_map[v ^ 107] for v in s_code if not (v & 1))
+        return num / den
+
+    def uncond_det_55(t_val: Q) -> Q:
+        mat = [Q(0), Q(0), Q(0), Q(0)]
+        for x in s_code:
+            mult = sum(1 for z in s_code if (z & x) == z)
+            mat[(x & 1) + ((x >> 2) & 2)] += mult * (t_val ** x.bit_count())
+        det_v = mat[0] * mat[3] - mat[1] * mat[2]
+        poly_v = -4 * (t_val**4) * (8 * (t_val**6) + 4 * (t_val**5) - 10 * (t_val**4) + 6 * (t_val**2) - 1)
+        require(det_v == poly_v, "55-plaquette unconditional cross-determinant polynomial mismatch")
+        return det_v
+
+    require(
+        cond_corr_55([Q(1, 2)] * 7) == Q(cfg["foil_55plaq_cond_half"])
+        and cond_corr_55([Q(9, 25) ** ln for ln in lengths_55]) == Q(cfg["foil_55plaq_cond_phys"])
+        and uncond_det_55(Q(9, 25)) > Q(0) > uncond_det_55(Q(1, 2)),
+        "Foil S75-A1c 55-plaquette conditional two-color negativity check failed",
+    )
+
+    p_1293 = Q("0.001876")
+    d_hel = 2**40
+    n_hel = 2**30
+    t_hel = 6 * (p_1293 - Q(111, 6 * d_hel) - Q(2, n_hel)) / (1 + Q(12, d_hel))
+    require(
+        t_hel > Q(0) and sum((t_hel**j) / factorial(j) for j in range(12)) > Q(cfg["pschp_helical_ratio"]),
+        "X=1.293 helical integer-pass Taylor verification failed",
+    )
+
+    t0_h = Q("0.36")
+    x_1293 = Q("1.293")
+    alpha_sv = Q("1.001")
+    b_inv = {6: Q(4), 10: Q(60), 12: Q(244), 14: Q(1092), 16: Q(5560), 18: Q(23508), 20: Q(80160)}
+    b_inv[12] = 80 + 4 * (25 + 60 * (x_1293 - 1))
+    b_inv[16] = 2720 + 60 * (27 + 76 * (x_1293 - 1))
+    d_inv: dict[int, Q] = {}
+    for j_k, v_k in b_inv.items():
+        d_inv[j_k] = d_inv.get(j_k, Q(0)) + v_k
+        for k_k, w_k in b_inv.items():
+            d_inv[j_k + k_k] = d_inv.get(j_k + k_k, Q(0)) + v_k * w_k
+
+    def bar_h(z_v: Q) -> Q:
+        rv = (t0_h - z_v) / (3 * t0_h - z_v)
+        return sum((3 ** (i - 1) - 1) * (rv**i) / i for i in range(2, 13))
+
+    a_bar = Q("0.339")
+    require(
+        sum(v * (a_bar**j) / j for j, v in d_inv.items()) + bar_h(a_bar) > p_1293
+        and sum(v * (a_bar**j) for j, v in d_inv.items()) < (t0_h - a_bar) / (3 * t0_h - a_bar),
+        "X=1.293 clearance barrier 0.339 check failed",
+    )
+    u_mx = Q(0)
+    v_mx = Q(0)
+    for i_bin in range(33900, 36000, 2):
+        a_b = Q(i_bin, 100000)
+        z_b = Q(i_bin + 2, 100000)
+        rem_b = p_1293 - sum(v * (a_b**k) / k for k, v in d_inv.items()) - bar_h(z_b)
+        if rem_b <= 0:
+            continue
+        den_b = 1 + sum(44 * v * (a_b**k) / (22 + k) for k, v in b_inv.items())
+        p_al = Q("4.013") * rem_b / den_b
+        vr = Q("1.016") * Q("0.3245142") / a_b
+        m_pk = max(22, int(vr / (1 - vr)) + 1)
+        u_mx = max(u_mx, p_al * m_pk * (vr**m_pk))
+        yr = vr * alpha_sv
+        n_pk = max(22, int((1 + yr) / (1 - yr)) + 1)
+        v_mx = max(v_mx, p_al * n_pk * (n_pk - 1) * (yr**n_pk))
+    a_joint = Q("0.014119") - Q("0.003021") + u_mx + Q(1, 10**504)
+    b_joint = Q("0.82510") - Q("0.07937") + v_mx + Q(1, 10**504)
+    rem_sv = min((Q("0.016") - a_joint) * 20 * (alpha_sv**21), 1 - b_joint)
+    require(
+        a_joint < Q(cfg["pschp_joint_neg_hi"])
+        and b_joint < Q(cfg["pschp_joint_der_hi"])
+        and rem_sv > Q(cfg["pschp_residual_der_lo"])
+        and 100 * (hn_der + cross_tor_der) < rem_sv,
+        "X=1.293 incidence-only SV reconciliation check failed",
+    )
+
+    print(
+        f"[higher-nullity-crossing-140] c_O24=-16 c_O62=+320 hn_der={float(hn_der):.6f} "
+        f"cross_c=-3 cross_der={float(cross_tor_der):.9f} rem_sv={float(rem_sv):.5f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 21: Complete zero-flint Signed Replica IX (q_0 = 2) + Signed Replica X first-box (q_0 = 1)
+# ---------------------------------------------------------------------------
+
+def verify_zero_flint_sr_ix_full_and_x(
+    data: dict,
+    srx_theta3_cap_override: str | None = None,
+) -> None:
+    cfg = data["zero_flint_sr_ix_full_and_x"]
+    theta3_override = Q(srx_theta3_cap_override) if srx_theta3_cap_override is not None else None
+
+    # 1. Remaining two Signed Replica IX rectangular covers at q_0 = 2 (zero python-flint)
+    d_cap_32 = Q(399, 100)
+    d_cap_41 = Q(511, 100)
+    k_crit_iv = f2_iv(RatInterval.exact(Q(1, 50))) * 2500
+    require(
+        8 * d_cap_41 < 41 * (1 - _exp_any_q(Q(-35, 4), 16).hi) and Q(41) < Q(cfg["k_crit_lo"]) < k_crit_iv.lo,
+        "Signed Replica IX K=41 < K_crit admissibility check failed",
+    )
+    leaves_014 = _sr_ix_run_cover_q(Q(2), Q(4), Q(14, 1000), Q(9, 5), d_cap_32)
+    leaves_41 = _sr_ix_run_cover_q(Q(2), Q(4), Q(1981, 100000), Q(9, 5), d_cap_41)
+    require(
+        leaves_014 == int(cfg["leaves_2_4_d014_k32"]) and leaves_41 == int(cfg["leaves_2_4_d01981_k41"]),
+        "Signed Replica IX q_0=2 zero-flint rectangular leaf count mismatch",
+    )
+
+    # 2. Signed Replica X first-box (q_0 = 1) 3-step Gamma-contour recurrence & kernel concavity
+    ln2_iv = _LN2_IV
+    require(
+        ln2_iv.lo * ln2_iv.lo > Q(1, 2) * ln2_iv.hi * (2 - ln2_iv.lo)
+        and 4 * ln2_iv.lo > 2 - (ln2_iv.lo * ln2_iv.lo),
+        "Signed Replica X kernel concavity inequality log^2(a+1) >= (a/(a+1)) z(2-z) failed",
+    )
+    val_theta3 = Q(0)
+    for row in cfg["srx_theta_caps"]:
+        th = int(row["theta"])
+        a_cur = Q(1)
+        for _ in range(3):
+            m_step = (1 + 1 / a_cur) / ((a_cur + 1) ** th)
+            a_nxt = a_cur / (1 - ((a_cur + 1) ** (1 - th)))
+            require(1 / a_cur - m_step == 1 / a_nxt, f"Signed Replica X step identity failed at theta={th}")
+            a_cur = a_nxt
+        sp_val = 8 * a_cur
+        if "spatial_exact" in row:
+            require(sp_val == Q(row["spatial_exact"]), f"Signed Replica X exact value mismatch at theta={th}")
+        cap_v = theta3_override if (th == 3 and theta3_override is not None) else Q(row["spatial_hi"])
+        require(sp_val <= cap_v, f"Signed Replica X spatial doubling factor exceeded cap at theta={th}")
+        if th == 3:
+            val_theta3 = sp_val
+
+    # 3. Foil S75-A2: Sharp 4-variable separate-Laplace polynomial profile saturating 32 + (RF) equivalence
+    def ex4(*coords: int) -> tuple[int, int, int, int]:
+        return tuple(coords.count(i) for i in range(4))  # type: ignore[return-value]
+
+    p_poly: dict[tuple[int, int, int, int], int] = defaultdict(int)
+    for i in range(4):
+        p_poly[ex4(i)] += 16
+    for i, j in combinations(range(4), 2):
+        p_poly[ex4(i, j)] -= 8
+        p_poly[ex4(i, i, j)] += 1
+        p_poly[ex4(i, j, j)] += 1
+    for i, j, k in combinations(range(4), 3):
+        p_poly[ex4(i, j, k)] += 2
+
+    sec_masses: list[list[Q]] = []
+    for i in range(4):
+        v_spec = [0] * i + [1] * (3 - i)
+        f_sec = [
+            Q(
+                sum(
+                    c
+                    for m_tup, c in p_poly.items()
+                    if m_tup[3] == deg_u and all(x or not y for x, y in zip(v_spec, m_tup))
+                ),
+                4,
+            )
+            for deg_u in (1, 2)
+        ]
+        require(f_sec == [Q(1 + i, 2) ** 2, Q(3 - i, 4)], "Foil S75-A2 section Laplace mass mismatch")
+        require(f_sec[0] / (i + 1) + f_sec[1] == Q(1), "Foil S75-A2 recurrence saturation identity failed")
+        sec_masses.append(f_sec)
+    sharp_ratio = 8 * sum(sec_masses[3]) / sum(sec_masses[0])
+    require(sharp_ratio == Q(int(cfg["srx_sharp_ratio"])), "Foil S75-A2 sharp endpoint ratio != 32")
+
+    # Rational partition-function gap equivalence (RF): (1 + e_L^4) Z(L, A L^3)^4 <= (1 + e_L)^4 Z(L, 4 A L^3)
+    l_rf = int(cfg["rf_foil_L"])
+    e_l = Q(1, 2 ** (1 + l_rf**3))
+    # Foil T_L = diag(1, 2^(-2/L)) at A = 1 has r_1^(A L^3) = 2^(-2 L^2) = 2^(-128):
+    x_foil = Q(1, 2 ** (2 * l_rf * l_rf))
+    z1_foil = 1 + x_foil
+    z4_foil = 1 + (x_foil**4)
+    require(
+        (1 + (e_l**4)) * (z1_foil**4) > ((1 + e_l) ** 4) * z4_foil,
+        "(RF) failed to reject O(1/L)-gapped transfer T_L = diag(1, 2^(-2/L))",
+    )
+    # Uniformly massive T_mass = diag(1, exp(-1/2)) at A = 2 satisfies x_mass <= exp(-L^3) < 2^(-L^3) = 2 e_L -> A = 2 passes!
+    gam_m = Q(cfg["rf_massive_gamma"])
+    x_mass_hi = (exp_q(-gam_m, 16).hi) ** (2 * (l_rf**3))
+    require(
+        (1 + (e_l**4)) * ((1 + x_mass_hi) ** 4) <= ((1 + e_l) ** 4) * 1,
+        "(RF) failed to accept uniformly massive transfer T_mass = diag(1, exp(-1/2)) at A=2",
+    )
+
+    print(
+        f"[zero-flint-sr-ix-x] leaves_2_4={leaves_014}+{leaves_41} "
+        f"srx_th3={float(val_theta3):.4f} sharp_4P=32 RF_equiv certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 22: Hurwitz-A_4 rainbow 4-coloring, Halmos-Birkhoff heat-bath repair, & SO(3)xZ_2 thin-wrapping
+# ---------------------------------------------------------------------------
+
+def verify_rainbow_halmos_and_z2_ward(
+    data: dict,
+    thin_wrap_margin_override: str | None = None,
+) -> None:
+    cfg = data["rainbow_halmos_and_z2_ward"]
+    margin_override = Q(thin_wrap_margin_override) if thin_wrap_margin_override is not None else None
+
+    # 1. Foil S75-A3a: 1276307 Theorem 2 unweighted block anticommutator bound fails at b=0 for all 1 <= r <= 17
+    max_fail_r = int(cfg["foil_1276307_fail_max_r"])
+    for r_box in range(1, max_fail_r + 1):
+        delta_0 = Q(1) - Q(18, r_box) + Q(3, r_box * r_box)
+        require(delta_0 < Q(0), f"1276307 Theorem 2 unexpectedly positive at b=0, r={r_box}")
+    r17_gap = Q(1) - Q(18, 17) + Q(3, 17 * 17)
+    r18_gap = Q(1) - Q(18, 18) + Q(3, 18 * 18)
+    require(
+        r17_gap == Q(cfg["foil_1276307_r17_gap"])
+        and r18_gap == Q(cfg["foil_1276307_r18_gap"])
+        and 4 * (18**4) == int(cfg["foil_1276307_r18_links"]),
+        "Foil S75-A3a r=17/r=18 threshold or link count mismatch",
+    )
+
+    # Halmos 2x2 two-projection operator verification & Birkhoff global heat-bath gap at b = 1/19
+    for c_num in range(0, 11):
+        c_rho = Q(c_num, 10)
+        for c0_num in range(0, c_num + 1):
+            c0 = Q(c0_num, 10)
+            for mu_ev in (1 + c0, 1 - c0):
+                require(
+                    mu_ev * (mu_ev - 1) + c_rho * mu_ev >= Q(0),
+                    "Halmos two-projection anticommutator eigenvalue inequality failed",
+                )
+    b_hb = Q(cfg["global_halmos_b_test"])
+    eb2_hb = _exp_any_q(2 * b_hb, 18)
+    tanh_hb_hi = (eb2_hb.hi - 1) / (eb2_hb.lo + 1)
+    require(
+        18 * tanh_hb_hi < Q(cfg["global_halmos_18tanh_hi"]) < Q(1),
+        "Halmos-Birkhoff global whole-torus heat-bath gap check failed at b=1/19",
+    )
+
+    # 2. Optimal Hurwitz-A_4 rainbow 4-coloring of all 4|V| links on even 4-tori & Foil S75-A3b
+    a4_map: dict[tuple[int, int, int, int], tuple[int, int, int, int]] = {
+        (0, 0, 0, 0): (0, 1, 2, 3),
+        (1, 1, 1, 1): (0, 1, 2, 3),
+        (0, 0, 0, 1): (1, 2, 0, 3),
+        (1, 1, 1, 0): (1, 2, 0, 3),
+        (0, 0, 1, 0): (3, 0, 2, 1),
+        (1, 1, 0, 1): (3, 0, 2, 1),
+        (0, 1, 0, 0): (2, 1, 3, 0),
+        (1, 0, 1, 1): (2, 1, 3, 0),
+        (1, 0, 0, 0): (0, 3, 1, 2),
+        (0, 1, 1, 1): (0, 3, 1, 2),
+        (0, 0, 1, 1): (2, 3, 0, 1),
+        (1, 1, 0, 0): (2, 3, 0, 1),
+        (0, 1, 0, 1): (3, 2, 1, 0),
+        (1, 0, 1, 0): (3, 2, 1, 0),
+        (0, 1, 1, 0): (1, 0, 3, 2),
+        (1, 0, 0, 1): (1, 0, 3, 2),
+    }
+    # Verify even permutations in A_4 and exact rainbow property + (0,6,6,6) degree split on (Z/6Z)^4
+    for perm in a4_map.values():
+        inv_cnt = sum(1 for i in range(4) for j in range(i + 1, 4) if perm[i] > perm[j])
+        require(sorted(perm) == [0, 1, 2, 3] and inv_cnt % 2 == 0, "Hurwitz rainbow table entry not in A_4")
+
+    def r_col(pt: tuple[int, int, int, int], mu: int) -> int:
+        return a4_map[(pt[0] & 1, pt[1] & 1, pt[2] & 1, pt[3] & 1)][mu]
+
+    l_tor = 6
+    e0_ref = ((0, 0, 0, 0), 0)
+    nbrs_col: dict[int, set[tuple[tuple[int, int, int, int], int]]] = {0: set(), 1: set(), 2: set(), 3: set()}
+    for pt in product(range(l_tor), repeat=4):
+        for a_ax, b_ax in combinations(range(4), 2):
+            pa = list(pt)
+            pa[a_ax] = (pa[a_ax] + 1) % l_tor
+            pb = list(pt)
+            pb[b_ax] = (pb[b_ax] + 1) % l_tor
+            pl_links = [
+                (pt, a_ax),
+                ((pb[0], pb[1], pb[2], pb[3]), a_ax),
+                (pt, b_ax),
+                ((pa[0], pa[1], pa[2], pa[3]), b_ax),
+            ]
+            cols = [r_col(x_p, m_p) for x_p, m_p in pl_links]
+            require(
+                sorted(cols) == [0, 1, 2, 3],
+                "Hurwitz 4-coloring failed rainbow plaquette property on (Z/6Z)^4",
+            )
+            if e0_ref in pl_links:
+                for el in pl_links:
+                    if el != e0_ref:
+                        nbrs_col[r_col(el[0], el[1])].add(el)
+    require(
+        len(nbrs_col[0]) == 0
+        and all(len(nbrs_col[c_i]) == int(cfg["rainbow_color_neighbors"]) for c_i in (1, 2, 3)),
+        "Hurwitz rainbow neighbor degree split != (0, 6, 6, 6)",
+    )
+
+    # Foil S75-A3b: at b = 5/2, even single-plaquette zero-staple 3*Q(5/2) > 1.5215 > 1
+    b_25 = Q(5, 2)
+    i1_25_lo, i1_25_hi = bessel_I_bounds(b_25, 1, 26)
+    i2_25_lo, _ = bessel_I_bounds(b_25, 2, 26)
+    require(
+        3 * (i2_25_lo / i1_25_hi) > Q(cfg["foil_rainbow_b25_3q_lo"]) > Q(1),
+        "Foil S75-A3b macro-color 3*Q(5/2) > 1 obstruction check failed",
+    )
+
+    # 3. SO(3) x_eta Z_2 two-torus thin-plaquette finite-size wrapping discharge across [1.195648, 2.50]
+    eps_opt = RatInterval.exact(Q("0.056042"))
+    oct_ward_num_lo = (f2_iv(RatInterval.exact(Q("0.4131732"))) - 8 * f2_iv(eps_opt * eps_opt)).lo / 12
+    min_certified_margin = Q(10**30)
+    for idx_r, row in enumerate(cfg["thin_wrap_rows"]):
+        b_v = Q(row["b"])
+        l_box = int(row["L"])
+        db_v = Q(row["delta_b"])
+        k_min = Q(24, 25) * b_v
+        r_p_hi = 9 * _exp_any_q(-2 * k_min, 18).hi
+        require(r_p_hi < Q(1), f"Peierls ratio >= 1 at b={row['b']}")
+        wrap_int_hi = db_v * 2 * (r_p_hi**l_box) / (1 - r_p_hi)
+        ward_per_plaq = oct_ward_num_lo / (l_box**4)
+        margin_v = ward_per_plaq / wrap_int_hi
+        req_m = margin_override if (idx_r == 0 and margin_override is not None) else Q(row["margin_lo"])
+        require(margin_v >= req_m, f"SO(3)xZ_2 thin-wrapping Ward margin below threshold at b={row['b']}")
+        if idx_r == 0:
+            min_certified_margin = margin_v
+
+    print(
+        f"[rainbow-halmos-z2-ward] chi_link=4 18tanh(1/19)={float(18*tanh_hb_hi):.4f}<1 "
+        f"foil_r17=-14/289 thin_wrap_margin(b0,384)={float(min_certified_margin):.1f}x certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -3076,6 +3731,9 @@ def main() -> int:
             "helical-nonseparating-140",
             "branched-odd-theta-140",
             "zero-flint-theorem10-prime",
+            "higher-nullity-crossing-140",
+            "zero-flint-sr-ix-x",
+            "rainbow-halmos-z2-ward",
         ),
         default="all",
     )
@@ -3100,6 +3758,9 @@ def main() -> int:
     parser.add_argument("--helical-gain-override", default=None)
     parser.add_argument("--theta-coeff-override", default=None)
     parser.add_argument("--staticfree-cap-override", default=None)
+    parser.add_argument("--higher-nullity-sv-cap-override", default=None)
+    parser.add_argument("--srx-theta3-cap-override", default=None)
+    parser.add_argument("--thin-wrap-margin-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -3190,6 +3851,21 @@ def main() -> int:
         verify_zero_flint_theorem10_prime(
             data,
             staticfree_cap_override=args.staticfree_cap_override,
+        )
+    if args.claim in ("all", "higher-nullity-crossing-140"):
+        verify_higher_nullity_and_crossing_sv_140(
+            data,
+            higher_nullity_sv_cap_override=args.higher_nullity_sv_cap_override,
+        )
+    if args.claim in ("all", "zero-flint-sr-ix-x"):
+        verify_zero_flint_sr_ix_full_and_x(
+            data,
+            srx_theta3_cap_override=args.srx_theta3_cap_override,
+        )
+    if args.claim in ("all", "rainbow-halmos-z2-ward"):
+        verify_rainbow_halmos_and_z2_ward(
+            data,
+            thin_wrap_margin_override=args.thin_wrap_margin_override,
         )
     return 0
 
