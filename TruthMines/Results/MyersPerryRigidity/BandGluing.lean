@@ -83,12 +83,12 @@ theorem glue {C : Set Chart} (hc : coherent m C) :
   rw [show Z x = he.choose.2 x by unfold Z; rw [dite_eq_left he]]
   exact hc.2 _ he.choose_spec.1 p hp x he.choose_spec.2 hx
 
-theorem join {S : ℝ} {Y : VecField5} (hr : l < R)
-    (hZ : StationaryKilling m (band 1 R) Z) (hY : StationaryKilling m (band l S) Y)
+theorem join {l₀ S : ℝ} {Y : VecField5} (hr : l < R)
+    (hZ : StationaryKilling m (band l₀ R) Z) (hY : StationaryKilling m (band l S) Y)
     (he : EqOn Y Z (band l R)) :
-    ∃ W, StationaryKilling m (band 1 S) W ∧ EqOn W Z (band 1 R) := by
+    ∃ W, StationaryKilling m (band l₀ S) W ∧ EqOn W Z (band l₀ R) := by
   let W := fun x => if radius x < R then Z x else Y x
-  have hw : EqOn W Z (band 1 R) := fun _ hx => ite_eq_left hx.2
+  have hw : EqOn W Z (band l₀ R) := fun _ hx => ite_eq_left hx.2
   have hy : EqOn W Y (band l S) := by
     intro x hx
     unfold W
@@ -97,7 +97,7 @@ theorem join {S : ℝ} {Y : VecField5} (hr : l < R)
     · rfl
   refine ⟨W,patching (fun x hx => ?_),hw⟩
   rcases lt_or_ge (radius x) R with h|h
-  · exact ⟨1,R,Z,⟨hx.1,h⟩,hZ,hw⟩
+  · exact ⟨l₀,R,Z,⟨hx.1,h⟩,hZ,hw⟩
   · exact ⟨l,S,Y,⟨hr.trans_le h,hx.2⟩,hY,hy⟩
 
 theorem add_chart {C : Set Chart} (hc : coherent m C)
