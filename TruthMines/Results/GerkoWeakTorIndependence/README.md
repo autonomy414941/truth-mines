@@ -37,6 +37,8 @@ semidualizing.
 
 ## Construction and verification strategy
 
+The general rank-one periodic free resolution and its positive Tor exactness criterion are now provided by `TruthMines.Core.RingTheory.PeriodicResolution`. The native construction works over an arbitrary commutative ring with a square-zero element whose annihilator is its principal ideal, and the Tor criterion applies to every coefficient module. This Result uses the shared theorem directly for its two-module obstruction. The specific algebra, native triple tensor and counterexample Claim are unchanged.
+
 The witness is the length-six algebra over the field with two
 elements,
 ```

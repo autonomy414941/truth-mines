@@ -8,6 +8,8 @@ public import Mathlib.LinearAlgebra.Dimension.Free
 
 namespace TruthMines.Results.GerkoWeakTorIndependence
 
+open TruthMines.Core.RingTheory.PeriodicResolution
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
 theorem V_zero_nonzero : ¬ IsZero (V.homology 0) := by
