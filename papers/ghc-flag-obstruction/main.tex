@@ -1,0 +1,708 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Flag incidences and the sign of the cylinder pairing},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Flag incidences and cylinder pairings}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Fh}{\mathrm F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\degr}{\operatorname{deg}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\At}{\operatorname{At}}
+\newcommand{\amb}{\mathrm{amb}}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\diag}{\Delta}
+\newcommand{\pd}{\operatorname{pd}}
+\newcommand{\td}{\widetilde}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\DR}{\mathcal R}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Bst}{\mathsf B}
+\newcommand{\Step}{\mathsf S}
+\newcommand{\evn}{\mathrm{even}}
+\newcommand{\opCH}{\mathrm A_{\mathrm{op}}}
+\newcommand{\extCH}{\mathrm A_{\mathrm{ext}}}
+\newcommand{\wideCH}{\mathrm A_{\mathrm{wide}}}
+\newcommand{\hh}{\mathcal{H}}
+\newcommand{\Hdg}{\operatorname{Hdg}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Sg}{\operatorname{Sing}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\smr}{\mathrm{sm}}
+\newcommand{\HHg}{\mathsf H}
+\newcommand{\CHo}{\mathrm{CH}_0}
+\newcommand{\homol}{\mathrm{hom}}
+\newcommand{\radc}{\mathsf{Rad}}
+\newcommand{\suppoff}{\mathsf{S}}
+\newcommand{\Nm}{N_{\mathrm{mod}}}
+\newcommand{\Vb}{\operatorname{Tot}}
+\newcommand{\hyp}{\mathbb H}
+\newcommand{\weight}{\mathrm W}
+\newcommand{\cone}{\operatorname{Cone}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Exc}{\operatorname{Exc}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\mult}{\mathrm{mult}}
+\newcommand{\kk}{\mathcal K}
+\newcommand{\opcl}{\mathrm{cl}_{\mathrm{op}}}
+\newcommand{\algtr}{\mathrm{alg}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}Flag incidences and the sign of\\[3pt]the cylinder pairing}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+We characterize when a linear condition on the equations of a general
+complete intersection, equivariant over a flag and marking a $q$-plane,
+can give a negative Hodge--Riemann integral on the cylinder classes.
+The cutoff is exactly the dimension bound for the cylinder of
+$(q+1)$-planes. We allow arbitrary auxiliary projective parameters
+mapping to the flag, repeated degrees and mixing of equations. The
+obstruction comes from varying just one linear combination of the
+equations. For lines it gives a sharp Schubert nonnegativity theorem
+for products indexed by ideals of monomials, and rules out an entire
+class of candidates for the effective cycle in Voisin's criterion.
+\end{abstract}
+
+\section{The sign question}
+All varieties are over $\C$. We use rational singular cohomology
+and extend scalars to $\C$ in Hermitian forms. Write
+\[
+ A=\PP^n=\PP(E),\quad
+ H=\bigoplus_{i=1}^r H^0(A,\cO_A(d_i)),\quad
+ X=X_f=Z(f)\subset A,\qquad f\in H
+\]
+for a general complete intersection of degrees $d_i\ge2$, $r\ge1$.
+Put
+\[
+ s=\sum_i d_i,\quad m=n-r,\quad c=n-s,\quad
+ V=H^m(X)_{\prim},\qquad h=c_1(\cO_X(1)).
+\]
+The letter $c$ here measures a dimension difference, not the
+coniveau step. Let $F_u$ parametrize projective $u$-planes on $X$.
+It is empty or smooth of the expected dimension
+\[
+ \delta_u=(u+1)(n-u)-\sum_i\binom{d_i+u}{u}.
+\]
+Indeed the defining bundle on the Grassmannian is generated by $H$.
+Denote the Pl\"ucker class by $g_u$. For the universal plane
+$p:I_u\to F_u$ and evaluation $e:I_u\to X$ write
+\[
+ U_u=p_*e^*:V\longrightarrow H^{m-2u}(F_u).
+\]
+This map has Hodge bidegree $(-u,-u)$. We take
+\begin{equation}\label{eq:range}
+ q\ge1,\qquad \lambda=q+1,\qquad m>2\lambda,\qquad
+ c\ge 2q,\qquad V\ne0,\qquad w=m-2q.
+\end{equation}
+In particular the primitive space excludes the vacuous sign question.
+
+Let $\cF$ be the complete flag variety of $E$, with subspaces $S_i$
+of rank $i$. A flag singles out $\Lambda=\PP(S_{q+1})$ and
+$\Lambda'=\PP(S_{q+2})$. Allow any $\GL(E)$-equivariant vector
+subbundle
+\[
+ K\subset H\otimes\cO_{\cF}
+       \quad\text{such that}\quad K_{\mathfrak f}
+       \subset\{f:f|_\Lambda=0\}.
+\]
+Choose any map $\tau:B\to\cF$ from a smooth irreducible projective
+variety and set
+\[
+ W_f=\{b\in B:f\in K_{\tau(b)}\},\qquad
+ \rho:W_f\longrightarrow F_q,\quad b\longmapsto\Lambda_{\tau(b)} .
+\]
+All these data precede the choice of a general $f$. We do not
+impose equivariance on $\tau$. This includes resolutions of
+arbitrary fixed subvarieties of the flag. The scheme $W_f$ is smooth
+of dimension $D=\dim B-\rk(H/K)$ or empty, by generic smoothness
+on the total space of $\tau^*K$. For $D\ge w$ and a relatively
+ample class $L$, consider for $0\ne\alpha\in V^{a,b}$ the number
+\begin{equation}\label{eq:form}
+ \mathcal H_{W,L}(\alpha)=
+ (-1)^{w(w-1)/2}\mathrm i^{\,a-b}
+ \int_{W_f} L^{D-w}\rho^*U_q(\alpha)
+             \smile\overline{\rho^*U_q(\alpha)} .
+\end{equation}
+Take the number to be zero for an empty family. A class of degree
+$w$ primitive for $L$ gives a nonnegative number by Hodge--Riemann.
+
+\begin{thm}[Flag criterion]\label{t:flag}
+Under \eqref{eq:range}, the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item $\delta_\lambda\ge m-2\lambda$.
+ \item Some flag data give $D=w$ and a strictly negative value of
+ \eqref{eq:form} on every nonzero class of pure type in $V_\C$.
+ \item Some flag data with $D\ge w$ and a relative polarization
+ give a negative value on at least one such class.
+\end{enumerate}
+If \textup{(i)} fails then for every choice of data the image on
+$W_f$ is primitive for the given polarization, or zero if $D<w$.
+The generality of $f$ is relative to the data.
+\end{thm}
+
+\begin{cor}[Lines]\label{c:line}
+Take $q=1$, write $g=g_1$ and $v=c_2(S_2^*)$ on $F_1$.
+For $D=w$, the class $\rho_*[W_f]$ has the form
+\[
+                  \beta g^c+vR(g,v).
+\]
+The coefficient $\beta$ is intrinsic. It can be negative for some
+flag data if and only if
+\begin{equation}\label{eq:plane}
+             2(n-1)\ \ge\ \sum_i\left(\binom{d_i+2}{2}-1\right).
+\end{equation}
+\end{cor}
+
+\noindent
+Here and below the pushforward of a cycle losing dimension is zero.
+For a quintic in $\PP^{10}$ the two sides of \eqref{eq:plane}
+are $18$ and $20$. For a $(2,4)$ in the same space they are
+$18$ and $19$. In both cases the negative class sought in
+\cite[Lemma 2.10]{Voisin} cannot be produced by these incidence
+conditions, including arbitrary positive sums. In $\PP^{11}$
+both tests succeed. The criterion concerns this particular way
+of obtaining an effective class. Arbitrary subvarieties of $F_1$
+and arbitrary supports in $X$ are outside the obstruction.
+
+\subsection*{Relation to coniveau and earlier work}
+The geometric filtration $N^jH^m(X)$ consists of classes supported
+in codimension at least $j$. Grothendieck's formulation asks for
+equality with the largest rational sub-Hodge structure of types
+$(a,b)$ with $a,b\ge j$. The sign argument of
+\cite[Theorem 3.1]{Voisin} gives a direct implication here.
+If \textup{(ii)} holds, take a smooth very ample divisor $T$
+in $W_f$. The kernel of restriction of $\rho^*U_q$ to $T$ is a
+sub-Hodge structure up to twist. Any nonzero class of pure type
+in that kernel would have primitive image on $W_f$, by the
+self-intersection formula, contradicting the strict sign. Thus
+the restriction is injective. Duality gives surjectivity onto $V$
+after primitive projection from $H^{w-2}(T)$ by the universal
+$q$-plane. Its image is supported in dimension at most
+$w-1+q=m-q-1$. The ambient correction, if present, is a multiple
+of $h^{m/2}$ and has sufficient support as well. Hence
+\[
+                 V\subset N^{q+1}H^m(X).
+\]
+This proves the desired equality at that step for these $X$.
+The positive range is already covered by Shimada's cylinder
+theorem \cite[Theorem 7.2]{Shimada}. Our contribution is the
+converse obstruction for flags and its Schubert interpretation.
+The argument also explains why allowing flags of unbounded length
+as $n$ varies, or parameters with their own cohomology, cannot
+improve the range. No algebraicity of an inverse Lefschetz operator
+is used.
+
+\section{A vanishing lemma for affine systems}\label{s:low}
+We give the argument with several equations since it makes both
+the cutoff and the role of a single varying equation transparent.
+Let $Y$ be smooth irreducible projective of dimension $m+l$.
+Let $J$ be a vector space of sections of a vector bundle $\cE$ of
+rank $l$ on $Y$, with smooth general zero scheme $X_f$ of
+dimension $m$. Assume the primitive space $V_f$ is a nondegenerate
+local subsystem of $H^m(X_f)$ perpendicular to the image of
+$H^m(Y)$. In our applications $J$ may map to the sections with a
+kernel. Let $B$ be smooth projective of pure dimension $b$. Suppose
+$\cA\subset B\times J$ is a closed affine subbundle, a torsor for
+a rank $k$ vector subbundle $K_0\subset B\times J$ given locally by
+translation. Write $W_f=\{b'\in B:(b',f)\in\cA\}$ and
+\[
+ R_i=\{(y,b')\in Y\times B:
+      \rk(K_{0,b'}\to\cE_y)=i\}.
+\]
+Over a dense open of $J$ where all families in question are smooth
+projective let $\pi$ denote the topological fundamental group based
+at $f$.
+
+\begin{lem}\label{l:low}
+Fix $u$ with $0\le 2u\le m$. If
+\begin{equation}\label{eq:bound}
+                  \dim R_i\le b+u+i\qquad(0\le i<l),
+\end{equation}
+then
+\[
+ \Hom_\pi(V_f,H^j(W_f))=0 \qquad(j<m-2u).
+\]
+In degree $m-2u$ such maps are generated, after projection, by
+fundamental classes of the components of the rank-drop locus on
+$X_f\times W_f$ of codimension $m-u$. The image of every such map
+is primitive for every relative polarization if
+$\dim W_f\ge m-2u$, and zero otherwise.
+\end{lem}
+
+\begin{proof}
+We may treat the components of $B$ separately, omitting empty
+general fibers. Put $D=b+k-\dim J$. Consider the universal product
+\[
+ \mathcal P=\{(y,b',f):(b',f)\in\cA,\ f(y)=0\}.
+\]
+Over the open $O$ of full rank in $Y\times B$ it is an affine
+bundle, by local solution of a surjective linear system. The
+complement of $O$ has codimension at least $m-u+1$. Over $R_i$
+the fibers are empty or affine spaces of dimension $k-i$, so
+\[
+ \dim(\mathcal P|_{R_i})\le b+k+u,\qquad
+ \dim((X_f\times W_f)|_{R_i})\le D+u
+\]
+for general $f$ when $i<l$. In particular the bad locus on the
+fiber has codimension at least $m-u$.
+
+Let $j\le m-2u$ be nonnegative and let $a=m+j$.
+A monodromy map gives an invariant tensor in
+$V_f\otimes H^j(W_f)$ via the pairing, hence a class of degree
+$a$ on the fiber of $\mathcal P$. By global invariant cycles
+\cite[Corollary 4.1.2]{DelII} this class comes from a smooth
+projective compactification of the smooth family. More precisely,
+one can take the closure of $\mathcal P$ over a projective
+compactification of $J$ and resolve leaving unchanged both the
+family over the smooth parameters and the affine bundle over $O$.
+Any components disjoint from the general fibers can be treated
+separately. This permits restriction of the global class to the
+entire affine bundle. It comes there from $H^a(O)$, hence from
+$H^a(Y\times B)$ since $a\le2(m-u)$. Here we used vanishing of
+cohomology with supports in degrees below twice the codimension,
+by smooth stratification and purity.
+
+Subtract this ambient class on $X_f\times W_f$. It has zero
+$V_f$-projection. The difference is supported on the bad locus,
+giving zero for $a<2(m-u)$ and only the indicated fundamental
+classes at equality, by the same purity argument. This proves
+the first two assertions.
+
+Put $t=m-2u$. When $D<t\le 2D$, compose the map with the
+inverse of $L^{t-D}:H^{2D-t}(W_f)\to H^t(W_f)$.
+The result vanishes in the lower degree. The case $t>2D$ is
+immediate. When $D\ge t\ge2$, cup the map with $L^{D-t+1}$
+and then apply the inverse of the isomorphism
+\[
+ L^{D-t+2}:H^{t-2}(W_f)\xrightarrow{\sim} H^{2D-t+2}(W_f).
+\]
+This again gives zero, precisely the required primitivity.
+These inverses exist as maps of local systems by hard Lefschetz.
+Degrees zero and one are automatically primitive.
+\end{proof}
+
+\begin{cor}\label{c:plane}
+For general $f$ and $2u\le m$, $U_u$ is zero when
+$\delta_u<m-2u$ and has primitive image with respect to $g_u$
+otherwise.
+\end{cor}
+\begin{proof}
+Use $Y=A$, $l=r$, $J=H$ and the system of tuples vanishing on
+the universal $u$-plane over $\Gr(u+1,E)$. The rank is $r$ off
+that plane and zero on it. The cylinder comes from a relative
+correspondence, so is monodromy equivariant.
+\end{proof}
+
+\begin{prop}\label{p:sharp}
+If $u\ge1$, $m>2u$ and $c\ge 2u-2$, then
+$\delta_u\ge m-2u$ implies that $U_u$ is injective.
+\end{prop}
+\begin{proof}
+This is the dual of the special case $\mathbf d'=\mathbf d$ of
+\cite[Theorem 7.2]{Shimada}, for the list $\mathbf d=(d_i)$
+in increasing order. To check the indices, replace each $d_i$
+by the list $2,\ldots,d_i$, obtaining the list $\mathbf d!$ of
+length $s-r$. For $(u-1)$-planes in $\PP^{n-r}$, the two entries
+of the minimum $\delta_-$ in that theorem become
+\[
+ u(n-r-u+1)-\sum_i\sum_{j=2}^{d_i}
+                       \binom{j+u-1}{u-1}
+       =\delta_u-(m-2u),\qquad c-2u+2.
+\]
+Both are nonnegative. The condition $s\le n$ holds, the complementary
+list is empty and $m>2u$. The homological cylinder contains the
+vanishing homology, dual under the pairing to the primitive part.
+For $u=1$ this is also the classical line case
+\cite{Shim90}. The zero-plane dimension test in this specialization
+simply asks for a nonempty complete intersection.
+\end{proof}
+
+\section{The flag dichotomy}
+We now prove Theorem~\ref{t:flag}. The diagonal torus separates
+monomials including their degrees. Repeated degrees have a
+multiplicity space on which the torus acts trivially after
+factoring out the monomial character.
+
+\begin{lem}\label{l:dichotomy}
+Either all tuples in $K$ vanish on $\Lambda'$ at every flag, or
+there is a fixed nonzero vector $v_0$ in a multiplicity space of
+some degree $d$ for which
+\[
+              \Sym^d(\Ann S_{q+1})\otimes v_0\subset K
+                         \quad\text{at every flag}.
+\]
+\end{lem}
+\begin{proof}
+At the standard flag spanned by the first basis vectors, $K$ is
+stable under upper triangular matrices. If restriction to $\Lambda'$
+is nonzero, the torus decomposition gives a monomial in
+$x_1,\ldots,x_{q+2}$ times a fixed $v_0\ne0$ in $K$.
+In the dual action we can add arbitrary multiples of $x_{q+2}$
+to the earlier variables. Extract the coefficient of
+$x_{q+2}^d$ by the torus. We obtain $x_{q+2}^d\otimes v_0$.
+Adding later variables to $x_{q+2}$ and taking the span now gives
+the asserted symmetric power by polarization. Equivariance carries
+this to every flag with the same $v_0$.
+\end{proof}
+
+\begin{lem}\label{l:vary}
+In the second case of Lemma~\ref{l:dichotomy}, the image of
+$\rho^*U_q$ is primitive in degree $w$ if $D\ge w$, and zero if
+$D<w$.
+\end{lem}
+\begin{proof}
+Change basis among the equations of degree $d$ to take $v_0$ as
+the first direction. Write $f=(f_1,f')$ and project $K$ to
+the remaining space $H'$. The projection has constant rank by
+equivariance, so has image a subbundle $K'$ and kernel $K_0$.
+Fix general $f'$. Its zero set $Y$ is smooth of dimension $m+1$,
+and
+\[
+ B'=\{b\in B:f'\in K'_{\tau(b)}\}
+\]
+is smooth projective of the expected dimension or empty. On $B'$
+the possible $f_1$ form a closed affine subbundle with direction
+$K_0$. The common zero set of this direction on $Y$ is precisely
+$\Lambda$, set theoretically. Indeed every lift in the direction
+vanishes on $\Lambda$, the plane is on $Y$, and the $d$th powers
+of all forms vanishing on $\Lambda$ belong to the direction.
+Apply Lemma~\ref{l:low} on $Y$ with $l=1$ and $u=q$.
+Weak Lefschetz gives that $H^m(Y)$ comes from $\PP^n$.
+The restricted cylinder is equivariant on this slice. The dimension
+of its target variety is still $D$, by rank additivity. Thus the
+assertion holds on a general slice, and hence for the original
+smooth family, since the cup maps expressing it are flat on a
+connected dense open. This includes $r=1$, with $Y=A$ and $B'=B$.
+\end{proof}
+
+In the first case, $\rho$ factors through the incidence
+\[
+ P_X=\{(\Lambda,\Lambda'):\Lambda\subset\Lambda'\subset X\}
+            \xrightarrow{\pi} F_\lambda,
+ \qquad \sigma:P_X\longrightarrow F_q
+\]
+of such consecutive planes. This is the dual projective bundle of
+$S_{\lambda+1}$ over $F_\lambda$. Write $\xi$ for its relative
+hyperplane class, using lines in the dual. Then
+\begin{equation}\label{eq:pull}
+ \sigma^* U_q(\alpha)=\xi\,\pi^* U_\lambda(\alpha),
+ \qquad \sigma^*g_q=\xi+\pi^*g_\lambda .
+\end{equation}
+Indeed on the universal $\lambda$-plane over $P_X$ the marked
+hyperplane has divisor class $e^*h+\xi$, and $h\alpha=0$.
+The second identity follows from the determinant sequence of the
+flag. If $\delta_\lambda<m-2\lambda$, Corollary~\ref{c:plane}
+now gives zero. Together with Lemma~\ref{l:vary} and
+Hodge--Riemann this proves \textup{(iii)} implies \textup{(i)}.
+
+Conversely take $K$ to impose vanishing on $\Lambda'$.
+Write $k=\delta_\lambda-(m-2\lambda)\ge0$. On the partial flag
+impose general Pl\"ucker hyperplanes representing
+\[
+                   g_\lambda^k g_q^{q-1}.
+\]
+They cut the incidence to dimension
+$\delta_\lambda+\lambda-k-(q-1)=w$. The corresponding ambient
+partial flag section is smooth irreducible by Bertini. First cut
+the Grassmannian of $\lambda$-planes, then the projective bundle
+by $q-1$ members of the second system. At each of the latter
+steps the system maps even a general fiber onto a space of
+dimension at least two, since on a fiber it is the linear
+embedding of the dual projective space. The Grassmannian section
+has dimension at least $m-2\lambda>0$.
+Complete the flags over the generic point, by choosing bases
+of the successive subquotients, and take $B$ to be a smooth
+projective resolution of the graph closure. This has degree one
+over the partial flag section. The pushforward of the cut cycle on
+$W_f$ is the corresponding cut cycle on $P_X$, by the projection
+formula for the zero scheme of the bundle of equations restricted
+to $\Lambda'$. All choices can precede general $f$.
+Using \eqref{eq:pull} and integrating on the $\PP^\lambda$ fibers,
+we obtain
+\begin{align*}
+ \int_{W_f}\rho^*U_q(\alpha)\smile\overline{\rho^*U_q(\alpha)}
+ &=\int_{P_X}\xi^2(\xi+\pi^*g_\lambda)^{q-1}\pi^*
+           \bigl(g_\lambda^k U_\lambda(\alpha)
+                       \smile\overline{U_\lambda(\alpha)}\bigr)\\
+ &=\int_{F_\lambda}g_\lambda^k U_\lambda(\alpha)
+                        \smile\overline{U_\lambda(\alpha)} .
+\end{align*}
+The exponent $2+q-1$ equals $\lambda$. The second integral
+is strictly positive with the Hodge--Riemann sign for $w-2$ by
+Corollary~\ref{c:plane} and Proposition~\ref{p:sharp}. That sign is
+opposite to the one for $w$. This proves \textup{(ii)}, and
+\textup{(iii)} follows. \hfill$\square$
+
+\section{The line coefficient}
+We give the intersection-theoretic details. On $G=\Gr(q+1,E)$ let
+$\mathcal T\subset H\otimes\cO_G$ be the bundle of tuples vanishing
+on the marked plane. Denote the map from $\cF$ to $G$ by $\gamma$
+and the composite on $B$ by $\gamma_B$. Set
+\[
+                     Q=\gamma^*\mathcal T/K.
+\]
+In the Chow group of $F_q$ one has
+\begin{equation}\label{eq:push}
+        \rho_*[W_f]
+     = \left.(\gamma_B)_*\bigl(c_{\rm top}(\tau^*Q)\cap[B]\bigr)
+                                                     \right|_{F_q}.
+\end{equation}
+Indeed the universal $F_q$ is the total space of $\mathcal T$.
+Over $B$ the inclusion of the total space of $\tau^*K$ into that
+of $\gamma_B^*\mathcal T$ is the regular zero scheme of the
+tautological section of the pullback of $\tau^*Q$. Push forward
+along the base change of $\gamma_B$ and use flat base change.
+Then pass to a general fiber over $H$ by refined Gysin, which
+commutes with proper pushforward. This proves \eqref{eq:push}
+on $F_q$, without an injectivity assumption on pushforward from it.
+
+Now $q=1$, so $\delta_1=w+c$. For $D=w$ the class on $G$
+in \eqref{eq:push} has codimension $c$. It is a polynomial in
+$g=c_1(S_2^*)$ and $v=c_2(S_2^*)$. Since $c\le n-2$, this degree
+is below the first relations. On $I_1=\PP(S_2)$ let $a=e^*h$
+and write $\eta=U_1(\alpha)$. The projective bundle formula and
+$a^2-ga+v=0$, with classes on the base understood as pulled back,
+give
+\begin{equation}\label{eq:line}
+             e^*\alpha=(a-g)\eta,\qquad v\eta=0.
+\end{equation}
+Indeed the coefficient of $a$ is $\eta$, and multiplying by $a$
+gives zero, determining the constant term and the relation.
+Consequently
+\[
+ \int_{W_f}\rho^*\eta\smile\overline{\rho^*\eta}
+                 =\beta\int_{F_1}g^c\eta\smile\overline\eta .
+\]
+For a nonzero class of pure type the integral on the right after
+removing $\beta$ is nonzero by Proposition~\ref{p:sharp} and
+Corollary~\ref{c:plane}. This proves uniqueness even after
+restriction to $F_1$. Its sign after the normalization in
+\eqref{eq:form} is positive. Theorem~\ref{t:flag} gives
+Corollary~\ref{c:line} since
+$\delta_2-(m-4)=2(n-1)-\sum_i(\binom{d_i+2}{2}-1)$.
+
+\section{A sharp Schubert inequality}\label{s:schubert}
+Use one-based indices on the flag and write
+$X_i=c_1((S_i/S_{i-1})^*)$. For each degree $d_\nu$, order
+the monomials in $n+1$ variables by moving any index to the left,
+i.e.\ replacing $x_j$ by $x_i$ for $i<j$. Remove the monomials
+supported on $x_1,x_2$ and let $J_\nu$ be any lower ideal in
+the resulting poset. Define
+\[
+ P_J=\prod_{\nu=1}^r\prod_{x^e\in J_\nu}
+                            (e_1X_1+\cdots+e_{n+1}X_{n+1}),
+ \qquad \Theta_J=P_J\,\gamma^*\sigma_{n-1,n-1-c}.
+\]
+Here $\sigma$ denotes the usual partition class on $\Gr(2,E)$.
+It is represented by the lines through a fixed point in a fixed
+$\PP^{c+1}$ containing the point, and is dual to $\sigma_c$.
+The products are in the integral Chow ring of $\cF$.
+
+\begin{thm}\label{t:positive}
+Under \eqref{eq:range} for $q=1$, every $\Theta_J$ has only
+nonnegative Schubert coefficients if and only if
+\[
+                2(n-1)<\sum_i\left(\binom{d_i+2}{2}-1\right).
+\]
+When this fails, a counterexample is obtained by taking in each
+degree all monomials in $x_1,x_2,x_3$ involving $x_3$.
+\end{thm}
+
+\begin{proof}
+Force the coefficients on the line and on the extra ideals $J_\nu$
+to vanish at the standard flag. The allowed monomials form an upper
+set, stable under upper triangular matrices in their dual action.
+This gives an equivariant $K$. The quotient $Q$ admits a filtration
+whose character lines have first Chern classes the indicated
+linear factors, by ordering the monomials compatibly with the
+triangular action. Hence $P_J=c_{\rm top}(Q)$.
+
+To test a coefficient take $B$ a resolution of a dual Schubert
+cycle, of dimension $2(n-1)-c+\sum_\nu |J_\nu|$. The incidence
+has expected dimension $w$ since $\rk(H/\mathcal T)=s+r$.
+The pairing $\int_B\tau^*\Theta_J$ equals $\beta$ by
+\eqref{eq:push}. Indeed on the representative $\PP^c$ of the
+dual class one has $v=0$ and $g$ the hyperplane class. Thus
+Corollary~\ref{c:line} proves the inequality, including zero
+products in excessive degree.
+
+If the numerical inequality fails, use the construction of
+Theorem~\ref{t:flag} imposing vanishing on the plane. Its $K$ is
+exactly that of the indicated ideals. We have an effective cycle
+$\tau_*[B]$ with strictly negative pairing. Its Schubert
+coefficients are nonnegative because they are intersections with
+general translates of dual Schubert varieties on a homogeneous
+space. By Schubert duality some coefficient of $\Theta_J$ is
+negative.
+\end{proof}
+
+\begin{rem}
+For repeated degrees the same product description also covers
+non-coordinate multiplicity subspaces. At a fixed degree, let
+$h_e$ be the codimension of the allowed monomial coefficient
+space in the multiplicity space. Moving right enlarges the allowed
+space by triangular stability. The quotient thus contributes the
+ideals $\{e:h_e\ge i\}$ for successive $i$, with the same factors.
+\end{rem}
+
+\section{Independent coefficient checks}
+For the plane construction the pure coefficient also has a short
+formula. This is the computation of \cite[Proposition 2.11]{Voisin}
+with all multidegrees retained and the extra Pl\"ucker cuts made
+explicit. Put
+\[
+ t=\sum_i d_i(d_i+1)/2,\quad k=n-2+c-t,\qquad
+ C(x)=(1+x)^k\prod_i\prod_{j=1}^{d_i}\prod_{a=0}^{d_i-j}(j+ax)
+                         \quad(k\ge0).
+\]
+For the incidence of lines in planes, cut by $k$ plane Pl\"ucker
+hyperplanes, the result is
+\begin{equation}\label{eq:diff}
+                \beta=[x^c]C(x)-[x^{c-1}]C(x)<0 .
+\end{equation}
+Indeed let $z=c_1((S_3/S_2)^*)$. The plane conditions off the
+line give the factors $jz+ag$ after imposing $v=0$. The cuts give
+$(z+g)^k$. The resulting polynomial is $z^{n-2+c}C(g/z)$.
+The projective bundle pushforward of $z^{n-2+i}$ is the $i$th
+Segre class of $E/S_2$, thus $1,-g,0,\ldots$ modulo $v$.
+This yields \eqref{eq:diff}. The factors with $a=0$ are constant.
+The others pair under interchange of $a,j$, so the coefficients
+are symmetric in degree $k+t-s=2c-2$. They are strictly log
+concave in the interior by Newton's inequalities, since all
+roots are negative real and the coefficients are positive.
+This proves the strict sign directly.
+
+The companion \texttt{check\_flags.py} uses arbitrary precision
+integer arithmetic. In zero-based indexing the starting permutation
+for $\gamma^*\sigma_{n-1,n-1-c}$ has first entries $n-1-c,n$
+and increasing tail. Monk's formula \cite{Monk} multiplies a class indexed by
+$w'$ by $\sum e_iX_i$ by adding $e_i-e_j$ copies of the class
+of $w'(i\,j)$ for each $i<j$ increasing length by one.
+The code enumerates ideals by adjoining a monomial after its
+immediate predecessors, pruning at zero or above the dimension
+bound. The table gives the counts of nonzero products with the
+monomial ideals restricted to the first $v_0$ variables, in
+$\PP^{10}$. All their Schubert coefficients were nonnegative.
+\[
+ \begin{array}{c|rrr}
+   \mathbf d\ \backslash\ v_0&3&4&5\\ \hline
+    (5)&30&793&11\,057\\
+    (2,4)&61&1\,942&30\,908
+ \end{array}
+\]
+For the plane ideals in $\PP^{11}$ the Schubert expansion has a
+single nonzero coefficient in each of these two examples,
+respectively $-4\,620\,960$ and $-14\,112$. These agree with
+\eqref{eq:diff} for $k=0,1$ respectively. The script also checks
+$15\,440$ instances of the factorial dimension identity and $316$
+strict signs. These finite checks do not enter the proof.
+
+\begin{thebibliography}{9}
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollary 4.1.2}.
+\bibitem{Monk} D. Monk, \emph{The geometry of flag manifolds},
+Proc. London Math. Soc. (3) 9 (1959), 253--286.
+\bibitem{Shim90} I. Shimada, \emph{On the cylinder homomorphisms of
+Fano complete intersections}. \doilink{10.2969/jmsj/04240719}.
+\bibitem{Shimada} I. Shimada,
+\emph{Vanishing cycles, the generalized Hodge conjecture and
+Gr\"obner bases}, Theorem 7.2. \arx{math/0311180}.
+\doilink{10.4064/bc65-0-15}.
+\bibitem{Voisin} C. Voisin, \emph{Coniveau 2 complete intersections
+and effective cones}. \arx{0809.0870}.
+\doilink{10.1007/s00039-009-0036-0}.
+\end{thebibliography}
+\end{document}
