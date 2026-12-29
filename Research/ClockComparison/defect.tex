@@ -1,0 +1,565 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Conservation of the limiting Bel-Robinson tensor},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Conservation of the limiting\\[3pt] Bel--Robinson tensor\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Supercritical curvature at every spacelike exit, down to $q>2$\par}
+\bigskip
+
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\del}{\partial}
+\newcommand{\CC}{\mathcal C}
+\noindent
+This sharpens the conclusion of \cite{C}. We work with the
+positive norm of coordinate components, with all curvature
+indices lowered or one raised. There are no equations on the
+other side of an extension.
+
+\begin{thm}\label{main}
+Let a smooth maximal globally hyperbolic vacuum development
+in dimension four have a continuous Lorentzian extension.
+In a smooth chart centered at a missing point with metric
+$\eta$ there and $\partial_t$ future, suppose for some $c>1$
+\[
+ \CC_c=\{0<-t<r_0,\quad |y|<c(-t)\}
+\]
+lies in the development. For every $1<b<c$, $q>2$, the numbers
+\begin{equation}\label{scale}
+ r^{2-4/q}\|\Rm\|_{L^q\{r/2<-t<r,\quad |y|<b(-t)\}}
+\end{equation}
+are unbounded along dyadic scales tending to zero.
+In particular this applies at a spacelike tangent of a
+first-exit graph.
+\end{thm}
+
+We use \cite{Ch} for changes of coordinates and maximal
+hypersurfaces, and \cite{Reg} for the local consequences
+of the Klainerman--Rodnianski--Szeftel theorem. The critical
+problem is to pass conservation of quadratic curvature to
+a flat limit. The connection in improved coordinates need
+not have enough integrability to pass the trilinear term
+directly by H\"older. We pass the equations in a different
+frame, then remove the limiting frame.
+
+\section{A flat conservation law}
+
+Consider metrics $g_j$ in the improved coordinates of
+\cite[Theorem 1]{Ch}, on a fixed open region of flat
+coordinate space, so for some $2<s<4$,
+\[
+ g_j\to\eta\quad\text{in }C^0_{\rm loc}\cap W^{1,a}_{\rm loc},
+ \quad 4<a<4s/(4-s),\qquad
+ \|g_j\|_{W^{2,s}_{\rm loc}}\le C_{\rm loc}.
+\]
+They are vacuum. Write $Q_j$ for their Bel--Robinson tensors.
+After taking subsequences let $Q_j\rightharpoonup Q$ weakly
+in $L^{s/2}_{\rm loc}$. This uses the curvature bound in
+$L^s_{\rm loc}$.
+
+\begin{lem}\label{conserve}
+In these hypotheses
+\begin{equation}\label{cons}
+ \del^\alpha Q_{\alpha\beta\gamma\delta}=0
+ \quad\text{in distributions, raising with }\eta .
+\end{equation}
+\end{lem}
+
+We give the local proof. In writing $o(1)$ we take the
+sequence index large after a small fixed choice of patch
+scale. Every point has a smaller neighbourhood on which
+we will prove \eqref{cons}, passing to further subsequences
+as necessary without changing $Q$.
+
+\subsection{An adapted frame over a fixed box}
+
+Take the point as the origin and shrink a fixed cylinder
+about it by a factor $\sigma$, rescaling back to unit order.
+The $L^2$ spacetime curvature in the new cylinder is at
+most $C\sigma^{2-4/s}$. We may use spatial radius $4$,
+and any fixed time interval needed below. By \cite[Sections
+3--4]{Ch}, in a time band just below zero there is a maximal
+graph $t=f_j(y)$ with $f_j$ differing in $C^1$ by $o(1)$
+from a constant in $[-2d,-d]$, where $d$ is a fixed
+small positive number, say $1/100$. On a spatial ball
+of radius $2$ the data have $H^2\times H^1$ error
+$\le C_d\sigma^{2-4/s}+o(1)$ from Euclidean data, in
+coordinates differing from $y$ by $o(1)$ in $C^1$.
+Use \cite[Theorem 1]{Reg} with time $1$, making $\sigma$
+small. Choose its small bound $\eps$ as small as needed.
+We denote the latter spacetime and frame by the auxiliary
+development and $e_\alpha$, with maximal time $\tau$.
+
+We justify that the two descriptions overlap in a fixed
+box. In the original cylinder use the domain of dependence
+of the open graph ball, in a sufficiently short time slab
+with spacelike time boundaries. One can first work in a
+slightly larger globally hyperbolic local region with the
+graph as part of a Cauchy surface. Explicitly extend the
+metric outside the larger cylinder by a cutoff to Minkowski
+keeping the uniform cone bounds and extend the graph with
+small slope as a full Cauchy graph. Take the open domain of
+the data ball in this local construction and restrict time
+by the graph height difference. A short fixed slab is
+vacuum on that domain by the speed bound. Both developments
+of the ball embed in its maximal development by uniqueness.
+On the component of overlap from the graph the identifications
+are isometries.
+
+Here is a continuation argument avoiding any assumption
+about the relative coordinate tilt. In the original box use
+$u=t-f_j(y)$ and the truncated cone
+\[
+ 0\le u\le 4d,\qquad |y|\le1-2u.
+\]
+It belongs to the local development by the speed bound.
+Continue the overlap from the base, bootstrapping that
+the frame components of $e_\alpha$ in the original
+coordinates have Euclidean norm at most $4$ per vector.
+At the base $T=e_0$ is $o(1)$ from $\partial_t$ and the
+spatial vectors are close to a spatial rotation. Under
+the bootstrap, $\del\tau=-g_j(T,\cdot)/n$ where $n=1+O(\eps)$.
+Along any fixed spatial vertical $\tau$ increases by at
+most $5u$. The spatial speed in auxiliary coordinates is
+less than $1.1$ per unit $\tau$. Starting at $|y|\le1$
+with auxiliary initial coordinates within $O(\eps)+o(1)$,
+these paths stay in $0\le\tau\le 1/5$, $|x|\le 1.3$.
+This is compactly inside the auxiliary domain of the open
+ball apart from the common initial slice, by the same speed
+bound applied to the past. Thus on reaching a limiting
+height of the overlap each limiting point still has a
+common neighbourhood in the maximal development of the
+ball. More explicitly, take the two compact sets in their
+respective developments and their images there. Any
+sequence of corresponding points has subsequential limits
+on both sides; these agree by Hausdorffness and give the
+identification on a neighbourhood. This argument uses no
+uniform spacetime chart beyond the two regions just specified.
+
+It remains to improve the frame bound. With $4<a'<\min(a,6)$
+on the overlap under consideration,
+\[
+ |\del e_\alpha|\le C (|\Gamma(g_j)|+|A|),\qquad
+ \|\del e_\alpha\|_{a'}\le o(1)+C\eps ,
+\]
+where $A$ comprises all the frame connection entries in
+\cite[Theorem 1]{Reg}. This follows by volume comparison
+and their $L^6$ bounds. On any partial truncated cone
+the distance along a vertical from the base value is at
+most $C(o(1)+\eps)$ by Morrey, with constants independent
+of the current height. Indeed for a point at height $u$
+use the cone just below it with radius $u-v$ at height $v$.
+It fits, contains its vertical projection at the base,
+and is uniformly Lipschitz after scaling, since in $(u,y)$
+these are straight cones with a uniformly bi-Lipschitz
+change back. The additional scaling factor is
+$u^{1-4/a'}$. This improves the bootstrap and proves
+the required overlap. We have, on a fixed smaller
+neighbourhood of the origin, a family of frames bounded
+in $W^{1,a'}$, tending along a subsequence uniformly to a
+continuous orthonormal frame $E$ for $\eta$.
+
+\subsection{The frame equations in the limit}
+
+Use subscript $j$ as needed on the auxiliary quantities.
+By \cite[(3)]{Reg} (the estimate on frame derivatives of $A$)
+and bounded changes of frame, the $A_{j,\alpha}$ are locally
+bounded in $W^{1,2}$ in the original box. Passing to a
+subsequence they converge in measure to $A_\alpha$; by
+the connection equation these are the flat-metric
+connection coefficients of $E$, since $\Gamma(g_j)\to0$
+in $L^a$. Write
+\[
+ J_j^\mu=Q_j{}^\mu{}_{\beta\gamma\delta}
+              e_{j,b}^\beta e_{j,c}^\gamma e_{j,d}^\delta
+\]
+for one choice of the last three slots. Its divergence is
+a sum of terms, one per differentiated slot, of the form
+\begin{equation}\label{prod}
+ \sum_{\alpha=0}^3 \eta^{\alpha\alpha}
+        (A_{j,\alpha})^p{}_b\, Q_j(e_{j,\alpha},e_{j,p},
+                                     e_{j,c},e_{j,d}),
+\end{equation}
+summed also over $p$, using the complete symmetry of
+$Q_j$. On a measurable subset $U$ in this fixed box the
+$L^1$ norm of each contracted expression is bounded by
+\begin{equation}\label{small}
+ C\|\Rm_j\|_{L^2(U)}\le C'|U|^{1/2-1/s}.
+\end{equation}
+Indeed apply \cite[Theorem 1]{Reg} on the auxiliary
+description, using bounded frame and volume comparisons.
+It matters that the first sum retains the spatial
+contraction. An $L^6$ bound on $A$ alone would not suffice.
+
+By uniform integrability the divergence terms have weak
+$L^1$ subsequential limits locally. These limits are given
+by \eqref{prod} with $E,A,Q$: on sets exhausting the box
+up to measure zero, Egorov gives uniform convergence of the
+coefficients and we have weak convergence of $Q_j$ in
+$L^{s/2}$. One may first restrict to where the limit
+coefficients are bounded as well. Thus the resulting
+equations are
+\begin{equation}\label{frameeq}
+ \del_\mu\{Q^\mu(E_b,E_c,E_d)\}
+ =Q^\mu(\del_\mu E_b,E_c,E_d)
+ + Q^\mu(E_b,\del_\mu E_c,E_d)
+ + Q^\mu(E_b,E_c,\del_\mu E_d)
+\end{equation}
+in distributions, using the metric volume densities
+$\sqrt{|\det g_j|}\to1$ on passing to the limit. The
+terms on the right are so far known to be integrable
+\emph{after contraction}. To change the frame in a
+distributional identity, we verify enough regularity for
+a product rule.
+
+\subsection{Regularity of the limiting frame}
+
+The auxiliary times $\tau_j$ converge, after restriction
+and subselection, in $C^1$ to a temporal function $\tau$.
+Indeed the lapses $n_j$ are bounded in local $W^{1,6}$ in
+the box. For the spatial gradient use (6.1) of \cite{KRS}.
+For $T_j(n_j)$ use the homogeneous spatial $L^6$ inequality
+on this function tending to zero at infinity with spatial
+gradient bounded in $L^2$ by the same equation. The
+coordinate control of \cite{Reg} also gives this Sobolev
+inequality. Use Morrey and
+$d\tau_j=-g_j(T_j,\cdot)/n_j$. In particular the limit
+has $d\tau=-\eta(E_0,\cdot)/n$. We may work on a smaller
+product box in coordinates $(\tau,y)$ and likewise
+$(\tau_j,y)$, with the two coordinate maps and their
+inverses converging in $C^1$. In these identifications
+$A_{j,\alpha}$ still converge in measure, or strongly in
+local $L^2$, by bounded Jacobians, strong convergence
+in the previous box and approximation of the limiting
+functions by continuous functions.
+
+The limit satisfies on compact subboxes
+\begin{align}
+ \|Q\|_{L^\infty_\tau L^1_y}&<\infty,\qquad
+ \|A_0\|_{L^2_\tau L^\infty_y}<\infty,\label{mixed}\\
+ \sup_\tau\|E\|_{W^{1,6}_y}&<\infty .
+ \label{spatial}
+\end{align}
+All suprema of measurable quantities are essential.
+The first assertion follows by the uniform slice
+$L^2$ bound for curvature, testing against continuous
+functions of $(\tau,y)$ and using the coordinate
+convergence and duality. For the second pass to a.e.\
+convergence and use lower semicontinuity first for the
+spatial essential supremum and then by Fatou. The
+$A_i$ for $i$ spatial are bounded in $L^\infty_\tau L^6_y$
+in the same way. This proves \eqref{spatial} by the
+connection equation with flat ambient metric. We use
+ambient components of $E$ as functions of $(\tau,y)$.
+
+Almost every limiting leaf is maximal in flat spacetime.
+In fact on the $j$-leaves the trace of the derivative
+of $e_{j,0}$ in the spatial frame vanishes, an algebraic
+equation in the $A_{j,i}$. It passes to the limit, where
+the spatial directions are tangent to the graphs of
+$\tau$. The graph function has spatial gradient given by
+the ratio of components of $E_0$ and belongs uniformly
+to $W^{2,6}_y$ by \eqref{spatial}. It therefore satisfies
+the flat maximal graph equation with uniformly spacelike
+gradient. Interior elliptic regularity gives uniform
+bounds of every fixed spatial order on smaller boxes.
+For example the coefficients are first uniformly
+$C^{0,1/2}$ by spatial Morrey and one uses the nondivergence
+equation and interior Schauder estimates, then differentiates.
+This also bounds spatial derivatives of $E_0$.
+
+For the spatial frames use the leaf Coulomb equations.
+In weak form these are tested by spatial derivatives
+of scalar functions and involve only the induced
+metric, volume and the tangential connection one-forms
+with fixed spatial frame indices. The tangential
+one-forms converge strongly in $L^2$ in the product
+box by the preceding convergence, the other coefficients
+uniformly. Integrating in time against arbitrary tests
+therefore gives the Coulomb equation on almost every
+limiting leaf. Choose a smooth orthonormal reference
+frame there by Gram--Schmidt on graph tangents, with
+uniform spatial derivative bounds. The change of frame
+is an orthogonal matrix $O$ bounded in spatial $W^{1,6}$.
+If $\omega$ is the reference connection, then
+\[
+ \Div_h(O^T dO+O^T\omega O)=0
+\]
+with all derivatives intrinsic to that slice. This gives
+$\Delta_h O=O_{\rm est}(1+|\del_y O|^2)$, where the
+right-hand notation denotes a bound in norm. The equation
+follows distributionally by the product rule, or by
+testing with products of $O$ and smooth tests using
+$W^{1,6}$ approximation. The right side is uniformly
+$L^3_y$, so interior $W^{2,3}$ gives first derivatives
+in every finite spatial moment. A second application
+bounds first derivatives uniformly. We have proved that
+spatial derivatives of all ambient frame components
+are locally uniformly bounded on the limiting leaves.
+For the remaining derivatives, the flat connection
+formula and \eqref{mixed} imply
+\begin{equation}\label{product}
+ \del_{(\tau,y)} E \in L^2_\tau L^\infty_y
+ \quad\text{locally},
+\end{equation}
+and likewise for the inverse frame. Here the coordinate
+vectors are bounded combinations of $E_\alpha$, and
+the spatial connection is bounded by the just established
+derivative bounds.
+
+We can now test \eqref{frameeq} with products of smooth
+tests and inverse frame coefficients. To verify this
+explicitly, mollify the continuous coefficients of the
+tests in $(\tau,y)$ on compact subboxes. This gives uniform
+convergence, with derivatives converging a.e.\ and bounded
+in $L^2_\tau L^\infty_y$ by \eqref{product}. Pull back
+by the $C^1$ coordinate map; compactly supported $C^1$
+tests are allowed by approximation. The derivative terms
+converge against $Q$: where $|Q|\le M$ use convergence in
+$L^1$, and on the complement use \eqref{mixed} and
+\[
+ \big\|\|Q\mathbf1_{\{|Q|>M\}}\|_{L^1_y}\big\|_{L^2_\tau}
+ \longrightarrow0.
+\]
+This follows by dominated convergence in $\tau$. The
+right sides in \eqref{frameeq} are integrable and the
+test values converge uniformly. Summing over the three
+frame indices gives cancellation of all derivative
+terms by the derivative of the inverse matrix, leaving
+\eqref{cons}. This proves Lemma~\ref{conserve}.
+
+\section{Elimination of a nonzero blow-up limit}
+
+Assume now for contradiction a bound in \eqref{scale}.
+Take any sequence of dyadic scales $r_j\to0$ and use
+$g(r_j\,\cdot)$ on the infinite cone
+\[
+ \mathcal K=\{t<0,\ |y|<b(-t)\}.
+\]
+Any compact subset is eventually present with a uniform
+$L^q$ curvature bound. Choose $2<s<\min(4,q)$.
+The metrics tend locally uniformly to $\eta$. Use
+\cite{Ch} on a countable exhaustion, taking subsequences
+on all compact sets. The improved charts tend uniformly
+to the original coordinates. Their mutual transitions
+tend to identity in $C^1$ on compact overlaps. Thus the
+local weak limits of $Q_j$ define a single tensor $Q$
+on $\mathcal K$. Indeed continuous compactly supported
+tests transform with uniformly converging coefficients
+and determinants. Lemma~\ref{conserve} gives flat
+distributional conservation everywhere in $\mathcal K$.
+
+The limiting tensor has the dominant property, by testing
+with flat strictly timelike vectors and nonnegative
+scalar tests, then using density and a.e.\ representatives.
+In particular
+\[
+ J^\mu=-Q^\mu{}_{000},\qquad
+ \del_\mu J^\mu=0,\quad J^0\ge|J^{\rm sp}|\ \text{a.e.}
+\]
+Here and below a constant time direction refers to the
+original limiting Minkowski coordinates. For $1<d<b$ set
+\[
+ F(t)=\int_{|y|<d(-t)} J^0(t,y)\dd y .
+\]
+It has a nonincreasing representative as $t$ increases.
+To see this, convolve the divergence-free positive current
+on compact time slabs with a spacetime mollifier. The
+outward lateral flux is nonnegative because $d>1$.
+Integrate and then use $L^1_{\rm loc}$ convergence and
+Fubini to pass to the limit on almost all slices. An
+exhaustion gives the assertion.
+
+\subsection{A uniform bound going into the past}
+
+For every dyadic $D=2^k$,
+\begin{equation}\label{past}
+ \int_{-D}^{-D/2} F(t)\dd t\le C
+\end{equation}
+with the same constant for all $k$. It is essential here
+to control the cost of coordinate improvements on very
+different scales. Use a slightly larger fixed normalized
+slab in the cone, and on it the sequence with scale $D r_j$.
+The original bounds there are uniform in $D$ for late
+indices. Apply \cite{Ch} on this normalized domain with
+the same exponents. The improved curvature is bounded
+in $L^s$ by a constant independent of $D$, since the
+original $L^q$ bound is uniform and the coordinate
+Jacobians and inverses tend to identity in all requested
+moments. For each fixed $D$, these normalized charts,
+rescaled back, have transitions tending to identity in
+$C^1$ with those above, by the last assertion of
+\cite[Theorem 1]{Ch}. Hence they give the same limit
+after the dilation. The covariant components of $Q$
+scale by $D^4$ in the normalized metric, exactly
+cancelling the four-volume rescaling. This proves
+\eqref{past}, either by approximation from inside
+the slightly larger slab or by weak convergence on
+the set itself.
+
+Nonnegativity, monotonicity and \eqref{past} give
+$F(t)\le 2C/D$ for almost every $t>-D/2$.
+Thus $F=0$. Let $d\uparrow b$ through a countable
+sequence. By positivity $Q_{0000}=0$ a.e.\ in the cone.
+In the improved charts on every fixed compact set,
+$Q_{j,0000}$ controls the squared norm of the whole
+curvature uniformly from below, since the metric
+converges uniformly to $\eta$ and the electric and
+magnetic tensors determine vacuum curvature. We conclude
+\begin{equation}\label{strong}
+ \|\Rm_j\|_{L^2_{\rm loc}}\longrightarrow0
+\end{equation}
+in those charts. No strong convergence of the initial
+data of the rescaled metrics was assumed.
+
+\section{The final cap}
+
+Choose $\delta>0$ small with $\delta<1/100$ and
+$(1+14\delta)/(1-5\delta)<d<b$. Work near $t=-1$ and
+in the ball $|y|<1+12\delta$, in improved coordinates.
+By \eqref{strong} and \cite[Sections 3--4]{Ch} we can
+choose a maximal graph with initial height parameter in
+$[-1-\delta/20,-1+\delta/20]$ and data on the closed
+ball $|z|\le1+8\delta$ satisfying
+\[
+ \|h-I_3\|_{H^2}+\|k\|_{H^1}=o(1).
+\]
+In the original rescaled coordinates the points of this
+cap have $|t+1|<\delta/10$ and $y=z+o(1)$ uniformly.
+The graph is spacelike and acausal in the improved chart
+by its $o(1)$ spatial slope there.
+
+For clarity the map from original to improved coordinates
+need not have bounded derivative. The original vertical
+$y=0$ nonetheless crosses this graph, since the coordinate
+map is uniformly close to identity, time orientation is
+preserved and the graph has the indicated height bounds.
+There is a common interior chart neighbourhood for these
+comparisons by \cite[Theorem 1]{Ch}. Use the fixed bottom
+interception argument of \cite[Section 3]{C}: no future
+causal segment from the caps can reach a fixed unscaled
+earlier cross-section of the slope-$d$ cone for arbitrarily
+late indices, by compactness of its causal past above a
+Cauchy surface and escape of the caps. Thus any causal
+segment between cap points stays in the cone by tracing
+from the future end. In original coordinates its rescaled
+time duration is at most $\delta/5$, so the speed bound
+keeps it in the improved chart around the graph, proving
+global acausality. For any point on the subsequent vertical
+below the missing point, its initial causal past on the
+cap lies in $|z|<1+\delta$: the past portions traced in
+the cone have speed at most $1+o(1)$ and time duration
+at most $1+\delta/10$. These conclusions only require
+$C^0$ proximity of the coordinate maps.
+
+Include the cap in a Cauchy surface by \cite{BS} and use
+local maximality as proved in \cite[Section 4]{C}. Apply
+\cite[Theorem 1]{Reg} to the cap, with time $2$. Initial
+coordinates are changed by $o(1)$ in $C^1$ in the auxiliary
+description, which has metric $\eta+o(1)$ uniformly.
+Consequently the region
+\[
+ 0\le\tau,\qquad |x|+(1+\delta/10)\tau\le1+4\delta
+\]
+is in the domain of the open cap, by tracing past causal
+segments at speeds at most $1+\delta/10$. It embeds
+along the cap in the original maximal development.
+The vertical after its crossing cannot reach the lateral
+equality, as a past radially outward segment at speed
+$1-\delta/10$ from there has initial radius greater than
+$1+2\delta$, contradicting the past footprint bound.
+It cannot cross back through the initial surface either.
+It would stay in a compact subset of the original
+development all the way to the missing point. This
+contradiction proves Theorem~\ref{main}.
+
+\paragraph{Limitations.}
+There is a strict loss above $2$ in the coframe estimates,
+the interior chart construction, the small patch selection
+and \eqref{small}. In particular the argument does not
+assert an $L^2$ endpoint. It does not derive any curvature
+upper bound from $C^0\cap W^{1,2}_{\rm loc}$, and it uses
+a cone strictly wider than the light cone for the last
+comparison. The flat conservation law itself needs no
+access to a singular point.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{KRS} S.~Klainerman, I.~Rodnianski and J.~Szeftel,
+\emph{The bounded $L^2$ curvature conjecture},
+\href{https://arxiv.org/abs/1204.1767v3}{arXiv:1204.1767v3}.
+\bibitem{BS} A.~N.~Bernal and M.~S\'anchez,
+\href{https://arxiv.org/abs/gr-qc/0512095}{arXiv:gr-qc/0512095}.
+\bibitem{C} Companion paper \emph{Curvature concentration
+at spacelike exits}, \texttt{cap.tex}.
+\bibitem{Ch} Companion paper \emph{Improving continuous
+Lorentz charts}, \texttt{charts.tex}.
+\bibitem{Reg} Companion paper \emph{Coordinates and fluxes at
+bounded $L^2$ curvature}, \texttt{regular.tex}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,464 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Coordinates and fluxes at bounded L2 curvature},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Coordinates and fluxes\\[3pt] at bounded $L^2$ curvature\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Two local consequences of the small-data theorem\par}
+\bigskip
+
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\Krs}{\mathrm{KRS}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\del}{\partial}
+\noindent
+We record the coordinate and current estimates used in the
+companion argument on continuous extensions. We rely on the
+bounded $L^2$ curvature theorem of Klainerman, Rodnianski and
+Szeftel (KRS) and, for the current estimate, on their
+\emph{proof}, in particular the scalar wave representation
+and the curvature flux estimate in the same gauge. The
+initial-data extension used here is Czimek's. Throughout
+we work with smooth data, with no uniform higher derivative
+bound required.
+
+\begin{thm}[A small ball]\label{small}
+Let smooth maximal vacuum data on a spatial ball of fixed
+radius $R$ in $\R^3$ satisfy
+\[
+ \|h-\delta\|_{H^2}+\|k\|_{H^1}\le\eps .
+\]
+For any fixed finite future time $L$, provided $\eps$ is small
+enough, there is a smooth vacuum development of extended data
+on $\R^3$ with maximal time $\tau$ up to $L$ and global spatial
+coordinates $x$ on the leaves. They can be chosen so that
+\begin{equation}\label{close}
+ \|\mathbf g-\eta\|_\infty\le C\eps,\qquad
+ \|x|_{\tau=0}-z\|_{C^1(B_R)}\le C\eps ,
+\end{equation}
+where $z$ are the given data coordinates.
+There is a KRS frame $e_\alpha$ with $e_0=T$ the future
+normal. With $A_\alpha$ its connection matrices in these
+directions, on this slab
+\begin{align}
+ \sup_\tau\left(\|\Rm\|_2+\sum_{\alpha=0}^3\|A_\alpha\|_6\right)
+ +\|A_0\|_{L^2_\tau L^\infty}&\le C\eps,\label{A}\\
+ \|\del_{\rm frame} A_\alpha\|_{L^2_{\rm loc}}&\le C_{\rm loc}.
+ \label{dA}
+\end{align}
+Here local norms can be restricted to any fixed finite
+spatial box, and $\del_{\rm frame}$ differentiates the
+component functions. The spatial frame is in Coulomb gauge
+on each slice: $\nabla^i(A_i)_{ab}=0$ for spatial $a,b$
+with $\nabla$ acting on the one-form index.
+
+Let $Q$ be the Bel--Robinson tensor. For arbitrary fixed frame
+indices $a,b,c$, and any fixed entry of the connection matrices,
+the following estimate holds on any measurable subset $U$:
+\begin{equation}\label{meas}
+ \int_U\left|\sum_{i=1}^3(A_i)_{\alpha\beta} Q_{iabc}\right|
+   \dd V_{\mathbf g}
+ \le C \eps^2\|\Rm\|_{L^2(U)} .
+\end{equation}
+The same bound holds with just the index $0$ in place of
+the sum. All curvature norms here are positive frame norms.
+Constants may depend on $R,L$. In particular \eqref{meas}
+is an absolute estimate on the \emph{contraction}, not
+on the sum of absolute values.
+\end{thm}
+
+\section{Inputs from the small-data theorem}
+
+Use \cite[Theorem 3.2]{CZ} to extend the maximal data to
+$\R^3$ with $H^2_{-1/2}\times H^1_{-3/2}$ error $O(\eps)$
+and higher regularity. Here and below fixed dilations change
+only the constants. In particular in the initial global
+coordinates,
+\begin{equation}\label{init}
+ \|h-\delta\|_\infty+\|h-\delta\|_6+
+ \|\del h\|_2+\|\del^2 h\|_2+\|k\|_{H^1}\le C\eps .
+\end{equation}
+This follows directly from the weights and Sobolev embedding.
+The lower volume radius, small curvature, $k$ and $\nabla k$
+hypotheses of \cite[Theorem 2.10]{KRS} hold, by Gauss,
+Codazzi, vacuum and \eqref{init}. Apply that theorem,
+including persistence of higher regularity, rescaling once by
+a fixed factor to get the desired slab. In the maximal time
+normalized by lapse $n\to1$ at infinity the bounds used are
+\begin{equation}\label{inputs}
+ \sup_\tau (\|\Rm\|_2+\|k\|_2+\|\nabla k\|_2
+  +\|n-1\|_\infty+\|\nabla n\|_2+\|\nabla n\|_\infty)
+ \le C\eps .
+\end{equation}
+Here norms on a slice use the induced metric. See
+\cite[(6.1)]{KRS} for the lapse, and the maximal foliation
+continuation argument in Section 5 there for existence on
+the time interval. Smooth AF data with no bound on their
+higher norms suffice.
+
+Use the frame from Sections 3--5 of \cite{KRS}, in particular
+(3.28) and the closed estimates (5.3)--(5.6), (5.21)--(5.22)
+and the spatial Sobolev inequalities of Section 6. They give
+\eqref{A} and spatial derivatives in \eqref{dA}; for the
+$L^6$ estimate of $A_0$ one may interpolate its $L^4$ and
+spatial derivative bounds using the slice inequalities.
+For the time derivative of $A_i$ one can also use the frame
+curvature equation with $A_0$ differentiated spatially,
+and the frame brackets quadratic in the connection when
+paired with $A$. For $\del_0 A_0$ use the $L^2_\tau L^{42/13}$
+bound in (5.6), (5.22), locally. These uses of the bounds
+are independent of the spatial coordinates constructed next.
+
+\section{Spatial harmonic coordinates on the full slab}
+
+We supply the coordinate argument since a bound on $k$ in
+$L^\infty_\tau H^1$ alone does not control its integral on
+individual normal curves. We use $\Delta_h x^a=0$ at each
+time. Write $h$ for the spatial metric in the moving
+coordinates. The intended coordinate class is that the
+Jacobian of $x$ relative to the initially given coordinates
+transported along the normals differs from $I$ in $L^6$.
+Additive translations are still available.
+
+\subsection{Existence and the continuation criterion}
+
+First consider any global coordinates with
+$\|h-\delta\|_\infty+\|\del h\|_2+\|\del h\|_6$ small.
+There is a harmonic coordinate correction $x=z+v$ with
+\[
+ \|\del^2 v\|_{2}+\|\del^2 v\|_{6}
+ +\|\del v\|_{6}+\|\del v\|_\infty
+ \le C(\|\del h\|_2+\|\del h\|_6).
+\]
+Solve with the inverse flat Laplacian on $L^2\cap L^6$
+modulo constants. The second derivatives are bounded in
+both norms, first derivatives in $L^6$ by the homogeneous
+Sobolev estimate, hence also in $L^\infty$. The perturbations
+$(h^{-1}-I)\del^2v$ and $h^{-1}h^{-1}\del h\,\del v$
+are absorbed by contraction. This also constructs a
+smoothly varying correction for smoothly varying inputs.
+It is a global diffeomorphism by the small derivative bound.
+If $\del^2 h\in L^2$, differentiating the elliptic system
+also bounds $\del^3 v$ in $L^2$ by
+$C(\|\del^2 h\|_2+\|\del h\|_{2\cap6}^2)$,
+where the intersection norm is the sum. Thus the initial
+harmonic metric has the bounds of \eqref{init}, and a
+translation fixes the spatial origin initially.
+
+Here are details ensuring continuation of these choices.
+For each \emph{individual} smooth solution the coordinates
+transported with zero shift are globally available, with
+uniform ellipticity on the time slab, spatial first
+metric derivatives in $L^2\cap L^6$, and second derivatives
+in $L^2$, continuously in time. For these qualitative facts
+one may use the smooth AF maximal development. Alternatively,
+the high-order estimates of \cite{KRS} and slice Sobolev
+give finite, possibly large, suprema of $k,\nabla k$ and
+finite $L^2$ norms through two spatial derivatives of $k$.
+For the latter use the maximal constraint and Codazzi
+div-curl system, commuting once with the spatial derivative
+and integrating by parts, with errors bounded by the
+spatial curvature times $k$ or $\nabla k$. Higher orders
+follow the same way. The lapse estimates \eqref{inputs}
+and $\|\nabla^2 n\|_2<\infty$ suffice. Integrate
+$\del_\tau h=-2nk$ in transported coordinates, first for
+ellipticity, then differentiated once and twice. At first
+order $\del k=\nabla k+O(\del h\,k)$, and at second order
+the extra terms are bounded by multiples of
+$|\del h||\nabla k|+(|\del^2h|+|\del h|^2)|k|$.
+Gronwall gives precisely the qualitative bounds above,
+using $L^4$ interpolation for $\del h$. No uniform estimate
+in these coordinates will be used.
+
+Construct harmonic coordinates for nearby times by this
+correction in the old harmonic coordinates transported for
+a short interval. The class is preserved by composition
+of the uniformly bi-Lipschitz maps involved for the
+individual solution. Two choices in the class with small
+metric error coincide up to translations: the transition
+has $L^2$ Hessian by the Christoffel transformation rule,
+and in harmonic coordinates it satisfies
+$h^{ij}\del_i\del_j F=0$. The flat $L^2$ Hessian estimate
+and smallness give $\del^2 F=0$, and the $L^6$ condition
+fixes the linear part. Thus the local constructions agree
+modulo translations. The choices continue whenever in
+harmonic coordinates
+\begin{equation}\label{boot}
+ \|h-\delta\|_\infty+\|\del h\|_2+\|\del^2 h\|_2
+\end{equation}
+stays sufficiently small.
+Indeed at a limiting time take coordinates normalized at
+one transported point. They are uniformly bi-Lipschitz in
+the transported variables by the two metric bounds. Their
+Hessians are bounded in $L^2\cap L^6$ there by the
+transformation rule. The $L^6$ norms of the Jacobian
+errors are bounded by their $L^2$ Hessians by the
+homogeneous Sobolev inequality. A subsequence and its
+inverse converge locally in $C^1$ and smoothly on compact
+subsets by scalar harmonic regularity with the fixed
+smooth background family. One gets inverse global
+diffeomorphisms at the limit, still in the class and
+with the same bounds by lower semicontinuity. The local
+construction about this limit agrees up to translations
+on the previous interval by uniqueness.
+
+\subsection{Uniform estimates}
+
+Bootstrap smallness of \eqref{boot}. In these coordinates
+the spatial Ricci equation gives, by Gauss and
+$\|\del h\|_6\le C\|\del^2 h\|_2$,
+\[
+ \|\del^2 h\|_2\le C(\|\Ric(h)\|_2+\|\del h\|_3\|\del h\|_6)
+ \le C\eps+C\|\del h\|_3\|\del^2 h\|_2 .
+\]
+We used $\|k\|_4^2\le C\eps^2$ by slice Sobolev.
+Absorb the last term. Put $b^a=nT(x^a)$, so the material
+derivative on scalar components is
+$\mathcal D=\del_\tau+b^i\del_i$. In the transported
+variables differentiate the divergence expression for
+$\Delta_h x^a=0$. Because the volume form is stationary
+under maximal normal evolution,
+\begin{equation}\label{shift}
+ \Delta_h b^a=-2\nabla_i(nk^{ij}\del_j x^a).
+\end{equation}
+Choose the translations by requiring the spatially constant
+part of $b$ to vanish. More precisely, the right side in
+divergence form has vector field of $L^2$ norm $O(\eps)$.
+There is a solution in the homogeneous energy space with
+$\|b\|_6+\|\del b\|_2\le C\eps$. The right side expanded
+is bounded in $L^2$ by
+$C(\|\nabla n\|_\infty\|k\|_2+
+\|k\|_3\|\del h\|_6)$ by the momentum constraint.
+Harmonic coordinates and the elliptic estimate thus give
+$\|\del^2 b\|_2\le C\eps$, and $\|b\|_\infty\le C\eps$.
+For precision the Hessian estimate for the energy solution
+also follows by solving the flat equation with the small
+principal perturbation on the intersection of $\dot H^1$
+and $\dot H^2$. For the energy norm use the divergence
+equation multiplied by the volume density, and for the
+second derivatives use
+$\del_i(\sqrt{\det h}\,h^{ij})=0$.
+
+This solution differs from $nT(x^a)$ only by a spatial
+constant. Indeed differentiating the local harmonic
+correction in time in transported variables, as above,
+gives a function with $L^2$ Hessian and $L^6$ gradient
+at the base time of the correction. These properties
+persist upon the coordinate change, using the additional
+bounded first derivatives of the time variation from
+the $L^2\cap L^6$ Hessian construction. Thus at any fixed
+time the difference solves the homogeneous equation in
+the uniqueness class just used. A time dependent
+translation removes the constant.
+
+For inverse metric components the evolution in this chart
+is
+\[
+ \mathcal D h^{ab}=2n k^{ab}
+       +h^{ib}\del_i b^a+h^{ai}\del_i b^b .
+\]
+The material flow preserves the spatial volume form.
+After a spatial derivative and integration in the material
+variables, the rate of growth of the $L^2$ norm of the
+array $\del h^{-1}$ with this volume is bounded by
+\[
+ C\left(\|\nabla k\|_2+\|\nabla n\|_\infty\|k\|_2
+       +\|\del h\|_6\|k\|_3+\|\del^2 b\|_2+
+        \|\del h\|_3\|\del b\|_6\right)\le C\eps .
+\]
+The last term includes the commutator of $\mathcal D$
+and $\del$. Thus $\|\del h\|_2\le C_L\eps$.
+The $L^6$ error of $h$ is bounded by this norm since the
+transported metric has finite $L^6$ error by the evolution
+and the coordinate Jacobian is in the indicated class.
+Consequently $\|h-\delta\|_\infty\le C_L\eps$ by Sobolev.
+This closes \eqref{boot}. Finally $\mathbf g=-n^2\dd\tau^2+
+h_{ij}(\dd x^i-b^i\dd\tau)(\dd x^j-b^j\dd\tau)$,
+proving \eqref{close}. All continuation arguments may
+equivalently be carried out on a slightly longer fixed
+time interval.
+
+\section{A localized form of the trilinear estimate}
+
+Recall $Q_{\alpha\beta\gamma\delta}
+=R_{\alpha\lambda\gamma\sigma}
+ R_\beta{}^\lambda{}_\delta{}^\sigma+
+ {}^*R_{\alpha\lambda\gamma\sigma}
+ {}^*R_\beta{}^\lambda{}_\delta{}^\sigma$ with $R=\Rm$.
+For vacuum $Q$ is completely symmetric, divergence free,
+and has the dominant property. Only symmetry in the
+first pair and the algebraic formula will be needed for
+the estimate. The time-index assertion follows from
+\eqref{A} by Cauchy--Schwarz:
+\[
+ \int_U|A_0||R|^2
+ \le\|R\|_{L^2(U)}\|A_0\|_{L^2_\tau L^\infty}
+       \|R\|_{L^\infty_\tau L^2}\,C .
+\]
+In the spatial sum write $A=\mathrm{curl}\,B+E$ as in
+\cite[Lemma 6.5]{KRS}, with $B=(-\Delta)^{-1}\mathrm{curl}\,A$.
+Here $B$ is the spatial potential of that paper. The same
+argument applies to $E$, which has $L^2_\tau L^\infty$
+norm at most $C\eps^2$.
+
+We detail why the remaining estimate from
+\cite[Sections 10--11, especially (11.10)--(11.12)]{KRS}
+works with an arbitrary bounded measurable weight and with
+the other three frame slots fixed. With $U$ on the time
+slab, let $|\psi|\le\mathbf1_U$. For one entry of $B$
+and one curl index $l$ we need to estimate
+\begin{equation}\label{int}
+ \int \psi\,\epsilon_{iml}\,\del_m B_l\ Q_{iabc}
+                   \dd V_{\mathbf g},
+\end{equation}
+summing $i,m$, where $\del_m$ is the spatial frame
+derivative. The summable parametrix reduction in
+\cite[Proposition 7.4, Lemma 10.8 and Section 11.1]{KRS},
+applied to the potential as in Section 11.2 there,
+represents this derivative by the two families of terms
+\[
+ \int_{\Sph} b_\omega^{-1}N_\omega^m
+   \left(\int_0^\infty e^{i\lambda u_\omega}
+        f(\lambda\omega)\lambda^3\dd\lambda\right)\dd\omega
+\]
+up to constant complex factors, including integrations
+over starting times with time restrictions on the terms.
+Here $u_\omega$ are the optical functions,
+$b_\omega=|\nabla u_\omega|^{-1}$ their uniformly
+comparable null lapses, and $N_\omega$ the unit slice
+normals to their levels. The sum, including the integrals
+in starting time, of the corresponding
+$\||\xi|^2 f\|_{L^2(\R^3_\xi)}$ costs $C\eps$:
+this is the differentiated-data bound (11.1), using
+the geometric series (10.11) for the forcing. Time
+restrictions from Duhamel do not enlarge any estimate
+below. The representation is used only on the potential
+before pairing with the other factors.
+
+For fixed $\omega$ on each term write $N=N_\omega$ and
+$H_u=\{u_\omega=u\}$. With $L=T\pm N$ the corresponding
+future null generator, the contraction satisfies
+\begin{equation}\label{algebra}
+ |\epsilon_{iml}N^m Q_{iabc}|\le C |R|\, |R\cdot L| ,
+\end{equation}
+where $|R\cdot L|$ includes all components having a slot
+on $L$. Indeed the contraction projects the first slot
+to the two-plane perpendicular to $T,N$. Call this slot
+$A$. In a null frame, a contraction in $\lambda$ with
+one null index puts $L$ in one factor. With an angular
+index $D$ one gets $R_{AD c\sigma}$, which is controlled
+by $|R\cdot L|$: the dual on the first pair interchanges
+the angular area pair and the pair $L,\underline L$.
+For a vacuum curvature tensor the two duals agree, so
+one can dualize on the other pair leaving $L$ in the
+first. The same proof applies to the dual curvature.
+This proves \eqref{algebra} even for arbitrary other slots.
+
+Coarea along $H_u$ and Plancherel in $\lambda$, followed
+by Cauchy--Schwarz in $\omega$, give for \eqref{int}
+the bound
+\[
+ C\eps\sup_\omega
+ \left\|\int_{H_u}\mathbf1_U |R|\,|R\cdot L|
+                    \right\|_{L^2_u}
+ \le C\eps\|R\|_{L^2(U)}
+          \sup_{\omega,u}\|R\cdot L\|_{L^2(H_u)}
+ \le C\eps^2\|R\|_{L^2(U)}.
+\]
+The null hypersurface measure is the KRS one, with
+bounded lapse factors harmless. The last inequality
+uses their curvature flux (5.4) on the parametrix
+foliations. No derivative falls on $\psi$. These bounds
+can first be applied on compact subsets with truncated
+representations, using smoothness for each solution
+and convergence in the parametrix estimates, then by
+approximation and exhaustion. Taking $\psi$ to be
+the sign on the chosen set proves \eqref{meas} and
+completes Theorem~\ref{small}.
+
+\paragraph{Scope.}
+This uses more than a volume radius and a time of existence
+estimate. In particular replacing \eqref{meas} by a bound
+on an integral with no measurable cutoff would not justify
+discarding sets on which the connection is large. No
+assertion is needed about extending the original spacetime
+metric continuously beyond its maximal development.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{KRS} S.~Klainerman, I.~Rodnianski and J.~Szeftel,
+\emph{The bounded $L^2$ curvature conjecture}, Invent.\ Math.\
+\textbf{202} (2015), 91--216.
+Equation numbers refer to
+\href{https://arxiv.org/abs/1204.1767v3}{arXiv:1204.1767v3}.
+\bibitem{CZ} S.~Czimek,
+\emph{The localised bounded $L^2$-curvature theorem},
+\href{https://arxiv.org/abs/1807.08306}{arXiv:1807.08306},
+and \emph{An extension procedure for the constraint equations},
+Ann.\ PDE \textbf{4} (2018), article 22.
+\end{thebibliography}
+\end{document}

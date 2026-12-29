@@ -1,0 +1,459 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Improving continuous Lorentz charts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Improving continuous\\[3pt] Lorentz charts\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+From curvature on spacetime to maximal Cauchy data\par}
+\bigskip
+
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\ddv}{\mathrm{div}}
+\noindent
+We first change coordinates using a least squares approximation
+to an orthonormal coframe. The metric defining the least squares
+problem is Riemannian but need not be uniformly elliptic in the
+given coordinates. It is defined from the coframe itself. We
+then obtain a family of maximal hypersurfaces with uniformly
+positive lapse and choose one with controlled curvature.
+
+\begin{thm}\label{main}
+Let smooth Lorentz metrics $g_j$ on an open subset of $\R^4$
+converge locally uniformly to $\eta=\mathrm{diag}(-1,1,1,1)$,
+with coordinate curvature locally bounded in $L^q$, $q>2$.
+Fix $2<s<\min(q,4)$. On a slightly smaller fixed domain
+about any compact set one can choose smooth coordinates
+$Y_j$ tending uniformly to the original coordinates,
+with the following properties on compact subsets of the
+new coordinate domain:
+\begin{enumerate}
+\item the metric converges to $\eta$ in $C^0$ and in $W^{1,a}$
+for $a<4s/(4-s)$ and is bounded in $W^{2,s}$,
+\item both directions of the coordinate change converge to the
+identity in any prescribed finite $W^{1,p}$ (one can choose $p$
+in advance).
+\end{enumerate}
+The construction can be made simultaneously on a prescribed
+finite system of such domains. Transitions between the new
+charts then tend to the identity locally in $C^1$ and
+$W^{2,a}$ for $4<a<4s/(4-s)$, when the original charts are
+restrictions of the same one. Constant translations and
+dilations used to identify original charts are allowed.
+\end{thm}
+Here a coordinate map need only be used for all sufficiently
+large indices. Domains can have several components. The
+bounds in the proof can use any fixed slightly larger compact
+neighbourhood. Theorem~\ref{main} does not require the vacuum
+equations. We use the local frame construction of \cite{F}.
+
+\section{Almost exact coframes}
+
+Work on a fixed bounded smooth domain containing the compact
+set in its interior. As usual use nested domains to take
+interior estimates. Pick an exponent $s_1$ strictly between
+$s$ and $\min(q,4)$, and a number
+\[
+ \frac{4s}{4-s}<A<\frac{4s_1}{4-s_1}.
+\]
+In particular $A>2s>4$. Use Theorem 2 of \cite{F} with
+a sufficiently large finite moment $P$. For the coframe
+$\theta$ and its dual $X$ we have
+\[
+ \|\theta-I\|_P+\|X-I\|_P=o(1),\qquad
+ d\theta=-B\wedge\theta,\qquad
+ \|B\|_{L^{A_1}}=o(1)
+\]
+for some $A<A_1<4s_1/(4-s_1)$. Write
+$h=\theta^T\theta$. Its volume density is
+$|\det g|^{1/2}$, bounded above and below. In the $h$-orthonormal
+frame $X$, the Riemannian connection coefficients $C$ satisfy
+\[
+ |C|\le C_0|d\theta|_h\le C_0' |B|\,|X|,
+ \qquad \|C\|_{L^A(h)}=o(1).
+\]
+Indeed the bracket coefficients are $-d\theta^a(X_i,X_k)$
+and the Koszul formula is algebraic in these. The norm
+on $B$ on the right is in coordinate base directions.
+
+For each row $\vartheta$ of $\theta$ choose a function $u$,
+up to a constant, minimizing $\int |du-\vartheta|_h^2\dd V_h$.
+All metrics here are smooth and positive definite as
+Riemannian metrics $h$ on the individual closed domains.
+Set $\omega=du-\vartheta$. Then
+\begin{equation}\label{ell}
+ \delta_h\omega=0,\quad d\omega=-d\vartheta,\qquad
+ \|\omega\|_{L^2(h)}=o(1).
+\end{equation}
+Use the corresponding coordinate function as competitor for
+the last bound, transforming the error with $X$. We claim
+\begin{equation}\label{sup}
+ \sup_{\rm interior}|\omega|_h=o(1)
+\end{equation}
+on each smaller compact set. We give the argument to make
+explicit the uniformity despite the possible boost.
+
+\subsection{A frame estimate}
+
+For any compactly supported scalar test function $v$,
+\[
+ \|v\|_{L^{2\chi}(h)}\le C\|\nabla^h v\|_{L^2(h)},
+ \qquad \frac1{2\chi}=\frac14+\frac1P .
+\]
+Indeed $|\partial v|\le|\theta|\,|\nabla^h v|$ and one
+uses the Euclidean Sobolev inequality. Choose $P$ so large
+that $A/(A-2)<\chi$ and $P\ge A$.
+Write $\kappa=\|C\|_{L^A(h)}+\epsilon$ for an arbitrarily
+small $\epsilon>0$ and
+$V=(|\omega|_h^2+\kappa^2)^{1/2}$. For a cutoff $0\le\zeta\le1$
+and $m\ge2$, the following interior estimate holds, with
+all norms here computed using $h$:
+\begin{align}
+ \int|\nabla(\zeta V^{m/2})|^2
+ \le C_1 m^4\int \left(\zeta^2
+             (1+|C|^2+|C|^2/\kappa^2)+|\nabla\zeta|^2\right)V^m .
+ \label{cacc}
+\end{align}
+In fact use the one-form Weitzenb\"ock identity
+$\nabla^*\nabla\omega+\mathrm{Ric}(h)\omega=-\delta_h d\vartheta$
+with test $\zeta^2 V^{m-2}\omega$.
+The rough Laplacian controls
+$\int\zeta^2 V^{m-2}|\nabla\omega|^2$ up to the cutoff error,
+since the derivative on $V^{m-2}$ gives a nonnegative term.
+In frame components $\mathrm{Ric}(h)$ is a sum of derivatives
+$X_i(C)$ and quadratic terms in $C$. Integrate the former by
+parts using $\Div_h X_i=O(|C|)$. Frame derivatives of the
+components of $\omega$ are bounded by
+$|\nabla\omega|+O(|C||\omega|)$. The resulting mixed integrands
+are bounded by a constant times
+\[
+ m\zeta^2 |C| V^{m-1}|\nabla\omega|
+   +\zeta|\nabla\zeta| |C|V^m+\zeta^2|C|^2 V^m .
+\]
+The source after one integration by parts is bounded by
+$C_2 m |C|(\zeta^2 V^{m-2}|\nabla\omega|
++\zeta|\nabla\zeta|V^{m-1})$, since $|d\vartheta|_h\le C_2|C|$.
+Absorption and $V\ge\kappa$ prove \eqref{cacc}.
+In particular no Riemannian Ricci bound is assumed.
+
+On a pair of nested balls of radii $r<R$ in a fixed interior
+region use $|\nabla\zeta|\le C|X|/(R-r)$.
+H\"older and \eqref{cacc} give
+\[
+ \|V\|_{L^{m\chi}(B_r)}
+ \le \left(C m^4(1+(R-r)^{-2})\right)^{1/m}
+     \|V\|_{L^{mA/(A-2)}(B_R)}.
+\]
+The iteration can start with $L^2$: for $m=2$ interpolate
+the norm on the right between $L^2$ and $L^{2\chi}$ on
+$B_R$ and use Young with coefficient as small as desired
+on the larger-ball $L^{2\chi}$ norm. Iterating outwards
+with gaps proportional to $2^{-k}$ absorbs it, since the
+other coefficient grows only geometrically and each
+individual smooth $V$ is bounded on the largest closed
+ball. Thereafter increase $m$ by the factor
+$\chi(A-2)/A>1$ with geometrically decreasing gaps.
+The product of constants converges. Thus
+$\|V\|_{L^\infty_{\rm loc}}\le C\|V\|_{L^2}$.
+Letting $\epsilon\downarrow0$ proves \eqref{sup}.
+
+\subsection{The first coordinates}
+
+Put the four functions $u$ together as $Y$ and adjust the
+constants so that the map tends to the identity. More explicitly
+$dY\,X=I+o(1)$ uniformly on compacta, so $dY-I=o(1)$ in
+$L^P$ there. By Morrey, normalization at one point per
+connected working domain suffices on compacta. The map is
+locally invertible with positive determinant. As in \cite{C},
+degree on a slightly larger domain implies a unique inverse
+above a prescribed smaller one for large indices. Indeed
+uniform closeness to identity on its closure and positive
+local degrees suffice. The two Jacobian determinants are
+bounded since $\det\theta=\sqrt{|\det g|}$. Also $dY^{-1}$
+tends to $I$ in $L^P$ in the new variables by the formula
+$X(dY\,X)^{-1}$. Use a finite number of smooth nested
+domains for general compact sets.
+
+In these coordinates, with notation reused,
+$\theta-I=o(1)$ uniformly and $B=o(1)$ in $L^A$ by the
+extra exponent and the inverse Jacobian moments.
+The equation for each row of $I-\theta$ is
+$\delta_h(I-\theta)=0$. Thus
+\[
+ |d\theta|\le C|B|,\qquad
+ |\Div(\theta-I)|\le C|\theta-I|\,|\partial\theta| .
+\]
+Here $\Div$ is Euclidean. Use the Euclidean div-curl
+estimate on cutoff rows of $\theta-I$ and absorb the
+second bound. Hence $\theta-I=o(1)$ in $W^{1,A}$ locally.
+In particular $g-\eta=o(1)$ in that space.
+
+\section{One more derivative}
+
+The coordinate curvature is now bounded in $L^s$, since a
+coordinate change costs four factors controlled in $L^P$,
+with bounded determinant. Take $P$ large enough that
+$1/q+4/P<1/s$. The first chart need not preserve the
+connection's Coulomb condition. To restore it, extend $B$
+by a cutoff to a fixed flat torus containing the domain
+and use a Lorentz frame change $G=\exp w$ with $w$ mean
+zero. Solve
+\[
+ \Div(G^{-1}BG+G^{-1}dG)=0
+\]
+by the implicit function theorem at zero in
+$L^A\times W^{1,A}$ into mean-zero $W^{-1,A}$.
+The derivative in $w$ is the flat Laplacian, an isomorphism
+on mean-free functions. Multiplication is smooth as needed
+because $A>4$. Thus $G-I=o(1)$ in $W^{1,A}$. It is smooth
+for the individual smooth inputs: the equation as a system
+for $G$ has principal part $\Delta G$, with smooth terms at
+most quadratic in $\partial G$, so iteration starting at
+$A/2>2$ suffices.
+After this gauge change $\theta-I=o(1)$ in $W^{1,A}$ still,
+and $B=o(1)$ in $L^A$. The curl equation
+$dB=\theta R X-B\wedge B$ and the restored divergence give
+a local $W^{1,s}$ bound on $B$.
+
+Repeat the coordinate construction on the changed coframe.
+In this second step the map is close to identity even in
+$W^{2,A}$ locally in the first coordinates. In fact
+$\omega=du-\vartheta$ is uniformly small as before, and
+$d\omega=-d\vartheta$ is small in $L^A$. Its ordinary
+divergence is bounded by
+$C(|h-I||\partial\omega|+|\partial h|\,|\omega|)$.
+The same absorption proves $\|\omega\|_{W^{1,A}}=o(1)$,
+giving the assertion also for the inverse map.
+Consequently $B$ keeps its $W^{1,s}$ bound in the second
+coordinates, since $A>2s$. The coframe has small $W^{1,A}$
+error there and $d\theta=-B\wedge\theta$ is bounded in
+$W^{1,s}$. Now differentiate $\delta_h(I-\theta)=0$ in
+these coordinates. For each coordinate derivative,
+\[
+ |\Div(\partial_i\theta)|\le
+ C|\theta-I|\,|\partial^2\theta|+C|\partial\theta|^2 .
+\]
+Another interior div-curl estimate with cutoff and
+absorption yields the $W^{2,s}$ bound for $\theta$, and
+thus for $g$. This proves the first two assertions.
+
+For overlapping improved charts the transition $F$ and
+its inverse are close to the identity in large prescribed
+$W^{1,p}$ with uniformly bounded determinants. The identity
+for the second derivatives of an isometry,
+\[
+ \partial_i\partial_j F^k
+  =\Gamma^\ell_{ij}\partial_\ell F^k
+    -\widetilde\Gamma^k_{ab}(F)\partial_i F^a\partial_j F^b,
+\]
+first gives convergence to the identity in $W^{2,a}$ for
+some $a>4$, then uniform convergence of derivatives and
+the full range asserted. This completes Theorem~\ref{main}.
+
+\section{A family of maximal slices}
+
+Use the improved coordinates. Assume now $\Ric(g)=0$.
+Fix a compact cylinder in the open coordinate domain and
+write it as $I\times\overline{B_R}$, $I$ a closed interval
+of positive length, $B_R$ a spatial ball. Assume the metric
+bounds of Theorem~\ref{main} on a slightly larger cylinder.
+For fixed $3<b<3s/(4-s)$, taken also below $4s/(4-s)$,
+there are maximal graphs
+\begin{equation}\label{graphs}
+ t=\lambda+w_\lambda(x),\qquad w_\lambda|_{\partial B_R}=0,
+ \qquad\sup_{\lambda\in I}\|w_\lambda\|_{W^{2,b}(B_R)}=o(1)
+\end{equation}
+forming a smooth family. Their induced metric $h_\lambda$
+and second form $k_\lambda$ satisfy
+\begin{equation}\label{firstslice}
+ \|h_\lambda-I_3\|_{W^{1,b}}+\|k_\lambda\|_{L^b}=o(1),
+ \qquad \partial_\lambda(\lambda+w_\lambda)=1+o(1)
+\end{equation}
+uniformly. Here $I_3$ is the Euclidean spatial metric.
+
+Indeed on every graph with fixed small slope staying in
+the larger compact cylinder, the trace of $\partial g$ is
+$o(1)$ in $L^b$ uniformly. To see this, flatten the graph
+by translation on verticals. The pulled back function has
+bounded $W^{1,s}$ and tends to zero in $L^s$ on a fixed
+neighbourhood of the flattened graph. Apply the compact
+Sobolev trace embedding, or interpolate the $L^s$ trace
+bound from the one-dimensional fundamental theorem of
+calculus with the uniform critical trace estimate.
+
+For any fixed $\lambda$ solve the maximal graph equation
+by freezing the coefficients at a candidate graph. The
+principal matrix after a scalar factor is the inverse
+induced metric, with uniform error from $I_3$ bounded by
+$C(\|g-\eta\|_\infty+\|\partial w\|_\infty^2)$. The
+remaining term is a bounded linear combination of
+Christoffel symbols on the graph, by tracing the ambient
+covariant derivative of its tangents against the unit normal.
+Use zero boundary data and the $W^{2,b}$ Dirichlet estimate
+for the Laplacian treating the principal error by a
+Neumann series. The resulting map takes a fixed sufficiently
+small closed $C^1$ ball into itself compactly and
+continuously by the trace estimate and $b>3$. Here
+continuity for each individual smooth metric suffices.
+The fixed point has the indicated uniform bound and is
+smooth by elliptic regularity. This proves existence and
+the first estimate of \eqref{firstslice} for each solution.
+
+To obtain a smooth family start at one endpoint. Linearizing
+the mean curvature at a solution, the normal variation $N$
+satisfies, up to overall sign, the Jacobi operator
+$\Delta_h N-(|k|_h^2+\Ric(T,T))N$, where $T$ is the
+unit future normal. Tangential variation contributes zero
+at constant mean curvature. With Dirichlet conditions this
+operator is invertible by the maximum principle since the
+Ricci term vanishes. Conversion between graph and normal
+variation multiplies by $-g(\partial_t,T)=1+o(1)$.
+The implicit function theorem and continuation therefore
+give \eqref{graphs}: the bounds improve inside the fixed
+small ball, and for any parameter limit the compact
+$C^1$ convergence along a subsequence improves to
+$W^{2,b}$ convergence by the same Dirichlet estimate and
+smoothness of the fixed ambient metric. Local uniqueness
+around that limit continues the branch. Its lapse has
+boundary value $1+o(1)$ and satisfies
+$\Delta_h N=|k|^2 N$. It is positive and at most $1+o(1)$.
+The zero-boundary inverse of $\Delta_h$ maps $L^{b/2}$
+to $C^0$ uniformly by the Dirichlet $W^{2,b/2}$ estimate
+and $b/2>3/2$. This estimate follows by perturbing the
+Laplacian, using $\partial h=o(1)$ in $L^b$ and
+$W^{2,b/2}\subset W^{1,b}$. Comparing to the harmonic
+extension of the boundary values proves $N=1+o(1)$ and
+the second estimate in \eqref{firstslice}.
+
+\section{Selecting data in the geometric energy space}
+
+Let $U$ be any fixed slightly enlarged cylinder about the
+one used above. Use the coordinate component norm of
+curvature $R$ in the improved chart. There is a graph
+\eqref{graphs} such that, on any prescribed slightly
+smaller spatial ball, in smooth spatial coordinates
+$z=x+o(1)$ in $W^{2,b}$,
+\begin{equation}\label{data}
+ \|h-I_3\|_{H^2}+\|k\|_{H^1}
+ \le C\|R\|_{L^2(U)}+o(1).
+\end{equation}
+All constants here concern fixed cylinders including the
+length of $I$ and the interior margins. In normalized
+units the same estimate holds on smaller fixed cylinders
+after homothety, with constants for the normalized shapes.
+
+Indeed by \eqref{firstslice} we may select a leaf with
+$\|R\|_{L^2(\text{leaf})}\le C\|R\|_{L^2(U)}$ by integration
+in $\lambda$. The spatial divergence of $k$ vanishes,
+and its covariant row curl is bounded by ambient curvature
+by Codazzi. For cutoff rows use the Euclidean $L^2$
+div-curl estimate. The errors are bounded by
+\[
+ C\|h-I_3\|_\infty \|\partial(\zeta k)\|_2+
+ C\|\partial h\|_3\|\zeta k\|_6+C_\zeta\|k\|_2.
+\]
+The first two terms are absorbed. This gives the claimed
+$H^1$ bound for $k$. Spatial Ricci is then bounded in
+$L^2$ by $C\|R\|_{L^2(U)}+o(1)$ by Gauss and
+$\|k\|_4^2\le\|k\|_3\|k\|_6$.
+
+Solve $\Delta_h z^i=0$ with coordinate boundary values
+on an intermediate ball. The same small perturbation
+argument, now in $W^{2,b}$, gives a diffeomorphism near
+identity by the $C^1$ estimate. The spatial metric still
+has $o(1)$ error in $W^{1,b}$ and the covariant derivative
+bound on $k$ transfers by the connection formula and
+Sobolev. In harmonic coordinates
+$h^{ab}\partial_a\partial_b h=-2\Ric(h)+O(|\partial h|^2)$.
+Apply a cutoff $H^2$ estimate using
+$\|\zeta|\partial h|^2\|_2\le
+\|\partial h\|_3\|\zeta\partial h\|_6$ and absorb as before.
+This proves \eqref{data}. The estimates hold on any
+fixed interior closed ball, and the data there are
+smooth up to and across the boundary.
+
+\paragraph{Rescaled application.}
+On compact subsets of a cone as in \cite{C}, a uniform
+dyadic $L^q$ curvature bound for $q>2$ therefore gives
+charts and slices as above. After passing to improved
+coordinates, the curvature has uniformly bounded $L^s$
+norm on the working domains. On any fixed normalized
+cylinder shrunk by a further factor $\sigma$, its rescaled
+$L^2$ norm is at most $C\sigma^{2-4/s}$. Thus one can
+make the right side of \eqref{data} small on sufficiently
+small fixed patches, then take the sequence index large.
+This is not yet smallness on a cap covering the base of
+the whole backwards light cone.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{F} Companion paper \emph{Coulomb coframes near a
+continuous Lorentz metric}, \texttt{coframe.tex}.
+\bibitem{C} Companion paper \emph{Curvature concentration
+at spacelike exits}, \texttt{cap.tex}.
+\end{thebibliography}
+\end{document}
