@@ -69,7 +69,9 @@ undo the Tate shifts by transpose join correspondences, and evaluate on
 many independent vanishing tori simultaneously. This recovers the
 generalized Hodge defect of $X$ from a single tensor summand. We also
 give a counterexample to a support manipulation in a withdrawn proof.
-The general conjecture remains open in this work.
+In Hodge level one a second argument using nodal degenerations
+gives the complete filtration on all powers. The general conjecture
+remains open in this work.
 \end{abstract}
 \section{The question and the result}
 Let $H^j(X)=H^j(X,\Q)$ be Betti cohomology. Unless otherwise stated
@@ -143,6 +145,10 @@ the entire traceless space $\cT_b(V)$. For arbitrary $b$ it contains
 $\Sym^b V$ if $m$ is odd, and the traceless symmetric tensors if $m$ is even.
 \end{thm}
 
+In Hodge level one, Theorem~\ref{thm:level} below improves this to
+the whole traceless space for every $b$, with equality for both
+filtrations. This includes cubic fivefolds, with $t=2$.
+
 Here is the effect on the obstruction in the question. With
 $V\subseteq N^t$, one has a natural isomorphism
 \begin{equation}\label{eq:defect}
@@ -159,7 +165,8 @@ For a very general quartic threefold, $t=1$, $h=30$, $\dim V=60$, and the partit
 $5=2+3$ gives $R=9$. For every $b\ge1$, on the summand
 $H^j(X)\otimes\Sym^b H^3(Y)$ in degree $j+3b$, the defect at $c+b$
 has dimension exactly $\binom{b+59}{59}\dim\Df^c_j(X)$. For $b\le9$
-one can use all traceless tensors. For example, a hypothetical unsupported
+the displayed value of $R$ alone gives all traceless tensors. Section~\ref{sec:level}
+removes the restriction on $b$ in this example. A hypothetical unsupported
 rational $(2,2)$ class on a fourfold would give a defect of at least $60$
 in degree seven at step three on the product with $Y$.
 \end{ex}
@@ -372,7 +379,8 @@ For fixed $X,j,b,a$ a common $L$ works for that entire subspace.
 \end{lem}
 
 \begin{proof}
-We may take $a>0$, $b>0$ and a nonzero subspace to test. Take the
+We construct $L$ in all cases. For its support property it suffices
+to treat $a>0$, $b>0$. Take the
 blocks very general for the Hilbert argument of
 Lemma~\ref{lem:transport}. Choose one support for a rational basis by
 taking a finite union, so the open, paths and multisection there are
@@ -652,6 +660,296 @@ This is a counterexample to dropping the tensor restriction in the
 upper bound. Its coniveau agrees with its Hodge type.
 \end{rem}
 
+
+\section{All powers in Hodge level one}\label{sec:level}
+
+There is an improvement when $w=1$. Here $V$ has just the two
+adjacent types $(t+1,t)$ and $(t,t+1)$ of equal dimension $h$.
+The use of many simultaneous circles is essential for the following
+statement with an arbitrary extra factor $X$.
+
+\begin{thm}\label{thm:level}
+Let $X$ be fixed and $Y$ very general relative to $X$. If $Y$ is a
+plane curve of degree $d\ge3$, a cubic or quartic threefold, or a cubic
+fivefold, then for every $b\ge0$ and $P=M,N$,
+\begin{align}
+ P^c\bigl(H^j(X)\otimes\cT_b(V)\bigr)
+       &= P^{c-bt}H^j(X)\otimes\cT_b(V).\label{eq:level}
+\end{align}
+The full recursion \eqref{eq:rec} holds for all $b$. In particular
+$\GHC(X\times Y^b)$ in all degrees and steps is equivalent to $\GHC(X)$.
+The same applies to products of powers of successively very general
+members of these families.
+\end{thm}
+
+The identification of these intermediate Jacobians with abelian
+varieties and their descriptions by incidence are classical. See
+\cite{Collino} and the references there. For $X$ a point, full
+symplectic Hodge group and the usual trace tensors already give
+the generalized Hodge conclusion once one has support at step $t$.
+Our concern is the exact loss of support in \eqref{eq:level} for
+arbitrary $X$, including classes not known to satisfy the conjecture.
+
+\subsection{Symplectic tensors without a bound on the number of slots}
+
+If $\dim V=2h$ and $B$ is alternating then
+\begin{equation}\label{eq:lag}
+                  \cI_{b,h}(V)=\cT_b(V)\qquad(b\ge0).
+\end{equation}
+Here is a representation-theoretic proof. Over $\C$, an irreducible
+symplectic constituent of $V^{\otimes b}$ has highest weight a partition
+$\lambda$ with at most $h$ rows and size $s\le b$. For $s=b$, every
+vector of this weight belongs to the tensor power of the positive
+Lagrangian for a standard symplectic basis. Indeed each positive basis
+vector contributes $1$ to the sum of torus exponents, each negative
+one contributes $-1$. Thus the entire constituent belongs to
+$\cI_{b,h}$. If $s<b$, the irreducible also occurs in $V^{\otimes s}$,
+by tensoring highest exterior vectors for the columns of $\lambda$.
+By complete reducibility its given copy is in the image of an
+intertwiner $V^{\otimes s}\to V^{\otimes b}$. The first fundamental
+theorem for the symplectic group \cite{Weyl} spans these maps by
+pairings and insertions, by identifying duals with $V$. There must be
+an inserted output pair. The image is therefore contained in the sum
+of insertion images, which is disjoint from $\cT_b$ by the adjoint
+argument in Corollary~\ref{cor:rec}. This proves \eqref{eq:lag}
+since $\cI_{b,h}\subseteq\cT_b$.
+
+For a plane curve $R=h$ already in Section~\ref{sec:tori}. The
+remaining cases have $(m,d,t)=(3,3,1),(3,4,1),(5,3,2)$,
+respectively. We shall obtain a full Lagrangian of functionals by
+passing to a family of curves and exploiting a nodal degeneration
+of $Y$ itself.
+
+\subsection{A curve correspondence and its trace}\label{sec:inc}
+
+Let $F_t(Y)$ be the variety of projective $t$-planes on $Y$ in
+$G=\operatorname{Gr}(t+1,m+2)$, let $S$ be the tautological
+subbundle, and put $g=c_1(S^\vee)$. For a general $Y$ the zero
+scheme of the defining section of $\Sym^d S^\vee$ is smooth of
+dimension
+\[
+            f=(t+1)(m+1-t)-\binom{d+t}{t}=2,1,2
+\]
+in the three cases. For nonemptiness, along a fixed plane one can
+prescribe the normal derivatives of a form containing it. For the
+two line cases use $x^2,xy,y^2$ and $x^3,x^2y,y^3$, respectively.
+For the plane case use $x^2,y^2,z^2,xy$. The linear multiples span
+all degree-$d$ forms on the plane in each case. The differential
+in the Grassmannian directions is therefore surjective there.
+The universal incidence is a projective bundle over $G$, so its
+projection to the form space is dominant and generically smooth.
+This proves the assertion, also following from the usual Fano
+scheme calculation.
+
+Cut by $f-1$ fixed general Pl\"ucker hyperplanes to get a smooth
+projective curve $C$, possibly disconnected. Write
+$p:D=\PP(S|_C)\to C$ and $q:D\to Y$ for the incidence projections,
+using the lines convention. Set $\xi=q^*H$, with $H$ the hyperplane
+class. The correspondence
+\[
+        u=p_*q^*:H^m(Y)\longrightarrow H^1(C)
+\]
+lowers both indices by $t$. Its transpose is $v=q_*p^*$ and
+$vu$ is scalar on $V=H^m(Y)$ by monodromy. Indeed the maps vary
+over a nonempty Zariski open subset, whose fundamental group
+surjects onto that of the smooth family. We compute that this scalar
+is nonzero.
+
+The supertrace of $vu$ on total cohomology equals the intersection
+with the diagonal of the cycle given by $D\times_C D$ on $Y\times Y$.
+The inverse image of the diagonal is $D$ embedded diagonally and its
+normal bundle in the fiber product is $T_{D/C}$. Its injection into
+$q^*T_Y$ is the differential along each projective plane. By excess
+intersection the number is
+\[
+ \int_D \left[\frac{(1+\xi)^{m+2}}
+                {(1+d\xi)\prod_{i=1}^{t+1}(1+\xi-x_i)}
+                   \right]_{t+1},
+\]
+where $x_i$ are the formal roots of $S^\vee$.
+Since the base is a curve, $m=2t+1$ and
+$p_*\xi^t=1$, $p_*\xi^{t+1}=g$, the number equals
+\[
+ \left([z^{t+1}]\frac{(1+z)^{t+2}}{1+dz}
+       +[z^t]\frac{(1+z)^{t+1}}{1+dz}\right)\int_C g
+       =\frac{2-(1-d)^{t+1}(2-d)}{d}\int_C g .
+\]
+The two ambient degrees $2t,2t+2$ each contribute $\int_C g/d$,
+by pairing complementary powers of $H$. All other ambient degrees
+contribute zero since $u$ lowers degree by $2t$ and $C$ is a curve.
+The remaining supertrace is
+\begin{equation}\label{eq:qtrace}
+            -\operatorname{Tr}(vu|_V)
+           =\frac{(d-2)(1-d)^{t+1}}{d}\int_C g\ne0 .
+\end{equation}
+Hence $u$ is split injective by correspondences up to the indicated
+Tate shift. In particular $V\subseteq N^t$ in all three cases,
+by applying $v$ to $H^1(C)$.
+
+\subsection{Nodal fibers of maximal monodromy rank}\label{sec:nodes}
+
+We give details of the rank computation so that no assertion about
+the compactification of an intermediate Jacobian is needed. Smooth
+each of the following examples by $F_0-sF'=0$ with $F'$ general.
+In particular $F'$ is nonzero at the nodes. The punctured germ can
+be taken in any specified dense open subset of the parameter space.
+We claim that the rank of $T-1$ on $V$ for local monodromy $T$ is
+$h=5,30,21$, respectively.
+
+In odd dimension the node cycles $\delta_i$ span an isotropic
+subspace, since their Milnor balls are disjoint. Picard--Lefschetz
+expresses $T-1$, up to a common sign, as the sum of
+$x\mapsto(x,\delta_i)\delta_i$, identifying homology with
+cohomology. Thus its rank is the dimension of their span. Indeed over
+$\R$ the matrix with these cycles as columns times its transpose
+has the same rank as that matrix, and the remaining pairing matrix
+is invertible. A finite base change multiplies $T-1$ by its degree
+since $(T-1)^2=0$.
+
+It suffices to show that evaluation of homogeneous forms $P$ of degree
+$e=(t+1)d-m-2$ at the nodes has rank $h$. In fact integrate the
+residue of $P\Omega/(F_0-sF')^{t+1}$, with $\Omega$ the standard
+projective volume numerator, on each vanishing sphere. In local
+coordinates the analytic Morse lemma gives
+$F_0/F'=\sum_{j=1}^{m+1}y_j^2=Q$. Absorb the remaining units and
+Jacobian into $g_P(y)$, with $g_P(0)$ a nonzero multiple of the
+value of $P$ there. The local form is
+$g_P(y)\,dy_1\cdots dy_{m+1}/(Q-s)^{t+1}$.
+The period is $1/t!$ times the $t$-th derivative of the simple pole
+period with this same numerator. This follows by differentiating
+the tube integral, using locally fixed tube homology in the complement.
+At $s>0$ the simple pole residue on the real vanishing sphere integrates
+to a nonzero constant times
+\[
+                  s^t\int_{S^m}g_P(\sqrt{s}\,y)\,d\operatorname{vol}(y).
+\]
+Indeed the radial derivative of $Q$ is $2\sqrt{s}$, and the sphere
+has volume proportional to $s^{m/2}$. The average is analytic in $s$
+by cancellation of odd powers. The limiting period matrix is
+therefore the evaluation matrix up to invertible row scalings.
+This proves the required lower bound. Isotropy supplies the upper
+bound $\dim V/2=h$.
+
+\paragraph{Cubics.}
+Take $\sum_{\nu=1}^{m+3}x_\nu^3=0$ on $\sum_\nu x_\nu=0$.
+Its singular points are the balanced sign vectors modulo overall
+sign, $10$ or $35$ points. The Hessian on the hyperplane is, up to
+a scalar, the diagonal sign form restricted to the sum-zero space.
+Its radical is precisely the radial direction. Thus every singularity
+is a node. For $m=3$ the required polynomials are linear. Swapping
+two opposite signs shows that the balanced vectors span the
+sum-zero hyperplane, giving rank $5$.
+
+For $m=5$ consider quadrics. On the sign vectors they are spanned
+by $1$ and $x_i x_j$ for the $28$ unordered pairs. A relation with
+pair coefficients $a_{ij}=a_{ji}$ implies, on swapping opposite
+signs at $i,j$, that $a_{ik}-a_{jk}$ is independent of
+$k\ne i,j$, by the linear case on the remaining six signs.
+Consequently $a_{ij}=b_i+b_j$ for some $b_i$. For example, fixing
+index $1$, write $a_{ij}=a_{1j}+u_i$ for $i,j\ne1$ distinct.
+Then $u_i-a_{1i}$ is constant by symmetry, which gives the formula.
+These eight parameters are independent and determine the constant
+term uniquely, since $\sum_{j\ne i}x_ix_j=-1$. The rank is
+$1+28-8=21$.
+
+\paragraph{Quartic.}
+Use the Burkhardt quartic in the form
+\[
+          x_0^4+x_0\sum_{i=1}^4 x_i^3+3x_1x_2x_3x_4=0 .
+\]
+In $x_0=0$ exactly two of the remaining coordinates of a singular
+point are nonzero and their cubes sum to zero. This gives $18$
+nodes. In a chart fixing one nonzero coordinate, the quadratic
+part pairs the $x_0$ direction with variation of the other nonzero
+coordinate, and the two zero directions with each other.
+In $x_0=1$ the singularity equations give $x_i^3=-1$ and
+$\prod_i x_i=1$, hence $27$ points. Indeed no $x_i$ can vanish
+there, and multiplication of the four derivative equations by the
+corresponding $x_i$ gives $x_i^3=-\prod_j x_j$. In relative increments
+$y_i$ of these four nonzero coordinates the quadratic part is
+$-3\sum y_i^2+3\sum_{i<j}y_i y_j$, nondegenerate.
+
+The relevant degree is three. On $x_0=0$, vanishing at all $18$
+points forces the coefficients of $x_i^2x_j$ for $i\ne j$ to vanish
+and all four pure cube coefficients to coincide. This follows by
+restricting to each coordinate pair. The rank of this evaluation is
+$12+3=15$. On the affine group of $27$ points, the restriction of
+its kernel is spanned by
+\[
+                1,\quad x_i,\quad x_i^2,\quad x_i x_j\ (i<j).
+\]
+These occur already from cubics divisible by $x_0$, and
+$x_i x_j x_k=1/x_l=-x_l^2$ for the complementary index $l$.
+The displayed monomials are $15$ distinct characters up to scalars
+on the translate of $(\boldsymbol\mu_3)^3$, since their exponent
+vectors are distinct modulo $3$ and the all-ones vector. Hence
+the total rank is $15+15=30$.
+
+\subsection{Removing the power bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:level}]
+For the three remaining families choose the curve correspondence
+of Section~\ref{sec:inc} over its smooth open. At a very general
+parameter consider a supported class in
+$H^j(X)\otimes\cT_b(V)$ and all its monodromy translates. They
+belong to $N^c$ by Lemma~\ref{lem:transport}. After applying
+$u^{\otimes b}$ on the last slots they belong to $N^{c-bt}$ on
+$X\times C^b$. Choose a common support for the resulting
+finite-dimensional space. A pencil of Section~\ref{sec:nodes}
+can be chosen with punctured germ in the dense open of the
+multisection for these curve products, as in
+Section~\ref{sec:spread}. The maps of local systems are transported
+on this same path. No extension of the correspondence across the
+singular fiber is needed.
+
+After a finite base change, perform semistable reduction of the
+family of curves \cite{KKMS}, separating connected components if
+necessary, and make the finite base change for the supports as well.
+In a chart near a node of the central curve the equation now has
+the form $xy=s^\nu$ for a positive integer $\nu$, in a local base
+coordinate $s$. The vanishing circles at those nodes span
+$\im(T_C-1)$ on homology. This follows from the same
+Picard--Lefschetz argument as for $Y$, now with positive weights
+$\nu$ on the summands. Here $T_C$ is the curve monodromy.
+Via $H_1(C)=H^1(C)^\vee$ the map
+$u^\vee:H^1(C)^\vee\to V^\vee$ is surjective and commutes with
+the dual monodromies. Thus the images of these circle functionals
+span $\im(T_V^\vee-1)$, where dual transport uses the contragredient
+action. By Section~\ref{sec:nodes} this is an isotropic space of
+dimension $h$, a full Lagrangian.
+
+Evaluate in any $b$ of these circles, repetitions allowed. In the
+chosen charts take $|x|=s^\theta$ along the positive real ray with
+$0<\theta<\nu$, choosing all $b$ exponents together with $1$
+linearly independent over $\Q$. The support argument of
+\eqref{eq:avoid} applies verbatim with $D=b$ and support bound
+$c-bt$. Indeed it uses only the monomial equations at the selected
+points, the dimension of the curve product, and a resolution of the
+closures of the supports. In more detail, every limit over the
+chosen circles requires at least $b+1$ central components on a
+resolution of dimension at most $\dim X+b+1-(c-bt)$. Projecting
+their intersections thus removes codimension at least $c-bt$ from
+$X$. Pairing cycles in the complement gives a coefficient in
+$N^{c-bt}H^j(X)$. When $c-bt\le0$ the conclusion is automatic.
+
+This gives the claimed coefficient bound on all tensor powers of
+one Lagrangian, for all the translates of the original class.
+Monodromy density, perfectness in Lemma~\ref{lem:tensor}, and
+\eqref{eq:lag} prove the upper bound in \eqref{eq:level} for $N$.
+The reverse bound was proved using \eqref{eq:qtrace}. The proof for
+$M$ in Section~\ref{sec:proof} works with the entire $h$-plane of
+extremal functionals, again by \eqref{eq:lag}. Finally the adjoint
+argument for \eqref{eq:rec} is independent of $b$ once
+\eqref{eq:level} is established. For the last assertion simply
+iterate, fixing all preceding factors at each step.
+\end{proof}
+
+The accompanying \texttt{check\_nodes.py} checks the node counts,
+Hessian ranks and evaluation lower bounds modulo seven, where
+$2$ is a primitive cube root of unity, as well as the integer
+coefficient in \eqref{eq:qtrace} after multiplication by $d$ and
+division by $\int_Cg$. The proofs above are in characteristic zero.
+
 \section{Testing a single step after a known support}\label{sec:test}
 
 Here is a consequence in which the entire cohomology group under test
@@ -891,6 +1189,13 @@ Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
 \bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
 \emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
 483--506, Theorem 1.1.
+\bibitem{Collino} A. Collino,
+\emph{The Abel--Jacobi isomorphism for the cubic fivefold},
+Pacific J. Math. 122 (1986), 43--55.
+\doilink{10.2140/pjm.1986.122.43}.
+\bibitem{KKMS} G. Kempf, F. Knudsen, D. Mumford and B. Saint-Donat,
+\emph{Toroidal Embeddings I}, Lecture Notes in Math. 339, Springer,
+1973, Chapter II, semistable reduction over a curve.
 \bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
 Publ. Math. IH\'ES 44 (1974), 5--77,
 \href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Corollaire 8.2.8}.
@@ -927,6 +1232,8 @@ and the generalized Hodge and Bloch conjectures for abelian varieties}.
 \bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
 coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
 16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\bibitem{Weyl} H. Weyl, \emph{The Classical Groups, Their Invariants
+and Representations}, Princeton University Press, Chapter VI.
 \bibitem{Wang} B. Wang, \emph{Equivalence of Coniveaus},
 \arx{1803.04450v1}, Appendices B and D.
 \href{https://arxiv.org/abs/1803.04450v2}{Withdrawn 28 November 2026}.
