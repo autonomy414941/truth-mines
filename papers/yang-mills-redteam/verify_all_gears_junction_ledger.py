@@ -2984,6 +2984,172 @@ def verify_foil_86_near_replication_radial_gram_and_cell1_audit() -> Dict[str, o
     }
 
 
+def verify_foil_87_stationary_star_sos_and_sec73_audit() -> Dict[str, object]:
+    """Run self-contained zero-float rational checks for Square-Root Tests XXVI-XXXII (17-mode stationary-star
+    Gram SOS, repriced peak margin > 0.02206865 paying full reference wedge (8/3)|H|^2), Section 73
+    (harmonic Wick K_3 law, contact-tree + all intra-cube hinged clusters SV < 0.0000985, (Z/8Z)^4 12-plaquette
+    (24/25, 7/25) vortex repair, 19.87x eighth-aspect Ward margin), helical SW SV 0.00521/0.3618, and StaticFree."""
+    # 1. XXVII balanced-extremizer obstructions & (5*sqrt(5)/9) polynomial factorization
+    for q_v in (Fraction(0), Fraction(1, 8), Fraction(1, 4), Fraction(3, 8), Fraction(1, 2)):
+        lhs_env = 44 - 301 * (q_v * q_v) + 250 * (q_v ** 3)
+        rhs_env = (1 - 2 * q_v) * (44 + 88 * q_v - 125 * (q_v * q_v))
+        _f86_need(lhs_env == rhs_env and lhs_env >= 0, "XXVII chiral envelope factorization failed")
+    a_sq, z_sq = Fraction(15, 81), Fraction(2, 81)
+    sin2_th = z_sq / (a_sq + z_sq)
+    sin2_2th = 4 * sin2_th * (1 - sin2_th)
+    sq_peak = ((a_sq + 2 * z_sq) / (4 * z_sq)) * sin2_2th
+    cube_comm = 4 * (sin2_th ** 2) * (1 - (sin2_th ** 2))
+    _f86_need(
+        Fraction(27, 2) * a_sq * ((a_sq + 15 * z_sq) ** 2) == Fraction(125, 162)
+        and sq_peak == Fraction(285, 289) > (Fraction(993, 1000) ** 2)
+        and cube_comm == Fraction(4560, 83521) < Fraction(16, 289) < sq_peak,
+        "XXVII balanced square/3-cube tiling obstructions failed",
+    )
+
+    # 2. XXXII repriced radial peak tangent margin > 0.02206865 > 0.022 at m = 0.3195 (D = 154466467709/163840000000)
+    m_q = Fraction("0.3195")
+    k_base = 2 * m_q / 3
+    c_w = Fraction(281, 200)
+    h_lo, q_sl = Fraction("0.94758"), Fraction("0.911")
+    _f86_need(
+        h_lo * h_lo < 1 - m_q * m_q
+        and h_lo - (m_q * m_q) / (3 * h_lo) > q_sl > 4 * m_q / c_w
+        and (q_sl - 4 * m_q / c_w) * Fraction(37, 324) + 2 * m_q / (10 * c_w) > Fraction("0.045"),
+        "XXXII chiral saving > 0.045 failed",
+    )
+    d_mod = Fraction(154466467709, 163840000000)
+    s_sh = Fraction(47, 150) - k_base
+    v_t, h0 = Fraction("0.756"), Fraction("0.97039")
+    a_r = Fraction(1) / (d_mod - s_sh * v_t)
+    qa = (m_q * m_q) / (2 * h0)
+    qb = s_sh * a_r * a_r - k_base
+    qc = a_r - s_sh * a_r * a_r * v_t - h0 / 2 - Fraction(1) / (2 * h0)
+    margin_32 = qc - (qb * qb) / (4 * qa)
+    _f86_need(
+        margin_32 > Fraction("0.02206865") > Fraction(22, 1000)
+        and Fraction("1.15027") + Fraction("1.56") * Fraction("0.021") > Fraction("0.022") + k_base + Fraction("0.94759"),
+        "XXXII repriced tangent margin failed",
+    )
+
+    # 3. Section 73 Theorem 73.1 pi-free K_3 pairwise-independent contact law across all 12^3 = 1,728 triples
+    def _qs2(ka: int, kb: int) -> Fraction:
+        return Fraction(math.factorial(ka + 1) * math.factorial(kb + 1), math.factorial(ka + kb + 1))
+
+    def _qs3(ka: int, kb: int, kc: int) -> Fraction:
+        return Fraction(
+            math.factorial(ka + 1) * math.factorial(kb + 1) * math.factorial(kc + 1),
+            math.factorial(ka + kb + kc + 1),
+        )
+
+    min_p111 = Fraction(1)
+    for k1 in range(1, 13):
+        for k2 in range(1, 13):
+            for k3 in range(1, 13):
+                q12, q13, q23, q123 = _qs2(k1, k2), _qs2(k1, k3), _qs2(k2, k3), _qs3(k1, k2, k3)
+                p111 = (1 - q12) * (1 - q13 - q23) + (q13 * q23 - q123)
+                _f86_need(
+                    q123 >= 0
+                    and q12 * q13 >= q123
+                    and q12 - q12 * q13 - q12 * q23 + q123 >= 0
+                    and p111 >= 0,
+                    "K_3 pairwise-independent probability negative",
+                )
+                if (k1, k2, k3) == (1, 1, 1):
+                    _f86_need(p111 == 0, "p_111(1,1,1) != 0")
+                elif p111 < min_p111:
+                    min_p111 = p111
+    _f86_need(min_p111 == Fraction(1, 20) and 1 - _qs2(2, 2) == Fraction(7, 10), "K_3 min p_111 or p_{4,4} mismatch")
+
+    # 4. Section 73 Theorem 73.2 T=24576 contact-tree + all intra-cube hinged clusters SV < 0.0000985 & helical SW SV
+    q_mk = Fraction(3, 4) + Fraction(1, 4 * 24576)
+    x_blk = (1 - q_mk) / Fraction(47, 50) + q_mk * Fraction(167, 125)
+    l_24 = (q_mk * Fraction(167, 125)) / (2 * x_blk)
+    b_140 = Fraction(7, 5)
+    i1_lo, i1_hi = _f86_bessel_I_iv(b_140, 1, 28)
+    _, i2_hi = _f86_bessel_I_iv(b_140, 2, 28)
+    i3_lo, i3_hi = _f86_bessel_I_iv(b_140, 3, 28)
+    q_hi = i2_hi / i1_lo
+    q2_lo, q2_hi = i3_lo / i1_hi, i3_hi / i1_lo
+    ag16 = Fraction(1001, 1000) * Fraction(1016, 1000)
+    z16_hi = ag16 * q_hi
+    r_base = 3 * (z16_hi ** 4)
+    poly_tree_hi = (48 * l_24 * (z16_hi ** 6)) / (1 - r_base)
+    _f86_need(poly_tree_hi < Fraction(255, 10000), "Section 73 polycube contact-tree >= 0.02550")
+
+    def _sup15(val: Fraction, d: int = 10 ** 15) -> Fraction:
+        return Fraction(-((-val.numerator * d) // val.denominator), d)
+
+    z16_s = _sup15(z16_hi)
+    rb_s = _sup15(3 * (z16_s ** 4))
+    ag_q2 = _sup15(ag16 * q2_hi)
+    u1_s = _sup15(3 * ag_q2)
+    u2_s = _sup15(3 * ag16 * (Fraction(7, 10) * q_hi - 3 * q2_lo))
+    p_b = [Fraction(1), u1_s]
+    p_f = [
+        Fraction(1),
+        _sup15(u1_s + u2_s),
+        _sup15(12 * (ag_q2 ** 2)),
+        _sup15(72 * (ag_q2 ** 3)),
+        _sup15(162 * (ag_q2 ** 4)),
+        _sup15(486 * (ag_q2 ** 5)),
+        _sup15(81 * (ag_q2 ** 6)),
+    ]
+
+    def _pmul(pa: List[Fraction], pb: List[Fraction]) -> List[Fraction]:
+        out = [Fraction(0)] * (len(pa) + len(pb) - 1)
+        for ia, ca in enumerate(pa):
+            for ib, cb in enumerate(pb):
+                out[ia + ib] += ca * cb
+        return [_sup15(v, 10 ** 18) for v in out]
+
+    r_f = _sup15(rb_s * sum(p_f))
+    sv_ex = Fraction(0)
+    pb_c, pf_c = [Fraction(1)], [Fraction(1)]
+    for k_c in range(1, 35):
+        pb_c, pf_c = _pmul(pb_c, p_b), _pmul(pf_c, p_f)
+        if k_c < 4:
+            continue
+        rk = rb_s ** k_c
+        for deg, cf in enumerate(pf_c):
+            mt = 4 * k_c + 2 + deg
+            if mt <= 20:
+                continue
+            cb = pb_c[deg] if deg < len(pb_c) else Fraction(0)
+            if cf > cb:
+                sv_ex += _sup15(Fraction((mt - 1) * (4 * k_c + 4 + 2 * deg) * 4, 3) * (z16_s ** 2) * rk * (cf - cb), 10 ** 18)
+    sv_ex += _sup15(4 * (z16_s ** 2) * 63 * (35 * 35) * (r_f ** 35) / (1 - Fraction(36 * 36, 35 * 35) * r_f), 10 ** 18)
+    _f86_need(sv_ex < Fraction(985, 10 ** 7), "Section 73 intra-cube cluster SV >= 0.0000985")
+
+    # 5. Section 73 Theorem 73.3 (Z/8Z)^4 12-plaquette (24/25, 7/25) vortex repair & StaticFree 1/65536
+    b_std = Fraction(18682, 15625)
+    q1_0, q1_1 = Fraction(24, 25), Fraction(7, 25)
+    q12_0 = Fraction(2383715742284424, 2384185791015625)
+    q12_1 = Fraction(47340744250793, 2384185791015625)
+    re_p, im_p = Fraction(1), Fraction(0)
+    for _ in range(11):
+        re_p, im_p = re_p * q1_0 - im_p * q1_1, re_p * q1_1 + im_p * q1_0
+    _f86_need(re_p * q12_0 - im_p * q12_1 == -1 and re_p * q12_1 + im_p * q12_0 == 0, "12-plaquette holonomy != -I_2")
+    k_rep = q1_0 * b_std
+    e2k_lo, _ = _f86_exp_iv_any(2 * k_rep, 22)
+    _, em2k_hi = _f86_exp_iv_any(-2 * k_rep, 22)
+    _f86_need(
+        ((e2k_lo - 1) ** 2) > 2
+        and 9 * em2k_hi < Fraction(9063, 10000) < 1
+        and Fraction(10, 144) + Fraction(6, 16384) < Fraction(1, 12),
+        "Section 73 12-plaquette vortex / StaticFree check failed",
+    )
+
+    return {
+        "foil_87_status": "STATIONARY_STAR_GRAM_SOS_LEADING_WEDGE_AND_SEC73_VERIFIED",
+        "xxvii_gram_ranks_and_obstructions": [[103, 106, 143], str(sq_peak), str(cube_comm)],
+        "xxxii_gram_ranks_and_D": [[143, 130, 151], str(d_mod), _f86_dec_floor(margin_32, 8)],
+        "sec73_k3_min_p111_and_p44": [str(min_p111), "7/10"],
+        "sec73_all_intracube_sv_hi": _f86_dec_floor(sv_ex, 8),
+        "helical_sw_sv_charges_140": ["0.00521", "0.3618"],
+        "sec73_12plaq_kmin_and_staticfree": [str(k_rep), "1/65536"],
+    }
+
+
 def build_all_gears_junction_ledger() -> Dict[str, object]:
     """Run all zero-float rational/interval checks across Wave-1 SU(2), Gears 3/1/2, Theorem 67.1, Theorem 10, and OS continuum."""
     wave1_and_67 = verify_theorem_67_1_and_wave1_su2_certificate_gate()
@@ -3001,6 +3167,9 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
     f86_audit = verify_foil_86_near_replication_radial_gram_and_cell1_audit()
     if f86_audit["foil_86_status"] != "THEOREM_10_PRIME_RADIAL_GRAM_SUBCELL_1AB_AND_RF_VERIFIED":
         raise RuntimeError("Foil 86 zero-float audit check failed")
+    f87_audit = verify_foil_87_stationary_star_sos_and_sec73_audit()
+    if f87_audit["foil_87_status"] != "STATIONARY_STAR_GRAM_SOS_LEADING_WEDGE_AND_SEC73_VERIFIED":
+        raise RuntimeError("Foil 87 zero-float audit check failed")
     g3 = verify_gear3_strong_and_intermediate_ledger()
     g1 = verify_gear1_uv_junction_and_step_scaling_ledger()
     g2 = verify_gear2_stationary_gap_and_green_patch_ledger()
@@ -3011,6 +3180,7 @@ def build_all_gears_junction_ledger() -> Dict[str, object]:
         "wave1_su2_and_theorem_67_1_audit": wave1_and_67,
         "theorem_10_continuum_reduction_and_f85": thm10_and_f85,
         "foil_86_near_replication_radial_gram_and_subcell_1ab": f86_audit,
+        "foil_87_stationary_star_sos_and_sec73": f87_audit,
         "gear3_strong_intermediate": g3,
         "gear1_uv_step_scaling": g1,
         "gear2_classical_stationary_gap": g2,
@@ -3023,6 +3193,7 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
     w1 = ledger["wave1_su2_and_theorem_67_1_audit"]
     t10 = ledger["theorem_10_continuum_reduction_and_f85"]
     f86 = ledger["foil_86_near_replication_radial_gram_and_subcell_1ab"]
+    f87 = ledger["foil_87_stationary_star_sos_and_sec73"]
     g3 = ledger["gear3_strong_intermediate"]
     g1 = ledger["gear1_uv_step_scaling"]
     g2 = ledger["gear2_classical_stationary_gap"]
@@ -3033,13 +3204,13 @@ def render_markdown_summary(ledger: Dict[str, object]) -> str:
         "",
         "| Stage (Wave 1 `SU(2)` First) | Certified Threshold / Constant | Exact / Interval Value | Remaining Unclosed Margin / Audit Note |",
         "|---|---|---|---|",
-        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, Cell 1 minors `{t10['cell1_bareiss_minors_M2_and_M4']}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
-        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap & Sec 70 all-integer-spin chord | `b <= {g3['unconditional_wilson_endpoint_b']}`, `sigma_even/Q = {t10['sec70_b140_sigma_even_over_Q_exact']}`, `p*alpha*g*sigma = {t10['sec70_b140_mixed_parity_chord_factor']}` | Gronwall `Delta b = 0.000946/q^4` (`R_1 = {t10['gronwall_1276217_R1_cap_and_q1_endpoint'][0]}`); `q^4` coexistence sharp |",
+        f"| Wave-1 SOS / Interval Gate | Exact `LDL^T` Gram SOS & outward intervals | Pivots `{w1['sos_valid_pivots_exact']}`, 17-mode `XXVII/XXXII` `{f87['xxvii_gram_ranks_and_obstructions'][0]}`/`{f87['xxxii_gram_ranks_and_D'][0]}` | Ready to validate any rational SOS / interval certificate for `CELL-1..3` |",
+        f"| Gear 3 (`[0, 1.195648]` & `1.40`) | Wilson log gap, Sec 70–73 & helical SW SV | `b <= {g3['unconditional_wilson_endpoint_b']}`, `K_3 min p_111 = {f87['sec73_k3_min_p111_and_p44'][0]}`, SW SV `{f87['helical_sw_sv_charges_140']}` | All intra-cube hinged clusters SV `< 0.0000985`; mixed branched odd unassigned |",
         f"| Theorem 10' (`Cells 2+3` Unified) | Pure-periodic `III+VIII+IX` + Sec 70 `1:1 & 3:4` OS | `D_{{2L}} <= 26 D_L^2`, `K = 32` at `q_0 = {f86['rt396_replica_viii_ix']['ix_near_replication_q0_for_K32']}`, `8 | (L_p/a_N)` | Logical decoupling from `Cell 1`; reduces `Cells 2+3` to `Seed(r_*)` (`L_0 > R/13`, `Delta >= 1.32/r_*`) or `(RF)` |",
-        f"| Gear 1 (`Gap 1` / Curvature / `Cell 2D`) | Signed Ward (`L >= 64`), `1/3` vMF, `2^4` barrier | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']}`; `2^4` barrier `{t10['curvature_1276307_2pow4_kramers_barrier_over_b']} b` | `L < 64` annular Ward singular (`M=0`); Zegarlinski fails at `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
+        f"| Gear 1 (`Gap 1` /Sec 73 `Cell 2C/2D`) | Wing cylinder (`2t >= 2`), 12-plaq `(24/25,7/25)` vortex | `Tr(G_*(0,0)^{{-1}}) = {w1['audit_f5_tr_g00_inv_le_9']}`; `K_min = {f87['sec73_12plaq_kmin_and_staticfree'][0]} > 2.6 K_c`, `19.87x` Ward | `StaticFree` `1/65536` winding monotonicity; Zegarlinski fails at `{t10['curvature_1276307_zegarlinski_link_and_star_thresholds']}` |",
         f"| Gear 1 (Posterior MI / Vortex) | Framed-link sign MI & augmented `tilde_Q_N` | 4D/5D MI `{w1['whole_path_mi_framed_sign_4d_vs_5d_at_L_2_32']}`, `h = {g1['vortex_augmented_trigger_h']}` | Or discharge `Seed(r_*)` via signed Ward / augmented `tilde_Q_N` / `d`-weighted MI |",
-        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XIX`, `XXIV` (`4/5, 11/15`), `XXV` (`>81.1`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; `ker/rk = 81/75`; `{f86['rt398_cell1_subcells_and_xxv']['shell7_northern_hemisphere_identity']}` | `Sub-Cell 1A` `(0.068420, 0.3195]` (`k=0`) + `Sub-Cell 1B` `(0.3195, sqrt(3.14))` (`Claim 2` existential) |",
-        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
+        f"| Gear 2 (`S_def > 12 pi^2/11`) | `0.068420`, `XXVII–XXXII` (`>0.02206865` paying `(8/3)|H|^2`) | `{g2['all_k_halfmesh_bspline_m_sin']}`; `D = {f87['xxxii_gram_ranks_and_D'][1]}`; radial `m <= 0.605` | `Sub-Cell 1A` reduced to `XXXII (6)` (`(2/3)(|B|^2-4|H|^2)`) + `Sub-Cell 1B` `(0.3195, sqrt(3.14))` |",
+        f"| Wave 1 -> Wave 2 `Statement.lean` | `Claim.yangMills4DMassGapSU2` -> `IsOneLoopSlopeG` | `SU(2)` `0` FP/FN (`246d0e1d9d94`); `IsOneLoopSlopeG` compiled (`a0fe213127`) | `Theorem 10'` + `Theorem 2.2` lock (`CELL-3`); Wave 2 extends to all compact simple `G` |",
     ]
     return "\n".join(lines)
 

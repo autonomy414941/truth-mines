@@ -54,9 +54,9 @@ INV_TWO_LOOP_SLOPE_SU2 = (3.0 * (math.pi ** 2)) / 11.0          # 3 pi^2 / 11 ~=
 TARGET_STEP_DESCENT_SU2 = TWO_LOOP_SLOPE_SU2 * math.log(2.0)    # alpha * ln 2 ~= 0.25751204
 
 
-# =============================================================================
+# ===
 # 1. Quaternion / SU(2), Magnetic Twist & Wilson Flow Primitives (D = 4, 5)
-# =============================================================================
+# ===
 
 def qmul(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Vectorized Hamilton quaternion product on arrays of shape (..., 4)."""
@@ -303,9 +303,9 @@ def lattice_tree_flow_kernel_magnetic_twist(shape: Tuple[int, ...], t: float) ->
     return ((D - 1) / (2.0 * vol)) * tot_modes
 
 
-# =============================================================================
+# ===
 # 2. Foil 1: 4D U(1) (Exact Free Maxwell + Compact 4D U(1) Photon & Flow Foil)
-# =============================================================================
+# ===
 
 def u1_staple_sum_4d(theta: np.ndarray, mu: int) -> np.ndarray:
     """Complex aligned staple sum C_mu(x) = R * exp(i * phi_0) for 4D U(1) angle array."""
@@ -473,9 +473,9 @@ def run_foil1_4d_u1(seed: int = 20261226) -> Dict[str, object]:
     }
 
 
-# =============================================================================
+# ===
 # 3. Foil 2: 5D Pure SU(2) (UV Transient vs IR-Free Plateau / Reversal)
-# =============================================================================
+# ===
 
 def run_foil2_5d_su2(seed: int = 20261227) -> Dict[str, object]:
     """
@@ -531,9 +531,9 @@ def run_foil2_5d_su2(seed: int = 20261227) -> Dict[str, object]:
     }
 
 
-# =============================================================================
+# ===
 # 4. Foil 3: Toron Moduli & Smooth Harmonic Pi-Flux Block Boundary Test (B=4^4)
-# =============================================================================
+# ===
 
 def run_foil3_toron_and_block_bc(seed: int = 20261228) -> Dict[str, object]:
     """
@@ -630,9 +630,9 @@ def run_foil3_toron_and_block_bc(seed: int = 20261228) -> Dict[str, object]:
     }
 
 
-# =============================================================================
+# ===
 # 5. Foil 4: S^3 Double-Well Barrier & Exact 512x512 Q_8 Gauge Tunneling Foil
-# =============================================================================
+# ===
 
 def run_foil4_s3_double_well_and_q8() -> Dict[str, object]:
     """
@@ -727,9 +727,9 @@ def run_foil4_s3_double_well_and_q8() -> Dict[str, object]:
     }
 
 
-# =============================================================================
+# ===
 # 6. Foil 5: Small-Lattice 4D SU(2) (Untwisted vs Magnetic-Twist Flow & beta_*)
-# =============================================================================
+# ===
 
 def run_foil5_4d_su2_and_beta_star_ledger(seed: int = 20261229) -> Dict[str, object]:
     """
@@ -838,9 +838,9 @@ def run_foil5_4d_su2_and_beta_star_ledger(seed: int = 20261229) -> Dict[str, obj
     }
 
 
-# =============================================================================
+# ===
 # 6B. Foil 6: Dual Spin-Foam Sign-Erasure, Gear 1 SF False-Positive & Gear 3 Collar
-# =============================================================================
+# ===
 
 def _wigner_3j_int(j1: int, j2: int, j3: int, m1: int, m2: int, m3: int) -> float:
     """Exact Racah formula for integer-spin Wigner 3j symbol (j1 j2 j3; m1 m2 m3)."""
@@ -1146,9 +1146,9 @@ def run_foil6_dual_spinfoam_sf_and_collar_audits(seed: int = 20261230) -> Dict[s
     }
 
 
-# =============================================================================
+# ===
 # 7. Reusable Pre-Lean Candidate Inequality Auditors & Self-Test Runner
-# =============================================================================
+# ===
 
 def audit_gear1_flow_candidate(
     candidate_lb_delta_b: Callable[[float, int, int, bool], float],
@@ -1192,10 +1192,10 @@ def audit_gear1_flow_candidate(
 
 
 
-# ==============================================================================
+# ===
 # 7. FOIL 7: Double-Twisted (m12=1, m34=1) Fractional Instanton, Gear-1 beta_*
 #    Bottlenecks, and Gear-3 Two-Replica Swap-Gate Volume-Collapse Audit
-# ==============================================================================
+# ===
 
 _DT_PAIRS = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
 _DT_PAIR_IDX = {p: i for i, p in enumerate(_DT_PAIRS)}
@@ -1638,10 +1638,10 @@ def run_foil7_double_twisted_and_swap_gate_audits() -> Dict[str, object]:
 
 
 
-# ==============================================================================
+# ===
 # 8. FOIL 8: Theorem-A Three-Torus / C-Odd Closure Audit (RT-12) and
 #    Signed-Descent Explicit beta_* / (SSB) Perturbed-Ball Counterexamples (RT-13, RT-14)
-# ==============================================================================
+# ===
 
 def run_foil8_r2_closure_and_ssb_ball_audits() -> Dict[str, object]:
     """
@@ -1973,10 +1973,10 @@ def audit_gear3_worst_bc_block_contraction(
 
 
 
-# ==============================================================================
+# ===
 # FOIL 9: Exact Conditional-Minimizer Hessian Limits, Asymmetric Peierls +
 #         Heat-Bath b_c^* Floor, and Mid-Band Relative-Seam Audit (RT-15 to RT-17)
-# ==============================================================================
+# ===
 
 def _build_intracell_tree_rt15(D: int):
     tree_links = set()
@@ -2558,9 +2558,9 @@ def run_foil10_multiscale_joints_and_beta_star_audits() -> Dict[str, object]:
     """
     from scipy.special import i0e, i1e, ive
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-18A: Smooth 4D exact-2-form Hodge wavepacket vs 4-link refresh at b=8
-    # -------------------------------------------------------------------------
+# ---
     L_h = 12
     ks = 2.0 * np.pi * np.arange(L_h) / L_h
     K0, K1, K2, K3 = np.meshgrid(ks, ks, ks, ks, indexing="ij")
@@ -2647,9 +2647,9 @@ def run_foil10_multiscale_joints_and_beta_star_audits() -> Dict[str, object]:
             "passes_1_over_24000": bool(p_cond_b8 <= 1.0 / 24000.0),
         }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-18B: Dirichlet cube [0, B]^d charged Hessian & 4D SU(2) unwinding test
-    # -------------------------------------------------------------------------
+# ---
     def charged_2d_lmin(B_side: int, alpha_ang: float) -> float:
         E_list = [(x, y, 0) for x in range(B_side) for y in range(1, B_side)] + [
             (x, y, 1) for x in range(1, B_side) for y in range(B_side)
@@ -2830,9 +2830,9 @@ def run_foil10_multiscale_joints_and_beta_star_audits() -> Dict[str, object]:
     kp_p_max_B4 = 1.0 / (9.0 * D0_B4_min)
     cp_deriv_radius_shrink_B4 = (16.0 / kp_p_max_B4) ** 2
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-19: Magnetic response 2*ell(a_rect), FP magnetic det, & drift budget
-    # -------------------------------------------------------------------------
+# ---
     f0_b = lambda t: i0e(2.0 * t)
     f1_b = lambda t: 2.0 * (i0e(2.0 * t) - i1e(2.0 * t))
     Z_bz, _ = quad(lambda t: f0_b(t) ** 4, 0.0, np.inf, epsabs=1e-13, epsrel=1e-13, limit=300)
@@ -2916,9 +2916,9 @@ def run_foil10_multiscale_joints_and_beta_star_audits() -> Dict[str, object]:
     # Budget check: 2 * M * H_* <= 6 at M >= 0.687 (1-step bare-to-(62a) shift), H_* >= |2*ell(a_rect)| * delta_rect
     delta_rect_max_2MH_budget6 = 6.0 / (2.0 * 0.687 * abs(two_ell_su2))
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-20: Arbitrary-depth (80)-(81) G_j, H_j, slice gap, & (89) IMS ceiling
-    # -------------------------------------------------------------------------
+# ---
     eta_p = 8.0
 
     def eval_G_depth(N_fin: int, depth: int):
@@ -3007,9 +3007,9 @@ def run_foil10_multiscale_joints_and_beta_star_audits() -> Dict[str, object]:
     nu_ims_taper_R4 = math.sqrt((0.5 * eps_opt / taper_prod) / (6561.0 * 3.0 * cstar_inf))
     b_rms_taper_R4 = (1.5 * cpw_inf) / (nu_ims_taper_R4 ** 2)
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-21: Theorem A odd L = 3, k = 2 (9x blocking) telescope & beta_* ledger
-    # -------------------------------------------------------------------------
+# ---
     def twisted_Y_sum_L3(dims_c: Tuple[int, int, int, int], steps: int = 2):
         Lb = 3
         Lf = Lb ** steps
@@ -4350,11 +4350,11 @@ def run_foil12_symmetrization_compact_pins_and_bridge_audits() -> Dict[str, obje
 
 
 
-# ==============================================================================
+# ===
 # FOIL 13: 2D sqrt(2)xsqrt(2) Pair-Decimation Anisotropy, Quaternionic Vertex
 #          Chord-Support B(z) & Unflagged L=6 Nielsen-Olesen Fiber Bifurcation,
 #          Rectangle-Shell d''(0), and Theorem A / Ball-Renewal Audits (RT-30..33)
-# ==============================================================================
+# ===
 
 def _left_quat_matrix_4x4(q: np.ndarray) -> np.ndarray:
     """Real 4x4 matrix of left quaternion multiplication L_q x = q * x."""
@@ -4530,9 +4530,9 @@ def run_foil13_pair_decimation_vertex_support_and_theorem_a_audits() -> Dict[str
     from scipy.special import i1, i1e, iv
     from scipy.stats import chi2
 
-    # ------------------------------------------------------------------
+# ---
     # RT-30: 2D sqrt(2)xsqrt(2) diagonal pair-decimation geometry & 6-plane anisotropy
-    # ------------------------------------------------------------------
+# ---
     def rot_mat(i: int, j: int) -> np.ndarray:
         M = np.eye(4, dtype=np.float64)
         s = 1.0 / math.sqrt(2.0)
@@ -4592,9 +4592,9 @@ def run_foil13_pair_decimation_vertex_support_and_theorem_a_audits() -> Dict[str
         "cycles_1_to_6": pair_cycles,
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-31: Vertex matrix B(z) verification (Step 1 + Sub-step 2) & L=6 Nielsen-Olesen bifurcation
-    # ------------------------------------------------------------------
+# ---
     c_s1 = np.ones((4, 4), dtype=np.float64) - np.eye(4, dtype=np.float64)
     c_s2 = np.array(
         [[0.0, 0.5, 2.0, 2.0], [0.5, 0.0, 0.5, 0.5], [2.0, 0.5, 0.0, 2.0], [2.0, 0.5, 2.0, 0.0]],
@@ -4827,9 +4827,9 @@ def run_foil13_pair_decimation_vertex_support_and_theorem_a_audits() -> Dict[str
         },
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-32: gear1-rectangle-shell-derivative.md O(c/b) cancellation & d''(0) curvature
-    # ------------------------------------------------------------------
+# ---
     T_u1 = -2.5867515
     dp_u1 = 2.52202384
     Tp_u1 = -0.06472766
@@ -4864,9 +4864,9 @@ def run_foil13_pair_decimation_vertex_support_and_theorem_a_audits() -> Dict[str
         "second_order_step_loss_at_b6_c_neg0p1036": round(quad_loss_b6, 6),
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-33: Theorem A (m34=1) directional gaps, 3-torus winding, J->inf drift, & ball renewal
-    # ------------------------------------------------------------------
+# ---
     q8_shifts = [(0.0, 0.0, 0.5, 0.0), (0.0, 0.0, 0.0, 0.5), (0.0, 0.0, 0.5, 0.5)]
 
     def init_wilson_R_q8(dims: Tuple[int, ...]) -> Dict[Tuple[float, ...], np.ndarray]:
@@ -5016,12 +5016,12 @@ def run_foil13_pair_decimation_vertex_support_and_theorem_a_audits() -> Dict[str
 
 
 
-# ==============================================================================
+# ===
 # FOIL 14: JointChord Multi-Layer Amplification & Monolithic J(b)->inf Collapse,
 #          Good-Collar Prekopa-Leindler & Ball-Renewal Ceiling b_0 Audit,
 #          4D SU(2) Dyson-Schwinger Force-Trace Covariance Sign Reversal, and
 #          Center-Vortex Pinch / Relative Gap-Slope Foil Audits (RT-34..37)
-# ==============================================================================
+# ===
 
 def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, object]:
     """
@@ -5051,9 +5051,9 @@ def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, o
     from scipy.special import i1, iv
     from scipy.stats import chi2
 
-    # ------------------------------------------------------------------
+# ---
     # RT-34: JointChord.lean exact triangular recursion & monolithic J(b) -> inf scaling
-    # ------------------------------------------------------------------
+# ---
     def solve_joint_chord_system(n_layers: int, r_val: float) -> Tuple[np.ndarray, float, float, float]:
         A_mat = np.eye(2 * n_layers, dtype=np.float64)
         rhs = np.zeros(2 * n_layers, dtype=np.float64)
@@ -5120,9 +5120,9 @@ def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, o
         ],
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-35: gear1-good-collar-and-marked-plaquettes.md & ball-renewal ceiling b_0 audit
-    # ------------------------------------------------------------------
+# ---
     # 1. Direct numerical verification of GuardIntegral Prekopa-Leindler collar removal on S^3 x B_q^3:
     q_rad = 0.15
     g1d = np.linspace(-q_rad, q_rad, 17)
@@ -5207,9 +5207,9 @@ def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, o
         ],
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-36: 16-vertex parity star cover & 4D SU(2) Dyson-Schwinger covariance sign reversal
-    # ------------------------------------------------------------------
+# ---
     star_M = [0, 0, 2, 3, 3, 1, 2, 1, 1, 2, 1, 3, 3, 2, 0, 0]
     star_cover_exact = True
     for x_p in range(16):
@@ -5332,9 +5332,9 @@ def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, o
         "su2_4d_4pow4_dyson_schwinger_scan": ds_scan,
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-37: Center-vortex pinch, nu=1 critical foil, M-mode shapeFour_to_shapeTwo audit, & W8-199
-    # ------------------------------------------------------------------
+# ---
     r8_1, r8_2 = 1.0 / 400.0, 1.0 / 240.0
     A8_1 = 0.5 * math.log(((1.0 + 7.0 * r8_1) ** 2) / (1.0 + 7.0 * (r8_1 ** 2)))
     A8_2 = 0.5 * math.log(((1.0 + 7.0 * r8_2) ** 2) / (1.0 + 7.0 * (r8_2 ** 2)))
@@ -5386,12 +5386,12 @@ def run_foil14_joint_chord_collar_b0_and_dyson_schwinger_audits() -> Dict[str, o
 
 
 
-# ==============================================================================
+# ===
 # FOIL 15: Theorem A Terminal Calderon-Zygmund C_eff(0) Singularity & Split,
 #          MagneticCascade Exact Alias Contraction & 3-Model Separation,
 #          FIFO Cutoff-Repair Queue Harmonic-Divergence Overwrite Radius, and
 #          WilsonSeamMoments Even Log-Odds Seam Criteria Audits (RT-38..41)
-# ==============================================================================
+# ===
 
 def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits() -> Dict[str, object]:
     """
@@ -5418,9 +5418,9 @@ def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits
     """
     q8_shifts = [(0.0, 0.0, 0.5, 0.0), (0.0, 0.0, 0.0, 0.5), (0.0, 0.0, 0.5, 0.5)]
 
-    # ------------------------------------------------------------------
+# ---
     # RT-38: Terminal two-form C_eff(0) discontinuity at p=0 & Calderon-Zygmund shape shift
-    # ------------------------------------------------------------------
+# ---
     def eval_aniso_terminal_shift(R_box: int, c_map: Dict[Tuple[int, int], float]) -> float:
         def sum_f_on_torus(dims: Tuple[int, int, int, int]) -> float:
             tot_f = 0.0
@@ -5484,9 +5484,9 @@ def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits
         ],
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-39: MagneticCascade.lean alias contraction <= 1/4 & three-model 4-cycle separation
-    # ------------------------------------------------------------------
+# ---
     pts = np.linspace(-math.pi, math.pi, 17)
     g0, g1, g2, g3 = np.meshgrid(pts, pts, pts, pts, indexing="ij")
     max_alias_4d = 0.0
@@ -5519,9 +5519,9 @@ def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits
         "coarse_8grid_vs_12grid_cycle8_ward_interp_drift": [0.39170, 0.26522, round(0.39170 / 0.26522 - 1.0, 4)],
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-40: gear1-two-loop-transport.md & gear1-marked-dislocations.md radius / beta_* audit
-    # ------------------------------------------------------------------
+# ---
     four_over_alpha = 4.0 * INV_TWO_LOOP_SLOPE_SU2
     sigma_mark = 10.8
     h_mark = 11.0
@@ -5547,9 +5547,9 @@ def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits
         ),
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-41: SlabLogContrast.lean & WilsonSeamMoments.lean (efe2b16e00) even-moment & U(1) audit
-    # ------------------------------------------------------------------
+# ---
     seam_moment_checks: Dict[str, object] = {}
     for sig_v in (0.240, 0.300, 0.350):
         true_l, _ = quad(
@@ -5607,12 +5607,12 @@ def run_foil15_terminal_cz_magnetic_cascade_dislocations_and_seam_moments_audits
 
 
 
-# ==============================================================================
+# ===
 # FOIL 16: BinaryTransfer Rectangular Aspect & Interacting 2x3^3 Inputs + DS,
 #          AngularPin Fixed-V Conditional (H2) Cell/4D Bifurcation & L>=7 Repair,
 #          CartanGreenProjectorZ4 + HypercubeInstanton + Exact BPST Path on Z^4,
 #          and Temporal Perturbation Ball / Wrong-Sign (SSB) Foil Audits (RT-42..45)
-# ==============================================================================
+# ===
 
 def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits() -> Dict[str, object]:
     """
@@ -5653,9 +5653,9 @@ def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits(
         s_a = np.where(n_a > 1e-12, np.sin(n_a) / np.maximum(n_a, 1e-12), 1.0 - (n_a * n_a) / 6.0)
         return np.concatenate([c_a, s_a * v_arr], axis=-1)
 
-    # ------------------------------------------------------------------
+# ---
     # RT-42: BinaryTransfer rational power cascade + 4D SU(2) 2x3^3 B, rho & DS check
-    # ------------------------------------------------------------------
+# ---
     D_rat = 10 ** 12
 
     def q_pow_bounds(x: Q, p: int, q_den: int) -> Tuple[Q, Q]:
@@ -5894,9 +5894,9 @@ def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits(
         "su2_kp_mc_intermediate_boxes_b104": mc_boxes_104,
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-43: AngularPin (gear1-compact-directional-pins.md) Fixed-V Conditional (H2) Audit
-    # ------------------------------------------------------------------
+# ---
     gl_x, gl_w = np.polynomial.legendre.leggauss(120)
 
     def chi_ang_pin(s_arr: np.ndarray, r_in: float = 0.47, r_out: float = 0.50) -> np.ndarray:
@@ -6096,9 +6096,9 @@ def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits(
         "interpolated_4d_plaquette_flag_fcrit_rad": round(fcrit_no_est, 4),
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-44: Gear 2 CartanGreenProjectorZ4 + HypercubeInstantonBarrierZ4 + Exact BPST Path
-    # ------------------------------------------------------------------
+# ---
     def g_z4(n0: int, n1: int, n2: int, n3: int) -> float:
         val, _ = integrate.quad(
             lambda v: 0.5 * ive(abs(n0), v) * ive(abs(n1), v) * ive(abs(n2), v) * ive(abs(n3), v),
@@ -6248,9 +6248,9 @@ def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits(
         "exact_bpst_to_hurwitz_pure_gauge_unwinding_scan": bpst_scan,
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-45: Temporal Perturbation Ball T(b), Wrong-Sign Scalar (SSB) Foil, & Ball-Radius Collapse
-    # ------------------------------------------------------------------
+# ---
     def chain_sup_m32(b_v: float) -> Dict[str, float]:
         # SU(2): sum_{l>=1} (l+1)^2 (I_{l+1}(b)/I_1(b))^32
         su2_s = sum(((l_i + 1) ** 2) * ((float(ive(l_i + 1, b_v) / ive(1, b_v))) ** 32) for l_i in range(1, 45))
@@ -6313,12 +6313,12 @@ def run_foil16_binary_transfer_angular_pin_cartan_bpst_and_temporal_ball_audits(
 
 
 
-# ==============================================================================
+# ===
 # FOIL 17: Single-Ray Contrast (SectorWindow & AnisotropicMargin),
 #          Bare PlaquetteRestoration & Magnetic-Sheet H Thresholds + Sparse Exits,
 #          3x4^3 Six-Strands & Disconnected Double-Square Gram Dressing,
 #          and Posterior Band-Stability Log-Normal Jensen + Raw Sheet Obstruction (RT-46..49)
-# ==============================================================================
+# ===
 
 def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability_audits() -> Dict[str, object]:
     """
@@ -6357,9 +6357,9 @@ def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability
     from scipy.optimize import minimize_scalar
     from scipy.special import i0, i1, iv, ive
 
-    # ------------------------------------------------------------------
+# ---
     # RT-46: Single-Ray Contrast (AnisotropicMargin & SectorWindow)
-    # ------------------------------------------------------------------
+# ---
     def q_contrast_u1_4d(R_v: int) -> float:
         m = np.arange(8 * R_v)
         r = np.arange(R_v)
@@ -6451,9 +6451,9 @@ def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability
         "dynamic_stopping_R256_log4_terminal_B_floor": round(math.exp(4.0), 4),
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-47: Bare PlaquetteRestoration, Magnetic-Sheet H Thresholds & Sparse-Exits b=30,000
-    # ------------------------------------------------------------------
+# ---
     def one_face_haar_audit(b_v: float) -> Tuple[float, float, float]:
         z_true = 2.0 * float(ive(1, b_v)) / b_v
         pref = math.sqrt(2.0 / math.pi) * (b_v ** (-1.5))
@@ -6559,9 +6559,9 @@ def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability
         "sparse_exits_b30000_M_and_2pM": [round(ratio_sp, 5), round(M_sp / 1e11, 4), round(two_p_M_sp, 5)],
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-48: 3x4^3 Six-Strands, 17,184 Disjoint Double-Squares & ParityStarCover Floor
-    # ------------------------------------------------------------------
+# ---
     plaqs_4c = []
     for x0 in range(4):
         for y0 in range(4):
@@ -6613,9 +6613,9 @@ def run_foil17_single_ray_contrast_magnetic_sheet_six_strands_and_band_stability
         "parity_star_rational_var_floor_log10_gain_at_b21": round(log10_floor_gain_b21, 2),
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-49: Posterior Band Stability (Log-Normal Jensen Gap) & Sheet-Switching Raw Obstruction
-    # ------------------------------------------------------------------
+# ---
     # §6 4-input budget check:
     m2_b = 0.026
     v_d2 = 0.0022
@@ -6717,9 +6717,9 @@ def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -
     from itertools import permutations, product
     from scipy.special import iv
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-50: Symmetric Dyadic Support scale wall & 4D (Z/2Z)^4 45-mode cell Hessian
-    # -------------------------------------------------------------------------
+# ---
     Lambda_sym = 50000.0
     rt50_scales = {}
     for D_blk, delta_v, k_v in [(2, 3e-9, 2.5e-5), (4, 8e-14, 5e-10)]:
@@ -6816,9 +6816,9 @@ def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -
         "luscher_weisz_outside_dyadic_cap_ratio": round((1.0 / 12.0) / (3.0 / 160.0), 4),
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-51: Uncut 1-block saddle-point expansion (exact polynomial algebra) + 2-step d'(0)
-    # -------------------------------------------------------------------------
+# ---
     n_gl = 110
     chi_nodes, chi_w = np.polynomial.legendre.leggauss(n_gl)
     chi_g = 0.5 * math.pi * (chi_nodes + 1.0)
@@ -6917,9 +6917,9 @@ def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -
         "twostep_symanzik_d_prime_0_ker45_su2": round(d_prime_0_su2, 6),
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-52: 3x4^3 Eight-Strand Combinatorics & Orthogonal-Plane Variance Audit
-    # -------------------------------------------------------------------------
+# ---
     def _e3(u_pt: tuple, d_ax: int) -> int:
         return 3 * (16 * u_pt[0] + 4 * u_pt[1] + u_pt[2]) + d_ax
 
@@ -7102,9 +7102,9 @@ def run_foil18_symmetric_dyadic_uncut_expansion_and_eight_strand_tail_audits() -
         "pair_fourth_moment_and_orthogonal_plane_audit": pair_moment_audit,
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-53: All-Orders Support-Sampling Tail & Finite-Middle 10..52 Bottleneck
-    # -------------------------------------------------------------------------
+# ---
     def _unpack3(y_i: int) -> tuple:
         return (y_i // 48, (y_i // 12) % 4, (y_i // 3) % 4), y_i % 3
 
@@ -7341,9 +7341,9 @@ def run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits() -> Dict[st
     from random import Random
     from scipy.special import iv, ive
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-54: Two-rate arithmetic, WindowPullback/Renewal p=48 tower & RayAnchor
-    # -------------------------------------------------------------------------
+# ---
     alpha_unit = 1.0
     gamma_rate = 0.75 * alpha_unit
     D_dyadic = 2.0
@@ -7385,9 +7385,9 @@ def run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits() -> Dict[st
         ],
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-55: Bad-Plaquette Chebyshev Primal/Dual LP, 138,560 Vertex Paths & Halo Explosion
-    # -------------------------------------------------------------------------
+# ---
     a_primal = np.array(
         [
             114571451664338, 74573844439875, 28588065215306, -5913356911423,
@@ -7549,9 +7549,9 @@ def run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits() -> Dict[st
         ],
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-56: CartanTorusStationaryGapZ4 Virial bound & Dirac-face stability audit
-    # -------------------------------------------------------------------------
+# ---
     xv = np.linspace(-math.pi, math.pi, 40001)
     vir_margin = (1.0 - np.cos(xv)) - ((2.0 / math.pi) * np.abs(xv - np.sin(xv)) + (1.0 / 3.0) * xv * np.sin(xv))
     min_vir_margin = float(np.min(vir_margin))
@@ -7615,9 +7615,9 @@ def run_foil19_two_rate_window_badface_cartan_and_prism_exit_audits() -> Dict[st
         "dirac_monopole_coulomb_sectors_vs_1div20_residual_gate": dirac_sectors,
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-57: Two-Color Prism 2048-Sign Determinant, KL/chi^2 Refresh Obstruction & ExitReserve
-    # -------------------------------------------------------------------------
+# ---
     def _e3(u_pt: tuple, d_ax: int) -> int:
         return 3 * (16 * u_pt[0] + 4 * u_pt[1] + u_pt[2]) + d_ax
 
@@ -8074,9 +8074,9 @@ def run_foil20_pair_step_two_stage_cap_and_constructive_closure() -> Dict[str, o
                 dU = dVk
             return e_tot, _qexp_vjp(phi_r, _madj_b(dq_all, base_q)).reshape(-1)
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-58: Pair-Step All-Group Multi-Layer Telescope & Stage-1 vMF Cutoff
-    # -------------------------------------------------------------------------
+# ---
     L4 = _PairLat(np.diag([4, 4, 4, 4]), np.ones((4, 4)))
     st1 = _PairStep(L4, ("p", 0, 1), h=1.0)
     st2 = _PairStep(st1.N, ("p", 2, 3), h=1.0)
@@ -8182,9 +8182,9 @@ def run_foil20_pair_step_two_stage_cap_and_constructive_closure() -> Dict[str, o
         "stage1_vmf_tail_exponents_vs_9p84": stage1_table,
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-59: Cycle-2 Equator Concavity Diagnosis, Fiberwise PL & Three-Zone Closure
-    # -------------------------------------------------------------------------
+# ---
     # 1. Exact 1D S^3 equator concavity threshold for J_0.9(theta_x, theta_y)
     ths_1d = np.linspace(0.0, 2.0 * math.pi, 12001)
     equator_1d = {}
@@ -8363,9 +8363,9 @@ def run_foil20_pair_step_two_stage_cap_and_constructive_closure() -> Dict[str, o
         "pin_normalizer_hessian_O1_bound_max_ratio_le_1": round(max_pin_norm_slope_ratio, 6),
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-60: Constructive Gear-1 kappa=1 Multi-Order WindowPullback & Graded (p=10, M=20)
-    # -------------------------------------------------------------------------
+# ---
     # Verify 2 * m^4 * (2 * C_curl / m)^k <= 1/4 for ALL k in 6..48 once k=6 passes!
     C_curl = 1.0
     m_min_k6 = int(math.ceil((8.0 * (2.0 * C_curl) ** 6) ** 0.5))
@@ -8381,9 +8381,9 @@ def run_foil20_pair_step_two_stage_cap_and_constructive_closure() -> Dict[str, o
         "graded_p10_M20_remainder_decay_exponent": round(exp_grad_rem, 6),
     }
 
-    # -------------------------------------------------------------------------
+# ---
     # RT-61: Constructive Gear-3 Exact Rational Prism Rung Gain & PSD Cubic Assembly
-    # -------------------------------------------------------------------------
+# ---
     vp_prism = 0.24903
     gammas_r = [
         ((vp_prism ** m_h) / ((math.factorial(m_h + 1) / (2.0 * (3.0 ** (m_h - 1)))) * float(iv(m_h + 1, 1.04) / iv(1, 1.04)))) ** (1.0 / (m_h - 1))
@@ -8456,9 +8456,9 @@ def run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits() -> Dict[
     """
     from scipy.special import ive
 
-    # ------------------------------------------------------------------
+# ---
     # RT-62: Staggered Abelian + Non-Abelian 2^4 Hessian & Secant-Green Repair
-    # ------------------------------------------------------------------
+# ---
     coords = np.array(
         [[x0, x1, x2, x3] for x0 in range(2) for x1 in range(2) for x2 in range(2) for x3 in range(2)],
         dtype=int,
@@ -8652,9 +8652,9 @@ def run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits() -> Dict[
         ],
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-63: Sharp 5-Segment Anisotropic Telescope & Hadamard Subregion Stage-1 Tails
-    # ------------------------------------------------------------------
+# ---
     rng63 = np.random.default_rng(20261227)
     z_rnd = rng63.normal(size=(20000, 8, 4))
     z_rnd /= np.linalg.norm(z_rnd, axis=-1, keepdims=True)
@@ -8707,9 +8707,9 @@ def run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits() -> Dict[
         "hadamard_stage1_tail_exponents": had_stage1,
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-64: [1.04, 1.07] Terminal Gate & Gear-1 <-> Gear-3 Flag/Oscillation Audit
-    # ------------------------------------------------------------------
+# ---
     w0_rows = []
     for s_v, l_v, r_v, ten_v, tail_v, M_v in [
         (0.06947601, 0.02040697, 0.02455813, 0.03377494, 0.00044141, 0.009750),
@@ -8736,9 +8736,9 @@ def run_foil21_staggered_nonabelian_repair_and_bridge_transfer_audits() -> Dict[
         "l2_quadrature_spatial_section_relaxation_factor": l2_vs_sup_spatial_gain,
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-65: [1.04, 20.87] Scale-Schedule & Secant-Chord Transfer Ledger
-    # ------------------------------------------------------------------
+# ---
     def elec_col_excluded_4d_su2(b_val: float, s_dil: int) -> bool:
         t_p, m_p = 3 * s_dil, 4 * s_dil
         u_th = 1.004975 ** 2 - 1.0
@@ -8837,9 +8837,9 @@ def run_foil22_gaussian_pair_fused_spin_and_star108_audits() -> Dict[str, object
         den = float(2.0 * special.ive(1, kappa) / kappa)
         return min(1.0, max(0.0, num / den))
 
-    # ------------------------------------------------------------------
+# ---
     # RT-66: Gaussian-Pair Spectrum, WilsonPivot Ceiling, Exact R_pw^GP & Typical-Set Dichotomy
-    # ------------------------------------------------------------------
+# ---
     def m_sh(x: Tuple[int, ...], i: int, u: int = 1) -> Tuple[int, ...]:
         y = list(x)
         y[i] += u
@@ -9108,9 +9108,9 @@ def run_foil22_gaussian_pair_fused_spin_and_star108_audits() -> Dict[str, object
         },
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-67: Universal A->B Second-Stage MC, Fused Foil Separation & Joint Schur Complement
-    # ------------------------------------------------------------------
+# ---
     rng67 = np.random.default_rng(20261227)
     N_mc67 = 500_000
     Z_su2 = rng67.standard_normal((N_mc67, 7, 4))
@@ -9264,9 +9264,9 @@ def run_foil22_gaussian_pair_fused_spin_and_star108_audits() -> Dict[str, object
         "schur_stiffness_drop_factor_from_12b": round(float(ev_ll[0] / ev_schur[null_schur]), 4),
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-68: Gaussian-Pair 5-Coordinate Cascade & [1.04, 1.08] Six-Edge Star Audit
-    # ------------------------------------------------------------------
+# ---
     def mat_gp5(eps_s: float, flip: bool = False) -> np.ndarray:
         M5 = np.array([
             [0.5, 0.0, 0.0, 0.0, 0.0],
@@ -9377,9 +9377,9 @@ def run_foil22_gaussian_pair_fused_spin_and_star108_audits() -> Dict[str, object
         "prism_star_5000_multifactor_inequalities_verified": star_ineq_ok,
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-69: CommonBoxVariationalAndCollarShielding Quantitative Thresholds
-    # ------------------------------------------------------------------
+# ---
     c_gap_108 = 0.00552
     rw_conv = (4.0 / 3.0) * math.log(2.0) / c_gap_108
     lo_rw, hi_rw = rw_conv + 1.0, 20000.0
@@ -9398,11 +9398,11 @@ def run_foil22_gaussian_pair_fused_spin_and_star108_audits() -> Dict[str, object
         "spectral_doubling_nonmonotone_18div5_vs_841div231": [3.6, round(841.0 / 231.0, 6)],
     }
 
-    # ------------------------------------------------------------------
+# ---
     # RT-70: Determinant-Free Pinned Block-Spin RG Closure (b0=376 / b0=4300),
     #        Eq.(2.1) Pin Surplus, Eq.(6.3) All-Angle External Rotation, &
     #        Short-Torus Flat-Holonomy Non-Zero Axial Mean Witness (Sec. 8)
-    # ------------------------------------------------------------------
+# ---
     def q_tail_b376(t_val: float) -> float:
         return (2.0 / math.sqrt(math.pi)) * math.sqrt(t_val) * (1.0 + 1.0 / (2.0 * t_val)) * math.exp(-t_val)
 
@@ -10031,12 +10031,12 @@ def run_foil23_fused_raw_centre_short_torus_and_torellon_lag_audits() -> Dict[st
 
 
 
-# =============================================================================
+# ===
 # 24. Foil 24: Fused Directed Deletion & 2e10 Bottleneck, Standalone [1.04, 1.10]
 #     52-Loop Peeling & 2D Parity Schur Audit, Macroscopic R_w = 4096 & L = 2 Seam
 #     Obstruction, and Exact 4D (P o P) Spectrum + Sharp O((1+beta)^-2) Plaquette
 #     Covariance Synthesis (RT-74 .. RT-77)
-# =============================================================================
+# ===
 
 def run_foil24_fused_deletion_wilson110_and_sharp_beta2_cov_audits() -> Dict[str, object]:
     """
@@ -14206,9 +14206,9 @@ def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_
 
     rng = np.random.default_rng(2026122843)
 
-    # ------------------------------------------------------------------
+# ---
     # RT-141: Pre-Lean Claim 2 Audit & Compactly-Supported psi0 in C_c(B_5) Repair
-    # ------------------------------------------------------------------
+# ---
     # 1. Exact 1-line flat cubic cross-product reduction:
     #    For d0 = u0 + u1 + u2 + u3, <d0, sum_{0<=a<b<=3} u_a x u_b> == <d0, u0 x u1 + u2 x u3>
     #    because (u0 + u1) x (u2 + u3) is orthogonal to (u0 + u1) + (u2 + u3), cutting 6 cross products to 2 (3x gain).
@@ -14282,9 +14282,9 @@ def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_
     h_NK_rig = 2.0 * dual_rig * (K_curv_rig + K_flat_rig)
     assert unproj_K_flat_min > 70.0 and b6_neumann_jump > 3.40 and K_flat_rig < 9.60 and h_NK_rig < 0.65
 
-    # ------------------------------------------------------------------
+# ---
     # RT-142: Species-Equalized K_proj Inscription, Exact Pole Shift, & (47,93) Step A/B Closure
-    # ------------------------------------------------------------------
+# ---
     delta_curv = 1e-5
     delta_pole_rad = 2.0 * math.asin((2.0 / 3.0) * delta_curv)  # <= 1.33334e-5 < 1.34e-5 rad!
     assert delta_pole_rad < 1.34e-5
@@ -14385,9 +14385,9 @@ def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_
     r_g_min_47_93 = math.acos(1.0 - float(Q(exact_profiles[(0, 1)][2][2])) / 1.999)
     assert r_g_min_47_93 < 0.1205
 
-    # ------------------------------------------------------------------
+# ---
     # RT-143: Theorem 26.2 b<=1.41 Divergence & Overflow Catch, r<=2 Repair, & Block-Cut Tree Factorization
-    # ------------------------------------------------------------------
+# ---
     G141 = Q('1.035'); Kg141 = G141 * G141 - 1
     q141 = Q('0.338270'); U41 = Q('4.645'); tg141 = Q('0.349'); rho_max = Q(51, 851)
     g_over_1mrho = Q(349, 400) / Q(800, 851)
@@ -14498,10 +14498,10 @@ def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_
     blockcut_err = abs(k7_direct - k7_blockcut)
     assert abs(k7_direct) > 0.01 and blockcut_err < 1e-14
 
-    # ------------------------------------------------------------------
+# ---
     # RT-144: Sharp Half-Cube sqrt(3) Lemma, Sharp 18 3-Cube SU(2) Bianchi & Cone Extremizer,
     #         Pure-Analytic Theorem B Gap > 1/30, & Radial-Tree-Gauge Global Gram Locking
-    # ------------------------------------------------------------------
+# ---
     def qmul_1d(a, b):
         return np.array([
             a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3],
@@ -14704,9 +14704,9 @@ def run_foil44_wilson_root_triad_gear3_nonempty_odd_fractional_stepB_and_permuto
             return np.array([1.0, 0.0, 0.0, 0.0])
         return np.array([math.cos(n), *(math.sin(n) / n * v)])
 
-    # ------------------------------------------------------------------
+# ---
     # RT-145: Wilson Square-Root Triad Audit + Two Structural Obstruction Foils
-    # ------------------------------------------------------------------
+# ---
     # 1. All-angle limiting action g(theta) & unequal-split foil at d = 2*pi/3 > pi/2:
     def g_lim(th: float) -> float:
         return math.sin(th) ** 2 if th <= 0.25 * math.pi else 2.0 - 3.0 * (math.sin((math.pi - th) / 3.0) ** 2)
@@ -14955,9 +14955,9 @@ def run_foil44_wilson_root_triad_gear3_nonempty_odd_fractional_stepB_and_permuto
     assert abs(quartic_diffs["abelian_sd"] - 2.0 * quartic_diffs["nonabelian_ortho"]) < 2e-4
     assert tri_multisets["abelian_sd"] == 1 and tri_multisets["nonabelian_ortho"] == 3
 
-    # ------------------------------------------------------------------
+# ---
     # RT-146: Gear 3 Synthesis (All-E Completion + Ordered-Letter Eq.(1) + Nonempty-Odd Ledger at 1.40 & 1.41)
-    # ------------------------------------------------------------------
+# ---
     # 1. Exact 14-point 3D Gauss-Legendre verification of 7f9e366beb9ad3ac interlaced word E[tau(U)tau(V)tau(UVUV^-1U^-1V^-1)] == 5/48
     #    and sharp 3-copy 4 E_U[tau(U^3)^2] == 2:
     # Periodic trapezoidal quadrature on [0, 2*pi) is algebraically exact for trigonometric polynomials of degree < 16!
@@ -15058,9 +15058,9 @@ def run_foil44_wilson_root_triad_gear3_nonempty_odd_fractional_stepB_and_permuto
     tot_140_r2_plus_mp6 = w_mp6_new_140 + w_odd_r2_190_140
     assert tot_140_r2_plus_mp6 < Q("0.0020") < Q("0.00822")
 
-    # ------------------------------------------------------------------
+# ---
     # RT-147: Theorem 28.2 All-S Reset-Divisor Catch, Direct Interval Check, & Fractional-u Step B Closure
-    # ------------------------------------------------------------------
+# ---
     # 1. Direct sorted-interval integration check of piecewise-constant charges vs closed-form vector bill (eb704628816c3e08 §6):
     N_clk = 10**12
     py_rng = _py_random.Random(70487)
@@ -15212,9 +15212,9 @@ def run_foil44_wilson_root_triad_gear3_nonempty_odd_fractional_stepB_and_permuto
     cs_ratio_105 = 1.0 / (1.0 + 2.0 + 5.0 / 3.0)  # 3/14 = 0.214286 (0.212143 with 0.99)
     assert leg_ratio_105 > 1.06 * cs_ratio_105  # > +9.1% spherical gain over exact 3/14 (+10.2% over 0.99*3/14)!
 
-    # ------------------------------------------------------------------
+# ---
     # RT-148: Gear 2 8x24 Refined Kato Check + Permutohedron-Cap Phillips-Stone Tightening to M = 27/200 = 0.1350
-    # ------------------------------------------------------------------
+# ---
     # 1. Universal 8x24 Bianchi-Stationarity orthogonal projection & 2/3 Refined Kato identity:
     planes6 = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
     pl_idx = {p: i for i, p in enumerate(planes6)}
@@ -15435,9 +15435,9 @@ def run_foil45_gear1_triality_96link_8tri_gear3_559orbits_retained_equipartition
     import scipy.integrate as integrate
     import scipy.special as sps
 
-    # =========================================================================
+# ===
     # RT-149: Gear 1 5-note triality audit + uncapped 96-link & 1.62e10x coercivity
-    # =========================================================================
+# ===
     H_had = tuple(tuple((-1) ** ((i & j).bit_count()) for i in range(4)) for j in range(4))
     H_np = np.array(H_had, dtype=int)
     assert np.array_equal(H_np @ H_np, 4 * np.eye(4, dtype=int))
@@ -15760,9 +15760,9 @@ def run_foil45_gear1_triality_96link_8tri_gear3_559orbits_retained_equipartition
     act_b3 = tab_rot[idx3[0], idx3[1]] + tab_id[idx3[0], idx3[2]] + tab_id[idx3[1], idx3[2]]
     ratio_2T_d3 = float(np.exp(2.48 * act_b3).sum() / np.exp(2.48 * act_a3).sum())
 
-    # =========================================================================
+# ===
     # RT-150: Gear 3 audit (Whitehead 2-cuts, diluted pressure, 559 orbits, 1.1421)
-    # =========================================================================
+# ===
     # 1. 18-cube 74-face [1,73] multi-class circuit -> [()] reduction + 7 rational intervals + U_6 & Thm 30.1 ledger
     def sh4(x, d):
         return tuple(u + (1 if d > 0 else -1) * (i == abs(d)) for i, u in enumerate(x, 1))
@@ -16132,9 +16132,9 @@ def run_foil45_gear1_triality_96link_8tri_gear3_559orbits_retained_equipartition
     rt11_bound = float((4 * r_rt11 / (2 - h_rt11) - 1 - r_rt11) * Q("1.00002"))
     assert rt11_bound < 0.009955
 
-    # =========================================================================
+# ===
     # RT-151: 4D SU(2) 3/4-nat equipartition & coarse-collar entrance audit
-    # =========================================================================
+# ===
     # Exact physical DOF per plaquette on (Z / L Z)^4: (12 L^4 - 3(L^4 - 1)) / (2 * 6 L^4) -> 3/4 = 0.75 nats!
     equipartition_L16 = Q(12 * 16 ** 4 - 3 * (16 ** 4 - 1), 12 * 16 ** 4)
     equipartition_lim = Q(3, 4)
@@ -16187,9 +16187,9 @@ def run_foil45_gear1_triality_96link_8tri_gear3_559orbits_retained_equipartition
     stepA_lb_min = float(min(stepA_clock_lb(Q(i, 128)) / (1 + Q(i + 1, 128)) for i in range(64)) - Q(22, 100))
     assert stepA_lb_min > 240.90
 
-    # =========================================================================
+# ===
     # RT-152: Pre-Lean Claim 2 audit & 2-zone finite-shell + Agmon-Hardy closure
-    # =========================================================================
+# ===
     # 1. Chiral determinant decoupling & longitudinal adjoint-commutator cancellation
     rng52 = np.random.default_rng(2026122845)
     max_chiral_err = 0.0
@@ -16338,10 +16338,10 @@ def run_foil_46_split_cotree_nullity4_signed_elim_reach_and_sec31_audit() -> Dic
     import sympy as sy
     t0 = time.time()
 
-    # =========================================================================
+# ===
     # RT-153: Split-link intertwiners (62a5fc43d41bc555) & adaptive cotrees
     # (84dce8bf35d59657) zero-flint audit + +4-charge 6-cycle 1/4 sharpening
-    # =========================================================================
+# ===
     edges24 = [(i, j) for j in range(8) for i in range(j) if (j ^ i) != 1]
     adj8 = [[0] * 8 for _ in range(8)]
     for idx_e, (u, v) in enumerate(edges24):
@@ -17118,10 +17118,10 @@ def run_foil_46_split_cotree_nullity4_signed_elim_reach_and_sec31_audit() -> Dic
     cot_33008 = float(min(interval_cot(Q(".33008"), Q(".0595"), j_m, j_m == 100) for j_m in range(22, 101, 2)))
     assert cot_wit > float(P_cot) and cot_33008 > float(P_cot)
 
-    # =========================================================================
+# ===
     # RT-154: Nullity-4 two-link OR wire SVD, Z^4 cycle-rank interface audit,
     # 149 affine F_2^3 sets, 1024 Mobius checks, 24-knot ceiling, & n4pressure
-    # =========================================================================
+# ===
     x4, y4, p4, u4, a4 = map(Q, ("1.22", "1.298", "1.03146", "1.15848", "1.155"))
     assert a4 * a4 >= Q(4, 3) and p4 ** 25 <= y4 ** 3
     blk_sq_2ctrl = 1 - (1 - Q(3, 4) ** 2) * (Q(3, 4) ** 2)  # 193/256
@@ -17395,11 +17395,11 @@ def run_foil_46_split_cotree_nullity4_signed_elim_reach_and_sec31_audit() -> Dic
     n4_3257_min = float(min(n4_3257))
     assert n4_wit > float(P_n4) and n4_3257_min > float(P_n4)
 
-    # =========================================================================
+# ===
     # RT-155: Gear 1 nonflat signed elimination (5e6126eb2c18500a), exact frame
     # reach sqrt(24) (29436ea6500d7e50), Gaussian diagonals (0ae6d114edf0221d),
     # and RT-151 equipartition bridge!
-    # =========================================================================
+# ===
     mp.mp.dps = 40
     iv = mp.iv
     iv.dps = 40
@@ -17625,10 +17625,10 @@ def run_foil_46_split_cotree_nullity4_signed_elim_reach_and_sec31_audit() -> Dic
     star_catalan_decay_185 = price_R18_185 - math.log(24.0 * math.e)
     assert tri_cap_nats_185 < 0.10 and tri_rms_chord_185 > 0.40 and star_dfs_decay_185 > 6.158 and star_catalan_decay_185 > 8.336
 
-    # =========================================================================
+# ===
     # RT-156: w-5f4d Sec 31 Theorems 31.1-31.3 audit (Forest-Cut Seam-Incidence,
     # Pivot-Once U_4(b), Full-Ray [1.04, inf) Uncut Star Hessian, & 7^I4 121^I6)
-    # =========================================================================
+# ===
     # 1. Exhaustive connected 4D plaquette classes of size n_i in {1, 2, 3, 4}: verify max I_2(K_i) == [0, 1, 3, 5]!
     # Build local 3^4 plaquette adjacency around root plaquette
     L_loc = 6
@@ -17964,6 +17964,25 @@ def _load_frontier_foils2():
 
 
 run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76, run_frontier_foils_77, run_frontier_foils_78, run_frontier_foils_79, run_frontier_foils_80, run_frontier_foils_81, run_frontier_foils_82, run_frontier_foils_83, run_frontier_foils_84, run_frontier_foils_85, run_frontier_foils_86 = _load_frontier_foils2()
+
+
+def _load_frontier_foils3():
+    import importlib.util
+    import pathlib
+    try:
+        from ym_redteam_frontier_foils3 import run_frontier_foils_87 as _f87
+        return _f87
+    except ImportError:
+        p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils3.py")
+        spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils3", p)
+        if spec is None or spec.loader is None:
+            raise ImportError("Unable to load ym_redteam_frontier_foils3.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.run_frontier_foils_87
+
+
+run_frontier_foils_87 = _load_frontier_foils3()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19498,8 +19517,25 @@ def run_full_redteam_suite() -> Dict[str, object]:
     ):
         raise RuntimeError("Foil 86 suite assertion failed")
 
+    foil87 = run_frontier_foils_87()
+    if not (
+        foil87["rt404_stationary_star_xxvii_and_tiling_obstruction"]["schur_ranks_B_C_A"] == [103, 106, 143]
+        and foil87["rt404_stationary_star_xxvii_and_tiling_obstruction"]["adjacent_square_transverse_sin_sq"] == "285/289"
+        and foil87["rt404_stationary_star_xxvii_and_tiling_obstruction"]["three_cube_commutator_sin_sq"] == "4560/83521"
+        and foil87["rt405_offshell_rstar_xxviii_and_tricos_xxxi"]["weighted_completion_eq3_exact"] is True
+        and foil87["rt405_offshell_rstar_xxviii_and_tricos_xxxi"]["xxxi_bernstein_rows_verified"] == 11
+        and foil87["rt406_radial_green_xxix_and_chiral_variation_xxx"]["xxix_cR_over_E_at_03195"] == "7121754934333/8192000000000"
+        and foil87["rt407_leading_wedge_xxxii_gram_and_margin"]["schur_ranks_B_C_A"] == [143, 130, 151]
+        and foil87["rt407_leading_wedge_xxxii_gram_and_margin"]["tangent_margin_gt_002206865"] is True
+        and foil87["rt408_sec73_harmonic_wick_and_k3_contact_law"]["k3_triples_and_min_p111"] == [1728, "1/20"]
+        and foil87["rt409_sec73_contact_tree_intracube_clusters_and_helical_sw"]["all_intracube_clusters_sv_lt_00000985"] is True
+        and foil87["rt410_sec73_cell2_canonical_vortex_and_staticfree_winding"]["repair_12plaq_kmin_std"] == "448368/390625"
+        and foil87["rt411_all_gears_ledger_and_statement_gate"]["statement_lean_locked_on_main"] is False
+    ):
+        raise RuntimeError("Foil 87 suite assertion failed")
+
     return {
-        "status": "ALL_86_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_87_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19587,12 +19623,15 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil84_thm9_summed_chirality_dipole_foil_checkerboard_sec68_69_wrap_exit_cell2_2c_vacancy_and_mirror_d10_audit": foil84,
         "foil85_thm10_pure_periodic_continuum_reduction_sec70_two_torus_os_gronwall_q4_curvature_2pow4_cell2d_and_xix_audit": foil85,
         "foil86_thm10_prime_near_replication_viii_ix_radial_gram_xxiv_subcell_1ab_xxv_sharp_schur_sec71_72_and_rf_audit": foil86,
+        "foil87_stationary_star_xxvii_to_xxxii_leading_wedge_sec73_harmonic_wick_12plaq_vortex_helical_sw_and_staticfree_audit": foil87,
     }
 
 
 if __name__ == "__main__":
     import sys
-    if "--foil86-only" in sys.argv[1:]:
+    if "--foil87-only" in sys.argv[1:]:
+        print(json.dumps({"status": "FOIL_87_VERIFIED", "foil87": run_frontier_foils_87()}, indent=2))
+    elif "--foil86-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_86_VERIFIED", "foil86": run_frontier_foils_86()}, indent=2))
     elif "--foil85-only" in sys.argv[1:]:
         print(json.dumps({"status": "FOIL_85_VERIFIED", "foil85": run_frontier_foils_85()}, indent=2))
