@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
-public import Mathlib.Analysis.RCLike.Basic
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -199,28 +199,6 @@ theorem exists_form_of_bounded_group {V : Type*} [NormedAddCommGroup V] [NormedS
     _ ≤ N (v z) := hNle u hu _
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- `g` is a finite-rank isometry: `g - 1` takes values in a finite-dimensional subspace. -/
-def IsFiniteRankIsometry {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [NormedSpace 𝕜 V]
-    (g : V ≃ₗᵢ[𝕜] V) : Prop :=
-  ∃ M : Submodule 𝕜 V, FiniteDimensional 𝕜 M ∧ ∀ x, g x - x ∈ M
-
-/-- An isometry restricts to a subspace stable under both it and its inverse. -/
-def restrictInvariant {𝕜 V : Type*} [Ring 𝕜] [SeminormedAddCommGroup V] [Module 𝕜 V]
-    (g : V ≃ₗᵢ[𝕜] V) (M : Submodule 𝕜 V) (h : ∀ x ∈ M, g x ∈ M)
-    (h' : ∀ x ∈ M, g.symm x ∈ M) : M ≃ₗᵢ[𝕜] M :=
-  (LinearIsometryEquiv.submoduleMap M g).trans (LinearIsometryEquiv.ofEq _ _ (by
-    refine le_antisymm ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      exact h x hx
-    · intro x hx
-      exact ⟨g.symm x, h' x hx, g.apply_symm_apply x⟩))
-
-/-- The isometry of `M` induced by an isometry `g` of `E` with `(g - 1) E ⊆ M`. -/
-def restrictIsometry (M : Submodule ℝ E) (g : E ≃ₗᵢ[ℝ] E) (hg : ∀ x, g x - x ∈ M) :
-    M ≃ₗᵢ[ℝ] M :=
-  restrictInvariant g M (fun x hx => by simpa using M.add_mem (hg x) hx)
-    (fun x hx => by simpa using M.sub_mem hx (hg (g.symm x)))
 
 /-- Auerbach's theorem for a finite-dimensional subspace `M` of `E`, with the form extended to all
 of `E` along a linear projection onto `M`. -/

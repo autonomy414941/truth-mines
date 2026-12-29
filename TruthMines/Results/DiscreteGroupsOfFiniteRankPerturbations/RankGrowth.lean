@@ -97,7 +97,7 @@ theorem exists_seq_le_moveRank (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     exact hx (by rw [hy, horb y hO, sub_self])
   -- almost orthogonal conjugates of `P`
   let R : ℕ × (E ≃ₗᵢ[ℝ] E) → ℕ × (E ≃ₗᵢ[ℝ] E) → Prop := fun a b =>
-    a.1 < b.1 ∧ ‖(conjIsometry b.2 P).comp (conjIsometry a.2 P)‖ ≤ (1 / 2) ^ (b.1 + 1)
+    a.1 < b.1 ∧ ‖(conjOpIsometry b.2 P).comp (conjOpIsometry a.2 P)‖ ≤ (1 / 2) ^ (b.1 + 1)
   obtain ⟨f, hf, hfR⟩ := exists_seq_of_forall_finset_exists (fun a => a.2 ∈ 𝒢) R (by
     intro s hs
     let n : ℕ := s.sup Prod.fst + 1
@@ -110,7 +110,7 @@ theorem exists_seq_le_moveRank (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     exact (h1 a.2 (Finset.mem_image_of_mem _ ha)).2)
   have hfn : ∀ n, n ≤ (f n).1 :=
     (strictMono_nat_of_lt_succ fun n => (hfR n (n + 1) n.lt_succ_self).1).id_le
-  let Q : ℕ → E →L[ℝ] E := fun n => conjIsometry (f n).2 P
+  let Q : ℕ → E →L[ℝ] E := fun n => conjOpIsometry (f n).2 P
   let S' : ℕ → E ≃ₗᵢ[ℝ] E := fun n => (f n).2 * S * (f n).2⁻¹
   have hS'𝒢 : ∀ n, S' n ∈ 𝒢 := fun n => 𝒢.mul_mem (𝒢.mul_mem (hf n) hS) (𝒢.inv_mem (hf n))
   have hS'1 : ∀ n, S' n ≠ 1 := fun n h => hS1 (by simpa using mul_inv_eq_one.mp h)

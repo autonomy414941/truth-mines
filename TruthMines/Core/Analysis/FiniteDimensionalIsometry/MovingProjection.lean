@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
@@ -69,21 +70,17 @@ structure IsMovingProjection (T : E ≃ₗᵢ[𝕜] E) (P : E →L[𝕜] E) : Pr
   mem_range : ∀ x, ∃ y, P x = T y - y
   sub_fixed : ∀ x, T (x - P x) = x - P x
 
-/-- Conjugation by an isometry, as an isometry of the space of operators. -/
-noncomputable def conjIsometry (u : E ≃ₗᵢ[𝕜] E) : (E →L[𝕜] E) ≃ₗᵢ[𝕜] (E →L[𝕜] E) where
-  toFun A := ((u : E →L[𝕜] E).comp A).comp (u.symm : E →L[𝕜] E)
-  invFun A := ((u.symm : E →L[𝕜] E).comp A).comp (u : E →L[𝕜] E)
-  map_add' A A' := by ext; simp
-  map_smul' c A := by ext; simp
-  left_inv A := by ext; simp
-  right_inv A := by ext; simp
-  norm_map' A := by
-    change ‖((u : E →L[𝕜] E).comp A).comp (u.symm : E →L[𝕜] E)‖ = ‖A‖
-    rw [ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
-    exact LinearIsometry.norm_toContinuousLinearMap_comp u.toLinearIsometry
+/-- Conjugation by an isometry, as a linear isometry of the operator space.
+The underlying equivalence is Mathlib's continuous endomorphism-algebra conjugation. -/
+noncomputable def conjOpIsometry (u : E ≃ₗᵢ[𝕜] E) : (E →L[𝕜] E) ≃ₗᵢ[𝕜] (E →L[𝕜] E) :=
+  { u.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toLinearEquiv with
+    norm_map' := fun A => by
+      change ‖((u : E →L[𝕜] E).comp A).comp (u.symm : E →L[𝕜] E)‖ = ‖A‖
+      rw [ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
+      exact LinearIsometry.norm_toContinuousLinearMap_comp u.toLinearIsometry }
 
-@[simp] theorem conjIsometry_apply (u : E ≃ₗᵢ[𝕜] E) (A : E →L[𝕜] E) (x : E) :
-    conjIsometry u A x = u (A (u.symm x)) := rfl
+@[simp] theorem conjOpIsometry_apply (u : E ≃ₗᵢ[𝕜] E) (A : E →L[𝕜] E) (x : E) :
+    conjOpIsometry u A x = u (A (u.symm x)) := rfl
 
 namespace IsMovingProjection
 
@@ -132,7 +129,7 @@ theorem norm_apply_le (hP : IsMovingProjection T P) (x : E) : ‖P x‖ ≤ 2 * 
   linarith
 
 theorem conj (hP : IsMovingProjection T P) (g : E ≃ₗᵢ[𝕜] E) :
-    IsMovingProjection (g * T * g⁻¹) (conjIsometry g P) where
+    IsMovingProjection (g * T * g⁻¹) (conjOpIsometry g P) where
   mem_range x := by
     obtain ⟨y, hy⟩ := hP.mem_range (g.symm x)
     refine ⟨g y, ?_⟩

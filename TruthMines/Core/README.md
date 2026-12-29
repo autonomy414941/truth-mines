@@ -142,6 +142,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Graph certificates**: [PureKernelGraphCert](Verification/PureKernelGraphCert.lean), [DegreeDiameterCertificate](Verification/DegreeDiameterCertificate.lean)
 * [../Results/KroneckerSDP/README.md](../Results/KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
 
+### Topology
+
+* [PointwiseMetric](Topology/PointwiseMetric.lean) — common-radius finite-coordinate neighbourhoods in products of pseudo-metric spaces.
+
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory`, `Topology` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).

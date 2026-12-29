@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Analysis.RCLike.Lemmas
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.BoundedSums
@@ -32,11 +33,8 @@ theorem isFiniteRankIsometry_of_mem_map {E : Type*} [NormedAddCommGroup E] [Norm
     [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E] {φ : X ≃L[𝕜] E} {G : Subgroup (X ≃L[𝕜] X)}
     (hf : ∀ g ∈ G, IsFiniteRankPerturbation g) {h : E ≃ₗᵢ[ℝ] E}
     (hh : h ∈ (inducedGroup φ G).map realIsometry) : IsFiniteRankIsometry h := by
-  obtain ⟨h, ⟨g, hg, hh⟩, rfl⟩ := hh
-  have : FiniteDimensional 𝕜 ((g : X →ₗ[𝕜] X) - LinearMap.id).range := hf g hg
-  let M : Submodule 𝕜 E := ((g : X →ₗ[𝕜] X) - LinearMap.id).range.map (φ : X →ₗ[𝕜] E)
-  have hM : FiniteDimensional ℝ (M.restrictScalars ℝ) := Module.Finite.trans (R := ℝ) 𝕜 M
-  exact ⟨M.restrictScalars ℝ, hM, fun y => (range_sub_one_eq_map hh).le ⟨y, rfl⟩⟩
+  obtain ⟨h, hh, rfl⟩ := hh
+  exact (isFiniteRankIsometry_of_mem_inducedGroup hf hh).real
 
 /-- An infinite bounded group of finite-rank perturbations of the identity contains elements
 `g n ≠ 1` such that the finite sums of the operators `g n - 1` are bounded. -/

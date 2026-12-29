@@ -40,9 +40,9 @@ theorem opTrace_eq_sum_inner {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι 
 theorem opTrace_comp_comm (A A' : H →L[ℝ] H) : opTrace H (A.comp A') = opTrace H (A'.comp A) :=
   LinearMap.trace_mul_comm ℝ (A : H →ₗ[ℝ] H) (A' : H →ₗ[ℝ] H)
 
-theorem opTrace_conjIsometry (u : H ≃ₗᵢ[ℝ] H) (A : H →L[ℝ] H) :
-    opTrace H (conjIsometry u A) = opTrace H A := by
-  have h1 : conjIsometry u A = ((u : H →L[ℝ] H).comp A).comp (u.symm : H →L[ℝ] H) := rfl
+theorem opTrace_conjOpIsometry (u : H ≃ₗᵢ[ℝ] H) (A : H →L[ℝ] H) :
+    opTrace H (conjOpIsometry u A) = opTrace H A := by
+  have h1 : conjOpIsometry u A = ((u : H →L[ℝ] H).comp A).comp (u.symm : H →L[ℝ] H) := rfl
   rw [h1, opTrace_comp_comm]
   congr 1
   ext x
@@ -176,16 +176,16 @@ theorem exists_sum_opTrace_conj_lt (𝒰 : Set (H ≃ₗᵢ[ℝ] H)) (hne : 𝒰
     (hN : ∀ x, x ≠ 0 → p x = x → N ≤ finrank ℝ (Submodule.span ℝ ((fun u => u x) '' 𝒰)))
     {ι : Type*} (s : Finset ι) (v : ι → H ≃ₗᵢ[ℝ] H) (hv : ∀ i ∈ s, v i ∈ 𝒰) {κ : ℝ}
     (hκ : s.card * (finrank ℝ (p : H →ₗ[ℝ] H).range : ℝ) ^ 2 < κ * N) :
-    ∃ u ∈ 𝒰, ∑ i ∈ s, opTrace H ((conjIsometry (v i) p).comp (conjIsometry u p)) < κ := by
+    ∃ u ∈ 𝒰, ∑ i ∈ s, opTrace H ((conjOpIsometry (v i) p).comp (conjOpIsometry u p)) < κ := by
   let r : ℝ := finrank ℝ (p : H →ₗ[ℝ] H).range
-  let O : Set (H →L[ℝ] H) := (fun u => conjIsometry u p) '' 𝒰
+  let O : Set (H →L[ℝ] H) := (fun u => conjOpIsometry u p) '' 𝒰
   have hOb : Bornology.IsBounded O := by
     refine isBounded_iff_forall_norm_le.mpr ⟨‖p‖, ?_⟩
     rintro _ ⟨u, -, rfl⟩
-    exact ((conjIsometry u).norm_map p).le
+    exact ((conjOpIsometry u).norm_map p).le
   obtain ⟨Z, hZ, hfix⟩ := exists_fixed_mem_closure_convexHull O (hne.image _) hOb
-  have hZu : ∀ u ∈ 𝒰, conjIsometry u Z = Z := by
-    refine fun u hu => hfix (conjIsometry u) ?_
+  have hZu : ∀ u ∈ 𝒰, conjOpIsometry u Z = Z := by
+    refine fun u hu => hfix (conjOpIsometry u) ?_
     rintro _ ⟨w, hw, rfl⟩
     exact ⟨w.trans u, hmul u hu w hw, by ext x; simp⟩
   have hZc : ∀ u ∈ 𝒰, ∀ x, Z (u x) = u (Z x) := by
@@ -227,25 +227,25 @@ theorem exists_sum_opTrace_conj_lt (𝒰 : Set (H ≃ₗᵢ[ℝ] H)) (hne : 𝒰
   have hZtr : opTrace H Z = r := by
     refine eq_of_mem_closure_convexHull hZ (opTrace H) ?_
     rintro _ ⟨u, -, rfl⟩
-    rw [opTrace_conjIsometry, hptr]
+    rw [opTrace_conjOpIsometry, hptr]
   have hZp := mul_opTrace_comp_le 𝒰 p Z hidem hZs hZ0 (hcomm Z hZc) hZc hN
   rw [hZtr] at hZp
   let f : (H →L[ℝ] H) →ₗ[ℝ] ℝ :=
-    { toFun := fun A => ∑ i ∈ s, opTrace H ((conjIsometry (v i) p).comp A)
+    { toFun := fun A => ∑ i ∈ s, opTrace H ((conjOpIsometry (v i) p).comp A)
       map_add' := fun A A' => by
         simp only [ContinuousLinearMap.comp_add, map_add, Finset.sum_add_distrib]
       map_smul' := fun a A => by
         simp only [ContinuousLinearMap.comp_smul, map_smul, smul_eq_mul, Finset.mul_sum,
           RingHom.id_apply] }
   have hfZ : f Z = s.card * opTrace H (Z.comp p) := by
-    change ∑ i ∈ s, opTrace H ((conjIsometry (v i) p).comp Z) = _
+    change ∑ i ∈ s, opTrace H ((conjOpIsometry (v i) p).comp Z) = _
     rw [Finset.sum_congr rfl fun i hi => ?_, Finset.sum_const, nsmul_eq_mul]
-    have h1 : (conjIsometry (v i) p).comp Z = conjIsometry (v i) (p.comp Z) := by
+    have h1 : (conjOpIsometry (v i) p).comp Z = conjOpIsometry (v i) (p.comp Z) := by
       ext x
       have h2 := hZc _ (hv i hi) ((v i).symm x)
       rw [LinearIsometryEquiv.apply_symm_apply] at h2
       simp [h2]
-    rw [h1, opTrace_conjIsometry, opTrace_comp_comm]
+    rw [h1, opTrace_conjOpIsometry, opTrace_comp_comm]
   by_contra! hcon
   have h1 : κ ≤ f Z := by
     refine le_of_mem_closure_convexHull hZ f ?_

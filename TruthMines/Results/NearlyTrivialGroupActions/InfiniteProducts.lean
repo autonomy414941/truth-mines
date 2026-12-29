@@ -242,18 +242,6 @@ theorem continuous_infiniteProduct_apply [CompleteSpace E] (hs : AlmostFixesRang
   filter_upwards [eventually_ge_atTop N] with n hn
   exact (hN A n hn).le
 
-theorem isFiniteRankIsometry_inv {g : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIsometry g) :
-    IsFiniteRankIsometry g⁻¹ := by
-  obtain ⟨M, hMfin, hM⟩ := hg
-  exact ⟨M, hMfin, (movingSubgroup M).inv_mem hM⟩
-
-theorem isFiniteRankIsometry_mul {g h : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIsometry g)
-    (hh : IsFiniteRankIsometry h) : IsFiniteRankIsometry (g * h) := by
-  obtain ⟨M, hMfin, hM⟩ := hg
-  obtain ⟨N, hNfin, hN⟩ := hh
-  exact ⟨M ⊔ N, inferInstance, (movingSubgroup (M ⊔ N)).mul_mem
-    (fun x => Submodule.mem_sup_left (hM x)) fun x => Submodule.mem_sup_right (hN x)⟩
-
 theorem isFiniteRankIsometry_partialProduct (hs : ∀ n, IsFiniteRankIsometry (s n))
     (A : ℕ → Bool) (n : ℕ) : IsFiniteRankIsometry (partialProduct s A n) := by
   induction n with
@@ -261,13 +249,13 @@ theorem isFiniteRankIsometry_partialProduct (hs : ∀ n, IsFiniteRankIsometry (s
   | succ n ih =>
     rw [partialProduct]
     split_ifs
-    · exact isFiniteRankIsometry_mul (hs n) ih
+    · exact (hs n).mul ih
     · exact ih
 
 theorem moveRank_inv_le {g : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIsometry g) :
     moveRank g⁻¹ ≤ moveRank g := by
   have : FiniteDimensional ℝ (displacement g).range := hg.finiteDimensional_range
-  exact Submodule.finrank_mono (range_displacement_le hg (isFiniteRankIsometry_inv hg) fun x hx =>
+  exact Submodule.finrank_mono (range_displacement_le hg (hg.inv) fun x hx =>
     (LinearIsometryEquiv.symm_apply_eq g).mpr hx.symm)
 
 /-- An operator has rank at most `R` if and only if no `R + 1` of its values are linearly
@@ -408,9 +396,9 @@ theorem exists_tendsto_not_finiteDimensional_range (𝕜 : Type*) [RCLike 𝕜] 
     exact isFiniteRankIsometry_partialProduct hsfin B n
   have hB'fin : IsFiniteRankIsometry (h B') := by
     rw [h2]
-    exact isFiniteRankIsometry_mul (hsfin n) hBfin
+    exact (hsfin n).mul hBfin
   have h3 : s n = h B' * (h B)⁻¹ := by rw [h2, mul_inv_cancel_right]
-  have h4 := moveRank_mul_le hB'fin (isFiniteRankIsometry_inv hBfin)
+  have h4 := moveRank_mul_le hB'fin (hBfin.inv)
   rw [← h3] at h4
   have h5 := moveRank_inv_le hBfin
   have h6 := hrank n

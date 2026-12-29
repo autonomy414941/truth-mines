@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 public import Mathlib.Analysis.RCLike.Lemmas
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-! # Real scalar restriction and finite-rank linear isometries -/
 

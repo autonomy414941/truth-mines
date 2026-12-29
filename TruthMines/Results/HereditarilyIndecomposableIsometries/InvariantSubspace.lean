@@ -33,8 +33,8 @@ theorem exists_almost_orthogonal_conjugate_complex (𝒢 : Subgroup (X ≃ₗᵢ
     (horb : ∀ x, x ≠ 0 → P x = x →
       ¬ FiniteDimensional ℂ (Submodule.span ℂ ((fun g : X ≃ₗᵢ[ℂ] X => g x) '' 𝒢)))
     (s : Finset (X ≃ₗᵢ[ℂ] X)) (hs : ∀ h ∈ s, h ∈ 𝒢) {η : ℝ} (hη : 0 < η) :
-    ∃ g ∈ 𝒢, ∀ h ∈ s, ∀ x, ‖conjIsometry h P (conjIsometry g P x)‖ ≤ η * ‖x‖ ∧
-      ‖conjIsometry g P (conjIsometry h P x)‖ ≤ η * ‖x‖ := by
+    ∃ g ∈ 𝒢, ∀ h ∈ s, ∀ x, ‖conjOpIsometry h P (conjOpIsometry g P x)‖ ≤ η * ‖x‖ ∧
+      ‖conjOpIsometry g P (conjOpIsometry h P x)‖ ≤ η * ‖x‖ := by
   classical
   let PR : X →L[ℝ] X := P.restrictScalars ℝ
   have hPR : IsMovingProjection (realIsometry T) PR := ⟨hP.mem_range, hP.sub_fixed⟩
@@ -138,8 +138,8 @@ theorem IsHereditarilyIndecomposable.exists_finiteDimensional_orbit [CompleteSpa
   have hεanti : ∀ m n, m ≤ n → ε n ≤ ε m := fun m n h =>
     pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
   let R : ℕ × (X ≃ₗᵢ[ℂ] X) → ℕ × (X ≃ₗᵢ[ℂ] X) → Prop := fun a b => a.1 < b.1 ∧
-    ∀ x, ‖conjIsometry a.2 P (conjIsometry b.2 P x)‖ ≤ ε b.1 * ε b.1 * ‖x‖ ∧
-      ‖conjIsometry b.2 P (conjIsometry a.2 P x)‖ ≤ ε b.1 * ε b.1 * ‖x‖
+    ∀ x, ‖conjOpIsometry a.2 P (conjOpIsometry b.2 P x)‖ ≤ ε b.1 * ε b.1 * ‖x‖ ∧
+      ‖conjOpIsometry b.2 P (conjOpIsometry a.2 P x)‖ ≤ ε b.1 * ε b.1 * ‖x‖
   obtain ⟨f, hf, hfR⟩ := exists_seq_of_forall_finset_exists (fun a => a.2 ∈ 𝒢) R (by
     intro s hs
     let n : ℕ := s.sup Prod.fst + 1
@@ -152,7 +152,7 @@ theorem IsHereditarilyIndecomposable.exists_finiteDimensional_orbit [CompleteSpa
     exact h1 a.2 (Finset.mem_image_of_mem _ ha))
   have hfn : ∀ n, n ≤ (f n).1 :=
     (strictMono_nat_of_lt_succ fun n => (hfR n (n + 1) n.lt_succ_self).1).id_le
-  let Q : ℕ → X →L[ℂ] X := fun n => conjIsometry (f n).2 P
+  let Q : ℕ → X →L[ℂ] X := fun n => conjOpIsometry (f n).2 P
   let x : ℕ → X := fun n => (f n).2 x₀
   have hx : ∀ n, ‖x n‖ = 1 := fun n => ((f n).2.norm_map x₀).trans hx₀
   have hQx : ∀ n, Q n (x n) = x n := by

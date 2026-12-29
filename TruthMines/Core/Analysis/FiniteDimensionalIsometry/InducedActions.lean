@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.Normed.Group.Quotient
-public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 
 /-!
 # Induced actions on subspaces and quotients
@@ -38,7 +38,7 @@ def restrictGroup (𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)) (M : Submodule 𝕜 E)
 theorem exists_mem_restrictGroup {𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)} {M : Submodule 𝕜 E}
     (hM : ∀ g ∈ 𝒢, ∀ x ∈ M, g x ∈ M) {g : E ≃ₗᵢ[𝕜] E} (hg : g ∈ 𝒢) :
     ∃ h ∈ restrictGroup 𝒢 M, ∀ y : M, (h y : E) = g y :=
-  ⟨restrictInvariant g M (hM g hg) (hM g⁻¹ (𝒢.inv_mem hg)), ⟨g, hg, fun _ => rfl⟩, fun _ => rfl⟩
+  ⟨restrictInvariantIsometry g M (hM g hg) (hM g⁻¹ (𝒢.inv_mem hg)), ⟨g, hg, fun _ => rfl⟩, fun _ => rfl⟩
 
 theorem isFiniteRankIsometry_of_mem_restrictGroup {𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)} {M : Submodule 𝕜 E}
     (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) : ∀ h ∈ restrictGroup 𝒢 M, IsFiniteRankIsometry h := by

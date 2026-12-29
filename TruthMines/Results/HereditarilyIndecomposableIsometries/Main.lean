@@ -31,14 +31,8 @@ def finitaryGroup (X : Type*) [NormedAddCommGroup X] [NormedSpace ℂ X] :
     Subgroup (X ≃ₗᵢ[ℂ] X) where
   carrier := {g | IsFiniteRankIsometry g}
   one_mem' := ⟨⊥, inferInstance, fun x => by simp⟩
-  mul_mem' := by
-    rintro g h ⟨M, hMfin, hM⟩ ⟨N, hNfin, hN⟩
-    refine ⟨M ⊔ N, inferInstance, ?_⟩
-    exact (movingSubgroup (M ⊔ N)).mul_mem (fun x => Submodule.mem_sup_left (hM x))
-      fun x => Submodule.mem_sup_right (hN x)
-  inv_mem' := by
-    rintro g ⟨M, hMfin, hM⟩
-    exact ⟨M, hMfin, (movingSubgroup M).inv_mem hM⟩
+  mul_mem' hg hh := hg.mul hh
+  inv_mem' hg := hg.inv
 
 /-- **Main theorem** (the conjecture of Ferenczi and Rosendal). The isometry group of a hereditarily
 indecomposable complex Banach space `X` acts nearly trivially on `X`: there is a decomposition

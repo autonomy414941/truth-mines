@@ -114,7 +114,7 @@ Separability is not assumed.
    subspace $U$. In $E/U$, no nonzero vector in the range of the operator induced
    by $T-1$ has an orbit that spans a finite-dimensional subspace. The theorem on
    almost orthogonal conjugates from
-   [HereditarilyIndecomposableIsometries](../HereditarilyIndecomposableIsometries)
+   [OrthogonalConjugates.lean](../../Core/Analysis/FiniteDimensionalIsometry/OrthogonalConjugates.lean)
    therefore gives conjugates $T_n$ of $T$ as follows. Let $Q_n$ be the projection
    of $E/U$ onto the range of the operator induced by $T_n-1$, along its kernel.
    Then $\|Q_nQ_m\|\le2^{-n-1}$ for $m<n$. Let $D$ be the space of all

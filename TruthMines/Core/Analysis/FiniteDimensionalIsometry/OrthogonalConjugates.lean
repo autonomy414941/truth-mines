@@ -28,22 +28,6 @@ namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The group of isometries `g` such that `g - 1` takes values in a given subspace. -/
-def movingSubgroup {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    (L : Submodule 𝕜 E) : Subgroup (E ≃ₗᵢ[𝕜] E) where
-  carrier := {g | ∀ x, g x - x ∈ L}
-  one_mem' x := by simp
-  mul_mem' {g h} hg hh x := by
-    have h1 : (g * h) x - x = (g (h x) - h x) + (h x - x) := by
-      change g (h x) - x = _
-      abel
-    rw [h1]
-    exact L.add_mem (hg _) (hh x)
-  inv_mem' {g} hg x := by
-    have h := L.neg_mem (hg (g⁻¹ x))
-    have h1 : g (g⁻¹ x) = x := g.apply_symm_apply x
-    rwa [h1, neg_sub] at h
-
 /-- Finitely many finite-rank perturbations of the identity move all vectors along one
 finite-dimensional subspace. -/
 theorem exists_finiteDimensional_moving {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
@@ -281,9 +265,9 @@ theorem norm_sq_le_traceOn_mul {T₁ T₂ : E ≃ₗᵢ[ℝ] E} {P₁ P₂ : E �
   rw [h5] at h4
   exact (hφ _).1.trans (h4.trans (mul_le_mul_of_nonneg_left (hφ _).2 h3.1))
 
-theorem finrank_range_conjIsometry (g : E ≃ₗᵢ[ℝ] E) (P : E →L[ℝ] E) :
-    finrank ℝ (conjIsometry g P : E →ₗ[ℝ] E).range = finrank ℝ (P : E →ₗ[ℝ] E).range := by
-  have h1 : (conjIsometry g P : E →ₗ[ℝ] E).range =
+theorem finrank_range_conjOpIsometry (g : E ≃ₗᵢ[ℝ] E) (P : E →L[ℝ] E) :
+    finrank ℝ (conjOpIsometry g P : E →ₗ[ℝ] E).range = finrank ℝ (P : E →ₗ[ℝ] E).range := by
+  have h1 : (conjOpIsometry g P : E →ₗ[ℝ] E).range =
       (P : E →ₗ[ℝ] E).range.map (g.toLinearEquiv : E →ₗ[ℝ] E) := by
     ext y
     constructor
@@ -305,8 +289,8 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
     (horb : ∀ x, x ≠ 0 → P x = x →
       ¬ FiniteDimensional ℝ (Submodule.span ℝ ((fun g : E ≃ₗᵢ[ℝ] E => g x) '' 𝒢)))
     (s : Finset (E ≃ₗᵢ[ℝ] E)) (hs : ∀ h ∈ s, h ∈ 𝒢) {η : ℝ} (hη : 0 < η) :
-    ∃ g ∈ 𝒢, ∀ h ∈ s, ‖(conjIsometry h P).comp (conjIsometry g P)‖ ≤ η ∧
-      ‖(conjIsometry g P).comp (conjIsometry h P)‖ ≤ η := by
+    ∃ g ∈ 𝒢, ∀ h ∈ s, ‖(conjOpIsometry h P).comp (conjOpIsometry g P)‖ ≤ η ∧
+      ‖(conjOpIsometry g P).comp (conjOpIsometry h P)‖ ≤ η := by
   classical
   let F : Submodule ℝ E := (P : E →ₗ[ℝ] E).range
   have hFP : ∀ x ∈ F, P x = x := by
@@ -355,9 +339,9 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
     exact hTΓ.2 y
   let p := modelOp φ P hPL
   have hp : IsMovingProjection (w T) p := hP.modelOp φ (w T) (hw T hTΓ.2) hTΓ.2 hPL
-  have hconjL : ∀ g ∈ Γ₀, ∀ x, conjIsometry g P x ∈ L := fun g hg x => hΓL g hg _ (hPL _)
+  have hconjL : ∀ g ∈ Γ₀, ∀ x, conjOpIsometry g P x ∈ L := fun g hg x => hΓL g hg _ (hPL _)
   have hconj : ∀ g (hg : g ∈ Γ₀),
-      conjIsometry (w g) p = modelOp φ (conjIsometry g P) (hconjL g hg) := by
+      conjOpIsometry (w g) p = modelOp φ (conjOpIsometry g P) (hconjL g hg) := by
     intro g hg
     ext1 ξ
     obtain ⟨x, rfl⟩ := φ.surjective ξ
@@ -367,7 +351,7 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
       congr 1
       ext
       simp
-    rw [conjIsometry_apply, h1, modelOp_apply, hw g hg.2 _ (hΓL g hg _ (hPL _)), modelOp_apply]
+    rw [conjOpIsometry_apply, h1, modelOp_apply, hw g hg.2 _ (hΓL g hg _ (hPL _)), modelOp_apply]
     rfl
   let H := EuclideanSpace ℝ (Fin (finrank ℝ L))
   let 𝒰 : Set (H ≃ₗᵢ[ℝ] H) := w '' Γ₀
@@ -415,11 +399,11 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
     (fun Z hZ x => hp.commute (hZ _ ⟨T, hTΓ, rfl⟩) x) horbit s w
     (fun i hi => ⟨i, hsΓ i hi, rfl⟩) (κ := κ) (lt_of_le_of_lt (by gcongr) hN)
   have key : ∀ h₁ ∈ Γ₀, ∀ h₂ ∈ Γ₀,
-      opTrace H ((conjIsometry (w h₁) p).comp (conjIsometry (w h₂) p)) < κ →
-      ‖(conjIsometry h₁ P).comp (conjIsometry h₂ P)‖ ≤ η := by
+      opTrace H ((conjOpIsometry (w h₁) p).comp (conjOpIsometry (w h₂) p)) < κ →
+      ‖(conjOpIsometry h₁ P).comp (conjOpIsometry h₂ P)‖ ≤ η := by
     intro h₁ hh₁ h₂ hh₂ hlt₁
-    let P₁ := conjIsometry h₁ P
-    let P₂ := conjIsometry h₂ P
+    let P₁ := conjOpIsometry h₁ P
+    let P₂ := conjOpIsometry h₂ P
     let M : Submodule ℝ E := (P₁ : E →ₗ[ℝ] E).range ⊔ (P₂ : E →ₗ[ℝ] E).range
     have hM₁ : ∀ x, P₁ x ∈ M := fun x => Submodule.mem_sup_left ⟨x, rfl⟩
     have hM₂ : ∀ x, P₂ x ∈ M := fun x => Submodule.mem_sup_right ⟨x, rfl⟩
@@ -436,7 +420,7 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
       Submodule.finiteDimensional_of_le (le_sup_right : _ ≤ M)
     have hMr : finrank ℝ M ≤ r + r := by
       refine (Submodule.finrank_add_le_finrank_add_finrank _ _).trans ?_
-      rw [finrank_range_conjIsometry, finrank_range_conjIsometry]
+      rw [finrank_range_conjOpIsometry, finrank_range_conjOpIsometry]
     have hM : ∀ x, (P₁.comp P₂) x ∈ M := fun x => hM₁ _
     rw [hconj h₁ hh₁, hconj h₂ hh₂, modelOp_comp φ P₁ P₂ _ _ fun x => hML (hM x),
       opTrace_modelOp, traceOn_eq_of_le hML _ hM] at hlt₁
@@ -454,7 +438,7 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
     have h5 := le_of_mul_le_mul_left h4 hc
     exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp h5
   refine ⟨g, hg.1, fun h hh => ?_⟩
-  have hnn : ∀ i ∈ s, 0 ≤ opTrace H ((conjIsometry (w i) p).comp (conjIsometry (w g) p)) :=
+  have hnn : ∀ i ∈ s, 0 ≤ opTrace H ((conjOpIsometry (w i) p).comp (conjOpIsometry (w g) p)) :=
     fun i _ => (norm_sq_le_opTrace_mul (hp.conj (w i)).inner_eq (hp.conj (w i)).idem
       (hp.conj (w g)).inner_eq (hp.conj (w g)).idem).1
   have hlt' := lt_of_le_of_lt (Finset.single_le_sum hnn hh) hlt

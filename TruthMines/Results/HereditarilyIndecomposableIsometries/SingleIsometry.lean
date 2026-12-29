@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Basic
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Essential
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Gelfand
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Lacunary
@@ -126,7 +126,7 @@ theorem IsHereditarilyIndecomposable.exists_scalar_add_finiteRank [CompleteSpace
     obtain ⟨y, rfl⟩ := hx μ hμ
     exact ⟨T.symm y, by simp⟩
   have hcomp : CompleteSpace X₀ := hX₀cl.completeSpace_coe
-  let T₀ : X₀ ≃ₗᵢ[ℂ] X₀ := restrictInvariant T X₀ hinv hinv'
+  let T₀ : X₀ ≃ₗᵢ[ℂ] X₀ := restrictInvariantIsometry T X₀ hinv hinv'
   -- off the essential scalars, `T₀ - μ` is bijective
   have hbij : ∀ μ, BoundedBelowCofinite (subScalar T μ) →
       Function.Bijective fun x => T₀ x - μ • x := by
