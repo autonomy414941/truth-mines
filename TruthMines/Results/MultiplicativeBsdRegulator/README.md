@@ -224,6 +224,7 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
 3. **Canonical heights, real-`q` uniformization, Jacobi theta, and third-kind period identity
    ([`CanonicalHeightFoundations.lean`](CanonicalHeightFoundations.lean),
    [`RealTateUniformizationAndHeight.lean`](RealTateUniformizationAndHeight.lean),
+   [`RealUniformization.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/RealUniformization.lean),
    [`ComplexGroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ComplexGroupLaw.lean),
    [`ThetaSigma.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ThetaSigma.lean),
    [`ArchimedeanHeightAndPeriods.lean`](ArchimedeanHeightAndPeriods.lean)).**

@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
 public import TruthMines.Results.AllRationalCmBsdRegulator.VeluCmEndomorphism
 public import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah
 

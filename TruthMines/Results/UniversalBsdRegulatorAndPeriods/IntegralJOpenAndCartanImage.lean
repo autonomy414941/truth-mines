@@ -4,6 +4,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsion
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.DivisionPolynomialNewton
 public import TruthMines.Results.MultiplicativeBsdRegulator.NeronTateRegulatorTranscendence
 import TruthMines.Core.NumberTheory.Arith.CFT.Reciprocity

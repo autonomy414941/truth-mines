@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevel
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
 
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
