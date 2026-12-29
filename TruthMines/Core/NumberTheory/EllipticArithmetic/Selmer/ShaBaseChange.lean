@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 public import TruthMines.Core.NumberTheory.Arith.Adelic.Often
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.IndexTwoCorestriction
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NormalConjugation
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Control
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.QuadraticBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.PointModelChange
@@ -54,6 +55,7 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
+open TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NormalConjugation
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwist
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
