@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.InvariantForm
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.Topology.Algebra.Module.FiniteDimension
@@ -56,11 +57,13 @@ theorem invariant_symmetric_bilinForm_eq_smul_inner
     (G : LinearMap.BilinForm ℝ L)
     (hGsym : ∀ x y : L, G x y = G y x)
     (hGpos : ∀ x : L, x ≠ 0 → 0 < G x x)
-    (hG : ∀ x y z : L, G ⁅x, y⁆ z = -G y ⁅x, z⁆)
+    (hG : G.lieInvariant L)
     (B : LinearMap.BilinForm ℝ L)
     (hsym : ∀ x y : L, B x y = B y x)
-    (hB : ∀ x y z : L, B ⁅x, y⁆ z = - B y ⁅x, z⁆) :
+    (hB : B.lieInvariant L) :
     ∃ c : ℝ, ∀ x y : L, B x y = c * G x y := by
+  change (∀ x y z : L, G ⁅x,y⁆ z = -G y ⁅x,z⁆) at hG
+  change (∀ x y z : L, B ⁅x,y⁆ z = -B y ⁅x,z⁆) at hB
   let : Nontrivial L := LieAlgebra.IsSimple.nontrivial ℝ L
   have hnondeg : G.Nondegenerate := by
     constructor
