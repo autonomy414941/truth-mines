@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import Mathlib.LinearAlgebra.Trace
 public import TruthMines.Core.MeasureTheory.GaugeTheory.BoundarySchwingerFamily
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
@@ -22,8 +23,9 @@ and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills Theory*, Clay Mathe
    satisfiability witness `IsCompactSimpleGaugeGroup (SUN 2)` and exclusions live in `Witness.lean`).
 2. **Asymptotic-Freedom Scaling & Fixed-Stencil Local Curvature Family**:
    `YangMillsScalingTrajectory a β L b₀` (`0 < b₀`, `0 < a_k → 0`, `a_k * L_k(μ) → +∞`, and
-   logarithmic running `β_k / log(a_k⁻¹) → b₀`, unconstrained `b₀ > 0` in the general-`G` claim
-   `HasYangMills4DMassGapWithRep` and pinned on `SUN N` to the exact 1-loop fundamental Wilson
+   logarithmic running `β_k / log(a_k⁻¹) → b₀`, pinned universally across all `(G, ρ)` in
+   `HasYangMills4DMassGapWithRep` via the basis-independent tangent-Lie-algebra predicate
+   `IsOneLoopSlopeG ρ b₀` and explicitly on `SUN N` to the exact 1-loop fundamental Wilson
    coefficient `oneLoopSlopeSUN N = 11 * N^2 / (12 * π^2)`) and `FixedStencilCurvatureLimit`
    (`k`-independent finite lattice link stencils `supp : Label → Finset LinkZ4`, `SO(4)`-symmetric
    6-plaquette `Tr F²` scalar channel `l₀`, all 6 oriented spacetime plaquette planes `μ < ν`
@@ -48,9 +50,9 @@ and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills Theory*, Clay Mathe
    The plane clause fixes the available stencils but does not require six nonzero OS states.
 * **Relation to Jaffe–Witten §4**: Compared to Jaffe–Witten §4, this specification is stronger in
   requiring the continuum theory to arise as a scaling limit of 4D periodic-torus Wilson lattice
-  gauge theory (for some faithful continuous unitary representation `ρ` with unconstrained positive
-  logarithmic slope `b₀ > 0` in `Claim.yangMills4DMassGap`, and specifically the fundamental
-  `SU(2)` Wilson action with 1-loop slope `11 / (3 π²)` in `Claim.yangMills4DMassGapSU2`), and
+  gauge theory (for some faithful continuous unitary representation `ρ` with exact universal 1-loop
+  logarithmic slope `IsOneLoopSlopeG ρ b₀` in `Claim.yangMills4DMassGap`, and specifically the
+  fundamental `SU(2)` Wilson action with 1-loop slope `11 / (3 π²)` in `Claim.yangMills4DMassGapSU2`), and
   narrower in omitting coincident-diagonal contact renormalization beyond `UniformlyNonCoincident`
   lattice convergence, short-distance operator-product-expansion / stress-tensor Ward-identity
   matching, and covariant higher-spin Lorentz Wightman multiplets beyond the scalar sector.
@@ -346,12 +348,46 @@ def HasYangMills4DMassGapWithSlope (G : Type) [Group G] [TopologicalSpace G] [Is
       HasReflectedDoubleOffDiagLimit ρ hρ hTr O' φ F' →
       HasOSTimeMassGap hOS' Δ
 
-/-- Existence of a scaling-limit trajectory with some positive logarithmic slope `b₀ > 0`
-(`β_k / log(a_k⁻¹) → b₀`, unconstrained for general `(G, ρ)`). -/
+/-- Tangent vectors at `1 ∈ G` of a unitary representation `ρ : G →* U(d)` inside
+`Matrix (Fin d) (Fin d) ℂ`, expressed entrywise in the canonical `ℝ`-normed space `ℂ`
+so no scoped matrix-norm instance is required. For compact `G`, this characterizes the
+real matrix Lie algebra `𝔤_ρ = T_I(ρ(G)) ≤ 𝔲(d)` (including reducible faithful
+representations as required for `Spin(4n)`). -/
+def IsRepTangent {G : Type} [Group G] [TopologicalSpace G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) : Prop :=
+  ∃ γ : ℝ → G, Continuous γ ∧ γ 0 = 1 ∧
+    ∀ i j : Fin d, HasDerivAt (fun t : ℝ => (ρ (γ t)).1 i j) (X i j) 0
+
+/-- Adjoint commutator endomorphism `Y ↦ [X, Y] = X Y - Y X` on a Lie-closed real
+matrix submodule `𝔤 ≤ Matrix (Fin d) (Fin d) ℂ`. -/
+def lieAdjointSubmodule {d : ℕ} (𝔤 : Submodule ℝ (Matrix (Fin d) (Fin d) ℂ))
+    (hLie : ∀ X ∈ 𝔤, ∀ Y ∈ 𝔤, X * Y - Y * X ∈ 𝔤) (X : 𝔤) : 𝔤 →ₗ[ℝ] 𝔤 where
+  toFun Y := ⟨X.1 * Y.1 - Y.1 * X.1, hLie X.1 X.2 Y.1 Y.2⟩
+  map_add' Y Z := Subtype.ext (by simp only [Submodule.coe_add, mul_add, add_mul]; abel)
+  map_smul' r Y := Subtype.ext (by
+    simp only [SetLike.val_smul, RingHom.id_apply, mul_smul_comm, smul_mul_assoc, smul_sub])
+
+/-- Exact universal 1-loop asymptotic-freedom slope
+`b₀(G, ρ) = (11 * d / (24 * π²)) * (C₂(G) / T(ρ))` for the 4D `(G, ρ)`-Wilson action,
+characterized basis-independently via `-Tr_{𝔤_ρ}(ad_X²) = (24 π² / (11 d)) b₀ (-Re Tr_{ℂ^d}(X²))`
+on the tangent matrix Lie algebra `𝔤_ρ` (recovering `oneLoopSlopeSUN 2` on `SUN 2`,
+proved in `Witness.isOneLoopSlopeG_sun2`). -/
+def IsOneLoopSlopeG {G : Type} [Group G] [TopologicalSpace G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (b₀ : ℝ) : Prop :=
+  ∃ (𝔤 : Submodule ℝ (Matrix (Fin d) (Fin d) ℂ))
+    (hLie : ∀ X ∈ 𝔤, ∀ Y ∈ 𝔤, X * Y - Y * X ∈ 𝔤),
+    (∀ X, X ∈ 𝔤 ↔ IsRepTangent ρ X) ∧
+    (∃ X ∈ 𝔤, X ≠ 0) ∧
+    ∀ X : 𝔤,
+      -(LinearMap.trace ℝ 𝔤 ((lieAdjointSubmodule 𝔤 hLie X).comp (lieAdjointSubmodule 𝔤 hLie X))) =
+        (24 * Real.pi ^ 2 / (11 * (d : ℝ))) * b₀ * (-(X.1 * X.1).trace.re)
+
+/-- Existence of a scaling-limit trajectory with the universal 1-loop logarithmic slope
+`b₀(G, ρ)` (`IsOneLoopSlopeG ρ b₀`, `β_k / log(a_k⁻¹) → b₀`). -/
 def HasYangMills4DMassGapWithRep (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
     (d : ℕ) (hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ) : Prop :=
-  ∃ b₀ : ℝ, HasYangMills4DMassGapWithSlope G d hd ρ hρ b₀
+  ∃ b₀ : ℝ, IsOneLoopSlopeG ρ b₀ ∧ HasYangMills4DMassGapWithSlope G d hd ρ hρ b₀
 
 def YangMills4DMassGapSUN (N : ℕ) (hN : 2 ≤ N) : Prop :=
   HasYangMills4DMassGapWithSlope (SUN N) N hN
@@ -364,10 +400,10 @@ namespace Claim
 
 /-- 4D periodic-torus Wilson-lattice scaling-limit formulation of the Jaffe–Witten Yang–Mills
 Existence and Mass Gap problem across all compact simple non-Abelian Lie gauge groups `G` (requiring
-existence of a faithful continuous unitary Wilson regularization `(d, ρ)` and an unconstrained
-positive logarithmic scaling slope `b₀ > 0` with positive uniform mass gap `Δ > 0`; without
-short-distance OPE / stress-tensor Ward-identity matching or higher-spin covariant Lorentz Wightman
-multiplets). -/
+existence of a faithful continuous unitary Wilson regularization `(d, ρ)` with exact universal
+1-loop logarithmic scaling slope `IsOneLoopSlopeG ρ b₀` and positive uniform mass gap `Δ > 0`;
+without short-distance OPE / stress-tensor Ward-identity matching or higher-spin covariant Lorentz
+Wightman multiplets). -/
 def yangMills4DMassGap : Prop :=
   ∀ (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
     [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G], IsCompactSimpleGaugeGroup G →

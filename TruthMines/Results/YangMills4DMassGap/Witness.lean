@@ -39,10 +39,13 @@ accompanying `TruthMines.Results.YangMills4DMassGap.Statement`:
 * `tendsto_odd_product_of_reflectedDouble`, `not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd`:
   the renormalized odd pairing must converge. The unscaled electric pairing always vanishes
   along a continuum trajectory, as proved in `ElectricTimeDifference`.
-* `isCompactSimpleGaugeGroup_sun2`, conditional implication `witness_claim_sun2_of_su2`,
-  `not_isCompactSimpleGaugeGroup_of_comm`, `not_isCompactSimpleGaugeGroup_prod`, and
-  `elementaryGaussianWick_not_NotWickGaussianOffDiagonal`: `SUN 2` group witness and exclusions of
-  Abelian groups, direct-product groups, and elementary / generalized-free Gaussian Wick fields.
+* `isCompactSimpleGaugeGroup_sun2`, `isOneLoopSlopeG_sun2`, conditional implication
+  `witness_claim_sun2_of_su2`, `not_isCompactSimpleGaugeGroup_of_comm`,
+  `not_isCompactSimpleGaugeGroup_prod`, `elementaryGaussianWick_not_NotWickGaussianOffDiagonal`,
+  and `osWightmanLaplaceMatched_integrable`: `SUN 2` group and 1-loop Lie-algebra slope witnesses,
+  exclusions of Abelian groups, direct-product groups, and elementary / generalized-free Gaussian
+  Wick fields, and Bochner `Integrable` certification for both multi-time slice integrals in
+  `OSWightmanLaplaceMatched`.
 -/
 
 @[expose] public section
@@ -71,14 +74,6 @@ theorem oneLoopSlopeSUN_pos {N : ℕ} (hN : 2 ≤ N) : 0 < oneLoopSlopeSUN N := 
 
 theorem yangMills4DMassGapSU2_of_all_SUN (h : ∀ (N : ℕ) (hN : 2 ≤ N), YangMills4DMassGapSUN N hN) :
     Claim.yangMills4DMassGapSU2 := h 2 le_rfl
-
-/-- Conditional implication showing that a proof of `Claim.yangMills4DMassGapSU2` witnesses the
-`G = SUN 2` conclusion of `Claim.yangMills4DMassGap` (via `b₀ = oneLoopSlopeSUN 2`). -/
-theorem witness_claim_sun2_of_su2 (h : Claim.yangMills4DMassGapSU2) :
-    ∃ (d : ℕ) (hd : 2 ≤ d) (ρ : SUN 2 →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ),
-      Function.Injective ρ ∧ HasYangMills4DMassGapWithRep (SUN 2) d hd ρ hρ :=
-  ⟨2, le_rfl, CompactGraph.sunUnitaryInclusion 2, CompactGraph.continuous_sunUnitaryInclusion 2,
-    CompactGraph.injective_sunUnitaryInclusion 2, ⟨oneLoopSlopeSUN 2, h⟩⟩
 
 theorem latticeSchwinger_apply {G Label : Type} [TopologicalSpace G] [CompactSpace G]
     [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
@@ -401,6 +396,212 @@ theorem isCompactSimpleGaugeGroup_sun2 : IsCompactSimpleGaugeGroup (SUN 2) := by
       exact hk ▸ hNorm.conj_mem _ (H.mul_mem (hNorm.conj_mem u₀ hu₀H g) (H.inv_mem hu₀H)) k
     have hOpenH : IsOpen (H : Set (SUN 2)) := H.isOpen_of_mem_nhds (g := 1) (hUopen.mem_nhds h1U |> Filter.mem_of_superset <| hUH)
     exact SetLike.ext' ((isClopen_iff.mp ⟨hClosed, hOpenH⟩).resolve_left (Set.nonempty_iff_ne_empty.mp ⟨1, H.one_mem⟩))
+
+private noncomputable def su2LieLinear : (Fin 3 → ℝ) →ₗ[ℝ] Matrix (Fin 2) (Fin 2) ℂ where
+  toFun v := !![-Complex.I * (v 2 : ℂ), -(v 1 : ℂ) - Complex.I * (v 0 : ℂ);
+    (v 1 : ℂ) - Complex.I * (v 0 : ℂ), Complex.I * (v 2 : ℂ)]
+  map_add' v w := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp <;> ring
+  map_smul' r v := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.real_smul] <;> ring
+
+private lemma su2LieLinear_injective : Function.Injective su2LieLinear := by
+  intro v w h
+  have h01 := congr_fun (congr_fun h 0) 1
+  have h11 := congr_fun (congr_fun h 1) 1
+  have hv0 : v 0 = w 0 := by
+    have hi := congrArg Complex.im h01; simp [su2LieLinear] at hi; linarith
+  have hv1 : v 1 = w 1 := by
+    have hr := congrArg Complex.re h01; simp [su2LieLinear] at hr; linarith
+  have hv2 : v 2 = w 2 := by
+    have hi := congrArg Complex.im h11; simp [su2LieLinear] at hi; linarith
+  funext k; fin_cases k
+  · exact hv0
+  · exact hv1
+  · exact hv2
+
+private def su2Cross2 (v w : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  ![2 * (v 1 * w 2 - v 2 * w 1), 2 * (v 2 * w 0 - v 0 * w 2), 2 * (v 0 * w 1 - v 1 * w 0)]
+
+private lemma su2LieLinear_comm (v w : Fin 3 → ℝ) :
+    su2LieLinear v * su2LieLinear w - su2LieLinear w * su2LieLinear v =
+      su2LieLinear (su2Cross2 v w) := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [su2LieLinear, su2Cross2] <;>
+    apply Complex.ext <;> simp <;> ring
+
+/-- Exact 1-loop Lie-algebra slope witness for `SUN 2` in its fundamental unitary representation,
+confirming `IsOneLoopSlopeG (CompactGraph.sunUnitaryInclusion 2) (oneLoopSlopeSUN 2)`. -/
+theorem isOneLoopSlopeG_sun2 :
+    IsOneLoopSlopeG (CompactGraph.sunUnitaryInclusion 2) (oneLoopSlopeSUN 2) := by
+  let 𝔤 : Submodule ℝ (Matrix (Fin 2) (Fin 2) ℂ) := LinearMap.range su2LieLinear
+  have hLie : ∀ X ∈ 𝔤, ∀ Y ∈ 𝔤, X * Y - Y * X ∈ 𝔤 := by
+    rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩
+    exact ⟨su2Cross2 v w, (su2LieLinear_comm v w).symm⟩
+  refine ⟨𝔤, hLie, ?_, ?_, ?_⟩
+  · intro X
+    constructor
+    · rintro ⟨v, rfl⟩
+      by_cases hv : v = 0
+      · subst hv
+        refine ⟨fun _ => 1, continuous_const, rfl, fun i j => ?_⟩
+        rw [map_zero]
+        simpa [CompactGraph.sunUnitaryInclusion] using
+          hasDerivAt_const (0 : ℝ) ((1 : Matrix (Fin 2) (Fin 2) ℂ) i j)
+      · have hsq_pos : 0 < v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
+          by_contra hle; push Not at hle
+          have hv0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+          have hv1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+          have hv2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+          apply hv; funext k; fin_cases k
+          · exact hv0
+          · exact hv1
+          · exact hv2
+        set r := Real.sqrt (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2)
+        have hr_pos : 0 < r := Real.sqrt_pos.mpr hsq_pos
+        have hr_sq : r ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := Real.sq_sqrt hsq_pos.le
+        have hunit (t : ℝ) : ‖mk4 (Real.cos (r * t)) (Real.sin (r * t) * (v 0 / r))
+            (Real.sin (r * t) * (v 1 / r)) (Real.sin (r * t) * (v 2 / r))‖ = 1 := by
+          refine norm_mk4_one ?_
+          have hdiv : (v 0 / r) ^ 2 + (v 1 / r) ^ 2 + (v 2 / r) ^ 2 = 1 := by
+            rw [div_pow, div_pow, div_pow, ← add_div, ← add_div, ← hr_sq, div_self (pow_ne_zero 2 hr_pos.ne')]
+          linear_combination Real.cos_sq_add_sin_sq (r * t) + Real.sin (r * t) ^ 2 * hdiv
+        let γ : ℝ → SUN 2 := fun t => qToSU2
+          (mk4 (Real.cos (r * t)) (Real.sin (r * t) * (v 0 / r))
+            (Real.sin (r * t) * (v 1 / r)) (Real.sin (r * t) * (v 2 / r))) (hunit t)
+        have hγ_cont : Continuous γ :=
+          continuous_induced_rng.mpr (continuous_matrix fun i j => by
+            fin_cases i <;> fin_cases j <;> dsimp [γ, qToSU2, qToMat] <;> fun_prop)
+        have hγ0 : γ 0 = 1 := by
+          apply Subtype.ext
+          ext i j; fin_cases i <;> fin_cases j <;> simp [γ, qToSU2, qToMat]
+        have hlin : HasDerivAt (fun t : ℝ => r * t) r 0 := by
+          simpa using (hasDerivAt_id (0 : ℝ)).const_mul r
+        have hdc : HasDerivAt (fun t : ℝ => ((Real.cos (r * t) : ℝ) : ℂ)) 0 0 := by
+          have h1 : HasDerivAt (fun t : ℝ => Real.cos (r * t)) (-Real.sin (r * 0) * r) 0 :=
+            HasDerivAt.comp (0 : ℝ) (Real.hasDerivAt_cos (r * 0)) hlin
+          have h0 : -Real.sin (r * 0) * r = 0 := by simp
+          rw [h0] at h1
+          exact (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h1)
+        have hds (k : Fin 3) :
+            HasDerivAt (fun t : ℝ => ((Real.sin (r * t) * (v k / r) : ℝ) : ℂ)) (v k : ℂ) 0 := by
+          have h1 : HasDerivAt (fun t : ℝ => Real.sin (r * t) * (v k / r))
+              ((Real.cos (r * 0) * r) * (v k / r)) 0 :=
+            (HasDerivAt.comp (0 : ℝ) (Real.hasDerivAt_sin (r * 0)) hlin).mul_const (v k / r)
+          have hval : (Real.cos (r * 0) * r) * (v k / r) = v k := by
+            simp only [mul_zero, Real.cos_zero, one_mul]
+            exact mul_div_cancel₀ (v k) hr_pos.ne'
+          rw [hval] at h1
+          exact (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h1)
+        refine ⟨γ, hγ_cont, hγ0, fun i j => ?_⟩
+        fin_cases i <;> fin_cases j
+        · convert hdc.sub ((hds 2).const_mul Complex.I) using 1
+          · funext t; dsimp [CompactGraph.sunUnitaryInclusion, γ, qToSU2, qToMat]
+          · simp [su2LieLinear]
+        · convert (hds 1).neg.sub ((hds 0).const_mul Complex.I) using 1
+          · funext t; dsimp [CompactGraph.sunUnitaryInclusion, γ, qToSU2, qToMat]
+          · simp [su2LieLinear]
+        · convert (hds 1).sub ((hds 0).const_mul Complex.I) using 1
+          · funext t; dsimp [CompactGraph.sunUnitaryInclusion, γ, qToSU2, qToMat]
+          · simp [su2LieLinear]
+        · convert hdc.add ((hds 2).const_mul Complex.I) using 1
+          · funext t; dsimp [CompactGraph.sunUnitaryInclusion, γ, qToSU2, qToMat]
+          · simp [su2LieLinear]
+    · rintro ⟨γ, _, hγ0, hd⟩
+      have hd' (i j : Fin 2) : HasDerivAt (fun t : ℝ => (γ t).1 i j) (X i j) 0 := hd i j
+      have hd_star (i j : Fin 2) :
+          HasDerivAt (fun t : ℝ => star ((γ t).1 i j)) (star (X i j)) 0 :=
+        (Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hd' i j))
+      have h0_mat : (γ 0).1 = (1 : Matrix (Fin 2) (Fin 2) ℂ) := congrArg Subtype.val hγ0
+      have hskew (i j : Fin 2) : star (X j i) + X i j = 0 := by
+        have hunit_t (t : ℝ) :
+            star ((γ t).1 0 i) * (γ t).1 0 j + star ((γ t).1 1 i) * (γ t).1 1 j =
+              (1 : Matrix (Fin 2) (Fin 2) ℂ) i j := by
+          have hu := congr_fun (congr_fun (Matrix.mem_unitaryGroup_iff'.mp (γ t).2.1) i) j
+          simpa [Matrix.mul_apply, Fin.sum_univ_two] using hu
+        have hderiv1 := ((hd_star 0 i).mul (hd' 0 j)).add ((hd_star 1 i).mul (hd' 1 j))
+        have hderiv0 : HasDerivAt
+            (fun t : ℝ => star ((γ t).1 0 i) * (γ t).1 0 j + star ((γ t).1 1 i) * (γ t).1 1 j) 0 0 := by
+          simpa only [funext hunit_t] using hasDerivAt_const (0 : ℝ) ((1 : Matrix (Fin 2) (Fin 2) ℂ) i j)
+        have heq := hderiv1.unique hderiv0
+        rw [h0_mat] at heq
+        fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply, add_comm] at heq ⊢ <;> exact heq
+      have htr0 : X 0 0 + X 1 1 = 0 := by
+        have hdet_t (t : ℝ) :
+            (γ t).1 0 0 * (γ t).1 1 1 - (γ t).1 0 1 * (γ t).1 1 0 = (1 : ℂ) := by
+          have hd1 := (Matrix.mem_specialUnitaryGroup_iff.mp (γ t).2).2
+          simpa [Matrix.det_fin_two] using hd1
+        have hderiv1 := ((hd' 0 0).mul (hd' 1 1)).sub ((hd' 0 1).mul (hd' 1 0))
+        have hderiv0 : HasDerivAt
+            (fun t : ℝ => (γ t).1 0 0 * (γ t).1 1 1 - (γ t).1 0 1 * (γ t).1 1 0) 0 0 := by
+          simpa only [funext hdet_t] using hasDerivAt_const (0 : ℝ) (1 : ℂ)
+        have heq := hderiv1.unique hderiv0
+        rw [h0_mat] at heq
+        simpa using heq
+      refine ⟨![-(X 0 1).im, -(X 0 1).re, -(X 0 0).im], ?_⟩
+      have hs00 := hskew 0 0
+      have hs01 := hskew 0 1
+      have h00_re : (X 0 0).re = 0 := by
+        have h := congrArg Complex.re hs00; simp at h; linarith
+      have h11_re : (X 1 1).re = 0 := by
+        have h := congrArg Complex.re htr0; simp [h00_re] at h; linarith
+      have h11_im : (X 1 1).im = -(X 0 0).im := by
+        have h := congrArg Complex.im htr0; simp at h; linarith
+      have h10_re : (X 1 0).re = -(X 0 1).re := by
+        have h := congrArg Complex.re hs01; simp at h; linarith
+      have h10_im : (X 1 0).im = (X 0 1).im := by
+        have h := congrArg Complex.im hs01; simp at h; linarith
+      ext i j; fin_cases i <;> fin_cases j <;>
+        apply Complex.ext <;> simp [su2LieLinear, h00_re, h11_re, h11_im, h10_re, h10_im]
+  · refine ⟨su2LieLinear ![0, 0, 1], ⟨![0, 0, 1], rfl⟩, fun h0 => ?_⟩
+    have h11 := congrArg Complex.im (congr_fun (congr_fun h0 1) 1)
+    simp [su2LieLinear] at h11
+  · intro X
+    obtain ⟨v, hv⟩ := X.2
+    let e : (Fin 3 → ℝ) ≃ₗ[ℝ] 𝔤 := LinearEquiv.ofInjective su2LieLinear su2LieLinear_injective
+    have he_apply (w : Fin 3 → ℝ) : (e w : Matrix (Fin 2) (Fin 2) ℂ) = su2LieLinear w := rfl
+    have hX_eq : X = e v := Subtype.ext hv.symm
+    let ad2 : 𝔤 →ₗ[ℝ] 𝔤 :=
+      (lieAdjointSubmodule 𝔤 hLie X).comp (lieAdjointSubmodule 𝔤 hLie X)
+    have hconj_apply (w : Fin 3 → ℝ) :
+        (e.symm.toLinearMap ∘ₗ ad2 ∘ₗ e.toLinearMap) w = su2Cross2 v (su2Cross2 v w) := by
+      apply e.injective
+      apply Subtype.ext
+      have hsymm : e ((e.symm.toLinearMap ∘ₗ ad2 ∘ₗ e.toLinearMap) w) = ad2 (e w) :=
+        e.apply_symm_apply (ad2 (e w))
+      rw [hsymm]
+      change (ad2 (e w)).1 = su2LieLinear (su2Cross2 v (su2Cross2 v w))
+      dsimp [ad2, lieAdjointSubmodule]
+      rw [hX_eq, he_apply, he_apply, su2LieLinear_comm, su2LieLinear_comm]
+    have htr_ad : LinearMap.trace ℝ 𝔤 ad2 = -8 * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) := by
+      have hc := LinearMap.trace_conj' ad2 e.symm
+      change LinearMap.trace ℝ (Fin 3 → ℝ) (e.symm.toLinearMap ∘ₗ ad2 ∘ₗ e.toLinearMap) =
+        LinearMap.trace ℝ 𝔤 ad2 at hc
+      rw [← hc, LinearMap.trace_eq_matrix_trace ℝ (Pi.basisFun ℝ (Fin 3))]
+      simp only [Matrix.trace, Matrix.diag, LinearMap.toMatrix_apply, Pi.basisFun_apply,
+        Pi.basisFun_repr, hconj_apply, Fin.sum_univ_three]
+      simp [su2Cross2]
+      ring
+    have htr_mat : (X.1 * X.1).trace.re = -2 * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) := by
+      rw [← hv]
+      simp [su2LieLinear, Matrix.trace, Fin.sum_univ_two]
+      ring
+    change -(LinearMap.trace ℝ 𝔤 ad2) =
+      (24 * Real.pi ^ 2 / (11 * (2 : ℝ))) * oneLoopSlopeSUN 2 * (-(X.1 * X.1).trace.re)
+    rw [htr_ad, htr_mat]
+    unfold oneLoopSlopeSUN
+    have hpi : Real.pi ^ 2 ≠ 0 := pow_ne_zero 2 Real.pi_ne_zero
+    field_simp [hpi]
+    ring
+
+/-- Conditional implication showing that a proof of `Claim.yangMills4DMassGapSU2` witnesses the
+`G = SUN 2` conclusion of `Claim.yangMills4DMassGap` (via `b₀ = oneLoopSlopeSUN 2` and
+`isOneLoopSlopeG_sun2`). -/
+theorem witness_claim_sun2_of_su2 (h : Claim.yangMills4DMassGapSU2) :
+    ∃ (d : ℕ) (hd : 2 ≤ d) (ρ : SUN 2 →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ),
+      Function.Injective ρ ∧ HasYangMills4DMassGapWithRep (SUN 2) d hd ρ hρ :=
+  ⟨2, le_rfl, CompactGraph.sunUnitaryInclusion 2, CompactGraph.continuous_sunUnitaryInclusion 2,
+    CompactGraph.injective_sunUnitaryInclusion 2, ⟨oneLoopSlopeSUN 2, isOneLoopSlopeG_sun2, h⟩⟩
 
 theorem not_isCompactSimpleGaugeGroup_of_comm (G : Type) [CommGroup G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G] : ¬ IsCompactSimpleGaugeGroup G := by
@@ -1097,5 +1298,111 @@ theorem not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd {G : Type} [Group G]
   obtain ⟨z, hz⟩ := tendsto_odd_product_of_reflectedDouble ρ hρ hTr Φeven Φodd heven hodd Z φ f hf hd
   apply not_tendsto_atTop_of_tendsto_nhds hz.norm
   simpa only [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs] using hprod
+
+/-! ## 4. Bochner Integrability of Multi-Time `OSWightmanLaplaceMatched` Slices (`arXiv:2612.40437` Audit) -/
+
+private noncomputable def timeSliceLinear (n : ℕ) :
+    (Fin (n + 1) → ℝ) →L[ℝ] (Fin (n + 1) → Schwinger.Euclidean4) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun s j => Schwinger.timeVector (s j)
+      map_add' := fun s t => funext fun j => Schwinger.timeVector_add (s j) (t j)
+      map_smul' := fun c s => funext fun j => by
+        ext μ; by_cases hμ : μ = 0 <;> simp [Schwinger.timeVector, EuclideanSpace.single, hμ] }
+
+private lemma timeSlice_hasTemperateGrowth {n : ℕ} (x : Fin (n + 1) → Schwinger.Euclidean4) :
+    Function.HasTemperateGrowth (fun s : Fin (n + 1) → ℝ => fun j => x j + Schwinger.timeVector (s j)) := by
+  have heq : (fun s : Fin (n + 1) → ℝ => fun j => x j + Schwinger.timeVector (s j)) =
+      fun s => x + timeSliceLinear n s := rfl
+  rw [heq]
+  exact (Function.HasTemperateGrowth.const x).add (timeSliceLinear n).hasTemperateGrowth
+
+private lemma timeSlice_antilipschitz {n : ℕ} (x : Fin (n + 1) → Schwinger.Euclidean4) :
+    AntilipschitzWith 1 (fun s : Fin (n + 1) → ℝ => fun j => x j + Schwinger.timeVector (s j)) := by
+  apply AntilipschitzWith.of_le_mul_dist
+  intro s t
+  simp only [NNReal.coe_one, one_mul]
+  rw [dist_pi_le_iff dist_nonneg]
+  intro j
+  rw [Real.dist_eq, ← Schwinger.timeVector_norm (s j - t j)]
+  have hsub : Schwinger.timeVector (s j - t j) =
+      (x j + Schwinger.timeVector (s j)) - (x j + Schwinger.timeVector (t j)) := by
+    ext μ; by_cases hμ : μ = 0 <;> simp [Schwinger.timeVector, EuclideanSpace.single, hμ]
+  rw [hsub, ← dist_eq_norm]
+  exact dist_le_pi_dist (fun k => x k + Schwinger.timeVector (s k))
+    (fun k => x k + Schwinger.timeVector (t k)) j
+
+private lemma integrable_schwartz_timeSlice {n : ℕ} (φ : Schwinger.Test (n + 1))
+    (x : Fin (n + 1) → Schwinger.Euclidean4) :
+    Integrable (fun s : Fin (n + 1) → ℝ => φ (fun j => x j + Schwinger.timeVector (s j))) volume := by
+  let hHaar : (volume : Measure (Fin (n + 1) → ℝ)).IsAddHaarMeasure := by
+    change (Measure.pi (fun _ : Fin (n + 1) => (volume : Measure ℝ))).IsAddHaarMeasure
+    infer_instance
+  let _ : (volume : Measure (Fin (n + 1) → ℝ)).HasTemperateGrowth :=
+    Measure.IsAddHaarMeasure.instHasTemperateGrowth
+  let slice : 𝓢(Fin (n + 1) → ℝ, ℂ) :=
+    SchwartzMap.compCLMOfAntilipschitz ℂ (timeSlice_hasTemperateGrowth x)
+      (timeSlice_antilipschitz x) φ
+  exact slice.integrable
+
+/-- Every Minkowski multi-time Fourier slice integrand in `OSWightmanLaplaceMatched` is genuinely
+Bochner-integrable on `Fin (n + 1) → ℝ`, ruling out `¬ Integrable → ∫ = 0` vacuity. -/
+theorem osWightmanLaplaceMatched_lhs_integrable {n : ℕ} (g : Schwinger.Test (n + 1))
+    (E : Fin n → ℝ) (x : Fin (n + 1) → Schwinger.Euclidean4) :
+    Integrable (fun s : Fin (n + 1) → ℝ => g (fun j => x j + Schwinger.timeVector (s j)) *
+      Complex.exp (Complex.I * ((∑ r : Fin n, E r * (s r.succ - s r.castSucc) : ℝ) : ℂ))) volume := by
+  have hI := (integrable_schwartz_timeSlice g x).norm
+  have hCont : Continuous (fun s : Fin (n + 1) → ℝ =>
+      g (fun j => x j + Schwinger.timeVector (s j)) *
+        Complex.exp (Complex.I * ((∑ r : Fin n, E r * (s r.succ - s r.castSucc) : ℝ) : ℂ))) := by
+    have hc1 : Continuous (fun s : Fin (n + 1) → ℝ => fun j => x j + Schwinger.timeVector (s j)) :=
+      continuous_const.add (timeSliceLinear n).continuous
+    refine (g.continuous.comp hc1).mul (Complex.continuous_exp.comp (continuous_const.mul ?_))
+    exact Complex.continuous_ofReal.comp (continuous_finsetSum _ fun r _ =>
+      continuous_const.mul ((continuous_apply r.succ).sub (continuous_apply r.castSucc)))
+  refine hI.mono' hCont.aestronglyMeasurable (ae_of_all _ fun s => ?_)
+  rw [norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I, mul_one]
+
+/-- Every Euclidean multi-time Laplace slice integrand in `OSWightmanLaplaceMatched` is genuinely
+Bochner-integrable on `Fin (n + 1) → ℝ` whenever `PositiveOrdered f`, `∀ r, 0 ≤ E r`, and
+`∀ j, x j 0 = 0`, ruling out `¬ Integrable → ∫ = 0` vacuity. -/
+theorem osWightmanLaplaceMatched_rhs_integrable {n : ℕ} {f : Schwinger.Test (n + 1)}
+    (hf : Schwinger.PositiveOrdered f) {E : Fin n → ℝ} (hE : ∀ r, 0 ≤ E r)
+    {x : Fin (n + 1) → Schwinger.Euclidean4} (hx : ∀ j, x j 0 = 0) :
+    Integrable (fun τ : Fin (n + 1) → ℝ => f (fun j => x j + Schwinger.timeVector (τ j)) *
+      (Real.exp (-∑ r : Fin n, E r * (τ r.succ - τ r.castSucc)) : ℂ)) volume := by
+  have hI := (integrable_schwartz_timeSlice f x).norm
+  have hCont : Continuous (fun τ : Fin (n + 1) → ℝ =>
+      f (fun j => x j + Schwinger.timeVector (τ j)) *
+        (Real.exp (-∑ r : Fin n, E r * (τ r.succ - τ r.castSucc)) : ℂ)) := by
+    have hc1 : Continuous (fun τ : Fin (n + 1) → ℝ => fun j => x j + Schwinger.timeVector (τ j)) :=
+      continuous_const.add (timeSliceLinear n).continuous
+    refine (f.continuous.comp hc1).mul (Complex.continuous_ofReal.comp (Real.continuous_exp.comp ?_))
+    exact (continuous_finsetSum _ fun r _ =>
+      continuous_const.mul ((continuous_apply r.succ).sub (continuous_apply r.castSucc))).neg
+  refine hI.mono' hCont.aestronglyMeasurable (ae_of_all _ fun τ => ?_)
+  by_cases hch : Schwinger.PositiveTimeChamber (fun j => x j + Schwinger.timeVector (τ j))
+  · have hcoord (k : Fin (n + 1)) : (x k + Schwinger.timeVector (τ k)) 0 = τ k := by
+      simp [Schwinger.timeVector, EuclideanSpace.single, hx k]
+    have hsum_nonneg : 0 ≤ ∑ r : Fin n, E r * (τ r.succ - τ r.castSucc) := by
+      refine Finset.sum_nonneg fun r _ => mul_nonneg (hE r) (sub_nonneg.mpr ?_)
+      have hlt := hch.2 r.castSucc_lt_succ
+      dsimp only at hlt
+      rw [hcoord r.castSucc, hcoord r.succ] at hlt
+      exact hlt.le
+    have hexp_le : Real.exp (-∑ r : Fin n, E r * (τ r.succ - τ r.castSucc)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (neg_nonpos.mpr hsum_nonneg)
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
+    exact mul_le_of_le_one_right (norm_nonneg _) hexp_le
+  · rw [(hf _ hch).1, zero_mul, norm_zero]
+
+/-- Combined Bochner integrability witness for both sides of `OSWightmanLaplaceMatched`. -/
+theorem osWightmanLaplaceMatched_integrable {n : ℕ} {f g : Schwinger.Test (n + 1)}
+    (hfg : OSWightmanLaplaceMatched f g) {E : Fin n → ℝ} (hE : ∀ r, 0 ≤ E r)
+    {x : Fin (n + 1) → Schwinger.Euclidean4} (hx : ∀ j, x j 0 = 0) :
+    Integrable (fun s : Fin (n + 1) → ℝ => g (fun j => x j + Schwinger.timeVector (s j)) *
+      Complex.exp (Complex.I * ((∑ r : Fin n, E r * (s r.succ - s r.castSucc) : ℝ) : ℂ))) volume ∧
+    Integrable (fun τ : Fin (n + 1) → ℝ => f (fun j => x j + Schwinger.timeVector (τ j)) *
+      (Real.exp (-∑ r : Fin n, E r * (τ r.succ - τ r.castSucc)) : ℂ)) volume :=
+  ⟨osWightmanLaplaceMatched_lhs_integrable g E x, osWightmanLaplaceMatched_rhs_integrable hfg.1 hE hx⟩
 
 end TruthMines.Results.YangMills4DMassGap
