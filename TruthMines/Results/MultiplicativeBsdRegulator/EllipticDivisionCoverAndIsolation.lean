@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ComplexTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
@@ -1689,17 +1690,17 @@ theorem qbarToComplexPoint_toBaseChangePoint (A B : ℤ)
     (P : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Point) :
     qbarToComplexPoint A B
         (toBaseChangePoint (shortWeierstrassCurve (A : ℚ) (B : ℚ)) qbar P) =
-      mapShortRatPoint A B ℂ P := by
+      mapShortPointRingHom A B (algebraMap ℚ ℂ) P := by
   cases P with
   | zero =>
     change qbarToComplexPoint A B
         (toBaseChangePoint (shortWeierstrassCurve (A : ℚ) (B : ℚ)) qbar 0) =
-      mapShortRatPoint A B ℂ 0
+      mapShortPointRingHom A B (algebraMap ℚ ℂ) 0
     rw [map_zero, map_zero, map_zero]
   | some x y hns =>
     dsimp [qbarToComplexPoint]
     rw [point_map_toBaseChangePoint _ qbar.val (Point.some x y hns)]
-    obtain ⟨hnsC, hmap⟩ := mapShortRatPoint_some A B ℂ x y hns
+    have hmap := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x y hns
     rw [hmap]
     dsimp [toBaseChangePoint]
     rw [affineEqPointEquiv_symm_some, Point.map_some, affineEqPointEquiv_some]
@@ -1863,7 +1864,7 @@ structure AnalyticPointData (A B : ℤ)
   z_S : ℝ
   hz_S : (z_S : ℂ) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
   hx_S : XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_S : ℂ) = (x_S : ℂ)
-  hS_param : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S
+  hS_param : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S
   pt2 : Sol (RingHom.id K_gauss) (puncturedEllipticCover K_gauss A B x_S)
   pt3 : Sol (RingHom.id K_gauss) (puncturedEllipticCover K_gauss A B x_S)
   u₂ : EllUniformDomain ω₁ τ (z_S : ℂ)
@@ -1959,9 +1960,9 @@ theorem exists_analyticPointData_of_two_nsmul {A B : ℤ}
     rwa [hq_eq]
   have hy_S : YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_S : ℂ) = (y_S : ℂ) := by
     rwa [hq_eq]
-  have hS_param : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S := by
+  have hS_param : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S := by
     obtain ⟨hnsC₁, hpt₁⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hz_S
-    obtain ⟨hnsC₂, hpt₂⟩ := mapShortRatPoint_some A B ℂ x_S y_S hns_S
+    have hpt₂ := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x_S y_S hns_S
     rw [hpt₁, hS_eq', hpt₂]
     congr 1
   rcases h2S : (2 : ℕ) • S with _ | ⟨x_2S, y_2S, hns_2S⟩

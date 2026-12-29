@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
@@ -2559,30 +2560,6 @@ theorem algebraicIndependent_pi_singleton :
     ext i; fin_cases i; rfl
   rwa [heq] at hcons
 
-private theorem mapShortPointRingHom_id_apply
-    {F : Type*} [Field F] [CharZero F] [DecidableEq F]
-    (A B : ℤ) (P : (shortWeierstrassCurve (A : F) (B : F)).toAffine.Point) :
-    mapShortPointRingHom A B (RingHom.id F) P = P := by
-  cases P with
-  | zero => exact mapShortPointRingHom_zero A B _
-  | @some x y hns => exact mapShortPointRingHom_some A B (RingHom.id F) x y hns
-
-private theorem mapShortPointRingHom_comp_apply
-    {F₁ F₂ F₃ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] [Field F₃] [CharZero F₃] [DecidableEq F₃]
-    (A B : ℤ) (f : F₁ →+* F₂) (g : F₂ →+* F₃)
-    (P : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Point) :
-    mapShortPointRingHom A B (g.comp f) P =
-      mapShortPointRingHom A B g (mapShortPointRingHom A B f P) := by
-  cases P with
-  | zero =>
-    exact (map_zero (mapShortPointRingHom A B (g.comp f))).trans
-      ((congrArg (mapShortPointRingHom A B g) (map_zero (mapShortPointRingHom A B f))).trans
-        (map_zero (mapShortPointRingHom A B g))).symm
-  | @some x y hns =>
-    rw [mapShortPointRingHom_some, mapShortPointRingHom_some, mapShortPointRingHom_some]
-    rfl
-
 theorem periodMatNF_col_two
     {L : IntermediateField ℚ ℂ} [NumberField L]
     {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
@@ -3066,7 +3043,7 @@ theorem algebraicIndependent_shortIntegral_periods_and_regulator
     have h1 : ∀ i : Fin r, Q i ∈ finitePlaceFormalDiskSubgroup A B v := by
       intro i
       have h := hQ_bad σ₀_emb i v hv
-      rwa [hgalAut_id, mapShortPointRingHom_id_apply] at h
+      rwa [hgalAut_id, mapShortPointRingHom_id] at h
     cases s with
     | inl i => exact h1 i
     | inr ij => exact (finitePlaceFormalDiskSubgroup A B v).add_mem (h1 ij.1.1) (h1 ij.1.2)
@@ -3078,7 +3055,7 @@ theorem algebraicIndependent_shortIntegral_periods_and_regulator
     obtain ⟨k, hk_pos, hk0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hfin
     rw [← map_nsmul] at hk0
     have h0 := mapShortPointRingHom_injective A B (galAutOfEmb L σ).toRingHom
-      (hk0.trans (mapShortPointRingHom_zero A B _).symm)
+      (hk0.trans (map_zero (mapShortPointRingHom A B _)).symm)
     exact hpt_inf s (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨k, hk_pos, h0⟩)
   have hz_s_gal_param : ∀ (s : Idx) (σ : L →+* ℂ),
       ellipticParamPoint hω₁ τ hA_τ hB_τ (z_s s σ) =
@@ -3087,7 +3064,7 @@ theorem algebraicIndependent_shortIntegral_periods_and_regulator
     intro s σ
     rw [hz_s_param s σ]
     conv_lhs => rw [← ringHom_comp_galAutOfEmb L σ]
-    exact mapShortPointRingHom_comp_apply A B (galAutOfEmb L σ).toRingHom (algebraMap L ℂ) (ptOf s)
+    exact mapShortPointRingHom_comp A B (galAutOfEmb L σ).toRingHom (algebraMap L ℂ) (ptOf s)
   choose D_s hD_s_z using fun (s : Idx) (σ : L →+* ℂ) ↦
     exists_analyticPointDataNF L hω₁ τ hA_τ hB_τ (hpt_gal_inf s σ) (hz_s_gal_param s σ)
   obtain ⟨EF_s, -⟩ : ∃ EF : ∀ (s : Idx) (σ : L →+* ℂ), EllipticPeriodFrameNF (D_s s σ), True :=

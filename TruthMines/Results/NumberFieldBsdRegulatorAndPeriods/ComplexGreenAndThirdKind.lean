@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldHeightsAndPeriods
@@ -30,6 +31,9 @@ Galois number fields `L ⊂ ℂ` (including arbitrary complex archimedean places
 
 noncomputable section
 
+open TruthMines.Core.NumberTheory.EllipticArithmetic
+  (mapShortPointRingHom mapShortPointRingHom_some mapShortPointRingHom_injective
+    mapShortPointRingHom_id mapShortPointRingHom_comp shortNonsingular_map)
 open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine Matrix NumberField
 open scoped Topology Matrix BigOperators
 open TruthMines.Results.MultiplicativeBsdRegulator
@@ -1409,89 +1413,6 @@ section NumberFieldShortWeierstrassTelescoping
 
 open IsDedekindDomain
 
-theorem shortNonsingular_map {F₁ F₂ : Type*} [Field F₁] [Field F₂] {A B : ℤ}
-    (f : F₁ →+* F₂) {x y : F₁}
-    (hns : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Nonsingular x y) :
-    (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine.Nonsingular (f x) (f y) := by
-  rw [WeierstrassCurve.Affine.nonsingular_iff, WeierstrassCurve.Affine.equation_iff] at hns ⊢
-  dsimp [shortWeierstrassCurve] at hns ⊢
-  refine ⟨?_, ?_⟩
-  · have hm := congrArg f hns.1
-    simp only [map_add, map_mul, map_pow, map_intCast, map_zero] at hm
-    exact hm
-  · rcases hns.2 with hx_ne | hy_ne
-    · left
-      intro h0
-      apply hx_ne
-      apply f.injective
-      simp only [map_add, map_mul, map_pow, map_intCast, map_ofNat, map_zero]
-      exact h0
-    · right
-      intro h0
-      apply hy_ne
-      apply f.injective
-      simp only [map_sub, map_neg, map_mul, map_zero]
-      exact h0
-
-/-- Functorial group homomorphism on short Weierstrass points induced by any ring homomorphism
-`f : F₁ →+* F₂` between characteristic-zero fields. -/
-def mapShortPointRingHom {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
-    (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Point →+
-      (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine.Point :=
-  (affineCurveEqPointEquiv (by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-      Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₂ =
-        (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine)).toAddMonoidHom.comp
-    ((Affine.Point.map (W' := (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine) f.toRatAlgHom).comp
-      (affineCurveEqPointEquiv (by
-        ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-          Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
-            (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine)).symm.toAddMonoidHom)
-
-@[simp]
-theorem mapShortPointRingHom_zero {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
-    mapShortPointRingHom A B f 0 = 0 :=
-  map_zero _
-
-theorem mapShortPointRingHom_some {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) (x y : F₁)
-    (hns : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Nonsingular x y) :
-    mapShortPointRingHom A B f (Point.some x y hns) =
-      Point.some (f x) (f y) (shortNonsingular_map f hns) := by
-  have h1 : (affineCurveEqPointEquiv (by
-      ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-        Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
-          (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine)).symm (Point.some x y hns) =
-      Point.some x y (by
-        have h : Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
-            (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine := by
-          ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
-        rwa [h]) := rfl
-  dsimp only [mapShortPointRingHom, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
-  rw [h1, Affine.Point.map_some]
-  rfl
-
-theorem mapShortPointRingHom_injective {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
-    Function.Injective (mapShortPointRingHom A B f) := by
-  intro P Q hPQ
-  rcases P with _ | ⟨x₁, y₁, h₁⟩ <;> rcases Q with _ | ⟨x₂, y₂, h₂⟩
-  · rfl
-  · change mapShortPointRingHom A B f 0 = mapShortPointRingHom A B f (Point.some x₂ y₂ h₂) at hPQ
-    rw [mapShortPointRingHom_zero, mapShortPointRingHom_some] at hPQ
-    exact nomatch hPQ
-  · change mapShortPointRingHom A B f (Point.some x₁ y₁ h₁) = mapShortPointRingHom A B f 0 at hPQ
-    rw [mapShortPointRingHom_some, mapShortPointRingHom_zero] at hPQ
-    exact nomatch hPQ
-  · rw [mapShortPointRingHom_some, mapShortPointRingHom_some] at hPQ
-    obtain ⟨hx, hy⟩ := Point.some.inj hPQ
-    cases f.injective hx
-    cases f.injective hy
-    rfl
-
-
 theorem finitePlace_intCast_le_one {L : Type*} [Field L] [NumberField L]
     (v : FinitePlace L) (n : ℤ) :
     v (n : L) ≤ 1 := by
@@ -1566,7 +1487,7 @@ theorem inFinitePlaceFormalDisk_add {L : Type*} [Field L] [NumberField L] [Decid
       inUltrametricFormalDisk (A : Lv) (B : Lv) r₀ (mapShortPointRingHom A B emb Q) := by
     intro Q hQ
     rcases hQ with rfl | ⟨x, y, hns, rfl, hvx⟩
-    · exact Or.inl (mapShortPointRingHom_zero A B emb)
+    · exact Or.inl (map_zero (mapShortPointRingHom A B emb))
     · rw [mapShortPointRingHom_some]
       have hx_gt : 1 < ‖emb x‖ := by rwa [hnorm_eq]
       have hx_ge2 : 2 ≤ ‖emb x‖ :=
@@ -2351,7 +2272,7 @@ theorem four_mul_numberFieldNeronTateHeight_eq_psiTheta_riemann_and_rat
       (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ _).mpr hmem
     rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z σ), hz_param σ, ← map_nsmul] at hpt0
     exact hnsmul_ne0 hn (mapShortPointRingHom_injective A B σ
-      (hpt0.trans (mapShortPointRingHom_zero A B σ).symm))
+      (hpt0.trans (map_zero (mapShortPointRingHom A B σ)).symm))
   -- Coordinates of `2^k • S` for all `k : ℕ`:
   have hex_pow : ∀ k : ℕ, ∃ x y hns, (2 ^ k) • S = Point.some x y hns := by
     intro k

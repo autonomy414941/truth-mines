@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 
@@ -13,6 +14,9 @@ The bad-prime formal-disk and denominator-multiple arguments for the integral sh
 
 noncomputable section
 
+open TruthMines.Core.NumberTheory.EllipticArithmetic
+  (mapShortPointRingHom mapShortPointRingHom_some mapShortPointRingHom_injective
+    mapShortPointRingHom_id mapShortPointRingHom_comp shortNonsingular_map)
 open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix
 open scoped Real Topology Matrix
 
@@ -23,65 +27,6 @@ namespace TruthMines.Results.MultiplicativeBsdRegulator
 /-! ## Section 1: Bad-Prime Ultrametric Formal-Disk Subgroup and Pigeonhole Multiple -/
 
 section BadPrimeFormalDisk
-
-def shortCurvePointEquiv {K : Type*} [Field K] [DecidableEq K] {W₁ W₂ : WeierstrassCurve K}
-    (h : W₁ = W₂) : W₁.toAffine.Point ≃+ W₂.toAffine.Point :=
-  h ▸ AddEquiv.refl _
-
-theorem shortCurvePointEquiv_some {K : Type*} [Field K] [DecidableEq K]
-    {W₁ W₂ : WeierstrassCurve K}
-    (h : W₁ = W₂) (x y : K) (hns₁ : W₁.toAffine.Nonsingular x y)
-    (hns₂ : W₂.toAffine.Nonsingular x y) :
-    shortCurvePointEquiv h (Point.some x y hns₁) = Point.some x y hns₂ := by
-  subst h; exact rfl
-
-/-- Base-change additive homomorphism `E(ℚ) →+ E(L)` on `shortWeierstrassCurve A B`. -/
-def mapShortRatPoint (A B : ℤ) (L : Type*) [Field L] [DecidableEq L] [Algebra ℚ L] :
-    (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Point →+
-      (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point :=
-  (shortCurvePointEquiv (by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-      (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine L) =
-        (shortWeierstrassCurve (A : L) (B : L)).toAffine)).toAddMonoidHom.comp
-    ((Point.map (W' := (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine) (Algebra.ofId ℚ L)).comp
-      (shortCurvePointEquiv (by
-        ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-          (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine ℚ) =
-            (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine)).symm.toAddMonoidHom)
-
-theorem mapShortRatPoint_some (A B : ℤ) (L : Type*) [Field L] [DecidableEq L] [Algebra ℚ L]
-    (x y : ℚ) (hns : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Nonsingular x y) :
-    ∃ hnsL : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Nonsingular
-        (algebraMap ℚ L x) (algebraMap ℚ L y),
-      mapShortRatPoint A B L (Point.some x y hns) =
-        Point.some (algebraMap ℚ L x) (algebraMap ℚ L y) hnsL := by
-  have heqQ : Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine ℚ =
-      (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine := by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
-  have heqL : Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine L =
-      (shortWeierstrassCurve (A : L) (B : L)).toAffine := by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
-  have hnsQ : (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine ℚ).Nonsingular
-      x y := heqQ.symm ▸ hns
-  have hnsL : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Nonsingular
-      (algebraMap ℚ L x) (algebraMap ℚ L y) := by
-    rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.equation_iff] at hns ⊢
-    dsimp only [shortWeierstrassCurve] at hns ⊢
-    refine ⟨?_, ?_⟩
-    · have he := congrArg (algebraMap ℚ L) hns.1
-      simpa only [map_sub, map_add, map_mul, map_pow, map_intCast, map_zero] using he
-    · rcases hns.2 with hdx | hdy
-      · left; intro h0; apply hdx; apply (algebraMap ℚ L).injective
-        simpa only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_intCast, map_zero] using h0
-      · right; intro h0; apply hdy; apply (algebraMap ℚ L).injective
-        simpa only [map_add, map_mul, map_ofNat, map_zero] using h0
-  refine ⟨hnsL, ?_⟩
-  dsimp [mapShortRatPoint]
-  have h1 : (shortCurvePointEquiv heqQ).symm (Point.some x y hns) = Point.some x y hnsQ := by
-    apply (shortCurvePointEquiv heqQ).injective
-    rw [AddEquiv.apply_symm_apply, shortCurvePointEquiv_some heqQ x y hnsQ hns]
-  rw [h1, Point.map_some]
-  exact shortCurvePointEquiv_some heqL _ _ _ hnsL
 
 theorem padic_norm_int_eq_one_of_isCoprime_dvd (q : ℕ) [hq : Fact q.Prime]
     {a d : ℤ} (hcop : IsCoprime a d) (hdvd : (q : ℤ) ∣ d) :
@@ -137,7 +82,7 @@ theorem padic_norm_nat_le_inv_of_dvd (q : ℕ) [hq : Fact q.Prime]
       mul_le_mul_of_nonneg_left hk (by positivity)
     _ = (q : ℝ)⁻¹ := mul_one _
 
-/-- Equivalence between `P = 0 ∨ q ∣ shortDen A B P` and membership of `mapShortRatPoint A B ℚ_[q] P`
+/-- Equivalence between `P = 0 ∨ q ∣ shortDen A B P` and membership of `mapShortPointRingHom A B (algebraMap ℚ ℚ_[q]) P`
 in the ultrametric formal disk of radius `q⁻¹` around `∞`. -/
 theorem mem_ultrametricFormalDisk_iff_dvd_shortDen (A B : ℤ)
     [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
@@ -145,13 +90,14 @@ theorem mem_ultrametricFormalDisk_iff_dvd_shortDen (A B : ℤ)
     (P : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Point) :
     (P = 0 ∨ q ∣ shortDen A B P) ↔
       inUltrametricFormalDisk (A : ℚ_[q]) (B : ℚ_[q]) ((q : ℝ)⁻¹)
-        (mapShortRatPoint A B ℚ_[q] P) := by
+        (mapShortPointRingHom A B (algebraMap ℚ ℚ_[q]) P) := by
   rcases P with _ | ⟨x, y, hns⟩
   · change ((0 : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Point) = 0 ∨ _) ↔
-      inUltrametricFormalDisk _ _ _ (mapShortRatPoint A B ℚ_[q] 0)
+      inUltrametricFormalDisk _ _ _ (mapShortPointRingHom A B (algebraMap ℚ ℚ_[q]) 0)
     rw [map_zero]
     simp [inUltrametricFormalDisk]
-  · obtain ⟨hns_q, hmap⟩ := mapShortRatPoint_some A B ℚ_[q] x y hns
+  · have hns_q := shortNonsingular_map (algebraMap ℚ ℚ_[q]) hns
+    have hmap := mapShortPointRingHom_some A B (algebraMap ℚ ℚ_[q]) x y hns
     rw [hmap]
     obtain ⟨hd_pos, hxd_eq, hyd_eq, hcop_x, hcop_y, _⟩ :=
       short_point_den_structure A B hns
