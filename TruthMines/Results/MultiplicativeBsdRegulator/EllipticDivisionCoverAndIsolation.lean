@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ComplexTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
@@ -2171,114 +2172,6 @@ theorem divPt3_eq_add_torsionHom (D : AnalyticPointData A B hω₁ τ hA_τ hB_�
 end DivisionAndTorsion
 
 end AnalyticPointData
-theorem neg_one_add_sq_zero_pow {R : Type*} [Ring R] {C : R} (hC2 : C * C = 0) :
-    ∀ m : ℕ, (-1 + C) ^ m = (-1 : R) ^ m * (1 - (m : R) * C)
-  | 0 => by simp
-  | m + 1 => by
-    rw [pow_succ, neg_one_add_sq_zero_pow hC2 m, mul_assoc]
-    have hstep : (1 - (m : R) * C) * (-1 + C) = (-1 : R) * (1 - ((m + 1 : ℕ) : R) * C) := by
-      rw [mul_add, mul_neg, mul_one, sub_mul, one_mul, mul_assoc, hC2, mul_zero, sub_zero,
-        neg_one_mul, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-      abel
-    rw [hstep, ← mul_assoc, ← pow_succ]
-
-theorem matrix_map_pow_ringHom {ι R₁ R₂ : Type*} [Fintype ι] [DecidableEq ι]
-    [CommRing R₁] [CommRing R₂] (φ : R₁ →+* R₂) (A : Matrix ι ι R₁) :
-    ∀ m : ℕ, (A ^ m).map φ = (A.map φ) ^ m
-  | 0 => by ext i j; by_cases h : i = j <;> simp [h]
-  | m + 1 => by
-    rw [pow_succ, Matrix.map_mul, matrix_map_pow_ringHom φ A m, pow_succ]
-
-/-- Odd-prime-power `-I₂` lift in `Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ n))`:
-if `M 0 = -1` mod `ℓ` and `M (n + 1)` reduces to `M n` mod `ellLvl ℓ n`, then
-`(M n) ^ (ℓ ^ n) = -1` for every `n : ℕ`. -/
-theorem neg_one_pow_lift_prime_pow {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ_odd : 2 < ℓ)
-    (M : ∀ n : ℕ, Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ n)))
-    (hM0 : M 0 = -1)
-    (hM_compat : ∀ n : ℕ,
-      (M (n + 1)).map (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) = M n) :
-    ∀ n : ℕ, (M n) ^ (ℓ ^ n) = -1
-  | 0 => by rw [pow_zero, pow_one, hM0]
-  | n + 1 => by
-    have ih := neg_one_pow_lift_prime_pow hℓ hℓ_odd M hM0 hM_compat n
-    have : NeZero ℓ := ⟨hℓ.ne_zero⟩
-    let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-    set B : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ (n + 1))) := (M (n + 1)) ^ (ℓ ^ n)
-    set C : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ (n + 1))) := B + 1
-    have hB_map : B.map φ = -1 := by
-      dsimp [B]
-      rw [matrix_map_pow_ringHom φ (M (n + 1)) (ℓ ^ n), hM_compat n, ih]
-    have hC_map : C.map φ = 0 := by
-      ext i j
-      have hb : φ (B i j) = (-1 : Matrix (Fin 2) (Fin 2) _) i j :=
-        congrFun (congrFun hB_map i) j
-      change φ (B i j + (1 : Matrix (Fin 2) (Fin 2) _) i j) = 0
-      rw [map_add, hb]
-      fin_cases i <;> fin_cases j <;> simp
-    have hC_factor : ∃ D : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ (n + 1))),
-        C = ((ellLvl ℓ n : ℕ) : ZMod (ellLvl ℓ (n + 1))) • D := by
-      have hdvd : ∀ i j : Fin 2, ellLvl ℓ n ∣ (C i j).val := by
-        intro i j
-        have hij : φ (C i j) = 0 := congrFun (congrFun hC_map i) j
-        change (C i j).cast = (0 : ZMod (ellLvl ℓ n)) at hij
-        rw [ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff] at hij
-        exact hij
-      refine ⟨fun i j ↦ (((C i j).val / ellLvl ℓ n : ℕ) : ZMod (ellLvl ℓ (n + 1))), ?_⟩
-      ext i j
-      change C i j = ((ellLvl ℓ n : ℕ) : ZMod (ellLvl ℓ (n + 1))) *
-        (((C i j).val / ellLvl ℓ n : ℕ) : ZMod (ellLvl ℓ (n + 1)))
-      rw [← Nat.cast_mul, Nat.mul_div_cancel' (hdvd i j), ZMod.natCast_zmod_val]
-    obtain ⟨D, hCD⟩ := hC_factor
-    have hC2 : C * C = 0 := by
-      rw [hCD, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← Nat.cast_mul]
-      have hzero : ((ellLvl ℓ n * ellLvl ℓ n : ℕ) : ZMod (ellLvl ℓ (n + 1))) = 0 :=
-        (ZMod.natCast_eq_zero_iff _ _).mpr (ellLvl_dvd_sq ℓ n)
-      rw [hzero, zero_smul]
-    have hℓC : ((ℓ : ℕ) : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ (n + 1)))) * C = 0 := by
-      have hnat_eq : ∀ k : ℕ, ((k : ℕ) : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ (n + 1)))) =
-          (k : ZMod (ellLvl ℓ (n + 1))) •
-            (1 : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ (n + 1)))) := by
-        intro k
-        induction k with
-        | zero => simp
-        | succ k ih => rw [Nat.cast_succ, ih, Nat.cast_succ, add_smul, one_smul]
-      rw [hnat_eq ℓ, Matrix.smul_mul, one_mul, hCD, smul_smul, ← Nat.cast_mul,
-        mul_comm ℓ (ellLvl ℓ n), ← ellLvl_succ]
-      have hzero : ((ellLvl ℓ (n + 1) : ℕ) : ZMod (ellLvl ℓ (n + 1))) = 0 := ZMod.natCast_self _
-      rw [hzero, zero_smul]
-    have hB_eq : B = -1 + C := by dsimp [C]; abel
-    have hpow_split : (M (n + 1)) ^ (ℓ ^ (n + 1)) = B ^ ℓ := by
-      dsimp [B]
-      rw [pow_succ, pow_mul]
-    rw [hpow_split, hB_eq, neg_one_add_sq_zero_pow hC2 ℓ, hℓC, sub_zero, mul_one]
-    exact (hℓ.odd_of_ne_two (by omega)).neg_one_pow
-
-theorem shortBaseChange_nonsingular_of_algHom_injective {A B : ℤ}
-    {K L : Type*} [Field K] [Field L] [Algebra ℚ K] [Algebra ℚ L]
-    (f : K →ₐ[ℚ] L) {xK yK : K} {xL yL : L}
-    (hx : f xK = xL) (hy : f yK = yL)
-    (hnsL :
-      (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine L).Nonsingular xL yL) :
-    (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine K).Nonsingular xK yK := by
-  rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.equation_iff] at hnsL ⊢
-  simp only [Affine.baseChange_a₁, Affine.baseChange_a₂, Affine.baseChange_a₃,
-    Affine.baseChange_a₄, Affine.baseChange_a₆, shortWeierstrassCurve, map_zero,
-    map_intCast] at hnsL ⊢
-  rw [← hx, ← hy] at hnsL
-  refine ⟨?_, ?_⟩
-  · apply f.injective
-    simp only [map_add, map_mul, map_pow, map_intCast, map_zero]
-    exact hnsL.1
-  · rcases hnsL.2 with hdx | hdy
-    · left; intro h0; apply hdx
-      have hc := congrArg f h0
-      simp only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_intCast, map_zero] at hc
-      exact hc
-    · right; intro h0; apply hdy
-      have hc := congrArg f h0
-      simp only [map_add, map_mul, map_ofNat, map_zero] at hc
-      exact hc
-
 /-- Analytic torsion bases `Ψ_an n` across all levels `ellLvl ℓ n = ℓ ^ (n + 1)` (`n : ℕ`),
 transferred `SL(2, ZMod ℓ)` realization over `GK K_gauss`, level-reduction compatibility, and
 `-I₂` power lift `σ₁ ^ (ℓ ^ n)` from an `SL(2, ZMod ℓ)`-open `p`-adic torsion basis `Ψ_p`. -/
@@ -2912,9 +2805,10 @@ theorem bashmakov_sah_target_exists
         let yK : K_gauss := ⟨(y_qb : ℂ), hy_K⟩
         have hxK_incl : inclQbar K_gauss xK = x_qb := Subtype.ext rfl
         have hyK_incl : inclQbar K_gauss yK = y_qb := Subtype.ext rfl
-        have hns_K : (Affine.baseChange E.toAffine K_gauss).Nonsingular xK yK :=
-          shortBaseChange_nonsingular_of_algHom_injective (inclQbar K_gauss)
-            hxK_incl hyK_incl hns_qb
+        have hns_K : (Affine.baseChange E.toAffine K_gauss).Nonsingular xK yK := by
+          apply (E.toAffine.baseChange_nonsingular (f := inclQbar K_gauss)
+            (inclQbar K_gauss).injective xK yK).mp
+          rwa [hxK_incl, hyK_incl]
         refine ⟨Point.some xK yK hns_K, ?_⟩
         rw [Point.map_some]
         congr 1

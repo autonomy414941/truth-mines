@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
 public import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import TruthMines.Core.LinearAlgebra.QuadraticOrbitBasis
@@ -1090,9 +1091,10 @@ theorem bashmakov_sah_cm_target_exists_nf
         let yL : L := ⟨(y_qb : ℂ), hy_L⟩
         have hxL_incl : inclQbar L xL = x_qb := Subtype.ext rfl
         have hyL_incl : inclQbar L yL = y_qb := Subtype.ext rfl
-        have hns_bc : (Affine.baseChange E.toAffine L).Nonsingular xL yL :=
-          shortBaseChange_nonsingular_of_algHom_injective (inclQbar L)
-            hxL_incl hyL_incl hns_qb
+        have hns_bc : (Affine.baseChange E.toAffine L).Nonsingular xL yL := by
+          apply (E.toAffine.baseChange_nonsingular (f := inclQbar L)
+            (inclQbar L).injective xL yL).mp
+          rwa [hxL_incl, hyL_incl]
         let eqv := affineCurveEqPointEquiv (by
           ext <;> simp [E, Affine.baseChange, shortWeierstrassCurve] :
             Affine.baseChange E.toAffine L =

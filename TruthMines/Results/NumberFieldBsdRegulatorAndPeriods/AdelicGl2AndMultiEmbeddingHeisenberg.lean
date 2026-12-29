@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
@@ -728,9 +729,9 @@ theorem exists_sl2_padic_lifts_in_GK
       change ((ρPadic (σ₀ * h3 ^ e3 * h1 ^ e1 * h2 ^ e2)).map φ) = S_target.map φ
       rw [map_mul, map_mul, map_mul, map_pow, map_pow, map_pow,
         Matrix.map_mul, Matrix.map_mul, Matrix.map_mul,
-        matrix_map_pow_ringHom φ, matrix_map_pow_ringHom φ, matrix_map_pow_ringHom φ,
+        Matrix.map_pow _ φ, Matrix.map_pow _ φ, Matrix.map_pow _ φ,
         hh3_m, hh1_m, hh2_m,
-        ← matrix_map_pow_ringHom φ, ← matrix_map_pow_ringHom φ, ← matrix_map_pow_ringHom φ,
+        ← Matrix.map_pow _ φ, ← Matrix.map_pow _ φ, ← Matrix.map_pow _ φ,
         hpow_lin N3 e3, hpow_lin N1 e1, hpow_lin N2 e2]
       have hsm_comm : ∀ (m : ℕ) (N : Matrix (Fin 2) (Fin 2) ℤ_[ℓ]),
           ((m : ℤ_[ℓ]) * (ℓ : ℤ_[ℓ]) ^ (n + 1)) • N =
@@ -1832,9 +1833,10 @@ theorem bashmakov_sah_target_exists_nf
         let yL : L := ⟨(y_qb : ℂ), hy_L⟩
         have hxL_incl : inclQbar L xL = x_qb := Subtype.ext rfl
         have hyL_incl : inclQbar L yL = y_qb := Subtype.ext rfl
-        have hns_bc : (Affine.baseChange E.toAffine L).Nonsingular xL yL :=
-          shortBaseChange_nonsingular_of_algHom_injective (inclQbar L)
-            hxL_incl hyL_incl hns_qb
+        have hns_bc : (Affine.baseChange E.toAffine L).Nonsingular xL yL := by
+          apply (E.toAffine.baseChange_nonsingular (f := inclQbar L)
+            (inclQbar L).injective xL yL).mp
+          rwa [hxL_incl, hyL_incl]
         let eqv := affineCurveEqPointEquiv (by
           ext <;> simp [E, Affine.baseChange, shortWeierstrassCurve] :
             Affine.baseChange E.toAffine L =

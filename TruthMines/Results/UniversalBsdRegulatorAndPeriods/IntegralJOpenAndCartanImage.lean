@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
@@ -1908,14 +1909,8 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
     have hact : Point.map (W' := E.toAffine) (g₁' * g₂').toAlgHom
         ((D i).divPt (ellLvl ℓ n)) =
         Point.map g₁'.toAlgHom (Point.map g₂'.toAlgHom ((D i).divPt (ellLvl ℓ n))) := by
-      set P₀ := (D i).divPt (ellLvl ℓ n)
-      cases P₀ with
-      | zero =>
-        change Point.map (g₁' * g₂').toAlgHom 0 =
-          Point.map g₁'.toAlgHom (Point.map g₂'.toAlgHom 0)
-        rw [Point.map_zero, Point.map_zero, Point.map_zero]
-      | some x y hns =>
-        rw [Point.map_some, Point.map_some, Point.map_some]; rfl
+      exact (Point.map_map (W' := E.toAffine) g₂'.toAlgHom g₁'.toAlgHom
+        ((D i).divPt (ellLvl ℓ n))).symm
     have hmv : Point.map g₁'.toAlgHom (Ψ_an n (kumVecQ n g₂' i)).1 =
         (Ψ_an n ((galoisTorsionRep (Ψ_an n) g₁').val.mulVec (kumVecQ n g₂' i))).1 :=
       (galoisTorsionRep_mulVec_iff (Ψ_an n) g₁' (kumVecQ n g₂' i) _).mp rfl
@@ -2196,12 +2191,7 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
           Point.map (W' := E.toAffine) ((u * v : GK K_gauss) : GQ).toAlgHom P =
             Point.map (u : GQ).toAlgHom (Point.map (v : GQ).toAlgHom P) := by
         intro u v P
-        cases P with
-        | zero =>
-          change Point.map ((u * v : GK K_gauss) : GQ).toAlgHom 0 =
-            Point.map (u : GQ).toAlgHom (Point.map (v : GQ).toAlgHom 0)
-          rw [Point.map_zero, Point.map_zero, Point.map_zero]
-        | some x y hns => rw [Point.map_some, Point.map_some, Point.map_some]; rfl
+        exact (Point.map_map (W' := E.toAffine) (v : GQ).toAlgHom (u : GQ).toAlgHom P).symm
       set U_g := Point.map (W' := E.toAffine) (g : GQ).toAlgHom P_c - P_c
       have hUg_tors : U_g ∈ torsionAddSubgroup (Affine.baseChange E.toAffine qbar) ℓ :=
         hPc_shift_tors g
@@ -2234,27 +2224,27 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       cases hR₀ : R₀ with
       | zero => exact ⟨0, Point.map_zero _⟩
       | some x_qb y_qb hns_qb =>
-        have hx_fix : ∀ g ∈ GK K_gauss, g x_qb = x_qb := by
+        have hxy_fix : ∀ g ∈ GK K_gauss, g x_qb = x_qb ∧ g y_qb = y_qb := by
           intro g hg
           have hpt := hR₀_GK_fixed ⟨g, hg⟩
-          rw [hR₀, Point.map_some, Point.some.injEq] at hpt; exact hpt.1
-        have hy_fix : ∀ g ∈ GK K_gauss, g y_qb = y_qb := by
-          intro g hg
-          have hpt := hR₀_GK_fixed ⟨g, hg⟩
-          rw [hR₀, Point.map_some, Point.some.injEq] at hpt; exact hpt.2
-        have hx_K : (x_qb : ℂ) ∈ K_gauss := (forall_GK_apply_eq_iff K_gauss).mp hx_fix
-        have hy_K : (y_qb : ℂ) ∈ K_gauss := (forall_GK_apply_eq_iff K_gauss).mp hy_fix
+          rw [hR₀, Point.map_some, Point.some.injEq] at hpt
+          exact hpt
+        have hx_K : (x_qb : ℂ) ∈ K_gauss :=
+          (forall_GK_apply_eq_iff K_gauss).mp (fun g hg => (hxy_fix g hg).1)
+        have hy_K : (y_qb : ℂ) ∈ K_gauss :=
+          (forall_GK_apply_eq_iff K_gauss).mp (fun g hg => (hxy_fix g hg).2)
         let xK : K_gauss := ⟨(x_qb : ℂ), hx_K⟩
         let yK : K_gauss := ⟨(y_qb : ℂ), hy_K⟩
         have hxK_incl : inclQbar K_gauss xK = x_qb := Subtype.ext rfl
         have hyK_incl : inclQbar K_gauss yK = y_qb := Subtype.ext rfl
         have hns_K : (Affine.baseChange E.toAffine K_gauss).Nonsingular xK yK :=
-          shortBaseChange_nonsingular_of_algHom_injective (inclQbar K_gauss)
-            hxK_incl hyK_incl hns_qb
+          (E.toAffine.baseChange_nonsingular (f := inclQbar K_gauss)
+            (inclQbar K_gauss).injective xK yK).mp
+              (by rw [hxK_incl, hyK_incl]; exact hns_qb)
         refine ⟨Point.some xK yK hns_K, ?_⟩
         rw [Point.map_some]; congr 1
     have hrel_K : ∑ i : Fin r, (c i).val • toBaseChangePoint E K_gauss (Q i) = ℓ • R_K := by
-      apply Point.map_injective (inclQbar K_gauss)
+      apply Point.map_injective (W' := E.toAffine) (inclQbar K_gauss)
       rw [map_sum, map_nsmul, hR_K, hℓ_R₀, map_sum]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       rw [map_nsmul, map_nsmul, point_map_toBaseChangePoint E (inclQbar K_gauss) (Q i)]
