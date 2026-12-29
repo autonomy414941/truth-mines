@@ -22,7 +22,8 @@ lake build TruthMines.Core.Geometry.Lorentzian.MGHD.Development \
 lake env lean -R "$inp" -o "$out/$spec.olean" "$inp/$spec.lean"
 
 modules=(WeightedJets JetLimits JetConvergence PositiveJets PositiveLimit GDeltaEmbedding Christoffel
-  ConnectionLimits SecondLimits RicciLimits FixedContractions ConstraintLimits DataBaire)
+  ConnectionLimits SecondLimits RicciLimits FixedContractions ConstraintLimits DataBaire FlatDatum
+  TailSpaces TailClass AffineTrials OpenTrials TrialsByEnd RoundCuts ReferenceRule)
 audit="$inp/AuditWCC.lean"
 echo module > "$audit"
 for name in "${modules[@]}"
@@ -54,6 +55,33 @@ open TruthMines.Results.WeakCosmicCensorship.Weighted
 #print axioms data_complete
 #print axioms data_baire
 #print axioms claim_iff_residual
+#print axioms euclidean_jet
+#print axioms data_nonempty
+#print axioms zeroExtension_isometry
+#print axioms smallJets_second
+#print axioms sameEnd_sameTail
+#print axioms closure_exact_subset
+#print axioms tailClass_polish
+#print axioms tailClass_baire
+#print axioms complete_iff_trials
+#print axioms censored_iff_per_development
+#print axioms OpenTests.success_iff
+#print axioms OpenTests.obstruction
+#print axioms dense_exactPool_of_gluing
+#print axioms residual_success_iff_byEnd
+#print axioms claim_of_byEnd
+#print axioms obstruction_of_failure
+#print axioms radialNormal_outward
+#print axioms coordinateBall
+#print axioms coordinateBall_nested
+#print axioms round_obstruction
+#print axioms claim_of_round_byEnd
+#print axioms censored_iff_profile
+#print axioms matches_finite
+#print axioms rule_of_claim
+#print axioms claim_iff_rule
+#print axioms claim_iff_rule_byEnd
+#print axioms claim_iff_achieved_byEnd
 LEAN
 lake env lean -R "$inp" "$audit" | tee "$inp/axioms.txt"
 python3 - "$inp/axioms.txt" "$audit" <<'PY'
