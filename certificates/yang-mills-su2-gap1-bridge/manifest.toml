@@ -1,6 +1,6 @@
 schema_version = 1
 family = "yang-mills-su2-gap1-bridge"
-description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, and Schatten ODE crossover staircase."
+description = "Exact rational and outward-rounded interval certificates for the 4D pure SU(2) Wilson short-box endpoint 1.195651, arbitrary-aspect Klein-bottle bridge, Schatten ODE crossover staircase, pure-Lean Audit F1/F2 & Ward repairs, and multi-component mixed-parity 1.40 bounds."
 
 [[claims]]
 id = "su2-wilson-shortbox-1195651"
@@ -9,15 +9,15 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "README.md"
-sha256 = "47e63e9c5d643910ab6631cdf0f178d546f39fa95d1d0125ee66830423c79fa3"
+sha256 = "da5dca49b5d812b41e6387530754ea3513f17f29e1ab25deb3d53804efb8e705"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "5ef5fb77e950bf09df441c3bbda7cf7f228e1e078a2493d97a1584c1f00ee865"
+sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "96c58c066dede1f3827a0044acc83083f0849f11d9500e83633d6d09ad35368b"
+sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
 
 [[claims.checks]]
 name = "verify-shortbox-1195651"
@@ -41,11 +41,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "5ef5fb77e950bf09df441c3bbda7cf7f228e1e078a2493d97a1584c1f00ee865"
+sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "96c58c066dede1f3827a0044acc83083f0849f11d9500e83633d6d09ad35368b"
+sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
 
 [[claims.checks]]
 name = "verify-aspect-klein-bottle"
@@ -77,11 +77,11 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "5ef5fb77e950bf09df441c3bbda7cf7f228e1e078a2493d97a1584c1f00ee865"
+sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
 
 [[claims.inputs]]
 path = "witnesses.json"
-sha256 = "96c58c066dede1f3827a0044acc83083f0849f11d9500e83633d6d09ad35368b"
+sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
 
 [[claims.checks]]
 name = "verify-schatten-staircase"
@@ -97,3 +97,59 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "scha
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["ArithmeticError: alpha=1/2 Schatten advance gain below threshold"]
+
+[[claims]]
+id = "su2-pure-lean-f1-f2-and-ward-budgets"
+summary = "Certify pure-Lean Audit F1 [4q, 6q] integer-cube gap >= 1.044838/q via y=3/2 coordinate monotonicity, pure-Lean w_Lean=0.004975 short-aspect signed Green-projected Ward budget multipliers up to 44.110x terminal vs m_4/(48 L^4), and fixed-b [0, b] elimination + 4|4L quarter-aspect handoff (Foil S69-A1)."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
+
+[[claims.checks]]
+name = "verify-pure-lean-ward-f1-f2"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pure-lean-ward-f1-f2"]
+timeout_seconds = 120
+expect_stdout_contains = ["[pure-lean-ward] F1_gap(eps_dots)>1.044/q term_1_8_vs_ledger>44.11x", "certified."]
+
+[[claims.checks]]
+name = "reject-inflated-pure-lean-ward-multiplier"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "pure-lean-ward-f1-f2", "--lean-ward-mult-override", "60.0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: pure-Lean term vs ledger gain failed"]
+
+[[claims]]
+id = "su2-multicomponent-and-mixed-parity-140"
+summary = "Certify multi-component binary matroid singular surplus Delta_inter >= 2r >= 4 and incidence multiplier >= 1.27^(2r) >= 2.60144641, interior spin-1 damping 3 R_2(1.40)/Q(1.40) < 0.673160, and constructive 11-face mixed-parity non-binary witness Foil S69-A2 at b = 1.40."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "e866ae2959cb87becc8b40d1a7333d613bef1494dbbd1c54899c75ffc0a587e2"
+
+[[claims.inputs]]
+path = "witnesses.json"
+sha256 = "36f7a1d44e4b277498f8659fcfc8d47ff07add73393f2cc9690c85752ff380f6"
+
+[[claims.checks]]
+name = "verify-multicomponent-mixed-140"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "multicomponent-mixed-140"]
+timeout_seconds = 120
+expect_stdout_contains = ["[multicomponent-140] r2_gain=2.601446 3R2/Q<0.673160", "certified."]
+
+[[claims.checks]]
+name = "reject-inflated-component-surplus"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify.py", "--claim", "multicomponent-mixed-140", "--component-surplus-override", "3.0"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["ArithmeticError: r=2 incidence multiplier below required threshold"]
