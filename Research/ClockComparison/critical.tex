@@ -1,0 +1,1058 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Critical optical energy at a weak null exit},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\usepackage{esint}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Critical optical energy\\[3pt] at a weak null exit\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+A planar estimate for the normal connection and the removal of concentration\par}
+\bigskip
+
+\noindent
+For a smooth four-dimensional vacuum collar approaching a positive
+screen limit, a single smooth timelike crossing in a continuous
+extension with locally square-integrable first derivatives forces
+\emph{finite total optical energy on a neighbouring patch}. There
+is no expansion sign, symmetry or field equation on the added
+side, no lower speed hypothesis, no angular derivative bound on
+the lapse or screen, and no outgoing derivative bound on the
+lapse. A strictly negative limiting incoming expansion suffices
+to start from a single causal endpoint instead.
+
+The key estimate uses the two-dimensional conformal Killing
+operator in the trace-free mixed vacuum equation. The torsion
+gains a small power of integrability in the three labels on each
+incoming hypersurface, with cost linear in the truncated optical
+$L^2$ norm. We use a complex integrating factor and separate
+angular frequencies relative to longitudinal frequencies. The
+other ingredients are finite moments of the maximal boost, a
+screen frame propagated along outgoing rays, and a mixed
+integration by parts with matching quadratic terms.
+
+\section{Statement}
+
+Use a source product with
+\[
+ g=-2a\,du\,dv+\gamma_{ij}(dx^i-b^i du)(dx^j-b^jdu),
+       \qquad u\in I,\quad -d<v<0,\quad x\in B\subset\R^2.
+\]
+The metric is smooth and vacuum for negative $v$, continuous to
+$v=0$ with $a>0,\gamma>0$. Both $N=\partial_u+b^i\partial_i$
+and $L=a^{-1}\partial_v$ are future null. Write
+\[
+ \mathcal N=\partial_u+\mathcal L_b,\quad
+ K=\mathcal N\gamma/2,\quad \kappa=\tr_\gamma K,\quad
+ \chi=\partial_v\gamma/2,\quad H=\chi/a,\quad
+ \Theta=\tr_\gamma\chi,\quad\theta=\Theta/a .
+\]
+We assume locally up to the face
+\begin{equation}\label{reg}
+             |K|+|Na|+|\partial_x b|+|\partial_v b|\le C.
+\end{equation}
+
+An extension here uses a smooth open isometric embedding $Y$
+into a four-dimensional Lorentzian target $G$ of class $\W$.
+A crossing means a smooth timelike curve in that target, timelike
+also at its exit point, with lifted interior tail tending to an
+interior label $(u_*,0,x_*)$. We can equivalently start the proof
+with the continuous injective attachment of a closed smaller
+half-box about the label. This property follows from a crossing
+by the geometric attachment theorem \cite{A}, as in \cite{R}.
+
+\begin{thm}\label{main}
+Under \eqref{reg} a crossing implies that for some open label
+neighbourhood $U=I_*\times B_*$ of $(u_*,x_*)$ and $v_0<0$,
+\begin{equation}\label{claim}
+ \sup_{u\in I_*}\int_{B_*}\int_{v_0}^0 |H|_\gamma^2\dv\dx<\infty .
+\end{equation}
+This includes the slice $u=u_*$ itself.
+\end{thm}
+
+Thus infinite patch energy in every candidate neighbourhood
+excludes a smooth timelike exit. No set of rays with individually
+infinite energy is required. This endpoint strengthens the
+almost-every-ray assertion in \cite{R} and the subcritical
+integrability from \cite{B}. A bound from below on the incoming
+speed in a target chart, used in \cite{F}, is unnecessary.
+The angular regularity used in the earlier critical argument
+\cite{I} is replaced by interior estimates. This is a local
+statement. Neither the formation of such collars nor the required
+lower bounds on radiation are proved for general asymptotically
+flat data.
+
+\begin{cor}\label{causal}
+Write $\sigma=\sqrt{\det\gamma}$ and use subscript zero for
+limiting values. Suppose
+\[
+    \partial_u\sigma_0+\partial_i(b_0^i\sigma_0)
+                              \le-c\,\sigma_0,\qquad c>0,
+\]
+distributionally near a label. Even a future causal path
+approaching that label and having an image endpoint implies
+\eqref{claim} on an open subpatch in every neighbourhood.
+\end{cor}
+\begin{proof}
+The causal endpoint theorem of \cite{B} supplies a crossing
+at a possibly different label arbitrarily nearby. Apply
+Theorem~\ref{main}.
+\end{proof}
+
+\section{Equations and estimates available at the outset}
+
+All identities below are used at interior levels. Write $D$ for
+the connection of $\gamma$, $\mathcal K$ for its Gauss curvature,
+and define the angular covectors
+\[
+ V=\gamma(\partial_v b,\cdot)/a,\quad
+ \xi=\tfrac12(d_x\log a-V),\qquad
+ \nu=\tfrac12(d_x\log a+V)=\xi+V.
+\]
+The letter $\xi$ equals $-\zeta$ in \cite{R}. Use $\mathcal N$
+also on angular densities, so $\mathcal N\sigma=\kappa\sigma$.
+The equations used are
+\begin{align}
+ \partial_v\theta&=-|\chi|^2/a,\qquad
+                           \partial_v\sigma=\Theta\sigma,       \label{ray}\\
+ \Div\chi-d_x\Theta&=\partial_v\xi-\Theta\nu,                    \label{cod}\\
+ \mathcal N\chi_{ij}
+    &= a\big(D_{(i}\xi_{j)}+\xi_i\xi_j-\mathcal K\gamma_{ij}/2\big)
+       +(\chi K+K\chi)_{ij}-(\Theta K_{ij}+\kappa\chi_{ij})/2,   \label{mix}\\
+ \mathcal N(\sigma\Theta)
+    &=a\sigma\big(\Div\xi+|\xi|^2-\mathcal K\big).                \label{trace}
+\end{align}
+Indices are raised by $\gamma$ and parentheses denote the
+symmetric part. These are the vacuum null, angular momentum,
+angular tensor and trace equations in \cite[Mixed equations]{I}.
+For example
+\[
+ \nabla_i N=K_i{}^j e_j+\xi_i N,\quad
+ \nabla_i\partial_v=\chi_i{}^j e_j+\nu_i\partial_v,\quad
+ \nabla_{\partial_v}N=a\nu^\sharp,\quad \nabla_N\partial_v=a\xi^\sharp,
+ \qquad e_i=\partial_i .
+\]
+The angular trace of the curvature in $\Ric(\partial_v,e_i)$
+is $(\Div\chi-d_x\Theta)_i-\chi_i{}^j\nu_j+\Theta\nu_i$.
+The null trace is $\chi_i{}^j\nu_j-\partial_v\xi_i$.
+For the angular Ricci tensor use the Gauss term
+$\mathcal K\gamma+a^{-1}(\Theta K+\kappa\chi-\chi K-K\chi)$
+and add $a^{-1}$ times the sum of
+$\mathcal N\chi_{ij}-(\chi K)_{ij}-a\xi_i\xi_j-aD_i\xi_j$
+and its transpose, obtained by commuting on $\partial_v$.
+This gives \eqref{mix}, whose trace gives \eqref{trace} with
+the density. In particular
+\begin{equation}\label{cross}
+ N\theta+(\kappa+N\log a)\theta=\Div\xi+|\xi|^2-\mathcal K .
+\end{equation}
+
+Work in an attached compact temporal chart, with uniformly timelike
+coordinate time vector and time form $dt$. On a smaller product set
+\[
+ h=Nt,\quad k=Lt,\quad w=d_x t,\quad
+ m=-G^{-1}(dt,dt),\quad W=1+h+k,\qquad g_*=1+|\partial G|\circ Y.
+\]
+Here $t$ is composed with the embedding when necessary. We have
+$h,k>0,\ 2hk=m+|w|^2,\ m\asymp1$. In particular $h^{-1}$,
+$k^{-1}$, $|w|$ and the norm of $dY$ are at most $CW$.
+We use the following estimates of \cite{C,B}:
+\begin{equation}\label{pre}
+       \int(g_*^2+|\xi|^2)<\infty,\qquad
+       W_*(u,x)=\sup_{v_0\le v<0}W(u,v,x)
+                   \in L^p(du\,dx)\quad(1\le p<\infty).
+\end{equation}
+Source and target volumes are uniformly equivalent under $Y$.
+The torsion bound in \cite[Section 6]{C} follows by testing
+\eqref{cross} with isothermal cutoffs. The finite moment argument
+in \cite{B} first uses two null translations and a comparison
+chord to bound all volume moments. Then the derivatives of $h,k$
+along $L$ cost at most $C(g_* W^2+|\nu|W)$, giving the maximal
+bound. We also use the local H\"older estimate for $Y^{-1}$
+from \cite{B}, with exponent $1/2$ sufficient. No result from
+this paper is used in those estimates.
+
+\section{A planar estimate with a longitudinal parameter}
+
+We give the analytic step in detail. The estimate concerns one
+fixed $v$, which is suppressed. Use a longitudinal coordinate $u$
+and a plane $y=(y_1,y_2)$, also written as a complex variable.
+The operators $\partial,\bar\partial$ now denote
+$(\partial_{y_1}\mp i\partial_{y_2})/2$. Identify plane vectors
+with complex numbers. Matrices act real linearly unless specified.
+
+\subsection{A coefficient supplied by isothermal coordinates}
+
+Let $g_2$ be a smooth planar metric depending on $u$, equal to the
+identity off a fixed compact product in $(u,y)$, satisfying
+\[
+          \|g_2-I\|_\infty\le\epsilon,\qquad
+                           \|\partial_u g_2\|_\infty\le C .
+\]
+With $\epsilon$ sufficiently small, write
+$g_2=\lambda|dy+\mu\,d\bar y|^2$, with
+$\|\mu\|_\infty\le C\epsilon$, $\|\mu_u\|_\infty\le C$.
+Use the principal map $\Psi$ solving
+$\bar\partial\Psi=\mu\partial\Psi$ on the plane, normalized by
+$\Psi(y)=y+O(1/|y|)$ at infinity. Put $D_y\Psi$ for its real
+Jacobian matrix and $J_\Psi$ for the determinant. Set
+\begin{equation}\label{coef}
+          B=(\partial\Psi)\,D_y\Psi\, g_2^{-1},
+\end{equation}
+where complex multiplication is used for the first factor.
+
+\begin{lem}\label{B}
+For any fixed large finite $q$, by taking $\epsilon$ small enough,
+the following hold uniformly in $u$.
+\begin{enumerate}
+\item On each fixed bounded disk,
+$D_y\Psi,\partial_u D_y\Psi,B,B^{-1},\partial_u B$ are bounded
+in $L^q$. The bounds depend on the displayed assumptions and
+the fixed sets.
+\item For every disk $D'$ there is an invertible real matrix
+$B_{D'}$ depending measurably on $u$ and the disk such that
+\begin{equation}\label{osc}
+ \left(\fint_{D'}|I-B_{D'} B^{-1}|^q\right)^{1/q}
+             \le C_q\epsilon,\qquad
+       |B_{D'}|\le C_q\fint_{D'}|B| .
+\end{equation}
+\end{enumerate}
+\end{lem}
+\begin{proof}
+We recall the needed facts about small Beltrami coefficients
+\cite{AIM}. For each prescribed finite list of exponents above
+two one can arrange $\|\mu\|_\infty\|\mathfrak B\|_{p\to p}<1/2$
+for the Beurling transform at all these exponents. Write
+$\Psi=y+\mathcal C l$ using the Cauchy transform, with
+$l=\mu(1+\mathfrak B l)$. Invert on $L^p$ and differentiate
+this equation in $u$. This bounds $D_y\Psi-I$ and
+$\partial_u D_y\Psi$ globally in $L^p$. The inverse principal
+map is quasiconformal with the same bound on the modulus of
+its coefficient. Its coefficient is supported in a common
+bounded disk, by the uniform bound for $\mathcal C l$ on the
+original support. Applying the same estimate to the inverse and
+changing variables gives all required local inverse moments,
+using two extra powers for the Jacobian. This proves the first
+assertion by H\"older with sufficiently large initial exponents.
+
+For the uniform smallness in \eqref{osc}, consider the principal
+solution for the coefficient $t\mu$ with complex
+$|t|<2c/\epsilon$, taking $c$ small depending on $q$. At fixed
+$u$ this family is holomorphic in $t$ together with its first
+spatial derivatives. Indeed the Neumann series converges in
+$L^p$ and one may differentiate the integral equation in space
+successively for a fixed smooth coefficient, using the same
+inverse on the highest derivatives. No uniform derivative
+bound for $\mu$ is needed. Each solution is a smooth
+orientation preserving diffeomorphism. For a disk $D'$ centred
+at $y_0$ of radius $R$ normalize by
+\[
+ \Phi_t(z)=
+ \frac{\Psi_t(y_0+Rz)-\Psi_t(y_0)}
+      {\Psi_t(y_0+R)-\Psi_t(y_0)} .
+\]
+These maps fix $0,1,\infty$ and have uniformly small dilatation
+in the Beltrami coefficient sense. The normalized quasiconformal
+distortion theorem bounds them and their inverses on any fixed
+disk. Their first derivatives on any such disk are uniformly
+bounded in each required $L^p$. For clarity, multiply by a
+cutoff on a larger disk and apply
+$(I-\mu_t'\mathfrak B)^{-1}$ to the equation for the
+$\bar\partial$ derivative of the product, where $\mu_t'$ denotes
+the rescaled coefficient. The source is bounded by the function
+times first derivatives of the cutoff. The same argument applies
+to the inverse with its own coefficient. Consequently
+$1/\partial\Phi_t$ is uniformly in $L^{2q}$ on the unit disk
+by the inverse estimate and change of variables, again using
+two extra powers. So is $\partial\Phi_t$.
+
+Both functions are holomorphic in $t$ pointwise and equal one
+at zero. Cauchy's formula on $|t|=c/\epsilon$ and Minkowski's
+inequality bound their deviations from one at $t=1$ in
+$L^{2q}$ by $C_q\epsilon$. In the original disk this is the
+normalized average bound for $\partial\Psi/d$ and $d/\partial\Psi$,
+where
+$d=(\Psi(y_0+R)-\Psi(y_0))/R$. Since
+$D_y\Psi=(\partial\Psi)(I+\mu\,\text{conjugation})$,
+choose $B_{D'}$ to be multiplication by $d^2$.
+The bounds just proved, $g_2=I+O(\epsilon)$ and H\"older
+give \eqref{osc}. In the second inequality use also the small
+average deviation of $B/d^2$ from the identity.
+\end{proof}
+
+\subsection{The estimate}
+
+All integrals in the following lemma use $du\,dy$ on
+$\R\times\R^2$. Constants may depend on a common compact support
+set. We choose $q$ in Lemma~\ref{B} at least 100. Below, coefficients
+such as $B$ that are not supported in that set need only the
+specified local bounds on its fixed enlargement.
+
+\begin{lem}\label{planar}
+Set $s=15/8$. Suppose smooth compactly supported fields obey
+\begin{equation}\label{firstorder}
+   Z=B\,d_y f+D_0,\qquad
+       \bar\partial Z-\partial(\mu Z)=\partial_u T+R .
+\end{equation}
+Use $B,\mu$ as in \eqref{coef}, with $\epsilon$ sufficiently small.
+Here $f$ is real and the two components on the right of the first
+equation are identified with a complex number on the left.
+Then
+\begin{equation}\label{Lp}
+ \|Z\|_{9/4}\le C\left(\|f\|_\infty+\|\partial_u f\|_\infty
+    +\|d_y f\|_2+\|D_0\|_3+\|T\|_s+\|R\|_s\right).
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Normalize the parenthesis on the right to one. Use smooth
+inhomogeneous dyadic projections $P_j$ on the $u$ line, with
+$N_j=2^j$, $j\ge0$, and put $Z_j=P_j Z$, $f_j=P_j f$.
+We use the Littlewood--Paley analysis and synthesis estimates,
+the planar Beurling bound and the Fefferman--Stein vector maximal
+inequality \cite{S,FS}. More explicitly, for $1<p<\infty$,
+$g\mapsto(P_jg)_j$ is bounded into $L^p(\ell^2)$ and admits a
+bounded left inverse $\mathcal S$ there, by synthesis with
+slightly larger projections. The Beurling operator applied to
+each component is bounded on $L^p(\ell^2)$ by randomization.
+If $\mathscr M$ denotes the planar maximal operator in $y$, then
+for $1<d<\min(p,2)$
+\[
+ \big\|(\mathscr M_d g_j)_j\big\|_{L^p(\ell^2)}
+       \le C\|(g_j)_j\|_{L^p(\ell^2)},\qquad
+ \mathscr M_d g=(\mathscr M |g|^d)^{1/d}.
+\]
+This uses exponents $p/d$ and $2/d$ in the vector inequality.
+We take $d=6/5$. All these estimates can be applied with the
+unused coordinates as parameters.
+
+Take a nonnegative smooth radial kernel $\psi$ supported in
+the unit disk of integral one. For $0<\delta\le1$ let $S_j$
+be planar convolution with $\psi_{r_j}$ at
+$r_j=\delta/N_j$, with the usual mass-preserving rescaling.
+Write $\mathbf Z=(Z_j)_j$. We will obtain an equation
+\begin{equation}\label{split}
+ \mathbf Z=\mathscr A_\delta\mathbf Z+\mathbf U+\mathbf V,
+ \quad
+ \|\mathbf U\|_{L^s(\ell^2)}\le C\delta,\qquad
+ \|\mathbf V\|_{L^3(\ell^2)}\le C\delta^{-1},
+\end{equation}
+where $\mathscr A_\delta$ has norm $O(\epsilon)$ on \emph{both}
+spaces independently of $\delta$.
+
+For the part $(I-S_j)Z_j$, invert $\bar\partial$ on the
+second equation in \eqref{firstorder}. The term with $\mu$
+is the linear operator
+\[
+     \big((I-S_j)\mathfrak B P_j(\mu\mathcal S\mathbf Z)\big)_j .
+\]
+Its norm is $O(\epsilon)$ on both spaces by the estimates above.
+The remaining term is
+\[
+    U_j=(I-S_j)\mathcal C\big(\partial_u P_j T+P_j R\big).
+\]
+The convolution kernel of $(I-S_j)\mathcal C$ vanishes off
+the radius $r_j$ disk by the mean value property of the Cauchy
+kernel there. Inside, it is bounded by $C/|y|$ by rescaling.
+Thus the operator is bounded pointwise in absolute value by
+$C r_j$ times the planar maximal operator. The square functions
+of $(N_j^{-1}\partial_u P_j T)_j$ and $(P_j R)_j$ are bounded
+in $L^s$ by the normalized right side. This proves the first
+forcing bound in \eqref{split}.
+
+For $S_j Z_j$, write first
+\[
+ Z_j=B\,d_y f_j+D_j+E_j,\qquad
+      D_j=P_j D_0,\quad E_j=[P_j,B]\,d_y f .
+\]
+Freeze $B$ in the convolution at $B_{D'}$ from Lemma~\ref{B}
+for $D'$ the radius $r_j$ disk centred at the evaluation point
+$y$, at time $u$. With $B_{D'}$ outside the integral whenever
+constant in the integration variable, the identity is
+\begin{align*}
+ S_j Z_j={}&S_j\big((I-B_{D'}B^{-1})Z_j\big)
+       +B_{D'}\, d_y S_j f_j\\
+       &+S_j\big(B_{D'}B^{-1}(D_j+E_j)\big).
+\end{align*}
+The first term is a linear operator on $\mathbf Z$ bounded
+componentwise by $C\epsilon\,\mathscr M_d Z_j$ by
+\eqref{osc}, hence small on both spaces. The $D_j$ term is at
+most $C\mathscr M_d D_j$ in modulus, giving the claimed $L^3$
+bound for this contribution.
+
+For the middle term use
+\[
+   |B_{D'}d_y S_j f_j|
+        \le C\delta^{-1}\mathscr M(|B|\mathbf1_{D''})\,
+                             \mathscr M(N_j f_j)
+\]
+on the fixed enlarged disk containing its support in $y$, with
+$D''$ a further fixed enlargement. The first maximal factor
+is bounded in $L^\infty_u L^6_y$ by Lemma~\ref{B}.
+The square function of the second is bounded in $L^3_u L^6_y$.
+Indeed on a fixed bounded time interval use the $L^6$ estimates
+and the bound of $\|(N_j f_j)_j\|_{L^6(\ell^2)}$ by
+$C(\|\partial_u f\|_6+\|f\|_6)$. Outside a fixed enlargement
+of the time support the kernels $N_j P_j$ have arbitrarily
+rapid decay in $u$ after summation, by the Schwartz bounds.
+This gives the desired $C\delta^{-1}$ by H\"older.
+
+Finally,
+\[
+  \|E_j\|_{L^3_u L^s_y}\le C N_j^{-5/6}\|d_y f\|_2.
+\]
+Indeed $\|B(u)-B(u')\|_{L^{30}_y}\le C|u-u'|$ on the fixed
+disk and $1/s=1/2+1/30$. Use Young's inequality from $L^2_u$
+to $L^3_u$ for the absolute convolution kernel of $P_j$ times
+$|u-u'|$, of $L^{6/5}$ norm $O(N_j^{-5/6})$.
+By \eqref{osc} the $E_j$ term after averaging is bounded by a
+constant times the $d$-power mean on that disk. The latter
+operator maps $L^s_y$ to $L^3_y$ with norm
+$C r_j^{-2(1/s-1/3)}=C r_j^{-2/5}$ by Young's inequality on
+the $d$th power. The series of these bounds converges since
+$2/5<5/6$. This finishes \eqref{split}.
+
+Choose $\epsilon$ to make both operator norms less than $1/2$.
+The two Neumann inversions agree on the intersection, and the
+same series inverts on the sum of the spaces. Thus $\mathbf Z$
+is the sum of an $L^s(\ell^2)$ function of norm $O(\delta)$ and
+an $L^3(\ell^2)$ function of norm $O(\delta^{-1})$.
+For $\lambda\ge1$ take $\delta=\lambda^{-3/13}$. Chebyshev gives
+\[
+ |\{|\mathbf Z|_{\ell^2}>\lambda\}|
+    \le C\big((\delta/\lambda)^s+(\delta\lambda)^{-3}\big)
+    = C'\lambda^{-30/13}.
+\]
+Below one use the direct $L^s$ bound on $Z=Bd_y f+D_0$
+and Littlewood--Paley.
+Since $s<9/4<30/13$, integration and synthesis prove
+\eqref{Lp}.
+\end{proof}
+
+\section{Application to the angular equation}
+
+Fix $v$. In this section alone transport angles $x=\Phi(u,v,y)$
+along $N$ from a central $u$ level. Thus $\mathcal N$ on angular
+tensors becomes $\partial_u$ on pullbacks. The angular matrices
+of the flow and their inverses are uniformly bounded, and
+$\partial_y\Phi-I=O(|u-u_c|)$ where $u_c$ is the base level.
+The angular metric $g_2$ in these coordinates is uniformly close
+to the identity, after constant normalization and shrinking
+about the given face point. Its $u$ derivative is the pullback
+of $2K$. Choose a fixed larger surrounding product still having
+all the required smallness and bounds, and cut off $g_2-I$
+outside it. This allows Lemma~\ref{B} on a common domain.
+All angular tensors below denote pullbacks until the end of
+this section.
+
+Let $f=\sqrt a$, $X=f\xi^\sharp$, and put
+\[
+  \mathcal E(X)=\tfrac12(\mathcal L_X g_2)^{\tf},\qquad
+  S=f^{-1}(\chi^{\tf})^\sharp .
+\]
+The sharp on a two-tensor raises its first index, producing
+an endomorphism. We have
+\begin{equation}\label{cancel}
+  X=g_2^{-1}(d_y f-f V/2),\qquad
+  \partial_u S=\mathcal E(X)^\sharp+O(|\chi|+|\xi|).
+\end{equation}
+Indeed $d_y\log f=\xi+V/2$. Consequently
+\[
+ \mathcal E(X)_{ij}
+ = f\big(D_{(i}\xi_{j)}+\xi_i\xi_j+V_{(i}\xi_{j)}/2\big)^{\tf}.
+\]
+Taking the trace-free part in \eqref{mix} kills the curvature
+term. Differentiating $f$, the trace-free projection or the
+index raising in $u$ costs bounded coefficients. This proves
+\eqref{cancel}, in particular removing the quadratic term without
+an error containing $|\xi|^2$.
+
+Let $U$ be the plane vector field obtained from $X$ by the map
+$\Psi$ of Lemma~\ref{B}, written in complex form. In the
+isothermal coordinate $w'=\Psi(y)$ the complex number
+$\partial_{\bar w'}U$ consists of the $11$ and $21$ entries
+of the matrix of $\mathcal E(X)^\sharp$ in that coordinate.
+Indeed the trace-free Lie derivative divided by the conformal
+factor loses all derivatives of that factor. Write $[M]=M^1_1+iM^2_1$.
+For $Z_0=(\partial\Psi)(U\circ\Psi)$,
+\begin{align}
+ Z_0&=B(d_y f-fV/2),\notag\\
+ \bar\partial Z_0-\partial(\mu Z_0)
+    &=J_\Psi\,\big[D_y\Psi\,\mathcal E(X)^\sharp
+                                  (D_y\Psi)^{-1}\big].          \label{pull}
+\end{align}
+For the second identity use $\mu\partial\Psi=\bar\partial\Psi$
+and the chain rule. The second derivatives of $\Psi$ cancel
+and the factor of $\partial_{w'}U$ is zero. Since
+$J_\Psi(D_y\Psi)^{-1}$ is the adjugate, the linear operation
+on $\mathcal E(X)^\sharp$ on the right is quadratic in $D_y\Psi$.
+Denote it by $\mathcal P$. Thus
+\[
+    \bar\partial Z_0-\partial(\mu Z_0)=
+       \partial_u(\mathcal P S)
+      + O\big((|D_y\Psi|^2+|\partial_u D_y\Psi|^2)
+                                      (|\chi|+|\xi|)\big).
+\]
+This differentiation is at fixed $y$, so it does not introduce
+an angular derivative of $S$.
+
+Take nested relatively compact label boxes $Q'\Subset Q$ in the
+original $(u,x)$ variables in a fixed small neighbourhood.
+All constants below can grow by fixed powers of the reciprocal
+of their separation. Multiply $Z_0$ and $f$ by a cutoff $\rho$
+supported in $Q$ and equal to one on $Q'$, pulled back to $u,y$.
+Its first derivatives are bounded by $C/\operatorname{dist}(Q',Q^c)$
+by the flow bounds. The new $D_0$ in \eqref{firstorder} is
+$-B f(\rho V/2+d_y\rho)$, bounded in $L^3$ with the asserted
+dependence. The new $T$ is $\rho\,\mathcal P S$. Its $L^s$ norm
+and that of $R$, including the cutoff terms, are bounded by
+\[
+ C_{Q',Q}\big(1+\|\chi\|_{L^2(Q)}+\|\xi\|_{L^2(Q)}\big)
+\]
+using $1/s=1/2+1/30$ and Lemma~\ref{B}. The $u$ derivative
+and angular derivative of $\rho f$ have the required bounds
+in $L^\infty$ and $L^2$, respectively. The inputs to
+Lemma~\ref{planar} are compactly supported even though the
+isothermal map itself is global. Finally recover $\xi$ from
+$Z_0=B f\xi$ using the inverse moments and H\"older, and
+return to the original labels. Since $4/9+1/36<10/21$, this gives
+\begin{equation}\label{gain}
+ \boxed{\displaystyle
+ \|\xi\|_{L^{21/10}(Q',du\,dx)}
+   \le C_{Q',Q}
+       \big(1+\|\chi\|_{L^2(Q,du\,dx)}+\|\xi\|_{L^2(Q,du\,dx)}\big).}
+\end{equation}
+The constants are uniform at all sufficiently late $v$.
+This estimate uses only the source. The exponents are chosen
+for convenience.
+
+\section{Truncations and the curvature primitive}
+
+Use nested closed product boxes $Q_s$, $0\le s\le1$, in the
+original labels $u,x$, centred at the crossing label. Side
+lengths are proportional to $1+s$, with $Q_1$ strictly inside
+the region of the estimates above. Shrink this region and choose
+$v_0$ late enough as needed. All products include a fixed angular
+margin for the estimates on the larger region. For $v_0<z<0$ put
+\[
+ M_s(z)=1+\int_{Q_s}\int_{v_0}^z|\chi|^2\dv\du\dx,\qquad
+    \mathcal B_s(z)=Q_s\times[v_0,z].
+\]
+We suppress $z$ in the notation when convenient. Throughout
+$0\le s<S\le1$, $\Delta=S-s$, and $C_\Delta$ denotes a bound
+$C\Delta^{-j}$ for some fixed constants. We may use finitely many
+intermediate boxes with gaps fixed fractions of $\Delta$, changing
+the constants. We have from \eqref{ray}
+\begin{equation}\label{endenergy}
+ \theta\le C,\qquad
+      M_s(z)\asymp 1+\int_{Q_s}(-\theta)_+(z)\du\dx .
+\end{equation}
+
+\begin{lem}\label{cost}
+For any nonnegative label function $A$ with $\|A\|_{168}\le1$,
+\begin{equation}\label{xi}
+    \|A\xi\|_{L^2(\mathcal B_s)}\le C_\Delta M_S^{1/8},
+       \qquad
+    \|\xi(z)\|_{L^2(Q_s)}\le C_\Delta M_S^{1/2}.
+\end{equation}
+\end{lem}
+\begin{proof}
+For the first estimate, square \eqref{gain} and integrate in $v$.
+Use \eqref{pre} and interpolate the resulting
+$L^2_v L^{21/10}_{u,x}$ bound of size $C_\Delta M_S^{1/2}$
+with the uniform $L^2$ bound, using parameter $1/4$ on the
+improved exponent. The reciprocal exponent in the labels is
+$1/2-1/168$. Apply H\"older in the labels.
+
+For the terminal bound, one can use the test from \cite{C}.
+We give the details of the dependence on the gap. Around a
+point of $Q_s$ take a transported cylinder with $u$ length and
+angular radius comparable to $\Delta$ and contained in $Q_S$,
+using $N$ transport from its middle $u$ level. Finitely many
+such cylinders, at most $C\Delta^{-3}$, cover $Q_s$ even
+when only a fixed central fraction of each is used. At $v=z$,
+after rescaling its angular disk to unit size and removing the
+constant scale factor of the metric, choose the principal
+isothermal map with coefficient cut off outside the three-quarter
+disk and unchanged on a slightly smaller disk. On the disk the
+map is uniformly close to the identity by the Cauchy formula
+and the smallness of the coefficient, and its $u$ derivative
+is bounded by the differentiated formula in Lemma~\ref{B}.
+Pull back a smooth nonnegative cutoff equal to one on a central
+disk and supported in the half disk. Its squared angular
+Dirichlet norm is bounded by conformal invariance. Its square
+paired with $\mathcal K$ in area measure is bounded in absolute
+value as well. Indeed if the rescaled conformal metric is
+$e^{2\omega}|dw'|^2$, the integral is that of $-\omega$
+against the flat Laplacian of the squared cutoff. The integral
+of $|\omega|$ on this support is bounded by
+$C\int J_\Psi(1+|\log J_\Psi|)\,dy$ on a fixed disk, uniformly
+by the derivative bounds. Neither integral changes upon restoring
+the constant angular scale.
+
+Multiply the cutoff by a longitudinal cutoff with derivative
+$O(\Delta^{-1})$, equal to one on a central subinterval.
+Writing $\phi$ for the product, test \eqref{cross} by $\phi^2$
+with measure $\sigma\,du\,dx$. Integrate $N\theta$ by parts
+using $\mathcal N\sigma=\kappa\sigma$. This costs at most
+$C_\Delta M_S$ by \eqref{endenergy}. The divergence term costs
+at most half the weighted integral of $|\xi|^2$ plus a constant.
+The curvature term has the stated signed bound. Summation gives
+the second estimate.
+\end{proof}
+
+We next obtain a usable primitive of the curvature in the
+\emph{original} angles. Choose an oriented orthonormal frame
+$E_1,E_2$ on the screens at $v=v_0$ and propagate by
+$\partial_v E_i=-\chi^\sharp E_i$ in coordinates. The frame
+stays orthonormal. Use the angular Hodge star with
+$*e^1=e^2$ in the oriented dual frame. Put
+\[
+   \omega_i=\gamma(D_i E_1,E_2),\qquad \mathfrak c=*\omega,\qquad D_1=\mathfrak c-\xi .
+\]
+Here $\mathfrak c,D_1$ are covectors and the index on $D_1$ is a name.
+In the curvature convention $R(X,Y)=[\nabla_X,\nabla_Y]-
+\nabla_{[X,Y]}$ we have
+\begin{equation}\label{frame}
+ \mathcal K=\Div \mathfrak c,\qquad
+ \partial_v\omega=-*(\Div\chi-d_x\Theta),\qquad
+        |\partial_v D_1|\le C_0|\chi|(1+|\xi|+|D_1|).
+\end{equation}
+Indeed $d\omega=-\mathcal K\,dA_\gamma$.
+Differentiating $\omega$ in $v$ using the frame equation and
+the variation of the Levi-Civita connection gives
+$(D_{E_1}\chi)(e_i,E_2)-(D_{E_2}\chi)(e_i,E_1)$.
+In two dimensions this is the stated rotated divergence.
+Thus $\partial_v D_1=(\partial_v *)\omega-\Theta\nu$ by
+\eqref{cod}. This cancellation is why there is no derivative
+of $\chi$ in the bound.
+
+\begin{lem}\label{prim}
+For the same $A$ as in Lemma~\ref{cost},
+\begin{align}
+  \|A \mathfrak c\|_{L^2(\mathcal B_s)}+\|A D_1\|_{L^2(\mathcal B_s)}
+                   &\le C_\Delta M_S^{1/8},                    \label{bulkC}\\
+  \int_{Q_s} A|D_1(z)|\du\dx &\le C_\Delta M_S^{5/8}.             \label{termC}
+\end{align}
+\end{lem}
+\begin{proof}
+One has
+\[
+             \sup_{u,x}\int_{v_0}^0 |v|\,|\chi|^2\dv=o(1)
+                  \qquad (v_0\uparrow0).
+\]
+Indeed $\theta$ has a common upper bound and
+$\partial_v\log\sigma=a\theta$. Continuity and positivity of
+the limiting density give $\int_{v_0}^0|\theta|\dv=o(1)$
+uniformly. Monotonicity gives $|v_0||\theta(v_0)|=o(1)$ as
+well, and integration by parts in \eqref{ray} proves the claim
+(the upper endpoint contribution has an upper bound tending to
+zero since $|z||\theta(z)|=o(1)$ by the same monotonicity). For any scalar $f$ on a fixed ray, Cauchy--Schwarz gives
+\[
+  \int_{v_0}^z\left(\int_{v_0}^v|\chi|\,|f|\dd v'\right)^2\dv
+       \le \left(\int_{v_0}^0|v'||\chi|^2\dd v'\right)
+                         \int_{v_0}^z |f|^2\dd v' .
+\]
+In fact the time remaining after $v'$ is at most $|v'|$.
+Apply this inequality in coordinate norms to \eqref{frame},
+taking $v_0$ sufficiently late to absorb the term with $D_1$
+on each ray. The fixed initial frame is smooth. Multiply by
+$A^2$, integrate and use \eqref{xi}, giving \eqref{bulkC}.
+Now integrate the last estimate of \eqref{frame} in $v$ directly
+and pair $|\chi|$ with $A(1+|\xi|+|D_1|)$ by Cauchy--Schwarz
+in the bulk. This proves \eqref{termC}.
+\end{proof}
+
+\section{A terminal estimate with the incoming speed}
+
+We prove
+\begin{equation}\label{terminalh}
+       \int_{Q_s}h(z)(1+|\theta(z)|)\du\dx
+                              \le C_\Delta M_S(z)^{5/8}.
+\end{equation}
+The argument follows the mixed integration in \cite{I}; we
+detail the errors because the angular geometry may be rough.
+For fixed $j$ the estimates \eqref{pre}, \eqref{xi},
+\eqref{bulkC} give on intermediate products
+\begin{equation}\label{cost2}
+       \|W^j(1+|\xi|+|\mathfrak c|)\|_2\le C_{\Delta,j} M_S^{1/8}
+\end{equation}
+using $A$ proportional to $W_*^j$. Constants may depend on
+finitely many powers of $W_*$. In particular all bulk terms
+bounded by
+\begin{equation}\label{budget}
+    C_\Delta W^j(1+|\xi|+|\mathfrak c|)(1+|\xi|+|\mathfrak c|+|\chi|+g_*)
+\end{equation}
+cost $O(C_\Delta M_S^{5/8})$ by Cauchy--Schwarz, since
+$\|\chi\|_2\le M_S^{1/2}$. Terms $|\chi|g_*$ with \emph{no}
+extra factor $W^j$ have the same bound. We do not use a bound
+for $W^j g_*^2$ or for $W^j|\chi|g_*$ with $j>0$.
+
+Define angular tensors
+\[
+ \mathcal T^{ij}=\chi^{ij}-\Theta\gamma^{ij},\qquad
+ \lambda=w/h,\quad P_{ij}=w_i w_j/h,\quad
+                       \mathcal D_{ij}=D_i w_j-\mathcal N P_{ij}.
+\]
+With $F_i=e_i-\lambda_iN$, the $F_i$ lie in a target $t$ level
+and have inner products $\gamma_{ij}$. They are uniformly bounded
+in target coordinates. Writing $\mathbb T=\nabla^2 t$,
+\begin{align}
+ \mathcal D_{ij}-h H_{ij}
+     &=\mathbb T(F_i,F_j)+kK_{ij}
+       -\lambda_i(K_j{}^l w_l+\xi_j h)
+       -\lambda_j(K_i{}^l w_l+\xi_i h)
+       +\lambda_i\lambda_j hN\log a.                          \label{screen}
+\end{align}
+Indeed $\mathcal N w=d_xh$ and
+$\mathcal N P_{ij}=\lambda_iD_jh+\lambda_jD_i h-\lambda_i\lambda_j Nh$.
+Now use
+\[
+  D_i w_j=\mathbb T(e_i,e_j)+hH_{ij}+kK_{ij},\quad
+  D_i h=\mathbb T(e_i,N)+K_i{}^l w_l+\xi_i h,\quad
+  Nh=\mathbb T(N,N)+hN\log a .
+\]
+In particular the Hessian term in \eqref{screen} costs only
+$C_0 g_*$. Two more bounds and an identity are
+\begin{align}
+ |\mathcal D|&\le C_0 W^j(1+|\xi|+g_*+|\chi|),                    \label{Dc}\\
+ |D(m/h)|&\le C_0 W^j(1+|\xi|+g_*),                              \label{mc}\\
+ D^j P_{ij}-D_i\tr P&=\lambda_i\tr\mathcal D-\mathcal D_{ij}\lambda^j .
+                                                                      \label{curl}
+\end{align}
+Here and below an unspecified exponent $j$ is a fixed finite
+integer. For \eqref{mc} use the derivative of $h$ just given
+and $|D m|\le C_0 Wg_*$. For \eqref{curl}, subtract
+$\lambda_i\mathcal D_{jl}+\lambda_l\mathcal D_{ji}$ from
+$D_jP_{il}$. The remainder $\mathcal N(h\lambda_i\lambda_j\lambda_l)$
+is fully symmetric, so it cancels upon taking the difference of
+the two contractions.
+
+Let $\phi(u,x)$ be a nonnegative cutoff, one on $Q_s$ and supported
+on an intermediate box, with first derivatives bounded by
+$C_\Delta$. Write $\int_*$ for integration over $v_0<v<z$ with
+measure $\sigma\,du\,dx\,dv$. Denote an error in absolute value at
+most $C_\Delta M_S^{5/8}$ by $\mathsf E$, varying at each use.
+First, by \eqref{screen},
+\begin{equation}\label{first}
+ I=\int_*\phi\,\mathcal T^{ij}\mathcal D_{ij}
+    =\int_*\phi\,\frac h a\big(|\chi|^2-\Theta^2\big)+\mathsf E .
+\end{equation}
+The use of bounded $F_i$ before multiplying by $\mathcal T$
+is essential here.
+
+For a second evaluation, integrate the term with $D_i w_j$
+in the angles using \eqref{cod} and then integrate in $v$:
+\begin{align}
+  \int_*\phi\,\mathcal T^{ij}D_i w_j
+        &=-\int_*\phi\,w^i\partial_v\xi_i+\mathsf E
+          =\int_*\phi\,\xi^i D_i(ak)+\mathsf E .                \label{part1}
+\end{align}
+Indeed $\partial_v w=d_x(ak)$. The derivatives of the density
+and inverse angular metric cost $O(|\chi|)$, and the terminal
+integral of $|w||\xi|$ is bounded by \eqref{pre} and
+\eqref{xi}. The initial term is bounded on a fixed interior cut.
+
+For the term with $-\mathcal N P$ integrate in $u,x$,
+using the Lie derivative on densities. By \eqref{mix} and
+\eqref{trace},
+\[
+ \sigma^{-1}\mathcal N(\sigma\mathcal T^{ij})
+   =a\big(D^{(i}\xi^{j)}-(\Div\xi)\gamma^{ij}
+                             +\tfrac12\mathcal K\gamma^{ij}\big)
+                          +O(|\chi|+|\xi|^2).
+\]
+The error times $P$ is within \eqref{budget}. Integrating
+the first two principal terms against $\phi P$ in the angles
+costs at most the same budget. In fact $d_x a=a(2\xi+V)$,
+and the differentiated $P$ occurs only as the difference in
+\eqref{curl}, so \eqref{Dc} applies. For the remaining term
+use $a\tr P/2=ak-am/(2h)$. The integral with $am/(2h)$ is
+an error by $\mathcal K=\Div \mathfrak c$, \eqref{mc} and
+\eqref{budget}. We conclude
+\[
+      -\int_*\phi\,\mathcal T^{ij} \mathcal N P_{ij}
+                         =\int_*\phi\,ak\mathcal K+\mathsf E .
+\]
+In combination with \eqref{part1}, integration by parts in
+the angles and \eqref{cross} give
+\begin{align*}
+ I&=\int_*\phi\,ak(\mathcal K-\Div\xi)+\mathsf E
+           =-\int_*\phi\,ak N\theta+\mathsf E\\
+  &=\int_*\phi\,\theta\,\partial_v h+\mathsf E \\
+  &=\left[\int\phi\,\sigma\, h\theta\du\dx\right]_{v_0}^z
+      +\int_*\phi\,\frac h a\big(|\chi|^2-\Theta^2\big)+\mathsf E .
+\end{align*}
+Here $N(ak)=\partial_v h-(\partial_v b^i)w_i$ and the last
+line uses \eqref{ray}. The $(N\log a)\theta$ term costs at most
+the budget. Comparison with \eqref{first}, positivity of $h$,
+the common upper bound for $\theta$ and \eqref{pre} prove
+\eqref{terminalh}.
+
+\section{Removing the terminal weight}
+
+This argument uses one-sided transport to avoid losing a full
+power of the energy to $|\xi(z)|^2$. Put $F=C_1-\theta\ge1$,
+with $C_1$ fixed. Equations \eqref{cross} and \eqref{frame}
+give
+\begin{equation}\label{F}
+  \mathcal N(\sigma F)=\sigma\big(\Div D_1-|\xi|^2
+                  -(N\log a)F+C_1(\kappa+N\log a)\big).
+\end{equation}
+On the terminal slice and with a nonnegative compactly
+supported function $J$, integration by parts yields
+\begin{equation}\label{use}
+ \int \sigma F(NJ-JN\log a)\du\dx
+      \ \ge\ -\int\sigma\big(|D_1||d_x J|+C_2 J\big)\du\dx.
+\end{equation}
+The discarded term is $+\int\sigma J|\xi|^2$. Notice the use of
+$\theta$, rather than $\Theta$, in $F$, so no angular derivative
+of $a$ occurs in \eqref{use}.
+
+Take a cylinder in $u,y$ transported by $N$ at $v=z$, of
+length and radius comparable to $\Delta$, inside a fixed
+intermediate box. We use a central part of this cylinder as
+in Lemma~\ref{cost}. All angles $y$ below are labels from the
+middle $u$ level of this cylinder. A hat indicates composition
+with the angular flow, so $\partial_u\widehat t=\widehat h$.
+Take a smooth nonnegative bump $p$ supported in an early
+subinterval, one on an interval of length $c_3\Delta$ strictly
+before the central part. Take $q$ nonnegative, one until this
+early subinterval is over, then nonincreasing, vanishing before
+the upper end and satisfying $q'\le-c_4/\Delta$ on the central
+part. Use an angular cutoff $\eta(y)$ equal to one on the
+central disk. Use values between zero and one, first derivatives
+bounded by $C_\Delta$. In these coordinates let
+\[
+ \widehat J=e^{-C_5 u}\eta q
+                \int_{u_{\rm left}}^u p(s)\widehat h(s,y)\dd s,
+              \qquad C_5>1+\sup |N\log a| .
+\]
+The function $J$ is bounded since $\widehat t$ is bounded and
+increasing. After the early interval the integral is at least
+$c_6\Delta^2$. Indeed the two source endpoints where $p=1$
+on a full segment of length $c_3\Delta$ are separated in
+coordinates by at least $c_3\Delta$. The inverse H\"older
+bound forces their target separation to be at least a constant
+times $\Delta^2$, and the target time difference dominates
+that separation up to constants by the causal speed bound.
+It follows that
+\[
+       NJ-JN\log a\le C_7 h-c_8\Delta\,\mathbf1_{\rm central}
+\]
+on the cylinder. The term with $q'$ gives the negative
+contribution; the derivative of the integral gives the
+positive one.
+
+To control the angular derivative, integrate
+$\int p\,\partial_u\widehat t$ by parts in $u$ before
+differentiating in $y$. Since
+$|d_y\widehat t|\le C_9|\widehat w|$ this gives
+\[
+ |d_y\widehat J|
+ \le C_\Delta\left(1+|\widehat w(u,y)|
+                  +\int_{\rm interval}|\widehat w(s,y)|\dd s\right).
+\]
+At $z$ the right hand side has $L^{168}$ norm at most
+$C_\Delta$ by \eqref{pre}, Fubini and the uniform flow bounds.
+The same holds for $d_x J$ in original labels, extending
+by zero. Lemma~\ref{prim} therefore bounds the right hand
+cost in \eqref{use} by $C_\Delta M_S^{5/8}$, and
+\eqref{terminalh} bounds the term with $hF$ on the whole
+cylinder by the same quantity. This bounds the integral of
+$F$ on the central part by $C_\Delta M_S^{5/8}$.
+
+As before at most $C_\Delta$ such central parts cover $Q_s$,
+because the angular flow and its inverse are uniformly Lipschitz
+in $u,y$ and we may use any central point as base.
+By \eqref{endenergy} this proves
+\[
+                M_s(z)\le C(S-s)^{-j}M_S(z)^{5/8}.
+\]
+All constants are independent of $z$. Apply this on consecutive
+levels $s_i=1-2^{-i}$ and take logarithms. The series of errors
+is bounded by $C\sum_{i\ge0}(1+i)(5/8)^i$, and
+$(5/8)^i\log M_{s_i}(z)$ tends to zero for fixed $z<0$ by
+interior smoothness on $Q_1$. Hence $M_0$ is bounded independently
+of $z$. Monotone convergence and the lapse bounds give the corresponding integral over
+the full label box.
+
+For the supremum in \eqref{claim}, let $\rho(x)$ be a nonnegative
+cutoff inside the angular disk of $Q_0$, equal to one on a smaller
+disk. Put $B_z(u)=\int \rho F(z)\sigma(z)\,dx$. Equation \eqref{F}
+gives on the longitudinal interval of $Q_0$,
+\[
+ B_z'(u)\le C_3\int_{(Q_0)_u}(1+F(z)+|D_1(z)|)\,dx.
+\]
+This uses $b$ bounded and the favourable sign of $-|\xi|^2$.
+The integral of the right side in $u$ is bounded independently of
+$z$. Indeed the iteration also bounds $M_s$ for every fixed $s<1$,
+so \eqref{termC} applies. The average of $B_z$ on a fixed early
+subinterval is bounded as well. Integrating forward from a level
+in that subinterval bounds $B_z$ on a smaller interval containing
+$u_*$. Now apply \eqref{ray} at fixed $u$ and monotone convergence.
+This proves Theorem~\ref{main}.
+
+\section{Propagation beyond the attached region}
+
+The following is entirely on the source side. Its direction is
+important when radiation is known only on a later incoming label.
+
+\begin{cor}\label{propagate}
+Assume \eqref{reg} in a vacuum collar. Let $x_0(u)$ solve
+$x_0'=b(u,0,x_0)$ on $u_a\le u\le u_b$, with graph in the
+interior label region. Suppose for some neighbourhood $D_a$ of
+$x_0(u_a)$,
+\[
+        \int_{D_a}\int_{v_0}^0 |H(u_a,v,x)|^2\dv\dx<\infty .
+\]
+Then for some $r>0$,
+\[
+   \sup_{u_a\le u\le u_b}
+        \int_{|x-x_0(u)|<r}\int_{v_0}^0 |H(u,v,x)|^2\dv\dx<\infty .
+\]
+No extension, boost or angular derivative bounds on $a,\gamma$
+are assumed for this implication.
+\end{cor}
+\begin{proof}
+Work on a fixed compact tube about the graph, still interior
+in labels. It suffices to use a sufficiently late initial $v_0$,
+since earlier compact parts are smooth. The only spacetime
+estimate from \eqref{pre} used is $\xi\in L^2$, which holds
+by \cite[Section 6]{C} without attachment. The frame construction
+and the ray absorption in Lemma~\ref{prim} with $A=1$ therefore
+give the \emph{uniform} $L^2$ bound for $D_1$ in this bulk tube.
+For any measurable subset $E$ of its labels,
+\begin{equation}\label{tube}
+ \int_E |D_1(z)|\du\dx
+    \le C_4\left(1+\int_E\int_{v_0}^z|\chi|^2\dv\du\dx\right)^{1/2}.
+\end{equation}
+Indeed just integrate \eqref{frame} at fixed $u,x$ and use
+Cauchy--Schwarz. The frame on the interior slice can be chosen
+in the original coordinate disk throughout the tube.
+
+Transport angles by $N$ at $v=z$ from $u_a$.
+The flow is bi-Lipschitz uniformly in $z$, and converges
+uniformly to the limiting flow on a sufficiently small starting
+disk, by the bound on $\partial_x b$ and continuity.
+For $0\le s\le1$ use starting disks centred at $x_0(u_a)$ of
+radii $r_0(1+s)$ inside $D_a$, with $r_0$ sufficiently small.
+Write $E_s(z)$ for the resulting tubes over the segment, inside
+the fixed compact tube for all sufficiently late $z$.
+Set
+\[
+             L_s(z)=1+\int_{E_s(z)} F(z)\sigma(z)\du\dx .
+\]
+Choose a cutoff $\eta$ transported along $N$ at this fixed $z$,
+one on the smaller tube and supported in $E_S(z)$, with
+$|d_x\eta|\le C_5/(S-s)$. By \eqref{F},
+\[
+ \frac{d}{du}\int \eta F\sigma\dx
+   \le C_6\left(1+\int\eta F\sigma\dx\right)
+          +\frac{C_6}{S-s}\int_{E_S(z)_u}|D_1(z)|\dx .
+\]
+The left integral at $u_a$ is bounded by hypothesis and
+\eqref{ray}. The integral of $|D_1(z)|$ over the larger tube
+is bounded by $C_7 L_S(z)^{1/2}$ by \eqref{tube} and
+\eqref{ray}, since the set of labels in \eqref{tube} is held
+fixed at its \emph{terminal} shape throughout the $v$ integration.
+Gronwall and integration in $u$ imply
+$L_s(z)\le C_\Delta L_S(z)^{1/2}$. The same logarithmic iteration
+as before gives a uniform bound on any fixed inner tube. The
+displayed differential inequality then also gives the supremum
+over $u$ on a still smaller tube. Uniform convergence and the
+inverse Lipschitz bound ensure that this tube contains the
+fixed-radius disks in the statement for all sufficiently late
+$z$. Apply \eqref{ray} and monotone convergence on those disks.
+\end{proof}
+
+In particular a later slice with infinite flux in every disk
+about a transported label rules out an earlier smooth crossing
+on the same limiting generator. Only the earlier crossing patch
+needs an attachment.
+
+\begin{thebibliography}{10}
+\bibitem{AIM} K. Astala, T. Iwaniec and G. Martin.
+\emph{Elliptic Partial Differential Equations and Quasiconformal
+Mappings in the Plane}. Princeton, 2009.
+\bibitem{S} E. M. Stein. \emph{Harmonic Analysis}.
+Princeton, 1993.
+\bibitem{FS} C. Fefferman and E. M. Stein.
+Some maximal inequalities. \emph{Amer. J. Math.} 93 (1971),
+107--115.
+\bibitem{A} Truth Mines,
+\href{https://github.com/tomato414941/truth-mines/pull/1762}{\#1762},
+geometric attachment statement.
+\bibitem{B} All finite boost moments at a continuous null attachment,
+companion paper in this series, \texttt{boostmoments.tex}.
+\bibitem{C} A power gap at weak null exits,
+companion draft \texttt{celestial.tex}.
+\bibitem{R} An unweighted optical test on almost every ray,
+companion draft \texttt{rayenergy.tex}.
+\bibitem{F} Companion estimate with lower incoming speed,
+\texttt{tiltflux.tex}.
+\bibitem{I} Incoming estimates,
+\texttt{Research/Incoming/boost.tex}, on the same research branch.
+\end{thebibliography}
+\end{document}
