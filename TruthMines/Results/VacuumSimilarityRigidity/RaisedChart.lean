@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.VacuumSimilarityRigidity.DirectionalEstimate
 public import TruthMines.Results.BlackHoleUniqueness.ManifoldBelRobinsonConservation
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+import TruthMines.Core.Analysis.MatrixSmoothness.Manifold
 
 /-! # Smoothness of raised coordinate covectors -/
 
@@ -34,33 +35,11 @@ theorem smooth_pair (g : PseudoRiemannianMetric I₄ M) (X Y : Fld)
     (s := g.pairField X Y) p).mp hpair
 
 omit [IsManifold I₄ ∞ M] in
-private theorem smooth_entries {n : ℕ∞ω} {p : M} (G : M → Mat₄)
-    (h : ∀ i j, ContMDiffAt I₄ 𝓘(ℝ,ℝ) n (fun q => G q i j) p) :
-    ContMDiffAt I₄ 𝓘(ℝ,Mat₄) n G p := by
-  let u (i j : Fin 4) : ℝ →L[ℝ] Mat₄ :=
-    (Matrix.singleLinearMap ℝ i j : ℝ →ₗ[ℝ] Mat₄).toContinuousLinearMap
-  let f (i j : Fin 4) (q : M) := u i j (G q i j)
-  have part (i j : Fin 4) : ContMDiffAt I₄ 𝓘(ℝ,Mat₄) n (f i j) p :=
-    ((u i j).contDiff.contMDiff.contMDiffAt.comp p (h i j))
-  have row (i : Fin 4) :
-      ContMDiffAt I₄ 𝓘(ℝ,Mat₄) n (fun q => ∑ j, f i j q) p :=
-    ContMDiffAt.sum (f := f i) (fun j _ => part i j)
-  have e : G = fun q => ∑ i, ∑ j, f i j q :=
-    funext fun q => Matrix.matrix_eq_sum_single (G q)
-  rw [e]
-  exact ContMDiffAt.sum (f := fun i q => ∑ j, f i j q) (fun i _ => row i)
-
-omit [IsManifold I₄ ∞ M] in
 theorem smooth_inv_entry {n : ℕ∞ω} {p : M} (G : M → Mat₄) (hu : IsUnit (G p))
     (h : ∀ i j, ContMDiffAt I₄ 𝓘(ℝ,ℝ) n (fun q => G q i j) p) (i j : Fin 4) :
     ContMDiffAt I₄ 𝓘(ℝ,ℝ) n (fun q => (G q)⁻¹ i j) p := by
-  have hi : ContDiffAt ℝ n (Ring.inverse : Mat₄ → Mat₄) (G p) :=
-    contDiffAt_ringInverse ℝ hu.unit
-  have iv : ContMDiffAt I₄ 𝓘(ℝ,Mat₄) n (fun q => (G q)⁻¹) p := by
-    simp only [Matrix.nonsing_inv_eq_ringInverse]
-    exact hi.contMDiffAt.comp p (smooth_entries G h)
-  let proj := (Matrix.entryLinearMap ℝ ℝ i j : Mat₄ →ₗ[ℝ] ℝ).toContinuousLinearMap
-  exact proj.contDiff.contMDiff.contMDiffAt.comp p iv
+  exact TruthMines.Core.Analysis.MatrixSmoothness.contMDiffAt_inv_entry h
+    ((Matrix.isUnit_iff_isUnit_det _).mp hu).ne_zero i j
 
 def chartFrame (e : OpenPartialHomeomorph M V) (i : Fin 4) : Fld :=
   AtlasChart.field e (axes i)
