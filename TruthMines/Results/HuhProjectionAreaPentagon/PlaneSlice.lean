@@ -156,9 +156,10 @@ theorem neg_lo_usc : UpperSemicontinuousOn (fun y => -stripLo P y) (Icc (0 : ℝ
   change (y ∈ Icc (0 : ℝ) 1 ∧ c ≤ -stripLo P y) ↔ (y ∈ Icc (0 : ℝ) 1 ∧ y ∈ V)
   constructor
   · rintro ⟨hy,hc⟩
-    exact ⟨hy, ⟨(y, stripLo P y), ⟨hP.lo_mem hy, by linarith⟩, rfl⟩⟩
+    exact ⟨hy, ⟨(y, stripLo P y), ⟨hP.lo_mem hy, show stripLo P y ≤ -c by linarith⟩, rfl⟩⟩
   · rintro ⟨hy,p,⟨hp,hpc⟩,rfl⟩
-    exact ⟨hy, by linarith [hP.lo_le hp]⟩
+    change p.2 ≤ -c at hpc
+    exact ⟨hy, by linarith [hP.lo_le (show p.2 ∈ stripSlice P p.1 from hp)]⟩
 
 end FullStrip
 
@@ -179,7 +180,7 @@ private theorem concave_usc_continuous {f : ℝ → ℝ}
     intro r hr
     have hgl : LowerSemicontinuousWithinAt g (Icc (0 : ℝ) 1) x :=
       hg.continuousAt.continuousWithinAt.lowerSemicontinuousWithinAt
-    have hlt := hgl r (by rw [hgx]; exact hr)
+    have hlt := hgl r (by change r < g x; rw [hgx]; exact hr)
     filter_upwards [hlt, self_mem_nhdsWithin] with y hy hyS
     exact hy.trans_le (hgf y hyS)
   · have hx' : x ∈ interior (Icc (0 : ℝ) 1) := by
