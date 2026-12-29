@@ -1,0 +1,685 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={A separated lattice pair and its continuum signal}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily DIAGONAL REFLECTIONS AND THE CONTINUUM LIMIT}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE IX}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}A separated lattice pair and its continuum signal\par}
+
+\noindent
+Two different failures can occur when taking a continuum
+limit. A positive value at one lattice displacement can
+disappear on smearing. A surviving covariance can be
+incompatible with reflection positivity at arbitrarily short
+times. We prove a repair for the first problem in periodic
+Wilson vacua and a sharp bound quantifying the second.
+
+\medskip
+\noindent
+The inputs in the first part are lattice reflections and
+the full periodic heat test of \texttt{window.tex}. No
+approximate rotational symmetry is needed there. The
+second part uses continuum rotations and positivity for
+fields whose \emph{whole balls} lie on the positive side of
+the plane. It applies even without a point-field construction.
+The last part relates the two estimates to the physical
+screening criterion in \texttt{channel.tex}.
+
+\section{A periodic limit with diagonal positivity}\label{periodic}
+
+Work on the four-dimensional nearest-neighbor lattice, with
+spacing $a$. Let $G$ be a compact connected Lie group with
+faithful unitary representation $R$ of dimension $D$. Use the
+ordinary unprojected Wilson density, with plaquette weight
+\[
+              w(U)=\exp(b\,\re\Tr R(U)/D),\qquad b>0 .
+\]
+Haar measures are probability measures. In particular
+$w(UV^{-1})$ is a positive semidefinite kernel, as is seen by
+expanding the exponential in tensor powers of the real
+Euclidean inner product on the representation matrices. We
+use both site and link reflection positivity in a coordinate
+direction. Site reflections split the two halves conditional
+on the shared slice. For a cut between slices, integrate the
+joining links as frame changes on one side, and use positivity
+of the crossing kernels. Equivalently one can use the
+positive Wilson transfer on invariant functions. We only
+need gauge-invariant observables. Complex conjugation is
+included in the reflected pairing.
+
+For side $S$ in lattice units, let $P_S$ be the spatial-cube
+transfer divided by its largest eigenvalue, on the physical
+space. Write $x_S(t)=\Tr P_S^t-1$. At fixed $a,b$ suppose
+that for a sequence of even $S\to\infty$
+\begin{equation}\label{heat}
+                     x_S(S/2)\longrightarrow0 .
+\end{equation}
+For example the rectangular theorem gives this on dyadic
+sides starting at an even $L$ if $x_L(u)\le .02$ at some
+even $u\le L/2$. One can start at $2L$ if necessary.
+Take a subsequential local limit of the periodic $S^4$
+laws, meaning convergence on all continuous cylinder
+functions. Such limits exist by compactness. Limits here
+are taken at fixed cutoff before $a$ varies.
+
+\begin{lemma}[The skew torus]\label{skew}
+The limit has the local expectations of the corresponding
+periodic spatial vacuum limit. It is translation invariant
+and invariant under signed axis permutations. It is reflection
+positive across every coordinate site and bond plane and
+every lattice plane
+\[
+                x_i\pm x_j=ka,\qquad i\ne j,\quad k\in\mathbb Z .
+\]
+\end{lemma}
+\begin{proof}
+We give the one-vacuum version of the shifted-torus argument
+used in the project notes \emph{Noisy planes I} and
+\emph{From a finite band to pure local Wilson laws and their
+OS gaps}, Section 5. Put $S=2n$ and first take lattice units.
+In any two selected coordinates $(t,x)$ use periods
+\[
+           (n,n),\ (n,-n)
+          \qquad\text{and spectator periods }2n .
+\]
+The period lattice is also generated by $(n,n),(0,2n)$.
+Thus along $t$ this torus has transfer $P_{2n}$, time $n$
+and closing by the spatial half-period translation $U$.
+The latter is unitary, commutes with the transfer and fixes
+its unique positive vacuum by positivity improvement.
+
+For a bounded local insertion in a slab of fixed width $q$,
+its normalized transfer $W$ has $\|W\|\le\|F\|_\infty$.
+Indeed its kernel is absolutely dominated by
+$\|F\|_\infty P_{2n}^q$ by pointwise integration. Place the
+closing outside that slab. The partition trace differs from
+one by at most $x_{2n}(n)$, and, writing $P=P_{2n}$, $Q=1-|\Om\rangle\langle\Om|$,
+\begin{align}
+ |\Tr(W P^{n-q}U)-\vev{W}|
+ &=|\Tr((W P^{n/2-q})(P^{n/2}UQ))|\nonumber\\
+ &\le\sqrt{\Tr(WP^{n-2q}W^*)}\sqrt{x_{2n}(n)}
+ \nonumber\\
+ &\le \|F\|_\infty\sqrt{(1+x_{2n}(n))x_{2n}(n)} .
+                                                        \label{insert}
+\end{align}
+The first bound is Hilbert--Schmidt Cauchy--Schwarz, the
+second uses pointwise domination of the kernels before
+integration. Take $2q<n$. In particular no shorter-time
+trace estimate is required. The same computation for the
+ordinary torus with time $2n$ and $U=1$ has at most this
+error. Taking ratios proves agreement with the vacuum.
+
+On the skew torus the reflection interchanging $t$ and $x$
+has two fixed layers $t-x=0,n\bmod 2n$, fixed pointwise
+modulo the periods. Given the common links in those layers,
+the two open halves have matching reflected variables. The
+only plaquettes cut across a layer have opposite corners on
+it. Their two length-two paths with the same endpoints
+supply exactly the kernel $w(U_+U_-^{-1})$. Split into sums
+of squares, using absolute convergence on the compact group.
+Reflection positivity follows. The square torus itself has
+a tangential translation at the second diagonal cut and
+this argument there would be invalid. Taking the same local
+limit, then translating and reflecting axes, gives all the
+claimed planes.
+
+\end{proof}
+
+\section{A regularity bound from finitely many mirrors}
+
+Let a translation-invariant lattice law have the reflections
+of Lemma~\ref{skew}. Tests below can be restricted to
+continuous gauge-invariant cylinder functions. Write
+$\tau_z$ for translation of a test by $z$. For fixed local
+tests $A,B$ supported in Euclidean balls of radii
+$\rho_A,\rho_B$ around the origin, use
+\[
+     C_a(z)=\E(\overline A\,\tau_z B),\qquad
+     K=\|A\|_{L^2}\|B\|_{L^2}.
+\]
+One may subtract means first. Links are included with
+both endpoints in their support. Let $d$ be a signed axis
+or a sum of two distinct signed axes. Put
+$\Delta_d C_a(z)= C_a(z+ad)-C_a(z)$.
+
+\begin{prop}[Pure differences]\label{deriv}
+If $m\ge0$ is integral and
+\begin{equation}\label{margin}
+        d\cdot z\ge |d|(\rho_A+\rho_B)+2a+m a|d|^2 ,
+\end{equation}
+then for each integer $p\ge1$,
+\begin{equation}\label{pure}
+   |\Delta_d^p C_a(z)|\le K \max_{0\le q\le1}q^m(1-q)^p
+                    \le K\left(\frac{p}{m+p}\right)^p .
+\end{equation}
+\end{prop}
+\begin{proof}
+Let $\theta$ reflect the plane $d\cdot x=0$.
+On tests in the open positive half form the seminorm
+$\|F\|_+^2=\E(\overline{\theta F}\,F)$.
+Translation $T=\tau_{ad}$ is symmetric for this form since
+$\theta T=T^{-1}\theta$. It is positive because $T\theta$
+is the reflection in $d\cdot x=a|d|^2/2$. For a diagonal this
+is a site plane and for an axis a bond plane. In fact
+$(T\theta)TF=\theta F$. The inequalities
+\[
+   \|TF\|_+^2\le\|F\|_+\,\|T^2F\|_+,\qquad
+   \|T^jF\|_+\le\|F\|_{L^2}
+\]
+show first that $T$ respects null classes and then by iteration
+that it is a contraction after completion.
+
+Translate the two supports together until $A$ lies strictly
+in the negative half while $B$ at $z-ma d$ lies strictly
+in the positive one. This is possible by \eqref{margin}
+since integer lattice shifts change the scalar product with
+$d$ by arbitrary multiples of $a$. Reflect the first test
+and use the second in this initial positive position. The
+difference is the matrix element of $T^m(T-1)^p$ between
+their two vectors. Their norm product is at most $K$.
+The spectral theorem proves the result.
+\end{proof}
+
+\begin{theorem}[A point test suffices in a Wilson window]\label{nonzero}
+Let $a\downarrow0$ through fixed-cutoff limits as in
+Lemma~\ref{skew}, and suppose $K$ is uniformly bounded.
+On compact subsets of
+\begin{equation}\label{region}
+             |z|>2\sqrt 2\,(\rho_A+\rho_B)
+\end{equation}
+the lattice covariances are uniformly locally Lipschitz,
+with the same assertion on neighborhoods of axial points
+$z=r e_0$ for $r>\sqrt2(\rho_A+\rho_B)$. If
+$\rho_A=\rho_B=\rho>0$, a lower bound
+$\liminf C_a(z_a)>0$ at $z_a\to8\rho e_0$ for real tests
+therefore gives a strictly positive lower bound for a
+smeared pair with separated balls. For a single real
+reflection-even test the pair may be chosen as a reflected
+square.
+\end{theorem}
+\begin{proof}
+At a point of \eqref{region} take $e$ a signed coordinate
+unit vector maximizing $z\cdot e\ge |z|/2$. For each of
+the other three axes choose the sign of $e_j$ so that
+$z\cdot e_j\ge0$. Use the basis
+\[
+                   e,\quad e+e_j\quad (j\ne\text{axis of }e).
+\]
+The four margins $d\cdot z-|d|(\rho_A+\rho_B)$ have a
+strictly positive minimum $s$, also at the stated axial
+points. In a fixed small neighborhood this minimum stays
+above $s/2$. For small $a$ one can use
+$m=\lfloor s/(8a)\rfloor$ in \eqref{pure}. Each coordinate
+step uses at most two such differences, possibly backwards.
+A smaller box and telescoping along lattice coordinate paths
+give a Lipschitz constant $C K/s$. Cover a compact set by
+finitely many such boxes.
+
+For a lower bound $\eta>0$ at the given lattice displacements
+take nonnegative smooth bumps of integral one supported near
+$-4\rho e_0$ and $4\rho e_0$. Make their supports so small
+that every difference between them has covariance at least
+$\eta/2$ for all sufficiently small $a$. Use lattice sums
+with factors $a^4$. If $A=B$ is reflection even, take
+reflected bumps. This proves the result.
+\end{proof}
+
+In particular if there is a distributional limit in this
+region it is represented by the locally uniform limit on
+lattice points. This follows by interpolation, local
+compactness and uniqueness. On compact subsets with a
+common choice of basis and uniform margin, the limit is
+also real analytic. Indeed the pure differences after
+division by $a^p$ give distributional bounds
+$K(Cp/s)^p$ for pure derivatives in that basis, by testing
+against lattice differences of a smooth function. To see
+that these bounds suffice, take a smaller box and a smooth
+cutoff equal to one there, supported in the first box,
+whose pure derivatives up to order $p$ have bounds
+$(C p)^j$ at order $j$, with the box size in $C$. Such a
+cutoff is obtained from the indicator of an intermediate
+box convolved with $p$ smooth probability kernels of radius
+$c/p$, putting one derivative on each of $j$ distinct
+kernels. The pure derivatives of the product at order $p$
+have $L^2$ norm at most $C_0(C_1p)^p$ by Leibniz. Plancherel
+and $|\xi|^{2p}\le4^p\sum_i|\xi_i|^{2p}$ in basis coordinates
+give all mixed derivatives, with the same type of bound.
+Applying $H^3\hookrightarrow L^\infty$ in four dimensions
+locally with three extra derivatives proves factorial bounds
+and hence analyticity.
+
+\paragraph{Propagation of an axial witness.}
+For $A=B$ real centered and even under the time reflection
+about its center, choose $l=\lfloor\rho/a\rfloor+1$. Then
+\[
+          C_a((2l+j)a e_0)=\int_{[0,1]} q^j\dd\nu_a(q),
+           \qquad \nu_a([0,1])\le K ,
+\]
+by the axial construction above. If the value at $j_0>0$
+is at least $\eta>0$, then
+\begin{equation}\label{jensen}
+      C_a((2l+j)a e_0)
+        \ge K(\eta/K)^{\max(1,j/j_0)}\qquad(j\ge0).
+\end{equation}
+For $j\ge j_0$ add unused mass at zero to make total mass
+$K$ and apply Jensen. For $j<j_0$ use monotonicity. Thus a
+witness at an axial separation tending to $8\rho$ yields
+one at any fixed larger separation, without a uniform upper
+bound on the energies. The first step is always to obtain a
+nonvanishing witness at a genuine positive physical distance
+from contact.
+
+\subsection{What fails without the extra reflections}
+
+Here is the counterexample of the project audit of bounded
+fields, with an explicit test of the missing symmetry.
+On each line parallel to each coordinate take a separate
+stationary fair sign chain with one-step correlation
+$q=\exp(-ma)$, $m>0$. Take all chains independent and let
+$A$ be the average of the four signs at a site. The law of
+this observable is hypercubic. In the time transfer the
+temporal chains have the two eigenvalues $1,q$ and all
+spatial chains are refreshed. Products on finite sets are
+dense, so the gap in physical units is $m$. Axis reflections
+are positive. But
+\[
+ C_a(z)=\tfrac1{16}\sum_j
+       {\bf1}_{z\in a\mathbb Z e_j}e^{-m|z|},\qquad
+ a^4\sum_z C_a(z)=\tfrac{a^4}{4}\frac{1+q}{1-q}.
+\]
+The first formula gives a positive axial limit and the
+second gives zero for every naturally smeared pair. For
+reflection in $x_0+x_1=0$ choose the two positive-side
+points $(a,0)$ and $(2a,-a)$ in this plane of coordinates.
+Their reflected $2$-by-$2$ matrix has diagonal zero. Its
+off-diagonal entry is $q^2/16$, since the first reflected
+point is $(0,-a)$. Hence it has a strictly negative
+eigenvalue. A periodic heat hypothesis used to produce the
+extra Wilson mirrors cannot simply be replaced by a
+one-direction spectral gap in a general model.
+
+
+\section{Shifted positivity and a sharp radius bound}
+
+We now pass to a continuum scalar two-point kernel. In this
+part there is no lattice assumption. Write $x=(t,\vec x)$
+and $\theta(t,\vec x)=(-t,\vec x)$.
+
+\begin{theorem}[A bound outside the two balls]\label{shift}
+Let $C$ be an essentially bounded, rotation-invariant function
+on $\R^4$. Suppose
+\begin{equation}\label{rp}
+   \int\overline{f(x)}\,C(y-\theta x)f(y)\dd x\dd y\ge0
+    \quad\text{for all }f\in C_c^\infty(\{t>\rho\})
+\end{equation}
+where $\rho\ge0$. On $r=|x|>2\rho$ it has a continuous
+representative $c(r)$ of the form
+\begin{equation}\label{kl}
+ c(r)=c_\infty+
+ \int_{[0,\infty)}\int_{\sqrt s}^\infty
+       e^{-rE}\sqrt{E^2-s}\dd E\,\sigma(\dd s),
+ \qquad c_\infty\ge0,\quad\sigma\ge0 .
+\end{equation}
+An overall constant is absorbed in $\sigma$. Put
+$g(r)=c(r)-c_\infty$. For $r\ge r_0>2\rho$,
+\begin{align}
+ 0\le g(r)&\le (r_0/r)^2 g(r_0)
+          \le (r_0/r)^2\|C\|_\infty ,                     \label{sharp}\\
+ g(r)&\le (r_0/r)^{3/2} e^{-m(r-r_0)}g(r_0)
+       \quad\text{if }\supp\sigma\subset[m^2,\infty),\
+               m\ge0 .                                  \label{mass}
+\end{align}
+In particular one can let $r_0\downarrow2\rho$ in the
+last bound in \eqref{sharp}. The power two is optimal.
+\end{theorem}
+
+We include a proof of the exterior spectral representation.
+It makes no assertion about analytic continuation through
+$r=2\rho$ or tempered growth of the untilted measure. It
+also avoids assuming a full family of Schwinger functions.
+
+\begin{proof}
+First suppose $C$ is continuous. Approximation of point
+masses gives a positive kernel on $(\rho,\infty)\times\R^3$
+with value $C(t+s,\vec y-\vec x)$. In the resulting Hilbert
+space denote the kernel vectors by $v(t,\vec x)$. Spatial
+translations are commuting unitaries. Forward time shifts
+are symmetric and positive by the half-step factorization,
+and are contractions by the iterated Cauchy--Schwarz
+argument used for Proposition~\ref{deriv}, since each finite
+linear combination has uniformly bounded translated norms.
+Continuity gives strong continuity on the kernel span and
+hence throughout. Thus the time shifts are $e^{-tH}$ with
+$H\ge0$, commuting with spatial translations. The joint
+spectral measure of $v(t_0,\vec0)$ gives
+\[
+ C(t,\vec x)=\int e^{-(t-2t_0)E+\ii\vec x\cdot p}
+                              \dd\nu_{t_0}(E,p)
+                      \quad(t\ge2t_0>2\rho).
+\]
+The measures for different $t_0$ differ exactly by the
+semigroup weights. Thus $\dd\nu=e^{2t_0E}\dd\nu_{t_0}$ is a
+single locally finite measure, supported in $E\ge0$, and
+\begin{equation}\label{lap}
+ C(t,\vec x)=\int e^{-tE+\ii\vec x\cdot p}\dd\nu(E,p),\qquad
+ \int e^{-tE}\dd\nu\le\|C\|_\infty\quad(t>2\rho).
+\end{equation}
+
+Rotations imply
+$(x_j\partial_t-t\partial_{x_j})C=0$ on this open region,
+in the sense of distributions. Put
+$B_j=p_j\partial_E+E\partial_{p_j}$.
+On the exponential in \eqref{lap}, the first differential
+operator acts as $\ii B_j$. Consequently
+\begin{equation}\label{boost}
+             \int B_j f\dd\nu=0\qquad(f\in C_c^\infty(\R^4)).
+\end{equation}
+For detail, test first in $\vec x$ against a Schwartz
+function. The identity is holomorphic in $t$ for
+$\re t>2\rho$ by the exponential moment and rapid decay
+of the spatial Fourier transform. Take $t=t_1+\ii y$
+and test in $y$ as well. Fourier inversion yields zero
+against $B_j(e^{-t_1E}f)$ for any Schwartz $f$, first
+for products and then by density and continuity in Schwartz
+seminorms. Replace $f$ by $e^{t_1E}$ times a compactly
+supported test. This proves \eqref{boost} even without a
+prior spatial moment assumption. The same proof works for
+matrix entries of a finite-dimensional covariant kernel,
+with an additional constant linear action on the entries.
+
+For a rapidity $v$ let $\Lambda_j(v)$ be the flow of $B_j$.
+Apply \eqref{boost} to $f\circ\Lambda_j(v)$ and differentiate
+in $v$. This gives invariance under boosts. By spatial
+rotations and $E\ge0$, the support lies in $E\ge|p|$, since
+a spacelike point could be moved to negative energy. Separate
+the atom at zero. In $E>0$ change coordinates to
+$s=E^2-|p|^2,p$. Then $B_j=E\partial_{p_j}$ at fixed $s$.
+Thus the pushforward of $E\dd\nu$ is a product of a positive
+measure in $s$ and Lebesgue measure in $p$. Indeed all its
+distributional $p$ derivatives vanish for $s>0$, so testing
+in $s$ gives constant multiples of Lebesgue measure. At
+$s=0$ the same argument applies on the connected punctured
+$\R^3$, by restricting the invariant measure to the light
+cone before changing coordinates. This accounts for all
+points except the origin. At $\vec x=0$ radial integration
+in $p$ gives \eqref{kl}, using
+$|p|^2\dd |p|/E=\sqrt{E^2-s}\dd E$. Rotational invariance
+now gives the asserted representative.
+
+For bounded measurable $C$ convolve in both arguments
+with a real nonnegative radial smooth mollifier of mass one
+and radius $\epsilon$. This preserves the bound and gives
+\eqref{rp} with $\rho+\epsilon$. The measures just found
+are locally bounded uniformly for small $\epsilon$, by
+\eqref{lap}. Take a vaguely convergent subsequence on the
+closed future cone. For any $t>2\rho$ use an intermediate
+$t'\in(2\rho,t)$ and the bound at $t'$ to control the tails
+at $t$ uniformly, since $|p|\le E$. This gives locally
+uniform convergence of the transforms in $t,\vec x$ for
+$t>2\rho$. They agree with the distributional limit.
+Invariance passes on compactly supported tests, so the
+preceding decomposition applies. Radial symmetry gives
+the assertion outside the whole ball.
+
+For \eqref{sharp} substitute $v=rE$ in each inner integral.
+After multiplication by $r^2$ the remaining integrand
+$e^{-v}\sqrt{(v^2-r^2s)_+}$ decreases. For \eqref{mass}
+put $v=r(E-\sqrt s)$. Multiplication by
+$r^{3/2} e^{r\sqrt s}$ leaves
+$e^{-v}\sqrt{2v\sqrt s+v^2/r}$. Both comparisons survive
+positive integration. Finally $c(r)\to c_\infty$ by
+dominated convergence at any strictly smaller admissible
+radius. Sharpness is verified below.
+\end{proof}
+
+\begin{corollary}[Bounded point fields]\label{nogo}
+For $\rho=0$ the kernel is constant almost everywhere and
+is zero if it clusters to zero. For the centered covariance
+of a Euclidean random distribution the latter conclusion
+forces every test to vanish in $L^2$. More generally if
+$\rho\to0$ and the covariances of bounded ball observables
+cluster to zero separately at each radius, their separated
+covariances obey
+\begin{equation}\label{zbound}
+      0\le c_\rho(r)\le 4\|C_\rho\|_\infty\,\rho^2/r^2
+                         \quad(r>2\rho).
+\end{equation}
+For any fixed smooth probe $h$ compactly supported at
+strictly positive times, the square root $Z_\rho$ of its
+reflected form is at most $C_h\rho$ for uniformly bounded
+kernels.
+\end{corollary}
+\begin{proof}
+Take the endpoint in \eqref{sharp}. The zero-variance
+statement follows by integration against tests, and the
+last bound by using the positive distance of $\supp h$
+from the reflection plane.
+\end{proof}
+
+\paragraph{Sharpness even for bounded random variables.}
+Take the four-dimensional massless scalar Gaussian field
+with covariance $G(x)=1/(4\pi^2|x|^2)$. Reflection positivity
+follows by spatial Fourier transformation with kernel
+$e^{-|p|(t+s)}/(2|p|)$, then Gaussian exponentiation.
+Smooth by a nonnegative radial bump of mass one in the
+ball of radius $\rho$ (a fixed profile by dilation).
+The one-point variance is $v/\rho^2$ for $0<v<\infty$.
+For disjoint balls the covariance is exactly $G(x-y)$
+by the harmonic mean value property twice. Take the sign
+of the smoothed field. Joint reflection positivity on
+whole balls follows by approximation of bounded functions
+in the Gaussian $L^2$ space. Its covariance for $r>2\rho$
+is
+\[
+          \frac2\pi\arcsin\!\left(
+             \frac{\rho^2}{4\pi^2 v r^2}\right),
+\]
+by the angle between two linear functionals of an isotropic
+two-dimensional Gaussian. This has the asserted order at
+$r/\rho\to\infty$. A bounded non-Gaussian observable can
+therefore come from a free theory.
+
+
+\subsection{A tensor variant without a scaling-dimension hypothesis}
+
+\begin{prop}\label{tensor}
+Let $C$ be a translation-invariant two-point matrix with
+bounded entries, transforming under rotations by a fixed
+finite-dimensional continuous linear action on its entries.
+Assume the unshifted reflected form is positive on vector
+tests, with the reflected kernel given by a fixed invertible
+linear transformation of $C(y-\theta x)$ on entries. Then
+$C$ is constant almost everywhere.
+\end{prop}
+\begin{proof}
+As above mollify first. Use a vector index on the kernel
+vectors, obtaining a positive matrix measure for the reflected
+matrix and a vector of complex measures for $C$ by a fixed
+change of entries. For $t>2\epsilon$ each total variation
+weighted by $e^{-tE}$ is uniformly bounded, by the diagonal
+bounds and positivity. The change in the rotational
+differential identity is a fixed matrix multiplying the
+entries, since the rotation representation differentiates
+in finite dimensions. Thus the same Fourier argument gives,
+in vector notation, $\nu(B_j f)=A_j\nu(f)$ with a constant
+matrix $A_j$. Integration along the flow gives
+$\nu(f\circ\Lambda_j(v))=\exp(v A_j)\nu(f)$. In particular
+the union of the supports is invariant. As it is in $E\ge0$
+and is also spatially rotation invariant, it lies in the
+future cone. Pass to a subsequence as before. Since the
+tilted total variations are bounded by a common constant
+at every $t>0$, monotone convergence as $t\downarrow0$
+makes each limiting measure finite.
+
+The pushforwards under any one boost of any one entry
+now lie in the finite-dimensional linear span of the entries.
+Their total variations have the same norm, so this orbit
+has compact closure in variation norm. It is uniformly tight,
+as is seen by taking a finite net of finite measures.
+But on $E+p_j\ne0$ a boost with $v\to+\infty$ sends that
+linear coordinate to $e^v(E+p_j)$. Total variation commutes
+with pushforward by a bijection. Any nonzero mass of the
+variation on this set would contradict tightness. Likewise
+$v\to-\infty$ excludes $E-p_j\ne0$. All entries are
+concentrated at zero. Formula \eqref{lap} applied entrywise
+after the fixed change gives a constant for $t>0$. To get
+the same constant everywhere off zero, use rotations with
+overlapping open positive half-spaces. Their transformed
+constants must agree there, and these half-spaces cover
+$\R^4\setminus\{0\}$. A bounded kernel has no contact
+distribution supported at zero.
+\end{proof}
+
+\section{Implications for the physical test}
+
+At fixed $\rho$, a Wilson observable supported in a ball
+and equivariant under reflection gives \eqref{rp} after
+passage to any joint distributional limit. This follows by
+lattice positivity with the support margin of each compact
+test, even for words with different radii. A bound
+$|C_a|\le K$ passes to the limit by duality with $L^1$.
+An assertion of rotational invariance requires further
+input. In particular the Lipschitz bound and analyticity
+in Section~2 do not imply it. Applying
+$\sum_i\partial_i^4$ to a free Euclidean scalar and then
+smearing in a radial ball gives a simple check. The modified
+field respects the indicated mirrors, but its separated
+covariance need not be radial. For the massless kernel the
+leading angular multiplier in momentum space is
+$(\sum_i p_i^4)^2/|p|^2$. Its nonradial part cannot be a
+contact polynomial, as can also be seen at the complex
+null vector $(1,\ii,0,0)$. Radial smoothing leaves the
+exterior harmonic covariance and its derivatives unchanged.
+
+\begin{corollary}[An observable restriction on posterior gain]
+Suppose that along a sequence satisfying the hypotheses of
+the rate test in \texttt{channel.tex} except for its lower
+bound on gain, a bounded centered real scalar supported
+in a ball of fixed physical radius $\rho>0$ is even about
+its time center. Assume a strictly positive uniform lower
+bound for its axial two-point function at displacements
+tending to $8\rho e_0$ in the thermodynamic cube limits.
+Then the total information gain of the disjoint rows satisfies
+\[
+               G_b\le C h_b u+O(b)
+          \quad\text{when } h_b u=o(b^{7/4}).
+\]
+Here $h_b=a$ and $u$ is the lattice clock in that test.
+Moreover, along any subsequence passing the full heat
+trigger, the ball witness survives smearing in a joint
+distributional limit.
+\end{corollary}
+\begin{proof}
+Outside the trigger $x_L(u)>.02$ gives the needed heat
+lower bound directly. Inside, Lemma~\ref{skew} and
+Theorem~\ref{nonzero} give a reflected positive-time
+vector with norm bounded away from zero at a fixed
+translation margin. More explicitly choose a bump with
+center at $4\rho e_0$, supported within $\rho/4$ of that
+point. The test can be translated back by a lattice-rounded
+$\rho$ with its whole ball still positive. Its norm there
+is bounded by the uniform field bound times the discrete
+$L^1$ norm of the bump. Thus a nonvanishing centered
+matrix element across a fixed physical interval has bounded
+external norms. The converse of \texttt{window.tex} gives
+$x_L(u)\ge c\exp(-C h_b u)$, hence the claimed upper bound
+by the information estimate. Here the limit in space is
+taken on the same dyadic cube subsequence. For the numerical
+upper bound alone the primitive axial matrix element already
+suffices by \eqref{jensen}. Smearing gives the additional
+continuum conclusion.
+\end{proof}
+
+At a fixed physical radius these are conditional tools for
+testing non-collapse. If $\rho$ then shrinks, a nonzero
+point-local limit will require a diverging normalization or
+an abandonment of one of the hypotheses in
+Corollary~\ref{nogo}. The shifted reflection condition does
+not give the unshifted one for the same fixed observables.
+No positive Wilson witness or rotation estimate has been
+assumed as a consequence of the finite heat test itself.
+
+\section{Independent checks and scope}
+
+The program \texttt{diagcheck.py} uses a two-dimensional
+Ising transfer to test the sewing geometry independently
+of the Wilson kernel. For the skew tori $n=2,3$ it sums
+all $256$ and $262144$ configurations, respectively. The
+direct partition sums agree with the shifted axial traces.
+It forms the entire reflected matrix of indicator functions
+of the open half. Its least eigenvalues are zero to
+roundoff. For comparison, on the ordinary square of side
+four at coupling $.33$ the matrix has an eigenvalue
+$-0.00099308798\ldots$ after normalization. A reflection
+fixing the second cut only up to translation is a real
+issue even for ferromagnetic interactions.
+
+Other checks include the insertion inequality for real
+kernels with a commuting half-turn and general dominated
+insertions, high differences for positive contractions,
+all $2400$ nonzero integer displacements in $[-3,3]^4$,
+and the independent-chain counterexample. Numerical energy
+integration in \eqref{kl} is compared with
+$\sqrt s\,K_1(r\sqrt s)/r$ for positive $s$ and with
+$r^{-2}$ at zero. The program tests both radial inequalities
+and the sharpness example, using the uniform four-ball whose
+self-energy for $|x|^{-2}$ is $4/3$ at unit radius.
+
+The five lemmas in \texttt{MirrorBound.lean} check the
+first-difference factor, the passage to a spatial step,
+finite smearing, the scaled spectral integrand and the
+zero-radius conclusion from boundedness and monotonicity.
+The measure arguments are paper proofs. In particular no
+single numerical test certifies the dynamical Wilson inputs.
+
+\end{document}
