@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.HuhProjectionAreaPentagon.Statement
-import Mathlib.Data.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

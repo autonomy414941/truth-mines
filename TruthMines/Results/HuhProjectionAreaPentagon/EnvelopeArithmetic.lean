@@ -57,7 +57,7 @@ theorem envelopePsi_le_linear (a m : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1 / 2)
 /-- The scalar bound on the mixed term, in the orientation in which the first integral
 is at least the second. Reflection interchanges the two integrals in the geometric proof. -/
 theorem envelope_mixed_bound {I J m M : ℝ}
-    (hI : 0 ≤ I) (hJ : 0 ≤ J) (hIJ : J ≤ I) (hm : 0 ≤ m) (hm' : m < 1)
+    (hI : 0 ≤ I) (hJ : 0 ≤ J) (hIJ : J ≤ I) (hm' : m < 1)
     (hM : 0 ≤ M) (hMm : M ≤ m) (hMJ : M ≤ 2 * J) :
     M * envelopePsi I m ≤ (3 / 10 : ℝ) * (I + J) := by
   let u := I + J

@@ -32,17 +32,19 @@ theorem concave_chord_le {f : ℝ → ℝ} (hf : ConcaveOn ℝ (Icc (0 : ℝ) 1)
   have hw1 : 0 ≤ (x - a) / (b - a) := div_nonneg (sub_nonneg.mpr hax) hd.le
   have hsum : (b - x) / (b - a) + (x - a) / (b - a) = 1 := by
     field_simp [ne_of_gt hd]
-    <;> ring
+    ring
   have hcomb : (b - x) / (b - a) * a + (x - a) / (b - a) * b = x := by
     field_simp [ne_of_gt hd]
-    <;> ring
+    ring
   simpa only [smul_eq_mul, hcomb] using hf.2 ha' hb' hw0 hw1 hsum
 
 private theorem integral_affine (a b A B : ℝ) :
     (∫ x in a..b, A + B * x) = (b - a) * A + B * ((b ^ 2 - a ^ 2) / 2) := by
-  rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable a b)
-    ((continuous_const.mul continuous_id).intervalIntegrable a b),
-    intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_id]
+  have hA : IntervalIntegrable (fun _ : ℝ => A) volume a b := continuous_const.intervalIntegrable a b
+  have hB : IntervalIntegrable (fun x : ℝ => B * x) volume a b :=
+    (show Continuous (fun x : ℝ => B * x) by fun_prop).intervalIntegrable a b
+  rw [intervalIntegral.integral_add hA hB, intervalIntegral.integral_const,
+    intervalIntegral.integral_const_mul, integral_id]
   simp [smul_eq_mul]
 
 /-- Concavity bounds the true integral from below by the area of its chord trapezoid. -/
@@ -56,13 +58,14 @@ theorem chord_trapezoid_le_integral {f : ℝ → ℝ}
   let slope := (f b - f a) / (b - a)
   let g : ℝ → ℝ := fun x => f a - slope * a + slope * x
   have hg : Continuous g := by fun_prop
-  have hfi := (hc.mono (Icc_subset_Icc ha hb)).intervalIntegrable_of_Icc hab
+  have hfi : IntervalIntegrable f volume a b :=
+    (hc.mono (Icc_subset_Icc ha hb)).intervalIntegrable_of_Icc hab
   have hm := intervalIntegral.integral_mono_on hab (hg.intervalIntegrable a b) hfi
     (fun x hx => by
       have heq : g x = (b - x) / (b - a) * f a + (x - a) / (b - a) * f b := by
         dsimp [g, slope]
         field_simp [hd]
-        <;> ring
+        ring
       rw [heq]
       exact concave_chord_le hf ha hb hx.1 hx.2 hab')
   have hgi : (∫ x in a..b, g x) = (b - a) * ((f a + f b) / 2) := by
@@ -70,7 +73,7 @@ theorem chord_trapezoid_le_integral {f : ℝ → ℝ}
     rw [integral_affine]
     dsimp [slope]
     field_simp [hd]
-    <;> ring
+    ring
   rw [hgi] at hm
   exact hm
 
@@ -82,8 +85,10 @@ theorem height_le_twice_mass {f : ℝ → ℝ}
     f t ≤ 2 * unitMass f := by
   have h1 := chord_trapezoid_le_integral hf hc (a := 0) (b := t) le_rfl ht.2 ht.1
   have h2 := chord_trapezoid_le_integral hf hc (a := t) (b := 1) ht.1 le_rfl ht.2
-  have hI1 := (hc.mono (Icc_subset_Icc le_rfl ht.2)).intervalIntegrable_of_Icc ht.1
-  have hI2 := (hc.mono (Icc_subset_Icc ht.1 le_rfl)).intervalIntegrable_of_Icc ht.2
+  have hI1 : IntervalIntegrable f volume 0 t :=
+    (hc.mono (Icc_subset_Icc le_rfl ht.2)).intervalIntegrable_of_Icc ht.1
+  have hI2 : IntervalIntegrable f volume t 1 :=
+    (hc.mono (Icc_subset_Icc ht.1 le_rfl)).intervalIntegrable_of_Icc ht.2
   have ha := intervalIntegral.integral_add_adjacent_intervals hI1 hI2
   have h0 := hp 0 ⟨le_rfl, zero_le_one⟩
   have hft := hp 1 ⟨zero_le_one, le_rfl⟩
@@ -112,6 +117,7 @@ theorem reflect_continuous {f : ℝ → ℝ} (hc : ContinuousOn f (Icc (0 : ℝ)
     ContinuousOn (fun x => f (1 - x)) (Icc (0 : ℝ) 1) := by
   apply hc.comp (continuous_const.sub continuous_id).continuousOn
   intro x hx
+  change 0 ≤ 1 - x ∧ 1 - x ≤ 1
   exact ⟨by linarith [hx.2], by linarith [hx.1]⟩
 
 /-- The pointwise cap for a nonnegative backward-decaying envelope. -/
@@ -154,6 +160,7 @@ theorem envelopeCap_integral {I m : ℝ} (hI : 0 ≤ I) (hm : m ∈ Icc (0 : ℝ
         rw [uIcc_of_le hmk] at hx
         exact min_eq_left (by dsimp [k] at hx; linarith [hx.2])]
       simp [intervalIntegral.integral_const, smul_eq_mul]
+      ring
     have hright : (∫ x in k..1, envelopeCap I x) = (1 - k) ^ 2 / 2 := by
       rw [show (∫ x in k..1, envelopeCap I x) = ∫ x in k..1, 1 + (-1 : ℝ) * x by
         apply intervalIntegral.integral_congr
@@ -169,6 +176,6 @@ theorem envelopeCap_integral {I m : ℝ} (hI : 0 ≤ I) (hm : m ∈ Icc (0 : ℝ
       ((envelopeCap_continuous I).intervalIntegrable k 1), hleft, hright]
     dsimp [k]
     field_simp [hd]
-    <;> ring
+    ring
 
 end TruthMines.Results.HuhProjectionAreaPentagon
