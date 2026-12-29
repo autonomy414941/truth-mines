@@ -1,0 +1,893 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Uniform Polynomial Multiplicity of Local Betti Growth over Every Noetherian Local Ring},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lcode}[1]{{\small\texttt{#1}}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\newcommand{\cx}{\operatorname{cx}}
+\newcommand{\curv}{\operatorname{curv}}
+\newcommand{\codepth}{\operatorname{codepth}}
+\newcommand{\pd}{\operatorname{pd}}
+\newcommand{\ellR}{\ell_R}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\id}{\mathrm{id}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Uniform Polynomial Multiplicity of Local Betti Growth\\over Every Noetherian Local Ring}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed (submitted by Toru Tanaka as sponsor/contributor under CC~BY~4.0).
+The complete Lean~4 formalization of Theorem~\ref{thm:main} lives in the Truth Mines repository under {\small\texttt{TruthMines/\allowbreak Results/\allowbreak LocalBettiGrowth/}} and {\small\texttt{TruthMines/\allowbreak Core/\allowbreak RingTheory/\allowbreak LocalHomological/}} at pinned commit \lean{ca4d1165653b1aa2870d8ffee6fd6334eb3cab47} on toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 38 transitive repository modules (5{,}502 lines) compiled across 2{,}959 Lake build jobs with zero errors and zero {\small\texttt{sorry}} placeholders, and audited with sole axiom dependencies {\small\texttt{[propext, Classical.choice, Quot.sound]}}. See Section~\ref{sec:formalization} for exact module correspondence, verification counts, and the specification and verification trust boundary.}}
+
+\begin{abstract}
+Let $(R,\fm,k)$ be a commutative Noetherian local ring. In \emph{Infinite Free Resolutions}~(1998, Problem~4.3.7), Avramov asked whether every finitely generated $R$-module with curvature~$1$ has finite complexity, i.e., whether intermediate (superpolynomial yet subexponential) Betti growth is impossible. We prove an unconditional affirmative answer together with a uniform quantitative extension to every exponential upper growth rate $r \ge 1$. For any finite generating tuple $\mathbf{x} = (x_1,\dots,x_e)$ of $\fm$, let $S = \sum_{j=0}^{e} \ellR(H_j(K(\mathbf{x})))$ be the total length of the exterior Koszul homology of $R$ and let $T = \sum_{a=1}^{e+1} \beta_a^R(k)$ be the sum of the first $e+1$ positive Betti numbers of the residue field. Setting $D = (e+1)ST$, we prove that for every finitely generated $R$-module $M$: (1) every native Betti length $\ellR(\Tor_n^R(k,M))$ is finite; and (2) for every real number $r \ge 1$, if $(\beta_n^R(M))_{n \ge 0}$ has exponential upper rate $r$ (meaning that for every $\gamma > 1$ there exists $C_\gamma \ge 0$ with $\beta_n^R(M) \le C_\gamma (r\gamma)^n$ for all $n \ge 0$), then there exists $C > 0$ such that $\beta_n^R(M) \le C (n+1)^D r^n$ for all $n \ge 0$. Taking $r = 1$ rules out intermediate superpolynomial subexponential Betti growth over every commutative Noetherian local ring and gives $\cx_R(M) \le D+1 < \infty$ whenever $\curv_R(M) \le 1$.
+
+In the nonterminated case, assuming the desired bound fails, our proof combines five self-contained ingredients without assuming Golod, complete-intersection, or consecutive-ratio hypotheses: (i) an exponentially discounted forward-shift envelope $B_n = \sum_{k=0}^{\infty} (2r)^{-k} \beta_{n+k}^R(M)$ whose exact recurrence $B_n = \beta_n^R(M) + (2r)^{-1} B_{n+1}$ yields the one-sided ratio bound $B_{n+1} \le 2r B_n$ automatically; (ii) a two-sided geometric-window ultralimit $\Lambda$ rescaled via that recurrence so that $\Lambda(\beta^R(M)) = 1$, $\Lambda(f(\cdot+1)) = r\Lambda(f)$, and $\Lambda$ annihilates every controlled profile bounded by $C(n+1)^D r^n$; (iii) an axiomatic length-theory averaging functor $F \mapsto \cA F$ acting on connective complexes of finite $R$-modules starting from Koszul homology length $F^{(0)}_i(W) = \ellR(H_i(K(\mathbf{x}) \otimes_R W))$; (iv) a one-sided recurrence $h_{a+1}(n+1) \le r h_{a+1}(n) + h_a(n+1)$ obtained by applying the minimal-cover mapping cone in the averaged index, avoiding any interchange of infinite means and forcing high-degree vanishing $F^{(D+2)}_i(R) = 0$ for all $i > e$; and (v) an elementary binomial comparison between upper filtration bounds on $F^{(D+2)}_i(R)$ and exact zero-differential convolutions on $F^{(D+2)}_i(k)$, producing the contradiction $D+2 \le (e+1)ST = D$. The main theorem is fully machine-checked in Lean~4 against Mathlib.
+
+\medskip\noindent\textit{2020 Mathematics Subject Classification.} 13D02, 13D07, 13D05, 13H99.
+\end{abstract}
+
+\section{Introduction and Main Result}\label{sec:intro}
+
+Let $(R,\fm,k)$ be a commutative Noetherian local ring with maximal ideal $\fm$ and residue field $k = R/\fm$, and let $M$ be a finitely generated $R$-module. The \emph{Betti numbers} of $M$ are
+\[
+  \beta_n^R(M) = \ellR\bigl(\Tor_n^R(k, M)\bigr) = \dim_k \Tor_n^R(k, M) \qquad (n \in \NN),
+\]
+counting the ranks of the free modules in a minimal free resolution of $M$. Following Avramov's framework~\cite{Avramov1989,Avramov1996,Avramov1998} (adapting Alperin--Evens complexity to local rings alongside curvature), one organizes their asymptotic growth via two fundamental numerical invariants: the \emph{complexity}
+\[
+  \cx_R(M) = \inf\bigl\{d \in \NN : \exists\, C > 0,\ \forall\, n \in \NN,\ \beta_n^R(M) \le C(n+1)^{d-1}\bigr\} \in \NN \cup \{\infty\}
+\]
+(with $\inf \varnothing = \infty$; note that $d = 0$ requires $\beta_n^R(M) \le C(n+1)^{-1}$, which by integrality of $\beta_n^R(M) \in \NN$ is equivalent to eventual vanishing, i.e., $\pd_R(M) < \infty$, while $\cx_R(M) \le d$ for $d \ge 1$ means $\beta_n^R(M) = O(n^{d-1})$), and the \emph{curvature}
+\[
+  \curv_R(M) = \limsup_{n \ge 1} \beta_n^R(M)^{1/n} \in [0, \infty)
+\]
+(taking $n \ge 1$ in all root-growth expressions, with $0^{1/n} = 0$).
+Over a local complete intersection, every finitely generated $R$-module satisfies $\cx_R(M) \le \codepth(R) < \infty$, whereas over non-complete-intersection rings Betti sequences typically grow exponentially~\cite[\S 8.1]{Avramov1998}. In \emph{Infinite Free Resolutions}~\cite[Section~4.3, p.~41]{Avramov1998}, Avramov posed a trio of central open problems governing Betti growth over an arbitrary commutative Noetherian local ring:
+\begin{itemize}
+  \item \textbf{Problem~4.3.4:} If $\cx_R(M) < \infty$, must $\cx_R(M) \le \codepth(R)$?
+  \item \textbf{Problem~4.3.7:} Does $\curv_R(M) = 1$ imply $\cx_R(M) < \infty$? Equivalently, is intermediate (superpolynomial yet subexponential) Betti growth impossible?
+  \item \textbf{Problem~4.3.8:} Does $\curv_R(M)$ take only finitely many values as $M$ ranges over all finitely generated $R$-modules?
+\end{itemize}
+For a finitely generated $R$-module, $\curv_R(M) < 1$ forces $\beta_n^R(M) \to 0$ and hence eventual vanishing by integrality ($\pd_R(M) < \infty$ and $\cx_R(M) = 0$), so the implication $\curv_R(M) \le 1 \implies \cx_R(M) < \infty$ is equivalent to Problem~4.3.7.
+
+The present paper resolves Problem~4.3.7 affirmatively over every commutative Noetherian local ring, and more generally establishes a ring-uniform upper bound on the polynomial multiplicity multiplying \emph{any} exponential upper growth rate $r \ge 1$.
+
+\subsection{Main theorem and specialization to Problem~4.3.7}
+
+To formulate the uniform growth bound cleanly across all exponential scales $r \ge 1$, we use the following notion of exponential upper rate.
+
+\begin{definition}[Exponential upper rate]\label{def:exp-rate}
+For a positive real number $r > 0$, a sequence $\beta : \NN \to \NN$ has \emph{exponential upper rate} $r$ if for every real number $\gamma > 1$ there exists $C \ge 0$ such that
+\[
+  \beta(n) \le C\,(r\gamma)^n \qquad \text{for all } n \in \NN.
+\]
+\end{definition}
+
+For every $r > 0$, a sequence $\beta$ of nonnegative integers has exponential upper rate $r$ if and only if $\limsup_{n \ge 1} \beta(n)^{1/n} \le r$. Indeed, if $\limsup_{n \ge 1} \beta(n)^{1/n} \le r$, then for any $\gamma > 1$ there exists $N \ge 1$ such that $\beta(n)^{1/n} \le r\gamma$ (hence $\beta(n) \le (r\gamma)^n$) for all $n \ge N$; setting $C := \max\bigl(\{1\} \cup \{\beta(n)/(r\gamma)^n : 0 \le n < N\}\bigr)$ gives $\beta(n) \le C(r\gamma)^n$ for all $n \in \NN$. Conversely, if $\beta$ has exponential upper rate $r$, then for any $\gamma > 1$ choosing $C \ge 0$ with $\beta(n) \le C(r\gamma)^n$ and replacing $C$ by $C_1 := \max(1, C)$ gives $\beta(n)^{1/n} \le C_1^{1/n} r\gamma$ for every $n \ge 1$; taking $\limsup_{n \ge 1}$ gives $\limsup_{n \ge 1} \beta(n)^{1/n} \le r\gamma$, and letting $\gamma \downarrow 1$ yields $\limsup_{n \ge 1} \beta(n)^{1/n} \le r$. In particular, at $r = 1$, having exponential upper rate $1$ is equivalent to $\curv_R(M) \le 1$ (subexponential Betti growth).
+
+\begin{theorem}[Main Theorem: Uniform Polynomial Multiplicity]\label{thm:main}
+Let $(R,\fm,k)$ be a commutative Noetherian local ring. Choose any finite generating tuple $\mathbf{x} = (x_1,\dots,x_e)$ of $\fm$ ($e \in \NN$), let $K(\mathbf{x})$ denote the exterior Koszul complex on $\mathbf{x}$, and set the ring-only nonnegative integers
+\begin{equation}\label{eq:ring-constants}
+  S := \sum_{j=0}^{e} \ellR\bigl(H_j(K(\mathbf{x}))\bigr),
+  \qquad
+  T := \sum_{a=1}^{e+1} \beta_a^R(k),
+  \qquad
+  D := (e+1)\,S\,T.
+\end{equation}
+Then $S$ and $T$ are finite, and for every finitely generated $R$-module $M$:
+\begin{enumerate}
+  \item \emph{Finiteness of native Betti lengths.} For every $n \in \NN$, the length $\ellR(\Tor_n^R(k, M)) \in \NN \cup \{\infty\}$ is finite (and equals the $n$-th rank of a minimal free resolution of $M$).
+  \item \emph{Uniform polynomial multiplicity at every rate $r \ge 1$.} For every real number $r \ge 1$, if $(\beta_n^R(M))_{n \ge 0}$ has exponential upper rate $r$ in the sense of Definition~\ref{def:exp-rate}, then there exists a real constant $C > 0$ such that
+  \begin{equation}\label{eq:main-bound}
+    \beta_n^R(M) \le C\,(n+1)^D\,r^n \qquad \text{for all } n \in \NN.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Affirmative resolution of Avramov's Problem~4.3.7]\label{cor:437}
+Over every commutative Noetherian local ring $(R,\fm,k)$, no finitely generated $R$-module has superpolynomial subexponential Betti growth. More precisely, with $D = (e+1)ST$ as in~\eqref{eq:ring-constants}, every finitely generated $R$-module $M$ satisfying $\curv_R(M) \le 1$ obeys $\beta_n^R(M) \le C(n+1)^D$ for some $C > 0$ and all $n \in \NN$, hence $\cx_R(M) \le D + 1 < \infty$.
+\end{corollary}
+
+\begin{proof}
+By the equivalence established immediately after Definition~\ref{def:exp-rate}, $\curv_R(M) \le 1$ implies that $(\beta_n^R(M))_{n \ge 0}$ has exponential upper rate $r = 1$. Applying Theorem~\ref{thm:main}(2) at $r = 1$ produces $C > 0$ with $\beta_n^R(M) \le C(n+1)^D$ for all $n \in \NN$, which gives $\cx_R(M) \le D + 1 < \infty$.
+\end{proof}
+
+\subsection{Scope, attribution, and relation to prior and contemporary work}
+
+Several clarifications place Theorem~\ref{thm:main} accurately within the commutative algebra literature:
+
+\begin{remark}[Attribution, priority, and contemporary preprints]\label{rem:prior-art}
+The positive length-averaging, iteration, and binomial-comparison approach to Betti and Bass asymptotics over general Noetherian local rings was introduced by Lyle~\cite[\S 3, Lemmas~3.1--3.2]{Lyle2026}, who proved that $\lim_{n\to\infty} \beta_n^R(M)^{1/n} = \curv_R(M)$ and $\beta_n^R(M) \ge a\,\curv_R(M)^n$ for every finitely generated module of infinite projective dimension, and announced forthcoming resolutions of Avramov's Problems~4.3.4, 4.3.7, and~4.3.8. \emph{We explicitly do not claim priority over Lyle's announced forthcoming work.} Building on Lyle's length-averaging, iteration, and binomial-comparison paradigm~\cite[\S 3]{Lyle2026}, we give a self-contained, fully machine-checked Lean~4 proof of Theorem~\ref{thm:main} (covering Problem~4.3.7 and its uniform exponential-rate extension~\eqref{eq:main-bound}) that streamlines the analytical and homological machinery in two respects:
+\begin{itemize}
+  \item \emph{No consecutive-ratio input required.} Kimura~\cite[Theorem~2.2]{Kimura2026} established uniform positive lower and finite upper bounds on consecutive Betti ratios $\beta_{n+1}^R(M)/\beta_n^R(M)$ for modules of infinite projective dimension in sufficiently high degrees (with degree thresholds depending only on $R$). By replacing $b_n = \beta_n^R(M)$ with the discounted forward-shift envelope $B_n = \sum_{k=0}^{\infty} (2r)^{-k} b_{n+k}$ (Lemma~\ref{lem:envelope}), we obtain the one-sided ratio inequality $B_{n+1} \le 2r B_n$ directly from $B_n = b_n + (2r)^{-1} B_{n+1}$, bypassing consecutive-ratio theorems completely.
+  \item \emph{No interchange of infinite means.} The error recurrence $h_{a+1}(n+1) \le r h_{a+1}(n) + h_a(n+1)$ (Proposition~\ref{prop:recurrence}) is deduced directly by applying the minimal-cover mapping cone in the \emph{averaged} syzygy index $j$ while holding the test syzygy index $n$ fixed, avoiding any Fubini or double-limit interchange between successive ultralimits.
+  \item \emph{Relation to Avramov Problems~4.3.4 and~4.3.8.} The other two problems in Avramov's trio are treated separately in companion Truth Mines preprints~\cite{HexagonCodepth2026} (Problem~4.3.4, proving $\cx_R(M) \le \codepth(R)$ whenever $\cx_R(M) < \infty$) and~\cite{HexagonCurvature2026} (Problem~4.3.8, proving finiteness of the curvature spectrum). Contextually, combining Corollary~\ref{cor:437} with~\cite{HexagonCodepth2026} improves the complexity bound at $r=1$ from $D+1$ to $\codepth(R)$, while at general exponential rates $r > 1$ the uniform polynomial exponent $D = (e+1)ST$ in Theorem~\ref{thm:main} remains valid without any hypothesis on $\codepth(R)$ or curvature separation. The present Lean~4 verification establishes Theorem~\ref{thm:main} standalone without importing either companion result.
+\end{itemize}
+\end{remark}
+
+\begin{remark}[Boundary cases and the hypothesis $r \ge 1$]\label{rem:edge-cases}
+\begin{enumerate}
+  \item If $R$ is a field ($\fm = 0$), taking the empty generating tuple ($e = 0$) gives $K(\varnothing) = R[0]$, $S = 1$, and $T = \beta_1^R(k) = 0$, hence $D = 0$; indeed every finite $R$-module is free and has $\beta_n^R(M) = 0$ for all $n \ge 1$. Even if a non-minimal generating tuple of $\fm$ is chosen, $T = 0$ still forces $D = 0$. More generally, over a regular local ring of dimension $d$ with a minimal generating set of size $e = d$, we have $S = \ellR(k) = 1$, $\beta_a^R(k) = \binom{d}{a}$ for $1 \le a \le d$, and $\beta_{d+1}^R(k) = 0$, so $T = \sum_{a=1}^{d+1} \beta_a^R(k) = \sum_{a=1}^{d} \binom{d}{a} = 2^d - 1$, although every module already has $\pd_R(M) \le d$.
+  \item In the nonterminated case of Section~\ref{sec:obstruction}, the hypothesis $r \ge 1$ enters the final comparison in two places (to bound $F^{(0)}_i(R)/r^i \le S$ and to compare $r^{e-j} \le r^{e+1}$ for $0 \le j \le e$), and it also yields $r^n \ge 1$ directly in the terminated case. If $0 < r < 1$ is an exponential upper rate in the sense of Definition~\ref{def:exp-rate}, choosing $\gamma \in (1, r^{-1})$ gives $\beta_n^R(M) \le C(r\gamma)^n \to 0$, forcing $\beta_n^R(M) = 0$ for all sufficiently large $n$ by integrality; thus $M$ already has finite projective dimension. (Similarly, an upper bound of the form $\beta_n^R(M) \le C \cdot 0^n$ forces $\beta_n^R(M) = 0$ for all $n \ge 1$.)
+\end{enumerate}
+\end{remark}
+
+\subsection{Overview of the proof}
+
+The proof proceeds by contradiction when $\beta_n^R(M) > 0$ for all $n$ (the terminated case $\beta_N^R(M) = 0$ being immediate from tail vanishing in Lemma~\ref{lem:min-res}).
+
+In Section~\ref{sec:minimal}, we construct recursive minimal free covers, iterated syzygies $\Omega^n M$, and minimal free resolutions $P(X)$ whose differentials vanish modulo $\fm$, establishing finiteness of $\ellR(\Tor_n^R(k,M))$ and the homotopy equivalence between $P(X)$ and the mapping cone of $P(\Omega^1 X) \to R^{\beta_0(X)}[0]$ (Proposition~\ref{prop:cover-cone}).
+
+In Section~\ref{sec:length}, we isolate the nine axioms of a \emph{length theory} $F_i(W) \in \RR_{\ge 0}$ on connective complexes of finite $R$-modules (Definition~\ref{def:length-theory}), derive quasi-isomorphism invariance, the brutal-truncation filtration bound, zero-differential additivity, and the minimal-cover cone inequalities (Proposition~\ref{prop:length-derived}), and verify that exterior Koszul homology length $F^{(0)}_i(W) = \ellR(H_i(K(\mathbf{x}) \otimes_R W))$ forms a length theory satisfying $F^{(0)}_i(M[0]) = 0$ for $i > e$, $F^{(0)}_i(R[0]) \le S$, and $F^{(0)}_0(k[0]) = 1$ (Theorem~\ref{thm:koszul-base}).
+
+In Section~\ref{sec:mean}, assuming for contradiction that $v_n := \beta_n^R(M)/r^n$ is not bounded by any constant multiple of $(n+1)^D$, we construct the discounted forward-shift envelope $B_n = \sum_{k=0}^{\infty} (2r)^{-k} \beta_{n+k}^R(M)$ (Lemma~\ref{lem:envelope}) and a sequence of two-sided geometric windows centered along peaks of $v_n / (n+1)^D$ (Lemma~\ref{lem:windows}). Passing to an ultralimit and rescaling by~$2$ via $B_n = \beta_n^R(M) + (2r)^{-1} B_{n+1}$ yields a positive linear functional $\Lambda$ on $B$-controlled sequences with $\Lambda(\beta^R(M)) = 1$, exact shift eigenvalue $\Lambda(f(\cdot+1)) = r\Lambda(f)$, and $\Lambda(f) = 0$ for every controlled sequence satisfying $|f(n)| \le C(n+1)^D r^n$ (Theorem~\ref{thm:betti-mean}).
+
+In Section~\ref{sec:iteration}, we show that averaging against syzygy resolutions, $(\cA F)_i(W) := \Lambda(n \mapsto F_i(P(\Omega^n M) \otimes_R W))$, preserves every length-theory axiom (Proposition~\ref{prop:averaging}). Iterating $F^{(a+1)} = \cA F^{(a)}$ from $F^{(0)}$, we track the high-degree vanishing predicate $V_a : (\forall i > e,\ F^{(a)}_i(R) = 0)$ and the syzygy error profile $h_a(n) := F^{(a)}_{e+1}(P(\Omega^n M))$. Applying the minimal-cover cone in the averaged index gives $h_{a+1}(n+1) \le r h_{a+1}(n) + h_a(n+1)$ (Proposition~\ref{prop:recurrence}), whence induction from $h_0 \equiv 0$ raises the polynomial degree of $h_a$ by at most~$1$ per stage and forces $V_{D+2}$ (Lemma~\ref{lem:finite-stage}).
+
+Finally, in Section~\ref{sec:obstruction}, we normalize $U(a,i) = F^{(a)}_i(R)/r^i$ and $V(a,i) = F^{(a)}_i(k)/r^i$. Upper filtration bounds yield $U(a,i) \le S\binom{i+a}{a}$, while zero differentials in $P(\Omega^n M) \otimes_R k$ yield the exact convolution $V(a+1,i) = \sum_{j=0}^{i} V(a,j)$ and hence $V(a+1,i) \ge \binom{i+a}{a}$. At stage $p = D+2$, the vanishing $F^{(p)}_{e+1}(R) = 0$ kills the $m=0$ term in the filtration of $P(k) \otimes_R R \simeq k$ at degree $e+1$, forcing $\binom{e+p}{e+1} \le ST\binom{e+p}{e}$ and hence $D+2 = p \le (e+1)ST = D$, a contradiction. Section~\ref{sec:formalization} records the Lean~4 architecture and verification audit.
+
+\section{Native Betti Numbers, Minimal Resolutions, and the Cover Cone}\label{sec:minimal}
+
+Throughout the paper, $(R,\fm,k)$ denotes a commutative Noetherian local ring with residue field $k = R/\fm$. We work in the abelian monoidal category $\mathrm{Mod}_R$ of $R$-modules with tensor product $\otimes_R$.
+
+\subsection{Minimal free covers, syzygies, and native Betti lengths}
+
+Let $X$ be a finitely generated $R$-module. Then $k \otimes_R X \cong X/\fm X$ is a finite-dimensional $k$-vector space of dimension $\mu_R(X) := \dim_k(k \otimes_R X) \in \NN$. Lifting a $k$-basis of $k \otimes_R X$ to elements of $X$ produces an $R$-linear map $\pi_X : R^{\mu_R(X)} \to X$ that is surjective by Nakayama's lemma and induces an isomorphism $k \otimes_R \pi_X : k \otimes_R R^{\mu_R(X)} \xrightarrow{\sim} k \otimes_R X$. Define the first \emph{minimal syzygy} $\Omega^1 X := \ker(\pi_X)$, which is again finitely generated because $R$ is Noetherian. Iterating this construction yields:
+\begin{itemize}
+  \item finitely generated syzygy modules $\Omega^0 X := X$ and $\Omega^{n+1} X := \Omega^1(\Omega^n X)$ for $n \in \NN$;
+  \item nonnegative integer ranks $b_n(X) := \mu_R(\Omega^n X)$ with short exact sequences
+  \begin{equation}\label{eq:cover-ses}
+    0 \longrightarrow \Omega^{n+1} X \xrightarrow{\,\iota_n\,} R^{b_n(X)} \xrightarrow{\,\pi_n\,} \Omega^n X \longrightarrow 0;
+  \end{equation}
+  \item the \emph{minimal free resolution} $P(X)$ with $P_n(X) = R^{b_n(X)}$ and differentials $d_{n+1} = \iota_n \circ \pi_{n+1} : P_{n+1}(X) \to P_n(X)$, augmented by $\varepsilon_X = \pi_0 : P_0(X) \to X$.
+\end{itemize}
+By construction, $b_n(\Omega^m X) = b_{m+n}(X)$ for all $m, n \in \NN$.
+
+\begin{lemma}[Minimal resolutions and native Betti lengths]\label{lem:min-res}
+Let $X$ be a finitely generated $R$-module with minimal free resolution $P(X)$ and ranks $b_n(X) = \mu_R(\Omega^n X)$.
+\begin{enumerate}
+  \item For every $n \ge 0$, the induced map $\id_k \otimes_R d_{n+1} : k \otimes_R P_{n+1}(X) \to k \otimes_R P_n(X)$ is zero.
+  \item For every $n \in \NN$, the native Betti length $\ellR(\Tor_n^R(k, X))$ is finite and satisfies
+  \[
+    \ellR\bigl(\Tor_n^R(k, X)\bigr) = b_n(X) = \beta_n^R(X).
+  \]
+  \item If $b_N(X) = 0$ for some $N \in \NN$, then $b_n(X) = 0$ for all $n \ge N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $\pi_n$ induces an isomorphism $k \otimes_R R^{b_n(X)} \xrightarrow{\sim} k \otimes_R \Omega^n X$ and $k \otimes_R -$ is right exact, applying $k \otimes_R -$ to~\eqref{eq:cover-ses} forces $\id_k \otimes_R \iota_n = 0$. Hence $\id_k \otimes_R d_{n+1} = (\id_k \otimes_R \iota_n) \circ (\id_k \otimes_R \pi_{n+1}) = 0$.
+
+(2) Since $P(X) \to X$ is a projective resolution of $X$ in $\mathrm{Mod}_R$, the derived functor $\Tor_n^R(k, X)$ is computed as $H_n(k \otimes_R P(X))$. By~(1), all differentials of $k \otimes_R P(X)$ vanish, so $\Tor_n^R(k, X) \cong k \otimes_R R^{b_n(X)} \cong k^{b_n(X)}$. Because $k = R/\fm$ is a simple $R$-module of $R$-length~$1$, additivity of length gives $\ellR(\Tor_n^R(k, X)) = b_n(X) < \infty$.
+
+(3) If $b_N(X) = 0$, then $R^{b_N(X)} = 0$, so the surjection $\pi_N : 0 \to \Omega^N X$ forces $\Omega^N X = 0$ and the injection $\iota_N : \Omega^{N+1} X \hookrightarrow 0$ forces $\Omega^{N+1} X = 0$. Induction yields $\Omega^n X = 0$ and hence $b_n(X) = 0$ for all $n \ge N$.
+\end{proof}
+
+\subsection{Connective finite complexes and the minimal-cover mapping cone}
+
+To align homological complexes with cohomological shifts and total tensor products, we adopt the following standard cochain convention (matching the formalization in Section~\ref{sec:formalization}).
+
+\begin{definition}[Connective finite complexes and shifts]\label{def:finite-complex}
+A \emph{connective finite complex} over $R$ is a cochain complex $(K^\bullet, d^\bullet)$ of $R$-modules indexed by $\ZZ$ such that:
+\begin{itemize}
+  \item $K^j$ is a finitely generated $R$-module for every $j \in \ZZ$; and
+  \item $K^j = 0$ for every $j > 0$.
+\end{itemize}
+We write $\mathcal{C}_{\mathrm{fin}}(R)$ for the category of connective finite complexes and chain maps. For $i \in \ZZ$, the \emph{$i$-th homological degree} of $K \in \mathcal{C}_{\mathrm{fin}}(R)$ sits in cochain degree $-i$, and we write $H_i(K) := H^{-i}(K^\bullet)$. For a finitely generated $R$-module $M$, $M[0] \in \mathcal{C}_{\mathrm{fin}}(R)$ denotes the point complex concentrated in degree $0$. For $a \in \NN$, the \emph{homological shift} $K[a] \in \mathcal{C}_{\mathrm{fin}}(R)$ has $(K[a])^j = K^{j+a}$ (with shifted differential $(-1)^a d$), so that $H_i(K[a]) \cong H_{i-a}(K)$ and $K[a]$ remains connective because $j > 0 \implies j+a > 0$.
+\end{definition}
+
+For $K, L \in \mathcal{C}_{\mathrm{fin}}(R)$, the total tensor product $K \otimes_R L$ has degree-$m$ term $\bigoplus_{p+q=m} K^p \otimes_R L^q$. Because both $K$ and $L$ vanish in positive cochain degrees, each direct sum has only finitely many nonzero summands (at most $|m|+1$ when $m \le 0$, and none when $m > 0$), so $K \otimes_R L \in \mathcal{C}_{\mathrm{fin}}(R)$ again. For $K \in \mathcal{C}_{\mathrm{fin}}(R)$ and $n \in \NN$, we write $\sigma_{\ge -n} K \in \mathcal{C}_{\mathrm{fin}}(R)$ for the \emph{brutal truncation} retaining cochain degrees $-n, \dots, 0$ (and setting degrees $< -n$ to $0$). Each cut sits in a degreewise-split short exact sequence of complexes
+\begin{equation}\label{eq:brutal-cut}
+  0 \longrightarrow \sigma_{\ge -n} K \longrightarrow \sigma_{\ge -(n+1)} K \longrightarrow K^{-(n+1)}[n+1] \longrightarrow 0,
+\end{equation}
+and the natural inclusion $\sigma_{\ge -n} K \to K$ is an isomorphism in all cochain degrees $\ge -n$.
+
+\begin{lemma}[Acyclicity preservation by connective finite free complexes]\label{lem:tensor-acyclic}
+Let $P \in \mathcal{C}_{\mathrm{fin}}(R)$ be degreewise finitely generated free, and let $W \in \mathcal{C}_{\mathrm{fin}}(R)$ be acyclic ($H^m(W) = 0$ for all $m \in \ZZ$). Then $P \otimes_R W$ is acyclic.
+\end{lemma}
+
+\begin{proof}
+First we show by induction on $n \in \NN$ that $(\sigma_{\ge -n} P) \otimes_R W$ is acyclic. For $n = 0$, $\sigma_{\ge 0} P \cong R^{p_0}[0]$, so $(\sigma_{\ge 0} P) \otimes_R W \cong W^{\oplus p_0}$ is acyclic. For $n \to n+1$, tensoring~\eqref{eq:brutal-cut} on the right with $W$ preserves degreewise splittings and produces a short exact sequence of complexes
+\[
+  0 \longrightarrow (\sigma_{\ge -n} P) \otimes_R W \longrightarrow (\sigma_{\ge -(n+1)} P) \otimes_R W \longrightarrow \bigl(P^{-(n+1)}[n+1]\bigr) \otimes_R W \longrightarrow 0.
+\]
+Here $(P^{-(n+1)}[n+1]) \otimes_R W \cong (W^{\oplus p_{n+1}})[n+1]$ is acyclic, and $(\sigma_{\ge -n} P) \otimes_R W$ is acyclic by the induction hypothesis; the long exact cohomology sequence therefore forces $(\sigma_{\ge -(n+1)} P) \otimes_R W$ to be acyclic.
+
+Now fix any $m \in \ZZ$, and set $n := \max(0, 1 - m) \in \NN$. Because $P$ and $W$ are connective, the induced map $(\sigma_{\ge -n} P) \otimes_R W \to P \otimes_R W$ is an isomorphism in every cochain degree $j \ge -n$. Since $-n \le m - 1$, it is an isomorphism in degrees $m - 1$, $m$, and $m + 1$, hence induces an isomorphism $H^m\bigl((\sigma_{\ge -n} P) \otimes_R W\bigr) \xrightarrow{\sim} H^m(P \otimes_R W)$. Because the left-hand side vanishes, $H^m(P \otimes_R W) = 0$.
+\end{proof}
+
+We embed any minimal free resolution $P(X)$ into $\mathcal{C}_{\mathrm{fin}}(R)$ by placing $P_n(X) = R^{b_n(X)}$ in cochain degree $-n$, with quasi-isomorphic augmentation $\varepsilon_X : P(X) \xrightarrow{\sim} X[0]$.
+
+\begin{proposition}[Minimal-cover mapping cone equivalence]\label{prop:cover-cone}
+Let $X$ be a finitely generated $R$-module, with minimal cover short exact sequence $0 \to \Omega^1 X \xrightarrow{\iota} R^{b_0(X)} \xrightarrow{\pi} X \to 0$. Let $\varphi_X : P(\Omega^1 X) \to R^{b_0(X)}[0]$ be the composite chain map
+\[
+  \varphi_X := \iota[0] \circ \varepsilon_{\Omega^1 X} : P(\Omega^1 X) \xrightarrow{\,\varepsilon_{\Omega^1 X}\,} (\Omega^1 X)[0] \xrightarrow{\,\iota[0]\,} R^{b_0(X)}[0],
+\]
+and let $C(\varphi_X) \in \mathcal{C}_{\mathrm{fin}}(R)$ denote the mapping cone of $\varphi_X$, sitting in the degreewise-split short exact sequence of complexes
+\begin{equation}\label{eq:cover-cone-ses}
+  0 \longrightarrow R^{b_0(X)}[0] \longrightarrow C(\varphi_X) \longrightarrow P(\Omega^1 X)[1] \longrightarrow 0.
+\end{equation}
+Then $C(\varphi_X)$ is chain homotopy equivalent to $P(X)$ in $\mathcal{C}_{\mathrm{fin}}(R)$. Consequently, for \emph{every} $W \in \mathcal{C}_{\mathrm{fin}}(R)$ (without any flatness or projectivity hypothesis on $W$), the induced map $C(\varphi_X) \otimes_R W \to P(X) \otimes_R W$ is a chain homotopy equivalence, and in particular a quasi-isomorphism.
+\end{proposition}
+
+\begin{proof}
+Because $\varepsilon_{\Omega^1 X}$ and $\iota[0]$ are chain maps, their composite $\varphi_X$ is a chain map in $\mathcal{C}_{\mathrm{fin}}(R)$. By functoriality of the mapping cone applied to the commutative square $\varphi_X \circ \id_{P(\Omega^1 X)} = \iota[0] \circ \varepsilon_{\Omega^1 X}$, we obtain a chain map $C(\varphi_X) \to C(\iota[0])$ fitting into a morphism of short exact sequences from~\eqref{eq:cover-cone-ses} to $0 \to R^{b_0(X)}[0] \to C(\iota[0]) \to (\Omega^1 X)[1] \to 0$. Since $\id_{R^{b_0(X)}[0]}$ and $\varepsilon_{\Omega^1 X}$ are quasi-isomorphisms, the five lemma on the long exact homology sequences shows that $C(\varphi_X) \to C(\iota[0])$ is a quasi-isomorphism.
+
+Next, the cone $C(\iota[0])$ is the two-term complex $0 \to \Omega^1 X \xrightarrow{\iota} R^{b_0(X)} \to 0$ concentrated in cochain degrees $-1$ and $0$. Since $\pi \circ \iota = 0$, the map $\pi : R^{b_0(X)} \to X$ in degree $0$ (and $0$ in all other degrees) defines a chain map $C(\iota[0]) \to X[0]$, which is a quasi-isomorphism because $0 \to \Omega^1 X \xrightarrow{\iota} R^{b_0(X)} \xrightarrow{\pi} X \to 0$ is exact. Composing yields a quasi-isomorphism $\alpha_X : C(\varphi_X) \xrightarrow{\sim} X[0]$.
+
+In each cochain degree $j$, $C(\varphi_X)^j = R^{b_0(X)}[0]^j \oplus P(\Omega^1 X)^{j+1}$ is finitely generated free and vanishes for $j > 0$. Thus both $C(\varphi_X)$ and $P(X)$ are bounded-above (cochain degrees $\le 0$) complexes of projective $R$-modules, hence $K$-projective. Therefore, the isomorphism $\varepsilon_X^{-1} \circ \alpha_X$ in the derived category $D(\mathrm{Mod}_R)$ lifts to a quasi-isomorphism $C(\varphi_X) \to P(X)$ in $\mathcal{C}_{\mathrm{fin}}(R)$ which is automatically a chain homotopy equivalence (equivalently, by the comparison theorem for projective resolutions of $X$). Because $- \otimes_R W$ is an additive functor preserving chain homotopies, $C(\varphi_X) \otimes_R W \simeq P(X) \otimes_R W$ is a chain homotopy equivalence (and hence a quasi-isomorphism) for every $W \in \mathcal{C}_{\mathrm{fin}}(R)$.
+\end{proof}
+
+\section{Axiomatic Length Theories and Koszul Homology}\label{sec:length}
+
+To iterate positive averaging cleanly without rebuilding homological algebra at each stage, we encapsulate the exact formal properties of homology length in an axiomatic interface.
+
+\begin{definition}[Length theory]\label{def:length-theory}
+A \emph{length theory} on $R$ is a function $F : \ZZ \times \mathcal{C}_{\mathrm{fin}}(R) \to \RR$, written $(i, K) \mapsto F_i(K)$, satisfying the following nine axioms:
+\begin{enumerate}
+  \item \emph{Nonnegativity:} $F_i(K) \ge 0$ for all $i \in \ZZ$ and $K \in \mathcal{C}_{\mathrm{fin}}(R)$.
+  \item \emph{Negative vanishing:} $F_i(K) = 0$ for all $i < 0$ and $K \in \mathcal{C}_{\mathrm{fin}}(R)$.
+  \item \emph{Isomorphism invariance:} If $K \cong L$ in $\mathcal{C}_{\mathrm{fin}}(R)$, then $F_i(K) = F_i(L)$.
+  \item \emph{Shift:} $F_i(K[a]) = F_{i-a}(K)$ for all $i \in \ZZ$, $a \in \NN$, and $K \in \mathcal{C}_{\mathrm{fin}}(R)$.
+  \item \emph{Finite direct sums:} $F_i\bigl(\bigoplus_{j \in I} K_j\bigr) = \sum_{j \in I} F_i(K_j)$ for every finite index set $I$.
+  \item \emph{Local-isomorphism invariance:} If $f : K \to L$ is a chain map such that $f^j : K^j \to L^j$ is an isomorphism for all $j \ge -i-1$, then $F_i(K) = F_i(L)$.
+  \item \emph{Acyclicity vanishing:} If $H_j(K) = 0$ for all $j \in \ZZ$, then $F_i(K) = 0$ for all $i \in \ZZ$.
+  \item \emph{Degreewise-split triangle inequalities:} If $0 \to K \to L \to M \to 0$ is a sequence in $\mathcal{C}_{\mathrm{fin}}(R)$ that is split exact in every degree $j \in \ZZ$, then for every $i \in \ZZ$,
+  \[
+    F_i(L) \le F_i(K) + F_i(M), \qquad
+    F_i(K) \le F_{i+1}(M) + F_i(L), \qquad
+    F_i(M) \le F_i(L) + F_{i-1}(K).
+  \]
+  \item \emph{Chain-split additivity:} If $0 \to K \to L \to M \to 0$ splits as a short exact sequence of chain complexes in $\mathcal{C}_{\mathrm{fin}}(R)$, then $F_i(L) = F_i(K) + F_i(M)$ for all $i \in \ZZ$.
+\end{enumerate}
+\end{definition}
+
+All four homological tools required in Sections~\ref{sec:iteration}--\ref{sec:obstruction} follow purely formally from Definition~\ref{def:length-theory}.
+
+\begin{proposition}[Derived properties of a length theory]\label{prop:length-derived}
+Let $F$ be a length theory on $R$.
+\begin{enumerate}
+  \item \emph{Quasi-isomorphism invariance.} If $f : K \to L$ is a quasi-isomorphism in $\mathcal{C}_{\mathrm{fin}}(R)$, then $F_i(K) = F_i(L)$ for all $i \in \ZZ$.
+  \item \emph{Free-complex filtration bound.} Let $P \in \mathcal{C}_{\mathrm{fin}}(R)$ be degreewise finite free with $P^{-j} \cong R^{p_j}$ for $j \in \NN$. Then for every $W \in \mathcal{C}_{\mathrm{fin}}(R)$ and every $i \in \NN$,
+  \begin{equation}\label{eq:tensor-bound}
+    F_i(P \otimes_R W) \le \sum_{j=0}^{i} p_j\, F_{i-j}(W).
+  \end{equation}
+  \item \emph{Zero-differential additivity.} If $K \in \mathcal{C}_{\mathrm{fin}}(R)$ has $d_K = 0$, then for every $i \in \NN$,
+  \begin{equation}\label{eq:zero-diff}
+    F_i(K) = \sum_{j=0}^{i} F_{i-j}\bigl(K^{-j}[0]\bigr).
+  \end{equation}
+  \item \emph{Minimal-cover cone inequalities.} For every finitely generated $R$-module $X$, every $W \in \mathcal{C}_{\mathrm{fin}}(R)$, and every $i \in \ZZ$,
+  \begin{align}
+    F_i\bigl(P(X) \otimes_R W\bigr)
+      &\le b_0(X)\, F_i(W) + F_{i-1}\bigl(P(\Omega^1 X) \otimes_R W\bigr),
+      \label{eq:cover-upper} \\
+    F_{i-1}\bigl(P(\Omega^1 X) \otimes_R W\bigr)
+      &\le F_i\bigl(P(X) \otimes_R W\bigr) + b_0(X)\, F_{i-1}(W).
+      \label{eq:cover-lower}
+  \end{align}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The mapping cone $M = C(f)$ is acyclic because $f$ is a quasi-isomorphism, so $F_j(M) = 0$ for all $j$ by Axiom~(7). Applying Axiom~(8) to the degreewise-split cone sequence $0 \to L \to M \to K[1] \to 0$ at degrees $i$ and $i+1$, together with Axiom~(4) ($F_{i+1}(K[1]) = F_i(K)$), gives $F_i(L) \le F_{i+1}(K[1]) + F_i(M) = F_i(K)$ and $F_i(K) = F_{i+1}(K[1]) \le F_{i+1}(M) + F_i(L) = F_i(L)$.
+
+(2) For $n \in \NN$, let $\sigma_{\ge -n} P \in \mathcal{C}_{\mathrm{fin}}(R)$ be the brutal truncation retaining cochain degrees $-n, \dots, 0$. Each step sits in a degreewise-split short exact sequence
+\[
+  0 \longrightarrow \sigma_{\ge -n} P \longrightarrow \sigma_{\ge -(n+1)} P \longrightarrow P^{-(n+1)}[n+1] \longrightarrow 0.
+\]
+Tensoring on the right with $W$ preserves degreewise splittings. By Axioms~(3), (4), and~(5), $F_i\bigl(P^{-j}[j] \otimes_R W\bigr) = F_i\bigl((R^{p_j}[0] \otimes_R W)[j]\bigr) = p_j F_{i-j}(W)$. Induction on $n$ using the first inequality in Axiom~(8) yields
+\[
+  F_i\bigl((\sigma_{\ge -n} P) \otimes_R W\bigr) \le \sum_{j=0}^{n} p_j\, F_{i-j}(W).
+\]
+Set $n = i+1$. Because $P$ and $W$ are connective, the natural map $(\sigma_{\ge -(i+1)} P) \otimes_R W \to P \otimes_R W$ is an isomorphism in every cochain degree $m \ge -i-1$. By Axiom~(6), $F_i(P \otimes_R W) = F_i\bigl((\sigma_{\ge -(i+1)} P) \otimes_R W\bigr)$. Finally, the $j = i+1$ summand $p_{i+1} F_{-1}(W)$ vanishes by Axiom~(2), yielding~\eqref{eq:tensor-bound}.
+
+(3) When $d_K = 0$, every brutal-truncation sequence $0 \to \sigma_{\ge -n} K \to \sigma_{\ge -(n+1)} K \to K^{-(n+1)}[n+1] \to 0$ splits as a sequence of chain complexes. Repeating the induction of~(2) with Axiom~(9) in place of Axiom~(8) gives $F_i(\sigma_{\ge -n} K) = \sum_{j=0}^{n} F_{i-j}(K^{-j}[0])$. Setting $n = i+1$ and applying Axioms~(6) and~(2) yields~\eqref{eq:zero-diff}.
+
+(4) Tensoring~\eqref{eq:cover-cone-ses} on the right with $W$ preserves degreewise splittings and gives a degreewise-split short exact sequence
+\[
+  0 \longrightarrow R^{b_0(X)}[0] \otimes_R W \longrightarrow C(\varphi_X) \otimes_R W \longrightarrow \bigl(P(\Omega^1 X) \otimes_R W\bigr)[1] \longrightarrow 0.
+\]
+By Proposition~\ref{prop:cover-cone} and part~(1), $F_i(C(\varphi_X) \otimes_R W) = F_i(P(X) \otimes_R W)$. By Axioms~(3) and~(5), $F_j(R^{b_0(X)}[0] \otimes_R W) = b_0(X) F_j(W)$, and by Axiom~(4), $F_i((P(\Omega^1 X) \otimes_R W)[1]) = F_{i-1}(P(\Omega^1 X) \otimes_R W)$. The first and third inequalities of Axiom~(8) give~\eqref{eq:cover-upper} and~\eqref{eq:cover-lower} directly.
+\end{proof}
+
+\subsection{Exterior Koszul homology as the base length theory}
+
+Since $R$ is Noetherian, $\fm$ admits a finite generating tuple $\mathbf{x} = (x_1,\dots,x_e) \in R^e$ ($e \in \NN$). Let $\varphi : R^e \to R$ be the coordinate covector $\varphi(r_1,\dots,r_e) = \sum_{j=1}^{e} r_j x_j$, and let $K(\mathbf{x}) \in \mathcal{C}_{\mathrm{fin}}(R)$ be the exterior Koszul complex placed in cochain degrees $-e,\dots,0$:
+\[
+  K(\mathbf{x})^{-n} = \bigwedge_R^n R^e \quad (n \ge 0), \qquad K(\mathbf{x})^j = 0 \quad (j > 0),
+\]
+with differential $d : \bigwedge_R^{n+1} R^e \to \bigwedge_R^n R^e$ given by interior contraction against $\varphi$:
+\[
+  d(v_0 \wedge \dots \wedge v_n) = \sum_{s=0}^{n} (-1)^s \varphi(v_s)\, v_0 \wedge \dots \wedge \widehat{v_s} \wedge \dots \wedge v_n.
+\]
+Note that $K(\mathbf{x})^{-n} = 0$ for all $n > e$, and each term $\bigwedge_R^n R^e \cong R^{\binom{e}{n}}$ is finite free.
+
+\begin{theorem}[Koszul base length theory]\label{thm:koszul-base}
+For every $W \in \mathcal{C}_{\mathrm{fin}}(R)$ and every $i \in \ZZ$, the $R$-module $H_i(K(\mathbf{x}) \otimes_R W)$ is finitely generated over $R$ and annihilated by $\fm$, hence has finite $R$-length. Defining
+\[
+  F^{(0)}_i(W) := \ellR\bigl(H_i(K(\mathbf{x}) \otimes_R W)\bigr) \in \RR_{\ge 0}
+\]
+yields a length theory on $R$ in the sense of Definition~\ref{def:length-theory}, satisfying:
+\begin{enumerate}
+  \item \emph{Vanishing above $e$ on point complexes:} $F^{(0)}_i(M[0]) = 0$ for every finitely generated $R$-module $M$ and every $i > e$.
+  \item \emph{Uniform unit bound:} $F^{(0)}_i(R[0]) \le S := \sum_{j=0}^{e} \ellR(H_j(K(\mathbf{x})))$ for all $i \in \NN$.
+  \item \emph{Residue degree-zero normalization:} $F^{(0)}_0(k[0]) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each vector $v \in R^e$, exterior multiplication $s_v : z \mapsto v \wedge z$ defines a degree-$(+1)$ map (in homological grading) on $K(\mathbf{x})$ satisfying the standard contraction--wedge identity
+\[
+  d \circ s_v + s_v \circ d = \varphi(v)\,\id_{K(\mathbf{x})}.
+\]
+Taking $v = \varepsilon_j$ (the $j$-th standard basis vector of $R^e$) gives $\varphi(\varepsilon_j) = x_j$, so multiplication by $x_j$ is null-homotopic on $K(\mathbf{x})$. Tensoring this chain homotopy on the right with $\id_W$ shows that multiplication by $x_j$ is null-homotopic on $K(\mathbf{x}) \otimes_R W$, hence acts as $0$ on $H_i(K(\mathbf{x}) \otimes_R W)$ for every $i \in \ZZ$ and every $j = 1,\dots,e$. Since $\mathbf{x}$ generates $\fm$, $\fm$ annihilates $H_i(K(\mathbf{x}) \otimes_R W)$. On the other hand, $K(\mathbf{x}) \otimes_R W \in \mathcal{C}_{\mathrm{fin}}(R)$ has finitely generated terms and $R$ is Noetherian, so its homology $H_i(K(\mathbf{x}) \otimes_R W)$ is a finitely generated $R$-module killed by $\fm$, i.e., a finite-dimensional $k$-vector space; hence $\ellR(H_i(K(\mathbf{x}) \otimes_R W)) < \infty$.
+
+We verify the axioms of Definition~\ref{def:length-theory} for $F^{(0)}$:
+\begin{itemize}
+  \item Axioms~(1), (3), (4), (5) follow immediately from functoriality, shift compatibility, and finite direct-sum additivity of $K(\mathbf{x}) \otimes_R -$, homology, and $\ellR$.
+  \item Axiom~(2): for $i < 0$, $-i > 0$ and $(K(\mathbf{x}) \otimes_R W)^{-i} = 0$ by connectiveness, so $H_i(K(\mathbf{x}) \otimes_R W) = 0$.
+  \item Axiom~(6): if $f : K \to L$ is an isomorphism in all cochain degrees $\ge -i-1$, then since $K(\mathbf{x})$ is connective, $\id_{K(\mathbf{x})} \otimes_R f$ is an isomorphism in all cochain degrees $\ge -i-1$, hence in degrees $-i-1$, $-i$, and $-i+1$, inducing an isomorphism on $H^{-i} = H_i$.
+  \item Axiom~(7): $K(\mathbf{x}) \in \mathcal{C}_{\mathrm{fin}}(R)$ is degreewise finite free, so $K(\mathbf{x}) \otimes_R -$ preserves acyclicity by Lemma~\ref{lem:tensor-acyclic}.
+  \item Axiom~(8): tensoring a degreewise-split short exact sequence $0 \to K \to L \to M \to 0$ with $K(\mathbf{x})$ remains degreewise split, hence short exact in $\mathcal{C}_{\mathrm{fin}}(R)$. Its long exact homology sequence furnishes three exact three-term sequences $H_i(K') \to H_i(L') \to H_i(M')$, $H_{i+1}(M') \to H_i(K') \to H_i(L')$, and $H_i(L') \to H_i(M') \to H_{i-1}(K')$ (where $X' := K(\mathbf{x}) \otimes_R X$). For any exact sequence $A \xrightarrow{u} B \xrightarrow{v} C$ of finite-length $R$-modules, $\ellR(B) = \ellR(\ker v) + \ellR(\operatorname{im} v) = \ellR(\operatorname{im} u) + \ellR(\operatorname{im} v) \le \ellR(A) + \ellR(C)$, establishing all three inequalities.
+  \item Axiom~(9): a chain-split short exact sequence remains split after applying $K(\mathbf{x}) \otimes_R -$ and $H_i(-)$, where $\ellR$ is additive on short exact sequences.
+\end{itemize}
+
+Finally, we check~(1)--(3):
+(1) For $i > e$, $(K(\mathbf{x}) \otimes_R M[0])^{-i} = K(\mathbf{x})^{-i} \otimes_R M = 0$ because $K(\mathbf{x})^{-i} = 0$, so $F^{(0)}_i(M[0]) = 0$.
+(2) For $i \le e$, $F^{(0)}_i(R[0]) = \ellR(H_i(K(\mathbf{x}))) \le S$; for $i > e$, $F^{(0)}_i(R[0]) = 0 \le S$ by~(1).
+(3) Every differential of $K(\mathbf{x})$ is a linear combination of contractions weighted by the generators $x_j \in \fm$, hence vanishes after tensoring with $k = R/\fm$. Therefore $K(\mathbf{x}) \otimes_R k[0]$ has zero differentials and degree-$0$ term $\bigl(\bigwedge_R^0 R^e\bigr) \otimes_R k \cong R \otimes_R k \cong k$, so $F^{(0)}_0(k[0]) = \ellR(k) = 1$.
+\end{proof}
+
+\section{Forward-Shift Envelopes and Rate Means}\label{sec:mean}
+
+In this section we develop the purely real-analytic engine that turns a failure of a degree-$q$ polynomial bound at rate $r > 0$ into a positive linear functional with exact shift eigenvalue $r$ that annihilates all degree-$q$ polynomial profiles.
+
+Throughout Section~\ref{sec:mean}, let $b : \NN \to \RR$ satisfy $b(n) > 0$ for all $n \in \NN$, let $r > 0$, and write $v(n) := b(n)/r^n$. We say that $v$ has \emph{subexponential upper growth} if for every $\gamma > 1$ there exists $C \ge 0$ such that $v(n) \le C \gamma^n$ for all $n \in \NN$. For $q \in \NN$, we say that $v$ has \emph{unbounded degree-$q$ moment} if for every $C > 0$ there exists $N \in \NN$ such that $C(N+1)^q < v(N)$. Given a nonnegative reference sequence $B : \NN \to \RR$, a sequence $f : \NN \to \RR$ is \emph{$B$-controlled} if there exists $C \ge 0$ such that $|f(n)| \le C B(n)$ for all $n \in \NN$.
+
+\subsection{The discounted forward-shift envelope}
+
+\begin{lemma}[Discounted forward-shift envelope]\label{lem:envelope}
+Assume $b(n) > 0$ for all $n \in \NN$, $r > 0$, and $v(n) = b(n)/r^n$ has subexponential upper growth. Define
+\begin{equation}\label{eq:envelope}
+  B(n) := r^n \sum_{k=0}^{\infty} 2^{-k} v(n+k) = \sum_{k=0}^{\infty} (2r)^{-k} b(n+k) \qquad (n \in \NN).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item For every $n \in \NN$, the series~\eqref{eq:envelope} converges absolutely and $0 < b(n) \le B(n)$.
+  \item The normalized sequence $V(n) := B(n)/r^n = \sum_{k=0}^{\infty} 2^{-k} v(n+k)$ has subexponential upper growth.
+  \item If $v$ has unbounded degree-$q$ moment, then so does $V$.
+  \item For every $n \in \NN$, $B$ obeys the exact shift recurrence
+  \begin{equation}\label{eq:envelope-rec}
+    B(n) = b(n) + \frac{1}{2r}\, B(n+1),
+  \end{equation}
+  and in particular $B(n+1) \le 2r\, B(n)$. Consequently, $b$ is $B$-controlled, and whenever $f$ is $B$-controlled, its forward translate $n \mapsto f(n+1)$ is also $B$-controlled.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Applying subexponential upper growth of $v$ at $\gamma = 3/2$ gives $C \ge 0$ with $v(n+k) \le C (3/2)^{n+k}$, so $2^{-k} v(n+k) \le C (3/2)^n (3/4)^k$, which is summable in $k$. Keeping only the $k=0$ term gives $B(n) \ge r^n v(n) = b(n) > 0$.
+
+(2) Given $\gamma > 1$, set $\delta := \min(\gamma, 3/2) \in (1, 3/2]$, so $\delta/2 \le 3/4 < 1$. Choosing $C \ge 0$ with $v(m) \le C \delta^m$ gives
+\[
+  V(n) = \sum_{k=0}^{\infty} 2^{-k} v(n+k) \le C \delta^n \sum_{k=0}^{\infty} (\delta/2)^k \le \Bigl(\frac{C}{1-\delta/2}\Bigr) \gamma^n.
+\]
+
+(3) Immediate from $v(n) \le V(n)$.
+
+(4) Splitting off the $k=0$ term in $V(n)$ gives
+\[
+  V(n) = v(n) + \frac{1}{2} \sum_{k=0}^{\infty} 2^{-k} v(n+1+k) = v(n) + \frac{1}{2}\, V(n+1).
+\]
+Multiplying by $r^n$ yields $B(n) = b(n) + (2r)^{-1} B(n+1)$. Since $b(n) > 0$, this forces $(2r)^{-1} B(n+1) \le B(n)$, i.e., $B(n+1) \le 2r B(n)$. If $|f(n)| \le C B(n)$ for all $n$, then $|f(n+1)| \le C B(n+1) \le (2rC) B(n)$.
+\end{proof}
+
+\subsection{Geometric windows and simultaneous moment suppression}
+
+Fix a positive sequence $B : \NN \to \RR$ and $r > 0$ such that $V(n) := B(n)/r^n$ has subexponential upper growth. For an aperture $t \in (0, 1)$ and a center $N \in \NN$, define the two-sided geometric window $w_{t,N}(n) := t^{|n-N|}$, its total mass
+\[
+  Z(t, N) := \sum_{n=0}^{\infty} V(n)\, t^{|n-N|},
+\]
+and the normalized averaging weights
+\[
+  \alpha_{t,N}(n) := \frac{t^{|n-N|}}{r^n\, Z(t, N)} \qquad (n \in \NN).
+\]
+Also let $P_q(t) := \sum_{m=0}^{\infty} (m+1)^q t^m \in [1, \infty)$ denote the one-sided degree-$q$ geometric moment.
+
+\begin{lemma}[Geometric window estimates]\label{lem:windows}
+For every $t \in (0, 1)$, $N \in \NN$, and $q \in \NN$:
+\begin{enumerate}
+  \item $Z(t,N)$ converges with $0 < V(N) \le Z(t,N)$, $\alpha_{t,N}(n) \ge 0$, and $\sum_{n=0}^{\infty} \alpha_{t,N}(n) B(n) = 1$.
+  \item For every $n \in \NN$, the adjacent-weight error satisfies
+  \begin{equation}\label{eq:coeff-step}
+    \bigl|\alpha_{t,N}(n) - r\,\alpha_{t,N}(n+1)\bigr| \le r(t^{-1} - 1)\,\alpha_{t,N}(n+1).
+  \end{equation}
+  \item The degree-$q$ polynomial moment of $\alpha_{t,N}$ satisfies
+  \begin{equation}\label{eq:poly-moment}
+    \sum_{n=0}^{\infty} \alpha_{t,N}(n)\,(n+1)^q r^n \le \frac{2\,(N+1)^q\, P_q(t)}{Z(t,N)}.
+  \end{equation}
+  \item If $V$ has unbounded degree-$q$ moment, then for every $\varepsilon > 0$ there exists a center $N \in \NN$ such that simultaneously
+  \begin{equation}\label{eq:center-select}
+    \alpha_{t,N}(0)\, B(0) \le \varepsilon
+    \qquad\text{and}\qquad
+    \sum_{n=0}^{\infty} \alpha_{t,N}(n)\,(n+1)^q r^n \le \varepsilon.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Note that $w_{t,N}(n) \le t^n / t^N$ for all $n \in \NN$: for $n \ge N$ this is an equality $t^{n-N} = t^n / t^N$, while for $n < N$ we have $w_{t,N}(n) \le 1 \le t^n / t^N$ because $t \in (0,1)$. Choosing $\gamma := (1 + t^{-1})/2 > 1$ gives $\gamma t = (t+1)/2 < 1$; subexponential upper growth yields $V(n) w_{t,N}(n) \le (C/t^N)(\gamma t)^n$, so $Z(t,N)$ converges. Taking the $n = N$ term gives $Z(t,N) \ge V(N) > 0$, and $\alpha_{t,N}(n) B(n) = V(n) w_{t,N}(n)/Z(t,N)$ sums to~$1$.
+
+(2) If $n < N$, then $|n - N| = |n+1 - N| + 1$, so $\alpha_{t,N}(n) = r t\, \alpha_{t,N}(n+1)$ and
+\[
+  \bigl|\alpha_{t,N}(n) - r\,\alpha_{t,N}(n+1)\bigr| = r(1 - t)\,\alpha_{t,N}(n+1) \le r(t^{-1} - 1)\,\alpha_{t,N}(n+1)
+\]
+since $(1-t)(t^{-1}-1) \ge 0$ implies $1 - t \le t^{-1} - 1$. If $n \ge N$, then $|n+1 - N| = |n - N| + 1$, so $\alpha_{t,N}(n) = r t^{-1}\, \alpha_{t,N}(n+1)$, giving exact equality in~\eqref{eq:coeff-step}.
+
+(3) Since $n \le |n-N| + N$, we have $n+1 \le (N+1)(|n-N| + 1)$ for all $n, N \in \NN$. Setting $g(m) := (m+1)^q t^m$, we obtain
+\[
+  \alpha_{t,N}(n)\,(n+1)^q r^n = \frac{(n+1)^q t^{|n-N|}}{Z(t,N)} \le \frac{(N+1)^q}{Z(t,N)}\, g(|n-N|).
+\]
+Splitting the sum over $n < N$ (where $n \mapsto N - n$ is injective into $\NN$) and $n \ge N$ (where $n \mapsto n - N$ bijects onto $\NN$) gives $\sum_{n=0}^{\infty} g(|n-N|) \le 2 \sum_{m=0}^{\infty} g(m) = 2 P_q(t)$, proving~\eqref{eq:poly-moment}.
+
+(4) Set $C := (2 P_q(t) + B(0) + 1)/\varepsilon > 0$. By unbounded degree-$q$ moment of $V$, choose $N \in \NN$ with $C(N+1)^q < V(N) \le Z(t,N)$, so $(2 P_q(t) + B(0) + 1)(N+1)^q \le \varepsilon\, Z(t,N)$. Since $t^N \le 1 \le (N+1)^q$,
+\[
+  \alpha_{t,N}(0)\, B(0) = \frac{B(0)\, t^N}{Z(t,N)} \le \frac{B(0)}{Z(t,N)} \le \frac{(2 P_q(t) + B(0) + 1)(N+1)^q}{Z(t,N)} \le \varepsilon,
+\]
+and by~\eqref{eq:poly-moment},
+\[
+  \sum_{n=0}^{\infty} \alpha_{t,N}(n)\,(n+1)^q r^n \le \frac{2(N+1)^q P_q(t)}{Z(t,N)} \le \frac{(2 P_q(t) + B(0) + 1)(N+1)^q}{Z(t,N)} \le \varepsilon. \qedhere
+\]
+\end{proof}
+
+\subsection{Construction of the normalized shift-eigenvalue mean}
+
+\begin{theorem}[Polynomial-annihilating Betti mean]\label{thm:betti-mean}
+Let $b : \NN \to \RR$ satisfy $b(n) > 0$ for all $n \in \NN$, let $r > 0$, let $q \in \NN$, and suppose $v(n) := b(n)/r^n$ has subexponential upper growth and unbounded degree-$q$ moment. Let $B$ be the envelope~\eqref{eq:envelope}. Then there exists a functional $\Lambda : \mathcal{V}_B \to \RR$ on the vector space $\mathcal{V}_B$ of $B$-controlled sequences (which may be extended by $0$ outside $\mathcal{V}_B$) such that:
+\begin{enumerate}
+  \item $\Lambda$ is linear ($\Lambda(f+g) = \Lambda(f) + \Lambda(g)$ and $\Lambda(cf) = c\Lambda(f)$) and monotone ($f \le g \implies \Lambda(f) \le \Lambda(g)$, hence $f \ge 0 \implies \Lambda(f) \ge 0$);
+  \item \emph{Normalization on $b$:} $\Lambda(b) = 1$;
+  \item \emph{Exact shift eigenvalue:} for every $f \in \mathcal{V}_B$ and every $k \in \NN$, the translate $n \mapsto f(n+k)$ lies in $\mathcal{V}_B$ and satisfies
+  \[
+    \Lambda\bigl(n \mapsto f(n+k)\bigr) = r^k\, \Lambda(f);
+  \]
+  in particular, for every finite subset $s \subset \NN$ and coefficients $c : \NN \to \RR$, the finite convolution $n \mapsto \sum_{j \in s} c(j) b(n+j)$ lies in $\mathcal{V}_B$ with
+  \[
+    \Lambda\Bigl(n \mapsto \sum_{j \in s} c(j)\, b(n+j)\Bigr) = \sum_{j \in s} c(j)\, r^j;
+  \]
+  \item \emph{Polynomial annihilation:} for every $f \in \mathcal{V}_B$, if there exists $C \ge 0$ such that $|f(n)| \le C(n+1)^q r^n$ for all $n \in \NN$, then $\Lambda(f) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:envelope}, $B(n) > 0$ and $V(n) := B(n)/r^n$ has subexponential upper growth and unbounded degree-$q$ moment. For each $j \in \NN$, set
+\[
+  t_j := 1 - \frac{1}{j+2} \in (0, 1), \qquad \varepsilon_j := \frac{1}{j+1} > 0,
+\]
+and apply Lemma~\ref{lem:windows}(4) to pick a center $N_j \in \NN$ such that the weights $w_j(n) := \alpha_{t_j, N_j}(n)$ satisfy
+\[
+  w_j(0)\, B(0) \le \varepsilon_j
+  \qquad\text{and}\qquad
+  \sum_{n=0}^{\infty} w_j(n)\,(n+1)^q r^n \le \varepsilon_j.
+\]
+For every $f \in \mathcal{V}_B$ with $|f(n)| \le C B(n)$, the series $\mathrm{avg}_j(f) := \sum_{n=0}^{\infty} w_j(n) f(n)$ converges absolutely with $|\mathrm{avg}_j(f)| \le C \sum_{n=0}^{\infty} w_j(n) B(n) = C$. Fix a nonprincipal ultrafilter $\cU$ on $\NN$ refining the cofinite (Fr\'echet) filter, and define
+\[
+  A(f) := \lim_{j \to \cU} \mathrm{avg}_j(f) \qquad (f \in \mathcal{V}_B),
+\]
+which exists in $[-C, C]$ by compactness of closed intervals. Immediately $A$ is linear, monotone, and satisfies $A(B) = 1$ since $\mathrm{avg}_j(B) = 1$ for every $j$.
+
+We verify the shift eigenvalue of $A$ on $\mathcal{V}_B$. For any $f \in \mathcal{V}_B$ with $|f(n)| \le C B(n)$, the shift $f_1(n) := f(n+1)$ lies in $\mathcal{V}_B$ by Lemma~\ref{lem:envelope}(4). Splitting off the $n=0$ term of $\mathrm{avg}_j(f)$ gives the exact algebraic identity
+\[
+  \mathrm{avg}_j(f_1) - r\,\mathrm{avg}_j(f)
+  = \sum_{n=0}^{\infty} \bigl(w_j(n) - r w_j(n+1)\bigr) f(n+1) - r\, w_j(0) f(0).
+\]
+Let $\eta_j := r(t_j^{-1} - 1) \ge 0$, which tends to $0$ as $j \to \infty$. By~\eqref{eq:coeff-step} and $\sum_{n=0}^{\infty} w_j(n+1) B(n+1) \le \sum_{n=0}^{\infty} w_j(n) B(n) = 1$,
+\[
+  \bigl|\mathrm{avg}_j(f_1) - r\,\mathrm{avg}_j(f)\bigr|
+  \le \sum_{n=0}^{\infty} \eta_j w_j(n+1)\, C B(n+1) + r\, w_j(0)\, C B(0)
+  \le C\bigl(\eta_j + r\, w_j(0) B(0)\bigr).
+\]
+Since $\eta_j + r w_j(0) B(0) \le \eta_j + r \varepsilon_j \to 0$ as $j \to \infty$ and $\cU$ refines the cofinite filter, taking the limit along $\cU$ gives $A(f_1) = r A(f)$.
+
+Next, we compute $A(b)$ using the envelope recurrence~\eqref{eq:envelope-rec}: applying $A$ to $B(n) = b(n) + (2r)^{-1} B(n+1)$ yields
+\[
+  1 = A(B) = A(b) + \frac{1}{2r}\, A(B(\cdot + 1)) = A(b) + \frac{1}{2r}\cdot r\, A(B) = A(b) + \frac{1}{2},
+\]
+whence $A(b) = 1/2$. We therefore define $\Lambda(f) := 2 A(f)$ for $f \in \mathcal{V}_B$ (and $\Lambda(f) := 0$ outside $\mathcal{V}_B$ if extended globally).
+
+Properties~(1) and~(2) ($\Lambda(b) = 2 \cdot (1/2) = 1$) hold immediately. Induction on $k$ using $A(f(\cdot+1)) = r A(f)$ and Lemma~\ref{lem:envelope}(4) gives~(3), and linearity yields the finite-convolution formula. Finally, if $f \in \mathcal{V}_B$ satisfies $|f(n)| \le C(n+1)^q r^n$, then
+\[
+  |\mathrm{avg}_j(f)| \le C \sum_{n=0}^{\infty} w_j(n)\,(n+1)^q r^n \le C \varepsilon_j \longrightarrow 0 \qquad (j \to \infty),
+\]
+so $A(f) = 0$ and $\Lambda(f) = 0$, proving~(4).
+\end{proof}
+
+\section{Iterated Length Averaging and the One-Sided Error Recurrence}\label{sec:iteration}
+
+Fix a finitely generated $R$-module $M$ with $b(n) := \beta_n^R(M) > 0$ for all $n \in \NN$, a rate $r > 0$ such that $v(n) = b(n)/r^n$ has subexponential upper growth, the envelope $B$ of~\eqref{eq:envelope}, and a functional $\Lambda$ satisfying conclusions~(1)--(3) of Theorem~\ref{thm:betti-mean} (with conclusion~(4) at a fixed degree $q \in \NN$ invoked when needed).
+
+\subsection{The averaging functor on length theories}
+
+For any length theory $F$ on $R$, any $i \in \ZZ$, and any $W \in \mathcal{C}_{\mathrm{fin}}(R)$, define the \emph{averaging profile}
+\[
+  \pi_{F,i,W}(n) := F_i\bigl(P(\Omega^n M) \otimes_R W\bigr) \qquad (n \in \NN),
+\]
+and set
+\[
+  (\cA F)_i(W) := \Lambda\bigl(\pi_{F,i,W}\bigr).
+\]
+
+\begin{proposition}[Averaging preserves length theories]\label{prop:averaging}
+Let $F$ be a length theory on $R$.
+\begin{enumerate}
+  \item For every $i \in \ZZ$ and $W \in \mathcal{C}_{\mathrm{fin}}(R)$, the profile $\pi_{F,i,W}$ is $B$-controlled.
+  \item The assignment $(i, W) \mapsto (\cA F)_i(W)$ is a length theory on $R$.
+  \item \emph{Upper convolution bound.} For every $i \in \NN$ and $W \in \mathcal{C}_{\mathrm{fin}}(R)$,
+  \begin{equation}\label{eq:avg-upper}
+    (\cA F)_i(W) \le \sum_{j=0}^{i} r^j\, F_{i-j}(W).
+  \end{equation}
+  \item \emph{Exact residue-field convolution.} For every $i \in \NN$,
+  \begin{equation}\label{eq:avg-residue}
+    (\cA F)_i(k[0]) = \sum_{j=0}^{i} r^j\, F_{i-j}(k[0]).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $i < 0$, then $\pi_{F,i,W} \equiv 0$ by Axiom~(2) of Definition~\ref{def:length-theory}, which is trivially $B$-controlled. If $i \ge 0$, Proposition~\ref{prop:length-derived}(2) applied to the minimal free resolution $P(\Omega^n M)$ (whose $j$-th free rank is $b_j(\Omega^n M) = b(n+j)$) gives
+\begin{equation}\label{eq:profile-dom}
+  0 \le \pi_{F,i,W}(n) \le \sum_{j=0}^{i} F_{i-j}(W)\, b(n+j) \qquad (\forall n \in \NN).
+\end{equation}
+By Theorem~\ref{thm:betti-mean}(3), the right-hand side is $B$-controlled, hence so is the nonnegative sequence $\pi_{F,i,W}$.
+
+(2) Since every profile $\pi_{F,i,W}$ lies in $\mathcal{V}_B$, all nine axioms of Definition~\ref{def:length-theory} transfer pointwise from $F$ to $\cA F$ by linearity and monotonicity of $\Lambda$:
+\begin{itemize}
+  \item Nonnegativity and negative vanishing are immediate from $\pi_{F,i,W} \ge 0$ and $\Lambda(0) = 0$.
+  \item Isomorphism invariance, shift ($P(\Omega^n M) \otimes_R W[a] \cong (P(\Omega^n M) \otimes_R W)[a]$), and local-isomorphism invariance (connectiveness of $P(\Omega^n M)$ ensures $\id \otimes_R f$ stays an isomorphism in cochain degrees $\ge -i-1$) hold pointwise in $n$.
+  \item Finite direct sums follow from $P(\Omega^n M) \otimes_R (\bigoplus_j K_j) \cong \bigoplus_j (P(\Omega^n M) \otimes_R K_j)$ and finite additivity of $\Lambda$.
+  \item Acyclicity vanishing follows because each $P(\Omega^n M) \in \mathcal{C}_{\mathrm{fin}}(R)$ is degreewise finite free, so $P(\Omega^n M) \otimes_R K$ is acyclic whenever $K$ is acyclic by Lemma~\ref{lem:tensor-acyclic}.
+  \item Degreewise-split triangle inequalities and chain-split additivity hold because $P(\Omega^n M) \otimes_R -$ preserves both degreewise splittings and chain splittings, and $\Lambda$ is linear and monotone on $\mathcal{V}_B$.
+\end{itemize}
+
+(3) Applying monotonicity of $\Lambda$ and Theorem~\ref{thm:betti-mean}(3) to~\eqref{eq:profile-dom} directly yields~\eqref{eq:avg-upper}.
+
+(4) By Lemma~\ref{lem:min-res}(1), every differential of $P(\Omega^n M) \otimes_R k[0]$ vanishes, and its cochain degree $-j$ term is $R^{b(n+j)} \otimes_R k \cong k^{b(n+j)}$. Applying Proposition~\ref{prop:length-derived}(3) and Axiom~(5) gives exact equality in~\eqref{eq:profile-dom} for $W = k[0]$:
+\[
+  \pi_{F,i,k[0]}(n) = \sum_{j=0}^{i} F_{i-j}(k[0])\, b(n+j) \qquad (\forall n \in \NN).
+\]
+Applying Theorem~\ref{thm:betti-mean}(3) yields~\eqref{eq:avg-residue}.
+\end{proof}
+
+\subsection{Dimension shifting, the one-sided recurrence, and finite-stage vanishing}
+
+Starting from the Koszul base theory $F^{(0)}$ of Theorem~\ref{thm:koszul-base}, iterate the averaging functor:
+\[
+  F^{(0)} := \text{Koszul base theory on } \mathbf{x} = (x_1,\dots,x_e),
+  \qquad
+  F^{(a+1)} := \cA\bigl(F^{(a)}\bigr) \quad (a \in \NN).
+\]
+For each stage $a \in \NN$, define the \emph{high-degree vanishing condition} $V_a$ and the \emph{syzygy error profile} $h_a : \NN \to \RR_{\ge 0}$ by
+\[
+  V_a :\Longleftrightarrow \bigl(\forall\, i \in \ZZ,\ i > e \implies F^{(a)}_i(R[0]) = 0\bigr),
+  \qquad
+  h_a(n) := F^{(a)}_{e+1}\bigl(P(\Omega^n M)\bigr).
+\]
+Note that for any length theory $F$, $K \otimes_R R[0] \cong K$ gives $F_i(P(\Omega^n M) \otimes_R R[0]) = F_i(P(\Omega^n M))$, so $(\cA F)_i(R[0]) = \Lambda\bigl(n \mapsto F_i(P(\Omega^n M))\bigr)$ and $h_a \in \mathcal{V}_B$.
+
+We say that a sequence $h : \NN \to \RR$ has a \emph{degree-$d$ polynomial profile at rate $r$} if there exists $C \ge 0$ such that $h(n) \le C(n+1)^d r^n$ for all $n \in \NN$.
+
+\begin{lemma}[Exact dimension shifting and vanishing preservation]\label{lem:dim-shift}
+Let $F$ be any length theory on $R$ satisfying $V(F) : (\forall\, i > e,\ F_i(R[0]) = 0)$, and write $h(n) := F_{e+1}(P(\Omega^n M))$.
+\begin{enumerate}
+  \item For every $i > e$ and every $n \in \NN$,
+  \[
+    F_{i+1}\bigl(P(\Omega^n M)\bigr) = F_i\bigl(P(\Omega^{n+1} M)\bigr).
+  \]
+  In particular, $F_{e+1+k}(P(\Omega^n M)) = h(n+k)$ for all $n, k \in \NN$.
+  \item Suppose $\Lambda$ satisfies the degree-$q$ annihilation property of Theorem~\ref{thm:betti-mean}(4), and $h$ has a degree-$q$ polynomial profile at rate $r$. Then $\cA F$ satisfies $V(\cA F)$, i.e., $(\cA F)_i(R[0]) = 0$ for all $i > e$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Apply Proposition~\ref{prop:length-derived}(4) to $X = \Omega^n M$ and $W = R[0]$ at degree $i+1$. Since $i > e$ and $i+1 > e$, both $F_{i+1}(R[0])$ and $F_i(R[0])$ vanish by $V(F)$, so~\eqref{eq:cover-upper} and~\eqref{eq:cover-lower} collapse to the two opposing inequalities $F_{i+1}(P(\Omega^n M)) \le F_i(P(\Omega^{n+1} M))$ and $F_i(P(\Omega^{n+1} M)) \le F_{i+1}(P(\Omega^n M))$. Induction on $k$ yields $F_{e+1+k}(P(\Omega^n M)) = h(n+k)$.
+
+(2) Let $i > e$, and write $i = e+1+k$ with $k \in \NN$. Using~(1) and Theorem~\ref{thm:betti-mean}(3),
+\[
+  (\cA F)_i(R[0]) = \Lambda\bigl(n \mapsto F_{e+1+k}(P(\Omega^n M))\bigr) = \Lambda\bigl(n \mapsto h(n+k)\bigr) = r^k\,\Lambda(h).
+\]
+Since $h \in \mathcal{V}_B$ is nonnegative and bounded by $C(n+1)^q r^n$, Theorem~\ref{thm:betti-mean}(4) forces $\Lambda(h) = 0$, hence $(\cA F)_i(R[0]) = 0$.
+\end{proof}
+
+The key structural observation avoiding any interchange of infinite averages is the following one-sided recurrence.
+
+\begin{proposition}[One-sided error recurrence]\label{prop:recurrence}
+Let $F$ be a length theory on $R$ such that both $V(F)$ and $V(\cA F)$ hold. Put $h(n) := F_{e+1}(P(\Omega^n M))$ and $h'(n) := (\cA F)_{e+1}(P(\Omega^n M))$. Then for every $n \in \NN$,
+\begin{equation}\label{eq:one-sided-rec}
+  h'(n+1) \le r\, h'(n) + h(n+1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $n \in \NN$ and set $W := P(\Omega^n M) \in \mathcal{C}_{\mathrm{fin}}(R)$. For every $j \in \NN$, apply the upper minimal-cover cone inequality~\eqref{eq:cover-upper} of Proposition~\ref{prop:length-derived}(4) to the module $X = \Omega^j M$ and the fixed complex $W$ at degree $e+2$:
+\[
+  F_{e+2}\bigl(P(\Omega^j M) \otimes_R W\bigr)
+  \le b(j)\, F_{e+2}(W) + F_{e+1}\bigl(P(\Omega^{j+1} M) \otimes_R W\bigr).
+\]
+Since $V(F)$ holds, Lemma~\ref{lem:dim-shift}(1) identifies $F_{e+2}(W) = F_{e+2}(P(\Omega^n M)) = F_{e+1}(P(\Omega^{n+1} M)) = h(n+1)$. Rewriting in terms of averaging profiles gives, for all $j \in \NN$,
+\[
+  \pi_{F,e+2,W}(j) \le h(n+1)\, b(j) + \pi_{F,e+1,W}(j+1).
+\]
+All three sequences in $j$ lie in $\mathcal{V}_B$ by Proposition~\ref{prop:averaging}(1) and Lemma~\ref{lem:envelope}(4). Applying the monotone linear functional $\Lambda$ in the variable $j$, and using $\Lambda(b) = 1$ and $\Lambda(\pi_{F,e+1,W}(\cdot+1)) = r\,\Lambda(\pi_{F,e+1,W})$, we obtain
+\[
+  (\cA F)_{e+2}\bigl(P(\Omega^n M)\bigr) \le h(n+1) + r\, (\cA F)_{e+1}\bigl(P(\Omega^n M)\bigr) = h(n+1) + r\, h'(n).
+\]
+Finally, because $V(\cA F)$ holds, Lemma~\ref{lem:dim-shift}(1) applied to $\cA F$ identifies the left-hand side as $(\cA F)_{e+2}(P(\Omega^n M)) = (\cA F)_{e+1}(P(\Omega^{n+1} M)) = h'(n+1)$, yielding~\eqref{eq:one-sided-rec}.
+\end{proof}
+
+\begin{lemma}[Degree-raising step and finite-stage vanishing]\label{lem:finite-stage}
+Let $q \in \NN$, and suppose $\Lambda$ satisfies the degree-$q$ annihilation property of Theorem~\ref{thm:betti-mean}(4). Then:
+\begin{enumerate}
+  \item If $f, g : \NN \to \RR_{\ge 0}$ satisfy $f(n+1) \le r f(n) + g(n+1)$ for all $n \in \NN$ and $g$ has a degree-$d$ polynomial profile at rate $r$, then $f$ has a degree-$(d+1)$ polynomial profile at rate $r$. If $g \equiv 0$, then $f$ has a degree-$0$ polynomial profile at rate $r$.
+  \item For the iterated Koszul length theories $F^{(a)}$, both $V_{a+1}$ holds and $h_{a+1}$ has a degree-$a$ polynomial profile at rate $r$ for every $0 \le a \le q+1$. In particular, $V_{q+2}$ holds:
+  \begin{equation}\label{eq:stage-vanish}
+    F^{(q+2)}_i\bigl(R[0]\bigr) = 0 \qquad \text{for all } i > e.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $g \equiv 0$, induction gives $f(n) \le f(0)\, r^n = f(0)(n+1)^0 r^n$. In general, suppose $g(n) \le C(n+1)^d r^n$ ($C \ge 0$), and put $u(n) := f(n)/r^n$. Dividing $f(n+1) \le r f(n) + C(n+2)^d r^{n+1}$ by $r^{n+1}$ gives $u(n+1) \le u(n) + C(n+2)^d$. By induction on $n$, using $(n+1)^d \le (n+2)^d$,
+\[
+  u(n) \le f(0) + C n (n+1)^d \le \bigl(f(0) + C\bigr)(n+1)^{d+1},
+\]
+whence $f(n) \le (f(0) + C)(n+1)^{d+1} r^n$.
+
+(2) By Theorem~\ref{thm:koszul-base}(1), $V_0$ holds. Moreover, for each $n \in \NN$, the augmentation $P(\Omega^n M) \xrightarrow{\sim} (\Omega^n M)[0]$ is a quasi-isomorphism, so Proposition~\ref{prop:length-derived}(1) and Theorem~\ref{thm:koszul-base}(1) give
+\[
+  h_0(n) = F^{(0)}_{e+1}\bigl(P(\Omega^n M)\bigr) = F^{(0)}_{e+1}\bigl((\Omega^n M)[0]\bigr) = 0.
+\]
+Hence $h_0$ trivially has a degree-$q$ polynomial profile at rate $r$, so Lemma~\ref{lem:dim-shift}(2) yields $V_1$. Proposition~\ref{prop:recurrence} at $a = 0$ then gives $h_1(n+1) \le r h_1(n)$, so part~(1) gives a degree-$0$ polynomial profile for $h_1$.
+
+Proceeding inductively for $a \to a+1$ with $a \le q$: assuming $V_{a+1}$ and that $h_{a+1}$ has a degree-$a$ polynomial profile, monotonicity $(n+1)^a \le (n+1)^q$ implies that $h_{a+1}$ also has a degree-$q$ polynomial profile, so Lemma~\ref{lem:dim-shift}(2) gives $V_{a+2}$. Proposition~\ref{prop:recurrence} then gives $h_{a+2}(n+1) \le r h_{a+2}(n) + h_{a+1}(n+1)$, and part~(1) shows that $h_{a+2}$ has a degree-$(a+1)$ polynomial profile. The induction therefore establishes the assertion through $a = q + 1$ (with the killing step at $a = q$ applied to $h_{q+1}$'s degree-$q$ profile), yielding $V_{q+2}$.
+\end{proof}
+
+\section{Binomial Obstruction and Proof of the Main Theorem}\label{sec:obstruction}
+
+We now pit the high-degree vanishing $F^{(p)}_{e+1}(R[0]) = 0$ against the exact residue-field convolution~\eqref{eq:avg-residue} through an elementary binomial inequality.
+
+\begin{lemma}[Binomial obstruction]\label{lem:binomial}
+Let $e, p, S, T \in \NN$ with $p \ge 1$, and let $u, v : \NN \times \NN \to \RR$ satisfy:
+\begin{enumerate}
+  \item $u(0, i) \le S$ for all $i \in \NN$, $v(0, 0) \ge 1$, and $v(a, i) \ge 0$ for all $a, i \in \NN$;
+  \item $u(a+1, i) \le \sum_{j=0}^{i} u(a, j)$ and $v(a+1, i) = \sum_{j=0}^{i} v(a, j)$ for all $a, i \in \NN$;
+  \item there exist nonnegative integers $c_0,\dots,c_e$ with $\sum_{j=0}^{e} c_j = T$ such that
+  \[
+    v(p, e+1) \le \sum_{j=0}^{e} c_j\, u(p, e-j).
+  \]
+\end{enumerate}
+Then $p \le (e+1)\, S\, T$.
+\end{lemma}
+
+\begin{proof}
+We first prove by induction on $a \in \NN$ using the hockey-stick identity $\sum_{j=0}^{i} \binom{j+a}{a} = \binom{i+a+1}{a+1}$ that
+\begin{equation}\label{eq:binom-sandwich}
+  u(a, i) \le S \binom{i+a}{a}
+  \qquad\text{and}\qquad
+  \binom{i+a}{a} \le v(a+1, i)
+  \qquad (\forall\, a, i \in \NN).
+\end{equation}
+For the upper bound, $a = 0$ is $u(0,i) \le S\binom{i}{0} = S$, and for $a \to a+1$,
+\[
+  u(a+1, i) \le \sum_{j=0}^{i} u(a, j) \le S \sum_{j=0}^{i} \binom{j+a}{a} = S \binom{i+a+1}{a+1}.
+\]
+For the lower bound, at $a = 0$ nonnegativity of $v(0, \cdot)$ gives $v(1, i) = \sum_{j=0}^{i} v(0, j) \ge v(0, 0) \ge 1 = \binom{i}{0}$, and for $a \to a+1$,
+\[
+  v(a+2, i) = \sum_{j=0}^{i} v(a+1, j) \ge \sum_{j=0}^{i} \binom{j+a}{a} = \binom{i+a+1}{a+1}.
+\]
+
+Now write $p = a + 1$ with $a \in \NN$. Applying the lower bound in~\eqref{eq:binom-sandwich} at $i = e+1$ gives
+\[
+  \binom{e+p}{e+1} = \binom{e+1+a}{a} \le v(p, e+1).
+\]
+On the other hand, for each $0 \le j \le e$, the upper bound in~\eqref{eq:binom-sandwich} and monotonicity of binomial coefficients give
+\[
+  u(p, e-j) \le S \binom{e-j+p}{p} \le S \binom{e+p}{p} = S \binom{e+p}{e}.
+\]
+Substituting into assumption~(3) yields
+\[
+  \binom{e+p}{e+1} \le v(p, e+1) \le \sum_{j=0}^{e} c_j\, S \binom{e+p}{e} = S T \binom{e+p}{e}.
+\]
+Multiplying the resulting inequality $\binom{e+p}{e+1} \le ST\binom{e+p}{e}$ by $e+1$ and applying the elementary identity $(e+1)\binom{e+p}{e+1} = p \binom{e+p}{e}$ gives
+\[
+  p \binom{e+p}{e} \le (e+1)\, S T \binom{e+p}{e}.
+\]
+Since $\binom{e+p}{e} \ge 1 > 0$, cancelling $\binom{e+p}{e}$ yields $p \le (e+1)ST$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix any finite generating tuple $\mathbf{x} = (x_1,\dots,x_e)$ of $\fm$, and define $S$, $T$, and $D = (e+1)ST$ as in~\eqref{eq:ring-constants}. By Theorem~\ref{thm:koszul-base}, $S < \infty$, and by Lemma~\ref{lem:min-res}(2) applied to $X = k$, each $\beta_a^R(k)$ is finite, so $T < \infty$.
+
+Let $M$ be any finitely generated $R$-module, with minimal free resolution $P(M)$ and ranks $b(n) = b_n(M)$. Part~(1) of Theorem~\ref{thm:main} is immediate from Lemma~\ref{lem:min-res}(2), which also gives $\beta_n^R(M) = b(n)$ for all $n \in \NN$.
+
+Now let $r \ge 1$, and assume $(\beta_n^R(M))_{n \ge 0}$ has exponential upper rate $r$. Equivalently, the normalized sequence $v(n) := b(n)/r^n$ has subexponential upper growth.
+
+\medskip\noindent\textbf{Case 1: Terminated resolution ($\exists\, N \in \NN,\ b(N) = 0$).}
+By Lemma~\ref{lem:min-res}(3), $b(n) = 0$ for all $n \ge N$. Put $C := 1 + \sum_{j=0}^{N-1} b(j) > 0$. Since $(n+1)^D \ge 1$ and $r^n \ge 1$ (as $r \ge 1$), we have $b(n) \le C \le C(n+1)^D r^n$ for $n < N$, while $b(n) = 0 \le C(n+1)^D r^n$ for $n \ge N$.
+
+\medskip\noindent\textbf{Case 2: Infinite resolution ($\forall\, n \in \NN,\ b(n) > 0$).}
+Suppose for contradiction that no $C > 0$ satisfies $b(n) \le C(n+1)^D r^n$ for all $n \in \NN$. Then $v(n) = b(n)/r^n$ has unbounded degree-$D$ moment. Applying Theorem~\ref{thm:betti-mean} at $q = D$ produces a functional $\Lambda$ satisfying properties~(1)--(4) of Theorem~\ref{thm:betti-mean}. Let $F^{(a)}$ ($a \in \NN$) be the iterated Koszul length theories of Section~\ref{sec:iteration}, and put $p := D + 2 \ge 2$. By Lemma~\ref{lem:finite-stage}(2), $V_p$ holds; in particular,
+\begin{equation}\label{eq:vp-vanish}
+  F^{(p)}_{e+1}\bigl(R[0]\bigr) = 0.
+\end{equation}
+
+Define the normalized real tables
+\[
+  U(a, i) := \frac{F^{(a)}_i(R[0])}{r^i}, \qquad
+  V(a, i) := \frac{F^{(a)}_i(k[0])}{r^i} \qquad (a, i \in \NN).
+\]
+We verify all hypotheses of Lemma~\ref{lem:binomial} for $U$, $V$, $e$, $p = D+2$, $S$, and $T$:
+\begin{itemize}
+  \item By Theorem~\ref{thm:koszul-base}(2) and $r \ge 1$, $U(0, i) = F^{(0)}_i(R[0])/r^i \le S / r^i \le S$ for all $i \in \NN$. By Theorem~\ref{thm:koszul-base}(3), $V(0, 0) = F^{(0)}_0(k[0])/r^0 = 1$. Nonnegativity of $F^{(a)}$ gives $V(a, i) \ge 0$.
+  \item For every $a, i \in \NN$, dividing the upper convolution bound~\eqref{eq:avg-upper} (at $W = R[0]$) by $r^i$ and reversing the summation index $j \mapsto i - j$ yields
+  \[
+    U(a+1, i) \le \frac{1}{r^i} \sum_{j=0}^{i} r^j F^{(a)}_{i-j}(R[0])
+    = \sum_{j=0}^{i} \frac{F^{(a)}_{i-j}(R[0])}{r^{i-j}}
+    = \sum_{j=0}^{i} U(a, j).
+  \]
+  Similarly, dividing the exact residue-field convolution~\eqref{eq:avg-residue} by $r^i$ yields
+  \[
+    V(a+1, i) = \sum_{j=0}^{i} V(a, j).
+  \]
+  \item Apply the filtration bound~\eqref{eq:tensor-bound} of Proposition~\ref{prop:length-derived}(2) to the length theory $F^{(p)}$, the minimal free resolution $P(k)$ of the residue field $k$, and $W = R[0]$ at degree $i = e+1$. Since $P(k) \otimes_R R[0] \cong P(k) \xrightarrow{\sim} k[0]$ is a quasi-isomorphism, Proposition~\ref{prop:length-derived}(1) gives
+  \[
+    F^{(p)}_{e+1}\bigl(k[0]\bigr)
+    = F^{(p)}_{e+1}\bigl(P(k) \otimes_R R[0]\bigr)
+    \le \sum_{m=0}^{e+1} \beta_m^R(k)\, F^{(p)}_{e+1-m}\bigl(R[0]\bigr).
+  \]
+  By~\eqref{eq:vp-vanish}, the $m = 0$ summand vanishes. Re-indexing the remaining terms by $m = j + 1$ ($0 \le j \le e$), dividing by $r^{e+1}$, and using $r^{e-j} \le r^{e+1}$ (since $r \ge 1$ and $e - j \le e + 1$), we obtain
+  \begin{align*}
+    V(p, e+1)
+    &\le \sum_{j=0}^{e} \beta_{j+1}^R(k)\, \frac{F^{(p)}_{e-j}(R[0])}{r^{e+1}} \\
+    &\le \sum_{j=0}^{e} \beta_{j+1}^R(k)\, \frac{F^{(p)}_{e-j}(R[0])}{r^{e-j}}
+    = \sum_{j=0}^{e} \beta_{j+1}^R(k)\, U(p, e-j).
+  \end{align*}
+\end{itemize}
+Taking $c_j := \beta_{j+1}^R(k)$ ($0 \le j \le e$), we have $\sum_{j=0}^{e} c_j = T$ by~\eqref{eq:ring-constants}. Lemma~\ref{lem:binomial} therefore forces
+\[
+  D + 2 = p \le (e+1)\, S T = D,
+\]
+a contradiction. Thus there exists $C > 0$ such that $\beta_n^R(M) \le C(n+1)^D r^n$ for all $n \in \NN$.
+\end{proof}
+
+\section{Lean 4 Formalization and Verification Audit}\label{sec:formalization}
+
+The proof of Theorem~\ref{thm:main} is completely formalized and machine-checked in Lean~4 in the Truth Mines repository at pinned commit
+\begin{center}
+  {\small\url{https://github.com/tomato414941/truth-mines/tree/ca4d1165653b1aa2870d8ffee6fd6334eb3cab47}}
+\end{center}
+on toolchain \lean{leanprover/lean4:v4.35.0} against Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+
+\subsection{Statement, entry points, and verification counts}
+
+The statement module \lean{TruthMines/Results/LocalBettiGrowth/Statement.lean} exposes transparent abbreviations (\lcode{abbrev}/\lcode{noncomputable abbrev}) for the Core definitions in \lean{TruthMines/Core/RingTheory/LocalHomological/Betti.lean} and \lean{GrowthRate.lean}. Unfolding these abbreviations gives the native definitions directly from Mathlib's abelian-category $\Tor$ functor and module length:
+\begin{itemize}
+  \item \lcode{bettiLength R M n := Module.length R}\newline\lcode{(((CategoryTheory.Tor (ModuleCat.\{u\} R) n).obj}\newline\lcode{(ModuleCat.of R (ResidueField R))).obj (ModuleCat.of R M))} (in \lean{Betti.lean});
+  \item \lcode{betti R M n := (bettiLength R M n).toNat} (in \lean{Betti.lean});
+  \item \lean{exponentialUpperRate} $\beta\, r$ (defined for arbitrary real $r$ in \lean{GrowthRate.lean} and used under the hypothesis $r \ge 1$ in \lean{Statement.lean} and \lean{GrowthBound.lean}), meaning $\forall \gamma \in \RR,\ 1 < \gamma \to \exists C \ge 0,\ \forall n \in \NN,\ (\beta\, n : \RR) \le C\,(r\gamma)^n$.
+\end{itemize}
+The exported theorem in \lean{TruthMines/Results/LocalBettiGrowth/Solution.lean} proves
+\begin{center}
+  \lean{TruthMines.Results.LocalBettiGrowth.uniformPolynomialMultiplicity} : \lean{Claim.uniformPolynomialMultiplicity},
+\end{center}
+which asserts that for every commutative Noetherian local ring $R$ in universe \lcode{Type u}, there exists $D \in \NN$ such that every finitely generated $R$-module $M$ in the same universe \lcode{Type u} satisfies $\forall n,\, \text{\lean{bettiLength}}\, R\, M\, n \neq \top$ and, for every $r \ge 1$ with \lcode{exponentialUpperRate (betti R M) r}, admits $C > 0$ with $(\text{\lean{betti}}\, R\, M\, n : \RR) \le C\,(n+1)^D r^n$ for all $n \in \NN$. Inside the same compiled closure, \lean{MaximalGenerators.bound} in \lean{TruthMines/Core/RingTheory/LocalHomological/GrowthBound.lean} proves that for any generating tuple $G$ of $\fm$, the minimal-resolution ranks satisfy $(X.\mathrm{rank}\, n : \RR) \le C\,(n+1)^{G.\mathrm{polynomialDegree}} r^n$, where \lean{G.koszulTotal}, \lean{G.residueTotal}, and \lean{G.polynomialDegree} are defined in \lean{Iteration.lean} using the finite homology lengths of $K(\mathbf{x}) \otimes_R R[0]$ and the minimal-resolution ranks of the residue field; the tensor-unit isomorphism, Koszul length finiteness, and \lean{FiniteMod.betti_eq_rank} recover~\eqref{eq:ring-constants}.
+
+Building \lcode{lake build TruthMines.Results.LocalBettiGrowth.Solution} at commit \lean{ca4d1165653b1aa2870d8ffee6fd6334eb3cab47} completed cleanly across 2{,}959 Lake jobs with zero errors and zero \lean{sorry} placeholders (with benign Lean style linter messages only). An independent type-check and axiom audit verified:
+{\footnotesize\begin{verbatim}
+#check @TruthMines.Results.LocalBettiGrowth.uniformPolynomialMultiplicity
+-- : TruthMines.Results.LocalBettiGrowth.Claim.uniformPolynomialMultiplicity
+
+#print axioms TruthMines.Results.LocalBettiGrowth.uniformPolynomialMultiplicity
+-- 'TruthMines.Results.LocalBettiGrowth.uniformPolynomialMultiplicity' depends on axioms:
+-- [propext, Classical.choice, Quot.sound]
+\end{verbatim}}
+No custom axioms, \lean{sorryAx}, or external oracles are used.
+
+\subsection{Module architecture}
+
+The exact transitive import closure of \lean{TruthMines.Results.LocalBettiGrowth.Solution} consists of 38 repository modules totaling 5{,}502 lines across four directories (two additional compatibility wrappers in \lean{TruthMines/Results/LocalBettiGrowth/}, namely \lean{MinimalCover.lean} and \lean{MinimalResolution.lean}, sit outside the import closure of \lean{Solution.lean} after consolidation into \lean{Core}):
+\begin{itemize}
+  \item \lean{TruthMines/Results/LocalBettiGrowth/} (3 modules in closure, 77 lines; Git tree \lean{930968511417a6672fdd5c2f5bd1f783cd4c3ef9}): \lean{Statement.lean}, \lean{GrowthBound.lean}, \lean{Solution.lean}.
+  \item \lean{TruthMines/Core/RingTheory/LocalHomological/} (26 modules, 4{,}347 lines; Git tree \lean{f033e831d49d7c8087d8ffcbd1325205f6a552d5}): the complete homological, analytic, and combinatorial proof engine.
+  \item \lean{TruthMines/Core/Geometry/Hodge/HKR/} (8 modules, 938 lines; Git tree \lean{a76dcc46497fc4a4fef970af0ccab4743c2c1b29}): exterior Koszul differentials, contraction--wedge identities, and coordinate covector contractions.
+  \item \lean{TruthMines/Core/CategoryTheory/BrutalTruncationSplit.lean} (1 module, 140 lines; Git blob \lean{c87c54d272f62f3186b8917453c1da139068a24e}): degreewise-split brutal truncation sequences for cochain complexes.
+\end{itemize}
+
+Table~\ref{tab:correspondence} maps each mathematical component in Sections~\ref{sec:minimal}--\ref{sec:obstruction} to its Lean~4 module and primary declarations.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between manuscript results and Lean~4 declarations. Unprefixed modules reside under \lean{TruthMines/Core/RingTheory/LocalHomological/}; the common namespace prefix \lean{TruthMines.Core.RingTheory.LocalHomological.} is omitted except where disambiguated.}\label{tab:correspondence}
+\smallskip
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth} @{}}
+\toprule
+\textbf{Manuscript result} & \textbf{Module(s)} & \textbf{Primary Lean~4 declaration(s)} \\
+\midrule
+Definition~\ref{def:exp-rate} & \lean{Betti.lean}\newline\lean{GrowthRate.lean} & \lean{bettiLength}, \lean{betti}, \lean{exponentialUpperRate} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:min-res} & \lean{MinimalCover.lean}\newline\lean{MinimalResolution.lean} & \lean{FiniteMod.bettiLength_eq_rank},\newline\lean{FiniteMod.betti_eq_rank}, \lean{FiniteMod.rank_zero_tail} \\
+\addlinespace[2pt]
+Def.~\ref{def:finite-complex}, Lemma~\ref{lem:tensor-acyclic} & \lean{ComplexTensor.lean}\newline\lean{HomologyBasics.lean} & \lean{FiniteComplex}, \lean{HomologyBasics.tensor_acyclic} \\
+\addlinespace[2pt]
+Proposition~\ref{prop:cover-cone} & \lean{ResolutionComplex.lean} & \lean{FiniteMod.coverConeAugmentation},\newline\lean{FiniteMod.coverConeEquiv},\newline\lean{ComplexTensor.tensorHomotopyEquiv} \\
+\addlinespace[2pt]
+Def.~\ref{def:length-theory}, Prop.~\ref{prop:length-derived} & \lean{LengthTheory.lean}\newline\lean{ZeroDifferential.lean}\newline\lean{Averaging.lean} & \lean{LengthTheory}, \lean{LengthTheory.quasiIso},\newline\lean{LengthTheory.tensorBound},\newline\lean{LengthTheory.zeroDifferential_value},\newline\lean{LengthTheory.coverBounds} \\
+\addlinespace[2pt]
+Theorem~\ref{thm:koszul-base} & \lean{KoszulLength.lean}\newline\lean{BaseLength.lean}\newline\lean{ResidueComparison.lean}\newline\lean{Iteration.lean} & \lean{MaximalGenerators.wedgeHomotopy},\newline\lean{MaximalGenerators.tensor_homology_length_ne_top},\newline\lean{MaximalGenerators.baseTheory},\newline\lean{MaximalGenerators.baseSingle_vanish},\newline\lean{MaximalGenerators.baseUnitBound},\newline\lean{MaximalGenerators.baseResidueZero} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:envelope} & \lean{ShiftEnvelope.lean} & \lean{envelope}, \lean{envelope_recursion},\newline\lean{envelope_shift_le}, \lean{envelope_mean_normalization} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:windows} & \lean{GeometricWeights.lean}\newline\lean{GeometricMoments.lean}\newline\lean{RateMean.lean} & \lean{coefficient_step},\newline\lean{coefficient_polynomial_moment},\newline\lean{exists_center_moment} \\
+\addlinespace[2pt]
+Theorem~\ref{thm:betti-mean} & \lean{WeightedMean.lean}\newline\lean{RateMean.lean}\newline\lean{BettiMean.lean} & \lean{WeightScheme.mean_shift},\newline\lean{exists_bettiMean_polynomial},\newline\lean{bettiMean_translate}, \lean{bettiMean_finset} \\
+\addlinespace[2pt]
+Proposition~\ref{prop:averaging} & \lean{Averaging.lean}\newline\lean{ResidueComparison.lean} & \lean{averagedTheory}, \lean{averageValue_upper},\newline\lean{averageValue_residue} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:dim-shift}, Prop.~\ref{prop:recurrence}, Lemma~\ref{lem:finite-stage} & \lean{ProfileRecurrence.lean}\newline\lean{Iteration.lean} & \lean{dimension_shift_k}, \lean{preserve_vanishing},\newline\lean{profile_recurrence}, \lean{finite_stage_vanishing},\newline\lean{MaximalGenerators.iter_vanishes} \\
+\addlinespace[2pt]
+Lemma~\ref{lem:binomial} & \lean{ProfileRecurrence.lean} & \lean{binomial_obstruction} \\
+\addlinespace[2pt]
+Theorem~\ref{thm:main} & \lean{Iteration.lean}\newline\lean{GrowthBound.lean}\newline\lean{TruthMines/Results/}\newline\lean{LocalBettiGrowth/Solution.lean} & \lean{MaximalGenerators.impossible_vanishing},\newline\lean{MaximalGenerators.bound},\newline\lean{TruthMines.Results.LocalBettiGrowth.}\newline\lean{uniformPolynomialMultiplicity} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Specification and verification trust boundary}
+
+What is verified by the Lean~4 kernel is the full mathematical proof of \lean{Claim.uniformPolynomialMultiplicity} (and of the explicit formula $D = (e+1)ST$ via \lean{MaximalGenerators.bound}) from Mathlib's definitions of commutative Noetherian local rings, finitely generated modules, residue fields, module length, and module-category $\Tor$, using only the three standard Lean axioms \lcode{[propext, Classical.choice, Quot.sound]}. Three boundary points remain outside the formal kernel claim:
+\begin{enumerate}
+  \item \emph{Existential vs.\ explicit exported statement.} The frozen result statement \lean{Claim.uniformPolynomialMultiplicity} exports an existential $D \in \NN$, whereas the explicit formula $D = (e+1)ST$ of~\eqref{eq:ring-constants} is proved (in terms of minimal-resolution ranks and $K(\mathbf{x}) \otimes_R R[0]$ homology lengths) by \lean{MaximalGenerators.bound} in Core (\lean{TruthMines/Core/RingTheory/LocalHomological/GrowthBound.lean}) and instantiated to prove the exported theorem.
+  \item \emph{Curvature equivalence in Corollary~\ref{cor:437}.} The equivalence between $\curv_R(M) \le 1$ (where $\curv_R(M) = \limsup_{n \ge 1} \beta_n^R(M)^{1/n}$) and the formal rate condition \lean{exponentialUpperRate} applied to \lcode{betti R M} at $r = 1$ (together with the resulting bound $\cx_R(M) \le D + 1$) is proved in prose in Section~\ref{sec:intro} rather than formalized as a separate \lean{limsup} definition inside \lean{LocalBettiGrowth}.
+  \item \emph{Contextual remarks.} Historical comparisons, attribution notes, and the contextual remark combining Corollary~\ref{cor:437} with the companion codepth bound~\cite{HexagonCodepth2026} are informal commentary outside the verified Lean~4 claim.
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
