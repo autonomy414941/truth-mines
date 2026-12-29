@@ -1294,6 +1294,475 @@ def verify_two_torus_os_clustering(
     )
 
 
+# ---------------------------------------------------------------------------
+# Claim 8: Anisotropic full-circle cylinder transverse Green coercivity & RT-383 closure
+# ---------------------------------------------------------------------------
+
+def _solve_exact_q_system(mat: list[list[Q]], rhs: list[Q]) -> list[Q]:
+    n = len(rhs)
+    aug = [row[:] + [rhs[i]] for i, row in enumerate(mat)]
+    for col in range(n):
+        piv = next((r for r in range(col, n) if aug[r][col] != 0), None)
+        require(piv is not None, f"singular rational linear system at column {col}")
+        aug[col], aug[piv] = aug[piv], aug[col]
+        pv = aug[col][col]
+        for c in range(col, n + 1):
+            aug[col][c] /= pv
+        for r in range(n):
+            if r != col and aug[r][col] != 0:
+                fac = aug[r][col]
+                for c in range(col, n + 1):
+                    aug[r][c] -= fac * aug[col][c]
+    return [aug[i][n] for i in range(n)]
+
+
+def verify_anisotropic_cylinder_ward(
+    data: dict,
+    cylinder_resistance_override: str | None = None,
+) -> None:
+    cfg = data["anisotropic_cylinder_ward"]
+    req_r2_2t2 = (
+        Q(cylinder_resistance_override)
+        if cylinder_resistance_override is not None
+        else Q(cfg["r2_2t2_resistance_floor"])
+    )
+
+    # 1. Foil S71-A1: Folding isotropic [-2r, 2r]^2 (r=2) onto [-4, 4]_x x (Z/4Z)_y (2t=4 < 9)
+    # wraps the outer annular frustrated cell (cx, cy) = (0, 3) onto y = (3+1) mod 4 == 0 at the origin!
+    r_foil = 2
+    require(
+        (0 - r_foil - 1) % 3 == 0 and (3 - r_foil - 1) % 3 == 0 and (r_foil < max(abs(0), abs(3)) < 2 * r_foil),
+        "F5 annular cell coordinates mismatch",
+    )
+    require((3 + 1) % 4 == 0, "folded annular edge must land on y=0 core")
+    e_unfrust = 4 * ((Q(1) - Q(1, 4)) ** 2) + 12 * ((Q(1, 4) - Q(0)) ** 2)
+    e_folded = e_unfrust - ((Q(1) - Q(1, 4)) ** 2) + ((Q(1) + Q(1, 4)) ** 2)
+    require(
+        e_unfrust == Q(3) and e_folded == Q(4) > e_unfrust,
+        "Foil S71-A1 folded core energy jump failed",
+    )
+
+    # 2. Theorem 71.1: Spanning-tree realizable full-circle spatial-wing cylinder
+    # Omega_{r+2, 2t} = [-(r+2), r+2]_x x (Z / 2t Z)_y across all (r, 2t) in {2, 3} x {2, 4, 6, 8}.
+    ad_i = (Q(1), Q(-1), Q(-1))
+    ad_j = (Q(-1), Q(1), Q(-1))
+    id3 = (Q(1), Q(1), Q(1))
+
+    g00_r2_2t2_min = Q(0)
+    tr_inv_max_r2 = Q(0)
+    for r in (2, 3):
+        rad_x = r + 2
+        for two_t in (2, 4, 6, 8):
+            t_half = two_t // 2
+            coords = [(x, y) for x in range(-rad_x, rad_x + 1) for y in range(two_t)]
+            idx = {pt: k for k, pt in enumerate(coords)}
+            n_sites = len(coords)
+            edges: list[tuple[int, int, tuple[Q, Q, Q]]] = []
+            for x in range(-rad_x, rad_x + 1):
+                for y in range(two_t):
+                    if x + 1 <= rad_x:
+                        tr = id3
+                        if y == 1:
+                            if x == r or x == -(r + 1):
+                                tr = ad_i
+                            elif x == r + 1 or x == -(r + 2):
+                                tr = ad_j
+                        edges.append((idx[(x, y)], idx[(x + 1, y)], tr))
+                    edges.append((idx[(x, y)], idx[(x, (y + 1) % two_t)], id3))
+
+            for u_e, v_e, tr_e in edges:
+                xu, _ = coords[u_e]
+                xv, _ = coords[v_e]
+                if abs(xu) <= r - 1 or abs(xv) <= r - 1:
+                    require(tr_e == id3, "central unpinned cylinder core violated")
+
+            orig = idx[(0, 0)]
+            rhs = [Q(1) if k == orig else Q(0) for k in range(n_sites)]
+            g00_colors = []
+            for c_col in range(3):
+                h_mat = [[Q(0) for _ in range(n_sites)] for _ in range(n_sites)]
+                for u_e, v_e, tr_e in edges:
+                    tc = tr_e[c_col]
+                    h_mat[u_e][u_e] += 1
+                    h_mat[v_e][v_e] += 1
+                    h_mat[u_e][v_e] -= tc
+                    h_mat[v_e][u_e] -= tc
+                sol = _solve_exact_q_system(h_mat, rhs)
+                g00_colors.append(sol[orig])
+
+            r_aniso = sum(Q(1, 4 * (2 * n + 1)) for n in range(min(r, t_half))) + Q(
+                max(0, r - t_half), 4 * t_half
+            )
+            r_planar = sum(Q(1, 4 * (2 * n + 1)) for n in range(r))
+            require(r_aniso >= r_planar, "anisotropic shell resistance fell below planar floor")
+            if t_half < r:
+                require(r_aniso > r_planar, "strict 2D-to-1D dimensional enhancement missing")
+
+            if r == 2 and two_t == 2:
+                require(r_aniso == Q(cfg["r2_2t2_resistance_floor"]), "R_{2,2}(2) mismatch")
+                g00_r2_2t2_min = min(g00_colors)
+                require(
+                    g00_r2_2t2_min >= req_r2_2t2,
+                    "anisotropic cylinder resistance floor failed",
+                )
+            if r == 3 and two_t == 2:
+                require(r_aniso == Q(cfg["r3_2t2_resistance_floor"]), "R_{2,2}(3) mismatch")
+            if r == 3 and two_t == 4:
+                require(r_aniso == Q(cfg["r3_2t4_resistance_floor"]), "R_{2,4}(3) mismatch")
+
+            for g_c in g00_colors:
+                require(g_c >= r_aniso, f"Green diagonal fell below R_aniso at r={r}, 2t={two_t}")
+            tr_inv = sum(Q(1) / g_c for g_c in g00_colors)
+            require(
+                tr_inv <= Q(3) / r_aniso <= Q(3) / r_planar,
+                f"Tr(G00^-1) bound violated at r={r}, 2t={two_t}",
+            )
+            if r == 2 and tr_inv > tr_inv_max_r2:
+                tr_inv_max_r2 = tr_inv
+
+    require(Q(cfg["planar_r2_floor"]) == Q(1, 3) and Q(cfg["planar_r3_floor"]) == Q(23, 60), "planar floor config mismatch")
+    print(
+        f"[anisotropic-cylinder-ward] R2_2(2)=1/2>1/3 min_G00(2,2)={float(g00_r2_2t2_min):.6f} "
+        f"max_TrInv(r=2)={float(tr_inv_max_r2):.6f}<=9 certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 9: Arbitrary-r surplus, mixed-parity bipartite cuts, Foil S71-A2 & S^3 torus commutator
+# ---------------------------------------------------------------------------
+
+def _s3_poly_moment(p0: int, p1: int, p2: int, p3: int) -> Q:
+    if (p0 % 2) or (p1 % 2) or (p2 % 2) or (p3 % 2):
+        return Q(0)
+    a, b, c, d = p0 // 2, p1 // 2, p2 // 2, p3 // 2
+    num = 1
+    den = factorial(a + b + c + d + 1)
+    for t in (a, b, c, d):
+        num *= factorial(2 * t)
+        den *= (4**t) * factorial(t)
+    return Q(num, den)
+
+
+def _poly4_mul(p_a: dict[tuple[int, int, int, int], Q], p_b: dict[tuple[int, int, int, int], Q]) -> dict[tuple[int, int, int, int], Q]:
+    out: dict[tuple[int, int, int, int], Q] = {}
+    for k1, v1 in p_a.items():
+        for k2, v2 in p_b.items():
+            key = (k1[0] + k2[0], k1[1] + k2[1], k1[2] + k2[2], k1[3] + k2[3])
+            nv = out.get(key, Q(0)) + v1 * v2
+            if nv == 0:
+                out.pop(key, None)
+            else:
+                out[key] = nv
+    return out
+
+
+def _poly4_add(
+    p_a: dict[tuple[int, int, int, int], Q],
+    p_b: dict[tuple[int, int, int, int], Q],
+    scale: Q = Q(1),
+) -> dict[tuple[int, int, int, int], Q]:
+    out = dict(p_a)
+    for key, val in p_b.items():
+        nv = out.get(key, Q(0)) + scale * val
+        if nv == 0:
+            out.pop(key, None)
+        else:
+            out[key] = nv
+    return out
+
+
+def verify_mixed_parity_bipartite_and_torus_commutator_140(
+    data: dict,
+    torus_commutator_override: str | None = None,
+) -> None:
+    cfg = data["mixed_parity_torus_140"]
+    expected_s11 = (
+        Q(torus_commutator_override)
+        if torus_commutator_override is not None
+        else Q(cfg["torus_s1_1_s2_1_commutator"])
+    )
+
+    # 1. Theorem 71.2(a): Closed-form arbitrary-r multi-component incidence surplus identity
+    # (127/100)^(2r) = (260144641 / 10^8) * (16129 / 10^4)^(r - 2) for all integers r >= 2
+    base_r2 = Q(127, 100) ** 4
+    step_ratio = Q(127, 100) ** 2
+    require(
+        base_r2 == Q(260144641, 10**8) and step_ratio == Q(16129, 10**4) > Q(8, 5) > 1,
+        "arbitrary-r surplus inductive base/step identity failed",
+    )
+    for r_comp in range(2, 40):
+        require(
+            Q(127, 100) ** (2 * r_comp) == base_r2 * (step_ratio ** (r_comp - 2)) >= base_r2,
+            f"arbitrary-r surplus recurrence failed at r={r_comp}",
+        )
+
+    # 2. Theorem 71.2(b): Exhaustive GF(2) verification of all 2^7 - 1 = 127 nonempty binary-even
+    # plaquette sets inside the 4D hypercube {0,1}^4 (16 vertices, 32 edges, 24 faces)
+    verts4 = [(a, b, c, d) for a in (0, 1) for b in (0, 1) for c in (0, 1) for d in (0, 1)]
+    edges4 = []
+    for v in verts4:
+        for d_ax in range(4):
+            if v[d_ax] == 0:
+                w = list(v)
+                w[d_ax] = 1
+                edges4.append((v, tuple(w)))
+    e4_idx = {e: i for i, e in enumerate(edges4)}
+    faces4 = []
+    for v in verts4:
+        for d1 in range(4):
+            for d2 in range(d1 + 1, 4):
+                if v[d1] == 0 and v[d2] == 0:
+                    v00 = v
+                    v10 = list(v); v10[d1] = 1; v10_t = tuple(v10)
+                    v01 = list(v); v01[d2] = 1; v01_t = tuple(v01)
+                    v11 = list(v); v11[d1] = 1; v11[d2] = 1; v11_t = tuple(v11)
+                    fe = (
+                        e4_idx[(v00, v10_t)],
+                        e4_idx[(v00, v01_t)],
+                        e4_idx[(v10_t, v11_t)],
+                        e4_idx[(v01_t, v11_t)],
+                    )
+                    faces4.append(fe)
+    require(len(edges4) == 32 and len(faces4) == 24, "{0,1}^4 skeleton counts mismatch")
+    d2_rows4 = [
+        sum(1 << fj for fj, fe in enumerate(faces4) if ei in fe)
+        for ei in range(32)
+    ]
+    ker_f2 = _gf2_kernel_basis(d2_rows4, 24)
+    require(len(ker_f2) == 7, "{0,1}^4 binary cycle nullity must equal 7")
+
+    max_chord_ratio = Q(0)
+    for mask in range(1, 1 << len(ker_f2)):
+        f_mask = 0
+        for bi in range(len(ker_f2)):
+            if (mask >> bi) & 1:
+                f_mask ^= ker_f2[bi]
+        m1 = f_mask.bit_count()
+        degs = [0] * 32
+        for fj in range(24):
+            if (f_mask >> fj) & 1:
+                for ei in faces4[fj]:
+                    degs[ei] += 1
+        require(all(d % 2 == 0 for d in degs), "non-even boundary in GF(2) kernel")
+        e2_c = sum(1 for d in degs if d == 2)
+        e4_c = sum(1 for d in degs if d == 4)
+        e6_c = sum(1 for d in degs if d == 6)
+        chords = sum(
+            1
+            for fj in range(24)
+            if not ((f_mask >> fj) & 1) and all(degs[ei] > 0 for ei in faces4[fj])
+        )
+        # Global Z^4 incidence inequality: 4 |Chord| <= 4 E_2 + 2 E_4 == 8 m_1 - 6 E_4 - 12 E_6
+        require(
+            4 * chords <= 4 * e2_c + 2 * e4_c == 8 * m1 - 6 * e4_c - 12 * e6_c,
+            "global Z^4 chordal-diaphragm incidence bound violated",
+        )
+        rat = Q(chords, m1)
+        if rat > max_chord_ratio:
+            max_chord_ratio = rat
+    require(max_chord_ratio == Q(cfg["hypercube_max_chord_ratio"]) == Q(1, 2), "{0,1}^4 max chord ratio must equal 1/2")
+
+    # 3. Foil S71-A2: Explicit 24-face (ell=3) disconnected-odd adjoint cylinder bridge O_1 uplus E_3 uplus O_2
+    def cube3_faces_x0(x_shift: int) -> set[tuple[tuple[int, int, int, int], int, int]]:
+        out_f: set[tuple[tuple[int, int, int, int], int, int]] = set()
+        for c_ax, a1, a2 in ((0, 1, 2), (1, 0, 2), (2, 0, 1)):
+            for side in (0, 1):
+                base = [x_shift, 0, 0, 0]
+                base[c_ax] += side
+                out_f.add((tuple(base), a1, a2))
+        return out_f
+
+    o1_cube = cube3_faces_x0(0)
+    o2_cube = cube3_faces_x0(4)
+    e3_tube: set[tuple[tuple[int, int, int, int], int, int]] = set()
+    for xs in (1, 2, 3):
+        e3_tube.add(((xs, 0, 0, 0), 0, 1))
+        e3_tube.add(((xs, 0, 1, 0), 0, 1))
+        e3_tube.add(((xs, 0, 0, 0), 0, 2))
+        e3_tube.add(((xs, 1, 0, 0), 0, 2))
+    require(len(o1_cube) == 6 and len(o2_cube) == 6 and len(e3_tube) == 12, "24-face bridge face counts mismatch")
+    require(len((o1_cube | o2_cube) & e3_tube) == 0 and len(o1_cube & o2_cube) == 0, "bridge sets overlap")
+
+    links_o1 = {e for f in o1_cube for e in _sq4_geometry(f)[1]}
+    links_o2 = {e for f in o2_cube for e in _sq4_geometry(f)[1]}
+    links_e3 = {e for f in e3_tube for e in _sq4_geometry(f)[1]}
+    require(len(links_o1 & links_o2) == 0, "O_1 and O_2 must be completely link-disjoint")
+    require(len(links_e3 & links_o1) == 4 and len(links_e3 & links_o2) == 4, "E_3 must attach along two 4-cycle rims")
+    ext_links = links_e3 - (links_o1 | links_o2)
+    require(len(ext_links) == 20, "E_3 external link count must equal 20")
+    for el in ext_links:
+        deg_e3 = sum(1 for f in e3_tube if el in _sq4_geometry(f)[1])
+        require(deg_e3 == 2, "external link of E_3 failed even/degree>=2 closure")
+
+    b_q = Q(7, 5)
+    i1_lo, _ = bessel_I_bounds(b_q, 1, 28)
+    _, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    _, i3_hi = bessel_I_bounds(b_q, 3, 28)
+    q_hi = sup_q(Q(i2_hi, i1_lo), 10**15)
+    q2_hi = sup_q(Q(i3_hi, i1_lo), 10**15)
+    ag = Q(1001, 1000) * Q(1017, 1000)
+    z_hi = sup_q(ag * q_hi, 10**15)
+    u_cyl = sup_q((ag * q2_hi) ** 4, 10**18)
+    r_cyl = 5 * u_cyl
+    require(r_cyl < Q(1, 5000), "4D turning adjoint cylinder step ratio too large")
+    z_12 = sup_q(z_hi**12, 10**18)
+    cyl_sv_hi = Q(0)
+    for ell in range(3, 18):
+        m_tot = 12 + 4 * ell
+        mult = m_tot * 24 * (5**ell)
+        term = Q((m_tot - 1) * mult * 16) * z_12 * (u_cyl**ell)
+        cyl_sv_hi += sup_q(term, 10**22)
+    ratio_cyl = Q(19 * 19, 18 * 18) * r_cyl
+    tail_cyl = 16 * 24 * 36 * (18 * 18) * z_12 * (r_cyl**18) / (1 - ratio_cyl)
+    cyl_sv_hi += sup_q(tail_cyl, 10**22)
+    require(cyl_sv_hi < Q(cfg["cylinder_bridge_sv_hi"]), "Foil S71-A2 cylinder bridge SV cap exceeded")
+
+    # 4. Theorem 71.2(c): Exact S^3 quaternionic Pauli transfer K = diag(1, -1/3, -1/3, -1/3)
+    # and genus-1 Clifford torus intersecting meridian/longitude spin-1 chord identity (-1/3)^(s_1)
+    x_vars = [
+        {(1 if j == 0 else 0, 1 if j == 1 else 0, 1 if j == 2 else 0, 1 if j == 3 else 0): Q(1)}
+        for j in range(4)
+    ]
+    one_p = {(0, 0, 0, 0): Q(1)}
+    chi1_p = _poly4_add({(2, 0, 0, 0): Q(4)}, one_p, Q(-1))
+
+    m_free = [[Q(0) for _ in range(4)] for _ in range(4)]
+    m_spin1 = [[Q(0) for _ in range(4)] for _ in range(4)]
+    for mu in range(4):
+        for nu in range(4):
+            x_mn = _poly4_mul(x_vars[mu], x_vars[nu])
+            m_free[mu][nu] = 4 * sum(v * _s3_poly_moment(*k) for k, v in x_mn.items())
+            x_mn_c = _poly4_mul(x_mn, chi1_p)
+            m_spin1[mu][nu] = 4 * sum(v * _s3_poly_moment(*k) for k, v in x_mn_c.items())
+
+    for mu in range(4):
+        for nu in range(4):
+            require(m_free[mu][nu] == (Q(1) if mu == nu else Q(0)), "M_free != I_4")
+            exp_sp = Q(1) if (mu == 0 and nu == 0) else (Q(-1, 3) if mu == nu else Q(0))
+            require(m_spin1[mu][nu] == exp_sp, "M_spin1 != diag(1, -1/3, -1/3, -1/3)")
+
+    # Trace(R(B)) = chi_1(B) = 4 b_0^2 - 1 on S^3
+    for s1 in range(1, 7):
+        p00 = m_spin1[0][0] ** s1
+        ppp = m_spin1[1][1] ** s1
+        tr_b_poly = _poly4_add({(0, 0, 0, 0): p00}, chi1_p, ppp)
+        val_s2_0 = sum(v * _s3_poly_moment(*k) for k, v in tr_b_poly.items())
+        tr_b_chi1 = _poly4_mul(tr_b_poly, chi1_p)
+        val_s2_1 = sum(v * _s3_poly_moment(*k) for k, v in tr_b_chi1.items())
+        require(val_s2_0 == Q(1), f"parallel torus chords failed at s1={s1}")
+        if s1 == 1:
+            require(val_s2_1 == expected_s11, "torus commutator expectation mismatch")
+        require(val_s2_1 == (Q(-1, 3) ** s1), f"intersecting torus chord power failed at s1={s1}")
+
+    print(
+        f"[mixed-parity-torus-140] chord_max=1/2 K_spin1=(1,-1/3,-1/3,-1/3) "
+        f"comm(1,1)=-1/3 cyl_sv<{float(cyl_sv_hi):.3e} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 10: 4D polycube-chain diaphragm SV budget & 5-step pure-Lean dyadic Ward staircase
+# ---------------------------------------------------------------------------
+
+def _arctan_inv_iv(m_inv: int, pairs: int = 12) -> RatInterval:
+    require(m_inv >= 2 and pairs >= 2, "invalid _arctan_inv_iv arguments")
+    x = Q(1, m_inv)
+    x2 = x * x
+    s_even = Q(0)
+    cur = x
+    for k in range(pairs):
+        s_even += cur / (4 * k + 1) - (cur * x2) / (4 * k + 3)
+        cur *= x2 * x2
+    s_odd = s_even + cur / (4 * pairs + 1)
+    return RatInterval(s_even, s_odd).trim()
+
+
+def verify_polycube_diaphragm_and_multistep_ward_staircase(
+    data: dict,
+    polycube_sv_cap_override: str | None = None,
+) -> None:
+    cfg = data["polycube_ward_staircase"]
+    sv_cap = (
+        Q(polycube_sv_cap_override)
+        if polycube_sv_cap_override is not None
+        else Q(cfg["polycube_chain_sv_hi"])
+    )
+
+    # 1. Theorem 71.3(a): Outward-rounded rational bound over ALL 4D opposite-face turning
+    # polycube chains (k >= 4, m = 4k + 2 + s >= 21, 1 <= s <= k - 1 integer-spin diaphragms)
+    # at (b = 7/5 = 1.40, g = 1.017, alpha = 1.001)
+    b_q = Q(7, 5)
+    i1_lo, _ = bessel_I_bounds(b_q, 1, 28)
+    _, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    _, i3_hi = bessel_I_bounds(b_q, 3, 28)
+    q_hi = sup_q(Q(i2_hi, i1_lo), 10**15)
+    q2_hi = sup_q(Q(i3_hi, i1_lo), 10**15)
+    ag = Q(1001, 1000) * Q(1017, 1000)
+    z_hi = sup_q(ag * q_hi, 10**15)
+    u_hi = sup_q(3 * ag * q2_hi, 10**15)
+
+    r_base = sup_q(3 * (z_hi**4), 10**15)
+    sv_chain_hi = Q(0)
+    for k in range(4, 35):
+        m1 = 4 * k + 2
+        rk = r_base**k
+        for s in range(1, k):
+            m_tot = m1 + s
+            if m_tot <= 20:
+                continue
+            pref_cfg = ((4 * k + 4) + 2 * s) * comb(k - 1, s)
+            term = Q((m_tot - 1) * pref_cfg * 4, 3) * (z_hi**2) * rk * (u_hi**s)
+            sv_chain_hi += sup_q(term, 10**18)
+
+    r_chain = sup_q(r_base * (1 + u_hi), 10**15)
+    require(r_chain < Q(44, 1000), "4D polycube chain ratio exceeded 0.044")
+    ratio_k2 = Q(36 * 36, 35 * 35) * r_chain
+    require(ratio_k2 < Q(1, 10), "4D polycube tail ratio exceeded 0.1")
+    tail_chain = 4 * (z_hi**2) * 11 * (35 * 35) * (r_chain**35) / (1 - ratio_k2)
+    sv_chain_hi += sup_q(tail_chain, 10**18)
+
+    require(sv_chain_hi <= sv_cap, "polycube chain SV derivative sum exceeded cap")
+    res_budget = Q(cfg["residual_sv_budget"])
+    require(2400 * sv_chain_hi < res_budget, "polycube chain SV share exceeded 1/2400 of residual budget")
+
+    # 2. Theorem 71.3(b) & Foil S71-A3: Self-contained Machin-pi 5-step 2-loop dyadic short-aspect
+    # crossover staircase from b_0 = 18682/15625 = 1.195648 to b_5 > 2.60377 > 2.50
+    pi_iv = ((_arctan_inv_iv(5, 12) * 4 - _arctan_inv_iv(239, 5)) * 4).trim()
+    require(Q("3.14159265358979") < pi_iv.lo and pi_iv.hi < Q("3.14159265358980"), "Machin pi enclosure failed")
+
+    a_2l = (RatInterval.exact(11) / ((pi_iv * pi_iv) * 3)) * _LN2_IV
+    b_2l = (RatInterval.exact(17) / (pi_iv.pow_int(4) * 3)) * _LN2_IV
+    b_cur = RatInterval.exact(Q(18682, 15625))
+    steps_b = [b_cur]
+    for _ in range(5):
+        b_cur = (b_cur + a_2l + (b_2l / b_cur)).trim()
+        steps_b.append(b_cur)
+
+    # 1 dyadic step crosses 1.40; 5 dyadic steps cross 2.50 (L_k = 8, 16, 32, 64, 128 -> 256)
+    require(steps_b[1].lo > Q(7, 5), "step 1 failed to cross b=1.40")
+    require(steps_b[5].lo > Q(cfg["dyadic_5step_b5_lo"]) > Q(5, 2), "step 5 failed to cross b_*=2.50")
+
+    eps_dots = Q(2919142, 10**8)
+    f2_ed = f2_iv(RatInterval.exact(eps_dots))
+    f2_ed_sq = f2_iv(RatInterval.exact(eps_dots * eps_dots))
+    carry_ratio = (f2_ed_sq * 8) / f2_ed
+    require(carry_ratio.hi < Q(cfg["carry_ratio_hi"]) < Q(1, 4), "quadratic dyadic carry ratio exceeded cap")
+
+    # Foil S71-A3: Without spatial doubling (fixed L = L_0), carry fails to square and 5 steps
+    # overflow the single-box trigger ceiling by > 3.7986x!
+    fixed_5step_overflow = ((f2_ed - f2_ed_sq * 8) * 5) / f2_ed
+    require(
+        fixed_5step_overflow.lo > Q(cfg["fixed_scale_5step_overflow_lo"]) > 3,
+        "Foil S71-A3 fixed-scale 5-step overflow check failed",
+    )
+
+    print(
+        f"[polycube-ward-staircase] chain_sv={float(sv_chain_hi):.8f} "
+        f"b1>{float(steps_b[1].lo):.5f} b5>{float(steps_b[5].lo):.5f} "
+        f"carry<{float(carry_ratio.hi):.5f} fixed_overflow>{float(fixed_5step_overflow.lo):.4f}x certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1307,6 +1776,9 @@ def main() -> int:
             "multicomponent-mixed-140",
             "mayer-vietoris-cuprank-140",
             "two-torus-os-clustering",
+            "anisotropic-cylinder-ward",
+            "mixed-parity-torus-140",
+            "polycube-ward-staircase",
         ),
         default="all",
     )
@@ -1319,6 +1791,9 @@ def main() -> int:
     parser.add_argument("--component-surplus-override", default=None)
     parser.add_argument("--cuprank-floor-override", default=None)
     parser.add_argument("--os-prefactor-override", default=None)
+    parser.add_argument("--cylinder-resistance-override", default=None)
+    parser.add_argument("--torus-commutator-override", default=None)
+    parser.add_argument("--polycube-sv-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -1349,6 +1824,21 @@ def main() -> int:
         verify_two_torus_os_clustering(
             data,
             os_prefactor_override=args.os_prefactor_override,
+        )
+    if args.claim in ("all", "anisotropic-cylinder-ward"):
+        verify_anisotropic_cylinder_ward(
+            data,
+            cylinder_resistance_override=args.cylinder_resistance_override,
+        )
+    if args.claim in ("all", "mixed-parity-torus-140"):
+        verify_mixed_parity_bipartite_and_torus_commutator_140(
+            data,
+            torus_commutator_override=args.torus_commutator_override,
+        )
+    if args.claim in ("all", "polycube-ward-staircase"):
+        verify_polycube_diaphragm_and_multistep_ward_staircase(
+            data,
+            polycube_sv_cap_override=args.polycube_sv_cap_override,
         )
     return 0
 

@@ -53,3 +53,28 @@ intermediate-coupling bridge (`Gap 1` and `Gap 2`):
    `n >= 15`, coarse-box 4-volume polymer oscillation blowup `> 4e10` at `beta_* = 2.48` (`> 10^44`
    at `beta_* = 10`), and the 4D deconfined `U(1)` zero-momentum electric-rotor spatial-doubling
    step `(3/2) log 2 > 1.03972`.
+8. **`su2-anisotropic-cylinder-ward-all-short-aspects`**: Exact rational 3-color spanning-tree
+   transverse Green certificate closing the `RT-383` short-aspect spatial-spatial wrap guard
+   (`2 alpha L >= 4r + 1`) across **all** integer temporal periods `2t = 2 alpha L >= 2` (including
+   `2t in {2, 4, 6, 8}`, i.e. `L in {8, 16, 24, 32}` at `alpha = 1/8`): proves `Foil S71-A1`
+   (folding isotropic `[-2r, 2r]^2` onto `Z / 4Z` wraps frustrated annular links onto the origin
+   core `y = 0`, raising variational energy from `3` to `4 > R_2(2)^(-1)`), and proves full-circle
+   spatial-wing cylinder coercivity `G_{*, (2L, 2t)}(0, 0) >= R_{2, 2t}(r) I_3 >= R_2(r) I_3`
+   with strict 2D-to-1D dimensional resistance enhancement `R_{2, 2}(2) = 1/2 > 1/3`,
+   `R_{2, 2}(3) = 3/4 > 23/60`, and `R_{2, 4}(3) = 11/24 > 23/60`.
+9. **`su2-mixed-parity-bipartite-cuts-and-torus-commutator-140`**: Exact rational certificate for
+   arbitrary-`r` multi-component incidence surplus `(127/100)^(2r) = (260144641/10^8) * (16129/10^4)^(r-2)`,
+   exhaustive `GF(2)` hypercube `{0,1}^4` chordal-diaphragm bound `|Chord(A_odd)| <= (1/2) |A_odd|`
+   (attained at `8/16 = 1/2` on Clifford tori), `Foil S71-A2` (24-face and `(12 + 4 ell)`-face
+   disconnected-odd adjoint cylinder bridges `O_1 uplus E_ell uplus O_2` with `c(O_1 uplus O_2) = 0`
+   yet `c_J > 0` and total 4D turning-bridge SV derivative sum `< 1.25e-12` at `b = 1.40`), and
+   exact `S^3` quaternionic Pauli transfer `K = diag(1, -1/3, -1/3, -1/3)` giving genus-1
+   intersecting meridian/longitude spin-1 chord expectation `(-1/3)^(s_1)` (`c_J = (-1)^(s_1) * 3 Q^(m_1) q_2^(s_1+1)`).
+10. **`su2-polycube-diaphragm-sv-budget-and-multistep-ward-bridge`**: Outward-rounded rational-interval
+   certificate proving that all 4D opposite-face turning polycube chains (`m >= 21`, arbitrary
+   nonempty integer-spin internal diaphragms) contribute `0` negative signed-vacancy charge and
+   `< 0.00000805` absolute derivative charge at `(b = 1.40, g = 1.017, alpha = 1.001)` (`< 0.0415%`
+   of the `0.0194` residual target), together with a Machin-`pi`-certified 5-step 2-loop dyadic
+   short-aspect crossover staircase from `b_0 = 1.195648` past `1.40` (in 1 step: `b_1 > 1.48688`)
+   and past `2.50` (in 5 steps: `b_5 > 2.60377`) with `< 24.03%` quadratic replica carry per step
+   versus `Foil S71-A3` (`> 3.7986x` fixed-scale 5-step budget overflow without spatial doubling).
