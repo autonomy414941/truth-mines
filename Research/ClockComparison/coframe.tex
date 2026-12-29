@@ -1,0 +1,498 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Coulomb coframes near a continuous Lorentz metric},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Coulomb coframes near\\[3pt] a continuous Lorentz metric\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Small curvature, matrix oscillation and a flat limit\par}
+\bigskip
+
+\newcommand{\Lor}{\mathrm{SO}^+(1,3)}
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\avg}{\mathop{\rlap{\hspace{0.225em}\rule[0.55ex]{0.48em}{0.09ex}}\int}\nolimits}
+\newcommand{\mn}[2]{\mathop{\mathrm{av}}\nolimits_{#1} #2}
+\newcommand{\osc}{\mathrm{osc}}
+\noindent
+In a continuous Lorentz chart a curvature estimate costs
+no control of the pure coordinate part of the Christoffel symbols.
+But passing from coordinate to orthonormal curvature may cost two
+factors of an uncontrolled boost, even in Coulomb gauge.
+We use the torsion equation to estimate the oscillation of a
+coframe modulo the noncompact group on every scale.
+
+Write $\eta=\mathrm{diag}(-1,1,1,1)$. All norms, div, normal
+boundary conditions and balls on the base are Euclidean. We
+use smooth metrics on neighbourhoods of closed sets. No bound
+on \emph{any} coordinate derivative of the metric is assumed other
+than the indicated curvature hypothesis. Write $R=\Rm^\alpha{}_{\beta ij}$
+in coordinates. A frame $X$ has columns $X_a$, coframe
+$\theta=X^{-1}$ and connection $B$ given by
+$\nabla_i X=X B_i$. Thus
+\begin{equation}\label{structure}
+ \theta^T\eta\theta=g,\qquad
+ d\theta=-B\wedge\theta,\qquad
+ dB+B\wedge B=\theta R X.
+\end{equation}
+Frames respect orientation and time orientation, with $\partial_0$
+future. We require $\theta$ to send the average time direction
+to rest in the sense that $\int\theta(\partial_0)$ is parallel
+to $e_0$.
+
+\begin{thm}[A ball estimate]\label{ball}
+Let $2<s<\min(q,4)$ and $p<\infty$ be arbitrarily large.
+On the unit ball $D\subset\R^4$ suppose
+\[
+ \tau=\|g-\eta\|_\infty,\qquad \rho=\|R\|_q
+\]
+are sufficiently small depending only on the exponents. There
+is a smooth orthonormal frame with the above normalization,
+\begin{align}
+ \Div B=0,\quad B_\nu=0\ \text{on }\partial D,\qquad&
+ \|B\|_{W^{1,s}(D)}\le C\rho,\label{gauge}\\
+ \|\theta-I\|_{L^p(D)}+\|X-I\|_{L^p(D)}
+ &\le C_p(\tau+\rho),\label{frame}
+\end{align}
+after a constant spatial rotation. Here $\Div B=0$ holds in $D$.
+\end{thm}
+
+\begin{thm}[A flat limit]\label{flat}
+On a fixed open subset of $\R^4$, suppose $g_j\to\eta$
+locally uniformly and $R_j$ are locally bounded in $L^q$, $q>2$.
+On any compact subdomain one can choose smooth orthonormal frames
+such that, for prescribed $p<\infty$ and $2<s<\min(q,4)$,
+\begin{align}
+ X_j,\theta_j&\longrightarrow I\quad\text{in } L^p,\nonumber\\
+ B_j&\rightharpoonup 0\quad\text{in }W^{1,s},
+ \qquad B_j\to0\quad\text{in }L^a,\quad a<4s/(4-s).
+ \label{flatconv}
+\end{align}
+In particular if $s>3$, $B_j\to0$ also in $L^s_t L^\infty_x$
+on compact cylinders in the interior. The convergence holds
+for the full sequence. The gauges need only be Coulomb on the
+individual balls before patching.
+\end{thm}
+
+Smallness here is measured on the base. The gauge argument is
+inspired by Uhlenbeck \cite{U}. The usual invariance of the
+positive fibre norm under the structure group is unavailable.
+The estimates below concern the Levi-Civita connection, in
+particular torsion is essential to our proof.
+
+\section{Oscillation relative to a Lorentz matrix}
+
+Use the sets $Q=D\cap B(z,r)$, $z\in\overline D$, $0<r\le2$,
+including $D$ itself. Write $\mn{Q}{f}=|Q|^{-1}\int_Q f$.
+These sets are convex, contain a ball of radius at least $r/4$
+and have diameter at most $2r$. For a coframe define
+\[
+ n_Q=\inf_{L\in\Lor}\mn{Q}{|L^{-1}\theta-I|},
+ \qquad N(r)=\sup_{Q:\ \mathrm{radius}\le r}n_Q,
+ \qquad N=N(2).
+\]
+Use the Frobenius norm. The infimum is attained by some $L_Q$,
+since $\theta^{-1}$ is bounded for an individual smooth
+metric and frame. $N$ is continuous under uniform changes in
+the coframe about any such frame. It is unchanged by a constant
+proper orthochronous Lorentz transformation on the left.
+We will bootstrap $N$ itself, including on balls meeting the
+boundary.
+
+\begin{lem}[Moments]\label{JN}
+For any fixed $m<\infty$, when $N$ is sufficiently small,
+\[
+ \left(\mn{Q}{|L_Q^{-1}\theta-I|^m}\right)^{1/m}
+ \le C_m N(\min(2r,2)).
+\]
+\end{lem}
+\begin{proof}
+Put $\delta=N(\min(2r,2))$, $f_Q=|L_Q^{-1}\theta-I|$.
+If two sets have comparable volumes and overlap on a fixed
+fraction of each, their minimizers satisfy
+$|L_Q^{-1}L_{Q'}-I|\le C\delta$ for the radii in question.
+Indeed choose a point where the two errors are both $\le C\delta$
+and take a quotient of the two normalized matrices.
+In particular $\int_{2Q}f_Q\le C\delta |Q|$ where the enlarged
+ball is again clipped to $D$.
+
+Fix a large numerical $A$. Apart from a null set, points in $Q$
+with $f_Q>A\delta$ have a largest radius in
+$\{2^{-k}r:k\ge0\}$ with clipped-ball mean $>A\delta$
+about that point. The radius is less than $r/16$ by the last
+integral bound if $A$ is large enough. The zero case for
+$\delta$ is immediate. Select disjoint such balls by decreasing
+radii with their fivefold enlargements $Q_i$ covering the bad
+set, always clipping to $D$. Then
+\[
+ \sum |Q_i|\le(C/A)|Q|,\qquad
+ \mn{Q_i}{f_Q}\le C A\delta,\qquad
+ |L_Q^{-1}L_{Q_i}-I|\le C A\delta .
+\]
+For the second estimate compare with the next dyadic radius
+above the enlarged radius. For the third use the same quotient
+argument inside $Q_i$. No containment in $Q$ is needed.
+
+Repeat inside each $Q_i$. Take $A$ fixed with $C/A\le1/2$.
+Along a chain of length $k$ ending at a good point the error
+relative to the first matrix is at most
+$(1+C A\delta)^{k+1}-1$, by multiplication of the factors.
+The union at depth $k$ has measure at most $2^{-k}|Q|$.
+Even with overlaps we can sum the bounds on the good pieces.
+This gives the assertion since
+$\sum 2^{-k}(k+1)^m(1+CA\delta)^{mk}$ is bounded for small
+$\delta$.
+\end{proof}
+
+\begin{lem}[Incompatible Korn estimate]\label{korn}
+For any matrix field $F$ on $Q$ there is a constant matrix
+$K$ with $K^T\eta+\eta K=0$, $|K|\le C\mn{Q}{|F-I|}$ and
+\[
+ \|F-I-K\|_2\le C\left(
+ \|\sym(\eta(F-I))\|_2+r\|dF\|_2\right).
+\]
+The curl $d$ acts on rows.
+\end{lem}
+\begin{proof}
+For $U=\eta(F-I)$ take $\eta K$ the mean skew part of $U$.
+Twice $\partial_k U_{ij}$ is a sum of first derivatives of
+$U+U^T$ and row curls with fixed coefficients, by the
+usual cyclic permutation:
+\[
+ \partial_k(U_{ij}+U_{ji})+\partial_j(U_{ik}+U_{ki})
+ -\partial_i(U_{jk}+U_{kj})=2\partial_k U_{ij}
+ \quad\bmod\ dU.
+\]
+The mean-free $L^2$ norm is controlled by the $\dot H^{-1}$
+norm of the gradient with tests in $H^1_0$ normed by their
+gradient. This follows by duality from the Bogovski\u{\i}
+divergence estimate on star-shaped domains, uniform after
+rescaling by the indicated ball condition \cite{Bog}.
+The curl terms cost $Cr$ by Poincar\'e.
+\end{proof}
+
+\section{Closing the gauge estimate}
+
+Increase $p$ freely. With $a=4s/(4-s)$ choose it so that
+\begin{equation}\label{expo}
+ \frac1q+\frac2p<\frac1s,\qquad
+ \alpha=1-\frac4a-\frac8p>\frac4p.
+\end{equation}
+Suppose $N\le\delta_0$ and $\|B\|_{W^{1,s}}\le b_0$,
+where both constants will be small. Take $m=p$ in
+Lemma~\ref{JN}. Using $Q=D$ and the normalization, $L_D$
+is within $C N$ of a spatial rotation. Indeed
+$L_D^{-1}\mn{D}{\theta(\partial_0)}=e_0+O(N)$ has
+Lorentz length $1+O(N)$, fixing the time multiple, and the
+first column of $L_D^{-1}$ controls its boost.
+In particular, up to a spatial rotation,
+\begin{equation}\label{global}
+ \|\theta-I\|_p+\|X-I\|_p\le C_p(N+\tau),
+ \qquad \|\theta\|_p+\|X\|_p\le C_p ,
+\end{equation}
+where $X=g^{-1}\theta^T\eta$. Also $|L_Q|=|L_Q^{-1}|
+\le C_p r^{-4/p}$ by taking an average and inverting
+$\mn{Q}{(L_Q^{-1}\theta)}=I+O(N)$.
+
+Apply Lemma~\ref{korn} to $F=L_Q^{-1}\theta$. Here
+\[
+ 2\sym(\eta(F-I))=g-\eta-(F-I)^T\eta(F-I).
+\]
+The quadratic term in normalized $L^2$ costs
+$C N(\min(2r,2))^2$ by Lemma~\ref{JN}.
+By \eqref{structure}, \eqref{global} and H\"older,
+\[
+ r\left(\mn{Q}{|dF|^2}\right)^{1/2}\le
+ C_p r^\alpha \|B\|_{W^{1,s}} .
+\]
+Replacing $L_Q$ by $L_Q\exp K$ costs only another quadratic
+error beyond the linear correction. We obtain
+\begin{equation}\label{iterate}
+ N(r)\le C_p\left(\tau+r^\alpha\|B\|_{W^{1,s}}
+               +N(\min(2r,2))^2\right).
+\end{equation}
+For $r=2$ the last term can be absorbed.
+If $B$ is in Coulomb gauge, the div-curl estimate for
+one-forms on a ball with zero normal trace and no harmonic
+part gives
+\[
+ \|B\|_{W^{1,s}}\le C_s\|dB\|_s
+ \le C_{p,s}(\rho+\|B\|_{W^{1,s}}^2).
+\]
+We used $2s\le a$ and both frame factors in \eqref{structure}.
+First choose $\delta_0,b_0$ small, then choose $\tau,\rho$ so
+both bootstrap bounds improve strictly.
+
+\subsection{Continuation}
+
+For completeness consider $g_\lambda(y)=g(\lambda y)$ for
+$0\le\lambda\le1$. The curvature norm is bounded by
+$\lambda^{2-4/q}\rho$ and the initial metric is constant.
+Start with a constant normalized frame near $I$.
+The set of parameters admitting smooth normalized frames
+with the two strict bounds and the Coulomb equations is open.
+In fact vary the frame first by pointwise orthonormalization for
+the perturbed metric, then on the right by $\exp u$ where $u$
+is a mean-zero Lorentz algebra field in $W^{2,s}$. The map to
+divergence and normal component has values in compatible
+$L^s\times W^{1-1/s,s}$ data by the divergence theorem.
+At the solution its derivative is
+\[
+ u\longmapsto
+ (\Delta u+\partial_i[B_i,u],\,\partial_\nu u).
+\]
+This is an isomorphism by the mean-zero Neumann estimate,
+smallness of $B$ and the algebra and product estimates for
+$W^{2,s}$ acting on $W^{1,s}$. A small constant boost
+restores the normalization. All maps are smooth on the
+indicated Sobolev spaces. Solutions are smooth by elliptic
+regularity, as detailed next.
+
+For closedness, only here allow constants depending on the
+full smooth family. In coordinates
+\begin{equation}\label{DX}
+ dX=XB-\Gamma X
+\end{equation}
+with $d$ on functions. We have uniform $W^{1,c}$ control
+for some $c>4$ by \eqref{expo}. Thus $X,X^{-1}$ are
+bounded and \eqref{DX} then gives uniform $W^{2,s}$
+control by differentiating once and using $a\ge2s$.
+For a convergent sequence of parameters, pass to the
+limit weakly in $W^{2,s}$ and uniformly for the frame,
+weakly in $W^{1,s}$ for its connection. The improved
+bounds pass, as do the gauge and normalization.
+To see smoothness, write
+$B=X^{-1}(dX+\Gamma X)$. The equation for $\Delta X$
+has smooth coefficients in the coordinates and $(X,X^{-1})$
+and at most quadratic dependence on $dX$. The boundary
+condition is $\partial_\nu X=-\Gamma_\nu X$. Starting from
+$W^{2,s}$, the new interior right side is in $L^{a/2}$;
+the normal data have the corresponding trace regularity
+by the embedding $W^{2,s}\subset W^{1,a}$.
+Iterating with the improved exponents (taking finite
+slightly smaller exponents at endpoints) passes $4$ in
+finitely many steps since $s>2$. Standard regularity
+then gives smoothness up to the boundary. This also
+applies to the solutions from the implicit function theorem.
+Continuation and \eqref{global} prove Theorem~\ref{ball}.
+
+\section{Eliminating the limiting connection}
+
+On a unit ball as above take the sequence of normalized
+Coulomb frames, always choosing the final rotation by
+removing the spatial rotation in the polar decomposition of
+$L_D$. Take all smallness thresholds as small as needed
+below, and prove convergence up to a further constant
+spatial rotation if necessary.
+By \eqref{iterate} and absorption with $C_p\delta_0<2^{-\alpha-1}$,
+\begin{equation}\label{growth}
+ N_j(r)\le C_p(\tau_j+r^\alpha).
+\end{equation}
+Indeed iterate until reaching radius $2$.
+On every $Q$ the mean absolute oscillation of $\theta_j$
+about its mean is bounded by
+$C_p r^{-4/p}(\tau_j+r^\alpha)$, using $L_Q$.
+This gives compactness in $L^1$. For example, cover by
+radius-$r$ balls of bounded overlap and approximate by their
+averages on a subordinate measurable partition. At fixed $r$
+this has finite rank and its error has limit superior
+$O(r^{\alpha-4/p})$. Interpolation gives strong convergence
+on subsequences in any prescribed finite lower exponent,
+using larger $p$ to start. The limit $\theta$ is H\"older
+continuous up to the boundary by the mean oscillation
+criterion, with exponent $\alpha-4/p>0$.
+
+Pass to a further subsequence so $B_j$ has a weak $W^{1,s}$
+limit $B$, strong in $L^{a'}$ for $a'<a$. Now
+\begin{equation}\label{limit}
+ \theta\in\Lor,\quad d\theta=-B\wedge\theta,\quad
+ \Div B=0,\quad B_\nu=0.
+\end{equation}
+The first assertion follows from the metric relation,
+continuity and the two orientations. We give the regularity
+argument that permits use of uniqueness of the Levi-Civita
+connection at this stage.
+
+For each sufficiently small interior ball $Q$ minimize
+$\|L^{-1}\theta-I\|_{L^2(Q)}$ over $L\in\Lor$.
+For $F=L^{-1}\theta$, $\sup_Q|F-I|$ tends uniformly to zero
+with the radius, by continuity and bounded invertibility
+(compare first with the value at the centre, then use a point
+with error no larger than its root mean square). Apply
+Lemma~\ref{korn} and compare with $L\exp K$ as before.
+Both quadratic errors are bounded by
+$C\sup_Q|F-I|\|F-I\|_{L^2(Q)}$, so minimality and absorption
+give
+\[
+ \|\theta-\mn{Q}{\theta}\|_{L^2(Q)}
+ \le C r\|B\|_{L^2(Q)}.
+\]
+A mollification at radius $r$ therefore has gradient bounded
+pointwise by $C(\mn{Q}{|B|^2})^{1/2}$ on the smaller domain,
+with $Q$ centered at the point. Integrate and exhaust to
+obtain $\theta\in W^{1,2}(D)$ with no boundary loss.
+In particular $\partial_i\theta+B_i\theta$ is symmetric in
+the column and derivative indices by \eqref{limit}.
+Multiplication by $\theta^{-1}$ on the left makes it also
+metric compatible with $\eta$ by differentiating
+$\theta^T\eta\theta=\eta$. The two algebraic symmetries
+force it to vanish. Hence
+\[
+ \partial_i\theta=-B_i\theta .
+\]
+Testing against $\partial_i\theta$ and subtracting the
+mean of $\theta$ on the right using the Coulomb conditions,
+\[
+ \|d_{\rm full}\theta\|_2^2\le
+ \|d_{\rm full}\theta\|_2\|B\|_4
+ \|\theta-\mn{D}{\theta}\|_4
+ \le C\|B\|_4\|d_{\rm full}\theta\|_2^2 .
+\]
+Here $d_{\rm full}$ denotes the full array of derivatives.
+Smallness proves constancy and $B=0$. The limit is a spatial
+rotation by normalization. Consequently the distance to
+constant spatial rotations tends to zero on the whole
+sequence, and the frames can be rotated for convergence to
+$I$. No uniqueness of small Coulomb gauges has been used.
+
+\subsection{Patching on a fixed domain}
+
+For Theorem~\ref{flat} cover by finitely many fixed balls
+compactly contained in the open set. Their radii can be
+taken small enough that after scaling to the unit ball the
+curvature norms meet the threshold: they gain
+$r^{2-4/q}$. Use slightly smaller balls for the cover.
+On overlaps the transitions $T=\theta_i X_k$ between the
+chosen frames satisfy
+\[
+ dT=-B_i T+T B_k .
+\]
+They tend to $I$ strongly in large finite $L^p$ by the
+ball result. By this equation they converge in $W^{1,c}$
+locally for some $c>4$, hence uniformly on compact overlaps.
+Differentiating again gives locally bounded $W^{2,s}$ norms,
+using $dT$ bounded in $L^a$ and $2s<a$.
+Take a smooth partition of unity and form the weighted
+average of the frames. In any local frame it is a matrix
+tending uniformly to $I$ with bounded $W^{2,s}$ norm.
+Orthonormalize the average by Lorentz Gram--Schmidt.
+In each frame the resulting matrix $P$ has the same
+properties, since the inner products there are computed
+with $\eta$. This argument takes place on compact overlap
+sets containing the relevant intersections of supports.
+The new connection $P^{-1}B_iP+P^{-1}dP$ is bounded in
+$W^{1,s}$ and tends to zero in $L^{a'}$ for $a'<a$ by
+compact embedding, proving \eqref{flatconv}. If $s>3$ the
+last claim of the theorem follows by interpolating the
+strong $L^s$ convergence with bounded $L^s_t W^{1,s}_x$
+on a slightly larger cylinder, using the spatial embedding
+into continuous functions.
+
+\section{A flat test with an unbounded boost}
+
+Let $K$ interchange the time and first spatial directions and
+vanish in the other two, and write $L(f)=\exp(fK)$. For
+$\lambda>0,\ 0<\epsilon<1$ put
+\[
+ f(r)=\frac\lambda2\log\frac{1+\epsilon^2}{r^2+\epsilon^2},
+ \qquad Y(z)=L(f(|z|))z,\qquad \theta=dY .
+\]
+Then $\theta=L(f)(I+Kz\otimes df)$ with
+$|Kz|\,|df|\le\lambda$. Hence for $\lambda$ small
+$g=\theta^T\eta\theta=\eta+O(\lambda)$ uniformly. The
+curvature and the connection $B$ of this coframe vanish.
+The mean coframe is exactly $I$ by the boundary values of
+$Y$. Nevertheless at the origin its operator norm is at
+least $\epsilon^{-\lambda}$. It can diverge even as
+$\lambda\to0$. For fixed $\lambda$ the $p$-th moments
+are uniformly bounded precisely for $\lambda p<4$, by
+radial integration, including the logarithmic divergence
+at equality. The same test can be put in a single
+punctured chart tending continuously to $\eta$ by taking
+$f(r)=\log(1+\lambda|\log r|)$ on $0<r<1$:
+$r|f'|\to0$ and first metric derivatives are $O(1/r)$.
+This example concerns coordinate control alone.
+
+\paragraph{Scope.}
+No assertion of pointwise bounds on $X$ or $\theta$ is made.
+In particular $B$ is a one-form in \emph{coordinate} directions.
+Replacing its base index by a frame index incurs another
+potentially unbounded factor. This distinction matters in
+energy estimates near a candidate spacelike exit.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{U} K.~Uhlenbeck, \emph{Connections with $L^p$ bounds
+on curvature}, Comm.\ Math.\ Phys.\ \textbf{83} (1982), 31--42.
+\bibitem{Bog} G.~P.~Galdi, \emph{An Introduction to the
+Mathematical Theory of the Navier--Stokes Equations}, second
+edition, Springer, 2011, Chapter III, Section 3. See also
+M.~Botti and L.~Mascotto, \emph{A Ne\v{c}as--Lions inequality
+with symmetric gradients on star-shaped domains based on a
+first order Babu\v{s}ka--Aziz inequality},
+\href{https://www.mate.polimi.it/biblioteca/add/qmox/52-2024.pdf}{MOX report 52/2024},
+for quantitative divergence bounds.
+\end{thebibliography}
+\end{document}

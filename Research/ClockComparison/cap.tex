@@ -1,0 +1,557 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Curvature concentration at spacelike exits},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Curvature concentration\\[3pt] at spacelike exits\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Vacuum evolution, scale transfer and a regular Cauchy cap\par}
+\bigskip
+
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\Ga}{\Gamma}
+\newcommand{\ang}{\angle}
+\noindent
+Let $M$ be a smooth four-dimensional maximal globally hyperbolic
+vacuum development. Consider \emph{any} continuous Lorentzian
+extension with a point $P\notin M$ in a smooth coordinate
+chart $(t,y)$ centered there, metric $g(P)=\eta$,
+$\partial_t$ future. Use the same letter for the metric in
+the open isometric image of $M$. Assume that for some $c>1$
+and $r_0>0$ we have the inclusion
+\begin{equation}\label{cone}
+ \CC_c=\{0<-t<r_0,\ |y|<c(-t)\}\ \subset M .
+\end{equation}
+No field equation is imposed on the extension.
+In particular \eqref{cone} holds at a differentiability
+point with spacelike tangent on a Lipschitz first-exit graph
+over a strip of $M$: normalize the tangent to $t=0$, then
+the graph is $o(|y|)$, and \eqref{cone} holds for any fixed $c$
+after shrinking. This last assertion also follows directly
+by evaluating the old defining function $t_{\rm old}-f(y_{\rm old})$
+after the linear change, without needing a new graph theorem.
+
+\begin{thm}\label{main}
+For every $q>3$ and $1<b<c$, writing $R=\Rm^\alpha{}_{\beta\mu\nu}$
+in these coordinates,
+\begin{equation}\label{target}
+ \limsup_{r\downarrow0}\;
+ r^{2-4/q}
+ \|R\|_{L^q(\{r/2<-t<r,\ |y|<b(-t)\})}=+\infty .
+\end{equation}
+The usual interpretation holds for $q=\infty$. One can use
+just dyadic scales. In particular even the type I upper bound
+$C|t|^{-2}$ is impossible.
+\end{thm}
+
+The norm is a positive component norm with coordinate volume.
+Smooth changes of chart have bounded derivatives and inverses
+near the point. The conclusion is not a claim about scalar
+polynomial invariants. No integrability of the extension
+connection, no energy smallness on the initial surface and
+no absence of trapped surfaces is needed.
+
+Suppose the rescaled norms are bounded. We use Theorem 2 of
+\cite{Frame} on compact slabs in the open cone of slope $b$.
+It supplies frames close in every requested finite moment.
+There are two difficulties with applying the vacuum equations:
+a spacelike flux in these frames can degenerate, and even a
+good coordinate approximation to the metric in $C^0$ need not
+give a regular slice. We address them separately.
+
+\section{A positive flux and the frame index}
+
+Let $X_a$ be a future oriented orthonormal frame, $\theta$
+its dual, $\nabla_\mu X_a=X_d B_\mu{}^d{}_a$. Let $F_j$
+denote the components of $\nabla^j\Rm$ with all indices
+lowered, in $X$. Regard it as a collection of two-forms
+$F_{j,A}$ using the first curvature pair as the two-form
+indices. Only the other indices $A$ are evaluated in $X$
+when taking a two-form divergence. Use the sum of Maxwell
+currents
+\[
+ J_j^\mu=-\sum_A T(F_{j,A})^\mu{}_\nu X_0^\nu,\qquad
+ T(F)_{\mu\nu}=F_{\mu\lambda}F_\nu{}^\lambda
+                  -\tfrac14g_{\mu\nu}F_{\lambda\sigma}F^{\lambda\sigma}.
+\]
+Write $h=1+|\theta|+|X|$, using ordinary component norms.
+On a uniformly almost Minkowski chart
+\begin{align}
+ c_1 h^{-1}|F_j|^2 &\le J_j^0\le C h |F_j|^2,\label{density}\\
+ |\Div_g J_j| &\le C_j |B| J_j^0
+  + C_j|F_j|\sum_{i+l=j-1}|F_i|\,|F_l|.
+ \label{div}
+\end{align}
+The sum is empty for $j=0$. Crucially $|B|$ has a
+\emph{coordinate} base index in \eqref{div}. We include details.
+
+The Maxwell tensor has the dominant property, as is seen from
+its electric and magnetic decomposition. $T(X_0,X_0)$ is a
+fixed positive multiple of the squared frame norm. The covector
+$dt$ in this frame has time component comparable to $h$ and
+Lorentz length comparable to one, by the bounded metric in
+the chart and the elementary boost decomposition. Testing
+a future causal current gives \eqref{density}. For any coordinate
+index $\mu$, the covectors $C\,dt\pm dy^\mu$ are future-positive
+causal for a fixed $C$ (write $y^0=t$). For any frame index
+$a$, $2X_0\pm X_a$ are future causal. Thus
+\begin{equation}\label{dom}
+ |T(F)^\mu{}_\nu X_a^\nu|
+ \le C[-T(F)^0{}_\nu X_0^\nu].
+\end{equation}
+Indeed first fix the future vector $2X_0\pm X_a$, compare
+covectors, then use positivity and $4X_0$ to dominate the
+time contractions. Polarization gives the analogous bound
+by the sum for any two forms for their mixed tensor.
+
+The vacuum Bianchi identities for the first pair are
+$d^\nabla\Rm=0$ and $\Div^\nabla\Rm=0$, with the other
+slots covariant. Commuting $j$ covariant derivatives with
+these two operators gives only contractions of
+$\nabla^i\Rm\otimes\nabla^l\Rm$, $i+l=j-1$, by the Ricci
+commutator rule. In taking the divergence of the quadratic
+current, first use the covariant product rule on the tensor
+with free spectator indices, and only then evaluate those
+indices against frame vectors. The Maxwell divergence identity
+expresses the differentiated forms through precisely the two
+operators above. These terms give the second term of \eqref{div}
+entirely in the orthonormal frame. Differentiating any spectator
+or the multiplier gives a coefficient $B_\mu$ times the mixed
+tensor in \eqref{dom}. This proves \eqref{div}. The same
+comparison proves that a frame change of size $\epsilon$ from
+the identity changes $J_j^0$ by at most $C_j\epsilon J_j^0$,
+uniformly in $h$, by multilinearity and polarization.
+
+\section{Decay on successive slabs}
+
+Set $r_n=2^{-n}r_*$ and use the rescaled metric
+$g_n(z)=g(r_n z)$, i.e.\ the pullback divided by $r_n^2$.
+It converges uniformly to $\eta$ on fixed compact slabs.
+The coordinate curvature is $r_n^2 R(r_n z)$ and is bounded
+in $L^q$ on compact subregions of $\{t<0,\ |y|<b(-t)\}$
+by finitely many dyadic comparisons. Use \cite[Theorem 2]{Frame}
+with $3<s<\min(4,q)$ and $p$ as large as needed below.
+Take a fixed $1<d<b$, working on a neighbourhood of
+\[
+ K=\{-1\le t\le-1/2,\ |y|\le d(-t)\}
+\]
+with small extra margins in both time and slope.
+For the resulting frames,
+\begin{equation}\label{est}
+ \|h\|_{L^p}\le C,\quad
+ \|B\|_{L^s_t L^\infty_y}=o(1),\quad
+ \|B\|_{L^a}=o(1)\quad\text{for some } a>12.
+\end{equation}
+Here and below the sequence index is suppressed. Norms on
+a varying spatial ball are understood with that time's domain.
+The bounds on $K$ follow by a finite covering with smaller
+cylinders. On the common neighbourhood of successive rescaled
+slabs their frame transitions, in the same coordinate units,
+are $I+o(1)$ \emph{uniformly}. Indeed the matrix
+$T=\theta_n(z) X_{n+1}(2z)$ converges in high finite moments,
+and $dT=-B_nT+T(2 B_{n+1}(2z))$ gives convergence in $W^{1,c'}$
+for $c'>4$ by \eqref{est}. Constant scaling changes no
+Christoffel connection after the coordinate identification.
+
+Define the flux on $D_t=\{|y|<d(-t)\}$ by
+\[
+ E_j(t)^2=\int_{D_t} J_j^0\sqrt{|\det g_n|}\dd y,\qquad
+ b_1(t)=\|B(t)\|_\infty,\quad H(t)=1+\|h(t)\|_{L^p(D_t)}.
+\]
+The outward lateral conormal $(d,y/|y|)$ is positive on future
+causal vectors, so the lateral flux can be dropped. Integration
+of \eqref{div}, followed by \eqref{density} and Cauchy--Schwarz,
+gives, with $A_j=E_j(-1)$,
+\begin{equation}\label{energy}
+ E_j(t)\le A_j+C_j\int_{-1}^t\left[
+ b_1 E_j+\sum_{i+l=j-1}
+ \|\sqrt h\, |F_i|\,|F_l|\|_{L^2(D_v)}
+ \right]\dd v .
+\end{equation}
+This follows also by differentiating the squared integral and
+regularizing the square root at zero. At each interface the
+new initial flux satisfies
+\begin{equation}\label{transfer}
+ A_{j,n+1}\le 2^{-j-1/2}(1+o(1)) E_{j,n}(-1/2).
+\end{equation}
+Indeed the tensor in the rescaled frame has weight $j+2$,
+spatial volume has weight $-3$ on doubling the coordinate
+domain, and the transition costs $1+o(1)$ by \eqref{dom}.
+For $j=0$, \eqref{est}--\eqref{transfer} imply
+$\sup_t E_0(t)\to0$ by geometric contraction. No smallness
+of the first finite energy was used.
+
+\subsection{The products}
+
+All further estimates use a single sufficiently large finite
+$p$, depending only on the curvature and gauge exponents.
+Put
+\[
+ \frac1u=\frac12+\frac{1}{2p},\qquad
+ \frac1v=\frac12+\frac{3}{2p},\qquad
+ \frac1w=\frac16+\frac{3}{2p},\qquad
+ \frac1e=\frac13-\frac2p .
+\]
+The flux and the coordinate derivative of frame components give
+\begin{align}
+ \|F_i(t)\|_u&\le C H^{1/2} E_i(t),\nonumber\\
+ |\partial F_i|&\le C_i(h |F_{i+1}|+|B|\, |F_i|),\label{der}\\
+ \|F_i(t)\|_w&\le C_i H^{3/2}
+       (E_{i+1}(t)+(1+b_1)E_i(t)).\label{space}
+\end{align}
+In the last line use $W^{1,v}\subset L^w$ on the spatial
+balls, of uniformly comparable size. Thus $F_0$ tends to
+zero in spacetime $L^u$. It is uniformly bounded in some
+spacetime $L^{e'}$, $e'>e>3$, by the starting $L^q$
+curvature estimate and the four frame factors, taking $p$
+large. Consequently
+\[
+ f(t)=\|F_0(t)\|_e,\qquad \|f\|_{L^e_t}=o(1).
+\]
+For $j\ge1$ the products with an undifferentiated factor
+obey
+\[
+ \|\sqrt h\,|F_0|\, |F_{j-1}|\|_2
+ \le C_j H^2 f ( E_j+(1+b_1)E_{j-1} ).
+\]
+Both multipliers on the right tend to zero in $L^1_t$ by
+H\"older, since $2/p+1/e+1/s<1$. For $i,l\ge1$ in
+\eqref{energy} use \eqref{space} twice since
+$1/(2p)+2/w<1/2$. The right side is bounded by
+\[
+ C_j H^{7/2}(1+b_1)^2\left(\max_{m<j} E_m\right)^2 ,
+\]
+with integrable coefficient uniformly by $7/(2p)+2/s<1$.
+Inductively Gronwall in \eqref{energy} gives
+$\sup_t E_{j,n}\le (1+o(1)) A_{j,n}+o(1)$.
+Equation~\eqref{transfer} implies
+\begin{equation}\label{all}
+ \sup_t E_{j,n}\longrightarrow0
+ \quad\text{for each fixed }j .
+\end{equation}
+
+\subsection{Pointwise curvature in a moving frame}
+
+Thus every fixed $F_i$ tends to zero in spacetime $L^u$.
+In \eqref{der} the coefficients are bounded in spacetime
+$L^a$ with $a>12$, $p>a$. If all fixed orders are small in
+$L^m$, they are small in $W^{1,m'}$ with $1/m'=1/m+1/a$.
+Four-dimensional Sobolev embedding decreases the reciprocal
+integrability exponent by $1/4-1/a>0$, with an arbitrarily
+small loss at the endpoint. After finitely many iterations
+Morrey's inequality gives
+\begin{equation}\label{jets}
+ \sup_K |F_i|\to0 \quad(i\text{ fixed}).
+\end{equation}
+The cylinder with sloping sides is a fixed Lipschitz domain.
+All these conclusions apply on any fixed finite string of
+dyadic slabs. In particular on any compact subset in their
+interior in the cone of slope $d$ we may take a single frame
+given by \cite{Frame} there. It differs from the chosen ones
+by uniformly small transitions on compact overlaps by the same
+argument as for \eqref{transfer}. This gives \eqref{est}
+and \eqref{jets} together on any such compactum.
+
+\section{Constructing a Cauchy cap}
+
+We detail the geometry because even a flat metric can have
+a badly boosted coordinate frame. Work in rescaled charts
+for the rest of the proof. Choose $\delta>0$ small enough that
+$\delta<1/100$ and $(1+12\delta)/(1-4\delta)<d$.
+Use one frame as above around the compact cylinder
+\[
+ -4-2\delta\le t\le-1+4\delta,\qquad |y|\le1+12\delta .
+\]
+If necessary choose $\delta$ still smaller for strict margins.
+In this cylinder any causal path satisfies
+\begin{equation}\label{integrate}
+ \int_{\gamma}\theta=\gamma_{\rm end}-\gamma_{\rm start}+o(1)
+\end{equation}
+uniformly. In fact $\theta-I\to0$ in $L^p$ and
+$d\theta=-B\wedge\theta\to0$ in some $L^\ell$, $\ell>4$.
+To verify the claim, convolve $\theta-I$ at a fixed small
+radius inside a slightly larger cylinder. Its smoothed part
+is uniformly small. The homotopy formula for translations
+expresses the difference as $dY+E$, with $Y,E$ bounded
+pointwise by the integrals of $C|z-z'|^{-3}$ times
+$|\theta-I|, |d\theta|$, respectively, over the smoothing
+ball. Indeed integrate the contractions by the translation
+vector along each segment and change variables from the
+translation to that point on the segment. Both bounds are
+$o(1)$ by H\"older. The paths have uniformly bounded
+coordinate length by the causal speed bound. This proves
+\eqref{integrate}.
+
+Take $P_-=(-4,0)$ and the timelike exponential map
+\[
+ \Phi(v)=\exp_{P_-}(X_a(P_-)v^a),\qquad
+ |v^0-3|<2\delta,\quad |v^{\rm sp}|<1+10\delta .
+\]
+All the geodesics exist to parameter $1$ for large $n$ and
+\begin{equation}\label{Phi}
+ \Phi(v)=P_-+v+o(1),\qquad
+ \Phi^*g_n\longrightarrow \eta
+ \quad\text{in every fixed }C^m
+\end{equation}
+with uniform first estimate. To see existence, on any initial
+portion in the cylinder, parallel transport in the moving
+frame differs from the identity by $o(1)$ since
+$\int |B(\dot\gamma)|\le C\int b_1(t)\dd t=o(1)$.
+In particular $\theta(\dot\gamma)=v+o(1)$ along the
+geodesic in affine parameter. Now \eqref{integrate} gives
+$\gamma(\sigma)=P_-+\sigma v+o(1)$ for $0\le\sigma\le1$,
+so it cannot exit. The velocity stays bounded for each
+individual $n$ on the compact cylinder, sufficient for ODE
+continuation.
+
+Here are details of the derivative assertion in \eqref{Phi}.
+In the frame parallel along each radial geodesic the covariant
+curvature jets are uniformly $o(1)$ by \eqref{jets}.
+The parameter Jacobi fields $J_i$ have data $0,e_i$
+in this frame and satisfy the Jacobi ODE, so
+$J_i=\sigma e_i+o(1)$ and their first radial derivatives
+are $e_i+o(1)$. The frame connection $C_i$ for variation in
+$v^i$ has initial value zero and radial derivative the matrix
+of $\Rm(\dot\gamma,J_i)$ up to sign. Hence $C_i=o(1)$.
+Differentiate these ODEs in $v$. A parameter derivative of
+a radial-frame curvature jet consists of the next jet on
+$J_i$ plus products with $C_i$. At any new order, the
+coefficients from derivatives of the curvature use $J_i,C_i$
+only through the previous order. All derivatives of the
+radial velocity components are those of $v$. Linear ODE
+estimates thus give $o(1)$ for every fixed positive parameter
+derivative of $J_i,C_i$, including their first radial
+derivatives. Taking scalar products of $J_i(1)$ proves
+\eqref{Phi}. No derivatives of the chart metric at the base
+point have been estimated.
+
+For large $n$ the exponential map is a local diffeomorphism
+with constant orientation. On the smaller cylinder
+$|t+1|\le 3\delta/2$, $|y|\le1+9\delta$ it has a unique
+inverse in the indicated parameter set: degree is one by
+straight homotopy using the first estimate of \eqref{Phi}
+on the boundary, and all local degrees have the same sign.
+Use the coordinates $(T,z)=(v^0-3,v^{\rm sp})$.
+In particular
+\[
+ S_n=\{\Phi(3,z): |z|\le1+7\delta\}
+\]
+is a smooth spacelike ball, with metric and second form
+tending smoothly to $(\delta_{ij},0)$ in the rescaled metric.
+Here $\delta_{ij}$ is the Kronecker symbol. Its points in
+the original rescaled chart have $(t,y)=(-1,z)+o(1)$.
+
+\subsection{Global causal comparisons}
+
+First fix a small \emph{unscaled} bottom time $-r_1$ in
+\eqref{cone} with closed cross-section of slope $d$ compact
+in $M$. In the slope-$d$ cone above it the causal speed is
+strictly less than $d$. Any past causal segment from inside
+there stays inside down to the bottom or its endpoint by
+this speed comparison. It cannot terminate inextendibly in
+the intervening compact truncated cone. All points of this
+cone are in the future of a fixed smooth Cauchy surface
+chosen strictly below the compact bottom, by vertical
+segments. Consequently a sequence in the cone tending to
+$P$ cannot be causally below the compact bottom. Otherwise
+it would lie in the compact causal interval between the
+initial footprint of the bottom on this surface and the
+bottom, by global hyperbolicity, whereas it escapes all
+compact subsets of $M$.
+
+In particular no future causal segment from $S_n$ can
+reach the bottom for large $n$. Thus every causal segment
+between its points stays in the cone by tracing from the
+later end. In rescaled coordinates it has $t$-length $o(1)$,
+so lies entirely in the smaller normal chart. There $T$ is
+temporal, proving global acausality of $S_n$. The same
+argument applies on a slight thickening of its radius.
+
+The vertical $y=0$ crosses the interior of $S_n$ near $t=-1$:
+on a fixed small interval about $-1$, $T=t+1+o(1)$ is strictly
+increasing along it and $z=o(1)$. For any point of the
+subsequent vertical up to $t=0$, every point of $S_n$ in
+its causal past has
+\begin{equation}\label{footprint}
+ |z|<1+\delta .
+\end{equation}
+Indeed the final portion of the segment traced into the past
+again cannot reach the bottom, and speeds on the resulting
+small cones are $1+o(1)$ at most. The original chart time
+duration in rescaled units is at most $1+o(1)$.
+
+\section{Why the endpoint would be in the development}
+
+Include the compact acausal spacelike ball in a smooth
+spacelike Cauchy hypersurface $\Sigma_n$ of $M$ by
+\cite[Theorem 1.1]{BS}. Constant rescaling of the metric
+preserves maximality. Work with the open subball
+$O_n=\{|z|<1+6\delta\}$ of this surface.
+The smooth vacuum development of $O_n$ contains, for large
+$n$, a neighbourhood of the following future region in wave
+coordinates $(\tau,z)$ extending the data coordinates:
+\begin{equation}\label{diamond}
+ \tau\ge0,\qquad |z|+(1+\epsilon)\tau\le1+4\delta
+ \quad\text{where}\quad \epsilon=\delta/10 .
+\end{equation}
+The metric there is $C^1$ close to Minkowski with time
+orientation increasing in $\tau$. This is just smooth finite
+time Cauchy stability near flat data \cite{CB,Ring}. To see
+the locality, cut off the small data perturbations smoothly
+to zero near $|z|=1+6\delta$, keeping them unchanged up to
+$1+5\delta$. Set the initial lapse and shift to one and zero
+and their time derivatives by the wave conditions. The
+reduced Cauchy data converge in all fixed Sobolev orders for
+the perturbation. The reduced system therefore exists up to
+time $2$ with small metric error. The speed bound $1+\epsilon$
+keeps the past of \eqref{diamond} within the genuine data
+at the initial crossing. Constraints and gauge propagate
+there. Equivalently use the open domain of dependence of
+the unchanged subball in the reduced solution on a time
+slab about the initial slice, extending in both directions.
+It is a vacuum development of that subball. One can use
+this smaller open subball in place of $O_n$ throughout.
+
+We recall why this local development embeds in $M$ along its
+data, to avoid an implicit extension hypothesis about the
+chosen chart. First $M$ is maximal for $\Sigma_n$: in any
+Cauchy development extending it along $\Sigma_n$, the maximal
+segment in $M$ of each inextendible causal curve through its
+crossing is inextendible in $M$ and meets the original
+Cauchy surface. There cannot be a return after leaving:
+the past segment within $M$ at any later reentry on the
+future side must already meet $\Sigma_n$ by the Cauchy
+property, a second crossing. The reverse argument applies
+on the past side. Thus the original surface stays Cauchy.
+
+For any open connected subball $O$ of $\Sigma_n$, embed
+$D_M(O)$ in the maximal development of $O$ by geometric
+uniqueness \cite{CBG}. Gluing this latter spacetime to $M$
+along $D_M(O)$ is Hausdorff. Indeed, for a common future
+sequence with limits on both sides, all late initial pasts
+on $\Sigma_n$ lie in a single compact subset of $O$, using
+the initial past of a point slightly above the second limit.
+These footprints agree on both sides since segments from
+the common domain down to their initial crossings stay
+in that domain: the maximal segment in it already crosses
+$O$. For any initial point causally below the limit in $M$,
+approach it from its strict past. These approximants are
+timelike below sufficiently late sequence terms. Cross
+$\Sigma_n$ on the way and take a subsequence of the crossing
+points in the compact set. Its limit is causally above the
+chosen initial point, hence equal to it by acausality.
+Thus the entire initial past of the limit lies in $O$,
+so the limit lies in $D_M(O)$. The past-side argument is
+identical and limits on the initial set follow by the same
+argument or directly in initial charts. This proves the
+separation claim. The glued spacetime has Cauchy surface
+$\Sigma_n$: each inextendible causal curve has a maximal
+segment in either piece through any one of its points,
+meeting the respective initial set. The portions on either
+side carry a consistent past or future sign, ruling out two
+crossings. Maximality now gives the required locality.
+
+Follow the vertical after its initial crossing in the embedded
+region \eqref{diamond}. It cannot reach the lateral equality
+there. Indeed from such a point a past straight segment with
+spatial speed $1-\epsilon$ radially outward (any direction at
+zero) reaches $\tau=0$ inside the region, with
+\[
+ |z_{\mathrm{initial}}|
+ =1+4\delta-2\epsilon\tau>1+\delta .
+\]
+It is timelike by metric closeness and contradicts
+\eqref{footprint}. Nor can the vertical cross back through
+$\tau=0$. Hence it stays in the compact image of
+\eqref{diamond}, impossible as it tends to $P\notin M$.
+This proves Theorem~\ref{main}.
+
+\paragraph{What remains.}
+The theorem forces supercritical concentration in the stated
+norms at every spacelike tangent. It does not assert that a
+continuous metric with square-integrable weak first derivatives
+has bounded rescaled curvature in any of these norms.
+It also gives no cone of slope $>1$ at a smooth null face.
+Both distinctions are necessary when applying this obstruction
+to strong cosmic censorship.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Frame} Companion paper \emph{Coulomb coframes near
+a continuous Lorentz metric}, \texttt{coframe.tex}.
+\bibitem{BS} A.~N.~Bernal and M.~S\'anchez,
+\href{https://arxiv.org/abs/gr-qc/0512095}{arXiv:gr-qc/0512095}.
+\bibitem{CB} Y.~Choquet-Bruhat, \emph{General Relativity and
+the Einstein Equations}, Oxford University Press, 2009.
+\bibitem{Ring} H.~Ringstr\"om, \emph{The Cauchy Problem in
+General Relativity}, European Mathematical Society, 2009.
+\bibitem{CBG} Y.~Choquet-Bruhat and R.~Geroch,
+\emph{Global aspects of the Cauchy problem in general relativity},
+Comm.\ Math.\ Phys.\ \textbf{14} (1969), 329--335.
+\end{thebibliography}
+\end{document}
