@@ -78,7 +78,7 @@ def calc(U,step=0,edge=0):
                 d=nxt(c,i,t);z,Q,M,_=jet(d);f=weight(d)
                 L+=(-(f-h)*(z*z-a*a+(O[i]-M[i])/2)-R(3)/4*(f-h)*(f-h)*(J[i,t]/h+Q[i,-t]/f))/2
                 QF+=f*directed(c,i,t)-h*directed(d,i,-t)-R(3)/8*(f-h)*(f-h)*(J[i,t]/h-Q[i,-t]/f)
-                e+=(z.sqrt()-a.sqrt())**2
+                w=z.sqrt()-a.sqrt();e+=w*w
         for b in E:
             x=add(c,b)
             Z={}
