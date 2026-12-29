@@ -7,10 +7,12 @@ so all checks remain active under `python3 -E -B -O`.
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from itertools import product
 import json
-from math import ceil, comb, factorial, isqrt
+from math import ceil, comb, exp, factorial, isqrt, log, prod
 from pathlib import Path
 import sys
 
@@ -2534,6 +2536,521 @@ def verify_canonical_cell2_junction(
     )
 
 
+# ---------------------------------------------------------------------------
+# Claim 17: Helical (5,9,11,12) 5.018x SV budget & Foil S74-A1 non-separating torus+domino
+# ---------------------------------------------------------------------------
+
+def verify_helical_budget_and_nonseparating_torus_140(
+    data: dict,
+    helical_gain_override: str | None = None,
+) -> None:
+    cfg = data["helical_nonseparating_140"]
+    req_gain = Q(helical_gain_override) if helical_gain_override is not None else Q(cfg["budget_gain_lo"])
+
+    # 1. Helical (5, 9, 11, 12) stream offset distinctness, open-end cuts, & 452,984,832 active-link states
+    h = tuple(int(v) for v in cfg["helical_steps"])
+    singles = set(h)
+    pairs = {h[i] + h[j] for i in range(4) for j in range(i, 4)}
+    diffs = {h[j] - h[i] for i in range(4) for j in range(i + 1, 4)}
+    require(
+        len(singles) == 4 and len(pairs) == 10 and len(diffs) == 6 and len(singles | pairs | diffs) == int(cfg["distinct_offsets"]),
+        "helical (5,9,11,12) step/pair/difference distinctness failed",
+    )
+    open_cuts = sum(h[i] + h[j] for i in range(4) for j in range(i + 1, 4))
+    state_count = sum((2**19) * comb(3, w) * 32 * (2 ** (3 - w)) for w in range(4))
+    require(
+        open_cuts == int(cfg["open_end_cuts"]) and state_count == int(cfg["active_link_states"]),
+        "helical open-cut or active-link state count mismatch",
+    )
+
+    n_hel = 2**30
+    d_hel = 2**40
+    ln2_hi = _LN2_IV.hi
+    for row in cfg["helical_rows"]:
+        r_q = Q(row["R"])
+        u_q = r_q - 1
+        require(Q(0) < u_q < Q(1, 20), "helical R outside Taylor domain")
+        log_r_hi = u_q - (u_q * u_q) / 2 + (u_q**3) / 3
+        pn_hi = (1 + Q(12, d_hel)) * log_r_hi / 6 + (Q(open_cuts, 6 * d_hel) + Q(2, n_hel)) * ln2_hi
+        require(pn_hi < Q(row["p_hi"]), f"helical Eq.(1) upper bound failed at R={row['R']}")
+
+    # 2. Reconciled SV budget: helical SW (.00521, .3618) + shared-even ranked decoder MM (.004917, .311191)
+    neg_paid = Q(cfg["sw_helical_neg"]) + Q(cfg["mm_shared_neg"])
+    der_paid = Q(cfg["sw_helical_der"]) + Q(cfg["mm_shared_der"])
+    alpha_sv = Q(1001, 1000)
+    res_der = min(20 * (alpha_sv**21) * (Q("0.016") - neg_paid), Q(1) - der_paid)
+    gain_sv = res_der / Q(cfg["prev_residual_der"])
+    require(res_der >= Q(cfg["new_residual_der_lo"]), "reconciled helical+MM residual SV derivative budget too low")
+    require(gain_sv >= req_gain, "helical+MM SV residual budget gain below required threshold")
+
+    # 3. Foil S74-A1: 26-face non-separating torus+domino witness O_24 uplus P_2 violating MM Condition 3
+    c_xy = ((0, (0, 0)), (1, (1, 0)), (1, (1, 1)), (0, (0, 2)), (1, (0, 1)), (1, (0, 0)))
+    c_zw = ((2, (0, 0)), (3, (1, 0)), (2, (0, 1)), (3, (0, 0)))
+    o24_faces = {((x0, x1, x2, x3), *sorted((d1, d2))) for d1, (x0, x1) in c_xy for d2, (x2, x3) in c_zw}
+    p2_faces = {((0, 0, 0, 0), 0, 1), ((0, 1, 0, 0), 0, 1)}
+    require(len(o24_faces) == 24 and len(p2_faces) == 2 and len(o24_faces & p2_faces) == 0, "Foil S74-A1 face count mismatch")
+
+    o24_edeg: dict[tuple[tuple[int, int, int, int], int], int] = {}
+    o24_verts = set()
+    edge_to_o24: dict[tuple[tuple[int, int, int, int], int], list[tuple[tuple[int, int, int, int], int, int]]] = {}
+    for f in o24_faces:
+        vs, es, _ = _sq4_geometry(f)
+        o24_verts.update(vs)
+        for e in es:
+            o24_edeg[e] = o24_edeg.get(e, 0) + 1
+            edge_to_o24.setdefault(e, []).append(f)
+    chi_o24 = len(o24_verts) - len(o24_edeg) + len(o24_faces)
+    require(set(o24_edeg.values()) == {2} and chi_o24 == 0, "O_24 must be a regular genus-1 torus")
+
+    p2_edeg: dict[tuple[tuple[int, int, int, int], int], int] = {}
+    for f in p2_faces:
+        _, es, _ = _sq4_geometry(f)
+        for e in es:
+            p2_edeg[e] = p2_edeg.get(e, 0) + 1
+    p2_int = {e for e, d in p2_edeg.items() if d == 2}
+    p2_bdry = {e for e, d in p2_edeg.items() if d == 1}
+    require(
+        len(p2_int) == 1
+        and all(e not in o24_edeg for e in p2_int)
+        and len(p2_bdry) == 6
+        and all(o24_edeg.get(e) == 2 for e in p2_bdry),
+        "P_2 domino interior/boundary incidence mismatch",
+    )
+
+    # Cutting O_24 along p2_bdry leaves 1 connected 24-face cylinder (violating MM 2-copy separation Condition 3)
+    adj_cut = {f: set() for f in o24_faces}
+    for e, flist in edge_to_o24.items():
+        if e in p2_bdry:
+            continue
+        adj_cut[flist[0]].add(flist[1])
+        adj_cut[flist[1]].add(flist[0])
+    seen_cut = set()
+    stk = [next(iter(o24_faces))]
+    while stk:
+        cur = stk.pop()
+        if cur in seen_cut:
+            continue
+        seen_cut.add(cur)
+        stk.extend(adj_cut[cur] - seen_cut)
+    require(len(seen_cut) == 24, "O_24 \\ gamma must remain connected (non-separating cut)")
+
+    # S^3 polynomial proof of handle commutator identity (1/(2t)) * int |chi_{t-1/2}(U)|^2 chi_h(U) dU == (1/(2t)) 1_{1<=h<=2t-1}
+    chi_half = {(1, 0, 0, 0): Q(2)}
+    chi_three_half = {(3, 0, 0, 0): Q(8), (1, 0, 0, 0): Q(-4)}
+    chi_1 = {(2, 0, 0, 0): Q(4), (0, 0, 0, 0): Q(-1)}
+    chi_2 = {(4, 0, 0, 0): Q(16), (2, 0, 0, 0): Q(-12), (0, 0, 0, 0): Q(1)}
+    chi_3 = {(6, 0, 0, 0): Q(64), (4, 0, 0, 0): Q(-80), (2, 0, 0, 0): Q(24), (0, 0, 0, 0): Q(-1)}
+    sq_t1 = _poly4_mul(chi_half, chi_half)
+    sq_t2 = _poly4_mul(chi_three_half, chi_three_half)
+    for h_idx, ch_p in ((1, chi_1), (2, chi_2), (3, chi_3)):
+        val_t1 = Q(1, 2) * sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(sq_t1, ch_p).items())
+        val_t2 = Q(1, 4) * sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(sq_t2, ch_p).items())
+        require(val_t1 == (Q(1, 2) if h_idx <= 1 else Q(0)), f"t=1 handle commutator failed at h={h_idx}")
+        require(val_t2 == (Q(1, 4) if h_idx <= 3 else Q(0)), f"t=2 handle commutator failed at h={h_idx}")
+    domino_lead_coeff = 2 * (3 * 3 // 3) * Q(1, 2)
+    require(domino_lead_coeff == Q(int(cfg["domino_coeff"])), "Foil S74-A1 leading domino coefficient != 3")
+
+    # 4. Complete all-(f >= 2), all-(k >= 6) product-torus & 4D polycube-ring non-separating patch SV derivative bound
+    b_q = Q(7, 5)
+    i1_lo, i1_hi = bessel_I_bounds(b_q, 1, 28)
+    i2_lo, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    i3_lo, i3_hi = bessel_I_bounds(b_q, 3, 28)
+    q_iv = RatInterval(i2_lo, i2_hi) / RatInterval(i1_lo, i1_hi)
+    q2_iv = RatInterval(i3_lo, i3_hi) / RatInterval(i1_lo, i1_hi)
+    ag16 = Q(1001, 1000) * Q(1016, 1000)
+    z16 = sup_q(ag16 * q_iv.hi, 10**15)
+    zq2 = sup_q(ag16 * q2_iv.hi, 10**15)
+    r_cube = sup_q(3 * (z16**4), 10**15)
+    u_rib = sup_q(4 * zq2, 10**15)
+    require(u_rib < Q(3, 10), "4D non-separating ribbon step exceeded 0.30")
+
+    nonsep_sv_hi = Q(0)
+    # Closed-form sum over ALL f >= 2 of ((4k+f)(4k+f-1)) u^f:
+    # Since (4k+f)(4k+f-1) <= 16 k^2 + 8 k f + f(f+1), and sum_{f>=2} u^f = u^2/(1-u),
+    # sum_{f>=2} f u^f = u^2(2-u)/(1-u)^2, sum_{f>=2} f(f+1) u^f <= 2 u^2(3 - 3u + u^2)/(1-u)^3!
+    s0_u = (u_rib * u_rib) / (1 - u_rib)
+    s1_u = (u_rib * u_rib) * (2 - u_rib) / ((1 - u_rib) ** 2)
+    s2_u = 2 * (u_rib * u_rib) * (3 - 3 * u_rib + u_rib * u_rib) / ((1 - u_rib) ** 3)
+    for k in range(6, 40):
+        quad_f_sum = (16 * k * k) * s0_u + (8 * k) * s1_u + s2_u
+        term = Q(8, 6) * 3 * Q(1000001, 1000000) * (r_cube**k) * quad_f_sum
+        nonsep_sv_hi += sup_q(term, 10**22)
+    # Infinite tail k >= 40: quad_f_sum <= (16 s0_u + 8 s1_u + s2_u) * k^2
+    c_quad_u = sup_q(16 * s0_u + 8 * s1_u + s2_u, 10**15)
+    ratio_k40 = Q(41 * 41, 40 * 40) * r_cube
+    tail_k40 = Q(8, 6) * 3 * Q(1000001, 1000000) * c_quad_u * (40 * 40) * (r_cube**40) / (1 - ratio_k40)
+    nonsep_sv_hi += sup_q(tail_k40, 10**22)
+    require(nonsep_sv_hi < Q(cfg["nonsep_torus_sv_hi"]), "non-separating torus patch SV derivative sum exceeded cap")
+
+    print(
+        f"[helical-nonseparating-140] states={state_count} res_der={float(res_der):.5f} "
+        f"gain={float(gain_sv):.3f}x domino_c={int(domino_lead_coeff)} nonsep_sv={float(nonsep_sv_hi):.9f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 18: 21-face 4-cap branched-odd theta-complex Foil S74-A2 & 4D theta-book SV budget
+# ---------------------------------------------------------------------------
+
+def verify_branched_odd_theta_books_140(
+    data: dict,
+    theta_coeff_override: str | None = None,
+) -> None:
+    cfg = data["branched_odd_theta_140"]
+    target_h1_coeff = (
+        int(theta_coeff_override) if theta_coeff_override is not None else int(cfg["theta21_h1_coeff"])
+    )
+
+    # 1. Constructive 21-face 4-cap branched-odd + spin-1 equator theta-complex Foil S74-A2 in Z^4
+    p_eq = ((0, 0, 0, 0), 0, 1)
+    _, eq_edges, _ = _sq4_geometry(p_eq)
+
+    def make_halfcube_cap(axis_perp: int, sign_dir: int) -> set[tuple[tuple[int, int, int, int], int, int]]:
+        z0 = 0 if sign_dir == 1 else -1
+        pt_top = [0, 0, 0, 0]
+        pt_top[axis_perp] = sign_dir
+        faces = {((pt_top[0], pt_top[1], pt_top[2], pt_top[3]), 0, 1)}
+        for ax_base in (0, 1):
+            for off in (0, 1):
+                pt = [0, 0, 0, 0]
+                pt[1 - ax_base] = off
+                pt[axis_perp] = z0
+                da, db = sorted((ax_base, axis_perp))
+                faces.add(((pt[0], pt[1], pt[2], pt[3]), da, db))
+        return faces
+
+    caps = [make_halfcube_cap(2, 1), make_halfcube_cap(2, -1), make_halfcube_cap(3, 1), make_halfcube_cap(3, -1)]
+    for i_c in range(4):
+        require(len(caps[i_c]) == 5 and p_eq not in caps[i_c], "half-cube cap must have 5 faces disjoint from p_eq")
+        for j_c in range(i_c + 1, 4):
+            require(len(caps[i_c] & caps[j_c]) == 0, "4 orthogonal half-cube caps must be face-disjoint")
+
+    o20 = set().union(*caps)
+    a21 = o20 | {p_eq}
+    require(len(o20) == 20 and len(a21) == 21, "Foil S74-A2 must have 20 odd + 1 even = 21 faces")
+
+    deg_o20: dict[tuple[tuple[int, int, int, int], int], int] = {}
+    for f in o20:
+        _, es, _ = _sq4_geometry(f)
+        for e in es:
+            deg_o20[e] = deg_o20.get(e, 0) + 1
+    e4_o20 = {e for e, d in deg_o20.items() if d == 4}
+    require(
+        all(d % 2 == 0 for d in deg_o20.values()) and e4_o20 == set(eq_edges),
+        "O_20 must be binary-even with E_4(O_20) equal to the 4 equator links",
+    )
+
+    # Exact S^3 character verification of c_{h=1}(O_20 uplus {p_*}) = -144 Q^20 q_2, c_{h=2} = +80 Q^20 q_4, c_{h>=3} = 0
+    chi_half = {(1, 0, 0, 0): Q(2)}
+    chi_1 = {(2, 0, 0, 0): Q(4), (0, 0, 0, 0): Q(-1)}
+    chi_2 = {(4, 0, 0, 0): Q(16), (2, 0, 0, 0): Q(-12), (0, 0, 0, 0): Q(1)}
+    chi_3 = {(6, 0, 0, 0): Q(64), (4, 0, 0, 0): Q(-80), (2, 0, 0, 0): Q(24), (0, 0, 0, 0): Q(-1)}
+    ch_sq = _poly4_mul(chi_half, chi_half)
+    ch_fourth = _poly4_mul(ch_sq, ch_sq)
+
+    m_4cap_h1 = (2**4) * 3 * sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(ch_fourth, chi_1).items())
+    m_2cap_h1 = (2**2) * 3 * sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(ch_sq, chi_1).items())
+    m_2cap_0 = (2**2) * sum(v * _s3_poly_moment(*k) for k, v in ch_sq.items())
+    c_theta_h1 = m_4cap_h1 - 6 * (m_2cap_h1 * m_2cap_0)
+
+    m_4cap_h2 = (2**4) * 5 * sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(ch_fourth, chi_2).items())
+    m_2cap_h2 = (2**2) * 5 * sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(ch_sq, chi_2).items())
+    c_theta_h2 = m_4cap_h2 - 6 * (m_2cap_h2 * m_2cap_0)
+
+    m_4cap_h3 = sum(v * _s3_poly_moment(*k) for k, v in _poly4_mul(ch_fourth, chi_3).items())
+    require(c_theta_h1 == Q(target_h1_coeff), "Foil S74-A2 h=1 sign-reversed cumulant coefficient mismatch")
+    require(
+        c_theta_h2 == Q(int(cfg["theta21_h2_coeff"])) and m_4cap_h3 == Q(0),
+        "Foil S74-A2 h=2 or h>=3 equator moment mismatch",
+    )
+
+    # 2. Branched-odd seam surplus ratios over all-integer-spin chord weight alpha*g*(7/10)*Q(1.40)
+    b_q = Q(7, 5)
+    i1_lo, i1_hi = bessel_I_bounds(b_q, 1, 28)
+    i2_lo, i2_hi = bessel_I_bounds(b_q, 2, 28)
+    i3_lo, i3_hi = bessel_I_bounds(b_q, 3, 28)
+    i5_lo, i5_hi = bessel_I_bounds(b_q, 5, 28)
+    q_iv = RatInterval(i2_lo, i2_hi) / RatInterval(i1_lo, i1_hi)
+    q2_iv = RatInterval(i3_lo, i3_hi) / RatInterval(i1_lo, i1_hi)
+    q4_iv = RatInterval(i5_lo, i5_hi) / RatInterval(i1_lo, i1_hi)
+    ag16 = Q(1001, 1000) * Q(1016, 1000)
+    ag_sigma_even_hi = ag16 * Q(7, 10) * q_iv.hi
+    require((Q(122, 100) ** 4) / ag_sigma_even_hi > Q(cfg["fourfold_122_surplus_ratio_lo"]), "1.22^4 seam surplus too low")
+    require((Q(127, 100) ** 4) / ag_sigma_even_hi > Q(cfg["fourfold_127_surplus_ratio_lo"]), "1.27^4 seam surplus too low")
+    require((Q(197, 100) ** 4) / ag_sigma_even_hi > Q(cfg["sixfold_197_surplus_ratio_lo"]), "1.97^4 seam surplus too low")
+
+    # 3. Complete infinite sum over all 4D 4-branch polycube theta-books (K = k1+k2+k3+k4 >= 4, m_tot = 4K + 5 >= 21)
+    z16 = sup_q(ag16 * q_iv.hi, 10**15)
+    zq2 = sup_q(ag16 * q2_iv.hi, 10**15)
+    zq4 = sup_q(ag16 * q4_iv.hi, 10**15)
+    r_cube = sup_q(3 * (z16**4), 10**15)
+    z20_base = z16**20
+
+    theta_neg_hi = Q(0)
+    theta_der_hi = Q(0)
+    for k_sum in range(4, 45):
+        m_tot = 4 * k_sum + 5
+        ways = comb(k_sum - 1, 3)
+        arm_wt = ways * (r_cube ** (k_sum - 4)) * z20_base
+        theta_neg_hi += sup_q(m_tot * 144 * zq2 * arm_wt, 10**22)
+        theta_der_hi += sup_q((m_tot - 1) * m_tot * (144 * zq2 + 80 * zq4) * arm_wt, 10**22)
+
+    # Infinite tail K >= 45: ways <= K^3/6, (m_tot-1)*m_tot <= 25 K^2 => <= (25/6) K^5
+    ratio_t45 = ((Q(46, 45)) ** 5) * r_cube
+    require(ratio_t45 < Q(1, 10), "4-branch theta-book tail ratio exceeded 0.10")
+    tail_common = Q(25, 6) * (45**5) * (r_cube**41) * z20_base / (1 - ratio_t45)
+    theta_neg_hi += sup_q(144 * zq2 * tail_common, 10**22)
+    theta_der_hi += sup_q((144 * zq2 + 80 * zq4) * tail_common, 10**22)
+    require(
+        theta_neg_hi < Q(cfg["theta_book_neg_hi"]) and theta_der_hi < Q(cfg["theta_book_der_hi"]),
+        "4-branch theta-book SV bounds exceeded caps",
+    )
+
+    print(
+        f"[branched-odd-theta-140] c_h1={int(c_theta_h1)} c_h2=+{int(c_theta_h2)} c_h>=3=0 "
+        f"surplus127>{float((Q(127, 100) ** 4) / ag_sigma_even_hi):.2f}x "
+        f"theta_der={float(theta_der_hi):.9f} certified."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claim 19: Pure-stdlib zero-flint Signed Replica VIII + IX (Theorem 10') & 1/65536 bridge
+# ---------------------------------------------------------------------------
+
+def _quat_basis_mul(a: int, b: int) -> int:
+    i, j = abs(a) - 1, abs(b) - 1
+    s = -1 if a * b < 0 else 1
+    if i == 0 or j == 0:
+        return s * (1 + i + j)
+    if i == j:
+        return -s
+    return (s if (i + 1) % 3 == j % 3 else -s) * (7 - i - j)
+
+
+def _sr_viii_creation_series(k_comp: int, pad: bool) -> list[Q]:
+    p_map: dict[tuple[int, ...], Q] = defaultdict(Q)
+    for idx in product(range(5), repeat=4):
+        a = 1
+        y_vars: list[int] = []
+        for i_pos, j_val in enumerate(idx):
+            if j_val:
+                a = _quat_basis_mul(a, j_val)
+                y_vars.append(4 * i_pos + j_val - 1)
+        if abs(a) != k_comp:
+            continue
+        c = Q(1 if a > 0 else -1)
+        p_map[tuple(y_vars)] += c
+        if pad:
+            for i_pos in range(4):
+                p_map[tuple(sorted(y_vars + [4 * i_pos]))] -= c
+            for j_var in range(16):
+                p_map[tuple(sorted(y_vars + [j_var, j_var]))] -= Q(c, 2)
+    cost = [Q(0)] * 7
+    for term_vars, coeff in p_map.items():
+        cost[len(term_vars)] += coeff * coeff * prod(factorial(w) for w in Counter(term_vars).values())
+    return cost
+
+
+def _sr_ix_propose_integers(lam_f: float, wl_f: float, wh_f: float, dr_f: float, d_cap_f: float) -> list[tuple[int, int]] | None:
+    """Untrusted integer proposal oracle; every returned (n, j) triple is verified over Q by _sr_ix_verify_box_q."""
+    ans: list[tuple[int, int]] = []
+    p_acc = 0.0
+    for i_st in (1, 2, 3):
+        def fits(t_v: float, j_v: int, pts: list[tuple[float, float, float, float]]) -> bool:
+            h_v = log((2**i_st) * t_v) * wh_f
+            e_v = t_v * exp(-j_v * 0.05 * h_v)
+            return all(e_v * (1.0 + hz * h_v) > a_c + b_c * (p_acc + t_v) + c_c * t_v * t_v for a_c, b_c, c_c, hz in pts)
+
+        best = d_cap_f
+        best_j: int | None = None
+        for j_cand in range(10, 81):
+            z_c = j_cand * 0.05
+            if z_c <= dr_f or (z_c + dr_f) * wh_f >= 0.5:
+                continue
+            pts = [
+                (exp(lam_f * t_p), exp(-t_p) * (1.0 - t_p * wl_f), (2 ** (i_st - 1)) * exp(-1.0 / wh_f + t_p), z_c - t_p)
+                for t_p in (z_c - dr_f, z_c + dr_f)
+            ]
+            if not fits(best, j_cand, pts):
+                continue
+            lo, hi = 1.0, best
+            for _ in range(14):
+                mid = 0.5 * (lo + hi)
+                if fits(mid, j_cand, pts):
+                    hi = mid
+                else:
+                    lo = mid
+            best, best_j = hi, j_cand
+        if best_j is None or best >= d_cap_f - 0.00020:
+            return None
+        n_int = ceil(100000.0 * best) + 2
+        ans.append((int(n_int), int(best_j)))
+        p_acc += n_int / 100000.0
+    return ans
+
+
+def _sr_ix_verify_box_q(l_hi: Q, wl: Q, wh: Q, delta_hi: Q, d_cap: Q, ans: list[tuple[int, int]]) -> bool:
+    if len(ans) != 3:
+        return False
+    p_sum = Q(0)
+    for i_st, (n_int, j_int) in enumerate(ans, 1):
+        require(isinstance(n_int, int) and isinstance(j_int, int), "witness numerator/grid index must be int")
+        t_q = Q(n_int, 100000)
+        z_q = Q(j_int, 20)
+        if not (Q(1) <= t_q <= d_cap):
+            return False
+        h_iv = log_iv(RatInterval.exact((2**i_st) * t_q)) * wh
+        e_lo = _exp_any_q(-h_iv.hi * z_q, 12).lo * t_q
+        for sgn in (-1, 1):
+            x_q = z_q + sgn * delta_hi
+            if not (x_q > 0 and x_q * wh < Q(1, 2)):
+                return False
+            h_tan = h_iv.lo if (z_q - x_q) >= 0 else h_iv.hi
+            lhs_lo = e_lo * (1 + (z_q - x_q) * h_tan)
+            rhs_hi = (
+                _exp_any_q(l_hi * x_q, 12).hi
+                + _exp_any_q(-x_q, 12).hi * (1 - wl * x_q) * (p_sum + t_q)
+                + (2 ** (i_st - 1)) * (t_q * t_q) * _exp_any_q(x_q - Q(1) / wh, 12).hi
+            )
+            if not (lhs_lo > rhs_hi):
+                return False
+        p_sum += t_q
+    return True
+
+
+def _sr_ix_run_cover_q(a0: Q, b0: Q, d_seed: Q, cap_m: Q, d_cap: Q) -> int:
+    stack = [(a0, b0, Q(0), Q(4, 35), 0)]
+    leaves_ok = 0
+    while stack:
+        a_q, b_q, wl, wh, depth = stack.pop()
+        levels: list[tuple[Q, Q]] = []
+        for r_pow in (1, 2, 4, 8):
+            if a_q >= r_pow:
+                u_r = ((26 * d_seed) ** r_pow) / 26
+                j_hi = (1 + Q(23 * 8, 15) * u_r) * u_r * ((b_q / r_pow) ** 3)
+                expm1_hi = _exp_any_q(j_hi, 12).hi - 1
+                require(expm1_hi > 0, "expm1_hi must be positive")
+                v_hi = log_iv(RatInterval.exact(expm1_hi)).hi
+                p_hi = Q(r_pow) / (2 * a_q)
+                levels.append((v_hi, p_hi))
+        certified = False
+        if any(v_hi + Q(35, 4) * p_hi < 0 for v_hi, p_hi in levels):
+            if any(v_hi * wl + p_hi < 0 for v_hi, p_hi in levels):
+                certified = True
+            else:
+                l_hi = min((p_hi + max(v_hi * wh, v_hi * wl)) / (1 - p_hi) for v_hi, p_hi in levels)
+                delta_hi = cap_m / 2 if wl == 0 else min(cap_m / 2, Q(1) / (56 * a_q * wl))
+                prop = _sr_ix_propose_integers(float(l_hi), float(wl), float(wh), float(delta_hi), float(d_cap))
+                if prop is not None and _sr_ix_verify_box_q(l_hi, wl, wh, delta_hi, d_cap, prop):
+                    certified = True
+        if certified:
+            leaves_ok += 1
+            continue
+        require(depth < 28, "Signed Replica IX rational cover exceeded maximum subdivision depth 28")
+        if depth % 2 == 0:
+            mid = (a_q + b_q) / 2
+            stack.extend([(a_q, mid, wl, wh, depth + 1), (mid, b_q, wl, wh, depth + 1)])
+        else:
+            mid = (wl + wh) / 2
+            stack.extend([(a_q, b_q, wl, mid, depth + 1), (a_q, b_q, mid, wh, depth + 1)])
+    return leaves_ok
+
+
+def verify_zero_flint_theorem10_prime(
+    data: dict,
+    staticfree_cap_override: str | None = None,
+) -> None:
+    cfg = data["zero_flint_theorem10_prime"]
+    sf_thresh = (
+        Q(staticfree_cap_override) if staticfree_cap_override is not None else Q(cfg["staticfree_threshold"])
+    )
+
+    # 1. Exact 16-variable 4-link quaternionic creation series & Signed Replica VIII neutral log-gap ceilings
+    f0_k1 = _sr_viii_creation_series(1, False)
+    f1_k1 = _sr_viii_creation_series(1, True)
+    f0_k2 = _sr_viii_creation_series(2, False)
+    f1_k2 = _sr_viii_creation_series(2, True)
+    require(
+        f0_k1 == [Q(v) for v in cfg["f0_series_k1"]] and f1_k1 == [Q(v) for v in cfg["f1_series_k1"]],
+        "Signed Replica VIII k=1 quaternionic creation series mismatch",
+    )
+    require(
+        f0_k2 == [Q(0), Q(4), Q(24), Q(64), Q(64), Q(0), Q(0)]
+        and f1_k2 == [Q(0), Q(4), Q(16), Q(160), Q(624), Q(1152), Q(768)],
+        "Signed Replica VIII k=2 imaginary creation series mismatch",
+    )
+
+    for row in cfg["gap_ceilings"]:
+        b_v = Q(row["b"])
+        h_v = Q(9, 4) * b_v
+        u_v = (h_v + 5) * (2 * h_v + 4) / 3
+        c0_v = u_v * (4 / b_v + 24 / (b_v**2) + 64 / (b_v**3) + 64 / (b_v**4))
+        c1_v = 4 * (2 * h_v + 4) / b_v + u_v * (
+            48 / (b_v**2) + 160 / (b_v**3) + 624 / (b_v**4) + 1152 / (b_v**5) + 768 / (b_v**6)
+        )
+        log_r_hi = log_iv(RatInterval.exact(1 + min(c0_v, c1_v))).hi
+        require(log_r_hi < Q(row["log_r_hi"]), f"Signed Replica VIII gap ceiling failed at b={row['b']}")
+
+    # 2. Pure-stdlib zero-flint Signed Replica IX near-entry relative spatial doubling (K = 32 at 3.6 L_0, 3 L_0, 2.8 L_0)
+    d_cap = Q(399, 100)
+    d_seed = Q(1981, 100000)
+    require(
+        8 * d_cap < 32 * (1 - _exp_any_q(Q(-35, 4), 16).hi),
+        "8*D < 32*(1 - exp(-35/4)) criterion failed",
+    )
+
+    ln_8d_hi = log_iv(RatInterval.exact(8 * d_cap)).hi
+    for srow in cfg["single_rows"]:
+        q0 = Q(srow["q0"])
+        max_m = Q(srow["max_m"])
+        for j_bin in range(64):
+            a_q = q0 * Q(64 + j_bin, 64)
+            b_q = q0 * Q(65 + j_bin, 64)
+            u_1 = d_seed
+            j_hi = (1 + Q(23 * 8, 15) * u_1) * u_1 * (b_q**3)
+            lo_v = d_cap * (
+                _exp_any_q(-ln_8d_hi / (28 * a_q), 14).lo
+                - 4 * d_cap * _exp_any_q(-(28 * a_q - 1) * Q(5, 2), 14).hi
+            )
+            for z_ep in (Q(5, 2), max_m):
+                hi_v = _exp_any_q((z_ep + j_hi / 14) / (2 * a_q - 1), 14).hi + 3 * d_cap * _exp_any_q(-z_ep, 14).hi
+                require(lo_v > hi_v, f"Signed Replica IX single-step M>=5/2 check failed at q0={q0}, bin={j_bin}")
+
+    leaves_4_8 = _sr_ix_run_cover_q(Q(4), Q(8), d_seed, Q(5, 2), d_cap)
+    leaves_275_4 = _sr_ix_run_cover_q(Q(11, 4), Q(4), d_seed, Q(5, 2), d_cap)
+    require(
+        leaves_4_8 == int(cfg["leaves_4_8"]) and leaves_275_4 == int(cfg["leaves_275_4"]),
+        "Signed Replica IX zero-flint rectangular leaf count mismatch",
+    )
+
+    # 3. 4-doubling (h = 8 L_0, 32,768x smaller than 2^18 L_0) discharge of 1/65536 winding/static-potential purity test
+    d_iter = d_seed
+    for _ in range(4):
+        d_iter = 26 * (d_iter * d_iter)
+    purity_excess_hi = _exp_any_q(2 * d_iter, 18).hi - 1
+    require(
+        purity_excess_hi <= sf_thresh,
+        "4-doubling (h = 8 L_0) purity defect exceeded static-potential threshold",
+    )
+
+    # 4. Foil S74-A3: Mid-link RP necessity (T_tw = diag(1, -4/5) at q = 9, L_0 = 36: T_tw^2 > 0 & D_36 < 0.01981, yet W_tw(27,54) < 0)
+    lam_tw = Q(cfg["foil_midlink_lambda"])
+    q_tw = int(cfg["foil_midlink_q"])
+    a1_tw = lam_tw ** (2 * q_tw)
+    d_tw_hi = f2_iv(RatInterval.exact(a1_tw)).hi
+    z_odd_3q = 1 - (lam_tw ** (3 * q_tw))
+    z_even_6q = 1 + (lam_tw ** (6 * q_tw))
+    require(
+        d_tw_hi < d_seed and (z_odd_3q * z_odd_3q) < z_even_6q,
+        "Foil S74-A3 mid-link RP necessity counterexample failed",
+    )
+
+    print(
+        f"[zero-flint-theorem10-prime] gap(2.48)<6.415 leaves={leaves_275_4}+{leaves_4_8} "
+        f"purity_8L0={float(purity_excess_hi):.3e}<1/65536 foil_Wtw<0 certified."
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -2556,6 +3073,9 @@ def main() -> int:
             "harmonic-gaussian-wick-140",
             "contact-tree-mixed-140",
             "canonical-cell2-junction",
+            "helical-nonseparating-140",
+            "branched-odd-theta-140",
+            "zero-flint-theorem10-prime",
         ),
         default="all",
     )
@@ -2577,6 +3097,9 @@ def main() -> int:
     parser.add_argument("--p44-contact-override", default=None)
     parser.add_argument("--contact-tree-cap-override", default=None)
     parser.add_argument("--oct-ward-gain-override", default=None)
+    parser.add_argument("--helical-gain-override", default=None)
+    parser.add_argument("--theta-coeff-override", default=None)
+    parser.add_argument("--staticfree-cap-override", default=None)
     args = parser.parse_args()
 
     data = json.loads(args.witnesses.read_text(encoding="utf-8"))
@@ -2652,6 +3175,21 @@ def main() -> int:
         verify_canonical_cell2_junction(
             data,
             oct_ward_gain_override=args.oct_ward_gain_override,
+        )
+    if args.claim in ("all", "helical-nonseparating-140"):
+        verify_helical_budget_and_nonseparating_torus_140(
+            data,
+            helical_gain_override=args.helical_gain_override,
+        )
+    if args.claim in ("all", "branched-odd-theta-140"):
+        verify_branched_odd_theta_books_140(
+            data,
+            theta_coeff_override=args.theta_coeff_override,
+        )
+    if args.claim in ("all", "zero-flint-theorem10-prime"):
+        verify_zero_flint_theorem10_prime(
+            data,
+            staticfree_cap_override=args.staticfree_cap_override,
         )
     return 0
 

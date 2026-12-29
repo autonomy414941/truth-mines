@@ -488,5 +488,57 @@
     "cond_spinwave_op_cap": "15625/18682",
     "cell2d_6mode_ratio_lo": "1.6497",
     "oct_ward_vs_6mode_gain_lo": "19.85"
+  },
+  "helical_nonseparating_140": {
+    "helical_steps": [5, 9, 11, 12],
+    "distinct_offsets": 20,
+    "open_end_cuts": 111,
+    "active_link_states": 452984832,
+    "helical_rows": [
+      {"R": "1.011173200826", "p_hi": "0.001852"},
+      {"R": "1.011682785827", "p_hi": "0.001936"},
+      {"R": "1.017378490302", "p_hi": "0.002872"}
+    ],
+    "sw_helical_neg": "0.00521",
+    "sw_helical_der": "0.3618",
+    "mm_shared_neg": "0.004917",
+    "mm_shared_der": "0.311191",
+    "prev_residual_der": "0.0239",
+    "new_residual_der_lo": "0.11995",
+    "budget_gain_lo": "5.018",
+    "domino_coeff": 3,
+    "nonsep_torus_sv_hi": "0.0000010"
+  },
+  "branched_odd_theta_140": {
+    "theta21_h1_coeff": -144,
+    "theta21_h2_coeff": 80,
+    "fourfold_122_surplus_ratio_lo": "9.58",
+    "fourfold_127_surplus_ratio_lo": "11.25",
+    "sixfold_197_surplus_ratio_lo": "65.17",
+    "theta_book_neg_hi": "0.00000010",
+    "theta_book_der_hi": "0.00000150"
+  },
+  "zero_flint_theorem10_prime": {
+    "f0_series_k1": [1, 4, 24, 64, 64, 0, 0],
+    "f1_series_k1": [1, 0, 48, 160, 624, 1152, 768],
+    "gap_ceilings": [
+      {"b": "1", "log_r_hi": "8.073"},
+      {"b": "18682/15625", "log_r_hi": "7.668"},
+      {"b": "1.1965", "log_r_hi": "7.667"},
+      {"b": "2.48", "log_r_hi": "6.415"},
+      {"b": "4", "log_r_hi": "5.956"},
+      {"b": "12", "log_r_hi": "5.722"}
+    ],
+    "single_rows": [
+      {"q0": "18/5", "max_m": "8.073"},
+      {"q0": "3", "max_m": "6.415"},
+      {"q0": "14/5", "max_m": "5.956"}
+    ],
+    "leaves_4_8": 41,
+    "leaves_275_4": 612,
+    "staticfree_4step_h_mult": 8,
+    "staticfree_threshold": "1/65536",
+    "foil_midlink_lambda": "4/5",
+    "foil_midlink_q": 9
   }
 }
