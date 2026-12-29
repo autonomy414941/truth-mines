@@ -1,5 +1,6 @@
+/- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Results.UniversalMetricMomentExtrapolation.Cuts
+public import TruthMines.Core.Analysis.MetricMomentExtrapolation.Cuts
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Tactic.WLOG
@@ -11,7 +12,7 @@ import Mathlib.Tactic.Ring
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.UniversalMetricMomentExtrapolation
+namespace TruthMines.Core.Analysis.MetricMomentExtrapolation
 
 open Finset
 
@@ -174,7 +175,7 @@ private theorem step_holder {f g : Fin n → Fin n → ℝ} (hA : SymmetricStoch
   exact holder_mean_power (w := stepWeight A)
     (f := fun ij : Fin n × Fin n => f ij.1 ij.2)
     (g := fun ij : Fin n × Fin n => g ij.1 ij.2)
-    (fun ij => by unfold stepWeight; positivity [hA.1 ij.1 ij.2])
+    (fun ij => by unfold stepWeight; positivity [hA.nonneg ij.1 ij.2])
     (fun ij => hf ij.1 ij.2) (fun ij => hg ij.1 ij.2) hq
 
 def scalarConst (q : ℝ) : ℝ := (2:ℝ)^(2*q-2)*q
@@ -339,4 +340,4 @@ theorem upward_extrapolation (hn : 0 < n) (hA : SymmetricStochastic A)
         gcongr
     _ = _ := by unfold B upConst scalarConst; ring
 
-end TruthMines.Results.UniversalMetricMomentExtrapolation
+end TruthMines.Core.Analysis.MetricMomentExtrapolation

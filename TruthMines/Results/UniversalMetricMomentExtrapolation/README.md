@@ -114,3 +114,8 @@ a claim of solving all the sharp-exponent questions in Remark 1.3.
 
 `TruthMines.Results.UniversalMetricMomentExtrapolation.universalMetricMomentComparison`
 proves the proposition `Claim.universalMetricMomentComparison`.
+
+The shared mathematical proof is in
+[`TruthMines.Core.Analysis.MetricMomentExtrapolation.Comparison`](../../Core/Analysis/MetricMomentExtrapolation/Comparison.lean),
+along with its native finite-moment, cut, and threshold infrastructure.
+The Result declaration above retains the original entrywise statement.

@@ -1,10 +1,11 @@
+/- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Results.UniversalMetricMomentExtrapolation.Threshold
+public import TruthMines.Core.Analysis.MetricMomentExtrapolation.Threshold
 import Mathlib.Data.Finset.Max
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.UniversalMetricMomentExtrapolation
+namespace TruthMines.Core.Analysis.MetricMomentExtrapolation
 
 open Finset MeasureTheory Set
 
@@ -64,4 +65,4 @@ theorem scalar_of_poincare {X : Type*} [PseudoMetricSpace X] {q : ℝ}
     (h : Poincare A X q C) (a b : X) (hab : 0 < dist a b) : ScalarBound A C :=
   scalar_of_cut hA hC (cut_of_poincare hq h a b hab)
 
-end TruthMines.Results.UniversalMetricMomentExtrapolation
+end TruthMines.Core.Analysis.MetricMomentExtrapolation

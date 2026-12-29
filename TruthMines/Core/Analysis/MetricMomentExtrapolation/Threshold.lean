@@ -1,12 +1,13 @@
+/- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Results.UniversalMetricMomentExtrapolation.Moments
+public import TruthMines.Core.Analysis.MetricMomentExtrapolation.Moments
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Real
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.UniversalMetricMomentExtrapolation
+namespace TruthMines.Core.Analysis.MetricMomentExtrapolation
 
 open Finset Set MeasureTheory
 
@@ -67,13 +68,13 @@ variable {ι : Type} [Fintype ι]
 theorem integrable_mean (w : ι → ℝ) {ν : Measure ℝ} (f : ι → ℝ → ℝ)
     (hf : ∀ i, Integrable (f i) ν) :
     Integrable (fun R => mean w (fun i => f i R)) ν := by
-  unfold mean
+  unfold mean dotProduct
   exact integrable_finsetSum _ (fun i _ => (hf i).const_mul (w i))
 
 theorem integral_mean (w : ι → ℝ) {ν : Measure ℝ} (f : ι → ℝ → ℝ)
     (hf : ∀ i, Integrable (f i) ν) :
     (∫ R, mean w (fun i => f i R) ∂ν) = mean w (fun i => ∫ R, f i R ∂ν) := by
-  unfold mean
+  unfold mean dotProduct
   rw [integral_finsetSum _ (fun i _ => (hf i).const_mul (w i))]
   simp_rw [integral_const_mul]
 
@@ -104,4 +105,4 @@ theorem integral_step (A : Fin n → Fin n → ℝ) (f : Fin n → Fin n → ℝ
   simp_rw [step_eq_mean]
   exact integral_mean _ _ (fun ij => hf ij.1 ij.2)
 
-end TruthMines.Results.UniversalMetricMomentExtrapolation
+end TruthMines.Core.Analysis.MetricMomentExtrapolation

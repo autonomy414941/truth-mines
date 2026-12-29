@@ -1,5 +1,6 @@
+/- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Results.UniversalMetricMomentExtrapolation.Cuts
+public import TruthMines.Core.Analysis.MetricMomentExtrapolation.Cuts
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -9,7 +10,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 public noncomputable section
 
-namespace TruthMines.Results.UniversalMetricMomentExtrapolation
+namespace TruthMines.Core.Analysis.MetricMomentExtrapolation
 
 open Finset Set MeasureTheory
 
@@ -217,4 +218,4 @@ theorem downward_extrapolation (hn : 0 < n) (hA : SymmetricStochastic A)
     gcongr
     exact le_max_right _ _)
 
-end TruthMines.Results.UniversalMetricMomentExtrapolation
+end TruthMines.Core.Analysis.MetricMomentExtrapolation
