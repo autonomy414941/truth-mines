@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SparseSeries.Products
+public import TruthMines.Results.SparseSeries.IntegralBudget
 public import TruthMines.Results.MahlerPeriods.ResidueFamily
 
 /-!
@@ -17,15 +17,16 @@ noncomputable section
 namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Arith.IntegralBasisHeight
 open TruthMines.MahlerPeriods Filter Real Finset Module
-open scoped Classical Topology
+open scoped Classical Topology NumberField
 
 variable {K J : Type} [Field K] [NumberField K] {H : ℝ} {m : ℕ}
 
 structure Scaling (K : Type) [Field K] [NumberField K] (H : ℝ) where
   B : ℕ
   pos : 0 < B
-  bound : ∀ n : ℕ, 1 ≤ n → ∀ x : K, height x ≤ H * n → ∀ i, ‖coord x i‖ ≤ (B : ℝ) ^ n
+  bound : ∀ n : ℕ, 1 ≤ n → ∀ x : K, height x ≤ H * n → ∀ i, ‖(NumberField.integralBasis K).repr x i‖ ≤ (B : ℝ) ^ n
 
 theorem scaling_exists (K : Type) [Field K] [NumberField K] (H : ℝ) :
     Nonempty (Scaling K H) := by
@@ -33,7 +34,7 @@ theorem scaling_exists (K : Type) [Field K] [NumberField K] (H : ℝ) :
   exact ⟨B,hB,h⟩
 
 abbrev index (K : Type) [Field K] [NumberField K] (J : Type) (m : ℕ) :=
-  Option (Axis K × Box J m)
+  Option (Free.ChooseBasisIndex ℤ (𝓞 K) × Box J m)
 
 def counts (a : Box J m) (j : J) : ℕ := (a j).val
 
@@ -41,14 +42,14 @@ variable (s : Scaling K H) (u : (J → ℕ) → ℕ → K)
 
 def row (m : ℕ) : index K J m → ℕ → ℚ
   | none => 1
-  | some (i,a) => fun n => coord (u (counts a) n) i / (s.B : ℚ)^n
+  | some (i,a) => fun n => (NumberField.integralBasis K).repr (u (counts a) n) i / (s.B : ℚ)^n
 
 private theorem row_norm {n d : ℕ} (hn : 1 ≤ n)
     (h : ∀ a : Box J m, Covers d (H*n) (u (counts a) n)) :
     ∀ i : index K J m, ‖row s u m i n‖ ≤ 1 := by
   rintro (_|⟨i,a⟩)
   · simp [row]
-  change ‖coord _ i / (s.B : ℚ)^n‖ ≤ 1
+  change ‖(NumberField.integralBasis K).repr _ i / (s.B : ℚ)^n‖ ≤ 1
   rw [norm_div, norm_pow, ← Rat.norm_cast_real (s.B : ℚ), Rat.cast_natCast, Real.norm_natCast]
   rw [div_le_one (by have := s.pos; positivity)]
   exact s.bound n hn _ (h a).ht i
@@ -116,8 +117,8 @@ def family [Fintype J] (hH : 0 ≤ H) (hu : Covered (H := H) u) :
   bounded := hu.bounded s
   height := hu.height s
   poly := by
-    refine ⟨Fintype.card (Axis K) + 1, Fintype.card J, fun m => ?_⟩
-    change Fintype.card (Option (Axis K × (J → Fin (m + 1)))) ≤ _
+    refine ⟨Fintype.card (Free.ChooseBasisIndex ℤ (𝓞 K)) + 1, Fintype.card J, fun m => ?_⟩
+    change Fintype.card (Option (Free.ChooseBasisIndex ℤ (𝓞 K) × (J → Fin (m + 1)))) ≤ _
     rw [Fintype.card_option, Fintype.card_prod, Fintype.card_fun,
       Fintype.card_fin, add_mul, one_mul]
     exact Nat.add_le_add_left (Nat.one_le_pow _ _ (by omega)) _

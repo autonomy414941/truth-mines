@@ -105,10 +105,10 @@ Pass to a [Galois closure](Extension.lean). Give each automorphism
 its own list of multiplicities for the intermediate terms. For
 each list reduce the accumulated exponents modulo $Ln$, with $L$
 fixed so $|\alpha_i^L|\le e^{-1}$. Keep the resulting conjugate
-products in rational [integral-basis coordinates](Denominators.lean).
+products in rational [integral-basis coordinates](../../Core/NumberTheory/Arith/AlgHeight/TraceCoordinates.lean).
 For every fixed multiplicity bound, the coefficients together cost
 $o(n)$. The exponent ranges give a [common denominator and height
-bound](Budget.lean) exponential in $n$ with rate independent of the
+bound](Budget.lean), using the [coordinate-product budget](IntegralBudget.lean), exponential in $n$ with rate independent of the
 precision and multiplicity bound.
 
 Divide all coordinates by $B^n$ to keep the [rows](Rows.lean) bounded,

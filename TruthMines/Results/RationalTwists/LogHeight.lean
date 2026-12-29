@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
 public import TruthMines.Results.RationalTwists.Support
 
 /-!
@@ -71,7 +72,6 @@ theorem log_lower :
   have hl := log_le_log (by positivity) hu
   have hm : 0 < (max z.num.natAbs z.den : ℕ) := z.den_pos.trans_le (le_max_right ..)
   rw [log_pow,log_mul (by positivity) (by exact_mod_cast hm.ne')] at hl
-  simpa only [height_eq,Module.finrank_self,Nat.cast_one,div_one,Rat.logHeight₁_eq_log_max,
-    add_comm] using hl
+  simpa only [height_rat_eq_log_max, add_comm] using hl
 
 end RationalTwists

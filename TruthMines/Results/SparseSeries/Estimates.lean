@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SparseSeries.Windows
+import Mathlib.Tactic.Positivity
 
 /-!
 # Estimates inside a selected window
@@ -15,8 +16,7 @@ noncomputable section
 
 namespace TruthMines.SparseSeries
 
-open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods Filter Real Finset Module
+open TruthMines.Core.Combinatorics.Words Filter Real Finset
 open scoped Classical Topology
 
 namespace Window
