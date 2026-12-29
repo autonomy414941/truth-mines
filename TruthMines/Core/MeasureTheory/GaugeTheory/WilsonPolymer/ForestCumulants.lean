@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGraphCumulants
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPolymer.ForestGeometry
-public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.Wilson
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.CharacterExpansion
 
 /-! # Forest-cut vanishing of periodic Wilson Haar cumulants
 
@@ -90,7 +90,7 @@ variable (μ : Measure G) [IsProbabilityMeasure μ] [Measure.IsMulLeftInvariant 
 
 local notation "LinkHaar" => Measure.pi (fun _ : Link4D L => μ)
 
-/-- The actual mixed plaquette submoments in Theorem 65.1(1). -/
+/-- Mixed submoments across the shared plaquette-link forest, under the original product Haar measure. -/
 theorem forest_cut_plaquette_submoments
     (hL : ∀ i,4 ≤ L i) (S T : Finset (Plaquette4D L))
     (φ : Plaquette4D L → C(G,ℂ)) (hφ : ∀ p,∀ a u : G, φ p (a*u*a⁻¹) = φ p u)
@@ -149,8 +149,13 @@ open SU2WilsonBessel
 (2 q_1(b) chi_1(U)), where the coefficient is the native Haar
 coefficient divided by dimension and trivial coefficient. -/
 def fundamentalCharacterFactor (β : ℝ) : C(SUN 2,ℂ) :=
-  ⟨fun U => ((2 * wilsonNormalizedCoeff 1 β * U.val.trace.re : ℝ) : ℂ),by
-    fun_prop⟩
+  (⟨Complex.ofReal,Complex.continuous_ofReal⟩ : C(ℝ,ℂ)).comp
+    (wilsonNormalizedCharacterTermContinuous β 1)
+
+@[simp] theorem fundamentalCharacterFactor_apply (β : ℝ) (u : SUN 2) :
+    fundamentalCharacterFactor β u =
+      ((2*wilsonNormalizedCoeff 1 β*u.val.trace.re : ℝ) : ℂ) := by
+  simp [fundamentalCharacterFactor,wilsonNormalizedCharacterTermContinuous,spinCharacter_one]
 
 theorem fundamentalCharacterFactor_class (β : ℝ) (a u : SUN 2) :
     fundamentalCharacterFactor β (a*u*a⁻¹) = fundamentalCharacterFactor β u := by
@@ -161,12 +166,12 @@ theorem fundamentalCharacterFactor_class (β : ℝ) (a u : SUN 2) :
       change ((a⁻¹*a : SUN 2)).val = _
       simp
     rw [hinv,one_mul]
-  change ((2 * wilsonNormalizedCoeff 1 β * (a*u*a⁻¹).val.trace.re : ℝ) : ℂ) =
-    ((2 * wilsonNormalizedCoeff 1 β * u.val.trace.re : ℝ) : ℂ)
-  rw [ht]
+  rw [fundamentalCharacterFactor_apply,fundamentalCharacterFactor_apply,ht]
 
-/-- The fixed all-fundamental signed-partition coefficient c₁(A)
-for the true periodic SU(2) Wilson product-Haar character expansion. -/
+/-- The ordinary joint cumulant of the normalized fundamental Wilson
+character terms on distinct plaquettes. The measure is the native product
+Haar law, not the Gibbs law. This is the squarefree cumulant, not a claim
+about repeated-polymer terms of the full logarithmic expansion. -/
 def fundamentalCumulant (β : ℝ) (A : Finset (Plaquette4D L)) : ℂ :=
   classicalCumulant (graphHaarMoment (sunHaar 2))
     (fun p => plaquetteClassObservable (fundamentalCharacterFactor β) p) A

@@ -89,7 +89,7 @@ theorem forest_cut_submoments (src dst : E → V) (S T : Finset I)
     ((f*g).continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
     hfS hgT hfInv hgInv
 
-/-- Theorem 65.1(1), on an arbitrary finite oriented link graph: the
+/-- On an arbitrary finite oriented link graph, the
 ordinary joint Haar cumulant vanishes across a nontrivial forest cut. -/
 theorem forest_cut_cumulant_zero (src dst : E → V) (S T : Finset I)
     (support : I → Finset E) (x : I → C(E → G, ℂ))
