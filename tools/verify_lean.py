@@ -27,13 +27,15 @@ import subprocess
 import tempfile
 import threading
 import time
-from typing import Iterable
+from typing import Iterable, Sequence
 
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 BROAD_IMPORTS = frozenset({"Mathlib", "FormalConjecturesUtil"})
 AUDIT_SCRIPT = pathlib.Path(__file__).resolve().with_name("audit_env.lean")
 MAX_FRESHNESS_PROBES = 32
 DEFAULT_COMPILED_BATCH_SIZE = 64
+DEFAULT_CLAIM_AUDIT_MAX_BYTES = 128_000
+DEFAULT_CLAIM_EXPR_MAX_CHARS = 4_000
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1077,6 +1079,624 @@ def verify_files(
     return final_results
 
 
+
+
+def _normalize_claim_audit_path(file_path: str, base_dir: pathlib.Path | None = None) -> str:
+    raw = str(file_path or "").strip()
+    if not raw:
+        return ""
+    p = pathlib.Path(raw)
+    if base_dir is not None:
+        try:
+            resolved_base = base_dir.resolve()
+            resolved_p = p.resolve() if p.is_absolute() else (resolved_base / p).resolve()
+            if resolved_p.is_relative_to(resolved_base):
+                return resolved_p.relative_to(resolved_base).as_posix()
+        except OSError:
+            pass
+    posix = raw.replace("\\", "/")
+    while posix.startswith("./"):
+        posix = posix[2:]
+    return posix
+
+
+def _parse_results_pkg_role(rel_path: str) -> tuple[str | None, str | None]:
+    parts = pathlib.PurePosixPath(rel_path).parts
+    if len(parts) < 4 or parts[0] != "TruthMines" or parts[1] != "Results":
+        return None, None
+    pkg = parts[2]
+    if len(parts) == 4 and parts[3] == "Statement.lean":
+        return pkg, "statement"
+    if len(parts) == 4 and parts[3] == "Solution.lean":
+        return pkg, "solution"
+    if len(parts) >= 5 and parts[3] == "Statement" and parts[-1].endswith(".lean"):
+        return pkg, "statement_sub"
+    return pkg, "helper"
+
+
+def _claim_short_name(pkg: str, decl_name: str) -> tuple[str, str, str]:
+    claim_prefix = f"TruthMines.Results.{pkg}.Claim."
+    sol_prefix = f"TruthMines.Results.{pkg}."
+    if decl_name.startswith(claim_prefix):
+        short = decl_name[len(claim_prefix):]
+    elif decl_name.startswith(sol_prefix):
+        short = decl_name[len(sol_prefix):]
+    else:
+        short = decl_name.rsplit(".", 1)[-1]
+    return short, f"{claim_prefix}{short}", f"{sol_prefix}{short}"
+
+
+def _truncate_expr(text: str, max_chars: int) -> str:
+    cleaned = " ".join(str(text).split())
+    if max_chars <= 0 or len(cleaned) <= max_chars:
+        return cleaned
+    suffix = " ... [truncated; see full source or claim-audit.json]"
+    keep = max(16, max_chars - len(suffix))
+    return cleaned[:keep].rstrip() + suffix
+
+
+def build_claim_audit_data(
+    results: Sequence[dict[str, object]],
+    *,
+    changed_files: Sequence[str] | None = None,
+    downstream_files: Sequence[str] | None = None,
+    smoke_only: bool = False,
+    extra_downstream_summary: dict[str, object] | None = None,
+    base_dir: pathlib.Path | None = None,
+) -> dict[str, object]:
+    """Build a deduplicated, structured kernel-expanded claim audit payload."""
+    normalized_results: list[tuple[str, dict[str, object]]] = []
+    seen_paths: dict[str, int] = {}
+    for item in results:
+        rel = _normalize_claim_audit_path(str(item.get("file", "")), base_dir=base_dir)
+        if not rel:
+            continue
+        if rel in seen_paths:
+            prev_idx = seen_paths[rel]
+            prev = normalized_results[prev_idx][1]
+            prev_score = (
+                len(prev.get("claim_bodies") or {}),
+                len(prev.get("claim_definitions") or []),
+                len(prev.get("theorems") or []),
+            )
+            cur_score = (
+                len(item.get("claim_bodies") or {}),
+                len(item.get("claim_definitions") or []),
+                len(item.get("theorems") or []),
+            )
+            if cur_score > prev_score:
+                normalized_results[prev_idx] = (rel, item)
+        else:
+            seen_paths[rel] = len(normalized_results)
+            normalized_results.append((rel, item))
+
+    if changed_files is None:
+        changed_set = {rel for rel, _ in normalized_results}
+    else:
+        changed_set = {
+            norm
+            for f in changed_files
+            if (norm := _normalize_claim_audit_path(str(f), base_dir=base_dir))
+        }
+
+    changed_results_pkgs: set[str] = set()
+    for rel in changed_set:
+        pkg, _role = _parse_results_pkg_role(rel)
+        if pkg is not None:
+            changed_results_pkgs.add(pkg)
+
+    pkg_items: dict[str, list[tuple[str, str, bool, dict[str, object]]]] = {}
+    other_files: list[dict[str, object]] = []
+    ds_files = 0
+    ds_theorems = 0
+    ds_failed = 0
+    ds_failed_files: list[str] = []
+    lean_versions: list[str] = []
+    modes: dict[str, int] = {}
+
+    for rel, item in sorted(normalized_results, key=lambda pair: pair[0]):
+        lv = item.get("lean_version")
+        if isinstance(lv, str) and lv.strip() and lv.strip() not in lean_versions:
+            lean_versions.append(lv.strip())
+        mode = str(item.get("mode", "unknown"))
+        modes[mode] = modes.get(mode, 0) + 1
+
+        is_changed = rel in changed_set
+        pkg, role = _parse_results_pkg_role(rel)
+        include_pkg_detail = (
+            pkg is not None
+            and (is_changed or (pkg in changed_results_pkgs and role in ("statement", "solution")))
+        )
+        if include_pkg_detail and pkg is not None and role is not None:
+            pkg_items.setdefault(pkg, []).append((rel, role, not is_changed, item))
+        elif is_changed:
+            theorems = [str(t) for t in (item.get("theorems") or [])]
+            types = {str(k): str(v) for k, v in dict(item.get("types") or {}).items()}
+            axioms = {
+                str(k): [str(a) for a in v]
+                for k, v in dict(item.get("axioms") or {}).items()
+            }
+            disallowed = {
+                str(k): [str(a) for a in v]
+                for k, v in dict(item.get("disallowed_axioms") or {}).items()
+            }
+            errors = [str(e) for e in (item.get("errors") or [])]
+            other_files.append(
+                {
+                    "file": rel,
+                    "passed": bool(item.get("passed", False)),
+                    "mode": mode,
+                    "theorems": theorems,
+                    "types": types,
+                    "axioms": axioms,
+                    "disallowed_axioms": disallowed,
+                    "errors": errors,
+                }
+            )
+        else:
+            ds_files += 1
+            ds_theorems += len(item.get("theorems") or [])
+            if not bool(item.get("passed", False)):
+                ds_failed += 1
+                ds_failed_files.append(rel)
+
+    if extra_downstream_summary:
+        ds_files += int(extra_downstream_summary.get("files", 0) or 0)
+        ds_theorems += int(extra_downstream_summary.get("theorems", 0) or 0)
+        ds_failed += int(extra_downstream_summary.get("failed", 0) or 0)
+        for ff in extra_downstream_summary.get("failed_files", []) or []:
+            norm_ff = _normalize_claim_audit_path(str(ff), base_dir=base_dir)
+            if norm_ff and norm_ff not in ds_failed_files:
+                ds_failed_files.append(norm_ff)
+
+    results_packages: list[dict[str, object]] = []
+    for pkg in sorted(pkg_items):
+        entries = pkg_items[pkg]
+        audited_files: list[dict[str, object]] = []
+        other_changed_pkg_files: list[str] = []
+        claims_by_short: dict[str, dict[str, object]] = {}
+        defs_by_key: dict[tuple[str, str, str], dict[str, object]] = {}
+        ext_deps_map: dict[str, set[str]] = {}
+
+        for rel, role, from_downstream, item in sorted(entries, key=lambda e: e[0]):
+            errors = [str(e) for e in (item.get("errors") or [])]
+            passed = bool(item.get("passed", False))
+            mode = str(item.get("mode", "unknown"))
+            if role in ("statement", "solution", "statement_sub"):
+                audited_files.append(
+                    {
+                        "file": rel,
+                        "role": role,
+                        "passed": passed,
+                        "mode": mode,
+                        "from_downstream": from_downstream,
+                        "errors": errors,
+                    }
+                )
+            else:
+                other_changed_pkg_files.append(rel)
+                if errors or not passed:
+                    audited_files.append(
+                        {
+                            "file": rel,
+                            "role": role,
+                            "passed": passed,
+                            "mode": mode,
+                            "from_downstream": from_downstream,
+                            "errors": errors,
+                        }
+                    )
+
+            if role not in ("statement", "solution"):
+                continue
+
+            raw_bodies = dict(item.get("claim_bodies") or {})
+            raw_theorems = [str(t) for t in (item.get("theorems") or [])]
+            raw_axioms = {
+                str(k): [str(a) for a in v]
+                for k, v in dict(item.get("axioms") or {}).items()
+            }
+            raw_disallowed = {
+                str(k): [str(a) for a in v]
+                for k, v in dict(item.get("disallowed_axioms") or {}).items()
+            }
+
+            if role == "statement":
+                for decl_name, body in raw_bodies.items():
+                    short, claim_full, sol_full = _claim_short_name(pkg, str(decl_name))
+                    rec = claims_by_short.setdefault(
+                        short,
+                        {
+                            "short_name": short,
+                            "claim_name": claim_full,
+                            "theorem_name": sol_full,
+                            "proved": False,
+                            "axioms": [],
+                            "disallowed_axioms": [],
+                            "body": "",
+                        },
+                    )
+                    if str(body).strip():
+                        rec["body"] = str(body)
+            elif role == "solution":
+                all_sol_names = list(dict.fromkeys([*raw_theorems, *[str(k) for k in raw_bodies.keys()]]))
+                for decl_name in all_sol_names:
+                    short, claim_full, sol_full = _claim_short_name(pkg, decl_name)
+                    rec = claims_by_short.setdefault(
+                        short,
+                        {
+                            "short_name": short,
+                            "claim_name": claim_full,
+                            "theorem_name": sol_full,
+                            "proved": False,
+                            "axioms": [],
+                            "disallowed_axioms": [],
+                            "body": "",
+                        },
+                    )
+                    if decl_name in raw_theorems:
+                        rec["theorem_name"] = decl_name
+                        rec["proved"] = passed and (decl_name not in raw_disallowed)
+                        rec["axioms"] = list(raw_axioms.get(decl_name, []))
+                        rec["disallowed_axioms"] = list(raw_disallowed.get(decl_name, []))
+                    if decl_name in raw_bodies and str(raw_bodies[decl_name]).strip() and not rec["body"]:
+                        rec["body"] = str(raw_bodies[decl_name])
+
+            for defn in item.get("claim_definitions") or []:
+                if not isinstance(defn, dict):
+                    continue
+                dmod = str(defn.get("module", ""))
+                dkind = str(defn.get("kind", "def"))
+                dname = str(defn.get("name", ""))
+                key = (dmod, dkind, dname)
+                if key not in defs_by_key:
+                    defs_by_key[key] = dict(defn)
+
+            for mod_name, consts in dict(item.get("external_claim_deps") or {}).items():
+                bucket = ext_deps_map.setdefault(str(mod_name), set())
+                for c in consts or []:
+                    bucket.add(str(c))
+
+        sorted_defs = [
+            defs_by_key[k]
+            for k in sorted(defs_by_key, key=lambda key: (key[0], key[2], key[1]))
+        ]
+        sorted_ext_deps = {
+            mod_name: sorted(consts)
+            for mod_name, consts in sorted(ext_deps_map.items())
+        }
+        results_packages.append(
+            {
+                "package": pkg,
+                "files": audited_files,
+                "other_changed_files": sorted(other_changed_pkg_files),
+                "claims": [claims_by_short[k] for k in sorted(claims_by_short)],
+                "claim_definitions": sorted_defs,
+                "external_claim_deps": sorted_ext_deps,
+            }
+        )
+
+    downstream_count = ds_files
+    if downstream_files is not None:
+        downstream_set = {
+            norm
+            for f in downstream_files
+            if (norm := _normalize_claim_audit_path(str(f), base_dir=base_dir))
+        }
+        downstream_count = max(downstream_count, len(downstream_set - changed_set))
+
+    has_content = (not smoke_only) and bool(results_packages or other_files or ds_failed_files)
+    return {
+        "schema_version": 1,
+        "smoke_only": bool(smoke_only),
+        "has_content": has_content,
+        "summary": {
+            "changed_files": len(changed_set) if not smoke_only else 0,
+            "results_packages": len(results_packages),
+            "other_changed_files": len(other_files),
+            "downstream_files": ds_files,
+            "downstream_total_declared": downstream_count,
+            "downstream_theorems": ds_theorems,
+            "downstream_failed": ds_failed,
+            "lean_versions": lean_versions,
+            "modes": dict(sorted(modes.items())),
+        },
+        "results_packages": results_packages,
+        "other_files": other_files,
+        "downstream": {
+            "files": ds_files,
+            "theorems": ds_theorems,
+            "failed": ds_failed,
+            "failed_files": sorted(ds_failed_files),
+        },
+    }
+
+
+def _format_claim_def_lines(defn: dict[str, object], max_expr_chars: int) -> list[str]:
+    kind = str(defn.get("kind", "def"))
+    dname = str(defn.get("name", ""))
+    dtype = _truncate_expr(str(defn.get("type", "")), max_expr_chars)
+    if kind == "def":
+        dval = _truncate_expr(str(defn.get("value", "")), max_expr_chars)
+        return [f"def {dname} : {dtype} := {dval}"]
+    if kind == "inductive":
+        lines = [f"inductive {dname} : {dtype}"]
+        ctors = defn.get("ctors", [])
+        if isinstance(ctors, list):
+            for ctor in ctors:
+                if isinstance(ctor, dict):
+                    cname = str(ctor.get("name", ""))
+                    cty = _truncate_expr(str(ctor.get("type", "")), max_expr_chars)
+                    lines.append(f"  | {cname} : {cty}")
+        return lines
+    return [f"{kind} {dname} : {dtype}"]
+
+
+def render_claim_audit_markdown(
+    audit_data: dict[str, object],
+    *,
+    max_bytes: int = DEFAULT_CLAIM_AUDIT_MAX_BYTES,
+    max_expr_chars: int = DEFAULT_CLAIM_EXPR_MAX_CHARS,
+) -> str:
+    """Render a bounded, 1-page kernel-expanded Markdown Claim Audit View."""
+    summary = dict(audit_data.get("summary") or {})
+    results_packages = list(audit_data.get("results_packages") or [])
+    other_files = list(audit_data.get("other_files") or [])
+    downstream = dict(audit_data.get("downstream") or {})
+
+    lines: list[str] = ["# Kernel-Expanded Claim Audit View", ""]
+    changed_n = int(summary.get("changed_files", 0) or 0)
+    pkg_n = int(summary.get("results_packages", len(results_packages)) or 0)
+    ds_files = int(downstream.get("files", 0) or 0)
+    ds_thms = int(downstream.get("theorems", 0) or 0)
+    ds_failed = int(downstream.get("failed", 0) or 0)
+    modes = dict(summary.get("modes") or {})
+    lean_versions = list(summary.get("lean_versions") or [])
+
+    if audit_data.get("smoke_only"):
+        lines.append("- Smoke-only Lean check (no repository `.lean` source files changed).")
+    else:
+        mode_str = ", ".join(f"`{k}={v}`" for k, v in sorted(modes.items())) or "n/a"
+        scope_parts = [f"`{changed_n}` changed file(s)"]
+        if pkg_n:
+            scope_parts.append(f"`{pkg_n}` `Results/` package(s)")
+        if ds_files:
+            ds_status = "all passed" if ds_failed == 0 else f"{ds_failed} FAILED"
+            scope_parts.append(f"`{ds_files}` downstream file(s) / `{ds_thms}` theorem(s) ({ds_status})")
+        lines.append(f"- Scope: {' · '.join(scope_parts)}")
+        ver_str = f"`{lean_versions[0]}`" if lean_versions else "n/a"
+        lines.append(f"- Lean: {ver_str} · Modes: {mode_str}")
+    lines.append("")
+
+    if results_packages:
+        lines.append("## Results Package Claims")
+        lines.append("")
+        for pkg_obj in results_packages:
+            if not isinstance(pkg_obj, dict):
+                continue
+            pkg = str(pkg_obj.get("package", ""))
+            files_list = list(pkg_obj.get("files") or [])
+            other_pkg_files = list(pkg_obj.get("other_changed_files") or [])
+            claims = list(pkg_obj.get("claims") or [])
+            claim_defs = list(pkg_obj.get("claim_definitions") or [])
+            ext_deps = dict(pkg_obj.get("external_claim_deps") or {})
+
+            lines.append(f"### `TruthMines/Results/{pkg}/`")
+            lines.append("")
+            file_tags: list[str] = []
+            for fobj in files_list:
+                if not isinstance(fobj, dict):
+                    continue
+                fname = str(fobj.get("file", ""))
+                short_f = fname.removeprefix(f"TruthMines/Results/{pkg}/")
+                st = "PASS" if fobj.get("passed") else "FAIL"
+                tag = f"`{short_f}` ({st}, `{fobj.get('mode', 'unknown')}`"
+                if fobj.get("from_downstream"):
+                    tag += ", downstream"
+                tag += ")"
+                file_tags.append(tag)
+            if file_tags:
+                lines.append(f"- Audited spec/solution files: {', '.join(file_tags)}")
+            if other_pkg_files:
+                preview = ", ".join(
+                    f"`{p.removeprefix(f'TruthMines/Results/{pkg}/')}`"
+                    for p in other_pkg_files[:6]
+                )
+                extra = f" (+{len(other_pkg_files) - 6} more)" if len(other_pkg_files) > 6 else ""
+                lines.append(f"- Other changed package files ({len(other_pkg_files)}): {preview}{extra}")
+            for fobj in files_list:
+                if isinstance(fobj, dict):
+                    for err in fobj.get("errors") or []:
+                        lines.append(f"- **Error** (`{fobj.get('file', '')}`): {err}")
+
+            if claims:
+                lines.append("")
+                lines.append("#### Claims & Proofs")
+                lines.append("")
+                for claim in claims:
+                    if not isinstance(claim, dict):
+                        continue
+                    cname = str(claim.get("claim_name", ""))
+                    tname = str(claim.get("theorem_name", ""))
+                    proved = bool(claim.get("proved", False))
+                    axioms = [str(a) for a in (claim.get("axioms") or [])]
+                    disallowed = [str(a) for a in (claim.get("disallowed_axioms") or [])]
+                    body = _truncate_expr(str(claim.get("body", "")), max_expr_chars)
+                    if disallowed:
+                        status_txt = f"**DISALLOWED AXIOMS**: `{', '.join(disallowed)}`"
+                    elif proved:
+                        ax_txt = ", ".join(axioms) if axioms else "none"
+                        status_txt = f"proved (`axioms: {ax_txt}`)"
+                    else:
+                        status_txt = "statement only (`Solution.lean` not audited or failed)"
+                    lines.append(f"- **`{tname}`** — {status_txt}")
+                    if body:
+                        lines.append("```lean")
+                        lines.append(f"def {cname} : Prop :=")
+                        lines.append(f"  {body}")
+                        lines.append("```")
+            else:
+                lines.append("- Claims: *(no `Statement.lean`/`Solution.lean` claims in audited set)*")
+
+            lines.append("")
+            if claim_defs:
+                lines.append(f"#### Non-Core Claim Definitions ({len(claim_defs)})")
+                lines.append("")
+                lines.append("```lean")
+                cur_mod: str | None = None
+                for defn in claim_defs:
+                    if not isinstance(defn, dict):
+                        continue
+                    dmod = str(defn.get("module", ""))
+                    if dmod != cur_mod:
+                        if cur_mod is not None:
+                            lines.append("")
+                        lines.append(f"-- [{dmod}]")
+                        cur_mod = dmod
+                    lines.extend(_format_claim_def_lines(defn, max_expr_chars))
+                lines.append("```")
+            else:
+                lines.append("- Non-Core claim definitions: *(none — all claim symbols come from Mathlib / Core / Lean stdlib)*")
+
+            if ext_deps:
+                lines.append("")
+                lines.append("- **External non-Core claim dependencies** (audit carefully):")
+                for mod_name, consts in sorted(ext_deps.items()):
+                    joined = ", ".join(f"`{c}`" for c in consts)
+                    lines.append(f"  - `{mod_name}`: {joined}")
+            else:
+                lines.append("- External non-Core claim dependencies: *(none)*")
+            lines.append("")
+
+    if other_files:
+        thm_files = [f for f in other_files if f.get("theorems") or f.get("errors")]
+        zero_thm_files = [f for f in other_files if not f.get("theorems") and not f.get("errors")]
+        if thm_files or zero_thm_files:
+            lines.append("## Changed Non-Results Public Theorems")
+            lines.append("")
+            for fobj in thm_files:
+                fname = str(fobj.get("file", ""))
+                st = "PASS" if fobj.get("passed") else "FAIL"
+                thms = list(fobj.get("theorems") or [])
+                types = dict(fobj.get("types") or {})
+                axioms = dict(fobj.get("axioms") or {})
+                errors = list(fobj.get("errors") or [])
+                lines.append(f"### `{fname}` ({st}, `{fobj.get('mode', 'unknown')}`, {len(thms)} theorem(s))")
+                lines.append("")
+                for err in errors:
+                    lines.append(f"- **Error**: {err}")
+                if thms:
+                    lines.append("```lean")
+                    for tname in thms:
+                        ax_list = axioms.get(tname, [])
+                        ax_txt = ", ".join(ax_list) if ax_list else "none"
+                        ty_txt = _truncate_expr(str(types.get(tname, "")), max_expr_chars)
+                        lines.append(f"-- axioms: [{ax_txt}]")
+                        lines.append(f"theorem {tname} : {ty_txt}")
+                    lines.append("```")
+                lines.append("")
+            if zero_thm_files:
+                preview = ", ".join(f"`{f['file']}`" for f in zero_thm_files[:8])
+                extra = f" (+{len(zero_thm_files) - 8} more)" if len(zero_thm_files) > 8 else ""
+                lines.append(f"- Changed non-Results files with 0 public theorems ({len(zero_thm_files)}): {preview}{extra}")
+                lines.append("")
+
+    if ds_files > 0 or ds_failed > 0:
+        lines.append("## Downstream Verification")
+        lines.append("")
+        status_note = "all passed" if ds_failed == 0 else f"**{ds_failed} failed**"
+        lines.append(f"- Downstream ripple verified: `{ds_files}` file(s), `{ds_thms}` theorem(s) — {status_note}.")
+        for ff in downstream.get("failed_files") or []:
+            lines.append(f"  - Failed downstream file: `{ff}`")
+        lines.append("")
+
+    text = "\n".join(lines).rstrip() + "\n"
+    encoded = text.encode("utf-8")
+    if max_bytes > 0 and len(encoded) > max_bytes:
+        notice = (
+            f"\n\n> _Truncated to {max_bytes} bytes; inspect `claim-audit.json` or source files for full output._\n"
+        )
+        fence_close = "\n```"
+        reserve = len(notice.encode("utf-8")) + len(fence_close.encode("utf-8"))
+        cutoff = max(0, max_bytes - reserve)
+        prefix = encoded[:cutoff].decode("utf-8", errors="ignore").rstrip()
+        if prefix.count("```") % 2 == 1:
+            prefix += fence_close
+        text = prefix + notice
+        if len(text.encode("utf-8")) > max_bytes:
+            text = text.encode("utf-8")[:max_bytes].decode("utf-8", errors="ignore")
+    return text
+
+
+def merge_claim_audit_fragments(
+    paths: Sequence[pathlib.Path],
+    *,
+    base_dir: pathlib.Path | None = None,
+) -> dict[str, object]:
+    """Merge one or more CI claim-audit fragment files (or directories) into a single audit payload."""
+    json_files: list[pathlib.Path] = []
+    for p in paths:
+        if p.is_dir():
+            json_files.extend(sorted(f for f in p.rglob("*.json") if f.is_file()))
+        elif p.is_file():
+            json_files.append(p)
+
+    if not json_files:
+        return build_claim_audit_data([], changed_files=[], downstream_files=[], smoke_only=True, base_dir=base_dir)
+
+    all_results: list[dict[str, object]] = []
+    all_changed: list[str] = []
+    all_downstream: list[str] = []
+    has_explicit_changed = False
+    smoke_flags: list[bool] = []
+    ds_files = 0
+    ds_theorems = 0
+    ds_failed = 0
+    ds_failed_files: list[str] = []
+
+    for jf in json_files:
+        payload = json.loads(jf.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            continue
+        raw_results = payload.get("results", [])
+        if isinstance(raw_results, list):
+            for item in raw_results:
+                if isinstance(item, dict):
+                    all_results.append(item)
+        if "changed" in payload:
+            has_explicit_changed = True
+            for f in payload.get("changed") or []:
+                all_changed.append(str(f))
+            for f in payload.get("downstream") or []:
+                all_downstream.append(str(f))
+            smoke_flags.append(bool(payload.get("smoke_only", False)))
+        else:
+            smoke_flags.append(False)
+
+        ds_sum = payload.get("downstream_summary")
+        if isinstance(ds_sum, dict):
+            ds_files += int(ds_sum.get("files", 0) or 0)
+            ds_theorems += int(ds_sum.get("theorems", 0) or 0)
+            ds_failed += int(ds_sum.get("failed", 0) or 0)
+            for ff in ds_sum.get("failed_files") or []:
+                ds_failed_files.append(str(ff))
+
+    smoke_only = bool(smoke_flags) and all(smoke_flags)
+    return build_claim_audit_data(
+        all_results,
+        changed_files=all_changed if has_explicit_changed else None,
+        downstream_files=all_downstream if has_explicit_changed else None,
+        smoke_only=smoke_only,
+        extra_downstream_summary={
+            "files": ds_files,
+            "theorems": ds_theorems,
+            "failed": ds_failed,
+            "failed_files": ds_failed_files,
+        },
+        base_dir=base_dir,
+    )
+
+
 def _positive_int(value: str) -> int:
     try:
         parsed = int(value)
@@ -1091,7 +1711,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Verify Lean 4 files for clean compilation, allowed axioms, and targeted imports."
     )
-    parser.add_argument("files", nargs="+", type=pathlib.Path, help="Lean files to verify.")
+    parser.add_argument("files", nargs="*", type=pathlib.Path, help="Lean files to verify.")
     parser.add_argument(
         "--theorem",
         action="append",
@@ -1149,12 +1769,97 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--lake-bin", default=os.environ.get("LAKE_BIN", "lake"), help="Lake executable path.")
     parser.add_argument("--timeout", type=int, default=300, help="Per-file or batch timeout in seconds.")
     parser.add_argument("--json", action="store_true", help="Emit JSON results.")
+    parser.add_argument(
+        "--claim-audit-md",
+        type=pathlib.Path,
+        default=None,
+        help="Write a 1-page kernel-expanded Markdown Claim Audit View to this path.",
+    )
+    parser.add_argument(
+        "--claim-audit-json",
+        type=pathlib.Path,
+        default=None,
+        help="Write merged structured claim audit JSON to this path.",
+    )
+    parser.add_argument(
+        "--format-claim-audit",
+        nargs="+",
+        type=pathlib.Path,
+        default=None,
+        help="Offline mode: merge JSON verification fragments/directories and render the Claim Audit View.",
+    )
+    parser.add_argument(
+        "--max-claim-audit-bytes",
+        type=_positive_int,
+        default=DEFAULT_CLAIM_AUDIT_MAX_BYTES,
+        help=f"UTF-8 byte cap for rendered Claim Audit View Markdown (default: {DEFAULT_CLAIM_AUDIT_MAX_BYTES}).",
+    )
+    parser.add_argument(
+        "--github-step-summary",
+        action="store_true",
+        help="Append rendered Claim Audit View Markdown to $GITHUB_STEP_SUMMARY when non-empty.",
+    )
+    parser.add_argument(
+        "--github-output",
+        type=pathlib.Path,
+        default=None,
+        help="Append `has_claim_audit=true|false` to this GitHub Actions output file.",
+    )
     return parser
+
+
+def _emit_claim_audit_outputs(
+    audit_data: dict[str, object],
+    *,
+    md_out: pathlib.Path | None,
+    json_out: pathlib.Path | None,
+    max_bytes: int,
+    github_step_summary: bool,
+    github_output: pathlib.Path | None,
+    print_stdout_if_no_files: bool = False,
+) -> None:
+    has_content = bool(audit_data.get("has_content", False))
+    markdown = render_claim_audit_markdown(audit_data, max_bytes=max_bytes) if has_content else ""
+
+    if md_out is not None and has_content:
+        md_out.parent.mkdir(parents=True, exist_ok=True)
+        md_out.write_text(markdown, encoding="utf-8")
+    if json_out is not None and has_content:
+        json_out.parent.mkdir(parents=True, exist_ok=True)
+        json_out.write_text(json.dumps(audit_data, indent=2) + "\n", encoding="utf-8")
+    if github_step_summary and has_content:
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            with open(summary_path, "a", encoding="utf-8") as fh:
+                fh.write("\n" + markdown)
+    if github_output is not None:
+        github_output.parent.mkdir(parents=True, exist_ok=True)
+        with github_output.open("a", encoding="utf-8") as fh:
+            fh.write(f"has_claim_audit={'true' if has_content else 'false'}\n")
+    if print_stdout_if_no_files and md_out is None and json_out is None:
+        if has_content:
+            print(markdown, end="")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+    if args.format_claim_audit and args.files:
+        parser.error("cannot combine positional Lean files with --format-claim-audit")
+    if not args.format_claim_audit and not args.files:
+        parser.error("the following arguments are required: files (or use --format-claim-audit)")
+    if args.format_claim_audit:
+        audit_data = merge_claim_audit_fragments(args.format_claim_audit, base_dir=pathlib.Path.cwd())
+        _emit_claim_audit_outputs(
+            audit_data,
+            md_out=args.claim_audit_md,
+            json_out=args.claim_audit_json,
+            max_bytes=args.max_claim_audit_bytes,
+            github_step_summary=args.github_step_summary,
+            github_output=args.github_output,
+            print_stdout_if_no_files=True,
+        )
+        return 0
     if args.require_compiled and args.standalone:
         parser.error("--require-compiled cannot be combined with --standalone")
     results = verify_files(
@@ -1230,6 +1935,20 @@ def main(argv: list[str] | None = None) -> int:
             if not r.passed and r.stderr.strip():
                 for line in r.stderr.strip().splitlines()[:10]:
                     print(f"  stderr: {line}")
+
+    if any((args.claim_audit_md, args.claim_audit_json, args.github_step_summary, args.github_output)):
+        audit_data = build_claim_audit_data(
+            [dataclasses.asdict(r) for r in results],
+            base_dir=pathlib.Path.cwd(),
+        )
+        _emit_claim_audit_outputs(
+            audit_data,
+            md_out=args.claim_audit_md,
+            json_out=args.claim_audit_json,
+            max_bytes=args.max_claim_audit_bytes,
+            github_step_summary=args.github_step_summary,
+            github_output=args.github_output,
+        )
 
     return 0 if all_passed else 1
 
