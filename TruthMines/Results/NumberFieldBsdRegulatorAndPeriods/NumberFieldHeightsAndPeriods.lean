@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.Statement.Defs
-public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalHeight

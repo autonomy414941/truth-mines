@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldHeightsAndPeriods
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
@@ -608,7 +608,8 @@ theorem exists_complex_kleinSigmaLog_height_bound
         have hz2 : ‖z‖ ^ 2 ≤ 1 / 4 := by nlinarith [norm_nonneg z]
         nlinarith [norm_nonneg (XE ω₁ q z)]
       dsimp [G]
-      rw [ite_eq_right hz_not_lat, max_eq_left hX_ge1, norm_div, norm_mul, norm_pow]
+      have hz_not_lat' : z ∉ Λ := hz_not_lat
+      rw [ite_eq_right hz_not_lat', max_eq_left hX_ge1, norm_div, norm_mul, norm_pow]
       have hzn : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz_ne
       field_simp [hzn]
     rw [Metric.continuousAt_iff]

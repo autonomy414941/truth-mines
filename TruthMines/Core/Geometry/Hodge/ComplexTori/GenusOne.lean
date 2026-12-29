@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.LinearAlgebra.Countable
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -49,6 +50,26 @@ end
 public theorem pairPeriodLattice_eq_span (a b : ℂ) :
     pairPeriodLattice a b = Submodule.span ℤ ({a, b} : Set ℂ) :=
   Submodule.copy_eq _ _ _
+
+/-- The integer span of a period pair is countable, by the countability
+of a span of a countable family over the countable ring of integers. -/
+public theorem countable_pairPeriodLattice (a b : ℂ) :
+    (pairPeriodLattice a b : Set ℂ).Countable := by
+  rw [pairPeriodLattice_eq_span]
+  let v : Bool → ℂ := fun t ↦ if t then a else b
+  have hr : Set.range v = ({a, b} : Set ℂ) := by
+    ext x
+    constructor
+    · rintro ⟨t, rfl⟩
+      cases t <;> simp [v]
+    · intro hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+      rcases hx with rfl | rfl
+      · exact ⟨true, by simp [v]⟩
+      · exact ⟨false, by simp [v]⟩
+  rw [← hr]
+  exact Set.countable_coe_iff.mp
+    (inferInstance : Countable (Submodule.span ℤ (Set.range v)))
 
 private def scaleEval (a : ℂ) : (Fin 1 → ℂ) →ₗ[ℂ] ℂ :=
   a • LinearMap.proj (0 : Fin 1)

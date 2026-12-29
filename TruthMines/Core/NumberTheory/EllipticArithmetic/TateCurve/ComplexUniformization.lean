@@ -552,6 +552,21 @@ theorem im_XE_and_YE_ofReal {ω₁ q_r : ℝ} (_hω₁ : 0 < ω₁) (hq_abs : |q
     rw [map_mul, map_pow, hconj_lam, hconj_y]
     ring
 
+/-- The scaled odd coordinate vanishes at every half-period, by parity and periodicity. -/
+theorem YE_eq_zero_of_two_mul_mem_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
+    {w : ℂ} (h2 : 2 * w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))) :
+    YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) w = 0 := by
+  let q := cexp (2 * Real.pi * I * (τ : ℂ))
+  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
+  have hneg : YE ω₁ q (-w) = YE ω₁ q w := by
+    have heq : w = -w + 2 * w := by ring
+    conv_rhs => rw [heq]
+    exact (YE_add_period hω₁ τ (-w) h2).symm
+  rw [YE_neg ω₁ hq1] at hneg
+  apply mul_left_cancel₀ (two_ne_zero : (2 : ℂ) ≠ 0)
+  rw [mul_zero, two_mul]
+  exact add_eq_zero_iff_eq_neg.mpr hneg.symm
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 end

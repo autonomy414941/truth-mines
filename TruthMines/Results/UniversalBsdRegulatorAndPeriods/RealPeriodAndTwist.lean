@@ -1,9 +1,9 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
 
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.Statement.Defs
-public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
+public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PeriodScaling
 
@@ -413,12 +413,12 @@ theorem realCubic_shortWeierstrass (A B : ℤ) (x : ℝ) :
 
 private theorem XE_eq_implies_add_or_sub_mem_periodLattice
     {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z w : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hw : w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
+    {z w : ℂ} (hz : z ∉ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
+    (hw : w ∉ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)))
     (hEq : XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z =
       XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) w) :
-    z + w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) ∨
-      z - w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
+    z + w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) ∨
+      z - w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) := by
   by_contra hnot
   push Not at hnot
   obtain ⟨hadd, hsub⟩ := hnot
@@ -644,7 +644,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       (if 4 * A ^ 3 + 27 * B ^ 2 < 0 then (2 : ℝ) else 1) * ω₁ := by
   let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
+  set Λ := TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
   have hq_ne0 : q_r ≠ 0 := abs_pos.mp hq0
   have hqC1 : ‖(q_r : ℂ)‖ < 1 := by simpa [Complex.norm_real] using hq1
   have hA_τ : scaleLam ω₁ ^ 4 * tateShortA q = (A : ℂ) := by
@@ -773,7 +773,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
     · exact him_half_not_int (by
         have him : (-(z₁ - z₂)).im = ω₁ * (τ : ℂ).im / 2 := by
           dsimp [z₁, z₂]; simp [Complex.div_ofNat_im, Complex.mul_im]
-        exact him) (neg_mem_periodLattice h)
+        exact him) (Λ.neg_mem h)
   have he₁_ne_e₃ : e₁_C ≠ e₃_C := by
     intro heq
     rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ hz₁_not_Λ hz₃_not_Λ heq with h | h
@@ -781,16 +781,16 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
         (by dsimp [z₁, z₃]; simp [Complex.div_ofNat_im, Complex.add_im, Complex.mul_im]) h
     · exact him_half_not_int (by
         dsimp [z₁, z₃]; simp [Complex.div_ofNat_im, Complex.add_im, Complex.mul_im])
-        (neg_mem_periodLattice h)
+        (Λ.neg_mem h)
   have he₂_ne_e₃ : e₂_C ≠ e₃_C := by
     intro heq
     rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ hz₂_not_Λ hz₃_not_Λ heq with h | h
     · have hsub : (z₂ + z₃) - (ω₁ : ℂ) * (τ : ℂ) ∈ Λ :=
-        sub_mem_periodLattice h ⟨0, 1, by simp⟩
+        Λ.sub_mem h ⟨0, 1, by simp⟩
       have heq_z : (z₂ + z₃) - (ω₁ : ℂ) * (τ : ℂ) = z₁ := by dsimp [z₁, z₂, z₃]; ring
       rw [heq_z] at hsub
       exact hz₁_not_Λ hsub
-    · have hneg : z₃ - z₂ ∈ Λ := by simpa using neg_mem_periodLattice h
+    · have hneg : z₃ - z₂ ∈ Λ := by simpa using Λ.neg_mem h
       have heq_z : z₃ - z₂ = z₁ := by dsimp [z₁, z₂, z₃]; ring
       rw [heq_z] at hneg
       exact hz₁_not_Λ hneg
@@ -806,10 +806,10 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
     have hmem_2 : ∀ {u : ℂ}, u ∉ Λ → 2 * u ∈ Λ → XE ω₁ q w = XE ω₁ q u → False := by
       intro u hu h2u hXeq
       rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ hw hu hXeq with h | h
-      · have h1 := sub_mem_periodLattice (add_mem_periodLattice h h) h2u
+      · have h1 := Λ.sub_mem (Λ.add_mem h h) h2u
         have hid : (w + u) + (w + u) - 2 * u = 2 * w := by ring
         rw [hid] at h1; exact h2w h1
-      · have h1 := add_mem_periodLattice (add_mem_periodLattice h h) h2u
+      · have h1 := Λ.add_mem (Λ.add_mem h h) h2u
         have hid : (w - u) + (w - u) + 2 * u = 2 * w := by ring
         rw [hid] at h1; exact h2w h1
     rcases mul_eq_zero.mp hc with h12 | h3
@@ -872,7 +872,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       exact hreal_not_Λ (add_pos ht₁.1 ht₂.1) (by
         rcases lt_or_gt_of_ne hne with hlt | hgt <;> linarith [ht₁.2, ht₂.2]) hadd
     · rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have hneg := neg_mem_periodLattice hsub
+      · have hneg := Λ.neg_mem hsub
         have hc : -((t₁ : ℂ) - (t₂ : ℂ)) = ((t₂ - t₁ : ℝ) : ℂ) := by push_cast; ring
         rw [hc] at hneg
         exact hreal_not_Λ (by linarith) (by linarith [ht₁.1, ht₂.2]) hneg
@@ -1055,7 +1055,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       ⟨1 - k_re, 1, by dsimp [z_mid]; push_cast; linear_combination h2c_mid⟩
     have h2z_mid_not_Λ : ∀ {t : ℝ}, t ∈ s₁ → 2 * z_mid t ∉ Λ := by
       intro t ht hmem
-      have hsub : 2 * z_mid t - 2 * z_mid 0 ∈ Λ := sub_mem_periodLattice hmem h2z_mid_0_Λ
+      have hsub : 2 * z_mid t - 2 * z_mid 0 ∈ Λ := Λ.sub_mem hmem h2z_mid_0_Λ
       have heq : 2 * z_mid t - 2 * z_mid 0 = ((2 * t : ℝ) : ℂ) := by
         dsimp [z_mid]; push_cast; ring
       rw [heq] at hsub
@@ -1084,7 +1084,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
       rcases XE_eq_implies_add_or_sub_mem_periodLattice hω₁ τ
         (hz_mid_not_Λ t₁) (hz_mid_not_Λ t₂) heqC with hadd | hsub
       · have hdiff : (z_mid t₁ + z_mid t₂) - 2 * z_mid 0 ∈ Λ :=
-          sub_mem_periodLattice hadd h2z_mid_0_Λ
+          Λ.sub_mem hadd h2z_mid_0_Λ
         have hc : (z_mid t₁ + z_mid t₂) - 2 * z_mid 0 = ((t₁ + t₂ : ℝ) : ℂ) := by
           dsimp [z_mid]; push_cast; ring
         rw [hc] at hdiff
@@ -1094,7 +1094,7 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
           rcases lt_or_gt_of_ne hne with hlt | hgt <;> linarith [ht₁.2, ht₂.2]
         exact hreal_not_Λ hpos_sum hlt_sum hdiff
       · rcases lt_or_gt_of_ne hne with hlt | hgt
-        · have hneg := neg_mem_periodLattice hsub
+        · have hneg := Λ.neg_mem hsub
           have hc : -(z_mid t₁ - z_mid t₂) = ((t₂ - t₁ : ℝ) : ℂ) := by
             dsimp [z_mid]; push_cast; ring
           rw [hc] at hneg
