@@ -1,0 +1,1137 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Null focusing without angular regularity bounds},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+Null focusing without\\[3pt] angular regularity bounds\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Two-ended timelike comparison and inverse distance graphs\par}
+\bigskip
+
+\noindent
+We derive a Raychaudhuri inequality for the continuous boundary
+screen of a one-sided vacuum region. In an affine null chart with
+nonnegative lapse coefficient, we require only continuity and
+square-integrable first derivatives up to the face. In particular,
+the shift may be unbounded after the
+natural angular rescaling. Looking at the whole family of timelike
+measuring segments from both ends controls its effect on the
+angular displacement. For the lapse term we use an energy estimate
+on graphs of constant distance and account for a possibly singular
+measure in the choice of parameter. The conclusion is rigidity of the
+limiting metric on a returning band, including bands with sides.
+
+\section{Geometric statement}
+
+Let $I$ be an open interval and $D$ an angular disk. The metric is
+\begin{equation}\label{aff}
+    g=-2\,dw\,dt+h\,dt^2+
+       \gamma_{AB}(dx^A+B^A dt)(dx^B+B^B dt),
+          \quad 0<w<w_0,\quad t\in I,\quad x\in D.
+\end{equation}
+It is smooth and vacuum in the open product and $C^0\cap H^1$
+locally up to $w=0$. Assume on compact label sets
+\begin{equation}\label{ass}
+  h\ge0,\qquad h|_{w=0}=0,\qquad B|_{w=0}=0,\qquad
+                       \gamma_0=\gamma|_{w=0}>0 .
+\end{equation}
+There are no differentiability assumptions on the trace.
+We do assume these coordinates on the original side. There
+is no equation required on any continuation of the metric.
+
+\begin{thm}\label{thm}
+For almost every $x$ there is an increasing convex variable
+$\lambda(t)$ that is locally bi-Lipschitz. Its right derivative can be
+taken to be the exponential of a local cumulative measure.
+Write $G(\lambda)=\gamma_0(t(\lambda),x)$,
+$m=\sqrt{\det G}$, $r=\sqrt m$, and $P_1=mG^{-1}$.
+Then for $a<b$ in the parameter range
+\begin{equation}\label{det}
+ m(a)m(b)\det\left(\frac1{b-a}\int_a^b G^{-1}\dd\lambda\right)
+                  \le1 .
+\end{equation}
+The left side is nonincreasing in $b$ for fixed $a$.
+Moreover $G\in H^1_{\rm loc}$ in $\lambda$ and
+\begin{equation}\label{ray}
+           -r''\ \ge\ \tfrac18 r\,\tr((P_1^{-1}P_1')^2)
+                       \dd\lambda
+\end{equation}
+as measures.
+\end{thm}
+
+\begin{cor}
+Suppose \eqref{aff} holds on a cover $t\in\R$ with the
+identifications $(t+1,x)\sim(t,Px)$ for a smooth diffeomorphism
+of a compact surface, possibly with boundary. It suffices to assume
+the hypotheses in the interior, with positive continuous trace
+extending to the sides. Then $\gamma_0$ is independent of $t$
+and $P^*\gamma_0=\gamma_0$. All powers of $P$ in either direction
+are uniformly bi-Lipschitz.
+\end{cor}
+\begin{proof}
+For almost every label the parameter tends to infinity at the
+positive end, so the positive concave function $r$ is nondecreasing.
+The density is nondecreasing everywhere by continuity, with
+periodic total area. Therefore it is constant in $t$ at every
+label. The measure inequality forces $P_1$ to be constant along
+almost every generator, hence the tensor conclusion by continuity.
+Compare lengths with any fixed smooth background metric.
+\end{proof}
+
+\subsection{Strategy}
+
+Rescale $w=\epsilon W$, $x=x_*+\sqrt\epsilon X$ at typical
+angular labels. With the factor $\epsilon^{-1}$ in the metric, the
+formal model has the form
+\begin{equation}\label{plane}
+     -2\,dW\,dt+2 c(t) W\,dt^2+G_0(t)(dX,dX) .
+\end{equation}
+In fact the role of $c(t)\,dt$ will be played by a possibly
+singular nonnegative measure. Only the screen converges uniformly. Uniform metric convergence,
+as in the synthetic timelike Ricci stability results of
+Mondino--Ryborz--S\"amann \href{https://arxiv.org/abs/2605.03172}
+{arXiv:2605.03172}, would require control not supplied by these
+bounds. We use particular inverse distance functions in place of
+convergence of the entire geometry. For background on synthetic
+null hypersurfaces see Cavalletti--Manini--Mondino
+\href{https://arxiv.org/abs/2506.04934}{arXiv:2506.04934}.
+Our argument stays entirely on the smooth side until taking
+limits of scalar inequalities.
+
+Here the important points are as follows.
+\begin{enumerate}
+\item The radial equations control $h$ tested on graphs, in
+terms of the angular Dirichlet integral of the graph.
+\item The rescaled shift is small in a space integral. A
+maximizing path is a priori free to search for regions of large
+drift. An estimate from both ends rules this out in measure for
+timelike pairs of uniformly positive distance.
+\item Inverse distance solves a Hamilton--Jacobi equation and an
+inequality for the divergence of the transport velocity.
+Together they give convergence on a sufficient open region of
+test points. The limiting divergence inequality contains the
+entire matrix integral in \eqref{det}.
+\item To treat concentration of the lapse we use the logarithm
+of the inverse distance graph coordinate. The two directions of
+comparison first give $H^1$ for the scalar area density, then
+rule out a singular time marginal in the kinetic energy. We
+recover the singular time increments of the logarithm before a
+relative estimate for the remaining absolutely continuous part.
+\end{enumerate}
+
+\section{What converges at the angular scale}
+
+Let $L=\partial_w$, $N=\partial_t-B+(h/2)L$ and let
+$H=\partial_w\gamma/2$, $K=(\partial_t\gamma-\mathcal L_B\gamma+
+(h/2)\partial_w\gamma)/2$ with traces $\theta,b$ respectively.
+Write $s=\partial_w h/2$, $z=\gamma(\partial_w B,\cdot)/2$,
+and $\mathcal K$ for angular Gauss curvature. The radial vacuum
+equations give
+\begin{equation}\label{sw}
+   \partial_w s=\mathcal K-3|z|^2-H:K+\theta b
+                       =\partial_A U^A+f,\qquad U\in L^2,\quad f\in L^1 .
+\end{equation}
+Indeed $\nabla_L N=-z^\sharp$, $\nabla_N L=z^\sharp-sL$,
+$\nabla_L L=0$, $\nabla_A L=H_A{}^C e_C-z_A L$,
+$\nabla_A N=K_A{}^C e_C+z_A N$ with $e_A=\partial_A$.
+The divergence identity for $\Ric(L,N)=0$ gives
+$\partial_w(s+b)=-\Div_\gamma z-2|z|^2-H:K$,
+since $\diver_g N=s+b$ and
+$\tr(\nabla L\nabla N)=2|z|^2+H:K$.
+Commuting on $N$ in $\partial_w K$ gives
+$\partial_w b+\theta b=-\mathcal K+|z|^2-\Div_\gamma z$:
+the traced curvature $g(R(L,e_A)N,e_B)$ contributes
+$-\mathcal K-\theta b+H:K$ by Gauss and vacuum, and the
+remaining terms including the derivative of the inverse metric
+give $-\Div_\gamma z+|z|^2-H:K$. Subtract. For the last equality
+in \eqref{sw}, the curvature two-form in an oriented orthonormal
+frame constructed algebraically on the disk is the angular
+exterior derivative of a one-form bounded by $C|D_x\gamma|$.
+Division by the area density gives just an extra $L^1$ term.
+
+In particular $s$ has a distributional limit at zero, equal by
+averaging to the limit of $h/(2w)$. It is a nonnegative
+Radon measure $\mu(dt,dx)$ by \eqref{ass}. Locally its projection
+to $t$ is absolutely continuous. Indeed for any nonnegative smooth
+compactly supported angular test the pairing of $s$ has integrable
+$w$ derivative with values in $L^1(dt)$ by \eqref{sw}. Use tests
+equal to one on the compact sets in question.
+
+On the rescaled boxes put
+\[
+ \begin{split}
+    h_i(W,t,X)&=\epsilon_i^{-1} h(\epsilon_i W,t,x_*+\sqrt{\epsilon_i}X),
+  \qquad
+    B_i=\epsilon_i^{-1/2}B(\epsilon_i W,t,x_*+\sqrt{\epsilon_i}X),\\
+    G_i(W,t,X)&=\gamma(\epsilon_i W,t,x_*+\sqrt{\epsilon_i}X),
+   \qquad m_i=\sqrt{\det G_i},
+ \end{split}
+\]
+where $\epsilon_i\downarrow0$. Use the rescaled metric
+\eqref{aff} with these coefficients. Use $G_0(t)=\gamma_0(t,x_*)$,
+$m_0(t)=\sqrt{\det G_0(t)}$. The rescaled measure $\mu_i$ is the
+pushforward under $(t,x)\mapsto (t,(x-x_*)/\sqrt{\epsilon_i})$
+divided by $\epsilon_i$. All convergence statements are local.
+The ranges in $W$ have positive lower bound and fixed finite
+upper bound, and the ranges in $X$ are bounded but can be
+arbitrarily large.
+
+\subsection{Slicing the limiting measure}
+
+For almost every $x_*$ there is a measure $\mu_*$ on $I$ such that
+\begin{equation}\label{weak}
+ \mu_i\rightharpoonup \mu_*(dt)\dd X,\qquad
+ \mu_* = c(t)\dd t+\nu,\qquad 0\le \nu\perp dt.
+\end{equation}
+We will use two stronger properties.
+\begin{enumerate}
+\item For any compact time interval $J$ whose endpoints are
+not charged by $\mu_*$, $\mu_i(J,dX)\to\mu_*(J)\dd X$
+in local total variation in space.
+\item The absolutely continuous parts of $\mu_i$ with respect
+to $dt\,dX$ have densities converging to $c(t)$ in local $L^1$.
+\end{enumerate}
+
+To see this, on a compact exhaustion disintegrate the part of
+$\mu$ with absolutely continuous angular projection as
+$\mu_x(dt)\dd x$. The rest is supported over an angular null
+set and has vanishing rescaled mass locally for a.e.\ centre
+by differentiation. Use ordinary angular Lebesgue differentiation
+for the functions $\mu_x(J)$ on a countable dense system of
+time intervals, taking $\mu_*=\mu_{x_*}$. This gives the
+first property on this system, and hence weak convergence and
+the extension to all the indicated intervals by sandwiching.
+For the density of the absolutely continuous part use angular
+differentiation with values in $L^1$ of time, or approximate
+by simple functions and use the maximal inequality.
+The remaining part of $\mu_x$ is indeed singular in $t$ for
+almost every $x$, by slicing a product Lebesgue null set supporting
+the singular part of $\mu$. These arguments apply on all compact
+sets simultaneously by countable exhaustion.
+
+\begin{lem}\label{graphconv}
+At such centres, after excluding another angular null set,
+$G_i\to G_0$ uniformly on compact sets and
+\begin{equation}\label{small}
+       \int\sup_W |B_i|^2\dd t\dd X\to0 .
+\end{equation}
+Let $W=F_i(t,X,d)$ be locally Lipschitz graphs in the stated
+ranges, with auxiliary variable $d$. For bounded tests $\phi_i$
+compactly supported in $X$ on a fixed product, Lipschitz in $X$
+for each $i$ with measurable dependence on $t,d$, we have
+\begin{align}
+ &\left|\int \phi_i h_i(F_i)/2\dd t\dd X\,\mathrm{d}d
+                -\int\phi_i F_i\dd\mu_i\,\mathrm{d}d\right|\notag\\
+ &\quad\le o(1)\left(\|\phi_i\|_\infty
+           +\|\phi_i D_X F_i\|_2+\|D_X\phi_i\|_2\right). \label{tested}
+\end{align}
+Here and below coefficients evaluated on graphs have remaining
+arguments $t,X$. Supremum bounds hold pointwise, $L^2$ norms
+use Lebesgue measure, and $o(1)$ is uniform for fixed boxes.
+\end{lem}
+\begin{proof}
+For \eqref{small} use $B(0)=0$ and the angular average of
+$\int_J\int_0^{M\epsilon_i}|\partial_w B|^2\dd w\dd t$
+on disks of radius $R\sqrt{\epsilon_i}$, with $M,R$ fixed and
+$J$ a compact interval. This tends to zero for almost every
+centre by first enlarging $M\epsilon_i$ to any fixed small
+rational number, applying Lebesgue differentiation, and then
+letting that number decrease to zero.
+
+Integrating \eqref{sw} twice gives, as distributions at fixed $W$,
+\[
+    h_i(W)/2=W\mu_i+\Div_X R_i(W)+Z_i(W),
+\]
+where
+\begin{align*}
+       R_i(W)&=\epsilon_i^{-1/2}\int_0^{\epsilon_i W}
+                                    (W-w/\epsilon_i) U(w)\dd w,\\
+       Z_i(W)&=\int_0^{\epsilon_i W}(W-w/\epsilon_i) f(w)\dd w .
+\end{align*}
+In the integrals the original angle is $x_*+\sqrt{\epsilon_i}X$.
+By the same differentiation argument and Cauchy--Schwarz,
+\begin{equation}\label{smallR}
+   \int\sup_W(|R_i|^2+|\partial_W R_i|^2+|Z_i|)\dd t\dd X\to0 .
+\end{equation}
+The identity holds as an angular distribution for almost every
+$t$, disintegrating $\mu_i$ with respect to $dt$ and first
+taking a countable dense family of $W$ and of smooth tests.
+On the graph, replace the divergence term by
+$\Div_X(R_i(F_i))-\partial_W R_i(F_i)\cdot D_X F_i$.
+To justify this, mollify in $X$ first. For fixed $i$ the left
+side converges uniformly on compact sets, and the angular
+measures converge on continuous angular tests, in particular
+$\phi_i F_i$. Each integrand in the radial primitives converges
+in its bulk $L^2$ or $L^1$ space on almost every time slice.
+The suprema in \eqref{smallR} for the differences therefore
+tend to zero in the indicated norms on those slices as the
+mollification is removed. The ordinary chain rule for the
+mollified primitives follows by radial integration. After
+testing the slice identity and integrating, Cauchy--Schwarz
+and \eqref{smallR} give \eqref{tested}.
+\end{proof}
+
+All these statements have a version in reversed coordinates.
+Replace $(W,t)$ by $(-W,-t)$ and use the same letters in the
+new orientation. The range of $W$ is then negative and bounded
+away from zero. The shift changes sign and $h_i,G_i$ are
+reflected. The measures are reflected in time without sign
+change. In \eqref{tested} and the graph identity, the
+coefficient multiplying $\mu_i$ is now $|F_i|$.
+Write $\sigma=1$ or $-1$ for the sign of the working range.
+
+\section{Measuring from a point}
+
+Work henceforth at a good centre. Suppress the index $i$ on
+distances when no confusion can arise. Orient $t$ and the
+constant-$t$ transverse null rays increasingly. From a starting
+point $p=(W_p,a,X_p)$ to $q=(W,t,X)$ with $t>a$ take the
+local Lorentzian distance $D_i(p,q)$. The same constructions can
+be made in the reverse time direction. We keep $W$ in
+a compact range of fixed sign, using the reverse convention
+just described for the negative range. We take angular
+endpoints in any fixed bounded rescaled set.
+
+\subsection{Domain and smooth comparison}
+
+On a future timelike path using $t$ as parameter,
+\begin{equation}\label{energy}
+  2W'=h_i+|X'+B_i|_{G_i}^2+\ell^2,\qquad
+                       \ell=\frac{d\,\text{proper time}}{dt}.
+\end{equation}
+Causal paths also have $W$ nondecreasing, with vertical null
+pieces allowed. Thus $D_i^2\le2(t-a)(W-W_p)$ on causal pairs.
+In the unscaled coordinates the angular displacement anywhere on
+a connecting path is at most $C\sqrt{\epsilon_i}+C\sup|B|=o(1)$,
+using $w\le C\epsilon_i$ on a fixed time interval and $B(0)=0$.
+For an arbitrary causal parameter this follows by Cauchy--Schwarz
+from the bound on the energy with denominator $\dot t$, with
+zero angular derivative wherever $\dot t=0$.
+Take a fixed physical angular disk with margins, sufficiently
+large $i$, and small fixed margins in rescaled $W$ and time.
+All connecting paths in the product stay away from its sides.
+The same bounds apply for nearby endpoints. There is no claimed
+uniform confinement to a bounded \emph{rescaled} angular disk yet.
+
+For each $i$ the smooth function $t+W$ is temporal here,
+and the local diamonds have compact closure inside the chart.
+The usual limit-curve argument gives maximizers: the temporal
+parameter gives a common Lipschitz bound for the fixed metric
+on the compact region, and length is upper semicontinuous.
+On the positive distance set the distance is locally semiconvex,
+with the unit eikonal equation almost everywhere. Indeed on a
+compact region of positive distances the optimizing geodesics
+have bounded affine speeds on the unit parameter interval,
+by bounding the derivative of the log of the speed of $t+W$
+with respect to $t+W$ using its Hessian. Vary a short final
+piece in a convex normal neighbourhood for uniform smooth lower
+supports. These local facts require no uniform derivative
+bounds as $i$ varies.
+
+We use in distributions on the positive set
+\begin{equation}\label{ricci}
+                        \Box_{g_i}D_i\ge -3/D_i .
+\end{equation}
+At Alexandrov points, three orthogonal spacelike parallel fields
+scaled linearly from zero to one in the index inequality give
+the bound on the absolutely continuous part, with an additional
+nonnegative integral of timelike Ricci. The gradient direction
+does not contribute by the eikonal equation. The singular Hessian
+is a positive semidefinite matrix measure. By the BV chain rule
+for the squared norm of the differential, it annihilates the
+vector dual to the precise differential, using the mean of the two
+traces at jumps. This vector is timelike by the common time
+orientation. Hence the singular Lorentzian trace is nonnegative.
+These are local arguments also when the opposite endpoint is varied.
+
+\subsection{Inverse graphs and an energy bound}
+
+For fixed $p$ the distance is nondecreasing in $W$. It is
+strictly increasing with locally positive lower slope where
+positive, by the first variation and compactness of optimizing
+unit velocities away from distance zero. At differentiability
+points write $P=D_{i,W}>0$ and $Q=D_X D_i$. Then
+\begin{equation}\label{HJ0}
+   2 D_{i,t}=1/P-h_iP+2B_i\cdot Q+|Q|_{G_i^{-1}}^2/P .
+\end{equation}
+Define $F_i(t,X,d)$ to be the inverse in $W$ at distance $d>0$,
+capped at $M>W_p$ when the distance at $M$ is insufficient.
+For $t\le a$ take $F_i=M$. These functions are locally
+Lipschitz for fixed $i$ at positive $d$, including the transition
+to the cap, by the positive lower slope on compact sets of
+positive distances and the bound after \eqref{energy}.
+Write $\nabla$ for the derivatives in $(X,d)$, and
+\[
+   A_i=\operatorname{diag}(G_i^{-1},1),\quad
+   C_i=(B_i,0),\qquad V_i=A_i\nabla F_i-C_i,\qquad
+   n_i=m_i(F_i,t,X).
+\]
+All coefficients here are evaluated on the inverse graph.
+On $\{F_i<M\}$ we have
+\begin{align}
+  (F_i)_t+\tfrac12|\nabla F_i|_{A_i}^2
+                   &=h_i(F_i)/2+C_i\cdot\nabla F_i,\label{hj}\\
+       \partial_t n_i+\diver_{X,d}(n_i V_i)
+                   &\le 3n_i (F_i)_d/d.                    \label{div}
+\end{align}
+On the cap we retain the upper inequality in \eqref{hj}.
+For \eqref{div} use \eqref{ricci} in the new coordinates.
+The volume density is $n_i(F_i)_d$ and the components of the
+gradient of $D_i$ multiplied by this density are
+$-n_i(1,V_i)$. The change is locally bi-Lipschitz on the
+active open set and Lipschitz tests are valid by approximation.
+
+On any compact product in $t,X,d>0$ (positivity required only
+of $d$), \eqref{hj} and integration in $t$ give
+\begin{equation}\label{ap}
+       \int \left(|\nabla F_i|^2+|(F_i)_t|\right)\dd t\dd X\,\mathrm{d}d
+                       \le C_M .
+\end{equation}
+Indeed use a squared spatial cutoff $\psi^2$ and integrate the
+Hamilton--Jacobi inequality. By \eqref{tested}, boundedness
+of $F_i$ and local boundedness of the rescaled measure masses,
+the lapse term is bounded by $C+o(1)\|\psi\nabla F_i\|_2$.
+The shift term costs $o(1)\|\psi\nabla F_i\|_2$ by
+\eqref{small}, and the integrated time derivative is bounded.
+Absorb, then use \eqref{hj} on the active region and the
+vanishing time derivative on the cap. In particular the graph
+lapses are bounded in local $L^1$. The same proof gives bounds
+independent of the lower endpoint in $d$ as it decreases to zero.
+
+For every $\tau>0$ and compact endpoint boxes there is also
+a uniform estimate
+\begin{equation}\label{intP}
+       \int_{\{D_i>\tau\}}\left( P+1/P+|Q|^2/P\right)\dd W\dd X\dd t
+                               \le C .
+\end{equation}
+Change variables from $W$ to $d$ in the active region with
+cap above the terminal range. The integrand becomes
+$1+|(F_i)_d|^2+|D_X F_i|^2$, and $d$ has a uniform upper
+bound. All estimates are uniform as $p$ varies on the stated
+compact sets, with $W_p$ kept strictly below the cap. They
+hold for both orientations.
+
+\section{A lower bound at small distance}
+
+A small space integral of the shift alone is insufficient to
+bound its integral along a prescribed curve. The next step
+uses maximizing segments and timelike convergence.
+
+\begin{lem}\label{flat}
+Let $A_0(t)=G_0(t)^{-1}$. For almost every starting point $p$,
+after passing to a subsequence, on every compact product in
+$t>a,X,d>0$ with bounded $X$, the positive part of
+\[
+       \min\{M,F_{\rm flat}\}-F_i
+\]
+tends to zero in measure, where
+\begin{equation}\label{initial}
+ F_{\rm flat}=W_p+\tfrac12(X-X_p)^T
+        \left(\int_a^t A_0(s)\dd s\right)^{-1}(X-X_p)
+                         +\frac{d^2}{2(t-a)} .
+\end{equation}
+We use the subscript to express omission of the lapse and shift
+terms. The angular metric is still allowed to vary with $t$.
+\end{lem}
+
+\begin{proof}
+First fix $p$, a terminal time $t$, and regular timelike endpoints
+$q$ with $d=D_i(p,q)\ge\tau>0$. Regular means a unique
+maximizer without a conjugate endpoint. Almost all timelike
+endpoints are regular, by differentiability of distance, first
+variation and Sard's theorem for the exponential map. One may
+take almost every terminal time by Fubini.
+
+Work in the variables $(X,d)$ on the terminal time slice.
+The flux measure there is
+\[
+          m_i(q)\,P(q)\dd W\dd X=m_i(q)\,\mathrm{d}d\dd X .
+\]
+Transport endpoints back along the maximizing segments to an
+intermediate time $s$, retaining only the points where
+$d_s=D_i(p,q_s)\ge\tau/2$. The Jacobian in these densities
+going \emph{forward} is bounded by
+\begin{equation}\label{jac}
+                          (d/d_s)^3 .
+\end{equation}
+In fact on the regular set the velocity with parameter $t$ is
+$(1,V_i)$ in the inverse variables. The logarithmic rate of the
+density Jacobian is bounded by $3(F_i)_d/d$ by \eqref{div},
+and $d'= (F_i)_d$ there. Equivalently use timelike radial
+volume comparison with the flux of $-\nabla D_i$.
+All inner points of such segments are regular. Distinct segments
+at fixed terminal time cannot meet at a common intermediate point:
+there is unique continuation from the unique maximizing direction.
+In the intermediate variables $s,X_s,d_s$ equality fixes also
+$W_s$ by monotonicity. The argument works in the physical
+angular disk, using local inverse graphs along the segments
+even if the rescaled angles were to leave every fixed compact set.
+
+For a bounded rescaled angular disk $K_1$ set
+\[
+  J_i(p,q)=\int_{a}^{t}\mathbf1_{\{d_s\ge\tau/2,\,X_s\in K_1\}}
+                           |B_i(q_s)|^2\dd s .
+\]
+Change variables at each $s$ by \eqref{jac}, bounding the
+$d_s$ range by the uniform upper distance bound and the $W_s$
+range by the endpoint bounds. We get
+\[
+    \int_{\{d\ge\tau\}} P(q)\,J_i(p,q)\dd W\dd X
+       \le C_\tau\int_J\int_{K_1}\sup_W |B_i|^2\dd X\dd s=o(1).
+\]
+All terminal integrals are restricted to the given compact
+endpoint boxes. Integrate in $t$ and use Cauchy--Schwarz with
+\eqref{intP} for $1/P$. The integral of $\sqrt{J_i}$ over
+endpoints with ordinary Lebesgue measure tends to zero.
+This is uniform in $p$. Now integrate also in $p$.
+Reversing the two endpoints gives the same assertion on the
+portion where $d-d_s\ge\tau/2$. Together these portions cover
+the entire segment. Thus in the product measure of pairs
+with $D_i\ge\tau$,
+\begin{equation}\label{drift}
+          \int_{\{X_s\in K_1\}}|B_i(q_s)|\dd s\to0
+                                     \quad\text{in measure}.
+\end{equation}
+
+By \eqref{energy} the integral of $|X'+B_i|$ over the whole
+segment is bounded by a fixed constant depending only on time
+span, transverse range and ellipticity. Choose $K_1$ with this
+margin plus one about the initial angles. Except for a set of
+pairs of vanishing measure, \eqref{drift} precludes a first exit
+from $K_1$. Hence $G_i$ is uniformly close to $G_0$ along these
+segments. With $Y=X'+B_i$ one has
+$\int_a^t Y\dd s=X-X_p+o(1)$ in measure there. Minimize
+$\int_a^t |Y|_{G_0}^2\dd s$ subject to this total displacement,
+and apply Cauchy--Schwarz to $\ell$ in \eqref{energy}.
+As $h_i\ge0$,
+\[
+       W\ge F_{\rm flat}(t,X,D_i(p,q))-o(1)
+                                      \quad\text{in measure}.
+\]
+The denominators are harmless since $d\ge\tau$ bounds $t-a$
+away from zero.
+
+If $F_i$ is smaller than $\min(M,F_{\rm flat}(t,X,d))$
+by $\delta>0$, then for an interval of $W$ of length
+$\delta/2$ above $F_i$ one has $D_i\ge d$ and the preceding
+inequality fails by at least $\delta/2$. Fubini, with $d$ in
+any compact positive range, proves the conclusion in product
+measure including $p$. Take a subsequence with convergence in
+measure for almost every $p$, using countable compact exhaustions,
+positive rational lower distances and rational caps. These
+caps suffice below.
+\end{proof}
+
+\section{An upper bound from the Hamilton--Jacobi inequality}
+
+For a fixed starting time $a$ put
+\[
+ M_0(t)=\mu_*((a,t]),\qquad k(t)=\exp(\sigma M_0(t)),\quad
+ \Lambda(t)=\int_a^t k(s)\dd s,\quad J_0(t)=\int_a^t k(s) A_0(s)\dd s .
+\]
+For a smooth density these are the factors removing the lapse
+in \eqref{plane} by $W=k(t)U$, $d\lambda=k(t)\,dt$, with the
+analogous change in the reverse orientation. Write $Y=(X,d)$,
+$Y_p=(X_p,0)$, $\mathcal A(t)=\operatorname{diag}(A_0(t),1)$,
+and $\mathcal J(t)=\operatorname{diag}(J_0(t),\Lambda(t))$.
+The proposed inverse distance is
+\begin{equation}\label{proposed}
+ F_0(t,Y)=k(t)\left(W_p+
+       \tfrac12 (Y-Y_p)^T\mathcal J(t)^{-1}(Y-Y_p)\right).
+\end{equation}
+
+\begin{lem}\label{upper}
+After a further subsequence, for almost every $p$ the positive
+part of $F_i-F_0$ tends to zero locally in measure at
+$t>a$, $d>0$. Both orientations are allowed.
+\end{lem}
+
+\begin{proof}
+For a starting point as specified below, take any local
+$L^1$ limit $F$ of a subsequence of $F_i$. Such limits exist
+on further subsequences by \eqref{ap} and compactness in $BV$
+on smaller boxes. The gradients in $Y$ converge weakly in
+$L^2$ there. Use $L(W)=\sigma\log|W|$, so $L'=1/|W|$.
+Divide the Hamilton--Jacobi inequality by $|F_i|$ and apply
+\eqref{tested} with a smooth test divided by $|F_i|$.
+By \eqref{weak}, \eqref{small}, \eqref{ap} and lower
+semicontinuity,
+\begin{equation}\label{log}
+           \partial_t L(F)+\frac{|\nabla F|_{\mathcal A}^2}{2|F|}
+                           \le \mu_*\otimes dY .
+\end{equation}
+For example the weighted gradients converge weakly in $L^2$
+by bounded strong convergence in measure of the coefficients.
+On almost every $Y$ line, $L(F)-M_0$ is nonincreasing.
+Since $L(F/k)=L(F)-M_0$ and $L^{-1}$ is increasing, the
+one-dimensional BV chain rule gives for $U=F/k$
+\begin{equation}\label{sub}
+               \partial_t U+\tfrac k2|\nabla U|_{\mathcal A}^2\le0 .
+\end{equation}
+Indeed the singular part is nonpositive and the absolutely
+continuous part gains the factor $|U|$ on inverting $L$.
+The slicing follows also by testing first with a countable
+dense set of time tests and then localizing in $Y$.
+
+\subsection{Initial trace without pathwise lapse bounds}
+
+Choose $1/2<\alpha<1$ and set
+\[
+      t=a+\tau,\qquad X=X_p+\tau^\alpha z,\qquad d=l\tau ,
+             \quad |z|<1,\quad 1<l<2.
+\]
+Use the probability average in $z,l$ with smooth compactly
+supported density $\psi(z)^2$ in the unit disk and uniform
+density in $l$. At fixed $i$ the value of $F_i$ along these
+paths tends to $W_p$ at zero. Indeed the straight angular
+path with proper speed $l$ costs $O_i(\tau+\tau^{2\alpha-1})$
+in $W$ by \eqref{energy}. For small $\tau$ it stays below
+the cap. Along the displayed paths, \eqref{hj} gives a.e.
+\[
+ \frac{d F_i}{d\tau}+c_1|\nabla F_i|^2
+ \le h_i(F_i)/2+C\big(\sup_W|B_i|^2+1+\tau^{2\alpha-2}\big),
+ \qquad c_1>0 .
+\]
+The parametrization has nonzero Jacobian for $\tau>0$. Thus
+on each compact positive $\tau$ interval the chain rule applies
+along almost all these paths.
+To average the lapse use the slice identity in the proof of
+Lemma~\ref{graphconv} with
+$\rho_\tau(X)=\tau^{-2\alpha}\psi((X-X_p)/\tau^\alpha)^2$.
+The measure term is at most $C\int\rho_\tau\dd\mu_{i,t}$,
+where $\mu_i=dt\,\mu_{i,t}(dX)$. The term involving
+$\partial_W R_i(F_i)\cdot D_X F_i$ is absorbed at the cost
+of the $\rho_\tau$ average of $C\sup_W|\partial_W R_i|^2$.
+The divergence term costs the average of $\sup_W|R_i|$
+against $C\tau^{-\alpha}$ times a normalized disk indicator,
+by differentiating $\rho_\tau$. The $Z_i$ term is bounded by
+the average of $\sup_W |Z_i|$.
+
+Integrate from zero to any $\tau_1<\delta$, first starting
+at a positive radius and then passing to zero. All these
+nonnegative error integrals other than the measure and explicit
+path costs are $o(1)$ in $L^1$ of starting points, uniformly in
+$\tau_1$, by extending to $\delta$, integrating in $a,X_p$ first
+and using \eqref{small}, \eqref{smallR} and $\alpha<1$.
+For the measure term the corresponding upper bound is
+\[
+             C\int_{0<t-a<\delta}\rho_{t-a}(X)\dd\mu_i(t,X).
+\]
+This converges in local $L^1$ of $a,X_p$ to
+$C\mu_*((a,a+\delta))$. It is a convolution with a fixed
+$L^1$ kernel of compact support. Approximate the kernel in
+$L^1$ by continuous functions and use weak convergence
+and local boundedness of mass. Work on starting boxes with
+margins and $\delta$ small.
+
+Pass to a common subsequence for rational $\delta$, both
+orientations, countably many boxes and rational caps. For
+almost every $p$, the limiting average of $F$ on these paths,
+at almost every $\tau_1<\delta$, is bounded by
+\[
+     W_p+C\big(\delta+\delta^{2\alpha-1}
+                              +\mu_*((a,a+\delta))\big).
+\]
+Indeed the upper bounds apply also after averaging in
+$\tau_1$ against any probability density supported on a
+compact subinterval of $(0,\delta)$ and bounded there.
+Since $F\ge W_p$, there are points approaching $(a,Y_p)$
+with $F\to W_p$ outside any prescribed spacetime null set.
+
+\subsection{Propagation}
+
+For a full-measure set of points $(s,Y_1),(t,Y_2)$ with
+$s<t$ and $d>0$,
+\[
+ U(t,Y_2)-U(s,Y_1)\le
+    \tfrac12 (Y_2-Y_1)^T(\mathcal J(t)-\mathcal J(s))^{-1}
+                                             (Y_2-Y_1).
+\]
+To check this, convolve \eqref{sub} in $Y$ on interior boxes,
+using convexity. The convolved function still satisfies
+\eqref{sub}. Integrate along the path with velocity
+$k\mathcal A(\mathcal J(t)-\mathcal J(s))^{-1}(Y_2-Y_1)$
+joining the points, completing a square. Its last coordinate
+stays between the endpoint distances. More explicitly, the
+convolved inequality bounds time increments at fixed $Y$ by
+the integrated negative quadratic term, simultaneously for all
+$Y$ by continuity, at times of full measure. Partition the path
+at such times, using the time increment first and the spatial
+increment second. For fixed convolution scale the spatial
+derivatives through order two are uniformly bounded on the
+box, and the first derivatives have one-sided time limits
+locally uniformly in $Y$ by convolution of the locally monotone
+time representatives of $U$. Thus the sums converge as the mesh
+tends to zero. Pass along countably many convolution scales to
+Lebesgue points on the endpoint slices. The full-measure set can
+be chosen independently of the two points by countable exhaustion.
+
+Take the first point to the initial vertex using the trace just
+proved and $k(a+)=1$. This gives $F\le F_0$ almost everywhere,
+as required for every subsequential limit.
+\end{proof}
+
+\section{Concentration in time}
+
+\begin{lem}\label{weight}
+The area density $m_0$ belongs to $H^1_{\rm loc}(I)$.
+On compact subboxes at $t>a$, $d>0$ where $F_0$ is uniformly
+below the cap, every subsequential limit $F$ as above satisfies
+\begin{equation}\label{limdiv}
+      \partial_t m_0+\diver_Y(m_0\mathcal A\nabla F)
+                         \le 3m_0\,\partial_d F/d .
+\end{equation}
+\end{lem}
+\begin{proof}
+Take a smooth nonnegative nonincreasing $\rho(W)$ equal to
+one through the range below the cap margin and zero near $M$.
+Multiply \eqref{div} by $\rho(F_i)$. The weight moves under
+both derivatives with the correct sign because on the active set
+\begin{equation}\label{transp}
+      (\partial_t+V_i\cdot\nabla)F_i=
+             h_i(F_i)/2+|\nabla F_i|_{A_i}^2/2\ge0 .
+\end{equation}
+The weighted inequality thus holds through the cap. On the
+subboxes $n_i\to m_0$ uniformly, $\rho(F_i)\to1$ strongly
+in all finite $L^p$ by Lemma~\ref{upper}, and
+$\nabla F_i\rightharpoonup\nabla F$ weakly in $L^2$.
+Use \eqref{small} to obtain \eqref{limdiv}.
+
+For any compact time interval interior to $I$, start strictly
+before it and arrange a box in $Y$ with positive $d$ on which
+$F_0$ is strictly below the cap throughout that interval. In
+the positive orientation take a large cap. In the negative one,
+take $W_p$ sufficiently negative, a cap such as $-1$ and bounded
+$X-X_p,d$, using local boundedness of $k,1/k$. In either case
+these choices allow an open set of starts and hence good ones.
+Integrate \eqref{limdiv} against a fixed nonnegative smooth
+spatial test of mass one. This bounds $m_0'$ from above by
+an $L^2$ function. In the reverse orientation we bound $-m_0'$
+from above in exactly the same way. The two distributional
+bounds imply the assertion.
+\end{proof}
+
+\begin{lem}\label{time}
+On interior boxes with positive $d$, every subsequential weak
+measure limit of $|\nabla F_i|^2\,dt\,dY$ has locally absolutely
+continuous time marginal, in fact with $L^2$ density on compact
+products. On boxes where $F_0\le M-3b$ for some $b>0$, every
+subsequential $L^1$ limit as above satisfies
+\begin{equation}\label{precise}
+            \partial_t(L(F)-M_0)=-E,
+\end{equation}
+where $E$ is a nonnegative measure with locally absolutely
+continuous time marginal. In particular the variation of
+$U=F/k$ in time, integrated over compact $Y$ sets, has
+absolutely continuous time marginal there.
+\end{lem}
+
+\begin{proof}
+For the first claim test \eqref{div} with
+$(M-F_i)\psi(Y)\eta(t)$ for nonnegative smooth compactly
+supported cutoffs. This is valid by using $(M-F_i-\delta)_+$
+and then $\delta\downarrow0$ at fixed $i$.
+Writing integrals in $dt\,dY$, we have
+\begin{align*}
+ \int n_i\psi\eta V_i\cdot\nabla F_i
+       &\le \int n_i\partial_t\big((M-F_i)\psi\eta\big)\\
+       &\quad+\int n_i(M-F_i)\eta
+              \big(V_i\cdot\nabla\psi+3\psi (F_i)_d/d\big).
+\end{align*}
+For each fixed test replace $n_i$ by $m_0$ in the first term
+on the right with error $o(1)$ by \eqref{ap}, then integrate
+in time by parts. By Lemma~\ref{weight} the resulting term
+is bounded by $C_\psi\|\eta\|_2$, as is the second by
+\eqref{ap}. The left side bounds a positive constant times
+$\int\psi\eta|\nabla F_i|^2$ up to $o(1)$ by \eqref{small}.
+Taking limits proves the first claim.
+
+Now choose $0\le\beta\le1$ smooth on the working $W$ range,
+equal to one for $W\le M-2b$ and zero near $M$. Use a primitive
+$L_b'=\beta(W)/|W|$ agreeing with $L$ below $M-2b$. Then
+\[
+ \partial_t L_b(F_i)+\frac{\beta(F_i)|\nabla F_i|_{A_i}^2}{2|F_i|}
+  =\frac{\beta(F_i)h_i(F_i)}{2|F_i|}
+                 +\frac{\beta(F_i)}{|F_i|}C_i\cdot\nabla F_i .
+\]
+The left terms converge along a further subsequence to
+$\partial_t L(F)$ and a measure $E$ as asserted. The shift
+term tends to zero in $L^1$. By \eqref{tested} and \eqref{ap}
+the lapse term on smooth compactly supported tests differs
+from $\beta(F_i)\mu_i\otimes\mathrm{d}d$ by $o(1)$, where the last
+factor denotes Lebesgue measure in the distance variable.
+
+\subsection{No loss of measure at the cap}
+
+It remains to justify removal of $\beta(F_i)$ against these
+varying measures. Work on a compact spatial box $Q$ strictly
+inside the comparison box. On a slightly larger time interval
+we can pass to a subsequence with $L^1(Q)$ convergence on
+almost all time slices. Partition into closed intervals $J$
+with endpoints uncharged by $\mu_*$ and with slice convergence
+to $F\le M-3b$ a.e.\ at the right endpoints. Choose the
+outer endpoints with these properties as well. Let
+\[
+      S_{i,J}=\{Y\in Q:\ \max_{t\in J} F_i(t,Y)\ge M-2b\}.
+\]
+At the right endpoint the portion with value $\ge M-5b/2$
+has volume $o(1)$ for fixed partition. On other lines in
+$S_{i,J}$ the negative variation is at least $b/2$.
+By \eqref{hj} and $h_i\ge0$ this gives
+\[
+     |S_{i,J}|\le o(1)+C_b\int_{J\times Q}
+                       (|\nabla F_i|^2+|C_i|^2)\dd t\dd Y .
+\]
+Expand $Q$ slightly and use a spatial cutoff equal to one
+on $Q$. By the first part the limsup of the integral is bounded
+by $C_Q |J|^{1/2}$. On the other hand the lost mass on this
+interval is bounded above by
+\[
+    \int_{S_{i,J}}\mu_i(J,dX)\,\mathrm{d}d
+                   \le\mu_*(J)|S_{i,J}|+o(1)
+\]
+by the spatial total variation convergence, even though these
+sets depend on $i$. Summing first over a fixed partition and
+then taking arbitrarily small mesh proves the claim, including
+for atoms of $\mu_*$. We obtain \eqref{precise}. Finally
+$U=L^{-1}(L(F)-M_0)$ and the inverse is Lipschitz on the
+compact range in use. Slice in time on the $Y$ lines and use
+the variation bound under Lipschitz composition. This proves
+the last statement.
+\end{proof}
+
+\section{Comparison with supporting planes}\label{suppl}
+
+Return to the positive orientation. Fix a good $p$ and a
+compact time interval $[a,T]$. Take $a$ also a point of finite
+upper right density of $\mu_*$, as holds for almost every $a$.
+Then $1\le k\le C$ and $k(t)-1\le C_a(t-a)$ on this interval.
+For constants $\xi\in\R^2$, $l>0$, $\delta>0$ put
+\begin{align}
+ \Phi(t,X,d)
+  =k(t)\big(&W_p-\delta+\xi\cdot(X-X_p)+l d\notag\\
+         &-\tfrac12\xi^T J_0(t)\xi-\tfrac12 l^2\Lambda(t)\big).
+                                                            \label{phi}
+\end{align}
+Its absolutely continuous time derivative satisfies
+$\Phi_t+\tfrac12|\nabla\Phi|_{\mathcal A}^2=c\Phi$
+almost everywhere. Its singular derivative in time is
+dominated in variation by $C\nu$ on bounded boxes, since
+$\Phi/k$ is locally Lipschitz and $k=\exp(M_0)$.
+Fix $1<l<2$. We will use all $|\xi|<\eta$ and $0<\delta<1$,
+with $\eta>0$ and $W_p>0$ small depending on $a,T$ and the
+coefficient bounds. For almost every $a$ the allowed choices
+of $W_p,X_p$ still contain a set of good starts of positive
+measure by Fubini.
+
+\begin{lem}\label{lower}
+In a neighbourhood of each time $t\in(a,T)$ and the angular
+and distance values $X=X_p$, $d=3\Lambda(t)/2$, with a
+sufficiently large fixed rational cap $M$, we have $F_i\to F_0$
+in measure.
+\end{lem}
+
+\begin{proof}
+At $d=0$, the maximum over $X$ of
+$\Phi-F_{\rm flat}$ is
+\[
+ (k-1)W_p-k\delta
+     +\tfrac k2\int_a^t(k(t)-k(s))\xi^T A_0(s)\xi\dd s
+     -\tfrac k2 l^2\Lambda(t).
+\]
+Here $k=k(t)$. Choosing $W_p,\eta$ small makes this at most
+$-\delta-(t-a)/4$. For each $\delta$ we therefore have
+$\Phi<F_{\rm flat}$ throughout a fixed neighbourhood of $d=0$.
+This also holds for sufficiently large $|X-X_p|+d$ independently
+of $\delta$, by uniform quadratic growth of $F_{\rm flat}$.
+Away from the small-$d$ neighbourhood it holds when $t-a$ is
+sufficiently small.
+
+Choose a large bounded range in $X,d$ containing the potential
+comparison region and the points of the assertion, with strict
+comparison at the outer margins. First choose a rational cap
+$M$ larger by at least one than all $\Phi$ on that box, and
+sufficient for the bounded values of $F_0$ in the assertion
+with a margin. Cut off near $d=0$ and at an initial time
+slightly after $a$ using the margins just obtained. There is
+a smooth nonnegative cutoff $\chi(t,Y)$ equal to one on the
+possible positive comparison region, with first derivatives
+supported where $\Phi<F_{\rm flat}$. It vanishes near the
+initial time and spatial sides, including $d=0$, and need
+not vanish at $T$.
+
+For the comparison with each particular $\delta$ we temporarily
+enlarge the cap to a rational $\widehat M\ge M$ so that $F_0$
+is uniformly below $\widehat M$ throughout a neighbourhood
+of the support of $\chi$. This is possible since $t-a$ is
+bounded away from zero there. Write $F_i$ for these enlarged
+graphs and take a subsequential $L^1$ limit $F$. Truncation
+back to $M$ preserves every conclusion about $(\Phi-F_i)_+$.
+By Lemma~\ref{flat},
+\begin{equation}\label{edge}
+       Z_i^+=(\Phi-F_i)_+\to0\quad\text{in measure on }
+                      \supp(|\partial_t\chi|+|\nabla\chi|).
+\end{equation}
+The superscript distinguishes the positive part here from
+the earlier radial primitive.
+
+On $\{Z_i^+>0\}$, which stays off the cap in the working box,
+\eqref{hj} gives for the absolutely continuous derivatives
+\begin{align}
+ (\partial_t+V_i\cdot\nabla)Z_i^+
+             +\tfrac12|\nabla Z_i^+|_{A_i}^2
+      ={}& c Z_i^++c F_i-h_i(F_i)/2 \notag\\
+         &+\tfrac12\nabla\Phi^T(A_i-\mathcal A)\nabla\Phi
+                   -C_i\cdot\nabla\Phi.                    \label{diff}
+\end{align}
+Multiply by $2\chi n_i Z_i^+$ and use \eqref{div}.
+With $H_i(t)=\int\chi n_i (Z_i^+)^2\dd Y$, this yields
+\begin{align}
+  dH_i+\left(\int\chi n_i Z_i^+|\nabla Z_i^+|_{A_i}^2\dd Y\right)dt
+    &\le\left(\int\chi n_i (Z_i^+)^2
+                     (2c+3(F_i)_d/d)\dd Y\right)dt \notag\\
+    &\quad+C\nu+o(1) .                                    \label{rel}
+\end{align}
+Here $o(1)$ is an error on each fixed smooth compactly supported
+nonnegative time test. For the use of \eqref{div} at fixed $i$,
+approximate $(Z_i^+)^2$ by nonnegative mollifications inside
+the active region in a neighbourhood of the support of the tests.
+There is a fixed gap to the cap in the values where the positive
+part is nonzero. Spatial derivatives converge in $L^1$ for
+fixed $i$ with bounded $V_i$. The time derivative converges as
+a measure against the continuous $n_i$ with smooth cutoffs.
+The singular time term has variation bounded by $C\nu$ after
+integration in $Y$, by the one-dimensional chain rule and the
+uniform bounds. This also handles jumps.
+
+For the other errors, \eqref{edge} and \eqref{ap} handle the
+cutoff derivatives. The last line of \eqref{diff} costs $o(1)$
+by \eqref{small} and uniform screen convergence. In the signed
+lapse error replace $n_i$ by $m_0$ using the uniform graph
+$L^1$ bound for $h_i(F_i)$ and local integrability of $c$.
+Apply \eqref{tested} with the nonnegative test
+$\chi m_0 Z_i^+$ times the time test. Its angular Dirichlet
+integral is bounded by \eqref{ap}. The absolutely continuous
+densities of $\mu_i$ converge strongly to $c$ in $L^1$, so
+the discrepancy of the absolutely continuous terms is $o(1)$.
+The singular term enters with a nonpositive sign and may be
+discarded because $F_i>0$. This proves \eqref{rel}.
+
+Since $d$ is bounded away from zero on the support, substitute
+$(F_i)_d=\Phi_d-(Z_i^+)_d$ wherever $Z_i^+>0$.
+Absorb half the gradient term by Young's inequality at the cost
+of $C\int\chi n_i((Z_i^+)^2+(Z_i^+)^3)\dd Y$. The positive parts
+are bounded. Pass to the limit using strong convergence and
+boundedness, also against $c\,dt\,dY$, to obtain
+\[
+    dH\le C(1+c)H\,dt+C\nu,\qquad
+             H(t)=\int\chi m_0(\Phi-F)_+^2\dd Y .
+\]
+The measure error cannot simply be ignored. By
+Lemmas~\ref{weight} and \ref{time},
+\[
+     H/k^2=\int\chi m_0(\Phi/k-U)_+^2\dd Y
+\]
+is absolutely continuous on interior compact time intervals.
+Indeed the factors are bounded and their time variations
+integrated over the spatial support have absolutely continuous
+time marginals. Thus the absolutely continuous part of the
+last differential inequality, using $k'_{\rm ac}=ck$, gives
+$(H/k^2)'\le C(1+c)H/k^2$ almost everywhere. The initial
+cutoff makes this quantity $H/k^2$ zero near $a$. Gronwall
+gives $H=0$ throughout. In the cutoff margins the conclusion
+holds directly by Lemma~\ref{flat}. This proves convergence to
+zero in measure of $(\Phi-F_i)_+$, also for the original cap.
+
+Take countably dense choices of $\xi,l$ and let $\delta\downarrow0$.
+Every subsequential $L^1$ limit dominates their supremum.
+Where $|J_0^{-1}(X-X_p)|<\eta$ and $1<d/\Lambda(t)<2$, this
+supremum is exactly $F_0$, by maximizing the two strictly
+concave quadratic expressions. Lemma~\ref{upper} proves equality
+and the desired convergence.
+\end{proof}
+
+\section{The rigidity inequality}
+
+Apply \eqref{limdiv} with $F=F_0$ on the neighbourhoods of
+Lemma~\ref{lower}. We have
+\[
+     \partial_t m_0+\diver_Y(m_0\mathcal A\nabla F_0)
+                        \le 3m_0\,\partial_d F_0/d .
+\]
+The two sides after differentiation in $Y$ are independent
+of $Y$. Testing with angular and distance cutoffs yields
+\[
+   m_0'+ m_0 k \left(\tr(A_0 J_0^{-1})+1/\Lambda\right)
+                       \le 3m_0 k/\Lambda .
+\]
+This holds on $(a,T)$ as these subboxes cover the time
+interval. It means $m_0\det J_0/\Lambda^2$ is nonincreasing,
+using $J_0'=k A_0$ and $\Lambda'=k$.
+The argument applies for almost every $a$ and uses just one
+good $p$ for each such $a$. To pass to
+every $a$, fix a reference time $t_*$ and take any right
+continuous primitive $D_*$ of $\mu_*$ on $I$. Define
+\[
+     \lambda(t)=\int_{t_*}^t \exp(D_*(s))\dd s .
+\]
+This is increasing, locally bi-Lipschitz and convex. The
+weight $k$ in the integrals equals $e^{D_*(s)-D_*(a)}$.
+The factor depending on $a$ cancels in $\det J_0/\Lambda^2$,
+so the quotient depends continuously on both endpoints off
+the diagonal, even across atoms. Changing the reference time
+or primitive only changes the variable by a positive affine
+map. The monotonicity is exactly
+the one asserted in Theorem~\ref{thm}, and the limit as the
+endpoints coincide proves \eqref{det}.
+
+For positive symmetric two by two matrices, the square root
+of the determinant is concave, with equality under averaging
+only for proportional matrices almost everywhere. For example,
+conjugate the average to the identity and use
+$\sqrt{\det R}\le\tr(R)/2$, with equality only for scalar
+matrices. Set $r=\sqrt m$. By \eqref{det},
+\begin{equation}\label{chord}
+         \int_a^b\frac{\dd t}{r(t)^2}
+                   \le\frac{b-a}{r(a)r(b)} .
+\end{equation}
+The right side is the integral of the reciprocal square of the
+positive chord. If $r$ dipped below any chord, take a connected
+component of strict inequality. On that interval the same
+chord still joins the endpoints, contradicting \eqref{chord}.
+Thus $r$ is concave. On an interval of constant $r$, equality
+is necessary in the matrix inequality on every subinterval.
+All $G^{-1}$ there are proportional by continuity, and the
+common determinant makes the matrices equal.
+
+\subsection{An energy inequality on the limiting generator}
+
+We now prove the additional regularity and \eqref{ray}.
+On a compact subinterval let $d=\lambda_2-\lambda_1>0$ be
+the length of any interval $J_1=[\lambda_1,\lambda_2]$ and
+write $\av{\cdot}$ for its average. Write $p=1/m=1/r^2$
+and $P_1=m G^{-1}$, so $\det P_1=1$. Polarization in dimension
+two gives the exact difference
+\begin{align}
+ \det\av{pP_1}-\av p^2
+   &=\frac1{2d^2}\int_{J_1^2}p(s)p(t)
+        \big\{\tr(P_1(s)^{-1}P_1(t))-2\big\}\dd s\dd t \notag\\
+   &\le \frac{1}{r(\lambda_1)^2r(\lambda_2)^2}
+                                -\av p^2 .                    \label{deficit}
+\end{align}
+Here $\av p^2$ denotes the square of the average.
+The braces are comparable to $|P_1(s)-P_1(t)|^2$ on the
+compact range. Indeed they equal half the trace of
+\[
+    P_1(s)^{-1}(P_1(t)-P_1(s))
+          P_1(t)^{-1}(P_1(t)-P_1(s)),
+\]
+by the two unit determinants. Let $\mu_r=-r''\ge0$.
+The difference between $r$ and its chord is bounded by
+$d\mu_r(J_1)$, by integrating its second derivative against
+the Dirichlet Green kernel. Thus the right side of
+\eqref{deficit} is at most $C d\mu_r(J_1)$ by \eqref{chord}
+and uniform positivity. In particular
+\[
+    \frac1d\int_{J_1}|P_1-\av{P_1}|^2\dd t
+                   \le C d\mu_r(J_1).
+\]
+Differentiate a smooth mollification at scale $d/2$ about the
+centre of this interval. Subtracting the average in the convolution
+gives the squared derivative bound $C\mu_r(J_1)/d$. Integration
+over the centres gives a uniform local $L^2$ bound. Weak compactness
+gives $P_1\in H^1_{\rm loc}$ and hence the same for $G$.
+
+At almost every centre, $P_1$ is differentiable and $r$ has a
+second-order Taylor expansion. Divide \eqref{deficit} by $d^2$
+and shrink centred intervals to this point. In the first line use
+the exact trace formula above and the mean value $d^2/6$ of
+$(s-t)^2$. Its limit is
+$\tr((P_1^{-1}P_1')^2)/(24 r^4)$. For the upper bound the mean
+of $r$ minus the chord is $-r''d^2/12+o(d^2)$, giving the
+limit $-r''/(3r^5)$. The pointwise second derivative here is
+the density of the absolutely continuous part of $r''$.
+Its singular part is nonpositive, proving \eqref{ray}.
+This completes the proof of Theorem~\ref{thm}.
+
+\section{Scope}
+
+Only a typical set of endpoints was used to obtain the
+comparison. Both endpoints had to vary to control the shift
+even on the first part of each maximizing segment. No energy
+of a rescaled connection entered the argument. The extra
+timelike distance variable also makes it possible to work
+away from zero distance by using the supporting planes with
+strictly positive slope.
+
+The result imposes a one-sided restriction on an affine null
+collar already present in the proposed regularity class.
+In particular, the return conclusion does not furnish a Cauchy
+horizon or an affine coordinate chart from a general extension
+with just a Lipschitz upper boundary. It also does not prove
+that a preserving return has a Killing field in the open
+development. Those steps would require further arguments.
+\end{document}
