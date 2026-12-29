@@ -3948,8 +3948,8 @@ def _verify_rt268_gear3_vacancy_moments_fixed_26stars_and_1185507() -> Dict[str,
         L_nb = [0]
         for _ in range(1, n_max + 1):
             bk = bk @ B2
-            # Tr(B^(2k)) contributes 2 * Tr(B^(2k)) / (2k) * u^k to log det(I - z B)^(-2) => L_k = 2 * Tr((B^2)^k)!
-            L_nb.append(2 * int(np.trace(bk)))
+            # Tr(B^(2k)) contributes 2 * Tr(B^(2k)) / (2k) * u^k = (Tr((B^2)^k) / k) * u^k to log det(I - z B)^(-2) => L_k = Tr((B^2)^k):
+            L_nb.append(int(np.trace(bk)))
         u_nb = [1]
         for k0 in range(1, n_max + 1):
             s_u = sum(L_nb[j0] * u_nb[k0 - j0] for j0 in range(1, k0 + 1))
