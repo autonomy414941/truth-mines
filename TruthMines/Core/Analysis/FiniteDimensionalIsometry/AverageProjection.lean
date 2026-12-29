@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovingProjection
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovingProjection
 
 /-!
 # Averaging a projection over a group of orthogonal maps
@@ -24,9 +24,8 @@ the conjugates.
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
@@ -259,4 +258,4 @@ theorem exists_sum_opTrace_conj_lt (𝒰 : Set (H ≃ₗᵢ[ℝ] H)) (hne : 𝒰
       _ = s.card * r ^ 2 := by ring
   exact absurd hκ (not_lt.mpr h2)
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

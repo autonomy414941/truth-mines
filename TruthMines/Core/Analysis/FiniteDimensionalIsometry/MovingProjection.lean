@@ -18,7 +18,7 @@ of `T`. It is an orthogonal projection for every inner product preserved by `T`.
 
 open Module
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
@@ -217,4 +217,4 @@ theorem IsMovingProjection.commute {T : E ≃ₗᵢ[𝕜] E} {P : E →L[𝕜] E
   rw [map_sub, map_sub, h1, sub_eq_zero] at h2
   exact h2.symm
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

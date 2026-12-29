@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.NearlyTrivialGroupActions.Statement
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Renorming
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpaceDimension
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpace
 
 /-!
 # Groups that act nearly trivially
@@ -17,7 +17,7 @@ vectors `g x - x` with `g ∈ G` span a finite-dimensional space.
 
 open Module Set
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
-open TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.NearlyTrivialGroupActions
 
@@ -49,7 +49,7 @@ theorem exists_isCompl_of_finiteDimensional_movedSpace {φ : X ≃L[𝕜] E} {G 
   let e : E ≃ₗ[𝕜] X := φ.symm.toLinearEquiv
   have h1 : IsCompl (movedSpace 𝒢) (fixedSpace 𝒢) :=
     ⟨Submodule.disjoint_def.mpr fun x hx hx' => eq_zero_of_mem_movedSpace_of_fixed
-      (fun h hh => exists_finiteDimensional_of_mem_inducedGroup hf hh) hx hx',
+      (fun h hh => exists_finiteDimensional_of_mem_inducedGroup hf hh) hx (mem_fixedSpace_iff.mp hx'),
       codisjoint_movedSpace_fixedSpace 𝒢⟩
   refine ⟨(movedSpace 𝒢).map (e : E →ₗ[𝕜] X), (fixedSpace 𝒢).map (e : E →ₗ[𝕜] X), inferInstance,
     LinearEquiv.finrank_map_eq e _, φ.symm.isClosed_image.mpr (isClosed_fixedSpace 𝒢),
@@ -61,6 +61,6 @@ theorem exists_isCompl_of_finiteDimensional_movedSpace {φ : X ≃L[𝕜] E} {G 
   · rintro _ ⟨y, hy, rfl⟩
     exact ⟨h y, apply_mem_movedSpace hh hy, (h2 y).symm⟩
   · rintro _ ⟨y, hy, rfl⟩
-    exact (h2 y).trans (congrArg φ.symm (hy h hh))
+    exact (h2 y).trans (congrArg φ.symm (mem_fixedSpace_iff.mp hy h hh))
 
 end TruthMines.Results.NearlyTrivialGroupActions

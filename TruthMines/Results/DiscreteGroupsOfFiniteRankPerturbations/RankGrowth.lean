@@ -18,7 +18,7 @@ converges to the identity on a subspace that contains the ranges of all operator
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
@@ -158,7 +158,7 @@ theorem exists_seq_le_moveRank (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     | succ k ih =>
       intro n
       obtain ⟨g, hg𝒢, hgD, hgk, hgz⟩ := ih (n + 1)
-      have hgfin := finiteDimensional_range_displacement (hfin g hg𝒢)
+      have hgfin : FiniteDimensional ℝ (displacement g).range := (hfin g hg𝒢).finiteDimensional_range
       obtain ⟨C, hC⟩ := exists_uniform_decay (Q := Q) (displacement g).range (by
         rintro _ ⟨x, rfl⟩
         exact hgD x)

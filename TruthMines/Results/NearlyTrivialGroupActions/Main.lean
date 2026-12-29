@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpaceDimension
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Reflexive
 public import TruthMines.Results.NearlyTrivialGroupActions.ClosedGroups
 public import TruthMines.Results.NearlyTrivialGroupActions.DiscreteGroups
@@ -24,7 +25,7 @@ Let `X` be a real or complex Banach space, and let `G` be a bounded group of aut
 
 open Module
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
-open TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.NearlyTrivialGroupActions
 

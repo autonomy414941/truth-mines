@@ -108,7 +108,7 @@ Separability is not assumed.
    is a subspace of $E$. If $F\subseteq V$, then any elements $\Gamma_n$ with
    ranks as required will do. They exist by averaging over finitely generated
    subgroups
-   ([MovedSpaceDimension.lean](../HereditarilyIndecomposableIsometries/MovedSpaceDimension.lean)).
+   ([MovedSpaceDimension.lean](../../Core/Analysis/FiniteDimensionalIsometry/MovedSpaceDimension.lean)).
    Otherwise, fix $T\in G$ for which the range of $T-1$ is not contained in $V$.
    The intersection of this range with $V$ lies in a finite-dimensional invariant
    subspace $U$. In $E/U$, no nonzero vector in the range of the operator induced

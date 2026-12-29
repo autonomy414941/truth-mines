@@ -1,7 +1,10 @@
 module
 
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.InvariantSubspace
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.OrthogonalConjugates
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
+public import Mathlib.RepresentationTheory.Coinvariants
+public import Mathlib.RepresentationTheory.Invariants
 
 /-!
 # The space moved by a group of finite-rank isometries
@@ -15,18 +18,36 @@ vectors it spans the whole space.
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-/-- The span of the vectors `g y - y` with `g ∈ 𝒢`. -/
+/-- The natural linear representation of a subgroup of linear isometries. -/
+def isometryRepresentation (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) : Representation 𝕜 𝒢 X where
+  toFun g := (g.val.toLinearEquiv : X →ₗ[𝕜] X)
+  map_one' := by ext x; rfl
+  map_mul' g h := by ext x; rfl
+
+/-- The kernel of the quotient to coinvariants: the space moved by the group. -/
 def movedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) : Submodule 𝕜 X :=
-  Submodule.span 𝕜 {z | ∃ g ∈ 𝒢, ∃ y, g y - y = z}
+  Representation.Coinvariants.ker (isometryRepresentation 𝒢)
+
+/-- The original displacement-span description of the native coinvariant kernel. -/
+theorem movedSpace_eq_span (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) :
+    movedSpace 𝒢 = Submodule.span 𝕜 {z | ∃ g ∈ 𝒢, ∃ y, g y - y = z} := by
+  rw [movedSpace, Representation.Coinvariants.ker]
+  congr 1
+  ext z
+  constructor
+  · rintro ⟨⟨⟨g, hg⟩, y⟩, rfl⟩
+    exact ⟨g, hg, y, rfl⟩
+  · rintro ⟨g, hg, y, rfl⟩
+    exact ⟨(⟨g, hg⟩, y), rfl⟩
 
 theorem sub_mem_movedSpace {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)} {g : X ≃ₗᵢ[𝕜] X} (hg : g ∈ 𝒢) (y : X) :
-    g y - y ∈ movedSpace 𝒢 := Submodule.subset_span ⟨g, hg, y, rfl⟩
+    g y - y ∈ movedSpace 𝒢 :=
+  Representation.Coinvariants.sub_mem_ker (ρ := isometryRepresentation 𝒢) ⟨g, hg⟩ y
 
 theorem apply_mem_movedSpace {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)} {g : X ≃ₗᵢ[𝕜] X} (hg : g ∈ 𝒢) {x : X}
     (hx : x ∈ movedSpace 𝒢) : g x ∈ movedSpace 𝒢 := by
@@ -35,11 +56,12 @@ theorem apply_mem_movedSpace {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)} {g : X ≃�
 
 /-- The space moved by a group of finite-rank isometries contains no nonzero fixed vector. -/
 theorem eq_zero_of_mem_movedSpace_of_fixed {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)}
-    (hfin : ∀ g ∈ 𝒢, ∃ M : Submodule 𝕜 X, FiniteDimensional 𝕜 M ∧ ∀ y, g y - y ∈ M) {x : X}
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) {x : X}
     (hx : x ∈ movedSpace 𝒢) (hfix : ∀ g ∈ 𝒢, g x = x) : x = 0 := by
   classical
   let : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
-  have : IsScalarTower ℝ 𝕜 X := isScalarTower_restrictScalars 𝕜 X
+  have : IsScalarTower ℝ 𝕜 X := RestrictScalars.isScalarTower ℝ 𝕜 X
+  rw [movedSpace_eq_span] at hx
   obtain ⟨t, ht, hxt⟩ := Submodule.mem_span_finite_of_mem_span hx
   have h1 : ∀ z : X, ∃ g : X ≃ₗᵢ[𝕜] X, z ∈ t → g ∈ 𝒢 ∧ ∃ y, g y - y = z := by
     intro z
@@ -123,17 +145,18 @@ theorem eq_zero_of_mem_movedSpace_of_fixed {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X
   rw [h4, inner_self_eq_zero] at h3
   exact congrArg Subtype.val (φ.map_eq_zero_iff.mp h3)
 
-/-- The closed subspace of vectors fixed by a group of isometries. -/
-def fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) : Submodule 𝕜 X where
-  carrier := {x | ∀ g ∈ 𝒢, g x = x}
-  zero_mem' g _ := map_zero g
-  add_mem' hx hy g hg := by rw [map_add, hx g hg, hy g hg]
-  smul_mem' c x hx g hg := by rw [map_smul, hx g hg]
+/-- The subspace of invariant vectors in the natural isometry representation. -/
+noncomputable def fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) : Submodule 𝕜 X :=
+  Representation.invariants (isometryRepresentation 𝒢)
+
+theorem mem_fixedSpace_iff {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)} {x : X} :
+    x ∈ fixedSpace 𝒢 ↔ ∀ g ∈ 𝒢, g x = x :=
+  ⟨fun h g hg => h ⟨g, hg⟩, fun h g => h g g.property⟩
 
 theorem isClosed_fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) : IsClosed (fixedSpace 𝒢 : Set X) := by
   have h : (fixedSpace 𝒢 : Set X) = ⋂ g ∈ 𝒢, {x | g x = x} := by
     ext x
-    simp [fixedSpace]
+    simp [mem_fixedSpace_iff]
   rw [h]
   exact isClosed_biInter fun g _ => isClosed_eq g.continuous continuous_id
 
@@ -145,7 +168,7 @@ theorem codisjoint_movedSpace_fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
   rw [codisjoint_iff, eq_top_iff]
   intro x _
   let : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
-  have : IsScalarTower ℝ 𝕜 X := isScalarTower_restrictScalars 𝕜 X
+  have : IsScalarTower ℝ 𝕜 X := RestrictScalars.isScalarTower ℝ 𝕜 X
   let F := movedSpace 𝒢
   let L : Submodule ℝ X := (Submodule.span 𝕜 {x} ⊔ F).restrictScalars ℝ
   have hLfin : FiniteDimensional ℝ L :=
@@ -166,6 +189,7 @@ theorem codisjoint_movedSpace_fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
   obtain ⟨Z, hZ, hZfix⟩ := exists_fixed_mem_closure_convexHull O
     ⟨⟨x, hxL⟩, 1, 𝒢.one_mem, rfl⟩ hOb
   have hZH : (Z : X) ∈ fixedSpace 𝒢 := by
+    apply mem_fixedSpace_iff.mpr
     intro g hg
     have h := hZfix (restrictIsometry L (realIsometry g) (hgL g hg)) (by
       rintro z ⟨g', hg', hz⟩
@@ -196,4 +220,4 @@ theorem codisjoint_movedSpace_fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
   rw [h1]
   exact Submodule.add_mem_sup (F.neg_mem hZF) hZH
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

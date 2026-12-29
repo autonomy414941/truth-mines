@@ -21,7 +21,7 @@ Since `G` is discrete, there is a vector `x` for which `g n x - x` does not tend
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
@@ -46,7 +46,7 @@ theorem IsBoundedGroup.exists_norm_sum_sub_le {G : Subgroup (X ≃L[𝕜] X)} (h
       ∀ (A : Finset ℕ) (x : X), ‖∑ n ∈ A, (g n x - x)‖ ≤ K * ‖x‖ := by
   obtain ⟨E, _, _, φ, hφ⟩ := hb.exists_isometric_model
   let : NormedSpace ℝ E := NormedSpace.restrictScalars ℝ 𝕜 E
-  have : IsScalarTower ℝ 𝕜 E := isScalarTower_restrictScalars 𝕜 E
+  have : IsScalarTower ℝ 𝕜 E := RestrictScalars.isScalarTower ℝ 𝕜 E
   let 𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E) := (inducedGroup φ G).map realIsometry
   choose! f hf𝒢 hfφ using fun g (hg : g ∈ G) => exists_mem_inducedGroup hφ hg
   have h𝒢inf : (𝒢 : Set (E ≃ₗᵢ[ℝ] E)).Infinite := by

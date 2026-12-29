@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.AverageProjection
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.AverageProjection
 
 /-!
 # Almost orthogonal conjugates of a finite-rank projection
@@ -23,9 +23,8 @@ at most twice the rank of `P`.
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -49,7 +48,7 @@ def movingSubgroup {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [Normed
 finite-dimensional subspace. -/
 theorem exists_finiteDimensional_moving {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] (K : Finset (E ≃ₗᵢ[𝕜] E))
-    (hK : ∀ g ∈ K, ∃ M : Submodule 𝕜 E, FiniteDimensional 𝕜 M ∧ ∀ x, g x - x ∈ M) :
+    (hK : ∀ g ∈ K, IsFiniteRankIsometry g) :
     ∃ L : Submodule 𝕜 E, FiniteDimensional 𝕜 L ∧ ∀ g ∈ K, g ∈ movingSubgroup L := by
   classical
   induction K using Finset.induction_on with
@@ -207,7 +206,7 @@ theorem traceOn_eq_of_le {M L : Submodule ℝ E} [FiniteDimensional ℝ L] (h : 
 theorem IsMovingProjection.modelOp {T : E ≃ₗᵢ[ℝ] E} {P : E →L[ℝ] E} (hP : IsMovingProjection T P)
     (φ : L ≃ₗ[ℝ] H) (u : H ≃ₗᵢ[ℝ] H) (hu : ∀ (x : L) (hx : T x ∈ L), u (φ x) = φ ⟨T x, hx⟩)
     (hT : T ∈ movingSubgroup L) (hPL : ∀ x, P x ∈ L) :
-    IsMovingProjection u (HereditarilyIndecomposableIsometries.modelOp φ P hPL) := by
+    IsMovingProjection u (FiniteDimensionalIsometry.modelOp φ P hPL) := by
   have hTL : ∀ x ∈ L, T x ∈ L := fun x hx => by simpa using L.add_mem (hT x) hx
   refine ⟨fun ξ => ?_, fun ξ => ?_⟩
   · obtain ⟨x, rfl⟩ := φ.surjective ξ
@@ -462,4 +461,4 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
   refine ⟨key h (hsΓ h hh) g hg hlt', key g hg h (hsΓ h hh) ?_⟩
   rwa [opTrace_comp_comm]
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

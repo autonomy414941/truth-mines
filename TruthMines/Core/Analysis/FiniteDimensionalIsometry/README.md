@@ -15,3 +15,18 @@ and
 [HereditarilyIndecomposableIsometries](../../../Results/HereditarilyIndecomposableIsometries/README.md)
 packages. The shared finite-rank predicate also removes their former proof-module dependency.
 No additional result is claimed.
+
+- [ScalarRestriction.lean](ScalarRestriction.lean): the same real-restriction monoid homomorphism and
+  finite-rank displacement predicate for real and complex isometries.
+- [MovingProjection.lean](MovingProjection.lean), [AverageProjection.lean](AverageProjection.lean),
+  [OrthogonalConjugates.lean](OrthogonalConjugates.lean): projection onto the moving range along
+  the fixed space, finite-dimensional averaging and trace bounds, and almost orthogonal conjugates.
+- [InducedActions.lean](InducedActions.lean), [PointwiseMetric.lean](../../Topology/PointwiseMetric.lean):
+  invariant-subspace and quotient isometries, preservation of finite-rank displacement, and
+  finite-coordinate neighbourhoods in the pointwise topology.
+- [MovedSpace.lean](MovedSpace.lean), [MovedSpaceDimension.lean](MovedSpaceDimension.lean):
+  the native representation-theoretic coinvariant kernels and invariant spaces of groups of
+  linear isometries, their direct-sum property
+  when the moved space is finite-dimensional, and the half-dimension lower bound on an element's
+  displacement rank. These existing theorems serve the HI, discrete finite-rank groups, and nearly
+  trivial groups proofs without a proof-module dependency on the HI result package.

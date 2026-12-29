@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Lacunary
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.OrthogonalConjugates
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.OrthogonalConjugates
 
 /-!
 # Finite-dimensional orbits of groups of finite-rank isometries
@@ -26,36 +26,9 @@ namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
-/-- Scalar multiplication on a real or complex space is compatible with its restriction to the real
-numbers. -/
-theorem isScalarTower_restrictScalars (𝕜 X : Type*) [RCLike 𝕜] [NormedAddCommGroup X]
-    [NormedSpace 𝕜 X] :
-    let : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
-    IsScalarTower ℝ 𝕜 X :=
-  let : NormedSpace ℝ X := NormedSpace.restrictScalars ℝ 𝕜 X
-  ⟨fun r c x => by
-    change (r • c : 𝕜) • x = algebraMap ℝ 𝕜 r • c • x
-    rw [Algebra.smul_def, mul_smul]⟩
-
-/-- A linear isometry of a real or complex space as a real linear isometry. -/
-noncomputable def realIsometry {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
-    [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] : (X ≃ₗᵢ[𝕜] X) →* (X ≃ₗᵢ[ℝ] X) where
-  toFun S := { S.toLinearEquiv.restrictScalars ℝ with norm_map' := S.norm_map }
-  map_one' := by ext; rfl
-  map_mul' S T := by ext; rfl
-
-/-- The isometry `g` is a finite-rank perturbation of the identity. -/
-def IsFinitary (g : X ≃ₗᵢ[ℂ] X) : Prop :=
-  ∃ M : Submodule ℂ X, FiniteDimensional ℂ M ∧ ∀ x, g x - x ∈ M
-
-theorem IsFinitary.real {g : X ≃ₗᵢ[ℂ] X} (hg : IsFinitary g) :
-    IsFiniteRankIsometry (realIsometry g) := by
-  obtain ⟨M, hMfin, hM⟩ := hg
-  exact ⟨M.restrictScalars ℝ, Module.Finite.trans (R := ℝ) ℂ M, hM⟩
-
 /-- The complex form of the existence of almost orthogonal conjugates. -/
 theorem exists_almost_orthogonal_conjugate_complex (𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X))
-    (hfin : ∀ g ∈ 𝒢, IsFinitary g) {T : X ≃ₗᵢ[ℂ] X} (hT : T ∈ 𝒢) {P : X →L[ℂ] X}
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) {T : X ≃ₗᵢ[ℂ] X} (hT : T ∈ 𝒢) {P : X →L[ℂ] X}
     (hP : IsMovingProjection T P)
     (horb : ∀ x, x ≠ 0 → P x = x →
       ¬ FiniteDimensional ℂ (Submodule.span ℂ ((fun g : X ≃ₗᵢ[ℂ] X => g x) '' 𝒢)))
@@ -137,7 +110,7 @@ space and `1 ≠ T ∈ 𝒢`. Then some nonzero vector in the range of `T - 1` h
 finite-dimensional subspace. -/
 theorem IsHereditarilyIndecomposable.exists_finiteDimensional_orbit [CompleteSpace X]
     (hX : IsHereditarilyIndecomposable X) (𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X))
-    (hfin : ∀ g ∈ 𝒢, IsFinitary g) {T : X ≃ₗᵢ[ℂ] X} (hT : T ∈ 𝒢) (hT1 : T ≠ 1) :
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) {T : X ≃ₗᵢ[ℂ] X} (hT : T ∈ 𝒢) (hT1 : T ≠ 1) :
     ∃ y, T y - y ≠ 0 ∧
       FiniteDimensional ℂ (Submodule.span ℂ ((fun g : X ≃ₗᵢ[ℂ] X => g (T y - y)) '' 𝒢)) := by
   classical

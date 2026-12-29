@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.Normed.Group.Quotient
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.RankBound
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
 
 /-!
 # Induced actions on subspaces and quotients
@@ -15,9 +15,8 @@ perturbations of the identity.
 
 open Module Set
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- The isometries of a subspace `M` induced by elements of `𝒢`. -/
@@ -41,20 +40,15 @@ theorem exists_mem_restrictGroup {𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)} {M : Su
     ∃ h ∈ restrictGroup 𝒢 M, ∀ y : M, (h y : E) = g y :=
   ⟨restrictInvariant g M (hM g hg) (hM g⁻¹ (𝒢.inv_mem hg)), ⟨g, hg, fun _ => rfl⟩, fun _ => rfl⟩
 
-theorem finiteDimensional_comap_subtype (M N : Submodule ℂ X) [FiniteDimensional ℂ N] :
-    FiniteDimensional ℂ (N.comap M.subtype) :=
-  FiniteDimensional.of_injective
-    ((M.subtype.comp (N.comap M.subtype).subtype).codRestrict N fun x => x.2)
-    fun x y h => by
-      have h1 : ((x : M) : X) = ((y : M) : X) := congrArg (fun w : N => (w : X)) h
-      exact Subtype.ext (Subtype.ext h1)
-
-theorem isFinitary_of_mem_restrictGroup {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)} {M : Submodule ℂ X}
-    (hfin : ∀ g ∈ 𝒢, IsFinitary g) : ∀ h ∈ restrictGroup 𝒢 M, IsFinitary h := by
+theorem isFiniteRankIsometry_of_mem_restrictGroup {𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)} {M : Submodule 𝕜 E}
+    (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) : ∀ h ∈ restrictGroup 𝒢 M, IsFiniteRankIsometry h := by
   rintro h ⟨g, hg, hh⟩
   obtain ⟨N, hNfin, hN⟩ := hfin g hg
-  refine ⟨N.comap M.subtype, finiteDimensional_comap_subtype M N, fun y => ?_⟩
-  change ((h y : X) - y) ∈ N
+  have : FiniteDimensional 𝕜 M.subtype.ker := by
+    rw [Submodule.ker_subtype]
+    infer_instance
+  refine ⟨N.comap M.subtype, inferInstance, fun y => ?_⟩
+  change ((h y : E) - y) ∈ N
   rw [hh]
   exact hN y
 
@@ -112,9 +106,9 @@ theorem exists_mem_quotientGroup {𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)} (hinv :
     ∃ h ∈ quotientGroup V 𝒢, ∀ x : E, h (V.mkQ x) = V.mkQ (g x) :=
   ⟨quotientIsometry V g (hinv g hg) (hinv g⁻¹ (𝒢.inv_mem hg)), ⟨g, hg, fun _ => rfl⟩, fun _ => rfl⟩
 
-theorem isFinitary_of_mem_quotientGroup {V : Submodule ℂ X} [IsClosed (V : Set X)]
-    {𝒢 : Subgroup (X ≃ₗᵢ[ℂ] X)} (hfin : ∀ g ∈ 𝒢, IsFinitary g) :
-    ∀ h ∈ quotientGroup V 𝒢, IsFinitary h := by
+theorem isFiniteRankIsometry_of_mem_quotientGroup {V : Submodule 𝕜 E} [IsClosed (V : Set E)]
+    {𝒢 : Subgroup (E ≃ₗᵢ[𝕜] E)} (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) :
+    ∀ h ∈ quotientGroup V 𝒢, IsFiniteRankIsometry h := by
   rintro h ⟨g, hg, hh⟩
   obtain ⟨N, hNfin, hN⟩ := hfin g hg
   refine ⟨N.map V.mkQ, inferInstance, fun q => ?_⟩
@@ -124,4 +118,4 @@ theorem isFinitary_of_mem_quotientGroup {V : Submodule ℂ X} [IsClosed (V : Set
 
 end Quotient
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

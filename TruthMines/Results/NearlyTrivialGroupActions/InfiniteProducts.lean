@@ -23,7 +23,7 @@ large.
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
 namespace TruthMines.Results.NearlyTrivialGroupActions
@@ -266,7 +266,7 @@ theorem isFiniteRankIsometry_partialProduct (hs : ∀ n, IsFiniteRankIsometry (s
 
 theorem moveRank_inv_le {g : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIsometry g) :
     moveRank g⁻¹ ≤ moveRank g := by
-  have := finiteDimensional_range_displacement hg
+  have : FiniteDimensional ℝ (displacement g).range := hg.finiteDimensional_range
   exact Submodule.finrank_mono (range_displacement_le hg (isFiniteRankIsometry_inv hg) fun x hx =>
     (LinearIsometryEquiv.symm_apply_eq g).mpr hx.symm)
 
@@ -301,7 +301,7 @@ theorem eq_one_of_finiteDimensional_range {𝕜 : Type*} [RCLike 𝕜] [NormedSp
     c = 1 := by
   by_contra hc1
   have hc1' : c - 1 ≠ 0 := sub_ne_zero.mpr hc1
-  have h1 := finiteDimensional_range_displacement hh
+  have h1 : FiniteDimensional ℝ (displacement h).range := hh.finiteDimensional_range
   refine hE (Module.finite_def.mpr ((Submodule.fg_iff_finiteDimensional _).mpr
     (Submodule.finiteDimensional_of_le (S₂ := (displacement h).range ⊔
       ((h.toLinearEquiv : E →ₗ[ℝ] E) - c • LinearMap.id).range) fun x _ => ?_)))
@@ -370,7 +370,7 @@ theorem exists_tendsto_not_finiteDimensional_range (𝕜 : Type*) [RCLike 𝕜] 
       change _ - (1 : 𝕜) • LinearMap.id = _
       rw [one_smul]
       rfl
-    have := finiteDimensional_range_displacement hA
+    have : FiniteDimensional ℝ (displacement (h A)).range := hA.finiteDimensional_range
     rw [h4, ← finrank_eq_rank] at h1
     exact Nat.cast_le.mp h1
   obtain ⟨R, A, hA⟩ := nonempty_interior_of_iUnion_of_closed hC hCU
