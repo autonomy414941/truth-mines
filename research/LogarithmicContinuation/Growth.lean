@@ -136,7 +136,3 @@ theorem endpoint {Q : ℝ → ℝ} (h : Rate R c G Real.log)
 
 end
 end LogarithmicContinuation
-
-#print axioms LogarithmicContinuation.Rate.lower
-#print axioms LogarithmicContinuation.Rate.growth
-#print axioms LogarithmicContinuation.endpoint
