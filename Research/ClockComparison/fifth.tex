@@ -1,0 +1,526 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={A growth threshold at weak spacelike exits},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+A growth threshold\\[3pt] at weak spacelike exits\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+The connection energy and the power $5/2$\par}
+\bigskip
+
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\del}{\partial}
+\noindent
+Let a smooth four-dimensional maximal globally hyperbolic
+vacuum development have a \emph{weak} extension, a continuous
+Lorentz metric with locally square-integrable weak first
+derivatives. We impose no equation or symmetry there.
+At each spacelike differentiability point of a first-exit
+graph, take linear coordinates normalized to Minkowski at
+the point with horizontal tangent and the point at the
+origin. For any $b>1$, the open cone $0<-t<r_0$,
+$|y|<b(-t)$ lies in the development for some $r_0>0$.
+Write
+\[
+ D_r(b)=\{r/2<-t<r,\ |y|<b(-t)\},\qquad
+ K_q(r)=r^{2-4/q}\|\Rm\|_{L^q(D_r(b))}.
+\]
+Use positive coordinate norms. Radius sequences can be
+restricted to dyadic scales.
+
+\begin{thm}\label{main}
+At almost every spacelike differentiability point, for
+$4\le q\le\infty$,
+\begin{equation}\label{fifth}
+ \limsup_{r\downarrow0} r^{1/2-1/q} K_q(r)=+\infty .
+\end{equation}
+In particular $|\Rm|\le C|t|^{-5/2}$ in the cone is impossible
+there. More precisely for $0\le\beta\le 1/2-1/q$ the set
+of such points with $K_q(r)=O(r^{-\beta})$ has zero Hausdorff
+measure in dimension
+\[
+ D=2+\frac{2\beta}{1-2/q}.
+\]
+For zero power the set is empty by \cite{D}.
+\end{thm}
+
+Almost every refers to three-dimensional measure on the
+Lipschitz graph, equivalently on its label space. The same
+exceptional null set in \eqref{fifth} works for all $q$
+and fixed slopes. Faster blow-up is not excluded here.
+
+\section{Evolution in the original chart}
+
+Here is the pointwise test. With $\alpha=1-2/q$, suppose
+on dyadic slabs in a cone of slope $b>1$ that
+\begin{equation}\label{product}
+ G_r=r^{-1}\|\Gamma\|_{L^2(D_r(b))}\to0,\qquad
+ G_r K_q(r)^{1/\alpha}\to0 .
+\end{equation}
+Then the point cannot be missing. The quantities $G_r$
+and $K_q(r)$ are precisely the $L^2$ Christoffel and $L^q$
+curvature norms of $g_r(z)=g(r z)$ on the unit slab.
+Use a fixed $1<d<b$. Let $J$ be the positive
+Bel--Robinson current with three copies of $\del_t$ as
+multiplier and the first index raised with minus sign.
+For $-1\le u\le-1/2$ put
+\[
+ E_r(u)=\int_{|y|<d(-u)} J^0\sqrt{|\det g_r|}\dd y,\qquad
+ A_r=E_r(-1),\quad M_r=\sup_u E_r(u).
+\]
+The density controls the squared curvature by the vacuum
+electric-magnetic decomposition. By the divergence-free
+identity, the dominant property and the outward lateral sign,
+\[
+ M_r\le A_r+C G_r\|\Rm_r\|_{L^4(D_1(d))}^2
+ \le A_r+C G_r K_q(r)^{1/\alpha} M_r^{1-1/(2\alpha)} .
+\]
+Here $\|\Rm_r\|_2^2\le C M_r$ in this slab. At $q=4$
+the last factor is simply one. By Young,
+$M_r\le(4/3)A_r+o(1)$ and $A_{r/2}=E_r(-1/2)/2$
+exactly. Contraction gives
+\begin{equation}\label{decay}
+ \|\Rm_r\|_{L^2(D_1(d))}\longrightarrow0.
+\end{equation}
+These hypotheses need not give a fixed $L^{2+\eps}$
+bound by interpolation. To obtain small maximal data
+we will construct coordinates on many small balls and
+sum their squared errors. Working inside a single slab
+avoids comparing rates of decay of $G_r$ on adjacent slabs.
+
+\section{A local coordinate estimate}
+
+Use a unit ball with a smooth Lorentz metric and
+$\|g-\eta\|_\infty+\|\Rm\|_4$ sufficiently small. Set
+$\delta_0=\|\Gamma\|_2$, $H=\|\Rm\|_2$ and assume
+$\delta_0$ small as well. For $\gamma<1$ arbitrarily
+close to one we construct coordinates $Y$ on a smaller
+ball with fixed margins satisfying
+\begin{align}
+ \|Y-\Id\|_\infty&\le C_\gamma\delta_0^\gamma,\label{Y}\\
+ \|g_Y-\eta\|_\infty+\|\Gamma_Y\|_6
+   &\le o(1),\label{metric}\\
+ \|\Gamma_Y\|_2&\le C_\gamma\delta_0^\gamma,\qquad
+ \|\del\Gamma_Y\|_2+\|\Gamma_Y\|_4+
+ \|\Rm_Y\|_2\le C_\gamma(H+\delta_0^\gamma).\label{energy}
+\end{align}
+The little-oh in \eqref{metric} is as
+$\|g-\eta\|_\infty+\|\Rm\|_4\to0$. Subscripts denote
+quantities in the indicated coordinates. We prove the
+quantitative refinement of \cite{Ch} needed here.
+
+\subsection{Estimating the gauge by the original connection}
+
+Use Theorem 1 of \cite{F}, with $s=3$ and arbitrarily
+large finite moment $P$. We have a coframe $\theta$, dual
+$X$ and Coulomb connection $B$ with $\|B\|_{12}$ small
+and $\theta,X$ close to $I$ in $L^P$. Write $L$ for the
+mean of $\theta$, uniformly near $I$. We have
+\begin{equation}\label{start}
+ \del_i\theta=\theta\Gamma_i-B_i\theta,\qquad
+ \del_i X=XB_i-\Gamma_i X .
+\end{equation}
+For any $u<2$ sufficiently near $2$,
+\[
+ \|\del\theta\|_u+\|\del X\|_u\le C_u\delta_0
+\]
+on increasing $P$ as necessary. Indeed apply the scalar
+Neumann gradient estimate to each entry of the first
+equation. In the weak gradient projection $B_iL$ drops
+out by divergence and normal trace. Thus
+\[
+ \|\del\theta\|_u\le C_u\big(\|\theta\Gamma\|_u+
+          \|B\|_4\|\theta-L\|_{4u/(4-u)}\big).
+\]
+Absorb by Sobolev--Poincar\'e. For the second equation
+subtract the mean of $X$ in the same way. It follows that
+\[
+ \|\theta-L\|_{4-}+\|X-L^{-1}\|_{4-}\le C\delta_0,\qquad
+ \|B\|_{2-}\le C\delta_0 ,
+\]
+where a minus denotes any fixed sufficiently close lower
+exponent. For the inverse use $X-L^{-1}=X(L-\theta)L^{-1}$;
+for $B$ use \eqref{start}. We have the same $2-$ estimate
+for the Riemannian connection coefficients $C$ of
+$h=\theta^T\theta$ in $X$, since $|C|\le C_0 |B|\,|X|$.
+Both $B,C$ are bounded in $L^8$. Their $L^2$ norms cost
+at most $C_\gamma\delta_0^\gamma$ for any desired
+$\gamma<1$.
+
+Below all estimates with exponent $\gamma$ are for
+\emph{each} fixed $\gamma<1$ sufficiently close to one.
+A finite number of arbitrarily small interpolation losses
+is allowed by starting with a larger exponent. For example
+if $F$ is $O(\delta_0)$ in $L^{4-}$ and bounded in
+arbitrarily large fixed $L^P$, each $|F|^k$, $1\le k\le4$,
+is $O(\delta_0^\gamma)$ in $L^4$. Interpolate to $L^{4k}$
+with weight tending to $1/k$.
+
+\subsection{The two coordinate steps with small low norms}
+
+Use the first least squares construction of \cite[Section 1]{Ch},
+writing $dZ=\theta+\omega$. The competitor $Lx$ gives
+$\|\omega\|_{L^2(h)}\le C\delta_0$ by the inverse estimate
+above. The error is uniformly small in frame components
+on interior balls. Also
+\begin{equation}\label{omega}
+ \|\omega X\|_{L^{4-}}\le C_\gamma\delta_0^\gamma .
+\end{equation}
+Indeed use the one-form Weitzenb\"ock test in that paper
+with $m=2$ and test $\zeta^2\omega$ on an interior ball.
+Before introducing a normalization parameter it gives
+\[
+ \|\zeta\nabla^h\omega\|_2
+ \le C_1\left(\||X||\omega|_h\|_2+
+             \|C\|_2(1+\|\omega\|_{\infty,h})\right)
+ \le C_\gamma\delta_0^\gamma .
+\]
+Use the $L^2$ and $L^\infty$ bounds for $\omega$ and
+high moments of $X$. Full frame derivatives of
+$\omega X$ incur just the additional $C\,\omega X$.
+Conversion to coordinate derivatives costs $\theta$
+in high moments. Sobolev gives \eqref{omega}.
+Thus $dZ-L$ is $O(\delta_0^\gamma)$ in $L^{4-}$ and
+bounded in high moments. By interpolation and Morrey,
+after a translation, $Z-Lx$ has the same order in $C^0$.
+The inverse derivative differs from $L^{-1}$ with the same
+moment bounds by $dZ^{-1}=X(I+\omega X)^{-1}$, with
+uniformly controlled determinants on interior sets.
+
+In $Z$ coordinates the coframe is uniformly close to $I$
+and differs from it by $O(\delta_0^\gamma)$ in $L^4$
+by \eqref{omega}. The transformed $B$ has the same small
+$L^2$ bound as above, using a slightly increased exponent
+and inverse moments, and is small in $L^6$.
+Curvature has $\|\Rm_Z\|_2\le C_\gamma(H+\delta_0^\gamma)$.
+Indeed expand the four factors in the tensor transformation
+about $L^{-1}$. Use $L^2$ curvature for the constant term,
+and $L^4$ curvature paired with the $L^4$ product bounds
+for each remaining term. The interior div-curl estimate
+of \cite{Ch} also gives
+$\|\del\theta_Z\|_2\le C_\gamma\delta_0^\gamma$ and
+$\|\del\theta_Z\|_6=o(1)$.
+
+Restore Coulomb gauge as in \cite[Section 2]{Ch}, on a
+torus after a cutoff. This step only requires smallness
+in $L^6$. With the new frame change $P=\exp w$ one has
+$\|\del w\|_2+\|w\|_4\le C_\gamma\delta_0^\gamma$.
+Indeed project $P^{-1}BP+P^{-1}dP$ onto gradients.
+The term $P^{-1}dP-dw$ is bounded in $L^2$ by
+$C\|w\|_\infty\|dw\|_2$ and is absorbed by the small
+$W^{1,6}$ solution, and $w$ has mean zero. The new
+connection $\widehat B$ is small in $L^6$ and
+$O(\delta_0^\gamma)$ in $L^2$. It satisfies
+\[
+ \|\del\widehat B\|_2+\|\widehat B\|_4
+        \le C_\gamma(H+\delta_0^\gamma)
+\]
+on smaller interior domains. Use the div-curl equation
+and Sobolev on a cutoff of $\widehat B$; the quadratic
+term is absorbed by smallness in $L^4$. The new coframe
+$\widehat\theta$ still has $L^4$ and $W^{1,2}$ error
+$O(\delta_0^\gamma)$ and small $W^{1,6}$ error.
+
+Repeat the least squares construction for this coframe,
+in the $Z$ variables. The second coordinate map $V$ has
+$\|dV-I\|_{W^{1,6}}=o(1)$ locally as in \cite{Ch}. The
+same argument gives
+$\|dV-I\|_{W^{1,2}}\le C_\gamma\delta_0^\gamma$.
+Indeed use the identity as competitor, then the ordinary
+div-curl estimate on $dV-\widehat\theta$. Its curl
+has the required $L^2$ bound. The divergence errors cost
+a small coefficient times the derivative norm, plus
+$C|\del\widehat\theta|\,|dV-\widehat\theta|$ controlled
+by the $L^2$ derivative bound and uniform smallness.
+By $W^{1,2}\subset L^4$, interpolation and translation,
+$\|V-\Id\|_\infty\le C_\gamma\delta_0^\gamma$.
+The transformed $\widehat B$ retains its interior
+derivative and fourth moment bounds: differentiating
+the inverse Jacobian costs an $L^4$ factor multiplying
+$\widehat B$ in $L^4$. The final coframe has small
+$W^{1,6}$ error and $O(\delta_0^\gamma)$ error in
+$W^{1,2}$ by the same transformation. Differentiating
+its row curl and the co-closed error equation as in
+\cite{Ch} now bounds its second derivatives in $L^2$
+by $C_\gamma(H+\delta_0^\gamma)$. In this estimate
+quadratic first derivative terms are absorbed by
+Sobolev on cutoff first derivatives and smallness
+of the other factor in $L^4$. This proves
+\eqref{Y}--\eqref{energy} with $Y=L^{-1}V\circ Z$
+after adjusting origins. The last constant linear map
+is important in \eqref{Y}.
+
+\section{Summing over small charts}
+
+Work on a fixed compact cylinder interior to $D_1(d)$,
+allowing slightly larger cylinders. Take $T\downarrow0$
+with $G_r\le T$ and $K_q(r)\le T^{-\alpha}$, possible by
+\eqref{product}, for example by taking
+$T=\max(G_r,\min(r,(1+K_q(r))^{-1/\alpha}))$ for late
+indices. Cover the cylinder by a regular grid of overlapping
+balls of radius comparable to
+\[
+ h=T^{2/3}.
+\]
+Choose the mesh a sufficiently small fixed multiple of
+$h$ so that all required fixed shrinkages still cover.
+Use unit coordinates in each ball, with constant-ratio
+margins. In these normalized coordinates let $\delta_i,H_i$
+be the local values of $\delta_0,H$. Then
+\begin{equation}\label{sums}
+ \#\{i\}\le C h^{-4},\qquad
+ \sum_i\delta_i^2\le C(T/h)^2,\qquad
+ \sum_i H_i^2=o(1),\qquad
+ \|\Rm_i\|_4\le C(h^2/T)^\alpha .
+\end{equation}
+The last bound is H\"older with $q\ge4$ and homothety,
+and $H_i$ satisfies it as well. The third bound is
+\eqref{decay}. In particular all local hypotheses hold.
+For $\gamma>4/5$ sufficiently close to one, set
+$m_i=H_i+\delta_i^\gamma$. We have
+\begin{equation}\label{power}
+ \sum_i\delta_i^{2\gamma}\le
+ C h^{-4(1-\gamma)}(T/h)^{2\gamma}
+ =C T^{(10\gamma-8)/3},\quad
+ \sum_i m_i^2=o(1),\qquad
+ \sup_i m_i\le C T^\nu
+\end{equation}
+for some $\nu>0$. These bounds persist for sums over
+the bounded number of neighbours of each ball.
+
+\subsection{Constructing a single map}
+
+Translate and dilate each $Y_i$ back to the common
+coordinates. In the following local comparisons all
+norms are again in units $h$, using a common origin for
+the two charts on an overlap. There the transition
+$F=Y_k\circ Y_i^{-1}$ differs from identity in $C^0$
+by $O(\delta_i^\gamma+\delta_k^\gamma)$. We need the
+following derivative bounds on fixed interior overlaps:
+\begin{align}
+ \|DF-I\|_\infty+\|D^2 F\|_6&=o(1),\nonumber\\
+ \|DF-I\|_2+\|D^2 F\|_2&\le C_\gamma
+                   (\delta_i^\gamma+\delta_k^\gamma),\nonumber\\
+ \|D^2 F\|_4+\|D^3 F\|_2&\le C_\gamma(m_i+m_k).
+ \label{transition}
+\end{align}
+The maps and inverses have uniformly bounded derivatives
+in high finite moments (meaning first derivatives in
+$L^P$), and determinants bounded above and below.
+The isometry identity
+$D^2F=\Gamma_i DF-\Gamma_k(F)(DF)^2$ in the two improved
+charts gives $o(1)$ in $L^5$ by H\"older and \eqref{metric}.
+Interior interpolation with the value bound gives the
+first derivative assertion, and the identity gives the
+$L^6,L^4,L^2$ Hessian estimates. For $DF-I$ in $L^2$
+use the interior first derivative estimate with values
+and Hessian in $L^2$. Differentiating the identity gives
+the third derivative bound by \eqref{energy}. All comparisons
+are on the slightly smaller overlaps used for the cutoffs.
+One can cover each such overlap by boundedly many fixed
+interior balls in these units because each value map is
+uniformly close to identity, with a unique inverse on
+the slightly larger ball by degree.
+
+Choose a nonnegative fixed smooth bump centered at each
+grid point, pulled back using $Y_i$, supported on an
+interior subball, equal to one on a still smaller
+covering subball. The sum is bounded below for large
+indices by \eqref{Y}. Normalize to get weights $w_i$
+and put $Y=\sum_i w_iY_i$ in common coordinates. Then
+$Y$ is uniformly near identity in value. In the $i$ chart
+it is identity plus $\sum_k w_k(F_{ki}-\Id)$.
+On each working ball its first derivative in this chart
+is uniformly near identity. Its second derivative is
+bounded in $L^6$, in $L^4$ by $C\sum_{k\sim i}m_k$,
+and in $L^2$ by $C\sum_{k\sim i}\delta_k^\gamma$.
+Its third derivative is bounded in $L^2$ by
+$C\sum_{k\sim i}m_k$. Here neighbours include the ball
+itself. These follow by the product rule from
+\eqref{transition}: first derivatives of the differences
+also have the $L^4$ bound $C(m_i+m_k)$ by the second
+line and Sobolev. First derivatives of the weights are
+bounded, second derivatives are bounded in $L^6$ and
+third in $L^2$ by the chain rule and bounded overlap.
+The same inverse derivative bounds follow by differentiation,
+allowing the bounded $L^6$ estimate in place of a small
+one. As $Y$ is locally invertible and orientation preserving,
+degree gives a unique inverse on the desired smaller
+domain.
+
+\subsection{The trace estimate}
+
+Consequently in the common chart, still on each ball
+in units $h$, the connection has bounds
+\[
+ \|\Gamma_Y\|_6\le C,\qquad
+ \|\Gamma_Y\|_4+\|\del\Gamma_Y\|_2+\|\Rm_Y\|_2
+       \le C\sum_{k\sim i}m_k ,
+\]
+by the metric transformation formulas and
+\eqref{metric}--\eqref{transition}. The metric tends
+uniformly to $\eta$ on the fixed cylinder. Returning to
+its fixed units, the global $L^2$ norms of curvature
+and connection derivatives tend to zero, since their
+squared norms are scale invariant and \eqref{power}
+holds. Also
+\[
+ \|\Gamma_Y\|_4^4\le C T^{2\nu}\sum_i m_i^2,\qquad
+ \|\Gamma_Y\|_6^6\le C h^{-2} h^{-4}.
+\]
+Thus the connection tends to zero even in $L^{4+\xi}$
+for some $\xi>0$, by interpolation. The metric has the
+same first derivative bound, and its second derivatives
+tend to zero in $L^2$ by compatibility. On every
+smaller cylinder and every small-slope graph therein
+we have, uniformly for some $p>3$,
+\begin{equation}\label{trace}
+ \|\del g_Y\|_{L^p(\text{graph})}=o(1).
+\end{equation}
+Indeed fix $2(p-1)\le4+\xi$ and integrate the absolute
+vertical derivative of a time cutoff times $|\del g_Y|^p$
+on every vertical. The integral over the cylinder is
+bounded by
+$C(\|\del g_Y\|_p^p+\|\del g_Y\|_{2(p-1)}^{p-1}
+\|\del^2g_Y\|_2)=o(1)$.
+
+\section{Recovering the cap and the measure bound}
+
+To apply the estimates at the required location, work
+around $u=-3/4$ in the slab. After the additional fixed
+dilation by $3/4$ this is the time $-1$ used in
+\cite[Section 3]{D}. Choose $\eps>0$ sufficiently small
+that the cylinder in those latter units
+\[
+ |t+1|\le 5\eps,\qquad |y|\le1+14\eps
+\]
+and a slight enlargement fit in the slope-$d$ region
+and the single original slab. The chart constructed
+above tends to identity uniformly on this cylinder.
+The proof of \cite[Sections 3--4]{Ch} uses only uniform
+metric closeness, \eqref{trace}, vacuum and the spacetime
+$L^2$ curvature estimate for constructing maximal graph
+families and selecting data. In particular for the
+compact fixed-point argument each individual metric
+is smooth; no uniform higher trace estimate beyond
+\eqref{trace} enters. Apply it on the cylinder in the
+new coordinates to obtain the small
+$H^2\times H^1$ maximal data on the ball slightly
+wider than the light cone. The final argument of
+\cite[Section 3]{D} now applies: a fixed earlier bottom in the original cone
+ensures global acausality of the cap and bounds the
+initial footprint of the vertical. The small-data
+development of \cite{Reg} embeds on its causal domain
+by maximality, and that footprint bound keeps the
+vertical within a compact subset. This is impossible.
+It proves the pointwise test \eqref{product}.
+
+Finally work in a fixed original chart and let $\mu$ be
+the measure with density the sum of the squares of the
+weak first derivatives of the extension metric.
+It is locally finite and gives the graph zero measure.
+For each fixed dimension $D>0$,
+\[
+ \mu(B(P,r))=o(r^D)
+ \quad\text{for }\mathcal H^D\text{-a.e.\ graph point }P .
+\]
+Indeed cover the points with positive upper density
+bounded below by a fixed number using arbitrarily small
+balls inside an open set about the graph of arbitrarily
+small measure. Disjoint selection and fivefold enlargement
+bound their Hausdorff measure by a constant times that
+open-set measure. Use compact exhaustion and countably
+many lower bounds. At any such zero-density point the
+same estimate holds for all fixed dilations and linear
+normalizations. Since the inverse metric is bounded nearby,
+$G_r=o(r^{(D-2)/2})$ for every fixed allowed slope
+in the normalized coordinates. With $D=2+2\beta/\alpha$,
+a bound $K_q(r)=O(r^{-\beta})$ would imply \eqref{product}.
+This proves Theorem~\ref{main}, including the simultaneous
+assertion by taking $D=3$.
+
+\paragraph{Scope of the obstruction.}
+At ordinary three-dimensional density points this rules
+out bounds through the exact power $5/2$ in the sup norm,
+or, for example, through $9/4$ for the fourth power mean.
+It does not turn the given first derivative information
+into an upper curvature bound. The argument needs room
+for a cap of radius strictly larger than the light-cone
+radius. It does not apply to a general null graph.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{F} Companion paper \emph{Coulomb coframes near a
+continuous Lorentz metric}, \texttt{coframe.tex}.
+\bibitem{Ch} Companion paper \emph{Improving continuous
+Lorentz charts}, \texttt{charts.tex}.
+\bibitem{D} Companion paper \emph{Conservation of the
+limiting Bel--Robinson tensor}, \texttt{defect.tex}.
+\bibitem{Reg} Companion paper \emph{Coordinates and fluxes at
+bounded $L^2$ curvature}, \texttt{regular.tex}.
+\end{thebibliography}
+\end{document}
