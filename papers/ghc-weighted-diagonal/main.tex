@@ -1,0 +1,862 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A weighted diagonal test for the Lefschetz standard conjecture},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A weighted diagonal test}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Aut}{Aut}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\co}{\operatorname{coker}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\spanC}{\operatorname{span}_{\C}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Acm}{\mathrm{ACM}}
+\newcommand{\vt}{\vartheta}
+\newcommand{\Jg}{\mathcal J}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\grad}{\nabla}
+\newcommand{\trp}{\mathsf t}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\Fh}{\mathrm F}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\degr}{\operatorname{deg}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\NN}{\mathrm N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sm}{\mathrm{sm}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\van}{\mathrm{van}}
+\newcommand{\CH}{\mathrm{CH}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\At}{\operatorname{At}}
+\newcommand{\amb}{\mathrm{amb}}
+\newcommand{\PD}{\operatorname{PD}}
+\newcommand{\diag}{\Delta}
+\newcommand{\pd}{\operatorname{pd}}
+\newcommand{\td}{\widetilde}
+\newcommand{\op}{\operatorname{op}}
+\newcommand{\DR}{\mathcal R}
+\newcommand{\G}{\mathsf G}
+\newcommand{\Bst}{\mathsf B}
+\newcommand{\Step}{\mathsf S}
+\newcommand{\evn}{\mathrm{even}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[10pt]
+{\LARGE\bfseries\color{ink}A weighted diagonal test for the\\[3pt]Lefschetz standard conjecture}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+
+\begin{abstract}
+For a polarized smooth complex projective variety $M$ we
+single out one rational Hodge class on $M^2$. We show that
+its algebraicity is equivalent to the Lefschetz standard
+conjecture for $M$. It is obtained by inverse hard Lefschetz
+applied to a divisor on the diagonal, with distinct weights
+on the two factors. The same condition is equivalent to
+support for a specified vanishing class on a very general
+divisor through a copy of $M$ in $M^2\times\PP^1$. In an
+explicit range the predicted coniveau in vanishing cohomology
+is exactly this one line at every positive step up to the
+middle. We compute the geometric filtration on the line,
+explain the exceptional symmetric weight, and prove a
+symmetric test after taking a product with one elliptic
+curve. The linear algebra for weights $4:1$ is formalized
+in Lean.
+\end{abstract}
+
+\section{One class and one line}\label{s:results}
+
+All varieties are over $\C$ and cohomology is rational
+singular cohomology. An algebraic class is in the rational
+span of cycle classes. Write $\NN^c$ for geometric coniveau
+at least $c$, defined by support on an algebraic subset of
+codimension at least $c$, and $M^c$ for the largest rational
+sub-Hodge structure with both Hodge indices at least $c$.
+We take both steps to be the whole space for $c\le0$. The
+generalized Hodge conjecture in the corrected form
+\cite{Groth} asks for equality of these filtrations.
+
+Let $M$ be smooth projective connected of dimension $n\ge1$,
+with a very ample class $H$. Put $L=H\cup(-)$. Write
+$\Bst(M,H)$ for the Lefschetz standard conjecture, i.e.\
+the existence, for $0\le s\le n$, of algebraic correspondences
+inducing the inverses of
+\[
+           L^s:\HH^{n-s}(M)\longrightarrow\HH^{n+s}(M).
+\]
+On $M^2$ put $H_i=\pr_i^*H$, and write $[\diag]$ for the
+diagonal class. For $q\in\Q_{>0}$ put $Q=qH_1+H_2$.
+There is a unique $K_q\in\HH^{2n-2}(M^2)$ with
+\begin{equation}\label{e:key}
+                         Q^2 K_q=Q[\diag]
+\end{equation}
+by hard Lefschetz. It has Hodge type $(n-1,n-1)$.
+
+\begin{thm}[Weighted diagonal]\label{t:K}
+For every $q\ne1$, the following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Bst(M,H)$.
+\item $K_q$ is algebraic.
+\item $K_q\in \NN^{n-2}\HH^{2n-2}(M^2)$.
+\end{enumerate}
+For $q=4$, cup product $L$ and the action $T$ of $K_4$
+generate over $\Q$ every primitive string matrix unit.
+Passing to transposes is unnecessary at this ratio.
+For $q=1$, algebraicity of $K_1$ implies the existence of
+the inverse correspondences for even $s$.
+\end{thm}
+
+The last two conditions in Theorem~\ref{t:K} are equivalent
+for any rational Hodge class of this degree. Indeed in degree
+$2r$ a rational class of type $(r,r)$ supported in codimension
+at least $r-1$ lifts to rational Hodge classes of degrees at
+most two on resolutions of the support components. Use the
+description of the support image by Gysin maps
+\cite[Corollary 8.2.8]{DelIII}, split onto that image by
+polarizability, and apply Lefschetz $(1,1)$ or the degree-zero
+case. This includes $r=0,1$ directly. Algebraic classes always
+have step $r$.
+
+Here is the second interpretation. Take integers $a,b\ge1$,
+$e\ge2$, $a+b>2$, $q=a/b$. With $h$ the class of a point
+on the last factor put
+\[
+ \begin{gathered}
+ Y=M^2\times\PP^1,\quad Z=\diag_M\times\{o\},\quad
+ A=aH_1+bH_2=bQ,\quad D=A+eh,\\
+ X\in|D|\ \text{smooth through }Z,\quad
+ i:X\hookrightarrow Y,\quad V_X=\ker(i_*:\HH^{2n}(X)\to\HH^{2n+2}(Y)).
+ \end{gathered}
+\]
+Use the same symbols on a product for pullbacks. Define
+\begin{equation}\label{e:gamma}
+ \beta=\frac{[\diag]-QK_q}{e}+\frac{h}{b} K_q,\qquad
+ \gamma_X=[Z]_X-i^*\beta .
+\end{equation}
+Since $D\beta=h[\diag]=[Z]_Y$, hard Lefschetz and the
+projection formula show that $\gamma_X$ is the orthogonal
+projection of $[Z]_X$ to $V_X$. In particular $\gamma_X$ is
+a rational Hodge class of type $(n,n)$.
+
+\begin{thm}[A fixed multidegree]\label{t:X}
+The indicated smooth open is nonempty and $\gamma_X\ne0$
+on all of it. For $1\le c\le n$ and very general $X$ through
+$Z$,
+\begin{equation}\label{e:steps}
+                  \gamma_X\in\NN^c
+             \quad\Longleftrightarrow\quad K_q\in\NN^{c-1}.
+\end{equation}
+The implication from right to left holds on every smooth
+member. In particular $\gamma_X$ always has support on a
+divisor. If $q\ne1$, each of the following is equivalent to
+$\Bst(M,H)$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\gamma_X$ is algebraic for very general $X$ through $Z$.
+\item $\gamma_X$ is algebraic on every smooth member.
+\item $\gamma_X\in\NN^{n-1}$ for very general $X$ through $Z$.
+\end{enumerate}
+One may take $(a,b,e)=(4,1,2)$, independently of $n$.
+\end{thm}
+
+\begin{thm}[Only one predicted line]\label{t:line}
+If $a,b\ge n+1$ and $e\ge2$, then for very general $X$
+through $Z$ and every $1\le c\le n$,
+\begin{align}
+ M^c\HH^{2n}(X)\cap V_X &=\Q\gamma_X, \label{e:line}\\
+ \cF^c\HH^{2n}(X)&=i^*\cF^c\HH^{2n}(Y)\oplus\Q[Z]_X,
+                      \qquad \cF=M,\NN . \label{e:full}
+\end{align}
+Here $\cF$ denotes either rational coniveau filtration. For instance take
+$(a,b,e)=(4(n+1),n+1,2)$. Then the corrected conjecture
+restricted to $V_X$ at its last step is equivalent to
+$\Bst(M,H)$. The same holds at its penultimate step if
+$n\ge2$.
+\end{thm}
+
+The direct sums in \eqref{e:full} use the unprojected cycle.
+For the full cohomology, equality of the two steps is
+equivalent to equality of those steps in the indicated
+ambient degree. The intersection with $V_X$ instead tests
+the support of a canonical orthogonal projection. The
+projector has not been assumed algebraic.
+
+\begin{thm}[Symmetric alternative]\label{t:sym}
+Fix a polarized elliptic curve $(E,J)$ with $J$ very ample.
+For $U=M\times E$ with polarization $H+J$, algebraicity of
+the single class $K_1$ of $U$ is equivalent to $\Bst(M,H)$.
+Thus the symmetric choice $a=b=n+2,\ e=2$ in
+Theorem~\ref{t:line} for $U$ gives another test.
+\end{thm}
+
+\paragraph{Relation to existing criteria.}
+Algebraicity of a primitive lowering operator and the use of
+a bijective correspondence in place of a specified inverse
+are classical \cite{Kleiman,Charles}. Compare also the
+equivalent conditions in \cite[Section 4]{Arapura} and the
+inverse form for degree two on hyperk\"ahler varieties in
+\cite{Voisin}. Our question here is what can be recovered
+from \eqref{e:key} with a prescribed ratio and how this
+correspondence measures geometric support in a fixed
+linear system. The construction refines a universal test
+through arbitrary smooth centers \cite{Ample}. We do not
+assume or establish algebraicity of \eqref{e:key} in general.
+
+\section{Solving the correspondence equation}\label{s:algebra}
+
+A class $C\in\HH^{2n+2j}(M^2)$ acts by
+$x\mapsto\pr_{2*}(\pr_1^*x\cup C)$. By K\"unneth and
+Poincar\'e duality this identifies the indicated space
+with the space of all endomorphisms of total cohomology
+homogeneous of degree $2j$. In particular this action is
+faithful, including on odd cohomology. The diagonal acts as
+the identity. Multiplication by $H_1$ on classes acts on
+operators by precomposition with $L$, multiplication by
+$H_2$ by postcomposition. Thus $T_q$ induced by $K_q$ is
+the unique operator of degree $-2$ satisfying
+\begin{equation}\label{e:operator}
+             q^2 T_q L^2 + 2q L T_q L + L^2 T_q=(q+1)L .
+\end{equation}
+
+\subsection{Formula on a string}
+
+Write $P_w=\ker(L^{w+1}:\HH^{n-w}(M)\to\HH^{n+w+2}(M))$.
+The primitive decomposition is
+\[
+           \HH^*(M)=\bigoplus_{0\le w\le n}\,
+                        \bigoplus_{i=0}^w L^i P_w .
+\]
+For $u\in P_w$, set $j=w+1$ and put $z=-q$. Then
+\begin{align}
+ t_i(q,w)&=\frac{z^i-1-i(z^j-1)/j}{(q+1)z^i},
+                                  \qquad 0\le i\le j,\label{e:coeff}\\
+ T_q(L^i u)&=t_i(q,w)L^{i-1}u,\qquad 1\le i\le w,\qquad T_q u=0 .
+                                                       \label{e:action}
+\end{align}
+Indeed the coefficients vanish at $0,j$ and
+\[
+         q^2 t_{i+2}+2q t_{i+1}+t_i=q+1
+                          \qquad(0\le i\le w-1)
+\]
+by taking the second difference of $(q+1)z^i t_i$.
+Thus \eqref{e:action} satisfies \eqref{e:operator} including
+at $i=w$, where both sides vanish. Uniqueness proves the
+formula.
+
+One can also prove uniqueness directly without duality on
+the square. If $R$ of degree $-2$ solves the homogeneous
+equation, set $Z_i=z^iR(L^i u)$. Then
+$Z_{i+2}-2LZ_{i+1}+L^2Z_i=0$ and
+$Z_{w+1}=Z_{w+2}=0$. Writing $D_i=Z_{i+1}-L Z_i$ gives
+\[
+   D_i=L^iD_0,\qquad Z_{i+1}=L^{i+1}Z_0+(i+1)L^iD_0.
+\]
+Since $L^{w+1}D_0=0$, multiplication of the last identity
+at $i=w$ by $L$ gives $L^{w+2}Z_0=0$. The degree of $Z_0$
+is $n-w-2$, so $Z_0=0$ by hard Lefschetz or by negative
+degree. Now $L^wD_0=0$ and $D_0$ has degree $n-w$, hence
+$D_0=0$. This argument only requires injectivity in negative
+relative degrees and spanning by the strings.
+
+\subsection{Recovering every slot}
+
+For a weight $w$ and $0\le a,b\le w$ let $E_{wab}$ be the
+operator taking $L^b u$ to $L^a u$ for $u\in P_w$ and killing
+all other slots and weights. These are the matrix units
+in the statement, tensored with the identity on each $P_w$.
+We give the generation argument since a graded algebra is
+not assumed to contain the degree projections.
+
+\begin{lem}\label{l:units}
+Let $\cA\subset\End_\Q(\HH^*(M))$ be a unital rational
+subalgebra containing $L$. Suppose for each $w$ there is a
+member $R_w$ homogeneous of degree $-2w$ with
+$R_w L^w u=u$ for $u\in P_w$. Then $\cA$ contains all
+$E_{wab}$. This hypothesis holds in either of the following
+two cases.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item All hard Lefschetz inverses on pairs of opposite
+degrees are given by homogeneous members of $\cA$.
+\item $\cA$ contains an operator lowering along all strings
+as in \eqref{e:action} with nonzero coefficients at all
+$1\le i\le w$.
+\end{enumerate}
+Conversely, the units supply the homogeneous inverses and
+any specified lowering of this form.
+\end{lem}
+
+\begin{proof}
+In (i) use the inverse with $s=w$. In (ii) take the $w$-th
+power of the operator and divide by the product of its
+coefficients on that string, with the identity for $w=0$.
+For the induction in decreasing $w$, let
+\[
+                  S=1-\sum_{v>w}\sum_{i=0}^v E_{vii}.
+\]
+Then
+\begin{equation}\label{e:matrix}
+                   E_{wab}=L^a S R_w L^{w-b} S .
+\end{equation}
+The rightmost $S$ leaves only weights $v\le w$. After
+$L^{w-b}$ every surviving vector has relative degree at
+most $w$, with equality only when $v=w$ and the original
+slot is $b$. The lower degrees are taken below $-w$ by
+$R_w$, so the second $S$ kills them. On the exceptional
+slot we get $L^a u$. This proves the induction. For the
+converse use the sum of $E_{s+2i,i,s+i}$ over $i\ge0$
+with $s+2i\le n$ for the inverse at $s$. The prescribed
+lowering is the sum of the $E_{w,i-1,i}$ multiplied by
+its coefficients.
+\end{proof}
+
+\subsection{Weights and transposition}
+
+For $q=4$ all interior coefficients are nonzero. Indeed
+the absolute values of $(z^i-1)/i$ strictly increase for
+$i\ge1$ by
+\[
+     \frac{4^i+1}{i}<\frac{4^{i+1}-1}{i+1}.
+\]
+After multiplication by $i(i+1)$ the gap is
+$(3i-1)4^i-(2i+1)>0$. Apply Lemma~\ref{l:units} to the
+subalgebra generated by $L,T_4$.
+
+For general $q\ne1$ one may use the transpose correspondence.
+It acts by the adjoint $T_q^\dagger$ for the intersection
+pairing. Indeed the degree shift is even, so interchanging
+the factors gives the ordinary adjoint relation also on odd
+degrees. Primitive orthogonality pairs the slot $i$ on
+weight $w$ with the slot $w-i$ of the same weight. This
+follows also by moving powers of $L$ between the two
+arguments and using primitivity. Thus $T_q^\dagger$
+acts by the coefficients $t_{j-i}(q,w)$ at $1\le i\le w$.
+
+No two mirror coefficients can both vanish when $q\ne1$.
+If they did, putting $d=(z^j-1)/j$ would give
+\[
+      z^i=1+id,\qquad z^{j-i}=1+(j-i)d,\qquad z^j=1+jd.
+\]
+Multiplication of the first two equalities implies
+$i(j-i)d^2=0$, so $z^j=1$, impossible. It follows that
+$T_q+\lambda T_q^\dagger$ has no zero interior coefficient
+for any rational $\lambda$ outside a finite set. The algebra
+of algebraic correspondences is closed under transposition.
+If $K_q$ is algebraic, Lemma~\ref{l:units} gives all inverse
+correspondences. If $\Bst(M,H)$ holds, the same lemma gives
+every matrix unit as an algebraic operator. By
+\eqref{e:action} and faithfulness, $K_q$ is then algebraic
+for every $q$. Here homogeneous operators of degree $-2$
+are represented by the codimension-$(n-1)$ component of any
+algebraic representative.
+
+\begin{prop}[Exceptional rational ratios without transpose]\label{p:ratios}
+For positive rational $q$, the interior coefficients of
+\eqref{e:coeff} are nonzero in every weight if and only if
+$q\notin\{1/2,1,2\}$. A zero interior coefficient prevents
+$L,T_q$ alone from generating the units on that string when
+$P_w\ne0$.
+\end{prop}
+
+\begin{proof}
+A zero is equality of the slopes $(z^i-1)/i$ and
+$(z^j-1)/j$ with $1\le i<j$. By reversing the string one
+can take $q\ge1$: substitution gives
+$t_i(1/q,w)=q t_{j-i}(q,w)$. For $q>1$, distinct parities
+have opposite signs, while the slopes for even indices are
+strictly increasing by strict convexity of $q^x$. For odd
+$i<j$ put $q=a/b$ in lowest terms. The equation is
+\[
+                i a^j=j a^i b^{j-i}+(j-i)b^j.
+\]
+It implies $b^{j-i}\mid i$ and $a^i\mid(j-i)$, impossible
+for $a,b\ge2$. For integral $q\ge2$, compare
+$(q^i+1)/i$ at successive odd indices. The numerator of
+the difference at $i+2$ and $i$, with denominator $i(i+2)$,
+is
+\[
+                     (i(q^2-1)-2)q^i-2\ge0,
+\]
+with equality just at $i=1,q=2$. This gives the exceptional
+pair $i=1,j=3$ and its reverse. For $q=1$ one may take
+$i=2,j=4$. If $t_i=0$ the tail of the string starting at
+$i$ is stable under both operators, ruling out the unit from
+$i$ to $i-1$.
+\end{proof}
+
+At $q=1$ the formula for even $w$ gives $t_i=i/j$ at even
+positions and $t_i=1-i/j$ at odd positions in the interior.
+For odd $w$, $t_i$ is one at odd and zero at even positions.
+Thus for even $s$ the strings meeting degree $n+s$ have
+even $w$, and $T_1^s$ takes that degree bijectively to
+$n-s$. If $K_1$ is algebraic, the inverse of $L^s T_1^s$
+on degree $n+s$ is a rational polynomial in it by
+Cayley--Hamilton \cite[Section 2]{Charles}. Composing with
+$T_1^s$ proves the last assertion of Theorem~\ref{t:K}.
+The failure in Proposition~\ref{p:ratios} is a limitation of
+a generating set. It gives no counterexample to $\Bst$ or to
+a Hodge conjecture.
+
+\section{Support in the system through the diagonal}\label{s:fixed}
+
+\subsection{Two disjoint copies}
+
+For $o'\ne o$ in $\PP^1$ put $Z'=\diag_M\times\{o'\}$.
+The ideals of $Z$ and $Z\cup Z'$ twisted by $D$ are
+generated by global sections. In fact $\cI_{\diag_M}$ is
+generated after twisting by $H_1+H_2$, by restriction
+of the two-by-two minors for the diagonal of the projective
+embedding. This restriction is scheme-theoretic since
+$M\to\PP^N$ is a closed immersion. Add the linear equation
+of $o$, or the quadratic equation of $o\cup o'$, and
+multiply generators by sections of the remaining generated
+bundles. Bertini gives smoothness of a general divisor away
+from the base. On either copy the normal derivatives generate
+the twisted conormal bundle of rank $n+1>n$, so the general
+divisor is smooth there as well. This proves existence in
+both systems.
+
+For each smooth $X$ through $Z$ we have
+\begin{align*}
+  (-1)^n\int_X[Z]_X^2
+    &=(-1)^n \int_M\left[\frac{c(T_M)}{1+(a+b)H}\right]_n\\
+    &=\int_M c_n\bigl(\Omega_M((a+b)H)\bigr)\\
+    &\ge (a+b-2)^n\int_M H^n>0.
+\end{align*}
+Here $N_{Z/Y}=T_M\oplus\cO_M$, and we used the normal
+sequence in $X$ and self-intersection. For the inequality
+$\Omega_M(2H)$ is generated as a quotient of the restriction
+of $\Omega_{\PP^N}(2)$, which is generated by the alternating
+coordinate forms. Intersections of its Chern classes with
+complementary powers of $H$ are nonnegative by general
+degeneracy loci \cite{Fulton}. Twist by $(a+b-2)H$ and
+keep the term from the zeroth Chern class.
+
+Take now a smooth $X$ containing both copies. The two classes
+have the same pushforward and hence the same ambient
+projection. Their difference is nonzero because they are
+disjoint and their squares have nonzero integral. In fact
+the vanishing projection of $[Z]_X$ itself is nonzero:
+its pairing with this difference is $\int_X [Z]_X^2$.
+In the smooth system through $Z$, both $[Z]_X$ and $i^*\beta$
+are flat and the base is connected. Thus $\gamma_X$ never
+vanishes. In particular
+\begin{equation}\label{e:transverse}
+                \Q[Z]_X\cap i^*\HH^{2n}(Y)=0 .
+\end{equation}
+
+\subsection{Strictness with a base locus}
+
+We use that for smooth projective varieties pullbacks
+preserve coniveau, pushforwards shift by dimension difference,
+and products add support lower bounds \cite[Theorem 1.1]{AK}.
+Equivalently for a correspondence of codimension $r$ from
+a $d$-fold, move the cycle to meet the product of the support
+and the target properly, take the cup product with supports,
+and project. The resulting shift is $r-d$.
+
+We recall the strictness argument of \cite{Strict} to explain
+the very general hypothesis. For a generated linear system
+on a smooth projective variety $B$, and a very general
+smooth member $j:S\hookrightarrow B$ of expected dimension,
+\begin{equation}\label{e:gensystem}
+             j^*\NN^c\HH^k(B)=\NN^c\HH^k(S)\cap j^*\HH^k(B).
+\end{equation}
+Here the system may be incomplete. The following proof
+applies whenever the smooth locus in the parameter space
+is nonempty and the divisors are nonempty.
+
+Let $\alpha$ be a class from $B$ whose restriction to $S$
+is supported in codimension at least $c$. It gives a flat
+section on the smooth open of the parameter space. Use the
+relative Hilbert schemes of subschemes of that codimension
+or higher. For each polynomial, stratify the Hilbert base
+into finitely many smooth connected locally closed strata
+on which the universal pairs of fibers and supports are
+topologically locally trivial by proper stratification and
+the first isotopy lemma. Discard the closures of the images
+of the nondominating strata. These exceptional sets are
+countably many and independent of $\alpha$. The flat
+section is supported over a whole stratum if supported
+at one point of it, since restriction to the complement
+is a map of local systems there.
+
+Take a generically finite multisection in the dominating
+stratum, obtained from a closed point over the generic
+point. Shrink to a smooth open on which the multisection
+is finite \'etale. After a further finite cover, resolve
+the geometric generic support components and spread the
+resolutions as smooth projective families after shrinking.
+Include all sheets of the cover as one family over the
+open. By the description of support images
+\cite[Corollary 8.2.8]{DelIII}, the flat class lies in the
+image of the sum of their Gysin maps with the corresponding
+Tate twists. This is a map of polarizable variations. The
+orthogonal complement of the kernel for a flat polarization
+splits it onto its image, giving invariant lifts. Choose
+smooth projective compactifications of the source families
+with maps to the full incidence by graph closure and
+resolution. There are no extra points over the chosen open
+by properness. Apply the global invariant cycle theorem
+\cite[Corollaries 3.2.17 and 4.1.2]{DelII} to the lifts and
+push down. Their sum has support of codimension at least
+$c$ on the incidence and restricts to the given class over
+the open by base change, hence over the smooth locus by
+flatness.
+
+The full incidence is a projective bundle $p:\cS\to B$,
+the projectivization of the kernel of evaluation. Its
+relative hyperplane class $z$ comes from the parameter
+space. Let its relative dimension be $f$. In the expansion
+$\sum_{j=0}^f z^jp^*\alpha_j$ of the lift we have
+$\alpha_j\in\NN^{c-j}$. To see this start by pushing
+down to get $\alpha_f$, subtract the top term, multiply by
+$z$ and push down to get $\alpha_{f-1}$, and continue.
+Each subtracted term has step at least $c$. Only the
+constant coefficient survives on $S$, giving
+\eqref{e:gensystem}. The reverse inclusion is pullback.
+
+\begin{lem}\label{l:strict}
+For very general $X$ through $Z$ and any $\alpha\in\HH^{2n}(Y)$,
+\[
+                  i^*\alpha\in\NN^c
+                         \quad\Longleftrightarrow\quad
+                  \alpha\in\NN^c .
+\]
+\end{lem}
+
+\begin{proof}
+Put $\pi:\td Y=\Bl_ZY\to Y$ with exceptional divisor $E_0$.
+The system $\pi^*D-E_0$ is generated by the system through
+$Z$ by the ideal generation above. On the open of smooth
+$X$ its members are $\td X=\Bl_Z X$, smooth strict
+transforms, since the linear term in the normal directions
+is nonzero all along $Z$. If $i^*\alpha$ has step $c$, so
+does the restriction of $\pi^*\alpha$ to $\td X$. By
+\eqref{e:gensystem} we can replace this latter ambient
+class by some $\eta\in\NN^c\HH^{2n}(\td Y)$ without
+changing its restriction. On $Y$ set $\alpha'=\pi_*\eta$.
+It has step $c$ and $i^*(\alpha-\alpha')$ vanishes off
+$Z$. The support image in this degree is $\Q[Z]_X$ by
+purity. Now \eqref{e:transverse} and weak Lefschetz on $Y$
+give $\alpha=\alpha'$. The other direction is pullback.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{t:X}]
+Since $[Z]_X\in\NN^n$, the assertion $\gamma_X\in\NN^c$
+for $c\le n$ says precisely that $i^*\beta\in\NN^c$.
+By Lemma~\ref{l:strict} for very general $X$ this is
+equivalent to $\beta\in\NN^c$. Pushing down along the
+last factor gives $K_q/b$ in step $c-1$. Conversely
+$K_q\in\NN^{c-1}$ puts both $QK_q$ and $h K_q$ in
+step $c$, so the expression \eqref{e:gamma} works on
+every smooth member. This proves \eqref{e:steps}.
+Apply Theorem~\ref{t:K} and the criterion for algebraicity
+in degree $2r$ following that theorem. For $n=1$ the
+condition at $n-1$ is automatic and $K_q$ is in degree
+zero.
+\end{proof}
+
+\section{The moving part}\label{s:moving}
+
+\begin{proof}[Proof of Theorem~\ref{t:line}]
+Let $a,b\ge n+1$, $e\ge2$. Now $\pi^*D-E_0$ is very
+ample. In fact put $R=H_1+H_2+h$ on $Y$. Then
+$\cI_Z(D-R)$ is generated by the same minors and point
+equation, since $a,b\ge2$ and $e\ge2$. Hence the blowup
+has a closed embedding into $Y\times\PP^l$ over $Y$ for
+which the second hyperplane pulls back to
+$\pi^*(D-R)-E_0$. This follows by taking relative Proj of
+the Rees algebra with the corresponding twist. Use $R$ on
+the first factor and the Segre embedding. The complete
+system on the blowup is exactly the system through $Z$
+since $\pi_*\cO_{\td Y}(-E_0)=\cI_Z$.
+
+The primitive moving part for these hyperplanes is nonzero
+and carries type $(2n,0)$. In fact the ambient dimension
+of that type is $h^0(M,K_M)^2$, unchanged by blowup.
+By adjunction and $h^0(Y,K_Y)=0$,
+\[
+  h^{2n,0}(\td X)=h^{2n,0}(X)
+   \ \ge\ (e-1)h^0(M,K_M+aH)\,h^0(M,K_M+bH).
+\]
+This exceeds the ambient dimension. For $h^0(K_M)>0$,
+multiplication by a section of $aH$ with a zero at a point
+outside the base of $K_M$ gives an injection on sections
+that misses a product nonzero there. Likewise for $bH$.
+If $h^0(K_M)=0$, the ramification section for a finite
+linear projection $M\to\PP^n$ gives a nonzero section of
+$K_M+(n+1)H$.
+
+Write $W$ for the orthogonal complement of the restriction
+of $\HH^{2n}(\td Y)$ in $\HH^{2n}(\td X)$. It is absolutely
+irreducible under monodromy. Indeed by Picard--Lefschetz
+theory the standard vanishing cycles span $W$ and form
+one orbit up to sign \cite{DGF}. A nonzero stable subspace
+pairs nontrivially with one of them by nondegeneracy.
+Subtract the identity in the monodromy formula to get that
+cycle in the subspace, hence its whole orbit. Passing to
+the smaller smooth open used here preserves the monodromy
+image by surjectivity on fundamental groups.
+
+At a very general point the level $M^1$ of $W$ is
+monodromy stable. To see this use the Hodge locus theorem
+\cite{CDK} on the weight-zero endomorphism variation.
+The orthogonal projector for a polarization onto a rational
+sub-Hodge structure is a rational Hodge tensor. Discard
+the countably many proper algebraic images of the
+nondominating Hodge loci. At a remaining point a projector
+persists on the universal cover: a local Hodge branch with
+dominant image has full dimension, and analytic continuation
+applies. Its Hodge ranks stay constant because the
+endomorphism is a flat idempotent preserving the filtration.
+Translations of a step-one substructure therefore have
+step at least one. Irreducibility and the nonzero $(2n,0)$
+piece now give $M^1 W=0$.
+
+The blowup formula \cite{Manin} gives the orthogonal
+splitting into the pullback from $X$ and the exceptional
+part
+\[
+         \HH^{2n}(\td X)=\HH^{2n}(X)\ \oplus\
+           \bigoplus_{j=1}^{n-1}\HH^{2n-2j}(Z)(-j).
+\]
+The formula on $\td Y$ has one further term at $j=n$.
+All the exceptional terms on $\td X$ are ambient, by
+restriction of the identical powers of the exceptional
+hyperplane and Gysin maps. Indeed the exceptional divisor
+meets the strict transform transversely since the normal
+equation cuts a hyperplane on each exceptional fiber.
+The further term at $j=n$ pushes to $[Z]_X$ on $X$ after
+restriction, up to the choice of sign for the hyperplane:
+its power $n-1$ integrates to one on each $\PP^{n-1}$
+fiber. Thus the ambient subspace on $\td X$, intersected
+with the pullback from $X$, corresponds precisely to
+\[
+                   i^*\HH^{2n}(Y)\oplus \Q[Z]_X .
+\]
+Every positive Hodge coniveau class lies in this subspace
+on pulling back to $\td X$, since its projection to $W$
+is zero. Here the projection is a morphism of Hodge
+structures. Use strictness of the two summands for $M^c$,
+or the direct sum decomposition and the Hodge type of
+$[Z]_X$, to obtain \eqref{e:full} for $M^c$. For $\NN^c$
+use $\NN^c\subset M^c$, subtract the multiple of $[Z]_X$
+and apply Lemma~\ref{l:strict}. Finally $i_*i^*$ is an
+isomorphism in the indicated degrees. Intersecting with
+$V_X$ therefore gives just $\Q\gamma_X$ for $M^c$.
+\end{proof}
+
+\begin{rem}
+The class in \eqref{e:gamma} persists on a linear subspace
+of codimension at most $h^0(M,(a+b)H)$ inside $|D|$.
+For $a,b,e$ scaled together by an integer $d$ this is
+$O(d^n)$. Here the line is identified by blowing up a
+fixed smooth center. No asymptotic period bound or
+smoothness assumption on a Hodge scheme enters the proof.
+\end{rem}
+
+\section{A single symmetric test after a product}\label{s:product}
+
+\begin{proof}[Proof of Theorem~\ref{t:sym}]
+Let $P=L+J$ denote the product operator on $U=M\times E$.
+Suppose first that $K_1$ for $U$ is algebraic. By
+Theorem~\ref{t:K}, for every even $t$ between $0$ and $n+1$
+there is an algebraic correspondence $R_t$ on $U$ inducing
+the inverse to $P^t$ on degree $n+1+t$.
+
+For odd $s\le n$ take $t=s+1$. Given
+$x\in\HH^{n+s}(M)$, take the components $y,z$ of
+$R_{s+1}(x\otimes J)$ at $1,J$ respectively. They are
+obtained by algebraic operations, namely projection to the
+$M$ factor after multiplication by $J/\deg J$ for $y$
+and projection divided by $\deg J$ for $z$. Since $J^2=0$
+and cup product by $J$ kills degree one on $E$, the
+coefficient of $J$ in the inverse equation is
+\[
+                (s+1)L^s y+L^{s+1}z=x .
+\]
+Hence $x\mapsto (s+1)y+Lz$ realizes the required inverse
+on $M$ by an algebraic correspondence.
+
+For even $s$ use $R_s$ on $\HH^{n+s}(M)\otimes\HH^1(E)$.
+On this subspace the inverse is $(L^s)^{-1}\otimes 1$,
+as is verified by applying $P^s$. We can take the partial
+trace algebraically. Reorder $U^2$ as $M^2\times E^2$,
+multiply the class of $R_s$ by the pullback of
+\[
+     \pi_1^E=[\diag_E]-[E\times\{p\}]-[\{p\}\times E]
+\]
+and integrate over $E^2$. The resulting correspondence
+on $M$ has codimension $n-s$ and acts on degree $n+s$
+as $-2(L^s)^{-1}$. Indeed the product with $\pi_1^E$
+and integration sees only the $(1,1)$ K\"unneth degrees
+on $E^2$. The relevant component of $R_s$ there acts
+as the inverse times the identity, so it pairs with
+$\pi_1^E$ by $\int_{E^2}(\pi_1^E)^2=-2$. This last equality
+follows by self-intersection of the diagonal and by the
+two fiber intersections. Equivalently it is the signed
+trace on odd cohomology. Divide by $-2$.
+
+Conversely $\Bst(M,H)$ implies $\Bst(U,H+J)$ by the
+classical product property \cite{Kleiman}. For completeness,
+Lemma~\ref{l:units} realizes algebraically the operator
+\[
+           \Lambda_M(L^i u)=i(w-i+1)L^{i-1}u
+\]
+with zero value at the bottom. The analogous operator
+on $E$ is algebraic by the degree-zero inverse and the
+identity. On $U$ their external sum
+$\Lambda_M\otimes1+1\otimes\Lambda_E$ is the same lowering
+operator for $P$. Indeed both commutators with $P$ act
+on degree $k$ by $n+1-k$. A degree $-2$ difference commuting
+with $P$ is zero, since it sends a primitive vector of
+relative degree $-w$ to a vector in relative degree $-w-2$
+annihilated by $P^{w+1}$, which is injective there. Use
+Lemma~\ref{l:units} once more, and then the implication
+from all inverses to $K_1$ in Section~\ref{s:algebra}.
+\end{proof}
+
+\section{Verification and limits}
+
+The formal development
+\texttt{TruthMines.Results.LefschetzDiagonal} uses rational
+vector spaces, integer-indexed submodules, a raising map
+and a unital subalgebra of endomorphisms. The submodules
+are assumed to span the total space. The raising map shifts
+degree by two, its hard Lefschetz powers are injective on
+negative relative degrees, and the indicated strings span
+each degree. Under these hypotheses:
+\begin{itemize}
+\item \texttt{Claim.unique} gives uniqueness of a homogeneous
+solution of $16TL^2+8LTL+L^2T=5L$.
+\item \texttt{Claim.matrixUnits} constructs all the units
+in \eqref{e:matrix} in any such subalgebra containing $L$
+and a homogeneous solution.
+\item \texttt{Claim.diagonalCriterion} proves the equivalence
+of existence of this solution and all homogeneous inverses
+on pairs of opposite degrees in the subalgebra.
+\end{itemize}
+In particular the formal argument assumes neither the
+solution on individual primitive slots nor the projection
+operators. The accompanying \texttt{check\_diagonal.py}
+tests finite examples independently, including exceptional
+weights, recovery in mixed string lengths and the two
+product calculations. The geometric results, the analysis
+of arbitrary ratios, and the interpretation in algebraic
+cycles are written arguments. Neither formal nor finite
+checks imply $\Bst(M,H)$ in general or settle the
+generalized Hodge conjecture.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{Arapura} D. Arapura, \emph{Motivation for Hodge
+cycles}, Section 4, Theorem 4.1. \arx{math/0501348}.
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8
+(1995), 483--506, Theorem 1.1.
+\bibitem{Charles} F. Charles, \emph{Remarks on the Lefschetz
+standard conjecture and hyperk\"ahler varieties}, Section 2.
+\arx{1002.5011}.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17 and 4.1.2}.
+\bibitem{DelIII} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77.
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}
+{Corollaire 8.2.8}.
+\bibitem{DGF} V. Di Gennaro and D. Franco, \emph{Monodromy
+of a family of hypersurfaces}, Theorem 3.1 and Corollary 3.7.
+\arx{0803.1627}.
+\bibitem{Fulton} W. Fulton, \emph{Intersection Theory},
+2nd ed., Springer, 1998, Chapters 6 and 14.
+\bibitem{Groth} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303.
+\doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{Kleiman} S. L. Kleiman, \emph{The standard conjectures},
+Proc. Sympos. Pure Math. 55, Part 1 (1994), 3--20.
+\bibitem{Manin} Y. I. Manin,
+\emph{Correspondences, motifs and monoidal transformations},
+Math. USSR-Sb. 6 (1968), 439--470.
+\bibitem{Voisin} C. Voisin, \emph{On the Lefschetz standard
+conjecture for Lagrangian covered hyper-K\"ahler varieties},
+Introduction and Section 2.1. \arx{2007.11872}.
+\bibitem{Strict} \emph{Weak Lefschetz for geometric coniveau
+and a Picard number two test}, companion note, 29 December
+2026, Section 2.
+\bibitem{Ample} \emph{High degree ample divisors and the
+ambient Lefschetz obstruction}, companion note,
+29 December 2026, Section 6.
+\end{thebibliography}
+\end{document}
