@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.CircularTrace.Allocation
+public import TruthMines.Results.AverageTrace.ComplexExpectation
 
 /-!
 # Bounded tests distinguishing any two circular words
@@ -24,28 +25,9 @@ lemma projection (hp : ∀ u, 0 < P.mass u → u.length ≤ n)
     (hf : ∀ u : Bits, u.length ≤ n → ‖f u‖ ≤ exp A)
     (hg : 0 < ‖cm P f-cm Q f‖) :
     ∃ T : Test, bounded T ∧ P.E T - Q.E T = exp (-A)*‖cm P f - cm Q f‖ := by
-  let z := cm P f - cm Q f
-  let v := conj (direction z)
-  have hv : ‖v‖ = 1 := (Complex.norm_conj _).trans (dir_norm hg)
-  have hz : v * z = (‖z‖:ℂ) := by
-    calc
-      _ = v * ((‖z‖:ℂ)*direction z) := by rw [norm_dir hg]
-      _ = _ := by rw [mul_left_comm,show v*direction z = 1 from star_mul (dir_norm hg),mul_one]
-  let T (u : Bits) := exp (-A)*(v*f (u.take n)).re
-  have he (P : Experiment Bits) (hP : ∀ u, 0 < P.mass u → u.length ≤ n) :
-      P.E T = exp (-A)*(v*cm P f).re := by
-    unfold T
-    rw [P.mul,← cm_mul]
-    exact congrArg (exp (-A)*·) (econgr (P := P) (fun u hu => by
-      rw [List.take_of_length_le (hP u hu)]))
-  refine ⟨T,fun u => ?_,?_⟩
-  · unfold T
-    rw [abs_mul,abs_of_pos (exp_pos _)]
-    refine (mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (exp_pos _).le).trans ?_
-    rw [norm_mul,hv,one_mul]
-    exact (mul_le_mul_of_nonneg_left (hf _ (by simp)) (exp_pos _).le).trans_eq
-      (by rw [← exp_add,neg_add_cancel,exp_zero])
-  rw [he P hp,he Q hq,← mul_sub,← Complex.sub_re,← mul_sub,hz,Complex.ofReal_re]
+  obtain ⟨T,hT,he⟩ := exists_real_test_of_cm_gap P Q (exp_pos A)
+    (fun u hu => hf u (hp u hu)) (fun u hu => hf u (hq u hu)) hg
+  exact ⟨T,hT,by simpa only [Real.exp_neg] using he⟩
 
 lemma Plan.test (h : Plan p n R (2*k) S) (hk : 0 < k) (hm : n ≤ k^3)
     (hx : x.length = n) (hy : y.length = n) (hne : ¬List.IsRotated x y) :

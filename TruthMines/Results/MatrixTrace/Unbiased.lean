@@ -68,8 +68,7 @@ lemma unbiased_grid (p : Parameter) (F : Probe) (h : Square n U) :
   have hI (I : List ℕ) : cm (trace p (columns U I)) (recover p F) =
       invTest p (fun J => F (columns U J)) I := by
     rw [← undo_columns,← unbiased p (undo p F I.length)]
-    exact Complex.ext (econgr (P := trace p (columns U I)) fun _ h => congrArg Complex.re (recover_fixed F h))
-      (econgr (P := trace p (columns U I)) fun _ h => congrArg Complex.im (recover_fixed F h))
+    exact cm_congr _ _ _ (fun _ h => recover_fixed F h)
   change cm (trace p (List.range n)) (fun I => cm (trace p (columns U I)) (recover p F)) = _
   simp_rw [hI]
   rw [unbiased,columns_range h]

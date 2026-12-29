@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.AverageTrace.NativeDeletion
+public import TruthMines.Results.AverageTrace.ComplexExpectation
 
 /-!
 # Complex tests and exact deconvolution
@@ -20,27 +21,6 @@ variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
 variable {f g h : Bits → ℂ} {α β γ : ℂ}
 
 lemma trace_empty (p : Parameter) (f : List ι → ℝ) : (trace p []).E f = f [] := rfl
-
-def cm (P : Experiment ι) (f : ι → ℂ) : ℂ :=
-  ⟨P.E fun x => (f x).re,P.E fun x => (f x).im⟩
-
-lemma cm_sub (P : Experiment ι) (f g : ι → ℂ) :
-    cm P (fun x => f x-g x) = cm P f-cm P g := by
-  apply Complex.ext <;> simp [cm,P.sub]
-
-lemma cm_bound {P : Experiment ι} {f : ι → ℂ} (h : ∀ x, 0 < P.mass x → ‖f x‖ ≤ B) :
-    ‖cm P f‖ ≤ B := by
-  obtain ⟨s,hs⟩ := P.expand
-  have he : cm P f = ∑ x ∈ s, (P.mass x:ℂ)*f x := by
-    apply Complex.ext <;> simp [cm,hs,Complex.re_sum,Complex.im_sum]
-  rw [he]
-  refine (norm_sum_le _ _).trans ?_
-  conv_rhs => rw [← P.const B,hs]
-  refine sum_le_sum fun x _ => ?_
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (P.mass_nonneg _)]
-  rcases (P.mass_nonneg x).eq_or_lt with hn | hp
-  · rw [← hn,zero_mul,zero_mul]
-  exact mul_le_mul_of_nonneg_left (h x hp) hp.le
 
 def observed (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) :=
   cm (trace p x) (fun u => f (u.drop k))
