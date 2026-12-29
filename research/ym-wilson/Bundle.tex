@@ -124,8 +124,7 @@ first is the bound
 \end{equation}
 for all coordinate planes, from \cite{weak}, Sections 2--3.
 Only its short-distance application $a,b=O(\beta)$ is used.
-In contrast with the $\beta^{-5/2}$ bound there, our proof
-does not require the value of the Coulomb self energy.
+The proof works without the value of the Coulomb self energy.
 
 The second is a consequence of the local time-reflection
 space results in \cite{visible}, Sections 6--7. We detail
@@ -197,6 +196,22 @@ full static-source sectors of $\mathrm{SU}(3)$. A positive
 kinetic-kernel comparison is also used there. Here we keep
 all polynomial derivative orders in a product over arbitrarily
 many sections.
+
+The SYLforge manuscripts~\cite{sylper,sylstat} already propose
+the perimeter estimate~\eqref{eq:per}, a method of commuting Gaussian
+derivatives, trial currents with distributed paths, and a
+$\beta^{-5/2}$ upper bound using cancellation of static end energies.
+The argument here instead tests the spectral edge of a repeated
+section in a second transfer direction. Sharing an edge in
+\emph{one section} is the cost that enters this comparison.
+
+A stronger upper bound is proposed by DrEli7~\cite{drcoul}.
+In that manuscript the range $B$ has
+$\log B\sim\beta^{1/18}(\log\beta)^{1/10}/6$ and the tension
+bound is $C/(\beta^{11/10} B)$. Its full chain of estimates has
+not been independently verified here. The polynomial bound below
+uses a different comparison, without a multiscale construction
+to stretched exponential lengths.
 
 \paragraph{Organization.}
 We construct bounded operators in a second reflection space,
@@ -721,5 +736,11 @@ in four dimensions}, \texttt{WeakCoupling.tex}, Sections 2--3.
 \bibitem{visible} Companion manuscript,
 \emph{Which static energy does a thin Wilson line measure?},
 \texttt{Visibility.tex}, Theorems 6.1 and 7.1.
+\bibitem{sylper} SYLforge, \emph{A perimeter bound and a local Maxwell limit for four-dimensional Wilson loops},
+\href{https://github.com/SYLforge/yang-mills-spectral-tests/blob/main/papers/perimeter.tex}{working manuscript}, inspected 29 December 2026.
+\bibitem{sylstat} SYLforge, \emph{Static charge energies and an upper bound on the Wilson area coefficient},
+\href{https://github.com/SYLforge/yang-mills-spectral-tests/blob/main/papers/static.tex}{working manuscript}, inspected 29 December 2026.
+\bibitem{drcoul} DrEli7, \emph{Coulomb energy and Wilson rectangles on a longer range of scales},
+\href{https://github.com/DrEli7/yang-mills-lattice-notes/blob/main/notes/coulomb.tex}{research draft}, inspected 29 December 2026.
 \end{thebibliography}
 \end{document}

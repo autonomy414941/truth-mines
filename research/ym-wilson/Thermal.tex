@@ -130,6 +130,20 @@ electric-flux methods of~\cite{OS,Luscher,TY,Kanazawa}. The pressure
 test is much stronger than a bound on a single two-point correlator.
 We make no priority claim for these methods.
 
+There are direct four-dimensional precedents. DrEli7~\cite{drv}
+proposes a two-long-direction proof with area rate $1/(6T^2)$
+from $1+\epsilon(T)\le1.02$. SYLforge~\cite{syla,sylo} uses
+a single-state test and also allows a finite low band under further
+hypotheses. Both give cubic flux bounds. For $\mathrm{SU}(2)$,
+R\'emondi\`ere~\cite{Grand} reports a formal proof of a one-box
+area implication and convergence of periodic boxes, including a
+test on a different pair of shapes with time ratio $3/4$.
+See also~\cite{Grand4} for a comparison of pressure tests.
+The elementary dyadic proof below and its formal part are
+alternative derivations. The additional questions here include
+the choice of projection for nonrectangular paths and the
+passage to continuum-first area coefficients.
+
 \paragraph{Verification boundary.}
 The companion \texttt{Dyadic.lean} proves the ordinary dyadic estimates
 for $\G$, the flux recursion under stated inequalities, and the
@@ -733,7 +747,9 @@ $\epsilon(1)\le(3173/3164)^8-1<47/2000$.
 \end{proof}
 
 This verifies nonvacuity at fixed coupling. Strong-coupling
-area laws have long been known~\cite{OS,TY}. The estimate obtained
+area laws have long been known~\cite{OS,TY}. See also
+\cite{silva} for an explicit estimate of the $\mathrm{SU}(2)$
+log thermal defect on much larger boxes through $\beta=0.6246$. The estimate obtained
 by using $h=2^{18}$ is very small. We make no claim of improving
 the strong-coupling range or the rate of earlier results.
 
@@ -756,7 +772,10 @@ In particular testing boxes of a fixed lattice size cannot suffice
 along $\beta\to\infty$. The companion manuscript \emph{A cubic upper
 bound for four-dimensional Wilson string tension}, if independently
 verified, would strengthen the necessary growth to $h\ge c_N\beta^{3/2}$.
-The present paper does not rely on that improvement.
+A much stronger obstruction follows from the proposed
+stretched exponential upper bound of~\cite{drcoul}.
+See also~\cite{drbar} for a direct approach to this obstruction.
+The present paper does not rely on these improvements.
 
 \section{Cutoffs and the two limit procedures}\label{sec:code}
 
@@ -956,5 +975,27 @@ Theorem~1.1 and Section~2.
 \bibitem{smalltorus} K.~R\'emondi\`ere, \emph{The string tension of SU(2)
 lattice gauge theory on a small twisted torus times a plane},
 \href{https://doi.org/10.5281/zenodo.25749159}{Zenodo 25749159}.
+\bibitem{drv} DrEli7, \emph{An area law from a four-dimensional transfer-matrix test},
+\href{https://github.com/DrEli7/yang-mills-lattice-notes/blob/main/notes/vortex.tex}{research draft}, inspected 29 December 2026.
+\bibitem{syla} SYLforge, \emph{From low thermal rank to an area law in pure Wilson theory},
+\href{https://github.com/SYLforge/yang-mills-spectral-tests/blob/main/papers/center-area.tex}{working manuscript}, Sections 4--18, inspected 29 December 2026.
+\bibitem{sylo} SYLforge, \emph{An information test on one Wilson torus},
+\href{https://github.com/SYLforge/yang-mills-spectral-tests/blob/main/papers/one-box.tex}{working manuscript}, inspected 29 December 2026.
+\bibitem{Grand} K.~R\'emondi\`ere, \emph{One small box decides the rest},
+\href{https://doi.org/10.5281/zenodo.25706991}{Zenodo 25706991},
+28 December 2026, in particular \texttt{RatioTest} and
+\texttt{AreaConclusion} in the four-dimensional statement file.
+\bibitem{Grand4} K.~R\'emondi\`ere, \emph{Two inequalities on periodic
+boxes of one size, and a spectral gap in four dimensions},
+\href{https://doi.org/10.5281/zenodo.25730235}{Zenodo 25730235},
+28 December 2026.
+\bibitem{silva} J.~da Silva Junior, \emph{An explicit strong-coupling
+bound on the thermal doubling defect in four-dimensional periodic
+SU(2) Wilson lattice gauge theory},
+\href{https://doi.org/10.5281/zenodo.25303933}{Zenodo 25303933}.
+\bibitem{drbar} DrEli7, \emph{A stretched exponential obstruction to short purity tests for the Wilson lattice theory},
+\href{https://github.com/DrEli7/yang-mills-lattice-notes/blob/main/notes/barrier.tex}{research draft}, inspected 29 December 2026.
+\bibitem{drcoul} DrEli7, \emph{Coulomb energy and Wilson rectangles on a longer range of scales},
+\href{https://github.com/DrEli7/yang-mills-lattice-notes/blob/main/notes/coulomb.tex}{research draft}, inspected 29 December 2026.
 \end{thebibliography}
 \end{document}
