@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SubcubicSynchronization.Separation
 public import TruthMines.Results.SubcubicSynchronization.Tests
-public import TruthMines.Results.TransitiveReset.Letters
+public import TruthMines.Core.Automata.PermutationWords.Letters
 
 /-!
 # From approximate mass preservation to exact cardinality
@@ -14,7 +14,7 @@ new preimage, using the remaining time on inverse permutation words.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.SubcubicSynchronization
 
@@ -26,20 +26,6 @@ lemma strong (h : Transitive A) : A.IsStronglyConnected := by
   intro x y
   obtain ⟨w,hw⟩ := h x y
   exact ⟨w.map Subtype.val,by rwa [forward_eval]⟩
-
-omit [Nonempty Q] in
-lemma pullback (A : Automaton Q α) (F : Finset Q) (v : List (Letter A)) (u : List α) :
-    A.preimage F (v.reverse.map Subtype.val ++ u) =
-      (backward A).image (A.preimage F u) v := by
-  ext x
-  rw [Automaton.mem_preimage,Automaton.eval_append,Automaton.mem_image]
-  constructor
-  · intro hx
-    refine ⟨_,A.mem_preimage.mpr hx,forward_perm A v.reverse ?_⟩
-    exact (by simpa only [forward_eval] using undo A v (A.eval x (v.reverse.map Subtype.val)))
-  rintro ⟨y,hy,rfl⟩
-  rw [undo]
-  exact A.mem_preimage.mp hy
 
 def Stable (A : Automaton Q α) (F : Finset Q) (p : Q → ℝ) (z : ℝ) (r q : ℕ) :=
   ∀ v, v.length ≤ Fintype.card Q + Fintype.card Q^2/q →

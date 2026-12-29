@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Automata.Basic
+public import TruthMines.Core.Automata.PermutationWords.Basic
 
 /-!
 # Statement for Synchronization with Transitive Permutation Letters and Subpolynomial Defect
@@ -12,18 +12,9 @@ letters have defect at most `d`.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.TransitiveReset
-
-abbrev Letter {Q α : Type*} (A : Automaton Q α) :=
-  {a : α // Function.Injective (fun x => A.step x a)}
-
-def forward {Q α : Type*} (A : Automaton Q α) : Automaton Q (Letter A) :=
-  ⟨fun x a => A.step x a.val⟩
-
-def Transitive {Q α : Type*} (A : Automaton Q α) :=
-  (forward A).IsStronglyConnected
 
 def Defect {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α) (d : ℕ) : Prop :=
   ∀ a : α, Fintype.card Q ≤ #(A.image univ [a]) + d

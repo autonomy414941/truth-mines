@@ -12,7 +12,7 @@ of the parts makes the initial total the number of misses.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.TransitiveReset
 
@@ -107,7 +107,7 @@ lemma initial_costs [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
   · simp only [missCost,credit,ite_eq_left hI,← mul_sum,← Nat.cast_sum,← mul_div_assoc]
     have hn : (0:ℚ) < Fintype.card Q := by exact_mod_cast Fintype.card_pos
     rw [le_div_iff₀ hn]
-    have he := G.misses hc I S
+    have he := Permutes.misses G hc I S
     exact_mod_cast (le_of_eq (show C*(∑ V ∈ orbit A I, #(V \ S))*Fintype.card Q =
       #(orbit A I)*(C*#I*(Fintype.card Q - #S)) by
         rw [mul_comm _ (Fintype.card Q),mul_left_comm,he]

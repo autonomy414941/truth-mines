@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.OrbitReset.Means
-public import TruthMines.Results.SubcubicSynchronization.Rigidity
 public import TruthMines.Core.Automata.Krylov
 
 /-!
@@ -19,8 +18,7 @@ positive in at most as many steps as there are colors.
 
 @[expose] public section
 
-open Finset TruthMines.Results.TransitiveReset
-open TruthMines.Results.SubcubicSynchronization TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.OrbitReset
 

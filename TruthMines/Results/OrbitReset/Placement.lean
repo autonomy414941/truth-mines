@@ -14,7 +14,7 @@ and desired time saving enter the cutoff.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.OrbitReset
 

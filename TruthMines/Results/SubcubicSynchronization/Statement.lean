@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Statement
-public import TruthMines.Core.Automata.Basic
+public import TruthMines.Core.Automata.PermutationWords.Basic
 
 /-!
 # Statement for Subcubic Synchronization with a Transitive Permutation Group
@@ -13,7 +12,7 @@ transitively, advancing Araújo, Cameron, and Steinberg, Problem 12.37.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.SubcubicSynchronization
 

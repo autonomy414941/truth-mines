@@ -12,7 +12,7 @@ the required accuracy, then take n beyond the placement cutoff.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.SubcubicSynchronization
 

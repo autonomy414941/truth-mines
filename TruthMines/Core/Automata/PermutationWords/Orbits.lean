@@ -2,24 +2,21 @@ module
 
 public import TruthMines.Core.Automata.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
 
 /-!
 # Orbits of subsets under permutation words
 
-We only use positive words. On a finite orbit any given word acts
-bijectively, so every member can be taken to every other member.
+Words use the given letters and include the empty word. When every word
+acts injectively on states, finiteness makes its induced action on a subset
+orbit bijective, so every orbit member can be taken to every other member.
 -/
 
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords
 
 variable {Q α : Type*} {A : Automaton Q α}
 
@@ -42,6 +39,15 @@ lemma initial (A : Automaton Q α) (I : Finset Q) : I ∈ orbit A I :=
 lemma advance (h : J ∈ orbit A I) (w : List α) : A.image J w ∈ orbit A I := by
   obtain ⟨v,rfl⟩ := mem_orbit.mp h
   exact mem_orbit.mpr ⟨v++w,A.image_append ..⟩
+
+lemma singleton_le (A : Automaton Q α) (x : Q) :
+    #(orbit A {x}) ≤ Fintype.card Q := by
+  let f := fun y : Q => ({y} : Finset Q)
+  have he : orbit A {x} ⊆ univ.image f := by
+    intro I hI
+    obtain ⟨w,rfl⟩ := mem_orbit.mp hI
+    exact Finset.mem_image.mpr ⟨A.eval x w,mem_univ _,by simp [f,Automaton.image]⟩
+  exact (card_le_card he).trans (card_image_le.trans (card_univ.le))
 
 namespace Permutes
 
@@ -189,4 +195,4 @@ lemma overlap (hc : A.IsStronglyConnected) (h : (I ∩ J).Nonempty) :
   simpa only [sum_const,nsmul_eq_mul,Nat.cast_id] using sum_le_sum hw
 
 end Permutes
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords

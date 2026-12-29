@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Letters
+public import TruthMines.Core.Automata.PermutationWords.Letters
+public import TruthMines.Results.TransitiveReset.LetterCosts
 
 /-!
 # Counting pairs within a budget of singular letters
@@ -13,7 +14,7 @@ length limit too.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.TransitiveReset
 
@@ -71,8 +72,8 @@ lemma Transitive.degree (h : Transitive A) (hs : A.IsSynchronizing) (x : Q)
     by_contra! hle
     have hu (z : Q) : row A (s+1) z ⊆ row A s z :=
       (eq_of_subset_of_card_le (row_mono (Nat.le_succ s) z)
-        ((h.le _ z x).trans ((Nat.le_of_lt_succ hle).trans
-          ((ih (by omega)).trans (h.le _ x z))))).ge
+        ((Transitive.le h _ z x).trans ((Nat.le_of_lt_succ hle).trans
+          ((ih (by omega)).trans (Transitive.le h _ x z))))).ge
     have he := full hs hu x
     have hz := card_le_card (row_mono (A := A) (Nat.le_succ s) x)
     rw [he,card_univ] at hz

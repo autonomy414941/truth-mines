@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Statement
-public import TruthMines.Core.Automata.Basic
+public import TruthMines.Core.Automata.PermutationWords.Basic
 
 /-!
 # Statement for Subcubic Synchronization with Boundedly Many Permutation Orbits
@@ -13,7 +12,7 @@ orbits and fiber size at most `d`.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.OrbitReset
 

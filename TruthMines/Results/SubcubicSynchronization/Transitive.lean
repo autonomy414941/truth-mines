@@ -15,7 +15,7 @@ This advances Araújo, Cameron and Steinberg, Problem 12.37.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.SubcubicSynchronization
 

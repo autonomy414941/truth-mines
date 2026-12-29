@@ -15,7 +15,7 @@ cycle structure, primitivity or alphabet size.
 `onset (2*m)` from [Charge.lean](Charge.lean), an explicit and very large
 integer. The automaton model is the one in
 [AutomataAndCorank](../CernyCubicResetBound/AutomataAndCorank.lean).
-`Transitive` in [Statement](../TransitiveReset/Statement.lean) is strong
+`Transitive` in [PermutationWords.Basic](../../Core/Automata/PermutationWords/Basic.lean) is strong
 connectivity using just the injective letters. On a finite state set
 these are precisely the permutations, and positive words in them
 realize their group. Equivalently some subset of the letters generates

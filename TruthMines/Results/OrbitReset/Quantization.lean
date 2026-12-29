@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.OrbitReset.Placement
 public import TruthMines.Results.OrbitReset.Rounding
 public import TruthMines.Results.OrbitReset.Transport
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Exact equations from approximate balance
@@ -15,8 +16,7 @@ the same exact target on every small preimage.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
-open TruthMines.Results.SubcubicSynchronization
+open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.OrbitReset
 

@@ -63,7 +63,7 @@ We need two different ways of handling several points simultaneously.
 
 ### Building one large fiber
 
-[Letters.lean](Letters.lean), [Neighbors.lean](Neighbors.lean) and
+[LetterCosts.lean](LetterCosts.lean), [Neighbors.lean](Neighbors.lean) and
 [Fiber.lean](Fiber.lean) count singular letters separately from total
 length. For $s\ge0$, let $N_s(x)$ consist of all $y$ which can be merged
 with $x$ using at most $s$ singular letters. Include $x$ itself. A
@@ -112,7 +112,7 @@ by at most $K^2$.
    $a'$ as a function of $a$ and take $K+1$ successive intervals.
    With $a'\ge (ar)^2$, the union of overlapping small sets (orbit
    size at most $an$) stays small. Thus the maximal small sets partition
-   $F$. See [Orbits](Orbits.lean), [Gap](Gap.lean) and [Partition](Partition.lean).
+   $F$. See [Orbits](../../Core/Automata/PermutationWords/Orbits.lean), [Gap](Gap.lean) and [Partition](Partition.lean).
 2. **Maintain a table of costs.** Use as supports all subsets containing
    a part. Put $f_I(V)=C|V\setminus S|$ on a part $I$ at position
    $V\in\Omega_I$ and zero on larger supports. Each part is credited
