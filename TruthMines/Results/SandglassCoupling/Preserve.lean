@@ -16,6 +16,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ Δ I A B : Type} [Fintype Ω]
@@ -34,13 +35,13 @@ private theorem supported {z : Ω × Ω} (hz : 0 < q.joint.w z) : 0 < p.w z.1 �
   exact ⟨hh _ (atom_zero q.joint (fun x ↦ hn x.1) ((q.left f).trans he) hz),
     hh _ (atom_zero q.joint (fun x ↦ hn x.2) ((q.right f).trans he) hz)⟩
 
-theorem retained [Fintype Γ] (o : Ω → Γ) (u : ∀ a : Ω, Signal (posterior p o (o a)))
+theorem retained [Fintype Γ] (o : Ω → Γ) (u : ∀ a : Ω, Signal (Law.posterior p o (o a)))
     (f : Ω → ℝ) (hf : ∀ a b, o a = o b → f a = f b) :
     productMean (q.step o u).joint f = productMean q.joint f := by
-  have hc (a : Ω) (ha : 0 < p.w a) (b : Ω) (hb : 0 < (posterior p o (o a)).w b) :
-      f b = f a := hf b a (posterior_support p o ha hb)
+  have hc (a : Ω) (ha : 0 < p.w a) (b : Ω) (hb : 0 < (Law.posterior p o (o a)).w b) :
+      f b = f a := hf b a (Law.posterior_support p o ha hb)
   have he (a : Ω) (ha : 0 < p.w a) : smooth p o f a = f a :=
-    ((posterior p o (o a)).congr (g := fun _ ↦ f a) (hc a ha)).trans (Law.const ..)
+    ((Law.posterior p o (o a)).congr (g := fun _ ↦ f a) (hc a ha)).trans (Law.const ..)
   have hz (a : Ω) (ha : 0 < p.w a) : drift o u f a = 0 := by
     refine Eq.trans ?_ ((u a).cross_const (f a))
     exact Law.congr _ fun b hb ↦ by rw [hc a ha b hb]

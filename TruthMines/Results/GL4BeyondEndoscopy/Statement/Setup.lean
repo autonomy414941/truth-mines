@@ -51,6 +51,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 noncomputable section
 

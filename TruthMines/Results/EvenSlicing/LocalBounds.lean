@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open TruthMines.Core.OrthogonalHaar
 
 namespace Slice

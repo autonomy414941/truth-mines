@@ -17,7 +17,7 @@ public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Polynomial.GaussLemma
 public import TruthMines.Core.NumberTheory.Arith.Place.QBot
 public import TruthMines.Core.NumberTheory.Arith.Prime.PrimeIdeal
-public import TruthMines.Results.NormFormCampanaManin.SphericalGrossenchar
+public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Convexity
 public import TruthMines.Results.QuinticDelPezzoOneThreeManin.PadicDensity
 
 /-!
@@ -46,10 +46,8 @@ for both cyclic `Gal(f_c) = C₃` and non-abelian `Gal(f_c) = S₃` splitting fi
 
 open Finset Filter MeasureTheory Set Polynomial
 open TruthMines.Core.NumberTheory
-open TruthMines.Results.NormFormCampanaManin
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Prime
-open TruthMines.Results.NormFormCampanaManin
 open scoped Topology Classical BigOperators NumberField Interval
 
 @[expose] public section

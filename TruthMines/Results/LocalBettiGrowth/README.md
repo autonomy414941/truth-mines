@@ -16,6 +16,8 @@ e+1 positive-degree Betti numbers of k.
 
 ## Proof
 
+The proof modules now live in the shared `Core/RingTheory/LocalHomological` directory. The original `Solution.lean` entry point is a direct application of the identical general Core theorem `uniformPolynomialMultiplicity`.
+
 * The genuine minimal covers over R produce a finite free resolution,
   with vanishing differential after tensoring with k; the native Tor
   functor computes its Betti ranks.

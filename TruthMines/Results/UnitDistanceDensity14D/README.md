@@ -1,4 +1,4 @@
-# Fourteen-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.UnitDistanceDensity14D`)
+# Fourteen-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.Results.UnitDistanceDensity14D`)
 
 Pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proof of a strict upper-bound improvement on the maximum centered-cube upper density $m_1(\mathbb{R}^{14})$ of Lebesgue-measurable unit-distance-avoiding subsets of $\mathbb{R}^{14}$, together with the corresponding measurable chromatic number lower bound $\chi_m(\mathbb{R}^{14}) \ge 13158$:
 
@@ -12,7 +12,7 @@ $$m_1(\mathbb{R}^{14}) \le \frac{19}{250000} = 0.000076 < \frac{1}{13157} \appro
 | Bachoc–Passuello–Thiery (2015, `arXiv:1401.6140`) | $0.00174212$ | $\ge 575$ | Spherical-average SDP + $K_3$ constraints |
 | James Davies (Oct 8, 2026, `arXiv:2610.12301`) | $0.000078820187$ | $\chi(\mathbb{R}^{14}) = \chi_m(\mathbb{R}^{14}) \ge 12688$ | Rational Cayley obstruction + LP |
 | Carson Crocker (Oct 18, 2026, Zenodo `10.5281/zenodo.23452776`) | $\frac{190506553}{2.5 \times 10^{12}} = 0.0000762026212$ | $\ge 13123$ | Unformalized C/Arb ball-arithmetic LP (6 radial rungs + 3 symmetric midpoint cuts) |
-| **This formalization (`TruthMines.UnitDistanceDensity14D`)** | **$\frac{19}{250000} = 0.000076$** | **$\ge 13158$** | **Six-rung Bessel scale-derivative ladder $(\Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 3 asymmetric dyadic hypermetric cuts across 8 rational radii, pure-kernel Lean 4 (`decide +kernel`)** |
+| **This formalization (`TruthMines.Results.UnitDistanceDensity14D`)** | **$\frac{19}{250000} = 0.000076$** | **$\ge 13158$** | **Six-rung Bessel scale-derivative ladder $(\Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 3 asymmetric dyadic hypermetric cuts across 8 rational radii, pure-kernel Lean 4 (`decide +kernel`)** |
 
 *(Lower bound reference: placing open balls of radius $1/2$ at the centers of the 14D laminated lattice sphere packing $\Lambda_{14}$ of packing density $\Delta_{14}(\Lambda_{14}) = \pi^7 / (80640\sqrt{3}) \approx 0.0216241$ gives $m_1(\mathbb{R}^{14}) \ge 2^{-14}\Delta_{14}(\Lambda_{14}) = \frac{\pi^7}{1321205760\sqrt{3}} \approx 0.0000013198$.)*
 

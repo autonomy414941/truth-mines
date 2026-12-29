@@ -1,6 +1,6 @@
 # Analytic Number Theory (`TruthMines.Core.NumberTheory.Analytic`)
 
-Shared analytic number theory modules under Track 8 (`analytic-sieve-lfunctions`, see [../../FOUNDATIONS.md](../../FOUNDATIONS.md)).
+Shared analytic number theory modules under Track 8 (`analytic-sieve-lfunctions`, see [Core/README.md](../../README.md)).
 
 > **Provenance note on ERH usage:** `DirichletZeros/`, `DirichletAFE/`, `DirichletMoments/`, `LargeSieve/`, `PrimeExponentialSum/`, and `Waring/` are independent of `ExtendedRiemannHypothesis`. `PrimeProgressions/ClassicalSiegelWalfisz.lean`, `CharacterSumsCommon.lean`, `SmoothedPerron.lean`, `PolyaVinogradov.lean`, `VaughanBilinear.lean`, `VaughanMeanValue.lean`, `ConductorMean.lean`, `TotientMean.lean`, `HighConductor.lean`, `ClassicalBombieriVinogradov.lean`, and `PrimeCountingMean.lean` are also independent of that module. The critical-line-dependent part of `PrimeProgressions/` derives its Dirichlet $L$-function zero-free half-plane from `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main` (`dedekindZeta_criticalLine`), and the final asymptotic/exceptional-set theorems in `BinaryGoldbach/` and `ThreePrimes/` inherit that dependency via `abs_sum_residueClass_sub_le` (while their singular-series, singular-integral, and general-error-term major-arc estimates are stated for arbitrary error terms).
 

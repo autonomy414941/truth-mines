@@ -5,7 +5,7 @@
 This directory covers part of Target 1 (*Percolation & correlation inequalities*), a first part of
 Target 2 (*DLR Gibbs measures & cluster expansions*) and a part of Target 3 (*Critical scaling limits
 & Loewner evolution*) of the approved `lattice-statmech-critical`
-foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the namespace
+foundation track in [`Core/README.md`](../../README.md), under the namespace
 `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase transition for
 Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the uniqueness of
 the infinite cluster, planar duality on `ℤ²`, the bounds `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`,

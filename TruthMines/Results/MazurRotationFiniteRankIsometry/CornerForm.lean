@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import TruthMines.Results.MazurRotationFiniteRankIsometry.AdjointPairs
 
 /-!
@@ -21,6 +22,7 @@ theorem applies to it.
 @[expose] public section
 
 open Module
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.MazurRotationFiniteRankIsometry
 

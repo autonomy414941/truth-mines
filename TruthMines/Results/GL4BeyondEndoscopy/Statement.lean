@@ -50,7 +50,7 @@ open scoped BigOperators Classical ENNReal Matrix Matrix.Norms.Operator Polynomi
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 /-- **Unconditional Beyond Endoscopy Poisson isolation from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$**:
 1. **Non-vacuity**: There exists an admissible smooth compactly-supported-mod-$Z_+$ archimedean

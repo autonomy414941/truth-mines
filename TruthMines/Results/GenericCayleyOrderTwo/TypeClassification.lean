@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.GenericCayleyOrderTwo.PrimaryTypes
+public import TruthMines.Results.GenericCayleyOrderTwo.GenericCount
 
 /-! Realizability of a prescribed finite primary group, with the exact
 factor-count padding and the constructive nongeneric correspondence. -/
@@ -8,6 +8,8 @@ factor-count padding and the constructive nongeneric correspondence. -/
 @[expose] public section
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
+open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
+open TruthMines.Core.GroupTheory.NaturalMultiples
 
 variable {P : Type*} [AddCommGroup P] [Finite P]
 

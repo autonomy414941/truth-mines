@@ -1,7 +1,7 @@
 # The sharp quadratic Kreiss power bound
 
 This directory formalizes
-[`experiments/quadratic-kreiss-power-bounds`](../../experiments/quadratic-kreiss-power-bounds/README.md)
+`experiments/quadratic-kreiss-power-bounds` (removed from the repository)
 in Lean 4 over Mathlib's `ContinuousLinearMap`, `resolvent`, `resolventSet`, `spectrum`,
 `EuclideanSpace ℂ (Fin 2)`, `InnerProductSpace`, and `Polynomial.aeval`.
 

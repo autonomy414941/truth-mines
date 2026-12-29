@@ -16,7 +16,7 @@ set_option autoImplicit false
 open Matrix Polynomial Module
 open scoped Classical Matrix BigOperators Polynomial
 open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 open TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.EllipticCentralizer
 
 namespace TruthMines.Results.GL4BeyondEndoscopy

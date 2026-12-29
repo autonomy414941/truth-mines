@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.FourRendezvous.Balance
+public import TruthMines.Core.Automata.ReachablePairs.Scales
 
 /-!
 # Uniform choices for the error terms
@@ -12,7 +13,7 @@ losses from the translated rectangles.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 
 namespace TruthMines.Results.FourRendezvous
 
@@ -33,7 +34,7 @@ lemma noFour_bound (k : ℕ) (hk : 0 < k) :
       (A : Automaton Q α), A.IsSynchronizing → A.IsStronglyConnected →
       N ≤ Fintype.card Q → ∀ T, NoFour A T →
       18*k*T ≤ (4*k+5)*Fintype.card Q^2 + C*Fintype.card Q := by
-  obtain ⟨D, hp⟩ := parameters k hk
+  obtain ⟨D, hp⟩ := exists_uniform_scale_parameters k hk
   let q := 32*(D+1)
   let Z := steps q
   let C := 200*k + k*(300 + 72*Z)*6^Z*D

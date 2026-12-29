@@ -15,6 +15,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open TruthMines.Core.OrthogonalHaar
 open scoped InnerProductSpace
 
@@ -49,7 +51,7 @@ def retained (V : Submodule ℝ (Space d)) (k : Orth d) :=
 
 lemma retained_mem (V : Submodule ℝ (Space d)) (k : Orth d) :
     retained V k ∈ Icc (0:ℝ) 1 := by
-  have h := keep_norm V (turn k (e0 d))
+  have h := Submodule.norm_starProjection_apply_le Vᗮ (turn k (e0 d))
   rw [(turn k).norm_map, norm_e0] at h
   exact ⟨sq_nonneg _, pow_le_one₀ (norm_nonneg _) h⟩
 

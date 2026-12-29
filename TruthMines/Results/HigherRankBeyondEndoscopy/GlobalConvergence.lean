@@ -2,6 +2,8 @@
 module
 
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
+public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalIdealZeta
+public import TruthMines.Core.Analysis.FinsuppEuler
 
 /-! # Absolute convergence and exact Dedekind Euler evaluation -/
 
@@ -10,57 +12,13 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.Analysis
+
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory
 
 variable {K : Type} [Field K] [NumberField K]
-
-theorem primeDVR_map_ne (v w : FinPlace K) (h : w ≠ v) :
-    Ideal.map (algebraMap (𝓞 K) (PrimeDVR v)) w.asIdeal = ⊤ := by
-  have hn : ¬ w.asIdeal ≤ v.asIdeal := fun hle =>
-    h (HeightOneSpectrum.ext (w.isMaximal.eq_of_le v.isPrime.ne_top hle))
-  obtain ⟨x, hx, hnx⟩ := IsConcreteLE.not_le_iff_exists.mp hn
-  exact (Ideal.map (algebraMap (𝓞 K) (PrimeDVR v)) w.asIdeal).eq_top_of_isUnit_mem (Ideal.mem_map_of_mem _ hx)
-    ((IsLocalization.AtPrime.isUnit_to_map_iff (PrimeDVR v) v.asIdeal x).mpr hnx)
-
-theorem primeDVR_map_ideal {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (v : FinPlace K) :
-    Ideal.map (algebraMap (𝓞 K) (PrimeDVR v)) m =
-    IsLocalRing.maximalIdeal (PrimeDVR v) ^ idealExponents m v := by
-  let e := idealExponents m
-  calc
-    _ = Ideal.map (algebraMap (𝓞 K) (PrimeDVR v)) (idealFromExponents e) := by
-      rw [idealFromExponents_exponents hm]
-    _ = ∏ w ∈ e.support, Ideal.map (algebraMap (𝓞 K) (PrimeDVR v)) (w.asIdeal ^ e w) :=
-      map_idealFromExponents e
-    _ = _ := by
-      rw [Finset.prod_eq_single v]
-      · rw [Ideal.map_pow, IsLocalization.AtPrime.map_eq_maximalIdeal v.asIdeal]
-      · intro w _ hw
-        rw [Ideal.map_pow, primeDVR_map_ne v w hw, ← Ideal.one_eq_top, one_pow]
-      · intro hv
-        simp [Finsupp.notMem_support_iff.mp hv, Ideal.one_eq_top, Ideal.map_top]
-
-omit [NumberField K] in
-theorem primeDVR_algebraMap_injective (v : FinPlace K) :
-    Function.Injective (algebraMap (𝓞 K) (PrimeDVR v)) :=
-  IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors
-
-theorem primeDVR_det_multiplicity (v : FinPlace K) {c : 𝓞 K} (hc : c ≠ 0) :
-    multiplicity (IsLocalRing.maximalIdeal (PrimeDVR v))
-      (Ideal.span {algebraMap (𝓞 K) (PrimeDVR v) c}) =
-      multiplicity v.asIdeal (Ideal.span {c}) := by
-  let P := IsLocalRing.maximalIdeal (PrimeDVR v)
-  have hne : P ≠ ⊥ := by
-    obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible (PrimeDVR v)
-    change IsLocalRing.maximalIdeal (PrimeDVR v) ≠ ⊥
-    rw [hπ.maximalIdeal_eq]
-    exact Ideal.span_singleton_eq_bot.not.mpr hπ.ne_zero
-  have hp : Irreducible P := (Ideal.prime_of_isPrime hne ((IsLocalRing.maximalIdeal.isMaximal _).isPrime)).irreducible
-  have h := primeDVR_map_ideal (Ideal.span_singleton_eq_bot.not.mpr hc) v
-  rw [Ideal.map_span, Set.image_singleton, idealExponents_apply (Ideal.span_singleton_eq_bot.not.mpr hc)] at h
-  rw [h, multiplicity_eq_count_normalizedFactors hp (pow_ne_zero _ hne),
-    normalizedFactors_of_irreducible_pow hp, normalize_eq, Multiset.count_replicate_self]
 
 /-- The actual Dirichlet term of each averaged prime-power series. -/
 def primeSeriesTerm (n : ℕ) (c : 𝓞 K) (z : ℂ) (v : FinPlace K) (k : ℕ) : ℂ :=
@@ -77,7 +35,7 @@ theorem primeSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     {z : ℂ} (hz : 0 < z.re) (v : FinPlace K) :
     HasSum (primeSeriesTerm n c z v) (primeFactorValue n c z v) := by
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-    by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
+    by simpa only [map_zero] using (IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors).ne hc
   have h := all_rank_local_averaged_monogenic_ideal_zeta_holds (PrimeDVR v) hn hc'
     (primeRep v) (primeRep_mk v) z hz
   change HasSum (fun k => averagedPrimeCoeff n c v k * (v.asIdeal.absNorm : ℂ) ^ (-(k : ℂ) * z)) _
@@ -87,7 +45,7 @@ theorem primeSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
 theorem primeSeries_zero {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     (z : ℂ) (v : FinPlace K) : primeSeriesTerm n c z v 0 = 1 := by
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-    by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
+    by simpa only [map_zero] using (IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors).ne hc
   unfold primeSeriesTerm averagedPrimeCoeff
   rw [averagedLocalReducedIdealCoeff_zero hn hc' _ (primeRep_mk v)]
   simp
@@ -96,7 +54,7 @@ theorem norm_primeSeriesTerm (n : ℕ) (c : 𝓞 K) (z : ℂ) (v : FinPlace K) (
     ‖primeSeriesTerm n c z v k‖ =
       ‖averagedPrimeCoeff n c v k‖ * ((v.asIdeal.absNorm : ℝ) ^ (-z.re)) ^ k := by
   rw [primeSeriesTerm, norm_mul, Complex.norm_natCast_cpow_of_pos
-    (zero_lt_one.trans (absNorm_prime_gt_one v)), ← Real.rpow_mul_natCast (by positivity)]
+    (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)), ← Real.rpow_mul_natCast (by positivity)]
   simp only [Complex.neg_re, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
     Complex.neg_im, neg_zero, zero_mul, sub_zero]
   congr 2
@@ -135,12 +93,12 @@ theorem primeSeries_tail_summable {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c 
     let r := q ^ (-σ)
     have hq : 2 ≤ q := by
       change (2 : ℝ) ≤ (v.asIdeal.absNorm : ℝ)
-      exact_mod_cast (show 2 ≤ v.asIdeal.absNorm from absNorm_prime_gt_one v)
+      exact_mod_cast (show 2 ≤ v.asIdeal.absNorm from NumberField.HeightOneSpectrum.one_lt_absNorm v)
     have hq0 : 0 < q := by linarith
     have hr : 0 ≤ r := Real.rpow_nonneg hq0.le _
     have hrρ : r ≤ ρ := Real.rpow_le_rpow_of_nonpos (by norm_num) hq (neg_nonpos.mpr hσ.le)
     have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-      by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
+      by simpa only [map_zero] using (IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors).ne hc
     have hval : multiplicity (IsLocalRing.maximalIdeal (PrimeDVR v))
         (Ideal.span {algebraMap (𝓞 K) (PrimeDVR v) c}) = 0 := by
       rw [primeDVR_det_multiplicity v hc,

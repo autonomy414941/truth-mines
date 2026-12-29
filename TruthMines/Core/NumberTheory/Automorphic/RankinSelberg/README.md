@@ -1,6 +1,6 @@
 # Unramified Rankin–Selberg coefficient positivity
 
-**Foundation track:** [gln-automorphic, stage 2](../../../FOUNDATIONS.md).
+**Foundation track:** [Core/README.md](../../../README.md) (formerly `gln-automorphic`, stage 2).
 This is classical infrastructure, not a new result on an open problem.
 
 For finite local multisets of complex Satake eigenvalues, the `localMatrix`

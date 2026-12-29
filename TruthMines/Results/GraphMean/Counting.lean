@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.GraphMean.Taylor
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # A collision of quantized Taylor coefficients

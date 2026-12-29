@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Data.Nat.Prime.Defs
-public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 
 /-!
 # Statements for Small Prime Divisors for Consecutive Reduced Degrees of Plane Keller Pairs
@@ -16,9 +16,11 @@ Defines the headline claim:
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.Results.JacobianConsecutive
 
-open MvPolynomial TruthMines.JacobianConjecture
+open MvPolynomial
 
 /-- In the consecutive case with the smaller multiplier larger than the gap,
 that multiplier must have a prime divisor at most half the gap. -/

@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.Sandglass.Tangent
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Selecting the strength of the negative correlation
@@ -17,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.Sandglass.Antithetic
 
-open Finset Filter Real
+open Real
 open scoped Classical
 
 def variance (x : ℝ) := x*(1-x)

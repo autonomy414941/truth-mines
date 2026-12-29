@@ -22,10 +22,10 @@ For an `N`-qubit system register and `A ∈ ℕ` discarded ancilla qubits traced
 
 ## Proof Architecture
 
-1. **Multi-Qubit Pauli Algebra, Symplectic Form Over `𝔽₂`, and `GL(M, 𝔽₂)` Permutation Cliffords (`PauliCliffordBasics.lean`)**:
+1. **Multi-Qubit Pauli Algebra, Symplectic Form Over `𝔽₂`, and `GL(M, 𝔽₂)` Permutation Cliffords ([shared Core](../../Core/InformationTheory/Quantum/Stabilizer/README.md), `AncillaTraceAlgebra.lean`)**:
    - Develops `pauliString`, its `𝔽₂²` symplectic pairing `sympForm`, `4^M`-term Pauli-basis Parseval completeness (`sum_norm_sq_trace_mul_pauliString`, `eq_of_trace_mul_pauliString_eq`), ancilla partial-trace duality `Tr(Tr_A(M) P) = Tr(M (P ⊗ I_A))` (`trace_partialTraceAncillaMat_mul_pauliString`), Clifford invariance of `sympForm` (`clifford_conj_sympForm`), and `GL(M, 𝔽₂)` basis-change Cliffords (`linearPermUnitary`, `isCliffordUnitary_linearPermUnitary`).
-2. **Symplectic Darboux Frame Normalization Over `𝔽₂` (`SymplecticStabilizerSlices.lean`)**:
-   - Proves `zmod2_card_eq_two_pow_finrank`, `isotropic_frame_to_clifford` (mapping any `u` pairwise-commuting, `𝔽₂`-linearly independent signed `u`-qubit Pauli strings to `+Z_0, …, +Z_{u-1}` via `Clif(u)`), and `darboux_pairs_to_clifford` (mapping any `m₀ ≤ u` symplectic Darboux pairs on `u` qubits to `(+Z_a, +X_a)_{a < m₀}` via `Clif(u)`).
+2. **Symplectic Darboux Frame Normalization Over `𝔽₂` ([Core Darboux](../../Core/InformationTheory/Quantum/Stabilizer/Darboux.lean))**:
+   - Reuses the finite-field dimension and cardinality API and proves `isotropic_frame_to_clifford` (mapping any `u` pairwise-commuting, `𝔽₂`-linearly independent signed `u`-qubit Pauli strings to `+Z_0, …, +Z_{u-1}` via `Clif(u)`), and `darboux_pairs_to_clifford` (mapping any `m₀ ≤ u` symplectic Darboux pairs on `u` qubits to `(+Z_a, +X_a)_{a < m₀}` via `Clif(u)`).
 3. **Isotropic `X`-Projection Rank Bound, Stabilizer Computational-Basis Slices, and Exact Convex Saturation (`ConvexAncillaSaturation.lean`)**:
    - **`stabilizerVec_slice`**: Proves that every nonzero computational-basis slice `x₁ ↦ S₀(splitBasis u r (x₁, x₂))` of an `(u + r)`-qubit stabilizer vector normalizes (up to a global phase `e^{i γ}`) to a `u`-qubit stabilizer vector by extracting the subgroup of `2^{u+r}` stabilizers diagonal on the last `r` wires and applying Rank–Nullity + `isotropic_frame_to_clifford`.
    - **`observable_xspan_rank_and_align`**: Given `m₀` system Darboux pairs `(C₁†(Z_a ⊗ I_A)C₁, C₁†(X_a ⊗ I_A)C₁)` on `m₀ + A` qubits, shows that the kernel `K` of the `X`-projection map `𝔽₂^{2 m₀} → 𝔽₂^{m₀ + A}` is a symplectically isotropic subspace of `(𝔽₂^{2 m₀}, ω)` (`dim K ≥ 2 m₀ - u`), while symplectic non-degeneracy of `(𝔽₂^{2 m₀}, ω)` forces `dim K ≤ m₀`. Hence `u = dim U_X` satisfies `m₀ ≤ u ≤ 2 m₀`, i.e., `u = m₀ + A₀` with `A₀ ≤ m₀` and `u ≤ m₀ + A`, and aligns `U_X` onto the first `u` wires via `GL(m₀ + A, 𝔽₂)`.
@@ -38,9 +38,10 @@ For an `N`-qubit system register and `A ∈ ℕ` discarded ancilla qubits traced
 
 ## Modules
 
-- `Statement.lean`: multi-qubit registers, `partialTraceAncillaMat`, `pauliString`, `IsCliffordUnitary`, `OneSandwichDiagStates`, `SingleQubitMagicInjectedStates`, `psi2Vec`, `cczPlusVec`, and `Claim` specifications.
-- `PauliCliffordBasics.lean`: Pauli multiplication/symplectic algebra, Parseval completeness, ancilla partial-trace duality, Clifford closure, and `GL(M, 𝔽₂)` permutation Cliffords.
-- `SymplecticStabilizerSlices.lean`: `𝔽₂`-dimension counting and constructive symplectic frame normalizers `isotropic_frame_to_clifford` and `darboux_pairs_to_clifford`.
+- `Statement.lean`: imports the shared multi-qubit register and Clifford vocabulary; defines `partialTraceAncillaMat`, `OneSandwichDiagStates`, `SingleQubitMagicInjectedStates`, `psi2Vec`, `cczPlusVec`, and `Claim` specifications.
+- [Shared Core stabilizer theory](../../Core/InformationTheory/Quantum/Stabilizer/README.md): Pauli multiplication/symplectic algebra, Parseval completeness, Clifford closure, and `GL(M, 𝔽₂)` permutation Cliffords.
+- `AncillaTraceAlgebra.lean`: projector identities and ancilla partial-trace duality.
+- [Core Darboux](../../Core/InformationTheory/Quantum/Stabilizer/Darboux.lean): constructive symplectic frame normalizers `isotropic_frame_to_clifford` and `darboux_pairs_to_clifford`.
 - `ConvexAncillaSaturation.lean`: `stabilizerVec_slice`, `observable_xspan_rank_and_align`, `oneSandwichDiag_convex_saturation`, and `hermitian_extremal_saturation`.
 - `SingleQubitSharpThresholds.lean`: sharp `A = 0` (`(2 + √3) / 4`) and `A ∈ ℕ` (`(8 + 5√2) / 16`, attained at `A = 1`) thresholds on `|ψ₂⟩ = (T H T)|+⟩` and `prove_subspaceAncillaSaturationAndSharpThreshold`.
 - `ReverseMagicCczSeparation.lean`: `3 + A`-wire quartic Pauli parity bound on `CCZ|+++⟩` and `prove_unboundedAncillaMagicInjectionAndTwoWaySeparation`.

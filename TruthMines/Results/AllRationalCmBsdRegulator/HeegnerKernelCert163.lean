@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
 public import TruthMines.Results.AllRationalCmBsdRegulator.HeegnerKernelCertificates
 public import TruthMines.Results.AllRationalCmBsdRegulator.HeegnerKernelCert67
 
@@ -21,7 +22,6 @@ noncomputable section
 
 open Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.EllipticArithmetic
-open TruthMines.Results.MultiplicativeBsdRegulator
 
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 

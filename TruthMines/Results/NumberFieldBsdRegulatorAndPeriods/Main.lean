@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.AdelicGl2AndMultiEmbeddingHeisenberg
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 public import TruthMines.Results.MultiplicativeBsdRegulator.NeronTateRegulatorTranscendence
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.RingTheory.AdjoinRoot
@@ -55,6 +56,8 @@ open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods (realPeriod realPeriod_variableChange)
 open scoped Matrix BigOperators Polynomial
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic (shortDen not_isOfFinAddOrder_of_two_dvd_shortDen)
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 

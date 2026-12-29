@@ -1,8 +1,11 @@
 module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.RaychaudhuriControl
-public import TruthMines.Results.SubextremalKerrHorizonGluing.Volterra
-public import TruthMines.Results.SubextremalKerrHorizonGluing.TransportPaths
+public import TruthMines.Results.SubextremalKerrHorizonGluing.CompactPaths
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.Normed.Ring.Units
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!

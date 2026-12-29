@@ -192,7 +192,9 @@ adapted to Lean 4.35.0 as follows:
   `TruthMines.Core.NumberTheory.Arith` place and adelic modules) with per-file
   SPDX headers.
 * `Schanuel/ExteriorCost/Sphere.lean` imports the analytic uniqueness API
-  explicitly.
+  explicitly. Its existing signed weighted compact-kernel derivative
+  has been moved to `MeasureTheory/CompactKernelDerivative.lean`; the extracted
+  source retains the same Apache-2.0 license and attribution.
 * `TensorRate/Entropy.lean` comes from
   `OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/` and uses the
   parallel `Transcendence.TensorRate` implementation so only one copy of the

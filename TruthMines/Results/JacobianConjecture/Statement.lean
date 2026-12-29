@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Coeff
@@ -25,36 +26,12 @@ headline claims:
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConjecture
 
 open MvPolynomial
 
-section MonomialsAndBracket
-
-variable {R : Type*} [CommRing R]
-
-/-- Bivariate exponent `(i, j) : Fin 2 →₀ ℕ` representing `x^i y^j`. -/
-noncomputable def xyExp (i j : ℕ) : Fin 2 →₀ ℕ :=
-  Finsupp.equivFunOnFinite.symm ![i, j]
-
-/-- Coefficient of `x^i y^j` in `P : MvPolynomial (Fin 2) R`. -/
-noncomputable def coeffXY (P : MvPolynomial (Fin 2) R) (i j : ℕ) : R :=
-  P.coeff (xyExp i j)
-
-/-- The planar Jacobian bracket `[P, Q] = P_x Q_y - P_y Q_x`. -/
-noncomputable def jacobianBracket (P Q : MvPolynomial (Fin 2) R) : MvPolynomial (Fin 2) R :=
-  pderiv (0 : Fin 2) P * pderiv (1 : Fin 2) Q - pderiv (1 : Fin 2) P * pderiv (0 : Fin 2) Q
-
-/-- A pair `(P, Q)` of bivariate polynomials is a planar Keller pair if its Jacobian determinant is
-an invertible constant. -/
-def IsPlanarKellerPair (P Q : MvPolynomial (Fin 2) R) : Prop :=
-  ∃ κ : Rˣ, jacobianBracket P Q = C (κ : R)
-
-/-- Support containment of a bivariate polynomial inside a lattice region `S : ℕ → ℕ → Prop`. -/
-def SupportedIn (S : ℕ → ℕ → Prop) (P : MvPolynomial (Fin 2) R) : Prop :=
-  ∀ d ∈ P.support, S (d 0) (d 1)
-
-end MonomialsAndBracket
 
 /-- Lattice points of `conv{(0, 0), (1, 0), (8, 14), (8, 16), (0, 8)}` (Case 1 polygon `N(P)`,
 61 lattice points). -/

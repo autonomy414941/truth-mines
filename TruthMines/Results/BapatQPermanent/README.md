@@ -1,6 +1,6 @@
 # Real $q$-permanent monotonicity
 
-[An order-272 integer matrix](../../../experiments/bapat-q-permanent-conjecture/README.md)
+An order-272 integer matrix (from the removed `experiments/bapat-q-permanent-conjecture` directory)
 has decreasing $q$-permanent on $[24999999/25000000,1]$.
 This directory proves the implication from the three explicit numerical
 conditions in `certificate` to the full conclusion for the matrix.

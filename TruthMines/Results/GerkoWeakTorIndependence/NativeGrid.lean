@@ -9,6 +9,8 @@ public import Mathlib.Algebra.Homology.ComplexShapeSigns
 
 namespace TruthMines.Results.GerkoWeakTorIndependence
 
+open TruthMines.Core.RingTheory.PeriodicResolution
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex
 open scoped TensorProduct BigOperators
@@ -169,41 +171,17 @@ theorem sign_smul_eq {M N : ModuleCat R} (e : ℤˣ) (f : M ⟶ N) :
 theorem tensor_mul_left (r : R) :
     ((curriedTensor (ModuleCat R)).map (mulActionHom unitR r)).app unitR ≫ Lr.hom =
       Lr.hom ≫ mulActionHom unitR r := by
-  ext1
-  apply TensorProduct.ext'
-  intro a b
-  change Lr.hom ((r*(show R from a)) ⊗ₜ[R] b) = r * Lr.hom (a ⊗ₜ[R] b)
-  calc
-    _ = (r*(show R from a)) * b := ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
-    _ = r * (a*b) := mul_assoc _ _ _
-    _ = _ := congrArg (fun z : R => r*z)
-      (ModuleCat.MonoidalCategory.leftUnitor_hom_apply (show R from a) b).symm
+  exact scalar_whiskerRight_comp r Lr.hom
 
 theorem tensor_mul_right (r : R) :
     ((curriedTensor (ModuleCat R)).obj unitR).map (mulActionHom unitR r) ≫ Lr.hom =
       Lr.hom ≫ mulActionHom unitR r := by
-  ext1
-  apply TensorProduct.ext'
-  intro a b
-  change Lr.hom (a ⊗ₜ[R] (r*(show R from b))) = r * Lr.hom (a ⊗ₜ[R] b)
-  calc
-    _ = a*(r*b) := ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
-    _ = r*(a*b) := mul_left_comm _ _ _
-    _ = _ := congrArg (fun z : R => r*z)
-      (ModuleCat.MonoidalCategory.leftUnitor_hom_apply (show R from a) b).symm
+  exact scalar_whiskerLeft_comp r Lr.hom
 
 theorem tensor_right_act (r : R) :
     TC.map (mulActionHom unitR r) ≫ Lc.hom =
       Lc.hom ≫ mulActionHom C r := by
-  ext1
-  apply TensorProduct.ext'
-  intro a b
-  change Lc.hom ((r*(show R from a)) ⊗ₜ[R] b) = r • Lc.hom (a ⊗ₜ[R] b)
-  calc
-    _ = (r*(show R from a)) • b := ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
-    _ = r • ((show R from a) • b) := mul_smul _ _ _
-    _ = _ := congrArg (fun z : C => r • z)
-      (ModuleCat.MonoidalCategory.leftUnitor_hom_apply (show R from a) b).symm
+  exact scalar_whiskerRight_comp r Lc.hom
 
 /-- The differential in each coordinate of the native tensor totalization.
 The sign reduction here uses the actual characteristic two of R. -/

@@ -26,7 +26,7 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 - **Spijker (1991)** proved $C(d) \le e d$ across all norms on $d$-dimensional spaces via his
   rational-curve arc-length theorem (`2e ≈ 5.436564` at $d = 2$), leaving the exact finite-$d$
   constants $C(d)$ open for $d \ge 2$.
-- **`TruthMines.QuadraticKreissPowerBounds`** determined the two-dimensional **Euclidean** ($\ell_2$)
+- **`TruthMines.Results.QuadraticKreissPowerBounds`** determined the two-dimensional **Euclidean** ($\ell_2$)
   multiplier $C_2(2) = 4$ using Hilbert-space unitary Schur triangularization and Möbius–Schwarz
   contractivity, and established the arbitrary-norm bounds $4 \le C(2) \le \frac{128599}{25920} \approx 4.96138$.
 

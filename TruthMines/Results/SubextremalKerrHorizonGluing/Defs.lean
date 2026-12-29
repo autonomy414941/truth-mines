@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SubextremalKerrHorizonGluing.Statement
 
-public import TruthMines.BlackHoleUniqueness.PolarCharts4
+public import TruthMines.Results.BlackHoleUniqueness.PolarCharts4
 
 /-!
 # Kerr coordinate identities

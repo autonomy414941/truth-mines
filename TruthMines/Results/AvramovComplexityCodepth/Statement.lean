@@ -2,7 +2,8 @@ module
 
 public import Mathlib.RingTheory.Depth.Basic
 public import Mathlib.RingTheory.Ideal.Cotangent
-public import TruthMines.Results.LocalBettiGrowth.Statement
+public import TruthMines.Core.RingTheory.LocalHomological.Betti
+public import Mathlib.Basic.Real.Basic
 
 @[expose] public section
 
@@ -11,7 +12,7 @@ universe u
 namespace TruthMines.Results.AvramovComplexityCodepth
 
 open IsLocalRing
-open TruthMines.Results.LocalBettiGrowth
+open TruthMines.Core.RingTheory.LocalHomological
 
 /-- The standard polynomial complexity bound for a sequence of Betti numbers.
 Complexity zero means finite projective dimension for a finite local module;
@@ -24,7 +25,7 @@ def complexityLE (b : ℕ → ℕ) : ℕ → Prop
 /-- Avramov, Infinite Free Resolutions (1998), Problem 4.3.4, p. 41:
 finite complexity implies complexity at most embedding dimension minus depth.
 The Betti numbers are defined by the actual residue-field Tor functor in
-LocalBettiGrowth. The witness for the ordinary natural-valued depth avoids
+TruthMines.Core.RingTheory.LocalHomological. The witness for the ordinary natural-valued depth avoids
 any convention for the difference with infinite depth. -/
 def Claim.complexity_le_codepth : Prop :=
   ∀ (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]

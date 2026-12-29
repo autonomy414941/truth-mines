@@ -376,17 +376,12 @@ jobs:
           import json, os, pathlib, shutil, subprocess
 
           plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
-          cache_mods, needs_six_vs_seven = plan["cache_imports"], plan["needs_six_vs_seven"]
+          cache_mods = plan["cache_imports"]
           lakefile_text = "".join(p.read_text(encoding="utf-8", errors="replace").lower() for p in (pathlib.Path("lakefile.toml"), pathlib.Path("lakefile.lean")) if p.is_file())
-          if "mathlib" in lakefile_text and (needs_six_vs_seven or cache_mods):
-              cmd = ["lake", "exe", "cache", "get"] if needs_six_vs_seven else ["lake", "exe", "cache", "get", *cache_mods]
-              subprocess.run(cmd, check=True)
+          if "mathlib" in lakefile_text and cache_mods:
+              subprocess.run(["lake", "exe", "cache", "get", *cache_mods], check=True)
               shutil.rmtree(pathlib.Path.home() / ".cache" / "mathlib", ignore_errors=True)
               subprocess.run(["df", "-h", "/"], check=False)
-
-          if needs_six_vs_seven and "six-vs-seven" in lakefile_text:
-              for idx in range(4):
-                  subprocess.run(["lake", "build", f"SixVsSeven.Check{idx}"], check=True)
           PY
 
       - &cache_key
@@ -699,6 +694,8 @@ jobs:
         shard: ${{ fromJson(needs.static-checks.outputs.lean_shards) }}
     permissions:
       contents: read
+    env:
+      CLAIM_AUDIT_PART_NAME: part-shard-${{ matrix.shard }}.json
     steps:
       - *checkout
       - *resolve_commit
@@ -833,7 +830,71 @@ jobs:
           print(f"Verified {theorems} theorem(s) across {len(results)} file(s): {len(plan['changed'])} changed, {len(plan['downstream'])} downstream ({', '.join(f'{k}={v}' for k, v in sorted(modes.items()))}).")
           if non_compiled:
               sys.exit(f"ERROR: expected TruthMines files to verify in lake-compiled mode, got: {non_compiled}")
+
+          part_name = os.environ.get("CLAIM_AUDIT_PART_NAME", "").strip()
+          if part_name:
+              changed_set = set(plan["changed"])
+              changed_results_pkgs = {
+                  pathlib.PurePosixPath(f).parts[2]
+                  for f in plan["changed"]
+                  if len(pathlib.PurePosixPath(f).parts) >= 4
+                  and pathlib.PurePosixPath(f).parts[0] == "TruthMines"
+                  and pathlib.PurePosixPath(f).parts[1] == "Results"
+              }
+              kept_results = []
+              ds_files, ds_theorems, ds_failed, ds_failed_files = 0, 0, 0, []
+              for item in results:
+                  p = pathlib.Path(item["file"])
+                  rel = (p.resolve().relative_to(resolved_cwd) if p.resolve().is_relative_to(resolved_cwd) else p).as_posix()
+                  parts = pathlib.PurePosixPath(rel).parts
+                  is_changed_pkg_spec = (
+                      len(parts) == 4
+                      and parts[0] == "TruthMines"
+                      and parts[1] == "Results"
+                      and parts[2] in changed_results_pkgs
+                      and parts[3] in ("Statement.lean", "Solution.lean")
+                  )
+                  if rel in changed_set or is_changed_pkg_spec:
+                      compact = dict(item)
+                      compact["file"] = rel
+                      compact.pop("stdout", None)
+                      kept_results.append(compact)
+                  else:
+                      ds_files += 1
+                      ds_theorems += len(item.get("theorems") or [])
+                      if not item.get("passed"):
+                          ds_failed += 1
+                          ds_failed_files.append(rel)
+              part_path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "claim-audit" / part_name
+              part_path.parent.mkdir(parents=True, exist_ok=True)
+              part_path.write_text(
+                  json.dumps(
+                      {
+                          "smoke_only": bool(plan.get("smoke_only", False)),
+                          "changed": plan["changed"],
+                          "downstream": plan["downstream"],
+                          "results": kept_results,
+                          "downstream_summary": {
+                              "files": ds_files,
+                              "theorems": ds_theorems,
+                              "failed": ds_failed,
+                              "failed_files": ds_failed_files,
+                          },
+                      }
+                  ),
+                  encoding="utf-8",
+              )
           PY
+
+      - name: Upload claim audit fragment
+        if: steps.select.outputs.has_targets == 'true' && steps.select.outputs.run_verify == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: claim-audit-part-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/claim-audit/part-shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
 
       - name: Run real-Lean verifier unit tests
         if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true' && matrix.shard == 0
@@ -856,6 +917,8 @@ jobs:
     timeout-minutes: 360
     permissions:
       contents: read
+    env:
+      CLAIM_AUDIT_PART_NAME: part-join.json
     steps:
       - *checkout
       - *resolve_commit
@@ -896,6 +959,16 @@ jobs:
 
       - *build
       - *verify
+
+      - name: Upload claim audit fragment
+        if: steps.select.outputs.has_targets == 'true' && steps.select.outputs.run_verify == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: claim-audit-part-join
+          path: ${{ runner.temp }}/claim-audit/part-join.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
 
   heavy-certificates:
     name: Verify heavy certificate families
@@ -987,7 +1060,8 @@ jobs:
     if: always() && !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      contents: read
     steps:
       - name: Verify required CI results
         env:
@@ -1072,6 +1146,40 @@ jobs:
             exit 1
           fi
           echo "CI Gate passed."
+
+      - name: Checkout claim audit formatter
+        if: success() && needs.static-checks.outputs.run_lean == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          sparse-checkout: tools/verify_lean.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Download claim audit fragments
+        if: success() && needs.static-checks.outputs.run_lean == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: claim-audit-part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/claim-audit-parts
+
+      - name: Render claim audit view
+        id: claim-audit
+        if: success() && needs.static-checks.outputs.run_lean == 'true'
+        run: |
+          set -euo pipefail
+          python3 -E -B tools/verify_lean.py             --format-claim-audit "${RUNNER_TEMP}/claim-audit-parts"             --claim-audit-md "${RUNNER_TEMP}/claim-audit-view/CLAIM_AUDIT.md"             --claim-audit-json "${RUNNER_TEMP}/claim-audit-view/claim-audit.json"             --github-step-summary             --github-output "$GITHUB_OUTPUT"
+
+      - name: Upload claim audit view
+        if: success() && needs.static-checks.outputs.run_lean == 'true' && steps.claim-audit.outputs.has_claim_audit == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: claim-audit-view
+          path: ${{ runner.temp }}/claim-audit-view
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
 
   warm-lean:
     name: Warm shared Lean dependencies

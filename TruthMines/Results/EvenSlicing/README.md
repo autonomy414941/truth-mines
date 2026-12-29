@@ -23,7 +23,7 @@ bounded support. The proof makes no attempt to minimize $C$.
   dimensions, the discarded subspace and the measures. The statement takes
   any $m$-plane $V$, applies a Haar rotation $g$, and projects onto $V^\perp$.
   Rotating back is an isometry, so these coordinates give the usual average.
-* `full μ ν p` and `sliced μ ν V` in [Transport.lean](Transport.lean)
+* `full μ ν p` and `sliced μ ν V` in the shared [Core sliced transport interface](../../Core/Analysis/TransportDual/Sliced.lean)
   use the continuous Kantorovich dual. For displacement cost $c$, the test is
   any pair of continuous functions $a,b$ with
   $a(x)+b(y)\le c(|x-y|)$. The payoff is the sum of their expectations.

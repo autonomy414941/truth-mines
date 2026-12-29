@@ -1,8 +1,10 @@
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Density
 public import TruthMines.Core.Automata.MergeGraph
 public import TruthMines.Results.TripleRendezvous.Agreement
-public import TruthMines.Results.TripleRendezvous.Packing
+public import TruthMines.Core.Combinatorics.FiniteRelationPacking
+public import TruthMines.Core.Automata.ReachablePairs.Basic
 
 /-!
 # Lifting agreement from short images to arbitrary words
@@ -22,92 +24,26 @@ relation records choices within pairs of states.
 
 @[expose] public section
 
-open TruthMines.Core.Automata
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs TruthMines.Core.Combinatorics.FiniteRelationPacking
 open Finset
 open scoped Classical
 
+
 namespace TruthMines.Results.TripleRendezvous
 
-variable {Q α I : Type*} [Fintype Q] [DecidableEq Q]
-
-lemma exists_representatives (P : I → Prop) (B : I → I → Prop) {K : ℕ}
-    (hrefl : ∀ i, P i → B i i)
-    (hsymm : ∀ i j, P i → P j → B i j → B j i)
-    (hbound : ∀ S : Finset I, (∀ i ∈ S, P i) →
-      (∀ i ∈ S, ∀ j ∈ S, i ≠ j → ¬ B i j) → S.card ≤ K) :
-    ∃ S : Finset I, S.card ≤ K ∧ (∀ i ∈ S, P i) ∧ ∀ i, P i → ∃ j ∈ S, B i j := by
-  by_contra hn
-  have grow (k : ℕ) : ∃ S : Finset I, S.card = k ∧ (∀ i ∈ S, P i) ∧
-      ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ¬ B i j := by
-    induction k with
-    | zero => exact ⟨∅, by simp⟩
-    | succ k ih =>
-      obtain ⟨S, hsize, hs, hsep⟩ := ih
-      have hbad : ¬ ∀ i, P i → ∃ j ∈ S, B i j :=
-        fun h => hn ⟨S, hbound S hs hsep, hs, h⟩
-      push Not at hbad
-      obtain ⟨i, hi, hnone⟩ := hbad
-      have hiS : i ∉ S := fun h => hnone i h (hrefl i hi)
-      refine ⟨insert i S, by rw [card_insert_of_notMem hiS, hsize], ?_, ?_⟩
-      · intro j hj
-        rcases mem_insert.mp hj with rfl | hj
-        · exact hi
-        · exact hs _ hj
-      · intro j hj l hl hjl
-        rcases mem_insert.mp hj with rfl | hjS <;> rcases mem_insert.mp hl with rfl | hlS
-        · exact False.elim (hjl rfl)
-        · exact hnone _ hlS
-        · exact fun h => hnone _ hjS (hsymm _ _ (hs _ hjS) hi h)
-        · exact hsep _ hjS _ hlS hjl
-  obtain ⟨S, hc, hp, hs⟩ := grow (K+1)
-  have := hbound S hp hs
-  omega
-
-omit [DecidableEq Q] in
-/-- Once a set becomes nonempty it has more than `q` points, so only
-the last `n-q` increases (including activation) need to be counted. -/
-lemma simultaneous_step_above {q : ℕ} (J : Finset I) (U : ℕ → I → Finset Q)
-    (hmono : ∀ i j, U i j ⊆ U (i + 1) j)
-    (hlarge : ∀ i j, j ∈ J → (U i j).Nonempty → q < #(U i j))
-    {P : ℕ} (hP : J.card * (Fintype.card Q - q) < P) :
-    ∃ i < P, ∀ j ∈ J, U (i+1) j = U i j := by
-  let f := fun i => ∑ j ∈ J, (#(U i j) - q)
-  have hinc (i : ℕ) (j : I) : #(U i j) - q ≤ #(U (i+1) j) - q :=
-    Nat.sub_le_sub_right (card_le_card (hmono i j)) _
-  have hle (i : ℕ) : f i ≤ f (i+1) := sum_le_sum fun j _ => hinc i j
-  have hcap (i : ℕ) : f i ≤ J.card * (Fintype.card Q - q) := by
-    simpa [f] using (sum_le_sum fun j (_ : j ∈ J) =>
-      Nat.sub_le_sub_right (card_le_univ (U i j)) q)
-  obtain ⟨i, hi, hd⟩ := exists_calm_step hle hcap (by omega : 1 ≤ P) 0 1
-  simp only [zero_add, mul_one, Nat.div_eq_of_lt hP] at hd
-  have heq : f i = f (i+1) := by have := hle i; omega
-  have hcard := (sum_eq_sum_iff_of_le (s := J) (fun j _ => hinc i j)).mp heq
-  refine ⟨i, hi, fun j hj => (eq_of_subset_of_card_le (hmono i j) ?_).symm⟩
-  have := hcard j hj
-  by_contra! h
-  have := hlarge (i+1) j hj (card_pos.mp (by omega))
-  omega
-
-omit [DecidableEq Q] in
-lemma simultaneous_step (J : Finset I) (U : ℕ → I → Finset Q)
-    (hmono : ∀ i j, U i j ⊆ U (i + 1) j)
-    {P : ℕ} (hP : J.card * Fintype.card Q < P) :
-    ∃ i < P, ∀ j ∈ J, U (i+1) j = U i j := by
-  exact simultaneous_step_above (q := 0) J U hmono (fun _ _ _ h => card_pos.mpr h) hP
-
-variable (A : Automaton Q α)
+variable {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α)
 
 omit [Fintype Q] in
 private lemma cross_pullback (X Y : Finset Q) {t P : ℕ} {u : List α} (hu : u.length ≤ P) :
-    #(edges (A.AreMergedWithin t) (A.image X u) (A.image Y u)) ≤
-    #(edges (A.AreMergedWithin (t+P)) X Y) := by
+    #(Rel.interedges (A.AreMergedWithin t) (A.image X u) (A.image Y u)) ≤
+    #(Rel.interedges (A.AreMergedWithin (t+P)) X Y) := by
   let f := fun z : Q × Q => (A.eval z.1 u, A.eval z.2 u)
   refine le_trans (card_le_card ?_) (card_image_le (f := f))
   rintro ⟨x, y⟩ hxy
-  obtain ⟨hx, hy, hne, w, hw, he⟩ := mem_edges.mp hxy
+  obtain ⟨hx, hy, hne, w, hw, he⟩ := Rel.mk_mem_interedges_iff.mp hxy
   obtain ⟨a, ha, rfl⟩ := A.mem_image.mp hx
   obtain ⟨b, hb, rfl⟩ := A.mem_image.mp hy
-  exact mem_image.mpr ⟨(a,b), mem_edges.mpr ⟨ha, hb, fun h => hne (by rw [h]),
+  exact mem_image.mpr ⟨(a,b), Rel.mk_mem_interedges_iff.mpr ⟨ha, hb, fun h => hne (by rw [h]),
     u ++ w, by rw [List.length_append]; omega, by simpa using he⟩, rfl⟩
 
 /-- Two words have the same record if their images agree after each common

@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import TruthMines.Core.InformationTheory.Quantum.UhlmannFidelity
-public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.PauliCliffordBasics
+public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.AncillaTraceAlgebra
 
 /-!
 # Unbounded-Ancilla Single-Qubit Reverse-Magic Ceiling on `CCZ|+++⟩` and Two-Way Separation
@@ -1095,14 +1095,7 @@ private theorem sum_norm_sq_psi2Fin2 : ∑ a : Fin 2, ‖psi2Fin2 a‖ ^ 2 = 1 :
     exact hC
   have hH_unit : singleQubitH ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
-    have hH_sym : singleQubitHᴴ = singleQubitH := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [singleQubitH, Matrix.conjTranspose_apply]
-    rw [hH_sym]
-    set H₀ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; 1, -1]
-    change (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) * (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) = 1
-    rw [smul_mul_smul_comm, hc2]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      norm_num [H₀, Matrix.mul_apply, Fin.sum_univ_two]
+    exact singleQubitH_mul_conjTranspose
   have hT_unit : singleQubitT ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
     set α : ℂ := ((1 / Real.sqrt 2 : ℝ) : ℂ) * (1 + Complex.I)
@@ -1138,22 +1131,6 @@ theorem sum_norm_sq_psi2Vec : ∑ x : QubitBasis 1, ‖psi2Vec x‖ ^ 2 = 1 := b
     intro a; fin_cases a <;> rfl
   simp_rw [heq]
   exact sum_norm_sq_psi2Fin2
-
-private theorem partialTraceAncillaMat_zero (N : ℕ)
-    (M : Matrix (QubitBasis (N + 0)) (QubitBasis (N + 0)) ℂ) :
-    partialTraceAncillaMat N 0 M = M := by
-  ext x y
-  simp only [partialTraceAncillaMat, partialTraceRight, Matrix.of_apply, Matrix.submatrix_apply]
-  have huniq : (Finset.univ : Finset (QubitBasis 0)) = {allZeroBasis 0} := by
-    ext z
-    simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
-    funext j; exact Fin.elim0 j
-  rw [huniq, Finset.sum_singleton]
-  have hx : splitBasis N 0 (x, allZeroBasis 0) = x := by
-    funext i; simp [splitBasis]
-  have hy : splitBasis N 0 (y, allZeroBasis 0) = y := by
-    funext i; simp [splitBasis]
-  rw [hx, hy]
 
 private def castBasis {M₁ M₂ : ℕ} (h : M₁ = M₂) : QubitBasis M₁ ≃ QubitBasis M₂ where
   toFun x i := x (i.cast h.symm)

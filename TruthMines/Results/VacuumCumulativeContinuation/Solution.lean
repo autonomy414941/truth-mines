@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.VacuumCumulativeContinuation.Statement
 import TruthMines.Results.VacuumCumulativeContinuation.Bridge
 import TruthMines.Results.VacuumCumulativeContinuation.Continuation
-import TruthMines.VacuumShrinkingEndContinuation.ModelChecks
+import TruthMines.Results.VacuumShrinkingEndContinuation.ModelChecks
 import Mathlib.Tactic.Linarith
 
 /-! # Cumulative normal deformation at a shrinking end of a maximal vacuum spacetime -/

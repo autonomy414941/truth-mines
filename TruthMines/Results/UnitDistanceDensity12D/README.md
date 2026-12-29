@@ -1,4 +1,4 @@
-# Twelve-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.UnitDistanceDensity12D`)
+# Twelve-Dimensional Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.Results.UnitDistanceDensity12D`)
 
 Pure-kernel Lean 4 (`v4.35.0`, `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proof of a strict upper-bound improvement on the maximum centered-cube upper density $m_1(\mathbb{R}^{12})$ of Lebesgue-measurable unit-distance-avoiding subsets of $\mathbb{R}^{12}$, together with the corresponding measurable chromatic number lower bound $\chi_m(\mathbb{R}^{12}) \ge 2831$:
 
@@ -12,7 +12,7 @@ $$m_1(\mathbb{R}^{12}) \le \frac{1413}{4000000} = 0.00035325 < \frac{1}{2830} \a
 | Bachoc–Passuello–Thiery (2015, `arXiv:1401.6140`) | $0.00611112$ | $\ge 164$ | Spherical-average SDP + $K_3$ constraints |
 | James Davies (Oct 8, 2026, `arXiv:2610.12301`) | $0.00039758787$ | $\chi(\mathbb{R}^{12}) = \chi_m(\mathbb{R}^{12}) \ge 2516$ | Rational Cayley obstruction + LP |
 | Carson Crocker (Oct 18, 2026, Zenodo `10.5281/zenodo.23452776`) | $\frac{3547874293}{10^{13}} \approx 0.0003547874$ | $\ge 2819$ | Unformalized C/Arb ball-arithmetic LP (5 radial rungs + 4 symmetric midpoint cuts) |
-| **This formalization (`TruthMines.UnitDistanceDensity12D`)** | **$\frac{1413}{4000000} = 0.00035325$** | **$\ge 2831$** | **Five-rung Bessel scale-derivative ladder $(\Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 7 asymmetric dyadic hypermetric cuts across 21 rational radii, pure-kernel Lean 4 (`decide +kernel`)** |
+| **This formalization (`TruthMines.Results.UnitDistanceDensity12D`)** | **$\frac{1413}{4000000} = 0.00035325$** | **$\ge 2831$** | **Five-rung Bessel scale-derivative ladder $(\Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$ + 7 asymmetric dyadic hypermetric cuts across 21 rational radii, pure-kernel Lean 4 (`decide +kernel`)** |
 
 *(Lower bound reference: placing open balls of radius $1/2$ at the centers of the 1953 Coxeter–Todd lattice sphere packing $K_{12}$ of packing density $\Delta_{12}(K_{12}) = \pi^6 / 19440 \approx 0.0494549$ gives $m_1(\mathbb{R}^{12}) \ge 2^{-12}\Delta_{12}(K_{12}) = \frac{\pi^6}{79626240} \approx 0.000012074$.)*
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DegenerateErgoregionKillingExtension.Main
+public import TruthMines.Results.DegenerateErgoregionKillingExtension.Main
 
 /-!
 # Definitions for Smooth (`C^∞`, Non-Analytic) 4D Rotating Degenerate Vacuum Black Hole Uniqueness

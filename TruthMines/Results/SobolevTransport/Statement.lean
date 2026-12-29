@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.SlicingSharpness.Statement
 public import TruthMines.Results.FourierTransport.Statement
 public import TruthMines.Results.WeightedFourier.Statement
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.SobolevTransport
 
-open TruthMines.EvenSlicing TruthMines.SlicingSharpness TruthMines.FourierTransport
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness TruthMines.FourierTransport
 
 section EnergyDefs
 
@@ -55,7 +55,7 @@ end TruthMines.SobolevTransport
 
 namespace TruthMines.Results.SobolevTransport
 
-open MeasureTheory TruthMines.EvenSlicing TruthMines.SlicingSharpness
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.SlicingSharpness
 open TruthMines.FourierTransport TruthMines.SobolevTransport
 
 def Claim.upper : Prop :=

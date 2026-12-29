@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Function Real TruthMines.Sandglass
+open Finset Function Real
 open scoped Classical
 
 variable {I A B : Type} [Fintype I] [Fintype B] [Nonempty B]

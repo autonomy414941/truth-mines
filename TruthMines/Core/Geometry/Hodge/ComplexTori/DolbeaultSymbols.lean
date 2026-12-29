@@ -279,6 +279,33 @@ public theorem antiInterior_holomorphic_zero (a : Alt (k+1) E)
 end
 end TorusDolbeaultSymbols
 
+namespace TorusLefschetz
+
+open TorusHodge TorusDolbeaultSymbols
+
+noncomputable section
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- The unit alternating covector in degree zero. -/
+@[expose]
+public def unitCov : Alt 0 E := ContinuousAlternatingMap.constOfIsEmpty ℝ E (Fin 0) (1 : ℂ)
+
+public theorem leftWedge_unit (ξ : E →L[ℝ] ℂ) (v : Fin 1 → E) :
+    leftWedge ξ unitCov v = ξ (v 0) := by
+  rw [leftWedge_apply, Fin.sum_univ_one]
+  simp [unitCov]
+
+public theorem leftWedge_pair_unit (ξ η : E →L[ℝ] ℂ) (v : Fin 2 → E) :
+    leftWedge ξ (leftWedge η unitCov) v = ξ (v 0) * η (v 1) - ξ (v 1) * η (v 0) := by
+  rw [leftWedge_apply, Fin.sum_univ_two]
+  simp only [leftWedge_unit, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul,
+    neg_smul, sub_eq_add_neg]
+  rfl
+
+end
+end TorusLefschetz
+
 namespace TorusDolbeaultModes
 
 open TruthMines.Core.Geometry.Hodge TruthMines.Core.Geometry.Hodge.TorusHodge
@@ -657,7 +684,7 @@ public theorem modeKoszul (m : ι → ℤ) (a : Alt (k+1) E) :
   · simp [hm, etaMode_contractionVector L b m hm]
 
 omit [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
+public theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
     (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z) (a : Alt 0 E) (z : E) :
     antiInterior z (leftWedge ξ a) = ξ z • a := by
   have hc (u : E) : (leftWedge ξ a).curryLeft u = ξ u • a := by

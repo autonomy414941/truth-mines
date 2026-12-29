@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Model
+public import TruthMines.Results.AverageTrace.Unbiased
 
 /-!
 # A two-dimensional unbiased inverse
@@ -56,10 +57,7 @@ lemma recover_fixed (F : Probe) (h : 0 < (trace p (columns U I)).mass V) :
   cases V with
   | nil =>
     have he (m : ℕ) : undo p F m [] = F [] := by
-      have hh := inv_geometric p 1 (F []) (List.range m)
-      rw [show weighted 1 (fun _ : List ℕ => F []) = fun _ => F [] by
-        funext x; simp [weighted],inverse_one,one_pow,one_mul] at hh
-      exact hh
+      simpa [undo, columns] using inv_const p (F []) (List.range m)
     simp only [recover,inv_nil,he]
   | cons x v =>
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp (trace_mem h (List.mem_cons_self ..))
@@ -70,8 +68,7 @@ lemma unbiased_grid (p : Parameter) (F : Probe) (h : Square n U) :
   have hI (I : List ℕ) : cm (trace p (columns U I)) (recover p F) =
       invTest p (fun J => F (columns U J)) I := by
     rw [← undo_columns,← unbiased p (undo p F I.length)]
-    exact Complex.ext (econgr (P := trace p (columns U I)) fun _ h => congrArg Complex.re (recover_fixed F h))
-      (econgr (P := trace p (columns U I)) fun _ h => congrArg Complex.im (recover_fixed F h))
+    exact cm_congr _ _ _ (fun _ h => recover_fixed F h)
   change cm (trace p (List.range n)) (fun I => cm (trace p (columns U I)) (recover p F)) = _
   simp_rw [hI]
   rw [unbiased,columns_range h]

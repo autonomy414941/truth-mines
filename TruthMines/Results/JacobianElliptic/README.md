@@ -2,7 +2,7 @@
 
 Let $P, Q \in K[x, y]$ be a plane Keller pair over a field $K$ of characteristic
 zero (`IsPlanarKellerPair P Q` from
-[JacobianConjecture/Statement.lean](../JacobianConjecture/Statement.lean)),
+[Core planar Jacobian vocabulary](../../Core/Algebra/Polynomial/PlanarJacobian/Basic.lean)),
 and suppose $K(x, y)$ over $K(P)$ (`ground P` from
 [JacobianIntermediate/Statement.lean](../JacobianIntermediate/Statement.lean))
 is presented by a nonsingular Weierstrass cubic

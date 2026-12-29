@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.Statement
+public import TruthMines.Core.RingTheory.LocalHomological.Betti
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 namespace TruthMines.Results.CanonicalBettiPrefix
 
-open LocalBettiGrowth
+open TruthMines.Core.RingTheory.LocalHomological
 
 /-- The actual dual vector space, with the native coextension-of-scalars
 module action `(r • φ)(x) = φ(x*r)`. For a finite-dimensional local

@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.MomentSlicing.Distance
+public import TruthMines.Results.MomentSlicing.Inverse
+public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
 
 /-!
 # Collapse a tail to a marked boundary point
@@ -15,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
 
 variable {d : ℕ} [NeZero d] {L : ℝ}
 
@@ -85,10 +86,10 @@ def loss (μ : Measure (Space d)) (L : ℝ) := ∫ x, excess L x ∂μ
 
 variable {μ : Measure (Space d)}
 
-lemma First.excess_int (hμ : First μ) (L : ℝ) : Integrable (excess L) μ :=
+lemma first_excess_int (hμ : First μ) (L : ℝ) : Integrable (excess L) μ :=
   (Integrable.const_mul hμ 2).mono' (by fun_prop) (ae_of_all _ (excess_bound L))
 
-lemma First.loss_limit (hμ : First μ) : Tendsto (loss μ) atTop (𝓝 0) := by
+lemma first_loss_limit (hμ : First μ) : Tendsto (loss μ) atTop (𝓝 0) := by
   have e := tendsto_integral_filter_of_dominated_convergence
     (F := excess) (f := fun _ => 0) (fun x => 2 * ‖x‖)
     (Eventually.of_forall fun L => by fun_prop)

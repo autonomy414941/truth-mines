@@ -2,28 +2,13 @@
 module
 
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalPolynomialIdeals
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.LocalIdealDecomposition
 public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomIdentities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
-/-!
-# HNF-Free Monic Shift Reduction of Averaged Local Ideal Counts
-
-Proves:
-1. `monogenicOrderEquivPolyQuot` and `localIdealCount_eq_polyIdeal_card`: exact identification of
-   `localIdealCount R n a c k` with `#{J ◁ R[X] : P_{a,c} ∈ J ∧ |R[X] ⧸ J| = q ^ k}`.
-2. `scaleUniformizer` and `monicDegEqIdealsEquiv`: for any monic degree-`n` polynomial `P ∈ R[X]`
-   (`1 ≤ n`) and uniformizer `ϖ`, the `: ϖ` colon map gives a bijection between
-   `{J ◁ R[X] : P ∈ J ∧ |R[X] ⧸ J| = q ^ k ∧ monicDeg J = n}` and (for `n ≤ k`)
-   `{J' ◁ R[X] : P ∈ J' ∧ |R[X] ⧸ J'| = q ^ (k - n)}` (empty for `k < n`).
-3. `steinbergFiberCard_of_monicDeg_le`: for any `n ≥ 2`, nonzero `c ∈ R` of valuation `e`, mod-`𝔪_R^k`
-   section `rep`, and ideal `J ◁ R[X]` with `|R[X] ⧸ J| = q ^ k` and `monicDeg J ≤ n - 1`,
-   `#{α ∈ (R ⧸ 𝔪_R ^ k)^{n-1} : P_{rep α, c} ∈ J} = if constVal J ≤ e then q ^ ((n-1)k + constVal J - k) else 0`.
-4. `averagedIdealCount_sub_shift`: exact identity
-   `B_k - mathbf{1}_{n ≤ k} B_{k - n} = ∑_{m = 0}^e W_{n - 1}(k, m)` over all `k : ℕ`.
--/
+/-! Result-specific constant-term valuation, characteristic-coefficient fiber calculation and generating-series reduction of the shared finite-colength ideal decomposition. -/
 
 @[expose] public section
 noncomputable section
@@ -31,440 +16,124 @@ noncomputable section
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
 open NumberField Polynomial
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped BigOperators Classical Polynomial
 
-/-! ### 1. Identification of `MonogenicOrder` with `R[X] ⧸ (P_{a,c})` & Uniformizer Scaling -/
-
-/-- Canonical ring isomorphism `AdjoinRoot P ≃+* (R[X] ⧸ Ideal.span {P})`. -/
-def adjoinRootEquivPolyQuot {R : Type*} [CommRing R] (P : R[X]) :
-    AdjoinRoot P ≃+* (R[X] ⧸ Ideal.span {P}) := by
-  let mkQ : R[X] →+* (R[X] ⧸ Ideal.span {P}) := Ideal.Quotient.mk (Ideal.span {P})
-  have hroot : Polynomial.eval₂ (mkQ.comp Polynomial.C) (mkQ X) P = 0 := by
-    rw [← Polynomial.hom_eval₂, Polynomial.eval₂_C_X]
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
-  let fwd : AdjoinRoot P →+* (R[X] ⧸ Ideal.span {P}) :=
-    AdjoinRoot.lift (mkQ.comp Polynomial.C) (mkQ X) hroot
-  have hker : Ideal.span {P} ≤ RingHom.ker (AdjoinRoot.mk P) := by
-    rw [Ideal.span_singleton_le_iff_mem, RingHom.mem_ker]
-    exact AdjoinRoot.mk_self
-  let bwd : (R[X] ⧸ Ideal.span {P}) →+* AdjoinRoot P :=
-    Ideal.Quotient.lift (Ideal.span {P}) (AdjoinRoot.mk P) hker
-  have hleft : bwd.comp fwd = RingHom.id (AdjoinRoot P) := by
-    apply AdjoinRoot.ringHom_ext
-    · ext r
-      change bwd (fwd (AdjoinRoot.of P r)) = AdjoinRoot.of P r
-      rw [AdjoinRoot.lift_of]
-      rfl
-    · change bwd (fwd (AdjoinRoot.root P)) = AdjoinRoot.root P
-      rw [AdjoinRoot.lift_root]
-      rfl
-  have hright : fwd.comp bwd = RingHom.id (R[X] ⧸ Ideal.span {P}) := by
-    apply Ideal.Quotient.ringHom_ext
-    apply Polynomial.ringHom_ext
-    · intro r
-      change fwd (AdjoinRoot.of P r) = mkQ (C r)
-      rw [AdjoinRoot.lift_of]
-      rfl
-    · change fwd (AdjoinRoot.root P) = mkQ X
-      exact AdjoinRoot.lift_root (h := hroot)
-  exact
-    { toFun := fwd
-      invFun := bwd
-      left_inv := fun x => DFunLike.congr_fun hleft x
-      right_inv := fun x => DFunLike.congr_fun hright x
-      map_mul' := fwd.map_mul'
-      map_add' := fwd.map_add' }
-
-/-- Exact rewriting of `localIdealCount R n a c k` as the number of ideals `J ◁ R[X]` containing
-`steinbergCharPoly n a c` of quotient cardinality `q ^ k`. -/
-theorem localIdealCount_eq_polyIdeal_card {R : Type*} [CommRing R] [IsLocalRing R]
-    (n : ℕ) (a : Fin (n - 1) → R) (c : R) (k : ℕ) :
-    localIdealCount R n a c k =
-      Nat.card {J : Ideal R[X] //
-        steinbergCharPoly n a c ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k} := by
-  unfold localIdealCount MonogenicOrder
-  let P := steinbergCharPoly n a c
-  have h1 := Nat.card_congr
-    (idealCardSubtypeEquivOfRingEquiv (adjoinRootEquivPolyQuot P) ((residueCard R) ^ k))
-  rw [h1]
-  have h2 := Nat.card_congr
-    (idealAboveCardEquivQuotIdeal (Ideal.span {P}) ((residueCard R) ^ k)).symm
-  rw [h2]
-  refine Nat.card_congr
-    { toFun := fun J => ⟨J.1, ⟨J.2.1 (Ideal.subset_span rfl), J.2.2⟩⟩
-      invFun := fun J => ⟨J.1, ⟨by rw [Ideal.span_singleton_le_iff_mem]; exact J.2.1, J.2.2⟩⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
-/-- The scaled ideal `C ϖ · J' = {C ϖ * h | h ∈ J'}` inside `R[X]`. -/
-def scaleUniformizer {R : Type*} [CommRing R] (ϖ : R) (J' : Ideal R[X]) : Ideal R[X] where
-  carrier := {g : R[X] | ∃ h ∈ J', g = C ϖ * h}
-  add_mem' {a b} ha hb := by
-    rcases ha with ⟨h₁, hh₁, rfl⟩
-    rcases hb with ⟨h₂, hh₂, rfl⟩
-    exact ⟨h₁ + h₂, J'.add_mem hh₁ hh₂, (mul_add (C ϖ) h₁ h₂).symm⟩
-  zero_mem' := ⟨0, J'.zero_mem, (mul_zero (C ϖ)).symm⟩
-  smul_mem' p {g} hg := by
-    rcases hg with ⟨h, hh, rfl⟩
-    refine ⟨p * h, J'.mul_mem_left p hh, ?_⟩
-    change p * (C ϖ * h) = C ϖ * (p * h)
-    ring
-
-@[simp]
-theorem mem_scaleUniformizer_iff {R : Type*} [CommRing R] {ϖ : R} {J' : Ideal R[X]} {g : R[X]} :
-    g ∈ scaleUniformizer ϖ J' ↔ ∃ h ∈ J', g = C ϖ * h :=
-  Iff.rfl
-
-theorem scaleUniformizer_le_self {R : Type*} [CommRing R] (ϖ : R) (J' : Ideal R[X]) :
-    scaleUniformizer ϖ J' ≤ J' := by
-  rintro _ ⟨h, hh, rfl⟩
-  exact J'.mul_mem_left (C ϖ) hh
-
-theorem scaleUniformizer_le_span {R : Type*} [CommRing R] (ϖ : R) (J' : Ideal R[X]) :
-    scaleUniformizer ϖ J' ≤ Ideal.span {C ϖ} := by
-  rintro _ ⟨h, _, rfl⟩
-  exact Ideal.mem_span_singleton.mpr ⟨h, rfl⟩
-
-/-! ### 2. Piece 1 (`monicDeg J = P.natDegree`): Exact `: ϖ` Colon Bijection -/
-
-/-- If `J ◁ R[X]` contains a monic polynomial `P` of degree `n`, has `|R[X] ⧸ J| = q ^ k`, and
-satisfies `monicDeg J = n`, then `n ≤ k`, `|R[X] ⧸ (J : ϖ)| = q ^ (k - n)`, and
-`J = (P) ⊔ C ϖ · (J : ϖ)`. -/
-theorem eq_span_sup_scale_colon_of_monicDeg_eq {R : Type*}
+theorem monicDeg_eq_zero_iff_eq_top {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    {ϖ : R} (hϖ : Irreducible ϖ) {P : R[X]} (hP : P.Monic) {J : Ideal R[X]} {k : ℕ}
-    (hPJ : P ∈ J) (hcard : Nat.card (R[X] ⧸ J) = (residueCard R) ^ k)
-    (hdeg : monicDeg J = P.natDegree) :
-    P.natDegree ≤ k ∧
-      Nat.card (R[X] ⧸ colonUniformizer ϖ J) = (residueCard R) ^ (k - P.natDegree) ∧
-      J = Ideal.span {P} ⊔ scaleUniformizer ϖ (colonUniformizer ϖ J) := by
-  let n := P.natDegree
-  have hq1 : 1 < residueCard R := residueCard_one_lt R
-  have hq_pos : 0 < residueCard R := residueCard_pos R
-  have hfin : Finite (R[X] ⧸ J) :=
-    Nat.finite_of_card_ne_zero (by rw [hcard]; exact (pow_pos hq_pos k).ne')
-  have hcolon_eq := card_quot_eq_pow_monicDeg_mul_colon hϖ hfin
-  rw [hcard, hdeg] at hcolon_eq
-  have hcolon_pos : 0 < Nat.card (R[X] ⧸ colonUniformizer ϖ J) := by
-    by_contra h0
-    have hz : Nat.card (R[X] ⧸ colonUniformizer ϖ J) = 0 := by omega
-    rw [hz, mul_zero] at hcolon_eq
-    exact (pow_pos hq_pos k).ne' hcolon_eq
-  have hnk : n ≤ k := by
-    by_contra hlt
-    have hpow_lt : (residueCard R) ^ k < (residueCard R) ^ P.natDegree :=
-      Nat.pow_lt_pow_right hq1 (by dsimp only [n] at hlt; omega)
-    have hle_mul : (residueCard R) ^ P.natDegree ≤
-        (residueCard R) ^ P.natDegree * Nat.card (R[X] ⧸ colonUniformizer ϖ J) :=
-      Nat.le_mul_of_pos_right _ hcolon_pos
-    omega
-  have hcolon_card : Nat.card (R[X] ⧸ colonUniformizer ϖ J) = (residueCard R) ^ (k - n) := by
-    apply Nat.eq_of_mul_eq_mul_left (pow_pos hq_pos n)
-    rw [← hcolon_eq, ← pow_add, Nat.add_sub_of_le hnk]
-  refine ⟨hnk, hcolon_card, le_antisymm ?_ ?_⟩
-  · -- First show `resIdeal J = Ideal.span {resPolyHom R P}`
-    obtain ⟨_, gbar, hgbar_mon, hgbar_deg, hgbar_span⟩ := exists_monic_resIdeal_gen hfin
-    have hP_res_mon : (resPolyHom R P).Monic := hP.map (IsLocalRing.residue R)
-    have hP_res_deg : (resPolyHom R P).natDegree = n := hP.natDegree_map (IsLocalRing.residue R)
-    have hP_res_mem : resPolyHom R P ∈ Ideal.span {gbar} := by
-      rw [← hgbar_span]; exact Ideal.mem_map_of_mem (resPolyHom R) hPJ
-    rw [Ideal.mem_span_singleton] at hP_res_mem
-    rcases hP_res_mem with ⟨qbar, hqbar⟩
-    have hqbar_ne : qbar ≠ 0 := by
-      intro h0; rw [h0, mul_zero] at hqbar; exact hP_res_mon.ne_zero hqbar
-    have hdeg_sum : (resPolyHom R P).natDegree = gbar.natDegree + qbar.natDegree := by
-      rw [hqbar, Polynomial.natDegree_mul hgbar_mon.ne_zero hqbar_ne]
-    have hqbar_deg0 : qbar.natDegree = 0 := by
-      rw [hP_res_deg, hgbar_deg, hdeg] at hdeg_sum
-      omega
-    have hqbar_mon : qbar.Monic := by
-      rw [Polynomial.Monic.def]
-      have hlc := congrArg Polynomial.leadingCoeff hqbar
-      rw [hP_res_mon.leadingCoeff, Polynomial.leadingCoeff_mul, hgbar_mon.leadingCoeff,
-        one_mul] at hlc
-      exact hlc.symm
-    have hqbar1 : qbar = 1 := Polynomial.eq_one_of_monic_natDegree_zero hqbar_mon hqbar_deg0
-    rw [hqbar1, mul_one] at hqbar
-    have hres_eq : resIdeal J = Ideal.span {resPolyHom R P} := by
-      rw [hgbar_span, hqbar]
-    -- Now divide any `f ∈ J` by monic `P`
-    intro f hfJ
-    have hdiv := Polynomial.modByMonic_add_div f P
-    have hrem_J : f %ₘ P ∈ J := by
-      have heq_rem : f %ₘ P = f - P * (f /ₘ P) := by linear_combination hdiv
-      rw [heq_rem]
-      exact J.sub_mem hfJ (J.mul_mem_right _ hPJ)
-    have hrem_res0 : resPolyHom R (f %ₘ P) = 0 := by
-      by_contra hne0
-      have hmem_res : resPolyHom R (f %ₘ P) ∈ Ideal.span {resPolyHom R P} := by
-        rw [← hres_eq]; exact Ideal.mem_map_of_mem (resPolyHom R) hrem_J
-      rw [Ideal.mem_span_singleton] at hmem_res
-      have hdeg_le := Polynomial.natDegree_le_of_dvd hmem_res hne0
-      have hrem_ne : f %ₘ P ≠ 0 := fun h0 => hne0 (by rw [h0, map_zero])
-      have hlt_deg := Polynomial.degree_modByMonic_lt f hP
-      rw [Polynomial.degree_eq_natDegree hrem_ne, Polynomial.degree_eq_natDegree hP.ne_zero] at hlt_deg
-      have hnat_lt : (f %ₘ P).natDegree < n := Nat.cast_lt.mp hlt_deg
-      have hmap_le : (resPolyHom R (f %ₘ P)).natDegree ≤ (f %ₘ P).natDegree := by
-        unfold resPolyHom
-        rw [Polynomial.coe_mapRingHom]
-        exact Polynomial.natDegree_map_le
-      omega
-    have hrem_ker : f %ₘ P ∈ Ideal.span {C ϖ} := by
-      rw [← ker_resPolyHom_eq_span_C hϖ]; exact hrem_res0
-    rw [Ideal.mem_span_singleton] at hrem_ker
-    rcases hrem_ker with ⟨h, hh⟩
-    have hh_colon : h ∈ colonUniformizer ϖ J := by
-      rw [mem_colonUniformizer_iff, ← hh]
-      exact hrem_J
-    have hrem_scale : f %ₘ P ∈ scaleUniformizer ϖ (colonUniformizer ϖ J) :=
-      ⟨h, hh_colon, hh⟩
-    have hquot_span : P * (f /ₘ P) ∈ Ideal.span {P} :=
-      Ideal.mem_span_singleton.mpr ⟨f /ₘ P, rfl⟩
-    rw [← hdiv, add_comm]
-    exact Submodule.add_mem_sup hquot_span hrem_scale
-  · refine sup_le ?_ ?_
-    · rw [Ideal.span_singleton_le_iff_mem]; exact hPJ
-    · rintro _ ⟨h, hh, rfl⟩
-      exact hh
+    {J : Ideal R[X]} {k : ℕ} (hcard : Nat.card (R[X] ⧸ J) = (residueCard R) ^ k) :
+    monicDeg J = 0 ↔ J = ⊤ := by
+  constructor
+  · intro h0
+    obtain ⟨g, hgJ, hg_mon, hg_deg⟩ := exists_monic_mem_of_monicDeg hcard
+    rw [h0] at hg_deg
+    have hg1 : g = 1 := Polynomial.eq_one_of_monic_natDegree_zero hg_mon hg_deg
+    rw [hg1] at hgJ
+    exact (Ideal.eq_top_iff_one J).mpr hgJ
+  · rintro rfl
+    have hfin : Finite (R[X] ⧸ (⊤ : Ideal R[X])) := by
+      have : Subsingleton (R[X] ⧸ (⊤ : Ideal R[X])) := Ideal.Quotient.subsingleton_iff.mpr rfl
+      infer_instance
+    simpa using monicDeg_le_of_monic_mem hfin Submodule.mem_top Polynomial.monic_one
 
-/-- Converse of `eq_span_sup_scale_colon_of_monicDeg_eq`: for any `J' ◁ R[X]` containing monic `P`
-with `|R[X] ⧸ J'| = q ^ m`, `J = (P) ⊔ C ϖ · J'` satisfies `(J : ϖ) = J'`,
-`|R[X] ⧸ J| = q ^ (m + P.natDegree)`, and `monicDeg J = P.natDegree`. -/
-theorem span_sup_scale_properties {R : Type*}
-    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    {ϖ : R} (hϖ : Irreducible ϖ) {P : R[X]} (hP : P.Monic) {J' : Ideal R[X]} {m : ℕ}
-    (hPJ' : P ∈ J') (hcard' : Nat.card (R[X] ⧸ J') = (residueCard R) ^ m) :
-    let J := Ideal.span {P} ⊔ scaleUniformizer ϖ J'
-    P ∈ J ∧
-      colonUniformizer ϖ J = J' ∧
-      Nat.card (R[X] ⧸ J) = (residueCard R) ^ (m + P.natDegree) ∧
-      monicDeg J = P.natDegree := by
-  let J := Ideal.span {P} ⊔ scaleUniformizer ϖ J'
-  have hPJ : P ∈ J := Submodule.mem_sup_left (Ideal.subset_span rfl)
-  have hcolon : colonUniformizer ϖ J = J' := by
-    apply le_antisymm
-    · intro f hf
-      rw [mem_colonUniformizer_iff] at hf
-      change C ϖ * f ∈ Ideal.span {P} ⊔ scaleUniformizer ϖ J' at hf
-      rw [Submodule.mem_sup] at hf
-      rcases hf with ⟨p_part, hp, s_part, hs, hsum⟩
-      rw [Ideal.mem_span_singleton] at hp
-      rcases hp with ⟨Q, rfl⟩
-      rcases hs with ⟨h, hhJ', rfl⟩
-      -- Apply `resPolyHom R` to `(P * Q) + C ϖ * h = C ϖ * f`
-      have hres0 : resPolyHom R (P * Q + C ϖ * h) = resPolyHom R (C ϖ * f) :=
-        congrArg (resPolyHom R) hsum
-      have hCϖ0 : resPolyHom R (C ϖ) = 0 := by
-        rw [← RingHom.mem_ker, ker_resPolyHom_eq_span_C hϖ]
-        exact Ideal.subset_span rfl
-      rw [map_add, map_mul, map_mul, map_mul, hCϖ0, zero_mul, zero_mul, add_zero] at hres0
-      have hP_res_ne : resPolyHom R P ≠ 0 := (hP.map (IsLocalRing.residue R)).ne_zero
-      have hQ_res0 : resPolyHom R Q = 0 :=
-        (mul_eq_zero.mp hres0).resolve_left hP_res_ne
-      have hQ_span : Q ∈ Ideal.span {C ϖ} := by
-        rw [← ker_resPolyHom_eq_span_C hϖ]; exact hQ_res0
-      rw [Ideal.mem_span_singleton] at hQ_span
-      rcases hQ_span with ⟨Q', rfl⟩
-      have hC_ne : (C ϖ : R[X]) ≠ 0 := Polynomial.C_ne_zero.mpr hϖ.ne_zero
-      have hf_eq : f = P * Q' + h := by
-        apply mul_left_cancel₀ hC_ne
-        calc
-          C ϖ * f = P * (C ϖ * Q') + C ϖ * h := hsum.symm
-          _ = C ϖ * (P * Q' + h) := by ring
-      rw [hf_eq]
-      exact J'.add_mem (J'.mul_mem_right Q' hPJ') hhJ'
-    · intro h hhJ'
-      rw [mem_colonUniformizer_iff]
-      exact Submodule.mem_sup_right ⟨h, hhJ', rfl⟩
-  -- Compute `J ⊔ Ideal.span {C ϖ} = Ideal.span {P} ⊔ Ideal.span {C ϖ}` and `resIdeal J`
-  have hsup_eq : J ⊔ Ideal.span {C ϖ} = Ideal.span {P} ⊔ Ideal.span {C ϖ} := by
-    dsimp only [J]
-    rw [sup_assoc, sup_eq_right.mpr (scaleUniformizer_le_span ϖ J')]
-  have hres_J : resIdeal J = Ideal.span {resPolyHom R P} := by
-    apply le_antisymm
-    · unfold resIdeal
-      rw [Ideal.map_le_iff_le_comap]
-      refine sup_le ?_ ?_
-      · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]
-        exact Ideal.subset_span rfl
-      · rintro _ ⟨h, _, rfl⟩
-        rw [Ideal.mem_comap, map_mul]
-        have h0 : resPolyHom R (C ϖ) = 0 := by
-          rw [← RingHom.mem_ker, ker_resPolyHom_eq_span_C hϖ]
-          exact Ideal.subset_span rfl
-        rw [h0, zero_mul]
-        exact Submodule.zero_mem _
-    · rw [Ideal.span_singleton_le_iff_mem]
-      exact Ideal.mem_map_of_mem (resPolyHom R) hPJ
-  -- Compute `Nat.card (R[X] ⧸ J)` via Lagrange on `W = Ideal.map (mk J) (J ⊔ Ideal.span {C ϖ})`
-  let M := R[X] ⧸ J
-  let W : Ideal M := Ideal.map (Ideal.Quotient.mk J) (J ⊔ Ideal.span {C ϖ})
-  have hle : J ≤ J ⊔ Ideal.span {C ϖ} := le_sup_left
-  have hP_res_mon : (resPolyHom R P).Monic := hP.map (IsLocalRing.residue R)
-  have hP_res_deg : (resPolyHom R P).natDegree = P.natDegree :=
-    hP.natDegree_map (IsLocalRing.residue R)
-  have hMW_card : Nat.card (M ⧸ W) = (residueCard R) ^ P.natDegree := by
-    have heq1 := DoubleQuot.quotQuotEquivQuotOfLE hle
-    have heq2 := quotSupUniformizerEquivResQuot hϖ J
-    have hcard_res :
-        Nat.card ((IsLocalRing.ResidueField R)[X] ⧸ resIdeal J) =
-          (residueCard R) ^ P.natDegree := by
-      rw [hres_J, card_quot_monic_span hP_res_mon, hP_res_deg]
-      rfl
-    exact (Nat.card_congr (heq1.trans heq2).toEquiv).trans hcard_res
-  -- Identify `W` additively with `R[X] ⧸ colonUniformizer ϖ J`
-  let ψ_raw : R[X] →+ W :=
-    { toFun := fun f =>
-        ⟨Ideal.Quotient.mk J (C ϖ * f),
-          Ideal.mem_map_of_mem _ (Submodule.mem_sup_right
-            (Ideal.mem_span_singleton.mpr ⟨f, rfl⟩))⟩
-      map_zero' := by apply Subtype.ext; simp
-      map_add' := fun f₁ f₂ => by
-        apply Subtype.ext
-        change Ideal.Quotient.mk J (C ϖ * (f₁ + f₂)) =
-          Ideal.Quotient.mk J (C ϖ * f₁) + Ideal.Quotient.mk J (C ϖ * f₂)
-        rw [mul_add, map_add] }
-  have hker : ∀ f : R[X], ψ_raw f = 0 ↔ f ∈ colonUniformizer ϖ J := by
-    intro f
-    rw [Subtype.ext_iff]
-    change Ideal.Quotient.mk J (C ϖ * f) = 0 ↔ _
-    rw [Ideal.Quotient.eq_zero_iff_mem, mem_colonUniformizer_iff]
-  let ψ : (R[X] ⧸ colonUniformizer ϖ J) → W :=
-    QuotientAddGroup.lift (colonUniformizer ϖ J).toAddSubgroup ψ_raw
-      (fun f hf => (hker f).mpr hf)
-  have hψ_bij : Function.Bijective ψ := by
-    refine ⟨?_, ?_⟩
-    · intro a b hab
-      obtain ⟨fa, rfl⟩ := Ideal.Quotient.mk_surjective a
-      obtain ⟨fb, rfl⟩ := Ideal.Quotient.mk_surjective b
-      rw [Ideal.Quotient.eq]
-      refine (hker (fa - fb)).mp ?_
-      rw [map_sub, sub_eq_zero]
-      exact hab
-    · rintro ⟨y, hy⟩
-      obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective y
-      have hg_comap : g ∈ Ideal.comap (Ideal.Quotient.mk J) W := hy
-      rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
-        ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr hle,
-        Submodule.mem_sup] at hg_comap
-      rcases hg_comap with ⟨j, hjJ, z, hz, rfl⟩
-      rw [Ideal.mem_span_singleton] at hz
-      rcases hz with ⟨f, rfl⟩
-      refine ⟨Ideal.Quotient.mk (colonUniformizer ϖ J) f, ?_⟩
-      apply Subtype.ext
-      change Ideal.Quotient.mk J (C ϖ * f) = Ideal.Quotient.mk J (j + C ϖ * f)
-      rw [map_add, Ideal.Quotient.eq_zero_iff_mem.mpr hjJ, zero_add]
-  have hW_card : Nat.card W = (residueCard R) ^ m := by
-    rw [Nat.card_congr (Equiv.ofBijective ψ hψ_bij).symm, hcolon, hcard']
-  have hM_card : Nat.card (R[X] ⧸ J) = (residueCard R) ^ (m + P.natDegree) := by
-    have hlag := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup W.toAddSubgroup
-    have hq_eq : Nat.card (M ⧸ W.toAddSubgroup) = Nat.card (M ⧸ W) := rfl
-    have hw_eq : Nat.card W.toAddSubgroup = Nat.card W := rfl
-    rw [hlag, hq_eq, hw_eq, hMW_card, hW_card, ← pow_add, add_comm]
-  have hfin_J : Finite (R[X] ⧸ J) :=
-    Nat.finite_of_card_ne_zero (by
-      rw [hM_card]; exact (pow_pos (residueCard_pos R) _).ne')
-  have hdeg_J : monicDeg J = P.natDegree := by
-    have h1 := card_resQuot_eq_pow_monicDeg hfin_J
-    rw [hres_J, card_quot_monic_span hP_res_mon, hP_res_deg] at h1
-    exact Nat.pow_right_injective (residueCard_one_lt R) h1.symm
-  exact ⟨hPJ, hcolon, hM_card, hdeg_J⟩
+/-! ### 1. Constant-Term Valuation `constVal` and `: ϖ` Colon-Colength Identity -/
 
-/-- Exact cardinality split of `{J ◁ R[X] : P ∈ J ∧ |R[X] ⧸ J| = q ^ k}` into
-`monicDeg J ≤ P.natDegree - 1` and `monicDeg J = P.natDegree` (bijective with `k - P.natDegree`). -/
-theorem polyIdealCard_monic_split {R : Type*}
+/-- Image of `J ◁ R[X]` under evaluation at `X = 0`. -/
+def evalZeroIdeal {R : Type*} [CommRing R] (J : Ideal R[X]) : Ideal R :=
+  Ideal.map (Polynomial.evalRingHom 0) J
+
+/-- Constant-term valuation `μ(J) = v_R(ev₀(J))` of `J ◁ R[X]`. -/
+def constVal {R : Type*} [CommRing R] [IsLocalRing R] (J : Ideal R[X]) : ℕ :=
+  multiplicity (IsLocalRing.maximalIdeal R) (evalZeroIdeal J)
+
+theorem evalZeroIdeal_eq_maxIdeal_pow {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    {P : R[X]} (hP : P.Monic) (hn1 : 1 ≤ P.natDegree) (k : ℕ) :
-    Nat.card {J : Ideal R[X] // P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k} =
-      Nat.card {J : Ideal R[X] //
-          P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ P.natDegree - 1} +
-        if P.natDegree ≤ k then
-          Nat.card {J' : Ideal R[X] //
-            P ∈ J' ∧ Nat.card (R[X] ⧸ J') = (residueCard R) ^ (k - P.natDegree)}
-        else 0 := by
+    {J : Ideal R[X]} {k : ℕ} (hcard : Nat.card (R[X] ⧸ J) = (residueCard R) ^ k) :
+    evalZeroIdeal J = (IsLocalRing.maximalIdeal R) ^ constVal J ∧ constVal J ≤ k := by
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
-  let n := P.natDegree
-  have hfin_all : ∀ m : ℕ,
-      Finite {J : Ideal R[X] // P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ m} := by
-    intro m
-    have := finite_polyIdeals_of_card_monicDeg (R := R) m n
-    let embM : {J : Ideal R[X] // P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ m} →
-        {J : Ideal R[X] // Nat.card (R[X] ⧸ J) = (residueCard R) ^ m ∧ monicDeg J ≤ n} :=
-      fun J =>
-        ⟨J.1, ⟨J.2.2, by
-          have hfinJ : Finite (R[X] ⧸ J.1) :=
-            Nat.finite_of_card_ne_zero (by rw [J.2.2]; exact (pow_pos (residueCard_pos R) m).ne')
-          exact monicDeg_le_of_monic_mem hfinJ J.2.1 hP⟩⟩
-    refine Finite.of_injective embM ?_
-    intro x y h
-    have h1 := congrArg Subtype.val h
-    exact Subtype.ext h1
-  have := hfin_all k
-  -- Partition `{J // P ∈ J ∧ card = q ^ k}` by `monicDeg J ≤ n - 1` vs `monicDeg J = n`
-  let S_le := {J : Ideal R[X] //
-    P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ n - 1}
-  let S_eq := {J : Ideal R[X] //
-    P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J = n}
-  have hequiv_sum :
-      {J : Ideal R[X] // P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k} ≃ (S_le ⊕ S_eq) :=
-    { toFun := fun J =>
-        if hle : monicDeg J.1 ≤ n - 1 then
-          Sum.inl ⟨J.1, ⟨J.2.1, J.2.2, hle⟩⟩
-        else
-          Sum.inr ⟨J.1, ⟨J.2.1, J.2.2, by
-            have hfinJ : Finite (R[X] ⧸ J.1) :=
-              Nat.finite_of_card_ne_zero (by rw [J.2.2]; exact (pow_pos (residueCard_pos R) k).ne')
-            have h1 := monicDeg_le_of_monic_mem hfinJ J.2.1 hP
-            omega⟩⟩
-      invFun := fun s =>
-        match s with
-        | Sum.inl J => ⟨J.1, ⟨J.2.1, J.2.2.1⟩⟩
-        | Sum.inr J => ⟨J.1, ⟨J.2.1, J.2.2.1⟩⟩
-      left_inv := fun J => by
-        dsimp only
-        split_ifs <;> rfl
-      right_inv := fun s => by
-        rcases s with J | J
-        · dsimp only
-          split_ifs with h
-          · rfl
-          · exact (h J.2.2.2).elim
-        · dsimp only
-          have hnot : ¬ monicDeg J.1 ≤ n - 1 := by have := J.2.2.2; omega
-          by_cases hle : monicDeg J.1 ≤ n - 1
-          · exact (hnot hle).elim
-          · simp [hle] }
-  let embLe : S_le → {J : Ideal R[X] // P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k} :=
-    fun J => ⟨J.1, ⟨J.2.1, J.2.2.1⟩⟩
-  have : Finite S_le := Finite.of_injective embLe (by
-    intro x y h; have h1 := congrArg Subtype.val h; exact Subtype.ext h1)
-  let embEq : S_eq → {J : Ideal R[X] // P ∈ J ∧ Nat.card (R[X] ⧸ J) = (residueCard R) ^ k} :=
-    fun J => ⟨J.1, ⟨J.2.1, J.2.2.1⟩⟩
-  have : Finite S_eq := Finite.of_injective embEq (by
-    intro x y h; have h1 := congrArg Subtype.val h; exact Subtype.ext h1)
-  rw [Nat.card_congr hequiv_sum, Nat.card_sum]
-  congr 1
-  split_ifs with hnk
-  · refine Nat.card_congr
-      { toFun := fun J =>
-          ⟨colonUniformizer ϖ J.1,
-            ⟨le_colonUniformizer ϖ J.1 J.2.1,
-              (eq_span_sup_scale_colon_of_monicDeg_eq hϖ hP J.2.1 J.2.2.1 J.2.2.2).2.1⟩⟩
-        invFun := fun J' =>
-          let hprops := span_sup_scale_properties hϖ hP J'.2.1 J'.2.2
-          ⟨Ideal.span {P} ⊔ scaleUniformizer ϖ J'.1,
-            ⟨hprops.1, by simpa [n, Nat.sub_add_cancel hnk] using hprops.2.2.1, hprops.2.2.2⟩⟩
-        left_inv := fun J => by
-          apply Subtype.ext
-          exact (eq_span_sup_scale_colon_of_monicDeg_eq hϖ hP J.2.1 J.2.2.1 J.2.2.2).2.2.symm
-        right_inv := fun J' => by
-          apply Subtype.ext
-          exact (span_sup_scale_properties hϖ hP J'.2.1 J'.2.2).2.1 }
-  · have hEmpty : IsEmpty S_eq :=
-      ⟨fun J => hnk (eq_span_sup_scale_colon_of_monicDeg_eq hϖ hP J.2.1 J.2.2.1 J.2.2.2).1⟩
-    exact @Nat.card_of_isEmpty S_eq hEmpty
+  have hϖk_J : C (ϖ ^ k) ∈ J := by
+    have hle := dvr_maxIdeal_pow_le_of_quotient_card (R := R) (S := R[X]) le_rfl hcard
+    apply hle
+    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
+    exact Ideal.mem_map_of_mem (algebraMap R R[X]) (Ideal.subset_span rfl)
+  have hϖk_ev : ϖ ^ k ∈ evalZeroIdeal J := by
+    unfold evalZeroIdeal
+    simpa using Ideal.mem_map_of_mem (Polynomial.evalRingHom 0) hϖk_J
+  have hne : evalZeroIdeal J ≠ ⊥ := by
+    intro hbot
+    rw [hbot, Submodule.mem_bot] at hϖk_ev
+    exact pow_ne_zero k hϖ.ne_zero hϖk_ev
+  obtain ⟨m, hm_eq⟩ := IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hne hϖ
+  have hmult := dvr_multiplicity_maxIdeal_span_singleton hϖ (pow_ne_zero m hϖ.ne_zero)
+  have hspan_pow : Ideal.span {ϖ ^ m} = (IsLocalRing.maximalIdeal R) ^ m := by
+    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
+  have hm_val : constVal J = m := by
+    unfold constVal
+    rw [hm_eq]
+    have h1 := (hmult.2 m).mp (by rw [← hspan_pow]; exact Ideal.subset_span rfl)
+    have h2 : ¬ m + 1 ≤ multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ m}) := by
+      intro hle
+      have hmem := (hmult.2 (m + 1)).mpr hle
+      rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hmem
+      rcases hmem with ⟨r, hr⟩
+      have h1' : (1 : R) = ϖ * r := by
+        apply mul_left_cancel₀ (pow_ne_zero m hϖ.ne_zero)
+        calc
+          ϖ ^ m * 1 = ϖ ^ m := mul_one _
+          _ = ϖ ^ (m + 1) * r := hr
+          _ = ϖ ^ m * (ϖ * r) := by rw [pow_succ, mul_assoc]
+      exact hϖ.not_isUnit (isUnit_of_mul_isUnit_left (show IsUnit (ϖ * r) by rw [← h1']; exact isUnit_one))
+    omega
+  have hev_eq : evalZeroIdeal J = (IsLocalRing.maximalIdeal R) ^ constVal J := by
+    rw [hm_val, hm_eq, hspan_pow]
+  refine ⟨hev_eq, ?_⟩
+  rw [hm_val]
+  rw [hev_eq, hm_val] at hϖk_ev
+  have hk_mult2 := dvr_multiplicity_maxIdeal_span_singleton hϖ (pow_ne_zero k hϖ.ne_zero)
+  have hspan_k : Ideal.span {ϖ ^ k} = (IsLocalRing.maximalIdeal R) ^ k := by
+    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
+  have hk_eq : multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ k}) = k := by
+    have h1 := (hk_mult2.2 k).mp (by rw [← hspan_k]; exact Ideal.subset_span rfl)
+    have h2 : ¬ k + 1 ≤ multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ k}) := by
+      intro hle
+      have hmem := (hk_mult2.2 (k + 1)).mpr hle
+      rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hmem
+      rcases hmem with ⟨r, hr⟩
+      have h1' : (1 : R) = ϖ * r := by
+        apply mul_left_cancel₀ (pow_ne_zero k hϖ.ne_zero)
+        calc
+          ϖ ^ k * 1 = ϖ ^ k := mul_one _
+          _ = ϖ ^ (k + 1) * r := hr
+          _ = ϖ ^ k * (ϖ * r) := by rw [pow_succ, mul_assoc]
+      exact hϖ.not_isUnit (isUnit_of_mul_isUnit_left (show IsUnit (ϖ * r) by rw [← h1']; exact isUnit_one))
+    omega
+  have hle_mk := (hk_mult2.2 m).mp hϖk_ev
+  omega
 
-/-! ### 3. Piece 2 (`monicDeg J ≤ n - 1`): Monic Shift Elimination & Linear Fiber Count -/
+/-- Canonical isomorphism `(R[X] ⧸ (J ⊔ (X))) ≃+* (R ⧸ evalZeroIdeal J)`. -/
+def quotSupXEquivEvalZeroQuot {R : Type*} [CommRing R] (J : Ideal R[X]) :
+    (R[X] ⧸ (J ⊔ Ideal.span {X})) ≃+* (R ⧸ evalZeroIdeal J) := by
+  let φ : R[X] →+* (R ⧸ evalZeroIdeal J) :=
+    (Ideal.Quotient.mk (evalZeroIdeal J)).comp (Polynomial.evalRingHom 0)
+  have hev_surj : Function.Surjective (Polynomial.evalRingHom (0 : R)) := fun r =>
+    ⟨C r, by
+      change Polynomial.eval (0 : R) (C r) = r
+      exact Polynomial.eval_C⟩
+  have hφ_surj : Function.Surjective φ := Ideal.Quotient.mk_surjective.comp hev_surj
+  have hker_ev : RingHom.ker (Polynomial.evalRingHom (0 : R)) = Ideal.span {X} := by
+    ext f
+    rw [RingHom.mem_ker, Ideal.mem_span_singleton, Polynomial.X_dvd_iff]
+    change Polynomial.eval (0 : R) f = 0 ↔ f.coeff 0 = 0
+    rw [Polynomial.coeff_zero_eq_eval_zero]
+  have hker : RingHom.ker φ = J ⊔ Ideal.span {X} := by
+    ext f
+    change Ideal.Quotient.mk (evalZeroIdeal J) (Polynomial.evalRingHom 0 f) = 0 ↔ _
+    rw [Ideal.Quotient.eq_zero_iff_mem]
+    change f ∈ Ideal.comap (Polynomial.evalRingHom 0) (Ideal.map (Polynomial.evalRingHom 0) J) ↔ _
+    rw [Ideal.comap_map_of_surjective _ hev_surj, ← RingHom.ker_eq_comap_bot, hker_ev]
+  exact (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hφ_surj)
+
+/-! ### 2. Piece 2 (`monicDeg J ≤ n - 1`): Monic Shift Elimination & Linear Fiber Count -/
 
 /-- Exact count of parameter tuples `α ∈ (R ⧸ 𝔪_R ^ k)^{n - 1}` whose characteristic polynomial
 `P_{rep k ∘ α, c}` lies in a fixed ideal `J ◁ R[X]` of quotient cardinality `q ^ k` and
@@ -842,94 +511,6 @@ theorem steinbergFiberCard_of_monicDeg_le {R : Type*}
       ⟨fun w => hle_e (htarget_mem_iff.mp ⟨w.1, w.2⟩)⟩
     exact @Nat.card_of_isEmpty _ hEmpty
 
-/-! ### 4. Quotient Fiber Pullback & Power-Series Shift Equations -/
-
-/-- Summing a function of `Fin m → (R ⧸ 𝔪_R ^ k)` pulled back along the canonical surjection
-`(R ⧸ 𝔪_R ^ K) → (R ⧸ 𝔪_R ^ k)` (`k ≤ K`) multiplies the sum by `q ^ (m * (K - k))`. -/
-theorem sum_pullback_quot_maxIdeal_pow {R : Type*}
-    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    (m : ℕ) {k K : ℕ} (hkK : k ≤ K)
-    (F : (Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k)) → ℂ) :
-    let factorHom := Ideal.Quotient.factor (Ideal.pow_le_pow_right hkK :
-      (IsLocalRing.maximalIdeal R) ^ K ≤ (IsLocalRing.maximalIdeal R) ^ k)
-    letI : Fintype (R ⧸ (IsLocalRing.maximalIdeal R) ^ K) := Fintype.ofFinite _
-    letI : Fintype (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) := Fintype.ofFinite _
-    (∑ α : Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ K), F (fun i => factorHom (α i))) =
-      ((residueCard R : ℂ) ^ (m * (K - k))) *
-        (∑ β : Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k), F β) := by
-  intro factorHom
-  let _ : Fintype (R ⧸ (IsLocalRing.maximalIdeal R) ^ K) := Fintype.ofFinite _
-  let _ : Fintype (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) := Fintype.ofFinite _
-  let πm : (Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ K)) →+
-      (Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k)) :=
-    { toFun := fun α i => factorHom (α i)
-      map_zero' := by funext i; exact map_zero factorHom
-      map_add' := fun α₁ α₂ => by funext i; exact map_add factorHom (α₁ i) (α₂ i) }
-  have hπ_surj : Function.Surjective πm := by
-    intro β
-    have hfac_surj : Function.Surjective factorHom :=
-      Ideal.Quotient.factor_surjective (Ideal.pow_le_pow_right hkK)
-    choose g hg using fun i => hfac_surj (β i)
-    exact ⟨g, funext hg⟩
-  have hker_card : Fintype.card {α : Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ K) // πm α = 0} =
-      (residueCard R) ^ (m * (K - k)) := by
-    rw [← Nat.card_eq_fintype_card]
-    have hlag := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup πm.ker
-    have hdom : Nat.card (Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ K)) =
-        (residueCard R) ^ (m * K) := by
-      rw [Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-        card_quot_maxIdeal_pow R K, ← pow_mul, mul_comm]
-    have hcod : Nat.card ((Fin m → (R ⧸ (IsLocalRing.maximalIdeal R) ^ K)) ⧸ πm.ker) =
-        (residueCard R) ^ (m * k) := by
-      have hiso := QuotientAddGroup.quotientKerEquivOfSurjective πm hπ_surj
-      rw [Nat.card_congr hiso.toEquiv, Nat.card_pi, Finset.prod_const, Finset.card_univ,
-        Fintype.card_fin, card_quot_maxIdeal_pow R k, ← pow_mul, mul_comm]
-    rw [hdom, hcod] at hlag
-    have hker_eq : Nat.card πm.ker = (residueCard R) ^ (m * (K - k)) := by
-      apply Nat.eq_of_mul_eq_mul_left (pow_pos (residueCard_pos R) (m * k))
-      rw [← hlag, ← pow_add, ← mul_add, Nat.add_sub_of_le hkK]
-    exact hker_eq
-  rw [← Finset.sum_fiberwise_of_maps_to (g := fun α => πm α)
-    (fun _ _ => Finset.mem_univ _)]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun β _ => ?_
-  have hsum_const :
-      (∑ α ∈ Finset.univ.filter (fun α => πm α = β), F (fun i => factorHom (α i))) =
-        ((Finset.univ.filter (fun α => πm α = β)).card : ℂ) * F β := by
-    calc
-      (∑ α ∈ Finset.univ.filter (fun α => πm α = β), F (fun i => factorHom (α i)))
-        = ∑ _α ∈ Finset.univ.filter (fun α => πm α = β), F β :=
-            Finset.sum_congr rfl (fun α hα => congrArg F (Finset.mem_filter.mp hα).2)
-      _ = ((Finset.univ.filter (fun α => πm α = β)).card : ℂ) * F β := by
-            rw [Finset.sum_const, nsmul_eq_mul]
-  rw [hsum_const]
-  congr 1
-  obtain ⟨α₀, hα₀⟩ := hπ_surj β
-  have hcard_fib :
-      (Finset.univ.filter (fun α => πm α = β)).card =
-        Fintype.card {α // πm α = 0} := by
-    rw [← Fintype.card_coe]
-    refine Fintype.card_congr
-      { toFun := fun α => ⟨α.1 - α₀, by
-          have h1 : πm α.1 = β := (Finset.mem_filter.mp α.2).2
-          rw [map_sub, h1, hα₀, sub_self]⟩
-        invFun := fun z => ⟨z.1 + α₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-          rw [map_add, z.2, zero_add, hα₀]⟩⟩
-        left_inv := fun α => Subtype.ext (sub_add_cancel α.1 α₀)
-        right_inv := fun z => Subtype.ext (add_sub_cancel_right z.1 α₀) }
-  rw [hcard_fib, hker_card]
-  push_cast
-  rfl
-
-/-- Weighted count `W_d(k, m) = ∑_{J : |R[X]/J| = q^k, monicDeg J ≤ d, constVal J = m} q^{m - k}`
-of polynomial ideals of colength `k`, monic degree `≤ d`, and constant-term valuation `m`. -/
-def weightedPolyIdealSum (R : Type*)
-    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    (d k m : ℕ) : ℂ :=
-  (Nat.card {J : Ideal R[X] //
-      Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ d ∧ constVal J = m} : ℂ) *
-    ((residueCard R : ℂ) ^ ((m : ℤ) - (k : ℤ)))
-
 /-- Averaged local ideal count `B_k` and averaged reduced ideal coefficient `A_k`. -/
 def averagedLocalIdealCount (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
@@ -939,13 +520,14 @@ def averagedLocalIdealCount (R : Type*)
     ∑' α : Fin (n - 1) → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
       (localIdealCount R n (fun i => rep k (α i)) c k : ℂ)
 
-def averagedLocalReducedIdealCoeff (R : Type*)
+/-- Weighted count `W_d(k, m) = ∑_{J : |R[X]/J| = q^k, monicDeg J ≤ d, constVal J = m} q^{m - k}`
+of polynomial ideals of colength `k`, monic degree `≤ d`, and constant-term valuation `m`. -/
+def weightedPolyIdealSum (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    (n : ℕ) (c : R)
-    (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R) (k : ℕ) : ℂ :=
-  (((residueCard R : ℂ) ^ ((n - 1) * k))⁻¹) *
-    ∑' α : Fin (n - 1) → (R ⧸ (IsLocalRing.maximalIdeal R) ^ k),
-      (localReducedIdealCoeff R n (fun i => rep k (α i)) c k : ℂ)
+    (d k m : ℕ) : ℂ :=
+  (Nat.card {J : Ideal R[X] //
+      Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ d ∧ constVal J = m} : ℂ) *
+    ((residueCard R : ℂ) ^ ((m : ℤ) - (k : ℤ)))
 
 /-- Formal power-series relation `(1 - X) * mk B = mk A`. -/
 theorem averagedReducedIdealSeries_eq {R : Type*}
@@ -1006,24 +588,6 @@ theorem averagedReducedIdealSeries_eq {R : Type*}
     rw [hexp, pow_add]
     field_simp [pow_ne_zero _ hq_ne]
 
-private lemma powerSeries_coeff_X_pow_mul (n : ℕ) (g : PowerSeries ℂ) (k : ℕ) :
-    PowerSeries.coeff k ((PowerSeries.X : PowerSeries ℂ) ^ n * g) =
-      if n ≤ k then PowerSeries.coeff (k - n) g else 0 := by
-  induction n generalizing k with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', mul_assoc]
-    cases k with
-    | zero =>
-      simp
-    | succ k =>
-      rw [PowerSeries.coeff_succ_X_mul, ih k]
-      by_cases hnk : n ≤ k
-      · have hnk1 : n + 1 ≤ k + 1 := by omega
-        simp only [hnk, hnk1, ↓reduceIte, Nat.succ_sub_succ_eq_sub]
-      · have hnk1 : ¬ n + 1 ≤ k + 1 := by omega
-        simp only [hnk, hnk1, ↓reduceIte]
-
 /-- Formal power-series monic-shift reduction `(1 - X ^ n) * mk B = ∑_{m = 0}^e mk (W_{n - 1}(·, m))`. -/
 theorem averagedIdealSeries_eq {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
@@ -1045,7 +609,7 @@ theorem averagedIdealSeries_eq {R : Type*}
       (PowerSeries.coeff k ((PowerSeries.X : PowerSeries ℂ) ^ n *
         PowerSeries.mk (averagedLocalIdealCount R n c rep))) =
       if n ≤ k then averagedLocalIdealCount R n c rep (k - n) else 0 := by
-    rw [powerSeries_coeff_X_pow_mul]
+    rw [PowerSeries.coeff_X_pow_mul']
     split_ifs <;> simp
   -- Prove `B_k - (if n ≤ k then B_{k - n} else 0) = ∑ m ∈ range (e + 1), W_{n - 1}(k, m)`
   rw [hshift_coeff]

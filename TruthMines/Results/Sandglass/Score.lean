@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.Sandglass.Vertex
-public import TruthMines.Results.Sandglass.Perspective
+public import Mathlib.Tactic.LinearCombination
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # Extending a test of pairs of knots to the continuous square
@@ -18,9 +19,12 @@ noncomputable section
 namespace TruthMines.Sandglass
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 namespace Grid
+
+open TruthMines.Core.InformationTheory.Grid
 
 def score (a b : Vertex) :=
   (0.576*a.x + 0.212*a.x^2)*b.h + (0.576*b.x + 0.212*b.x^2)*a.h -
@@ -43,7 +47,7 @@ theorem test_valid {a b : Knot} (h : test a b = true) : score a.v b.v ≤ 0 := b
   have hh := Nat.cast_le (α := ℝ) |>.mpr h
   push_cast at hh
   have hs := scale_pos
-  simp only [score,Knot.v,odds,val]
+  simp only [score,Knot.v,odds,TruthMines.Core.InformationTheory.Grid.val]
   field_simp
   linarith only [hh]
 
@@ -65,7 +69,7 @@ theorem interpolate {a b : Knot} {l : Line} (ha : a.good = true) (hb : b.good = 
       (add_le_add (mul_le_mul_of_nonneg_left (Line.fitted hla ha) hs)
         (mul_le_mul_of_nonneg_left (Line.fitted hlb hb) ht)))
     unfold Line.eval
-    linear_combination -val l.z * hst + (val l.z-val l.o)*he
+    linear_combination -TruthMines.Core.InformationTheory.Grid.val l.z * hst + (TruthMines.Core.InformationTheory.Grid.val l.z-TruthMines.Core.InformationTheory.Grid.val l.o)*he
   have hG : s*a.v.g + t*b.v.g ≤ phi (odds*x) := by
     refine (add_le_add (mul_le_mul_of_nonneg_left (Knot.lower ha) hs)
       (mul_le_mul_of_nonneg_left (Knot.lower hb) ht)).trans ?_

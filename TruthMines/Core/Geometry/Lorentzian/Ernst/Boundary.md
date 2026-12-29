@@ -2,8 +2,8 @@
 
 This is the boundary comparison step for the approved
 `lorentzian-einstein-pde` track. The downstream declaration is
-`TruthMines.BlackHoleUniqueness.WeylMazur.vacuum_weyl_prolate_boundary_unique`
-in [WeylErnstBoundaryUnique.lean](../../../../BlackHoleUniqueness/WeylErnstBoundaryUnique.lean).
+`TruthMines.Results.BlackHoleUniqueness.WeylMazur.vacuum_weyl_prolate_boundary_unique`
+in [WeylErnstBoundaryUnique.lean](../../../../Results/BlackHoleUniqueness/WeylErnstBoundaryUnique.lean).
 It applies to two actual Lorentzian Ricci-flat Weyl charts with a common
 single rod and matching boundary data. It returns pointwise equality on the
 full exterior of the axial norms and of the normalized orbit-space twists.
@@ -16,7 +16,7 @@ rather than two spacetime chart inputs.
 
 ### Native Core boundary uniqueness and Kerr instantiation
 
-Without importing `TruthMines.BlackHoleUniqueness`, two Core modules in this
+Without importing `TruthMines.Results.BlackHoleUniqueness`, two Core modules in this
 directory connect `NativeWeylVacuumChartOn` directly to
 `Prolate.vacuum_ernst_boundary_unique`:
 

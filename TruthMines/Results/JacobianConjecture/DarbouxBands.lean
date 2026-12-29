@@ -32,6 +32,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConjecture
 
 section BandDecomposition
@@ -447,7 +449,7 @@ theorem HasMaxWeight.pderiv_one {w : ℤ} {M : MvPolynomial (Fin 2) R}
 theorem HasMaxWeight.jacobianBracket {w₁ w₂ : ℤ} {M₁ M₂ : MvPolynomial (Fin 2) R}
     (h₁ : HasMaxWeight w₁ M₁) (h₂ : HasMaxWeight w₂ M₂) :
     HasMaxWeight (w₁ + w₂ - 1) (jacobianBracket M₁ M₂) := by
-  unfold TruthMines.JacobianConjecture.jacobianBracket
+  unfold TruthMines.Core.Algebra.PlanarJacobian.jacobianBracket
   have hA : HasMaxWeight (w₁ + w₂ - 1)
       (MvPolynomial.pderiv (0 : Fin 2) M₁ * MvPolynomial.pderiv (1 : Fin 2) M₂) := by
     have := h₁.pderiv_zero.mul h₂.pderiv_one
@@ -516,7 +518,7 @@ theorem HasMaxXDeg.pderiv_one {d : ℕ} {M : MvPolynomial (Fin 2) R}
 theorem HasMaxXDeg.jacobianBracket {d₁ d₂ : ℕ} {M₁ M₂ : MvPolynomial (Fin 2) R}
     (h₁ : HasMaxXDeg (d₁ + 1) M₁) (h₂ : HasMaxXDeg (d₂ + 1) M₂) :
     HasMaxXDeg (d₁ + d₂ + 1) (jacobianBracket M₁ M₂) := by
-  unfold TruthMines.JacobianConjecture.jacobianBracket
+  unfold TruthMines.Core.Algebra.PlanarJacobian.jacobianBracket
   have hA : HasMaxXDeg (d₁ + d₂ + 1)
       (MvPolynomial.pderiv (0 : Fin 2) M₁ * MvPolynomial.pderiv (1 : Fin 2) M₂) := by
     have := h₁.pderiv_zero.mul h₂.pderiv_one

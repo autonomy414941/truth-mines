@@ -21,7 +21,7 @@ This is the $(2,2,k)$ family in
 [Browning and Verzobio, equation (1.1) and the discussion on pages 1–3](https://arxiv.org/pdf/2608.24512#page=1).
 The exponent is $1/2+1/2+1/k-1$. The order of the exponents matters
 here. The $k$-full entry is the sum. For $k=2$,
-[SquarefulTriples](../../SquarefulTriples/README.md) also determines the
+[SquarefulTriples](../SquarefulTriples/README.md) also determines the
 predicted local factors and a negative secondary term.
 
 ## A finite descent with bounds uniform in the coefficients

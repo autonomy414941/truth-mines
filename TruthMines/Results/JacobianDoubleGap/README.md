@@ -2,7 +2,7 @@
 
 Let $P, Q \in K[x, y]$ be a plane Keller pair over a field $K$ of characteristic
 zero (`IsPlanarKellerPair P Q` from
-[JacobianConjecture/Statement.lean](../JacobianConjecture/Statement.lean)).
+[Core planar Jacobian vocabulary](../../Core/Algebra/Polynomial/PlanarJacobian/Basic.lean)).
 Suppose their ordinary total degrees satisfy $\deg P = a$ and $\deg Q = 2a + t$
 with $0 < t$ and $2t^2 < a$. Then $t \mid a$, and there exists a prime $p$ such
 that $p \mid a / t$ and $3p \le t$.

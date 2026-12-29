@@ -1,5 +1,7 @@
 # From stabilizer energy to entropy and exponentially small spectral weight
 
+The finite binary Weyl operator algebra is shared in [`Core/InformationTheory/Quantum/Stabilizer`](../../Core/InformationTheory/Quantum/Stabilizer/README.md). The original Z^b X^a phase convention and the native joint-eigenvector specification are unchanged.
+
 The package contains two verified theorems. The original pure-state statement `transfer` and its proof are below. The [mixed-state theorem `concentration`](Concentration.md) uses relative entropy of coherence and gives an exponent proportional to m/g with no bound on the number of shifts per block. It improves the N/L³ circuit exponent below to N/L², including arbitrary finite ancillary width. Its applications include a low-temperature bound on the signed stabilizer cost after unrestricted shallow processing.
 
 ## Result and external target

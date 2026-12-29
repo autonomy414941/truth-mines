@@ -13,7 +13,7 @@ set_option autoImplicit false
 open Polynomial NumberField Set
 open scoped Classical BigOperators
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

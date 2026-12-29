@@ -1,8 +1,9 @@
 module
 
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import TruthMines.Results.CompressWithAnother.PriceBalance
-public import TruthMines.Results.CompressWithAnother.Reachable
-public import TruthMines.Results.TripleRendezvous.Balance
+public import TruthMines.Core.Automata.ReachablePairs.Bounds
+public import TruthMines.Core.Automata.ReachablePairs.Scales
 
 /-!
 # The cost of isolating a prescribed state
@@ -19,7 +20,10 @@ For corank `c` the two competing inequalities are `2T ≤ c²` and
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs Finset
+
+
+open scoped Classical
 
 namespace TruthMines.Results.CompressWithAnother
 
@@ -52,7 +56,7 @@ private lemma Isolated.low_corank (hT : Isolated A q T)
     have hh := hrank (v ++ u) (by rw [List.length_append]; omega)
     rwa [A.image_append] at hh
   have hd (u : List α) (hu : u.length ≤ P) (x : Q) (hx : x ∈ A.image R u) :
-      #(neighbors (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
     obtain ⟨a, ha, hcut⟩ := hT.omissions (t := t+P) hsc (v ++ u)
       (by rw [List.length_append]; omega) x (by rwa [A.image_append])
     rw [A.image_append univ v u, ← show R = A.image univ v from rfl] at hcut
@@ -76,7 +80,7 @@ lemma short_image_pair_tradeoff (k : ℕ) (hk : 0 < k) :
       ∃ (v : List α) (c : ℕ), v.length ≤ D*Fintype.card Q ∧
         #(A.image univ v)+c = Fintype.card Q ∧
         2*k*(T+1) ≤ k*c^2 + Fintype.card Q^2 + C*Fintype.card Q := by
-  obtain ⟨D, hp⟩ := parameters k hk
+  obtain ⟨D, hp⟩ := exists_uniform_scale_parameters k hk
   let C := 24*k + 4*k*D
   refine ⟨D, C, ?_⟩
   intro Q α _ _ _ A hsync hsc hn q T hT

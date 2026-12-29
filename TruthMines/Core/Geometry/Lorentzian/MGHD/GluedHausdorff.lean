@@ -8,6 +8,7 @@ import TruthMines.Core.Geometry.Lorentzian.MGHD.HarmonicMatching
 import TruthMines.Core.Geometry.Lorentzian.MGHD.HarmonicPullback
 import TruthMines.Core.Geometry.Lorentzian.MGHD.GluedExtension
 import TruthMines.Core.Geometry.Lorentzian.MGHD.CausalCompactness
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 
 /-!
 # Hausdorffness of the maximal common-subdevelopment gluing
@@ -89,49 +90,6 @@ private lemma splitChart_symm_succ (t : ℝ) (x : Vec3) (i : Fin 3) : (splitChar
 private theorem spacePart_continuous : Continuous (fun _y => (splitChart _y).2) :=
   (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous.comp
     (continuous_pi fun i : Fin 3 => (EuclideanSpace.proj i.succ).continuous)
-
-/-- Entrywise smoothness of the inverse of a smooth matrix-valued map where `det ≠ 0`,
-via Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`. -/
-private theorem contDiffOn_matrix_inv_entry {U : Set Vec4} (oU : IsOpen U)
-    {M : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
-    (hM : ∀ i j : Fin 4, ContDiffOn ℝ ∞ (fun y => M y i j) U)
-    (hdet : ∀ y ∈ U, (M y).det ≠ 0) (a b : Fin 4) :
-    ContDiffOn ℝ ∞ (fun y => (M y)⁻¹ a b) U := fun y hy => by
-  let eMat := Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)
-  let eL : (Fin 4 → Fin 4 → ℝ) →L[ℝ] (Vec4 →L[ℝ] Vec4) :=
-    (eMat.toAlgEquiv.toLinearEquiv.toLinearMap.comp
-      (LinearMap.id : (Fin 4 → Fin 4 → ℝ) →ₗ[ℝ] Matrix (Fin 4) (Fin 4) ℝ)).toContinuousLinearMap
-  have hM_at : ContDiffAt ℝ ∞ (fun z : Vec4 => (fun i j : Fin 4 => M z i j)) y :=
-    contDiffAt_pi.2 fun i => contDiffAt_pi.2 fun j => (hM i j).contDiffAt (oU.mem_nhds hy)
-  have hinv_u : IsUnit (M y) := (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (hdet y hy))
-  obtain ⟨u, hu⟩ := hinv_u
-  let eCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse (eMat u.val) (eMat u.inv)
-    (fun v => by change (eMat u.inv * eMat u.val) v = v; rw [← map_mul, u.inv_val, map_one]; rfl)
-    (fun v => by change (eMat u.val * eMat u.inv) v = v; rw [← map_mul, u.val_inv, map_one]; rfl)
-  have hCL_inv : (eMat (M y)).IsInvertible := ⟨eCL, by rw [← hu]; rfl⟩
-  have hinv_eq (z : Vec4) (hz : z ∈ U) :
-      (M z)⁻¹ a b = ((eMat (M z)).inverse (EuclideanSpace.single b 1)) a := by
-    obtain ⟨uz, huz⟩ := (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (hdet z hz))
-    let eCLz : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse (eMat uz.val) (eMat uz.inv)
-      (fun v => by change (eMat uz.inv * eMat uz.val) v = v; rw [← map_mul, uz.inv_val, map_one]; rfl)
-      (fun v => by change (eMat uz.val * eMat uz.inv) v = v; rw [← map_mul, uz.val_inv, map_one]; rfl)
-    have hcz : eMat (M z) = eCLz.toContinuousLinearMap := by rw [← huz]; rfl
-    rw [hcz, ContinuousLinearMap.inverse_equiv eCLz]
-    have hiz : (M z)⁻¹ = uz.inv := Matrix.inv_eq_right_inv (by rw [← huz]; exact uz.val_inv)
-    rw [hiz]
-    change uz.inv a b = (eMat uz.inv (EuclideanSpace.single b 1)).ofLp a
-    simp [eMat, Matrix.ofLp_toEuclideanCLM, Matrix.mulVec, dotProduct, EuclideanSpace.single]
-  have he_sm : ContDiffAt ℝ ∞ (fun z => eMat (M z)) y :=
-    eL.contDiff.contDiffAt.comp y hM_at
-  have hmap_sm : ContDiffAt ℝ ∞ (fun z => (eMat (M z)).inverse) y :=
-    ContDiffAt.comp (g := ContinuousLinearMap.inverse) (f := fun z => eMat (M z)) y
-      (hCL_inv.contDiffAt_map_inverse (n := ∞)) he_sm
-  let evB : (Vec4 →L[ℝ] Vec4) →L[ℝ] Vec4 :=
-    ContinuousLinearMap.apply ℝ Vec4 (EuclideanSpace.single b 1)
-  have heval_sm : ContDiffAt ℝ ∞ (fun z => ((eMat (M z)).inverse (EuclideanSpace.single b 1)) a) y :=
-    (EuclideanSpace.proj a : Vec4 →L[ℝ] ℝ).contDiff.contDiffAt.comp y
-      (evB.contDiff.contDiffAt.comp y hmap_sm)
-  exact (heval_sm.congr_of_eventuallyEq (Filter.mem_of_superset (oU.mem_nhds hy) (fun z hz => hinv_eq z hz))).contDiffWithinAt
 
 /-- Smoothness of the contracted Christoffel coefficient `B y α = g^{pr}(y) Γ^α_{pr}(y)`. -/
 private theorem harmonic_B_smooth
@@ -2334,9 +2292,9 @@ private theorem not_future_frontier_pair {m : ℕ}
       (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)).comp y
       (hsm₂.contMDiffAt (exp₂.open_source.mem_nhds (hball₂ hy)))).contDiffAt.contDiffWithinAt
   have hg₁_inv_sm (i j : Fin 4) : ContDiffOn ℝ ∞ (fun y => (g₁ y)⁻¹ i j) (Metric.ball 0 ρ₀) :=
-    contDiffOn_matrix_inv_entry Metric.isOpen_ball hg₁_sm (fun y hy => (hball₁_prop y hy).1) i j
+    TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_inv hg₁_sm (fun y hy => (hball₁_prop y hy).1) i j
   have hg₂_inv_sm (i j : Fin 4) : ContDiffOn ℝ ∞ (fun y => (g₂ y)⁻¹ i j) (Metric.ball 0 ρ₀) :=
-    contDiffOn_matrix_inv_entry Metric.isOpen_ball hg₂_sm (fun y hy => (hball₂_prop y hy).1) i j
+    TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_inv hg₂_sm (fun y hy => (hball₂_prop y hy).1) i j
   have hB₁_sm (α : Fin 4) : ContDiffOn ℝ ∞ (fun y => B₁ y α) (Metric.ball 0 ρ₀) :=
     harmonic_B_smooth D₁.metric DM₁ hmet₁ htor₁ exp₁.symm hexp₁_atlas hball₁ hg₁_inv_sm α
   have hB₂_sm (α : Fin 4) : ContDiffOn ℝ ∞ (fun y => B₂ y α) (Metric.ball 0 ρ₀) :=

@@ -65,7 +65,7 @@ At $A=B=C=d$ this counts ordered triples of distinct neighbors. Every coordinate
 
 ## Four and five colors with fewer inputs
 
-The certificate for $R(3,3,4,4)\le429$ assumes only $R(3,3,4)\le30$. It formalizes the repository's earlier integer certificate. The same experiment already derived 1483 and 5930 using Dauth's separate $R(4,4,4)\le198$. [Earlier certificate](../../../experiments/four-colour-ramsey-star-weights/README.md) · [Codish, Frank, Itzhakov and Miller](https://doi.org/10.1007/s10601-016-9240-3)
+The certificate for $R(3,3,4,4)\le429$ assumes only $R(3,3,4)\le30$. It formalizes the repository's earlier integer certificate. The same experiment already derived 1483 and 5930 using Dauth's separate $R(4,4,4)\le198$. Earlier certificate (previously in the removed `experiments/four-colour-ramsey-star-weights` directory) · [Codish, Frank, Itzhakov and Miller](https://doi.org/10.1007/s10601-016-9240-3)
 
 For $R(3,3,3,4,4)\le3047$, the only additional hypothesis is $R(3,3,3,3)\le60$. The recurrence gives 147 for $(3,3,3,4)$ using parity, 297 for five triangles, and then $4\cdot147+297-3=882$ for $(3,3,3,3,4)$. At order $3\cdot429+2\cdot882-4=3047$, each vertex of an avoiding coloring would have degree 881 in either color with threshold four. An odd number of odd degrees contradicts the handshaking lemma. [Lean proof](FourColorThreshold.lean) · [Tatarević's bound](https://arxiv.org/abs/2610.36648v2)
 

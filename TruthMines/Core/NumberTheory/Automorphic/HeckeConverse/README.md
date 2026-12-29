@@ -55,7 +55,7 @@ with exactly the original coefficients at every point of the upper half-plane.
 | `Theorem` | `hecke_level_one_converse` and `hecke_converse_of_dirichlet_convergence` |
 
 This is the holomorphic, conductor-one case of the **converse-theorem stage**
-of the approved [GL(n) automorphic foundation](../../../FOUNDATIONS.md).
+of the approved [GL(n) automorphic foundation](../../../README.md).
 The scalar Archimedean inversion, contour shift, and two-function reflection
 steps apply term by term to a different series and its dual. A higher-level
 Jacquet–Langlands or Weil converse requires additional input, in particular

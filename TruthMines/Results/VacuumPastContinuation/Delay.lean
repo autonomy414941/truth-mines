@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumPastContinuation.Statement
-public import TruthMines.VacuumShrinkingEndContinuation.CollarReduction
+public import TruthMines.Results.VacuumShrinkingEndContinuation.CollarReduction
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

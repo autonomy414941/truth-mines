@@ -16,7 +16,7 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.CFT
 open TruthMines.Core.NumberTheory.Arith.Thesis
 open TruthMines.Core.NumberTheory
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

@@ -4,6 +4,8 @@ public import TruthMines.Results.CramerWold.Upper
 public import Mathlib.Probability.Distributions.Pareto
 public import TruthMines.Core.Probability.ProbabilityMixtures
 
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+
 /-!
 # The Pareto variable used in the sharpness examples
 -/

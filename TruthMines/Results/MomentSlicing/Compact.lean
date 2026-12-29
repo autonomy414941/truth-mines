@@ -9,6 +9,8 @@ public import TruthMines.Results.MomentSlicing.Geometric
 
 @[expose] public section
 
+open TruthMines.Core.MeasureTheory.WeakMoment
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 
@@ -16,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
 
 lemma local_ge : 1 ≤ localConstant :=
   one_le_mul_of_one_le_of_one_le

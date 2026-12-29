@@ -85,7 +85,7 @@ be the group of finitary isometries.
    isometry with infinitely many eigenvalues would produce such a sequence.
    Gelfand's theorem, that an isometry with spectrum $\{1\}$ is the identity,
    handles the rest.
-2. **Almost orthogonal conjugates** ([Averaging.lean](Averaging.lean),
+2. **Almost orthogonal conjugates** ([Averaging.lean](../../Core/Analysis/FiniteDimensionalIsometry/Averaging.lean),
    [MovingProjection.lean](MovingProjection.lean),
    [AverageProjection.lean](AverageProjection.lean),
    [OrthogonalConjugates.lean](OrthogonalConjugates.lean)). Let $T\ne1$ belong
@@ -146,8 +146,9 @@ be the group of finitary isometries.
    bounded orbits, so it has a fixed point there, and $X=F\oplus H$. By step 1
    every isometry of $X$ is a unimodular scalar times an element of $\mathcal G$.
 
-Auerbach's theorem, with constants depending only on the dimension, is taken
-from [MazurRotationFiniteRankIsometry](../MazurRotationFiniteRankIsometry).
+The dimension-dependent invariant form, Euclidean model, and finite-dimensional
+averaging theorems are provided by
+[Core/Analysis/FiniteDimensionalIsometry](../../Core/Analysis/FiniteDimensionalIsometry/README.md).
 
 ## Scope
 

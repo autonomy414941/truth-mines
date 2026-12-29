@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.RecoveringSets
 
 open Finset Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 open TruthMines.Sandglass
 open TruthMines.Sandglass.Antithetic

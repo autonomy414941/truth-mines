@@ -16,38 +16,13 @@ noncomputable section
 
 namespace TruthMines.MomentSlicing
 
-open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
 
 variable {d m : ℕ} {q M S : ℝ}
 
-lemma Weak.zero {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
-    {f : X → ℝ} (h : Weak μ f q 0) (hn : ∀ x, 0 ≤ f x) : f =ᵐ[μ] 0 := by
-  have he (n : ℕ) : ∀ᵐ x ∂μ, f x < 1 / (n+1 : ℝ) := by
-    rw [ae_iff]
-    simp only [not_lt]
-    rw [← measureReal_eq_zero_iff]
-    refine le_antisymm ?_ measureReal_nonneg
-    exact nonpos_of_mul_nonpos_right (h _ (by positivity)) (by positivity)
-  filter_upwards [ae_all_iff.mpr he] with x hx
-  refine le_antisymm (le_of_not_gt fun h' => ?_) (hn x)
-  obtain ⟨n,hlt⟩ := exists_nat_one_div_lt h'
-  exact (hx n).not_ge hlt.le
-
-lemma Tails.point {μ : Measure (Space d)} [IsProbabilityMeasure μ]
-    (h : Tails μ q 0) : μ = Measure.dirac 0 := by
-  have he : id =ᵐ[μ] fun _ => (0 : Space d) := by
-    filter_upwards [Weak.zero h (fun _ => norm_nonneg _)] with x hx
-    exact norm_eq_zero.mp hx
-  simpa [Measure.map_const] using Measure.map_congr he
-
-lemma mix_pos (m : ℕ) (hq : 1 < q) : 0 < mix m q := by
-  have : 0 < q := by linarith
-  unfold mix
-  positivity
-
-lemma mix_lt (hm : 0 < m) (hq : 1 < q) : mix m q < 1 := by
-  have h : (0:ℝ) < m := by exact_mod_cast hm
-  exact (div_lt_one (by linarith : 0 < q+m)).mpr (by linarith)
+lemma mix_eq (m : ℕ) (hq : 1 < q) : critical m q + (q-1) * mix m q = q := by
+  rw [critical_mix,← add_mul,mix,show (m+1:ℝ)+(q-1) = q+m by ring,
+    mul_div_cancel₀ _ (by linarith [Nat.cast_nonneg (α := ℝ) m])]
 
 lemma absolute_ge : 1 ≤ absolute :=
   one_le_mul_of_one_le_of_one_le (by norm_num) global_ge

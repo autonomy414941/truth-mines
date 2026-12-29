@@ -1,32 +1,31 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
-public import TruthMines.Results.MultiplicativeBsdRegulator.ThetaAndThirdKindPeriods
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexSurjectivity
+public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.GenusOne
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Piecewise
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Cover
 public import TruthMines.Core.NumberTheory.Transcendence.Deep.Lisse.EtGalois
 public import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
-public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
-public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Topology.Homotopy.Lifting
 
 /-!
 # Holomorphic Elliptic Parametrization, Symmetric Theta Doubling, and Third-Kind Period Formula
 
-Builds on `ThetaAndThirdKindPeriods` to establish:
+Builds on the shared complex Tate uniformization to establish:
 1. **Section 1 (`HolomorphicEllipticParametrizationAndRealDoubles`)**:
    Nonvanishing `A ≠ 0 ∧ B ≠ 0` under `1 < ‖j‖_p`, scaled holomorphic parametrization `(XE, YE, ZE)`
    with lattice `periodLattice ω₁ ω₂`, derivatives `deriv XE = 2 YE` and `deriv YE = 3 XE² + A`,
    analytic group homomorphism `ellipticParamPoint_add`, reality on `ℝ \ (ω₁ • ℤ)`, and real
    uniformization `z_S ∈ (0, ω₁)` of every non-zero rational double `S = 2 • R`.
 2. **Section 2 (`SymmetricThetaDoublingAndArchimedeanHeight`)**:
-   Entire symmetric theta function `thetaSym`, `logDeriv (thetaSym ω₁ q) = -ZE ω₁ q`, global theta
+   Shared Core symmetric theta function `thetaSym`, `logDeriv (thetaSym ω₁ q) = -ZE ω₁ q`, global theta
    doubling `thetaSym (2 z) = C_doub * (YE z * thetaSym z ^ 4)` via `logDeriv_eqOn_iff` on
    `(2⁻¹ • Λ)ᶜ`, compact-circle archimedean height telescoping, and
    `4 ĥ_E(S) = log ‖Ψ_S(3 z_S) / Ψ_S(2 z_S)‖ + log r_S`.
@@ -45,6 +44,8 @@ open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
@@ -97,58 +98,6 @@ theorem shortIntegralA_ne_zero_and_B_ne_zero_of_mult (A B : ℤ)
     have hle1 : ‖((1728 : ℤ) : ℚ_[p])‖ ≤ 1 := IsUltrametricDist.norm_intCast_le_one ℚ_[p] 1728
     linarith
 
-/-- Exponential uniformizing coordinate `u(z) = exp(2 π i z / ω₁)`. -/
-def uParam (ω₁ : ℝ) (z : ℂ) : ℂ :=
-  cexp (2 * Real.pi * I * z / (ω₁ : ℂ))
-
-/-- Scaling factor `λ = 2 π i / ω₁`. -/
-def scaleLam (ω₁ : ℝ) : ℂ :=
-  2 * Real.pi * I / (ω₁ : ℂ)
-
-theorem scaleLam_ne_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) : scaleLam ω₁ ≠ 0 := by
-  unfold scaleLam
-  exact div_ne_zero
-    (mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
-      Complex.I_ne_zero)
-    (Complex.ofReal_ne_zero.mpr hω₁.ne')
-
-theorem uParam_eq_cexp_scaleLam (ω₁ : ℝ) (z : ℂ) :
-    uParam ω₁ z = cexp (scaleLam ω₁ * z) := by
-  unfold uParam scaleLam
-  congr 1; ring
-
-theorem uParam_ne_zero (ω₁ : ℝ) (z : ℂ) : uParam ω₁ z ≠ 0 :=
-  Complex.exp_ne_zero _
-
-/-- Unit wrapper for `uParam ω₁ z`. -/
-def uParamUnit (ω₁ : ℝ) (z : ℂ) : ℂˣ :=
-  Units.mk0 (uParam ω₁ z) (uParam_ne_zero ω₁ z)
-
-theorem uParam_zero (ω₁ : ℝ) : uParam ω₁ 0 = 1 := by
-  simp [uParam]
-
-theorem uParam_add {ω₁ : ℝ} (_hω₁ : 0 < ω₁) (z₁ z₂ : ℂ) :
-    uParam ω₁ (z₁ + z₂) = uParam ω₁ z₁ * uParam ω₁ z₂ := by
-  simp only [uParam_eq_cexp_scaleLam, mul_add, Complex.exp_add]
-
-theorem uParam_neg (ω₁ : ℝ) (z : ℂ) :
-    uParam ω₁ (-z) = (uParam ω₁ z)⁻¹ := by
-  simp only [uParam_eq_cexp_scaleLam, mul_neg, Complex.exp_neg]
-
-theorem uParam_sub {ω₁ : ℝ} (hω₁ : 0 < ω₁) (z₁ z₂ : ℂ) :
-    uParam ω₁ (z₁ - z₂) = uParam ω₁ z₁ * (uParam ω₁ z₂)⁻¹ := by
-  rw [sub_eq_add_neg, uParam_add hω₁, uParam_neg]
-
-theorem uParam_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (z : ℂ) :
-    uParam ω₁ (z + (ω₁ : ℂ)) = uParam ω₁ z := by
-  have hω₁_ne : (ω₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hω₁.ne'
-  rw [uParam_add hω₁]
-  have h1 : uParam ω₁ (ω₁ : ℂ) = 1 := by
-    unfold uParam
-    rw [mul_div_cancel_right₀ _ hω₁_ne]
-    exact Complex.exp_two_pi_mul_I
-  rw [h1, mul_one]
-
 /-- Period lattice `Λ = ℤ ω₁ + ℤ ω₂ ⊂ ℂ`. -/
 def periodLattice (ω₁ : ℝ) (ω₂ : ℂ) : Set ℂ :=
   (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ω₂ : Set ℂ)
@@ -179,473 +128,10 @@ theorem mem_periodLattice_iff_pow_mul_uParam {ω₁ : ℝ} (hω₁ : 0 < ω₁) 
   exact TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp
     (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z
 
-theorem countable_periodLattice (ω₁ : ℝ) (ω₂ : ℂ) :
-    (periodLattice ω₁ ω₂).Countable := by
-  let f : ℤ × ℤ → ℂ := fun p ↦ (p.1 : ℂ) * (ω₁ : ℂ) + (p.2 : ℂ) * ω₂
-  have hsub : periodLattice ω₁ ω₂ ⊆ Set.range f := by
-    rintro z ⟨m₁, m₂, rfl⟩; exact ⟨(m₁, m₂), rfl⟩
-  exact (Set.countable_range f).mono hsub
-
 theorem isClosed_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) :
     IsClosed (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) := by
   exact TruthMines.Core.Geometry.Hodge.isClosed_pairPeriodLattice
     (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ
-
-/-- Scaled Weierstrass `X_E(z) = (2 π i / ω₁)² · tateShortX(u(z), q)`. -/
-def XE (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  scaleLam ω₁ ^ 2 * tateShortX (uParam ω₁ z) q
-
-/-- Scaled Weierstrass `Y_E(z) = (2 π i / ω₁)³ · tateShortY(u(z), q)` (`= ℘'(z)/2`). -/
-def YE (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  scaleLam ω₁ ^ 3 * tateShortY (uParam ω₁ z) q
-
-/-- Scaled quasi-periodic `Z_E(z) = (2 π i / ω₁) · tateZeta(u(z), q)`. -/
-def ZE (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  scaleLam ω₁ * tateZeta (uParam ω₁ z) q
-
-theorem XE_neg (ω₁ : ℝ) (q z : ℂ) :
-    XE ω₁ q (-z) = XE ω₁ q z := by
-  simp [XE, uParam_neg, tateShortX_inv]
-
-theorem YE_neg (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) (z : ℂ) :
-    YE ω₁ q (-z) = -YE ω₁ q z := by
-  simp only [YE, uParam_neg, complex_tateShortY_inv hq1, mul_neg]
-
-theorem ZE_neg {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {z : ℂ}
-    (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    ZE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (-z) =
-      -ZE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z := by
-  have hu1 : uParam ω₁ z ≠ 1 := by
-    intro h1
-    apply hz
-    rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ]
-    exact ⟨0, by simp [h1]⟩
-  simp only [ZE, uParam_neg, complex_tateZeta_inv (uParam_ne_zero ω₁ z) hu1, mul_neg]
-
-theorem XE_add_period {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ)
-    {w : ℂ} (hw : w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z + w) =
-      XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z := by
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq0 : q ≠ 0 := Complex.exp_ne_zero _
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  obtain ⟨m, hm⟩ := (mem_periodLattice_iff_pow_mul_uParam hω₁ τ w).mp hw
-  have huw : uParam ω₁ w = q ^ (-m) := by
-    rw [_root_.zpow_neg]
-    have hm' : uParam ω₁ w * q ^ m = 1 := by rw [mul_comm]; exact hm
-    exact (mul_eq_one_iff_eq_inv₀ (zpow_ne_zero m hq0)).mp hm'
-  unfold XE
-  rw [uParam_add hω₁, huw, mul_comm (uParam ω₁ z),
-    complex_tateShortX_zpow_mul hq0 hq1 (-m)]
-
-theorem YE_add_period {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ)
-    {w : ℂ} (hw : w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z + w) =
-      YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z := by
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq0 : q ≠ 0 := Complex.exp_ne_zero _
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  obtain ⟨m, hm⟩ := (mem_periodLattice_iff_pow_mul_uParam hω₁ τ w).mp hw
-  have huw : uParam ω₁ w = q ^ (-m) := by
-    rw [_root_.zpow_neg]
-    have hm' : uParam ω₁ w * q ^ m = 1 := by rw [mul_comm]; exact hm
-    exact (mul_eq_one_iff_eq_inv₀ (zpow_ne_zero m hq0)).mp hm'
-  unfold YE
-  rw [uParam_add hω₁, huw, mul_comm (uParam ω₁ z),
-    complex_tateShortY_zpow_mul hq0 hq1 (-m)]
-
-/-- Pointwise short Weierstrass cubic equation `YE(z)² = XE(z)³ + A · XE(z) + B` for
-`z ∉ periodLattice ω₁ (ω₁ * τ)`. -/
-theorem YE_sq_eq_cubic {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z ^ 2 =
-      XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z ^ 3 +
-        A * XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z + B := by
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hu_not_pow : ∀ m : ℤ, q ^ m * uParam ω₁ z ≠ 1 := fun m hm ↦
-    hz ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ z).mpr ⟨m, hm⟩)
-  have hcub := complex_tateShortY_sq_eq_cubic hq0 hq1 (uParam_ne_zero ω₁ z) hu_not_pow
-  unfold XE YE
-  rw [← hA, ← hB]
-  linear_combination (scaleLam ω₁) ^ 6 * hcub
-
-/-- Analytic additive homomorphism `ℂ →+ (shortWeierstrassCurve A B).toAffine.Point` sending
-`z ∈ periodLattice ω₁ (ω₁ * τ)` to `0` and `z ∉ periodLattice ω₁ (ω₁ * τ)` to `(XE z, YE z)`. -/
-def ellipticParamPoint {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) (z : ℂ) :
-    (shortWeierstrassCurve A B).toAffine.Point := by
-  classical
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  let lamU : ℂˣ := Units.mk0 (scaleLam ω₁) (scaleLam_ne_zero hω₁)
-  have hA' : tateShortA q = ((lamU⁻¹ : ℂˣ) : ℂ) ^ 4 * A := by
-    rw [← hA, Units.val_inv_eq_inv_val]; dsimp [lamU]
-    field_simp [scaleLam_ne_zero hω₁]
-  have hB' : tateShortB q = ((lamU⁻¹ : ℂˣ) : ℂ) ^ 6 * B := by
-    rw [← hB, Units.val_inv_eq_inv_val]; dsimp [lamU]
-    field_simp [scaleLam_ne_zero hω₁]
-  exact shortHomothetyEquiv (lamU⁻¹) hA' hB'
-    (complexTateShortPoint hq0 hq1 (uParamUnit ω₁ z))
-
-theorem ellipticParamPoint_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) (z : ℂ) :
-    ellipticParamPoint hω₁ τ hA hB z = 0 ↔ z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
-  classical
-  unfold ellipticParamPoint
-  dsimp only
-  rw [AddEquiv.map_eq_zero_iff, complexTateShortPoint_eq_zero_iff,
-    mem_periodLattice_iff_pow_mul_uParam hω₁ τ]
-  rfl
-
-theorem ellipticParamPoint_of_not_mem {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    [hEll : (shortWeierstrassCurve A B).IsElliptic]
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    ∃ hns : (shortWeierstrassCurve A B).toAffine.Nonsingular
-        (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z)
-        (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z),
-      ellipticParamPoint hω₁ τ hA hB z =
-        Point.some (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z)
-          (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z) hns := by
-  classical
-  have hns : (shortWeierstrassCurve A B).toAffine.Nonsingular
-      (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z)
-      (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z) := by
-    rw [← WeierstrassCurve.Affine.equation_iff_nonsingular, WeierstrassCurve.Affine.equation_iff]
-    dsimp [shortWeierstrassCurve]
-    linear_combination YE_sq_eq_cubic hω₁ τ hA hB hz
-  refine ⟨hns, ?_⟩
-  unfold ellipticParamPoint
-  dsimp only
-  have hu : ∀ m : ℤ, (cexp (2 * Real.pi * I * (τ : ℂ))) ^ m * ((uParamUnit ω₁ z : ℂˣ) : ℂ) ≠ 1 :=
-    fun m hm ↦ hz ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ z).mpr ⟨m, hm⟩)
-  rw [complexTateShortPoint_of_not_pow _ _ hu]
-  simp [shortHomothetyEquiv, affineCurveEqPointEquiv, variableChangePointEquiv,
-    variableChangePointFun, variableChangeX, variableChangeY, XE, YE, uParamUnit]
-
-theorem ellipticParamPoint_add {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) (z₁ z₂ : ℂ) :
-    ellipticParamPoint hω₁ τ hA hB (z₁ + z₂) =
-      ellipticParamPoint hω₁ τ hA hB z₁ + ellipticParamPoint hω₁ τ hA hB z₂ := by
-  classical
-  unfold ellipticParamPoint
-  dsimp only
-  have hu : uParamUnit ω₁ (z₁ + z₂) = uParamUnit ω₁ z₁ * uParamUnit ω₁ z₂ :=
-    Units.ext (uParam_add hω₁ z₁ z₂)
-  rw [hu, complexTateShortPoint_mul, map_add]
-
-/-- Bundled additive homomorphism `ℂ →+ (shortWeierstrassCurve A B).toAffine.Point`. -/
-def ellipticParamAddHom {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) :
-    ℂ →+ (shortWeierstrassCurve A B).toAffine.Point where
-  toFun := ellipticParamPoint hω₁ τ hA hB
-  map_zero' := (ellipticParamPoint_eq_zero_iff hω₁ τ hA hB 0).mpr (zero_mem_periodLattice _ _)
-  map_add' := ellipticParamPoint_add hω₁ τ hA hB
-
-theorem ellipticParamPoint_nsmul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    (n : ℕ) (z : ℂ) :
-    ellipticParamPoint hω₁ τ hA hB ((n : ℂ) * z) =
-      n • ellipticParamPoint hω₁ τ hA hB z := by
-  have h := map_nsmul (ellipticParamAddHom hω₁ τ hA hB) n z
-  simpa [ellipticParamAddHom] using h
-
-/-- Holomorphic derivative of `ZE` and `XE` at every `z ∉ periodLattice ω₁ (ω₁ * τ)`:
-- `HasDerivAt (ZE ω₁ q) (scaleLam ω₁ ^ 2 * (tateShortX (uParam ω₁ z) q + 2 * tateS 1 q - 1/12)) z`,
-- `HasDerivAt (XE ω₁ q) (2 * YE ω₁ q z) z`. -/
-theorem hasDerivAt_ZE_and_XE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    HasDerivAt (ZE ω₁ q)
-        (scaleLam ω₁ ^ 2 * (tateShortX (uParam ω₁ z) q + 2 * tateS 1 q - 1 / 12)) z ∧
-      HasDerivAt (XE ω₁ q) (2 * YE ω₁ q z) z := by
-  dsimp only
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  set u := uParam ω₁ z
-  have hu0 : u ≠ 0 := uParam_ne_zero ω₁ z
-  have hu_not_pow : ∀ m : ℤ, q ^ m * u ≠ 1 := fun m hm ↦
-    hz ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ z).mpr ⟨m, hm⟩)
-  obtain ⟨δ, M, hδ_pos, _, hM_pos, happrox⟩ :=
-    complex_tateZeta_and_tateShortX_mul_one_add_approx hq1 hu0 hu_not_pow
-  -- Auxiliary: `f_Z(t) = tateZeta (u * (1 + t)) q` has derivative `tateC 1 u q` at `t = 0`,
-  -- and `f_X(t) = tateShortX (u * (1 + t)) q` has derivative `tateD 1 u q` at `t = 0`.
-  have hd_fZ : HasDerivAt (fun t : ℂ ↦ tateZeta (u * (1 + t)) q) (tateC 1 u q) 0 := by
-    rw [hasDerivAt_iff_isLittleO_nhds_zero]
-    simp only [zero_add]
-    let KZ : ℝ := M + ‖tateC 2 u q‖ + ‖tateC 3 u q‖ + ‖tateC 4 u q‖ + ‖tateC 5 u q‖
-    have hO : (fun t : ℂ ↦ tateZeta (u * (1 + t)) q - tateZeta u q -
-        ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) (tateC 1 u q) t) =O[𝓝 0]
-        (fun t : ℂ ↦ t ^ 2) := by
-      refine Asymptotics.IsBigO.of_bound KZ ?_
-      filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (lt_min hδ_pos zero_lt_one)] with t ht
-      rw [Metric.mem_ball, dist_zero_right] at ht
-      have ht_δ : ‖t‖ ≤ δ := (ht.trans_le (min_le_left _ _)).le
-      have ht_1 : ‖t‖ ≤ 1 := (ht.trans_le (min_le_right _ _)).le
-      have hap := (happrox ht_δ).1
-      have hsmul : ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) (tateC 1 u q) t =
-          tateC 1 u q * t := by simp [mul_comm]
-      rw [hsmul]
-      have hid : tateZeta (u * (1 + t)) q - tateZeta u q - tateC 1 u q * t =
-          (tateZeta (u * (1 + t)) q -
-            (tateZeta u q + tateC 1 u q * t + tateC 2 u q * t ^ 2 +
-              tateC 3 u q * t ^ 3 + tateC 4 u q * t ^ 4 + tateC 5 u q * t ^ 5)) +
-          t ^ 2 * (tateC 2 u q + tateC 3 u q * t + tateC 4 u q * t ^ 2 +
-            tateC 5 u q * t ^ 3) := by ring
-      rw [hid, norm_pow]
-      have ht_p : ∀ m : ℕ, ‖t‖ ^ m ≤ 1 := fun m ↦ pow_le_one₀ (norm_nonneg t) ht_1
-      have h62 : M * ‖t‖ ^ 6 ≤ M * ‖t‖ ^ 2 := by
-        calc M * ‖t‖ ^ 6 = M * ‖t‖ ^ 2 * ‖t‖ ^ 4 := by ring
-          _ ≤ M * ‖t‖ ^ 2 * 1 :=
-              mul_le_mul_of_nonneg_left (ht_p 4) (mul_nonneg hM_pos.le (sq_nonneg _))
-          _ = M * ‖t‖ ^ 2 := mul_one _
-      have htail : ‖t ^ 2 * (tateC 2 u q + tateC 3 u q * t + tateC 4 u q * t ^ 2 +
-          tateC 5 u q * t ^ 3)‖ ≤
-          (‖tateC 2 u q‖ + ‖tateC 3 u q‖ + ‖tateC 4 u q‖ + ‖tateC 5 u q‖) * ‖t‖ ^ 2 := by
-        rw [norm_mul, norm_pow, mul_comm]
-        refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-        have ha1 := norm_add_le (tateC 2 u q + tateC 3 u q * t + tateC 4 u q * t ^ 2)
-          (tateC 5 u q * t ^ 3)
-        have ha2 := norm_add_le (tateC 2 u q + tateC 3 u q * t) (tateC 4 u q * t ^ 2)
-        have ha3 := norm_add_le (tateC 2 u q) (tateC 3 u q * t)
-        have hm3 : ‖tateC 3 u q * t‖ ≤ ‖tateC 3 u q‖ := by
-          rw [norm_mul]; exact mul_le_of_le_one_right (norm_nonneg _) ht_1
-        have hm4 : ‖tateC 4 u q * t ^ 2‖ ≤ ‖tateC 4 u q‖ := by
-          rw [norm_mul, norm_pow]; exact mul_le_of_le_one_right (norm_nonneg _) (ht_p 2)
-        have hm5 : ‖tateC 5 u q * t ^ 3‖ ≤ ‖tateC 5 u q‖ := by
-          rw [norm_mul, norm_pow]; exact mul_le_of_le_one_right (norm_nonneg _) (ht_p 3)
-        linarith
-      have hadd := norm_add_le
-        (tateZeta (u * (1 + t)) q -
-          (tateZeta u q + tateC 1 u q * t + tateC 2 u q * t ^ 2 +
-            tateC 3 u q * t ^ 3 + tateC 4 u q * t ^ 4 + tateC 5 u q * t ^ 5))
-        (t ^ 2 * (tateC 2 u q + tateC 3 u q * t + tateC 4 u q * t ^ 2 + tateC 5 u q * t ^ 3))
-      dsimp only [KZ]; linarith
-    have ho2 : (fun t : ℂ ↦ t ^ 2) =o[𝓝 0] (fun t : ℂ ↦ t) := by
-      refine Asymptotics.isLittleO_iff.mpr fun c hc ↦ ?_
-      filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hc] with t ht
-      rw [Metric.mem_ball, dist_zero_right] at ht
-      rw [norm_pow, sq]
-      exact mul_le_mul_of_nonneg_right ht.le (norm_nonneg t)
-    exact (hO.trans_isLittleO ho2).congr'
-      (Filter.Eventually.of_forall fun t ↦ by simp [mul_comm]) Filter.EventuallyEq.rfl
-  have hd_fX : HasDerivAt (fun t : ℂ ↦ tateShortX (u * (1 + t)) q) (tateD 1 u q) 0 := by
-    rw [hasDerivAt_iff_isLittleO_nhds_zero]
-    simp only [zero_add]
-    let KX : ℝ := M + ‖tateD 2 u q‖ + ‖tateD 3 u q‖ + ‖tateD 4 u q‖
-    have hO : (fun t : ℂ ↦ tateShortX (u * (1 + t)) q - tateShortX u q -
-        ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) (tateD 1 u q) t) =O[𝓝 0]
-        (fun t : ℂ ↦ t ^ 2) := by
-      refine Asymptotics.IsBigO.of_bound KX ?_
-      filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (lt_min hδ_pos zero_lt_one)] with t ht
-      rw [Metric.mem_ball, dist_zero_right] at ht
-      have ht_δ : ‖t‖ ≤ δ := (ht.trans_le (min_le_left _ _)).le
-      have ht_1 : ‖t‖ ≤ 1 := (ht.trans_le (min_le_right _ _)).le
-      have hap := (happrox ht_δ).2
-      have hsmul : ContinuousLinearMap.smulRight (1 : ℂ →L[ℂ] ℂ) (tateD 1 u q) t =
-          tateD 1 u q * t := by simp [mul_comm]
-      rw [hsmul]
-      have hid : tateShortX (u * (1 + t)) q - tateShortX u q - tateD 1 u q * t =
-          (tateShortX (u * (1 + t)) q -
-            (tateShortX u q + tateD 1 u q * t + tateD 2 u q * t ^ 2 +
-              tateD 3 u q * t ^ 3 + tateD 4 u q * t ^ 4)) +
-          t ^ 2 * (tateD 2 u q + tateD 3 u q * t + tateD 4 u q * t ^ 2) := by ring
-      rw [hid, norm_pow]
-      have ht_p : ∀ m : ℕ, ‖t‖ ^ m ≤ 1 := fun m ↦ pow_le_one₀ (norm_nonneg t) ht_1
-      have h52 : M * ‖t‖ ^ 5 ≤ M * ‖t‖ ^ 2 := by
-        calc M * ‖t‖ ^ 5 = M * ‖t‖ ^ 2 * ‖t‖ ^ 3 := by ring
-          _ ≤ M * ‖t‖ ^ 2 * 1 :=
-              mul_le_mul_of_nonneg_left (ht_p 3) (mul_nonneg hM_pos.le (sq_nonneg _))
-          _ = M * ‖t‖ ^ 2 := mul_one _
-      have htail : ‖t ^ 2 * (tateD 2 u q + tateD 3 u q * t + tateD 4 u q * t ^ 2)‖ ≤
-          (‖tateD 2 u q‖ + ‖tateD 3 u q‖ + ‖tateD 4 u q‖) * ‖t‖ ^ 2 := by
-        rw [norm_mul, norm_pow, mul_comm]
-        refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
-        have ha1 := norm_add_le (tateD 2 u q + tateD 3 u q * t) (tateD 4 u q * t ^ 2)
-        have ha2 := norm_add_le (tateD 2 u q) (tateD 3 u q * t)
-        have hm3 : ‖tateD 3 u q * t‖ ≤ ‖tateD 3 u q‖ := by
-          rw [norm_mul]; exact mul_le_of_le_one_right (norm_nonneg _) ht_1
-        have hm4 : ‖tateD 4 u q * t ^ 2‖ ≤ ‖tateD 4 u q‖ := by
-          rw [norm_mul, norm_pow]; exact mul_le_of_le_one_right (norm_nonneg _) (ht_p 2)
-        linarith
-      have hadd := norm_add_le
-        (tateShortX (u * (1 + t)) q -
-          (tateShortX u q + tateD 1 u q * t + tateD 2 u q * t ^ 2 +
-            tateD 3 u q * t ^ 3 + tateD 4 u q * t ^ 4))
-        (t ^ 2 * (tateD 2 u q + tateD 3 u q * t + tateD 4 u q * t ^ 2))
-      dsimp only [KX]; linarith
-    have ho2 : (fun t : ℂ ↦ t ^ 2) =o[𝓝 0] (fun t : ℂ ↦ t) := by
-      refine Asymptotics.isLittleO_iff.mpr fun c hc ↦ ?_
-      filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hc] with t ht
-      rw [Metric.mem_ball, dist_zero_right] at ht
-      rw [norm_pow, sq]
-      exact mul_le_mul_of_nonneg_right ht.le (norm_nonneg t)
-    exact (hO.trans_isLittleO ho2).congr'
-      (Filter.Eventually.of_forall fun t ↦ by simp [mul_comm]) Filter.EventuallyEq.rfl
-  -- Compose with `T(w) = cexp (scaleLam ω₁ * (w - z)) - 1`, which satisfies `T z = 0` and
-  -- `HasDerivAt T (scaleLam ω₁) z`, and `u * (1 + T w) = uParam ω₁ w`:
-  let T : ℂ → ℂ := fun w ↦ cexp (scaleLam ω₁ * (w - z)) - 1
-  have hTz : T z = 0 := by simp [T]
-  have hdT : HasDerivAt T (scaleLam ω₁) z := by
-    have hlin : HasDerivAt (fun w : ℂ ↦ scaleLam ω₁ * (w - z)) (scaleLam ω₁ * 1) z :=
-      ((hasDerivAt_id z).sub_const z).const_mul (scaleLam ω₁)
-    have hexp := hlin.cexp
-    simp only [sub_self, mul_zero, Complex.exp_zero, one_mul, mul_one] at hexp
-    simpa only [T] using hexp.sub_const (1 : ℂ)
-  have hu_T : ∀ w : ℂ, u * (1 + T w) = uParam ω₁ w := by
-    intro w
-    dsimp only [u, T]
-    rw [add_sub_cancel, uParam_eq_cexp_scaleLam, uParam_eq_cexp_scaleLam, ← Complex.exp_add]
-    congr 1; ring
-  have hC1 : tateC 1 u q = tateShortX u q + 2 * tateS 1 q - 1 / 12 :=
-    tateC_one_eq hu0 hu_not_pow
-  have hD1 : tateD 1 u q = 2 * tateShortY u q := by
-    unfold tateD
-    rw [tateC_one_eq hu0 hu_not_pow, tateC_two_eq hu0 hu_not_pow]
-    ring
-  constructor
-  · have hcomp := (hTz ▸ hd_fZ).comp z hdT
-    have hmul := hcomp.const_mul (scaleLam ω₁)
-    have hZE : HasDerivAt (ZE ω₁ q) (scaleLam ω₁ * (tateC 1 u q * scaleLam ω₁)) z :=
-      hmul.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ by
-        dsimp only [ZE, Function.comp_def]; rw [hu_T w])
-    convert hZE using 1
-    rw [hC1]; ring
-  · have hcomp := (hTz ▸ hd_fX).comp z hdT
-    have hmul := hcomp.const_mul (scaleLam ω₁ ^ 2)
-    have hXE : HasDerivAt (XE ω₁ q) (scaleLam ω₁ ^ 2 * (tateD 1 u q * scaleLam ω₁)) z :=
-      hmul.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ by
-        dsimp only [XE, Function.comp_def]; rw [hu_T w])
-    convert hXE using 1
-    rw [hD1]; unfold YE; ring
-
-theorem differentiableOn_XE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) :
-    DifferentiableOn ℂ (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))))
-      (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))ᶜ :=
-  fun _ hz ↦ (hasDerivAt_ZE_and_XE hω₁ τ hz).2.differentiableAt.differentiableWithinAt
-
-theorem differentiableOn_YE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) :
-    DifferentiableOn ℂ (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))))
-      (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))ᶜ := by
-  set U := (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))ᶜ
-  have hU_open : IsOpen U := (isClosed_periodLattice hω₁ τ).isOpen_compl
-  have hder : DifferentiableOn ℂ (deriv (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))))) U :=
-    (differentiableOn_XE hω₁ τ).deriv hU_open
-  refine (hder.const_smul ((1 / 2 : ℂ))).congr fun z hz ↦ ?_
-  rw [Pi.smul_apply, smul_eq_mul, (hasDerivAt_ZE_and_XE hω₁ τ hz).2.deriv]
-  ring
-
-theorem hasDerivAt_YE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (h2z : 2 * z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    YE ω₁ q z ≠ 0 ∧ HasDerivAt (YE ω₁ q) (3 * XE ω₁ q z ^ 2 + A) z := by
-  dsimp only
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hu : ∀ m : ℤ, q ^ m * uParam ω₁ z ≠ 1 := fun m hm ↦
-    hz ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ z).mpr ⟨m, hm⟩)
-  have hu2 : ∀ m : ℤ, q ^ m * (uParam ω₁ z * uParam ω₁ z) ≠ 1 := by
-    intro m hm
-    apply h2z
-    rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ (2 * z),
-      show (2 : ℂ) * z = z + z from two_mul z, uParam_add hω₁]
-    exact ⟨m, hm⟩
-  have hy_s_ne0 := (complex_tateZeta_tangent_slope hq0 hq1 (uParam_ne_zero ω₁ z) hu hu2).2
-  have hYE_ne0 : YE ω₁ q z ≠ 0 :=
-    mul_ne_zero (pow_ne_zero 3 (scaleLam_ne_zero hω₁)) hy_s_ne0
-  have hU_open : IsOpen (periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))ᶜ :=
-    (isClosed_periodLattice hω₁ τ).isOpen_compl
-  have hdY : DifferentiableAt ℂ (YE ω₁ q) z :=
-    (differentiableOn_YE hω₁ τ).differentiableAt (hU_open.mem_nhds hz)
-  have hdY_has : HasDerivAt (YE ω₁ q) (deriv (YE ω₁ q) z) z := hdY.hasDerivAt
-  have hdX : HasDerivAt (XE ω₁ q) (2 * YE ω₁ q z) z := (hasDerivAt_ZE_and_XE hω₁ τ hz).2
-  have hY2_lhs : HasDerivAt (fun w ↦ YE ω₁ q w ^ 2) (2 * YE ω₁ q z * deriv (YE ω₁ q) z) z := by
-    have hcomp : HasDerivAt (fun w ↦ YE ω₁ q w ^ 2)
-        (((2 : ℕ) : ℂ) * YE ω₁ q z ^ (2 - 1) * deriv (YE ω₁ q) z) z :=
-      (hasDerivAt_pow 2 (YE ω₁ q z)).comp z hdY_has
-    simpa using hcomp
-  have hY2_rhs : HasDerivAt (fun w ↦ XE ω₁ q w ^ 3 + A * XE ω₁ q w + B)
-      ((3 * XE ω₁ q z ^ 2 + A) * (2 * YE ω₁ q z)) z := by
-    have h1 : HasDerivAt (fun w ↦ XE ω₁ q w ^ 3) (3 * XE ω₁ q z ^ 2 * (2 * YE ω₁ q z)) z := by
-      have hcomp : HasDerivAt (fun w ↦ XE ω₁ q w ^ 3)
-          (((3 : ℕ) : ℂ) * XE ω₁ q z ^ (3 - 1) * (2 * YE ω₁ q z)) z :=
-        (hasDerivAt_pow 3 (XE ω₁ q z)).comp z hdX
-      simpa using hcomp
-    have h2 : HasDerivAt (fun w ↦ A * XE ω₁ q w) (A * (2 * YE ω₁ q z)) z :=
-      hdX.const_mul A
-    have h12 := (h1.add h2).add_const B
-    convert h12 using 1; ring
-  have hev_eq : (fun w ↦ YE ω₁ q w ^ 2) =ᶠ[𝓝 z]
-      (fun w ↦ XE ω₁ q w ^ 3 + A * XE ω₁ q w + B) := by
-    filter_upwards [hU_open.mem_nhds hz] with w hw
-    exact YE_sq_eq_cubic hω₁ τ hA hB hw
-  have hder_eq : 2 * YE ω₁ q z * deriv (YE ω₁ q) z =
-      (3 * XE ω₁ q z ^ 2 + A) * (2 * YE ω₁ q z) :=
-    (hY2_lhs.congr_of_eventuallyEq hev_eq.symm).unique hY2_rhs
-  have h2YE_ne : 2 * YE ω₁ q z ≠ 0 := mul_ne_zero (by norm_num) hYE_ne0
-  have hd_val : deriv (YE ω₁ q) z = 3 * XE ω₁ q z ^ 2 + A := by
-    apply mul_left_cancel₀ h2YE_ne
-    linear_combination hder_eq
-  exact ⟨hYE_ne0, hd_val ▸ hdY_has⟩
-
-/-- When `q = (q_r : ℂ)` (`|q_r| < 1`) is real and `x : ℝ`, both `XE ω₁ q x` and `YE ω₁ q x`
-are real (`im = 0`). -/
-theorem im_XE_and_YE_ofReal {ω₁ q_r : ℝ} (_hω₁ : 0 < ω₁) (hq_abs : |q_r| < 1) (x : ℝ) :
-    (XE ω₁ (q_r : ℂ) (x : ℂ)).im = 0 ∧ (YE ω₁ (q_r : ℂ) (x : ℂ)).im = 0 := by
-  have hq1 : ‖(q_r : ℂ)‖ < 1 := by simpa [Complex.norm_real] using hq_abs
-  set u := uParam ω₁ (x : ℂ)
-  have hconj_u : starRingEnd ℂ u = u⁻¹ := by
-    dsimp [u, uParam]
-    rw [← Complex.exp_conj, ← Complex.exp_neg]
-    congr 1
-    simp [map_div₀, map_ofNat]
-    ring
-  have hconj_q : starRingEnd ℂ (q_r : ℂ) = (q_r : ℂ) := Complex.conj_ofReal q_r
-  have hconj_XK : ∀ v : ℂ, starRingEnd ℂ (tateXKernel v) = tateXKernel (starRingEnd ℂ v) := by
-    intro v; unfold tateXKernel; simp
-  have hconj_YK : ∀ v : ℂ, starRingEnd ℂ (tateYKernel v) = tateYKernel (starRingEnd ℂ v) := by
-    intro v; unfold tateYKernel; simp
-  have hconj_s1 : starRingEnd ℂ (tateS 1 (q_r : ℂ)) = tateS 1 (q_r : ℂ) :=
-    Complex.conj_eq_iff_im.mpr (im_tateS_ofReal hq_abs 1)
-  have hconj_x : starRingEnd ℂ (tateShortX u (q_r : ℂ)) = tateShortX u (q_r : ℂ) := by
-    have h1 : starRingEnd ℂ (tateShortX u (q_r : ℂ)) = tateShortX (u⁻¹) (q_r : ℂ) := by
-      unfold tateShortX
-      rw [tateX_eq_series u (q_r : ℂ), tateX_eq_series (u⁻¹) (q_r : ℂ)]
-      simp only [map_add, map_sub, map_mul, map_div₀, map_ofNat, map_one, map_pow, map_inv₀,
-        hconj_s1, hconj_XK, hconj_q, hconj_u, Complex.conj_tsum]
-    rw [h1, tateShortX_inv]
-  have hconj_y : starRingEnd ℂ (tateShortY u (q_r : ℂ)) = -tateShortY u (q_r : ℂ) := by
-    have h1 : starRingEnd ℂ (tateShortY u (q_r : ℂ)) = tateShortY (u⁻¹) (q_r : ℂ) := by
-      unfold tateShortY tateY tateX bilateralTateSum
-      simp only [map_add, map_sub, map_mul, map_div₀, map_ofNat, map_pow, map_inv₀,
-        hconj_s1, hconj_YK, hconj_XK, hconj_q, hconj_u, Complex.conj_tsum, inv_inv]
-    rw [h1, complex_tateShortY_inv hq1]
-  have hconj_lam : starRingEnd ℂ (scaleLam ω₁) = -scaleLam ω₁ := by
-    unfold scaleLam; simp [map_div₀, map_ofNat]; ring
-  constructor
-  · apply Complex.conj_eq_iff_im.mp
-    unfold XE
-    rw [map_mul, map_pow, hconj_lam, hconj_x]
-    ring
-  · apply Complex.conj_eq_iff_im.mp
-    unfold YE
-    rw [map_mul, map_pow, hconj_lam, hconj_y]
-    ring
 
 /-- **Real Uniformization of Every Non-Zero Rational Double `S = 2 • R`**:
 For `A, B : ℤ` (`(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic`) with real-`q` Tate
@@ -956,7 +442,7 @@ theorem exists_real_uniformization_of_two_nsmul {A B : ℤ}
     exact_mod_cast hcurve_S.symm
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp hYE_sq with hYE_pos | hYE_neg
   · refine ⟨z₀, hz₀_Ioo, hz₀_not_lat, ?_, x_S, y_S, hns_S, h2R_eq, hXE_z₀, hYE_pos⟩
-    rw [h2R_eq]; simpa [shortPointX] using hXE_z₀
+    rw [h2R_eq]; simpa [shortPointX, LocalReduction.nativeAffineCoordinates] using hXE_z₀
   · set z_S : ℝ := ω₁ - z₀
     have hzS_Ioo : z_S ∈ Set.Ioo (0 : ℝ) ω₁ := by
       dsimp [z_S]; exact ⟨by linarith [hz₀_Ioo.2], by linarith [hz₀_Ioo.1]⟩
@@ -969,1420 +455,13 @@ theorem exists_real_uniformization_of_two_nsmul {A B : ℤ}
       rw [hzS_eq, ← hq_eq, YE_add_period hω₁ τ (-(z₀ : ℂ)) ⟨1, 0, by simp⟩,
         hq_eq, YE_neg ω₁ hqC1, hYE_neg, neg_neg]
     refine ⟨z_S, hzS_Ioo, hzS_not_lat, ?_, x_S, y_S, hns_S, h2R_eq, hXE_zS, hYE_zS⟩
-    rw [h2R_eq]; simpa [shortPointX] using hXE_zS
+    rw [h2R_eq]; simpa [shortPointX, LocalReduction.nativeAffineCoordinates] using hXE_zS
 
 end HolomorphicEllipticParametrizationAndRealDoubles
 
 /-! ## Section 2: Symmetric Theta Doubling, Three-Term Addition, and Archimedean Height -/
 
 section SymmetricThetaDoublingAndArchimedeanHeight
-
-theorem isPreconnected_compl_of_countable {s : Set ℂ} (hs : s.Countable) :
-    IsPreconnected sᶜ := by
-  have hrank : 1 < Module.rank ℝ ℂ := by
-    rw [← Module.finrank_eq_rank, Complex.finrank_real_complex]
-    norm_num
-  exact (hs.isPathConnected_compl_of_one_lt_rank hrank).isConnected.isPreconnected
-
-/-- Leading double-pole limit `z² · XE(z) → 1` as `z → 0` (`z ≠ 0`) for any `0 < ω₁` and
-`‖q‖ < 1`. -/
-theorem tendsto_sq_mul_XE_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    Tendsto (fun z : ℂ ↦ z ^ 2 * XE ω₁ q z) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-  obtain ⟨δ₀, M₀, hδ₀_pos, _, _, happrox_1⟩ :=
-    complex_tateZeta_and_tateShortX_one_add_approx hq1
-  let tFn : ℂ → ℂ := fun z ↦ uParam ω₁ z - 1
-  have ht_deriv : HasDerivAt tFn (scaleLam ω₁) 0 := by
-    have h1 : HasDerivAt (fun z : ℂ ↦ scaleLam ω₁ * z) (scaleLam ω₁ * 1) 0 :=
-      (hasDerivAt_id (0 : ℂ)).const_mul (scaleLam ω₁)
-    have h2 := h1.cexp
-    simp only [mul_zero, Complex.exp_zero, one_mul, mul_one] at h2
-    have h3 := h2.sub_const (1 : ℂ)
-    exact h3.congr_of_eventuallyEq (Filter.Eventually.of_forall fun z ↦ by
-      dsimp [tFn]; rw [uParam_eq_cexp_scaleLam])
-  have ht_slope : Tendsto (fun z : ℂ ↦ tFn z / z) (𝓝[≠] (0 : ℂ)) (𝓝 (scaleLam ω₁)) := by
-    have hs := hasDerivAt_iff_tendsto_slope.mp ht_deriv
-    refine hs.congr fun z ↦ ?_
-    simp [_root_.slope, tFn, uParam_zero, div_eq_inv_mul]
-  have hratio_sq : Tendsto (fun z : ℂ ↦ (scaleLam ω₁ * z / tFn z) ^ 2)
-      (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-    have hinv : Tendsto (fun z : ℂ ↦ scaleLam ω₁ / (tFn z / z))
-        (𝓝[≠] (0 : ℂ)) (𝓝 (scaleLam ω₁ / scaleLam ω₁)) :=
-      tendsto_const_nhds.div ht_slope (scaleLam_ne_zero hω₁)
-    rw [div_self (scaleLam_ne_zero hω₁)] at hinv
-    have hp := hinv.pow 2
-    rw [one_pow] at hp
-    refine hp.congr fun z ↦ ?_
-    congr 1; field_simp
-  have ht_cont : ContinuousAt tFn 0 := ht_deriv.continuousAt
-  have ht_zero : Tendsto tFn (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-    have h0 : tFn 0 = 0 := by simp [tFn, uParam_zero]
-    have ht0 : Tendsto tFn (𝓝 (0 : ℂ)) (𝓝 0) := by simpa [h0] using ht_cont.tendsto
-    exact ht0.mono_left nhdsWithin_le_nhds
-  have ht2X_lim : Tendsto (fun z : ℂ ↦ (tFn z) ^ 2 * tateShortX (uParam ω₁ z) q)
-      (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-    have hdiff0 : Tendsto
-        (fun z : ℂ ↦ (tFn z) ^ 2 * tateShortX (uParam ω₁ z) q -
-          (1 + tFn z + (tFn z) ^ 2 / 12 + tateS 3 q * (tFn z) ^ 4 -
-            tateS 3 q * (tFn z) ^ 5 +
-            (tateS 5 q / 12 + 11 * tateS 3 q / 12) * (tFn z) ^ 6))
-        (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-      have hev_δ : ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), ‖tFn z‖ ≤ δ₀ := by
-        filter_upwards [ht_zero.eventually (Metric.ball_mem_nhds 0 hδ₀_pos)] with z hz
-        simpa [Metric.mem_ball, dist_zero_right] using hz.le
-      have hev_ne0 : ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), tFn z ≠ 0 := by
-        have hball : ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), z ∈ Metric.ball (0 : ℂ) (ω₁ / 2) ∧ z ≠ 0 := by
-          rw [eventually_nhdsWithin_iff]
-          filter_upwards [Metric.ball_mem_nhds (0 : ℂ) (half_pos hω₁)] with z hz hne
-          exact ⟨hz, hne⟩
-        filter_upwards [hball] with z ⟨hz_b, hz_ne⟩ ht0
-        rw [Metric.mem_ball, dist_zero_right] at hz_b
-        have hexp1 : cexp (2 * Real.pi * I * z / (ω₁ : ℂ)) = 1 := sub_eq_zero.mp ht0
-        obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp hexp1
-        have h2pi_ne : (2 : ℂ) * Real.pi * I ≠ 0 :=
-          mul_ne_zero (mul_ne_zero (by norm_num) (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
-            Complex.I_ne_zero
-        have hω₁_ne : (ω₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hω₁.ne'
-        have hzk : z = (k : ℂ) * (ω₁ : ℂ) := by
-          apply mul_left_cancel₀ h2pi_ne
-          have h1 : 2 * Real.pi * I * z = (k : ℂ) * (2 * Real.pi * I) * (ω₁ : ℂ) :=
-            (div_eq_iff hω₁_ne).mp hk
-          linear_combination h1
-        have hnorm_z : ‖z‖ = |(k : ℝ)| * ω₁ := by
-          rw [hzk, norm_mul, Complex.norm_intCast, Complex.norm_real, Real.norm_eq_abs,
-            abs_of_pos hω₁]
-        rcases eq_or_ne k 0 with rfl | hk_ne
-        · simp at hzk; exact hz_ne hzk
-        · have hk1 : (1 : ℝ) ≤ |(k : ℝ)| := by
-            have hk_abs : 1 ≤ k.natAbs := Int.natAbs_pos.mpr hk_ne
-            have hcast : ((k.natAbs : ℕ) : ℝ) = |(k : ℝ)| := by simp
-            rw [← hcast]; exact_mod_cast hk_abs
-          nlinarith
-      have hM7 : Tendsto (fun z : ℂ ↦ M₀ * ‖tFn z‖ ^ 7) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-        have hn0 : Tendsto (fun z : ℂ ↦ ‖tFn z‖) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-          simpa using ht_zero.norm
-        simpa using (hn0.pow 7).const_mul M₀
-      refine tendsto_zero_iff_norm_tendsto_zero.mpr
-        (squeeze_zero' (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ hM7)
-      filter_upwards [hev_ne0, hev_δ] with z hne hle
-      have h1p : 1 + tFn z = uParam ω₁ z := by dsimp [tFn]; ring
-      simpa only [h1p] using (happrox_1 hne hle).2
-    have hpoly_lim : Tendsto
-        (fun z : ℂ ↦ (1 : ℂ) + tFn z + (tFn z) ^ 2 / 12 + tateS 3 q * (tFn z) ^ 4 -
-          tateS 3 q * (tFn z) ^ 5 +
-          (tateS 5 q / 12 + 11 * tateS 3 q / 12) * (tFn z) ^ 6)
-        (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-      have hc : Continuous (fun t : ℂ ↦ (1 : ℂ) + t + t ^ 2 / 12 +
-          tateS 3 q * t ^ 4 - tateS 3 q * t ^ 5 +
-          (tateS 5 q / 12 + 11 * tateS 3 q / 12) * t ^ 6) := by fun_prop
-      have hcomp := (hc.tendsto 0).comp ht_zero
-      simpa [Function.comp_def] using hcomp
-    simpa using hdiff0.add hpoly_lim
-  have hprod := hratio_sq.mul ht2X_lim
-  rw [mul_one] at hprod
-  refine hprod.congr' ?_
-  have hev_ne : ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), tFn z ≠ 0 := by
-    filter_upwards [hratio_sq.eventually (Metric.ball_mem_nhds (1 : ℂ) (by norm_num : (0 : ℝ) < 1 / 2))]
-      with z hz ht0
-    have hz' : dist ((scaleLam ω₁ * z / tFn z) ^ 2) 1 < 1 / 2 := hz
-    rw [ht0, div_zero, zero_pow (by norm_num), Complex.dist_eq] at hz'
-    norm_num at hz'
-  filter_upwards [hev_ne] with z hne
-  unfold XE
-  field_simp [hne]
-
-/-- Punctured neighborhood of `0` disjoint from `periodLattice ω₁ (ω₁ * τ)`. -/
-theorem eventually_not_mem_periodLattice_nhdsNE_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁)
-    (τ : UpperHalfPlane) :
-    ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
-  let r₀ : ℝ := min (ω₁ / 2) (ω₁ * τ.im / 2)
-  have hr₀_pos : 0 < r₀ := lt_min (half_pos hω₁) (half_pos (mul_pos hω₁ τ.im_pos))
-  rw [eventually_nhdsWithin_iff]
-  filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr₀_pos] with z hz hne ⟨m₁, m₂, hm⟩
-  rw [Metric.mem_ball, dist_zero_right] at hz
-  rcases eq_or_ne m₂ 0 with rfl | hm₂_ne
-  · simp only [Int.cast_zero, zero_mul, add_zero] at hm
-    rcases eq_or_ne m₁ 0 with rfl | hm₁_ne
-    · simp at hm; exact hne hm
-    · have hk1 : (1 : ℝ) ≤ |(m₁ : ℝ)| := by
-        have hk_abs : 1 ≤ m₁.natAbs := Int.natAbs_pos.mpr hm₁_ne
-        have hcast : ((m₁.natAbs : ℕ) : ℝ) = |(m₁ : ℝ)| := by simp
-        rw [← hcast]; exact_mod_cast hk_abs
-      have hnorm : ‖z‖ = |(m₁ : ℝ)| * ω₁ := by
-        rw [hm, norm_mul, Complex.norm_intCast, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_pos hω₁]
-      have hlt : ‖z‖ < ω₁ / 2 := hz.trans_le (min_le_left _ _)
-      nlinarith
-  · have hk1 : (1 : ℝ) ≤ |(m₂ : ℝ)| := by
-      have hk_abs : 1 ≤ m₂.natAbs := Int.natAbs_pos.mpr hm₂_ne
-      have hcast : ((m₂.natAbs : ℕ) : ℝ) = |(m₂ : ℝ)| := by simp
-      rw [← hcast]; exact_mod_cast hk_abs
-    have him_eq : |z.im| = |(m₂ : ℝ)| * (ω₁ * τ.im) := by
-      have him := congrArg Complex.im hm
-      simp only [Complex.add_im, Complex.mul_im, Complex.intCast_im, Complex.intCast_re,
-        Complex.ofReal_im, Complex.ofReal_re, mul_zero, add_zero, zero_mul, zero_add] at him
-      have hcast_im : (τ : ℂ).im = τ.im := rfl
-      rw [him, hcast_im, abs_mul, abs_of_pos (mul_pos hω₁ τ.im_pos)]
-    have him_le : |z.im| ≤ ‖z‖ := Complex.abs_im_le_norm z
-    have hlt : ‖z‖ < ω₁ * τ.im / 2 := hz.trans_le (min_le_right _ _)
-    nlinarith [mul_pos hω₁ τ.im_pos]
-
-/-- Leading triple-pole square limit `(z³ · YE(z))² → 1` as `z → 0` (`z ≠ 0`). -/
-theorem tendsto_cube_mul_YE_sq_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) :
-    Tendsto (fun z : ℂ ↦ (z ^ 3 * YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z) ^ 2)
-      (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hX := tendsto_sq_mul_XE_zero hω₁ hq1
-  have hz0 : Tendsto (fun z : ℂ ↦ z) (𝓝[≠] (0 : ℂ)) (𝓝 0) :=
-    tendsto_id.mono_left nhdsWithin_le_nhds
-  have h1 : Tendsto (fun z : ℂ ↦ (z ^ 2 * XE ω₁ q z) ^ 3) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-    simpa using hX.pow 3
-  have h2 : Tendsto (fun z : ℂ ↦ A * z ^ 4 * (z ^ 2 * XE ω₁ q z)) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-    have hz4 : Tendsto (fun z : ℂ ↦ A * z ^ 4) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-      simpa using (hz0.pow 4).const_mul A
-    simpa using hz4.mul hX
-  have h3 : Tendsto (fun z : ℂ ↦ B * z ^ 6) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-    simpa using (hz0.pow 6).const_mul B
-  have hrhs : Tendsto
-      (fun z : ℂ ↦ (z ^ 2 * XE ω₁ q z) ^ 3 + A * z ^ 4 * (z ^ 2 * XE ω₁ q z) + B * z ^ 6)
-      (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-    simpa using (h1.add h2).add h3
-  refine hrhs.congr' ?_
-  filter_upwards [eventually_not_mem_periodLattice_nhdsNE_zero hω₁ τ] with z hz
-  have hcub := YE_sq_eq_cubic hω₁ τ hA hB hz
-  calc (z ^ 2 * XE ω₁ q z) ^ 3 + A * z ^ 4 * (z ^ 2 * XE ω₁ q z) + B * z ^ 6
-      = z ^ 6 * (XE ω₁ q z ^ 3 + A * XE ω₁ q z + B) := by ring
-    _ = z ^ 6 * YE ω₁ q z ^ 2 := by rw [← hcub]
-    _ = (z ^ 3 * YE ω₁ q z) ^ 2 := by ring
-
-/-- Half-exponential coordinate `uHalf(z) = exp(π i z / ω₁)` (`uHalf(z)² = uParam(z)`). -/
-def uHalf (ω₁ : ℝ) (z : ℂ) : ℂ :=
-  cexp (Real.pi * I * z / (ω₁ : ℂ))
-
-theorem uHalf_eq_cexp (ω₁ : ℝ) (z : ℂ) :
-    uHalf ω₁ z = cexp ((scaleLam ω₁ / 2) * z) := by
-  unfold uHalf scaleLam
-  congr 1; ring
-
-theorem uHalf_ne_zero (ω₁ : ℝ) (z : ℂ) : uHalf ω₁ z ≠ 0 :=
-  Complex.exp_ne_zero _
-
-theorem uHalf_zero (ω₁ : ℝ) : uHalf ω₁ 0 = 1 := by
-  simp [uHalf]
-
-theorem uHalf_sq (ω₁ : ℝ) (z : ℂ) : uHalf ω₁ z ^ 2 = uParam ω₁ z := by
-  rw [sq, uHalf_eq_cexp, uParam_eq_cexp_scaleLam, ← Complex.exp_add]
-  congr 1; ring
-
-theorem uHalf_add (ω₁ : ℝ) (z₁ z₂ : ℂ) :
-    uHalf ω₁ (z₁ + z₂) = uHalf ω₁ z₁ * uHalf ω₁ z₂ := by
-  simp only [uHalf_eq_cexp, mul_add, Complex.exp_add]
-
-theorem uHalf_neg (ω₁ : ℝ) (z : ℂ) :
-    uHalf ω₁ (-z) = (uHalf ω₁ z)⁻¹ := by
-  simp only [uHalf_eq_cexp, mul_neg, Complex.exp_neg]
-
-theorem uHalf_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (z : ℂ) :
-    uHalf ω₁ (z + (ω₁ : ℂ)) = -uHalf ω₁ z := by
-  have hω₁_ne : (ω₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hω₁.ne'
-  rw [uHalf_add]
-  have h1 : uHalf ω₁ (ω₁ : ℂ) = -1 := by
-    unfold uHalf
-    rw [mul_div_cancel_right₀ _ hω₁_ne, Complex.exp_pi_mul_I]
-  rw [h1, mul_neg_one]
-
-theorem uHalf_sub_inv_eq_zero_iff (ω₁ : ℝ) (z : ℂ) :
-    uHalf ω₁ z - (uHalf ω₁ z)⁻¹ = 0 ↔ uParam ω₁ z = 1 := by
-  have hne := uHalf_ne_zero ω₁ z
-  rw [← uHalf_sq]
-  constructor
-  · intro h
-    have h1 : uHalf ω₁ z = (uHalf ω₁ z)⁻¹ := sub_eq_zero.mp h
-    calc uHalf ω₁ z ^ 2 = uHalf ω₁ z * uHalf ω₁ z := sq _
-      _ = uHalf ω₁ z * (uHalf ω₁ z)⁻¹ := by rw [← h1]
-      _ = 1 := mul_inv_cancel₀ hne
-  · intro h
-    apply mul_left_cancel₀ hne
-    rw [mul_sub, ← sq, h, mul_inv_cancel₀ hne, sub_self, mul_zero]
-
-theorem hasDerivAt_uHalf (ω₁ : ℝ) (z : ℂ) :
-    HasDerivAt (uHalf ω₁) ((scaleLam ω₁ / 2) * uHalf ω₁ z) z := by
-  have hlin : HasDerivAt (fun w : ℂ ↦ (scaleLam ω₁ / 2) * w) ((scaleLam ω₁ / 2) * 1) z :=
-    (hasDerivAt_id z).const_mul (scaleLam ω₁ / 2)
-  have hexp := hlin.cexp
-  simp only [mul_one] at hexp
-  have hmul : cexp ((scaleLam ω₁ / 2) * z) * (scaleLam ω₁ / 2) =
-      (scaleLam ω₁ / 2) * uHalf ω₁ z := by
-    rw [uHalf_eq_cexp, mul_comm]
-  rw [hmul] at hexp
-  exact hexp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦ uHalf_eq_cexp ω₁ w)
-
-theorem hasDerivAt_uParam (ω₁ : ℝ) (z : ℂ) :
-    HasDerivAt (uParam ω₁) (scaleLam ω₁ * uParam ω₁ z) z := by
-  have hlin : HasDerivAt (fun w : ℂ ↦ scaleLam ω₁ * w) (scaleLam ω₁ * 1) z :=
-    (hasDerivAt_id z).const_mul (scaleLam ω₁)
-  have hexp := hlin.cexp
-  simp only [mul_one] at hexp
-  have hmul : cexp (scaleLam ω₁ * z) * scaleLam ω₁ = scaleLam ω₁ * uParam ω₁ z := by
-    rw [uParam_eq_cexp_scaleLam, mul_comm]
-  rw [hmul] at hexp
-  exact hexp.congr_of_eventuallyEq
-    (Filter.Eventually.of_forall fun w ↦ uParam_eq_cexp_scaleLam ω₁ w)
-
-/-- `n`-th bilateral theta factor `(1 - q^(n+1) u(z)) (1 - q^(n+1) u(z)⁻¹)`. -/
-def thetaFactor (ω₁ : ℝ) (q : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
-  (1 - q ^ (n + 1) * uParam ω₁ z) * (1 - q ^ (n + 1) * (uParam ω₁ z)⁻¹)
-
-/-- Remainder `a_n(z) = q^(2n+2) - q^(n+1)(u(z) + u(z)⁻¹)` satisfying `thetaFactor = 1 + thetaRem`. -/
-def thetaRem (ω₁ : ℝ) (q : ℂ) (n : ℕ) (z : ℂ) : ℂ :=
-  q ^ (2 * n + 2) - q ^ (n + 1) * (uParam ω₁ z + (uParam ω₁ z)⁻¹)
-
-theorem thetaFactor_eq_one_add_thetaRem (ω₁ : ℝ) (q : ℂ) (n : ℕ) (z : ℂ) :
-    thetaFactor ω₁ q n z = 1 + thetaRem ω₁ q n z := by
-  unfold thetaFactor thetaRem
-  have hu := uParam_ne_zero ω₁ z
-  calc (1 - q ^ (n + 1) * uParam ω₁ z) * (1 - q ^ (n + 1) * (uParam ω₁ z)⁻¹)
-      = 1 - q ^ (n + 1) * (uParam ω₁ z + (uParam ω₁ z)⁻¹) +
-          q ^ (n + 1) * q ^ (n + 1) * (uParam ω₁ z * (uParam ω₁ z)⁻¹) := by ring
-    _ = 1 - q ^ (n + 1) * (uParam ω₁ z + (uParam ω₁ z)⁻¹) +
-          q ^ (2 * n + 2) := by
-          rw [mul_inv_cancel₀ hu, mul_one, ← pow_add]
-          congr 2; omega
-    _ = 1 + (q ^ (2 * n + 2) - q ^ (n + 1) * (uParam ω₁ z + (uParam ω₁ z)⁻¹)) := by ring
-
-/-- Infinite bilateral theta product `∏_{n ≥ 0} (1 - q^(n+1) u(z)) (1 - q^(n+1) u(z)⁻¹)`. -/
-def thetaProd (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  ∏' n : ℕ, thetaFactor ω₁ q n z
-
-/-- Entire symmetric odd theta function `θ_sym(z) = (e^{π i z / ω₁} - e^{-π i z / ω₁}) · thetaProd(z)`. -/
-def thetaSym (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  (uHalf ω₁ z - (uHalf ω₁ z)⁻¹) * thetaProd ω₁ q z
-
-/-- Finite partial product `∏_{n < N} thetaFactor ω₁ q n z`. -/
-def thetaProdPartial (N : ℕ) (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  ∏ n ∈ Finset.range N, thetaFactor ω₁ q n z
-
-/-- Finite partial symmetric theta function. -/
-def thetaSymPartial (N : ℕ) (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  (uHalf ω₁ z - (uHalf ω₁ z)⁻¹) * thetaProdPartial N ω₁ q z
-
-theorem norm_thetaRem_le_on_ball (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) (z₀ : ℂ) :
-    let R : ℝ := Real.exp (‖scaleLam ω₁‖ * (‖z₀‖ + 1))
-    ∀ (n : ℕ) {z : ℂ}, z ∈ Metric.ball z₀ 1 →
-      ‖thetaRem ω₁ q n z‖ ≤ (1 + 2 * R) * ‖q‖ ^ (n + 1) := by
-  intro R n z hz
-  rw [Metric.mem_ball, dist_eq_norm] at hz
-  have hz_norm : ‖z‖ ≤ ‖z₀‖ + 1 := by
-    have htri := norm_add_le (z - z₀) z₀
-    rw [sub_add_cancel] at htri; linarith
-  have hu_le : ‖uParam ω₁ z‖ ≤ R := by
-    rw [uParam_eq_cexp_scaleLam, Complex.norm_exp]
-    dsimp [R]
-    refine Real.exp_le_exp.mpr ?_
-    calc (scaleLam ω₁ * z).re ≤ ‖scaleLam ω₁ * z‖ := Complex.re_le_norm _
-      _ = ‖scaleLam ω₁‖ * ‖z‖ := norm_mul _ _
-      _ ≤ ‖scaleLam ω₁‖ * (‖z₀‖ + 1) :=
-          mul_le_mul_of_nonneg_left hz_norm (norm_nonneg _)
-  have huinv_le : ‖(uParam ω₁ z)⁻¹‖ ≤ R := by
-    rw [← uParam_neg, uParam_eq_cexp_scaleLam, Complex.norm_exp]
-    dsimp [R]
-    refine Real.exp_le_exp.mpr ?_
-    calc (scaleLam ω₁ * (-z)).re ≤ ‖scaleLam ω₁ * (-z)‖ := Complex.re_le_norm _
-      _ = ‖scaleLam ω₁‖ * ‖z‖ := by rw [norm_mul, norm_neg]
-      _ ≤ ‖scaleLam ω₁‖ * (‖z₀‖ + 1) :=
-          mul_le_mul_of_nonneg_left hz_norm (norm_nonneg _)
-  unfold thetaRem
-  have hsub := norm_sub_le (q ^ (2 * n + 2)) (q ^ (n + 1) * (uParam ω₁ z + (uParam ω₁ z)⁻¹))
-  have hq2 : ‖q ^ (2 * n + 2)‖ ≤ ‖q‖ ^ (n + 1) := by
-    rw [norm_pow, show 2 * n + 2 = (n + 1) + (n + 1) by omega, pow_add]
-    exact mul_le_of_le_one_right (pow_nonneg (norm_nonneg q) _)
-      (pow_le_one₀ (norm_nonneg q) hq1.le)
-  have hqu : ‖q ^ (n + 1) * (uParam ω₁ z + (uParam ω₁ z)⁻¹)‖ ≤ (2 * R) * ‖q‖ ^ (n + 1) := by
-    rw [norm_mul, norm_pow, mul_comm]
-    refine mul_le_mul_of_nonneg_right ?_ (pow_nonneg (norm_nonneg q) _)
-    have hadd := norm_add_le (uParam ω₁ z) ((uParam ω₁ z)⁻¹)
-    linarith
-  linarith
-
-theorem summable_norm_thetaRem (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) (z : ℂ) :
-    Summable (fun n : ℕ ↦ ‖thetaRem ω₁ q n z‖) := by
-  let R : ℝ := Real.exp (‖scaleLam ω₁‖ * (‖z‖ + 1))
-  have hgeom : Summable (fun n : ℕ ↦ (1 + 2 * R) * ‖q‖ ^ (n + 1)) :=
-    ((summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one (norm_nonneg q) hq1)).mul_left _
-  refine hgeom.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun n ↦ ?_
-  exact norm_thetaRem_le_on_ball ω₁ hq1 z n (Metric.mem_ball_self zero_lt_one)
-
-theorem multipliable_thetaFactor (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) (z : ℂ) :
-    Multipliable (fun n : ℕ ↦ thetaFactor ω₁ q n z) := by
-  simpa only [thetaFactor_eq_one_add_thetaRem] using
-    multipliable_one_add_of_summable (summable_norm_thetaRem ω₁ hq1 z)
-
-theorem tendsto_thetaProdPartial (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) (z : ℂ) :
-    Tendsto (fun N : ℕ ↦ thetaProdPartial N ω₁ q z) atTop (𝓝 (thetaProd ω₁ q z)) :=
-  (multipliable_thetaFactor ω₁ hq1 z).hasProd.tendsto_prod_nat
-
-theorem tendstoUniformlyOn_thetaProdPartial (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) (z₀ : ℂ) :
-    TendstoUniformlyOn (fun N z ↦ thetaProdPartial N ω₁ q z) (thetaProd ω₁ q)
-      atTop (Metric.ball z₀ 1) := by
-  let R : ℝ := Real.exp (‖scaleLam ω₁‖ * (‖z₀‖ + 1))
-  let C : ℝ := 1 + 2 * R
-  have hR_pos : 0 < R := Real.exp_pos _
-  have hC_pos : 0 < C := by dsimp [C]; positivity
-  let c : ℕ → ℝ := fun n ↦ C * ‖q‖ ^ (n + 1)
-  have hc_nn : ∀ n : ℕ, 0 ≤ c n := fun n ↦ by dsimp [c]; positivity
-  have hc_sum : Summable c :=
-    ((summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one (norm_nonneg q) hq1)).mul_left C
-  have hrem_le : ∀ (n : ℕ) {z : ℂ}, z ∈ Metric.ball z₀ 1 → ‖thetaRem ω₁ q n z‖ ≤ c n :=
-    fun n _ hz ↦ norm_thetaRem_le_on_ball ω₁ hq1 z₀ n hz
-  -- Uniform upper bound `M_B = Real.exp (∑' n, c n)` on all finite partial products:
-  let M_B : ℝ := Real.exp (∑' n : ℕ, c n)
-  have hM_B_pos : 0 < M_B := Real.exp_pos _
-  have hpartial_bound : ∀ (N : ℕ) {z : ℂ}, z ∈ Metric.ball z₀ 1 →
-      ‖thetaProdPartial N ω₁ q z‖ ≤ M_B := by
-    intro N z hz
-    unfold thetaProdPartial
-    calc ‖∏ n ∈ Finset.range N, thetaFactor ω₁ q n z‖
-        ≤ ∏ n ∈ Finset.range N, ‖thetaFactor ω₁ q n z‖ := Finset.norm_prod_le _ _
-      _ ≤ ∏ n ∈ Finset.range N, Real.exp (c n) := by
-          have hterm : ∀ n ∈ Finset.range N, ‖thetaFactor ω₁ q n z‖ ≤ Real.exp (c n) := by
-            intro n _
-            rw [thetaFactor_eq_one_add_thetaRem]
-            calc ‖(1 : ℂ) + thetaRem ω₁ q n z‖
-                ≤ 1 + ‖thetaRem ω₁ q n z‖ := by simpa using norm_add_le (1 : ℂ) (thetaRem ω₁ q n z)
-              _ ≤ 1 + c n := by linarith [hrem_le n hz]
-              _ ≤ Real.exp (c n) := by linarith [Real.add_one_le_exp (c n)]
-          have hprod_le : ∀ K : Finset ℕ,
-              (∀ n ∈ K, ‖thetaFactor ω₁ q n z‖ ≤ Real.exp (c n)) →
-                ∏ n ∈ K, ‖thetaFactor ω₁ q n z‖ ≤ ∏ n ∈ K, Real.exp (c n) := by
-            intro K
-            induction K using Finset.cons_induction with
-            | empty => intro _; simp
-            | cons a K ha ih =>
-              intro hK
-              simp only [Finset.prod_cons]
-              exact mul_le_mul (hK a (Finset.mem_cons_self a K))
-                (ih fun n hn ↦ hK n (Finset.mem_cons_of_mem hn))
-                (Finset.prod_nonneg fun _ _ ↦ norm_nonneg _) (Real.exp_pos _).le
-          exact hprod_le (Finset.range N) hterm
-      _ = Real.exp (∑ n ∈ Finset.range N, c n) := (Real.exp_sum _ _).symm
-      _ ≤ Real.exp (∑' n : ℕ, c n) :=
-          Real.exp_le_exp.mpr (hc_sum.sum_le_tsum (Finset.range N) (fun n _ ↦ hc_nn n))
-  -- Cauchy tail bound for `M ≥ N`:
-  have htail_diff : ∀ {N M : ℕ}, N ≤ M → ∀ {z : ℂ}, z ∈ Metric.ball z₀ 1 →
-      ‖thetaProdPartial M ω₁ q z - thetaProdPartial N ω₁ q z‖ ≤
-        M_B * (Real.exp (∑' k : ℕ, c (N + k)) - 1) := by
-    intro N M hNM z hz
-    have hsplit : thetaProdPartial M ω₁ q z - thetaProdPartial N ω₁ q z =
-        thetaProdPartial N ω₁ q z *
-          ((∏ n ∈ Finset.Ico N M, (1 + thetaRem ω₁ q n z)) - 1) := by
-      unfold thetaProdPartial
-      have hunion : Finset.range M = Finset.range N ∪ Finset.Ico N M := by
-        ext k; simp only [Finset.mem_range, Finset.mem_union, Finset.mem_Ico]; omega
-      have hdisj : Disjoint (Finset.range N) (Finset.Ico N M) := by
-        rw [Finset.disjoint_left]
-        intro k hk1 hk2
-        simp only [Finset.mem_range, Finset.mem_Ico] at hk1 hk2; omega
-      rw [hunion, Finset.prod_union hdisj]
-      simp_rw [← thetaFactor_eq_one_add_thetaRem]
-      ring
-    rw [hsplit, norm_mul]
-    have hIco : ‖(∏ n ∈ Finset.Ico N M, (1 + thetaRem ω₁ q n z)) - 1‖ ≤
-        Real.exp (∑' k : ℕ, c (N + k)) - 1 := by
-      refine (Finset.norm_prod_one_add_sub_one_le (Finset.Ico N M)
-        (fun n ↦ thetaRem ω₁ q n z)).trans ?_
-      have hsum_le : ∑ n ∈ Finset.Ico N M, ‖thetaRem ω₁ q n z‖ ≤ ∑' k : ℕ, c (N + k) := by
-        calc ∑ n ∈ Finset.Ico N M, ‖thetaRem ω₁ q n z‖
-            ≤ ∑ n ∈ Finset.Ico N M, c n := Finset.sum_le_sum fun n _ ↦ hrem_le n hz
-          _ = ∑ k ∈ Finset.range (M - N), c (k + N) := by
-              rw [Finset.sum_Ico_eq_sum_range]
-              refine Finset.sum_congr rfl fun k _ ↦ by rw [Nat.add_comm]
-          _ ≤ ∑' k : ℕ, c (k + N) :=
-              ((summable_nat_add_iff N).mpr hc_sum).sum_le_tsum _ (fun k _ ↦ hc_nn (k + N))
-          _ = ∑' k : ℕ, c (N + k) := tsum_congr fun k ↦ by rw [Nat.add_comm]
-      linarith [Real.exp_le_exp.mpr hsum_le]
-    have h1 : 0 ≤ Real.exp (∑' k : ℕ, c (N + k)) - 1 := by
-      have hnn : 0 ≤ ∑' k : ℕ, c (N + k) := tsum_nonneg fun k ↦ hc_nn (N + k)
-      linarith [Real.one_le_exp hnn]
-    exact mul_le_mul (hpartial_bound N hz) hIco (norm_nonneg _) hM_B_pos.le
-  -- Pass `M → ∞` to bound `‖thetaProd ω₁ q z - thetaProdPartial N ω₁ q z‖`:
-  have hlim_bound : ∀ (N : ℕ) {z : ℂ}, z ∈ Metric.ball z₀ 1 →
-      ‖thetaProd ω₁ q z - thetaProdPartial N ω₁ q z‖ ≤
-        M_B * (Real.exp (∑' k : ℕ, c (N + k)) - 1) := by
-    intro N z hz
-    have htend : Tendsto (fun M : ℕ ↦ ‖thetaProdPartial M ω₁ q z - thetaProdPartial N ω₁ q z‖)
-        atTop (𝓝 ‖thetaProd ω₁ q z - thetaProdPartial N ω₁ q z‖) :=
-      ((tendsto_thetaProdPartial ω₁ hq1 z).sub_const _).norm
-    refine le_of_tendsto htend ?_
-    filter_upwards [Filter.eventually_ge_atTop N] with M hNM
-    exact htail_diff hNM hz
-  -- Notice `∑' k, c (N + k) = ‖q‖ ^ N * ∑' k, c k → 0` as `N → ∞`:
-  have htail_zero : Tendsto (fun N : ℕ ↦ M_B * (Real.exp (∑' k : ℕ, c (N + k)) - 1))
-      atTop (𝓝 0) := by
-    have hshift : ∀ N : ℕ, (∑' k : ℕ, c (N + k)) = (∑' k : ℕ, c k) * ‖q‖ ^ N := by
-      intro N
-      have hcongr : (fun k : ℕ ↦ c (N + k)) = fun k : ℕ ↦ c k * ‖q‖ ^ N := by
-        ext k; dsimp [c]; rw [show N + k + 1 = (k + 1) + N by omega, pow_add]; ring
-      rw [hcongr, tsum_mul_right]
-    have hpow0 : Tendsto (fun N : ℕ ↦ (∑' k : ℕ, c k) * ‖q‖ ^ N) atTop (𝓝 0) := by
-      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg q) hq1).const_mul
-        (∑' k : ℕ, c k)
-    have htsum0 : Tendsto (fun N : ℕ ↦ ∑' k : ℕ, c (N + k)) atTop (𝓝 0) :=
-      hpow0.congr fun N ↦ (hshift N).symm
-    have hexp0 : Tendsto (fun N : ℕ ↦ Real.exp (∑' k : ℕ, c (N + k)) - 1) atTop (𝓝 0) := by
-      simpa using ((Real.continuous_exp.tendsto 0).comp htsum0).sub_const 1
-    simpa using hexp0.const_mul M_B
-  rw [Metric.tendstoUniformlyOn_iff]
-  intro ε hε
-  filter_upwards [htail_zero.eventually (Iio_mem_nhds hε)] with N hN z hz
-  rw [dist_eq_norm]
-  exact (hlim_bound N hz).trans_lt hN
-
-theorem tendstoUniformlyOn_thetaSymPartial (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) (z₀ : ℂ) :
-    TendstoUniformlyOn (fun N z ↦ thetaSymPartial N ω₁ q z) (thetaSym ω₁ q)
-      atTop (Metric.ball z₀ 1) := by
-  let L : ℂ → ℂ := fun z ↦ uHalf ω₁ z - (uHalf ω₁ z)⁻¹
-  let B_L : ℝ := 2 * Real.exp (‖scaleLam ω₁ / 2‖ * (‖z₀‖ + 1))
-  have hBL_pos : 0 < B_L := by dsimp [B_L]; positivity
-  have hL_le : ∀ {z : ℂ}, z ∈ Metric.ball z₀ 1 → ‖L z‖ ≤ B_L := by
-    intro z hz
-    rw [Metric.mem_ball, dist_eq_norm] at hz
-    have hz_norm : ‖z‖ ≤ ‖z₀‖ + 1 := by
-      have htri := norm_add_le (z - z₀) z₀
-      rw [sub_add_cancel] at htri; linarith
-    have h1 : ‖uHalf ω₁ z‖ ≤ Real.exp (‖scaleLam ω₁ / 2‖ * (‖z₀‖ + 1)) := by
-      rw [uHalf_eq_cexp, Complex.norm_exp]
-      exact Real.exp_le_exp.mpr ((Complex.re_le_norm _).trans
-        (by rw [norm_mul]; exact mul_le_mul_of_nonneg_left hz_norm (norm_nonneg _)))
-    have h2 : ‖(uHalf ω₁ z)⁻¹‖ ≤ Real.exp (‖scaleLam ω₁ / 2‖ * (‖z₀‖ + 1)) := by
-      rw [← uHalf_neg, uHalf_eq_cexp, Complex.norm_exp]
-      exact Real.exp_le_exp.mpr ((Complex.re_le_norm _).trans
-        (by rw [norm_mul, norm_neg]; exact mul_le_mul_of_nonneg_left hz_norm (norm_nonneg _)))
-    have hsub := norm_sub_le (uHalf ω₁ z) ((uHalf ω₁ z)⁻¹)
-    dsimp [L, B_L]; linarith
-  have hP := Metric.tendstoUniformlyOn_iff.mp (tendstoUniformlyOn_thetaProdPartial ω₁ hq1 z₀)
-  rw [Metric.tendstoUniformlyOn_iff]
-  intro ε hε
-  filter_upwards [hP (ε / B_L) (div_pos hε hBL_pos)] with N hN z hz
-  rw [dist_eq_norm]
-  have heq : thetaSym ω₁ q z - thetaSymPartial N ω₁ q z =
-      L z * (thetaProd ω₁ q z - thetaProdPartial N ω₁ q z) := by
-    dsimp [thetaSym, thetaSymPartial, L]; ring
-  rw [heq, norm_mul]
-  have hd : ‖thetaProd ω₁ q z - thetaProdPartial N ω₁ q z‖ < ε / B_L := by
-    simpa [dist_eq_norm] using hN z hz
-  calc ‖L z‖ * ‖thetaProd ω₁ q z - thetaProdPartial N ω₁ q z‖
-      ≤ B_L * ‖thetaProd ω₁ q z - thetaProdPartial N ω₁ q z‖ :=
-        mul_le_mul_of_nonneg_right (hL_le hz) (norm_nonneg _)
-    _ < B_L * (ε / B_L) := mul_lt_mul_of_pos_left hd hBL_pos
-    _ = ε := mul_div_cancel₀ ε hBL_pos.ne'
-
-theorem differentiable_thetaProd (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    Differentiable ℂ (thetaProd ω₁ q) := by
-  intro z₀
-  have hdiff_factor : ∀ n : ℕ, Differentiable ℂ (thetaFactor ω₁ q n) := by
-    intro n
-    have hdu : Differentiable ℂ (uParam ω₁) := fun z ↦ (hasDerivAt_uParam ω₁ z).differentiableAt
-    have hdu_inv : Differentiable ℂ (fun z ↦ (uParam ω₁ z)⁻¹) :=
-      fun z ↦ (hdu z).inv (uParam_ne_zero ω₁ z)
-    exact ((differentiable_const (1 : ℂ)).sub (hdu.const_mul (q ^ (n + 1)))).mul
-      ((differentiable_const (1 : ℂ)).sub (hdu_inv.const_mul (q ^ (n + 1))))
-  have hdiff_partial : ∀ N : ℕ, DifferentiableOn ℂ (thetaProdPartial N ω₁ q) (Metric.ball z₀ 1) := by
-    intro N
-    unfold thetaProdPartial
-    refine Differentiable.differentiableOn ?_
-    have hprod_d : ∀ s : Finset ℕ, Differentiable ℂ (fun z ↦ ∏ n ∈ s, thetaFactor ω₁ q n z) := by
-      intro s
-      induction s using Finset.cons_induction with
-      | empty => simp
-      | cons a s ha ih =>
-        simp_rw [Finset.prod_cons]
-        exact (hdiff_factor a).mul ih
-    exact hprod_d (Finset.range N)
-  have hloc := (tendstoUniformlyOn_thetaProdPartial ω₁ hq1 z₀).tendstoLocallyUniformlyOn
-  exact (hloc.differentiableOn (Filter.Eventually.of_forall hdiff_partial)
-    Metric.isOpen_ball).differentiableAt (Metric.ball_mem_nhds z₀ zero_lt_one)
-
-theorem differentiable_thetaSym (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    Differentiable ℂ (thetaSym ω₁ q) := by
-  have hd_half : Differentiable ℂ (uHalf ω₁) := fun z ↦ (hasDerivAt_uHalf ω₁ z).differentiableAt
-  have hd_inv : Differentiable ℂ (fun z ↦ (uHalf ω₁ z)⁻¹) :=
-    fun z ↦ (hd_half z).inv (uHalf_ne_zero ω₁ z)
-  exact (hd_half.sub hd_inv).mul (differentiable_thetaProd ω₁ hq1)
-
-theorem thetaProd_neg (ω₁ : ℝ) (q z : ℂ) :
-    thetaProd ω₁ q (-z) = thetaProd ω₁ q z := by
-  unfold thetaProd
-  refine tprod_congr fun n ↦ ?_
-  unfold thetaFactor
-  rw [uParam_neg, inv_inv, mul_comm]
-
-theorem thetaSym_neg (ω₁ : ℝ) (q z : ℂ) :
-    thetaSym ω₁ q (-z) = -thetaSym ω₁ q z := by
-  unfold thetaSym
-  rw [uHalf_neg, inv_inv, thetaProd_neg]
-  ring
-
-theorem thetaProd_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (q z : ℂ) :
-    thetaProd ω₁ q (z + (ω₁ : ℂ)) = thetaProd ω₁ q z := by
-  unfold thetaProd
-  refine tprod_congr fun n ↦ ?_
-  unfold thetaFactor
-  rw [uParam_add_omega1 hω₁]
-
-theorem thetaSym_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (q z : ℂ) :
-    thetaSym ω₁ q (z + (ω₁ : ℂ)) = -thetaSym ω₁ q z := by
-  unfold thetaSym
-  rw [uHalf_add_omega1 hω₁, inv_neg, thetaProd_add_omega1 hω₁]
-  ring
-
-/-- Quasi-periodicity along `ω₂ = ω₁ * τ`:
-`θ_sym(z + ω₁ τ) = -exp(-π i τ) · u(z)⁻¹ · θ_sym(z)`. -/
-theorem thetaSym_add_omega2 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    thetaSym ω₁ q (z + (ω₁ : ℂ) * (τ : ℂ)) =
-      -cexp (-Real.pi * I * (τ : ℂ)) * (uParam ω₁ z)⁻¹ * thetaSym ω₁ q z := by
-  dsimp only
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set qh := cexp (Real.pi * I * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hω₁_ne : (ω₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hω₁.ne'
-  have hqh_ne : qh ≠ 0 := Complex.exp_ne_zero _
-  have hqh_inv : cexp (-Real.pi * I * (τ : ℂ)) = qh⁻¹ := by
-    dsimp [qh]; rw [← Complex.exp_neg]; congr 1; ring
-  have hqh_sq : qh ^ 2 = q := by
-    dsimp [qh, q]; rw [sq, ← Complex.exp_add]; congr 1; ring
-  have huH_shift : uHalf ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)) = qh * uHalf ω₁ z := by
-    rw [uHalf_add, mul_comm]
-    congr 1
-    unfold uHalf
-    dsimp [qh]
-    congr 1
-    field_simp [hω₁_ne]
-  have hu_shift : uParam ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)) = q * uParam ω₁ z := by
-    rw [← uHalf_sq, huH_shift, mul_pow, hqh_sq, uHalf_sq]
-  set uh := uHalf ω₁ z
-  set u := uParam ω₁ z
-  have huh_ne : uh ≠ 0 := uHalf_ne_zero ω₁ z
-  have huh_sq : uh ^ 2 = u := uHalf_sq ω₁ z
-  have hu_ne : u ≠ 0 := uParam_ne_zero ω₁ z
-  -- Algebraic identity at finite truncation `N + 1`:
-  have hpartial : ∀ N : ℕ,
-      thetaSymPartial (N + 1) ω₁ q (z + (ω₁ : ℂ) * (τ : ℂ)) =
-        -qh⁻¹ * u⁻¹ * thetaSymPartial N ω₁ q z *
-          (1 - q ^ (N + 1) * (q * u)) * (1 - q ^ (N + 1) * u) := by
-    intro N
-    unfold thetaSymPartial thetaProdPartial
-    have hprod_split :
-        (∏ n ∈ Finset.range (N + 1), thetaFactor ω₁ q n (z + (ω₁ : ℂ) * (τ : ℂ))) =
-          (∏ n ∈ Finset.range (N + 1), (1 - q ^ (n + 2) * u)) *
-            (∏ n ∈ Finset.range (N + 1), (1 - q ^ n * u⁻¹)) := by
-      rw [← Finset.prod_mul_distrib]
-      refine Finset.prod_congr rfl fun n _ ↦ ?_
-      unfold thetaFactor
-      rw [hu_shift, mul_inv]
-      have h1 : q ^ (n + 1) * (q * u) = q ^ (n + 2) * u := by
-        rw [show n + 2 = (n + 1) + 1 by omega, pow_succ]; ring
-      have h2 : q ^ (n + 1) * (q⁻¹ * u⁻¹) = q ^ n * u⁻¹ := by
-        have hq_ne : q ≠ 0 := Complex.exp_ne_zero _
-        calc q ^ (n + 1) * (q⁻¹ * u⁻¹) = q ^ n * (q * q⁻¹) * u⁻¹ := by rw [pow_succ]; ring
-          _ = q ^ n * u⁻¹ := by rw [mul_inv_cancel₀ hq_ne]; ring
-      rw [h1, h2]
-    have hleft_prod :
-        (1 - q * u) * (∏ n ∈ Finset.range (N + 1), (1 - q ^ (n + 2) * u)) =
-          (∏ n ∈ Finset.range N, (1 - q ^ (n + 1) * u)) *
-            (1 - q ^ (N + 1) * u) * (1 - q ^ (N + 1) * (q * u)) := by
-      have h1 := Finset.prod_range_succ' (fun k ↦ 1 - q ^ (k + 1) * u) (N + 1)
-      simp only [zero_add, pow_one] at h1
-      have hcomm : (1 - q * u) * (∏ n ∈ Finset.range (N + 1), (1 - q ^ (n + 2) * u)) =
-          (∏ k ∈ Finset.range (N + 1), (1 - q ^ (k + 1 + 1) * u)) * (1 - q * u) := mul_comm _ _
-      rw [hcomm, ← h1, Finset.prod_range_succ, Finset.prod_range_succ]
-      have hrw : q ^ (N + 1 + 1) * u = q ^ (N + 1) * (q * u) := by rw [pow_succ]; ring
-      rw [hrw]
-    have hright_prod :
-        (∏ n ∈ Finset.range (N + 1), (1 - q ^ n * u⁻¹)) =
-          (1 - u⁻¹) * (∏ n ∈ Finset.range N, (1 - q ^ (n + 1) * u⁻¹)) := by
-      rw [Finset.prod_range_succ' (fun k ↦ 1 - q ^ k * u⁻¹) N]
-      simp only [pow_zero, one_mul]
-      ring
-    have hlead :
-        (uHalf ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)) - (uHalf ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)))⁻¹) *
-          (1 - u⁻¹) =
-          -qh⁻¹ * u⁻¹ * (uh - uh⁻¹) * (1 - q * u) := by
-      rw [huH_shift]
-      dsimp only [uh]
-      rw [← hqh_sq, ← huh_sq]
-      field_simp [hqh_ne, huh_ne]
-      ring
-    rw [hprod_split, hright_prod]
-    calc (uHalf ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)) - (uHalf ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)))⁻¹) *
-          ((∏ n ∈ Finset.range (N + 1), (1 - q ^ (n + 2) * u)) *
-            ((1 - u⁻¹) * (∏ n ∈ Finset.range N, (1 - q ^ (n + 1) * u⁻¹))))
-        = ((uHalf ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)) - (uHalf ω₁ (z + (ω₁ : ℂ) * (τ : ℂ)))⁻¹) *
-            (1 - u⁻¹)) *
-          (∏ n ∈ Finset.range (N + 1), (1 - q ^ (n + 2) * u)) *
-          (∏ n ∈ Finset.range N, (1 - q ^ (n + 1) * u⁻¹)) := by ring
-      _ = (-qh⁻¹ * u⁻¹ * (uh - uh⁻¹)) *
-          ((1 - q * u) * (∏ n ∈ Finset.range (N + 1), (1 - q ^ (n + 2) * u))) *
-          (∏ n ∈ Finset.range N, (1 - q ^ (n + 1) * u⁻¹)) := by rw [hlead]; ring
-      _ = -qh⁻¹ * u⁻¹ * (uh - uh⁻¹) *
-          ((∏ n ∈ Finset.range N, (1 - q ^ (n + 1) * u)) *
-            (∏ n ∈ Finset.range N, (1 - q ^ (n + 1) * u⁻¹))) *
-          (1 - q ^ (N + 1) * (q * u)) * (1 - q ^ (N + 1) * u) := by rw [hleft_prod]; ring
-      _ = -qh⁻¹ * u⁻¹ * ((uh - uh⁻¹) * (∏ n ∈ Finset.range N, thetaFactor ω₁ q n z)) *
-          (1 - q ^ (N + 1) * (q * u)) * (1 - q ^ (N + 1) * u) := by
-          rw [← Finset.prod_mul_distrib]; dsimp only [thetaFactor]; ring
-  -- Pass `N → ∞`:
-  have ht_lhs : Tendsto (fun N : ℕ ↦ thetaSymPartial (N + 1) ω₁ q (z + (ω₁ : ℂ) * (τ : ℂ)))
-      atTop (𝓝 (thetaSym ω₁ q (z + (ω₁ : ℂ) * (τ : ℂ)))) := by
-    have h0 : Tendsto (fun N : ℕ ↦ thetaSymPartial N ω₁ q (z + (ω₁ : ℂ) * (τ : ℂ)))
-        atTop (𝓝 (thetaSym ω₁ q (z + (ω₁ : ℂ) * (τ : ℂ)))) :=
-      tendsto_const_nhds.mul (tendsto_thetaProdPartial ω₁ hq1 _)
-    exact h0.comp (tendsto_add_atTop_nat 1)
-  have hqpow0 : ∀ w : ℂ, Tendsto (fun N : ℕ ↦ (1 : ℂ) - q ^ (N + 1) * w) atTop (𝓝 1) := by
-    intro w
-    have hq0_lim : Tendsto (fun N : ℕ ↦ q ^ N) atTop (𝓝 0) :=
-      tendsto_zero_iff_norm_tendsto_zero.mpr
-        (by simpa only [norm_pow] using
-          tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg q) hq1)
-    have hp : Tendsto (fun N : ℕ ↦ q ^ (N + 1)) atTop (𝓝 0) :=
-      hq0_lim.comp (tendsto_add_atTop_nat 1)
-    simpa using tendsto_const_nhds.sub (hp.mul_const w)
-  have ht_rhs : Tendsto
-      (fun N : ℕ ↦ -qh⁻¹ * u⁻¹ * thetaSymPartial N ω₁ q z *
-        (1 - q ^ (N + 1) * (q * u)) * (1 - q ^ (N + 1) * u))
-      atTop (𝓝 (-qh⁻¹ * u⁻¹ * thetaSym ω₁ q z)) := by
-    have h0 : Tendsto (fun N : ℕ ↦ thetaSymPartial N ω₁ q z) atTop (𝓝 (thetaSym ω₁ q z)) :=
-      tendsto_const_nhds.mul (tendsto_thetaProdPartial ω₁ hq1 z)
-    simpa using (((h0.const_mul (-qh⁻¹ * u⁻¹)).mul (hqpow0 (q * u))).mul (hqpow0 u))
-  rw [hqh_inv]
-  exact tendsto_nhds_unique (ht_lhs.congr hpartial) ht_rhs
-
-theorem thetaProd_zero_ne_zero (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    thetaProd ω₁ q 0 ≠ 0 := by
-  unfold thetaProd
-  simp_rw [thetaFactor_eq_one_add_thetaRem]
-  refine tprod_one_add_ne_zero_of_summable (fun n ↦ ?_) (summable_norm_thetaRem ω₁ hq1 0)
-  rw [← thetaFactor_eq_one_add_thetaRem]
-  unfold thetaFactor
-  rw [uParam_zero, inv_one, mul_one]
-  have h1 : 1 - q ^ (n + 1) ≠ 0 := by
-    intro h0
-    have heq : q ^ (n + 1) = 1 := (sub_eq_zero.mp h0).symm
-    have hn : ‖q ^ (n + 1)‖ < 1 := by
-      rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq1 (Nat.succ_ne_zero n)
-    rw [heq, norm_one] at hn; exact lt_irrefl 1 hn
-  exact mul_ne_zero h1 h1
-
-theorem hasDerivAt_thetaSym_zero (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    HasDerivAt (thetaSym ω₁ q) (scaleLam ω₁ * thetaProd ω₁ q 0) 0 := by
-  have hd_half := hasDerivAt_uHalf ω₁ 0
-  have hd_inv : HasDerivAt (fun z ↦ (uHalf ω₁ z)⁻¹)
-      (-(scaleLam ω₁ / 2 * uHalf ω₁ 0) / uHalf ω₁ 0 ^ 2) 0 :=
-    hd_half.inv (uHalf_ne_zero ω₁ 0)
-  have hd_diff : HasDerivAt (fun z ↦ uHalf ω₁ z - (uHalf ω₁ z)⁻¹)
-      (scaleLam ω₁ / 2 * uHalf ω₁ 0 - -(scaleLam ω₁ / 2 * uHalf ω₁ 0) / uHalf ω₁ 0 ^ 2) 0 :=
-    hd_half.sub hd_inv
-  rw [uHalf_zero] at hd_diff
-  have hd_P := (differentiable_thetaProd ω₁ hq1 0).hasDerivAt
-  have hd_mul : HasDerivAt (thetaSym ω₁ q)
-      ((scaleLam ω₁ / 2 * 1 - -(scaleLam ω₁ / 2 * 1) / 1 ^ 2) * thetaProd ω₁ q 0 +
-        (uHalf ω₁ 0 - (uHalf ω₁ 0)⁻¹) * deriv (thetaProd ω₁ q) 0) 0 :=
-    hd_diff.mul hd_P
-  have hzero : uHalf ω₁ 0 - (uHalf ω₁ 0)⁻¹ = 0 := by simp [uHalf_zero]
-  rw [hzero, zero_mul, add_zero] at hd_mul
-  convert hd_mul using 1
-  ring
-
-theorem deriv_thetaSym_zero_ne_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    deriv (thetaSym ω₁ q) 0 ≠ 0 := by
-  rw [(hasDerivAt_thetaSym_zero ω₁ hq1).deriv]
-  exact mul_ne_zero (scaleLam_ne_zero hω₁) (thetaProd_zero_ne_zero ω₁ hq1)
-
-/-- Exact zero-locus theorem: `thetaSym ω₁ q z = 0 ↔ z ∈ periodLattice ω₁ (ω₁ * τ)`. -/
-theorem thetaSym_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
-    thetaSym ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z = 0 ↔
-      z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq0 : q ≠ 0 := Complex.exp_ne_zero _
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ z]
-  constructor
-  · intro h0
-    unfold thetaSym at h0
-    rcases mul_eq_zero.mp h0 with hlead | hprod
-    · exact ⟨0, by simp [(uHalf_sub_inv_eq_zero_iff ω₁ z).mp hlead]⟩
-    · by_contra hnot
-      have hfac_ne : ∀ n : ℕ, 1 + thetaRem ω₁ q n z ≠ 0 := by
-        intro n hn0
-        rw [← thetaFactor_eq_one_add_thetaRem] at hn0
-        unfold thetaFactor at hn0
-        rcases mul_eq_zero.mp hn0 with h1 | h2
-        · apply hnot
-          refine ⟨((n + 1 : ℕ) : ℤ), ?_⟩
-          rw [zpow_natCast]
-          exact (sub_eq_zero.mp h1).symm
-        · apply hnot
-          refine ⟨-((n + 1 : ℕ) : ℤ), ?_⟩
-          have heq : q ^ (n + 1) * (uParam ω₁ z)⁻¹ = 1 := (sub_eq_zero.mp h2).symm
-          have hu_eq : q ^ (n + 1) = uParam ω₁ z := (mul_inv_eq_one₀ (uParam_ne_zero ω₁ z)).mp heq
-          rw [_root_.zpow_neg, zpow_natCast, ← hu_eq,
-            inv_mul_cancel₀ (pow_ne_zero (n + 1) hq0)]
-      have hne0 : thetaProd ω₁ q z ≠ 0 := by
-        unfold thetaProd
-        simp_rw [thetaFactor_eq_one_add_thetaRem]
-        exact tprod_one_add_ne_zero_of_summable hfac_ne (summable_norm_thetaRem ω₁ hq1 z)
-      exact hne0 hprod
-  · rintro ⟨m, hm⟩
-    unfold thetaSym
-    rcases lt_trichotomy m 0 with hm_neg | rfl | hm_pos
-    · obtain ⟨n, hn⟩ : ∃ n : ℕ, m = -((n + 1 : ℕ) : ℤ) :=
-        ⟨(-m - 1).toNat, by omega⟩
-      rw [hn, _root_.zpow_neg, zpow_natCast] at hm
-      have hinv : q ^ (n + 1) * (uParam ω₁ z)⁻¹ = 1 := by
-        have h1 : uParam ω₁ z = q ^ (n + 1) := by
-          have hm' : uParam ω₁ z * (q ^ (n + 1))⁻¹ = 1 := by rw [mul_comm]; exact hm
-          exact (mul_inv_eq_one₀ (pow_ne_zero (n + 1) hq0)).mp hm'
-        rw [h1, mul_inv_cancel₀ (pow_ne_zero (n + 1) hq0)]
-      have hfac0 : thetaFactor ω₁ q n z = 0 := by
-        unfold thetaFactor; rw [hinv, sub_self, mul_zero]
-      have hprod0 : thetaProd ω₁ q z = 0 := by
-        have ht := tendsto_thetaProdPartial ω₁ hq1 z
-        have hev0 : Tendsto (fun N : ℕ ↦ thetaProdPartial N ω₁ q z) atTop (𝓝 0) := by
-          refine tendsto_const_nhds.congr' ?_
-          filter_upwards [Filter.eventually_ge_atTop (n + 1)] with N hN
-          exact (Finset.prod_eq_zero (Finset.mem_range.mpr (by omega)) hfac0).symm
-        exact tendsto_nhds_unique ht hev0
-      rw [hprod0, mul_zero]
-    · simp only [zpow_zero, one_mul] at hm
-      rw [(uHalf_sub_inv_eq_zero_iff ω₁ z).mpr hm, zero_mul]
-    · obtain ⟨n, hn⟩ : ∃ n : ℕ, m = ((n + 1 : ℕ) : ℤ) :=
-        ⟨(m - 1).toNat, by omega⟩
-      rw [hn, zpow_natCast] at hm
-      have hfac0 : thetaFactor ω₁ q n z = 0 := by
-        unfold thetaFactor; rw [hm, sub_self, zero_mul]
-      have hprod0 : thetaProd ω₁ q z = 0 := by
-        have ht := tendsto_thetaProdPartial ω₁ hq1 z
-        have hev0 : Tendsto (fun N : ℕ ↦ thetaProdPartial N ω₁ q z) atTop (𝓝 0) := by
-          refine tendsto_const_nhds.congr' ?_
-          filter_upwards [Filter.eventually_ge_atTop (n + 1)] with N hN
-          exact (Finset.prod_eq_zero (Finset.mem_range.mpr (by omega)) hfac0).symm
-        exact tendsto_nhds_unique ht hev0
-      rw [hprod0, mul_zero]
-
-/-- Logarithmic derivative of `thetaSym`:
-for every `z ∉ periodLattice ω₁ (ω₁ * τ)`, `logDeriv (thetaSym ω₁ q) z = -ZE ω₁ q z`. -/
-theorem logDeriv_thetaSym_eq_neg_ZE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    logDeriv (thetaSym ω₁ q) z = -ZE ω₁ q z := by
-  dsimp only
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq0 : q ≠ 0 := Complex.exp_ne_zero _
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  set u := uParam ω₁ z
-  have hu_ne : u ≠ 0 := uParam_ne_zero ω₁ z
-  have hu_not_pow : ∀ m : ℤ, q ^ m * u ≠ 1 := fun m hm ↦
-    hz ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ z).mpr ⟨m, hm⟩)
-  have hu_ne1 : u ≠ 1 := by simpa using hu_not_pow 0
-  have hlead_ne : uHalf ω₁ z - (uHalf ω₁ z)⁻¹ ≠ 0 :=
-    fun h0 ↦ hu_ne1 ((uHalf_sub_inv_eq_zero_iff ω₁ z).mp h0)
-  have hfac_ne : ∀ n : ℕ, 1 - q ^ (n + 1) * u ≠ 0 ∧ 1 - q ^ (n + 1) * u⁻¹ ≠ 0 := by
-    intro n
-    refine ⟨fun h1 ↦ hu_not_pow ((n + 1 : ℕ) : ℤ) (by rw [zpow_natCast]; exact (sub_eq_zero.mp h1).symm),
-      fun h2 ↦ ?_⟩
-    have heq : q ^ (n + 1) = u :=
-      (mul_inv_eq_one₀ hu_ne).mp (sub_eq_zero.mp h2).symm
-    apply hu_not_pow (-((n + 1 : ℕ) : ℤ))
-    rw [_root_.zpow_neg, zpow_natCast, ← heq, inv_mul_cancel₀ (pow_ne_zero (n + 1) hq0)]
-  -- Compute `logDeriv (thetaSymPartial N ω₁ q) z = -scaleLam ω₁ * tateZetaPartial N u q`:
-  have hpartial_ld : ∀ N : ℕ,
-      logDeriv (thetaSymPartial N ω₁ q) z = -scaleLam ω₁ * tateZetaPartial N u q := by
-    intro N
-    have hd_half := hasDerivAt_uHalf ω₁ z
-    have hd_hinv : HasDerivAt (fun w ↦ (uHalf ω₁ w)⁻¹)
-        (-(scaleLam ω₁ / 2 * uHalf ω₁ z) / uHalf ω₁ z ^ 2) z :=
-      hd_half.inv (uHalf_ne_zero ω₁ z)
-    have hd_lead : HasDerivAt (fun w ↦ uHalf ω₁ w - (uHalf ω₁ w)⁻¹)
-        (scaleLam ω₁ / 2 * uHalf ω₁ z - -(scaleLam ω₁ / 2 * uHalf ω₁ z) / uHalf ω₁ z ^ 2) z :=
-      hd_half.sub hd_hinv
-    have hld_lead : logDeriv (fun w ↦ uHalf ω₁ w - (uHalf ω₁ w)⁻¹) z =
-        -scaleLam ω₁ * (tateZetaKernel u + 1 / 2) := by
-      rw [logDeriv_apply, hd_lead.deriv]
-      unfold tateZetaKernel
-      have huh_ne := uHalf_ne_zero ω₁ z
-      have huh_sq : uHalf ω₁ z ^ 2 = u := uHalf_sq ω₁ z
-      have hum1 : uHalf ω₁ z ^ 2 - 1 ≠ 0 := by
-        rw [huh_sq]; exact sub_ne_zero.mpr hu_ne1
-      have h1mu : 1 - uHalf ω₁ z ^ 2 ≠ 0 := by
-        rw [huh_sq]; exact sub_ne_zero.mpr hu_ne1.symm
-      have hm1u : -1 + uHalf ω₁ z ^ 2 ≠ 0 := by
-        intro h0; exact hum1 (by linear_combination h0)
-      rw [← huh_sq]
-      field_simp [huh_ne, hlead_ne, hum1, h1mu, hm1u]
-      ring
-    have hd_fac : ∀ n : ℕ,
-        DifferentiableAt ℂ (thetaFactor ω₁ q n) z ∧
-          thetaFactor ω₁ q n z ≠ 0 ∧
-          logDeriv (thetaFactor ω₁ q n) z =
-            -scaleLam ω₁ * (tateZetaKernel (q ^ (n + 1) * u) -
-              tateZetaKernel (q ^ (n + 1) * u⁻¹)) := by
-      intro n
-      have hdu := hasDerivAt_uParam ω₁ z
-      have hdu_inv := hdu.inv hu_ne
-      have hd1 : HasDerivAt (fun w ↦ 1 - q ^ (n + 1) * uParam ω₁ w)
-          (-(q ^ (n + 1) * (scaleLam ω₁ * u))) z := by
-        simpa using (hdu.const_mul (q ^ (n + 1))).const_sub (1 : ℂ)
-      have hd2 : HasDerivAt (fun w ↦ 1 - q ^ (n + 1) * (uParam ω₁ w)⁻¹)
-          (-(q ^ (n + 1) * (-(scaleLam ω₁ * u) / u ^ 2))) z := by
-        simpa using (hdu_inv.const_mul (q ^ (n + 1))).const_sub (1 : ℂ)
-      have hne1 := (hfac_ne n).1
-      have hne2 := (hfac_ne n).2
-      refine ⟨(hd1.mul hd2).differentiableAt, mul_ne_zero hne1 hne2, ?_⟩
-      have hfun_eq : thetaFactor ω₁ q n =
-          fun w ↦ (1 - q ^ (n + 1) * uParam ω₁ w) *
-            (1 - q ^ (n + 1) * (uParam ω₁ w)⁻¹) := rfl
-      rw [hfun_eq, logDeriv_fun_mul z hne1 hne2 hd1.differentiableAt hd2.differentiableAt,
-        logDeriv_apply, logDeriv_apply, hd1.deriv, hd2.deriv]
-      unfold tateZetaKernel
-      dsimp only [u] at hne1 hne2 ⊢
-      field_simp [hu_ne, hne1, hne2]
-      ring
-    have hprod_all : ∀ s : Finset ℕ,
-        (∏ n ∈ s, thetaFactor ω₁ q n z) ≠ 0 ∧
-          DifferentiableAt ℂ (fun w ↦ ∏ n ∈ s, thetaFactor ω₁ q n w) z ∧
-          logDeriv (fun w ↦ ∏ n ∈ s, thetaFactor ω₁ q n w) z =
-            ∑ n ∈ s, logDeriv (thetaFactor ω₁ q n) z := by
-      intro s
-      induction s using Finset.cons_induction with
-      | empty =>
-        simp only [Finset.prod_empty, Finset.sum_empty]
-        exact ⟨one_ne_zero, differentiableAt_const (1 : ℂ), by simp⟩
-      | cons a s ha ih =>
-        obtain ⟨ih_ne, ih_diff, ih_ld⟩ := ih
-        simp_rw [Finset.prod_cons, Finset.sum_cons]
-        refine ⟨mul_ne_zero (hd_fac a).2.1 ih_ne, (hd_fac a).1.mul ih_diff, ?_⟩
-        rw [logDeriv_fun_mul z (hd_fac a).2.1 ih_ne (hd_fac a).1 ih_diff, ih_ld]
-    obtain ⟨hprod_ne, hprod_diff, hprod_ld⟩ := hprod_all (Finset.range N)
-    have hfun_sym : thetaSymPartial N ω₁ q =
-        fun w ↦ (uHalf ω₁ w - (uHalf ω₁ w)⁻¹) *
-          (∏ n ∈ Finset.range N, thetaFactor ω₁ q n w) := rfl
-    rw [hfun_sym, logDeriv_fun_mul z hlead_ne hprod_ne hd_lead.differentiableAt hprod_diff,
-      hld_lead, hprod_ld]
-    simp_rw [(hd_fac _).2.2]
-    unfold tateZetaPartial
-    rw [← Finset.mul_sum]
-    ring
-  -- Pass `N → ∞` via `Complex.logDeriv_tendsto`:
-  have hdiff_sym_N : ∀ N : ℕ, DifferentiableOn ℂ (thetaSymPartial N ω₁ q) (Metric.ball z 1) := by
-    intro N
-    have hd_half : Differentiable ℂ (uHalf ω₁) := fun w ↦ (hasDerivAt_uHalf ω₁ w).differentiableAt
-    have hd_inv : Differentiable ℂ (fun w ↦ (uHalf ω₁ w)⁻¹) :=
-      fun w ↦ (hd_half w).inv (uHalf_ne_zero ω₁ w)
-    have hd_fac : ∀ n : ℕ, Differentiable ℂ (thetaFactor ω₁ q n) := by
-      intro n
-      have hdu : Differentiable ℂ (uParam ω₁) := fun w ↦ (hasDerivAt_uParam ω₁ w).differentiableAt
-      have hdui : Differentiable ℂ (fun w ↦ (uParam ω₁ w)⁻¹) :=
-        fun w ↦ (hdu w).inv (uParam_ne_zero ω₁ w)
-      exact ((differentiable_const 1).sub (hdu.const_mul _)).mul
-        ((differentiable_const 1).sub (hdui.const_mul _))
-    have hprod_d : ∀ s : Finset ℕ, Differentiable ℂ (fun w ↦ ∏ n ∈ s, thetaFactor ω₁ q n w) := by
-      intro s
-      induction s using Finset.cons_induction with
-      | empty => simp
-      | cons a s ha ih =>
-        simp_rw [Finset.prod_cons]
-        exact (hd_fac a).mul ih
-    exact ((hd_half.sub hd_inv).mul (hprod_d (Finset.range N))).differentiableOn
-  have htheta_ne : thetaSym ω₁ q z ≠ 0 :=
-    fun h0 ↦ hz ((thetaSym_eq_zero_iff hω₁ τ z).mp h0)
-  have ht_ld := Complex.logDeriv_tendsto Metric.isOpen_ball (Metric.mem_ball_self zero_lt_one)
-    (tendstoUniformlyOn_thetaSymPartial ω₁ hq1 z).tendstoLocallyUniformlyOn
-    (Filter.Eventually.of_forall hdiff_sym_N) htheta_ne
-  have ht_zeta : Tendsto (fun N : ℕ ↦ -scaleLam ω₁ * tateZetaPartial N u q)
-      atTop (𝓝 (-ZE ω₁ q z)) := by
-    unfold ZE
-    simpa [neg_mul] using (complex_tendsto_tateZetaPartial (u := u) hq1).const_mul (-scaleLam ω₁)
-  exact tendsto_nhds_unique (ht_ld.congr hpartial_ld) ht_zeta
-
-/-- Normalized entire Weierstrass sigma function `σ_E(z) = θ_sym(z) / θ_sym'(0)` (`σ_E'(0) = 1`). -/
-def sigmaE (ω₁ : ℝ) (q z : ℂ) : ℂ :=
-  thetaSym ω₁ q z / deriv (thetaSym ω₁ q) 0
-
-theorem differentiable_sigmaE (ω₁ : ℝ) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    Differentiable ℂ (sigmaE ω₁ q) :=
-  (differentiable_thetaSym ω₁ hq1).div_const _
-
-theorem sigmaE_zero (ω₁ : ℝ) (q : ℂ) : sigmaE ω₁ q 0 = 0 := by
-  simp [sigmaE, thetaSym, uHalf_zero]
-
-theorem hasDerivAt_sigmaE_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    HasDerivAt (sigmaE ω₁ q) 1 0 := by
-  have hd := (hasDerivAt_thetaSym_zero ω₁ hq1).div_const (deriv (thetaSym ω₁ q) 0)
-  have hval : (scaleLam ω₁ * thetaProd ω₁ q 0) / deriv (thetaSym ω₁ q) 0 = 1 := by
-    rw [← (hasDerivAt_thetaSym_zero ω₁ hq1).deriv]
-    exact div_self (deriv_thetaSym_zero_ne_zero hω₁ hq1)
-  rwa [hval] at hd
-
-theorem tendsto_sigmaE_div_id_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) {q : ℂ} (hq1 : ‖q‖ < 1) :
-    Tendsto (fun z : ℂ ↦ sigmaE ω₁ q z / z) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-  have hs := hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_sigmaE_zero hω₁ hq1)
-  refine hs.congr fun z ↦ ?_
-  simp [_root_.slope, sigmaE_zero, div_eq_inv_mul]
-
-theorem sigmaE_neg (ω₁ : ℝ) (q z : ℂ) :
-    sigmaE ω₁ q (-z) = -sigmaE ω₁ q z := by
-  unfold sigmaE; rw [thetaSym_neg, neg_div]
-
-theorem sigmaE_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (q z : ℂ) :
-    sigmaE ω₁ q (z + (ω₁ : ℂ)) = -sigmaE ω₁ q z := by
-  unfold sigmaE; rw [thetaSym_add_omega1 hω₁, neg_div]
-
-theorem sigmaE_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
-    sigmaE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z = 0 ↔
-      z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  unfold sigmaE
-  rw [div_eq_zero_iff, thetaSym_eq_zero_iff hω₁ τ z]
-  exact ⟨fun h ↦ h.resolve_right (deriv_thetaSym_zero_ne_zero hω₁ hq1), Or.inl⟩
-
-theorem logDeriv_sigmaE_eq_neg_ZE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    logDeriv (sigmaE ω₁ q) z = -ZE ω₁ q z := by
-  dsimp only
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hfun : sigmaE ω₁ q = fun w ↦ (deriv (thetaSym ω₁ q) 0)⁻¹ * thetaSym ω₁ q w := by
-    ext w; unfold sigmaE; rw [div_eq_inv_mul]
-  rw [hfun, logDeriv_const_mul z _ (inv_ne_zero (deriv_thetaSym_zero_ne_zero hω₁ hq1))]
-  exact logDeriv_thetaSym_eq_neg_ZE hω₁ τ hz
-
-/-- For real `q_r` (`|q_r| < 1`) and `x : ℝ`, `sigmaE ω₁ q_r x` is real (`im = 0`). -/
-theorem im_sigmaE_ofReal {ω₁ q_r : ℝ} (_hω₁ : 0 < ω₁) (hq_abs : |q_r| < 1) (x : ℝ) :
-    (sigmaE ω₁ (q_r : ℂ) (x : ℂ)).im = 0 := by
-  have hq1 : ‖(q_r : ℂ)‖ < 1 := by simpa [Complex.norm_real] using hq_abs
-  have hconj_prod : ∀ y : ℝ,
-      starRingEnd ℂ (thetaProd ω₁ (q_r : ℂ) (y : ℂ)) = thetaProd ω₁ (q_r : ℂ) (y : ℂ) := by
-    intro y
-    have hconj_u : starRingEnd ℂ (uParam ω₁ (y : ℂ)) = (uParam ω₁ (y : ℂ))⁻¹ := by
-      unfold uParam
-      rw [← Complex.exp_conj, ← Complex.exp_neg]
-      congr 1; simp [map_div₀, map_ofNat]; ring
-    have hconj_fac : ∀ n : ℕ,
-        starRingEnd ℂ (thetaFactor ω₁ (q_r : ℂ) n (y : ℂ)) =
-          thetaFactor ω₁ (q_r : ℂ) n (y : ℂ) := by
-      intro n
-      unfold thetaFactor
-      simp only [map_mul, map_sub, map_one, map_pow, map_inv₀, Complex.conj_ofReal,
-        hconj_u, inv_inv]
-      ring
-    have hpartial : ∀ N : ℕ,
-        starRingEnd ℂ (thetaProdPartial N ω₁ (q_r : ℂ) (y : ℂ)) =
-          thetaProdPartial N ω₁ (q_r : ℂ) (y : ℂ) := by
-      intro N
-      unfold thetaProdPartial
-      rw [map_prod]
-      exact Finset.prod_congr rfl fun n _ ↦ hconj_fac n
-    have ht1 : Tendsto (fun N : ℕ ↦ starRingEnd ℂ (thetaProdPartial N ω₁ (q_r : ℂ) (y : ℂ)))
-        atTop (𝓝 (starRingEnd ℂ (thetaProd ω₁ (q_r : ℂ) (y : ℂ)))) :=
-      (Complex.continuous_conj.tendsto _).comp (tendsto_thetaProdPartial ω₁ hq1 (y : ℂ))
-    have ht2 := tendsto_thetaProdPartial ω₁ hq1 (y : ℂ)
-    exact tendsto_nhds_unique ht1 (ht2.congr fun N ↦ (hpartial N).symm)
-  have hconj_uh : starRingEnd ℂ (uHalf ω₁ (x : ℂ)) = (uHalf ω₁ (x : ℂ))⁻¹ := by
-    unfold uHalf
-    rw [← Complex.exp_conj, ← Complex.exp_neg]
-    congr 1; simp [map_div₀]; ring
-  have hconj_sym : starRingEnd ℂ (thetaSym ω₁ (q_r : ℂ) (x : ℂ)) =
-      -thetaSym ω₁ (q_r : ℂ) (x : ℂ) := by
-    unfold thetaSym
-    rw [map_mul, map_sub, map_inv₀, hconj_uh, inv_inv, hconj_prod x]
-    ring
-  have hconj_der0 : starRingEnd ℂ (deriv (thetaSym ω₁ (q_r : ℂ)) 0) =
-      -deriv (thetaSym ω₁ (q_r : ℂ)) 0 := by
-    rw [(hasDerivAt_thetaSym_zero ω₁ hq1).deriv, map_mul]
-    have hconj_lam : starRingEnd ℂ (scaleLam ω₁) = -scaleLam ω₁ := by
-      unfold scaleLam; simp [map_div₀, map_ofNat]; ring
-    have h0 : (0 : ℂ) = ((0 : ℝ) : ℂ) := by simp
-    rw [hconj_lam, h0, hconj_prod 0, ← h0]
-    ring
-  apply Complex.conj_eq_iff_im.mp
-  unfold sigmaE
-  rw [map_div₀, hconj_sym, hconj_der0, neg_div_neg_eq]
-
-/-- **Weierstrass Sigma Doubling Theorem (`C_doub² = 4`)**:
-There exists `C_doub ∈ ℂ` with `C_doub ^ 2 = 4` (hence `‖C_doub‖ = 2` and `C_doub ^ 4 = 16`)
-such that `sigmaE ω₁ q (2 * z) = C_doub * (YE ω₁ q z * sigmaE ω₁ q z ^ 4)` for every
-`z ∈ ℂ` with `2 * z ∉ periodLattice ω₁ (ω₁ * τ)`. -/
-theorem exists_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    ∃ C_doub : ℂ, C_doub ^ 2 = 4 ∧
-      ∀ {z : ℂ}, 2 * z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) →
-        sigmaE ω₁ q (2 * z) = C_doub * (YE ω₁ q z * sigmaE ω₁ q z ^ 4) := by
-  dsimp only
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-  have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  set s_half : Set ℂ := (fun z : ℂ ↦ 2 * z) ⁻¹' Λ
-  have hs_closed : IsClosed s_half :=
-    (isClosed_periodLattice hω₁ τ).preimage (by fun_prop)
-  have hs_count : s_half.Countable := by
-    let g : ℤ × ℤ → ℂ := fun p ↦ ((p.1 : ℂ) * (ω₁ : ℂ) + (p.2 : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))) / 2
-    have hsub : s_half ⊆ Set.range g := by
-      rintro z ⟨m₁, m₂, hm⟩
-      refine ⟨(m₁, m₂), ?_⟩
-      dsimp [g]; rw [← hm]; ring
-    exact (Set.countable_range g).mono hsub
-  set U₂ : Set ℂ := s_halfᶜ
-  have hU₂_open : IsOpen U₂ := hs_closed.isOpen_compl
-  have hU₂_pre : IsPreconnected U₂ := isPreconnected_compl_of_countable hs_count
-  have hnot_Λ_of_U₂ : ∀ {z : ℂ}, z ∈ U₂ → z ∉ Λ := by
-    intro z hz hmem
-    apply hz
-    change 2 * z ∈ Λ
-    rw [two_mul]
-    exact add_mem_periodLattice hmem hmem
-  let f : ℂ → ℂ := fun z ↦ sigmaE ω₁ q (2 * z)
-  let g : ℂ → ℂ := fun z ↦ YE ω₁ q z * sigmaE ω₁ q z ^ 4
-  have hf_diff : DifferentiableOn ℂ f U₂ :=
-    ((differentiable_sigmaE ω₁ hq1).comp (by fun_prop : Differentiable ℂ fun z : ℂ ↦ 2 * z)).differentiableOn
-  have hg_diff : DifferentiableOn ℂ g U₂ :=
-    ((differentiableOn_YE hω₁ τ).mono fun _ hz ↦ hnot_Λ_of_U₂ hz).mul
-      (((differentiable_sigmaE ω₁ hq1).pow 4).differentiableOn)
-  have hf_ne : ∀ z ∈ U₂, f z ≠ 0 := fun z hz h0 ↦
-    hz ((sigmaE_eq_zero_iff hω₁ τ (2 * z)).mp h0)
-  have hg_ne : ∀ z ∈ U₂, g z ≠ 0 := fun z hz ↦
-    mul_ne_zero (hasDerivAt_YE hω₁ τ hA hB (hnot_Λ_of_U₂ hz) hz).1
-      (pow_ne_zero 4 fun h0 ↦ hnot_Λ_of_U₂ hz ((sigmaE_eq_zero_iff hω₁ τ z).mp h0))
-  have hld_eq : Set.EqOn (logDeriv f) (logDeriv g) U₂ := by
-    intro z hz
-    have hz1 : z ∉ Λ := hnot_Λ_of_U₂ hz
-    have hz2 : 2 * z ∉ Λ := hz
-    have hld_f : logDeriv f z = -2 * ZE ω₁ q (2 * z) := by
-      have hd_mul2 : HasDerivAt (fun w : ℂ ↦ (2 : ℂ) * w) ((2 : ℂ) * 1) z :=
-        (hasDerivAt_id' z).const_mul (2 : ℂ)
-      have hcomp := logDeriv_comp (x := z) (g := fun w : ℂ ↦ (2 : ℂ) * w)
-        (differentiable_sigmaE ω₁ hq1 (2 * z)) hd_mul2.differentiableAt
-      have hd2 : deriv (fun w : ℂ ↦ (2 : ℂ) * w) z = 2 := by
-        simpa only [mul_one] using hd_mul2.deriv
-      change logDeriv ((sigmaE ω₁ q) ∘ (fun w : ℂ ↦ 2 * w)) z = _
-      rw [hcomp, logDeriv_sigmaE_eq_neg_ZE hω₁ τ hz2, hd2]
-      ring
-    obtain ⟨hYE_ne, hdYE⟩ := hasDerivAt_YE hω₁ τ hA hB hz1 hz2
-    have hsig_ne : sigmaE ω₁ q z ≠ 0 :=
-      fun h0 ↦ hz1 ((sigmaE_eq_zero_iff hω₁ τ z).mp h0)
-    have hds : DifferentiableAt ℂ (sigmaE ω₁ q) z := differentiable_sigmaE ω₁ hq1 z
-    have hld_g : logDeriv g z = (3 * XE ω₁ q z ^ 2 + A) / YE ω₁ q z - 4 * ZE ω₁ q z := by
-      have hsig4_ne : (fun w ↦ sigmaE ω₁ q w ^ 4) z ≠ 0 := pow_ne_zero 4 hsig_ne
-      have hds4 : DifferentiableAt ℂ (fun w ↦ sigmaE ω₁ q w ^ 4) z := hds.pow 4
-      dsimp only [g]
-      rw [logDeriv_fun_mul z hYE_ne hsig4_ne hdYE.differentiableAt hds4,
-        logDeriv_apply (YE ω₁ q) z, hdYE.deriv, logDeriv_fun_pow hds 4,
-        logDeriv_sigmaE_eq_neg_ZE hω₁ τ hz1]
-      ring
-    -- Use `complex_tateZeta_tangent_slope` scaled by `scaleLam ω₁ ^ 4`:
-    have hu : ∀ m : ℤ, q ^ m * uParam ω₁ z ≠ 1 := fun m hm ↦
-      hz1 ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ z).mpr ⟨m, hm⟩)
-    have hu2 : ∀ m : ℤ, q ^ m * (uParam ω₁ z * uParam ω₁ z) ≠ 1 := by
-      intro m hm; apply hz2
-      rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ (2 * z),
-        show (2 : ℂ) * z = z + z from two_mul z, uParam_add hω₁]
-      exact ⟨m, hm⟩
-    have htan := (complex_tateZeta_tangent_slope hq0 hq1 (uParam_ne_zero ω₁ z) hu hu2).1
-    have htan_scaled : 2 * (2 * ZE ω₁ q z - ZE ω₁ q (2 * z)) * YE ω₁ q z =
-        3 * XE ω₁ q z ^ 2 + A := by
-      unfold ZE XE YE
-      rw [show (2 : ℂ) * z = z + z from two_mul z, uParam_add hω₁, ← hA]
-      linear_combination (scaleLam ω₁) ^ 4 * htan
-    have hdiv : (3 * XE ω₁ q z ^ 2 + A) / YE ω₁ q z =
-        2 * (2 * ZE ω₁ q z - ZE ω₁ q (2 * z)) :=
-      (div_eq_iff hYE_ne).mpr htan_scaled.symm
-    rw [hld_f, hld_g, hdiv]
-    ring
-  obtain ⟨C_doub, _, hEqOn⟩ :=
-    (logDeriv_eqOn_iff hf_diff hg_diff hU₂_open hU₂_pre hg_ne hf_ne).mp hld_eq
-  refine ⟨C_doub, ?_, fun {z} hz ↦ hEqOn hz⟩
-  -- Pin down `C_doub ^ 2 = 4` by letting `z → 0` in `𝓝[≠] 0`:
-  have hmap2 : Tendsto (fun z : ℂ ↦ (2 : ℂ) * z) (𝓝[≠] (0 : ℂ)) (𝓝[≠] (0 : ℂ)) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-    · have hc0 : Tendsto (fun z : ℂ ↦ (2 : ℂ) * z) (𝓝 0) (𝓝 0) := by
-        simpa using ((by fun_prop : Continuous fun z : ℂ ↦ (2 : ℂ) * z)).tendsto 0
-      exact hc0.mono_left nhdsWithin_le_nhds
-    · rw [eventually_nhdsWithin_iff]
-      exact Filter.Eventually.of_forall fun z hz ↦ mul_ne_zero (by norm_num) hz
-  have hev_U₂ : ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), z ∈ U₂ :=
-    hmap2.eventually (eventually_not_mem_periodLattice_nhdsNE_zero hω₁ τ)
-  have hev_ne0 : ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), z ≠ 0 := self_mem_nhdsWithin
-  have hlhs : Tendsto (fun z : ℂ ↦ (f z / z) ^ 2) (𝓝[≠] (0 : ℂ)) (𝓝 4) := by
-    have hcomp := (tendsto_sigmaE_div_id_zero hω₁ hq1).comp hmap2
-    have hmul2 : Tendsto (fun z : ℂ ↦ 2 * (sigmaE ω₁ q (2 * z) / (2 * z)))
-        (𝓝[≠] (0 : ℂ)) (𝓝 2) := by
-      simpa [Function.comp_def] using hcomp.const_mul (2 : ℂ)
-    have hp := hmul2.pow 2
-    norm_num at hp
-    refine hp.congr' ?_
-    filter_upwards [hev_ne0] with z hz
-    dsimp [f]; field_simp [hz]
-  have hrhs : Tendsto (fun z : ℂ ↦ (C_doub * g z / z) ^ 2) (𝓝[≠] (0 : ℂ)) (𝓝 (C_doub ^ 2)) := by
-    have hY2 := tendsto_cube_mul_YE_sq_zero hω₁ τ hA hB
-    have hs8 : Tendsto (fun z : ℂ ↦ (sigmaE ω₁ q z / z) ^ 8) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-      simpa using (tendsto_sigmaE_div_id_zero hω₁ hq1).pow 8
-    have hprod := (hY2.mul hs8).const_mul (C_doub ^ 2)
-    simp only [mul_one] at hprod
-    refine hprod.congr' ?_
-    filter_upwards [hev_ne0] with z hz
-    dsimp [g, q]; field_simp [hz]
-  have hcongr : (fun z : ℂ ↦ (C_doub * g z / z) ^ 2) =ᶠ[𝓝[≠] (0 : ℂ)]
-      (fun z : ℂ ↦ (f z / z) ^ 2) := by
-    filter_upwards [hev_U₂] with z hz
-    have he := hEqOn hz
-    simp only [Pi.smul_apply, smul_eq_mul] at he
-    rw [he]
-  exact tendsto_nhds_unique (hrhs.congr' hcongr) hlhs
-
-theorem norm_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
-    (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
-    (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    {z : ℂ} (h2z : 2 * z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    ‖sigmaE ω₁ q (2 * z)‖ = 2 * ‖YE ω₁ q z‖ * ‖sigmaE ω₁ q z‖ ^ 4 := by
-  dsimp only
-  obtain ⟨C_doub, hC2, hEq⟩ := exists_sigmaE_two_mul hω₁ τ hA hB
-  have hnorm_C : ‖C_doub‖ = 2 := by
-    have hsq : ‖C_doub‖ ^ 2 = 4 := by
-      rw [← norm_pow, hC2]; norm_num
-    nlinarith [norm_nonneg C_doub]
-  rw [hEq h2z, norm_mul, norm_mul, norm_pow, hnorm_C, ← mul_assoc]
-
-/-- **Weierstrass Sigma Three-Term Addition Theorem**:
-For `z, w ∉ periodLattice ω₁ (ω₁ * τ)` with `z + w ∉ periodLattice ω₁ (ω₁ * τ)` and
-`z - w ∉ periodLattice ω₁ (ω₁ * τ)`,
-`sigmaE ω₁ q (z + w) * sigmaE ω₁ q (z - w) = -(XE ω₁ q z - XE ω₁ q w) * sigmaE ω₁ q z ^ 2 * sigmaE ω₁ q w ^ 2`. -/
-theorem sigmaE_add_mul_sub {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z w : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hw : w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hzw_add : z + w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hzw_sub : z - w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    let q := cexp (2 * Real.pi * I * (τ : ℂ))
-    sigmaE ω₁ q (z + w) * sigmaE ω₁ q (z - w) =
-      -(XE ω₁ q z - XE ω₁ q w) * sigmaE ω₁ q z ^ 2 * sigmaE ω₁ q w ^ 2 := by
-  dsimp only
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-  have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hΛ_closed : IsClosed Λ := isClosed_periodLattice hω₁ τ
-  have hΛ_count : Λ.Countable := countable_periodLattice _ _
-  set bad : Set ℂ := Λ ∪ ((fun u ↦ u + w) ⁻¹' Λ) ∪ ((fun u ↦ u - w) ⁻¹' Λ)
-  have hbad_closed : IsClosed bad :=
-    ((hΛ_closed.union (hΛ_closed.preimage (by fun_prop))).union
-      (hΛ_closed.preimage (by fun_prop)))
-  have hbad_count : bad.Countable := by
-    have hc1 : ((fun u ↦ u + w) ⁻¹' Λ).Countable := by
-      have hsub : (fun u ↦ u + w) ⁻¹' Λ ⊆ (fun v ↦ v - w) '' Λ := fun u hu ↦
-        ⟨u + w, hu, by ring⟩
-      exact (hΛ_count.image _).mono hsub
-    have hc2 : ((fun u ↦ u - w) ⁻¹' Λ).Countable := by
-      have hsub : (fun u ↦ u - w) ⁻¹' Λ ⊆ (fun v ↦ v + w) '' Λ := fun u hu ↦
-        ⟨u - w, hu, by ring⟩
-      exact (hΛ_count.image _).mono hsub
-    exact (hΛ_count.union hc1).union hc2
-  set U_w : Set ℂ := badᶜ
-  have hUw_open : IsOpen U_w := hbad_closed.isOpen_compl
-  have hUw_pre : IsPreconnected U_w := isPreconnected_compl_of_countable hbad_count
-  have hmem_Uw : ∀ {u : ℂ}, u ∈ U_w ↔ u ∉ Λ ∧ u + w ∉ Λ ∧ u - w ∉ Λ := by
-    intro u
-    simp only [U_w, bad, Set.mem_compl_iff, Set.mem_union, Set.mem_preimage]
-    tauto
-  let f : ℂ → ℂ := fun u ↦ sigmaE ω₁ q (u + w) * sigmaE ω₁ q (u - w)
-  let g : ℂ → ℂ := fun u ↦ (XE ω₁ q u - XE ω₁ q w) * sigmaE ω₁ q u ^ 2 * sigmaE ω₁ q w ^ 2
-  have hf_diff : DifferentiableOn ℂ f U_w :=
-    (((differentiable_sigmaE ω₁ hq1).comp (by fun_prop)).mul
-      ((differentiable_sigmaE ω₁ hq1).comp (by fun_prop))).differentiableOn
-  have hg_diff : DifferentiableOn ℂ g U_w := by
-    have hX_diff : DifferentiableOn ℂ (fun u ↦ XE ω₁ q u - XE ω₁ q w) U_w :=
-      ((differentiableOn_XE hω₁ τ).mono fun u hu ↦ (hmem_Uw.mp hu).1).sub
-        (differentiableOn_const _)
-    exact (hX_diff.mul (((differentiable_sigmaE ω₁ hq1).pow 2).differentiableOn)).mul
-      (differentiableOn_const _)
-  have hsig_w_ne : sigmaE ω₁ q w ≠ 0 :=
-    fun h0 ↦ hw ((sigmaE_eq_zero_iff hω₁ τ w).mp h0)
-  have hXE_ne_on : ∀ u ∈ U_w, XE ω₁ q u - XE ω₁ q w ≠ 0 := by
-    intro u hu h0
-    obtain ⟨hu_Λ, hu_add, hu_sub⟩ := hmem_Uw.mp hu
-    have hxeq : tateShortX (uParam ω₁ u) q = tateShortX (uParam ω₁ w) q := by
-      apply mul_left_cancel₀ (pow_ne_zero 2 (scaleLam_ne_zero hω₁))
-      exact sub_eq_zero.mp h0
-    have hu_p : ∀ m : ℤ, q ^ m * uParam ω₁ u ≠ 1 := fun m hm ↦
-      hu_Λ ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ u).mpr ⟨m, hm⟩)
-    have hw_p : ∀ m : ℤ, q ^ m * uParam ω₁ w ≠ 1 := fun m hm ↦
-      hw ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ w).mpr ⟨m, hm⟩)
-    rcases complex_tateShortX_eq_of_eq hq0 hq1 (uParam_ne_zero ω₁ u) (uParam_ne_zero ω₁ w)
-        hu_p hw_p hxeq with ⟨m, hm⟩ | ⟨m, hm⟩
-    · apply hu_sub
-      rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ (u - w), uParam_sub hω₁]
-      exact ⟨m, hm⟩
-    · apply hu_add
-      rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ (u + w), uParam_add hω₁]
-      exact ⟨m, hm⟩
-  have hf_ne : ∀ u ∈ U_w, f u ≠ 0 := fun u hu ↦
-    mul_ne_zero
-      (fun h0 ↦ (hmem_Uw.mp hu).2.1 ((sigmaE_eq_zero_iff hω₁ τ (u + w)).mp h0))
-      (fun h0 ↦ (hmem_Uw.mp hu).2.2 ((sigmaE_eq_zero_iff hω₁ τ (u - w)).mp h0))
-  have hg_ne : ∀ u ∈ U_w, g u ≠ 0 := fun u hu ↦
-    mul_ne_zero
-      (mul_ne_zero (hXE_ne_on u hu)
-        (pow_ne_zero 2 fun h0 ↦ (hmem_Uw.mp hu).1 ((sigmaE_eq_zero_iff hω₁ τ u).mp h0)))
-      (pow_ne_zero 2 hsig_w_ne)
-  have hld_eq : Set.EqOn (logDeriv f) (logDeriv g) U_w := by
-    intro u hu
-    obtain ⟨hu_Λ, hu_add, hu_sub⟩ := hmem_Uw.mp hu
-    have hdf1 : DifferentiableAt ℂ (fun v ↦ sigmaE ω₁ q (v + w)) u :=
-      (differentiable_sigmaE ω₁ hq1 (u + w)).comp u (differentiableAt_id.add_const w)
-    have hdf2 : DifferentiableAt ℂ (fun v ↦ sigmaE ω₁ q (v - w)) u :=
-      (differentiable_sigmaE ω₁ hq1 (u - w)).comp u (differentiableAt_id.sub_const w)
-    have hld_f : logDeriv f u = -ZE ω₁ q (u + w) - ZE ω₁ q (u - w) := by
-      have hf1_ne : (fun v ↦ sigmaE ω₁ q (v + w)) u ≠ 0 :=
-        fun h0 ↦ hu_add ((sigmaE_eq_zero_iff hω₁ τ (u + w)).mp h0)
-      have hf2_ne : (fun v ↦ sigmaE ω₁ q (v - w)) u ≠ 0 :=
-        fun h0 ↦ hu_sub ((sigmaE_eq_zero_iff hω₁ τ (u - w)).mp h0)
-      dsimp only [f]
-      rw [logDeriv_fun_mul u hf1_ne hf2_ne hdf1 hdf2]
-      have hd_add_u : HasDerivAt (fun v : ℂ ↦ v + w) 1 u := (hasDerivAt_id' u).add_const w
-      have hd_sub_u : HasDerivAt (fun v : ℂ ↦ v - w) 1 u := (hasDerivAt_id' u).sub_const w
-      have hc1 := logDeriv_comp (x := u) (g := fun v : ℂ ↦ v + w)
-        (differentiable_sigmaE ω₁ hq1 (u + w)) hd_add_u.differentiableAt
-      have hc2 := logDeriv_comp (x := u) (g := fun v : ℂ ↦ v - w)
-        (differentiable_sigmaE ω₁ hq1 (u - w)) hd_sub_u.differentiableAt
-      change logDeriv ((sigmaE ω₁ q) ∘ (fun v ↦ v + w)) u +
-        logDeriv ((sigmaE ω₁ q) ∘ (fun v ↦ v - w)) u = _
-      rw [hc1, hc2, hd_add_u.deriv, hd_sub_u.deriv, mul_one, mul_one,
-        logDeriv_sigmaE_eq_neg_ZE hω₁ τ hu_add, logDeriv_sigmaE_eq_neg_ZE hω₁ τ hu_sub]
-      ring
-    have hdX := ((hasDerivAt_ZE_and_XE hω₁ τ hu_Λ).2).sub_const (XE ω₁ q w)
-    have hds := differentiable_sigmaE ω₁ hq1 u
-    have hsig_u_ne : sigmaE ω₁ q u ≠ 0 :=
-      fun h0 ↦ hu_Λ ((sigmaE_eq_zero_iff hω₁ τ u).mp h0)
-    have hld_g : logDeriv g u =
-        (2 * YE ω₁ q u) / (XE ω₁ q u - XE ω₁ q w) - 2 * ZE ω₁ q u := by
-      have hfun_g : g = fun v ↦
-          ((XE ω₁ q v - XE ω₁ q w) * sigmaE ω₁ q v ^ 2) * (sigmaE ω₁ q w ^ 2) := rfl
-      have hsig_u2_ne : (fun v ↦ sigmaE ω₁ q v ^ 2) u ≠ 0 := pow_ne_zero 2 hsig_u_ne
-      have hds2 : DifferentiableAt ℂ (fun v ↦ sigmaE ω₁ q v ^ 2) u := hds.pow 2
-      have hdX' : DifferentiableAt ℂ (fun v ↦ XE ω₁ q v - XE ω₁ q w) u := by
-        simpa only [q] using hdX.differentiableAt
-      rw [hfun_g, logDeriv_mul_const u _ (pow_ne_zero 2 hsig_w_ne),
-        logDeriv_fun_mul u (hXE_ne_on u hu) hsig_u2_ne hdX' hds2,
-        logDeriv_apply (fun v ↦ XE ω₁ q v - XE ω₁ q w) u]
-      have hdX_der : deriv (fun v ↦ XE ω₁ q v - XE ω₁ q w) u = 2 * YE ω₁ q u := by
-        simpa only [q] using hdX.deriv
-      rw [hdX_der, logDeriv_fun_pow hds 2, logDeriv_sigmaE_eq_neg_ZE hω₁ τ hu_Λ]
-      ring
-    -- Sum `complex_tateZeta_chord_slope` at `(u, w)` and `(u, -w)`:
-    have hu_p : ∀ m : ℤ, q ^ m * uParam ω₁ u ≠ 1 := fun m hm ↦
-      hu_Λ ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ u).mpr ⟨m, hm⟩)
-    have hw_p : ∀ m : ℤ, q ^ m * uParam ω₁ w ≠ 1 := fun m hm ↦
-      hw ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ w).mpr ⟨m, hm⟩)
-    have hnw_Λ : -w ∉ Λ := fun hmem ↦ hw (by simpa using neg_mem_periodLattice hmem)
-    have hnw_p : ∀ m : ℤ, q ^ m * uParam ω₁ (-w) ≠ 1 := fun m hm ↦
-      hnw_Λ ((mem_periodLattice_iff_pow_mul_uParam hω₁ τ (-w)).mpr ⟨m, hm⟩)
-    have huw_add_p : ∀ m : ℤ, q ^ m * (uParam ω₁ u * uParam ω₁ w) ≠ 1 := by
-      intro m hm; apply hu_add
-      rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ (u + w), uParam_add hω₁]
-      exact ⟨m, hm⟩
-    have huw_sub_p : ∀ m : ℤ, q ^ m * (uParam ω₁ u * uParam ω₁ (-w)) ≠ 1 := by
-      intro m hm; apply hu_sub
-      rw [mem_periodLattice_iff_pow_mul_uParam hω₁ τ (u - w), sub_eq_add_neg, uParam_add hω₁]
-      exact ⟨m, hm⟩
-    have hch1 := complex_tateZeta_chord_slope hq0 hq1 (uParam_ne_zero ω₁ u)
-      (uParam_ne_zero ω₁ w) hu_p hw_p huw_add_p
-    have hch2 := complex_tateZeta_chord_slope hq0 hq1 (uParam_ne_zero ω₁ u)
-      (uParam_ne_zero ω₁ (-w)) hu_p hnw_p huw_sub_p
-    have hsum_Z : (2 * ZE ω₁ q u - ZE ω₁ q (u + w) - ZE ω₁ q (u - w)) *
-        (XE ω₁ q u - XE ω₁ q w) = 2 * YE ω₁ q u := by
-      have hz_neg := ZE_neg hω₁ τ hw
-      have hx_neg := XE_neg ω₁ q w
-      have hy_neg := YE_neg ω₁ hq1 w
-      have hch1_s : (ZE ω₁ q u + ZE ω₁ q w - ZE ω₁ q (u + w)) * (XE ω₁ q u - XE ω₁ q w) =
-          YE ω₁ q u - YE ω₁ q w := by
-        unfold ZE XE YE
-        rw [uParam_add hω₁]
-        linear_combination (scaleLam ω₁) ^ 3 * hch1
-      have hch2_s : (ZE ω₁ q u + ZE ω₁ q (-w) - ZE ω₁ q (u - w)) * (XE ω₁ q u - XE ω₁ q (-w)) =
-          YE ω₁ q u - YE ω₁ q (-w) := by
-        have hu_sub_eq : uParam ω₁ (u - w) = uParam ω₁ u * uParam ω₁ (-w) := by
-          rw [sub_eq_add_neg, uParam_add hω₁]
-        unfold ZE XE YE
-        rw [hu_sub_eq]
-        linear_combination (scaleLam ω₁) ^ 3 * hch2
-      rw [hz_neg, hx_neg, hy_neg] at hch2_s
-      linear_combination hch1_s + hch2_s
-    have hdiv : (2 * YE ω₁ q u) / (XE ω₁ q u - XE ω₁ q w) =
-        2 * ZE ω₁ q u - ZE ω₁ q (u + w) - ZE ω₁ q (u - w) :=
-      (div_eq_iff (hXE_ne_on u hu)).mpr hsum_Z.symm
-    rw [hld_f, hld_g, hdiv]
-    ring
-  obtain ⟨C_w, _, hEqOn⟩ :=
-    (logDeriv_eqOn_iff hf_diff hg_diff hUw_open hUw_pre hg_ne hf_ne).mp hld_eq
-  -- Pin down `C_w = -1` by letting `u → 0` in `𝓝[≠] 0`:
-  have hnw_Λ : -w ∉ Λ := fun hmem ↦ hw (by simpa using neg_mem_periodLattice hmem)
-  obtain ⟨ε₁, hε₁_pos, hball₁⟩ := Metric.isOpen_iff.mp hΛ_closed.isOpen_compl w hw
-  obtain ⟨ε₂, hε₂_pos, hball₂⟩ := Metric.isOpen_iff.mp hΛ_closed.isOpen_compl (-w) hnw_Λ
-  have hev_Uw : ∀ᶠ u : ℂ in 𝓝[≠] (0 : ℂ), u ∈ U_w := by
-    have hb : ∀ᶠ u : ℂ in 𝓝[≠] (0 : ℂ), u ∈ Metric.ball (0 : ℂ) (min ε₁ ε₂) :=
-      nhdsWithin_le_nhds (Metric.ball_mem_nhds 0 (lt_min hε₁_pos hε₂_pos))
-    filter_upwards [eventually_not_mem_periodLattice_nhdsNE_zero hω₁ τ, hb] with u hu_Λ hu_b
-    rw [Metric.mem_ball, dist_zero_right] at hu_b
-    refine hmem_Uw.mpr ⟨hu_Λ, ?_, ?_⟩
-    · apply hball₁; rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_right]
-      exact hu_b.trans_le (min_le_left _ _)
-    · apply hball₂
-      rw [Metric.mem_ball, dist_eq_norm, show (u - w) - (-w) = u by ring]
-      exact hu_b.trans_le (min_le_right _ _)
-  have hlhs : Tendsto f (𝓝[≠] (0 : ℂ)) (𝓝 (-sigmaE ω₁ q w ^ 2)) := by
-    have hc : Continuous f :=
-      ((differentiable_sigmaE ω₁ hq1).continuous.comp (by fun_prop)).mul
-        ((differentiable_sigmaE ω₁ hq1).continuous.comp (by fun_prop))
-    have hf0 : f 0 = -sigmaE ω₁ q w ^ 2 := by
-      dsimp [f]; rw [zero_add, zero_sub, sigmaE_neg]; ring
-    have ht0 : Tendsto f (𝓝 0) (𝓝 (-sigmaE ω₁ q w ^ 2)) := by
-      simpa [hf0] using hc.tendsto 0
-    exact ht0.mono_left nhdsWithin_le_nhds
-  have hrhs : Tendsto (fun u ↦ C_w * g u) (𝓝[≠] (0 : ℂ)) (𝓝 (C_w * sigmaE ω₁ q w ^ 2)) := by
-    have hX := tendsto_sq_mul_XE_zero hω₁ hq1
-    have hu0 : Tendsto (fun u : ℂ ↦ u ^ 2 * XE ω₁ q w) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-      have hid0 : Tendsto (fun u : ℂ ↦ u) (𝓝[≠] (0 : ℂ)) (𝓝 0) :=
-        tendsto_id.mono_left nhdsWithin_le_nhds
-      simpa using (hid0.pow 2).mul_const (XE ω₁ q w)
-    have hdiff_X : Tendsto (fun u : ℂ ↦ u ^ 2 * XE ω₁ q u - u ^ 2 * XE ω₁ q w)
-        (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-      simpa using hX.sub hu0
-    have hs2 : Tendsto (fun u : ℂ ↦ (sigmaE ω₁ q u / u) ^ 2) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-      simpa using (tendsto_sigmaE_div_id_zero hω₁ hq1).pow 2
-    have hprod := ((hdiff_X.mul hs2).mul_const (sigmaE ω₁ q w ^ 2)).const_mul C_w
-    simp only [one_mul] at hprod
-    refine hprod.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with u hu_ne
-    have hu_ne' : u ≠ 0 := hu_ne
-    dsimp [g]; field_simp [hu_ne']
-  have hcongr : (fun u ↦ C_w * g u) =ᶠ[𝓝[≠] (0 : ℂ)] f := by
-    filter_upwards [hev_Uw] with u hu
-    simpa only [Pi.smul_apply, smul_eq_mul] using (hEqOn hu).symm
-  have hC_eq : C_w * sigmaE ω₁ q w ^ 2 = -sigmaE ω₁ q w ^ 2 :=
-    tendsto_nhds_unique hrhs (hlhs.congr' hcongr.symm)
-  have hCw_val : C_w = -1 := by
-    apply mul_right_cancel₀ (pow_ne_zero 2 hsig_w_ne)
-    linear_combination hC_eq
-  have hz_Uw : z ∈ U_w := hmem_Uw.mpr ⟨hz, hzw_add, hzw_sub⟩
-  have hfinal := hEqOn hz_Uw
-  simp only [Pi.smul_apply, smul_eq_mul, hCw_val] at hfinal
-  dsimp [f, g] at hfinal
-  linear_combination hfinal
 
 /-- Uniform compact-circle bound on `log ‖sigmaE x‖ + (1/2) log max(‖XE x‖, 1)` along `ℝ \ Λ`. -/
 theorem exists_real_sigmaE_height_bound {ω₁ q_r : ℝ} (hω₁ : 0 < ω₁)
@@ -2583,20 +662,10 @@ theorem exists_real_sigmaE_height_bound {ω₁ q_r : ℝ} (hω₁ : 0 < ω₁)
     push_cast; ring
   rwa [← hFx_val]
 
-theorem mapShortRatPoint_ne_zero_of_ne_zero (A B : ℤ)
-    [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
-    {P : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Point} (hP : P ≠ 0) :
-    mapShortRatPoint A B ℂ P ≠ 0 := by
-  rcases P with _ | ⟨x, y, hns⟩
-  · exact (hP rfl).elim
-  · obtain ⟨hnsC, hmap⟩ := mapShortRatPoint_some A B ℂ x y hns
-    rw [hmap]
-    intro h0; nomatch h0
-
 /-- **Archimedean Canonical Height Formula (`ĥ_E(S) = log d(S) - log ‖σ_E(z_S)‖`)**:
 For any non-torsion point `S` on `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` (`A, B ∈ ℤ`)
 such that every prime `q' ∣ 2(4 A³ + 27 B²)` divides `shortDen A B S`, and any real uniformizing
-coordinate `z_S : ℝ` with `ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S`,
+coordinate `z_S : ℝ` with `ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S`,
 `neronTateHeight E S = Real.log (shortDen A B S : ℝ) - Real.log ‖sigmaE ω₁ (q_r : ℂ) (z_S : ℂ)‖`. -/
 theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
     [hEll : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
@@ -2611,7 +680,7 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
     (hbad : ∀ q' : ℕ, q'.Prime → (q' : ℤ) ∣ 2 * (4 * A ^ 3 + 27 * B ^ 2) →
       q' ∣ shortDen A B S)
     {z_S : ℝ}
-    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S) :
+    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S) :
     neronTateHeight (shortWeierstrassCurve (A : ℚ) (B : ℚ)) S =
       Real.log (shortDen A B S : ℝ) - Real.log ‖sigmaE ω₁ (q_r : ℂ) (z_S : ℂ)‖ := by
   have : (shortWeierstrassCurve (A : ℂ) (B : ℂ)).IsElliptic := by
@@ -2633,7 +702,7 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
   have hS_ne0 : ∀ n : ℕ, 1 ≤ n → n • S ≠ 0 := fun n hn h0 ↦
     hS_inf (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, by omega, h0⟩)
   have hpt_seq : ∀ k : ℕ,
-      ellipticParamPoint hω₁ τ hA_τ hB_τ (z_seq k : ℂ) = mapShortRatPoint A B ℂ (S_seq k) := by
+      ellipticParamPoint hω₁ τ hA_τ hB_τ (z_seq k : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) (S_seq k) := by
     intro k
     dsimp [z_seq, S_seq]
     have hc : (((2 ^ k : ℝ) * z_S : ℝ) : ℂ) = ((2 ^ k : ℕ) : ℂ) * (z_S : ℂ) := by
@@ -2646,12 +715,17 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
     have h1 : S_seq k ≠ 0 := hS_ne0 (2 ^ k) (Nat.one_le_pow k 2 (by norm_num))
     have h2 : S_seq (k + 1) ≠ 0 := hS_ne0 (2 ^ (k + 1)) (Nat.one_le_pow _ 2 (by norm_num))
     refine ⟨?_, ?_⟩
-    · rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ, hpt_seq k]
-      exact mapShortRatPoint_ne_zero_of_ne_zero A B h1
+    · refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ (z_seq k : ℂ)).not.mp ?_
+      rw [hpt_seq k]
+      exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr h1
     · have h2z : 2 * (z_seq k : ℂ) = (z_seq (k + 1) : ℂ) := by
         dsimp [z_seq]; push_cast; ring
-      rw [h2z, ← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ, hpt_seq (k + 1)]
-      exact mapShortRatPoint_ne_zero_of_ne_zero A B h2
+      rw [h2z]
+      refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ (z_seq (k + 1) : ℂ)).not.mp ?_
+      rw [hpt_seq (k + 1)]
+      exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr h2
   -- Bad-prime divisibility and telescoping invariant across all `k : ℕ`:
   have hinv_seq : ∀ k : ℕ,
       (∀ q' : ℕ, q'.Prime → (q' : ℤ) ∣ 2 * (4 * A ^ 3 + 27 * B ^ 2) →
@@ -2689,7 +763,8 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
         have hynum_eq : shortYNum A B (S_seq k) = yk.num := by rw [hSk_pt]; rfl
         obtain ⟨hnsC_param, hparam⟩ :=
           ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ (hnot_lat_seq k).1
-        obtain ⟨hnsC_map, hmap_k⟩ := mapShortRatPoint_some A B ℂ xk yk hnsk
+        have hnsC_map := shortNonsingular_map (algebraMap ℚ ℂ) hnsk
+        have hmap_k := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) xk yk hnsk
         have hpt_eq : Point.some (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ))
             (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ)) hnsC_param =
             Point.some (algebraMap ℚ ℂ xk) (algebraMap ℚ ℂ yk) hnsC_map := by
@@ -2757,7 +832,8 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
       have hdk_eq : shortDen A B (S_seq k) = dk := by rw [hSk_pt]; rfl
       obtain ⟨hnsC_param, hparam⟩ :=
         ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ (hnot_lat_seq k).1
-      obtain ⟨hnsC_map, hmap_k⟩ := mapShortRatPoint_some A B ℂ xk yk hnsk
+      have hnsC_map := shortNonsingular_map (algebraMap ℚ ℂ) hnsk
+      have hmap_k := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) xk yk hnsk
       have hpt_eq : Point.some (XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ))
           (YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (z_seq k : ℂ)) hnsC_param =
           Point.some (algebraMap ℚ ℂ xk) (algebraMap ℚ ℂ yk) hnsC_map := by
@@ -2873,7 +949,7 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
     (hS_eq : S = Point.some x_S y_S hns_S)
     (h2S_eq : (2 : ℕ) • S = Point.some x_2S y_2S hns_2S)
     {z_S : ℝ}
-    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S) :
+    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S) :
     let q := (q_r : ℂ)
     let r_S := heightRatFactor x_S y_S x_2S y_2S (shortDen A B S)
     let ratio := psiTheta ω₁ q (z_S : ℂ) (3 * (z_S : ℂ)) /
@@ -2899,9 +975,10 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
   have hmul_not_lat : ∀ n : ℕ, 1 ≤ n →
       ((n : ℂ) * (z_S : ℂ)) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
     intro n hn
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
-    exact mapShortRatPoint_ne_zero_of_ne_zero A B (hS_ne n hn)
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ))).not.mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
+    exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr (hS_ne n hn)
   have hz1 : (z_S : ℂ) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
     simpa using hmul_not_lat 1 le_rfl
   have hz2 : 2 * (z_S : ℂ) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
@@ -2914,7 +991,8 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
   have hcoords_S : XE ω₁ (q_r : ℂ) (z_S : ℂ) = (x_S : ℂ) ∧
       YE ω₁ (q_r : ℂ) (z_S : ℂ) = (y_S : ℂ) := by
     obtain ⟨hns1, hp1⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hz1
-    obtain ⟨hns2, hm1⟩ := mapShortRatPoint_some A B ℂ x_S y_S hns_S
+    have hns2 := shortNonsingular_map (algebraMap ℚ ℂ) hns_S
+    have hm1 := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x_S y_S hns_S
     have heq : Point.some _ _ hns1 = Point.some (algebraMap ℚ ℂ x_S) (algebraMap ℚ ℂ y_S) hns2 := by
       rw [← hp1, hz_S_pt, hS_eq, hm1]
     have hinj := Point.some.inj heq
@@ -2923,9 +1001,10 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
   have hcoords_2S : XE ω₁ (q_r : ℂ) (2 * (z_S : ℂ)) = (x_2S : ℂ) ∧
       YE ω₁ (q_r : ℂ) (2 * (z_S : ℂ)) = (y_2S : ℂ) := by
     obtain ⟨hns1, hp1⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hz2
-    obtain ⟨hns2, hm2⟩ := mapShortRatPoint_some A B ℂ x_2S y_2S hns_2S
+    have hns2 := shortNonsingular_map (algebraMap ℚ ℂ) hns_2S
+    have hm2 := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x_2S y_2S hns_2S
     have hpt2 : ellipticParamPoint hω₁ τ hA_τ hB_τ (2 * (z_S : ℂ)) =
-        mapShortRatPoint A B ℂ ((2 : ℕ) • S) := by
+        mapShortPointRingHom A B (algebraMap ℚ ℂ) ((2 : ℕ) • S) := by
       have h2eq : (2 : ℂ) * (z_S : ℂ) = ((2 : ℕ) : ℂ) * (z_S : ℂ) := by norm_num
       rw [h2eq, ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ 2 (z_S : ℂ), hz_S_pt, map_nsmul]
     have heq : Point.some _ _ hns1 =
@@ -3148,164 +1227,6 @@ open KaehlerDifferential
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.Curves
 open TruthMines.Core.NumberTheory.Transcendence.Analytic
-
-/-- **Liouville Rigidity on `ℂ / Λ`**:
-Every entire function `g : ℂ → ℂ` invariant under `periodLattice ω₁ (ω₁ * τ)` is constant. -/
-theorem eq_const_of_differentiable_and_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁)
-    (τ : UpperHalfPlane) {g : ℂ → ℂ} (hg : Differentiable ℂ g)
-    (hper : ∀ z : ℂ, ∀ lam ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)), g (z + lam) = g z)
-    (z w : ℂ) : g z = g w := by
-  let ω₂ : ℂ := (ω₁ : ℂ) * (τ : ℂ)
-  let parMap : ℝ × ℝ → ℂ := fun p ↦ (p.1 : ℂ) * (ω₁ : ℂ) + (p.2 : ℂ) * ω₂
-  have hpar_cont : Continuous parMap := by
-    dsimp [parMap]
-    fun_prop
-  let K_sq : Set ℂ := parMap '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)
-  have hK_comp : IsCompact (g '' K_sq) :=
-    ((isCompact_Icc.prod isCompact_Icc).image hpar_cont).image hg.continuous
-  have hrange_sub : Set.range g ⊆ g '' K_sq := by
-    rintro _ ⟨u, rfl⟩
-    have hH_pos : 0 < ω₁ * τ.im := mul_pos hω₁ τ.im_pos
-    let t₂ : ℝ := u.im / (ω₁ * τ.im)
-    let m₂ : ℤ := ⌊t₂⌋
-    let r₂ : ℝ := t₂ - (m₂ : ℝ)
-    have hr₂_Icc : r₂ ∈ Set.Icc (0 : ℝ) 1 :=
-      ⟨sub_nonneg.mpr (Int.floor_le t₂), by linarith [Int.lt_floor_add_one t₂]⟩
-    let u₁ : ℂ := u - (m₂ : ℂ) * ω₂ - (r₂ : ℂ) * ω₂
-    have hu₁_im : u₁.im = 0 := by
-      have hω₂_im : ω₂.im = ω₁ * τ.im := by
-        dsimp [ω₂]
-        simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
-      have him1 : ((m₂ : ℂ) * ω₂).im = (m₂ : ℝ) * (ω₁ * τ.im) := by
-        rw [Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul, add_zero, hω₂_im]
-      have him2 : ((r₂ : ℂ) * ω₂).im = r₂ * (ω₁ * τ.im) := by
-        rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero, hω₂_im]
-      change (u - (m₂ : ℂ) * ω₂ - (r₂ : ℂ) * ω₂).im = 0
-      rw [Complex.sub_im, Complex.sub_im, him1, him2]
-      dsimp only [r₂, t₂]
-      have hcancel : u.im / (ω₁ * τ.im) * (ω₁ * τ.im) = u.im :=
-        div_mul_cancel₀ u.im hH_pos.ne'
-      linarith
-    let x₁ : ℝ := u₁.re
-    have hu₁_eq : u₁ = (x₁ : ℂ) := Complex.ext rfl (by simp [hu₁_im])
-    let t₁ : ℝ := x₁ / ω₁
-    let m₁ : ℤ := ⌊t₁⌋
-    let r₁ : ℝ := t₁ - (m₁ : ℝ)
-    have hr₁_Icc : r₁ ∈ Set.Icc (0 : ℝ) 1 :=
-      ⟨sub_nonneg.mpr (Int.floor_le t₁), by linarith [Int.lt_floor_add_one t₁]⟩
-    have hx₁_decomp : x₁ = r₁ * ω₁ + (m₁ : ℝ) * ω₁ := by
-      dsimp [r₁, t₁]
-      have hc : x₁ / ω₁ * ω₁ = x₁ := div_mul_cancel₀ x₁ hω₁.ne'
-      linarith
-    let z_red : ℂ := parMap (r₁, r₂)
-    let lam : ℂ := (m₁ : ℂ) * (ω₁ : ℂ) + (m₂ : ℂ) * ω₂
-    have hlam_mem : lam ∈ periodLattice ω₁ ω₂ := ⟨m₁, m₂, rfl⟩
-    have hu_decomp : u = z_red + lam := by
-      have hc1 : (x₁ : ℂ) = (r₁ : ℂ) * (ω₁ : ℂ) + (m₁ : ℂ) * (ω₁ : ℂ) := by
-        exact_mod_cast hx₁_decomp
-      have hc2 : u = u₁ + (m₂ : ℂ) * ω₂ + (r₂ : ℂ) * ω₂ := by dsimp [u₁]; ring
-      rw [hc2, hu₁_eq, hc1]
-      dsimp [z_red, parMap, lam]; ring
-    refine ⟨z_red, ⟨(r₁, r₂), ⟨hr₁_Icc, hr₂_Icc⟩, rfl⟩, ?_⟩
-    rw [hu_decomp, hper z_red lam hlam_mem]
-  exact hg.apply_eq_apply_of_bounded (hK_comp.isBounded.subset hrange_sub) z w
-
-/-- **Complex Surjectivity of `XE`**:
-For every `x₀ : ℂ`, there exists `z ∉ periodLattice ω₁ (ω₁ * τ)` with
-`XE ω₁ (cexp (2 * π * I * τ)) z = x₀`. -/
-theorem exists_XE_eq_of_not_mem {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (x₀ : ℂ) :
-    ∃ z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)),
-      XE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z = x₀ := by
-  classical
-  set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  by_contra hno
-  have hno' : ∀ z ∉ Λ, XE ω₁ q z ≠ x₀ := fun z hz h ↦ hno ⟨z, hz, h⟩
-  let g : ℂ → ℂ := fun z ↦ if z ∈ Λ then 0 else (XE ω₁ q z - x₀)⁻¹
-  have hper : ∀ z : ℂ, ∀ lam ∈ Λ, g (z + lam) = g z := by
-    intro z lam hlam
-    have hiff : z + lam ∈ Λ ↔ z ∈ Λ :=
-      ⟨fun h ↦ by simpa using add_mem_periodLattice h (neg_mem_periodLattice hlam),
-       fun h ↦ add_mem_periodLattice h hlam⟩
-    dsimp only [g]
-    by_cases hz : z ∈ Λ
-    · rw [ite_eq_left (hiff.mpr hz), ite_eq_left hz]
-    · rw [ite_eq_right (mt hiff.mp hz), ite_eq_right hz, XE_add_period hω₁ τ z hlam]
-  have hd0 : HasDerivAt g 0 0 := by
-    rw [hasDerivAt_iff_tendsto_slope_zero]
-    have hg0 : g 0 = 0 := ite_eq_left (zero_mem_periodLattice _ _)
-    have hX := tendsto_sq_mul_XE_zero hω₁ hq1
-    have hid0 : Tendsto (fun t : ℂ ↦ t) (𝓝[≠] (0 : ℂ)) (𝓝 0) :=
-      tendsto_id.mono_left nhdsWithin_le_nhds
-    have hden : Tendsto (fun t : ℂ ↦ t ^ 2 * XE ω₁ q t - x₀ * t ^ 2) (𝓝[≠] (0 : ℂ)) (𝓝 1) := by
-      have h0 : Tendsto (fun t : ℂ ↦ x₀ * t ^ 2) (𝓝[≠] (0 : ℂ)) (𝓝 (x₀ * 0 ^ 2)) :=
-        (hid0.pow 2).const_mul x₀
-      have h1 := hX.sub h0
-      simpa using h1
-    have hquot : Tendsto (fun t : ℂ ↦ t / (t ^ 2 * XE ω₁ q t - x₀ * t ^ 2))
-        (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
-      have hdiv := Filter.Tendsto.div hid0 hden one_ne_zero
-      rwa [zero_div] at hdiv
-    refine hquot.congr' ?_
-    filter_upwards [eventually_not_mem_periodLattice_nhdsNE_zero hω₁ τ,
-      self_mem_nhdsWithin] with t ht_Λ ht_ne
-    have ht_ne' : t ≠ 0 := ht_ne
-    have hsub_ne : XE ω₁ q t - x₀ ≠ 0 := sub_ne_zero.mpr (hno' t ht_Λ)
-    change t / (t ^ 2 * XE ω₁ q t - x₀ * t ^ 2) = t⁻¹ • (g (0 + t) - g 0)
-    rw [zero_add, hg0, sub_zero]
-    dsimp only [g]
-    rw [ite_eq_right ht_Λ, smul_eq_mul]
-    field_simp [ht_ne', hsub_ne]
-  have hg_diff : Differentiable ℂ g := by
-    intro z₀
-    by_cases hz₀ : z₀ ∈ Λ
-    · have hsub_d : HasDerivAt (fun z : ℂ ↦ z - z₀) 1 z₀ := by
-        simpa using (hasDerivAt_id z₀).sub_const z₀
-      have hd0' : HasDerivAt g 0 ((fun z : ℂ ↦ z - z₀) z₀) := by
-        dsimp only; rw [sub_self]; exact hd0
-      have hd_shift : HasDerivAt (g ∘ fun z : ℂ ↦ z - z₀) (0 * 1) z₀ :=
-        HasDerivAt.comp (h := fun z : ℂ ↦ z - z₀) z₀ hd0' hsub_d
-      have heq : g = (g ∘ fun z : ℂ ↦ z - z₀) := by
-        ext z
-        dsimp only [Function.comp_apply]
-        have hp := hper (z - z₀) z₀ hz₀
-        rwa [sub_add_cancel] at hp
-      rw [heq]
-      exact hd_shift.differentiableAt
-    · have hopen : IsOpen Λᶜ := (isClosed_periodLattice hω₁ τ).isOpen_compl
-      have hd_inv : DifferentiableAt ℂ (fun z : ℂ ↦ (XE ω₁ q z - x₀)⁻¹) z₀ :=
-        ((((differentiableOn_XE hω₁ τ).differentiableAt (hopen.mem_nhds hz₀)).sub_const x₀).inv
-          (sub_ne_zero.mpr (hno' z₀ hz₀)))
-      refine hd_inv.congr_of_eventuallyEq ?_
-      filter_upwards [hopen.mem_nhds hz₀] with z hz
-      dsimp only [g]
-      exact ite_eq_right hz
-  have hhalf_not : ((ω₁ / 2 : ℝ) : ℂ) ∉ Λ := by
-    rintro ⟨m₁, m₂, hm⟩
-    have him := congrArg Complex.im hm
-    simp only [Complex.ofReal_im, Complex.add_im, Complex.mul_im, Complex.intCast_im,
-      Complex.intCast_re, Complex.ofReal_re, mul_zero, add_zero, zero_mul, zero_add] at him
-    have hm₂0 : (m₂ : ℝ) = 0 :=
-      (mul_eq_zero.mp him.symm).resolve_right (mul_pos hω₁ τ.im_pos).ne'
-    have hm₂_z : m₂ = 0 := Int.cast_eq_zero.mp hm₂0
-    rw [hm₂_z] at hm
-    have hre := congrArg Complex.re hm
-    simp only [Int.cast_zero, zero_mul, add_zero, Complex.ofReal_re, Complex.mul_re,
-      Complex.intCast_re, Complex.intCast_im, Complex.ofReal_im, mul_zero, sub_zero] at hre
-    have h2m : (2 * m₁ : ℝ) = 1 := by
-      apply mul_right_cancel₀ hω₁.ne'
-      linarith
-    have hZ : 2 * m₁ = 1 := by exact_mod_cast h2m
-    omega
-  have heq0 := eq_const_of_differentiable_and_periodLattice hω₁ τ hg_diff hper
-    ((ω₁ / 2 : ℝ) : ℂ) 0
-  have hg0 : g 0 = 0 := ite_eq_left (zero_mem_periodLattice _ _)
-  have hgh : g ((ω₁ / 2 : ℝ) : ℂ) ≠ 0 := by
-    dsimp only [g]
-    rw [ite_eq_right hhalf_not]
-    exact inv_ne_zero (sub_ne_zero.mpr (hno' _ hhalf_not))
-  exact hgh (heq0.trans hg0)
 
 /-- Short Weierstrass cubic polynomial `X³ + A X + B ∈ k[X]`. -/
 def ellCubicPoly (k : Type) [Field k] (A B : ℤ) : k[X] :=
@@ -3580,7 +1501,7 @@ theorem isClosed_ellBadSet {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPla
 theorem countable_ellBadSet (ω₁ : ℝ) (τ : UpperHalfPlane) (z_S : ℂ) :
     (ellBadSet ω₁ τ z_S).Countable := by
   let Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
-  have hΛ : Λ.Countable := countable_periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
+  have hΛ : Λ.Countable := TruthMines.Core.Geometry.Hodge.countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
   have hsub2 : ((fun w : ℂ ↦ 2 * w) ⁻¹' Λ) ⊆ (fun v : ℂ ↦ v / 2) '' Λ :=
     fun w hw ↦ ⟨2 * w, hw, by ring⟩
   have hsub3 : ((fun w : ℂ ↦ w - z_S) ⁻¹' Λ) ⊆ (fun v : ℂ ↦ v + z_S) '' Λ :=
@@ -3664,23 +1585,11 @@ instance instContinuousConstVAddEllUniformDomain (ω₁ : ℝ) (τ : UpperHalfPl
         add_period_not_mem_ellBadSet u.2 m⟩ : EllUniformDomain ω₁ τ z_S)
     exact Continuous.subtype_mk (continuous_subtype_val.add continuous_const) _
 
-theorem pathConnectedSpace_ellUniformDomain {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z_S : ℂ) :
+theorem pathConnectedSpace_ellUniformDomain {ω₁ : ℝ} (_hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z_S : ℂ) :
     PathConnectedSpace (EllUniformDomain ω₁ τ z_S) := by
-  have hopen : IsOpen (ellBadSet ω₁ τ z_S)ᶜ := (isClosed_ellBadSet hω₁ τ z_S).isOpen_compl
-  have hpre : IsPreconnected (ellBadSet ω₁ τ z_S)ᶜ :=
-    isPreconnected_compl_of_countable (countable_ellBadSet ω₁ τ z_S)
-  have hne : (ellBadSet ω₁ τ z_S)ᶜ.Nonempty := by
-    by_contra hemp
-    rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at hemp
-    have hunc : ¬ (Set.univ : Set ℂ).Countable := by
-      intro hc
-      have hsub_R : (Set.univ : Set ℝ) ⊆ Complex.re '' (Set.univ : Set ℂ) :=
-        fun x _ ↦ ⟨(x : ℂ), trivial, Complex.ofReal_re x⟩
-      exact Cardinal.not_countable_real (Set.Countable.mono hsub_R (hc.image Complex.re))
-    exact hunc (hemp ▸ countable_ellBadSet ω₁ τ z_S)
-  have hpc : IsPathConnected (ellBadSet ω₁ τ z_S)ᶜ :=
-    hopen.isConnected_iff_isPathConnected.mp ⟨hne, hpre⟩
-  exact isPathConnected_iff_pathConnectedSpace.mp hpc
+  exact isPathConnected_iff_pathConnectedSpace.mp
+    ((countable_ellBadSet ω₁ τ z_S).isPathConnected_compl_of_one_lt_rank
+      (by rw [Complex.rank_real_complex]; norm_num))
 
 theorem isAnalyticCurve_ellUniformDomain {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z_S : ℂ) :
     IsAnalyticCurve (EllUniformDomain ω₁ τ z_S) :=
@@ -3891,20 +1800,6 @@ theorem continuous_ellCoverMap {k : Type} [Field k] [CharZero k] {A B : ℤ} {x_
   continuous_iff_continuousAt.mpr fun u ↦
     (holAt_ellCoverMap ι hω₁ τ hA_τ hB_τ hz_S hx_S u).continuousAt
 
-theorem YE_eq_zero_of_two_mul_mem_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {w : ℂ} (h2 : 2 * w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) w = 0 := by
-  let q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hneg : YE ω₁ q (-w) = YE ω₁ q w := by
-    have heq : w = -w + 2 * w := by ring
-    conv_rhs => rw [heq]
-    exact (YE_add_period hω₁ τ (-w) h2).symm
-  rw [YE_neg ω₁ hq1] at hneg
-  apply mul_left_cancel₀ (two_ne_zero : (2 : ℂ) ≠ 0)
-  rw [mul_zero, two_mul]
-  exact add_eq_zero_iff_eq_neg.mpr hneg.symm
-
 /-- **Punctured Lattice-Quotient Covering Theorem (`IsAddQuotientCoveringMap`)**:
 `ellCoverMap : EllUniformDomain ω₁ τ z_S → (puncturedEllipticCover k A B x_S).Pt ι`
 is an additive quotient covering map with deck transformation group `ℤ × ℤ`. -/
@@ -3945,7 +1840,8 @@ theorem isAddQuotientCoveringMap_ellCoverMap {k : Type} [Field k] [CharZero k] {
       change pt (ellCoordX k A B x_S) = (x_S : ℂ) at h0
       rw [h0, sub_self, zero_mul] at hm
       exact zero_ne_one hm
-    obtain ⟨w₀, hw₀_Λ, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    obtain ⟨w₀, hw₀_Λ_native, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    have hw₀_Λ : w₀ ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := hw₀_Λ_native
     have hw₀_Y_sq : YE ω₁ q w₀ ^ 2 = y₀ ^ 2 := by
       rw [YE_sq_eq_cubic hω₁ τ hA_τ hB_τ hw₀_Λ, hw₀_X, hpt_curve]
     have hmk_u : ∀ w : ℂ, w ∉ Λ → XE ω₁ q w = x₀ → YE ω₁ q w = y₀ →
@@ -4958,7 +2854,7 @@ theorem eight_mul_omega1_neronTateHeight_period_identity
     (h2S_eq : (2 : ℕ) • S = Point.some x_2S y_2S hns_2S)
     (h3S_eq : (3 : ℕ) • S = Point.some x_3S y_3S hns_3S)
     {z_S : ℝ}
-    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortRatPoint A B ℂ S)
+    (hz_S_pt : ellipticParamPoint hω₁ τ hA_τ hB_τ (z_S : ℂ) = mapShortPointRingHom A B (algebraMap ℚ ℂ) S)
     [IsAnalyticCurve ((puncturedEllipticCover k A B x_S).Pt ι)] :
     let r_S := heightRatFactor x_S y_S x_2S y_2S (shortDen A B S)
     let lam_S : ℚ := (y_2S - y_S) / (x_2S - x_S)
@@ -5037,9 +2933,10 @@ theorem eight_mul_omega1_neronTateHeight_period_identity
     hS_inf (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, by omega, h0⟩)
   have hmul_not_lat : ∀ n : ℕ, 1 ≤ n → ((n : ℂ) * (z_S : ℂ)) ∉ Λ := by
     intro n hn
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
-    exact mapShortRatPoint_ne_zero_of_ne_zero A B (hS_ne n hn)
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ))).not.mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
+    exact (map_ne_zero_iff (mapShortPointRingHom A B (algebraMap ℚ ℂ))
+        (mapShortPointRingHom_injective A B (algebraMap ℚ ℂ))).mpr (hS_ne n hn)
   have hz1 : (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 1 le_rfl
   have hz2 : 2 * (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 2 (by omega)
   have hz3 : 3 * (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 3 (by omega)
@@ -5052,9 +2949,10 @@ theorem eight_mul_omega1_neronTateHeight_period_identity
         YE ω₁ q ((n : ℂ) * (z_S : ℂ)) = (y_n : ℂ) := by
     intro n hn x_n y_n hns_n hn_eq
     obtain ⟨hns1, hp1⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ (hmul_not_lat n hn)
-    obtain ⟨hns2, hm1⟩ := mapShortRatPoint_some A B ℂ x_n y_n hns_n
+    have hns2 := shortNonsingular_map (algebraMap ℚ ℂ) hns_n
+    have hm1 := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) x_n y_n hns_n
     have hpt : ellipticParamPoint hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ)) =
-        mapShortRatPoint A B ℂ (n • S) := by
+        mapShortPointRingHom A B (algebraMap ℚ ℂ) (n • S) := by
       rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, map_nsmul]
     have heq : Point.some _ _ hns1 =
         Point.some (algebraMap ℚ ℂ x_n) (algebraMap ℚ ℂ y_n) hns2 := by

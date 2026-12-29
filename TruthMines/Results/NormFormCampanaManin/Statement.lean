@@ -5,7 +5,6 @@ public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import TruthMines.Results.NormFormCampanaManin.Statement.OrbitExponent
 public import TruthMines.Results.NormFormCampanaManin.Statement.NormTorusHeight
-public import TruthMines.Results.NormFormCampanaManin.Statement.SphericalGrossenchar
 
 /-!
 # Exact Log-Manin Asymptotics for Weak Campana Points and Powerful Values of Galois Norm Forms

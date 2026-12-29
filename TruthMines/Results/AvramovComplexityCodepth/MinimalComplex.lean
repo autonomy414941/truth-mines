@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AvramovComplexityCodepth.MaximalTensorMaps
-public import TruthMines.Results.LocalBettiGrowth.ResidueComparison
+public import TruthMines.Core.RingTheory.LocalHomological.ResidueComparison
 public import Mathlib.LinearAlgebra.DirectSum.Basis
 
 @[expose] public noncomputable section
@@ -12,8 +12,8 @@ namespace TruthMines.Results.AvramovComplexityCodepth
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
-open TruthMines.Results.LocalBettiGrowth
-open TruthMines.Results.LocalBettiGrowth.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological
+open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 open TruthMines.Core.CategoryTheory
 open scoped TensorProduct Pointwise
 

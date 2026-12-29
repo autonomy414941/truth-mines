@@ -12,6 +12,8 @@ The four settled theorem suites live in `Statement.lean` and `Solution.lean`.
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.Results.JacobianConjecture
 
 open TruthMines.JacobianConjecture

@@ -17,7 +17,6 @@ set_option autoImplicit false
 
 open Polynomial Set
 open scoped Classical Pointwise Polynomial
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

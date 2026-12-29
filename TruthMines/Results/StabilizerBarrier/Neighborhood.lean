@@ -66,8 +66,8 @@ theorem affected_lists (T : Finset (Label n))
   exact (card_le_card hs).trans card_image_le
 
 theorem unaffected (p : Label n) (i : Fin m) (hi : i ∉ affected R S p)
-    {A : StabilizerEnergy.Op n} (ha : A ∈ onWires (cone R (S i))) :
-    Commute (StabilizerEnergy.spin p) A := by
+    {A : TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Op n} (ha : A ∈ onWires (cone R (S i))) :
+    Commute (TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.spin p) A := by
   unfold affected at hi
   split at hi
   · rename_i h

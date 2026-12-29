@@ -1,6 +1,6 @@
 # General-Ring `2 · s^(14/15)` Probabilistic Degree and Super-Quadratic Depth-3 Reductions for Full-Binary-Basis (`B₂`) Boolean Formulas
 
-This package (`TruthMines/FullBasisFormulaDegree`) establishes `2 · s^(14/15)` probabilistic degree over arbitrary commutative rings for Boolean formulas over the **full binary basis** $B_2 = \{g : \{0, 1\}^2 \to \{0, 1\}\}$ of all $16$ binary Boolean gates (including $\mathrm{XOR}$ and $\mathrm{XNOR}$), alongside unconditional super-quadratic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ reductions and low-degree $\mathbb{F}_2$-polynomial Walsh correlation bounds, consuming the ring-universal probabilistic-polynomial engine in `TruthMines/Core/Probability/ProbabilisticPolynomials.lean`.
+This package (`TruthMines/Results/FullBasisFormulaDegree`) establishes `2 · s^(14/15)` probabilistic degree over arbitrary commutative rings for Boolean formulas over the **full binary basis** $B_2 = \{g : \{0, 1\}^2 \to \{0, 1\}\}$ of all $16$ binary Boolean gates (including $\mathrm{XOR}$ and $\mathrm{XNOR}$), alongside unconditional super-quadratic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ reductions and low-degree $\mathbb{F}_2$-polynomial Walsh correlation bounds, consuming the ring-universal probabilistic-polynomial engine in `TruthMines/Core/Probability/ProbabilisticPolynomials.lean`.
 
 ## Headline Theorem and Depth-Reduction Application
 

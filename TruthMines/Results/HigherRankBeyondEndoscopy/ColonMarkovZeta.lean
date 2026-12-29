@@ -22,6 +22,8 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
 
@@ -198,23 +200,6 @@ theorem coeff_polyToPowerSeries (p : ℂ[X]) (k : ℕ) :
     · intro m hm
       have hne : k ≠ m := fun h => hk (h ▸ hm)
       simp [hne]
-
-private lemma coeff_X_pow_mul_series (D : ℕ) (g : PowerSeries ℂ) (k : ℕ) :
-    PowerSeries.coeff k ((PowerSeries.X : PowerSeries ℂ) ^ D * g) =
-      if D ≤ k then PowerSeries.coeff (k - D) g else 0 := by
-  induction D generalizing k with
-  | zero => simp
-  | succ D ih =>
-    rw [pow_succ', mul_assoc]
-    cases k with
-    | zero => simp
-    | succ k =>
-      rw [PowerSeries.coeff_succ_X_mul, ih k]
-      by_cases hDk : D ≤ k
-      · have h1 : D + 1 ≤ k + 1 := by omega
-        simp only [hDk, h1, ↓reduceIte, Nat.succ_sub_succ_eq_sub]
-      · have h1 : ¬ D + 1 ≤ k + 1 := by omega
-        simp only [hDk, h1, ↓reduceIte]
 
 private def allCount (R : Type*) [CommRing R] [IsLocalRing R] (d k m : ℕ) : ℕ :=
   Nat.card {J : Ideal R[X] //
@@ -585,7 +570,7 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
         PJ (m + 1) = (PowerSeries.X : PowerSeries ℂ) ^ (d + 1) * (P d m + PJ m) := by
       intro m
       ext k
-      rw [coeff_X_pow_mul_series]
+      rw [PowerSeries.coeff_X_pow_mul']
       by_cases hle : d + 1 ≤ k
       · simp only [hle, ↓reduceIte, PJ, P, weightedPolyIdealSum, map_add, PowerSeries.coeff_mk]
         change (jumpCount ϖ (d + 1) k (m + 1) : ℂ) * (q : ℂ) ^ (((m + 1 : ℕ) : ℤ) - (k : ℤ)) =
@@ -622,7 +607,7 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
           (PowerSeries.X : PowerSeries ℂ) ^ (d + 1) * PF m := by
       intro m
       ext k
-      rw [map_add, PowerSeries.coeff_C_mul, coeff_X_pow_mul_series, coeff_X_pow_mul_series]
+      rw [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul']
       by_cases hle : d + 1 ≤ k
       · simp only [hle, ↓reduceIte, PF, P, PJ, weightedPolyIdealSum, map_add,
           PowerSeries.coeff_mk]

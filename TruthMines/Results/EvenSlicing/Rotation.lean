@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -17,6 +17,8 @@ open scoped ENNReal RealInnerProductSpace
 noncomputable section
 
 namespace TruthMines.EvenSlicing
+
+open TruthMines.Core.Analysis.SlicedTransport
 
 open TruthMines.Core.OrthogonalHaar
 open scoped InnerProductSpace
@@ -62,14 +64,10 @@ lemma random_unit (f : Space d → ℝ) {u v : Space d} (hu : ‖u‖ = 1) (hv :
   simp only [turn, orthToLinearIsometryEquiv_apply, mul_inv_rev, orthApply_mul,
     ← hk, orthApply_inv_apply]
 
-lemma keep_norm (V : Submodule ℝ (Space d)) (u : Space d) :
-    ‖Vᗮ.starProjection u‖ ≤ ‖u‖ := by
-  simpa only [one_mul] using (Vᗮ.starProjection.le_of_opNorm_le Vᗮ.starProjection_norm_le u)
-
 lemma keep_dist (V : Submodule ℝ (Space d)) (u v : Space d) :
     dist (Vᗮ.starProjection u) (Vᗮ.starProjection v) ≤ dist u v := by
   rw [dist_eq_norm, dist_eq_norm, ← map_sub]
-  exact keep_norm V _
+  exact Submodule.norm_starProjection_apply_le Vᗮ _
 
 lemma split_norm (V : Submodule ℝ (Space d)) (u : Space d) (z : V) :
     ‖(z : Space d) + Vᗮ.starProjection u‖^2 = ‖Vᗮ.starProjection u‖^2 + ‖z‖^2 := by
@@ -77,10 +75,6 @@ lemma split_norm (V : Submodule ℝ (Space d)) (u : Space d) (z : V) :
   rw [norm_add_sq_real, (V.mem_orthogonal _).mp he z z.property, mul_zero, add_zero,
     add_comm]
   rfl
-
-lemma project_bound (V : Submodule ℝ (Space d)) (g : Orth d) (x : Space d) :
-    ‖project V g x‖ ≤ ‖x‖ :=
-  (keep_norm V _).trans_eq ((back g).norm_map _)
 
 section
 variable [NeZero d]

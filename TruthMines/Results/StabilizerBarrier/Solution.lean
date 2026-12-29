@@ -41,7 +41,7 @@ public theorem obstruction : Claim.obstruction := by
     exact hp _ (filter_subset _ _) (hf i) _ (output_local hu ha)
   have hcard : Fintype.card (Sector ρ ν) = 2^n := by
     have hd := D.toLinearEquiv.finrank_eq
-    simpa [Input,Vec,StabilizerEnergy.Vec,StabilizerEnergy.Bits,
+    simpa [Input,Vec,TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Vec,TruthMines.Core.InformationTheory.Quantum.BinaryWeyl.Bits,
       finrank_euclideanSpace] using hd.symm
   have hseed : Seed M.frame (D u) := seed_of_stabilizer D hstab
   by_contra! hle

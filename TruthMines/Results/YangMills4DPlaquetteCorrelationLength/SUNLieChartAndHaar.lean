@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.PlaquetteLinearization
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 
 /-!
 # Flat-Vector-Space `𝔰𝔲(N)` Exponential Chart and Quadratic `SU(N)` Haar Jacobian
@@ -697,37 +698,6 @@ private theorem entry_norm_le_sqrt_hsNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N
   rw [← Real.sqrt_sq (norm_nonneg (A i j))]
   exact Real.sqrt_le_sqrt (entry_norm_sq_le_hsNormSq A i j)
 
-private theorem contDiff_finset_sum_vec {E F ι : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {n : WithTop ℕ∞}
-    (s : Finset ι) {g : ι → E → F} (hg : ∀ i ∈ s, ContDiff ℝ n (g i)) :
-    ContDiff ℝ n (fun x => ∑ i ∈ s, g i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (contDiff_const : ContDiff ℝ n fun _ : E => (0 : F))
-  | insert a s ha ih =>
-      have hfn : (fun x => ∑ i ∈ insert a s, g i x) =
-          fun x => g a x + ∑ i ∈ s, g i x := by
-        funext x; exact Finset.sum_insert ha
-      rw [hfn]
-      exact (hg a (Finset.mem_insert_self a s)).add
-        (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
-
-private theorem contDiff_finset_prod_complex {E ι : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {n : WithTop ℕ∞}
-    (s : Finset ι) {g : ι → E → ℂ} (hg : ∀ i ∈ s, ContDiff ℝ n (g i)) :
-    ContDiff ℝ n (fun x => ∏ i ∈ s, g i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (contDiff_const : ContDiff ℝ n fun _ : E => (1 : ℂ))
-  | insert a s ha ih =>
-      have hfn : (fun x => ∏ i ∈ insert a s, g i x) =
-          fun x => g a x * ∏ i ∈ s, g i x := by
-        funext x; exact Finset.prod_insert ha
-      rw [hfn]
-      exact (hg a (Finset.mem_insert_self a s)).mul
-        (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
-
 section LocalInjectivity
 
 private abbrev MFlat (N : ℕ) := Fin N → Fin N → ℂ
@@ -787,15 +757,8 @@ private theorem flatDet_eq_real_smul_sum (N : ℕ) (M : MFlat N) :
 
 private theorem contDiff_flatDet (N : ℕ) :
     ContDiff ℝ (⊤ : ℕ∞) (flatDet N) := by
-  have hfn : flatDet N =
-      fun M : MFlat N => ∑ σ : Equiv.Perm (Fin N),
-        (((Equiv.Perm.sign σ : ℤ) : ℝ)) • ∏ i : Fin N, M (σ i) i :=
-    funext (flatDet_eq_real_smul_sum N)
-  rw [hfn]
-  refine contDiff_finset_sum_vec Finset.univ fun σ _ => ?_
-  refine (contDiff_const (c := ((Equiv.Perm.sign σ : ℤ) : ℝ))).smul ?_
-  refine contDiff_finset_prod_complex Finset.univ fun i _ => ?_
-  exact (flatEntryCLM N (σ i) i).contDiff
+  exact TruthMines.Core.Analysis.MatrixSmoothness.contDiff_det
+    (M := fun A : MFlat N => Matrix.of A) (fun i j => (flatEntryCLM N i j).contDiff)
 
 private theorem hasFDerivAt_flatDet_one (N : ℕ) :
     HasFDerivAt (flatDet N) (flatTraceCLM N) (toMFlat (1 : Matrix (Fin N) (Fin N) ℂ)) := by
@@ -1201,7 +1164,7 @@ private theorem contDiff_sunExpCoord_entry {N : ℕ} (hN : 1 ≤ N) (i j : Fin N
       simp [Matrix.smul_apply, Complex.real_smul]
       ring
     rw [hfn]
-    refine contDiff_finset_sum_vec Finset.univ fun a _ => ?_
+    refine ContDiff.sum fun a _ => ?_
     have hcoord : IsBoundedLinearMap ℝ (fun x : Fin (N ^ 2 - 1) → ℝ => x a) :=
       { map_add := fun _ _ => rfl
         map_smul := fun _ _ => rfl
@@ -1255,8 +1218,8 @@ private theorem contDiff_suProj_of_entries {E : Type*}
     rfl
   rw [hfn]
   refine Complex.imCLM.contDiff.comp ?_
-  refine contDiff_finset_sum_vec Finset.univ fun i _ => ?_
-  refine contDiff_finset_sum_vec Finset.univ fun j _ => ?_
+  refine ContDiff.sum fun i _ => ?_
+  refine ContDiff.sum fun j _ => ?_
   exact contDiff_const.mul (hM i j)
 
 private theorem contDiff_suProj_comp_sunExpCoord {N : ℕ} (hN : 1 ≤ N) :
@@ -1282,7 +1245,7 @@ private theorem contDiff_suProj_comp_mul_sunExpCoord {N : ℕ} (hN : 1 ≤ N) :
       ((sunExpCoord hN q.2 : SUN N) : Matrix (Fin N) (Fin N) ℂ)) i k) = _
     rw [Matrix.mul_apply]
   rw [hfn]
-  refine contDiff_finset_sum_vec Finset.univ fun j _ => ?_
+  refine ContDiff.sum fun j _ => ?_
   exact ((contDiff_sunExpCoord_entry hN i j).comp contDiff_fst).mul
     ((contDiff_sunExpCoord_entry hN j k).comp contDiff_snd)
 
@@ -2020,41 +1983,25 @@ theorem exists_sunHaar_localChart {N : ℕ} (hN : 2 ≤ N) :
   -- Continuity & ContDiffAt ℝ 2 of (x, y) ↦ J_part x y on ball 0 r₁' ×ˢ ball 0 r₁'
   -- Note: ContinuousLinearMap.det on E →L[ℝ] E is a polynomial in matrix entries, hence ContDiff ℝ ⊤!
   have hdet_clm_cd : ContDiff ℝ (⊤ : ℕ∞) (fun L : E →L[ℝ] E => L.det) := by
-    -- Express L.det as Matrix.det of L's matrix in Pi.basisFun ℝ (Fin D)!
     let bE : Module.Basis (Fin D) ℝ E := Pi.basisFun ℝ (Fin D)
     have hfn : (fun L : E →L[ℝ] E => L.det) =
-        fun L : E →L[ℝ] E =>
-          ∑ σ : Equiv.Perm (Fin D),
-            ((Equiv.Perm.sign σ : ℤ) : ℝ) *
-              ∏ i : Fin D, (L (bE i)) (σ i) := by
+        fun L : E →L[ℝ] E => (LinearMap.toMatrix bE bE (L : E →ₗ[ℝ] E)).det := by
       funext L
       change LinearMap.det (L : E →ₗ[ℝ] E) = _
-      rw [← LinearMap.det_toMatrix bE, Matrix.det_apply]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [Units.smul_def, zsmul_eq_mul]
-      congr 1
-      refine Finset.prod_congr rfl fun i _ => ?_
+      rw [LinearMap.det_toMatrix]
+    rw [hfn]
+    refine TruthMines.Core.Analysis.MatrixSmoothness.contDiff_det ?_
+    intro i j
+    have he : (fun L : E →L[ℝ] E => LinearMap.toMatrix bE bE (L : E →ₗ[ℝ] E) i j) =
+        fun L : E →L[ℝ] E => (L (bE j)) i := by
+      funext L
       rw [LinearMap.toMatrix_apply]
       rfl
-    rw [hfn]
-    refine contDiff_finset_sum_vec Finset.univ fun σ _ => contDiff_const.mul ?_
-    have hprod_real : ∀ (s : Finset (Fin D)),
-        ContDiff ℝ (⊤ : ℕ∞) (fun L : E →L[ℝ] E => ∏ i ∈ s, (L (bE i)) (σ i)) := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => simpa using (contDiff_const : ContDiff ℝ (⊤ : ℕ∞) fun _ : E →L[ℝ] E => (1 : ℝ))
-      | insert a s ha ih =>
-          have hf_ins : (fun L : E →L[ℝ] E => ∏ i ∈ insert a s, (L (bE i)) (σ i)) =
-              fun L => (L (bE a)) (σ a) * ∏ i ∈ s, (L (bE i)) (σ i) := by
-            funext L; exact Finset.prod_insert ha
-          rw [hf_ins]
-          have hcoord : ContDiff ℝ (⊤ : ℕ∞) (fun L : E →L[ℝ] E => (L (bE a)) (σ a)) := by
-            let evalCLM : (E →L[ℝ] E) →L[ℝ] ℝ :=
-              (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin D => ℝ) (σ a)).comp
-                (ContinuousLinearMap.apply ℝ E (bE a))
-            exact evalCLM.contDiff
-          exact hcoord.mul ih
-    exact hprod_real Finset.univ
+    rw [he]
+    let evalCLM : (E →L[ℝ] E) →L[ℝ] ℝ :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin D => ℝ) i).comp
+        (ContinuousLinearMap.apply ℝ E (bE j))
+    exact evalCLM.contDiff
   have hJ_cd2 : ∀ p : E × E, p.1 ∈ Metric.ball (0 : E) r₁' → p.2 ∈ Metric.ball (0 : E) r₁' →
       ContDiffAt ℝ 2 (fun q : E × E => J_part q.1 q.2) p := by
     intro p hp1 hp2

@@ -72,5 +72,5 @@ derivative and Taylor remainder across an entire interval. All numerical checks 
 
 ```bash
 lake build TruthMines.Results.UnitDistanceDensity11D.Questions
-python3 -E -B tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/UnitDistanceDensity11D/*.lean
+python3 -E -B tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Results/UnitDistanceDensity11D/*.lean
 ```

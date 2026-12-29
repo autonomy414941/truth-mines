@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Results.SandglassCoupling
 
 open Finset Filter Real TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 open Scaled

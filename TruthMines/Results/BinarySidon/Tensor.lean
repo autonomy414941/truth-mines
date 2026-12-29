@@ -24,10 +24,6 @@ def product (v : Bool → ℝ) {n : ℕ} (x : Word n) : ℝ := ∏ i, v (x i)
 
 variable {n : ℕ}
 
-theorem product_cons (v : Bool → ℝ) (a : Bool) (x : Word n) :
-    product v (Fin.cons a x) = v a * product v x := by
-  simp [product, Fin.prod_univ_succ]
-
 theorem fixed_tensor (n : ℕ) (B : Mat Bool) : Fixed (tensor n B) :=
   fixed_of fun σ x y ↦ Equiv.prod_comp σ (fun i ↦ B (x i) (y i))
 

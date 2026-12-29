@@ -7,7 +7,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import TruthMines.Results.CernyCubicResetBound.PinFranklAndAvoiding
-public import TruthMines.Core.Automata.MergeGraph
+public import TruthMines.Core.Automata.ReachablePairs.Basic
 
 /-!
 # Merge Graphs, Degree Transport, Dyadic AP Plateau Prefix Bound, and Singularity-Free Block Cap
@@ -197,84 +197,24 @@ lemma _root_.TruthMines.Core.Automata.Automaton.two_mul_time_le_sum_mergeDeg [No
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r time : ℕ} (hr : r + 1 < Fintype.card Q) (hTime : time < A.corankGap r) :
     2 * time ≤ ∑ x : Q, A.mergeDeg time x := by
-  induction time with
-  | zero => simp
-  | succ prev ih =>
-      have hPrevLt : prev < A.corankGap r := Nat.lt_of_succ_lt hTime
-      have hPrevBound := ih hPrevLt
-      -- Show `E_{prev + 1}` strictly adds at least one undirected edge over `E_prev`.
-      have hNewEdge :
-          ∃ u v : Q, v ∈ A.mergeNeighbors (prev + 1) u ∧ v ∉ A.mergeNeighbors prev u := by
-        by_contra hSameGraph
-        have hCollapseStep :
-            ∀ u v : Q, A.AreMergedWithin (prev + 1) u v → A.AreMergedWithin prev u v := by
-          intro u v hSuccAdj
-          by_contra hNotPrev
-          exact hSameGraph ⟨u, v, (A.mem_mergeNeighbors).mpr hSuccAdj,
-            fun hIn => hNotPrev ((A.mem_mergeNeighbors).mp hIn)⟩
-        have hAllWords :
-            ∀ (w : List α) (u v : Q), u ≠ v → A.eval u w = A.eval v w →
-              A.AreMergedWithin prev u v := by
-          intro w
-          induction w with
-          | nil =>
-              intro u v hNe hEq
-              exact absurd hEq hNe
-          | cons sym rest ihWord =>
-              intro u v hNe hEq
-              by_cases hStepEq : A.step u sym = A.step v sym
-              · exact hCollapseStep u v ⟨hNe, [sym], by simp, hStepEq⟩
-              · rcases (ihWord (A.step u sym) (A.step v sym) hStepEq hEq).2 with
-                  ⟨shortRest, hShortLen, hShortEq⟩
-                exact hCollapseStep u v
-                  ⟨hNe, sym :: shortRest, by simp [hShortLen], hShortEq⟩
-        rcases A.exists_mergeIndependent_of_lt_corankGap hSync hr hPrevLt with
-          ⟨indepSet, hIndepCard, hIndep⟩
-        have hTwoLe : 2 ≤ indepSet.card := by omega
-        rcases Finset.one_lt_card.mp (by omega : 1 < indepSet.card) with
-          ⟨firstSt, hFirstIn, secondSt, hSecondIn, hPairNe⟩
-        rcases hSync with ⟨resetW, target, hTarget⟩
-        have hMerged := hAllWords resetW firstSt secondSt hPairNe
-          ((hTarget firstSt).trans (hTarget secondSt).symm)
-        exact hIndep firstSt hFirstIn secondSt hSecondIn ((A.mem_mergeNeighbors).mpr hMerged)
-      rcases hNewEdge with ⟨uNew, vNew, hInSucc, hNotInPrev⟩
-      have hUVNe : uNew ≠ vNew := ((A.mem_mergeNeighbors).mp hInSucc).1
-      have hRevInSucc : uNew ∈ A.mergeNeighbors (prev + 1) vNew :=
-        (A.mem_mergeNeighbors_symm).mp hInSucc
-      have hRevNotPrev : uNew ∉ A.mergeNeighbors prev vNew :=
-        fun hRev => hNotInPrev ((A.mem_mergeNeighbors_symm).mpr hRev)
-      have hDegU : A.mergeDeg prev uNew + 1 ≤ A.mergeDeg (prev + 1) uNew := by
-        have hInsSub :
-            insert vNew (A.mergeNeighbors prev uNew) ⊆ A.mergeNeighbors (prev + 1) uNew :=
-          Finset.insert_subset_iff.mpr ⟨hInSucc, A.mergeNeighbors_mono (Nat.le_succ prev) uNew⟩
-        have hCardIns := Finset.card_le_card hInsSub
-        rw [Finset.card_insert_of_notMem hNotInPrev] at hCardIns
-        exact hCardIns
-      have hDegV : A.mergeDeg prev vNew + 1 ≤ A.mergeDeg (prev + 1) vNew := by
-        have hInsSub :
-            insert uNew (A.mergeNeighbors prev vNew) ⊆ A.mergeNeighbors (prev + 1) vNew :=
-          Finset.insert_subset_iff.mpr ⟨hRevInSucc, A.mergeNeighbors_mono (Nat.le_succ prev) vNew⟩
-        have hCardIns := Finset.card_le_card hInsSub
-        rw [Finset.card_insert_of_notMem hRevNotPrev] at hCardIns
-        exact hCardIns
-      have hRestSet := (Finset.univ.erase uNew).erase vNew
-      have hSplitSum : ∀ t : ℕ,
-          ∑ x : Q, A.mergeDeg t x =
-            A.mergeDeg t uNew + A.mergeDeg t vNew +
-              ∑ x ∈ (Finset.univ.erase uNew).erase vNew, A.mergeDeg t x := by
-        intro t
-        have hVInErase : vNew ∈ (Finset.univ : Finset Q).erase uNew :=
-          Finset.mem_erase.mpr ⟨hUVNe.symm, Finset.mem_univ vNew⟩
-        rw [← Finset.add_sum_erase Finset.univ (A.mergeDeg t) (Finset.mem_univ uNew)]
-        rw [← Finset.add_sum_erase (Finset.univ.erase uNew) (A.mergeDeg t) hVInErase]
-        ring
-      have hRestMono :
-          ∑ x ∈ (Finset.univ.erase uNew).erase vNew, A.mergeDeg prev x ≤
-            ∑ x ∈ (Finset.univ.erase uNew).erase vNew, A.mergeDeg (prev + 1) x :=
-        Finset.sum_le_sum (fun x _ => A.mergeDeg_mono (Nat.le_succ prev) x)
-      rw [hSplitSum (prev + 1)]
-      rw [hSplitSum prev] at hPrevBound
-      omega
+  classical
+  obtain ⟨S, hS, hInd⟩ := A.exists_mergeIndependent_of_lt_corankGap hSync hr hTime
+  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp (show 1 < S.card by omega)
+  have hlate : ¬ A.AreMergedWithin time x y :=
+    fun h => hInd x hx y hy (A.mem_mergeNeighbors.mpr h)
+  have hl := ReachablePairs.reachable_lower (R := Finset.univ) hSync
+    (Finset.mem_univ x) (Finset.mem_univ y) hxy hlate
+  have hsub : Rel.interedges (ReachablePairs.Reachable A Finset.univ time) Finset.univ Finset.univ ⊆
+      Rel.interedges (A.AreMergedWithin time) Finset.univ Finset.univ :=
+    TruthMines.Core.Combinatorics.FiniteRelationCounting.interedges_mono_rel (fun _ _ he => he.1)
+      (Finset.Subset.refl _) (Finset.Subset.refl _)
+  have hcount := hl.trans (Finset.card_le_card hsub)
+  rw [TruthMines.Core.Combinatorics.FiniteRelationCounting.count_rows] at hcount
+  have hrow (z : Q) : Finset.bipartiteAbove (A.AreMergedWithin time) Finset.univ z =
+      A.mergeNeighbors time z := by
+    ext q
+    simp [Finset.mem_bipartiteAbove, A.mem_mergeNeighbors]
+  simpa only [hrow, Automaton.mergeDeg] using hcount
 
 /-- Bipartite degree comparison and time-degree inequality for `time < corankGap r`:
 `(card Q - r) * minMergeDeg time ≤ r * maxMergeDeg time` and `time ≤ r * maxMergeDeg time`. -/

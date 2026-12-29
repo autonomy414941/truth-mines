@@ -26,7 +26,7 @@ infinite-dimensional, and after division by these scalars the first part applies
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Results.MazurRotationFiniteRankIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Results.HereditarilyIndecomposableIsometries
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 
 namespace TruthMines.Results.NearlyTrivialGroupActions

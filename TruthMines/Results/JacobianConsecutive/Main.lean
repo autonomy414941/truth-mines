@@ -12,6 +12,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConsecutive
 
 open MvPolynomial JacobianConjecture

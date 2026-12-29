@@ -90,7 +90,7 @@ lost by prepending $z$. Thus the internal degree in $E_{t+P}[Ru]$
 is at most $e=2\lfloor m/K\rfloor$ and there are at most $2me$ internal
 ordered edges. See [Sparsity.lean](Sparsity.lean).
 
-**Counting pairs.** The [closure argument](../CompressWithAnother/Closure.lean)
+**Counting pairs.** The [closure argument](../../Core/Automata/ReachablePairs/Closure.lean)
 separates distinct initial closures by at least $h^2$ ordered cross
 edges for $h=\lfloor m/p\rfloor+1$. We make three changes to keep
 its cost independent of $n$.
@@ -100,7 +100,7 @@ its cost independent of $n$.
   lies inside one of the two images or touches a discarded vertex in
   their symmetric difference. This costs at most $4me+2m^2/D$ edges.
   At least $h^2/2$ remain. [Packing.lean](Packing.lean) applies the
-  [packing bound](../TripleRendezvous/Packing.lean) to the traces
+  [packing bound](../../Core/Combinatorics/FiniteRelationPacking.lean) to the traces
   on the retained set. There are at most $b^b$ representatives for a
   constant $b$ depending only on $p$.
 * Every active closure contains at least $n-m$ states. Counting only
@@ -108,7 +108,7 @@ its cost independent of $n$.
   stabilization once $P>b^b(m+1)$. The resulting sets cover all
   images of $R$, even under arbitrarily long words.
 * Charge the actual internal edges of the seeds, at most $2me$ per
-  representative, in the [skew set-pairs argument](../CompressWithAnother/PairCount.lean).
+  representative, in the [skew set-pairs argument](../../Core/Automata/ReachablePairs/PairCount.lean).
 
 A pair in $Sv$ is still unmerged through time $t$. A shortest merger
 therefore supplies at least $2t$ distinct ordered edges of $E_t$

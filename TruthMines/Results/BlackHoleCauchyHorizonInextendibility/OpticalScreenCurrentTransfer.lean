@@ -2,9 +2,9 @@ module
 
 public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.TidalShearPropagation
 public import TruthMines.Results.AsymptoticallyKasnerInextendibility.LocalBoxDiamond
-public import TruthMines.BlackHoleUniqueness.Defs
-import TruthMines.StrongCosmicCensorship.ShiftedCurvatureLp
-import TruthMines.StrongCosmicCensorship.BoundaryChart
+public import TruthMines.Results.BlackHoleUniqueness.Defs
+import TruthMines.Results.StrongCosmicCensorship.ShiftedCurvatureLp
+import TruthMines.Results.StrongCosmicCensorship.BoundaryChart
 import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.Function.Jacobian

@@ -11,8 +11,8 @@ namespace TruthMines.Results.AvramovComplexityCodepth
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
-open TruthMines.Results.LocalBettiGrowth
-open TruthMines.Results.LocalBettiGrowth.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological
+open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 

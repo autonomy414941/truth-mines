@@ -8,112 +8,27 @@ public import Mathlib.Data.Finsupp.Defs
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Ring
 public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 
 
 /-!
-# Planar Jacobian Conjecture and the `(72, 108)` Reduced Polygons
+# Reduced Newton polygons for the planar Jacobian problem
 
-Foundational definitions for the two-dimensional Jacobian Conjecture in characteristic zero and
-the two reduced Newton polygon configurations of Guccione, Guccione, Horruitiner, and Valqui
-(`arXiv:2204.14178`, Proposition 4.3, root-corner case `(8, 28)` with `(m, n) = (3, 2)`), which
-represent the unique unresolved total-degree pair `(72, 108)` (up to exchange) below maximum
-component degree `125`.
-
-- `xyExp i j`: exponent vector `(i, j) : Fin 2 →₀ ℕ` for `x^i y^j` in `MvPolynomial (Fin 2) R`.
-- `monomXY i j c`: monomial `c * x^i * y^j` in `MvPolynomial (Fin 2) R`.
-- `coeffXY P i j`: coefficient of `x^i y^j` in `P`.
-- `jacobianBracket P Q`: planar Jacobian determinant `∂P/∂x · ∂Q/∂y - ∂P/∂y · ∂Q/∂x`.
-- `IsPlanarKellerPair P Q`: constant-unit Jacobian condition `∃ κ : Rˣ, jacobianBracket P Q = C κ`.
-- `inCaseOnePolygonP`, `inCaseOnePolygonQ`, `inCaseTwoPolygonP`, `inCaseTwoPolygonQ`: exact lattice
-  convex hulls of the two reduced polygon pairs of `arXiv:2204.14178`, Proposition 4.3.
+The general bivariate vocabulary and bracket calculus come from Core.
+This module supplies the specific Case 1 and Case 2 lattice regions and
+support-containment implications for the adopted reduced-polygon results.
 -/
 
 set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConjecture
 
 open MvPolynomial
 
-section MonomialsAndBracket
-
-variable {R : Type*} [CommRing R]
-
-@[simp]
-theorem xyExp_zero (i j : ℕ) : xyExp i j 0 = i := by
-  simp [xyExp]
-
-@[simp]
-theorem xyExp_one (i j : ℕ) : xyExp i j 1 = j := by
-  simp [xyExp]
-
-@[simp]
-theorem xyExp_zero_zero : xyExp 0 0 = 0 := by
-  ext k
-  fin_cases k <;> simp [xyExp]
-
-theorem xyExp_add (i₁ j₁ i₂ j₂ : ℕ) :
-    xyExp i₁ j₁ + xyExp i₂ j₂ = xyExp (i₁ + i₂) (j₁ + j₂) := by
-  ext k
-  fin_cases k <;> simp [xyExp]
-
-theorem xyExp_inj {i₁ j₁ i₂ j₂ : ℕ} (h : xyExp i₁ j₁ = xyExp i₂ j₂) :
-    i₁ = i₂ ∧ j₁ = j₂ := by
-  refine ⟨?_, ?_⟩
-  · simpa using congrArg (fun f : Fin 2 →₀ ℕ => f 0) h
-  · simpa using congrArg (fun f : Fin 2 →₀ ℕ => f 1) h
-
-/-- Monomial `c * x^i * y^j` in `MvPolynomial (Fin 2) R`. -/
-noncomputable def monomXY (i j : ℕ) (c : R) : MvPolynomial (Fin 2) R :=
-  monomial (xyExp i j) c
-
-@[simp]
-theorem jacobianBracket_self (P : MvPolynomial (Fin 2) R) :
-    jacobianBracket P P = 0 := by
-  unfold jacobianBracket
-  ring
-
-theorem jacobianBracket_skew (P Q : MvPolynomial (Fin 2) R) :
-    jacobianBracket P Q = -jacobianBracket Q P := by
-  unfold jacobianBracket
-  ring
-
-theorem jacobianBracket_add_right (P Q₁ Q₂ : MvPolynomial (Fin 2) R) :
-    jacobianBracket P (Q₁ + Q₂) = jacobianBracket P Q₁ + jacobianBracket P Q₂ := by
-  unfold jacobianBracket
-  simp only [map_add]
-  ring
-
-theorem jacobianBracket_add_left (P₁ P₂ Q : MvPolynomial (Fin 2) R) :
-    jacobianBracket (P₁ + P₂) Q = jacobianBracket P₁ Q + jacobianBracket P₂ Q := by
-  unfold jacobianBracket
-  simp only [map_add]
-  ring
-
-@[simp]
-theorem jacobianBracket_C_right (P : MvPolynomial (Fin 2) R) (c : R) :
-    jacobianBracket P (C c) = 0 := by
-  unfold jacobianBracket
-  simp
-
-@[simp]
-theorem jacobianBracket_C_left (c : R) (Q : MvPolynomial (Fin 2) R) :
-    jacobianBracket (C c) Q = 0 := by
-  unfold jacobianBracket
-  simp
-
-theorem coeffXY_eq_zero_of_not_mem {S : ℕ → ℕ → Prop} {P : MvPolynomial (Fin 2) R}
-    (hP : SupportedIn S P) {i j : ℕ} (hij : ¬ S i j) :
-    coeffXY P i j = 0 := by
-  unfold coeffXY
-  by_contra hne
-  have hmem : xyExp i j ∈ P.support := mem_support_iff.mpr hne
-  have hS := hP (xyExp i j) hmem
-  simp only [xyExp_zero, xyExp_one] at hS
-  exact hij hS
-
-end MonomialsAndBracket
 
 /-! ### Reduced Newton polygons of GGHV Proposition 4.3 (`(8, 28)` / degree pair `(72, 108)`) -/
 

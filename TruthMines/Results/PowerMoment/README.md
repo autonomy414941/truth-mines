@@ -68,5 +68,5 @@ All 55 Lean modules compile with zero `sorry` and depend only on the standard Le
 ## Verification
 
 ```bash
-lake build TruthMines.Results.PowerMoment.Moment TruthMines.PowerMoment.Diagonal TruthMines.PowerMoment.ThreePowers
+lake build TruthMines.Results.PowerMoment.Moment TruthMines.Results.PowerMoment.Diagonal TruthMines.Results.PowerMoment.ThreePowers
 ```

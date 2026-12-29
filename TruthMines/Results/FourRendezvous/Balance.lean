@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.FourRendezvous.Fibers
 public import TruthMines.Results.FourRendezvous.PairBounds
-public import TruthMines.Results.TripleRendezvous.Balance
+public import TruthMines.Results.TripleRendezvous.ReachablePairs
+public import TruthMines.Results.TripleRendezvous.Plateau
 
 /-!
 # Balancing the time of the first triple against the remaining time

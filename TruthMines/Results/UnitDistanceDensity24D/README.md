@@ -1,4 +1,4 @@
-# Twenty-Four-Dimensional (Leech Lattice Dimension) Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.UnitDistanceDensity24D`)
+# Twenty-Four-Dimensional (Leech Lattice Dimension) Unit-Distance-Avoiding Upper Density and Measurable Chromatic Number (`TruthMines.Results.UnitDistanceDensity24D`)
 
 Pure-kernel Lean 4 (`v4.35.0`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proof of a new world-record upper bound on the supreme centered-cube upper density $m_1(\mathbb{R}^{24})$ of Lebesgue-measurable unit-distance-avoiding subsets of $\mathbb{R}^{24}$ (the Leech lattice $\Lambda_{24}$ dimension), together with the measurable chromatic number lower bound $\chi_m(\mathbb{R}^{24}) \ge 10{,}869{,}566$:
 
@@ -10,7 +10,7 @@ $$m_1(\mathbb{R}^{24}) \le \frac{23}{250000000} = 0.000000092 < \frac{1}{1086956
 | :--- | :--- | :--- | :--- |
 | Bachoc–Passuello–Thiery (2015, `arXiv:1401.6140`) | $0.00018437$ | $\ge 5{,}424$ | Spectral Bessel LP |
 | James Davies (Oct 8, 2026, `arXiv:2610.12301`, Table 1) | $9.5102091 \times 10^{-8}$ | $\chi(\mathbb{R}^{24}) = \chi_m(\mathbb{R}^{24}) \ge 10{,}515{,}016$ | Rational Cayley obstruction + LP |
-| **This formalization (`TruthMines.UnitDistanceDensity24D`)** | **$\frac{23}{250000000} = 9.20 \times 10^{-8}$** | **$\ge 10{,}869{,}566$** | **11-rung Bessel scale-derivative ladder $(\Omega_{24} \to \dots \to \Omega_4 \to J_2)$ + dyadic hypermetric triangle cut, $2^{40}$-scale pure-kernel Lean 4 (`decide +kernel`)** |
+| **This formalization (`TruthMines.Results.UnitDistanceDensity24D`)** | **$\frac{23}{250000000} = 9.20 \times 10^{-8}$** | **$\ge 10{,}869{,}566$** | **11-rung Bessel scale-derivative ladder $(\Omega_{24} \to \dots \to \Omega_4 \to J_2)$ + dyadic hypermetric triangle cut, $2^{40}$-scale pure-kernel Lean 4 (`decide +kernel`)** |
 
 ## Main Theorems
 
@@ -34,6 +34,6 @@ $$m_1(\mathbb{R}^{24}) \le \frac{23}{250000000} = 0.000000092 < \frac{1}{1086956
 ## Verification
 
 ```bash
-lake build TruthMines.UnitDistanceDensity24D.Questions
+lake build TruthMines.Results.UnitDistanceDensity24D.Questions
 python3 -E -B tools/verify_lean.py --compiled TruthMines/Results/UnitDistanceDensity24D/*.lean
 ```

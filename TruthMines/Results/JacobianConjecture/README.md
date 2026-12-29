@@ -38,7 +38,8 @@ All theorems in this package are kernel-verified in Lean 4 on the three standard
 
 ## Module Architecture
 
-- [Defs.lean](Defs.lean) — planar Jacobian bracket, Keller pairs, support predicates, and Case 1 / Case 2 lattice polygons.
+- [Core planar Jacobian vocabulary](../../Core/Algebra/Polynomial/PlanarJacobian/Basic.lean) and [calculus](../../Core/Algebra/Polynomial/PlanarJacobian/Calculus.lean) — the bivariate coordinates, bracket, Keller pairs, support and generic bracket formulae.
+- [Defs.lean](Defs.lean) — Case 1 / Case 2 lattice polygons and their specific support implications.
 - [LaurentWeightedAlgebra.lean](LaurentWeightedAlgebra.lean) — polynomial-Laurent algebra $L^{(1)} = K[x^{\pm 1}, y]$ (`LaurentPolyY K`), universal endomorphism Jacobian chain rule, injective `K[x, y]` bridge (`ofPoly` / `toPoly`), $(\rho, \sigma)$-weighted grading and dehomogenization, cross-product face endpoints `IsFaceEndpoints`, and `[GGV1]` Propositions 1.9, 2.4, 2.5, and Remark 2.5.
 - [JosephCentralTheorem.lean](JosephCentralTheorem.lean) — univariate Euler–Wronskian UFD divisibility kernel, equal-weight commutation proportionality (including $\rho = 0$), Keller algebraic independence, unconditional `[GGV1]` Lemma 2.3 (`Lema Joseph`), Homogeneous Joseph (1975) Lemma 2.2 and negative-weight sharpness, unconditional `[GGV1]` Theorem 2.6 (`central`) in $L^{(1)}$ and $K[x, y]$, and unconditional `[GGV1]` Proposition 8.2(3) (`esquina(3)`).
 - [Proposition43LaurentReduction.lean](Proposition43LaurentReduction.lean) — coordinate-swap `swapPoly`, Laurent shear automorphisms `shearAut` and $\varphi_3$ top-edge cut, unconditional $k = 1$ parallel-edge determination, birational inversion-shear `invPowAut` chain rule, exact $\Phi_4$ normal-form equivalences, unconditional pre-inversion and pre-$\varphi_3$ Cases (a)/(b) Laurent exclusion, and pre-inversion Case (c) Laurent pole & negative-band forcing.

@@ -127,7 +127,7 @@ An \emph{integral Riemann form} on $L$ (\lean{RiemannForm}) is an alternating $\
 A \emph{principal marking} of $(L, R)$ indexed by $\mathrm{Fin}\,g$ (\lean{PrincipalMarking}) is a $\Z$-basis $\{a_r, b_r\}_{r=0}^{g-1}$ of $L$ satisfying $R(a_r, a_s) = R(b_r, b_s) = 0$ and $R(a_r, b_s) = \delta_{r,s}$; its existence forces $\dim_{\C} V = g$.
 
 For $e \in \N$, let $A^e = V^e / L^e$ with $L^e = \mathrm{powerLattice}(L, e) \subset V^e$.
-Via translation-invariant averaging (\lean{torusDeRhamEquiv}), smooth de Rham cohomology $H^n_{\dR}(A^e, \C)$ is identified with complex-valued alternating $\R$-multilinear covectors $\Lambda^n_{\R}(V^e)^* \otimes_{\R} \C$, with cup product $\smile$ (\lean{torusCupProduct}) induced by the shuffle exterior product.
+Via translation-invariant averaging (\lean{torusDeRhamEquiv}), smooth de Rham cohomology $H^n_{\dR}(A^e, \C)$ is identified with complex-valued alternating $\R$-multilinear covectors $\Lambda^n_{\R}(V^e)^* \otimes_{\R} \C$, with cup product $\smile$ (\lean{torusDeRhamCup}) induced by the shuffle exterior product.
 Let $\omega_R \in \Lambda^2_{\R} V^* \otimes_{\R} \C$ denote the constant $2$-covector $\omega_R(x,y) = R(x,y)$ (\lean{riemannCovector}).
 For $r, s \in \mathrm{Fin}\,e$, define
 \[
@@ -145,7 +145,7 @@ Let $X = W / \Lambda$ be a compact complex torus and $k \in \N$.
   \item For a $\C$-linear functional $\varphi \colon W \to \C$, let $\omega_\varphi = \frac{i}{2}\varphi \wedge \bar{\varphi} \in \Lambda^2_{\R} W^* \otimes_{\R} \C$ (\lean{elementaryPositive11Covector}), which satisfies $\omega_\varphi(v, iv) = |\varphi(v)|^2 \ge 0$.
     A \emph{decomposable strongly positive $(k,k)$-class} (\lean{decomposableStrongClass}) has the form $[\omega_{\ell_0}] \smile \cdots \smile [\omega_{\ell_{k-1}}]$ for $\ell_0, \dots, \ell_{k-1} \in W^*_{\C}$.
     The \emph{strongly positive cone} $\Strong^k(X)$ (\lean{StrongPositiveCone}) consists of finite nonnegative real linear combinations of decomposable strongly positive $(k,k)$-classes.
-  \item Define the holomorphic and antiholomorphic interior contractions $\iota^{(1,0)}_y a = \frac{1}{2}(\iota_y a - i\,\iota_{iy} a)$ (\lean{holoInterior}) and $\iota^{(0,1)}_x a = \frac{1}{2}(\iota_x a + i\,\iota_{ix} a)$ (\lean{antiInterior}), and the degree-$(-2)$ sesquilinear contraction
+  \item Define the holomorphic and antiholomorphic interior contractions $\iota^{(1,0)}_y a = \frac{1}{2}(\iota_y a - i\,\iota_{iy} a)$ (\lean{holomorphicInterior}) and $\iota^{(0,1)}_x a = \frac{1}{2}(\iota_x a + i\,\iota_{ix} a)$ (\lean{antiInterior}), and the degree-$(-2)$ sesquilinear contraction
     \[
       \mathcal{P}_{x,y}(a) = (-2i)\,\iota^{(0,1)}_x(\iota^{(1,0)}_y a)
     \]

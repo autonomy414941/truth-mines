@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Model
+public import TruthMines.Results.AverageTrace.Product
 
 /-!
 # Triangular states with column statistics as coefficients

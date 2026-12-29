@@ -74,7 +74,7 @@ theorem generate (σ : K →ₐ[ℚ] ℂ) {a : ℕ → K} {B : ℝ} (hB : 0 ≤ 
     · assumption
     · rw [height_zero]
       positivity
-  refine ⟨_,hy.generated σ,?_⟩
+  refine ⟨_,generated_of_linearHeight hy σ,?_⟩
   filter_upwards [h] with n hn
   simp only [y, ite_eq_left hn]
 

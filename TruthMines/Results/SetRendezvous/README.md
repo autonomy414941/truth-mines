@@ -173,7 +173,7 @@ $$
 Indeed, if a pair takes more than $t$ steps, a shortest merging word
 exhibits a pair at each distance from $1$ to $t$ by taking suffixes.
 [Capacity.lean](Capacity.lean) uses
-[the count for reachable pairs](../TripleRendezvous/ReachablePairs.lean)
+[the count for reachable pairs](../../Core/Automata/ReachablePairs/Basic.lean)
 with the whole state set.
 
 Suppose a word already has a fiber of size at least $s=r+2<n$. Set

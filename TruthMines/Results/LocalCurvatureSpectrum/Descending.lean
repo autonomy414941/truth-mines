@@ -6,8 +6,8 @@ public import TruthMines.Results.LocalCurvatureSpectrum.CurvatureRate
 
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
-open LocalBettiGrowth CategoryTheory Filter Finset
-open LocalBettiGrowth.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Filter Finset
+open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 open scoped Topology
 
 universe u

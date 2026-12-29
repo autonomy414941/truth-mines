@@ -17,7 +17,7 @@ open NumberField Polynomial ArithmeticFunction
 open scoped Classical BigOperators Polynomial Topology LSeries.notation Moebius
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

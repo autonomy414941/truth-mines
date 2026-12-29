@@ -13,7 +13,7 @@ set_option autoImplicit false
 open Polynomial Set Module Matrix NumberField
 open scoped Classical Polynomial BigOperators
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

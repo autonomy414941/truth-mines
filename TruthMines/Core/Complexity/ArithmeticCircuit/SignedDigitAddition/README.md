@@ -1,6 +1,6 @@
 # Carry-free addition in generalized signed-digit representations
 
-This is [Track 7, `circuit-and-proof-complexity`, item 2](../../../FOUNDATIONS.md#7-complexity-classes-circuits--lower-bound-tools-circuit-and-proof-complexity).
+This is [Core/README.md](../../../README.md) (formerly Track 7, `circuit-and-proof-complexity`, item 2).
 The theorem formalizes two-stage addition of two **supplied** words in
 [B. Parhami, IEEE Transactions on Computers 39 (1990), §III,
 Algorithm 1 and Theorem 1](https://ccdc.ece.ucsb.edu/Faculty/Parhami/pubs_folder/parh90-ieeetc-gsd-red-numb.pdf#page=4)

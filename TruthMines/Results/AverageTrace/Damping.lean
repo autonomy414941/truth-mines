@@ -62,7 +62,7 @@ def landed (W : ℕ → ℝ) (b : ℝ) (d : ℕ) (T : Tone σ) (G : List (Gate �
 private lemma gate_phase (hz : ‖z‖ = 1) (hi : i ≤ j) :
     (conj z)^(j-i) = (conj z)^j*z^i := by
   conv_rhs => lhs; arg 2; rw [← Nat.sub_add_cancel hi]
-  rw [pow_add,mul_assoc,← mul_pow,star_mul hz,one_pow,mul_one]
+  rw [pow_add,mul_assoc,← mul_pow,conj_mul_unit hz,one_pow,mul_one]
 
 omit [Marks σ] in
 lemma damp_history (W : ℕ → ℝ) (b : ℝ) (d j : ℕ) (x : List σ) (hg : ‖g₀.tone.phase‖ = 1) :

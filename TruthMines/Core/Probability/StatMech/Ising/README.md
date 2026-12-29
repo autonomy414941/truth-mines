@@ -3,7 +3,7 @@
 ## Scope and track alignment
 
 This directory covers a part of Target 2 (*DLR Gibbs measures & cluster expansions*) of the approved
-`lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../../FOUNDATIONS.md), under
+`lattice-statmech-critical` foundation track in [`Core/README.md`](../../../README.md), under
 the namespace `TruthMines.Core.Probability.StatMech`: the theorem of Lee and Yang on the zeros of the
 partition function, and the uniqueness of the Gibbs measure of the ferromagnetic Ising model in a
 magnetic field `h ≠ 0`.

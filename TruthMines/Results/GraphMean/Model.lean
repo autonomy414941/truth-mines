@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.Results.GraphMean.Statement
-public import TruthMines.Results.AverageTrace.Orthogonal
-public import TruthMines.Results.AverageTrace.Unbiased
+public import TruthMines.Results.AverageTrace.Channel
 
 /-!
 # Ordered induced subgraphs and the mean trace model

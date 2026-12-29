@@ -70,7 +70,7 @@ lemma Matches.dilate (h : Matches M φ b t) (ha : 10*a ≤ 1) (hm : Abundant M a
     have hh₂ := ih hm₁ hm₂ (h₂.le.trans hs) (h₂.le.trans hl)
     have he : z*(r*v) = w*v := by
       unfold r
-      rw [← mul_assoc z, mul_left_comm z w, mul_star (hm.unit hz),mul_one]
+      rw [← mul_assoc z, mul_left_comm z w, mul_conj_unit (hm.unit hz),mul_one]
     rw [pow_succ]
     have hh := h.transport hz hw hv hm₂ he
     linarith only [hh,hh₁,hh₂,norm_sub_le_norm_sub_add_norm_sub (φ v) (φ (u*v)) (φ (r*v)),

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.CramerWold.Statement
 public import TruthMines.Results.SlicingSharpness.Statement
 public import TruthMines.Results.FourierTransport.Statement
@@ -23,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.Zolotarev
 
-open TruthMines.EvenSlicing
+open TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.CramerWold (gap axis)
 open TruthMines.FourierTransport TruthMines.WeightedFourier
 
@@ -70,7 +70,7 @@ end TruthMines.Zolotarev
 
 namespace TruthMines.Results.Zolotarev
 
-open MeasureTheory Real TruthMines.EvenSlicing
+open MeasureTheory Real TruthMines.Core.Analysis.SlicedTransport
 open TruthMines.CramerWold (gap)
 open TruthMines.SlicingSharpness TruthMines.WeightedFourier TruthMines.FourierTransport
 open TruthMines.Zolotarev

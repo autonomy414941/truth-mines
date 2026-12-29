@@ -9,7 +9,7 @@ import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.MeasureTheory.Integral.Prod
 import TruthMines.Results.AnisotropicToricMPoints.ArchimedeanFanTransform
-import TruthMines.Results.NormFormCampanaManin.SphericalGrossenchar
+import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Convexity
 
 /-!
 # Unramified `𝓜`-Point Euler Products, Mackey Cocharacter Transfers, and Leading Positivity
@@ -571,7 +571,6 @@ section MackeyCocharacterTransfer
 
 /-! ## 2. Mackey Cocharacter Transfer to `SphericalGrossenchar` -/
 
-open TruthMines.Results.NormFormCampanaManin
 
 private def orbitRep {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
@@ -2556,7 +2555,6 @@ section FinitePlaceEulerRegularization
 
 /-! ## 3. Finite-Place Euler Factorization, Good-Place Cancellation, and `globalRegEuler` -/
 
-open TruthMines.Results.NormFormCampanaManin
 
 private lemma one_lt_absNorm_finPlace_real {F : Type*} [Field F] [NumberField F]
     (w : FinPlace F) : (1 : ℝ) < (w.asIdeal.absNorm : ℝ) := by
@@ -4614,7 +4612,6 @@ end FinitePlaceEulerRegularization
 
 section GlobalMeromorphicRegularization
 
-open TruthMines.Results.NormFormCampanaManin
 
 /-! ## 4. Global Regularized Zeta Continuation, Vertical-Strip Growth, and Critical Positivity -/
 

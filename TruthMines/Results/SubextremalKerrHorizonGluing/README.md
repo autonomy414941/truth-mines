@@ -175,4 +175,4 @@ use rotation derivatives and Hilbert completion on the two-chart sphere.
 Their analytic inputs are Mathlib's `UniformSpace.Completion`,
 Lax–Milgram theorem and compact Fredholm alternative.
 The coordinate calculations reuse the stereographic and curvature
-calculus of `TruthMines.BlackHoleUniqueness`.
+calculus of `TruthMines.Results.BlackHoleUniqueness`.

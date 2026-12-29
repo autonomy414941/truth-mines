@@ -247,7 +247,7 @@ $\sum_{i \in R} n_i / m_i = 1$.
   exponent $\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B}' / G)$ predicted by
   Moerman's Theorem 1.7 (witnessed concretely in higher Picard rank by
   [`blownUpP3_cyclotomic5_logFano_jump_witness`](Main.lean)).
-* **Streeter (2022), Batyrev and Tschinkel (1995), and `TruthMines.NormFormCampanaManin` — beyond
+* **Streeter (2022), Batyrev and Tschinkel (1995), and `TruthMines.Results.NormFormCampanaManin` — beyond
   rational points ($m_i = 1$) and Picard-rank-$1$ norm-form projective space $\mathbb{P}_K^{d-1}$:**
   [Victor Batyrev and Yuri Tschinkel, *IMRN* (1995), 591–635 (`alg-geom/9411009`)](https://arxiv.org/abs/alg-geom/9411009)
   treated rational points ($m_i = 1$) on smooth compactifications of anisotropic tori, while
@@ -334,7 +334,7 @@ $\sum_{i \in R} n_i / m_i = 1$.
    $\{0\} \cup W_1$) and pulling back each $G$-orbit $\mathcal{O} = G \cdot n_0 \in W_1 / G$ along
    the Mackey cocharacter transfer $\tilde{\Phi}_{n_0} : \mathbb{I}_{E^{\operatorname{Stab}_G(n_0)}} \to T(\mathbb{A}_K)$
    regularizes the Euler product by $\prod_{\mathcal{O} \in W_1 / G} L(s, \chi \circ \tilde{\Phi}_{\mathcal{O}})$
-   via [`NormFormCampanaManin.SphericalGrossenchar`](../NormFormCampanaManin/SphericalGrossenchar.lean).
+   via [shared spherical Größencharakter theory](../../Core/NumberTheory/Arith/Thesis/SphericalGrossenchar/README.md).
    Because $M^G = \{0\}$, the diagonal norm ray $\mathbb{R}_{>0} \hookrightarrow \mathbb{I}_{F_{\mathcal{O}}}$
    lies in $\ker(\tilde{\Phi}_{\mathcal{O}})$ (preventing shifted poles on $\operatorname{Re}(s) = 1$).
    Moreover, the maximal-pole characters $V_{T, \mathcal{M}} = \{\chi : \forall \mathcal{O} \in W_1 / G,\; \chi \circ \tilde{\Phi}_{\mathcal{O}} \equiv 1\}$

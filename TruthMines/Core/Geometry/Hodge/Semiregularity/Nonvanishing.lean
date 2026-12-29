@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Lefschetz
 public import TruthMines.Core.Geometry.Hodge.Semiregularity.ScalarCurvature
+import TruthMines.Core.Geometry.Hodge.LeftWedgeCompatibility
 
 /-!
 # Hard Lefschetz and the first positive semiregularity component
@@ -24,29 +25,6 @@ attribute [local instance] torusChartedSpace torus_isRealManifold torus_isManifo
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {k n : ℕ}
 
-private theorem wedge_one (ξ : E →L[ℝ] ℂ) (z : Alt k E) (v : Fin (k+1) → E) :
-    wedgeCovector (leftWedge ξ unitCov) z (v ∘ finCongr (Nat.add_comm 1 k)) =
-      leftWedge ξ z v := by
-  rw [wedgeCovector_one_eval, leftWedge_apply]
-  simp only [leftWedge_unit, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
-  rfl
-
-private theorem wedge_pair (ξ η : E →L[ℝ] ℂ) (z : Alt 2 E) :
-    wedgeCovector (leftWedge ξ (leftWedge η unitCov)) z =
-      leftWedge ξ (leftWedge η z) := by
-  have h1 : wedgeCovector (leftWedge ξ unitCov) (leftWedge η unitCov) =
-      leftWedge ξ (leftWedge η unitCov) :=
-    ContinuousAlternatingMap.ext (wedge_one _ _)
-  have h2 : wedgeCovector (leftWedge η unitCov) z = leftWedge η z :=
-    ContinuousAlternatingMap.ext (wedge_one _ _)
-  rw [← h1]
-  apply ContinuousAlternatingMap.ext
-  intro v
-  refine (wedgeCovector_assoc_eval (leftWedge ξ unitCov)
-    (leftWedge η unitCov) z v).trans ?_
-  rw [h2]
-  exact wedge_one ξ (leftWedge η z) v
-
 variable [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E]
   (B : Module.Basis (Fin n) ℂ E)
 
@@ -65,7 +43,12 @@ theorem wedge_flatOmega (z : Alt 2 E) :
   change f (flatOmega B) = _
   simp only [flatOmega, wedgePairsCovector, LinearMap.sum_apply, LinearMap.comp_apply,
     ContinuousLinearMap.coe_coe, leftWedgeCLM_apply, map_sum]
-  exact Finset.sum_congr rfl (fun _ _ => wedge_pair _ _ _)
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  change wedgeCovector (leftWedge (leftCoordinate B i)
+      (leftWedge (rightCoordinate B i) unitCov)) z =
+    leftWedge (leftCoordinate B i) (leftWedge (rightCoordinate B i) z)
+  simpa only [covector_cast_self] using
+    (wedgeCovector_leftWedge_pair (leftCoordinate B i) (rightCoordinate B i) z)
 
 theorem wedge_flatOmega_ne_zero (hn : 3 ≤ n) {z : Alt 2 E} (hz : z ≠ 0) :
     wedgeCovector (flatOmega B) z ≠ 0 := by
@@ -97,7 +80,8 @@ private theorem pair_nonzero (i j : Fin n) (hij : i ≠ j) :
   let η := conjugateCoordinate B j
   have heq : wedgeCovector (leftWedge ξ unitCov) (leftWedge η unitCov) =
       leftWedge ξ (leftWedge η unitCov) :=
-    ContinuousAlternatingMap.ext (wedge_one ξ _)
+    by simpa only [covector_cast_self] using
+      (wedgeCovector_leftWedge_one ξ (leftWedge η unitCov))
   change wedgeCovector (leftWedge ξ unitCov) (leftWedge η unitCov) ≠ 0
   rw [heq]
   intro h

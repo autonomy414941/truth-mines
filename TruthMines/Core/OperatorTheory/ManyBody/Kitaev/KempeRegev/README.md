@@ -70,7 +70,7 @@ $(\delta\|q\|-2M\|r\|)^2/(2\delta)$.
 
 ## Scope and related formalization
 
-Track 6, item 3 in [FOUNDATIONS.md](../../../../FOUNDATIONS.md) identifies
+Track 6, item 3 in [Core/README.md](../../../../README.md) identifies
 the circuit-to-Hamiltonian construction and QMA-hardness framework as
 targets. In the paper's equation (4), the input test is on the first
 clock bit and initialized ancillas, and the output test is on the last

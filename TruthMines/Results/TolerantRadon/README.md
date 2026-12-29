@@ -2,7 +2,7 @@
 
 Every 117 labeled points in real affine 38-space admit a bipartition whose convex hulls meet after any two labels are deleted. The partition is fixed before deletion. The intersection point may depend on the deleted labels. The Lean theorem `TruthMines.Results.TolerantRadon.tolerant_radon_117` also allows repeated points.
 
-This package proves Theorem 1 of the [experiment](../../../experiments/tolerant-radon-and-neighborly-reorientations/README.md). Write $V(n,t)=\sum_{j=0}^t\binom nj$. If $2V(n-1,d)V(n,t)<2^n$, then $N(d,2,t)\le n$. For $0<r<n$ and $d=n-r-1$, the same inequality gives $n\le\nu(r,t)\le\nu_{\mathbb R}(r,t)$ for uniform oriented matroids. At tolerance zero, $\nu(r,0)=\infty$.
+This package proves Theorem 1 of the experiment (previously in the removed `experiments/tolerant-radon-and-neighborly-reorientations` directory). Write $V(n,t)=\sum_{j=0}^t\binom nj$. If $2V(n-1,d)V(n,t)<2^n$, then $N(d,2,t)\le n$. For $0<r<n$ and $d=n-r-1$, the same inequality gives $n\le\nu(r,t)\le\nu_{\mathbb R}(r,t)$ for uniform oriented matroids. At tolerance zero, $\nu(r,0)=\infty$.
 
 | Dimension $d$ | Deletions $t$ | Guaranteed size $n$ |
 | ---: | ---: | ---: |

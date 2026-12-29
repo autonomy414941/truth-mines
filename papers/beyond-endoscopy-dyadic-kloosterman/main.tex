@@ -1,0 +1,718 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Unconditional Beyond Endoscopy Modified-Hilbert-Symbol Kloosterman Dirichlet Series over Arbitrary Number Fields},
+  pdfauthor={}
+}
+
+\newcommand{\lean}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\fa}{\mathfrak{a}}
+\newcommand{\fd}{\mathfrak{d}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\rH}{\mathrm{rH}}
+\newcommand{\ov}{\mathrm{ov}}
+\newcommand{\Nm}{\mathrm{N}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\sqmod}[1]{\square(#1)}
+\newcommand{\ind}{\mathbf{1}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Unconditional Beyond Endoscopy Modified-Hilbert-Symbol Kloosterman Dirichlet Series over Arbitrary Number Fields}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Provenance and Machine-Checked Verification Disclosure.}
+This preprint and its formal proofs in Lean~4 were produced by automated AI systems with no human author claimed and no human mathematical verification or endorsement claimed (submitted by Toru Tanaka as sponsor/contributor under CC~BY~4.0).
+The complete Lean~4 formalization of Theorem~\ref{thm:main} lives in the Truth Mines repository under {\small\texttt{TruthMines/\allowbreak Results/\allowbreak BeyondEndoscopyDyadicKloosterman/}} at pinned commit \lean{481ca27dad9df007583061386401f0faaa3b8637} on toolchain \lean{leanprover/lean4:v4.35.0} (Mathlib rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}): 24 package modules (3{,}693 lines) within a 107-module transitive repository closure (27{,}400 lines), compiled cleanly across 4{,}168 Lake jobs with zero errors and zero warnings and audited in {\small\texttt{lake-compiled}} mode with zero {\small\texttt{sorry}} placeholders, zero custom axioms, and sole axiom dependencies {\small\texttt{[propext, Classical.choice, Quot.sound]}}. See Section~\ref{sec:formalization} for exact module correspondence, compiled audit counts, and the specification and verification trust boundary.}}
+
+\begin{abstract}
+In the Beyond Endoscopy trace formula via Poisson summation for $\mathrm{GL}(2,K)$ over a number field $K$, Emory, Espinosa-Lara, Kundu, and Wong~\cite{EmoryEspinosaKunduWong2024} evaluated the double Dirichlet series of modified-Hilbert-symbol Kloosterman sums under the technical hypothesis \textup{(Hyp-split)} that the prime $2$ splits completely in $K$, and left the general dyadic case and the disappearance of the unit parameter as open questions (Remark~9.1, Theorem~9.3, and \S 2.6.4). We evaluate the corrected extension of this arithmetic Dirichlet series unconditionally for every number field $K$---allowing arbitrary dyadic ramification and inertia---and for every nonzero determinant parameter $c \in \OO_K$. Specifically, we formulate the overorder condition via Espinosa's exact dyadic quadratic overorder congruence modulo $4\OO_{K_v}$~\cite{Espinosa2026}, which agrees with~\cite{EmoryEspinosaKunduWong2024} under \textup{(Hyp-split)} while correcting the modulo-$\pi_v^2$ slip in~\cite[Theorem~7.1(ii)]{EmoryEspinosaKunduWong2024} at ramified dyadic places ($e_v > 1$). We prove that every individual residue-class summand modulo $4\fa\fd^2$ is pointwise invariant under arbitrary changes of local uniformizers and coset representatives, and establish an exact local identity between the restricted-Hilbert overorder weight and the reduced ideal-zeta coefficient of the monogenic quadratic order $\OO_{K_v}[X]/(X^2 - \mu X + c)$ for every $(\mu, c)$, including singular discriminants $\mu^2 - 4c = 0$. Combining Chinese Remainder Theorem factorization with a self-contained evaluation of the rank-$2$ averaged local Euler factor and first-coefficient cancellation at good places $v \nmid 2c$, we show that the ungrouped double Dirichlet series converges unconditionally on the full half-plane $\RePart(z) > 1/2$ to
+\[
+4^{[K:\QQ]} \frac{\zeta_K(2z)}{\zeta_K(z+1)} \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)z}}{1 - \Nm\fp_v^{-z}},
+\]
+identically across all unit multiples $uc$ ($u \in \OO_K^\times$). We further prove that this function extends meromorphically to all of $\CC$, is analytic on $\{\RePart(z) > 0\} \setminus \{1/2\}$, and has an exact simple pole at $z = 1/2$ with explicit nonzero residue (recording the factor $1/2$ from $\zeta_K(2z)$). The main theorem---including pointwise invariance, unordered convergence, meromorphic continuation, and exact residue---is formally verified in Lean~4 against Mathlib.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In the Beyond Endoscopy program for $\mathrm{GL}_2$, Altu\u{g}~\cite{Altug2015} applied Poisson summation to the regular elliptic part of the trace formula over $\QQ$ and isolated the contribution of the trivial and special representations by evaluating an auxiliary double Dirichlet series of Kloosterman-type sums weighted by quadratic characters. Emory, Espinosa-Lara, Kundu, and Wong~\cite{EmoryEspinosaKunduWong2024} generalized this Poisson-summation framework to $\mathrm{GL}(2,K)$ over a number field $K$. On the geometric side, the local orbital integrals are controlled by modified Hilbert symbols~\cite[Definitions~7.3 and~7.6]{EmoryEspinosaKunduWong2024} and Espinosa's monogenic quadratic overorder congruence~\cite[Proposition~9]{Espinosa2026}, leading to Kloosterman-type sums $K_{\fa,\fd}(c)$ modulo $4\fa\fd^2$~\cite[Definition~8.12]{EmoryEspinosaKunduWong2024} and their double Dirichlet series $\DD_K(z,c)$~\cite[Definition~9.2]{EmoryEspinosaKunduWong2024}.
+
+To evaluate $\DD_K(z,u\varepsilon)$ in~\cite[Theorem~9.3 and Appendix~A]{EmoryEspinosaKunduWong2024}, the authors imposed the dyadic complete-splitting hypothesis \textup{(Hyp-split)} that the rational prime $2$ splits completely in $K$, so that every dyadic completion $K_v$ is isomorphic to $\QQ_2$ (ramification index $e_v = 1$ and residue degree $f_v = 1$). They explicitly noted in~\cite[Remark~9.1 and \S 2.6.4]{EmoryEspinosaKunduWong2024} that \textup{(Hyp-split)} is a technical assumption imposed to avoid dyadic ramification and inertia calculations, expressed the expectation that the evaluation holds over arbitrary number fields, and asked for a conceptual explanation of why the unit parameter $u \in \OO_K^\times$ disappears from the final Dirichlet series.
+
+A subtle arithmetic point arises once $2$ ramifies in $K$. In~\cite[Theorem~7.1(ii)]{EmoryEspinosaKunduWong2024}, the local dyadic overorder condition on the scaled discriminant $\Delta/\pi_v^{2v(\fd)}$ was printed as being a square modulo $\pi_v^2 \OO_{K_v}$, and the primed sum in~\cite[Definition~8.12]{EmoryEspinosaKunduWong2024} invokes that condition. That congruence coincides with being a square modulo $4\OO_{K_v}$ only when $e_v = 1$; for $e_v > 1$ the exact condition characterizing index-$\fd$ quadratic overorders is Espinosa's congruence $\Delta/\pi_v^{2v(\fd)} \in \sqmod{4\OO_{K_v}}$~\cite[Proposition~9]{Espinosa2026}. The two conditions yield genuinely different Kloosterman sums when $e_v > 1$: for example, in $K = \QQ(\sqrt{2})$ with $\pi = \sqrt{2}$, $c = 3$, $\mu = \pi$, $\fd = (\pi)$, and $\fa = (1)$, the normalized discriminant $(\mu^2 - 4c)/\pi^2 = -5$ satisfies $-5 \equiv 1^2 \pmod{\pi^2}$ yet is not a square modulo $4\OO_{K_v}$ (if $(a + b\sqrt{2})^2 = a^2 + 2b^2 + 2ab\sqrt{2} \equiv -5 \pmod{4}$, then $a$ and $b$ must both be odd, contradicting $4 \mid 2ab$). Since $\fa = (1)$ makes every summand nonnegative, the printed modulo-$\pi_v^2$ condition admits a positive contribution that Espinosa's exact modulo-$4\OO_{K_v}$ condition rejects. Working directly with the corrected modulo-$4\OO_{K_v}$ overorder condition is essential both for uniformizer invariance and for the exact correspondence with local monogenic ideal counts.
+
+\subsection{Definitions and main theorem}
+
+Let $K$ be an arbitrary number field of degree $[K:\QQ]$ with ring of integers $\OO_K$. For each finite place $v$ of $K$, let $\fp_v \subset \OO_K$ be the corresponding nonzero prime ideal, $K_v$ the $v$-adic completion of $K$, $\OO_{K_v}$ its valuation ring with maximal ideal $\fm_v$, $q_v := \Nm\fp_v = |\OO_K/\fp_v| = |\OO_{K_v}/\fm_v|$, and $v(\cdot)$ the normalized additive valuation on $K_v$ (and on nonzero ideals of $\OO_K$). A \emph{uniformizer family} $\pi = (\pi_v)_v$ chooses a generator $\pi_v \in \OO_{K_v}$ of $\fm_v$ at every finite place $v$. A \emph{coset section} $\mathrm{rep}$ chooses a lift $\mathrm{rep}_I(x) \in \OO_K$ of every residue class $x \in \OO_K/I$ for every ideal $I \trianglelefteq \OO_K$.
+
+\begin{definition}[Hilbert symbols and overorder congruence]\label{def:symbols}
+\leavevmode
+\begin{enumerate}
+\item For any field $F$ and $a,b \in F$, extending the classical quadratic Hilbert symbol over local fields~\cite[Ch.~III, \S 1.1]{Serre1973} by the zero-argument convention, define $(a,b)_F \in \{-1,0,1\}$ to be $0$ if $a=0$ or $b=0$; otherwise it is $+1$ if the projective conic $z^2 = ax^2 + by^2$ admits a nonzero solution $(x,y,z) \in F^3 \setminus \{(0,0,0)\}$, and $-1$ otherwise.
+\item At a finite place $v$ with uniformizer $\varpi \in \OO_{K_v}$, the \emph{restricted local Hilbert symbol}~\cite[Definition~7.3]{EmoryEspinosaKunduWong2024} of $\beta \in K_v$ is
+\[
+(\beta \mid v)_{\rH,\varpi} := \begin{cases}
+(\beta, \varpi)_{K_v} & \text{if } \beta \in \OO_{K_v}^\times, \\
+0 & \text{otherwise.}
+\end{cases}
+\]
+\item Given a uniformizer family $\pi$, nonzero ideals $\fa,\fd \trianglelefteq \OO_K$, and $\alpha \in \OO_K$, the \emph{modified Hilbert symbol}~\cite[Definition~7.6]{EmoryEspinosaKunduWong2024} is the finite product
+\[
+(\alpha, \fd \mid \fa)_\pi := \prod_{v} \bigl(\alpha \pi_v^{-2v(\fd)} \mid v\bigr)_{\rH,\pi_v}^{v(\fa)},
+\]
+with the standard convention $0^0 = 1$ so that every place with $v(\fa) = 0$ contributes $1$.
+\item Write $\sqmod{4\OO_{K_v}} := \{s^2 + 4w : s,w \in \OO_{K_v}\} \subseteq \OO_{K_v}$. We say that $\alpha \in \OO_K$ satisfies the \emph{monogenic quadratic overorder congruence} for $\fd$ (with respect to $\pi$)~\cite[Proposition~9]{Espinosa2026}, written $\mathrm{Ov}_\pi(\fd,\alpha)$, if $\alpha \in \fd^2$ and for every dyadic place $v \mid 2$,
+\[
+\alpha = \pi_v^{2v(\fd)} (s^2 + 4w) \qquad \text{for some } s,w \in \OO_{K_v}.
+\]
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Beyond Endoscopy Kloosterman sum]\label{def:kloosterman}
+Fix a uniformizer family $\pi$, a coset section $\mathrm{rep}$, an element $c \in \OO_K$, and nonzero ideals $\fa,\fd \trianglelefteq \OO_K$. For $\mu \in \OO_K$, define the individual summand
+\[
+\kappa_{\pi,c,\fa,\fd}(\mu) := \begin{cases}
+(\mu^2 - 4c, \fd \mid \fa)_\pi & \text{if } \mathrm{Ov}_\pi(\fd, \mu^2 - 4c), \\
+0 & \text{otherwise.}
+\end{cases}
+\]
+The \emph{Beyond Endoscopy Kloosterman sum} modulo $M_{\fa,\fd} := 4\fa\fd^2$ is
+\[
+K_{\fa,\fd}^{\pi,\mathrm{rep}}(c) := \sum_{x \in \OO_K / 4\fa\fd^2} \kappa_{\pi,c,\fa,\fd}\bigl(\mathrm{rep}_{4\fa\fd^2}(x)\bigr).
+\]
+\end{definition}
+
+Let $\zeta_K(s)$ denote the Dedekind zeta function of $K$ and $\kappa_K := \Res_{s=1}\zeta_K(s) > 0$ its residue at $s=1$. For any nonzero $c \in \OO_K$ and any $z \in \CC$ with $\RePart(z) > 1/2$ (where $\zeta_K(2z)$ and $\zeta_K(z+1) \neq 0$ are defined by their Dirichlet series and $1 - \Nm\fp_v^{-z} \neq 0$ for every $v$), set
+\begin{align}
+\Phi_K(c, z) &:= 4^{[K:\QQ]} \frac{\zeta_K(2z)}{\zeta_K(z+1)} \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)z}}{1 - \Nm\fp_v^{-z}}, \label{eq:closed-form} \\
+R_K(c) &:= \frac{4^{[K:\QQ]}\,\kappa_K}{2\,\zeta_K(3/2)} \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)/2}}{1 - \Nm\fp_v^{-1/2}}. \label{eq:residue}
+\end{align}
+Note that for every $z \in \CC$ with $\RePart(z) > 0$, each factor in the finite product over $v \mid (c)$ equals the geometric polynomial $\sum_{j=0}^{v(c)} \Nm\fp_v^{-jz}$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $K$ be any number field.
+\begin{enumerate}
+\item \textup{(Existence and pointwise invariance.)} Uniformizer families $\pi$ and coset sections $\mathrm{rep}$ exist. For every $c \in \OO_K$, all nonzero ideals $\fa,\fd \trianglelefteq \OO_K$, any two uniformizer families $\pi_1,\pi_2$, any two coset sections $\mathrm{rep}_1,\mathrm{rep}_2$, and every residue class $x \in \OO_K/4\fa\fd^2$,
+\[
+\kappa_{\pi_1,c,\fa,\fd}\bigl(\mathrm{rep}_{1,4\fa\fd^2}(x)\bigr) = \kappa_{\pi_2,c,\fa,\fd}\bigl(\mathrm{rep}_{2,4\fa\fd^2}(x)\bigr),
+\]
+and hence $K_{\fa,\fd}(c) := K_{\fa,\fd}^{\pi,\mathrm{rep}}(c)$ is completely independent of $\pi$ and $\mathrm{rep}$.
+\item \textup{(Unconditional evaluation of the ungrouped double Dirichlet series.)} For every nonzero $c \in \OO_K$, there exists a meromorphic function $\DD_K(\cdot, c)$ on all of $\CC$ such that for every $z \in \CC$ with $\RePart(z) > 1/2$, we have $\DD_K(z,c) = \Phi_K(c,z)$, and for every uniformizer family $\pi$, coset section $\mathrm{rep}$, and unit $u \in \OO_K^\times$, the ungrouped double Dirichlet series over nonzero ideals $(\fa,\fd)$ converges unconditionally (independently of ordering) to $\DD_K(z,c)$:
+\[
+\sum_{\substack{\fa,\fd \trianglelefteq \OO_K \\ \fa,\fd \neq (0)}} \frac{K_{\fa,\fd}(uc)}{\Nm\fa^{z+1}\,\Nm\fd^{2z+1}} = \DD_K(z,c) = 4^{[K:\QQ]} \frac{\zeta_K(2z)}{\zeta_K(z+1)} \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)z}}{1 - \Nm\fp_v^{-z}}.
+\]
+\item \textup{(Analytic continuation.)} The function $\DD_K(\cdot,c)$ is analytic at every $z \in \CC$ with $\RePart(z) > 0$ and $z \neq 1/2$.
+\item \textup{(Simple pole and exact residue at $z = 1/2$.)} The function $\DD_K(\cdot,c)$ has a simple pole of order $-1$ at $z = 1/2$ with nonzero residue $R_K(c) \neq 0$:
+\[
+\lim_{z \to 1/2} \Bigl(z - \frac{1}{2}\Bigr) \DD_K(z,c) = R_K(c) = \frac{4^{[K:\QQ]}\,\kappa_K}{2\,\zeta_K(3/2)} \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)/2}}{1 - \Nm\fp_v^{-1/2}}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Comparison with prior art and scope}
+
+Theorem~\ref{thm:main} resolves the dyadic evaluation problem posed in~\cite[Remark~9.1, Theorem~9.3, and \S 2.6.4]{EmoryEspinosaKunduWong2024} for the corrected Espinosa/overorder series (Definition~\ref{def:kloosterman}) in several stronger directions at once: it removes \textup{(Hyp-split)} completely (agreeing with~\cite{EmoryEspinosaKunduWong2024} whenever $2$ splits completely, while correcting the printed modulo-$\pi_v^2$ overorder condition at ramified dyadic places $e_v > 1$), generalizes the determinant parameter from $u\varepsilon$ (a unit times a fixed prime-power generator) to every nonzero $c \in \OO_K$, proves pointwise invariance of individual residue-class summands before summation, and establishes absolute unordered convergence of the ungrouped double sum on the full half-plane $\RePart(z) > 1/2$ (rather than $\RePart(z) > 1$). Furthermore, extending the whole-plane meromorphic continuation stated under \textup{(Hyp-split)} in~\cite[Theorem~9.3]{EmoryEspinosaKunduWong2024} to arbitrary number fields, Theorem~\ref{thm:main}(4) establishes the exact residue~\eqref{eq:residue} at $z = 1/2$ for arbitrary field signature, recording the chain-rule factor $1/2$ from $\Res_{z=1/2}\zeta_K(2z) = \kappa_K/2$ (which is missing from the printed residue display in~\cite[Theorem~9.3]{EmoryEspinosaKunduWong2024}, as already visible for $K = \QQ$ and a rational prime $c = p$, where $\Res_{z=1/2} 4(1 + p^{-z})\zeta(2z)/\zeta(z+1) = 2(1 + p^{-1/2})/\zeta(3/2)$ rather than $4(1 + p^{-1/2})/\zeta(3/2)$).
+
+At the same time, we delimit our scope precisely. We do \emph{not} remove the unrelated class-group divisibility hypothesis \textup{(Hyp-div)} or the fundamental-unit positivity hypothesis \textup{(Hyp-pos)} appearing in the global trace formula of~\cite{EmoryEspinosaKunduWong2024}, nor do we construct a full Beyond Endoscopy trace formula, functorial transfer, or non-principal determinant parametrization. Our contribution is the unconditional arithmetic and analytic evaluation of the corrected modified-Hilbert-symbol Kloosterman double Dirichlet series over arbitrary number fields.
+
+Three related works clarify the landscape:
+\begin{itemize}
+\item \emph{Boylan--Skoruppa~\cite{BoylanSkoruppa2022}.} Theorem~14 of~\cite{BoylanSkoruppa2022} proves a reciprocity law for any nonzero discriminant $\Delta \equiv \square \pmod{4}$ in $K$ (including squares such as $\Delta = 1$), and Theorem~17 of~\cite{BoylanSkoruppa2022} establishes an ideal-counting zeta identity for quadratic orders inside relative quadratic field extensions $L = K(\sqrt{\Delta})$. Our local identity in Section~\ref{sec:bridge} proves the analogous coefficient equality directly via monogenic ideal counts and repeated-root overorder shifts for \emph{all} pairs $(\mu,c)$, including the singular locus $\Delta = \mu^2 - 4c = 0$ that occurs inside the Kloosterman sum whenever $c$ is a square.
+\item \emph{Warade~\cite{Warade2026}.} Lemma~11.1 of~\cite{Warade2026} evaluates the $K = \QQ$ case of the Kloosterman double Dirichlet series for an arbitrary nonzero integer $n$ under the change of variables $z_{\mathrm{here}} = 2z_{\mathrm{Warade}} - 1$. Theorem~\ref{thm:main} extends this identity to every number field $K$ with arbitrary dyadic ramification and inertia, and proves ungrouped unordered convergence on $\RePart(z) > 1/2$.
+\item \emph{Deng--Espinosa~\cite{DengEspinosa2026}.} Theorems~1.1--1.2 and Section~10 of~\cite{DengEspinosa2026} identify Yun's zeta function with the overorder zeta function for Gorenstein cubic $\ZZ$-orders and evaluate the local $\mathrm{GL}_3$ Kloosterman series uniformly over $\ZZ$ by averaging Hermite normal form congruences, remarking that the averaging viewpoint also simplifies $\mathrm{GL}_2$ over $\QQ$. Our proof carries out the monogenic ideal-count bridge and ungrouped absolute Euler-tail analysis unconditionally over every number field $K$.
+\end{itemize}
+
+\subsection{Proof overview and organization}
+
+Section~\ref{sec:dyadic} analyzes the projective-conic Hilbert symbol $(\beta,\varpi)_F$ in an arbitrary complete discrete valuation ring $R$ of characteristic $0$, proves that $(\beta,\varpi)_F = +1 \iff \beta \in (R^\times)^2$ on $\sqmod{4R} \cap R^\times$, and deduces Theorem~\ref{thm:main}(1). Section~\ref{sec:bridge} establishes the exact local pointwise bridge between the reduced ideal-zeta coefficient $C_m(\mu,c)$ of $R[X]/(X^2 - \mu X + c)$ and the restricted-Hilbert overorder weight $W_m(\mu,c)$ for all $(\mu,c)$, including $\Delta = 0$. Section~\ref{sec:euler} gives a short self-contained proof of the rank-$2$ averaged local Euler factor, proves Chinese Remainder Theorem factorization and diagonal grouping, bounds the ungrouped local Euler tail at good places $v \nmid 2c$ via first-coefficient cancellation, and deduces Theorem~\ref{thm:main}(2) together with unit invariance. Section~\ref{sec:continuation} establishes the meromorphic continuation and exact $z = 1/2$ residue (Theorem~\ref{thm:main}(3)--(4)). Section~\ref{sec:formalization} documents the Lean~4 formalization, exact module structure, and compiled verification audit.
+
+\section{Dyadic Projective-Conic Hilbert Symbols and Pointwise Invariance}\label{sec:dyadic}
+
+Throughout this section, let $R$ be a complete discrete valuation ring of characteristic $0$ with fraction field $F$, maximal ideal $\fm = (\varpi)$ generated by a uniformizer $\varpi$, normalized valuation $v : F \to \ZZ \cup \{+\infty\}$ (with $v(0) = +\infty$), and dyadic ramification index $e := v(2) \ge 0$. Notice that $e = 0$ corresponds to the nondyadic case ($2 \in R^\times$, $4R = R$), while $e \ge 1$ covers every dyadic completion with arbitrary ramification and residue degree.
+
+\begin{lemma}[Square differences and dyadic Hensel lifting]\label{lem:hensel}
+Let $R$ be as above.
+\begin{enumerate}
+\item[(a)] If $a,b \in R$ satisfy $4 \mid (a^2 - b^2)$ in $R$, then $2 \mid (a - b)$ in $R$.
+\item[(b)] If $u \in R^\times$ and $t \in R$, then $\beta := u^2 + 4\varpi t$ lies in $(R^\times)^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $e = 0$, then $2 \in R^\times$ and the claim is trivial. Assume $e \ge 1$ and suppose for contradiction that $v(a - b) < e$ (in particular $a \neq b$). Since $(a + b) = (a - b) + 2b$ and $v(2b) \ge e > v(a - b)$, the ultrametric inequality yields $v(a + b) = v(a - b) < e$. Hence
+\[
+v(a^2 - b^2) = v(a - b) + v(a + b) = 2v(a - b) < 2e = v(4),
+\]
+contradicting $4 \mid (a^2 - b^2)$. Thus $v(a - b) \ge e$, i.e., $2 \mid (a - b)$.
+
+(b) Consider the monic polynomial $f(X) := X^2 + X - u^{-2}\varpi t \in R[X]$. Its value and derivative at $X = 0$ satisfy
+\[
+f(0) = -u^{-2}\varpi t \in \fm, \qquad f'(0) = 1 \in R^\times.
+\]
+By Hensel's lemma in the complete discrete valuation ring $R$, there exists $y \in R$ such that $f(y) = 0$, i.e., $y^2 + y = u^{-2}\varpi t$. Setting $w := u(1 + 2y) \in R$, we compute
+\[
+w^2 = u^2\bigl(1 + 4(y^2 + y)\bigr) = u^2 + 4\varpi t = \beta.
+\]
+Since $u \in R^\times$ and $4\varpi t \in \fm$, we have $\beta \in R^\times$, whence $w \in R^\times$ and $\beta = w^2 \in (R^\times)^2$.
+\end{proof}
+
+\begin{proposition}[Conic criterion and invariance on $\sqmod{4R}$]\label{prop:conic}
+Let $\beta \in R^\times$ satisfy $\beta \equiv s^2 \pmod{4R}$ for some $s \in R$ (which holds automatically when $e = 0$). Then for every uniformizer $\varpi$ of $R$,
+\[
+(\beta, \varpi)_F = +1 \iff \beta \in (R^\times)^2.
+\]
+Consequently, for any $\beta \in \sqmod{4R}$ (unit or nonunit), any uniformizers $\varpi_1,\varpi_2$ of $R$, any unit $u \in R^\times$, and any $t \in R$, we have $\beta' := u^2(\beta + 4\varpi_1 t) \in \sqmod{4R}$ and
+\[
+(\beta' \mid \varpi_2)_{\rH} = (\beta \mid \varpi_1)_{\rH},
+\]
+where $(\gamma \mid \varpi)_{\rH}$ equals $(\gamma,\varpi)_F$ if $\gamma \in R^\times$ and $0$ otherwise.
+\end{proposition}
+
+\begin{proof}
+Suppose first that $\beta \in \sqmod{4R} \cap R^\times$. If $\beta = w^2$ with $w \in R^\times$, then $(x,y,z) = (1,0,w) \neq (0,0,0)$ satisfies $z^2 = \beta x^2 + \varpi y^2$, so $(\beta,\varpi)_F = +1$.
+
+Conversely, assume $(\beta,\varpi)_F = +1$, so there exists $(x,y,z) \in F^3 \setminus \{(0,0,0)\}$ with $z^2 = \beta x^2 + \varpi y^2$. Multiplying $(x,y,z)$ by a suitable power of $\varpi$, we may assume $x,y,z \in R$ and $\min(v(x), v(y), v(z)) = 0$. If $v(x) \ge 1$, then $v(z^2) = v(\beta x^2 + \varpi y^2) \ge 1$ forces $v(z) \ge 1$, and then $v(\varpi y^2) = v(z^2 - \beta x^2) \ge 2$ forces $v(y) \ge 1$, contradicting $\min(v(x),v(y),v(z)) = 0$. Hence $x \in R^\times$; replacing $(x,y,z)$ by $(1, y/x, z/x)$, we obtain $y,z \in R$ with
+\[
+z^2 - \beta = \varpi y^2.
+\]
+We claim that $2 \mid y$ in $R$. If $e = 0$ this is automatic. Assume $e \ge 1$ and suppose for contradiction that $v(y) < e$. Then $v(\varpi y^2) = 1 + 2v(y) \le 2e - 1 < 2e$. Writing $\beta = s^2 + 4w$ with $s,w \in R$, we obtain $z^2 - s^2 = 4w + \varpi y^2$. Because $v(4w) \ge 2e > v(\varpi y^2)$, the ultrametric inequality gives
+\[
+v(z^2 - s^2) = 1 + 2v(y) < 2e,
+\]
+which is odd and strictly smaller than $2e$. Put $m := v(z - s)$ (if $z = s$, then $z^2 - s^2 = 0$, impossible). Since $z + s = (z - s) + 2s$ and $v(2s) \ge e$, there are two possibilities: if $m < e$, then $v(z + s) = m$ and $v(z^2 - s^2) = 2m$ is even; if $m \ge e$, then $v(z + s) \ge e$ and $v(z^2 - s^2) \ge 2e$. Both contradict $v(z^2 - s^2) = 1 + 2v(y) < 2e$.
+
+Therefore $y = 2y_0$ for some $y_0 \in R$, so $\beta = z^2 - 4\varpi y_0^2$. Since $\beta \in R^\times$ and $4\varpi y_0^2 \in \fm$, we have $z \in R^\times$. Applying Lemma~\ref{lem:hensel}(b) with $u = z$ and $t = -y_0^2$ yields $\beta \in (R^\times)^2$.
+
+For the invariance statement, let $\beta = s^2 + 4w \in \sqmod{4R}$ and $\beta' = u^2(\beta + 4\varpi_1 t)$. Then $\beta' = (us)^2 + 4u^2(w + \varpi_1 t) \in \sqmod{4R}$. Since $u^2 \in R^\times$ and $4\varpi_1 t \in \fm$, we have $\beta \in R^\times \iff \beta' \in R^\times$. If both are nonunits, both restricted Hilbert symbols vanish. If both are units, then by Lemma~\ref{lem:hensel}(b),
+\[
+\beta \in (R^\times)^2 \iff \beta + 4\varpi_1 t \in (R^\times)^2 \iff u^2(\beta + 4\varpi_1 t) \in (R^\times)^2,
+\]
+where the reverse implication of the first equivalence applies Lemma~\ref{lem:hensel}(b) to $\beta = (\beta + 4\varpi_1 t) + 4\varpi_1(-t)$. Since the conic criterion depends only on membership in $(R^\times)^2$ and not on the uniformizer, $(\beta' \mid \varpi_2)_{\rH} = (\beta \mid \varpi_1)_{\rH}$.
+\end{proof}
+
+We now establish part~(1) of Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(1)]
+For every finite place $v$ of $K$, the valuation ring $\OO_{K_v}$ is a discrete valuation ring, so its maximal ideal $\fm_v$ is principal; choosing a generator at each $v$ produces a uniformizer family $\pi$. Likewise, the canonical projection $\OO_K \to \OO_K/I$ is surjective for every ideal $I \trianglelefteq \OO_K$, so a coset section $\mathrm{rep}$ exists.
+
+Fix $c \in \OO_K$, nonzero ideals $\fa,\fd \trianglelefteq \OO_K$, uniformizer families $\pi_1,\pi_2$, and elements $\mu_1,\mu_2 \in \OO_K$ representing the same residue class in $\OO_K/4\fa\fd^2$, so that $\mu_2 - \mu_1 \in 4\fa\fd^2$. Set $\Delta_i := \mu_i^2 - 4c$ for $i \in \{1,2\}$. Then
+\[
+\Delta_2 - \Delta_1 = (\mu_2 - \mu_1)(\mu_2 + \mu_1) \in 4\fa\fd^2.
+\]
+In particular $\Delta_2 - \Delta_1 \in \fd^2$, so $\Delta_1 \in \fd^2 \iff \Delta_2 \in \fd^2$. At every finite place $v$, write $r_v := v(\fd)$, $\nu_v := v(\fa)$, and $\pi_{2,v} = u_v \pi_{1,v}$ with $u_v \in \OO_{K_v}^\times$. Since $\Delta_2 - \Delta_1 \in 4\fa\fd^2$, there exists $h_v \in \OO_{K_v}$ such that in $\OO_{K_v}$,
+\[
+\Delta_2 = \Delta_1 + 4 \pi_{1,v}^{2r_v + \nu_v} h_v.
+\]
+For any dyadic place $v \mid 2$, dividing by $\pi_{2,v}^{2r_v} = u_v^{2r_v} \pi_{1,v}^{2r_v}$ shows that
+\[
+\Delta_2 \pi_{2,v}^{-2r_v} = (u_v^{-r_v})^2\bigl(\Delta_1 \pi_{1,v}^{-2r_v} + 4 \pi_{1,v}^{\nu_v} h_v\bigr),
+\]
+so $\Delta_1 \pi_{1,v}^{-2r_v} \in \sqmod{4\OO_{K_v}} \iff \Delta_2 \pi_{2,v}^{-2r_v} \in \sqmod{4\OO_{K_v}}$. Thus $\mathrm{Ov}_{\pi_1}(\fd,\Delta_1) \iff \mathrm{Ov}_{\pi_2}(\fd,\Delta_2)$.
+
+If both overorder conditions fail, then $\kappa_{\pi_1,c,\fa,\fd}(\mu_1) = 0 = \kappa_{\pi_2,c,\fa,\fd}(\mu_2)$. Suppose both hold. In the product defining $(\Delta_i, \fd \mid \fa)_{\pi_i}$, every place with $\nu_v = 0$ contributes $1$. For every place $v$ with $\nu_v \ge 1$, write $\beta_{1,v} := \Delta_1 \pi_{1,v}^{-2r_v} \in \OO_{K_v}$ and $\beta_{2,v} := \Delta_2 \pi_{2,v}^{-2r_v} \in \OO_{K_v}$. Because $\nu_v \ge 1$, we can write $t_v := \pi_{1,v}^{\nu_v - 1} h_v \in \OO_{K_v}$, obtaining
+\[
+\beta_{2,v} = (u_v^{-r_v})^2\bigl(\beta_{1,v} + 4\pi_{1,v} t_v\bigr).
+\]
+Moreover $\beta_{1,v} \in \sqmod{4\OO_{K_v}}$: at dyadic places this is part of $\mathrm{Ov}_{\pi_1}(\fd,\Delta_1)$, while at nondyadic places $4\OO_{K_v} = \OO_{K_v}$ so $\sqmod{4\OO_{K_v}} = \OO_{K_v}$. Proposition~\ref{prop:conic} therefore yields
+\[
+(\beta_{1,v} \mid v)_{\rH,\pi_{1,v}} = (\beta_{2,v} \mid v)_{\rH,\pi_{2,v}}.
+\]
+Raising to the power $\nu_v$ and multiplying over the finitely many places dividing $\fa$ gives $\kappa_{\pi_1,c,\fa,\fd}(\mu_1) = \kappa_{\pi_2,c,\fa,\fd}(\mu_2)$. Summing over $x \in \OO_K/4\fa\fd^2$ yields $K_{\fa,\fd}^{\pi_1,\mathrm{rep}_1}(c) = K_{\fa,\fd}^{\pi_2,\mathrm{rep}_2}(c)$.
+\end{proof}
+
+\section{Pointwise Bridge to Rank-2 Monogenic Ideal Counts}\label{sec:bridge}
+
+Let $R$ be a complete discrete valuation ring of characteristic $0$ with maximal ideal $\fm = (\varpi)$ and finite residue field $k := R/\fm$ of cardinality $q := |k|$. Fix $\mu, c \in R$, set
+\[
+P_{\mu,c}(X) := X^2 - \mu X + c \in R[X], \qquad A_{\mu,c} := R[X]/(P_{\mu,c}(X)), \qquad \Delta := \mu^2 - 4c \in R.
+\]
+For each integer $m \ge 0$, define:
+\begin{itemize}
+\item $I_m(\mu,c) := \#\{J \trianglelefteq A_{\mu,c} : |A_{\mu,c}/J| = q^m\}$, the number of ideals of index $q^m$ in $A_{\mu,c}$;
+\item $C_m(\mu,c) := I_m(\mu,c) - I_{m-1}(\mu,c)$ for $m \ge 1$ and $C_0(\mu,c) := 1$, the reduced ideal-zeta coefficients (satisfying $\sum_{m \ge 0} C_m(\mu,c) T^m = (1 - T)\sum_{m \ge 0} I_m(\mu,c) T^m$);
+\item $\rho_m(\mu,c) := \#\{x \in R/\varpi^m R : P_{\mu,c}(x) \equiv 0 \pmod{\varpi^m}\}$, with $\rho_0(\mu,c) := 1$;
+\item the restricted-Hilbert overorder weight
+\begin{equation}\label{eq:Wm-def}
+W_m(\mu,c) := \sum_{r=0}^{\lfloor m/2 \rfloor} q^r \, \ind_{\varpi^{2r}\mid\Delta,\; \Delta/\varpi^{2r} \in \sqmod{4R}} \, \left(\frac{\Delta}{\varpi^{2r}} \,\middle|\, \varpi\right)_{\rH}^{m - 2r},
+\end{equation}
+where we maintain the convention $0^0 = 1$ when $m = 2r$, and any summand whose indicator is $0$ is understood to vanish without evaluating $\Delta/\varpi^{2r}$.
+\end{itemize}
+Note that $\Delta = \mu^2 - 4c \in \sqmod{4R}$ automatically, so the $r=0$ indicator always holds.
+
+\begin{lemma}[Rank-2 ideal decomposition]\label{lem:ideal-rec}
+For every $\mu,c \in R$ and every integer $m \ge 0$,
+\[
+I_{m+1}(\mu,c) = I_{m-1}(\mu,c) + \rho_{m+1}(\mu,c) \quad (I_{-1} := 0),
+\]
+and consequently
+\[
+C_{m+1}(\mu,c) + C_m(\mu,c) = \rho_{m+1}(\mu,c).
+\]
+\end{lemma}
+
+\begin{proof}
+As an $R$-module, $A_{\mu,c} = R \oplus R\bar{X}$ is free of rank $2$, where $\bar{X}$ is the image of $X$. Let $J \trianglelefteq A_{\mu,c}$ be an ideal of index $q^{m+1}$ ($m \ge 0$).
+
+If $J \subseteq \varpi A_{\mu,c}$, then $J = \varpi J'$ for a unique ideal $J' \trianglelefteq A_{\mu,c}$. Since multiplication by $\varpi$ is injective on $A_{\mu,c}$ and $|A_{\mu,c}/\varpi A_{\mu,c}| = q^2$, we have $|A_{\mu,c}/J| = q^2 |A_{\mu,c}/J'|$, so $J'$ has index $q^{m-1}$. For $m = 0$ no such ideal exists; for $m \ge 1$ there are precisely $I_{m-1}(\mu,c)$ such ideals.
+
+Suppose now that $J \not\subseteq \varpi A_{\mu,c}$. By the structure theorem for finite-index submodules of the free rank-$2$ module $R \oplus R\bar{X}$ over the principal ideal domain $R$, the quotient $A_{\mu,c}/J$ is isomorphic to $R/\varpi^{d_1} R \oplus R/\varpi^{d_2} R$ with integers $0 \le d_1 \le d_2$ satisfying $d_1 + d_2 = m + 1$. The condition $J \not\subseteq \varpi A_{\mu,c}$ forces $d_1 = 0$, so $d_2 = m + 1$, $A_{\mu,c}/J \cong R/\varpi^{m+1} R$ is cyclic, and in particular $\varpi^{m+1} A_{\mu,c} \subseteq J$. Moreover, $1 \notin J + \varpi A_{\mu,c}$: if $1 \in J + \varpi A_{\mu,c}$, then $A_{\mu,c} = J + \varpi A_{\mu,c}$ because $J$ is an ideal, whence $J = A_{\mu,c}$ by Nakayama's lemma, contradicting $|A_{\mu,c}/J| = q^{m+1} \ge q$. Thus the image of $1$ spans the $1$-dimensional $k$-vector space $A_{\mu,c}/(J + \varpi A_{\mu,c})$ and hence generates the cyclic $R/\varpi^{m+1} R$-module $A_{\mu,c}/J$ by Nakayama's lemma.
+
+Consequently, $R \to A_{\mu,c}/J$ is surjective with kernel $J \cap R = \varpi^{m+1} R$, so there exists a unique residue class $a \in R/\varpi^{m+1} R$ such that $\bar{X} - a \in J$, and then $J = R\varpi^{m+1} + R(\bar{X} - a)$. Conversely, given any $a \in R$, the $R$-submodule $J_a := R\varpi^{m+1} + R(\bar{X} - a)$ has index $q^{m+1}$ in $A_{\mu,c}$, satisfies $J_a \not\subseteq \varpi A_{\mu,c}$, and is an ideal of $A_{\mu,c}$ if and only if $\bar{X}(\bar{X} - a) \in J_a$. From $\bar{X}^2 = \mu\bar{X} - c$ we compute
+\[
+\bar{X}(\bar{X} - a) = (\mu - a)(\bar{X} - a) - (a^2 - \mu a + c),
+\]
+which lies in $J_a$ if and only if $P_{\mu,c}(a) \in J_a \cap R = \varpi^{m+1} R$. Hence the ideals $J \not\subseteq \varpi A_{\mu,c}$ of index $q^{m+1}$ are in bijection with roots $a \in R/\varpi^{m+1} R$ of $P_{\mu,c}(a) \equiv 0 \pmod{\varpi^{m+1}}$, proving $I_{m+1}(\mu,c) = I_{m-1}(\mu,c) + \rho_{m+1}(\mu,c)$. Subtracting $I_m(\mu,c)$ from both sides yields $C_{m+1}(\mu,c) + C_m(\mu,c) = \rho_{m+1}(\mu,c)$.
+\end{proof}
+
+\begin{lemma}[Simple roots and repeated-root overorder shift]\label{lem:roots}
+Let $\mu,c \in R$ and $\Delta = \mu^2 - 4c$.
+\begin{enumerate}
+\item[(a)] \textup{(Unit discriminant.)} If $\Delta \in R^\times$, then for every $m \ge 1$,
+\[
+\rho_m(\mu,c) = 1 + (\Delta \mid \varpi)_{\rH} = \begin{cases}
+2 & \text{if } \Delta \in (R^\times)^2, \\
+0 & \text{if } \Delta \notin (R^\times)^2.
+\end{cases}
+\]
+\item[(b)] \textup{(Nonunit discriminant.)} If $\Delta \in \fm$, then $\rho_1(\mu,c) = 1$. Let $a \in R$ be any lift of the unique residue root of $P_{\mu,c}(X) \equiv 0 \pmod{\fm}$. Then $2a - \mu \in \fm$, and the following equivalence holds:
+\[
+\varpi^2 \mid P_{\mu,c}(a) \iff \Delta \in \varpi^2 \sqmod{4R}.
+\]
+Furthermore:
+\begin{itemize}
+\item if $\varpi^2 \mid P_{\mu,c}(a)$, setting $\mu' := (\mu - 2a)/\varpi \in R$ and $c' := P_{\mu,c}(a)/\varpi^2 \in R$ gives $\Delta' := \mu'^2 - 4c' = \Delta/\varpi^2$ and $\rho_{m+2}(\mu,c) = q\,\rho_m(\mu',c')$ for all $m \ge 0$;
+\item if $\varpi^2 \nmid P_{\mu,c}(a)$, then $\rho_{m+2}(\mu,c) = 0$ for all $m \ge 0$.
+\end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Assume $\Delta \in R^\times$. Note first that for every $x \in R$,
+\begin{equation}\label{eq:complete-sq}
+(2x - \mu)^2 = \Delta + 4 P_{\mu,c}(x).
+\end{equation}
+If $\Delta = w^2$ with $w \in R^\times$, then $w^2 - \mu^2 = -4c \in 4R$, so Lemma~\ref{lem:hensel}(a) gives $2 \mid (\mu - w)$ in $R$, and hence also $2 \mid (\mu + w)$ since $(\mu + w) - (\mu - w) = 2w$. Thus $a_1 := (\mu + w)/2$ and $a_2 := (\mu - w)/2$ lie in $R$, satisfy $a_1 + a_2 = \mu$, $a_1 a_2 = (\mu^2 - w^2)/4 = c$, and $a_1 - a_2 = w \in R^\times$, so $P_{\mu,c}(X) = (X - a_1)(X - a_2)$. For any $x \in R$, the factors $x - a_1$ and $x - a_2$ cannot both lie in $\fm$ because their difference is the unit $w$; therefore $P_{\mu,c}(x) \equiv 0 \pmod{\varpi^m}$ holds if and only if $x \equiv a_1$ or $x \equiv a_2 \pmod{\varpi^m}$. Since $a_1 \not\equiv a_2 \pmod{\varpi^m}$ for $m \ge 1$, we get $\rho_m(\mu,c) = 2$.
+
+Conversely, if $\rho_m(\mu,c) \ge 1$ for some $m \ge 1$, choose $x_0 \in R$ with $P_{\mu,c}(x_0) \in \fm$. By~\eqref{eq:complete-sq}, $(2x_0 - \mu)^2 \equiv \Delta \pmod{\fm}$, so $u := 2x_0 - \mu \in R^\times$. Writing $P_{\mu,c}(x_0) = \varpi t$ with $t \in R$,~\eqref{eq:complete-sq} reads $\Delta = u^2 + 4\varpi(-t)$, so Lemma~\ref{lem:hensel}(b) gives $\Delta \in (R^\times)^2$. By Proposition~\ref{prop:conic}, this proves $\rho_m(\mu,c) = 1 + (\Delta \mid \varpi)_{\rH}$.
+
+(b) Assume $\Delta \in \fm$. In the finite residue field $k = R/\fm$, the reduction $\bar{P}(X) = X^2 - \bar{\mu} X + \bar{c}$ has discriminant $\bar{\Delta} = 0$. If $\operatorname{char}(k) \neq 2$, then $\bar{P}(X) = (X - \bar{\mu}/2)^2$ has the unique root $\bar{\mu}/2 \in k$. If $\operatorname{char}(k) = 2$, then $\bar{\mu}^2 = \bar{\Delta} = 0$ forces $\bar{\mu} = 0$, and because $k$ is finite, Frobenius $x \mapsto x^2$ is a bijection on $k$, so $\bar{P}(X) = X^2 + \bar{c} = (X - \bar{a})^2$ for a unique $\bar{a} \in k$. In all characteristics, $\rho_1(\mu,c) = 1$.
+
+Pick any lift $a \in R$ of $\bar{a}$, so $P_{\mu,c}(a) \in \fm$. By~\eqref{eq:complete-sq}, $(2a - \mu)^2 = \Delta + 4 P_{\mu,c}(a) \in \fm$, whence $2a - \mu \in \fm$. For any $m \ge 0$, every root of $P_{\mu,c}(x) \equiv 0 \pmod{\varpi^{m+2}}$ reduces to $\bar{a}$ modulo $\fm$, so it is uniquely of the form $x \equiv a + \varpi y \pmod{\varpi^{m+2}}$ with $y \in R/\varpi^{m+1} R$. Expanding gives
+\begin{equation}\label{eq:shift-poly}
+P_{\mu,c}(a + \varpi y) = \varpi^2 y^2 + (2a - \mu)\varpi y + P_{\mu,c}(a).
+\end{equation}
+If $\varpi^2 \mid P_{\mu,c}(a)$, then setting $\mu' := (\mu - 2a)/\varpi \in R$ and $c' := P_{\mu,c}(a)/\varpi^2 \in R$, equation~\eqref{eq:shift-poly} becomes $P_{\mu,c}(a + \varpi y) = \varpi^2 P_{\mu',c'}(y)$. By~\eqref{eq:complete-sq},
+\[
+\Delta' = \mu'^2 - 4c' = \frac{(2a - \mu)^2 - 4P_{\mu,c}(a)}{\varpi^2} = \frac{\Delta}{\varpi^2},
+\]
+so in particular $\Delta = \varpi^2(\mu'^2 - 4c') \in \varpi^2 \sqmod{4R}$. Moreover $P_{\mu,c}(a + \varpi y) \equiv 0 \pmod{\varpi^{m+2}}$ holds if and only if $P_{\mu',c'}(y) \equiv 0 \pmod{\varpi^m}$. Each residue class $y \bmod \varpi^m$ has precisely $q$ lifts to $R/\varpi^{m+1} R$, yielding $\rho_{m+2}(\mu,c) = q\,\rho_m(\mu',c')$ for every $m \ge 0$.
+
+If instead $\varpi^2 \nmid P_{\mu,c}(a)$, then $v(P_{\mu,c}(a)) = 1$. Since $2a - \mu \in \fm$, the first two terms on the right-hand side of~\eqref{eq:shift-poly} lie in $\varpi^2 R$ for every $y \in R$, so $v(P_{\mu,c}(a + \varpi y)) = 1$ for all $y \in R$; hence $\rho_{m+2}(\mu,c) = 0$ for all $m \ge 0$. It remains to verify that $\Delta \notin \varpi^2 \sqmod{4R}$. Suppose for contradiction that $\Delta = \varpi^2(s^2 + 4w)$ for some $s,w \in R$. Writing $2a - \mu = \varpi u$ with $u \in R$, identity~\eqref{eq:complete-sq} gives
+\[
+\varpi^2(u^2 - s^2 - 4w) = 4 P_{\mu,c}(a).
+\]
+Let $e = v(2) \ge 0$. Then $v(4 P_{\mu,c}(a)) = 2e + 1$. If $e = 0$, then $v(4 P_{\mu,c}(a)) = 1 < 2$, contradicting $\varpi^2 \mid 4 P_{\mu,c}(a)$. If $e \ge 1$, canceling $\varpi^2$ gives $v(u^2 - s^2 - 4w) = 2e - 1 < 2e$, so $v(u^2 - s^2) = 2e - 1$ (since $v(4w) \ge 2e$). Writing $u + s = (u - s) + 2s$, we reach the same parity contradiction as in Proposition~\ref{prop:conic}: if $v(u - s) < e$ then $v(u^2 - s^2) = 2v(u - s)$ is even, while if $v(u - s) \ge e$ then $v(u^2 - s^2) \ge 2e$. Hence $\Delta \notin \varpi^2 \sqmod{4R}$.
+\end{proof}
+
+\begin{theorem}[Pointwise quadratic bridge]\label{thm:bridge}
+For every complete discrete valuation ring $R$ of characteristic $0$ with finite residue field of size $q$ and uniformizer $\varpi$, every $\mu,c \in R$ (including singular pairs with $\Delta = \mu^2 - 4c = 0$), and every integer $m \ge 0$,
+\[
+C_m(\mu,c) = W_m(\mu,c) = \sum_{r=0}^{\lfloor m/2 \rfloor} q^r \, \ind_{\varpi^{2r}\mid\Delta,\; \Delta/\varpi^{2r} \in \sqmod{4R}} \, \left(\frac{\Delta}{\varpi^{2r}} \,\middle|\, \varpi\right)_{\rH}^{m - 2r}.
+\]
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $m \ge 0$ simultaneously over all $(\mu,c) \in R^2$.
+
+\emph{Base cases $m = 0$ and $m = 1$.} For $m = 0$, we have $C_0(\mu,c) = 1$, and the single $r = 0$ term of $W_0(\mu,c)$ equals $q^0 \cdot 1 \cdot (\Delta \mid \varpi)_{\rH}^0 = 1$ (since $\Delta = \mu^2 - 4c \in \sqmod{4R}$ and $0^0 = 1$). For $m = 1$, Lemma~\ref{lem:ideal-rec} gives $C_1(\mu,c) = \rho_1(\mu,c) - 1$, while $W_1(\mu,c) = (\Delta \mid \varpi)_{\rH}$. If $\Delta \in R^\times$, Lemma~\ref{lem:roots}(a) gives $\rho_1(\mu,c) - 1 = (\Delta \mid \varpi)_{\rH}$; if $\Delta \in \fm$, Lemma~\ref{lem:roots}(b) gives $\rho_1(\mu,c) - 1 = 0 = (\Delta \mid \varpi)_{\rH}$.
+
+\emph{Inductive step $m \mapsto m + 2$ ($m \ge 0$).} Assume the identity holds for all indices $< m + 2$ and all $(\mu',c') \in R^2$.
+\begin{itemize}
+\item \emph{Case 1: $\Delta \in R^\times$.} No $r \ge 1$ satisfies $\varpi^{2r} \mid \Delta$, so $W_k(\mu,c) = \varepsilon^k$ for every $k \ge 0$, where $\varepsilon := (\Delta \mid \varpi)_{\rH} \in \{-1, +1\}$. By Lemma~\ref{lem:ideal-rec}, Lemma~\ref{lem:roots}(a), and the inductive hypothesis at $m + 1$,
+\[
+C_{m+2}(\mu,c) = \rho_{m+2}(\mu,c) - C_{m+1}(\mu,c) = (1 + \varepsilon) - \varepsilon^{m+1} = \varepsilon^{m+2} = W_{m+2}(\mu,c),
+\]
+since both $\varepsilon = +1$ and $\varepsilon = -1$ satisfy $1 + \varepsilon - \varepsilon^{m+1} = \varepsilon^{m+2}$.
+
+\item \emph{Case 2: $\Delta \in \fm$ and $\Delta \notin \varpi^2 \sqmod{4R}$.} Because $\Delta \in \fm$ and $m + 2 > 0$, the $r = 0$ term of $W_{m+2}(\mu,c)$ vanishes. Moreover, if $\varpi^{2r} \mid \Delta$ and $\Delta/\varpi^{2r} = s^2 + 4w$ for some $r \ge 1$, then $\Delta = \varpi^2\bigl((\varpi^{r-1}s)^2 + 4\varpi^{2r-2}w\bigr) \in \varpi^2\sqmod{4R}$, a contradiction; thus every $r \ge 1$ term vanishes as well, so $W_{m+2}(\mu,c) = 0$. On the other hand, $C_1(\mu,c) = 0$, and Lemma~\ref{lem:roots}(b) gives $\rho_k(\mu,c) = 0$ for all $k \ge 2$. By Lemma~\ref{lem:ideal-rec}, $C_k(\mu,c) = -C_{k-1}(\mu,c)$ for every $k \ge 2$, forcing $C_k(\mu,c) = 0$ for all $k \ge 1$, and in particular $C_{m+2}(\mu,c) = 0 = W_{m+2}(\mu,c)$.
+
+\item \emph{Case 3: $\Delta \in \fm$ and $\Delta \in \varpi^2 \sqmod{4R}$.} By Lemma~\ref{lem:roots}(b), there exist $\mu',c' \in R$ with $\Delta' := \mu'^2 - 4c' = \Delta/\varpi^2$ and $\rho_{k+2}(\mu,c) = q\,\rho_k(\mu',c')$ for all $k \ge 0$. In $W_{m+2}(\mu,c)$, the $r = 0$ term vanishes because $\Delta \in \fm$ and $m + 2 > 0$; shifting the remaining summation index by $r = 1 + r'$ yields
+\[
+W_{m+2}(\mu,c) = q \sum_{r'=0}^{\lfloor m/2 \rfloor} q^{r'} \, \ind_{\varpi^{2r'}\mid\Delta',\; \Delta'/\varpi^{2r'} \in \sqmod{4R}} \, \left(\frac{\Delta'}{\varpi^{2r'}} \,\middle|\, \varpi\right)_{\rH}^{m - 2r'} = q\,W_m(\mu',c').
+\]
+We claim that $C_{k+2}(\mu,c) = q\,C_k(\mu',c')$ for every $k \ge 0$. Indeed, for $k = 0$, since $C_1(\mu,c) = 0$ and $\rho_0(\mu',c') = 1 = C_0(\mu',c')$, Lemma~\ref{lem:ideal-rec} gives
+\[
+C_2(\mu,c) = \rho_2(\mu,c) - C_1(\mu,c) = q\,\rho_0(\mu',c') = q\,C_0(\mu',c').
+\]
+Inductively, for $k \ge 1$, Lemma~\ref{lem:ideal-rec} on both $(\mu,c)$ and $(\mu',c')$ gives
+\[
+C_{k+2}(\mu,c) = \rho_{k+2}(\mu,c) - C_{k+1}(\mu,c) = q\,\rho_k(\mu',c') - q\,C_{k-1}(\mu',c') = q\,C_k(\mu',c').
+\]
+Combining $C_{m+2}(\mu,c) = q\,C_m(\mu',c')$ with the inductive hypothesis $C_m(\mu',c') = W_m(\mu',c')$ yields $C_{m+2}(\mu,c) = q\,W_m(\mu',c') = W_{m+2}(\mu,c)$.
+\end{itemize}
+This completes the induction.
+\end{proof}
+
+\begin{remark}\label{rem:singular}
+No nonsingularity hypothesis $\Delta \neq 0$ enters Theorem~\ref{thm:bridge}. When $\Delta = 0$, Case~3 iterates indefinitely with $\Delta' = 0$, giving $C_{2k}(\mu,c) = q^k$ and $C_{2k+1}(\mu,c) = 0$, matching the single surviving $r = k$ term of $W_{2k}(\mu,c)$ (where $m - 2r = 0$ and $0^0 = 1$).
+\end{remark}
+
+\section{Local Averaging, CRT Factorization, and Ungrouped Euler Product}\label{sec:euler}
+
+\subsection{The rank-2 averaged local Euler factor}
+
+For a finite-residue complete discrete valuation ring $R$ as in Section~\ref{sec:bridge} and any nonzero $c \in R$, observe that $I_m(\mu,c)$ and $C_m(\mu,c)$ depend only on $\mu \bmod \varpi^m R$: by Lemma~\ref{lem:ideal-rec} and induction on $m$, $I_m(\mu,c)$ (and hence $C_m(\mu,c)$) is determined by the root counts $\rho_1(\mu,c),\dots,\rho_m(\mu,c)$, and each $\rho_j(\mu,c)$ ($1 \le j \le m$) depends only on $P_{\mu,c}(X) \bmod \varpi^j$ and therefore only on $\mu \bmod \varpi^m R$ (equivalently, every ideal $J \trianglelefteq A_{\mu,c}$ of index $q^m$ contains $\varpi^m A_{\mu,c}$, so such ideals correspond bijectively to index-$q^m$ ideals of the quotient ring $A_{\mu,c}/\varpi^m A_{\mu,c} \cong (R/\varpi^m R)[X]/(X^2 - \mu X + c)$). We may therefore define the averaged reduced ideal-zeta coefficient
+\[
+\bar{C}_m(c) := \frac{1}{q^m} \sum_{\mu \in R/\varpi^m R} C_m(\mu,c) \qquad (m \ge 0).
+\]
+
+\begin{proposition}[Rank-2 averaged local Euler factor]\label{prop:local-avg}
+Let $c \in R \setminus \{0\}$ have valuation $e_c := v(c) \ge 0$. As a formal power series in $\CC[[X]]$,
+\begin{equation}\label{eq:local-avg-fps}
+\sum_{m=0}^\infty \bar{C}_m(c)\, X^m = \frac{1 - q^{-1} X}{1 - X^2} \sum_{j=0}^{e_c} X^j.
+\end{equation}
+In particular, for every $z \in \CC$ with $\RePart(z) > 0$, the series $\sum_{m=0}^\infty \bar{C}_m(c) q^{-mz}$ converges absolutely to
+\[
+\frac{1 - q^{-(z+1)}}{1 - q^{-2z}} \cdot \frac{1 - q^{-(e_c+1)z}}{1 - q^{-z}},
+\]
+and when $e_c = 0$ we have $\bar{C}_1(c) = -q^{-1}$.
+\end{proposition}
+
+\begin{proof}
+For each $m \ge 1$, set $R_m := q^{-m} \sum_{\mu \in R/\varpi^m R} \rho_m(\mu,c)$. Because $C_{m-1}(\mu,c)$ depends only on $\mu \bmod \varpi^{m-1} R$, averaging Lemma~\ref{lem:ideal-rec} over $\mu \in R/\varpi^m R$ yields $\bar{C}_m(c) + \bar{C}_{m-1}(c) = R_m$ for all $m \ge 1$. Since $\bar{C}_0(c) = 1$, this is the power-series identity
+\begin{equation}\label{eq:avg-fps-rec}
+(1 + X) \sum_{m=0}^\infty \bar{C}_m(c)\, X^m = 1 + \sum_{m=1}^\infty R_m X^m.
+\end{equation}
+We compute $R_m$ directly by swapping the order of summation:
+\[
+q^m R_m = \#\bigl\{(\mu,x) \in (R/\varpi^m R)^2 : \mu x \equiv x^2 + c \pmod{\varpi^m}\bigr\}.
+\]
+For a fixed $x \in R/\varpi^m R$, choose any lift $\tilde{x} \in R$ of $x$ and set $j := \min(v(\tilde{x}), m) \in \{0,1,\dots,m\}$ (independent of the choice of lift). The linear congruence $\mu x \equiv x^2 + c \pmod{\varpi^m}$ admits a solution $\mu \in R/\varpi^m R$ if and only if $\varpi^j \mid (\tilde{x}^2 + c)$, in which case it has exactly $q^j$ solutions. Because $v(\tilde{x}^2) \ge 2j \ge j$, we have $\varpi^j \mid (\tilde{x}^2 + c) \iff \varpi^j \mid c \iff j \le e_c$.
+\begin{itemize}
+\item For each $0 \le j \le \min(e_c, m - 1)$, there are $(q - 1)q^{m - 1 - j}$ classes $x \in R/\varpi^m R$ with $v(\tilde{x}) = j$, each contributing $q^j$ values of $\mu$, for a combined contribution of $(q - 1)q^{m-1}$.
+\item For $j = m$, there is a single class $x \equiv 0 \pmod{\varpi^m}$, which is admissible if and only if $m \le e_c$, contributing $q^m$ when $m \le e_c$ and $0$ when $m > e_c$.
+\end{itemize}
+Dividing by $q^m$, we obtain
+\[
+R_m = \begin{cases}
+1 + m(1 - q^{-1}) & \text{if } 1 \le m \le e_c, \\
+(e_c + 1)(1 - q^{-1}) & \text{if } m > e_c.
+\end{cases}
+\]
+Multiplying the right-hand side of~\eqref{eq:avg-fps-rec} by $(1 - X)$ gives the polynomial
+\[
+(1 - X)\Bigl(1 + \sum_{m=1}^\infty R_m X^m\Bigr) = 1 + (1 - q^{-1})\sum_{m=1}^{e_c} X^m - q^{-1} X^{e_c+1} = (1 - q^{-1} X)\sum_{j=0}^{e_c} X^j.
+\]
+Combining this with~\eqref{eq:avg-fps-rec} yields $(1 - X^2)\sum_{m=0}^\infty \bar{C}_m(c) X^m = (1 - q^{-1} X)\sum_{j=0}^{e_c} X^j$, proving~\eqref{eq:local-avg-fps}. When $e_c = 0$, comparing coefficients of $X$ gives $\bar{C}_1(c) = -q^{-1}$. For $\RePart(z) > 0$, setting $x := q^{-z}$ satisfies $|x| < 1$, so the rational power series~\eqref{eq:local-avg-fps} converges absolutely at $X = x$ to $\frac{1 - q^{-1}x}{1 - x^2} \cdot \frac{1 - x^{e_c+1}}{1 - x}$.
+\end{proof}
+
+\subsection{CRT factorization and local diagonal grouping}
+
+Return now to an arbitrary number field $K$, a nonzero element $c \in \OO_K$, and a uniformizer family $\pi = (\pi_v)_v$. At each finite place $v$, write $e_v(4) := v(4) = 2v(2)$, and for integers $r,\nu \ge 0$ define the local Kloosterman sum
+\[
+S_v(r,\nu; c) := \sum_{\mu \in \OO_{K_v}/\pi_v^{e_v(4) + \nu + 2r}\OO_{K_v}} \ind_{\pi_v^{2r}\mid\Delta,\; \Delta/\pi_v^{2r} \in \sqmod{4\OO_{K_v}}} \left(\frac{\Delta}{\pi_v^{2r}} \,\middle|\, \pi_v\right)_{\rH}^\nu,
+\]
+where $\Delta = \mu^2 - 4c$ (with the same zero-indicator convention as in~\eqref{eq:Wm-def}, and well-defined modulo $\pi_v^{e_v(4) + \nu + 2r}$ by the exact local argument of Theorem~\ref{thm:main}(1)). For $z \in \CC$, define the normalized local pair weight
+\begin{equation}\label{eq:local-weight}
+w_v(r,\nu; c, z) := \frac{q_v^{-e_v(4)}\, S_v(r,\nu; c)}{q_v^{\nu(z+1) + r(2z+1)}}.
+\end{equation}
+
+\begin{proposition}[CRT factorization and local grouping]\label{prop:crt-grouping}
+Fix a nonzero $c \in \OO_K$ and $z \in \CC$.
+\begin{enumerate}
+\item[(a)] For all nonzero ideals $\fa,\fd \trianglelefteq \OO_K$,
+\[
+K_{\fa,\fd}(c) = \prod_{v} S_v\bigl(v(\fd), v(\fa); c\bigr), \qquad \frac{K_{\fa,\fd}(c)}{\Nm\fa^{z+1}\,\Nm\fd^{2z+1}} = 4^{[K:\QQ]} \prod_{v} w_v\bigl(v(\fd), v(\fa); c, z\bigr),
+\]
+where both products are finite (for every $v \nmid 4\fa\fd^2$, $S_v(0,0;c) = 1$, and for every $v \nmid \fa\fd$, $w_v(0,0;c,z) = 1$).
+\item[(b)] For every finite place $v$ and every integer $m \ge 0$,
+\[
+\sum_{\substack{r,\nu \ge 0 \\ \nu + 2r = m}} w_v(r,\nu; c, z) = \bar{C}_{v,m}(c)\, q_v^{-mz},
+\]
+where $\bar{C}_{v,m}(c)$ denotes the averaged reduced ideal-zeta coefficient of Proposition~\ref{prop:local-avg} in $\OO_{K_v}$.
+\item[(c)] If $\RePart(z) > 1/2$, then at every finite place $v$ the ungrouped double series $\sum_{r,\nu \ge 0} w_v(r,\nu; c, z)$ converges absolutely and equals
+\[
+\sum_{r,\nu \ge 0} w_v(r,\nu; c, z) = \frac{1 - q_v^{-(z+1)}}{1 - q_v^{-2z}} \cdot \frac{1 - q_v^{-(v(c)+1)z}}{1 - q_v^{-z}}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By the Chinese Remainder Theorem and the isomorphism $\OO_K/\fp_v^k \cong \OO_{K_v}/\pi_v^k \OO_{K_v}$,
+\[
+\OO_K / 4\fa\fd^2 \cong \prod_{v \mid 4\fa\fd^2} \OO_{K_v} / \pi_v^{e_v(4) + v(\fa) + 2v(\fd)} \OO_{K_v}.
+\]
+Under this bijection, the global overorder congruence $\mathrm{Ov}_\pi(\fd, \mu^2 - 4c)$ is equivalent to the conjunction over all $v \mid 4\fa\fd^2$ of the local conditions $\pi_v^{2v(\fd)} \mid \Delta$ and $\Delta/\pi_v^{2v(\fd)} \in \sqmod{4\OO_{K_v}}$ (which hold automatically for $v \nmid 4\fd$ since $v(\fd) = 0$ and $4\OO_{K_v} = \OO_{K_v}$), and the modified Hilbert symbol $(\Delta, \fd \mid \fa)_\pi$ is the product of the corresponding local powers. Summing over the product ring factors $K_{\fa,\fd}(c)$ as $\prod_{v \mid 4\fa\fd^2} S_v(v(\fd),v(\fa);c)$. When $r = \nu = 0$, every residue class modulo $\pi_v^{e_v(4)}$ satisfies $\Delta \in \sqmod{4\OO_{K_v}}$ and $(\cdot)^0 = 1$, so $S_v(0,0;c) = q_v^{e_v(4)}$ and $w_v(0,0;c,z) = 1$. Finally,
+\[
+\prod_{v \mid 2} q_v^{e_v(4)} = \Nm(4\OO_K) = 4^{[K:\QQ]},
+\]
+and $\Nm\fa^{z+1}\Nm\fd^{2z+1} = \prod_v q_v^{v(\fa)(z+1) + v(\fd)(2z+1)}$, establishing~(a).
+
+(b) Fix $v$ and $m \ge 0$. For every pair $(r,\nu)$ with $\nu + 2r = m$, we have
+\[
+\nu(z+1) + r(2z+1) = (\nu + 2r)(z+1) - r = m(z+1) - r,
+\]
+and $e_v(4) + \nu + 2r = e_v(4) + m$ is independent of $r$. Summing~\eqref{eq:local-weight} over $0 \le r \le \lfloor m/2 \rfloor$ with $\nu = m - 2r$ and interchanging the two finite sums therefore yields
+\[
+\sum_{\substack{r,\nu \ge 0 \\ \nu + 2r = m}} w_v(r,\nu; c, z) = \frac{q_v^{-e_v(4)}}{q_v^{m(z+1)}} \sum_{\mu \in \OO_{K_v}/\pi_v^{e_v(4)+m}\OO_{K_v}} W_{v,m}(\mu,c).
+\]
+By Theorem~\ref{thm:bridge}, $W_{v,m}(\mu,c) = C_{v,m}(\mu,c)$, which depends only on $\mu \bmod \pi_v^m \OO_{K_v}$. Since each class in $\OO_{K_v}/\pi_v^m\OO_{K_v}$ lifts to $q_v^{e_v(4)}$ classes in $\OO_{K_v}/\pi_v^{e_v(4)+m}\OO_{K_v}$, the sum over $\mu$ equals $q_v^{e_v(4)} \cdot q_v^m \bar{C}_{v,m}(c)$, and dividing by $q_v^{e_v(4) + m(z+1)}$ leaves $\bar{C}_{v,m}(c) q_v^{-mz}$.
+
+(c) Write $\sigma := \RePart(z) > 1/2$. Because every summand of $S_v(r,\nu;c)$ lies in $\{-1,0,1\}$, the trivial bound $|S_v(r,\nu;c)| \le q_v^{e_v(4) + \nu + 2r}$ yields
+\begin{equation}\label{eq:crude-bound}
+\bigl|w_v(r,\nu; c, z)\bigr| \le \frac{q_v^{\nu + 2r}}{q_v^{\nu(\sigma + 1) + r(2\sigma + 1)}} = q_v^{-\nu\sigma}\, q_v^{-r(2\sigma - 1)}.
+\end{equation}
+Because $\sigma > 1/2$, both $\sigma > 0$ and $2\sigma - 1 > 0$, so $\sum_{r,\nu \ge 0} |w_v(r,\nu;c,z)| < \infty$. Absolute summability justifies grouping by the diagonal $m = \nu + 2r$, and combining part~(b) with Proposition~\ref{prop:local-avg} gives~(c).
+\end{proof}
+
+\subsection{Good-place Euler tail and ungrouped global convergence}
+
+For $\RePart(z) > 1/2$ and each finite place $v$, define the ungrouped local Euler tail
+\[
+\mathrm{tail}_v(c,z) := \sum_{(r,\nu) \neq (0,0)} \bigl|w_v(r,\nu; c, z)\bigr|.
+\]
+To obtain absolute convergence of the \emph{ungrouped} global double Dirichlet series on $\RePart(z) > 1/2$ (and not merely after grouping by $\fa\fd^2$), it is necessary that $\sum_v \mathrm{tail}_v(c,z) < \infty$. Notice that the trivial bound~\eqref{eq:crude-bound} alone fails at $(r,\nu) = (0,1)$ (where it gives $q_v^{-\sigma}$, not summable on $1/2 < \sigma \le 1$) and at $r \ge 1$ (where it gives $q_v^{-(2\sigma - 1)}$, not summable on $1/2 < \sigma \le 1$). Both obstructions vanish at good places $v \nmid 2c$.
+
+\begin{lemma}[Good-place local tail bound]\label{lem:good-tail}
+Let $c \in \OO_K \setminus \{0\}$, let $z \in \CC$ with $\sigma := \RePart(z) > 1/2$, and set $A := (1 - 2^{-\sigma})^{-1}$. At every finite place $v \nmid 2c$,
+\begin{equation}\label{eq:good-tail}
+\mathrm{tail}_v(c,z) \le q_v^{-(1+\sigma)} + (A + 2A^2)\, q_v^{-2\sigma}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $v \nmid 2c$, we have $e_v(4) = 0$ and $v(c) = 0$, so $4c \in \OO_{K_v}^\times$. Put $x := q_v^{-\sigma} \le 2^{-\sigma} < 1$, whence $(1 - x^2)^{-1} \le (1 - x)^{-1} \le A$. We bound the three regions of $(r,\nu) \neq (0,0)$ separately:
+\begin{enumerate}
+\item \emph{The term $(r,\nu) = (0,1)$.} Since $(0,1)$ is the unique pair with $\nu + 2r = 1$, Proposition~\ref{prop:crt-grouping}(b) and Proposition~\ref{prop:local-avg} (with $e_c = v(c) = 0$) yield
+\[
+w_v(0,1; c, z) = \bar{C}_{v,1}(c)\, q_v^{-z} = -q_v^{-(1+z)}, \qquad \bigl|w_v(0,1; c, z)\bigr| = q_v^{-(1+\sigma)}.
+\]
+\item \emph{Terms with $r = 0$ and $\nu \ge 2$.} By~\eqref{eq:crude-bound}, $|w_v(0,\nu; c, z)| \le x^\nu$, so
+\[
+\sum_{\nu=2}^\infty \bigl|w_v(0,\nu; c, z)\bigr| \le \sum_{\nu=2}^\infty x^\nu = \frac{x^2}{1 - x} \le A x^2.
+\]
+\item \emph{Terms with $r \ge 1$ and $\nu \ge 0$.} A residue class $\mu \in \OO_{K_v}/\pi_v^{\nu + 2r}\OO_{K_v}$ contributes a nonzero term to $S_v(r,\nu;c)$ only if $\mu^2 \equiv 4c \pmod{\pi_v^{2r}}$. Because $r \ge 1$ and $4c \in \OO_{K_v}^\times$, any solution $\mu_0$ satisfies $\mu_0 \in \OO_{K_v}^\times$ and $2\mu_0 \in \OO_{K_v}^\times$ (as $2 \in \OO_{K_v}^\times$). For any second solution $\mu$, we have $(\mu - \mu_0)(\mu + \mu_0) \equiv 0 \pmod{\pi_v^{2r}}$, and $\mu - \mu_0$ and $\mu + \mu_0$ cannot both lie in $\fm_v$ because their difference $(\mu + \mu_0) - (\mu - \mu_0) = 2\mu_0$ is a unit; hence $\mu \equiv \pm \mu_0 \pmod{\pi_v^{2r}}$. Thus there are at most $2$ solutions modulo $\pi_v^{2r}$, each lifting to $q_v^\nu$ residue classes modulo $\pi_v^{\nu + 2r}$. Since each summand has magnitude at most $1$, we obtain $|S_v(r,\nu;c)| \le 2 q_v^\nu$, and therefore
+\[
+\bigl|w_v(r,\nu; c, z)\bigr| \le \frac{2 q_v^\nu}{q_v^{\nu(\sigma + 1) + r(2\sigma + 1)}} = 2 q_v^{-r} x^{2r} x^\nu \le 2 (x^2)^r x^\nu.
+\]
+Summing over $r \ge 1$ and $\nu \ge 0$ gives
+\[
+\sum_{r=1}^\infty \sum_{\nu=0}^\infty \bigl|w_v(r,\nu; c, z)\bigr| \le 2 \frac{x^2}{1 - x^2} \cdot \frac{1}{1 - x} \le 2A^2 x^2.
+\]
+\end{enumerate}
+Adding the three estimates gives~\eqref{eq:good-tail}.
+\end{proof}
+
+\begin{proposition}[Unconditional evaluation on $\RePart(z) > 1/2$]\label{prop:global-eval}
+For every nonzero $c \in \OO_K$, every unit $u \in \OO_K^\times$, and every $z \in \CC$ with $\RePart(z) > 1/2$, the ungrouped double Dirichlet series over nonzero ideals $(\fa,\fd)$ converges unconditionally to $\Phi_K(c,z)$:
+\[
+\sum_{\substack{\fa,\fd \trianglelefteq \OO_K \\ \fa,\fd \neq (0)}} \frac{K_{\fa,\fd}(uc)}{\Nm\fa^{z+1}\,\Nm\fd^{2z+1}} = \Phi_K(c,z) = 4^{[K:\QQ]} \frac{\zeta_K(2z)}{\zeta_K(z+1)} \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)z}}{1 - \Nm\fp_v^{-z}}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix a nonzero $c \in \OO_K$, a unit $u \in \OO_K^\times$, and $z \in \CC$ with $\sigma := \RePart(z) > 1/2$. Because $v(uc) = v(c)$ for every finite place $v$, the closed form $\Phi_K(uc,z)$ equals $\Phi_K(c,z)$, and it suffices to prove the unconditional double-sum evaluation for $c' := uc$.
+
+For every finite place $v$, encode pairs $(r,\nu) \in \NN^2$ by a bijection $\gamma : \NN \xrightarrow{\sim} \NN^2$ with $\gamma(0) = (0,0)$, and set $f_v(n) := w_v(\gamma(n); c', z)$. Then $f_v(0) = 1$, and by Proposition~\ref{prop:crt-grouping}(c) each local series $\sum_{n=0}^\infty f_v(n)$ converges absolutely to
+\[
+L_v := \frac{1 - q_v^{-(z+1)}}{1 - q_v^{-2z}} \cdot \frac{1 - q_v^{-(v(c)+1)z}}{1 - q_v^{-z}}.
+\]
+At the finitely many bad places $v \mid 2c$, $\mathrm{tail}_v(c',z) < \infty$ by Proposition~\ref{prop:crt-grouping}(c). At every good place $v \nmid 2c$, Lemma~\ref{lem:good-tail} bounds $\mathrm{tail}_v(c',z)$ by $q_v^{-(1+\sigma)} + (A + 2A^2)q_v^{-2\sigma}$. Since $\sigma > 1/2$ implies both $1 + \sigma > 1$ and $2\sigma > 1$, the prime-ideal Dirichlet sums $\sum_v q_v^{-(1+\sigma)}$ and $\sum_v q_v^{-2\sigma}$ converge, whence
+\[
+\sum_v \sum_{n=1}^\infty |f_v(n)| = \sum_v \mathrm{tail}_v(c',z) < \infty.
+\]
+Let $E$ be the set of finitely supported functions $e : \{\text{finite places of } K\} \to \NN$, which corresponds bijectively via unique prime factorization and $\gamma$ to pairs of nonzero ideals $(\fa,\fd)$. For any finite set $T \subset E$, letting $S := \bigcup_{e \in T} \operatorname{supp}(e)$, the product of local absolute sums yields
+\[
+\sum_{e \in T} \prod_v |f_v(e(v))| \le \prod_{v \in S} \Bigl(1 + \sum_{n=1}^\infty |f_v(n)|\Bigr) \le \exp\Bigl(\sum_v \mathrm{tail}_v(c',z)\Bigr) < \infty,
+\]
+so the family $F(e) := \prod_v f_v(e(v))$ is unconditionally (absolutely) summable over $E$. Taking the limit over the directed family of finite sets $S$ of places by dominated convergence gives
+\[
+\sum_{e \in E} \prod_v f_v(e(v)) = \lim_S \prod_{v \in S} \sum_{n=0}^\infty f_v(n) = \prod_v L_v.
+\]
+Since $\RePart(2z) > 1$ and $\RePart(z + 1) > 3/2 > 1$, the Euler products of $\zeta_K(2z)$ and $\zeta_K(z+1)$ converge absolutely and $\zeta_K(z+1) \neq 0$, yielding
+\[
+\prod_v L_v = \frac{\zeta_K(2z)}{\zeta_K(z+1)} \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)z}}{1 - \Nm\fp_v^{-z}}.
+\]
+Multiplying by $4^{[K:\QQ]}$ and applying Proposition~\ref{prop:crt-grouping}(a) proves that the ungrouped double Dirichlet series over $(\fa,\fd)$ converges unconditionally to $\Phi_K(c,z)$, independently of the unit $u \in \OO_K^\times$.
+\end{proof}
+
+\begin{remark}[Why the unit parameter disappears]\label{rem:unit-disappears}
+Theorem~\ref{thm:bridge} and Proposition~\ref{prop:local-avg} answer the conceptual question raised in~\cite[\S 2.6.4]{EmoryEspinosaKunduWong2024}: after diagonal grouping, the local Kloosterman series at $v$ equals the averaged monogenic quadratic ideal-zeta series for polynomials $X^2 - \mu X + c$, whose root counts over $(\mu,x) \in (\OO_{K_v}/\pi_v^m\OO_{K_v})^2$ depend on $c$ solely through the valuation $v(c)$. Multiplying $c$ by a global unit $u \in \OO_K^\times$ leaves every local valuation $v(uc) = v(c)$ untouched, so every local factor---and hence the global Dirichlet series---is invariant under $c \mapsto uc$.
+\end{remark}
+
+\section{Meromorphic Continuation and Exact Residue at \texorpdfstring{$z = 1/2$}{z = 1/2}}\label{sec:continuation}
+
+We now construct the whole-plane meromorphic continuation $\DD_K(\cdot,c)$ and establish Theorem~\ref{thm:main}(3)--(4), completing the proof of Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(2)--(4)]
+By Hecke's analytic continuation of the Dedekind zeta function, there exists an entire function $g : \CC \to \CC$ such that $g(s) = (s - 1)\zeta_K(s)$ for all $s \in \CC$ with $\RePart(s) > 1$ and
+\[
+g(1) = \lim_{s \to 1^+} (s - 1)\zeta_K(s) = \kappa_K > 0.
+\]
+Fix a nonzero $c \in \OO_K$ and define the finite Euler polynomial
+\[
+P_c(z) := \prod_{v \mid (c)} \sum_{j=0}^{v(c)} \Nm\fp_v^{-jz} \qquad (z \in \CC).
+\]
+Because the product and each sum are finite, $P_c$ is an entire function. For every $z \in \CC$ with $\RePart(z) > 0$, each prime factor satisfies $|\Nm\fp_v^{-z}| = \Nm\fp_v^{-\RePart(z)} < 1$, so both $1 - \Nm\fp_v^{-z} \neq 0$ and $1 - \Nm\fp_v^{-(v(c)+1)z} \neq 0$ (since $|\Nm\fp_v^{-(v(c)+1)z}| < 1$). The geometric-series identity therefore yields
+\[
+P_c(z) = \prod_{v \mid (c)} \frac{1 - \Nm\fp_v^{-(v(c)+1)z}}{1 - \Nm\fp_v^{-z}} \neq 0 \qquad (\RePart(z) > 0).
+\]
+
+Define the pole-removed function $H_c$ and the continuation $\DD_K(\cdot,c)$ on $\CC$ by
+\[
+H_c(z) := \frac{4^{[K:\QQ]}\, g(2z)\, z\, P_c(z)}{2\, g(z + 1)}, \qquad \DD_K(z,c) := \frac{H_c(z)}{z - 1/2}.
+\]
+We verify each claim of Theorem~\ref{thm:main}:
+\begin{enumerate}
+\item \emph{Whole-plane meromorphicity.} Both numerator $4^{[K:\QQ]} g(2z)\, z\, P_c(z)$ and denominator $2 g(z+1)$ are entire functions on $\CC$, and $2 g(z+1)$ is not identically zero (for $\RePart(z) > 0$, $\RePart(z+1) > 1$ gives $g(z+1) = z\,\zeta_K(z+1) \neq 0$). Hence $H_c$ is meromorphic on all of $\CC$, and dividing by the nonconstant entire function $z - 1/2$ shows that $\DD_K(\cdot,c)$ is meromorphic on $\CC$.
+
+\item \emph{Agreement with $\Phi_K(c,z)$ on $\RePart(z) > 1/2$.} For $\RePart(z) > 1/2$, we have $\RePart(2z) > 1$ and $\RePart(z+1) > 3/2 > 1$, so $g(2z) = (2z - 1)\zeta_K(2z) = 2(z - 1/2)\zeta_K(2z)$ and $g(z+1) = z\,\zeta_K(z+1)$ with $z \neq 0$ and $\zeta_K(z+1) \neq 0$. Substituting into $\DD_K(z,c)$ cancels $2(z - 1/2)$ and $z$, yielding
+\[
+\DD_K(z,c) = 4^{[K:\QQ]} \frac{\zeta_K(2z)}{\zeta_K(z+1)} P_c(z) = \Phi_K(c,z).
+\]
+
+\item \emph{Analyticity on $\{\RePart(z) > 0\} \setminus \{1/2\}$.} For every $z \in \CC$ with $\RePart(z) > 0$, we have $\RePart(z+1) > 1$, so $z \neq 0$ and $\zeta_K(z+1) \neq 0$ (by absolute convergence of the nonvanishing Euler product of $\zeta_K$ on $\RePart(s) > 1$), hence $2 g(z+1) = 2z\,\zeta_K(z+1) \neq 0$. Therefore $H_c$ is analytic on the entire half-plane $\{\RePart(z) > 0\}$, and $\DD_K(\cdot,c) = H_c(z)/(z - 1/2)$ is analytic on $\{\RePart(z) > 0\} \setminus \{1/2\}$.
+
+\item \emph{Simple pole and exact residue at $z = 1/2$.} Because $H_c$ is analytic at $z = 1/2$ and $g(3/2) = \frac{1}{2}\zeta_K(3/2) \neq 0$, evaluating $H_c$ at $z = 1/2$ yields
+\[
+H_c\Bigl(\frac{1}{2}\Bigr) = \frac{4^{[K:\QQ]}\, g(1)\cdot \frac{1}{2}\cdot P_c(1/2)}{2 \cdot \frac{1}{2}\zeta_K(3/2)} = \frac{4^{[K:\QQ]}\,\kappa_K}{2\,\zeta_K(3/2)} P_c\Bigl(\frac{1}{2}\Bigr) = R_K(c).
+\]
+Since $4^{[K:\QQ]} > 0$, $\kappa_K > 0$, $\zeta_K(3/2) \neq 0$, and $P_c(1/2) \neq 0$, we have $R_K(c) \neq 0$. Writing $\DD_K(z,c) = (z - 1/2)^{-1} H_c(z)$ near $z = 1/2$ with $H_c$ analytic and nonvanishing at $1/2$ shows immediately that $\DD_K(\cdot,c)$ has meromorphic order $-1$ at $z = 1/2$ and that
+\[
+\lim_{z \to 1/2} \Bigl(z - \frac{1}{2}\Bigr)\DD_K(z,c) = \lim_{z \to 1/2} H_c(z) = H_c\Bigl(\frac{1}{2}\Bigr) = R_K(c).
+\]
+\end{enumerate}
+Combining this with Proposition~\ref{prop:global-eval} completes the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Lean 4 Formalization and Verification}\label{sec:formalization}
+
+\begingroup
+\setlength{\emergencystretch}{1.2em}
+
+Theorem~\ref{thm:main}---including pointwise uniformizer and coset invariance, unconditional unordered convergence of the ungrouped double Dirichlet series across all unit multiples, whole-plane meromorphic continuation, analyticity on $\{\RePart(z) > 0\} \setminus \{1/2\}$, and the exact simple-pole residue at $z = 1/2$---is machine-checked in Lean~4 against Mathlib as part of the Truth Mines repository at pinned commit \lean{481ca27dad9df007583061386401f0faaa3b8637}, built under toolchain \lean{leanprover/lean4:v4.35.0} (Lean~4.35.0, commit \lean{eb6cafb7290e8bd5f2937522d8d804f58f02bafc}) and Mathlib revision \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}. The entry point is the public theorem
+\begin{quote}
+\raggedright
+{\small\texttt{TruthMines.\allowbreak Results.\allowbreak BeyondEndoscopyDyadicKloosterman.\allowbreak unconditional\_\allowbreak beyond\_\allowbreak endoscopy\_\allowbreak kloosterman\_\allowbreak dirichlet\_\allowbreak series}}
+\end{quote}
+in {\small\texttt{Solution.lean}}, whose type is the proposition
+\begin{quote}
+\raggedright
+{\small\texttt{TruthMines.\allowbreak Results.\allowbreak BeyondEndoscopyDyadicKloosterman.\allowbreak Claim.\allowbreak unconditional\_\allowbreak beyond\_\allowbreak endoscopy\_\allowbreak kloosterman\_\allowbreak dirichlet\_\allowbreak series}}
+\end{quote}
+defined in {\small\texttt{Statement.lean}}.
+
+\subsection{Module organization and transitive dependency closure}
+
+The dedicated package {\small\texttt{TruthMines/\allowbreak Results/\allowbreak BeyondEndoscopyDyadicKloosterman/}} comprises 24 Lean~4 modules totaling 3{,}693 lines, 160 compiled public theorem constants, and 36 private helper theorems/lemmas. Table~\ref{tab:modules} enumerates all 24 modules and their correspondence with Sections~\ref{sec:intro}--\ref{sec:continuation}.
+
+\begin{table}[t]
+\centering
+\caption{All 24 modules of {\small\texttt{TruthMines/Results/BeyondEndoscopyDyadicKloosterman/}} at commit \lean{481ca27dad9df007583061386401f0faaa3b8637}, with exact line counts, compiled public theorem counts, and private theorem/lemma counts.}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}lrrr>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+Module & Lines & Pub. & Priv. & Mathematical role \\
+\midrule
+{\small\texttt{Statement.lean}} & 209 & 0 & 0 & Definitions \& main claim (\S\ref{sec:intro}) \\
+{\small\texttt{DyadicConicHensel.lean}} & 82 & 2 & 0 & Hensel lifting $u^2+4\varpi t$ (Lem.~\ref{lem:hensel}) \\
+{\small\texttt{DyadicConicIntegral.lean}} & 237 & 3 & 4 & Projective conic criterion (Prop.~\ref{prop:conic}) \\
+{\small\texttt{DyadicPlaces.lean}} & 99 & 7 & 1 & Dyadic completion \& uniformizer API \\
+{\small\texttt{DyadicLocalValuation.lean}} & 99 & 6 & 0 & Local valuations of $\fa,\fd,4\fa\fd^2$ \\
+{\small\texttt{DyadicSquareShift.lean}} & 131 & 9 & 0 & Shift invariance of $\sqmod{4\OO_{K_v}}$ \\
+{\small\texttt{DyadicSummandInvariance.lean}} & 203 & 4 & 8 & Pointwise invariance (Thm.~\ref{thm:main}(1)) \\
+{\small\texttt{QuadraticIdealCount.lean}} & 176 & 8 & 5 & Ideal recurrence $I_{m+1}$ (Lem.~\ref{lem:ideal-rec}) \\
+{\small\texttt{QuadraticPowerQuotient.lean}} & 142 & 15 & 0 & Quotients $R/\varpi^m R$ \& lifts \\
+{\small\texttt{QuadraticSimpleRoots.lean}} & 188 & 8 & 5 & Unit-$\Delta$ root count (Lem.~\ref{lem:roots}(a)) \\
+{\small\texttt{QuadraticRepeatedRoots.lean}} & 205 & 5 & 2 & Repeated-root shift (Lem.~\ref{lem:roots}(b)) \\
+{\small\texttt{QuadraticReducedCoefficients.lean}} & 108 & 7 & 0 & Reduced coefficients $C_m(\mu,c)$ \\
+{\small\texttt{CompletionResiduePowers.lean}} & 114 & 6 & 0 & Global/completion residue isom. \\
+{\small\texttt{IdealZetaCompletionComparison.lean}} & 83 & 4 & 0 & Local DVR vs.\ completion counts \\
+{\small\texttt{PointwiseQuadraticBridge.lean}} & 185 & 11 & 4 & Exact $C_m = W_m$ (Thm.~\ref{thm:bridge}) \\
+{\small\texttt{GlobalKloostermanFactorization.lean}} & 138 & 6 & 1 & CRT factorization (Prop.~\ref{prop:crt-grouping}(a)) \\
+{\small\texttt{LocalKloostermanSum.lean}} & 178 & 6 & 1 & Local sums $S_v(r,\nu;c)$ \\
+{\small\texttt{LocalKloostermanGrouping.lean}} & 161 & 6 & 1 & Diagonal grouping (Prop.~\ref{prop:crt-grouping}(b)) \\
+{\small\texttt{LocalKloostermanEstimates.lean}} & 119 & 3 & 0 & Crude \& good-place bounds \\
+{\small\texttt{LocalPairEuler.lean}} & 204 & 11 & 2 & Local pair sum (Prop.~\ref{prop:crt-grouping}(c)) \\
+{\small\texttt{AbsoluteEulerTail.lean}} & 168 & 3 & 0 & Good-place tail (Lem.~\ref{lem:good-tail}) \\
+{\small\texttt{GlobalPairEuler.lean}} & 189 & 10 & 1 & Ungrouped double sum (Thm.~\ref{thm:main}(2)) \\
+{\small\texttt{KloostermanContinuation.lean}} & 232 & 19 & 0 & Continuation \& residue (\S\ref{sec:continuation}) \\
+{\small\texttt{Solution.lean}} & 43 & 1 & 1 & Top-level assembly of Thm.~\ref{thm:main} \\
+\midrule
+\textbf{Total (24 modules)} & \textbf{3{,}693} & \textbf{160} & \textbf{36} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the repository's proof architecture, the general complete-DVR formulations of Sections~\ref{sec:dyadic}--\ref{sec:bridge} and the self-contained formal power-series proof of Proposition~\ref{prop:local-avg} are presented for mathematical exposition; in Lean~4, {\small\texttt{PointwiseQuadraticBridge.lean}} proves the exact identity $C_m = W_m$ directly for completions $\OO_{K_v}$ of number fields, while the rank-$2$ analytic averaged local Euler factor is obtained by specializing the all-rank averaged monogenic ideal-zeta theorem from {\small\texttt{TruthMines/\allowbreak Results/\allowbreak HigherRankBeyondEndoscopy/}}. The ungrouped Euler expansion uses the finitely supported Euler-product theorem in {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Analysis/\allowbreak FinsuppEuler.lean}}, and the whole-plane continuation of $(s - 1)\zeta_K(s)$ comes from {\small\texttt{TruthMines/\allowbreak Core/\allowbreak NumberTheory/\allowbreak ExtendedRiemannHypothesis/\allowbreak Zeta/\allowbreak Continuation.lean}} via the Hecke $L$-function library in {\small\texttt{TruthMines/\allowbreak Core/\allowbreak NumberTheory/\allowbreak Arith/}} (note that despite the directory name {\small\texttt{ExtendedRiemannHypothesis}}, no unproven hypothesis such as ERH is assumed: {\small\texttt{Zeta/\allowbreak Continuation.lean}} proves only the unconditional analytic continuation of the trivial Hecke $L$-function). Across the entire repository, the transitive import closure of {\small\texttt{Solution.lean}} consists of 107 repository modules totaling 27{,}400 lines, 2{,}066 distinct compiled public theorem constants, and 125 private theorems/lemmas across six directories:
+\begin{itemize}
+\item {\small\texttt{TruthMines/\allowbreak Results/\allowbreak BeyondEndoscopyDyadicKloosterman}} (tree \lean{31c75260d14e0858b5eb407429a1a5ee07646393}): 24 modules, 3{,}693 lines, 160 public theorems, 36 private.
+\item {\small\texttt{TruthMines/\allowbreak Results/\allowbreak HigherRankBeyondEndoscopy}} (tree \lean{f86f7ca1eb81d987752450e7bee40db548ed7f10}): 10 modules, 4{,}967 lines, 88 public theorems, 14 private.
+\item {\small\texttt{TruthMines/\allowbreak Core/\allowbreak NumberTheory/\allowbreak Arith}} (tree \lean{a0841f74c450fd12828650ad5f815c6ecac02f85}): 60 modules, 16{,}783 lines, 1{,}691 public theorems, 58 private.
+\item {\small\texttt{TruthMines/\allowbreak Core/\allowbreak NumberTheory/\allowbreak ExtendedRiemannHypothesis}} (tree \lean{7e23261a8989f6be34800409f32c0c23318cedbd}): 6 modules ({\small\texttt{DedekindZeta.lean}}, {\small\texttt{HolomorphicIntegral.lean}}, and four {\small\texttt{Zeta/*.lean}} files), 459 lines, 23 public theorems, 3 private.
+\item {\small\texttt{TruthMines/\allowbreak Core/\allowbreak NumberTheory/\allowbreak Transcendence}} (tree \lean{9c60a1da2ef7219bc964bb26eb0f6ac7487718bd}): 4 modules, 1{,}266 lines, 100 public theorems, 14 private.
+\item {\small\texttt{TruthMines/\allowbreak Core/\allowbreak Analysis}} (tree \lean{bc1de19e6846021fdc52c23707d61ba255f72783}): 3 modules ({\small\texttt{FiniteProductSeries.lean}}, {\small\texttt{FinsuppEuler.lean}}, {\small\texttt{UltrametricCompactSupport.lean}}), 232 lines, 4 public theorems, 0 private.
+\end{itemize}
+
+\subsection{Compiled build, axiom audit, and trust boundary}
+
+A clean build of {\small\texttt{TruthMines.\allowbreak Results.\allowbreak BeyondEndoscopyDyadicKloosterman.\allowbreak Solution}} completed all 4{,}168 Lake jobs (including all 107 freshly compiled repository modules) with \textbf{0 errors} and \textbf{0 warnings}. Two compiled verification runs using the repository's {\small\texttt{tools/\allowbreak verify\_lean.py}} auditor with \lean{--compiled} and \lean{--require-compiled} passed on every target:
+\begin{itemize}
+\item \emph{Package audit (24 modules):} 24/24 modules passed in {\small\texttt{lake-compiled}} mode; 160 distinct public theorem constants verified (151 depending on {\small\texttt{[propext, Classical.choice, Quot.sound]}}, 4 on {\small\texttt{[propext, Quot.sound]}}, and 5 on {\small\texttt{[propext]}}), with 0 disallowed axioms, 0 missing axiom reports, 0 broad imports, 0 {\small\texttt{sorry}} occurrences, and 0 errors.
+\item \emph{Transitive closure audit (107 modules):} 107/107 modules passed in {\small\texttt{lake-compiled}} mode; 2{,}066 distinct public theorem constants verified (2{,}045 depending on {\small\texttt{[propext, Classical.choice, Quot.sound]}}, 13 on {\small\texttt{[propext, Quot.sound]}}, and 8 on {\small\texttt{[propext]}}), again with 0 disallowed axioms, 0 missing axiom reports, 0 broad imports, 0 {\small\texttt{sorry}} occurrences, and 0 errors.
+\item \emph{Standalone kernel axiom check:} Running {\small\texttt{\#check}} and {\small\texttt{\#print axioms}} directly on {\small\texttt{TruthMines.\allowbreak Results.\allowbreak BeyondEndoscopyDyadicKloosterman.\allowbreak unconditional\_\allowbreak beyond\_\allowbreak endoscopy\_\allowbreak kloosterman\_\allowbreak dirichlet\_\allowbreak series}} confirms that its type matches {\small\texttt{Claim.\allowbreak unconditional\_\allowbreak beyond\_\allowbreak endoscopy\_\allowbreak kloosterman\_\allowbreak dirichlet\_\allowbreak series}} and that its sole axioms are the three standard Lean~4 foundations {\small\texttt{[propext, Classical.choice, Quot.sound]}}.
+\end{itemize}
+
+\paragraph{Specification audit scope and verification boundary.}
+To check the mathematical fidelity of the formal claim independently of proof internals, a reviewer inspects the main proposition {\small\texttt{Claim.\allowbreak unconditional\_\allowbreak beyond\_\allowbreak endoscopy\_\allowbreak kloosterman\_\allowbreak dirichlet\_\allowbreak series}} together with the 11 auxiliary definitions in {\small\texttt{Statement.lean}}:
+\begin{quote}
+\raggedright
+{\small\texttt{IsUniformizerFamily}}, {\small\texttt{IsCosetSection}}, {\small\texttt{localHilbertSymbol}}, {\small\texttt{restrictedHilbertSymbol}}, {\small\texttt{modifiedHilbertSymbol}}, {\small\texttt{SatisfiesOverorderCongruence}}, {\small\texttt{beKloostermanModulus}}, {\small\texttt{beKloostermanSummand}}, {\small\texttt{beKloostermanSum}}, {\small\texttt{beKloostermanClosedForm}}, and {\small\texttt{beKloostermanResidue}},
+\end{quote}
+along with the transparent abbreviation {\small\texttt{FinPlace K}} for {\small\texttt{IsDedekindDomain.\allowbreak HeightOneSpectrum (\allowbreak RingOfIntegers K)}} in {\small\texttt{TruthMines/\allowbreak Core/\allowbreak NumberTheory/\allowbreak Arith/\allowbreak Place/\allowbreak Defs.lean}} and the Mathlib primitives invoked in {\small\texttt{Statement.lean}} (number fields, Dedekind domains, adic completions, {\small\texttt{multiplicity}}, {\small\texttt{Ideal.span}}, {\small\texttt{Ideal.absNorm}}, ideal quotients, {\small\texttt{finprod}}, {\small\texttt{tsum}}, complex powers, {\small\texttt{NumberField.\allowbreak dedekindZeta}}, {\small\texttt{NumberField.\allowbreak dedekindZeta\_\allowbreak residue}}, {\small\texttt{HasSum}}, {\small\texttt{MeromorphicOn}}, {\small\texttt{AnalyticAt}}, {\small\texttt{meromorphicOrderAt}}, and {\small\texttt{Tendsto}} on punctured neighborhoods). Two minor encoding details of {\small\texttt{Statement.lean}} merit explicit disclosure:
+\begin{enumerate}
+\item {\small\texttt{beKloostermanClosedForm}} and {\small\texttt{beKloostermanResidue}} write the determinant Euler product using Mathlib's {\small\texttt{finprod}} over all finite places $v$ of $(1 - q_v^{-(v(c)+1)z})/(1 - q_v^{-z})$; for every $z$ with $\RePart(z) > 0$ (which covers the evaluation half-plane $\RePart(z) > 1/2$ and the residue point $z = 1/2$), $|q_v^{-z}| < 1$ implies $1 - q_v^{-z} \neq 0$, so every factor with $v \nmid (c)$ equals $1$ and the {\small\texttt{finprod}} coincides identically with the finite product over $v \mid (c)$ in~\eqref{eq:closed-form}--\eqref{eq:residue} (outside $\RePart(z) > 0$, where Theorem~\ref{thm:main} does not invoke $\Phi_K$, points with $q_v^{-z} = 1$ evaluate via Lean's totalized division).
+\item The claim quantifies over {\small\texttt{K : Type}} (universe~0), inheriting the universe level of the repository's Dedekind-zeta continuation interface; since every number field is countable and admits a universe-0 representative, this restriction carries no mathematical loss of generality.
+\end{enumerate}
+On the verification side, trust rests on the Lean~4 kernel and toolchain used in the clean Lake build above; the subsequent {\small\texttt{verify\_lean.py}} runs audit the compiled {\small\texttt{.olean}} environment produced by that build, and standalone {\small\texttt{\#print axioms}} confirms the kernel axiom dependencies of the exported theorem without invoking an independent external proof checker.
+
+\endgroup
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

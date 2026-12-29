@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.AtlasChange
-public import TruthMines.VacuumShrinkingEndContinuation.ThickenedSyncPatch
+public import TruthMines.Results.VacuumShrinkingEndContinuation.ThickenedSyncPatch
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 

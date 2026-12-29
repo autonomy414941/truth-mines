@@ -3,7 +3,7 @@
 ## Scope and track alignment
 
 This directory belongs to Target 3 (*Critical scaling limits & Loewner evolution*) of the approved
-`lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../../FOUNDATIONS.md), under
+`lattice-statmech-critical` foundation track in [`Core/README.md`](../../../README.md), under
 the namespace `TruthMines.Core.Probability.StatMech`. It covers the item *Tightness / Prokhorov
 compactness for discrete interface curves*: the space of curves modulo reparametrization, its
 compact sets, and the theorem of Aizenman and Burchard that bounds for crossing probabilities imply

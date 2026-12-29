@@ -1,5 +1,7 @@
 # A distributed energy barrier for stabilizer resources
 
+The finite binary Weyl operator algebra is shared in [`Core/InformationTheory/Quantum/Stabilizer`](../../Core/InformationTheory/Quantum/Stabilizer/README.md). The original Z^b X^a phase convention and the native joint-eigenvector specification are unchanged.
+
 ## Consequence
 
 Give any number of parties **any common stabilizer state** on an arbitrary finite number of qubits. Each can perform arbitrary quantum computation locally, with arbitrary private auxiliaries and discard. Allow shared randomness and no communication. Then allow a final circuit of depth D of arbitrary disjoint one- and two-qubit gates per layer across all parties, with unrestricted connectivity and arbitrary further discard. Only N output qubits are retained.
@@ -134,7 +136,7 @@ To obtain every sufficiently large N use the bounded consecutive size ratio in E
 
 ## Proof files
 
-* Statement gives the physical hypotheses. Character, Qubits, Locality and Neighborhood construct the spectral Pauli action, the seed condition and the affected lists. System contains the internal bookkeeping.
+* Statement gives the physical hypotheses. The shared BinaryWeylComparison, and Qubits, Locality and Neighborhood, construct the spectral Pauli action, the seed condition and the affected lists. System contains the internal bookkeeping.
 * Frame, Coordinate, Measurement, Completion, Witness, Centered and Functional implement local completion and scalar compression. Transport, Rank and Failure give the dimension obstruction.
 * First, Residual, RowBound and Fluctuation prove (4)-(5) and the exterior estimate. DoubleExponential, AnalyticRows and GateEstimate handle (6).
 * Copies, Protection, CopyTransfer, ShiftedFailure and Boundary prove the transfer through the energy boundary using the distinct affected lists. Cut, SpectralCut and TransferRank compare ranks via (7). Solution applies the argument to the given physical unitary.

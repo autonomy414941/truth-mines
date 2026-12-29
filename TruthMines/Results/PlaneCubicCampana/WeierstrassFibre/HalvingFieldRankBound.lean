@@ -2146,7 +2146,7 @@ private lemma descentKernel_halve_or_twoTorsion {A B : ℤ} {e : Fin 3 → ℂ}
     (R : (shortWeierstrass A B).toAffine.Point)
     (hker : ∀ i : Fin 3, ∃ c : IntermediateField.adjoin ℚ ({e i} : Set ℂ),
       descentVal (B := B) (e i) R = c ^ 2) :
-    (2 : ℕ) • R = 0 ∨ R ∈ SingleFold.AbstractRank.doubleRange (shortWeierstrass A B).toAffine.Point := by
+    (2 : ℕ) • R = 0 ∨ R ∈ TruthMines.Core.GroupTheory.NaturalMultiples.Multiple 2 (shortWeierstrass A B).toAffine.Point := by
   rcases R with _ | ⟨x₀, y₀, hR⟩
   · exact Or.inl (nsmul_zero 2)
   by_cases hy₀ : y₀ = 0
@@ -2691,7 +2691,7 @@ private instance instFiniteEllipticDoubleKernel (W : WeierstrassCurve ℚ) [W.Is
 
 private lemma pow_two_finrank_le_doubleRange_index (A : Type) [AddCommGroup A] [AddGroup.FG A]
     [Finite (SingleFold.AbstractRank.doubleKernel A)] :
-    2 ^ Module.finrank ℤ A ≤ (SingleFold.AbstractRank.doubleRange A).index := by
+    2 ^ Module.finrank ℤ A ≤ (TruthMines.Core.GroupTheory.NaturalMultiples.Multiple 2 A).index := by
   classical
   obtain ⟨n, ι, hi, p, hp, e, ⟨f⟩⟩ := AddCommGroup.equiv_free_prod_directSum_zmod A
   let T := DirectSum ι (fun i => ZMod (p i ^ e i))
@@ -2770,17 +2770,17 @@ lemma elliptic_rank_le_rpow_conductor {ε : ℝ} (hε : 0 < ε) :
   haveI hFG : AddGroup.FG W.toAffine.Point :=
     SingleFold.HeightDescent.finitely_generated (ellipticCanonicalHeight W) hnn hpara
       (fun P => by have h2 := hnsmul P 2; norm_num at h2; exact h2) F_W hF_W_cov
-  have hidx_eq : (SingleFold.AbstractRank.doubleRange W.toAffine.Point).index =
-      (SingleFold.AbstractRank.doubleRange (shortWeierstrass A B).toAffine.Point).index :=
+  have hidx_eq : (TruthMines.Core.GroupTheory.NaturalMultiples.Multiple 2 W.toAffine.Point).index =
+      (TruthMines.Core.GroupTheory.NaturalMultiples.Multiple 2 (shortWeierstrass A B).toAffine.Point).index :=
     SingleFold.AbstractRank.doubleRange_index_equiv eqv
   have hrank_le :
       (Module.finrank ℤ W.toAffine.Point : ℝ) ≤
         ε * Real.log (ellipticConductorRadical W : ℝ) + C := by
     have hpow_nat : 2 ^ Module.finrank ℤ W.toAffine.Point ≤ F_η.card := by
       calc 2 ^ Module.finrank ℤ W.toAffine.Point
-          ≤ (SingleFold.AbstractRank.doubleRange W.toAffine.Point).index :=
+          ≤ (TruthMines.Core.GroupTheory.NaturalMultiples.Multiple 2 W.toAffine.Point).index :=
             pow_two_finrank_le_doubleRange_index W.toAffine.Point
-        _ = (SingleFold.AbstractRank.doubleRange (shortWeierstrass A B).toAffine.Point).index :=
+        _ = (TruthMines.Core.GroupTheory.NaturalMultiples.Multiple 2 (shortWeierstrass A B).toAffine.Point).index :=
             hidx_eq
         _ ≤ F_η.card := SingleFold.AbstractRank.index_le_of_cover _ F_η hF_η_cov
     have hpow_R : (2 : ℝ) ^ Module.finrank ℤ W.toAffine.Point ≤

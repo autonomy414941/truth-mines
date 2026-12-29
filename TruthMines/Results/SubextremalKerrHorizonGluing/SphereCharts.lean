@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.PolarCharts4
+public import TruthMines.Results.BlackHoleUniqueness.PolarCharts4
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.UniformLimitsDeriv

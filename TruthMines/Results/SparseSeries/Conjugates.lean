@@ -19,7 +19,7 @@ namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
-open scoped Classical Topology
+open scoped Classical Topology NumberField
 
 variable {K J : Type} [Field K] [NumberField K] {H : ℝ} {m : ℕ}
     (σ : K →ₐ[ℚ] ℂ) (s : Scaling K H) {F : IntermediateField ℚ ℂ}
@@ -58,12 +58,16 @@ theorem component_mem (hF : σ.fieldRange ≤ F) (hH : 0 ≤ H) (hu : Covered (H
 variable [IsGalois ℚ K]
 
 omit [Sampling] [Fintype J] in
-theorem row_components (hF : σ.fieldRange ≤ F) (i : Axis K) (a : Box J m) :
+theorem row_components (hF : σ.fieldRange ≤ F) (i : Free.ChooseBasisIndex ℤ (𝓞 K)) (a : Box J m) :
     complexify (row s u m (some (i,a))) =
       ∑ τ : Sym K, scalar σ hF (τ ((NumberField.integralBasis K).traceDual i)) •
         component σ s τ (u (counts a)) := by
   funext n
-  rw [complexify_apply, row, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast, coord_trace]
+  have hc : (NumberField.integralBasis K).repr (u (counts a) n) i =
+      Algebra.trace ℚ K (u (counts a) n * (NumberField.integralBasis K).traceDual i) := by
+    simpa only [Basis.traceDual_traceDual, Algebra.traceForm_apply] using
+      (NumberField.integralBasis K).traceDual.traceDual_repr_apply (u (counts a) n) i
+  rw [complexify_apply, row, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast, hc]
   rw [show ∀ x : ℚ, (x : ℂ) = σ (algebraMap ℚ K x) from fun x => (σ.commutes x).symm,
     trace_eq_sum_automorphisms, map_sum, sum_div, Finset.sum_apply]
   apply sum_congr rfl

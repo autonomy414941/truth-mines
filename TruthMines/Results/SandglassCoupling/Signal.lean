@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SandglassCoupling.Average
-public import TruthMines.Results.Sandglass.Coordinates
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # A centered score attached to a conditional bit
@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ Δ I A B : Type} [Fintype Ω]

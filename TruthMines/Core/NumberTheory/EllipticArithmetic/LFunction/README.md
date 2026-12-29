@@ -79,7 +79,7 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
 
   This witness demonstrates non-vacuousness of `WeightTwoAnalyticL` without proving modularity
   of an elliptic curve. Outside `Core`, the legacy package
-  `TruthMines/CyclicCubicTwoPartBsd/X024ModularFormAndPeriod.lean` (lines 1003–1589, with
+  `TruthMines/Results/CyclicCubicTwoPartBsd/X024ModularFormAndPeriod.lean` (lines 1003–1589, with
   `x024CuspForm` at line 1502) contains the same underlying level-24 theta-product formula and
   parallel helper names, plus a conditional elliptic continuation helper
   (`hasEntireHasseWeilL_of_cuspForm_Gamma0`); `Core` cannot import that package.

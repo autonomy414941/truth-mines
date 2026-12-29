@@ -83,12 +83,12 @@ private theorem large (h : Recovering C) (hc : 4 ≤ C.card) :
 private theorem small (hc : C.card < 4) :
     2 * log C.card ≤ log 3 + 0.8074 * Fintype.card I * log 2 := by
   have h₃ : 1 ≤ log 3 := by
-    have hh := Grid.log_lower (n := 3) (d := 1) (x := 1000000000) (by decide +kernel)
-    norm_num [Grid.val,Grid.scale] at hh
+    have hh := TruthMines.Core.InformationTheory.Grid.log_lower (n := 3) (d := 1) (x := 1000000000) (by decide +kernel)
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,TruthMines.Core.InformationTheory.Grid.scale] at hh
     exact hh
   have hu : log 3 ≤ 1.1 := by
-    have hh := Grid.log_upper (n := 3) (d := 1) (x := 1100000000) (by decide +kernel)
-    norm_num [Grid.val,Grid.scale] at hh
+    have hh := TruthMines.Core.InformationTheory.Grid.log_upper (n := 3) (d := 1) (x := 1100000000) (by decide +kernel)
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,TruthMines.Core.InformationTheory.Grid.scale] at hh
     linarith only [hh]
   have hw := card_le_univ C
   rw [Fintype.card_finset] at hw

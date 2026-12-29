@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.RingTheory.Finiteness.Finsupp
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.RankGrowth
@@ -26,7 +27,7 @@ nonzero vector with a finite-dimensional orbit. The theorem on the growth of the
 
 open Filter Module Set
 open scoped Topology
-open TruthMines.Results.MazurRotationFiniteRankIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

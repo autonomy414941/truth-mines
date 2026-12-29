@@ -25,24 +25,20 @@ open scoped Classical
 open TruthMines.Core.InformationTheory
 open TruthMines.Sandglass.Antithetic
 
-theorem quadratic {x y : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 0 < y) (hy' : y < 1) :
-    binEntropy x ≤ (1-x) * (-log (1-y)) + x * (-log y) - 2*(x-y)^2 :=
-  binEntropy_quadratic_upper hx hx' hy hy'
-
 theorem half {x : ℝ} (hx : 0 ≤ x) (hu : x ≤ 1) :
     binEntropy x ≤ 0.193148 + 2 * variance x := by
-  have h := quadratic hx hu (y := 1/2) (by norm_num) (by norm_num)
+  have h := binEntropy_quadratic_upper hx hu (y := 1/2) (by norm_num) (by norm_num)
   rw [show (1:ℝ)-1/2=1/2 by norm_num,one_div,log_inv] at h
   unfold variance
   linarith only [h,log_two_lt_d9]
 
 theorem quarter {x : ℝ} (hx : 0 ≤ x) (hu : x ≤ 1) :
     binEntropy x ≤ 0.562345 + 1.0986 * (x-1/4) - 2*(x-1/4)^2 := by
-  have h := quadratic hx hu (y := 1/4) (by norm_num) (by norm_num)
+  have h := binEntropy_quadratic_upper hx hu (y := 1/4) (by norm_num) (by norm_num)
   have hl : -log (1-1/4) ≤ 0.28769 := by
     rw [← log_inv,show ((1:ℝ)-1/4)⁻¹=4/3 by norm_num]
-    have hh := Grid.log_upper (n := 4) (d := 3) (x := 287690000) (by decide +kernel)
-    norm_num [Grid.val,Grid.scale] at hh
+    have hh := TruthMines.Core.InformationTheory.Grid.log_upper (n := 4) (d := 3) (x := 287690000) (by decide +kernel)
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,TruthMines.Core.InformationTheory.Grid.scale] at hh
     linarith only [hh]
   have hr : -log (1/4) ≤ 1.386295 := by
     rw [one_div,log_inv,neg_neg,show (4:ℝ)=2^2 by norm_num,log_pow]

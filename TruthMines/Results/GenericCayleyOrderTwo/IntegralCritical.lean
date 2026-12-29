@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.GenericCayleyOrderTwo.FinitePrecision
+public import TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Tactic.Abel
 
@@ -10,44 +11,10 @@ binary quotients. The free degree factor is never included. -/
 @[expose] public section
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
+open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
+open TruthMines.Core.GroupTheory.NaturalMultiples
 open scoped Classical BigOperators
 open AddMonoidAlgebra
-
-abbrev Multiple (m : ℕ) (A : Type*) [AddCommGroup A] : AddSubgroup A :=
-  (nsmulAddMonoidHom m : A →+ A).range
-
-abbrev ModMultiple (m : ℕ) (A : Type*) [AddCommGroup A] := A ⧸ Multiple m A
-
-abbrev ResidueGroup (k : ℕ) (A : Type*) [AddCommGroup A] := ModMultiple (2^k) A
-
-theorem multiple_map {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (m : ℕ) (e : A ≃+ B) : (Multiple m A).map e.toAddMonoidHom = Multiple m B := by
-  ext y
-  constructor
-  · rintro ⟨_,⟨x,rfl⟩,rfl⟩
-    exact ⟨e x,by change m • e x = e (m • x); rw [map_nsmul]⟩
-  · rintro ⟨x,rfl⟩
-    exact ⟨m • e.symm x,⟨_,rfl⟩,by change e (m • e.symm x)=m • x; simp⟩
-
-def modMultipleCongr {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (m : ℕ) (e : A ≃+ B) : ModMultiple m A ≃+ ModMultiple m B :=
-  QuotientAddGroup.congr _ _ e (multiple_map m e)
-
-def multipleCongr {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (m : ℕ) (e : A ≃+ B) : Multiple m A ≃+ Multiple m B :=
-  { toEquiv := by
-      apply Equiv.subtypeEquiv e.toEquiv
-      intro a
-      constructor
-      · rintro ⟨x,rfl⟩
-        exact ⟨e x,by change m • e x=e (m • x); rw [map_nsmul]⟩
-      · rintro ⟨x,hx⟩
-        refine ⟨e.symm x,?_⟩
-        change m • e.symm x=a
-        apply e.injective
-        rw [map_nsmul,e.apply_symm_apply]
-        exact hx
-    map_add' x y := by apply Subtype.ext; exact map_add e x.val y.val }
 
 def reduceAug (n d : ℕ) : AugZero ℤ d →+ AugZero (Residue n) d where
   toFun a := ⟨reduceInt (n+1) a.val,by

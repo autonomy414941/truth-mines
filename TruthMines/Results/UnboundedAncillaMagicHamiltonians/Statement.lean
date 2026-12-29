@@ -6,6 +6,7 @@ public import Mathlib.Data.Fintype.Pi
 public import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
 public import TruthMines.Core.InformationTheory.Quantum.TraceDistance
 public import TruthMines.Core.LinearAlgebra.PauliOperators
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.Basic
 
 /-!
 # Unbounded-Ancilla Magic Convex Saturation, Sharp `(T H T)|+⟩` Thresholds, and Two-Way Reverse-Magic Separation
@@ -88,15 +89,6 @@ open TruthMines.Core.InformationTheory.Quantum
 
 /-! ## 1. Multi-Qubit Registers, Ancilla Partial Trace, Clifford Group, and Magic State Classes -/
 
-/-- Computational basis of an `N`-qubit register (`false = |0⟩`, `true = |1⟩`). -/
-abbrev QubitBasis (N : ℕ) : Type := Fin N → Bool
-
-/-- Canonical conversion of a computational-basis bit (`false = |0⟩`, `true = |1⟩`) to `Fin 2`. -/
-def bitToFin2 (b : Bool) : Fin 2 := if b then 1 else 0
-
-/-- All-zero computational basis configuration `|0^M⟩`. -/
-def allZeroBasis (M : ℕ) : QubitBasis M := fun _ => false
-
 /-- Rank-1 projector `|ψ⟩⟨ψ|` associated with a vector `ψ : ι → ℂ`. -/
 def pureProjMat {ι : Type*} (ψ : ι → ℂ) : Matrix ι ι ℂ :=
   Matrix.vecMulVec ψ (star ψ)
@@ -127,32 +119,6 @@ def partialTraceAncillaMat (N A : ℕ)
     Matrix (QubitBasis N) (QubitBasis N) ℂ :=
   partialTraceRight (M.submatrix (splitBasis N A) (splitBasis N A))
 
-/-- `M`-qubit Hermitian Pauli string `⨂_{i=0}^{M-1} σ_{p(i)}` built from
-`TruthMines.Core.pauliMatrix` (`0 = I`, `1 = X`, `2 = Y`, `3 = Z`). -/
-def pauliString {M : ℕ} (p : Fin M → Fin 4) :
-    Matrix (QubitBasis M) (QubitBasis M) ℂ :=
-  Matrix.of fun x y =>
-    ∏ i : Fin M, pauliMatrix (p i) (bitToFin2 (x i)) (bitToFin2 (y i))
-
-/-- An `M`-qubit unitary `U` belongs to the `M`-qubit Clifford group if conjugation by `U` maps
-every `M`-qubit Hermitian Pauli string to a signed `M`-qubit Hermitian Pauli string `± Q`. -/
-def IsCliffordUnitary (M : ℕ) (U : Matrix (QubitBasis M) (QubitBasis M) ℂ) : Prop :=
-  U ∈ Matrix.unitaryGroup (QubitBasis M) ℂ ∧
-    ∀ p : Fin M → Fin 4, ∃ (s : Bool) (q : Fin M → Fin 4),
-      U * pauliString p * Uᴴ = (if s then (-1 : ℂ) else 1) • pauliString q
-
-/-- Pure `M`-qubit stabilizer state vector `|S₀⟩ = C |0^M⟩` for some `C ∈ Clif(M)`. -/
-def IsStabilizerVec (M : ℕ) (ψ : QubitBasis M → ℂ) : Prop :=
-  ∃ C : Matrix (QubitBasis M) (QubitBasis M) ℂ,
-    IsCliffordUnitary M C ∧ ψ = fun x => C x (allZeroBasis M)
-
-/-- Arbitrary `2^M`-phase diagonal unitary `Φ = diag(e^{i θ(x)})_{x ∈ {0, 1}^M}`, encompassing all
-commuting-Pauli phase-polynomial, `IQP`, and arbitrary-degree `CCZ` / `C^k Z` hypergraph unitaries.
--/
-def IsDiagonalUnitary (M : ℕ) (Φ : Matrix (QubitBasis M) (QubitBasis M) ℂ) : Prop :=
-  ∃ θ : QubitBasis M → ℝ,
-    Φ = Matrix.diagonal fun x => Complex.exp ((θ x : ℂ) * Complex.I)
-
 /-- `1`-sandwich (`Clifford–IQP–Hypergraph`) `N`-qubit states `W_{1, A}^{diag}(N)` prepared using
 `A` discarded ancilla qubits: `Tr_A((C₁ Φ) |S₀⟩⟨S₀| (C₁ Φ)†)`. -/
 def OneSandwichDiagStates (N A : ℕ) : Set (DensityMatrix (QubitBasis N)) :=
@@ -179,10 +145,6 @@ def SingleQubitMagicInjectedStates (N A : ℕ) : Set (DensityMatrix (QubitBasis 
       ρ.mat = partialTraceAncillaMat N A (C_top * tensorProductSingleQubitMat τ * C_topᴴ) }
 
 /-! ## 2. Separating Magic Target States `(T H T)|+⟩` and `CCZ|+++⟩` -/
-
-/-- Single-qubit Hadamard gate `H = (1 / √2) [[1, 1], [1, -1]]`. -/
-noncomputable def singleQubitH : Matrix (Fin 2) (Fin 2) ℂ :=
-  ((1 / Real.sqrt 2 : ℝ) : ℂ) • !![(1 : ℂ), 1; 1, -1]
 
 /-- Single-qubit `T` gate `T = diag(1, (1 + i) / √2) = diag(1, e^{i π / 4})`. -/
 noncomputable def singleQubitT : Matrix (Fin 2) (Fin 2) ℂ :=

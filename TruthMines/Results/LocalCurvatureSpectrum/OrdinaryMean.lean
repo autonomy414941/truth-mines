@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.BettiMean
+public import TruthMines.Core.RingTheory.LocalHomological.BettiMean
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
-open LocalBettiGrowth Filter
+open TruthMines.Core.RingTheory.LocalHomological Filter
 open scoped Topology
 
 /-- The normalized sequence is not eventually exponentially small. -/

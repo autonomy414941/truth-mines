@@ -1,6 +1,15 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
+import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
+public import Mathlib.Algebra.QuadraticAlgebra.Basic
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
 public import TruthMines.Results.AllRationalCmBsdRegulator.Statement
 import TruthMines.Results.AllRationalCmBsdRegulator.VeluAnalyticIdentification
 import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah
@@ -30,6 +39,8 @@ rational CM `j`-invariants over arbitrary algebraic number fields `K`:
 
 noncomputable section
 
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
 namespace TruthMines.Results.AllRationalCmBsdRegulator
 
 open Complex Matrix MvPolynomial WeierstrassCurve WeierstrassCurve.Affine NumberField
@@ -43,30 +54,6 @@ open TruthMines.Results.UniversalBsdRegulatorAndPeriods
 open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 open TruthMines.Results.CmNumberFieldBsdRegulator
 open scoped Matrix BigOperators Polynomial
-
-private theorem mapShortPointRingHom_id_gen
-    {F : Type*} [Field F] [CharZero F] [DecidableEq F]
-    (A B : ℤ) (P : (shortWeierstrassCurve (A : F) (B : F)).toAffine.Point) :
-    mapShortPointRingHom A B (RingHom.id F) P = P := by
-  cases P with
-  | zero => exact mapShortPointRingHom_zero A B _
-  | @some x y hns => exact mapShortPointRingHom_some A B (RingHom.id F) x y hns
-
-private theorem mapShortPointRingHom_comp_gen
-    {F₁ F₂ F₃ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
-    [Field F₂] [CharZero F₂] [DecidableEq F₂] [Field F₃] [CharZero F₃] [DecidableEq F₃]
-    (A B : ℤ) (f : F₁ →+* F₂) (g : F₂ →+* F₃)
-    (P : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Point) :
-    mapShortPointRingHom A B (g.comp f) P =
-      mapShortPointRingHom A B g (mapShortPointRingHom A B f P) := by
-  cases P with
-  | zero =>
-    exact (map_zero (mapShortPointRingHom A B (g.comp f))).trans
-      ((congrArg (mapShortPointRingHom A B g) (map_zero (mapShortPointRingHom A B f))).trans
-        (map_zero (mapShortPointRingHom A B g))).symm
-  | @some x y hns =>
-    rw [mapShortPointRingHom_some, mapShortPointRingHom_some, mapShortPointRingHom_some]
-    rfl
 
 set_option maxHeartbeats 1600000 in
 private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
@@ -120,11 +107,11 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
     intro a hfin
     obtain ⟨k, hk_pos, hk0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hfin
     let g_a : Fin R_CM ⊕ Fin R_CM → ℤ := Pi.single (.inl a) (k : ℤ)
-    have hsum : ∑ s : Fin R_CM ⊕ Fin R_CM, g_a s • cmDouble C_cm.φ_L B_pts s = 0 := by
+    have hsum : ∑ s : Fin R_CM ⊕ Fin R_CM, g_a s • (Sum.elim B_pts (C_cm.φ_L ∘ B_pts)) s = 0 := by
       rw [Finset.sum_eq_single (.inl a)
         (fun s _ hsa ↦ by simp [g_a, Pi.single_eq_of_ne hsa])
         (fun hnot ↦ (hnot (Finset.mem_univ _)).elim)]
-      simpa [g_a, cmDouble, natCast_zsmul] using hk0
+      simpa [g_a, Function.comp_apply, natCast_zsmul] using hk0
     have ha0 := Fintype.linearIndependent_iff.mp hB_double g_a hsum (.inl a)
     simp [g_a] at ha0; omega
   have hB_ne0 : ∀ a : Fin R_CM, B_pts a ≠ 0 := fun a h0 ↦
@@ -216,7 +203,7 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
     have h1 : ∀ i : Fin r, Q i ∈ finitePlaceFormalDiskSubgroup A B v := by
       intro i
       have h := hQ_bad σ₀_emb i v hv
-      rwa [hgalAut_id, mapShortPointRingHom_id_gen] at h
+      rwa [hgalAut_id, mapShortPointRingHom_id] at h
     cases s with
     | inl i => exact h1 i
     | inr ij => exact (finitePlaceFormalDiskSubgroup A B v).add_mem (h1 ij.1.1) (h1 ij.1.2)
@@ -228,7 +215,7 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
     obtain ⟨k, hk_pos, hk0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hfin
     rw [← map_nsmul] at hk0
     have h0 := mapShortPointRingHom_injective A B (galAutOfEmb L σ).toRingHom
-      (hk0.trans (mapShortPointRingHom_zero A B _).symm)
+      (hk0.trans (map_zero (mapShortPointRingHom A B _)).symm)
     exact hpt_inf s (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨k, hk_pos, h0⟩)
   have hz_s_gal_param : ∀ (s : Idx) (σ : L →+* ℂ),
       ellipticParamPoint hω₁ τ hA_τ hB_τ (z_s s σ) =
@@ -237,7 +224,7 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
     intro s σ
     rw [hz_s_param s σ]
     conv_lhs => rw [← ringHom_comp_galAutOfEmb L σ]
-    exact mapShortPointRingHom_comp_gen A B (galAutOfEmb L σ).toRingHom (algebraMap L ℂ) (ptOf s)
+    exact mapShortPointRingHom_comp A B (galAutOfEmb L σ).toRingHom (algebraMap L ℂ) (ptOf s)
   choose D_s hD_s_z using fun (s : Idx) (σ : L →+* ℂ) ↦
     exists_analyticPointDataNF L hω₁ τ hA_τ hB_τ (hpt_gal_inf s σ) (hz_s_gal_param s σ)
   obtain ⟨EF_s, -⟩ : ∃ EF : ∀ (s : Idx) (σ : L →+* ℂ), EllipticPeriodFrameNF (D_s s σ), True :=
@@ -400,7 +387,13 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
       have hle : ℓ ≤ 4 := Nat.le_of_dvd (by omega) hdvd
       omega
     intro hzero; rw [hzero, map_zero] at hmod4; exact h4_ne0 hmod4.symm
-  let cmNorm (u v : ℤ) : ℤ := genCmNormZ C_cm.t_tr C_cm.q_norm u v
+  let cmNorm (u v : ℤ) : ℤ :=
+    (⟨u, v⟩ : QuadraticAlgebra ℤ (-(C_cm.q_norm : ℤ)) C_cm.t_tr).norm
+  have hcmNorm (u v : ℤ) :
+      cmNorm u v = u ^ 2 + C_cm.t_tr * u * v + (C_cm.q_norm : ℤ) * v ^ 2 := by
+    change (⟨u, v⟩ : QuadraticAlgebra ℤ (-(C_cm.q_norm : ℤ)) C_cm.t_tr).norm = _
+    rw [QuadraticAlgebra.norm_def]
+    ring
   let Δ_heis (s : Idx) (σ : L →+* ℂ) : ℤ_[ℓ] :=
     (EF_s s σ).GHom hI_L ℓ τ₁ 0 3 * (EF_s s σ).GHom hI_L ℓ τ₀ 1 3 -
       (EF_s s σ).GHom hI_L ℓ τ₁ 1 3 * (EF_s s σ).GHom hI_L ℓ τ₀ 0 3
@@ -412,10 +405,12 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
       hkum_cm_mod τ₁ (fun m ↦ (hfix m).1) (fun m a ha ↦ (hfix_ne0 m a ha).1) s σ n
     obtain ⟨hu0, hv0⟩ :=
       hkum_cm_mod τ₀ (fun m ↦ (hfix m).2) (fun m a ha ↦ (hfix_ne0 m a ha).2) s σ n
-    dsimp -zeta only [Δ_heis, Δ_base, cmNorm, genCmNormZ]
+    dsimp -zeta only [Δ_heis, Δ_base]
+    rw [hcmNorm]
     rw [map_sub, map_mul, map_mul, hu1, hv1, hu0, hv0,
-      mat2_symp_det_mulVec,
-      genCmMat_det_of_trace_det C_cm.t_tr C_cm.q_norm (hJ_tr_det n).1 (hJ_tr_det n).2,
+      TruthMines.Core.LinearAlgebra.QuadraticCentralizer.det_mulVec_pair,
+      TruthMines.Core.LinearAlgebra.QuadraticCentralizer.det_smul_one_add_smul_of_trace_det
+        (hJ_tr_det n).1 (hJ_tr_det n).2,
       map_mul, map_sub, map_mul, map_mul]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_intCast]
     push_cast; rfl
@@ -707,7 +702,8 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
       2 * ((w_cm (σ, false) i : ℂ) * (w_cm (σ, false) j : ℂ) +
         (w_cm (σ, true) i : ℂ) * (w_cm (σ, true) j : ℂ)) := by
     intro σ i j
-    dsimp [cmNorm, genCmNormZ, w_cm]
+    simp only [hcmNorm]
+    dsimp [w_cm]
     push_cast
     linear_combination -(1 / 2 : ℂ) * (dCoeff σ i a₀ : ℂ) * (dCoeff σ j a₀ : ℂ) * hsD_sq_C
   have hw_self : ∀ (σ : L →+* ℂ) (i : Fin r),
@@ -715,7 +711,8 @@ private theorem algebraicIndependent_gen_cm_shortIntegral_periods_and_regulator
         (w_cm (σ, false) i : ℂ) * (w_cm (σ, false) i : ℂ) +
           (w_cm (σ, true) i : ℂ) * (w_cm (σ, true) i : ℂ) := by
     intro σ i
-    dsimp [cmNorm, genCmNormZ, w_cm]
+    simp only [hcmNorm]
+    dsimp [w_cm]
     push_cast
     linear_combination -(1 / 4 : ℂ) * (dCoeff σ i a₀ : ℂ) ^ 2 * hsD_sq_C
   let κ_slope : ℂ := 2 * (2 * Real.pi * I) * e_ℓ Δ_base

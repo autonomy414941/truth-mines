@@ -5,7 +5,7 @@ $r$-sunflower (that is, no $r$ distinct triples whose pairwise intersections all
 core $C$, where $|C| \in \{0, 1, 2\}$ and $C = \emptyset$ is allowed).
 
 This module gives a self-contained Lean 4 formalization of the rank-$3$ sunflower upper and lower
-bounds established in [`experiments/sunflower-bounds`](../../../experiments/sunflower-bounds/README.md),
+bounds established in `experiments/sunflower-bounds` (removed from the repository),
 together with a reusable core proof of the Chvátal–Hanson theorem in
 [`TruthMines/Core/Combinatorics/ChvatalHanson.lean`](../../Core/Combinatorics/ChvatalHanson.lean).
 

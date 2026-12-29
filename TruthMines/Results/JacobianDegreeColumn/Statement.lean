@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Algebra.MvPolynomial.Degrees
-public import TruthMines.Results.JacobianConjecture.Statement
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Basic
 
 /-!
 # Statements for Even Degree Column `m : (3m - 1)` of Plane Keller Pairs
@@ -15,9 +15,11 @@ Defines the headline claim:
 
 set_option autoImplicit false
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.Results.JacobianDegreeColumn
 
-open MvPolynomial TruthMines.JacobianConjecture
+open MvPolynomial
 
 /-- The gcd of the total degrees in ratio m : (3m−1), for even m ≥ 2, is at least 35.
 There are no Newton support or coordinate hypotheses. -/

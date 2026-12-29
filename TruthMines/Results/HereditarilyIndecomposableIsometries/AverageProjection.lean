@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.Averaging
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovingProjection
 
 /-!
@@ -24,6 +24,7 @@ the conjugates.
 @[expose] public section
 
 open Module Set
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 

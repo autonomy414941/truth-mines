@@ -118,8 +118,9 @@ also establishes stability of the initially unknown larger graph.
 The proof files follow these steps: `Coordinates`, `Quadratic`,
 `DividedSquare`, `GraphRing`, `IntegralLift`, `Residue`,
 `CokernelReduction`, `FinitePrecision`, `IntegralCritical`,
-`FiniteCritical`, `Primary`, `GenericCount`, `PrimaryTypes`,
-`TypeClassification`, `Solution`.
+`FiniteCritical`, `GenericCount`, `TypeClassification`, `Solution`.
+The graph-independent finite quotient comparison and group type
+classification are in `TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary`.
 
 ## External mathematical delta
 
@@ -135,7 +136,7 @@ The proof files follow these steps: `Coordinates`, `Quadratic`,
   nongeneric types of rank one less: raise every exponent by one and
   insert order-two factors until the count is `2^d-1`. Conversely every
   such type is realizable, even by primitive multiplicities. The
-  criterion is a formal iff in `Statement.lean`. `PrimaryTypes.lean`
+  criterion is a formal iff in `Statement.lean`. `FiniteAbelianTwoPrimary.lean`
   invokes Mathlib's existence of finite cyclic decompositions and
   proves that the sizes of all iterated doubling images determine
   the multiplicities by finite differences. Thus a group's doubled

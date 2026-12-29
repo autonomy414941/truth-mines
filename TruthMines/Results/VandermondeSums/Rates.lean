@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.VandermondeSums.Moments
 public import TruthMines.Results.VandermondeSums.Statement
-public import TruthMines.Results.BinarySidon.Typical
 
 /-!
 # Closed-form multi-band Vandermonde rate bounds for even and odd subset-sum designs

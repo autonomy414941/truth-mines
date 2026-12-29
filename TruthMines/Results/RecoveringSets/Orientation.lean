@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Sandglass.Coordinates
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 
 /-!
 # Recovering an ordered pair by supplying its orientation
@@ -18,8 +18,8 @@ noncomputable section
 namespace TruthMines.RecoveringSets
 
 open Finset Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
-open TruthMines.Sandglass
 
 variable {Ω Γ : Type} [Fintype Ω]
 

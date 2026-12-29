@@ -15,7 +15,7 @@ open scoped Classical ENNReal Matrix BigOperators
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

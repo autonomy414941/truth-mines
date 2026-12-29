@@ -5,8 +5,8 @@ public import TruthMines.Results.GL4BeyondEndoscopy.QuarticPermutationRelation
 public import TruthMines.Core.NumberTheory.Arith.Artin.ActualGaloisPermutation
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import TruthMines.Results.ZetaMultiplicity.RelativeOrders
-public import TruthMines.Results.ZetaMultiplicity.Continuation
+public import TruthMines.Core.NumberTheory.Arith.Artin.RelativeLFunctions
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
 
 /-!
 # Nonnormal quartic Dedekind divisibility
@@ -25,7 +25,7 @@ set_option autoImplicit false
 open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Arith.CFT
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open TruthMines.ZetaMultiplicity Artin NumberField Set Filter
+open Artin NumberField Set Filter
 open scoped BigOperators Classical Topology
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
@@ -184,7 +184,7 @@ theorem quartic_relative_zeta_heckeProduct (hFE : F ≤ E)
     obtain ⟨hAB,hidx⟩ := relativeGK_index_of_comap π hπ (hrel i).1
       (hFA i) (hFB i) (hA i) (hB i)
     rw [(hrel i).2] at hidx
-    exact quadratic_L_factor hAB hidx
+    exact Artin.quadratic_L_factor hAB hidx
   choose ψ hψ hQB using hquad
   let P := Artin.perm qbar hU
   let T := Artin.triv qbar (GK F)
@@ -218,15 +218,15 @@ theorem quartic_relative_zeta_heckeProduct (hFE : F ≤ E)
   have hm := Artin.isMultiplicative_complexL (K := F) ∅ hs
   have he := hm.congr hrep
   rw [hm.prod,hm.prod,hm.directSum,hm.directSum] at he
-  have hP : P.complexL ∅ s=(1 : Hecke E).L ∅ s := congrFun (complexL_perm hFE) s
+  have hP : P.complexL ∅ s=(1 : Hecke E).L ∅ s := congrFun (Artin.complexL_perm hFE) s
   have hT : T.complexL ∅ s=(1 : Hecke F).L ∅ s := by
     rw [←Artin.Euler.complex_char _ Match.one]
     apply congrFun (Artin.Euler.complex_congr _ _ ∅ _)
     dsimp only [T]
     rw [Artin.character_triv,Char.toArtin_character]
     rfl
-  have hPH (i : I) : (PH i).complexL ∅ s=(1 : Hecke (A i)).L ∅ s := congrFun (complexL_perm (hFA i)) s
-  have hPJ (i : I) : (PJ i).complexL ∅ s=(1 : Hecke (B i)).L ∅ s := congrFun (complexL_perm (hFB i)) s
+  have hPH (i : I) : (PH i).complexL ∅ s=(1 : Hecke (A i)).L ∅ s := congrFun (Artin.complexL_perm (hFA i)) s
+  have hPJ (i : I) : (PJ i).complexL ∅ s=(1 : Hecke (B i)).L ∅ s := congrFun (Artin.complexL_perm (hFB i)) s
   rw [hP,hT] at he
   simp_rw [hPH,hPJ,fun i=>hQB i s hs] at he
   rw [Finset.prod_mul_distrib] at he
@@ -235,10 +235,10 @@ theorem quartic_relative_zeta_heckeProduct (hFE : F ≤ E)
   have hEq : (1 : Hecke E).L ∅ s=(1 : Hecke F).L ∅ s*∏ i, (ψ i).L ∅ s :=
     mul_right_cancel₀ hn (he.trans (by ring))
   have hF0 : dedekindZeta F s≠0 := by
-    rw [←zeta_eq F hs]
+    rw [←trivialL_eq_dedekindZeta F hs]
     exact (1 : Hecke F).L_ne_zero ∅ hs
   apply (div_eq_iff hF0).mpr
-  rw [←zeta_eq E hs,←zeta_eq F hs]
+  rw [←trivialL_eq_dedekindZeta E hs,←trivialL_eq_dedekindZeta F hs]
   exact hEq.trans (mul_comm _ _)
 
 /-- The relative product is holomorphic on the whole plane. -/

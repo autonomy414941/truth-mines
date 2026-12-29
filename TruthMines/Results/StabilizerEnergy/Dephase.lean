@@ -11,6 +11,8 @@ open Finset TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
 namespace TruthMines.Results.StabilizerEnergy
+
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
 noncomputable section
 
 variable {n m : ℕ}
@@ -106,9 +108,6 @@ theorem dephased_rows [Fintype α] (f : Bits n → α) (H : Op n) :
 theorem vec_sum_apply {ι : Type} (I : Finset ι) (F : ι → Vec n) (x : Bits n) :
     (∑ i ∈ I, F i) x = ∑ i ∈ I, F i x :=
   map_sum (EuclideanSpace.proj (𝕜 := ℂ) x) F I
-
-theorem pauli_apply (p : Word n) (u : Vec n) (x : Bits n) :
-    pauli p u x = (if pairing p.2 x = 0 then (1 : ℂ) else -1) * u (x + p.1) := rfl
 
 theorem Model.term_row (S : Model n m) (i : Fin m) (x : Bits n) {u w : Vec n}
     (h : ∀ p ∈ S.block i, u (x + p.1) = w (x + p.1)) :

@@ -56,6 +56,9 @@ $\Lambda$.
   deduces as the $r = 1$ specialization that for every non-torsion rational point
   $P \in W(\mathbb Q)$ (`¬ IsOfFinAddOrder P`), the canonical Néron–Tate height $\hat h_W(P)$ is
   transcendental over $\mathbb Q$ (`Transcendental ℚ (neronTateHeight W P)`).
+* The shared [canonical height](../../Core/NumberTheory/EllipticArithmetic/Heights/CanonicalHeight.lean)
+  and [variable-change](../../Core/NumberTheory/EllipticArithmetic/Heights/VariableChange.lean)
+  theorems supply the existing rational height and regulator interface.
 * [`bsdHeightMatrix_posDef`](CanonicalHeightFoundations.lean) and
   [`bsdRegulator_pos`](CanonicalHeightFoundations.lean) establish unconditional positive
   definiteness of $\bigl(\langle P_i, P_j \rangle_{\mathrm{NT}}\bigr)_{1 \le i, j \le r}$ and
@@ -203,6 +206,10 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
 1. **$p$-adic Tate curve and Roquette–Tate torsion grid
    ([`Padic.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/Padic.lean),
    [`Coordinates.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/Coordinates.lean),
+   [`ShortModel.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ShortModel.lean),
+   [`ZetaAddition.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ZetaAddition.lean),
+   [`GroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/GroupLaw.lean),
+   [`OddVeluCoordinates.lean`](../../Core/NumberTheory/EllipticArithmetic/OddVeluCoordinates.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
    Constructs the analytic Tate curve $E_q$ ($0 < \|q\|_p < 1$), inverts the $j$-series for
    $\|j(W)\|_p > 1$ to obtain $q_W \in \mathbb Q_p^\times$, and establishes the odd-prime rank-$2$
@@ -220,13 +227,15 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
 3. **Canonical heights, real-`q` uniformization, Jacobi theta, and third-kind period identity
    ([`CanonicalHeightFoundations.lean`](CanonicalHeightFoundations.lean),
    [`RealTateUniformizationAndHeight.lean`](RealTateUniformizationAndHeight.lean),
-   [`ThetaAndThirdKindPeriods.lean`](ThetaAndThirdKindPeriods.lean),
+   [`RealUniformization.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/RealUniformization.lean),
+   [`ComplexGroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ComplexGroupLaw.lean),
+   [`ThetaSigma.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ThetaSigma.lean),
    [`ArchimedeanHeightAndPeriods.lean`](ArchimedeanHeightAndPeriods.lean)).**
    * *Zero-cancellation denominator formula:* Passing via [`shortIntegralChange`](VeluQuotientAndOpenImage.lean)
      to $E : y^2 = x^3 + A x + B$ ($A, B \in \mathbb Z$) and scaling by a common positive integer
      $2 M$ so that all primes $q' \mid 2(4 A^3 + 27 B^2)$ divide the denominator $d(S)$ of every
      doubled generator $S = Q_i$ and pairwise sum $S = Q_i + Q_j$,
-     [`shortDen_two_nsmul_eq_of_bad_primes_dvd`](CanonicalHeightFoundations.lean) and the real-`q`
+     [`shortDen_two_nsmul_eq_of_bad_primes_dvd`](../../Core/NumberTheory/EllipticArithmetic/ShortRationalDenominators.lean) and the real-`q`
      Jacobi theta uniformization (`τ ∈ ℍ` on $\operatorname{Re} \tau \in \{0, 1/2\}$, $\omega_1 > 0$)
      eliminate all local cancellation.
    * *Punctured lattice-quotient covering, path-connected lifts, and residue winding:* On the

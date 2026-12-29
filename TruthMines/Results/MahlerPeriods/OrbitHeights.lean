@@ -110,7 +110,7 @@ theorem generated (h : OrbitBound q u) {s : ℕ → ℕ} {L : ℝ}
     filter_upwards [hs] with n hn
     rw [← height_map K.val, mul_assoc]
     exact (hu _).trans (mul_le_mul_of_nonneg_left hn hH)
-  exact hv.generated (qbar.val.comp K.val)
+  exact generated_of_linearHeight hv (qbar.val.comp K.val)
 
 end OrbitBound
 

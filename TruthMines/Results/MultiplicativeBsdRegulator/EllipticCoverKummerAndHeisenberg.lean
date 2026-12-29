@@ -1,5 +1,12 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ThetaSigma
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticDivisionCoverAndIsolation
 
 /-!
@@ -28,6 +35,10 @@ open Filter Topology Complex Matrix WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.Curves
 open scoped Topology MatrixGroups
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
@@ -80,10 +91,11 @@ theorem AnalyticPointData.hy_S {A B : ℤ}
     YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) (D.z_S : ℂ) = (D.y_S : ℂ) := by
   let _ := shortComplex_isElliptic A B
   obtain ⟨hns₁, hpt₁⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ D.hz_S
-  obtain ⟨hns₂, hpt₂⟩ := mapShortRatPoint_some A B ℂ D.x_S D.y_S D.hns_S
-  have hS_map : mapShortRatPoint A B ℂ S =
-      mapShortRatPoint A B ℂ (Point.some D.x_S D.y_S D.hns_S) :=
-    congrArg (mapShortRatPoint A B ℂ) D.hS_eq
+  have hns₂ := shortNonsingular_map (algebraMap ℚ ℂ) D.hns_S
+  have hpt₂ := mapShortPointRingHom_some A B (algebraMap ℚ ℂ) D.x_S D.y_S D.hns_S
+  have hS_map : mapShortPointRingHom A B (algebraMap ℚ ℂ) S =
+      mapShortPointRingHom A B (algebraMap ℚ ℂ) (Point.some D.x_S D.y_S D.hns_S) :=
+    congrArg (mapShortPointRingHom A B (algebraMap ℚ ℂ)) D.hS_eq
   have heq : Point.some _ _ hns₁ = Point.some (algebraMap ℚ ℂ D.x_S) (algebraMap ℚ ℂ D.y_S) hns₂ :=
     hpt₁.symm.trans (D.hS_param.trans (hS_map.trans hpt₂))
   simpa using (Point.some.inj heq).2
@@ -1366,30 +1378,6 @@ theorem heisenberg4_center_pow {R : Type*} [CommRing R] (c : R) :
   | m + 1 => by
     rw [pow_succ, heisenberg4_center_pow c m, heisenberg4_mul]
     congr 1 <;> push_cast <;> ring
-
-/-- Canonical reduction ring homomorphism `ℤ_[ℓ] →+* ZMod (ellLvl ℓ n)` compatible with
-`PadicInt.toZModPow (n + 1)` and `ZHat.mod (ellLvl ℓ n)`. -/
-def toZModEllLvl (ℓ : ℕ) [Fact ℓ.Prime] (n : ℕ) : ℤ_[ℓ] →+* ZMod (ellLvl ℓ n) :=
-  (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ n)) (ZMod (ellLvl ℓ n))).comp
-    (PadicInt.toZModPow (n + 1))
-
-theorem toZModEllLvl_comp_proj (ℓ : ℕ) [hℓ : Fact ℓ.Prime] [NeZero ℓ] (n : ℕ) :
-    (toZModEllLvl ℓ n).comp (ZHat.proj ⟨ℓ, hℓ.out⟩) = ZHat.mod (ellLvl ℓ n) :=
-  ZHat.eq_mod (ellLvl ℓ n) _
-
-theorem padicInt_ext_of_toZModEllLvl {ℓ : ℕ} [Fact ℓ.Prime] {x y : ℤ_[ℓ]}
-    (h : ∀ n : ℕ, toZModEllLvl ℓ n x = toZModEllLvl ℓ n y) :
-    x = y := by
-  refine PadicInt.ext_of_toZModPow.mp fun k ↦ ?_
-  cases k with
-  | zero =>
-    have : Subsingleton (ZMod (ℓ ^ 0)) := by rw [pow_zero]; infer_instance
-    exact Subsingleton.elim _ _
-  | succ n =>
-    let ψ : ZMod (ellLvl ℓ n) →+* ZMod (ℓ ^ (n + 1)) :=
-      ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ n).symm) (ZMod (ℓ ^ (n + 1)))
-    have hn := congrArg ψ (h n)
-    simpa [toZModEllLvl, ψ] using hn
 
 namespace EllipticPeriodFrame
 

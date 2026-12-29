@@ -276,7 +276,7 @@ where each factor corresponds to Moerman `arXiv:2512.07654v3` §8 (pp. 37–38, 
   [`vector_group_quasi_campana_manin_power_saving`](Main.lean) applies uniformly across arbitrary
   quasi-Campana multiplicity sets $M_{\mathrm{mult}} \subseteq \mathbb{N}^R$ (including hybrid
   Campana–Darmon regimes not covered by Ito's pure-Darmon framework).
-* **Moerman (`arXiv:2512.16746`, `arXiv:2512.07654v3`) and `TruthMines.AnisotropicToricMPoints` —
+* **Moerman (`arXiv:2512.16746`, `arXiv:2512.07654v3`) and `TruthMines.Results.AnisotropicToricMPoints` —
   non-split Galois twists, general number fields, Fubini–Study metrics, and coordinate-zero strata:**
   As an abstract projective variety, $X = \prod_{\theta \in R / \Gamma} \operatorname{Res}_{E_\theta / F} \mathbb{P}_{E_\theta}^{n_\theta}$
   also admits a toric structure under the algebraic torus

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.VacuumCurvatureContinuation.Statement
 public import TruthMines.Results.VacuumCumulativeContinuation.Bridge
-public import TruthMines.VacuumShrinkingEndContinuation.RankedBianchi
+public import TruthMines.Results.VacuumShrinkingEndContinuation.RankedBianchi
 
 /-! # Observer norm and the vacuum chart dictionary -/
 

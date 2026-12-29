@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Analysis.RCLike.Lemmas
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.BoundedSums
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.ContainsC0
@@ -20,7 +21,7 @@ Since `G` is discrete, there is a vector `x` for which `g n x - x` does not tend
 @[expose] public section
 
 open Module Set
-open TruthMines.Results.MazurRotationFiniteRankIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

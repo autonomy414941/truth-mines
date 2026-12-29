@@ -12,7 +12,6 @@ set_option autoImplicit false
 open Matrix Polynomial
 open scoped Classical Matrix Polynomial
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

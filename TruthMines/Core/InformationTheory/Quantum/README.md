@@ -104,6 +104,13 @@ positive-map decomposability:
   entropy minus the average entropy of the ensemble members.
 
 
+## Native binary Pauli and Clifford theory
+
+- [Stabilizer](Stabilizer/README.md): actual Hermitian Pauli strings on
+  finite qubit registers, binary symplectic commutation, Parseval completeness,
+  signed-Pauli unitary normalizers, concrete H/S and binary linear-permutation
+  gates, and constructive Clifford normalization of Darboux and isotropic frames.
+
 ## Separability and Positive-Map Decomposability (`Separability/`)
 
 Under `TruthMines/Core/InformationTheory/Quantum/Separability/` (in namespace

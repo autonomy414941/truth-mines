@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.ConvexMixedHodgeRiemann.Statement
+import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.MixedHodgeRiemann
 import TruthMines.Results.ConvexMixedHodgeRiemann.ConvexMixed
 
 /-!
@@ -15,6 +16,8 @@ descent and convex induction theorems `hodgeRiemann_iff_mixedHodgeRiemann_of_con
 set_option autoImplicit false
 
 namespace TruthMines.Results.ConvexMixedHodgeRiemann
+
+open TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 public theorem mixedPackage_of_convex_hodgeRiemann :
     Claim.mixedPackage_of_convex_hodgeRiemann :=

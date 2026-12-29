@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 open Matrix Polynomial
 open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 open scoped Classical Matrix BigOperators Polynomial ComplexConjugate
 
 namespace TruthMines.Results.GL4BeyondEndoscopy

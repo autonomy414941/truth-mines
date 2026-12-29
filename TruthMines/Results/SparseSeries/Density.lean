@@ -1,6 +1,11 @@
 module
 
-public import TruthMines.Results.MahlerPeriods.TraceHeight
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # A two-sided dyadic estimate
@@ -15,9 +20,8 @@ noncomputable section
 
 namespace TruthMines.SparseSeries
 
-open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods Filter Real Finset Module
-open scoped Classical Topology
+open Finset
+open scoped Classical
 
 def density (d n : ℕ) : ℝ := if d < n then (d : ℝ) / n else (n : ℝ) / d
 

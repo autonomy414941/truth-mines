@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SandglassCoupling.Gain
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Lower interpolation of the correlation gain
@@ -16,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Sandglass.Antithetic
 
-open Finset Filter Real
+open Finset Real
 open scoped Classical
 
 theorem mix_square {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s+t=1) (x y : ℝ) :

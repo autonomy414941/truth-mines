@@ -9,6 +9,8 @@ public import TruthMines.Results.MomentSlicing.Limited
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 
@@ -51,8 +53,6 @@ lemma scale_decay (ha : 0 < a) (i : ℕ) :
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   exact (by linarith [mul_le_mul_of_nonneg_right he ha.le] :
     1+a ≤ log 256 * a + 1).trans (Real.add_one_le_exp _)
-
-lemma loss_ge (hq : 1 < q) : 1 ≤ lossFactor q := (one_le_div (by linarith : 0 < q-1)).mpr (by linarith)
 
 lemma target_funded (hq : 1 < q) (hs : (q-1)/(q+1) ≤ s-1) (hk : 0 < k) (hc : s ≤ k)
     (ht : 0 < t) : Funded s (t^(k+1)/t^s * (4 * lossFactor q)) (target hk ht).cost := by

@@ -18,7 +18,7 @@ open Matrix MeasureTheory MeasureTheory.Measure Set Filter Topology
 open scoped Classical BigOperators Matrix Matrix.Norms.Operator ENNReal Topology
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.MeasureTheory.InverseCoset
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

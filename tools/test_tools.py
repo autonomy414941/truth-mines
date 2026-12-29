@@ -2073,5 +2073,269 @@ class RealLeanVerifierTests(unittest.TestCase):
                     self.assertNotIn("TruthMines.Core.Algebra.Base", res.external_claim_deps)
 
 
+
+
+class ClaimAuditViewTests(unittest.TestCase):
+    def _sample_results(self) -> list[dict[str, object]]:
+        return [
+            {
+                "file": "TruthMines/Results/DemoPkg/Statement.lean",
+                "passed": True,
+                "mode": "lake-compiled",
+                "lean_version": "Lean (version 4.35.0)",
+                "theorems": [],
+                "types": {},
+                "axioms": {},
+                "disallowed_axioms": {},
+                "errors": [],
+                "claim_bodies": {
+                    "TruthMines.Results.DemoPkg.Claim.main": "∀ n : Nat, DemoPred n",
+                },
+                "claim_definitions": [
+                    {
+                        "module": "TruthMines.Results.DemoPkg.Statement",
+                        "name": "TruthMines.Results.DemoPkg.DemoPred",
+                        "kind": "def",
+                        "type": "Nat → Prop",
+                        "value": "fun n => n = n",
+                    },
+                    {
+                        "module": "TruthMines.Results.DemoPkg.Statement",
+                        "name": "TruthMines.Results.DemoPkg.Widget",
+                        "kind": "inductive",
+                        "type": "Type",
+                        "ctors": [
+                            {
+                                "name": "TruthMines.Results.DemoPkg.Widget.mk",
+                                "type": "Nat → TruthMines.Results.DemoPkg.Widget",
+                            }
+                        ],
+                    },
+                ],
+                "external_claim_deps": {
+                    "TruthMines.Results.OtherPkg.Statement": ["TruthMines.Results.OtherPkg.ExtDef"],
+                },
+            },
+            {
+                "file": "TruthMines/Results/DemoPkg/Solution.lean",
+                "passed": True,
+                "mode": "lake-compiled",
+                "lean_version": "Lean (version 4.35.0)",
+                "theorems": ["TruthMines.Results.DemoPkg.main"],
+                "types": {
+                    "TruthMines.Results.DemoPkg.main": "TruthMines.Results.DemoPkg.Claim.main",
+                },
+                "axioms": {
+                    "TruthMines.Results.DemoPkg.main": ["propext", "Classical.choice", "Quot.sound"],
+                },
+                "disallowed_axioms": {},
+                "errors": [],
+                "claim_bodies": {
+                    "TruthMines.Results.DemoPkg.main": "∀ n : Nat, DemoPred n",
+                },
+                "claim_definitions": [
+                    {
+                        "module": "TruthMines.Results.DemoPkg.Statement",
+                        "name": "TruthMines.Results.DemoPkg.DemoPred",
+                        "kind": "def",
+                        "type": "Nat → Prop",
+                        "value": "fun n => n = n",
+                    },
+                ],
+                "external_claim_deps": {
+                    "TruthMines.Results.OtherPkg.Statement": ["TruthMines.Results.OtherPkg.ExtDef"],
+                },
+            },
+            {
+                "file": "TruthMines/Results/UnrelatedPkg/Solution.lean",
+                "passed": True,
+                "mode": "lake-compiled",
+                "lean_version": "Lean (version 4.35.0)",
+                "theorems": ["TruthMines.Results.UnrelatedPkg.thm"],
+                "types": {"TruthMines.Results.UnrelatedPkg.thm": "True"},
+                "axioms": {"TruthMines.Results.UnrelatedPkg.thm": []},
+                "disallowed_axioms": {},
+                "errors": [],
+                "claim_bodies": {"TruthMines.Results.UnrelatedPkg.thm": "True"},
+                "claim_definitions": [],
+                "external_claim_deps": {},
+            },
+            {
+                "file": "TruthMines/Core/Demo/Base.lean",
+                "passed": True,
+                "mode": "lake-compiled",
+                "lean_version": "Lean (version 4.35.0)",
+                "theorems": ["TruthMines.Core.Demo.base_thm"],
+                "types": {"TruthMines.Core.Demo.base_thm": "∀ x : Nat, x = x"},
+                "axioms": {"TruthMines.Core.Demo.base_thm": ["propext"]},
+                "disallowed_axioms": {},
+                "errors": [],
+            },
+            {
+                "file": "TruthMines/Core/Demo/Defs.lean",
+                "passed": True,
+                "mode": "lake-compiled",
+                "lean_version": "Lean (version 4.35.0)",
+                "theorems": [],
+                "types": {},
+                "axioms": {},
+                "disallowed_axioms": {},
+                "errors": [],
+            },
+        ]
+
+    def test_deduplicates_results_package_and_collapses_unrelated_downstream(self) -> None:
+        audit = verifier.build_claim_audit_data(
+            self._sample_results(),
+            changed_files=[
+                "TruthMines/Results/DemoPkg/Statement.lean",
+                "TruthMines/Core/Demo/Base.lean",
+                "TruthMines/Core/Demo/Defs.lean",
+            ],
+            downstream_files=[
+                "TruthMines/Results/DemoPkg/Solution.lean",
+                "TruthMines/Results/UnrelatedPkg/Solution.lean",
+            ],
+        )
+        self.assertTrue(audit["has_content"])
+        pkgs = audit["results_packages"]
+        self.assertEqual([p["package"] for p in pkgs], ["DemoPkg"])
+        demo = pkgs[0]
+        # Solution.lean for changed DemoPkg is pulled in from downstream and merged with Statement.lean.
+        self.assertEqual(len(demo["claims"]), 1)
+        claim = demo["claims"][0]
+        self.assertTrue(claim["proved"])
+        self.assertEqual(claim["axioms"], ["propext", "Classical.choice", "Quot.sound"])
+        self.assertIn("∀ n : Nat, DemoPred n", claim["body"])
+        # Claim definitions deduplicated across Statement.lean and Solution.lean.
+        self.assertEqual(len(demo["claim_definitions"]), 2)
+        self.assertEqual(
+            demo["external_claim_deps"],
+            {"TruthMines.Results.OtherPkg.Statement": ["TruthMines.Results.OtherPkg.ExtDef"]},
+        )
+        # UnrelatedPkg stays in downstream summary rather than cluttering Results Package Claims.
+        self.assertEqual(audit["downstream"]["files"], 1)
+        self.assertEqual(audit["downstream"]["theorems"], 1)
+
+        md = verifier.render_claim_audit_markdown(audit)
+        self.assertIn("# Kernel-Expanded Claim Audit View", md)
+        self.assertIn("### `TruthMines/Results/DemoPkg/`", md)
+        self.assertIn("`Solution.lean` (PASS, `lake-compiled`, downstream)", md)
+        self.assertEqual(md.count("def TruthMines.Results.DemoPkg.DemoPred"), 1)
+        self.assertIn("| TruthMines.Results.DemoPkg.Widget.mk :", md)
+        self.assertIn("TruthMines.Results.OtherPkg.Statement", md)
+        self.assertIn("### `TruthMines/Core/Demo/Base.lean`", md)
+        self.assertIn("Changed non-Results files with 0 public theorems (1): `TruthMines/Core/Demo/Defs.lean`", md)
+        self.assertNotIn("UnrelatedPkg", md)
+        self.assertIn("Downstream ripple verified: `1` file(s), `1` theorem(s) — all passed.", md)
+
+    def test_format_claim_audit_cli_merges_shards_and_writes_github_outputs(self) -> None:
+        sample = self._sample_results()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            parts_dir = tmp_path / "parts"
+            parts_dir.mkdir()
+            (parts_dir / "part-shard-0.json").write_text(
+                json.dumps(
+                    {
+                        "smoke_only": False,
+                        "changed": ["TruthMines/Results/DemoPkg/Statement.lean"],
+                        "downstream": ["TruthMines/Results/UnrelatedPkg/Solution.lean"],
+                        "results": [sample[0]],
+                        "downstream_summary": {"files": 1, "theorems": 1, "failed": 0, "failed_files": []},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (parts_dir / "part-shard-1.json").write_text(
+                json.dumps(
+                    {
+                        "smoke_only": False,
+                        "changed": ["TruthMines/Results/DemoPkg/Solution.lean"],
+                        "downstream": [],
+                        "results": [sample[1]],
+                        "downstream_summary": {"files": 0, "theorems": 0, "failed": 0, "failed_files": []},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            md_out = tmp_path / "out" / "CLAIM_AUDIT.md"
+            json_out = tmp_path / "out" / "claim-audit.json"
+            gh_out = tmp_path / "github_output.txt"
+            gh_summary = tmp_path / "github_summary.md"
+
+            old_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            os.environ["GITHUB_STEP_SUMMARY"] = str(gh_summary)
+            try:
+                rc = verifier.main(
+                    [
+                        "--format-claim-audit",
+                        str(parts_dir),
+                        "--claim-audit-md",
+                        str(md_out),
+                        "--claim-audit-json",
+                        str(json_out),
+                        "--github-step-summary",
+                        "--github-output",
+                        str(gh_out),
+                    ]
+                )
+            finally:
+                if old_summary is None:
+                    os.environ.pop("GITHUB_STEP_SUMMARY", None)
+                else:
+                    os.environ["GITHUB_STEP_SUMMARY"] = old_summary
+
+            self.assertEqual(rc, 0)
+            self.assertTrue(md_out.is_file())
+            self.assertTrue(json_out.is_file())
+            self.assertIn("has_claim_audit=true", gh_out.read_text(encoding="utf-8"))
+            md_text = md_out.read_text(encoding="utf-8")
+            self.assertIn("proved (`axioms: propext, Classical.choice, Quot.sound`)", md_text)
+            self.assertEqual(gh_summary.read_text(encoding="utf-8").strip(), md_text.strip())
+            parsed_json = json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertEqual(parsed_json["downstream"]["files"], 1)
+
+    def test_smoke_only_and_truncation_caps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            part = tmp_path / "smoke.json"
+            part.write_text(
+                json.dumps(
+                    {
+                        "smoke_only": True,
+                        "changed": ["TruthMines/Core/NumberTheory/ModPow.lean"],
+                        "downstream": [],
+                        "results": [self._sample_results()[3]],
+                        "downstream_summary": {"files": 0, "theorems": 0, "failed": 0, "failed_files": []},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            md_out = tmp_path / "CLAIM_AUDIT.md"
+            gh_out = tmp_path / "gh_out.txt"
+            rc = verifier.main(
+                [
+                    "--format-claim-audit",
+                    str(part),
+                    "--claim-audit-md",
+                    str(md_out),
+                    "--github-output",
+                    str(gh_out),
+                ]
+            )
+            self.assertEqual(rc, 0)
+            self.assertIn("has_claim_audit=false", gh_out.read_text(encoding="utf-8"))
+            self.assertFalse(md_out.exists())
+
+        big_item = dict(self._sample_results()[0])
+        big_item["claim_bodies"] = {"TruthMines.Results.DemoPkg.Claim.main": "x" * 10_000}
+        audit = verifier.build_claim_audit_data([big_item])
+        md = verifier.render_claim_audit_markdown(audit, max_bytes=450, max_expr_chars=200)
+        self.assertLessEqual(len(md.encode("utf-8")), 450)
+        self.assertIn("Truncated to 450 bytes", md)
+        self.assertEqual(md.count("```") % 2, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

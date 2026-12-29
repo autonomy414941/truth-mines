@@ -318,13 +318,13 @@ here, that forces zero classical curvature, a contradiction.
 
 ## Why the slice criteria do not yield this comparison
 
-[VacuumShrinkingEndContinuation](../../VacuumShrinkingEndContinuation/Main.lean)
+[VacuumShrinkingEndContinuation](../VacuumShrinkingEndContinuation/Main.lean)
 on the same repository proves the stronger conclusion of actual continuation
 to an interior point of the maximal development. It requires a controlled
 ADM chart on the shrinking cone and a small logarithmic average of
 $(\tau H(-\tau))^2$, where $H$ is the **full slice maximum** of the
 norm of the covariant derivative of the slice normal
-(see [Defs.lean](../../VacuumShrinkingEndContinuation/Defs.lean),
+(see [Defs.lean](../VacuumShrinkingEndContinuation/Defs.lean),
 `windowDeformationMax4`). It allows spikes in time. The present pointwise
 test allows large rates in particular directions on **every** slice and
 the observer need not be a normal. The two hypotheses serve different
