@@ -5,6 +5,7 @@ analytic and are not verified by this program.  See also check_critical_ends.py
 for direct integration of TT metric and second form variations.
 """
 import random
+from fractions import Fraction
 import sympy as sp
 
 rng = random.Random(508931)
@@ -64,6 +65,23 @@ def columns():
     print('PASS  61 mixed cancellation, signed moment and rank checks')
 
 
+def rational_inverse(m):
+    # Keep pivoting explicit for older SymPy versions on large rationals.
+    n = m.rows
+    rows = [[Fraction(*map(int, m[i,j].as_numer_denom())) for j in range(n)] +
+            [Fraction(int(i == j)) for j in range(n)] for i in range(n)]
+    for k in range(n):
+        p = next(i for i in range(k,n) if rows[i][k])
+        rows[k], rows[p] = rows[p], rows[k]
+        v = rows[k][k]
+        rows[k] = [x/v for x in rows[k]]
+        for i in range(n):
+            if i != k and rows[i][k]:
+                c = rows[i][k]
+                rows[i] = [x-c*y for x,y in zip(rows[i], rows[k])]
+    return sp.Matrix([[sp.Rational(x.numerator, x.denominator) for x in row[n:]] for row in rows])
+
+
 def invert():
     # Source = (regular, moments); unknown = (first inverse, TT, two free).
     # The top two square blocks have the same sizes as the source components.
@@ -85,15 +103,15 @@ def invert():
             P = flat+matrix(a+10, a+12)/r
             P[a:, a:a+10] = 2*t*lead/r + matrix(10, 10)/(r*r)
             E = P-flat
-            U = R0*(I+Q*E*R0).inv()*Q
+            U = R0*rational_inverse(I+Q*E*R0)*Q
             require(Q*P*U == Q, 'zero-moment elimination')
             B = Z-U*P*Z
             S = M*P*B
             require(P*B == J*S, 'columns are pure dual sources')
-            T = U+B*S.inv()*M*(I-P*U)
+            T = U+B*rational_inverse(S)*M*(I-P*U)
             require(P*T == I, 'exact supported inverse formula')
             require(S != M*P*Z, 'test must have an actual correction')
-            require(P*(U+B*(M*P*Z).inv()*M*(I-P*U)) != I, 'uncorrected matrix')
+            require(P*(U+B*rational_inverse(M*P*Z)*M*(I-P*U)) != I, 'uncorrected matrix')
             require(max(abs(a) for a in r*r*(S-2*t*lead/r)) < 1000,
                     'quadratic matrix remainder')
             require(sp.Rational(1, 4) < max(abs(a) for a in T)*t/r < 500,
