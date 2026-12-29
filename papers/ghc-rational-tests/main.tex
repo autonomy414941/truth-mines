@@ -1,0 +1,818 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo,microtype,booktabs}
+\usepackage[hmargin=27mm,vmargin=25mm,headheight=15pt]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr,enumitem}
+\definecolor{ink}{HTML}{153F58}
+\definecolor{sea}{HTML}{096B69}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Weak Lefschetz for geometric coniveau and a Picard number two test},pdfauthor={Truth Mines research note}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Weak Lefschetz and geometric coniveau}
+\fancyhead[R]{\small\color{ink}Research note}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{topsep=3pt,itemsep=2pt}
+\setlength{\emergencystretch}{1.2em}
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\newtheorem{ex}[thm]{Example}
+\newtheorem{rem}[thm]{Remark}
+\newcommand{\Q}{\mathbf Q}
+\newcommand{\Z}{\mathbf Z}
+\newcommand{\C}{\mathbf C}
+\newcommand{\R}{\mathbf R}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\prim}{\mathrm{prim}}
+\newcommand{\GHC}{\mathrm{GHC}}
+\newcommand{\Sp}{\mathrm{Sp}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Df}{\mathcal D}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\bA}{\mathbb A}
+\DeclareMathOperator{\spanQ}{span_{\Q}}
+\DeclareMathOperator{\End}{End}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\NS}{\mathrm{NS}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ox}{\boxtimes}
+\newcommand{\pgen}{p_{\mathrm g}}
+\begin{document}
+\begin{center}
+{\small\color{sea}\textsc{Truth Mines \quad / \quad Algebraic geometry \quad / \quad Research note}}\\[9pt]
+{\LARGE\bfseries\color{ink}Weak Lefschetz for geometric coniveau\\[3pt]and a Picard number two test}\\[8pt]
+{\small 29 December 2026}
+\end{center}
+\begin{abstract}
+We prove strictness of rational geometric coniveau under
+restriction to a very general zero locus of a generated vector
+bundle. This reduces the corrected generalized Hodge conjecture
+in degrees up to $k$, with no dimension bound, to a single
+middle-degree support test on smooth rational varieties of
+Picard number two. The varieties can all be taken to be
+blowups of $\PP^{2b+k}$ in dimension $k$ for any fixed
+$2b>k$. Their entire middle cohomology already has coniveau
+at least $b$. Only the step $b+1$ is tested. We also compute
+the limiting worst-case fraction of the middle Betti number
+occupied by the defect. The limit is unchanged if the outer
+Hodge number is required to stay below an arbitrarily slowly
+diverging bound. The resulting support problem is open.
+\end{abstract}
+
+\section{The two reductions}\label{s:intro}
+
+We work over $\C$ with rational Betti cohomology of smooth
+projective varieties. Write $M^aH^j(X)$ for the largest rational
+sub-Hodge structure with both indices at least $a$. Write
+$N^aH^j(X)$ for the classes vanishing in the complement of
+some closed algebraic subset of codimension at least $a$.
+For $a\le0$ both steps are the whole group. Deligne's support
+theorem gives $N^a\subseteq M^a$. Set
+\[
+  \Df_j^a(X)=M^aH^j(X)/N^aH^j(X),\qquad
+  e_j(X)=\dim \Df_j^1(X).
+\]
+The conjecture of Grothendieck \cite{Gro,Voisin} is that all
+$\Df_j^a(X)$ vanish. Its slice $j=2a$ is precisely the usual
+rational Hodge conjecture in codimension $a$.
+
+\begin{thm}[Restriction]\label{t:restriction}
+Let a finite-dimensional linear system generate a vector bundle
+on a smooth connected projective $X$. Suppose the general section has nonempty smooth zero
+locus of the expected codimension. For the inclusion
+$i:S\hookrightarrow X$ of a very general such locus, in every
+degree and step one has
+\begin{equation}\label{eq:strict}
+       i^*N^a H^j(X)= i^*H^j(X)\cap N^a H^j(S).
+\end{equation}
+In particular if $S$ is a very general hyperplane section for
+a projective embedding and $j\le\dim S$, then
+$\Df_j^a(X)\to\Df_j^a(S)$ is injective. The same holds for
+successive very general sections down to dimension $j$.
+\end{thm}
+
+For a connected smooth projective $k$-fold $Z$ set
+\[
+ \beta_k(Z)=\sum_{i\equiv k\ (2)}\dim H^i(Z),\qquad
+                     \iota_k=\begin{cases}1& k\text{ even},\\0& k\text{ odd}.\end{cases}
+\]
+The sum is taken over all degrees of the given parity. Let
+$k\ge3$, $2b>k$ and $D=2b+k$. Consider
+\begin{equation}\label{eq:test}
+                     T=\Bl_Z\PP^D,\qquad \dim Z=k.
+\end{equation}
+Here $Z$ is any smooth connected center, with no restriction
+on the embedding. These are smooth rational varieties of
+Picard number two.
+
+\begin{thm}[A single middle test]\label{t:finite}
+For every $T$ in \eqref{eq:test} one has
+\begin{align}
+ H^D(T)&=N^bH^D(T),\qquad
+       \Df_D^{b+1}(T)\ \simeq\ \Df_k^1(Z)(-b),\label{eq:middle}\\
+ \dim H^D(T)&=\beta_k(Z)+\iota_k,\qquad
+       h^{b+k,b}(T)=h^{k,0}(Z).\label{eq:rank}
+\end{align}
+For any fixed such $k,b$ the following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On every smooth projective $X$, all defects vanish for
+$\min(j,2\dim X-j)\le k$ and all steps.
+\item The full corrected conjecture holds in dimensions at most $k$.
+\item $e_k(Z)=0$ for every smooth connected projective $k$-fold $Z$.
+\item $M^{b+1}H^D(T)=N^{b+1}H^D(T)$ for all $T$ in \eqref{eq:test}.
+\end{enumerate}
+In \textup{(iii)} and \textup{(iv)} it suffices to take $Z$
+with ample cotangent bundle and very ample canonical bundle,
+embedded in \textup{(iv)} by a subsystem of its canonical
+system.
+\end{thm}
+
+The asymptotic version in Section~\ref{s:asymptotic} uses
+$k\to\infty$ at any rate subject to $2b>k$. Thus $D$ can be
+$4b-1$, always odd, or can exceed $2b$ by a function growing
+arbitrarily slowly. In particular no range of degrees or
+test of all Hodge classes on $T$ is required.
+
+\paragraph{Relation to earlier tests.}
+Henriksson \cite{HenC,HenH} proves noncancellation on products
+with certain very general curves and hypersurfaces, the universal
+first-step reduction and an asymptotic equivalence in odd degrees
+with canonical embeddings. We use the high-degree hypersurface
+principle and include its proof in the precise form needed here.
+The extra inputs in the present reduction are the restriction
+identity \eqref{eq:strict} and the centered choice of exceptional
+summand in \eqref{eq:middle}. The latter gives fixed Picard number,
+rationality, a middle-degree test with a known preceding support,
+and an exact expression in terms of the parity Betti sum.
+
+\section{Pulling back and recovering a coefficient}\label{s:recover}
+
+For a closed subset $A$ of a smooth projective variety $S$,
+the kernel of restriction in degree $j$ to $S\setminus A$
+is the sum of Gysin images
+\begin{equation}\label{eq:del}
+ H^{j-2u}(\widetilde A_\nu)(-u)\longrightarrow H^j(S)
+\end{equation}
+from projective resolutions of its components, where $u$ is
+the codimension of the component \cite[Corollary 8.2.8]{Del}.
+In particular $N^a\subseteq M^a$. An algebraic correspondence
+from $S$ to $S'$ of codimension $\dim S+s$ sends $N^a$ into
+$N^{a+s}$. Move it against the product of an input support with
+$S'$ and use cup product with supports followed by projection.
+For $a<0$ use the case $a=0$. This includes pullbacks and
+proper pushforwards \cite{AK}. Exterior products add lower
+bounds on support. The analogous statements for $M$ follow
+from Hodge type. Surjections of pure polarizable Hodge
+structures admit Hodge splittings, by taking the orthogonal
+complement of the kernel for a polarization. It follows that
+morphisms of these structures are strict for $M$.
+
+\begin{lem}[Invariant supported classes]\label{l:invariants}
+Let $p:\cS\to B$ be smooth projective of relative dimension $d$
+over a smooth connected complex algebraic base. Let $\bar S$
+be a smooth projective compactification of $\cS$. For a very
+general $s\in B$ one has
+\[
+    \im\bigl(N^aH^j(\bar S)\longrightarrow H^j(S_s)\bigr)
+         =N^a H^j(S_s)\cap H^j(S_s)^{\pi_1(B,s)} .
+\]
+\end{lem}
+
+\begin{proof}
+The forward inclusion follows by restriction and invariance.
+Conversely, use the countably many projective relative Hilbert
+schemes of closed subschemes of dimension at most $d-a$ in
+the fibers. By proper stratification and the first isotopy
+lemma take finite stratifications into smooth connected algebraic
+strata on which the universal pairs are topologically locally
+trivial. The restriction kernel for the complement of the
+universal subset is a local subsystem on a stratum. Discard
+from $B$ the closures of the images of the nondominating strata.
+
+Suppose an invariant class $\alpha$ on a remaining fiber has
+such a support. It is a global flat section. On the stratum
+containing the supporting Hilbert point this section is in
+the restriction kernel everywhere. Take a closed point over
+the generic point of $B$ in this stratum. Normalization and
+shrinking give a finite \'etale multisection over a dense
+open $B'\subset B$. After further finite cover if necessary
+separate the geometric generic components of the support.
+Resolve the components projectively and shrink so the resolutions
+are smooth proper families and resolve the fiber components.
+Composing with the finite cover gives families $p_\nu:T_\nu\to B'$
+and proper maps $g_\nu:T_\nu\to\cS_{B'}$ of relative
+codimension $u_\nu\ge a$.
+
+The sum of the Gysin maps of local systems
+\[
+  \bigoplus_\nu R^{j-2u_\nu}(p_\nu)_*\Q(-u_\nu)
+                         \longrightarrow R^j p_*\Q|_{B'}
+\]
+contains $\alpha$ in its image by \eqref{eq:del}. The left
+fiber includes all sheets of the finite cover. This is a map
+of polarizable variations of the same weight, so a flat splitting
+onto its image exists by taking the orthogonal complement of
+the kernel for a flat polarization. Thus $\alpha$ lifts to
+invariant classes on the $T_\nu$.
+
+Choose smooth projective compactifications $\bar T_\nu$ with
+maps $\bar g_\nu:\bar T_\nu\to\bar S$ extending $g_\nu$.
+Use graph closure in the product of a compactification with
+$\bar S$ and resolution outside $T_\nu$. No new points map
+over $\cS_{B'}$, by properness over that open. By the global
+invariant cycle theorem \cite[Corollaries 3.2.17 and 4.1.2]{DelII}
+the invariant classes lift to $H^{j-2u_\nu}(\bar T_\nu)$.
+Their Gysin images on $\bar S$ are supported on the images of
+$\bar T_\nu$, of codimension at least $u_\nu$. By transverse
+base change over $B'$ their sum restricts to $\alpha$. The
+equality continues on $B$ by flatness, including at the original
+base point.
+\end{proof}
+
+The same argument shows that $N^a$ on a very general fiber
+is monodromy stable. Without assuming $\alpha$ invariant,
+connect the supporting point within its stratum to the
+multisection above. Every path over $B'$ lifts to the
+multisection and transports the support, possibly to another
+sheet. Since $\pi_1(B')\to\pi_1(B)$ is surjective by general
+position, every desired path class to a point of $B'$ occurs.
+For any other endpoint use a convergent sequence in a
+trivializing ball. Properness of the Hilbert scheme gives a
+limiting support. Every cycle in the complement has compact
+image, so avoids the nearby supports eventually. Pairing with
+these cycles proves the assertion. This also transports the
+entire supported space into the supported space at any smooth
+endpoint.
+
+\begin{proof}[Proof of Theorem~\ref{t:restriction}]
+Let $W$ be the vector space of sections, $E$ the generated
+bundle, and $\cK$ the kernel of $W\otimes\mathcal O_X\to E$.
+With the convention of lines the full incidence is
+\[
+     \bar S=\{(x,[s]):s(x)=0\}=\PP_X(\cK)
+             \xrightarrow{\ q\ } X .
+\]
+Write $h$ for the hyperplane class from $\PP(W)$, also the
+relative hyperplane class for $q$. Over the smooth locus in
+$\PP(W)$ apply Lemma~\ref{l:invariants}. The restriction of
+$\gamma\in H^j(X)$ is invariant. If $i^*\gamma$ has step $a$
+there is thus $\eta\in N^a H^j(\bar S)$ with this restriction.
+
+Let $f$ be the relative dimension of $q$. The projective
+bundle expansion is
+\[
+                  \eta=\sum_{u=0}^f h^u q^*\gamma_u .
+\]
+Its constant coefficient is in $N^aH^j(X)$. Indeed start with
+$\gamma_f=q_*\eta$ in step $a-f$. Subtract $h^f q^*\gamma_f$,
+multiply the remainder by $h$ and push down to obtain
+$\gamma_{f-1}$ in step $a-f+1$ when $f>0$. Continuing gives
+$\gamma_u\in N^{a-u}$ and every subtracted term has step at
+least $a$. On the fiber over $[s]$ the class $h$ vanishes.
+Consequently $i^*\gamma=i^*\gamma_0$, proving the difficult
+inclusion of \eqref{eq:strict}. The reverse inclusion is
+pullback. For hyperplanes use weak Lefschetz and strictness to
+get the injection on defect spaces, then iterate.
+\end{proof}
+
+\begin{rem}
+The proof does not need an algebraic inverse to hard Lefschetz
+on $X$. For a special section the Hilbert stratum of a support
+need not dominate the linear system. The very general hypothesis
+enters at exactly that point.
+\end{rem}
+
+\section{The contribution from a new section}\label{s:aux}
+
+Here is a formula with an arbitrary fixed factor. For projective
+space as ambient variety the moving part is the high-degree
+hypersurface calculation of Henriksson \cite[Theorem 2]{HenH}.
+The invariant part for a general ambient variety uses the
+coefficient extraction of the preceding section.
+
+\begin{thm}\label{t:section}
+Let $B$ be smooth connected projective of dimension $m+1\ge2$,
+$L$ very ample, and $e\ge m+1$ such that
+$H^0(B,K_B\otimes L^e)\ne0$. Let $i:S\hookrightarrow B$ be
+a very general member of $|L^e|$ relative to a fixed smooth
+projective $X$. Write
+\[
+ V=\ker\bigl(i_*:H^m(S)\to H^{m+2}(B)\bigr),\qquad
+                     u=1_X\times i .
+\]
+For $F=M,N$ and all $K,a$ one has the direct sum
+\begin{equation}\label{eq:sec}
+ F^a H^K(X\times S)=u^*F^a H^K(X\times B)
+               \ \oplus\ F^aH^{K-m}(X)\otimes V .
+\end{equation}
+Out-of-range groups are zero. In particular for $K\le m$,
+$\Df_K^a(X\times B)\to\Df_K^a(X\times S)$ is an isomorphism.
+\end{thm}
+
+\begin{proof}
+By weak and hard Lefschetz the full cohomology here is the
+sum of the restricted cohomology and the indicated vanishing
+part. In the middle of $S$, $i_*i^*$ is multiplication by
+the ample divisor, an isomorphism between $H^m(B)$ and
+$H^{m+2}(B)$. Above the middle, surjectivity of restriction
+follows by hard Lefschetz on $S$ applied to the degrees below
+the middle. The two spaces in the decomposition are rational
+Hodge substructures.
+
+\paragraph{A vanishing torus.}
+Take a section $\Omega$ of $K_B\otimes L^e$ nonzero at $p$.
+Choose $m+1$ members of $|L|$ through $p$ with independent
+differentials. Choose the other $e-m-1$ members away from $p$.
+Let $G$ be the product of their equations and take $F_0$
+a general section of $L^e$ nonzero at $p$. The pencil
+$G=t F_0$ is smooth on a punctured neighborhood of zero.
+In analytic coordinates near $p$ it has equation
+$z_0z_1\cdots z_m=t$, by absorption of a unit. For small
+positive $t$ choose
+\[
+       |z_j|=t^{\theta_j}\quad (1\le j\le m),\qquad
+       \theta_j>0,\quad\sum_{j=1}^m\theta_j<1 ,
+\]
+with $1,\theta_1,\ldots,\theta_m$ linearly independent over
+$\Q$. The product equation determines $z_0$, giving an
+oriented real $m$-torus $\Gamma_t$ shrinking to $p$. Its
+integration functional vanishes on the image from $B$ since
+the torus lies in a ball there. It is nonzero on $H^m(S_t)$:
+the residue of $\Omega/(G-tF_0)$ on $S_t$ is locally
+\[
+       f(z)\,\frac{dz_1}{z_1}\wedge\cdots\wedge\frac{dz_m}{z_m},
+                    \qquad f(0)\ne0 ,
+\]
+up to sign, and its period tends to $\pm(2\pi\sqrt{-1})^m f(0)$.
+In particular $V\ne0$, and it has nonzero $(m,0)$ and $(0,m)$
+parts.
+
+\paragraph{Separation of summands.}
+The monodromy of the smooth system on $V$ is absolutely
+irreducible and nontrivial. Indeed Picard--Lefschetz theory
+for the embedding by $L^e$ gives spanning vanishing cycles
+conjugate up to sign and monodromy generated by the corresponding
+transformations. A nonzero invariant complex subspace pairs
+nontrivially with some vanishing cycle. Subtraction of the
+identity in the transformation formula puts that cycle in
+the subspace and gives irreducibility. The action is nontrivial
+also by the nonzero vanishing part and the invariant cycle
+theorem applied to the projective bundle incidence.
+
+The step $N^a$ is monodromy stable at a very general point
+by Section~\ref{s:recover}. The same holds for $M^a$ by
+the Hodge locus theorem \cite{CDK}: the orthogonal projector
+onto a rational Hodge substructure is a rational Hodge tensor.
+After discarding the countably many proper algebraic images
+of nondominating loci, any such tensor at the chosen point
+remains Hodge on the universal cover, by analytic continuation
+from an open germ. The Hodge ranks of a flat Hodge idempotent
+are constant. Thus each translate of a step-$a$ substructure
+again has step at least $a$.
+
+In a direct sum of trivial representations and copies of the
+same nontrivial absolutely irreducible representation every
+subrepresentation is the direct sum of its invariant part
+and $U\otimes V$ for a rational coefficient space $U$.
+This follows by complete reducibility of this particular module
+and Schur's lemma. For the invariant part of $N^a$ apply
+Theorem~\ref{t:restriction} on $X\times B$ to the linear system
+pulled back from $B$. For $M^a$ use strictness. On the vanishing
+part for $M^a$, $U$ is a Hodge substructure by evaluation of
+$(U\otimes V)\otimes V^\vee$. Both indices on $U$ must be at
+least $a$ by the two extreme types of $V$. The converse follows
+by exterior products. This proves \eqref{eq:sec} for $M$.
+
+\paragraph{Recovering support.}
+Take $x\in U\subset H^{K-m}(X)$ for the vanishing part of
+$N^a$. The case $a\le0$ is immediate. The entire space
+$x\otimes V$ stays supported in step $a$ at every smooth
+endpoint by the transport argument in Section~\ref{s:recover}.
+On the pencil near $0$ take a simultaneous family of closed
+supports for this sub-local system, after finite base change.
+To justify this, on each Hilbert stratum for the pencil,
+containment of the pulled-back sub-local system in the
+restriction kernel is locally constant. Each fiber has a common
+support by taking a finite union. Hence some stratum with this
+property dominates by countability, giving the required
+multisection as before.
+
+Write $n=\dim X$ and locally $t=s^\nu$ after base change.
+Take closures of the horizontal support components and resolve
+them with reduced central divisor simple normal crossings.
+Their dimensions are at most $n+m+1-a$. Let $P\subseteq X$
+be the union of the images in $X$ of all intersections of
+$m+1$ different central components on each resolution.
+It is closed by properness and has dimension at most $n-a$.
+
+For any compact $C\subset X\setminus P$, the set
+$C\times\Gamma_{s^\nu}$ avoids the supports for all sufficiently
+small $s>0$. Otherwise lift a sequence of intersection points to
+a resolution and take a convergent subsequence. In coordinates
+$w_1,\ldots,w_r$ for the central branches at the limiting point,
+$s$ is a unit times a monomial with strictly positive exponents.
+Each $z_j$ is a unit times a monomial with nonnegative exponents
+since $\prod z_j=s^\nu$. Consequently all
+$\log|w_i|/\log s$ are bounded along the sequence. On taking
+a subsequence with limits, the $m+1$ numbers
+$1,\nu\theta_1,\ldots,\nu\theta_m$ lie in the rational span
+of those $r$ limits. Thus $r\ge m+1$, contradicting the
+choice of $C$.
+
+Now take $C$ to contain the image of a cycle of dimension
+$K-m$ off $P$. Pair its product with the torus against
+$x\otimes v_t$, for $v_t\in V_t$ having nonzero torus period.
+The pairing is zero by avoidance and equals the product of
+the two periods up to sign. Hence the period of $x$ on the
+given cycle vanishes. This proves $x\in N^a$ by the universal
+coefficient theorem. Exterior products give the reverse
+inclusion of \eqref{eq:sec}.
+
+Finally for $K\le m$ restriction on the ambient term is
+injective. The extra term is absent for $K<m$ and has
+zero defect for $K=m$ since its coefficient is $H^0(X)$.
+This proves the final assertion.
+\end{proof}
+
+\begin{cor}\label{c:pad}
+For a connected smooth projective $j$-fold $X$ and a very
+general smooth hypersurface $Y$ of dimension $m\ge1$ and
+degree at least $m+2$ in $\PP^{m+1}$, put $k=j+m$. Then
+\[
+               \Df_k^1(X\times Y)\simeq
+                     \Df_j^1(X)\otimes H^m_{\prim}(Y).
+\]
+\end{cor}
+
+\begin{proof}
+In the restricted term of \eqref{eq:sec} every positive
+hyperplane power gives step one. The slot from $H^k(X)$
+also has step one by hard Lefschetz since $k>j$.
+\end{proof}
+
+\section{The exact finite test}\label{s:finite}
+
+\begin{lem}\label{l:first}
+If $e_j(X)=0$ on every smooth projective variety for
+$0\le j\le k$, then all defects vanish for
+$\min(j,2\dim X-j)\le k$.
+\end{lem}
+\begin{proof}
+We include the first-step reduction \cite[Lemma 3]{HenH}
+with its degree bound. For $j\le k$ induct on $j$. If $a>0$,
+$M^a H^j(X)\subseteq M^1 H^j(X)=N^1 H^j(X)$. A finite union
+gives one proper support for the entire substructure. Using
+\eqref{eq:del} and a Hodge splitting, lift it to the sum of
+the sources. On a component of codimension $u\ge1$ the
+untwisted projection lies in $M^{a-u}H^{j-2u}$. For $a>u$
+the induction hypothesis gives support of codimension
+$a-u$ on the resolution. For $a\le u$ use the whole resolution.
+The proper images give support of codimension at least $a$
+on $X$. Negative source degrees contribute nothing, which
+also starts the induction.
+
+If $j>\dim X=n$, hard Lefschetz identifies $H^j(X)$ with
+$H^{2n-j}(X)(-(j-n))$ by an algebraic hyperplane power.
+A class in $M^a$ comes from $M^{a-j+n}$ in the lower degree.
+The forward hyperplane power thus supplies the required
+support.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:finite}]
+The center has codimension $2b$. By the blowup formula
+\cite{Manin}, with summands of out-of-range degrees omitted,
+\[
+ H^D(T)=H^D(\PP^D)\ \oplus\
+       \bigoplus_{i=1}^{2b-1} H^{k+2b-2i}(Z)(-i).
+\]
+This splits both filtrations with shifts $i$. Indeed the
+maps from the center are pullback to the exceptional projective
+bundle, multiplication by the $(i-1)$st relative hyperplane
+power and divisor Gysin. To invert on the exceptional part
+subtract the ambient pull-push, restrict to the exceptional
+divisor and use self-intersection, which multiplies by minus
+its relative hyperplane class. The projective bundle coefficient
+extractions in Section~\ref{s:recover} then give algebraic
+maps of opposite shifts. The identical argument in degree two
+gives Picard number two.
+
+For $i<b$ the source degree on $Z$ exceeds the middle by
+$2(b-i)$, hence has at least that geometric coniveau by
+hard Lefschetz. After the shift the step is at least
+$2b-i\ge b+1$. For $i>b$ the shift alone suffices. The only
+possible ambient term is algebraic in step $D/2\ge b+1$.
+The central summand $i=b$ therefore proves \eqref{eq:middle}
+and the assertion about the outer Hodge number. As $i$ runs
+from $1$ to $2b-1$, the degrees $k+2b-2i$ include exactly
+once every degree in $[0,2k]$ of parity $k$. At the boundary
+$k=2b-1$ they run from $2k-1$ to $1$ by twos. This proves
+\eqref{eq:rank}.
+
+Every smooth projective $k$-fold embeds in $\PP^{2k+1}$
+by general projection from a sufficiently large embedding,
+since the closure of its secant lines including tangent lines
+has dimension at most $2k+1$. Here $D\ge2k+1$. This proves
+\textup{(iii)} $\Leftrightarrow$ \textup{(iv)} without
+additional restrictions. Clearly \textup{(i)} implies
+\textup{(ii)}, which implies \textup{(iii)}. If \textup{(i)}
+fails, Lemma~\ref{l:first} gives a connected smooth projective
+variety with $e_j>0$ for some $j\le k$. Necessarily
+$j\le\dim X$ by hard Lefschetz, and $j\ge3$ by Hodge types
+and the Lefschetz $(1,1)$ theorem. By
+Theorem~\ref{t:restriction} we may cut down to a connected
+smooth $j$-fold $X$ with $e_j(X)>0$. If $j<k$, use
+Corollary~\ref{c:pad} with $m=k-j$ to obtain a $k$-fold
+with positive $e_k$. This contradicts \textup{(iii)} also
+in the case $j=k$, when no extra factor is needed.
+
+\paragraph{Positive centers.}
+Start with any connected smooth projective $k$-fold $Z$.
+In $Z\times\PP^k$ cut by $k$ very general members of
+$|L^q|$ for a fixed very ample $L$ and sufficiently large
+$q$. The resulting smooth connected $k$-fold $W$ has ample
+cotangent bundle by Brotbek--Darondeau
+\cite[Theorem 0.1]{BD}. Its canonical bundle is the restriction
+of $K_{Z\times\PP^k}\otimes L^{qk}$, very ample for $q$ large.
+We claim
+\begin{equation}\label{eq:positive}
+              \Df_k^1(W)\simeq\Df_k^1(Z).
+\end{equation}
+Indeed all positive projective-space slots already have
+step one. The first $k-1$ restrictions in degree $k$ are
+isomorphisms by weak Lefschetz and strict for $N$ by
+Theorem~\ref{t:restriction}. At the last cut take the very
+ample subsystem restricted from the ambient system. It still
+defines an embedding. No surjectivity on spaces of sections
+is needed.
+
+For that last cut, write $B$ for the preceding $(k+1)$-fold.
+The invariant part in degree $k$ comes from $B$ and the
+vanishing cohomology is absolutely irreducible under monodromy
+by the Picard--Lefschetz argument above. It has nonzero
+$(k,0)$ part for $q$ large. Indeed $h^{k,0}(B)=h^{k,0}(Z)$
+by weak Lefschetz. Fix $a$ so that $K_{Z\times\PP^k}\otimes L^a$
+is very ample. Multiply a section nonzero on $W$ by the
+monomials of degree $qk-a$ in two sections of $L$ with
+nonconstant ratio on $W$. These restrict to $qk-a+1$
+independent canonical forms on $W$ by adjunction. Thus
+$h^{k,0}(W)$ can be made arbitrarily large. As in the proof
+of Theorem~\ref{t:section}, monodromy stability of $M^1$
+at a very general point excludes the whole vanishing part
+from this step. The restricted ambient part is strict for
+both filtrations by Theorem~\ref{t:restriction}. This proves
+\eqref{eq:positive}. Finally project the complete canonical
+embedding of $W$ generally to $\PP^D$, choosing $q$ large
+enough. This proves the stated restrictions on the tests.
+\end{proof}
+
+\begin{rem}[Location in the Lefschetz decomposition]
+For every ample class $A$ on $T$ set $u=b-1-\lfloor k/2\rfloor$.
+Then
+\[
+                 H^D(T)=A^u H^{D-2u}(T).
+\]
+Indeed $D-2u$ is $2k+2$ for $k$ even and $2k+1$ for $k$ odd.
+In that degree the blowup sum already includes all center
+degrees of parity $k$ exactly once, with the same ambient
+term dimension. Thus hard Lefschetz injectivity is surjectivity.
+For slowly growing $k$, the test can therefore be made well
+inside the part generated by positive powers of $A$.
+\end{rem}
+
+\section{A limiting defect fraction}\label{s:asymptotic}
+
+The unrestricted conjecture has the following quantitative
+version. Define a number in $[0,1]$ by
+\[
+  \Theta=\sup_{\substack{j\ge3\\X\ {\rm connected}\\\dim X=j}}
+                  \frac{e_j(X)}{\beta_j(X)} .
+\]
+Let $\Theta^+$ be the same supremum restricted to
+$h^{j,0}(X)>0$. Take a fraction with zero denominator to be zero.
+By
+Theorem~\ref{t:finite}, $\Theta=0$ is equivalent to the full
+conjecture. In the next result the denominator is always
+the \emph{entire} middle Betti number.
+
+\begin{thm}\label{t:limit}
+Take any sequences of integers
+\[
+  k_\nu\to\infty,\qquad 2b_\nu>k_\nu\ge3,\qquad
+  H_\nu\to\infty,\qquad D_\nu=2b_\nu+k_\nu .
+\]
+For each $\nu$ take the supremum of
+\begin{equation}\label{eq:fraction}
+               \frac{\dim\Df^{b_\nu+1}_{D_\nu}(T)}
+                            {\dim H^{D_\nu}(T)}
+\end{equation}
+over the blowups \eqref{eq:test} with these indices and
+\begin{equation}\label{eq:hbound}
+                   1\le h^{D_\nu-b_\nu,b_\nu}(T)\le H_\nu .
+\end{equation}
+The supremum tends to $\Theta^+$. With $0$ in place of $1$
+in the lower bound of \eqref{eq:hbound}, the limit is
+$\Theta$, also the limit without \eqref{eq:hbound}.
+An empty supremum is taken to be zero.
+In particular the conjecture is equivalent to the vanishing
+of the lower limit for any one of these choices of sequences.
+\end{thm}
+
+\begin{proof}
+The upper bounds $\Theta^+$ and $\Theta$ in the respective
+cases follow at once from \eqref{eq:middle}--\eqref{eq:rank}. For the lower bound,
+fix a smooth connected $j$-fold $X$ with $e_j(X)>0$.
+Write $k=k_\nu$, $b=b_\nu$ and set $m=k-j$ for large $\nu$.
+Take a very general Calabi--Yau hypersurface
+$Y_m\subset\PP^{m+1}$ of degree $m+2$ relative to $X$.
+Adjunction gives $h^{m,0}(Y_m)=1$ and the primitive rank is
+\begin{equation}\label{eq:v}
+       v_m=\frac{(m+1)^{m+2}+(-1)^m(m+1)}{m+2}.
+\end{equation}
+Indeed the top Chern class is the degree-$m$ part of
+$(1+H)^{m+2}/(1+(m+2)H)$, with $\int H^m=m+2$.
+Subtract the ambient Euler characteristic $m+1$ and use
+weak Lefschetz. In particular $v_m$ dominates every fixed
+power of $m$.
+
+For $Z=X\times Y_m$ the K\"unneth decomposition and
+Corollary~\ref{c:pad} give
+\begin{align}
+   e_k(Z)&=e_j(X)v_m,\qquad h^{k,0}(Z)=h^{j,0}(X),\label{eq:e}\\
+   \beta_k(Z)&=\beta_j(X)v_m+(m+1)
+                        \sum_{i\equiv k\ (2)}\dim H^i(X).\label{eq:beta}
+\end{align}
+There is one ambient class on $Y_m$ in each even degree from
+$0$ to $2m$, proving the second formula. If $h^{j,0}(X)>0$,
+these centers already meet \eqref{eq:hbound} eventually.
+The fractions tend to $e_j(X)/\beta_j(X)$.
+If zero is permitted in the lower bound, this construction
+works without any condition on $h^{j,0}(X)$. Taking the lower
+limit first and the supremum over the fixed $X$ afterwards
+proves both limit formulas. The positivity construction
+\eqref{eq:positive} gives $\Theta^+=0$ if and only if
+$\Theta=0$. This proves the equivalence also with the positive
+lower bound. No equality of the two suprema in a hypothetical
+nonzero case is needed.
+\end{proof}
+
+The outer Hodge number in a constructed sequence is actually
+constant. Thus it would also suffice to test each fixed
+positive value separately on any subsequence on which it occurs.
+For instance, one may take $k_\nu=2\nu-1$ and $b_\nu=\nu$,
+starting at $\nu=2$. The tests then live in the odd middle
+degree $4\nu-1$. With $k_\nu=2\nu-2$ instead, starting at
+$\nu=3$, they live in the even middle degree $4\nu-2$.
+
+\section{Tests on centers with ample cotangent bundle}\label{s:small}
+
+It is possible instead to require the predicted step to
+occupy an arbitrarily small fraction of the middle group.
+In this variant the denominator for the defect is the size
+of that predicted step.
+
+\begin{thm}\label{t:small}
+Take $k_\nu,b_\nu,D_\nu$ as in Theorem~\ref{t:limit} and any
+positive real numbers $\epsilon_\nu\to0$. For each $\nu$
+consider the blowups \eqref{eq:test} in these indices whose
+center has ample cotangent bundle and is embedded by a
+subsystem of a very ample canonical system. Require
+\begin{equation}\label{eq:small}
+       0<\dim M^{b_\nu+1}H^{D_\nu}(T)
+                      \le \epsilon_\nu\dim H^{D_\nu}(T).
+\end{equation}
+The full corrected conjecture is equivalent to the lower
+limit being zero for the suprema of
+\[
+              \frac{\dim\Df^{b_\nu+1}_{D_\nu}(T)}
+                      {\dim M^{b_\nu+1}H^{D_\nu}(T)}
+\]
+on these classes. Set the empty supremum to zero.
+\end{thm}
+
+\begin{proof}
+Only the implication detecting a failure needs proof.
+Fix $X,j$ as in Theorem~\ref{t:limit} with $e_j(X)>0$.
+Use the same $Z=X\times Y_m$, but take as actual center the
+$k$-fold $W\subset Z\times\PP^k$ of \eqref{eq:positive}.
+We may choose the degree $q$ of the cutting sections after
+fixing $k$. The numerator is exactly $e_j(X)v_m$ by
+\eqref{eq:positive} and \eqref{eq:e}. Write $b_i(X)=\dim H^i(X)$
+and put
+\[
+       C(X)=\dim M^1H^j(X)+
+                   \sum_{a=1}^{\lfloor j/2\rfloor}
+                              (2a+1)b_{j-2a}(X).
+\]
+We claim that
+\begin{equation}\label{eq:smallsize}
+ \dim M^{b+1}H^D(T)=C(X)v_m+O_X(k^2),
+\end{equation}
+independently of the sufficiently general cuts and of $q$
+once it is large enough.
+
+Indeed every summand of the middle blowup decomposition
+other than the central one has step at least $b+1$.
+Use duality for the terms above the middle of $W$, weak
+Lefschetz for those below the middle, and the absence of
+$M^1$ on the new vanishing part of $W$. The exact dimension
+is
+\[
+ \iota_k+2\sum_{p=1}^{\lfloor k/2\rfloor}
+       \dim H^{k-2p}(Z\times\PP^k)
+                       +\dim M^1 H^k(Z\times\PP^k).
+\]
+For the last term, take the primitive part of $Y_m$ and the
+unit of $\PP^k$. By \eqref{eq:sec} this contributes
+$\dim M^1H^j(X)\,v_m$. A hyperplane power of positive
+exponent $a$ on $\PP^k$ instead contributes $b_{j-2a}(X)v_m$. In the lower degree sum
+this same $X$ index occurs for $p=1,\ldots,a$, with projective
+exponent $a-p$. This gives the coefficient $2a+1$.
+All ambient $Y_m$ slots together in these degrees contribute
+at most twice the total Betti number of $X$ times
+$(m+1)(k+1)$, apart from the single ambient term of $T$.
+This proves \eqref{eq:smallsize}.
+
+For fixed $k$ the left side is independent of $q$ and
+positive, whereas $h^{k,0}(W)$ can grow without bound by
+the construction of $W$. Equation \eqref{eq:rank} allows
+\eqref{eq:small} to be imposed for each $\nu$ separately.
+By \eqref{eq:v} the fractions on these particular varieties
+tend to $e_j(X)/C(X)>0$. This proves the contrapositive.
+\end{proof}
+
+\section{What the test still asks}\label{s:limit}
+
+The restriction theorem moves an existing defect from a
+low degree to the middle without losing it. The two asymptotic
+tests control different denominators. Neither constructs
+supports for the unknown $M^1$ classes of the center. A
+vanishing estimate for the indicated supremum, or a genuine
+unsupported rational sub-Hodge structure, is still needed.
+In particular a statement only about rational vectors in
+the complex Hodge filtration could not be substituted for
+the hypothesis: the sub-Hodge condition is used in the
+splitting in Lemma~\ref{l:first} and in the monodromy
+calculation in Theorem~\ref{t:section}.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{3pt}
+\bibitem{AK} D. Arapura and S.-J. Kang,
+\emph{Functoriality of the coniveau filtration},
+Canad. Math. Bull. 50 (2007), 161--171. \arx{math/0501347}.
+\bibitem{BD} D. Brotbek and L. Darondeau, \emph{Complete intersection varieties
+with ample cotangent bundles}, Theorem 0.1. \arx{1511.04709v2}.
+\bibitem{CDK} E. Cattani, P. Deligne and A. Kaplan,
+\emph{On the locus of Hodge classes}, J. Amer. Math. Soc. 8 (1995),
+483--506, Theorem 1.1.
+\bibitem{DelII} P. Deligne, \emph{Th\'eorie de Hodge II},
+Publ. Math. IH\'ES 40 (1971), 5--57.
+\href{https://www.numdam.org/item/PMIHES_1971__40__5_0/}
+{Corollaries 3.2.17, 4.1.2 and Theorem 4.2.6}.
+\bibitem{Del} P. Deligne, \emph{Th\'eorie de Hodge III},
+Publ. Math. IH\'ES 44 (1974), 5--77,
+\href{https://www.numdam.org/item/PMIHES_1974__44__5_0/}{Sections 7--8 and Corollaire 8.2.8}.
+\bibitem{Gro} A. Grothendieck,
+\emph{Hodge's general conjecture is false for trivial reasons},
+Topology 8 (1969), 299--303. \doilink{10.1016/0040-9383(69)90016-0}.
+\bibitem{HenC} A. Henriksson,
+\emph{Coniveau under products with hyperelliptic curves and an
+odd-degree test for Hodge classes}, research draft, 17 December 2026,
+Theorem 3 and Lemmas 4--5. \doilink{10.5281/zenodo.25314967}.
+\bibitem{HenH} A. Henriksson,
+\emph{Coniveau on products with hypersurfaces and the generalized
+Hodge conjecture}, research draft, 20 December 2026,
+Theorems 1--2 and Lemmas 3--5. \doilink{10.5281/zenodo.25455617}.
+\bibitem{Manin} Y. I. Manin,
+\emph{Correspondences, motifs and monoidal transformations},
+Math. USSR-Sb. 6 (1968), 439--470.
+\bibitem{Voisin} C. Voisin, \emph{Hodge and generalized Hodge conjectures,
+coniveau and algebraic cycles}, J. Open Math. Problems 1 (2025),
+16--51, Sections 4--6. \doilink{10.56994/jomp.001.001.002}.
+\end{thebibliography}
+\end{document}
