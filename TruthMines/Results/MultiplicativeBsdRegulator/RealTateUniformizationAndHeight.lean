@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
+public import TruthMines.Results.MultiplicativeBsdRegulator.VeluQuotientAndOpenImage
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
 
 /-!

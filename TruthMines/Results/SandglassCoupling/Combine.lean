@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 def localCost (a b : ℝ) := combined a b - 0.519 * (a * phi (odds*b))

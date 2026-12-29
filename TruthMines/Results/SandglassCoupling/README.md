@@ -32,7 +32,7 @@ $$
 $$
 
 At the next coordinate, keep the prefixes already exposed. Given these
-two prefixes, resample from the respective conditional laws, multiplying
+two prefixes, resample from the respective [conditional finite laws](../../Core/InformationTheory/FiniteConditional.lean), multiplying
 their product by $1-U(A)U'(A')$. Each score depends on the corresponding
 prefix. It has mean zero, absolute value at most one, and second moment
 at most $\rho$ under that conditional law. The multiplier is nonnegative

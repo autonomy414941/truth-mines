@@ -20,7 +20,7 @@ namespace TruthMines.Sandglass.Antithetic
 open Finset Filter Real
 open scoped Classical
 
-open Grid Profile
+open TruthMines.Sandglass.Grid TruthMines.Core.InformationTheory.Grid Profile
 
 def test (a b : Node) : Bool :=
   (7*((6203088*scale+1766912*a.k.x)*a.k.x*b.k.h +
@@ -34,7 +34,7 @@ theorem test_valid {a b : Node} (h : test a b = true) : score a.data b.data ≤ 
   have hh := Nat.cast_le (α := ℝ) |>.mpr h
   push_cast at hh
   have hs := scale_pos
-  simp only [score,coeff,Node.data,Knot.v,odds,Grid.val]
+  simp only [score,coeff,Node.data,Knot.v,odds,TruthMines.Core.InformationTheory.Grid.val]
   field_simp
   linarith only [hh]
 
@@ -66,8 +66,8 @@ private theorem cover {a : Node} {e : Chain} (hl : linked a e = true)
         hc (h a (by simp [nodes])) (h b (by simp [nodes]))
     rcases he with he|he
     · have h1 : b.data.x = 1 := by
-        change Grid.val b.k.x = 1
-        rw [he,Grid.val,div_self scale_pos.ne']
+        change TruthMines.Core.InformationTheory.Grid.val b.k.x = 1
+        rw [he,TruthMines.Core.InformationTheory.Grid.val,div_self scale_pos.ne']
       exact False.elim (hbx.not_ge (hx1.trans_eq h1.symm))
     · have hm : ∀ d ∈ nodes b rest, d ∈ nodes a ((l,b)::rest) :=
         fun d hd ↦ List.mem_cons_of_mem _ hd
@@ -79,7 +79,7 @@ theorem square {a : Node} {e : Chain} (hm : mesh a e = true) (hp : pairs (nodes 
   simp only [mesh,Bool.and_eq_true,beq_iff_eq,List.all_eq_true] at hm
   obtain ⟨⟨ha,hc⟩,hg⟩ := hm
   simp only [pairs,List.all_eq_true] at hp
-  have he : a.data.x = 0 := by simp [Node.data,Knot.v,ha,Grid.val]
+  have he : a.data.x = 0 := by simp [Node.data,Knot.v,ha,TruthMines.Core.InformationTheory.Grid.val]
   refine cover hc hg hx hx1 (he.trans_le hx) (curve_valid hy hy1) ?_
   intro b hb
   rw [Profile.swap]

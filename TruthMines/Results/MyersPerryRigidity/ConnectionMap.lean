@@ -1,7 +1,7 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.FlowIsometry
 public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

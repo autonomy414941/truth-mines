@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SandglassCoupling.Combine
 public import TruthMines.Results.Sandglass.Linear
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Supporting lines for the two difference probabilities and the mask
@@ -18,13 +19,14 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
-open Grid
+open TruthMines.Core.InformationTheory.Grid
 
 theorem growth_lower : 0.788002 ≤ log (2.199 : ℝ) := by
   have hh := log_lower (n := 2199) (d := 1000) (x := 788002000) (by decide +kernel)
-  norm_num [Grid.val,scale] at hh ⊢
+  norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh ⊢
   exact hh
 
 private theorem diff_tangent {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -32,14 +34,14 @@ private theorem diff_tangent {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) :
   have h₀ : -log (1 - 0.199) ≤ 0.2218944 := by
     have hh := log_upper (n := 1000) (d := 801) (x := 221894400) (by decide +kernel)
     rw [← log_inv]
-    norm_num [Grid.val,scale] at hh ⊢
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh ⊢
     exact hh
   have h₁ : log (1 - 0.199) - log 0.199 ≤ 1.3925562 := by
     have hh := log_upper (n := 801) (d := 199) (x := 1392556200) (by decide +kernel)
     rw [← log_div (by norm_num) (by norm_num)]
-    norm_num [Grid.val,scale] at hh ⊢
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh ⊢
     exact hh
-  have hh := tangent (y := 0.199) hp hp1 (by norm_num) (by norm_num)
+  have hh := binEntropy_tangent (y := 0.199) hp hp1 (by norm_num) (by norm_num)
   linarith only [hh,h₀,mul_le_mul_of_nonneg_right h₁ hp]
 
 private theorem mask_tangent {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) :
@@ -47,14 +49,14 @@ private theorem mask_tangent {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) :
   have h₀ : -log (1 - 0.305) ≤ 0.3638435 := by
     have hh := log_upper (n := 1000) (d := 695) (x := 363843500) (by decide +kernel)
     rw [← log_inv]
-    norm_num [Grid.val,scale] at hh ⊢
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh ⊢
     exact hh
   have h₁ : log (1 - 0.305) - log 0.305 ≤ 0.8236002 := by
     have hh := log_upper (n := 695) (d := 305) (x := 823600200) (by decide +kernel)
     rw [← log_div (by norm_num) (by norm_num)]
-    norm_num [Grid.val,scale] at hh ⊢
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh ⊢
     exact hh
-  have hh := tangent (y := 0.305) hz hz1 (by norm_num) (by norm_num)
+  have hh := binEntropy_tangent (y := 0.305) hz hz1 (by norm_num) (by norm_num)
   linarith only [hh,h₀,mul_le_mul_of_nonneg_right h₁ hz,sq_nonneg (z-0.305)]
 
 theorem global_linear {p q z u v : ℝ}

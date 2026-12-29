@@ -1,9 +1,10 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ComponentBounds
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeScalarDivergence5
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Scalar products and currents for a common wave identity in dimension five.
 All second-order terms use the given metric. -/
@@ -96,11 +97,11 @@ theorem diff (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U) :
 theorem pd_prod {u v : Scalar} (hu : DifferentiableAt ℝ u x) (hv : DifferentiableAt ℝ v x)
     (i : I) : pderiv5 i (fun y => u y * v y) x =
       pderiv5 i u x * v x + u x * pderiv5 i v x :=
-  partialAlong_mul basisVec5 hu hv i
+  Coordinate.partialAlong_mul basisVec5 hu hv i
 
 theorem pd_sum (F : I → Scalar) (hd : ∀ i, DifferentiableAt ℝ (F i) x) (a : I) :
     pderiv5 a (fun y => ∑ i, F i y) x = ∑ i, pderiv5 a (F i) x :=
-  partialAlong_sum basisVec5 _ (fun i _ => hd i) a
+  Coordinate.partialAlong_sum basisVec5 _ (fun i _ => hd i) a
 
 theorem pd_grad (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U) (a i : I) :
     pderiv5 a (fun y => grad m u y i) x =
@@ -208,25 +209,25 @@ theorem pair_sub (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U)
     (hv : ContDiffOn ℝ ∞ v U) (f : Scalar) :
     pair m f (fun y => u y - v y) x = pair m f u x - pair m f v x := by
   unfold pair pderiv5
-  simp only [partialAlong_sub basisVec5 (diff h hx hu) (diff h hx hv),
+  simp only [Coordinate.partialAlong_sub basisVec5 (diff h hx hu) (diff h hx hv),
     mul_sub, Finset.sum_sub_distrib]
 
 theorem pair_scale (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U)
     (c : ℝ) (f : Scalar) :
     pair m f (fun y => c*u y) x = c * pair m f u x := by
   rw [pair_mul h hx (contDiffOn_const (c := c)) hu]
-  simp [pair, pderiv5, partialAlong_const]
+  simp [pair, pderiv5, Coordinate.partialAlong_const]
 
 theorem div_sum {J K : Current}
     (hj : ∀ i, DifferentiableAt ℝ (fun z => J z i) x)
     (hk : ∀ i, DifferentiableAt ℝ (fun z => K z i) x) :
     div (fun z i => J z i + K z i) x = div J x + div K x := by
   unfold div pderiv5
-  simp only [partialAlong_add basisVec5 (hj _) (hk _), Finset.sum_add_distrib]
+  simp only [Coordinate.partialAlong_add basisVec5 (hj _) (hk _), Finset.sum_add_distrib]
 
 theorem div_congr {J K : Current} (ho : IsOpen U) (hx : x ∈ U) (he : EqOn J K U) :
     div J x = div K x := by
-  refine Finset.sum_congr rfl fun i _ => partialAlong_congr_nhds _ ?_ _
+  refine Finset.sum_congr rfl fun i _ => Coordinate.partialAlong_congr_nhds _ ?_ _
   filter_upwards [ho.mem_nhds hx] with z hz
   exact congrFun (he hz) i
 

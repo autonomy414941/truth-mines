@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.RecoveringSets
 
 open Finset Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 open TruthMines.Sandglass
 open TruthMines.Sandglass.Antithetic
@@ -41,9 +42,9 @@ theorem initial (p : Law Ω) : Small (independent p) := by
 variable {p : Law Ω} {q : Controlled p} (hq : Small q)
   (X : Ω → Finset I) (i : I) (o : Ω → Γ)
 
-def signals (p : Law Ω) (a : Ω) := score (posterior p o (o a)) X i
+def signals (p : Law Ω) (a : Ω) := score (Law.posterior p o (o a)) X i
 
-def localVar (p : Law Ω) (a : Ω) := variance ((posterior p o (o a)).absent X i)
+def localVar (p : Law Ω) (a : Ω) := variance ((Law.posterior p o (o a)).absent X i)
 
 variable [Fintype Γ]
 
@@ -52,9 +53,9 @@ def expose (q : Controlled p) := q.step o (signals X i o p)
 private theorem drift_sq (p : Law Ω) (f : Ω → ℝ) :
     (p.mean (drift o (signals X i o p) f))^2 + spread p (drift o (signals X i o p) f) ≤
       0.0625 * (spread p f - spread p (smooth p o f)) := by
-  have h := p.mono (fun a _ ↦ score_cauchy (posterior p o (o a)) X i f)
-  simp only [Law.mul,spread_eq,Law.sub,condition_mean,smooth,drift,signals] at h ⊢
-  rw [show p.mean (smooth p o f) = p.mean f from condition_mean p o f]
+  have h := p.mono (fun a _ ↦ score_cauchy (Law.posterior p o (o a)) X i f)
+  simp only [Law.mul,spread_eq,Law.sub,Law.condition_mean,smooth,drift,signals] at h ⊢
+  rw [show p.mean (smooth p o f) = p.mean f from Law.condition_mean p o f]
   linarith only [h]
 
 include hq
@@ -63,7 +64,7 @@ theorem Small.upper (f : Ω → ℝ) :
     productMean (expose X i o q).joint f ≤ (p.mean f)^2 + 0.00390625 * spread p f -
       1.0625 * (p.mean (drift o (signals X i o p) f))^2 := by
   have hh := hq.high (smooth p o f)
-  have he : p.mean (smooth p o f) = p.mean f := condition_mean p o f
+  have he : p.mean (smooth p o f) = p.mean f := Law.condition_mean p o f
   rw [he] at hh
   change productMean (q.refresh o (signals X i o p)) f ≤ _
   rw [q.refresh_product]
@@ -72,7 +73,7 @@ theorem Small.upper (f : Ω → ℝ) :
 theorem Small.step : Small (expose X i o q) where
   low f := by
     have hh := hq.low (smooth p o f)
-    have he : p.mean (smooth p o f) = p.mean f := condition_mean p o f
+    have he : p.mean (smooth p o f) = p.mean f := Law.condition_mean p o f
     rw [he] at hh
     change _ ≤ productMean (q.refresh o (signals X i o p)) f
     rw [q.refresh_product]

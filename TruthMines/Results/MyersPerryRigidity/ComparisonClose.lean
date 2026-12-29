@@ -1,12 +1,13 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ComparisonData
-import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Convert the exact ranges in Close to finite-dimensional jet bounds. -/
 
@@ -29,7 +30,7 @@ private theorem diff_sub (h : StationaryVacuum g U) (h₀ : StationaryVacuum g�
     (hx : x ∈ U) (hx₀ : x ∈ U₀) (i j k : I) :
     D k (fun y => g y i j - g₀ y i j) x =
       D k (fun y => g y i j) x - D k (fun y => g₀ y i j) x :=
-  partialAlong_sub e (diff h.domain hx (h.smooth i j)) (diff h₀.domain hx₀ (h₀.smooth i j)) k
+  Coordinate.partialAlong_sub e (diff h.domain hx (h.smooth i j)) (diff h₀.domain hx₀ (h₀.smooth i j)) k
 
 private theorem second_sub (h : StationaryVacuum g U) (h₀ : StationaryVacuum g₀ U₀)
     (hx : x ∈ U) (hx₀ : x ∈ U₀) (i j k l : I) :
@@ -39,7 +40,7 @@ private theorem second_sub (h : StationaryVacuum g U) (h₀ : StationaryVacuum g
       fun y => D k (fun w => g w i j) y - D k (fun w => g₀ w i j) y := by
     filter_upwards [h.domain.mem_nhds hx,h₀.domain.mem_nhds hx₀] with y hy hy₀
     exact diff_sub h h₀ hy hy₀ i j k
-  exact (partialAlong_congr_nhds e he l).trans (partialAlong_sub e
+  exact (Coordinate.partialAlong_congr_nhds e he l).trans (Coordinate.partialAlong_sub e
     (diff h.domain hx (smooth_D h.domain (h.smooth i j) k))
     (diff h₀.domain hx₀ (smooth_D h₀.domain (h₀.smooth i j) k)) _)
 

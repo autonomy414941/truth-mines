@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeStationaryBoostFrame5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -81,7 +82,7 @@ lemma nativeScaledStationaryBoost_smooth5
     ContDiffOn ℝ ∞ (fun z=>nativeScaledStationaryBoost5 S g Ω₁ Ω₂ z i j) S.collarDomain5 := by
   let F:=stationaryChart5 Ω₁ Ω₂
   have hf : ContDiffOn ℝ ∞ F S.collarDomain5 := (stationaryChart5_smooth Ω₁ Ω₂).contDiffOn
-  have hJ:=smooth_jacobian_entry basisVec5 proj5CLM S.isOpen_collarDomain5 hf
+  have hJ:=Coordinate.smooth_jacobian_entry basisVec5 proj5CLM S.isOpen_collarDomain5 hf
   have hI:=Coordinate.smooth_inv hJ (fun z hz=>stationaryChartJac_det_ne5 D hz)
   have hB(i j : Fin 5) := (nativeScaledBoost_smooth5 D i j).comp hf (stationaryChart5_maps S Ω₁ Ω₂)
   unfold nativeScaledStationaryBoost5
@@ -94,7 +95,7 @@ lemma nativeStationaryBoostDetExtension_smooth5
     ContDiffOn ℝ ∞ (nativeStationaryBoostDetExtension5 S g Ω₁ Ω₂) S.collarDomain5 := by
   let F:=stationaryChart5 Ω₁ Ω₂
   have hf : ContDiffOn ℝ ∞ F S.collarDomain5 := (stationaryChart5_smooth Ω₁ Ω₂).contDiffOn
-  have hJ:=smooth_jacobian_entry basisVec5 proj5CLM S.isOpen_collarDomain5 hf
+  have hJ:=Coordinate.smooth_jacobian_entry basisVec5 proj5CLM S.isOpen_collarDomain5 hf
   exact ((contDiffOn_collingFactor5 D).comp hf (stationaryChart5_maps S Ω₁ Ω₂)).div
     (Coordinate.smooth_det hJ) (fun z hz=>stationaryChartJac_det_ne5 D hz)
 

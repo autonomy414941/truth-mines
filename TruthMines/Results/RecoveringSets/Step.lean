@@ -18,6 +18,7 @@ noncomputable section
 namespace TruthMines.RecoveringSets
 
 open Finset Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 open TruthMines.Sandglass
 open TruthMines.Sandglass.Antithetic
@@ -32,11 +33,11 @@ variable (X : Ω → Finset I) (i : I) (o : Ω → Γ) [Fintype Γ]
 private theorem bit_cost (p : Law Ω) :
     p.info (Law.join o (Law.bit X i)) ≤
       p.info o + 0.193148 + 2 * p.mean (localVar X i o p) := by
-  have hh := p.mono (fun a _ ↦ half ((posterior p o (o a)).absent_nonneg X i)
-    ((posterior p o (o a)).absent_le X i))
+  have hh := p.mono (fun a _ ↦ half ((Law.posterior p o (o a)).absent_nonneg X i)
+    ((Law.posterior p o (o a)).absent_le X i))
   rw [Law.add,Law.const,Law.mul] at hh
   unfold localVar
-  linarith only [hh,bit_step p o X i]
+  linarith only [hh,Law.bit_step p o X i]
 
 omit [Fintype Γ] in
 private theorem energy_spread (p : Law Ω) :
@@ -44,7 +45,7 @@ private theorem energy_spread (p : Law Ω) :
   rw [spread_eq]
   refine (sub_le_self _ (sq_nonneg _)).trans (p.mean_le ?_)
   intro a _
-  let b := (posterior p o (o a)).absent X i
+  let b := (Law.posterior p o (o a)).absent X i
   have hb : 0 ≤ variance b :=
     mul_nonneg (Law.absent_nonneg ..) (sub_nonneg.mpr (Law.absent_le ..))
   change (variance b)^2 ≤ _

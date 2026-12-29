@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeTensorCovariant5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -39,8 +40,8 @@ lemma partialAlong_vectorPush (e : ι→E) {J : E→ι→ι→ℝ} {T : E→ι�
       ∑ s,(Coordinate.partialAlong e a (fun z=>J z k s) x*T x s i+
         J x k s*Coordinate.partialAlong e a (fun z=>T z s i) x) := by
   unfold vectorPush
-  rw [partialAlong_sum e Finset.univ (fun s _=>(hJ k s).fun_mul (hT s i))]
-  exact Finset.sum_congr rfl fun j _=>partialAlong_mul e (hJ k j) (hT j i) a
+  rw [Coordinate.partialAlong_sum e Finset.univ (fun s _=>(hJ k s).fun_mul (hT s i))]
+  exact Finset.sum_congr rfl fun j _=>Coordinate.partialAlong_mul e (hJ k j) (hT j i) a
 
 omit [DecidableEq ι] in
 lemma partialAlong_lowerPull (e : ι→E) {J : E→ι→ι→ℝ} {T : E→ι→(κ→ι)→ℝ}
@@ -53,8 +54,8 @@ lemma partialAlong_lowerPull (e : ι→E) {J : E→ι→ι→ℝ} {T : E→ι→
     unfold lowerWeight
     exact (HasFDerivAt.finsetProd (u:=Finset.univ) (g:=fun t z=>J z (j t) (i t)) (fun t _=>(hJ (j t) (i t)).hasFDerivAt)).differentiableAt
   unfold lowerPull
-  rw [partialAlong_sum e Finset.univ (fun j _=>(hw j).fun_mul (hT k j))]
-  simp_rw [partialAlong_mul e (hw _) (hT k _) a,partialAlong_lowerWeight e hJ,
+  rw [Coordinate.partialAlong_sum e Finset.univ (fun j _=>(hw j).fun_mul (hT k j))]
+  simp_rw [Coordinate.partialAlong_mul e (hw _) (hT k _) a,partialAlong_lowerWeight e hJ,
     Finset.sum_add_distrib,Finset.sum_mul]
   rw [Finset.sum_comm (s:=Finset.univ) (t:=Finset.univ) (f:=fun j t=>
     omitWeight (J x) i j t*Coordinate.partialAlong e a (fun z=>J z (j t) (i t)) x*T x k j)]
@@ -93,7 +94,7 @@ theorem coordinateCovariant_pullback
   let A:=fun k b=>∑ p,J x p a*Coordinate.christoffel (Coordinate.partialAlong e) G (F x) k p b
   let dT:=fun k i=>Coordinate.partialAlong e a (fun z=>T z k i) x
   let dU:=fun k i=>∑ p,J x p a*Coordinate.partialAlong e p (fun y=>T' y k i) (F x)
-  have hJsm (k b : ι) := smooth_jacobian_entry e π hu hf k b
+  have hJsm (k b : ι) := Coordinate.smooth_jacobian_entry e π hu hf k b
   have hJdiff (k b : ι) : DifferentiableAt ℝ (fun z=>J z k b) x :=
     ((hJsm k b).contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
   have hTdiff (k : ι) (i : κ→ι) := ((hT k i).contDiffAt (hu.mem_nhds hx)).differentiableAt (by simp)
@@ -119,9 +120,9 @@ theorem coordinateCovariant_pullback
         fun z=>lowerPull (J z) (T' (F z)) k i := by
       filter_upwards [hu.mem_nhds hx] with z hz
       exact hEq z hz k i
-    have he := partialAlong_congr_nhds e hev a
+    have he := Coordinate.partialAlong_congr_nhds e hev a
     rw [partialAlong_vectorPush e hJdiff hTdiff,partialAlong_lowerPull e hJdiff hUdiff] at he
-    simp_rw [partialAlong_comp e π hframe hu hv hf hm (hT' k _) hx a] at he
+    simp_rw [Coordinate.partialAlong_comp e π hframe hu hv hf hm (hT' k _) hx a] at he
     exact he
   have he := covariant_contract_eq (J x) dJ C A (T x) (T' (F x)) dT dU hJ (hEq x hx) hD k i
   change _=∑ j,lowerWeight (J x) i j*(∑ p,J x p a*coordinateCovariant e G T' (F x) p k j)

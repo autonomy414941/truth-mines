@@ -4,6 +4,7 @@ import Mathlib.Analysis.InnerProductSpace.NormPow
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.ZPow
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! A signed smooth cubic factor gives a C¹ extension from the positive side.
 The time-zero closure is compact. Support may meet the null face. -/
@@ -130,7 +131,7 @@ theorem cutoffBoundary.wave (hb : cutoffBoundary U s u) (m : Sym2Field5) (R σ �
   intro he
   filter_upwards [eventually_eventually_nhds.mpr he] with y hy
   have hd (j : I) : pderiv5 j u y = 0 := by
-    have hp : pderiv5 j u y = pderiv5 j (fun _ => 0) y := partialAlong_congr_nhds basisVec5 hy j
+    have hp : pderiv5 j u y = pderiv5 j (fun _ => 0) y := Coordinate.partialAlong_congr_nhds basisVec5 hy j
     simpa [pderiv5,Coordinate.partialAlong] using hp
   simp [current,weighted,normalCoeff,momentum,pair,hy.self_of_nhds,hd]
 

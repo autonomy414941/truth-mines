@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.Sandglass.Constants
 public import TruthMines.Results.Sandglass.Aggregate
-public import TruthMines.Results.Sandglass.Tangent
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Reducing the global cost to a sum of local contributions
@@ -19,16 +19,17 @@ noncomputable section
 namespace TruthMines.Sandglass
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 private theorem diff_tangent {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     binEntropy p ≤ 0.2169131 + 1.417843*p - (p-0.195)^2 := by
-  have hh := tangent (y := 0.195) hp hp1 (by norm_num) (by norm_num)
+  have hh := binEntropy_tangent (y := 0.195) hp hp1 (by norm_num) (by norm_num)
   linarith only [hh,diff_intercept,mul_le_mul_of_nonneg_right diff_slope hp]
 
 private theorem mask_tangent {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) :
     binEntropy z ≤ 0.3667254 + 0.8141824*z := by
-  have hh := tangent (y := 0.307) hz hz1 (by norm_num) (by norm_num)
+  have hh := binEntropy_tangent (y := 0.307) hz hz1 (by norm_num) (by norm_num)
   linarith only [hh,mask_intercept,mul_le_mul_of_nonneg_right mask_slope hz,sq_nonneg (z-0.307)]
 
 theorem product_at (r : ℝ) {p q z u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)

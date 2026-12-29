@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.UnadaptedHorizonConstraint5
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 
@@ -89,7 +90,7 @@ lemma radialJet_eq_twistForm
   have hJ_sm : ∀ ν : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => jacobianMat5 (collarBeltChart5 S) w ν (spatialIdx5 a))
         (collarBeltBox5 S) :=
-    fun ν => smooth_jacobian_entry basisVec5 proj5CLM hOpenBox (contDiffOn_collarBeltChart5 S) ν _
+    fun ν => Coordinate.smooth_jacobian_entry basisVec5 proj5CLM hOpenBox (contDiffOn_collarBeltChart5 S) ν _
   have hg_sm : ∀ ν : Fin 5,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun w => g (collarBeltChart5 S w) 0 ν) (collarBeltBox5 S) :=
     fun ν => (D.vacuum.smooth 0 ν).comp (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)
@@ -125,12 +126,12 @@ lemma radialJet_eq_twistForm
       ∑ ν : Fin 5, pderiv5 1 (fun w => g (collarBeltChart5 S w) 0 ν) z₀ *
         jacobianMat5 (collarBeltChart5 S) z₀ ν (spatialIdx5 a) := by
     unfold pderiv5
-    rw [partialAlong_congr_nhds basisVec5 hev_sum 1,
-        partialAlong_sum basisVec5 Finset.univ hdiff_prod 1]
+    rw [Coordinate.partialAlong_congr_nhds basisVec5 hev_sum 1,
+        Coordinate.partialAlong_sum basisVec5 Finset.univ hdiff_prod 1]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    have hmul := partialAlong_mul basisVec5 (hdiff_sub ν)
+    have hmul := Coordinate.partialAlong_mul basisVec5 (hdiff_sub ν)
       (((hJ_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)) 1
-    have hsub := partialAlong_sub basisVec5
+    have hsub := Coordinate.partialAlong_sub basisVec5
       (((hg_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp))
       (((hν0_sm ν).contDiffAt (hOpenBox.mem_nhds hz0_mem)).differentiableAt (by simp)) 1
     have hzero_at : g (collarBeltChart5 S z₀) 0 ν - ν0 z₀ ν = 0 := by
@@ -160,7 +161,7 @@ lemma radialJet_eq_twistForm
           pderiv5 μ (fun x => g x 0 ν) (collarBeltChart5 S z₀)) * V₀ ν)
       · refine Finset.sum_congr rfl fun ν _ => ?_
         rw [hJ_V0 ν]
-        have hch := partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
+        have hch := Coordinate.partialAlong_comp basisVec5 proj5CLM vec5_eq_sum_proj_basis
           hOpenBox hOpenDom (contDiffOn_collarBeltChart5 S) (mapsTo_collarBeltChart5 S)
           (D.vacuum.smooth 0 ν) hz0_mem 1
         change Coordinate.partialAlong basisVec5 1 _ z₀ * V₀ ν = _
@@ -185,13 +186,13 @@ lemma radialJet_eq_twistForm
         (hOpenDom.mem_nhds (mapsTo_collarBeltChart5 S hz0_mem))).differentiableAt
         (by simp)).mul_const (V₀ ν)
     unfold pderiv5
-    rw [partialAlong_sum basisVec5 Finset.univ hdiff_x μ]
+    rw [Coordinate.partialAlong_sum basisVec5 Finset.univ hdiff_x μ]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    have hm := partialAlong_mul basisVec5
+    have hm := Coordinate.partialAlong_mul basisVec5
       (((D.vacuum.smooth 0 ν).contDiffAt
         (hOpenDom.mem_nhds (mapsTo_collarBeltChart5 S hz0_mem))).differentiableAt (by simp))
       (differentiableAt_const (V₀ ν)) μ
-    rw [hm, partialAlong_const, mul_zero, add_zero]
+    rw [hm, Coordinate.partialAlong_const, mul_zero, add_zero]
   rw [htwist_eq]
   rw [colJ5_collarBeltChart5_horizon_spatial S hz0_mem hz0_1 a]
 

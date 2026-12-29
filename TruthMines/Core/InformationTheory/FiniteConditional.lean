@@ -1,28 +1,31 @@
 module
 
-public import TruthMines.Results.SandglassCoupling.Average
-public import TruthMines.Results.Sandglass.Coordinates
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
-# Conditioning on a projection
+# Finite conditional laws and expectations
 
-Conditional distributions live on the original finite sample space.
-Their values on null cells are immaterial.
+For the existing finite law, restrict and normalize on the observation fiber.
+On a cell of zero mass use the original law; the disintegration and
+expectation identities are independent of this choice. The last inequality
+is the single-bit conditional entropy bound for a random finite subset.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-namespace TruthMines.Sandglass.Antithetic
+namespace TruthMines.Core.InformationTheory.Law
 
-open Finset Filter Real
+open Finset Real
 open scoped Classical
 
-variable {Ω Γ Δ I A B : Type} [Fintype Ω]
+variable {Ω Γ I : Type} [Fintype Ω]
 
 variable (p : Law Ω) (f : Ω → Γ)
 
+/-- The normalized law on a positive-mass observation fiber, with the
+original law as the null-fiber default. -/
 def posterior (i : Γ) : Law Ω :=
   if h : 0 < p.cell f i then
     { w := fun a ↦ if f a = i then p.w a / p.cell f i else 0
@@ -83,4 +86,4 @@ theorem bit_step (X : Ω → Finset I) (i : I) :
   exact p.congr fun a _ ↦ (posterior p f (f a)).info_bit X i
 
 
-end TruthMines.Sandglass.Antithetic
+end TruthMines.Core.InformationTheory.Law

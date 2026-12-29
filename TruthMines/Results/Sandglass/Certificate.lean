@@ -22,6 +22,8 @@ open scoped Classical
 
 namespace Grid
 
+open TruthMines.Core.InformationTheory.Grid
+
 def first : Knot := ⟨0,2317502,0,0,0⟩
 
 def edges : Edges := [

@@ -56,6 +56,9 @@ $\Lambda$.
   deduces as the $r = 1$ specialization that for every non-torsion rational point
   $P \in W(\mathbb Q)$ (`¬ IsOfFinAddOrder P`), the canonical Néron–Tate height $\hat h_W(P)$ is
   transcendental over $\mathbb Q$ (`Transcendental ℚ (neronTateHeight W P)`).
+* The shared [canonical height](../../Core/NumberTheory/EllipticArithmetic/Heights/CanonicalHeight.lean)
+  and [variable-change](../../Core/NumberTheory/EllipticArithmetic/Heights/VariableChange.lean)
+  theorems supply the existing rational height and regulator interface.
 * [`bsdHeightMatrix_posDef`](CanonicalHeightFoundations.lean) and
   [`bsdRegulator_pos`](CanonicalHeightFoundations.lean) establish unconditional positive
   definiteness of $\bigl(\langle P_i, P_j \rangle_{\mathrm{NT}}\bigr)_{1 \le i, j \le r}$ and

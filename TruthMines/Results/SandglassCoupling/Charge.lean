@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ Δ I A B : Type} [Fintype Ω]
@@ -48,18 +49,18 @@ theorem basic : productMean q.joint (miss X i) ≤ baseline (p.absent X i) := by
 variable [Fintype Γ] (o : Ω → Γ)
 
 def expose : Controlled p :=
-  q.step o (fun a ↦ bitSignal (posterior p o (o a)) X i)
+  q.step o (fun a ↦ bitSignal (Law.posterior p o (o a)) X i)
 
 theorem charge_step {w : ℝ} (hw : 0 ≤ w) (hw' : w ≤ 1) :
     0.594 * (p.info (Law.join o (Law.bit X i)) - p.info o) +
       0.203 * productMean (q.expose X i o).joint (miss X i) * w ≤
         charge (p.absent X i) w := by
-  let f (a : Ω) := (posterior p o (o a)).absent X i
-  let u := fun a ↦ bitSignal (posterior p o (o a)) X i
+  let f (a : Ω) := (Law.posterior p o (o a)).absent X i
+  let u := fun a ↦ bitSignal (Law.posterior p o (o a)) X i
   have hd : drift o u (miss X i) = fun a ↦ gain (f a) := by
     funext a
     exact bit_cross ..
-  have he : p.mean f = p.absent X i := condition_mean p o (miss X i)
+  have he : p.mean f = p.absent X i := Law.condition_mean p o (miss X i)
   have hc := credit_bound p (f := f) (fun a ↦ Law.absent_nonneg ..)
     (fun a ↦ Law.absent_le ..) hw hw'
   rw [he] at hc
@@ -68,7 +69,7 @@ theorem charge_step {w : ℝ} (hw : 0 ≤ w) (hw' : w ≤ 1) :
   change productMean (q.expose X i o).joint (miss X i) ≤ baseline (p.absent X i) -
     1.36 * (p.mean fun a ↦ gain (f a))^2 at hh
   have ht : p.info (Law.join o (Law.bit X i)) ≤
-      p.info o + p.mean (fun a ↦ binEntropy (f a)) := bit_step p o X i
+      p.info o + p.mean (fun a ↦ binEntropy (f a)) := Law.bit_step p o X i
   unfold charge
   linarith only [hc,ht,mul_le_mul_of_nonneg_right hh hw]
 

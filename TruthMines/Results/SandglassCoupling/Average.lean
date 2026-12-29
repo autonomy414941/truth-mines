@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.SandglassCoupling.Gain
+public import TruthMines.Core.InformationTheory.FiniteEntropy
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Paying for the loss in gain by the entropy deficit
@@ -17,6 +19,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ Δ I A B : Type} [Fintype Ω]
@@ -56,7 +59,7 @@ theorem entropy_deficit (p : Law Ω) {f : Ω → ℝ} (hf : ∀ a, 0 ≤ f a) (h
     exact he fun a ha ↦ by
       have := atom_zero p (f := fun a ↦ 1-f a) (fun a ↦ sub_nonneg.mpr (hf' a)) hh ha
       linarith
-  have h := p.mono (fun a _ ↦ tangent (hf a) (hf' a) hp hp')
+  have h := p.mono (fun a _ ↦ binEntropy_tangent (hf a) (hf' a) hp hp')
   rw [Law.sub,Law.add,Law.rmul,Law.rmul,Law.sub,Law.const] at h
   have he' : binEntropy (p.mean f) =
       (1-p.mean f)*(-log (1-p.mean f)) + p.mean f*(-log (p.mean f)) := by

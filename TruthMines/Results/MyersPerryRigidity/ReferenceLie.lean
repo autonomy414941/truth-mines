@@ -1,12 +1,13 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.ReferenceNormal
-import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
+import TruthMines.Results.FiveDimDegenerateHawkingRigidity.Statement
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Differentiate the duality of W and dr. At a radial tangency the
 variation of the metric on the transported vector is twice the scaled Hessian. -/
@@ -46,10 +47,10 @@ private theorem differentiated_row (hx : 0 < r x) (i j : I) :
       fun y => scale a b y * D j r y := by
     filter_upwards [open_domain.mem_nhds hx] with y hy
     exact row_W a b hy j
-  have h := partialAlong_congr_nhds e he i
-  rw [partialAlong_sum e Finset.univ (f := fun k y => reference a b y j k * W a b y k) (fun k _ => (diff hx (smooth a b j k)).mul (diff hx (smooth_W a b k))),
-    partialAlong_mul e (diff hx (smooth_scale a b)) (diff hx hr)] at h
-  simp only [partialAlong_mul e (diff hx (smooth a b j _)) (diff hx (smooth_W a b _))] at h
+  have h := Coordinate.partialAlong_congr_nhds e he i
+  rw [Coordinate.partialAlong_sum e Finset.univ (f := fun k y => reference a b y j k * W a b y k) (fun k _ => (diff hx (smooth a b j k)).mul (diff hx (smooth_W a b k))),
+    Coordinate.partialAlong_mul e (diff hx (smooth_scale a b)) (diff hx hr)] at h
+  simp only [Coordinate.partialAlong_mul e (diff hx (smooth a b j _)) (diff hx (smooth_W a b _))] at h
   exact h
 
 private theorem contracted (hx : 0 < r x) (i j : I) :

@@ -88,7 +88,7 @@ $V=H(A\setminus B\mid A,C)+H(B\setminus A\mid B,C)$.
    and after insertion gives
    $H(C\mid A)\ge\sum_i E_i[a\phi(\lambda b)]$ for
    $\phi(t)=(1+t)\log(1+t)-t\log t$, and likewise with roles exchanged.
-   See [Edges](Edges.lean) and [Noise](Noise.lean).
+   See [SubsetEntropy](../../Core/InformationTheory/SubsetEntropy.lean) and [Noise](Noise.lean).
 3. [Comparison](Comparison.lean) uses nonnegative relative entropy of the
    independent uniform law with respect to the scaled joint law. Their
    marginals agree, so the row and column costs cancel. This yields
@@ -119,7 +119,7 @@ last three terms sum to at most $0.092649$. Substitute the expressions
 for $p,q,z$ and use $E_i(1+\lambda ab)=1$. On each interval of a 36-knot
 mesh, bound $h$ above by a tangent and $\phi$ below by a chord.
 The resulting comparison is separately convex, so all pairs of endpoints
-suffice. [Log](Log.lean) justifies integer checks of both directions
+suffice. [DyadicLog](../../Core/InformationTheory/DyadicLog.lean) justifies integer checks of both directions
 of the log bounds by repeated squaring with downward rounding.
 The Lean kernel checks the data and the interpolation argument.
 Finally $0.699890+0.092649\le\log(2.209)$.

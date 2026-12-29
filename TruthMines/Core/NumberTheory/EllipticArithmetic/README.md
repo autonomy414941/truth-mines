@@ -645,8 +645,9 @@ This does not assert finite generation or the BSD leading-term formula.
 existing native point-group map under base extension. The scalar
 [relative Weil height comparison](../Arith/AlgHeight/NumberFieldExtension.lean)
 is obtained by clearing denominators in Core's normalized-height
-embedding invariance. The comparison and
-[canonical height transport](Heights/Transport.lean) retain their
+embedding invariance. The comparison,
+[canonical height variable changes](Heights/VariableChange.lean) and
+[canonical height base-field transport](Heights/Transport.lean) retain their
 existing number-field BSD callers.
 
 [QuadraticTwistPoints.lean](QuadraticTwistPoints.lean) identifies the

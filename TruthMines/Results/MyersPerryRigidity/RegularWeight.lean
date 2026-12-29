@@ -3,6 +3,7 @@ public import TruthMines.Results.MyersPerryRigidity.HorizonWeight
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 /-! Double exponential regular-shell weight for the same multiplier identity. -/
 
@@ -25,7 +26,7 @@ theorem pair_add (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U)
     (hv : ContDiffOn ℝ ∞ v U) (f : Scalar) :
     pair m f (fun y => u y + v y) x = pair m f u x + pair m f v x := by
   unfold pair pderiv5
-  simp only [partialAlong_add basisVec5 (diff h hx hu) (diff h hx hv),
+  simp only [Coordinate.partialAlong_add basisVec5 (diff h hx hu) (diff h hx hv),
     mul_add, Finset.sum_add_distrib]
 
 theorem pd_exp (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U) (i : I) :
@@ -37,7 +38,7 @@ theorem pd_exp (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U) (i :
 theorem pd_scale (h : Patch m U) (hx : x ∈ U) (hu : ContDiffOn ℝ ∞ u U) (c : ℝ) (i : I) :
     pderiv5 i (fun z => c*u z) x = c * pderiv5 i u x := by
   rw [pd_prod (diff h hx (contDiffOn_const (c := c))) (diff h hx hu)]
-  simp [pderiv5, partialAlong_const]
+  simp [pderiv5, Coordinate.partialAlong_const]
 
 namespace Regular
 
@@ -137,7 +138,7 @@ theorem potential_eq (h : Patch m U) (hx : x ∈ U) (hr : ContDiffOn ℝ ∞ R U
   have hp := cd_coeff h hr hg β
   have hf := cd_pair h hr hr
   have he := sigma_law h hr β l
-  have hz : pair m R (fun _ => β) x = 0 := by simp [pair, pderiv5, partialAlong_const]
+  have hz : pair m R (fun _ => β) x = 0 := by simp [pair, pderiv5, Coordinate.partialAlong_const]
   unfold potential psi massTerm mu
   rw [scalarBox_mul h hx hs hp, box_weight h hx hr contDiffOn_const hs he,
     pair_symm h hx (sigma R β l) (coeff m R γ β),
