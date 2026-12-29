@@ -1,6 +1,6 @@
 module
 public import TruthMines.Results.MyersPerryRigidity.GaugeContinuation
-public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.CollingCalibration5
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -124,7 +124,7 @@ theorem smooth_moment (P : NormalRays V H s L) (n : ℕ) (hu : ContDiffOn ℝ �
   have hc : ContDiffOn ℝ ∞ (fun z : Vec5 × ℝ => (1-z.2)^n * u (P.path z))
       (W ×ˢ Ioo (0-ε) (1+ε)) :=
     ((contDiffOn_const.sub contDiffOn_snd).pow n).mul (hu.comp hp hm)
-  exact ((contDiffOn_intervalIntegral_finiteDim ho zero_le_one he hc).contDiffAt
+  exact ((TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim ho zero_le_one he hc).contDiffAt
     (ho.mem_nhds hx')).contDiffWithinAt
 
 end NormalRays
