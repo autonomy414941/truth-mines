@@ -1,0 +1,837 @@
+% SPDX-License-Identifier: MIT
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{slashed}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,mathtools,bm,enumitem}
+\usepackage[margin=1.01in,headheight=14pt]{geometry}
+\usepackage{xcolor,fancyhdr,booktabs}
+\definecolor{accent}{HTML}{005B5B}
+\definecolor{ink}{HTML}{182D46}
+\usepackage[colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+ pdfauthor={Truth Mines research notes},pdftitle={Wilson flow in a ball and the separated free signal}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{accent}\sffamily LOCALIZED FLOW AND THE FREE FIELD TEST}
+\fancyhead[R]{\small\sffamily\color{ink}Research note}
+\fancyfoot[L]{\small\sffamily\color{ink}Four-dimensional relativistic field theory}
+\fancyfoot[R]{\small\thepage}
+\renewcommand\headrulewidth{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Om}{\Omega}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spc}{\operatorname{spec}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\vev}[1]{\langle\Omega,#1\Omega\rangle}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength\emergencystretch{1.8em}
+\allowdisplaybreaks[2]
+
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\unit}{\mathbf 1}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\grad}{\mathrm{grad}}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\small\sffamily\bfseries\color{accent} MATHEMATICAL PHYSICS \quad / \quad WORKING NOTE X}\par
+\vspace{1.2em}
+{\noindent\LARGE\bfseries\color{ink}Wilson flow in a ball and the separated free signal\par}
+
+\noindent
+A four-dimensional flow centered anew at each insertion can
+be exactly local at positive physical radius. We first specify
+one such Wilson observable at finite cutoff, including the
+scale of the flow clock and its behavior under link inversion.
+We then solve its Gaussian curvature test, keeping the same
+compact cutoff in the evolution. In that test the boundary
+correction to a separated curvature covariance is
+\emph{exactly zero}. The one-point variance does change.
+
+\medskip
+\noindent
+The comparison theorem below includes the bounded nonlinear
+observation, a lower bound after smearing, and a joint
+shrinking-radius computation of all separated moments. The
+limit of the comparison is a Wick square in a massless
+theory. No approximation of the interacting Wilson law by
+this comparison is asserted.
+
+\section{The actual lattice support}
+
+Take a compact connected simple group $G$ with a faithful
+unitary representation $R_G$ and use its normalized
+real Hilbert--Schmidt metric. The dimension of the Lie
+algebra is denoted $g$. Use a periodic hypercubic lattice of
+spacing $a$ with injectivity radius larger than the balls under
+discussion, or the infinite lattice. Set
+\[
+    S_0(U)=\sum_p(1-\re\Tr R_G(U_p)/\dim R_G).
+\]
+We write the Wilson law with weight $\exp(-bS_0)$, using
+local gradients of $S_0$ without the coefficient $b$ in the
+flow. Choose $0\le\eta\le1$ smooth, one on $[0,1/2]$ and
+zero on $[7/8,\infty)$. For a lattice site $x$ and radius
+$\rho$ let $R=\rho/a>16$. For each positive oriented link
+$e$ put
+\[
+   M_x(e)=\eta(|\mathrm{mid}(e)-x|/\rho)^2 .
+\]
+For any fixed $\kappa>0$ solve separately for each center
+\begin{equation}\label{flow}
+  \frac{\dd}{\dd s}V_e=-M_x(e)\nabla_e S_0(V)\,V_e,\qquad
+  V(0)=U,\qquad 0\le s\le\kappa R^2 .
+\end{equation}
+Here $\dd/\dd s$ denotes differentiation in dimensionless
+lattice time. Equivalently the physical flow time is
+$\kappa\rho^2$ and the right side in physical units has
+an extra $a^{-2}$. In a tangent vector of the form $XV_e$
+the derivative pairs $\nabla_e S_0$ with $X$.
+
+One possible scalar uses the clover two-form. At $x$ take
+the four loops starting there around adjacent elementary
+squares in an oriented plane, all traversed with that
+orientation. Average their represented matrices, take
+the skew-Hermitian part, and project orthogonally onto the
+represented Lie algebra. Call the result $F_{\mu\nu}^{\rm cl}$,
+in lattice units. Use
+\begin{equation}\label{scalar}
+ O_{a,\rho}(x)=\tanh\!\left(\lambda_{a,\rho} R^4
+       \sum_{\mu<\nu}|F_{\mu\nu}^{\rm cl}(V(\kappa R^2),x)|^2
+                         \right),\qquad \lambda_{a,\rho}>0 .
+\end{equation}
+The coefficient is independent of position. We leave
+coupling and operator matching open. For example a coefficient
+proportional to a renormalized inverse coupling times
+$\kappa^2$ uses the physical factor $\tau^2$ with
+$\tau=\kappa\rho^2$.
+
+\begin{theorem}[Support and symmetry]\label{wilson}
+The observable \eqref{scalar} is gauge invariant, bounded
+and depends only on bare links with both endpoints inside
+$B(x,\rho)$. It is equivariant as a scalar under translations
+and all signed permutations of axes that preserve the
+lattice law. In a reflection-positive Wilson state it has
+joint reflection positivity on positive-time words whose
+centers have time strictly greater than their respective
+radii. This includes words with different radii.
+\end{theorem}
+\begin{proof}
+There are only finitely many active links. Smoothness and
+compactness give a unique solution at every finite flow time.
+Gauge invariance of $S_0$ and invariance of the metric give
+\[
+      \nabla_e S_0(h\cdot V)=
+               \Ad(h_{\mathrm{tail}(e)})\,\nabla_e S_0(V).
+\]
+The transformed solution therefore solves the transformed
+initial value problem. For a reversed link $V^{-1}$ the
+left coefficient of its velocity is
+$-\Ad(V^{-1})(\dot V V^{-1})$. This is an isometry on
+tangents. Both the plaquette action and the midpoint weight
+are invariant under relabeling and the requisite inversions,
+so uniqueness also gives the signed permutation law. The
+clover transforms by conjugation and as an antisymmetric
+two-form in the space indices, including the sign on
+reversal. Its squared norm yields the stated scalar.
+
+The flow uses exactly the original values of links of zero
+mobility. An active link has midpoint at distance below
+$7\rho/8$ from the center. Each vertex of any face
+containing it is within $\sqrt5\,a/2$ of that midpoint.
+All coefficients in the active system, including the
+frozen input links, thus use only the claimed ball. The
+central clover uses only vertices within $\sqrt2\,a$.
+This support statement is for the central observable.
+A frozen link outside the ball still equals its own input.
+Finally each positive-time word in the theorem is an ordinary
+positive-side test of the bare variables. Reflection takes
+its separate flow problems into the corresponding reflected
+flow problems. Bare positivity proves the assertion.
+\end{proof}
+
+Radial mobility does not implement a nonlattice rotation.
+Even the rational rotation with entries $3/5,4/5$ requires
+a separate continuum comparison. Also \eqref{flow} differs
+from an untruncated heat evolution. For example Euclidean
+heat smoothing of a free scalar of mass $m>0$ gives, at
+fixed spatial momentum, temporal multiplier
+\[
+           e^{-2\tau(p_0^2+|\vec p|^2)}
+                     /(p_0^2+|\vec p|^2+m^2).
+\]
+The Fourier transform in time is smooth and even with
+strictly negative second derivative at zero. Smearing in
+space preserves this fact for any nonzero spatial test.
+The reflected difference of insertions at $\epsilon$ and
+$2\epsilon$ then has negative square for small $\epsilon$,
+by Taylor expansion at zero. Bumps may replace the point
+times. This counterexample precludes an argument based
+only on smoothing and bare positivity.
+
+\section{A comparison field with a strictly localized flow}
+
+We give the comparison in infinite volume on the unit
+lattice $\mathbb Z^4$. It is also the first variation of
+\eqref{flow} at the identity, with a specific Gaussian
+choice of curvature. Each of the $g$ colors is an independent
+copy. Write $d$ for the real link-to-face curl and $d_2$
+for the face-to-cube coboundary. All components use positive
+cell orientations, with one orientation per face. Let $P$
+be the orthogonal projection in $\ell^2$ of faces onto
+$\overline{\im d}$. Use a centered Gaussian face field
+$F$ of covariance $P$. Only finite linear combinations
+are needed, and this prescription is consistent by
+positivity. The linearized action is $\frac12\|dA\|^2$,
+since the second derivative of the represented deficit
+at identity equals the chosen metric. The curvature
+covariance at unit strength is precisely the projection.
+Indeed the Fourier symbols are
+\[
+  D(k)=v(k)\wedge,\quad v_\mu(k)=e^{\ii k_\mu}-1,\qquad
+  \omega(k)=\sum_\mu |v_\mu(k)|^2,\qquad
+             \widehat P(k)=D(k)D(k)^*/\omega(k)
+                      \quad(k\ne0).
+\]
+These formulas follow from the adjunction of wedge and
+contraction and their anticommutator $\omega$. In
+particular $d_2 P=0$. They are independent of a gauge for
+the longitudinal part of $A$.
+
+The first-order link flow is $\dot A=-M_x d^*dA$, so that
+the face field evolves by
+\[
+    K_x(s)=\exp(-s L_x), \qquad L_x=dM_x d^*,\qquad
+      Y_x=R^2 B_x K_x(\kappa R^2)F .
+\]
+Here $x$ is in lattice units, $M_x$ is the midpoint
+multiplier at scale $R$, and $B_x$ averages the four
+parallel oriented faces incident to $x$ for each of the
+six index pairs. We also write $K_x$ for the final
+operator. The matrix acting on colors is always the identity.
+Both $P L_x=L_x$ and $L_x P=L_x$ hold.
+The comparison observable at a fixed $\lambda>0$ is
+\begin{equation}\label{tanh}
+                  O_x=\tanh(\lambda |Y_x|^2).
+\end{equation}
+
+\begin{lemma}[Exact cross covariance]\label{exact}
+For two disjoint physical balls (allowing different radii
+$R_x,R_y$ in lattice units),
+\begin{equation}\label{match}
+         \E Y_x Y_y^\T
+           = R_x^2 R_y^2\, B_x P B_y^*
+                          \otimes I_g .
+\end{equation}
+The result is independent of both flow times and the detailed
+mobilities. It holds on a finite lattice as well with the
+corresponding curl projection.
+\end{lemma}
+\begin{proof}
+The matrix $A_x=K_x-I$ has rows and columns supported on
+the faces incident to active links. All these faces are in
+the actual ball. Moreover $P A_x=A_x P=A_x$, by the power
+series. It follows that
+\[
+             K_x P K_y=P+A_x+A_y+A_x A_y .
+\]
+The last term vanishes by disjointness, and the two middle
+terms vanish between the indicated clover tests.
+\end{proof}
+
+One cannot deduce a positive lower bound for the nonlinear
+observable by simply inserting a free heat kernel with an
+unspecified relative boundary error. Lemma~\ref{exact}
+avoids such an error. It still leaves a one-point estimate,
+since the clover variables have large ultraviolet variance
+before smoothing.
+
+
+\paragraph{Reflection positivity of the comparison.}
+The infinite-lattice Gaussian just used has the required
+bare reflection positivity for curvature tests. To verify it,
+represent the covariance by independent real link potentials
+with scalar Fourier multiplier $1/\omega(k)$, then take curl.
+The multiplier is locally integrable in four dimensions.
+For a positive-side face test $f$, the current $j=d^*f$
+is divergence free and uses only positive-side links.
+After spatial Fourier transform at $p\ne0$ write
+\[
+   4\sinh^2(\alpha/2)=\sum_{i=1}^3 |e^{\ii p_i}-1|^2,\quad
+   q=e^{-\alpha},\qquad
+   J_\mu(p)=\sum_t q^t\widehat j_\mu(t,p).
+\]
+The temporal Green function is
+$q^{|t|}/(2\sinh\alpha)$, by substitution in the
+one-dimensional difference equation. A temporal link starting
+at $t$ is reflected to a reversed link starting at $-t-1$ in
+positive orientation. Thus the reflected integrand is
+\[
+        \frac{\sum_{i=1}^3 |J_i|^2-q|J_0|^2}{2\sinh\alpha}.
+\]
+Divergence gives $(1-q)J_0=\sum_i(e^{-\ii p_i}-1)J_i$,
+and $(1-q)^2=q\sum_i|e^{\ii p_i}-1|^2$ proves nonnegativity.
+The measure-zero point $p=0$ causes no problem. Gaussian
+positivity on functions follows by expanding the exponential
+of the reflected covariance for characteristic functions
+and using their totality in finite-dimensional Gaussian
+$L^2$. This includes the localized observables by the same
+support proof as above.
+
+\section{Uniform size of a core value}\label{core}
+
+Write $\Delta$ for the positive scalar nearest-neighbor
+Laplacian. Its heat kernel $p_s$ and a product $\nabla^j$
+of $j$ unit forward or backward differences satisfy for
+every nonnegative integer $k$
+\begin{equation}\label{heat}
+  |\nabla^j p_s(z)|\le
+   C_{j,k}(1+s)^{-(4+j)/2}
+                   (1+|z|/\sqrt{1+s})^{-k}.
+\end{equation}
+Indeed integrate the Fourier multiplier
+$e^{-s\omega}$ times the difference factors. For $s\ge1$,
+$\omega\ge c|p|^2$ in the basic cube. A derivative of order
+$l$ of $e^{-s\omega}$ is bounded by
+$C_l s^{l/2} e^{-c's|p|^2}$, using the linear zero of the
+first derivative of $\omega$ and bounded higher derivatives.
+An undifferentiated difference factor costs $C|p|$ and a
+differentiated one costs $C_l$. Hence $k$ derivatives of
+the multiplier have $L^1$ norm at most
+$C_{j,k}s^{(k-4-j)/2}$. Integrate by parts in the coordinate
+of largest displacement and combine with the zero-derivative
+estimate. For $s\le1$ all the derivative bounds are uniform.
+This proves \eqref{heat}. In particular
+$\|p_s\|_2\le C/(1+s)$ by the semigroup law.
+
+\begin{theorem}[Ultraviolet estimate for the comparison]\label{size}
+For each fixed $\kappa>0$ and all sufficiently large $R$,
+\[
+                 \E Y_x Y_x^\T=v_R I_{6g},\qquad
+                   0<c_\kappa\le v_R\le C_\kappa<\infty .
+\]
+The bounds only use full mobility in the inner half-ball,
+nonnegative mobility and vanishing mobility outside the
+specified support. The scalar covariance form uses also
+signed permutation symmetry.
+\end{theorem}
+\begin{proof}
+By translation take $x=0$. For one color and any face vector
+$f\in\ell^2$ of norm one set $u(s)=K_0(s) P f$. This has
+norm at most one, and $d_2 u=0$. On a ball of radius $R/3$
+about zero and for large $R$, each component solves
+\[
+          \partial_s u=-dd^*u
+           =-(dd^*+d_2^* d_2)u=-\Delta u .
+\]
+The last equality is the lattice Hodge identity, also
+immediate from the symbols. The full-mobility condition is
+only needed on the links of the faces used in this equation.
+
+Use a smooth scalar cutoff $\chi$, one through $R/8$ and
+zero from $R/4$ in lattice units, sampled from a fixed
+profile by scaling the base vertex. For $w=\chi u$ the
+global equation is
+\[
+          (\partial_s+\Delta)w=[\Delta,\chi]u .
+\]
+At time $S=\kappa R^2$ and any base vertex $z_0$ within two
+steps of zero, Duhamel gives
+\begin{equation}\label{duh}
+ |u(S,z_0)|\le \|p_S\|_2+
+           \int_0^S\|[\Delta,\chi] p_{S-v}(z_0-\cdot)\|_2\dd v
+\end{equation}
+for each component. We moved the commutator to the kernel
+by skew-adjunction. On its support $|z-z_0|\asymp R$.
+There \eqref{heat} bounds $p_s$ by $C_\kappa R^{-4}$ and
+its first differences by $C_\kappa R^{-5}$ throughout
+$0\le s\le S$. The commutator on a scalar $h$ is
+\[
+    h(z)\Delta\chi(z)
+    +\sum_{|e|=1}(\chi(z)-\chi(z+e))(h(z+e)-h(z)).
+\]
+Apply the cutoff bounds $O(R^{-2})$, $O(R^{-1})$. Its
+pointwise size on the kernel is at most $C_\kappa R^{-6}$
+on $O(R^4)$ sites, so \eqref{duh} is at most
+$C_\kappa R^{-2}$. Taking the supremum over $f$ proves the
+desired upper bound by the row norm of $R^2 B_0 K_0 P$.
+
+For the lower bound choose a unit color and one coordinate
+pair $\mu<\nu$. Take a compactly supported potential
+$A_\nu(z)=z_\mu \chi_1(z/R)$ with other components zero,
+where $\chi_1$ is smooth, equal to one on the ball of
+radius $2$ and zero outside radius $3$. Then $f=dA$ is
+the constant unit $\mu\nu$ field throughout the ball of
+radius $3R/2$. It has norm at most $C R^2$ by bounded
+differences. Also $P f=f$ and $M_0 d^* f=0$ since all
+active links see constant curvature. Thus $K_0 f=f$ for
+every time, and the chosen clover row on $f$ is one.
+Duality proves the lower bound.
+
+Independent colors give the color factor. Signed axis
+reflections about the center kill the cross terms between
+distinct clover components, and permutation symmetry gives
+equal variances. All covariance statements for the Gaussian
+follow from the projection and use no pointwise construction
+of an infinite-dimensional density.
+\end{proof}
+
+\section{The separated Wick calculation}
+
+Use physical positions $z=ax$ for the moment. For
+$z-w\ne0$ define the matrix $\mathcal C$ on the six planes
+per color by
+\begin{align}
+  G(y)&=\frac1{4\pi^2|y|^2},\nonumber\\
+ \mathcal C_{\mu\nu,\alpha\beta}(y)
+   &=-\delta_{\nu\beta}\partial_\mu\partial_\alpha G(y)
+     +\delta_{\nu\alpha}\partial_\mu\partial_\beta G(y)
+      +\delta_{\mu\beta}\partial_\nu\partial_\alpha G(y)
+     -\delta_{\mu\alpha}\partial_\nu\partial_\beta G(y),
+                                                        \label{curv}
+\end{align}
+with the color identity understood. For $y=r e_0$ the three
+magnetic diagonal terms are $1/(\pi^2 r^4)$ and the three
+electric ones are $-1/(\pi^2 r^4)$, per color. All other
+entries vanish. This follows from
+$\partial_i\partial_j G(y)=
+ (-\delta_{ij}+4y_i y_j/|y|^2)/(2\pi^2|y|^4)$.
+By covariance on two-forms all singular values at distance
+$r$ therefore equal $1/(\pi^2 r^4)$.
+
+\begin{lemma}[Separated scaling]\label{scaling}
+For disjoint balls,
+\[
+   \|\E Y_x Y_y^\T\|\le C\,\rho_x^2\rho_y^2
+                                  /|a(x-y)|^4 .
+\]
+If $a(x-y)\to z\ne0$ as $a\downarrow0$ and
+$R_x,R_y$ are sufficiently large,
+\begin{equation}\label{cross}
+       \frac{\E Y_x Y_y^\T}{\rho_x^2\rho_y^2}
+                             \longrightarrow \mathcal C(z).
+\end{equation}
+The convergence is locally uniform away from coincidence.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{exact} the ratio is $a^{-4}B_x P B_y^*$
+with the color identity. Each entry of $P$ is a sum of
+second lattice differences of $\int_0^\infty p_s\dd s$
+by the Fourier formula. For large $|x-y|$ integrate
+\eqref{heat} with $j=2$, $k=8$, splitting at
+$s=|x-y|^2$. This gives the stated fourth power, with
+bounded shifts for the clovers. Bounded distances can
+be handled directly by the projection norm.
+
+For the limit put $s=t/a^2$ in each heat integral. At
+$t>0$ the rescaled second difference divided by $a^6$
+converges to its derivative of the continuum heat kernel,
+by setting the Fourier variable to $a p$ and using
+$\omega(ap)\ge c a^2|p|^2$. In \eqref{heat} the rescaled
+bound is
+\[
+ C (a^2+t)^{-3}
+         (1+c|z|/\sqrt{a^2+t})^{-8}.
+\]
+It is bounded at small $t$ locally off $z=0$ and integrable
+at infinity. The continuum integral is \eqref{curv}, with
+opposite derivatives at opposite endpoints. This proof
+also applies to any converging sequence of displacements
+in a compact set off zero, proving local uniformity.
+\end{proof}
+
+
+\subsection{The one-point limit exists}\label{onepoint}
+
+We record a convergence argument so that no subsequential
+choice of the one-point variance is needed. Let $h=1/R$,
+center at zero and isometrically embed unit-lattice
+$\ell^2$ into $L^2(\R^4)$ by assigning $h^{-2}$ times
+each entry to its cell $h(z+[0,1)^4)$. Use base vertices
+for all orientations. Let $\Pi_h$ be averaging onto these
+step functions. Denote the scaled differences by $d_h,d_{2,h}$
+(with factors $h^{-1}$), and the continuum operators on
+forms by $d_c,d_{2,c}$. We use the same letter $\eta$
+for the radial function on $\R^4$.
+
+\begin{lemma}[Strong limits]\label{mosco}
+In this embedding the projections $P_h\Pi_h$ and the
+contractions
+\[
+   \exp(-\kappa d_h M_h d_h^*)\Pi_h
+\]
+converge strongly to the exact-form projection $P_c$ and
+the contraction $S_\kappa$ of the closed form
+\[
+             q(f)=\|\eta d_c^*f\|_2^2,\qquad
+             f\in L^2,\quad \eta d_c^*f\in L^2 .
+\]
+The derivative in the domain is distributional.
+$M_h$ is squared mobility amplitude, evaluated at the
+link midpoints in scaled coordinates.
+\end{lemma}
+\begin{proof}
+For $v_h=P_h\Pi_h f$, weak limits are closed by
+$d_{2,h}v_h=0$ tested on smooth compactly supported forms.
+The weak limit of $\Pi_h f-v_h$ is orthogonal to all curls
+of smooth compactly supported potentials, by the adjoint
+relation and difference convergence on such tests.
+In $\R^4$ the closed $L^2$ two-forms equal the closure
+of these curls. For example an element of the closed
+subspace perpendicular to all curls is both closed and
+co-closed, hence harmonic and zero by Fourier transform.
+Thus $v_h\rightharpoonup P_c f$. Convergence of norms
+follows from $\|v_h\|^2=\langle v_h,f\rangle$.
+
+For the second assertion the form is closed by distributional
+testing, and smooth compactly supported forms are a core.
+Indeed first truncate at a distance beyond the support of
+$\eta$, then mollify. To justify the latter, the commutator
+between $\eta\partial_j$ and convolution with a smooth
+compactly supported mollifier $\chi_\epsilon$ has operator
+norm bounded uniformly on $L^2$. Integration by parts gives
+a bound by the Lipschitz norm times
+$\|\chi_\epsilon\|_1+\||x|\nabla\chi_\epsilon\|_1$.
+The commutator tends strongly to zero on smooth functions,
+hence on $L^2$ by density. Apply this to the finite sum in
+the coderivative.
+
+The discrete forms are $\|M_h^{1/2}d_h^* f_h\|_2^2$.
+Along weakly converging sequences of bounded form norm,
+any weak limit of the differentiated expressions equals
+$\eta d_c^* f$ by testing on smooth link forms. Indeed
+$d_h M_h^{1/2}\Pi_h$ on such a test converges strongly to
+$d_c(\eta\,\cdot)$ by Taylor expansion, including the
+orientation-dependent midpoint shifts of size $h/2$.
+This gives the lower semicontinuity bound. Conversely
+cell averages of smooth compactly supported $f$ converge
+in norm and form by the same difference convergence.
+Use the core and diagonal approximation for general $f$.
+
+For completeness minimize $\|f_h-\Pi_h u\|^2+t\,q_h(f_h)$
+for any $u\in L^2$ and $t>0$. The preceding two bounds
+identify all weak limits with the unique continuum minimizer
+and give convergence of the minimum. Each of the two terms
+then converges by lower semicontinuity, so convergence of
+the minimizers is strong. This is strong convergence of
+the resolvents. Take fixed powers and use uniform scalar
+approximation of $e^{-\kappa v}$ by
+$(1+\kappa v/n)^{-n}$ on $v\ge0$ to conclude. Uniformity
+follows by first taking a large compact interval and using
+monotonicity in $v$ on its complement.
+\end{proof}
+
+\begin{prop}[Limit of the core rows]\label{limit}
+The embedded rows of $R^2 B_0 K_0 P$ converge strongly in
+$L^2$. In particular $v_R\to v_*\in(0,\infty)$. At fixed
+positive physical radii and converging physical centers the
+Gaussian observations have a joint limit, covariant under
+all Euclidean rotations on the two-form indices. This
+includes overlapping balls.
+\end{prop}
+\begin{proof}
+The proof of \eqref{duh} also bounds the first lattice
+differences of $u(S,z)$ by $C_\kappa R^{-3}$ for
+$|z|\le R/16$. Use a first difference of the heat kernel in
+the terminal variable, with $\|\nabla p_S\|_2\le C_\kappa R^{-3}$
+by Fourier integration and one further power $R^{-1}$
+in the commutator by \eqref{heat}. Therefore replacing a
+clover row after scaling by the average of one orientation
+against cell weights from a radial probability bump in
+$|z|<\epsilon R$ costs $C_\kappa(\epsilon+1/R)$ in row norm,
+for fixed small $\epsilon$. Indeed each evaluation can be
+joined to a clover site in at most $C(\epsilon R+1)$ steps.
+With the factors $R^2$ the embedded averaging vector is
+exactly the cell average of the continuum bump at radius
+$\epsilon$. The averaged row converges strongly by
+Lemma~\ref{mosco}, applied to $P_h$ after the contraction.
+Taking $\epsilon\downarrow0$ by the uniform error proves
+the strong limit of the original rows. The size bounds
+exclude zero and infinity.
+
+To compare different radii, use the common physical mesh
+$a$. The embedding for each center and radius differs from
+the unit-radius embedding by translation and $L^2$-unitary
+dilation (factor $\rho^{-2}$). These operations are strongly
+continuous at positive radii, so all row inner products
+converge. Continuum exterior differentiation, projection,
+radial multiplication and the averaged tests have the
+stated covariance. Take the norm limit of the averaged
+rows. Finite centered Gaussian laws are determined by the
+limiting Gram matrices. Bounded continuous functions of the
+variables therefore converge in moments as well.
+\end{proof}
+
+\section{A bounded signal that survives averaging}\label{nonlinear}
+
+Let $d_0=6g$ and $Z$ be a standard $d_0$-dimensional real
+Gaussian vector. Define
+\begin{equation}\label{coeff}
+  H(v)=\E (Z_1^2-1)\tanh(\lambda v |Z|^2),\qquad
+                     c(v)=H(v)/(2v).
+\end{equation}
+For $v>0$, $H(v)>0$. In fact exchangeability gives
+$d_0 H(v)=\operatorname{Cov}(|Z|^2,\tanh(\lambda v|Z|^2))$,
+positive by using two independent copies and strict
+monotonicity. Both coefficients are bounded above and
+strictly below on the compact variance interval from
+Theorem~\ref{size}.
+
+\begin{theorem}[Nonlinear separated signal]\label{signal}
+For equal radii and disjoint balls set
+$A=\E Y_xY_y^\T/v_R$. Then
+\begin{equation}\label{herm}
+   \tfrac12 H(v_R)^2 \|A\|_{\HS}^2
+       \le \operatorname{Cov}(O_x,O_y)\le\|A\|_{\rm op}^2 .
+\end{equation}
+Consequently the continuum comparison at a fixed radius
+has covariance between positive constants times
+$(\rho/|z|)^8$ for $|z|>2\rho$. In particular it gives a
+positive smeared reflected pair near separation $8\rho$
+for every $g\ge1$.
+\end{theorem}
+\begin{proof}
+Use orthogonal changes of basis on the two standardized
+vectors to diagonalize their cross covariance by singular
+values $\sigma_i\in[0,1]$. Both tests are unchanged by
+these basis changes. Expand the centered radial function
+in orthonormal product Hermite polynomials. The resulting
+covariance is
+\[
+       \sum_{\alpha\ne0} f_\alpha^2
+                               \prod_i\sigma_i^{\alpha_i}.
+\]
+This follows from the Gaussian generating function for a
+pair in each coordinate, then by $L^2$ approximation. Each
+coordinate degree is even. The second-degree coefficients
+are $H(v_R)/\sqrt2$ on the normalized $Z_i^2-1$ modes,
+and the sum of all squares is at most one. This proves
+\eqref{herm}, including singular joint laws by continuity.
+Use Lemma~\ref{scaling}, Proposition~\ref{limit} and
+\eqref{curv}. Reflected bumps can be supported in small
+neighborhoods of $\pm4\rho e_0$, where the lower bound
+persists throughout the product of the supports.
+\end{proof}
+
+
+\section{Shrinking the comparison balls}
+
+For disjoint centers use a common radius and set
+\begin{equation}\label{normalize}
+       Q_{a,\rho}(x)=\frac{O_x-\E O_x}{c(v_R)\rho^4}.
+\end{equation}
+The denominator is of order $\rho^4$. This is stronger
+decay than the general upper estimate of order $\rho$ on
+a reflected norm in \texttt{diagonal.tex}. We give both a
+growth estimate and a separated limit.
+
+\begin{theorem}[All separated moments]\label{moments}
+Let $n\ge2$, $\delta=\min_{i<j}|a(x_i-x_j)|>2\rho$ and $R$
+sufficiently large. There is a fixed $C$ depending only
+on the comparison parameters such that
+\begin{equation}\label{growth}
+     \left|\E\prod_{i=1}^n Q_{a,\rho}(x_i)\right|
+                          \le (C n)^n\,\delta^{-4n}.
+\end{equation}
+As $a\to0$ and $\rho\to0$ with $a x_i\to z_i$ distinct,
+the moments converge to the separated Wick moments of
+the scalar $:\!|F_c|^2\!:$ of the free massless curvature
+with cross kernel \eqref{curv}. Explicitly, put two labeled
+legs of the same plane and color at each vertex, pair the
+legs with no same-vertex pair, multiply the corresponding
+cross entries and sum over all pairings and all vertex
+indices. The result also holds in the iterated limit of
+first fixing $\rho$. Compactly supported smooth tests off
+the diagonals have the corresponding limits.
+\end{theorem}
+\begin{proof}
+Standardize the $n$ vectors by dividing by $\sqrt{v_R}$.
+Their block covariance has the form $I+A$, with zero
+diagonal blocks in $A$. Lemma~\ref{scaling} gives
+\[
+                \|A\|_{\rm op}\le C_0 n(\rho/\delta)^4
+                                   =:\alpha .
+\]
+Temporarily replace $A$ by $t A$. For complex $|t|\alpha\le1/4$
+the centered product expectation $f(t)$ before the
+normalization in \eqref{normalize} is holomorphic, with
+$|f(t)|\le C_1^n$. Indeed use the finite Gaussian density
+with the determinant square root continued from zero.
+The inverse differs from identity in operator norm by at
+most $1/3$, so the real part of the quadratic form is at
+least $2/3$ of the identity form. The determinant factor
+is at most $(4/3)^{nd_0/2}$ in modulus and the test factors
+are bounded. All centering constants are independent of $t$.
+
+The Taylor coefficient of degree $l$ is obtained by
+applying
+\begin{equation}\label{operator}
+         \frac1{l!}\left(
+            \sum_{i<j}\sum_{u,v=1}^{d_0}
+                 A_{iu,jv}\,\partial_{iu}\partial_{jv}
+                       \right)^l
+\end{equation}
+to the product of tests and averaging at independent
+standard vectors. To verify this identity, differentiate
+the Fourier transform of the Gaussian density at $0$ and
+integrate by parts. Derivatives of each fixed order of the
+tests have at most polynomial growth. A vertex receiving
+no derivative gives zero by centering and one derivative
+gives zero by evenness. Thus $l\ge n$. At $l=n$ every
+vertex receives exactly two derivatives. Only the
+second Hermite projection of each test contributes,
+by the same integration by parts. This is precisely
+\[
+                  c(v_R)(|Y_i|^2-d_0 v_R) .
+\]
+Replacing all tests by these quadratic polynomials has no
+terms of order above $n$, by degree. Wick expansion gives
+exactly the pairing formula after division by
+$(c(v_R)\rho^4)^n$, using cross entries
+$\E Y_i Y_j^\T/\rho^4$. Self contractions cancel by
+centering of the quadratic polynomials.
+
+If $\alpha\le1/8$, Cauchy estimates at radius $1/(4\alpha)$
+bound $|f(1)|$ by $2 C_1^n(4\alpha)^n$ and the remainder
+after the leading term by $2 C_1^n(4\alpha)^{n+1}$. The
+zero matrix is immediate. If $\alpha>1/8$, the crude
+absolute bound on the normalized product is at most
+$C_2^n\rho^{-4n}\le(C_3 n)^n\delta^{-4n}$. This proves
+\eqref{growth}. For fixed separated limiting points the
+normalized remainder is $O_{n,\delta}(\rho^4)$.
+Lemma~\ref{scaling} now proves the joint limit, without
+needing convergence of the one-point variance. The
+one-point limit does supply existence at fixed radius by
+Proposition~\ref{limit}. Local uniformity on compact
+separated configurations and ordinary Riemann sums finish
+the proof.
+\end{proof}
+
+In particular the two-point value is
+\begin{equation}\label{twopt}
+              2\|\mathcal C(z)\|_{\HS}^2
+                    =\frac{12g}{\pi^4 |z|^8} .
+\end{equation}
+This normalization sums the six independent planes per
+color. For a nonnegative nonzero smooth positive-time test
+$h_*$ of compact support the reflected two-point norm
+is strictly positive. Using the square root of that
+reflected covariance of the centered, unscaled $O$ instead
+of $c(v_R)\rho^4$ in \eqref{normalize} therefore gives the
+same limiting field up to the fixed corresponding factor
+from \eqref{twopt}.
+
+The estimate \eqref{growth} controls tests off all
+diagonals. It makes no claim of ordinary integration of
+$|z|^{-8}$ at zero in four dimensions. For example under
+positive ordered times the smallest time gap gives a
+lower bound on $\delta$, and multiplying by its $4n$-th
+power removes the singular factor. Reflection positivity
+passes for finite positive-time words tested away from
+coincidence by the exact support margin. Wick pairings
+connecting two separating groups decay by \eqref{curv}.
+They give power decay, and \eqref{twopt} excludes a
+positive gap in this example.
+
+\section{What is required on the interacting law}
+
+The support and symmetry theorem used no perturbation theory.
+The projection identity and the calculation of
+\eqref{twopt} used the Gaussian curvature law throughout.
+For instance, a sufficient transfer of the lower signal at
+fixed small $\rho$ would be a bound on the error in the
+\emph{centered covariance} at $8\rho e_0$ strictly smaller
+than the lower bound from \eqref{herm} after taking the
+cutoff limit. A quantitative probability comparison for
+the one-ball and joint two-ball tests would also suffice.
+An unspecified absolute $O(e^{-2})$ term is not such a
+bound. Even a fixed positive two-point signal supplies no
+uniform many-point estimate like \eqref{growth} after
+renormalization. These are separate questions. Under the
+full heat test a Wilson point witness would give a
+nonvanishing smeared pair by the diagonal regularity theorem.
+
+The covariance calculation gives another diagnostic for
+proposed proofs of interaction. A nonlinear bounded function
+of a Gaussian curvature need not be Gaussian, and neither
+need its limiting Wick square. The existence of such
+nonzero higher moments is compatible with free dynamics.
+The identification of a Yang--Mills field algebra needs
+its own dynamical and short-distance tests.
+
+\section{Independent checks}
+
+The standalone \texttt{ballcheck.py} separates its
+non-Abelian tests from its Gaussian ones.
+\begin{enumerate}[leftmargin=*]
+\item In $\SU(2)$ and $\SU(3)$ a finite difference of the
+six adjacent Wilson terms checks the gradient. One
+exponential update on a small core checks arbitrary vertex
+rotations, time reflection with inverted links, clover
+energy and independence of an exterior input. A narrower
+mobility support is used in this small example, with the
+support inclusions verified by enumeration.
+\item On a periodic four-dimensional side-six lattice the
+program constructs the curl, applies the projection by
+Fourier inversion and evaluates two local flows at unequal
+times by sparse matrix exponentiation. The separated
+covariance changes by less than $10^{-12}$. Replacing one
+by a whole-lattice flow gives a change of order $10^{-3}$.
+The program also tests $K_x P K_x=P+K_x^2-I$ and scalar
+clover variance.
+\item Independent infinite-lattice heat quadrature uses
+$p_s(z)=\prod_\mu e^{-2s}I_{|z_\mu|}(2s)$ with modified
+Bessel functions. It takes shifted second differences
+before integration, including the clover weights. The
+following entries multiply the unit-strength axial
+electric and magnetic covariances by $\pi^2 n^4$.
+\[
+\begin{array}{c|rr}
+ n&\text{electric}&\text{magnetic}\\\hline
+ 8&-1.169511&1.012609\\
+ 16&-1.036571&1.003753\\
+ 32&-1.008874&1.000967\\
+ 64&-1.002202&1.000244\\
+ 128&-1.000550&1.000061
+\end{array}
+\]
+\item To check \eqref{herm} without Hermite truncation,
+take standardized vectors with all singular values $r$.
+Their squared lengths are conditionally independent gamma
+variables of shape $d_0/2+J$ and scale $2(1-r^2)$,
+where the probability generating function of $J$ is
+$((1-r^2)/(1-r^2 z))^{d_0/2}$. Indeed multiplying the
+conditional Laplace transforms and averaging gives
+$((1+2s)(1+2t)-4r^2st)^{-d_0/2}$, also obtained from
+the correlated Gaussian determinant. The covariance is
+the variance of the conditional mean. Laguerre quadrature
+checks the lower bound and the quadratic limit in dimensions
+$18,48,84$. Finally explicit pairings test the leading
+coefficient in the presence of fourth-order Hermite modes.
+\end{enumerate}
+
+The file \texttt{BallFlow.lean} verifies the two projection
+identities for positive powers, the disjoint and same-ball
+operator algebra, the two-copy covariance identity and a
+finite orthogonal-series bound. All continuum estimates and
+the support theorem are paper arguments.
+
+\end{document}
