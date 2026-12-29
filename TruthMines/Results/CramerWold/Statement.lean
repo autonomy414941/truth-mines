@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
-public import TruthMines.Results.MomentSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
+public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
@@ -21,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.CramerWold
 
-open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar
 open scoped InnerProductSpace
 
 variable {d : ℕ}
@@ -71,7 +72,7 @@ end TruthMines.CramerWold
 
 namespace TruthMines.Results.CramerWold
 
-open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.MomentSlicing TruthMines.CramerWold
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport TruthMines.CramerWold
 
 def Claim.finite_moment : Prop :=
   ∀ {d : ℕ} [NeZero d] {B q : ℝ} {μ ν : Measure (Space d)}

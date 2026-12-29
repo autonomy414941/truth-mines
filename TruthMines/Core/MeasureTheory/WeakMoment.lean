@@ -1,24 +1,40 @@
+/- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.MomentSlicing.Statement
-public import TruthMines.Results.MomentSlicing.Passage
-public import Mathlib.MeasureTheory.Integral.Layercake
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.MeasureTheory.Integral.Layercake
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Integration between two weak power bounds
+# Weak power tails and strong moments
 -/
 
 @[expose] public section
 
 open Set Metric MeasureTheory Real Filter Topology
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal
 
 noncomputable section
 
-namespace TruthMines.MomentSlicing
+namespace TruthMines.Core.MeasureTheory.WeakMoment
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
+/-- The coefficient `A` includes the power of the weak norm. This is a real-valued
+tail bound for finite measures, or measures whose relevant superlevel sets have
+finite mass. The inherited definition uses `Measure.real`, which sends infinite
+mass to zero; it is not a weak-Lp predicate for arbitrary infinite measures.
+All integration and zero-tail results below requiring finite tail mass use the
+stated finite-measure hypotheses. -/
+def Weak {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) (a A : ℝ) : Prop :=
+  ∀ t : ℝ, 0 < t → t^a * μ.real {x | t ≤ f x} ≤ A
+
+section LayerBounds
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ] {f : X → ℝ}
   {a b p A B r : ℝ}
@@ -112,11 +128,87 @@ theorem interpolate (hf : Measurable f) (hn : ∀ x, 0 ≤ f x) (hp : 0 < p) (ha
   rw [show 1-a/p = (p-a)/p by field_simp,show b/p-1 = (b-p)/p by field_simp]
   field_simp
 
-variable {d : ℕ} {q M : ℝ}
+end LayerBounds
 
-lemma Tails.first {ρ : Measure (Space d)} [IsProbabilityMeasure ρ]
-    (h : Tails ρ q M) (hq : 1 < q) : First ρ :=
-  (two_bounds (by fun_prop) (fun _ => norm_nonneg _) zero_lt_one hq
-    (Weak.trivial ρ _) h (by norm_num : (0:ℝ) < 1)).1
+section ZeroTail
 
-end TruthMines.MomentSlicing
+variable {q : ℝ}
+
+lemma Weak.zero {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
+    {f : X → ℝ} (h : Weak μ f q 0) (hn : ∀ x, 0 ≤ f x) : f =ᵐ[μ] 0 := by
+  have he (n : ℕ) : ∀ᵐ x ∂μ, f x < 1 / (n+1 : ℝ) := by
+    rw [ae_iff]
+    simp only [not_lt]
+    rw [← measureReal_eq_zero_iff]
+    refine le_antisymm ?_ measureReal_nonneg
+    exact nonpos_of_mul_nonpos_right (h _ (by positivity)) (by positivity)
+  filter_upwards [ae_all_iff.mpr he] with x hx
+  refine le_antisymm (le_of_not_gt fun h' => ?_) (hn x)
+  obtain ⟨n,hlt⟩ := exists_nat_one_div_lt h'
+  exact (hx n).not_ge hlt.le
+
+end ZeroTail
+
+section Interpolation
+
+variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ] {f : X → ℝ}
+  {a b p A B : ℝ}
+
+lemma scale_interpolation (ha : a < p) (hb : p < b) (hA : 0 < A) (hB : 0 < B) :
+    let r := (B/A)^((b-a)⁻¹)
+    p/(p-a) * A * r^(p-a) + p/(b-p) * B * r^(p-b) =
+      (p/(p-a) + p/(b-p)) * A^((b-p)/(b-a)) * B^((p-a)/(b-a)) := by
+  intro r
+  have he : b-a ≠ 0 := by linarith
+  have h₁ : 1 - (p-a)/(b-a) = (b-p)/(b-a) := by field_simp; ring
+  have h₂ : (p-b)/(b-a) = (p-a)/(b-a)-1 := by field_simp; ring
+  have h₃ : A * r^(p-a) = A^((b-p)/(b-a)) * B^((p-a)/(b-a)) := by
+    rw [← h₁,Real.rpow_sub hA,Real.rpow_one]
+    dsimp only [r]
+    rw [← Real.rpow_mul (by positivity),inv_mul_eq_div,Real.div_rpow hB.le hA.le]
+    ring
+  have h₄ : B * r^(p-b) = A * r^(p-a) := by
+    dsimp only [r]
+    rw [← Real.rpow_mul (by positivity),← Real.rpow_mul (by positivity),
+      inv_mul_eq_div,inv_mul_eq_div,h₂,Real.rpow_sub (by positivity),Real.rpow_one]
+    field_simp
+  rw [mul_assoc,mul_assoc (p/(b-p)),h₄,h₃]
+  ring
+
+lemma interpolate_powers (hf : Measurable f) (hn : ∀ x, 0 ≤ f x)
+    (hp : 0 < p) (ha : a < p) (hb : p < b) (hA : Weak μ f a A) (hB : Weak μ f b B) :
+    Integrable (fun x => f x ^ p) μ ∧ ∫ x, f x ^ p ∂μ ≤
+      (p/(p-a) + p/(b-p)) * A^((b-p)/(b-a)) * B^((p-a)/(b-a)) := by
+  have hz (h : f =ᵐ[μ] 0) : ∫ x, f x ^ p ∂μ = 0 := by
+    refine integral_eq_zero_of_ae ?_
+    filter_upwards [h] with x hx
+    simp [hx,Real.zero_rpow hp.ne']
+  have hu := sub_pos.mpr ha
+  have hv := sub_pos.mpr hb
+  have h₁ := hA.nonneg
+  have h₂ := hB.nonneg
+  refine ⟨(interpolate hf hn hp ha hb hA hB one_pos).1,?_⟩
+  rcases h₁.eq_or_lt with h|h
+  · subst A
+    rw [hz (hA.zero hn)]
+    positivity
+  rcases h₂.eq_or_lt with h'|h'
+  · subst B
+    rw [hz (hB.zero hn)]
+    positivity
+  exact (interpolate hf hn hp ha hb hA hB (by positivity : 0 < (B/A)^((b-a)⁻¹))).2.trans_eq
+    (scale_interpolation ha hb h h')
+
+lemma small_powers {μ : Measure X} [IsProbabilityMeasure μ] (hf : Measurable f)
+    (hn : ∀ x, 0 ≤ f x) (hp : 0 < p) (hb : p < b) (hB : Weak μ f b B) :
+    Integrable (fun x => f x ^ p) μ ∧ ∫ x, f x ^ p ∂μ ≤ b/(b-p) * B^(p/b) := by
+  have h := interpolate_powers hf hn hp hp hb (Weak.trivial μ f) hB
+  have he : 1 + p/(b-p) = b/(b-p) := by
+    have := sub_pos.mpr hb
+    field_simp
+    ring
+  simpa only [sub_zero,div_self hp.ne',Real.one_rpow,mul_one,he] using h
+
+end Interpolation
+
+end TruthMines.Core.MeasureTheory.WeakMoment

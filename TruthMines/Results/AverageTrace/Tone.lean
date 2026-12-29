@@ -85,7 +85,7 @@ lemma no_detection (h : ¬ Detect W x y N a b δ r L) (hp : Live a δ r P) (hb :
     refine ⟨[⟨P,z⟩,⟨P,w⟩,(Tone.mk P v).flip],by simp,?_,?_,?_⟩
     · simp only [List.mem_cons,List.not_mem_nil,or_false,forall_eq_or_imp,forall_eq]
       exact ⟨visible_valid hp hz,visible_valid hp hw,(visible_valid hp hv).flip⟩
-    · simpa [phaseProd,Tone.flip,← mul_assoc,he,mul_star hv.1]
+    · simpa [phaseProd,Tone.flip,← mul_assoc,he,mul_conj_unit hv.1]
     simpa [values,Tone.flip_value,← mul_assoc] using hh
   intro z w v q hz hw hv hq he
   by_contra! hh
@@ -96,7 +96,7 @@ lemma no_detection (h : ¬ Detect W x y N a b δ r L) (hp : Live a δ r P) (hb :
       visible_valid hp hq⟩
   · simp only [phaseProd,Tone.flip,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one]
     rw [show z*(conj w*(conj v*q)) = z*q*conj (w*v) by rw [map_mul]; ring,
-      he,mul_star (by rw [norm_mul,hw.1,hv.1,one_mul])]
+      he,mul_conj_unit (by rw [norm_mul,hw.1,hv.1,one_mul])]
     simpa
   simpa [values,Tone.flip_value,← mul_assoc] using hh
 

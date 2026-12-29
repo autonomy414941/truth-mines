@@ -29,17 +29,17 @@ lemma transform_poly (p : Parameter) (G : Graph n) (z v : ℂ) :
   unfold transform mean
   trans cm (survivors p n) (fun x =>
     ∑ i ∈ range n, ∑ j ∈ range n, (entry G x i j:ℂ)*z^i*v^j)
-  · apply cm_uniform
+  · apply cm_congr
     intro x hx
     simp [edge_expansion G z v 1 (survive_length hx)]
-  simp_rw [cm_sum,cm_right,cm_real]
+  simp_rw [cm_sum,cm_mul',cm_real]
 
 lemma transform_joint (hn : 0 < n) (p : Parameter) (G : Graph n) (z v w : ℂ) :
     transform p G z v w = evaluate n (fun i =>
       evaluate n (fun j => evaluate n (fun t => (byLength p G i j t:ℂ)) w) v) z := by
   unfold transform evaluate byLength
-  simp_rw [← cm_real,← cm_right,← cm_sum,← cm_right,← cm_sum,← cm_right,← cm_sum]
-  apply cm_uniform
+  simp_rw [← cm_real,← cm_mul',← cm_sum,← cm_mul',← cm_sum,← cm_mul',← cm_sum]
+  apply cm_congr
   intro x hx
   rw [edge_expansion G z v w (survive_length hx)]
   refine sum_congr rfl fun i _ => ?_

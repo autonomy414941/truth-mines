@@ -51,13 +51,11 @@ lemma value_series (h : within P n) (w : Bits) (z : ℂ) :
     value P w z = ∑ i ∈ range (n+1), powerWeight w z i * (P.E (tally w i):ℂ) := by
   have hc : value P w z = cm P (fun x =>
       ∑ i ∈ range (n+1), powerWeight w z i * (tally w i x:ℂ)) := by
-    apply Complex.ext <;> simp only [value,cm] <;> apply econgr <;> intro x hx <;>
-      rw [expand_read w z (h x hx)]
-  rw [hc]
-  have hs (F : ℕ → Signal) : cm P (fun x => ∑ i ∈ range (n+1), F i x) =
-      ∑ i ∈ range (n+1), cm P (F i) := by
-    apply Complex.ext <;> simp [cm,Complex.re_sum,Complex.im_sum,P.sum]
-  rw [hs (fun i x => powerWeight w z i * (tally w i x:ℂ))]
+    unfold value
+    apply cm_congr
+    intro x hx
+    rw [expand_read w z (h x hx)]
+  rw [hc,cm_sum]
   simp only [cm_mul,cm_real]
 
 lemma power_bound (w : Bits) (hz : ‖z‖ ≤ 1/4) (n : ℕ) :

@@ -54,7 +54,7 @@ lemma land_term (h : ValidGroup a b δ r T G) (d j : ℕ) (W : ℕ → ℝ) (x :
   rw [landed,top,tilt,damp_histories W b d j x h.earlier,groupPhase,mul_pow,Tone.term]
   let q := phaseProd (G.map Gate.tone)
   have he : q^j*(conj q)^j = 1 := by
-    rw [← mul_pow,mul_star (phaseProd_unit h.earlier),one_pow]
+    rw [← mul_pow,mul_conj_unit (phaseProd_unit h.earlier),one_pow]
   generalize hq : phaseProd (G.map Gate.tone) = w
   rw [show w = q from hq.symm]
   generalize hf : frame (-b) d j = u

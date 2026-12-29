@@ -80,7 +80,7 @@ lemma clipped_mean (hμ : First μ) (hL : 0 < L) (a : Probe d) (g : Orth d) :
   change Integrable (fun x => a.f (L • (proj V g (clip L x)).val)) μ at hi
   rw [trunc_integral μ L hc,mean,← integral_sub hi (hμ.probe V a g)]
   exact (abs_integral_le_integral_abs ..).trans
-    (integral_mono (hi.sub (hμ.probe V a g)).abs (hμ.excess_int L) (clipped_error V hL a g))
+    (integral_mono (hi.sub (hμ.probe V a g)).abs (first_excess_int hμ L) (clipped_error V hL a g))
 
 variable {ν : Measure (Space d)} [IsProbabilityMeasure ν]
 

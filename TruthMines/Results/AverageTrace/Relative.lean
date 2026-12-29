@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.AverageTrace.Pivot
 public import TruthMines.Results.AverageTrace.Unit
 
 /-!
@@ -17,28 +18,28 @@ open scoped ComplexConjugate
 
 variable {a b c t u δ E B L : ℝ} {z v q w α β γ : ℂ}
 
-def relative (z w : ℂ) := direction z * conj (direction w)
+def relative (z w : ℂ) := NormedSpace.normalize z * conj (NormedSpace.normalize w)
 
 lemma rel_norm (hz : 0 < ‖z‖) (hw : 0 < ‖w‖) : ‖relative z w‖ = 1 := by
-  rw [relative,norm_mul,Complex.norm_conj,dir_norm hz,dir_norm hw,one_mul]
+  rw [relative,norm_mul,Complex.norm_conj,NormedSpace.norm_normalize (norm_pos_iff.mp hz),NormedSpace.norm_normalize (norm_pos_iff.mp hw),one_mul]
 
 lemma rel_mul (z w v q : ℂ) : relative (z*v) (w*q) = relative z w*relative v q := by
-  simp only [relative,dir_mul,map_mul]
+  simp only [relative,complex_normalize_mul,map_mul]
   ring
 
 lemma rel_conj (z w : ℂ) : relative (conj z) (conj w) = conj (relative z w) := by
-  simp only [relative,dir_conj,map_mul]
+  simp only [relative,complex_normalize_conj,map_mul]
 
 lemma rel_dist (hz : 0 < ‖z‖) (hw : 0 < ‖w‖) :
-    ‖z‖*‖1-relative z w‖ = ‖z-(‖z‖:ℂ)*direction w‖ := by
-  rw [relative,unit_dist (dir_norm hw),norm_sub_rev (direction w),← norm_rmul _ hz.le,
-    mul_sub,norm_dir hz]
+    ‖z‖*‖1-relative z w‖ = ‖z-(‖z‖:ℂ)*NormedSpace.normalize w‖ := by
+  rw [relative,unit_dist (NormedSpace.norm_normalize (norm_pos_iff.mp hw)),norm_sub_rev (NormedSpace.normalize w),← norm_rmul _ hz.le,
+    mul_sub,norm_mul_normalize]
 
 lemma rel_companion (z : ℂ) (hw : 0 < ‖w‖) :
-    ‖(‖z‖:ℂ)*direction w - w‖ = |‖z‖-‖w‖| := by
-  have he : (‖z‖:ℂ)*direction w - w = ((‖z‖-‖w‖:ℝ):ℂ)*direction w := by
-    rw [Complex.ofReal_sub,sub_mul,norm_dir hw]
-  rw [he,norm_mul,dir_norm hw,mul_one,Complex.norm_real,Real.norm_eq_abs]
+    ‖(‖z‖:ℂ)*NormedSpace.normalize w - w‖ = |‖z‖-‖w‖| := by
+  have he : (‖z‖:ℂ)*NormedSpace.normalize w - w = ((‖z‖-‖w‖:ℝ):ℂ)*NormedSpace.normalize w := by
+    rw [Complex.ofReal_sub,sub_mul,norm_mul_normalize]
+  rw [he,norm_mul,NormedSpace.norm_normalize (norm_pos_iff.mp hw),mul_one,Complex.norm_real,Real.norm_eq_abs]
 
 lemma gap_rel (hz : 0 < ‖z‖) (hw : 0 < ‖w‖) :
     ‖z-w‖ ≤ ‖z‖*‖1-relative z w‖ + |‖z‖-‖w‖| := by
@@ -49,7 +50,7 @@ lemma rel_gap (hz : 0 < ‖z‖) (hw : 0 < ‖w‖) :
     ‖z‖*‖1-relative z w‖ ≤ 2*‖z-w‖ := by
   rw [rel_dist hz hw]
   refine (norm_sub_le_norm_sub_add_norm_sub _ w _).trans ?_
-  rw [norm_sub_rev w ((‖z‖:ℂ)*direction w),rel_companion z hw,two_mul]
+  rw [norm_sub_rev w ((‖z‖:ℂ)*NormedSpace.normalize w),rel_companion z hw,two_mul]
   exact add_le_add le_rfl (abs_norm_sub_norm_le z w)
 
 lemma square_gap (h : ‖z*conj z-w*conj w‖ ≤ exp (-(200*L))) :

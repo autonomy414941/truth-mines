@@ -32,13 +32,13 @@ lemma orthogonality (hw : IsPrimitiveRoot z n) (hi : i < n) (hj : j < n) :
   by_cases he : j = i
   · subst j
     have hh (k : ℕ) : (z^k)^i*conj (z^k)^i = 1 := by
-      rw [← mul_pow,mul_star (by rw [norm_pow,hz,one_pow]),one_pow]
+      rw [← mul_pow,mul_conj_unit (by rw [norm_pow,hz,one_pow]),one_pow]
     simp only [hh,sum_const,card_range,nsmul_eq_mul,mul_one,ite_true]
     exact div_self (by exact_mod_cast hn)
   have he' : z^i*conj (z^j) ≠ 1 := by
     intro ht
     have hu := congrArg (· * z^j) ht
-    rw [mul_assoc,star_mul (by rw [norm_pow,hz,one_pow]),mul_one,one_mul] at hu
+    rw [mul_assoc,conj_mul_unit (by rw [norm_pow,hz,one_pow]),mul_one,one_mul] at hu
     exact he (hw.pow_inj hj hi hu.symm)
   have hh (k : ℕ) : (z^k)^i*conj (z^k)^j = (z^i*conj (z^j))^k := by
     rw [mul_pow,← map_pow,← map_pow,← pow_mul,← pow_mul,← pow_mul,← pow_mul,
