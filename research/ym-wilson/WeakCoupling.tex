@@ -57,8 +57,8 @@ by at most $C/\beta^{3/2}$. We resolve the Coulomb interaction
 at shorter distances too. The individual static force is positive
 up to a fixed multiple of $\sqrt\beta$, and has its Coulomb asymptotic
 on growing separations $a=o(\sqrt\beta)$.
-For periodic limits, if a physical unit is at most
-$O(\beta\log\beta)$ links, then subtracting the leading perimeter
+For periodic limits, if a physical unit is spanned by
+$o(\beta^{7/6})$ links, then subtracting the leading perimeter
 term leaves a cost tending to zero at every fixed rectangle.
 A separate finite-volume estimate is
 $1-W(a,t)\le C(a+t)/\beta$. We use a complex Gaussian kernel identity,
@@ -1662,11 +1662,11 @@ For constants $C,c>0$, all sufficiently large $\beta$, and
 $1\le a\le t$, $a\le c\beta\log\beta$, we have in every periodic limit
 \begin{equation}\label{eq:permain}
   \left|-\log W(a,t)- E_0(a+t)\right|
-      \le C e^{C a/\beta} a^{-1/6}\frac{a+t}{\beta}.
+      \le C e^{C a/\beta} a^{-1/3}\frac{a+t}{\beta}.
 \end{equation}
 The same assertion holds with the roles of the sides exchanged.
 The constant $c$ may be chosen so that the factor
-$e^{C a/\beta}a^{-1/6}$ is $O(a^{-1/12})$ throughout the range.
+$e^{C a/\beta}a^{-1/3}$ is $O(a^{-1/6})$ throughout the range.
 In particular for $a\to\infty$ in this range, with no upper restriction
 on the longer side, $\beta(-\log W(a,t))/(a+t)\to N\cas G_0$.
 \end{theorem}
@@ -1805,72 +1805,174 @@ In particular
 The last estimate also follows directly by sweeping the two
 transverse tethers and using \eqref{eq:per}.
 
-\subsection{Trial energy and conclusion of the perimeter theorem}
 
-Return to the original transfer in the second rectangle direction.
-Choose the trial path between the ends of $q$ exactly as in
-Section~\ref{sec:arms}, using our new inner radius $R$,
-starting cubes of side $R$ and final side $B$.
-Its middle longitudinal line is at a uniformly distributed transverse
-offset $z$ in the same square as above. The outer squared traffic
-is at most $C(1/R+a/B^2)\le C'a^{-1/3}$, and
-$\E m^2\le C(R+a(1/R+a/B^2))\le C'a^{2/3}$ by the three cases
-in Lemma~\ref{lem:bridge}. Denote its average by $h$.
-Comparing each arm with the sorted transverse tether to the
-\emph{same} offset followed by the omitted part of the straight
-longitudinal line costs $C\sqrt{B/\beta}$ in $L^2$.
-This follows first by \eqref{eq:replace} up to the starting cubes,
-then by sorting the dyadic segments and putting the longitudinal
-coordinate last on the outward arms. No exchange over the full
-length $a$ is used. We get
-\begin{align*}
-  \|h-\bar q\| &\le C\sqrt{B/\beta}
-                        \le C\sqrt X a^{-1/6},\\
-  \|q-h\|^2 &\le 1-e^{-E_0a}+C e^{C X} X a^{-1/6},\\
-  \mathcal E(h)&\le E_0\|h\|^2+
-                      C e^{C X}a^{-1/3}/\beta .
-\end{align*}
-The second line uses both parts of \eqref{eq:overlap}.
-The last follows from \eqref{eq:generaltrial} and
-$a^{2/3}/\beta=X a^{-1/3}$.
+\subsection{The ends of the longitudinal paths}\label{sec:ends}
 
-First take $a\le t\le 2a$. Substitution in \eqref{eq:loss},
-using $\|q-h\|\le C\sqrt X$, gives
+We next use the previous comparison with modified arms of the long
+paths. It is important here to control the scalar product to the
+order of the \emph{squared} displacement of an arm.
+
+Return to the dyadic trial construction of
+Section~\ref{sec:arms} between the endpoints of $q$, with inner radius
+$R$, starting cubes of side $R$ and final side $B$ as chosen above.
+Its middle longitudinal line is at the uniform offset $z$ in the
+same square as before. Write $h$ for the average of these paths.
+We claim that
+\begin{equation}\label{eq:scalar-arms}
+     \langle q,h\rangle,\ \|h\|^2
+           = e^{-E_0 a}+O(\eta/R),\qquad
+       \eta=X e^{C X},
+\end{equation}
+where each of the two expressions has the indicated value and $C$
+can be enlarged. We provide the comparison in detail.
+
+Take either one trial path and one thin path, or two independent
+trial paths. Freeze the path choices. Cut perpendicular to their long
+segments at longitudinal distances $H=4B$ from the two ends.
+For sufficiently large $a$ the end regions are disjoint, even including
+their extensions a distance $O(B)$ outside the original interval.
+Between the cuts the two paths are straight at their chosen offsets.
+Thus their scalar product after integration over the field is
 \[
-       W(a,t)\ge e^{-E_0(a+t)}-C e^{C X} X a^{-1/6}.
+                \E\, F_-\cdot \tau^n F_+,\qquad n=a-2H .
 \]
-Here one can enlarge $C$ to absorb the factor $\Lambda_R^t$.
+Here $F_-$ and $F_+$ are the unitary connectors between the offsets
+on the two cuts, going around the respective end, with orientation
+chosen consistently. The symbol $\tau^n$ includes the temporal
+transports along the two lines in this longitudinal transfer.
+Both end connectors have norm one in the field $L^2$ norm.
+Let $k$ denote the earlier transverse tether connector on either
+cut and let $d_\pm=\|F_\pm-k\|_{L^2}$, in the corresponding slab.
+Averaged over the path choices, denoted by $\E_{\rm paths}$,
+\begin{equation}\label{eq:slab-d}
+           \E_{\rm paths}(d_-^2+d_+^2)\le C B/\beta .
+\end{equation}
+In fact the part through the initial cube on each arm can be
+sorted by \eqref{eq:replace}. Sort the remaining dyadic parts and
+the distance to the cut in increasing order of scale, using the
+$L^2$ bounds of \eqref{eq:per}. Each arm from its endpoint to the
+cut can thus be replaced by a longitudinal segment to the cut
+at offset zero followed by the transverse tether, at total
+root-mean-square cost $C\sqrt{B/\beta}$. The coincident
+longitudinal portions then cancel. This gives \eqref{eq:slab-d}
+without conditioning the inner paths on the realized offset.
+
+For a past connector $F$ at the initial cut and $\lambda\in\R$,
+the reflection inequality across that cut gives
+\begin{equation}\label{eq:slab}
+   |\E (F-k)\cdot(\tau^n k-\lambda k)|
+    \le \|F-k\|_{L^2}
+           \big(C_k(2n)-2\lambda C_k(n)+\lambda^2\big)^{1/2}.
+\end{equation}
+To verify this directly, reflect future observables to the past
+at the cut and form the real product of their matrix components.
+For slabs of equal depth $h_0$ and period $P>2h_0$ this form is
+positive semidefinite. Fix the spatial configuration on the
+reflection slice and integrate each half-slab separately, keeping
+the outer configurations $v,w$ fixed, using one half of the spatial
+weight at each slab boundary. The kernels of the two lists are
+the same functions of the center and their respective exterior fields
+by reflection, with temporal links reversed. Their remaining pairing
+is through the positive kernel operator $S^{P-2h_0}(v,w)$.
+Integrate over the center. This gives the asserted positivity
+for any finite list of local observables and passes to a periodic
+limit. Apply Cauchy--Schwarz in this form. For the past factor the
+ordinary $L^2$ norm bounds its reflection norm by another
+Cauchy--Schwarz. Reflection of the future factor joins the two
+length-$n$ transports, giving the square on the right of
+\eqref{eq:slab}. The reverse inequality with the roles of the cuts
+exchanged follows in exactly the same way.
+
+Use $\lambda=e^{-E_0 n}$. The argument giving \eqref{eq:parallel}
+applies with $a$ steps replaced by $n$ or $2n$ (both comparable
+to $a$) and with the same offsets. Therefore, averaged over the
+offsets, the nonnegative expression under the square root in
+\eqref{eq:slab} is $O(\eta/R)$. This includes the exceptional
+offsets by their $O((R/B)^2)$ fraction and crude $O(X)$ error.
+Since $\E (F_\pm-k)\cdot k=-d_\pm^2/2$, the cross terms on replacing
+the two ends by $k$ are $O(\eta/R)$ by \eqref{eq:slab},
+\eqref{eq:slab-d}, and Cauchy--Schwarz over the paths.
+The term with both differences costs at most $\E_{\rm paths}d_-d_+$.
+This proves \eqref{eq:scalar-arms}, since
+$|e^{-E_0 n}-e^{-E_0 a}|\le C B/\beta$.
+
+\subsection{A short spectral comparison and the perimeter theorem}
+
+In the original transfer across the rectangle, the outer squared
+traffic of $h$ is at most $C(1/R+a/B^2)\le C'/R$, and
+$\E m^2\le C(R+a(1/R+a/B^2))\le C'a^{2/3}$ by the three cases
+in Lemma~\ref{lem:bridge}. Consequently
+\begin{equation}\label{eq:trial-per}
+     \mathcal E(h)\le E_0\|h\|^2 + C e^{C X}/(\beta R)
+\end{equation}
+by \eqref{eq:generaltrial}. On the spectral subspace of the
+connectors put $S_*=T_*/\Lambda_R$, a positive contraction, and
+put $p=e^{-E_0 a}$. For $0\le k\le 2a$, \eqref{eq:trial-per}
+implies
+\begin{equation}\label{eq:h-loss}
+        0\le \langle h,(1-S_*^k)h\rangle
+             \le C\eta k/(aR).
+\end{equation}
+Let $z=q-h$ as a connector vector. From \eqref{eq:scalar-arms},
+$\|z\|^2\le C\eta$ and $|\langle z,h\rangle|\le C\eta/R$.
+
+For $R\le k\le2a$ the lower bound on cost from the two static
+slopes gives
+\begin{equation}\label{eq:per-rev}
+ A(a,k)\ge (a-R)(E_0-C/(\beta R))+
+                 (k-R)(E_0-C/(\beta R)).
+\end{equation}
+Indeed start at $(R,R)$ and apply \eqref{eq:diplo} to the
+increments in the two orientations. In particular
+$\langle q,S_*^R q\rangle\le p+C\eta/R$.
+Also
+\[
+ |\langle z,(1-S_*^R)h\rangle|
+       \le \|z\|\sqrt{C\eta/a}\le C'\eta/R
+\]
+by \eqref{eq:h-loss}. Expanding $\langle q,S_*^R q\rangle$
+using $q=h+z$ now gives
+\[
+                  \langle z,S_*^R z\rangle\le C\eta/R .
+\]
+The benefit of using this short intermediate step is that the
+same error order survives a comparison at the full time.
+For $a\le t\le 2a$,
+\[
+  |\langle z,(S_*^R-S_*^t)h\rangle|
+      \le \|S_*^R z\|\,\|(1-S_*^{t-R})h\|
+      \le C\eta/R.
+\]
+Thus $\langle q,S_*^t q\rangle\ge p-C\eta/R$, by retaining
+the nonnegative diagonal term in $z$. We have proved
+\[
+       W(a,t)\ge e^{-E_0(a+t)}-C e^{C X} X a^{-1/3}.
+\]
 After division by $e^{-E_0(a+t)}$ the error still has the same
 form with another constant. By choosing $c$ sufficiently small
 and then $a$ sufficiently large it is below $1/2$:
 if $X\le1$ the exponential is bounded, and otherwise
 $X\le c\log\beta\le c\log a$.
-Thus $A(a,t)=-\log W(a,t)$ is at most $E_0(a+t)$ plus
-the error in \eqref{eq:permain}. For bounded $a$ and $t\le2a$
+Thus $A(a,t)=-\log W(a,t)$ is at most $E_0(a+t)$ plus the
+error in \eqref{eq:permain}. The reverse bound follows from
+\eqref{eq:per-rev}, and for bounded $a$ and $t\le2a$
 the same conclusion follows from \eqref{eq:per}.
 
-For the reverse inequality let $r=\max(1,\lfloor a^{1/3}\rfloor)$.
-Separate concavity shows that the cost increments in either side
-are bounded below by the corresponding static slopes. Starting at
-$(r,r)$ and using \eqref{eq:diplo} for the two orientations gives
-\[
- A(a,t)\ge (a-r)(E_0-C/(\beta r))+
-                  (t-r)(E_0-C/(\beta r)).
-\]
 For $t\ge2a$ apply concavity to extrapolate from $(a,a)$ and
 $(a,2a)$:
 \[
  A(a,t)\le A(a,2a)+\frac{t-2a}{a}\big(A(a,2a)-A(a,a)\big).
 \]
-The two estimates prove \eqref{eq:permain} for the entire range.
-This proves Theorem~\ref{thm:perimeter}.
-
+For the reverse bound use \eqref{eq:per-rev}, whose proof works
+also for $k\ge2a$ without change. For bounded $a$ use the same
+extrapolation and $A\ge0$. This completes the proof of
+Theorem~\ref{thm:perimeter}.
 \section{A restriction on physical scaling and subtraction}\label{sec:slow}
 
 \begin{corollary}[A range with no positive renormalized area rate]\label{cor:slow}
 Take arbitrary periodic limits at $\beta_j\to\infty$. Suppose the
 number $p_j\to\infty$ of lattice spacings per fixed physical unit
-satisfies $p_j=O(\beta_j\log\beta_j)$. Then on every compact subset
+satisfies $p_j=o(\beta_j^{7/6})$. Then on every compact subset
 of strictly positive physical side lengths $u,v$, uniformly over
 integer $n,t$ with $(n/p_j,t/p_j)$ in the subset,
 \begin{equation}\label{eq:affine}
@@ -1881,35 +1983,39 @@ $d_j n+e_j t+c_j$, every finite limiting cost defined on an open
 quadrant under arbitrary rounding is affine there and has zero
 joint area coefficient. Existence of a positive finite coefficient
 on a full trajectory of this kind therefore requires
-$p_j/(\beta_j\log\beta_j)\to\infty$.
+$\liminf_j p_j/\beta_j^{7/6}>0$.
 \end{corollary}
 
 \begin{proof}
-It is necessary to control arbitrarily large \emph{fixed} physical
-rectangles even if $p_j$ carries a large constant. Here is the
-extension from the small constant in Theorem~\ref{thm:perimeter}.
-Let $m=\lfloor\delta p_j\rfloor$ with a fixed $\delta>0$ so
-small that $2m\le c\beta_j\log\beta_j$ and all the sides of interest
-are at least $2m$. Temporarily suppress $j$. The perimeter theorem
-at $m,2m$ gives
+Take $m=\lfloor\min(\delta p_j,\beta_j)\rfloor$ with fixed
+$\delta>0$ so small that all the sides of interest are at least $2m$.
+Temporarily suppress $j$. Theorem~\ref{thm:perimeter} at $m,2m$
+gives
 \[
-      A(m,m)=2E_0 m+o(1),\qquad
-      A(2m,2m)=4E_0 m+o(1).
+   |A(m,m)-2E_0 m|+|A(2m,2m)-4E_0 m|
+                   \le C m^{2/3}/\beta .
 \]
-Indeed $e^{C(2m)/\beta}(2m)^{-1/6}=O(m^{-1/12})$ and
-$m/\beta=O(1+\log m)$. Every static slope in either orientation
-at width $w\ge m$ is at least
-$H=E_0-C(\beta^{-3/2}+1/(\beta m))$ by \eqref{eq:diplo}.
+By \eqref{eq:diplo}, at every width at least $m$ the two static
+slopes are at least $H=E_0-C(\beta^{-3/2}+1/(\beta m))$.
 Define on nonnegative integer offsets
 \[
            B(i,k)=A(m+i,m+k)-A(m,m)-H(i+k).
 \]
 This is separately concave, nondecreasing in each variable and
-nonnegative, and $B(m,m)=o(1)$ since $m(E_0-H)=o(1)$.
-The two chord inequalities yield
+nonnegative. We have $B(m,m)\le C m^{2/3}/\beta$ since $m\le\beta$.
+Two chord inequalities yield
 $0\le B(i,k)\le (ik/m^2)B(m,m)$ for $i,k\ge m$.
-In the specified compact set both ratios of offsets to $m$ are
-bounded. This proves \eqref{eq:affine}.
+Consequently for the prescribed compact set
+\[
+  |A(n,t)-E_0(n+t)|\le C\left(
+        \frac{p_j^2}{\beta m^{4/3}}+
+        \frac{p_j}{\beta^{3/2}}+\frac{p_j}{\beta m}
+        \right).
+\]
+If $m$ is set by $\delta p_j$, the first term is
+$O(p_j^{2/3}/\beta)$ with $p_j=O(\beta)$.
+If $m$ is set by $\beta$, it is $O(p_j^2/\beta^{7/3})=o(1)$.
+The other terms vanish in both cases. This proves \eqref{eq:affine}.
 
 For the last assertion take three noncollinear physical points
 in the open quadrant and any integer approximations to them.
@@ -1917,9 +2023,8 @@ The three limiting values uniquely determine the limits of the
 coefficients $p_j(E_{0,j}-d_j)$, $p_j(E_{0,j}-e_j)$ and $-c_j$,
 by continuity of the inverse of the three by three evaluation matrix.
 Every other limit must be the same affine function evaluated at
-its own point. If the displayed scale ratio does not tend to
-infinity, pass to a bounded-ratio subsequence and apply this
-conclusion.
+its own point. If the displayed lower limit is zero, pass to a subsequence
+with ratio tending to zero and apply this conclusion.
 \end{proof}
 
 This exclusion applies to affine renormalization of the thin
