@@ -17927,18 +17927,22 @@ def _load_frontier_foils2():
     import importlib.util
     import pathlib
     try:
-        from ym_redteam_frontier_foils2 import run_frontier_foils_63 as _f63, run_frontier_foils_64 as _f64
-        return _f63, _f64
+        from ym_redteam_frontier_foils2 import (
+            run_frontier_foils_63 as _f63,
+            run_frontier_foils_64 as _f64,
+            run_frontier_foils_65 as _f65,
+        )
+        return _f63, _f64, _f65
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65
 
 
-run_frontier_foils_63, run_frontier_foils_64 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -19253,8 +19257,19 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert max(foil64["rt253_gear1_symmetric_classical_inputs_and_w_free_commutator"]["commutator_over_sqrtdelta_H"]) < 0.25
     assert foil64["rt254_gear1_common_analytic_radius_chebyshev_and_neutral_pullback"]["dim_free_c123_spread"] == 0.0
 
+    foil65 = run_frontier_foils_65()
+    assert foil65["rt255_gear1_connected_omnidirectional_mask_and_sharp_twospin_entropy"]["h0_R8_L4_edges_comps_windrank"] == [656, 1, 3]
+    assert foil65["rt255_gear1_connected_omnidirectional_mask_and_sharp_twospin_entropy"]["maskcert_b8_and_b20_log_areas"] == [11.08, 34.2]
+    assert foil65["rt256_gear1_sharp_single_spin_gap_lsi53_and_stereographic_band"]["s3_max_poinc_lsi_and_slope"][2] < 68.0
+    assert min(foil65["rt256_gear1_sharp_single_spin_gap_lsi53_and_stereographic_band"]["u1_s1_vmf_gaps_0_5_50"]) >= 1.0 - 1e-5
+    assert max(foil65["rt257_gear1_sharp_twomoment_log_price_and_two_anchor_bridge"]["sharp_L_worst_excess_and_extremizer_err"]) < 1e-11
+    assert foil65["rt258_gear1_one_leg_gevrey1_step_and_all_weak_iteration"]["radial_max_err"] < 5e-9
+    assert foil65["rt258_gear1_one_leg_gevrey1_step_and_all_weak_iteration"]["two_root_sum_c2_c4"][0] == "46313/40000"
+    assert foil65["rt259_gear1_running_factorial_expansion_and_physical_log_scale"]["abel_orbit_err_n2_vs_n10"][1] < 1e-8
+    assert foil65["rt260_cross_note_synthesis_and_signed_descent_ledger"]["init_pressure_coeff_and_test_rate"] == ["11/5", "11/15"]
+
     return {
-        "status": "ALL_64_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_65_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19320,6 +19335,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil62_gear3_directed_endpoints_incidences_118238_and_gear1_columns_chord_latitude_1098_infoloss_affinity_oddcircle_audit": foil62,
         "foil63_gear1_22link_hybrid_3slices_q4girth6_fractional_cuts_positive_separators_invpoly_and_gear3_1182433_audit": foil63,
         "foil64_gear3_rung_weights_1183018_windrank_232848_and_gear1_stable_signtest_8paper_classical_lift_audit": foil64,
+        "foil65_gear1_connected_mask_lsi53_stereographic_band_twomoment_logprice_and_gevrey1_physical_scale_audit": foil65,
     }
 
 
