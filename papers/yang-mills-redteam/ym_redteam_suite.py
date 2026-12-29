@@ -14259,10 +14259,10 @@ def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_
         max_pyth_err = max(max_pyth_err, err_p)
     assert max_pyth_err < 1e-13
 
-    # 3. Certified Z^4 B_5/B_6 compact-psi0 constants vs unprojected blowup diagnostic:
+    # 3. Certified Z^4 B_5/B_6 compact-psi0 constants vs unprojected blowup diagnostic (true 6*sqrt(6) flat 3rd Frechet constant):
     mu0_unproj = 0.080
     unproj_inv_mu32 = mu0_unproj ** (-1.5)  # 44.19417x blowup!
-    unproj_K_flat_min = 3.0 * math.sqrt(6.0) * (0.3489 ** 2) * unproj_inv_mu32  # >= 39.5 >> 4.20!
+    unproj_K_flat_min = 6.0 * math.sqrt(6.0) * (0.3489 ** 2) * unproj_inv_mu32  # >= 79.0 >> 9.60!
     b6_neumann_jump = 13.941519 - 10.508090  # 3.433429 > 0 boundary jump on Neumann phi0!
 
     mu_perp_b6 = 0.678763
@@ -14273,14 +14273,14 @@ def run_foil43_claim2_compact_psi0_equalized_kproj_blockcut_and_sharp18_bianchi_
     l4_perp_fac = 0.3489 / math.sqrt(mu_perp_b6 - eps_ext_b5)
     ths = np.linspace(0.0, 0.5 * math.pi, 4001)
     K_flat_rig = float(np.max(
-        3.0 * math.sqrt(6.0)
+        6.0 * math.sqrt(6.0)
         * (d0_psi0_b6 * np.cos(ths) + d0_perp_fac * np.sin(ths))
         * (l4_psi0_b5 * np.cos(ths) + l4_perp_fac * np.sin(ths)) ** 2
     ))
     K_curv_rig = 3.0472 + 0.2000
     dual_rig = 0.024274
     h_NK_rig = 2.0 * dual_rig * (K_curv_rig + K_flat_rig)
-    assert unproj_K_flat_min > 35.0 and b6_neumann_jump > 3.40 and K_flat_rig < 4.80 and h_NK_rig < 0.40
+    assert unproj_K_flat_min > 70.0 and b6_neumann_jump > 3.40 and K_flat_rig < 9.60 and h_NK_rig < 0.65
 
     # ------------------------------------------------------------------
     # RT-142: Species-Equalized K_proj Inscription, Exact Pole Shift, & (47,93) Step A/B Closure
@@ -17941,18 +17941,19 @@ def _load_frontier_foils2():
             run_frontier_foils_73 as _f73,
             run_frontier_foils_74 as _f74,
             run_frontier_foils_75 as _f75,
+            run_frontier_foils_76 as _f76,
         )
-        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75
+        return _f63, _f64, _f65, _f66, _f67, _f68, _f69, _f70, _f71, _f72, _f73, _f74, _f75, _f76
     except ImportError:
         p = pathlib.Path(__file__).resolve().with_name("ym_redteam_frontier_foils2.py")
         spec = importlib.util.spec_from_file_location("ym_redteam_frontier_foils2", p)
         mod = importlib.util.module_from_spec(spec)
         assert spec is not None and spec.loader is not None
         spec.loader.exec_module(mod)
-        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75
+        return mod.run_frontier_foils_63, mod.run_frontier_foils_64, mod.run_frontier_foils_65, mod.run_frontier_foils_66, mod.run_frontier_foils_67, mod.run_frontier_foils_68, mod.run_frontier_foils_69, mod.run_frontier_foils_70, mod.run_frontier_foils_71, mod.run_frontier_foils_72, mod.run_frontier_foils_73, mod.run_frontier_foils_74, mod.run_frontier_foils_75, mod.run_frontier_foils_76
 
 
-run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75 = _load_frontier_foils2()
+run_frontier_foils_63, run_frontier_foils_64, run_frontier_foils_65, run_frontier_foils_66, run_frontier_foils_67, run_frontier_foils_68, run_frontier_foils_69, run_frontier_foils_70, run_frontier_foils_71, run_frontier_foils_72, run_frontier_foils_73, run_frontier_foils_74, run_frontier_foils_75, run_frontier_foils_76 = _load_frontier_foils2()
 
 
 def run_full_redteam_suite() -> Dict[str, object]:
@@ -18867,8 +18868,8 @@ def run_full_redteam_suite() -> Dict[str, object]:
     f43_144 = foil43["rt144_sharp18_bianchi_cone_thmB_and_radial_tree_gram"]
     assert f43_141["flat_cubic_2cross_err_and_cs_max"][0] < 1e-14 and f43_141["flat_cubic_2cross_err_and_cs_max"][1] <= 1.000001
     assert f43_141["model_compact_w0_pythagorean_err"] < 1e-13
-    assert f43_141["unproj_Kflat_min_and_b6_jump"][0] > 35.0 and f43_141["unproj_Kflat_min_and_b6_jump"][1] > 3.40
-    assert f43_141["rigorous_Kcurv_Kflat_dual_and_hNK"][3] < 0.40 < 1.0
+    assert f43_141["unproj_Kflat_min_and_b6_jump"][0] > 70.0 and f43_141["unproj_Kflat_min_and_b6_jump"][1] > 3.40
+    assert f43_141["rigorous_Kcurv_Kflat_dual_and_hNK"][3] < 0.65 < 1.0
     assert f43_142["delta_pole_rad_at_1e_minus_5"] < 1.34e-5 and f43_142["r_g_min_47_93_vs_0136"][0] < 0.121 < f43_142["r_g_min_47_93_vs_0136"][1]
     assert f43_142["stepB_K0_emb_all_d0_d05"] == [8487, 16997, 19432, 65375]
     assert f43_142["stepA_Tier1_and_K0_inherited_bstar"] == [47536, 134616, 96949, 321139, 112578, 254160]
@@ -19361,8 +19362,16 @@ def run_full_redteam_suite() -> Dict[str, object]:
     assert foil75["rt314_three_zero_momenta_reflected_strip_and_crosscap_foils"]["s3_second_state_gap_coeff"] == "1/9"
     assert foil75["rt315_trapezoidal_q1_weinstein_z4_action_floor_and_multibump_foil"]["s_def_zero_limit_and_gain_over_rt306"][0] > 8.517
 
+    foil76 = run_frontier_foils_76()
+    assert foil76["rt317_one_diagonal_shift_iii_cusp_blaschke_and_fourth_moment_jump"]["dyadic_blaschke_foil_center_modulus"] > 0.28
+    assert foil76["rt318_one_diagonal_shift_iv_even_cube_return_and_markov_foil"]["axial_to_diagonal_24checks_max_err"] < 1e-12
+    assert foil76["rt319_residue_overlaps_and_two_projected_heat_g4_sharpness"]["resgap_27rows_verified_and_m8_ratios"][0] == 27
+    assert foil76["rt320_zero_bianchi_endpoint_chiral_bridge_17034_on_z4"]["s_def_k0_zero_limit_and_gain_over_rt306"][0] > 17.034
+    assert foil76["rt321_one_physical_cube_v_and_projected_u1_circle_foil_5741"]["u1_foil_min_4096_excess_and_32768_rows"][0] > 0.50
+    assert foil76["rt322_claim2_exact_rational_b19_nk_and_bspline_nogo_audit"]["claim2_h_nk_and_r_star"][0] < 0.934
+
     return {
-        "status": "ALL_75_FOILS_AND_ASSERTIONS_VERIFIED",
+        "status": "ALL_76_FOILS_AND_ASSERTIONS_VERIFIED",
         "runtime_seconds": round(time.time() - t0, 2),
         "foil1_4d_u1": foil1,
         "foil2_5d_su2": foil2,
@@ -19439,6 +19448,7 @@ def run_full_redteam_suite() -> Dict[str, object]:
         "foil73_parabolic_area_law_finite_rank_i_to_vii_wilson_1195648_diagonal_zero_momentum_and_calibrated_flux_audit": foil73,
         "foil74_center_vortex_weitzenbock_chiral_sobolev_single_cube_zero_momentum_and_circle_cone_audit": foil74,
         "foil75_neutral_ratios_1013532_diagonal_mod4_laurent_survivors_reflected_strip_and_q1_weinstein_z4_audit": foil75,
+        "foil76_diagonal_shifts_ii_to_iv_projected_heat_g4_u1_5741_foil_zero_bianchi_chiral_17034_and_claim2_b19_audit": foil76,
     }
 
 
