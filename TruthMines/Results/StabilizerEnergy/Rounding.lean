@@ -10,6 +10,8 @@ open Finset TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
 namespace TruthMines.Results.StabilizerEnergy
+
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
 noncomputable section
 
 variable {n m : ℕ}

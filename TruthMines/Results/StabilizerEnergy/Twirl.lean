@@ -14,6 +14,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.StabilizerEnergy
 
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
+
 open Finset TruthMines.Core.InformationTheory
 open scoped InnerProductSpace Classical ComplexConjugate
 
@@ -79,7 +81,7 @@ theorem avg_averaged (T : Op n) : (ρ.averaged A).avg T = ρ.avg (twirl A T) :=
 
 theorem spin_permute (p : Word n) (x : Bits n) :
     ∃ c : ℂ, spin p (standard x) = c • standard (x+p.1) := by
-  refine ⟨phase p * (if pairing p.2 (x+p.1) = 0 then 1 else -1), ?_⟩
+  refine ⟨phase p * (if dotProduct p.2 (x+p.1) = 0 then 1 else -1), ?_⟩
   apply PiLp.ext
   intro y
   rw [spin_apply, PiLp.smul_apply, pauli_apply, std_eval, PiLp.smul_apply, std_eval]

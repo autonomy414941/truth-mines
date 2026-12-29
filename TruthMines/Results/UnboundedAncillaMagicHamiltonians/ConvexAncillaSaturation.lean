@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.AncillaTraceAlgebra
 public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.Darboux
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.BinaryWeylComparison
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
@@ -73,57 +74,38 @@ theorem pureProjMat_allZeroVec (M : ℕ) :
       ((1 / ((2 : ℝ) ^ M) : ℝ) : ℂ) • ∑ w : Fin M → ZMod 2, pauliString (zVecPauli w) := by
   ext x y
   rw [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, pureProjMat_apply]
-  rw [← (qubitEquivZMod2 M).sum_comp]
+  let e := qubitEquivZMod2 M
+  have hlabel (w : Fin M → ZMod 2) : zVecPauli w = BinaryWeyl.wordLabels M (0, w) := by
+    funext i
+    change (if w i = 1 then (3 : Fin 4) else 0) = sympPairToPauli (0, w i)
+    generalize w i = z
+    fin_cases z <;> decide
+  have hentry (w : Fin M → ZMod 2) : pauliString (zVecPauli w) x y =
+      if x = y then BinaryWeyl.sign (dotProduct w (e x)) else 0 := by
+    rw [hlabel]
+    have h := BinaryWeyl.pauliString_word_entry (0, w) (e x) (e y)
+    by_cases hxy : x = y <;>
+      simpa [e, hxy, BinaryWeyl.wordMatrixPhase, BinaryWeyl.pauli_apply,
+        EuclideanSpace.basisFun_apply, PiLp.single_apply, BinaryWeyl.sign] using h
+  simp_rw [hentry]
   by_cases hxy : x = y
-  · subst hxy
-    have hdiag : ∀ b : QubitBasis M,
-        pauliString (zVecPauli (qubitEquivZMod2 M b)) x x =
-          ∏ i : Fin M, (if b i then (if x i then (-1 : ℂ) else 1) else 1) := by
-      intro b
-      rw [pauliString_apply]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      cases hb : b i <;> cases x i <;>
-        simp [zVecPauli, qubitEquivZMod2, bitEquivZMod2, pauliMatrix, bitToFin2, hb]
-    simp_rw [hdiag]
-    have hsum := sum_qubitBasis_prod (M := M) (fun i bi =>
-      (if bi then (if x i then (-1 : ℂ) else 1) else 1))
-    change _ = _ * (∑ b : Fin M → Bool, ∏ i : Fin M, _)
-    rw [hsum]
+  · subst y
+    simp only [↓reduceIte]
+    have hs : (∑ w : Fin M → ZMod 2, BinaryWeyl.sign (dotProduct w (e x))) =
+        if e x = 0 then (2 : ℂ)^M else 0 := by
+      simpa [BinaryWeyl.sign, BinaryWeyl.Bits] using
+        BinaryWeyl.character_pair (e x) (0 : BinaryWeyl.Bits M)
+    have hzero : e (allZeroBasis M) = 0 := by funext i; rfl
+    rw [← hzero] at hs
+    simp only [e.injective.eq_iff] at hs
+    rw [hs]
     by_cases hx0 : x = allZeroBasis M
-    · subst hx0
-      simp only [allZeroVec, ↓reduceIte, star_one, mul_one, allZeroBasis, Bool.false_eq_true]
-      have h2 : (∏ _i : Fin M, ((1 : ℂ) + 1)) = (2 : ℂ) ^ M := by
-        rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-        norm_num
-      rw [h2]
+    · simp only [allZeroVec, hx0, ↓reduceIte, star_one, mul_one]
       push_cast
-      have hne : (2 : ℂ) ^ M ≠ 0 := by positivity
+      have hne : (2 : ℂ)^M ≠ 0 := by positivity
       exact (one_div_mul_cancel hne).symm
-    · simp only [allZeroVec, hx0, ↓reduceIte, star_zero, mul_zero]
-      have hex : ∃ i₀ : Fin M, x i₀ = true := by
-        by_contra hall
-        push Not at hall
-        apply hx0
-        funext i
-        cases h : x i
-        · rfl
-        · exact absurd h (hall i)
-      rcases hex with ⟨i₀, hi₀⟩
-      symm
-      refine mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i₀) ?_)
-      simp [hi₀]
-  · have hzero : (∑ b : QubitBasis M,
-        pauliString (zVecPauli (qubitEquivZMod2 M b)) x y) = 0 := by
-      refine Finset.sum_eq_zero fun b _ => ?_
-      rw [pauliString_apply]
-      have hex : ∃ i₀ : Fin M, x i₀ ≠ y i₀ := by
-        by_contra hall; push Not at hall; exact hxy (funext hall)
-      rcases hex with ⟨i₀, hi₀⟩
-      refine Finset.prod_eq_zero (Finset.mem_univ i₀) ?_
-      cases hb : b i₀ <;> cases hx : x i₀ <;> cases hy : y i₀ <;>
-        try (rw [hx, hy] at hi₀; exact (hi₀ rfl).elim)
-      all_goals simp [zVecPauli, qubitEquivZMod2, bitEquivZMod2, pauliMatrix, bitToFin2, hb]
-    rw [hzero, mul_zero]
+    · simp [allZeroVec, hx0]
+  · simp only [hxy, ↓reduceIte, Finset.sum_const_zero, mul_zero]
     by_cases hx0 : x = allZeroBasis M
     · subst hx0
       have hy0 : y ≠ allZeroBasis M := fun h => hxy h.symm
