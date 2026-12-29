@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldHeightsAndPeriods
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
@@ -1195,7 +1195,7 @@ theorem realPeriod_short_eq {A B : ℤ}
     have hw_conj_Y : YE ω₁ q (starRingEnd ℂ w) = (y_x : ℂ) := by
       rw [hq_eq, ← conj_YE_ofReal_q hq1, ← hq_eq, hw_Y, Complex.conj_ofReal]
     have hw_diff_lat : w - starRingEnd ℂ w ∈ Λ := by
-      rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ]
+      refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ (w - starRingEnd ℂ w)).mp ?_
       change (ellipticParamAddHom hω₁ τ hA_τ hB_τ) (w - starRingEnd ℂ w) = 0
       rw [map_sub, sub_eq_zero]
       obtain ⟨_, hp1⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hw_lat

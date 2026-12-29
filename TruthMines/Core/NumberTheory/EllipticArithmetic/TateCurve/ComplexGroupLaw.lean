@@ -1,8 +1,9 @@
+-- SPDX-License-Identifier: MIT
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
-public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexAnalytic
 public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
@@ -10,26 +11,24 @@ public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
-# Complex Eulerian–Eisenstein Series, Analytic Short Tate Cubic, and Complex Tate Group Law
+# Complex Tate cubic and point-group law
 
-Establishes the complex-analytic Tate series and group-law foundation (`Section 1:
-ComplexTateCubicAndGroupLaw`) for short Weierstrass elliptic curves over `ℚ`:
+The archimedean proof of the actual group law on the short Tate model
+over `ℂ`, with the same coordinate definitions as the nonarchimedean
+branch:
 
-* Complex Eulerian–Lambert summation (`complex_tsum_eulerianRat_eq_tateS`) and the complex
-  Eulerian–Eisenstein identities `∑' n, eulerianRat_k(q^(n+1)) = tateS k q` for `k ∈ {1, 3, 5}` on
-  `‖q‖ < 1`.
-* Complex Taylor expansions of `tateZeta` and `tateShortX`, the complex short Weierstrass cubic
-  identity `y_s(u, q)² = x_s(u, q)³ + A_short(q) x_s(u, q) + B_short(q)`, and complex chord and
-  tangent addition formulas on `ℂˣ \ q^ℤ`.
-* The complex analytic group homomorphism
-  `complexTateShortPoint_mul : ℂˣ →* Multiplicative (E_short(q)(ℂ))` with kernel `q^ℤ`.
+* Complex Eulerian–Lambert summation and the Eulerian–Eisenstein
+  identities for weights 1, 3 and 5 when `‖q‖ < 1`.
+* Taylor expansions of the bilateral zeta and short Tate coordinate
+  series, the cubic equation, nonsingularity, chord and tangent
+  addition identities away from the integral powers of q.
+* For `0 < ‖q‖ < 1`, the actual point map `complexTateShortPoint`
+  from `ℂˣ`, its multiplication-to-addition theorem
+  `complexTateShortPoint_mul`, and its precise kernel theorem
+  `complexTateShortPoint_eq_zero_iff`.
 
-The scaled holomorphic elliptic parametrization `(XE, YE, ZE)`, symmetric theta doubling, the
-theta-ratio canonical height identity
-`4 ĥ_E(S) = log ‖Ψ_S(3 z_S) / Ψ_S(2 z_S)‖ + log r_S`
-(`four_mul_neronTateHeight_eq_psiTheta_and_rat`), and the punctured-cover rational-coefficient
-period polynomial identity for `8 ω₁ ĥ_E(S)` (`eight_mul_omega1_neronTateHeight_period_identity`)
-build on this module in `ArchimedeanHeightAndPeriods.lean`.
+The scaled bundled additive map from the complex plane, with kernel the
+native period lattice, is in `ComplexUniformization.lean`.
 -/
 
 @[expose] public section
@@ -39,9 +38,7 @@ noncomputable section
 open Filter Topology Complex WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology ArithmeticFunction.sigma
 
-open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
-
-namespace TruthMines.Results.MultiplicativeBsdRegulator
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 /-! ## Section 1: Complex Eulerian–Eisenstein Identities, Cubic Equation, and Tate Group Law -/
 
@@ -2445,6 +2442,6 @@ theorem complexTateShortPoint_mul {q : ℂ} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ <
 end ComplexTateCubicAndGroupLaw
 
 
-end TruthMines.Results.MultiplicativeBsdRegulator
+end TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 end

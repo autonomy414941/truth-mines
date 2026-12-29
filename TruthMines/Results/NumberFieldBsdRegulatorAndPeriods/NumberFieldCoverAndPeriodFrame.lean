@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.ComplexGreenAndThirdKind
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.FieldTheory.Galois.Basic

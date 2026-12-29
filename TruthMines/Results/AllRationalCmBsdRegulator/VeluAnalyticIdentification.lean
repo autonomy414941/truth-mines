@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.AllRationalCmBsdRegulator.VeluCmEndomorphism
 public import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah
 
@@ -784,8 +784,8 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
             {R ∈ G_C.erase 0 | shortPointX R = XE ω₁ q z} := by
           rw [hfib]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
         exact Finset.mem_of_mem_erase (Finset.mem_filter.mp hm).1
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm z, hpt_z]
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((cert.q_norm : ℂ) * z)).mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm z, hpt_z]
     exact hG_ord _ hmem_G
   -- Open preconnected domain `U = {z | z ∉ Λ ∧ α_C * z ∉ Λ ∧ XE z ∉ S_C}`:
   let U₀ : Set ℂ := Λᶜ ∩ ((fun z : ℂ ↦ α_C * z) ⁻¹' Λ)ᶜ
@@ -1012,8 +1012,8 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
         intro hxS
         have hqw := hS_q_mem_Λ hzw_not_Λ hxS
         have hqw_Λ : (cert.q_norm : ℂ) * w ∈ Λ := by
-          rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-            ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm w,
+          refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((cert.q_norm : ℂ) * w)).mp ?_
+          rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ cert.q_norm w,
             (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ w).mpr hw, nsmul_zero]
         apply hzq
         have hsub := sub_mem_periodLattice hqw hqw_Λ

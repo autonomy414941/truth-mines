@@ -224,7 +224,7 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
 3. **Canonical heights, real-`q` uniformization, Jacobi theta, and third-kind period identity
    ([`CanonicalHeightFoundations.lean`](CanonicalHeightFoundations.lean),
    [`RealTateUniformizationAndHeight.lean`](RealTateUniformizationAndHeight.lean),
-   [`ThetaAndThirdKindPeriods.lean`](ThetaAndThirdKindPeriods.lean),
+   [`ComplexGroupLaw.lean`](../../Core/NumberTheory/EllipticArithmetic/TateCurve/ComplexGroupLaw.lean),
    [`ArchimedeanHeightAndPeriods.lean`](ArchimedeanHeightAndPeriods.lean)).**
    * *Zero-cancellation denominator formula:* Passing via [`shortIntegralChange`](VeluQuotientAndOpenImage.lean)
      to $E : y^2 = x^3 + A x + B$ ($A, B \in \mathbb Z$) and scaling by a common positive integer

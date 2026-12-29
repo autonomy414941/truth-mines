@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
@@ -124,8 +124,8 @@ theorem torsionHom_bijective
     rw [← map_nsmul, hP, map_zero]
   obtain ⟨z, hz⟩ := ellipticParamPoint_surjective hω₁ τ hA_τ hB_τ (qbarToComplexPoint A B P)
   have hmz_Λ : (m : ℂ) * z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ m z, hz]
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((m : ℂ) * z)).mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ m z, hz]
     exact hPC_tors
   obtain ⟨a₁, a₂, hmz_eq⟩ := hmz_Λ
   let v : Fin 2 → ZMod m := ![(a₁ : ZMod m), (a₂ : ZMod m)]

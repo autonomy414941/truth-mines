@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.Statement.Defs
 public import TruthMines.Results.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
