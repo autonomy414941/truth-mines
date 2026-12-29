@@ -310,7 +310,6 @@ class HeaderParsingTests(_RepoTestCase):
             import Std.Data.HashMap
             import Mathlib.Tactic.Ring
             import Batteries.Data.List.Basic
-            import SixVsSeven.Check0
             import TruthMinesExtra.Thing
             import TruthMines.Core.Shared
             """,
@@ -319,7 +318,6 @@ class HeaderParsingTests(_RepoTestCase):
         self.assertEqual(targets.downstream, ())
         self.assertEqual(targets.upstream.local_files, 2)
         self.assertEqual(targets.upstream.cache_imports, ("Batteries.Data.List.Basic", "Mathlib.Tactic.Ring"))
-        self.assertTrue(targets.upstream.needs_six_vs_seven)
         self.assertEqual(targets.upstream.missing, ())
 
 

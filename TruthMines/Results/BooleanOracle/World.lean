@@ -16,7 +16,7 @@ the query count and query lengths.
 The class names below use the complete-language presentations and closure
 operations on binary languages. Their identification with ordinary machine
 classes, including the choice of a uniform circuit list, is a paper argument
-in boolean-oracle/Details.md.
+in Details.md.
 -/
 
 @[expose] public section

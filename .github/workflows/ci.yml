@@ -376,17 +376,12 @@ jobs:
           import json, os, pathlib, shutil, subprocess
 
           plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
-          cache_mods, needs_six_vs_seven = plan["cache_imports"], plan["needs_six_vs_seven"]
+          cache_mods = plan["cache_imports"]
           lakefile_text = "".join(p.read_text(encoding="utf-8", errors="replace").lower() for p in (pathlib.Path("lakefile.toml"), pathlib.Path("lakefile.lean")) if p.is_file())
-          if "mathlib" in lakefile_text and (needs_six_vs_seven or cache_mods):
-              cmd = ["lake", "exe", "cache", "get"] if needs_six_vs_seven else ["lake", "exe", "cache", "get", *cache_mods]
-              subprocess.run(cmd, check=True)
+          if "mathlib" in lakefile_text and cache_mods:
+              subprocess.run(["lake", "exe", "cache", "get", *cache_mods], check=True)
               shutil.rmtree(pathlib.Path.home() / ".cache" / "mathlib", ignore_errors=True)
               subprocess.run(["df", "-h", "/"], check=False)
-
-          if needs_six_vs_seven and "six-vs-seven" in lakefile_text:
-              for idx in range(4):
-                  subprocess.run(["lake", "build", f"SixVsSeven.Check{idx}"], check=True)
           PY
 
       - &cache_key

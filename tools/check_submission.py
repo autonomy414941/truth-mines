@@ -5,7 +5,7 @@ Runs deterministic local checks over explicit targets or a git diff:
 - Privacy and public-repository leak scan (generic rules plus optional operator deny rules)
 - Certificate Python verifier AST check (blocks bare `assert` that `-O` would strip)
 - Unsound LRAT checker scan (blocks `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts)
-- Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`, `#print axioms`, `Core/` layout/subject/namespace/isolation checks, and `Results/<Pkg>/` statement/solution layout and `module` ratchet checks)
+- Lean static hygiene scan (missing local `TruthMines.*` imports, broad imports, suppression directives, `sorry`, `native_decide`, `axiom`, `#print axioms`, `Core/` layout/subject/namespace/isolation checks, top-level package blocking outside `Core/` and `Results/`, and `Results/<Pkg>/` statement/solution layout and `module` header checks)
 
 Usage:
     python3 tools/check_submission.py certificates/krzyz-eighth-exact
@@ -649,6 +649,24 @@ def check_lean_static_text(
         findings.extend(local_findings)
     stripped = strip_lean_comments_and_strings(text) if stripped_text is None else stripped_text
 
+    if rel_path.startswith("TruthMines/") and rel_path.endswith(".lean") and not is_core and not is_results:
+        parts = rel_path.split("/")
+        top_pkg = parts[1][: -len(".lean")] if len(parts) == 2 else parts[1]
+        findings.append(
+            Finding(
+                check="lean_static",
+                severity="error",
+                path=rel_path,
+                line=1,
+                message=(
+                    f"Top-level package `TruthMines/{top_pkg}` outside `TruthMines/Core/` and "
+                    "`TruthMines/Results/` is disallowed. Place result packages under "
+                    "`TruthMines/Results/<Pkg>/` (with `Statement.lean` and `Solution.lean`) or "
+                    "shared foundations under `TruthMines/Core/<Subject>/`."
+                ),
+            )
+        )
+
     if is_results:
         parts = rel_path.split("/")
         if len(parts) == 3:
@@ -683,20 +701,17 @@ def check_lean_static_text(
                             ),
                         )
                     )
-                if is_stmt_root or is_stmt_dir:
-                    if not _has_lean_module_header(stripped):
-                        findings.append(
-                            Finding(
-                                check="lean_static",
-                                severity="error",
-                                path=rel_path,
-                                line=1,
-                                message=(
-                                    f"Statement file `{rel_path}` under `TruthMines/Results/` "
-                                    "must start with a `module` header."
-                                ),
-                            )
+                if not _has_lean_module_header(stripped):
+                    findings.append(
+                        Finding(
+                            check="lean_static",
+                            severity="error",
+                            path=rel_path,
+                            line=1,
+                            message=f"`{rel_path}` under `TruthMines/Results/` must start with a `module` header.",
                         )
+                    )
+                if is_stmt_root or is_stmt_dir:
                     for lineno, mod in header_imports:
                         if (mod == "TruthMines" or mod.startswith("TruthMines.")) and not _is_allowed_statement_local_import(
                             pkg, subparts, mod
@@ -1277,7 +1292,6 @@ def check_lean_static(
     lean_files: Sequence[Path],
     *,
     added_lean_files: frozenset[Path] = frozenset(),
-    diff_base: str | None = None,
     deleted_lean_paths: frozenset[str] = frozenset(),
 ) -> list[Finding]:
     """Run static Lean hygiene checks, transitive local import validation, and Results/ layout checks outside `tools/`."""
@@ -1287,7 +1301,6 @@ def check_lean_static(
     file_text_cache: dict[Path, str] = {}
     file_stripped_cache: dict[Path, str] = {}
     file_imports_cache: dict[Path, list[tuple[int, str]]] = {}
-    file_has_module_cache: dict[Path, bool] = {}
 
     def _get_file_text(path: Path) -> str | None:
         rp = path.resolve()
@@ -1319,18 +1332,7 @@ def check_lean_static(
                     return None
         return file_imports_cache[rp]
 
-    def _get_file_has_module(path: Path) -> bool | None:
-        rp = path.resolve()
-        if rp not in file_has_module_cache:
-            stripped = _get_file_stripped(path)
-            if stripped is None:
-                return None
-            file_has_module_cache[rp] = _has_lean_module_header(stripped)
-        return file_has_module_cache[rp]
-
-    top_pkg_existed_cache: dict[str, bool] = {}
     touched_result_pkgs: set[str] = set()
-    removed_module_files: set[Path] = set()
     checked_in_loop: set[Path] = set()
 
     for del_rel in sorted(deleted_lean_paths):
@@ -1358,8 +1360,6 @@ def check_lean_static(
         file_text_cache[resolved_file] = text
         stripped = strip_lean_comments_and_strings(text)
         file_stripped_cache[resolved_file] = stripped
-        has_module = _has_lean_module_header(stripped)
-        file_has_module_cache[resolved_file] = has_module
         checked_in_loop.add(resolved_file)
 
         findings.extend(
@@ -1375,58 +1375,6 @@ def check_lean_static(
         parsed_res = _parse_results_lean_path(rel_posix)
         if parsed_res is not None:
             touched_result_pkgs.add(parsed_res[0])
-
-        # Block brand-new top-level packages outside `TruthMines/Core/` and `TruthMines/Results/`.
-        if diff_base is not None and rel_posix.startswith("TruthMines/") and rel_posix.endswith(".lean"):
-            parts = rel_posix.split("/")
-            top_pkg: str | None = None
-            if len(parts) == 2:
-                top_pkg = parts[1][: -len(".lean")]
-            elif len(parts) >= 3 and parts[1] not in {"Core", "Results"}:
-                top_pkg = parts[1]
-            if top_pkg is not None:
-                if top_pkg not in top_pkg_existed_cache:
-                    top_pkg_existed_cache[top_pkg] = _git_base_has_lean_files(
-                        root,
-                        diff_base,
-                        f"TruthMines/{top_pkg}",
-                        f"TruthMines/{top_pkg}.lean",
-                    )
-                if not top_pkg_existed_cache[top_pkg]:
-                    findings.append(
-                        Finding(
-                            check="lean_static",
-                            severity="error",
-                            path=rel_posix,
-                            line=1,
-                            message=(
-                                f"New top-level package `TruthMines/{top_pkg}` is disallowed. "
-                                "Place new result packages under `TruthMines/Results/<Pkg>/` "
-                                "(with `Statement.lean` and `Solution.lean`) or shared foundations under "
-                                "`TruthMines/Core/<Subject>/`."
-                            ),
-                        )
-                    )
-
-        # Global anti-regression: never allow removing `module` from an existing file once adopted.
-        if (
-            diff_base is not None
-            and not _is_core_lean_path(rel_posix)
-            and resolved_file not in resolved_added
-            and not has_module
-        ):
-            base_text = _git_base_file_text(root, diff_base, rel_posix)
-            if base_text is not None and _has_lean_module_header(strip_lean_comments_and_strings(base_text)):
-                removed_module_files.add(resolved_file)
-                findings.append(
-                    Finding(
-                        check="lean_static",
-                        severity="error",
-                        path=rel_posix,
-                        line=1,
-                        message=f"Cannot remove `module` header from `{rel_posix}` once adopted.",
-                    )
-                )
 
     visited: set[Path] = set()
     seen_missing: set[tuple[str, int | None, str]] = set()
@@ -1628,78 +1576,6 @@ def check_lean_static(
                     )
                 )
 
-    # Proof-side `module` compatibility ratchet for touched files under `TruthMines/Results/<Pkg>/`.
-    for lean_file in lean_files:
-        if _is_under_dir(root, lean_file, "tools") or not lean_file.is_file():
-            continue
-        rel_posix = _rel_posix(root, lean_file)
-        parsed = _parse_results_lean_path(rel_posix)
-        if parsed is None:
-            continue
-        _, subparts = parsed
-        if subparts == ("Statement.lean",) or (len(subparts) >= 2 and subparts[0] == "Statement"):
-            continue
-        resolved_file = lean_file.resolve()
-        if resolved_file in removed_module_files:
-            continue
-        if _get_file_has_module(lean_file):
-            continue
-
-        # Walk transitive local imports looking for pre-existing legacy non-module blockers outside Core/ and Results/.
-        blocking_legacy: set[str] = set()
-        mqueue: deque[Path] = deque([lean_file])
-        mvisited: set[Path] = {resolved_file}
-        while mqueue:
-            cur_p = mqueue.popleft()
-            cur_imps = _get_file_imports(cur_p) or []
-            for _, mod in cur_imps:
-                if not (mod == "TruthMines" or mod.startswith("TruthMines.")):
-                    continue
-                dep = _resolve_local_truthmines_import(root, mod)
-                if dep is None or not dep.is_file():
-                    continue
-                dep_res = dep.resolve()
-                if dep_res in mvisited:
-                    continue
-                mvisited.add(dep_res)
-                dep_rel = _rel_posix(root, dep)
-                if (
-                    dep_rel.startswith("TruthMines/")
-                    and not dep_rel.startswith("TruthMines/Core/")
-                    and not dep_rel.startswith("TruthMines/Results/")
-                    and _get_file_has_module(dep) is False
-                ):
-                    blocking_legacy.add(dep_rel)
-                mqueue.append(dep)
-
-        if blocking_legacy:
-            blockers = ", ".join(f"`{p}`" for p in sorted(blocking_legacy))
-            findings.append(
-                Finding(
-                    check="lean_static",
-                    severity="warning",
-                    path=rel_posix,
-                    line=1,
-                    message=(
-                        f"`{rel_posix}` omits a `module` header; temporarily permitted because its "
-                        f"transitive local imports include legacy non-`module` file(s): {blockers}."
-                    ),
-                )
-            )
-        else:
-            findings.append(
-                Finding(
-                    check="lean_static",
-                    severity="error",
-                    path=rel_posix,
-                    line=1,
-                    message=(
-                        f"`{rel_posix}` under `TruthMines/Results/` must start with a `module` header "
-                        "(no legacy non-`module` `TruthMines.*` dependency blocks it)."
-                    ),
-                )
-            )
-
     return findings
 
 
@@ -1813,32 +1689,6 @@ def _git_deleted_paths(root: Path, diff_base: str) -> frozenset[str]:
     )
 
 
-def _git_base_has_lean_files(root: Path, diff_base: str, *rel_paths: str) -> bool:
-    if not rel_paths:
-        return False
-    proc = subprocess.run(
-        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", diff_base, "--", *rel_paths],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode != 0:
-        return False
-    return any(line.strip().endswith(".lean") for line in proc.stdout.splitlines())
-
-
-def _git_base_file_text(root: Path, diff_base: str, rel_posix: str) -> str | None:
-    proc = subprocess.run(
-        ["git", "-C", str(root), "show", f"{diff_base}:{rel_posix}"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode != 0:
-        return None
-    return proc.stdout
-
-
 def resolve_targets(
     root: Path,
     targets: Sequence[str],
@@ -1918,7 +1768,6 @@ def run_submission_checks(
                 resolved_root,
                 resolved.lean_files,
                 added_lean_files=resolved.added_lean_files,
-                diff_base=resolved.diff_base,
                 deleted_lean_paths=resolved.deleted_lean_paths,
             ),
         ),
