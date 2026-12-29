@@ -4,7 +4,9 @@ public import TruthMines.Core.Analysis.MetricMomentExtrapolation.Definitions
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Analysis.MeanInequalities
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
-public import Mathlib.Geometry.Convex.ConvexSpace.Defs
+public import TruthMines.Core.InformationTheory.FiniteEntropy
+import Mathlib.Algebra.BigOperators.Expect
+import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -16,21 +18,12 @@ import Mathlib.Tactic.NormNum
 namespace TruthMines.Core.Analysis.MetricMomentExtrapolation
 
 open scoped BigOperators
-open Finset
+open Finset TruthMines.Core.InformationTheory
 
 variable {ι : Type} [Fintype ι]
 
 /-- Finite weighted mean, using the native dot product. -/
 abbrev mean (w f : ι → ℝ) : ℝ := dotProduct w f
-
-/-- Weights of a finite probability vector, viewed in the native standard simplex. -/
-abbrev Prob (w : ι → ℝ) : Prop :=
-  w ∈ Set.range (fun t : Convexity.StdSimplex ℝ ι => (t.weights : ι → ℝ))
-
-theorem prob_iff {w : ι → ℝ} : Prob w ↔ (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 := by
-  unfold Prob
-  rw [Convexity.StdSimplex.range_toFun_comp_weights]
-  simp
 
 private theorem mean_mono {w f g : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (h : ∀ i, f i ≤ g i) :
     mean w f ≤ mean w g :=
@@ -40,36 +33,28 @@ private theorem mean_nonneg {w f : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (hf : ∀
     0 ≤ mean w f :=
   dotProduct_nonneg_of_nonneg hw hf
 
-@[simp] theorem mean_const {w : ι → ℝ} (hw : Prob w) (a : ℝ) :
-    mean w (fun _ => a) = a := by
-  simp [mean, dotProduct, ← sum_mul, (prob_iff.mp hw).2]
-
 private theorem mean_add (w f g : ι → ℝ) :
     mean w (fun i => f i + g i) = mean w f + mean w g := by
   exact dotProduct_add w f g
-
-private theorem mean_sub (w f g : ι → ℝ) :
-    mean w (fun i => f i - g i) = mean w f - mean w g := by
-  exact dotProduct_sub w f g
 
 private theorem mean_mul_const (w f : ι → ℝ) (c : ℝ) :
     mean w (fun i => c * f i) = c * mean w f := by
   exact dotProduct_smul c w f
 
-theorem abs_mean_le {w f : ι → ℝ} (hw : Prob w) :
-    |mean w f| ≤ mean w (fun i => |f i|) := by
-  unfold mean dotProduct
+private theorem abs_law_mean_le (p : Law ι) (f : ι → ℝ) :
+    |p.mean f| ≤ p.mean (fun i => |f i|) := by
+  unfold Law.mean
   refine (abs_sum_le_sum_abs _ _).trans_eq ?_
   apply sum_congr rfl
   intro i _
-  rw [abs_mul, abs_of_nonneg ((prob_iff.mp hw).1 i)]
+  rw [abs_mul, abs_of_nonneg (p.nonneg i)]
 
-theorem mean_rpow_le {w f : ι → ℝ} (hw : Prob w) (hf : ∀ i, 0 ≤ f i)
+private theorem law_mean_rpow_le (p : Law ι) {f : ι → ℝ} (hf : ∀ i, 0 ≤ f i)
     {q : ℝ} (hq : 1 ≤ q) :
-    mean w f ^ q ≤ mean w (fun i => f i ^ q) := by
-  unfold mean dotProduct
-  exact Real.rpow_arith_mean_le_arith_mean_rpow univ w f (fun i _ => (prob_iff.mp hw).1 i)
-    (prob_iff.mp hw).2 (fun i _ => hf i) hq
+    p.mean f ^ q ≤ p.mean (fun i => f i ^ q) := by
+  unfold Law.mean
+  exact Real.rpow_arith_mean_le_arith_mean_rpow univ p.w f (fun i _ => p.nonneg i)
+    p.total (fun i _ => hf i) hq
 
 theorem rpow_add_bound {a b q : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 1 ≤ q) :
     (a+b)^q ≤ (2:ℝ)^(q-1)*(a^q+b^q) := by
@@ -110,74 +95,93 @@ theorem step_eq_mean (A f : Fin n → Fin n → ℝ) :
   simp_rw [stepMean,mean,dotProduct,stepWeight,Fintype.sum_prod_type, div_eq_mul_inv]
   simp_rw [mul_right_comm _ ((n:ℝ)⁻¹), ← sum_mul]
 
-theorem uniform_prob (hn : 0 < n) : Prob (uniformWeight n) := by
-  have h : (n:ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  apply prob_iff.mpr
-  constructor
-  · intro i; unfold uniformWeight; positivity
-  · simp [uniformWeight, h]
+private def uniformLaw (hn : 0 < n) : Law (Fin n) := by
+  letI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  exact Law.uniform _
 
-theorem pair_prob (hn : 0 < n) : Prob (pairWeight n) := by
-  have h : (n:ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  apply prob_iff.mpr
-  constructor
-  · intro i; unfold pairWeight; positivity
-  · simp [pairWeight, Fintype.card_prod, pow_two]
-    field_simp
+private def pairLaw (hn : 0 < n) : Law (Fin n × Fin n) := by
+  letI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  exact Law.uniform _
 
-theorem step_prob (hn : 0 < n) {A : Fin n → Fin n → ℝ} (hA : SymmetricStochastic A) :
-    Prob (stepWeight A) := by
-  have h : (n:ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  apply prob_iff.mpr
-  constructor
-  · intro i; unfold stepWeight; positivity [hA.nonneg i.1 i.2]
-  · simp [stepWeight, Fintype.sum_prod_type, ← sum_div, hA.sum_row, h]
+private def stepLaw (hn : 0 < n) {A : Fin n → Fin n → ℝ}
+    (hA : SymmetricStochastic A) : Law (Fin n × Fin n) where
+  w := stepWeight A
+  nonneg ij := by unfold stepWeight; positivity [hA.nonneg ij.1 ij.2]
+  total := by
+    have h : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    simp [stepWeight, Fintype.sum_prod_type, ← sum_div, hA.sum_row, h]
+
+private theorem vertex_eq_law (hn : 0 < n) (f : Fin n → ℝ) :
+    vertexMean f = (uniformLaw hn).mean f := by
+  rw [vertex_eq_mean]
+  simp [uniformLaw, Law.uniform, Law.mean, mean, dotProduct, uniformWeight]
+
+private theorem pair_eq_law (hn : 0 < n) (f : Fin n → Fin n → ℝ) :
+    pairMean f = (pairLaw hn).mean (fun ij => f ij.1 ij.2) := by
+  rw [pair_eq_mean]
+  simp [pairLaw, Law.uniform, Law.mean, mean, dotProduct, pairWeight,
+    Fintype.card_prod, pow_two]
+
+private theorem step_eq_law (hn : 0 < n) {A : Fin n → Fin n → ℝ}
+    (hA : SymmetricStochastic A) (f : Fin n → Fin n → ℝ) :
+    stepMean A f = (stepLaw hn hA).mean (fun ij => f ij.1 ij.2) :=
+  step_eq_mean A f
+
+private theorem vertex_eq_expect (f : Fin n → ℝ) :
+    vertexMean f = 𝔼 i, f i := by
+  simp [vertexMean, Finset.expect_eq_sum_div_card]
+
+private theorem pair_eq_expect (f : Fin n → Fin n → ℝ) :
+    pairMean f = 𝔼 ij : Fin n × Fin n, f ij.1 ij.2 := by
+  simp [pairMean, Finset.expect_eq_sum_div_card, Fintype.sum_prod_type,
+    Fintype.card_prod, pow_two]
 
 theorem vertex_pair (f : Fin n → Fin n → ℝ) :
     pairMean f = vertexMean (fun i => vertexMean (f i)) := by
   simp [pairMean,vertexMean, ← sum_div, div_div, pow_two]
 
 theorem vertex_const (hn : 0 < n) (a : ℝ) : vertexMean (fun _ : Fin n => a) = a := by
-  rw [vertex_eq_mean,mean_const (uniform_prob hn)]
+  rw [vertex_eq_law hn, Law.const]
 
 theorem vertex_add (f g : Fin n → ℝ) :
     vertexMean (fun i => f i + g i) = vertexMean f + vertexMean g := by
-  simp_rw [vertex_eq_mean,mean_add]
+  simp_rw [vertex_eq_expect, Finset.expect_add_distrib]
 
 theorem vertex_sub (f g : Fin n → ℝ) :
     vertexMean (fun i => f i - g i) = vertexMean f - vertexMean g := by
-  simp_rw [vertex_eq_mean,mean_sub]
+  simp_rw [vertex_eq_expect, Finset.expect_sub_distrib]
 
 
 theorem vertex_mono {f g : Fin n → ℝ} (h : ∀ i, f i ≤ g i) :
     vertexMean f ≤ vertexMean g := by
-  rw [vertex_eq_mean,vertex_eq_mean]
-  exact mean_mono (fun _ => by unfold uniformWeight; positivity) h
+  rw [vertex_eq_expect, vertex_eq_expect]
+  exact Finset.expect_le_expect (fun i _ => h i)
 
 theorem vertex_nonneg {f : Fin n → ℝ} (h : ∀ i, 0 ≤ f i) : 0 ≤ vertexMean f := by
-  exact div_nonneg (sum_nonneg (fun i _ => h i)) (by positivity)
+  rw [vertex_eq_expect]
+  exact Finset.expect_nonneg (fun i _ => h i)
 
 theorem pair_const (hn : 0 < n) (a : ℝ) : pairMean (fun _ _ : Fin n => a) = a := by
-  rw [pair_eq_mean,mean_const (pair_prob hn)]
+  rw [pair_eq_law hn, Law.const]
 
 theorem pair_add (f g : Fin n → Fin n → ℝ) :
     pairMean (fun i j => f i j + g i j) = pairMean f + pairMean g := by
-  simp_rw [pair_eq_mean,mean_add]
+  simp_rw [pair_eq_expect, Finset.expect_add_distrib]
 
 
 theorem pair_mul_const (f : Fin n → Fin n → ℝ) (a : ℝ) :
     pairMean (fun i j => a * f i j) = a * pairMean f := by
-  simp_rw [pair_eq_mean,mean_mul_const]
+  simp_rw [pair_eq_expect, Finset.mul_expect]
 
 theorem pair_mono {f g : Fin n → Fin n → ℝ} (h : ∀ i j, f i j ≤ g i j) :
     pairMean f ≤ pairMean g := by
-  rw [pair_eq_mean,pair_eq_mean]
-  exact mean_mono (fun _ => by unfold pairWeight; positivity) (fun ij => h ij.1 ij.2)
+  rw [pair_eq_expect, pair_eq_expect]
+  exact Finset.expect_le_expect (fun ij _ => h ij.1 ij.2)
 
 theorem pair_nonneg {f : Fin n → Fin n → ℝ} (h : ∀ i j, 0 ≤ f i j) :
     0 ≤ pairMean f := by
-  rw [pair_eq_mean]
-  exact mean_nonneg (fun _ => by unfold pairWeight; positivity) (fun ij => h ij.1 ij.2)
+  rw [pair_eq_expect]
+  exact Finset.expect_nonneg (fun ij _ => h ij.1 ij.2)
 
 theorem pair_fst (hn : 0 < n) (f : Fin n → ℝ) :
     pairMean (fun i _ => f i) = vertexMean f := by
@@ -229,22 +233,26 @@ theorem step_snd {A : Fin n → Fin n → ℝ} (hA : SymmetricStochastic A)
 
 theorem abs_vertex_le (hn : 0 < n) (f : Fin n → ℝ) :
     |vertexMean f| ≤ vertexMean (fun i => |f i|) := by
-  simp_rw [vertex_eq_mean]; exact abs_mean_le (uniform_prob hn)
+  simp_rw [vertex_eq_law hn]
+  exact abs_law_mean_le (uniformLaw hn) f
 
 theorem vertex_jensen (hn : 0 < n) {f : Fin n → ℝ} (hf : ∀ i, 0 ≤ f i)
     {q : ℝ} (hq : 1 ≤ q) :
     vertexMean f ^ q ≤ vertexMean (fun i => f i ^ q) := by
-  simp_rw [vertex_eq_mean]; exact mean_rpow_le (uniform_prob hn) hf hq
+  simp_rw [vertex_eq_law hn]
+  exact law_mean_rpow_le (uniformLaw hn) hf hq
 
 theorem pair_jensen (hn : 0 < n) {f : Fin n → Fin n → ℝ}
     (hf : ∀ i j, 0 ≤ f i j) {q : ℝ} (hq : 1 ≤ q) :
     pairMean f ^ q ≤ pairMean (fun i j => f i j ^ q) := by
-  simp_rw [pair_eq_mean]; exact mean_rpow_le (pair_prob hn) (fun ij => hf ij.1 ij.2) hq
+  simp_rw [pair_eq_law hn]
+  exact law_mean_rpow_le (pairLaw hn) (fun ij => hf ij.1 ij.2) hq
 
 theorem step_jensen {A : Fin n → Fin n → ℝ} (hn : 0 < n)
     (hA : SymmetricStochastic A) {f : Fin n → Fin n → ℝ}
     (hf : ∀ i j, 0 ≤ f i j) {q : ℝ} (hq : 1 ≤ q) :
     stepMean A f ^ q ≤ stepMean A (fun i j => f i j ^ q) := by
-  simp_rw [step_eq_mean]; exact mean_rpow_le (step_prob hn hA) (fun ij => hf ij.1 ij.2) hq
+  simp_rw [step_eq_law hn hA]
+  exact law_mean_rpow_le (stepLaw hn hA) (fun ij => hf ij.1 ij.2) hq
 
 end TruthMines.Core.Analysis.MetricMomentExtrapolation

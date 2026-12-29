@@ -26,9 +26,6 @@ private theorem snowflake_iff {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (t C : ℝ)
       C * stepMean A (fun i j => (dist (x i).val (x j).val^p)^t)
     simpa only [← Real.rpow_mul dist_nonneg] using h'
 
-private theorem downConst_nonneg (t : ℝ) : 0 ≤ downConst t :=
-  le_trans (by norm_num) (le_max_left _ _)
-
 public theorem universalMetricMomentComparison :
     ∀ (n : ℕ), 0 < n → ∀ (A : Fin n → Fin n → ℝ), SymmetricStochastic A →
     ∀ (X : Type u) [PseudoMetricSpace X], ∀ p q : ℝ, 0 < p → p ≤ q →

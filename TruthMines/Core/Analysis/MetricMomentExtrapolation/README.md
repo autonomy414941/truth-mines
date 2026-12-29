@@ -6,7 +6,8 @@ positive real exponents, on any finite symmetric row-stochastic matrix and
 any pseudometric target.
 
 The definitions use the native Matrix row-stochastic monoid and symmetry, the
-finite dot product and the weight vectors of the native standard simplex.
+finite dot product, the native finite expectation API, and the existing Core
+finite probability Law for normalized moments.
 The exact entrywise equivalence preserves the original graph-random-walk
 formulation. No bounded degree, Cheeger expansion constant, or CAT(0) structure
 is assumed.

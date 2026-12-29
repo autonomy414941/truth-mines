@@ -114,7 +114,7 @@ theorem downward_extrapolation (hn : 0 < n) (hA : SymmetricStochastic A)
   have hd (i j : Fin n) : 0 ≤ d i j := dist_nonneg
   have hμ0 : 0 ≤ μ := pair_nonneg hd
   have hE0 : 0 ≤ E := step_nonneg hA hd
-  have hdconst : 0 ≤ downConst q := le_trans (by norm_num) (le_max_left _ _)
+  have hdconst : 0 ≤ downConst q := downConst_nonneg q
   simp only [Real.rpow_one]
   change μ ≤ downConst q*C*E
   by_cases hμ : μ = 0

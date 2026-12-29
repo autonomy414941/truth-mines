@@ -55,15 +55,9 @@ private theorem holder_mean_power {w f g : ι → ℝ} (hw : ∀ i, 0 ≤ w i)
 
 private def signedPower (q x : ℝ) : ℝ := if 0 ≤ x then x^q else -(-x)^q
 
-private theorem nonneg_power_superadditive {a b q : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hq : 1 ≤ q) : a^q+b^q ≤ (a+b)^q := by
-  lift a to NNReal using ha
-  lift b to NNReal using hb
-  exact_mod_cast NNReal.add_rpow_le_rpow_add a b hq
-
 private theorem positive_power_diff_lower {a b q : ℝ} (hb : 0 ≤ b) (hba : b ≤ a)
     (hq : 1 ≤ q) : (a-b)^q ≤ a^q-b^q := by
-  have h := nonneg_power_superadditive (sub_nonneg.mpr hba) hb hq
+  have h := Real.add_rpow_le_rpow_add (sub_nonneg.mpr hba) hb hq
   rw [sub_add_cancel] at h
   linarith
 
@@ -141,7 +135,7 @@ private theorem signed_upper {a b q : ℝ} (hq : 1 < q) :
     · simp only [signedPower, ite_eq_left ha, ite_eq_right hb, sub_neg_eq_add, abs_of_nonneg ha,
         abs_of_neg (lt_of_not_ge hb)]
       rw [abs_of_nonneg (add_nonneg (Real.rpow_nonneg ha _) (Real.rpow_nonneg hb' _))]
-      have h := nonneg_power_superadditive ha hb' hq.le
+      have h := Real.add_rpow_le_rpow_add ha hb' hq.le
       have he : (a + -b)^q = (a-b)*(a + -b)^(q-1) := by
         calc
           (a + -b)^q = (a + -b)^(1+(q-1)) := by congr 1; ring

@@ -60,10 +60,14 @@ def Poincare {n : ℕ} (A : Fin n → Fin n → ℝ) (X : Type u)
     pairMean (fun i j => dist (x i) (x j) ^ p) ≤
       C * stepMean A (fun i j => dist (x i) (x j) ^ p)
 
-/-- Constants depending solely on the exponent ratio, not on graph degree,
-Cheeger expansion, or target geometry. -/
+/-- Constants independent of graph degree, Cheeger expansion and target geometry.
+The comparison constants use only the exponent ratio when the smaller
+exponent is at most one. -/
 def downConst (t : ℝ) : ℝ :=
   max 8 ((4/3 : ℝ)^t * ((6 : ℝ)^(t-1) + (3 : ℝ)^t))
+
+theorem downConst_nonneg (t : ℝ) : 0 ≤ downConst t :=
+  le_trans (by norm_num) (le_max_left _ _)
 
 def upConst (t : ℝ) : ℝ :=
   (3 : ℝ)^(t-1) * (2 * (((2 : ℝ)^(2*t-2) * t)^t) + 1)
