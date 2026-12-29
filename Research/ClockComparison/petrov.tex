@@ -1,0 +1,757 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={The sign of Hawking mass on small light-cone cuts},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\newcommand{\vol}{\mathop{\mathrm{vol}}\nolimits}
+\newcommand{\sig}{\sigma}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\dx}{\dd x}
+\newcommand{\du}{\dd u}
+\newcommand{\dv}{\dd v}
+\newcommand{\W}{C^0\cap W^{1,2}_{\mathrm{loc}}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cchi}{\underline{\chi}}
+\newcommand{\cth}{\underline{\theta}}
+\newcommand{\Tr}{\mathop{\rm tr}\nolimits}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\tos}{\longrightarrow}
+\newcommand{\sm}{\smallskip}
+\newcommand{\mH}{\mathsf H}
+\newcommand{\mybox}{\mathcal B}
+\newcommand{\hyp}[1]{\textsf{\color{accent}#1}}
+\newcommand{\spacer}{\par\smallskip}
+\newcommand{\Gd}{\mathcal G}
+\setlength{\parskip}{2.5pt}
+\allowdisplaybreaks[1]\widowpenalty=6000\clubpenalty=6000\raggedbottom
+
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Id}{\mathrm{Id}}
+\begin{document}
+\noindent{\sffamily\color{accent}\small 4D VACUUM \quad / \quad STRONG COSMIC CENSORSHIP
+\hfill RESEARCH DRAFT \quad 29 DEC 2026}
+\par\vspace{1em}
+\noindent{\sffamily\bfseries\LARGE\color{ink}
+The sign of Hawking mass\\[3pt] on small light-cone cuts\par}
+\medskip
+\noindent{\sffamily\large\color{accent}
+Uniform positivity at type I and negative nested cuts at type D\par}
+\bigskip
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rd}{\mathrm d}
+\newcommand{\sigm}{\dd\mu_\sigma}
+\newcommand{\sdef}{\mathcal H}
+\newcommand{\Rho}{\mathsf R}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\osc}{\operatorname{osc}}
+\noindent
+Consider a smooth four-dimensional vacuum spacetime, a point
+$p$ and one of the two light cones at $p$. Before any crossing
+or focal point, can a full spacelike cut arbitrarily close to
+a curved vertex have zero or negative Hawking mass?
+The answer depends on the algebraic type of the curvature.
+It also depends on the quantifier on the shape of the cut.
+No limiting regularity of a singular cone is needed here.
+
+\section{Results}
+Fix a unit timelike vector $T$ at $p$. Label the rays by
+their initial tangents $k=\pm T+n$ with $n$ on the unit
+sphere in $T^\perp$, of metric $\sigma$. We use the small
+embedded regular part of the cone. Write $r$ for the radius
+giving area density $r^2\sigm$ in these angles. For
+a full smooth cut $r=R(n)>0$ let $M=\max R$ and write
+\[
+  m_H=\sqrt{\frac{\mathrm{area}}{16\pi}}\,\sdef(R),\qquad
+  \sdef=1-\frac{1}{16\pi}\int\theta_L\theta_N\dd A .
+\]
+Here $L$ is the generator pointing away from the vertex
+and $N$ the other null normal to the cut with $g(L,N)=2$,
+in signature $(-+++)$. We use
+$\chi_V(X,Y)=g(\nabla_X V,Y)$ and $\theta_V=\tr\chi_V$.
+Reversing both normals does not change $\sdef$.
+
+In the screen $T_n\Sph$ define the symmetric trace-free tensor
+\[
+ P_{AB}(n)=-\tfrac13 g(\mathrm{Rm}(e_A,k)k,e_B)|_p,\quad
+ D=\Div_\sigma P,\quad B=\tfrac12|P|_\sigma^2,\quad
+ Q=B+|D|_\sigma^2 .
+\]
+Curvature uses $\mathrm{Rm}(X,Y)=[\nabla_X,\nabla_Y]
+-\nabla_{[X,Y]}$. Integrals with angle brackets use the
+round mean. The zero directions of $P$ are the principal
+null directions and $Q=0$ marks a repeated one, as explained below.
+
+\begin{thm}\label{main}
+There are constants $c>0,C<\infty$ such that for all
+sufficiently small $M$,
+\begin{equation}\label{quant}
+  \sdef(R)\ \ge\ \frac cM\av{R^5 Q}-CM\av{R^5}.
+\end{equation}
+In particular, at a Petrov type I point every sufficiently
+small cut has strictly positive Hawking mass. No bound
+on angular derivatives or the ratio of radii is required.
+If the Weyl tensor at $p$ is nonzero, nonpositive cuts
+shrinking to $p$ must concentrate their normalized
+$R^5\sigm$ at repeated principal null directions.
+For any fixed smooth profile $a>0$,
+\begin{equation}\label{fixed}
+ \sdef(\delta a)=
+ \tfrac{\delta^4}{4}
+     \av{|d(a^2\sqrt B)|_\sigma^2}+O_a(\delta^5).
+\end{equation}
+This leading coefficient is strictly positive whenever
+the Weyl tensor at $p$ is nonzero, including type D.
+\end{thm}
+
+\begin{thm}\label{negative}
+There are smooth complete asymptotically flat vacuum data
+with a point $p$ of Petrov type D on the initial surface
+such that on its regular future light cone there is a smooth
+foliation by strictly negative Hawking mass cuts all the way
+down to $p$. The radii decrease to zero uniformly. On the
+same cone there are also arbitrarily small cuts with zero
+mass, and others with positive mass. This is true on the
+past cone as well.
+\end{thm}
+
+There is a simple important qualification.
+
+\begin{thm}\label{sign}
+On any full smooth cut of a regular vacuum light cone from
+a smooth vertex, $\theta_N\ge0$ on the cut implies
+$m_H\ge0$. If the Weyl tensor at the vertex is nonzero and
+$\theta_N>0$ somewhere under this hypothesis, $m_H>0$.
+No expansion sign is required between vertex and cut.
+Here the entire cone up to the cut is assumed smooth,
+embedded and without conjugate points away from the vertex.
+\end{thm}
+
+In the negative example the other expansion changes sign.
+A single closed cut can have this property even when
+neighbouring round sections are all untrapped. In particular
+the condition on $\theta_N$ in Theorem~\ref{sign} cannot be
+dropped by appealing to a standard small sphere expansion.
+For the background on null foliations, the small sphere
+limit and positivity with expansion conditions see
+\cite{Sz,BR,St}. Our interest comes from the proposed
+comparison with a shrinking boundary cone in \cite{Sec}.
+The last section specifies what these results imply there.
+
+\section{An affine identity}
+
+Rescale the affine parameter $s$ on each generator so that
+$s=0$ at the vertex and $s=1$ on the given cut.
+Write $L=\partial_s$, and take $N$ normal to the constant
+$s$ sections. Set $\zeta_A=g(\nabla_A L,N)/2$.
+Write $\gamma$ for the induced metric and $K_\gamma$
+for its Gaussian curvature. The vacuum equations give
+\begin{align}
+ \partial_s\theta_L&=-\tfrac12\theta_L^2-
+               |\widehat\chi_L|_\gamma^2,\notag\\
+ \partial_s\theta_N+\theta_L\theta_N
+     &=2(K_\gamma-\Div_\gamma\zeta-|\zeta|_\gamma^2).
+       \label{aff}
+\end{align}
+For the second equation, with $e_A$ Lie transported along
+$L$, the angular trace of $g(\mathrm{Rm}(L,e_A)N,e_B)$
+equals the left hand side with $\theta_L\theta_N$
+replaced by $-\chi_L:\chi_N+2\Div_\gamma\zeta+
+2|\zeta|_\gamma^2$. By Gauss and the angular vacuum trace
+the same quantity is $2K_\gamma-\theta_L\theta_N+
+\chi_L:\chi_N$. This proves the formula. At $s=0$ one has
+$\theta_L=2/s+O(s)$ and $\theta_N\dd A=O(s)\sigm$,
+by smooth normal coordinates, also for the angular rescaling.
+Integration of \eqref{aff} using Gauss--Bonnet gives exactly
+\begin{equation}\label{identity}
+ \sdef=\frac1{4\pi}\int_0^1\int_{S_s}|\zeta|_\gamma^2
+                    \dd A\dd s
+  +\frac1{8\pi}\int_{S_1}(1-\tfrac12\theta_L)\theta_N\dd A .
+\end{equation}
+The first equation gives $\theta_L\le2/s$ by concavity
+of the square root of the area density. There is strict
+inequality at $s=1$ on each ray with nonzero shear somewhere
+before the cut. Indeed the area radius starts at zero and
+its second derivative is minus half the squared shear
+times that radius. When the Weyl tensor at $p$ is nonzero
+this strictness holds on an open dense set of directions
+by the Jacobi expansion and the algebra in the next two
+sections. This proves Theorem~\ref{sign}.
+
+\section{A formula uniform in the tilt}
+
+Now use $L=\partial_r$ and $N$ normal to the constant $r$
+sections. Put $t=\log r$, $\gamma=r^2h$, and set
+\[
+ S=\tfrac12 h^{-1}\partial_t h,\quad
+ b=\tfrac12\tr S^2,\quad \nabla_L L=\tfrac br L,
+ \qquad u=\tfrac r2\theta_N,\qquad
+ \zeta_A=\tfrac12 g(\nabla_A L,N).
+\]
+Here $h$ has fixed area measure $\sigm$,
+$\chi_L{}_{A}{}^B=(\Id+S)_{A}{}^B/r$ and
+$\theta_L=2/r$. The displayed nonaffinity follows from
+Raychaudhuri. We let $S$ also act on covectors by transpose.
+In particular $S^2=b\Id$. With angular operations for $h$
+at fixed $r$, the constraints read
+\begin{align}
+ \partial_t\zeta+2\zeta&= d b-\Div S,\label{tor}\\
+ \partial_t u+(1+b)u&=K_h-\Div\zeta-|\zeta|^2 .\label{cross}
+\end{align}
+Indeed the nonaffinity adds $(b/r)\theta_N$ to the
+left hand side of the second equation in \eqref{aff} in
+the $r$ parameter. The angular contribution to $\Ric(L,e_A)$
+is $(\Div_\gamma\chi_L)_A-\partial_A\theta_L-
+\chi_{L,A}{}^B\zeta_B+\theta_L\zeta_A$, and the remaining
+contribution is $\partial_r\zeta_A+\chi_{L,A}{}^B\zeta_B-
+\partial_A(b/r)$. These give \eqref{tor}.
+
+Write $f=\log R$ and attach a subscript $f$ to denote
+evaluation on the graph. Its other normal paired to $2$
+with $L$ is $N'=N-2\nabla^\gamma R-|\nabla^\gamma R|^2 L$.
+The graph identity is
+\begin{equation}\label{graph}
+ \frac R2\theta_{N'}=u_f-\Delta_{h_f}f-
+                   2\zeta_f\cdot df-b_f|df|^2 .
+\end{equation}
+Indeed contract $-g(N',\nabla_{E_A}E_B)$ for
+$E_A=e_A+R_A L$. The added terms in $\theta_{N'}$ are
+\[
+ -2\Delta_\gamma R-4\zeta\cdot_\gamma dR+
+ \tfrac{2-2b}r|dR|_\gamma^2+
+ 4\widehat\chi_L(\nabla^\gamma R,\nabla^\gamma R)
+\]
+with frozen coefficients. The last term after multiplication
+by $R/2$ is $2h(S\nabla^h f,\nabla^h f)$. This is included
+in $-\Delta_{h_f}f$ by $\partial_t h^{-1}=-2S h^{-1}$
+and the fixed area measure. The Laplacian integrates to zero.
+
+For a scalar or a vector function vanishing to positive
+order at zero write
+\[
+ I w(r)=\int_0^r w(v)\frac{\dd v}v .
+\]
+Divergences inside $I$ are always taken \emph{before}
+integration to a variable upper bound. For a vector field
+$Z(r)$ vanishing to positive order,
+\begin{equation}\label{ibp}
+ \av{df(Z_f)}=-\av{(I\Div Z)_f}
+\end{equation}
+by integrating $\Div_\sigma((I Z)_f)$. This uses equality
+of volume forms, and includes the $r$ dependence of every
+raised index. We get two exact representations
+\begin{align}
+ \sdef(R)&=\av{b_f|df|_{h_f}^2+V_f},&
+ V&=1-u-2I\Div\zeta,\label{V}\\
+ &=\av{|S_f df-\zeta_f|_{h_f}^2+H_f},&
+ H&=V-|\zeta|_h^2-2I\Div(S\zeta).
+ \label{H}
+\end{align}
+One can compute $V$ without higher linear curvature jets.
+Since $\partial_t K_h=\Div\Div S$ by the scalar curvature
+variation and $\tr S=0$, \eqref{tor} yields
+\[
+ \partial_t(K_h+\Div\zeta)
+    =\Div(db-2S\zeta-2\zeta).
+\]
+Consequently \eqref{cross} gives the exact equation
+\begin{equation}\label{Vt}
+ (\partial_t+1)V=b u+|\zeta|^2-I\Div(db-2S\zeta).
+\end{equation}
+In particular even the zero-order part of \eqref{V}
+starts quadratically in the shear and torsion.
+The formulas so far are useful also when $df$ is large.
+
+\section{The first jet of the shear}
+
+A screen Jacobi matrix along an initially normalized
+affine ray with parameter $\lambda$ is
+\[
+ J=\lambda\Id-\tfrac16\lambda^3 W_0-
+                      \tfrac1{12}\lambda^4 W_1+O(\lambda^5),
+\]
+where $W_j$ is the $j$-th affine derivative of the optical
+curvature $g(\mathrm{Rm}(e_A,k)k,e_B)$ at zero in a parallel
+screen. Vacuum gives zero trace. The screen of the
+luminosity cut has metric $J^T J$ since the generator
+correction is null and normal. Thus $r=\lambda+O(\lambda^5)$,
+$h=\sigma+O(r^2)$, and in mixed indices
+\begin{equation}\label{jet}
+ S=r^2P+r^3 F+O(r^4),\qquad P=-W_0/3,\quad F=-W_1/4.
+\end{equation}
+All expansions of smooth cone quantities used below hold
+also in any fixed finite number of angular derivatives.
+This follows by smooth dependence of geodesics and the
+Jacobi equation, dividing the regular factors of $r$
+before differentiating. Rescaled smooth normal coordinates
+give $u=1+O(r^2)$ and bounded $\zeta$. Equation \eqref{tor}
+then gives
+\[
+ \zeta=-r^2 D/4-r^3(\Div_\sigma F)/5+O(r^4).
+\]
+
+\subsection{Algebra on the round sphere}
+With covariant indices for $\sigma$,
+\begin{equation}\label{CK}
+ \nabla_i P_{jk}=
+  (\sigma_{ij}D_k+\sigma_{ik}D_j-\sigma_{jk}D_i)/2 .
+\end{equation}
+Here and below $\Delta=\Div\nabla$. To see the algebra,
+decompose spacetime curvature into its electric and magnetic
+symmetric trace-free spatial matrices $E,G$ in the frame of
+$T$. Up to the sign convention on $G$ and the choice of
+time direction, the optical block comes from twice the
+trace-free tangential restriction of $E$, plus twice the
+trace-free tangential restriction of $G$ rotated on one
+screen index by a right angle. Indeed the two electric
+terms are $E(v,w)-E(n\times v,n\times w)$ by the spatial
+vacuum curvature formula. The mixed terms are up to sign
+$G(n\times v,w)+G(n\times w,v)$. For a fixed ambient
+matrix $E$ the derivative of its trace-free restriction is
+\[
+ -\sigma_{ij} E(n,e_k)-\sigma_{ik} E(n,e_j)
+                         +\sigma_{jk}E(n,e_i).
+\]
+This has \eqref{CK}, and rotation on one index preserves
+that equation (the screen rotation is parallel).
+The symmetrized trace-free derivative of $D$ is $-2P$,
+as follows from this formula and
+$\nabla_i E(n,e_j)=E(e_i,e_j)-\sigma_{ij}E(n,n)$,
+also for the rotated term. Thus
+\begin{align}
+ \Delta P&=-2P,\qquad
+ dB=P D,\qquad |dB|^2=B|D|^2,\notag\\
+ \Delta B&=\Div(PD)=|D|^2-4B .
+ \label{alg}
+\end{align}
+
+For clarity about zeros, in an oriented complex null screen
+vector $m=e_1+i e_2$, $P(m,m)$ is a nonzero constant
+multiple of $(E\pm iG)(m,m)$. In stereographic coordinates
+one can take $m$ proportional by a smooth nonzero factor to
+$(1-z^2,i(1+z^2),2z)$ or its conjugate. This vector is
+null for the complex bilinear Euclidean form and perpendicular
+to the real unit direction
+$(2\Re z,2\Im z,|z|^2-1)/(1+|z|^2)$.
+The homogeneous quartic so obtained is the principal
+direction polynomial. It vanishes identically only for
+zero Weyl tensor, since a trace-free quadratic form
+vanishing on the complex null cone vanishes identically
+(or compare the five coefficients). Its projective zeros
+counted with multiplicity total four when it is nonzero.
+At a zero, vanishing of the first angular derivative is
+equivalent to multiplicity at least two. By \eqref{CK}
+this is equivalent to $D=0$ there. This verifies the
+interpretation of $Q$ and the density used in
+Theorem~\ref{sign}.
+
+\subsection{Estimates uniform across the zeros}
+Equations \eqref{Vt} and \eqref{alg} imply
+\begin{equation}\label{leading}
+ V=r^4\big(\tfrac12 B-\tfrac1{16}|D|^2\big)+
+        O(r^5\sqrt Q+r^6),\qquad
+ |H|\le C(r^5\sqrt Q+r^6).
+\end{equation}
+In detail the coefficient of $r^4$ in $V$ is
+\[
+ \tfrac15\left(B+\tfrac1{16}|D|^2-
+                       \tfrac14\Delta B-\tfrac18\Div(PD)\right).
+\]
+For $H$ one subtracts $|D|^2/16$ and adds
+$\Div(PD)/8$, giving zero. At order five the only terms
+needing care are multiples of
+\[
+ \Delta(P:F),\qquad
+ \Div(P\Div F),\qquad \Div(FD).
+\]
+They are bounded by $C\sqrt Q$ pointwise. Indeed
+$|\nabla P|\le C|D|$, $\Delta P=-2P$ and
+$F:\nabla D=-2F:P$. The $h$ corrections to angular
+operators start at order two. All higher errors are
+bounded in $C^0$ at order six. No derivative of the
+profile enters this argument.
+
+For a fixed $R=\delta a$ substitute in \eqref{H}.
+The coefficient is
+\[
+ \av{a^4 |P\,d\log a+D/4|^2}
+             =\tfrac14\av{|d(a^2\sqrt B)|^2}
+\]
+by \eqref{alg}, first away from the zeros and then almost
+everywhere since $\sqrt B$ is Lipschitz. A constant
+$a^2\sqrt B$ would have to vanish by existence of a
+principal direction. This proves \eqref{fixed}.
+
+\section{An estimate for arbitrary smooth cuts}
+Let
+\[
+ A=\av{|S_fdf-\zeta_f|^2_{h_f}},\qquad
+ X=\av{R^5Q},\qquad Y=\av{R^5}.
+\]
+Test the unsquared expression against $R^{5/2}D$ using
+$\sigma$. By \eqref{ibp}, raising indices with $\sigma$
+for this test, the result is
+\begin{align*}
+ \av{R^{5/2}(S_fdf-\zeta_f)\cdot_\sigma D}
+    &=
+ \av{R^{9/2}\left(\tfrac14 |D|^2-
+                   \tfrac29\Div_\sigma(P D)\right)}
+       + O(\av{R^{11/2}\sqrt Q+R^{17/2}})\\
+    &=\av{R^{9/2}
+            \left(\tfrac1{36}|D|^2+\tfrac89 B\right)}
+       + O(\av{R^{11/2}\sqrt Q+R^{17/2}}).
+\end{align*}
+For the error, the coefficient $F$ in \eqref{jet} again
+satisfies $|\Div_\sigma(FD)|\le C\sqrt Q$.
+At higher orders we must take account of the raising
+of indices in $S$. More explicitly, if
+$U=S-r^2P$, then $\|U\|_{C^1}\le C r^3$ and
+$\tr U=0$. The $\sigma$-skew part of $U$ is bounded
+by $Cr^3\sqrt Q+Cr^6$ by $h$-symmetry and
+$h-\sigma=r^2\sigma P+O(r^3)$.
+Indeed the skew part is bounded by
+$C|h-\sigma|\,|S|\le C(r^2|P|+r^3)^2$. Thus the term
+from contracting $U$ with $\nabla D$ in the integration
+by parts costs at most $C(r^3\sqrt Q+r^6)$ because
+$(\sym\nabla D)^{\tf}=-2P$. This proves the stated error,
+including at repeated principal directions.
+
+Uniform metric comparison and Cauchy--Schwarz now give
+\[
+ X\le C\sqrt{M A X}+CM\sqrt{XY}+CM^4Y,
+ \qquad X\le C M A+C M^2Y
+\]
+for $M\le1$. On the other hand \eqref{leading} gives
+$\sdef\ge A-C\sqrt{XY}-CMY$. Absorbing the mixed term
+with an arbitrarily small multiple of $X/M$ proves
+\eqref{quant}. In particular if $\sdef\le0$ then
+\begin{equation}\label{necessary}
+       \av{R^5 Q}\le C M^2\av{R^5}.
+\end{equation}
+Theorem~\ref{main} follows by compactness of the sphere.
+
+\section{A complete vacuum example}
+We give the construction in detail. The first nonzero
+directional variation of the next shear jet can control
+a cut near a repeated principal direction. The area outside
+that cap can be made small while keeping every cut smooth,
+closed, spacelike and nested.
+
+\subsection{Initial geometry}
+Use Cartesian coordinates $(x,y,z)$ in $\R^3$, write
+$\rho^2=x^2+y^2+z^2$ and take time symmetric data
+\[
+ g_0=\psi^4\delta,\qquad K_0=0,\qquad
+ \psi=1+\sum_{j=1}^N\frac{m_j}{|\,\cdot-a_j|},
+       \qquad m_j>0,\quad |a_j|=1 .
+\]
+These are the finitely many puncture data of Brill and
+Lindquist \cite{BL}. Use the complement of the punctures.
+Harmonicity gives the vacuum constraint. Each puncture
+is a complete asymptotically flat end by inversion, as is
+infinity in the original coordinates. The required
+inverse-radius estimates with all derivatives hold from
+the convergent expansions. We need only the smooth vacuum
+Cauchy development near the origin $p$.
+
+Choose $m_j,a_j$ so that
+\begin{equation}\label{BL}
+ \psi=c_0+\eps(3z^2-\rho^2)
+                +a(5x^3-3x\rho^2)+O(\rho^5),
+\end{equation}
+where $c_0>1$ is fixed, $a\ne0$ fixed sufficiently small
+and $\eps$ is a still smaller parameter. In particular
+there is no fourth order term. To see this, take on the
+unit source sphere the density relative to round mean
+\[
+ c_0-1+10\eps P_2(\omega_z)+14a P_3(\omega_x),
+\]
+where $P_l$ is the Legendre polynomial. It is positive
+for small parameters. The expansion of
+$1/|X-\omega|$ has terms $\rho^l P_l(X\cdot\omega/\rho)$,
+so the addition formula gives exactly \eqref{BL}.
+Replace the measure by a finite positive combination of
+point masses with the same moments through degree four.
+This follows by the convex hull theorem applied to the
+finite vector of monomials on the compact sphere. One
+can also use eight equally spaced azimuths and four point
+Gauss--Legendre quadrature in $\omega_z$ for the density
+times monomials of degree at most four. The azimuthal
+mean leaves polynomials of degree at most seven.
+Thus the positions can be fixed as the parameter varies.
+
+At $p$ the magnetic part is zero and the electric part
+is the spatial Ricci tensor up to the overall curvature
+sign, by the constraints. Its eigenvalues are proportional
+to $\eps(-1,-1,2)$ by
+\[
+ \Ric_{ij}(g_0)=-2\psi^{-1}\partial_i\partial_j\psi+
+ 6\psi^{-2}\partial_i\psi\partial_j\psi-
+             2\psi^{-2}|\partial\psi|^2\delta_{ij}.
+\]
+Use the unit future normal and spatial axes normalized at
+$p$. For $\eps\ne0$ this is type D, with the two repeated
+directions along the $z$ axis. In smooth screen frames
+near the north direction, with coordinates $(u,v)=(n_x,n_y)$,
+\[
+ P(0)=0,\qquad \nabla P(0)=0,\qquad
+ P=O(|\eps|(u^2+v^2)).
+\]
+
+The spatial derivative of the electric matrix in these
+axes is a fixed nonzero multiple of the third derivative
+of $5x^3-3x\rho^2$ and is independent of $\eps$. It is
+fully symmetric. The magnetic part vanishes on the
+whole initial surface. Both normal derivatives of the
+curvature matrices vanish at $p$ in the parallel normal
+frame. Indeed at the point, in Gaussian time with the
+spatial frame normal there, the vacuum Bianchi identities
+give the two time derivatives by spatial curls of the
+opposite matrices, with no second fundamental form terms.
+These curls vanish. Equivalently one can use
+$\nabla^\alpha \mathrm{Rm}_{\alpha i0j}=0$ and
+$\nabla_{[0}\mathrm{Rm}_{ij]0k}=0$ at the point.
+
+It follows that $W_1$ is computed by the electric
+screen formula applied to the spatial derivative in
+direction $n$. In a smooth orthonormal screen agreeing
+with the $x,y$ axes at the north pole, \eqref{jet} gives
+\begin{equation}\label{F}
+ F=\kappa u\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+         +O(u^2+v^2),\qquad \kappa\ne0.
+\end{equation}
+Indeed the cubic tensor, up to scale, is the traceless
+symmetrization of three copies of the $x$ axis. After
+one contraction with $n$ only the term proportional to
+$n_x$ times the trace-free square of the projected $x$
+axis survives trace-free restriction to the screen.
+Finally the $r^4$ coefficient of $S$ depends continuously
+on $\eps$ and vanishes at $\eps=0$. The coefficient involves
+only the second derivative of optical curvature and a
+quadratic term in curvature by the Jacobi equation. When
+$\eps=0$, curvature is zero, the second spatial derivatives
+of curvature vanish by \eqref{BL}, and all time derivatives
+of total order two vanish by differentiating the vacuum
+Bianchi equations. More explicitly one can covariantly
+differentiate in spatial directions first, commuting
+derivatives at $p$ since curvature is zero, and use the
+same two curl equations twice. The spatial restriction
+of the frame can be chosen parallel to first order at $p$
+and $K_0$ is identically zero, so the spatial derivatives
+here are the intrinsic ones.
+
+\subsection{Shrinking angular scale}
+Fix a smooth nonnegative compactly supported function $w$
+on $\R^2$, nonzero and nonincreasing on rays from the origin.
+For small $s>0$ set
+\[
+ R_s=s^3+s\,w(u/s,v/s)
+\]
+in the north patch and $s^3$ elsewhere. These cuts are
+smooth with $\partial_s R_s\ge3s^2$ since
+$w-X\cdot\nabla w\ge0$. They foliate the punctured part
+below any one of them. Use
+\[
+ (u,v)=sX,\qquad X=(X_1,X_2),\qquad r=s l,
+ \qquad W_s=w(X)+s^2 .
+\]
+In the cap the upper limit in $l$ is $W_s$.
+In what follows use a fixed compact coordinate disk
+containing the support and $0\le l\le1+\max w$.
+Tensor components are in the original angular coordinates,
+so angular differentiation in a scaled expression has
+a factor $1/s$. The limiting angular metric in these
+components is Euclidean.
+
+By \eqref{jet}--\eqref{F} and Taylor expansion,
+\begin{align}
+ S(s l,sX)&=s^4{\calF}_\eps(l,X)+O(s^5l^2),\notag\\
+ {\calF}_\eps
+  &=l^2 P^{[2]}_\eps(X)+l^3 \kappa X_1
+            \begin{pmatrix}1&0\\0&-1\end{pmatrix}
+                        +l^4 C_\eps ,\label{rescale}
+\end{align}
+where the homogeneous quadratic part $P^{[2]}_\eps$ and
+the constant matrix $C_\eps$ vanish at $\eps=0$. The
+expansion holds with two $X$ derivatives. Put
+$I_l F=\int_0^l F(t)\dd t/t$, and use Euclidean angular
+operations on $X$ in the limiting formulas below. Then
+\begin{align*}
+ b(s l,sX)&=s^8\calB_\eps(l,X)+O(s^9 l^4),&
+       \calB_\eps&=\tfrac12\tr{\calF}_\eps^2,\\
+ \zeta(s l,sX)&=s^3 Z_\eps(l,X)+O(s^4 l^2),&
+ (l\partial_l+2)Z_\eps&=-\Div_X{\calF}_\eps ,\\
+ V(s l,sX)&=s^6 U_\eps(l,X)+O(s^7 l^4).
+\end{align*}
+Here $U_\eps,Z_\eps$ are the regular solutions, with
+\begin{equation}\label{scaled}
+ (l\partial_l+1)U_\eps=|Z_\eps|^2-
+ I_l\Div_X(\nabla_X\calB_\eps-2{\calF}_\eps Z_\eps).
+\end{equation}
+Indeed apply \eqref{tor} and \eqref{Vt}, using
+$bu=O(s^8l^4)$ and $h_{ij}(s l,sX)=\delta_{ij}+O(s^2)$
+with two scaled derivatives. The remainders follow by
+integration from $l=0$ with the regular powers of $l$.
+The powers are useful at the edge where $W_s$ becomes
+small.
+
+By \eqref{V}, uniformly away from the angular cap the
+contribution is $O(s^{12})$ as $df=0$ and $V=O(r^4)$.
+Inside, $df$ has components $\nabla_X w/(s W_s)$ and
+$\sigm=s^2(1+O(s^2))\dd X$. Thus
+\begin{equation}\label{limit}
+ \lim_{s\downarrow0}4\pi s^{-8}\sdef(R_s)
+   =\int_{\R^2}
+     \left(\frac{\calB_\eps(w,X)}{w^2}|\nabla w|^2+
+                                      U_\eps(w,X)\right)\dd X .
+\end{equation}
+This expression is continuous in $\eps$. The quotient
+extends by zero and the integrands used in passing to the
+limit are bounded on the fixed disk because
+$\calB_\eps=O(l^4)$. No uncontrolled angular derivatives
+of $\log w$ enter.
+
+At $\eps=0$, writing $x=X_1$ only in this calculation,
+\[
+ \calB_0=\kappa^2 l^6 x^2,\quad
+ Z_0=-\tfrac15\kappa l^3(1,0),\quad
+ U_0=\tfrac17\kappa^2 l^6\left(\tfrac1{25}-
+                 \tfrac{2+2/5}6\right)
+             =-\tfrac9{175}\kappa^2 l^6 .
+\]
+The limit in \eqref{limit} is therefore exactly
+\begin{equation}\label{negativeform}
+ \frac{\kappa^2}7
+ \int_{\R^2}\left(\frac79 x^2 |\nabla(w^3)|^2-
+                                  \frac9{25}w^6\right)\dd X .
+\end{equation}
+This form has strictly negative values.
+
+\subsection{A profile with negative sign}
+On the line take $g(x)=(1+x^2)^{-1/2}$. Direct integration
+gives
+\[
+ \int g^2\dx=\pi,\qquad
+ \int x^2(g')^2\dx=3\pi/8,\qquad
+ \tfrac79\cdot\tfrac38-\tfrac9{25}=-\tfrac{41}{600}.
+\]
+Take a smooth nonnegative even cutoff $\chi$ equal to one
+on $[-1,1]$, zero outside $[-2,2]$, nonincreasing on
+$[0,\infty)$. Use
+\[
+ w(x,y)=(1+x^2)^{-1/6}\chi(x/H)\chi(y/J).
+\]
+In the one-dimensional quotient for $g\chi(x/H)^3$
+the denominator and numerator converge to those for $g$
+as $H\to\infty$. The term with cutoff derivative has
+weighted squared norm $O(1/H)$. Fix $H$ large and
+then take $J$ large. The $y$ derivative contributes
+$O_H(J^{-2})$ to the two-dimensional quotient. The
+profile satisfies the required radial monotonicity
+and \eqref{negativeform} is strictly negative. Fix it.
+Continuity in \eqref{limit} allows a fixed $\eps\ne0$
+and then all sufficiently small $s$ have negative mass
+in this single smooth development.
+
+Positive cuts at this vertex follow from \eqref{fixed}
+with $a=1$. Interpolating positive graph radii between
+a round cut and the negative cut gives a zero by
+continuity. At any sufficiently small negative cut the
+transverse expansion is negative somewhere by
+Theorem~\ref{sign}, and positive somewhere by
+\eqref{graph} at a maximum of $R_s$ since $u>0$.
+Every cut is in a regular normal neighbourhood on the
+cone. Time symmetry gives the result for either direction.
+This proves Theorem~\ref{negative}.
+
+\section{Application and limits of the comparison}
+
+Suppose a smooth cone from a curved interior point meets
+another smooth sheet in a common full cut. If the latter
+sheet supplies zero Hawking mass \emph{and} a strictly
+positive transverse expansion for the first cone in our
+pairing convention, Theorem~\ref{sign} excludes the
+configuration. For instance this applies to a regular
+future cone meeting a smooth incoming past cone on which
+the past generator expansion is positive and the cut
+has zero Hawking mass. The two generator directions at
+a transverse intersection give the two null normals.
+One needs neither a small-sphere estimate uniform as
+the vertex moves nor a family of untrapped cuts in
+between. For a full shear-free shrinking spherical sheet
+in the setting of the conjecture see also \cite{Vtx}.
+
+A fixed-profile expansion such as the electric calculation
+in \cite[Section 100.3]{Sec} by itself gives no such
+conclusion for arbitrary moving cuts or vertices.
+Theorem~\ref{negative} demonstrates the problem even at
+a fixed vertex if one uses only the mass. The example
+does not have a flat second cone with the indicated
+expansion. Nor do we integrate \eqref{identity} through
+a crease. For example if two different smooth branches
+with generators $L_1,L_2$ of the same time direction
+terminate transversely on their common spacelike crease,
+the corresponding other expansion on the first branch is
+$2\theta_{L_2}/g(L_1,L_2)$. This need not have the sign
+used in \eqref{identity}. Less regular edges also require
+boundary terms to be justified. Finally a first crossing
+and a first conjugate point need not coincide. The
+results do not force a trapped surface or decide weak
+inextendibility from curvature blow-up.
+
+\begin{thebibliography}{9}
+\bibitem{BL} D.~Brill and R.~Lindquist,
+\emph{Interaction energy in geometrostatics}, Phys.\ Rev.\
+\textbf{131} (1963), 471--476.
+\bibitem{BR} H.~Bray and H.~Roesch,
+\emph{Null Geometry and the Penrose Conjecture},
+\href{https://arxiv.org/abs/1708.00941}{arXiv:1708.00941}.
+\bibitem{Sz} L.~B.~Szabados,
+\emph{Quasi-Local Energy-Momentum and Angular Momentum
+in General Relativity}, Living Rev.\ Relativ.\ \textbf{12}
+(2009), 4, \href{https://doi.org/10.12942/lrr-2009-4}{doi:10.12942/lrr-2009-4}.
+\bibitem{St} D.~Stock,
+\emph{The Hawking Energy on the Past Lightcone in Cosmology},
+\href{https://arxiv.org/abs/2003.13583}{arXiv:2003.13583},
+especially Section IV.
+\bibitem{Sec} w-9a2d, Research notes on general asymptotically
+flat Cauchy horizon instability sectors, part 3,
+Section 100, 29 December 2026.
+\bibitem{Vtx} Companion manuscript on shear-free shrinking
+spheres and recovery of a regular vertex, \texttt{vertex.tex}.
+\end{thebibliography}
+\end{document}
